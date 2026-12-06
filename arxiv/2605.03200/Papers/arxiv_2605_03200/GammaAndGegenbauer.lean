@@ -78,12 +78,12 @@ axioms:
 ## Source correspondence
 
 - `main.tex` (arXiv:2605.03200): Section 3.2 (repaired
-  `\label{eq15}`, lines 525–529) and Section 4 (Gegenbauer bridge at line 535 and Chebyshev
+  Eq. (15), lines 525–529) and Section 4 (Gegenbauer bridge at line 535 and Chebyshev
   composition identity at line 574).
 
 ## Formalization Notes
 
-Equation (15) (`\label{eq15}`, `main.tex:527`) omits the alternating factor `(-1)^σ` on the
+Equation (15) (`main.tex:527`) omits the alternating factor `(-1)^σ` on the
 left-hand side. This module proves the repaired alternating Gamma series (together with the
 exact non-alternating sum for `Re(z) < 0`); see `README.md#formalization-notes` and
 `Papers/arxiv_2605_03200/ErrataCounterexamples.lean`.

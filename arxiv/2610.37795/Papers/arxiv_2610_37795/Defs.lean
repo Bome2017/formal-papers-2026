@@ -46,12 +46,12 @@ Universal Short-Time Fourier Transform (U-STFT) from Section II of `arXiv:2610.3
 
 ## Source correspondence
 
-* `paper.tex`, Section II:
-  - Eq. `\label{eq:frame-boundary}`: `frameBoundary`.
-  - Eq. `\label{eq:lookback}`: `zeroPadSignal`, `observationBuffer`.
-  - Eq. `\label{eq:support-definition}`: `maxState`, `windowSupport`.
-  - Eq. `\label{eq:window-normalization}`: `IsCandidateTaper`.
-  - Eq. `\label{eq:path-definition}`: `TransitionAction`, `isAdmissibleTransition`,
+* `paper.tex`, Section II (lines 70–138):
+  - Eq. (1) (`paper.tex:76`): `frameBoundary`.
+  - Eq. (2) (`paper.tex:81`): `zeroPadSignal`, `observationBuffer`.
+  - Eq. (3) (`paper.tex:91`): `maxState`, `windowSupport`.
+  - Eq. (5) (`paper.tex:102`): `IsCandidateTaper`.
+  - Eq. (9) (`paper.tex:130`): `TransitionAction`, `isAdmissibleTransition`,
     `IsAdmissibleSchedule`, `admissibleSchedules`, `boundedSwitchSchedules`.
 
 ## Formalization notes
@@ -524,5 +524,13 @@ theorem constSchedule_mem_boundedSwitchSchedules {s_max k M : ℕ} (sStar : Fin 
 theorem boundedSwitchSchedules_nonempty (s_max k M : ℕ) :
     (boundedSwitchSchedules s_max k M).Nonempty :=
   ⟨constSchedule M 0, constSchedule_mem_boundedSwitchSchedules 0⟩
+
+attribute [nolint defsWithUnderscore]
+  frameBoundary zeroPadSignal observationBuffer maxState windowSupport
+  instDecidableEqTransitionAction instFintypeTransitionAction
+  isAdmissibleTransition instDecidableRelFinHAddNatOfNatIsAdmissibleTransition
+  IsAdmissibleSchedule instDecidablePredForallFinHAddNatOfNatIsAdmissibleSchedule
+  admissibleSchedules constSchedule stepAction actionCount
+  numResolutionChanges boundedSwitchSchedules
 
 end Papers.arxiv_2610_37795

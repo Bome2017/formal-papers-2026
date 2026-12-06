@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Data.List.OfFn
 
 Formalization of Section 1.3 and Section 3.1 partition theory from Severin Schraven and Simone
 Warzel, *Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-Implications* (`arXiv:2601.12165v1`). Main declarations: `OrdPartition`, `OrdPartition.occ`,
+Implications* (`arXiv:2601.12165v3`). Main declarations: `OrdPartition`, `OrdPartition.occ`,
 `OrdPartition.occFact`, `OrdPartition.permAddSort`, `ordPartitionEquivNatPartition`,
 `card_ordPartition_weight_le_exp`, `DomLE`, `domLE_iff_tauCetiDominates`,
 `domLE_iff_natPartition_dominates`, `squeezeAt`, `IsAdmissibleSqueeze`,
@@ -37,7 +37,7 @@ Implications* (`arXiv:2601.12165v1`). Main declarations: `OrdPartition`, `OrdPar
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_12165
 
@@ -54,7 +54,8 @@ open Finset
 deriving DecidableEq
 
 /-- Function coercion from `OrdPartition k` to `Fin k → ℕ`. -/
-instance instCoeFunOrdPartition {k : ℕ} : CoeFun (OrdPartition k) (fun _ ↦ Fin k → ℕ) :=
+instance instCoeFunOrdPartition {k : ℕ} :
+    CoeFun (OrdPartition k) (fun _ ↦ Fin k → ℕ) :=
   ⟨OrdPartition.toFun⟩
 /-- Evaluation of `OrdPartition.mk` on an index. -/
 @[simp] theorem OrdPartition.coe_mk {k : ℕ} (f : Fin k → ℕ) (hf : Monotone f) (i : Fin k) :
@@ -63,16 +64,16 @@ instance instCoeFunOrdPartition {k : ℕ} : CoeFun (OrdPartition k) (fun _ ↦ F
 theorem OrdPartition.monotone {k : ℕ} (lam : OrdPartition k) : Monotone lam := lam.monotone'
 
 /-- Total weight `|λ| = ∑ j, λ_j` of an ordered partition. -/
-def OrdPartition.weight {k : ℕ} (lam : OrdPartition k) : ℕ := ∑ j : Fin k, lam j
+@[expose] def OrdPartition.weight {k : ℕ} (lam : OrdPartition k) : ℕ := ∑ j : Fin k, lam j
 /-- Unfolding lemma for the weight of an ordered partition. -/
 theorem OrdPartition.weight_def {k : ℕ} (lam : OrdPartition k) :
     lam.weight = ∑ j : Fin k, lam j := rfl
 
 /-- First entry `λ₀` (`0` when `k = 0`). -/
-def OrdPartition.headVal {k : ℕ} (lam : OrdPartition k) : ℕ :=
+@[expose] def OrdPartition.headVal {k : ℕ} (lam : OrdPartition k) : ℕ :=
   if h : 0 < k then lam ⟨0, h⟩ else 0
 /-- Last entry `λ_{k-1}` (`0` when `k = 0`). -/
-def OrdPartition.lastVal {k : ℕ} (lam : OrdPartition k) : ℕ :=
+@[expose] def OrdPartition.lastVal {k : ℕ} (lam : OrdPartition k) : ℕ :=
   if h : 0 < k then lam ⟨k - 1, Nat.sub_lt h zero_lt_one⟩ else 0
 /-- First entry of a length-`0` ordered partition is `0`. -/
 @[simp] theorem OrdPartition.headVal_zero (lam : OrdPartition 0) : lam.headVal = 0 := rfl
@@ -101,7 +102,7 @@ theorem OrdPartition.headVal_le_lastVal {k : ℕ} (lam : OrdPartition k) :
   exact (lam.headVal_le ⟨k - 1, Nat.sub_lt hk zero_lt_one⟩).trans (lam.lastVal_of_pos hk).ge
 
 /-- Transport an ordered partition along a length equality `m = n`. -/
-def OrdPartition.cast {m n : ℕ} (h : m = n) (lam : OrdPartition m) : OrdPartition n where
+@[expose] def OrdPartition.cast {m n : ℕ} (h : m = n) (lam : OrdPartition m) : OrdPartition n where
   toFun i := lam (Fin.cast h.symm i)
   monotone' _ _ hij := lam.monotone (Fin.mk_le_mk.mpr hij)
 /-- Evaluation of a cast ordered partition. -/
@@ -109,7 +110,7 @@ def OrdPartition.cast {m n : ℕ} (h : m = n) (lam : OrdPartition m) : OrdPartit
     (i : Fin n) : (lam.cast h) i = lam (Fin.cast h.symm i) := rfl
 
 /-- Multiset of parts of an ordered partition (including any zero entries). -/
-def OrdPartition.occMultiset {k : ℕ} (lam : OrdPartition k) : Multiset ℕ :=
+@[expose] def OrdPartition.occMultiset {k : ℕ} (lam : OrdPartition k) : Multiset ℕ :=
   (Finset.univ : Finset (Fin k)).val.map lam.toFun
 /-- Cardinality of the multiset of parts equals the length `k`. -/
 @[simp] theorem OrdPartition.card_occMultiset {k : ℕ} (lam : OrdPartition k) :
@@ -119,7 +120,7 @@ def OrdPartition.occMultiset {k : ℕ} (lam : OrdPartition k) : Multiset ℕ :=
     lam.occMultiset.sum = lam.weight := rfl
 
 /-- Occupation number `m(λ, j) = |{i : Fin k | λ_i = j}|`. -/
-def OrdPartition.occ {k : ℕ} (lam : OrdPartition k) (j : ℕ) : ℕ :=
+@[expose] def OrdPartition.occ {k : ℕ} (lam : OrdPartition k) (j : ℕ) : ℕ :=
   (Finset.univ.filter fun i : Fin k ↦ lam i = j).card
 
 /-- Definitional unfolding of `OrdPartition.occ`. -/
@@ -151,7 +152,7 @@ private lemma ofFn_eq_occMultiset {k : ℕ} (f : Fin k → ℕ) :
       Multiset.map_map]; rfl
 
 /-- Occupation factorial `M(λ)! = ∏_{j=0}^{max λ} m(λ, j)!`. -/
-def OrdPartition.occFact {k : ℕ} (lam : OrdPartition k) : ℕ :=
+@[expose] def OrdPartition.occFact {k : ℕ} (lam : OrdPartition k) : ℕ :=
   ∏ j ∈ Finset.range (Finset.univ.sup lam.toFun + 1), Nat.factorial (lam.occ j)
 /-- The occupation factorial is strictly positive. -/
 theorem OrdPartition.occFact_pos {k : ℕ} (lam : OrdPartition k) : 0 < lam.occFact :=
@@ -205,7 +206,7 @@ def OrdPartition.permAddSort {k : ℕ} (lam alpha : OrdPartition k)
 /-! ### Equivalence with `Nat.Partition` and Hardy–Ramanujan Bound -/
 
 /-- Drop zero parts of `λ` to form a `Nat.Partition` of `n = |λ|`. -/
-def OrdPartition.toNatPartition {k n : ℕ} (lam : OrdPartition k) (hw : lam.weight = n) :
+@[expose] def OrdPartition.toNatPartition {k n : ℕ} (lam : OrdPartition k) (hw : lam.weight = n) :
     Nat.Partition n := Nat.Partition.ofSums n lam.occMultiset hw
 
 /-- Injectivity of `toNatPartition` on length-`k` ordered partitions of fixed weight `n`. -/
@@ -305,7 +306,7 @@ theorem card_ordPartition_weight_le_exp (n : ℕ) :
 /-! ### Dominance Order -/
 
 /-- Dominance order `μ ⪯ λ`: equal weights and suffix sums `∑_{j ≥ i} μ_j ≤ ∑_{j ≥ i} λ_j`. -/
-def DomLE {k : ℕ} (mu lam : OrdPartition k) : Prop :=
+@[expose] def DomLE {k : ℕ} (mu lam : OrdPartition k) : Prop :=
   mu.weight = lam.weight ∧ ∀ i : Fin k, ∑ j ∈ Finset.Ici i, mu j ≤ ∑ j ∈ Finset.Ici i, lam j
 /-- Dominance order notation `μ ⪯ λ`. -/
 scoped infixl:50 " ⪯ " => DomLE
@@ -525,10 +526,10 @@ noncomputable instance instFintypeDomLE {k : ℕ} (lam : OrdPartition k) :
 /-! ### Squeezing Operators and Dominance Characterization -/
 
 /-- Unsorted tuple obtained by transferring `s` units from index `j` to index `i`. -/
-def squeezeRaw {k : ℕ} (lam : OrdPartition k) (i j : Fin k) (s : ℕ) : Fin k → ℕ :=
+@[expose] def squeezeRaw {k : ℕ} (lam : OrdPartition k) (i j : Fin k) (s : ℕ) : Fin k → ℕ :=
   fun r ↦ if r = i then lam i + s else if r = j then lam j - s else lam r
 /-- Squeezing operator `R_{ij}^s λ`, shifting `s` from `j` to `i` and sorting increasingly. -/
-def squeezeAt {k : ℕ} (lam : OrdPartition k) (i j : Fin k) (s : ℕ) : OrdPartition k where
+@[expose] def squeezeAt {k : ℕ} (lam : OrdPartition k) (i j : Fin k) (s : ℕ) : OrdPartition k where
   toFun := squeezeRaw lam i j s ∘ Tuple.sort (squeezeRaw lam i j s)
   monotone' := Tuple.monotone_sort _
 /-- Admissibility of `R_{ij}^s`: `i < j`, `2s ≤ λ_j - λ_i`, `λ_i < λ_{i+1}`,

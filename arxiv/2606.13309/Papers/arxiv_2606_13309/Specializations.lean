@@ -39,7 +39,7 @@ full-game potential bounds under standard Lean axioms.
   corollary $b_e \ge \sqrt{2 |e| \log(2m)}$.
 - `Papers.arxiv_2606_13309.beck_uniform_discrepancy_log_two_m`,
   `Papers.arxiv_2606_13309.beck_uniform_discrepancy_log_two_m_interval`: full-game uniform
-  $(p:q)$ discrepancy bound with $\Lambda = \log(2m)$ proved for all $m \ge 1$ and $n \ge 1$
+  $(p:q)$ discrepancy bound with $\Lambda = \log(2m)$ proved for all $m \ge 0$ and $n \ge 1$
   without dummy vertices or divisibility assumptions on $|V|$.
 - `Papers.arxiv_2606_13309.beck_uniform_discrepancy_of_two_le_p_eight_le_size`: literal
   $\log m$ uniform $(p:q)$ discrepancy bound proved for $p \ge 2$, $m \ge 8$, and $n \ge 1$ via
@@ -50,13 +50,12 @@ full-game potential bounds under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 1 (`biased.tex`, Theorem 1.1 / `\label{thm:AKSS}`, lines 169–188, and Section 2
-  derivation, lines 307–324 and 981–1023): `akss_fair_discrepancy_criterion`,
-  `akss_fair_discrepancy_criterion_wins`, `akss_fair_discrepancy_criterion_indexed`,
-  `akss_fair_discrepancy_criterion_indexed_wins`, `akss_fair_discrepancy_sqrt_log`, and
-  `akss_fair_discrepancy_sqrt_log_wins`.
-- Section 1 (`biased.tex`, Theorem 1.2 / `\label{thm:beck-uniform}`, lines 196–232) and Section 2
-  derivation (`biased.tex`, lines 1027–1162): `beck_uniform_discrepancy_log_two_m`,
+- Section 1 (`biased.tex`, Theorem 1.1, lines 169–188, and Section 2 derivation, lines 307–324 and
+  981–1023): `akss_fair_discrepancy_criterion`, `akss_fair_discrepancy_criterion_wins`,
+  `akss_fair_discrepancy_criterion_indexed`, `akss_fair_discrepancy_criterion_indexed_wins`,
+  `akss_fair_discrepancy_sqrt_log`, and `akss_fair_discrepancy_sqrt_log_wins`.
+- Section 1 (`biased.tex`, Theorem 1.2, lines 196–232) and Section 2 derivation (`biased.tex`,
+  lines 1027–1162): `beck_uniform_discrepancy_log_two_m`,
   `beck_uniform_discrepancy_log_two_m_interval` (following the Section 2 proof with
   $\Lambda = \log(2m)$ and $O_{p,q}$ dependence, extended to all finite boards without adding dummy
   vertices via `balancerGameWins_potential_le_one`),
@@ -65,15 +64,16 @@ full-game potential bounds under standard Lean axioms.
 
 ## Formalization Notes
 
-- In `biased.tex` (arXiv:2606.13309v1, Theorem 1.2 / `\label{thm:beck-uniform}`, lines 196–232),
+- In `biased.tex` (arXiv:2606.13309v1, Theorem 1.2, lines 196–232),
   the introduction states Beck's uniform theorem with $\log m$ (without assuming $m \ge 2$ or
   $n \ge 1$) and $O(\cdot)$ without the $p,q$ subscript, whereas the Section 2 derivation (lines
   1059 and 1154–1158) uses $\Lambda = \log(2m)$ and $O_{p,q}(\cdot)$. When $m = 1$, $\log m = 0$
   gives $\alpha = 0$, rendering the strict bound $\bigl||B \cap e| - \frac{p}{p+q}n\bigr| < 0$
-  impossible (`beck_uniform_one_edge_counterexample`); moreover, when $p = 1$ and $m \ge 2$ is fixed
-  with $n \to \infty$, replacing $\log(2m)$ by $\log m$ yields $2m e^{-\log m} = 2 > 1$, so the
-  potential criterion does not supply $\log m$ in place of $\log(2m)$ (whereas for $p \ge 2$ and
-  $m \ge 8$, the sharp quadratic coefficient does recover $\log m$).
+  impossible (`beck_uniform_one_edge_counterexample`); similarly, when $n = 0$ and $m \ge 1$, the
+  strict bound `< 0` fails. Moreover, when $p = 1$ and $m \ge 2$ is fixed with $n \to \infty$,
+  replacing $\log(2m)$ by $\log m$ yields $2m e^{-\log m} = 2 > 1$, so the potential criterion does
+  not supply $\log m$ in place of $\log(2m)$ (whereas for $p \ge 2$ and $m \ge 8$, the sharp
+  quadratic coefficient does recover $\log m$).
 -/
 
 public section
@@ -123,18 +123,30 @@ private lemma akss_edge_term_le {V : Type*} {e : Finset V} (hePos : 0 < e.card) 
   exact ⟨hProd, hProd⟩
 
 /-- **AKSS fair discrepancy criterion** (complete-round `HypergraphBalancerComplete` formulation):
-on a finite hypergraph `H` (`hV : V(H).Finite`) with nonempty edges and even order, if nonnegative
-edge bounds `b : Set V → ℝ` satisfy `∑ e, exp (-(b e)^2 / (2 |e|)) ≤ 1 / 2`, then Balancer has a
-strategy in the fair `(1 : 1)`-game guaranteeing `||B ∩ e| - |U ∩ e|| ≤ b e` for every
-`e ∈ E(H)`. -/
+on a finite hypergraph `H` (`hV : V(H).Finite`) of even order, if nonnegative edge bounds
+`b : Set V → ℝ` satisfy `∑ e, exp (-(b e)^2 / (2 |e|)) ≤ 1 / 2`, then Balancer has a strategy in
+the fair `(1 : 1)`-game guaranteeing `||B ∩ e| - |U ∩ e|| ≤ b e` for every `e ∈ E(H)`. -/
 theorem akss_fair_discrepancy_criterion {V : Type*} [DecidableEq V] {H : Hypergraph V}
-    (hV : V(H).Finite) (hne : H.HasNonemptyEdges) (hEven : Even H.order) (b : Set V → ℝ)
+    (hV : V(H).Finite) (hEven : Even H.order) (b : Set V → ℝ)
     (hb : ∀ e ∈ E(H), 0 ≤ b e)
     (hSum : ∑ e ∈ hyperedgeFinsets H hV, Real.exp (-(b e) ^ 2 / (2 * (e.card : ℝ))) ≤ 1 / 2) :
     HypergraphBalancerComplete 1 1 H hV
       (fun B U ↦ B ∪ U = hV.toFinset ∧ Disjoint B U ∧
         ∀ e ∈ E(H),
           |(((B : Set V) ∩ e).ncard : ℝ) - (((U : Set V) ∩ e).ncard : ℝ)| ≤ b e) := by
+  have hne : H.HasNonemptyEdges := by
+    rw [Hypergraph.hasNonemptyEdges_iff_empty_notMem]
+    intro hEmpty
+    have hMem : (∅ : Finset V) ∈ hyperedgeFinsets H hV := by
+      simpa [mem_hyperedgeFinsets_iff] using hEmpty
+    have hSingle :
+        Real.exp (-(b ((∅ : Finset V) : Set V)) ^ 2 / (2 * ((∅ : Finset V).card : ℝ))) ≤
+          ∑ f ∈ hyperedgeFinsets H hV, Real.exp (-(b f) ^ 2 / (2 * (f.card : ℝ))) :=
+      Finset.single_le_sum
+        (f := fun f : Finset V ↦ Real.exp (-(b f) ^ 2 / (2 * (f.card : ℝ))))
+        (fun f _ ↦ (Real.exp_pos _).le) hMem
+    simp only [Finset.card_empty, Nat.cast_zero, mul_zero, div_zero, Real.exp_zero] at hSingle
+    linarith
   have hbPos : ∀ e ∈ E(H), 0 < b e := by
     intro e he
     by_contra hLe
@@ -202,7 +214,7 @@ theorem akss_fair_discrepancy_criterion {V : Type*} [DecidableEq V] {H : Hypergr
 /-- Full-game `HypergraphBalancerWins` formulation of `akss_fair_discrepancy_criterion` (equivalent
 since `Even H.order` implies `(1 + 1) ∣ H.order`). -/
 theorem akss_fair_discrepancy_criterion_wins {V : Type*} [DecidableEq V] {H : Hypergraph V}
-    (hV : V(H).Finite) (hne : H.HasNonemptyEdges) (hEven : Even H.order) (b : Set V → ℝ)
+    (hV : V(H).Finite) (hEven : Even H.order) (b : Set V → ℝ)
     (hb : ∀ e ∈ E(H), 0 ≤ b e)
     (hSum : ∑ e ∈ hyperedgeFinsets H hV, Real.exp (-(b e) ^ 2 / (2 * (e.card : ℝ))) ≤ 1 / 2) :
     HypergraphBalancerWins 1 1 H hV
@@ -211,18 +223,31 @@ theorem akss_fair_discrepancy_criterion_wins {V : Type*} [DecidableEq V] {H : Hy
           |(((B : Set V) ∩ e).ncard : ℝ) - (((U : Set V) ∩ e).ncard : ℝ)| ≤ b e) := by
   have hdvd : (1 + 1) ∣ H.order := even_iff_two_dvd.mp hEven
   exact (hypergraphBalancerComplete_iff_wins_of_dvd one_pos one_pos H hV hdvd _).mp
-    (akss_fair_discrepancy_criterion hV hne hEven b hb hSum)
+    (akss_fair_discrepancy_criterion hV hEven b hb hSum)
 
 /-- **AKSS fair discrepancy criterion** (indexed edge-family `Fin m → Finset V` formulation,
 allowing repeated hyperedges on a finite board of even size). -/
 theorem akss_fair_discrepancy_criterion_indexed {V : Type*} [DecidableEq V] {board : Finset V}
     (hEven : Even board.card) {m : ℕ} (e : Fin m → Finset V)
-    (heNonempty : ∀ i, (e i).Nonempty) (b : Fin m → ℝ) (hb : ∀ i, 0 ≤ b i)
+    (b : Fin m → ℝ) (hb : ∀ i, 0 ≤ b i)
     (hSum : ∑ i : Fin m, Real.exp (-(b i) ^ 2 / (2 * ((e i).card : ℝ))) ≤ 1 / 2) :
     BalancerComplete 1 1 board
       (fun B U ↦ B ∪ U = board ∧ Disjoint B U ∧
         ∀ i : Fin m, |((B ∩ e i).card : ℝ) - ((U ∩ e i).card : ℝ)| ≤ b i) := by
   classical
+  have heNonempty : ∀ i : Fin m, (e i).Nonempty := by
+    intro i
+    by_contra hEmp
+    rw [Finset.not_nonempty_iff_eq_empty] at hEmp
+    have hSingle :
+        Real.exp (-(b i) ^ 2 / (2 * ((e i).card : ℝ))) ≤
+          ∑ j : Fin m, Real.exp (-(b j) ^ 2 / (2 * ((e j).card : ℝ))) :=
+      Finset.single_le_sum
+        (f := fun j : Fin m ↦ Real.exp (-(b j) ^ 2 / (2 * ((e j).card : ℝ))))
+        (fun j _ ↦ (Real.exp_pos _).le) (Finset.mem_univ i)
+    rw [hEmp] at hSingle
+    norm_num at hSingle
+    linarith
   let edges : Finset (Finset V) := Finset.univ.image e
   have hbPos : ∀ i : Fin m, 0 < b i := by
     intro i
@@ -323,74 +348,132 @@ theorem akss_fair_discrepancy_criterion_indexed {V : Type*} [DecidableEq V] {boa
 /-- Full-game `BalancerGameWins` formulation of `akss_fair_discrepancy_criterion_indexed`. -/
 theorem akss_fair_discrepancy_criterion_indexed_wins {V : Type*} [DecidableEq V]
     {board : Finset V} (hEven : Even board.card) {m : ℕ} (e : Fin m → Finset V)
-    (heNonempty : ∀ i, (e i).Nonempty) (b : Fin m → ℝ) (hb : ∀ i, 0 ≤ b i)
+    (b : Fin m → ℝ) (hb : ∀ i, 0 ≤ b i)
     (hSum : ∑ i : Fin m, Real.exp (-(b i) ^ 2 / (2 * ((e i).card : ℝ))) ≤ 1 / 2) :
     BalancerGameWins 1 1 board
       (fun B U ↦ B ∪ U = board ∧ Disjoint B U ∧
         ∀ i : Fin m, |((B ∩ e i).card : ℝ) - ((U ∩ e i).card : ℝ)| ≤ b i) := by
   have hdvd : (1 + 1) ∣ board.card := even_iff_two_dvd.mp hEven
   exact (balancerComplete_iff_balancerGameWins_of_dvd one_pos one_pos hdvd _).mp
-    (akss_fair_discrepancy_criterion_indexed hEven e heNonempty b hb hSum)
+    (akss_fair_discrepancy_criterion_indexed hEven e b hb hSum)
 
-/-- Logarithmic corollary of AKSS: on a finite nonempty-edge hypergraph `H` (`0 < H.size`) of even
-order, if `√(2 * |e| * log (2 * |E(H)|)) ≤ b e` for every `e ∈ E(H)`, then Balancer guarantees
+/-- Logarithmic corollary of AKSS: on a finite hypergraph `H` of even order, if
+`√(2 * |e| * log (2 * |E(H)|)) ≤ b e` for every `e ∈ E(H)`, then Balancer guarantees
 `||B ∩ e| - |U ∩ e|| ≤ b e` for every `e ∈ E(H)` in `HypergraphBalancerComplete`. -/
 theorem akss_fair_discrepancy_sqrt_log {V : Type*} [DecidableEq V] {H : Hypergraph V}
-    (hV : V(H).Finite) (hne : H.HasNonemptyEdges) (hEven : Even H.order) (hSize : 0 < H.size)
-    (b : Set V → ℝ)
+    (hV : V(H).Finite) (hEven : Even H.order) (b : Set V → ℝ)
     (hb : ∀ e ∈ E(H), Real.sqrt (2 * (e.ncard : ℝ) * Real.log (2 * (H.size : ℝ))) ≤ b e) :
     HypergraphBalancerComplete 1 1 H hV
       (fun B U ↦ B ∪ U = hV.toFinset ∧ Disjoint B U ∧
         ∀ e ∈ E(H),
           |(((B : Set V) ∩ e).ncard : ℝ) - (((U : Set V) ∩ e).ncard : ℝ)| ≤ b e) := by
   have hbNonneg : ∀ e ∈ E(H), 0 ≤ b e := fun e he ↦ (Real.sqrt_nonneg _).trans (hb e he)
-  have hSizePos : (0 : ℝ) < (H.size : ℝ) := Nat.cast_pos.mpr hSize
-  have hTwoSizeGe : (2 : ℝ) ≤ 2 * (H.size : ℝ) := by
-    have h1 : (1 : ℝ) ≤ (H.size : ℝ) := Nat.one_le_cast.mpr hSize
-    linarith
-  have hLogNonneg : 0 ≤ Real.log (2 * (H.size : ℝ)) :=
-    Real.log_nonneg (by linarith)
-  have hTermLe :
-      ∀ e ∈ hyperedgeFinsets H hV,
-        Real.exp (-(b e) ^ 2 / (2 * (e.card : ℝ))) ≤ 1 / (2 * (H.size : ℝ)) := by
-    intro e he
-    have heSet : (e : Set V) ∈ E(H) := mem_hyperedgeFinsets_iff.mp he
-    have hePos : 0 < e.card := card_pos_of_mem_hyperedgeFinsets hne he
-    have heRPos : (0 : ℝ) < (e.card : ℝ) := Nat.cast_pos.mpr hePos
-    have hNcard : (e : Set V).ncard = e.card := Set.ncard_coe_finset e
-    have hRadNonneg : 0 ≤ 2 * (e.card : ℝ) * Real.log (2 * (H.size : ℝ)) := by positivity
-    have hSq :
-        2 * (e.card : ℝ) * Real.log (2 * (H.size : ℝ)) ≤ (b e) ^ 2 := by
-      have hSqrtLe := hb e heSet
-      rw [hNcard] at hSqrtLe
-      have hPow := pow_le_pow_left₀ (Real.sqrt_nonneg _) hSqrtLe 2
-      rwa [Real.sq_sqrt hRadNonneg] at hPow
-    have hExpArg :
-        -(b e) ^ 2 / (2 * (e.card : ℝ)) ≤ -Real.log (2 * (H.size : ℝ)) := by
-      rw [div_le_iff₀ (by positivity)]
-      have hMul := mul_le_mul_of_nonneg_right hSq (by positivity : (0 : ℝ) ≤ 1)
-      nlinarith
-    calc
-      Real.exp (-(b e) ^ 2 / (2 * (e.card : ℝ)))
-          ≤ Real.exp (-Real.log (2 * (H.size : ℝ))) := Real.exp_le_exp.mpr hExpArg
-      _ = 1 / (2 * (H.size : ℝ)) := by
-            rw [Real.exp_neg, Real.exp_log (by positivity), one_div]
-  have hSum :
-      ∑ e ∈ hyperedgeFinsets H hV, Real.exp (-(b e) ^ 2 / (2 * (e.card : ℝ))) ≤ 1 / 2 := by
-    calc
-      ∑ e ∈ hyperedgeFinsets H hV, Real.exp (-(b e) ^ 2 / (2 * (e.card : ℝ)))
-          ≤ ∑ _e ∈ hyperedgeFinsets H hV, (1 / (2 * (H.size : ℝ))) :=
-            Finset.sum_le_sum hTermLe
-      _ = ((hyperedgeFinsets H hV).card : ℝ) * (1 / (2 * (H.size : ℝ))) := by
-            simp [Finset.sum_const, nsmul_eq_mul]
-      _ = (H.size : ℝ) * (1 / (2 * (H.size : ℝ))) := by rw [card_hyperedgeFinsets]
-      _ = 1 / 2 := by field_simp [hSizePos.ne']
-  exact akss_fair_discrepancy_criterion hV hne hEven b hbNonneg hSum
+  have hdvd : (1 + 1) ∣ H.order := even_iff_two_dvd.mp hEven
+  let edges' : Finset (Finset V) := (hyperedgeFinsets H hV).filter Finset.Nonempty
+  by_cases hEmpty : edges' = ∅
+  · have hdvdBoard : (1 + 1) ∣ hV.toFinset.card := by
+      simpa [card_vertexFinset_eq_order] using hdvd
+    have hComp :=
+      balancerComplete_potential_le_one one_pos one_pos (board := hV.toFinset)
+        (edges := (∅ : Finset (Finset V))) (LPlus := fun _ ↦ 0) (LMinus := fun _ ↦ 0)
+        (t := fun _ ↦ 1) (s := fun _ ↦ 1) (fun _ h ↦ by simp at h)
+        (by simp)
+    rw [hypergraphBalancerComplete_iff]
+    refine BalancerComplete.mono_partition hdvdBoard (fun B U hPart hDisj _ ↦
+      ⟨hPart, hDisj, fun e he ↦ ?_⟩) hComp
+    have heFin : (H.finite_of_mem_edgeSet hV he).toFinset ∈ hyperedgeFinsets H hV := by
+      rw [mem_hyperedgeFinsets_iff, Set.Finite.coe_toFinset]
+      exact he
+    have heNotNe : ¬ (H.finite_of_mem_edgeSet hV he).toFinset.Nonempty := by
+      intro hNe
+      have hMem : (H.finite_of_mem_edgeSet hV he).toFinset ∈ edges' :=
+        Finset.mem_filter.mpr ⟨heFin, hNe⟩
+      simp [hEmpty] at hMem
+    have heSetEmp : e = ∅ := by
+      have hFinEmp : (H.finite_of_mem_edgeSet hV he).toFinset = ∅ :=
+        Finset.not_nonempty_iff_eq_empty.mp heNotNe
+      have hCoe := Set.Finite.coe_toFinset (H.finite_of_mem_edgeSet hV he)
+      rw [hFinEmp] at hCoe
+      simpa using hCoe.symm
+    subst heSetEmp
+    simpa using hbNonneg ∅ he
+  · let H' : Hypergraph V := H.spanningSub {e ∈ E(H) | e.Nonempty}
+    have hV' : V(H').Finite := hV
+    have hEven' : Even H'.order := by simpa [H', Hypergraph.order_def] using hEven
+    have hEdges'Eq : hyperedgeFinsets H' hV' = edges' := by
+      ext f
+      rw [mem_hyperedgeFinsets_iff]
+      simp [H', edges']
+    have hEdgesNe : edges'.Nonempty := Finset.nonempty_iff_ne_empty.mpr hEmpty
+    have hSize'Pos : 0 < H'.size := by
+      rw [← card_hyperedgeFinsets H' hV', hEdges'Eq]
+      exact Finset.card_pos.mpr hEdgesNe
+    have hSize'Le : H'.size ≤ H.size := by
+      rw [← card_hyperedgeFinsets H' hV', hEdges'Eq, ← card_hyperedgeFinsets H hV]
+      exact Finset.card_filter_le _ _
+    have hSize'RPos : (0 : ℝ) < (H'.size : ℝ) := Nat.cast_pos.mpr hSize'Pos
+    have hTwoSize'Ge : (2 : ℝ) ≤ 2 * (H'.size : ℝ) := by
+      have h1 : (1 : ℝ) ≤ (H'.size : ℝ) := Nat.one_le_cast.mpr hSize'Pos
+      linarith
+    have hLog'Le : Real.log (2 * (H'.size : ℝ)) ≤ Real.log (2 * (H.size : ℝ)) :=
+      Real.log_le_log (by positivity) (by gcongr)
+    have hTermLe :
+        ∀ e ∈ hyperedgeFinsets H' hV',
+          Real.exp (-(b e) ^ 2 / (2 * (e.card : ℝ))) ≤ 1 / (2 * (H'.size : ℝ)) := by
+      intro e he
+      have heSet' : (e : Set V) ∈ E(H') := mem_hyperedgeFinsets_iff.mp he
+      have heSet : (e : Set V) ∈ E(H) := heSet'.2
+      have heNe : (e : Set V).Nonempty := heSet'.1.2
+      have hePos : 0 < e.card := Finset.card_pos.mpr (Finset.coe_nonempty.mp heNe)
+      have heRPos : (0 : ℝ) < (e.card : ℝ) := Nat.cast_pos.mpr hePos
+      have hNcard : (e : Set V).ncard = e.card := Set.ncard_coe_finset e
+      have hRadNonneg : 0 ≤ 2 * (e.card : ℝ) * Real.log (2 * (H'.size : ℝ)) := by
+        have hLogNonneg : 0 ≤ Real.log (2 * (H'.size : ℝ)) := Real.log_nonneg (by linarith)
+        positivity
+      have hSqrtLe :
+          Real.sqrt (2 * (e.card : ℝ) * Real.log (2 * (H'.size : ℝ))) ≤ b e := by
+        calc
+          Real.sqrt (2 * (e.card : ℝ) * Real.log (2 * (H'.size : ℝ)))
+              ≤ Real.sqrt (2 * (e.card : ℝ) * Real.log (2 * (H.size : ℝ))) := by
+                apply Real.sqrt_le_sqrt
+                gcongr
+          _ ≤ b e := by simpa [hNcard] using hb e heSet
+      have hSq : 2 * (e.card : ℝ) * Real.log (2 * (H'.size : ℝ)) ≤ (b e) ^ 2 := by
+        have hPow := pow_le_pow_left₀ (Real.sqrt_nonneg _) hSqrtLe 2
+        rwa [Real.sq_sqrt hRadNonneg] at hPow
+      have hExpArg :
+          -(b e) ^ 2 / (2 * (e.card : ℝ)) ≤ -Real.log (2 * (H'.size : ℝ)) := by
+        rw [div_le_iff₀ (by positivity)]
+        nlinarith
+      calc
+        Real.exp (-(b e) ^ 2 / (2 * (e.card : ℝ)))
+            ≤ Real.exp (-Real.log (2 * (H'.size : ℝ))) := Real.exp_le_exp.mpr hExpArg
+        _ = 1 / (2 * (H'.size : ℝ)) := by
+              rw [Real.exp_neg, Real.exp_log (by positivity), one_div]
+    have hSum :
+        ∑ e ∈ hyperedgeFinsets H' hV', Real.exp (-(b e) ^ 2 / (2 * (e.card : ℝ))) ≤ 1 / 2 := by
+      calc
+        ∑ e ∈ hyperedgeFinsets H' hV', Real.exp (-(b e) ^ 2 / (2 * (e.card : ℝ)))
+            ≤ ∑ _e ∈ hyperedgeFinsets H' hV', (1 / (2 * (H'.size : ℝ))) :=
+              Finset.sum_le_sum hTermLe
+        _ = ((hyperedgeFinsets H' hV').card : ℝ) * (1 / (2 * (H'.size : ℝ))) := by
+              simp [Finset.sum_const, nsmul_eq_mul]
+        _ = (H'.size : ℝ) * (1 / (2 * (H'.size : ℝ))) := by rw [card_hyperedgeFinsets]
+        _ = 1 / 2 := by field_simp [hSize'RPos.ne']
+    have hb' : ∀ e ∈ E(H'), 0 ≤ b e := fun e he ↦ hbNonneg e he.2
+    have hCrit' := akss_fair_discrepancy_criterion hV' hEven' b hb' hSum
+    rw [hypergraphBalancerComplete_iff] at hCrit' ⊢
+    refine BalancerComplete.mono (fun B U ⟨hPart, hDisj, hBnd⟩ ↦
+      ⟨hPart, hDisj, fun e he ↦ ?_⟩) hCrit'
+    by_cases heNe : e.Nonempty
+    · exact hBnd e ⟨⟨he, heNe⟩, he⟩
+    · rw [Set.not_nonempty_iff_eq_empty] at heNe
+      subst heNe
+      simpa using hbNonneg ∅ he
 
 /-- Full-game `HypergraphBalancerWins` formulation of `akss_fair_discrepancy_sqrt_log`. -/
 theorem akss_fair_discrepancy_sqrt_log_wins {V : Type*} [DecidableEq V] {H : Hypergraph V}
-    (hV : V(H).Finite) (hne : H.HasNonemptyEdges) (hEven : Even H.order) (hSize : 0 < H.size)
-    (b : Set V → ℝ)
+    (hV : V(H).Finite) (hEven : Even H.order) (b : Set V → ℝ)
     (hb : ∀ e ∈ E(H), Real.sqrt (2 * (e.ncard : ℝ) * Real.log (2 * (H.size : ℝ))) ≤ b e) :
     HypergraphBalancerWins 1 1 H hV
       (fun B U ↦ B ∪ U = hV.toFinset ∧ Disjoint B U ∧
@@ -398,7 +481,7 @@ theorem akss_fair_discrepancy_sqrt_log_wins {V : Type*} [DecidableEq V] {H : Hyp
           |(((B : Set V) ∩ e).ncard : ℝ) - (((U : Set V) ∩ e).ncard : ℝ)| ≤ b e) := by
   have hdvd : (1 + 1) ∣ H.order := even_iff_two_dvd.mp hEven
   exact (hypergraphBalancerComplete_iff_wins_of_dvd one_pos one_pos H hV hdvd _).mp
-    (akss_fair_discrepancy_sqrt_log hV hne hEven hSize b hb)
+    (akss_fair_discrepancy_sqrt_log hV hEven b hb)
 
 end AKSS
 
@@ -817,15 +900,15 @@ private lemma beck_uniform_potential_core_of_cubic {p q : ℕ} (hp : 1 ≤ p) (h
     exact abs_lt.mpr ⟨hNeg.trans_le hLow, hHigh.trans_lt hGap⟩
 
 /-- **Beck's uniform biased discrepancy theorem** ($\Lambda = \log(2m)$ formulation, matching the
-Section 2 derivation for all $m \ge 1$ and $n \ge 1$): for any fixed bias $p, q \ge 1$, there exists
-$C = C(p, q) > 0$ such that on every finite $n$-uniform hypergraph $H$ with $m = |E(H)| \ge 1$ and
+Section 2 derivation for all $m \ge 0$ and $n \ge 1$): for any fixed bias $p, q \ge 1$, there exists
+$C = C(p, q) > 0$ such that on every finite $n$-uniform hypergraph $H$ with $m = |E(H)|$ and
 $n \ge 1$ (without requiring dummy vertices or $(p + q) \mid |V(H)|$), Balancer has a full-game
 strategy guaranteeing
 $\bigl||B \cap e| - \frac{p}{p+q} n\bigr| < \frac{\alpha}{p+q} n$ for every $e \in E(H)$, where
 $\alpha = (1 + C p q \sqrt{\log(2m) / ((p+q)n)}) \, 2 p q \sqrt{\log(2m) / ((p+q)n)}$. -/
 theorem beck_uniform_discrepancy_log_two_m {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q) :
     ∃ C > 0, ∀ {V : Type*} [DecidableEq V] {H : Hypergraph V} (hV : V(H).Finite) {n : ℕ},
-      1 ≤ n → H.IsUniform n → 1 ≤ H.size →
+      1 ≤ n → H.IsUniform n →
       let Λ := Real.log (2 * (H.size : ℝ))
       let α :=
         (1 + C * (p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * n))) *
@@ -845,57 +928,66 @@ theorem beck_uniform_discrepancy_log_two_m {p q : ℕ} (hp : 1 ≤ p) (hq : 1 �
   obtain ⟨C₁, hC₁Pos, hCore⟩ :=
     beck_uniform_potential_core_of_cubic hp hq hbPos hMPos hτPos hCubic
   set C : ℝ := C₁ / Real.sqrt b
-  refine ⟨C, div_pos hC₁Pos hSqrtBPos, fun {V} _ {H} hV {n} hn hu hSize ↦ ?_⟩
-  have hSizePos : (0 : ℝ) < (H.size : ℝ) := Nat.cast_pos.mpr hSize
-  have hSizeGe : (1 : ℝ) ≤ (H.size : ℝ) := Nat.one_le_cast.mpr hSize
-  set Λ : ℝ := Real.log (2 * (H.size : ℝ))
-  have hLogGe : Real.log 2 ≤ Λ := Real.log_le_log zero_lt_two (by linarith)
-  have hΛPos : 0 < Λ := lt_of_lt_of_le (Real.log_pos one_lt_two) hLogGe
-  have hExpLe : (H.size : ℝ) * Real.exp (-Λ) ≤ 1 / 2 := by
-    rw [Real.exp_neg, Real.exp_log (by positivity)]
-    have hEq : (H.size : ℝ) * (2 * (H.size : ℝ))⁻¹ = 1 / 2 := by
-      field_simp [hSizePos.ne']
-    exact hEq.le
-  obtain ⟨hSqrtRel, hSqrtBnΛ, _⟩ := beck_uniform_sqrt_rel hp hq hn hΛPos
-  have hbDef : ((p : ℝ) ^ 2 * (q : ℝ) ^ 2) / ((p : ℝ) + q) = b := rfl
-  rw [hbDef] at hSqrtRel hSqrtBnΛ
-  have hGame := hCore hV hn hu hSize hLogGe hExpLe
-  refine HypergraphBalancerWins.mono (fun B U ⟨hPart, hDisj, hBnd⟩ ↦
-    ⟨hPart, hDisj, fun e he ↦ ?_⟩) hGame
-  have hL₁Eq :
-      2 * Real.sqrt (b * (n : ℝ) * Λ) * (1 + C₁ * Real.sqrt (Λ / (n : ℝ))) / ((p : ℝ) + q) =
-        ((1 + C * (p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * n))) *
-          2 * (p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * n))) /
-          ((p : ℝ) + q) * n := by
-    have hCeq :
-        C * ((p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * (n : ℝ)))) =
-          C₁ * Real.sqrt (Λ / (n : ℝ)) := by
-      rw [hSqrtRel]
-      dsimp only [C]
-      field_simp [hSqrtBPos.ne']
-    have hNum :
-        2 * Real.sqrt (b * (n : ℝ) * Λ) * (1 + C₁ * Real.sqrt (Λ / (n : ℝ))) =
+  refine ⟨C, div_pos hC₁Pos hSqrtBPos, fun {V} _ {H} hV {n} hn hu ↦ ?_⟩
+  by_cases hSize : 1 ≤ H.size
+  · have hSizePos : (0 : ℝ) < (H.size : ℝ) := Nat.cast_pos.mpr hSize
+    have hSizeGe : (1 : ℝ) ≤ (H.size : ℝ) := Nat.one_le_cast.mpr hSize
+    set Λ : ℝ := Real.log (2 * (H.size : ℝ))
+    have hLogGe : Real.log 2 ≤ Λ := Real.log_le_log zero_lt_two (by linarith)
+    have hΛPos : 0 < Λ := lt_of_lt_of_le (Real.log_pos one_lt_two) hLogGe
+    have hExpLe : (H.size : ℝ) * Real.exp (-Λ) ≤ 1 / 2 := by
+      rw [Real.exp_neg, Real.exp_log (by positivity)]
+      have hEq : (H.size : ℝ) * (2 * (H.size : ℝ))⁻¹ = 1 / 2 := by
+        field_simp [hSizePos.ne']
+      exact hEq.le
+    obtain ⟨hSqrtRel, hSqrtBnΛ, _⟩ := beck_uniform_sqrt_rel hp hq hn hΛPos
+    have hbDef : ((p : ℝ) ^ 2 * (q : ℝ) ^ 2) / ((p : ℝ) + q) = b := rfl
+    rw [hbDef] at hSqrtRel hSqrtBnΛ
+    have hGame := hCore hV hn hu hSize hLogGe hExpLe
+    refine HypergraphBalancerWins.mono (fun B U ⟨hPart, hDisj, hBnd⟩ ↦
+      ⟨hPart, hDisj, fun e he ↦ ?_⟩) hGame
+    have hL₁Eq :
+        2 * Real.sqrt (b * (n : ℝ) * Λ) * (1 + C₁ * Real.sqrt (Λ / (n : ℝ))) / ((p : ℝ) + q) =
           ((1 + C * (p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * n))) *
-            2 * (p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * n))) * n := by
-      calc
-        2 * Real.sqrt (b * (n : ℝ) * Λ) * (1 + C₁ * Real.sqrt (Λ / (n : ℝ)))
-            = (1 + C₁ * Real.sqrt (Λ / (n : ℝ))) *
-                (2 * (Real.sqrt b * Real.sqrt (Λ / (n : ℝ)) * (n : ℝ))) := by
-              rw [hSqrtBnΛ]; ring
-        _ = (1 + C * ((p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * (n : ℝ))))) *
-              (2 * ((p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * (n : ℝ))) * (n : ℝ))) := by
-              rw [hCeq, hSqrtRel]
-        _ = ((1 + C * (p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * n))) *
-              2 * (p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * n))) * n := by ring
-    rw [hNum]
-    ring
-  exact (hBnd e he).trans_eq hL₁Eq
+            2 * (p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * n))) /
+            ((p : ℝ) + q) * n := by
+      have hCeq :
+          C * ((p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * (n : ℝ)))) =
+            C₁ * Real.sqrt (Λ / (n : ℝ)) := by
+        rw [hSqrtRel]
+        dsimp only [C]
+        field_simp [hSqrtBPos.ne']
+      have hNum :
+          2 * Real.sqrt (b * (n : ℝ) * Λ) * (1 + C₁ * Real.sqrt (Λ / (n : ℝ))) =
+            ((1 + C * (p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * n))) *
+              2 * (p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * n))) * n := by
+        calc
+          2 * Real.sqrt (b * (n : ℝ) * Λ) * (1 + C₁ * Real.sqrt (Λ / (n : ℝ)))
+              = (1 + C₁ * Real.sqrt (Λ / (n : ℝ))) *
+                  (2 * (Real.sqrt b * Real.sqrt (Λ / (n : ℝ)) * (n : ℝ))) := by
+                rw [hSqrtBnΛ]; ring
+          _ = (1 + C * ((p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * (n : ℝ))))) *
+                (2 * ((p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * (n : ℝ))) *
+                  (n : ℝ))) := by
+                rw [hCeq, hSqrtRel]
+          _ = ((1 + C * (p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * n))) *
+                2 * (p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * n))) * n := by ring
+      rw [hNum]
+      ring
+    exact (hBnd e he).trans_eq hL₁Eq
+  · have hSizeZero : H.size = 0 := by omega
+    have hEEmpty : E(H) = ∅ :=
+      (Set.ncard_eq_zero (H.finite_edgeSet_of_finite_vertexSet hV)).mp hSizeZero
+    rw [hypergraphBalancerWins_iff]
+    refine BalancerGameWins.mono (fun B U ⟨hPart, hDisj⟩ ↦
+      ⟨hPart, hDisj, fun e he ↦ ?_⟩) (beck_uniform_trivial_partition hp hq hV.toFinset)
+    simp [hEEmpty] at he
 
 /-- Equivalent two-sided interval form `(p - α) / (p + q) * n < |B ∩ e| < (p + α) / (p + q) * n`
 of `beck_uniform_discrepancy_log_two_m`. -/
 theorem beck_uniform_discrepancy_log_two_m_interval {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q) :
     ∃ C > 0, ∀ {V : Type*} [DecidableEq V] {H : Hypergraph V} (hV : V(H).Finite) {n : ℕ},
-      1 ≤ n → H.IsUniform n → 1 ≤ H.size →
+      1 ≤ n → H.IsUniform n →
       let Λ := Real.log (2 * (H.size : ℝ))
       let α :=
         (1 + C * (p : ℝ) * (q : ℝ) * Real.sqrt (Λ / (((p : ℝ) + q) * n))) *
@@ -906,9 +998,9 @@ theorem beck_uniform_discrepancy_log_two_m_interval {p q : ℕ} (hp : 1 ≤ p) (
             ((p : ℝ) - α) / ((p : ℝ) + q) * n < (((B : Set V) ∩ e).ncard : ℝ) ∧
               (((B : Set V) ∩ e).ncard : ℝ) < ((p : ℝ) + α) / ((p : ℝ) + q) * n) := by
   obtain ⟨C, hCPos, hMain⟩ := beck_uniform_discrepancy_log_two_m hp hq
-  refine ⟨C, hCPos, fun {V} _ {H} hV {n} hn hu hSize ↦ ?_⟩
+  refine ⟨C, hCPos, fun {V} _ {H} hV {n} hn hu ↦ ?_⟩
   refine HypergraphBalancerWins.mono (fun B U ⟨hPart, hDisj, hBnd⟩ ↦
-    ⟨hPart, hDisj, fun e he ↦ ?_⟩) (hMain hV hn hu hSize)
+    ⟨hPart, hDisj, fun e he ↦ ?_⟩) (hMain hV hn hu)
   obtain ⟨hLow, hHigh⟩ := abs_lt.mp (hBnd e he)
   have hSub (x : ℝ) : ((p : ℝ) - x) / ((p : ℝ) + q) * (n : ℝ) =
       (p : ℝ) / ((p : ℝ) + q) * (n : ℝ) - x / ((p : ℝ) + q) * (n : ℝ) := by ring

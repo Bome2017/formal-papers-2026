@@ -33,12 +33,12 @@ the LC-NIZ predicate `IsLCNIZFin` on finite sequences (wrapping `HasNoInternalZe
 ## Source correspondence
 
 * `PLC_Hadamard.tex`:
-  - `\label{def:LC}` -> `IsLCNIZFin`, `hasLogConcaveCoeffsAt_iff_isLCNIZFin`
-  - `\label{eq:H}` -> `HMatrix`, `HMatrix_transpose`, `HMatrix_pos`
-  - `\label{lem:toeplitz}` -> `toeplitzMat`
+  - Definition 1.1 -> `IsLCNIZFin`, `hasLogConcaveCoeffsAt_iff_isLCNIZFin`
+  - Eq. (2.3) -> `HMatrix`, `HMatrix_transpose`, `HMatrix_pos`
+  - Lemma 2.2 -> `toeplitzMat`
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Polynomial
 
@@ -49,7 +49,9 @@ namespace Papers.arxiv_2609_11589
 /-- A finite sequence $w : \mathrm{Fin}\, n \to R$ is **LC-NIZ** (log-concave with no internal
 zeros) if all entries are nonnegative, its positive support has no internal zeros, and it satisfies
 $w_k w_{k+2} \le w_{k+1}^2$. -/
-def IsLCNIZFin {R : Type*} [Monoid R] [Zero R] [Preorder R] {n : ℕ} (w : Fin n → R) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsLCNIZFin {R : Type*} [Monoid R] [Zero R] [Preorder R] {n : ℕ}
+    (w : Fin n → R) : Prop :=
   (∀ i, 0 ≤ w i) ∧ HasNoInternalZerosFin w ∧ IsLogConcaveFin w
 
 theorem isLCNIZFin_def {R : Type*} [Monoid R] [Zero R] [Preorder R] {n : ℕ} (w : Fin n → R) :
@@ -78,7 +80,7 @@ theorem hasLogConcaveCoeffsAt_iff_isLCNIZFin {R : Type*} [CommSemiring R] [Preor
 
 /-- Sign pattern $\varepsilon(k) = (-1)^{k - 1}$ for $\mathrm{RR}_2$ (`rr2Sign 1 = 1`,
 `rr2Sign 2 = -1`). -/
-def rr2Sign (k : ℕ) : ℤˣ :=
+@[expose, nolint defsWithUnderscore] def rr2Sign (k : ℕ) : ℤˣ :=
   if k % 2 = 0 then -1 else 1
 
 theorem rr2Sign_def (k : ℕ) : rr2Sign k = if k % 2 = 0 then -1 else 1 := rfl
@@ -90,6 +92,7 @@ theorem rr2Sign_def (k : ℕ) : rr2Sign k = if k % 2 = 0 then -1 else 1 := rfl
 
 /-- The $(d_2 + 1) \times (d_1 + 1)$ binomial kernel matrix $H^{d_1, d_2}$ with entries
 $H^{d_1, d_2}_{i, j} = \binom{d_1 + i - j}{i} \binom{d_2 + j - i}{j}$. -/
+@[expose, nolint defsWithUnderscore]
 def HMatrix (d₁ d₂ : ℕ) : Matrix (Fin (d₂ + 1)) (Fin (d₁ + 1)) ℝ :=
   Matrix.of fun i j ↦
     ((d₁ + i.1 - j.1).choose i.1 : ℝ) * ((d₂ + j.1 - i.1).choose j.1 : ℝ)
@@ -116,6 +119,7 @@ theorem HMatrix_pos (d₁ d₂ : ℕ) (i : Fin (d₂ + 1)) (j : Fin (d₁ + 1)) 
 
 /-- The $m \times n$ Toeplitz matrix $[w_{i - j}]_{i, j}$ associated to the zero-extended
 sequence $w : \mathrm{Fin}\, d \to R$. -/
+@[expose, nolint defsWithUnderscore]
 def toeplitzMat {R : Type*} [Zero R] (m n : ℕ) {d : ℕ} (w : Fin d → R) :
     Matrix (Fin m) (Fin n) R :=
   Matrix.of fun i j ↦ zeroExtendFin w ((i.1 : ℤ) - (j.1 : ℤ))

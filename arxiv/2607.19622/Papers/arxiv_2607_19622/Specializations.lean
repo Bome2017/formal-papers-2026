@@ -74,7 +74,7 @@ Gaussian weight $q^{k^2}$), and half-integer Exton-type ($u = q^{b + 1/2}$, $b \
 * Section 7.2 (`main.tex` lines 1021–1150): `cauchyDeformed`, `cauchyDeformed_eq_tsum`,
   `cauchyDeformed_natCast_eq_qPochhammer`,
   `cauchyDeformed_natCast_eq_prod` (lines 1044–1059), `cauchyDeformed_eq_qPochhammerInf_div`
-  (`\label{eqn_fcauchy}`, line 1063), Corollary 3 (`cauchyDeformed_neg_succ_eq_sum_partialTheta`,
+  (Eq. (27), line 1063), Corollary 3 (`cauchyDeformed_neg_succ_eq_sum_partialTheta`,
   `cauchyDeformed_neg_succ_eq_sum_rat`, lines 1078–1094), Corollary 4 (`cauchy_inverse_transform`,
   `cauchy_inverse_zero`, `cauchy_inverse_one`, lines 1096–1117), and Corollary 5
   (`cauchyAsymptoticTerm`, `tendstoLocallyUniformlyOn_cauchyDeformed_neg_scaled`,
@@ -101,7 +101,7 @@ Gaussian weight $q^{k^2}$), and half-integer Exton-type ($u = q^{b + 1/2}$, $b \
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped PowerSeries
 
@@ -232,7 +232,7 @@ noncomputable def cauchyDeformed (α x y : ℂ) (q : ℝ) : ℂ :=
 
 /-- Defining formula for `cauchyDeformed`. -/
 theorem cauchyDeformed_def (α x y : ℂ) (q : ℝ) :
-    cauchyDeformed α x y q = deformedHomogeneous α x (-y) (q : ℂ) q := rfl
+    cauchyDeformed α x y q = deformedHomogeneous α x (-y) (q : ℂ) q := by rfl
 
 /-- The $k$-th series summand $\begin{bmatrix} \alpha \\ k \end{bmatrix}_q (-1)^k q^{\binom{k}{2}}
 x^{\alpha - k} y^k$ of $\mathrm{P}_\alpha(x, y \mid q)$. -/
@@ -243,7 +243,7 @@ noncomputable def cauchyDeformedTerm (α x y : ℂ) (q : ℝ) (k : ℕ) : ℂ :=
 theorem cauchyDeformedTerm_def (α x y : ℂ) (q : ℝ) (k : ℕ) :
     cauchyDeformedTerm α x y q k =
       genQBinom (q : ℂ) α k * (-1 : ℂ) ^ k * (q : ℂ) ^ (k.choose 2) *
-        x ^ (α - (k : ℂ)) * y ^ k := rfl
+        x ^ (α - (k : ℂ)) * y ^ k := by rfl
 
 /-- Formal power series in `ℂ⟦X⟧` representing $\mathrm{P}_\alpha(x, X \mid q) =
 \mathrm{R}_\alpha(x, -X; q \mid q)$. -/
@@ -253,7 +253,7 @@ noncomputable def formalCauchyDeformed (α x : ℂ) (q : ℝ) : ℂ⟦X⟧ :=
 /-- Defining formula for `formalCauchyDeformed`. -/
 theorem formalCauchyDeformed_def (α x : ℂ) (q : ℝ) :
     formalCauchyDeformed α x q =
-      PowerSeries.rescale (-1) (formalDeformedHomogeneous α x (q : ℂ) q) := rfl
+      PowerSeries.rescale (-1) (formalDeformedHomogeneous α x (q : ℂ) q) := by rfl
 
 /-- Coefficient evaluation $[X^k] \mathrm{P}_\alpha(x, X \mid q) =
 \begin{bmatrix} \alpha \\ k \end{bmatrix}_q (-1)^k q^{\binom{k}{2}} x^{\alpha - k}$. -/
@@ -499,7 +499,7 @@ noncomputable def cauchyAsymptoticTerm (x y : ℂ) (q : ℝ) (i : ℕ) : ℂ :=
 theorem cauchyAsymptoticTerm_def (x y : ℂ) (q : ℝ) (i : ℕ) :
     cauchyAsymptoticTerm x y q i =
       ((-1 : ℂ) ^ i * (q : ℂ) ^ ((i + 1).choose 2) / TauCeti.qPochhammer (q : ℂ) (q : ℂ) i) *
-        (x / (x - (q : ℂ) ^ ((i : ℤ) - 1) * y)) := rfl
+        (x / (x - (q : ℂ) ^ ((i : ℤ) - 1) * y)) := by rfl
 
 private lemma norm_cauchyAsymptoticTerm_le_of_le {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     {x y : ℂ} (hx : x ≠ 0) {ρ : ℝ} (hρq : ρ < q) (hy : ‖y / x‖ ≤ ρ) (i : ℕ) :
@@ -736,7 +736,7 @@ noncomputable def stieltjesWigert (α : ℂ) (b : ℕ) (x y : ℂ) (q : ℝ) : �
 
 /-- Defining formula for `stieltjesWigert`. -/
 theorem stieltjesWigert_def (α : ℂ) (b : ℕ) (x y : ℂ) (q : ℝ) :
-    stieltjesWigert α b x y q = deformedHomogeneous α x (-(q : ℂ) * y) ((q : ℂ) ^ b) q := rfl
+    stieltjesWigert α b x y q = deformedHomogeneous α x (-(q : ℂ) * y) ((q : ℂ) ^ b) q := by rfl
 
 /-- Classical Stieltjes--Wigert specialization $\mathrm{s}_\alpha(x, y; q) =
 \mathrm{s}_{\alpha, 2}(x, y; q)$ with quadratic $q^{k^2}$ weight. -/
@@ -745,7 +745,7 @@ noncomputable def stieltjesWigertClassical (α x y : ℂ) (q : ℝ) : ℂ :=
 
 /-- Defining formula for `stieltjesWigertClassical`. -/
 theorem stieltjesWigertClassical_def (α x y : ℂ) (q : ℝ) :
-    stieltjesWigertClassical α x y q = stieltjesWigert α 2 x y q := rfl
+    stieltjesWigertClassical α x y q = stieltjesWigert α 2 x y q := by rfl
 
 /-- Initial value $\mathrm{s}_{\alpha, b}(x, 0; q) = x^\alpha$ at $y = 0$. -/
 @[simp, grind =] theorem stieltjesWigert_zero_y (α : ℂ) (b : ℕ) (x : ℂ) (q : ℝ) :
@@ -933,7 +933,7 @@ noncomputable def stieltjesWigertAsymptoticTerm (b : ℕ) (x y : ℂ) (q : ℝ) 
 theorem stieltjesWigertAsymptoticTerm_def (b : ℕ) (x y : ℂ) (q : ℝ) (i : ℕ) :
     stieltjesWigertAsymptoticTerm b x y q i =
       ((-1 : ℂ) ^ i * (q : ℂ) ^ ((i + 1).choose 2) / TauCeti.qPochhammer (q : ℂ) (q : ℂ) i) *
-        partialTheta ((q : ℂ) ^ i * (y / x)) ((q : ℂ) ^ (b - 1)) := rfl
+        partialTheta ((q : ℂ) ^ i * (y / x)) ((q : ℂ) ^ (b - 1)) := by rfl
 
 /-- Identification of `stieltjesWigertAsymptoticTerm b x y q i` with
 `asymptoticThetaTerm x (-q * y) (q ^ b) q i` for $0 < q$ and $1 \le b$. -/
@@ -1059,7 +1059,7 @@ noncomputable def extonDeformed (α : ℂ) (b : ℕ) (x y : ℂ) (q : ℝ) : ℂ
 
 /-- Defining formula for `extonDeformed`. -/
 theorem extonDeformed_def (α : ℂ) (b : ℕ) (x y : ℂ) (q : ℝ) :
-    extonDeformed α b x y q = deformedHomogeneous α x y ((q : ℂ) ^ ((b : ℂ) + 1 / 2)) q := rfl
+    extonDeformed α b x y q = deformedHomogeneous α x y ((q : ℂ) ^ ((b : ℂ) + 1 / 2)) q := by rfl
 
 /-- Initial value $\mathrm{E}_{\alpha, b}(x, 0; q) = x^\alpha$ at $y = 0$. -/
 @[simp, grind =] theorem extonDeformed_zero_y (α : ℂ) (b : ℕ) (x : ℂ) (q : ℝ) :
@@ -1133,7 +1133,8 @@ noncomputable def extonAsymptoticTerm (b : ℕ) (x y : ℂ) (q : ℝ) (i : ℕ) 
 theorem extonAsymptoticTerm_def (b : ℕ) (x y : ℂ) (q : ℝ) (i : ℕ) :
     extonAsymptoticTerm b x y q i =
       ((-1 : ℂ) ^ i * (q : ℂ) ^ ((i + 1).choose 2) / TauCeti.qPochhammer (q : ℂ) (q : ℂ) i) *
-        partialTheta (-((q : ℂ) ^ ((i : ℤ) - 1) * (y / x))) ((q : ℂ) ^ ((b : ℂ) - 1 / 2)) := rfl
+        partialTheta (-((q : ℂ) ^ ((i : ℤ) - 1) * (y / x)))
+          ((q : ℂ) ^ ((b : ℂ) - 1 / 2)) := by rfl
 
 /-- Identification of `extonAsymptoticTerm b x y q i` with
 `asymptoticThetaTerm x y (q ^ (b + 1/2)) q i` for $0 < q$. -/

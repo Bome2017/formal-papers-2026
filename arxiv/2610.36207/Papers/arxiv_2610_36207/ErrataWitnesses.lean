@@ -24,33 +24,33 @@ Explicit, self-contained counterexamples proved under standard Lean axioms on ca
 witnessing seven statement, proof-step, and formula discrepancies in
 `main.tex` (`arXiv:2610.36207`):
 
-1. `\label{cor:Sidon}` (`main.tex` line 484): the algebraic interval-cardinality proof deduction
-   from `\label{eq:Sidon bound}` (and even from `\label{eq:explicit}` with exact `smallK0Alpha`,
+1. Corollary 1 (`main.tex` line 484): the algebraic interval-cardinality proof deduction
+   from Eq. (4) (and even from Eq. (1) with exact `smallK0Alpha`,
    `smallK0Beta`) fails as a real/integer implication below `#A = 920` (witnessed by integer
    pairs `(k, N) = (4, 4)` — which has no `4`-element Sidon realization — `(30, 613)`, and
    `(30, 617)`, rather than explicit Sidon sets).
-2. `\label{cor:asymptotic}` and `\label{cor:Golomb}` (`main.tex` lines 490--492): replacing
+2. Corollary 2 and Corollary 3 (`main.tex` lines 490--492): replacing
    `k - γ` with `k` and rounding to `0.94304` admits integer pairs refuting the `+ 0.44466`
    proof deduction at `(k, N) = (483, 213681)` and for arbitrarily large `k, N`, and even the
-   unrelaxed `\label{eq:explicit}` bound with exact `bestBAlpha`, `bestBBeta` at `γ = 1` fails as
+   unrelaxed Eq. (1) bound with exact `bestBAlpha`, `bestBBeta` at `γ = 1` fails as
    a pure algebraic implication to give `+ 0.44466` at `(k, N) = (483, 213700)` (leaving
    `483 ≤ #A < 9350` unproved by that deduction rather than disproved on Sidon sets).
-3. Proof of `\label{thm:Largest Gap}` (`main.tex` lines 948--954): on the `9`-element Sidon set
+3. Proof of Theorem 2.3 (`main.tex` lines 948--954): on the `9`-element Sidon set
    `largestGapErratumSet`, `m₁ + m₂` equals `4 υ' - (2 + a_k - g) / k^(3/2)` rather than
    `4 υ' - (2 + a_k + g) / k^(3/2)`, and `m₁ + m₂ > 2 υ'` occurs with `τ = √2`; moreover
    `Finset.Icc (0 : ℤ) 8` with `γ = 9` satisfies the threshold `k ≥ 9` without satisfying `γ < k`
-   required by `\label{thm:ET}`.
-4. Proof of `\label{claim:ET}` (`main.tex` lines 1365--1371): the piecewise formula for
+   required by Theorem 2.4.
+4. Proof of Claim 4 (`main.tex` lines 1365--1371): the piecewise formula for
    `1_{[0, 1)} * 1_{[-1, 2)}` differs from `realConv_stepIndicator_zero_one_neg_one_two` at
    `x = -1 / 2`, `5 / 2`, and `7 / 2`.
-5. `\label{sec:optimization}` (`main.tex` line 1154): because `stepTable`
+5. Section 6 (`main.tex` line 1154): because `stepTable`
    indexes `h` in reversed order, the unreflected dot product `(g · h[j, j + N - 1]) * δ` differs
    from `(w * t)(j * δ)` (which equals `(g · h[2N - j, 3N - 1 - j]) * δ`), witnessed explicitly at
    `υ = 2`, `N = 2`, `j = 0`.
-6. `\label{thm:lower bound}` (`main.tex` line 991): the proof-step inequality
+6. Theorem 5.1 (`main.tex` line 991): the proof-step inequality
    `E[⟨f, t * w⟩] ≥ ⟨f, 1_{(0, σ)}⟩` does not hold for general nonnegative `f` without
    `supp(f) ⊆ [0, σ]` or `E[w * t] ≥ 0` outside `(0, σ)`.
-7. `\label{sec:optimization}` (`main.tex` lines 1146--1149): enforcing
+7. Section 6 (`main.tex` lines 1146--1149): enforcing
    `G_{ij} ≥ 0` alone ensures `w ≥ 0` (`IsWTTriple`), not `t ≥ 0` (`IsStrongWTTriple`).
 
 ## Main declarations
@@ -58,11 +58,11 @@ witnessing seven statement, proof-step, and formula discrepancies in
 * `Papers.arxiv_2610_36207.sidon_bound_line484_counterexample`,
   `Papers.arxiv_2610_36207.sidon_bound_line484_counterexample_thirty`,
   `Papers.arxiv_2610_36207.sidon_explicit_counterexample_thirty`: counterexamples for the
-  `\label{cor:Sidon}` interval-bound derivation.
+  Corollary 1 interval-bound derivation.
 * `Papers.arxiv_2610_36207.golomb_line492_relaxed_counterexample`,
   `Papers.arxiv_2610_36207.golomb_line492_relaxed_asymptotic_disproof`,
   `Papers.arxiv_2610_36207.golomb_explicit_counterexample_483`: counterexamples for the
-  `\label{cor:asymptotic}` and `\label{cor:Golomb}` interval-bound derivations.
+  Corollary 2 and Corollary 3 interval-bound derivations.
 * `Papers.arxiv_2610_36207.largestGapErratumSet`,
   `Papers.arxiv_2610_36207.largestGapErratumSet_def`,
   `Papers.arxiv_2610_36207.largestGapErratumSet_isAddGolomb`,
@@ -72,23 +72,23 @@ witnessing seven statement, proof-step, and formula discrepancies in
   `Papers.arxiv_2610_36207.largestGapErratumSet_orderEmbOfFin`,
   `Papers.arxiv_2610_36207.largestGapErratumSet_counterexample`,
   `Papers.arxiv_2610_36207.largestGap_small_gamma_not_et`: `9`-element Sidon counterexample and
-  `γ = k = 9` boundary witness for the proof of `\label{thm:Largest Gap}`.
+  `γ = k = 9` boundary witness for the proof of Theorem 2.3.
 * `Papers.arxiv_2610_36207.claimET_tex_formula_counterexamples`: pointwise counterexamples to the
-  piecewise convolution formula in `\label{claim:ET}`.
+  piecewise convolution formula in Claim 4.
 * `Papers.arxiv_2610_36207.stepEnsemble_mirrored_index_counterexample`: explicit `υ = 2, N = 2`
-  step-ensemble witness for the gridpoint index reflection in `\label{eq:condition3}`.
+  step-ensemble witness for the gridpoint index reflection in Eq. (25).
 * `Papers.arxiv_2610_36207.lowerBound_line991_adjoint_counterexample`: explicit nonnegative
   `f ∈ L¹ ∩ L²` and `υ = 2, N = 2` WT-triple witness showing `⟨f, w * t⟩ < ⟨f, 1_{(0, σ)}⟩`.
 * `Papers.arxiv_2610_36207.stepEnsemble_eq_condition2_nonneg_table_counterexample`: explicit
-  `υ = 2, N = 2` witness with `G ≥ 0` satisfying `\ref{eq:condition0}`--`\ref{eq:condition5}`
+  `υ = 2, N = 2` witness with `G ≥ 0` satisfying Eq. (22)--Eq. (27)
   that is a WT-triple witness but not a strong WT-triple witness.
 
 ## Source correspondence
 
-Corresponds to the proof of `\label{cor:Sidon}` (line 484), proofs of `\label{cor:asymptotic}` and
-`\label{cor:Golomb}` (lines 490--492), proof of `\label{thm:Largest Gap}` (lines 948--954), proof
-of `\label{thm:lower bound}` (line 991), `\label{sec:optimization}` (`\label{eq:condition2}`
-lines 1146--1149 and `\label{eq:condition3}` line 1154), and proof of `\label{claim:ET}`
+Corresponds to the proof of Corollary 1 (line 484), proofs of Corollary 2 and
+Corollary 3 (lines 490--492), proof of Theorem 2.3 (lines 948--954), proof
+of Theorem 5.1 (line 991), Section 6 (Eq. (24)
+lines 1146--1149 and Eq. (25) line 1154), and proof of Claim 4
 (lines 1365--1371) in `main.tex` (`arXiv:2610.36207`).
 
 ## Formalization Notes
@@ -167,7 +167,7 @@ theorem sidon_bound_line484_counterexample :
       (by norm_num)
 
 /-- Integer pair `(k, N) = (30, 613)` refuting the line-484 algebraic implication from
-`\label{eq:Sidon bound}` for `30 ≤ k`: the rounded Sidon diameter lower bound is at most `613 - 1`,
+Eq. (4) for `30 ≤ k`: the rounded Sidon diameter lower bound is at most `613 - 1`,
 yet `√613 + 0.945 * 613^(1/4) + 0.447 < 30`. -/
 theorem sidon_bound_line484_counterexample_thirty :
     (30 : ℝ) ^ 2 * (1 / (1 + 0.945 / Real.sqrt 30) - 0.945 / Real.sqrt 30) - 1 ≤
@@ -184,7 +184,7 @@ theorem sidon_bound_line484_counterexample_thirty :
       (by norm_num)
 
 /-- Integer pair `(k, N) = (30, 617)` refuting the algebraic `+ 0.447` deduction even from the
-unweakened explicit WT-triple bound `\label{eq:explicit}` with exact parameters `smallK0Alpha`,
+unweakened explicit WT-triple bound Eq. (1) with exact parameters `smallK0Alpha`,
 `smallK0Beta`: the `k₀ ≤ 30` threshold and exact diameter inequality at `N = 617` both hold, yet
 `√617 + 0.945 * 617^(1/4) + 0.447 < 30`. -/
 theorem sidon_explicit_counterexample_thirty :
@@ -360,7 +360,7 @@ theorem golomb_line492_relaxed_asymptotic_disproof (M : ℕ) :
       _ = (k : ℝ) := hid_gap
 
 /-- Integer pair `(k, N) = (483, 213700)` refuting the algebraic `+ 0.44466` deduction at `γ = 1`
-even from the unrelaxed explicit WT-triple bound `\label{eq:explicit}` with exact parameters
+even from the unrelaxed explicit WT-triple bound Eq. (1) with exact parameters
 `bestBAlpha`, `bestBBeta`: the `k₀ ≤ 483` threshold and exact diameter inequality at `N = 213700`
 both hold, yet `√213700 + 0.94304 * 213700^(1/4) + 0.44466 < 483`. -/
 theorem golomb_explicit_counterexample_483 :
@@ -398,6 +398,7 @@ section LargestGapErrata
 
 /-- Explicit `9`-element Sidon set `{0, 1, 6, 8, 108, 111, 120, 124, 134}` with additive diameter
 `134` and maximum adjacent gap `100` (between `8` and `108`). -/
+@[nolint defsWithUnderscore]
 def largestGapErratumSet : Finset ℤ := {0, 1, 6, 8, 108, 111, 120, 124, 134}
 
 /-- Definitional unfolding of `largestGapErratumSet`. -/
@@ -649,7 +650,7 @@ theorem stepEnsemble_mirrored_index_counterexample :
 
 /-- For `υ = 2` and `N = 2` (step width `δ = 1`), the probability vector `p = ![1]`, nonnegative
 unit-normalized window `g = ![2 / 3, 1 / 3]`, and table `h = ![1, 1, 1, 1, 3, -1]` satisfy all
-discrete constraints `\ref{eq:condition0}`--`\ref{eq:condition5}` (yielding a valid
+discrete constraints Eq. (22)--Eq. (27) (yielding a valid
 `IsWTTripleWitness` for `(2, 10, 5 / 9)` at scale `σ = 4`), yet `stepTable 2 h` equals `-1 < 0` on
 `[-2, -1)` and therefore fails `IsStrongWTTripleWitness`. -/
 theorem stepEnsemble_eq_condition2_nonneg_table_counterexample :

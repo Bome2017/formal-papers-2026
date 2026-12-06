@@ -37,18 +37,22 @@ root-guard omission and factor-of-$2$ stopping threshold, and repaired correctne
   `guardRoot = true`).
 - `productRangeQueryTwoEps`: root-guarded literal-threshold variant (`scale = 1`,
   `guardRoot = true`), achieving $(1 + 2\varepsilon)$-approximate output.
+- `productRangeQueryWhile`: `While H ≠ ∅` variant without early exit or root guard, checking
+  `d_i(q, v) ≤ (1 + ε) * r_i - r` directly on each popped node.
 
 ## Main results
 
-- `singleTreeBuild_steps_le`, `singleTreeBuild_nodeCount`: $2^{O(\delta)} n \log n$ construction
-  time and exact $2n - 1$ space on `prodMetric d` (`main.tex:434-436`).
+- `singleTreeBuild_steps_le`, `singleTreeBuild_steps_le_diam`, `singleTreeBuild_nodeCount`:
+  $2^{O(\delta)} n \log n$ construction time (in both ball- and diameter-doubling dimension) and
+  exact $2n - 1$ space on `prodMetric d` (`main.tex:434-436`).
 - `metricSpread_prodMetric_le_sup`: $\Delta(P, d) \le \max_i \Delta(P, d_i)$.
 - `literalProductRangeQuery_counterexample` and
   `literalProductRangeQuery_root_guard_counterexample`: concrete `NetTree` counterexamples
   witnessing the Step 1 root-guard omission and factor-of-$2$ stopping-threshold gap in
   `main.tex:447-448, 484-485`.
-- `productRangeQuery_correct` (**Theorem 4.1**, repaired) and `productRangeQueryTwoEps_correct`
-  (**Theorem 4.1**, $(1 + 2\varepsilon)$ literal threshold).
+- `productRangeQuery_correct` (**Theorem 4.1**, repaired), `productRangeQueryTwoEps_correct`
+  (**Theorem 4.1**, $(1 + 2\varepsilon)$ literal threshold), and `productRangeQueryWhile_correct`
+  (`While H ≠ ∅` variant).
 -/
 
 public section
@@ -93,6 +97,36 @@ public theorem singleTreeBuild_steps_le {P : Type*} [Finite P] [DecidableEq P]
       _ = 64 * (2 : ℝ) ^ (20 * ∑ i : Fin m, @doublingDim P (d i)) * (S.card : ℝ) *
             (2 * Real.logb 2 (S.card : ℝ) + 1) := by ring
   exact hbase.trans hmul
+
+/-- **Section 4 preprocessing time (diameter-doubling form)**:
+Building a single greedy tree on `(P, prodMetric d)` takes at most
+`64 * 2 ^ (20 * ∑ i, diamDoublingDim (d i)) * |S| * (2 * log₂ |S| + 1)` operations. -/
+public theorem singleTreeBuild_steps_le_diam {P : Type*} [Finite P] [DecidableEq P]
+    {m : ℕ} [NeZero m] (d : Fin m → MetricSpace P) (S : Finset P) (hS : S.Nonempty) :
+    ((@buildNetTree P (prodMetric d) _ S hS).2 : ℝ) ≤
+      64 * (2 : ℝ) ^ (20 * ∑ i : Fin m, @diamDoublingDim P (d i)) * (S.card : ℝ) *
+        (2 * Real.logb 2 (S.card : ℝ) + 1) := by
+  have : Nonempty P := ⟨hS.choose⟩
+  have hbase := @buildNetTree_steps_le_diam P (prodMetric d) _ _ S hS
+  have hdim := diamDoublingDim_prodMetric_le d
+  have hpow : (2 : ℝ) ^ (20 * @diamDoublingDim P (prodMetric d)) ≤
+      (2 : ℝ) ^ (20 * ∑ i : Fin m, @diamDoublingDim P (d i)) :=
+    Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+  have hlog0 : 0 ≤ 2 * Real.logb 2 (S.card : ℝ) + 1 := by
+    have h1 : (1 : ℝ) ≤ (S.card : ℝ) := by exact_mod_cast Finset.card_pos.2 hS
+    have := Real.logb_nonneg (by norm_num : (1 : ℝ) < 2) h1
+    linarith
+  have h2 : 0 ≤ (S.card : ℝ) * (2 * Real.logb 2 (S.card : ℝ) + 1) := by positivity
+  calc ((@buildNetTree P (prodMetric d) _ S hS).2 : ℝ)
+      ≤ 64 * (2 : ℝ) ^ (20 * @diamDoublingDim P (prodMetric d)) * (S.card : ℝ) *
+          (2 * Real.logb 2 (S.card : ℝ) + 1) := hbase
+    _ = (64 * (2 : ℝ) ^ (20 * @diamDoublingDim P (prodMetric d))) *
+          ((S.card : ℝ) * (2 * Real.logb 2 (S.card : ℝ) + 1)) := by ring
+    _ ≤ (64 * (2 : ℝ) ^ (20 * ∑ i : Fin m, @diamDoublingDim P (d i))) *
+          ((S.card : ℝ) * (2 * Real.logb 2 (S.card : ℝ) + 1)) := by
+        exact mul_le_mul_of_nonneg_right (by linarith) h2
+    _ = 64 * (2 : ℝ) ^ (20 * ∑ i : Fin m, @diamDoublingDim P (d i)) * (S.card : ℝ) *
+          (2 * Real.logb 2 (S.card : ℝ) + 1) := by ring
 
 /-- **Section 4 space (`main.tex:436`)**:
 The single greedy tree built on `prodMetric d` has exact size `2 * |S| - 1 = O(|S|)` nodes. -/
@@ -223,7 +257,8 @@ public def QueryResult.totalWork {P : Type*} (res : QueryResult P) : ℕ :=
 /-- Membership in `res.outputPoints` iff membership in `u.pts` for some `u ∈ res.outNodes`. -/
 public theorem QueryResult.mem_outputPoints {P : Type*} [DecidableEq P] (res : QueryResult P)
     (x : P) : x ∈ res.outputPoints ↔ ∃ u ∈ res.outNodes, x ∈ u.pts := by
-  simp only [outputPoints, List.mem_toFinset, List.mem_flatMap, BallTree.mem_pts]
+  change x ∈ (res.outNodes.flatMap BallTree.ptList).toFinset ↔ _
+  simp only [List.mem_toFinset, List.mem_flatMap, BallTree.mem_pts]
 
 /-- Equation lemma for `QueryResult.totalWork`. -/
 public theorem QueryResult.totalWork_eq {P : Type*} (res : QueryResult P) :
@@ -1085,5 +1120,371 @@ public theorem literalProductRangeQuery_root_guard_counterexample :
   change |coords 1 - coords 0| ≤ (1 + 1 / 2) * 1 at hdist
   simp [coords] at hdist
   norm_num at hdist
+
+/-! ### `While H ≠ ∅` Single-Tree Query Variant and Correctness -/
+
+/-- Fuel-indexed `While H ≠ ∅` priority-queue loop: pops the maximum-radius node `u` from `H`
+and accepts `u` whenever `∀ i, d_i(q, u.pt) ≤ (1 + ε) * r_i - u.rad`, otherwise splitting
+internal nodes and pushing children passing `d_i(q, c.pt) ≤ r_i + c.rad`. -/
+public noncomputable def productRangeQueryWhileFuel {P : Type*} {m : ℕ}
+    (d : Fin m → MetricSpace P) (q : P) (r : Fin m → ℝ) (ε : ℝ) :
+    ℕ → List (BallTree P) → List (BallTree P) → ℕ → ℕ → ℕ → ℕ → QueryResult P
+  | 0, H, out, iters, maxW, hOps, dChecks =>
+    { outNodes := out ++ H
+      iterations := iters
+      maxHeapWidth := max maxW H.length
+      heapOps := hOps
+      distChecks := dChecks }
+  | fuel + 1, H, out, iters, maxW, hOps, dChecks =>
+    match popMaxRad H with
+    | none =>
+      { outNodes := out
+        iterations := iters
+        maxHeapWidth := max maxW H.length
+        heapOps := hOps
+        distChecks := dChecks }
+    | some (u, rest) =>
+      let popCost := Nat.log 2 (H.length + 1) + 1
+      let maxW1 := max maxW H.length
+      if ∀ i : Fin m, @dist P (d i).toDist q u.pt ≤ (1 + ε) * r i - u.rad then
+        productRangeQueryWhileFuel d q r ε fuel rest (u :: out)
+          (iters + 1) maxW1 (hOps + popCost) (dChecks + m)
+      else
+        match u with
+        | .leaf _ =>
+          productRangeQueryWhileFuel d q r ε fuel rest out
+            (iters + 1) maxW1 (hOps + popCost) (dChecks + m)
+        | .node _ _ _ l rt =>
+          let addR : List (BallTree P) :=
+            if ∀ i : Fin m, @dist P (d i).toDist q rt.pt ≤ r i + rt.rad then [rt] else []
+          let addL : List (BallTree P) :=
+            if ∀ i : Fin m, @dist P (d i).toDist q l.pt ≤ r i + l.rad then [l] else []
+          let H' := addL ++ addR ++ rest
+          let pushCost :=
+            (if addR.isEmpty then 0 else Nat.log 2 ((addR ++ rest).length + 1) + 1) +
+            (if addL.isEmpty then 0 else Nat.log 2 (H'.length + 1) + 1)
+          productRangeQueryWhileFuel d q r ε fuel H' out
+            (iters + 1) (max maxW1 H'.length) (hOps + popCost + pushCost) (dChecks + 3 * m)
+
+/-- Equation lemma for `productRangeQueryWhileFuel` at `fuel = 0`. -/
+public theorem productRangeQueryWhileFuel_zero {P : Type*} {m : ℕ}
+    (d : Fin m → MetricSpace P) (q : P) (r : Fin m → ℝ) (ε : ℝ)
+    (H out : List (BallTree P)) (iters maxW hOps dChecks : ℕ) :
+    productRangeQueryWhileFuel d q r ε 0 H out iters maxW hOps dChecks =
+      { outNodes := out ++ H, iterations := iters, maxHeapWidth := max maxW H.length,
+        heapOps := hOps, distChecks := dChecks } := by
+  rfl
+
+/-- One-step unfolding equation for `productRangeQueryWhileFuel` on `H = []`. -/
+public theorem productRangeQueryWhileFuel_nil {P : Type*} {m : ℕ}
+    (d : Fin m → MetricSpace P) (q : P) (r : Fin m → ℝ) (ε : ℝ)
+    (fuel : ℕ) (out : List (BallTree P)) (iters maxW hOps dChecks : ℕ) :
+    productRangeQueryWhileFuel d q r ε (fuel + 1) [] out iters maxW hOps dChecks =
+      { outNodes := out, iterations := iters, maxHeapWidth := maxW,
+        heapOps := hOps, distChecks := dChecks } := by
+  simp [productRangeQueryWhileFuel, popMaxRad_nil]
+
+/-- One-step unfolding equation for `productRangeQueryWhileFuel` in the accept branch. -/
+public theorem productRangeQueryWhileFuel_accept {P : Type*} {m : ℕ}
+    (d : Fin m → MetricSpace P) (q : P) (r : Fin m → ℝ) (ε : ℝ) (fuel : ℕ)
+    {H rest : List (BallTree P)} {u : BallTree P} (hpop : popMaxRad H = some (u, rest))
+    (hacc : ∀ i : Fin m, @dist P (d i).toDist q u.pt ≤ (1 + ε) * r i - u.rad)
+    (out : List (BallTree P)) (iters maxW hOps dChecks : ℕ) :
+    productRangeQueryWhileFuel d q r ε (fuel + 1) H out iters maxW hOps dChecks =
+      productRangeQueryWhileFuel d q r ε fuel rest (u :: out)
+        (iters + 1) (max maxW H.length) (hOps + (Nat.log 2 (H.length + 1) + 1))
+        (dChecks + m) := by
+  simp [productRangeQueryWhileFuel, hpop, hacc]
+
+/-- One-step unfolding equation for `productRangeQueryWhileFuel` in the leaf-reject branch. -/
+public theorem productRangeQueryWhileFuel_leaf {P : Type*} {m : ℕ}
+    (d : Fin m → MetricSpace P) (q : P) (r : Fin m → ℝ) (ε : ℝ) (fuel : ℕ)
+    {H rest : List (BallTree P)} {p : P} (hpop : popMaxRad H = some (BallTree.leaf p, rest))
+    (hacc : ¬ ∀ i : Fin m, @dist P (d i).toDist q p ≤ (1 + ε) * r i - (BallTree.leaf p).rad)
+    (out : List (BallTree P)) (iters maxW hOps dChecks : ℕ) :
+    productRangeQueryWhileFuel d q r ε (fuel + 1) H out iters maxW hOps dChecks =
+      productRangeQueryWhileFuel d q r ε fuel rest out
+        (iters + 1) (max maxW H.length) (hOps + (Nat.log 2 (H.length + 1) + 1))
+        (dChecks + m) := by
+  simp only [productRangeQueryWhileFuel, hpop, BallTree.pt_leaf, hacc, ↓reduceIte]
+
+/-- One-step unfolding equation for `productRangeQueryWhileFuel` in the internal split branch. -/
+public theorem productRangeQueryWhileFuel_split {P : Type*} {m : ℕ}
+    (d : Fin m → MetricSpace P) (q : P) (r : Fin m → ℝ) (ε : ℝ) (fuel : ℕ)
+    {H rest : List (BallTree P)} {p : P} {rd : ℝ} {s : ℤ} {l rt : BallTree P}
+    (hpop : popMaxRad H = some (BallTree.node p rd s l rt, rest))
+    (hacc : ¬ ∀ i : Fin m, @dist P (d i).toDist q p ≤ (1 + ε) * r i - rd)
+    (out : List (BallTree P)) (iters maxW hOps dChecks : ℕ) :
+    let addR : List (BallTree P) :=
+      if ∀ i : Fin m, @dist P (d i).toDist q rt.pt ≤ r i + rt.rad then [rt] else []
+    let addL : List (BallTree P) :=
+      if ∀ i : Fin m, @dist P (d i).toDist q l.pt ≤ r i + l.rad then [l] else []
+    let H' := addL ++ addR ++ rest
+    let pushCost :=
+      (if addR.isEmpty then 0 else Nat.log 2 ((addR ++ rest).length + 1) + 1) +
+      (if addL.isEmpty then 0 else Nat.log 2 (H'.length + 1) + 1)
+    productRangeQueryWhileFuel d q r ε (fuel + 1) H out iters maxW hOps dChecks =
+      productRangeQueryWhileFuel d q r ε fuel H' out
+        (iters + 1) (max (max maxW H.length) H'.length)
+        (hOps + (Nat.log 2 (H.length + 1) + 1) + pushCost) (dChecks + 3 * m) := by
+  simp only [productRangeQueryWhileFuel, hpop, BallTree.pt_node, BallTree.rad_node, hacc,
+    ↓reduceIte]
+
+/-- **`While H ≠ ∅` single-tree product range query algorithm**:
+initializes `H = [T]` unconditionally and loops while `H` is nonempty, accepting `u` whenever
+`∀ i, d_i(q, u.pt) ≤ (1 + ε) * r_i - u.rad` and otherwise splitting internal nodes. -/
+public noncomputable def productRangeQueryWhile {P : Type*} {m : ℕ}
+    (d : Fin m → MetricSpace P) (T : BallTree P) (q : P) (r : Fin m → ℝ) (ε : ℝ) :
+    QueryResult P :=
+  productRangeQueryWhileFuel d q r ε T.nodeCount [T] [] 0 1 1 0
+
+/-- Equation lemma for `productRangeQueryWhile`. -/
+public theorem productRangeQueryWhile_eq {P : Type*} {m : ℕ}
+    (d : Fin m → MetricSpace P) (T : BallTree P) (q : P) (r : Fin m → ℝ) (ε : ℝ) :
+    productRangeQueryWhile d T q r ε =
+      productRangeQueryWhileFuel d q r ε T.nodeCount [T] [] 0 1 1 0 := by
+  unfold productRangeQueryWhile
+  rfl
+
+/-- Loop invariant proof for correctness and disjointness of `productRangeQueryWhileFuel`. -/
+private lemma productRangeQueryWhileFuel_correct_aux {P : Type*} [DecidableEq P] {m : ℕ}
+    (d : Fin m → MetricSpace P) (T : BallTree P) (hT_nd : T.ptList.Nodup)
+    (hT_cov : ∀ u ∈ T.subtrees, ∀ x ∈ u.ptList, ∀ i : Fin m, @dist P (d i).toDist u.pt x ≤ u.rad)
+    (q : P) (r : Fin m → ℝ) (hr : ∀ i : Fin m, 0 ≤ r i) {ε : ℝ} (hε : 0 ≤ ε) :
+    ∀ (fuel : ℕ) (H out : List (BallTree P)) (iters maxW hOps dChecks : ℕ),
+      (H.map BallTree.nodeCount).sum ≤ fuel →
+      (∀ u ∈ H, u ∈ T.subtrees) →
+      (∀ u ∈ out, u ∈ T.subtrees) →
+      (H ++ out).Pairwise (fun u v ↦ Disjoint u.pts v.pts) →
+      (∀ u ∈ out, ∀ x ∈ u.pts, ∀ i : Fin m, @dist P (d i).toDist x q ≤ (1 + ε) * r i) →
+      (∀ x ∈ exactProductRange d T.pts q r,
+        (∃ u ∈ H, x ∈ u.pts) ∨ (∃ u ∈ out, x ∈ u.pts)) →
+      let res := productRangeQueryWhileFuel d q r ε fuel H out iters maxW hOps dChecks
+      (∀ u ∈ res.outNodes, u ∈ T.subtrees) ∧
+      res.outNodes.Pairwise (fun u v ↦ Disjoint u.pts v.pts) ∧
+      IsApproxProductRangeOutput d T.pts q r ε res.outputPoints := by
+  have hsymm : ∀ {a b : BallTree P}, Disjoint a.pts b.pts → Disjoint b.pts a.pts :=
+    fun h ↦ h.symm
+  intro fuel
+  induction fuel with
+  | zero =>
+    intro H out iters maxW hOps dChecks hN hHsub houtsub hpw houtacc hcov
+    have hHnil : H = [] := by
+      cases H with
+      | nil => rfl
+      | cons u us =>
+        have hpos := one_le_nodeCount u; simp only [List.map_cons, List.sum_cons] at hN; omega
+    subst hHnil; dsimp only; rw [productRangeQueryWhileFuel_zero]; simp only [List.append_nil]
+    refine ⟨houtsub, hpw, (isApproxProductRangeOutput_iff ..).2 ⟨fun x hx ↦ ?_, fun x hx ↦ ?_⟩⟩
+    · rw [Finset.mem_coe, QueryResult.mem_outputPoints]
+      rcases hcov x hx with ⟨u, hu, _⟩ | h2 <;> [simp at hu; exact h2]
+    · rw [Finset.mem_coe, QueryResult.mem_outputPoints] at hx
+      obtain ⟨u, hu, hxu⟩ := hx
+      rw [mem_approxProductRange]
+      exact ⟨(BallTree.mem_pts ..).2 (BallTree.mem_ptList_of_mem_subtrees (houtsub u hu)
+        ((BallTree.mem_pts u x).1 hxu)), houtacc u hu x hxu⟩
+  | succ fuel ih =>
+    intro H out iters maxW hOps dChecks hN hHsub houtsub hpw houtacc hcov
+    by_cases hHnil : H = []
+    · subst hHnil; dsimp only; rw [productRangeQueryWhileFuel_nil]
+      refine ⟨houtsub, hpw, (isApproxProductRangeOutput_iff ..).2 ⟨fun x hx ↦ ?_, fun x hx ↦ ?_⟩⟩
+      · rw [Finset.mem_coe, QueryResult.mem_outputPoints]
+        rcases hcov x hx with ⟨u, hu, _⟩ | h2 <;> [simp at hu; exact h2]
+      · rw [Finset.mem_coe, QueryResult.mem_outputPoints] at hx
+        obtain ⟨u, hu, hxu⟩ := hx
+        rw [mem_approxProductRange]
+        exact ⟨(BallTree.mem_pts ..).2 (BallTree.mem_ptList_of_mem_subtrees (houtsub u hu)
+          ((BallTree.mem_pts u x).1 hxu)), houtacc u hu x hxu⟩
+    · obtain ⟨u, rest, hpop, hperm, _⟩ := popMaxRad_eq_some hHnil
+      have hsum_eq : (H.map BallTree.nodeCount).sum =
+          u.nodeCount + (rest.map BallTree.nodeCount).sum := by
+        simpa using sum_nodeCount_perm hperm
+      have hu_mem : u ∈ H := hperm.symm.subset (List.mem_cons_self ..)
+      have hrest_sub : ∀ v ∈ rest, v ∈ H := fun v hv ↦
+        hperm.symm.subset (List.mem_cons_of_mem _ hv)
+      have hpw_perm : (u :: rest ++ out).Pairwise (fun a b ↦ Disjoint a.pts b.pts) :=
+        ((hperm.append_right out).pairwise_iff hsymm).1 hpw
+      have hpw_rest_out : (rest ++ out).Pairwise (fun a b ↦ Disjoint a.pts b.pts) :=
+        (List.pairwise_cons.1 hpw_perm).2
+      have hu_disj_ro : ∀ v ∈ rest ++ out, Disjoint u.pts v.pts :=
+        (List.pairwise_cons.1 hpw_perm).1
+      dsimp only
+      have hu_pos := one_le_nodeCount u
+      by_cases hacc : ∀ i : Fin m, @dist P (d i).toDist q u.pt ≤ (1 + ε) * r i - u.rad
+      · rw [productRangeQueryWhileFuel_accept d q r ε fuel hpop hacc]
+        apply ih rest (u :: out) _ _ _ _ (by omega)
+        · exact fun v hv ↦ hHsub v (hrest_sub v hv)
+        · intro v hv
+          simp only [List.mem_cons] at hv
+          rcases hv with hvu | hv'
+          · rw [hvu]; exact hHsub u hu_mem
+          · exact houtsub v hv'
+        · have hp2 : ((u :: rest) ++ out).Perm (rest ++ (u :: out)) := by
+            simpa using List.perm_middle.symm
+          exact (hp2.pairwise_iff hsymm).1 hpw_perm
+        · intro v hv x hxv i
+          simp only [List.mem_cons] at hv
+          rcases hv with hvu | hv'
+          · rw [hvu] at hxv
+            have hux : @dist P (d i).toDist u.pt x ≤ u.rad :=
+              hT_cov u (hHsub u hu_mem) x ((BallTree.mem_pts u x).1 hxv) i
+            have hqu : @dist P (d i).toDist q u.pt ≤ (1 + ε) * r i - u.rad := hacc i
+            have htri := @dist_triangle P (d i).toPseudoMetricSpace x u.pt q
+            rw [@dist_comm P (d i).toPseudoMetricSpace x u.pt,
+              @dist_comm P (d i).toPseudoMetricSpace u.pt q] at htri
+            linarith
+          · exact houtacc v hv' x hxv i
+        · intro x hx
+          rcases hcov x hx with ⟨v, hv, hxv⟩ | ⟨v, hv, hxv⟩
+          · have hv' : v = u ∨ v ∈ rest := by
+              simpa [List.mem_cons] using hperm.subset hv
+            rcases hv' with hvu | hvr
+            · rw [hvu] at hxv; exact Or.inr ⟨u, List.mem_cons_self .., hxv⟩
+            · exact Or.inl ⟨v, hvr, hxv⟩
+          · exact Or.inr ⟨v, List.mem_cons_of_mem _ hv, hxv⟩
+      · cases hu : u with
+        | leaf p =>
+          rw [hu, BallTree.pt_leaf, BallTree.rad_leaf] at hacc
+          rw [hu] at hpop
+          rw [productRangeQueryWhileFuel_leaf d q r ε fuel hpop (by simpa using hacc)]
+          apply ih rest out _ _ _ _ (by omega)
+          · exact fun v hv ↦ hHsub v (hrest_sub v hv)
+          · exact houtsub
+          · exact hpw_rest_out
+          · exact houtacc
+          · intro x hx
+            rcases hcov x hx with ⟨v, hv, hxv⟩ | ⟨v, hv, hxv⟩
+            · have hv' : v = u ∨ v ∈ rest := by
+                simpa [List.mem_cons] using hperm.subset hv
+              rcases hv' with hvu | hvr
+              · exfalso
+                rw [hvu, hu, BallTree.pts_leaf, Finset.mem_singleton] at hxv
+                push Not at hacc
+                obtain ⟨i, hi⟩ := hacc
+                have hxq := ((mem_exactProductRange d T.pts q r x).1 hx).2 i
+                rw [hxv, @dist_comm P (d i).toPseudoMetricSpace p q] at hxq
+                have hri : 0 ≤ ε * r i := mul_nonneg hε (hr i)
+                linarith
+              · exact Or.inl ⟨v, hvr, hxv⟩
+            · exact Or.inr ⟨v, hv, hxv⟩
+        | node p rd s l rt =>
+          rw [hu, BallTree.pt_node, BallTree.rad_node] at hacc
+          rw [hu] at hpop
+          rw [productRangeQueryWhileFuel_split d q r ε fuel hpop hacc]
+          let addR : List (BallTree P) :=
+            if ∀ i : Fin m, @dist P (d i).toDist q rt.pt ≤ r i + rt.rad then [rt] else []
+          let addL : List (BallTree P) :=
+            if ∀ i : Fin m, @dist P (d i).toDist q l.pt ≤ r i + l.rad then [l] else []
+          have hu_sub : BallTree.node p rd s l rt ∈ T.subtrees := hu ▸ hHsub u hu_mem
+          have hl_sub : l ∈ T.subtrees :=
+            BallTree.subtrees_trans (by simp [BallTree.subtrees_node, BallTree.self_mem_subtrees])
+              hu_sub
+          have hrt_sub : rt ∈ T.subtrees :=
+            BallTree.subtrees_trans (by simp [BallTree.subtrees_node, BallTree.self_mem_subtrees])
+              hu_sub
+          have hlr_disj : Disjoint l.pts rt.pts :=
+            BallTree.disjoint_pts_of_nodup (BallTree.nodup_of_mem_subtrees hT_nd hu_sub)
+          have haddR_nc : (addR.map BallTree.nodeCount).sum ≤ rt.nodeCount := by
+            dsimp [addR]; split_ifs <;> simp
+          have haddL_nc : (addL.map BallTree.nodeCount).sum ≤ l.nodeCount := by
+            dsimp [addL]; split_ifs <;> simp
+          have hu_nc : u.nodeCount = 1 + l.nodeCount + rt.nodeCount := by
+            rw [hu, BallTree.nodeCount_node]
+          have hN' : ((addL ++ addR ++ rest).map BallTree.nodeCount).sum ≤ fuel := by
+            simp only [List.map_append, List.sum_append]; omega
+          have hmem_addL : ∀ v, v ∈ addL → v = l := fun v hv ↦ by
+            dsimp [addL] at hv; split_ifs at hv
+            · exact List.mem_singleton.1 hv
+            · simp at hv
+          have hmem_addR : ∀ v, v ∈ addR → v = rt := fun v hv ↦ by
+            dsimp [addR] at hv; split_ifs at hv
+            · exact List.mem_singleton.1 hv
+            · simp at hv
+          apply ih (addL ++ addR ++ rest) out _ _ _ _ hN'
+          · intro v hv
+            simp only [List.mem_append] at hv
+            rcases hv with (hvl | hvr) | hvrest
+            · rw [hmem_addL v hvl]; exact hl_sub
+            · rw [hmem_addR v hvr]; exact hrt_sub
+            · exact hHsub v (hrest_sub v hvrest)
+          · exact houtsub
+          · have hlr_pw : (addL ++ addR).Pairwise (fun a b ↦ Disjoint a.pts b.pts) := by
+              dsimp [addL, addR]
+              split_ifs <;> simp [hlr_disj]
+            rw [List.append_assoc, List.pairwise_append]
+            refine ⟨hlr_pw, hpw_rest_out, ?_⟩
+            intro a ha b hb
+            have hab_u : Disjoint u.pts b.pts := hu_disj_ro b hb
+            rw [hu, BallTree.pts_node] at hab_u
+            simp only [List.mem_append] at ha
+            rcases ha with hal | har
+            · rw [hmem_addL a hal]
+              exact Finset.disjoint_of_subset_left Finset.subset_union_left hab_u
+            · rw [hmem_addR a har]
+              exact Finset.disjoint_of_subset_left Finset.subset_union_right hab_u
+          · exact houtacc
+          · intro x hx
+            rcases hcov x hx with ⟨v, hv, hxv⟩ | ⟨v, hv, hxv⟩
+            · have hv' : v = u ∨ v ∈ rest := by
+                simpa [List.mem_cons] using hperm.subset hv
+              rcases hv' with rfl | hvr
+              · rw [hu, BallTree.pts_node, Finset.mem_union] at hxv
+                have hxq : ∀ i : Fin m, @dist P (d i).toDist x q ≤ r i :=
+                  ((mem_exactProductRange d T.pts q r x).1 hx).2
+                rcases hxv with hxl | hxr
+                · have hcond : ∀ i : Fin m, @dist P (d i).toDist q l.pt ≤ r i + l.rad := by
+                    intro i
+                    have h1 := hT_cov l hl_sub x ((BallTree.mem_pts l x).1 hxl) i
+                    have h2 := hxq i
+                    have htri := @dist_triangle P (d i).toPseudoMetricSpace q x l.pt
+                    rw [@dist_comm P (d i).toPseudoMetricSpace q x,
+                      @dist_comm P (d i).toPseudoMetricSpace x l.pt] at htri
+                    linarith
+                  refine Or.inl ⟨l, ?_, hxl⟩
+                  simp only [List.mem_append]
+                  exact Or.inl (Or.inl (by simp [addL, hcond]))
+                · have hcond : ∀ i : Fin m, @dist P (d i).toDist q rt.pt ≤ r i + rt.rad := by
+                    intro i
+                    have h1 := hT_cov rt hrt_sub x ((BallTree.mem_pts rt x).1 hxr) i
+                    have h2 := hxq i
+                    have htri := @dist_triangle P (d i).toPseudoMetricSpace q x rt.pt
+                    rw [@dist_comm P (d i).toPseudoMetricSpace q x,
+                      @dist_comm P (d i).toPseudoMetricSpace x rt.pt] at htri
+                    linarith
+                  refine Or.inl ⟨rt, ?_, hxr⟩
+                  simp only [List.mem_append]
+                  exact Or.inl (Or.inr (by simp [addR, hcond]))
+              · refine Or.inl ⟨v, ?_, hxv⟩
+                simp only [List.mem_append]
+                exact Or.inr hvr
+            · exact Or.inr ⟨v, hv, hxv⟩
+
+/-- **Theorem 4.1 (`While H ≠ ∅` variant)**:
+`productRangeQueryWhile` returns a pairwise-disjoint collection of subtrees of `T` whose leaves
+satisfy `IsApproxProductRangeOutput` with approximation factor `1 + ε` and zero duplicate point
+enumerations, without requiring a root guard or early-exit radius check. -/
+public theorem productRangeQueryWhile_correct {P : Type*} [DecidableEq P] {m : ℕ}
+    (d : Fin m → MetricSpace P) (T : BallTree P) (hT_nd : T.ptList.Nodup)
+    (hT_cov : ∀ u ∈ T.subtrees, ∀ x ∈ u.ptList, ∀ i : Fin m, @dist P (d i).toDist u.pt x ≤ u.rad)
+    (q : P) (r : Fin m → ℝ) (hr : ∀ i : Fin m, 0 ≤ r i) {ε : ℝ} (hε : 0 ≤ ε) :
+    let res := productRangeQueryWhile d T q r ε
+    (∀ u ∈ res.outNodes, u ∈ T.subtrees) ∧
+    res.outNodes.Pairwise (fun u v ↦ Disjoint u.pts v.pts) ∧
+    IsApproxProductRangeOutput d T.pts q r ε res.outputPoints ∧
+    res.outputPoints.card = res.outputSize := by
+  dsimp only
+  rw [productRangeQueryWhile_eq]
+  have hmain := productRangeQueryWhileFuel_correct_aux d T hT_nd hT_cov q r hr hε T.nodeCount
+    [T] [] 0 1 1 0 (by simp)
+    (fun u hu ↦ by
+      simp only [List.mem_singleton] at hu; rw [hu]; exact BallTree.self_mem_subtrees T)
+    (fun _ hu ↦ by simp at hu)
+    (by simp)
+    (fun _ hu ↦ by simp at hu)
+    (fun x hx ↦ Or.inl ⟨T, List.mem_singleton_self T,
+      ((mem_exactProductRange d T.pts q r x).1 hx).1⟩)
+  refine ⟨hmain.1, hmain.2.1, hmain.2.2, ?_⟩
+  exact (pairwise_disjoint_outputSize
+    (fun u hu ↦ BallTree.nodup_of_mem_subtrees hT_nd (hmain.1 u hu)) hmain.2.1).2
 
 end Papers.arxiv_2603_22500

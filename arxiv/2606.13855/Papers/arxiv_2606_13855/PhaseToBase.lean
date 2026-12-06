@@ -10,7 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+import Mathlib.Algebra.Order.Group.Multiset
 public import Papers.arxiv_2606_13855.BaseExtension
 
 /-!
@@ -67,17 +68,17 @@ standard Lean axioms:
 ## Source correspondence
 
 - `arxiv_main.tex`:
-  - Definition (Phase to Base, lines 461–496): `PhaseModel.toBase`,
+  - Definition 3.1 (Phase to Base, lines 461–496): `PhaseModel.toBase`,
     `PhaseModel.IsPhaseToBaseRule`
-  - Remark (lines 499–501): `PhaseModel.tensorRule_singleton_nil`,
+  - Remark 3.2 (lines 499–501): `PhaseModel.tensorRule_singleton_nil`,
     `PhaseModel.bang_wk_as_tensorRule_nil`,
     `PhaseModel.isStructural_toBase_iff_tensor_ineq_of_maximal`
   - Evaluation map (lines 568–569): `PhaseModel.evalBaseFormula`, `PhaseModel.evalMultiset`
-  - Lemma (`\label{lmm:structatinb}`, lines 572–596): `PhaseModel.isStructural_toBase_iff`
-  - Lemma (`\label{lmm:deriveqsupport}`, lines 600–614): `PhaseModel.supports_toBase_atom_iff`
-  - Lemma (`\label{lmm:inclusion}`, lines 616–683): `PhaseModel.le_of_derives_toBase`,
+  - Lemma 3.5 (lines 572–596): `PhaseModel.isStructural_toBase_iff`
+  - Lemma 3.6 (lines 600–614): `PhaseModel.supports_toBase_atom_iff`
+  - Lemma 3.7 (lines 616–683): `PhaseModel.le_of_derives_toBase`,
     `PhaseModel.derives_toBase_of_le`, `PhaseModel.derives_toBase_iff_le`
-  - Lemma (`\label{lmm:intersupport}`, lines 687–703 & Appendix B lines 1222–1283):
+  - Lemma 3.8 (lines 687–703 & Appendix B lines 1222–1283):
     `PhaseModel.supports_iff_supports_evalBaseFormula`,
     `PhaseModel.intersupported_toBase_evalBaseFormula`
 
@@ -86,7 +87,7 @@ standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -102,6 +103,7 @@ variable {At : Type u} {M : Type v} [CommMonoid M] (P : PhaseModel At M)
 
 /-- Interpretation `⟦-⟧ : Form_{P_\mathbb{B}} → D_M` of formulas over `P.DefinableFact` in the
 original phase model `P`. -/
+@[expose]
 def evalBaseFormula (P : PhaseModel At M) : Formula P.DefinableFact → P.DefinableFact
   | .atom a => a
   | .perp φ => (evalBaseFormula P φ).perp
@@ -183,6 +185,7 @@ theorem DefinableFact.tensor_comm (X Y : P.DefinableFact) :
 
 /-- Interpretation `⟦L⟧ = ⨂_{l ∈ L} l` of an atomic multiset `L : Multiset P.DefinableFact`
 in `P`. -/
+@[expose]
 def evalMultiset (L : Multiset P.DefinableFact) : P.DefinableFact :=
   L.prod
 
@@ -209,6 +212,7 @@ theorem evalMultiset_add (L K : Multiset P.DefinableFact) :
 /-! ### Phase Model to Base `P_\mathbb{B}` -/
 
 /-- The *reductio ad absurdum* rule in `P_\mathbb{B}`: from `L; a^\bot ⊢ ⊥`, conclude `L ⊢ a`. -/
+@[expose]
 def raaRule (L : Multiset P.DefinableFact) (a : P.DefinableFact) : Rule P.DefinableFact where
   premises := [⟨L, {a.perp}, DefinableFact.bot P⟩]
   conclusionCtx := L
@@ -216,6 +220,7 @@ def raaRule (L : Multiset P.DefinableFact) (a : P.DefinableFact) : Rule P.Defina
 
 /-- The multiplicative (`⊗`) rule in `P_\mathbb{B}`: from `L_1 ⊢ a_1, ..., L_n ⊢ a_n` and
 `K; b_1, ..., b_m ⊢ ⊥`, conclude `L_1 + ... + L_n + K ⊢ ⊥`. -/
+@[expose]
 def tensorRule (Ls : List (Multiset P.DefinableFact)) (as : List P.DefinableFact)
     (K : Multiset P.DefinableFact) (bs : List P.DefinableFact) : Rule P.DefinableFact where
   premises :=
@@ -226,6 +231,7 @@ def tensorRule (Ls : List (Multiset P.DefinableFact)) (as : List P.DefinableFact
 
 /-- The additive intersection (`∩`) rule in `P_\mathbb{B}`: from `L ⊢ a_1, ..., L ⊢ a_n` and
 `K; b ⊢ ⊥`, conclude `L + K ⊢ ⊥`. -/
+@[expose]
 def interRule (L : Multiset P.DefinableFact) (as : List P.DefinableFact)
     (K : Multiset P.DefinableFact) (b : P.DefinableFact) : Rule P.DefinableFact where
   premises :=
@@ -235,6 +241,7 @@ def interRule (L : Multiset P.DefinableFact) (as : List P.DefinableFact)
   conclusionAtom := DefinableFact.bot P
 
 /-- The exponential promotion rule (`!_2`) in `P_\mathbb{B}`: from `S ⊢ a`, conclude `S ⊢ !a`. -/
+@[expose]
 def bangPromRule (S : Multiset P.DefinableFact) (a : P.DefinableFact) : Rule P.DefinableFact where
   premises := [Sequent.ofCtx S a]
   conclusionCtx := S
@@ -327,6 +334,7 @@ inductive IsPhaseToBaseRule (P : PhaseModel At M) : Rule P.DefinableFact → Pro
       IsPhaseToBaseRule P (P.bangPromRule S a)
 
 /-- The atomic base `P_\mathbb{B}` induced by a phase model `P = (D_M, I, ⊥, v)`. -/
+@[expose]
 def toBase : Base At P.DefinableFact where
   rules := {r | P.IsPhaseToBaseRule r}
   bot := DefinableFact.bot P

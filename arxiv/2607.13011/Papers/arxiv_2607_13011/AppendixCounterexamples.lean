@@ -10,8 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2607_13011.Defs
 public import Papers.arxiv_2607_13011.LowerBound
+import Papers.arxiv_2607_13011.Defs
 import Papers.arxiv_2607_13011.HypergeometricBounds
 import Papers.arxiv_2607_13011.UpperBound
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -26,8 +26,8 @@ import TauCeti.Probability.Distributions.Hypergeometric.Moments
 # Appendix A Source-Discrepancy Counterexamples
 
 This module records two unconditional, `sorry`-free counterexamples (on standard Lean axioms)
-documenting two repairable (Case 1) gaps in the literal statement of the Appendix A Proposition
-(`main.tex:560-571`, `arXiv:2607.13011`):
+documenting two repairable quantitative discrepancies in the literal statement of the Appendix A
+Proposition (`main.tex:560-571`, `arXiv:2607.13011`):
 
 1. `appendix_construction_prob_lt_exp_neg_half`: on the paper's exact planted-IS construction
    (`main.tex:574-580`) at the exact sample size `s = ⌊ρ^(2q-1) / (8 (q-1)!^2 ε^2)⌋₊`,
@@ -52,7 +52,7 @@ open Finset MeasureTheory ProbabilityTheory TauCeti TauCeti.Probability
 
 namespace Papers.arxiv_2607_13011
 
-/-! ### Part 3: Appendix A Case 1 Counterexamples (`main.tex:560-615`) -/
+/-! ### Part 3: Appendix A Source-Discrepancy Counterexamples (`main.tex:560-615`) -/
 
 private theorem exp_neg_half_gt_half : (1 / 2 : ℝ) < Real.exp (-1 / 2) := by
   have h := Real.add_one_lt_exp (by norm_num : (-1 / 2 : ℝ) ≠ 0)

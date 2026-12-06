@@ -16,7 +16,6 @@ public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.ProductMeasure
 public import Papers.arxiv_2608_27326.CrystalFloquet
-public import Papers.arxiv_2608_27326.TransferOperators
 
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -27,6 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.MeasureTheory.Measure.LevyConvergence
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2608_27326.TransferOperators
 import TauCeti.Probability.Independence.InfinitePi
 
 /-!
@@ -60,6 +60,7 @@ private lemma isProbabilityMeasure_map_of_aemeasurable {α β : Type*} [Measurab
   ⟨by rw [Measure.map_apply_of_aemeasurable hf MeasurableSet.univ, preimage_univ, measure_univ]⟩
 
 /-- The Lebesgue probability measure on `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 def unitIntervalProbMeasure : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
 
 theorem unitIntervalProbMeasure_def :
@@ -72,6 +73,7 @@ scoped instance instIsProbabilityMeasure_unitIntervalProbMeasure :
     ENNReal.ofReal_one]
 
 /-- Pushforward probability measure `φ_* (Leb|_{[0,1]})` on `ℝ`. -/
+@[nolint defsWithUnderscore]
 def phaseLaw (φ : ℝ → ℝ) : Measure ℝ := unitIntervalProbMeasure.map φ
 
 theorem phaseLaw_def (φ : ℝ → ℝ) : phaseLaw φ = unitIntervalProbMeasure.map φ := by rfl
@@ -81,6 +83,7 @@ lemma isProbabilityMeasure_phaseLaw {φ : ℝ → ℝ} (hφ : Continuous φ) :
   isProbabilityMeasure_map_of_aemeasurable hφ.aemeasurable
 
 /-- The occupation probability measure `(W_{μ,λ})_* dθ` as a `ProbabilityMeasure ℝ`. -/
+@[nolint defsWithUnderscore]
 def weierstrassOccupationProbMeasure (φ : ℝ → ℝ) (hφ_cont : Continuous φ)
     (hφ_per : Function.Periodic φ 1) {μ : ℝ} (hμ0 : 0 < μ) (hμ1 : μ < 1) (lam : ℕ) :
     ProbabilityMeasure ℝ :=
@@ -95,6 +98,7 @@ theorem weierstrassOccupationProbMeasure_coe (φ : ℝ → ℝ) (hφ_cont : Cont
       unitIntervalProbMeasure.map (weierstrassFun φ μ lam) := by rfl
 
 /-- The canonical product probability space `(ℕ → ℝ, ⊗_n φ_* dθ)` carrying i.i.d. copies of `φ`. -/
+@[nolint defsWithUnderscore]
 def iidPhaseProdMeasure (φ : ℝ → ℝ) : Measure (ℕ → ℝ) :=
   Measure.infinitePi (fun _ : ℕ ↦ phaseLaw φ)
 
@@ -102,12 +106,14 @@ theorem iidPhaseProdMeasure_def (φ : ℝ → ℝ) :
     iidPhaseProdMeasure φ = Measure.infinitePi (fun _ : ℕ ↦ phaseLaw φ) := by rfl
 
 /-- The random series `ω ↦ ∑' n, μ ^ n * ω n` on `ℕ → ℝ`. -/
+@[nolint defsWithUnderscore]
 def randomWeierstrassSeries (μ : ℝ) (ω : ℕ → ℝ) : ℝ := ∑' n : ℕ, μ ^ n * ω n
 
 theorem randomWeierstrassSeries_def (μ : ℝ) :
     randomWeierstrassSeries μ = fun ω : ℕ → ℝ ↦ ∑' n : ℕ, μ ^ n * ω n := by rfl
 
 /-- The limiting probability measure `m_μ`: the law of `∑' n, μ^n X_n` for i.i.d. `X_n ~ φ_* dθ`. -/
+@[nolint defsWithUnderscore]
 def iidWeierstrassLimitLaw (φ : ℝ → ℝ) (hφ_cont : Continuous φ) (μ : ℝ) :
     ProbabilityMeasure ℝ := by
   have : ∀ _ : ℕ, IsProbabilityMeasure (phaseLaw φ) := fun _ ↦

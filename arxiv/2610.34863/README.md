@@ -95,10 +95,19 @@ counterexamples to the literal statements and sharp repairs are included and det
        jointly over $\mathbb{F}_7$ by
        `Papers.arxiv_2610_34863.exists_GRS_secureConvertible_witness_zmod_seven` (in
        `GRSWitnesses.lean`).
+3. **Lemma 1 and Corollary 1 parameter bounds** (`lem:secrecycondition`,
+   `ITW_full_version.tex:337-339`, and `cor:nestedcode`, `ITW_full_version.tex:366-371`,
+   `arXiv:2610.34863v1`):
+   - `lem_secrecycondition` makes explicit the implicit coding-theoretic parameter bound
+     `ℓ ≤ Fintype.card ι` (since `IsSecureGeneratorSplit` quantifies over subsets `B` of exact
+     cardinality `ℓ`, which would be vacuous when `ℓ > |ι|`; `forall_card_le_mutualInfoRV_encodeProj_eq_zero_iff`
+     provides the unconditional `|B| ≤ ℓ` equivalence without this bound).
+   - `cor_nestedcode` makes explicit `1 ≤ ℓ` because `IsNestedMatrix` requires `G_κ` to generate
+     an `[n, ℓ]` MDS code (`TauCeti.IsMDS` requires a nonzero code `C ≠ ⊥`).
 
 ## Module Map
 
-- **`PaperLib/InformationTheory/Coding/VectorMRD.lean`**: Reusable vector MRD code API on
+- **`PaperLib.InformationTheory.Coding.VectorMRD`** (in `PaperLib`): Reusable vector MRD code API on
   `TauCeti.LinearCode`, including `RankMetric.IsVectorMRD`, `RankMetric.IsVectorMRD.isMDS`,
   Euclidean duality `RankMetric.IsVectorMRD.euclideanDual`, and a concrete
   $\mathbb{F}_8 / \mathbb{F}_2$ Gabidulin witness.
@@ -132,7 +141,6 @@ counterexamples to the literal statements and sharp repairs are included and det
   `counterexample_thm_GRSsecureconv_zero_eval`, `counterexample_thm_GRSsecureconv_unpunctured_gap`)
   and concrete $\mathbb{F}_7$ witness for the repaired Theorem 2 and Remark 3
   (`exists_GRS_secureConvertible_witness_zmod_seven`).
-- **`Papers/arxiv_2610_34863.lean`**: Top-level umbrella importing all modules of the paper.
 
 ## Statement Correspondence
 

@@ -21,20 +21,20 @@ import Mathlib.Tactic.Ring
 /-!
 # Constant-Coefficient Specializations ($a_n = a$, $b_n = b$)
 
-This module formalizes Section 3 of Murovhi, Folly-Gbetoula, and Kwassi (`arXiv:2607.08155`),
+This module formalizes Section 3 of Murovhi, Folly-Gbetoula, and Kwassi (`arXiv:2607.08155v1`),
 specializing the general closed-form solution to 1-periodic coefficient sequences $a_n = a$ and
 $b_n = b$ in the regimes $a = 1$, $a \neq 1$, and $a = -1$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2607.08155».sol_constCoeff_closedForm`: closed-form solution for arbitrary
+- `Papers.arxiv_2607_08155.sol_constCoeff_closedForm`: closed-form solution for arbitrary
   constant parameters $(a, b)$.
-- `Papers.«arxiv-2607.08155».sol_aEqOne_closedForm` and
-  `Papers.«arxiv-2607.08155».sol_aEqOne_mod0`..`sol_aEqOne_mod5`: explicit formulas for $a = 1$
+- `Papers.arxiv_2607_08155.sol_aEqOne_closedForm` and
+  `Papers.arxiv_2607_08155.sol_aEqOne_mod0`..`sol_aEqOne_mod5`: explicit formulas for $a = 1$
   across all six congruence classes modulo $6$.
-- `Papers.«arxiv-2607.08155».sol_aNeOne_closedForm`: geometric-series closed form for $a \neq 1$.
-- `Papers.«arxiv-2607.08155».sol_aEqNegOne_sixStep` and
-  `Papers.«arxiv-2607.08155».sol_aEqNegOne_twelveStep`: parity-dependent $6$-step and $12$-step
+- `Papers.arxiv_2607_08155.sol_aNeOne_closedForm`: geometric-series closed form for $a \neq 1$.
+- `Papers.arxiv_2607_08155.sol_aEqNegOne_sixStep` and
+  `Papers.arxiv_2607_08155.sol_aEqNegOne_twelveStep`: parity-dependent $6$-step and $12$-step
   identities $x_{12n+i} = x_i$ for $a = -1$.
 
 ## Source correspondence

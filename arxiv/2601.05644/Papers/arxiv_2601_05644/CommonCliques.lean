@@ -43,9 +43,8 @@ Immanuel Bomze, Chiara Faccio, Francesco Rinaldi, and Giovanni Spisso,
 
 ## Source correspondence
 
-Corresponds to `template.tex` Section 1 (`\eqref{msreg}` and
-`\label{sec:subsec:preliminary}`, lines 271–333) and Section 2.2 (`\label{subsec:common_cliques}`,
-equations `\eqref{delta0}`).
+Corresponds to `template.tex` Section 1 (eq. (3) and Section 1.1, lines 271–333) and Section 2.2
+(eq. (19), lines 553–570).
 
 ## Formalization Notes
 
@@ -612,7 +611,7 @@ private lemma quadForm_regAdj_add_smul (G : SimpleGraph V) (x d : EuclideanSpace
     rw [hre]; ring
   rw [← hdot]
 
-/-- Bomze regularized Motzkin–Straus upper bound (`\eqref{msreg}`):
+/-- Bomze regularized Motzkin–Straus upper bound (eq. (3)):
 for every `x ∈ Optimization.stdSimplex V`, `xᵀ (1/2 I + A_G) x ≤ 1 - 1 / (2 * G.cliqueNum)`. -/
 theorem quadForm_regAdj_le [Nonempty V] (G : SimpleGraph V) {x : EuclideanSpace ℝ V}
     (hx : x ∈ Optimization.stdSimplex V) :
@@ -727,7 +726,7 @@ theorem exists_mem_stdSimplex_quadForm_regAdj_eq [Nonempty V] (G : SimpleGraph V
   have hhalf : (1 / 2 : ℝ) * (1 / (G.cliqueNum : ℝ)) = 1 / (2 * (G.cliqueNum : ℝ)) := by ring
   linarith
 
-/-- Bomze regularized Motzkin–Straus theorem (`\eqref{msreg}`):
+/-- Bomze regularized Motzkin–Straus theorem (eq. (3)):
 `sSup ((quadForm (regAdj G)) '' Optimization.stdSimplex V) = 1 - 1 / (2 * G.cliqueNum)`. -/
 theorem sSup_quadForm_regAdj_eq [Nonempty V] (G : SimpleGraph V) :
     sSup ((quadForm (regAdj G)) '' Optimization.stdSimplex V) =
@@ -737,7 +736,7 @@ theorem sSup_quadForm_regAdj_eq [Nonempty V] (G : SimpleGraph V) :
   rintro _ ⟨y, hy, rfl⟩
   exact quadForm_regAdj_le G hy
 
-/-- Weak min-max inequality for the unpenalized formulation in Section 1.1 (`\eqref{grob}`):
+/-- Weak min-max inequality for the unpenalized formulation in Section 1.1 (eq. (4)):
 `max_{x ∈ Δ^V} min_{U ∈ 𝒰} xᵀ U x ≤ min_{U ∈ 𝒰} max_{x ∈ Δ^V} xᵀ U x`. -/
 theorem maxMin_regAdj_le_minMax [Nonempty V] (𝒰 : Finset (SimpleGraph V)) (h𝒰 : 𝒰.Nonempty) :
     sSup ((fun x : EuclideanSpace ℝ V ↦ 𝒰.inf' h𝒰 fun G ↦ quadForm (regAdj G) x) ''

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hideitsu Hino, "Projective Maximum Entropy:
-   Universality and Acceptance-Region Calibration", arXiv:2607.16547,
+   Universality and Acceptance-Region Calibration", arXiv:2607.16547v1,
    https://arxiv.org/abs/2607.16547. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Integral.Radial
 This module formalizes the parametric candidate densities, Euclidean Beta and Student-$t$ integral
 evaluations, moment and covariance identities, $(1 + \gamma)$-power integrability properties,
 support and closure-of-support characterizations, and acceptance-region calibration constant
-identities for `arXiv:2607.16547` under standard Lean axioms:
+identities for `arXiv:2607.16547v1` under standard Lean axioms:
 
 1. **Positive-deformation $q$-Gaussian parameters and density**: the slope parameter
    `qGaussianSlope` ($a_{\gamma,d}$), normalizing factor `qGaussianConst` ($A_{\gamma,d}$),
@@ -53,78 +53,81 @@ identities for `arXiv:2607.16547` under standard Lean axioms:
 
 ## Main declarations
 
-* `Papers.«arxiv-2607.16547».qGaussianSlope`, `Papers.«arxiv-2607.16547».qGaussianConst`,
-  `Papers.«arxiv-2607.16547».qGaussianRadiusSq`, `Papers.«arxiv-2607.16547».qGaussianPDF`,
-  `Papers.«arxiv-2607.16547».continuous_qGaussianPDF`,
-  `Papers.«arxiv-2607.16547».support_qGaussianPDF`,
-  `Papers.«arxiv-2607.16547».closure_support_qGaussianPDF`,
-  `Papers.«arxiv-2607.16547».hasCompactSupport_qGaussianPDF`.
-* `Papers.«arxiv-2607.16547».setIntegral_ball_one_sub_norm_sq_rpow`,
-  `Papers.«arxiv-2607.16547».setIntegral_ball_norm_sq_mul_one_sub_norm_sq_rpow`,
-  `Papers.«arxiv-2607.16547».integral_one_sub_norm_sq_pos_rpow`,
-  `Papers.«arxiv-2607.16547».integral_norm_sq_mul_one_sub_norm_sq_pos_rpow`,
-  `Papers.«arxiv-2607.16547».integral_qGaussianPDF_eq_one`,
-  `Papers.«arxiv-2607.16547».integrable_qGaussianPDF`,
-  `Papers.«arxiv-2607.16547».integrable_norm_sq_mul_qGaussianPDF`,
-  `Papers.«arxiv-2607.16547».integral_smul_qGaussianPDF_eq_mean`,
-  `Papers.«arxiv-2607.16547».integral_cov_qGaussianPDF`,
-  `Papers.«arxiv-2607.16547».integral_mahalanobisSq_mul_qGaussianPDF`,
-  `Papers.«arxiv-2607.16547».integrable_rpow_qGaussianPDF`.
-* `Papers.«arxiv-2607.16547».studentDoF`, `Papers.«arxiv-2607.16547».two_lt_studentDoF_iff`,
-  `Papers.«arxiv-2607.16547».studentMaxEntPDF`, `Papers.«arxiv-2607.16547».meanCovMaxEntPDF`,
-  `Papers.«arxiv-2607.16547».studentMaxEntPDF_eq_multivariateTPDFReal`,
-  `Papers.«arxiv-2607.16547».studentMaxEntPDF_pos`,
-  `Papers.«arxiv-2607.16547».integrable_studentMaxEntPDF`,
-  `Papers.«arxiv-2607.16547».integral_studentMaxEntPDF_eq_one`,
-  `Papers.«arxiv-2607.16547».integrable_norm_sq_mul_studentMaxEntPDF`,
-  `Papers.«arxiv-2607.16547».integral_smul_studentMaxEntPDF_eq_mean`,
-  `Papers.«arxiv-2607.16547».integral_cov_studentMaxEntPDF`,
-  `Papers.«arxiv-2607.16547».integral_mahalanobisSq_mul_studentMaxEntPDF`,
-  `Papers.«arxiv-2607.16547».integrable_rpow_studentMaxEntPDF`.
-* `Papers.«arxiv-2607.16547».calibratedGamma`, `Papers.«arxiv-2607.16547».calibratedAlpha`,
-  `Papers.«arxiv-2607.16547».calibratedConst`, `Papers.«arxiv-2607.16547».acceptanceEllipsoid`,
-  `Papers.«arxiv-2607.16547».calibratedRefPDF`,
-  `Papers.«arxiv-2607.16547».qGaussianRadiusSq_calibratedGamma`,
-  `Papers.«arxiv-2607.16547».qGaussianRadiusSq_eq_iff`,
-  `Papers.«arxiv-2607.16547».qGaussianSlope_calibratedGamma`,
-  `Papers.«arxiv-2607.16547».qGaussianConst_calibratedGamma`,
-  `Papers.«arxiv-2607.16547».calibratedRefPDF_eq_qGaussianPDF`,
-  `Papers.«arxiv-2607.16547».closure_support_calibratedRefPDF`.
+* `Papers.arxiv_2607_16547.qGaussianSlope`, `Papers.arxiv_2607_16547.qGaussianConst`,
+  `Papers.arxiv_2607_16547.qGaussianRadiusSq`, `Papers.arxiv_2607_16547.qGaussianPDF`,
+  `Papers.arxiv_2607_16547.continuous_qGaussianPDF`,
+  `Papers.arxiv_2607_16547.support_qGaussianPDF`,
+  `Papers.arxiv_2607_16547.closure_support_qGaussianPDF`,
+  `Papers.arxiv_2607_16547.hasCompactSupport_qGaussianPDF`.
+* `Papers.arxiv_2607_16547.setIntegral_ball_one_sub_norm_sq_rpow`,
+  `Papers.arxiv_2607_16547.setIntegral_ball_norm_sq_mul_one_sub_norm_sq_rpow`,
+  `Papers.arxiv_2607_16547.integral_one_sub_norm_sq_pos_rpow`,
+  `Papers.arxiv_2607_16547.integral_norm_sq_mul_one_sub_norm_sq_pos_rpow`,
+  `Papers.arxiv_2607_16547.integral_qGaussianPDF_eq_one`,
+  `Papers.arxiv_2607_16547.integrable_qGaussianPDF`,
+  `Papers.arxiv_2607_16547.integrable_norm_sq_mul_qGaussianPDF`,
+  `Papers.arxiv_2607_16547.integral_smul_qGaussianPDF_eq_mean`,
+  `Papers.arxiv_2607_16547.integral_cov_qGaussianPDF`,
+  `Papers.arxiv_2607_16547.integral_mahalanobisSq_mul_qGaussianPDF`,
+  `Papers.arxiv_2607_16547.integrable_rpow_qGaussianPDF`.
+* `Papers.arxiv_2607_16547.studentDoF`, `Papers.arxiv_2607_16547.two_lt_studentDoF_iff`,
+  `Papers.arxiv_2607_16547.studentMaxEntPDF`, `Papers.arxiv_2607_16547.meanCovMaxEntPDF`,
+  `Papers.arxiv_2607_16547.studentMaxEntPDF_eq_multivariateTPDFReal`,
+  `Papers.arxiv_2607_16547.studentMaxEntPDF_pos`,
+  `Papers.arxiv_2607_16547.integrable_studentMaxEntPDF`,
+  `Papers.arxiv_2607_16547.integral_studentMaxEntPDF_eq_one`,
+  `Papers.arxiv_2607_16547.integrable_norm_sq_mul_studentMaxEntPDF`,
+  `Papers.arxiv_2607_16547.integral_smul_studentMaxEntPDF_eq_mean`,
+  `Papers.arxiv_2607_16547.integral_cov_studentMaxEntPDF`,
+  `Papers.arxiv_2607_16547.integral_mahalanobisSq_mul_studentMaxEntPDF`,
+  `Papers.arxiv_2607_16547.integrable_rpow_studentMaxEntPDF`.
+* `Papers.arxiv_2607_16547.calibratedGamma`, `Papers.arxiv_2607_16547.calibratedAlpha`,
+  `Papers.arxiv_2607_16547.calibratedConst`, `Papers.arxiv_2607_16547.acceptanceEllipsoid`,
+  `Papers.arxiv_2607_16547.calibratedRefPDF`,
+  `Papers.arxiv_2607_16547.qGaussianRadiusSq_calibratedGamma`,
+  `Papers.arxiv_2607_16547.qGaussianRadiusSq_eq_iff`,
+  `Papers.arxiv_2607_16547.qGaussianSlope_calibratedGamma`,
+  `Papers.arxiv_2607_16547.qGaussianConst_calibratedGamma`,
+  `Papers.arxiv_2607_16547.calibratedRefPDF_eq_qGaussianPDF`,
+  `Papers.arxiv_2607_16547.closure_support_calibratedRefPDF`.
 
 ## Source correspondence
 
 Corresponds to `projective_MaxEnt_arXiv.tex`:
-* Section 5 (`\label{sec:mean-cov}`, `\label{thm:mean-cov}`):
-  - `\label{eq:qgaussian-positive}`: `qGaussianPDF`, `meanCovMaxEntPDF_of_pos`.
-  - `\label{eq:a-positive}`: `qGaussianSlope`.
-  - `\label{eq:A-positive}`: `qGaussianConst`.
-  - `\label{eq:Rgamma}`: `qGaussianRadiusSq`, `support_qGaussianPDF`,
+* Section 5, Theorem 3 (`projective_MaxEnt_arXiv.tex:451-514`):
+  - Eq. (14) (`projective_MaxEnt_arXiv.tex:468-474`): `qGaussianPDF`, `meanCovMaxEntPDF_of_pos`.
+  - Eq. (15) (`projective_MaxEnt_arXiv.tex:476-479`): `qGaussianSlope`.
+  - Eq. (16) (`projective_MaxEnt_arXiv.tex:480-486`): `qGaussianConst`.
+  - Eq. (17) (`projective_MaxEnt_arXiv.tex:488-495`): `qGaussianRadiusSq`, `support_qGaussianPDF`,
     `closure_support_qGaussianPDF`.
-  - `\label{eq:student-branch}`: `studentMaxEntPDF`, `meanCovMaxEntPDF_of_neg`,
+  - Eq. (18) (`projective_MaxEnt_arXiv.tex:500-507`): `studentMaxEntPDF`, `meanCovMaxEntPDF_of_neg`,
     `studentMaxEntPDF_eq_multivariateTPDFReal`.
-  - `\label{eq:nu-gamma}`: `studentDoF`, `two_lt_studentDoF_iff`.
-* Section 6 (`\label{sec:calibration}`, `\label{thm:calibration}`):
-  - `\label{eq:gammaR}`: `calibratedGamma`, `calibratedAlpha`, `calibratedGamma_pos`,
-    `calibratedAlpha_pos`, `inv_calibratedGamma_eq_calibratedAlpha`, `qGaussianRadiusSq_eq_iff`.
-  - `\label{eq:qR}`: `acceptanceEllipsoid`, `calibratedRefPDF`,
+  - Eq. (19) (`projective_MaxEnt_arXiv.tex:509-512`): `studentDoF`, `two_lt_studentDoF_iff`.
+* Section 6, Theorem 4 (`projective_MaxEnt_arXiv.tex:522-560`):
+  - Eq. (20) (`projective_MaxEnt_arXiv.tex:528-533`): `calibratedGamma`, `calibratedAlpha`,
+    `calibratedGamma_pos`, `calibratedAlpha_pos`, `inv_calibratedGamma_eq_calibratedAlpha`,
+    `qGaussianRadiusSq_eq_iff`.
+  - Eq. (21) (`projective_MaxEnt_arXiv.tex:540-546`): `acceptanceEllipsoid`, `calibratedRefPDF`,
     `calibratedRefPDF_eq_qGaussianPDF`, `closure_support_calibratedRefPDF`.
-  - `\label{eq:CdR}`: `calibratedConst`, `qGaussianConst_calibratedGamma`.
-* Appendix A.1 (`\label{app:positive-integrals}`):
-  - `\label{eq:positive-beta-normalization}`: `setIntegral_ball_one_sub_norm_sq_rpow`,
+  - Eq. (22) (`projective_MaxEnt_arXiv.tex:548-554`): `calibratedConst`,
+    `qGaussianConst_calibratedGamma`.
+* Appendix A.1 (`projective_MaxEnt_arXiv.tex:721-756`):
+  - Eq. (26) (`projective_MaxEnt_arXiv.tex:728-737`): `setIntegral_ball_one_sub_norm_sq_rpow`,
     `integral_one_sub_norm_sq_pos_rpow`, `integral_qGaussianPDF_eq_one`.
-  - `\label{eq:positive-second-moment}`: `integral_norm_sq_mul_one_sub_norm_sq_pos_rpow`,
-    `integral_smul_qGaussianPDF_eq_mean`, `integral_cov_qGaussianPDF`,
-    `integral_mahalanobisSq_mul_qGaussianPDF`, `integrable_rpow_qGaussianPDF`.
-* Appendix A.3 (`\label{app:negative-proof}`):
+  - Eq. (27) (`projective_MaxEnt_arXiv.tex:744-749`):
+    `integral_norm_sq_mul_one_sub_norm_sq_pos_rpow`, `integral_smul_qGaussianPDF_eq_mean`,
+    `integral_cov_qGaussianPDF`, `integral_mahalanobisSq_mul_qGaussianPDF`,
+    `integrable_rpow_qGaussianPDF`.
+* Appendix A.3 (`projective_MaxEnt_arXiv.tex:784-818`):
   - Normalization, moments, covariance, and $(1 + \gamma)$-power integrability of
     `studentMaxEntPDF`: `integral_studentMaxEntPDF_eq_one`,
     `integral_smul_studentMaxEntPDF_eq_mean`, `integral_cov_studentMaxEntPDF`,
     `integral_mahalanobisSq_mul_studentMaxEntPDF`, `integrable_rpow_studentMaxEntPDF`.
-* Appendix A.4 (`\label{app:calibration-constant}`):
+* Appendix A.4 (`projective_MaxEnt_arXiv.tex:819-839`):
   - `qGaussianSlope_calibratedGamma`, `qGaussianConst_calibratedGamma`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -137,7 +140,7 @@ namespace Papers.arxiv_2607_16547
 
 /-- The positive-deformation quadratic slope parameter
 $a_{\gamma,d} = \gamma / (2 + \gamma (d + 2))$. -/
-def qGaussianSlope (γ : ℝ) (d : ℕ) : ℝ :=
+@[expose] def qGaussianSlope (γ : ℝ) (d : ℕ) : ℝ :=
   γ / (2 + γ * ((d : ℝ) + 2))
 
 /-- Unfolding lemma for `qGaussianSlope`. -/
@@ -147,7 +150,7 @@ theorem qGaussianSlope_def (γ : ℝ) (d : ℕ) :
 /-- The positive-deformation normalizing factor
 $A_{\gamma,d} = a_{\gamma,d}^{d/2} \Gamma(1 + \gamma^{-1} + d/2) /
   (\pi^{d/2} \Gamma(1 + \gamma^{-1}))$. -/
-def qGaussianConst (γ : ℝ) (d : ℕ) : ℝ :=
+@[expose] def qGaussianConst (γ : ℝ) (d : ℕ) : ℝ :=
   (qGaussianSlope γ d) ^ ((d : ℝ) / 2) * Real.Gamma (1 + γ⁻¹ + (d : ℝ) / 2) /
     (Real.pi ^ ((d : ℝ) / 2) * Real.Gamma (1 + γ⁻¹))
 
@@ -159,7 +162,7 @@ theorem qGaussianConst_def (γ : ℝ) (d : ℕ) :
 
 /-- The squared Mahalanobis support radius $R_\gamma^2 = d + 2 + 2 / \gamma$ of the positive
 deformation branch. -/
-def qGaussianRadiusSq (γ : ℝ) (d : ℕ) : ℝ :=
+@[expose] def qGaussianRadiusSq (γ : ℝ) (d : ℕ) : ℝ :=
   (d : ℝ) + 2 + 2 / γ
 
 /-- Unfolding lemma for `qGaussianRadiusSq`. -/
@@ -169,7 +172,7 @@ theorem qGaussianRadiusSq_def (γ : ℝ) (d : ℕ) :
 /-- The compactly supported positive-deformation $q$-Gaussian probability density
 $p_\gamma(x; \mu, V) = (A_{\gamma,d} / \sqrt{\det V}) (1 - a_{\gamma,d} Q_{\mu,V}(x))_+^{1/\gamma}$
 on `EuclideanSpace ℝ (Fin d)`. -/
-def qGaussianPDF {d : ℕ} (γ : ℝ) (μ : EuclideanSpace ℝ (Fin d))
+@[expose] def qGaussianPDF {d : ℕ} (γ : ℝ) (μ : EuclideanSpace ℝ (Fin d))
     (V : Matrix (Fin d) (Fin d) ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (qGaussianConst γ d / Real.sqrt V.det) *
     (max (1 - qGaussianSlope γ d * ProbabilityTheory.mahalanobisSq μ V x) 0) ^ (1 / γ)
@@ -909,7 +912,7 @@ theorem integrable_rpow_qGaussianPDF {d : ℕ} {γ : ℝ} (hγ : 0 < γ) (μ : E
 /-! ### 3. Negative-Deformation Student-$t$ Parameters, Density, and Moments -/
 
 /-- The negative-deformation degrees-of-freedom parameter $\nu = -2 / \gamma - d$. -/
-def studentDoF (γ : ℝ) (d : ℕ) : ℝ :=
+@[expose] def studentDoF (γ : ℝ) (d : ℕ) : ℝ :=
   -2 / γ - (d : ℝ)
 
 /-- Unfolding lemma for `studentDoF`. -/
@@ -940,7 +943,7 @@ theorem two_lt_studentDoF_iff {γ : ℝ} (hγ : γ < 0) (d : ℕ) :
 $p_\gamma(x; \mu, V) = \frac{\Gamma((\nu + d)/2)}{\Gamma(\nu/2)\{\pi(\nu - 2)\}^{d/2}\sqrt{\det V}}
   \left(1 + \frac{Q_{\mu,V}(x)}{\nu - 2}\right)^{-(\nu + d)/2}$
 with $\nu = \mathrm{studentDoF}(\gamma, d)$. -/
-def studentMaxEntPDF {d : ℕ} (γ : ℝ) (μ : EuclideanSpace ℝ (Fin d))
+@[expose] def studentMaxEntPDF {d : ℕ} (γ : ℝ) (μ : EuclideanSpace ℝ (Fin d))
     (V : Matrix (Fin d) (Fin d) ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Real.Gamma ((studentDoF γ d + (d : ℝ)) / 2) /
     (Real.Gamma (studentDoF γ d / 2) * (Real.pi * (studentDoF γ d - 2)) ^ ((d : ℝ) / 2) *
@@ -960,7 +963,7 @@ theorem studentMaxEntPDF_def {d : ℕ} (γ : ℝ) (μ : EuclideanSpace ℝ (Fin 
 
 /-- Two-branch mean–covariance projective maximum-entropy density wrapper combining `qGaussianPDF`
 for `0 < γ` and `studentMaxEntPDF` for `-2 / (d + 2) < γ < 0`. -/
-def meanCovMaxEntPDF {d : ℕ} (γ : ℝ) (μ : EuclideanSpace ℝ (Fin d))
+@[expose] def meanCovMaxEntPDF {d : ℕ} (γ : ℝ) (μ : EuclideanSpace ℝ (Fin d))
     (V : Matrix (Fin d) (Fin d) ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   if 0 < γ then qGaussianPDF γ μ V x
   else if -2 / ((d : ℝ) + 2) < γ ∧ γ < 0 then studentMaxEntPDF γ μ V x
@@ -1268,7 +1271,7 @@ theorem integrable_rpow_studentMaxEntPDF {d : ℕ} {γ : ℝ} (hγ_lo : -2 / ((d
 
 /-- The calibrated deformation parameter $\gamma_R = 2 / (R^2 - d - 2)$ associated with squared
 Mahalanobis acceptance radius $R^2$. -/
-def calibratedGamma (d : ℕ) (R : ℝ) : ℝ :=
+@[expose] def calibratedGamma (d : ℕ) (R : ℝ) : ℝ :=
   2 / (R ^ 2 - (d : ℝ) - 2)
 
 /-- Unfolding lemma for `calibratedGamma`. -/
@@ -1276,7 +1279,7 @@ theorem calibratedGamma_def (d : ℕ) (R : ℝ) :
     calibratedGamma d R = 2 / (R ^ 2 - (d : ℝ) - 2) := rfl
 
 /-- The calibrated boundary shape exponent $\alpha_R = (R^2 - d - 2) / 2 = 1 / \gamma_R$. -/
-def calibratedAlpha (d : ℕ) (R : ℝ) : ℝ :=
+@[expose] def calibratedAlpha (d : ℕ) (R : ℝ) : ℝ :=
   (R ^ 2 - (d : ℝ) - 2) / 2
 
 /-- Unfolding lemma for `calibratedAlpha`. -/
@@ -1285,7 +1288,7 @@ theorem calibratedAlpha_def (d : ℕ) (R : ℝ) :
 
 /-- The calibrated normalizing constant
 $C_{d,R} = \Gamma(R^2 / 2) / \{(\pi R^2)^{d/2} \Gamma((R^2 - d) / 2)\}$. -/
-def calibratedConst (d : ℕ) (R : ℝ) : ℝ :=
+@[expose] def calibratedConst (d : ℕ) (R : ℝ) : ℝ :=
   Real.Gamma (R ^ 2 / 2) /
     ((Real.pi * R ^ 2) ^ ((d : ℝ) / 2) * Real.Gamma ((R ^ 2 - (d : ℝ)) / 2))
 
@@ -1297,7 +1300,7 @@ theorem calibratedConst_def (d : ℕ) (R : ℝ) :
 
 /-- The prescribed Mahalanobis acceptance ellipsoid
 $A_{\mu,V}(R) = \{x \in \mathbb{R}^d : Q_{\mu,V}(x) \le R^2\}$. -/
-def acceptanceEllipsoid {d : ℕ} (μ : EuclideanSpace ℝ (Fin d))
+@[expose] def acceptanceEllipsoid {d : ℕ} (μ : EuclideanSpace ℝ (Fin d))
     (V : Matrix (Fin d) (Fin d) ℝ) (R : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ProbabilityTheory.mahalanobisSq μ V x ≤ R ^ 2}
 
@@ -1314,7 +1317,7 @@ theorem mem_acceptanceEllipsoid_iff {d : ℕ} (μ : EuclideanSpace ℝ (Fin d))
 
 /-- The calibrated reference density
 $q_R(x; \mu, V) = (C_{d,R} / \sqrt{\det V}) (1 - Q_{\mu,V}(x) / R^2)_+^{\alpha_R}$. -/
-def calibratedRefPDF {d : ℕ} (R : ℝ) (μ : EuclideanSpace ℝ (Fin d))
+@[expose] def calibratedRefPDF {d : ℕ} (R : ℝ) (μ : EuclideanSpace ℝ (Fin d))
     (V : Matrix (Fin d) (Fin d) ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (calibratedConst d R / Real.sqrt V.det) *
     (max (1 - ProbabilityTheory.mahalanobisSq μ V x / R ^ 2) 0) ^ (calibratedAlpha d R)

@@ -19,7 +19,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Bivariate Generating Functions and Divisibility of Even Parts Modulo 4
 
-Formalizes Theorem `\label{thm_meex-4e}` from Section 3 of `arXiv:2603.13915v1`, equating
+Formalizes Theorem 1.8 from Section 4 of `arXiv:2603.13915v1`, equating
 $p_{od,e}(n, j)$ (partitions in $\mathcal{P}_{od}(n)$ with $j$ even parts exceeding their
 minimal even excludant) to $p_{4,e}(n, j)$ (partitions whose even parts are multiples of $4$ with
 $j$ even parts), together with the counterexample `pOdEAll_ne_pFourE` for the literal prose
@@ -28,13 +28,13 @@ reading omitting the word "even".
 ## Main declarations
 
 - `hasSum_pOdE_series`, `pOdE_qSeries_eq_inv_prod`, `hasSum_pFourE`, `pOdE_eq_pFourE`: bivariate
-  generating functions, Heine limit, and $p_{od,e}(n, j) = p_{4,e}(n, j)$ (`\label{thm_meex-4e}`).
+  generating functions, Heine limit, and $p_{od,e}(n, j) = p_{4,e}(n, j)$ (Theorem 1.8).
 - `pOdEAll_ne_pFourE`: counterexample at $(n, j) = (3, 1)$ when odd parts above $\mathrm{meex}$ are
   counted.
 
 ## Source correspondence
 
-Corresponds to `\label{thm_meex-4e}` and Section 3 (`\label{sec3}`) of
+Corresponds to Theorem 1.8 and Section 4 of
 `MexNew6.tex` (`arXiv:2603.13915v1`).
 -/
 
@@ -51,7 +51,7 @@ private lemma norm_sq_lt_one {q : ℂ} (hq : ‖q‖ < 1) : ‖q ^ 2‖ < 1 := b
 private lemma norm_pow4_lt_one {q : ℂ} (hq : ‖q‖ < 1) : ‖q ^ 4‖ < 1 := by
   rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by norm_num)
 
-/-! ### 5. Bivariate Generating Functions and Theorem `\label{thm_meex-4e}` -/
+/-! ### 5. Bivariate Generating Functions and Theorem 1.8 -/
 
 private lemma card_filter_lt_le_of_partition {n : ℕ} (p : n.Partition) (P : ℕ → Prop)
     [DecidablePred P] : (p.parts.filter P).card ≤ n := by
@@ -255,7 +255,7 @@ private lemma pOdE_poly_eq_sum_slice (n : ℕ) (w : ℂ) :
       q.parts + S.val from rfl, Multiset.filter_add, hS_filt, add_zero]
   · rfl
 
-/-- Bivariate $q$-series generating function of $p_{od,e}(n, j)$ (`\label{thm_meex-4e}`, first
+/-- Bivariate $q$-series generating function of $p_{od,e}(n, j)$ (Theorem 1.8, first
 identity in `MexNew6.tex`, line 1021): for $\lVert q \rVert < 1$ and $\lVert w \rVert \le 1$,
 $\sum_{n=0}^{\infty} \left(\sum_{j=0}^{n} p_{od,e}(n, j) w^j\right) q^n =
 \frac{(-q; q^2)_\infty}{(w q^4; q^2)_\infty}
@@ -465,7 +465,7 @@ theorem pOdE_qSeries_eq_inv_prod {q w : ℂ} (hq : ‖q‖ < 1) (hw : ‖w‖ �
       ← mul_assoc (TauCeti.qPochhammerInf (w * q ^ 4) (q ^ 2))⁻¹,
       inv_mul_cancel₀ hb_inf_ne, one_mul, ← mul_assoc, heuler_neg]; ring
 
-/-- Bivariate $q$-series generating function of $p_{4,e}(n, j)$ (`\label{thm_meex-4e}`):
+/-- Bivariate $q$-series generating function of $p_{4,e}(n, j)$ (Theorem 1.8):
 for $\lVert q \rVert < 1$ and $\lVert w \rVert \le 1$,
 $\sum_{n=0}^{\infty} \left(\sum_{j=0}^{n} p_{4,e}(n, j) w^j\right) q^n =
 \frac{1}{(q; q^2)_\infty (w q^4; q^4)_\infty}$. -/
@@ -542,7 +542,7 @@ theorem hasSum_pFourE {q w : ℂ} (hq : ‖q‖ < 1) (hw : ‖w‖ ≤ 1) :
       (TauCeti.qPochhammerInf q (q ^ 2))⁻¹ * (TauCeti.qPochhammerInf (w * q ^ 4) (q ^ 4))⁻¹ by ring]
   exact hmain.congr_fun fun n ↦ by rw [hcoeff n]
 
-/-- **Theorem `\label{thm_meex-4e}`**: for all $n, j \in \mathbb{N}$,
+/-- **Theorem 1.8**: for all $n, j \in \mathbb{N}$,
 $p_{od,e}(n, j) = p_{4,e}(n, j)$. -/
 theorem pOdE_eq_pFourE (n j : ℕ) : pOdE n j = pFourE n j := by
   have hpoly : ∀ w : ℂ, ‖w‖ < 1 → (∑ k ∈ Finset.range (n + 1), (pOdE n k : ℂ) * w ^ k) =
@@ -577,7 +577,7 @@ theorem pOdE_eq_pFourE (n j : ℕ) : pOdE n j = pFourE n j := by
       intro p _ _; have := card_filter_lt_le_of_partition p Even; omega
     rw [h1, h2]
 
-/-- Disproof of the literal prose wording of Theorem `\label{thm_meex-4e}` (`MexNew6.tex`,
+/-- Disproof of the literal prose wording of Theorem 1.8 (`MexNew6.tex`,
 line 266) when all parts strictly greater than `meex` (rather than only even parts) are counted:
 at `(n, j) = (3, 1)`, the partition `(3)` gives `pOdEAll 3 1 ≠ 0` whereas `pFourE 3 1 = 0`. -/
 theorem pOdEAll_ne_pFourE : pOdEAll 3 1 ≠ pFourE 3 1 := by

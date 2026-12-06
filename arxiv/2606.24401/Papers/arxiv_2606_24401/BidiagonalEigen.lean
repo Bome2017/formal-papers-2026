@@ -193,6 +193,7 @@ theorem morseMomHam_morseGroundMomPsi_of_half_lt {g : ℝ} (hg : 1 / 2 < g) (p :
 
 /-- The finite-dimensional subspace $\mathcal{R}_n = \mathrm{span}\{\chi_0,\dots,\chi_n\}$
 of rational functions spanned by the first $n+1$ Pochhammer basis elements. -/
+@[nolint defsWithUnderscore]
 def morseRationalSpace (g : ℂ) (n : ℕ) : Submodule ℂ (ℂ → ℂ) :=
   Submodule.span ℂ (Set.range fun k : Fin (n + 1) ↦ chiBasis g k)
 

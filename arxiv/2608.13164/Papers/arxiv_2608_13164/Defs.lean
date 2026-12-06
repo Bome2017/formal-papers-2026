@@ -60,6 +60,7 @@ open Set
 /-! ### Dimensionless scaling and initial-boundary value problem -/
 
 /-- Thermal diffusivity `a = λ / (ρ c)` (`mcv-dual.tex`, line 564). -/
+@[nolint defsWithUnderscore]
 noncomputable def thermalDiffusivity (ρ c lam : ℝ) : ℝ :=
   lam / (ρ * c)
 
@@ -69,6 +70,7 @@ theorem thermalDiffusivity_apply (ρ c lam : ℝ) :
   rfl
 
 /-- Diffusive characteristic time scale `t_diff = X^2 / a` (`mcv-dual.tex`, lines 558, 1944). -/
+@[nolint defsWithUnderscore]
 noncomputable def diffusiveTimeScale (ρ c lam X : ℝ) : ℝ :=
   X ^ 2 / thermalDiffusivity ρ c lam
 
@@ -78,6 +80,7 @@ theorem diffusiveTimeScale_apply (ρ c lam X : ℝ) :
   rfl
 
 /-- Dimensionless spatial coordinate `\hat{x} = x / X` (`mcv-dual.tex`, eq. `nondim`). -/
+@[nolint defsWithUnderscore]
 noncomputable def dimlessPos (X x : ℝ) : ℝ :=
   x / X
 
@@ -86,6 +89,7 @@ theorem dimlessPos_apply (X x : ℝ) : dimlessPos X x = x / X := by
   rfl
 
 /-- Dimensionless time `\hat{t} = t / (X^2 / a)` (`mcv-dual.tex`, eq. `nondim`). -/
+@[nolint defsWithUnderscore]
 noncomputable def dimlessTime (ρ c lam X t : ℝ) : ℝ :=
   t / diffusiveTimeScale ρ c lam X
 
@@ -95,6 +99,7 @@ theorem dimlessTime_apply (ρ c lam X t : ℝ) :
   rfl
 
 /-- Dimensionless temperature excess `ϑ = (T - T_∞) / Θ_u` (`mcv-dual.tex`, eq. `nondim`). -/
+@[nolint defsWithUnderscore]
 noncomputable def dimlessTemp (T_inf Θ_u T_val : ℝ) : ℝ :=
   (T_val - T_inf) / Θ_u
 
@@ -104,6 +109,7 @@ theorem dimlessTemp_apply (T_inf Θ_u T_val : ℝ) :
   rfl
 
 /-- Dimensionless heat current density `χ = q / (λ Θ_u / X)` (`mcv-dual.tex`, eq. `nondim`). -/
+@[nolint defsWithUnderscore]
 noncomputable def dimlessFlux (lam X Θ_u q_val : ℝ) : ℝ :=
   q_val / (lam * (Θ_u / X))
 
@@ -113,6 +119,7 @@ theorem dimlessFlux_apply (lam X Θ_u q_val : ℝ) :
   rfl
 
 /-- Dimensionless relaxation time `\hat{τ} = τ / (X^2 / a)` (`mcv-dual.tex`, lines 581–584). -/
+@[nolint defsWithUnderscore]
 noncomputable def dimlessTau (ρ c τ lam X : ℝ) : ℝ :=
   τ / diffusiveTimeScale ρ c lam X
 
@@ -122,6 +129,7 @@ theorem dimlessTau_apply (ρ c τ lam X : ℝ) :
   rfl
 
 /-- Biot number `Bi = X / (λ / α)` (`mcv-dual.tex`, line 586). -/
+@[nolint defsWithUnderscore]
 noncomputable def biotNumber (lam α X : ℝ) : ℝ :=
   X / (lam / α)
 
@@ -162,6 +170,7 @@ theorem dimlessTau_mul_biotNumber_sq {ρ c τ lam α X : ℝ} (hρ : ρ ≠ 0) (
 
 /-- Classical solution predicate for the dimensional MCV initial-boundary value problem on
 `t ∈ [0, ∞)` and `x ∈ [0, X]` (`mcv-dual.tex`, eqs. `eq:bal-e`–`eq:IC-q`, lines 518–550). -/
+@[nolint defsWithUnderscore]
 def SolvesDimensionalMCV (ρ c τ lam α X T_inf : ℝ) (T₀ q₀ : ℝ → ℝ)
     (T q : ℝ → ℝ → ℝ) : Prop :=
   (∀ t ∈ Ici (0 : ℝ), ∀ x ∈ Icc (0 : ℝ) X,
@@ -197,6 +206,7 @@ theorem solvesDimensionalMCV_iff (ρ c τ lam α X T_inf : ℝ) (T₀ q₀ : ℝ
 `\hat{t} ∈ [0, ∞)` and `\hat{x} ∈ [0, 1]` (`mcv-dual.tex`, eqs. `eq:MCV-nondim-1`–`ftk`,
 lines 570–580), polymorphic over `𝕜` (`ℝ` or `ℂ`) so it applies both to physical real fields and
 complex eigenmodes. -/
+@[nolint defsWithUnderscore]
 def SolvesDimensionlessMCV {𝕜 : Type*} [RCLike 𝕜] (τHat Bi : ℝ) (ϑ₀ χ₀ : ℝ → 𝕜)
     (ϑ χ : ℝ → ℝ → 𝕜) : Prop :=
   (∀ t ∈ Ici (0 : ℝ), ∀ x ∈ Icc (0 : ℝ) 1,

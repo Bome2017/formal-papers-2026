@@ -83,7 +83,7 @@ From `arXiv:2608.03737`:
 None in the results covered by this module.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -99,6 +99,7 @@ variable {XHat : Type*}
 
 /-- Elementwise ratio vector $Q = G \oslash G' = (G_i / G'_i)_{i \in \hat{\mathcal{X}}}$
 between two real vectors $G, G' : \hat{\mathcal{X}} \to \mathbb{R}$. -/
+@[expose]
 noncomputable def ratioVec (G G' : XHat → ℝ) (i : XHat) : ℝ :=
   G i / G' i
 
@@ -115,6 +116,7 @@ lemma ratioVec_apply (G G' : XHat → ℝ) (i : XHat) :
 $F^\star(\alpha, \gamma, \varepsilon) =
 \frac{e^\alpha - 1 + e^{\alpha + \varepsilon}(e^\gamma - 1)}
 {e^\varepsilon (e^\gamma - 1) + e^\gamma (e^\alpha - 1)}$. -/
+@[expose]
 noncomputable def alphaGammaObjBound (α γ ε : ℝ) : ℝ :=
   (Real.exp α - 1 + Real.exp (α + ε) * (Real.exp γ - 1)) /
     (Real.exp ε * (Real.exp γ - 1) + Real.exp γ * (Real.exp α - 1))
@@ -134,6 +136,7 @@ lemma alphaGammaObjBound_apply (α γ ε : ℝ) :
 
 /-- Two-parameter $(\alpha, \gamma)$ closed-form Correlation-Induced Privacy Leakage bound
 $\mathrm{CPL}(\alpha, \gamma, \varepsilon) = \ln F^\star(\alpha, \gamma, \varepsilon)$. -/
+@[expose]
 noncomputable def alphaGammaCPL (α γ ε : ℝ) : ℝ :=
   Real.log (alphaGammaObjBound α γ ε)
 
@@ -378,6 +381,7 @@ theorem pairwiseCPL_le_alphaGammaCPL [Fintype XHat] {G G' : XHat → ℝ} {α γ
 /-- A pair of probability distributions $(G, G')$ on $\hat{\mathcal{X}}$ shares the ratio vector
 $Q : \hat{\mathcal{X}} \to \mathbb{R}$ if $G$ and $G'$ are probability distributions and
 $G_i = Q_i G'_i$ for all $i \in \hat{\mathcal{X}}$. -/
+@[expose]
 def IsRatioSharingPair [Fintype XHat] (Q G G' : XHat → ℝ) : Prop :=
   IsProbDist G ∧ IsProbDist G' ∧ ∀ i : XHat, G i = Q i * G' i
 
@@ -395,6 +399,7 @@ lemma isRatioSharingPair_iff [Fintype XHat] {Q G G' : XHat → ℝ} :
 /-- A pair of strictly positive probability distributions $(G, G')$ on $\hat{\mathcal{X}}$ shares
 the ratio vector $Q : \hat{\mathcal{X}} \to \mathbb{R}$ if $(G, G')$ is a ratio-sharing pair for $Q$
 and $G'_i > 0$ for all $i \in \hat{\mathcal{X}}$. -/
+@[expose]
 def IsPosRatioSharingPair [Fintype XHat] (Q G G' : XHat → ℝ) : Prop :=
   IsRatioSharingPair Q G G' ∧ ∀ i : XHat, 0 < G' i
 

@@ -28,7 +28,7 @@ giving a complete characterization of the zero set of `(Z_{1/b} Q_2)(x, γ)` on 
   `zakParam_cardinalBSplineTwo_ne_zero_of_mem_leftBoundary`,
   `eq_one_sub_abs_of_zakParam_cardinalBSplineTwo_eq_zero_on_rightBoundary`,
   `mem_Icc_of_zakParam_cardinalBSplineTwo_eq_zero`.
-- Cotangent root equation `\eqref{eq:coteqn}` (`main.tex:426-446, 489-513`):
+- Cotangent root equation Eq. (6) (`main.tex:426-446, 489-513`):
   `IsZakCotangentRoot`, `isZakCotangentRoot_def`, `isZakCotangentRoot_iff`,
   `zakDenom_center_eq`, `zakDenom_center_ne_zero_of_sin_ne_zero`,
   `zakAffineRoot_center_eq`, `zakParam_cardinalBSplineTwo_eq_zero_on_center_iff_of_sin_ne_zero`,
@@ -91,14 +91,14 @@ private lemma zakTransform_cardinalBSplineC_two_div_zero_im {b : ℝ} (hb : 0 < 
 
 /-- At zero frequency, `(Z_{1/b} Q_2)(x, 0)` is real for `b > 0`. -/
 theorem zakParam_cardinalBSplineTwo_zero_im {b : ℝ} (hb : 0 < b) (x : ℝ) :
-    (zakParam_cardinalBSplineTwo b x 0).im = 0 := by
+    (zakParamCardinalBSplineTwo b x 0).im = 0 := by
   rw [zakParam_cardinalBSplineTwo_eq_mul_zakTransform]
   simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero]
   rw [zakTransform_cardinalBSplineC_two_div_zero_im hb x, mul_zero]
 
 /-- Strict positivity `0 < Re (Z_{1/b} Q_2)(x, 0)` for `1 / 2 < b`. -/
 theorem zakParam_cardinalBSplineTwo_zero_re_pos {b : ℝ} (hb : 1 / 2 < b) (x : ℝ) :
-    0 < (zakParam_cardinalBSplineTwo b x 0).re := by
+    0 < (zakParamCardinalBSplineTwo b x 0).re := by
   have hb_pos : 0 < b := lt_trans (by norm_num) hb
   have hsqrt : 0 < Real.sqrt (1 / b) := Real.sqrt_pos.mpr (one_div_pos.mpr hb_pos)
   have hre : 0 <
@@ -111,7 +111,7 @@ theorem zakParam_cardinalBSplineTwo_zero_re_pos {b : ℝ} (hb : 1 / 2 < b) (x : 
 
 /-- Nonvanishing `(Z_{1/b} Q_2)(x, 0) ≠ 0` for `1 / 2 < b`. -/
 theorem zakParam_cardinalBSplineTwo_zero_ne_zero {b : ℝ} (hb : 1 / 2 < b) (x : ℝ) :
-    zakParam_cardinalBSplineTwo b x 0 ≠ 0 := by
+    zakParamCardinalBSplineTwo b x 0 ≠ 0 := by
   intro h0
   have hpos := zakParam_cardinalBSplineTwo_zero_re_pos hb x
   rw [h0, Complex.zero_re] at hpos
@@ -119,8 +119,8 @@ theorem zakParam_cardinalBSplineTwo_zero_ne_zero {b : ℝ} (hb : 1 / 2 < b) (x :
 
 /-- Nonvanishing `(Z_{1/b} Q_2)(x, m) ≠ 0` for all `m : ℤ` and `1 / 2 < b`. -/
 theorem zakParam_cardinalBSplineTwo_int_ne_zero {b : ℝ} (hb : 1 / 2 < b) (x : ℝ) (m : ℤ) :
-    zakParam_cardinalBSplineTwo b x (m : ℝ) ≠ 0 := by
-  have hper : zakParam_cardinalBSplineTwo b x (m : ℝ) = zakParam_cardinalBSplineTwo b x 0 := by
+    zakParamCardinalBSplineTwo b x (m : ℝ) ≠ 0 := by
+  have hper : zakParamCardinalBSplineTwo b x (m : ℝ) = zakParamCardinalBSplineTwo b x 0 := by
     rw [zakParam_cardinalBSplineTwo_apply, show (m : ℝ) = 0 + (m : ℝ) by ring,
       zakParam_add_int_right, ← zakParam_cardinalBSplineTwo_apply]
   rw [hper]
@@ -153,7 +153,7 @@ private lemma signedFract_eq_neg_half_of_abs_eq {b : ℝ}
 /-- No zeros of `Z_{1/b} Q_2` lie in `I_ε^- = [0, |ε|)` for `b > 1` and `γ ∈ [0, 1)`. -/
 theorem zakParam_cardinalBSplineTwo_ne_zero_of_mem_leftBoundary {b x gamma : ℝ} (hb : 1 < b)
     (hx : x ∈ leftBoundaryRegion b) (hgamma : gamma ∈ Set.Ico (0 : ℝ) 1) :
-    zakParam_cardinalBSplineTwo b x gamma ≠ 0 := by
+    zakParamCardinalBSplineTwo b x gamma ≠ 0 := by
   rcases eq_or_lt_of_le hgamma.1 with rfl | hγ0
   · exact zakParam_cardinalBSplineTwo_zero_ne_zero (by linarith) x
   · intro h0
@@ -177,7 +177,7 @@ theorem zakParam_cardinalBSplineTwo_ne_zero_of_mem_leftBoundary {b x gamma : ℝ
 `γ ∈ [0, 1)`) forces `x = 1 - |ε|` and `ω(γ)^{R(b)} = 1`. -/
 theorem eq_one_sub_abs_of_zakParam_cardinalBSplineTwo_eq_zero_on_rightBoundary {b x gamma : ℝ}
     (hb : 1 < b) (hε : |Gabor.signedFract b| < 1 / 2) (hx : x ∈ rightBoundaryRegion b)
-    (hgamma : gamma ∈ Set.Ico (0 : ℝ) 1) (h0 : zakParam_cardinalBSplineTwo b x gamma = 0) :
+    (hgamma : gamma ∈ Set.Ico (0 : ℝ) 1) (h0 : zakParamCardinalBSplineTwo b x gamma = 0) :
     x = 1 - |Gabor.signedFract b| ∧ zakOmega gamma ^ Gabor.roundInt b = 1 := by
   rcases eq_or_lt_of_le hgamma.1 with rfl | hγ0
   · exact absurd h0 (zakParam_cardinalBSplineTwo_zero_ne_zero (by linarith) x)
@@ -206,7 +206,7 @@ theorem eq_one_sub_abs_of_zakParam_cardinalBSplineTwo_eq_zero_on_rightBoundary {
 `x ∈ [|ε|, 1 - |ε|]`. -/
 theorem mem_Icc_of_zakParam_cardinalBSplineTwo_eq_zero_of_one_lt {b x gamma : ℝ} (hb : 1 < b)
     (hx : x ∈ Set.Ico (0 : ℝ) 1) (hgamma : gamma ∈ Set.Ico (0 : ℝ) 1)
-    (h0 : zakParam_cardinalBSplineTwo b x gamma = 0) :
+    (h0 : zakParamCardinalBSplineTwo b x gamma = 0) :
     x ∈ Set.Icc |Gabor.signedFract b| (1 - |Gabor.signedFract b|) := by
   have hx_part : x ∈ leftBoundaryRegion b ∪ centerRegion b ∪ rightBoundaryRegion b := by
     rwa [epsRegions_partition]
@@ -239,11 +239,11 @@ theorem mem_Icc_of_zakParam_cardinalBSplineTwo_eq_zero_of_one_lt {b x gamma : �
 `x ∈ [|ε|, 1 - |ε|]`. -/
 theorem mem_Icc_of_zakParam_cardinalBSplineTwo_eq_zero {b x gamma : ℝ} (hb : 3 / 2 ≤ b)
     (hx : x ∈ Set.Ico (0 : ℝ) 1) (hgamma : gamma ∈ Set.Ico (0 : ℝ) 1)
-    (h0 : zakParam_cardinalBSplineTwo b x gamma = 0) :
+    (h0 : zakParamCardinalBSplineTwo b x gamma = 0) :
     x ∈ Set.Icc |Gabor.signedFract b| (1 - |Gabor.signedFract b|) :=
   mem_Icc_of_zakParam_cardinalBSplineTwo_eq_zero_of_one_lt (by linarith) hx hgamma h0
 
-/-! ### 3. Cotangent equation `\eqref{eq:coteqn}` and center-region roots (`main.tex:489-513`) -/
+/-! ### 3. Cotangent equation Eq. (6) and center-region roots (`main.tex:489-513`) -/
 
 /-- Cotangent root condition `(1 / 2) cot(π γ) + (b - N) cot(N π γ) = 0` governing the isolated
 zero of `(Z_{1/b} Q_2)(x, γ)` at `x = 1 / 2`, explicitly excluding the poles `sin(π γ) = 0` and
@@ -431,7 +431,7 @@ theorem zakAffineRoot_center_eq (b : ℝ) {gamma : ℝ}
 theorem zakParam_cardinalBSplineTwo_eq_zero_on_center_iff_of_sin_ne_zero {b x gamma : ℝ}
     (hb : 1 < b) (hx : x ∈ centerRegion b) (hgamma : gamma ∈ Set.Ioo (0 : ℝ) 1)
     (hsinN : Real.sin ((Gabor.roundInt b : ℝ) * Real.pi * gamma) ≠ 0) :
-    zakParam_cardinalBSplineTwo b x gamma = 0 ↔
+    zakParamCardinalBSplineTwo b x gamma = 0 ↔
       x = 1 / 2 ∧ IsZakCotangentRoot b gamma := by
   obtain ⟨hl, hn⟩ := ellIdx_nIdx_eq_on_centerRegion hx
   have hxIco : x ∈ Set.Ico (0 : ℝ) 1 := by
@@ -453,7 +453,7 @@ theorem zakParam_cardinalBSplineTwo_eq_zero_on_center_iff_of_sin_ne_zero {b x ga
   · rintro ⟨rfl, _, _, hcot⟩
     exact ⟨by norm_num, by linarith⟩
 
-/-! ### 4. Half-integer reduction of `\eqref{eq:coteqn}` (`main.tex:426-446`) -/
+/-! ### 4. Half-integer reduction of Eq. (6) (`main.tex:426-446`) -/
 
 private lemma roundInt_ge_two_of_three_halves_le {b : ℝ} (hb : 3 / 2 ≤ b) :
     2 ≤ Gabor.roundInt b := by
@@ -548,7 +548,7 @@ private lemma zakOmega_roundInt_eq_one_imp_exists_not_dvd {b gamma : ℝ} (hb : 
 `b ≥ 3 / 2`, `N = Gabor.roundInt b`, and `ε = Gabor.signedFract b`. -/
 theorem zakParam_cardinalBSplineTwo_eq_zero_iff {b x gamma : ℝ} (hb : 3 / 2 ≤ b)
     (hx : x ∈ Set.Ico (0 : ℝ) 1) (hgamma : gamma ∈ Set.Ico (0 : ℝ) 1) :
-    zakParam_cardinalBSplineTwo b x gamma = 0 ↔
+    zakParamCardinalBSplineTwo b x gamma = 0 ↔
       (x ∈ Set.Icc |Gabor.signedFract b| (1 - |Gabor.signedFract b|) ∧
           ∃ k : ℤ, ¬ (Gabor.roundInt b ∣ k) ∧
             gamma = (k : ℝ) / (Gabor.roundInt b : ℝ)) ∨
@@ -610,7 +610,7 @@ theorem zakParam_cardinalBSplineTwo_eq_zero_iff {b x gamma : ℝ} (hb : 3 / 2 �
 `(Z_{1/b} Q_2)(x, k / N) = 0 ↔ x ∈ [|ε|, 1 - |ε|]`. -/
 theorem zakParam_cardinalBSplineTwo_eq_zero_iff_of_div_roundInt {b x : ℝ} {k : ℤ}
     (hb : 3 / 2 ≤ b) (hx : x ∈ Set.Ico (0 : ℝ) 1) (hk : ¬ (Gabor.roundInt b ∣ k)) :
-    zakParam_cardinalBSplineTwo b x ((k : ℝ) / (Gabor.roundInt b : ℝ)) = 0 ↔
+    zakParamCardinalBSplineTwo b x ((k : ℝ) / (Gabor.roundInt b : ℝ)) = 0 ↔
       x ∈ Set.Icc |Gabor.signedFract b| (1 - |Gabor.signedFract b|) := by
   constructor
   · intro h0
@@ -626,8 +626,8 @@ theorem zakParam_cardinalBSplineTwo_eq_zero_iff_of_div_roundInt {b x : ℝ} {k :
       have hk_eqR : (k : ℝ) = (N : ℝ) * (q : ℝ) + (r : ℝ) := by exact_mod_cast hk_eq
       field_simp [hN_ne]; linarith
     have hshift :
-        zakParam_cardinalBSplineTwo b x ((k : ℝ) / (N : ℝ)) =
-          zakParam_cardinalBSplineTwo b x ((r : ℝ) / (N : ℝ)) := by
+        zakParamCardinalBSplineTwo b x ((k : ℝ) / (N : ℝ)) =
+          zakParamCardinalBSplineTwo b x ((r : ℝ) / (N : ℝ)) := by
       rw [hγ_eq, zakParam_cardinalBSplineTwo_apply, zakParam_add_int_right,
         ← zakParam_cardinalBSplineTwo_apply]
     have hr_Ico : (r : ℝ) / (N : ℝ) ∈ Set.Ico (0 : ℝ) 1 :=
@@ -641,7 +641,7 @@ theorem zakParam_cardinalBSplineTwo_eq_zero_iff_of_div_roundInt {b x : ℝ} {k :
 theorem zakParam_cardinalBSplineTwo_eq_zero_iff_of_isZakCotangentRoot {b x gamma : ℝ}
     (hb : 3 / 2 ≤ b) (hx : x ∈ Set.Ico (0 : ℝ) 1) (hgamma : gamma ∈ Set.Ico (0 : ℝ) 1)
     (hcot : IsZakCotangentRoot b gamma) :
-    zakParam_cardinalBSplineTwo b x gamma = 0 ↔ x = 1 / 2 := by
+    zakParamCardinalBSplineTwo b x gamma = 0 ↔ x = 1 / 2 := by
   rw [zakParam_cardinalBSplineTwo_eq_zero_iff hb hx hgamma]
   constructor
   · rintro (⟨_, k, _, hγ⟩ | ⟨hx_eq, _⟩)
@@ -655,7 +655,7 @@ for `b ≥ 3 / 2` and `γ ∈ [0, 1)`. -/
 theorem existsUnique_mem_Ico_zakParam_cardinalBSplineTwo_eq_zero_of_isZakCotangentRoot
     {b gamma : ℝ} (hb : 3 / 2 ≤ b) (hgamma : gamma ∈ Set.Ico (0 : ℝ) 1)
     (hcot : IsZakCotangentRoot b gamma) :
-    ∃! x : ℝ, x ∈ Set.Ico (0 : ℝ) 1 ∧ zakParam_cardinalBSplineTwo b x gamma = 0 := by
+    ∃! x : ℝ, x ∈ Set.Ico (0 : ℝ) 1 ∧ zakParamCardinalBSplineTwo b x gamma = 0 := by
   refine ⟨1 / 2, ⟨by norm_num, ?_⟩, fun y ⟨hy, h0⟩ ↦ ?_⟩
   · exact (zakParam_cardinalBSplineTwo_eq_zero_iff_of_isZakCotangentRoot
       hb (by norm_num) hgamma hcot).mpr rfl
@@ -690,7 +690,7 @@ theorem isZakCotangentRoot_eleven_fourths_half : IsZakCotangentRoot (11 / 4) (1 
 
 /-- Concrete isolated-zero evaluation `(Z_{4/11} Q_2)(1/2, 1/2) = 0` at `b = 11 / 4`. -/
 theorem zakParam_cardinalBSplineTwo_eleven_fourths_half_half :
-    zakParam_cardinalBSplineTwo (11 / 4) (1 / 2) (1 / 2) = 0 :=
+    zakParamCardinalBSplineTwo (11 / 4) (1 / 2) (1 / 2) = 0 :=
   (zakParam_cardinalBSplineTwo_eq_zero_iff_of_isZakCotangentRoot
     (by norm_num) (by norm_num) (by norm_num) isZakCotangentRoot_eleven_fourths_half).mpr rfl
 

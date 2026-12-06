@@ -34,7 +34,7 @@ All declarations live in `namespace Papers.«arxiv-2605.14882»`:
 ## Source correspondence
 
 - `arXiv:2605.14882v1`, Section 4: the `k`-th power characterization in the proof of
-  `\label{MainresutCactus333}` (lines 1664–1668).
+  Theorem 4.9 (lines 1664–1668).
 
 ## Formalization notes
 
@@ -198,6 +198,7 @@ theorem Iso.isCycle_walkMap_iff {G : Hypergraph V₁} {H : Hypergraph V₂} (φ 
     Iso.isCycle_walkMap φ⟩
 
 /-- Explicit bijection between rooted Berge cycles induced by a hypergraph isomorphism `φ`. -/
+@[nolint defsWithUnderscore]
 def isoCycleWalkEquiv {G : Hypergraph V₁} {H : Hypergraph V₂} (φ : G.Iso H) :
     (Σ u : V₁, {w : G.Walk u u // w.IsCycle}) ≃ (Σ v : V₂, {w : H.Walk v v // w.IsCycle}) where
   toFun c :=
@@ -220,6 +221,7 @@ theorem isoCycleWalkEquiv_edges {G : Hypergraph V₁} {H : Hypergraph V₂} (φ 
     (isoCycleWalkEquiv φ c).2.1.edges = c.2.1.edges.map φ.mapSet := edges_walkMap φ c.2.1
 
 /-- Canonical lift of any Berge walk in `G` to a Berge walk in `graphPower k G` along `Sum.inl`. -/
+@[nolint defsWithUnderscore]
 def walkToGraphPower (k : ℕ) {G : Hypergraph V} :
     ∀ {u v : V}, G.Walk u v → (graphPower k G).Walk (Sum.inl u) (Sum.inl v)
   | _, _, .nil hu => Walk.nil (mem_graphPower_vertexSet_inl.mpr hu)
@@ -312,6 +314,7 @@ private lemma isCycle_walkFromGraphPower {k : ℕ} {G : Hypergraph V}
 
 /-- Explicit bijection between rooted Berge cycles of `G` and rooted Berge cycles of
 `graphPower k G`. -/
+@[nolint defsWithUnderscore]
 def graphPowerCycleWalkEquiv (k : ℕ) (G : Hypergraph V) :
     (Σ u : V, {w : G.Walk u u // w.IsCycle}) ≃
       (Σ p : V ⊕ (Set V × Fin (k - 2)), {w : (graphPower k G).Walk p p // w.IsCycle}) where
@@ -334,6 +337,7 @@ theorem graphPowerCycleWalkEquiv_edges (k : ℕ) (G : Hypergraph V)
 
 /-- Combined bijection between rooted Berge cycles of `H` and rooted Berge cycles of `G` across
 any hypergraph isomorphism `φ : H.Iso (graphPower k G)`. -/
+@[nolint defsWithUnderscore]
 def isoGraphPowerCycleWalkEquiv {k : ℕ} {G : Hypergraph V₁} {H : Hypergraph V₂}
     (φ : H.Iso (graphPower k G)) :
     (Σ u : V₂, {w : H.Walk u u // w.IsCycle}) ≃ (Σ v : V₁, {w : G.Walk v v // w.IsCycle}) :=

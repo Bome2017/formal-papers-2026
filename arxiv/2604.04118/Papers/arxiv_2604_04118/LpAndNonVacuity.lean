@@ -44,7 +44,7 @@ a non-degenerate 3-node DAG driven by i.i.d. `Pareto(1, α)` noise.
   - Section 3.2, item 3: `lpLocalFn`, `isCoordMono_lpLocalFn`,
     `isLocalStructuralFn_lpLocalFn`, `ancestralAgg_lp_rpow_single`,
     `ancestralAgg_lp_single_of_p_eq_one`, `ancestralAgg_lp_single_of_subsingleton_walk`.
-  - Definition  & Section 2.2: `exists_nondegenerate_HTHSCM`.
+  - Definition 1 & Section 2.2: `exists_nondegenerate_HTHSCM`.
 -/
 
 public section
@@ -110,8 +110,8 @@ private lemma continuous_finset_sum_real {α ι : Type*} [TopologicalSpace α] (
       (ih fun v hv ↦ hg v (Finset.mem_insert_of_mem hv))
 
 /-- Coordinatewise monotonicity of the `ℓ_p` local structural function for `p > 0`. -/
-theorem isCoordMono_lpLocalFn {ι : Type*} [Fintype ι] {p : ℝ} (hp : 0 < p) {c : ι → ℝ≥0}
-    (_hc : ∀ u, 0 < c u) : IsCoordMono (lpLocalFn p c) :=
+theorem isCoordMono_lpLocalFn {ι : Type*} [Fintype ι] {p : ℝ} (hp : 0 < p) (c : ι → ℝ≥0) :
+    IsCoordMono (lpLocalFn p c) :=
   IsCoordMono.of_le fun x₁ x₂ z₁ z₂ hx hz ↦ by
     simp only [lpLocalFn_apply]
     refine Real.toNNReal_le_toNNReal (Real.rpow_le_rpow (lpSum_nonneg p c x₁ z₁) ?_
@@ -122,7 +122,8 @@ theorem isCoordMono_lpLocalFn {ι : Type*} [Fintype ι] {p : ℝ} (hp : 0 < p) {
       (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.mpr (hx u)) (NNReal.coe_nonneg _)) hp.le
 
 /-- Properties 1–5 (`IsLocalStructuralFn`) of the `ℓ_p` local structural function when `p > 0`
-and all edge coefficients are strictly positive (`Section 3.2, item 3`). -/
+and all edge coefficients are strictly positive (`Section 3.2, item 3`; strict positivity is
+required for Property 2 `vanish_iff_zero`). -/
 theorem isLocalStructuralFn_lpLocalFn {ι : Type*} [Fintype ι] {p : ℝ} (hp : 0 < p)
     {c : ι → ℝ≥0} (hc : ∀ u, 0 < c u) : IsLocalStructuralFn (lpLocalFn p c) where
   vanish_iff_zero x z := by
@@ -174,7 +175,7 @@ theorem isLocalStructuralFn_lpLocalFn {ι : Type*} [Fintype ι] {p : ℝ} (hp : 
     rw [hsum, Real.mul_rpow (Real.rpow_nonneg (NNReal.coe_nonneg a) p) (lpSum_nonneg p c x z),
       ← Real.rpow_mul (NNReal.coe_nonneg a), mul_one_div_cancel hp.ne', Real.rpow_one,
       Real.toNNReal_mul (NNReal.coe_nonneg a), Real.toNNReal_coe]
-  coordDeletionMono := (isCoordMono_lpLocalFn hp hc).coordDeletionMono
+  coordDeletionMono := (isCoordMono_lpLocalFn hp c).coordDeletionMono
 
 /-- Power-map relation between `ℓ_p` ancestral aggregation and linear ancestral aggregation with
 `p`-powered weights `c_{uv}^p`. -/
@@ -245,20 +246,17 @@ private lemma prod_rpow_edges {V : Type*} (p : ℝ) (c : V → V → ℝ≥0) (l
 SCM AIR entry for every `p > 0`. -/
 theorem ancestralAgg_lp_single_of_subsingleton_walk {V : Type*} [Finite V] [DecidableEq V]
     {D : Digraph V} [∀ v, Fintype (pa D v)] (hD : D.IsAcyclic) {p : ℝ} (hp : 0 < p)
-    {c : V → V → ℝ≥0} (hc : ∀ u v, D.Adj u v → 0 < c u v) {h i : V} (hh : h ∈ An D i)
+    (c : V → V → ℝ≥0) {h i : V} (hh : h ∈ An D i)
     [Subsingleton (TauCeti.ArrowWalk D.AdjHom h i)] :
     ancestralAgg hD (fun v x z ↦ lpLocalFn p (fun u ↦ c u.1 v) x z) i
       (Pi.single ⟨h, hh⟩ 1) =
       ancestralAgg hD (fun v x z ↦ linearLocalFn (fun u ↦ c u.1 v) x z) i
         (Pi.single ⟨h, hh⟩ 1) := by
   let _ := fintypeArrowWalkOfIsAcyclic hD h i
-  have hcPow : ∀ u v, D.Adj u v → 0 < Real.toNNReal ((c u v : ℝ) ^ p) := by
-    intro u v huv
-    rw [Real.toNNReal_pos]
-    exact Real.rpow_pos_of_pos (NNReal.coe_pos.mpr (hc u v huv)) p
   have hlp := ancestralAgg_lp_rpow_single hD hp c hh
-  rw [ancestralAgg_linear_single_eq_sum_walks hD hcPow hh] at hlp
-  rw [ancestralAgg_linear_single_eq_sum_walks hD hc hh]
+  rw [ancestralAgg_linear_single_eq_sum_walks hD
+    (fun u v ↦ Real.toNNReal ((c u v : ℝ) ^ p)) hh] at hlp
+  rw [ancestralAgg_linear_single_eq_sum_walks hD c hh]
   obtain ⟨π⟩ := Digraph.nonempty_arrowWalk_iff_reflTransGen.mpr (mem_An_iff.mp hh)
   have huniv : (Finset.univ : Finset (TauCeti.ArrowWalk D.AdjHom h i)) = {π} := by
     ext q
@@ -414,7 +412,6 @@ theorem exists_nondegenerate_HTHSCM {α : ℝ} (hα : 0 < α) :
       rv_ε := diamond_rv_noise hα
       f := fun i x z ↦ linearLocalFn (fun _ : pa diamondDigraph i ↦ 1) x z
       local_fn := fun _ ↦ isLocalStructuralFn_linearLocalFn fun _ ↦ zero_lt_one
-      local_coordMono := fun _ ↦ isCoordMono_linearLocalFn fun _ ↦ zero_lt_one
       X := diamondVar
       structural_eq := by
         intro i ω

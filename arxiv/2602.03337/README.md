@@ -80,10 +80,13 @@ statements proved under standard Lean axioms in `namespace Papers.arxiv_2602_033
   $\beta \ge m - 1 + j$ (for $2 \le j \le i$ with $\mathbf{R}_{i,j}^= = 1$) derived in
   `postmers.tex` lines 40–43, and `Papers.arxiv_2602_03337.postmer_next_letter_mem` and
   `Papers.arxiv_2602_03337.postmerCountPrefix_general` (`Postmers.lean`) prove the repaired
-  membership and recurrence identities. Both `Papers.arxiv_2602_03337.postmerCountPrefix_general`
-  (`Postmers.lean`) and `Papers.arxiv_2602_03337.buildPostmerTable_correct`
-  (`DynamicProgramming.lean`) also make explicit the standing Section 4 range bound
-  `β ≤ m + betaMax w γ k` (respectively `βmax ≤ m + betaMax w γ k`).
+  membership and recurrence identities. `Papers.arxiv_2602_03337.postmerCountPrefix_general`
+  (`Postmers.lean`) makes explicit the standing Section 4 range bound `β ≤ m + betaMax w γ k`
+  (whereas `postmers.tex` line 1 writes `β ≤ β_max` for `β ≤ m + β_max`);
+  `Papers.arxiv_2602_03337.postmerCountPrefix_general_of_no_autocorrLt` (`Postmers.lean`) and
+  `Papers.arxiv_2602_03337.buildPostmerTable_correct` (`DynamicProgramming.lean`) hold
+  unconditionally for all `βmax : ℕ` (with `buildPostmerTable` detecting active
+  $\mathbf{R}_{i,j}^< = 1$ in the `2..i` pass).
 
 ## Source & Attribution
 
@@ -100,7 +103,14 @@ statements proved under standard Lean axioms in `namespace Papers.arxiv_2602_033
 - **Open Conjecture (Section 6)**: The open complexity conjecture in Section 6 (`future.tex`,
   lines 3–7) for coordinatewise word maps $g(a_1 \cdots a_m) = g_1(a_1) \cdots g_m(a_m)$ is stated
   as the `Prop` definition `CoordinateVigeminComplexityConjecture` in `CoordinateMinimizers.lean`
-  over a bounds-checked unit-cost oracle RAM (`RamStmt`, `RamMachine`, `ramExec`).
+  over a bounds-checked unit-cost oracle RAM (`RamStmt`, `RamMachine`, `ramExec`). Matching
+  `future.tex` lines 3–7 ($O(|\Sigma| \cdot km^2)$ time and $O(km)$ space), it requires
+  `st.space ≤ Cs * (k * m)` uniformly in alphabet size `σ` (whereas Theorem 5.1's concrete-table
+  `dpPiCountCells_isBigO` bounds space for fixed alphabet `α` with the `|\Sigma|` precomputed
+  tables).
+- **On-the-fly Bounds in Preprocessing (Appendix A.1)**: `computePreprocessTablesWithCost`
+  (`Preprocessing.lean`) computes $i_{\max}$ and $\beta_{\max}$ on the fly during the single
+  $(m+1) \times (m+1)$ construction pass of $\mathbf{R}$, matching `appendix.tex` line 30.
 - **Statement Discrepancies and Repairs**: Two postmer recurrence discrepancies in
   `arXiv:2602.03337v1` (in Lemma 5 and in Lemma 8 / Proposition 3) are documented
   in `## Formalization Notes`, witnessed by compiling counterexamples in `Counterexamples.lean`, and proved in

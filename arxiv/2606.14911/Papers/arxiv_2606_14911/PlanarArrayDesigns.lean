@@ -14,18 +14,18 @@ module
 public import Papers.arxiv_2606_14911.CommonScaling
 public import Papers.arxiv_2606_14911.Defs
 public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Finset.Prod
-public import Mathlib.Data.Int.Interval
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
+import Mathlib.Data.Finset.Prod
+import Mathlib.Data.Int.Interval
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Comparison of Planar Array Designs Under Platform and Spacing Constraints
 
-This module formalizes Section IV-B (`\label{s4.2}`, lines 910–1211) of Guo and Xia
-(`arXiv:2606.14911v1`), comparing four representative planar array architectures on a common
+This module formalizes Section IV-B (`part2.tex:910–1211`) of Guo and Xia (`arXiv:2606.14911v1`),
+comparing four representative planar array architectures on a common
 $95 \times 95$ planar platform with minimum inter-element Euclidean spacing $5$:
 
 1. **Example 3**: a non-separable common-scaling two-subarray
@@ -67,20 +67,23 @@ $95 \times 95$ planar platform with minimum inter-element Euclidean spacing $5$:
 - `Papers.arxiv_2606_14911.ex3_range_det_gt_separable`,
   `Papers.arxiv_2606_14911.min_det_diagonal_spacing_five`,
   `Papers.arxiv_2606_14911.design_noiseless_error_ordering`,
-  `Papers.arxiv_2606_14911.design_antenna_count_ordering`:
-  Section IV-B1/B2/B3 comparison theorems.
+  `Papers.arxiv_2606_14911.design_antenna_count_ordering`,
+  `Papers.arxiv_2606_14911.ex5_boundary_wraparound_counterexample`,
+  `Papers.arxiv_2606_14911.ex5_boundary_wraparound_decoder_failure`,
+  `Papers.arxiv_2606_14911.ex5_noisy_recovery_instantiation`:
+  Section IV-B1/B2/B3 comparisons, Theorem 2 boundary counterexample, and noisy recovery witness.
 
 ## Source correspondence
 
-- `part2.tex`: Section IV-B (`\label{s4.2}`, lines 910–1211),
-  including Examples 3–6 (`\label{ex:nonseparable_planar}` through `\label{ex:two_1d_arrays}`) and
-  equations `\label{eq:nsep_beta_example}` through `\label{eq:two1d_error_example}`.
+- `part2.tex`: Section IV-B (`part2.tex:910–1211`), including Examples 3–6
+  (`part2.tex:958–1136`) and Eq. (60)–(71).
 
 ## Formalization Notes
 
-- Theorem 2 (`\label{thm:common_beta_noisy}`, lines 616–625) omits an interior non-wraparound
-  condition on $\mathbf{f}^{\mathrm{int}}$ relative to $\mathcal{N}(\mathbf{R}_f)$;
-  `ex5_boundary_wraparound_counterexample` exhibits a boundary counterexample on Example 5.
+- Theorem 2 (`part2.tex:616–625`) omits an interior non-wraparound condition on
+  $\mathbf{f}^{\mathrm{int}}$ relative to $\mathcal{N}(\mathbf{R}_f)$;
+  `ex5_boundary_wraparound_counterexample` and `ex5_boundary_wraparound_decoder_failure` exhibit
+  a boundary counterexample on Example 5.
 -/
 
 public section
@@ -139,32 +142,39 @@ section ExampleThreeNonSeparable
 
 /-- First non-separable subarray generator matrix $\mathbf{M}_1 = \begin{pmatrix} 46 & -33 \\
 0 & 2 \end{pmatrix}$ in Example 3. -/
+@[nolint defsWithUnderscore]
 def ex3M₁ : Matrix (Fin 2) (Fin 2) ℝ := !![46, -33; 0, 2]
 
 /-- Second non-separable subarray generator matrix $\mathbf{M}_2 = \begin{pmatrix} 51 & -10 \\
 -1 & 2 \end{pmatrix}$ in Example 3. -/
+@[nolint defsWithUnderscore]
 def ex3M₂ : Matrix (Fin 2) (Fin 2) ℝ := !![51, -10; -1, 2]
 
 /-- First integer matrix modulus $\mathbf{N}_1 = \begin{pmatrix} 2 & 0 \\ 33 & 46 \end{pmatrix}$
 in Example 3. -/
+@[nolint defsWithUnderscore]
 def ex3N₁ : Matrix (Fin 2) (Fin 2) ℤ := !![2, 0; 33, 46]
 
 /-- Second integer matrix modulus $\mathbf{N}_2 = \begin{pmatrix} 2 & 1 \\ 10 & 51 \end{pmatrix}$
 in Example 3. -/
+@[nolint defsWithUnderscore]
 def ex3N₂ : Matrix (Fin 2) (Fin 2) ℤ := !![2, 1; 10, 51]
 
 /-- Least common right multiple $\mathbf{R} = 4 \begin{pmatrix} 1 & 0 \\ 5 & 23 \end{pmatrix} =
 \begin{pmatrix} 4 & 0 \\ 20 & 92 \end{pmatrix}$ in Example 3. -/
+@[nolint defsWithUnderscore]
 def ex3R : Matrix (Fin 2) (Fin 2) ℤ := !![4, 0; 20, 92]
 
 /-- First physical subarray in Example 3: $92$ elements in
 $[0, 91]^2$ on the lattice $\mathcal{L}(\mathbf{M}_1)$. -/
+@[nolint defsWithUnderscore]
 def ex3Array₁ : Finset (Fin 2 → ℤ) :=
   (Finset.Ico (0 : ℤ) 2 ×ˢ Finset.Ico (0 : ℤ) 46).image
     (fun u : ℤ × ℤ ↦ ![(46 * u.1 - 33 * u.2) % 92, 2 * u.2])
 
 /-- Second physical subarray in Example 3: $92$ elements in
 $[0, 91]^2$ on the lattice $\mathcal{L}(\mathbf{M}_2)$. -/
+@[nolint defsWithUnderscore]
 def ex3Array₂ : Finset (Fin 2 → ℤ) :=
   (Finset.Ico (0 : ℤ) 2 ×ˢ Finset.Ico (0 : ℤ) 46).image
     (fun u : ℤ × ℤ ↦ ![(41 * u.1 - 10 * u.2) % 92, u.1 + 2 * u.2])
@@ -188,7 +198,7 @@ theorem ex3_subarrayModulus_two : subarrayModulus 1 ex3M₂ = ex3N₂.map Int.ca
   fin_cases i <;> fin_cases j <;> simp [Matrix.adjugate_fin_two]
 
 /-- Common scaling factor $\beta_1 = \beta_2 = \frac{R\lambda}{92}$ in Example 3
-(equation `\label{eq:nsep_beta_example}`). -/
+(`part2.tex:976–978`, Eq. (60)). -/
 theorem ex3_scalingFactor (R lam : ℝ) : scalingFactor 1 R lam ex3M₁ = R * lam / 92 := by
   rw [scalingFactor_def, ex3M₁_det]
   ring
@@ -235,7 +245,7 @@ theorem ex3_isLcrm : IsLcrm ex3N₁ ex3N₂ ex3R := by
       omega
 
 /-- Unambiguous range determinant $|\det(\beta \mathbf{R})| = \frac{(R\lambda)^2}{23}$ in
-Example 3 (equation `\label{eq:nsep_range_example}`, line 1163). -/
+Example 3 (`part2.tex:1007–1018`, Eq. (62); `part2.tex:1163`). -/
 theorem ex3_range_det (R lam : ℝ) :
     ((R * lam / 92) • ex3R.map Int.cast).det = (R * lam) ^ 2 / 23 := by
   have hdet : (ex3R.map Int.cast).det = (368 : ℝ) := by
@@ -405,7 +415,7 @@ theorem ex3Array_min_spacing {p q : Fin 2 → ℤ}
     · exact Or.inr (ex3Array₂_subset_lattice q hq₂)
 
 /-- Noiseless reconstruction error bound $\frac{|\beta|}{2} = \frac{R\lambda}{184}$ in
-Example 3 (equation `\label{eq:nsep_error_example}`). -/
+Example 3 (`part2.tex:1021–1027`, Eq. (63)). -/
 theorem ex3_noiseless_error_bound {R lam : ℝ} (hRlam : 0 < R * lam) :
     |scalingFactor 1 R lam ex3M₁| / 2 = R * lam / 184 := by
   rw [ex3_scalingFactor, abs_of_pos (by linarith)]
@@ -416,13 +426,16 @@ end ExampleThreeNonSeparable
 section ExampleFourUniformPlanar
 
 /-- Uniform planar array generator matrix $\mathbf{M} = 5\mathbf{I}$ in Example 4. -/
+@[nolint defsWithUnderscore]
 def ex4M : Matrix (Fin 2) (Fin 2) ℝ := !![5, 0; 0, 5]
 
 /-- Uniform planar array integer modulus $\mathbf{N} = 19\mathbf{I}$ for $\alpha = 19/5$ in
 Example 4. -/
+@[nolint defsWithUnderscore]
 def ex4N : Matrix (Fin 2) (Fin 2) ℤ := !![19, 0; 0, 19]
 
 /-- Uniform planar array element set $\{0, 5, \dots, 90\}^2$ of $361$ antennas in Example 4. -/
+@[nolint defsWithUnderscore]
 def ex4Array : Finset (Fin 2 → ℤ) :=
   (Finset.Ico (0 : ℤ) 19 ×ˢ Finset.Ico (0 : ℤ) 19).image (fun p : ℤ × ℤ ↦ ![5 * p.1, 5 * p.2])
 
@@ -484,27 +497,34 @@ end ExampleFourUniformPlanar
 section ExampleFiveSeparablePlanar
 
 /-- First diagonal generator matrix $\mathbf{M}_1 = \mathrm{diag}(5, 20)$ in Example 5. -/
+@[nolint defsWithUnderscore]
 def ex5M₁ : Matrix (Fin 2) (Fin 2) ℝ := !![5, 0; 0, 20]
 
 /-- Second diagonal generator matrix $\mathbf{M}_2 = \mathrm{diag}(20, 5)$ in Example 5. -/
+@[nolint defsWithUnderscore]
 def ex5M₂ : Matrix (Fin 2) (Fin 2) ℝ := !![20, 0; 0, 5]
 
 /-- First diagonal modulus $\mathbf{N}_1 = \mathrm{diag}(20, 5)$ in Example 5. -/
+@[nolint defsWithUnderscore]
 def ex5N₁ : Matrix (Fin 2) (Fin 2) ℤ := !![20, 0; 0, 5]
 
 /-- Second diagonal modulus $\mathbf{N}_2 = \mathrm{diag}(5, 20)$ in Example 5. -/
+@[nolint defsWithUnderscore]
 def ex5N₂ : Matrix (Fin 2) (Fin 2) ℤ := !![5, 0; 0, 20]
 
 /-- Least common right multiple $\mathbf{R} = 20\mathbf{I}$ in Example 5. -/
+@[nolint defsWithUnderscore]
 def ex5R : Matrix (Fin 2) (Fin 2) ℤ := !![20, 0; 0, 20]
 
 /-- First physical subarray in Example 5: $20 \times 5 = 100$
 elements on $\{0, 5, \dots, 95\} \times \{0, 20, \dots, 80\}$. -/
+@[nolint defsWithUnderscore]
 def ex5Array₁ : Finset (Fin 2 → ℤ) :=
   (Finset.Ico (0 : ℤ) 20 ×ˢ Finset.Ico (0 : ℤ) 5).image (fun p : ℤ × ℤ ↦ ![5 * p.1, 20 * p.2])
 
 /-- Second physical subarray in Example 5: $5 \times 20 = 100$
 elements on $\{0, 20, \dots, 80\} \times \{0, 5, \dots, 95\}$. -/
+@[nolint defsWithUnderscore]
 def ex5Array₂ : Finset (Fin 2 → ℤ) :=
   (Finset.Ico (0 : ℤ) 5 ×ˢ Finset.Ico (0 : ℤ) 20).image (fun p : ℤ × ℤ ↦ ![20 * p.1, 5 * p.2])
 
@@ -653,11 +673,13 @@ section ExampleSixTwoOneDArrays
 
 /-- Horizontal one-dimensional array $\{0, 5, \dots, 90\} \times \{0\}$ of $19$ elements in
 Example 6. -/
+@[nolint defsWithUnderscore]
 def ex6ArrayX : Finset (Fin 2 → ℤ) :=
   (Finset.Ico (0 : ℤ) 19).image (fun i : ℤ ↦ ![5 * i, 0])
 
 /-- Vertical one-dimensional array $\{0\} \times \{0, 5, \dots, 90\}$ of $19$ elements in
 Example 6. -/
+@[nolint defsWithUnderscore]
 def ex6ArrayZ : Finset (Fin 2 → ℤ) :=
   (Finset.Ico (0 : ℤ) 19).image (fun i : ℤ ↦ ![0, 5 * i])
 
@@ -696,7 +718,7 @@ theorem ex6Array_inter_card : (ex6ArrayX ∩ ex6ArrayZ).card = 1 := by
   rw [ex6Array_inter_eq, Finset.card_singleton]
 
 /-- The pair of orthogonal one-dimensional arrays in Example 6 contains $19 + 19 - 1 = 37$
-elements (`\label{ex:two_1d_arrays}`, line 1119). -/
+elements (`part2.tex:1116–1120`, Example 6). -/
 theorem ex6Array_union_card : (ex6ArrayX ∪ ex6ArrayZ).card = 37 := by
   have h := Finset.card_union_add_card_inter ex6ArrayX ex6ArrayZ
   rw [ex6ArrayX_card, ex6ArrayZ_card, ex6Array_inter_card] at h
@@ -805,6 +827,7 @@ theorem ex5_noiseless_recovery_instantiation {R lam : ℝ} (hRlam : 0 < R * lam)
 
 /-- Greatest common left divisor $\mathbf{G}_f = 5\mathbf{I}$ of $\mathbf{N}_1 =
 \mathrm{diag}(20, 5)$ and $\mathbf{N}_2 = \mathrm{diag}(5, 20)$ in Example 5. -/
+@[nolint defsWithUnderscore]
 def ex5G : Matrix (Fin 2) (Fin 2) ℤ := !![5, 0; 0, 5]
 
 /-- Verification that $\mathbf{G}_f = 5\mathbf{I}$ is a $\mathrm{gcld}$ of `ex5N₁` and `ex5N₂`. -/
@@ -859,15 +882,16 @@ theorem ex5_minLatticeLinfDist : minLatticeLinfDist ex5G = 5 := by
     nlinarith
   exact h5.trans (norm_le_pi_norm (intVecToReal (ex5G *ᵥ m)) i)
 
-/-- **Boundary wrap-around counterexample for Theorem 2**:
+/-- **Boundary wrap-around counterexample for Theorem 2** (`part2.tex:616–625`):
 on Example 5 (`ex5N₁`, `ex5N₂`, `ex5R`, `ex5G`), the boundary vector $\mathbf{f}^{\mathrm{int}} =
 [0, 0]^\top \in \mathcal{N}(\mathbf{R}_f)$ and noise $\Delta\mathbf{r}_1 = [-1, 0]^\top$,
 $\Delta\mathbf{r}_2 = [0, 0]^\top$ satisfy $\max_{j=1,2}\|\Delta\mathbf{r}_j\|_\infty = 1 <
 \frac{5}{4} = \frac{\Lambda_f}{4}$, yet $\mathbf{f}^{\mathrm{int}} + \Delta\mathbf{r}_1 =
 [-1, 0]^\top \notin \mathcal{N}(\mathbf{R}_f)$ wraps modulo $\mathbf{R}_f$ to $[19, 0]^\top \in
-\mathcal{N}(\mathbf{R}_f)$, which produces the exact same noisy remainders $([-1, 0]^\top,
-[0, 0]^\top)$ under perturbation $([0, 0]^\top, [-1, 0]^\top)$ of norm $1 < \frac{5}{4}$ while
-lying at $\ell_\infty$-distance $19 > 1$ from $[0, 0]^\top$. -/
+\mathcal{N}(\mathbf{R}_f)$, which produces the exact same noisy remainders modulo
+$(\mathbf{N}_1, \mathbf{N}_2)$ as $([-1, 0]^\top, [0, 0]^\top)$ under perturbation
+$([0, 0]^\top, [1, 0]^\top)$ of norm $1 < \frac{5}{4}$ while lying at $\ell_\infty$-distance
+$19 > 1$ from $[0, 0]^\top$. -/
 theorem ex5_boundary_wraparound_counterexample :
     let f₀ : Fin 2 → ℤ := ![0, 0]
     let fAlt : Fin 2 → ℤ := ![19, 0]
@@ -927,6 +951,152 @@ theorem ex5_boundary_wraparound_counterexample :
   refine ⟨hf₀_mem, hfAlt_mem, hmax, ?_, hnowrap, hc1, hc2, hdist⟩
   rw [hmax, ex5_minLatticeLinfDist]
   norm_num
+
+/-- Explicit decoder failure and modular indistinguishability in the Theorem 2 boundary
+counterexample on Example 5: `robustMdcrtDecode` outputs $[19, 0]^\top$ at distance $19 > 1$
+from $[0, 0]^\top$, and $[19, 0]^\top$ matches $([-1, 0]^\top, [0, 0]^\top)$ modulo
+$(\mathbf{N}_1, \mathbf{N}_2)$ under perturbation $([0, 0]^\top, [1, 0]^\top)$. -/
+theorem ex5_boundary_wraparound_decoder_failure :
+    let f₀ : Fin 2 → ℤ := ![0, 0]
+    let fAlt : Fin 2 → ℤ := ![19, 0]
+    let dr₁ : Fin 2 → ℤ := ![-1, 0]
+    let dr₂ : Fin 2 → ℤ := ![0, 0]
+    robustMdcrtDecode ex5N₁ ex5N₂ ex5R ex5G (0 + dr₁) (0 + dr₂) = fAlt ∧
+      ‖intVecToReal (robustMdcrtDecode ex5N₁ ex5N₂ ex5R ex5G (0 + dr₁) (0 + dr₂)) -
+          intVecToReal f₀‖ = 19 ∧
+      MatrixCongruent ex5N₁ (fAlt + ![0, 0]) (0 + dr₁) ∧
+      MatrixCongruent ex5N₂ (fAlt + ![1, 0]) (0 + dr₂) := by
+  dsimp only
+  rcases ex5_boundary_wraparound_counterexample with
+    ⟨_, hfAlt, _, hnoise, _, _, _, hdist⟩
+  have hdec :
+      robustMdcrtDecode ex5N₁ ex5N₂ ex5R ex5G ((0 : Fin 2 → ℤ) + ![-1, 0])
+        ((0 : Fin 2 → ℤ) + ![0, 0]) = ![19, 0] := by
+    have h0 : ((0 : Fin 2 → ℤ) + ![0, 0]) - ((0 : Fin 2 → ℤ) + ![-1, 0]) = ![1, 0] := by
+      ext i; fin_cases i <;> decide
+    have hnorm1 : ‖intVecToReal (![1, 0] : Fin 2 → ℤ) - intVecToReal (0 : Fin 2 → ℤ)‖ = 1 := by
+      refine le_antisymm ((pi_norm_le_iff_of_nonneg (by norm_num)).mpr fun i ↦ ?_) ?_
+      · fin_cases i <;> simp [intVecToReal_apply]
+      · have hi := norm_le_pi_norm (intVecToReal (![1, 0] : Fin 2 → ℤ) - intVecToReal 0) 0
+        simpa [intVecToReal_apply] using hi
+    have hnear : ∃ u ∈ intLatticeSet ex5G,
+        ‖intVecToReal (((0 : Fin 2 → ℤ) + ![0, 0]) - ((0 : Fin 2 → ℤ) + ![-1, 0])) -
+          intVecToReal u‖ < minLatticeLinfDist ex5G / 2 := by
+      refine ⟨0, zero_mem_intLatticeSet ex5G, ?_⟩
+      rw [h0, hnorm1, ex5_minLatticeLinfDist]
+      norm_num
+    have hspec := Classical.choose_spec hnear
+    have hu0 : Classical.choose hnear = 0 := by
+      by_contra hne
+      have hge := dist_ge_minLatticeLinfDist_of_ne hspec.1 (zero_mem_intLatticeSet ex5G) hne
+      have htri := norm_sub_le_norm_sub_add_norm_sub
+        (intVecToReal (Classical.choose hnear))
+        (intVecToReal (((0 : Fin 2 → ℤ) + ![0, 0]) - ((0 : Fin 2 → ℤ) + ![-1, 0])))
+        (intVecToReal 0)
+      rw [norm_sub_rev (intVecToReal (Classical.choose hnear))
+        (intVecToReal (((0 : Fin 2 → ℤ) + ![0, 0]) - ((0 : Fin 2 → ℤ) + ![-1, 0])))] at htri
+      have hsub : ‖intVecToReal (((0 : Fin 2 → ℤ) + ![0, 0]) - ((0 : Fin 2 → ℤ) + ![-1, 0])) -
+          intVecToReal 0‖ = 1 := by rw [h0, hnorm1]
+      linarith [hspec.2, ex5_minLatticeLinfDist]
+    set c := Classical.choose ((mem_intLatticeSet_iff).mp hspec.1)
+    have hcspec : Classical.choose hnear = ex5G *ᵥ c :=
+      Classical.choose_spec ((mem_intLatticeSet_iff).mp hspec.1)
+    have hc0 : c = 0 := by
+      have h0c := congr_fun hcspec 0
+      have h1c := congr_fun hcspec 1
+      rw [hu0] at h0c h1c
+      simp [ex5G, mulVec, dotProduct, Fin.sum_univ_two] at h0c h1c
+      ext i
+      fin_cases i
+      · simpa using h0c
+      · simpa using h1c
+    rw [robustMdcrtDecode_def, dite_eq_left ex5_isGcld]
+    rw [dite_eq_left hnear]
+    change fpdRemainder ex5R
+      (((0 : Fin 2 → ℤ) + ![-1, 0]) +
+        ex5N₁ *ᵥ (Classical.choose (exists_bezout_of_isGcld ex5_isGcld) *ᵥ c)) = ![19, 0]
+    rw [hc0, mulVec_zero, mulVec_zero, add_zero, zero_add]
+    have hRdet : ex5R.det ≠ 0 := by rw [ex5R, Matrix.det_fin_two]; norm_num
+    have hcong : MatrixCongruent ex5R ![-1, 0] ![19, 0] := by
+      rw [matrixCongruent_def]
+      refine ⟨![-1, 0], ?_⟩
+      ext i; fin_cases i <;> decide
+    exact (fpdRemainder_unique hRdet hfAlt hcong).symm
+  refine ⟨hdec, ?_, ?_, ?_⟩
+  · rw [hdec]; exact hdist
+  · rw [matrixCongruent_def]; refine ⟨![1, 0], ?_⟩; ext i; fin_cases i <;> decide
+  · rw [matrixCongruent_def]; refine ⟨![4, 0], ?_⟩; ext i; fin_cases i <;> decide
+
+/-- End-to-end non-vacuity instantiation of Theorem 2 (`common_scaling_noisy_recovery`) on an
+interior point of Example 5 with $R\lambda = 100$, $\mathbf{g} = [5, 5]^\top$
+($\mathbf{f}^{\mathrm{int}} = [5, 5]^\top$), and remainder errors
+$\Delta\mathbf{r}_1 = [1, 0]^\top$, $\Delta\mathbf{r}_2 = [0, -1]^\top$. -/
+theorem ex5_noisy_recovery_instantiation :
+    let g : Fin 2 → ℝ := ![5, 5]
+    let r₁ : Fin 2 → ℤ := ![5, 0]
+    let r₂ : Fin 2 → ℤ := ![0, 5]
+    let dr₁ : Fin 2 → ℤ := ![1, 0]
+    let dr₂ : Fin 2 → ℤ := ![0, -1]
+    let fInt := vecRound (freqVec 1 10 10 ex5M₁ g)
+    let fHatInt := robustMdcrtDecode ex5N₁ ex5N₂ ex5R ex5G (r₁ + dr₁) (r₂ + dr₂)
+    fInt = ![5, 5] ∧
+      ‖intVecToReal fHatInt - intVecToReal fInt‖ ≤ 1 ∧
+      ‖(1 : ℝ) • intVecToReal fHatInt - g‖ ≤ 3 / 2 := by
+  dsimp only
+  have h1M₁ : (1 : ℝ) * ex5M₁.det ≠ 0 := by rw [ex5M₁_det]; norm_num
+  have hRlam : (10 : ℝ) * 10 ≠ 0 := by norm_num
+  have hfreq : freqVec 1 10 10 ex5M₁ ![5, 5] = ![5, 5] := by
+    ext i
+    rw [freqVec_def, ex5M₁_det]
+    fin_cases i <;> simp <;> norm_num
+  have hfInt_eq : vecRound (freqVec 1 10 10 ex5M₁ ![5, 5]) = ![5, 5] := by
+    rw [hfreq]
+    ext i
+    fin_cases i <;> simp
+  have hfInt_mem : vecRound (freqVec 1 10 10 ex5M₁ ![5, 5]) ∈ fpdIntSet ex5R := by
+    rw [hfInt_eq, mem_fpdIntSet_iff]
+    refine ⟨![(1 : ℝ) / 4, (1 : ℝ) / 4], fun i ↦ by fin_cases i <;> norm_num, ?_⟩
+    ext i; fin_cases i <;> simp [ex5R, mulVec, dotProduct, Fin.sum_univ_two] <;> norm_num
+  have hnowrap : vecRound (freqVec 1 10 10 ex5M₁ ![5, 5]) + ![1, 0] ∈ fpdIntSet ex5R := by
+    rw [hfInt_eq, mem_fpdIntSet_iff]
+    refine ⟨![(3 : ℝ) / 10, (1 : ℝ) / 4], fun i ↦ by fin_cases i <;> norm_num, ?_⟩
+    ext i; fin_cases i <;> simp [ex5R, mulVec, dotProduct, Fin.sum_univ_two] <;> norm_num
+  have hcong₁ : MatrixCongruent ex5N₁ (vecRound (freqVec 1 10 10 ex5M₁ ![5, 5])) ![5, 0] := by
+    rw [hfInt_eq, matrixCongruent_def]; refine ⟨![0, 1], ?_⟩; ext i; fin_cases i <;> decide
+  have hcong₂ : MatrixCongruent ex5N₂ (vecRound (freqVec 1 10 10 ex5M₂ ![5, 5])) ![0, 5] := by
+    have hfreq₂ : freqVec 1 10 10 ex5M₂ ![5, 5] = ![5, 5] := by
+      ext i
+      rw [freqVec_def, ex5M₂_det]
+      fin_cases i <;> simp <;> norm_num
+    rw [hfreq₂]
+    have hround₂ : vecRound (![5, 5] : Fin 2 → ℝ) = ![5, 5] := by
+      ext i; fin_cases i <;> simp
+    rw [hround₂, matrixCongruent_def]
+    refine ⟨![1, 0], ?_⟩; ext i; fin_cases i <;> decide
+  have hdr₁ : ‖intVecToReal (![1, 0] : Fin 2 → ℤ)‖ = 1 := by
+    refine le_antisymm ((pi_norm_le_iff_of_nonneg (by norm_num)).mpr fun i ↦ ?_) ?_
+    · fin_cases i <;> simp [intVecToReal_apply]
+    · have h0 := norm_le_pi_norm (intVecToReal (![1, 0] : Fin 2 → ℤ)) 0
+      simpa [intVecToReal_apply] using h0
+  have hdr₂ : ‖intVecToReal (![0, -1] : Fin 2 → ℤ)‖ = 1 := by
+    refine le_antisymm ((pi_norm_le_iff_of_nonneg (by norm_num)).mpr fun i ↦ ?_) ?_
+    · fin_cases i <;> simp [intVecToReal_apply]
+    · have h1 := norm_le_pi_norm (intVecToReal (![0, -1] : Fin 2 → ℤ)) 1
+      simpa [intVecToReal_apply] using h1
+  have hmax : max ‖intVecToReal (![1, 0] : Fin 2 → ℤ)‖
+      ‖intVecToReal (![0, -1] : Fin 2 → ℤ)‖ = 1 := by
+    rw [hdr₁, hdr₂, max_self]
+  have hnoise : max ‖intVecToReal (![1, 0] : Fin 2 → ℤ)‖
+      ‖intVecToReal (![0, -1] : Fin 2 → ℤ)‖ < minLatticeLinfDist ex5G / 4 := by
+    rw [hmax, ex5_minLatticeLinfDist]; norm_num
+  rcases common_scaling_noisy_recovery (ex5_commonScalingCondition 10 10) h1M₁ hRlam
+    ex5_isLcrm ex5_isGcld ![5, 5] hfInt_mem hcong₁ hcong₂ hnoise hnowrap with ⟨h1, h2⟩
+  have hbeta : scalingFactor 1 10 10 ex5M₁ = 1 := by
+    rw [ex5_scalingFactor]; norm_num
+  rw [hmax] at h1 h2
+  rw [hbeta, abs_one] at h2
+  refine ⟨hfInt_eq, h1, ?_⟩
+  linarith
 
 end PlanarDesignComparisons
 

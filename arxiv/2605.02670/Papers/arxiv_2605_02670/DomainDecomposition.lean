@@ -25,17 +25,15 @@ Barrel module re-exporting the domain-decomposition Schur complement, tridiagona
 factorization, and matrix-free Neumann--Neumann PCG formalization of `arXiv:2605.02670`
 (Sections 2.4, 2.6, 3.3, and 3.4):
 
-1. `Papers.«arxiv-2605.02670».DomainDecomposition.SchurComplement`: global interface--interior
-   block partition, Schur complement $S^{(l)}$, symmetry and positive definiteness, edge-wise
+1. `Papers.arxiv_2605_02670.DomainDecomposition.SchurComplement`: global interface--interior block
+   partition, Schur complement $S^{(l)}$, symmetry and positive definiteness, edge-wise
    block-diagonal interior inverse $(A_{II}^{(l)})^{-1}$, and exact block Schur elimination.
-2. `Papers.«arxiv-2605.02670».DomainDecomposition.ThomasAlgorithm`: tridiagonal Thomas LU
+2. `Papers.arxiv_2605_02670.DomainDecomposition.ThomasAlgorithm`: tridiagonal Thomas LU
    factorization, forward/backward substitution, strict diagonal-dominance pivot positivity,
    local edge operators $A^{(l, e)}$, local Schur complement $S^{(l, e)}$, and permutation
    $P A^{(l, e)} P^T$ into tridiagonal form.
-3. `Papers.«arxiv-2605.02670».DomainDecomposition.NeumannNeumannPCG`: boundary restriction and
+3. `Papers.arxiv_2605_02670.DomainDecomposition.NeumannNeumannPCG`: boundary restriction and
    scatter-add assembly of $g_\Gamma^{(l)}$ and $S^{(l)}$, matrix-free Dirichlet gradient
    equivalence $\nabla J_2 \equiv \nabla J_1$, Neumann--Neumann preconditioner
    $M_{NN}^{-1}$, and preconditioned conjugate gradient convergence bounds.
 -/
-
-@[expose] public section

@@ -20,11 +20,10 @@ import TauCeti.InformationTheory.KullbackLeibler.ChainRule
 /-!
 # Minimax Lower Bounds for Watermarked Recursive Estimation (Lemma 4 and Theorem 1)
 
-Formalizes the Paninski hypercube family, Lemma 4 (`\label{lem:lower-bound-partial}`,
-Eqs. (14)–(15)), the single-stage posterior KL bound (Eqs. (17) and (19)) and recursive KL
-chain-rule bound (Eq. (16), `\eqref{eq:watermark-kl-ub}`), and Theorem 1
-(`\label{thm:watermark-lb}`, Eq. (6)) of `arXiv:2608.31091v1` (*Minimax bounds for watermarked and
-masked recursive discrete distribution estimation* by Millen Kanabar and Michael Gastpar).
+Formalizes the Paninski hypercube family, Lemma 4 (Eqs. (14)–(15)), the single-stage
+posterior KL bound (Eqs. (17) and (19)) and recursive KL chain-rule bound (Eq. (16)), and
+Theorem 1 (Eq. (6)) of `arXiv:2608.31091v1` (*Minimax bounds for watermarked and masked recursive
+discrete distribution estimation* by Millen Kanabar and Michael Gastpar).
 
 ## Main declarations
 
@@ -51,8 +50,7 @@ masked recursive discrete distribution estimation* by Millen Kanabar and Michael
 ## Source correspondence
 
 * `watermarking_arxiv.tex` (`arXiv:2608.31091v1`):
-  Theorem 1 (`\label{thm:watermark-lb}`, Eq. (6), lines 208–213), Lemma 4
-  (`\label{lem:lower-bound-partial}`, Eqs. (14)–(15), lines 336–347), and Appendix A.1
+  Theorem 1 (Eq. (6), lines 208–213), Lemma 4 (Eqs. (14)–(15), lines 336–347), and Appendix A.1
   (Eqs. (16)–(23), lines 351–388).
 
 ## Formalization Notes
@@ -1444,8 +1442,9 @@ lemma exists_watermark_minimaxRisk_lower_bound_witness :
       ⟨binaryPrior (1 / 2 : ℝ), isProbDist_binaryPrior (by norm_num) (by norm_num)⟩
     let α : ℕ → unitInterval := fun t ↦ if t = 0 then 1 else ⟨1 / 2, by norm_num, by norm_num⟩
     let n : ℕ → ℕ := fun _ ↦ 1
-    let μU : Measure (∀ _ : ℕ, Unit) := Measure.dirac (fun _ ↦ ())
-    let est : ∀ i, ((j : Fin (i + 1)) → Unit) → WDataHist n 2 2 i → Simplex 2 :=
+    let μU : Measure (∀ _ : ℕ, Bool) :=
+      Measure.infinitePi fun _ ↦ bernoulliMeasure true false ⟨1 / 2, by norm_num, by norm_num⟩
+    let est : ∀ i, ((j : Fin (i + 1)) → Bool) → WDataHist n 2 2 i → Simplex 2 :=
       fun _ _ _ ↦ p₀
     let S : ℝ :=
       (∑ i ∈ Finset.range (1 + 1), (n i : ℝ) * (α i : ℝ) ^ 2 *

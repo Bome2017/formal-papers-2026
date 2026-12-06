@@ -31,21 +31,21 @@ standard axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.36292».FundamentalPartition.distortionConst`: uniform Rényi–Adler distortion
+* `Papers.arxiv_2610_36292.FundamentalPartition.distortionConst`: uniform Rényi–Adler distortion
   constant `D > 1` across all levels.
-* `Papers.«arxiv-2610.36292».FundamentalPartition.abs_deriv_deriv_div_le`: bounded nonlinearity of
+* `Papers.arxiv_2610_36292.FundamentalPartition.abs_deriv_deriv_div_le`: bounded nonlinearity of
   iterates `(extendIcc T)^[n]` on `n`-th level open fundamental intervals.
-* `Papers.«arxiv-2610.36292».FundamentalPartition.inv_distortionConst_le_abs_deriv_mul_length`,
-  `Papers.«arxiv-2610.36292».FundamentalPartition.abs_deriv_mul_length_le_distortionConst`:
+* `Papers.arxiv_2610_36292.FundamentalPartition.inv_distortionConst_le_abs_deriv_mul_length`,
+  `Papers.arxiv_2610_36292.FundamentalPartition.abs_deriv_mul_length_le_distortionConst`:
   two-sided Jacobian-times-length bounds on `n`-th level fundamental intervals.
-* `Papers.«arxiv-2610.36292».FundamentalPartition.nthInvJac`,
-  `Papers.«arxiv-2610.36292».FundamentalPartition.branchJacobian`: inverse-Jacobian branch weights
+* `Papers.arxiv_2610_36292.FundamentalPartition.nthInvJac`,
+  `Papers.arxiv_2610_36292.FundamentalPartition.branchJacobian`: inverse-Jacobian branch weights
   along `n`-th level inverse branches.
-* `Papers.«arxiv-2610.36292».FundamentalPartition.nthTransferOp`,
-  `Papers.«arxiv-2610.36292».FundamentalPartition.transferOp`: Ruelle–Perron–Frobenius transfer
+* `Papers.arxiv_2610_36292.FundamentalPartition.nthTransferOp`,
+  `Papers.arxiv_2610_36292.FundamentalPartition.transferOp`: Ruelle–Perron–Frobenius transfer
   operators.
-* `Papers.«arxiv-2610.36292».FundamentalPartition.setIntegral_nthTransferOp`,
-  `Papers.«arxiv-2610.36292».FundamentalPartition.setIntegral_iterate_transferOp`:
+* `Papers.arxiv_2610_36292.FundamentalPartition.setIntegral_nthTransferOp`,
+  `Papers.arxiv_2610_36292.FundamentalPartition.setIntegral_iterate_transferOp`:
   change-of-variables duality identity `∫_E L^n f = ∫_{T^{-n}(E)} f`.
 
 ## Source correspondence
@@ -72,6 +72,7 @@ variable {T : unitInterval → unitInterval} {ι : Type*} (P : FundamentalPartit
 /-! ### Rényi–Adler distortion bounds (`eq:distortion1` and `eq:distortion2`) -/
 
 /-- Auxiliary diagonal log-derivative bound `M / (C' * (1 - Δ⁻¹))` for `P`. -/
+@[nolint defsWithUnderscore]
 noncomputable def diagDistortionConst : ℝ :=
   P.nonlinBound / (P.expConst * (1 - P.expRate⁻¹))
 
@@ -82,7 +83,7 @@ theorem diagDistortionConst_pos : 0 < P.diagDistortionConst := by
 
 /-- Uniform Rényi–Adler distortion constant `D > 1` governing bounded nonlinearity of iterates,
 Jacobian-times-length bounds, and log-Jacobian Lipschitz continuity across all levels `n`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def distortionConst : ℝ :=
   max (Real.exp P.diagDistortionConst)
     (P.diagDistortionConst * Real.exp P.diagDistortionConst) + 1
@@ -641,7 +642,7 @@ theorem abs_deriv_mul_length_le_distortionConst (n : ℕ) (w : Fin n → ι) {x 
 /-! ### Ruelle–Perron–Frobenius transfer operator and change of variables -/
 
 /-- Inverse-Jacobian weight along the `n`-th level inverse branch `w` at `y ∈ unitInterval`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def nthInvJac (n : ℕ) (w : Fin n → ι) (y : unitInterval) : ℝ :=
   |derivWithin (P.nthBranchMap n w) (P.nthInterval n w) (P.nthInvBranch n w y)|⁻¹
 
@@ -831,12 +832,12 @@ theorem summable_nthTransferOp [Countable ι] (n : ℕ) {f : unitInterval → �
 
 /-- `n`-th level Ruelle–Perron–Frobenius transfer operator associated to `P`:
 `nthTransferOp n f y = ∑' w : Fin n → ι, f (nthInvBranch n w y) * nthInvJac n w y`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def nthTransferOp (n : ℕ) (f : unitInterval → ℝ) (y : unitInterval) : ℝ :=
   ∑' w : Fin n → ι, f (P.nthInvBranch n w y) * P.nthInvJac n w y
 
 /-- First-level Ruelle–Perron–Frobenius transfer operator associated to `P`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def transferOp (f : unitInterval → ℝ) (y : unitInterval) : ℝ :=
   ∑' i : ι,
     f (P.invBranch i y) *
@@ -1271,6 +1272,7 @@ theorem nthInvJac_apply (n : ℕ) (w : Fin n → ι) (y : unitInterval) :
   rfl
 
 /-- Synonym `branchJacobian` for `nthInvJac` (inverse-Jacobian branch weight). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev branchJacobian (n : ℕ) (w : Fin n → ι) (y : unitInterval) : ℝ :=
   P.nthInvJac n w y
 

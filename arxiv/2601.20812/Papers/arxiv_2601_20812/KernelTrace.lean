@@ -60,7 +60,7 @@ This module establishes the functional-analytic and operator-ideal infrastructur
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -200,7 +200,7 @@ def kernelIntegralCLM (σ : C(Set.Icc (0 : ℝ) 1 × Set.Icc (0 : ℝ) 1, ℝ)) 
 /-- Definitional characterization of `kernelIntegralCLM`. -/
 theorem kernelIntegralCLM_def (σ : C(Set.Icc (0 : ℝ) 1 × Set.Icc (0 : ℝ) 1, ℝ)) :
     kernelIntegralCLM σ =
-      hilbertSchmidtIntegralCLM (σ.toLp 2 (unitIntervalMeas.prod unitIntervalMeas) ℝ) := rfl
+      hilbertSchmidtIntegralCLM (σ.toLp 2 (unitIntervalMeas.prod unitIntervalMeas) ℝ) := by rfl
 
 /-- Iterated integral pairing identity for `kernelIntegralCLM`:
 $\langle T_\sigma f, g \rangle = \int_0^1 \left(\int_0^1 \sigma(t, u) f(u)\,\mathrm{d}u\right)

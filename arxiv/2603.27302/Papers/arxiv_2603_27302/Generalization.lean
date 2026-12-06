@@ -25,8 +25,10 @@ rotation instructions `List Rot`.
 
 ## Main results
 
-* `Papers.arxiv_2603_27302.second_duality`: Bird's second duality theorem equating
-  `List.foldr opR e xs` and `List.foldl opL e xs` (`Theorem 1`, `main.tex:906-911`).
+* `Papers.arxiv_2603_27302.second_duality`,
+  `Papers.arxiv_2603_27302.second_duality_iff`: Bird's second duality theorem equating
+  `List.foldr opR e xs` and `List.foldl opL e xs` (`Theorem 1`, `main.tex:906-911`), in both
+  unconditional and range-restricted biconditional forms.
 * `Papers.arxiv_2603_27302.unfoldOp_nil_eq_foldOp_nil`: first duality requirement
   `r ⊕_U [] = [] ⊕_F r` (`main.tex:917-920`).
 * `Papers.arxiv_2603_27302.unfoldOp_foldOp_assoc`: second duality requirement
@@ -42,14 +44,63 @@ public section
 
 namespace Papers.arxiv_2603_27302
 
-private lemma opR_foldl_eq_foldl_opR {α β : Type*} (opR : α → β → β) (opL : β → α → β)
-    (hassoc : ∀ (x : α) (y : β) (z : α), opR x (opL y z) = opL (opR x y) z)
-    (x : α) (y : β) (xs : List α) :
-    opR x (xs.foldl opL y) = xs.foldl opL (opR x y) := by
-  induction xs generalizing y with
+private lemma opR_foldl_eq_foldl_opR_of_range {α β : Type*}
+    (opR : α → β → β) (opL : β → α → β) (e : β)
+    (hassoc : ∀ (x : α) (y : β) (z : α),
+      (∃ ys : List α, ys.foldl opL e = y) → opR x (opL y z) = opL (opR x y) z)
+    (x : α) (ys xs : List α) :
+    opR x (xs.foldl opL (ys.foldl opL e)) = xs.foldl opL (opR x (ys.foldl opL e)) := by
+  induction xs generalizing ys with
   | nil => rfl
   | cons z zs ih =>
-    simp only [List.foldl_cons, ih, hassoc]
+    simp only [List.foldl_cons]
+    have hstep : opL (ys.foldl opL e) z = (ys ++ [z]).foldl opL e := by
+      simp [List.foldl_append]
+    rw [hstep, ih (ys ++ [z]), ← hstep, hassoc x (ys.foldl opL e) z ⟨ys, rfl⟩]
+
+/-- Range-restricted biconditional form of Bird's second duality theorem:
+`xs.foldr opR e = xs.foldl opL e` holds for all finite lists `xs` if and only if
+`opR x e = opL e x` for all `x` and `opR x (opL y z) = opL (opR x y) z` for all `x`, `z` and
+all `y` in the range of `fun ys : List α ↦ ys.foldl opL e`. -/
+theorem second_duality_iff {α β : Type*} (opR : α → β → β) (opL : β → α → β) (e : β) :
+    (∀ xs : List α, xs.foldr opR e = xs.foldl opL e) ↔
+      (∀ x : α, opR x e = opL e x) ∧
+        ∀ (x : α) (y : β) (z : α),
+          (∃ ys : List α, ys.foldl opL e = y) →
+            opR x (opL y z) = opL (opR x y) z := by
+  constructor
+  · intro h
+    refine ⟨fun x ↦ ?_, fun x y z ⟨ys, hy⟩ ↦ ?_⟩
+    · simpa using h [x]
+    · subst hy
+      have h1 := h (ys ++ [z])
+      have h2 := h (x :: ys ++ [z])
+      have h3 := h (x :: ys)
+      have h4 := h ys
+      calc
+        opR x (opL (ys.foldl opL e) z)
+            = opR x ((ys ++ [z]).foldl opL e) := by simp [List.foldl_append]
+        _ = opR x ((ys ++ [z]).foldr opR e) := by rw [← h1]
+        _ = (x :: (ys ++ [z])).foldr opR e := rfl
+        _ = (x :: (ys ++ [z])).foldl opL e := h2
+        _ = ((x :: ys) ++ [z]).foldl opL e := rfl
+        _ = opL ((x :: ys).foldl opL e) z := by simp [List.foldl_append]
+        _ = opL ((x :: ys).foldr opR e) z := by rw [← h3]
+        _ = opL (opR x (ys.foldr opR e)) z := rfl
+        _ = opL (opR x (ys.foldl opL e)) z := by rw [h4]
+  · rintro ⟨hbase, hassoc⟩ xs
+    induction xs with
+    | nil => rfl
+    | cons x xs ih =>
+      calc
+        (x :: xs).foldr opR e
+            = opR x (xs.foldr opR e) := rfl
+        _ = opR x (xs.foldl opL e) := by rw [ih]
+        _ = opR x (xs.foldl opL ([].foldl opL e)) := rfl
+        _ = xs.foldl opL (opR x ([].foldl opL e)) :=
+              opR_foldl_eq_foldl_opR_of_range opR opL e hassoc x [] xs
+        _ = xs.foldl opL (opL e x) := by rw [List.foldl_nil, hbase]
+        _ = (x :: xs).foldl opL e := rfl
 
 /-- **Second duality theorem** (Bird 1998, Section 4.6, p. 128; `Theorem 1`, `main.tex:906-911`):
 for all finite lists `xs : List α`, `xs.foldr opR e = xs.foldl opL e` whenever `opR x e = opL e x`
@@ -58,17 +109,8 @@ theorem second_duality {α β : Type*} (opR : α → β → β) (opL : β → α
     (hbase : ∀ x : α, opR x e = opL e x)
     (hassoc : ∀ (x : α) (y : β) (z : α), opR x (opL y z) = opL (opR x y) z)
     (xs : List α) :
-    xs.foldr opR e = xs.foldl opL e := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    calc
-      (x :: xs).foldr opR e
-          = opR x (xs.foldr opR e) := rfl
-      _ = opR x (xs.foldl opL e) := by rw [ih]
-      _ = xs.foldl opL (opR x e) := opR_foldl_eq_foldl_opR opR opL hassoc x e xs
-      _ = xs.foldl opL (opL e x) := by rw [hbase]
-      _ = (x :: xs).foldl opL e := rfl
+    xs.foldr opR e = xs.foldl opL e :=
+  (second_duality_iff opR opL e).mpr ⟨hbase, fun x y z _ ↦ hassoc x y z⟩ xs
 
 /-- First duality condition for generalized dragon curves: `r ⊕_U [] = [] ⊕_F r`
 (`main.tex:917-920`). -/

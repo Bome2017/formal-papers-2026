@@ -41,12 +41,16 @@ motion duality.
   `B = sinusoidalSpiralPoint n α` and `B' = policlePoint n α`.
 - `Papers.arxiv_2601_17358.policle_spiral_relation`,
   `Papers.arxiv_2601_17358.policle_spiral_volume_relation`,
-  `Papers.arxiv_2601_17358.policle_spiral_volume_relation_nat`: Theorem 4 (`\eqref{l_eqn}`,
-  `\eqref{a_eqn}`), proving `l = 2 * a * √n` for `n > 0` (and `n : ℕ`, `n > 0`) and
-  `0 ≤ α ≤ π / (2 n)`, where `l` is the sinusoidal spiral arc length from `C` to `P = (1, 0)`
-  and `a` is the policular sector area on `0 ≤ θ ≤ α`.
+  `Papers.arxiv_2601_17358.policle_spiral_volume_relation_of_le_two_pi`,
+  `Papers.arxiv_2601_17358.policle_spiral_volume_relation_firstQuadrant`,
+  `Papers.arxiv_2601_17358.policle_spiral_volume_relation_ge_quarter`,
+  `Papers.arxiv_2601_17358.policle_spiral_volume_relation_nat`: Theorem 12 (eqs. (36)–(37)),
+  proving `l = 2 * a * √n` for `n > 0` (and `n : ℕ`, `n > 0`) and `0 ≤ α ≤ π / (2 n)`, where
+  `l` is the sinusoidal spiral arc length from `C` to `P = (1, 0)` and `a` is the policular
+  sector area on `0 ≤ θ ≤ α`.
 - `Papers.arxiv_2601_17358.policle_kepler_uniform_sector_arc_duality`,
   `Papers.arxiv_2601_17358.policle_kepler_uniform_sector_volume_arc_duality`,
+  `Papers.arxiv_2601_17358.policle_kepler_uniform_sector_volume_arc_duality_of_sub_le_two_pi`,
   `Papers.arxiv_2601_17358.policle_kepler_uniform_rate_duality`,
   `Papers.arxiv_2601_17358.exists_policle_kepler_uniform_rate_duality_witness`: Keplerian motion
   around the policle versus uniform motion along the sinusoidal spiral (Section 7 concluding
@@ -54,18 +58,25 @@ motion duality.
 
 ## Source correspondence
 
-- Section 7, Theorem 4 (`\eqref{l_eqn}`, `\eqref{a_eqn}`, Figure 4):
+- Section 7, Theorem 12 (eqs. (36)–(37), Figure 4):
   `sinusoidalSpiralPoint_zero`, `policlePoint_zero`, `policleCorrespondenceAngle`,
   `policlePoint_radial_projection`, `policle_spiral_relation`,
-  `policle_spiral_volume_relation`, `policle_spiral_volume_relation_nat`.
+  `policle_spiral_volume_relation`, `policle_spiral_volume_relation_of_le_two_pi`,
+  `policle_spiral_volume_relation_firstQuadrant`, `policle_spiral_volume_relation_ge_quarter`,
+  `policle_spiral_volume_relation_nat`.
 - Section 7, concluding dynamical remark:
   `policle_kepler_uniform_sector_arc_duality`,
-  `policle_kepler_uniform_sector_volume_arc_duality`, `policle_kepler_uniform_rate_duality`,
-  `exists_policle_kepler_uniform_rate_duality_witness`.
+  `policle_kepler_uniform_sector_volume_arc_duality`,
+  `policle_kepler_uniform_sector_volume_arc_duality_of_sub_le_two_pi`,
+  `policle_kepler_uniform_rate_duality`, `exists_policle_kepler_uniform_rate_duality_witness`.
 
 ## Formalization Notes
 
-None.
+- For real `n > 0`, `policle_spiral_relation` holds unconditionally via the polar-area integral
+  `polarSectorArea`. For the 2D Lebesgue measure `volume (polarSectorSet (policleRadius n) 0 α)`
+  to equal `ENNReal.ofReal (polarSectorArea ...)`, the polar sector must not wrap past `2 π` and
+  self-overlap (`α ≤ 2 π`, which holds unconditionally for `1 / 4 ≤ n` and in the first quadrant
+  `α ≤ π / 2` for all `n > 0`; cf. Section 1).
 -/
 
 public section
@@ -328,7 +339,7 @@ private lemma tendsto_intervalIntegral_right_pol {f : ℝ → ℝ}
     have hmem : x ∈ Ioc (0 : ℝ) (a k) := ⟨hx.1, hxk⟩
     rw [Set.indicator_of_mem hmem]
 
-/-- Theorem 4 (Section 7 of `arXiv:2601.17358v5`): for `n > 0` and `0 ≤ α ≤ π / (2 n)`, let
+/-- Theorem 12 (Section 7 of `arXiv:2601.17358v5`): for `n > 0` and `0 ≤ α ≤ π / (2 n)`, let
 `B = sinusoidalSpiralPoint n α`, `B' = policlePoint n α` be its radial projection onto the
 policle, and `C = sinusoidalSpiralPoint n (policleCorrespondenceAngle n α)` be the point on the
 same sector of the sinusoidal spiral with `‖C‖ = ‖B‖^n = cos(n α)`. Then the arc length `l` of
@@ -636,18 +647,15 @@ theorem policlePoint_radial_projection {n α : ℝ} (hn : 0 < n)
     simp only [polarPoint_apply_one]
     ring
 
-/-- 2D Lebesgue measure of a policular sector `polarSectorSet (policleRadius n) θ₁ θ₂` for
-`0 ≤ θ₁ ≤ θ₂ ≤ π / (2 n)` and `n > 1/2`. -/
-theorem policle_polarSectorSet_volume_eq {n θ₁ θ₂ : ℝ} (hn : 1 / 2 < n)
-    (hθ₁ : 0 ≤ θ₁) (hθ₁₂ : θ₁ ≤ θ₂) (hθ₂ : θ₂ ≤ Real.pi / (2 * n)) :
+/-- 2D Lebesgue measure of a policular sector `polarSectorSet (policleRadius n) θ₁ θ₂` for any
+`n > 0` and `0 ≤ θ₁ ≤ θ₂ ≤ π / (2 n)` with `θ₂ - θ₁ ≤ 2 π`. -/
+theorem policle_polarSectorSet_volume_eq_of_sub_le_two_pi {n θ₁ θ₂ : ℝ} (hn : 0 < n)
+    (hθ₁ : 0 ≤ θ₁) (hθ₁₂ : θ₁ ≤ θ₂) (hθ₂ : θ₂ ≤ Real.pi / (2 * n))
+    (hle : θ₂ - θ₁ ≤ 2 * Real.pi) :
     volume (polarSectorSet (policleRadius n) θ₁ θ₂) =
       ENNReal.ofReal (polarSectorArea (policleRadius n) θ₁ θ₂) := by
-  have hn0 : 0 < n := by linarith
-  have hpi_ub : Real.pi / (2 * n) < Real.pi := by
-    rw [div_lt_iff₀ (by positivity)]
-    nlinarith [Real.pi_pos]
-  refine volume_polarSectorSet_eq (by linarith [Real.pi_pos]) hθ₁₂ (hθ₂.trans_lt hpi_ub) ?_
-    (fun θ _ ↦ policleRadius_nonneg hn0.le θ) (intervalIntegrable_policleRadius_sq hn0 θ₁ θ₂)
+  refine volume_polarSectorSet_eq_of_sub_le_two_pi hθ₁₂ hle ?_
+    (fun θ _ ↦ policleRadius_nonneg hn.le θ) (intervalIntegrable_policleRadius_sq hn θ₁ θ₂)
   have hcont_formula : ContinuousOn
       (fun θ : ℝ ↦ (n * Real.sin (n * θ) ^ 2 / (1 - |Real.cos (n * θ)| ^ (2 * n))) ^ ((1 : ℝ) / 4))
       (Ioo θ₁ θ₂) := by
@@ -655,8 +663,8 @@ theorem policle_polarSectorSet_volume_eq {n θ₁ θ₂ : ℝ} (hn : 1 / 2 < n)
     refine ContinuousOn.div (by fun_prop) (by fun_prop) fun θ hθ ↦ ?_
     have hθ_pos : 0 < θ := hθ₁.trans_lt hθ.1
     have hθ_le : θ ≤ Real.pi / (2 * n) := hθ.2.le.trans hθ₂
-    have hsin_pos : 0 < Real.sin (n * θ) := sin_mul_pos_of_Ioc hn0 hθ_pos hθ_le
-    have hcos_nonneg : 0 ≤ Real.cos (n * θ) := cos_mul_nonneg_of_mem_Icc hn0 hθ_pos.le hθ_le
+    have hsin_pos : 0 < Real.sin (n * θ) := sin_mul_pos_of_Ioc hn hθ_pos hθ_le
+    have hcos_nonneg : 0 ≤ Real.cos (n * θ) := cos_mul_nonneg_of_mem_Icc hn hθ_pos.le hθ_le
     have hcos_lt : Real.cos (n * θ) < 1 := by
       have hpy := Real.cos_sq_add_sin_sq (n * θ)
       have hs2 : 0 < Real.sin (n * θ) ^ 2 := sq_pos_of_ne_zero hsin_pos.ne'
@@ -667,34 +675,83 @@ theorem policle_polarSectorSet_volume_eq {n θ₁ θ₂ : ℝ} (hn : 1 / 2 < n)
     linarith
   refine hcont_formula.congr fun θ hθ ↦ ?_
   have hsin_pos : 0 < Real.sin (n * θ) :=
-    sin_mul_pos_of_Ioc hn0 (hθ₁.trans_lt hθ.1) (hθ.2.le.trans hθ₂)
+    sin_mul_pos_of_Ioc hn (hθ₁.trans_lt hθ.1) (hθ.2.le.trans hθ₂)
   exact policleRadius_eq_of_sin_ne_zero hsin_pos.ne'
 
-/-- Geometric `deriv` and 2D-Lebesgue-measure version of Theorem 4 (`\eqref{l_eqn}`,
-`\eqref{a_eqn}`): for `n > 1/2` and `0 ≤ α ≤ π / (2 n)`, the sinusoidal spiral arc length
+/-- 2D Lebesgue measure of a policular sector `polarSectorSet (policleRadius n) θ₁ θ₂` for
+`0 ≤ θ₁ ≤ θ₂ ≤ π / (2 n)` and `n > 1/2`. -/
+theorem policle_polarSectorSet_volume_eq {n θ₁ θ₂ : ℝ} (hn : 1 / 2 < n)
+    (hθ₁ : 0 ≤ θ₁) (hθ₁₂ : θ₁ ≤ θ₂) (hθ₂ : θ₂ ≤ Real.pi / (2 * n)) :
+    volume (polarSectorSet (policleRadius n) θ₁ θ₂) =
+      ENNReal.ofReal (polarSectorArea (policleRadius n) θ₁ θ₂) := by
+  have hn0 : 0 < n := by linarith
+  have hle : θ₂ - θ₁ ≤ 2 * Real.pi := by
+    have hpi_ub : Real.pi / (2 * n) < Real.pi := by
+      rw [div_lt_iff₀ (by positivity)]
+      nlinarith [Real.pi_pos]
+    linarith
+  exact policle_polarSectorSet_volume_eq_of_sub_le_two_pi hn0 hθ₁ hθ₁₂ hθ₂ hle
+
+/-- Geometric `deriv` and 2D-Lebesgue-measure version of Theorem 12 (eqs. (36)–(37)) for any real
+`n > 0` on non-overlapping polar angles `0 ≤ α ≤ min (π / (2n)) (2 π)`: the sinusoidal spiral
+arc length `∫ θ in 0..β, √(r(θ)^2 + r'(θ)^2)` from `C` to `P = (1, 0)` equals `2 * √n` times
+the 2D Lebesgue area of `polarSectorSet (policleRadius n) 0 α`. -/
+theorem policle_spiral_volume_relation_of_le_two_pi {n α : ℝ} (hn : 0 < n)
+    (hα0 : 0 ≤ α) (hα1 : α ≤ Real.pi / (2 * n)) (hα2pi : α ≤ 2 * Real.pi) :
+    (∫ θ in (0 : ℝ)..(policleCorrespondenceAngle n α),
+      Real.sqrt (sinusoidalSpiralRadius n θ ^ 2 + deriv (sinusoidalSpiralRadius n) θ ^ 2)) =
+    2 * (volume (polarSectorSet (policleRadius n) 0 α)).toReal * Real.sqrt n := by
+  have hvol := policle_polarSectorSet_volume_eq_of_sub_le_two_pi hn le_rfl hα0 hα1 (by linarith)
+  have harea_nonneg : 0 ≤ polarSectorArea (policleRadius n) 0 α := by
+    rw [polarSectorArea_def]
+    exact intervalIntegral.integral_nonneg hα0 fun _ _ ↦ by positivity
+  rw [hvol, ENNReal.toReal_ofReal harea_nonneg, ← (policle_spiral_relation hn hα0 hα1).2.2]
+  have hcos_nonneg : 0 ≤ Real.cos (n * α) := cos_mul_nonneg_of_mem_Icc hn hα0 hα1
+  have hcos_le_one : Real.cos (n * α) ≤ 1 := Real.cos_le_one _
+  have hd := sinusoidalSpiral_angular_arcLength_deriv_eq hn hcos_nonneg hcos_le_one le_rfl
+  have ha := sinusoidalSpiral_arcLength_eq hn hcos_nonneg hcos_le_one le_rfl
+  have h1_eq : Real.arccos ((1 : ℝ) ^ n) / n = 0 := by
+    rw [Real.one_rpow, Real.arccos_one, zero_div]
+  rw [h1_eq, ← policleCorrespondenceAngle_def, sinusoidalArcLength_def] at hd ha
+  exact hd.trans ha.symm
+
+/-- First-quadrant 2D-Lebesgue-measure version of Theorem 12 (eqs. (36)–(37))
+for every real `n > 0` (`0 ≤ α ≤ π / (2 n)` and `α ≤ π / 2`; cf. Section 1). -/
+theorem policle_spiral_volume_relation_firstQuadrant {n α : ℝ} (hn : 0 < n)
+    (hα0 : 0 ≤ α) (hα1 : α ≤ Real.pi / (2 * n)) (hα_quad : α ≤ Real.pi / 2) :
+    (∫ θ in (0 : ℝ)..(policleCorrespondenceAngle n α),
+      Real.sqrt (sinusoidalSpiralRadius n θ ^ 2 + deriv (sinusoidalSpiralRadius n) θ ^ 2)) =
+    2 * (volume (polarSectorSet (policleRadius n) 0 α)).toReal * Real.sqrt n :=
+  policle_spiral_volume_relation_of_le_two_pi hn hα0 hα1
+    (hα_quad.trans (by linarith [Real.pi_pos]))
+
+/-- Unconditional real-exponent 2D-Lebesgue-measure version of Theorem 12 (eqs. (36)–(37)) for
+all `n ≥ 1 / 4` (where `π / (2 n) ≤ 2 π` so the sector never wraps past a full turn). -/
+theorem policle_spiral_volume_relation_ge_quarter {n α : ℝ} (hn : 1 / 4 ≤ n)
+    (hα0 : 0 ≤ α) (hα1 : α ≤ Real.pi / (2 * n)) :
+    (∫ θ in (0 : ℝ)..(policleCorrespondenceAngle n α),
+      Real.sqrt (sinusoidalSpiralRadius n θ ^ 2 + deriv (sinusoidalSpiralRadius n) θ ^ 2)) =
+    2 * (volume (polarSectorSet (policleRadius n) 0 α)).toReal * Real.sqrt n := by
+  have hn0 : 0 < n := by linarith
+  have hα2pi : α ≤ 2 * Real.pi := by
+    have hdiv : Real.pi / (2 * n) ≤ 2 * Real.pi := by
+      rw [div_le_iff₀ (by positivity)]
+      nlinarith [Real.pi_pos]
+    exact hα1.trans hdiv
+  exact policle_spiral_volume_relation_of_le_two_pi hn0 hα0 hα1 hα2pi
+
+/-- Geometric `deriv` and 2D-Lebesgue-measure version of Theorem 12 (eqs. (36)–(37)): for
+`n > 1/2` and `0 ≤ α ≤ π / (2 n)`, the sinusoidal spiral arc length
 `∫ θ in 0..β, √(r(θ)^2 + r'(θ)^2)` from `C` to `P = (1, 0)` equals `2 * √n` times the 2D
 Lebesgue area of the policular sector `polarSectorSet (policleRadius n) 0 α`. -/
 theorem policle_spiral_volume_relation {n α : ℝ} (hn : 1 / 2 < n)
     (hα0 : 0 ≤ α) (hα1 : α ≤ Real.pi / (2 * n)) :
     (∫ θ in (0 : ℝ)..(policleCorrespondenceAngle n α),
       Real.sqrt (sinusoidalSpiralRadius n θ ^ 2 + deriv (sinusoidalSpiralRadius n) θ ^ 2)) =
-    2 * (volume (polarSectorSet (policleRadius n) 0 α)).toReal * Real.sqrt n := by
-  have hn0 : 0 < n := by linarith
-  have hvol := policle_polarSectorSet_volume_eq hn le_rfl hα0 hα1
-  have harea_nonneg : 0 ≤ polarSectorArea (policleRadius n) 0 α := by
-    rw [polarSectorArea_def]
-    exact intervalIntegral.integral_nonneg hα0 fun _ _ ↦ by positivity
-  rw [hvol, ENNReal.toReal_ofReal harea_nonneg, ← (policle_spiral_relation hn0 hα0 hα1).2.2]
-  have hcos_nonneg : 0 ≤ Real.cos (n * α) := cos_mul_nonneg_of_mem_Icc hn0 hα0 hα1
-  have hcos_le_one : Real.cos (n * α) ≤ 1 := Real.cos_le_one _
-  have hd := sinusoidalSpiral_angular_arcLength_deriv_eq hn0 hcos_nonneg hcos_le_one le_rfl
-  have ha := sinusoidalSpiral_arcLength_eq hn0 hcos_nonneg hcos_le_one le_rfl
-  have h1_eq : Real.arccos ((1 : ℝ) ^ n) / n = 0 := by
-    rw [Real.one_rpow, Real.arccos_one, zero_div]
-  rw [h1_eq, ← policleCorrespondenceAngle_def, sinusoidalArcLength_def] at hd ha
-  exact hd.trans ha.symm
+    2 * (volume (polarSectorSet (policleRadius n) 0 α)).toReal * Real.sqrt n :=
+  policle_spiral_volume_relation_ge_quarter (by linarith) hα0 hα1
 
-/-- Positive-integer statement of Theorem 4 (`\eqref{l_eqn}`, `\eqref{a_eqn}`): for `n : ℕ`
+/-- Positive-integer statement of Theorem 12 (eqs. (36)–(37)): for `n : ℕ`
 with `n > 0` and `0 ≤ α ≤ π / (2 n)`, the sinusoidal spiral arc length
 `∫ θ in 0..β, √(r(θ)^2 + r'(θ)^2)` from `C` to `P = (1, 0)` equals `2 * √n` times the 2D
 Lebesgue area of the policular sector `polarSectorSet (policleRadius n) 0 α`. -/
@@ -707,6 +764,37 @@ theorem policle_spiral_volume_relation_nat {n : ℕ} (hn : 0 < n)
   exact policle_spiral_volume_relation (by linarith) hα0 hα1
 
 /-- Geometric `deriv` and 2D-Lebesgue-measure version of Section 7 Keplerian–uniform duality
+for policles on `[α₁, α₂]` for any `n > 0` with `α₂ - α₁ ≤ 2 π`. -/
+theorem policle_kepler_uniform_sector_volume_arc_duality_of_sub_le_two_pi {n α₁ α₂ : ℝ}
+    (hn : 0 < n) (hα₁ : 0 ≤ α₁) (hα₁₂ : α₁ ≤ α₂) (hα₂ : α₂ ≤ Real.pi / (2 * n))
+    (hle : α₂ - α₁ ≤ 2 * Real.pi) :
+    (∫ θ in (policleCorrespondenceAngle n α₁)..(policleCorrespondenceAngle n α₂),
+      Real.sqrt (sinusoidalSpiralRadius n θ ^ 2 + deriv (sinusoidalSpiralRadius n) θ ^ 2)) =
+    2 * (volume (polarSectorSet (policleRadius n) α₁ α₂)).toReal * Real.sqrt n := by
+  have hvol := policle_polarSectorSet_volume_eq_of_sub_le_two_pi hn hα₁ hα₁₂ hα₂ hle
+  have harea_nonneg : 0 ≤ polarSectorArea (policleRadius n) α₁ α₂ := by
+    rw [polarSectorArea_def]
+    exact intervalIntegral.integral_nonneg hα₁₂ fun _ _ ↦ by positivity
+  rw [hvol, ENNReal.toReal_ofReal harea_nonneg,
+    ← policle_kepler_uniform_sector_arc_duality hn hα₁ hα₁₂ hα₂]
+  have hcos1_nonneg : 0 ≤ Real.cos (n * α₁) :=
+    cos_mul_nonneg_of_mem_Icc hn hα₁ (hα₁₂.trans hα₂)
+  have hcos2_nonneg : 0 ≤ Real.cos (n * α₂) :=
+    cos_mul_nonneg_of_mem_Icc hn (hα₁.trans hα₁₂) hα₂
+  have hcos_le : Real.cos (n * α₂) ≤ Real.cos (n * α₁) := by
+    refine Real.cos_le_cos_of_nonneg_of_le_pi (mul_nonneg hn.le hα₁) ?_
+      (mul_le_mul_of_nonneg_left hα₁₂ hn.le)
+    calc n * α₂ ≤ n * (Real.pi / (2 * n)) := mul_le_mul_of_nonneg_left hα₂ hn.le
+      _ = Real.pi / 2 := by field_simp [hn.ne']
+      _ ≤ Real.pi := by linarith [Real.pi_pos]
+  have hd := sinusoidalSpiral_angular_arcLength_deriv_eq hn hcos2_nonneg hcos_le
+    (Real.cos_le_one _)
+  have ha := sinusoidalSpiral_arcLength_eq hn hcos2_nonneg hcos_le (Real.cos_le_one _)
+  rw [← policleCorrespondenceAngle_def, ← policleCorrespondenceAngle_def,
+    sinusoidalArcLength_def] at hd ha
+  exact hd.trans ha.symm
+
+/-- Geometric `deriv` and 2D-Lebesgue-measure version of Section 7 Keplerian–uniform duality
 for policles on `[α₁, α₂]`. -/
 theorem policle_kepler_uniform_sector_volume_arc_duality {n α₁ α₂ : ℝ} (hn : 1 / 2 < n)
     (hα₁ : 0 ≤ α₁) (hα₁₂ : α₁ ≤ α₂) (hα₂ : α₂ ≤ Real.pi / (2 * n)) :
@@ -714,28 +802,12 @@ theorem policle_kepler_uniform_sector_volume_arc_duality {n α₁ α₂ : ℝ} (
       Real.sqrt (sinusoidalSpiralRadius n θ ^ 2 + deriv (sinusoidalSpiralRadius n) θ ^ 2)) =
     2 * (volume (polarSectorSet (policleRadius n) α₁ α₂)).toReal * Real.sqrt n := by
   have hn0 : 0 < n := by linarith
-  have hvol := policle_polarSectorSet_volume_eq hn hα₁ hα₁₂ hα₂
-  have harea_nonneg : 0 ≤ polarSectorArea (policleRadius n) α₁ α₂ := by
-    rw [polarSectorArea_def]
-    exact intervalIntegral.integral_nonneg hα₁₂ fun _ _ ↦ by positivity
-  rw [hvol, ENNReal.toReal_ofReal harea_nonneg,
-    ← policle_kepler_uniform_sector_arc_duality hn0 hα₁ hα₁₂ hα₂]
-  have hcos1_nonneg : 0 ≤ Real.cos (n * α₁) :=
-    cos_mul_nonneg_of_mem_Icc hn0 hα₁ (hα₁₂.trans hα₂)
-  have hcos2_nonneg : 0 ≤ Real.cos (n * α₂) :=
-    cos_mul_nonneg_of_mem_Icc hn0 (hα₁.trans hα₁₂) hα₂
-  have hcos_le : Real.cos (n * α₂) ≤ Real.cos (n * α₁) := by
-    refine Real.cos_le_cos_of_nonneg_of_le_pi (mul_nonneg hn0.le hα₁) ?_
-      (mul_le_mul_of_nonneg_left hα₁₂ hn0.le)
-    calc n * α₂ ≤ n * (Real.pi / (2 * n)) := mul_le_mul_of_nonneg_left hα₂ hn0.le
-      _ = Real.pi / 2 := by field_simp [hn0.ne']
-      _ ≤ Real.pi := by linarith [Real.pi_pos]
-  have hd := sinusoidalSpiral_angular_arcLength_deriv_eq hn0 hcos2_nonneg hcos_le
-    (Real.cos_le_one _)
-  have ha := sinusoidalSpiral_arcLength_eq hn0 hcos2_nonneg hcos_le (Real.cos_le_one _)
-  rw [← policleCorrespondenceAngle_def, ← policleCorrespondenceAngle_def,
-    sinusoidalArcLength_def] at hd ha
-  exact hd.trans ha.symm
+  have hle : α₂ - α₁ ≤ 2 * Real.pi := by
+    have hpi_ub : Real.pi / (2 * n) < Real.pi := by
+      rw [div_lt_iff₀ (by positivity)]
+      nlinarith [Real.pi_pos]
+    linarith
+  exact policle_kepler_uniform_sector_volume_arc_duality_of_sub_le_two_pi hn0 hα₁ hα₁₂ hα₂ hle
 
 /-- Section 7 Keplerian vs. uniform motion duality for policles (kinematic rate form): if a
 particle moves along the policle sweeping radial sector area at constant Keplerian areal rate

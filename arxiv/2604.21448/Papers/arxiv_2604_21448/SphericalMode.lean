@@ -60,7 +60,7 @@ All theorems are proved under standard Lean axioms using `Real.sphericalBesselJ`
 
 ## Source correspondence
 
-* `article.tex` (`\label{subsec:bulk_visc}`, lines 294–387):
+* `article.tex` (Section 2.2, lines 294–387):
   - `eq:continuum_restitution`, `eq:continuum_restitution_a`: `radialVolStrainRate`,
     `euclidRadius`, `radialVectorField`, `hasDerivAt_radialVectorField_coord`,
     `cartesianDiv_radialVectorField`, `hasDerivAt_sq_mul_radial`, `avgVolStrainRate_radial_ball`,

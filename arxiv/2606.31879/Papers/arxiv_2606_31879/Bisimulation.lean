@@ -19,13 +19,13 @@ public import Papers.arxiv_2606_31879.StandardTranslation
 /-!
 # IK-Bisimulations, Finite Counterexample to Classical Bisimilarity, and Hennessy–Milner Theorem
 
-This module formalizes Section 4 (`\label{sec:biss}`, `AiML.tex:452-739`) of Jim de Groot, João
+This module formalizes Section 4 (`AiML.tex:452-739`) of Jim de Groot, João
 Marcos, and Rodrigo Stefanes, *"Intuitionistic K is a Bisimulation-Invariant Fragment of
 Intuitionistic First-Order Logic"* (`arXiv:2606.31879v1`, EPTCS 447, 2026, pp. 464–483), under
 standard Lean axioms: `IK`-bisimulations (`IsIKBisimulation`) and bisimilarity (`IKBisimilar`),
 modal adequacy (`IsIKBisimulation.forces_iff`, `IKBisimilar.modalEquiv`), the finite birelational
 counterexample (`ExNoHMLeft`, `ExNoHMRight`, `exNoHMRel`, `not_kripkeBisimilar_exNoHM_w1_w0'`),
-`\IL`-structure `IK`-bisimulations (`IsILIKBisimulation`, `ILIKBisimilar`), and the
+`IL`-structure `IK`-bisimulations (`IsILIKBisimulation`, `ILIKBisimilar`), and the
 Hennessy–Milner theorem (`isIKBisimulation_modalEquiv`, `ikBisimilar_iff_modalEquiv`).
 
 ## Main declarations
@@ -46,18 +46,18 @@ Hennessy–Milner theorem (`isIKBisimulation_modalEquiv`, `ikBisimilar_iff_modal
 ## Source correspondence
 
 - `AiML.tex` (`arXiv:2606.31879v1`):
-  - Definition (`AiML.tex:465-494`): `IsIKBisimulation`, `IKBisimilar`.
-  - `\label{prop:adeq}` (`AiML.tex:557-595`): `IsIKBisimulation.forces_iff`,
+  - Definition 4.1 (`AiML.tex:465-494`): `IsIKBisimulation`, `IKBisimilar`.
+  - Proposition 4.2 (`AiML.tex:557-595`): `IsIKBisimulation.forces_iff`,
     `IKBisimilar.forces_iff`, `IKBisimilar.modalEquiv`.
-  - `\label{exm:no-hm}` (`AiML.tex:598-653`): `ExNoHMLeft`, `ExNoHMRight`, `exNoHMBirelLeft`,
+  - Example 4.3 (`AiML.tex:598-653`): `ExNoHMLeft`, `ExNoHMRight`, `exNoHMBirelLeft`,
     `exNoHMBirelRight`, `exNoHMRel`, `isIKBisimulation_exNoHMRel`, `ikBisimilar_exNoHM_w1_w0'`,
     `modalEquiv_exNoHM_w1_w0'`, `not_kripkeBisimilar_exNoHM_w1_w0'`.
-  - Definition (`AiML.tex:655-658`): `IsILIKBisimulation`, `ILIKBisimilar`,
+  - Definition 4.4 (`AiML.tex:655-658`): `IsILIKBisimulation`, `ILIKBisimilar`,
     `ILIKBisimilar.modalForces_iff`.
-  - `\label{def:mod-sat}` (`AiML.tex:664-678`):
+  - Definition 4.5 (`AiML.tex:664-678`):
     `BirelationalStructure.IsPositivelySaturatedSet`, `BirelationalStructure.IsSaturatedSet`,
     `BirelationalStructure.IsModallySaturated` (`Papers.arxiv_2606_31879.Birelational`).
-  - `\label{thm:hm}` (`AiML.tex:680-738`): `isIKBisimulation_modalEquiv`,
+  - Theorem 4.6 (`AiML.tex:680-738`): `isIKBisimulation_modalEquiv`,
     `ikBisimilar_iff_modalEquiv`, `ikBisimilar_iff_modalEquiv_of_finite`.
 
 ## Formalization Notes
@@ -744,8 +744,9 @@ theorem ikBisimilar_iff_modalEquiv {w : W} {w' : W'} (hB : B.IsModallySaturated)
 coincides with intuitionistic modal equivalence. -/
 theorem ikBisimilar_iff_modalEquiv_of_finite [Finite W] [Finite W']
     (B : BirelationalStructure W K) (w : W) (B' : BirelationalStructure W' K) (w' : W') :
-    IKBisimilar B w B' w' ↔ B.ModalEquiv w B' w' :=
-  ikBisimilar_iff_modalEquiv (.of_finite B) (.of_finite B')
+    IKBisimilar B w B' w' ↔ B.ModalEquiv w B' w' := by
+  let _ := B'.rel
+  exact ikBisimilar_iff_modalEquiv (.of_finite B) (.of_finite B')
 
 end HennessyMilner
 

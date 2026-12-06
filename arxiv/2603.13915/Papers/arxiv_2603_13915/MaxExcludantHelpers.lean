@@ -18,7 +18,7 @@ import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 /-!
-# Shared Analytic and Combinatorial Infrastructure for Section 4 (Maximal Excludants)
+# Shared Analytic and Combinatorial Infrastructure for Section 5 (Maximal Excludants)
 
 Provides reusable analytic bounds, power-series coefficient extraction, parity-filtered partition
 Euler products, Fubini partition-decomposition summation, and small-$n$ evaluation over
@@ -37,9 +37,8 @@ $\mathcal{P}_{od}(n)$ shared by `MaxExcludant` and `MaxExcludantSum`.
 
 ## Source correspondence
 
-Supporting infrastructure for Section 4 (`\label{sec4}`, Theorems `\label{thm_abarod}` and
-`\label{thm_sigmabar}`) of `MexNew6.tex` (`arXiv:2603.13915v1`).
-All results are proved under standard Lean axioms.
+Supporting infrastructure for Section 5 (Theorems 1.9 and 1.10) of `MexNew6.tex`
+(`arXiv:2603.13915v1`). All results are proved under standard Lean axioms.
 -/
 
 public section

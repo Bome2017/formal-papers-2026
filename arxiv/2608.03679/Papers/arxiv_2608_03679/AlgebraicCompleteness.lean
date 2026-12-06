@@ -49,8 +49,8 @@ Joseph McDonald and Filip Jankovec, *The pairwise Stone space of an S4 De Morgan
 
 ## Source correspondence
 
-Formalizes Section 5.2, Definition 5.4, Table 1 (`\label{f:GB}`), Table 2 (`\label{t:GS4-FDE}`),
-and Theorem 5.5 (`\label{algebraic completeness}`) of `main.tex`
+Formalizes Section 5.2, Definition 5.4, Table 1, Table 2,
+and Theorem 5.5 of `main.tex`
 (`arXiv:2608.03679v1`).
 -/
 

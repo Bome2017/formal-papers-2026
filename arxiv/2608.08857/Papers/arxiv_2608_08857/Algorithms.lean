@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin Britikov, Martin Blicha, Grigory
    Fedyukovich, Natasha Sharygina, "Termination analysis with interpolation-based transition
-   invariant generation", arXiv:2608.08857, https://arxiv.org/abs/2608.08857. Original paper
+   invariant generation", arXiv:2608.08857v1, https://arxiv.org/abs/2608.08857. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2608_08857.TransitionInvariant
 # Algorithms 1, 4, and 5 and Soundness Lemmas 1, 3, 4, 5, and 6
 
 This module formalizes the operational semantics and soundness proofs of all three main analysis
-procedures of Britikov, Blicha, Fedyukovich, and Sharygina (`arXiv:2608.08857`):
+procedures of Britikov, Blicha, Fedyukovich, and Sharygina (`arXiv:2608.08857v1`):
 
 - **Algorithm 1 (`Alg:SNA`, `main.tex:501-530`)** and **Lemma 1 (`Lem:NONTERM`,
   `main.tex:598-600`)**: `SNAExec`, `SNAReturns`, and `lemma_nonterm`.
@@ -31,7 +31,7 @@ procedures of Britikov, Blicha, Fedyukovich, and Sharygina (`arXiv:2608.08857`):
   `lemma_final_nontermination`.
 
 Alongside the repaired operational semantics (`blockTerm` scanning `i ≥ 0` and full Definition 1
-recurrent-set checks including `∃ x, φ x ∧ P.init x`), we also define the literal pseudocode
+recurrent-set checks including `∃ x, φ x ∧ x ∈ P.init`), we also define the literal pseudocode
 variants (`SNAReturnsLiteral`, `SNATermReturnsLiteral`, `SNARefinedReturnsLiteral`) used to
 prove the counterexamples in `Counterexamples.lean`.
 -/
@@ -63,11 +63,11 @@ inductive RefinedResult : Type
   | nonterm
   deriving DecidableEq, Repr
 
-/-- Prepending a finite `ts.tr`-trace from an initial state to an infinite `ts.tr`-run starting
+/-- Prepending a finite `ts.step`-trace from an initial state to an infinite `ts.step`-run starting
 at a reachable state yields an infinite run of `ts`. -/
 private theorem nonterminating_of_reachable_infinite_run {State : Type u}
     {ts : TransitionSystem State} {s : State} (hreach : ts.Reachable s)
-    {f : ℕ → State} (hf0 : f 0 = s) (hfstep : ∀ i, ts.tr (f i) (f (i + 1))) :
+    {f : ℕ → State} (hf0 : f 0 = s) (hfstep : ∀ i, ts.step (f i) (f (i + 1))) :
     ts.Nonterminating := by
   obtain ⟨k, s₀, hs₀init, hsteps⟩ := ts.reachable_iff_exists_relatesInSteps.mp hreach
   obtain ⟨xs, hxs0, hxslast, hxstr⟩ := ts.exists_trace_iff_relatesInSteps.mpr hsteps
@@ -102,11 +102,11 @@ private theorem nonterminating_of_reachable_infinite_run {State : Type u}
         exact hfstep (i - k)
 
 /-- Lifting a recurrent set from a sub-problem whose initial states are reachable in `ts₀` and
-whose transitions are a subset of `ts₀.tr` to nontermination of `ts₀`. -/
+whose transitions are a subset of `ts₀.step` to nontermination of `ts₀`. -/
 private theorem nonterminating_of_subproblem_recurrentSet {State : Type u}
     {ts₀ : TransitionSystem State} {P : SafetyProblem State}
-    (hinit_reach : ∀ x, P.init x → ts₀.Reachable x)
-    (htr_sub : ∀ x x', P.tr x x' → ts₀.tr x x')
+    (hinit_reach : ∀ x, x ∈ P.init → ts₀.Reachable x)
+    (htr_sub : ∀ x x', P.step x x' → ts₀.step x x')
     {φ : State → Prop} (hrec : IsRecurrentSet P.toTransitionSystem φ) :
     ts₀.Nonterminating := by
   obtain ⟨f, hf⟩ :=
@@ -125,12 +125,12 @@ inductive SNAExec {State : Type u} : SafetyProblem State → SNAResult → Prop
       SNAExec P res
   | safe_nonterm {P : SafetyProblem State} {φ : State → Prop}
       (hinv : P.IsInductiveInvariant φ)
-      (hstep : ∀ x, φ x → ∃ x', P.tr x x')
-      (hne : ∃ x, φ x ∧ P.init x) :
+      (hstep : ∀ x, φ x → ∃ x', P.step x x')
+      (hne : ∃ x, φ x ∧ x ∈ P.init) :
       SNAExec P .nonterm
   | safe_unknown {P : SafetyProblem State} {φ : State → Prop}
       (hinv : P.IsInductiveInvariant φ)
-      (hnot : ¬ ((∀ x, φ x → ∃ x', P.tr x x') ∧ (∃ x, φ x ∧ P.init x))) :
+      (hnot : ¬ ((∀ x, φ x → ∃ x', P.step x x') ∧ (∃ x, φ x ∧ x ∈ P.init))) :
       SNAExec P .unknown
 
 /-- Algorithm 1 (`Alg:SNA`) invoked on `ts.toSinkSafetyProblem` returns `res`. -/
@@ -170,7 +170,7 @@ theorem lemma_nonterm_unbounded {State : Type u} {ts : TransitionSystem State}
   ts.unboundedNonterminating_of_nonterminating (lemma_nonterm h)
 
 /-- Literal operational semantics of Algorithm 1 (`main.tex:501-530`) using `blockTermLiteral` and
-the literal line-521 check omitting `∃ x, φ x ∧ P.init x`. -/
+the literal line-521 check omitting `∃ x, φ x ∧ x ∈ P.init`. -/
 inductive SNAExecLiteral {State : Type u} : SafetyProblem State → SNAResult → Prop
   | unsafe_step {P : SafetyProblem State} {n : ℕ} {res : SNAResult}
       (hbad : P.HasBadTrace n)
@@ -178,11 +178,11 @@ inductive SNAExecLiteral {State : Type u} : SafetyProblem State → SNAResult �
       SNAExecLiteral P res
   | safe_nonterm {P : SafetyProblem State} {φ : State → Prop}
       (hinv : P.IsInductiveInvariant φ)
-      (hstep : ∀ x, φ x → ∃ x', P.tr x x') :
+      (hstep : ∀ x, φ x → ∃ x', P.step x x') :
       SNAExecLiteral P .nonterm
   | safe_unknown {P : SafetyProblem State} {φ : State → Prop}
       (hinv : P.IsInductiveInvariant φ)
-      (hnot : ¬ ∀ x, φ x → ∃ x', P.tr x x') :
+      (hnot : ¬ ∀ x, φ x → ∃ x', P.step x x') :
       SNAExecLiteral P .unknown
 
 /-- Literal Algorithm 1 (`Alg:SNA`) invoked on `ts.toSinkSafetyProblem` returns `res`. -/
@@ -204,25 +204,26 @@ inductive SNATermExec {State : Type u} :
       {C : State → Prop} {n m : ℕ} {res : TermResult}
       (hbad : P.HasBadTrace n)
       (hsynth : TrInvGenStep P n trInv trInv' C)
-      (hnotC : ({ P with bad := fun x ↦ ¬ C x } : SafetyProblem State).HasBadTrace m)
+      (hnotC : ({ P with bad := { x | ¬ C x } } : SafetyProblem State).HasBadTrace m)
       (hnext : SNATermExec (blockTerm P n) trInv' res) :
       SNATermExec P trInv res
   | unsafe_term {P : SafetyProblem State} {trInv trInv' : List (State → State → Prop)}
       {C invC : State → Prop} {n : ℕ}
       (hbad : P.HasBadTrace n)
       (hsynth : TrInvGenStep P n trInv trInv' C)
-      (hsafeC : ({ P with bad := fun x ↦ ¬ C x } : SafetyProblem State).IsInductiveInvariant invC) :
+      (hsafeC :
+        ({ P with bad := { x | ¬ C x } } : SafetyProblem State).IsInductiveInvariant invC) :
       SNATermExec P trInv .term
   | safe_nonterm {P : SafetyProblem State} {trInv : List (State → State → Prop)}
       {φ : State → Prop}
       (hinv : P.IsInductiveInvariant φ)
-      (hstep : ∀ x, φ x → ∃ x', P.tr x x' ∧ φ x')
-      (hne : ∃ x, φ x ∧ P.init x) :
+      (hstep : ∀ x, φ x → ∃ x', P.step x x' ∧ φ x')
+      (hne : ∃ x, φ x ∧ x ∈ P.init) :
       SNATermExec P trInv .nonterm
   | safe_unknown {P : SafetyProblem State} {trInv : List (State → State → Prop)}
       {φ : State → Prop}
       (hinv : P.IsInductiveInvariant φ)
-      (hnot : ¬ ((∀ x, φ x → ∃ x', P.tr x x' ∧ φ x') ∧ (∃ x, φ x ∧ P.init x))) :
+      (hnot : ¬ ((∀ x, φ x → ∃ x', P.step x x' ∧ φ x') ∧ (∃ x, φ x ∧ x ∈ P.init))) :
       SNATermExec P trInv .unknown
 
 /-- Algorithm 4 (`Alg:SNA_Term`) invoked on `ts.toSinkSafetyProblem` with `TrInv = ⊥` (`[]`)
@@ -249,7 +250,7 @@ private theorem snaTermExec_sound_term {State : Type u} {P : SafetyProblem State
     exact blockTerm_terminating_imp hsink _
       (ih (blockTerm_sinkSound hsink _) (hsynth.all_wf hwf) hres)
   | @unsafe_term P trInv trInv' C invC n _ hsynth hsafeC =>
-    have hsafe : ({ P with bad := fun x ↦ ¬ C x } : SafetyProblem State).IsSafe :=
+    have hsafe : ({ P with bad := { x | ¬ C x } } : SafetyProblem State).IsSafe :=
       SafetyProblem.isSafe_of_isInductiveInvariant _ hsafeC
     have hC_reach : ∀ x, P.Reachable x → C x := by
       intro x hx
@@ -281,6 +282,13 @@ theorem lemma_term_n {State : Type u} {ts : TransitionSystem State}
   simpa using snaTermExec_sound_term h (SafetyProblem.sinkSound_toSinkSafetyProblem ts)
     (fun _ hd ↦ by cases hd)
 
+/-- Sharp finitely-branching strengthening of Lemma 3 (`Lem:TERM_N`): when `ts` is finitely
+branching, Algorithm 4 returning `TERM` also yields `ts.BoundedTerminating` (`main.tex:445`) via
+König's lemma. -/
+theorem lemma_term_n_bounded_of_finitelyBranching {State : Type u} {ts : TransitionSystem State}
+    (hfb : ts.FinitelyBranching) (h : SNATermReturns ts .term) : ts.BoundedTerminating :=
+  (ts.terminating_iff_boundedTerminating_of_finitelyBranching hfb).mp (lemma_term_n h)
+
 /-- **Lemma 4 (unlabeled, `main.tex:1040-1047`)**: if Algorithm 4 (`Alg:SNA_Term`) returns
 `NONTERM`, then the transition system `ts` is nonterminating. -/
 theorem lemma_snaTerm_nonterm {State : Type u} {ts : TransitionSystem State}
@@ -293,31 +301,32 @@ theorem lemma_snaTerm_nonterm_unbounded {State : Type u} {ts : TransitionSystem 
   ts.unboundedNonterminating_of_nonterminating (lemma_snaTerm_nonterm h)
 
 /-- Literal operational semantics of Algorithm 4 (`main.tex:905-936`) using `blockTermLiteral`
-(line 571 `while i > 0`) and literal line 929 (omitting `∃ x, φ x ∧ P.init x`). -/
+(line 571 `while i > 0`) and literal line 929 (omitting `∃ x, φ x ∧ x ∈ P.init`). -/
 inductive SNATermExecLiteral {State : Type u} :
     SafetyProblem State → List (State → State → Prop) → TermResult → Prop
   | unsafe_continue {P : SafetyProblem State} {trInv trInv' : List (State → State → Prop)}
       {C : State → Prop} {n m : ℕ} {res : TermResult}
       (hbad : P.HasBadTrace n)
       (hsynth : TrInvGenStep P n trInv trInv' C)
-      (hnotC : ({ P with bad := fun x ↦ ¬ C x } : SafetyProblem State).HasBadTrace m)
+      (hnotC : ({ P with bad := { x | ¬ C x } } : SafetyProblem State).HasBadTrace m)
       (hnext : SNATermExecLiteral (blockTermLiteral P n) trInv' res) :
       SNATermExecLiteral P trInv res
   | unsafe_term {P : SafetyProblem State} {trInv trInv' : List (State → State → Prop)}
       {C invC : State → Prop} {n : ℕ}
       (hbad : P.HasBadTrace n)
       (hsynth : TrInvGenStep P n trInv trInv' C)
-      (hsafeC : ({ P with bad := fun x ↦ ¬ C x } : SafetyProblem State).IsInductiveInvariant invC) :
+      (hsafeC :
+        ({ P with bad := { x | ¬ C x } } : SafetyProblem State).IsInductiveInvariant invC) :
       SNATermExecLiteral P trInv .term
   | safe_nonterm {P : SafetyProblem State} {trInv : List (State → State → Prop)}
       {φ : State → Prop}
       (hinv : P.IsInductiveInvariant φ)
-      (hstep : ∀ x, φ x → ∃ x', P.tr x x' ∧ φ x') :
+      (hstep : ∀ x, φ x → ∃ x', P.step x x' ∧ φ x') :
       SNATermExecLiteral P trInv .nonterm
   | safe_unknown {P : SafetyProblem State} {trInv : List (State → State → Prop)}
       {φ : State → Prop}
       (hinv : P.IsInductiveInvariant φ)
-      (hnot : ¬ ∀ x, φ x → ∃ x', P.tr x x' ∧ φ x') :
+      (hnot : ¬ ∀ x, φ x → ∃ x', P.step x x' ∧ φ x') :
       SNATermExecLiteral P trInv .unknown
 
 /-- Literal Algorithm 4 (`Alg:SNA_Term`) invoked on `ts.toSinkSafetyProblem` with `TrInv = ⊥`. -/
@@ -337,12 +346,13 @@ theorem snaTermReturnsLiteral_iff {State : Type u} {ts : TransitionSystem State}
 an `m`-step trace from `P.init`. -/
 def uncoveredSlice {State : Type u} (P : SafetyProblem State) (C : State → Prop) (m : ℕ)
     (x : State) : Prop :=
-  ∃ x₀, P.init x₀ ∧ Relation.RelatesInSteps P.tr x₀ x m ∧ ¬ C x
+  ∃ x₀, x₀ ∈ P.init ∧ Relation.RelatesInSteps P.step x₀ x m ∧ ¬ C x
 
 /-- Characterization of `uncoveredSlice`. -/
 theorem uncoveredSlice_iff {State : Type u} {P : SafetyProblem State} {C : State → Prop}
     {m : ℕ} {x : State} :
-    uncoveredSlice P C m x ↔ ∃ x₀, P.init x₀ ∧ Relation.RelatesInSteps P.tr x₀ x m ∧ ¬ C x :=
+    uncoveredSlice P C m x ↔
+      ∃ x₀, x₀ ∈ P.init ∧ Relation.RelatesInSteps P.step x₀ x m ∧ ¬ C x :=
   Iff.rfl
 
 /-- Equivalence between `uncoveredSlice P C m x` and the explicit quantifier-elimination formula
@@ -351,7 +361,7 @@ theorem uncoveredSlice_iff_exists_trace {State : Type u} {P : SafetyProblem Stat
     {C : State → Prop} {m : ℕ} {x : State} :
     uncoveredSlice P C m x ↔
       ∃ xs : Fin (m + 1) → State,
-        P.init (xs 0) ∧ P.Trace m xs ∧ ¬ C (xs (Fin.last m)) ∧ xs (Fin.last m) = x := by
+        xs 0 ∈ P.init ∧ P.Trace m xs ∧ ¬ C (xs (Fin.last m)) ∧ xs (Fin.last m) = x := by
   constructor
   · rintro ⟨x₀, hinit, hsteps, hnotC⟩
     obtain ⟨xs, h0, hlast, htr⟩ := (P.toTransitionSystem.exists_trace_iff_relatesInSteps).mpr hsteps
@@ -369,50 +379,54 @@ inductive SNARefinedExec {State : Type u} :
       {res : RefinedResult}
       (hbad : P.HasBadTrace n)
       (hsynth : TrInvGenStep P n trInv trInv' C)
-      (hnotC : ({ P with bad := fun x ↦ ¬ C x } : SafetyProblem State).HasBadTrace m)
+      (hnotC : ({ P with bad := { x | ¬ C x } } : SafetyProblem State).HasBadTrace m)
       (hnext : SNARefinedExec
-        ({ init := uncoveredSlice P C m, tr := P.tr, bad := C } :: blockTerm P n :: rest)
+        ({ init := { x | uncoveredSlice P C m x }, tr := P.tr, bad := { x | C x } } ::
+          blockTerm P n :: rest)
         trInv' res) :
       SNARefinedExec (P :: rest) trInv res
   | unsafe_term {P : SafetyProblem State} {trInv trInv' : List (State → State → Prop)}
       {C invC : State → Prop} {n : ℕ}
       (hbad : P.HasBadTrace n)
       (hsynth : TrInvGenStep P n trInv trInv' C)
-      (hsafeC : ({ P with bad := fun x ↦ ¬ C x } : SafetyProblem State).IsInductiveInvariant invC) :
+      (hsafeC :
+        ({ P with bad := { x | ¬ C x } } : SafetyProblem State).IsInductiveInvariant invC) :
       SNARefinedExec [P] trInv .term
   | unsafe_pop_continue {P Q : SafetyProblem State} {rest : List (SafetyProblem State)}
       {trInv trInv' : List (State → State → Prop)} {C invC : State → Prop} {n : ℕ}
       {res : RefinedResult}
       (hbad : P.HasBadTrace n)
       (hsynth : TrInvGenStep P n trInv trInv' C)
-      (hsafeC : ({ P with bad := fun x ↦ ¬ C x } : SafetyProblem State).IsInductiveInvariant invC)
+      (hsafeC :
+        ({ P with bad := { x | ¬ C x } } : SafetyProblem State).IsInductiveInvariant invC)
       (hnext : SNARefinedExec (Q :: rest) trInv' res) :
       SNARefinedExec (P :: Q :: rest) trInv res
   | safe_nonterm {P : SafetyProblem State} {rest : List (SafetyProblem State)}
       {trInv : List (State → State → Prop)} {φ : State → Prop}
       (hinv : P.IsInductiveInvariant φ)
-      (hstep : ∀ x, φ x → ∃ x', P.tr x x' ∧ φ x')
-      (hne : ∃ x, φ x ∧ P.init x) :
+      (hstep : ∀ x, φ x → ∃ x', P.step x x' ∧ φ x')
+      (hne : ∃ x, φ x ∧ x ∈ P.init) :
       SNARefinedExec (P :: rest) trInv .nonterm
   | safe_trivial_term {P : SafetyProblem State} {trInv : List (State → State → Prop)}
       {φ : State → Prop}
       (hinv : P.IsInductiveInvariant φ)
-      (hnotRec : ¬ ((∀ x, φ x → ∃ x', P.tr x x' ∧ φ x') ∧ (∃ x, φ x ∧ P.init x)))
-      (hunsat : ∀ x x', ¬ (P.init x ∧ P.tr x x')) :
+      (hnotRec : ¬ ((∀ x, φ x → ∃ x', P.step x x' ∧ φ x') ∧ (∃ x, φ x ∧ x ∈ P.init)))
+      (hunsat : ∀ x x', ¬ (x ∈ P.init ∧ P.step x x')) :
       SNARefinedExec [P] trInv .term
   | safe_trivial_continue {P Q : SafetyProblem State} {rest : List (SafetyProblem State)}
       {trInv : List (State → State → Prop)} {φ : State → Prop} {res : RefinedResult}
       (hinv : P.IsInductiveInvariant φ)
-      (hnotRec : ¬ ((∀ x, φ x → ∃ x', P.tr x x' ∧ φ x') ∧ (∃ x, φ x ∧ P.init x)))
-      (hunsat : ∀ x x', ¬ (P.init x ∧ P.tr x x'))
+      (hnotRec : ¬ ((∀ x, φ x → ∃ x', P.step x x' ∧ φ x') ∧ (∃ x, φ x ∧ x ∈ P.init)))
+      (hunsat : ∀ x x', ¬ (x ∈ P.init ∧ P.step x x'))
       (hnext : SNARefinedExec (Q :: rest) trInv res) :
       SNARefinedExec (P :: Q :: rest) trInv res
   | safe_refine_sink {P : SafetyProblem State} {rest : List (SafetyProblem State)}
       {trInv : List (State → State → Prop)} {φ : State → Prop} {res : RefinedResult}
       (hinv : P.IsInductiveInvariant φ)
-      (hnotRec : ¬ ((∀ x, φ x → ∃ x', P.tr x x' ∧ φ x') ∧ (∃ x, φ x ∧ P.init x)))
-      (hsat : ∃ x x', P.init x ∧ P.tr x x')
-      (hnext : SNARefinedExec ({ P with bad := P.toTransitionSystem.sink } :: rest) trInv res) :
+      (hnotRec : ¬ ((∀ x, φ x → ∃ x', P.step x x' ∧ φ x') ∧ (∃ x, φ x ∧ x ∈ P.init)))
+      (hsat : ∃ x x', x ∈ P.init ∧ P.step x x')
+      (hnext : SNARefinedExec
+        ({ P with bad := { s | P.toTransitionSystem.sink s } } :: rest) trInv res) :
       SNARefinedExec (P :: rest) trInv res
 
 /-- Algorithm 5 (`Alg:SNA_Refined`) invoked with stack `[ts.toSinkSafetyProblem]` and
@@ -427,12 +441,12 @@ theorem snaRefinedReturns_iff {State : Type u} {ts : TransitionSystem State}
   Iff.rfl
 
 /-- Stack invariant for Algorithm 5 (`Alg:SNA_Refined`): every problem on the stack has reachable
-initial states and a sub-relation of `ts₀.tr`, and the bottom element has sound sink states and
+initial states and a sub-relation of `ts₀.step`, and the bottom element has sound sink states and
 controls termination of `ts₀`. -/
 private structure RefinedStackInv {State : Type u} (ts₀ : TransitionSystem State)
     (prs : List (SafetyProblem State)) : Prop where
   all_sub : ∀ Q ∈ prs,
-    (∀ x, Q.init x → ts₀.Reachable x) ∧ (∀ x x', Q.tr x x' → ts₀.tr x x')
+    (∀ x, x ∈ Q.init → ts₀.Reachable x) ∧ (∀ x x', Q.step x x' → ts₀.step x x')
   bottom_sound : ∀ (hne : prs ≠ []),
     (prs.getLast hne).SinkSound ∧
     ((prs.getLast hne).toTransitionSystem.Terminating → ts₀.Terminating)
@@ -455,7 +469,7 @@ private theorem snaRefinedExec_sound {State : Type u} {ts₀ : TransitionSystem 
       · refine ⟨?_, hPsub.2⟩
         intro x hx
         obtain ⟨x₀, hx₀, hsteps, _⟩ := uncoveredSlice_iff.mp hx
-        have hrtc : Relation.ReflTransGen ts₀.tr x₀ x :=
+        have hrtc : Relation.ReflTransGen ts₀.step x₀ x :=
           (hsteps.map id (fun a b hab ↦ hPsub.2 a b hab)).reflTransGen
         exact ts₀.reachable_of_reflTransGen (hPsub.1 x₀ hx₀) hrtc
       · exact ⟨fun x hx ↦ hPsub.1 x (blockTerm_init_subset P n x hx),
@@ -475,7 +489,7 @@ private theorem snaRefinedExec_sound {State : Type u} {ts₀ : TransitionSystem 
     refine ⟨fun _ ↦ ?_, fun hc ↦ by cases hc⟩
     have hbot := hinvStack.bottom_sound (List.cons_ne_nil P [])
     simp only [List.getLast_singleton] at hbot
-    have hsafe : ({ P with bad := fun x ↦ ¬ C x } : SafetyProblem State).IsSafe :=
+    have hsafe : ({ P with bad := { x | ¬ C x } } : SafetyProblem State).IsSafe :=
       SafetyProblem.isSafe_of_isInductiveInvariant _ hsafeC
     have hC_reach : ∀ x, P.Reachable x → C x := by
       intro x hx
@@ -548,6 +562,15 @@ theorem lemma_final_termination {State : Type u} {ts : TransitionSystem State}
     (h : SNARefinedReturns ts .term) : ts.Terminating :=
   (snaRefinedExec_sound h (refinedStackInv_init ts) (fun _ hd ↦ by cases hd)).1 rfl
 
+/-- Sharp finitely-branching strengthening of Lemma 5 (`Lem:FinalTermination`): when `ts` is
+finitely branching, Algorithm 5 returning `TERM` also yields `ts.BoundedTerminating`
+(`main.tex:445`) via König's lemma. -/
+theorem lemma_final_termination_bounded_of_finitelyBranching {State : Type u}
+    {ts : TransitionSystem State} (hfb : ts.FinitelyBranching)
+    (h : SNARefinedReturns ts .term) : ts.BoundedTerminating :=
+  (ts.terminating_iff_boundedTerminating_of_finitelyBranching hfb).mp
+    (lemma_final_termination h)
+
 /-- **Lemma 6 (`Lem:FinalNontermination`, `main.tex:1199-1207`)**: if Algorithm 5
 (`Alg:SNA_Refined`) returns `NONTERM`, then the original transition system `ts` is
 nonterminating. -/
@@ -561,7 +584,7 @@ theorem lemma_final_nontermination_unbounded {State : Type u} {ts : TransitionSy
   ts.unboundedNonterminating_of_nonterminating (lemma_final_nontermination h)
 
 /-- Literal operational semantics of Algorithm 5 (`main.tex:1090-1135`) using `blockTermLiteral`
-(line 571 `while i > 0`) and literal line 1122 (omitting `∃ x, φ x ∧ P.init x`). -/
+(line 571 `while i > 0`) and literal line 1122 (omitting `∃ x, φ x ∧ x ∈ P.init`). -/
 inductive SNARefinedExecLiteral {State : Type u} :
     List (SafetyProblem State) → List (State → State → Prop) → RefinedResult → Prop
   | unsafe_push {P : SafetyProblem State} {rest : List (SafetyProblem State)}
@@ -569,50 +592,53 @@ inductive SNARefinedExecLiteral {State : Type u} :
       {res : RefinedResult}
       (hbad : P.HasBadTrace n)
       (hsynth : TrInvGenStep P n trInv trInv' C)
-      (hnotC : ({ P with bad := fun x ↦ ¬ C x } : SafetyProblem State).HasBadTrace m)
+      (hnotC : ({ P with bad := { x | ¬ C x } } : SafetyProblem State).HasBadTrace m)
       (hnext : SNARefinedExecLiteral
-        ({ init := uncoveredSlice P C m, tr := P.tr, bad := C } :: blockTermLiteral P n :: rest)
+        ({ init := { x | uncoveredSlice P C m x }, tr := P.tr, bad := { x | C x } } ::
+          blockTermLiteral P n :: rest)
         trInv' res) :
       SNARefinedExecLiteral (P :: rest) trInv res
   | unsafe_term {P : SafetyProblem State} {trInv trInv' : List (State → State → Prop)}
       {C invC : State → Prop} {n : ℕ}
       (hbad : P.HasBadTrace n)
       (hsynth : TrInvGenStep P n trInv trInv' C)
-      (hsafeC : ({ P with bad := fun x ↦ ¬ C x } : SafetyProblem State).IsInductiveInvariant invC) :
+      (hsafeC :
+        ({ P with bad := { x | ¬ C x } } : SafetyProblem State).IsInductiveInvariant invC) :
       SNARefinedExecLiteral [P] trInv .term
   | unsafe_pop_continue {P Q : SafetyProblem State} {rest : List (SafetyProblem State)}
       {trInv trInv' : List (State → State → Prop)} {C invC : State → Prop} {n : ℕ}
       {res : RefinedResult}
       (hbad : P.HasBadTrace n)
       (hsynth : TrInvGenStep P n trInv trInv' C)
-      (hsafeC : ({ P with bad := fun x ↦ ¬ C x } : SafetyProblem State).IsInductiveInvariant invC)
+      (hsafeC :
+        ({ P with bad := { x | ¬ C x } } : SafetyProblem State).IsInductiveInvariant invC)
       (hnext : SNARefinedExecLiteral (Q :: rest) trInv' res) :
       SNARefinedExecLiteral (P :: Q :: rest) trInv res
   | safe_nonterm {P : SafetyProblem State} {rest : List (SafetyProblem State)}
       {trInv : List (State → State → Prop)} {φ : State → Prop}
       (hinv : P.IsInductiveInvariant φ)
-      (hstep : ∀ x, φ x → ∃ x', P.tr x x' ∧ φ x') :
+      (hstep : ∀ x, φ x → ∃ x', P.step x x' ∧ φ x') :
       SNARefinedExecLiteral (P :: rest) trInv .nonterm
   | safe_trivial_term {P : SafetyProblem State} {trInv : List (State → State → Prop)}
       {φ : State → Prop}
       (hinv : P.IsInductiveInvariant φ)
-      (hnotRec : ¬ ∀ x, φ x → ∃ x', P.tr x x' ∧ φ x')
-      (hunsat : ∀ x x', ¬ (P.init x ∧ P.tr x x')) :
+      (hnotRec : ¬ ∀ x, φ x → ∃ x', P.step x x' ∧ φ x')
+      (hunsat : ∀ x x', ¬ (x ∈ P.init ∧ P.step x x')) :
       SNARefinedExecLiteral [P] trInv .term
   | safe_trivial_continue {P Q : SafetyProblem State} {rest : List (SafetyProblem State)}
       {trInv : List (State → State → Prop)} {φ : State → Prop} {res : RefinedResult}
       (hinv : P.IsInductiveInvariant φ)
-      (hnotRec : ¬ ∀ x, φ x → ∃ x', P.tr x x' ∧ φ x')
-      (hunsat : ∀ x x', ¬ (P.init x ∧ P.tr x x'))
+      (hnotRec : ¬ ∀ x, φ x → ∃ x', P.step x x' ∧ φ x')
+      (hunsat : ∀ x x', ¬ (x ∈ P.init ∧ P.step x x'))
       (hnext : SNARefinedExecLiteral (Q :: rest) trInv res) :
       SNARefinedExecLiteral (P :: Q :: rest) trInv res
   | safe_refine_sink {P : SafetyProblem State} {rest : List (SafetyProblem State)}
       {trInv : List (State → State → Prop)} {φ : State → Prop} {res : RefinedResult}
       (hinv : P.IsInductiveInvariant φ)
-      (hnotRec : ¬ ∀ x, φ x → ∃ x', P.tr x x' ∧ φ x')
-      (hsat : ∃ x x', P.init x ∧ P.tr x x')
+      (hnotRec : ¬ ∀ x, φ x → ∃ x', P.step x x' ∧ φ x')
+      (hsat : ∃ x x', x ∈ P.init ∧ P.step x x')
       (hnext : SNARefinedExecLiteral
-        ({ P with bad := P.toTransitionSystem.sink } :: rest) trInv res) :
+        ({ P with bad := { s | P.toTransitionSystem.sink s } } :: rest) trInv res) :
       SNARefinedExecLiteral (P :: rest) trInv res
 
 /-- Literal Algorithm 5 (`Alg:SNA_Refined`) invoked on `[ts.toSinkSafetyProblem]` with

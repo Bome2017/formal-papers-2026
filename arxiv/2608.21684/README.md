@@ -55,7 +55,7 @@ During formalization, three intermediate statement/proof discrepancies were iden
 - **Source**: [`https://arxiv.org/abs/2608.21684v2`](https://arxiv.org/abs/2608.21684v2) (`arXiv:2608.21684v2`, submitted `2026-10-06`, updated `2026-10-08`; compiled source `main_3_.tex`; no DOI assigned).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: This formalization and the underlying preprint are provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications & Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2608_21684/` and `Papers/arxiv_2608_21684.lean`, together with `README.md`, are an AI-generated Lean 4 formalization adapted from `main_3_.tex`. Intermediate single-step invariants in Lemmas 3.2 and 4.2 were refined to restore soundness as recorded in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications & Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2608_21684/`, together with `README.md`, are an AI-generated Lean 4 formalization adapted from `main_3_.tex`. Intermediate single-step invariants in Lemmas 3.2 and 4.2 were refined to restore soundness as recorded in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ---
 
@@ -80,7 +80,6 @@ All paper declarations below are in `namespace Papers.arxiv_2608_21684`.
 | [`ForwardMap.lean`](Papers/arxiv_2608_21684/ForwardMap.lean) | Section 3 (Lemma 3.2, Theorem 3.3) | `lemma3_2_part4_counterexample`, `phiWitnessFirst`, `phiWitnessLast`, `lemma3_2`, `theorem3_3`, `backwardPsi_forwardPhi`, `forwardPhi_injOn` |
 | [`BackwardMap.lean`](Papers/arxiv_2608_21684/BackwardMap.lean) | Section 4 (Lemma 4.2, Theorem 4.3) | `lemma4_2_part4_counterexample`, `lemma4_2_proof_order_counterexample`, `rightmost4321First`, `rightmost4321Fourth`, `lemma4_2`, `theorem4_3`, `forwardPhi_backwardPsi`, `backwardPsi_injOn` |
 | [`MainTheorem.lean`](Papers/arxiv_2608_21684/MainTheorem.lean) | Section 5 (Corollary 5.1) | `unbalancedWilfEquiv`, `corollary5_1`, `isSetWilfEquivalent_source_target`, `isUnbalancedWilfEquivalent_source_target`, `unbalancedWilfEquiv_witness_six` |
-| [`../arxiv_2608_21684.lean`](Papers/arxiv_2608_21684/) | Umbrella export | Re-exports all five formalization modules |
 
 ---
 
@@ -89,5 +88,5 @@ All paper declarations below are in `namespace Papers.arxiv_2608_21684`.
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module 'Papers.arxiv_2608_21684'
+lake exe axioms --module Papers.arxiv_2608_21684.MainTheorem
 ```

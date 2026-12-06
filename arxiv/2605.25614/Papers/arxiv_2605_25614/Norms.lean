@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. S. T. Long, N. M. Nam, "On the Strong
-   Quasiconvexity of Norms and Distance Functions", arXiv:2605.25614,
+   Quasiconvexity of Norms and Distance Functions", arXiv:2605.25614v2,
    https://arxiv.org/abs/2605.25614. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,8 +18,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # The `σ`-Strong Quasiconvexity of Norm Functions
 
 This module formalizes Section 2 (The `σ`-strong quasiconvexity of norm functions) of V. S. T. Long
-and N. M. Nam, *On the Strong Quasiconvexity of Norms and Distance Functions* (`arXiv:2605.25614`),
-under standard Lean axioms.
+and N. M. Nam, *On the Strong Quasiconvexity of Norms and Distance Functions*
+(`arXiv:2605.25614v2`), under standard Lean axioms.
 
 It develops the one-dimensional and Euclidean midpoint-to-segment criteria for `σ`-quasiconvexity
 and `σ`-strong quasiconvexity, proves that `σ`-strong quasiconvexity of any norm on a convex subset
@@ -61,34 +61,30 @@ for some `σ > 0` if and only if `C` is bounded.
 
 ## Source correspondence
 
-Read against `Nam_Writing.tex` (Section 2,
-lines 161–484):
-* Lemma 2.1 (`\label{lem:1D-midpoint-strong}`, lines 167–216):
-  `strong_combo_Icc_zero_one_of_midpoint`.
-* Proposition 2.2 (`\label{pro:midpoint-to-lambda}`, lines 221–284):
-  `segment_combo_le_of_midpoint`, `isSigmaQuasiconvexOn_eight_mul_of_midpoint`,
+Read against `LN-Strong_quasiconvexity-260828_to_Arxiv.tex` (Section 2, lines 161–484):
+* Lemma 2.1 (lines 167–216): `strong_combo_Icc_zero_one_of_midpoint`.
+* Proposition 2.2 (lines 221–284): `segment_combo_le_of_midpoint`,
+  `isSigmaQuasiconvexOn_eight_mul_of_midpoint`,
   `isSigmaStronglyQuasiconvexOn_eight_mul_of_midpoint`,
   `not_isSigmaStronglyQuasiconvexOn_const_zero_closedBall_finTwo`.
-* Lemma 2.3 (`\label{lem:1Dbounded}`, lines 292–378):
-  `isBounded_interval_of_isSigmaStronglyQuasiconvexOn_line`.
-* Lemma 2.4 (`\label{lem:ray-in-omega}`, lines 382–395): `ray_subset_of_seq_tendsto`.
-* Theorem 2.5 (`\label{thm:Omega}`, lines 399–469):
-  `isBounded_of_isSigmaStronglyQuasiconvexOn_seminorm`.
-* Corollary 2.6 (`\label{ref:Omega}`, lines 473–483): `two_point_rpow_strong_convex`,
+* Lemma 2.3 (lines 292–378): `isBounded_interval_of_isSigmaStronglyQuasiconvexOn_line`.
+* Lemma 2.4 (lines 382–395): `ray_subset_of_seq_tendsto`.
+* Theorem 2.5 (lines 399–469): `isBounded_of_isSigmaStronglyQuasiconvexOn_seminorm`.
+* Corollary 2.6 (lines 473–483): `two_point_rpow_strong_convex`,
   `lpNorm_sq_midpoint_add_le`, `lpNorm_sq_midpoint_le`,
   `exists_isSigmaStronglyQuasiconvexOn_lpNorm_of_isBounded`,
   `exists_isSigmaStronglyQuasiconvexOn_lpNorm_iff_isBounded`.
 
 ## Formalization Notes
 
-In Proposition 2.2 (`\label{pro:midpoint-to-lambda}`, `arXiv:2605.25614`, lines 221–232), the
-hypothesis allows `μ ≥ 0` while the conclusion asserts that `f` is `σ`-strongly quasiconvex on `C`
-with `σ = 8μ`. Under Definition 1.1 (`\label{defquasiconvex}`, lines 119–125), `σ`-quasiconvexity
-permits `σ ≥ 0`, whereas `σ`-strong quasiconvexity requires `σ > 0`. At the boundary value `μ = 0`,
-`σ = 8μ = 0`, so the proof yields `0`-quasiconvexity rather than `σ`-strong quasiconvexity; for
-instance, the constant zero function on the closed Euclidean unit ball in `ℝ²` satisfies the
-midpoint inequality with `μ = 0` (`not_isSigmaStronglyQuasiconvexOn_const_zero_closedBall_finTwo`)
-yet is not `σ`-strongly quasiconvex for any `σ`. Both sharp statements are formalized here:
+In Proposition 2.2 (`arXiv:2605.25614v2`, lines 221–232), the hypothesis allows `μ ≥ 0` while the
+conclusion asserts that `f` is `σ`-strongly quasiconvex on `C` with `σ = 8μ`. Under Definition 1.1
+(lines 119–125), `σ`-quasiconvexity permits `σ ≥ 0`, whereas `σ`-strong quasiconvexity requires
+`σ > 0`. At the boundary value `μ = 0`, `σ = 8μ = 0`, so the proof yields `0`-quasiconvexity
+rather than `σ`-strong quasiconvexity; for instance, the constant zero function on the closed
+Euclidean unit ball in `ℝ²` satisfies the midpoint inequality with `μ = 0`
+(`not_isSigmaStronglyQuasiconvexOn_const_zero_closedBall_finTwo`) yet is not `σ`-strongly
+quasiconvex for any `σ`. Both sharp statements are formalized here:
 `isSigmaQuasiconvexOn_eight_mul_of_midpoint` for `0 ≤ μ` and
 `isSigmaStronglyQuasiconvexOn_eight_mul_of_midpoint` for `0 < μ`.
 -/

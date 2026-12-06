@@ -40,7 +40,7 @@ and 4):
 - Lemma 2.1.4 (`strength`): `PiCalculus.structCong_step_left`, `PiCalculus.structCong_step_right`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_12652.PiCalculus
 

@@ -55,12 +55,10 @@ upstream two-point numerical flux predicates from
 
 ## Source correspondence
 
-- `shortened_sections/differential.tex`: `\label{eq:cl}`, Definition
-  (Secondary structures, lines 67-69),
-  `\label{eq:solvacond}`.
-- `shortened_sections/discrete.tex`: `\label{eq:disc}`, `\label{def:tadmor}` /
-  `\label{eq:tadcond}`, `\label{def:discnull}` /
-  `\label{eq:weaknullcons}`, `\label{def:gentad}` / `\label{eq:gentadcond}`.
+- `shortened_sections/differential.tex`: Eq. (1) (line 6), Definition 1
+  (Secondary structures, lines 67–69), Eq. (12) (line 115).
+- `shortened_sections/discrete.tex`: Eq. (13) (line 6), Definition 2 / Eq. (19) (lines 48–56),
+  Definition 3 / Eq. (27) (lines 124–132), Definition 4 / Eq. (28) (lines 135–143).
 -/
 
 public section
@@ -291,8 +289,7 @@ def SecondaryStructure.IsConservative {d n : ℕ} {U : Set (EuclideanSpace ℝ (
 theorem SecondaryStructure.isConservative_iff {d n : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))}
     {f : Fin d → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     (S : SecondaryStructure U f) :
-    S.IsConservative ↔ ∀ i : Fin d, ∀ u ∈ U, S.Gq i u = 0 ∧ S.cq i u = 0 := by
-  rfl
+    S.IsConservative ↔ ∀ i : Fin d, ∀ u ∈ U, S.Gq i u = 0 ∧ S.cq i u = 0 := by rfl
 
 /-- Generalized dual compatibility condition
 `Dψ_q^i(u) δu - ⟨f^i(u), D(∇q)(u) δu⟩ = c_q^i(u) DG_q^i(u) δu` on `U`. -/
@@ -469,8 +466,7 @@ theorem satisfiesTadmorCondition_iff {d n : ℕ} (U : Set (EuclideanSpace ℝ (F
       IsSymmetricFlux U fh ∧ IsConsistentFlux U (f j) fh ∧
         ∀ u ∈ U, ∀ v ∈ U,
           jump (entropyFluxPotential E.s f E.F j) u v =
-            ⟪fh u v, jump (gradient E.s) u v⟫_ℝ := by
-  rfl
+            ⟪fh u v, jump (gradient E.s) u v⟫_ℝ := by rfl
 
 /-- Semi-discrete local entropy conservation law at cell `I` and time `t`:
 `ds_I/dt + ∑_j (1 / Δx_j) (F_{s,h}^j(u_I, u_{I+1_j}) - F_{s,h}^j(u_{I-1_j}, u_I)) = 0`. -/
@@ -566,8 +562,7 @@ theorem satisfiesGeneralizedTadmor_iff {d n : ℕ} (U : Set (EuclideanSpace ℝ 
           (S.cq j) (S.Gq j) W ∧
         ∀ u ∈ U, ∀ v ∈ U,
           jump (fluxResidual S.q f S.Fq j) u v - ⟪fh u v, jump (gradient S.q) u v⟫_ℝ =
-            W u v := by
-  rfl
+            W u v := by rfl
 
 /-- Semi-discrete secondary balance law at cell `I` and time `t`:
 `dq_I/dt + ∑_j (1 / Δx_j) (F_{q,h}^j(u_I, u_{I+1_j}) - F_{q,h}^j(u_{I-1_j}, u_I)) +

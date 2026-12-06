@@ -60,17 +60,16 @@ Euclidean and dual planes:
 
 ## Source correspondence
 
-- `dualstationary.tex`: Section 1 (lines 91–109, Eq. `\eqref{endu}`,
-  Definition 1.1), Section 2 (lines 134–179, 195, 205–216, Eqs. `\eqref{endu1}`,
-  `\eqref{eq:firstvar-split}`, `\eqref{eqsplit}`, `\eqref{y11}`, `\eqref{y12}`, `\eqref{y13}`),
-  and Section 3 (lines 397–401, Eq. `\eqref{cpsi}`, and the `⇐` direction of Theorem 3.2).
+- `dualstationary.tex`: Section 1 (lines 91–109, Eq. (1),
+  Definition 1.1), Section 2 (lines 134–179, 195, 205–216, Eqs. (3), (4), (5), (8), (9), (10)),
+  and Section 3 (lines 397–401, Eq. (17), and the `⇐` direction of Theorem 3.2).
 
 ## Formalization Notes
 
 None recorded in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_02107
 
@@ -88,10 +87,10 @@ def openHalfPlane (u : EuclideanSpace ℝ (Fin 2)) : Set (EuclideanSpace ℝ (Fi
   {p | 0 < ⟪p, u⟫_ℝ}
 
 theorem openHalfPlane_def (u : EuclideanSpace ℝ (Fin 2)) :
-    openHalfPlane u = {p | 0 < ⟪p, u⟫_ℝ} := rfl
+    openHalfPlane u = {p | 0 < ⟪p, u⟫_ℝ} := by rfl
 
 @[simp, grind =] theorem mem_openHalfPlane_iff (u p : EuclideanSpace ℝ (Fin 2)) :
-    p ∈ openHalfPlane u ↔ 0 < ⟪p, u⟫_ℝ := Iff.rfl
+    p ∈ openHalfPlane u ↔ 0 < ⟪p, u⟫_ℝ := by rfl
 
 theorem isOpen_openHalfPlane (u : EuclideanSpace ℝ (Fin 2)) : IsOpen (openHalfPlane u) :=
   isOpen_lt continuous_const (continuous_id.inner continuous_const)
@@ -107,7 +106,8 @@ noncomputable def dualAlphaEnergy (u : DualPlane) (α a b : ℝ) (γ : ℝ → D
 
 theorem dualAlphaEnergy_def (u : DualPlane) (α a b : ℝ) (γ : ℝ → DualPlane) :
     dualAlphaEnergy u α a b γ =
-      ∫ t in a..b, dualRpow (dualInner u (γ t)) α * dualNorm (derivWithin γ (Set.Icc a b) t) := rfl
+      ∫ t in a..b, dualRpow (dualInner u (γ t)) α * dualNorm (derivWithin γ (Set.Icc a b) t) := by
+  rfl
 
 /-- The Euclidean potential $\alpha$-energy functional
 $\mathcal{E}_0[\psi] = \int_a^b \langle \vec{u}, \psi(t) \rangle^\alpha |\psi'(t)|\,dt$. -/
@@ -118,7 +118,7 @@ noncomputable def realAlphaEnergy (u : EuclideanSpace ℝ (Fin 2)) (α a b : ℝ
 theorem realAlphaEnergy_def (u : EuclideanSpace ℝ (Fin 2)) (α a b : ℝ)
     (ψ : ℝ → EuclideanSpace ℝ (Fin 2)) :
     realAlphaEnergy u α a b ψ =
-      ∫ t in a..b, ⟪u, ψ t⟫_ℝ ^ α * ‖derivWithin ψ (Set.Icc a b) t‖ := rfl
+      ∫ t in a..b, ⟪u, ψ t⟫_ℝ ^ α * ‖derivWithin ψ (Set.Icc a b) t‖ := by rfl
 
 /-- The dual energy component
 $\mathcal{E}_1[\psi, \phi] = \alpha \int_a^b (\langle \vec{u}, \phi(t) \rangle +
@@ -132,7 +132,7 @@ theorem dualAlphaEnergyPart_def (u : DualPlane) (α a b : ℝ)
     (ψ ϕ : ℝ → EuclideanSpace ℝ (Fin 2)) :
     dualAlphaEnergyPart u α a b ψ ϕ = α * ∫ t in a..b,
       (⟪realPart u, ϕ t⟫_ℝ + ⟪dualPart u, ψ t⟫_ℝ) *
-        ⟪realPart u, ψ t⟫_ℝ ^ (α - 1) * ‖derivWithin ψ (Set.Icc a b) t‖ := rfl
+        ⟪realPart u, ψ t⟫_ℝ ^ (α - 1) * ‖derivWithin ψ (Set.Icc a b) t‖ := by rfl
 
 @[simp, grind =] theorem dualAlphaEnergyPart_zero_alpha (u : DualPlane) (a b : ℝ)
     (ψ ϕ : ℝ → EuclideanSpace ℝ (Fin 2)) : dualAlphaEnergyPart u 0 a b ψ ϕ = 0 := by
@@ -256,7 +256,8 @@ theorem IsSmoothAdmissibleVariationOn.isSmoothRealVariationOn_realPart {a b : �
     IsSmoothRealVariationOn a b (fun t ↦ realPart (γ t)) (fun ρ t ↦ realPart (Γ ρ t)) := by
   rcases hΓ with ⟨h0, δ, hδ, hsmooth, hprop⟩
   refine ⟨fun t ht ↦ congrArg realPart (h0 t ht), δ, hδ,
-    (realPartCLM 2).contDiff.comp_contDiffOn hsmooth, fun ρ hρ ↦ ?_⟩
+    ((realPartCLM 2).contDiff.comp_contDiffOn hsmooth).congr
+      (fun ⟨_, _⟩ _ ↦ by simp [realPartCLM_apply]), fun ρ hρ ↦ ?_⟩
   rcases hprop ρ hρ with ⟨ha, hb, hadm⟩
   exact ⟨congrArg realPart ha, congrArg realPart hb, hadm.isRealRegularCurveOn_realPart⟩
 
@@ -318,7 +319,8 @@ theorem IsSmoothAdmissibleVariationOn.exists_mem_openHalfPlane {a b : ℝ} (hab 
   obtain ⟨δ, hδ, hsm, hpr⟩ := hΓ.2
   obtain ⟨δ', hδ', hle, hmem⟩ := exists_mem_openHalfPlane_of_contDiffOn hab hδ
     (Ψ := fun ρ t ↦ realPart (Γ ρ t)) (fun t ht ↦ congrArg realPart (hΓ.1 t ht))
-    ((realPartCLM 2).contDiff.comp_contDiffOn hsm) hpos
+    (((realPartCLM 2).contDiff.comp_contDiffOn hsm).congr
+      (fun ⟨_, _⟩ _ ↦ by simp [realPartCLM_apply])) hpos
   exact ⟨δ', hδ', hsm.mono (prod_mono (Ioo_subset_Ioo (neg_le_neg hle) hle) Subset.rfl),
     fun ρ hρ ↦ hpr ρ (Ioo_subset_Ioo (neg_le_neg hle) hle hρ), hmem⟩
 
@@ -335,7 +337,7 @@ theorem isRealAlphaCatenaryOn_iff (u : EuclideanSpace ℝ (Fin 2)) (α a b : ℝ
     (ψ : ℝ → EuclideanSpace ℝ (Fin 2)) : IsRealAlphaCatenaryOn u α a b ψ ↔
       IsRealRegularCurveOn a b ψ ∧ (∀ t ∈ Set.Icc a b, ψ t ∈ openHalfPlane u) ∧
         ∀ Ψ : ℝ → ℝ → EuclideanSpace ℝ (Fin 2), IsSmoothRealVariationOn a b ψ Ψ →
-          HasDerivAt (fun ρ ↦ realAlphaEnergy u α a b (Ψ ρ)) 0 0 := Iff.rfl
+          HasDerivAt (fun ρ ↦ realAlphaEnergy u α a b (Ψ ρ)) 0 0 := by rfl
 
 /-- An admissible dual curve $\gamma : [a, b] \to \mathbb{D}^2$ with real part in
 $\mathbb{R}^2_+(\mathrm{Re}(\mathbf{u}))$ is a dual $\alpha$-catenary if it is a stationary point
@@ -349,14 +351,14 @@ theorem isDualAlphaCatenaryOn_iff (u : DualPlane) (α a b : ℝ) (γ : ℝ → D
     IsDualAlphaCatenaryOn u α a b γ ↔ IsAdmissibleCurveOn a b γ ∧
       (∀ t ∈ Set.Icc a b, realPart (γ t) ∈ openHalfPlane (realPart u)) ∧
       ∀ Γ : ℝ → ℝ → DualPlane, IsSmoothAdmissibleVariationOn a b γ Γ →
-        HasDerivAt (fun ρ ↦ dualAlphaEnergy u α a b (Γ ρ)) 0 0 := Iff.rfl
+        HasDerivAt (fun ρ ↦ dualAlphaEnergy u α a b (Γ ρ)) 0 0 := by rfl
 
 /-- A dual catenary ($\alpha = 1$) on $[a, b]$ in direction $\mathbf{u}$. -/
 def IsDualCatenaryOn (u : DualPlane) (a b : ℝ) (γ : ℝ → DualPlane) : Prop :=
   IsDualAlphaCatenaryOn u 1 a b γ
 
 theorem isDualCatenaryOn_iff (u : DualPlane) (a b : ℝ) (γ : ℝ → DualPlane) :
-    IsDualCatenaryOn u a b γ ↔ IsDualAlphaCatenaryOn u 1 a b γ := Iff.rfl
+    IsDualCatenaryOn u a b γ ↔ IsDualAlphaCatenaryOn u 1 a b γ := by rfl
 
 /-- Splitting of the first variation $\mathcal{E}'[\gamma] = \mathcal{E}_0'[\psi] +
 \varepsilon\,\mathcal{E}_1'[\psi, \phi]$ along a smooth admissible variation. -/
@@ -783,7 +785,7 @@ theorem isRealAlphaCatenaryOn_iff_curvature {u : EuclideanSpace ℝ (Fin 2)} {α
     let Ψ : ℝ → ℝ → EuclideanSpace ℝ (Fin 2) := fun ρ t ↦ ψ t + ρ • η t
     have hΨ : IsSmoothRealVariationOn a b ψ Ψ := by
       refine ⟨fun t _ ↦ by simp [Ψ], δ, hδ, ?_, fun ρ hρ ↦ ⟨by simp [Ψ, η, q], by simp [Ψ, η, q],
-        hψ.contDiffOn.add (hη_smooth.const_smul ρ), fun t ht ↦ ?_⟩⟩
+        isRealRegularCurveOn_iff.mpr ⟨hψ.contDiffOn.add (hη_smooth.const_smul ρ), fun t ht ↦ ?_⟩⟩⟩
       · have hsnd : MapsTo Prod.snd (Ioo (-δ) δ ×ˢ Icc a b) (Icc a b) := fun _ hp ↦ hp.2
         exact (hψ.contDiffOn.comp contDiffOn_snd hsnd).add
           (contDiffOn_fst.smul (hη_smooth.comp contDiffOn_snd hsnd))
@@ -1063,7 +1065,8 @@ theorem hasDerivAt_dualAlphaEnergy_variation {u : DualPlane} {α a b : ℝ} (hab
   let S' := Ioo (-δ') δ' ×ˢ Icc a b
   let Γ_real : ℝ → ℝ → EuclideanSpace ℝ (Fin 2) := fun ρ t ↦ realPart (Γ ρ t)
   have hΓ_real_smooth : ContDiffOn ℝ ∞ (Function.uncurry Γ_real) S' :=
-    (realPartCLM 2).contDiff.comp_contDiffOn hsmooth'
+    ((realPartCLM 2).contDiff.comp_contDiffOn hsmooth').congr
+      (fun ⟨_, _⟩ _ ↦ by simp [Γ_real, realPartCLM_apply])
   have hnorm_smooth : ContDiffOn ℝ ∞
       (fun p : ℝ × ℝ ↦ ‖derivWithin (Γ_real p.1) (Icc a b) p.2‖) S' :=
     (contDiffOn_derivWithin_param hab hΓ_real_smooth).norm ℝ

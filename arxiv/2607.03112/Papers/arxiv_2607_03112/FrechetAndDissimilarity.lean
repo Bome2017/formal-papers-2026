@@ -29,10 +29,10 @@ import Mathlib.Topology.Order.IntermediateValue
 This module formalizes the main dimension-reduction results of Ebbens, Lu, and Munteanu
 (*Dimension Reduction for Curves: Simplified and Generalized*, arXiv:2607.03112):
 
-- **Proposition 3.1** (`dimRed_continuousFrechet`, Section 3.1 `main.tex:295-301`): random
+- **Proposition 4** (`dimRed_continuousFrechet`, Section 3.1 `main.tex:295-301`): random
   projection preserving the continuous Fréchet distance between `n` polygonal curves of
   complexity `m` up to `(1 ± ε)` with probability at least `1 - δ` in target dimension
-  `O(ε⁻² log(mn / δ))`, proved via the `4`-sparse subspace embedding (`Theorem 2.2`).
+  `O(ε⁻² log(mn / δ))`, proved via the `4`-sparse subspace embedding (`Theorem 3`).
 - **Theorem 1** (`dimRed_surfaces_eLpNorm` and `dimRed_surfaces_integral`, Sections 1.1 & 4.1
   `main.tex:157-167, 357-405`): random projection
   preserving the generalized dissimilarity measure
@@ -57,7 +57,7 @@ This module formalizes the main dimension-reduction results of Ebbens, Lu, and M
 
 ## Main results
 
-* `Papers.arxiv_2607_03112.dimRed_continuousFrechet`: Proposition 3.1 (`main.tex:295-301`).
+* `Papers.arxiv_2607_03112.dimRed_continuousFrechet`: Proposition 4 (`main.tex:295-301`).
 * `Papers.arxiv_2607_03112.dimRed_surfaces_pointwise`: core `(1 ± ε)` pointwise distance
   preservation for `n` `γ`-dimensional piecewise linear surfaces with `m` pieces.
 * `Papers.arxiv_2607_03112.dimRed_surfaces_eLpNorm`: Theorem 1
@@ -78,6 +78,7 @@ namespace Papers.arxiv_2607_03112
 
 /-- A continuous, non-decreasing surjection `α : [0, 1] → [0, 1]` (characterized by
 `Continuous α ∧ Monotone α ∧ α 0 = 0 ∧ α 1 = 1`). -/
+@[nolint defsWithUnderscore]
 def IsReparam (α : unitInterval → unitInterval) : Prop :=
   Continuous α ∧ Monotone α ∧ α 0 = 0 ∧ α 1 = 1
 
@@ -112,6 +113,7 @@ theorem isReparam_iff_surjective {α : unitInterval → unitInterval} :
 
 /-- The **continuous Fréchet distance** between two curves `σ, τ : [0, 1] → ℝ^d`:
 `d_cF(σ, τ) = inf_{(α, β)} max_{r ∈ [0, 1]} ‖σ(α(r)) - τ(β(r))‖₂` (`main.tex:256, 300`). -/
+@[nolint defsWithUnderscore]
 noncomputable def continuousFrechetDist {d : ℕ}
     (σ τ : unitInterval → EuclideanSpace ℝ (Fin d)) : ℝ :=
   ⨅ p : {p : (unitInterval → unitInterval) × (unitInterval → unitInterval) //
@@ -214,9 +216,9 @@ theorem continuousFrechetDist_approx_of_pointwise {d t : ℕ}
     rw [div_le_iff₀' hpos]
     exact (ciInf_le hBddMf p).trans (hpoint p).2
 
-/-! ### Proposition 3.1 (`main.tex:295-301`): Dimension reduction for continuous Fréchet distance -/
+/-! ### Proposition 4 (`main.tex:295-301`): Dimension reduction for continuous Fréchet distance -/
 
-/-- **Proposition 3.1 (Dimension reduction for continuous Fréchet distance, `main.tex:295-301`)**:
+/-- **Proposition 4 (Dimension reduction for continuous Fréchet distance, `main.tex:295-301`)**:
 There exists a universal constant `C > 0` such that for all `d, n, m : ℕ` (`1 ≤ m`), `ε ∈ (0, 1]`,
 `δ ∈ (0, 1]`, there exist a target dimension `t ≤ C ε⁻² log(mn / δ)` and an oblivious distribution
 `D` over linear maps `f : ℝ^d →ₗ[ℝ] ℝ^t` such that for any `n` polygonal curves
@@ -331,6 +333,7 @@ theorem dimRed_continuousFrechet :
 /-! ### Generalized surface dissimilarity measures (`L^q(μ)` and Bochner integral) -/
 
 /-- A pair of reparameterizations / traversals `(α, β)` on the `γ`-cube `[0, 1]^γ`. -/
+@[nolint defsWithUnderscore]
 abbrev SurfaceTraversal (γ : ℕ) :=
   ((Fin γ → unitInterval) → (Fin γ → unitInterval)) ×
   ((Fin γ → unitInterval) → (Fin γ → unitInterval))
@@ -339,6 +342,7 @@ abbrev SurfaceTraversal (γ : ℕ) :=
 `σ, τ : [0, 1]^γ → ℝ^d` over an admissible traversal family `T` (`main.tex:165, 254`), expressed
 in `ℝ≥0∞` via `MeasureTheory.eLpNorm'` (`0 < q < ∞`) and `MeasureTheory.eLpNormEssSup` (`q = ∞`)
 to cover uniformly all `q ∈ (0, ∞]` and all measures `μ` (continuous or counting). -/
+@[nolint defsWithUnderscore]
 noncomputable def surfaceLpDist {d γ : ℕ}
     (μ : Measure (Fin γ → unitInterval)) (q : ℝ≥0∞)
     (T : Set (SurfaceTraversal γ))
@@ -350,6 +354,7 @@ noncomputable def surfaceLpDist {d γ : ℕ}
 
 /-- The literal `ℝ`-valued Bochner-integral dissimilarity measure for finite `q ∈ (0, ∞)`:
 `d(σ, τ) = inf_{(α, β) ∈ T} (∫_{[0,1]^γ} ‖σ(α(r)) - τ(β(r))‖₂^q dμ(r))^{1/q}` (`main.tex:165`). -/
+@[nolint defsWithUnderscore]
 noncomputable def surfaceIntegralDist {d γ : ℕ}
     (μ : Measure (Fin γ → unitInterval)) (q : ℝ)
     (T : Set (SurfaceTraversal γ))
@@ -825,7 +830,7 @@ theorem dimRed_surfaces_pointwise :
       have hpres := hf ⟨⟨(i, j), hij⟩, a, b⟩ ((σ i).toFun r - (σ j).toFun s) hmem
       rwa [map_sub] at hpres
 
-/-- **Theorem 1 (`\label{thm:dimredsurfaces}`, `eLpNorm` form, `main.tex:157-167, 357-405`)**:
+/-- **Theorem 1 (`eLpNorm` form, Sections 1.1 & 4.1, `main.tex:157-167, 357-405`)**:
 There exists a universal constant `C > 0` such that for all `d, γ, n, m : ℕ` (`1 ≤ m`),
 `ε ∈ (0, 1]`, `δ ∈ (0, 1]`, there exist a target dimension `t ≤ C ε⁻² (γ + log(mn / δ))` and
 an oblivious distribution `D` over linear maps `f : ℝ^d →ₗ[ℝ] ℝ^t` such that for any `n`
@@ -856,7 +861,7 @@ theorem dimRed_surfaces_eLpNorm :
   simpa only [PiecewiseLinearSurface.map_toFun_eq_comp] using
     surfaceLpDist_approx_of_pointwise μ q T f hε0.le hε1 (hf i j hij)
 
-/-- **Theorem 1 (`\label{thm:dimredsurfaces}`, Bochner-integral form, `main.tex:157-167`)**:
+/-- **Theorem 1 (Bochner-integral form, Sections 1.1 & 4.1, `main.tex:157-167`)**:
 Literal `ℝ`-valued form of Theorem 1 for finite `q > 0`, nonempty admissible traversal set `T`,
 and integrable traversal pairs. -/
 theorem dimRed_surfaces_integral :

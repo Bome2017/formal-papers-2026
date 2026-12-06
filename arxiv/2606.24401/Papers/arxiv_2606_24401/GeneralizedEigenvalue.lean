@@ -40,6 +40,8 @@ axioms.
   `Papers.«arxiv-2606.24401».gevpJ2Square`,
   `Papers.«arxiv-2606.24401».gevp_boundary_augmented_square_pencil`,
   `Papers.«arxiv-2606.24401».gevp_boundary_augmented_square_pencil_boundState`,
+  `Papers.«arxiv-2606.24401».gevp_boundary_augmented_square_pencil_of_lt_sub_half_ne`,
+  `Papers.«arxiv-2606.24401».gevp_boundary_augmented_square_pencil_morseBoundCount`,
   `Papers.«arxiv-2606.24401».gevp_boundary_augmented_square_pencil_of_ne_zero`.
 * Boundary-denominator vanishing and square-truncation obstruction theorems:
   `Papers.«arxiv-2606.24401».erratum_gevp_denominator_vanishes_zero`,
@@ -464,6 +466,7 @@ theorem gevp_boundary_zero (g p : ℂ) (hp : -Complex.I * p - g + 3 / 2 ≠ 0) :
 
 /-- Rectangular $N \times (N + 1)$ left pencil matrix $J_1^{\mathrm{rect}}$ for the Morse
 rational GEVP, with the sharp $n = 0$ boundary row and cleared-denominator interior rows. -/
+@[nolint defsWithUnderscore]
 def gevpJ1Rect (g : ℂ) (N : ℕ) : Matrix (Fin N) (Fin (N + 1)) ℂ :=
   fun i j ↦
     if i.val = 0 then
@@ -505,6 +508,7 @@ theorem gevpJ1Rect_eq_zero_of_tridiag (g : ℂ) {N : ℕ} {i : Fin N} {j : Fin (
 
 /-- Rectangular $N \times (N + 1)$ right pencil matrix $J_2^{\mathrm{rect}}$ for the Morse
 rational GEVP, with the sharp $n = 0$ boundary row and cleared-denominator interior rows. -/
+@[nolint defsWithUnderscore]
 def gevpJ2Rect (g : ℂ) (N : ℕ) : Matrix (Fin N) (Fin (N + 1)) ℂ :=
   fun i j ↦
     if i.val = 0 then
@@ -679,6 +683,7 @@ theorem gevp_rect_pencil_of_ne_zero (g : ℝ) (N : ℕ) {p : ℝ} (hp : p ≠ 0)
 
 /-- Square $(N + 1) \times (N + 1)$ boundary-augmented left pencil matrix
 $J_1^{\mathrm{sq}}$ for the Morse rational GEVP. -/
+@[nolint defsWithUnderscore]
 def gevpJ1Square (g : ℂ) (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=
   fun i j ↦
     if i.val = 0 ∧ 0 < N then
@@ -720,6 +725,7 @@ theorem gevpJ1Square_eq_zero_of_tridiag (g : ℂ) {N : ℕ} {i j : Fin (N + 1)}
 
 /-- Square $(N + 1) \times (N + 1)$ boundary-augmented right pencil matrix
 $J_2^{\mathrm{sq}}$ for the Morse rational GEVP. -/
+@[nolint defsWithUnderscore]
 def gevpJ2Square (g : ℂ) (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℂ :=
   fun i j ↦
     if i.val = 0 ∧ 0 < N then
@@ -852,6 +858,55 @@ theorem gevp_boundary_augmented_square_pencil_boundState {g : ℝ} {N : ℕ} (p 
         else 0 :=
   gevp_boundary_augmented_square_pencil (g : ℂ) N (p : ℂ)
     (poles_ne_zero_of_lt_sub_half (by push_cast; exact hN) p)
+
+private lemma poles_ne_zero_of_lt_sub_half_of_ne {g : ℝ} {N : ℕ}
+    (hN : (N : ℝ) < g - 1 / 2) (hN1 : g - 1 / 2 ≠ (N : ℝ) + 1) (p : ℝ) :
+    ∀ j < N + 1, -Complex.I * (p : ℂ) - (g : ℂ) + 3 / 2 + (j : ℂ) ≠ 0 := by
+  intro j hj h0
+  have hre := congrArg Complex.re h0
+  have h32 : Complex.re (3 / 2 : ℂ) = 3 / 2 := by norm_num
+  simp only [Complex.add_re, Complex.sub_re, Complex.neg_re, Complex.mul_re, Complex.I_re,
+    Complex.ofReal_re, Complex.ofReal_im, zero_mul, mul_zero, sub_zero, neg_zero, h32,
+    Complex.natCast_re, zero_sub, Complex.zero_re] at hre
+  rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hjN | rfl
+  · have hj1 : (j : ℝ) + 1 ≤ N := by exact_mod_cast hjN
+    linarith
+  · exact hN1 (by linarith)
+
+/-- Sharp bound-state specialization of the boundary-augmented square pencil: whenever
+$N < g - 1/2$ and $g - 1/2 \ne N + 1$ (in particular at the bound-state cutoff
+$N = \lfloor g - 1/2 \rfloor$ when $g - 1/2 \notin \mathbb{N}$), all poles of $R_0,\dots,R_{N+1}$
+on $\mathbb{R}$ are avoided automatically. -/
+theorem gevp_boundary_augmented_square_pencil_of_lt_sub_half_ne {g : ℝ} {N : ℕ} (p : ℝ)
+    (hN : (N : ℝ) < g - 1 / 2) (hN1 : g - 1 / 2 ≠ (N : ℝ) + 1) :
+    (gevpJ1Square (g : ℂ) N + (Complex.I * (p : ℂ)) • gevpJ2Square (g : ℂ) N) *ᵥ
+        (fun k : Fin (N + 1) ↦ morseRationalR (g : ℂ) k (p : ℂ)) =
+      fun i : Fin (N + 1) ↦
+        if i = Fin.last N then
+          -(gevpEta1Tilde (g : ℂ) N + Complex.I * (p : ℂ) * gevpXi1Tilde (g : ℂ) N) *
+            morseRationalR (g : ℂ) (N + 1) (p : ℂ)
+        else 0 :=
+  gevp_boundary_augmented_square_pencil (g : ℂ) N (p : ℂ)
+    (poles_ne_zero_of_lt_sub_half_of_ne hN hN1 p)
+
+/-- Bound-state cutoff specialization of the boundary-augmented square pencil at
+$N = \lfloor g - 1/2 \rfloor$ for every $p \in \mathbb{R}$ (including $p = 0$) whenever
+$N < g - 1/2$ (i.e., $g - 1/2 \notin \mathbb{N}$). -/
+theorem gevp_boundary_augmented_square_pencil_morseBoundCount {g : ℝ} (p : ℝ)
+    (hN : (morseBoundCount g : ℝ) < g - 1 / 2) :
+    (gevpJ1Square (g : ℂ) (morseBoundCount g) +
+        (Complex.I * (p : ℂ)) • gevpJ2Square (g : ℂ) (morseBoundCount g)) *ᵥ
+        (fun k : Fin (morseBoundCount g + 1) ↦ morseRationalR (g : ℂ) k (p : ℂ)) =
+      fun i : Fin (morseBoundCount g + 1) ↦
+        if i = Fin.last (morseBoundCount g) then
+          -(gevpEta1Tilde (g : ℂ) (morseBoundCount g) +
+              Complex.I * (p : ℂ) * gevpXi1Tilde (g : ℂ) (morseBoundCount g)) *
+            morseRationalR (g : ℂ) (morseBoundCount g + 1) (p : ℂ)
+        else 0 := by
+  have h0 : (0 : ℝ) ≤ (morseBoundCount g : ℝ) := Nat.cast_nonneg _
+  have hg : 1 / 2 ≤ g := by linarith
+  exact gevp_boundary_augmented_square_pencil_of_lt_sub_half_ne p hN
+    (sub_half_lt_morseBoundCount_add_one hg).ne
 
 /-- Real-momentum specialization of the boundary-augmented square pencil away from $p = 0$. -/
 theorem gevp_boundary_augmented_square_pencil_of_ne_zero (g : ℝ) (N : ℕ) {p : ℝ}

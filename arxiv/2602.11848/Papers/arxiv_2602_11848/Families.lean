@@ -17,12 +17,13 @@ public import Papers.arxiv_2602_11848.Defs
 
 Formalizes Sections 1 and 2 of Pelle Brooke Borgeke, *PBNF-transform as a formulation of
 Propositional Calculus, II* (`arXiv:2602.11848v1`): the 16-operator enumeration over `ZMod 2`
-(`card_binaryBoolOps`), Boolean polynomial ring $\mathcal{B}_2$ identities, truth-vector and
-$2 \times 2$ truth-matrix equivalences and symmetries, multilinear polynomial bijections for the
-four Polynomial Boolean Normal Form (PBNF) transform families $\mathcal{H}^*$, $\mathcal{H}'$,
-$\mathcal{H}''$, and $\mathcal{H}^{**}$, unique quadratic normal forms, normal-family evaluations
-for all 16 operators, Boolean algebra laws (Lemma 2.1), and connective elimination identities
-(Example 2.2).
+(`card_binaryBoolOps`), Boolean polynomial ring $\mathcal{B}_2$ identities
+(`two_mul_boolPoly_eq_zero`, `sub_one_eq_add_one_boolPoly`, `neg_eq_self_boolPoly`),
+truth-vector and $2 \times 2$ truth-matrix equivalences and symmetries, multilinear polynomial
+bijections for the four Polynomial Boolean Normal Form (PBNF) transform families $\mathcal{H}^*$,
+$\mathcal{H}'$, $\mathcal{H}''$, and $\mathcal{H}^{**}$, unique quadratic normal forms,
+normal-family evaluations for all 16 operators, Boolean algebra laws (Lemma 2.1), and
+connective elimination identities (Example 2.2).
 -/
 
 public section
@@ -517,7 +518,7 @@ end PBNFFamilies
 /-! ### Boolean Algebra Laws and Connective Elimination in $\mathcal{H}^*$ -/
 
 section BooleanAlgebraAndElimination
-/-- Right identity `0` for `boolOrOp`: `boolOrOp ![p, 0] = p`. -/
+/-- Right identity `0` for `boolOrOp`: `boolOrOp ![p, 0] = p` (Lemma 2.1). -/
 theorem boolOrOp_zero_right (p : ZMod 2) : boolOrOp ![p, 0] = p := by simp
 /-- Polynomial identity `(polyP + 1) * (0 + 1) + 1 = polyP` for disjunction with `0`. -/
 theorem polyP_or_zero : (polyP + 1) * (0 + 1) + 1 = polyP := by simp [mvPoly_add_one_add_one]
@@ -526,7 +527,7 @@ theorem pbnfNormalEquiv_symm_polyP :
     pbnfNormalEquiv.symm ⟨polyP, pbnfNormal_projPOp ▸ isMultilinearPoly_pbnfNormal projPOp⟩ =
       projPOp := by
   ext x; simp
-/-- Right identity `1` for `boolAndOp`: `boolAndOp ![p, 1] = p`. -/
+/-- Right identity `1` for `boolAndOp`: `boolAndOp ![p, 1] = p` (Lemma 2.1). -/
 theorem boolAndOp_one_right (p : ZMod 2) : boolAndOp ![p, 1] = p := by simp
 /-- Polynomial identity `polyP * 1 = polyP` for conjunction with `1`. -/
 theorem polyP_mul_one : polyP * 1 = polyP := mul_one polyP
@@ -535,7 +536,7 @@ theorem boolOrOp_one_right (p : ZMod 2) : boolOrOp ![p, 1] = 1 := by
   rcases zmod2_eq_zero_or_one p with rfl | rfl <;> decide
 /-- Polynomial annihilator identity `(polyP + 1) * (1 + 1) + 1 = 1` for disjunction with `1`. -/
 theorem polyP_or_one : (polyP + 1) * (1 + 1) + 1 = 1 := by simp [mvPoly_one_add_one]
-/-- Right annihilator `0` for `boolAndOp`: `boolAndOp ![p, 0] = 0`. -/
+/-- Right annihilator `0` for `boolAndOp`: `boolAndOp ![p, 0] = 0` (Lemma 2.1). -/
 theorem boolAndOp_zero_right (p : ZMod 2) : boolAndOp ![p, 0] = 0 := by simp
 /-- Polynomial annihilator identity `polyP * 0 = 0` for conjunction with `0`. -/
 theorem polyP_mul_zero : polyP * 0 = 0 := mul_zero polyP
@@ -572,27 +573,28 @@ theorem boolPolyP_and_or_self :
           (boolPolyP * boolPolyP + boolPolyP) + boolPolyP := by ring
     _ = boolPolyP := by
       rw [BooleanRing.mul_self, BooleanRing.add_self, BooleanRing.add_self, zero_add, zero_add]
-/-- Constant evaluation `boolOrOp ![1, 1] = 1`. -/
+/-- Constant evaluation `boolOrOp ![1, 1] = 1` (Lemma 2.1). -/
 theorem boolOrOp_one_one : boolOrOp ![1, 1] = 1 := by decide
-/-- Constant evaluation `boolAndOp ![1, 1] = 1`. -/
+/-- Constant evaluation `boolAndOp ![1, 1] = 1` (Lemma 2.1). -/
 theorem boolAndOp_one_one : boolAndOp ![1, 1] = 1 := by decide
-/-- Constant evaluation `boolOrOp ![1, 0] = 1`. -/
+/-- Constant evaluation `boolOrOp ![1, 0] = 1` (Lemma 2.1). -/
 theorem boolOrOp_one_zero : boolOrOp ![1, 0] = 1 := by decide
-/-- Constant evaluation `boolAndOp ![1, 0] = 0`. -/
+/-- Constant evaluation `boolAndOp ![1, 0] = 0` (Lemma 2.1). -/
 theorem boolAndOp_one_zero : boolAndOp ![1, 0] = 0 := by decide
-/-- Constant evaluation `boolOrOp ![0, 0] = 0`. -/
+/-- Constant evaluation `boolOrOp ![0, 0] = 0` (Lemma 2.1). -/
 theorem boolOrOp_zero_zero : boolOrOp ![0, 0] = 0 := by decide
-/-- Constant evaluation `boolAndOp ![0, 0] = 0`. -/
+/-- Constant evaluation `boolAndOp ![0, 0] = 0` (Lemma 2.1). -/
 theorem boolAndOp_zero_zero : boolAndOp ![0, 0] = 0 := by decide
-/-- Conditional evaluation `boolImpOp ![1, 0] = 0`. -/
+/-- Conditional evaluation `boolImpOp ![1, 0] = 0` (Lemma 2.1). -/
 theorem boolImpOp_one_zero : boolImpOp ![1, 0] = 0 := by decide
-/-- Conditional evaluation `boolImpOp ![0, 1] = 1`. -/
+/-- Conditional evaluation `boolImpOp ![0, 1] = 1` (Lemma 2.1). -/
 theorem boolImpOp_zero_one : boolImpOp ![0, 1] = 1 := by decide
-/-- Conditional evaluation `boolImpOp ![0, 0] = 1`. -/
+/-- Conditional evaluation `boolImpOp ![0, 0] = 1` (Lemma 2.1). -/
 theorem boolImpOp_zero_zero : boolImpOp ![0, 0] = 1 := by decide
-/-- Conditional evaluation `boolImpOp ![1, 1] = 1`. -/
+/-- Conditional evaluation `boolImpOp ![1, 1] = 1` (Lemma 2.1). -/
 theorem boolImpOp_one_one : boolImpOp ![1, 1] = 1 := by decide
-/-- Vacuous truth of material implication when the antecedent is `0`: `boolImpOp ![0, q] = 1`. -/
+/-- Vacuous truth of material implication when the antecedent is `0`: `boolImpOp ![0, q] = 1`
+(Lemma 2.1). -/
 theorem boolImpOp_zero_left (q : ZMod 2) : boolImpOp ![0, q] = 1 := by simp
 /-- Connective-elimination identity `¬(p ⇒ ¬q) = p ∧ q`. -/
 theorem boolAndOp_eq_not_imp_not :

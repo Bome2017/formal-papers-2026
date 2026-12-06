@@ -91,7 +91,7 @@ Corresponds to `arXiv:2608.14687` (`main.tex`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_14687
 
@@ -191,7 +191,7 @@ noncomputable def offUpperRounds (n : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `offUpperRounds`. -/
 theorem offUpperRounds_def (n : ℕ) :
-    offUpperRounds n = ⌊(n : ℝ) * (Real.log (n : ℝ) - Real.log (Real.log (n : ℝ)) + 1)⌋₊ :=
+    offUpperRounds n = ⌊(n : ℝ) * (Real.log (n : ℝ) - Real.log (Real.log (n : ℝ)) + 1)⌋₊ := by
   rfl
 
 /-- Explicit offline star strategy on `Fin n` over `m` rounds: when `0 < n`, centers a star at
@@ -226,7 +226,7 @@ theorem offStarStrategy_def (n m : ℕ) :
           else
             ⟨0, hn⟩
         else
-          u t :=
+          u t := by
   rfl
 
 @[simp]
@@ -463,7 +463,7 @@ noncomputable def offStarCenterLowerRounds (n : ℕ) : ℕ :=
 /-- Definitional unfolding of `offStarCenterLowerRounds`. -/
 theorem offStarCenterLowerRounds_def (n : ℕ) :
     offStarCenterLowerRounds n =
-      ⌊(n : ℝ) * (Real.log (n : ℝ) - Real.log (Real.log (n : ℝ)) - Real.log 4)⌋₊ :=
+      ⌊(n : ℝ) * (Real.log (n : ℝ) - Real.log (Real.log (n : ℝ)) - Real.log 4)⌋₊ := by
   rfl
 
 private theorem eventually_offStarCenterLowerRounds_bounds :
@@ -707,7 +707,7 @@ noncomputable def offLowerRounds (n : ℕ) : ℕ :=
 /-- Definitional unfolding of `offLowerRounds`. -/
 theorem offLowerRounds_def (n : ℕ) :
     offLowerRounds n =
-      ⌊(n : ℝ) * (Real.log (n : ℝ) - 2 * Real.log (Real.log (n : ℝ)) - Real.log 7)⌋₊ :=
+      ⌊(n : ℝ) * (Real.log (n : ℝ) - 2 * Real.log (Real.log (n : ℝ)) - Real.log 7)⌋₊ := by
   rfl
 
 private theorem eventually_offLowerRounds_arg_pos :

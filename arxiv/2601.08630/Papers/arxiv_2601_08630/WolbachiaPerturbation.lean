@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grégoire Nadin, David Nahmani, Nicolas
    Vauchelet, "Optimal Dirac controls for time-periodic bistable ODEs, application to population
-   replacement", arXiv:2601.08630, https://arxiv.org/abs/2601.08630. Original paper copyright
+   replacement", arXiv:2601.08630v1, https://arxiv.org/abs/2601.08630. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,8 +32,8 @@ and Section 4.3 (`lemma_ecart_solper_thetabar`, `application_wolbachia.tex:213-3
 standard Lean axioms:
 
 * Equal death rates `d₁ = d₂` reduce `wolbachiaF params K` to a separated-variables bistable ODE,
-  yielding uniqueness and non-attractivity of `p^T ≡ θ̄` and equivalence between `\eqref{P_eq}`
-  and minimizing `K` (`proposition_death_rates_equal`).
+  yielding uniqueness and non-attractivity of `p^T ≡ θ̄` and equivalence between Problem `(𝒫_eq)`
+  (`main_results.tex:230`) and minimizing `K` (`proposition_death_rates_equal`).
 * Small positive mortality differences `η = d₂ - d₁ > 0` yield a unique, non-attractive
   `T`-periodic solution `p^T_η` strictly in `(0, 1)` together with the uniform `O(η)` bound
   `|p^T_η(t) - θ̄_d| ≤ C₄ * η` (`lemma_ecart_solper_thetabar`).
@@ -53,7 +53,7 @@ standard Lean axioms:
 
 ## Formalization Notes
 
-None (regularity hypotheses are formulated with sharp `(H7)` / `(H1')` from `WolbachiaModel`).
+None (regularity hypotheses use sharp `(H12)` (`hyp_Kreg`) / `(H1')` from `WolbachiaModel`).
 -/
 
 public section
@@ -424,7 +424,7 @@ private lemma taylor_second_bound_Icc {Φ : ℝ → ℝ} {M a b : ℝ}
       _ = M * (b - a) ^ 2 := by ring
 
 /-- **Lemma `ecart_solper_thetabar`** (`application_wolbachia.tex:213-324`):
-for equal-death base parameters `base` (`d₁ = d₂`) and `K` satisfying `(H7)`, there exist
+for equal-death base parameters `base` (`d₁ = d₂`) and `K` satisfying `(H12)`, there exist
 `η₀ > 0` and `C₄ > 0` such that for every `η ∈ (0, η₀)`, the perturbed *Wolbachia* ODE with
 `d₁ = base.d2 - η` is well-posed, has a unique (non-attractive) `T`-periodic solution `p^T_η`
 in `(0, 1)`, and satisfies `|p^T_η(t) - θ̄_d| ≤ C₄ * η` for all `t ≥ 0`. -/

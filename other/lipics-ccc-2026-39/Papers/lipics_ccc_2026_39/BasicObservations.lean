@@ -15,6 +15,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Probability.ProbabilityMassFunction.Monad
+import Papers.lipics_ccc_2026_39.PseudoDetAmplification
 
 /-!
 # Basic Observations on Faux Determinism (Lemmas 1–4)
@@ -34,8 +35,9 @@ faux-deterministic complexity classes defined in `Papers.lipics_ccc_2026_39.Defs
 - `notAllWrongParityRel`, `lemma_3_zero_query_rand`, `lemma_3_one_query_refutation`,
   `lemma_3_asymptotic`: Lemma 3 — a non-verifiable (`¬ InFNP`) search problem solvable with `0`
   randomized queries and error `2^{-c}` that cannot be solved in `FauxP` (`FBPP \ (FNP ∪ FauxP)`).
-- `isFauxDet_of_isPseudoDetSolver`, `inFauxP_of_negl_pseudoDet`: Lemma 4 — any pseudodeterministic
-  algorithm with negligible failure probability is faux-deterministic.
+- `isFauxDet_of_isPseudoDetSolver`, `inFauxP_of_negl_pseudoDet`, `inFauxP_of_inPseudoP`:
+  Lemma 4 — any pseudodeterministic algorithm with negligible failure probability is
+  faux-deterministic, and majority-vote amplification gives `PseudoP ⊆ FauxP`.
 - `exists_nontrivial_isFauxDet`, `exists_nontrivial_isQuantumFauxDet`,
   `exists_nontrivial_hasVerifierDepth_and_randSolver`, `exists_nontrivial_inFauxP_and_inQFauxP`:
   non-degenerate witnesses on concrete instances.
@@ -1231,24 +1233,19 @@ theorem isFauxDet_of_isPseudoDetSolver {n : ℕ} {O : Type*} {R : SearchRel n O}
         (∑ z ∈ S_pts, 𝒯.dist.toOuterMeasure { T : DTree (Fin n) Bool O | T.eval z ≠ f z }) ≠ ⊤ :=
       ENNReal.sum_ne_top.mpr fun z _ => pmf_toOuterMeasure_ne_top 𝒯.dist _
     rw [advSuccessProb_eq]
-    calc
-      (𝒯.dist.toOuterMeasure
+    calc (𝒯.dist.toOuterMeasure
           { T : DTree (Fin n) Bool O | IsAdversarialInput R T (A.eval T.eval) }).toReal
-          ≤ (∑ z ∈ S_pts,
-              𝒯.dist.toOuterMeasure { T : DTree (Fin n) Bool O | T.eval z ≠ f z }).toReal :=
-            ENNReal.toReal_mono hsum_ne_top hmeas_le
-      _ = ∑ z ∈ S_pts,
-            (𝒯.dist.toOuterMeasure { T : DTree (Fin n) Bool O | T.eval z ≠ f z }).toReal :=
-            ENNReal.toReal_sum fun z _ => pmf_toOuterMeasure_ne_top 𝒯.dist _
+        ≤ (∑ z ∈ S_pts, 𝒯.dist.toOuterMeasure { T | T.eval z ≠ f z }).toReal :=
+          ENNReal.toReal_mono hsum_ne_top hmeas_le
+      _ = ∑ z ∈ S_pts, (𝒯.dist.toOuterMeasure { T | T.eval z ≠ f z }).toReal :=
+          ENNReal.toReal_sum fun z _ => pmf_toOuterMeasure_ne_top 𝒯.dist _
       _ ≤ ∑ _z ∈ S_pts, δ := Finset.sum_le_sum fun z hz => hf_err z (hS_dom z hz)
       _ = (S_pts.card : ℝ) * δ := by simp
       _ ≤ (q : ℝ) * δ := mul_le_mul_of_nonneg_right (by exact_mod_cast hS_card) hδ
-  · have hempty :
-        { T : DTree (Fin n) Bool O | IsAdversarialInput R T (A.eval T.eval) } = ∅ := by
+  · have hempty : { T : DTree (Fin n) Bool O | IsAdversarialInput R T (A.eval T.eval) } = ∅ := by
       ext T
       simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, isAdversarialInput_iff]
-      intro hT
-      exact hdom_ne ⟨A.eval T.eval, hT.1⟩
+      exact fun hT => hdom_ne ⟨A.eval T.eval, hT.1⟩
     simp only [advSuccessProb_eq, hempty, MeasureTheory.measure_empty, ENNReal.toReal_zero]
     positivity
 
@@ -1260,51 +1257,32 @@ theorem inFauxP_of_negl_pseudoDet {O : ℕ → Type*} {S : SearchFamily O}
     (hδ_negl : IsNegligible δ)
     (hpseudo : ∀ᶠ n in Filter.atTop, IsPseudoDetSolver (S n) (δ n) (𝒯 n)) :
     InFauxP S := by
-  rw [inFauxP_iff]
-  rw [isNegligible_iff] at hδ_negl
-  refine ⟨d, 𝒯, hd, hdepth, ?_⟩
-  intro p hp
-  rw [isPoly_iff] at hp
-  obtain ⟨C, c, hC, hp_ev⟩ := hp
+  rw [inFauxP_iff]; rw [isNegligible_iff] at hδ_negl
+  refine ⟨d, 𝒯, hd, hdepth, fun p hp => ?_⟩
+  obtain ⟨C, c, hC, hp_ev⟩ := isPoly_iff.mp hp
   let q : ℕ → ℕ := fun n => Nat.ceil (max 0 (p n))
   let δ' : ℕ → ℝ := fun n => max 0 (δ n)
   refine ⟨fun n => (q n : ℝ) * δ' n, ?_, ?_⟩
-  · rw [isNegligible_iff]
-    intro k
+  · rw [isNegligible_iff]; intro k
     have hδ'_negl : ∀ᶠ n : ℕ in Filter.atTop, δ' n ≤ (n : ℝ) ^ (-((k + c + 1 : ℕ) : ℤ)) := by
-      filter_upwards [hδ_negl (k + c + 1)] with n hn
-      exact max_le (by positivity) hn
+      filter_upwards [hδ_negl (k + c + 1)] with n hn; exact max_le (by positivity) hn
     filter_upwards [hp_ev, hδ'_negl, Filter.eventually_ge_atTop (Nat.ceil (C + 1) + 1)]
       with n hpn hδn hn_big
-    have hn_ge1 : (1 : ℝ) ≤ (n : ℝ) := by
-      have : 1 ≤ n := by omega
-      exact_mod_cast this
+    have hn_ge1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 1 ≤ n)
     have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
-    have hC1_le_n : C + 1 ≤ (n : ℝ) := by
-      have hceil : C + 1 ≤ (Nat.ceil (C + 1) : ℝ) := Nat.le_ceil _
-      have hlt : (Nat.ceil (C + 1) : ℝ) ≤ (n : ℝ) := by
-        exact_mod_cast (by omega : Nat.ceil (C + 1) ≤ n)
-      linarith
+    have hC1_le_n : C + 1 ≤ (n : ℝ) :=
+      (Nat.le_ceil _).trans (by exact_mod_cast (by omega : Nat.ceil (C + 1) ≤ n))
     have hq_le : (q n : ℝ) ≤ (n : ℝ) ^ (c + 1) := by
-      have hceil_lt : (q n : ℝ) < max 0 (p n) + 1 := Nat.ceil_lt_add_one (le_max_left _ _)
-      have hmax_le : max 0 (p n) ≤ C * (n : ℝ) ^ c := max_le (by positivity) hpn
-      have hpow_ge1 : (1 : ℝ) ≤ (n : ℝ) ^ c := one_le_pow₀ hn_ge1
-      calc
-        (q n : ℝ) ≤ C * (n : ℝ) ^ c + 1 := by linarith
-        _ ≤ C * (n : ℝ) ^ c + (n : ℝ) ^ c := by linarith
-        _ = (C + 1) * (n : ℝ) ^ c := by ring
-        _ ≤ (n : ℝ) * (n : ℝ) ^ c := mul_le_mul_of_nonneg_right hC1_le_n (by positivity)
-        _ = (n : ℝ) ^ (c + 1) := by rw [pow_succ']
-    calc
-      (q n : ℝ) * δ' n
-          ≤ (n : ℝ) ^ (c + 1) * (n : ℝ) ^ (-((k + c + 1 : ℕ) : ℤ)) :=
-            mul_le_mul hq_le hδn (le_max_left _ _) (by positivity)
-      _ = (n : ℝ) ^ (((c + 1 : ℕ) : ℤ)) * (n : ℝ) ^ (-((k + c + 1 : ℕ) : ℤ)) := by
-            rw [zpow_natCast]
-      _ = (n : ℝ) ^ ((((c + 1 : ℕ) : ℤ)) + (-((k + c + 1 : ℕ) : ℤ))) :=
-            (zpow_add₀ (ne_of_gt hn_pos) _ _).symm
+      have h1 := Nat.ceil_lt_add_one (le_max_left 0 (p n))
+      have h2 : max 0 (p n) ≤ C * (n : ℝ) ^ c := max_le (by positivity) hpn
+      have h3 : (1 : ℝ) ≤ (n : ℝ) ^ c := one_le_pow₀ hn_ge1
+      nlinarith [show (n : ℝ) ^ (c + 1) = (n : ℝ) * (n : ℝ) ^ c by rw [pow_succ']]
+    calc (q n : ℝ) * δ' n
+        ≤ (n : ℝ) ^ (c + 1) * (n : ℝ) ^ (-((k + c + 1 : ℕ) : ℤ)) :=
+          mul_le_mul hq_le hδn (le_max_left _ _) (by positivity)
       _ = (n : ℝ) ^ (-(k : ℤ)) := by
-            congr 1; push_cast; ring
+          rw [← zpow_natCast, ← zpow_add₀ hn_pos.ne']
+          congr 1; push_cast; ring
   · filter_upwards [hpseudo] with n hpn
     have hp' : IsPseudoDetSolver (S n) (δ' n) (𝒯 n) := by
       rw [isPseudoDetSolver_iff] at hpn ⊢
@@ -1314,6 +1292,23 @@ theorem inFauxP_of_negl_pseudoDet {O : ℕ → Type*} {S : SearchFamily O}
     have hfaux_q := isFauxDet_of_isPseudoDetSolver (le_max_left 0 (δ n)) hp' (q n)
     have hle : p n ≤ (q n : ℝ) := (le_max_right 0 (p n)).trans (Nat.le_ceil _)
     exact isFauxDet_mono hfaux_q hle le_rfl
+
+/-- Lemma 4 (`PseudoP ⊆ FauxP`): every `polylog(n)`-depth `(1 / 3)`-error pseudodeterministic
+algorithm amplifies via majority vote over `2 * ((Nat.log 2 n) ^ 2 + 1)` repetitions to a
+`polylog(n)`-depth faux-deterministic algorithm. -/
+theorem inFauxP_of_inPseudoP {O : ℕ → Type*} {S : SearchFamily O} (h : InPseudoP S) :
+    InFauxP S := by
+  rw [inPseudoP_iff] at h
+  obtain ⟨d, 𝒯, hd, h𝒯⟩ := h
+  let k : ℕ → ℕ := fun n => (Nat.log 2 n) ^ 2 + 1
+  refine inFauxP_of_negl_pseudoDet (fun n => 2 * k n * d n)
+    (fun n => majorityRandDTree (𝒯 n) (2 * k n))
+    (fun n => (8 / 9 : ℝ) ^ k n)
+    (isPolyLog_amplifiedDepth hd)
+    (fun n => (maxDepth_majorityRandDTree_le (𝒯 n) (2 * k n)).trans
+      (Nat.mul_le_mul_left _ (h𝒯 n).1))
+    isNegligible_eight_ninths_logSq_add_one
+    (Filter.Eventually.of_forall fun n => isPseudoDetSolver_majority (h𝒯 n).2 (k n))
 
 /-! ### Non-vacuity witnesses -/
 
@@ -1488,6 +1483,11 @@ theorem exists_nontrivial_inFauxP_and_inQFauxP :
       · subst hT; simp [hq0]
       · simp [RandDTree.dist_ofDTree, PMF.pure_apply, hT]
     rw [hzero, tsum_zero]
+
+attribute [nolint defsWithUnderscore]
+  findOneListTree findOneTupleTree findOneRandSampler findOneAdversaryAux findOneSamplerAdversary
+  blockCoord blockParity notAllWrongParityRel notAllWrongParityRandSolver parityAdvInput
+  parityRefuteAdversary notAllWrongParityBlocks notAllWrongParityFamily firstBitSearchFamily
 
 end Papers.lipics_ccc_2026_39
 

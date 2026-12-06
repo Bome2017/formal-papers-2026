@@ -93,7 +93,7 @@ Lean axioms:
 
 ## Source correspondence
 
-- `main__4_.tex`, Section 4, lines 644--711 (`\label{primeopen}`, and the positive-orthant
+- `main__4_.tex`, Section 4, lines 644--711 (Lemma 4.4, and the positive-orthant
   Euclidean corollary) and
   lines 838--848 (the precompact topological group proposition).
 

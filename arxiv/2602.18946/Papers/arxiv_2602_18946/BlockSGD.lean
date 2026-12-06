@@ -30,7 +30,7 @@ Formalization of Section 3.4 and Appendix A.3 of
 `arXiv:2602.18946v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 the Block Adaptive SGD doubling-trick schedule,
 post-activation hitting time `\tau`, stopped-process drift and conditional telescoping bounds,
-and anytime convergence guarantees (`\label{thm:block-anytime}` parts (i)--(iii)).
+and anytime convergence guarantees (Theorem 3.5 parts (i)--(iii)).
 
 ## Main declarations
 
@@ -61,19 +61,19 @@ and anytime convergence guarantees (`\label{thm:block-anytime}` parts (i)--(iii)
 ## Source correspondence
 
 From `main.tex` (`arXiv:2602.18946v1`):
-* `\label{eq:block_adaptive_update}`: `blockEps`, `blockLen`, `blockStart`, `blockOfIter`,
+* Eq. (15) (`main.tex:535-544`): `blockEps`, `blockLen`, `blockStart`, `blockOfIter`,
   `activatedBlock`, `blockSgdEta`, `blockSgdIterate`, `blockSgdTau`, `adapted_blockSgdIterate`,
   `norm_blockSgdIterate_le`, `isStoppingTime_blockSgdTau`.
-* `\label{thm:block-anytime}` (i): `block_sgd_prob_bound`, `block_sgd_prob_bound_inf'`.
-* `\label{thm:block-anytime}` (ii): `block_sgd_stopped_drift`,
+* Theorem 3.5 (`main.tex:557-593`) (i): `block_sgd_prob_bound`, `block_sgd_prob_bound_inf'`.
+* Theorem 3.5 (`main.tex:557-593`) (ii): `block_sgd_stopped_drift`,
   `block_sgd_cond_expected_steps_le`, `block_sgd_cond_expected_hitting_sharp`,
   `block_sgd_cond_expected_hitting_le`, `block_sgd_cond_expected_hitting`,
   `block_sgd_expected_hitting_sharp`, `block_sgd_expected_hitting`.
-* `\label{thm:block-anytime}` (iii): `block_sgd_total_complexity`.
+* Theorem 3.5 (`main.tex:557-593`) (iii): `block_sgd_total_complexity`.
 
 ## Formalization Notes
 
-None.
+* Explicit domain guard `0 < n` makes explicit the paper's implicit `n \ge 1` dataset convention.
 -/
 
 public section
@@ -88,6 +88,7 @@ namespace Papers.arxiv_2602_18946
 /-! ### Block Schedule, Lengths, Start Indices, and Activated Block -/
 
 /-- Block tolerance level `\varepsilon_k = \varepsilon_0 / 2^k`. -/
+@[nolint defsWithUnderscore]
 def blockEps (ε₀ : ℝ) (k : ℕ) : ℝ := ε₀ / (2 : ℝ) ^ k
 /-- Unfolding equation for the block tolerance `blockEps`. -/
 theorem blockEps_def (ε₀ : ℝ) (k : ℕ) : blockEps ε₀ k = ε₀ / (2 : ℝ) ^ k := by
@@ -121,6 +122,7 @@ theorem exists_blockEps_le (ε₀ : ℝ) {ε : ℝ} (hε : 0 < ε) : ∃ k : ℕ
 
 /-- Length of block `k`:
 `N_k = \lceil (4n / (\delta \gamma^2)) \ln^2(8n / (\delta \varepsilon_k)) \rceil`. -/
+@[nolint defsWithUnderscore]
 def blockLen (n : ℕ) (γ δ ε₀ : ℝ) (k : ℕ) : ℕ :=
   Nat.ceil ((4 * (n : ℝ)) / (δ * γ ^ 2) *
     Real.log ((8 * (n : ℝ)) / (δ * blockEps ε₀ k)) ^ 2)
@@ -157,6 +159,7 @@ theorem blockLen_mono {n : ℕ} (hn : 0 < n) (γ : ℝ) {δ ε₀ : ℝ}
         (mul_le_mul_of_nonneg_left (blockEps_antitone hε₀0.le hab) hδ0.le))) 2) (by positivity))
 
 /-- Cumulative iteration index `s_k` at block `k` start: `s_0 = 0`, `s_{k+1} = s_k + N_k`. -/
+@[nolint defsWithUnderscore]
 def blockStart (n : ℕ) (γ δ ε₀ : ℝ) : ℕ → ℕ
   | 0 => 0
   | k + 1 => blockStart n γ δ ε₀ k + blockLen n γ δ ε₀ k
@@ -193,6 +196,7 @@ theorem blockStart_le_mul_blockLen {n : ℕ} (hn : 0 < n) (γ : ℝ) {δ ε₀ :
     (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj))).trans_eq (by simp [Finset.sum_const])
 
 /-- Block index `k` containing iteration `t` (`s_k ≤ t < s_{k+1}`). -/
+@[nolint defsWithUnderscore]
 def blockOfIter (n : ℕ) (γ δ ε₀ : ℝ) (t : ℕ) : ℕ := by
   classical
   exact if h : ∃ k : ℕ, t < blockStart n γ δ ε₀ (k + 1) then Nat.find h else 0
@@ -232,6 +236,7 @@ theorem blockOfIter_eq_of_mem {n : ℕ} (hn : 0 < n) {γ : ℝ} (hγ : γ ≠ 0)
   (blockOfIter_eq_iff_of_pos (blockLen_pos hn hγ hδ0 hδ1 hε₀0 hε₀1) t k).2 ⟨h1, h2⟩
 
 /-- Activated block index `k_\varepsilon = \min\{k : \varepsilon_k \le \varepsilon\}`. -/
+@[nolint defsWithUnderscore]
 def activatedBlock (ε₀ ε : ℝ) : ℕ := by
   classical
   exact if h : ∃ k : ℕ, blockEps ε₀ k ≤ ε then Nat.find h else 0
@@ -267,6 +272,7 @@ theorem activatedBlock_pos_bound {ε₀ ε : ℝ} (hε0 : 0 < ε) (hk : 0 < acti
 /-! ### Block Adaptive SGD Step-Size, Iterates, and Hitting Time -/
 
 /-- Adaptive step-size `\eta_t = \min\{1/\varepsilon_k, 1/\mathcal{L}_i(w)\}`. -/
+@[nolint defsWithUnderscore]
 def blockSgdEta {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (γ δ ε₀ : ℝ) (t : ℕ) (i : Fin n) (w : EuclideanSpace ℝ (Fin d)) : ℝ :=
   min (blockEps ε₀ (blockOfIter n γ δ ε₀ t))⁻¹ (sampleLoss (x i) (y i) w)⁻¹
@@ -301,6 +307,7 @@ theorem blockSgdEta_le_inv_sampleLoss {n d : ℕ} (x : Fin n → EuclideanSpace 
 
 /-- Block Adaptive SGD iterate process starting at `w_0 = 0`:
 `w_{t+1} = w_t - \eta_t \nabla \mathcal{L}_{i_t}(w_t)`. -/
+@[nolint defsWithUnderscore]
 def blockSgdIterate {n d : ℕ} {Ω : Type*} (x : Fin n → EuclideanSpace ℝ (Fin d))
     (y : Fin n → ℝ) (γ δ ε₀ : ℝ) (idx : ℕ → Ω → Fin n) : ℕ → Ω → EuclideanSpace ℝ (Fin d)
   | 0, _ => 0
@@ -323,6 +330,7 @@ def blockSgdIterate {n d : ℕ} {Ω : Type*} (x : Fin n → EuclideanSpace ℝ (
 
 /-- Post-activation hitting time
 `\tau = \inf\{t \ge s_{k_\varepsilon} : \mathcal{L}(w_t) \le \bar\varepsilon\}`. -/
+@[nolint defsWithUnderscore]
 def blockSgdTau {n d : ℕ} {Ω : Type*} (x : Fin n → EuclideanSpace ℝ (Fin d))
     (y : Fin n → ℝ) (γ δ ε₀ ε : ℝ) (idx : ℕ → Ω → Fin n) : Ω → WithTop ℕ :=
   hittingAfter (blockSgdIterate x y γ δ ε₀ idx)
@@ -824,10 +832,10 @@ private lemma sum_indicator_eq_min_untopD {s N : ℕ} {τ : WithTop ℕ} (hs : (
         _ = ((min ((m : WithTop ℕ).untopD (s + N) - s) N : ℕ) : ℝ) := by
               rw [hnat, show (m : WithTop ℕ).untopD (s + N) = m from rfl]
 
-/-! ### Main Convergence Theorems (`\label{thm:block-anytime}` Parts (i), (ii), (iii)) -/
+/-! ### Main Convergence Theorems (Theorem 3.5 Parts (i), (ii), (iii)) -/
 
 /-- Sharp conditional hitting-time bound inside the activated block in terms of `‖w_s - u‖²`
-(`\label{thm:block-anytime}` proof, Eq. `\label{eq:block:sumind-cond}`). -/
+(Theorem 3.5 proof, Eq. (78) at `main.tex:1808-1812`). -/
 theorem block_sgd_cond_expected_hitting_sharp {n d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] (hn : 0 < n)
     {x : Fin n → EuclideanSpace ℝ (Fin d)} {y : Fin n → ℝ} {wStar : EuclideanSpace ℝ (Fin d)}
@@ -904,7 +912,7 @@ theorem block_sgd_expected_hitting_sharp {n d : ℕ} {Ω : Type*} {mΩ : Measura
   rwa [integral_condExp ((shiftedFiltration idx hidx).le s),
     integral_const, probReal_univ, one_smul] at hint
 
-/-- Theorem `\label{thm:block-anytime}` part (i):
+/-- Theorem 3.5 part (i):
 `\mathbb{P}(\exists t \le s_{k_\varepsilon + 1},\ \mathcal{L}(w_t) \le \varepsilon)`
 `\ge 1 - \delta`. -/
 theorem block_sgd_prob_bound {n d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -998,7 +1006,7 @@ theorem block_sgd_prob_bound {n d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
   obtain ⟨t, ht_Icc, ht_loss⟩ := (blockSgdTau_le_iff x y γ δ ε₀ ε idx sNext ω).1 hω
   exact ⟨t, ht_Icc.2, ht_loss.trans (blockEps_activatedBlock_le ε₀ hε0)⟩
 
-/-- Theorem `\label{thm:block-anytime}` part (i) in terms of the minimum loss over iterations
+/-- Theorem 3.5 part (i) in terms of the minimum loss over iterations
 `0 \le t \le s_{k_\varepsilon + 1}`. -/
 theorem block_sgd_prob_bound_inf' {n d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] (hn : 0 < n)
@@ -1076,7 +1084,7 @@ private lemma blockLen_activated_ceil_le {n d : ℕ} (hn : 0 < n)
     nlinarith
   rw [blockLen_def]; linarith [Nat.ceil_lt_add_one (by positivity : 0 ≤ X)]
 
-/-- Theorem `\label{thm:block-anytime}` part (ii) (Conditional expected hitting time in the
+/-- Theorem 3.5 part (ii) (Conditional expected hitting time in the
 activated block): a.s. `\mathbb{E}[(\tau - s_{k_\varepsilon})_+ \wedge N \mid`
 `\mathcal{F}_{s_{k_\varepsilon}}] \le C (n / \gamma^2) \ln^2(n / (\delta \varepsilon))`. -/
 theorem block_sgd_cond_expected_hitting {ε₀ : ℝ} (hε₀0 : 0 < ε₀) (hε₀1 : ε₀ < 1) :
@@ -1124,7 +1132,7 @@ theorem block_sgd_cond_expected_hitting {ε₀ : ℝ} (hε₀0 : 0 < ε₀) (hε
     (mul_le_mul_of_nonneg_left hsq (by positivity)).trans_eq (by ring)
   exact hω'.trans (by linarith)
 
-/-- Theorem `\label{thm:block-anytime}` part (ii) (Unconditional expected hitting time):
+/-- Theorem 3.5 part (ii) (Unconditional expected hitting time):
 `\mathbb{E}[(\tau - s_{k_\varepsilon})_+ \wedge N] \le`
 `C (n / \gamma^2) \ln^2(n / (\delta \varepsilon))`. -/
 theorem block_sgd_expected_hitting {ε₀ : ℝ} (hε₀0 : 0 < ε₀) (hε₀1 : ε₀ < 1) :
@@ -1148,7 +1156,7 @@ theorem block_sgd_expected_hitting {ε₀ : ℝ} (hε₀0 : 0 < ε₀) (hε₀1 
   rwa [integral_condExp ((shiftedFiltration idx hidx).le _),
     integral_const, probReal_univ, one_smul] at hint
 
-/-- Theorem `\label{thm:block-anytime}` part (iii) (Total iteration complexity):
+/-- Theorem 3.5 part (iii) (Total iteration complexity):
 `s_{k_\varepsilon + 1} \le C (n / (\delta \gamma^2)) \ln^3(n / (\delta \varepsilon))`
 (`C > 0` depending on `\varepsilon_0`). -/
 theorem block_sgd_total_complexity {ε₀ : ℝ} (hε₀0 : 0 < ε₀) (hε₀1 : ε₀ < 1) :

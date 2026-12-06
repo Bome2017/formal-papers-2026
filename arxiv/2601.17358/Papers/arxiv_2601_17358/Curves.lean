@@ -58,15 +58,15 @@ Ramalingam (`arXiv:2601.17358v5`).
 
 ## Source correspondence
 
-- Section 2 (`\eqref{sinusoidal_arc_length}`, `\eqref{polar_area_formula}`, and the polynomial
+- Section 2 (eqs. (7)–(8), and the polynomial
   lemniscate identification): `sinusoidalSpiralRadius`, `sinusoidalSpiralPoint_one_mem_circle`,
   `sinusoidalSpiralPoint_two_mem_lemniscate`, `sinusoidalSpiralRadius_rotation`,
   `polarPoint_toComplex`, `norm_pow_sub_half_eq_half_iff`,
   `sinusoidalSpiralPoint_mem_polynomialLemniscate`, `mem_sinusoidal_polynomialLemniscate_iff`,
   `sinusoidalSpiral_arcLength_eq`, `polarSectorArea`.
-- Section 3 (`\eqref{fundamental_identity}`): `sinusoidalPeriod`, `lameRegionSet`,
+- Section 3 (eq. (9)): `sinusoidalPeriod`, `lameRegionSet`,
   `superellipseRegionSet`.
-- Section 4 (`\eqref{area_eqn}`): `lamePolarRadius`, `lamePoint_mem_lameCurveSet`,
+- Section 4 (eq. (23)): `lamePolarRadius`, `lamePoint_mem_lameCurveSet`,
   `lame_polarSectorArea_eq`.
 - Section 7: `policleRadius`, `policlePoint`, `policleRadius_two_eq_lamePolarRadius`.
 

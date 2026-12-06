@@ -13,58 +13,51 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Papers.arxiv_2609_35895.WeightMoments
-public import Papers.arxiv_2609_35895.HankelDeterminants
-public import Papers.arxiv_2609_35895.LaguerreFreud
+public import Papers.arxiv_2609_35895.TodaDeformation
 
 import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
-# Toda Deformation and Painlevé V Representations
+# Equivalent Painlevé V Parametrization and Bidirectional Bäcklund Equivalence
 
-Formalization of Section 7 (`\label{sec:toda-painleve}`) of Hounkonnou (`arXiv:2609.35895v1`):
-differentiability of Hankel determinants and recurrence coefficients in `\mu > 0`, the Toda
-differential system for `(\beta_n, \gamma_n)`, and the two Painlevé V representations of
-`\beta_n` in `t = \mu` and `z^2 = \mu` together with their explicit rational Bäcklund
-transformation.
+Formalization of Sections 7.3–7.4 of Hounkonnou
+(`arXiv:2609.35895v1`): the second Painlevé V parametrization of `\beta_n` in `z^2 = \mu`,
+higher-order smoothness of `(\beta_n, \gamma_n)`, the concrete solution `y_n^{\mathrm{II}}(z)`
+constructed from `\gamma_n(z^2)` for `n \ge 1`, and the bidirectional Bäcklund equivalence with
+the `t = \mu` Painlevé V representation.
 
 ## Main declarations
 
-* `Papers.«arxiv-2609.35895».differentiableAt_hankelDet`,
-  `Papers.«arxiv-2609.35895».differentiableAt_borderedHankelDet`,
-  `Papers.«arxiv-2609.35895».differentiableAt_genCharlierNormSq`,
-  `Papers.«arxiv-2609.35895».differentiableAt_gammaCoeff`,
-  `Papers.«arxiv-2609.35895».differentiableAt_betaCoeff`:
-  differentiability of Hankel determinants, squared norms, and recurrence coefficients.
-* `Papers.«arxiv-2609.35895».eulerDeriv_genCharlierNormSq`,
-  `Papers.«arxiv-2609.35895».toda_gamma`, `Papers.«arxiv-2609.35895».toda_beta`:
-  Euler derivative of `h_n(\mu)` and the Toda differential system.
-* `Papers.«arxiv-2609.35895».IsPainleveV`, `Papers.«arxiv-2609.35895».painleveFirstSol`,
-  `Papers.«arxiv-2609.35895».betaCoeff_eq_painleveFirst`,
-  `Papers.«arxiv-2609.35895».painleveFirstSol_isPainleveV`:
-  Painlevé V representation of `\beta_n` in `t = \mu`.
 * `Papers.«arxiv-2609.35895».betaFromPainleveSecond`,
   `Papers.«arxiv-2609.35895».painleveSecondToFirst`,
   `Papers.«arxiv-2609.35895».painleveSecond_toda_laguerreFreud`,
   `Papers.«arxiv-2609.35895».painleveSecond_equiv_painleveFirst`:
-  equivalent Painlevé V parametrization in `z^2 = \mu` and Bäcklund equivalence.
+  second Painlevé V parametrization in `z^2 = \mu` and forward Bäcklund transformation.
+* `Papers.«arxiv-2609.35895».contDiffAt_gammaCoeff`,
+  `Papers.«arxiv-2609.35895».contDiffAt_betaCoeff`,
+  `Papers.«arxiv-2609.35895».painleveSecondSol`,
+  `Papers.«arxiv-2609.35895».painleveSecondSol_isPainleveV`,
+  `Papers.«arxiv-2609.35895».betaCoeff_eq_painleveSecond`,
+  `Papers.«arxiv-2609.35895».painleveSecondToFirst_painleveSecondSol`:
+  concrete solution `y_n^{\mathrm{II}}(z)` from `\gamma_n(z^2)` (`n \ge 1`) and link to
+  `\beta_n(z^2)` and `y_n^{\mathrm{I}}(z^2)`.
+* `Papers.«arxiv-2609.35895».painleveFirstToSecond`,
+  `Papers.«arxiv-2609.35895».painleveFirst_equiv_painleveSecond`:
+  converse Bäcklund transformation from `\mathrm{P_V}(0, -(n+1)^2/2, 2, 0)` to
+  `\mathrm{P_V}(n^2/8, -n^2/8, 0, -8)`.
 
 ## Source correspondence
 
 `Arxiv_Hounkonnou1_Sept_27_2026_submitted.tex`
 (`arXiv:2609.35895v1`):
-`\label{sec:toda-painleve}`, `\label{eq:toda-gamma}`, `\label{eq:toda-beta}`,
-`\label{eq:gamma-from-toda-beta}`, `\label{eq:toda-gamma-from-beta}`,
-`\label{eq:painleve-five-general}`, `\label{eq:painleve-first-variable}`,
-`\label{eq:beta-from-painleve-first}`, `\label{eq:painleve-first-parameters}`,
-`\label{eq:painleve-second-variable}`, `\label{eq:painleve-second-parameters}`,
-`\label{eq:beta-from-painleve-second}`.
+Section 7, Eq. (87),
+Eq. (88), Eq. (89).
 -/
 
 public section
@@ -76,731 +69,10 @@ open scoped Nat Topology
 
 namespace Papers.arxiv_2609_35895
 
-/-! ### Differentiability and Toda equations for the recurrence coefficients -/
-
-private lemma differentiableAt_finset_prod {ι : Type*} (s : Finset ι)
-    {f : ι → ℝ → ℝ} {x : ℝ} (hf : ∀ i ∈ s, DifferentiableAt ℝ (f i) x) :
-    DifferentiableAt ℝ (fun t ↦ ∏ i ∈ s, f i t) x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert a s ha ih =>
-    have heq : (fun t ↦ ∏ i ∈ insert a s, f i t) = fun t ↦ f a t * ∏ i ∈ s, f i t := by
-      ext t
-      exact Finset.prod_insert ha
-    rw [heq]
-    exact (hf a (Finset.mem_insert_self a s)).mul
-      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
-
-/-- Differentiability of the `j`-th moment `M_j(\mu)` for `\mu > 0`. -/
-theorem differentiableAt_genCharlierMoment (j : ℕ) {μ : ℝ} (hμ : 0 < μ) :
-    DifferentiableAt ℝ (fun t ↦ genCharlierMoment t j) μ :=
-  (hasDerivAt_genCharlierMoment j hμ).differentiableAt
-
-/-- Differentiability of the Hankel determinant `\Delta_n(\mu)` for `\mu > 0`. -/
-theorem differentiableAt_hankelDet {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    DifferentiableAt ℝ (fun t ↦ hankelDet t n) μ := by
-  simp only [hankelDet_def, Matrix.det_apply]
-  refine DifferentiableAt.fun_sum fun σ _ ↦ ?_
-  refine DifferentiableAt.const_smul ?_ _
-  refine differentiableAt_finset_prod Finset.univ fun i _ ↦ ?_
-  simpa [hankelMatrix_apply] using differentiableAt_genCharlierMoment ((σ i).1 + i.1) hμ
-
-/-- Differentiability of the bordered Hankel determinant `\Lambda_n(\mu)` for `\mu > 0`. -/
-theorem differentiableAt_borderedHankelDet {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    DifferentiableAt ℝ (fun t ↦ borderedHankelDet t n) μ := by
-  rcases eq_or_ne n 0 with rfl | hn
-  · simp [borderedHankelDet_zero]
-  · have heq : (fun t ↦ borderedHankelDet t n) = fun t ↦ (borderedHankelMatrix t n).det := by
-      ext t
-      exact borderedHankelDet_eq_det t hn
-    rw [heq]
-    simp only [Matrix.det_apply]
-    refine DifferentiableAt.fun_sum fun σ _ ↦ ?_
-    refine DifferentiableAt.const_smul ?_ _
-    refine differentiableAt_finset_prod Finset.univ fun i _ ↦ ?_
-    by_cases hi : i.1 + 1 = n
-    · simpa [borderedHankelMatrix_apply, hi] using
-        differentiableAt_genCharlierMoment ((σ i).1 + n) hμ
-    · simpa [borderedHankelMatrix_apply, hi] using
-        differentiableAt_genCharlierMoment ((σ i).1 + i.1) hμ
-
-/-- Differentiability of the squared norm `h_n(\mu)` for `\mu > 0`. -/
-theorem differentiableAt_genCharlierNormSq {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    DifferentiableAt ℝ (fun t ↦ genCharlierNormSq t n) μ := by
-  have hev : (fun t ↦ genCharlierNormSq t n) =ᶠ[𝓝 μ]
-      fun t ↦ hankelDet t (n + 1) / hankelDet t n := by
-    filter_upwards [Ioi_mem_nhds hμ] with t ht using genCharlierNormSq_eq_hankelDet_div ht n
-  refine DifferentiableAt.congr_of_eventuallyEq ?_ hev
-  exact (differentiableAt_hankelDet hμ (n + 1)).div (differentiableAt_hankelDet hμ n)
-    (hankelDet_pos hμ n).ne'
-
-/-- Differentiability of `\gamma_n(\mu)` for `\mu > 0`. -/
-theorem differentiableAt_gammaCoeff {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    DifferentiableAt ℝ (fun t ↦ gammaCoeff t n) μ := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp [gammaCoeff_zero]
-  · have heq : (fun t ↦ gammaCoeff t n) =
-        fun t ↦ genCharlierNormSq t n / genCharlierNormSq t (n - 1) := by
-      ext t
-      rw [gammaCoeff_def, ite_eq_right_iff.mpr (by omega)]
-    rw [heq]
-    exact (differentiableAt_genCharlierNormSq hμ n).div
-      (differentiableAt_genCharlierNormSq hμ (n - 1))
-      (genCharlierNormSq_pos hμ (n - 1)).ne'
-
-/-- Differentiability of `\beta_n(\mu)` for `\mu > 0`. -/
-theorem differentiableAt_betaCoeff {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    DifferentiableAt ℝ (fun t ↦ betaCoeff t n) μ := by
-  have hev : (fun t ↦ betaCoeff t n) =ᶠ[𝓝 μ]
-      fun t ↦ borderedHankelDet t (n + 1) / hankelDet t (n + 1) -
-        borderedHankelDet t n / hankelDet t n := by
-    filter_upwards [Ioi_mem_nhds hμ] with t ht using betaCoeff_eq_borderedHankelDet ht n
-  refine DifferentiableAt.congr_of_eventuallyEq ?_ hev
-  exact ((differentiableAt_borderedHankelDet hμ (n + 1)).div
-    (differentiableAt_hankelDet hμ (n + 1)) (hankelDet_pos hμ (n + 1)).ne').sub
-    ((differentiableAt_borderedHankelDet hμ n).div
-      (differentiableAt_hankelDet hμ n) (hankelDet_pos hμ n).ne')
-
-private lemma genCharlierInner_sum_left {ι : Type*} (s : Finset ι) (μ : ℝ)
-    (f : ι → ℝ[X]) (g : ℝ[X]) :
-    genCharlierInner μ (∑ i ∈ s, f i) g = ∑ i ∈ s, genCharlierInner μ (f i) g := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert a s ha ih =>
-    rw [Finset.sum_insert ha, genCharlierInner_add_left, ih, Finset.sum_insert ha]
-
-private lemma genCharlierInner_sum_right {ι : Type*} (s : Finset ι) (μ : ℝ)
-    (f : ℝ[X]) (g : ι → ℝ[X]) :
-    genCharlierInner μ f (∑ i ∈ s, g i) = ∑ i ∈ s, genCharlierInner μ f (g i) := by
-  rw [genCharlierInner_comm, genCharlierInner_sum_left]
-  refine Finset.sum_congr rfl fun i _ ↦ genCharlierInner_comm μ (g i) f
-
-private lemma genCharlierInner_smul_right (μ c : ℝ) (f g : ℝ[X]) :
-    genCharlierInner μ f (C c * g) = c * genCharlierInner μ f g := by
-  rw [genCharlierInner_comm, genCharlierInner_smul_left, genCharlierInner_comm]
-
-private lemma genCharlierInner_eq_sum_moments (μ : ℝ) {f g : ℝ[X]} {N : ℕ}
-    (hf : f.natDegree ≤ N) (hg : g.natDegree ≤ N) :
-    genCharlierInner μ f g =
-      ∑ i ∈ Finset.range (N + 1), ∑ j ∈ Finset.range (N + 1),
-        f.coeff i * g.coeff j * genCharlierMoment μ (i + j) := by
-  have hf_sum : f = ∑ i ∈ Finset.range (N + 1), C (f.coeff i) * X ^ i := by
-    have h := f.as_sum_range' (N + 1) (Nat.lt_succ_of_le hf)
-    simp_rw [← C_mul_X_pow_eq_monomial] at h
-    exact h
-  have hg_sum : g = ∑ j ∈ Finset.range (N + 1), C (g.coeff j) * X ^ j := by
-    have h := g.as_sum_range' (N + 1) (Nat.lt_succ_of_le hg)
-    simp_rw [← C_mul_X_pow_eq_monomial] at h
-    exact h
-  conv_lhs => rw [hf_sum, hg_sum]
-  rw [genCharlierInner_sum_left]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [genCharlierInner_sum_right]
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [genCharlierInner_smul_left, genCharlierInner_smul_right, genCharlierInner_X_pow]
-  ring
-
-private lemma differentiableAt_genCharlierPoly_coeff {μ : ℝ} (hμ : 0 < μ) :
-    ∀ n i : ℕ, DifferentiableAt ℝ (fun t ↦ (genCharlierPoly t n).coeff i) μ := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    intro i
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp [genCharlierPoly_zero]
-    · obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
-      have hcoeff : (fun t ↦ (genCharlierPoly t (m + 1)).coeff i) =
-          fun t ↦ (X ^ (m + 1) : ℝ[X]).coeff i -
-            ∑ j ∈ Finset.range (m + 1),
-              (genCharlierInner t (X ^ (m + 1)) (genCharlierPoly t j) /
-                genCharlierNormSq t j) * (genCharlierPoly t j).coeff i := by
-        ext t
-        rw [genCharlierPoly_succ, coeff_sub]
-        congr 1
-        simp only [finsetSum_coeff, coeff_C_mul, genCharlierNormSq_def]
-      rw [hcoeff]
-      refine (differentiableAt_const _).sub (DifferentiableAt.fun_sum fun j hj ↦ ?_)
-      have hjm : j < m + 1 := Finset.mem_range.mp hj
-      have hinner_diff :
-          DifferentiableAt ℝ
-            (fun t ↦ genCharlierInner t (X ^ (m + 1)) (genCharlierPoly t j)) μ := by
-        have heq : (fun t ↦ genCharlierInner t (X ^ (m + 1)) (genCharlierPoly t j)) =
-            fun t ↦ ∑ a ∈ Finset.range (m + 2), ∑ b ∈ Finset.range (m + 2),
-              (X ^ (m + 1) : ℝ[X]).coeff a * (genCharlierPoly t j).coeff b *
-                genCharlierMoment t (a + b) := by
-          ext t
-          exact genCharlierInner_eq_sum_moments t
-            (by rw [natDegree_X_pow])
-            (by rw [genCharlierPoly_natDegree]; omega)
-        rw [heq]
-        refine DifferentiableAt.fun_sum fun a _ ↦ DifferentiableAt.fun_sum fun b _ ↦ ?_
-        exact ((differentiableAt_const _).mul (ih j hjm b)).mul
-          (differentiableAt_genCharlierMoment (a + b) hμ)
-      exact (hinner_diff.div (differentiableAt_genCharlierNormSq hμ j)
-        (genCharlierNormSq_pos hμ j).ne').mul (ih j hjm i)
-
-/-- Euler derivative of the squared norm:
-`\mu \frac{d}{d\mu} h_n(\mu) = \beta_n(\mu) h_n(\mu)` for `\mu > 0`. -/
-theorem eulerDeriv_genCharlierNormSq {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    μ * deriv (fun t ↦ genCharlierNormSq t n) μ = betaCoeff μ n * genCharlierNormSq μ n := by
-  let c : ℕ → ℝ → ℝ := fun i t ↦ (genCharlierPoly t n).coeff i
-  have hc_diff : ∀ i : ℕ, DifferentiableAt ℝ (c i) μ :=
-    fun i ↦ differentiableAt_genCharlierPoly_coeff hμ n i
-  have hnorm_eq : (fun t ↦ genCharlierNormSq t n) =
-      fun t ↦ ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-        c i t * c j t * genCharlierMoment t (i + j) := by
-    ext t
-    rw [genCharlierNormSq_def]
-    exact genCharlierInner_eq_sum_moments t
-      (genCharlierPoly_natDegree t n).le (genCharlierPoly_natDegree t n).le
-  have hterm_deriv : ∀ i j : ℕ,
-      HasDerivAt (fun t ↦ c i t * c j t * genCharlierMoment t (i + j))
-        ((deriv (c i) μ * c j μ + c i μ * deriv (c j) μ) * genCharlierMoment μ (i + j) +
-          c i μ * c j μ * deriv (fun t ↦ genCharlierMoment t (i + j)) μ) μ := by
-    intro i j
-    have h1 := ((hc_diff i).hasDerivAt.mul (hc_diff j).hasDerivAt).mul
-      (differentiableAt_genCharlierMoment (i + j) hμ).hasDerivAt
-    convert h1 using 1
-  have hsum_deriv :
-      deriv (fun t ↦ genCharlierNormSq t n) μ =
-        ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-          ((deriv (c i) μ * c j μ + c i μ * deriv (c j) μ) * genCharlierMoment μ (i + j) +
-            c i μ * c j μ * deriv (fun t ↦ genCharlierMoment t (i + j)) μ) := by
-    rw [hnorm_eq]
-    have hd : HasDerivAt
-        (fun t ↦ ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-          c i t * c j t * genCharlierMoment t (i + j))
-        (∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-          ((deriv (c i) μ * c j μ + c i μ * deriv (c j) μ) * genCharlierMoment μ (i + j) +
-            c i μ * c j μ * deriv (fun t ↦ genCharlierMoment t (i + j)) μ)) μ :=
-      HasDerivAt.fun_sum fun i _ ↦ HasDerivAt.fun_sum fun j _ ↦ hterm_deriv i j
-    exact hd.deriv
-  let Q : ℝ[X] := ∑ i ∈ Finset.range n, C (deriv (c i) μ) * X ^ i
-  have hcn_zero : deriv (c n) μ = 0 := by
-    have hcn_const : c n = fun _ ↦ (1 : ℝ) := by
-      ext t
-      have hm := (genCharlierPoly_monic t n).coeff_natDegree
-      rwa [genCharlierPoly_natDegree] at hm
-    rw [hcn_const]
-    simp
-  have hQ_coeff : ∀ i ∈ Finset.range (n + 1), Q.coeff i = deriv (c i) μ := by
-    intro i hi
-    rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)) with hin | rfl
-    · simp only [Q, finsetSum_coeff, coeff_C_mul_X_pow]
-      rw [Finset.sum_eq_single i]
-      · simp
-      · intro k _ hki
-        exact ite_eq_right_iff.mpr fun h ↦ absurd h.symm hki
-      · intro hnot
-        exact absurd (Finset.mem_range.mpr hin) hnot
-    · rw [hcn_zero]
-      simp only [Q, finsetSum_coeff, coeff_C_mul_X_pow]
-      refine Finset.sum_eq_zero fun k hk ↦ ?_
-      have hki : k ≠ i := (Finset.mem_range.mp hk).ne
-      exact ite_eq_right_iff.mpr fun h ↦ absurd h.symm hki
-  have hQ_deg : Q = 0 ∨ Q.natDegree < n := by
-    by_cases hQ0 : Q = 0
-    · exact Or.inl hQ0
-    · refine Or.inr ?_
-      rcases Nat.eq_zero_or_pos n with rfl | hn
-      · simp [Q] at hQ0
-      · refine (natDegree_sum_le _ _).trans_lt ?_
-        rw [Finset.fold_max_lt]
-        refine ⟨hn, fun i hi ↦ ?_⟩
-        refine (natDegree_C_mul_le _ _).trans_lt ?_
-        rw [natDegree_X_pow]
-        exact Finset.mem_range.mp hi
-  have hQ_orth : genCharlierInner μ Q (genCharlierPoly μ n) = 0 :=
-    genCharlierInner_eq_zero_of_natDegree_lt hμ hQ_deg
-  have hQ_sum :
-      ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-        deriv (c i) μ * c j μ * genCharlierMoment μ (i + j) = 0 := by
-    have h := genCharlierInner_eq_sum_moments μ
-      (f := Q) (g := genCharlierPoly μ n) (N := n)
-      (by
-        rcases hQ_deg with hQ0 | hlt
-        · rw [hQ0]
-          simp
-        · exact hlt.le)
-      (genCharlierPoly_natDegree μ n).le
-    rw [hQ_orth] at h
-    rw [h]
-    refine Finset.sum_congr rfl fun i hi ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [hQ_coeff i hi]
-  have hQ_sum_symm :
-      ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-        c i μ * deriv (c j) μ * genCharlierMoment μ (i + j) = 0 := by
-    rw [Finset.sum_comm]
-    refine (Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_).trans hQ_sum
-    rw [add_comm]
-    ring
-  have hXP_sum :
-      ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-        c i μ * c j μ * (μ * deriv (fun t ↦ genCharlierMoment t (i + j)) μ) =
-      genCharlierInner μ (X * genCharlierPoly μ n) (genCharlierPoly μ n) := by
-    have hP_sum : genCharlierPoly μ n =
-        ∑ i ∈ Finset.range (n + 1), C (c i μ) * X ^ i := by
-      have h := (genCharlierPoly μ n).as_sum_range' (n + 1)
-        (Nat.lt_succ_of_le (genCharlierPoly_natDegree μ n).le)
-      simp_rw [← C_mul_X_pow_eq_monomial] at h
-      exact h
-    conv_rhs => rw [hP_sum, Finset.mul_sum, genCharlierInner_sum_left]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    conv_rhs => rw [genCharlierInner_sum_right]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [eulerDeriv_genCharlierMoment (i + j) hμ]
-    have hmul : X * (C (c i μ) * X ^ i) = C (c i μ) * X ^ (i + 1) := by ring
-    rw [hmul, genCharlierInner_smul_left, genCharlierInner_smul_right, genCharlierInner_X_pow]
-    have hidx : i + 1 + j = i + j + 1 := by omega
-    rw [hidx]
-    ring
-  rw [hsum_deriv, Finset.mul_sum]
-  have hsplit :
-      ∑ i ∈ Finset.range (n + 1), μ * ∑ j ∈ Finset.range (n + 1),
-        ((deriv (c i) μ * c j μ + c i μ * deriv (c j) μ) * genCharlierMoment μ (i + j) +
-          c i μ * c j μ * deriv (fun t ↦ genCharlierMoment t (i + j)) μ) =
-      μ * (∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-          deriv (c i) μ * c j μ * genCharlierMoment μ (i + j)) +
-        μ * (∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-          c i μ * deriv (c j) μ * genCharlierMoment μ (i + j)) +
-        ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-          c i μ * c j μ * (μ * deriv (fun t ↦ genCharlierMoment t (i + j)) μ) := by
-    simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-  rw [hsplit, hQ_sum, hQ_sum_symm, hXP_sum, mul_zero, add_zero, zero_add, betaCoeff_def,
-    div_mul_cancel₀ _ (genCharlierNormSq_pos hμ n).ne']
-
-/-- First Toda equation (`\label{eq:toda-gamma}`):
-`\mu \gamma_n'(\mu) = \gamma_n(\mu)(\beta_n(\mu) - \beta_{n-1}(\mu))` for `\mu > 0`, `n \ge 1`. -/
-theorem toda_gamma {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) :
-    μ * deriv (fun t ↦ gammaCoeff t n) μ =
-      gammaCoeff μ n * (betaCoeff μ n - betaCoeff μ (n - 1)) := by
-  have heq : (fun t ↦ gammaCoeff t n) =
-      fun t ↦ genCharlierNormSq t n / genCharlierNormSq t (n - 1) := by
-    ext t
-    rw [gammaCoeff_def, ite_eq_right_iff.mpr (by omega)]
-  have hhd : HasDerivAt (fun t ↦ genCharlierNormSq t n / genCharlierNormSq t (n - 1))
-      ((deriv (fun t ↦ genCharlierNormSq t n) μ * genCharlierNormSq μ (n - 1) -
-        genCharlierNormSq μ n * deriv (fun t ↦ genCharlierNormSq t (n - 1)) μ) /
-        genCharlierNormSq μ (n - 1) ^ 2) μ :=
-    (differentiableAt_genCharlierNormSq hμ n).hasDerivAt.div
-      (differentiableAt_genCharlierNormSq hμ (n - 1)).hasDerivAt
-      (genCharlierNormSq_pos hμ (n - 1)).ne'
-  rw [heq, hhd.deriv]
-  have hhn_ne : genCharlierNormSq μ (n - 1) ≠ 0 := (genCharlierNormSq_pos hμ (n - 1)).ne'
-  have hγ : gammaCoeff μ n = genCharlierNormSq μ n / genCharlierNormSq μ (n - 1) := by
-    rw [gammaCoeff_def, ite_eq_right_iff.mpr (by omega)]
-  have he1 := eulerDeriv_genCharlierNormSq hμ n
-  have he2 := eulerDeriv_genCharlierNormSq hμ (n - 1)
-  rw [hγ]
-  field_simp [hhn_ne]
-  linear_combination
-    genCharlierNormSq μ (n - 1) * he1 - genCharlierNormSq μ n * he2
-
-/-- Laguerre--Freud–Toda form of the Euler derivative of `\gamma_n`:
-`\mu \gamma_n'(\mu) = (2 \beta_n(\mu) - n + 1)\gamma_n(\mu) - \mu n` for `\mu > 0` and all `n`. -/
-theorem eulerDeriv_gammaCoeff_eq {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    μ * deriv (fun t ↦ gammaCoeff t n) μ =
-      (2 * betaCoeff μ n - (n : ℝ) + 1) * gammaCoeff μ n - μ * (n : ℝ) := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp [gammaCoeff_zero]
-  · have hlf := laguerre_freud_first hμ hn
-    have hγ_ne : gammaCoeff μ n ≠ 0 := (gammaCoeff_pos hμ hn).ne'
-    have hlf' : (betaCoeff μ n + betaCoeff μ (n - 1) - (n : ℝ) + 1) * gammaCoeff μ n =
-        μ * (n : ℝ) := by
-      rw [hlf, div_mul_cancel₀ _ hγ_ne]
-    rw [toda_gamma hμ hn]
-    linear_combination -hlf'
-
-/-- Second Toda equation (`\label{eq:toda-beta}`):
-`\mu \beta_n'(\mu) = \gamma_{n+1}(\mu) - \gamma_n(\mu)` for `\mu > 0` and all `n \ge 0`. -/
-theorem toda_beta {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    μ * deriv (fun t ↦ betaCoeff t n) μ = gammaCoeff μ (n + 1) - gammaCoeff μ n := by
-  have hev : (fun t ↦ (gammaCoeff t (n + 1) - t) * (gammaCoeff t n - t)) =ᶠ[𝓝 μ]
-      fun t ↦ t * (betaCoeff t n - (n : ℝ)) ^ 2 := by
-    filter_upwards [Ioi_mem_nhds hμ] with t ht using laguerre_freud_second ht n
-  have hd_lhs : HasDerivAt (fun t ↦ (gammaCoeff t (n + 1) - t) * (gammaCoeff t n - t))
-      ((deriv (fun t ↦ gammaCoeff t (n + 1)) μ - 1) * (gammaCoeff μ n - μ) +
-        (gammaCoeff μ (n + 1) - μ) * (deriv (fun t ↦ gammaCoeff t n) μ - 1)) μ :=
-    ((differentiableAt_gammaCoeff hμ (n + 1)).hasDerivAt.sub (hasDerivAt_id μ)).mul
-      ((differentiableAt_gammaCoeff hμ n).hasDerivAt.sub (hasDerivAt_id μ))
-  have hd_rhs : HasDerivAt (fun t ↦ t * (betaCoeff t n - (n : ℝ)) ^ 2)
-      (1 * (betaCoeff μ n - (n : ℝ)) ^ 2 +
-        μ * (2 * (betaCoeff μ n - (n : ℝ)) * deriv (fun t ↦ betaCoeff t n) μ)) μ := by
-    have hp : HasDerivAt (fun t ↦ (betaCoeff t n - (n : ℝ)) ^ 2)
-        (2 * (betaCoeff μ n - (n : ℝ)) * deriv (fun t ↦ betaCoeff t n) μ) μ := by
-      have hp0 :=
-        ((differentiableAt_betaCoeff hμ n).hasDerivAt.sub (hasDerivAt_const μ (n : ℝ))).pow 2
-      convert hp0 using 1
-      simp
-    have hmul : HasDerivAt (fun t ↦ t * (betaCoeff t n - (n : ℝ)) ^ 2)
-        (1 * (betaCoeff μ n - (n : ℝ)) ^ 2 +
-          μ * (2 * (betaCoeff μ n - (n : ℝ)) * deriv (fun t ↦ betaCoeff t n) μ)) μ :=
-      (hasDerivAt_id μ).mul hp
-    exact hmul
-  have hd_eq :
-      (deriv (fun t ↦ gammaCoeff t (n + 1)) μ - 1) * (gammaCoeff μ n - μ) +
-        (gammaCoeff μ (n + 1) - μ) * (deriv (fun t ↦ gammaCoeff t n) μ - 1) =
-      (betaCoeff μ n - (n : ℝ)) ^ 2 +
-        2 * μ * (betaCoeff μ n - (n : ℝ)) * deriv (fun t ↦ betaCoeff t n) μ := by
-    have h := (hd_lhs.congr_of_eventuallyEq hev.symm).unique hd_rhs
-    linarith
-  have he1 := eulerDeriv_gammaCoeff_eq hμ (n + 1)
-  simp only [Nat.cast_add, Nat.cast_one] at he1
-  have he0 := eulerDeriv_gammaCoeff_eq hμ n
-  have hlf1_succ :
-      (betaCoeff μ (n + 1) + betaCoeff μ n - (n : ℝ)) * gammaCoeff μ (n + 1) =
-        μ * ((n : ℝ) + 1) := by
-    have h := laguerre_freud_first hμ (Nat.succ_pos n)
-    have hγ_ne : gammaCoeff μ (n + 1) ≠ 0 := (gammaCoeff_pos hμ (Nat.succ_pos n)).ne'
-    have hmul : (betaCoeff μ n.succ + betaCoeff μ (n.succ - 1) - (n.succ : ℝ) + 1) *
-        gammaCoeff μ n.succ = μ * (n.succ : ℝ) := by
-      rw [h, div_mul_cancel₀ _ hγ_ne]
-    simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] at hmul
-    linear_combination hmul
-  have hlf2 := laguerre_freud_second hμ n
-  have hmul_eq :
-      2 * μ * (betaCoeff μ n - (n : ℝ)) *
-        (μ * deriv (fun t ↦ betaCoeff t n) μ - (gammaCoeff μ (n + 1) - gammaCoeff μ n)) = 0 := by
-    linear_combination
-      -μ * hd_eq + (gammaCoeff μ n - μ) * he1 + (gammaCoeff μ (n + 1) - μ) * he0 +
-        2 * (gammaCoeff μ n - μ) * hlf1_succ + hlf2
-  have hshift_ne : betaCoeff μ n - (n : ℝ) ≠ 0 := shiftedBeta_ne_zero hμ n
-  have hfac_ne : 2 * μ * (betaCoeff μ n - (n : ℝ)) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero two_ne_zero hμ.ne') hshift_ne
-  exact sub_eq_zero.mp ((mul_eq_zero.mp hmul_eq).resolve_left hfac_ne)
-
-/-- Recovery of `\gamma_{n+1}` from the Toda `\beta`-equation
-(`\label{eq:gamma-from-toda-beta}`). -/
-theorem gammaCoeff_succ_eq_add_eulerDeriv_beta {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    gammaCoeff μ (n + 1) = gammaCoeff μ n + μ * deriv (fun t ↦ betaCoeff t n) μ := by
-  linarith [toda_beta hμ n]
-
-/-- Recovery of `\gamma_n` from the first Laguerre--Freud equation
-(`\label{eq:toda-gamma-from-beta}`). -/
-theorem gammaCoeff_eq_mu_mul_div_of_toda {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) :
-    gammaCoeff μ n = μ * (n : ℝ) / (betaCoeff μ n + betaCoeff μ (n - 1) - (n : ℝ) + 1) :=
-  gammaCoeff_eq_mu_mul_div hμ hn
-
-/-- Consistency of `\eqref{eq:gamma-from-toda-beta}` and `\eqref{eq:toda-gamma-from-beta}` for
-`\gamma_{n+1}(\mu)`. -/
-theorem gammaCoeff_succ_toda_eq_laguerreFreud {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    gammaCoeff μ n + μ * deriv (fun t ↦ betaCoeff t n) μ =
-      μ * ((n + 1 : ℕ) : ℝ) / (betaCoeff μ (n + 1) + betaCoeff μ n - (n : ℝ)) := by
-  rw [← gammaCoeff_succ_eq_add_eulerDeriv_beta hμ n,
-    gammaCoeff_eq_mu_mul_div_of_toda hμ (Nat.succ_pos n)]
-  push_cast
-  ring
-
-/-- Differentiability of `\gamma_n'(\mu)` for `\mu > 0`. -/
-theorem differentiableAt_deriv_gammaCoeff {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    DifferentiableAt ℝ (deriv (fun t ↦ gammaCoeff t n)) μ := by
-  have hev : deriv (fun t ↦ gammaCoeff t n) =ᶠ[𝓝 μ]
-      fun t ↦ ((2 * betaCoeff t n - (n : ℝ) + 1) * gammaCoeff t n - t * (n : ℝ)) / t := by
-    filter_upwards [Ioi_mem_nhds hμ] with t ht
-    have h := eulerDeriv_gammaCoeff_eq ht n
-    rw [eq_div_iff ht.ne']
-    linarith
-  refine DifferentiableAt.congr_of_eventuallyEq ?_ hev
-  exact (((((differentiableAt_const 2).mul (differentiableAt_betaCoeff hμ n)).sub
-      (differentiableAt_const (n : ℝ))).add (differentiableAt_const 1)).mul
-    (differentiableAt_gammaCoeff hμ n) |>.sub
-    ((differentiableAt_id).mul (differentiableAt_const (n : ℝ)))).div
-    differentiableAt_id hμ.ne'
-
-/-- Differentiability of `\beta_n'(\mu)` for `\mu > 0`. -/
-theorem differentiableAt_deriv_betaCoeff {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    DifferentiableAt ℝ (deriv (fun t ↦ betaCoeff t n)) μ := by
-  have hev : deriv (fun t ↦ betaCoeff t n) =ᶠ[𝓝 μ]
-      fun t ↦ (gammaCoeff t (n + 1) - gammaCoeff t n) / t := by
-    filter_upwards [Ioi_mem_nhds hμ] with t ht
-    have h := toda_beta ht n
-    rw [eq_div_iff ht.ne']
-    linarith
-  refine DifferentiableAt.congr_of_eventuallyEq ?_ hev
-  exact ((differentiableAt_gammaCoeff hμ (n + 1)).sub (differentiableAt_gammaCoeff hμ n)).div
-    differentiableAt_id hμ.ne'
-
-/-- Algebraic equivalence of the two Toda equations along any Laguerre--Freud trajectory
-(Section 6.5). -/
-theorem toda_gamma_iff_toda_beta_of_laguerreFreud {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (_hn : 1 ≤ n)
-    {β β_pred γ γ_succ : ℝ → ℝ}
-    (hβ_diff : DifferentiableAt ℝ β μ) (hγ_diff : DifferentiableAt ℝ γ μ)
-    (hγ_succ_diff : DifferentiableAt ℝ γ_succ μ)
-    (hβ_ne : β μ - (n : ℝ) ≠ 0)
-    (hlf1 : ∀ᶠ t in 𝓝 μ, (β t + β_pred t - (n : ℝ) + 1) * γ t = t * (n : ℝ))
-    (hlf2 : ∀ᶠ t in 𝓝 μ, (γ_succ t - t) * (γ t - t) = t * (β t - (n : ℝ)) ^ 2)
-    (htoda_succ : μ * deriv γ_succ μ = (-2 * β μ + (n : ℝ)) * γ_succ μ + μ * ((n : ℝ) + 1)) :
-    μ * deriv γ μ = γ μ * (β μ - β_pred μ) ↔ μ * deriv β μ = γ_succ μ - γ μ := by
-  have hlf1_μ := hlf1.self_of_nhds
-  have hlf2_μ := hlf2.self_of_nhds
-  have hd_lhs : HasDerivAt (fun t ↦ (γ_succ t - t) * (γ t - t))
-      ((deriv γ_succ μ - 1) * (γ μ - μ) + (γ_succ μ - μ) * (deriv γ μ - 1)) μ :=
-    (hγ_succ_diff.hasDerivAt.sub (hasDerivAt_id μ)).mul (hγ_diff.hasDerivAt.sub (hasDerivAt_id μ))
-  have hd_rhs : HasDerivAt (fun t ↦ t * (β t - (n : ℝ)) ^ 2)
-      ((β μ - (n : ℝ)) ^ 2 + 2 * μ * (β μ - (n : ℝ)) * deriv β μ) μ := by
-    have hp : HasDerivAt (fun t ↦ (β t - (n : ℝ)) ^ 2)
-        (2 * (β μ - (n : ℝ)) * deriv β μ) μ := by
-      have hp0 := (hβ_diff.hasDerivAt.sub (hasDerivAt_const μ (n : ℝ))).pow 2
-      convert hp0 using 1
-      simp
-    have hmul : HasDerivAt (fun t ↦ t * (β t - (n : ℝ)) ^ 2)
-        (1 * (β μ - (n : ℝ)) ^ 2 + μ * (2 * (β μ - (n : ℝ)) * deriv β μ)) μ :=
-      (hasDerivAt_id μ).mul hp
-    convert hmul using 1
-    ring
-  have hd_eq :
-      (deriv γ_succ μ - 1) * (γ μ - μ) + (γ_succ μ - μ) * (deriv γ μ - 1) =
-        (β μ - (n : ℝ)) ^ 2 + 2 * μ * (β μ - (n : ℝ)) * deriv β μ :=
-    (hd_lhs.congr_of_eventuallyEq (hlf2.mono fun _ h ↦ h.symm)).unique hd_rhs
-  have hid :
-      (γ_succ μ - μ) * (μ * deriv γ μ - γ μ * (β μ - β_pred μ)) =
-        2 * μ * (β μ - (n : ℝ)) * (μ * deriv β μ - (γ_succ μ - γ μ)) := by
-    linear_combination
-      μ * hd_eq - (γ μ - μ) * htoda_succ + (γ_succ μ - μ) * hlf1_μ - hlf2_μ
-  have hfac1 : γ_succ μ - μ ≠ 0 := by
-    intro h0
-    rw [h0, zero_mul] at hlf2_μ
-    exact mul_ne_zero hμ.ne' (pow_ne_zero 2 hβ_ne) hlf2_μ.symm
-  have hfac2 : 2 * μ * (β μ - (n : ℝ)) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero two_ne_zero hμ.ne') hβ_ne
-  constructor
-  · intro h1
-    rw [sub_eq_zero.mpr h1, mul_zero] at hid
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hid.symm).resolve_left hfac2)
-  · intro h2
-    rw [sub_eq_zero.mpr h2, mul_zero] at hid
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hid).resolve_left hfac1)
-
-/-! ### Painlevé V representation of `\beta_n` in `t = \mu` -/
-
-/-- The fifth Painlevé differential equation `\mathrm{P_V}(A, B, C, D)`
-(`\label{eq:painleve-five-general}`). -/
-@[expose] def IsPainleveV (A B C D : ℝ) (y : ℝ → ℝ) (t : ℝ) : Prop :=
-  deriv (deriv y) t =
-    (1 / (2 * y t) + 1 / (y t - 1)) * (deriv y t) ^ 2 - deriv y t / t +
-      ((y t - 1) ^ 2 / t ^ 2) * (A * y t + B / y t) + C * y t / t +
-      D * y t * (y t + 1) / (y t - 1)
-
-theorem isPainleveV_def (A B C D : ℝ) (y : ℝ → ℝ) (t : ℝ) :
-    IsPainleveV A B C D y t ↔
-      deriv (deriv y) t =
-        (1 / (2 * y t) + 1 / (y t - 1)) * (deriv y t) ^ 2 - deriv y t / t +
-          ((y t - 1) ^ 2 / t ^ 2) * (A * y t + B / y t) + C * y t / t +
-          D * y t * (y t + 1) / (y t - 1) :=
-  Iff.rfl
-
-/-- First Painlevé V function `y_n(t) = \gamma_{n+1}(t) / (\gamma_{n+1}(t) - t)`. -/
-@[expose] def painleveFirstSol (n : ℕ) (t : ℝ) : ℝ :=
-  gammaCoeff t (n + 1) / (gammaCoeff t (n + 1) - t)
-
-theorem painleveFirstSol_def (n : ℕ) (t : ℝ) :
-    painleveFirstSol n t = gammaCoeff t (n + 1) / (gammaCoeff t (n + 1) - t) :=
-  rfl
-
-/-- Strict negativity `y_n(\mu) < 0` for `\mu > 0`. -/
-theorem painleveFirstSol_neg {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    painleveFirstSol n μ < 0 := by
-  rw [painleveFirstSol_def]
-  exact div_neg_of_pos_of_neg (gammaCoeff_pos hμ (Nat.succ_pos n))
-    (sub_neg.mpr (gammaCoeff_lt_mu hμ (Nat.succ_pos n)))
-
-theorem painleveFirstSol_ne_zero {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    painleveFirstSol n μ ≠ 0 :=
-  (painleveFirstSol_neg hμ n).ne
-
-theorem painleveFirstSol_ne_one {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    painleveFirstSol n μ ≠ 1 := by
-  linarith [painleveFirstSol_neg hμ n]
-
-/-- First-order differentiability of `y_n` at `\mu > 0`. -/
-theorem differentiableAt_painleveFirstSol {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    DifferentiableAt ℝ (painleveFirstSol n) μ := by
-  have hden : gammaCoeff μ (n + 1) - μ ≠ 0 :=
-    (sub_neg.mpr (gammaCoeff_lt_mu hμ (Nat.succ_pos n))).ne
-  exact (differentiableAt_gammaCoeff hμ (n + 1)).div
-    ((differentiableAt_gammaCoeff hμ (n + 1)).sub differentiableAt_id) hden
-
-/-- Explicit rational formula for `y_n'(\mu)` in terms of
-`(\mu, \gamma_{n+1}(\mu), \beta_n(\mu))`. -/
-theorem deriv_painleveFirstSol_eq {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    deriv (painleveFirstSol n) μ =
-      ((1 + 2 * betaCoeff μ n - (n : ℝ)) * gammaCoeff μ (n + 1) - μ * ((n : ℝ) + 1)) /
-        (gammaCoeff μ (n + 1) - μ) ^ 2 := by
-  have hden : gammaCoeff μ (n + 1) - μ ≠ 0 :=
-    (sub_neg.mpr (gammaCoeff_lt_mu hμ (Nat.succ_pos n))).ne
-  have hd : HasDerivAt (fun t ↦ gammaCoeff t (n + 1) / (gammaCoeff t (n + 1) - t))
-      ((deriv (fun t ↦ gammaCoeff t (n + 1)) μ * (gammaCoeff μ (n + 1) - μ) -
-        gammaCoeff μ (n + 1) * (deriv (fun t ↦ gammaCoeff t (n + 1)) μ - 1)) /
-        (gammaCoeff μ (n + 1) - μ) ^ 2) μ :=
-    (differentiableAt_gammaCoeff hμ (n + 1)).hasDerivAt.div
-      ((differentiableAt_gammaCoeff hμ (n + 1)).hasDerivAt.sub (hasDerivAt_id μ)) hden
-  have hfn : painleveFirstSol n =
-      fun t ↦ gammaCoeff t (n + 1) / (gammaCoeff t (n + 1) - t) :=
-    funext (painleveFirstSol_def n)
-  rw [hfn, hd.deriv]
-  have he := eulerDeriv_gammaCoeff_eq hμ (n + 1)
-  simp only [Nat.cast_add, Nat.cast_one] at he
-  have hlf1 := laguerre_freud_first hμ (Nat.succ_pos n)
-  have hγ_ne : gammaCoeff μ (n + 1) ≠ 0 := (gammaCoeff_pos hμ (Nat.succ_pos n)).ne'
-  have hmul : (betaCoeff μ n.succ + betaCoeff μ (n.succ - 1) - (n.succ : ℝ) + 1) *
-      gammaCoeff μ n.succ = μ * (n.succ : ℝ) := by
-    rw [hlf1, div_mul_cancel₀ _ hγ_ne]
-  simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] at hmul
-  congr 1
-  linear_combination -he - 2 * hmul
-
-/-- Second-order differentiability of `y_n` at `\mu > 0`. -/
-theorem differentiableAt_deriv_painleveFirstSol {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    DifferentiableAt ℝ (deriv (painleveFirstSol n)) μ := by
-  have hden : gammaCoeff μ (n + 1) - μ ≠ 0 :=
-    (sub_neg.mpr (gammaCoeff_lt_mu hμ (Nat.succ_pos n))).ne
-  have hev : deriv (painleveFirstSol n) =ᶠ[𝓝 μ]
-      fun t ↦ ((1 + 2 * betaCoeff t n - (n : ℝ)) * gammaCoeff t (n + 1) - t * ((n : ℝ) + 1)) /
-        (gammaCoeff t (n + 1) - t) ^ 2 := by
-    filter_upwards [Ioi_mem_nhds hμ] with t ht using deriv_painleveFirstSol_eq ht n
-  refine DifferentiableAt.congr_of_eventuallyEq ?_ hev
-  have hnum : DifferentiableAt ℝ
-      (fun t ↦ (1 + 2 * betaCoeff t n - (n : ℝ)) * gammaCoeff t (n + 1) - t * ((n : ℝ) + 1)) μ :=
-    (((((differentiableAt_const 1).add ((differentiableAt_const 2).mul
-        (differentiableAt_betaCoeff hμ n))).sub (differentiableAt_const (n : ℝ))).mul
-      (differentiableAt_gammaCoeff hμ (n + 1))).sub
-      (differentiableAt_id.mul (differentiableAt_const ((n : ℝ) + 1))))
-  have hden_diff : DifferentiableAt ℝ (fun t ↦ (gammaCoeff t (n + 1) - t) ^ 2) μ :=
-    ((differentiableAt_gammaCoeff hμ (n + 1)).sub differentiableAt_id).pow 2
-  exact hnum.div hden_diff (pow_ne_zero 2 hden)
-
-/-- Recovery of `\beta_n(\mu)` from the first Painlevé V solution
-(`\label{eq:beta-from-painleve-first}`). -/
-theorem betaCoeff_eq_painleveFirst {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    betaCoeff μ n =
-      ((n + 1 : ℝ) - (3 * (n : ℝ) + 1) * painleveFirstSol n μ +
-          2 * (n : ℝ) * (painleveFirstSol n μ) ^ 2 +
-          μ * deriv (painleveFirstSol n) μ) /
-        (2 * painleveFirstSol n μ * (painleveFirstSol n μ - 1)) := by
-  rw [deriv_painleveFirstSol_eq hμ n, painleveFirstSol_def]
-  have hg_ne : gammaCoeff μ (n + 1) ≠ 0 := (gammaCoeff_pos hμ (Nat.succ_pos n)).ne'
-  have hden : gammaCoeff μ (n + 1) - μ ≠ 0 :=
-    (sub_neg.mpr (gammaCoeff_lt_mu hμ (Nat.succ_pos n))).ne
-  field_simp [hμ.ne', hg_ne, hden]
-  ring
-
-private lemma isPainleveV_of_toda_system {μ : ℝ} (hμ : 0 < μ) (n : ℕ)
-    {b g y : ℝ → ℝ}
-    (hb_diff : DifferentiableAt ℝ b μ) (hg_diff : ∀ᶠ t in 𝓝 μ, DifferentiableAt ℝ g t)
-    (hg_ne : g μ ≠ 0) (hden : g μ - μ ≠ 0)
-    (hy_eq : ∀ᶠ t in 𝓝 μ, y t = g t / (g t - t))
-    (hg'_eq : ∀ᶠ t in 𝓝 μ,
-      t * deriv g t = (-2 * b t + (n : ℝ)) * g t + t * ((n : ℝ) + 1))
-    (hb'_eq : ∀ᶠ t in 𝓝 μ,
-      t * deriv b t = g t - t - t * (b t - (n : ℝ)) ^ 2 / (g t - t)) :
-    IsPainleveV 0 (-((n + 1 : ℝ) ^ 2) / 2) 2 0 y μ := by
-  have hg_diff_μ : DifferentiableAt ℝ g μ := hg_diff.self_of_nhds
-  have hy_μ : y μ = g μ / (g μ - μ) := hy_eq.self_of_nhds
-  have hg_cont : ContinuousAt g μ := hg_diff_μ.continuousAt
-  have hden_ev : ∀ᶠ t in 𝓝 μ, t ≠ 0 ∧ g t - t ≠ 0 :=
-    Filter.Eventually.and
-      (Filter.Eventually.mono (Ioi_mem_nhds hμ) fun _ ht ↦ ne_of_gt ht)
-      ((hg_cont.sub continuousAt_id).eventually_ne hden)
-  have hy'_ev : ∀ᶠ t in 𝓝 μ,
-      deriv y t = ((1 + 2 * b t - (n : ℝ)) * g t - t * ((n : ℝ) + 1)) / (g t - t) ^ 2 := by
-    filter_upwards [hy_eq.eventually_nhds, hg'_eq, hden_ev, hg_diff] with t hy_t hg'_t hd_t hgd_t
-    have hd : HasDerivAt (fun s ↦ g s / (g s - s))
-        ((deriv g t * (g t - t) - g t * (deriv g t - 1)) / (g t - t) ^ 2) t :=
-      hgd_t.hasDerivAt.div (hgd_t.hasDerivAt.sub (hasDerivAt_id t)) hd_t.2
-    rw [Filter.EventuallyEq.deriv_eq hy_t, hd.deriv]
-    congr 1
-    linear_combination -hg'_t
-  have hnum_hd : HasDerivAt
-      (fun t ↦ (1 + 2 * b t - (n : ℝ)) * g t - t * ((n : ℝ) + 1))
-      ((2 * deriv b μ) * g μ + (1 + 2 * b μ - (n : ℝ)) * deriv g μ - ((n : ℝ) + 1)) μ := by
-    have hb1 : HasDerivAt (fun t ↦ 1 + 2 * b t - (n : ℝ)) (2 * deriv b μ) μ := by
-      have h0 := ((hasDerivAt_const μ (1 : ℝ)).add
-        ((hasDerivAt_const μ (2 : ℝ)).mul hb_diff.hasDerivAt)).sub
-        (hasDerivAt_const μ (n : ℝ))
-      convert h0 using 1
-      ring
-    have h1 : HasDerivAt (fun t ↦ (1 + 2 * b t - (n : ℝ)) * g t)
-        ((2 * deriv b μ) * g μ + (1 + 2 * b μ - (n : ℝ)) * deriv g μ) μ :=
-      hb1.mul hg_diff_μ.hasDerivAt
-    have h2 : HasDerivAt (fun t ↦ t * ((n : ℝ) + 1)) ((n : ℝ) + 1) μ := by
-      simpa [mul_one] using (hasDerivAt_id μ).mul_const ((n : ℝ) + 1)
-    exact h1.sub h2
-  have hden_hd : HasDerivAt (fun t ↦ (g t - t) ^ 2)
-      (2 * (g μ - μ) * (deriv g μ - 1)) μ := by
-    have h : HasDerivAt (fun t ↦ (g t - t) ^ 2)
-        ((2 : ℕ) * (g μ - μ) ^ (2 - 1) * (deriv g μ - 1)) μ :=
-      (hg_diff_μ.hasDerivAt.sub (hasDerivAt_id μ)).pow 2
-    convert h using 2
-    norm_num
-  have hy2_eq :
-      deriv (deriv y) μ =
-        (((2 * deriv b μ) * g μ + (1 + 2 * b μ - (n : ℝ)) * deriv g μ - ((n : ℝ) + 1)) *
-            (g μ - μ) ^ 2 -
-          ((1 + 2 * b μ - (n : ℝ)) * g μ - μ * ((n : ℝ) + 1)) *
-            (2 * (g μ - μ) * (deriv g μ - 1))) /
-          (g μ - μ) ^ 4 := by
-    have hdiv : deriv (fun x ↦ ((1 + 2 * b x - (n : ℝ)) * g x - x * ((n : ℝ) + 1)) /
-        (g x - x) ^ 2) μ =
-        (((2 * deriv b μ) * g μ + (1 + 2 * b μ - (n : ℝ)) * deriv g μ - ((n : ℝ) + 1)) *
-            (g μ - μ) ^ 2 -
-          ((1 + 2 * b μ - (n : ℝ)) * g μ - μ * ((n : ℝ) + 1)) *
-            (2 * (g μ - μ) * (deriv g μ - 1))) /
-          ((g μ - μ) ^ 2) ^ 2 :=
-      (hnum_hd.div hden_hd (pow_ne_zero 2 hden)).deriv
-    rw [Filter.EventuallyEq.deriv_eq hy'_ev, hdiv]
-    ring
-  have hb'_μ : deriv b μ = (g μ - μ - μ * (b μ - (n : ℝ)) ^ 2 / (g μ - μ)) / μ := by
-    rw [eq_div_iff hμ.ne']
-    linarith [hb'_eq.self_of_nhds]
-  have hg'_μ : deriv g μ = ((-2 * b μ + (n : ℝ)) * g μ + μ * ((n : ℝ) + 1)) / μ := by
-    rw [eq_div_iff hμ.ne']
-    linarith [hg'_eq.self_of_nhds]
-  rw [isPainleveV_def, hy2_eq, hy'_ev.self_of_nhds, hy_μ, hb'_μ, hg'_μ]
-  field_simp [hμ.ne', hg_ne, hden]
-  ring
-
-/-- The function `y_n(t) = \gamma_{n+1}(t)/(\gamma_{n+1}(t) - t)` solves `\mathrm{P_V}` with
-parameters `A = 0`, `B = -(n+1)^2/2`, `C = 2`, `D = 0`
-(`\label{eq:painleve-first-parameters}`). -/
-theorem painleveFirstSol_isPainleveV {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
-    IsPainleveV 0 (-((n + 1 : ℝ) ^ 2) / 2) 2 0 (painleveFirstSol n) μ := by
-  refine isPainleveV_of_toda_system hμ n
-    (differentiableAt_betaCoeff hμ n)
-    (Filter.Eventually.mono (Ioi_mem_nhds hμ) fun t ht ↦ differentiableAt_gammaCoeff ht (n + 1))
-    (gammaCoeff_pos hμ (Nat.succ_pos n)).ne'
-    (sub_neg.mpr (gammaCoeff_lt_mu hμ (Nat.succ_pos n))).ne
-    (Eventually.of_forall fun t ↦ painleveFirstSol_def n t) ?_ ?_
-  · filter_upwards [Ioi_mem_nhds hμ] with t ht
-    have he := eulerDeriv_gammaCoeff_eq ht (n + 1)
-    simp only [Nat.cast_add, Nat.cast_one] at he
-    have hlf1 := laguerre_freud_first ht (Nat.succ_pos n)
-    have hγ_ne : gammaCoeff t (n + 1) ≠ 0 := (gammaCoeff_pos ht (Nat.succ_pos n)).ne'
-    have hmul : (betaCoeff t n.succ + betaCoeff t (n.succ - 1) - (n.succ : ℝ) + 1) *
-        gammaCoeff t n.succ = t * (n.succ : ℝ) := by
-      rw [hlf1, div_mul_cancel₀ _ hγ_ne]
-    simp only [Nat.succ_eq_add_one, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] at hmul
-    linear_combination he + 2 * hmul
-  · filter_upwards [Ioi_mem_nhds hμ] with t ht
-    have hden : gammaCoeff t (n + 1) - t ≠ 0 :=
-      (sub_neg.mpr (gammaCoeff_lt_mu ht (Nat.succ_pos n))).ne
-    have hlf2 := laguerre_freud_second ht n
-    have hγn : gammaCoeff t n =
-        t + t * (betaCoeff t n - (n : ℝ)) ^ 2 / (gammaCoeff t (n + 1) - t) := by
-      have hsub : gammaCoeff t n - t =
-          t * (betaCoeff t n - (n : ℝ)) ^ 2 / (gammaCoeff t (n + 1) - t) := by
-        rw [eq_div_iff hden]
-        linarith
-      linarith
-    rw [toda_beta ht n, hγn]
-    ring
-
 /-! ### Equivalent Painlevé V parametrization in `z^2 = \mu` and Bäcklund equivalence -/
 
 /-- Recovery of `\beta_n(\mu)` in the second Painlevé V parametrization (`z^2 = \mu`,
-`\label{eq:beta-from-painleve-second}`). -/
+Eq. (89)). -/
 @[expose] def betaFromPainleveSecond (n : ℕ) (y : ℝ → ℝ) (z : ℝ) : ℝ :=
   ((n : ℝ) + 7 * (n : ℝ) * (y z) ^ 2 - (n : ℝ) * (y z) ^ 3 - 2 * z * deriv y z -
       y z * (7 * (n : ℝ) + 2 * z * deriv y z)) /
@@ -825,7 +97,7 @@ parametrization. -/
     (64 * (y (Real.sqrt t)) ^ 2)
 
 /-- Associated subdiagonal partner `\beta_{n-1}(t)` determined by
-`\eqref{eq:toda-gamma-from-beta}`. -/
+Eq. (82). -/
 @[expose] def betaPredFromPainleveSecond (n : ℕ) (y : ℝ → ℝ) (t : ℝ) : ℝ :=
   t * (n : ℝ) / gammaFromPainleveSecond y t - betaFromPainleveSecond n y (Real.sqrt t) + (n : ℝ) - 1
 
@@ -886,6 +158,61 @@ private lemma differentiableAt_gammaSuccFromPainleveSecond {n : ℕ} {y : ℝ �
     (hW_sq.div ((differentiableAt_const 64).mul (hysq.pow 2))
       (mul_ne_zero (by norm_num) (pow_ne_zero 2 hy0)))
 
+private lemma gammaSuccFromPainleveSecond_lf2 {n : ℕ} {y : ℝ → ℝ} {z : ℝ}
+    (hz : 0 < z) (hy0 : y z ≠ 0) (hy1 : y z ≠ 1) :
+    (gammaSuccFromPainleveSecond n y (z ^ 2) - z ^ 2) *
+        (gammaFromPainleveSecond y (z ^ 2) - z ^ 2) =
+      z ^ 2 * (betaFromPainleveSecond n y z - (n : ℝ)) ^ 2 := by
+  have hsq : Real.sqrt (z ^ 2) = z := Real.sqrt_sq hz.le
+  have hy1_sub : y z - 1 ≠ 0 := sub_ne_zero.mpr hy1
+  simp only [gammaSuccFromPainleveSecond, gammaFromPainleveSecond, betaFromPainleveSecond, hsq]
+  field_simp [hy0, hy1_sub]
+  ring
+
+private lemma hasDerivAt_betaFromPainleveSecond {n : ℕ} {y : ℝ → ℝ} {z : ℝ}
+    (hy : ContDiffAt ℝ 2 y z) (hy0 : y z ≠ 0) (hy1 : y z ≠ 1) :
+    HasDerivAt (fun w ↦ betaFromPainleveSecond n y w)
+      ((((14 * (n : ℝ) * y z - 3 * (n : ℝ) * y z ^ 2) * deriv y z -
+          (2 * deriv y z + 2 * z * deriv (deriv y) z) -
+          (deriv y z * (7 * (n : ℝ) + 2 * z * deriv y z) +
+            y z * (2 * deriv y z + 2 * z * deriv (deriv y) z))) * (8 * y z * (y z - 1)) -
+        ((n : ℝ) + 7 * (n : ℝ) * y z ^ 2 - (n : ℝ) * y z ^ 3 - 2 * z * deriv y z -
+          y z * (7 * (n : ℝ) + 2 * z * deriv y z)) *
+          (8 * deriv y z * (y z - 1) + 8 * y z * deriv y z)) /
+        (8 * y z * (y z - 1)) ^ 2) z := by
+  obtain ⟨hyd, hy'd⟩ := contDiffAt_two_deriv_diff hy
+  have hy1_sub : y z - 1 ≠ 0 := sub_ne_zero.mpr hy1
+  have hnum_hd : HasDerivAt
+      (fun w ↦ (n : ℝ) + 7 * (n : ℝ) * y w ^ 2 - (n : ℝ) * y w ^ 3 - 2 * w * deriv y w -
+        y w * (7 * (n : ℝ) + 2 * w * deriv y w))
+      ((14 * (n : ℝ) * y z - 3 * (n : ℝ) * y z ^ 2) * deriv y z -
+        (2 * deriv y z + 2 * z * deriv (deriv y) z) -
+        (deriv y z * (7 * (n : ℝ) + 2 * z * deriv y z) +
+          y z * (2 * deriv y z + 2 * z * deriv (deriv y) z))) z := by
+    have hp2 := hyd.hasDerivAt.pow 2
+    have hp3 := hyd.hasDerivAt.pow 3
+    have h2w := ((hasDerivAt_const z (2 : ℝ)).mul (hasDerivAt_id z)).mul hy'd.hasDerivAt
+    have hlin := (hasDerivAt_const z (7 * (n : ℝ))).add h2w
+    have hprod := hyd.hasDerivAt.mul hlin
+    have htot := ((((hasDerivAt_const z (n : ℝ)).add
+      ((hasDerivAt_const z (7 * (n : ℝ))).mul hp2)).sub
+      ((hasDerivAt_const z (n : ℝ)).mul hp3)).sub h2w).sub hprod
+    convert htot using 1
+    · ext w
+      simp
+    · norm_num
+      ring
+  have hden_hd : HasDerivAt (fun w ↦ 8 * y w * (y w - 1))
+      (8 * deriv y z * (y z - 1) + 8 * y z * deriv y z) z := by
+    have h : HasDerivAt (fun w ↦ 8 * y w * (y w - 1))
+        ((0 * y z + 8 * deriv y z) * (y z - 1) + (8 * y z) * (deriv y z - 0)) z :=
+      ((hasDerivAt_const z (8 : ℝ)).mul hyd.hasDerivAt).mul
+        (hyd.hasDerivAt.sub (hasDerivAt_const z (1 : ℝ)))
+    convert h using 2
+    · simp
+    · ring
+  exact hnum_hd.div hden_hd (mul_ne_zero (mul_ne_zero (by norm_num) hy0) hy1_sub)
+
 /-- Along any solution `y(z)` of `\mathrm{P_V}(n^2/8, -n^2/8, 0, -8)` (`z > 0`), the
 associated coefficients `\beta(t) = \beta_n(\sqrt{t})`, `\gamma_n(t)`, and `\gamma_{n+1}(t)`
 satisfy the full Toda–Laguerre–Freud differential system at `\mu = z^2`. -/
@@ -913,10 +240,7 @@ theorem painleveSecond_toda_laguerreFreud {n : ℕ} {y : ℝ → ℝ} {z : ℝ}
     exact div_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hμ.ne') hy0)
       (pow_ne_zero 2 hy1_sub)
   have hlf2 : (γ_succ μ - μ) * (γ μ - μ) = μ * (β μ - (n : ℝ)) ^ 2 := by
-    simp only [γ_succ, gammaSuccFromPainleveSecond, γ, gammaFromPainleveSecond,
-      β, betaFromPainleveSecond, hsq]
-    field_simp [hy0, hy1_sub]
-    ring
+    simpa [β, betaFromPainleveSecond, hsq] using gammaSuccFromPainleveSecond_lf2 hz hy0 hy1
   have hlf1 : 1 ≤ n → γ μ = μ * (n : ℝ) / (β μ + β_pred μ - (n : ℝ) + 1) := by
     intro hn
     have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
@@ -927,45 +251,7 @@ theorem painleveSecond_toda_laguerreFreud {n : ℕ} {y : ℝ → ℝ} {z : ℝ}
     rw [hsum]
     field_simp [hγ_ne, hn_ne, hμ.ne']
   let b_w : ℝ → ℝ := fun w ↦ betaFromPainleveSecond n y w
-  have hb_w_hd : HasDerivAt b_w
-      ((((14 * (n : ℝ) * y z - 3 * (n : ℝ) * y z ^ 2) * deriv y z -
-          (2 * deriv y z + 2 * z * deriv (deriv y) z) -
-          (deriv y z * (7 * (n : ℝ) + 2 * z * deriv y z) +
-            y z * (2 * deriv y z + 2 * z * deriv (deriv y) z))) * (8 * y z * (y z - 1)) -
-        ((n : ℝ) + 7 * (n : ℝ) * y z ^ 2 - (n : ℝ) * y z ^ 3 - 2 * z * deriv y z -
-          y z * (7 * (n : ℝ) + 2 * z * deriv y z)) *
-          (8 * deriv y z * (y z - 1) + 8 * y z * deriv y z)) /
-        (8 * y z * (y z - 1)) ^ 2) z := by
-    have hnum_hd : HasDerivAt
-        (fun w ↦ (n : ℝ) + 7 * (n : ℝ) * y w ^ 2 - (n : ℝ) * y w ^ 3 - 2 * w * deriv y w -
-          y w * (7 * (n : ℝ) + 2 * w * deriv y w))
-        ((14 * (n : ℝ) * y z - 3 * (n : ℝ) * y z ^ 2) * deriv y z -
-          (2 * deriv y z + 2 * z * deriv (deriv y) z) -
-          (deriv y z * (7 * (n : ℝ) + 2 * z * deriv y z) +
-            y z * (2 * deriv y z + 2 * z * deriv (deriv y) z))) z := by
-      have hp2 := hyd.hasDerivAt.pow 2
-      have hp3 := hyd.hasDerivAt.pow 3
-      have h2w := ((hasDerivAt_const z (2 : ℝ)).mul (hasDerivAt_id z)).mul hy'd.hasDerivAt
-      have hlin := (hasDerivAt_const z (7 * (n : ℝ))).add h2w
-      have hprod := hyd.hasDerivAt.mul hlin
-      have htot := ((((hasDerivAt_const z (n : ℝ)).add
-        ((hasDerivAt_const z (7 * (n : ℝ))).mul hp2)).sub
-        ((hasDerivAt_const z (n : ℝ)).mul hp3)).sub h2w).sub hprod
-      convert htot using 1
-      · ext w
-        simp
-      · norm_num
-        ring
-    have hden_hd : HasDerivAt (fun w ↦ 8 * y w * (y w - 1))
-        (8 * deriv y z * (y z - 1) + 8 * y z * deriv y z) z := by
-      have h : HasDerivAt (fun w ↦ 8 * y w * (y w - 1))
-          ((0 * y z + 8 * deriv y z) * (y z - 1) + (8 * y z) * (deriv y z - 0)) z :=
-        ((hasDerivAt_const z (8 : ℝ)).mul hyd.hasDerivAt).mul
-          (hyd.hasDerivAt.sub (hasDerivAt_const z (1 : ℝ)))
-      convert h using 2
-      · simp
-      · ring
-    exact hnum_hd.div hden_hd (mul_ne_zero (mul_ne_zero (by norm_num) hy0) hy1_sub)
+  have hb_w_hd := hasDerivAt_betaFromPainleveSecond (n := n) hy hy0 hy1
   have hβ_deriv : deriv β μ = deriv b_w z / (2 * z) :=
     (hasDerivAt_comp_sqrt hz hb_w_hd.differentiableAt).deriv
   have htoda_b : μ * deriv β μ = γ_succ μ - γ μ := by
@@ -1037,11 +323,11 @@ theorem painleveSecond_toda_laguerreFreud {n : ℕ} {y : ℝ → ℝ} {z : ℝ}
     ring
   exact ⟨hlf2, hlf1, htoda_b, htoda_g, htoda_g_succ⟩
 
-/-- Equivalence of the two Painlevé V representations (Sections 6.3–6.4):
+/-- Equivalence of the two Painlevé V representations (Sections 7.3–7.4):
 if `y(z)` solves `\mathrm{P_V}(n^2/8, -n^2/8, 0, -8)` near `z > 0`, then
 `y_1(t) = 1 - 64 t y(\sqrt{t})^2 / (n (y(\sqrt{t})^2 - 1) + 2 \sqrt{t} y'(\sqrt{t}))^2`
 solves `\mathrm{P_V}(0, -(n+1)^2/2, 2, 0)` at `\mu = z^2` and reproduces the exact same
-`\beta_n(\mu)` via `\eqref{eq:beta-from-painleve-first}`. -/
+`\beta_n(\mu)` via Eq. (85). -/
 theorem painleveSecond_equiv_painleveFirst {n : ℕ} {y : ℝ → ℝ} {z : ℝ}
     (hz : 0 < z) (hy : ContDiffAt ℝ 3 y z)
     (hy0 : y z ≠ 0) (hy1 : y z ≠ 1)
@@ -1222,5 +508,631 @@ theorem painleveSecond_equiv_painleveFirst {n : ℕ} {y : ℝ → ℝ} {z : ℝ}
     field_simp [hμ.ne', hg_ne, hden_g]
     ring
   exact ⟨hy₁_ne_zero, hy₁_ne_one, hy₁_diff, hy₁'_diff, hy₁_pv, hbeta_eq⟩
+
+/-! ### Higher-order smoothness, concrete second Painlevé V solution, and converse Bäcklund map -/
+
+/-- Higher-order smoothness `C^m` of `\gamma_n` and `\beta_n` on `(0, \infty)`. -/
+theorem contDiffOn_gammaCoeff_betaCoeff (m n : ℕ) :
+    ContDiffOn ℝ m (fun t ↦ gammaCoeff t n) (Set.Ioi 0) ∧
+      ContDiffOn ℝ m (fun t ↦ betaCoeff t n) (Set.Ioi 0) := by
+  induction m generalizing n with
+  | zero =>
+    simp only [Nat.cast_zero, contDiffOn_zero]
+    exact ⟨fun t ht ↦ (differentiableAt_gammaCoeff ht n).continuousAt.continuousWithinAt,
+      fun t ht ↦ (differentiableAt_betaCoeff ht n).continuousAt.continuousWithinAt⟩
+  | succ m ih =>
+    rw [Nat.cast_add, Nat.cast_one, contDiffOn_succ_iff_deriv_of_isOpen isOpen_Ioi,
+      contDiffOn_succ_iff_deriv_of_isOpen isOpen_Ioi]
+    have hdg :
+        Set.EqOn (deriv (fun t ↦ gammaCoeff t n))
+          (fun t ↦ ((2 * betaCoeff t n - (n : ℝ) + 1) * gammaCoeff t n - t * (n : ℝ)) / t)
+          (Set.Ioi 0) := by
+      intro t ht
+      have h := eulerDeriv_gammaCoeff_eq ht n
+      rw [eq_div_iff (ne_of_gt ht)]
+      linarith
+    have hdb :
+        Set.EqOn (deriv (fun t ↦ betaCoeff t n))
+          (fun t ↦ (gammaCoeff t (n + 1) - gammaCoeff t n) / t) (Set.Ioi 0) := by
+      intro t ht
+      have h := toda_beta ht n
+      rw [eq_div_iff (ne_of_gt ht)]
+      linarith
+    have hid : ContDiffOn ℝ m (fun t : ℝ ↦ t) (Set.Ioi 0) := contDiff_id.contDiffOn
+    have ht_ne : ∀ t ∈ Set.Ioi (0 : ℝ), t ≠ 0 := fun _ ht ↦ ne_of_gt ht
+    obtain ⟨hgn, hbn⟩ := ih n
+    obtain ⟨hgn1, _⟩ := ih (n + 1)
+    refine ⟨⟨fun t ht ↦ (differentiableAt_gammaCoeff ht n).differentiableWithinAt,
+        fun hm ↦ absurd hm (by simp), ?_⟩,
+      ⟨fun t ht ↦ (differentiableAt_betaCoeff ht n).differentiableWithinAt,
+        fun hm ↦ absurd hm (by simp), ?_⟩⟩
+    · refine ContDiffOn.congr ?_ hdg
+      exact (((((contDiffOn_const.mul hbn).sub contDiffOn_const).add contDiffOn_const).mul
+        hgn).sub (hid.mul contDiffOn_const)).div hid ht_ne
+    · refine ContDiffOn.congr ?_ hdb
+      exact (hgn1.sub hgn).div hid ht_ne
+
+/-- `C^m` smoothness of `\gamma_n` at `\mu > 0`. -/
+theorem contDiffAt_gammaCoeff {μ : ℝ} (hμ : 0 < μ) (n m : ℕ) :
+    ContDiffAt ℝ m (fun t ↦ gammaCoeff t n) μ :=
+  (contDiffOn_gammaCoeff_betaCoeff m n).1.contDiffAt (Ioi_mem_nhds hμ)
+
+/-- `C^m` smoothness of `\beta_n` at `\mu > 0`. -/
+theorem contDiffAt_betaCoeff {μ : ℝ} (hμ : 0 < μ) (n m : ℕ) :
+    ContDiffAt ℝ m (fun t ↦ betaCoeff t n) μ :=
+  (contDiffOn_gammaCoeff_betaCoeff m n).2.contDiffAt (Ioi_mem_nhds hμ)
+
+private lemma painleveSecond_beta_at {n : ℕ} {w : ℝ} (hw : 0 < w) {b γ : ℝ → ℝ}
+    (hγ_diff : DifferentiableAt ℝ γ (w ^ 2))
+    (hγ_pos : 0 < γ (w ^ 2)) (hγ_lt : γ (w ^ 2) < w ^ 2)
+    (hγ_eq : w ^ 2 * deriv γ (w ^ 2) = (2 * b (w ^ 2) - (n : ℝ) + 1) * γ (w ^ 2) - w ^ 2 * n) :
+    let y := fun x ↦ (Real.sqrt (x ^ 2 - γ (x ^ 2)) - x) / (Real.sqrt (x ^ 2 - γ (x ^ 2)) + x);
+    -1 < y w ∧ y w < 0 ∧ betaFromPainleveSecond n y w = b (w ^ 2) := by
+  intro y
+  set u := fun x : ℝ ↦ x ^ 2 - γ (x ^ 2)
+  set s := Real.sqrt (u w)
+  have hu_pos : 0 < u w := sub_pos.mpr hγ_lt
+  have hs_pos : 0 < s := Real.sqrt_pos.mpr hu_pos
+  have hs_sq : s ^ 2 = u w := Real.sq_sqrt hu_pos.le
+  have hs_lt : s < w := by nlinarith [hs_pos.le]
+  have hsw_pos : 0 < s + w := by linarith
+  have hy_gt : -1 < y w := by
+    rw [lt_div_iff₀ hsw_pos]
+    linarith
+  have hy_lt : y w < 0 := div_neg_of_neg_of_pos (by linarith) hsw_pos
+  refine ⟨hy_gt, hy_lt, ?_⟩
+  have hu_hd : HasDerivAt u (2 * w - deriv γ (w ^ 2) * (2 * w)) w := by
+    have h1 : HasDerivAt (fun x : ℝ ↦ x ^ 2) (2 * w) w := by
+      simpa using hasDerivAt_pow 2 w
+    have h2 : HasDerivAt (fun x ↦ γ (x ^ 2)) (deriv γ (w ^ 2) * (2 * w)) w :=
+      HasDerivAt.comp (h := fun x : ℝ ↦ x ^ 2) w hγ_diff.hasDerivAt h1
+    exact h1.fun_sub h2
+  have hs_hd : HasDerivAt (fun x ↦ Real.sqrt (u x))
+      ((2 * w - deriv γ (w ^ 2) * (2 * w)) / (2 * s)) w := by
+    refine ((Real.hasDerivAt_sqrt hu_pos.ne').comp w hu_hd).congr_deriv ?_
+    ring
+  have hy_hd : HasDerivAt y
+      (((deriv (fun x ↦ Real.sqrt (u x)) w - 1) * (s + w) -
+        (s - w) * (deriv (fun x ↦ Real.sqrt (u x)) w + 1)) / (s + w) ^ 2) w :=
+    (hs_hd.differentiableAt.hasDerivAt.fun_sub (hasDerivAt_id w)).fun_div
+      (hs_hd.differentiableAt.hasDerivAt.fun_add (hasDerivAt_id w)) hsw_pos.ne'
+  have hγ'_eq : deriv γ (w ^ 2) =
+      ((2 * b (w ^ 2) - (n : ℝ) + 1) * γ (w ^ 2) - w ^ 2 * (n : ℝ)) / w ^ 2 := by
+    rw [eq_div_iff (pow_ne_zero 2 hw.ne')]
+    linarith
+  have hγ_eq_sq : γ (w ^ 2) = w ^ 2 - s ^ 2 := by linarith [hs_sq]
+  rw [betaFromPainleveSecond_def, hy_hd.deriv, hs_hd.deriv, hγ'_eq, hγ_eq_sq]
+  change ((n : ℝ) + 7 * (n : ℝ) * ((s - w) / (s + w)) ^ 2 -
+      (n : ℝ) * ((s - w) / (s + w)) ^ 3 - _ -
+      ((s - w) / (s + w)) * _) /
+      (8 * ((s - w) / (s + w)) * ((s - w) / (s + w) - 1)) = b (w ^ 2)
+  have hsmw : s - w ≠ 0 := by linarith
+  field_simp [hw.ne', hs_pos.ne', hsw_pos.ne', hsmw]
+  have hwi : w * w⁻¹ = 1 := mul_inv_cancel₀ hw.ne'
+  linear_combination (-8 * s * w ^ 2 * b (w ^ 2) + 8 * s ^ 3 * b (w ^ 2)) * hwi
+
+private lemma painleveSecond_of_toda_data {n : ℕ} {z : ℝ} (hz : 0 < z) {b γ g : ℝ → ℝ}
+    (hγ_c2 : ContDiffAt ℝ 2 γ (z ^ 2)) (hb_diff : DifferentiableAt ℝ b (z ^ 2))
+    (hγ_pos : 0 < γ (z ^ 2)) (hγ_lt : γ (z ^ 2) < z ^ 2)
+    (hlf2 : (g (z ^ 2) - z ^ 2) * (γ (z ^ 2) - z ^ 2) = z ^ 2 * (b (z ^ 2) - (n : ℝ)) ^ 2)
+    (hγ_ev : ∀ᶠ t in 𝓝 (z ^ 2), t * deriv γ t = (2 * b t - (n : ℝ) + 1) * γ t - t * (n : ℝ))
+    (hb_eq : z ^ 2 * deriv b (z ^ 2) = g (z ^ 2) - γ (z ^ 2)) :
+    let y := fun w ↦ (Real.sqrt (w ^ 2 - γ (w ^ 2)) - w) / (Real.sqrt (w ^ 2 - γ (w ^ 2)) + w);
+    -1 < y z ∧ y z < 0 ∧ ContDiffAt ℝ 2 y z ∧
+    gammaFromPainleveSecond y (z ^ 2) = γ (z ^ 2) ∧
+    betaFromPainleveSecond n y z = b (z ^ 2) ∧
+    gammaSuccFromPainleveSecond n y (z ^ 2) = g (z ^ 2) ∧
+    IsPainleveV ((n : ℝ) ^ 2 / 8) (-((n : ℝ) ^ 2) / 8) 0 (-8) y z := by
+  intro y
+  have hγ_cont : ContinuousAt γ (z ^ 2) := (hγ_c2.differentiableAt (by norm_num)).continuousAt
+  have hγ_c2_ev : ∀ᶠ t in 𝓝 (z ^ 2), ContDiffAt ℝ 2 γ t := hγ_c2.eventually (by norm_num)
+  have ht_ev : ∀ᶠ t in 𝓝 (z ^ 2),
+      ContDiffAt ℝ 2 γ t ∧ 0 < γ t ∧ γ t < t ∧
+        t * deriv γ t = (2 * b t - (n : ℝ) + 1) * γ t - t * (n : ℝ) :=
+    hγ_c2_ev.and ((continuousAt_const.eventually_lt hγ_cont hγ_pos).and
+      ((hγ_cont.eventually_lt continuousAt_id hγ_lt).and hγ_ev))
+  have hw_ev : ∀ᶠ w in 𝓝 z, betaFromPainleveSecond n y w = b (w ^ 2) := by
+    have hsq_cont : ContinuousAt (fun w : ℝ ↦ w ^ 2) z := continuousAt_id.pow 2
+    filter_upwards [Ioi_mem_nhds hz, hsq_cont.eventually ht_ev] with w hw htw
+    exact (painleveSecond_beta_at hw (htw.1.differentiableAt (by norm_num))
+      htw.2.1 htw.2.2.1 htw.2.2.2).2.2
+  obtain ⟨hy_gt, hy_lt, hβ_z⟩ :=
+    painleveSecond_beta_at hz (hγ_c2.differentiableAt (by norm_num)) hγ_pos hγ_lt
+      hγ_ev.self_of_nhds
+  set s := Real.sqrt (z ^ 2 - γ (z ^ 2))
+  have hu_pos : 0 < z ^ 2 - γ (z ^ 2) := sub_pos.mpr hγ_lt
+  have hs_pos : 0 < s := Real.sqrt_pos.mpr hu_pos
+  have hs_sq : s ^ 2 = z ^ 2 - γ (z ^ 2) := Real.sq_sqrt hu_pos.le
+  have hsw_pos : 0 < s + z := by linarith
+  have hy_c2 : ContDiffAt ℝ 2 y z := by
+    have hsq_c2 : ContDiffAt ℝ 2 (fun w : ℝ ↦ w ^ 2) z := contDiffAt_id.pow 2
+    have hu_c2 : ContDiffAt ℝ 2 (fun w : ℝ ↦ w ^ 2 - γ (w ^ 2)) z :=
+      hsq_c2.sub (hγ_c2.comp (f := fun w : ℝ ↦ w ^ 2) z hsq_c2)
+    have hs_c2 : ContDiffAt ℝ 2 (fun w ↦ Real.sqrt (w ^ 2 - γ (w ^ 2))) z :=
+      hu_c2.sqrt hu_pos.ne'
+    exact (hs_c2.sub contDiffAt_id).div (hs_c2.add contDiffAt_id) hsw_pos.ne'
+  have hsq : Real.sqrt (z ^ 2) = z := Real.sqrt_sq hz.le
+  have hγ_rec : gammaFromPainleveSecond y (z ^ 2) = γ (z ^ 2) := by
+    simp only [gammaFromPainleveSecond, hsq]
+    change -4 * z ^ 2 * ((s - z) / (s + z)) / ((s - z) / (s + z) - 1) ^ 2 = γ (z ^ 2)
+    have hden_rec : (s - z) / (s + z) - 1 ≠ 0 := by
+      rw [div_sub_one hsw_pos.ne']
+      exact div_ne_zero (by linarith) hsw_pos.ne'
+    have hden_rec2 : s - z - (s + z) ≠ 0 := by linarith
+    field_simp [hsw_pos.ne', hden_rec, hden_rec2]
+    linear_combination -4 * z ^ 2 * hs_sq
+  have hy0 : y z ≠ 0 := hy_lt.ne
+  have hy1 : y z ≠ 1 := by linarith
+  have hy1_sub : y z - 1 ≠ 0 := sub_ne_zero.mpr hy1
+  have hyp1_ne : y z + 1 ≠ 0 := by linarith
+  have hγ_succ_rec : gammaSuccFromPainleveSecond n y (z ^ 2) = g (z ^ 2) := by
+    have h1 := gammaSuccFromPainleveSecond_lf2 (n := n) hz hy0 hy1
+    rw [hγ_rec, hβ_z] at h1
+    have hsub : gammaSuccFromPainleveSecond n y (z ^ 2) - z ^ 2 = g (z ^ 2) - z ^ 2 :=
+      mul_right_cancel₀ (sub_ne_zero.mpr hγ_lt.ne) (h1.trans hlf2.symm)
+    linarith
+  have hb_w_hd := hasDerivAt_betaFromPainleveSecond (n := n) hy_c2 hy0 hy1
+  have hb_sq_hd : HasDerivAt (fun w ↦ b (w ^ 2)) (deriv b (z ^ 2) * (2 * z)) z := by
+    have h1 : HasDerivAt (fun w : ℝ ↦ w ^ 2) (2 * z) z := by simpa using hasDerivAt_pow 2 z
+    exact HasDerivAt.comp (h := fun w : ℝ ↦ w ^ 2) z hb_diff.hasDerivAt h1
+  have hderiv_eq : deriv (betaFromPainleveSecond n y) z = 2 * z * deriv b (z ^ 2) := by
+    rw [Filter.EventuallyEq.deriv_eq hw_ev, hb_sq_hd.deriv]
+    ring
+  rw [hb_w_hd.deriv] at hderiv_eq
+  have hpv_eq : (z / 2) * ((((14 * (n : ℝ) * y z - 3 * (n : ℝ) * y z ^ 2) * deriv y z -
+      (2 * deriv y z + 2 * z * deriv (deriv y) z) -
+      (deriv y z * (7 * (n : ℝ) + 2 * z * deriv y z) +
+        y z * (2 * deriv y z + 2 * z * deriv (deriv y) z))) * (8 * y z * (y z - 1)) -
+      ((n : ℝ) + 7 * (n : ℝ) * y z ^ 2 - (n : ℝ) * y z ^ 3 - 2 * z * deriv y z -
+        y z * (7 * (n : ℝ) + 2 * z * deriv y z)) *
+        (8 * deriv y z * (y z - 1) + 8 * y z * deriv y z)) /
+      (8 * y z * (y z - 1)) ^ 2) =
+      gammaSuccFromPainleveSecond n y (z ^ 2) - gammaFromPainleveSecond y (z ^ 2) := by
+    rw [hγ_succ_rec, hγ_rec, ← hb_eq]
+    linear_combination (z / 2) * hderiv_eq
+  have hpv : IsPainleveV ((n : ℝ) ^ 2 / 8) (-((n : ℝ) ^ 2) / 8) 0 (-8) y z := by
+    rw [isPainleveV_def]
+    simp only [gammaSuccFromPainleveSecond, gammaFromPainleveSecond, hsq] at hpv_eq
+    generalize y z = yv at hpv_eq hy0 hy1_sub hyp1_ne ⊢
+    field_simp [hz.ne', hy0, hy1_sub] at hpv_eq ⊢
+    apply eq_of_sub_eq_zero
+    apply mul_left_cancel₀ (mul_ne_zero (by norm_num : (8 : ℝ) ≠ 0) hyp1_ne)
+    rw [mul_zero]
+    linear_combination -hpv_eq
+  exact ⟨hy_gt, hy_lt, hy_c2, hγ_rec, hβ_z, hγ_succ_rec, hpv⟩
+
+/-- Concrete second Painlevé V solution `y_n^{\mathrm{II}}(z)` constructed directly from
+`\gamma_n(z^2)` (Eq. (87), Eq. (89)):
+`y_n^{\mathrm{II}}(z) = (\sqrt{z^2 - \gamma_n(z^2)} - z) / (\sqrt{z^2 - \gamma_n(z^2)} + z)`. -/
+@[expose] def painleveSecondSol (n : ℕ) (z : ℝ) : ℝ :=
+  (Real.sqrt (z ^ 2 - gammaCoeff (z ^ 2) n) - z) /
+    (Real.sqrt (z ^ 2 - gammaCoeff (z ^ 2) n) + z)
+
+theorem painleveSecondSol_def (n : ℕ) (z : ℝ) :
+    painleveSecondSol n z =
+      (Real.sqrt (z ^ 2 - gammaCoeff (z ^ 2) n) - z) /
+        (Real.sqrt (z ^ 2 - gammaCoeff (z ^ 2) n) + z) :=
+  rfl
+
+private lemma painleveSecondSol_data {n : ℕ} (hn : 1 ≤ n) {z : ℝ} (hz : 0 < z) :
+    -1 < painleveSecondSol n z ∧ painleveSecondSol n z < 0 ∧
+    ContDiffAt ℝ 2 (painleveSecondSol n) z ∧
+    gammaFromPainleveSecond (painleveSecondSol n) (z ^ 2) = gammaCoeff (z ^ 2) n ∧
+    betaFromPainleveSecond n (painleveSecondSol n) z = betaCoeff (z ^ 2) n ∧
+    gammaSuccFromPainleveSecond n (painleveSecondSol n) (z ^ 2) = gammaCoeff (z ^ 2) (n + 1) ∧
+    IsPainleveV ((n : ℝ) ^ 2 / 8) (-((n : ℝ) ^ 2) / 8) 0 (-8) (painleveSecondSol n) z := by
+  have hμ : 0 < z ^ 2 := sq_pos_of_pos hz
+  refine painleveSecond_of_toda_data (n := n) hz
+    (b := fun t ↦ betaCoeff t n) (γ := fun t ↦ gammaCoeff t n) (g := fun t ↦ gammaCoeff t (n + 1))
+    (contDiffAt_gammaCoeff hμ n 2) (differentiableAt_betaCoeff hμ n)
+    (gammaCoeff_pos hμ hn) (gammaCoeff_lt_mu hμ hn)
+    (laguerre_freud_second hμ n)
+    (by filter_upwards [Ioi_mem_nhds hμ] with t ht using eulerDeriv_gammaCoeff_eq ht n)
+    (toda_beta hμ n)
+
+theorem painleveSecondSol_lt_zero {n : ℕ} (hn : 1 ≤ n) {z : ℝ} (hz : 0 < z) :
+    painleveSecondSol n z < 0 :=
+  (painleveSecondSol_data hn hz).2.1
+
+theorem painleveSecondSol_gt_neg_one {n : ℕ} (hn : 1 ≤ n) {z : ℝ} (hz : 0 < z) :
+    -1 < painleveSecondSol n z :=
+  (painleveSecondSol_data hn hz).1
+
+theorem contDiffAt_painleveSecondSol {n : ℕ} (hn : 1 ≤ n) {z : ℝ} (hz : 0 < z) (m : ℕ) :
+    ContDiffAt ℝ m (painleveSecondSol n) z := by
+  have hμ : 0 < z ^ 2 := sq_pos_of_pos hz
+  have hu_pos : 0 < z ^ 2 - gammaCoeff (z ^ 2) n := sub_pos.mpr (gammaCoeff_lt_mu hμ hn)
+  have hs_pos : 0 < Real.sqrt (z ^ 2 - gammaCoeff (z ^ 2) n) := Real.sqrt_pos.mpr hu_pos
+  have hsq_cm : ContDiffAt ℝ m (fun w : ℝ ↦ w ^ 2) z := contDiffAt_id.pow 2
+  have hu_cm : ContDiffAt ℝ m (fun w : ℝ ↦ w ^ 2 - gammaCoeff (w ^ 2) n) z :=
+    hsq_cm.sub ((contDiffAt_gammaCoeff hμ n m).comp (f := fun w : ℝ ↦ w ^ 2) z hsq_cm)
+  have hs_cm : ContDiffAt ℝ m (fun w ↦ Real.sqrt (w ^ 2 - gammaCoeff (w ^ 2) n)) z :=
+    hu_cm.sqrt hu_pos.ne'
+  exact (hs_cm.sub contDiffAt_id).div (hs_cm.add contDiffAt_id) (by linarith)
+
+/-- `y_n^{\mathrm{II}}(z)` solves `\mathrm{P_V}(n^2/8, -n^2/8, 0, -8)` for `n \ge 1`, `z > 0`
+(Eq. (87), Eq. (88)). -/
+theorem painleveSecondSol_isPainleveV {n : ℕ} (hn : 1 ≤ n) {z : ℝ} (hz : 0 < z) :
+    IsPainleveV ((n : ℝ) ^ 2 / 8) (-((n : ℝ) ^ 2) / 8) 0 (-8) (painleveSecondSol n) z :=
+  (painleveSecondSol_data hn hz).2.2.2.2.2.2
+
+/-- Recovery of `\beta_n(z^2)` from the concrete second Painlevé V solution `y_n^{\mathrm{II}}(z)`
+(Eq. (89)). -/
+theorem betaCoeff_eq_painleveSecond {n : ℕ} (hn : 1 ≤ n) {z : ℝ} (hz : 0 < z) :
+    betaCoeff (z ^ 2) n = betaFromPainleveSecond n (painleveSecondSol n) z :=
+  (painleveSecondSol_data hn hz).2.2.2.2.1.symm
+
+theorem gammaFromPainleveSecond_painleveSecondSol {n : ℕ} (hn : 1 ≤ n) {z : ℝ} (hz : 0 < z) :
+    gammaFromPainleveSecond (painleveSecondSol n) (z ^ 2) = gammaCoeff (z ^ 2) n :=
+  (painleveSecondSol_data hn hz).2.2.2.1
+
+theorem gammaSuccFromPainleveSecond_painleveSecondSol {n : ℕ} (hn : 1 ≤ n) {z : ℝ} (hz : 0 < z) :
+    gammaSuccFromPainleveSecond n (painleveSecondSol n) (z ^ 2) = gammaCoeff (z ^ 2) (n + 1) :=
+  (painleveSecondSol_data hn hz).2.2.2.2.2.1
+
+/-- Nondegeneracy and Bäcklund match: `painleveSecondSol n` maps to `painleveFirstSol n`
+under `painleveSecondToFirst` for `n \ge 1`, `z > 0`. -/
+theorem painleveSecondToFirst_painleveSecondSol {n : ℕ} (hn : 1 ≤ n) {z : ℝ} (hz : 0 < z) :
+    let y := painleveSecondSol n;
+    (n : ℝ) * (y z ^ 2 - 1) + 2 * z * deriv y z ≠ 0 ∧
+    ((n : ℝ) * (y z ^ 2 - 1) + 2 * z * deriv y z) ^ 2 ≠ 64 * z ^ 2 * y z ^ 2 ∧
+    painleveSecondToFirst n y (z ^ 2) = painleveFirstSol n (z ^ 2) := by
+  intro y
+  have hμ : 0 < z ^ 2 := sq_pos_of_pos hz
+  have hsq : Real.sqrt (z ^ 2) = z := Real.sqrt_sq hz.le
+  have hy0 : y z ≠ 0 := (painleveSecondSol_lt_zero hn hz).ne
+  have hg_succ := gammaSuccFromPainleveSecond_painleveSecondSol hn hz
+  have hden : gammaCoeff (z ^ 2) (n + 1) - z ^ 2 ≠ 0 :=
+    (sub_neg.mpr (gammaCoeff_lt_mu hμ (Nat.succ_pos n))).ne
+  have hW_ne : (n : ℝ) * (y z ^ 2 - 1) + 2 * z * deriv y z ≠ 0 := by
+    intro hW0
+    have h0 : gammaSuccFromPainleveSecond n y (z ^ 2) = z ^ 2 := by
+      simp [gammaSuccFromPainleveSecond, hsq, hW0]
+    exact hden (sub_eq_zero.mpr (hg_succ.symm.trans h0))
+  have hW_nondeg :
+      ((n : ℝ) * (y z ^ 2 - 1) + 2 * z * deriv y z) ^ 2 ≠ 64 * z ^ 2 * y z ^ 2 := by
+    intro heq
+    have h0 : gammaSuccFromPainleveSecond n y (z ^ 2) = 0 := by
+      simp only [gammaSuccFromPainleveSecond, hsq, heq]
+      field_simp [hy0]
+      ring
+    exact (gammaCoeff_pos hμ (Nat.succ_pos n)).ne' (hg_succ.symm.trans h0)
+  refine ⟨hW_ne, hW_nondeg, ?_⟩
+  have hW_eq : ((n : ℝ) * (y z ^ 2 - 1) + 2 * z * deriv y z) ^ 2 / (64 * y z ^ 2) =
+      z ^ 2 - gammaCoeff (z ^ 2) (n + 1) := by
+    simp only [gammaSuccFromPainleveSecond, hsq] at hg_succ
+    linarith
+  have h64 : 64 * y z ^ 2 ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero 2 hy0)
+  have hW_sq : ((n : ℝ) * (y z ^ 2 - 1) + 2 * z * deriv y z) ^ 2 =
+      64 * y z ^ 2 * (z ^ 2 - gammaCoeff (z ^ 2) (n + 1)) := by
+    rw [← hW_eq]
+    field_simp [h64]
+  set g1 := gammaCoeff (z ^ 2) (n + 1)
+  have hden' : z ^ 2 - g1 ≠ 0 := by intro h; apply hden; linarith
+  rw [painleveSecondToFirst_def, painleveFirstSol_def, hsq, hW_sq]
+  change 1 - 64 * z ^ 2 * y z ^ 2 / (64 * y z ^ 2 * (z ^ 2 - g1)) = g1 / (g1 - z ^ 2)
+  field_simp [h64, hden']
+  ring
+
+/-- Recovery of `\beta_n(t)` from a first Painlevé V solution `y_1(t)`
+(Eq. (85)). -/
+@[expose] def betaFromPainleveFirst (n : ℕ) (y₁ : ℝ → ℝ) (t : ℝ) : ℝ :=
+  ((n + 1 : ℝ) - (3 * (n : ℝ) + 1) * y₁ t + 2 * (n : ℝ) * (y₁ t) ^ 2 + t * deriv y₁ t) /
+    (2 * y₁ t * (y₁ t - 1))
+
+/-- Recovery of `\gamma_{n+1}(t)` from a first Painlevé V solution `y_1(t)`. -/
+@[expose] def gammaFromPainleveFirst (y₁ : ℝ → ℝ) (t : ℝ) : ℝ :=
+  t * y₁ t / (y₁ t - 1)
+
+/-- Recovery of `\gamma_n(t)` from a first Painlevé V solution `y_1(t)` via the second
+Laguerre--Freud equation. -/
+@[expose] def gammaPredFromPainleveFirst (n : ℕ) (y₁ : ℝ → ℝ) (t : ℝ) : ℝ :=
+  t + t * (betaFromPainleveFirst n y₁ t - (n : ℝ)) ^ 2 / (gammaFromPainleveFirst y₁ t - t)
+
+/-- Converse Bäcklund transformation sending a solution `y_1(t)` of
+`\mathrm{P_V}(0, -(n+1)^2/2, 2, 0)` (`t = w^2`) to a solution `y_2(w)` of
+`\mathrm{P_V}(n^2/8, -n^2/8, 0, -8)`. -/
+@[expose] def painleveFirstToSecond (n : ℕ) (y₁ : ℝ → ℝ) (w : ℝ) : ℝ :=
+  (Real.sqrt (w ^ 2 - gammaPredFromPainleveFirst n y₁ (w ^ 2)) - w) /
+    (Real.sqrt (w ^ 2 - gammaPredFromPainleveFirst n y₁ (w ^ 2)) + w)
+
+private lemma painleveFirst_toda_at {n : ℕ} {y₁ : ℝ → ℝ} {t : ℝ}
+    (ht : 0 < t) (hy₁ : ContDiffAt ℝ 3 y₁ t) (hy₁_0 : y₁ t ≠ 0) (hy₁_1 : y₁ t ≠ 1)
+    (hpv₁ : IsPainleveV 0 (-((n + 1 : ℝ) ^ 2) / 2) 2 0 y₁ t) :
+    let b := betaFromPainleveFirst n y₁;
+    let g := gammaFromPainleveFirst y₁;
+    let γ := gammaPredFromPainleveFirst n y₁;
+    DifferentiableAt ℝ b t ∧ DifferentiableAt ℝ g t ∧ DifferentiableAt ℝ γ t ∧
+    (g t - t) * (γ t - t) = t * (b t - (n : ℝ)) ^ 2 ∧
+    t * deriv g t = (-2 * b t + (n : ℝ)) * g t + t * ((n : ℝ) + 1) ∧
+    t * deriv b t = g t - γ t ∧
+    t * deriv γ t = (2 * b t - (n : ℝ) + 1) * γ t - t * (n : ℝ) := by
+  intro b g γ
+  have hy₁_d : DifferentiableAt ℝ y₁ t := hy₁.differentiableAt (by norm_num)
+  have hd1_c2 : ContDiffAt ℝ 2 (deriv y₁) t :=
+    (hy₁.fderiv_right (m := 2) (by norm_num)).clm_apply contDiffAt_const
+  obtain ⟨hy₁'_d, _⟩ := contDiffAt_two_deriv_diff hd1_c2
+  have hy₁_sub : y₁ t - 1 ≠ 0 := sub_ne_zero.mpr hy₁_1
+  have hg_hd : HasDerivAt g
+      (((y₁ t + t * deriv y₁ t) * (y₁ t - 1) - t * y₁ t * deriv y₁ t) / (y₁ t - 1) ^ 2) t := by
+    have hnum : HasDerivAt (fun s ↦ s * y₁ s) (1 * y₁ t + t * deriv y₁ t) t :=
+      (hasDerivAt_id t).fun_mul hy₁_d.hasDerivAt
+    have hden : HasDerivAt (fun s ↦ y₁ s - 1) (deriv y₁ t - 0) t :=
+      hy₁_d.hasDerivAt.fun_sub (hasDerivAt_const t 1)
+    refine (hnum.fun_div hden hy₁_sub).congr_deriv ?_
+    ring
+  have hb_hd : HasDerivAt b
+      (((-(3 * (n : ℝ) + 1) * deriv y₁ t + 4 * (n : ℝ) * y₁ t * deriv y₁ t +
+          (deriv y₁ t + t * deriv (deriv y₁) t)) * (2 * y₁ t * (y₁ t - 1)) -
+        ((n + 1 : ℝ) - (3 * (n : ℝ) + 1) * y₁ t + 2 * (n : ℝ) * (y₁ t) ^ 2 + t * deriv y₁ t) *
+          (2 * deriv y₁ t * (y₁ t - 1) + 2 * y₁ t * deriv y₁ t)) /
+        (2 * y₁ t * (y₁ t - 1)) ^ 2) t := by
+    have hnum : HasDerivAt
+        (fun s ↦ (n + 1 : ℝ) - (3 * (n : ℝ) + 1) * y₁ s + 2 * (n : ℝ) * (y₁ s) ^ 2 +
+          s * deriv y₁ s)
+        (-(3 * (n : ℝ) + 1) * deriv y₁ t + 4 * (n : ℝ) * y₁ t * deriv y₁ t +
+          (deriv y₁ t + t * deriv (deriv y₁) t)) t := by
+      have hp2 : HasDerivAt (fun s ↦ (y₁ s) ^ 2) (2 * y₁ t * deriv y₁ t) t := by
+        simpa [pow_one] using hy₁_d.hasDerivAt.fun_pow 2
+      have h1 : HasDerivAt (fun s ↦ (3 * (n : ℝ) + 1) * y₁ s)
+          ((3 * (n : ℝ) + 1) * deriv y₁ t) t :=
+        hy₁_d.hasDerivAt.const_mul _
+      have h2 : HasDerivAt (fun s ↦ 2 * (n : ℝ) * (y₁ s) ^ 2)
+          (2 * (n : ℝ) * (2 * y₁ t * deriv y₁ t)) t :=
+        hp2.const_mul _
+      have h3 : HasDerivAt (fun s ↦ s * deriv y₁ s)
+          (1 * deriv y₁ t + t * deriv (deriv y₁) t) t :=
+        (hasDerivAt_id t).fun_mul hy₁'_d.hasDerivAt
+      have htot := (((hasDerivAt_const t (n + 1 : ℝ)).fun_sub h1).fun_add h2).fun_add h3
+      refine htot.congr_deriv ?_
+      ring
+    have hden : HasDerivAt (fun s ↦ 2 * y₁ s * (y₁ s - 1))
+        (2 * deriv y₁ t * (y₁ t - 1) + 2 * y₁ t * deriv y₁ t) t := by
+      have h := (hy₁_d.hasDerivAt.const_mul (2 : ℝ)).fun_mul
+        (hy₁_d.hasDerivAt.fun_sub (hasDerivAt_const t (1 : ℝ)))
+      refine h.congr_deriv ?_
+      ring
+    exact hnum.fun_div hden (mul_ne_zero (mul_ne_zero two_ne_zero hy₁_0) hy₁_sub)
+  have hgt_ne : g t - t ≠ 0 := by
+    simp only [g, gammaFromPainleveFirst]
+    rw [div_sub' hy₁_sub]
+    exact div_ne_zero (by ring_nf; exact ht.ne') hy₁_sub
+  have hγ_hd : HasDerivAt γ
+      (1 + (((b t - (n : ℝ)) ^ 2 + 2 * t * (b t - (n : ℝ)) * deriv b t) * (g t - t) -
+        t * (b t - (n : ℝ)) ^ 2 * (deriv g t - 1)) / (g t - t) ^ 2) t := by
+    have hnum : HasDerivAt (fun s ↦ s * (b s - (n : ℝ)) ^ 2)
+        ((b t - (n : ℝ)) ^ 2 + 2 * t * (b t - (n : ℝ)) * deriv b t) t := by
+      have hp : HasDerivAt (fun s ↦ (b s - (n : ℝ)) ^ 2)
+          (2 * (b t - (n : ℝ)) * deriv b t) t := by
+        simpa [pow_one] using
+          (hb_hd.differentiableAt.hasDerivAt.fun_sub (hasDerivAt_const t (n : ℝ))).fun_pow 2
+      have h := (hasDerivAt_id t).fun_mul hp
+      refine h.congr_deriv ?_
+      simp only [id_eq]
+      ring
+    exact (hasDerivAt_id t).fun_add
+      (hnum.fun_div (hg_hd.differentiableAt.hasDerivAt.fun_sub (hasDerivAt_id t)) hgt_ne)
+  have hlf2 : (g t - t) * (γ t - t) = t * (b t - (n : ℝ)) ^ 2 := by
+    simp only [γ, gammaPredFromPainleveFirst]
+    rw [add_sub_cancel_left, mul_div_cancel₀ _ hgt_ne]
+  have htoda_g : t * deriv g t = (-2 * b t + (n : ℝ)) * g t + t * ((n : ℝ) + 1) := by
+    rw [hg_hd.deriv]
+    simp only [g, gammaFromPainleveFirst, b, betaFromPainleveFirst]
+    field_simp [ht.ne', hy₁_0, hy₁_sub]
+    ring
+  have htoda_b : t * deriv b t = g t - γ t := by
+    rw [hb_hd.deriv]
+    rw [isPainleveV_def] at hpv₁
+    simp only [g, gammaFromPainleveFirst, γ, gammaPredFromPainleveFirst, betaFromPainleveFirst]
+    rw [hpv₁]
+    field_simp [ht.ne', hy₁_0, hy₁_sub]
+    ring
+  have htoda_γ : t * deriv γ t = (2 * b t - (n : ℝ) + 1) * γ t - t * (n : ℝ) := by
+    have h1 : t * deriv γ t =
+        t + ((t * (b t - (n : ℝ)) ^ 2 + 2 * t * (b t - (n : ℝ)) * (t * deriv b t)) * (g t - t) -
+          t * (b t - (n : ℝ)) ^ 2 * (t * deriv g t - t)) / (g t - t) ^ 2 := by
+      rw [hγ_hd.deriv]
+      field_simp [hgt_ne]
+    rw [h1, ← hlf2, htoda_b, htoda_g]
+    field_simp [hgt_ne]
+    ring
+  exact ⟨hb_hd.differentiableAt, hg_hd.differentiableAt, hγ_hd.differentiableAt,
+    hlf2, htoda_g, htoda_b, htoda_γ⟩
+
+private lemma contDiffAt_succ_of_deriv {f : ℝ → ℝ} {x : ℝ} {m : ℕ}
+    (hf : ∀ᶠ t in 𝓝 x, DifferentiableAt ℝ f t) (hdf : ContDiffAt ℝ m (deriv f) x) :
+    ContDiffAt ℝ (m + 1) f x := by
+  have hdf_ev : ∀ᶠ t in 𝓝 x, ContDiffAt ℝ m (deriv f) t := hdf.eventually (by norm_num)
+  rcases mem_nhds_iff.mp (hf.and hdf_ev) with ⟨U, hU, hUopen, hxU⟩
+  refine ContDiffOn.contDiffAt ?_ (hUopen.mem_nhds hxU)
+  rw [contDiffOn_succ_iff_deriv_of_isOpen hUopen]
+  exact ⟨fun t ht ↦ (hU ht).1.differentiableWithinAt, fun hm ↦ absurd hm (by simp),
+    fun t ht ↦ (hU ht).2.contDiffWithinAt⟩
+
+/-- Converse Bäcklund equivalence (Sections 7.3–7.4): any `C^3` solution `y_1(t)` of
+`\mathrm{P_V}(0, -(n+1)^2/2, 2, 0)` near `\mu = z^2 > 0` with `y_1(\mu) \notin \{0, 1\}` and
+`0 < \gamma_n(\mu) < \mu` yields a `C^3` solution `y_2 = painleveFirstToSecond n y_1` of
+`\mathrm{P_V}(n^2/8, -n^2/8, 0, -8)` at `z` reproducing `y_1(\mu)` and `\beta_n(\mu)`. -/
+theorem painleveFirst_equiv_painleveSecond {n : ℕ} {y₁ : ℝ → ℝ} {z : ℝ}
+    (hz : 0 < z) (hy₁ : ContDiffAt ℝ 3 y₁ (z ^ 2))
+    (hy₁_0 : y₁ (z ^ 2) ≠ 0) (hy₁_1 : y₁ (z ^ 2) ≠ 1)
+    (hpv₁ : ∀ᶠ t in 𝓝 (z ^ 2), IsPainleveV 0 (-((n + 1 : ℝ) ^ 2) / 2) 2 0 y₁ t)
+    (hγ_pos : 0 < gammaPredFromPainleveFirst n y₁ (z ^ 2))
+    (hγ_lt : gammaPredFromPainleveFirst n y₁ (z ^ 2) < z ^ 2) :
+    let μ := z ^ 2;
+    let y₂ := painleveFirstToSecond n y₁;
+    -1 < y₂ z ∧ y₂ z < 0 ∧ ContDiffAt ℝ 3 y₂ z ∧
+    IsPainleveV ((n : ℝ) ^ 2 / 8) (-((n : ℝ) ^ 2) / 8) 0 (-8) y₂ z ∧
+    gammaFromPainleveSecond y₂ μ = gammaPredFromPainleveFirst n y₁ μ ∧
+    betaFromPainleveSecond n y₂ z = betaFromPainleveFirst n y₁ μ ∧
+    gammaSuccFromPainleveSecond n y₂ μ = gammaFromPainleveFirst y₁ μ ∧
+    painleveSecondToFirst n y₂ μ = y₁ μ := by
+  intro μ y₂
+  have hμ : 0 < μ := sq_pos_of_pos hz
+  have ht_pos : ∀ᶠ t in 𝓝 μ, 0 < t := Ioi_mem_nhds hμ
+  have hy₁_c3_ev : ∀ᶠ t in 𝓝 μ, ContDiffAt ℝ 3 y₁ t := hy₁.eventually (by norm_num)
+  have hy₁_cont : ContinuousAt y₁ μ := (hy₁.differentiableAt (by norm_num)).continuousAt
+  have h_ev : ∀ᶠ t in 𝓝 μ,
+      0 < t ∧ ContDiffAt ℝ 3 y₁ t ∧ y₁ t ≠ 0 ∧ y₁ t ≠ 1 ∧
+        IsPainleveV 0 (-((n + 1 : ℝ) ^ 2) / 2) 2 0 y₁ t :=
+    ht_pos.and (hy₁_c3_ev.and ((hy₁_cont.eventually_ne hy₁_0).and
+      ((hy₁_cont.eventually_ne hy₁_1).and hpv₁)))
+  have hy₁_c4 : ContDiffAt ℝ 4 y₁ μ := by
+    have hd1_diff_ev : ∀ᶠ t in 𝓝 μ, DifferentiableAt ℝ (deriv y₁) t := by
+      filter_upwards [h_ev] with t ht
+      exact ((ht.2.1.fderiv_right (m := 2) (by norm_num)).clm_apply
+        contDiffAt_const).differentiableAt (by norm_num)
+    have hy₁_diff_ev : ∀ᶠ t in 𝓝 μ, DifferentiableAt ℝ y₁ t := by
+      filter_upwards [h_ev] with t ht
+      exact ht.2.1.differentiableAt (by norm_num)
+    have hd2_c2 : ContDiffAt ℝ 2 (deriv (deriv y₁)) μ := by
+      have hd1_c2 : ContDiffAt ℝ 2 (deriv y₁) μ :=
+        (hy₁.fderiv_right (m := 2) (by norm_num)).clm_apply contDiffAt_const
+      have hy₁_c2 : ContDiffAt ℝ 2 y₁ μ := hy₁.of_le (by norm_num)
+      have ht_c2 : ContDiffAt ℝ 2 (fun t : ℝ ↦ t) μ := contDiffAt_id
+      have hrhs : ContDiffAt ℝ 2 (fun t ↦
+          (1 / (2 * y₁ t) + 1 / (y₁ t - 1)) * (deriv y₁ t) ^ 2 - deriv y₁ t / t +
+            ((y₁ t - 1) ^ 2 / t ^ 2) * (0 * y₁ t + (-((n + 1 : ℝ) ^ 2) / 2) / y₁ t) +
+            2 * y₁ t / t + 0 * y₁ t * (y₁ t + 1) / (y₁ t - 1)) μ :=
+        (((((contDiffAt_const.div (contDiffAt_const.mul hy₁_c2)
+              (mul_ne_zero two_ne_zero hy₁_0)).add
+            (contDiffAt_const.div (hy₁_c2.sub contDiffAt_const)
+              (sub_ne_zero.mpr hy₁_1))).mul (hd1_c2.pow 2)).sub
+            (hd1_c2.div ht_c2 hμ.ne')).add
+            (((hy₁_c2.sub contDiffAt_const).pow 2).div (ht_c2.pow 2) (pow_ne_zero 2 hμ.ne') |>.mul
+              ((contDiffAt_const.mul hy₁_c2).add
+                (contDiffAt_const.div hy₁_c2 hy₁_0)))).add
+            ((contDiffAt_const.mul hy₁_c2).div ht_c2 hμ.ne') |>.add
+            (((contDiffAt_const.mul hy₁_c2).mul (hy₁_c2.add contDiffAt_const)).div
+              (hy₁_c2.sub contDiffAt_const) (sub_ne_zero.mpr hy₁_1))
+      refine hrhs.congr_of_eventuallyEq ?_
+      filter_upwards [h_ev] with t ht
+      have hpv := ht.2.2.2.2
+      rw [isPainleveV_def] at hpv
+      exact hpv
+    have hd1_c3 : ContDiffAt ℝ 3 (deriv y₁) μ := contDiffAt_succ_of_deriv hd1_diff_ev hd2_c2
+    exact contDiffAt_succ_of_deriv hy₁_diff_ev hd1_c3
+  have hd1_c3 : ContDiffAt ℝ 3 (deriv y₁) μ :=
+    (hy₁_c4.fderiv_right (m := 3) (by norm_num)).clm_apply contDiffAt_const
+  have hy₁_c3' : ContDiffAt ℝ 3 y₁ μ := hy₁
+  have hy₁_sub : y₁ μ - 1 ≠ 0 := sub_ne_zero.mpr hy₁_1
+  have hb_c3 : ContDiffAt ℝ 3 (betaFromPainleveFirst n y₁) μ := by
+    have hnum : ContDiffAt ℝ 3 (fun t ↦ (n + 1 : ℝ) - (3 * (n : ℝ) + 1) * y₁ t +
+        2 * (n : ℝ) * (y₁ t) ^ 2 + t * deriv y₁ t) μ :=
+      (((contDiffAt_const.sub (contDiffAt_const.mul hy₁_c3')).add
+        (contDiffAt_const.mul (hy₁_c3'.pow 2))).add (contDiffAt_id.mul hd1_c3))
+    have hden : ContDiffAt ℝ 3 (fun t ↦ 2 * y₁ t * (y₁ t - 1)) μ :=
+      (contDiffAt_const.mul hy₁_c3').mul (hy₁_c3'.sub contDiffAt_const)
+    exact hnum.div hden (mul_ne_zero (mul_ne_zero two_ne_zero hy₁_0) hy₁_sub)
+  have hg_c3 : ContDiffAt ℝ 3 (gammaFromPainleveFirst y₁) μ :=
+    (contDiffAt_id.mul hy₁_c3').div (hy₁_c3'.sub contDiffAt_const) hy₁_sub
+  have hg_sub_ne : gammaFromPainleveFirst y₁ μ - μ ≠ 0 := by
+    simp only [gammaFromPainleveFirst]
+    rw [div_sub' hy₁_sub]
+    exact div_ne_zero (by ring_nf; exact hμ.ne') hy₁_sub
+  have hγ_c3 : ContDiffAt ℝ 3 (gammaPredFromPainleveFirst n y₁) μ :=
+    contDiffAt_id.add
+      ((contDiffAt_id.mul ((hb_c3.sub contDiffAt_const).pow 2)).div
+        (hg_c3.sub contDiffAt_id) hg_sub_ne)
+  have hγ_c2 : ContDiffAt ℝ 2 (gammaPredFromPainleveFirst n y₁) μ :=
+    hγ_c3.of_le (by norm_num)
+  have htoda_ev : ∀ᶠ t in 𝓝 μ,
+      t * deriv (gammaPredFromPainleveFirst n y₁) t =
+        (2 * betaFromPainleveFirst n y₁ t - (n : ℝ) + 1) *
+          gammaPredFromPainleveFirst n y₁ t - t * (n : ℝ) := by
+    filter_upwards [h_ev] with t ht
+    exact (painleveFirst_toda_at ht.1 ht.2.1 ht.2.2.1 ht.2.2.2.1 ht.2.2.2.2).2.2.2.2.2.2
+  have htoda_μ := painleveFirst_toda_at hμ hy₁ hy₁_0 hy₁_1 hpv₁.self_of_nhds
+  obtain ⟨hy₂_gt, hy₂_lt, _, hγ_rec, hβ_rec, hg_rec, hpv₂⟩ :=
+    painleveSecond_of_toda_data (n := n) hz hγ_c2 htoda_μ.1 hγ_pos hγ_lt
+      htoda_μ.2.2.2.1 htoda_ev htoda_μ.2.2.2.2.2.1
+  have hy₂_c3 : ContDiffAt ℝ 3 y₂ z := by
+    have hu_pos : 0 < μ - gammaPredFromPainleveFirst n y₁ μ := sub_pos.mpr hγ_lt
+    have hs_pos : 0 < Real.sqrt (μ - gammaPredFromPainleveFirst n y₁ μ) := Real.sqrt_pos.mpr hu_pos
+    have hsq_c3 : ContDiffAt ℝ 3 (fun w : ℝ ↦ w ^ 2) z := contDiffAt_id.pow 2
+    have hu_c3 : ContDiffAt ℝ 3 (fun w : ℝ ↦ w ^ 2 - gammaPredFromPainleveFirst n y₁ (w ^ 2)) z :=
+      hsq_c3.sub (hγ_c3.comp (f := fun w : ℝ ↦ w ^ 2) z hsq_c3)
+    have hs_c3 : ContDiffAt ℝ 3
+        (fun w ↦ Real.sqrt (w ^ 2 - gammaPredFromPainleveFirst n y₁ (w ^ 2))) z :=
+      hu_c3.sqrt hu_pos.ne'
+    exact (hs_c3.sub contDiffAt_id).div (hs_c3.add contDiffAt_id) (by linarith)
+  have h2to1 : painleveSecondToFirst n y₂ μ = y₁ μ := by
+    have hsq : Real.sqrt μ = z := Real.sqrt_sq hz.le
+    have hsq_z : Real.sqrt (z ^ 2) = z := Real.sqrt_sq hz.le
+    have hy₂_0 : y₂ z ≠ 0 := hy₂_lt.ne
+    have hW_eq : ((n : ℝ) * (y₂ z ^ 2 - 1) + 2 * z * deriv y₂ z) ^ 2 / (64 * y₂ z ^ 2) =
+        μ - gammaFromPainleveFirst y₁ μ := by
+      change gammaSuccFromPainleveSecond n y₂ (z ^ 2) = gammaFromPainleveFirst y₁ μ at hg_rec
+      simp only [gammaSuccFromPainleveSecond, hsq_z] at hg_rec
+      linarith
+    have h64 : 64 * y₂ z ^ 2 ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero 2 hy₂_0)
+    have hW_sq : ((n : ℝ) * (y₂ z ^ 2 - 1) + 2 * z * deriv y₂ z) ^ 2 =
+        64 * y₂ z ^ 2 * (μ - gammaFromPainleveFirst y₁ μ) := by
+      rw [← hW_eq]
+      field_simp [h64]
+    simp only [painleveSecondToFirst, hsq, hW_sq, gammaFromPainleveFirst]
+    field_simp [h64, hμ.ne', hy₁_sub]
+    ring
+  exact ⟨hy₂_gt, hy₂_lt, hy₂_c3, hpv₂, hγ_rec, hβ_rec, hg_rec, h2to1⟩
+
+/-- Round-trip Bäcklund recovery: `painleveFirstToSecond n (painleveFirstSol n) z` recovers the
+concrete second Painlevé V solution `painleveSecondSol n z` for `z > 0`. -/
+theorem painleveFirstToSecond_painleveFirstSol (n : ℕ) {z : ℝ} (hz : 0 < z) :
+    gammaPredFromPainleveFirst n (painleveFirstSol n) (z ^ 2) = gammaCoeff (z ^ 2) n ∧
+    painleveFirstToSecond n (painleveFirstSol n) z = painleveSecondSol n z := by
+  have hμ : 0 < z ^ 2 := sq_pos_of_pos hz
+  have hg_lt : gammaCoeff (z ^ 2) (n + 1) < z ^ 2 := gammaCoeff_lt_mu hμ (Nat.succ_pos n)
+  have hg_sub : gammaCoeff (z ^ 2) (n + 1) - z ^ 2 ≠ 0 := (sub_neg.mpr hg_lt).ne
+  have hg1 : gammaFromPainleveFirst (painleveFirstSol n) (z ^ 2) = gammaCoeff (z ^ 2) (n + 1) := by
+    have hp1 : painleveFirstSol n (z ^ 2) - 1 ≠ 0 :=
+      sub_ne_zero.mpr (painleveFirstSol_ne_one hμ n)
+    simp only [gammaFromPainleveFirst]
+    rw [painleveFirstSol_def] at hp1 ⊢
+    field_simp [hg_sub, hp1]
+    ring
+  have hb1 : betaFromPainleveFirst n (painleveFirstSol n) (z ^ 2) = betaCoeff (z ^ 2) n := by
+    simpa [betaFromPainleveFirst] using (betaCoeff_eq_painleveFirst hμ n).symm
+  have hγ : gammaPredFromPainleveFirst n (painleveFirstSol n) (z ^ 2) = gammaCoeff (z ^ 2) n := by
+    simp only [gammaPredFromPainleveFirst, hg1, hb1]
+    field_simp [hg_sub]
+    linear_combination -(laguerre_freud_second hμ n)
+  refine ⟨hγ, ?_⟩
+  simp only [painleveFirstToSecond, painleveSecondSol, hγ]
+
+private example :
+    IsPainleveV (((1 : ℕ) : ℝ) ^ 2 / 8) (-(((1 : ℕ) : ℝ) ^ 2) / 8) 0 (-8)
+      (painleveSecondSol 1) 1 ∧
+    IsPainleveV 0 (-(((1 : ℕ) + 1 : ℝ) ^ 2) / 2) 2 0
+      (painleveSecondToFirst 1 (painleveSecondSol 1)) 1 ∧
+    IsPainleveV (((1 : ℕ) : ℝ) ^ 2 / 8) (-(((1 : ℕ) : ℝ) ^ 2) / 8) 0 (-8)
+      (painleveFirstToSecond 1 (painleveFirstSol 1)) 1 := by
+  have hz : (0 : ℝ) < 1 := one_pos
+  have hμ : (0 : ℝ) < (1 : ℝ) ^ 2 := by norm_num
+  have hy2_c3 : ContDiffAt ℝ 3 (painleveSecondSol 1) 1 := contDiffAt_painleveSecondSol le_rfl hz 3
+  have hy2_0 : painleveSecondSol 1 1 ≠ 0 := (painleveSecondSol_lt_zero le_rfl hz).ne
+  have hy2_1 : painleveSecondSol 1 1 ≠ 1 := by linarith [painleveSecondSol_lt_zero le_rfl hz]
+  have hy2_pv : ∀ᶠ w in 𝓝 (1 : ℝ),
+      IsPainleveV (((1 : ℕ) : ℝ) ^ 2 / 8) (-(((1 : ℕ) : ℝ) ^ 2) / 8) 0 (-8)
+        (painleveSecondSol 1) w := by
+    filter_upwards [Ioi_mem_nhds hz] with w hw
+    exact painleveSecondSol_isPainleveV le_rfl hw
+  obtain ⟨hW_ne, hW_nondeg, _⟩ := painleveSecondToFirst_painleveSecondSol le_rfl hz
+  have hfwd := painleveSecond_equiv_painleveFirst hz hy2_c3 hy2_0 hy2_1 hW_ne hW_nondeg hy2_pv
+  have hy1_c3 : ContDiffAt ℝ 3 (painleveFirstSol 1) ((1 : ℝ) ^ 2) := by
+    have hgc3 : ContDiffAt ℝ 3 (fun t ↦ gammaCoeff t (1 + 1)) ((1 : ℝ) ^ 2) :=
+      contDiffAt_gammaCoeff hμ (1 + 1) 3
+    have hden : gammaCoeff ((1 : ℝ) ^ 2) (1 + 1) - (1 : ℝ) ^ 2 ≠ 0 :=
+      (sub_neg.mpr (gammaCoeff_lt_mu hμ (Nat.succ_pos 1))).ne
+    exact hgc3.div (hgc3.sub contDiffAt_id) hden
+  have hy1_pv : ∀ᶠ t in 𝓝 ((1 : ℝ) ^ 2),
+      IsPainleveV 0 (-(((1 : ℕ) + 1 : ℝ) ^ 2) / 2) 2 0 (painleveFirstSol 1) t := by
+    filter_upwards [Ioi_mem_nhds hμ] with t ht
+    exact painleveFirstSol_isPainleveV ht 1
+  have hγ_eq := (painleveFirstToSecond_painleveFirstSol 1 hz).1
+  have hbwd := painleveFirst_equiv_painleveSecond hz hy1_c3
+    (painleveFirstSol_ne_zero hμ 1) (painleveFirstSol_ne_one hμ 1) hy1_pv
+    (hγ_eq ▸ gammaCoeff_pos hμ le_rfl) (hγ_eq ▸ gammaCoeff_lt_mu hμ le_rfl)
+  refine ⟨painleveSecondSol_isPainleveV le_rfl hz, ?_, hbwd.2.2.2.1⟩
+  simpa using hfwd.2.2.2.2.1
 
 end Papers.arxiv_2609_35895

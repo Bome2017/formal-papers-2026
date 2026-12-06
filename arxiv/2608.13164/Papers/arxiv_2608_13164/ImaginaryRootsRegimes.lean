@@ -858,11 +858,12 @@ theorem imagRoot_finite_posRoots {Bi ε : ℝ} (hBi : 0 < Bi) (hε1 : -1 ≤ ε)
     {β : ℝ | 0 < β ∧ imagRootFn Bi ε β = 0}.Finite :=
   (imagRoot_posRoots_finite_and_card_le_two hBi hε1 hε2).1
 
-/-- At most two positive roots `β > 0` of `imagRootFn Bi ε` exist for any `Bi > 0` and
-`-1 ≤ ε ≤ 1`. -/
+/-- Finiteness and cardinality bound (`≤ 2`) for positive roots `β > 0` of `imagRootFn Bi ε` for
+any `Bi > 0` and `-1 ≤ ε ≤ 1`. -/
 theorem imagRoot_card_le_two {Bi ε : ℝ} (hBi : 0 < Bi) (hε1 : -1 ≤ ε) (hε2 : ε ≤ 1) :
-    Nat.card {β : ℝ | 0 < β ∧ imagRootFn Bi ε β = 0} ≤ 2 :=
-  (imagRoot_posRoots_finite_and_card_le_two hBi hε1 hε2).2
+    {β : ℝ | 0 < β ∧ imagRootFn Bi ε β = 0}.Finite ∧
+      Nat.card {β : ℝ | 0 < β ∧ imagRootFn Bi ε β = 0} ≤ 2 :=
+  imagRoot_posRoots_finite_and_card_le_two hBi hε1 hε2
 
 /-- At most two purely imaginary eigenvalue roots `ν ∈ InRootHalfPlane` (`ν.re = 0`) of
 `transcendentalEq τHat Bi ν = 0` exist whenever `τHat ≥ 0` and `Bi > 0`. -/
@@ -1020,7 +1021,8 @@ theorem imagRoot_line1799_regime1_counterexample :
       εtilde ∈ Ioo (sepEps2 (1 / 2)) sepEps1 ∧
       (-1 / 7 + 1 / 1000 < εtilde ∧ εtilde < -1 / 100) ∧
       Nat.card {β : ℝ | 0 < β ∧ imagRootFn (1 / 2) (-1 / 100) β = 0} = 2 ∧
-      Nat.card {β : ℝ | 0 < β ∧ imagRootFn (1 / 2) (-1 / 7 + 1 / 1000) β = 0} = 0 ∧
+      (Nat.card {β : ℝ | 0 < β ∧ imagRootFn (1 / 2) (-1 / 7 + 1 / 1000) β = 0} = 0 ∧
+        {β : ℝ | 0 < β ∧ imagRootFn (1 / 2) (-1 / 7 + 1 / 1000) β = 0} = ∅) ∧
       Nat.card {β : ℝ | 0 < β ∧ imagRootFn (1 / 2) 0 β = 0} = 1 := by
   obtain ⟨εtilde, ⟨hmem, _, hc2, hc3, hc4, hc5, _⟩, -⟩ :=
     imagRoot_regime1 (Bi := 1 / 2) (by norm_num) (by norm_num)
@@ -1034,9 +1036,10 @@ theorem imagRoot_line1799_regime1_counterexample :
       linarith
     exact (posRoots_pair_of_neg_at (by norm_num) (by norm_num [hsep2]) (by norm_num)
       (by norm_num [imagRootFn_zero]) (by norm_num) hval3).1
+  have hzero_pair := imagRootFn_no_roots_near_sepEps2 (Bi := 1 / 2) (ε := -1 / 7 + 1 / 1000)
+    (by norm_num) (by norm_num [hsep2]) (by norm_num [hsep2]) (by norm_num)
   have hzero : Nat.card {β : ℝ | 0 < β ∧ imagRootFn (1 / 2) (-1 / 7 + 1 / 1000) β = 0} = 0 :=
-    (imagRootFn_no_roots_near_sepEps2 (by norm_num) (by norm_num [hsep2])
-      (by norm_num [hsep2]) (by norm_num)).1
+    hzero_pair.1
   have hone : Nat.card {β : ℝ | 0 < β ∧ imagRootFn (1 / 2) 0 β = 0} = 1 :=
     (hc5 0 (by simp [sepEps1_apply]) hsep3).1
   have hord_l : -1 / 7 + 1 / 1000 < εtilde := by
@@ -1053,7 +1056,7 @@ theorem imagRoot_line1799_regime1_counterexample :
     · rw [heq] at htwo; exact absurd (htwo ▸ hc3.1) (by norm_num)
     · have h0 := (hc2 (-1 / 100) (by norm_num [hsep2]) hlt).1
       exact absurd (htwo ▸ h0) (by norm_num)
-  exact ⟨εtilde, hmem, ⟨hord_l, hord_r⟩, htwo, hzero, hone⟩
+  exact ⟨εtilde, hmem, ⟨hord_l, hord_r⟩, htwo, hzero_pair, hone⟩
 
 /-- Concrete Regime 2 (`Bi = 1`) witness showing the root-count threshold ordering:
 `-1/4 + 1/1000 < εtilde < -1/100`, with zero positive roots at `-1/4 + 1/1000` and two positive
@@ -1063,7 +1066,8 @@ theorem imagRoot_line1806_regime2_counterexample :
       εtilde ∈ Ioo (sepEps2 1) (sepEps3 1) ∧
       (-1 / 4 + 1 / 1000 < εtilde ∧ εtilde < -1 / 100) ∧
       Nat.card {β : ℝ | 0 < β ∧ imagRootFn 1 (-1 / 100) β = 0} = 2 ∧
-      Nat.card {β : ℝ | 0 < β ∧ imagRootFn 1 (-1 / 4 + 1 / 1000) β = 0} = 0 := by
+      (Nat.card {β : ℝ | 0 < β ∧ imagRootFn 1 (-1 / 4 + 1 / 1000) β = 0} = 0 ∧
+        {β : ℝ | 0 < β ∧ imagRootFn 1 (-1 / 4 + 1 / 1000) β = 0} = ∅) := by
   obtain ⟨εtilde, ⟨hmem, _, hc2, hc3, hc4, _⟩, -⟩ := imagRoot_regime2
   have hsep2 : sepEps2 1 = -1 / 4 := by norm_num [sepEps2_apply]
   have hsep3 : sepEps3 1 = 0 := by norm_num [sepEps3_apply]
@@ -1075,9 +1079,10 @@ theorem imagRoot_line1806_regime2_counterexample :
       linarith
     exact (posRoots_pair_of_neg_at zero_lt_one (by norm_num [hsep2]) (by norm_num)
       (by norm_num [imagRootFn_zero]) (by norm_num) hval3).1
+  have hzero_pair := imagRootFn_no_roots_near_sepEps2 (Bi := 1) (ε := -1 / 4 + 1 / 1000)
+    zero_lt_one (by norm_num [hsep2]) (by norm_num [hsep2]) (by norm_num)
   have hzero : Nat.card {β : ℝ | 0 < β ∧ imagRootFn 1 (-1 / 4 + 1 / 1000) β = 0} = 0 :=
-    (imagRootFn_no_roots_near_sepEps2 zero_lt_one (by norm_num [hsep2])
-      (by norm_num [hsep2]) (by norm_num)).1
+    hzero_pair.1
   have hord_l : -1 / 4 + 1 / 1000 < εtilde := by
     by_contra hle
     have h1 : εtilde ≤ -1 / 4 + 1 / 1000 := not_lt.mp hle
@@ -1092,7 +1097,7 @@ theorem imagRoot_line1806_regime2_counterexample :
     · rw [heq] at htwo; exact absurd (htwo ▸ hc3.1) (by norm_num)
     · have h0 := (hc2 (-1 / 100) (by norm_num [hsep2]) hlt).1
       exact absurd (htwo ▸ h0) (by norm_num)
-  exact ⟨εtilde, hmem, ⟨hord_l, hord_r⟩, htwo, hzero⟩
+  exact ⟨εtilde, hmem, ⟨hord_l, hord_r⟩, htwo, hzero_pair⟩
 
 /-- Concrete Regime 3 (`Bi = 2`) witness showing the root-count threshold ordering:
 `-2/5 + 1/1000 < εtilde < -17/50`, with zero positive roots at `-2/5 + 1/1000`, two positive
@@ -1102,7 +1107,8 @@ theorem imagRoot_line1814_regime3_counterexample :
       εtilde ∈ Ioo (sepEps2 2) (sepEps3 2) ∧
       (-2 / 5 + 1 / 1000 < εtilde ∧ εtilde < -17 / 50) ∧
       Nat.card {β : ℝ | 0 < β ∧ imagRootFn 2 (-17 / 50) β = 0} = 2 ∧
-      Nat.card {β : ℝ | 0 < β ∧ imagRootFn 2 (-2 / 5 + 1 / 1000) β = 0} = 0 ∧
+      (Nat.card {β : ℝ | 0 < β ∧ imagRootFn 2 (-2 / 5 + 1 / 1000) β = 0} = 0 ∧
+        {β : ℝ | 0 < β ∧ imagRootFn 2 (-2 / 5 + 1 / 1000) β = 0} = ∅) ∧
       Nat.card {β : ℝ | 0 < β ∧ imagRootFn 2 (sepEps3 2) β = 0} = 1 := by
   obtain ⟨εtilde, ⟨hmem, _, hc2, hc3, hc4, hc5, _⟩, -⟩ :=
     imagRoot_regime3 (Bi := 2) (by norm_num) (by norm_num)
@@ -1116,9 +1122,10 @@ theorem imagRoot_line1814_regime3_counterexample :
       linarith
     exact (posRoots_pair_of_neg_at (by norm_num) (by norm_num [hsep2]) (by norm_num)
       (by norm_num [imagRootFn_zero]) (by norm_num) hval2).1
+  have hzero_pair := imagRootFn_no_roots_near_sepEps2 (Bi := 2) (ε := -2 / 5 + 1 / 1000)
+    (by norm_num) (by norm_num [hsep2]) (by norm_num [hsep2]) (by norm_num)
   have hzero : Nat.card {β : ℝ | 0 < β ∧ imagRootFn 2 (-2 / 5 + 1 / 1000) β = 0} = 0 :=
-    (imagRootFn_no_roots_near_sepEps2 (by norm_num) (by norm_num [hsep2])
-      (by norm_num [hsep2]) (by norm_num)).1
+    hzero_pair.1
   have hone : Nat.card {β : ℝ | 0 < β ∧ imagRootFn 2 (sepEps3 2) β = 0} = 1 :=
     (hc5 (sepEps3 2) le_rfl (by norm_num [hsep3, sepEps1_apply])).1
   have hord_l : -2 / 5 + 1 / 1000 < εtilde := by
@@ -1135,7 +1142,7 @@ theorem imagRoot_line1814_regime3_counterexample :
     · rw [heq] at htwo; exact absurd (htwo ▸ hc3.1) (by norm_num)
     · have h0 := (hc2 (-17 / 50) (by norm_num [hsep2]) hlt).1
       exact absurd (htwo ▸ h0) (by norm_num)
-  exact ⟨εtilde, hmem, ⟨hord_l, hord_r⟩, htwo, hzero, hone⟩
+  exact ⟨εtilde, hmem, ⟨hord_l, hord_r⟩, htwo, hzero_pair, hone⟩
 
 end Papers.arxiv_2608_13164
 

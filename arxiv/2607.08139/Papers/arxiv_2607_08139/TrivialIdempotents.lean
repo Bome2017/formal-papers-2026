@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vivek Bhabani Lama, Suhas B N,
    "Invertibility of Anticommutator and Commutators of Higher Degree of n-potent Elements",
-   arXiv:2607.08139 (2026-07-09), https://arxiv.org/abs/2607.08139. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   arXiv:2607.08139v1 (2026-07-09), https://arxiv.org/abs/2607.08139. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -20,7 +20,7 @@ import Mathlib.Tactic.NoncommRing
 /-!
 # Rings with Only Trivial Idempotents and 2x2 Matrix Rings
 
-This module formalizes Section 2, part 2 of `arXiv:2607.08139`, studying `n`-potent elements,
+This module formalizes Section 2, part 2 of `arXiv:2607.08139v1`, studying `n`-potent elements,
 higher-degree anticommutators, and higher-degree commutators over rings with only trivial
 idempotents and over `2 × 2` matrix rings over commutative rings with only trivial idempotents.
 
@@ -64,24 +64,24 @@ idempotents and over `2 × 2` matrix rings over commutative rings with only triv
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.08139`):
-  - `\label{LEM: n-potents in rings with only trivial idempotents}`:
+- `main.tex` (`arXiv:2607.08139v1`):
+  - Lemma 2.12 (`main.tex:471–473`):
     `Papers.arxiv_2607_08139.eq_zero_or_isUnit_of_isNPotent`.
-  - `\label{Cor: Ring with only trivial idempotents has no genuine tripotents}`:
+  - Corollary 2.14 (`main.tex:490–492`):
     `Papers.arxiv_2607_08139.hasNoGenuineTripotents_of_onlyTrivialIdempotents`.
-  - `\label{LEM: Commutators and Anticommutators that include Unity}`:
+  - Lemma 2.15 (`main.tex:500–511`):
     `Papers.arxiv_2607_08139.not_isUnit_higherAnticommutator_one_tripotent`,
     `Papers.arxiv_2607_08139.not_isUnit_higherAnticommutator_one_of_pow_pred_ne_one`,
     `Papers.arxiv_2607_08139.isUnit_higherAnticommutator_one_iff`.
-  - `\label{THM: Commutators and Anticommutators in Rings with only trivial idempotents}`:
+  - Theorem 2.16 (`main.tex:530–539`):
     `Papers.arxiv_2607_08139.higherAnticommutator_eq_zero_not_isUnit`,
     `Papers.arxiv_2607_08139.higherAnticommutator_one_one_iff`,
     `Papers.arxiv_2607_08139.higherAnticommutator_neg_one_neg_one_iff`,
     `Papers.arxiv_2607_08139.higherAnticommutator_neg_one_one_not_isUnit`,
     `Papers.arxiv_2607_08139.higherAnticommutator_units_iff` (generalized by dropping hypotheses
     unused in the proof, notably `OnlyTrivialIdempotents S` and `a, b ≠ ±1` in part (5)).
-  - `\label{THM: Commutators and Anticommutators in matrix rings over Rings with only trivial`
-    `idempotents}` (see `README.md#formalization-notes` for details on Theorem 2.17):
+  - Theorem 2.17 (`main.tex:553–573`; see `README.md#formalization-notes` for details on
+    Part (4)(b) at `main.tex:568`):
     `Papers.arxiv_2607_08139.det_eq_zero_or_isUnit_of_isNPotent_matrix`,
     `Papers.arxiv_2607_08139.det_eq_zero_or_isUnit_of_isNPotent_matrix_fin_two`,
     `Papers.arxiv_2607_08139.matrix_fin_two_tripotent_det_zero_iff`,

@@ -18,9 +18,11 @@ import Mathlib.Topology.MetricSpace.Basic
 /-!
 # Generic Objective-Space Uniqueness and Asymptotically Exposed Objective Vectors
 
-Formalizes Section 3 of Jona Klemenc and Alessandro
-Scagliotti, "Trade-off invariance for weighted scalarizations in multi-objective optimization"
-(`arXiv:2606.24493v2`).
+Formalizes Section 3 (Theorems 3.1–3.2, Corollary 3.3, Subsection 3.1 Remarks 3–4, and
+Subsection 3.2) of Jona Klemenc and Alessandro Scagliotti,
+"Trade-off invariance for weighted scalarizations in multi-objective optimization"
+(`arXiv:2606.24493v2`). Remark 5 (`L^p`-scalarizations) and Example 1 (linear Pareto front) are
+formalized in `Papers.arxiv_2606_24493.LpAndExample`.
 
 ## Main declarations
 
@@ -30,9 +32,11 @@ Scagliotti, "Trade-off invariance for weighted scalarizations in multi-objective
 - `Papers.arxiv_2606_24493.bi_objective_countable_exceptional` and
   `Papers.arxiv_2606_24493.bi_objective_anchored_countable_exceptional`.
 - `Papers.arxiv_2606_24493.attainableSet`, `Papers.arxiv_2606_24493.exposedSet`,
+  `Papers.arxiv_2606_24493.valueFun_eq_iInf_attainableSet`,
   `Papers.arxiv_2606_24493.exposedSet_eq_inter`,
   `Papers.arxiv_2606_24493.exposedSet_subsingleton_ae`,
-  `Papers.arxiv_2606_24493.isEfficient_of_mem_minimizers`.
+  `Papers.arxiv_2606_24493.isEfficient_of_mem_minimizers`,
+  `Papers.arxiv_2606_24493.nondominated_of_mem_exposedSet`.
 - `Papers.arxiv_2606_24493.asymptoticallyExposed`,
   `Papers.arxiv_2606_24493.asymptoticallyExposed_eq_closure_inter`,
   `Papers.arxiv_2606_24493.asymptoticallyExposed_unique_ae`,
@@ -54,8 +58,11 @@ section GenericUniqueness
 variable {U : Type*} {N : ℕ}
 
 /-- Vector-valued objective evaluation `u ↦ (f_1(u), ..., f_N(u))`. -/
-def objectiveVec (f : Fin N → U → WithTop ℝ) (u : U) : Fin N → WithTop ℝ :=
+@[expose] def objectiveVec (f : Fin N → U → WithTop ℝ) (u : U) : Fin N → WithTop ℝ :=
   fun i ↦ f i u
+
+theorem objectiveVec_apply (f : Fin N → U → WithTop ℝ) (u : U) (i : Fin N) :
+    objectiveVec f u i = f i u := rfl
 
 private lemma domain_eq_anchoredDomain (f : Fin N → U → WithTop ℝ) (ℓ : Fin N) :
     domain f = anchoredDomain (f ℓ) (fun i : {i : Fin N // i ≠ ℓ} ↦ f i.1) := by
@@ -442,60 +449,198 @@ section GeometricInterpretation
 
 variable {U : Type*} {N : ℕ}
 
-/-- Attainable objective set `Y = f(U) ⊆ (ℝ ∪ {+∞})^N`. -/
-def attainableSet (f : Fin N → U → WithTop ℝ) : Set (Fin N → WithTop ℝ) :=
-  Set.range (objectiveVec f)
+/-- Real-valued objective evaluation `u ↦ (f_1(u), ..., f_N(u))` on `dom f` via
+`WithTop.untopD 0` (intended for `u ∈ domain f`). -/
+def domObjectiveVec (f : Fin N → U → WithTop ℝ) (u : U) : Fin N → ℝ :=
+  fun i ↦ (f i u).untopD 0
 
-/-- Extended inner product `λ · y = ∑_{i=1}^N λ_i y_i` on `(ℝ ∪ {+∞})^N`. -/
-def extendedWeightedDot (lam : Fin N → ℝ) (y : Fin N → WithTop ℝ) : WithTop ℝ :=
-  ∑ i, posSMulWithTop (lam i) (y i)
+/-- Attainable objective set `Y = f(dom f) ⊂ ℝ^N` (`main.tex:198-203`). -/
+def attainableSet (f : Fin N → U → WithTop ℝ) : Set (Fin N → ℝ) :=
+  {y | ∃ u ∈ domain f, ∀ i, f i u = (y i : WithTop ℝ)}
 
-/-- Value function identity `V(λ) = inf_{u ∈ U} λ · f(u) = inf_{y ∈ Y} λ · y`. -/
+theorem mem_attainableSet_iff {f : Fin N → U → WithTop ℝ} {y : Fin N → ℝ} :
+    y ∈ attainableSet f ↔ ∃ u ∈ domain f, ∀ i, f i u = (y i : WithTop ℝ) := Iff.rfl
+
+theorem attainableSet_eq_image (f : Fin N → U → WithTop ℝ) :
+    attainableSet f = domObjectiveVec f '' domain f := by
+  ext y
+  constructor
+  · rintro ⟨u, hu, hy⟩
+    refine ⟨u, hu, ?_⟩
+    ext i
+    simp [domObjectiveVec, hy i]
+  · rintro ⟨u, hu, rfl⟩
+    refine ⟨u, hu, fun i ↦ ?_⟩
+    cases h : f i u with
+    | top => exact absurd h (hu i)
+    | coe r => simp [domObjectiveVec, h]
+
+theorem weightedSum_eq_top_of_notMem_domain {f : Fin N → U → WithTop ℝ}
+    (lam : Fin N → ℝ) {u : U} (hu : u ∉ domain f) :
+    weightedSum f lam u = ⊤ := by
+  simp only [mem_domain_iff, not_forall, not_ne_iff] at hu
+  obtain ⟨i, hi⟩ := hu
+  rw [weightedSum_def, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i), hi,
+    posSMulWithTop_top (lam i), WithTop.top_add]
+
+theorem minimizers_subset_domain {f : Fin N → U → WithTop ℝ} (hdom : (domain f).Nonempty)
+    (lam : Fin N → ℝ) : minimizers f lam ⊆ domain f := by
+  intro u hu
+  by_contra hndom
+  have hV_lt : valueFun f lam < ⊤ := valueFun_lt_top_of_domain_nonempty hdom lam
+  rw [mem_minimizers_iff, weightedSum_eq_top_of_notMem_domain lam hndom, withTopToEReal_top] at hu
+  exact hV_lt.ne hu.symm
+
+/-- Value function identity `V(λ) = inf_{u ∈ U} λ · f(u) = inf_{y ∈ Y} λ · y`
+(`main.tex:464-467`): infeasible points `u ∈ U \ dom f` evaluate to `+∞` and do not affect
+the infimum. -/
 theorem valueFun_eq_iInf_attainableSet (f : Fin N → U → WithTop ℝ) (lam : Fin N → ℝ) :
-    valueFun f lam = ⨅ y : attainableSet f, withTopToEReal (extendedWeightedDot lam y.1) := by
+    valueFun f lam = ⨅ y : attainableSet f, ((∑ i, lam i * y.1 i : ℝ) : EReal) := by
   apply le_antisymm
-  · refine le_iInf fun ⟨_, u, rfl⟩ ↦ iInf_le _ u
-  · refine le_iInf fun u ↦ iInf_le _ (⟨objectiveVec f u, u, rfl⟩ : attainableSet f)
+  · refine le_iInf fun ⟨y, u, hu_dom, hy⟩ ↦ ?_
+    have hsum : weightedSum f lam u = ((∑ i, lam i * y i : ℝ) : WithTop ℝ) := by
+      rw [weightedSum_coe_of_mem_domain hu_dom]
+      simp [hy]
+    calc
+      valueFun f lam ≤ withTopToEReal (weightedSum f lam u) := iInf_le _ u
+      _ = ((∑ i, lam i * y i : ℝ) : EReal) := by rw [hsum, withTopToEReal_coe]
+  · refine le_iInf fun u ↦ ?_
+    by_cases hu : u ∈ domain f
+    · have hy_mem : domObjectiveVec f u ∈ attainableSet f := by
+        rw [attainableSet_eq_image]
+        exact ⟨u, hu, rfl⟩
+      have hsum : withTopToEReal (weightedSum f lam u) =
+          ((∑ i, lam i * domObjectiveVec f u i : ℝ) : EReal) := by
+        rw [weightedSum_coe_of_mem_domain hu, withTopToEReal_coe]
+        rfl
+      rw [hsum]
+      exact iInf_le (fun y : attainableSet f ↦ ((∑ i, lam i * y.1 i : ℝ) : EReal))
+        ⟨domObjectiveVec f u, hy_mem⟩
+    · rw [weightedSum_eq_top_of_notMem_domain lam hu, withTopToEReal_top]
+      exact le_top
 
-/-- Exposed objective set `Y_λ = f(M_λ)` selected by the scalarization `H_λ`. -/
+/-- Exposed objective set `Y_λ = f(M_λ) ⊆ Y ⊂ ℝ^N` selected by the scalarization `H_λ`
+(`main.tex:468-478`). -/
 noncomputable def exposedSet (f : Fin N → U → WithTop ℝ) (lam : Fin N → ℝ) :
-    Set (Fin N → WithTop ℝ) :=
-  objectiveVec f '' minimizers f lam
+    Set (Fin N → ℝ) :=
+  {y | ∃ u ∈ minimizers f lam, ∀ i, f i u = (y i : WithTop ℝ)}
 
-/-- Identity `Y_λ = {y ∈ Y | λ · y = V(λ)}`. -/
+theorem mem_exposedSet_iff {f : Fin N → U → WithTop ℝ} {lam : Fin N → ℝ} {y : Fin N → ℝ} :
+    y ∈ exposedSet f lam ↔ ∃ u ∈ minimizers f lam, ∀ i, f i u = (y i : WithTop ℝ) := Iff.rfl
+
+theorem exposedSet_eq_image {f : Fin N → U → WithTop ℝ} (hdom : (domain f).Nonempty)
+    (lam : Fin N → ℝ) :
+    exposedSet f lam = domObjectiveVec f '' minimizers f lam := by
+  ext y
+  constructor
+  · rintro ⟨u, hu, hy⟩
+    refine ⟨u, hu, ?_⟩
+    ext i
+    simp [domObjectiveVec, hy i]
+  · rintro ⟨u, hu, rfl⟩
+    have hu_dom : u ∈ domain f := minimizers_subset_domain hdom lam hu
+    refine ⟨u, hu, fun i ↦ ?_⟩
+    cases h : f i u with
+    | top => exact absurd h (hu_dom i)
+    | coe r => simp [domObjectiveVec, h]
+
+/-- Identity `Y_λ = {y ∈ Y | λ · y = V(λ)}` (`main.tex:470-478`). -/
 theorem exposedSet_eq_inter (f : Fin N → U → WithTop ℝ) (lam : Fin N → ℝ) :
     exposedSet f lam =
-      {y ∈ attainableSet f | withTopToEReal (extendedWeightedDot lam y) = valueFun f lam} := by
+      {y ∈ attainableSet f | ((∑ i, lam i * y i : ℝ) : EReal) = valueFun f lam} := by
   ext y
-  simp only [exposedSet, mem_image, mem_minimizers_iff, mem_ofPred_eq, attainableSet, mem_range]
+  simp only [mem_exposedSet_iff, mem_minimizers_iff, mem_ofPred_eq, mem_attainableSet_iff]
   constructor
-  · rintro ⟨u, hu, rfl⟩
-    exact ⟨⟨u, rfl⟩, hu⟩
-  · rintro ⟨⟨u, rfl⟩, hu⟩
-    exact ⟨u, hu, rfl⟩
+  · rintro ⟨u, hu, hy⟩
+    have hu_dom : u ∈ domain f := fun i htop ↦ by simp [hy i] at htop
+    have hsum : withTopToEReal (weightedSum f lam u) = ((∑ i, lam i * y i : ℝ) : EReal) := by
+      rw [weightedSum_coe_of_mem_domain hu_dom, withTopToEReal_coe]
+      simp [hy]
+    exact ⟨⟨u, hu_dom, hy⟩, hsum.symm.trans hu⟩
+  · rintro ⟨⟨u, hu_dom, hy⟩, hdot⟩
+    have hsum : withTopToEReal (weightedSum f lam u) = ((∑ i, lam i * y i : ℝ) : EReal) := by
+      rw [weightedSum_coe_of_mem_domain hu_dom, withTopToEReal_coe]
+      simp [hy]
+    exact ⟨u, hsum.trans hdot, hy⟩
 
 /-- **Remark 3**: for almost every `λ ∈ Δ_N^∘`, the
-exposed set `Y_λ` contains at most one point. -/
+exposed set `Y_λ` contains at most one point (`main.tex:481-485`). -/
 theorem exposedSet_subsingleton_ae (hN : 2 ≤ N) (f : Fin N → U → WithTop ℝ)
     (hdom : (domain f).Nonempty) :
     ∀ᵐ lam ∂(hausdorffMeasure (N - 1 : ℕ)).restrict (openSimplex N),
-      (exposedSet f lam).Subsingleton :=
-  objective_invariance_minimizers_subsingleton hN f hdom
+      (exposedSet f lam).Subsingleton := by
+  filter_upwards [objective_invariance_minimizers hN f hdom] with lam hlam
+  rintro y₁ ⟨u₁, hu₁, hy₁⟩ y₂ ⟨u₂, hu₂, hy₂⟩
+  have hobj := hlam u₁ hu₁ u₂ hu₂
+  ext i
+  have hi : f i u₁ = f i u₂ := congrFun hobj i
+  rw [hy₁ i, hy₂ i, WithTop.coe_inj] at hi
+  exact hi
 
 /-- **Remark 4 (Relation with classical efficiency notions)**:
-for a finite-valued multi-objective problem `fReal : U → Fin N → ℝ` and `λ ∈ Δ_N^∘`, every
-minimizer `u ∈ M_λ` is Pareto efficient (`Multiobjective.IsEfficient Set.univ fReal u`). -/
-theorem isEfficient_of_mem_minimizers {fReal : U → Fin N → ℝ} {lam : Fin N → ℝ}
-    (hlam : lam ∈ openSimplex N) {u : U}
-    (hu : u ∈ minimizers (fun i v ↦ (fReal v i : WithTop ℝ)) lam) :
-    IsEfficient Set.univ fReal u := by
-  refine isEfficient_of_isMinOn_weightedObj (mem_univ u) hlam.1 fun v _ ↦ ?_
-  have hle : valueFun (fun i w ↦ (fReal w i : WithTop ℝ)) lam ≤
-      withTopToEReal (weightedSum (fun i w ↦ (fReal w i : WithTop ℝ)) lam v) := iInf_le _ v
-  rw [← hu] at hle
-  simp only [weightedSum_def, posSMulWithTop_coe, ← WithTop.coe_sum, withTopToEReal_coe,
-    EReal.coe_le_coe_iff] at hle
-  simpa [weightedObj_apply, smul_eq_mul] using hle
+for an extended-real multi-objective problem `f : Fin N → U → WithTop ℝ` with
+`(domain f).Nonempty` and `λ ∈ Δ_N^∘`, every minimizer `u ∈ M_λ` lies in `domain f` and is
+Pareto efficient on `domain f` (`main.tex:205-216, 488-494`). -/
+theorem isEfficient_of_mem_minimizers (f : Fin N → U → WithTop ℝ)
+    (hdom : (domain f).Nonempty) {lam : Fin N → ℝ} (hlam : lam ∈ openSimplex N) {u : U}
+    (hu : u ∈ minimizers f lam) :
+    IsEfficient (domain f) (objectiveVec f) u := by
+  have hu_dom : u ∈ domain f := minimizers_subset_domain hdom lam hu
+  have h_eff : IsEfficient (domain f) (domObjectiveVec f) u := by
+    refine isEfficient_of_isMinOn_weightedObj hu_dom hlam.1 fun v hv ↦ ?_
+    have hle : withTopToEReal (weightedSum f lam u) ≤ withTopToEReal (weightedSum f lam v) := by
+      rw [mem_minimizers_iff.mp hu]
+      exact iInf_le _ v
+    rw [weightedSum_coe_of_mem_domain hu_dom, weightedSum_coe_of_mem_domain hv,
+      withTopToEReal_coe, withTopToEReal_coe, EReal.coe_le_coe_iff] at hle
+    simpa [weightedObj_apply, domObjectiveVec, smul_eq_mul] using hle
+  refine ⟨hu_dom, fun v hv hlt ↦ ?_⟩
+  apply h_eff.not_lt hv
+  rw [Pi.lt_def] at hlt ⊢
+  refine ⟨fun i ↦ ?_, ?_⟩
+  · have hi : f i v ≤ f i u := hlt.1 i
+    cases h1 : f i v with
+    | top => exact absurd h1 (hv i)
+    | coe r1 =>
+      cases h2 : f i u with
+      | top => exact absurd h2 (hu_dom i)
+      | coe r2 =>
+        rw [h1, h2, WithTop.coe_le_coe] at hi
+        simpa [domObjectiveVec, h1, h2] using hi
+  · obtain ⟨i₀, hi₀⟩ := hlt.2
+    refine ⟨i₀, ?_⟩
+    have hi₀' : f i₀ v < f i₀ u := hi₀
+    cases h1 : f i₀ v with
+    | top => exact absurd h1 (hv i₀)
+    | coe r1 =>
+      cases h2 : f i₀ u with
+      | top => exact absurd h2 (hu_dom i₀)
+      | coe r2 =>
+        rw [h1, h2, WithTop.coe_lt_coe] at hi₀'
+        simpa [domObjectiveVec, h1, h2] using hi₀'
+
+/-- **Remark 4 (Nondominance of exposed objective vectors)**:
+for `λ ∈ Δ_N^∘`, every exposed vector `y ∈ Y_λ` is nondominated in `Y = attainableSet f`
+(`main.tex:205-216, 491`). -/
+theorem nondominated_of_mem_exposedSet (f : Fin N → U → WithTop ℝ)
+    {lam : Fin N → ℝ} (hlam : lam ∈ openSimplex N) {y : Fin N → ℝ}
+    (hy : y ∈ exposedSet f lam) {z : Fin N → ℝ} (hz : z ∈ attainableSet f)
+    (hle : ∀ i, z i ≤ y i) : z = y := by
+  rw [exposedSet_eq_inter] at hy
+  by_contra hne
+  have hex : ∃ i₀ : Fin N, z i₀ < y i₀ := by
+    by_contra hall
+    push Not at hall
+    exact hne (funext fun i ↦ le_antisymm (hle i) (hall i))
+  obtain ⟨i₀, hi₀⟩ := hex
+  have hdot_lt : ∑ i, lam i * z i < ∑ i, lam i * y i := by
+    refine Finset.sum_lt_sum (fun i _ ↦ mul_le_mul_of_nonneg_left (hle i) (hlam.1 i).le) ?_
+    exact ⟨i₀, Finset.mem_univ i₀, mul_lt_mul_of_pos_left hi₀ (hlam.1 i₀)⟩
+  have hVz_le : valueFun f lam ≤ ((∑ i, lam i * z i : ℝ) : EReal) := by
+    rw [valueFun_eq_iInf_attainableSet]
+    exact iInf_le (fun w : attainableSet f ↦ ((∑ i, lam i * w.1 i : ℝ) : EReal)) ⟨z, hz⟩
+  rw [← hy.2, EReal.coe_le_coe_iff] at hVz_le
+  linarith
 
 end GeometricInterpretation
 
@@ -691,7 +836,7 @@ theorem intended_domain_witness_nonvacuous :
     · rintro rfl
       norm_num
   have hexp_sub : (exposedSet f lam).Subsingleton := by
-    rw [exposedSet, hmin_eq, Set.image_singleton]
+    rw [exposedSet_eq_image hdom, hmin_eq, Set.image_singleton]
     exact subsingleton_singleton
   have haexp_mem : ![(1 / 4 : ℝ), 1 / 4] ∈ asymptoticallyExposed fReal lam := by
     rw [asymptoticallyExposed_eq_closure_inter]

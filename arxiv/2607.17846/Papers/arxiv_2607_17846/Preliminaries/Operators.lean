@@ -40,8 +40,8 @@ column sequences `rowSeq`/`colSeq`, and the operator and trace-class norms `diag
 
 ## Source correspondence
 
-* `main-v3__2_.tex` (`\section{Preliminaries}`):
-  * Notation (`\label{sec:prelim}`): `ell2`, `UpperTriMatrix`, `diagEntry`, `diagMat`, `rowSeq`,
+* `main-v3__2_.tex` (Section 2, Preliminaries):
+  * Notation (Section 2): `ell2`, `UpperTriMatrix`, `diagEntry`, `diagMat`, `rowSeq`,
     `colSeq`, `schurMul`, `diagOpENorm`, `diagTraceENorm`.
 -/
 

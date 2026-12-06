@@ -3,7 +3,7 @@
 Lean 4 formalization of the mathematical definitions, algorithms, soundness proofs, and worked
 Linear Integer Arithmetic (LIA) examples from Konstantin Britikov, Martin Blicha, Grigory
 Fedyukovich, and Natasha Sharygina, *Termination analysis with interpolation-based transition
-invariant generation* (`arXiv:2608.08857`).
+invariant generation* (`arXiv:2608.08857v1`).
 
 All proofs are `sorry`-free and verified strictly under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`). Section 5 of the paper (*Implementation and Evaluation*,
@@ -17,7 +17,7 @@ sharp repairs in [## Formalization Notes](#formalization-notes) below.
 - **Title**: *Termination analysis with interpolation-based transition invariant generation*
 - **Author(s)**: Konstantin Britikov, Martin Blicha, Grigory Fedyukovich, Natasha Sharygina
 - **Copyright**: Copyright © 2026 Konstantin Britikov, Martin Blicha, Grigory Fedyukovich, Natasha Sharygina (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2608.08857 (`arXiv:2608.08857`)
+- **Source**: https://arxiv.org/abs/2608.08857 (`arXiv:2608.08857v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -32,9 +32,8 @@ sharp repairs in [## Formalization Notes](#formalization-notes) below.
 | `Papers/arxiv_2608_08857/Algorithms.lean` | Operational semantics for Algorithms 1 (`Alg:SNA`), 4 (`Alg:SNA_Term`), and 5 (`Alg:SNA_Refined`) and soundness Lemmas 1, 3, 4, 5, and 6 |
 | `Papers/arxiv_2608_08857/Examples.lean` | Formalized worked LIA examples (`Ex:SNA`, `Ex:Tn`, `Ex:C`, and the two-variable system from Section 3.2), serving as intended-domain non-vacuity witnesses |
 | `Papers/arxiv_2608_08857/Counterexamples.lean` | Compiling LIA counterexamples for the statement and pseudocode notes documented below |
-| `Papers/arxiv_2608_08857.lean` | Top-level public export module |
 
-## Correspondence with Source Paper (`arXiv:2608.08857`)
+## Correspondence with Source Paper (`arXiv:2608.08857v1`)
 
 All declarations reside in `namespace Papers.arxiv_2608_08857`.
 
@@ -56,11 +55,11 @@ All declarations reside in `namespace Papers.arxiv_2608_08857`.
 | Definition 6: Coverage formula (`main.tex:803-811`) | `IsCoverageFormula`, `coverageFormula_isCoverageFormula`, `isCoverageFormula_le_coverageFormula` |
 | Lemma 2 (`Lem:Term`, `main.tex:829-883`) | `isTransitionInvariant_of_coverage`, `lemma_term`, `lemma_term_bounded_of_finitelyBranching` |
 | Algorithm 4 (`Alg:SNA_Term`, `main.tex:905-936`) | `SNATermExec`, `SNATermReturns` |
-| Example 4 (`main.tex:964-1009`) | `exTn_snaTermReturns_term`, `exTwoVar`, `exTwoVar_terminating`, `exTwoVar_snaRefinedReturns_term` |
-| Lemma 3 (`Lem:TERM_N`, `main.tex:1021-1037`) | `lemma_term_n` |
+| Example 4 (`main.tex:964-1009`) | `exTn_snaTermReturns_term`, `exTn_boundedTerminating`, `exTwoVar`, `exTwoVar_terminating`, `exTwoVar_snaRefinedReturns_term`, `exTwoVar_boundedTerminating` |
+| Lemma 3 (`Lem:TERM_N`, `main.tex:1021-1037`) | `lemma_term_n`, `lemma_term_n_bounded_of_finitelyBranching` |
 | Lemma 4 (unlabeled, `main.tex:1040-1047`) | `lemma_snaTerm_nonterm`, `lemma_snaTerm_nonterm_unbounded` |
 | Algorithm 5 (`Alg:SNA_Refined`, `main.tex:1090-1135`) | `uncoveredSlice`, `SNARefinedExec`, `SNARefinedReturns` |
-| Lemma 5 (`Lem:FinalTermination`, `main.tex:1179-1197`) | `lemma_final_termination` |
+| Lemma 5 (`Lem:FinalTermination`, `main.tex:1179-1197`) | `lemma_final_termination`, `lemma_final_termination_bounded_of_finitelyBranching` |
 | Lemma 6 (`Lem:FinalNontermination`, `main.tex:1199-1207`) | `lemma_final_nontermination`, `lemma_final_nontermination_unbounded` |
 
 ## Upstream Dependencies Reused
@@ -76,7 +75,7 @@ All declarations reside in `namespace Papers.arxiv_2608_08857`.
 
 ## Formalization Notes
 
-During formalization of `arXiv:2608.08857`, we identified three statement/pseudocode
+During formalization of `arXiv:2608.08857v1`, we identified three statement/pseudocode
 discrepancies between the literal displayed formulas or algorithm listings and the paper's prose
 proofs, together with two minor typographical slips in Examples 2 and 3. Each item below is
 supported by a compiling counterexample theorem in `Counterexamples.lean` and a sharp repair.
@@ -94,11 +93,12 @@ supported by a compiling counterexample theorem in `Counterexamples.lean` and a 
      Lemma 2 with `C = ⊤` and a two-disjunct transition invariant admitting bounded integer ranking
      functions, yet fails `BoundedTerminating` because `x = 0` admits finite traces of arbitrary
      length.
-   - *Repair*: `lemma_term` proves Lemma 2 unconditionally for standard infinite-run termination
-     (`TransitionSystem.Terminating`), and `lemma_term_bounded_of_finitelyBranching` recovers the
-     literal bounded-length conclusion (`TransitionSystem.BoundedTerminating`) for finitely
-     branching systems via König's lemma
-     (`TransitionSystem.terminating_iff_boundedTerminating_of_finitelyBranching`).
+   - *Repair*: `lemma_term`, `lemma_term_n`, and `lemma_final_termination` prove Lemmas 2, 3, and 5
+     unconditionally for standard infinite-run termination (`TransitionSystem.Terminating`), and
+     `lemma_term_bounded_of_finitelyBranching`, `lemma_term_n_bounded_of_finitelyBranching`, and
+     `lemma_final_termination_bounded_of_finitelyBranching` recover the literal bounded-length
+     conclusion (`TransitionSystem.BoundedTerminating`) for finitely branching systems via König's
+     lemma (`TransitionSystem.terminating_iff_boundedTerminating_of_finitelyBranching`).
 
 2. **`BlockTerm` loop bound `while i > 0` vs. `while i ≥ 0` (`main.tex:571`, Lemmas 3 & 5 at
    `main.tex:1021`, `main.tex:1179`)**:
@@ -138,7 +138,7 @@ supported by a compiling counterexample theorem in `Counterexamples.lean` and a 
      `Papers.arxiv_2608_08857.snaRefinedLiteral_unsound_nonterm_counterexample` show that on the
      terminating 1-step system `oneStepTS` (`Init(x) := x = 0`, `Tr(x, x') := x = 0 ∧ x' = 1`, on
      which repaired and literal `BlockTerm` agree), all three literal algorithms return `NONTERM`.
-   - *Repair*: Checking both conditions of Definition 1 (adding `∃ x, φ x ∧ P.init x`) yields
+   - *Repair*: Checking both conditions of Definition 1 (adding `∃ x, φ x ∧ x ∈ P.init`) yields
      unconditional soundness in `lemma_nonterm` (Lemma 1), `lemma_snaTerm_nonterm` (Lemma 4), and
      `lemma_final_nontermination` (Lemma 6).
 

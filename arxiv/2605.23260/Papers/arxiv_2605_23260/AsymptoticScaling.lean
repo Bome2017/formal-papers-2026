@@ -36,81 +36,83 @@ with Fluid Antenna Multiple Access"* (`arXiv:2605.23260v1`), under standard Lean
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.23260».isEquivalent_lowerIncompleteGamma_nhdsGT_zero`,
-  `Papers.«arxiv-2605.23260».isEquivalent_regularizedGamma_nhdsGT_zero`,
-  `Papers.«arxiv-2605.23260».isEquivalent_gammaMeasure_Iio_nhdsGT_zero`,
-  `Papers.«arxiv-2605.23260».singlePortOutage_eq_integral_regularizedGamma`,
-  `Papers.«arxiv-2605.23260».integral_rpow_gammaMeasure_unit`:
+* `Papers.arxiv_2605_23260.isEquivalent_lowerIncompleteGamma_nhdsGT_zero`,
+  `Papers.arxiv_2605_23260.isEquivalent_regularizedGamma_nhdsGT_zero`,
+  `Papers.arxiv_2605_23260.isEquivalent_gammaMeasure_Iio_nhdsGT_zero`,
+  `Papers.arxiv_2605_23260.singlePortOutage_eq_integral_regularizedGamma`,
+  `Papers.arxiv_2605_23260.integral_rpow_gammaMeasure_unit`:
   small-argument Gamma CDF asymptotics and conditioning integral representation
   $F_X(\gamma) = \mathbb{E}_V[F_U(\gamma V)]$.
-* `Papers.«arxiv-2605.23260».isEquivalent_regularizedIncompleteBeta_nhdsGT_zero`,
-  `Papers.«arxiv-2605.23260».isEquivalent_singlePortOutage_nhdsGT_zero`,
-  `Papers.«arxiv-2605.23260».isEquivalent_mrtSirCdf_nhdsGT_zero`,
-  `Papers.«arxiv-2605.23260».isEquivalent_zfSirCdf_nhdsGT_zero`:
+* `Papers.arxiv_2605_23260.isEquivalent_regularizedIncompleteBeta_nhdsGT_zero`,
+  `Papers.arxiv_2605_23260.isEquivalent_singlePortOutage_nhdsGT_zero`,
+  `Papers.arxiv_2605_23260.isEquivalent_mrtSirCdf_nhdsGT_zero`,
+  `Papers.arxiv_2605_23260.isEquivalent_zfSirCdf_nhdsGT_zero`:
   small-threshold asymptotics of the regularized incomplete Beta function and per-port SIR CDFs
   under MRT and ZF precoding.
-* `Papers.«arxiv-2605.23260».isEquivalent_gamma_add_div_gamma_add_one`,
-  `Papers.«arxiv-2605.23260».mrtSmallGammaTerm`,
-  `Papers.«arxiv-2605.23260».zfSmallGammaTerm`,
-  `Papers.«arxiv-2605.23260».isEquivalent_mrtSirCdf_atTop`,
-  `Papers.«arxiv-2605.23260».isEquivalent_zfSirCdf_atTop`,
-  `Papers.«arxiv-2605.23260».isEquivalent_mrtSirCdf_of_mul_tendsto_zero`,
-  `Papers.«arxiv-2605.23260».not_isEquivalent_mrtSirCdf_unrepaired`,
-  `Papers.«arxiv-2605.23260».not_isEquivalent_zfSirCdf_unrepaired`,
-  `Papers.«arxiv-2605.23260».counterexample_largeM_fixed_gamma_U4_L3`:
+* `Papers.arxiv_2605_23260.isEquivalent_gamma_add_div_gamma_add_one`,
+  `Papers.arxiv_2605_23260.mrtSmallGammaTerm`,
+  `Papers.arxiv_2605_23260.zfSmallGammaTerm`,
+  `Papers.arxiv_2605_23260.isEquivalent_mrtSirCdf_atTop`,
+  `Papers.arxiv_2605_23260.isEquivalent_zfSirCdf_atTop`,
+  `Papers.arxiv_2605_23260.isEquivalent_mrtSirCdf_of_mul_tendsto_zero`,
+  `Papers.arxiv_2605_23260.isEquivalent_zfSirCdf_of_mul_tendsto_zero`,
+  `Papers.arxiv_2605_23260.not_isEquivalent_mrtSirCdf_unrepaired`,
+  `Papers.arxiv_2605_23260.not_isEquivalent_zfSirCdf_unrepaired`,
+  `Papers.arxiv_2605_23260.counterexample_largeM_fixed_gamma_U4_L3`:
   Stirling Gamma-ratio scaling, exact fixed-$\gamma$ large-$M$ SIR CDF asymptotics, joint
   $M \gamma_M \to 0$ recovery, and disproof of the un-repaired fixed-$\gamma$ formulas.
-* `Papers.«arxiv-2605.23260».tendsto_log_div_log_of_isEquivalent_rpow`,
-  `Papers.«arxiv-2605.23260».tendsto_diversitySlope_mrtSirCdf`,
-  `Papers.«arxiv-2605.23260».tendsto_diversitySlope_zfSirCdf`,
-  `Papers.«arxiv-2605.23260».isEquivalent_famaOutageProb_mrt_indep_nhdsGT_zero`,
-  `Papers.«arxiv-2605.23260».tendsto_diversitySlope_famaOutageProb_mrt_indep`,
-  `Papers.«arxiv-2605.23260».isEquivalent_famaOutageProb_zf_indep_nhdsGT_zero`,
-  `Papers.«arxiv-2605.23260».tendsto_diversitySlope_famaOutageProb_zf_indep`,
-  `Papers.«arxiv-2605.23260».diversityOrder_loss_per_port`,
-  `Papers.«arxiv-2605.23260».diversityOrder_loss_fama`:
+* `Papers.arxiv_2605_23260.tendsto_log_div_log_of_isEquivalent_rpow`,
+  `Papers.arxiv_2605_23260.tendsto_diversitySlope_mrtSirCdf`,
+  `Papers.arxiv_2605_23260.tendsto_diversitySlope_zfSirCdf`,
+  `Papers.arxiv_2605_23260.isEquivalent_famaOutageProb_mrt_indep_nhdsGT_zero`,
+  `Papers.arxiv_2605_23260.tendsto_diversitySlope_famaOutageProb_mrt_indep`,
+  `Papers.arxiv_2605_23260.isEquivalent_famaOutageProb_zf_indep_nhdsGT_zero`,
+  `Papers.arxiv_2605_23260.tendsto_diversitySlope_famaOutageProb_zf_indep`,
+  `Papers.arxiv_2605_23260.diversityOrder_loss_per_port`,
+  `Papers.arxiv_2605_23260.diversityOrder_loss_fama`:
   exact small-$\gamma$ log-slope diversity orders ($M$, $M - U + 1$, $M N$, $(M - U + 1) N$)
   and diversity-order loss from ZF interference nulling.
-* `Papers.«arxiv-2605.23260».one_sub_singlePortOutage_eq_inv`,
-  `Papers.«arxiv-2605.23260».one_sub_singlePortOutage_eq_integral_Ioi`,
-  `Papers.«arxiv-2605.23260».isEquivalent_betaPrimePDFReal_atTop`,
-  `Papers.«arxiv-2605.23260».isEquivalent_one_sub_singlePortOutage_atTop`,
-  `Papers.«arxiv-2605.23260».isEquivalent_prob_gt_scheme_atTop`,
-  `Papers.«arxiv-2605.23260».tendsto_tailSlope_prob_gt_scheme_atTop`:
+* `Papers.arxiv_2605_23260.one_sub_singlePortOutage_eq_inv`,
+  `Papers.arxiv_2605_23260.one_sub_singlePortOutage_eq_integral_Ioi`,
+  `Papers.arxiv_2605_23260.isEquivalent_betaPrimePDFReal_atTop`,
+  `Papers.arxiv_2605_23260.isEquivalent_one_sub_singlePortOutage_atTop`,
+  `Papers.arxiv_2605_23260.isEquivalent_prob_gt_scheme_atTop`,
+  `Papers.arxiv_2605_23260.tendsto_tailSlope_prob_gt_scheme_atTop`:
   large-SIR complementary CDF asymptotics $(b B(a, b))^{-1} \gamma^{-b}$ and universal
   interference-limited tail exponent $-L$ across MRT and ZF precoding.
-* `Papers.«arxiv-2605.23260».benchmarkChannelMeasure`,
-  `Papers.«arxiv-2605.23260».benchmarkSirMeasure`,
-  `Papers.«arxiv-2605.23260».benchmarkSirVec`,
-  `Papers.«arxiv-2605.23260».benchmark_M8_U4_L3_N8_W4_nonvacuity`:
+* `Papers.arxiv_2605_23260.benchmarkChannelMeasure`,
+  `Papers.arxiv_2605_23260.benchmarkSirMeasure`,
+  `Papers.arxiv_2605_23260.benchmarkSirVec`,
+  `Papers.arxiv_2605_23260.benchmark_M8_U4_L3_N8_W4_nonvacuity`:
   explicit product-measure benchmark instantiating the default simulation configuration
   ($M = 8, U = 4, L = 3, N = 8, W = 4, \lambda = 1$).
 
 ## Source correspondence
 
-* Section IV.E.2, Remark 4 & Appendix G, Eqs. (101)–(105):
+* Section IV.E.2, Remark 4 & Appendix G, Eqs. (109)–(113):
   `isEquivalent_lowerIncompleteGamma_nhdsGT_zero`,
   `isEquivalent_regularizedGamma_nhdsGT_zero`, `isEquivalent_gammaMeasure_Iio_nhdsGT_zero`,
   `singlePortOutage_eq_integral_regularizedGamma`, `integral_rpow_gammaMeasure_unit`.
-* Section IV.E.2, Proposition 2 (`lem2`) Part 1, Proposition 3 Part 1, Eqs. (52) & (54):
+* Section IV.E.2, Proposition 2 (`lem2`) Part 1, Proposition 3 Part 1, Eqs. (53) & (55):
   `isEquivalent_regularizedIncompleteBeta_nhdsGT_zero`,
   `isEquivalent_singlePortOutage_nhdsGT_zero`, `isEquivalent_mrtSirCdf_nhdsGT_zero`,
   `isEquivalent_zfSirCdf_nhdsGT_zero`.
-* Section IV.E.2, Proposition 2 (`lem2`) Part 2, Proposition 3 Part 2, Eqs. (53), (55) &
-  Appendix G, Eqs. (106)–(107): `isEquivalent_gamma_add_div_gamma_add_one`,
+* Section IV.E.2, Proposition 2 (`lem2`) Part 2, Proposition 3 Part 2, Eqs. (54), (56) &
+  Appendix G, Eqs. (114)–(115): `isEquivalent_gamma_add_div_gamma_add_one`,
   `mrtSmallGammaTerm`, `isEquivalent_mrtSmallGammaTerm_atTop`, `zfSmallGammaTerm`,
   `isEquivalent_zfSmallGammaTerm_atTop`, `isEquivalent_mrtSirCdf_atTop`,
   `isEquivalent_zfSirCdf_atTop`, `isEquivalent_mrtSirCdf_of_mul_tendsto_zero`,
-  `tendsto_mrtSirCdf_div_unrepaired_zero`, `not_isEquivalent_mrtSirCdf_unrepaired`,
-  `not_isEquivalent_zfSirCdf_unrepaired`, `counterexample_largeM_fixed_gamma_U4_L3`.
-* Section IV.E.2, Remark 5 & Corollary 4, Eqs. (56)–(58):
+  `isEquivalent_zfSirCdf_of_mul_tendsto_zero`, `tendsto_mrtSirCdf_div_unrepaired_zero`,
+  `not_isEquivalent_mrtSirCdf_unrepaired`, `not_isEquivalent_zfSirCdf_unrepaired`,
+  `counterexample_largeM_fixed_gamma_U4_L3`.
+* Section IV.E.2, Remark 5 & Corollary 4, Eqs. (57)–(59):
   `tendsto_log_div_log_of_isEquivalent_rpow`, `tendsto_diversitySlope_mrtSirCdf`,
   `tendsto_diversitySlope_zfSirCdf`, `isEquivalent_famaOutageProb_mrt_indep_nhdsGT_zero`,
   `tendsto_diversitySlope_famaOutageProb_mrt_indep`,
   `isEquivalent_famaOutageProb_zf_indep_nhdsGT_zero`,
   `tendsto_diversitySlope_famaOutageProb_zf_indep`, `diversityOrder_loss_per_port`,
   `diversityOrder_loss_fama`.
-* Section IV.E.3, Proposition 4 (`prop3`), Eqs. (59)–(60) & Appendix H, Eqs. (108)–(110):
+* Section IV.E.3, Proposition 4 (`prop3`), Eqs. (60)–(61) & Appendix H, Eqs. (116)–(118):
   `one_sub_singlePortOutage_eq_inv`, `one_sub_singlePortOutage_eq_integral_Ioi`,
   `isEquivalent_betaPrimePDFReal_atTop`, `isEquivalent_one_sub_singlePortOutage_atTop`,
   `isEquivalent_prob_gt_scheme_atTop`, `tendsto_tailSlope_prob_gt_scheme_atTop`.
@@ -445,7 +447,7 @@ theorem isEquivalent_gamma_add_div_gamma_add_one (L : ℝ) :
 
 /-- Leading small-$\gamma$ asymptotic term
 $\gamma^M \frac{\Gamma(L + M)}{\Gamma(L)\,\Gamma(M + 1)}$ of the per-port MRT SIR CDF. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def mrtSmallGammaTerm (M L : ℕ) (gamma : ℝ) : ℝ :=
   gamma ^ M *
     (Real.Gamma ((L : ℝ) + (M : ℝ)) / (Real.Gamma (L : ℝ) * Real.Gamma ((M : ℝ) + 1)))
@@ -490,7 +492,7 @@ theorem isEquivalent_mrtSmallGammaTerm_atTop {L : ℕ} (hL : 0 < L) {gamma : ℝ
 /-- Leading small-$\gamma$ asymptotic term
 $\gamma^{M - U + 1} \frac{\Gamma(L + M - U + 1)}{\Gamma(L)\,\Gamma(M - U + 2)}$ of the per-port
 ZF SIR CDF. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def zfSmallGammaTerm (M U L : ℕ) (gamma : ℝ) : ℝ :=
   mrtSmallGammaTerm (M - U + 1) L gamma
 
@@ -797,6 +799,36 @@ theorem isEquivalent_mrtSirCdf_of_mul_tendsto_zero {L : ℕ} (hL : 1 ≤ L) {gam
         (1 + gamma_M M) ^ (M + L - 1) =
       ((M : ℝ) ^ ((L : ℝ) - 1) / Real.Gamma (L : ℝ)) * gamma_M M ^ M
     field_simp [hpos]
+
+/-- Joint large-$M$ and small-threshold asymptotic equivalence of the per-port ZF SIR CDF:
+if $U, L \ge 1$, $\gamma_M > 0$ for all $M$, and $M \gamma_M \to 0$ as $M \to \infty$, then
+$F_X^{\mathrm{ZF}}(\gamma_M) \sim
+\frac{(M - U + 1)^{L - 1}}{\Gamma(L)} \gamma_M^{M - U + 1}$. -/
+theorem isEquivalent_zfSirCdf_of_mul_tendsto_zero {U L : ℕ} (hU : 1 ≤ U) (hL : 1 ≤ L)
+    {gamma_M : ℕ → ℝ} (hg_pos : ∀ M, 0 < gamma_M M)
+    (hg_lim : Tendsto (fun M : ℕ ↦ (M : ℝ) * gamma_M M) atTop (𝓝 0)) :
+    (fun M : ℕ ↦ zfSirCdf M U L (gamma_M M)) ~[atTop]
+      fun M : ℕ ↦
+        (((M - U + 1 : ℕ) : ℝ) ^ ((L : ℝ) - 1) / Real.Gamma (L : ℝ)) *
+          (gamma_M M) ^ (M - U + 1) := by
+  have hg_shift : Tendsto (fun K : ℕ ↦ (K : ℝ) * gamma_M (K + U - 1)) atTop (𝓝 0) := by
+    have hK_shift : Tendsto (fun K : ℕ ↦ K + U - 1) atTop atTop :=
+      tendsto_atTop_atTop.mpr fun b ↦ ⟨b + 1, fun K hK ↦ by omega⟩
+    have hlim' := hg_lim.comp hK_shift
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim'
+      (Filter.Eventually.of_forall fun K ↦ mul_nonneg (Nat.cast_nonneg _) (hg_pos _).le) ?_
+    filter_upwards [eventually_ge_atTop 1] with K _
+    have hK_le : (K : ℝ) ≤ ((K + U - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : K ≤ K + U - 1)
+    exact mul_le_mul_of_nonneg_right hK_le (hg_pos _).le
+  have hbase := (isEquivalent_mrtSirCdf_of_mul_tendsto_zero hL
+    (fun K ↦ hg_pos (K + U - 1)) hg_shift).comp_tendsto (tendsto_sub_add_one_atTop U)
+  refine (Filter.EventuallyEq.trans_isEquivalent ?_ hbase).trans_eventuallyEq ?_
+  · filter_upwards [eventually_ge_atTop U] with M hM
+    have hM_eq : M - U + 1 + U - 1 = M := by omega
+    simp [zfSirCdf_def, mrtSirCdf_def, hM_eq]
+  · filter_upwards [eventually_ge_atTop U] with M hM
+    have hM_eq : M - U + 1 + U - 1 = M := by omega
+    simp [hM_eq]
 
 /-- For any $L \ge 1$ and any fixed $\gamma > 0$ (including all $\gamma \in (0, 1)$), the ratio
 of `mrtSirCdf M L gamma` to the un-repaired formula $(M^{L - 1} / \Gamma(L)) \gamma^M$ converges
@@ -1241,7 +1273,7 @@ theorem tendsto_tailSlope_prob_gt_scheme_atTop {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Product probability measure on $(\mathbb{C}^8)^9$ carrying the reference Gaussian channel
 vector (`0`) and $N = 8$ innovation Gaussian vectors (`k.succ`) for an $M = 8$ BS array. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def benchmarkChannelMeasure : Measure (Fin 9 → Fin 8 → ℂ) :=
   Measure.pi fun _ : Fin 9 ↦ TauCeti.Probability.properComplexGaussianMeasure (0 : Fin 8 → ℂ) 1
 
@@ -1253,7 +1285,7 @@ theorem benchmarkChannelMeasure_def :
 
 /-- Product probability measure on $\mathbb{R}^8$ carrying $N = 8$ independent Beta-prime
 per-port SIRs $\beta'(M_{\mathrm{eff}}, 3)$ for the multiuser setup $M = 8, U = 4, L = 3$. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def benchmarkSirMeasure (scheme : PrecoderScheme) : Measure (Fin 8 → ℝ) :=
   Measure.pi fun _ : Fin 8 ↦
     TauCeti.Probability.betaPrimeMeasure (effectiveDim scheme 8 4 : ℝ) 3
@@ -1265,7 +1297,7 @@ theorem benchmarkSirMeasure_def (scheme : PrecoderScheme) :
         TauCeti.Probability.betaPrimeMeasure (effectiveDim scheme 8 4 : ℝ) 3 := rfl
 
 /-- Coordinate per-port SIR random variables on `Fin 8 → ℝ`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def benchmarkSirVec (k : Fin 8) (ω : Fin 8 → ℝ) : ℝ := ω k
 
 /-- Definitional unfolding of `benchmarkSirVec`. -/

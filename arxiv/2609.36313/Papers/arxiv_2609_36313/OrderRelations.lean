@@ -54,7 +54,7 @@ closure properties for binary relations.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_36313
 
@@ -67,6 +67,7 @@ section OrderRelations
 variable {M : Type*}
 
 /-- The bicomparability relation `x ∼_P y` of a binary relation `P`, holding iff `P x y ∧ P y x`. -/
+@[expose]
 def RelBicomparable (P : M → M → Prop) (x y : M) : Prop :=
   P x y ∧ P y x
 
@@ -100,11 +101,12 @@ theorem equivalence_relBicomparable (P : M → M → Prop) [IsPreorder M P] :
   trans h₁ h₂ := ⟨_root_.trans h₁.1 h₂.1, _root_.trans h₂.2 h₁.2⟩
 
 /-- `Setoid` of `P`-bicomparability for a preorder `P`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def relBicomparableSetoid (P : M → M → Prop) [IsPreorder M P] : Setoid M :=
   ⟨RelBicomparable P, equivalence_relBicomparable P⟩
 
 /-- The strict part `x <_P y` of a binary relation `P`, holding iff `P x y ∧ ¬ P y x`. -/
+@[expose]
 def RelStrictPart (P : M → M → Prop) (x y : M) : Prop :=
   P x y ∧ ¬ P y x
 
@@ -137,6 +139,7 @@ theorem relStrictPart_eq_self (R : M → M → Prop) [IsStrictOrder M R] :
 
 /-- The incomparability relation `x ∥_R y` of a binary relation `R`, holding iff
 `¬ (R x y ∨ R y x)`. -/
+@[expose]
 def RelIncomp (R : M → M → Prop) (x y : M) : Prop :=
   ¬ (R x y ∨ R y x)
 
@@ -189,6 +192,7 @@ theorem relIncomp_relStrictPart_iff_relBicomparable (P : M → M → Prop) [Std.
   · exact ((relIncomp_iff.mp hi).2 hyx).elim
 
 /-- The upper cone `{x : M | R a x}` of `a : M` with respect to `R`. -/
+@[expose]
 def upperCone (R : M → M → Prop) (a : M) : Set M :=
   {x | R a x}
 
@@ -201,6 +205,7 @@ theorem mem_upperCone_iff {R : M → M → Prop} {a x : M} :
     x ∈ upperCone R a ↔ R a x := Iff.rfl
 
 /-- The lower cone `{x : M | R x a}` of `a : M` with respect to `R`. -/
+@[expose]
 def lowerCone (R : M → M → Prop) (a : M) : Set M :=
   {x | R x a}
 
@@ -213,6 +218,7 @@ theorem mem_lowerCone_iff {R : M → M → Prop} {a x : M} :
     x ∈ lowerCone R a ↔ R x a := Iff.rfl
 
 /-- The incomparable set `{x : M | RelIncomp R x a}` of `a : M` with respect to `R`. -/
+@[expose]
 def incompSet (R : M → M → Prop) (a : M) : Set M :=
   {x | RelIncomp R x a}
 
@@ -268,6 +274,7 @@ variable {M : Type w}
 
 /-- Definability of a binary relation `R : M → M → Prop` over a parameter set `A : Set M`,
 defined as `A.Definable₂ L {p : M × M | R p.1 p.2}`. -/
+@[expose]
 def DefinableRel₂ (A : Set M) (L : Language.{u, v}) [L.Structure M] (R : M → M → Prop) : Prop :=
   A.Definable₂ L {p : M × M | R p.1 p.2}
 

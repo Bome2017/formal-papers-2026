@@ -20,7 +20,7 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 /-!
 # Odd-Characteristic Trace Mubent Sets and Symmetric Matrix Spread Sets
 
-Formalization of Example  and the quadratic spread-set equivalence in Section 2 of
+Formalization of the Section 2 Example and the quadratic spread-set equivalence in Section 2 of
 William M. Kantor's preprint *"MUBs from bent functions"* (`arXiv:2605.17594v1`), proved under
 standard Lean axioms:
 
@@ -63,7 +63,7 @@ standard Lean axioms:
 ## Source correspondence
 
 Corresponds to Section 2 of `arXiv:2605.17594v1`:
-* Example  (lines 551–554): `traceQuadFun`, `isBentModP_traceQuadFun`,
+* Section 2 Example (lines 551–554): `traceQuadFun`, `isBentModP_traceQuadFun`,
   `isMubentSetModP_range_traceQuadFun`, `odd_trace_example`, `isCompleteMUBSet_traceMUBCollection`.
 * Symmetric quadratic forms & spread sets (lines 557–566): `IsSpreadSet`, `oddQuadFun`,
   `isBentModP_oddQuadFun_iff`, `oddQuadFun_injective_on_isSymm`,
@@ -119,6 +119,7 @@ private lemma card_fiber_linear_add_const {p n : ℕ} [NeZero p]
 $n = [F : \mathbb{Z}/p\mathbb{Z}]$ with $\mathbb{Z}/p\mathbb{Z}$-basis
 $\alpha : \mathrm{Fin}\,n \to F$, the quadratic trace function associated with $a \in F$ is
 $v \mapsto \mathrm{Tr}_{F / \mathbb{Z}/p\mathbb{Z}}(a \cdot (\alpha^{-1}(v))^2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def traceQuadFun {p n : ℕ} {F : Type*} [Field F] [Algebra (ZMod p) F]
     (α : Module.Basis (Fin n) (ZMod p) F) (a : F) (v : Fin n → ZMod p) : ZMod p :=
   Algebra.trace (ZMod p) F (a * (α.equivFun.symm v) ^ 2)
@@ -250,6 +251,7 @@ theorem odd_trace_example {p : ℕ} [Fact p.Prime] (hp_odd : Odd p)
   main_bent Module.finrank_pos hζ (isMubentSetModP_range_traceQuadFun hp_odd α)
 
 /-- Standard computational basis $\{e_x \mid x \in F\}$ of `EuclideanSpace ℂ F`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fieldStdMUBBasis (F : Type*) [DecidableEq F] :
     Set (EuclideanSpace ℂ F) :=
   Set.range fun x : F ↦ EuclideanSpace.single x (1 : ℂ)
@@ -260,6 +262,7 @@ lemma fieldStdMUBBasis_def (F : Type*) [DecidableEq F] :
 
 /-- Intrinsic unnormalized finite-field trace-quadratic vector
 $e_{a, c} = \sum_{x \in F} \zeta^{\mathrm{Tr}(a x + c x^2)} e_x$ in `EuclideanSpace ℂ F`. -/
+@[nolint defsWithUnderscore]
 noncomputable def traceBentVec (p : ℕ) (F : Type*) [Field F] [Fintype F] [DecidableEq F]
     [Algebra (ZMod p) F] (ζ : ℂ) (a c : F) : EuclideanSpace ℂ F :=
   ∑ x : F, (ζ ^ (Algebra.trace (ZMod p) F (a * x + c * x ^ 2)).val) •
@@ -289,6 +292,7 @@ lemma traceBentVec_apply (p : ℕ) (F : Type*) [Field F] [Fintype F] [DecidableE
   · exact fun h ↦ (h (Finset.mem_univ x)).elim
 
 /-- Intrinsic finite-field trace-quadratic orthonormal basis indexed by $a \in F$ for $c \in F$. -/
+@[nolint defsWithUnderscore]
 noncomputable def traceBentBasis (p : ℕ) (F : Type*) [Field F] [Fintype F]
     [DecidableEq F] [Algebra (ZMod p) F] (ζ : ℂ) (c : F) : Set (EuclideanSpace ℂ F) :=
   Set.range fun a : F ↦
@@ -302,6 +306,7 @@ lemma traceBentBasis_def (p : ℕ) (F : Type*) [Field F] [Fintype F] [DecidableE
         (((Real.sqrt (Fintype.card F) : ℝ)⁻¹ : ℝ) : ℂ) • traceBentVec p F ζ a c := by rfl
 
 /-- Intrinsic finite-field MUB collection on `EuclideanSpace ℂ F`. -/
+@[nolint defsWithUnderscore]
 noncomputable def traceMUBCollection (p : ℕ) (F : Type*) [Field F] [Fintype F]
     [DecidableEq F] [Algebra (ZMod p) F] (ζ : ℂ) : Set (Set (EuclideanSpace ℂ F)) :=
   insert (fieldStdMUBBasis F) (Set.range (traceBentBasis p F ζ))
@@ -420,6 +425,7 @@ section QuadraticSpreadSets
 /-- A *spread set* of $n \times n$ matrices over a finite field $F$ is a set $S$ of cardinality
 $|F|^n$ such that every difference $M_1 - M_2$ of distinct elements $M_1, M_2 \in S$ has full
 rank $n$. -/
+@[nolint defsWithUnderscore]
 def IsSpreadSet (F : Type*) [Field F] [Fintype F] (n : ℕ)
     (S : Set (Matrix (Fin n) (Fin n) F)) : Prop :=
   S.ncard = Fintype.card F ^ n ∧ RankMetric.IsConstantRankDistDiffSet n S
@@ -460,6 +466,7 @@ theorem isSpreadSet_iff_det_ne_zero (F : Type*) [Field F] [Fintype F] (n : ℕ)
 
 /-- The quadratic function $v \mapsto \frac{1}{2} (v \cdot M v)$ on
 $\mathrm{Fin}\,n \to \mathbb{Z}/p\mathbb{Z}$ associated with an $n \times n$ matrix $M$. -/
+@[nolint defsWithUnderscore]
 def oddQuadFun {p n : ℕ} (M : Matrix (Fin n) (Fin n) (ZMod p))
     (v : Fin n → ZMod p) : ZMod p :=
   (2⁻¹ : ZMod p) * dotProduct v (M.mulVec v)

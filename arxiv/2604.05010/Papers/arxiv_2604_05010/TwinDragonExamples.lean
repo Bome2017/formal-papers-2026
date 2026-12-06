@@ -105,7 +105,7 @@ This module formalizes the remaining Section 2 benchmarks and rotational/reflect
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05010
 
@@ -415,6 +415,7 @@ theorem measureAspectRatio_twinDragon_of_presRotAvg_eq_zero {s : Fin 2 → ℂ}
     Real.sqrt_div zero_le_one, Real.sqrt_one]
 
 /-- Rotation family $s = (i, 1)$ of the Lévy C curve on `Fin 2`. -/
+@[expose]
 def levyCRot : Fin 2 → ℂ := ![Complex.I, 1]
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.levyCRot`. -/
 lemma levyCRot_def : levyCRot = ![Complex.I, 1] := rfl
@@ -427,6 +428,7 @@ theorem norm_levyCRot (k : Fin 2) : ‖levyCRot k‖ = 1 := by fin_cases k <;> s
 
 /-- Compact attractor of the Lévy C curve IFS with $a = (1 - i)/2$, $s = (i, 1)$, and
 $t = (-1, 1)$. -/
+@[expose]
 noncomputable def levyCAttractor : NonemptyCompacts ℂ :=
   ifsAttractor norm_twinDragonContraction_lt_one norm_levyCRot twinDragonDigits twinDragonPres
 
@@ -437,6 +439,7 @@ lemma levyCAttractor_def :
         twinDragonDigits twinDragonPres := rfl
 
 /-- Invariant self-similar probability measure of the Lévy C curve IFS. -/
+@[expose]
 noncomputable def levyCMeasure : Measure ℂ :=
   ifsSelfSimilarMeasure norm_twinDragonContraction_lt_one norm_levyCRot
     twinDragonDigits twinDragonPres
@@ -498,6 +501,7 @@ theorem measureAspectRatio_levyCMeasure_lt_twinDragonMeasure :
   exact one_div_lt_one_div_of_lt Real.goldenRatio_pos hφ_lt_s3
 
 /-- Rotation family $s = (-1, i)$ of the Heighway Dragon on `Fin 2`. -/
+@[expose]
 def heighwayRot : Fin 2 → ℂ := ![-1, Complex.I]
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.heighwayRot`. -/
 lemma heighwayRot_def : heighwayRot = ![-1, Complex.I] := rfl
@@ -510,6 +514,7 @@ theorem norm_heighwayRot (k : Fin 2) : ‖heighwayRot k‖ = 1 := by fin_cases k
 
 /-- Compact attractor of the Heighway Dragon IFS with $a = (1 - i)/2$, $s = (-1, i)$, and
 $t = (-1, 1)$. -/
+@[expose]
 noncomputable def heighwayAttractor : NonemptyCompacts ℂ :=
   ifsAttractor norm_twinDragonContraction_lt_one norm_heighwayRot twinDragonDigits twinDragonPres
 
@@ -520,6 +525,7 @@ lemma heighwayAttractor_def :
         twinDragonDigits twinDragonPres := rfl
 
 /-- Invariant self-similar probability measure of the Heighway Dragon IFS. -/
+@[expose]
 noncomputable def heighwayMeasure : Measure ℂ :=
   ifsSelfSimilarMeasure norm_twinDragonContraction_lt_one norm_heighwayRot
     twinDragonDigits twinDragonPres
@@ -568,6 +574,7 @@ open scoped Real ENNReal ComplexConjugate
 
 /-- Orientation-reversing flags `pres_k = false` of the Conjugate Parallelogram IFS
 $f_k(z) = a(\bar{z} \pm 1)$ on `Fin 2`. -/
+@[expose]
 def conjParallelogramPres : Fin 2 → Bool := fun _ ↦ false
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.conjParallelogramPres`. -/
 lemma conjParallelogramPres_def : conjParallelogramPres = fun _ ↦ false := rfl
@@ -577,6 +584,7 @@ lemma conjParallelogramPres_def : conjParallelogramPres = fun _ ↦ false := rfl
 
 /-- Compact attractor of the Conjugate Parallelogram IFS
 $f_{0,1}(z) = \frac{1 - i}{2}(\bar{z} \mp 1)$. -/
+@[expose]
 noncomputable def conjParallelogramAttractor : NonemptyCompacts ℂ :=
   ifsAttractor norm_twinDragonContraction_lt_one norm_twinDragonRot
     twinDragonDigits conjParallelogramPres
@@ -588,6 +596,7 @@ lemma conjParallelogramAttractor_def :
         twinDragonDigits conjParallelogramPres := rfl
 
 /-- Invariant self-similar probability measure of the Conjugate Parallelogram IFS. -/
+@[expose]
 noncomputable def conjParallelogramMeasure : Measure ℂ :=
   ifsSelfSimilarMeasure norm_twinDragonContraction_lt_one norm_twinDragonRot
     twinDragonDigits conjParallelogramPres

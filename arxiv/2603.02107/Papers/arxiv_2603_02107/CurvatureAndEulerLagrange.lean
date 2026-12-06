@@ -56,11 +56,10 @@ in $\mathbb{D}^2$ (`arXiv:2603.02107v1`), proved under standard Lean axioms:
 
 ## Source correspondence
 
-- `dualstationary.tex`: Section 2 (Proposition 2.1,
-  Eq. `\eqref{eqsplit}`).
+- `dualstationary.tex`: Section 2 (Proposition 2.1, Eq. (5)).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_02107
 
@@ -78,21 +77,25 @@ private noncomputable def realInlCLM2 : EuclideanSpace ℝ (Fin 2) →L[ℝ] Dua
   toFun u := mkDualVec u 0
   map_add' _ _ := by ext <;> simp
   map_smul' _ _ := by ext <;> simp
-  cont := continuous_pi fun i ↦ (TrivSqZeroExt.continuous_inl.comp
-    (PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 2 ↦ ℝ) i).continuous).add continuous_const
+  cont := continuous_pi fun i ↦ by
+    simp_rw [mkDualVec_apply, dualNum_def]
+    exact (TrivSqZeroExt.continuous_inl.comp
+      (PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 2 ↦ ℝ) i).continuous).add continuous_const
 
 private noncomputable def dualInrCLM2 : EuclideanSpace ℝ (Fin 2) →L[ℝ] DualPlane where
   toFun v := mkDualVec 0 v
   map_add' _ _ := by ext <;> simp
   map_smul' _ _ := by ext <;> simp
-  cont := continuous_pi fun i ↦ continuous_const.add (TrivSqZeroExt.continuous_inr.comp
-    (PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 2 ↦ ℝ) i).continuous)
+  cont := continuous_pi fun i ↦ by
+    simp_rw [mkDualVec_apply, dualNum_def]
+    exact continuous_const.add (TrivSqZeroExt.continuous_inr.comp
+      (PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 2 ↦ ℝ) i).continuous)
 
 @[simp] private theorem realInlCLM2_apply (u : EuclideanSpace ℝ (Fin 2)) :
-    realInlCLM2 u = mkDualVec u 0 := rfl
+    realInlCLM2 u = mkDualVec u 0 := by rfl
 
 @[simp] private theorem dualInrCLM2_apply (v : EuclideanSpace ℝ (Fin 2)) :
-    dualInrCLM2 v = mkDualVec 0 v := rfl
+    dualInrCLM2 v = mkDualVec 0 v := by rfl
 
 private theorem hasDerivAt_integral_Icc_compact_support {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] {a b : ℝ} (hab : a < b) {f : ℝ → E}
@@ -123,12 +126,14 @@ private theorem isSmoothAdmissibleVariationOn_pureDual {a b : ℝ} (hab : a < b)
     (hort : ∀ t ∈ Icc a b, ⟪derivWithin (fun s ↦ realPart (γ s)) (Icc a b) t,
       derivWithin ζ (Icc a b) t⟫_ℝ = 0) :
     IsSmoothAdmissibleVariationOn a b γ (fun ρ t ↦ γ t + (ρ : ℝ) • mkDualVec 0 (ζ t)) := by
+  rw [isSmoothAdmissibleVariationOn_iff]
   refine ⟨fun t _ ↦ by simp, 1, one_pos, ?_, fun ρ _ ↦ ⟨by simp [hζa], by simp [hζb], ?_⟩⟩
   · have hsnd : MapsTo Prod.snd (Ioo (-1 : ℝ) 1 ×ˢ Icc a b) (Icc a b) := fun _ hp ↦ hp.2
     exact (hγ.contDiffOn.comp contDiffOn_snd hsnd).add
       (contDiffOn_fst.smul ((dualInrCLM2.contDiff.comp_contDiffOn hζ).comp contDiffOn_snd hsnd))
   · have hsm : ContDiffOn ℝ ∞ (fun t ↦ γ t + ρ • mkDualVec 0 (ζ t)) (Icc a b) :=
       hγ.contDiffOn.add ((dualInrCLM2.contDiff.comp_contDiffOn hζ).const_smul ρ)
+    rw [isAdmissibleCurveOn_iff]
     refine ⟨hsm, fun t ht ↦ ?_, fun t ht ↦ ?_⟩
     · have hreal : (fun s ↦ realPart (γ s + ρ • mkDualVec 0 (ζ s))) = fun s ↦ realPart (γ s) := by
         ext s i; simp
@@ -364,11 +369,12 @@ private theorem exists_bump_pair_of_nonconstant_normal {a b : ℝ} (hab : a < b)
   let N := realUnitNormal a b ψ
   have hN_cont : ContinuousOn N (Icc a b) := (hψ.contDiffOn_realUnitNormal hab).continuousOn
   have hN_det : ⟪rot90 (N t₁), N t₂⟫_ℝ ≠ 0 := by
-    rw [show N t₁ = rot90 (realUnitTangent a b ψ t₁) from rfl, rot90_rot90, inner_neg_left]
+    rw [show N t₁ = rot90 (realUnitTangent a b ψ t₁) from realUnitNormal_def a b ψ t₁,
+      rot90_rot90, inner_neg_left]
     refine neg_ne_zero.mpr ?_
     have heq : ⟪realUnitTangent a b ψ t₁, N t₂⟫_ℝ = -⟪N t₁, realUnitTangent a b ψ t₂⟫_ℝ := by
-      rw [show N t₁ = rot90 (realUnitTangent a b ψ t₁) from rfl,
-        show N t₂ = rot90 (realUnitTangent a b ψ t₂) from rfl,
+      rw [show N t₁ = rot90 (realUnitTangent a b ψ t₁) from realUnitNormal_def a b ψ t₁,
+        show N t₂ = rot90 (realUnitTangent a b ψ t₂) from realUnitNormal_def a b ψ t₂,
         ← inner_rot90_rot90 (realUnitTangent a b ψ t₁) (rot90 (realUnitTangent a b ψ t₂)),
         rot90_rot90, inner_neg_right]
     rw [heq]; exact neg_ne_zero.mpr hdet0
@@ -720,7 +726,7 @@ theorem exists_admissible_lift_of_nonconstant_normal {a b : ℝ} (hab : a < b)
   have hθ₂ : ContDiffOn ℝ ∞ θ₂ (Icc a b) := hθ₀₂.div hspd0_sm fun t ht ↦ (hspd0_pos t ht).ne'
   let μ : ℝ → ℝ := normalDualSpeed a b γ
   have hμ_sm : ContDiffOn ℝ ∞ μ (Icc a b) := hγ.contDiffOn_normalDualSpeed hab
-  obtain ⟨δ, hδ, hΨsm, hΨprop⟩ := hΨ.2
+  obtain ⟨hΨ0, δ, hδ, hΨsm, hΨprop⟩ := (isSmoothRealVariationOn_iff _ _ _ _).mp hΨ
   let U : ℝ → ℝ → EuclideanSpace ℝ (Fin 2) :=
     fun ρ t ↦ rot90 (derivWithin (Ψ ρ) (Icc a b) t)
   let S := Ioo (-δ) δ ×ˢ Icc a b
@@ -743,7 +749,7 @@ theorem exists_admissible_lift_of_nonconstant_normal {a b : ℝ} (hab : a < b)
   let R : ℝ → EuclideanSpace ℝ (Fin 2) := fun ρ ↦ (ϕ b - ϕ a) - ∫ t in a..b, μ t • U ρ t
   have hU0 : ∀ t ∈ Icc a b, U 0 t = spd0 t • realUnitNormal a b ψ t := fun t ht ↦ by
     have hΨ'_0 : derivWithin (Ψ 0) (Icc a b) t = derivWithin ψ (Icc a b) t :=
-      derivWithin_congr (fun s hs ↦ hΨ.1 s hs) (hΨ.1 t ht)
+      derivWithin_congr (fun s hs ↦ hΨ0 s hs) (hΨ0 t ht)
     dsimp only [U, spd0]; rw [hΨ'_0, realUnitNormal_def, ← map_smul, realUnitTangent_def,
       smul_smul, mul_inv_cancel₀ (hspd0_pos t ht).ne', one_smul]
   have hv₁0 : v₁ 0 = ∫ t in a..b, θ₀₁ t • realUnitNormal a b ψ t := by
@@ -861,9 +867,10 @@ theorem exists_admissible_lift_of_nonconstant_normal {a b : ℝ} (hab : a < b)
     intro m
     exact contDiffOn_intervalIntegral_Ioo_prod_Icc hab hδ' m G (hG_sm.of_le (mod_cast le_top))
   let Γ : ℝ → ℝ → DualPlane := fun ρ t ↦ mkDualVec (Ψ ρ t) (Φ ρ t)
-  refine ⟨Γ, ⟨fun t ht ↦ ?_, δ', hδ', ?_, fun ρ hρ ↦ ⟨?_, ?_, ?_⟩⟩, fun ρ t ↦ by simp [Γ]⟩
+  refine ⟨Γ, (isSmoothAdmissibleVariationOn_iff _ _ _ _).mpr
+    ⟨fun t ht ↦ ?_, δ', hδ', ?_, fun ρ hρ ↦ ⟨?_, ?_, ?_⟩⟩, fun ρ t ↦ by simp [Γ]⟩
   · apply dualSpace_ext
-    · simp [Γ, hΨ.1 t ht]
+    · simp [Γ, hΨ0 t ht]
     · simp only [Γ, dualPart_mkDualVec, Φ]
       have hG0 : ∀ s, G 0 s = μ s • U 0 s := fun s ↦ by simp [G, hc₁0, hc₂0]
       have hcon : (∫ s in a..t, G 0 s) = ∫ s in a..t, derivWithin ϕ (Icc a b) s :=
@@ -886,13 +893,7 @@ theorem exists_admissible_lift_of_nonconstant_normal {a b : ℝ} (hab : a < b)
         change dualPart (γ a) + (dualPart (γ t) - dualPart (γ a)) = dualPart (γ t); abel
   · refine ((realInlCLM2.contDiff.comp_contDiffOn (hΨsm.mono hS'_sub)).add
       (dualInrCLM2.contDiff.comp_contDiffOn hΦ_sm)).congr fun p _ ↦ ?_
-    ext i
-    · change TrivSqZeroExt.fst (Γ p.1 p.2 i) =
-        TrivSqZeroExt.fst (realInlCLM2 (Ψ p.1 p.2) i + dualInrCLM2 (Φ p.1 p.2) i)
-      simp [Γ]
-    · change TrivSqZeroExt.snd (Γ p.1 p.2 i) =
-        TrivSqZeroExt.snd (realInlCLM2 (Ψ p.1 p.2) i + dualInrCLM2 (Φ p.1 p.2) i)
-      simp [Γ]
+    apply dualSpace_ext <;> simp [Γ, Function.uncurry]
   · apply dualSpace_ext
     · simp [Γ, (hΨprop ρ (hsub' hρ)).1]
     · simp [Γ, Φ, ϕ]
@@ -934,13 +935,8 @@ theorem exists_admissible_lift_of_nonconstant_normal {a b : ℝ} (hab : a < b)
         (dualInrCLM2.contDiff.comp_contDiffOn
           (hΦ_sm.comp (contDiffOn_const.prodMk contDiffOn_id) fun t ht ↦ ⟨hρ, ht⟩))).congr
         fun t _ ↦ ?_
-      ext i
-      · change TrivSqZeroExt.fst (Γ ρ t i) =
-          TrivSqZeroExt.fst (realInlCLM2 (Ψ ρ t) i + dualInrCLM2 (Φ ρ t) i)
-        simp [Γ]
-      · change TrivSqZeroExt.snd (Γ ρ t i) =
-          TrivSqZeroExt.snd (realInlCLM2 (Ψ ρ t) i + dualInrCLM2 (Φ ρ t) i)
-        simp [Γ]
+      apply dualSpace_ext <;> simp [Γ]
+    rw [isAdmissibleCurveOn_iff]
     refine ⟨hΓρ_sm, fun t ht ↦ ?_, fun t ht ↦ ?_⟩
     · have hr : (fun s ↦ realPart (Γ ρ s)) = Ψ ρ := funext fun s ↦ by simp [Γ]
       rw [hr]; exact hΨρ_reg.derivWithin_ne_zero ht
@@ -981,7 +977,7 @@ private theorem realCurvature_eq_zero_and_normal_const_of_ortho {a b : ℝ} (hab
     intro t ht
     have hort : ⟪N₀, realUnitTangent a b ψ t⟫_ℝ = 0 := hconst t₀ ht₀ t ht
     have hexp := orthonormal_pair_rot90 hT₀ (realUnitTangent a b ψ t)
-    rw [show rot90 T₀ = N₀ from rfl, hort, zero_smul, add_zero] at hexp
+    rw [← realUnitNormal_def a b ψ t₀, hort, zero_smul, add_zero] at hexp
     have hnorm : ‖realUnitTangent a b ψ t‖ = 1 :=
       hψ.norm_realUnitTangent (Ioo_subset_Icc_self ht)
     have hc : |⟪T₀, realUnitTangent a b ψ t⟫_ℝ| = 1 := by
@@ -1040,7 +1036,8 @@ private theorem realCurvature_eq_zero_and_normal_const_of_ortho {a b : ℝ} (hab
       closure_mono hsub_s (himg (mem_image_of_mem _ (by rw [closure_Ioo hab.ne]; exact ht)))
     rwa [closure_singleton, mem_singleton_iff] at hmem
   have hN_eq : ∀ t ∈ Icc a b, realUnitNormal a b ψ t = N₀ := fun t ht ↦ by
-    change rot90 (realUnitTangent a b ψ t) = rot90 T₀; rw [hT_eq t ht]
+    dsimp only [N₀]
+    rw [realUnitNormal_def, realUnitNormal_def, hT_eq t ht]
   refine ⟨fun t ht ↦ ?_, N₀, hN₀, hN_eq⟩
   rw [realSignedCurvature_def]
   have hT_deriv : derivWithin (realUnitTangent a b ψ) (Icc a b) t = 0 := by
@@ -1088,14 +1085,16 @@ theorem isDualAlphaCatenaryOn_iff_split_of_ne_zero {u : DualPlane} {α a b : ℝ
   let ψ := fun s ↦ realPart (γ s)
   constructor
   · intro hcat
+    obtain ⟨_, _, hcat_var⟩ := (isDualAlphaCatenaryOn_iff _ _ _ _ _).mp hcat
     refine ⟨?_, fun Γ hΓ ↦ ?_⟩
     · by_cases hnonconst : ∃ t₁ ∈ Ioo a b, ∃ t₂ ∈ Ioo a b,
           ⟪realUnitNormal a b ψ t₁, realUnitTangent a b ψ t₂⟫_ℝ ≠ 0
-      · refine ⟨hγ.isRealRegularCurveOn_realPart, hpos, fun Ψ hΨ ↦ ?_⟩
+      · rw [isRealAlphaCatenaryOn_iff]
+        refine ⟨hγ.isRealRegularCurveOn_realPart, hpos, fun Ψ hΨ ↦ ?_⟩
         obtain ⟨Γ, hΓ, hΓ_real⟩ :=
           exists_admissible_lift_of_nonconstant_normal hab hγ hnonconst hΨ
         obtain ⟨δ₀, hδ₀, _, hprop₀, hmem₀⟩ := hΓ.exists_mem_openHalfPlane hab hpos
-        have hd := hcat.2.2 Γ hΓ
+        have hd := hcat_var Γ hΓ
         have hfst := (TrivSqZeroExt.fstCLM ℝ ℝ).hasFDerivAt.comp_hasDerivAt 0 hd
         refine hfst.congr_of_eventuallyEq ?_
         filter_upwards [isOpen_Ioo.mem_nhds (⟨neg_lt_zero.mpr hδ₀, hδ₀⟩ : (0 : ℝ) ∈ Ioo (-δ₀) δ₀)]
@@ -1133,7 +1132,7 @@ theorem isDualAlphaCatenaryOn_iff_split_of_ne_zero {u : DualPlane} {α a b : ℝ
             rw [hftc]; simp [B]
           obtain ⟨hΓ_adm, hΓ_deriv, _⟩ :=
             isSmoothAdmissibleVariationOn_pureDual_integral hab hγ hβ_sm hzero
-          have hd_0 := hcat.2.2 _ hΓ_adm
+          have hd_0 := hcat_var _ hΓ_adm
           have hd_var := hasDerivAt_dualAlphaEnergy_variation (α := α) hab hu hγ hpos hΓ_adm
           have heq_0 := hd_var.unique hd_0
           have hsnd := congrArg TrivSqZeroExt.snd heq_0
@@ -1201,12 +1200,17 @@ theorem isDualAlphaCatenaryOn_iff_split_of_ne_zero {u : DualPlane} {α a b : ℝ
                   hN_sm.continuousOn)
             have hpot_sm := continuousOn_dualRpow_curve
               (continuousOn_dualInner continuousOn_const hγ.contDiffOn.continuousOn)
-              (fun t ht ↦ by rw [fst_dualInner, real_inner_comm]; exact hpos t ht) α
+              (fun t ht ↦ by
+                rw [fst_dualInner, real_inner_comm]
+                exact (mem_openHalfPlane_iff _ _).mp (hpos t ht)) α
             have hinv_sm : ContinuousOn (fun t ↦ (dualInner (γ t) u)⁻¹) (Icc a b) := by
               refine (continuousOn_dualRpow_curve
                 (continuousOn_dualInner hγ.contDiffOn.continuousOn continuousOn_const)
-                (fun t ht ↦ by rw [fst_dualInner]; exact hpos t ht) (-1)).congr fun t ht ↦ ?_
-              exact (dualRpow_neg_one (by rw [fst_dualInner]; exact hpos t ht)).symm
+                (fun t ht ↦ by
+                  rw [fst_dualInner]; exact (mem_openHalfPlane_iff _ _).mp (hpos t ht))
+                (-1)).congr fun t ht ↦ ?_
+              exact (dualRpow_neg_one
+                (by rw [fst_dualInner]; exact (mem_openHalfPlane_iff _ _).mp (hpos t ht))).symm
             have hζ_cont0 : ContinuousOn ζ (Icc a b) := by
               have hc : ContinuousOn (fun t ↦ B t • N₀) (Icc a b) :=
                 ((continuous_id.sub continuous_const).mul
@@ -1246,10 +1250,12 @@ theorem isDualAlphaCatenaryOn_iff_split_of_ne_zero {u : DualPlane} {α a b : ℝ
             have h2 : ContinuousOn (fun t ↦ ⟪realPart u, ψ t⟫_ℝ ^ α) (Icc a b) :=
               (continuousOn_const.inner
                 hγ.isRealRegularCurveOn_realPart.contDiffOn.continuousOn).rpow_const
-                  fun t ht ↦ Or.inl (by rw [real_inner_comm]; exact (hpos t ht).ne')
+                  fun t ht ↦ Or.inl (by
+                    rw [real_inner_comm]
+                    exact ((mem_openHalfPlane_iff _ _).mp (hpos t ht)).ne')
             have h3 : ContinuousOn (fun t ↦ (⟪ψ t, realPart u⟫_ℝ)⁻¹) (Icc a b) :=
               (hγ.isRealRegularCurveOn_realPart.contDiffOn.continuousOn.inner
-                continuousOn_const).inv₀ fun t ht ↦ (hpos t ht).ne'
+                continuousOn_const).inv₀ fun t ht ↦ ((mem_openHalfPlane_iff _ _).mp (hpos t ht)).ne'
             have hB_cont : ContinuousOn B (Icc a b) :=
               ((continuous_id.sub continuous_const).mul
                 (continuous_const.sub continuous_id)).continuousOn
@@ -1263,9 +1269,10 @@ theorem isDualAlphaCatenaryOn_iff_split_of_ne_zero {u : DualPlane} {α a b : ℝ
           have hspd_pos : ∀ t ∈ Icc a b, 0 < ‖derivWithin ψ (Icc a b) t‖ := fun t ht ↦
             hγ.isRealRegularCurveOn_realPart.norm_derivWithin_pos ht
           have hpow_pos : ∀ t ∈ Icc a b, 0 < ⟪realPart u, ψ t⟫_ℝ ^ α := fun t ht ↦
-            Real.rpow_pos_of_pos (by rw [real_inner_comm]; exact hpos t ht) α
+            Real.rpow_pos_of_pos
+              (by rw [real_inner_comm]; exact (mem_openHalfPlane_iff _ _).mp (hpos t ht)) α
           have hinv_pos : ∀ t ∈ Icc a b, 0 < (⟪ψ t, realPart u⟫_ℝ)⁻¹ := fun t ht ↦
-            inv_pos.mpr (hpos t ht)
+            inv_pos.mpr ((mem_openHalfPlane_iff _ _).mp (hpos t ht))
           rcases lt_or_gt_of_ne (mul_ne_zero hα hN₀u) with hneg | hpos_c
           · have hF_neg_int : 0 < ∫ t in a..b, (-F t) :=
               intervalIntegral.integral_pos hab hF_cont.neg (fun t ht ↦ by
@@ -1306,13 +1313,15 @@ theorem isDualAlphaCatenaryOn_iff_split_of_ne_zero {u : DualPlane} {α a b : ℝ
                   dsimp only [F]
                   exact mul_pos (mul_pos (mul_pos h1 h2) (mul_pos hpos_c h3)) hB_tm⟩
             rw [hsnd_eq] at hF_pos_int; exact lt_irrefl 0 hF_pos_int
-    · exact ((TrivSqZeroExt.sndCLM ℝ ℝ).hasFDerivAt.comp_hasDerivAt 0 (hcat.2.2 Γ hΓ)).congr_deriv
+    · exact ((TrivSqZeroExt.sndCLM ℝ ℝ).hasFDerivAt.comp_hasDerivAt 0 (hcat_var Γ hΓ)).congr_deriv
         (by simp)
   · rintro ⟨hreal, hdual⟩
+    rw [isDualAlphaCatenaryOn_iff]
     refine ⟨hγ, hpos, fun Γ hΓ ↦ ?_⟩
     obtain ⟨δ₀, hδ₀, _, hprop₀, hmem₀⟩ := hΓ.exists_mem_openHalfPlane hab hpos
     have hfst : HasDerivAt (fun ρ ↦ (dualAlphaEnergy u α a b (Γ ρ)).fst) 0 0 := by
-      have hdr := hreal.2.2 (fun ρ t ↦ realPart (Γ ρ t)) hΓ.isSmoothRealVariationOn_realPart
+      have hdr := ((isRealAlphaCatenaryOn_iff _ _ _ _ _).mp hreal).2.2
+        (fun ρ t ↦ realPart (Γ ρ t)) hΓ.isSmoothRealVariationOn_realPart
       refine hdr.congr_of_eventuallyEq ?_
       filter_upwards [isOpen_Ioo.mem_nhds (⟨neg_lt_zero.mpr hδ₀, hδ₀⟩ : (0 : ℝ) ∈ Ioo (-δ₀) δ₀)]
         with ρ hρ
@@ -1330,8 +1339,9 @@ $\mathbf{u}$ is a real $\alpha$-catenary on $[a, b]$ in direction $\mathrm{Re}(\
 theorem IsDualAlphaCatenaryOn.isRealAlphaCatenaryOn {u : DualPlane} {α a b : ℝ} (hab : a < b)
     (hα : α ≠ 0) (hu : IsUnitDualVec u) {γ : ℝ → DualPlane}
     (hcat : IsDualAlphaCatenaryOn u α a b γ) :
-    IsRealAlphaCatenaryOn (realPart u) α a b (fun t ↦ realPart (γ t)) :=
-  ((isDualAlphaCatenaryOn_iff_split_of_ne_zero hab hα hu hcat.1 hcat.2.1).mp hcat).1
+    IsRealAlphaCatenaryOn (realPart u) α a b (fun t ↦ realPart (γ t)) := by
+  obtain ⟨hγ, hpos, _⟩ := (isDualAlphaCatenaryOn_iff _ _ _ _ _).mp hcat
+  exact ((isDualAlphaCatenaryOn_iff_split_of_ne_zero hab hα hu hγ hpos).mp hcat).1
 
 end AdmissibleLifting
 

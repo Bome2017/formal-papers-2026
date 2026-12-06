@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joe Fox, Thomas Garrity, "The Natural
    Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal
-   Symmetry from Young Conjugation", arXiv:2606.28014 (v1), https://arxiv.org/abs/2606.28014.
+   Symmetry from Young Conjugation", arXiv:2606.28014 (v2), https://arxiv.org/abs/2606.28014.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,8 +22,9 @@ import Mathlib.Topology.Algebra.Ring.Real
 
 Formalization of Section 2.1 and Theorems 5.4, 6.5, 9.4, and 10.3 of Joe Fox and Thomas Garrity,
 *The Natural Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An
-Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v1`, `Fox-tree_structure.tex`, lines
-87–135, 535–540, 703–708, 1743–1748, and 1886–1891), proved under standard Lean axioms.
+Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v2`,
+`Garrity-Fox_Tree_Structure.tex`, lines 87–135, 535–539, 703–707, 1746–1750, and 1889–1893),
+proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,14 +50,15 @@ Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v1`, `Fox-tree_struc
 
 ## Formalization notes
 
-- `Fox-tree_structure.tex`, lines 125–127: the inverse-limit shift is printed as the left-shift
-  $(y_0, y_1, y_2, \ldots) \mapsto (y_1, y_2, \ldots)$ on sequences satisfying $S(y_{n+1}) = y_n$,
-  which is the inverse shift $T^{-1}$ and violates $\psi \circ T = S \circ \psi$. The repaired
-  right-shift $(y_0, y_1, \ldots) \mapsto (S(y_0), y_0, y_1, \ldots)$ is implemented in
-  `inverseLimitShift`, with a counterexample to the printed formula in
+- `Garrity-Fox_Tree_Structure.tex`, lines 125–127: the inverse-limit shift is printed as the
+  left-shift $(y_0, y_1, y_2, \ldots) \mapsto (y_1, y_2, \ldots)$ on sequences satisfying
+  $S(y_{n+1}) = y_n$, which is the inverse shift $T^{-1}$ and violates
+  $\psi \circ T = S \circ \psi$. The repaired right-shift
+  $(y_0, y_1, \ldots) \mapsto (S(y_0), y_0, y_1, \ldots)$ is implemented in `inverseLimitShift`,
+  with a counterexample to the printed formula in
   `inverseLimit_leftShift_sourceFormula_counterexample`.
-- `Fox-tree_structure.tex`, lines 703, 1743, and 1886: the theorem statements print $\tilde{T}, T$
-  (or $\tilde{G}, T$) by typographical carry-over from Theorem 5.4 instead of
+- `Garrity-Fox_Tree_Structure.tex`, lines 703, 1746, and 1889: the theorem statements print
+  $\tilde{T}, T$ (or $\tilde{G}, T$) by typographical carry-over from Theorem 5.4 instead of
   $(\tilde{T}^A, T^A)$, $(\tilde{G}, G)$, and $(\tilde{G}^A, G^A)$ respectively.
 -/
 
@@ -209,7 +211,7 @@ theorem comap_toInverseLimit {X Y : Type*} {mX : MeasurableSpace X} {mY : Measur
     MeasurableSpace.comap (toInverseLimit h) (inverseLimitMeasurableSpace mY S) = mX :=
   MeasureTheory.comap_toInverseLimit h
 
-/-- Counterexample to the printed shift direction (Section 2.1, `Fox-tree_structure.tex`,
+/-- Counterexample to the printed shift direction (Section 2.1, `Garrity-Fox_Tree_Structure.tex`,
 lines 125–127): on $Y = \mathbb{R}$ with $S(y) = 2y$, the sequence $y_n = (1/2)^n$ satisfies
 $S(y_{n+1}) = y_n$, yet the printed left-shift $T_{\mathrm{src}}(y)_n = y_{n+1}$ gives
 $\psi(T_{\mathrm{src}}(y)) = 1/2 \ne 2 = S(\psi(y))$. -/
@@ -224,7 +226,7 @@ theorem inverseLimit_leftShift_sourceFormula_counterexample :
   ring
 
 /-- Pushforward formulation of the natural-extension $\sigma$-algebra generation condition
-(Section 2.1, condition 2, `Fox-tree_structure.tex:103`):
+(Section 2.1, condition 2, `Garrity-Fox_Tree_Structure.tex:103`):
 $\mathcal{F} = \bigvee_{k \ge 0} T^{(k)}(\psi^{-1}(\mathcal{G}))$, proved from
 `h.generateFrom_cylinders` and `MeasurableSpace.map` along the equivalence $T^k$. -/
 theorem isNaturalExtension_sigma_eq_map {X Y : Type*} {mX : MeasurableSpace X}
@@ -255,8 +257,8 @@ theorem isNaturalExtension_sigma_eq_map {X Y : Type*} {mX : MeasurableSpace X}
     hmap Tk, MeasurableSpace.comap_comp]
 
 /-- Measure-preserving natural extension axioms (Section 2.1, Rohlin Theorem 5.3.1 /
-Dajani–Kalle §5.3, `Fox-tree_structure.tex:120`): a measurable natural extension `(X, T, ψ)` of
-`(Y, S)` equipped with measures `μX` and `μY` such that `T` preserves `μX` and `ψ` pushes `μX`
+Dajani–Kalle §5.3, `Garrity-Fox_Tree_Structure.tex:120`): a measurable natural extension `(X, T, ψ)`
+of `(Y, S)` equipped with measures `μX` and `μY` such that `T` preserves `μX` and `ψ` pushes `μX`
 forward to `μY`. Recalled from `MeasureTheory.IsMeasurePreservingNaturalExtension`. -/
 abbrev IsMeasurePreservingNaturalExtension {X Y : Type*} {mX : MeasurableSpace X}
     {mY : MeasurableSpace Y} (μX : MeasureTheory.Measure X) (μY : MeasureTheory.Measure Y)
@@ -281,9 +283,9 @@ theorem measurePreserving_proj_iterate_symm {X Y : Type*} {mX : MeasurableSpace 
     @MeasureTheory.MeasurePreserving X Y mX mY (fun x ↦ ψ ((T.symm)^[k] x)) μX μY :=
   MeasureTheory.IsMeasurePreservingNaturalExtension.measurePreserving_proj_iterate_symm h k
 
-/-- Factor ergodicity (Rohlin Theorem 5.3.1 / Dajani–Kalle §5.3, `Fox-tree_structure.tex:120`):
-if `T` is ergodic with respect to `μX` and `S` is measurable, then `S` is ergodic with respect
-to `μY`. -/
+/-- Factor ergodicity (Rohlin Theorem 5.3.1 / Dajani–Kalle §5.3,
+`Garrity-Fox_Tree_Structure.tex:120`): if `T` is ergodic with respect to `μX` and `S` is
+measurable, then `S` is ergodic with respect to `μY`. -/
 theorem ergodic_factor {X Y : Type*} {mX : MeasurableSpace X} {mY : MeasurableSpace Y}
     {μX : MeasureTheory.Measure X} {μY : MeasureTheory.Measure Y}
     {T : X ≃ X} {S : Y → Y} {ψ : X → Y}
@@ -293,8 +295,8 @@ theorem ergodic_factor {X Y : Type*} {mX : MeasurableSpace X} {mY : MeasurableSp
   MeasureTheory.IsMeasurePreservingNaturalExtension.ergodic_factor h hT hS
 
 /-- Ergodicity lifting for finite-measure natural extensions (Rohlin Theorem 5.3.1 /
-Dajani–Kalle §5.3, `Fox-tree_structure.tex:120`): when `μX` is a finite measure, ergodicity of
-the factor `(Y, μY, S)` implies ergodicity of `(X, μX, T)`. -/
+Dajani–Kalle §5.3, `Garrity-Fox_Tree_Structure.tex:120`): when `μX` is a finite measure, ergodicity
+of the factor `(Y, μY, S)` implies ergodicity of `(X, μX, T)`. -/
 theorem ergodic_of_factor {X Y : Type*} {mX : MeasurableSpace X} {mY : MeasurableSpace Y}
     {μX : MeasureTheory.Measure X} {μY : MeasureTheory.Measure Y}
     {T : X ≃ X} {S : Y → Y} {ψ : X → Y}
@@ -304,7 +306,7 @@ theorem ergodic_of_factor {X Y : Type*} {mX : MeasurableSpace X} {mY : Measurabl
   MeasureTheory.IsMeasurePreservingNaturalExtension.ergodic_of_factor h hS
 
 /-- Ergodicity equivalence for finite-measure natural extensions (Rohlin Theorem 5.3.1 /
-Dajani–Kalle §5.3, `Fox-tree_structure.tex:120`): when `μX` is a finite measure and `S` is
+Dajani–Kalle §5.3, `Garrity-Fox_Tree_Structure.tex:120`): when `μX` is a finite measure and `S` is
 measurable, `T` is ergodic with respect to `μX` if and only if `S` is ergodic with respect to
 `μY`. -/
 theorem ergodic_iff {X Y : Type*} {mX : MeasurableSpace X} {mY : MeasurableSpace Y}
@@ -760,6 +762,10 @@ section CylinderSigmaAlgebrasAndMainTheorems
   MeasurableSpace.generateFrom
     {s | ∃ (n : ℕ) (w : Fin (n + 1) → Fin 2), s = Subtype.val ⁻¹' triCylinder m n w}
 
+theorem triCylinderSigma_def (m : ℕ) [NeZero m] :
+    triCylinderSigma m = MeasurableSpace.generateFrom
+      {s | ∃ (n : ℕ) (w : Fin (n + 1) → Fin 2), s = Subtype.val ⁻¹' triCylinder m n w} := (rfl)
+
 /-- Homogeneous two-sided cylinder $\sigma$-algebra on `extTriBiDomain m N`. -/
 @[instance_reducible] def extTriCylinderSigma (m : ℕ) [NeZero m] (N : ℝ) :
     MeasurableSpace (extTriBiDomain m N) :=
@@ -767,7 +773,12 @@ section CylinderSigmaAlgebrasAndMainTheorems
     (Set.range fun p : List (Fin 2) × List (Fin 2) ↦
       Subtype.val ⁻¹' extTriCylinder m N p.1 p.2)
 
-/-- Theorem 5.4 (`homog natural exension`, `Fox-tree_structure.tex`, lines 535–540):
+theorem extTriCylinderSigma_def (m : ℕ) [NeZero m] (N : ℝ) :
+    extTriCylinderSigma m N = MeasurableSpace.generateFrom
+      (Set.range fun p : List (Fin 2) × List (Fin 2) ↦
+        Subtype.val ⁻¹' extTriCylinder m N p.1 p.2) := (rfl)
+
+/-- Theorem 5.4 (`homog natural exension`, `Garrity-Fox_Tree_Structure.tex`, lines 535–539):
 the homogeneous extended map $\tilde{T}$ on `extTriBiDomain m N` is the natural extension of the
 homogeneous triangle map $T$ on `triDomain m`. -/
 theorem homog_natural_extension (m : ℕ) [NeZero m] {N : ℝ} (hN : 0 < N) :
@@ -880,8 +891,8 @@ theorem affineTriCylinderSigma_def (m : ℕ) [NeZero m] (N : ℝ) :
       (Set.range fun p : List (Fin 2) × List (Fin 2) ↦
         Subtype.val ⁻¹' affineTriCylinder m N p.1 p.2) := (rfl)
 
-/-- Theorem 6.5 (`Fox-tree_structure.tex`, lines 703–708): the affine extended map $\tilde{T}^A$ on
-`affineTriBiDomain m N` is the natural extension of the affine base map $T^A$ on
+/-- Theorem 6.5 (`Garrity-Fox_Tree_Structure.tex`, lines 703–707): the affine extended map
+$\tilde{T}^A$ on `affineTriBiDomain m N` is the natural extension of the affine base map $T^A$ on
 `affineBaseTriFwdDomain m`. -/
 theorem affine_natural_extension (m : ℕ) [NeZero m] {N : ℝ} (hN : 0 < N) :
     IsNaturalExtension (affineTriCylinderSigma m N) (affineBaseTriCylinderSigma m)
@@ -976,15 +987,24 @@ def extFastBiDomainProj (m : ℕ) [NeZero m] (N : ℝ) (p : extFastBiDomain m N)
   MeasurableSpace.generateFrom
     (Set.range fun fwd : List ℕ ↦ Subtype.val ⁻¹' fastTriCylinder m fwd)
 
+theorem fastTriCylinderSigma_def (m : ℕ) [NeZero m] :
+    fastTriCylinderSigma m = MeasurableSpace.generateFrom
+      (Set.range fun fwd : List ℕ ↦ Subtype.val ⁻¹' fastTriCylinder m fwd) := (rfl)
+
 /-- Homogeneous two-sided fast cylinder $\sigma$-algebra on `extFastBiDomain m N`. -/
 @[instance_reducible] def extFastCylinderSigma (m : ℕ) [NeZero m] (N : ℝ) :
     MeasurableSpace (extFastBiDomain m N) :=
   MeasurableSpace.generateFrom
     (Set.range fun p : List ℕ × List ℕ ↦ Subtype.val ⁻¹' extFastCylinder m N p.1 p.2)
 
-/-- Theorem 9.4 (`Fox-tree_structure.tex`, lines 1743–1748): the homogeneous extended fast map
-$\tilde{G}$ on `extFastBiDomain m N` is the natural extension of the homogeneous fast map $G$ on
-`fastTriFwdDomain m`. -/
+theorem extFastCylinderSigma_def (m : ℕ) [NeZero m] (N : ℝ) :
+    extFastCylinderSigma m N = MeasurableSpace.generateFrom
+      (Set.range fun p : List ℕ × List ℕ ↦ Subtype.val ⁻¹' extFastCylinder m N p.1 p.2) :=
+  (rfl)
+
+/-- Theorem 9.4 (`Garrity-Fox_Tree_Structure.tex`, lines 1746–1750): the homogeneous extended fast
+map $\tilde{G}$ on `extFastBiDomain m N` is the natural extension of the homogeneous fast map $G$
+on `fastTriFwdDomain m`. -/
 theorem fast_homog_natural_extension (m : ℕ) [NeZero m] {N : ℝ} (hN : 0 < N) :
     IsNaturalExtension (extFastCylinderSigma m N) (fastTriCylinderSigma m)
       (extFastBiDomainEquiv m N) (fastTriDomainMap m) (extFastBiDomainProj m N) := by
@@ -1080,9 +1100,9 @@ theorem affineFastCylinderSigma_def (m : ℕ) [NeZero m] (N : ℝ) :
       (Set.range fun p : List ℕ × List ℕ ↦ Subtype.val ⁻¹' affineFastCylinder m N p.1 p.2) :=
   (rfl)
 
-/-- Theorem 10.3 (`Fox-tree_structure.tex`, lines 1886–1891): the affine extended fast map
-$\tilde{G}^A$ on `affineFastBiDomain m N` is the natural extension of the affine fast map $G^A$ on
-`affineBaseFastFwdDomain m`. -/
+/-- Theorem 10.3 (`Garrity-Fox_Tree_Structure.tex`, lines 1889–1893): the affine extended fast
+map $\tilde{G}^A$ on `affineFastBiDomain m N` is the natural extension of the affine fast map
+$G^A$ on `affineBaseFastFwdDomain m`. -/
 theorem fast_affine_natural_extension (m : ℕ) [NeZero m] {N : ℝ} (hN : 0 < N) :
     IsNaturalExtension (affineFastCylinderSigma m N) (affineBaseFastCylinderSigma m)
       (affineFastBiDomainEquiv m N) (affineBaseFastDomainMap m) (affineFastBiDomainProj m N) := by
@@ -1232,5 +1252,14 @@ theorem measurable_affineYoungConjBiDomainEquiv (m : ℕ) [NeZero m] (N : ℝ) :
   rw [heq]; exact MeasurableSpace.measurableSet_generateFrom ⟨(bwd, fwd), rfl⟩
 
 end YoungSymmetryOnBiDomains
+
+attribute [nolint defsWithUnderscore]
+  IsNaturalExtension IsMeasurePreservingNaturalExtension InverseLimit inverseLimitCoord
+  inverseLimitProj inverseLimitShift inverseLimitMeasurableSpace toInverseLimit triDomainMap
+  extTriBiDomainProj affineBaseTriFwdDomain affineBaseTriDomainMap affineBaseTriCylinder
+  affineTriBiDomainProj fastTriDomainMap extFastBiDomainProj affineBaseFastDomainMap
+  affineFastBiDomainProj triCylinderSigma extTriCylinderSigma affineBaseTriCylinderSigma
+  affineTriCylinderSigma fastTriCylinderSigma extFastCylinderSigma affineBaseFastCylinderSigma
+  affineFastCylinderSigma youngConjBiDomainEquiv affineYoungConjBiDomainEquiv
 
 end Papers.arxiv_2606_28014

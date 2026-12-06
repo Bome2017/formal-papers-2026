@@ -36,7 +36,7 @@ both the small-`γ` and finite-action regimes under standard Lean axioms.
 * `singleLoopAlpha`, `singleLoop_theta_norm_sq_step`, `lemma_theta_recursion_1`,
   `lemma_theta_recursion_1_iSup`, `lemma_everything_bdd_if_KL_bdd_part3`:
   critic norm recursion and uniform critic boundedness
-  (`\label{lemma:everyhing_bdd_if_KL_bdd}` Part 3).
+  (Lemma B.6 Part 3).
 * `cor_finite_action_space_uniform`, `cor_finite_action_space`:
   stability for finite action spaces.
 * `singleLoop_log_recursion`:
@@ -91,7 +91,7 @@ section SingleLoopAlgorithm
 
 variable {S A : Type*} [MeasurableSpace S] [MeasurableSpace A] {N : ℕ}
 
-/-- One iteration of Single-Loop Actor-Critic (`\label{algo:single_loop_ac}`, `L272-283`):
+/-- One iteration of Single-Loop Actor-Critic (Algorithm 1, `L272-283`):
 updates the critic parameter by one TD semi-gradient step `θ' = θ - h g(θ, π)` and updates the
 actor policy via exact mirror descent `π' = mdNextPolicy φ hφ τ lam θ' π`. -/
 noncomputable def singleLoopStep (P : Kernel (S × A) S)
@@ -336,7 +336,7 @@ theorem singleLoop_theta_norm_sq_step (P : Kernel (S × A) S) [IsMarkovKernel P]
         (3 * h ^ 2 * τ ^ 2 * γ ^ 2 + 2 * h * τ ^ 2 * γ ^ 2 / gammaConst γ φ β) * M ^ 2 +
         ‖c‖ ^ 2 * (3 * h ^ 2 + 2 * h / gammaConst γ φ β) by ring]
 
-/-- Critic norm recursion (`\label{lemma:theta_recursion_1}`, `L309-319`, `L772-809`) stated for
+/-- Critic norm recursion (Lemma 3.1, `L309-319`, `L772-809`) stated for
 any nonnegative sequence `K` upper-bounding `KL(π^r(·|s) | μ)`. Holds on the full range
 `0 < h < Γ / (3 * (1 + γ)^2)`. -/
 theorem lemma_theta_recursion_1 (P : Kernel (S × A) S) [IsMarkovKernel P]
@@ -487,7 +487,7 @@ section FiniteActionStability
 
 variable {S A : Type*} [MeasurableSpace S] [MeasurableSpace A] {N : ℕ}
 
-/-- Uniform-in-`(h, lam)` stability for finite action spaces (`\label{cor:finite_action_space}`,
+/-- Uniform-in-`(h, lam)` stability for finite action spaces (Corollary 3.2,
 `L324-329`, `L817-826`): `R₁ > 0` is independent of `h`, `lam`, and `n`. -/
 theorem cor_finite_action_space_uniform [Finite A] [MeasurableSingletonClass A]
     (P : Kernel (S × A) S) [IsMarkovKernel P] (c : BoundedBorelMap (S × A) ℝ)
@@ -518,7 +518,7 @@ theorem cor_finite_action_space_uniform [Finite A] [MeasurableSingletonClass A]
     pi₀ hkl n
   exact ((Real.sqrt_sq (norm_nonneg _)).symm.le.trans (Real.sqrt_le_sqrt hsq)).trans (by linarith)
 
-/-- Finite action-space stability (`\label{cor:finite_action_space}`, `L324-329`). -/
+/-- Finite action-space stability (Corollary 3.2, `L324-329`). -/
 theorem cor_finite_action_space [Finite A] [MeasurableSingletonClass A]
     (P : Kernel (S × A) S) [IsMarkovKernel P] (c : BoundedBorelMap (S × A) ℝ)
     (μ : Measure A) [IsProbabilityMeasure μ] (hμ_pos : ∀ a : A, 0 < μ.real {a})
@@ -540,7 +540,7 @@ section LogDensityAndSmallGammaStability
 variable {S A : Type*} [MeasurableSpace S] [MeasurableSpace A] {N : ℕ}
 
 /-- Repaired normalized log-density recursion along Algorithm `algo:single_loop_ac`
-(`\label{lemma:log_recursion}`, `L332-338`, `L860-863`), assuming `0 ≤ 1 - τ * lam` and
+(Lemma 3.3, `L332-338`, `L860-863`), assuming `0 ≤ 1 - τ * lam` and
 `0 ≤ lam`. -/
 theorem singleLoop_log_recursion (P : Kernel (S × A) S)
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
@@ -716,7 +716,7 @@ theorem singleLoop_small_gamma_log_theta_bounds (P : Kernel (S × A) S) [IsMarko
     exact (Real.sqrt_sq (norm_nonneg _)).symm.trans_le (Real.sqrt_le_sqrt (by linarith))
 
 /-- Small-discount KL and critic parameter stability for Algorithm `algo:single_loop_ac` in
-general action spaces (`\label{thm:KL_BDD_small_gamma}`, `L344-353`). -/
+general action spaces (Theorem 3.4, `L344-353`). -/
 theorem thm_KL_BDD_small_gamma (P : Kernel (S × A) S) [IsMarkovKernel P]
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
     (β : Measure (S × A)) [IsProbabilityMeasure β] {γ τ h lam : ℝ}
@@ -745,7 +745,7 @@ section LipschitzAndConvergence
 
 variable {S A : Type*} [MeasurableSpace S] [MeasurableSpace A] {N : ℕ}
 
-/-- Uniform-in-sequence repaired Q-value continuity (`\label{thm:lipschitz_holder}`, `L364-368`):
+/-- Uniform-in-sequence repaired Q-value continuity (Theorem 3.6, `L364-368`):
 for any uniform normalized log-density bound `R ≥ 0`, there exist sequence-independent
 constants `α₁, α₂ > 0` yielding the Hölder-Lipschitz `Q`-value bound for every admissible
 policy sequence bounded by `R`. -/
@@ -798,7 +798,7 @@ theorem thm_lipschitz_holder_repaired_uniform (P : Kernel (S × A) S) [IsMarkovK
     exact hmul.trans_eq (by ring)
   exact hsub.trans (by have hD_le := hD_nn n; nlinarith)
 
-/-- Repaired Q-value continuity (`\label{thm:lipschitz_holder}`, `L364-368`): under a uniform
+/-- Repaired Q-value continuity (Theorem 3.6, `L364-368`): under a uniform
 bound `∀ n, ‖(piSeq n).normalizedLogDensityBB‖ ≤ R`, `‖Q^{n+1} - Q^n‖` is Hölder-Lipschitz
 bounded in `sup_s KL(π^{n+1}(·|s) | π^n(·|s))`. -/
 theorem thm_lipschitz_holder_repaired (P : Kernel (S × A) S) [IsMarkovKernel P]
@@ -1266,7 +1266,7 @@ private theorem singleLoop_conv_of_uniform_bounds (P : Kernel (S × A) S) [IsMar
   linarith [hterm1, hterm2, hterm3, hC₁_split]
 
 /-- Uniform-in-`(h, lam)` single-loop convergence rate in the small-discount regime
-(`\label{thm:single_loop_conv}`, `L371-380`, `L998-1102`) in three-constant form, restoring
+(Theorem 3.7, `L371-380`, `L998-1102`) in three-constant form, restoring
 `IsQRealizable`, `0 < τ * lam < 1`, `0 < n`, and the `C₀ / (lam * n)` initial-KL term. -/
 theorem thm_single_loop_conv_small_gamma_three_const (P : Kernel (S × A) S) [IsMarkovKernel P]
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
@@ -1313,7 +1313,7 @@ theorem thm_single_loop_conv_small_gamma_three_const (P : Kernel (S × A) S) [Is
     hunif ⟨hh₀, hh₁, hlam, hτlam⟩⟩
 
 /-- Uniform-in-`(h, lam)` single-loop convergence rate in the small-discount regime
-(`\label{thm:single_loop_conv}`, `L371-380`, `L998-1102`), restoring `IsQRealizable`,
+(Theorem 3.7, `L371-380`, `L998-1102`), restoring `IsQRealizable`,
 `0 < τ * lam < 1`, `0 < n`, and the `1 / (lam * n)` term. -/
 theorem thm_single_loop_conv_small_gamma (P : Kernel (S × A) S) [IsMarkovKernel P]
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
@@ -1352,7 +1352,7 @@ theorem thm_single_loop_conv_small_gamma (P : Kernel (S × A) S) [IsMarkovKernel
   linarith
 
 /-- Uniform-in-`(h, lam)` single-loop convergence rate in the finite action-space regime
-(`\label{thm:single_loop_conv}`, `L371-380`, `L998-1102`) in three-constant form, restoring
+(Theorem 3.7, `L371-380`, `L998-1102`) in three-constant form, restoring
 `IsQRealizable`, `0 < τ * lam < 1`, `0 < n`, and the `C₀ / (lam * n)` initial-KL term. -/
 theorem thm_single_loop_conv_finite_action_three_const [Finite A] [MeasurableSingletonClass A]
     (P : Kernel (S × A) S) [IsMarkovKernel P] (c : BoundedBorelMap (S × A) ℝ)
@@ -1406,7 +1406,7 @@ theorem thm_single_loop_conv_finite_action_three_const [Finite A] [MeasurableSin
     hunif ⟨hh₀, hh₁, hlam, hτlam⟩⟩
 
 /-- Uniform-in-`(h, lam)` single-loop convergence rate in the finite action-space regime
-(`\label{thm:single_loop_conv}`, `L371-380`, `L998-1102`), restoring `IsQRealizable`,
+(Theorem 3.7, `L371-380`, `L998-1102`), restoring `IsQRealizable`,
 `0 < τ * lam < 1`, `0 < n`, and the `1 / (lam * n)` term. -/
 theorem thm_single_loop_conv_finite_action [Finite A] [MeasurableSingletonClass A]
     (P : Kernel (S × A) S) [IsMarkovKernel P] (c : BoundedBorelMap (S × A) ℝ)
@@ -1441,5 +1441,8 @@ theorem thm_single_loop_conv_finite_action [Finite A] [MeasurableSingletonClass 
   linarith
 
 end LipschitzAndConvergence
+
+attribute [nolint defsWithUnderscore]
+  singleLoopStep singleLoopState singleLoopTheta singleLoopPolicy singleLoopAlpha
 
 end Papers.arxiv_2602_10838

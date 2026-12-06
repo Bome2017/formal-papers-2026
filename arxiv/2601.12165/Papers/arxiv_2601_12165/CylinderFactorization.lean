@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,11 +22,11 @@ import Mathlib.Tactic.Ring
 
 Formalization of positive monomer segmentations (`Segmentation`), the three-way monomer-block
 locator (`MonomerSplit`, `Segmentation.locateMonomer`), segmented irreducible cylinder
-wavefunctions `cylSegWavefn`, Theorem 1.4 (`thm:fact`, `eq:fact`), and the norm-square renewal
-expansion (`eq:normPsi`) from Sections 1.3 (`FQHS_as_MPS_Arxiv.tex`, lines 448--485) and 4.1
-(`FQHS_as_MPS_Arxiv.tex`, lines 1560--1585) of Severin Schraven and Simone Warzel, *"Fractional
+wavefunctions `cylSegWavefn`, Theorem 1.5 (`thm:fact`, `eq:fact`), and the norm-square renewal
+expansion (`eq:normPsi`) from Sections 1.3 (`FQHS_as_MPS_CMP.tex`, lines 448--485) and 4.1
+(`FQHS_as_MPS_CMP.tex`, lines 1560--1585) of Severin Schraven and Simone Warzel, *"Fractional
 Quantum Hall States: Infinite Matrix Product Representation and its Implications"*
-(`arXiv:2601.12165v1`).
+(`arXiv:2601.12165v3`).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Quantum Hall States: Infinite Matrix Product Representation and its Implications
   decomposition.
 - `cylSegWavefn`, `segNormSqProd`: iterated `⊙` product `Ψ̂_{b^{(1)}, N₁} ⊙ ⋯ ⊙ Ψ̂_{b^{(r)}, N_r}`
   (`eq:fact`) and product of squared irreducible segment norms.
-- `cylWavefn_eq_sum_segWavefn`, `inner_cylSegWavefn_of_ne`, `norm_sq_cylSegWavefn`: Theorem 1.4
+- `cylWavefn_eq_sum_segWavefn`, `inner_cylSegWavefn_of_ne`, `norm_sq_cylSegWavefn`: Theorem 1.5
   (`thm:fact`) orthogonal expansion and norm-square factorization.
 - `cylSegWavefn_append`, `norm_sq_cylSegWavefn_append`: multiplicativity of `cylSegWavefn` and its
   squared norm under `Segmentation.append`.
@@ -150,7 +150,7 @@ theorem Segmentation.eq_empty (s : Segmentation 0) : s = Segmentation.empty := b
     (s.cast h).parts = s.parts := by rfl
 
 @[simp] theorem Segmentation.cast_rfl {N : ℕ} (s : Segmentation N) : s.cast rfl = s := by
-  ext; rfl
+  cases s; rfl
 
 /-- Concatenation of segmentations of `N₁` and `N₂` into a segmentation of `N₁ + N₂`. -/
 @[expose] def Segmentation.append {N₁ N₂ : ℕ} (s₁ : Segmentation N₁) (s₂ : Segmentation N₂) :
@@ -396,7 +396,7 @@ theorem MonomerSplit.hasBoundaryAt_toSeg_iff {N idx : ℕ} (hidx : idx < N)
 
 end Segmentations
 
-/-! ### 2. Segmented Irreducible Cylinder Wavefunctions and Theorem 1.4 (`thm:fact`) -/
+/-! ### 2. Segmented Irreducible Cylinder Wavefunctions and Theorem 1.5 (`thm:fact`) -/
 
 section FactorizationTheorem
 
@@ -817,12 +817,12 @@ theorem cylSegWavefn_orbital_lt {q N : ℕ} (hq : 1 ≤ q) (γ : ℝ) [Fact (0 <
   classical
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · exact fun i ↦ i.elim0
-  · rw [inner_cylSectorOrbital_cylSegWavefn hq hN] at hne
+  · rw [inner_cylSectorOrbital_cylSegWavefn hq hN γ b seg] at hne
     by_cases hdom : mu.1 ⪯ rootPart q N b
     · exact domLE_rootPart_lt hq hdom
     · simp [hdom] at hne
 
-/-- Theorem 1.4 (`thm:fact`, `eq:fact`): orthogonal expansion of `cylWavefn q γ b` into irreducible
+/-- Theorem 1.5 (`thm:fact`, `eq:fact`): orthogonal expansion of `cylWavefn q γ b` into irreducible
 segmented products `cylSegWavefn q γ b seg`. -/
 theorem cylWavefn_eq_sum_segWavefn {q N : ℕ} (hq : 1 ≤ q) (γ : ℝ) [Fact (0 < γ)]
     (b : OrdPartition N) :
@@ -847,7 +847,7 @@ theorem cylWavefn_eq_sum_segWavefn {q N : ℕ} (hq : 1 ≤ q) (γ : ℝ) [Fact (
     · simp [hdom]
     · simp [hdom, cylCoeff_eq_zero_of_not_dom q γ hdom]
 
-/-- Theorem 1.4 (`thm:fact`): pairwise orthogonality of `cylSegWavefn q γ b seg` for distinct
+/-- Theorem 1.5 (`thm:fact`): pairwise orthogonality of `cylSegWavefn q γ b seg` for distinct
 segmentations `seg₁ ≠ seg₂`. -/
 theorem inner_cylSegWavefn_of_ne {q N : ℕ} (hq : 1 ≤ q) (γ : ℝ) [Fact (0 < γ)]
     (b : OrdPartition N) {seg₁ seg₂ : Segmentation N} (hne : seg₁ ≠ seg₂) :
@@ -1032,7 +1032,7 @@ theorem cylSegWavefn_cast_eq (q : ℕ) (γ : ℝ) [Fact (0 < γ)] {A B : ℕ}
     (h : A = B) (b : OrdPartition A) (seg : Segmentation A) :
     cylSectorCast q γ h (cylSegWavefn q γ b seg) = cylSegWavefn q γ (b.cast h) (seg.cast h) := by
   subst h; have hb : b.cast rfl = b := by ext i; rfl
-  simp [hb]
+  rw [seg.cast_rfl, hb]; simp
 
 /-- Multiplicativity of `cylSegWavefn` under segmentation concatenation `s₁.append s₂` and void
 concatenation `bConcat b₁ b₂` (`1 ≤ q`, all `N₁, N₂ : ℕ`). -/
@@ -1265,7 +1265,7 @@ theorem norm_sq_sum_orthogonal_finset {ι E : Type*} [NormedAddCommGroup E]
     (fun j hj hji ↦ horth i hi j hj hji.symm) (fun h ↦ absurd hi h), map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ (norm_sq_eq_re_inner (𝕜 := ℂ) (f i)).symm
 
-/-- Norm-square renewal expansion `eq:normPsi` (`FQHS_as_MPS_Arxiv.tex`, line 481). -/
+/-- Norm-square renewal expansion `eq:normPsi` (`FQHS_as_MPS_CMP.tex`, line 481). -/
 theorem norm_sq_cylWavefn_eq_sum_prod {q N : ℕ} (hq : 1 ≤ q) (γ : ℝ) [Fact (0 < γ)]
     (b : OrdPartition N) :
     ‖cylWavefn q γ b‖ ^ 2 =

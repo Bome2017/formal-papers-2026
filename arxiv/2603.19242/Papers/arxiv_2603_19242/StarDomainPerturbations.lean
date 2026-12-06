@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eszter Gselmann, Tomasz Małolepszy, Janusz
-   Matkowski, "Perturbations of Cauchy differences", arXiv:2603.19242,
+   Matkowski, "Perturbations of Cauchy differences", arXiv:2603.19242 (v1),
    https://arxiv.org/abs/2603.19242. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,45 +10,48 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.Group.TypeTags.Basic
 public import Papers.arxiv_2603_19242.Defs
 
+import Mathlib.Algebra.Group.TypeTags.Basic
 import PaperLib.Analysis.Real.CauchyFunctional
 import Papers.arxiv_2603_19242.AdditiveProductPerturbations
 
 /-!
 # Product Perturbations of Cauchy Differences on Star Domains
 
-Formalization of Section 2.1 (`Corollaries 10–11`) on multiplicative domains with zero
-`D* ∈ {ℝ, [0, +∞)}` from Eszter Gselmann, Tomasz Małolepszy, and Janusz Matkowski,
-*Perturbations of Cauchy differences* (`arXiv:2603.19242`), together with the counterexamples to
-the unamended statement of Corollary 11 (`README.md` `## Formalization Notes` Item 4).
+Formalization of Section 2.1 (`Corollaries 10–11`, `Cauchy_differences.tex:1048-1114`) on
+multiplicative domains with zero `D* ∈ {ℝ, [0, +∞)}` from Eszter Gselmann, Tomasz Małolepszy, and
+Janusz Matkowski, *Perturbations of Cauchy differences* (`arXiv:2603.19242v1`), together with the
+counterexamples to the unamended statement of Corollary 11 (`README.md` `## Formalization Notes`
+Item 4).
 
 ## Main declarations
 
-- `Papers.«arxiv-2603.19242».starDomain_complex_cauchyDiff_eq_mul_self_iff` (**Corollary 10**
-  `cor_multD_star`): complex solutions of `f (x * y) - f x - f y = α x * α y` on
-  `D* ∈ {ℝ, [0, +∞)}`.
-- `Papers.«arxiv-2603.19242».starDomain_real_regular_cauchyDiff_eq_mul_self_iff` (**Corollary 11**
-  `cor_mult_reg_star`): regular real solutions on `D* ∈ {ℝ, [0, +∞)}` with unrestricted real
-  exponent `μ : ℝ` (`README.md` Formalization Notes Item 4).
-- `Papers.«arxiv-2603.19242».counterexample_cor11_unamended`: explicit counterexamples refuting
+- `Papers.arxiv_2603_19242.starDomain_complex_cauchyDiff_eq_mul_self_iff` (**Corollary 10**,
+  `Cauchy_differences.tex:1048-1062`): complex solutions of `f (x * y) - f x - f y = α x * α y`
+  on `D* ∈ {ℝ, [0, +∞)}`.
+- `Papers.arxiv_2603_19242.starDomain_real_regular_cauchyDiff_eq_mul_self_iff` (**Corollary 11**,
+  `Cauchy_differences.tex:1094-1114`): regular real solutions on `D* ∈ {ℝ, [0, +∞)}` with
+  unrestricted real exponent `μ : ℝ` (`README.md` Formalization Notes Item 4).
+- `Papers.arxiv_2603_19242.counterexample_cor11_unamended`: explicit counterexamples refuting
   both the `0 ≤ μ` restriction under `IsRegularOn` and the omission of `IsRegularOn` in the
   published statement of Corollary 11 (`README.md` Formalization Notes Item 4).
 
 ## Source correspondence
 
-- `Cauchy_differences.tex` (`arXiv:2603.19242`, Section 2.1):
-  - Corollary 10 (`cor_multD_star`): `starDomain_complex_cauchyDiff_eq_mul_self_iff`.
-  - Corollary 11 (`cor_mult_reg_star`): `starDomain_real_regular_cauchyDiff_eq_mul_self_iff`,
+- `Cauchy_differences.tex` (`arXiv:2603.19242v1`, Section 2.1):
+  - Corollary 10 (`Cauchy_differences.tex:1048-1062`):
+    `starDomain_complex_cauchyDiff_eq_mul_self_iff`.
+  - Corollary 11 (`Cauchy_differences.tex:1094-1114`):
+    `starDomain_real_regular_cauchyDiff_eq_mul_self_iff`,
     `counterexample_cor11_unamended` (`README.md` Formalization Notes Item 4).
 
 ## Formalization Notes
 
-See `Papers/arxiv-2603.19242/README.md` (`## Formalization Notes`, Item 4: Corollary 11).
+See `README.md` (`## Formalization Notes`, Item 4: Corollary 11).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_19242
 
@@ -101,7 +104,8 @@ private lemma real_sign_mul (x y : ℝ) : Real.sign (x * y) = Real.sign x * Real
   · rw [Real.sign_of_pos (mul_pos hx hy), Real.sign_of_pos hx, Real.sign_of_pos hy]
     ring
 
-/-- **Corollary 10 (`cor_multD_star`)**: Let `D* ∈ {ℝ, [0, +∞)}` and `f, α : ℝ → ℂ`. Then
+/-- **Corollary 10 (`Cauchy_differences.tex:1048-1062`)**: Let `D* ∈ {ℝ, [0, +∞)}` and
+`f, α : ℝ → ℂ`. Then
 `f (x * y) - f x - f y = α x * α y` holds for all `x, y ∈ D*` if and only if there exist a
 multiplicative function `m : ℝ → ℂ` on `D*` and a complex constant `α₀ : ℂ` such that
 `α x = α₀ * (m x - 1)` and `f x = α₀ ^ 2 * (m x - 1)` for all `x ∈ D*`. -/
@@ -288,8 +292,8 @@ theorem starDomain_complex_cauchyDiff_eq_mul_self_iff {DStar : Set ℝ}
     rw [hf (x * y) hxy, hf x hx, hf y hy, hα x hx, hα y hy, hm x hx y hy]
     ring
 
-/-- **Corollary 11 (`cor_mult_reg_star`, `README.md` Formalization Notes Item 4)**: Let
-`D* ∈ {ℝ, [0, +∞)}` and `f, α : ℝ → ℝ` be regular on `D*`. Then
+/-- **Corollary 11 (`Cauchy_differences.tex:1094-1114`, `README.md` Formalization Notes Item 4)**:
+Let `D* ∈ {ℝ, [0, +∞)}` and `f, α : ℝ → ℝ` be regular on `D*`. Then
 `f (x * y) - f x - f y = α x * α y` holds for all `x, y ∈ D*` if and only if there exist a real
 constant `α₀ : ℝ` and a regular multiplicative function `m : ℝ → ℝ` on `D*` such that
 `α x = α₀ * (m x - 1)` and `f x = α₀ ^ 2 * (m x - 1)` for all `x ∈ D*`, where on `D*` either
@@ -620,7 +624,7 @@ theorem starDomain_real_regular_cauchyDiff_eq_mul_self_iff {DStar : Set ℝ}
     rw [hf (x * y) hxy, hf x hx, hf y hy, hα x hx, hα y hy, hm_mul]
     ring
 
-/-- **Counterexamples to the unamended form of Corollary 11 (`cor_mult_reg_star`,
+/-- **Counterexamples to the unamended form of Corollary 11 (`Cauchy_differences.tex:1094-1114`,
 `README.md` Formalization Notes Item 4)**: For `D* ∈ {ℝ, [0, +∞)}`,
 1. Under `IsRegularOn f₁ D* ∧ IsRegularOn α₁ D*`, the functions
    `f₁ x = α₁ x = if x = 0 then -1 else |x| ^ (-1 : ℝ) - 1` are continuous at `1 ∈ D*` and solve

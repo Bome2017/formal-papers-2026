@@ -54,15 +54,15 @@ All results are proved under standard Lean axioms.
   counterexamples at `k = 1, s = 0`.
 - `outer_series_at_two`, `counterexample_outer_series_printed_any_branch`,
   `counterexample_outer_series_printed_cpow`: branch-independent and principal-branch refutations
-  of radicand `z / (1 - z)` in `\label{eq11}` at `N = 2, z = 2`.
+  of radicand `z / (1 - z)` in Eq. (11) at `N = 2, z = 2`.
 - `convolvedFib_half_I_two_tsum`, `counterexample_convolvedFib_half_I_principal_branch`:
-  principal-branch sign refutation for `\label{cor1}` at `N = 2`.
+  principal-branch sign refutation for Corollary 3.4 at `N = 2`.
 - `convolvedPell_analyticCont_I_one_eq`, `convolvedPell_analyticCont_I_one_printed_eq`,
   `counterexample_convolvedPell_analyticCont_I_printed`,
   `not_tendsto_convolvedPell_abel_I_one_printed`: analytic-continuation and radial Abel limit
   refutations of phase exponent `(3 N - 5) π / 8` on `convolvedPell σ 1` at `w = I`.
 - `gamma_series_non_alternating_neg_half_tsum`, `counterexample_gamma_series_non_alternating`:
-  refutation of non-alternating `\label{eq15}` at `z = -1 / 2`.
+  refutation of non-alternating Eq. (15) at `z = -1 / 2`.
 
 ## Source correspondence
 

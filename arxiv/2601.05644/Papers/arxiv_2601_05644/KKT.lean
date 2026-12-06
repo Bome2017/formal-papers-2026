@@ -37,10 +37,8 @@ global face optimality in Immanuel Bomze, Chiara Faccio, Francesco Rinaldi, and 
 
 ## Source correspondence
 
-Corresponds to `template.tex` Section 2.1 (`\eqref{neg-formulation}`,
-`\eqref{kkt-formulation}`, `\eqref{opt}`, `\eqref{feas}`, `\eqref{compl}`, Lemma `\ref{kktlem}`)
-and Section 2.2 (Proposition `\ref{foco}`, Lemma `\ref{lemma1}`, `\eqref{pb_face}`, Proposition
-`\ref{prop1}`(a)–(b)).
+Corresponds to `template.tex` Section 2.1 (eqs. (13)–(17), Lemma 1, lines 438–550) and Section 2.2
+(Proposition 1, Lemma 2, eq. (20), Proposition 2(a)–(b), lines 571–719).
 
 ## Formalization Notes
 
@@ -100,7 +98,7 @@ section EpigraphicKKT
 
 variable {V : Type*} [Fintype V]
 
-/-- Smooth epigraphic QCQP reformulation `\eqref{kkt-formulation}` on `StateVec V × ℝ`. -/
+/-- Smooth epigraphic QCQP reformulation eq. (14) on `StateVec V × ℝ`. -/
 noncomputable def epigraphicQCQP (𝒰 : Finset (SimpleGraph V)) (β γ ε : ℝ) :
     Optimization.NonlinearProgram (StateVec V × ℝ) Unit (𝒰 ⊕ V ⊕ V ⊕ V ⊕ V ⊕ V) where
   obj p := p.2
@@ -162,8 +160,8 @@ theorem avgGradX_apply (𝒰 : Finset (SimpleGraph V)) (β : ℝ) (x : Euclidean
   rw [avgGradX_def]; change (WithLp.ofLp (∑ G ∈ 𝒰, lamG G • gradXG β G x)) i = _
   rw [WithLp.ofLp_sum, Finset.sum_apply]; exact Finset.sum_congr rfl fun _ _ ↦ by simp [smul_eq_mul]
 
-/-- Explicit Karush–Kuhn–Tucker system (`\eqref{opt}`, `\eqref{feas}`, `\eqref{compl}`) for
-`\eqref{kkt-formulation}` at `(z, ν)` with multipliers `(lamG, μ, ψ, θ, φ, δ, σ)`. -/
+/-- Explicit Karush–Kuhn–Tucker system (eqs. (15)–(17)) for eq. (14) at `(z, ν)` with
+multipliers `(lamG, μ, ψ, θ, φ, δ, σ)`. -/
 structure IsKKTSystem (𝒰 : Finset (SimpleGraph V)) (β γ ε : ℝ) (z : StateVec V) (ν : ℝ)
     (lamG : SimpleGraph V → ℝ) (μ ψ θ φ δ : V → ℝ) (σ : ℝ) : Prop where
   stat_nu : 1 - ∑ G ∈ 𝒰, lamG G = 0
@@ -286,7 +284,7 @@ private lemma stationarity_epigraphicQCQP_eval (𝒰 : Finset (SimpleGraph V)) (
     exact Finset.sum_congr rfl fun _ _ ↦ by ring]
 
 /-- Bridge theorem connecting `Optimization.NonlinearProgram.IsKKTPoint` for `epigraphicQCQP`
-with `IsKKTSystem` (`\eqref{opt}`, `\eqref{feas}`, `\eqref{compl}`). -/
+with `IsKKTSystem` (eqs. (15)–(17)). -/
 theorem isKKTPoint_epigraphicQCQP_iff (𝒰 : Finset (SimpleGraph V)) (β γ ε : ℝ)
     (z : StateVec V) (ν : ℝ) (lamG : SimpleGraph V → ℝ) (μ ψ θ φ δ : V → ℝ) (σ : ℝ) :
     (epigraphicQCQP 𝒰 β γ ε).IsKKTPoint (z, ν) (fun _ ↦ σ)
@@ -370,13 +368,13 @@ theorem exists_isKKTPoint_epigraphicQCQP_iff (𝒰 : Finset (SimpleGraph V)) (β
 
 end EpigraphicKKT
 
-/-! ### 2. KKT Simplification and Euler Identity (Lemma `\ref{kktlem}`) -/
+/-! ### 2. KKT Simplification and Euler Identity (Lemma 1) -/
 
 section KKTLemma
 
 variable {V : Type*} [Fintype V]
 
-/-- Lemma `\ref{kktlem}`: under `IsKKTSystem`, `λ` lies in the simplex over `𝒰`, the weighted
+/-- Lemma 1: under `IsKKTSystem`, `λ` lies in the simplex over `𝒰`, the weighted
 gradient averages `hX = avgGradX 𝒰 β z.fst lamG` and `hY = avgGradY 𝒰 γ z.snd lamG` satisfy
 `hX - σ e + δ = μ + φ ≥ 0` and `hY + θ + ε φ = ψ + δ ≥ 0`, `σ = ⟪z.fst, hX⟫ + ⟪z.snd, hY⟫ + ∑ θ_i
 = 2 ν + ∑ θ_i = 2 G(x, y) + ∑ θ_i`, and `G(x, y) = ν`. -/
@@ -431,13 +429,13 @@ theorem kktlem {𝒰 : Finset (SimpleGraph V)} (h𝒰 : 𝒰.Nonempty) {β γ ε
 
 end KKTLemma
 
-/-! ### 3. Objective Reduction on `Δ^0_ε` (`\ref{lemma1}`) and Maximal-Clique KKT (`\ref{foco}`) -/
+/-! ### 3. Objective Reduction on `Δ^0_ε` (Lemma 2) and Maximal-Clique KKT (Proposition 1) -/
 
 section Lemma1AndFoco
 
 variable {V : Type*} [Fintype V]
 
-/-- Lemma `\ref{lemma1}`: for every `z ∈ deltaZero V 𝒰 ε` and `G ∈ 𝒰`, the non-edge penalty
+/-- Lemma 2: for every `z ∈ deltaZero V 𝒰 ε` and `G ∈ 𝒰`, the non-edge penalty
 vanishes and `g_U(x, y) = - xᵀ U x - (1 / (2 γ)) ‖y‖² = (1 / 2) ‖x‖² - 1 - (1 / (2 γ)) ‖y‖²
 = G(x, y)`. -/
 theorem lemma1 {𝒰 : Finset (SimpleGraph V)} (h𝒰 : 𝒰.Nonempty) (β γ : ℝ) {ε : ℝ}
@@ -520,7 +518,7 @@ private lemma gradXG_charVec_notMem_sub_sigma (β : ℝ) (G : SimpleGraph V) {C 
       ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]; ring
   rw [hmul]; field_simp [hC_pos.ne']; ring
 
-/-- Proposition `\ref{foco}`: for any maximal common clique `C`, binary vector `y ∈ {0, 1}^V`
+/-- Proposition 1: for any maximal common clique `C`, binary vector `y ∈ {0, 1}^V`
 with `(charVec C, y) ∈ feasibleDomain V ε` (`0 < ε`, `0 < γ`), `ν = G(charVec C, y)`, and
 `(|𝒰| / 2 - 1) ≤ β`, `(charVec C, y, ν)` satisfies `IsKKTSystem` and `epigraphicQCQP.IsKKTPoint`.
 -/
@@ -613,7 +611,7 @@ theorem foco {𝒰 : Finset (SimpleGraph V)} (h𝒰 : 𝒰.Nonempty) {β γ ε :
 
 end Lemma1AndFoco
 
-/-! ### 4. Common-Clique Face Optimality and KKT Uniqueness (Proposition `\ref{prop1}`) -/
+/-! ### 4. Common-Clique Face Optimality and KKT Uniqueness (Proposition 2) -/
 
 section Prop1
 
@@ -652,7 +650,7 @@ private lemma inner_sub_charVec_eq_neg_norm_sq {C : Finset V} (hC_ne : C.Nonempt
   rw [norm_sq_charVec hC_ne, hcx] at hnsq
   rw [inner_sub_right, real_inner_comm (charVec C) x, real_inner_self_eq_norm_sq, hcx]; linarith
 
-/-- Proposition `\ref{prop1}(a)`: for any nonempty common clique `C`, `zStar = (charVec C,
+/-- Proposition 2(a): for any nonempty common clique `C`, `zStar = (charVec C,
 indicatorVec C)` lies in `faceSet V ε C`, is the strict global minimizer of `objG` on
 `faceSet V ε C`, and is the unique local minimizer of `objG` on `faceSet V ε C`. -/
 theorem prop1_a {𝒰 : Finset (SimpleGraph V)} (h𝒰 : 𝒰.Nonempty) (β : ℝ) {γ ε : ℝ}
@@ -795,7 +793,7 @@ private lemma inner_gradG_sub_of_commonClique (β γ : ℝ) {G : SimpleGraph V} 
   linarith [show (1 / (2 * γ)) * (2 * ⟪z.snd, w.snd - z.snd⟫) =
     (1 / γ) * ⟪z.snd, w.snd - z.snd⟫ by ring]
 
-/-- Proposition `\ref{prop1}(b)`: any KKT point `(z, ν)` of `epigraphicQCQP` whose support
+/-- Proposition 2(b): any KKT point `(z, ν)` of `epigraphicQCQP` whose support
 `supp z.fst = supp z.snd = C` is a common clique across `𝒰` satisfies `z.fst = charVec C`,
 `z.snd = indicatorVec C`, `ν = objG 𝒰 h𝒰 β γ z = 1 / (2 |C|) - 1 - (1 / (2 γ)) |C|`, and
 `IsMaximalCommonClique 𝒰 C`. -/

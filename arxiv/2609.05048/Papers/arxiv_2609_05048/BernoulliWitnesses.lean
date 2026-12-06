@@ -10,7 +10,7 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Mathlib.Probability.BorelCantelli
+import Mathlib.Probability.BorelCantelli
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.Independence.InfinitePi
 public import Papers.arxiv_2609_05048.BracketClasses

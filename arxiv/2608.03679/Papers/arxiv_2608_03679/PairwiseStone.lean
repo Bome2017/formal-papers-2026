@@ -40,9 +40,8 @@ algebra* (`arXiv:2608.03679v1`), strictly inside `namespace Papers.«arxiv-2608.
 
 ## Source correspondence
 
-Formalizes Section 3.1 (Definitions 3.1 and 3.4, Remark 3.2), Definition 3.9
-(`\label{pairwise S4 De Morgan space}`), Definition 4.5 (`\label{parwise frame homomorphism}`),
-and Definitions 4.12 and 4.14 (`\label{pairwise de morgan stone space}`) of
+Formalizes Section 3.1 (Definitions 3.1 and 3.4, Remark 3.2), Definition 3.9,
+Definition 4.5, and Definitions 4.12 and 4.14 of
 `main.tex` (`arXiv:2608.03679v1`).
 -/
 

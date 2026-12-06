@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Donghan Wu, Pengcheng Xie, "Low-Rank KKT
    Updates and a Parallel Flipping Mechanism for Model-Based Derivative-Free Optimization",
-   arXiv:2607.22538, https://arxiv.org/abs/2607.22538. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2607.22538 (v1), https://arxiv.org/abs/2607.22538. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -53,7 +53,7 @@ Optimization* (`arXiv:2607.22538`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.22538`, Section 2):
+- `main.tex` (`arXiv:2607.22538v1`, Section 2):
   - Eq. (1): `kkt_minimizes_leastFrob_update`.
   - Eq. (2): `kkt_minimizes_frobNormSq`,
     `kkt_minimizes_frobNormSq_singlePoint`, `frobNormSq_pythagoras_of_kkt`, `kkt_hessian_unique`.
@@ -64,7 +64,7 @@ Optimization* (`arXiv:2607.22538`).
     `k = m + 1 + t`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped InnerProductSpace
@@ -90,11 +90,11 @@ noncomputable def symMatrixToCLM {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) : Eu
 
 /-- Definitional unfolding of `symMatrixToCLM`. -/
 theorem symMatrixToCLM_def {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (v : Euc n) :
-    symMatrixToCLM B v = WithLp.toLp 2 (B.mulVec (WithLp.ofLp v)) := rfl
+    symMatrixToCLM B v = WithLp.toLp 2 (B.mulVec (WithLp.ofLp v)) := by rfl
 
 @[simp, grind =]
 theorem symMatrixToCLM_apply {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) (v : Euc n) (i : Fin n) :
-    (symMatrixToCLM B v) i = B.mulVec (WithLp.ofLp v) i := rfl
+    (symMatrixToCLM B v) i = B.mulVec (WithLp.ofLp v) i := by rfl
 
 /-- When `B` is symmetric (`Bᵀ = B`), `symMatrixToCLM B` is a symmetric linear operator. -/
 theorem isSymmetric_symMatrixToCLM {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ} (hB : B.IsSymm) :
@@ -114,7 +114,7 @@ noncomputable def evalQuad {n : ℕ} (c : ℝ) (g : Euc n) (B : Matrix (Fin n) (
 
 /-- Definitional unfolding of `evalQuad`. -/
 theorem evalQuad_def {n : ℕ} (c : ℝ) (g : Euc n) (B : Matrix (Fin n) (Fin n) ℝ) (x : Euc n) :
-    evalQuad c g B x = c + ⟪g, x⟫_ℝ + (1 / 2 : ℝ) * dotProduct x.ofLp (B.mulVec x.ofLp) := rfl
+    evalQuad c g B x = c + ⟪g, x⟫_ℝ + (1 / 2 : ℝ) * dotProduct x.ofLp (B.mulVec x.ofLp) := by rfl
 
 /-- `evalQuad c g B` coincides with `Optimization.quadraticModel c g (symMatrixToCLM B) 0`. -/
 theorem evalQuad_eq_quadraticModel {n : ℕ} (c : ℝ) (g : Euc n) (B : Matrix (Fin n) (Fin n) ℝ)
@@ -152,7 +152,7 @@ def frobNormSq {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
 
 /-- Definitional unfolding of `frobNormSq`. -/
 theorem frobNormSq_def {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) :
-    frobNormSq B = ∑ i : Fin n, ∑ j : Fin n, (B i j) ^ 2 := rfl
+    frobNormSq B = ∑ i : Fin n, ∑ j : Fin n, (B i j) ^ 2 := by rfl
 
 @[simp, grind =]
 theorem frobNormSq_zero {n : ℕ} : frobNormSq (0 : Matrix (Fin n) (Fin n) ℝ) = 0 := by
@@ -212,11 +212,11 @@ noncomputable def geomMatrix {n m : ℕ} (pts : Fin m → Euc n) : Matrix (Fin m
 
 /-- Definitional unfolding of `geomMatrix`. -/
 theorem geomMatrix_def {n m : ℕ} (pts : Fin m → Euc n) :
-    geomMatrix pts = Matrix.of fun i j ↦ (1 / 2 : ℝ) * ⟪pts i, pts j⟫_ℝ ^ 2 := rfl
+    geomMatrix pts = Matrix.of fun i j ↦ (1 / 2 : ℝ) * ⟪pts i, pts j⟫_ℝ ^ 2 := by rfl
 
 @[simp, grind =]
 theorem geomMatrix_apply {n m : ℕ} (pts : Fin m → Euc n) (i j : Fin m) :
-    geomMatrix pts i j = (1 / 2 : ℝ) * ⟪pts i, pts j⟫_ℝ ^ 2 := rfl
+    geomMatrix pts i j = (1 / 2 : ℝ) * ⟪pts i, pts j⟫_ℝ ^ 2 := by rfl
 
 theorem geomMatrix_isSymm {n m : ℕ} (pts : Fin m → Euc n) : (geomMatrix pts).IsSymm := by
   ext i j
@@ -230,7 +230,7 @@ noncomputable def coordMatrix {n m : ℕ} (pts : Fin m → Euc n) : Matrix (Fin 
 
 /-- Definitional unfolding of `coordMatrix`. -/
 theorem coordMatrix_def {n m : ℕ} (pts : Fin m → Euc n) :
-    coordMatrix pts = Matrix.of fun r i ↦ Fin.cases 1 (fun t ↦ pts i t) r := rfl
+    coordMatrix pts = Matrix.of fun r i ↦ Fin.cases 1 (fun t ↦ pts i t) r := by rfl
 
 @[simp, grind =]
 theorem coordMatrix_apply_zero {n m : ℕ} (pts : Fin m → Euc n) (i : Fin m) :
@@ -255,7 +255,7 @@ noncomputable def kktMatrix {n m : ℕ} (pts : Fin m → Euc n) :
 
 /-- Definitional unfolding of `kktMatrix`. -/
 theorem kktMatrix_def {n m : ℕ} (pts : Fin m → Euc n) :
-    kktMatrix pts = (kktBlockMatrix pts).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := rfl
+    kktMatrix pts = (kktBlockMatrix pts).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := by rfl
 
 @[simp, grind =]
 theorem kktMatrix_apply_castAdd_castAdd {n m : ℕ} (pts : Fin m → Euc n) (i j : Fin m) :
@@ -297,7 +297,7 @@ noncomputable def kktHessian {n m : ℕ} (pts : Fin m → Euc n) (lam : Fin m �
 
 /-- Definitional unfolding of `kktHessian`. -/
 theorem kktHessian_def {n m : ℕ} (pts : Fin m → Euc n) (lam : Fin m → ℝ) :
-    kktHessian pts lam = ∑ j : Fin m, lam j • Matrix.vecMulVec (pts j).ofLp (pts j).ofLp := rfl
+    kktHessian pts lam = ∑ j : Fin m, lam j • Matrix.vecMulVec (pts j).ofLp (pts j).ofLp := by rfl
 
 @[simp, grind =]
 theorem kktHessian_apply {n m : ℕ} (pts : Fin m → Euc n) (lam : Fin m → ℝ) (a b : Fin n) :
@@ -318,7 +318,8 @@ noncomputable def diffQuad {n m : ℕ} (lam : Fin m → ℝ) (c : ℝ) (g : Euc 
 /-- Definitional unfolding of `diffQuad`. -/
 theorem diffQuad_def {n m : ℕ} (lam : Fin m → ℝ) (c : ℝ) (g : Euc n)
     (pts : Fin m → Euc n) (x : Euc n) :
-    diffQuad lam c g pts x = c + ⟪g, x⟫_ℝ + (1 / 2 : ℝ) * ∑ j : Fin m, lam j * ⟪x, pts j⟫_ℝ ^ 2 :=
+    diffQuad lam c g pts x =
+      c + ⟪g, x⟫_ℝ + (1 / 2 : ℝ) * ∑ j : Fin m, lam j * ⟪x, pts j⟫_ℝ ^ 2 := by
   rfl
 
 /-- `diffQuad lam c g pts x` equals `evalQuad c g (kktHessian pts lam) x`. -/
@@ -371,7 +372,7 @@ noncomputable def kktParamsVec {n m : ℕ} (lam : Fin m → ℝ) (c : ℝ) (g : 
 
 /-- Definitional unfolding of `kktParamsVec`. -/
 theorem kktParamsVec_def {n m : ℕ} (lam : Fin m → ℝ) (c : ℝ) (g : Euc n) :
-    kktParamsVec lam c g = Fin.addCases lam (Fin.cases c fun t ↦ g t) := rfl
+    kktParamsVec lam c g = Fin.addCases lam (Fin.cases c fun t ↦ g t) := by rfl
 
 @[simp, grind =]
 theorem kktParamsVec_castAdd {n m : ℕ} (lam : Fin m → ℝ) (c : ℝ) (g : Euc n) (i : Fin m) :
@@ -394,7 +395,7 @@ def kktRHS {n m : ℕ} (r : Fin m → ℝ) : Fin (m + (n + 1)) → ℝ :=
 
 /-- Definitional unfolding of `kktRHS`. -/
 theorem kktRHS_def {n m : ℕ} (r : Fin m → ℝ) :
-    kktRHS (n := n) r = Fin.addCases r (fun _ ↦ 0) := rfl
+    kktRHS (n := n) r = Fin.addCases r (fun _ ↦ 0) := by rfl
 
 @[simp, grind =]
 theorem kktRHS_castAdd {n m : ℕ} (r : Fin m → ℝ) (i : Fin m) :
@@ -756,13 +757,13 @@ def mkEuc2 (a b : ℝ) : Euc 2 :=
   WithLp.toLp 2 ![a, b]
 
 /-- Definitional unfolding of `mkEuc2`. -/
-theorem mkEuc2_def (a b : ℝ) : mkEuc2 a b = WithLp.toLp 2 ![a, b] := rfl
+theorem mkEuc2_def (a b : ℝ) : mkEuc2 a b = WithLp.toLp 2 ![a, b] := by rfl
 
 @[simp, grind =]
-theorem mkEuc2_apply_zero (a b : ℝ) : mkEuc2 a b 0 = a := rfl
+theorem mkEuc2_apply_zero (a b : ℝ) : mkEuc2 a b 0 = a := by rfl
 
 @[simp, grind =]
-theorem mkEuc2_apply_one (a b : ℝ) : mkEuc2 a b 1 = b := rfl
+theorem mkEuc2_apply_one (a b : ℝ) : mkEuc2 a b 1 = b := by rfl
 
 /-- Poised 4-point set in `ℝ²` (`n + 2 = 4 ≤ 6`): `(0,0), (1,0), (0,1), (1,2)`. -/
 noncomputable def poisedPts4 : Fin 4 → Euc 2
@@ -771,10 +772,10 @@ noncomputable def poisedPts4 : Fin 4 → Euc 2
   | 2 => mkEuc2 0 1
   | 3 => mkEuc2 1 2
 
-@[simp, grind =] theorem poisedPts4_zero : poisedPts4 0 = mkEuc2 0 0 := rfl
-@[simp, grind =] theorem poisedPts4_one : poisedPts4 1 = mkEuc2 1 0 := rfl
-@[simp, grind =] theorem poisedPts4_two : poisedPts4 2 = mkEuc2 0 1 := rfl
-@[simp, grind =] theorem poisedPts4_three : poisedPts4 3 = mkEuc2 1 2 := rfl
+@[simp, grind =] theorem poisedPts4_zero : poisedPts4 0 = mkEuc2 0 0 := by rfl
+@[simp, grind =] theorem poisedPts4_one : poisedPts4 1 = mkEuc2 1 0 := by rfl
+@[simp, grind =] theorem poisedPts4_two : poisedPts4 2 = mkEuc2 0 1 := by rfl
+@[simp, grind =] theorem poisedPts4_three : poisedPts4 3 = mkEuc2 1 2 := by rfl
 
 private lemma poisedPts4_coord_1 (a : Fin 4) : coordMatrix poisedPts4 1 a = poisedPts4 a 0 :=
   coordMatrix_apply_succ poisedPts4 0 a
@@ -838,11 +839,11 @@ noncomputable def poisedPts5 : Fin 5 → Euc 2
   | 3 => mkEuc2 1 1
   | 4 => mkEuc2 2 1
 
-@[simp, grind =] theorem poisedPts5_zero : poisedPts5 0 = mkEuc2 0 0 := rfl
-@[simp, grind =] theorem poisedPts5_one : poisedPts5 1 = mkEuc2 1 0 := rfl
-@[simp, grind =] theorem poisedPts5_two : poisedPts5 2 = mkEuc2 0 1 := rfl
-@[simp, grind =] theorem poisedPts5_three : poisedPts5 3 = mkEuc2 1 1 := rfl
-@[simp, grind =] theorem poisedPts5_four : poisedPts5 4 = mkEuc2 2 1 := rfl
+@[simp, grind =] theorem poisedPts5_zero : poisedPts5 0 = mkEuc2 0 0 := by rfl
+@[simp, grind =] theorem poisedPts5_one : poisedPts5 1 = mkEuc2 1 0 := by rfl
+@[simp, grind =] theorem poisedPts5_two : poisedPts5 2 = mkEuc2 0 1 := by rfl
+@[simp, grind =] theorem poisedPts5_three : poisedPts5 3 = mkEuc2 1 1 := by rfl
+@[simp, grind =] theorem poisedPts5_four : poisedPts5 4 = mkEuc2 2 1 := by rfl
 
 private lemma poisedPts5_coord_1 (a : Fin 5) : coordMatrix poisedPts5 1 a = poisedPts5 a 0 :=
   coordMatrix_apply_succ poisedPts5 0 a

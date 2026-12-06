@@ -24,9 +24,9 @@ $u$-deformed homogeneous functions and Ramanujan partial theta functions*), form
 and the base API for Ramanujan's two-variable partial theta function from Section 6.
 
 Classical Section 2 identities inherited directly from `PaperLib.Analysis.QCalculus.QBinomial`:
-* `\label{iden4}`: `TauCeti.qPochhammerInf_eq_qPochhammer_mul` and
+* Eq. (2): `TauCeti.qPochhammerInf_eq_qPochhammer_mul` and
   `QCalculus.complexQPochhammer_natCast`.
-* `\label{iden5}`, `\label{iden6}`: `TauCeti.qPochhammer_add`,
+* Eq. (3), Eq. (4): `TauCeti.qPochhammer_add`,
   `QCalculus.qPochhammer_mul_inv_pow_eq`.
 * Gaussian quotient and ${}_1\phi_0$ $q$-binomial theorem:
   `QCalculus.qBinom_eq_qPochhammer_div_of_norm_lt_one`, `QCalculus.basicHypergeom_one_zero`,
@@ -75,7 +75,7 @@ None in Section 2 or the base partial theta definition (routine nonvanishing con
 $a_i q^k \ne 1$ and $b_j q^k \ne 1$ for basic hypergeometric series are made explicit).
 -/
 
-@[expose] public section
+public section
 
 open scoped PowerSeries
 
@@ -95,7 +95,7 @@ def multiQPochhammer {m : ℕ} (a : Fin m → R) (q : R) (n : ℕ) : R :=
 
 /-- Defining product formula for `multiQPochhammer`. -/
 theorem multiQPochhammer_def {m : ℕ} (a : Fin m → R) (q : R) (n : ℕ) :
-    multiQPochhammer a q n = ∏ i, TauCeti.qPochhammer (a i) q n := rfl
+    multiQPochhammer a q n = ∏ i, TauCeti.qPochhammer (a i) q n := by rfl
 
 /-- At order `n = 0`, `multiQPochhammer` evaluates to `1`. -/
 @[simp, grind =] theorem multiQPochhammer_zero {m : ℕ} (a : Fin m → R) (q : R) :
@@ -126,7 +126,7 @@ noncomputable def multiQPochhammerInf {𝕜 : Type*} [NormedField 𝕜] {m : ℕ
 
 /-- Defining product formula for `multiQPochhammerInf`. -/
 theorem multiQPochhammerInf_def {𝕜 : Type*} [NormedField 𝕜] {m : ℕ} (a : Fin m → 𝕜) (q : 𝕜) :
-    multiQPochhammerInf a q = ∏ i, TauCeti.qPochhammerInf (a i) q := rfl
+    multiQPochhammerInf a q = ∏ i, TauCeti.qPochhammerInf (a i) q := by rfl
 
 /-- Over an empty parameter tuple, `multiQPochhammerInf` evaluates to `1`. -/
 @[simp, grind =] theorem multiQPochhammerInf_empty {𝕜 : Type*} [NormedField 𝕜]
@@ -146,7 +146,7 @@ theorem choose_two_add (n k : ℕ) : (n + k).choose 2 = n.choose 2 + k.choose 2 
 def intBinomTwo (m : ℤ) : ℤ := m * (m - 1) / 2
 
 /-- Defining formula for `intBinomTwo`. -/
-theorem intBinomTwo_def (m : ℤ) : intBinomTwo m = m * (m - 1) / 2 := rfl
+theorem intBinomTwo_def (m : ℤ) : intBinomTwo m = m * (m - 1) / 2 := by rfl
 
 private lemma two_mul_intBinomTwo (m : ℤ) : 2 * intBinomTwo m = m * (m - 1) := by
   rw [intBinomTwo_def]
@@ -206,7 +206,7 @@ noncomputable def genQBinom (q α : ℂ) (k : ℕ) : ℂ :=
 /-- Defining quotient formula for `genQBinom`. -/
 theorem genQBinom_def (q α : ℂ) (k : ℕ) :
     genQBinom q α k =
-      (∏ j ∈ Finset.range k, (1 - q ^ (α - (j : ℂ)))) / TauCeti.qPochhammer q q k := rfl
+      (∏ j ∈ Finset.range k, (1 - q ^ (α - (j : ℂ)))) / TauCeti.qPochhammer q q k := by rfl
 
 /-- At lower index `k = 0`, `genQBinom` equals `1`. -/
 @[simp, grind =] theorem genQBinom_zero (q α : ℂ) : genQBinom q α 0 = 1 := by simp [genQBinom_def]
@@ -402,7 +402,7 @@ noncomputable def deformedBasicHypergeomTerm {r s : ℕ} (a : Fin r → 𝕜) (b
 theorem deformedBasicHypergeomTerm_def {r s : ℕ} (a : Fin r → 𝕜) (b : Fin s → 𝕜)
     (q u z : 𝕜) (n : ℕ) :
     deformedBasicHypergeomTerm a b q u z n =
-      u ^ (n.choose 2) * QCalculus.basicHypergeomTerm a b q z n := rfl
+      u ^ (n.choose 2) * QCalculus.basicHypergeomTerm a b q z n := by rfl
 
 /-- Explicit expansion of `deformedBasicHypergeomTerm` in terms of `multiQPochhammer`. -/
 theorem deformedBasicHypergeomTerm_eq_mul_multiQPochhammer {r s : ℕ} (a : Fin r → 𝕜)
@@ -420,7 +420,7 @@ noncomputable def deformedBasicHypergeom {r s : ℕ} (a : Fin r → 𝕜) (b : F
 
 /-- Defining `tsum` formula for `deformedBasicHypergeom`. -/
 theorem deformedBasicHypergeom_def {r s : ℕ} (a : Fin r → 𝕜) (b : Fin s → 𝕜) (q u z : 𝕜) :
-    deformedBasicHypergeom a b q u z = ∑' n : ℕ, deformedBasicHypergeomTerm a b q u z n := rfl
+    deformedBasicHypergeom a b q u z = ∑' n : ℕ, deformedBasicHypergeomTerm a b q u z n := by rfl
 
 /-- At `n = 0`, `deformedBasicHypergeomTerm` evaluates to `1` (including at $u = 0$). -/
 @[simp, grind =] theorem deformedBasicHypergeomTerm_zero {r s : ℕ} (a : Fin r → 𝕜) (b : Fin s → 𝕜)
@@ -694,7 +694,7 @@ noncomputable def halfIntUpperParams {r : ℕ} (a : Fin (r + 1) → ℂ) : Fin (
 theorem halfIntUpperParams_def {r : ℕ} (a : Fin (r + 1) → ℂ) (k : Fin (2 * r + 2)) :
     halfIntUpperParams a k =
       if k.1 % 2 = 0 then (a ⟨k.1 / 2, by omega⟩) ^ (1 / 2 : ℂ)
-      else -((a ⟨k.1 / 2, by omega⟩) ^ (1 / 2 : ℂ)) := rfl
+      else -((a ⟨k.1 / 2, by omega⟩) ^ (1 / 2 : ℂ)) := by rfl
 
 /-- Lower parameter tuple $(\sqrt{b_1}, -\sqrt{b_1}, \dots, \sqrt{b_r}, -\sqrt{b_r}, -\sqrt{q},
 \mathbf{0}_{2 m + 1})$ for the half-integer reduction of ${}_{r + 1}\Phi_r$. -/
@@ -713,7 +713,7 @@ theorem halfIntLowerParams_def {r : ℕ} (b : Fin r → ℂ) (q : ℂ) (m : ℕ)
       if h : k.1 < 2 * r then
         if k.1 % 2 = 0 then (b ⟨k.1 / 2, by omega⟩) ^ (1 / 2 : ℂ)
         else -((b ⟨k.1 / 2, by omega⟩) ^ (1 / 2 : ℂ))
-      else if k.1 = 2 * r then -(q ^ (1 / 2 : ℂ)) else 0 := rfl
+      else if k.1 = 2 * r then -(q ^ (1 / 2 : ℂ)) else 0 := by rfl
 
 private lemma cpow_half_sq (w : ℂ) : (w ^ (1 / 2 : ℂ)) ^ (2 : ℕ) = w := by
   rw [← Complex.cpow_nat_mul]; norm_num
@@ -840,7 +840,7 @@ noncomputable def jacksonDiff (q : 𝕜) (f : 𝕜 → 𝕜) (x : 𝕜) : 𝕜 :
 
 /-- Defining formula for `jacksonDiff`. -/
 theorem jacksonDiff_def (q : 𝕜) (f : 𝕜 → 𝕜) (x : 𝕜) :
-    jacksonDiff q f x = (1 - q) * QCalculus.qDeriv q f x := rfl
+    jacksonDiff q f x = (1 - q) * QCalculus.qDeriv q f x := by rfl
 
 /-- Explicit difference-quotient formula $D_q f(x) = (f(x) - f(q x)) / x$ for $x \ne 0$. -/
 theorem jacksonDiff_of_ne_zero {q : 𝕜} {f : 𝕜 → 𝕜} {x : 𝕜} (hx : x ≠ 0) :
@@ -1041,7 +1041,7 @@ noncomputable def formalJacksonDiff (q : R) (F : R⟦X⟧) : R⟦X⟧ :=
 /-- Defining formula for `formalJacksonDiff`. -/
 theorem formalJacksonDiff_def (q : R) (F : R⟦X⟧) :
     formalJacksonDiff q F =
-      PowerSeries.mk fun k ↦ (1 - q ^ (k + 1)) * PowerSeries.coeff (k + 1) F := rfl
+      PowerSeries.mk fun k ↦ (1 - q ^ (k + 1)) * PowerSeries.coeff (k + 1) F := by rfl
 
 /-- Coefficient formula for `formalJacksonDiff`. -/
 @[simp, grind =] theorem coeff_formalJacksonDiff (q : R) (F : R⟦X⟧) (j : ℕ) :
@@ -1168,7 +1168,7 @@ def formalPartialTheta {R : Type*} [CommRing R] (Q : R) : R⟦X⟧ :=
 
 /-- Defining formula for `formalPartialTheta`. -/
 theorem formalPartialTheta_def {R : Type*} [CommRing R] (Q : R) :
-    formalPartialTheta Q = PowerSeries.mk fun k ↦ Q ^ (k.choose 2) := rfl
+    formalPartialTheta Q = PowerSeries.mk fun k ↦ Q ^ (k.choose 2) := by rfl
 
 /-- Coefficient evaluation $[X^k] \Theta(X, Q) = Q^{\binom{k}{2}}$. -/
 @[simp, grind =] theorem coeff_formalPartialTheta {R : Type*} [CommRing R] (Q : R) (k : ℕ) :
@@ -1190,7 +1190,7 @@ def partialThetaTerm (z Q : 𝕜) (k : ℕ) : 𝕜 := Q ^ (k.choose 2) * z ^ k
 
 /-- Defining formula for `partialThetaTerm`. -/
 theorem partialThetaTerm_def (z Q : 𝕜) (k : ℕ) :
-    partialThetaTerm z Q k = Q ^ (k.choose 2) * z ^ k := rfl
+    partialThetaTerm z Q k = Q ^ (k.choose 2) * z ^ k := by rfl
 
 /-- At `k = 0`, `partialThetaTerm z Q 0 = 1`. -/
 @[simp, grind =] theorem partialThetaTerm_zero (z Q : 𝕜) : partialThetaTerm z Q 0 = 1 := by
@@ -1201,7 +1201,8 @@ z^k$. -/
 noncomputable def partialTheta (z Q : 𝕜) : 𝕜 := ∑' k : ℕ, partialThetaTerm z Q k
 
 /-- Defining `tsum` formula for `partialTheta`. -/
-theorem partialTheta_def (z Q : 𝕜) : partialTheta z Q = ∑' k : ℕ, partialThetaTerm z Q k := rfl
+theorem partialTheta_def (z Q : 𝕜) :
+    partialTheta z Q = ∑' k : ℕ, partialThetaTerm z Q k := by rfl
 
 /-- At $z = 0$, $\Theta(0, Q) = 1$ for every $Q$. -/
 @[simp, grind =] theorem partialTheta_zero_left (Q : 𝕜) : partialTheta (0 : 𝕜) Q = 1 := by

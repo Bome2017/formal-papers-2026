@@ -19,7 +19,7 @@ public import Papers.arxiv_2604_22007.ZeroCancellation
 Formalization of Section 5 and the Section 2 solution-set statements of Luka Andrenšek,
 *Zero Cancellation and Equation Structure in Kiselman's Semigroup* (`arXiv:2604.22007v1`), on
 `KiselmanMonoid (Fin n)` and `FreeMonoid (Fin n)`. All declarations in this file live in
-`namespace Papers.«arxiv-2604.22007»`.
+`namespace Papers.arxiv_2604_22007`.
 
 ## Main declarations
 
@@ -93,7 +93,7 @@ Formalization of Section 5 and the Section 2 solution-set statements of Luka And
   `zeroSolSet_mul_cases`, `zeroSolSet_cases_exhaustive`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_22007
 
@@ -184,6 +184,7 @@ section SolutionSetsAndDecomposition
 
 /-- Solution set $R = \{x \in K_n \mid x a_1 = f\}$ of the equation `x * of 0 = zeroElem (Fin n)`
 in `KiselmanMonoid (Fin n)` (`n ≥ 1`). -/
+@[expose]
 def zeroSolSet (n : ℕ) [NeZero n] : Set (KiselmanMonoid (Fin n)) :=
   {x | x * of 0 = zeroElem (Fin n)}
 /-- Definitional unfolding of `zeroSolSet`. -/
@@ -203,6 +204,7 @@ theorem idem_tailFinset_mem_zeroSolSet (n : ℕ) [NeZero n] :
 
 /-- Subset $T = \{x \in K_n^1 \mid x a_1 = f\}$ of solutions in `zeroSolSet n` whose canonical form
 contains `0 : Fin n`. -/
+@[expose]
 def nontrivialZeroSolSet (n : ℕ) [NeZero n] : Set (KiselmanMonoid (Fin n)) :=
   {x ∈ containsFirstSet n | x * of 0 = zeroElem (Fin n)}
 /-- Definitional unfolding of `nontrivialZeroSolSet`. -/
@@ -336,6 +338,7 @@ private lemma takeWhile_append_cons_of_forall {α : Type*} (p : α → Bool) :
       takeWhile_append_cons_of_forall p l₂ (fun x hx ↦ h₁ x (List.mem_cons_of_mem b hx)) ha]
 
 /-- Prefix word before the first occurrence of `0 : Fin n` in `x.toCanonicalWord`. -/
+@[expose]
 noncomputable def piPrefixWord {n : ℕ} [NeZero n] (x : KiselmanMonoid (Fin n)) :
     FreeMonoid (Fin n) :=
   FreeMonoid.ofList (x.toCanonicalWord.toList.takeWhile (· ≠ 0))
@@ -368,6 +371,7 @@ private lemma piPrefixWord_eq_of_toCanonicalWord_eq {n : ℕ} [NeZero n]
 
 /-- Prefix projection $\pi : K_n^1 \to \langle a_2, \dots, a_n \rangle$ sending an element
 `x : ↥(containsFirstSet n)` with canonical form `w * FreeMonoid.of 0 * u` to `mk w`. -/
+@[expose]
 noncomputable def piMap (n : ℕ) [NeZero n] (x : ↥(containsFirstSet n)) : ↥(tailSubmonoid n) :=
   ⟨mk (piPrefixWord x.1), mk_mem_tailSubmonoid_iff.mpr (piPrefixWord_mem_wordSet_tailFinset x.1)⟩
 /-- Definitional unfolding of `piMap`. -/
@@ -457,6 +461,7 @@ theorem piMap_not_mul_preserving {n : ℕ} [NeZero n] (hn : 2 ≤ n) :
 
 /-- Restriction $\pi|_T : T \to \langle a_2, \dots, a_n \rangle$ of `piMap n` to
 `nontrivialZeroSolSet n`. -/
+@[expose]
 noncomputable def piRestrict (n : ℕ) [NeZero n] (x : ↥(nontrivialZeroSolSet n)) :
     ↥(tailSubmonoid n) :=
   piMap n ⟨x.1, x.2.1⟩
@@ -559,6 +564,7 @@ theorem bijective_piRestrict (n : ℕ) [NeZero n] : Function.Bijective (piRestri
   ⟨injective_piRestrict n, surjective_piRestrict n⟩
 /-- Canonical bijection between `nontrivialZeroSolSet n` and `tailSubmonoid n` induced by
 `piRestrict n`. -/
+@[expose]
 noncomputable def piRestrictEquiv (n : ℕ) [NeZero n] :
     ↥(nontrivialZeroSolSet n) ≃ ↥(tailSubmonoid n) :=
   Equiv.ofBijective (piRestrict n) (bijective_piRestrict n)
@@ -593,6 +599,7 @@ section MinimalIndexAndExplicitT
 /-- Minimal prefix-absorption index
 $m(x) = \min \{i \in \{0, \dots, n\} \mid x e_{\{1, \dots, i\}} = f\}$ on
 `KiselmanMonoid (Fin n)`. -/
+@[expose]
 noncomputable def minZeroPrefixIndex {n : ℕ} (x : KiselmanMonoid (Fin n)) : ℕ :=
   ((Finset.Iic n).filter (fun i ↦ x * idem (prefixFinset n i) = zeroElem (Fin n))).min'
     ⟨n, Finset.mem_filter.mpr ⟨Finset.mem_Iic.mpr le_rfl,
@@ -870,6 +877,7 @@ section MultiplicationLawAndBenchmark
 
 /-- Subsemigroup $R = \{x \in K_n \mid x a_1 = f\}$ of `KiselmanMonoid (Fin n)` (`n ≥ 1`)
 consisting of all solutions to `x * of 0 = zeroElem (Fin n)`. -/
+@[expose]
 def zeroSolSubsemigroup (n : ℕ) [NeZero n] : Subsemigroup (KiselmanMonoid (Fin n)) where
   carrier := zeroSolSet n
   mul_mem' _ hy := by rw [mem_zeroSolSet_iff] at hy ⊢; rw [mul_assoc, hy, mul_zeroElem]

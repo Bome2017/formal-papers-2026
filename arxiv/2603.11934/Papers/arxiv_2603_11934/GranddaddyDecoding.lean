@@ -49,7 +49,7 @@ formula `granddaddyRank`, and the Section 3 examples.
 
 ## Formalization Notes
 
-- Remark 6 (`\label{rem:granddaddy}`, line 321) states unconditionally that $\mathbf{s}$ is a
+- Remark 3.1 (`subset.tex:321`) states unconditionally that $\mathbf{s}$ is a
   substring of $\mathrm{ap}(\beta_1)\mathrm{ap}(\beta_2)\mathrm{ap}(\beta_3)$. Cyclic existence
   and uniqueness of $(\beta_1, \beta_2, \beta_3)$ holds for all $\mathbf{s} \in \mathbf{S}_k(n)$
   (`existsUnique_granddaddy_triple`), while $\mathbf{s} \prec_{\mathrm{sub}}

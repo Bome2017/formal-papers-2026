@@ -40,7 +40,7 @@ Absolute Twistor Line and the Geometry of $\overline{\mathrm{Spec}\,\mathbf{Z}}$
 ## Source correspondence
 
 Citing `CC.tex` (`arXiv:2609.00299`, Section 3):
--  and : `Papers.arxiv_2609_00299.BombelliMu4`,
+- Section 3 (Eq. (8) and Eq. (9), `CC.tex:576-600`): `Papers.arxiv_2609_00299.BombelliMu4`,
   `Papers.arxiv_2609_00299.bombelliAlg`, `Papers.arxiv_2609_00299.bombelliGenJ`,
   `Papers.arxiv_2609_00299.bombelliGenM`, `Papers.arxiv_2609_00299.bombelliHomEquiv`,
   `Papers.arxiv_2609_00299.bombelliMap`, `Papers.arxiv_2609_00299.bombelliEmHomEquiv`.

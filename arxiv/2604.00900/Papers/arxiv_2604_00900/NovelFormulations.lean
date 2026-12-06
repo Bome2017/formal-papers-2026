@@ -79,7 +79,7 @@ solution operators) and **Section V** (*Online data-driven control*, including *
   updated parameter $\delta_t \neq \delta_{t-1}$ breaks equality in (10).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_00900
 
@@ -95,6 +95,7 @@ variable {n D : Type*} [Fintype n] [DecidableEq n] [Fintype D] [DecidableEq D]
 /-- The objective function of the squared soft-projection control formulation (8)
 (`eq:indicator_approx_squared`, Section IV, lines 344–348):
 $$J_{(8)}(w) := \|w - w_0\|_W^2 + \alpha \|(I - \tilde{P}_H) w\|_2^2.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def squaredSoftProjObjective (H : Matrix n D ℝ) (W : Matrix n n ℝ)
     (w₀ : n → ℝ) (alpha delta : ℝ) (w : n → ℝ) : ℝ :=
   weightedNormSq W (w - w₀) + alpha * vecL2NormSq ((1 - softProj H delta) *ᵥ w)
@@ -127,6 +128,7 @@ theorem isUnit_weight_add_smul_sq_one_sub_softProj (H : Matrix n D ℝ) {W : Mat
 /-- The unconstrained optimal trajectory of the squared soft-projection formulation (8)
 (`eq:indicator_approx_squared`, Section IV):
 $$w^\star_{(8)} := \left(W + \alpha (I - \tilde{P}_H)^2\right)^{-1} W w_0.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def squaredSoftProjOptTraj (H : Matrix n D ℝ) (W : Matrix n n ℝ)
     (w₀ : n → ℝ) (alpha delta : ℝ) : n → ℝ :=
   (W + alpha • ((1 - softProj H delta) * (1 - softProj H delta)))⁻¹ *ᵥ (W *ᵥ w₀)
@@ -236,6 +238,7 @@ theorem isMinOn_squaredSoftProjObjective_iff (H : Matrix n D ℝ) {W : Matrix n 
 /-- The objective function of the linear soft-projection control formulation (9)
 (`eq:indicator_approx`, Section IV, lines 357–361):
 $$J_{(9)}(w) := \|w - w_0\|_W^2 + \frac{\hat{\alpha}}{\delta} w^\top (I - \tilde{P}_H) w.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def linearSoftProjObjective (H : Matrix n D ℝ) (W : Matrix n n ℝ)
     (w₀ : n → ℝ) (alphaHat delta : ℝ) (w : n → ℝ) : ℝ :=
   weightedNormSq W (w - w₀) + (alphaHat / delta) * (w ⬝ᵥ ((1 - softProj H delta) *ᵥ w))
@@ -282,6 +285,7 @@ theorem isUnit_weight_add_smul_one_sub_softProj (H : Matrix n D ℝ) {W : Matrix
 /-- The unconstrained optimal trajectory of the linear soft-projection formulation (9)
 (`eq:indicator_approx`, Section IV, lines 383–385):
 $$w^\star_{(9)} := \left(W + \frac{\hat{\alpha}}{\delta} (I - \tilde{P}_H)\right)^{-1} W w_0.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def linearSoftProjOptTraj (H : Matrix n D ℝ) (W : Matrix n n ℝ)
     (w₀ : n → ℝ) (alphaHat delta : ℝ) : n → ℝ :=
   (W + (alphaHat / delta) • (1 - softProj H delta))⁻¹ *ᵥ (W *ᵥ w₀)
@@ -548,7 +552,9 @@ theorem thm_generalizing_DeePC {H : Matrix n D ℝ} {W : Matrix n n ℝ} (w₀ :
 $M_{(8)} := (I + \alpha \delta^2 (H H^\top + \delta I)^{-2})^{-1}$
 mapping $w_0$ to the unconstrained solution of Problem (8) when $W = I$
 (Section IV.A, line 420). -/
-noncomputable def solutionMapSquared (H : Matrix n D ℝ) (alpha delta : ℝ) : Matrix n n ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def solutionMapSquared (H : Matrix n D ℝ) (alpha delta : ℝ) :
+    Matrix n n ℝ :=
   (1 + (alpha * delta ^ 2) • ((H * Hᵀ + delta • 1)⁻¹ * (H * Hᵀ + delta • 1)⁻¹))⁻¹
 
 omit [DecidableEq D] in
@@ -571,7 +577,9 @@ theorem squaredSoftProjOptTraj_one_eq_solutionMapSquared_mulVec (H : Matrix n D 
 $M_{(9)} := (I + \hat{\alpha} (H H^\top + \delta I)^{-1})^{-1}$
 mapping $w_0$ to the unconstrained solution of Problem (9) when $W = I$
 (Section IV.A, line 421). -/
-noncomputable def solutionMapLinear (H : Matrix n D ℝ) (alphaHat delta : ℝ) : Matrix n n ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def solutionMapLinear (H : Matrix n D ℝ) (alphaHat delta : ℝ) :
+    Matrix n n ℝ :=
   (1 + alphaHat • (H * Hᵀ + delta • 1)⁻¹)⁻¹
 
 omit [DecidableEq D] in
@@ -592,6 +600,7 @@ theorem linearSoftProjOptTraj_one_eq_solutionMapLinear_mulVec (H : Matrix n D �
 /-- The second-order eigenvalue filter function for $M_{(8)}$ (Section IV.A, line 425):
 $$\lambda_i(M_{(8)}) =
   \frac{(\sigma_i^2 + \delta)^2}{(\sigma_i^2 + \delta)^2 + \alpha \delta^2}.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eigenvalueSquaredFilter (sigma alpha delta : ℝ) : ℝ :=
   (sigma ^ 2 + delta) ^ 2 / ((sigma ^ 2 + delta) ^ 2 + alpha * delta ^ 2)
 
@@ -602,6 +611,7 @@ theorem eigenvalueSquaredFilter_def (sigma alpha delta : ℝ) :
 
 /-- The first-order eigenvalue filter function for $M_{(9)}$ (Section IV.A, line 425):
 $$\lambda_i(M_{(9)}) = \frac{\sigma_i^2 + \delta}{\sigma_i^2 + \delta + \hat{\alpha}}.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eigenvalueLinearFilter (sigma alphaHat delta : ℝ) : ℝ :=
   (sigma ^ 2 + delta) / (sigma ^ 2 + delta + alphaHat)
 
@@ -715,6 +725,7 @@ variable {n D : Type*} [Fintype n] [DecidableEq n] [Fintype D] [DecidableEq D]
 /-- Appending a new column trajectory $w^\mathrm{d}_{t-L,t} \in \mathbb{R}^{qL}$ to the previous
 data matrix $H_{t-1} \in \mathbb{R}^{qL \times D}$ to form $H_t = [H_{t-1}\ w^\mathrm{d}_{t-L,t}]$
 (Section V, lines 450–454). -/
+@[expose, nolint defsWithUnderscore]
 def appendCol (H : Matrix n D ℝ) (w : n → ℝ) : Matrix n (D ⊕ Unit) ℝ :=
   Matrix.of fun i ↦ Sum.elim (H i) (fun _ ↦ w i)
 
@@ -740,6 +751,7 @@ theorem appendCol_mul_transpose (H : Matrix n D ℝ) (w : n → ℝ) :
 
 /-- The online residual vector $\tilde{w}_t := (I - \tilde{P}_{H_{t-1}}^W W) w^\mathrm{d}_{t-L,t}$
 from **Proposition 1** (`prop:update`, line 470). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def onlineResidual (H : Matrix n D ℝ) (W : Matrix n n ℝ)
     (delta : ℝ) (w : n → ℝ) : n → ℝ :=
   (1 - weightedSoftProj H W delta * W) *ᵥ w
@@ -751,6 +763,7 @@ theorem onlineResidual_def (H : Matrix n D ℝ) (W : Matrix n n ℝ)
 
 /-- The normalization factor $\gamma_t := 1 + \frac{1}{\delta_{t-1}} \tilde{w}_t^\top W
 w^\mathrm{d}_{t-L,t}$ from **Proposition 1** (`prop:update`, line 471). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def onlineGamma (H : Matrix n D ℝ) (W : Matrix n n ℝ)
     (delta : ℝ) (w : n → ℝ) : ℝ :=
   1 + (1 / delta) * (onlineResidual H W delta w ⬝ᵥ (W *ᵥ w))
@@ -764,6 +777,7 @@ theorem onlineGamma_def (H : Matrix n D ℝ) (W : Matrix n n ℝ)
 /-- The rank-one soft-projector update formula on the right-hand side of Equation (10)
 (`eq:req_formula_weighted`, **Proposition 1**, line 466):
 $$\tilde{P}_{H_{t-1}}^W + \frac{1}{\gamma_t \delta_{t-1}} \tilde{w}_t \tilde{w}_t^\top.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def onlineSoftProjUpdate (H : Matrix n D ℝ) (W : Matrix n n ℝ)
     (delta : ℝ) (w : n → ℝ) : Matrix n n ℝ :=
   weightedSoftProj H W delta +
@@ -781,6 +795,7 @@ theorem onlineSoftProjUpdate_def (H : Matrix n D ℝ) (W : Matrix n n ℝ)
 omit [DecidableEq n] [DecidableEq D] in
 /-- The trace-based regularization parameter $\delta_t := \epsilon \cdot \mathrm{tr}(H_t H_t^\top)$
 from **Proposition 1** (`prop:update`, line 472). -/
+@[expose, nolint defsWithUnderscore]
 def traceRegParam (eps : ℝ) (H : Matrix n D ℝ) : ℝ :=
   eps * (H * Hᵀ).trace
 
@@ -792,6 +807,7 @@ theorem traceRegParam_def (eps : ℝ) (H : Matrix n D ℝ) :
 omit [DecidableEq n] [Fintype D] [DecidableEq D] in
 /-- The recursive regularization parameter update $\delta_t = \delta_{t-1} + \epsilon \|w\|_2^2$
 from **Proposition 1** (`prop:update`, line 472). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def onlineDeltaUpdate (deltaPrev eps : ℝ) (w : n → ℝ) : ℝ :=
   deltaPrev + eps * (w ⬝ᵥ w)
 

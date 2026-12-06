@@ -10,20 +10,21 @@ module
    no endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2609_36313.PreorderExtension
-public import Papers.arxiv_2609_36313.PureOrderTrace
-public import Papers.arxiv_2609_36313.DimensionReduction
+public import Papers.arxiv_2609_36313.MinimalOrders
 public import Mathlib.Data.List.TFAE
 
+import Papers.arxiv_2609_36313.PreorderExtension
+import Papers.arxiv_2609_36313.PureOrderTrace
+import Papers.arxiv_2609_36313.DimensionReduction
 import Mathlib.Data.Set.Finite.Lattice
 import Mathlib.Tactic.TFAE
 
 /-!
 # Transfer from the Lower Part and Equivalence of Question Variants
 
-This module formalizes Proposition 5.3 and Theorem 5.4
-(`\label{thm:question_variants}`, `minimal2.tex`, lines 459–480) of Grzegorz Jagiella, *On
-canonicity of almost linear minimal orders* (`arXiv:2609.36313v1`), under standard Lean axioms.
+This module formalizes Proposition 5.3 and Theorem 5.4 (`minimal2.tex`, lines 459–480) of Grzegorz
+Jagiella, *On canonicity of almost linear minimal orders* (`arXiv:2609.36313v1`), under standard
+Lean axioms.
 
 ## Main declarations
 
@@ -41,9 +42,9 @@ canonicity of almost linear minimal orders* (`arXiv:2609.36313v1`), under standa
 
 ## Source correspondence
 
-- Section 5 (`\label{prop:interpretation_M_LM}`, `minimal2.tex:459-465`):
+- Section 5 (Proposition 5.3, `minimal2.tex:459-465`):
   `subrelStructure`, `instStrictOrderedStructureSubrel`, `interpretsLinearOrder_of_lowerPart`.
-- Section 5 (`\label{thm:question_variants}`, `minimal2.tex:468-480`):
+- Section 5 (Theorem 5.4, `minimal2.tex:468-480`):
   `Variant1`..`Variant4`, `variant1_iff_variant2`, `variant2_iff_variant4`,
   `variant3_iff_variant4`, `variant4_imp_variant1`, `question_variants_tfae`.
 
@@ -52,7 +53,7 @@ canonicity of almost linear minimal orders* (`arXiv:2609.36313v1`), under standa
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_36313
 
@@ -65,7 +66,7 @@ section SubrelAndInterpretability
 universe u v w w'
 
 /-- Canonical induced `L`-structure on a subset `S : Set M` for a relational language `L`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def subrelStructure (L : Language.{u, v}) [L.IsRelational] {M : Type w} [L.Structure M]
     (S : Set M) : L.Structure ↥S where
   funMap f _ := isEmptyElim f
@@ -533,6 +534,7 @@ universe u v w w'
 
 /-- Variant (1): every minimal ordered structure with an infinite chain interprets an infinite
 linear order in some finite dimension. -/
+@[expose]
 def Variant1 : Prop :=
   ∀ {L : Language.{u, v}} {M : Type w} [L.Structure M] [Language.IsStrictOrdered L] [LT M]
     [L.StrictOrderedStructure M] [IsStrictOrder M (· < ·)],
@@ -551,6 +553,7 @@ theorem variant1_def :
 
 /-- Variant (2): every minimal ordered structure with an infinite chain interprets an infinite
 linear order in dimension `1`. -/
+@[expose]
 def Variant2 : Prop :=
   ∀ {L : Language.{u, v}} {M : Type w} [L.Structure M] [Language.IsStrictOrdered L] [LT M]
     [L.StrictOrderedStructure M] [IsStrictOrder M (· < ·)],
@@ -569,6 +572,7 @@ theorem variant2_def :
 
 /-- Variant (3): every minimal ordered structure of `Type(ω)` interprets `(ℕ, <)` in some finite
 dimension. -/
+@[expose]
 def Variant3 : Prop :=
   ∀ {L : Language.{u, v}} {M : Type w} [L.Structure M] [Language.IsStrictOrdered L] [LT M]
     [L.StrictOrderedStructure M] [IsStrictOrder M (· < ·)],
@@ -585,6 +589,7 @@ theorem variant3_def :
 
 /-- Variant (4): every minimal ordered structure of `Type(ω)` interprets `(ℕ, <)` in dimension
 `1`. -/
+@[expose]
 def Variant4 : Prop :=
   ∀ {L : Language.{u, v}} {M : Type w} [L.Structure M] [Language.IsStrictOrdered L] [LT M]
     [L.StrictOrderedStructure M] [IsStrictOrder M (· < ·)],

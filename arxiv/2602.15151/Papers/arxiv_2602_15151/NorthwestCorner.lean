@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan Nickel, Justo Puerto, Simon Ramoser,
    Alberto Torrejon, "Revisiting transportation problems under Monge costs with applications to
-   the Discrete Ordered Median Problem", arXiv:2602.15151 (v1), https://arxiv.org/abs/2602.15151.
+   the Discrete Ordered Median Problem", arXiv:2602.15151 (v3), https://arxiv.org/abs/2602.15151.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import TauCeti.Algebra.BigOperators.Finset.PartialSum
 This module formalizes the greedy northwest-corner rule for balanced transportation problems from
 Section 2 of Stefan Nickel, Justo Puerto, Simon Ramoser, and Alberto Torrejon, *Revisiting
 transportation problems under Monge costs with applications to the Discrete Ordered Median Problem*
-(`arXiv:2602.15151` (`v1`)).
+(`arXiv:2602.15151` (`v3`)).
 
 ## Main declarations
 
@@ -42,9 +42,9 @@ transportation problems under Monge costs with applications to the Discrete Orde
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 2 (`lines 123–180`): balanced
-transportation LP `\eqref{transportation}` (`lines 139–150`) and Algorithm 1
-(`\label{NW_corner_rule}`, `lines 153–180`). All proofs rely solely on standard Lean axioms.
+Corresponds to `main.tex`, Section 2 (`lines 114–160`): balanced
+transportation LP (`TP`, `lines 118–125`) and Algorithm 1
+(`NW_corner_rule`, `lines 132–159`). All proofs rely solely on standard Lean axioms.
 Source discrepancies: None.
 -/
 

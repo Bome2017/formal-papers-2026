@@ -96,8 +96,8 @@ Dmitry Mekhontsev, *"The aspect ratio of the Twin Dragon is $1/\varphi$"* (`arXi
 
 ## Formalization Notes
 
-- In `prop:family-N` (`\label{eq:psi-N}`, lines 655–661) and the closing remark of
-  `arXiv:2604.05010`, the principal-axis angle defined in `thm:family` by
+- In Proposition 12(ii) (Equation (11), lines 655–661) and Remark 13 of
+  `arXiv:2604.05010`, the principal-axis angle defined in Theorem 2 by
   $\psi := \frac{1}{2}\arg\omega$ under the standard principal value
   $\arg : \mathbb{C}^\times \to (-\pi, \pi]$ is stated to satisfy
   $\psi_{N, \ell} = -\frac{1}{2}\arg(\lambda^2 - 1)$ across $0 \le \ell < 2\sqrt{N}$.
@@ -112,7 +112,7 @@ Dmitry Mekhontsev, *"The aspect ratio of the Twin Dragon is $1/\varphi$"* (`arXi
   See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05010
 
@@ -125,6 +125,7 @@ open scoped Real ENNReal
 
 /-- Centered standard integer digits $t_k = k - \frac{N - 1}{2}$ ($k \in \mathrm{Fin}\,N$) obtained
 by subtracting the arithmetic mean from $\{0, 1, \dots, N - 1\}$. -/
+@[expose]
 noncomputable def quadTileCenteredDigits (N : ℕ) : Fin N → ℂ :=
   centerDigits (fun k : Fin N ↦ ((k : ℕ) : ℂ))
 
@@ -247,6 +248,7 @@ theorem norm_inv_quadTileRoot_sq {N : ℕ} {ℓ : ℤ} (hdisc : ℓ ^ 2 < 4 * (N
 
 /-- The compact plane-filling digit-tile attractor $K_{N, \ell} \subseteq \mathbb{C}$ of the $N$-map
 tiling IFS $f_k(z) = \lambda_{N, \ell}^{-1}(z + t_k)$ with centered standard digits. -/
+@[expose]
 noncomputable def quadTileAttractor {N : ℕ} (hN : 2 ≤ N) {ℓ : ℤ}
     (hdisc : ℓ ^ 2 < 4 * (N : ℤ)) : NonemptyCompacts ℂ :=
   have : Nonempty (Fin N) := Fin.pos_iff_nonempty.mp (by omega)
@@ -274,6 +276,7 @@ lemma quadTileAttractor_eq_ifsAttractor {N : ℕ} [NeZero N] (hN : 2 ≤ N) {ℓ
 
 /-- The equal-weight self-similar Borel probability measure $\mu_{N, \ell}$ on $\mathbb{C}$ for the
 $N$-map tiling IFS with contraction $\lambda_{N, \ell}^{-1}$ and centered standard digits. -/
+@[expose]
 noncomputable def quadTileMeasure {N : ℕ} (hN : 2 ≤ N) {ℓ : ℤ}
     (hdisc : ℓ ^ 2 < 4 * (N : ℤ)) : Measure ℂ :=
   have : Nonempty (Fin N) := Fin.pos_iff_nonempty.mp (by omega)
@@ -301,6 +304,7 @@ lemma quadTileMeasure_eq_ifsSelfSimilarMeasure {N : ℕ} [NeZero N] (hN : 2 ≤ 
 
 /-- The complex second moment $\omega_{N, \ell} = \int z^2\,d\mu_{N, \ell}(z)$ of the $N$-map
 $\lambda_{N, \ell}$ tiling IFS. -/
+@[expose]
 noncomputable def quadTileSecondMoment {N : ℕ} (hN : 2 ≤ N) {ℓ : ℤ}
     (hdisc : ℓ ^ 2 < 4 * (N : ℤ)) : ℂ :=
   have : Nonempty (Fin N) := Fin.pos_iff_nonempty.mp (by omega)
@@ -325,6 +329,7 @@ lemma quadTileSecondMoment_eq_ifsSecondMoment {N : ℕ} [NeZero N] (hN : 2 ≤ N
 
 /-- The principal-axis orientation angle $\psi_{N, \ell} = \frac{1}{2}\arg\omega_{N, \ell}$ of the
 $N$-map $\lambda_{N, \ell}$ tiling IFS. -/
+@[expose]
 noncomputable def quadTileMajorAxisAngle {N : ℕ} (hN : 2 ≤ N) {ℓ : ℤ}
     (hdisc : ℓ ^ 2 < 4 * (N : ℤ)) : ℝ :=
   have : Nonempty (Fin N) := Fin.pos_iff_nonempty.mp (by omega)

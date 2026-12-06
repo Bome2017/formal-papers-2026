@@ -12,7 +12,6 @@ module
 -/
 
 public import Papers.arxiv_2603_21564.Defs
-public import Papers.arxiv_2603_21564.SelfSufficiency
 public import Mathlib.Data.List.Sort
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -62,9 +61,9 @@ Formalizes:
 
 - `workshop_paper.tex` Section 2.4 (Traversal, lines 99–102)
 - `workshop_paper.tex` Section 3 (Instantiation, lines 103–131)
-- `workshop_paper.tex` Appendix C (`\label{app:coherence}`, lines 194–234)
-- `workshop_paper.tex` Appendix D (`\label{app:algorithms}`, lines 235–252)
-- `workshop_paper.tex` Appendix E (`\label{app:task_agent_extension}`, lines 253–261)
+- `workshop_paper.tex` Appendix C (Affinity and Coherence, lines 194–234)
+- `workshop_paper.tex` Appendix D (Traversal Algorithms, lines 235–252)
+- `workshop_paper.tex` Appendix E (Task and Agent Hierarchies, lines 253–261)
 
 ## Formalization Notes
 
@@ -74,6 +73,8 @@ Formalizes:
 public section
 
 namespace Papers.arxiv_2603_21564
+
+open scoped Papers.arxiv_2603_21564
 
 section TraversalAlgorithms
 
@@ -238,8 +239,12 @@ theorem topDownRefinement_budget_le {ι : Type u} {F : ι → Type v} {Tok : Typ
     [DecidableEq (InfoUnit ι F Tok)] {L : ℕ}
     (H : MemoryHierarchy (InfoUnit ι F Tok) L) (score : InfoUnit ι F Tok → ℝ)
     (beam : Fin (L + 1) → ℕ) (B : ℕ) :
-    ∑ u ∈ topDownRefinement H score beam B, u.tokenLen ≤ B :=
-  budgetTruncate_sum_le _ _ _
+    ∑ u ∈ topDownRefinement H score beam B, u.tokenLen ≤ B := by
+  classical
+  rw [topDownRefinement]
+  exact budgetTruncate_sum_le (fun u ↦ u.tokenLen)
+    (topDownLoop H score beam L le_rfl
+      (topK (H.layerVertices (Fin.last L)) score (beam (Fin.last L)))).toList B
 
 /-- **Algorithm 2: Collapsed search** (RAPTOR). Pools all nodes across levels `0 .. L`, selects
 the top-`k` nodes globally, expands non-leaves to their base atoms in $V_0$, and truncates to
@@ -274,8 +279,13 @@ theorem collapsedSearch_budget_le {ι : Type u} {F : ι → Type v} {Tok : Type 
     [DecidableEq (InfoUnit ι F Tok)] {L : ℕ}
     (H : MemoryHierarchy (InfoUnit ι F Tok) L) (score : InfoUnit ι F Tok → ℝ)
     (k : ℕ) (B : ℕ) :
-    ∑ u ∈ collapsedSearch H score k B, u.tokenLen ≤ B :=
-  budgetTruncate_sum_le _ _ _
+    ∑ u ∈ collapsedSearch H score k B, u.tokenLen ≤ B := by
+  classical
+  rw [collapsedSearch]
+  exact budgetTruncate_sum_le (fun u ↦ u.tokenLen)
+    ((topK (Finset.univ.biUnion fun ℓ : Fin (L + 1) ↦
+        (H.layerVertices ℓ).image fun v ↦ (ℓ, v)) (fun p ↦ score p.2) k).biUnion
+      fun p ↦ H.leafAtoms p.1.val (Nat.le_of_lt_succ p.1.isLt) p.2).toList B
 
 /-- Iterative navigation loop for Algorithm 3: while budget remains and fuel is positive, selects
 a node from the active context via `select`; collects leaf atoms (`ℓ = 0`) if within remaining

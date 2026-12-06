@@ -58,8 +58,9 @@ and 3-node non-uniform cyclic networks.
 ## Source correspondence
 
 Corresponds to Section 3.4 (`Specific Topologies with Explicit \underline{R}, \overline{R}`),
-Subsections 3.4.1 (`Uniform Complete Networks`, Theorem 4), 3.4.2 (`Cycles and Rings`, Theorem 5),
-and 3.4.3 (3-node non-uniform cyclic network, Theorem 6) of `arXiv:2602.22482v1`.
+Subsections 3.4.1 (`Uniform Complete Networks`, Theorem 4, `main.tex:635`) and 3.4.2 (`Cycles and
+Rings`, Theorem 5, `main.tex:700`, and 3-node non-uniform cyclic network, Theorem 6, `main.tex:740`)
+of `arXiv:2602.22482v1`.
 
 ## Formalization Notes
 
@@ -859,7 +860,7 @@ theorem uniformRingNetwork_two_rate_eq_one (F : Type*) [Field F] [Finite F] :
     exact one_le_maxComputationRate_rootedMACBC (completeStarMACBC (0 : Fin 2)) (by decide) F
   exact le_antisymm hle hge
 
-/-- **Erratum 3 Counterexample (`K = 2`)**: for `K = 2`, the entrywise `{0, 1}` uniform ring
+/-- **Theorem 5 Counterexample (`K = 2`)**: for `K = 2`, the entrywise `{0, 1}` uniform ring
 network has `maxComputationRate (uniformRingNetwork 2 _) F = 1 < 2 = 2 / (2 - 1)`, refuting the
 unrestricted `K ≥ 2` claim for entrywise `{0, 1}` uniform rings. -/
 theorem uniformRingNetwork_two_counterexample (F : Type*) [Field F] [Finite F] :
@@ -867,7 +868,7 @@ theorem uniformRingNetwork_two_counterexample (F : Type*) [Field F] [Finite F] :
   rw [uniformRingNetwork_two_rate_eq_one]
   norm_num
 
-/-! ### 3. 3-Node Non-Uniform Cyclic Networks (Section 3.4.3, Theorem 6) -/
+/-! ### 3. 3-Node Non-Uniform Cyclic Networks (Section 3.4.2, Theorem 6) -/
 
 /-- Three-node non-uniform directed cyclic network on `Fin 3` with link bandwidths
 `bw 0 1 = a`, `bw 1 2 = b`, `bw 2 0 = c`, and `0` on all other pairs. -/

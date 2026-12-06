@@ -56,9 +56,9 @@ axioms:
   - Section 5 minimal-counterexample reductions (lines 406–413, 493):
     `minDeg_ge_two_of_minimal_crown_counterexample`,
     `exists_rem_of_edge_minimal_crown_counterexample`.
-  - Section 5, Lemma `\label{lem:T*bound}` (lines 567–593):
+  - Section 5, Lemma 8 (lines 567–593):
     `crownCappedTotal_ge`, `crownCappedTotal_ge_of_minimal_counterexample`.
-  - Section 2, Theorem `\label{E4thm}` (lines 231–233) and Section 5 proof (lines 406–413,
+  - Section 2, Theorem 4 (lines 231–233) and Section 5 proof (lines 406–413,
     600–617): `mul_card_edges_le_of_not_embeds_crownHypergraph`,
     `linearExtremalNumber_crownHypergraph_le`,
     `linearExtremalNumber_crownHypergraph_real_le`.

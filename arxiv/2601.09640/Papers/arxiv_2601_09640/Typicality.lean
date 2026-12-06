@@ -17,7 +17,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # $\epsilon$-Typical Sets, Conditionally Typical Sets, and Atypicality Decay
 
 Formalization of the $\epsilon$-typicality machinery used in Section IV (lines 208–212,
-`\label{error 0 bound}`, `\label{error 1 bound}`, and `\label{Isolated Variance}`) of Miller and
+Eq. (4), Eq. (8), and Eq. (18)) of Miller and
 Chou, "Secret Sharing with Additive Access Structures from Correlated Random Variables"
 (arXiv:2601.09640v1):
 
@@ -32,7 +32,7 @@ Chou, "Secret Sharing with Additive Access Structures from Correlated Random Var
   `pmfShannonEntropyReal_dmsCoalitionDealerPMF_sub_fst`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2601_09640
 open scoped BigOperators ENNReal NNReal
@@ -47,7 +47,7 @@ def empiricalCount [DecidableEq α] {n : ℕ} (x : Fin n → α) (a : α) : ℕ 
 
 /-- Definitional unfolding of `empiricalCount`. -/
 lemma empiricalCount_def [DecidableEq α] {n : ℕ} (x : Fin n → α) (a : α) :
-    empiricalCount x a = (Finset.univ.filter fun i : Fin n ↦ x i = a).card := rfl
+    empiricalCount x a = (Finset.univ.filter fun i : Fin n ↦ x i = a).card := by rfl
 
 /-- The sum of `empiricalCount x a` over all $a \in \alpha$ equals the blocklength $n$. -/
 theorem sum_empiricalCount [Fintype α] [DecidableEq α] {n : ℕ} (x : Fin n → α) :
@@ -76,7 +76,7 @@ def empiricalFreq [DecidableEq α] {n : ℕ} (x : Fin n → α) (a : α) : ℝ :
 
 /-- Definitional unfolding of `empiricalFreq`. -/
 lemma empiricalFreq_def [DecidableEq α] {n : ℕ} (x : Fin n → α) (a : α) :
-    empiricalFreq x a = (empiricalCount x a : ℝ) / (n : ℝ) := rfl
+    empiricalFreq x a = (empiricalCount x a : ℝ) / (n : ℝ) := by rfl
 
 /-- Empirical frequency is always nonnegative. -/
 theorem empiricalFreq_nonneg [DecidableEq α] {n : ℕ} (x : Fin n → α) (a : α) :
@@ -105,9 +105,9 @@ def typicalSet [Fintype α] [DecidableEq α] (p : PMF α) (n : ℕ) (ε : ℝ) :
 /-- Definitional unfolding of `typicalSet`. -/
 lemma typicalSet_def [Fintype α] [DecidableEq α] (p : PMF α) (n : ℕ) (ε : ℝ) :
     typicalSet p n ε = Finset.univ.filter fun x : Fin n → α ↦
-      ∀ a : α, |empiricalFreq x a - (p a).toReal| ≤ ε * (p a).toReal := rfl
+      ∀ a : α, |empiricalFreq x a - (p a).toReal| ≤ ε * (p a).toReal := by rfl
 
-@[simp, grind =] lemma mem_typicalSet_iff [Fintype α] [DecidableEq α]
+@[grind =] lemma mem_typicalSet_iff [Fintype α] [DecidableEq α]
     {p : PMF α} {n : ℕ} {ε : ℝ} {x : Fin n → α} :
     x ∈ typicalSet p n ε ↔ ∀ a : α, |empiricalFreq x a - (p a).toReal| ≤ ε * (p a).toReal := by
   simp [typicalSet_def]
@@ -121,7 +121,7 @@ def condTypicalSet [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
 lemma condTypicalSet_def [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
     (p : PMF (α × β)) (n : ℕ) (ε : ℝ) (x : Fin n → α) :
     condTypicalSet p n ε x =
-      Finset.univ.filter fun y : Fin n → β ↦ (fun i ↦ (x i, y i)) ∈ typicalSet p n ε := rfl
+      Finset.univ.filter fun y : Fin n → β ↦ (fun i ↦ (x i, y i)) ∈ typicalSet p n ε := by rfl
 
 @[simp, grind =] lemma mem_condTypicalSet_iff [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β]
@@ -270,7 +270,7 @@ def typicalityDelta [Fintype α] [Fintype β] (p : PMF (α × β)) (ε : ℝ) : 
 /-- Definitional unfolding of `typicalityDelta`. -/
 lemma typicalityDelta_def [Fintype α] [Fintype β] (p : PMF (α × β)) (ε : ℝ) :
     typicalityDelta p ε =
-      ε * (pmfShannonEntropyReal p + pmfShannonEntropyReal (p.map Prod.fst)) := rfl
+      ε * (pmfShannonEntropyReal p + pmfShannonEntropyReal (p.map Prod.fst)) := by rfl
 
 /-- For $\epsilon \ge 0$, `typicalityDelta p ε` is nonnegative. -/
 theorem typicalityDelta_nonneg [Fintype α] [Fintype β] (p : PMF (α × β))
@@ -358,7 +358,7 @@ theorem card_condTypicalSet_le_exp [Fintype α] [Fintype β] [DecidableEq α] [D
       _ ≤ 1 * Real.exp E := mul_le_mul_of_nonneg_right h1 (Real.exp_nonneg E)
       _ = Real.exp E := one_mul _
 
-/-- **Quadratic conditionally typical probability sum bound** (`\label{Isolated Variance}`). -/
+/-- **Quadratic conditionally typical probability sum bound** (Eq. (18)). -/
 theorem sum_sq_toReal_pi_const_condTypicalSet_le [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β] (p : PMF (α × β)) (n : ℕ) (ε : ℝ) (x : Fin n → α) :
     ∑ y ∈ condTypicalSet p n ε x,
@@ -391,7 +391,7 @@ def atypicalProb [Fintype α] [DecidableEq α] (p : PMF α) (n : ℕ) (ε : ℝ)
 
 /-- Definitional unfolding of `atypicalProb`. -/
 lemma atypicalProb_def [Fintype α] [DecidableEq α] (p : PMF α) (n : ℕ) (ε : ℝ) :
-    atypicalProb p n ε = ∑ x ∈ (typicalSet p n ε)ᶜ, (PMF.pi (fun _ : Fin n ↦ p) x).toReal := rfl
+    atypicalProb p n ε = ∑ x ∈ (typicalSet p n ε)ᶜ, (PMF.pi (fun _ : Fin n ↦ p) x).toReal := by rfl
 
 /-- `atypicalProb p n ε` is nonnegative. -/
 theorem atypicalProb_nonneg [Fintype α] [DecidableEq α] (p : PMF α) (n : ℕ) (ε : ℝ) :
@@ -643,7 +643,7 @@ def dmsCoalitionDealerPMF (p : PMF (Y × (∀ l : L, X l))) (A : Finset L) :
 
 /-- Definitional unfolding of `dmsCoalitionDealerPMF`. -/
 lemma dmsCoalitionDealerPMF_def (p : PMF (Y × (∀ l : L, X l))) (A : Finset L) :
-    dmsCoalitionDealerPMF p A = p.map fun ω ↦ (dmsCoalitionRV A ω, dmsDealerRV ω) := rfl
+    dmsCoalitionDealerPMF p A = p.map fun ω ↦ (dmsCoalitionRV A ω, dmsDealerRV ω) := by rfl
 
 private lemma pmfShannonEntropyReal_dmsCoalitionDealerPMF_sub_fst_aux
     [Fintype Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]

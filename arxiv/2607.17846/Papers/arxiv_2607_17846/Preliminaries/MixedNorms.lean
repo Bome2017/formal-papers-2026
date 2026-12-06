@@ -33,11 +33,11 @@ and Minkowski's inequalities $\mathcal{R}(2,1), \mathcal{C}(2,1) \hookrightarrow
 
 ## Source correspondence
 
-* `main-v3__2_.tex` (`\section{Preliminaries}`):
-  * Köthe dual (`\eqref{eq:kothe}`): `MOne`, `kotheDual`, `mem_kotheDual_of_norm_le`.
-  * Dyadic blocks and mixed norms (`\label{def:mixed}`, `\label{def:rowcol}`): `dyadicBlock`,
-    `ell21ENorm`, `harmonic_ell21ENorm_lt_top` (`\eqref{eq:harmonic}`), `MS1`, `MInf`, `R21`,
-    `C21`, `ms1ENorm_le_r21ENorm` and `ms1ENorm_le_c21ENorm` (`\eqref{eq:minkowski}`).
+* `main-v3__2_.tex` (Section 2, Preliminaries):
+  * Köthe dual (Eq. (2)): `MOne`, `kotheDual`, `mem_kotheDual_of_norm_le`.
+  * Dyadic blocks and mixed norms (Definitions 2.1–2.2): `dyadicBlock`,
+    `ell21ENorm`, `harmonic_ell21ENorm_lt_top` (Eq. (4)), `MS1`, `MInf`, `R21`,
+    `C21`, `ms1ENorm_le_r21ENorm` and `ms1ENorm_le_c21ENorm` (Eq. (5)).
 -/
 
 public section

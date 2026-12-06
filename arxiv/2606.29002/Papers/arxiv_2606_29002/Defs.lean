@@ -48,15 +48,14 @@ for Open Quantum Systems Governed by the Lindblad Equation* (`arXiv:2606.29002`)
 - Section 5: `qubitTestHamiltonian`, `qubitJumpRelax`,
   `qubitJumpDephase`, `qubitTestJ`, `qubitTestA`, `flowFactorOrder2`, `magnusParamD`,
   `flowFactorOrder4`, `qubitFlowApprox`, `vec2`, `matP`, `matQUL`, `matQL`.
-- Theorems `\label{thm: order 4}` and `\label{thm: order p}`: `gregoryStabilityB`,
-  `gregoryStabilityPoly`.
+- Theorems 5.1 and 5.2 (`main.tex:767-816`): `gregoryStabilityB`, `gregoryStabilityPoly`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder Matrix Polynomial
 
@@ -65,11 +64,13 @@ namespace Papers.arxiv_2606_29002
 /-! ### 1. Time Grid and Classical Gregory Quadrature Summation -/
 
 /-- Number of substeps `N_q^{(p)} = 2p - 3` in a Gregory macro-step of order `p ≥ 2`. -/
+@[expose, nolint defsWithUnderscore]
 def gregorySteps (p : ℕ) : ℕ := 2 * p - 3
 
 theorem gregorySteps_def (p : ℕ) : gregorySteps p = 2 * p - 3 := rfl
 
 /-- Number of Gregory quadrature nodes `N_q^{(p)} + 1 = 2p - 2` for order `p ≥ 2`. -/
+@[expose, nolint defsWithUnderscore]
 def gregoryNodes (p : ℕ) : ℕ := 2 * p - 2
 
 theorem gregoryNodes_def (p : ℕ) : gregoryNodes p = 2 * p - 2 := rfl
@@ -79,6 +80,7 @@ lemma gregoryNodes_eq_steps_add_one {p : ℕ} (hp : 2 ≤ p) :
   rw [gregoryNodes_def, gregorySteps_def]; omega
 
 /-- Equispaced grid point `t^n = n Δt`. -/
+@[expose, nolint defsWithUnderscore]
 def gridTime (dt : ℝ) (n : ℕ) : ℝ := (n : ℝ) * dt
 
 theorem gridTime_def (dt : ℝ) (n : ℕ) : gridTime dt n = (n : ℝ) * dt := rfl
@@ -87,6 +89,7 @@ theorem gridTime_def (dt : ℝ) (n : ℕ) : gridTime dt n = (n : ℝ) * dt := rf
   simp [gridTime]
 
 /-- Weighted Gregory quadrature sum `Δt ∑_{j=0}^{2p-3} ω_j^{(p)} g(j)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryWeightedSum (p : ℕ) (dt : ℝ) (g : ℕ → ℂ) : ℂ :=
   ∑ j : Fin (gregoryNodes p), ((Quadrature.gregoryWeight p j.1 * dt : ℝ) : ℂ) * g j.1
 
@@ -102,6 +105,7 @@ variable {α ι : Type*} [Fintype α] [Fintype ι]
 
 /-- Single inner Picard update with explicit terminal flow matrix `U_end`:
 `X ↦ ρ_tilde + ω_end * Δt • (U_end * ℒ_L(X) * U_end†)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryNpiPicardStep (L : α → Matrix ι ι ℂ) (U_end : Matrix ι ι ℂ)
     (dt ω_end : ℝ) (ρ_tilde X : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
   ρ_tilde + ((ω_end * dt : ℝ) : ℂ) • (U_end * QuantumInformation.lindbladJumpOp L X * U_endᴴ)
@@ -112,8 +116,9 @@ theorem gregoryNpiPicardStep_def (L : α → Matrix ι ι ℂ) (U_end : Matrix �
       ρ_tilde + ((ω_end * dt : ℝ) : ℂ) • (U_end * QuantumInformation.lindbladJumpOp L X * U_endᴴ) :=
   rfl
 
-/-- Compact inner Picard update (Algorithm `alg:algorithm_NPI_Gregory_rho_compact`, line 4):
+/-- Compact inner Picard update (Algorithm 1, line 4, `main.tex:533-569`):
 `X ↦ ρ_tilde + ω_end * Δt • ℒ_L(X)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryNpiCompactPicardStep (L : α → Matrix ι ι ℂ)
     (dt ω_end : ℝ) (ρ_tilde X : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
   ρ_tilde + ((ω_end * dt : ℝ) : ℂ) • QuantumInformation.lindbladJumpOp L X
@@ -126,6 +131,7 @@ theorem gregoryNpiCompactPicardStep_def (L : α → Matrix ι ι ℂ)
 /-- Offline history accumulation term `\tilde{\rho}^{n+N_q^{(p)}}`:
 `U_0 ρ^n U_0† + Δt ∑_{j=0}^{N_q^{(p)}-1} ω_j^{(p)} U_j ℒ_L(ρ^{n+j}) U_j†`,
 where `U j` approximates `U^{(p)}(t^{n+N_q^{(p)}}, t^{n+j})`. Returns `0` when `p < 2`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryNpiOfflineBase (L : α → Matrix ι ι ℂ) (U : ℕ → Matrix ι ι ℂ)
     (p : ℕ) (dt : ℝ) (ρ_hist : Fin (gregorySteps p) → Matrix ι ι ℂ) : Matrix ι ι ℂ :=
   if hp : 2 ≤ p then
@@ -149,6 +155,7 @@ theorem gregoryNpiOfflineBase_def (L : α → Matrix ι ι ℂ) (U : ℕ → Mat
 
 /-- `k`-th inner Picard iterate `\rho^{n+N_q^{(p)}, k}` with general terminal flow `U (N_q^{(p)})`.
 Returns `0` when `p < 2`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryNpiIterateGeneral (L : α → Matrix ι ι ℂ) (U : ℕ → Matrix ι ι ℂ)
     (p : ℕ) (dt : ℝ) (ρ_hist : Fin (gregorySteps p) → Matrix ι ι ℂ) : ℕ → Matrix ι ι ℂ
   | 0 =>
@@ -177,8 +184,9 @@ noncomputable def gregoryNpiIterateGeneral (L : α → Matrix ι ι ℂ) (U : �
         (gregoryNpiOfflineBase L U p dt ρ_hist)
         (gregoryNpiIterateGeneral L U p dt ρ_hist k) := rfl
 
-/-- `k`-th compact inner Picard iterate (Algorithm `alg:algorithm_NPI_Gregory_rho_compact`).
+/-- `k`-th compact inner Picard iterate (Algorithm 1, `main.tex:533-569`).
 Returns `0` when `p < 2`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryNpiIterateCompact (L : α → Matrix ι ι ℂ) (U : ℕ → Matrix ι ι ℂ)
     (p : ℕ) (dt : ℝ) (ρ_hist : Fin (gregorySteps p) → Matrix ι ι ℂ) : ℕ → Matrix ι ι ℂ
   | 0 =>
@@ -208,7 +216,8 @@ noncomputable def gregoryNpiIterateCompact (L : α → Matrix ι ι ℂ) (U : �
         (gregoryNpiIterateCompact L U p dt ρ_hist k) := rfl
 
 /-- Single macro-step output `\rho^{n+N_q^{(p)}, p}` of the Gregory NPI scheme
-(Algorithm `alg:algorithm_NPI_Gregory_rho_compact`). -/
+(Algorithm 1, `main.tex:533-569`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryNpiStep (L : α → Matrix ι ι ℂ) (U : ℕ → Matrix ι ι ℂ)
     (p : ℕ) (dt : ℝ) (ρ_hist : Fin (gregorySteps p) → Matrix ι ι ℂ) : Matrix ι ι ℂ :=
   gregoryNpiIterateCompact L U p dt ρ_hist p
@@ -219,6 +228,7 @@ theorem gregoryNpiStep_def (L : α → Matrix ι ι ℂ) (U : ℕ → Matrix ι 
 
 /-- Trace-renormalized Gregory NPI update `\rho^{n+N_q^{(p)}} / \mathrm{Tr}(\rho^{n+N_q^{(p)}})`.
 -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryNpiRenormalizedStep (L : α → Matrix ι ι ℂ) (U : ℕ → Matrix ι ι ℂ)
     (p : ℕ) (dt : ℝ) (ρ_hist : Fin (gregorySteps p) → Matrix ι ι ℂ) : Matrix ι ι ℂ :=
   QuantumInformation.renormalizeTrace (gregoryNpiStep L U p dt ρ_hist)
@@ -235,6 +245,7 @@ end GregoryNPI
 /-- Recursive count `M(p)` of quadrature nodes in Gaussian-quadrature NPI given per-order
 quadrature node counts `nodesPerOrder : ℕ → ℕ`, satisfying
 `M(p + 1) = (M(p) + 1) * nodesPerOrder (p + 1)`. -/
+@[expose, nolint defsWithUnderscore]
 def gaussianNpiNodesWith (nodesPerOrder : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
   | p + 1 => (gaussianNpiNodesWith nodesPerOrder p + 1) * nodesPerOrder (p + 1)
@@ -249,6 +260,7 @@ def gaussianNpiNodesWith (nodesPerOrder : ℕ → ℕ) : ℕ → ℕ
 /-- Recursive count `F(p)` of flow-operator evaluations in Gaussian-quadrature NPI given per-order
 quadrature node counts `nodesPerOrder : ℕ → ℕ` (where `nodesPerOrder k = N_q^{(k)} + 1`),
 satisfying `F(p + 1) = F(p) * nodesPerOrder (p + 1) + nodesPerOrder (p + 1) + 1`. -/
+@[expose, nolint defsWithUnderscore]
 def gaussianNpiFlowEvalsWith (nodesPerOrder : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
   | p + 1 =>
@@ -264,6 +276,7 @@ def gaussianNpiFlowEvalsWith (nodesPerOrder : ℕ → ℕ) : ℕ → ℕ
         nodesPerOrder (p + 1) + 1 := rfl
 
 /-- Flow-operator evaluation count `N_q^{(p)} + 1 = 2p - 2` per step in Gregory NPI. -/
+@[expose, nolint defsWithUnderscore]
 def gregoryNpiFlowEvals (p : ℕ) : ℕ := gregoryNodes p
 
 theorem gregoryNpiFlowEvals_def (p : ℕ) : gregoryNpiFlowEvals p = gregoryNodes p := rfl
@@ -271,6 +284,7 @@ theorem gregoryNpiFlowEvals_def (p : ℕ) : gregoryNpiFlowEvals p = gregoryNodes
 /-! ### 4. Single-Qubit Test Model and Stability Polynomials (Section 5) -/
 
 /-- Single-qubit model Hamiltonian `H = \mathrm{diag}(0, \Omega)` (Section 5). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def qubitTestHamiltonian (Ω : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦ if i = 1 ∧ j = 1 then (Ω : ℂ) else 0
 
@@ -283,6 +297,7 @@ theorem qubitTestHamiltonian_def (Ω : ℝ) :
 
 /-- Single-qubit energy-relaxation jump operator `\mathcal{L}_1 = T_1^{-1/2} |0\rangle\langle 1|`.
 -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def qubitJumpRelax (T₁ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 1 then ((Real.sqrt T₁)⁻¹ : ℂ) else 0
 
@@ -295,6 +310,7 @@ theorem qubitJumpRelax_def (T₁ : ℝ) :
 
 /-- Single-qubit pure-dephasing jump operator `\mathcal{L}_2 = T_2^{-1/2} |1\rangle\langle 1|`.
 -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def qubitJumpDephase (T₂ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦ if i = 1 ∧ j = 1 then ((Real.sqrt T₂)⁻¹ : ℂ) else 0
 
@@ -307,6 +323,7 @@ theorem qubitJumpDephase_def (T₂ : ℝ) :
 
 /-- Effective non-Hermitian drift matrix `J = \mathrm{diag}(0, -i\Omega - 1/(2T_1) - 1/(2T_2))`.
 -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def qubitTestJ (Ω T₁ T₂ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦
     if i = 1 ∧ j = 1 then
@@ -328,6 +345,7 @@ theorem qubitTestJ_def (Ω T₁ T₂ : ℝ) :
 
 /-- Dimensionless exponent `A(k) = -\frac{k}{2}\frac{\Delta t}{T_1}
 - \frac{k}{2}\frac{\Delta t}{T_2} - i k \Omega \Delta t` in Section 5. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def qubitTestA (Ω T₁ T₂ dt : ℝ) (k : ℕ) : ℂ :=
   -(k : ℂ) / 2 * ((dt / T₁ : ℝ) : ℂ) - (k : ℂ) / 2 * ((dt / T₂ : ℝ) : ℂ) -
     Complex.I * (k : ℂ) * ((dt * Ω : ℝ) : ℂ)
@@ -339,6 +357,7 @@ theorem qubitTestA_def (Ω T₁ T₂ dt : ℝ) (k : ℕ) :
 
 /-- Second-order flow stability function `\varsigma^{(2,j)}` (`explicit = true` for `j = 0`
 explicit midpoint, `explicit = false` for `j = 1` implicit trapezoidal rule). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def flowFactorOrder2 (explicit : Bool) (z : ℂ) : ℂ :=
   if explicit then 1 + z + z ^ 2 / 2 else (1 + z / 2) / (1 - z / 2)
 
@@ -353,12 +372,14 @@ theorem flowFactorOrder2_def (explicit : Bool) (z : ℂ) :
     flowFactorOrder2 false z = (1 + z / 2) / (1 - z / 2) := rfl
 
 /-- Fourth-order Magnus parameter `d = 1/\sqrt{3} - i` (Section 5.2). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def magnusParamD : ℂ := ((Real.sqrt 3)⁻¹ : ℂ) - Complex.I
 
 theorem magnusParamD_def : magnusParamD = ((Real.sqrt 3)⁻¹ : ℂ) - Complex.I := rfl
 
 /-- Fourth-order flow stability function `\varsigma^{(4,j)}` (`explicit = true` for `j = 0`
 classical RK4, `explicit = false` for `j = 1` fourth-order Magnus integrator). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def flowFactorOrder4 (explicit : Bool) (z : ℂ) : ℂ :=
   if explicit then
     1 + z + z ^ 2 / 2 + z ^ 3 / 6 + z ^ 4 / 24
@@ -389,6 +410,7 @@ theorem flowFactorOrder4_def (explicit : Bool) (z : ℂ) :
           (1 - Complex.I * (magnusParamD / 4) * z)) := rfl
 
 /-- Diagonal single-qubit flow approximation `\mathrm{diag}(1, \varsigma)`. -/
+@[expose, nolint defsWithUnderscore]
 def qubitFlowApprox (ς : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j : Fin 2 ↦
     if i = 0 ∧ j = 0 then 1 else if i = 1 ∧ j = 1 then ς else 0
@@ -404,6 +426,7 @@ theorem qubitFlowApprox_def (ς : ℂ) :
 
 /-- Columnwise vectorization `\mathrm{vec}(\rho) = (\rho_{00}, \rho_{10}, \rho_{01}, \rho_{11})^T`
 of a `2 × 2` complex matrix (Section 5). -/
+@[expose, nolint defsWithUnderscore]
 def vec2 (ρ : Matrix (Fin 2) (Fin 2) ℂ) : Fin 4 → ℂ :=
   ![ρ 0 0, ρ 1 0, ρ 0 1, ρ 1 1]
 
@@ -417,6 +440,7 @@ theorem vec2_def (ρ : Matrix (Fin 2) (Fin 2) ℂ) :
 
 /-- Vectorized flow conjugation matrix `P_k^{(p)} = \mathrm{diag}(1, \bar{\varsigma}, \varsigma,
 |\varsigma|^2)` (Section 5). -/
+@[expose, nolint defsWithUnderscore]
 def matP (ς : ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
   Matrix.of fun i j : Fin 4 ↦
     if i = j then
@@ -450,6 +474,7 @@ theorem matP_def (ς : ℂ) :
 
 /-- Vectorized composed jump-flow matrix `Q_{U^{(p)}L, k}` with `(0,3)` entry `1/T_1` and `(3,3)`
 entry `|\varsigma|^2 / T_2` (Section 5). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def matQUL (T₁ T₂ : ℝ) (ς : ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
   Matrix.of fun i j : Fin 4 ↦
     if i = 0 ∧ j = 3 then ((T₁⁻¹ : ℝ) : ℂ)
@@ -471,6 +496,7 @@ theorem matQUL_def (T₁ T₂ : ℝ) (ς : ℂ) :
 
 /-- Vectorized jump superoperator matrix `Q_L` with `(0,3)` entry `1/T_1` and `(3,3)` entry
 `1/T_2` (Section 5). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def matQL (T₁ T₂ : ℝ) : Matrix (Fin 4) (Fin 4) ℂ :=
   Matrix.of fun i j : Fin 4 ↦
     if i = 0 ∧ j = 3 then ((T₁⁻¹ : ℝ) : ℂ)
@@ -491,7 +517,8 @@ theorem matQL_def (T₁ T₂ : ℝ) :
       else 0 := rfl
 
 /-- Truncated geometric sum `B^{(p)} = \sum_{k=0}^{p-1} (\omega_{2p-3}^{(p)} \Delta t / T_2)^k`
-appearing in Theorems `thm: order 4` and `thm: order p`. -/
+appearing in Theorems 5.1 and 5.2 (`main.tex:767-816`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryStabilityB (p : ℕ) (dt T₂ : ℝ) : ℝ :=
   ∑ k : Fin p, (Quadrature.gregoryWeight p (gregorySteps p) * (dt / T₂)) ^ k.1
 
@@ -499,11 +526,12 @@ theorem gregoryStabilityB_def (p : ℕ) (dt T₂ : ℝ) :
     gregoryStabilityB p dt T₂ =
       ∑ k : Fin p, (Quadrature.gregoryWeight p (gregorySteps p) * (dt / T₂)) ^ k.1 := rfl
 
-/-- Stability characteristic polynomial of degree `2p - 3` in Theorems `thm: order 4` (`p = 4`)
-and `thm: order p`:
+/-- Stability characteristic polynomial of degree `2p - 3` in Theorem 5.1 (`p = 4`,
+`main.tex:767-781`) and Theorem 5.2 (`main.tex:801-816`):
 `\lambda^{2p-3} - \sum_{k=1}^{2p-3} \lambda^{2p-3-k} \omega_{2p-3-k}^{(p)} B^{(p)}
 (\Delta t / T_2) |\varsigma(k)|^2 - \lambda^{2p-4} (\omega_{2p-3}^{(p)} \Delta t / T_2)^p
 - B^{(p)} |\varsigma(2p-3)|^2`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryStabilityPoly (p : ℕ) (dt T₂ : ℝ) (ς : ℕ → ℂ) : ℂ[X] :=
   let m := gregorySteps p
   let B := gregoryStabilityB p dt T₂

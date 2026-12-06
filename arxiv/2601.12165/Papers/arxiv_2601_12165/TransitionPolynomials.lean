@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,9 +29,9 @@ import TauCeti.RingTheory.MvPolynomial.Symmetric.PowerSum.Basic
 
 Formalization of the symmetric-function and power-sum transition polynomial machinery
 (`m_b`, `Pol_b`, stability and padding invariance, uniqueness for `M ≥ |b|`, and explicit
-non-uniqueness for `N < |b|`) supporting Section 1.1 (`thm:root states` and its remarks) of
-Severin Schraven and Simone Warzel, *"Fractional Quantum Hall States: Infinite Matrix Product
-Representation and its Implications"* (`arXiv:2601.12165v1`).
+non-uniqueness for `N < |b|`) supporting Section 1.1 (`FQHS_as_MPS_CMP.tex`, Theorem 1.1,
+lines 230--272) of Severin Schraven and Simone Warzel, *"Fractional Quantum Hall States:
+Infinite Matrix Product Representation and its Implications"* (`arXiv:2601.12165v3`).
 
 ## Main declarations
 
@@ -40,9 +40,10 @@ Representation and its Implications"* (`arXiv:2601.12165v1`).
 - `stableMsymm`, `psumPartPoly`, `transitionPolyOfNatPart`, `transitionPoly`,
   `aeval_psum_transitionPoly`, `aeval_psum_transitionPoly_complex`: stable power-sum expansion of
   monomial symmetric polynomials.
-- `aeval_psum_injective_of_le`, `transitionPoly_unique`, `transitionPoly_bConcat_zero`,
-  `thm_root_states_transitionPoly_nonunique_of_lt`: stability, padding invariance, uniqueness for
-  `M ≥ |b|`, and counterexample for `N < |b|`.
+- `aeval_psum_injective_of_le`, `transitionPoly_unique`, `transitionPoly_unique_of_forall`,
+  `transitionPoly_bConcat_zero`, `thm_root_states_transitionPoly_nonunique_of_lt`: stability,
+  padding invariance, uniqueness for `M ≥ |b|` (and uniformly across all `M`), and counterexample
+  for `N < |b|`.
 -/
 
 public section
@@ -583,6 +584,16 @@ theorem transitionPoly_unique {N M : ℕ} {b : OrdPartition N} (hbM : b.weight �
       MvPolynomial.msymm (Fin M) ℝ (b.toNatPartition rfl)) :
     P = transitionPoly b :=
   transitionPolyOfNatPart_unique hbM (b.toNatPartition rfl) hP
+
+/-- Uniqueness of `transitionPoly b` without restricting `N ≥ |b|` when the power-sum identity
+holds uniformly across all alphabet sizes `M : ℕ` (in the ring of symmetric functions). -/
+theorem transitionPoly_unique_of_forall {N : ℕ} {b : OrdPartition N}
+    {P : MvPolynomial (Fin b.weight) ℝ}
+    (hP : ∀ M : ℕ,
+      MvPolynomial.aeval (fun i : Fin b.weight ↦ MvPolynomial.psum (Fin M) ℝ (i.1 + 1)) P =
+        MvPolynomial.msymm (Fin M) ℝ (b.toNatPartition rfl)) :
+    P = transitionPoly b :=
+  transitionPoly_unique (le_refl b.weight) (hP b.weight)
 
 /-- Prepending `m` leading zeros to `b` preserves its total weight `|b|`. -/
 theorem weight_bConcat_zero (m : ℕ) {N : ℕ} (b : OrdPartition N) :

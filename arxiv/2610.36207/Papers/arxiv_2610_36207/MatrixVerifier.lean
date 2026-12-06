@@ -38,8 +38,8 @@ together with soundness theorems reducing header and gridpoint-chunk checks to
 
 ## Source correspondence
 
-Supports Section `\label{sec:optimization}` (`\label{eq:condition0}`--`\label{eq:condition5}`)
-and Appendix Claims `\label{claim:smallk0}` and `\label{claim:bestb}` of
+Supports Section 6 (Eq. (22)--Eq. (27))
+and Appendix Claims 5 and 6 of
 `main.tex` (`arXiv:2610.36207`).
 
 ## Formalization Notes
@@ -47,7 +47,7 @@ and Appendix Claims `\label{claim:smallk0}` and `\label{claim:bestb}` of
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_36207
 
@@ -60,6 +60,7 @@ inductive NatVec : Type
   | join : ℕ → NatVec → NatVec → NatVec
 
 /-- Cached length of a `NatVec`. -/
+@[expose, nolint defsWithUnderscore]
 def NatVec.len : NatVec → ℕ
   | zero n => n
   | const n _ => n
@@ -67,28 +68,33 @@ def NatVec.len : NatVec → ℕ
   | join n _ _ => n
 
 /-- Sum of entries of a short list. -/
+@[expose, nolint defsWithUnderscore]
 def NatVec.sumList : List ℕ → ℕ
   | [] => 0
   | x :: xs => x + sumList xs
 
 /-- Sum of squares of a short list. -/
+@[expose, nolint defsWithUnderscore]
 def NatVec.sumSqList : List ℕ → ℕ
   | [] => 0
   | x :: xs => x * x + sumSqList xs
 
 /-- Prefix sum of the first `n` entries of a short list. -/
+@[expose, nolint defsWithUnderscore]
 def NatVec.sumTake : List ℕ → ℕ → ℕ
   | [], _ => 0
   | _, 0 => 0
   | x :: xs, n + 1 => x + sumTake xs n
 
 /-- Dot product of two short lists over the shorter prefix. -/
+@[expose, nolint defsWithUnderscore]
 def NatVec.dotList : List ℕ → List ℕ → ℕ
   | [], _ => 0
   | _, [] => 0
   | x :: xs, y :: ys => x * y + dotList xs ys
 
 /-- Structural well-formedness check verifying cached lengths in `NatVec`. -/
+@[expose, nolint defsWithUnderscore]
 def NatVec.wf : NatVec → Bool
   | zero _ => true
   | const _ _ => true
@@ -96,6 +102,7 @@ def NatVec.wf : NatVec → Bool
   | join n l r => l.wf && r.wf && n == l.len + r.len
 
 /-- Sum of all entries in a `NatVec`. -/
+@[expose, nolint defsWithUnderscore]
 def NatVec.sum : NatVec → ℕ
   | zero _ => 0
   | const n c => n * c
@@ -103,6 +110,7 @@ def NatVec.sum : NatVec → ℕ
   | join _ l r => l.sum + r.sum
 
 /-- Sum of squares of all entries in a `NatVec`. -/
+@[expose, nolint defsWithUnderscore]
 def NatVec.sumSq : NatVec → ℕ
   | zero _ => 0
   | const n c => n * (c * c)
@@ -110,6 +118,7 @@ def NatVec.sumSq : NatVec → ℕ
   | join _ l r => l.sumSq + r.sumSq
 
 /-- Drop the first `k` entries of a `NatVec` in logarithmic depth. -/
+@[expose, nolint defsWithUnderscore]
 def NatVec.drop : ℕ → NatVec → NatVec
   | 0, v => v
   | k, zero n => zero (n - k)
@@ -121,6 +130,7 @@ def NatVec.drop : ℕ → NatVec → NatVec
     else r.drop (k - ll)
 
 /-- Sum of the first `n` entries of a `NatVec`. -/
+@[expose, nolint defsWithUnderscore]
 def NatVec.takeSum : NatVec → ℕ → ℕ
   | zero _, _ => 0
   | const m c, n => min m n * c
@@ -131,6 +141,7 @@ def NatVec.takeSum : NatVec → ℕ → ℕ
     else l.sum + r.takeSum (n - ll)
 
 /-- Inner product of a short list `xs` against a `NatVec`. -/
+@[expose, nolint defsWithUnderscore]
 def NatVec.dotListVec : List ℕ → NatVec → ℕ
   | [], _ => 0
   | _, zero _ => 0
@@ -142,6 +153,7 @@ def NatVec.dotListVec : List ℕ → NatVec → ℕ
     else dotListVec (xs.take ll) hl + dotListVec (xs.drop ll) hr
 
 /-- Inner product `∑ a < g.len, g[a] * h[a]` in logarithmic depth. -/
+@[expose, nolint defsWithUnderscore]
 def NatVec.dot : NatVec → NatVec → ℕ
   | zero _, _ => 0
   | _, zero _ => 0
@@ -150,23 +162,27 @@ def NatVec.dot : NatVec → NatVec → ℕ
   | join _ l r, h => l.dot h + r.dot (h.drop l.len)
 
 /-- Probability-weighted sum of squares across `NatVec` rows. -/
+@[expose, nolint defsWithUnderscore]
 def weightedSumSqVec (acc : ℕ) : List ℕ → List NatVec → ℕ
   | pi :: ps, v :: vs => weightedSumSqVec (acc + pi * v.sumSq) ps vs
   | _, _ => acc
 
 /-- Probability-weighted inner product across `NatVec` rows. -/
+@[expose, nolint defsWithUnderscore]
 def weightedDotVec (acc : ℕ) : List ℕ → List NatVec → List NatVec → ℕ
   | pi :: ps, g :: gs, h :: hs => weightedDotVec (acc + pi * g.dot h) ps gs hs
   | _, _, _ => acc
 
 /-- Assemble full `3 * N`-bin `NatVec` tables from `N`-bin left and right tails and constant
 middle value `Dh`. -/
+@[expose, nolint defsWithUnderscore]
 def assembleVecTables (N Dh : ℕ) (HL HR : List NatVec) : List NatVec :=
   List.zipWith (fun l r ↦ NatVec.join (3 * N) l (NatVec.join (2 * N) (NatVec.const N Dh) r))
     HL HR
 
 /-- Boolean verifier for ensemble dimensions, probability normalization, `G` row sums, and
 weighted $L^2$ bounds of `(p, G, HL, HR)`. -/
+@[expose, nolint defsWithUnderscore]
 def checkStrongWTHeader (K N υ Dp Dg Dh numA denA numB denB : ℕ)
     (p : List ℕ) (G HL HR : List NatVec) : Bool :=
   let H := assembleVecTables N Dh HL HR
@@ -183,6 +199,7 @@ def checkStrongWTHeader (K N υ Dp Dg Dh numA denA numB denB : ℕ)
 
 /-- Binary-split verifier checking `rhs ≤ υ * weightedDotVec 0 p G (H.map (NatVec.drop j))` for
 `0 ≤ j < min rem (2^d)`. -/
+@[expose, nolint defsWithUnderscore]
 def checkSlideTreeVec (rhs υ : ℕ) (p : List ℕ) (G : List NatVec) :
     ℕ → List NatVec → ℕ → Bool
   | 0, _, 0 => true
@@ -200,6 +217,7 @@ public section Soundness
 namespace Papers.arxiv_2610_36207
 
 /-- Denotation of a `NatVec` as a `List ℕ` for the soundness proofs. -/
+@[nolint defsWithUnderscore]
 def NatVec.toList : NatVec → List ℕ
   | zero n => List.replicate n 0
   | const n c => List.replicate n c

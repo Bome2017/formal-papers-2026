@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Hernández, Luke Hetzel, "On growth
-   rates of infinite and finite sumsets", arXiv:2606.07310, https://arxiv.org/abs/2606.07310.
+   rates of infinite and finite sumsets", arXiv:2606.07310v2, https://arxiv.org/abs/2606.07310.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,11 +57,11 @@ Kra–Moreira–Richter–Robertson finite sumset growth conjecture:
 ## Source correspondence
 
 Corresponds to `main.tex`:
-`\label{finite-growth-rate-conj}` (`\label{conj-item-1}`),
-`\label{Finite-Sumsets-Growth-rate}`, and `\label{theorem-B-general-form}`.
+Conjecture 1.3 Eq. (1) (`main.tex:278-283`), Corollary C (`main.tex:308-311`),
+and Theorem 4.3 (`main.tex:701-704`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_07310
 
@@ -104,7 +104,7 @@ private lemma isLittleOmega_floor_sqrt :
   have hquarter_tend : Filter.Tendsto (fun N : ℕ ↦ (N : ℝ) ^ (1 / 4 : ℝ))
       Filter.atTop Filter.atTop :=
     (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 4)).comp tendsto_natCast_atTop_atTop
-  refine ⟨?_, ?_⟩
+  refine isLittleOmega_iff.mpr ⟨?_, ?_⟩
   · filter_upwards [Filter.eventually_ge_atTop 1, hsqrt_tend.eventually_ge_atTop 2] with N hN1 hsq2
     have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN1
     have hfl_ge : (1 : ℝ) ≤ (Nat.floor ((N : ℝ) ^ (1 / 2 : ℝ)) : ℝ) := by
@@ -201,7 +201,7 @@ end Helpers
 
 section QuantitativeSumsetBounds
 
-/-- **Eventual quantitative `k`-fold sumset lower bound (`\label{theorem-B-general-form}`)**:
+/-- **Eventual quantitative `k`-fold sumset lower bound (Theorem 4.3, `main.tex:699-704`)**:
 for `2 ≤ k`, `0 < δ < 1`, and every `α < (1 / Real.log (1 / δ)) ^ (1 / (k - 1))`, all sufficiently
 large `N` satisfy `α * (Real.log N) ^ (1 / (k - 1)) ≤ phiK k δ N`. -/
 theorem eventually_le_phiK_div_rpow_log {k : ℕ} {δ α : ℝ}
@@ -387,7 +387,7 @@ theorem exists_sumset_of_card_ge {k : ℕ} {δ α : ℝ}
     hAcard
   exact ⟨B, hBsub, hBsum, fun i ↦ (Nat.le_ceil _).trans (Nat.cast_le.mpr (hBcard i))⟩
 
-/-- **General `k`-fold sumset `liminf` growth rate in `EReal` (`\label{theorem-B-general-form}`)**:
+/-- **General `k`-fold sumset `liminf` growth rate in `EReal` (Theorem 4.3, `main.tex:701-704`)**:
 for `2 ≤ k` and `0 < δ < 1`,
 `((1 / Real.log (1 / δ)) ^ (1 / (k - 1)) : EReal) ≤ liminf_{N → ∞}
 (phiK k δ N / (log N) ^ (1 / (k - 1)))`. -/
@@ -412,7 +412,7 @@ theorem theoremB_general_form {k : ℕ} {δ : ℝ}
     Real.rpow_pos_of_pos hlog_pos _
   exact EReal.coe_le_coe_iff.mpr ((le_div_iff₀ hrpow_pos).mpr hphi)
 
-/-- **General `k`-fold sumset `liminf` growth rate in `ℝ` (`\label{theorem-B-general-form}`)**:
+/-- **General `k`-fold sumset `liminf` growth rate in `ℝ` (Theorem 4.3, `main.tex:701-704`)**:
 for `2 ≤ k` and `0 < δ < 1`, under the real `Filter.liminf` upper-coboundedness guard,
 `(1 / Real.log (1 / δ)) ^ (1 / (k - 1)) ≤ liminf_{N → ∞} (phiK k δ N / (log N) ^ (1 / (k - 1)))`. -/
 theorem theoremB_general_form_real {k : ℕ} {δ : ℝ}
@@ -439,7 +439,7 @@ end QuantitativeSumsetBounds
 
 section TwoSummandGrowthRate
 
-/-- **Two-summand finite sumset growth rate in `EReal` (`\label{Finite-Sumsets-Growth-rate}`)**:
+/-- **Two-summand finite sumset growth rate in `EReal` (Corollary C, `main.tex:308-311`)**:
 for every `δ ∈ (0, 1)`, `((1 / Real.log (1 / δ)) : EReal) ≤ liminf_{N → ∞} (phi δ N / log N)`. -/
 theorem finiteSumsetsGrowthRate {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
     (((1 / Real.log (1 / δ)) : ℝ) : EReal) ≤
@@ -449,7 +449,7 @@ theorem finiteSumsetsGrowthRate {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
   have h := theoremB_general_form (by decide : 2 ≤ 2) hδ0 hδ1
   simpa only [Nat.reduceSub, Nat.cast_one, div_one, Real.rpow_one, phi_def] using h
 
-/-- **Two-summand finite sumset growth rate in `ℝ` (`\label{Finite-Sumsets-Growth-rate}`)**:
+/-- **Two-summand finite sumset growth rate in `ℝ` (Corollary C, `main.tex:308-311`)**:
 for every `δ ∈ (0, 1)`, under the real `Filter.liminf` upper-coboundedness guard,
 `1 / Real.log (1 / δ) ≤ liminf_{N → ∞} (phi δ N / log N)`. -/
 theorem finiteSumsetsGrowthRate_real {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1)
@@ -464,7 +464,7 @@ theorem finiteSumsetsGrowthRate_real {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1)
   simpa only [Nat.reduceSub, Nat.cast_one, div_one, Real.rpow_one, phi_def] using h
 
 /-- **Resolution of the lower-rate part of the Kra–Moreira–Richter–Robertson conjecture
-(`\label{conj-item-1}` of `\label{finite-growth-rate-conj}`)**: for every `δ ∈ (0, 1)`,
+(Conjecture 1.3 Eq. (1), `main.tex:278-283`)**: for every `δ ∈ (0, 1)`,
 `0 < liminf_{N → ∞} (phi δ N / log N)` in `EReal`. -/
 theorem finiteGrowthRateConjLower_of_mem_Ioo {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
     FiniteGrowthRateConjLower δ := by

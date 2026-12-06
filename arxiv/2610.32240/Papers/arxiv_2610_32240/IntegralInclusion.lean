@@ -53,27 +53,27 @@ $d(x, y) = \|x - y\|_\infty^p$ ($p \ge 1$):
 
 ## Source correspondence
 
-- `Beg.tex`, Section `\label{sec:applications}`:
+- `Beg.tex`, Section 4:
   - Power-supremum $b$-metric on $C[0, 1]$: `supPowDist`, `rpow_add_le_two_rpow_mul_add`,
     `isRelaxedTriangleWith_supPowDist`, `isBMetric_supPowDist`, `isGeneralizedMetric_supPowDist`,
     `not_isRelaxedTriangleWith_one_supPowDist`, `not_isBoundedSet_univ_supPowDist`.
-  - `\eqref{eq:inclusion}`, `\label{thm:inclusion}`: `IsIntegralInclusionSolution`,
+  - Equation (16), Theorem 4.2: `IsIntegralInclusionSolution`,
     `exists_integralInclusionSolution`, `integralInclusionOp`,
     `isIntegralInclusionSolution_iff_mem_integralInclusionOp`,
     `exists_integralInclusionSolution_quadratic_bmetric`.
 
 ## Formalization Notes
 
-- In `Beg.tex` (line 627), the proof of `\label{thm:inclusion}`
+- In `Beg.tex` (line 627), the proof of Theorem 4.2
   asserts that the set-valued integral operator $F(x)$ is closed in $C[0, 1]$ solely from
   compactness of the values $\Gamma(s, u)$, without assuming convexity of $\Gamma(s, u)$. For
   non-convex compact values this intermediate closedness step does not hold in general: the
   constant two-point multifunction $\Gamma_0(s, u) = \{-1, 1\}$ satisfies all hypotheses of
-  `\label{thm:inclusion}` (for instance with $p = 2$, $c = 1$, $\kappa = 0$), yet $F(0)$ is not
+  Theorem 4.2 (for instance with $p = 2$, $c = 1$, $\kappa = 0$), yet $F(0)$ is not
   closed in $C([0, 1], \mathbb{R})$ (`not_isClosed_integralInclusionOp_twoPoint`,
   `exists_not_isClosed_integralInclusionOp`), because primitives of high-frequency $\{-1, 1\}$
   square waves converge uniformly to $0 \notin F(0)$. Meanwhile, the theorem statement
-  `\label{thm:inclusion}` itself holds unconditionally as stated without convexity
+  Theorem 4.2 itself holds unconditionally as stated without convexity
   (`exists_integralInclusionSolution`), proved directly via a Castaing approximate-selection
   Filippov–Picard iteration.
 -/

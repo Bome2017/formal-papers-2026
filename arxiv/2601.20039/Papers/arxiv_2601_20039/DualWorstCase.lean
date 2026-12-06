@@ -19,7 +19,7 @@ import Papers.arxiv_2601_20039.TypicalCase
 /-!
 # Dual Worst-Case Confinement Lower Bounds (`CR:all_lower_bounds_dual`, §4)
 
-Formalization of Corollary `\label{CR:all_lower_bounds_dual}` (`main.tex`, lines 4177–4449) from
+Formalization of Corollary Corollary 4.5 (`main.tex`, lines 4177–4449) from
 Vedat Levi Alev and Uriya A. First, *Hypergraph Samplers: Typical and Worst Case Behavior*
 (`arXiv:2601.20039`), obtained by applying primal worst-case confinement lower bounds to the
 transpose dual hypergraph `H.dual` via confiner duality (`IsConfiner.dual`):
@@ -31,10 +31,10 @@ transpose dual hypergraph `H.dual` via confiner duality (`IsConfiner.dual`):
    `dualStrongestN`) instantiating the `poly(r, k, 1 / p, 1 / (1 - p))` factors with `-39 / 500`.
 3. **Item `(ii*)`** (`isConfiner_dual_lower_bound_ii`): for hypergraphs with no empty hyperedges
    and `dualStrongerN r k p ≤ |V|`,
-   `ε ≥ 1 - f_kr_inv (r * k) (3 / r) (1 - p) - dualStrongerC r k p * |V| ^ (-(39 / 500))`.
+   `ε ≥ 1 - fKrInv (r * k) (3 / r) (1 - p) - dualStrongerC r k p * |V| ^ (-(39 / 500))`.
 4. **Item `(iii*)`** (`isConfiner_dual_lower_bound_iii`): for minimum uniformity `≥ 3` and
    `dualStrongestN r k p ≤ |V|`,
-   `ε ≥ 1 - f_kr_inv (r * k) (1 / r) (1 - p) - dualStrongestC r k p * |V| ^ (-(39 / 500))`.
+   `ε ≥ 1 - fKrInv (r * k) (1 / r) (1 - p) - dualStrongestC r k p * |V| ^ (-(39 / 500))`.
 
 ## Main declarations
 
@@ -45,8 +45,8 @@ transpose dual hypergraph `H.dual` via confiner duality (`IsConfiner.dual`):
 ## Source correspondence
 
 `main.tex` (`arXiv:2601.20039`, §4, lines 4177–4449):
-`\label{CR:all_lower_bounds_dual}`, items `(i*)`, `(ii*)`, and `(iii*)` (shared `ε, p ∈ (0, 1)` and
-`1 ≤ r * k` hypotheses come from `\label{CR:all_lower_bounds}`).
+Corollary 4.5, items `(i*)`, `(ii*)`, and `(iii*)` (shared `ε, p ∈ (0, 1)` and
+`1 ≤ r * k` hypotheses come from Corollary 4.4).
 -/
 
 public section
@@ -62,7 +62,7 @@ noncomputable section
 section DualConstants
 
 /-- Explicit polynomial error coefficient `C_{(ii*)}(r, k, p)` in
-`\label{CR:all_lower_bounds_dual}` item `(ii*)`. -/
+Corollary 4.5 item `(ii*)`. -/
 def dualStrongerC (r k p : ℝ) : ℝ :=
   189600 * r ^ 7 * k ^ 9 * (1 - p)⁻¹ ^ 3
 
@@ -70,7 +70,7 @@ lemma dualStrongerC_def (r k p : ℝ) :
     dualStrongerC r k p = 189600 * r ^ 7 * k ^ 9 * (1 - p)⁻¹ ^ 3 := by rfl
 
 /-- Explicit polynomial vertex-count threshold `N_{(ii*)}(r, k, p)` in
-`\label{CR:all_lower_bounds_dual}` item `(ii*)`. -/
+Corollary 4.5 item `(ii*)`. -/
 def dualStrongerN (r k p : ℝ) : ℝ :=
   (192 * 10 ^ 6 * (3 ^ 9) ^ 5 * 3 : ℝ) * (r ^ 4) ^ 6 * (k ^ 9) ^ 7 * k ^ 8 *
       p⁻¹ ^ 6 * (1 - p)⁻¹ ^ 6 +
@@ -83,7 +83,7 @@ lemma dualStrongerN_def (r k p : ℝ) :
   unfold dualStrongerN; ring
 
 /-- Explicit polynomial error coefficient `C_{(iii*)}(r, k, p)` in
-`\label{CR:all_lower_bounds_dual}` item `(iii*)`. -/
+Corollary 4.5 item `(iii*)`. -/
 def dualStrongestC (r k p : ℝ) : ℝ :=
   63200 * r ^ 7 * k ^ 9 * (1 - p)⁻¹ ^ 3
 
@@ -91,7 +91,7 @@ lemma dualStrongestC_def (r k p : ℝ) :
     dualStrongestC r k p = 63200 * r ^ 7 * k ^ 9 * (1 - p)⁻¹ ^ 3 := by rfl
 
 /-- Explicit polynomial vertex-count threshold `N_{(iii*)}(r, k, p)` in
-`\label{CR:all_lower_bounds_dual}` item `(iii*)`. -/
+Corollary 4.5 item `(iii*)`. -/
 def dualStrongestN (r k p : ℝ) : ℝ :=
   972800000 * r ^ 20 * k ^ 34 * p⁻¹ ^ 7 * (1 - p)⁻¹ ^ 13 +
     (1 + 126400 * r ^ 7 * k ^ 8 * p⁻¹ * (1 - p)⁻¹ ^ 3) ^ 13
@@ -260,8 +260,8 @@ private lemma rpow_neg_le_of_inv_le {x M t : ℝ} (hx : 0 < x) (hM : 1 ≤ M) (h
 
 private lemma f_kr_inv_endpoints_bounds {r k r_eff p : ℝ} (hr : 0 < r) (hrk : 1 ≤ r * k)
     (hreff : 1 / (r * k) ≤ r_eff) (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
-    let c₀ := 1 - f_kr_inv (r * k) r_eff (1 - p / 2)
-    let c₁ := 1 - f_kr_inv (r * k) r_eff (1 - p)
+    let c₀ := 1 - fKrInv (r * k) r_eff (1 - p / 2)
+    let c₁ := 1 - fKrInv (r * k) r_eff (1 - p)
     0 < c₀ ∧ c₀ < c₁ ∧ c₁ < 1 ∧
       ∀ ε' ∈ Set.Icc c₀ c₁,
         0 < ε' ∧ 0 < 1 - ε' ∧ ε'⁻¹ ≤ 2 * r * k / p ∧ (1 - ε')⁻¹ ≤ r * k / (1 - p) := by
@@ -309,12 +309,12 @@ private lemma dual_confiner_inv_bound [DecidableEq V] [DecidableEq E] {H : Multi
     (hconf : IsConfiner H ε p)
     (hn_small : (1 + 2 * D * p⁻¹) ^ 13 ≤ (#H.verts : ℝ))
     (hdual_step : ∀ ε' : ℝ,
-      ε' ∈ Set.Icc (1 - f_kr_inv (sparsity H * avgUniformity H) r_eff (1 - p / 2))
-        (1 - f_kr_inv (sparsity H * avgUniformity H) r_eff (1 - p)) →
+      ε' ∈ Set.Icc (1 - fKrInv (sparsity H * avgUniformity H) r_eff (1 - p / 2))
+        (1 - fKrInv (sparsity H * avgUniformity H) r_eff (1 - p)) →
       IsConfiner H.dual (1 - p) (1 - ε') →
-      f_kr (sparsity H * avgUniformity H) r_eff (1 - ε') -
+      fKr (sparsity H * avgUniformity H) r_eff (1 - ε') -
         D * (#H.verts : ℝ) ^ (-(39 / 500 : ℝ)) ≤ 1 - p) :
-    1 - f_kr_inv (sparsity H * avgUniformity H) r_eff (1 - p) -
+    1 - fKrInv (sparsity H * avgUniformity H) r_eff (1 - p) -
       (r_eff * (sparsity H * avgUniformity H)) * D * (#H.verts : ℝ) ^ (-(39 / 500 : ℝ)) ≤ ε := by
   set r : ℝ := sparsity H; set k : ℝ := avgUniformity H; set n : ℝ := (#H.verts : ℝ)
   set σ : ℝ := (39 / 500 : ℝ)
@@ -341,10 +341,10 @@ private lemma dual_confiner_inv_bound [DecidableEq V] [DecidableEq E] {H : Multi
         rw [Real.rpow_neg hn_pos.le]; field_simp [(Real.rpow_pos_of_pos hn_pos σ).ne']] at hmul
     linarith
   obtain ⟨_, _, hc₁_lt1, _⟩ := f_kr_inv_endpoints_bounds hr_pos hrk hreff hp
-  set c₀ : ℝ := 1 - f_kr_inv (r * k) r_eff (1 - p / 2)
-  set c₁ : ℝ := 1 - f_kr_inv (r * k) r_eff (1 - p)
+  set c₀ : ℝ := 1 - fKrInv (r * k) r_eff (1 - p / 2)
+  set c₁ : ℝ := 1 - fKrInv (r * k) r_eff (1 - p)
   set y₀ : ℝ := 1 - p + D * n ^ (-σ)
-  set ε₀ : ℝ := 1 - f_kr_inv (r * k) r_eff y₀
+  set ε₀ : ℝ := 1 - fKrInv (r * k) r_eff y₀
   have h1p_cc : 1 - p ∈ Set.Icc (0 : ℝ) 1 := ⟨h1p_pos.le, by linarith⟩
   have h1p2_cc : 1 - p / 2 ∈ Set.Icc (0 : ℝ) 1 := ⟨by linarith, by linarith⟩
   have hy₀_cc : y₀ ∈ Set.Icc (0 : ℝ) 1 := by dsimp only [y₀]; exact ⟨by linarith, by linarith⟩
@@ -399,7 +399,7 @@ private lemma dual_error_term_le {r k n p σ ε' : ℝ} (hr : 0 < r) (hk1 : 1 �
 /-- **Dual Worst-Case Confinement Lower Bound, Item `(ii*)`**:
 if `H` has no empty hyperedges (`∀ e ∈ H.edges, (H.inc e).Nonempty`), `1 ≤ r * k`,
 `ε, p ∈ (0, 1)`, `IsConfiner H ε p`, and `dualStrongerN r k p ≤ |V|`, then
-`1 - f_kr_inv (r * k) (3 / r) (1 - p) - dualStrongerC r k p * |V| ^ (-(39 / 500)) ≤ ε`. -/
+`1 - fKrInv (r * k) (3 / r) (1 - p) - dualStrongerC r k p * |V| ^ (-(39 / 500)) ≤ ε`. -/
 theorem isConfiner_dual_lower_bound_ii [DecidableEq V] {H : MultiHypergraph V E}
     {ε p : ℝ} (hV : H.verts.Nonempty) (hE : H.edges.Nonempty)
     (hrk : 1 ≤ sparsity H * avgUniformity H)
@@ -407,7 +407,7 @@ theorem isConfiner_dual_lower_bound_ii [DecidableEq V] {H : MultiHypergraph V E}
     (hε : ε ∈ Set.Ioo (0 : ℝ) 1) (hp : p ∈ Set.Ioo (0 : ℝ) 1)
     (hconf : IsConfiner H ε p)
     (hn : dualStrongerN (sparsity H) (avgUniformity H) p ≤ (#H.verts : ℝ)) :
-    1 - f_kr_inv (sparsity H * avgUniformity H) (3 / sparsity H) (1 - p) -
+    1 - fKrInv (sparsity H * avgUniformity H) (3 / sparsity H) (1 - p) -
       dualStrongerC (sparsity H) (avgUniformity H) p * (#H.verts : ℝ) ^ (-(39 / 500 : ℝ)) ≤ ε := by
   classical
   set r : ℝ := sparsity H; set k : ℝ := avgUniformity H; set n : ℝ := (#H.verts : ℝ)
@@ -472,7 +472,7 @@ theorem isConfiner_dual_lower_bound_ii [DecidableEq V] {H : MultiHypergraph V E}
 /-- **Dual Worst-Case Confinement Lower Bound, Item `(iii*)`**:
 if `H` has minimum uniformity at least `3` (`∀ e ∈ H.edges, 3 ≤ #(H.inc e)`), `1 ≤ r * k`,
 `ε, p ∈ (0, 1)`, `IsConfiner H ε p`, and `dualStrongestN r k p ≤ |V|`, then
-`1 - f_kr_inv (r * k) (1 / r) (1 - p) - dualStrongestC r k p * |V| ^ (-(39 / 500)) ≤ ε`. -/
+`1 - fKrInv (r * k) (1 / r) (1 - p) - dualStrongestC r k p * |V| ^ (-(39 / 500)) ≤ ε`. -/
 theorem isConfiner_dual_lower_bound_iii [DecidableEq V] {H : MultiHypergraph V E}
     {ε p : ℝ} (hV : H.verts.Nonempty) (hE : H.edges.Nonempty)
     (hrk : 1 ≤ sparsity H * avgUniformity H)
@@ -480,7 +480,7 @@ theorem isConfiner_dual_lower_bound_iii [DecidableEq V] {H : MultiHypergraph V E
     (hε : ε ∈ Set.Ioo (0 : ℝ) 1) (hp : p ∈ Set.Ioo (0 : ℝ) 1)
     (hconf : IsConfiner H ε p)
     (hn : dualStrongestN (sparsity H) (avgUniformity H) p ≤ (#H.verts : ℝ)) :
-    1 - f_kr_inv (sparsity H * avgUniformity H) (1 / sparsity H) (1 - p) -
+    1 - fKrInv (sparsity H * avgUniformity H) (1 / sparsity H) (1 - p) -
       dualStrongestC (sparsity H) (avgUniformity H) p * (#H.verts : ℝ) ^ (-(39 / 500 : ℝ)) ≤ ε := by
   classical
   set r : ℝ := sparsity H; set k : ℝ := avgUniformity H; set n : ℝ := (#H.verts : ℝ)

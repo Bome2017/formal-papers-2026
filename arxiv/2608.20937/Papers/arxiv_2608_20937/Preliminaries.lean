@@ -11,15 +11,15 @@ Modifications: mathematical statements and proofs translated and formalized in
 Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import PaperLib.Analysis.Matrix.BlockNormCompression
 public import PaperLib.Analysis.Matrix.Heinz
 public import PaperLib.Analysis.Matrix.Loewner.Basic
 public import PaperLib.Analysis.Matrix.LogMajorization
-public import PaperLib.Analysis.Matrix.ProductLogMajorization
 public import PaperLib.Analysis.Matrix.SchattenNorm
 public import PaperLib.Analysis.Matrix.WeightedGeometricMean
 public import TauCeti.Analysis.Matrix.GeometricMean
 
+import PaperLib.Analysis.Matrix.BlockNormCompression
+import PaperLib.Analysis.Matrix.ProductLogMajorization
 import PaperLib.Analysis.Matrix.SchattenDuhamel
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
@@ -30,23 +30,22 @@ This module formalizes Section 2 of Xing Li and Bin Zhou,
 *A negative exponent range for Audenaert's complementary McCarthy trace inequality*
 (`arXiv:2608.20937v1`):
 
-1. Kubo--Ando weighted harmonic and geometric means (`weightedHarmonicMean`, `harmonicMean`) and
-   the weighted and symmetric harmonic--geometric--arithmetic mean chains
-   (`weightedMeanChain`, `symmetricMeanChain`, `\eqref{eq:weighted-mean-chain}`,
-   `\eqref{eq:mean-chain}`).
+1. Kubo--Ando weighted and symmetric harmonic and geometric means (`weightedHarmonicMean`,
+   `harmonicMean`) and the weighted and symmetric harmonic--geometric--arithmetic mean chains
+   (`weightedMeanChain`, `symmetricMeanChain`, Equations (2.1)--(2.2)).
 2. Ando--Hiai product log-majorization and Schatten trace bounds for weighted geometric means
    (`andoHiai_weighted_logMajorization`, `trace_weightedGeometricMean_rpow_le`,
-   `trace_geometricMean_rpow_le`, Lemma `\label{lem:ando-hiai}`).
+   `trace_geometricMean_rpow_le`, Lemma 2.1).
 3. Trace monotonicity and equality characterization under the Loewner order
    (`re_trace_rpow_le_of_le`, `trace_rpow_le_of_le`, `eq_of_le_of_re_trace_rpow_eq`,
-   `eq_of_le_of_trace_rpow_eq`, Lemma `\label{lem:trace-monotone}`).
+   `eq_of_le_of_trace_rpow_eq`, Lemma 2.2).
 4. Finite-dimensional Schatten Hölder inequality in the full range `p, q, r > 0` (including the
    quasi-norm regime `0 < p, q, r < 1`) and its power-trace specializations
    (`schattenNorm_mul_le`, `schattenNorm_rpow_mul_rpow_le`, `schattenNorm_sqrt_mul_sqrt_le`,
-   Lemma `\label{lem:holder}`).
+   Lemma 2.3).
 5. Audenaert's Schatten norm-compression inequalities for positive semidefinite `2 × 2` block
    matrices in both regimes `p ≥ 2` and `1 ≤ p ≤ 2` (`audenaert_norm_compression_two_le`,
-   `audenaert_norm_compression_le_two`, Lemma `\label{lem:compression}`).
+   `audenaert_norm_compression_le_two`, Lemma 2.4).
 
 ## Main declarations
 
@@ -69,18 +68,17 @@ This module formalizes Section 2 of Xing Li and Bin Zhou,
 ## Source correspondence
 
 `ak_complementary_mccarthy_arxiv.tex`:
-- `\eqref{eq:weighted-mean-chain}`: `weightedMeanChain`.
-- `\eqref{eq:mean-chain}`: `symmetricMeanChain`.
-- `\label{lem:ando-hiai}` (`\eqref{eq:AH-weighted}`, `\eqref{eq:geomean-trace-bound-weighted}`,
-  `\eqref{eq:geomean-trace-bound}`): `andoHiai_weighted_matrix_logMajorization`,
-  `andoHiai_weighted_logMajorization`, `trace_weightedGeometricMean_rpow_le`,
-  `trace_geometricMean_rpow_le`.
-- `\label{lem:trace-monotone}`: `re_trace_rpow_le_of_le`, `trace_rpow_le_of_le`,
-  `eq_of_le_of_re_trace_rpow_eq`, `eq_of_le_of_trace_rpow_eq`.
-- `\label{lem:holder}` (`\eqref{eq:holder-weighted-special}`, `\eqref{eq:holder-special}`):
+- Equation (2.1) (`ak_complementary_mccarthy_arxiv.tex:143-145`): `weightedMeanChain`.
+- Equation (2.2) (`ak_complementary_mccarthy_arxiv.tex:147-149`): `symmetricMeanChain`.
+- Lemma 2.1 and Equations (2.3)--(2.5) (`ak_complementary_mccarthy_arxiv.tex:154-167`):
+  `andoHiai_weighted_matrix_logMajorization`, `andoHiai_weighted_logMajorization`,
+  `trace_weightedGeometricMean_rpow_le`, `trace_geometricMean_rpow_le`.
+- Lemma 2.2 (`ak_complementary_mccarthy_arxiv.tex:185-191`): `re_trace_rpow_le_of_le`,
+  `trace_rpow_le_of_le`, `eq_of_le_of_re_trace_rpow_eq`, `eq_of_le_of_trace_rpow_eq`.
+- Lemma 2.3 and Equations (2.6)--(2.7) (`ak_complementary_mccarthy_arxiv.tex:211-230`):
   `schattenNorm_mul_le`, `schattenNorm_rpow_mul_rpow_le`, `schattenNorm_sqrt_mul_sqrt_le`.
-- `\label{lem:compression}` (`\eqref{eq:compression}`): `audenaert_norm_compression_two_le`,
-  `audenaert_norm_compression_le_two`.
+- Lemma 2.4 and Equation (2.8) (`ak_complementary_mccarthy_arxiv.tex:277-289`):
+  `audenaert_norm_compression_two_le`, `audenaert_norm_compression_le_two`.
 
 ## Formalization notes
 
@@ -133,8 +131,9 @@ theorem weightedHarmonicMean_inv_two_eq_harmonicMean {X Y : Matrix n n 𝕜} (hX
   rw [weightedHarmonicMean_def, hsum, Matrix.inv_eq_right_inv hmul, harmonicMean_def,
     hX.parallelSum_eq_inv_add_inv hY]
 
-/-- **Weighted Kubo--Ando mean chain** (`\eqref{eq:weighted-mean-chain}`): for positive definite
-matrices `X, Y` and `0 < t < 1`, `X !_t Y ≤ X #_t Y ≤ (1 - t) X + t Y`. -/
+/-- **Weighted Kubo--Ando mean chain** (Equation (2.1),
+`ak_complementary_mccarthy_arxiv.tex:143-145`): for positive definite matrices `X, Y` and
+`0 < t < 1`, `X !_t Y ≤ X #_t Y ≤ (1 - t) X + t Y`. -/
 theorem weightedMeanChain {X Y : Matrix n n 𝕜} (hX : X.PosDef) (hY : Y.PosDef) {t : ℝ}
     (ht : t ∈ Ioo (0 : ℝ) 1) :
     weightedHarmonicMean t X Y ≤ Matrix.weightedGeometricMean t X Y ∧
@@ -143,8 +142,9 @@ theorem weightedMeanChain {X Y : Matrix n n 𝕜} (hX : X.PosDef) (hY : Y.PosDef
   exact ⟨hX.weightedHarmonicMean_le_weightedGeometricMean hY ht',
     hX.weightedGeometricMean_le_add ht' hY.posSemidef⟩
 
-/-- **Symmetric Kubo--Ando mean chain** (`\eqref{eq:mean-chain}`): for positive definite
-matrices `X, Y`, `X ! Y ≤ X # Y ≤ (X + Y) / 2`. -/
+/-- **Symmetric Kubo--Ando mean chain** (Equation (2.2),
+`ak_complementary_mccarthy_arxiv.tex:147-149`): for positive definite matrices `X, Y`,
+`X ! Y ≤ X # Y ≤ (X + Y) / 2`. -/
 theorem symmetricMeanChain {X Y : Matrix n n 𝕜} (hX : X.PosDef) (hY : Y.PosDef) :
     harmonicMean X Y ≤ TauCeti.geometricMean X Y ∧
       TauCeti.geometricMean X Y ≤ (1 / 2 : ℝ) • (X + Y) := by
@@ -159,8 +159,8 @@ section AndoHiaiGeometricMean
 
 variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
 
-/-- **Geometric means and products, matrix log-majorization** (`\label{lem:ando-hiai}`,
-`\eqref{eq:AH-weighted}`): for positive definite `X, Y` and `0 < t < 1`,
+/-- **Geometric means and products, matrix log-majorization** (Lemma 2.1, Equation (2.3),
+`ak_complementary_mccarthy_arxiv.tex:154-158`): for positive definite `X, Y` and `0 < t < 1`,
 `X #_t Y ≺_log |X^(1 - t) Y^t|` (including exact determinant equality). -/
 theorem andoHiai_weighted_matrix_logMajorization {X Y : Matrix n n 𝕜} (hX : X.PosDef)
     (hY : Y.PosDef) {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
@@ -168,10 +168,10 @@ theorem andoHiai_weighted_matrix_logMajorization {X Y : Matrix n n 𝕜} (hX : X
       (CFC.abs (X ^ ((1 : ℝ) - t) * Y ^ t)) :=
   hX.weightedGeometricMean_isLogMajorizedBy_abs_rpow_mul hY (Ioo_subset_Icc_self ht)
 
-/-- **Geometric means and products, exact log-majorization** (`\label{lem:ando-hiai}`,
-`\eqref{eq:AH-weighted}`): for positive definite `X, Y` and `0 < t < 1`, the decreasing
-eigenvalues of `X #_t Y` are log-majorized by the decreasing singular values of `X^(1 - t) Y^t`
-(both all prefix-product inequalities and exact equality of the full products). -/
+/-- **Geometric means and products, exact log-majorization** (Lemma 2.1, Equation (2.3),
+`ak_complementary_mccarthy_arxiv.tex:154-158`): for positive definite `X, Y` and `0 < t < 1`,
+the decreasing eigenvalues of `X #_t Y` are log-majorized by the decreasing singular values of
+`X^(1 - t) Y^t` (both all prefix-product inequalities and exact equality of the full products). -/
 theorem andoHiai_weighted_logMajorization {X Y : Matrix n n 𝕜} (hX : X.PosDef) (hY : Y.PosDef)
     {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
     TauCeti.IsLogMajorizedBy
@@ -203,9 +203,9 @@ theorem andoHiai_weighted_logMajorization {X Y : Matrix n n 𝕜} (hX : X.PosDef
   refine Finset.prod_congr rfl fun i _ ↦ ?_
   exact (Matrix.singularValues_toEuclideanLin_eq_eigenvalues₀_abs M i).symm
 
-/-- **Geometric means and products, weighted trace bound** (`\label{lem:ando-hiai}`,
-`\eqref{eq:geomean-trace-bound-weighted}`): for positive definite `X, Y`, `0 < t < 1`, and `r > 0`,
-`re Tr((X #_t Y)^r) ≤ ‖X^(1 - t) Y^t‖_r^r`. -/
+/-- **Geometric means and products, weighted trace bound** (Lemma 2.1, Equation (2.4),
+`ak_complementary_mccarthy_arxiv.tex:159-162`): for positive definite `X, Y`, `0 < t < 1`, and
+`r > 0`, `re Tr((X #_t Y)^r) ≤ ‖X^(1 - t) Y^t‖_r^r`. -/
 theorem trace_weightedGeometricMean_rpow_le {X Y : Matrix n n 𝕜} (hX : X.PosDef) (hY : Y.PosDef)
     {r t : ℝ} (hr : 0 < r) (ht : t ∈ Ioo (0 : ℝ) 1) :
     RCLike.re ((Matrix.weightedGeometricMean t X Y) ^ r).trace ≤
@@ -219,8 +219,8 @@ theorem trace_weightedGeometricMean_rpow_le_scalar {X Y : Matrix n n 𝕜} (hX :
       ((Matrix.schattenNorm r (X ^ ((1 : ℝ) - t) * Y ^ t) ^ r : ℝ) : 𝕜) :=
   hX.trace_weightedGeometricMean_rpow_le hY hr (Ioo_subset_Icc_self ht)
 
-/-- **Geometric means and products, symmetric trace bound** (`\label{lem:ando-hiai}`,
-`\eqref{eq:geomean-trace-bound}`): for positive definite `X, Y` and `r > 0`,
+/-- **Geometric means and products, symmetric trace bound** (Lemma 2.1, Equation (2.5),
+`ak_complementary_mccarthy_arxiv.tex:163-166`): for positive definite `X, Y` and `r > 0`,
 `re Tr((X # Y)^r) ≤ ‖X^(1/2) Y^(1/2)‖_r^r`. -/
 theorem trace_geometricMean_rpow_le {X Y : Matrix n n 𝕜} (hX : X.PosDef) (hY : Y.PosDef)
     {r : ℝ} (hr : 0 < r) :
@@ -342,8 +342,8 @@ theorem schattenNorm_mul_le [DecidableEq l] [DecidableEq n] {p q r : ℝ} (hp : 
 
 variable [DecidableEq n]
 
-/-- **Weighted Schatten Hölder power trace specialization** (`\label{lem:holder}`,
-`\eqref{eq:holder-weighted-special}`): for `X, Y > 0`, `r > 0`, and `0 < t < 1`,
+/-- **Weighted Schatten Hölder power trace specialization** (Lemma 2.3, Equation (2.6),
+`ak_complementary_mccarthy_arxiv.tex:216-221`): for `X, Y > 0`, `r > 0`, and `0 < t < 1`,
 `‖X^(1 - t) Y^t‖_r^r ≤ (re Tr(X^r))^(1 - t) (re Tr(Y^r))^t`. -/
 theorem schattenNorm_rpow_mul_rpow_le {X Y : Matrix n n 𝕜} (hX : X.PosDef) (hY : Y.PosDef)
     {r t : ℝ} (hr : 0 < r) (ht : t ∈ Ioo (0 : ℝ) 1) :
@@ -351,8 +351,8 @@ theorem schattenNorm_rpow_mul_rpow_le {X Y : Matrix n n 𝕜} (hX : X.PosDef) (h
       (RCLike.re (X ^ r).trace) ^ (1 - t) * (RCLike.re (Y ^ r).trace) ^ t :=
   hX.schattenNorm_rpow_mul_rpow_le hY hr ht
 
-/-- **Symmetric Schatten Hölder power trace specialization** (`\label{lem:holder}`,
-`\eqref{eq:holder-special}`): for `X, Y > 0` and `r > 0`,
+/-- **Symmetric Schatten Hölder power trace specialization** (Lemma 2.3, Equation (2.7),
+`ak_complementary_mccarthy_arxiv.tex:222-229`): for `X, Y > 0` and `r > 0`,
 `‖X^(1/2) Y^(1/2)‖_r^r ≤ (re Tr(X^r))^(1/2) (re Tr(Y^r))^(1/2) ≤ (re Tr(X^r) + re Tr(Y^r)) / 2`. -/
 theorem schattenNorm_sqrt_mul_sqrt_le {X Y : Matrix n n 𝕜} (hX : X.PosDef) (hY : Y.PosDef)
     {r : ℝ} (hr : 0 < r) :
@@ -382,9 +382,9 @@ section AudenaertCompression
 
 variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 
-/-- **Audenaert's norm-compression inequality for `p ≥ 2`** (`\label{lem:compression}`,
-`\eqref{eq:compression}`): for any positive semidefinite `2 × 2` block matrix
-`M = fromBlocks P Q Qᴴ R` with square diagonal blocks `P, R` and any `p ≥ 2`,
+/-- **Audenaert's norm-compression inequality for `p ≥ 2`** (Lemma 2.4, Equation (2.8),
+`ak_complementary_mccarthy_arxiv.tex:277-289`): for any positive semidefinite `2 × 2` block
+matrix `M = fromBlocks P Q Qᴴ R` with square diagonal blocks `P, R` and any `p ≥ 2`,
 `‖P‖_p^p + ‖R‖_p^p + (2^p - 2) ‖Q‖_p^p ≤ ‖M‖_p^p`. -/
 theorem audenaert_norm_compression_two_le {P : Matrix m m 𝕜} {Q : Matrix m n 𝕜}
     {R : Matrix n n 𝕜} (hM : (Matrix.fromBlocks P Q Qᴴ R).PosSemidef) {p : ℝ} (hp : 2 ≤ p) :

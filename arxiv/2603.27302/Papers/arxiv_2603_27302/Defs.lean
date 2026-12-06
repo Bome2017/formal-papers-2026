@@ -54,9 +54,11 @@ inductive Turn where
   deriving DecidableEq, Repr
 
 /-- A finite polygonal curve represented by its sequence of turns (`main.tex:478`). -/
+@[nolint defsWithUnderscore]
 abbrev Curve : Type := List Turn
 
 /-- Invert a turn, swapping `L` and `R` (`main.tex:521`). -/
+@[nolint defsWithUnderscore]
 def inv : Turn → Turn
   | .L => .R
   | .R => .L
@@ -80,6 +82,7 @@ theorem inv_comp_inv : inv ∘ inv = id := by
   exact inv_inv t
 
 /-- Unfolding construction of the order-`n` Heighway dragon curve (`main.tex:500`). -/
+@[nolint defsWithUnderscore]
 def dragonU : ℕ → Curve
   | 0 => []
   | n + 1 =>
@@ -97,6 +100,7 @@ theorem dragonU_succ (n : ℕ) :
 
 /-- Interleaving an infinite stream `s : Stream' α` with a finite list (`main.tex:539`):
 `(x :: xs) ▷ [] = [x]` and `(x :: xs) ▷ (y :: ys) = x :: y :: (xs ▷ ys)`. -/
+@[nolint defsWithUnderscore]
 def interleave {α : Type*} (s : Stream' α) : List α → List α
   | [] => [s.head]
   | y :: ys => s.head :: y :: interleave s.tail ys
@@ -133,6 +137,7 @@ theorem length_interleave {α : Type*} (s : Stream' α) (xs : List α) :
 
 /-- The infinite stream alternating between `a` (at even indices) and `b` (at odd indices)
 (`main.tex:703`). -/
+@[nolint defsWithUnderscore]
 def altStream {α : Type*} (a b : α) : Stream' α :=
   fun n ↦ if n % 2 = 0 then a else b
 
@@ -165,9 +170,11 @@ theorem map_altStream {α β : Type*} (f : α → β) (a b : α) :
   split <;> rfl
 
 /-- The alternating stream `L, R, L, R, ...` (`main.tex:553`). -/
+@[nolint defsWithUnderscore]
 def lr : Stream' Turn := altStream .L .R
 
 /-- The alternating stream `R, L, R, L, ...` (`main.tex:555`). -/
+@[nolint defsWithUnderscore]
 def rl : Stream' Turn := altStream .R .L
 
 /-- `lr` equals `altStream Turn.L Turn.R`. -/
@@ -213,6 +220,7 @@ theorem map_inv_rl : Stream'.map inv rl = lr := by
   exact map_altStream inv Turn.R Turn.L
 
 /-- Folding construction of the order-`n` Heighway dragon curve (`main.tex:563`). -/
+@[nolint defsWithUnderscore]
 def dragonF : ℕ → Curve
   | 0 => []
   | n + 1 => lr ▷ dragonF n
@@ -227,6 +235,7 @@ theorem dragonF_succ (n : ℕ) : dragonF (n + 1) = lr ▷ dragonF n := by rfl
 
 /-- Fold on natural numbers (`main.tex:584`): `foldN f e 0 = e` and
 `foldN f e (n + 1) = f (foldN f e n)`. -/
+@[nolint defsWithUnderscore]
 def foldN {α : Type*} (f : α → α) (e : α) : ℕ → α
   | 0 => e
   | n + 1 => f (foldN f e n)
@@ -258,6 +267,7 @@ inductive Rot where
   deriving DecidableEq, Repr
 
 /-- Unfolding step operator `(⊕_U)` for generalized dragon curves (`main.tex:863-867`). -/
+@[nolint defsWithUnderscore]
 def unfoldOp : Rot → Curve → Curve
   | .C, ts => ts ++ [.L] ++ ts.reverse.map inv
   | .A, ts => ts ++ [.R] ++ ts.reverse.map inv
@@ -271,6 +281,7 @@ theorem unfoldOp_C (ts : Curve) : unfoldOp .C ts = ts ++ [.L] ++ ts.reverse.map 
 theorem unfoldOp_A (ts : Curve) : unfoldOp .A ts = ts ++ [.R] ++ ts.reverse.map inv := by rfl
 
 /-- Generalized unfolding dragon curve construction as a right fold (`main.tex:857-859`). -/
+@[nolint defsWithUnderscore]
 def genDragonU (rs : List Rot) : Curve :=
   rs.foldr unfoldOp []
 
@@ -287,6 +298,7 @@ theorem genDragonU_cons (r : Rot) (rs : List Rot) :
 theorem genDragonU_eq_foldr (rs : List Rot) : genDragonU rs = rs.foldr unfoldOp [] := by rfl
 
 /-- Folding step operator `(⊕_F)` for generalized dragon curves (`main.tex:891-897`). -/
+@[nolint defsWithUnderscore]
 def foldOp : Curve → Rot → Curve
   | ts, .C => lr ▷ ts
   | ts, .A => rl ▷ ts
@@ -300,6 +312,7 @@ theorem foldOp_C (ts : Curve) : foldOp ts .C = lr ▷ ts := by rfl
 theorem foldOp_A (ts : Curve) : foldOp ts .A = rl ▷ ts := by rfl
 
 /-- Generalized folding dragon curve construction as a left fold (`main.tex:885-887`). -/
+@[nolint defsWithUnderscore]
 def genDragonF (rs : List Rot) : Curve :=
   rs.foldl foldOp []
 
@@ -312,6 +325,7 @@ theorem genDragonF_eq_foldl (rs : List Rot) : genDragonF rs = rs.foldl foldOp []
 
 /-- The infinite-order Heighway dragon curve stream (`main.tex:957-959`), uniquely characterized
 by `dragon = Stream'.interleave lr dragon`. -/
+@[nolint defsWithUnderscore]
 def dragon : Stream' Turn
   | n =>
     if n % 2 = 0 then lr.get (n / 2)
@@ -332,5 +346,13 @@ theorem get_dragon_two_mul_add_one (k : ℕ) : dragon.get (2 * k + 1) = dragon.g
   simp [hmod, hdiv, Stream'.get]
 
 end Papers.arxiv_2603_27302
+
+attribute [nolint defsWithUnderscore]
+  Papers.arxiv_2603_27302.instDecidableEqTurn
+  Papers.arxiv_2603_27302.instReprTurn
+  Papers.arxiv_2603_27302.instReprTurn.repr
+  Papers.arxiv_2603_27302.instDecidableEqRot
+  Papers.arxiv_2603_27302.instReprRot
+  Papers.arxiv_2603_27302.instReprRot.repr
 
 end

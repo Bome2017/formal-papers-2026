@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin Britikov, Martin Blicha, Grigory
    Fedyukovich, Natasha Sharygina, "Termination analysis with interpolation-based transition
-   invariant generation", arXiv:2608.08857, https://arxiv.org/abs/2608.08857. Original paper
+   invariant generation", arXiv:2608.08857v1, https://arxiv.org/abs/2608.08857. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,10 +50,10 @@ private theorem reachable_of_infiniteRun {State : Type u} {ts : TransitionSystem
   | zero => exact ts.reachable_of_init hf.init_zero
   | succ k ih => exact ts.reachable_step ih (hf.step k)
 
-/-- Along any infinite run `f`, `i < j` implies `Relation.TransGen ts.tr (f i) (f j)`. -/
+/-- Along any infinite run `f`, `i < j` implies `Relation.TransGen ts.step (f i) (f j)`. -/
 private theorem transGen_of_infiniteRun {State : Type u} {ts : TransitionSystem State}
     {f : ℕ → State} (hf : ts.InfiniteRun f) {i j : ℕ} (hij : i < j) :
-    Relation.TransGen ts.tr (f i) (f j) := by
+    Relation.TransGen ts.step (f i) (f j) := by
   induction j with
   | zero => omega
   | succ k ih =>
@@ -161,20 +161,20 @@ theorem terminating_iff_exists_disjunctivelyWellFounded_transitionInvariant
       ∃ K, IsDisjunctivelyWellFounded K ∧ IsTransitionInvariant ts K := by
   constructor
   · intro hterm
-    let K : State → State → Prop := fun x x' ↦ ts.Reachable x ∧ Relation.TransGen ts.tr x x'
+    let K : State → State → Prop := fun x x' ↦ ts.Reachable x ∧ Relation.TransGen ts.step x x'
     refine ⟨K, isDisjunctivelyWellFounded_of_isWellFoundedRel ?_,
       isTransitionInvariant_iff.mpr fun _ _ hr ht ↦ ⟨hr, ht⟩⟩
     rw [isWellFoundedRel_iff_no_infinite_chain]
     rintro ⟨d, hd⟩
     obtain ⟨s₀, hs₀init, hrtc0⟩ := ts.reachable_iff.mp (hd 0).1
     let CanStep (x : State) : Prop :=
-      ∃ y, Relation.ReflTransGen ts.tr x y ∧
-        ∃ seq : ℕ → State, seq 0 = y ∧ ∀ i, Relation.TransGen ts.tr (seq i) (seq (i + 1))
-    have hcanStep : ∀ x, CanStep x → ∃ x', ts.tr x x' ∧ CanStep x' := by
+      ∃ y, Relation.ReflTransGen ts.step x y ∧
+        ∃ seq : ℕ → State, seq 0 = y ∧ ∀ i, Relation.TransGen ts.step (seq i) (seq (i + 1))
+    have hcanStep : ∀ x, CanStep x → ∃ x', ts.step x x' ∧ CanStep x' := by
       rintro x ⟨y, hxy, seq, hseq0, hseq⟩
       cases hxy using Relation.ReflTransGen.head_induction_on with
       | refl =>
-        have h01 : Relation.TransGen ts.tr x (seq 1) := by
+        have h01 : Relation.TransGen ts.step x (seq 1) := by
           rw [← hseq0]; exact hseq 0
         cases h01 using Relation.TransGen.head_induction_on with
         | single hstep =>
@@ -202,18 +202,18 @@ theorem terminating_iff_exists_disjunctivelyWellFounded_transitionInvariant
 /-- Step 1 of `TrInvGen` (`main.tex:699`, `main.tex:717-725`): `NTⁿ(X)` encodes all states from
 which a non-`bad` (non-sink) state is reachable in `n` transitions. -/
 def ntSet {State : Type u} (P : SafetyProblem State) (n : ℕ) (x : State) : Prop :=
-  ∃ y, Relation.RelatesInSteps P.tr x y n ∧ ¬ P.bad y
+  ∃ y, Relation.RelatesInSteps P.step x y n ∧ y ∉ P.bad
 
 /-- Characterization of `ntSet`. -/
 theorem ntSet_iff {State : Type u} {P : SafetyProblem State} {n : ℕ} {x : State} :
-    ntSet P n x ↔ ∃ y, Relation.RelatesInSteps P.tr x y n ∧ ¬ P.bad y :=
+    ntSet P n x ↔ ∃ y, Relation.RelatesInSteps P.step x y n ∧ y ∉ P.bad :=
   Iff.rfl
 
 /-- Equivalence between `ntSet P n x` and existence of an explicit `n`-step trace ending outside
 `P.bad` (`main.tex:722`). -/
 theorem ntSet_iff_exists_trace {State : Type u} {P : SafetyProblem State} {n : ℕ} {x : State} :
     ntSet P n x ↔
-      ∃ xs : Fin (n + 1) → State, xs 0 = x ∧ P.Trace n xs ∧ ¬ P.bad (xs (Fin.last n)) := by
+      ∃ xs : Fin (n + 1) → State, xs 0 = x ∧ P.Trace n xs ∧ xs (Fin.last n) ∉ P.bad := by
   constructor
   · rintro ⟨y, hsteps, hnbad⟩
     obtain ⟨xs, h0, hlast, htr⟩ := (P.toTransitionSystem.exists_trace_iff_relatesInSteps).mpr hsteps
@@ -225,7 +225,7 @@ theorem ntSet_iff_exists_trace {State : Type u} {P : SafetyProblem State} {n : �
 /-- Step 2 of `TrInvGen` (`main.tex:743-745`): the interpolation query
 `¬ NTⁿ(X⁽⁰⁾) ∧ Trⁿ(X⁽⁰⁾, ..., X⁽ⁿ⁾) ∧ ¬ Sink(X⁽ⁿ⁾)` is unsatisfiable by construction. -/
 theorem ntSet_interpolation_unsat {State : Type u} (P : SafetyProblem State) (n : ℕ) :
-    ∀ x x', ¬ (Relation.RelatesInSteps P.tr x x' n ∧ (¬ ntSet P n x ∧ ¬ P.bad x')) := by
+    ∀ x x', ¬ (Relation.RelatesInSteps P.step x x' n ∧ (¬ ntSet P n x ∧ x' ∉ P.bad)) := by
   rintro x x' ⟨hsteps, hnotNT, hnotBad⟩
   exact hnotNT ⟨x', hsteps, hnotBad⟩
 
@@ -253,13 +253,13 @@ theorem unionRel_le_of_isUnderApproxDNF {State : Type u} {itp : State → State 
 `C(X) := Sink(X) ∨ ¬ ∃ X' X'', Tr(X, X') ∧ (Id(X', X'') ∨ TrInv(X', X'')) ∧ ¬ TrInv(X, X'')`. -/
 def coverageFormula {State : Type u} (P : SafetyProblem State)
     (trInv : State → State → Prop) (x : State) : Prop :=
-  P.bad x ∨ ¬ ∃ x' x'', P.tr x x' ∧ (x' = x'' ∨ trInv x' x'') ∧ ¬ trInv x x''
+  x ∈ P.bad ∨ ¬ ∃ x' x'', P.step x x' ∧ (x' = x'' ∨ trInv x' x'') ∧ ¬ trInv x x''
 
 /-- Characterization of `coverageFormula`. -/
 theorem coverageFormula_iff {State : Type u} {P : SafetyProblem State}
     {trInv : State → State → Prop} {x : State} :
     coverageFormula P trInv x ↔
-      P.bad x ∨ ¬ ∃ x' x'', P.tr x x' ∧ (x' = x'' ∨ trInv x' x'') ∧ ¬ trInv x x'' :=
+      x ∈ P.bad ∨ ¬ ∃ x' x'', P.step x x' ∧ (x' = x'' ∨ trInv x' x'') ∧ ¬ trInv x x'' :=
   Iff.rfl
 
 /-- When `P.bad` consists only of sink states (`P.SinkSound`), `coverageFormula P trInv` is a
@@ -299,8 +299,8 @@ coverage formula `C = coverageFormula P (unionRel trInv')`. -/
 def TrInvGenStep {State : Type u} (P : SafetyProblem State) (n : ℕ)
     (trInv trInv' : List (State → State → Prop)) (C : State → Prop) : Prop :=
   ∃ (itp : State → State → Prop) (ds wfDs : List (State → State → Prop)),
-    IsCraigInterpolant (fun x x' ↦ Relation.RelatesInSteps P.tr x x' n)
-      (fun x x' ↦ ¬ ntSet P n x ∧ ¬ P.bad x') itp ∧
+    IsCraigInterpolant (fun x x' ↦ Relation.RelatesInSteps P.step x x' n)
+      (fun x x' ↦ ¬ ntSet P n x ∧ x' ∉ P.bad) itp ∧
     IsUnderApproxDNF itp ds ∧
     (∀ d ∈ wfDs, d ∈ ds ∧ IsWellFoundedRel d) ∧
     trInv' = trInv ++ wfDs ∧
@@ -311,8 +311,8 @@ theorem trInvGenStep_iff {State : Type u} {P : SafetyProblem State} {n : ℕ}
     {trInv trInv' : List (State → State → Prop)} {C : State → Prop} :
     TrInvGenStep P n trInv trInv' C ↔
       ∃ (itp : State → State → Prop) (ds wfDs : List (State → State → Prop)),
-        IsCraigInterpolant (fun x x' ↦ Relation.RelatesInSteps P.tr x x' n)
-          (fun x x' ↦ ¬ ntSet P n x ∧ ¬ P.bad x') itp ∧
+        IsCraigInterpolant (fun x x' ↦ Relation.RelatesInSteps P.step x x' n)
+          (fun x x' ↦ ¬ ntSet P n x ∧ x' ∉ P.bad) itp ∧
         IsUnderApproxDNF itp ds ∧
         (∀ d ∈ wfDs, d ∈ ds ∧ IsWellFoundedRel d) ∧
         trInv' = trInv ++ wfDs ∧
@@ -373,8 +373,8 @@ theorem lemma_term {State : Type u} {ts : TransitionSystem State}
     {trInv : State → State → Prop} {C : State → Prop}
     (hnotC_unreach : ∀ x, ts.Reachable x → C x)
     (hdwf : IsDisjunctivelyWellFounded trInv)
-    (hcov₁ : ∀ x x', C x → ts.tr x x' → trInv x x')
-    (hcov₂ : ∀ x x' x'', C x → ts.tr x x' → trInv x' x'' → trInv x x'') :
+    (hcov₁ : ∀ x x', C x → ts.step x x' → trInv x x')
+    (hcov₂ : ∀ x x' x'', C x → ts.step x x' → trInv x' x'' → trInv x x'') :
     ts.Terminating :=
   podelski_rybalchenko_terminating hdwf
     (isTransitionInvariant_of_coverage hnotC_unreach ⟨hcov₁, hcov₂⟩)
@@ -387,8 +387,8 @@ theorem lemma_term_bounded_of_finitelyBranching {State : Type u} {ts : Transitio
     {trInv : State → State → Prop} {C : State → Prop}
     (hnotC_unreach : ∀ x, ts.Reachable x → C x)
     (hdwf : IsDisjunctivelyWellFounded trInv)
-    (hcov₁ : ∀ x x', C x → ts.tr x x' → trInv x x')
-    (hcov₂ : ∀ x x' x'', C x → ts.tr x x' → trInv x' x'' → trInv x x'') :
+    (hcov₁ : ∀ x x', C x → ts.step x x' → trInv x x')
+    (hcov₂ : ∀ x x' x'', C x → ts.step x x' → trInv x' x'' → trInv x x'') :
     ts.BoundedTerminating :=
   (ts.terminating_iff_boundedTerminating_of_finitelyBranching hfb).mp
     (lemma_term hnotC_unreach hdwf hcov₁ hcov₂)

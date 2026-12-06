@@ -22,7 +22,7 @@ Giulia Cavicchioni, Eleonora Guerrini, and Julien Lavauzelle, *Locality for code
   convention;
 - non-degenerate integer codes `IsNondegenerate` (Definition 7) and code locality `HasLocality`
   (Definition 8), including `HasLocality.isNondegenerate`;
-- **Example 1** (`\label{ex:repetition}`, §3): the repetition code `repetitionCode q 0` for
+- **Example 1** (§3, `main.tex:422–434`): the repetition code `repetitionCode q 0` for
   $2 \le q_0 < q_1 < \dots < q_{n+1}$, its cardinality $q_0$, helper-set characterization, exact
   coordinate localities $\log(q_1)/\log(q_0) > 1$ (for coordinate $0$) and
   $\log(q_0)/\log(q_i) < 1$ (for $i \ne 0$), non-degeneracy, and optimal code locality
@@ -58,7 +58,7 @@ Giulia Cavicchioni, Eleonora Guerrini, and Julien Lavauzelle, *Locality for code
 
 - §3 Definition 5 (`IsHelperSet`, `HasCoordLocality`), Definition 6 (`IsInformationSet`,
   `IsMinimalInformationSet`), Definition 7 (`IsNondegenerate`), and Definition 8 (`HasLocality`)
-- §3 Example 1 (`\label{ex:repetition}`, lines 422–434): `repetitionCode`, `card_repetitionCode`,
+- §3 Example 1 (`main.tex:422–434`): `repetitionCode`, `card_repetitionCode`,
   `isHelperSet_repetitionCode_iff`, `hasCoordLocality_zero_repetitionCode`,
   `le_coordLocality_zero_repetitionCode`, `hasCoordLocality_ne_zero_repetitionCode`,
   `le_coordLocality_ne_zero_repetitionCode`, `isNondegenerate_repetitionCode`,

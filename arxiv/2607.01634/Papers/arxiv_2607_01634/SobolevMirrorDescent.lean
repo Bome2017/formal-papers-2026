@@ -46,6 +46,7 @@ Sobolev Mirror Descent* (`arXiv:2607.01634`):
 
 - `Papers.arxiv_2607_01634.mirrorMap_injective_of_strictConvex`,
   `Papers.arxiv_2607_01634.fenchelConjugate_attainment`,
+  `Papers.arxiv_2607_01634.inverseMirrorMap_fderiv_of_strictConvex`,
   `Papers.arxiv_2607_01634.inverseMirrorMap_fderiv`,
   `Papers.arxiv_2607_01634.quadraticMirrorDescent_equivalence`:
   general Banach-space Fenchel duality and mirror descent equivalence (Section 2.1).
@@ -67,7 +68,7 @@ Sobolev Mirror Descent* (`arXiv:2607.01634`):
   (Section 2.4).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -98,6 +99,70 @@ theorem fenchelConjugate_attainment {B : X →L[ℝ] Y →L[ℝ] ℝ} {Φ : X �
   rw [Optimization.bilinFenchelConjugate_eq_of_hasFDerivAt hconv hderiv, ← EReal.coe_add,
     EReal.coe_le_coe_iff] at hfy
   linarith
+
+/-- Inverse mirror map differentiability `∇Φ*(y₀) = (∇Φ)⁻¹(y₀)` under bare strict convexity
+(`StrictConvexOn ℝ Set.univ Φ`) and continuity of the inverse mirror map `invMirror` at `y₀`
+(without assuming global `μ`-strong convexity):
+1. `invMirror y` is the unique primal point `x` satisfying `∇Φ(x) = y` for `y ∈ U`.
+2. `realBilinFenchelConjugate B Φ` is Fréchet differentiable at `y₀` with derivative
+   `B (invMirror y₀)`. -/
+theorem inverseMirrorMap_fderiv_of_strictConvex {B : X →L[ℝ] Y →L[ℝ] ℝ} {Φ : X → ℝ}
+    (hstrict : StrictConvexOn ℝ Set.univ Φ) {U : Set Y} {y₀ : Y} (hU : U ∈ 𝓝 y₀)
+    {invMirror : Y → X} (hinv : ∀ y ∈ U, HasFDerivAt Φ (B.flip y) (invMirror y))
+    (hcont : ContinuousAt invMirror y₀) :
+    (∀ y ∈ U, ∀ x : X, HasFDerivAt Φ (B.flip y) x → x = invMirror y) ∧
+      HasFDerivAt (Optimization.realBilinFenchelConjugate B Φ) (B (invMirror y₀)) y₀ := by
+  refine ⟨fun y hy x hx ↦ mirrorMap_injective_of_strictConvex hstrict hx (hinv y hy), ?_⟩
+  have hy₀ : y₀ ∈ U := mem_of_mem_nhds hU
+  have hconv : ConvexOn ℝ Set.univ Φ := hstrict.convexOn
+  rw [hasFDerivAt_iff_isLittleO_nhds_zero]
+  have hbound : ∀ y ∈ U,
+      ‖Optimization.realBilinFenchelConjugate B Φ y -
+          Optimization.realBilinFenchelConjugate B Φ y₀ - B (invMirror y₀) (y - y₀)‖ ≤
+        ‖B‖ * ‖invMirror y - invMirror y₀‖ * ‖y - y₀‖ := by
+    intro y hy
+    have hfy := (fenchelConjugate_attainment hconv (hinv y hy))
+    have hfy₀ := (fenchelConjugate_attainment hconv (hinv y₀ hy₀))
+    have hlow_ineq := hfy.2 (invMirror y₀)
+    have hup_ineq := hfy₀.2 (invMirror y)
+    have hlow : 0 ≤ Optimization.realBilinFenchelConjugate B Φ y -
+        Optimization.realBilinFenchelConjugate B Φ y₀ - B (invMirror y₀) (y - y₀) := by
+      have : B (invMirror y₀) y - B (invMirror y₀) y₀ = B (invMirror y₀) (y - y₀) := by
+        simp [map_sub]
+      linarith [hfy₀.1]
+    have hup : Optimization.realBilinFenchelConjugate B Φ y -
+        Optimization.realBilinFenchelConjugate B Φ y₀ - B (invMirror y₀) (y - y₀) ≤
+        B (invMirror y - invMirror y₀) (y - y₀) := by
+      have h1 : B (invMirror y) (y - y₀) = B (invMirror y) y - B (invMirror y) y₀ := by
+        simp [map_sub]
+      have h2 : B (invMirror y - invMirror y₀) (y - y₀) =
+          B (invMirror y) (y - y₀) - B (invMirror y₀) (y - y₀) := by
+        simp
+      have h3 : B (invMirror y₀) (y - y₀) = B (invMirror y₀) y - B (invMirror y₀) y₀ := by
+        simp [map_sub]
+      linarith [hfy.1]
+    rw [Real.norm_of_nonneg hlow]
+    exact hup.trans ((le_abs_self _).trans (B.le_opNorm₂ (invMirror y - invMirror y₀) (y - y₀)))
+  rw [Asymptotics.isLittleO_iff]
+  intro c hc
+  have hnhds : ∀ᶠ h in 𝓝 (0 : Y), y₀ + h ∈ U := by
+    have hadd : ContinuousAt (fun h : Y ↦ y₀ + h) 0 := continuousAt_const.add continuousAt_id
+    exact hadd (by simpa using hU)
+  have hnorm_tendsto : Tendsto (fun h : Y ↦ ‖B‖ * ‖invMirror (y₀ + h) - invMirror y₀‖)
+      (𝓝 (0 : Y)) (𝓝 0) := by
+    have hadd0 : ContinuousAt (fun h : Y ↦ y₀ + h) 0 := continuousAt_const.add continuousAt_id
+    have hcomp : ContinuousAt (fun h : Y ↦ invMirror (y₀ + h)) 0 :=
+      ContinuousAt.comp (by simpa using hcont) hadd0
+    have hsub : Tendsto (fun h : Y ↦ ‖B‖ * ‖invMirror (y₀ + h) - invMirror y₀‖)
+        (𝓝 (0 : Y)) (𝓝 (‖B‖ * ‖invMirror (y₀ + 0) - invMirror y₀‖)) :=
+      ((hcomp.tendsto.sub tendsto_const_nhds).norm).const_mul ‖B‖
+    simpa using hsub
+  have hsmall : ∀ᶠ h in 𝓝 (0 : Y), ‖B‖ * ‖invMirror (y₀ + h) - invMirror y₀‖ ≤ c :=
+    hnorm_tendsto (Iic_mem_nhds hc)
+  filter_upwards [hnhds, hsmall] with h hhU hhc
+  have hb := hbound (y₀ + h) hhU
+  rw [add_sub_cancel_left] at hb
+  exact hb.trans (mul_le_mul_of_nonneg_right hhc (norm_nonneg h))
 
 /-- Inverse mirror map differentiability `∇Φ*(y₀) = (∇Φ)⁻¹(y₀)` and Lipschitz regularity under
 `μ`-strong convexity (`0 < μ`). -/

@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 Concrete circuit partitions, reverse-complementary pairs, even-period negasymmetric circuit
 counterexamples, composite-order strict-inequality witnesses for `s_k(n - 1)`, constructed negative
 orientable and orientable sequence periods (Sections 2.2, 2.3, 3, and 4.3), and the exact extremal
-period `maxOSPeriod 4 3 = 30` (Section 6) of `arXiv:2603.18646v1` under standard Lean axioms.
+period `maxOSPeriod 4 3 = 30` (Section 6) of `arXiv:2603.18646v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,8 +41,8 @@ period `maxOSPeriod 4 3 = 30` (Section 6) of `arXiv:2603.18646v1` under standard
 
 ## Source correspondence
 
-Corresponds to `Adding_tuples_260319_w_bbl.tex`
-(`arXiv:2603.18646v1`): lines 435–550, 634–649, 693–708, 756–760, 1080–1083, 1191, and 1519/1542.
+Corresponds to `Adding_tuples_260814_w_bbl.tex` (`arXiv:2603.18646v2`): lines 442–552, 636–650,
+694–709, 755–759, 1078–1081, 1222–1246, and 1518.
 
 ## Formalization Notes
 
@@ -349,7 +349,8 @@ end DecidableEnumeration
 
 section ConcreteExamples
 
-/-- Concrete evaluation for `n = 3, k = 3` (`\label{example:n3k3}` and `\label{table:X_bound}`):
+/-- Concrete evaluation for `n = 3, k = 3` (Example 2.1 and Table 2,
+`Adding_tuples_260814_w_bbl.tex:442–449, 1228`):
 `r_{3, 3, 9 / 2} = 7`, `\mathcal{C}_3(2)` consists of `3` negasymmetric circuits (all in
 `N_1(3, 3)`), and `|X_3(2)| = s_3(2) = 10`. -/
 theorem example_n3_k3 :
@@ -403,7 +404,7 @@ theorem sBound_three_four :
     norm_num
   exact ⟨hs, by rw [hs, example_n4_k3.2.2.2.2.2.2]; norm_num⟩
 
-/-- Even-period counterexample (`\label{remark:n_even_counterexample}`, lines 703–708): for
+/-- Even-period counterexample (Remark 2.4, `Adding_tuples_260814_w_bbl.tex:694–709`): for
 `n = 4, k = 3`, the circuit `[1, 0, 2, 0]` belongs to `\mathcal{C}_3(3)`, has even minimal period
 `4`, and is negasymmetric, yet contains zero negasymmetric `4`-tuples. -/
 theorem remark_even_period_no_nega_tuple :
@@ -444,9 +445,9 @@ theorem example_n5_k3 :
     parityFactor_of_odd (by decide)]
   norm_num
 
-/-- Constructed sequences for `n = 5, k = 3` (`\label{example:n5k3}`, lines 477–481): existence of
-a `\mathcal{NOS}_3(5)` of minimal period `101` and an `\mathcal{OS}_3(6)` of minimal period `303`.
--/
+/-- Constructed sequences for `n = 5, k = 3` (Example 2.4,
+`Adding_tuples_260814_w_bbl.tex:471–487`): existence of a `\mathcal{NOS}_3(5)` of minimal period
+`101` and an `\mathcal{OS}_3(6)` of minimal period `303`. -/
 theorem example_n5_k3_sequences :
     (∃ S : ℕ → ZMod 3, IsNegativeOrientableSequence 3 5 S ∧ Dynamics.seqMinimalPeriod S = 101) ∧
       (∃ S' : ℕ → ZMod 3, IsOrientableSequence 3 6 S' ∧ Dynamics.seqMinimalPeriod S' = 303) :=
@@ -470,7 +471,7 @@ theorem example_n6_k3 :
 
 /-- Enlarged set size, strict composite-order gap `s_3(5) = 316 < 318 = |X_3(5)|`, and constructed
 `\mathcal{NOS}_3(6)` (period `318`) and `\mathcal{OS}_3(7)` (period `954`) sequences
-(`\label{example:n6k3}` and `arXiv:2603.18646v1`, lines 756–760). -/
+(Examples 2.5 and 3.1, `Adding_tuples_260814_w_bbl.tex:489–519, 755–759`). -/
 theorem example_n6_k3_sequences :
     (enlargedEdgeSet 3 6).ncard = 318 ∧ sBound 3 6 = 316 ∧
       sBound 3 6 < ((enlargedEdgeSet 3 6).ncard : ℤ) ∧
@@ -511,7 +512,7 @@ theorem example_n4_k4 :
 
 /-- Enlarged set size, strict composite-order gap `s_4(3) = 99 < 101 = |X_4(3)|`, and constructed
 `\mathcal{NOS}_4(4)` (period `101`) and `\mathcal{OS}_4(5)` (period `404`) sequences
-(`\label{example:n4k4}`, lines 546–550). -/
+(Example 2.7, `Adding_tuples_260814_w_bbl.tex:528–552`). -/
 theorem example_n4_k4_sequences :
     (enlargedEdgeSet 4 4).ncard = 101 ∧ sBound 4 4 = 99 ∧
       sBound 4 4 < ((enlargedEdgeSet 4 4).ncard : ℤ) ∧
@@ -538,9 +539,9 @@ private lemma isRevCompPair_mk {k n : ℕ} [NeZero n] {a b : Fin n → ZMod k}
         ← necklaceSetoid_rel_iff, necklaceSetoid_rel_iff_exists_fin]
       exact hrev⟩
 
-/-- Reverse-complementary pairs of non-negasymmetric circuits (`\label{example:revisit}`,
-lines 634–649): `([01221], [02112])` for `(n, k) = (5, 3)`, the four pairs for `(n, k) = (6, 3)`,
-and the two pairs for `(n, k) = (4, 4)`. -/
+/-- Reverse-complementary pairs of non-negasymmetric circuits (Example 2.8,
+`Adding_tuples_260814_w_bbl.tex:636–650`): `([01221], [02112])` for `(n, k) = (5, 3)`, the four
+pairs for `(n, k) = (6, 3)`, and the two pairs for `(n, k) = (4, 4)`. -/
 theorem example_revisit_pairs :
     let c5a := Necklace.mk (![0, 1, 2, 2, 1] : Fin 5 → ZMod 3)
     let c5b := Necklace.mk (![0, 2, 1, 1, 2] : Fin 5 → ZMod 3)
@@ -565,10 +566,10 @@ theorem example_revisit_pairs :
     (isRevCompPair_mk (by decide) (by decide) (by decide)).2.2,
     (isRevCompPair_mk (by decide) (by decide) (by decide)).2.2⟩
 
-/-- Concrete negasymmetric extension witness (`arXiv:2603.18646v1`, lines 1080–1083): for `k = 3`,
-`(1, 2, 0, 1, 2)` is a negasymmetric `5`-tuple, and `[1, 2, 0, 1, 2, 0]` is a negasymmetric
-circuit in `\mathcal{C}_3(5)` of minimal period `3` whose unique negasymmetric `6`-tuple is
-`(2, 0, 1, 2, 0, 1)`. -/
+/-- Concrete negasymmetric extension witness (Example 4.1,
+`Adding_tuples_260814_w_bbl.tex:1078–1081`): for `k = 3`, `(1, 2, 0, 1, 2)` is a negasymmetric
+`5`-tuple, and `[1, 2, 0, 1, 2, 0]` is a negasymmetric circuit in `\mathcal{C}_3(5)` of minimal
+period `3` whose unique negasymmetric `6`-tuple is `(2, 0, 1, 2, 0, 1)`. -/
 theorem example_negasymmetric_extension_n6_k3 :
     let C := Necklace.mk (![1, 2, 0, 1, 2, 0] : Fin 6 → ZMod 3)
     IsNegasymmetricTuple (![1, 2, 0, 1, 2] : Fin 5 → ZMod 3) ∧ C ∈ middleCircuits 3 6 ∧
@@ -765,8 +766,9 @@ private lemma period_le_thirty_of_isOrientableSequence {S : ℕ → ZMod 3}
       _ = 48 := sum_lpCap_eq
   exact_mod_cast (show (m : ℤ) ≤ 30 by linarith)
 
-/-- Exact extremal period `\lambda(4, 3) = 30` (`\label{table:OS_period_bounds}`, lines 1519,
-1542): the maximum minimal period of a ternary orientable sequence of order `4` is `30`. -/
+/-- Exact extremal period `\lambda(4, 3) = 30` (Table 4,
+`Adding_tuples_260814_w_bbl.tex:1518–1519, 1541–1542`): the maximum minimal period of a ternary
+orientable sequence of order `4` is `30`. -/
 theorem maxOSPeriod_four_three : maxOSPeriod 4 3 = 30 := by
   apply le_antisymm
   · let P : Set ℕ := {m : ℕ | ∃ S : ℕ → ZMod 3,

@@ -23,7 +23,7 @@ Compiling counterexamples on genuine smooth `C²` objectives, symmetric constrai
 safeguarded iterate trajectories establishing the necessity of the repaired hypotheses and
 stabilization shift in Section 4.2 of `arXiv:2606.28124` (`RZCW-PSS.tex`):
 
-1. **`\label{prop:inexact-descent}` (`RZCW-PSS.tex` lines 2651–2669)**:
+1. **Proposition 2 (`RZCW-PSS.tex` lines 2651–2669)**:
    `counterexample_inexact_descent_without_convex` exhibits a smooth `C²` polynomial-plus-quadratic
    objective `inexactErrataObj` on compact `C = Metric.closedBall 0 10` and a disconnected open
    neighborhood `inexactErrataN` containing both `x* = (1, 0)` (with `I_1(x*) = {0} = T*` and
@@ -33,14 +33,14 @@ stabilization shift in Section 4.2 of `arXiv:2606.28124` (`RZCW-PSS.tex`):
    `HasLocalCandidateRichness`, exact candidate acceptance, and the safeguard all hold, yet
    `Convex ℝ inexactErrataN` fails and actual decrease `0` falls strictly below
    `((1 - η) / (2 * L)) * ‖G‖² = 8`.
-2. **`\label{thm:local-linear}` without trial-point invariance (`RZCW-PSS.tex` lines 2798–2839)**:
+2. **Theorem 4 without trial-point invariance (`RZCW-PSS.tex` lines 2798–2839)**:
    `counterexample_local_linear_without_trial_invariance` exhibits a smooth `C²` quartic-perturbed
    quadratic `trialErrataObj` on a convex open neighborhood `trialErrataN` of the minimizer
    `x* = (2, 2)`, where `HasRestrictedStrongConvexity` (`μ = 1, L = 9`), `HasRestrictedPGErrorBound`
    (`μ_pg = 1`), `HasLocalCandidateRichness`, exact acceptance, and the safeguard all hold on
    `x k = (3, 5 / 2) ∈ trialErrataN`, yet `restrictedPGTrial ∉ trialErrataN` and the objective gap
    remains strictly positive without contraction.
-3. **`\label{thm:local-linear}` before support stabilization (`RZCW-PSS.tex` line 2828)**:
+3. **Theorem 4 before support stabilization (`RZCW-PSS.tex` line 2828)**:
    `counterexample_local_linear_at_k0_before_stabilization` exhibits a smooth quadratic objective
    `k0ErrataObj` on `Metric.ball k0ErrataStar 12` (`N` both convex and trial-invariant), where every
    hypothesis of `local_linear_rate_under_safeguard_ball` holds starting from `k₀ = 0`, yet
@@ -61,9 +61,9 @@ stabilization shift in Section 4.2 of `arXiv:2606.28124` (`RZCW-PSS.tex`):
 
 ## Source correspondence
 
-- `\label{prop:inexact-descent}` (`RZCW-PSS.tex` L2651–2669):
+- Proposition 2 (`RZCW-PSS.tex` L2651–2669):
   `counterexample_inexact_descent_without_convex`.
-- `\label{thm:local-linear}` (`RZCW-PSS.tex` L2798–2839):
+- Theorem 4 (`RZCW-PSS.tex` L2798–2839):
   `counterexample_local_linear_without_trial_invariance`,
   `counterexample_local_linear_at_k0_before_stabilization`.
 
@@ -72,7 +72,7 @@ stabilization shift in Section 4.2 of `arXiv:2606.28124` (`RZCW-PSS.tex`):
 See `README.md#formalization-notes` (Sections 3 and 4).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped InnerProductSpace Topology
@@ -112,7 +112,7 @@ private lemma hasFDerivAt_quadTerm (a b : ℝ) (j : Fin 2) (z : EuclideanSpace �
 
 end CounterexampleHelpers
 
-/-! ### 1. Non-convex neighborhood counterexample for `\label{prop:inexact-descent}` -/
+/-! ### 1. Non-convex neighborhood counterexample for Proposition 2 -/
 
 section InexactDescentCounterexample
 
@@ -183,13 +183,15 @@ private lemma poly1Deriv2_bounds {t : ℝ} (ht : |t| < 1 / 200 ∨ |t - 4| < 1 /
 
 /-- Smooth `C²` objective
 `(3/4) (z₀ - 1)² - (125/24) (z₀ - 1)³ + (127/64) (z₀ - 1)⁴ - (1/5) (z₀ - 1)⁵ + z₁²` on
-`EuclideanSpace ℝ (Fin 2)` refuting `\label{prop:inexact-descent}` on disconnected open
+`EuclideanSpace ℝ (Fin 2)` refuting Proposition 2 on disconnected open
 neighborhoods. -/
+@[nolint defsWithUnderscore]
 noncomputable def inexactErrataObj (z : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (3 / 4 : ℝ) * (z 0 - 1) ^ 2 - (125 / 24 : ℝ) * (z 0 - 1) ^ 3 +
     (127 / 64 : ℝ) * (z 0 - 1) ^ 4 - (1 / 5 : ℝ) * (z 0 - 1) ^ 5 + (z 1) ^ 2
 
 /-- Exact gradient of `inexactErrataObj`. -/
+@[nolint defsWithUnderscore]
 noncomputable def inexactErrataGrad (z : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2
@@ -199,6 +201,7 @@ noncomputable def inexactErrataGrad (z : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Disconnected open neighborhood `{z | |z 0 - 1| < 1 / 200 ∨ |z 0 - 5| < 1 / 200}` containing
 both `(1, 0)` and `(5, 0)`. -/
+@[nolint defsWithUnderscore]
 def inexactErrataN : Set (EuclideanSpace ℝ (Fin 2)) :=
   {z | |z 0 - 1| < 1 / 200 ∨ |z 0 - 5| < 1 / 200}
 
@@ -456,7 +459,7 @@ private lemma inexactErrata_hasPG :
     have hp_neg : poly1 (z 0 - 1) ≤ 0 := by rw [hid]; linarith
     exact hp_neg.trans (sq_nonneg _)
 
-/-- **Counterexample to unguarded `\label{prop:inexact-descent}` (`RZCW-PSS.tex` L2651–2669)**:
+/-- **Counterexample to unguarded Proposition 2 (`RZCW-PSS.tex` L2651–2669)**:
 on `n = 2, s = 1, C = Metric.closedBall 0 10`, full-support local minimizer `x* = (1, 0)` with
 `T* = I_1(x*) = {0}`, smooth `C²` objective `inexactErrataObj`, disconnected open neighborhood
 `inexactErrataN` containing both `x* = (1, 0)` and `(5, 0)`, constant trajectory `x k = (5, 0)`
@@ -653,23 +656,26 @@ theorem counterexample_inexact_descent_without_convex :
 
 end InexactDescentCounterexample
 
-/-! ### 2. Missing trial-point invariance counterexample for `\label{thm:local-linear}` -/
+/-! ### 2. Missing trial-point invariance counterexample for Theorem 4 -/
 
 section TrialInvarianceCounterexample
 
 /-- Smooth `C²` quartic-perturbed quadratic on `EuclideanSpace ℝ (Fin 2)` refuting
-`\label{thm:local-linear}` without `htrial_N`. -/
+Theorem 4 without `htrial_N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def trialErrataObj (z : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   4 * (z 0 - 2) ^ 2 + (1 / 2 : ℝ) * (z 1 - 2) ^ 2 +
     10000 * ((z 1 - 2) - (1 / 2 : ℝ) * (z 0 - 2)) ^ 4
 
 /-- Exact gradient of `trialErrataObj`. -/
+@[nolint defsWithUnderscore]
 noncomputable def trialErrataGrad (z : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   let d := (z 1 - 2) - (1 / 2 : ℝ) * (z 0 - 2)
   WithLp.toLp 2 ![8 * (z 0 - 2) - 20000 * d ^ 3, (z 1 - 2) + 40000 * d ^ 3]
 
 /-- Convex open neighborhood around `(2, 2)` satisfying `HasRestrictedStrongConvexity`
 (`μ = 1, L = 9`) for `trialErrataObj` without trial-point invariance. -/
+@[nolint defsWithUnderscore]
 def trialErrataN : Set (EuclideanSpace ℝ (Fin 2)) :=
   {z | |z 0 - 2| < 2 ∧ |(z 1 - 2) - (1 / 2 : ℝ) * (z 0 - 2)| < 1 / 1000}
 
@@ -820,7 +826,7 @@ private lemma trialErrata_convexN : Convex ℝ trialErrataN := by
             linarith
       _ = 1 / 1000 := by rw [← add_mul, hsum, one_mul]
 
-/-- **Counterexample to unguarded `\label{thm:local-linear}` without `htrial_N`
+/-- **Counterexample to unguarded Theorem 4 without `htrial_N`
 (`RZCW-PSS.tex` L2798–2839)**: on `n = 2, s = 2, C = Set.univ, T* = {0, 1}, x* = (2, 2)`,
 smooth `C²` objective `trialErrataObj` on convex open `trialErrataN` satisfying
 `HasRestrictedStrongConvexity` (`μ = 1, L = 9`) and `HasRestrictedPGErrorBound` (`μ_pg = 1`),
@@ -993,15 +999,18 @@ end TrialInvarianceCounterexample
 section BeforeStabilizationCounterexample
 
 /-- Smooth quadratic `10 * (z 0 - 1)² + (z 1 - 10)²` on `EuclideanSpace ℝ (Fin 2)` refuting
-literal `∀ k ≥ k₀` in `\label{thm:local-linear}` before support stabilization. -/
+literal `∀ k ≥ k₀` in Theorem 4 before support stabilization. -/
+@[nolint defsWithUnderscore]
 def k0ErrataObj (z : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   10 * (z 0 - 1) ^ 2 + (z 1 - 10) ^ 2
 
 /-- Gradient of `k0ErrataObj`. -/
+@[nolint defsWithUnderscore]
 def k0ErrataGrad (z : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![20 * (z 0 - 1), 2 * (z 1 - 10)]
 
 /-- Local minimizer `(0, 10)` on `{z | activeSupport z ⊆ {1}}`. -/
+@[nolint defsWithUnderscore]
 def k0ErrataStar : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, 10]
 
 private lemma k0ErrataGrad_0 (z : EuclideanSpace ℝ (Fin 2)) :
@@ -1055,7 +1064,7 @@ private lemma k0ErrataObj_hess_apply (z v : EuclideanSpace ℝ (Fin 2)) :
   change 20 * v 0 * v 0 + 2 * v 1 * v 1 = 20 * (v 0) ^ 2 + 2 * (v 1) ^ 2
   ring
 
-/-- **Counterexample to literal `∀ k ≥ k₀` in `\label{thm:local-linear}`
+/-- **Counterexample to literal `∀ k ≥ k₀` in Theorem 4
 (`RZCW-PSS.tex` L2798–2839)**: on `n = 2, s = 1, C = Set.univ`, smooth quadratic `k0ErrataObj`,
 `T* = {1}`, ball neighborhood `N = Metric.ball k0ErrataStar 12` (convex and trial-invariant),
 `k₀ = 0`, `x 0 = x 1 = (1, 0) ∈ N`, and `x (k + 2) = k0ErrataStar = (0, 10)`, every hypothesis of

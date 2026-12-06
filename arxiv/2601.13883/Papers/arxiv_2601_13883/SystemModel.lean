@@ -32,22 +32,22 @@ of bandwidth $W > 0$:
    $h_{k,n,f} \in \mathbb{C}$ with power gain $|h_{k,n,f}|^2 = \|h_{k,n,f}\|^2 \ge 0$, and
    large-scale pathloss.
 2. **Orthogonal subchannel assignment and power constraints**:
-   - Orthogonal intra-BS OFDM assignment constraint (`\label{ctr:orthogonal}`, Eq. (1)):
+   - Orthogonal intra-BS OFDM assignment constraint (Eq. (1)):
      $x_{k,n,f} \in \{0, 1\}$ and $\sum_{k \in \mathcal{K}_n} x_{k,n,f} \le 1$ for all
      $f \in \mathcal{F}_n$ and $n \in \mathcal{N}$.
-   - Subchannel transmit power constraint (`\label{ctr:sub_channel_power}`, Eq. (2)):
+   - Subchannel transmit power constraint (Eq. (2)):
      $0 \le p_{k,n,f} \le x_{k,n,f} p_{\max}$ for all $k \in \mathcal{K}_n$,
      $f \in \mathcal{F}_n$, and $n \in \mathcal{N}$.
 3. **Inter-BS interference and Shannon achievable rate**:
    - Inter-BS interference power (`interBSInterference`):
      $g_{k,n,f} = \sum_{l \in \mathcal{N} \setminus \{n\}} \sum_{k' \in \mathcal{K}_l}
        |h_{k,l,f}|^2 p_{k',l,f}$.
-   - Achievable data rate (`\label{eq:rate}`, Eq. (3)):
+   - Achievable data rate (Eq. (3)):
      $R_{k,n,f} = W \log_2\left(1 + \frac{|h_{k,n,f}|^2 p_{k,n,f}}{g_{k,n,f} + W N_0}\right)$.
 4. **Conventional constrained sum-rate maximization problem (P1)**:
    maximizing $\sum_{n \in \mathcal{N}} \sum_{k \in \mathcal{K}_n} \sum_{f \in \mathcal{F}_n}
-   R_{k,n,f}$ subject to the QoS constraint (`\label{ctr:qos}`, Eq. (4)), per-BS total transmit
-   power constraint (`\label{ctr:total_power}`, Eq. (5)), and constraints (1)–(2).
+   R_{k,n,f}$ subject to the QoS constraint (Eq. (4)), per-BS total transmit
+   power constraint (Eq. (5)), and constraints (1)–(2).
 
 ## Main declarations
 
@@ -58,28 +58,27 @@ of bandwidth $W > 0$:
   coefficients $h_{k,n,f} \in \mathbb{C}$ and BS-user pathloss).
 - `Papers.arxiv_2601_13883.IsBinaryAssignment`,
   `Papers.arxiv_2601_13883.SatisfiesOrthogonal`: binary and orthogonal subchannel assignment
-  predicates (`\label{ctr:orthogonal}`, Eq. (1)).
+  predicates (Eq. (1)).
 - `Papers.arxiv_2601_13883.SatisfiesSubchannelPower`: per-subchannel transmit power bound
-  (`\label{ctr:sub_channel_power}`, Eq. (2)).
+  (Eq. (2)).
 - `Papers.arxiv_2601_13883.interBSInterference`: inter-BS co-channel interference power
   $g_{k,n,f}$.
 - `Papers.arxiv_2601_13883.achievableRate`: user achievable rate $R_{k,n,f}$ on subchannel $f$
-  of BS $n$ (`\label{eq:rate}`, Eq. (3)).
+  of BS $n$ (Eq. (3)).
 - `Papers.arxiv_2601_13883.userTotalRate`, `Papers.arxiv_2601_13883.systemSumRate`: per-user
   data rate across $\mathcal{F}_n$ and total system sum-rate objective of (P1).
 - `Papers.arxiv_2601_13883.SatisfiesQoS`, `Papers.arxiv_2601_13883.SatisfiesTotalPower`,
   `Papers.arxiv_2601_13883.IsFeasibleP1`, `Papers.arxiv_2601_13883.IsOptimalP1`:
-  QoS constraint (`\label{ctr:qos}`, Eq. (4)), total power constraint (`\label{ctr:total_power}`,
-  Eq. (5)), and feasibility and optimality for problem (`\label{prob:max_sum_rate}`, P1).
+  QoS constraint (Eq. (4)), total power constraint (Eq. (5)), and feasibility and optimality for
+  problem (P1).
 
 ## Source correspondence
 
 - `Mainfile.tex`, Section II:
-  - `\label{ctr:orthogonal}` (Eq. (1)): `SatisfiesOrthogonal`.
-  - `\label{ctr:sub_channel_power}` (Eq. (2)): `SatisfiesSubchannelPower`.
-  - `\label{eq:rate}` (Eq. (3)): `interBSInterference`, `achievableRate`.
-  - `\label{prob:max_sum_rate}` (Tag `P1`), `\label{ctr:qos}` (Eq. (4)),
-    `\label{ctr:total_power}` (Eq. (5)): `systemSumRate`, `SatisfiesQoS`, `SatisfiesTotalPower`,
+  - Eq. (1): `SatisfiesOrthogonal`.
+  - Eq. (2): `SatisfiesSubchannelPower`.
+  - Eq. (3): `interBSInterference`, `achievableRate`.
+  - Problem (P1), Eq. (4), Eq. (5): `systemSumRate`, `SatisfiesQoS`, `SatisfiesTotalPower`,
     `IsFeasibleP1`, `IsOptimalP1`.
 
 ## Formalization Notes
@@ -204,11 +203,12 @@ lemma DownlinkSystem.allUsers_def [Fintype BS] [DecidableEq User]
     (sys : DownlinkSystem BS User Subchannel) :
     sys.allUsers = Finset.univ.biUnion sys.users := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma DownlinkSystem.mem_allUsers_iff [Fintype BS] [DecidableEq User]
     (sys : DownlinkSystem BS User Subchannel) (k : User) :
     k ∈ sys.allUsers ↔ ∃ n : BS, k ∈ sys.users n := by
-  simp [DownlinkSystem.allUsers]
+  rw [DownlinkSystem.allUsers_def sys]
+  simp
 
 /-- Because the user sets $\mathcal{K}_n$ are pairwise disjoint, the total number of associated
 users $|\mathcal{K}|$ equals $\sum_{n \in \mathcal{N}} |\mathcal{K}_n|$. -/
@@ -227,7 +227,7 @@ def IsBinaryAssignment (x : User → BS → Subchannel → ℝ) : Prop :=
 lemma isBinaryAssignment_def (x : User → BS → Subchannel → ℝ) :
     IsBinaryAssignment x = ∀ k n f, x k n f = 0 ∨ x k n f = 1 := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isBinaryAssignment_iff {x : User → BS → Subchannel → ℝ} :
     IsBinaryAssignment x ↔ ∀ k n f, x k n f = 0 ∨ x k n f = 1 := by rfl
 
@@ -241,7 +241,7 @@ lemma IsBinaryAssignment.le_one {x : User → BS → Subchannel → ℝ}
     x k n f ≤ 1 := by
   rcases hx k n f with h0 | h1 <;> linarith
 
-/-- Orthogonal OFDM subchannel assignment constraint (`\label{ctr:orthogonal}`, Eq. (1)):
+/-- Orthogonal OFDM subchannel assignment constraint (Eq. (1)):
 $x$ is a binary assignment and $\sum_{k \in \mathcal{K}_n} x_{k,n,f} \le 1$ for every subchannel
 $f \in \mathcal{F}_n$ and BS $n \in \mathcal{N}$. -/
 def SatisfiesOrthogonal (sys : DownlinkSystem BS User Subchannel)
@@ -255,14 +255,14 @@ lemma satisfiesOrthogonal_def (sys : DownlinkSystem BS User Subchannel)
       (IsBinaryAssignment x ∧
         ∀ n : BS, ∀ f ∈ sys.subchannels n, ∑ k ∈ sys.users n, x k n f ≤ 1) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma satisfiesOrthogonal_iff {sys : DownlinkSystem BS User Subchannel}
     {x : User → BS → Subchannel → ℝ} :
     SatisfiesOrthogonal sys x ↔
       IsBinaryAssignment x ∧
         ∀ n : BS, ∀ f ∈ sys.subchannels n, ∑ k ∈ sys.users n, x k n f ≤ 1 := by rfl
 
-/-- Per-subchannel transmit power constraint (`\label{ctr:sub_channel_power}`, Eq. (2)):
+/-- Per-subchannel transmit power constraint (Eq. (2)):
 $0 \le p_{k,n,f} \le x_{k,n,f} p_{\max}$ for all $k \in \mathcal{K}_n$, $f \in \mathcal{F}_n$, and
 $n \in \mathcal{N}$ (and $p_{k,n,f} = 0$ outside $\mathcal{K}_n \times \mathcal{F}_n$). -/
 def SatisfiesSubchannelPower (sys : DownlinkSystem BS User Subchannel)
@@ -280,7 +280,7 @@ lemma satisfiesSubchannelPower_def (sys : DownlinkSystem BS User Subchannel)
           p k n f ≤ x k n f * sys.maxPower) ∧
         (∀ n : BS, ∀ f, ∀ k, (k ∉ sys.users n ∨ f ∉ sys.subchannels n) → p k n f = 0)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma satisfiesSubchannelPower_iff {sys : DownlinkSystem BS User Subchannel}
     {x p : User → BS → Subchannel → ℝ} :
     SatisfiesSubchannelPower sys x p ↔
@@ -324,8 +324,9 @@ theorem interBSInterference_nonneg [Fintype BS] [DecidableEq BS]
     (sys : DownlinkSystem BS User Subchannel) (s : ChannelState BS User Subchannel)
     {p : User → BS → Subchannel → ℝ} (hp : ∀ k' l f', 0 ≤ p k' l f')
     (k : User) (n : BS) (f : Subchannel) :
-    0 ≤ interBSInterference sys s p k n f :=
-  Finset.sum_nonneg fun l _ ↦
+    0 ≤ interBSInterference sys s p k n f := by
+  rw [interBSInterference_def sys s]
+  exact Finset.sum_nonneg fun l _ ↦
     Finset.sum_nonneg fun k' _ ↦ mul_nonneg (s.gain_nonneg k l f) (hp k' l f)
 
 /-- For nonnegative transmit powers, the denominator $g_{k,n,f} + W N_0$ of the SINR is strictly
@@ -359,7 +360,7 @@ theorem subchannelSINR_nonneg [Fintype BS] [DecidableEq BS]
   div_nonneg (mul_nonneg (s.gain_nonneg k n f) (hp k n f))
     (interBSInterference_add_noisePower_pos sys s hp k n f).le
 
-/-- Achievable data rate (`\label{eq:rate}`, Eq. (3)) for user $k$ on subchannel $f$ of BS $n$:
+/-- Achievable data rate (Eq. (3)) for user $k$ on subchannel $f$ of BS $n$:
 $$R_{k,n,f} = W \log_2\left(1 + \frac{|h_{k,n,f}|^2 p_{k,n,f}}{g_{k,n,f} + W N_0}\right).$$ -/
 def achievableRate [Fintype BS] [DecidableEq BS]
     (sys : DownlinkSystem BS User Subchannel) (s : ChannelState BS User Subchannel)
@@ -383,7 +384,7 @@ theorem achievableRate_eq_zero_of_power_eq_zero [Fintype BS] [DecidableEq BS]
     {p : User → BS → Subchannel → ℝ} {k : User} {n : BS} {f : Subchannel}
     (hp0 : p k n f = 0) :
     achievableRate sys s p k n f = 0 := by
-  simp [achievableRate, subchannelSINR, hp0]
+  simp [achievableRate_def sys s, hp0]
 
 /-- For nonnegative transmit powers, the achievable rate $R_{k,n,f}$ is nonnegative. -/
 theorem achievableRate_nonneg [Fintype BS] [DecidableEq BS]
@@ -403,6 +404,7 @@ theorem interBSInterference_congr [Fintype BS] [DecidableEq BS]
     {p p' : User → BS → Subchannel → ℝ} {k : User} {n : BS} {f : Subchannel}
     (hInterf : ∀ l : BS, l ≠ n → ∀ k' ∈ sys.users l, p k' l f = p' k' l f) :
     interBSInterference sys s p k n f = interBSInterference sys s p' k n f := by
+  rw [interBSInterference_def sys s, interBSInterference_def sys s]
   refine Finset.sum_congr rfl fun l hl ↦ ?_
   have hne : l ≠ n := (Finset.mem_erase.mp hl).1
   exact Finset.sum_congr rfl fun k' hk' ↦ by rw [hInterf l hne k' hk']
@@ -432,7 +434,7 @@ lemma userTotalRate_def [Fintype BS] [DecidableEq BS]
     (p : User → BS → Subchannel → ℝ) (k : User) (n : BS) :
     userTotalRate sys s p k n = ∑ f ∈ sys.subchannels n, achievableRate sys s p k n f := by rfl
 
-/-- Total system sum-rate objective of problem (`\label{prob:max_sum_rate}`, Tag `P1`):
+/-- Total system sum-rate objective of problem (Tag `P1`):
 $$\sum_{n \in \mathcal{N}} \sum_{k \in \mathcal{K}_n} \sum_{f \in \mathcal{F}_n} R_{k,n,f}.$$ -/
 def systemSumRate [Fintype BS] [DecidableEq BS]
     (sys : DownlinkSystem BS User Subchannel) (s : ChannelState BS User Subchannel)
@@ -457,10 +459,11 @@ theorem systemSumRate_eq_sum_subchannels_users [Fintype BS] [DecidableEq BS]
     (sys : DownlinkSystem BS User Subchannel) (s : ChannelState BS User Subchannel)
     (p : User → BS → Subchannel → ℝ) :
     systemSumRate sys s p =
-      ∑ n : BS, ∑ f ∈ sys.subchannels n, ∑ k ∈ sys.users n, achievableRate sys s p k n f :=
-  Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+      ∑ n : BS, ∑ f ∈ sys.subchannels n, ∑ k ∈ sys.users n, achievableRate sys s p k n f := by
+  rw [systemSumRate_def sys s]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
 
-/-- Quality-of-Service (QoS) minimum data-rate constraint (`\label{ctr:qos}`, Eq. (4)):
+/-- Quality-of-Service (QoS) minimum data-rate constraint (Eq. (4)):
 $\sum_{f \in \mathcal{F}_n} R_{k,n,f} \ge \eta_k$ for all $k \in \mathcal{K}_n$ and
 $n \in \mathcal{N}$. -/
 def SatisfiesQoS [Fintype BS] [DecidableEq BS]
@@ -474,14 +477,14 @@ lemma satisfiesQoS_def [Fintype BS] [DecidableEq BS]
     SatisfiesQoS sys s p =
       ∀ n : BS, ∀ k ∈ sys.users n, sys.qosThreshold k ≤ userTotalRate sys s p k n := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma satisfiesQoS_iff [Fintype BS] [DecidableEq BS]
     {sys : DownlinkSystem BS User Subchannel} {s : ChannelState BS User Subchannel}
     {p : User → BS → Subchannel → ℝ} :
     SatisfiesQoS sys s p ↔
       ∀ n : BS, ∀ k ∈ sys.users n, sys.qosThreshold k ≤ userTotalRate sys s p k n := by rfl
 
-/-- Per-BS total transmit power constraint (`\label{ctr:total_power}`, Eq. (5)):
+/-- Per-BS total transmit power constraint (Eq. (5)):
 $\sum_{f \in \mathcal{F}_n} \sum_{k \in \mathcal{K}_n} p_{k,n,f} \le p_{\max}$ for all
 $n \in \mathcal{N}$. -/
 def SatisfiesTotalPower (sys : DownlinkSystem BS User Subchannel)
@@ -493,14 +496,14 @@ lemma satisfiesTotalPower_def (sys : DownlinkSystem BS User Subchannel)
     SatisfiesTotalPower sys p =
       ∀ n : BS, ∑ f ∈ sys.subchannels n, ∑ k ∈ sys.users n, p k n f ≤ sys.maxPower := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma satisfiesTotalPower_iff {sys : DownlinkSystem BS User Subchannel}
     {p : User → BS → Subchannel → ℝ} :
     SatisfiesTotalPower sys p ↔
       ∀ n : BS, ∑ f ∈ sys.subchannels n, ∑ k ∈ sys.users n, p k n f ≤ sys.maxPower := by rfl
 
 /-- Joint feasibility predicate for the conventional sum-rate maximization problem
-(`\label{prob:max_sum_rate}`, Tag `P1`): $(x, p)$ satisfies the QoS constraint (4), the per-BS
+(Tag `P1`): $(x, p)$ satisfies the QoS constraint (4), the per-BS
 total transmit power constraint (5), the orthogonal assignment constraint (1), and the
 per-subchannel transmit power constraint (2). -/
 def IsFeasibleP1 [Fintype BS] [DecidableEq BS]
@@ -520,7 +523,7 @@ lemma isFeasibleP1_def [Fintype BS] [DecidableEq BS]
         SatisfiesOrthogonal sys x ∧
         SatisfiesSubchannelPower sys x p) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isFeasibleP1_iff [Fintype BS] [DecidableEq BS]
     {sys : DownlinkSystem BS User Subchannel} {s : ChannelState BS User Subchannel}
     {x p : User → BS → Subchannel → ℝ} :
@@ -530,7 +533,7 @@ lemma isFeasibleP1_iff [Fintype BS] [DecidableEq BS]
         SatisfiesOrthogonal sys x ∧
         SatisfiesSubchannelPower sys x p := by rfl
 
-/-- Optimality predicate for problem (`\label{prob:max_sum_rate}`, Tag `P1`): $(x, p)$ is feasible
+/-- Optimality predicate for problem (Tag `P1`): $(x, p)$ is feasible
 for (P1) and achieves at least as large a sum-rate as every feasible pair $(x', p')$. -/
 def IsOptimalP1 [Fintype BS] [DecidableEq BS]
     (sys : DownlinkSystem BS User Subchannel) (s : ChannelState BS User Subchannel)

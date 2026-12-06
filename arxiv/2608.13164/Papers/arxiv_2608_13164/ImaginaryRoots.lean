@@ -47,6 +47,7 @@ open scoped Topology
 
 /-- Purely imaginary transcendental root function
 `g(β; ε) = (1 - ε cosh β) - Bi (1 + ε) sinhc β` obtained from `f(i β)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def imagRootFn (Bi ε β : ℝ) : ℝ :=
   (1 - ε * Real.cosh β) - Bi * (1 + ε) * Real.sinhc β
 
@@ -315,12 +316,15 @@ theorem tendsto_imagRootFn_atTop_neg {Bi ε : ℝ} (hε : 0 ≤ ε) (hBi : 0 < B
 /-! ### Separating parameters, boundary cases `ε = ±1`, `ε = 0`, and monotonicity -/
 
 /-- First separating parameter `ε₁ = 0`. -/
+@[nolint defsWithUnderscore]
 def sepEps1 : ℝ := 0
 
 /-- Second separating parameter `ε₂(Bi) = -Bi / (3 + Bi)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sepEps2 (Bi : ℝ) : ℝ := -Bi / (3 + Bi)
 
 /-- Third separating parameter `ε₃(Bi) = (1 - Bi) / (1 + Bi)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sepEps3 (Bi : ℝ) : ℝ := (1 - Bi) / (1 + Bi)
 
 /-- Evaluation formula for `sepEps1`. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vaibhav Krishan, Sundar Vishwanathan,
-   "Degree Lower Bounds for Torus Polynomials and $MAJORITY$ vs $ACC^0$", arXiv:2607.12346,
+   "Degree Lower Bounds for Torus Polynomials and $MAJORITY$ vs $ACC^0$", arXiv:2607.12346 (v1),
    https://arxiv.org/abs/2607.12346. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Bhrushundi–Hosseini–Lovett–Rao `ACC⁰` upper bound from `arXiv:2607.12346
   reduction `barringtonConjecture_of_asymMajorityTorusConjecture` (`intro.tex:130`).
 * Construction 1 (`cons:matm`, `prelims.tex:36`): `inclusionMatrix` `M(n, d)`.
 * Theorem 2.1 (`thm:asymconvert`, `prelims.tex:50`): `asym_torus_lb_iff`.
-* Good integer functions (`maj_plan.tex:3`): `IsGood`, and `IsGood.of_sub_mem_rowSpan`
+* Good integer functions (`maj_plan.tex:3`): `IsGood`, and `IsGood.of_sub_eq_vecMul`
   (`maj_plan.tex:17`).
 * Lemma 4.1 (`lem:shorttolb`, `lb.tex:11`): `asym_dual_of_odd_int_nullvec`.
 * Construction 5 (`cons:symmatm`, `sym_lb.tex:7`): `symBinomialMatrix` `M̂(n, d)`.
@@ -36,7 +36,7 @@ Bhrushundi–Hosseini–Lovett–Rao `ACC⁰` upper bound from `arXiv:2607.12346
 * Lemma 5.2 (`lem:symshorttolb`, `sym_lb.tex:31`): `sym_dual_of_odd_int_nullvec`.
 * Boolean functions `majorityFn` (`MAJORITY_n`), `andFn` (`AND_n`), `exactWeightFn` (`Δ_w`) and
   their symmetric weight profiles.
-* Conjecture 3 (`sym_lb.tex:241`): `MinL1SymNullspaceConjecture`.
+* Conjecture 4 (`sym_lb.tex:241`): `MinL1SymNullspaceConjecture`.
 -/
 
 public section
@@ -464,7 +464,7 @@ public theorem sym_dual_of_odd_int_nullvec {n d : ℕ} (g : Fin (n + 1) → Bool
       |symDualTarget g Z ⬝ᵥ (fun i ↦ (ψ i : ℝ))| :=
   dual_witness_of_odd_int g ψ hodd Z hε
 
-/-- **Conjecture 3** (unlabeled, `sym_lb.tex:241`): for every `n ≥ 1` and `0 ≤ d < n`, there exists
+/-- **Conjecture 4** (unlabeled, `sym_lb.tex:241`): for every `n ≥ 1` and `0 ≤ d < n`, there exists
 a nonzero integer vector `ψ ∈ ker M̂(n, d) ∩ ℤ^{n+1}` achieving the minimum `ℓ¹` norm among all
 nonzero integer vectors in `ker M̂(n, d)` and satisfying `ψ_n = 1`. -/
 @[expose]

@@ -19,7 +19,7 @@ import TauCeti.InformationTheory.Coding.Elementary.MinimumDistance
 /-!
 # An Application of the Hamming Angle: Projective Unique Decoding
 
-This module formalizes Section 5 (`\label{sec:application}`, lines 393–566) of Kamil Otal,
+This module formalizes Section 5 (lines 393–566) of Kamil Otal,
 *"Angle Between Two Vectors over Finite Fields and an Application to Projective Unique Decoding"*
 (`arXiv:2605.12216v1`).
 
@@ -95,22 +95,22 @@ problem.
 
 ## Source correspondence
 
-* Definition 5.1 (`\label{def:angle-to-set}`, `Angle.tex`, lines 404–408):
+* Definition 5.1 (`Angle.tex`, lines 404–408):
   `hammingAngleToSet`, `hammingAngleToSet_def`, `hammingAngleToSet_le`,
   `exists_mem_ne_zero_hammingAngle_eq_hammingAngleToSet`, `le_hammingAngleToSet_iff`,
   `hammingAngleToSet_lt_iff`, `hammingAngleToSet_units_smul_left`.
 * Section 5.1 caution (`Angle.tex`, lines 412–414): `exists_hammingDistInf_lt_hammingAngleToSet`.
-* Proposition 5.2 (`\label{prop:angle-vs-dist}`, `Angle.tex`, lines 416–438):
+* Proposition 5.2 (`Angle.tex`, lines 416–438):
   `hammingAngleToSet_submodule_eq_sInf_hammingDist`,
   `hammingAngleToSet_submodule_eq_hammingDistInf_diff_zero`,
   `exists_mem_ne_zero_hammingDist_eq_hammingAngleToSet`,
   `hammingDistInf_eq_min_hammingNorm_hammingAngleToSet`,
   `hammingDistInf_le_hammingAngleToSet`, `hammingAngleToSet_eq_hammingDistInf_iff`.
-* Remark 5.3 (`\label{rem:proximity-regime}`, `Angle.tex`, lines 440–448):
+* Remark 5.3 (`Angle.tex`, lines 440–448):
   `hammingAngleToSet_eq_hammingDistInf_of_exists_lt_hammingNorm`.
 * Classical unique decoding (`Angle.tex`, lines 457–459):
   `eq_of_hammingDist_lt_half_hammingMinDist`.
-* Theorem 5.4 (`\label{thm:angular-unique-decoding}`, `Angle.tex`, lines 463–492):
+* Theorem 5.4 (`Angle.tex`, lines 463–492):
   `hammingMinDist_le_hammingAngle_of_not_exists_units_smul`,
   `hammingAngleProjectiveCodeword`, `hammingMinDist_le_hammingAngle_of_projectivization_ne`,
   `exists_units_smul_of_two_mul_hammingAngle_lt_hammingMinDist`,
@@ -119,11 +119,11 @@ problem.
   `ne_zero_of_hammingAngleToSet_lt_half_hammingMinDist`,
   `angular_unique_decoding`, `angular_unique_decoding_projectivization`,
   `ternary_repetition_angular_decoding_benchmark`.
-* Corollary 5.6 (`\label{cor:list-size-one}`, `Angle.tex`, lines 506–512):
+* Corollary 5.6 (`Angle.tex`, lines 506–512):
   `projectiveDecodingList`, `subsingleton_projectiveDecodingList`,
   `finite_projectiveDecodingList`, `encard_projectiveDecodingList_le_one`,
   `ncard_projectiveDecodingList_le_one`.
-* Section 5.3 (`\label{ssec:relation-proximity}`, `Angle.tex`, lines 514–565):
+* Section 5.3 (`Angle.tex`, lines 514–565):
   `eq_of_hammingAngle_le_of_two_mul_lt_hammingMinDist`, `affineLine`, `HasCorrelatedAgreement`,
   `HasCorrelatedAgreement.exists_mem_hammingDist_combination_le`,
   `HasCorrelatedAgreement.exists_mem_hammingDist_affineLine_le`.
@@ -139,7 +139,7 @@ private lemma diff_zero_nonempty_of_ne_bot {ι F : Type*} [Field F] {C : Submodu
   obtain ⟨c, hc, hc0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hC
   exact ⟨c, hc, hc0⟩
 
-/-! ### Section 5.1: The Hamming angle to a set (`\label{ssec:angle-to-set}`) -/
+/-! ### Section 5.1: The Hamming angle to a set -/
 
 section AngleToSet
 
@@ -149,6 +149,7 @@ variable {ι F : Type*} [Field F] [Fintype ι] [DecidableEq F]
 and a nonzero element of $S$:
 $$\mathrm{angle}_H(u, S) := \min_{v \in S \setminus \{0\}} \mathrm{angle}_H(u, v).$$
 When $S \setminus \{0\} = \emptyset$, this evaluates to $\inf \emptyset = 0$ in $\mathbb{N}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hammingAngleToSet (u : ι → F) (S : Set (ι → F)) : ℕ :=
   sInf (hammingAngle u '' (S \ {0}))
 
@@ -327,7 +328,7 @@ theorem exists_hammingDistInf_lt_hammingAngleToSet :
     exact hdec a ha
   exact ⟨C, u, hC, hu, Nat.lt_of_le_of_lt hdist_le hang_ge⟩
 
-/-! ### Section 5.2: Angular unique decoding (`\label{ssec:angular-decoding}`) -/
+/-! ### Section 5.2: Angular unique decoding -/
 
 section AngularUniqueDecoding
 
@@ -369,6 +370,7 @@ theorem hammingMinDist_le_hammingAngle_of_not_exists_units_smul {C : Submodule F
 
 /-- The Hamming angle $\mathrm{angle}_H(u, [c])$ between an ambient vector $u \in F^\iota$ and a
 projective codeword $p = [c] \in \mathbb{P}(C)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hammingAngleProjectiveCodeword {C : Submodule F (ι → F)} (u : ι → F)
     (p : Projectivization F C) : ℕ :=
   hammingAngle u (p.rep : ι → F)
@@ -539,6 +541,7 @@ theorem angular_unique_decoding_projectivization {C : Submodule F (ι → F)} {u
 /-- The **projective list-decoding list**:
 $$L_{\mathrm{proj}}(u, \rho) :=
   \bigl\{[c] \in \mathbb{P}(C) : \mathrm{angle}_H(u, c) < \rho\bigr\}.$$ -/
+@[nolint defsWithUnderscore]
 def projectiveDecodingList (C : Submodule F (ι → F)) (u : ι → F) (ρ : ℝ) :
     Set (Projectivization F C) :=
   {p : Projectivization F C | (hammingAngleProjectiveCodeword u p : ℝ) < ρ}
@@ -599,7 +602,7 @@ theorem ncard_projectiveDecodingList_le_one (C : Submodule F (ι → F)) (u : ι
 
 end AngularUniqueDecoding
 
-/-! ### Section 5.3: Relation to the proximity-gap problem (`\label{ssec:relation-proximity}`) -/
+/-! ### Section 5.3: Relation to the proximity-gap problem -/
 
 section ProximityGap
 
@@ -607,6 +610,7 @@ variable {ι F : Type*} [Field F]
 
 /-- The **affine line** $L_{f, g} := \{f + z g : z \in F\} \subseteq F^\iota$ through $f$ in
 direction $g$. -/
+@[nolint defsWithUnderscore]
 def affineLine (f g : ι → F) : Set (ι → F) :=
   Set.range fun z : F ↦ f + z • g
 
@@ -628,6 +632,7 @@ variable [Fintype ι]
 agreement with a code $C \subseteq F^\iota$ if there exist codewords $c_0, c_1 \in C$ and a
 coordinate subset $T \subseteq \iota$ of cardinality $|T| \ge (1 - \delta)|\iota|$ on which $u_0$
 agrees with $c_0$ and $u_1$ agrees with $c_1$. -/
+@[nolint defsWithUnderscore]
 def HasCorrelatedAgreement (C : Submodule F (ι → F)) (u₀ u₁ : ι → F) (δ : ℝ) : Prop :=
   ∃ c₀ ∈ C, ∃ c₁ ∈ C, ∃ T : Finset ι,
     (1 - δ) * (Fintype.card ι : ℝ) ≤ (T.card : ℝ) ∧

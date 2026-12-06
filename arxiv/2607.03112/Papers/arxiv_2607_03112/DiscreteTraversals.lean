@@ -20,7 +20,7 @@ import Mathlib.Data.Finset.Sort
 /-!
 # Discrete Traversals: Sequence-Set Equivalence (Appendix A)
 
-This module formalizes Appendix A (`\label{app:traversal_equiv}`, `main.tex:472-508`) of Ebbens,
+This module formalizes Appendix A (Lemma 6, `main.tex:472-508`) of Ebbens,
 Lu, and Munteanu (*Dimension Reduction for Curves: Simplified and Generalized*, arXiv:2607.03112):
 
 - `literalTraversalSet_not_realized_by_seq`: counterexample (`m' = 2, m'' = 3`,
@@ -57,6 +57,7 @@ namespace Papers.arxiv_2607_03112
 
 /-- An admissible step in a discrete traversal: advance the first index by 1, the second by 1,
 or both by 1. -/
+@[nolint defsWithUnderscore]
 def IsTraversalStep {m' m'' : ℕ} (p q : Fin m' × Fin m'') : Prop :=
   (q.1.1 = p.1.1 + 1 ∧ q.2 = p.2) ∨
   (q.1 = p.1 ∧ q.2.1 = p.2.1 + 1) ∨
@@ -86,6 +87,7 @@ theorem isTraversalStep_iff {m' m'' : ℕ} {p q : Fin m' × Fin m''} :
 /-- A **sequence-based discrete traversal** between curves of complexities `m'` and `m''`:
 starts at `(0, 0)`, ends at `(m' - 1, m'' - 1)`, and every consecutive pair satisfies
 `IsTraversalStep` (Appendix A Conditions A & B, including boundary steps). -/
+@[nolint defsWithUnderscore]
 def IsTraversalSeq {m' m'' : ℕ} (hm' : 0 < m') (hm'' : 0 < m'')
     (L : List (Fin m' × Fin m'')) : Prop :=
   ∃ hne : 0 < L.length,
@@ -109,6 +111,7 @@ theorem isTraversalSeq_iff {m' m'' : ℕ} {hm' : 0 < m'} {hm'' : 0 < m''}
 /-- The **literal set-based condition** from Section 2 (`main.tex:245-248`), Section 4.2
 (`main.tex:432-435`), and Appendix A (`main.tex:487-490`), which restricts Condition 2 to
 interior indices `i < m' - 1, j < m'' - 1`. -/
+@[nolint defsWithUnderscore]
 def IsLiteralTraversalSet {m' m'' : ℕ} (hm' : 0 < m') (hm'' : 0 < m'')
     (S : Finset (Fin m' × Fin m'')) : Prop :=
   (⟨0, hm'⟩, ⟨0, hm''⟩) ∈ S ∧
@@ -125,6 +128,7 @@ def IsLiteralTraversalSet {m' m'' : ℕ} (hm' : 0 < m') (hm'' : 0 < m'')
 /-- The **boundary-complete set-based discrete traversal** definition: Conditions 1 and 3 from
 `main.tex:487-490` together with the boundary-complete successor condition 2 requiring every
 element `p ∈ S` other than `(m' - 1, m'' - 1)` to admit a valid step `q ∈ S`. -/
+@[nolint defsWithUnderscore]
 def IsTraversalSet {m' m'' : ℕ} (hm' : 0 < m') (hm'' : 0 < m'')
     (S : Finset (Fin m' × Fin m'')) : Prop :=
   (⟨0, hm'⟩, ⟨0, hm''⟩) ∈ S ∧

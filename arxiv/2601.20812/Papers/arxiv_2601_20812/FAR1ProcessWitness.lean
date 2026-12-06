@@ -43,7 +43,7 @@ inhabitation of the `FAR1Process` structure from Section 3 (`sec:results`, Subse
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_20812
 

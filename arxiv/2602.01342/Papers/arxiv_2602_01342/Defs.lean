@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Poushali Sengupta, Mayank Raikwar, Sabita
    Maharjan, Frank Eliassen, Yan Zhang, "Adaptive Quantum-Safe Cryptography for 6G Vehicular
-   Networks via Context-Aware Optimization", arXiv:2602.01342, https://arxiv.org/abs/2602.01342,
+   Networks via Context-Aware Optimization", arXiv:2602.01342v1, https://arxiv.org/abs/2602.01342,
    DOI: https://doi.org/10.14722/futureg.2026.240099. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Positivity
 # Context-Aware Adaptive PQC (CAAP) System and Cost Model Definitions
 
 Core mathematical definitions from Sections III–V of *Adaptive Quantum-Safe Cryptography for 6G
-Vehicular Networks via Context-Aware Optimization* (`arXiv:2602.01342`,
+Vehicular Networks via Context-Aware Optimization* (`arXiv:2602.01342v1`,
 `main.tex`).
 
 ## Main definitions
@@ -33,8 +33,9 @@ Vehicular Networks via Context-Aware Optimization* (`arXiv:2602.01342`,
 * `Papers.arxiv_2602_01342.IntrinsicCost`: context-independent PQC cost vector
   `C_alg = (T_enc, T_dec, S_key, S_ct, E_comp, S_sig)` (eq. (1), `main.tex:639`).
 * `Papers.arxiv_2602_01342.VehicularContext`: concrete vehicular context vector
-  `X_t = (SNR, PER, v_s, v_a, τ_c, u, CPU_load)` (eq. (2), `main.tex:729`) with embedding into
-  `EuclideanSpace ℝ (Fin 7)`.
+  `X_t = (SNR, PER, v_s, v_a, τ_c, u, CPU_load, ...)` (eq. (2), `main.tex:729`) parameterized
+  over extra contextual features `Extra`, with embeddings into `EuclideanSpace ℝ (Fin 7)` and
+  `EuclideanSpace ℝ (Fin (7 + k))`.
 * `Papers.arxiv_2602_01342.ObjectiveWeights` and `CostModel`: end-to-end latency decomposition
   `T_lat(a, X) = T_enc(a) + T_dec(a) + T_net(a, X)` (eq. (6), `main.tex:931-933`), multi-objective
   cost vector `f(a, X) = (T_lat, C_comp, S_comm, σ_sec)` (eq. (3), `main.tex:789-796`), Pareto
@@ -117,14 +118,16 @@ structure IntrinsicCost where
   sSig : ℝ
 
 /-- Concrete vehicular context feature vector
-`X_t = (SNR, PER, v_s, v_a, τ_c, u, CPU_load)` (eq. (2), `main.tex:729`). -/
+`X_t = (SNR, PER, v_s, v_a, τ_c, u, CPU_load, ...)` (eq. (2), `main.tex:729`), parameterized by an
+arbitrary extra-feature type `Extra` capturing additional contextual coordinates mentioned in
+`main.tex:732` (such as visibility conditions and ambient temperature `T_amb`). -/
 @[ext]
-structure VehicularContext where
-  /-- Signal-to-noise ratio `SNR` (denoted `γ_t` in Theorem 3, `main.tex:940`). -/
+structure VehicularContext (Extra : Type*) where
+  /-- Signal-to-noise ratio `SNR` (denoted `γ_t` in Theorem 5.3, `main.tex:940`). -/
   snr : ℝ
   /-- Packet error rate `PER`. -/
   per : ℝ
-  /-- Vehicle speed `v_s` (denoted `v_t` in Theorem 3, `main.tex:940`). -/
+  /-- Vehicle speed `v_s` (denoted `v_t` in Theorem 5.3, `main.tex:940`). -/
   speed : ℝ
   /-- Vehicle acceleration `v_a`. -/
   accel : ℝ
@@ -134,33 +137,60 @@ structure VehicularContext where
   urgency : ℝ
   /-- Onboard processor utilization `CPU_load`. -/
   cpuLoad : ℝ
+  /-- Additional contextual/environmental features (`...` in eq. (2), `main.tex:729, 732`). -/
+  extra : Extra
 
-/-- Canonical embedding of a vehicular context vector into `EuclideanSpace ℝ (Fin 7)`. -/
-noncomputable def VehicularContext.toEuclidean (x : VehicularContext) :
-    EuclideanSpace ℝ (Fin 7) :=
+/-- Canonical embedding of the 7 named context features of a `VehicularContext` into
+`EuclideanSpace ℝ (Fin 7)`. -/
+noncomputable def VehicularContext.toCoreEuclidean {Extra : Type*}
+    (x : VehicularContext Extra) : EuclideanSpace ℝ (Fin 7) :=
   WithLp.toLp 2 ![x.snr, x.per, x.speed, x.accel, x.horizon, x.urgency, x.cpuLoad]
 
-/-- The Euclidean coordinates of `VehicularContext.toEuclidean` recover the 7 named context
+/-- The Euclidean coordinates of `VehicularContext.toCoreEuclidean` recover the 7 named context
 features. -/
-theorem VehicularContext.toEuclidean_apply (x : VehicularContext) :
-    x.toEuclidean 0 = x.snr ∧ x.toEuclidean 1 = x.per ∧ x.toEuclidean 2 = x.speed ∧
-      x.toEuclidean 3 = x.accel ∧ x.toEuclidean 4 = x.horizon ∧ x.toEuclidean 5 = x.urgency ∧
-      x.toEuclidean 6 = x.cpuLoad := by
-  simp [VehicularContext.toEuclidean]
+theorem VehicularContext.toCoreEuclidean_apply {Extra : Type*} (x : VehicularContext Extra) :
+    x.toCoreEuclidean 0 = x.snr ∧ x.toCoreEuclidean 1 = x.per ∧ x.toCoreEuclidean 2 = x.speed ∧
+      x.toCoreEuclidean 3 = x.accel ∧ x.toCoreEuclidean 4 = x.horizon ∧
+      x.toCoreEuclidean 5 = x.urgency ∧ x.toCoreEuclidean 6 = x.cpuLoad := by
+  cases x
+  simp [VehicularContext.toCoreEuclidean]
 
-/-- Coordinate differences in `VehicularContext` are bounded by the Euclidean distance of their
+/-- Canonical embedding of a vehicular context vector with `k` additional real coordinates into
+`EuclideanSpace ℝ (Fin (7 + k))`. -/
+noncomputable def VehicularContext.toEuclidean {k : ℕ}
+    (x : VehicularContext (Fin k → ℝ)) : EuclideanSpace ℝ (Fin (7 + k)) :=
+  WithLp.toLp 2
+    (Fin.append ![x.snr, x.per, x.speed, x.accel, x.horizon, x.urgency, x.cpuLoad] x.extra)
+
+/-- The first 7 coordinates of `VehicularContext.toEuclidean` recover the named features of
+eq. (2), and the remaining `k` coordinates recover `x.extra`. -/
+theorem VehicularContext.toEuclidean_apply {k : ℕ} (x : VehicularContext (Fin k → ℝ)) :
+    x.toEuclidean (Fin.castAdd k 0) = x.snr ∧
+      x.toEuclidean (Fin.castAdd k 1) = x.per ∧
+      x.toEuclidean (Fin.castAdd k 2) = x.speed ∧
+      x.toEuclidean (Fin.castAdd k 3) = x.accel ∧
+      x.toEuclidean (Fin.castAdd k 4) = x.horizon ∧
+      x.toEuclidean (Fin.castAdd k 5) = x.urgency ∧
+      x.toEuclidean (Fin.castAdd k 6) = x.cpuLoad ∧
+      (∀ j : Fin k, x.toEuclidean (Fin.natAdd 7 j) = x.extra j) := by
+  cases x
+  simp [VehicularContext.toEuclidean, Fin.append_left, Fin.append_right]
+
+/-- SNR differences in `VehicularContext` are bounded by the Euclidean distance of their
 embeddings. -/
-theorem VehicularContext.abs_snr_sub_le_dist (x y : VehicularContext) :
+theorem VehicularContext.abs_snr_sub_le_dist {k : ℕ}
+    (x y : VehicularContext (Fin k → ℝ)) :
     |x.snr - y.snr| ≤ dist x.toEuclidean y.toEuclidean := by
-  have h := PiLp.norm_apply_le (x.toEuclidean - y.toEuclidean) (0 : Fin 7)
-  simpa [VehicularContext.toEuclidean, dist_eq_norm, Real.norm_eq_abs] using h
+  have h := PiLp.norm_apply_le (x.toEuclidean - y.toEuclidean) (Fin.castAdd k 0)
+  simpa [VehicularContext.toEuclidean, Fin.append_left, dist_eq_norm, Real.norm_eq_abs] using h
 
 /-- Speed differences in `VehicularContext` are bounded by the Euclidean distance of their
 embeddings. -/
-theorem VehicularContext.abs_speed_sub_le_dist (x y : VehicularContext) :
+theorem VehicularContext.abs_speed_sub_le_dist {k : ℕ}
+    (x y : VehicularContext (Fin k → ℝ)) :
     |x.speed - y.speed| ≤ dist x.toEuclidean y.toEuclidean := by
-  have h := PiLp.norm_apply_le (x.toEuclidean - y.toEuclidean) (2 : Fin 7)
-  simpa [VehicularContext.toEuclidean, dist_eq_norm, Real.norm_eq_abs] using h
+  have h := PiLp.norm_apply_le (x.toEuclidean - y.toEuclidean) (Fin.castAdd k 2)
+  simpa [VehicularContext.toEuclidean, Fin.append_left, dist_eq_norm, Real.norm_eq_abs] using h
 
 /-- Dynamic objective weights `(w₁, w₂, w₃, w₄)` in the APMOEA scalarized loss function
 (eq. (5) `eq:loss`, `main.tex:876-884`). -/
@@ -194,12 +224,12 @@ noncomputable def ObjectiveWeights.absCompNN (w : ObjectiveWeights) : ℝ≥0 :=
 @[simp]
 theorem ObjectiveWeights.coe_absLatNN (w : ObjectiveWeights) :
     (w.absLatNN : ℝ) = |w.wLat| :=
-  Real.coe_toNNReal _ (abs_nonneg _)
+  Real.coe_toNNReal |w.wLat| (abs_nonneg w.wLat)
 
 @[simp]
 theorem ObjectiveWeights.coe_absCompNN (w : ObjectiveWeights) :
     (w.absCompNN : ℝ) = |w.wComp| :=
-  Real.coe_toNNReal _ (abs_nonneg _)
+  Real.coe_toNNReal |w.wComp| (abs_nonneg w.wComp)
 
 /-- Multi-objective cost vector `f(a) = (T_lat, C_comp, S_comm, σ_sec)` (eq. (3),
 `main.tex:789-796`). The first three components are minimized and `sec` is maximized. -/
@@ -285,7 +315,7 @@ noncomputable def lossLipschitzConst (w : ObjectiveWeights) (lLat lComp : ℝ≥
 /-- Explicit real value of `lossLipschitzConst`. -/
 theorem coe_lossLipschitzConst (w : ObjectiveWeights) (lLat lComp : ℝ≥0) :
     (lossLipschitzConst w lLat lComp : ℝ) = |w.wLat| * (lLat : ℝ) + |w.wComp| * (lComp : ℝ) := by
-  simp [lossLipschitzConst]
+  simp [lossLipschitzConst, w.coe_absLatNN, w.coe_absCompNN]
 
 /-- Under Assumption (A1) (`main.tex:885, 1411-1416`), if `T_lat(a, ·)` is `L_lat`-Lipschitz and
 `C_comp(a, ·)` is `L_comp`-Lipschitz in context, then the weighted loss `L(a, ·)` is
@@ -512,7 +542,7 @@ theorem le_minLossGap_of_hasLossGap {α : Type*} {A : Finset α}
   exact hΔ p.1 h1 p.2 h2 hne
 
 /-- Maximal candidate latency `max_{a ∈ A} T_lat(a, X)` over a finite nonempty candidate set `A`
-(Theorem 3 `thm:latency-bounded`, `main.tex:946`). -/
+(Theorem 5.3 `thm:latency-bounded`, `main.tex:946`). -/
 def maxLatency {α E : Type*} (M : CostModel α E) (A : Finset α) (hA : A.Nonempty) (x : E) : ℝ :=
   A.sup' hA fun a => M.latency a x
 

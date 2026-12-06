@@ -9,7 +9,8 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
 no endorsement by the original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2601_09640.VariationalDistance
+public import PaperLib.InformationTheory.Entropy.Conditional
+public import PaperLib.InformationTheory.Entropy.SourceCoding
 
 import Mathlib.Data.Fin.Tuple.Basic
 
@@ -59,8 +60,7 @@ In `main.tex`:
   `introExampleAAS_auth_zero`, `introExampleAAS_auth_one`, `introExampleAAS_unauth_zero`,
   `introExampleAAS_unauth_one`, `introExampleAAS_unauth_nonempty`,
   `AdditiveAccessStructure.horizon_le_two_pow_card`.
-- Definition 1 (`\label{AAS Definition}`, `\label{AAS Definition: 1}`,
-  `\label{AAS Definition: 2}`, `\label{AAS Definition: 3}`, lines 121–131):
+- Definition 1 (Conditions 1–3, lines 121–131):
   `AdditiveAccessStructure`, `AdditiveAccessStructure.authWithZero`,
   `AdditiveAccessStructure.strictMono_authWithZero`,
   `AdditiveAccessStructure.unauthWithZero`,
@@ -68,17 +68,15 @@ In `main.tex`:
 - Definition 2 (lines 132–151): `dmsDealerRV`, `dmsCoalitionRV`, `dmsBlockPMF`,
   `dmsBlockDealerRV`, `dmsBlockCoalitionRV`, `AASStrategy`, `AASStrategy.dealerSecret`,
   `AASStrategy.dealerMsg`, `AASStrategy.dealerSecret_eq`, `AASStrategy.dealerMsg_eq`.
-- Definition 3 (`\label{Achievability Definition}`,
-  `\label{Achievability Definition: Reliability}`, `\label{Achievability Definition: Secrecy}`,
-  `\label{Achievability Definition: Secret Uniformity}`, lines 153–164):
+- Definition 3 (Reliability, Secrecy, and Secret Uniformity conditions, lines 153–164):
   `decodingErrorProb`, `secrecyLeakage`, `uniformityDeficit`, `AASStrategy.secretRate`,
   `IsAchievableAASRateTuple`, `isAchievableAASRateTuple_iff_sup'`, `IsAASCapacityTuple`.
-- Definition 4 (`\label{Threshold AAS}`, lines 194–196): `thresholdAuth`, `thresholdUnauth`,
+- Definition 4 (lines 194–196): `thresholdAuth`, `thresholdUnauth`,
   `ThresholdAAS`, `ThresholdAAS.f₂_lt_f₁`, `ThresholdAAS.strictAnti_f₁`,
   `ThresholdAAS.antitone_f₂`, `ThresholdAAS.mkOfThresholds`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2601_09640
 open scoped BigOperators ENNReal NNReal
@@ -87,7 +85,7 @@ open MeasureTheory ProbabilityTheory Set InformationTheory
 section AdditiveAccessStructure
 variable {L : Type*} {T : ℕ}
 /-- **Additive Access Structure (AAS)** over participant type `L` and time horizon `T`
-(`\label{AAS Definition}` in Miller–Chou, arXiv:2601.09640): a sequence of pairs
+(Definition 1 in Miller–Chou, arXiv:2601.09640v1): a sequence of pairs
 $(\mathbb{A}_t, \mathbb{U}_t)_{t \in \mathrm{Fin}\,T}$ of families of coalitions in `Finset L`
 such that at every time step $t$, $\mathbb{A}_t$ and $\mathbb{U}_t$ are disjoint, $\mathbb{A}_t$
 is nonempty and strictly monotone in $t$, $\mathbb{U}_t$ is antitone in $t$, and $\mathbb{A}_t$
@@ -110,19 +108,19 @@ structure AdditiveAccessStructure (L : Type*) (T : ℕ) where
   auth_upward : ∀ (t : Fin T) {A B : Finset L}, A ∈ auth t → A ⊆ B → B ∈ auth t
 namespace AdditiveAccessStructure
 /-- Extended authorized sequence $\mathbb{A}_0, \mathbb{A}_1, \dots, \mathbb{A}_T$ on
-`Fin (T + 1)` with boundary condition $\mathbb{A}_0 = \emptyset$ (`\label{AAS Definition: 1}`). -/
+`Fin (T + 1)` with boundary condition $\mathbb{A}_0 = \emptyset$ (Definition 1, Condition 1). -/
 def authWithZero (aas : AdditiveAccessStructure L T) : Fin (T + 1) → Finset (Finset L) :=
   Fin.cases ∅ aas.auth
 /-- Definitional unfolding of `AdditiveAccessStructure.authWithZero`. -/
 lemma authWithZero_def (aas : AdditiveAccessStructure L T) :
-    aas.authWithZero = Fin.cases ∅ aas.auth := rfl
+    aas.authWithZero = Fin.cases ∅ aas.auth := by rfl
 @[simp, grind =] lemma authWithZero_zero (aas : AdditiveAccessStructure L T) :
-    aas.authWithZero 0 = ∅ := rfl
+    aas.authWithZero 0 = ∅ := by rfl
 @[simp, grind =] lemma authWithZero_succ (aas : AdditiveAccessStructure L T) (t : Fin T) :
     aas.authWithZero t.succ = aas.auth t := Fin.cases_succ t
 /-- The boundary-extended authorized sequence
 $\mathbb{A}_0 \subset \mathbb{A}_1 \subset \cdots \subset \mathbb{A}_T$
-is strictly monotone on `Fin (T + 1)` (`\label{AAS Definition: 1}`). -/
+is strictly monotone on `Fin (T + 1)` (Definition 1, Condition 1). -/
 theorem strictMono_authWithZero (aas : AdditiveAccessStructure L T) :
     StrictMono aas.authWithZero := by
   intro i j hij
@@ -140,20 +138,20 @@ theorem strictMono_authWithZero (aas : AdditiveAccessStructure L T) :
       rw [authWithZero_succ, authWithZero_succ]
       exact aas.auth_strictMono (Fin.succ_lt_succ_iff.mp hij)
 /-- Extended unauthorized sequence $\mathbb{U}_0, \mathbb{U}_1, \dots, \mathbb{U}_T$ on
-`Fin (T + 1)` with boundary $\mathbb{U}_0 = 2^{\mathcal{L}}$ (`\label{AAS Definition: 2}`). -/
+`Fin (T + 1)` with boundary $\mathbb{U}_0 = 2^{\mathcal{L}}$ (Definition 1, Condition 2). -/
 def unauthWithZero [Fintype L] (aas : AdditiveAccessStructure L T) :
     Fin (T + 1) → Finset (Finset L) :=
   Fin.cases Finset.univ aas.unauth
 /-- Definitional unfolding of `AdditiveAccessStructure.unauthWithZero`. -/
 lemma unauthWithZero_def [Fintype L] (aas : AdditiveAccessStructure L T) :
-    aas.unauthWithZero = Fin.cases Finset.univ aas.unauth := rfl
+    aas.unauthWithZero = Fin.cases Finset.univ aas.unauth := by rfl
 @[simp, grind =] lemma unauthWithZero_zero [Fintype L] (aas : AdditiveAccessStructure L T) :
-    aas.unauthWithZero 0 = Finset.univ := rfl
+    aas.unauthWithZero 0 = Finset.univ := by rfl
 @[simp, grind =] lemma unauthWithZero_succ [Fintype L] (aas : AdditiveAccessStructure L T)
     (t : Fin T) : aas.unauthWithZero t.succ = aas.unauth t := Fin.cases_succ t
 /-- The boundary-extended unauthorized sequence
 $\mathbb{U}_0 \supseteq \mathbb{U}_1 \supseteq \cdots \supseteq \mathbb{U}_T$
-is antitone on `Fin (T + 1)` (`\label{AAS Definition: 2}`). -/
+is antitone on `Fin (T + 1)` (Definition 1, Condition 2). -/
 theorem antitone_unauthWithZero [Fintype L] (aas : AdditiveAccessStructure L T) :
     Antitone aas.unauthWithZero := by
   intro i j hij
@@ -199,7 +197,7 @@ theorem step_lt_card_auth (aas : AdditiveAccessStructure L T) (t : Fin T) :
       omega
   exact hrec t.val t.isLt
 /-- **Finite horizon bound for an Additive Access Structure** (Section I, line 102 of
-Miller–Chou, arXiv:2601.09640): since at least one new subset of $\mathcal{L}$ becomes
+Miller–Chou, arXiv:2601.09640v1): since at least one new subset of $\mathcal{L}$ becomes
 authorized at each time step and $2^{\mathcal{L}}$ has cardinality $2^{|\mathcal{L}|}$,
 the number of time steps satisfies $T \le 2^{|\mathcal{L}|}$. -/
 theorem horizon_le_two_pow_card [Fintype L] (aas : AdditiveAccessStructure L T) :
@@ -218,7 +216,7 @@ export AdditiveAccessStructure
    antitone_unauthWithZero univ_mem_auth notMem_unauth_of_mem_auth univ_notMem_unauth
    card_lt_card_auth step_lt_card_auth horizon_le_two_pow_card)
 /-- Concrete 4-participant, 2-step introductory Additive Access Structure example from
-Section I (lines 100–102) of Miller–Chou, arXiv:2601.09640 (identifying $\{1, 2, 3, 4\}$
+Section I (lines 100–102) of Miller–Chou, arXiv:2601.09640v1 (identifying $\{1, 2, 3, 4\}$
 with `Fin 4 = {0, 1, 2, 3}`). -/
 def introExampleAAS : AdditiveAccessStructure (Fin 4) 2 where
   auth := ![{{0, 1, 3}, {0, 1, 2, 3}},
@@ -241,16 +239,16 @@ def introExampleAAS : AdditiveAccessStructure (Fin 4) 2 where
     · exact Finset.Subset.rfl
   auth_upward := fun t {A B} hA hAB ↦ by revert A B; fin_cases t <;> decide
 @[simp, grind =] lemma introExampleAAS_auth_zero :
-    introExampleAAS.auth 0 = {{0, 1, 3}, {0, 1, 2, 3}} := rfl
+    introExampleAAS.auth 0 = {{0, 1, 3}, {0, 1, 2, 3}} := by rfl
 @[simp, grind =] lemma introExampleAAS_auth_one :
     introExampleAAS.auth 1 =
-      {{0, 1, 3}, {0, 1, 2, 3}} ∪ {{1, 2}, {0, 1, 2}, {1, 2, 3}, {0, 1, 2, 3}} := rfl
+      {{0, 1, 3}, {0, 1, 2, 3}} ∪ {{1, 2}, {0, 1, 2}, {1, 2, 3}, {0, 1, 2, 3}} := by rfl
 @[simp, grind =] lemma introExampleAAS_unauth_zero :
-    introExampleAAS.unauth 0 = Finset.univ \ {{0, 1, 3}, {0, 1, 2, 3}} := rfl
+    introExampleAAS.unauth 0 = Finset.univ \ {{0, 1, 3}, {0, 1, 2, 3}} := by rfl
 @[simp, grind =] lemma introExampleAAS_unauth_one :
     introExampleAAS.unauth 1 =
       Finset.univ \ ({{0, 1, 3}, {0, 1, 2, 3}} ∪
-        {{1, 2}, {0, 1, 2}, {1, 2, 3}, {0, 1, 2, 3}}) := rfl
+        {{1, 2}, {0, 1, 2}, {1, 2, 3}, {0, 1, 2, 3}}) := by rfl
 /-- At both time steps $t \in \mathrm{Fin}\,2$ of `introExampleAAS`, the unauthorized family is
 nonempty (e.g. $\emptyset \in \mathbb{U}_t$). -/
 theorem introExampleAAS_unauth_nonempty (t : Fin 2) :
@@ -266,14 +264,14 @@ def thresholdAuth (u : ℕ) : Finset (Finset L) :=
   Finset.univ.filter (fun A : Finset L ↦ u ≤ A.card)
 /-- Definitional unfolding of `thresholdAuth`. -/
 lemma thresholdAuth_def (u : ℕ) :
-    thresholdAuth (L := L) u = Finset.univ.filter (fun A : Finset L ↦ u ≤ A.card) := rfl
+    thresholdAuth (L := L) u = Finset.univ.filter (fun A : Finset L ↦ u ≤ A.card) := by rfl
 /-- Cardinality-threshold unauthorized family
 $\{\mathcal{U} \subseteq \mathcal{L} : |\mathcal{U}| \le v\}$. -/
 def thresholdUnauth (v : ℕ) : Finset (Finset L) :=
   Finset.univ.filter (fun U : Finset L ↦ U.card ≤ v)
 /-- Definitional unfolding of `thresholdUnauth`. -/
 lemma thresholdUnauth_def (v : ℕ) :
-    thresholdUnauth (L := L) v = Finset.univ.filter (fun U : Finset L ↦ U.card ≤ v) := rfl
+    thresholdUnauth (L := L) v = Finset.univ.filter (fun U : Finset L ↦ U.card ≤ v) := by rfl
 @[simp, grind =] lemma mem_thresholdAuth_iff {u : ℕ} {A : Finset L} :
     A ∈ thresholdAuth u ↔ u ≤ A.card := by simp [thresholdAuth_def]
 @[simp, grind =] lemma mem_thresholdUnauth_iff {v : ℕ} {U : Finset L} :
@@ -322,8 +320,8 @@ theorem thresholdUnauth_subset_thresholdUnauth_iff {v₁ v₂ : ℕ} (hv₁ : v�
     (by simpa using hv₁)
   exact hcard ▸ mem_thresholdUnauth_iff.mp (hsub (mem_thresholdUnauth_iff.mpr hcard.le))
 end ThresholdFamilies
-/-- **Threshold Additive Access Structure (TAAS)** (`\label{Threshold AAS}`, Definition 4 of
-Miller–Chou, arXiv:2601.09640): an Additive Access Structure parameterized by functions
+/-- **Threshold Additive Access Structure (TAAS)** (Definition 4 of Miller–Chou,
+arXiv:2601.09640v1): an Additive Access Structure parameterized by functions
 $f_1, f_2 : \mathrm{Fin}\,T \to [0, |\mathcal{L}|]$ such that
 $\mathbb{A}_t = \{\mathcal{A} \subseteq \mathcal{L} : |\mathcal{A}| \ge f_1(t)\}$ and
 $\mathbb{U}_t = \{\mathcal{U} \subseteq \mathcal{L} : |\mathcal{U}| \le f_2(t)\}$ at every
@@ -397,21 +395,21 @@ def mkOfThresholds (f₁ f₂ : Fin T → ℕ)
 @[simp, grind =] lemma mkOfThresholds_f₁ (f₁ f₂ : Fin T → ℕ)
     (hf₁_le : ∀ t : Fin T, f₁ t ≤ Fintype.card L) (hf₂_lt : ∀ t : Fin T, f₂ t < f₁ t)
     (hf₁_anti : StrictAnti f₁) (hf₂_anti : Antitone f₂) :
-    (mkOfThresholds (L := L) f₁ f₂ hf₁_le hf₂_lt hf₁_anti hf₂_anti).f₁ = f₁ := rfl
+    (mkOfThresholds (L := L) f₁ f₂ hf₁_le hf₂_lt hf₁_anti hf₂_anti).f₁ = f₁ := by rfl
 @[simp, grind =] lemma mkOfThresholds_f₂ (f₁ f₂ : Fin T → ℕ)
     (hf₁_le : ∀ t : Fin T, f₁ t ≤ Fintype.card L) (hf₂_lt : ∀ t : Fin T, f₂ t < f₁ t)
     (hf₁_anti : StrictAnti f₁) (hf₂_anti : Antitone f₂) :
-    (mkOfThresholds (L := L) f₁ f₂ hf₁_le hf₂_lt hf₁_anti hf₂_anti).f₂ = f₂ := rfl
+    (mkOfThresholds (L := L) f₁ f₂ hf₁_le hf₂_lt hf₁_anti hf₂_anti).f₂ = f₂ := by rfl
 @[simp, grind =] lemma mkOfThresholds_auth (f₁ f₂ : Fin T → ℕ)
     (hf₁_le : ∀ t : Fin T, f₁ t ≤ Fintype.card L) (hf₂_lt : ∀ t : Fin T, f₂ t < f₁ t)
     (hf₁_anti : StrictAnti f₁) (hf₂_anti : Antitone f₂) (t : Fin T) :
     (mkOfThresholds (L := L) f₁ f₂ hf₁_le hf₂_lt hf₁_anti hf₂_anti).auth t =
-      thresholdAuth (f₁ t) := rfl
+      thresholdAuth (f₁ t) := by rfl
 @[simp, grind =] lemma mkOfThresholds_unauth (f₁ f₂ : Fin T → ℕ)
     (hf₁_le : ∀ t : Fin T, f₁ t ≤ Fintype.card L) (hf₂_lt : ∀ t : Fin T, f₂ t < f₁ t)
     (hf₁_anti : StrictAnti f₁) (hf₂_anti : Antitone f₂) (t : Fin T) :
     (mkOfThresholds (L := L) f₁ f₂ hf₁_le hf₂_lt hf₁_anti hf₂_anti).unauth t =
-      thresholdUnauth (f₂ t) := rfl
+      thresholdUnauth (f₂ t) := by rfl
 end ThresholdProps
 end ThresholdAAS
 /-! ### 4. Discrete Memoryless Source (DMS) Projections and Single-Letter Entropies -/
@@ -421,8 +419,8 @@ variable {L Y : Type*} {X : L → Type*}
 $Y : \mathcal{Y} \times \mathcal{X}_{\mathcal{L}} \to \mathcal{Y}$. -/
 def dmsDealerRV : (Y × (∀ l : L, X l)) → Y := Prod.fst
 /-- Definitional unfolding of `dmsDealerRV`. -/
-lemma dmsDealerRV_def : (dmsDealerRV : (Y × (∀ l : L, X l)) → Y) = Prod.fst := rfl
-@[simp, grind =] lemma dmsDealerRV_apply (ω : Y × (∀ l : L, X l)) : dmsDealerRV ω = ω.1 := rfl
+lemma dmsDealerRV_def : (dmsDealerRV : (Y × (∀ l : L, X l)) → Y) = Prod.fst := by rfl
+@[simp, grind =] lemma dmsDealerRV_apply (ω : Y × (∀ l : L, X l)) : dmsDealerRV ω = ω.1 := by rfl
 /-- `dmsDealerRV` is measurable on any product measurable space. -/
 @[fun_prop] theorem measurable_dmsDealerRV [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)] :
     Measurable (dmsDealerRV : (Y × (∀ l : L, X l)) → Y) := measurable_fst
@@ -433,9 +431,9 @@ def dmsCoalitionRV (S : Finset L) : (Y × (∀ l : L, X l)) → (∀ l : S, X l.
   fun ω l ↦ ω.2 l.1
 /-- Definitional unfolding of `dmsCoalitionRV`. -/
 lemma dmsCoalitionRV_def (S : Finset L) :
-    (dmsCoalitionRV S : (Y × (∀ l : L, X l)) → (∀ l : S, X l.1)) = fun ω l ↦ ω.2 l.1 := rfl
+    (dmsCoalitionRV S : (Y × (∀ l : L, X l)) → (∀ l : S, X l.1)) = fun ω l ↦ ω.2 l.1 := by rfl
 @[simp, grind =] lemma dmsCoalitionRV_apply (S : Finset L) (ω : Y × (∀ l : L, X l)) (l : S) :
-    dmsCoalitionRV S ω l = ω.2 l.1 := rfl
+    dmsCoalitionRV S ω l = ω.2 l.1 := by rfl
 /-- `dmsCoalitionRV S` is measurable on any product measurable space. -/
 @[fun_prop] theorem measurable_dmsCoalitionRV
     [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)] (S : Finset L) :
@@ -448,10 +446,10 @@ def dmsBlockPMF (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) :
   PMF.pi (fun _ : Fin n ↦ p)
 /-- Definitional unfolding of `dmsBlockPMF`. -/
 lemma dmsBlockPMF_def (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) :
-    dmsBlockPMF p n = PMF.pi (fun _ : Fin n ↦ p) := rfl
+    dmsBlockPMF p n = PMF.pi (fun _ : Fin n ↦ p) := by rfl
 @[simp, grind =] lemma dmsBlockPMF_apply (p : PMF (Y × (∀ l : L, X l))) (n : ℕ)
     (ω : Fin n → (Y × (∀ l : L, X l))) :
-    dmsBlockPMF p n ω = ∏ i : Fin n, p (ω i) := rfl
+    dmsBlockPMF p n ω = ∏ i : Fin n, p (ω i) := by rfl
 /-- $n$-block dealer observation random variable
 $Y^n : (\mathcal{Y} \times \mathcal{X}_{\mathcal{L}})^n \to \mathcal{Y}^n$. -/
 def dmsBlockDealerRV (n : ℕ) : (Fin n → (Y × (∀ l : L, X l))) → (Fin n → Y) :=
@@ -459,10 +457,10 @@ def dmsBlockDealerRV (n : ℕ) : (Fin n → (Y × (∀ l : L, X l))) → (Fin n 
 /-- Definitional unfolding of `dmsBlockDealerRV`. -/
 lemma dmsBlockDealerRV_def (n : ℕ) :
     (dmsBlockDealerRV n : (Fin n → (Y × (∀ l : L, X l))) → (Fin n → Y)) =
-      fun ω i ↦ (ω i).1 := rfl
+      fun ω i ↦ (ω i).1 := by rfl
 @[simp, grind =] lemma dmsBlockDealerRV_apply (n : ℕ)
     (ω : Fin n → (Y × (∀ l : L, X l))) (i : Fin n) :
-    dmsBlockDealerRV n ω i = (ω i).1 := rfl
+    dmsBlockDealerRV n ω i = (ω i).1 := by rfl
 /-- `dmsBlockDealerRV n` is measurable on any product measurable space. -/
 @[fun_prop] theorem measurable_dmsBlockDealerRV
     [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)] (n : ℕ) :
@@ -477,10 +475,10 @@ def dmsBlockCoalitionRV (n : ℕ) (S : Finset L) :
 /-- Definitional unfolding of `dmsBlockCoalitionRV`. -/
 lemma dmsBlockCoalitionRV_def (n : ℕ) (S : Finset L) :
     (dmsBlockCoalitionRV n S : (Fin n → (Y × (∀ l : L, X l))) → (Fin n → ∀ l : S, X l.1)) =
-      fun ω i l ↦ (ω i).2 l.1 := rfl
+      fun ω i l ↦ (ω i).2 l.1 := by rfl
 @[simp, grind =] lemma dmsBlockCoalitionRV_apply (n : ℕ) (S : Finset L)
     (ω : Fin n → (Y × (∀ l : L, X l))) (i : Fin n) (l : S) :
-    dmsBlockCoalitionRV n S ω i l = (ω i).2 l.1 := rfl
+    dmsBlockCoalitionRV n S ω i l = (ω i).2 l.1 := by rfl
 /-- `dmsBlockCoalitionRV n S` is measurable on any product measurable space. -/
 @[fun_prop] theorem measurable_dmsBlockCoalitionRV
     [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)] (n : ℕ) (S : Finset L) :
@@ -498,7 +496,7 @@ lemma dmsCondEntropy_def [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (S : Finset L) :
     dmsCondEntropy p S =
-      by classical exact condEntropyRVReal dmsDealerRV (dmsCoalitionRV S) p.toMeasure := rfl
+      by classical exact condEntropyRVReal dmsDealerRV (dmsCoalitionRV S) p.toMeasure := by rfl
 /-- Single-letter conditional mutual information $I(Y; X_A \mid X_U)$ between the dealer's
 observation $Y$ and authorized coalition $A$'s observation $X_A$ given unauthorized coalition
 $U$'s observation $X_U$ under $p_{Y X_{\mathcal{L}}}$. -/
@@ -513,13 +511,13 @@ lemma dmsCondMutualInfo_def [Fintype Y] [MeasurableSpace Y]
     (p : PMF (Y × (∀ l : L, X l))) (A U : Finset L) :
     dmsCondMutualInfo p A U =
       by classical exact
-        condMutualInfoRVReal dmsDealerRV (dmsCoalitionRV A) (dmsCoalitionRV U) p.toMeasure := rfl
+        condMutualInfoRVReal dmsDealerRV (dmsCoalitionRV A) (dmsCoalitionRV U) p.toMeasure := by rfl
 end DiscreteMemorylessSource
 /-! ### 5. Secret Sharing Strategies and Achievable Rate Tuples (Definitions 2 and 3) -/
 section SecretSharingStrategy
 variable {L : Type*} {T : ℕ} {Y : Type*} {X : L → Type*} {n : ℕ}
 /-- **Secret Sharing Strategy for an Additive Access Structure** (Definition 2 of
-Miller–Chou, arXiv:2601.09640) at blocklength $n$:
+Miller–Chou, arXiv:2601.09640v1) at blocklength $n$:
 - key alphabet $\mathcal{S}_t = \mathrm{Fin}(\mathrm{keyCard}\,t)$ of positive cardinality at each
   time step $t \in \mathrm{Fin}\,T$;
 - message alphabet $\mathcal{M}_t = \mathrm{Fin}(\mathrm{msgCard}\,t)$ of positive cardinality at
@@ -586,6 +584,7 @@ theorem dealerSecret_eq (strat : AASStrategy L T Y X n) (aas : AdditiveAccessStr
       strat.encodeSecret t y (aas.auth t) (aas.unauth t)
         (fun i ↦ strat.dealerSecret aas y i.1)
         (fun i ↦ strat.dealerMsg aas y i.1) := by
+  change (strat.dealerStep aas y t).1 = _
   dsimp only [dealerSecret, dealerMsg, dealerStep]
   rw [WellFounded.fix_eq]
 /-- Recursive unfolding equation for `dealerMsg`:
@@ -610,7 +609,7 @@ theorem dealerMsg_eq (strat : AASStrategy L T Y X n) (aas : AdditiveAccessStruct
   · rfl
 /-- Construct an `AASStrategy` whose secret and message encoders at time $t$ depend directly on
 $(Y^n, \mathbb{A}_t, \mathbb{U}_t)$. -/
-def ofDirectEncoding (keyCard msgCard : Fin T → ℕ)
+@[expose] def ofDirectEncoding (keyCard msgCard : Fin T → ℕ)
     (keyCard_pos : ∀ t : Fin T, 0 < keyCard t)
     (msgCard_pos : ∀ t : Fin T, 0 < msgCard t)
     (directSecret : ∀ t : Fin T, (Fin n → Y) → Finset (Finset L) → Finset (Finset L) →
@@ -658,10 +657,10 @@ def secretRV (strat : AASStrategy L T Y X n) (aas : AdditiveAccessStructure L T)
 /-- Definitional unfolding of `AASStrategy.secretRV`. -/
 lemma secretRV_def (strat : AASStrategy L T Y X n) (aas : AdditiveAccessStructure L T)
     (t : Fin T) :
-    strat.secretRV aas t = fun ω ↦ strat.dealerSecret aas (dmsBlockDealerRV n ω) t := rfl
+    strat.secretRV aas t = fun ω ↦ strat.dealerSecret aas (dmsBlockDealerRV n ω) t := by rfl
 @[simp, grind =] lemma secretRV_apply (strat : AASStrategy L T Y X n)
     (aas : AdditiveAccessStructure L T) (t : Fin T) (ω : Fin n → (Y × (∀ l : L, X l))) :
-    strat.secretRV aas t ω = strat.dealerSecret aas (dmsBlockDealerRV n ω) t := rfl
+    strat.secretRV aas t ω = strat.dealerSecret aas (dmsBlockDealerRV n ω) t := by rfl
 /-- Induced step-$t$ public message random variable $M_t(\omega)$ on the $n$-block sample space. -/
 def msgRV (strat : AASStrategy L T Y X n) (aas : AdditiveAccessStructure L T)
     (t : Fin T) (ω : Fin n → (Y × (∀ l : L, X l))) : Fin (strat.msgCard t) :=
@@ -669,10 +668,10 @@ def msgRV (strat : AASStrategy L T Y X n) (aas : AdditiveAccessStructure L T)
 /-- Definitional unfolding of `AASStrategy.msgRV`. -/
 lemma msgRV_def (strat : AASStrategy L T Y X n) (aas : AdditiveAccessStructure L T)
     (t : Fin T) :
-    strat.msgRV aas t = fun ω ↦ strat.dealerMsg aas (dmsBlockDealerRV n ω) t := rfl
+    strat.msgRV aas t = fun ω ↦ strat.dealerMsg aas (dmsBlockDealerRV n ω) t := by rfl
 @[simp, grind =] lemma msgRV_apply (strat : AASStrategy L T Y X n)
     (aas : AdditiveAccessStructure L T) (t : Fin T) (ω : Fin n → (Y × (∀ l : L, X l))) :
-    strat.msgRV aas t ω = strat.dealerMsg aas (dmsBlockDealerRV n ω) t := rfl
+    strat.msgRV aas t ω = strat.dealerMsg aas (dmsBlockDealerRV n ω) t := by rfl
 /-- Cumulative public message transcript random variable $M^t(\omega) = (M_i(\omega))_{i \le t}$. -/
 def msgHistoryRV (strat : AASStrategy L T Y X n) (aas : AdditiveAccessStructure L T)
     (t : Fin T) (ω : Fin n → (Y × (∀ l : L, X l))) :
@@ -682,11 +681,11 @@ def msgHistoryRV (strat : AASStrategy L T Y X n) (aas : AdditiveAccessStructure 
 lemma msgHistoryRV_def (strat : AASStrategy L T Y X n) (aas : AdditiveAccessStructure L T)
     (t : Fin T) :
     strat.msgHistoryRV aas t =
-      fun ω (i : {i : Fin T // i ≤ t}) ↦ strat.msgRV aas i.1 ω := rfl
+      fun ω (i : {i : Fin T // i ≤ t}) ↦ strat.msgRV aas i.1 ω := by rfl
 @[simp, grind =] lemma msgHistoryRV_apply (strat : AASStrategy L T Y X n)
     (aas : AdditiveAccessStructure L T) (t : Fin T) (ω : Fin n → (Y × (∀ l : L, X l)))
     (i : {i : Fin T // i ≤ t}) :
-    strat.msgHistoryRV aas t ω i = strat.msgRV aas i.1 ω := rfl
+    strat.msgHistoryRV aas t ω i = strat.msgRV aas i.1 ω := by rfl
 /-- Decoded secret estimate
 $\hat{S}_t(\mathcal{A})(\omega) = d_t(\mathcal{A})(X_{\mathcal{A}}^n(\omega), M^t(\omega))$
 computed by coalition $\mathcal{A}$ at time step $t$ (Definition 2, step 4). -/
@@ -698,18 +697,18 @@ def decodedSecretRV (strat : AASStrategy L T Y X n) (aas : AdditiveAccessStructu
 lemma decodedSecretRV_def (strat : AASStrategy L T Y X n) (aas : AdditiveAccessStructure L T)
     (t : Fin T) (A : Finset L) :
     strat.decodedSecretRV aas t A =
-      fun ω ↦ strat.decode t A (dmsBlockCoalitionRV n A ω) (strat.msgHistoryRV aas t ω) := rfl
+      fun ω ↦ strat.decode t A (dmsBlockCoalitionRV n A ω) (strat.msgHistoryRV aas t ω) := by rfl
 @[simp, grind =] lemma decodedSecretRV_apply (strat : AASStrategy L T Y X n)
     (aas : AdditiveAccessStructure L T) (t : Fin T) (A : Finset L)
     (ω : Fin n → (Y × (∀ l : L, X l))) :
     strat.decodedSecretRV aas t A ω =
-      strat.decode t A (dmsBlockCoalitionRV n A ω) (strat.msgHistoryRV aas t ω) := rfl
+      strat.decode t A (dmsBlockCoalitionRV n A ω) (strat.msgHistoryRV aas t ω) := by rfl
 /-- Normalized secret rate $R_t = \frac{1}{n} \log |\mathcal{S}_t|$ of `strat` at time step $t$. -/
 def secretRate (strat : AASStrategy L T Y X n) (t : Fin T) : ℝ :=
   Real.log (strat.keyCard t : ℝ) / (n : ℝ)
 /-- Definitional unfolding of `AASStrategy.secretRate`. -/
 lemma secretRate_def (strat : AASStrategy L T Y X n) (t : Fin T) :
-    strat.secretRate t = Real.log (strat.keyCard t : ℝ) / (n : ℝ) := rfl
+    strat.secretRate t = Real.log (strat.keyCard t : ℝ) / (n : ℝ) := by rfl
 /-- The normalized secret rate `strat.secretRate t` is always nonnegative. -/
 theorem secretRate_nonneg (strat : AASStrategy L T Y X n) (t : Fin T) :
     0 ≤ strat.secretRate t :=
@@ -752,8 +751,8 @@ export AASStrategy
    secretRate secretRate_def secretRate_nonneg
    measurable_secretRV measurable_msgRV measurable_msgHistoryRV)
 /-- **Decoding error probability** $\mathbb{P}[\hat{S}_t(\mathcal{A}) \ne S_t]$ at time step $t$
-for coalition $\mathcal{A}$ (`\label{Achievability Definition: Reliability}`, Definition 3 of
-Miller–Chou, arXiv:2601.09640). -/
+for coalition $\mathcal{A}$ (Reliability condition, Definition 3 of Miller–Chou,
+arXiv:2601.09640v1). -/
 def decodingErrorProb [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (strat : AASStrategy L T Y X n)
     (aas : AdditiveAccessStructure L T) (t : Fin T) (A : Finset L) : ℝ :=
@@ -765,12 +764,14 @@ lemma decodingErrorProb_def [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     (aas : AdditiveAccessStructure L T) (t : Fin T) (A : Finset L) :
     decodingErrorProb p strat aas t A =
       ((dmsBlockPMF p n).toMeasure).real
-        {ω | strat.decodedSecretRV aas t A ω ≠ some (strat.secretRV aas t ω)} := rfl
+        {ω | strat.decodedSecretRV aas t A ω ≠ some (strat.secretRV aas t ω)} := by rfl
 /-- `decodingErrorProb` is nonnegative. -/
 theorem decodingErrorProb_nonneg [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (strat : AASStrategy L T Y X n)
     (aas : AdditiveAccessStructure L T) (t : Fin T) (A : Finset L) :
-    0 ≤ decodingErrorProb p strat aas t A := measureReal_nonneg
+    0 ≤ decodingErrorProb p strat aas t A := by
+  rw [decodingErrorProb_def p strat aas t A]
+  exact measureReal_nonneg
 /-- `decodingErrorProb` is at most $1$. -/
 theorem decodingErrorProb_le_one [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (strat : AASStrategy L T Y X n)
@@ -781,8 +782,8 @@ theorem decodingErrorProb_le_one [MeasurableSpace Y] [∀ l, MeasurableSpace (X 
     (Set.subset_univ {ω | strat.decodedSecretRV aas t A ω ≠ some (strat.secretRV aas t ω)})
   rwa [probReal_univ] at h
 /-- **Secrecy leakage** $I(S_t; M^t, X_{\mathcal{U}}^n)$ at time step $t$ to unauthorized
-coalition $\mathcal{U}$ (`\label{Achievability Definition: Secrecy}`, Definition 3 of
-Miller–Chou, arXiv:2601.09640). -/
+coalition $\mathcal{U}$ (Secrecy condition, Definition 3 of Miller–Chou,
+arXiv:2601.09640v1). -/
 def secrecyLeakage [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (strat : AASStrategy L T Y X n)
     (aas : AdditiveAccessStructure L T) (t : Fin T) (U : Finset L) : ℝ :=
@@ -796,15 +797,16 @@ lemma secrecyLeakage_def [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     secrecyLeakage p strat aas t U =
       (mutualInfoRV (strat.secretRV aas t)
         (fun ω ↦ (strat.msgHistoryRV aas t ω, dmsBlockCoalitionRV n U ω))
-        (dmsBlockPMF p n).toMeasure).toReal := rfl
+        (dmsBlockPMF p n).toMeasure).toReal := by rfl
 /-- `secrecyLeakage` is nonnegative. -/
 theorem secrecyLeakage_nonneg [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (strat : AASStrategy L T Y X n)
     (aas : AdditiveAccessStructure L T) (t : Fin T) (U : Finset L) :
-    0 ≤ secrecyLeakage p strat aas t U := ENNReal.toReal_nonneg
+    0 ≤ secrecyLeakage p strat aas t U := by
+  rw [secrecyLeakage_def p strat aas t U]
+  exact ENNReal.toReal_nonneg
 /-- **Secret uniformity deficit** $\log |\mathcal{S}_t| - H(S_t)$ at time step $t$
-(`\label{Achievability Definition: Secret Uniformity}`, Definition 3 of Miller–Chou,
-arXiv:2601.09640). -/
+(Secret Uniformity condition, Definition 3 of Miller–Chou, arXiv:2601.09640v1). -/
 def uniformityDeficit [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (strat : AASStrategy L T Y X n)
     (aas : AdditiveAccessStructure L T) (t : Fin T) : ℝ :=
@@ -816,7 +818,7 @@ lemma uniformityDeficit_def [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     (aas : AdditiveAccessStructure L T) (t : Fin T) :
     uniformityDeficit p strat aas t =
       Real.log (strat.keyCard t : ℝ) -
-        shannonEntropyRVReal (strat.secretRV aas t) (dmsBlockPMF p n).toMeasure := rfl
+        shannonEntropyRVReal (strat.secretRV aas t) (dmsBlockPMF p n).toMeasure := by rfl
 /-- `uniformityDeficit` is always nonnegative ($\log |\mathcal{S}_t| - H(S_t) \ge 0$). -/
 theorem uniformityDeficit_nonneg [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (strat : AASStrategy L T Y X n)
@@ -826,7 +828,7 @@ theorem uniformityDeficit_nonneg [MeasurableSpace Y] [∀ l, MeasurableSpace (X 
   simpa [Fintype.card_fin] using
     shannonEntropyReal_le_log_card (((dmsBlockPMF p n).toMeasure).map (strat.secretRV aas t))
 /-- **Achievable Secret Rate Tuple for an Additive Access Structure**
-(`\label{Achievability Definition}`, Definition 3 of Miller–Chou, arXiv:2601.09640):
+(Definition 3 of Miller–Chou, arXiv:2601.09640v1):
 a rate tuple $R : \mathrm{Fin}\,T \to \mathbb{R}$ is achievable for discrete memoryless source
 $p$ and Additive Access Structure `aas` if there exists a sequence of strategies
 $(\mathrm{strat}_n)_{n \in \mathbb{N}}$ whose secret rates converge to $R_t$ and whose
@@ -852,8 +854,9 @@ lemma isAchievableAASRateTuple_def [MeasurableSpace Y] [∀ l, MeasurableSpace (
           Filter.Tendsto (fun n ↦ decodingErrorProb p (strat n) aas t A) Filter.atTop (nhds 0)) ∧
         (∀ U ∈ aas.unauth t,
           Filter.Tendsto (fun n ↦ secrecyLeakage p (strat n) aas t U) Filter.atTop (nhds 0)) ∧
-        Filter.Tendsto (fun n ↦ uniformityDeficit p (strat n) aas t) Filter.atTop (nhds 0)) := rfl
-@[simp, grind =] lemma isAchievableAASRateTuple_iff
+        Filter.Tendsto (fun n ↦ uniformityDeficit p (strat n) aas t)
+          Filter.atTop (nhds 0)) := by rfl
+@[grind =] lemma isAchievableAASRateTuple_iff
     [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     {p : PMF (Y × (∀ l : L, X l))} {aas : AdditiveAccessStructure L T} {R : Fin T → ℝ} :
     IsAchievableAASRateTuple p aas R ↔
@@ -885,7 +888,7 @@ private lemma tendsto_finset_sup'_nhds_zero_iff {α : Type*} {S : Finset α} (hS
     rw [max_self] at hmax
     exact hmax.congr fun n ↦ (Finset.sup'_cons hs (fun b ↦ f b n)).symm
 /-- Equivalence between maximum-over-$\mathbb{A}_t$ reliability and coalition-wise reliability
-(`\label{Achievability Definition: Reliability}`). -/
+(Reliability condition, Definition 3). -/
 theorem tendsto_sup'_decodingErrorProb_iff [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (strat : ∀ n : ℕ, AASStrategy L T Y X n)
     (aas : AdditiveAccessStructure L T) (t : Fin T) :
@@ -898,7 +901,7 @@ theorem tendsto_sup'_decodingErrorProb_iff [MeasurableSpace Y] [∀ l, Measurabl
   tendsto_finset_sup'_nhds_zero_iff (aas.auth_nonempty t)
     fun A _ n ↦ decodingErrorProb_nonneg p (strat n) aas t A
 /-- Equivalence between maximum-over-$\mathbb{U}_t$ secrecy and coalition-wise secrecy
-(`\label{Achievability Definition: Secrecy}`). -/
+(Secrecy condition, Definition 3). -/
 theorem tendsto_sup'_secrecyLeakage_iff [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (strat : ∀ n : ℕ, AASStrategy L T Y X n)
     (aas : AdditiveAccessStructure L T) (t : Fin T) (hunauth : (aas.unauth t).Nonempty) :
@@ -911,8 +914,7 @@ theorem tendsto_sup'_secrecyLeakage_iff [MeasurableSpace Y] [∀ l, MeasurableSp
   tendsto_finset_sup'_nhds_zero_iff hunauth
     fun U _ n ↦ secrecyLeakage_nonneg p (strat n) aas t U
 /-- Equivalence of `IsAchievableAASRateTuple` with the `Finset.sup'` formulation over
-$\mathbb{A}_t$ and $\mathbb{U}_t$ matching Definition 3 (`\label{Achievability Definition}`)
-of Miller–Chou, arXiv:2601.09640. -/
+$\mathbb{A}_t$ and $\mathbb{U}_t$ matching Definition 3 of Miller–Chou, arXiv:2601.09640v1. -/
 theorem isAchievableAASRateTuple_iff_sup' [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
     (hunauth : ∀ t : Fin T, (aas.unauth t).Nonempty) (R : Fin T → ℝ) :
@@ -930,9 +932,10 @@ theorem isAchievableAASRateTuple_iff_sup' [MeasurableSpace Y] [∀ l, Measurable
         Filter.Tendsto (fun n ↦ uniformityDeficit p (strat n) aas t) Filter.atTop (nhds 0) := by
   rw [isAchievableAASRateTuple_iff]
   refine exists_congr fun strat ↦ forall_congr' fun t ↦ ?_
-  rw [tendsto_sup'_decodingErrorProb_iff, tendsto_sup'_secrecyLeakage_iff]
+  rw [tendsto_sup'_decodingErrorProb_iff p strat aas t,
+    tendsto_sup'_secrecyLeakage_iff p strat aas t (hunauth t)]
 /-- **Secret Capacity Tuple for an Additive Access Structure**
-(Section III, Theorem 3 / Appendix Proposition 1 of Miller–Chou, arXiv:2601.09640):
+(Section III, Theorem 3 / Appendix Proposition 1 of Miller–Chou, arXiv:2601.09640v1):
 $C : \mathrm{Fin}\,T \to \mathbb{R}$ is the secret capacity tuple for `(p, aas)` if $C$ is
 achievable and componentwise upper-bounds every achievable rate tuple $R$. -/
 def IsAASCapacityTuple [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
@@ -946,13 +949,13 @@ lemma isAASCapacityTuple_def [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     (C : Fin T → ℝ) :
     IsAASCapacityTuple p aas C =
       (IsAchievableAASRateTuple p aas C ∧
-        ∀ R : Fin T → ℝ, IsAchievableAASRateTuple p aas R → ∀ t : Fin T, R t ≤ C t) := rfl
-@[simp, grind =] lemma isAASCapacityTuple_iff
+        ∀ R : Fin T → ℝ, IsAchievableAASRateTuple p aas R → ∀ t : Fin T, R t ≤ C t) := by rfl
+@[grind =] lemma isAASCapacityTuple_iff
     [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     {p : PMF (Y × (∀ l : L, X l))} {aas : AdditiveAccessStructure L T} {C : Fin T → ℝ} :
     IsAASCapacityTuple p aas C ↔
       IsAchievableAASRateTuple p aas C ∧
-        ∀ R : Fin T → ℝ, IsAchievableAASRateTuple p aas R → ∀ t : Fin T, R t ≤ C t := Iff.rfl
+        ∀ R : Fin T → ℝ, IsAchievableAASRateTuple p aas R → ∀ t : Fin T, R t ≤ C t := by rfl
 /-- An AAS secret capacity tuple is unique whenever it exists. -/
 theorem IsAASCapacityTuple.unique [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     {p : PMF (Y × (∀ l : L, X l))} {aas : AdditiveAccessStructure L T}

@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Rank Factorization, Gauge Fixing, and Rank-Forcing Primitives (`arXiv:2602.14037`)
 
-This module formalizes Sections 2.4, 4, 5, and 8.1 of Angshul Majumdar,
+This module formalizes Sections 2.4, 4, 5, 6, and 9.1 of Angshul Majumdar,
 *"Affine Rank Minimization is ER Complete"* (`arXiv:2602.14037`):
 
 - Rank-factorization equivalence (Lemma `lem:rank_factorization_equiv`), rank monotonicity
@@ -160,7 +160,7 @@ theorem rank3_minors {m n : ℕ} {X : Matrix (Fin m) (Fin n) ℝ} (hX : X.rank �
   have hle : (X.submatrix r c).rank ≤ 3 := (rank_monotone X r c).trans hX
   omega
 
-/-- **Lemma `lem:rank_via_minors`** (Section 8.1): `rank(X) ≤ k` if and only if every
+/-- **Lemma `lem:rank_via_minors`** (Section 9.1): `rank(X) ≤ k` if and only if every
 `(k + 1) × (k + 1)` minor of `X` has determinant zero. -/
 theorem rank_via_minors {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) (k : ℕ) :
     X.rank ≤ k ↔
@@ -638,6 +638,143 @@ theorem det_forcing_completeness_canonical_gauge {m n : ℕ}
         rw [Finset.mul_sum]; congr 1; ext k; ring
       _ = c := by rw [hwe₃, mul_one, hmul]
 
+private def detForcingGadgetList (m n : ℕ) (hm : 5 ≤ m) (hn : 5 ≤ n)
+    (I₀ : Fin 3 ↪ Fin m) (J₀ : Fin 3 ↪ Fin n) : List (Matrix (Fin m) (Fin n) ℚ × ℚ) :=
+  let r₁ : Fin m := ⟨3, by omega⟩
+  let r₂ : Fin m := ⟨4, by omega⟩
+  let c₁ : Fin n := ⟨3, by omega⟩
+  let c₂ : Fin n := ⟨4, by omega⟩
+  [ (entryMatrix m n r₁ c₁, 1),
+    (entryMatrix m n (I₀ 0) c₁, 0), (entryMatrix m n (I₀ 0) c₂, 0),
+    (entryMatrix m n (I₀ 1) c₁, 0), (entryMatrix m n (I₀ 1) c₂, 0),
+    (entryMatrix m n r₁ (J₀ 0), 0), (entryMatrix m n r₁ (J₀ 1), 0),
+    (entryMatrix m n r₂ (J₀ 0), 0), (entryMatrix m n r₂ (J₀ 1), 0) ]
+
+private theorem detForcingGadgetList_props {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n)
+    (I₀ : Fin 3 ↪ Fin m) (J₀ : Fin 3 ↪ Fin n) :
+    let cs := detForcingGadgetList m n hm hn I₀ J₀
+    let r₁ : Fin m := ⟨3, by omega⟩
+    let r₂ : Fin m := ⟨4, by omega⟩
+    let c₁ : Fin n := ⟨3, by omega⟩
+    let c₂ : Fin n := ⟨4, by omega⟩
+    cs.length = 9 ∧
+    (∀ p ∈ cs, ∀ i j, p.1 i j ∈ ({0, 1} : Set ℚ)) ∧
+    (∀ p ∈ cs, ∀ i j, p.1 i j ≠ 0 →
+      (i ∈ ({r₁, r₂} : Finset (Fin m)) ∨ i ∈ Finset.univ.image I₀) ∧
+      (j ∈ ({c₁, c₂} : Finset (Fin n)) ∨ j ∈ Finset.univ.image J₀)) := by
+  intro cs r₁ r₂ c₁ c₂
+  refine ⟨rfl, ?_, ?_⟩
+  · intro p hp i j
+    simp only [cs, detForcingGadgetList, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      · simp only [entryMatrix_apply, Set.mem_insert_iff, Set.mem_singleton_iff]
+        split_ifs <;> simp
+  · intro p hp i j hne
+    simp only [cs, detForcingGadgetList, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      · simp only [entryMatrix_apply, ne_eq, ite_eq_right_iff, one_ne_zero, imp_false,
+          not_not] at hne
+        rcases hne with ⟨rfl, rfl⟩
+        constructor
+        · first
+          | (left; simp [r₁, r₂]; done)
+          | (right; exact Finset.mem_image.mpr ⟨_, Finset.mem_univ _, rfl⟩)
+        · first
+          | (left; simp [c₁, c₂]; done)
+          | (right; exact Finset.mem_image.mpr ⟨_, Finset.mem_univ _, rfl⟩)
+
+private theorem detForcingGadgetList_sound {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n)
+    (I₀ : Fin 3 ↪ Fin m) (J₀ : Fin 3 ↪ Fin n)
+    {X : Matrix (Fin m) (Fin n) ℝ} (hpin : X.submatrix I₀ J₀ = 1)
+    (hsat : (ARMInstance.ofMatrices (detForcingGadgetList m n hm hn I₀ J₀)).Satisfies X)
+    (hrank : X.rank ≤ 3) :
+    X ⟨4, by omega⟩ ⟨4, by omega⟩ =
+      X ⟨3, by omega⟩ ⟨4, by omega⟩ * X ⟨4, by omega⟩ ⟨3, by omega⟩ := by
+  let r₁ : Fin m := ⟨3, by omega⟩
+  let r₂ : Fin m := ⟨4, by omega⟩
+  let c₁ : Fin n := ⟨3, by omega⟩
+  let c₂ : Fin n := ⟨4, by omega⟩
+  have hB2 : ((1 : Matrix (Fin 3) (Fin 3) ℝ).submatrix ![0, 1] ![0, 1]).det ≠ 0 := by
+    rw [Matrix.det_fin_two]
+    simp [Matrix.one_apply]
+  rw [ARMInstance.satisfies_ofMatrices_iff] at hsat
+  have h11 : X r₁ c₁ = 1 := by
+    simpa [frobeniusInner_entryMatrix_map] using
+      hsat (entryMatrix m n r₁ c₁, 1) (by simp [detForcingGadgetList, r₁, c₁])
+  have hztop : ∀ p q : Fin 2, X (I₀ (![0, 1] p)) (![c₁, c₂] q) = 0 := by
+    intro p q
+    fin_cases p <;> fin_cases q
+    · simpa [frobeniusInner_entryMatrix_map] using
+        hsat (entryMatrix m n (I₀ 0) c₁, 0) (by simp [detForcingGadgetList, c₁])
+    · simpa [frobeniusInner_entryMatrix_map] using
+        hsat (entryMatrix m n (I₀ 0) c₂, 0) (by simp [detForcingGadgetList, c₂])
+    · simpa [frobeniusInner_entryMatrix_map] using
+        hsat (entryMatrix m n (I₀ 1) c₁, 0) (by simp [detForcingGadgetList, c₁])
+    · simpa [frobeniusInner_entryMatrix_map] using
+        hsat (entryMatrix m n (I₀ 1) c₂, 0) (by simp [detForcingGadgetList, c₂])
+  have hzbot : ∀ p q : Fin 2, X (![r₁, r₂] p) (J₀ (![0, 1] q)) = 0 := by
+    intro p q
+    fin_cases p <;> fin_cases q
+    · simpa [frobeniusInner_entryMatrix_map] using
+        hsat (entryMatrix m n r₁ (J₀ 0), 0) (by simp [detForcingGadgetList, r₁])
+    · simpa [frobeniusInner_entryMatrix_map] using
+        hsat (entryMatrix m n r₁ (J₀ 1), 0) (by simp [detForcingGadgetList, r₁])
+    · simpa [frobeniusInner_entryMatrix_map] using
+        hsat (entryMatrix m n r₂ (J₀ 0), 0) (by simp [detForcingGadgetList, r₂])
+    · simpa [frobeniusInner_entryMatrix_map] using
+        hsat (entryMatrix m n r₂ (J₀ 1), 0) (by simp [detForcingGadgetList, r₂])
+  exact det_forcing_soundness hrank hpin hB2 hztop hzbot h11
+
+private theorem detForcingGadgetList_complete {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n)
+    (I₀ : Fin 3 ↪ Fin m) (J₀ : Fin 3 ↪ Fin n)
+    (hI₀v : ∀ t : Fin 3, (I₀ t).1 = t.1) (hJ₀v : ∀ t : Fin 3, (J₀ t).1 = t.1)
+    {a b c : ℝ} (hmul : c = a * b) :
+    ∃ X : Matrix (Fin m) (Fin n) ℝ,
+      X.submatrix I₀ J₀ = 1 ∧
+      (ARMInstance.ofMatrices (detForcingGadgetList m n hm hn I₀ J₀)).Satisfies X ∧
+      X.rank ≤ 3 ∧
+      X ⟨3, by omega⟩ ⟨4, by omega⟩ = a ∧
+      X ⟨4, by omega⟩ ⟨3, by omega⟩ = b ∧
+      X ⟨4, by omega⟩ ⟨4, by omega⟩ = c := by
+  let r₁ : Fin m := ⟨3, by omega⟩
+  let r₂ : Fin m := ⟨4, by omega⟩
+  let c₁ : Fin n := ⟨3, by omega⟩
+  let c₂ : Fin n := ⟨4, by omega⟩
+  have hB2 : ((1 : Matrix (Fin 3) (Fin 3) ℝ).submatrix ![0, 1] ![0, 1]).det ≠ 0 := by
+    rw [Matrix.det_fin_two]
+    simp [Matrix.one_apply]
+  have hrI : r₁ ∉ Set.range I₀ ∧ r₂ ∉ Set.range I₀ := by
+    refine ⟨?_, ?_⟩ <;> rintro ⟨t, ht⟩
+    · have hval := congrArg Fin.val ht; rw [hI₀v] at hval; change t.1 = 3 at hval; omega
+    · have hval := congrArg Fin.val ht; rw [hI₀v] at hval; change t.1 = 4 at hval; omega
+  have hcJ : c₁ ∉ Set.range J₀ ∧ c₂ ∉ Set.range J₀ := by
+    refine ⟨?_, ?_⟩ <;> rintro ⟨t, ht⟩
+    · have hval := congrArg Fin.val ht; rw [hJ₀v] at hval; change t.1 = 3 at hval; omega
+    · have hval := congrArg Fin.val ht; rw [hJ₀v] at hval; change t.1 = 4 at hval; omega
+  obtain ⟨U, V, hU, hV, hztop, hzbot, h11, h12, h21, h22⟩ :=
+    det_forcing_completeness_canonical_gauge I₀ J₀ 1 0 1 0 1 (by decide) hB2
+      r₁ r₂ c₁ c₂ (by simp [r₁, r₂, Fin.ext_iff]) (by simp [c₁, c₂, Fin.ext_iff]) hrI hcJ a b c
+      hmul
+  refine ⟨U * V, ?_, ?_, ?_, h12, h21, h22⟩
+  · ext i j
+    have hsub : (U * V).submatrix I₀ J₀ = U.submatrix I₀ id * V.submatrix id J₀ := by
+      ext x y; simp [Matrix.submatrix_apply, Matrix.mul_apply]
+    rw [hsub, hU, hV, Matrix.one_mul]
+  · rw [ARMInstance.satisfies_ofMatrices_iff]
+    intro p hp
+    simp only [detForcingGadgetList, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · simpa [frobeniusInner_entryMatrix_map] using h11
+    · simpa [frobeniusInner_entryMatrix_map] using hztop 0 0
+    · simpa [frobeniusInner_entryMatrix_map] using hztop 0 1
+    · simpa [frobeniusInner_entryMatrix_map] using hztop 1 0
+    · simpa [frobeniusInner_entryMatrix_map] using hztop 1 1
+    · simpa [frobeniusInner_entryMatrix_map] using hzbot 0 0
+    · simpa [frobeniusInner_entryMatrix_map] using hzbot 0 1
+    · simpa [frobeniusInner_entryMatrix_map] using hzbot 1 0
+    · simpa [frobeniusInner_entryMatrix_map] using hzbot 1 1
+  · exact (rank_factorization_equiv (U * V) 3).mpr ⟨U, V, rfl⟩
+
 /-- **Lemma `lem:det_forcing`** (full statement: Soundness + Completeness) for the standard
 canonical gauge `B = I₃` on `I₀ = J₀ = {0, 1, 2}`: there exists a constant-size system of 9
 affine constraints with `{0, 1}` coefficients on `X ∈ ℝ^{m × n}` (`5 ≤ m, n`) enforcing `c = a * b`
@@ -666,82 +803,10 @@ theorem det_forcing {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n) :
           X.rank ≤ 3 ∧
           X r₁ c₂ = a ∧ X r₂ c₁ = b ∧ X r₂ c₂ = c) := by
   intro I₀ J₀ r₁ r₂ c₁ c₂
-  let cs : List (Matrix (Fin m) (Fin n) ℚ × ℚ) :=
-    [ (entryMatrix m n r₁ c₁, 1),
-      (entryMatrix m n (I₀ 0) c₁, 0), (entryMatrix m n (I₀ 0) c₂, 0),
-      (entryMatrix m n (I₀ 1) c₁, 0), (entryMatrix m n (I₀ 1) c₂, 0),
-      (entryMatrix m n r₁ (J₀ 0), 0), (entryMatrix m n r₁ (J₀ 1), 0),
-      (entryMatrix m n r₂ (J₀ 0), 0), (entryMatrix m n r₂ (J₀ 1), 0) ]
-  have hB2 : ((1 : Matrix (Fin 3) (Fin 3) ℝ).submatrix ![0, 1] ![0, 1]).det ≠ 0 := by
-    rw [Matrix.det_fin_two]
-    simp [Matrix.one_apply]
-  refine ⟨cs, rfl, ?_, ?_, ?_⟩
-  · intro p hp i j
-    simp only [cs, List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-      · simp only [entryMatrix_apply, Set.mem_insert_iff, Set.mem_singleton_iff]
-        split_ifs <;> simp
-  · intro X hpin hsat hrank
-    rw [ARMInstance.satisfies_ofMatrices_iff] at hsat
-    have h11 : X r₁ c₁ = 1 := by
-      simpa [frobeniusInner_entryMatrix_map] using hsat (entryMatrix m n r₁ c₁, 1) (by simp [cs])
-    have hztop : ∀ p q : Fin 2, X (I₀ (![0, 1] p)) (![c₁, c₂] q) = 0 := by
-      intro p q
-      fin_cases p <;> fin_cases q
-      · simpa [frobeniusInner_entryMatrix_map] using
-          hsat (entryMatrix m n (I₀ 0) c₁, 0) (by simp [cs])
-      · simpa [frobeniusInner_entryMatrix_map] using
-          hsat (entryMatrix m n (I₀ 0) c₂, 0) (by simp [cs])
-      · simpa [frobeniusInner_entryMatrix_map] using
-          hsat (entryMatrix m n (I₀ 1) c₁, 0) (by simp [cs])
-      · simpa [frobeniusInner_entryMatrix_map] using
-          hsat (entryMatrix m n (I₀ 1) c₂, 0) (by simp [cs])
-    have hzbot : ∀ p q : Fin 2, X (![r₁, r₂] p) (J₀ (![0, 1] q)) = 0 := by
-      intro p q
-      fin_cases p <;> fin_cases q
-      · simpa [frobeniusInner_entryMatrix_map] using
-          hsat (entryMatrix m n r₁ (J₀ 0), 0) (by simp [cs])
-      · simpa [frobeniusInner_entryMatrix_map] using
-          hsat (entryMatrix m n r₁ (J₀ 1), 0) (by simp [cs])
-      · simpa [frobeniusInner_entryMatrix_map] using
-          hsat (entryMatrix m n r₂ (J₀ 0), 0) (by simp [cs])
-      · simpa [frobeniusInner_entryMatrix_map] using
-          hsat (entryMatrix m n r₂ (J₀ 1), 0) (by simp [cs])
-    exact det_forcing_soundness hrank hpin hB2 hztop hzbot h11
-  · intro a b c hmul
-    have hI₀v : ∀ t : Fin 3, (I₀ t).1 = t.1 := fun _ ↦ rfl
-    have hJ₀v : ∀ t : Fin 3, (J₀ t).1 = t.1 := fun _ ↦ rfl
-    have hrI : r₁ ∉ Set.range I₀ ∧ r₂ ∉ Set.range I₀ := by
-      refine ⟨?_, ?_⟩ <;> rintro ⟨t, ht⟩
-      · have hval := congrArg Fin.val ht; rw [hI₀v] at hval; change t.1 = 3 at hval; omega
-      · have hval := congrArg Fin.val ht; rw [hI₀v] at hval; change t.1 = 4 at hval; omega
-    have hcJ : c₁ ∉ Set.range J₀ ∧ c₂ ∉ Set.range J₀ := by
-      refine ⟨?_, ?_⟩ <;> rintro ⟨t, ht⟩
-      · have hval := congrArg Fin.val ht; rw [hJ₀v] at hval; change t.1 = 3 at hval; omega
-      · have hval := congrArg Fin.val ht; rw [hJ₀v] at hval; change t.1 = 4 at hval; omega
-    obtain ⟨U, V, hU, hV, hztop, hzbot, h11, h12, h21, h22⟩ :=
-      det_forcing_completeness_canonical_gauge I₀ J₀ 1 0 1 0 1 (by decide) hB2
-        r₁ r₂ c₁ c₂ (by simp [r₁, r₂, Fin.ext_iff]) (by simp [c₁, c₂, Fin.ext_iff]) hrI hcJ a b c
-        hmul
-    refine ⟨U * V, ?_, ?_, ?_, h12, h21, h22⟩
-    · ext i j
-      have hsub : (U * V).submatrix I₀ J₀ = U.submatrix I₀ id * V.submatrix id J₀ := by
-        ext x y; simp [Matrix.submatrix_apply, Matrix.mul_apply]
-      rw [hsub, hU, hV, Matrix.one_mul]
-    · rw [ARMInstance.satisfies_ofMatrices_iff]
-      intro p hp
-      simp only [cs, List.mem_cons, List.not_mem_nil, or_false] at hp
-      rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      · simpa [frobeniusInner_entryMatrix_map] using h11
-      · simpa [frobeniusInner_entryMatrix_map] using hztop 0 0
-      · simpa [frobeniusInner_entryMatrix_map] using hztop 0 1
-      · simpa [frobeniusInner_entryMatrix_map] using hztop 1 0
-      · simpa [frobeniusInner_entryMatrix_map] using hztop 1 1
-      · simpa [frobeniusInner_entryMatrix_map] using hzbot 0 0
-      · simpa [frobeniusInner_entryMatrix_map] using hzbot 0 1
-      · simpa [frobeniusInner_entryMatrix_map] using hzbot 1 0
-      · simpa [frobeniusInner_entryMatrix_map] using hzbot 1 1
-    · exact (rank_factorization_equiv (U * V) 3).mpr ⟨U, V, rfl⟩
+  obtain ⟨hlen, hcoeff, _⟩ := detForcingGadgetList_props hm hn I₀ J₀
+  exact ⟨detForcingGadgetList m n hm hn I₀ J₀, hlen, hcoeff,
+    fun X hpin hsat hrank ↦ detForcingGadgetList_sound hm hn I₀ J₀ hpin hsat hrank,
+    fun a b c hmul ↦ detForcingGadgetList_complete hm hn I₀ J₀ (fun _ ↦ rfl) (fun _ ↦ rfl) hmul⟩
 
 /-- **Lemma `lem:no_spurious`** (Section 5.6): under the gauge-fixing and determinant-forcing
 constraints, there is no feasible matrix `X` with `rank(X) ≤ 3` and `c ≠ a * b`. -/
@@ -758,20 +823,89 @@ theorem no_spurious {m n : ℕ} {X : Matrix (Fin m) (Fin n) ℝ}
   exact hneq (det_forcing_soundness hrank hpin hB2 hzero_top hzero_bot h11)
 
 /-- **Lemma `lem:primitive_complexity`** (Section 5.7): each determinant-forcing gadget uses
-constant auxiliary rows and columns (2 each), 9 affine constraints with coefficients in `{0, 1}`
-(1 fixing `X r₁ c₁ = 1` plus 8 off-diagonal zeros), and 3 designated-entry carriers. -/
+constant auxiliary rows and columns (2 each, disjoint from the gauge indices), 9 affine
+constraints with coefficients in `{0, 1}` supported on those auxiliary and gauge indices
+(1 fixing `X r₁ c₁ = 1` plus 8 off-diagonal zeros), and enforces `c = a * b` under `rank(X) ≤ 3`
+with 3 designated-entry carriers `(r₁, c₂), (r₂, c₁), (r₂, c₂)`. -/
 theorem primitive_complexity {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n) :
-    ∃ (auxRows auxCols numConstraints : ℕ),
-      auxRows = 2 ∧ auxCols = 2 ∧ numConstraints = 9 ∧
+    let I₀ : Fin 3 ↪ Fin m :=
+      ⟨fun i ↦ ⟨i.1, by omega⟩, fun _ _ h ↦ Fin.ext (by simpa using congrArg Fin.val h)⟩
+    let J₀ : Fin 3 ↪ Fin n :=
+      ⟨fun j ↦ ⟨j.1, by omega⟩, fun _ _ h ↦ Fin.ext (by simpa using congrArg Fin.val h)⟩
+    let r₁ : Fin m := ⟨3, by omega⟩
+    let r₂ : Fin m := ⟨4, by omega⟩
+    let c₁ : Fin n := ⟨3, by omega⟩
+    let c₂ : Fin n := ⟨4, by omega⟩
+    ∃ (auxRows : Finset (Fin m)) (auxCols : Finset (Fin n)) (numConstraints : ℕ),
+      auxRows.card = 2 ∧ auxCols.card = 2 ∧
+      Disjoint auxRows (Finset.univ.image I₀) ∧
+      Disjoint auxCols (Finset.univ.image J₀) ∧
+      numConstraints = 9 ∧
       ∃ (cs : List (Matrix (Fin m) (Fin n) ℚ × ℚ)),
         cs.length = numConstraints ∧
-        ∀ p ∈ cs, ∀ i j, p.1 i j ∈ ({0, 1} : Set ℚ) := by
-  obtain ⟨cs, hlen, hcoeff, _, _⟩ := det_forcing hm hn
-  exact ⟨2, 2, 9, rfl, rfl, rfl, cs, hlen, hcoeff⟩
+        (∀ p ∈ cs, ∀ i j, p.1 i j ∈ ({0, 1} : Set ℚ)) ∧
+        (∀ p ∈ cs, ∀ i j, p.1 i j ≠ 0 →
+          (i ∈ auxRows ∨ i ∈ Finset.univ.image I₀) ∧
+          (j ∈ auxCols ∨ j ∈ Finset.univ.image J₀)) ∧
+        (∀ X : Matrix (Fin m) (Fin n) ℝ,
+          X.submatrix I₀ J₀ = 1 →
+          (ARMInstance.ofMatrices cs).Satisfies X →
+          X.rank ≤ 3 →
+          X r₂ c₂ = X r₁ c₂ * X r₂ c₁) ∧
+        (∀ (a b c : ℝ), c = a * b →
+          ∃ X : Matrix (Fin m) (Fin n) ℝ,
+            X.submatrix I₀ J₀ = 1 ∧
+            (ARMInstance.ofMatrices cs).Satisfies X ∧
+            X.rank ≤ 3 ∧
+            X r₁ c₂ = a ∧ X r₂ c₁ = b ∧ X r₂ c₂ = c) := by
+  intro I₀ J₀ r₁ r₂ c₁ c₂
+  obtain ⟨hlen, hcoeff, hsupp⟩ := detForcingGadgetList_props hm hn I₀ J₀
+  have hrow_ne : r₁ ≠ r₂ := by
+    intro h
+    have hv := congrArg Fin.val h
+    change (3 : ℕ) = 4 at hv
+    omega
+  have hcol_ne : c₁ ≠ c₂ := by
+    intro h
+    have hv := congrArg Fin.val h
+    change (3 : ℕ) = 4 at hv
+    omega
+  have hdisj_rows : Disjoint ({r₁, r₂} : Finset (Fin m)) (Finset.univ.image I₀) := by
+    rw [Finset.disjoint_left]
+    intro x hx hxI
+    rcases Finset.mem_insert.mp hx with rfl | hx2
+    · obtain ⟨t, _, ht⟩ := Finset.mem_image.mp hxI
+      have hv := congrArg Fin.val ht
+      change t.1 = 3 at hv
+      omega
+    · rw [Finset.mem_singleton] at hx2
+      subst hx2
+      obtain ⟨t, _, ht⟩ := Finset.mem_image.mp hxI
+      have hv := congrArg Fin.val ht
+      change t.1 = 4 at hv
+      omega
+  have hdisj_cols : Disjoint ({c₁, c₂} : Finset (Fin n)) (Finset.univ.image J₀) := by
+    rw [Finset.disjoint_left]
+    intro x hx hxJ
+    rcases Finset.mem_insert.mp hx with rfl | hx2
+    · obtain ⟨t, _, ht⟩ := Finset.mem_image.mp hxJ
+      have hv := congrArg Fin.val ht
+      change t.1 = 3 at hv
+      omega
+    · rw [Finset.mem_singleton] at hx2
+      subst hx2
+      obtain ⟨t, _, ht⟩ := Finset.mem_image.mp hxJ
+      have hv := congrArg Fin.val ht
+      change t.1 = 4 at hv
+      omega
+  exact ⟨{r₁, r₂}, {c₁, c₂}, 9, Finset.card_pair hrow_ne, Finset.card_pair hcol_ne,
+    hdisj_rows, hdisj_cols, rfl, detForcingGadgetList m n hm hn I₀ J₀, hlen, hcoeff, hsupp,
+    fun X hpin hsat hrank ↦ detForcingGadgetList_sound hm hn I₀ J₀ hpin hsat hrank,
+    fun a b c hmul ↦ detForcingGadgetList_complete hm hn I₀ J₀ (fun _ ↦ rfl) (fun _ ↦ rfl) hmul⟩
 
-/-! ### Arithmetic Gate Gadgets (Section 5: `lem:const_copy` through `thm:gate_complete`) -/
+/-! ### Arithmetic Gate Gadgets (Section 6: `lem:const_copy` through `thm:gate_complete`) -/
 
-/-- **Lemma `lem:const_copy`** (Section 5.1): constant and copy affine constraints enforce
+/-- **Lemma `lem:const_copy`** (Section 6.1): constant and copy affine constraints enforce
 `x = c` and `x = y` independently of any rank bound. -/
 theorem const_copy_correct {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
     (rₓ rᵧ : Fin m) (cₓ cᵧ : Fin n) (c : ℚ) :
@@ -781,7 +915,7 @@ theorem const_copy_correct {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ)
   rw [frobeniusInner_entryMatrixReal, frobeniusInner_entryDiffMatrix, sub_eq_zero]
   exact ⟨Iff.rfl, Iff.rfl⟩
 
-/-- **Lemma `lem:add`** (Section 5.2): a single affine constraint enforces `z = x + y`
+/-- **Lemma `lem:add`** (Section 6.2): a single affine constraint enforces `z = x + y`
 independently of the rank bound. -/
 theorem add_gadget {m n : ℕ} (rₓ rᵧ r_z : Fin m) (cₓ cᵧ c_z : Fin n) :
     ∃ A : Matrix (Fin m) (Fin n) ℚ,
@@ -801,7 +935,7 @@ theorem add_gadget {m n : ℕ} (rₓ rᵧ r_z : Fin m) (cₓ cᵧ c_z : Fin n) :
     frobeniusInner_entryMatrixReal]
   constructor <;> intro h <;> linarith
 
-/-- **Lemma `lem:neg`** (Section 5.2): a single affine constraint enforces `z = -x`
+/-- **Lemma `lem:neg`** (Section 6.2): a single affine constraint enforces `z = -x`
 independently of the rank bound. -/
 theorem neg_gadget {m n : ℕ} (rₓ r_z : Fin m) (cₓ c_z : Fin n) :
     ∃ A : Matrix (Fin m) (Fin n) ℚ,
@@ -818,7 +952,7 @@ theorem neg_gadget {m n : ℕ} (rₓ r_z : Fin m) (cₓ c_z : Fin n) :
     frobeniusInner_entryMatrixReal]
   constructor <;> intro h <;> linarith
 
-/-- **Lemma `lem:mul`** (Section 5.3): a constant-size affine system enforces `z = x * y` under
+/-- **Lemma `lem:mul`** (Section 6.3): a constant-size affine system enforces `z = x * y` under
 `rank(X) ≤ 3` (soundness and completeness). -/
 theorem mul_gadget {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n) :
     ∃ (cs : List (Matrix (Fin m) (Fin n) ℚ × ℚ)),
@@ -841,7 +975,7 @@ theorem mul_gadget {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n) :
   obtain ⟨cs, hlen, _, hsound, hcomp⟩ := det_forcing hm hn
   exact ⟨cs, hlen, hsound, hcomp⟩
 
-/-- **Lemma `lem:inv`** (Section 5.4): enforcing `x * y = 1` via the multiplication gadget and a
+/-- **Lemma `lem:inv`** (Section 6.4): enforcing `x * y = 1` via the multiplication gadget and a
 constant constraint forces `x ≠ 0` and `y = x⁻¹`. -/
 theorem inv_gadget {x y : ℝ} (h : x * y = 1) : x ≠ 0 ∧ y = x⁻¹ := by
   have hx : x ≠ 0 := by
@@ -851,7 +985,7 @@ theorem inv_gadget {x y : ℝ} (h : x * y = 1) : x ≠ 0 ∧ y = x⁻¹ := by
   refine ⟨hx, ?_⟩
   exact eq_inv_of_mul_eq_one_left (by rwa [mul_comm])
 
-/-- **Lemma `lem:nonneg`** (Section 5.5): `x ≥ 0` over `ℝ` iff `∃ s : ℝ, x = s ^ 2`. -/
+/-- **Lemma `lem:nonneg`** (Section 6.5): `x ≥ 0` over `ℝ` iff `∃ s : ℝ, x = s ^ 2`. -/
 theorem nonneg_iff_exists_sq (x : ℝ) : 0 ≤ x ↔ ∃ s : ℝ, x = s ^ 2 := by
   constructor
   · intro hx
@@ -859,7 +993,7 @@ theorem nonneg_iff_exists_sq (x : ℝ) : 0 ≤ x ↔ ∃ s : ℝ, x = s ^ 2 := b
   · rintro ⟨s, rfl⟩
     exact sq_nonneg s
 
-/-- **Lemma `lem:pos`** (Section 5.5): `x > 0` over `ℝ` iff `∃ s t : ℝ, x = s ^ 2 ∧ s * t = 1`. -/
+/-- **Lemma `lem:pos`** (Section 6.5): `x > 0` over `ℝ` iff `∃ s t : ℝ, x = s ^ 2 ∧ s * t = 1`. -/
 theorem pos_iff_exists_sq_inv (x : ℝ) : 0 < x ↔ ∃ s t : ℝ, x = s ^ 2 ∧ s * t = 1 := by
   constructor
   · intro hx
@@ -869,7 +1003,7 @@ theorem pos_iff_exists_sq_inv (x : ℝ) : 0 < x ↔ ∃ s t : ℝ, x = s ^ 2 ∧
     have hs : s ≠ 0 := (inv_gadget hst).1
     exact sq_pos_of_ne_zero hs
 
-/-- **Theorem `thm:gate_complete`** (Section 5.6): every primitive arithmetic relation
+/-- **Theorem `thm:gate_complete`** (Section 6.6): every primitive arithmetic relation
 (constant, copy, addition, negation, multiplication, inversion, nonnegativity, strict positivity)
 is enforced by `O(1)` affine constraints under `rank(X) ≤ 3` (with `5 ≤ m, n`). -/
 theorem gate_complete {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n) :

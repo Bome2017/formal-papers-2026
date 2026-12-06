@@ -15,8 +15,8 @@ public import Mathlib.Algebra.Field.ZMod
 /-!
 # Characteristic-Two MUBs from $\mathbb{Z}_4$-Valued Bent Functions
 
-Formalization of the first half of Section 3 (*Characteristic $2$*, ,
-Theorem ) of William M. Kantor's preprint *"MUBs from bent functions"*
+Formalization of the first half of Section 3 (*Characteristic $2$*,
+Theorem 3.1) of William M. Kantor's preprint *"MUBs from bent functions"*
 (`arXiv:2605.17594v1`), proved under standard Lean axioms.
 
 For $V = \mathbb{Z}_2^n$ and $N = 2^n$ ($n \ge 1$), a function $B : V \to \mathbb{Z}_4$ is *bent*
@@ -45,16 +45,16 @@ $e_{a,B} = \sum_{v \in V} (-1)^{a \cdot v} i^{B(v)} e_v$.
 
 ## Source correspondence
 
-- `MUBs_from_bent_functions,.tex`, Section 3 (`Characteristic 2`,
-  ):
+- `MUBs_from_bent_functions,.tex`, Section 3 (`Characteristic 2`):
   - Bent & mubent definitions (lines 589–605): `bentDiffCount`, `IsCharTwoBent`,
     `IsCharTwoMubentSet`, `charTwoMUBInf`, `charTwoBentVec`, `charTwoBentBasis`,
     `charTwoMUBCollection`.
-  - Theorem  (lines 607–656): `char_2_bent`.
+  - Theorem 3.1 (lines 607–656): `char_2_bent`.
 
 ## Formalization Notes
 
-None.
+- Positive dimension (`hn : 1 ≤ n`, so $N = 2^n \ge 2$) is assumed explicitly in `char_2_bent`
+  (implicitly assumed in the preprint so that distinct MUBs do not collapse in $\mathbb{C}^1$).
 -/
 
 public section
@@ -66,6 +66,7 @@ namespace Papers.arxiv_2605_17594
 section BentAndMubentDefs
 
 /-- Count of vectors $v \in \mathbb{Z}_2^n$ with $B(v + u) - B(v) = k$ in $\mathbb{Z}_4$. -/
+@[nolint defsWithUnderscore]
 def bentDiffCount (n : ℕ) (B : (Fin n → ZMod 2) → ZMod 4)
     (u : Fin n → ZMod 2) (k : ZMod 4) : ℕ :=
   (Finset.univ.filter fun v : Fin n → ZMod 2 ↦ B (v + u) - B v = k).card
@@ -102,6 +103,7 @@ lemma sum_map_diff_eq_sum_bentDiffCount {α : Type*} [AddCommMonoid α]
 /-- A function $B : \mathbb{Z}_2^n \to \mathbb{Z}_4$ is *bent* if for every $u \ne 0$, the
 differences $B(v + u) - B(v)$ take values $0$ and $2$ equally often and values $1$ and $3$
 equally often. -/
+@[nolint defsWithUnderscore]
 def IsCharTwoBent (n : ℕ) (B : (Fin n → ZMod 2) → ZMod 4) : Prop :=
   ∀ u : Fin n → ZMod 2, u ≠ 0 →
     bentDiffCount n B u 0 = bentDiffCount n B u 2 ∧
@@ -186,6 +188,7 @@ lemma IsCharTwoBent.sum_I_pow_diff_eq_zero {n : ℕ} {B : (Fin n → ZMod 2) →
 
 /-- A set $\beth$ of functions $\mathbb{Z}_2^n \to \mathbb{Z}_4$ is a *mubent set* if
 $|\beth| = |\mathbb{Z}_2^n|$ and $B_1 - B_2$ is bent for all distinct $B_1, B_2 \in \beth$. -/
+@[nolint defsWithUnderscore]
 def IsCharTwoMubentSet (n : ℕ) (beth : Set ((Fin n → ZMod 2) → ZMod 4)) : Prop :=
   beth.ncard = Fintype.card (Fin n → ZMod 2) ∧
     beth.Pairwise (fun B₁ B₂ ↦ IsCharTwoBent n (B₁ - B₂))
@@ -300,6 +303,7 @@ private lemma sum_neg_one_pow_dotProduct {n : ℕ} (d : Fin n → ZMod 2) :
 
 /-- The standard computational orthonormal basis $\mathfrak{M}_\infty = \{ e_a \mid a \in V \}$
 in `EuclideanSpace ℂ (Fin n → ZMod 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def charTwoMUBInf (n : ℕ) : Set (EuclideanSpace ℂ (Fin n → ZMod 2)) :=
   Set.range (fun a : Fin n → ZMod 2 ↦ EuclideanSpace.single a (1 : ℂ))
 
@@ -311,6 +315,7 @@ lemma charTwoMUBInf_def (n : ℕ) :
 /-- The unnormalized bent basis vector
 $e_{a,B} = \sum_{v \in \mathbb{Z}_2^n} (-1)^{a \cdot v} i^{B(v)} e_v$ in
 `EuclideanSpace ℂ (Fin n → ZMod 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def charTwoBentVec (n : ℕ) (a : Fin n → ZMod 2)
     (B : (Fin n → ZMod 2) → ZMod 4) : EuclideanSpace ℂ (Fin n → ZMod 2) :=
   ∑ v : Fin n → ZMod 2,
@@ -341,6 +346,7 @@ lemma charTwoBentVec_apply (n : ℕ) (a : Fin n → ZMod 2) (B : (Fin n → ZMod
 
 /-- The orthonormal basis $\mathfrak{M}_B = \{ \frac{1}{\sqrt{2^n}} e_{a,B} \mid a \in V \}$
 associated with a function $B : \mathbb{Z}_2^n \to \mathbb{Z}_4$. -/
+@[nolint defsWithUnderscore]
 noncomputable def charTwoBentBasis (n : ℕ) (B : (Fin n → ZMod 2) → ZMod 4) :
     Set (EuclideanSpace ℂ (Fin n → ZMod 2)) :=
   Set.range (fun a : Fin n → ZMod 2 ↦
@@ -356,6 +362,7 @@ lemma charTwoBentBasis_def (n : ℕ) (B : (Fin n → ZMod 2) → ZMod 4) :
 /-- The complete MUB collection
 $\{ \mathfrak{M}_\infty \} \cup \{ \mathfrak{M}_B \mid B \in \beth \}$
 attached to a set $\beth$ of functions $\mathbb{Z}_2^n \to \mathbb{Z}_4$. -/
+@[nolint defsWithUnderscore]
 noncomputable def charTwoMUBCollection (n : ℕ) (beth : Set ((Fin n → ZMod 2) → ZMod 4)) :
     Set (Set (EuclideanSpace ℂ (Fin n → ZMod 2))) :=
   insert (charTwoMUBInf n) (charTwoBentBasis n '' beth)

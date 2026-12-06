@@ -109,40 +109,40 @@ theorem shiftUpper_mk (n k ℓ : ℕ) (g : S.Gen) :
     (Layer.mk (S := S) k ℓ g).shiftUpper n = ⟨k + n, ℓ, g⟩ := rfl
 
 @[simp] theorem toRaw_dom (L : Layer S) : L.toRaw.dom S = L.dom := by
-  simp [toRaw, dom, Nat.add_assoc]
+  cases L; simp [toRaw, dom, Nat.add_assoc]
 
 @[simp] theorem toRaw_cod (L : Layer S) : L.toRaw.cod S = L.cod := by
-  simp [toRaw, cod, Nat.add_assoc]
+  cases L; simp [toRaw, cod, Nat.add_assoc]
 
 @[simp] theorem toTerm_dom (L : Layer S) : L.toTerm.dom = L.dom := L.toRaw_dom
 @[simp] theorem toTerm_cod (L : Layer S) : L.toTerm.cod = L.cod := L.toRaw_cod
 
 @[simp] theorem shiftUpper_dom (n : ℕ) (L : Layer S) : (L.shiftUpper n).dom = n + L.dom := by
-  simp [shiftUpper, dom]; omega
+  cases L; simp [shiftUpper, dom]; omega
 
 @[simp] theorem shiftUpper_cod (n : ℕ) (L : Layer S) : (L.shiftUpper n).cod = n + L.cod := by
-  simp [shiftUpper, cod]; omega
+  cases L; simp [shiftUpper, cod]; omega
 
 @[simp] theorem shiftUpper_height (n : ℕ) (L : Layer S) :
     (L.shiftUpper n).height = L.height + n := by
-  simp [shiftUpper, height]; omega
+  cases L; simp [shiftUpper, height]; omega
 
 @[simp] theorem shiftLower_dom (n : ℕ) (L : Layer S) : (L.shiftLower n).dom = L.dom + n := by
-  simp [shiftLower, dom]; omega
+  cases L; simp [shiftLower, dom]; omega
 
 @[simp] theorem shiftLower_cod (n : ℕ) (L : Layer S) : (L.shiftLower n).cod = L.cod + n := by
-  simp [shiftLower, cod]; omega
+  cases L; simp [shiftLower, cod]; omega
 
 @[simp] theorem shiftLower_height (n : ℕ) (L : Layer S) :
     (L.shiftLower n).height = L.height := rfl
 
 @[simp] theorem shiftUpper_shiftUpper (m n : ℕ) (L : Layer S) :
     (L.shiftUpper n).shiftUpper m = L.shiftUpper (n + m) := by
-  ext <;> simp [shiftUpper, Nat.add_assoc]
+  cases L; ext <;> simp [shiftUpper, Nat.add_assoc]
 
 @[simp] theorem shiftLower_shiftLower (m n : ℕ) (L : Layer S) :
     (L.shiftLower n).shiftLower m = L.shiftLower (n + m) := by
-  ext <;> simp [shiftLower, Nat.add_assoc]
+  cases L; ext <;> simp [shiftLower, Nat.add_assoc]
 
 @[simp] theorem shiftUpper_shiftLower (m n : ℕ) (L : Layer S) :
     (L.shiftLower n).shiftUpper m = (L.shiftUpper m).shiftLower n := rfl
@@ -224,7 +224,7 @@ def Term.IsNormalForm {S : Signature.{u}} (t : Term S) : Prop :=
 
 /-- Characterization of `Term.IsNormalForm` in terms of `RawTerm.IsNormalForm`. -/
 theorem Term.isNormalForm_iff {S : Signature.{u}} (t : Term S) :
-    t.IsNormalForm ↔ t.raw.IsNormalForm S := Iff.rfl
+    t.IsNormalForm ↔ t.raw.IsNormalForm S := by rfl
 
 /-- Every identity term `id_n` is in normal form. -/
 theorem Term.isNormalForm_id {S : Signature.{u}} (n : ℕ) :
@@ -785,7 +785,8 @@ def WellFormed : NFRep S → Prop
 
 theorem wellFormed_id (n : ℕ) : (NFRep.id (S := S) n).WellFormed := trivial
 
-theorem wellFormed_single (L : Layer S) : (NFRep.layers L []).WellFormed := trivial
+theorem wellFormed_single (L : Layer S) : (NFRep.layers L []).WellFormed := by
+  cases L; trivial
 
 /-- Normal-form sortedness of a normal-form representation. -/
 def IsSorted : NFRep S → Prop
@@ -1301,8 +1302,7 @@ def nfPar {S : Signature.{u}} (t₁ t₂ : Term S) : Term S :=
     (NFRep.par_wf_dom_cod (NFRep.ofRaw_wf_dom_cod t₁.wf).1 (NFRep.ofRaw_wf_dom_cod t₂.wf).1).1
 
 theorem nf_raw {S : Signature.{u}} (t : Term S) :
-    (nf t).raw = (NFRep.ofRaw S t.raw).toRaw := by
-  rfl
+    (nf t).raw = (NFRep.ofRaw S t.raw).toRaw := by rfl
 
 @[simp] theorem nf_dom {S : Signature.{u}} (t : Term S) : (nf t).dom = t.dom := by
   simpa [nf, Term.dom_eq_raw_dom, NFRep.toTerm, NFRep.toRaw_dom] using

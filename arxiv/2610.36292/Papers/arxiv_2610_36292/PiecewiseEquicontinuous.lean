@@ -36,33 +36,33 @@ This module formalizes the function-space infrastructure on the unit interval `[
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.36292».IsBounded`, `Papers.«arxiv-2610.36292».supNorm`: boundedness predicate
+* `Papers.arxiv_2610_36292.IsBounded`, `Papers.arxiv_2610_36292.supNorm`: boundedness predicate
   and supremum norm on `unitInterval → ℝ`.
-* `Papers.«arxiv-2610.36292».measurableSet_of_ordConnected`: measurability of order-connected
+* `Papers.arxiv_2610_36292.measurableSet_of_ordConnected`: measurability of order-connected
   subsets of `unitInterval`.
-* `Papers.«arxiv-2610.36292».continuous_indicator_Ici_of_eq_zero`,
-  `Papers.«arxiv-2610.36292».continuous_indicator_Ioi_of_eq_zero`,
-  `Papers.«arxiv-2610.36292».continuous_indicator_Iic_of_eq_zero`,
-  `Papers.«arxiv-2610.36292».continuous_indicator_Iio_of_eq_zero`: continuity of ray indicators of
+* `Papers.arxiv_2610_36292.continuous_indicator_Ici_of_eq_zero`,
+  `Papers.arxiv_2610_36292.continuous_indicator_Ioi_of_eq_zero`,
+  `Papers.arxiv_2610_36292.continuous_indicator_Iic_of_eq_zero`,
+  `Papers.arxiv_2610_36292.continuous_indicator_Iio_of_eq_zero`: continuity of ray indicators of
   continuous functions vanishing at the endpoint.
-* `Papers.«arxiv-2610.36292».IsPiecewiseConstant`: piecewise constant functions on finite partitions
+* `Papers.arxiv_2610_36292.IsPiecewiseConstant`: piecewise constant functions on finite partitions
   of `[0, 1]`, with `isPiecewiseConstant_indicator_ordConnected`,
   `IsPiecewiseConstant.exists_ray_decomp`, and `IsPiecewiseConstant.exists_mul_continuous_decomp`.
-* `Papers.«arxiv-2610.36292».IsPureJump`: countable summable ray-jump functions on `unitInterval`,
+* `Papers.arxiv_2610_36292.IsPureJump`: countable summable ray-jump functions on `unitInterval`,
   with `not_isPureJump_coe` and `not_isPiecewiseConstant_coe`.
-* `Papers.«arxiv-2610.36292».IsUniformlyEquicontinuous`,
-  `Papers.«arxiv-2610.36292».IsPiecewiseEquicontinuous`: uniform equicontinuity and piecewise
+* `Papers.arxiv_2610_36292.IsUniformlyEquicontinuous`,
+  `Papers.arxiv_2610_36292.IsPiecewiseEquicontinuous`: uniform equicontinuity and piecewise
   equicontinuous decompositions `f_n = j_n + h_n`.
-* `Papers.«arxiv-2610.36292».exists_subseq_tendstoUniformly_of_isPiecewiseEquicontinuous`:
+* `Papers.arxiv_2610_36292.exists_subseq_tendstoUniformly_of_isPiecewiseEquicontinuous`:
   extraction of a uniformly convergent subsequence with continuous limit under uniform boundedness.
-* `Papers.«arxiv-2610.36292».arzela_unbounded_counterexample`: counterexample to subsequence
+* `Papers.arxiv_2610_36292.arzela_unbounded_counterexample`: counterexample to subsequence
   convergence when uniform boundedness is omitted.
 
 ## Source correspondence
 
-* `def:mix-densityclass` in `arXiv:2610.36292` (`Mixing.tex`, lines 123–132):
+* `def:mix-densityclass` in `arXiv:2610.36292v1` (`Mixing.tex`, lines 123–132):
   `IsPureJump`, `IsUniformlyEquicontinuous`, `IsPiecewiseEquicontinuous`.
-* `thm:mix-arzela` in `arXiv:2610.36292` (`Mixing.tex`, lines 156–189):
+* `thm:mix-arzela` in `arXiv:2610.36292v1` (`Mixing.tex`, lines 156–189):
   `exists_subseq_tendstoUniformly_of_isPiecewiseEquicontinuous`.
 * Finite-jump piecewise constant infrastructure for `prop:mix-modulus` and `prop:mix-decay`
   (`Mixing.tex`, lines 274–302): `IsPiecewiseConstant`, `IsPiecewiseConstant.exists_ray_decomp`,
@@ -70,8 +70,8 @@ This module formalizes the function-space infrastructure on the unit interval `[
 
 ## Formalization notes
 
-* In `arXiv:2610.36292`, the statement of `thm:mix-arzela` (`Mixing.tex`, lines 156–159) omits the
-  hypothesis that the family `{f_n}` is uniformly bounded, although the proof explicitly invokes
+* In `arXiv:2610.36292v1`, the statement of `thm:mix-arzela` (`Mixing.tex`, lines 156–159) omits
+  the hypothesis that the family `{f_n}` is uniformly bounded, although the proof explicitly invokes
   uniform boundedness at `Mixing.tex`, line 167 ("Since the $f_n$ are uniformly bounded...").
   `arzela_unbounded_counterexample` exhibits a piecewise equicontinuous family with genuine jump
   discontinuities at `1/2` of vanishing total variation that admits no uniformly (or even pointwise
@@ -90,6 +90,7 @@ namespace Papers.arxiv_2610_36292
 
 /-- A real-valued function on `unitInterval` is bounded if its absolute value is uniformly bounded
 above. -/
+@[nolint defsWithUnderscore]
 def IsBounded (f : unitInterval → ℝ) : Prop :=
   ∃ B : ℝ, ∀ x : unitInterval, |f x| ≤ B
 
@@ -147,6 +148,7 @@ theorem IsBounded.mul {f g : unitInterval → ℝ} (hf : IsBounded f) (hg : IsBo
 
 /-- The supremum norm on `unitInterval → ℝ`, defined as the supremum of `|f x|` over
 `x : unitInterval`. Guarded lemmas require `IsBounded f`. -/
+@[nolint defsWithUnderscore]
 noncomputable def supNorm (f : unitInterval → ℝ) : ℝ :=
   sSup (Set.range fun x : unitInterval ↦ |f x|)
 
@@ -302,6 +304,7 @@ theorem measurableSet_of_ordConnected {A : Set unitInterval} (hA : A.OrdConnecte
 /-- A function `j : unitInterval → ℝ` is piecewise constant with finitely many jumps if there is a
 strictly increasing partition `0 = t 0 < t 1 < ⋯ < t m = 1` such that `j` is constant on every open
 subinterval `(t r, t (r + 1))`. -/
+@[nolint defsWithUnderscore]
 def IsPiecewiseConstant (j : unitInterval → ℝ) : Prop :=
   ∃ (m : ℕ) (_ : 0 < m) (t : Fin (m + 1) → ℝ),
     t 0 = 0 ∧ t (Fin.last m) = 1 ∧ StrictMono t ∧
@@ -902,6 +905,7 @@ theorem IsPiecewiseConstant.exists_mul_continuous_decomp {j : unitInterval → �
 /-- A function `j : unitInterval → ℝ` is a pure jump function if it can be represented as a
 constant plus an absolutely summable countable series of closed and open upper ray jumps on
 `unitInterval`. -/
+@[nolint defsWithUnderscore]
 def IsPureJump (j : unitInterval → ℝ) : Prop :=
   ∃ (c₀ : ℝ) (α β : ℕ → ℝ) (c : ℕ → unitInterval),
     Summable (fun k ↦ |α k|) ∧ Summable (fun k ↦ |β k|) ∧
@@ -1243,6 +1247,7 @@ theorem not_isPiecewiseConstant_coe :
 
 /-- A sequence of functions `h : ℕ → unitInterval → ℝ` is uniformly equicontinuous if all members
 share a common global `ε`-`δ` modulus of continuity on `unitInterval`. -/
+@[nolint defsWithUnderscore]
 def IsUniformlyEquicontinuous (h : ℕ → unitInterval → ℝ) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ (n : ℕ) (x y : unitInterval), |(y : ℝ) - (x : ℝ)| < δ → |h n y - h n x| < ε
 
@@ -1275,6 +1280,7 @@ theorem IsUniformlyEquicontinuous.continuous {h : ℕ → unitInterval → ℝ}
 /-- A family of functions `f : ℕ → unitInterval → ℝ` with decomposition `f_n = j_n + h_n` is
 piecewise equicontinuous if each `j_n` is a pure jump function of bounded variation with total
 variation tending to `0` as `n → ∞`, and `h` is uniformly equicontinuous. -/
+@[nolint defsWithUnderscore]
 def IsPiecewiseEquicontinuous (f j h : ℕ → unitInterval → ℝ) : Prop :=
   (∀ n, f n = j n + h n) ∧
     (∀ n, IsPureJump (j n) ∧ BoundedVariationOn (j n) Set.univ) ∧
@@ -1403,16 +1409,19 @@ private noncomputable def halfPoint : unitInterval := ⟨1 / 2, by norm_num⟩
 
 /-- Explicit pure-jump sequence for the unbounded counterexample: a jump of amplitude `(n + 1)⁻¹`
 at `1 / 2 ∈ unitInterval`. -/
+@[nolint defsWithUnderscore]
 noncomputable def unboundedJumpSeq (n : ℕ) (x : unitInterval) : ℝ :=
   ((n : ℝ) + 1)⁻¹ * (Set.Ici halfPoint).indicator 1 x
 
 /-- Explicit uniformly equicontinuous sequence of constant functions `x ↦ (n : ℝ)` for the
 unbounded counterexample. -/
+@[nolint defsWithUnderscore]
 def unboundedContSeq (n : ℕ) (_ : unitInterval) : ℝ :=
   (n : ℝ)
 
 /-- Explicit unbounded piecewise equicontinuous sequence `f_n = j_n + h_n` with genuine jump
 discontinuities at `1 / 2` and vanishing jump variation. -/
+@[nolint defsWithUnderscore]
 noncomputable def unboundedPiecewiseSeq : ℕ → unitInterval → ℝ :=
   unboundedJumpSeq + unboundedContSeq
 

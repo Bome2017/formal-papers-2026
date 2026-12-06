@@ -18,10 +18,13 @@ public import Papers.arxiv_2609_38975.ProofSearch
 Formalization of the countermodel construction and semantic completeness of the labelled sequent
 calculi $\mathrm{NCL}_{\mathbf{G}}$ over generalized path condition frame classes
 `gpcFrameClass G`:
-- Proof-search tree dichotomy `proofSearchTree_provable_or_nonAxiomBranch`: every proof-search tree
-  for `σ` either yields a proof of `σ` or contains a non-axiom branch.
-- Canonical countermodel construction `proofSearchTree_provable_or_falsifiable`: any non-axiom fair
-  branch yields a Kripke countermodel in `gpcFrameClass G` falsifying the root sequent `σ`.
+- Proof-search tree dichotomy `proofSearchTree_isProof_or_nonAxiomBranch` (and corollary
+  `proofSearchTree_provable_or_nonAxiomBranch`): every proof-search tree `T` for `σ` is either
+  itself a finite $\mathrm{NCL}_{\mathbf{G}}$-proof of `σ` (`T.IsProof`) or contains a non-axiom
+  branch.
+- Canonical countermodel construction `proofSearchTree_isProof_or_falsifiable` (and corollary
+  `proofSearchTree_provable_or_falsifiable`): any non-axiom fair branch yields a Kripke
+  countermodel in `gpcFrameClass G` falsifying the root sequent `σ`.
 - Sequent completeness `sequent_completeness` and soundness-and-completeness equivalence
   `sequent_provable_iff_validOver` over countable infinite label types and countable propositional
   variable types.
@@ -31,8 +34,8 @@ calculi $\mathrm{NCL}_{\mathbf{G}}$ over generalized path condition frame classe
 
 ## Main declarations
 
-- `proofSearchTree_provable_or_nonAxiomBranch`
-- `proofSearchTree_provable_or_falsifiable`
+- `proofSearchTree_isProof_or_nonAxiomBranch`, `proofSearchTree_provable_or_nonAxiomBranch`
+- `proofSearchTree_isProof_or_falsifiable`, `proofSearchTree_provable_or_falsifiable`
 - `sequent_completeness`
 - `sequent_provable_iff_validOver`
 - `formula_completeness`
@@ -40,17 +43,15 @@ calculi $\mathrm{NCL}_{\mathbf{G}}$ over generalized path condition frame classe
 
 ## Source correspondence
 
-- `Conference_Final_Version.tex` (Section 4,
-  , Proposition `\ref{prop:proof-search}` and Theorem
-  `\ref{thm:completeness}`): countermodel extraction from non-axiom fair branches and completeness
-  of $\mathrm{NCL}_{\mathbf{G}}$.
+- `Conference_Final_Version.tex` (Section 4, Proposition 1 and Theorem 2): countermodel extraction
+  from non-axiom fair branches and completeness of $\mathrm{NCL}_{\mathbf{G}}$.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_38975
 
@@ -62,60 +63,23 @@ section TreeDichotomy
 
 variable {V : Type v} {K : Type u}
 
-private noncomputable def unprovChild {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq K]
-    {G : Finset SetRel.PathWord} {σ : Sequent V K} (T : ProofSearchTree G σ)
-    (p : List Bool) (hp : T.inTree p) (hunp : ¬ Provable G (T.seq p))
-    (step : RuleStep G (T.seq p)) (hstep : T.nodeStep p hp = some step) :
-    { q : List Bool // (∃ b : Bool, q = p ++ [b]) ∧ T.inTree q ∧ ¬ Provable G (T.seq q) } := by
+/-- Every proof-search tree `T` for a sequent `σ` is either itself a finite
+$\mathrm{NCL}_{\mathbf{G}}$-proof of `σ` (`T.IsProof`) or contains a finite or infinite
+non-axiom branch `b : SearchBranch T`. -/
+theorem proofSearchTree_isProof_or_nonAxiomBranch [DecidableEq V] [DecidableEq K]
+    {G : Finset SetRel.PathWord} {σ : Sequent V K} (T : ProofSearchTree G σ) :
+    T.IsProof ∨ ∃ b : SearchBranch T, ¬ b.IsAxiomBranch := by
   classical
-  by_cases hL : Provable G step.leftPremise
-  · have hrc : step.hasRightChild = true := by
-      by_contra hrc'
-      have hrcF : step.hasRightChild = false := Bool.eq_false_iff.mpr hrc'
-      exact hunp (step.provable_of_leftPremise hrcF hL)
-    have hR : ¬ Provable G step.rightPremise := fun hR ↦
-      hunp (step.provable_of_premises hL (fun _ ↦ hR))
-    have hinR : T.inTree (p ++ [true]) :=
-      (T.child_mem_true_iff p hp step hstep).mpr hrc
-    have hseqR : T.seq (p ++ [true]) = step.rightPremise :=
-      T.child_seq_true p hp step hstep hrc
-    exact ⟨p ++ [true], ⟨true, rfl⟩, hinR, hseqR ▸ hR⟩
-  · have hinL : T.inTree (p ++ [false]) := T.child_mem_false p hp step hstep
-    have hseqL : T.seq (p ++ [false]) = step.leftPremise :=
-      T.child_seq_false p hp step hstep
-    exact ⟨p ++ [false], ⟨false, rfl⟩, hinL, hseqL ▸ hL⟩
+  by_cases hproof : T.IsProof
+  · exact Or.inl hproof
+  · exact Or.inr (T.nonAxiomBranch_of_not_isProof hproof)
 
 /-- Every proof-search tree `T` for a sequent `σ` either establishes `Provable G σ` or contains
 a finite or infinite non-axiom branch `b : SearchBranch T`. -/
 theorem proofSearchTree_provable_or_nonAxiomBranch [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {σ : Sequent V K} (T : ProofSearchTree G σ) :
-    Provable G σ ∨ ∃ b : SearchBranch T, ¬ b.IsAxiomBranch := by
-  classical
-  by_cases hprov : Provable G σ
-  · exact Or.inl hprov
-  · refine Or.inr ?_
-    let Unprov : List Bool → Prop := fun p ↦ T.inTree p ∧ ¬ Provable G (T.seq p)
-    by_cases hleaf : ∃ (p : List Bool) (hp : Unprov p), T.nodeStep p hp.1 = none
-    · obtain ⟨leaf, ⟨hmem, hunp⟩, hnone⟩ := hleaf
-      refine ⟨SearchBranch.finite leaf hmem hnone, fun hax ↦ ?_⟩
-      exact hunp (provable_of_isInitial hax)
-    · push Not at hleaf
-      have hnext : ∀ q : {p : List Bool // Unprov p},
-          { q' : {p : List Bool // Unprov p} // ∃ b : Bool, q'.1 = q.1 ++ [b] } := by
-        rintro ⟨p, hp, hunp⟩
-        cases hns : T.nodeStep p hp with
-        | none => exact False.elim (hleaf p ⟨hp, hunp⟩ hns)
-        | some step =>
-          obtain ⟨q', hb, hin', hunp'⟩ := unprovChild T p hp hunp step hns
-          exact ⟨⟨q', hin', hunp'⟩, hb⟩
-      let state : ℕ → {p : List Bool // Unprov p} :=
-        Nat.rec ⟨[], T.root_mem, T.root_seq.symm ▸ hprov⟩ (fun n s ↦ (hnext s).1)
-      let path : ℕ → List Bool := fun n ↦ (state n).1
-      have hroot : path 0 = [] := rfl
-      have hstep : ∀ n : ℕ, ∃ b : Bool, path (n + 1) = path n ++ [b] :=
-        fun n ↦ (hnext (state n)).2
-      have hmem : ∀ n : ℕ, T.inTree (path n) := fun n ↦ (state n).2.1
-      exact ⟨SearchBranch.infinite path hroot hstep hmem, id⟩
+    Provable G σ ∨ ∃ b : SearchBranch T, ¬ b.IsAxiomBranch :=
+  (proofSearchTree_isProof_or_nonAxiomBranch T).imp ProofSearchTree.IsProof.provable id
 
 end TreeDichotomy
 
@@ -150,8 +114,8 @@ private lemma searchBranch_hasIndex_zero [DecidableEq V] [DecidableEq K]
     (b : SearchBranch T) :
     b.HasIndex 0 := by
   cases b with
-  | finite _ _ _ => exact Nat.zero_le _
-  | infinite _ _ _ _ => trivial
+  | finite _ _ _ => simp
+  | infinite _ _ _ _ => simp
 
 private lemma searchBranch_seqAt_zero [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {σ : Sequent V K} {T : ProofSearchTree G σ}
@@ -173,8 +137,10 @@ private lemma searchBranch_common_stage [DecidableEq V] [DecidableEq K]
       (b.seqAt j).Preserves (b.seqAt (max i j)) := by
   have hm : b.HasIndex (max i j) := by
     cases b with
-    | finite _ _ _ => exact max_le hi hj
-    | infinite _ _ _ _ => trivial
+    | finite _ _ _ =>
+      simp only [SearchBranch.hasIndex_finite] at hi hj ⊢
+      exact max_le hi hj
+    | infinite _ _ _ _ => simp
   exact ⟨hm, b.preserves_of_le (le_max_left i j) hm, b.preserves_of_le (le_max_right i j) hm⟩
 
 private lemma not_bot_mem_branchAnt [DecidableEq V] [DecidableEq K]
@@ -192,7 +158,9 @@ private lemma not_mem_branchAnt_and_branchSucc [DecidableEq V] [DecidableEq K]
   rintro ⟨⟨i, hi, hfi⟩, ⟨j, hj, hfj⟩⟩
   obtain ⟨hm, hpi, hpj⟩ := searchBranch_common_stage hi hj
   exact hnax ((b.isAxiomBranch_iff_exists_isInitial).mpr
-    ⟨max i j, hm, isInitial_iff.mpr (Or.inr ⟨f, hpi.2.1 hfi, hpj.2.2 hfj⟩)⟩)
+    ⟨max i j, hm, isInitial_iff.mpr
+      (Or.inr ⟨f, (Sequent.preserves_iff.mp hpi).2.1 hfi,
+        (Sequent.preserves_iff.mp hpj).2.2 hfj⟩)⟩)
 
 private lemma mem_branchVars_of_mem_branchControl [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {σ : Sequent V K} {T : ProofSearchTree G σ}
@@ -243,9 +211,9 @@ private lemma inducedRel_wordRel_mono [DecidableEq V]
     refine ⟨⟨w.1, hw₂⟩, ?_, ih w.2 hw₂ hwv⟩
     cases z
     · rw [SetRel.letterRel_fwd, Sequent.mem_inducedRel_iff] at huw ⊢
-      exact hp.1 huw
+      exact (Sequent.preserves_iff.mp hp).1 huw
     · rw [SetRel.letterRel_bwd, SetRel.mem_inv, Sequent.mem_inducedRel_iff] at huw ⊢
-      exact hp.1 huw
+      exact (Sequent.preserves_iff.mp hp).1 huw
 
 private lemma exists_stage_wordRel_of_mem_wordRel_branchCoreRel [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {σ : Sequent V K} (T : ProofSearchTree G σ)
@@ -290,7 +258,7 @@ private lemma exists_stage_wordRel_of_mem_wordRel_branchCoreRel [DecidableEq V] 
       rw [SetRel.wordRel_cons, SetRel.mem_comp]
       refine ⟨⟨u.1, hum⟩, ?_, inducedRel_wordRel_mono hp₁ γ hu₁ hy₁ hum hym hword₁⟩
       rw [SetRel.letterRel_fwd, Sequent.mem_inducedRel_iff]
-      exact hp₀.1 ha
+      exact (Sequent.preserves_iff.mp hp₀).1 ha
     · obtain ⟨hm, hp₀, hp₁⟩ := searchBranch_common_stage hi₀ hi₁
       have hxm : x.1 ∈ (b.seqAt (max i₀ i₁)).vars :=
         hp₀.vars_subset (control_rhs_mem_vars ha)
@@ -300,7 +268,7 @@ private lemma exists_stage_wordRel_of_mem_wordRel_branchCoreRel [DecidableEq V] 
       rw [SetRel.wordRel_cons, SetRel.mem_comp]
       refine ⟨⟨u.1, hum⟩, ?_, inducedRel_wordRel_mono hp₁ γ hu₁ hy₁ hum hym hword₁⟩
       rw [SetRel.letterRel_bwd, SetRel.mem_inv, Sequent.mem_inducedRel_iff]
-      exact hp₀.1 ha
+      exact (Sequent.preserves_iff.mp hp₀).1 ha
 
 private lemma isGpcFrame_branchCoreRel [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {σ : Sequent V K} (T : ProofSearchTree G σ)
@@ -319,10 +287,12 @@ private lemma isGpcFrame_branchCoreRel [DecidableEq V] [DecidableEq K]
       ⟨hx, hy, (b.seqAt i).mem_closeRel_iff.mpr ⟨α, hlang, hword⟩⟩
   rw [mem_branchCoreRel_iff]
   by_cases hsat : ControlSaturated G (b.seqAt i)
-  · exact ⟨i, hi, hsat ▸ hclose⟩
-  · obtain ⟨j, hij, hj, hsatj⟩ := (T.branch_isFair b hnax).1 i hi hsat
+  · rw [controlSaturated_iff] at hsat
+    exact ⟨i, hi, hsat ▸ hclose⟩
+  · obtain ⟨j, hij, hj, hsatj⟩ := (SearchBranch.isFair_iff.mp (T.branch_isFair b) hnax).1 i hi hsat
     have hclosej : RelAtom.mk x.1 y.1 ∈ (b.seqAt j).closeControl G :=
       (b.preserves_of_le hij hj).closeControl_subset G hclose
+    rw [controlSaturated_iff] at hsatj
     exact ⟨j, hj, hsatj ▸ hclosej⟩
 
 private abbrev counterWorld [DecidableEq V] [DecidableEq K]
@@ -471,7 +441,7 @@ private lemma truth_lemma_aux [DecidableEq V] [DecidableEq K]
     (∀ (x : V) (hx : x ∈ branchVars b),
       ⟨x, φ⟩ ∈ branchSucc b →
         ¬ (counterModel.{u, v, w} T b).Forces (counterEmbed.{u, v, w} T b ⟨x, hx⟩) φ) := by
-  have hfair := T.branch_isFair b hnax
+  have hfair := SearchBranch.isFair_iff.mp (T.branch_isFair b) hnax
   let M : KripkeModel.{u, max v w} K := counterModel.{u, v, w} T b
   let emb : {x : V // x ∈ branchVars b} → M.carrier := counterEmbed.{u, v, w} T b
   change (∀ (x : V) (hx : x ∈ branchVars b), ⟨x, φ⟩ ∈ branchAnt b → M.Forces (emb ⟨x, hx⟩) φ) ∧
@@ -535,18 +505,21 @@ private lemma truth_lemma_aux [DecidableEq V] [DecidableEq K]
       obtain ⟨hm₀₁, hp₀, hp₁⟩ := searchBranch_common_stage hi₀ hi₁
       obtain ⟨hm, hp₀₁, hp₂⟩ := searchBranch_common_stage hm₀₁ hi₂
       let m := max (max i₀ i₁) i₂
-      have hmem_m : ⟨x, ψ.nonCont⟩ ∈ (b.seqAt m).ant := (hp₀.trans hp₀₁).2.1 hmem
-      have ha₁_m : RelAtom.mk x y₁.1 ∈ (b.seqAt m).control := (hp₁.trans hp₀₁).1 ha₁
-      have ha₂_m : RelAtom.mk x y₂.1 ∈ (b.seqAt m).control := hp₂.1 ha₂
+      have hmem_m : ⟨x, ψ.nonCont⟩ ∈ (b.seqAt m).ant :=
+        (Sequent.preserves_iff.mp (hp₀.trans hp₀₁)).2.1 hmem
+      have ha₁_m : RelAtom.mk x y₁.1 ∈ (b.seqAt m).control :=
+        (Sequent.preserves_iff.mp (hp₁.trans hp₀₁)).1 ha₁
+      have ha₂_m : RelAtom.mk x y₂.1 ∈ (b.seqAt m).control :=
+        (Sequent.preserves_iff.mp hp₂).1 ha₂
       have hsat : ∃ j ≥ m, b.HasIndex j ∧ LeftFormulaSaturated (b.seqAt j) ⟨x, ψ.nonCont⟩ := by
         by_cases hs : LeftFormulaSaturated (b.seqAt m) ⟨x, ψ.nonCont⟩
         · exact ⟨m, le_rfl, hm, hs⟩
         · exact hfair.2.1 m ⟨x, ψ.nonCont⟩ hm hmem_m hs
       obtain ⟨j, hmj, hj, hs⟩ := hsat
       have ha₁_j : RelAtom.mk x y₁.1 ∈ (b.seqAt j).control :=
-        (b.preserves_of_le hmj hj).1 ha₁_m
+        (Sequent.preserves_iff.mp (b.preserves_of_le hmj hj)).1 ha₁_m
       have ha₂_j : RelAtom.mk x y₂.1 ∈ (b.seqAt j).control :=
-        (b.preserves_of_le hmj hj).1 ha₂_m
+        (Sequent.preserves_iff.mp (b.preserves_of_le hmj hj)).1 ha₂_m
       rw [leftFormulaSaturated_nonCont] at hs
       rcases hs with hant | hsucc
       · exact hw₁nforce (ihψ.1 y₁.1 y₁.2 ⟨j, hj, hant ⟨x, y₁.1⟩ ha₁_j rfl⟩)
@@ -599,14 +572,23 @@ private theorem falsifiableOver_of_nonAxiomBranch [DecidableEq V] [DecidableEq K
     rw [counterAssignment_eq_embed.{u, v, w} T b hl]
     exact (truth_lemma_aux.{u, v, w} T b hnax g.formula).2 g.label hl hg_branch
 
+/-- Every proof-search tree `T` for a sequent `σ` is either itself a finite
+$\mathrm{NCL}_{\mathbf{G}}$-proof of `σ` (`T.IsProof`) or exhibits a countermodel showing
+`σ.FalsifiableOver (gpcFrameClass G)` (Proposition 1). -/
+theorem proofSearchTree_isProof_or_falsifiable [DecidableEq V] [DecidableEq K]
+    {G : Finset SetRel.PathWord} {σ : Sequent V K} (T : ProofSearchTree G σ) :
+    T.IsProof ∨ σ.FalsifiableOver (gpcFrameClass.{max v w} G) := by
+  rcases proofSearchTree_isProof_or_nonAxiomBranch T with hproof | ⟨b, hnax⟩
+  · exact Or.inl hproof
+  · exact Or.inr (falsifiableOver_of_nonAxiomBranch.{u, v, w} T b hnax)
+
 /-- Every proof-search tree `T` for a sequent `σ` either yields a proof `Provable G σ` or
 exhibits a countermodel showing `σ.FalsifiableOver (gpcFrameClass G)`. -/
 theorem proofSearchTree_provable_or_falsifiable [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {σ : Sequent V K} (T : ProofSearchTree G σ) :
-    Provable G σ ∨ σ.FalsifiableOver (gpcFrameClass.{max v w} G) := by
-  rcases proofSearchTree_provable_or_nonAxiomBranch T with hprov | ⟨b, hnax⟩
-  · exact Or.inl hprov
-  · exact Or.inr (falsifiableOver_of_nonAxiomBranch.{u, v, w} T b hnax)
+    Provable G σ ∨ σ.FalsifiableOver (gpcFrameClass.{max v w} G) :=
+  (proofSearchTree_isProof_or_falsifiable.{u, v, w} T).imp
+    ProofSearchTree.IsProof.provable id
 
 end CountermodelConstruction
 
@@ -616,16 +598,16 @@ section CompletenessTheorems
 
 /-- **Sequent Completeness**: Every sequent `σ` over a countable infinite label type `V` and a
 countable propositional variable type `K` that is valid over `gpcFrameClass G` is provable in
-$\mathrm{NCL}_{\mathbf{G}}$. -/
+$\mathrm{NCL}_{\mathbf{G}}$ (Theorem 2). -/
 theorem sequent_completeness {V : Type v} {K : Type u}
     [Countable V] [Infinite V] [DecidableEq V] [Countable K] [DecidableEq K]
     (G : Finset SetRel.PathWord) (σ : Sequent V K) :
     σ.ValidOver (gpcFrameClass.{max v w} G) → Provable G σ := by
   intro hvalid
   obtain ⟨T⟩ := exists_proofSearchTree G σ
-  rcases proofSearchTree_provable_or_falsifiable.{u, v, w} T with hprov | hfals
-  · exact hprov
-  · exact False.elim (hfals hvalid)
+  rcases proofSearchTree_isProof_or_falsifiable.{u, v, w} T with hproof | hfals
+  · exact hproof.provable
+  · exact False.elim ((Sequent.falsifiableOver_iff_not_validOver.mp hfals) hvalid)
 
 /-- **Soundness and Completeness for Sequents**: Over a countable infinite label type `V` and a
 countable propositional variable type `K`, a sequent `σ` is provable in $\mathrm{NCL}_{\mathbf{G}}$
@@ -645,8 +627,10 @@ theorem formula_completeness {K : Type u} [Countable K] [DecidableEq K]
       Provable G (Sequent.mk (V := ℕ) ∅ ∅ {⟨0, φ⟩}) := by
   intro hvalid
   refine sequent_completeness.{u, 0, w} G (Sequent.mk ∅ ∅ {⟨0, φ⟩}) ?_
+  rw [Sequent.validOver_iff]
   intro M hM assignment _ _
-  exact ⟨⟨0, φ⟩, Finset.mem_singleton_self _, hvalid M hM (assignment 0)⟩
+  exact ⟨⟨0, φ⟩, Finset.mem_singleton_self _,
+    NclFormula.validOver_iff.mp hvalid M hM (assignment 0)⟩
 
 /-- **Soundness and Completeness for Formulas**: Over a countable propositional variable type `K`,
 the singleton sequent `∅ ⊢ ∅ ⇒ 0 : φ` is provable in $\mathrm{NCL}_{\mathbf{G}}$ if and only if
@@ -656,8 +640,11 @@ theorem formula_provable_iff_validOver {K : Type u} [Countable K] [DecidableEq K
     Provable G (Sequent.mk (V := ℕ) ∅ ∅ {⟨0, φ⟩}) ↔
       φ.ValidOver (gpcFrameClass.{w} G) := by
   constructor
-  · intro hprov M hM w₀
-    have hseq := soundness G (Sequent.mk (V := ℕ) ∅ ∅ {⟨0, φ⟩}) hprov
+  · intro hprov
+    rw [NclFormula.validOver_iff]
+    intro M hM w₀
+    have hseq := Sequent.validOver_iff.mp
+      (soundness G (Sequent.mk (V := ℕ) ∅ ∅ {⟨0, φ⟩}) hprov)
     obtain ⟨g, hg, hfg⟩ := hseq M hM (fun _ ↦ w₀) (by simp) (by simp)
     rw [Finset.mem_singleton] at hg
     subst hg
@@ -725,8 +712,10 @@ theorem formula_completeness_on {V : Type v} {K : Type u}
       Provable G (Sequent.mk ∅ ∅ {⟨x, φ⟩}) := by
   intro hvalid
   refine sequent_completeness.{u, v, w} G (Sequent.mk ∅ ∅ {⟨x, φ⟩}) ?_
+  rw [Sequent.validOver_iff]
   intro M hM assignment _ _
-  exact ⟨⟨x, φ⟩, Finset.mem_singleton_self _, hvalid M hM (assignment x)⟩
+  exact ⟨⟨x, φ⟩, Finset.mem_singleton_self _,
+    NclFormula.validOver_iff.mp hvalid M hM (assignment x)⟩
 
 /-- Every generalized path condition frame class `gpcFrameClass G` is inhabited by a nontrivial
 universal frame, ensuring semantic validity over `gpcFrameClass G` is non-vacuous. -/
@@ -796,7 +785,10 @@ theorem exists_unprovable_and_falsifiableOver_nontrivial {K : Type u}
       rw [mem_gpcFrameClass_iff, SetRel.isGpcFrame_iff_forall_wordRel_subset]
       exact fun α _ ↦ hword α
     exact NclFormula.falsifiableOver_mono hsub (NclFormula.falsifiableOver_s5_nonCont_imp_dist hpq)
-  exact ⟨φ, fun hprov ↦ hfals ((formula_provable_iff_validOver G φ).mp hprov), hfals⟩
+  exact ⟨φ,
+    fun hprov ↦ (NclFormula.falsifiableOver_iff.mp hfals)
+      ((formula_provable_iff_validOver G φ).mp hprov),
+    hfals⟩
 
 end CompletenessTheorems
 

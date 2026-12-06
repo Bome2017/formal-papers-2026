@@ -1,14 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Chandrima Kayal, Rajat Mittal, Sai Soumya
-   Nalli, Manaswi Paraashar, Karthikeya Polisetty, Jayalal Sarma, Nitin Saurabh, "Bounds for
-   Hardness Condensation in the Query Model", arXiv:2602.00754,
-   https://arxiv.org/abs/2602.00754. Original paper copyright (c) 2026 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Chandrima Kayal, Rajat Mittal, Manaswi
+   Paraashar, and Nitin Saurabh, "Hardness Condensation for Decision Tree Measures by Restrictions",
+   arXiv:2602.00754v1, https://arxiv.org/abs/2602.00754v1. Original paper copyright (c) 2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
 -/
 
 public import CslibFrontier.Computability.QueryComplexity.Quantum.Polynomial
@@ -23,7 +22,8 @@ import Mathlib.Tactic.Ring
 # Quantum Query Complexity (`defi:qdt`, `fact:q-r-d-relations`, `lem:adeg-q`)
 
 This module formalizes the bit-oracle quantum query model from Definition `defi:qdt` of
-arXiv:2602.00754 ("Bounds for Hardness Condensation in the Query Model"), together with:
+arXiv:2602.00754v1 ("Hardness Condensation for Decision Tree Measures by Restrictions"), together
+with:
 
 * `Papers.arxiv_2602_00754.quantumQueryComplexity`: `Q_ε(f)`, with
   `boundedErrorQuantumComplexity` (`Q(f) = Q_{1/3}(f)`) and `exactQuantumComplexity`

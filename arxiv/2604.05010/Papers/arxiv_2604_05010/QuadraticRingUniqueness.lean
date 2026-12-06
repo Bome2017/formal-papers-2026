@@ -47,7 +47,7 @@ $1/\mu_m$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05010
 

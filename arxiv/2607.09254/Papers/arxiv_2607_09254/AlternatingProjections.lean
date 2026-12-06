@@ -75,7 +75,7 @@ to `\mathcal{K}`; when `A_0 \notin \mathcal{K}`, both `\|A_1 - X_0\| \le \|A_0 -
 `k \ge 1` (or `A_0 \in \mathcal{K}`) repairs the claim.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Matrix.Norms.Frobenius Topology
 
@@ -86,13 +86,14 @@ section NearestPointProjector
 /-- A map `P : E → E` is a nearest-point projector onto a subset `S : Set E` of a pseudo-metric
 space if `P z ∈ S` for every `z : E` and `dist z (P z) ≤ dist z y` for every `z : E` and
 `y ∈ S`. -/
+@[nolint defsWithUnderscore]
 def IsNearestPointProj {E : Type*} [PseudoMetricSpace E] (S : Set E) (P : E → E) : Prop :=
   (∀ z, P z ∈ S) ∧ (∀ z, ∀ y ∈ S, dist z (P z) ≤ dist z y)
 
 /-- Definitional equality for `IsNearestPointProj`. -/
 lemma isNearestPointProj_def {E : Type*} [PseudoMetricSpace E] (S : Set E) (P : E → E) :
     IsNearestPointProj S P =
-      ((∀ z, P z ∈ S) ∧ (∀ z, ∀ y ∈ S, dist z (P z) ≤ dist z y)) :=
+      ((∀ z, P z ∈ S) ∧ (∀ z, ∀ y ∈ S, dist z (P z) ≤ dist z y)) := by
   rfl
 
 /-- Logical equivalence unfolding `IsNearestPointProj`. -/
@@ -136,12 +137,12 @@ theorem isNearestPointProj_hilbertProjection_of_isClosed {E : Type*} [NormedAddC
   isNearestPointProj_hilbertProjection K hne hclosed.isComplete hconv
 
 /-- The `AddCommMonoid` instance on a normed additive commutative group `E`. -/
-@[reducible]
+@[expose, reducible, nolint defsWithUnderscore]
 def ipsAddCommMonoid (E : Type*) [NormedAddCommGroup E] : AddCommMonoid E :=
   inferInstance
 
 /-- The `SMul ℝ` instance on a real inner product space `E`. -/
-@[reducible]
+@[expose, reducible, nolint defsWithUnderscore]
 def ipsSMul (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] : SMul ℝ E :=
   inferInstance
 
@@ -219,30 +220,32 @@ section AlternatingProjectionSequence
 
 /-- Structural iterate `A_k` of the alternating projection iteration starting at `A₀`, defined by
 `A_0 = A₀` and `A_{k+1} = \mathcal{P}_{\mathcal{K}}(\mathcal{P}_{\mathcal{C}}(A_k))`. -/
+@[nolint defsWithUnderscore]
 def apA {E : Type*} (projK projC : E → E) (A₀ : E) : ℕ → E
   | 0 => A₀
   | k + 1 => projK (projC (apA projK projC A₀ k))
 
 /-- Spectral iterate `X_k = \mathcal{P}_{\mathcal{C}}(A_k)` of the alternating projection
 iteration starting at `A₀`. -/
+@[nolint defsWithUnderscore]
 def apX {E : Type*} (projK projC : E → E) (A₀ : E) (k : ℕ) : E :=
   projC (apA projK projC A₀ k)
 
 /-- Initial condition `A_0 = A₀` for `apA`. -/
 @[simp, grind =]
 lemma apA_zero {E : Type*} (projK projC : E → E) (A₀ : E) :
-    apA projK projC A₀ 0 = A₀ :=
+    apA projK projC A₀ 0 = A₀ := by
   rfl
 
 /-- Step recurrence `A_{k+1} = \mathcal{P}_{\mathcal{K}}(X_k)` relating `apA` and `apX`. -/
 lemma apA_succ {E : Type*} (projK projC : E → E) (A₀ : E) (k : ℕ) :
-    apA projK projC A₀ (k + 1) = projK (apX projK projC A₀ k) :=
+    apA projK projC A₀ (k + 1) = projK (apX projK projC A₀ k) := by
   rfl
 
 /-- Definitional relation `X_k = \mathcal{P}_{\mathcal{C}}(A_k)` for `apX`. -/
 @[simp, grind =]
 lemma apX_def {E : Type*} (projK projC : E → E) (A₀ : E) (k : ℕ) :
-    apX projK projC A₀ k = projC (apA projK projC A₀ k) :=
+    apX projK projC A₀ k = projC (apA projK projC A₀ k) := by
   rfl
 
 /-- Every positive-index structural iterate `A_k` (`1 ≤ k`) belongs to `K` whenever `projK` maps
@@ -269,12 +272,13 @@ lemma apX_mem {E : Type*} {C : Set E} (projK : E → E) {projC : E → E}
   hC _
 
 /-- Distance gap `dist (A_k) (X_k)` between the `k`-th structural and spectral iterates. -/
+@[nolint defsWithUnderscore]
 def apGap {E : Type*} [PseudoMetricSpace E] (projK projC : E → E) (A₀ : E) (k : ℕ) : ℝ :=
   dist (apA projK projC A₀ k) (apX projK projC A₀ k)
 
 /-- Definitional unfolding of `apGap`. -/
 lemma apGap_def {E : Type*} [PseudoMetricSpace E] (projK projC : E → E) (A₀ : E) (k : ℕ) :
-    apGap projK projC A₀ k = dist (apA projK projC A₀ k) (apX projK projC A₀ k) :=
+    apGap projK projC A₀ k = dist (apA projK projC A₀ k) (apX projK projC A₀ k) := by
   rfl
 
 /-- The alternating projection gap `apGap` is always nonnegative. -/
@@ -289,12 +293,13 @@ lemma apGap_eq_norm_sub {E : Type*} [SeminormedAddCommGroup E] (projK projC : E 
   dist_eq_norm _ _
 
 /-- Inequality early-stopping criterion `metric A ≤ target * (1 + tol)`. -/
+@[nolint defsWithUnderscore]
 def earlyStopCond {E : Type*} (metric : E → ℝ) (target tol : ℝ) (A : E) : Prop :=
   metric A ≤ target * (1 + tol)
 
 /-- Definitional equality for `earlyStopCond`. -/
 lemma earlyStopCond_def {E : Type*} (metric : E → ℝ) (target tol : ℝ) (A : E) :
-    earlyStopCond metric target tol A = (metric A ≤ target * (1 + tol)) :=
+    earlyStopCond metric target tol A = (metric A ≤ target * (1 + tol)) := by
   rfl
 
 /-- Logical equivalence unfolding `earlyStopCond`. -/
@@ -303,17 +308,19 @@ lemma earlyStopCond_iff {E : Type*} {metric : E → ℝ} {target tol : ℝ} {A :
     earlyStopCond metric target tol A ↔ metric A ≤ target * (1 + tol) :=
   Iff.rfl
 
+@[nolint defsWithUnderscore]
 noncomputable instance instDecidableEarlyStopCond {E : Type*} (metric : E → ℝ)
     (target tol : ℝ) (A : E) : Decidable (earlyStopCond metric target tol A) :=
   inferInstanceAs (Decidable (metric A ≤ target * (1 + tol)))
 
 /-- Equality early-stopping criterion `|metric A - z| ≤ tol * z` for spectral simplex sweeps. -/
+@[nolint defsWithUnderscore]
 def simplexEarlyStopCond {E : Type*} (metric : E → ℝ) (z tol : ℝ) (A : E) : Prop :=
   |metric A - z| ≤ tol * z
 
 /-- Definitional equality for `simplexEarlyStopCond`. -/
 lemma simplexEarlyStopCond_def {E : Type*} (metric : E → ℝ) (z tol : ℝ) (A : E) :
-    simplexEarlyStopCond metric z tol A = (|metric A - z| ≤ tol * z) :=
+    simplexEarlyStopCond metric z tol A = (|metric A - z| ≤ tol * z) := by
   rfl
 
 /-- Logical equivalence unfolding `simplexEarlyStopCond`. -/
@@ -326,6 +333,7 @@ lemma simplexEarlyStopCond_iff {E : Type*} {metric : E → ℝ} {z tol : ℝ} {A
 iterations, checks `k, k + 1, ..., k + rem - 1` in order for `earlyStopCond` and returns the
 first qualifying iterate `apA projK projC A₀ (j + 1)`, or `apA projK projC A₀ (k + rem)` if
 none qualifies. -/
+@[nolint defsWithUnderscore]
 noncomputable def apAlgorithmAux {E : Type*} (projK projC : E → E) (metric : E → ℝ)
     (target tol : ℝ) (A₀ : E) : ℕ → ℕ → E
   | k, 0 => apA projK projC A₀ k
@@ -337,6 +345,7 @@ noncomputable def apAlgorithmAux {E : Type*} (projK projC : E → E) (metric : E
 /-- Finite-horizon alternating projection loop: checks `k = 0, ..., T - 1` in order for
 `earlyStopCond metric target tol (apA projK projC A₀ (k + 1))` and returns the first qualifying
 iterate `apA projK projC A₀ (k + 1)`, or `apA projK projC A₀ T` if none qualifies. -/
+@[nolint defsWithUnderscore]
 noncomputable def apAlgorithm {E : Type*} (projK projC : E → E) (metric : E → ℝ)
     (target tol : ℝ) (A₀ : E) (T : ℕ) : E :=
   apAlgorithmAux projK projC metric target tol A₀ 0 T
@@ -345,7 +354,7 @@ noncomputable def apAlgorithm {E : Type*} (projK projC : E → E) (metric : E �
 @[simp]
 lemma apAlgorithm_zero {E : Type*} (projK projC : E → E) (metric : E → ℝ)
     (target tol : ℝ) (A₀ : E) :
-    apAlgorithm projK projC metric target tol A₀ 0 = A₀ :=
+    apAlgorithm projK projC metric target tol A₀ 0 = A₀ := by
   rfl
 
 private lemma exists_apAlgorithmAux_eq_apA {E : Type*} (projK projC : E → E) (metric : E → ℝ)

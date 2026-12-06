@@ -18,7 +18,7 @@ public import Papers.arxiv_2604_22007.Preliminaries
 Formalization of Section 6 and the Section 2 parity main result of Luka Andrenšek,
 *Zero Cancellation and Equation Structure in Kiselman's Semigroup* (`arXiv:2604.22007v1`), on
 `KiselmanMonoid (Fin n)` and `FreeMonoid (Fin n)`. All declarations in this file live in
-`namespace Papers.«arxiv-2604.22007»`.
+`namespace Papers.arxiv_2604_22007`.
 
 ## Main declarations
 
@@ -84,7 +84,7 @@ Formalization of Section 6 and the Section 2 parity main result of Luka Andrenš
   `parity_card_fin`, `even_card_fin_iff`, `odd_card_fin_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_22007
 
@@ -138,6 +138,7 @@ section ContentSuperset
 
 /-- Content-superset filter $S^X = \{x \in S \mid X \subseteq c(x)\}$ on subsets `S` of
 `KiselmanMonoid (Fin n)` for a required generator set `X : Finset (Fin n)`. -/
+@[expose]
 def contentSuperset {n : ℕ} (S : Set (KiselmanMonoid (Fin n))) (X : Finset (Fin n)) :
     Set (KiselmanMonoid (Fin n)) :=
   {x ∈ S | X ⊆ x.content}
@@ -186,6 +187,7 @@ section LastGenAndInterior
 
 /-- The last generator index `(0 : Fin n).rev` of `Fin n` (`n ≥ 1`), corresponding to $a_n$ under
 1-based generator indexing. -/
+@[expose]
 def lastGen (n : ℕ) [NeZero n] : Fin n := (0 : Fin n).rev
 /-- Definitional unfolding of `lastGen`. -/
 theorem lastGen_def (n : ℕ) [NeZero n] : lastGen n = (0 : Fin n).rev := rfl
@@ -221,6 +223,7 @@ theorem mem_initFinset_iff_ne_lastGen {n : ℕ} [NeZero n] {i : Fin n} :
 
 /-- The interior generator index subset `tailFinset n ∩ initFinset n` of `Fin n` (corresponding to
 $\{2, \dots, n - 1\}$ under 1-based generator indexing, empty when $n \le 2$). -/
+@[expose]
 def interiorFinset (n : ℕ) : Finset (Fin n) := tailFinset n ∩ initFinset n
 /-- Definitional unfolding of `interiorFinset`. -/
 theorem interiorFinset_def (n : ℕ) : interiorFinset n = tailFinset n ∩ initFinset n := rfl
@@ -274,6 +277,7 @@ theorem mem_wordSet_interiorFinset_iff {n : ℕ} [NeZero n] {w : FreeMonoid (Fin
 
 /-- Interior submonoid $\langle a_2, \dots, a_{n-1} \rangle$ of `KiselmanMonoid (Fin n)` generated
 by `interiorFinset n`. -/
+@[expose]
 def interiorSubmonoid (n : ℕ) : Submonoid (KiselmanMonoid (Fin n)) :=
   genSubmonoid (interiorFinset n)
 /-- Definitional unfolding of `interiorSubmonoid`. -/
@@ -304,6 +308,7 @@ noncomputable instance instDecidableMemInteriorSubmonoid (n : ℕ) (x : Kiselman
   decidable_of_iff' (x.content ⊆ interiorFinset n) mem_interiorSubmonoid_iff_subset
 /-- Canonical monoid isomorphism between `interiorSubmonoid n` and
 `KiselmanMonoid (Fin (n - 2))`. -/
+@[expose]
 noncomputable def interiorSubmonoidEquiv (n : ℕ) :
     ↥(interiorSubmonoid n) ≃* KiselmanMonoid (Fin (n - 2)) :=
   (genSubmonoidEquiv (interiorFinset n)).trans
@@ -337,6 +342,7 @@ section WordRev
 /-- Involutive monoid automorphism $t : W(A) \simeq_* W(A)$ on `FreeMonoid (Fin n)` replacing each
 letter `FreeMonoid.of i` with `FreeMonoid.of i.rev` ($a_r \mapsto a_{n - r + 1}$) while preserving
 word order. -/
+@[expose]
 def wordRev (n : ℕ) : FreeMonoid (Fin n) ≃* FreeMonoid (Fin n) :=
   MonoidHom.toMulEquiv (FreeMonoid.map Fin.rev) (FreeMonoid.map Fin.rev)
     (by ext i; simp) (by ext i; simp)
@@ -406,6 +412,7 @@ section FourPartDecomposition
 
 /-- Monoid-level involution $(\varphi \circ t \circ \zeta)(x) = \mathrm{mk}(t(\zeta(x)))$ on
 `KiselmanMonoid (Fin n)`. -/
+@[expose]
 noncomputable def canonicalWordRev (n : ℕ) (x : KiselmanMonoid (Fin n)) :
     KiselmanMonoid (Fin n) := mk (wordRev n x.toCanonicalWord)
 /-- Definitional unfolding of `canonicalWordRev`. -/
@@ -464,6 +471,7 @@ theorem canonicalWordRev_mem_initContainsFirst {n : ℕ} [NeZero n] {y : Kiselma
 $\langle a_1, \dots, a_{n-1} \rangle^{\{1\}}$
 (`contentSuperset (genSubmonoid (initFinset n)) {0}`) and
 $\langle a_2, \dots, a_n \rangle^{\{n\}}$ (`contentSuperset (tailSubmonoid n) {lastGen n}`). -/
+@[expose]
 noncomputable def initContainsFirstEquivTailContainsLast (n : ℕ) [NeZero n] :
     ↥(contentSuperset (genSubmonoid (initFinset n) : Set (KiselmanMonoid (Fin n))) {0}) ≃
       ↥(contentSuperset (tailSubmonoid n : Set (KiselmanMonoid (Fin n))) {lastGen n}) where
@@ -658,6 +666,7 @@ section ExtremalWordsAndRecurrence
 
 /-- Set $V$ of canonical words in `FreeMonoid (Fin n)` (`n ≥ 1`) containing both extremal letters
 `0` ($a_1$) and `lastGen n` ($a_n$). -/
+@[expose]
 def extremalCanonicalWords (n : ℕ) [NeZero n] : Set (FreeMonoid (Fin n)) :=
   {z | IsCanonicalWord z ∧ (0 : Fin n) ∈ z.toList ∧ lastGen n ∈ z.toList}
 /-- Definitional unfolding of `extremalCanonicalWords`. -/
@@ -672,6 +681,7 @@ theorem extremalCanonicalWords_def (n : ℕ) [NeZero n] :
 /-- Set $V_1$ of canonical words of the form $\mathbf{u} \mathbf{a}_1 \mathbf{v} \mathbf{a}_n
 \mathbf{w}$ with $\mathbf{u}, \mathbf{v}, \mathbf{w} \in W(\{\mathbf{a}_2, \dots,
 \mathbf{a}_{n-1}\})$. -/
+@[expose]
 def firstBeforeLastWords (n : ℕ) [NeZero n] : Set (FreeMonoid (Fin n)) :=
   {z | IsCanonicalWord z ∧ ∃ u v w : FreeMonoid (Fin n),
     u ∈ wordSet (interiorFinset n : Set (Fin n)) ∧ v ∈ wordSet (interiorFinset n : Set (Fin n)) ∧
@@ -691,6 +701,7 @@ theorem firstBeforeLastWords_def (n : ℕ) [NeZero n] :
 /-- Set $V_2$ of canonical words of the form $\mathbf{u} \mathbf{a}_n \mathbf{v} \mathbf{a}_1
 \mathbf{w}$ with $\mathbf{u}, \mathbf{v}, \mathbf{w} \in W(\{\mathbf{a}_2, \dots,
 \mathbf{a}_{n-1}\})$. -/
+@[expose]
 def lastBeforeFirstWords (n : ℕ) [NeZero n] : Set (FreeMonoid (Fin n)) :=
   {z | IsCanonicalWord z ∧ ∃ u v w : FreeMonoid (Fin n),
     u ∈ wordSet (interiorFinset n : Set (Fin n)) ∧ v ∈ wordSet (interiorFinset n : Set (Fin n)) ∧
@@ -733,6 +744,7 @@ noncomputable instance instFintypeLastBeforeFirstWords (n : ℕ) [NeZero n] :
 
 /-- Canonical-form bijection between $K_n^{\{1, n\}}$
 (`contentSuperset Set.univ {0, lastGen n}`) and $V$ (`extremalCanonicalWords n`). -/
+@[expose]
 noncomputable def extremalContentEquiv (n : ℕ) [NeZero n] :
     ↥(contentSuperset (Set.univ : Set (KiselmanMonoid (Fin n))) {0, lastGen n}) ≃
       ↥(extremalCanonicalWords n) where
@@ -865,6 +877,7 @@ theorem wordRev_mem_firstBeforeLastWords {n : ℕ} [NeZero n] {z : FreeMonoid (F
 
 /-- Bijection $t|_{V_1} : V_1 \simeq V_2$ between `firstBeforeLastWords n` and
 `lastBeforeFirstWords n` induced by `wordRev n`. -/
+@[expose]
 def firstBeforeLastEquiv (n : ℕ) [NeZero n] :
     ↥(firstBeforeLastWords n) ≃ ↥(lastBeforeFirstWords n) where
   toFun z := ⟨wordRev n z.1, wordRev_mem_lastBeforeFirstWords z.2⟩

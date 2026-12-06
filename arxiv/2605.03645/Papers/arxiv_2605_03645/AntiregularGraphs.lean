@@ -51,7 +51,7 @@ and Sherman (`arXiv:2605.03645v1`).
   `antiregularGraph_even_sorted_degrees`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_03645
 
@@ -62,6 +62,7 @@ open SimpleGraph
 section AntiregularGraph
 
 /-- Compact creative sequence `C(2, 1, ..., 1)` of length `r` (`0 < r`). -/
+@[expose, nolint defsWithUnderscore]
 def antiregularCCS (r : ℕ) (hr : 0 < r) : CompactCreativeSeq r where
   sizes := fun i ↦ if i.val = 0 then 2 else 1
   pos_r := hr
@@ -86,11 +87,13 @@ theorem antiregularCCS_order (r : ℕ) (hr : 0 < r) :
 
 /-- Connected antiregular graph on `n` vertices (`2 ≤ n`), realized by `C(2, 1, ..., 1)` with
 `n - 1` cells. -/
+@[expose, nolint defsWithUnderscore]
 def antiregularGraph (n : ℕ) (hn : 2 ≤ n) :
     SimpleGraph (Σ i : Fin (n - 1), Fin ((antiregularCCS (n - 1) (by omega)).sizes i)) :=
   (antiregularCCS (n - 1) (by omega)).toGraph
 
 /-- Decidable adjacency instance for `antiregularGraph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelAntiregularGraphAdj (n : ℕ) (hn : 2 ≤ n) :
     DecidableRel (antiregularGraph n hn).Adj :=
   CompactCreativeSeq.instDecidableRelToGraphAdj (antiregularCCS (n - 1) (by omega))
@@ -109,6 +112,7 @@ theorem antiregularGraph_adj (n : ℕ) (hn : 2 ≤ n)
 
 /-- Binary creative sequence of length `n` corresponding to the connected antiregular graph on `n`
 vertices. -/
+@[expose, nolint defsWithUnderscore]
 def antiregularBCS (n : ℕ) : Fin n → Bool :=
   fun i ↦ decide (Even (n - 1 - max i.val 1))
 
@@ -127,6 +131,7 @@ theorem isBinaryCreativeSeq_antiregularBCS (n : ℕ) :
 
 /-- Explicit graph isomorphism between `antiregularGraph n hn` and
 `SimpleGraph.thresholdSeqGraph (antiregularBCS n)`. -/
+@[nolint defsWithUnderscore]
 def antiregularGraphIsoSeq (n : ℕ) (hn : 2 ≤ n) :
     antiregularGraph n hn ≃g SimpleGraph.thresholdSeqGraph (antiregularBCS n) := by
   let c := antiregularCCS (n - 1) (by omega)
@@ -203,6 +208,7 @@ theorem card_range_degree_antiregularGraph (n : ℕ) (hn : 2 ≤ n) :
 
 /-- Canonical descending degree list `{2m - 1, ..., m + 1, m, m, m - 1, ..., 1}` of the connected
 antiregular graph on `2 * m` vertices (`1 ≤ m`). -/
+@[expose, nolint defsWithUnderscore]
 def antiregularEvenDegreeList (m : ℕ) : List ℕ :=
   (List.range m).reverse.map (· + m) ++ [m] ++ (List.range (m - 1)).reverse.map (· + 1)
 

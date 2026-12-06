@@ -80,7 +80,7 @@ digit statistics, and centering shift conjugacy for equal-contraction IFSs:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05010
 
@@ -91,6 +91,7 @@ open scoped Real
 
 /-- The $2 \times 2$ real covariance matrix of a Borel measure $\mu$ on $\mathbb{C}$ under
 `Complex.orthonormalBasisOneI.repr` ($z \mapsto (z.\mathrm{re}, z.\mathrm{im})$). -/
+@[expose]
 noncomputable def complexCovMatrix (μ : Measure ℂ) : Matrix (Fin 2) (Fin 2) ℝ :=
   TauCeti.covMatrix (μ.map Complex.orthonormalBasisOneI.repr)
 
@@ -149,10 +150,12 @@ theorem posSemidef_complexCovMatrix (μ : Measure ℂ) [IsFiniteMeasure μ] (hμ
 
 /-- The larger sorted eigenvalue $\lambda_{\max}$ of `Papers.arxiv_2604_05010.complexCovMatrix μ`.
 -/
+@[expose]
 noncomputable def covMaxEigenval (μ : Measure ℂ) : ℝ :=
   (isHermitian_complexCovMatrix μ).eigenvalues₀ ⟨0, by simp⟩
 /-- The smaller sorted eigenvalue $\lambda_{\min}$ of `Papers.arxiv_2604_05010.complexCovMatrix
 μ`. -/
+@[expose]
 noncomputable def covMinEigenval (μ : Measure ℂ) : ℝ :=
   (isHermitian_complexCovMatrix μ).eigenvalues₀ ⟨1, by simp⟩
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.covMaxEigenval`. -/
@@ -240,6 +243,7 @@ theorem covMinEigenval_eq (μ : Measure ℂ) :
 
 /-- The geometric aspect ratio $\mathrm{AR}(\mu) = \sqrt{\lambda_{\min}(\mu)/\lambda_{\max}(\mu)}$
 of a Borel measure $\mu$ on $\mathbb{C}$. -/
+@[expose]
 noncomputable def measureAspectRatio (μ : Measure ℂ) : ℝ :=
   √(covMinEigenval μ / covMaxEigenval μ)
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.measureAspectRatio`. -/
@@ -299,6 +303,7 @@ theorem measureAspectRatio_map_sub (μ : Measure ℂ) [IsProbabilityMeasure μ] 
 
 /-- The axis-aligned centered rectangle $[-p/2, p/2] \times_{\mathbb{C}} [-q/2, q/2] \subseteq
 \mathbb{C}$. -/
+@[expose]
 noncomputable def centeredRect (p q : ℝ) : Set ℂ :=
   Set.Icc (-p / 2) (p / 2) ×ℂ Set.Icc (-q / 2) (q / 2)
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.centeredRect`. -/
@@ -306,6 +311,7 @@ lemma centeredRect_def (p q : ℝ) :
     centeredRect p q = Set.Icc (-p / 2) (p / 2) ×ℂ Set.Icc (-q / 2) (q / 2) := rfl
 
 /-- The normalized uniform Lebesgue measure on `Papers.arxiv_2604_05010.centeredRect p q`. -/
+@[expose]
 noncomputable def uniformRectMeasure (p q : ℝ) : Measure ℂ :=
   (volume (centeredRect p q))⁻¹ • volume.restrict (centeredRect p q)
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.uniformRectMeasure`. -/
@@ -486,6 +492,7 @@ open scoped Real
 variable {ι : Type*}
 
 /-- Arithmetic mean $\bar{d} = |\iota|^{-1} \sum_{k \in \iota} d_k$ of a finite digit family. -/
+@[expose]
 noncomputable def digitMean [Fintype ι] (d : ι → ℂ) : ℂ :=
   (∑ k : ι, d k) / (Fintype.card ι : ℂ)
 
@@ -495,6 +502,7 @@ lemma digitMean_def [Fintype ι] (d : ι → ℂ) :
 
 /-- Centered digits $k \mapsto d_k - \bar{d}$ obtained by subtracting
 `Papers.arxiv_2604_05010.digitMean`. -/
+@[expose]
 noncomputable def centerDigits [Fintype ι] (d : ι → ℂ) : ι → ℂ := fun k ↦ d k - digitMean d
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.centerDigits`. -/
 lemma centerDigits_def [Fintype ι] (d : ι → ℂ) : centerDigits d = fun k ↦ d k - digitMean d := rfl
@@ -510,6 +518,7 @@ theorem sum_centerDigits_eq_zero [Fintype ι] [Nonempty ι] (d : ι → ℂ) :
   rw [mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero), sub_self]
 
 /-- Digit variance $\sigma^2 = |\iota|^{-1} \sum_{k \in \iota} \|t_k\|^2$. -/
+@[expose]
 noncomputable def digitVariance [Fintype ι] (t : ι → ℂ) : ℝ :=
   (∑ k : ι, ‖t k‖ ^ 2) / (Fintype.card ι : ℝ)
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.digitVariance`. -/
@@ -528,6 +537,7 @@ theorem digitVariance_pos_iff [Fintype ι] [Nonempty ι] {t : ι → ℂ} :
   by_contra! hall; simp [hall] at hpos
 
 /-- Algebraic variance $\tau = |\iota|^{-1} \sum_{k \in \iota} t_k^2 \in \mathbb{C}$. -/
+@[expose]
 noncomputable def algebraicVariance [Fintype ι] (t : ι → ℂ) : ℂ :=
   (∑ k : ι, (t k) ^ 2) / (Fintype.card ι : ℂ)
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.algebraicVariance`. -/
@@ -543,6 +553,7 @@ theorem norm_algebraicVariance_le_digitVariance [Fintype ι] (t : ι → ℂ) :
     (Nat.cast_nonneg _)
 
 /-- Digit anisotropy $\kappa = \|\tau\| / \sigma^2 \in [0, 1]$. -/
+@[expose]
 noncomputable def digitAnisotropy [Fintype ι] (t : ι → ℂ) : ℝ :=
   ‖algebraicVariance t‖ / digitVariance t
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.digitAnisotropy`. -/
@@ -585,6 +596,7 @@ theorem digitAnisotropy_eq_one_of_collinear [Fintype ι] [Nonempty ι] {c : ℂ}
     abs_of_pos hsum_pos, div_self hsum_pos.ne']
 
 /-- The $k$-th vertex $\exp(2\pi i k / N)$ of a regular $N$-gon on the unit circle. -/
+@[expose]
 noncomputable def regularPolygonDigit (N : ℕ) (k : Fin N) : ℂ :=
   Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / (N : ℂ))
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.regularPolygonDigit`. -/
@@ -653,6 +665,7 @@ theorem digitAnisotropy_regularPolygonDigit {N : ℕ} (hN : 3 ≤ N) :
 
 /-- Average squared rotation $u = |\iota|^{-1} \sum_{k \in I} s_k^2$ over orientation-preserving
 branches. -/
+@[expose]
 noncomputable def presRotAvg [Fintype ι] (s : ι → ℂ) (pres : ι → Bool) : ℂ :=
   (∑ k : ι, if pres k then (s k) ^ 2 else 0) / (Fintype.card ι : ℂ)
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.presRotAvg`. -/
@@ -661,6 +674,7 @@ lemma presRotAvg_def [Fintype ι] (s : ι → ℂ) (pres : ι → Bool) :
 
 /-- Average squared rotation $v = |\iota|^{-1} \sum_{k \in J} s_k^2$ over orientation-reversing
 branches. -/
+@[expose]
 noncomputable def revRotAvg [Fintype ι] (s : ι → ℂ) (pres : ι → Bool) : ℂ :=
   (∑ k : ι, if pres k then 0 else (s k) ^ 2) / (Fintype.card ι : ℂ)
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.revRotAvg`. -/
@@ -669,6 +683,7 @@ lemma revRotAvg_def [Fintype ι] (s : ι → ℂ) (pres : ι → Bool) :
 
 /-- Average linear rotation $u' = |\iota|^{-1} \sum_{k \in I} s_k$ over orientation-preserving
 branches. -/
+@[expose]
 noncomputable def presLinRotAvg [Fintype ι] (s : ι → ℂ) (pres : ι → Bool) : ℂ :=
   (∑ k : ι, if pres k then s k else 0) / (Fintype.card ι : ℂ)
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.presLinRotAvg`. -/
@@ -677,6 +692,7 @@ lemma presLinRotAvg_def [Fintype ι] (s : ι → ℂ) (pres : ι → Bool) :
 
 /-- Average linear rotation $v' = |\iota|^{-1} \sum_{k \in J} s_k$ over orientation-reversing
 branches. -/
+@[expose]
 noncomputable def revLinRotAvg [Fintype ι] (s : ι → ℂ) (pres : ι → Bool) : ℂ :=
   (∑ k : ι, if pres k then 0 else s k) / (Fintype.card ι : ℂ)
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.revLinRotAvg`. -/
@@ -752,6 +768,7 @@ theorem conjLinear_eq_iff {α β z w : ℂ} (h : ‖α‖ + ‖β‖ < 1) :
 /-- Shifted digit translations $\tilde{t}_k = s_k c + t_k - c/a$ (orientation-preserving) or
 $\tilde{t}_k = s_k \bar{c} + t_k - c/a$ (orientation-reversing) under conjugation by
 $z \mapsto z - c$. -/
+@[expose]
 noncomputable def shiftDigits (a : ℂ) (s t : ι → ℂ) (pres : ι → Bool) (c : ℂ) (k : ι) : ℂ :=
   (if pres k then s k * c else s k * starRingEnd ℂ c) + t k - c / a
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.shiftDigits`. -/
@@ -769,6 +786,7 @@ theorem conj_sub_simIFS_add {a : ℂ} (ha₀ : a ≠ 0) (s t : ι → ℂ) (pres
       hpk, Bool.false_eq_true, ↓reduceIte, map_add, div_eq_mul_inv] <;> linear_combination hc
 
 /-- The unique centering shift $c \in \mathbb{C}$ solving $\sum_{k \in \iota} \tilde{t}_k = 0$. -/
+@[expose]
 noncomputable def ifsCenteringShift [Fintype ι] (a : ℂ) (s t : ι → ℂ) (pres : ι → Bool) : ℂ :=
   ((1 - starRingEnd ℂ (a * presLinRotAvg s pres)) * (a * digitMean t) +
     (a * revLinRotAvg s pres) * starRingEnd ℂ (a * digitMean t)) /

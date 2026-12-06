@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Alternating Ordinary Binomial Moments
 
 This module formalizes Section 3 of Marta Na Chen and Wenchang Chu, *Summation Formulae for
-Binomial Moments* (`arXiv:2603.25913`), under standard Lean axioms.
+Binomial Moments* (`arXiv:2603.25913v1`), under standard Lean axioms.
 
 For nonnegative integers $m, n$, the alternating ordinary binomial moment is defined by
 $$B_m(n) := \sum_{k=1}^n (-1)^{k-1} \binom{2n}{n-k} k^m.$$
@@ -35,37 +35,38 @@ $n \in \mathbb{N}$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.25913».B`: alternating ordinary binomial moment $B_m(n) \in \mathbb{Z}$,
+* `Papers.arxiv_2603_25913.B`: alternating ordinary binomial moment $B_m(n) \in \mathbb{Z}$,
   with `B_def`, `B_zero_right`, and `B_one_right`.
-* `Papers.«arxiv-2603.25913».B_zero_eq`, `Papers.«arxiv-2603.25913».two_mul_B_zero`: evaluation
+* `Papers.arxiv_2603_25913.B_zero_eq`, `Papers.arxiv_2603_25913.two_mul_B_zero`: evaluation
   $B_0(n) = \tfrac{1}{2}\binom{2n}{n}$ for $n > 0$.
-* `Papers.«arxiv-2603.25913».B_one_eq`, `Papers.«arxiv-2603.25913».B_one_eq_choose`: evaluations
+* `Papers.arxiv_2603_25913.B_one_eq`, `Papers.arxiv_2603_25913.B_one_eq_choose`: evaluations
   $B_1(n) = \binom{2n}{n} \frac{n}{2(2n - 1)}$ (for all $n$) and $B_1(n) = \binom{2n-2}{n-1}$
   (for $n > 0$).
-* `Papers.«arxiv-2603.25913».B_two_eq`: evaluation $B_2(n) = 1$ if $n = 1$ and $0$ otherwise.
-* `Papers.«arxiv-2603.25913».B_two_mul_eq`: even-moment formula for $B_{2m}(n)$ ($m > 0$).
-* `Papers.«arxiv-2603.25913».B_two_mul_eq_zero_of_lt`: vanishing $B_{2m}(n) = 0$ for $0 < m < n$.
-* `Papers.«arxiv-2603.25913».B_one_add_two_mul_eq`,
-  `Papers.«arxiv-2603.25913».B_one_add_two_mul_eq_central`: odd-moment formulas for $B_{1+2m}(n)$
+* `Papers.arxiv_2603_25913.B_two_eq`: evaluation $B_2(n) = 1$ if $n = 1$ and $0$ otherwise.
+* `Papers.arxiv_2603_25913.B_two_mul_eq`: even-moment formula for $B_{2m}(n)$ ($m > 0$).
+* `Papers.arxiv_2603_25913.B_two_mul_eq_zero_of_lt`: vanishing $B_{2m}(n) = 0$ for $0 < m < n$.
+* `Papers.arxiv_2603_25913.B_one_add_two_mul_eq`,
+  `Papers.arxiv_2603_25913.B_one_add_two_mul_eq_central`: odd-moment formulas for $B_{1+2m}(n)$
   for all $m, n \in \mathbb{N}$.
-* `Papers.«arxiv-2603.25913».B_one_formula`, `Papers.«arxiv-2603.25913».B_three_formula`,
-  `Papers.«arxiv-2603.25913».B_five_formula`, `Papers.«arxiv-2603.25913».B_seven_formula`,
-  `Papers.«arxiv-2603.25913».B_nine_formula`: explicit closed forms for $B_1(n)$ through $B_9(n)$
+* `Papers.arxiv_2603_25913.B_one_formula`, `Papers.arxiv_2603_25913.B_three_formula`,
+  `Papers.arxiv_2603_25913.B_five_formula`, `Papers.arxiv_2603_25913.B_seven_formula`,
+  `Papers.arxiv_2603_25913.B_nine_formula`: explicit closed forms for $B_1(n)$ through $B_9(n)$
   valid for all $n \in \mathbb{N}$.
 
 ## Source correspondence
 
-* Section 3, line 636: `B`, `B_def`.
-* Section 3 warmups, lines 639–649: `two_mul_B_zero`, `B_zero_eq`, `B_one_eq_choose`, `B_one_eq`,
-  `B_two_eq_recurrence`, and `B_two_eq`.
-* Section 3.1, Theorem (`\label{thm=Bg}`, lines 652–669) and Corollary (lines 673–675):
-  `B_two_mul_eq` and `B_two_mul_eq_zero_of_lt`.
-* Section 3.2, Theorem (`\label{thm=Bh}`, lines 678–701) and Corollary (lines 710–716):
-  `B_one_add_two_mul_eq`, `B_one_add_two_mul_eq_central`, `B_one_formula`, `B_three_formula`,
-  `B_five_formula`, `B_seven_formula`, and `B_nine_formula`.
+* Section 3 (`Binomial_2n,n-k_=TG.tex`, line 636): `B`, `B_def`.
+* Section 3 warmups (`Binomial_2n,n-k_=TG.tex`, lines 639–649): `two_mul_B_zero`, `B_zero_eq`,
+  `B_one_eq_choose`, `B_one_eq`, `B_two_eq_recurrence`, and `B_two_eq`.
+* Section 3.1, Theorem 6 (`Binomial_2n,n-k_=TG.tex`, lines 652–669) and Corollary 7
+  (`Binomial_2n,n-k_=TG.tex`, lines 673–675): `B_two_mul_eq` and `B_two_mul_eq_zero_of_lt`.
+* Section 3.2, Theorem 8 (`Binomial_2n,n-k_=TG.tex`, lines 678–701) and Corollary 9
+  (`Binomial_2n,n-k_=TG.tex`, lines 710–716): `B_one_add_two_mul_eq`,
+  `B_one_add_two_mul_eq_central`, `B_one_formula`, `B_three_formula`, `B_five_formula`,
+  `B_seven_formula`, and `B_nine_formula`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_25913
 
@@ -75,7 +76,7 @@ open Finset Polynomial
 
 /-- The alternating ordinary binomial moment
 $B_m(n) = \sum_{k=1}^n (-1)^{k-1} \binom{2n}{n-k} k^m$. -/
-def B (m n : ℕ) : ℤ :=
+@[expose] def B (m n : ℕ) : ℤ :=
   ∑ k ∈ Finset.Icc 1 n, (-1 : ℤ) ^ (k - 1) * ((2 * n).choose (n - k) : ℤ) * (k : ℤ) ^ m
 
 /-- Defining formula for `B`. -/

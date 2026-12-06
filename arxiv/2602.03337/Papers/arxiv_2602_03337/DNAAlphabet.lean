@@ -54,12 +54,12 @@ minimizer* (`arXiv:2602.03337v1`), on concrete Boolean-group alphabets:
 
 ## Source correspondence
 
-- `vigemer.tex` (Section 2.1, lines 6–45, Table 1
-  `\label{tab:xor_dna}`): `DNABase`, `dnaEquiv`, `dna_xor_cayley_table`, `BitWord`,
-  `dna_lex_vigemin_example`, `dna_alt_vigemin_example`, `dna_antilex_vigemin_example`.
+- `vigemer.tex` (Section 2.1, lines 6–45, Table 1): `DNABase`, `dnaEquiv`,
+  `dna_xor_cayley_table`, `BitWord`, `dna_lex_vigemin_example`, `dna_alt_vigemin_example`,
+  `dna_antilex_vigemin_example`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_03337
 
@@ -77,21 +77,21 @@ inductive DNABase : Type
   deriving DecidableEq, Repr
 
 /-- Encoding of `DNABase` into `Fin 4` (`A ↦ 0, C ↦ 1, G ↦ 2, T ↦ 3`). -/
-def DNABase.toFin4 : DNABase → Fin 4
+@[expose] def DNABase.toFin4 : DNABase → Fin 4
   | .A => 0
   | .C => 1
   | .G => 2
   | .T => 3
 
 /-- Decoding from `Fin 4` to `DNABase`. -/
-def DNABase.ofFin4 : Fin 4 → DNABase
+@[expose] def DNABase.ofFin4 : Fin 4 → DNABase
   | ⟨0, _⟩ => .A
   | ⟨1, _⟩ => .C
   | ⟨2, _⟩ => .G
   | ⟨3, _⟩ => .T
 
 /-- Componentwise 2-bit XOR on `DNABase`. -/
-def DNABase.xor : DNABase → DNABase → DNABase
+@[expose] def DNABase.xor : DNABase → DNABase → DNABase
   | .A, x => x
   | x, .A => x
   | .C, .C => .A
@@ -105,7 +105,7 @@ def DNABase.xor : DNABase → DNABase → DNABase
   | .T, .T => .A
 
 /-- Scalar multiplication by `ZMod 2` on `DNABase`. -/
-def DNABase.smul (c : ZMod 2) (x : DNABase) : DNABase :=
+@[expose] def DNABase.smul (c : ZMod 2) (x : DNABase) : DNABase :=
   if c = 0 then .A else x
 
 /-- Finite enumeration of the four DNA letters `{A, C, G, T}`. -/
@@ -164,7 +164,7 @@ instance instModuleZMod2DNABase : Module (ZMod 2) DNABase where
 
 /-- Explicit 2-bit bijection `DNABase ≃ (Fin 2 → ZMod 2)` matching `A ↔ 00`, `C ↔ 01`,
 `G ↔ 10`, `T ↔ 11`. -/
-def dnaEquiv : DNABase ≃ (Fin 2 → ZMod 2) where
+@[expose] def dnaEquiv : DNABase ≃ (Fin 2 → ZMod 2) where
   toFun
     | .A => ![0, 0]
     | .C => ![0, 1]
@@ -227,7 +227,7 @@ theorem card_bitWord (b : ℕ) : Fintype.card (BitWord b) = 2 ^ b := by
 
 /-- Bit-list encoding of `BitWord b` into `List ℕ` (`0` and `1` entries) inducing lexicographical
 order. -/
-def BitWord.toBitList {b : ℕ} (x : BitWord b) : List ℕ :=
+@[expose] def BitWord.toBitList {b : ℕ} (x : BitWord b) : List ℕ :=
   List.ofFn fun i : Fin b ↦ (x.bits i).val
 
 /-- Injectivity of `BitWord.toBitList`. -/
@@ -240,8 +240,17 @@ theorem bitWord_toBitList_injective (b : ℕ) :
   exact ZMod.val_injective 2 (congrFun hfn i)
 
 /-- Lexicographical linear order on `BitWord b` induced by `BitWord.toBitList`. -/
-instance instLinearOrderBitWord (b : ℕ) : LinearOrder (BitWord b) :=
-  LinearOrder.lift' BitWord.toBitList (bitWord_toBitList_injective b)
+instance instLinearOrderBitWord (b : ℕ) : LinearOrder (BitWord b) where
+  le x y := x.toBitList ≤ y.toBitList
+  lt x y := x.toBitList < y.toBitList
+  le_refl x := le_refl _
+  le_trans x y z := le_trans
+  lt_iff_le_not_ge x y := lt_iff_le_not_ge
+  le_antisymm x y h1 h2 := bitWord_toBitList_injective b (le_antisymm h1 h2)
+  le_total x y := le_total _ _
+  toDecidableLE x y := inferInstanceAs (Decidable (x.toBitList ≤ y.toBitList))
+  toDecidableLT x y := inferInstanceAs (Decidable (x.toBitList < y.toBitList))
+  toDecidableEq := inferInstance
 
 /-- Zero `b`-bit word `0⋯0`. -/
 instance instZeroBitWord (b : ℕ) : Zero (BitWord b) := ⟨⟨0⟩⟩
@@ -286,19 +295,19 @@ end BitWordAlphabet
 section ConcreteExamples
 
 /-- Length-2 DNA vector constructor. -/
-def dnaVec2 (a b : DNABase) : List.Vector DNABase 2 :=
+@[expose] def dnaVec2 (a b : DNABase) : List.Vector DNABase 2 :=
   ⟨[a, b], rfl⟩
 
 /-- Length-3 DNA vector constructor. -/
-def dnaVec3 (a b c : DNABase) : List.Vector DNABase 3 :=
+@[expose] def dnaVec3 (a b c : DNABase) : List.Vector DNABase 3 :=
   ⟨[a, b, c], rfl⟩
 
 /-- Length-4 DNA vector constructor. -/
-def dnaVec4 (a b c d : DNABase) : List.Vector DNABase 4 :=
+@[expose] def dnaVec4 (a b c d : DNABase) : List.Vector DNABase 4 :=
   ⟨[a, b, c, d], rfl⟩
 
 /-- Length-5 DNA vector constructor. -/
-def dnaVec5 (a b c d e : DNABase) : List.Vector DNABase 5 :=
+@[expose] def dnaVec5 (a b c d e : DNABase) : List.Vector DNABase 5 :=
   ⟨[a, b, c, d, e], rfl⟩
 
 /-- Concrete vigemin under the lexicographical key `γ = AAA`: on `x = GCAC`, the 3-mers are `GCA`

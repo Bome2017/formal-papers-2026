@@ -357,6 +357,7 @@ theorem morsePolyV_ne_zero_of_real {g : ℝ} (hg : 1 / 2 ≤ g) {n : ℕ}
 
 /-- The $k$-th ordered complex zero of $V_n(p)$ (and of $\Psi_n(p)$) for $k : \mathrm{Fin}\; n$,
 obtained by shifting the real Meixner--Pollaczek zero by $-\mathrm{i}/2$. -/
+@[nolint defsWithUnderscore]
 def morseZero (g : ℝ) (n : ℕ) (k : Fin n) : ℂ :=
   (meixnerPollaczekZero (g - (n : ℝ)) (Real.pi / 2) n k : ℂ) - Complex.I / 2
 
@@ -630,6 +631,54 @@ theorem morseMomPsi_ne_zero_real {g : ℝ} {n : ℕ} (hn : (n : ℝ) < g - 1 / 2
   have him := im_eq_neg_half_of_morseMomPsi_eq_zero hg0 hκ hn_le hp_im hzero
   rw [Complex.ofReal_im] at him
   norm_num at him
+
+/-- For all $1/2 \le g$, $n \le \lfloor g - 1/2 \rfloor$ (including the zero-energy threshold
+$n = g - 1/2$), $\kappa_n \ne 0$, and every nonzero real momentum $p \in \mathbb{R} \setminus
+\{0\}$, $\Psi_n(p) \ne 0$. -/
+theorem morseMomPsi_ne_zero_real_of_ne_zero {g : ℝ} (hg : 1 / 2 ≤ g) {n : ℕ}
+    (hn : n ≤ morseBoundCount g) {κ_n : ℂ} (hκ : κ_n ≠ 0) {p : ℝ} (hp : p ≠ 0) :
+    morseMomPsi (g : ℂ) κ_n n (p : ℂ) ≠ 0 := by
+  have hpoch : (ascPochhammer ℂ n).eval (3 / 2 - (g : ℂ) - Complex.I * (p : ℂ)) ≠ 0 := by
+    rw [Ne, ascPochhammer_eval_eq_zero_iff]
+    rintro ⟨k, _, h0⟩
+    have him := congrArg Complex.im (show 3 / 2 - (g : ℂ) - Complex.I * (p : ℂ) + (k : ℂ) = 0 by
+      linear_combination h0)
+    simp only [Complex.add_im, Complex.sub_im, Complex.div_ofNat_im, Complex.im_ofNat,
+      Complex.ofReal_im, Complex.mul_im, Complex.I_im, Complex.I_re, Complex.ofReal_re,
+      Complex.natCast_im, zero_div, sub_zero, mul_zero, one_mul, add_zero, zero_sub,
+      Complex.zero_im] at him
+    exact hp (by linarith)
+  have h2g : ∀ k < n, 2 * (g : ℂ) - 2 * (n : ℂ) + (k : ℂ) ≠ 0 :=
+    fun k _ ↦ boundState_two_sub_two_ne_zero_complex hg hn k
+  have hΓ : ∀ m : ℕ, (g : ℂ) - 1 / 2 + Complex.I * (p : ℂ) ≠ -(m : ℂ) := by
+    intro m h0
+    have him := congrArg Complex.im h0
+    norm_num [Complex.add_im, Complex.sub_im, Complex.mul_im] at him
+    exact hp him
+  have hg0 : (g : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by linarith)
+  rw [ne_eq, morseMomPsi_eq_zero_iff_of_pole_free hg0 hκ hpoch h2g hΓ]
+  exact morsePolyV_ne_zero_of_real hg hn p
+
+/-- Global pole-free zero characterization for $1/2 \le g$ and $n \le \lfloor g - 1/2 \rfloor$:
+at any $p \in \mathbb{C}$ avoiding the Pochhammer and $\Gamma$ poles, $\Psi_n(p) = 0$ iff
+$p = \mathrm{morseZero}\; g\; n\; k$ for some $k : \mathrm{Fin}\; n$. -/
+theorem morseMomPsi_eq_zero_iff_exists_morseZero_of_pole_free {g : ℝ} (hg : 1 / 2 ≤ g)
+    {κ_n : ℂ} (hκ : κ_n ≠ 0) {n : ℕ} (hn : n ≤ morseBoundCount g) {p : ℂ}
+    (hp : (ascPochhammer ℂ n).eval (3 / 2 - (g : ℂ) - Complex.I * p) ≠ 0)
+    (hΓ : ∀ m : ℕ, (g : ℂ) - 1 / 2 + Complex.I * p ≠ -(m : ℂ)) :
+    morseMomPsi (g : ℂ) κ_n n p = 0 ↔ ∃ k : Fin n, morseZero g n k = p := by
+  have hg0 : (g : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by linarith)
+  have h2g : ∀ k < n, 2 * (g : ℂ) - 2 * (n : ℂ) + (k : ℂ) ≠ 0 :=
+    fun k _ ↦ boundState_two_sub_two_ne_zero_complex hg hn k
+  rw [morseMomPsi_eq_zero_iff_mem_roots_of_pole_free hg0 hκ hp h2g hΓ,
+    mem_roots_morsePolyVPoly_iff_exists_morseZero hg hn]
+
+/-- Threshold witness at $g = 1/2, n = 0$: at $p = 0$, the ground-state factor $\Gamma(g - 1/2 +
+\mathrm{i} p)$ hits its pole at $0$ (totalized to $0$ in Mathlib), so `morseMomPsi (1 / 2) κ₀ 0 0`
+vanishes even though `morsePolyV (1 / 2) 0 0 = 1 ≠ 0`. -/
+theorem morseMomPsi_half_zero_at_zero (κ₀ : ℂ) :
+    morseMomPsi (1 / 2 : ℂ) κ₀ 0 0 = 0 := by
+  simp [morseMomPsi_apply, morseGroundMomPsi_apply]
 
 /-- Simplicity of the zeros of $\Psi_n(p)$: for $1/2 \le g$, $n \le \lfloor g - 1/2 \rfloor$, and
 $\kappa_n \ne 0$, `deriv (morseMomPsi (g : ℂ) κ_n n) (morseZero g n k) ≠ 0`. -/

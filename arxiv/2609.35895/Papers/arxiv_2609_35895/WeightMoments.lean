@@ -27,7 +27,7 @@ import Mathlib.RingTheory.Polynomial.Pochhammer
 /-!
 # Generalized Charlier Weight, Moments, and Monic Orthogonal Polynomials
 
-Formalization of Section 2 (`\label{sec:weight-moments}`) of Hounkonnou (`arXiv:2609.35895v1`):
+Formalization of Section 2 of Hounkonnou (`arXiv:2609.35895v1`):
 the generalized Charlier discrete weight `\rho_\mu(k) = \mu^k / (k!)^2` as the `\nu = 1`
 specialization of `w_k(a, \nu) = a^k / ((\nu)_k k!)`, its discrete Pearson equation, moment
 identities and modified Bessel representations `M_0(\mu), \dots, M_5(\mu)`, the Euler operator
@@ -65,12 +65,12 @@ three-term recurrence coefficients `(\beta_n, \gamma_n)`, and initial values `\b
 
 `Arxiv_Hounkonnou1_Sept_27_2026_submitted.tex`
 (`arXiv:2609.35895v1`):
-`\label{eq:generalized-charlier-weight}`, `\label{eq:two-parameter-charlier-weight}`,
-`\label{eq:discrete-inner-product}`, `\label{eq:orthogonality}`, `\label{eq:pearson-equation}`,
-`\label{eq:weight-ratio}`, `\label{eq:shifted-weight-identity}`, `\label{eq:moments-definition}`,
-`\label{eq:moment-zero}`, `\label{eq:all-moments}`, `\label{eq:moment-one}`,
-`\label{eq:moment-recurrence}`, `\label{eq:explicit-M0}`–`\label{eq:explicit-M5}`,
-`\label{eq:beta-zero}`, `\label{eq:gamma-one-moment}`, `\label{eq:gamma-one}`.
+Eq. (3), Eq. (8),
+Eq. (9), Eq. (10), Eq. (11),
+Eq. (12), Eq. (13), Eq. (14),
+Eq. (15), Eq. (16), Eq. (17),
+Eq. (18), Eq. (21)–Eq. (26),
+Eq. (28), Eq. (29), Eq. (30).
 -/
 
 public section
@@ -333,7 +333,7 @@ theorem eulerDeriv_iterate_genCharlierMoment (j : ℕ) {μ : ℝ} (hμ : 0 < μ)
     rw [heq.deriv_eq, eulerDeriv_genCharlierMoment j hμ]
 
 /-- Iterated Euler operator `(\mu \frac{d}{d\mu})^j I_0(2\sqrt{\mu}) = M_j(\mu)`
-(`\label{eq:all-moments}`). -/
+(Eq. (16)). -/
 theorem eulerDeriv_iterate_besselI_zero (j : ℕ) {μ : ℝ} (hμ : 0 < μ) :
     ((fun g : ℝ → ℝ ↦ fun t ↦ t * deriv g t)^[j])
         (fun t ↦ Real.besselI 0 (2 * Real.sqrt t)) μ =

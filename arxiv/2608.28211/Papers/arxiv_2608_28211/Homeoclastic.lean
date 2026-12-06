@@ -1,24 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S. Bardyla, L. Elliott, Y. Péresse,
-   "Maximal subgroups of homeomorphism groups", arXiv:2608.28211,
-   https://arxiv.org/abs/2608.28211. Original paper copyright (c) 2026 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted from S. Bardyla, L. Elliott, and Y. Péresse, "Maximal subgroups of homeomorphism groups",
-arXiv:2608.28211 (v1), https://arxiv.org/abs/2608.28211. Copyright © 2026 S. Bardyla, L. Elliott,
-and Y. Péresse, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
-https://creativecommons.org/licenses/by/4.0/ and
-https://creativecommons.org/licenses/by/4.0/legalcode (subject to the Section 5 disclaimer of
-warranties: provided without warranties of any kind). This file is an AI-generated Lean 4
-adaptation of the source preprint and does not imply endorsement by the authors or licensor.
+   Adapted from S. Bardyla, L. Elliott, and Y. Péresse, "Maximal subgroups of homeomorphism
+   groups", arXiv:2608.28211 (v1), https://arxiv.org/abs/2608.28211. Copyright © 2026 S. Bardyla,
+   L. Elliott, and Y. Péresse, licensed under Creative Commons Attribution 4.0 International
+   (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/ and
+   https://creativecommons.org/licenses/by/4.0/legalcode (subject to the Section 5 disclaimer of
+   warranties: provided without warranties of any kind). This file is an AI-generated Lean 4
+   adaptation of the source preprint and does not imply endorsement by the authors or licensor.
 -/
 
 public import Mathlib.Order.Setoid.Partition
@@ -78,28 +67,28 @@ of S. Bardyla, L. Elliott, and Y. Péresse, *Maximal subgroups of homeomorphism 
 - Section 2:
   - Unlabeled Definition (`Moieties.tex`, lines 192–196): `TopologicalSpace.IsTopologicalMoiety`,
     `TopologicalSpace.isTopologicalMoiety_compl`.
-  - Definition 2.2 (, lines 198–208): `TopologicalSpace.IsHomeoclastic`,
+  - Definition 2.2 (`Moieties.tex`, lines 198–208): `TopologicalSpace.IsHomeoclastic`,
     `TopologicalSpace.IsHomeoclastic.infinite`,
     `TopologicalSpace.IsHomeoclastic.exists_fin_moiety_partition` (for $2 \le n$, since a single
     topological moiety on a nonempty space has nonempty complement and cannot cover the whole
     space; see `TopologicalSpace.not_exists_fin_moiety_partition_of_le_one`).
-  - Definition 2.3 (, lines 210–214):
+  - Definition 2.3 (`Moieties.tex`, lines 210–214):
     `TopologicalSpace.IsKappaHomeoclastic`, `TopologicalSpace.IsKappaHomeoclastic.mono`.
-  - Example 2.4(i) (, lines 220–221):
+  - Example 2.4(i) (`Moieties.tex`, lines 220–221):
     `TopologicalSpace.isKappaHomeoclastic_of_discreteTopology`.
 - Section 3:
-  - Lemma 3.1 (, lines 346–348):
+  - Lemma 3.1 (`Moieties.tex`, lines 346–348):
     `TopologicalSpace.IsTopologicalMoiety.image_val`,
     `TopologicalSpace.IsTopologicalMoiety.of_preimage_val`.
-  - Unlabeled definitions of TM filters and TM ultrafilters (lines 357–362):
+  - Unlabeled definitions of TM filters and TM ultrafilters (`Moieties.tex`, lines 357–362):
     `TopologicalSpace.IsTMFilter`, `TopologicalSpace.IsTMUltrafilter`,
     `TopologicalSpace.TMFilter`, `TopologicalSpace.TMUltrafilter`.
-  - Lemma 3.3 (, lines 365–377):
+  - Lemma 3.3 (`Moieties.tex`, lines 365–377):
     `TopologicalSpace.isTMUltrafilter_iff_maximal`,
     `TopologicalSpace.TMFilter.isMax_iff_isTMUltrafilter`.
-  - Lemma 3.4 (, lines 382–396):
+  - Lemma 3.4 (`Moieties.tex`, lines 382–396):
     `TopologicalSpace.two_pow_two_pow_le_card_tmUltrafilter`.
-  - Proposition 3.5 (, lines 400–435):
+  - Proposition 3.5 (`Moieties.tex`, lines 400–435):
     `TopologicalSpace.isKappaHomeoclastic_prod_of_discrete`.
 
 ## Formalization Notes
@@ -107,12 +96,14 @@ of S. Bardyla, L. Elliott, and Y. Péresse, *Maximal subgroups of homeomorphism 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Cardinal Filter Topology
 open Function Set
 
 universe u v
+
+namespace Papers.arxiv_2608_28211
 
 /-! ### Private topological disjoint-union helpers -/
 
@@ -309,7 +300,7 @@ namespace Homeomorph
 
 section MoietyTransport
 
-open TopologicalSpace
+open Papers.arxiv_2608_28211.TopologicalSpace
 
 variable {X : Type u} {Y : Type v} [TopologicalSpace X] [TopologicalSpace Y]
 
@@ -326,15 +317,16 @@ theorem isTopologicalMoiety_image (e : X ≃ₜ Y) {M : Set X} :
       fun ⟨f⟩ ↦ ⟨(e.image M).symm.trans (f.trans e)⟩⟩
   have hcompl : Nonempty (↥(e '' M)ᶜ ≃ₜ Y) ↔ Nonempty (↥Mᶜ ≃ₜ X) := by
     have heq : (e '' M)ᶜ = e '' Mᶜ := (e.image_compl M).symm
-    refine ⟨fun ⟨f⟩ ↦ ⟨(e.image Mᶜ).trans ((Homeomorph.setCongr heq).symm.trans (f.trans e.symm))⟩,
-      fun ⟨f⟩ ↦ ⟨(Homeomorph.setCongr heq).trans ((e.image Mᶜ).symm.trans (f.trans e))⟩⟩
+    refine ⟨fun ⟨f⟩ ↦
+        ⟨(e.image Mᶜ).trans ((_root_.Homeomorph.setCongr heq).symm.trans (f.trans e.symm))⟩,
+      fun ⟨f⟩ ↦ ⟨(_root_.Homeomorph.setCongr heq).trans ((e.image Mᶜ).symm.trans (f.trans e))⟩⟩
   exact and_congr hcl (and_congr hsub hcompl)
 
 /-- Homeomorphisms preserve and reflect topological moieties under preimage. -/
 @[simp]
 theorem isTopologicalMoiety_preimage (e : X ≃ₜ Y) {M : Set Y} :
     IsTopologicalMoiety (e ⁻¹' M) ↔ IsTopologicalMoiety M := by
-  rw [← e.image_symm, e.symm.isTopologicalMoiety_image]
+  rw [← e.image_symm, isTopologicalMoiety_image e.symm]
 
 end MoietyTransport
 
@@ -404,7 +396,7 @@ class IsHomeoclastic (X : Type u) [TopologicalSpace X] : Prop where
   t2Space : T2Space X
   /-- The topological moieties of `X` form a subbasis for the topology of `X`. -/
   eq_generateFrom_moieties :
-    ‹TopologicalSpace X› = TopologicalSpace.generateFrom {M : Set X | IsTopologicalMoiety M}
+    ‹TopologicalSpace X› = _root_.TopologicalSpace.generateFrom {M : Set X | IsTopologicalMoiety M}
   /-- Whenever `X` is partitioned into two clopen sets `A` and `B`, at least one of `A` or `B` is
   homeomorphic to `X`. -/
   homeomorph_or_homeomorph_of_clopen_partition :
@@ -520,7 +512,7 @@ namespace Homeomorph
 
 section HomeoclasticTransport
 
-open TopologicalSpace
+open Papers.arxiv_2608_28211.TopologicalSpace
 
 variable {X : Type u} {Y : Type v} [TopologicalSpace X] [TopologicalSpace Y]
 
@@ -531,22 +523,22 @@ theorem isHomeoclastic (e : X ≃ₜ Y) [IsHomeoclastic X] : IsHomeoclastic Y wh
   eq_generateFrom_moieties := by
     let g : Y → X := e.symm
     calc
-      ‹TopologicalSpace Y› = TopologicalSpace.induced g ‹TopologicalSpace X› :=
+      ‹TopologicalSpace Y› = _root_.TopologicalSpace.induced g ‹TopologicalSpace X› :=
         e.symm.induced_eq.symm
-      _ = TopologicalSpace.induced g
-            (TopologicalSpace.generateFrom {M : Set X | IsTopologicalMoiety M}) :=
-          congrArg (TopologicalSpace.induced g)
+      _ = _root_.TopologicalSpace.induced g
+            (_root_.TopologicalSpace.generateFrom {M : Set X | IsTopologicalMoiety M}) :=
+          congrArg (_root_.TopologicalSpace.induced g)
             (IsHomeoclastic.eq_generateFrom_moieties (X := X))
-      _ = TopologicalSpace.generateFrom
+      _ = _root_.TopologicalSpace.generateFrom
             (preimage g '' {M : Set X | IsTopologicalMoiety M}) := induced_generateFrom_eq
-      _ = TopologicalSpace.generateFrom {N : Set Y | IsTopologicalMoiety N} := by
+      _ = _root_.TopologicalSpace.generateFrom {N : Set Y | IsTopologicalMoiety N} := by
           congr 1
           ext N
           simp only [mem_image, Set.mem_ofPred_eq]
           refine ⟨fun ⟨M, hM, hMN⟩ ↦ ?_,
-            fun hN ↦ ⟨e ⁻¹' N, e.isTopologicalMoiety_preimage.mpr hN, ?_⟩⟩
+            fun hN ↦ ⟨e ⁻¹' N, (isTopologicalMoiety_preimage e).mpr hN, ?_⟩⟩
           · rw [← hMN]
-            exact e.symm.isTopologicalMoiety_preimage.mpr hM
+            exact (isTopologicalMoiety_preimage e.symm).mpr hM
           · change e.symm ⁻¹' (e ⁻¹' N) = N
             rw [← e.image_eq_preimage_symm, e.image_preimage]
   homeomorph_or_homeomorph_of_clopen_partition := by
@@ -559,27 +551,27 @@ theorem isHomeoclastic (e : X ≃ₜ Y) [IsHomeoclastic X] : IsHomeoclastic Y wh
     rcases IsHomeoclastic.homeomorph_or_homeomorph_of_clopen_partition hA' hB' hdj' hunion' with
       hAX | hBX
     · obtain ⟨f⟩ := hAX
-      exact Or.inl ⟨(Homeomorph.setCongr (e.image_preimage A)).symm.trans
+      exact Or.inl ⟨(_root_.Homeomorph.setCongr (e.image_preimage A)).symm.trans
         ((e.image (e ⁻¹' A)).symm.trans (f.trans e))⟩
     · obtain ⟨f⟩ := hBX
-      exact Or.inr ⟨(Homeomorph.setCongr (e.image_preimage B)).symm.trans
+      exact Or.inr ⟨(_root_.Homeomorph.setCongr (e.image_preimage B)).symm.trans
         ((e.image (e ⁻¹' B)).symm.trans (f.trans e))⟩
   clopen_homeomorph_iff_exists_moiety := by
     intro U hU
     have hU' : IsClopen (e ⁻¹' U) := hU.preimage e.continuous
     have hequiv : Nonempty (U ≃ₜ Y) ↔ Nonempty (↥(e ⁻¹' U) ≃ₜ X) :=
       ⟨fun ⟨f⟩ ↦ ⟨(e.image (e ⁻¹' U)).trans
-          ((Homeomorph.setCongr (e.image_preimage U)).trans (f.trans e.symm))⟩,
-        fun ⟨f⟩ ↦ ⟨(Homeomorph.setCongr (e.image_preimage U)).symm.trans
+          ((_root_.Homeomorph.setCongr (e.image_preimage U)).trans (f.trans e.symm))⟩,
+        fun ⟨f⟩ ↦ ⟨(_root_.Homeomorph.setCongr (e.image_preimage U)).symm.trans
           ((e.image (e ⁻¹' U)).symm.trans (f.trans e))⟩⟩
     rw [hequiv, IsHomeoclastic.clopen_homeomorph_iff_exists_moiety hU']
     exact ⟨fun ⟨M, hMU, hM⟩ ↦ ⟨e '' M, image_subset_iff.mpr hMU,
-        e.isTopologicalMoiety_image.mpr hM⟩,
-      fun ⟨N, hNU, hN⟩ ↦ ⟨e ⁻¹' N, preimage_mono hNU, e.isTopologicalMoiety_preimage.mpr hN⟩⟩
+        (isTopologicalMoiety_image e).mpr hM⟩,
+      fun ⟨N, hNU, hN⟩ ↦ ⟨e ⁻¹' N, preimage_mono hNU, (isTopologicalMoiety_preimage e).mpr hN⟩⟩
 
 /-- Homeomorphic spaces are simultaneously homeoclastic. -/
 theorem isHomeoclastic_iff (e : X ≃ₜ Y) : IsHomeoclastic X ↔ IsHomeoclastic Y :=
-  ⟨fun _ ↦ e.isHomeoclastic, fun _ ↦ e.symm.isHomeoclastic⟩
+  ⟨fun _ ↦ isHomeoclastic e, fun _ ↦ isHomeoclastic e.symm⟩
 
 end HomeoclasticTransport
 
@@ -595,7 +587,7 @@ variable {X : Type u} [TopologicalSpace X]
 theorem IsTopologicalMoiety.isHomeoclastic [IsHomeoclastic X] {M : Set X}
     (hM : IsTopologicalMoiety M) : IsHomeoclastic M := by
   obtain ⟨e⟩ := hM.nonempty_homeomorph
-  exact e.symm.isHomeoclastic
+  exact Homeomorph.isHomeoclastic e.symm
 
 /-- Every homeoclastic space is infinite. -/
 instance IsHomeoclastic.infinite [IsHomeoclastic X] : Infinite X := by
@@ -744,7 +736,7 @@ namespace Homeomorph
 
 section KappaHomeoclasticTransport
 
-open TopologicalSpace
+open Papers.arxiv_2608_28211.TopologicalSpace
 
 variable {κ : Cardinal.{u}} {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
 
@@ -752,7 +744,7 @@ private theorem isKappaHomeoclastic_imp (e : X ≃ₜ Y) (h : IsKappaHomeoclasti
     IsKappaHomeoclastic κ Y := by
   have hX : IsHomeoclastic X := h.isHomeoclastic
   obtain ⟨P, hP, hcard, hM⟩ := h.exists_partition
-  refine ⟨h.aleph0_le, e.isHomeoclastic, ⟨(Set.image e) '' P, ?_, ?_, ?_⟩⟩
+  refine ⟨h.aleph0_le, isHomeoclastic e, ⟨(Set.image e) '' P, ?_, ?_, ?_⟩⟩
   · have hpd : ((Set.image e) '' P).PairwiseDisjoint id := by
       rintro _ ⟨A, hAP, rfl⟩ _ ⟨B, hBP, rfl⟩ hne
       have hAB : A ≠ B := fun hEq ↦ hne (congrArg (Set.image e) hEq)
@@ -767,12 +759,12 @@ private theorem isKappaHomeoclastic_imp (e : X ≃ₜ Y) (h : IsKappaHomeoclasti
     exact hpd.isPartition_of_exists_of_ne_empty hcov hemp
   · rw [Cardinal.mk_image_eq (image_injective.mpr e.injective), hcard]
   · rintro _ ⟨A, hAP, rfl⟩
-    exact e.isTopologicalMoiety_image.mpr (hM A hAP)
+    exact (isTopologicalMoiety_image e).mpr (hM A hAP)
 
 /-- Homeomorphic spaces in the same universe are simultaneously `κ`-homeoclastic. -/
 theorem isKappaHomeoclastic_iff (e : X ≃ₜ Y) :
     IsKappaHomeoclastic κ X ↔ IsKappaHomeoclastic κ Y :=
-  ⟨e.isKappaHomeoclastic_imp, e.symm.isKappaHomeoclastic_imp⟩
+  ⟨isKappaHomeoclastic_imp e, isKappaHomeoclastic_imp e.symm⟩
 
 end KappaHomeoclasticTransport
 
@@ -1252,7 +1244,8 @@ theorem isKappaHomeoclastic_of_discreteTopology (X : Type u) [TopologicalSpace X
     · apply le_antisymm (le_generateFrom fun M _ ↦ isOpen_discrete M)
       intro s _
       rw [← biUnion_of_singleton s]
-      refine @isOpen_biUnion _ _ (generateFrom {M : Set X | IsTopologicalMoiety M}) _ _
+      refine @isOpen_biUnion _ _
+        (_root_.TopologicalSpace.generateFrom {M : Set X | IsTopologicalMoiety M}) _ _
         fun x _ ↦ ?_
       obtain ⟨A, B, hAU, hBU, hdj, _, hAcard, hBcard⟩ :=
         exists_disjoint_card_moieties (card_compl_singleton_eq x)
@@ -1275,8 +1268,10 @@ theorem isKappaHomeoclastic_of_discreteTopology (X : Type u) [TopologicalSpace X
         · rfl
         · exact h2.resolve_right fun hyB ↦ hdj.le_bot ⟨hyA, hyB⟩
       rw [← hinter]
-      exact @IsOpen.inter _ (generateFrom {M : Set X | IsTopologicalMoiety M}) _ _
-        (GenerateOpen.basic _ hM₁) (GenerateOpen.basic _ hM₂)
+      exact @IsOpen.inter _
+        (_root_.TopologicalSpace.generateFrom {M : Set X | IsTopologicalMoiety M}) _ _
+        (_root_.TopologicalSpace.GenerateOpen.basic _ hM₁)
+        (_root_.TopologicalSpace.GenerateOpen.basic _ hM₂)
     · intro A B _ _ hdj hunion
       have hBeq : B = Aᶜ := by
         ext x
@@ -1376,7 +1371,7 @@ to `I × X` for any discrete subspace `S : Set I` of cardinality strictly less t
 `I × X` is `#I`-homeoclastic. -/
 theorem isKappaHomeoclastic_prod_of_discrete {I X : Type u} [TopologicalSpace I]
     [DiscreteTopology I] [Infinite I] [TopologicalSpace X] [Infinite X] [T2Space X]
-    (hbasis : IsTopologicalBasis {U : Set X | IsClopen U})
+    (hbasis : _root_.TopologicalSpace.IsTopologicalBasis {U : Set X | IsClopen U})
     (hclopen : ∀ U : Set X, IsClopen U → U.Nonempty → Nonempty (U ≃ₜ X))
     (hnot : ∀ S : Set I, #S < #I → IsEmpty (S × X ≃ₜ I × X)) :
     IsKappaHomeoclastic (#I) (I × X) := by
@@ -1398,7 +1393,8 @@ theorem isKappaHomeoclastic_prod_of_discrete {I X : Type u} [TopologicalSpace I]
     · apply le_antisymm
         (le_generateFrom fun W hW ↦ (show IsTopologicalMoiety W from hW).isClopen.isOpen)
       intro O hO
-      rw [@isOpen_iff_forall_mem_open _ (generateFrom {W : Set (I × X) | IsTopologicalMoiety W})]
+      rw [@isOpen_iff_forall_mem_open _
+        (_root_.TopologicalSpace.generateFrom {W : Set (I × X) | IsTopologicalMoiety W})]
       rintro ⟨i, x⟩ hix
       obtain ⟨V₁, V₂, _, hV₂open, hiV₁, hxV₂, hVsub⟩ := isOpen_prod_iff.mp hO i x hix
       obtain ⟨U, hUcl, hxU, hUV₂⟩ := hbasis.exists_subset_of_mem_open hxV₂ hV₂open
@@ -1427,8 +1423,10 @@ theorem isKappaHomeoclastic_prod_of_discrete {I X : Type u} [TopologicalSpace I]
             (fun hjB ↦ False.elim (hdjAB.le_bot ⟨hjA, hjB⟩)),
           fun h ↦ ⟨Or.inl h, Or.inl h⟩⟩
       refine ⟨({i} : Set I) ×ˢ U, hrect_sub, hinter ▸ ?_, ⟨rfl, hxU⟩⟩
-      exact @IsOpen.inter _ (generateFrom {W : Set (I × X) | IsTopologicalMoiety W}) _ _
-        (GenerateOpen.basic _ hW₁M) (GenerateOpen.basic _ hW₂M)
+      exact @IsOpen.inter _
+        (_root_.TopologicalSpace.generateFrom {W : Set (I × X) | IsTopologicalMoiety W}) _ _
+        (_root_.TopologicalSpace.GenerateOpen.basic _ hW₁M)
+        (_root_.TopologicalSpace.GenerateOpen.basic _ hW₂M)
     · intro A B hA hB _ hunion
       rw [hhomeo_iff hA, hhomeo_iff hB]
       have hcov_supp : supp A ∪ supp B = Set.univ := by
@@ -1473,3 +1471,5 @@ theorem isKappaHomeoclastic_prod_of_discrete {I X : Type u} [TopologicalSpace I]
 end DiscreteAndProducts
 
 end TopologicalSpace
+
+end Papers.arxiv_2608_28211

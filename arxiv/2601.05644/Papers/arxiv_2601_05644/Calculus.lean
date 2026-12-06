@@ -39,9 +39,8 @@ Immanuel Bomze, Chiara Faccio, Francesco Rinaldi, and Giovanni Spisso,
 
 ## Source correspondence
 
-Corresponds to `template.tex` Section 2.1 (`\eqref{Hux}`,
-gradients `∇_x g_U`, `∇_y g_U`, and Euler's theorem for homogeneous degree-2 quadratic forms in
-the proof of Lemma `\ref{kktlem}`).
+Corresponds to `template.tex` Section 2.1 (eq. (12), gradients `∇_x g_U`, `∇_y g_U`, and Euler's
+theorem for homogeneous degree-2 quadratic forms in the proof of Lemma 1, lines 427–550).
 
 ## Formalization Notes
 
@@ -102,7 +101,7 @@ theorem gradXG_apply (β : ℝ) (G : SimpleGraph V) (x : EuclideanSpace ℝ V) (
     gradXG β G x i = 2 * ((β • (denseRegAdj V - regAdj G) - regAdj G) *ᵥ WithLp.ofLp x) i := by
   rw [gradXG_def]
 
-/-- Formula `\eqref{Hux}`: on `x ∈ stdSimplex V`,
+/-- Formula eq. (12): on `x ∈ stdSimplex V`,
 `(gradXG β G x) i = β * (2 - x i) - 2 * (1 + β) * (regAdj G *ᵥ x) i`. -/
 theorem gradXG_eq_Hux (β : ℝ) (G : SimpleGraph V) {x : EuclideanSpace ℝ V}
     (hx : x ∈ Optimization.stdSimplex V) (i : V) :

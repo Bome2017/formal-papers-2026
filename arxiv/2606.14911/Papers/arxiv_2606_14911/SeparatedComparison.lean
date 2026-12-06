@@ -14,12 +14,12 @@ module
 public import Papers.arxiv_2606_14911.CommonScaling
 public import Papers.arxiv_2606_14911.Defs
 public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Finset.Prod
-public import Mathlib.Data.Int.Interval
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
+import Mathlib.Data.Finset.Prod
+import Mathlib.Data.Int.Interval
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Comparison Between Planar Common-Scaling Design and Separated 1D Processing
@@ -37,14 +37,17 @@ constraints.
   one-dimensional non-uniform linear subarray signal, normalized frequency, scaling factor
   $\beta_i^{(1\mathrm{D})}$, and scalar CRT modulus $L_i$.
 - `one_dim_no_common_scaling`: Proposition 1, proving that two one-dimensional subarrays with
-  the same
-  number of antenna elements satisfy $\beta_1^{(1\mathrm{D})} = \beta_2^{(1\mathrm{D})}$ if and
-  only if $d_1 = d_2$.
+  the same number of antenna elements satisfy $\beta_1^{(1\mathrm{D})} = \beta_2^{(1\mathrm{D})}$
+  if and only if $d_1 = d_2$.
 - `Papers.arxiv_2606_14911.planar_modulus_det_abs`,
-  `Papers.arxiv_2606_14911.planar_common_scaling_equal_elements`: proof that equal antenna counts
-  $|\det(\mathbf{N}_1)| = |\det(\mathbf{N}_2)|$ and common scaling $\beta_1 = \beta_2$ imply
-  $\alpha_1 = \alpha_2$ and $\det(\mathbf{M}_1) = \det(\mathbf{M}_2)$ while still permitting
-  distinct matrix moduli $\mathbf{N}_1 \ne \mathbf{N}_2$.
+  `Papers.arxiv_2606_14911.planar_common_scaling_equal_elements_abs`,
+  `Papers.arxiv_2606_14911.planar_common_scaling_equal_elements`,
+  `Papers.arxiv_2606_14911.planar_common_scaling_sign_flip_example`: proof that equal antenna
+  counts $|\det(\mathbf{N}_1)| = |\det(\mathbf{N}_2)|$ and common scaling $\beta_1 = \beta_2$
+  imply $|\alpha_1| = |\alpha_2|$ and $|\det(\mathbf{M}_1)| = |\det(\mathbf{M}_2)|$, and under
+  the standing positivity convention $\alpha_1, \alpha_2 > 0$ imply $\alpha_1 = \alpha_2$ and
+  $\det(\mathbf{M}_1) = \det(\mathbf{M}_2)$ while still permitting distinct matrix moduli
+  $\mathbf{N}_1 \ne \mathbf{N}_2$.
 - `Papers.arxiv_2606_14911.ex1M₁`, `Papers.arxiv_2606_14911.ex1M₂`,
   `Papers.arxiv_2606_14911.ex1N₁`, `Papers.arxiv_2606_14911.ex1N₂`,
   `Papers.arxiv_2606_14911.ex1Rf`, `Papers.arxiv_2606_14911.ex1Array₁`,
@@ -53,21 +56,25 @@ constraints.
   `Papers.arxiv_2606_14911.ex1_unambiguous_range_iff`,
   `Papers.arxiv_2606_14911.ex1_param_error_bounds`: Example 1
   on a $19 \times 19$ platform with 175 antennas and minimum spacing $1$.
-- `Papers.arxiv_2606_14911.ex2HorizArray₁`, `Papers.arxiv_2606_14911.ex2HorizArray₂`,
-  `Papers.arxiv_2606_14911.ex2VertArray`,
-  `ex1_beats_ex2_shift_error_at_seven`: Example 2 and the strict cross-range shift
-  reconstruction error
-  bound advantage at $N_{\mathrm{DFT}} = 7$.
+- `Papers.arxiv_2606_14911.realLcm`, `Papers.arxiv_2606_14911.ex2HorizArray₁`,
+  `Papers.arxiv_2606_14911.ex2HorizArray₂`, `Papers.arxiv_2606_14911.ex2VertArray`,
+  `Papers.arxiv_2606_14911.ex2_unambiguous_shift_range`,
+  `ex1_beats_ex2_shift_error_at_seven`: Example 2 (with real-valued LCM $\mathrm{LCM}(L_1, L_2)$)
+  and the strict cross-range shift reconstruction error bound advantage at $N_{\mathrm{DFT}} = 7$.
 
 ## Source correspondence
 
-- `part2.tex`: Section IV-A (`\label{s4.1}`, lines 644–909),
-  including Proposition 1, Example 1, Example 2, and
-  equations `\label{eq:1d_signal_common_scaling}` through `\label{eq:sep_height_range_example}`.
+- `part2.tex`: Section IV-A (`part2.tex:644–909`), including Proposition 1 (`part2.tex:684–689`),
+  Example 1 (`part2.tex:779–856`), Example 2 (`part2.tex:858–888`), and Eq. (47)–(59).
 
 ## Formalization Notes
 
-None.
+- `planar_common_scaling_equal_elements` makes explicit the paper's standing positivity
+  convention $\alpha_1, \alpha_2 > 0$ (`part2.tex:169–174`, `711–736`); without positivity,
+  `planar_common_scaling_equal_elements_abs` yields $|\alpha_1| = |\alpha_2|$ and
+  $|\det(\mathbf{M}_1)| = |\det(\mathbf{M}_2)|$, and
+  `planar_common_scaling_sign_flip_example` witnesses the sign-flip counterexample
+  $\alpha_2 = -\alpha_1$. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -80,25 +87,29 @@ section OneDimSubarrayModel
 
 /-- One-dimensional non-uniform linear subarray SAR signal
 $S_i(m) = \exp(j 2\pi \frac{F_i}{M} m)$ at the shifted range-Doppler cell for
-$m = 0, 1, \dots, M - 1$ (equation `\label{eq:1d_signal_common_scaling}`). -/
+$m = 0, 1, \dots, M - 1$ (`part2.tex:661–665`, Eq. (47)). -/
+@[nolint defsWithUnderscore]
 noncomputable def oneDimSignal (F : ℝ) (M : ℕ) (m : ℕ) : ℂ :=
   Complex.exp (Complex.I * ((2 * Real.pi * (F / (M : ℝ)) * (m : ℝ) : ℝ) : ℂ))
 
 /-- Normalized frequency $F_i = \frac{M \Delta_x d_i}{R_0 \lambda} \Delta_{\mathrm{shift}}$ of
 the $i$-th one-dimensional subarray with $M$ antenna elements and inter-element spacing $d_i$
-(equation `\label{eq:1d_Fi_def}`). -/
+(`part2.tex:667–672`, Eq. (48)). -/
+@[nolint defsWithUnderscore]
 noncomputable def oneDimFreq (R₀ lam : ℝ) (M : ℕ) (deltaX d deltaShift : ℝ) : ℝ :=
   ((M : ℝ) * deltaX * d / (R₀ * lam)) * deltaShift
 
 /-- Scaling factor $\beta_i^{(1\mathrm{D})} = \frac{R_0 \lambda}{M \Delta_x d_i}$ relating
 $\Delta_{\mathrm{shift}} = \beta_i^{(1\mathrm{D})} F_i$ in the one-dimensional subarray
-formulation (equation `\label{eq:1d_beta_def}`). -/
+formulation (`part2.tex:674–681`, Eq. (49)). -/
+@[nolint defsWithUnderscore]
 noncomputable def oneDimScaling (R₀ lam : ℝ) (M : ℕ) (deltaX d : ℝ) : ℝ :=
   (R₀ * lam) / ((M : ℝ) * deltaX * d)
 
 /-- Scalar CRT modulus $L_i = \frac{R \lambda}{\Delta_x d_i}$ of the $i$-th one-dimensional
 non-uniform linear subarray with inter-element spacing $d_i$
-(equation `\label{eq:sep_moduli_example}`). -/
+(`part2.tex:862–866`, Eq. (55)). -/
+@[nolint defsWithUnderscore]
 noncomputable def oneDimModulus (R lam deltaX d : ℝ) : ℝ :=
   (R * lam) / (deltaX * d)
 
@@ -121,7 +132,7 @@ theorem oneDimModulus_def (R lam deltaX d : ℝ) :
   rfl
 
 /-- Consistency relation $\beta_i^{(1\mathrm{D})} F_i = \Delta_{\mathrm{shift}}$ from
-equation `\label{eq:1d_beta_def}`. -/
+Eq. (49) (`part2.tex:674–681`). -/
 theorem oneDimScaling_mul_oneDimFreq {R₀ lam deltaX d deltaShift : ℝ} {M : ℕ}
     (hM : M ≠ 0) (hRlam : R₀ * lam ≠ 0) (hdx : deltaX ≠ 0) (hd : d ≠ 0) :
     oneDimScaling R₀ lam M deltaX d * oneDimFreq R₀ lam M deltaX d deltaShift = deltaShift := by
@@ -180,11 +191,45 @@ theorem planar_modulus_det_abs (alpha : ℝ) (M : Matrix (Fin 2) (Fin 2) ℝ) :
     |(subarrayModulus alpha M).det| = alpha ^ 2 * |M.det| := by
   rw [subarrayModulus_def, det_smul_fin_two, det_adjugate_transpose_fin_two, abs_mul, abs_sq]
 
-/-- Equal-element-count common-scaling characterization in 2D (Section IV-A, lines 722–736):
-if two planar subarrays with $\alpha_1, \alpha_2 > 0$ and nonsingular generator matrices
-$\mathbf{M}_1, \mathbf{M}_2$ have the same number of antenna elements
-$|\det(\mathbf{N}_1)| = |\det(\mathbf{N}_2)|$ and satisfy the common-scaling condition
-$\beta_1 = \beta_2$, then $\alpha_1 = \alpha_2$ and $\det(\mathbf{M}_1) = \det(\mathbf{M}_2)$. -/
+/-- Equal-element-count common-scaling magnitude characterization in 2D (`part2.tex:722–736`):
+without sign assumptions on $\alpha_1, \alpha_2$, equal element counts
+$|\det(\mathbf{N}_1)| = |\det(\mathbf{N}_2)|$ and common scaling $\beta_1 = \beta_2$ imply
+$|\alpha_1| = |\alpha_2|$, $|\det(\mathbf{M}_1)| = |\det(\mathbf{M}_2)|$, and
+$\alpha_1 \det(\mathbf{M}_1) = \alpha_2 \det(\mathbf{M}_2)$. -/
+theorem planar_common_scaling_equal_elements_abs {alpha₁ alpha₂ R lam : ℝ}
+    {M₁ M₂ : Matrix (Fin 2) (Fin 2) ℝ}
+    (hα₁ : alpha₁ ≠ 0) (hα₂ : alpha₂ ≠ 0) (hM₁ : M₁.det ≠ 0) (hM₂ : M₂.det ≠ 0)
+    (hRlam : R * lam ≠ 0)
+    (hcard : |(subarrayModulus alpha₁ M₁).det| = |(subarrayModulus alpha₂ M₂).det|)
+    (hcs : CommonScalingCondition alpha₁ alpha₂ R lam M₁ M₂) :
+    |alpha₁| = |alpha₂| ∧ |M₁.det| = |M₂.det| ∧ alpha₁ * M₁.det = alpha₂ * M₂.det := by
+  rw [commonScalingCondition_def, scalingFactor_def, scalingFactor_def] at hcs
+  field_simp at hcs
+  have hdet_prod : alpha₁ * M₁.det = alpha₂ * M₂.det := by
+    have h1 : R * lam * (alpha₂ * M₂.det) = R * lam * (alpha₁ * M₁.det) := by linarith
+    exact (mul_left_cancel₀ hRlam h1).symm
+  have habs_prod : |alpha₁| * |M₁.det| = |alpha₂| * |M₂.det| := by
+    have h := congrArg abs hdet_prod
+    rwa [abs_mul, abs_mul] at h
+  rw [planar_modulus_det_abs, planar_modulus_det_abs] at hcard
+  have hsq : |alpha₁| * (|alpha₂| * |M₂.det|) = |alpha₂| * (|alpha₂| * |M₂.det|) := by
+    calc |alpha₁| * (|alpha₂| * |M₂.det|)
+        = |alpha₁| * (|alpha₁| * |M₁.det|) := by rw [← habs_prod]
+      _ = alpha₁ ^ 2 * |M₁.det| := by rw [← mul_assoc, ← sq, sq_abs]
+      _ = alpha₂ ^ 2 * |M₂.det| := hcard
+      _ = |alpha₂| * (|alpha₂| * |M₂.det|) := by rw [← sq_abs, sq, mul_assoc]
+  have hpos : |alpha₂| * |M₂.det| ≠ 0 :=
+    mul_ne_zero (abs_ne_zero.mpr hα₂) (abs_ne_zero.mpr hM₂)
+  have hα_abs_eq : |alpha₁| = |alpha₂| := mul_right_cancel₀ hpos hsq
+  refine ⟨hα_abs_eq, ?_, hdet_prod⟩
+  rw [hα_abs_eq] at habs_prod
+  exact mul_left_cancel₀ (abs_ne_zero.mpr hα₂) habs_prod
+
+/-- Equal-element-count common-scaling characterization in 2D (`part2.tex:722–736`):
+under the paper's standing positivity convention $\alpha_1, \alpha_2 > 0$ and nonsingular generator
+matrices $\mathbf{M}_1, \mathbf{M}_2$, equal antenna counts
+$|\det(\mathbf{N}_1)| = |\det(\mathbf{N}_2)|$ and common scaling $\beta_1 = \beta_2$ imply
+$\alpha_1 = \alpha_2$ and $\det(\mathbf{M}_1) = \det(\mathbf{M}_2)$. -/
 theorem planar_common_scaling_equal_elements {alpha₁ alpha₂ R lam : ℝ}
     {M₁ M₂ : Matrix (Fin 2) (Fin 2) ℝ}
     (hα₁ : 0 < alpha₁) (hα₂ : 0 < alpha₂) (hM₁ : M₁.det ≠ 0) (hM₂ : M₂.det ≠ 0)
@@ -192,62 +237,79 @@ theorem planar_common_scaling_equal_elements {alpha₁ alpha₂ R lam : ℝ}
     (hcard : |(subarrayModulus alpha₁ M₁).det| = |(subarrayModulus alpha₂ M₂).det|)
     (hcs : CommonScalingCondition alpha₁ alpha₂ R lam M₁ M₂) :
     alpha₁ = alpha₂ ∧ M₁.det = M₂.det := by
-  rw [commonScalingCondition_def, scalingFactor_def, scalingFactor_def] at hcs
-  have hα₁_ne : alpha₁ ≠ 0 := hα₁.ne'
-  have hα₂_ne : alpha₂ ≠ 0 := hα₂.ne'
-  field_simp at hcs
-  have hdet_prod : alpha₁ * M₁.det = alpha₂ * M₂.det := by
-    have h1 : R * lam * (alpha₂ * M₂.det) = R * lam * (alpha₁ * M₁.det) := by linarith
-    exact (mul_left_cancel₀ hRlam h1).symm
-  have habs_prod : alpha₁ * |M₁.det| = alpha₂ * |M₂.det| := by
-    have h := congrArg abs hdet_prod
-    rwa [abs_mul, abs_mul, abs_of_pos hα₁, abs_of_pos hα₂] at h
-  rw [planar_modulus_det_abs, planar_modulus_det_abs] at hcard
-  have hsq : alpha₁ * (alpha₂ * |M₂.det|) = alpha₂ * (alpha₂ * |M₂.det|) := by
-    calc alpha₁ * (alpha₂ * |M₂.det|) = alpha₁ * (alpha₁ * |M₁.det|) := by rw [← habs_prod]
-      _ = alpha₁ ^ 2 * |M₁.det| := by ring
-      _ = alpha₂ ^ 2 * |M₂.det| := hcard
-      _ = alpha₂ * (alpha₂ * |M₂.det|) := by ring
-  have hpos : alpha₂ * |M₂.det| ≠ 0 := mul_ne_zero hα₂_ne (abs_ne_zero.mpr hM₂)
-  have hα_eq : alpha₁ = alpha₂ := mul_right_cancel₀ hpos hsq
-  refine ⟨hα_eq, ?_⟩
-  rw [hα_eq] at hdet_prod
-  exact mul_left_cancel₀ hα₂_ne hdet_prod
+  rcases planar_common_scaling_equal_elements_abs hα₁.ne' hα₂.ne' hM₁ hM₂ hRlam hcard hcs with
+    ⟨hα_abs, _, hdet_prod⟩
+  rw [abs_of_pos hα₁, abs_of_pos hα₂] at hα_abs
+  refine ⟨hα_abs, ?_⟩
+  rw [hα_abs] at hdet_prod
+  exact mul_left_cancel₀ hα₂.ne' hdet_prod
+
+/-- Sign-flip example showing that positivity of $\alpha_1, \alpha_2$ cannot be dropped in
+`planar_common_scaling_equal_elements`: $\alpha_1 = 1$, $\mathbf{M}_1 = \mathbf{I}$ and
+$\alpha_2 = -1$, $\mathbf{M}_2 = \mathrm{diag}(-1, 1)$ have equal element counts and common
+scaling, yet $\alpha_1 \ne \alpha_2$ and $\det(\mathbf{M}_1) \ne \det(\mathbf{M}_2)$. -/
+theorem planar_common_scaling_sign_flip_example {R lam : ℝ} :
+    let alpha₁ : ℝ := 1
+    let alpha₂ : ℝ := -1
+    let M₁ : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, 1]
+    let M₂ : Matrix (Fin 2) (Fin 2) ℝ := !![-1, 0; 0, 1]
+    |(subarrayModulus alpha₁ M₁).det| = |(subarrayModulus alpha₂ M₂).det| ∧
+      CommonScalingCondition alpha₁ alpha₂ R lam M₁ M₂ ∧
+      alpha₁ ≠ alpha₂ ∧ M₁.det ≠ M₂.det := by
+  dsimp only
+  have hdet₁ : (!![(1 : ℝ), 0; 0, 1] : Matrix (Fin 2) (Fin 2) ℝ).det = 1 := by
+    rw [Matrix.det_fin_two]; norm_num
+  have hdet₂ : (!![(-1 : ℝ), 0; 0, 1] : Matrix (Fin 2) (Fin 2) ℝ).det = -1 := by
+    rw [Matrix.det_fin_two]; norm_num
+  refine ⟨?_, ?_, by norm_num, ?_⟩
+  · rw [planar_modulus_det_abs, planar_modulus_det_abs, hdet₁, hdet₂]
+    norm_num
+  · rw [commonScalingCondition_def, scalingFactor_def, scalingFactor_def, hdet₁, hdet₂]
+    ring
+  · rw [hdet₁, hdet₂]
+    norm_num
 
 end PlanarEqualElementCommonScaling
 
 section ExampleOneCommonScalingPlanar
 
 /-- First subarray lattice generator matrix $\mathbf{M}_1 = \mathrm{diag}(1, 4)$ in Example 1. -/
+@[nolint defsWithUnderscore]
 def ex1M₁ : Matrix (Fin 2) (Fin 2) ℝ :=
   !![(1 : ℝ), 0; 0, 4]
 
 /-- Second subarray lattice generator matrix $\mathbf{M}_2 = \mathrm{diag}(4, 1)$ in Example 1. -/
+@[nolint defsWithUnderscore]
 def ex1M₂ : Matrix (Fin 2) (Fin 2) ℝ :=
   !![(4 : ℝ), 0; 0, 1]
 
 /-- First 2D-DFT integer matrix modulus $\mathbf{N}_1 = \mathrm{diag}(20, 5)$ in Example 1. -/
+@[nolint defsWithUnderscore]
 def ex1N₁ : Matrix (Fin 2) (Fin 2) ℤ :=
   !![(20 : ℤ), 0; 0, 5]
 
 /-- Second 2D-DFT integer matrix modulus $\mathbf{N}_2 = \mathrm{diag}(5, 20)$ in Example 1. -/
+@[nolint defsWithUnderscore]
 def ex1N₂ : Matrix (Fin 2) (Fin 2) ℤ :=
   !![(5 : ℤ), 0; 0, 20]
 
 /-- Least common right multiple $\mathbf{R}_f = \mathrm{diag}(-20, 20)$ of $\mathbf{N}_1$ and
-$\mathbf{N}_2$ in Example 1 (equation `\label{eq:planar_Rf_example}`). -/
+$\mathbf{N}_2$ in Example 1 (`part2.tex:815–821`, Eq. (51)). -/
+@[nolint defsWithUnderscore]
 def ex1Rf : Matrix (Fin 2) (Fin 2) ℤ :=
   !![(-20 : ℤ), 0; 0, 20]
 
 /-- Physical antenna grid coordinates in $\mathbb{Z}^2$ of the first planar subarray in
 Example 1, given by $\mathbf{M}_1 \mathbf{u} = [u_0, 4 u_1]^\top$ for
 $\mathbf{u} \in \{0,\dots,19\} \times \{0,\dots,4\}$. -/
+@[nolint defsWithUnderscore]
 def ex1Array₁ : Finset (Fin 2 → ℤ) :=
   (Finset.Ico (0 : ℤ) 20 ×ˢ Finset.Ico (0 : ℤ) 5).image (fun u : ℤ × ℤ ↦ ![u.1, 4 * u.2])
 
 /-- Physical antenna grid coordinates in $\mathbb{Z}^2$ of the second planar subarray in
 Example 1, given by $\mathbf{M}_2 \mathbf{u} = [4 u_0, u_1]^\top$ for
 $\mathbf{u} \in \{0,\dots,4\} \times \{0,\dots,19\}$. -/
+@[nolint defsWithUnderscore]
 def ex1Array₂ : Finset (Fin 2 → ℤ) :=
   (Finset.Ico (0 : ℤ) 5 ×ˢ Finset.Ico (0 : ℤ) 20).image (fun u : ℤ × ℤ ↦ ![4 * u.1, u.2])
 
@@ -274,7 +336,7 @@ theorem ex1_subarrayModulus_two : subarrayModulus 5 ex1M₂ = ex1N₂.map Int.ca
   fin_cases i <;> fin_cases j <;> norm_num
 
 /-- Common scaling factor $\beta_1 = \beta_2 = \frac{R\lambda}{20}$ in Example 1
-(equation `\label{eq:planar_beta_example}`). -/
+(`part2.tex:796–798`, Eq. (50)). -/
 theorem ex1_scalingFactor_one (R lam : ℝ) :
     scalingFactor 5 R lam ex1M₁ = R * lam / 20 := by
   rw [scalingFactor_def, ex1M₁_det]
@@ -290,7 +352,7 @@ theorem ex1_commonScalingCondition (R lam : ℝ) :
   rw [commonScalingCondition_def, ex1_scalingFactor_one, ex1_scalingFactor_two]
 
 /-- Verification that $\mathbf{R}_f = \mathrm{diag}(-20, 20)$ is a least common right multiple of
-$\mathbf{N}_1$ and $\mathbf{N}_2$ in Example 1 (equation `\label{eq:planar_Rf_example}`). -/
+$\mathbf{N}_1$ and $\mathbf{N}_2$ in Example 1 (`part2.tex:815–821`, Eq. (51)). -/
 theorem ex1_isLcrm : IsLcrm ex1N₁ ex1N₂ ex1Rf := by
   rw [isLcrm_def]
   simp only [leftMatrixDvd_def]
@@ -313,7 +375,7 @@ theorem ex1_isLcrm : IsLcrm ex1N₁ ex1N₂ ex1Rf := by
 
 /-- Exact description of the fundamental parallelepiped
 $\mathcal{N}(\mathbf{R}_f) = \{[-k_1, k_2]^\top : k_1, k_2 \in \{0,\dots,19\}\}$ in Example 1
-(Section IV-A, line 824). -/
+(`part2.tex:824–834`). -/
 theorem ex1_mem_fpdIntSet_iff (k : Fin 2 → ℤ) :
     k ∈ fpdIntSet ex1Rf ↔
       ∃ k₁ k₂ : ℤ, 0 ≤ k₁ ∧ k₁ < 20 ∧ 0 ≤ k₂ ∧ k₂ < 20 ∧ k = ![-k₁, k₂] := by
@@ -346,7 +408,7 @@ theorem ex1_mem_fpdIntSet_iff (k : Fin 2 → ℤ) :
       rw [ex1Rf, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
       fin_cases i <;> simp <;> ring
 
-/-- Unambiguous range correspondence `\label{eq:planar_range_example}` in Example 1: for
+/-- Unambiguous range correspondence in Example 1 (`part2.tex:836–840`, Eq. (52)): for
 $R\lambda > 0$, $\mathbf{g} = [-\Delta_{\mathrm{shift}}\Delta_x, z_0]^\top =
 \frac{R\lambda}{20}\mathbf{x}$ with $-x_0, x_1 \in [0, 20)$ holds if and only if
 $\Delta_{\mathrm{shift}}\Delta_x \in [0, R\lambda)$ and $z_0 \in [0, R\lambda)$. -/
@@ -495,7 +557,7 @@ theorem ex1Array_min_spacing {p q : Fin 2 → ℤ}
   one_le_planarDist_intVecToReal hpq
 
 /-- Componentwise reconstruction error bounds in Example 1
-(equations `\label{eq:planar_g_error_example}` and `\label{eq:planar_param_error_example}`):
+(`part2.tex:843–855`, Eq. (53)–(54)):
 from $\|\hat{\mathbf{g}} - \mathbf{g}\|_\infty \le \frac{R\lambda}{40}$ with $\Delta_x > 0$, we
 obtain $|\hat{\Delta}_{\mathrm{shift}} - \Delta_{\mathrm{shift}}| \le \frac{R\lambda}{40\Delta_x}$
 for $\hat{\Delta}_{\mathrm{shift}} = -\hat{g}_0 / \Delta_x$ and $|\hat{z}_0 - z_0| \le
@@ -526,8 +588,48 @@ end ExampleOneCommonScalingPlanar
 
 section ExampleTwoSeparatedBaseline
 
+/-- Real-valued least common multiple $\mathrm{LCM}(a, b)$ of two real moduli, defined as the
+infimum of positive common integer multiples
+$\{c > 0 : \exists m, n \in \mathbb{N}_+,\, c = m a = n b\}$. -/
+@[nolint defsWithUnderscore]
+noncomputable def realLcm (a b : ℝ) : ℝ :=
+  sInf {c : ℝ | 0 < c ∧ (∃ m : ℕ, 0 < m ∧ c = (m : ℝ) * a) ∧
+    (∃ n : ℕ, 0 < n ∧ c = (n : ℝ) * b)}
+
+theorem realLcm_def (a b : ℝ) :
+    realLcm a b =
+      sInf {c : ℝ | 0 < c ∧ (∃ m : ℕ, 0 < m ∧ c = (m : ℝ) * a) ∧
+        (∃ n : ℕ, 0 < n ∧ c = (n : ℝ) * b)} := by
+  rfl
+
+/-- For any positive real scale $u > 0$, $\mathrm{LCM}(u / 2, u / 3) = u$. -/
+theorem realLcm_div_two_three {u : ℝ} (hu : 0 < u) :
+    realLcm (u / 2) (u / 3) = u := by
+  rw [realLcm_def]
+  set S : Set ℝ :=
+    {c : ℝ | 0 < c ∧ (∃ m : ℕ, 0 < m ∧ c = (m : ℝ) * (u / 2)) ∧
+      (∃ n : ℕ, 0 < n ∧ c = (n : ℝ) * (u / 3))}
+  have hu_mem : u ∈ S := by
+    refine ⟨hu, ⟨2, by norm_num, ?_⟩, ⟨3, by norm_num, ?_⟩⟩ <;> push_cast <;> ring
+  have hS_lb : ∀ c ∈ S, u ≤ c := by
+    rintro c ⟨_, ⟨m, hmpos, hcm⟩, ⟨n, _, hcn⟩⟩
+    have hmul : (3 * m : ℝ) = (2 * n : ℝ) := by
+      have h1 : (m : ℝ) * (u / 2) = (n : ℝ) * (u / 3) := hcm.symm.trans hcn
+      have h2 : u * (3 * (m : ℝ) - 2 * (n : ℝ)) = 0 := by linarith
+      rcases mul_eq_zero.mp h2 with h0 | hdiff
+      · exact absurd h0 hu.ne'
+      · linarith
+    have hnat : 3 * m = 2 * n := by exact_mod_cast hmul
+    have hm2 : 2 ≤ m := by omega
+    have hm2r : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm2
+    calc u = (2 : ℝ) * (u / 2) := by ring
+      _ ≤ (m : ℝ) * (u / 2) := mul_le_mul_of_nonneg_right hm2r (by linarith)
+      _ = c := hcm.symm
+  exact le_antisymm (csInf_le ⟨u, hS_lb⟩ hu_mem) (le_csInf ⟨u, hu_mem⟩ hS_lb)
+
 /-- Cross-range shift reconstruction error bound $\frac{5 R \lambda}{24 N_{\mathrm{DFT}} \Delta_x}$
-in the separated one-dimensional baseline design (equation `\label{eq:sep_shift_error_example}`). -/
+in the separated one-dimensional baseline design (`part2.tex:878–882`, Eq. (58)). -/
+@[nolint defsWithUnderscore]
 noncomputable def sepShiftErrorBound (R lam deltaX : ℝ) (nDft : ℕ) : ℝ :=
   5 * R * lam / (24 * (nDft : ℝ) * deltaX)
 
@@ -537,46 +639,71 @@ theorem sepShiftErrorBound_def (R lam deltaX : ℝ) (nDft : ℕ) :
 
 /-- Horizontal subarray 1 in Example 2: 7 elements at
 $\{0, 2, 4, 6, 8, 10, 12\} \times \{0\}$. -/
+@[nolint defsWithUnderscore]
 def ex2HorizArray₁ : Finset (Fin 2 → ℤ) :=
   (Finset.Ico (0 : ℤ) 7).image (fun m : ℤ ↦ ![2 * m, 0])
 
 /-- Horizontal subarray 2 in Example 2: 7 elements at
 $\{0, 3, 6, 9, 12, 15, 18\} \times \{0\}$. -/
+@[nolint defsWithUnderscore]
 def ex2HorizArray₂ : Finset (Fin 2 → ℤ) :=
   (Finset.Ico (0 : ℤ) 7).image (fun m : ℤ ↦ ![3 * m, 0])
 
 /-- Vertical cross-track interferometer pair in Example 2:
 2 elements at $\{(0, 0), (0, 1)\}$. -/
+@[nolint defsWithUnderscore]
 def ex2VertArray : Finset (Fin 2 → ℤ) :=
   (Finset.Ico (0 : ℤ) 2).image (fun m : ℤ ↦ ![0, m])
 
 /-- First scalar modulus $L_1 = \frac{R\lambda}{2\Delta_x}$ in Example 2
-(equation `\label{eq:sep_moduli_example}`). -/
+(`part2.tex:862–866`, Eq. (55)). -/
 theorem ex2_oneDimModulus_one (R lam deltaX : ℝ) :
     oneDimModulus R lam deltaX 2 = R * lam / (2 * deltaX) := by
   rw [oneDimModulus_def]
   ring
 
 /-- Second scalar modulus $L_2 = \frac{R\lambda}{3\Delta_x}$ in Example 2
-(equation `\label{eq:sep_moduli_example}`). -/
+(`part2.tex:862–866`, Eq. (55)). -/
 theorem ex2_oneDimModulus_two (R lam deltaX : ℝ) :
     oneDimModulus R lam deltaX 3 = R * lam / (3 * deltaX) := by
   rw [oneDimModulus_def]
   ring
 
 /-- Sum of scalar moduli $L_1 + L_2 = \frac{5R\lambda}{6\Delta_x}$ entering the robust recovery
-condition $N_{\mathrm{DFT}} > L_1 + L_2$ (equation `\label{eq:sep_condition_example}`). -/
+condition $N_{\mathrm{DFT}} > L_1 + L_2$ (`part2.tex:874–876`, Eq. (57)). -/
 theorem ex2_oneDimModulus_sum (R lam deltaX : ℝ) :
     oneDimModulus R lam deltaX 2 + oneDimModulus R lam deltaX 3 =
       5 * R * lam / (6 * deltaX) := by
   rw [ex2_oneDimModulus_one, ex2_oneDimModulus_two]
   ring
 
+/-- Real-valued least common multiple $\mathrm{LCM}(L_1, L_2) = \frac{R\lambda}{\Delta_x}$ in
+Example 2 (`part2.tex:868–872`, Eq. (56)). -/
+theorem ex2_oneDimModulus_lcm {R lam deltaX : ℝ} (hRlam : 0 < R * lam) (hdx : 0 < deltaX) :
+    realLcm (oneDimModulus R lam deltaX 2) (oneDimModulus R lam deltaX 3) =
+      R * lam / deltaX := by
+  rw [ex2_oneDimModulus_one, ex2_oneDimModulus_two]
+  have h1 : R * lam / (2 * deltaX) = (R * lam / deltaX) / 2 := by ring
+  have h2 : R * lam / (3 * deltaX) = (R * lam / deltaX) / 3 := by ring
+  rw [h1, h2]
+  exact realLcm_div_two_three (div_pos hRlam hdx)
+
 /-- Unambiguous shift range $\Delta_x \mathrm{LCM}(L_1, L_2) = R\lambda$ in Example 2
-(equation `\label{eq:sep_shift_range_example}`). -/
-theorem ex2_unambiguous_shift_range {R lam deltaX : ℝ} (hdx : deltaX ≠ 0) :
-    deltaX * (6 * (R * lam / (6 * deltaX))) = R * lam := by
+(`part2.tex:868–872`, Eq. (56)). -/
+theorem ex2_unambiguous_shift_range {R lam deltaX : ℝ}
+    (hRlam : 0 < R * lam) (hdx : 0 < deltaX) :
+    deltaX * realLcm (oneDimModulus R lam deltaX 2) (oneDimModulus R lam deltaX 3) =
+      R * lam := by
+  rw [ex2_oneDimModulus_lcm hRlam hdx]
   field_simp
+
+/-- Interval identity $[0, \Delta_x \mathrm{LCM}(L_1, L_2)) = [0, R\lambda)$ in Example 2
+(`part2.tex:868–872`, Eq. (56)). -/
+theorem ex2_unambiguous_shift_range_Ico {R lam deltaX : ℝ}
+    (hRlam : 0 < R * lam) (hdx : 0 < deltaX) :
+    Set.Ico 0 (deltaX * realLcm (oneDimModulus R lam deltaX 2) (oneDimModulus R lam deltaX 3)) =
+      Set.Ico 0 (R * lam) := by
+  rw [ex2_unambiguous_shift_range hRlam hdx]
 
 private theorem horizLine_injective {c : ℤ} (hc : c ≠ 0) :
     Function.Injective (fun m : ℤ ↦ (![c * m, 0] : Fin 2 → ℤ)) := by

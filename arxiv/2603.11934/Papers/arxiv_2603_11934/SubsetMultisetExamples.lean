@@ -15,8 +15,8 @@ public import Papers.arxiv_2603_11934.SubsetMultisetDecoding
 /-!
 # Section 6 Worked Tables for $\mathbf{Subset}(5, 3)$ and $\mathbf{Multiset}(3, 3)$
 
-Verifies the two 10-row worked decoding tables from Section 6 (`\label{sec:subset}`,
-`subset.tex:670–687` and `subset.tex:717–735`) of Gabric, Imam, Janik-Jones, and Sawada
+Verifies the two 10-row worked decoding tables from Section 6
+(`subset.tex:670–687` and `subset.tex:717–735`) of Gabric, Imam, Janik-Jones, and Sawada
 (`arXiv:2603.11934v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

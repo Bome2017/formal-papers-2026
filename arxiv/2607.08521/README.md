@@ -20,7 +20,6 @@ Empirical Monte Carlo plots and runtime/OSPA benchmark tables in Section IV.B–
 
 ## Module Map
 
-- **`Papers/arxiv_2607_08521.lean`**: Public root module re-exporting all five submodules below inside `namespace Papers.arxiv_2607_08521`.
 - **`Papers/arxiv_2607_08521/EventSpace.lean`** (Section II.A–B, Fig. 1):
   - `MPDAIndex`, `MPDAAssocMatrix`, `IsFeasibleMPDAEvent` (Eqs. (1)–(2)), `FeasibleMPDAEvent` (inhabited by `allMissed` and `singleAssoc`).
   - Variational log-potentials `MPDAVariationalParams`, partition function `mpdaPartitionFn` (`> 0`), event PMF `mpdaPMF` (Eq. (3)), factor graph decomposition `mpdaPMF_eq_factorization` (Eq. (4)), and variable/factor node counts.

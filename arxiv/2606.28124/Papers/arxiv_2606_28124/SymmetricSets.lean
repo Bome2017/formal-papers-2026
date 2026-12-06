@@ -52,12 +52,12 @@ symmetric sets (`arXiv:2606.28124`, Sections 1.1, 2.1, and 4.2):
 
 ## Source correspondence
 
-- `\label{eq:prodef}`, `\label{eq:supdef}`: `sparseSet`, `activeSupport`, `inactiveSupport`,
+- Eq. (1), Eq. (2): `sparseSet`, `activeSupport`, `inactiveSupport`,
   `IsFullSupport`, `IsSuperSupport`.
-- `\label{sec:SymmSet}`, `\label{e.sigmap}`: `permVec`, `IsSortingPerm`,
+- Section 2.1, Eq. (4): `permVec`, `IsSortingPerm`,
   `SymmetryKind`, `IsType1Symmetric`, `IsNonnegSet`, `IsNonnegType1Symmetric`,
   `IsType2Symmetric`, `IsSymmetricConstraint`, `symmMap`, `bfsScore`.
-- `\label{eq:resfeas}`, `\label{eq:lifted-fixed-support-set}`: `embedSupport`,
+- Eq. (42), Eq. (43): `embedSupport`,
   `restrictSupport`, `restrictedSet`, `liftedFixedSupport`.
 
 ## Formalization Notes
@@ -65,7 +65,7 @@ symmetric sets (`arXiv:2606.28124`, Sections 1.1, 2.1, and 4.2):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped InnerProductSpace
@@ -79,6 +79,7 @@ section Supports
 variable {n : ℕ}
 
 /-- The cardinality-constrained sparse set $C_s = \{x \in \mathbb{R}^n : \|x\|_0 \le s\}$. -/
+@[expose, nolint defsWithUnderscore]
 def sparseSet (n s : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | EuclideanSpace.l0Norm x ≤ s}
 
@@ -92,6 +93,7 @@ theorem mem_sparseSet_iff {s : ℕ} {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ sparseSet n s ↔ EuclideanSpace.l0Norm x ≤ s := Iff.rfl
 
 /-- Active index support $I_1(x) = \{i \in \mathrm{Fin}\, n : x_i \ne 0\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def activeSupport (x : EuclideanSpace ℝ (Fin n)) : Finset (Fin n) := by
   classical exact Finset.univ.filter fun i ↦ x i ≠ 0
 
@@ -125,6 +127,7 @@ theorem activeSupport_neg (x : EuclideanSpace ℝ (Fin n)) :
   ext i; simp
 
 /-- Inactive index set $I_0(x) = \{i \in \mathrm{Fin}\, n : x_i = 0\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def inactiveSupport (x : EuclideanSpace ℝ (Fin n)) : Finset (Fin n) := by
   classical exact Finset.univ.filter fun i ↦ x i = 0
 
@@ -168,6 +171,7 @@ theorem activeSupport_compl_eq (x : EuclideanSpace ℝ (Fin n)) :
   ext i; simp
 
 /-- `x` has full (saturated) sparse support at level `s` when $\|x\|_0 = s$. -/
+@[expose, nolint defsWithUnderscore]
 def IsFullSupport (s : ℕ) (x : EuclideanSpace ℝ (Fin n)) : Prop :=
   EuclideanSpace.l0Norm x = s
 
@@ -181,6 +185,7 @@ theorem isFullSupport_iff {s : ℕ} {x : EuclideanSpace ℝ (Fin n)} :
     IsFullSupport s x ↔ EuclideanSpace.l0Norm x = s := Iff.rfl
 
 /-- `L` is a super support of `x` at cardinality `s` when $|L| = s$ and $I_1(x) \subseteq L$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSuperSupport (s : ℕ) (x : EuclideanSpace ℝ (Fin n)) (L : Finset (Fin n)) : Prop :=
   L.card = s ∧ activeSupport x ⊆ L
 
@@ -245,6 +250,7 @@ section Symmetry
 variable {n : ℕ}
 
 /-- Permuted vector $x^\pi$ with components $(x^\pi)_i = x_{\pi(i)}$. -/
+@[expose, nolint defsWithUnderscore]
 def permVec (π : Equiv.Perm (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦ x (π i)
@@ -294,6 +300,7 @@ theorem mem_activeSupport_permVec_iff (π : Equiv.Perm (Fin n)) (x : EuclideanSp
 
 /-- Sorting permutation $\pi \in \widetilde{\mathfrak{S}}(x)$:
 $x_{\pi(0)} \ge \cdots \ge x_{\pi(n-1)}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSortingPerm (x : EuclideanSpace ℝ (Fin n)) (π : Equiv.Perm (Fin n)) : Prop :=
   Antitone fun i : Fin n ↦ x (π i)
 
@@ -314,6 +321,7 @@ theorem exists_isSortingPerm (x : EuclideanSpace ℝ (Fin n)) : ∃ π, IsSortin
 
 /-- A set $C \subseteq \mathbb{R}^n$ is type-1 symmetric if it is invariant under coordinate
 permutations `permVec π`. -/
+@[expose, nolint defsWithUnderscore]
 def IsType1Symmetric (C : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   ∀ (x : EuclideanSpace ℝ (Fin n)) (π : Equiv.Perm (Fin n)), x ∈ C → permVec π x ∈ C
 
@@ -330,6 +338,7 @@ theorem isType1Symmetric_iff {C : Set (EuclideanSpace ℝ (Fin n))} :
   Iff.rfl
 
 /-- A set $C \subseteq \mathbb{R}^n$ is nonnegative if every member has nonnegative coordinates. -/
+@[expose, nolint defsWithUnderscore]
 def IsNonnegSet (C : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   ∀ x ∈ C, ∀ i : Fin n, 0 ≤ x i
 
@@ -343,6 +352,7 @@ theorem isNonnegSet_iff {C : Set (EuclideanSpace ℝ (Fin n))} :
     IsNonnegSet C ↔ ∀ x ∈ C, ∀ i : Fin n, 0 ≤ x i := Iff.rfl
 
 /-- A set is nonnegative type-1 symmetric if it is type-1 symmetric and nonnegative. -/
+@[expose, nolint defsWithUnderscore]
 def IsNonnegType1Symmetric (C : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   IsType1Symmetric C ∧ IsNonnegSet C
 
@@ -357,6 +367,7 @@ theorem isNonnegType1Symmetric_iff {C : Set (EuclideanSpace ℝ (Fin n))} :
 
 /-- A set $C \subseteq \mathbb{R}^n$ is type-2 symmetric if it is type-1 symmetric and invariant
 under all coordinatewise sign flips $y \in \{-1, 1\}^n$. -/
+@[expose, nolint defsWithUnderscore]
 def IsType2Symmetric (C : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   IsType1Symmetric C ∧
     ∀ (x : EuclideanSpace ℝ (Fin n)) (y : Fin n → ℝ),
@@ -382,9 +393,17 @@ symmetric and type-2 symmetric). -/
 inductive SymmetryKind : Type
   | nonnegType1
   | type2
-  deriving DecidableEq
+
+/-- Decidable equality on `SymmetryKind`. -/
+@[nolint defsWithUnderscore]
+instance instDecidableEqSymmetryKind : DecidableEq SymmetryKind
+  | .nonnegType1, .nonnegType1 => isTrue rfl
+  | .nonnegType1, .type2 => isFalse (by intro h; cases h)
+  | .type2, .nonnegType1 => isFalse (by intro h; cases h)
+  | .type2, .type2 => isTrue rfl
 
 /-- Closedness, convexity, and the designated symmetry property for `C` under `kind`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSymmetricConstraint (kind : SymmetryKind) (C : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   IsClosed C ∧ Convex ℝ C ∧
     match kind with
@@ -435,6 +454,7 @@ theorem IsSymmetricConstraint.signFlip_mem {kind : SymmetryKind}
 
 /-- Unified symmetry map $\mathbf{p}(x)$: equals $x$ for nonnegative type-1 symmetric sets and
 $|x|$ (componentwise absolute value) for type-2 symmetric sets. -/
+@[expose, nolint defsWithUnderscore]
 def symmMap (kind : SymmetryKind) (x : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   match kind with
@@ -477,6 +497,7 @@ theorem symmMap_apply_eq_abs_of_mem {kind : SymmetryKind}
   | type2 => rfl
 
 /-- Symmetry-aware BFS ranking score $\sigma_i(x) = \mathbf{p}_i(-g(x))$. -/
+@[expose, nolint defsWithUnderscore]
 def bfsScore (kind : SymmetryKind)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) : ℝ :=
@@ -511,6 +532,7 @@ variable {n : ℕ}
 
 /-- Canonical isometric embedding $U_T : \mathbb{R}^{|T|} \to \mathbb{R}^n$ onto coordinates in
 `T : Finset (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def embedSupport (T : Finset (Fin n)) :
     EuclideanSpace ℝ T →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n) where
   toFun w := WithLp.toLp 2 fun i ↦ if hi : i ∈ T then w ⟨i, hi⟩ else 0
@@ -559,6 +581,7 @@ theorem l0Norm_embedSupport_le (T : Finset (Fin n)) (w : EuclideanSpace ℝ T) :
   exact Finset.card_le_card (activeSupport_embedSupport_subset T w)
 
 /-- Canonical coordinate restriction $x \mapsto x_T$ (`U_T^\top`) as a continuous linear map. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def restrictSupport (T : Finset (Fin n)) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ T where
   toLinearMap :=
@@ -625,6 +648,7 @@ theorem norm_restrictSupport_le (T : Finset (Fin n)) (x : EuclideanSpace ℝ (Fi
   exact Finset.sum_le_univ_sum_of_nonneg fun i ↦ sq_nonneg (x i)
 
 /-- Restricted feasible set $C_T = \{w \in \mathbb{R}^{|T|} : U_T w \in C\}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def restrictedSet (C : Set (EuclideanSpace ℝ (Fin n))) (T : Finset (Fin n)) :
     Set (EuclideanSpace ℝ T) :=
   embedSupport T ⁻¹' C
@@ -663,6 +687,7 @@ theorem restrictedSet_nonempty_of_subset {C : Set (EuclideanSpace ℝ (Fin n))}
   ⟨restrictSupport T x, restrictSupport_mem_restrictedSet hx hsupp⟩
 
 /-- Lifted fixed-support feasible set $\mathcal{M}_T = \{x \in C : I_1(x) \subseteq T\}$. -/
+@[expose, nolint defsWithUnderscore]
 def liftedFixedSupport (C : Set (EuclideanSpace ℝ (Fin n))) (T : Finset (Fin n)) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {x ∈ C | activeSupport x ⊆ T}

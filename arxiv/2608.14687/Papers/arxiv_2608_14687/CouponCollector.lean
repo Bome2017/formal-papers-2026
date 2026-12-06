@@ -81,7 +81,7 @@ axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_14687
 
@@ -98,7 +98,7 @@ noncomputable abbrev semiRandomMeasure (n m : ℕ) :
 
 /-- Definitional unfolding of `semiRandomMeasure`. -/
 theorem semiRandomMeasure_def (n m : ℕ) :
-    semiRandomMeasure n m = ProbabilityTheory.couponSampleMeasure (Fin n) m :=
+    semiRandomMeasure n m = ProbabilityTheory.couponSampleMeasure (Fin n) m := by
   rfl
 
 /-- For nonempty vertex set (`[NeZero n]`), `semiRandomMeasure n m` is a probability measure. -/
@@ -223,12 +223,12 @@ def restrictPrefix {n m₁ m : ℕ} (hm : m₁ ≤ m) (u : Fin m → Fin n) : Fi
 
 /-- Definitional unfolding of `restrictPrefix`. -/
 theorem restrictPrefix_def {n m₁ m : ℕ} (hm : m₁ ≤ m) (u : Fin m → Fin n) :
-    restrictPrefix hm u = fun t ↦ u ⟨t.val, t.isLt.trans_le hm⟩ :=
+    restrictPrefix hm u = fun t ↦ u ⟨t.val, t.isLt.trans_le hm⟩ := by
   rfl
 
 @[simp, grind =]
 theorem restrictPrefix_apply {n m₁ m : ℕ} (hm : m₁ ≤ m) (u : Fin m → Fin n) (t : Fin m₁) :
-    restrictPrefix hm u t = u ⟨t.val, t.isLt.trans_le hm⟩ :=
+    restrictPrefix hm u t = u ⟨t.val, t.isLt.trans_le hm⟩ := by
   rfl
 
 @[simp]
@@ -249,7 +249,7 @@ def concatTraj {n m₁ m₂ : ℕ} (u₁ : Fin m₁ → Fin n) (u₂ : Fin m₂ 
 /-- Definitional unfolding of `concatTraj`. -/
 theorem concatTraj_def {n m₁ m₂ : ℕ} (u₁ : Fin m₁ → Fin n) (u₂ : Fin m₂ → Fin n) :
     concatTraj u₁ u₂ =
-      fun t ↦ if h : t.val < m₁ then u₁ ⟨t.val, h⟩ else u₂ ⟨t.val - m₁, by omega⟩ :=
+      fun t ↦ if h : t.val < m₁ then u₁ ⟨t.val, h⟩ else u₂ ⟨t.val - m₁, by omega⟩ := by
   rfl
 
 @[simp]
@@ -337,7 +337,7 @@ theorem restrictPrefix_splitTrajEquiv {n m₁ m : ℕ} (hm : m₁ ≤ m)
 
 @[simp]
 theorem splitTrajEquiv_symm_fst {n m₁ m : ℕ} (hm : m₁ ≤ m) (u : Fin m → Fin n) :
-    ((splitTrajEquiv hm).symm u).1 = restrictPrefix hm u :=
+    ((splitTrajEquiv hm).symm u).1 = restrictPrefix hm u := by
   rfl
 
 /-- Product-splitting Fubini identity on `Fin (m₁ + m₂) → Fin n` under `semiRandomMeasure`. -/
@@ -409,7 +409,7 @@ def presentationCount {n m : ℕ} (u : Fin m → Fin n) (i : Fin n) : ℕ :=
 
 /-- Definitional unfolding of `presentationCount`. -/
 theorem presentationCount_def {n m : ℕ} (u : Fin m → Fin n) (i : Fin n) :
-    presentationCount u i = #{t : Fin m | u t = i} :=
+    presentationCount u i = #{t : Fin m | u t = i} := by
   rfl
 
 @[simp]
@@ -445,7 +445,7 @@ def presentationCountPrefix {n m : ℕ} (u : Fin m → Fin n) (s : ℕ) (i : Fin
 
 /-- Definitional unfolding of `presentationCountPrefix`. -/
 theorem presentationCountPrefix_def {n m : ℕ} (u : Fin m → Fin n) (s : ℕ) (i : Fin n) :
-    presentationCountPrefix u s i = #{t : Fin m | t.val < s ∧ u t = i} :=
+    presentationCountPrefix u s i = #{t : Fin m | t.val < s ∧ u t = i} := by
   rfl
 
 @[simp]
@@ -517,7 +517,7 @@ def unpresentedSet {n m : ℕ} (u : Fin m → Fin n) : Finset (Fin n) :=
 
 /-- Definitional unfolding of `unpresentedSet`. -/
 theorem unpresentedSet_def {n m : ℕ} (u : Fin m → Fin n) :
-    unpresentedSet u = ({i : Fin n | presentationCount u i = 0} : Finset (Fin n)) :=
+    unpresentedSet u = ({i : Fin n | presentationCount u i = 0} : Finset (Fin n)) := by
   rfl
 
 @[simp, grind =]
@@ -565,7 +565,8 @@ def unpresentedSetPrefix {n m : ℕ} (u : Fin m → Fin n) (s : ℕ) : Finset (F
 
 /-- Definitional unfolding of `unpresentedSetPrefix`. -/
 theorem unpresentedSetPrefix_def {n m : ℕ} (u : Fin m → Fin n) (s : ℕ) :
-    unpresentedSetPrefix u s = ({i : Fin n | presentationCountPrefix u s i = 0} : Finset (Fin n)) :=
+    unpresentedSetPrefix u s =
+      ({i : Fin n | presentationCountPrefix u s i = 0} : Finset (Fin n)) := by
   rfl
 
 @[simp, grind =]
@@ -600,7 +601,7 @@ def unpresentedCount {n m : ℕ} (u : Fin m → Fin n) : ℕ :=
 
 /-- Definitional unfolding of `unpresentedCount`. -/
 theorem unpresentedCount_def {n m : ℕ} (u : Fin m → Fin n) :
-    unpresentedCount u = #(unpresentedSet u) :=
+    unpresentedCount u = #(unpresentedSet u) := by
   rfl
 
 @[simp]

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joe Fox, Thomas Garrity, "The Natural
    Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal
-   Symmetry from Young Conjugation", arXiv:2606.28014 (v1), https://arxiv.org/abs/2606.28014.
+   Symmetry from Young Conjugation", arXiv:2606.28014 (v2), https://arxiv.org/abs/2606.28014.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,25 +20,26 @@ import Mathlib.Topology.Algebra.Ring.Real
 
 Formalization of Sections 5.3, 6.4, 7.1, and 8.2 of Joe Fox and Thomas Garrity, *The Natural
 Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal Symmetry
-from Young Conjugation* (`arXiv:2606.28014v1`, `Fox-tree_structure.tex`, lines 518–539, 675–708,
-864–923, and 1584–1591): homogeneous and affine cylinders (`extTriCylinder`, `affineTriCylinder`),
-bi-infinite orbit domains and equivalences (`extTriBiDomain`, `extTriBiDomainEquiv`,
-`affineTriBiDomain`, `affineTriBiDomainEquiv`), exact 1-step and $k$-step shift formulas,
-preimage relations, projection correspondence, non-vacuity, four-region identifications, and full
-Young cylinder duality under $\mathcal{Y}$ and $\mathcal{Y}_A$.
+from Young Conjugation* (`arXiv:2606.28014v2`, `Garrity-Fox_Tree_Structure.tex`, lines 518–539,
+675–708, 864–923, and 1584–1591): homogeneous and affine cylinders (`extTriCylinder`,
+`affineTriCylinder`), bi-infinite orbit domains and equivalences (`extTriBiDomain`,
+`extTriBiDomainEquiv`, `affineTriBiDomain`, `affineTriBiDomainEquiv`), exact 1-step and $k$-step
+shift formulas, preimage relations, projection correspondence, non-vacuity, four-region
+identifications, and full Young cylinder duality under $\mathcal{Y}$ and $\mathcal{Y}_A$.
 
 ## Formalization notes
 
-- `Fox-tree_structure.tex`, lines 531 and 699: the printed cylinder shift formulas exhibit an
-  off-by-one shift $(i_{k+1}, \dots, i_{n_1}) \times [i_k, \dots, i_0, \dots]$ (with stray
+- `Garrity-Fox_Tree_Structure.tex`, lines 531 and 699: the printed cylinder shift formulas exhibit
+  an off-by-one shift $(i_{k+1}, \dots, i_{n_1}) \times [i_k, \dots, i_0, \dots]$ (with stray
   subscript $i_{k_0}$ for $i_0$) instead of $(i_k, \dots, i_{n_1}) \times
   [i_{k-1}, \dots, i_0, \dots]$. The repaired shift laws are proved in
   `image_iterate_extTriMap_extTriCylinder` and `image_iterate_affineTriMap_affineTriCylinder`,
   with counterexamples at $k = 1$ in `extTriCylinder_shift_sourceFormula_counterexample` and
   `affineTriCylinder_shift_sourceFormula_counterexample`.
-- `Fox-tree_structure.tex`, line 864: lists $\tilde{\triangle}_{(0) \times [0]}^A$ twice instead
-  of $\tilde{\triangle}_{(1) \times [1]}^A$; the accompanying diagram (lines 908–911) labels all
-  four 1-step cylinders accurately.
+- `Garrity-Fox_Tree_Structure.tex`, lines 864 and 1129: line 1129 lists
+  $\tilde{\triangle}_{(0) \times [0]}^A$ twice instead of $\tilde{\triangle}_{(1) \times [1]}^A$
+  (while line 864 and the accompanying diagrams at lines 908–911 and 1172–1175 label all four
+  1-step cylinders accurately).
 -/
 
 public section
@@ -452,11 +453,11 @@ theorem nonempty_extTriBiDomain (m : ℕ) [NeZero m] {N : ℝ} (hN : 0 < N) :
     have hpow : r ^ (m + 1) < r ^ m :=
       pow_lt_pow_right_of_lt_one₀ hr_pos hr_lt1 (Nat.lt_succ_self m)
     exact ⟨⟨fun i ↦ pow_lt_pow_right_of_lt_one₀ hr_pos hr_lt1 (Nat.lt_succ_self i.val),
-      pow_pos hr_pos m⟩, by dsimp [lam]; simp only [pow_zero, pow_one]; linarith⟩
+      pow_pos hr_pos m⟩, by dsimp [lam]; simp only [pow_zero, val_idx1, pow_one]; linarith⟩
   have htri_eig : triStepZero m lam = r • lam := by
     ext i; refine Fin.lastCases ?_ (fun j ↦ ?_) i
     · rw [triStepZero_last, Pi.smul_apply, smul_eq_mul]; dsimp [lam]
-      simp only [pow_zero, pow_one]; rw [pow_succ'] at hr_eq; linarith
+      simp only [pow_zero, val_idx1, pow_one]; rw [pow_succ'] at hr_eq; linarith
     · rw [triStepZero_castSucc, Pi.smul_apply, smul_eq_mul]; dsimp [lam]; simp only [pow_succ']
   let k0 : Fin (m + 1) → ℝ := fun i ↦ if i = 0 then 1 else r ^ (m + 1 - i.val)
   have hk0_pos : ∀ i, 0 < k0 i := fun i ↦ by dsimp [k0]; split_ifs <;> positivity
@@ -978,5 +979,9 @@ theorem affineTriCylinder_shift_sourceFormula_counterexample (m : ℕ) [NeZero m
     (nonempty_affineTriCylinder m hN [1] [0, 0])
 
 end ShiftFormulaCounterexamples
+
+attribute [nolint defsWithUnderscore]
+  extTriCylinder affineTriCylinder extTriBranch extNablaBranch extTriBiDomain
+  extTriBiDomainEquiv affineTriBranch affineNablaBranch affineTriBiDomain affineTriBiDomainEquiv
 
 end Papers.arxiv_2606_28014

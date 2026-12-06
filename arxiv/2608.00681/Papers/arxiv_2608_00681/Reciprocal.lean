@@ -65,7 +65,7 @@ source potential `(2.2)` to the extended mKdV evolution equation `(2.6)`.
   * Equation `(2.6)`: `forward_reciprocal_extended_mkdv`, `converse_reciprocal_extended_mkdv`.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter Topology
 
@@ -77,7 +77,7 @@ namespace Papers.arxiv_2608_00681
 `Y_x = Φ` and `Y_t = (1 / 2) * (Φ ^ (-2))_xx + Δ`
 on a spacetime set `Ω ⊆ ℝ × ℝ` if at each `(x, t) ∈ Ω`, `Φ x t ≠ 0`, `x ≠ 0`, `Φ` is `C^3` in
 `x` and `C^1` in `t`, `Y` is `C^2` in `(x, t)`, and both partial differential relations hold. -/
-def IsReciprocalPotentialOn (ν lam μ a : ℝ) (Φ Y : ℝ → ℝ → ℝ) (Ω : Set (ℝ × ℝ)) : Prop :=
+@[expose] def IsReciprocalPotentialOn (ν lam μ a : ℝ) (Φ Y : ℝ → ℝ → ℝ) (Ω : Set (ℝ × ℝ)) : Prop :=
   ∀ p ∈ Ω,
     Φ p.1 p.2 ≠ 0 ∧
     p.1 ≠ 0 ∧
@@ -103,7 +103,7 @@ theorem isReciprocalPotentialOn_iff {ν lam μ a : ℝ} {Φ Y : ℝ → ℝ → 
   Iff.rfl
 
 /-- The reciprocal density `ρ(y, t) = (Φ(X(y, t), t))⁻¹` from Equations `(2.3)`–`(2.4)`. -/
-noncomputable def reciprocalDensity (Φ X : ℝ → ℝ → ℝ) (y t : ℝ) : ℝ :=
+@[expose] noncomputable def reciprocalDensity (Φ X : ℝ → ℝ → ℝ) (y t : ℝ) : ℝ :=
   (Φ (X y t) t)⁻¹
 
 /-- Definitional unfolding of `reciprocalDensity`. -/

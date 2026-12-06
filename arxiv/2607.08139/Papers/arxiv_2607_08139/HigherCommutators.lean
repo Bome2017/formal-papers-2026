@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vivek Bhabani Lama, Suhas B N,
    "Invertibility of Anticommutator and Commutators of Higher Degree of n-potent Elements",
-   arXiv:2607.08139 (2026-07-09), https://arxiv.org/abs/2607.08139. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   arXiv:2607.08139v1 (2026-07-09), https://arxiv.org/abs/2607.08139. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -21,7 +21,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Higher-Degree Anticommutators, Commutators, and Powers of n-Potent Elements
 
-This module formalizes the first part of Section 2 of Lama and Suhas B N (`arXiv:2607.08139`):
+This module formalizes the first part of Section 2 of Lama and Suhas B N (`arXiv:2607.08139v1`):
 word-sum characterizations of higher-degree anticommutators and left/right commutators, explicit
 degree-3 examples, the invertibility correspondence between higher-degree anticommutators and
 commutators of `n`-potent elements and its idempotent specialization, periodicity of powers of
@@ -60,29 +60,28 @@ idempotent corollary, together with noncommutative matrix witnesses over `ℚ`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.08139`):
-  - `\label{remark on anti-commutator}` (1):
+- `main.tex` (`arXiv:2607.08139v1`):
+  - Remark 2.2 (1) (`main.tex:312–313`):
     `Papers.arxiv_2607_08139.higherAnticommutator_eq_sum_wordSumAnticomm`.
-  - `\label{REM: Remark on commutators of higher degree}` (1)–(3):
+  - Remark 2.4 (1)–(3) (`main.tex:339–350`):
     `Papers.arxiv_2607_08139.higherLeftCommutator_eq_sub_wordSum`,
     `Papers.arxiv_2607_08139.higherRightCommutator_eq_sub_wordSum`,
     `Papers.arxiv_2607_08139.isUnit_higherLeftCommutator_two_iff_higherRightCommutator_two`.
-  - Degree-3 word-sum example (`\label{EG: Example to show definition and remark are same for
-    higher degree anticommutators, commutators}`):
+  - Example 2.5 (`main.tex:353–400`, degree-3 word-sum evaluations):
     `Papers.arxiv_2607_08139.wordSum_degreeThree_eval`.
-  - `\label{THM: Invertability of anticommutator vs commutator}` (Theorem A):
+  - Theorem 2.6 / Theorem A (`main.tex:271–272, 403–405`):
     `Papers.arxiv_2607_08139.isUnit_sub_and_higherAnticommutator_iff`.
-  - `\label{COR: Corollary for anticommutator vs commutator for n=2}`:
+  - Corollary 2.7 (`main.tex:420–422`):
     `Papers.arxiv_2607_08139.isUnit_add_of_isIdempotentElem_isUnit_sub`,
     `Papers.arxiv_2607_08139.isUnit_higherAnticommutator_two_of_isUnit_higherLeftCommutator`.
-  - `\label{LEM: when is x^k=x?}`:
+  - Lemma 2.8 (`main.tex:432–434`):
     `Papers.arxiv_2607_08139.IsNPotent.pow_one_add_mul_pred`,
     `Papers.arxiv_2607_08139.IsNPotent.isNPotent_of_modEq`,
     `Papers.arxiv_2607_08139.pow_eq_self_iff_modEq`.
-  - `\label{THM: Higher vs Lower}` (Theorem B):
+  - Theorem 2.9 / Theorem B (`main.tex:279–284, 440–447`):
     `Papers.arxiv_2607_08139.higherAnticommutator_isUnit_higher_iff`,
     `Papers.arxiv_2607_08139.higherCommutators_isUnit_higher_iff`.
-  - `\label{COR: Higher vs Lower for Idempotents}`:
+  - Corollary 2.10 (`main.tex:456–462`):
     `Papers.arxiv_2607_08139.idempotent_higherAnticommutator_isUnit_iff`,
     `Papers.arxiv_2607_08139.idempotent_higherCommutators_isUnit_iff`.
 -/

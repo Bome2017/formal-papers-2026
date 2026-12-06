@@ -18,8 +18,8 @@ public import Papers.arxiv_2607_06270.HypothesisTesting
 This module formalizes Section 3 (*"Sample complexity of distributed binary detection scales as the
 squared inverse JSD"*) of `main.tex` (`arXiv:2607.06270v1`) using
 canonical `PMF`, `ProbabilityTheory.prodPMF`, and `ProbabilityTheory.bernoulliMeasure.toPMF`
-carriers, together with a Case-2 formal refutation of the unconstrained fixed-source version of
-Theorem 2 (`thm:sample_complexity_multi`) and sound restricted counterparts.
+carriers, together with a formal refutation of the unconstrained fixed-source version of
+Theorem 2 (`main.tex:244-251`) and sound restricted counterparts.
 
 ## Main declarations
 
@@ -36,38 +36,38 @@ Theorem 2 (`thm:sample_complexity_multi`) and sound restricted counterparts.
 - `Papers.arxiv_2607_06270.iidBernoulliMajorityError_le`,
   `Papers.arxiv_2607_06270.typeIError_majorityVoteClassifier_le`,
   `Papers.arxiv_2607_06270.typeIIError_majorityVoteClassifier_le`: Hoeffding/Chernoff binomial
-  majority-tail bound (`eq:hoeff_bound`) proved unconditionally under standard Lean axioms.
+  majority-tail bound (Eq. `(28)`, `main.tex:265-268`) proved unconditionally under standard Lean
+  axioms.
 - `Papers.arxiv_2607_06270.singleBayesError_mul_one_sub_le`,
   `Papers.arxiv_2607_06270.iidBernoulliMajorityError_le_one_sub_sq_rpow`,
   `Papers.arxiv_2607_06270.one_sub_sq_jsDiv2_rpow_half_le_iff`,
   `Papers.arxiv_2607_06270.half_sq_jsDiv2_le_neg_log_sqrt`,
   `Papers.arxiv_2607_06270.neg_log_sqrt_one_sub_sq_jsDiv2_bounds`: intermediate error-variance,
-  exponential-decay, and asymptotic logarithmic bounds (Eqs. `(30)`–`(35)`,
-  `eq:single_err_var_bound`–`eq:final_N_bound`, `main.tex:277-305`).
+  exponential-decay, and asymptotic logarithmic bounds (Eqs. `(30)`–`(35)`, `main.tex:277-305`).
 - `Papers.arxiv_2607_06270.iidBernoulliMajorityError_le_of_sample_complexity`,
   `Papers.arxiv_2607_06270.bayesError_majorityVoteClassifier_le_of_sample_complexity`,
   `Papers.arxiv_2607_06270.bayesError_majorityVoteClassifier_le_of_symmetric_errors`: valid i.i.d.
   $\mathrm{Bernoulli}(p_e)$ proof-model bound and fixed-source restricted counterparts for
-  Theorem 2 (`thm:sample_complexity_multi`).
+  Theorem 2 (`main.tex:244-251`).
 - `Papers.arxiv_2607_06270.exists_counterexample_majorityVote_asymmetric`,
   `Papers.arxiv_2607_06270.not_sample_complexity_multi`,
   `Papers.arxiv_2607_06270.exists_intended_domain_joint_witness_fin2`: explicit $\mathrm{Fin}\,2$
-  counterexample and formal refutation of unconstrained Theorem 2 (`thm:sample_complexity_multi`) in
+  counterexample and formal refutation of unconstrained Theorem 2 (`main.tex:244-251`) in
   the fixed-source model, plus a standing-hypothesis non-vacuity witness.
 
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2607.06270v1`):
 
-- Equations `(24)`, `(26)`–`(28)` (`\label{eq:maj_vote_err}`, lines 235–268):
+- Equations `(24)`, `(26)`–`(28)` (`main.tex:235-268`):
   `majorityVoteCount`, `majorityVoteClassifier`,
   `bernoulliBoolPMF`, `iidBernoulliMajorityError`, `typeIError_majorityVoteClassifier_eq`,
   `typeIIError_majorityVoteClassifier_eq`, `iidBernoulliMajorityError_le`.
-- Equations `(30)`–`(35)` (`\label{eq:single_err_var_bound}`–`\label{eq:final_N_bound}`, lines
-  276–306): `singleBayesError_mul_one_sub_le`, `iidBernoulliMajorityError_le_one_sub_sq_rpow`,
+- Equations `(30)`–`(35)` (`main.tex:276-306`):
+  `singleBayesError_mul_one_sub_le`, `iidBernoulliMajorityError_le_one_sub_sq_rpow`,
   `one_sub_sq_jsDiv2_rpow_half_le_iff`, `half_sq_jsDiv2_le_neg_log_sqrt`,
   `neg_log_sqrt_one_sub_sq_jsDiv2_bounds`.
-- Theorem `\label{thm:sample_complexity_multi}` (`\label{eq:thm_N_bound_multi}`, lines 244–251):
+- Theorem 2, Eq. `(25)` (`main.tex:244-251`):
   refuted in the unconstrained fixed-source asymmetric model (`not_sample_complexity_multi`,
   `exists_counterexample_majorityVote_asymmetric`); verified in the i.i.d.
   $\mathrm{Bernoulli}(p_e)$ model (`iidBernoulliMajorityError_le_of_sample_complexity`) and under
@@ -77,11 +77,11 @@ Source file: `main.tex` (`arXiv:2607.06270v1`):
 
 ## Formalization Notes
 
-Theorem 2 (`\label{thm:sample_complexity_multi}`, `main.tex:244`) is false as stated in the
-fixed-source hypothesis testing setup (`main.tex:59-77`) when the Bayes-optimal single-sample
-classifier has asymmetric conditional error rates $\alpha \ne \beta$; see
-`not_sample_complexity_multi`, `exists_counterexample_majorityVote_asymmetric`, and
-`README.md#formalization-notes`.
+Theorem 2 (Eq. `(25)`, `main.tex:244-251`) is false as stated in the fixed-source hypothesis
+testing setup (`main.tex:59-77`) when the Bayes-optimal single-sample classifier has asymmetric
+conditional error rates $\alpha \ne \beta$; see `not_sample_complexity_multi`,
+`exists_counterexample_majorityVote_asymmetric`, and `README.md#formalization-notes`. Positive
+counterparts include `[Fintype X]` and `P ≠ Q` ($D_{\mathrm{JS}}(P, Q) > 0$ in Eq. `(25)`).
 -/
 
 public section
@@ -503,7 +503,7 @@ private lemma one_sub_sq_rpow_half_le_of_sample_complexity {d ε : ℝ} (hd0 : 0
 
 variable {X : Type*} [Fintype X]
 
-/-- **Equation `\label{eq:single_err_var_bound}`**: for any distributions $P, Q : \mathrm{PMF}\,X$
+/-- **Equation `(30)` (`main.tex:278`)**: for any distributions $P, Q : \mathrm{PMF}\,X$
 and any Bayes-optimal single-sample classifier $c : X \to \mathrm{Bool}$,
 $p_e(c)(1 - p_e(c)) \le \frac{1}{4}\bigl(1 - D_{\mathrm{JS}}(P, Q)^2\bigr)$. -/
 theorem singleBayesError_mul_one_sub_le {P Q : PMF X} {c : X → Bool}
@@ -513,7 +513,7 @@ theorem singleBayesError_mul_one_sub_le {P Q : PMF X} {c : X → Bool}
   mul_one_sub_le_quarter_one_sub_sq (singleBayesError_nonneg P Q c) (jsDiv2_nonneg P Q)
     (singleBayesError_le_half_one_sub_jsDiv2 hc)
 
-/-- **Equation `\label{eq:multi_err_djs_bound}`**: for any distributions $P, Q : \mathrm{PMF}\,X$
+/-- **Equation `(31)` (`main.tex:283`)**: for any distributions $P, Q : \mathrm{PMF}\,X$
 and any Bayes-optimal single-sample classifier $c : X \to \mathrm{Bool}$, the i.i.d.
 $\mathrm{Bernoulli}(p_e(c))$ majority error satisfies
 $\Pr\bigl[\sum_{i=1}^N E_i \ge N / 2\bigr] \le \bigl(1 - D_{\mathrm{JS}}(P, Q)^2\bigr)^{N / 2}$. -/
@@ -528,7 +528,7 @@ theorem iidBernoulliMajorityError_le_one_sub_sq_rpow {P Q : PMF X} {c : X → Bo
       (jsDiv2_le_one P Q) hlin N)
 
 omit [Fintype X] in
-/-- **Equation `\label{eq:N_bound}`**: when $P \ne Q$ have overlapping support and
+/-- **Equation `(32)` (`main.tex:289`)**: when $P \ne Q$ have overlapping support and
 $\epsilon > 0$, $(1 - d^2)^{N / 2} \le \epsilon \iff
 N \ge \frac{\log(1/\epsilon)}{-\log(\sqrt{1 - d^2})}$ where $d = D_{\mathrm{JS}}(P, Q)$. -/
 theorem one_sub_sq_jsDiv2_rpow_half_le_iff {P Q : PMF X}
@@ -539,7 +539,7 @@ theorem one_sub_sq_jsDiv2_rpow_half_le_iff {P Q : PMF X}
     (jsDiv2_lt_one_of_not_disjoint hdisj) hε N
 
 omit [Fintype X] in
-/-- **Equation `\label{eq:log_lower_bound}`**: when $P$ and $Q$ have overlapping support,
+/-- **Equation `(33)` (`main.tex:294`)**: when $P$ and $Q$ have overlapping support,
 $\frac{1}{2} D_{\mathrm{JS}}(P, Q)^2 \le -\log\bigl(\sqrt{1 - D_{\mathrm{JS}}(P, Q)^2}\bigr)$. -/
 theorem half_sq_jsDiv2_le_neg_log_sqrt {P Q : PMF X}
     (hdisj : ¬ Disjoint P.support Q.support) :
@@ -576,7 +576,7 @@ private lemma iidBernoulliMajorityError_zero_le {ε : ℝ} (hε : 0 < ε) {N : �
     exact hle.trans (hzero.le.trans hε.le)
 
 /-- **Majority-vote sample complexity in the i.i.d. $\mathrm{Bernoulli}(p_e)$ error model**
-(`thm:sample_complexity_multi` proof calculation, `eq:thm_N_bound_multi`, `eq:final_N_bound`):
+(Theorem 2 proof calculation, Eqs. `(25)` and `(34)`, `main.tex:244-251`, `main.tex:298-301`):
 for distinct distributions $P \ne Q$ on a finite alphabet $X$, any Bayes-optimal single-sample
 classifier $c : X \to \mathrm{Bool}$, and any $\epsilon > 0$, whenever
 $N \ge \frac{2\log(1/\epsilon)}{D_{\mathrm{JS}}(P, Q)^2}$, the i.i.d. $\mathrm{Bernoulli}(p_e(c))$
@@ -664,7 +664,7 @@ theorem bayesError_majorityVoteClassifier_le_of_symmetric_errors {P Q : PMF X} {
 
 end MajorityVoteSampleComplexity
 
-/-! ### Formal Case-2 refutation of unconstrained Theorem 2 and non-vacuity witness -/
+/-! ### Formal refutation of unconstrained Theorem 2 and non-vacuity witness -/
 
 section CounterexampleAndWitness
 
@@ -733,7 +733,7 @@ private lemma binaryPrior_pmf_support_eq_univ {p : ℝ} (hp0 : 0 < p) (hp1 : p <
   rw [hi, ENNReal.toReal_zero] at hpos
   exact lt_irrefl 0 hpos
 
-/-- **Counterexample to Theorem 2 (`thm:sample_complexity_multi`) in the fixed-source asymmetric
+/-- **Counterexample to Theorem 2 (`main.tex:244-251`, Eq. `(25)`) in the fixed-source asymmetric
 regime**: for $P = (\frac{1}{2}, \frac{1}{2})$ and $Q = (\frac{1}{4}, \frac{3}{4})$ on
 $\mathrm{Fin}\,2$ (built canonically via `ProbabilityTheory.IsProbDist.toPMF` and `binaryPrior`),
 both distributions have full support with $P \ne Q$, the single-sample LLR classifier $c$ is the
@@ -839,11 +839,10 @@ theorem exists_counterexample_majorityVote_asymmetric :
     linarith
   exact ⟨P, Q, c, ε, N, hP, hQ, hne, hc, huniq, by norm_num, hodd, hN, herr, hlower⟩
 
-/-- **Formal Case-2 refutation of Theorem 2 (`\label{thm:sample_complexity_multi}`,
-`main.tex:244`)**: in the fixed-source hypothesis testing setup (`main.tex:59-77`), the universal
-sample-complexity claim of Theorem 2 fails for asymmetric full-support distributions even when
-built from the unique Bayes-optimal single-sample classifier; proved strictly under standard Lean
-axioms. -/
+/-- **Formal refutation of Theorem 2 (Eq. `(25)`, `main.tex:244-251`)**: in the fixed-source
+hypothesis testing setup (`main.tex:59-77`), the universal sample-complexity claim of Theorem 2
+fails for asymmetric full-support distributions even when built from the unique Bayes-optimal
+single-sample classifier; proved strictly under standard Lean axioms. -/
 theorem not_sample_complexity_multi :
     ¬ (∀ {X : Type} [Fintype X] (P Q : PMF X) (c : X → Bool) (ε : ℝ) (N : ℕ),
         P.support = Set.univ → Q.support = Set.univ → P ≠ Q →

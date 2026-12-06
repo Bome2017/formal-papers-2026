@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grégoire Nadin, David Nahmani, Nicolas
    Vauchelet, "Optimal Dirac controls for time-periodic bistable ODEs, application to population
-   replacement", arXiv:2601.08630, https://arxiv.org/abs/2601.08630. Original paper copyright
+   replacement", arXiv:2601.08630v1, https://arxiv.org/abs/2601.08630. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Asymptotic Optimal Control Problem and Convergence of Optimal Release Efforts
 
 Formalizes the equivalence of convergence to `1` for the asymptotic single-impulse Cauchy problem
-`\eqref{Cauchy_IVP_0}` (`main_results.tex:211`), the limit equilibrium problem `\eqref{P_eq}`
+Eq. (5) (`main_results.tex:211`), the limit equilibrium problem Problem (𝒫_eq)
 (`main_results.tex:230`), the admissible effort set `ℐ_S` and infimum `C_S^*`
 (`main_results.tex:249`), nonemptiness and upper bounds of `ℐ_S` for large `S`, and the
 convergence `C_S^* → C^*` as `S → +∞` (the first half of Theorem `OCP_asymptotic`) under
@@ -39,7 +39,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `main_results.tex`: `\eqref{Cauchy_IVP_0}`, `\eqref{P_eq}`,
+* `main_results.tex`: Eq. (5) (`Cauchy_IVP_0`), Problem (𝒫_eq),
   `ℐ_S`, `C_S^*`, `C^*`, and Theorem `OCP_asymptotic`.
 * `proofs_ocp.tex`: Proof of Theorem `OCP_asymptotic`
   (infimum existence, `C_∞ ≤ C^*`, and `C_∞ ≥ C^*`).
@@ -83,9 +83,9 @@ private lemma maximalPeriodicSol_add_nat_mul_T {f : ℝ → ℝ → ℝ} {T : �
       rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc,
         hper _ (add_nonneg ht (mul_nonneg n.cast_nonneg hT.le)), ih t ht]
 
-/-! ### Equilibrium objective `\underline{C}(t) = K(t) G(p^T_M(t))` and `\eqref{P_eq}` -/
+/-! ### Equilibrium objective `\underline{C}(t) = K(t) G(p^T_M(t))` and Problem (𝒫_eq) -/
 
-/-- Equilibrium effort objective `\underline{C}(t) = K(t) G(p^T_M(t))` in `\eqref{P_eq}`. -/
+/-- Equilibrium effort objective `\underline{C}(t) = K(t) G(p^T_M(t))` in Problem (𝒫_eq). -/
 noncomputable def eqObjective (f : ℝ → ℝ → ℝ) (g K : ℝ → ℝ) (T t : ℝ) : ℝ :=
   K t * controlAntideriv g (maximalPeriodicSol f T t)
 
@@ -96,7 +96,7 @@ theorem eqObjective_def (f : ℝ → ℝ → ℝ) (g K : ℝ → ℝ) (T t : ℝ
 theorem eqObjective_apply (f : ℝ → ℝ → ℝ) (g K : ℝ → ℝ) (T t : ℝ) :
     eqObjective f g K T t = K t * controlAntideriv g (maximalPeriodicSol f T t) := by rfl
 
-/-- Minimum asymptotic effort `C^* = inf_{t ∈ [0, T]} K(t) G(p^T_M(t))` for `\eqref{P_eq}`. -/
+/-- Minimum asymptotic effort `C^* = inf_{t ∈ [0, T]} K(t) G(p^T_M(t))` for Problem (𝒫_eq). -/
 noncomputable def optimalAsymptoticEffort (f : ℝ → ℝ → ℝ) (g K : ℝ → ℝ) (T : ℝ) : ℝ :=
   sInf (eqObjective f g K T '' Icc (0 : ℝ) T)
 
@@ -141,7 +141,7 @@ theorem eqObjective_pos {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T : ℝ}
   exact mul_pos (hK.pos_of_nonneg ht)
     (hg.controlAntideriv_pos ((maximalPeriodicSol_spec hf).2.1 t ht))
 
-/-- Existence of a global minimizer `t₀^* ∈ [0, T]` for `\eqref{P_eq}`. -/
+/-- Existence of a global minimizer `t₀^* ∈ [0, T]` for Problem (𝒫_eq). -/
 theorem exists_isMinOn_eqObjective {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T : ℝ}
     (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (hK : HasCarryingCapacityHyp K T) :
@@ -187,9 +187,9 @@ theorem optimalAsymptoticEffort_pos {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ
   rw [optimalAsymptoticEffort_eq_of_isMinOn ht₀_mem hmin]
   exact eqObjective_pos hf hg hK t₀Star ht₀_mem.1
 
-/-! ### Threshold characterization for `\eqref{Cauchy_IVP_0}` (`main_results.tex:211`) -/
+/-! ### Threshold characterization for Eq. (5) (`main_results.tex:211`) -/
 
-/-- Exact threshold equivalence for `\eqref{Cauchy_IVP_0}`: the canonical single-impulse solution
+/-- Exact threshold equivalence for Eq. (5): the canonical single-impulse solution
 with `p(0) = 0` converges to `1` iff `C > K(t₀) G(p^T_M(t₀))`. -/
 theorem asymptoticJumpSol_zero_tendsto_one_iff {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T C t₀ : ℝ}
     (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
@@ -224,7 +224,7 @@ theorem asymptoticJumpSol_zero_tendsto_one_iff {f : ℝ → ℝ → ℝ} {g K : 
     have hinv_lt := hg.strictMonoOn_controlAntiderivInv hG_nn hy_nn hG_lt
     rwa [hg.controlAntiderivInv_controlAntideriv hM_Ico] at hinv_lt
 
-/-- Exact threshold equivalence for any solution `p` of `\eqref{Cauchy_IVP_0}`. -/
+/-- Exact threshold equivalence for any solution `p` of Eq. (5). -/
 theorem isAsymptoticJumpSol_zero_tendsto_one_iff {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T C t₀ : ℝ}
     {p : ℝ → ℝ} (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (hK : HasCarryingCapacityHyp K T) (hC : 0 ≤ C) (ht₀ : 0 < t₀)

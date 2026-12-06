@@ -15,24 +15,23 @@ public import Papers.arxiv_2603_13915.MaxExcludantHelpers
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 /-!
-# Combinatorial Generating Functions for Maximal Odd and Even Excludant Sums (Section 4)
+# Combinatorial Generating Functions for Maximal Odd and Even Excludant Sums (Section 5)
 
-Formalizes the combinatorial decomposition half of Theorem `\label{thm_sigmabar}` in Section 4
-(`\label{sec4}`) of `arXiv:2603.13915v1`: the exact generating function `\eqref{thm_sigmabar1}` of
-`sigmaOdMoaxOdd`, the disproof of `\eqref{thm_sigmabar1}` for the literal `\label{def7}` statistic
-`sigmaOdMoax`, and the intermediate generating function `\eqref{sigmamaexbasic}` of
-`sigmaOdMeaxEven`.
+Formalizes the combinatorial decomposition half of Theorem 1.10 in Section 5 of
+`arXiv:2603.13915v1`: the exact generating function Eq. (1.15) of `sigmaOdMoaxOdd`, the
+disproof of Eq. (1.15) for the literal statistic (Eq. (1.14)) `sigmaOdMoax`, and the
+intermediate generating function Eq. (5.2) of `sigmaOdMeaxEven`.
 
 ## Main declarations
 
-- `hasSum_sigmaOdMoaxOdd`: exact generating function of `sigmaOdMoaxOdd` (`\eqref{thm_sigmabar1}`).
-- `sigmaOdMoax_thm_sigmabar1_false`: disproof of `\eqref{thm_sigmabar1}` for literal `sigmaOdMoax`.
-- `hasSum_sigmaOdMeaxEven_basic`: intermediate generating function `\eqref{sigmamaexbasic}`.
+- `hasSum_sigmaOdMoaxOdd`: exact generating function of `sigmaOdMoaxOdd` (Eq. (1.15)).
+- `sigmaOdMoax_thm_sigmabar1_false`: disproof of Eq. (1.15) for literal `sigmaOdMoax`.
+- `hasSum_sigmaOdMeaxEven_basic`: intermediate generating function Eq. (5.2).
 
 ## Source correspondence
 
-- `MexNew6.tex`, Theorem `\label{thm_sigmabar}` (lines 396–429),
-  and Section 4 proof (lines 1084–1093).
+- `MexNew6.tex`, Theorem 1.10 (lines 396–429),
+  and Section 5 proof (lines 1084–1093).
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -115,8 +114,8 @@ private lemma odd_moaxOdd_of_pos {n : ℕ} {p : n.Partition} (hpos : 0 < moaxOdd
   rw [heq]
   exact (Finset.mem_filter.mp ha).2.1
 
-/-- Exact generating function of `sigmaOdMoaxOdd` on $\|q\| < 1$ (`\eqref{thm_sigmabar1}` in
-Theorem `\label{thm_sigmabar}`). -/
+/-- Exact generating function of `sigmaOdMoaxOdd` on $\|q\| < 1$ (Eq. (1.15) in
+Theorem 1.10). -/
 theorem hasSum_sigmaOdMoaxOdd {q : ℂ} (hq : ‖q‖ < 1) :
     HasSum (fun n : ℕ ↦ (sigmaOdMoaxOdd n : ℂ) * q ^ n)
       ((TauCeti.qPochhammerInf (q ^ 2) (q ^ 2))⁻¹ *
@@ -397,7 +396,7 @@ lemma sigmaOdMeax_eq_enum (n : ℕ) :
   congr 1; apply List.map_congr_left; intro l _
   exact listMeax_eq l
 
-/-- **Disproof of `\eqref{thm_sigmabar1}` for literal `\label{def7}` `sigmaOdMoax`**:
+/-- **Disproof of Eq. (1.15) for literal `sigmaOdMoax` (Eq. (1.14))**:
 $\sigma_{od}\mathrm{moax}(2) = 1$ (from $(2)$), whereas the right-hand side has $q^2$-coefficient
 $\sigma_{od}\mathrm{moax}_{od}(2) = 0$. -/
 theorem sigmaOdMoax_thm_sigmabar1_false :
@@ -414,7 +413,7 @@ theorem sigmaOdMoax_thm_sigmabar1_false :
     decide
   omega
 
-/-! ### 2. Generating Function `\eqref{sigmamaexbasic}` of `sigmaOdMeaxEven` -/
+/-! ### 2. Generating Function Eq. (5.2) of `sigmaOdMeaxEven` -/
 
 private def evenTailBlock (k m : ℕ) (S : Finset (Fin m)) : Multiset ℕ :=
   (Finset.univ : Finset (Fin (m + 1))).val.map fun j ↦
@@ -771,7 +770,7 @@ private lemma even_meaxEven_of_pos {n : ℕ} {p : n.Partition} (hpos : 0 < meaxE
   rw [heq]
   exact (Finset.mem_filter.mp ha).2.1
 
-/-- Intermediate generating function `\eqref{sigmamaexbasic}` for `sigmaOdMeaxEven` on
+/-- Intermediate generating function Eq. (5.2) for `sigmaOdMeaxEven` on
 $\|q\| < 1$. -/
 theorem hasSum_sigmaOdMeaxEven_basic {q : ℂ} (hq : ‖q‖ < 1) :
     HasSum (fun n : ℕ ↦ (sigmaOdMeaxEven n : ℂ) * q ^ n)

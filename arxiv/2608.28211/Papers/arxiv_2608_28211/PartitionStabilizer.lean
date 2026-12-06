@@ -1,15 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S. Bardyla, L. Elliott, Y. Péresse,
-   "Maximal subgroups of homeomorphism groups", arXiv:2608.28211,
-   https://arxiv.org/abs/2608.28211. Original paper copyright (c) 2026 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted from S. Bardyla, L. Elliott, and Y. Péresse, "Maximal subgroups of homeomorphism groups",
@@ -72,24 +62,24 @@ pointwise convergence and under group topologies with continuous evaluation from
 - Abstract & Section 1 (`Moieties.tex`, lines 153 & 177):
   `Homeomorph.isHighlyTransitive_baire`,
   `Homeomorph.card_open_maximalSubgroups_baire_pointwiseTopology`.
-- Section 2, Theorem 2.12 (, lines 315–324) and Section 5 proof
-  (lines 708–716):
+- Section 2, Theorem 2.12 (`Moieties.tex`, lines 315–324) and Section 5 proof
+  (`Moieties.tex`, lines 708–716):
   `Homeomorph.isHighlyTransitive_rat`,
   `Homeomorph.eq_of_partitionStabilizer_rat_eq`,
   `Homeomorph.card_open_maximalSubgroups_rat_pointwiseTopology`,
   `Homeomorph.card_closed_maximalSubgroups_rat_pointwiseTopology`,
   `Homeomorph.rat_maximalSubgroups_pointwiseTopology_breakdown`.
-- Section 2, non-separability remark (lines 329–332):
+- Section 2, non-separability remark (`Moieties.tex`, lines 329–332):
   `Homeomorph.not_separableSpace_of_continuous_eval`.
-- Section 2, Theorem 2.13 (, lines 333–341) and Section 5 proof
-  (lines 718–729):
+- Section 2, Theorem 2.13 (`Moieties.tex`, lines 333–341) and Section 5 proof
+  (`Moieties.tex`, lines 718–729):
   `Homeomorph.isOpen_image_eq_of_continuous_eval`,
   `Homeomorph.isOpen_partitionStabilizer_rat_of_continuous_eval`,
   `Homeomorph.isClosed_tmUltrafilterStabilizer_rat_of_continuous_eval`,
   `Homeomorph.continuum_le_card_open_maximalSubgroups_rat_of_continuous_eval`,
   `Homeomorph.card_closed_maximalSubgroups_rat_of_continuous_eval`,
   `Homeomorph.rat_maximalSubgroups_of_continuous_eval`.
-- Section 5, Theorem 5.1 (, lines 652–666):
+- Section 5, Theorem 5.1 (`Moieties.tex`, lines 652–666):
   `Homeomorph.partitionStabilizer`,
   `Homeomorph.isClosed_partitionStabilizer_pointwiseTopology`,
   `Homeomorph.isCoatom_partitionStabilizer_rat`,
@@ -106,9 +96,15 @@ None.
 public section
 
 open scoped Cardinal Filter Topology
-open Function Set TopologicalSpace
+open Function Set
 
 universe u
+
+namespace Papers.arxiv_2608_28211
+
+open scoped Papers.arxiv_2608_28211.MulAction
+open Papers.arxiv_2608_28211.TopologicalSpace
+open _root_.TopologicalSpace (IsTopologicalBasis)
 
 namespace Homeomorph
 
@@ -162,7 +158,7 @@ def partitionStabilizer {X : Type u} [TopologicalSpace X]
     have hinv : (f⁻¹ : X ≃ₜ X) '' T = S := by
       rw [← hEq]
       ext x
-      simp [Homeomorph.inv_def]
+      simp [_root_.Homeomorph.inv_def]
     rwa [hinv]
 
 /-- Carrier unfolding of `Homeomorph.partitionStabilizer`. -/
@@ -281,7 +277,7 @@ private lemma exists_clopen_split_two_rat {U : Set ℚ} (hU : IsClopen U) (hne :
     ∃ U₀ U₁ : Set ℚ, Disjoint U₀ U₁ ∧ U₀ ∪ U₁ = U ∧
       IsClopen U₀ ∧ IsClopen U₁ ∧ U₀.Nonempty ∧ U₁.Nonempty := by
   obtain ⟨e⟩ := Rat.nonempty_homeomorph_of_isClopen hU hne
-  have _ : IsHomeoclastic ↥U := e.symm.isHomeoclastic
+  have _ : IsHomeoclastic ↥U := isHomeoclastic e.symm
   obtain ⟨M, hM⟩ := IsHomeoclastic.exists_isTopologicalMoiety (X := ↥U)
   let U₀ : Set ℚ := (↑) '' M
   let U₁ : Set ℚ := (↑) '' Mᶜ
@@ -318,9 +314,9 @@ private lemma isTopologicalMoiety_subspace_rat {W T : Set ℚ} (hWcl : IsClopen 
   obtain ⟨e₂⟩ := Rat.nonempty_homeomorph_of_isClopen (hWcl.diff hTcl) hWTne
   exact isTopologicalMoiety_iff.mpr ⟨hTcl.preimage continuous_subtype_val,
     ⟨(Topology.IsEmbedding.subtypeVal.homeomorphImage _).trans
-      ((Homeomorph.setCongr himg₁).trans (e₁.trans eW.symm))⟩,
+      ((_root_.Homeomorph.setCongr himg₁).trans (e₁.trans eW.symm))⟩,
     ⟨(Topology.IsEmbedding.subtypeVal.homeomorphImage _).trans
-      ((Homeomorph.setCongr himg₂).trans (e₂.trans eW.symm))⟩⟩
+      ((_root_.Homeomorph.setCongr himg₂).trans (e₂.trans eW.symm))⟩⟩
 
 private lemma supportedSubgroup_rat_union_three {W A B C : Set ℚ}
     (hAB : Disjoint A B) (hAC : Disjoint A C) (hBC : Disjoint B C)
@@ -877,7 +873,7 @@ private lemma isHighlyTransitive_of_clopen_homogeneous {X : Type u} [Topological
       change (eQ.symm (f (eP ⟨x i, hxP i⟩)) : X) = y i
       rw [hf, eQ.symm_apply_apply]
     choose e he using hex_piece
-    have hcomp := isCompatibleCoverFamily_of_pairwise_disjoint e
+    have hcomp := _root_.Homeomorph.isCompatibleCoverFamily_of_pairwise_disjoint e
       (fun _ _ h ↦ hPdj h) (fun _ _ h ↦ hQdj h)
     let G : X ≃ₜ X := hcomp.glueOpen (fun i ↦ (hPcl i).isOpen) hPcov
       (fun i ↦ (hQcl i).isOpen) hQcov
@@ -892,7 +888,7 @@ theorem isHighlyTransitive_rat :
     Equiv.Perm.IsHighlyTransitive (Homeomorph.toPermHom ℚ).range :=
   isHighlyTransitive_of_clopen_homogeneous isTopologicalBasis_isClopen
     (fun _ hU hne ↦ Rat.nonempty_homeomorph_of_isClopen hU hne)
-    fun p q ↦ ⟨Homeomorph.addRight (q - p), add_sub_cancel p q⟩
+    fun p q ↦ ⟨_root_.Homeomorph.addRight (q - p), add_sub_cancel p q⟩
 
 /-- The permutation image `(Homeomorph.toPermHom (ℕ → ℕ)).range` of `(ℕ → ℕ) ≃ₜ (ℕ → ℕ)` is highly
 transitive on Baire space `ℕ → ℕ`. -/
@@ -1292,7 +1288,7 @@ theorem isOpen_image_eq_of_continuous_eval (τ : TopologicalSpace (ℚ ≃ₜ �
       change (h : ℚ → ℚ) '' _root_.Set.univ = _root_.Set.univ
       rw [image_univ, h.surjective.range_eq]
     · have hUm : IsTopologicalMoiety U := Rat.isTopologicalMoiety_iff.mpr ⟨hU, hUne, hUuniv⟩
-      have hVm : IsTopologicalMoiety V := hh₀ ▸ h₀.isTopologicalMoiety_image.mpr hUm
+      have hVm : IsTopologicalMoiety V := hh₀ ▸ (isTopologicalMoiety_image h₀).mpr hUm
       obtain ⟨N, hNopen, h1N, hNV⟩ := exists_open_nhds_one_moiety_subset τ hgrp hev hVm
       let M : Set (ℚ ≃ₜ ℚ) := N ∩ Inv.inv ⁻¹' N
       have hMopen : IsOpen M := hNopen.inter (hNopen.preimage continuous_inv)
@@ -1317,10 +1313,10 @@ theorem not_separableSpace_of_continuous_eval (τ : TopologicalSpace (ℚ ≃ₜ
     (hgrp : @IsTopologicalGroup (ℚ ≃ₜ ℚ) τ _)
     (hev : @Continuous (ℚ × (ℚ ≃ₜ ℚ)) ℚ (@instTopologicalSpaceProd ℚ (ℚ ≃ₜ ℚ) _ τ) _
       (fun p ↦ p.2 p.1)) :
-    ¬ @TopologicalSpace.SeparableSpace (ℚ ≃ₜ ℚ) τ := by
+    ¬ @_root_.TopologicalSpace.SeparableSpace (ℚ ≃ₜ ℚ) τ := by
   let _ : TopologicalSpace (ℚ ≃ₜ ℚ) := τ
   intro hsep
-  obtain ⟨D, hDcount, hDdense⟩ := TopologicalSpace.exists_countable_dense (ℚ ≃ₜ ℚ)
+  obtain ⟨D, hDcount, hDdense⟩ := _root_.TopologicalSpace.exists_countable_dense (ℚ ≃ₜ ℚ)
   let A₀ : Set ℚ := ratCutLt (Real.sqrt 2)
   have hA₀m : IsTopologicalMoiety A₀ := isTopologicalMoiety_ratCutLt irrational_sqrt_two
   let W : {r : ℝ // Irrational r} → Set (ℚ ≃ₜ ℚ) :=
@@ -1379,7 +1375,7 @@ theorem isClosed_tmUltrafilterStabilizer_rat_of_continuous_eval (τ : Topologica
       ⋂ (U : Set ℚ) (_ : IsTopologicalMoiety U) (_ : U ∈ F), {h : ℚ ≃ₜ ℚ | h '' U ∈ F} := by
     ext h
     simp only [SetLike.mem_coe, MulAction.mem_tmUltrafilterStabilizer_iff_moieties,
-      Homeomorph.smul_def, mem_iInter, Set.mem_ofPred_eq]
+      _root_.Homeomorph.smul_def, mem_iInter, Set.mem_ofPred_eq]
   rw [heq]
   refine isClosed_iInter fun U ↦ isClosed_iInter fun hUm ↦ isClosed_iInter fun _ ↦ ?_
   rw [← isOpen_compl_iff]
@@ -1457,3 +1453,5 @@ theorem rat_maximalSubgroups_of_continuous_eval (τ : TopologicalSpace (ℚ ≃�
 end ContinuousEvalTopologies
 
 end Homeomorph
+
+end Papers.arxiv_2608_28211

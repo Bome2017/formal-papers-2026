@@ -119,6 +119,7 @@ section LumpedUncertainty
 
 /-- Lumped uncertainty `δ(η, y, t) = d(t) + (ΔA₁ η + ΔB₁ y) / k_p` combining external
 disturbances and parametric uncertainties in the output equation. -/
+@[nolint defsWithUnderscore]
 noncomputable def lumpedUncertainty {m : ℕ} (k_p : ℝ) (ΔA₁ : Matrix (Fin 1) (Fin m) ℝ)
     (ΔB₁ : ℝ) (d : ℝ → ℝ) (η : EuclideanSpace ℝ (Fin m)) (y t : ℝ) : ℝ :=
   d t + ((matCLM ΔA₁ η) 0 + ΔB₁ * y) / k_p
@@ -185,6 +186,7 @@ theorem exists_lumpedUncertainty_bound_of_isCompact {m : ℕ}
 
 /-- Sliding-mode modulation lower bound `IsUncertaintyModulation` using the lumped uncertainty `δ`
 with gain lower bound `k_min` and design margin `c`. -/
+@[nolint defsWithUnderscore]
 def IsUncertaintyModulation {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
     (B₀ : Matrix (Fin m) (Fin 1) ℝ) (Abar₁ : Matrix (Fin 1) (Fin m) ℝ) (Bbar₁ : ℝ)
     (K : Matrix (Fin 1) (Fin m) ℝ) (ΔA₁ : Matrix (Fin 1) (Fin m) ℝ) (ΔB₁ k_p : ℝ)
@@ -220,6 +222,7 @@ section HighGainOutputObserver
 
 /-- Pointwise-differentiable high-gain output observer
 `yHat' = Abar₁ ηHat + Bbar₁ y + k_p u - (yHat - y) / ε` on `[t₀, ∞)`. -/
+@[nolint defsWithUnderscore]
 def IsHighGainOutputObserver {m : ℕ} (Abar₁ : Matrix (Fin 1) (Fin m) ℝ) (Bbar₁ k_p : ℝ)
     (u : ℝ → ℝ) (ε t₀ : ℝ) (yHat y : ℝ → ℝ) (ηHat : ℝ → EuclideanSpace ℝ (Fin m)) : Prop :=
   ∀ t ≥ t₀, HasDerivAt yHat
@@ -244,6 +247,7 @@ theorem isHighGainOutputObserver_def {m : ℕ} (Abar₁ : Matrix (Fin 1) (Fin m)
 
 /-- Carathéodory (locally absolutely continuous, almost-everywhere differentiable) high-gain
 output observer on `[t₀, ∞)`. -/
+@[nolint defsWithUnderscore]
 def IsHighGainOutputObserverAC {m : ℕ} (Abar₁ : Matrix (Fin 1) (Fin m) ℝ) (Bbar₁ k_p : ℝ)
     (u : ℝ → ℝ) (ε t₀ : ℝ) (yHat y : ℝ → ℝ) (ηHat : ℝ → EuclideanSpace ℝ (Fin m)) : Prop :=
   (∀ T > t₀, ODE.IsAbsolutelyContinuousOn yHat t₀ T) ∧
@@ -274,6 +278,7 @@ theorem isHighGainOutputObserverAC_def {m : ℕ} (Abar₁ : Matrix (Fin 1) (Fin 
   unfold IsHighGainOutputObserverAC; exact Iff.rfl
 
 /-- Auxiliary filter variable `l = (yHat - y) / ε` estimating `-k_p δ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def auxFilterVar (ε yHat y : ℝ) : ℝ := (yHat - y) / ε
 
 /-- Definitional unfolding of `auxFilterVar`. -/
@@ -788,6 +793,7 @@ section ReducedOrderObservers
 
 /-- Pointwise-differentiable ideal reduced-order observer reconstructing `η` via `ηHat = Z + L y`
 when the lumped uncertainty `δ` is injected into `Z'`. -/
+@[nolint defsWithUnderscore]
 def IsIdealReducedObserver {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
     (B₀ : Matrix (Fin m) (Fin 1) ℝ) (Abar₁ : Matrix (Fin 1) (Fin m) ℝ) (Bbar₁ k_p : ℝ)
     (L : Matrix (Fin m) (Fin 1) ℝ) (u δ : ℝ → ℝ) (t₀ : ℝ)
@@ -823,6 +829,7 @@ theorem isIdealReducedObserver_def {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
 
 /-- Carathéodory (locally absolutely continuous, almost-everywhere differentiable) ideal
 reduced-order observer on `[t₀, ∞)`. -/
+@[nolint defsWithUnderscore]
 def IsIdealReducedObserverAC {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
     (B₀ : Matrix (Fin m) (Fin 1) ℝ) (Abar₁ : Matrix (Fin 1) (Fin m) ℝ) (Bbar₁ k_p : ℝ)
     (L : Matrix (Fin m) (Fin 1) ℝ) (u δ : ℝ → ℝ) (t₀ : ℝ)
@@ -875,7 +882,7 @@ private lemma hasDerivAt_sub_observerSum_ideal {m : ℕ} {A₀ : Matrix (Fin m) 
   have hLy := HasDerivAt.matCLM L (HasDerivAt.scalarToEuclid (hy t ht))
   refine ((hη t ht).sub (hZ.add hLy)).congr_deriv ?_
   have hrow : scalarToEuclid ((matCLM Abar₁ (η t)) 0) = matCLM Abar₁ (η t) :=
-    scalarToEuclid_euclidScalar (matCLM Abar₁ (η t))
+    scalarToEuclid_apply_zero (matCLM Abar₁ (η t))
   simp only [scalarToEuclid_add, scalarToEuclid_smul, hrow, map_add, map_sub, map_smul,
     matCLM_sub, matCLM_smul, matCLM_mul, sub_apply, smul_apply, ContinuousLinearMap.comp_apply]
   abel
@@ -919,8 +926,9 @@ theorem exists_exp_decay_of_isIdealReducedObserver {m : ℕ} {A₀ : Matrix (Fin
     ∃ K α : ℝ, 0 < K ∧ 0 < α ∧
       (∀ t ≥ t₀, ‖η t - ηHat t‖ ≤ K * Real.exp (-α * (t - t₀)) * ‖η t₀ - ηHat t₀‖) ∧
       Tendsto (fun t ↦ η t - ηHat t) atTop (𝓝 0) := by
-  have hCLM : (matCLM (A₀ - L * Abar₁)).IsHurwitzStable :=
-    (Matrix.isHurwitzStable_toEuclideanCLM_iff (A₀ - L * Abar₁)).2 hH
+  have hCLM : (matCLM (A₀ - L * Abar₁)).IsHurwitzStable := by
+    rw [matCLM_def]
+    exact (Matrix.isHurwitzStable_toEuclideanCLM_iff (A₀ - L * Abar₁)).2 hH
   have hsol : ODE.IsLinearCaratheodorySolFrom (matCLM (A₀ - L * Abar₁)) 0 t₀
       (fun s ↦ η s - (Z s + matCLM L (scalarToEuclid (y s)))) := by
     refine ODE.IsLinearCaratheodorySolFrom.of_hasDerivAt (fun t ht ↦ ?_)
@@ -940,12 +948,6 @@ theorem exists_exp_decay_of_isIdealReducedObserver {m : ℕ} {A₀ : Matrix (Fin
   rw [(isIdealReducedObserver_iff.1 hobs t ht).2, (isIdealReducedObserver_iff.1 hobs t₀ le_rfl).2]
   simpa only [mul_zero, add_zero] using h
 
-private noncomputable def scalarToEuclidCLM_obs : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1) where
-  toFun := scalarToEuclid
-  map_add' := scalarToEuclid_add
-  map_smul' := scalarToEuclid_smul
-  cont := continuous_induced_rng.2 (continuous_pi fun _ ↦ continuous_id)
-
 /-- Carathéodory linear error ODE for `η - ηHat` under `IsIdealReducedObserverAC`. -/
 theorem isLinearCaratheodorySolFrom_sub_of_isIdealReducedObserverAC {m : ℕ}
     {A₀ : Matrix (Fin m) (Fin m) ℝ} {B₀ : Matrix (Fin m) (Fin 1) ℝ}
@@ -961,7 +963,7 @@ theorem isLinearCaratheodorySolFrom_sub_of_isIdealReducedObserverAC {m : ℕ}
     ODE.IsLinearCaratheodorySolFrom (matCLM (A₀ - L * Abar₁)) 0 t₀ (fun s ↦ η s - ηHat s) := by
   obtain ⟨hZ_ac, hZ_ae, hηHat_eq⟩ := isIdealReducedObserverAC_iff.1 hobs
   let e : ℝ → EuclideanSpace ℝ (Fin m) := fun s ↦ η s - ηHat s
-  let LCLM : ℝ →L[ℝ] EuclideanSpace ℝ (Fin m) := (matCLM L).comp scalarToEuclidCLM_obs
+  let LCLM : ℝ →L[ℝ] EuclideanSpace ℝ (Fin m) := (matCLM L).comp scalarToEuclidCLM
   have he_ac : ∀ T > t₀, ODE.IsAbsolutelyContinuousOn e t₀ T := by
     intro T hT
     obtain ⟨vη, hvη_int, hη_rep⟩ := hη_ac T hT
@@ -977,8 +979,9 @@ theorem isLinearCaratheodorySolFrom_sub_of_isIdealReducedObserverAC {m : ℕ}
       uIcc_subset_uIcc left_mem_uIcc (mem_uIcc_of_le hs.1 hs.2)
     have hcomm := LCLM.intervalIntegral_comp_comm (hvy_int.mono_set hsub1)
     have hLy_s : matCLM L (scalarToEuclid (y s)) =
-        matCLM L (scalarToEuclid (y t₀)) + ∫ r in t₀..s, LCLM (vy r) :=
-      (congrArg LCLM (hy_rep s hs)).trans ((map_add LCLM _ _).trans (congrArg _ hcomm.symm))
+        matCLM L (scalarToEuclid (y t₀)) + ∫ r in t₀..s, LCLM (vy r) := by
+      simpa only [LCLM, ContinuousLinearMap.comp_apply, scalarToEuclidCLM_apply] using
+        (congrArg LCLM (hy_rep s hs)).trans ((map_add LCLM _ _).trans (congrArg _ hcomm.symm))
     rw [show e s = η s - (Z s + matCLM L (scalarToEuclid (y s))) by
       simp [e, hηHat_eq s hs.1],
       show e t₀ = η t₀ - (Z t₀ + matCLM L (scalarToEuclid (y t₀))) by
@@ -1014,7 +1017,7 @@ theorem isLinearCaratheodorySolFrom_sub_of_isIdealReducedObserverAC {m : ℕ}
         (matCLM (A₀ - L * Abar₁) (e s) + (0 : ℝ → EuclideanSpace ℝ (Fin m)) s) s := by
       refine ((hηs hsmem).sub ((hZs hsmem).add hLy)).congr_deriv ?_
       have hrow : scalarToEuclid ((matCLM Abar₁ (η s)) 0) = matCLM Abar₁ (η s) :=
-        scalarToEuclid_euclidScalar (matCLM Abar₁ (η s))
+        scalarToEuclid_apply_zero (matCLM Abar₁ (η s))
       simp only [e, Pi.zero_apply, add_zero, scalarToEuclid_add, scalarToEuclid_smul, hrow,
         map_add, map_sub, map_smul, matCLM_sub, matCLM_smul, matCLM_mul, sub_apply, smul_apply,
         ContinuousLinearMap.comp_apply]
@@ -1051,8 +1054,9 @@ theorem exists_exp_decay_of_isIdealReducedObserverAC {m : ℕ} {A₀ : Matrix (F
     ∃ K α : ℝ, 0 < K ∧ 0 < α ∧
       (∀ t ≥ t₀, ‖η t - ηHat t‖ ≤ K * Real.exp (-α * (t - t₀)) * ‖η t₀ - ηHat t₀‖) ∧
       Tendsto (fun t ↦ η t - ηHat t) atTop (𝓝 0) := by
-  have hCLM : (matCLM (A₀ - L * Abar₁)).IsHurwitzStable :=
-    (Matrix.isHurwitzStable_toEuclideanCLM_iff (A₀ - L * Abar₁)).2 hH
+  have hCLM : (matCLM (A₀ - L * Abar₁)).IsHurwitzStable := by
+    rw [matCLM_def]
+    exact (Matrix.isHurwitzStable_toEuclideanCLM_iff (A₀ - L * Abar₁)).2 hH
   have hsol := isLinearCaratheodorySolFrom_sub_of_isIdealReducedObserverAC
     hη_ac hη_ae hy_ac hy_ae hobs
   obtain ⟨K, α, hK, hα, hiss⟩ := ODE.exists_iss_bound_Ici_of_isHurwitzStable hCLM
@@ -1065,6 +1069,7 @@ theorem exists_exp_decay_of_isIdealReducedObserverAC {m : ℕ} {A₀ : Matrix (F
 
 /-- Substituted reduced-order observer obtained by replacing `-k_p δ` with
 `auxFilterVar ε (yHat t) (y t)`. -/
+@[nolint defsWithUnderscore]
 def IsSubstitutedReducedObserver {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
     (B₀ : Matrix (Fin m) (Fin 1) ℝ) (Abar₁ : Matrix (Fin 1) (Fin m) ℝ) (Bbar₁ k_p : ℝ)
     (L : Matrix (Fin m) (Fin 1) ℝ) (u : ℝ → ℝ) (ε t₀ : ℝ) (yHat y : ℝ → ℝ)
@@ -1118,9 +1123,9 @@ theorem hasDerivWithinAt_sub_of_isSubstitutedReducedObserver {m : ℕ} {A₀ : M
         ((matCLM Abar₁ (η t - ηHat t)) 0 + k_p * δ t + auxFilterVar ε (yHat t) (y t)))) t := by
     refine ((hη t ht).sub (hZ.add hLy)).congr_deriv ?_
     have hrow_η : scalarToEuclid ((matCLM Abar₁ (η t)) 0) = matCLM Abar₁ (η t) :=
-      scalarToEuclid_euclidScalar (matCLM Abar₁ (η t))
+      scalarToEuclid_apply_zero (matCLM Abar₁ (η t))
     have hrow_sub : scalarToEuclid ((matCLM Abar₁ (η t - ηHat t)) 0) =
-        matCLM Abar₁ (η t - ηHat t) := scalarToEuclid_euclidScalar (matCLM Abar₁ (η t - ηHat t))
+        matCLM Abar₁ (η t - ηHat t) := scalarToEuclid_apply_zero (matCLM Abar₁ (η t - ηHat t))
     simp only [mul_add, scalarToEuclid_add, scalarToEuclid_smul, hrow_η]; rw [hrow_sub]
     simp only [map_add, map_sub, map_smul, matCLM_sub, matCLM_smul, matCLM_mul,
       sub_apply, smul_apply, ContinuousLinearMap.comp_apply]
@@ -1198,6 +1203,7 @@ end ReducedOrderObservers
 section Section5ObserverWitnesses
 
 /-- Benchmark nominal output row `Abar₁ = [1]`. -/
+@[nolint defsWithUnderscore]
 def section5Abar₁ : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ 1
 
 /-- Definitional unfolding of `section5Abar₁`. -/
@@ -1209,12 +1215,14 @@ theorem section5Abar₁_def : section5Abar₁ = Matrix.of fun (_ _ : Fin 1) ↦ 
   unfold section5Abar₁; rfl
 
 /-- Benchmark nominal scalar `Bbar₁ = 1`. -/
+@[nolint defsWithUnderscore]
 def section5Bbar₁ : ℝ := 1
 
 /-- Definitional unfolding of `section5Bbar₁`. -/
 theorem section5Bbar₁_def : section5Bbar₁ = 1 := by unfold section5Bbar₁; rfl
 
 /-- Benchmark reduced-order observer gain `L = [3]`. -/
+@[nolint defsWithUnderscore]
 def section5ObserverGain : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ 3
 
 /-- Definitional unfolding of `section5ObserverGain`. -/
@@ -1260,9 +1268,11 @@ private lemma section5B₁_eq_add : section5B₁ = section5Bbar₁ + 1 / 2 := by
 private lemma hasDerivAt_zero_normalForm (u : ℝ → ℝ)
     (hu : ∀ t, (0 : ℝ) = section5Kp * (u t + section5Disturbance t)) :
     IsNormalFormTrajectory section5A₀ section5B₀ section5A₁ section5B₁ section5Kp
-      u section5Disturbance 0 (fun _ ↦ 0) (fun _ ↦ 0) := fun t _ ↦
-  ⟨(hasDerivAt_const t (0 : EuclideanSpace ℝ (Fin 1))).congr_deriv (by simp [scalarToEuclid_zero]),
-   (hasDerivAt_const t (0 : ℝ)).congr_deriv (by rw [← hu t]; simp)⟩
+      u section5Disturbance 0 (fun _ ↦ 0) (fun _ ↦ 0) :=
+  (isNormalFormTrajectory_iff ..).2 fun t _ ↦
+    ⟨(hasDerivAt_const t (0 : EuclideanSpace ℝ (Fin 1))).congr_deriv
+        (by simp [scalarToEuclid_zero]),
+     (hasDerivAt_const t (0 : ℝ)).congr_deriv (by rw [← hu t]; simp)⟩
 
 /-- Joint non-vacuity witness on the benchmark plant (`A₀ = [1]`, `B₀ = [-1]`, `Abar₁ = [1]`,
 `Bbar₁ = 1`, `k_p = 1`, `L = [3]`, `ΔA₁ = [1]`, `ΔB₁ = 1 / 2`, `d(t) = 2 sin(10 t)`):
@@ -1295,7 +1305,7 @@ theorem section5MultiObserver_nonvacuity :
   let η : ℝ → EuclideanSpace ℝ (Fin 1) := fun t ↦ scalarToEuclid (Real.exp t)
   let u : ℝ → ℝ := fun t ↦ -2 * Real.exp t - section5Disturbance t
   have hnorm : IsNormalFormTrajectory section5A₀ section5B₀ section5A₁ section5B₁ section5Kp
-      u section5Disturbance 0 η (fun _ ↦ 0) := fun t _ ↦ ⟨
+      u section5Disturbance 0 η (fun _ ↦ 0) := (isNormalFormTrajectory_iff ..).2 fun t _ ↦ ⟨
     (HasDerivAt.scalarToEuclid (Real.hasDerivAt_exp t)).congr_deriv (by
       refine PiLp.ext fun i ↦ ?_; fin_cases i
       simp only [η, matCLM_apply, Fin.sum_univ_one, section5A₀_apply, section5B₀_apply,
@@ -1322,11 +1332,14 @@ theorem section5MultiObserver_nonvacuity :
       ((matCLM section5Abar₁ (η t)) 0 + section5Bbar₁ * 0 + section5Kp * (u t +
         lumpedUncertainty section5Kp (Matrix.of fun _ _ ↦ 1) (1 / 2)
           section5Disturbance (η t) 0 t)) t := fun t ht ↦ by
-    have hy := (hnorm t ht).2; rw [section5A₁_eq_add, section5B₁_eq_add] at hy
+    have hy := ((isNormalFormTrajectory_iff ..).1 hnorm t ht).2
+    rw [section5A₁_eq_add, section5B₁_eq_add] at hy
     rwa [yDeriv_eq_nominal_add_lumpedUncertainty section5Abar₁ (Matrix.of fun _ _ ↦ 1)
-      section5Bbar₁ (1 / 2) section5Kp section5Disturbance (η t) 0 (u t) t one_ne_zero] at hy
+      section5Bbar₁ (1 / 2) section5Kp section5Disturbance (η t) 0 (u t) t
+      (by simp [section5Kp_def])] at hy
   obtain ⟨_, _, _, _, _, htend⟩ := exists_exp_decay_of_isIdealReducedObserver
-    section5ObserverGain_isHurwitzStable (fun t ht ↦ (hnorm t ht).1) hy_nom hideal
+    section5ObserverGain_isHurwitzStable
+    (fun t ht ↦ ((isNormalFormTrajectory_iff ..).1 hnorm t ht).1) hy_nom hideal
   let yHat_hg : ℝ → ℝ :=
     fun t ↦ (98 / 1325 : ℝ) * Real.cos (10 * t) + (-131 / 1325 : ℝ) * Real.sin (10 * t)
   let Z_sub : ℝ → EuclideanSpace ℝ (Fin 1) := fun t ↦
@@ -1382,7 +1395,7 @@ theorem auxFilterVar_sign_and_substitutedObserver_counterexample :
   · let η : ℝ → EuclideanSpace ℝ (Fin 1) := fun t ↦ scalarToEuclid (Real.exp t)
     let u : ℝ → ℝ := fun t ↦ -2 * Real.exp t - section5Disturbance t
     have hnorm : IsNormalFormTrajectory section5A₀ section5B₀ section5A₁ section5B₁ section5Kp
-        u section5Disturbance 0 η (fun _ ↦ 0) := fun t _ ↦ ⟨
+        u section5Disturbance 0 η (fun _ ↦ 0) := (isNormalFormTrajectory_iff ..).2 fun t _ ↦ ⟨
       (HasDerivAt.scalarToEuclid (Real.hasDerivAt_exp t)).congr_deriv (by
         refine PiLp.ext fun i ↦ ?_; fin_cases i
         simp only [η, matCLM_apply, Fin.sum_univ_one, section5A₀_apply, section5B₀_apply,
@@ -1428,9 +1441,10 @@ theorem auxFilterVar_sign_and_substitutedObserver_counterexample :
         dsimp only [r₁, r₂]; field_simp [hε.ne']; ring
       rw [hdiff]; exact Real.sqrt_pos.mpr hdisc_pos
     refine ⟨fun _ ↦ 0, yHat_u, fun _ ↦ 0, fun _ ↦ 0, Z_u, Z_u,
-      fun t _ ↦ ⟨(hasDerivAt_const t (0 : EuclideanSpace ℝ (Fin 1))).congr_deriv
-          (by simp [scalarToEuclid_zero]),
-        (hasDerivAt_const t (0 : ℝ)).congr_deriv (by simp)⟩,
+      (isNormalFormTrajectory_iff ..).2 fun t _ ↦
+        ⟨(hasDerivAt_const t (0 : EuclideanSpace ℝ (Fin 1))).congr_deriv
+            (by simp [scalarToEuclid_zero]),
+          (hasDerivAt_const t (0 : ℝ)).congr_deriv (by simp)⟩,
       fun t _ ↦ (((hexp₁ t).fun_sub (hexp₂ t)).const_mul ε).congr_deriv (by
         simp only [yHat_u, Z_u, section5Bbar₁_def, section5Kp_def, matCLM_apply,
           Fin.sum_univ_one, section5Abar₁_apply, scalarToEuclid_apply, sub_zero,

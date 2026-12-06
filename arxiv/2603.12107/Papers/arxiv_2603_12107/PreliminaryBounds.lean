@@ -14,6 +14,7 @@ public import Papers.arxiv_2603_12107.GameModel
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FunProp
+import PaperLib.Optimization.Control.MaximumPrinciple.Basic
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
@@ -43,10 +44,11 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-`arXiv:2603.12107v3`: Section 3 and Section 4 setup (`\label{eq:DSISDG}`, `\label{eq:Ifunc}`).
+`arXiv:2603.12107v3`: Section 3 (`main.tex:451-504`) and Section 4 setup
+(Eqs. (SI·DDG-a)–(SI·DDG-e) at `main.tex:540-568`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped Topology
@@ -185,7 +187,8 @@ private lemma integral_sub_deriv_survival_eq {m t_f : ℝ} {c I : ℝ → ℝ} (
     (∫ t in (0 : ℝ)..t_f, (c t + thresholdRisk m (c t) * I t) * sisdgSurvival m c I t) =
       1 - sisdgSurvival m c I t_f + ∫ t in (0 : ℝ)..t_f, c t * sisdgSurvival m c I t := by
   let p : ℝ → ℝ := sisdgSurvival m c I
-  obtain ⟨hp₀, hp_cont, -, F, hp_deriv⟩ := isSISDGSurvival_sisdgSurvival (m := m) htf hc hI
+  obtain ⟨hp₀, hp_cont, -, F, hp_deriv⟩ :=
+    isSISDGSurvival_iff.mp (isSISDGSurvival_sisdgSurvival (m := m) htf hc hI)
   have hint_cp : IntervalIntegrable (fun t ↦ c t * p t) volume 0 t_f :=
     (hc.mul_continuousOn hp_cont).intervalIntegrable htf
   have hint_rp : IntervalIntegrable (fun t ↦ thresholdRisk m (c t) * I t * p t) volume 0 t_f := by
@@ -319,8 +322,8 @@ private lemma sisdgDisutility_T₂_T₃_nonneg {m t_f I₀ : ℝ} {c cbar : ℝ 
   have hI_nn : ∀ t ∈ Icc 0 t_f, 0 ≤ I t :=
     fun t ht ↦ hI₀.1.trans (sisdgPrevalence_mem_Icc hI₀ ht.1 cbar).1
   exact ⟨intervalIntegral.integral_nonneg htf fun t ht ↦
-      mul_nonneg (mul_nonneg (sub_nonneg.mpr (le_max_right 0 _)) (hI_nn t ht))
-        (sisdgSurvival_pos m c I t_f).le,
+      mul_nonneg (mul_nonneg (sub_nonneg.mpr (by rw [thresholdRisk_apply]; exact le_max_right 0 _))
+        (hI_nn t ht)) (sisdgSurvival_pos m c I t_f).le,
     intervalIntegral.integral_nonneg htf fun t ht ↦
       mul_nonneg (mul_nonneg (mul_nonneg hm_pos.le (hc_nonneg t ht)) (hI_nn t ht))
         (sub_nonneg.mpr (sisdgSurvival_antitone_right htf ht hc hI_cont hI_nn))⟩
@@ -470,7 +473,8 @@ theorem no_distancing_strict_of_le_one {m t_f I₀ : ℝ} {c cbar : ℝ → ℝ}
       (fun t ht ↦ mul_nonneg (sub_nonneg.mpr (thresholdRisk_le_one hm_pos.le (hc_nonneg t ht)))
         (hI₀.1.trans (sisdgPrevalence_mem_Icc hI₀ ht.1 cbar).1))
       (fun t ht ↦ by
-        have hr_le : thresholdRisk m (c t) ≤ θ := max_le_max_left 0 (by nlinarith [hc_sub t ht])
+        have hr_le : thresholdRisk m (c t) ≤ θ := by
+          rw [thresholdRisk_apply]; exact max_le_max_left 0 (by nlinarith [hc_sub t ht])
         exact mul_le_mul (sub_le_sub_left hr_le 1)
           (sisdgPrevalence_mem_Icc hI₀ (ha'_pos.le.trans ht.1) cbar).1 hI₀_pos.le
           (sub_nonneg.mpr (hr_le.trans hθ_lt.le)))
@@ -485,11 +489,16 @@ theorem no_distancing_strict_of_le_one {m t_f I₀ : ℝ} {c cbar : ℝ → ℝ}
 /-- For `0 < m ≤ 1`, zero distancing `c ≡ 0` is a global ESS of the full normalized SISDG. -/
 theorem zero_distancing_ess_of_le_one {m t_f I₀ : ℝ} (hm_pos : 0 < m) (hm_le : m ≤ 1)
     (htf : 0 ≤ t_f) (hI₀ : I₀ ∈ Icc 0 1) : IsSISDGESS m t_f I₀ (fun _ ↦ 0) := by
-  have h0_adm : IsAdmissibleSISDGStrategy t_f (fun _ ↦ 0) := ⟨.const 0 0 t_f, fun _ _ ↦ le_rfl⟩
-  exact ⟨⟨h0_adm, fun c hc ↦
-      no_distancing_optimal_of_le_one hm_pos hm_le htf hI₀ hc.1 h0_adm.1 hc.2⟩,
-    ⟨h0_adm, fun cbar hcbar ↦
-      no_distancing_optimal_of_le_one hm_pos hm_le htf hI₀ hcbar.1 hcbar.1 hcbar.2⟩⟩
+  have h0_adm : IsAdmissibleSISDGStrategy t_f (fun _ ↦ 0) :=
+    isAdmissibleSISDGStrategy_iff.mpr ⟨.const 0 0 t_f, fun _ _ ↦ le_rfl⟩
+  have h0_pw : IsPiecewiseContinuousOn (fun _ : ℝ ↦ (0 : ℝ)) 0 t_f :=
+    (isAdmissibleSISDGStrategy_iff.mp h0_adm).1
+  rw [isSISDGESS_iff, isSISDGNashEquilibrium_iff, isSISDGInvasionStable_iff]
+  refine ⟨⟨h0_adm, fun c hc ↦ ?_⟩, ⟨h0_adm, fun cbar hcbar ↦ ?_⟩⟩
+  · have hc' := isAdmissibleSISDGStrategy_iff.mp hc
+    exact no_distancing_optimal_of_le_one hm_pos hm_le htf hI₀ hc'.1 h0_pw hc'.2
+  · have hcbar' := isAdmissibleSISDGStrategy_iff.mp hcbar
+    exact no_distancing_optimal_of_le_one hm_pos hm_le htf hI₀ hcbar'.1 hcbar'.1 hcbar'.2
 
 /-- In the disease-free case `I₀ = 0`, normalized disutility reduces to `∫₀^{t_f} c(t) dt`. -/
 theorem zero_prevalence_disutility_eq (m t_f : ℝ) (c cbar : ℝ → ℝ) :
@@ -503,27 +512,33 @@ theorem zero_prevalence_ess {t_f : ℝ} (m : ℝ) (htf : 0 ≤ t_f) :
       ∀ c, IsSISDGNashEquilibrium m t_f 0 c →
         ∃ F : Finset ℝ, ∀ t ∈ Icc 0 t_f \ (F : Set ℝ), c t = 0 := by
   classical
-  have h0_adm : IsAdmissibleSISDGStrategy t_f (fun _ ↦ 0) := ⟨.const 0 0 t_f, fun _ _ ↦ le_rfl⟩
+  have h0_adm : IsAdmissibleSISDGStrategy t_f (fun _ ↦ 0) :=
+    isAdmissibleSISDGStrategy_iff.mpr ⟨.const 0 0 t_f, fun _ _ ↦ le_rfl⟩
   have hopt : ∀ c cbar, IsAdmissibleSISDGStrategy t_f c →
       sisdgDisutility m t_f 0 (fun _ ↦ 0) cbar ≤ sisdgDisutility m t_f 0 c cbar :=
     fun c cbar hc ↦ by
       rw [zero_prevalence_disutility_eq, zero_prevalence_disutility_eq,
         intervalIntegral.integral_zero]
-      exact intervalIntegral.integral_nonneg htf fun t ht ↦ hc.2 t ht
-  refine ⟨⟨⟨h0_adm, fun c hc ↦ hopt c (fun _ ↦ 0) hc⟩,
-    ⟨h0_adm, fun cbar hcbar ↦ hopt cbar cbar hcbar⟩⟩, fun c hnash ↦ ?_⟩
+      exact intervalIntegral.integral_nonneg htf fun t ht ↦
+        (isAdmissibleSISDGStrategy_iff.mp hc).2 t ht
+  refine ⟨?_, fun c hnash ↦ ?_⟩
+  · rw [isSISDGESS_iff, isSISDGNashEquilibrium_iff, isSISDGInvasionStable_iff]
+    exact ⟨⟨h0_adm, fun c hc ↦ hopt c (fun _ ↦ 0) hc⟩,
+      ⟨h0_adm, fun cbar hcbar ↦ hopt cbar cbar hcbar⟩⟩
+  obtain ⟨hc_adm, hnash_min⟩ := isSISDGNashEquilibrium_iff.mp hnash
+  obtain ⟨hc_pw, hc_nn⟩ := isAdmissibleSISDGStrategy_iff.mp hc_adm
   have hle : (∫ t in (0 : ℝ)..t_f, c t) ≤ 0 := by
-    have h := hnash.2 (fun _ ↦ 0) h0_adm
+    have h := hnash_min (fun _ ↦ 0) h0_adm
     rwa [zero_prevalence_disutility_eq, zero_prevalence_disutility_eq,
       intervalIntegral.integral_zero] at h
-  obtain ⟨F, hF⟩ := hnash.1.1.exists_finset_continuousAt
+  obtain ⟨F, hF⟩ := hc_pw.exists_finset_continuousAt
   refine ⟨F ∪ {0, t_f}, fun t₀ ht₀ ↦ ?_⟩
   have ht₀_ioo : t₀ ∈ Ioo 0 t_f \ (F : Set ℝ) :=
     ⟨⟨lt_of_le_of_ne ht₀.1.1 fun h ↦ ht₀.2 (by simp [h]),
       lt_of_le_of_ne ht₀.1.2 fun h ↦ ht₀.2 (by simp [h])⟩,
       fun h ↦ ht₀.2 (by simp [Finset.mem_coe.mp h])⟩
   by_contra hne
-  have hct₀ : 0 < c t₀ := lt_of_le_of_ne (hnash.1.2 t₀ ht₀.1) (Ne.symm hne)
+  have hct₀ : 0 < c t₀ := lt_of_le_of_ne (hc_nn t₀ ht₀.1) (Ne.symm hne)
   obtain ⟨η, hη_pos, hη⟩ := Metric.continuousAt_iff.mp (hF t₀ ht₀_ioo) (c t₀ / 2) (half_pos hct₀)
   let r : ℝ := min (η / 2) (min t₀ (t_f - t₀) / 2)
   have hr_pos : 0 < r := lt_min (half_pos hη_pos)
@@ -531,9 +546,9 @@ theorem zero_prevalence_ess {t_f : ℝ} (m : ℝ) (htf : 0 ≤ t_f) :
   have hr₁ : r ≤ t₀ / 2 := (min_le_right _ _).trans (by linarith [min_le_left t₀ (t_f - t₀)])
   have hr₂ : r ≤ (t_f - t₀) / 2 :=
     (min_le_right _ _).trans (by linarith [min_le_right t₀ (t_f - t₀)])
-  have hpos := integral_pos_of_nonneg_of_Icc_pos (hnash.1.1.intervalIntegrable htf)
+  have hpos := integral_pos_of_nonneg_of_Icc_pos (hc_pw.intervalIntegrable htf)
     (by linarith : (0 : ℝ) ≤ t₀ - r) (by linarith : t₀ - r < t₀ + r) (by linarith : t₀ + r ≤ t_f)
-    (half_pos hct₀) hnash.1.2 fun t ht ↦ by
+    (half_pos hct₀) hc_nn fun t ht ↦ by
       have hdiff := hη (x := t) (by
         rw [Real.dist_eq, abs_lt]
         have hr_le : r ≤ η / 2 := min_le_left _ _
@@ -551,10 +566,10 @@ section DelayStrategies
 noncomputable def logisticPrevalence (I₀ u : ℝ) : ℝ := I₀ / (I₀ + (1 - I₀) * Real.exp (-u))
 /-- Definitional equality for `logisticPrevalence`. -/
 theorem logisticPrevalence_def (I₀ : ℝ) :
-    logisticPrevalence I₀ = fun u ↦ I₀ / (I₀ + (1 - I₀) * Real.exp (-u)) := rfl
+    logisticPrevalence I₀ = fun u ↦ I₀ / (I₀ + (1 - I₀) * Real.exp (-u)) := by rfl
 /-- Pointwise evaluation of `logisticPrevalence`. -/
 @[simp, grind =] theorem logisticPrevalence_apply (I₀ u : ℝ) :
-    logisticPrevalence I₀ u = I₀ / (I₀ + (1 - I₀) * Real.exp (-u)) := rfl
+    logisticPrevalence I₀ u = I₀ / (I₀ + (1 - I₀) * Real.exp (-u)) := by rfl
 /-- At `u = 0`, `logisticPrevalence I₀ 0 = I₀`. -/
 theorem logisticPrevalence_zero (I₀ : ℝ) :
     logisticPrevalence I₀ 0 = I₀ := by simp [logisticPrevalence_apply]
@@ -617,10 +632,10 @@ theorem sisdgPrevalence_zero_strategy (m I₀ t : ℝ) :
 /-- Heaviside step function `H(u) = 1` for `u > 0` and `0` for `u ≤ 0`. -/
 noncomputable def heaviside (u : ℝ) : ℝ := @ite ℝ (0 < u) (Classical.propDecidable _) 1 0
 /-- Definitional equality for `heaviside`. -/
-theorem heaviside_def : heaviside = fun u ↦ @ite ℝ (0 < u) (Classical.propDecidable _) 1 0 := rfl
+theorem heaviside_def : heaviside = fun u ↦ @ite ℝ (0 < u) (Classical.propDecidable _) 1 0 := by rfl
 /-- Pointwise evaluation of `heaviside`. -/
 @[simp, grind =] theorem heaviside_apply (u : ℝ) :
-    heaviside u = @ite ℝ (0 < u) (Classical.propDecidable _) 1 0 := rfl
+    heaviside u = @ite ℝ (0 < u) (Classical.propDecidable _) 1 0 := by rfl
 /-- For `u ≤ 0`, `heaviside u = 0`. -/
 theorem heaviside_of_nonpos {u : ℝ} (hu : u ≤ 0) : heaviside u = 0 := ite_eq_right (not_lt.mpr hu)
 /-- For `u < 0`, `heaviside u = 0`. -/
@@ -632,10 +647,10 @@ theorem heaviside_of_pos {u : ℝ} (hu : 0 < u) : heaviside u = 1 := ite_eq_left
 noncomputable def delayStrategy (m t_f x t : ℝ) : ℝ := heaviside (t - t_f + x) / m
 /-- Definitional equality for `delayStrategy`. -/
 theorem delayStrategy_def (m t_f x : ℝ) :
-    delayStrategy m t_f x = fun t ↦ heaviside (t - t_f + x) / m := rfl
+    delayStrategy m t_f x = fun t ↦ heaviside (t - t_f + x) / m := by rfl
 /-- Pointwise evaluation of `delayStrategy`. -/
 @[simp, grind =] theorem delayStrategy_apply (m t_f x t : ℝ) :
-    delayStrategy m t_f x t = heaviside (t - t_f + x) / m := rfl
+    delayStrategy m t_f x t = heaviside (t - t_f + x) / m := by rfl
 /-- Before the switching time (`t ≤ t_f - x`), `delayStrategy m t_f x t = 0`. -/
 theorem delayStrategy_of_le {m t_f x t : ℝ} (ht : t ≤ t_f - x) : delayStrategy m t_f x t = 0 := by
   rw [delayStrategy_apply, heaviside_of_nonpos (by linarith), zero_div]
@@ -662,6 +677,7 @@ theorem delayStrategy_le_inv {m : ℝ} (hm : 0 ≤ m) (t_f x t : ℝ) :
 /-- Every delay strategy `delayStrategy m t_f x` is piecewise continuous on `[0, t_f]`. -/
 theorem isPiecewiseContinuousOn_delayStrategy (m t_f x : ℝ) :
     IsPiecewiseContinuousOn (delayStrategy m t_f x) 0 t_f := by
+  rw [isPiecewiseContinuousOn_iff]
   refine ⟨{t_f - x}, |1 / m|, fun t ht ↦ ?_, fun t _ ↦ ?_⟩
   · rcases lt_or_gt_of_ne (fun h ↦ ht.2 (Finset.mem_coe.mpr (Finset.mem_singleton.mpr h)))
       with hlt | hgt
@@ -676,7 +692,8 @@ theorem isPiecewiseContinuousOn_delayStrategy (m t_f x : ℝ) :
 /-- For `0 ≤ m`, every delay strategy `delayStrategy m t_f x` is admissible on `[0, t_f]`. -/
 theorem isAdmissibleSISDGStrategy_delayStrategy {m : ℝ} (hm : 0 ≤ m) (t_f x : ℝ) :
     IsAdmissibleSISDGStrategy t_f (delayStrategy m t_f x) :=
-  ⟨isPiecewiseContinuousOn_delayStrategy m t_f x, fun t _ ↦ delayStrategy_nonneg hm t_f x t⟩
+  isAdmissibleSISDGStrategy_iff.mpr
+    ⟨isPiecewiseContinuousOn_delayStrategy m t_f x, fun t _ ↦ delayStrategy_nonneg hm t_f x t⟩
 
 /-- Closed-form survival probability `p(x, xbar)` at the switching time `t_f - x`. -/
 noncomputable def restrictedSurvival (t_f I₀ x xbar : ℝ) : ℝ :=
@@ -685,12 +702,12 @@ noncomputable def restrictedSurvival (t_f I₀ x xbar : ℝ) : ℝ :=
 /-- Definitional equality for `restrictedSurvival`. -/
 theorem restrictedSurvival_def (t_f I₀ : ℝ) : restrictedSurvival t_f I₀ = fun x xbar ↦
     (1 - logisticPrevalence I₀ (t_f - max x xbar)) / (1 - I₀) *
-      Real.exp (-logisticPrevalence I₀ (t_f - max x xbar) * max 0 (xbar - x)) := rfl
+      Real.exp (-logisticPrevalence I₀ (t_f - max x xbar) * max 0 (xbar - x)) := by rfl
 /-- Pointwise evaluation of `restrictedSurvival`. -/
 @[simp, grind =] theorem restrictedSurvival_apply (t_f I₀ x xbar : ℝ) :
     restrictedSurvival t_f I₀ x xbar =
       (1 - logisticPrevalence I₀ (t_f - max x xbar)) / (1 - I₀) *
-        Real.exp (-logisticPrevalence I₀ (t_f - max x xbar) * max 0 (xbar - x)) := rfl
+        Real.exp (-logisticPrevalence I₀ (t_f - max x xbar) * max 0 (xbar - x)) := by rfl
 /-- For `I₀ ∈ [0, 1)`, `restrictedSurvival t_f I₀ x xbar > 0`. -/
 theorem restrictedSurvival_pos {I₀ : ℝ} (hI₀ : I₀ ∈ Ico 0 1) (t_f x xbar : ℝ) :
     0 < restrictedSurvival t_f I₀ x xbar :=
@@ -708,13 +725,13 @@ noncomputable def restrictedDisutility (m t_f I₀ x xbar : ℝ) : ℝ :=
 theorem restrictedDisutility_def (m t_f I₀ : ℝ) : restrictedDisutility m t_f I₀ = fun x xbar ↦
     @ite ℝ (I₀ = 1) (Classical.propDecidable _)
       (1 - Real.exp (x - t_f) * (1 - x / m))
-      (1 - restrictedSurvival t_f I₀ x xbar * (1 - x / m)) := rfl
+      (1 - restrictedSurvival t_f I₀ x xbar * (1 - x / m)) := by rfl
 /-- Pointwise evaluation of `restrictedDisutility`. -/
 @[simp, grind =] theorem restrictedDisutility_apply (m t_f I₀ x xbar : ℝ) :
     restrictedDisutility m t_f I₀ x xbar =
       @ite ℝ (I₀ = 1) (Classical.propDecidable _)
         (1 - Real.exp (x - t_f) * (1 - x / m))
-        (1 - restrictedSurvival t_f I₀ x xbar * (1 - x / m)) := rfl
+        (1 - restrictedSurvival t_f I₀ x xbar * (1 - x / m)) := by rfl
 /-- Evaluation of `restrictedDisutility` at `I₀ = 1`. -/
 theorem restrictedDisutility_of_one (m t_f x xbar : ℝ) :
     restrictedDisutility m t_f 1 x xbar = 1 - Real.exp (x - t_f) * (1 - x / m) := ite_eq_left rfl
@@ -927,12 +944,13 @@ def IsDSISDGNashEquilibrium (m t_f I₀ x_star : ℝ) : Prop :=
 /-- Definitional equality for `IsDSISDGNashEquilibrium`. -/
 theorem isDSISDGNashEquilibrium_def (m t_f I₀ x_star : ℝ) :
     IsDSISDGNashEquilibrium m t_f I₀ x_star = (x_star ∈ Icc 0 t_f ∧ ∀ y ∈ Icc 0 t_f,
-      restrictedDisutility m t_f I₀ x_star x_star ≤ restrictedDisutility m t_f I₀ y x_star) := rfl
+      restrictedDisutility m t_f I₀ x_star x_star ≤ restrictedDisutility m t_f I₀ y x_star) := by
+  rfl
 /-- Logical characterization of `IsDSISDGNashEquilibrium`. -/
-@[simp, grind =] theorem isDSISDGNashEquilibrium_iff {m t_f I₀ x_star : ℝ} :
+theorem isDSISDGNashEquilibrium_iff {m t_f I₀ x_star : ℝ} :
     IsDSISDGNashEquilibrium m t_f I₀ x_star ↔ x_star ∈ Icc 0 t_f ∧ ∀ y ∈ Icc 0 t_f,
-      restrictedDisutility m t_f I₀ x_star x_star ≤ restrictedDisutility m t_f I₀ y x_star :=
-  Iff.rfl
+      restrictedDisutility m t_f I₀ x_star x_star ≤ restrictedDisutility m t_f I₀ y x_star := by
+  exact Iff.rfl
 
 /-- Strict Nash equilibrium predicate in the restricted delay-strategy game (DSISDG). -/
 def IsDSISDGStrictNash (m t_f I₀ x_star : ℝ) : Prop :=
@@ -941,12 +959,13 @@ def IsDSISDGStrictNash (m t_f I₀ x_star : ℝ) : Prop :=
 /-- Definitional equality for `IsDSISDGStrictNash`. -/
 theorem isDSISDGStrictNash_def (m t_f I₀ x_star : ℝ) :
     IsDSISDGStrictNash m t_f I₀ x_star = (x_star ∈ Icc 0 t_f ∧ ∀ y ∈ Icc 0 t_f, y ≠ x_star →
-      restrictedDisutility m t_f I₀ x_star x_star < restrictedDisutility m t_f I₀ y x_star) := rfl
+      restrictedDisutility m t_f I₀ x_star x_star < restrictedDisutility m t_f I₀ y x_star) := by
+  rfl
 /-- Logical characterization of `IsDSISDGStrictNash`. -/
-@[simp, grind =] theorem isDSISDGStrictNash_iff {m t_f I₀ x_star : ℝ} :
+theorem isDSISDGStrictNash_iff {m t_f I₀ x_star : ℝ} :
     IsDSISDGStrictNash m t_f I₀ x_star ↔ x_star ∈ Icc 0 t_f ∧ ∀ y ∈ Icc 0 t_f, y ≠ x_star →
-      restrictedDisutility m t_f I₀ x_star x_star < restrictedDisutility m t_f I₀ y x_star :=
-  Iff.rfl
+      restrictedDisutility m t_f I₀ x_star x_star < restrictedDisutility m t_f I₀ y x_star := by
+  exact Iff.rfl
 
 /-- Invasion stability predicate in the restricted delay-strategy game (DSISDG). -/
 def IsDSISDGInvasionStable (m t_f I₀ x_star : ℝ) : Prop :=
@@ -955,12 +974,12 @@ def IsDSISDGInvasionStable (m t_f I₀ x_star : ℝ) : Prop :=
 /-- Definitional equality for `IsDSISDGInvasionStable`. -/
 theorem isDSISDGInvasionStable_def (m t_f I₀ x_star : ℝ) :
     IsDSISDGInvasionStable m t_f I₀ x_star = (x_star ∈ Icc 0 t_f ∧ ∀ y ∈ Icc 0 t_f, y ≠ x_star →
-      restrictedDisutility m t_f I₀ x_star y < restrictedDisutility m t_f I₀ y y) := rfl
+      restrictedDisutility m t_f I₀ x_star y < restrictedDisutility m t_f I₀ y y) := by rfl
 /-- Logical characterization of `IsDSISDGInvasionStable`. -/
-@[simp, grind =] theorem isDSISDGInvasionStable_iff {m t_f I₀ x_star : ℝ} :
+theorem isDSISDGInvasionStable_iff {m t_f I₀ x_star : ℝ} :
     IsDSISDGInvasionStable m t_f I₀ x_star ↔ x_star ∈ Icc 0 t_f ∧ ∀ y ∈ Icc 0 t_f, y ≠ x_star →
-      restrictedDisutility m t_f I₀ x_star y < restrictedDisutility m t_f I₀ y y :=
-  Iff.rfl
+      restrictedDisutility m t_f I₀ x_star y < restrictedDisutility m t_f I₀ y y := by
+  exact Iff.rfl
 
 /-- Evolutionarily stable strategy (ESS) predicate in the restricted delay-strategy game. -/
 def IsDSISDGESS (m t_f I₀ x_star : ℝ) : Prop :=
@@ -968,11 +987,12 @@ def IsDSISDGESS (m t_f I₀ x_star : ℝ) : Prop :=
 /-- Definitional equality for `IsDSISDGESS`. -/
 theorem isDSISDGESS_def (m t_f I₀ x_star : ℝ) :
     IsDSISDGESS m t_f I₀ x_star =
-      (IsDSISDGStrictNash m t_f I₀ x_star ∧ IsDSISDGInvasionStable m t_f I₀ x_star) := rfl
+      (IsDSISDGStrictNash m t_f I₀ x_star ∧ IsDSISDGInvasionStable m t_f I₀ x_star) := by rfl
 /-- Logical characterization of `IsDSISDGESS`. -/
-@[simp, grind =] theorem isDSISDGESS_iff {m t_f I₀ x_star : ℝ} :
+theorem isDSISDGESS_iff {m t_f I₀ x_star : ℝ} :
     IsDSISDGESS m t_f I₀ x_star ↔
-      IsDSISDGStrictNash m t_f I₀ x_star ∧ IsDSISDGInvasionStable m t_f I₀ x_star := Iff.rfl
+      IsDSISDGStrictNash m t_f I₀ x_star ∧ IsDSISDGInvasionStable m t_f I₀ x_star := by
+  exact Iff.rfl
 
 end DelayStrategies
 

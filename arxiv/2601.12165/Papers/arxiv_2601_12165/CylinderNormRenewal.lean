@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Renewal Asymptotics for Cylinder FQHE Wavefunction Norms (Appendix A.3)
 
-Formalization of Appendix A.3 (`FQHS_as_MPS_Arxiv.tex`, lines 2156--2188, Corollary & `eq:pressure`)
+Formalization of Appendix A.3 (`FQHS_as_MPS_CMP.tex`, lines 2156--2188, Corollary & `eq:pressure`)
 and explicit counterexamples for the source discrepancies in `eq:pressure` and lines 2175--2180.
 
 ## Main declarations
@@ -70,7 +70,7 @@ state `b = 0` on the cylinder. -/
   if n = 0 then 0 else ‖cylWavefn q γ (0 : OrdPartition n)‖ ^ 2
 
 /-- Void partition `b = (0, ..., 0, b₂) ∈ ℕ₀^N` (`N ≥ M`) modeling a bulk Laughlin state with
-right-boundary thinning `b₂ : OrdPartition M` (`FQHS_as_MPS_Arxiv.tex`, line 2160). -/
+right-boundary thinning `b₂ : OrdPartition M` (`FQHS_as_MPS_CMP.tex`, line 2160). -/
 @[expose] def rightBoundaryVoid {M : ℕ} (b₂ : OrdPartition M) (N : ℕ) (hMN : M ≤ N) :
     OrdPartition N :=
   (bConcat (0 : OrdPartition (N - M)) b₂).cast (Nat.sub_add_cancel hMN)
@@ -136,7 +136,7 @@ theorem norm_sq_rightBoundaryVoid_eq (q : ℕ) (γ : ℝ) [Fact (0 < γ)] {M N :
   rw [rightBoundaryVoid, norm_sq_cylWavefn_cast, rightBoundaryNormSeq,
     ite_eq_right_iff.mpr fun h ↦ absurd h (by omega)]
 
-/-- Pure Laughlin renewal equation (`FQHS_as_MPS_Arxiv.tex`, line 2158):
+/-- Pure Laughlin renewal equation (`FQHS_as_MPS_CMP.tex`, line 2158):
 `laughlinNormSeq q γ` satisfies `IsDiscreteRenewalSeq (laughlinIrredSeq q γ) (laughlinIrredSeq q γ)`
 for `1 ≤ q`. -/
 theorem isDiscreteRenewalSeq_laughlinNormSeq {q : ℕ} (hq : 1 ≤ q) (γ : ℝ) [Fact (0 < γ)] :
@@ -485,7 +485,7 @@ private lemma seriesRadius_ge_of_exp_decay {a : ℕ → ℝ} {c K : ℝ} (hK : 0
           rw [hexp, Real.exp_add]; ring
 
 /-- Radius of convergence bound `exp(C_q(γ) q) ≤ seriesRadius (laughlinIrredSeq q γ)`
-(`FQHS_as_MPS_Arxiv.tex`, line 2172). -/
+(`FQHS_as_MPS_CMP.tex`, line 2172). -/
 theorem seriesRadius_laughlinIrredSeq_ge {q : ℕ} (hq : 1 ≤ q) {γ : ℝ} [Fact (0 < γ)]
     (hγ : 0 < cylDecayRate q γ) :
     ENNReal.ofReal (Real.exp (cylDecayRate q γ * (q : ℝ))) ≤
@@ -495,7 +495,7 @@ theorem seriesRadius_laughlinIrredSeq_ge {q : ℕ} (hq : 1 ≤ q) {γ : ℝ} [Fa
     simpa [neg_mul] using laughlinIrredSeq_le hq hγ hn
 
 /-- Radius of convergence bound `exp(C_q(γ) q) ≤ seriesRadius (rightBoundarySourceSeq q γ b₂)`
-(`FQHS_as_MPS_Arxiv.tex`, line 2172). -/
+(`FQHS_as_MPS_CMP.tex`, line 2172). -/
 theorem seriesRadius_rightBoundarySourceSeq_ge {q : ℕ} (hq : 1 ≤ q) {γ : ℝ} [Fact (0 < γ)]
     (hγ : 0 < cylDecayRate q γ) {M : ℕ} (b₂ : OrdPartition M) :
     ENNReal.ofReal (Real.exp (cylDecayRate q γ * (q : ℝ))) ≤
@@ -506,7 +506,7 @@ theorem seriesRadius_rightBoundarySourceSeq_ge {q : ℕ} (hq : 1 ≤ q) {γ : �
       simpa [neg_mul] using rightBoundarySourceSeq_le hq hγ b₂ hm
 
 /-- Radius bound `exp(C_q(γ) q) ≤ seriesRadius (fun n ↦ if M < n then ‖Ψ̂_{b,n}‖² else 0)` for the
-literal irreducible sequence `β_n = ‖Ψ̂_{b,n}‖²` (`FQHS_as_MPS_Arxiv.tex`, line 2171--2172). -/
+literal irreducible sequence `β_n = ‖Ψ̂_{b,n}‖²` (`FQHS_as_MPS_CMP.tex`, line 2171--2172). -/
 theorem seriesRadius_irred_rightBoundaryVoid_ge {q : ℕ} (hq : 1 ≤ q) {γ : ℝ} [Fact (0 < γ)]
     (hγ : 0 < cylDecayRate q γ) {M : ℕ} (b₂ : OrdPartition M) :
     ENNReal.ofReal (Real.exp (cylDecayRate q γ * (q : ℝ))) ≤
@@ -541,7 +541,7 @@ private lemma monomialSymm_two_zero_eq_one :
   exact smul_right_injective (MvPolynomial (Fin 2) ℂ) (by norm_num : (2 : ℂ) ≠ 0) h
 
 /-- For `2 ≤ q`, the second Laughlin irreducible weight `α₂ = ‖Ψ̂_{0,2}‖²` is strictly positive
-(`FQHS_as_MPS_Arxiv.tex`, line 2183). -/
+(`FQHS_as_MPS_CMP.tex`, line 2183). -/
 theorem laughlinIrredSeq_two_pos {q : ℕ} (hq : 2 ≤ q) (γ : ℝ) [Fact (0 < γ)] :
     0 < laughlinIrredSeq q γ 2 := by
   rw [laughlinIrredSeq, ite_eq_right_iff.mpr (fun h ↦ absurd h (by decide)),
@@ -824,7 +824,7 @@ theorem laughlinRadius_pos_and_eq_seriesRadius {q : ℕ} (hq : 1 ≤ q) {γ : �
   exact ⟨lt_of_lt_of_le (by norm_num) hge, heq⟩
 
 /-- For `2 ≤ q`, `laughlinRadius < 1` (equivalently `r⁻¹ > 1` and `-ln r > 0`,
-`FQHS_as_MPS_Arxiv.tex`, line 2183). -/
+`FQHS_as_MPS_CMP.tex`, line 2183). -/
 theorem laughlinRadius_lt_one {q : ℕ} (hq : 2 ≤ q) (γ : ℝ) [Fact (0 < γ)] :
     laughlinRadius (by omega : 1 ≤ q) γ < 1 := by
   have hq1 : 1 ≤ q := by omega
@@ -893,7 +893,7 @@ theorem tendsto_log_laughlinNorm_div {q : ℕ} (hq : 1 ≤ q) {γ : ℝ} [Fact (
     dsimp only [r]
     rw [div_eq_inv_mul]; linarith
 
-/-- Unconditional two-sided norm-square sandwich (`FQHS_as_MPS_Arxiv.tex`, line 2183) for all
+/-- Unconditional two-sided norm-square sandwich (`FQHS_as_MPS_CMP.tex`, line 2183) for all
 `1 ≤ q`, `0 < C_q(γ)`, and `N ≥ M`:
 `‖Ψ_{0,N-M}‖² ‖Ψ_{b₂,M}‖² ≤ ‖Ψ_{b,N}‖² ≤
   (1 + e^{-C_q(γ) q} / (1 - e^{-C_q(γ) q})²) ‖Ψ_{b₂,M}‖² ‖Ψ_{0,N-M}‖²`. -/
@@ -1168,7 +1168,7 @@ theorem norm_sq_rightBoundaryVoid_sandwich {q : ℕ} (hq : 1 ≤ q) {γ : ℝ} [
                 (mul_nonneg (Nat.cast_nonneg K) (sub_nonneg.mpr hr₀_lt.le)))
             linarith
 
-/-- Independence of the asymptotic log-norm rate from `b₂` (`FQHS_as_MPS_Arxiv.tex`, line 2170):
+/-- Independence of the asymptotic log-norm rate from `b₂` (`FQHS_as_MPS_CMP.tex`, line 2170):
 `(ln ‖Ψ_{rightBoundaryVoid b₂ N, N}‖²) / N → -ln (laughlinRadius hq γ)`. -/
 theorem tendsto_log_rightBoundaryVoid_div {q : ℕ} (hq : 1 ≤ q) {γ : ℝ} [Fact (0 < γ)]
     (hγ : 0 < cylDecayRate q γ) {M : ℕ} (b₂ : OrdPartition M) :
@@ -1291,7 +1291,7 @@ theorem seriesRadius_rightBoundaryNormSeq_eq {q : ℕ} (hq : 1 ≤ q) {γ : ℝ}
       abs_of_nonneg (sq_nonneg _), abs_of_nonneg (sq_nonneg _)]
     exact norm_sq_cylWavefn_bConcat_ge_left hq γ (0 : OrdPartition m) b₂
 
-/-- Repaired Appendix A.3 exponential convergence theorem (`FQHS_as_MPS_Arxiv.tex`, lines
+/-- Repaired Appendix A.3 exponential convergence theorem (`FQHS_as_MPS_CMP.tex`, lines
 2173--2176): for `2 ≤ q`, `0 < C_q(γ)`, and any `R` with
 `0 < R < (exp(C_q(γ) q) / r) / (1 + 1 / (1 - exp(-C_q(γ) q)))`, there exists `M₀ > 0` such that
 `|D_m r^m - β̃(r)/μ| ≤ M₀ R^{-m}` for all `m ≥ 1` (`D_m = ‖Ψ_{(0^m, b₂), m+M}‖²`). -/
@@ -1349,7 +1349,7 @@ end FeketeAndAsymptotics
 
 section ErrataCounterexamples
 
-/-- Counterexample 1 to literal `eq:pressure` (`FQHS_as_MPS_Arxiv.tex`, line 2168):
+/-- Counterexample 1 to literal `eq:pressure` (`FQHS_as_MPS_CMP.tex`, line 2168):
 for `q = 1` (integer quantum Hall / fermionic Laughlin state, `M = 0, b = 0`) at `γ = 4`,
 `0 < cylDecayRate 1 4` holds (`4² = 16 ≥ 10 + 4`), yet `‖Ψ_{0,N}‖² = 1` for every `N ≥ 1`, so
 `(ln ‖Ψ_{0,N}‖²) / N = 0` (disproving `> 1`) and `laughlinRadius = 1`. -/
@@ -1412,7 +1412,7 @@ theorem erratum_pressure_fermion_laughlin_counterexample :
   rw [hev] at ht
   exact (tendsto_nhds_unique ht tendsto_const_nhds).ge
 
-/-- Counterexample 2 to literal `eq:pressure` (`FQHS_as_MPS_Arxiv.tex`, line 2168):
+/-- Counterexample 2 to literal `eq:pressure` (`FQHS_as_MPS_CMP.tex`, line 2168):
 whenever `1 ≤ q` and `0 < cylDecayRate q γ`, `1 / 2 ≤ laughlinRadius hq γ`, so the log-norm rate
 `-ln r = lim_{N→∞} (ln ‖Ψ_{0,N}‖²) / N = sup_{N≥1} (ln ‖Ψ_{0,N}‖²) / N ≤ ln 2 < 1` is ALWAYS
 strictly less than `1` (in particular for `q = 2` at `γ = 5` where `0 < cylDecayRate 2 5`).

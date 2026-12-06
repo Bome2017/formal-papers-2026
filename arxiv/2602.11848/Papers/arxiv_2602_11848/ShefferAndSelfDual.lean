@@ -28,16 +28,28 @@ completeness of `{⇒, ⇍}` vs. non-completeness of the affine pair `{⇔, ⇎}
 
 - `Papers.arxiv_2602_11848.forall_binary_cloneGen_singleton_iff`,
   `Papers.arxiv_2602_11848.diag_eq_add_one_iff_mem`,
-  `Papers.arxiv_2602_11848.boolNandOp_eq_boolNorOp_iff`: singleton Sheffer/Peirce generation and
-  diagonal equation.
+  `Papers.arxiv_2602_11848.boolNandOp_eq_boolNorOp_iff`,
+  `Papers.arxiv_2602_11848.boolNandOp_zero_zero`,
+  `Papers.arxiv_2602_11848.boolNorOp_zero_zero`,
+  `Papers.arxiv_2602_11848.boolNandOp_one_one`,
+  `Papers.arxiv_2602_11848.boolNorOp_one_one`,
+  `Papers.arxiv_2602_11848.boolXorOp_zero_zero`,
+  `Papers.arxiv_2602_11848.boolXorOp_zero_zero_ne_one`: singleton Sheffer/Peirce generation,
+  diagonal equation, and constant evaluations.
 - `Papers.arxiv_2602_11848.card_unaryOps_fin_one`,
   `Papers.arxiv_2602_11848.card_unaryOps_ne_card_binaryBoolOps`,
+  `Papers.arxiv_2602_11848.card_venn_regions_unary_ne_binary`,
+  `Papers.arxiv_2602_11848.cbnf_true_regions_boolNotOp_vs_nand`,
+  `Papers.arxiv_2602_11848.leibniz_weight_separation_boolNotOp_nandDiag`,
   `Papers.arxiv_2602_11848.liftUnaryOpToBinary`,
   `Papers.arxiv_2602_11848.embedUnaryPolyToBinary`,
   `Papers.arxiv_2602_11848.embedUnaryPolyToBinary_anfPoly`,
   `Papers.arxiv_2602_11848.pbnfNormal_nand_diag_eq_embedUnary_boolNotOp`,
-  `Papers.arxiv_2602_11848.range_embedUnary_anfPoly`: arity separation, unary-to-binary PBNF
-  embedding, and binary representations of negation.
+  `Papers.arxiv_2602_11848.proposition_3_6`,
+  `Papers.arxiv_2602_11848.range_embedUnary_anfPoly`,
+  `Papers.arxiv_2602_11848.remark_3_4_symbol_set_typo_ne`: arity and Venn-region separation,
+  unary-to-binary PBNF embedding, decidable polynomial equality (Theorem 3.5), and binary
+  representations of negation (Proposition 3.6).
 - `Papers.arxiv_2602_11848.forall_binary_cloneGen_imp_convNimp`,
   `Papers.arxiv_2602_11848.not_forall_binary_cloneGen_iff_xor`,
   `Papers.arxiv_2602_11848.projPOp_notMem_subring_closure_iff_xor`,
@@ -136,7 +148,7 @@ theorem threeOne_or_oneThree_and_diag_neg_iff (f : (Fin 2 → ZMod 2) → ZMod 2
       f = boolNandOp ∨ f = boolNorOp := by
   rw [isThreeOneOp_or_isOneThreeOp_iff_not_isAffine, ← boolNandOp_or_boolNorOp_iff_odd_and_diag]
 /-- A binary Boolean operator `f` has odd truth-table weight and negates diagonal inputs
-`f ![p, p] = p + 1` if and only if `f = boolNandOp` or `f = boolNorOp`. -/
+`f ![p, p] = p + 1` if and only if `f = boolNandOp` or `f = boolNorOp` (Theorem 3.2). -/
 theorem odd_card_and_diag_neg_iff (f : (Fin 2 → ZMod 2) → ZMod 2) :
     (Odd (Finset.univ.filter fun x ↦ f x = 1).card ∧ ∀ p : ZMod 2, f ![p, p] = p + 1) ↔
       f = boolNandOp ∨ f = boolNorOp := by
@@ -242,7 +254,8 @@ theorem not_nonempty_equiv_unary_binary_ops :
     ¬ Nonempty (((Fin 1 → ZMod 2) → ZMod 2) ≃ ((Fin 2 → ZMod 2) → ZMod 2)) :=
   fun ⟨e⟩ ↦ card_unaryOps_ne_card_binaryBoolOps (Fintype.card_congr e)
 
-/-- Unary negation `boolNotOp` takes the value `1` on exactly `1` input in `Fin 1 → ZMod 2`. -/
+/-- Unary negation `boolNotOp` takes the value `1` on exactly `1` input in `Fin 1 → ZMod 2`
+(Theorem 3.5). -/
 theorem card_true_inputs_boolNotOp :
     (Finset.univ.filter fun x : Fin 1 → ZMod 2 ↦ boolNotOp x = 1).card = 1 := by
   have huniv : (Finset.univ : Finset (Fin 1 → ZMod 2)) = {![1], ![0]} := by
@@ -252,10 +265,40 @@ theorem card_true_inputs_boolNotOp :
     rcases zmod2_eq_zero_or_one (x 0) with hx | hx <;> simp [hx]
   rw [huniv, Finset.filter_insert, Finset.filter_singleton]
   simp [show (1 : ZMod 2) + 1 = 0 by decide]
-/-- Binary negated selector `negPOp` takes the value `1` on `2` inputs in `Fin 2 → ZMod 2`. -/
+/-- Binary negated selector `negPOp` takes the value `1` on `2` inputs in `Fin 2 → ZMod 2`
+(Theorem 3.5). -/
 theorem card_true_inputs_negPOp :
     (Finset.univ.filter fun x : Fin 2 → ZMod 2 ↦ negPOp x = 1).card = 2 := by
   rw [card_filter_eq_one_fin_two]; decide
+/-- Unary and binary Venn-diagram input domains have distinct sizes `2 ≠ 4` (Theorem 3.5). -/
+theorem card_venn_regions_unary_ne_binary :
+    Fintype.card (Fin 1 → ZMod 2) = 2 ∧
+      Fintype.card (Fin 2 → ZMod 2) = 4 ∧
+      Fintype.card (Fin 1 → ZMod 2) ≠ Fintype.card (Fin 2 → ZMod 2) := by
+  refine ⟨by simp, by simp, ?_⟩
+  simp
+/-- Explicit CBNF / Venn-diagram true-region sets: `boolNotOp` occupies the single unary region
+`{![0]}`, `p ↦ boolNandOp ![p, p]` occupies the two binary regions `{![0, 1], ![0, 0]}`
+(areas 3 and 4), and `boolNandOp` occupies the three binary regions `{![1, 0], ![0, 1], ![0, 0]}`
+(areas 2, 3, and 4) (Remark 3.4, Theorem 3.5). -/
+theorem cbnf_true_regions_boolNotOp_vs_nand :
+    (Finset.univ.filter fun x : Fin 1 → ZMod 2 ↦ boolNotOp x = 1) = {![0]} ∧
+      (Finset.univ.filter fun x : Fin 2 → ZMod 2 ↦ boolNandOp ![x 0, x 0] = 1) =
+        {![0, 1], ![0, 0]} ∧
+      (Finset.univ.filter fun x : Fin 2 → ZMod 2 ↦ boolNandOp x = 1) =
+        {![1, 0], ![0, 1], ![0, 0]} := by
+  refine ⟨?_, ?_, ?_⟩
+  · ext x
+    rw [fin_one_vec_eta x]
+    rcases zmod2_eq_zero_or_one (x 0) with hx | hx <;> simp [hx]
+  · ext x
+    rw [fin_two_vec_eta x]
+    rcases zmod2_eq_zero_or_one (x 0) with h0 | h0 <;>
+      rcases zmod2_eq_zero_or_one (x 1) with h1 | h1 <;> simp [h0, h1]
+  · ext x
+    rw [fin_two_vec_eta x]
+    rcases zmod2_eq_zero_or_one (x 0) with h0 | h0 <;>
+      rcases zmod2_eq_zero_or_one (x 1) with h1 | h1 <;> simp [h0, h1]
 
 /-- Lifts a unary Boolean operator `u : (Fin 1 → ZMod 2) → ZMod 2` to the binary Boolean operator
 `x ↦ u ![x 0]` depending on the first coordinate. -/
@@ -270,6 +313,19 @@ lemma liftUnaryOpToBinary_def (u : (Fin 1 → ZMod 2) → ZMod 2) :
 /-- Lifting unary operators to the first binary coordinate is injective. -/
 theorem liftUnaryOpToBinary_injective : Function.Injective liftUnaryOpToBinary := by
   intro u v huv; ext y; rw [fin_one_vec_eta y]; exact congr_fun huv ![y 0, 0]
+
+/-- Leibniz-property separation in operator space: `boolNotOp` has true-input weight `1` while
+`x ↦ boolNandOp ![x 0, x 0]` has true-input weight `2`, so equality in operator space only holds
+after lifting `boolNotOp` via `liftUnaryOpToBinary` (Theorem 3.5). -/
+theorem leibniz_weight_separation_boolNotOp_nandDiag :
+    (Finset.univ.filter fun x : Fin 1 → ZMod 2 ↦ boolNotOp x = 1).card ≠
+      (Finset.univ.filter fun x : Fin 2 → ZMod 2 ↦ boolNandOp ![x 0, x 0] = 1).card ∧
+      liftUnaryOpToBinary boolNotOp = (fun x : Fin 2 → ZMod 2 ↦ boolNandOp ![x 0, x 0]) := by
+  refine ⟨?_, op_ext⟩
+  rw [cbnf_true_regions_boolNotOp_vs_nand.1, cbnf_true_regions_boolNotOp_vs_nand.2.1,
+    Finset.card_singleton, Finset.card_pair]
+  · decide
+  · intro h; exact absurd (congr_fun h 1) (by decide)
 
 /-- Canonical `ZMod 2`-algebra embedding `MvPolynomial (Fin 1) (ZMod 2) →ₐ[ZMod 2]
 MvPolynomial (Fin 2) (ZMod 2)` sending the unary indeterminate `X 0` to `X 0` (`polyP`). -/
@@ -351,6 +407,18 @@ theorem nand_transpose_projQOp_eq_negPOp :
 theorem transpose_negQOp_eq_negPOp :
     binaryTruthMatrixEquiv.symm (binaryTruthMatrix negQOp).transpose = negPOp := by
   rw [transpose_binaryTruthMatrix_negQOp, ← binaryTruthMatrixEquiv_apply, Equiv.symm_apply_apply]
+/-- Combined Proposition 3.6: all five binary representations of negation (`¬p`, `p'`, `p ↑ p`,
+`p ↓ p`, `p ↑ qᵀ`, and `(q')ᵀ`) coincide with `negPOp` (Proposition 3.6). -/
+theorem proposition_3_6 :
+    liftUnaryOpToBinary boolNotOp = negPOp ∧
+      (fun x : Fin 2 → ZMod 2 ↦ boolNandOp ![x 0, x 0]) = negPOp ∧
+      (fun x : Fin 2 → ZMod 2 ↦ boolNorOp ![x 0, x 0]) = negPOp ∧
+      (fun x : Fin 2 → ZMod 2 ↦
+        boolNandOp ![x 0, binaryTruthMatrixEquiv.symm (binaryTruthMatrix projQOp).transpose x]) =
+        negPOp ∧
+      binaryTruthMatrixEquiv.symm (binaryTruthMatrix negQOp).transpose = negPOp :=
+  ⟨liftUnaryOpToBinary_boolNotOp, nand_diag_eq_negPOp, nor_diag_eq_negPOp,
+    nand_transpose_projQOp_eq_negPOp, transpose_negQOp_eq_negPOp⟩
 /-- Embedding `anfPoly boolNotOp` into `MvPolynomial (Fin 2) (ZMod 2)` yields `polyP + 1`. -/
 theorem embedUnaryPolyToBinary_anfPoly_boolNotOp :
     embedUnaryPolyToBinary (anfPoly boolNotOp) = polyP + 1 := by
@@ -360,19 +428,19 @@ theorem pbnfNormal_nand_diag_eq_polyP_add_one :
     pbnfNormal (fun x ↦ boolNandOp ![x 0, x 0]) = polyP + 1 := by
   rw [nand_diag_eq_negPOp, pbnfNormal_negPOp]
 /-- In PBNF polynomial space, `pbnfNormal (fun x ↦ boolNandOp ![x 0, x 0])` coincides with the
-embedded unary negation polynomial `embedUnaryPolyToBinary (anfPoly boolNotOp)`. -/
+embedded unary negation polynomial `embedUnaryPolyToBinary (anfPoly boolNotOp)` (Theorem 3.5). -/
 theorem pbnfNormal_nand_diag_eq_embedUnary_boolNotOp :
     pbnfNormal (fun x ↦ boolNandOp ![x 0, x 0]) = embedUnaryPolyToBinary (anfPoly boolNotOp) := by
   rw [pbnfNormal_nand_diag_eq_polyP_add_one, embedUnaryPolyToBinary_anfPoly_boolNotOp]
 /-- Extensional set equality of the PBNF polynomial singletons associated with `p ↑ p` and
-embedded `¬p`. -/
+embedded `¬p` (Theorem 3.5). -/
 theorem quine_ext_set_nand_diag_eq_boolNotOp :
     {P : MvPolynomial (Fin 2) (ZMod 2) | P = pbnfNormal (fun x ↦ boolNandOp ![x 0, x 0])} =
       {P : MvPolynomial (Fin 2) (ZMod 2) | P = embedUnaryPolyToBinary (anfPoly boolNotOp)} := by
   rw [pbnfNormal_nand_diag_eq_embedUnary_boolNotOp]
 
 /-- The embedded unary ANF polynomials span the 4-element symbol set `{0, polyP, polyP + 1, 1}` in
-`MvPolynomial (Fin 2) (ZMod 2)`. -/
+`MvPolynomial (Fin 2) (ZMod 2)` (Remark 3.4, Theorem 3.5). -/
 theorem range_embedUnary_anfPoly :
     Set.range (fun u : (Fin 1 → ZMod 2) → ZMod 2 ↦ embedUnaryPolyToBinary (anfPoly u)) =
       {0, polyP, polyP + 1, 1} := by
@@ -401,6 +469,32 @@ theorem range_embedUnary_anfPoly :
     · exact ⟨boolNotOp, by rw [liftUnaryOpToBinary_boolNotOp, pbnfNormal_negPOp]⟩
     · refine ⟨fun _ ↦ 1, ?_⟩
       rw [show liftUnaryOpToBinary (fun _ ↦ (1 : ZMod 2)) = tautOp from op_ext, pbnfNormal_tautOp]
+
+/-- Refutes the Remark 3.4 symbol-set typo `y = (0, p, p + 1, 0)` omitting `1`:
+`{0, polyP, polyP + 1, 0}` does not equal `{0, polyP, polyP + 1, 1}` since `1` evaluates to `1`
+while `0, polyP, polyP + 1` vanish or evaluate to `0` at `![0, 0]` or `![1, 1]` (Remark 3.4). -/
+theorem remark_3_4_symbol_set_typo_ne :
+    ({0, polyP, polyP + 1, (0 : MvPolynomial (Fin 2) (ZMod 2))} :
+        Set (MvPolynomial (Fin 2) (ZMod 2))) ≠
+      {0, polyP, polyP + 1, 1} := by
+  intro h
+  have hmem : (1 : MvPolynomial (Fin 2) (ZMod 2)) ∈
+      ({0, polyP, polyP + 1, (0 : MvPolynomial (Fin 2) (ZMod 2))} :
+        Set (MvPolynomial (Fin 2) (ZMod 2))) := by
+    rw [h]; simp
+  rcases hmem with h0 | hp | hp1 | h0
+  · have := congrArg (MvPolynomial.eval ![0, 0]) h0
+    simp only [map_one, map_zero] at this
+    revert this; decide
+  · have := congrArg (MvPolynomial.eval ![0, 0]) hp
+    simp only [map_one, eval_polyP] at this
+    revert this; decide
+  · have := congrArg (MvPolynomial.eval ![1, 0]) hp1
+    simp only [eval_polyP, map_add, map_one] at this
+    revert this; decide
+  · have := congrArg (MvPolynomial.eval ![0, 0]) h0
+    simp only [map_one, map_zero] at this
+    revert this; decide
 
 end AritySeparationAndNegationRepresentations
 

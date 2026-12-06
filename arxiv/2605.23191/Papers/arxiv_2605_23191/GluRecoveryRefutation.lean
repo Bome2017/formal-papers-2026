@@ -245,6 +245,7 @@ section RepeatedRowsRefutation
 
 /-- `repeatedEyeMatrix q k D hkD` stacks `q` copies of the first `k` standard basis row vectors in
 `ℝ ^ D`, giving a `((q * k) × D)` matrix with `effectiveRank = k` and only `k` distinct rows. -/
+@[nolint defsWithUnderscore]
 def repeatedEyeMatrix (q k D : ℕ) (hkD : k ≤ D) : Matrix (Fin (q * k)) (Fin D) ℝ :=
   Matrix.of fun t d ↦
     if (⟨(t : ℕ) % k, (Nat.mod_lt _ (Nat.pos_of_mul_pos_left t.pos)).trans_le hkD⟩ : Fin D) = d

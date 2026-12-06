@@ -65,18 +65,25 @@ Formalizes the core mathematical components of TurboQuant (TQ) and Quantized Joh
 Corresponds to `kvcache_compression_benchmark.tex`
 (`arXiv:2607.09683v1`):
 
-- Section 2 (`\label{sec:background}`, lines 177–185): randomized Walsh–Hadamard rotation
+- Section 2 (Background, lines 177–185): randomized Walsh–Hadamard rotation
   $y = \mathrm{WHT}(k \odot s)/\sqrt{d}$, Beta$((d-1)/2, (d-1)/2)$ coordinate marginal on the
   unit sphere (`hasLaw_tqRotate_uniformSphereMeasure`, `variance_centered_beta_sphere`), scalar
   Lloyd-Max quantization (`scalarLloydQuantize`, `scalarLloydStep`, `scalarLloyd_mse_step_le`),
   and RHT QJL correction `tqQjlCorrection`.
-- Section 2 (lines 218–222), Section 4 (`\label{sec:ablation}`, lines 358–375), and Section 5
-  (`\label{sec:validation}`, lines 436–450): QJL estimator `qjlSingleEst`, $m$-projection average
-  `qjlAvgEst`, repaired asymmetric SQ-QJL estimator `sqQjlScore`, exact unbiasedness, and
+- Section 2 (lines 218–222), Section 4 (Results I: TQ Ablation, lines 358–375), and Section 5
+  (Results II: Statistical Validation, lines 436–450): QJL estimator `qjlSingleEst`, $m$-projection
+  average `qjlAvgEst`, repaired asymmetric SQ-QJL estimator `sqQjlScore`, exact unbiasedness, and
   $\propto \|q\|^2 \|e\|^2 / m$ variance scaling (`variance_qjlAvgEst`, `variance_qjlAvgEst_le`).
 
 ## Formalization Notes
 
+- **Section 2 (lines 177–180 of `arXiv:2607.09683v1`) — WHT Beta marginals**: The paper describes
+  $y = \mathrm{WHT}(k \odot s)/\sqrt{d}$ as *"approximately $\mathrm{Beta}((d-1)/2,(d-1)/2)$
+  distributed for any $k$ on the unit sphere."* For a fixed unit vector $k$, random Rademacher
+  signs $s \in \{-1, +1\}^d$ induce a finitely supported law with exact mean `0` and second moment
+  `1 / 2^j` (`integral_tqRotate_rademacher`, `integral_sq_tqRotate_rademacher_of_norm_eq_one`),
+  while a uniform sphere vector $u$ under `tqRotate j s` has the exact centered Beta marginal
+  (`hasLaw_tqRotate_coord_uniformSphereMeasure`, `variance_centered_beta_sphere`).
 - **Section 2 (lines 219–222 of `arXiv:2607.09683v1`) — Asymmetric SQ-QJL formula**: The paper
   prints $\mathrm{score}(q, k) = \langle q_Z, z_k \rangle + \frac{\sqrt{\pi/2}}{m}\|e_z\|\,
   q_Z^\top S\,\mathrm{sign}(z_k - \hat{z}_k)^\top S$ with
@@ -99,7 +106,7 @@ Corresponds to `kvcache_compression_benchmark.tex`
      (`integral_qjlSingleEst`, `integral_sqQjlScore`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -113,12 +120,12 @@ namespace Papers.arxiv_2607_09683
 section WalshHadamardAndRotation
 
 /-- Predicate asserting that `s : Fin d → ℝ` is a `±1` sign vector. -/
-def IsSignVec {d : ℕ} (s : Fin d → ℝ) : Prop := ∀ i, s i = 1 ∨ s i = -1
+@[nolint defsWithUnderscore] def IsSignVec {d : ℕ} (s : Fin d → ℝ) : Prop := ∀ i, s i = 1 ∨ s i = -1
 lemma isSignVec_def {d : ℕ} (s : Fin d → ℝ) :
-    IsSignVec s = (∀ i, s i = 1 ∨ s i = -1) := rfl
+    IsSignVec s = (∀ i, s i = 1 ∨ s i = -1) := by rfl
 @[simp, grind =]
 lemma isSignVec_iff {d : ℕ} (s : Fin d → ℝ) :
-    IsSignVec s ↔ ∀ i, s i = 1 ∨ s i = -1 := Iff.rfl
+    IsSignVec s ↔ ∀ i, s i = 1 ∨ s i = -1 := by rfl
 
 /-- Every entry of a sign vector squares to `1`. -/
 lemma IsSignVec.sq_eq_one {d : ℕ} {s : Fin d → ℝ} (hs : IsSignVec s) (i : Fin d) :
@@ -138,10 +145,10 @@ lemma IsSignVec.abs_eq_one {d : ℕ} {s : Fin d → ℝ} (hs : IsSignVec s) (i :
 lemma isSignVec_const_one (d : ℕ) : IsSignVec (fun _ : Fin d ↦ (1 : ℝ)) := fun _ ↦ Or.inl rfl
 
 /-- Coordinatewise Hadamard product `k ⊙ s` flipping signs of `k` according to `s`. -/
-def signFlip {d : ℕ} (s k : Fin d → ℝ) : Fin d → ℝ := fun i ↦ s i * k i
-lemma signFlip_def {d : ℕ} (s k : Fin d → ℝ) : signFlip s k = fun i ↦ s i * k i := rfl
+@[nolint defsWithUnderscore] def signFlip {d : ℕ} (s k : Fin d → ℝ) : Fin d → ℝ := fun i ↦ s i * k i
+lemma signFlip_def {d : ℕ} (s k : Fin d → ℝ) : signFlip s k = fun i ↦ s i * k i := by rfl
 @[simp, grind =]
-lemma signFlip_apply {d : ℕ} (s k : Fin d → ℝ) (i : Fin d) : signFlip s k i = s i * k i := rfl
+lemma signFlip_apply {d : ℕ} (s k : Fin d → ℝ) (i : Fin d) : signFlip s k i = s i * k i := by rfl
 
 lemma signFlip_comm {d : ℕ} (s k : Fin d → ℝ) : signFlip s k = signFlip k s := by
   ext i; exact mul_comm (s i) (k i)
@@ -176,11 +183,12 @@ theorem IsSignVec.norm_toLp_signFlip {d : ℕ} {s : Fin d → ℝ} (hs : IsSignV
   nlinarith [norm_nonneg (WithLp.toLp 2 (signFlip s k)), norm_nonneg (WithLp.toLp 2 k), hsq]
 
 /-- Unnormalized Sylvester Walsh–Hadamard transform `H_j *ᵥ v` of order `2 ^ j`. -/
+@[nolint defsWithUnderscore]
 def wht (j : ℕ) (v : Fin (2 ^ j) → ℝ) : Fin (2 ^ j) → ℝ := (Matrix.sylvesterMatrix j) *ᵥ v
-lemma wht_def (j : ℕ) (v : Fin (2 ^ j) → ℝ) : wht j v = (Matrix.sylvesterMatrix j) *ᵥ v := rfl
+lemma wht_def (j : ℕ) (v : Fin (2 ^ j) → ℝ) : wht j v = (Matrix.sylvesterMatrix j) *ᵥ v := by rfl
 @[simp, grind =]
 lemma wht_apply (j : ℕ) (v : Fin (2 ^ j) → ℝ) (i : Fin (2 ^ j)) :
-    wht j v i = ((Matrix.sylvesterMatrix j) *ᵥ v) i := rfl
+    wht j v i = ((Matrix.sylvesterMatrix j) *ᵥ v) i := by rfl
 
 lemma wht_add (j : ℕ) (u v : Fin (2 ^ j) → ℝ) : wht j (u + v) = wht j u + wht j v := by
   simp [wht, Matrix.mulVec_add]
@@ -213,13 +221,13 @@ theorem norm_sq_toLp_wht (j : ℕ) (k : Fin (2 ^ j) → ℝ) :
   rw [← real_inner_self_eq_norm_sq, inner_toLp_wht, real_inner_self_eq_norm_sq]
 
 /-- Orthonormal randomized TurboQuant rotation `y = WHT(k ⊙ s) / √(2^j)`. -/
-def tqRotate (j : ℕ) (s k : Fin (2 ^ j) → ℝ) : Fin (2 ^ j) → ℝ :=
+@[nolint defsWithUnderscore] def tqRotate (j : ℕ) (s k : Fin (2 ^ j) → ℝ) : Fin (2 ^ j) → ℝ :=
   (1 / √((2 ^ j : ℕ) : ℝ)) • wht j (signFlip s k)
 lemma tqRotate_def (j : ℕ) (s k : Fin (2 ^ j) → ℝ) :
-    tqRotate j s k = (1 / √((2 ^ j : ℕ) : ℝ)) • wht j (signFlip s k) := rfl
+    tqRotate j s k = (1 / √((2 ^ j : ℕ) : ℝ)) • wht j (signFlip s k) := by rfl
 @[simp, grind =]
 lemma tqRotate_apply (j : ℕ) (s k : Fin (2 ^ j) → ℝ) (i : Fin (2 ^ j)) :
-    tqRotate j s k i = (1 / √((2 ^ j : ℕ) : ℝ)) * wht j (signFlip s k) i := rfl
+    tqRotate j s k i = (1 / √((2 ^ j : ℕ) : ℝ)) * wht j (signFlip s k) i := by rfl
 
 lemma tqRotate_add (j : ℕ) (s x y : Fin (2 ^ j) → ℝ) :
     tqRotate j s (x + y) = tqRotate j s x + tqRotate j s y := by
@@ -234,13 +242,13 @@ lemma tqRotate_smul (j : ℕ) (s : Fin (2 ^ j) → ℝ) (c : ℝ) (k : Fin (2 ^ 
   simp [tqRotate, signFlip_zero_right]
 
 /-- Inverse TurboQuant rotation `s ⊙ (WHT(y) / √(2^j))`. -/
-def tqUnrotate (j : ℕ) (s y : Fin (2 ^ j) → ℝ) : Fin (2 ^ j) → ℝ :=
+@[nolint defsWithUnderscore] def tqUnrotate (j : ℕ) (s y : Fin (2 ^ j) → ℝ) : Fin (2 ^ j) → ℝ :=
   signFlip s ((1 / √((2 ^ j : ℕ) : ℝ)) • wht j y)
 lemma tqUnrotate_def (j : ℕ) (s y : Fin (2 ^ j) → ℝ) :
-    tqUnrotate j s y = signFlip s ((1 / √((2 ^ j : ℕ) : ℝ)) • wht j y) := rfl
+    tqUnrotate j s y = signFlip s ((1 / √((2 ^ j : ℕ) : ℝ)) • wht j y) := by rfl
 @[simp, grind =]
 lemma tqUnrotate_apply (j : ℕ) (s y : Fin (2 ^ j) → ℝ) (i : Fin (2 ^ j)) :
-    tqUnrotate j s y i = s i * ((1 / √((2 ^ j : ℕ) : ℝ)) * wht j y i) := rfl
+    tqUnrotate j s y i = s i * ((1 / √((2 ^ j : ℕ) : ℝ)) * wht j y i) := by rfl
 
 private lemma tq_inv_scale (j : ℕ) (v : Fin (2 ^ j) → ℝ) :
     (1 / √((2 ^ j : ℕ) : ℝ)) • wht j ((1 / √((2 ^ j : ℕ) : ℝ)) • wht j v) = v := by
@@ -274,9 +282,9 @@ theorem IsSignVec.inner_toLp_tqRotate {j : ℕ} {s : Fin (2 ^ j) → ℝ} (hs : 
     ⟪WithLp.toLp 2 (tqRotate j s q), WithLp.toLp 2 (tqRotate j s k)⟫_ℝ =
       ⟪WithLp.toLp 2 q, WithLp.toLp 2 k⟫_ℝ := by
   have hq : WithLp.toLp 2 (tqRotate j s q) =
-      (1 / √((2 ^ j : ℕ) : ℝ)) • WithLp.toLp 2 (wht j (signFlip s q)) := rfl
+      (1 / √((2 ^ j : ℕ) : ℝ)) • WithLp.toLp 2 (wht j (signFlip s q)) := by rfl
   have hk : WithLp.toLp 2 (tqRotate j s k) =
-      (1 / √((2 ^ j : ℕ) : ℝ)) • WithLp.toLp 2 (wht j (signFlip s k)) := rfl
+      (1 / √((2 ^ j : ℕ) : ℝ)) • WithLp.toLp 2 (wht j (signFlip s k)) := by rfl
   rw [hq, hk, real_inner_smul_left, real_inner_smul_right, inner_toLp_wht, hs.inner_toLp_signFlip]
   have hd : ((2 ^ j : ℕ) : ℝ) ≠ 0 := by positivity
   have hsq : √((2 ^ j : ℕ) : ℝ) * √((2 ^ j : ℕ) : ℝ) = ((2 ^ j : ℕ) : ℝ) :=
@@ -296,7 +304,7 @@ theorem IsSignVec.norm_toLp_tqRotate {j : ℕ} {s : Fin (2 ^ j) → ℝ} (hs : I
 
 /-- Linear isometric equivalence on `EuclideanSpace ℝ (Fin (2 ^ j))` induced by `tqRotate j s`
 for any `±1` sign vector `s`. -/
-def tqRotateIsometry (j : ℕ) {s : Fin (2 ^ j) → ℝ} (hs : IsSignVec s) :
+@[nolint defsWithUnderscore] def tqRotateIsometry (j : ℕ) {s : Fin (2 ^ j) → ℝ} (hs : IsSignVec s) :
     EuclideanSpace ℝ (Fin (2 ^ j)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (2 ^ j)) where
   toFun k := WithLp.toLp 2 (tqRotate j s k.ofLp)
   invFun y := WithLp.toLp 2 (tqUnrotate j s y.ofLp)
@@ -309,12 +317,12 @@ def tqRotateIsometry (j : ℕ) {s : Fin (2 ^ j) → ℝ} (hs : IsSignVec s) :
 @[simp]
 lemma tqRotateIsometry_apply (j : ℕ) {s : Fin (2 ^ j) → ℝ} (hs : IsSignVec s)
     (k : EuclideanSpace ℝ (Fin (2 ^ j))) :
-    tqRotateIsometry j hs k = WithLp.toLp 2 (tqRotate j s k.ofLp) := rfl
+    tqRotateIsometry j hs k = WithLp.toLp 2 (tqRotate j s k.ofLp) := by rfl
 
 @[simp]
 lemma tqRotateIsometry_symm_apply (j : ℕ) {s : Fin (2 ^ j) → ℝ} (hs : IsSignVec s)
     (y : EuclideanSpace ℝ (Fin (2 ^ j))) :
-    (tqRotateIsometry j hs).symm y = WithLp.toLp 2 (tqUnrotate j s y.ofLp) := rfl
+    (tqRotateIsometry j hs).symm y = WithLp.toLp 2 (tqUnrotate j s y.ofLp) := by rfl
 
 end WalshHadamardAndRotation
 
@@ -563,15 +571,17 @@ section ScalarLloydMax
 
 /-- Nearest-codebook index assignment in `Fin (2 ^ b)` minimizing squared scalar quantization
 error `(x - g k) ^ 2`. -/
+@[nolint defsWithUnderscore]
 def scalarLloydIndex (b : ℕ) (g : Fin (2 ^ b) → ℝ) (x : ℝ) : Fin (2 ^ b) :=
   let _ : NeZero (2 ^ b) := ⟨pow_ne_zero b two_ne_zero⟩
   ProbabilityTheory.genVoronoiAssign (fun a c ↦ (a - c) ^ 2) g x
 
 /-- Scalar Voronoi quantizer mapping `x : ℝ` to the nearest centroid in codebook
 `g : Fin (2 ^ b) → ℝ`. -/
+@[nolint defsWithUnderscore]
 def scalarLloydQuantize (b : ℕ) (g : Fin (2 ^ b) → ℝ) (x : ℝ) : ℝ := g (scalarLloydIndex b g x)
 lemma scalarLloydQuantize_def (b : ℕ) (g : Fin (2 ^ b) → ℝ) (x : ℝ) :
-    scalarLloydQuantize b g x = g (scalarLloydIndex b g x) := rfl
+    scalarLloydQuantize b g x = g (scalarLloydIndex b g x) := by rfl
 
 /-- Pointwise optimality of `scalarLloydQuantize`: the squared quantization error is at most the
 squared distance to any codebook level `g k`. -/
@@ -591,7 +601,7 @@ theorem sq_sub_scalarLloydQuantize_eq_inf' (b : ℕ) (g : Fin (2 ^ b) → ℝ) (
 
 /-- One scalar Lloyd-Max alternating-minimization step updating assignments to nearest codebook
 levels and updating each level to the cluster empirical centroid `s.centroid ℝ u`. -/
-def scalarLloydStep (b : ℕ) {ι : Type*} [Fintype ι] (u : ι → ℝ)
+@[nolint defsWithUnderscore] def scalarLloydStep (b : ℕ) {ι : Type*} [Fintype ι] (u : ι → ℝ)
     (state : (ι → Fin (2 ^ b)) × (Fin (2 ^ b) → ℝ)) :
     (ι → Fin (2 ^ b)) × (Fin (2 ^ b) → ℝ) :=
   let _ : NeZero (2 ^ b) := ⟨pow_ne_zero b two_ne_zero⟩
@@ -601,14 +611,16 @@ lemma scalarLloydStep_def (b : ℕ) {ι : Type*} [Fintype ι] (u : ι → ℝ)
     scalarLloydStep b u state =
       (let _ : NeZero (2 ^ b) := ⟨pow_ne_zero b two_ne_zero⟩
       ProbabilityTheory.lloydGenStep (fun x g ↦ (x - g) ^ 2) u (fun _ s ↦ s.centroid ℝ u)
-        state) := rfl
+        state) := by rfl
 
 /-- Total squared scalar quantization energy over indexed data `u : ι → ℝ`. -/
+@[nolint defsWithUnderscore]
 def scalarLloydEnergy (b : ℕ) {ι : Type*} [Fintype ι] (u : ι → ℝ) (c : ι → Fin (2 ^ b))
     (g : Fin (2 ^ b) → ℝ) : ℝ :=
   ProbabilityTheory.indexedGenCVTEnergy (fun x y : ℝ ↦ (x - y) ^ 2) u c g
 
 /-- Empirical mean-squared quantization error (MSE) over indexed data `u : ι → ℝ`. -/
+@[nolint defsWithUnderscore]
 def scalarLloydMSE (b : ℕ) {ι : Type*} [Fintype ι] (u : ι → ℝ) (c : ι → Fin (2 ^ b))
     (g : Fin (2 ^ b) → ℝ) : ℝ :=
   scalarLloydEnergy b u c g / (Fintype.card ι : ℝ)
@@ -682,22 +694,23 @@ section QjlSketchAndGaussianVariance
 
 /-- TurboQuant RHT-QJL decode-time correction vector:
 `(√(π/2) / 2^j * ‖e‖) • (s2 ⊙ WHT(sign(WHT(e ⊙ s2))))`. -/
+@[nolint defsWithUnderscore]
 def tqQjlCorrection (j : ℕ) (s2 e : Fin (2 ^ j) → ℝ) : Fin (2 ^ j) → ℝ :=
   (√(Real.pi / 2) / (2 ^ j : ℝ) * ‖WithLp.toLp 2 e‖) •
     signFlip s2 (wht j (fun i ↦ Real.sign (wht j (signFlip s2 e) i)))
 lemma tqQjlCorrection_def (j : ℕ) (s2 e : Fin (2 ^ j) → ℝ) :
     tqQjlCorrection j s2 e =
       (√(Real.pi / 2) / (2 ^ j : ℝ) * ‖WithLp.toLp 2 e‖) •
-        signFlip s2 (wht j (fun i ↦ Real.sign (wht j (signFlip s2 e) i))) := rfl
+        signFlip s2 (wht j (fun i ↦ Real.sign (wht j (signFlip s2 e) i))) := by rfl
 @[simp, grind =]
 lemma tqQjlCorrection_apply (j : ℕ) (s2 e : Fin (2 ^ j) → ℝ) (i : Fin (2 ^ j)) :
     tqQjlCorrection j s2 e i =
       (√(Real.pi / 2) / (2 ^ j : ℝ) * ‖WithLp.toLp 2 e‖) *
-        (s2 i * wht j (fun r ↦ Real.sign (wht j (signFlip s2 e) r)) i) := rfl
+        (s2 i * wht j (fun r ↦ Real.sign (wht j (signFlip s2 e) r)) i) := by rfl
 
 /-- Repaired asymmetric SpectralQuant QJL score estimator in `Z` space:
 `⟨qZ, zHat⟩ + (√(π/2) / m) * ‖ez‖ * ∑ r, (S *ᵥ qZ)_r * sign((S *ᵥ ez)_r)`. -/
-def sqQjlScore {m dEff : ℕ} (qZ zHat ez : Fin dEff → ℝ)
+@[nolint defsWithUnderscore] def sqQjlScore {m dEff : ℕ} (qZ zHat ez : Fin dEff → ℝ)
     (S : Matrix (Fin m) (Fin dEff) ℝ) : ℝ :=
   (∑ j, qZ j * zHat j) +
     (√(Real.pi / 2) / (m : ℝ)) * ‖WithLp.toLp 2 ez‖ *
@@ -707,21 +720,21 @@ lemma sqQjlScore_def {m dEff : ℕ} (qZ zHat ez : Fin dEff → ℝ)
     sqQjlScore qZ zHat ez S =
       (∑ j, qZ j * zHat j) +
         (√(Real.pi / 2) / (m : ℝ)) * ‖WithLp.toLp 2 ez‖ *
-          ∑ r : Fin m, ((S *ᵥ qZ) r) * Real.sign ((S *ᵥ ez) r) := rfl
+          ∑ r : Fin m, ((S *ᵥ qZ) r) * Real.sign ((S *ᵥ ez) r) := by rfl
 
 /-- Single-projection QJL inner-product estimator `√(π/2) * ‖e‖ * ⟪g, q⟫ * sign(⟪g, e⟫)`. -/
-def qjlSingleEst {d : ℕ} (q e g : EuclideanSpace ℝ (Fin d)) : ℝ :=
+@[nolint defsWithUnderscore] def qjlSingleEst {d : ℕ} (q e g : EuclideanSpace ℝ (Fin d)) : ℝ :=
   √(Real.pi / 2) * ‖e‖ * ⟪g, q⟫_ℝ * Real.sign ⟪g, e⟫_ℝ
 lemma qjlSingleEst_def {d : ℕ} (q e g : EuclideanSpace ℝ (Fin d)) :
-    qjlSingleEst q e g = √(Real.pi / 2) * ‖e‖ * ⟪g, q⟫_ℝ * Real.sign ⟪g, e⟫_ℝ := rfl
+    qjlSingleEst q e g = √(Real.pi / 2) * ‖e‖ * ⟪g, q⟫_ℝ * Real.sign ⟪g, e⟫_ℝ := by rfl
 
 /-- Multi-projection averaged QJL estimator over `m` projection vectors `G : Fin m → E`. -/
-def qjlAvgEst (m : ℕ) {d : ℕ} (q e : EuclideanSpace ℝ (Fin d))
+@[nolint defsWithUnderscore] def qjlAvgEst (m : ℕ) {d : ℕ} (q e : EuclideanSpace ℝ (Fin d))
     (G : Fin m → EuclideanSpace ℝ (Fin d)) : ℝ :=
   (∑ r : Fin m, qjlSingleEst q e (G r)) / (m : ℝ)
 lemma qjlAvgEst_def (m : ℕ) {d : ℕ} (q e : EuclideanSpace ℝ (Fin d))
     (G : Fin m → EuclideanSpace ℝ (Fin d)) :
-    qjlAvgEst m q e G = (∑ r : Fin m, qjlSingleEst q e (G r)) / (m : ℝ) := rfl
+    qjlAvgEst m q e G = (∑ r : Fin m, qjlSingleEst q e (G r)) / (m : ℝ) := by rfl
 
 /-- Exact bridge: pairing a rotated query `qY` with `tqQjlCorrection j s2 e` equals `qjlAvgEst`
 over the `2^j` RHT rows `i ↦ H_j(i, ·) ⊙ s2`. -/
@@ -1136,7 +1149,7 @@ theorem integral_sqQjlScore {m dEff : ℕ} (hm : 1 ≤ m) (qZ zK zHat : Fin dEff
   simp_rw [sqQjlScore_eq_add_qjlAvgEst]
   rw [integral_add (integrable_const _) (integrable_qjlAvgEst m _ _), integral_const,
     probReal_univ, smul_eq_mul, one_mul, integral_qjlAvgEst hm]
-  have hsub : WithLp.toLp 2 (zK - zHat) = WithLp.toLp 2 zK - WithLp.toLp 2 zHat := rfl
+  have hsub : WithLp.toLp 2 (zK - zHat) = WithLp.toLp 2 zK - WithLp.toLp 2 zHat := by rfl
   rw [hsub, inner_sub_right]; ring
 
 /-- **Exact variance of the repaired asymmetric SQ-QJL estimator (`1 ≤ m`)**:
@@ -1161,7 +1174,7 @@ section ErrataAndWitnesses
 /-- Printed asymmetric SQ-QJL formula from Section 2 (lines 219–222 of `arXiv:2607.09683v1`),
 using `zK` instead of `zHat` in the leading inner product and taking square `dEff × dEff`
 projection matrices. -/
-def sqQjlScorePrinted {dEff : ℕ} (qZ zK zHat ez : Fin dEff → ℝ)
+@[nolint defsWithUnderscore] def sqQjlScorePrinted {dEff : ℕ} (qZ zK zHat ez : Fin dEff → ℝ)
     (S : Matrix (Fin dEff) (Fin dEff) ℝ) : ℝ :=
   (∑ j, qZ j * zK j) +
     (√(Real.pi / 2) / (dEff : ℝ)) * ‖WithLp.toLp 2 ez‖ *
@@ -1198,7 +1211,7 @@ theorem sqQjlScorePrinted_biased :
     simp_rw [hbridge]
     rw [integral_add (integrable_const _) (integrable_qjlAvgEst dEff _ _), integral_const,
       probReal_univ, smul_eq_mul, one_mul, integral_qjlAvgEst hd1]
-    have hsub : WithLp.toLp 2 (zK - zHat) = WithLp.toLp 2 zK - WithLp.toLp 2 zHat := rfl
+    have hsub : WithLp.toLp 2 (zK - zHat) = WithLp.toLp 2 zK - WithLp.toLp 2 zHat := by rfl
     rw [hsub, inner_sub_right]; ring
   refine ⟨hexp, ![1, 0], ![2, 0], ![1, 0], ?_, ?_⟩
   · have h : ⟪WithLp.toLp 2 (![1, 0] : Fin 2 → ℝ),

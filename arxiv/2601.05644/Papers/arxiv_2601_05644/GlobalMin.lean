@@ -29,13 +29,14 @@ Adversarial Uncertainty: a min-max approach"* (`arXiv:2601.05644`, `v1`).
   `isMinOn_feasibleDomain_of_isMaximumCommonClique`, `equivstable`, `exists_stableGlobalMin_fin3`.
 
 ## Source correspondence
-Corresponds to `template.tex` Section 2.2 (`\eqref{pb_delta0}`,
-Proposition `\ref{prop2}`, lines 725–738) and Section 2.3 (`\label{subsec:global}`, Proposition
-`\ref{maximum}`, `\eqref{original-v2-res}`, Theorem `\ref{Th:intequiv}`, Definition
-`\ref{def:stablegm}`, Theorem `\ref{equivstable}`, lines 741–829).
+Corresponds to `template.tex` Section 2.2 (eq. (23), Proposition 3, lines 725–738) and
+Section 2.3 (Proposition 4, eq. (24), Theorem 1, Definition 1, Theorem 2, lines 741–829).
 
 ## Formalization Notes
-None.
+
+- `th_intequiv` (Theorem 1, `template.tex:765–771`) and `equivstable` (Theorem 2,
+  `template.tex:804–811`) include the explicit domain/totalization guard `2 ≤ Fintype.card V`
+  implicitly required by `1 / (2(n - 1))` in `penaltyThreshold` (`template.tex:768, 807`).
 -/
 
 public section

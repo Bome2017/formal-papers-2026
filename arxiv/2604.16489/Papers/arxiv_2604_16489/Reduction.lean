@@ -35,9 +35,9 @@ Huang, Fu, and Hao (`arXiv:2604.16489`):
 4. **Arithmetic CNF circuits (`main.tex:452`)**: 1-bit full adder (`fullAdderCNF`), `L`-bit
    ripple-carry adder/subtractor (`rippleAdderCNF`), iterated vector sum (`sumVecCNF`), and
    Horner binary multiplier (`multiplierCNF`) with exact soundness and completeness.
-5. **Temporal and ramping constraint CNFs (`eq:UC-4`, `eq:UC-5`, `eq:UC-7`, `eq:UCR-1`–`2`)**:
-   zero-auxiliary clause encodings of minimum up/down times, cold-start threshold flag, and
-   startup/shutdown indicator definitions.
+5. **Temporal and ramping constraint CNFs (`eq:UC-4`–`eq:UC-5`, `eq:UCR-1`–`2`)**:
+   zero-auxiliary clause encodings of minimum up/down times and startup/shutdown indicator
+   definitions.
 
 ## Main definitions
 
@@ -339,14 +339,14 @@ single unit-period pair `(S, P)` with fixed-point limits `pMinBits, pMaxBits : F
 2. `(S = 0) ∨ (P^{min} ≤ P)`
 3. `(S = 0) ∨ (P ≤ P^{max})`. -/
 def capacityConstraintCNF {L : ℕ} (pMinBits pMaxBits : Fin L → Bool) : CNF (CapVar L) :=
-  -- (18) (S = 1) ∨ (P = 0)
+  -- (22) (S = 1) ∨ (P = 0)
   guardCNF (.status, true) (eqZeroCNF CapVar.power) ++
-  -- (19) (S = 0) ∨ (P_min ≤ P)
+  -- (23) (S = 0) ∨ (P_min ≤ P)
   guardCNF (.status, false)
     (fixBitsCNF (fun i => .lowAux (.x i)) pMinBits ++
       compareLeCNFOn (fun i => .lowAux (.x i)) CapVar.power
         (fun i => .lowAux (.t i)) (fun i => .lowAux (.e i))) ++
-  -- (20) (S = 0) ∨ (P ≤ P_max)
+  -- (24) (S = 0) ∨ (P ≤ P_max)
   guardCNF (.status, false)
     (fixBitsCNF (fun i => .highAux (.y i)) pMaxBits ++
       compareLeCNFOn CapVar.power (fun i => .highAux (.y i))

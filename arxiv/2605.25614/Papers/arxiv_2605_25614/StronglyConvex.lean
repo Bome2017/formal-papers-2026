@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. S. T. Long, N. M. Nam, "On the Strong
-   Quasiconvexity of Norms and Distance Functions", arXiv:2605.25614,
+   Quasiconvexity of Norms and Distance Functions", arXiv:2605.25614v2,
    https://arxiv.org/abs/2605.25614. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -9,14 +9,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_25614.Basic
+public import PaperLib.Analysis.Convex.StrongQuasiconvexProjection
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+
+import Papers.arxiv_2605_25614.Basic
 
 /-!
 # Vial's Strongly Convex Sets, Euclidean Projections, and Sphere Strong Quasiconvexity Estimates
 
 This module formalizes the second half of Section 3 (Strongly Convex Sets and Euclidean Distance
 Estimates) of V. S. T. Long and N. M. Nam, *On the Strong Quasiconvexity of Norms and Distance
-Functions* (`arXiv:2605.25614`), under standard Lean axioms.
+Functions* (`arXiv:2605.25614v2`), under standard Lean axioms.
 
 It develops the geometry of Vial's strongly convex sets in `EuclideanSpace ℝ (Fin n)`, the
 single-valued Euclidean metric projection onto nonempty closed convex sets, the sphere-level
@@ -85,7 +88,7 @@ hold on arbitrary exterior neighborhoods of a closed ball:
 
 ## Source correspondence
 
-Read against `Nam_Writing.tex` (Section 3, lines 862–1095):
+Read against `LN-Strong_quasiconvexity-260828_to_Arxiv.tex` (Section 3, lines 862–1095):
 * Lines 865–881 (`D_R(x, y)` and Definition 3.8): `spindleSet`,
   `spindleSet_def`, `mem_spindleSet_iff`, `segment_subset_spindleSet`,
   `spindleSet_subset_closedBall_midpoint`, `spindleSet_eq_univ_of_two_mul_lt`,
@@ -98,15 +101,15 @@ Read against `Nam_Writing.tex` (Section 3, lines 862–1095):
   `euclideanProj_mem`, `norm_sub_euclideanProj_eq_infDist`,
   `eq_euclideanProj_iff_inner_le_zero`, `eq_euclideanProj_iff_norm_eq_infDist`,
   `norm_euclideanProj_sub_le`, `euclideanProj_closedBall_zero_of_le`.
-* Theorem 3.9 (`\label{pro1.9-correct}`, lines 886–1017):
+* Theorem 3.9 (lines 886–1017):
   `infDist_combo_le_on_sphere_of_isVialStronglyConvex`,
   `exists_sigma_infDist_combo_le_on_sphere_of_isVialStronglyConvex`.
-* Remark 3.10 (`\label{lem:MR-ball}`, lines 1020–1041):
+* Remark 3.10 (lines 1020–1041):
   `euclideanProj_closedBall_zero_on_sphere`,
   `norm_euclideanProj_sub_closedBall_zero_on_sphere`,
   `infDist_combo_le_on_sphere_closedBall_zero`,
   `exists_distinct_sphere_pair_closedBall_zero`.
-* Example 3.11 (`\label{ex:MR-fails-neighborhood}`, lines 1047–1094):
+* Example 3.11 (lines 1047–1094):
   `exists_pair_in_nhds_outside_closedBall_projection_eq`,
   `exists_pair_in_nhds_outside_unitBall_projection_eq`,
   `not_exists_pos_projection_lower_bound_on_nhds_closedBall`,
@@ -117,7 +120,7 @@ Read against `Nam_Writing.tex` (Section 3, lines 862–1095):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -132,6 +135,7 @@ section SpindleAndStronglyConvex
 
 /-- The Euclidean `R`-spindle `D_R(x, y)` in `EuclideanSpace ℝ (Fin n)`, defined as the
 intersection of all closed Euclidean balls of radius `R` containing both `x` and `y`. -/
+@[expose, nolint defsWithUnderscore]
 def spindleSet {n : ℕ} (R : ℝ) (x y : EuclideanSpace ℝ (Fin n)) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   ⋂₀ {B : Set (EuclideanSpace ℝ (Fin n)) |
@@ -236,6 +240,7 @@ theorem spindleSet_eq_univ_of_two_mul_lt {n : ℕ} {R : ℝ} {x y : EuclideanSpa
 
 /-- A subset `Ω` of `EuclideanSpace ℝ (Fin n)` is strongly convex with respect to `R` (in Vial's
 sense) if `0 < R`, `Ω` is nonempty and bounded, and `spindleSet R x y ⊆ Ω` for all `x, y ∈ Ω`. -/
+@[expose, nolint defsWithUnderscore]
 def IsVialStronglyConvex {n : ℕ} (R : ℝ) (Ω : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   0 < R ∧ Ω.Nonempty ∧ Bornology.IsBounded Ω ∧
     ∀ ⦃x⦄, x ∈ Ω → ∀ ⦃y⦄, y ∈ Ω → spindleSet R x y ⊆ Ω
@@ -427,6 +432,7 @@ section EuclideanProj
 /-- The single-valued Euclidean projection `P_Ω(x)` of `x ∈ EuclideanSpace ℝ (Fin n)` onto `Ω`,
 defined as the generalized projection `Convex.generalizedProj (fun z ↦ ‖z‖) Ω x` with respect to
 the Euclidean norm. -/
+@[expose, nolint defsWithUnderscore]
 def euclideanProj {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   Convex.generalizedProj (fun z ↦ ‖z‖) Ω x

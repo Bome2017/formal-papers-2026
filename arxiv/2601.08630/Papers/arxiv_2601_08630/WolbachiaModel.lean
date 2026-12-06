@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grégoire Nadin, David Nahmani, Nicolas
    Vauchelet, "Optimal Dirac controls for time-periodic bistable ODEs, application to population
-   replacement", arXiv:2601.08630, https://arxiv.org/abs/2601.08630. Original paper copyright
+   replacement", arXiv:2601.08630v1, https://arxiv.org/abs/2601.08630. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,14 +30,14 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Wolbachia Population Replacement Model and Standing Hypotheses
 
 Formalizes the scalar control model for *Wolbachia*-infected mosquito replacement from
-Section 4 (`application_wolbachia.tex`) of `arXiv:2601.08630`:
+Section 4 (`application_wolbachia.tex`) of `arXiv:2601.08630v1`:
 
 * `WolbachiaParams` and concrete parameter instantiations (`defaultWolbachiaParams`, matching
   Figure 1, and `equalDeathWolbachiaParams`).
 * `wolbachiaDenom`, `wolbachiaAlpha`, `wolbachiaBeta`, `wolbachiaF`, `wolbachiaG`, and
   `wolbachiaThetaBar` (using `derivWithin K (Ici 0) t` so `K` need only be specified on `ℝ₊`).
 * Verification of `(H1')` (`HasSpatialC2Regularity`), `(H2)` (`IsTimePeriodic`), `(H3)`
-  (`HasZeroBoundary`), `(H4)` (`HasNegBoundaryMeanDeriv`), `(H6)` (`HasBistableMean`),
+  (`HasZeroBoundary`), `(H4)` (`HasNegBoundaryMeanDeriv`), `(H7)` (`HasBistableMean`),
   and `(H5)` (`HasControlWeightHyp`) under `HasC2CarryingCapacity K T`.
 * Explicit counterexample `counterexampleCarryingCapacity` refuting the claim in
   `application_wolbachia.tex:161, 249` that `HasC2CarryingCapacity K T` yields joint `C²`
@@ -47,9 +47,10 @@ Section 4 (`application_wolbachia.tex`) of `arXiv:2601.08630`:
 
 ## Source correspondence
 
-* `application_wolbachia.tex`: parameter assumptions and
-  `\eqref{condition_sh}`, `(H7)` (`hyp_Kreg`), model formulas `\eqref{deffetg}`, mean
-  nonlinearity `f_m` and threshold `\bar{\theta}`, and cosine carrying capacity.
+* `application_wolbachia.tex`: parameter assumptions and CI threshold
+  (`application_wolbachia.tex:63`), `hyp_Kreg` (`application_wolbachia.tex:46`), model formulas
+  `deffetg` (`application_wolbachia.tex:150`), mean nonlinearity `f_m` and threshold `\bar{\theta}`,
+  and cosine carrying capacity.
 -/
 
 public section
@@ -191,10 +192,10 @@ theorem wolbachiaDenom_apply (params : WolbachiaParams) (p : ℝ) :
     wolbachiaDenom params p = params.b1 * (1 - p) * (1 - params.sh * p) + params.b2 * p := by rfl
 
 theorem wolbachiaDenom_zero (params : WolbachiaParams) : wolbachiaDenom params 0 = params.b1 := by
-  simp
+  rw [wolbachiaDenom_apply params]; ring
 
 theorem wolbachiaDenom_one (params : WolbachiaParams) : wolbachiaDenom params 1 = params.b2 := by
-  simp
+  rw [wolbachiaDenom_apply params]; ring
 
 /-- Positivity of `wolbachiaDenom params p` for all `p ∈ [0, 1]`. -/
 theorem wolbachiaDenom_pos (params : WolbachiaParams) {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) :
@@ -264,11 +265,11 @@ theorem wolbachiaF_apply (params : WolbachiaParams) (K : ℝ → ℝ) (t p : ℝ
 
 theorem wolbachiaF_zero (params : WolbachiaParams) (K : ℝ → ℝ) (t : ℝ) :
     wolbachiaF params K t 0 = 0 := by
-  simp
+  rw [wolbachiaF_apply params]; simp
 
 theorem wolbachiaF_one (params : WolbachiaParams) (K : ℝ → ℝ) (t : ℝ) :
     wolbachiaF params K t 1 = 0 := by
-  simp
+  rw [wolbachiaF_apply params]; simp
 
 /-- Control weight `g(p) = b₁⁰ (1 - p)(1 - s_h p) / wolbachiaDenom params p`. -/
 noncomputable def wolbachiaG (params : WolbachiaParams) (p : ℝ) : ℝ :=
@@ -287,7 +288,7 @@ theorem wolbachiaG_zero (params : WolbachiaParams) : wolbachiaG params 0 = 1 := 
   simp [div_self params.b1_pos.ne']
 
 theorem wolbachiaG_one (params : WolbachiaParams) : wolbachiaG params 1 = 0 := by
-  simp
+  rw [wolbachiaG_apply params]; simp
 
 /-- Mean bistability threshold `θ̄ = (1 / s_h) (1 - (d₁ b₂⁰) / (d₂ b₁⁰))`. -/
 noncomputable def wolbachiaThetaBar (params : WolbachiaParams) : ℝ :=
@@ -376,7 +377,7 @@ theorem HasC2CarryingCapacity.derivWithin_periodic {K : ℝ → ℝ} {T : ℝ}
   obtain ⟨hT, -, hKper, -⟩ := hasCarryingCapacityHyp_iff.mp hKc
   exact derivWithin_Ici_zero_periodic hT (hKcd.differentiableOn (by norm_num)) hKper
 
-/-- `t ↦ derivWithin K (Ici 0) t / K t` is `C¹` on `ℝ₊` under `(H7)`. -/
+/-- `t ↦ derivWithin K (Ici 0) t / K t` is `C¹` on `ℝ₊` under `(H12)` (`hyp_Kreg`). -/
 theorem HasC2CarryingCapacity.contDiffOn_logDeriv {K : ℝ → ℝ} {T : ℝ}
     (hK : HasC2CarryingCapacity K T) :
     ContDiffOn ℝ 1 (fun t ↦ derivWithin K (Ici (0 : ℝ)) t / K t) (Ici (0 : ℝ)) := by
@@ -386,7 +387,7 @@ theorem HasC2CarryingCapacity.contDiffOn_logDeriv {K : ℝ → ℝ} {T : ℝ}
   have hK1 : ContDiffOn ℝ 1 K (Ici (0 : ℝ)) := hKcd.of_le (by norm_num)
   exact hd.div hK1 (fun t ht ↦ (hKc.pos_of_nonneg ht).ne')
 
-/-- Continuity of `wolbachiaAlpha params K` on `ℝ₊` under `(H7)`. -/
+/-- Continuity of `wolbachiaAlpha params K` on `ℝ₊` under `(H12)` (`hyp_Kreg`). -/
 theorem HasC2CarryingCapacity.continuousOn_wolbachiaAlpha (params : WolbachiaParams)
     {K : ℝ → ℝ} {T : ℝ} (hK : HasC2CarryingCapacity K T) :
     ContinuousOn (wolbachiaAlpha params K) (Ici (0 : ℝ)) := by
@@ -397,7 +398,7 @@ theorem HasC2CarryingCapacity.continuousOn_wolbachiaAlpha (params : WolbachiaPar
   rw [heq]
   exact continuousOn_const.mul (continuousOn_const.add (hcd.mul continuousOn_const))
 
-/-- Continuity of `wolbachiaBeta params K` on `ℝ₊` under `(H7)`. -/
+/-- Continuity of `wolbachiaBeta params K` on `ℝ₊` under `(H12)` (`hyp_Kreg`). -/
 theorem HasC2CarryingCapacity.continuousOn_wolbachiaBeta (params : WolbachiaParams)
     {K : ℝ → ℝ} {T : ℝ} (hK : HasC2CarryingCapacity K T) :
     ContinuousOn (wolbachiaBeta params K) (Ici (0 : ℝ)) := by
@@ -779,7 +780,7 @@ theorem hasNegBoundaryMeanDeriv_wolbachiaF (params : WolbachiaParams) {K : ℝ �
     rw [mul_div_right_comm] at h
     linarith
 
-/-- Standing ODE hypotheses `(H1')` + `(H2)`–`(H4)` for `wolbachiaF params K` under `(H7)`. -/
+/-- Standing ODE hypotheses `(H1')` + `(H2)`–`(H4)` for `wolbachiaF params K` under `(H12)`. -/
 theorem hasBistableODEHyps_wolbachiaF (params : WolbachiaParams) {K : ℝ → ℝ} {T : ℝ}
     (hK : HasC2CarryingCapacity K T) :
     HasBistableODEHyps (wolbachiaF params K) T :=
@@ -1055,7 +1056,7 @@ private lemma contDiff_counterexample : ContDiff ℝ 2 counterexampleCarryingCap
   rw [heq]
   exact contDiff_const.add (contDiff_sq_mul_abs.comp hsin)
 
-/-- `counterexampleCarryingCapacity` satisfies `(H7)` with period `T = 2`. -/
+/-- `counterexampleCarryingCapacity` satisfies `(H12)` (`hyp_Kreg`) with period `T = 2`. -/
 theorem counterexampleCarryingCapacity_hasC2 :
     HasC2CarryingCapacity counterexampleCarryingCapacity 2 := by
   have hpos : ∀ t : ℝ, 0 < counterexampleCarryingCapacity t := by
@@ -1252,8 +1253,8 @@ theorem counterexampleCarryingCapacity_not_jointC2 (params : WolbachiaParams) :
     exact (hcd1.differentiableAt (by norm_num)).congr_of_eventuallyEq hderiv_eq
   exact not_differentiableAt_deriv2_counterexample hdiff2
 
-/-- Refutation of `application_wolbachia.tex:161, 249`: `(H7)` and `WolbachiaParams` do not imply
-joint `C²` regularity `(H1)`. -/
+/-- Refutation of `application_wolbachia.tex:161, 249`: `(H12)` (`hyp_Kreg`) and `WolbachiaParams`
+do not imply joint `C²` regularity `(H1)`. -/
 theorem exists_hasC2CarryingCapacity_not_jointC2 :
     ∃ (params : WolbachiaParams) (K : ℝ → ℝ) (T : ℝ),
       HasC2CarryingCapacity K T ∧ ¬ HasJointC2Regularity (wolbachiaF params K) :=
@@ -1305,7 +1306,7 @@ theorem cosineCarryingCapacity_periodic {K0 A T : ℝ} (hT : T ≠ 0) (t : ℝ) 
     field_simp
   rw [heq, Real.cos_add_two_pi]
 
-/-- Verification of `(H7)` (`HasC2CarryingCapacity`) for `cosineCarryingCapacity K0 A T`. -/
+/-- Verification of `(H12)` (`HasC2CarryingCapacity`) for `cosineCarryingCapacity K0 A T`. -/
 theorem cosineCarryingCapacity_hasC2CarryingCapacity {K0 A T : ℝ}
     (hT : 0 < T) (hA : 0 < A) (hAK : A < K0) :
     HasC2CarryingCapacity (cosineCarryingCapacity K0 A T) T := by

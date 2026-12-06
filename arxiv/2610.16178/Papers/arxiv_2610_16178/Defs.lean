@@ -69,34 +69,34 @@ ascending chain condition and maximal-element property on ideals contained in $Z
   `RingEquiv.isNilStarNoetherian_iff`, `Ring.nilradical_subset_zeroDivisors`,
   `Ring.IsZNoetherian.of_isNoetherianRing`, `Ring.IsZNoetherian.isNilStarNoetherian`,
   `Ring.IsZNoetherian.of_isDomain`.
-* `\label{z1}` (`Z-Noetherian_Ring.tex`, lines 68–70): `Ring.IsZNoetherian`,
+* Definition 2.1 (`Z-Noetherian_Ring.tex`, lines 68–70): `Ring.IsZNoetherian`,
   `Ring.isZNoetherian_def`, `Ring.isZNoetherian_iff`, `RingEquiv.isZNoetherian`,
   `RingEquiv.isZNoetherian_iff`, `Ideal.ne_top_of_subset_zeroDivisors`,
   `Ring.nontrivial_of_ideal_subset_zeroDivisors`, `Ring.pow_mem_zeroDivisors_iff`,
   `Ring.isNoetherianRing_of_isZNoetherian_of_exists_ne_zero_mem_zeroDivisors`,
   `Ring.isZNoetherian_iff_isNoetherianRing_or_isDomain`.
-* Section 2 Remark (`Z-Noetherian_Ring.tex`, lines 78–80):
+* Remark 2.2 (`Z-Noetherian_Ring.tex`, lines 78–80):
   `Ring.isZNoetherian_iff_isNilStarNoetherian_of_zeroDivisors_eq_nilradical`.
-* Section 2 Proposition (`Z-Noetherian_Ring.tex`, lines 85–96):
+* Proposition 2.4 (`Z-Noetherian_Ring.tex`, lines 85–96):
   `Ring.IsZNoetherian.quotient_of_isNil`, `Ring.IsZNoetherian.quotient_of_le_nilradical`.
-* `\label{n}` (`Z-Noetherian_Ring.tex`, lines 99–108):
+* Proposition 2.5 (`Z-Noetherian_Ring.tex`, lines 99–108):
   `Ideal.annihilator_ne_bot_of_subset_zeroDivisors`,
   `Ideal.bot_colon_ne_bot_of_subset_zeroDivisors`.
-* `\label{j1}` (`Z-Noetherian_Ring.tex`, lines 117–142):
+* Theorem 2.6 (`Z-Noetherian_Ring.tex`, lines 117–142):
   `Ring.isZNoetherian_iff_wellFoundedGT`, `Ring.isZNoetherian_iff_monotone_stabilizes`,
   `Ring.isZNoetherian_iff_set_has_maximal`, `Ring.isZNoetherian_tfae`.
 
 ## Formalization notes
 
-* Proof-step note on the nil-quotient proposition (`arXiv:2610.16178v1`, lines 90–93): the
-  statement holds unconditionally (`Ring.IsZNoetherian.quotient_of_isNil`), whereas the intermediate
-  claim that $b \notin I \implies b^n \neq 0$ and $\varphi^{-1}(J) \subseteq Z(R)$ need not hold
-  when $I \subsetneq \mathrm{Nil}(R)$ (counterexample on $(\mathbb{Z}/4\mathbb{Z})[X]$ in
-  `Ring.quotient_nil_preimage_not_subset_zeroDivisors_witness`; see
+* Proof-step note on Proposition 2.4 (`Z-Noetherian_Ring.tex`, lines 90–93, `arXiv:2610.16178v1`):
+  the statement holds unconditionally (`Ring.IsZNoetherian.quotient_of_isNil`), whereas the
+  intermediate claim that $b \notin I \implies b^n \neq 0$ and $\varphi^{-1}(J) \subseteq Z(R)$
+  need not hold when $I \subsetneq \mathrm{Nil}(R)$ (counterexample on $(\mathbb{Z}/4\mathbb{Z})[X]$
+  in `Ring.quotient_nil_preimage_not_subset_zeroDivisors_witness`; see
   `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.«arxiv_2610_16178»
 
@@ -111,7 +111,7 @@ class IsZNoetherian (R : Type*) [CommSemiring R] : Prop where
   fg_of_subset_zeroDivisors : ∀ ⦃I : Ideal R⦄, (I : Set R) ⊆ Ring.zeroDivisors R → I.FG
 
 /-- Unfolding equivalence characterizing `Ring.IsZNoetherian R`. -/
-@[simp, grind =]
+@[grind =]
 theorem isZNoetherian_iff {R : Type*} [CommSemiring R] :
     Ring.IsZNoetherian R ↔ ∀ I : Ideal R, (I : Set R) ⊆ Ring.zeroDivisors R → I.FG :=
   ⟨fun h _ hI ↦ h.fg_of_subset_zeroDivisors hI, fun h ↦ ⟨fun _ hI ↦ h _ hI⟩⟩
@@ -128,7 +128,7 @@ class IsNilStarNoetherian (R : Type*) [CommSemiring R] : Prop where
   fg_of_isNil : ∀ ⦃I : Ideal R⦄, (∀ x ∈ I, IsNilpotent x) → I.FG
 
 /-- Unfolding equivalence characterizing `Ring.IsNilStarNoetherian R`. -/
-@[simp, grind =]
+@[grind =]
 theorem isNilStarNoetherian_iff {R : Type*} [CommSemiring R] :
     Ring.IsNilStarNoetherian R ↔ ∀ I : Ideal R, (∀ x ∈ I, IsNilpotent x) → I.FG :=
   ⟨fun h _ hI ↦ h.fg_of_isNil hI, fun h ↦ ⟨fun _ hI ↦ h _ hI⟩⟩

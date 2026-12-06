@@ -39,12 +39,11 @@ Borg, Sciriha, and Sherman (`arXiv:2605.03645v1`).
 
 ## Source correspondence
 
-* Section 2.1, Theorem 2.6 (`\label{Theo:chznNSG0}`,
-  `SpectralTechnqsNSGVertxLab.tex`, lines 301–311): `tfae_threshold_ferrers_spectrum`,
-  `hasThresholdDurfeeCond_of_hasConjugateLaplacianSpectrum`,
+* Section 2.1, Theorem 2.6 (`SpectralTechnqsNSGVertxLab.tex`, lines 301–311):
+  `tfae_threshold_ferrers_spectrum`, `hasThresholdDurfeeCond_of_hasConjugateLaplacianSpectrum`,
   `isThresholdGraph_iff_hasThresholdDurfeeCond`, `isThresholdGraph_iff_hasThresholdFYDShape`,
   `isThresholdGraph_iff_hasConjugateLaplacianSpectrum`
-* Section 2.1, Figure 3(b) (`\label{fig:fydshape}`, lines 285–300): `c2345Graph`,
+* Section 2.1, Figure 3(b) (`SpectralTechnqsNSGVertxLab.tex`, lines 285–300): `c2345Graph`,
   `degreeDiagram_c2345Graph`, `durfee_degreeDiagram_c2345Graph`,
   `c2345Graph_threshold_and_spectrum_witness`
 
@@ -53,7 +52,7 @@ Borg, Sciriha, and Sherman (`arXiv:2605.03645v1`).
 * None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -450,6 +449,7 @@ theorem hasThresholdFYDShape_iff_hasConjugateLaplacianSpectrum
   (tfae_threshold_ferrers_spectrum G).out 2 4
 
 /-- Bag sizes `(2, 3, 4, 5)` for the 14-vertex threshold graph $C(2, 3, 4, 5)$. -/
+@[nolint defsWithUnderscore]
 abbrev c2345Size : Fin 4 → ℕ | 0 => 2 | 1 => 3 | 2 => 4 | 3 => 5
 
 /-- Definitional expansion of `c2345Size`. -/
@@ -457,6 +457,7 @@ theorem c2345Size_def : c2345Size = ![2, 3, 4, 5] := by ext i; fin_cases i <;> r
 
 /-- The 14-vertex connected threshold graph $C(2, 3, 4, 5)$ with alternating creation bags of
 sizes `2` (coclique), `3` (clique), `4` (coclique), and `5` (clique). -/
+@[expose, nolint defsWithUnderscore]
 def c2345Graph : SimpleGraph (Σ i : Fin 4, Fin (c2345Size i)) :=
   SimpleGraph.thresholdBagGraph false c2345Size
 
@@ -464,6 +465,7 @@ def c2345Graph : SimpleGraph (Σ i : Fin 4, Fin (c2345Size i)) :=
 theorem c2345Graph_def : c2345Graph = SimpleGraph.thresholdBagGraph false c2345Size := rfl
 
 /-- Decidable adjacency instance for `c2345Graph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelC2345GraphAdj : DecidableRel c2345Graph.Adj :=
   inferInstanceAs (DecidableRel (SimpleGraph.thresholdBagGraph false c2345Size).Adj)
 

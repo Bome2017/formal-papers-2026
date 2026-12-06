@@ -399,8 +399,9 @@ def GameStructure.IsLegalProfile {S Act : Type*} (GS : GameStructure S Act)
 /-- Semantic characterization of `IsLegalProfile`. -/
 theorem GameStructure.isLegalProfile_iff {S Act : Type*} (GS : GameStructure S Act)
     (s : S) (α : Agent → Act) :
-    GS.IsLegalProfile s α ↔ ∀ a : Agent, α a ∈ GS.act a s :=
-  Iff.rfl
+    GS.IsLegalProfile s α ↔ ∀ a : Agent, α a ∈ GS.act a s := by
+  cases GS
+  exact Iff.rfl
 
 /-- State `s` admits at least one legal action profile. -/
 def GameStructure.HasLegalMove {S Act : Type*} (GS : GameStructure S Act) (s : S) : Prop :=
@@ -408,8 +409,9 @@ def GameStructure.HasLegalMove {S Act : Type*} (GS : GameStructure S Act) (s : S
 
 /-- Semantic characterization of `HasLegalMove`. -/
 theorem GameStructure.hasLegalMove_iff {S Act : Type*} (GS : GameStructure S Act) (s : S) :
-    GS.HasLegalMove s ↔ ∃ α : Agent → Act, GS.IsLegalProfile s α :=
-  Iff.rfl
+    GS.HasLegalMove s ↔ ∃ α : Agent → Act, GS.IsLegalProfile s α := by
+  cases GS
+  exact Iff.rfl
 
 /-- Build an action profile from runner and demon actions. -/
 def mkProfile {Act : Type*} (a_r a_d : Act) : Agent → Act
@@ -435,6 +437,7 @@ def GameStructure.toLTS {S Act : Type*} (GS : GameStructure S Act) :
 theorem GameStructure.toLTS_tr_iff {S Act : Type*} (GS : GameStructure S Act)
     (s : S) (α : Agent → Act) (s' : S) :
     GS.toLTS.Tr s α s' ↔ GS.IsLegalProfile s α ∧ GS.step s α = s' := by
+  cases GS
   rw [GameStructure.toLTS]
 
 /-- The labeled transition system induced by a `GameStructure` is deterministic. -/
@@ -456,8 +459,9 @@ theorem GameStructure.isPlay_iff {S Act : Type*} (GS : GameStructure S Act) (seq
     GS.IsPlay seq ↔
       (∀ i s s', seq.get? i = some s → seq.get? (i + 1) = some s' →
         ∃ α, GS.IsLegalProfile s α ∧ GS.step s α = s') ∧
-      (∀ i s, seq.get? i = some s → seq.get? (i + 1) = none → ¬ GS.HasLegalMove s) :=
-  Iff.rfl
+      (∀ i s, seq.get? i = some s → seq.get? (i + 1) = none → ¬ GS.HasLegalMove s) := by
+  cases GS
+  exact Iff.rfl
 
 /-- The set `Plays(S)` of all maximal plays of a game structure. -/
 def GameStructure.Plays {S Act : Type*} (GS : GameStructure S Act) : Set (StateSeq S) :=
@@ -466,8 +470,9 @@ def GameStructure.Plays {S Act : Type*} (GS : GameStructure S Act) : Set (StateS
 /-- Membership in `GS.Plays`. -/
 @[simp]
 theorem GameStructure.mem_plays {S Act : Type*} (GS : GameStructure S Act) (seq : StateSeq S) :
-    seq ∈ GS.Plays ↔ GS.IsPlay seq :=
-  Iff.rfl
+    seq ∈ GS.Plays ↔ GS.IsPlay seq := by
+  cases GS
+  exact Iff.rfl
 
 /-- The set `Plays(S, s)` of all maximal plays starting at state `s`. -/
 def GameStructure.PlaysFrom {S Act : Type*} (GS : GameStructure S Act) (s : S) :
@@ -477,8 +482,9 @@ def GameStructure.PlaysFrom {S Act : Type*} (GS : GameStructure S Act) (s : S) :
 /-- Membership in `GS.PlaysFrom s`. -/
 theorem GameStructure.mem_playsFrom_iff {S Act : Type*} (GS : GameStructure S Act)
     (s : S) (seq : StateSeq S) :
-    seq ∈ GS.PlaysFrom s ↔ GS.IsPlay seq ∧ seq.head = s :=
-  Iff.rfl
+    seq ∈ GS.PlaysFrom s ↔ GS.IsPlay seq ∧ seq.head = s := by
+  cases GS
+  exact Iff.rfl
 
 /-- Every state in a game structure admits at least one maximal play. -/
 theorem GameStructure.exists_playFrom {S Act : Type*} (GS : GameStructure S Act) (s : S) :
@@ -516,6 +522,7 @@ def tbStruct {V : Type*} (G : Digraph V) : GameStructure (TBState G) (ActSkip V)
 theorem tbStruct_act_runner_runner_iff {V : Type*} (G : Digraph V) (s : GameState G)
     (x : ActSkip V) :
     x ∈ (tbStruct G).act .runner ⟨s, .runner⟩ ↔ ∃ e ∈ outEdges s.edges s.pos, x = .edge e := by
+  cases s
   rw [tbStruct]
   rfl
 
@@ -524,6 +531,7 @@ theorem tbStruct_act_runner_runner_iff {V : Type*} (G : Digraph V) (s : GameStat
 theorem tbStruct_act_demon_runner_iff {V : Type*} (G : Digraph V) (s : GameState G)
     (x : ActSkip V) :
     x ∈ (tbStruct G).act .demon ⟨s, .runner⟩ ↔ x = .skip := by
+  cases s
   rw [tbStruct]
   rfl
 
@@ -532,6 +540,7 @@ theorem tbStruct_act_demon_runner_iff {V : Type*} (G : Digraph V) (s : GameState
 theorem tbStruct_act_runner_demon_iff {V : Type*} (G : Digraph V) (s : GameState G)
     (x : ActSkip V) :
     x ∈ (tbStruct G).act .runner ⟨s, .demon⟩ ↔ x = .skip := by
+  cases s
   rw [tbStruct]
   rfl
 
@@ -539,6 +548,7 @@ theorem tbStruct_act_runner_demon_iff {V : Type*} (G : Digraph V) (s : GameState
 theorem tbStruct_act_demon_demon_iff {V : Type*} (G : Digraph V) (s : GameState G)
     (x : ActSkip V) :
     x ∈ (tbStruct G).act .demon ⟨s, .demon⟩ ↔ ∃ e ∈ s.edges, x = .edge e := by
+  cases s
   rw [tbStruct]
   rfl
 
@@ -575,6 +585,7 @@ theorem tbStruct_isLegalProfile_demon_iff {V : Type*} (G : Digraph V)
 theorem tbStruct_step_runner_edge {V : Type*} (G : Digraph V) (s : GameState G)
     (α : Agent → ActSkip V) {e : V × V} (h : α .runner = .edge e) :
     (tbStruct G).step ⟨s, .runner⟩ α = ⟨s.moveTo e.2, .demon⟩ := by
+  cases s
   rw [tbStruct]
   dsimp only
   rw [h]
@@ -584,6 +595,7 @@ theorem tbStruct_step_runner_edge {V : Type*} (G : Digraph V) (s : GameState G)
 theorem tbStruct_step_demon_edge {V : Type*} (G : Digraph V) (s : GameState G)
     (α : Agent → ActSkip V) {e : V × V} (h : α .demon = .edge e) :
     (tbStruct G).step ⟨s, .demon⟩ α = ⟨s.deleteEdge e, .runner⟩ := by
+  cases s
   rw [tbStruct]
   dsimp only
   rw [h]
@@ -628,12 +640,14 @@ noncomputable def conStruct {V : Type*} (G : Digraph V) : GameStructure (GameSta
 @[simp]
 theorem conStruct_act_runner {V : Type*} (G : Digraph V) (s : GameState G) :
     (conStruct G).act .runner s = outEdges s.edges s.pos := by
+  cases s
   rw [conStruct]
 
 /-- Demon actions in `conStruct G`. -/
 @[simp]
 theorem conStruct_act_demon {V : Type*} (G : Digraph V) (s : GameState G) :
     (conStruct G).act .demon s = s.edges := by
+  cases s
   rw [conStruct]
 
 /-- Legal action profiles in `conStruct G`. -/
@@ -655,6 +669,7 @@ theorem conStruct_isLegalProfile_iff {V : Type*} (G : Digraph V)
 theorem conStruct_step_eq {V : Type*} (G : Digraph V) (s : GameState G)
     (α : Agent → V × V) (heq : α .runner = α .demon) :
     (conStruct G).step s α = s := by
+  cases s
   rw [conStruct]
   dsimp only
   simp only [heq, ↓reduceIte]
@@ -663,6 +678,7 @@ theorem conStruct_step_eq {V : Type*} (G : Digraph V) (s : GameState G)
 theorem conStruct_step_ne {V : Type*} (G : Digraph V) (s : GameState G)
     (α : Agent → V × V) (hne : α .runner ≠ α .demon) :
     (conStruct G).step s α = (s.deleteEdge (α .demon)).moveTo (α .runner).2 := by
+  cases s
   rw [conStruct]
   dsimp only
   simp only [hne, ↓reduceIte]
@@ -697,6 +713,7 @@ noncomputable def genStruct {V : Type*} (G : Digraph V) :
 /-- The `(skip, skip)` profile is always legal in `genStruct G` and fixes the state. -/
 theorem genStruct_skip_legal {V : Type*} (G : Digraph V) (s : GameState G) :
     (genStruct G).IsLegalProfile s (mkProfile .skip .skip) := by
+  cases s
   rw [GameStructure.isLegalProfile_iff]
   intro a
   cases a <;> exact Or.inl rfl
@@ -705,6 +722,7 @@ theorem genStruct_skip_legal {V : Type*} (G : Digraph V) (s : GameState G) :
 @[simp]
 theorem genStruct_step_skip_skip {V : Type*} (G : Digraph V) (s : GameState G) :
     (genStruct G).step s (mkProfile .skip .skip) = s := by
+  cases s
   rw [genStruct]
   rfl
 
@@ -1269,6 +1287,7 @@ def tbReachLabel {V : Type*} {G : Digraph V} (v_g : V) (t : TBState G) : Set (St
 @[simp]
 theorem mem_structLabel_hasEdge {V : Type*} {G : Digraph V} (s : GameState G) (e : V × V) :
     StructAtom.hasEdge e ∈ structLabel s ↔ e ∈ s.edges := by
+  cases s
   rw [structLabel]
   rfl
 
@@ -1276,6 +1295,7 @@ theorem mem_structLabel_hasEdge {V : Type*} {G : Digraph V} (s : GameState G) (e
 @[simp]
 theorem mem_reachLabel_goal {V : Type*} {G : Digraph V} (v_g : V) (s : GameState G) :
     StructAtom.goal ∈ reachLabel v_g s ↔ s.pos = v_g := by
+  cases s
   rw [reachLabel]
   rfl
 
@@ -1283,6 +1303,7 @@ theorem mem_reachLabel_goal {V : Type*} {G : Digraph V} (v_g : V) (s : GameState
 @[simp]
 theorem mem_tbReachLabel_goal {V : Type*} {G : Digraph V} (v_g : V) (t : TBState G) :
     StructAtom.goal ∈ tbReachLabel v_g t ↔ t.state.pos = v_g := by
+  cases t
   rw [tbReachLabel, mem_reachLabel_goal]
 
 /-- Turn parity along any play in `tbStruct G` starting at a runner-turn state. -/

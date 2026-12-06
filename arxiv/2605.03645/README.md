@@ -33,9 +33,11 @@ proof of the intended theorem under the corrected hypothesis.
     in [`NestedBlockCharacterizations.lean`](Papers/arxiv_2605_03645/NestedBlockCharacterizations.lean) verify all literal
     hypotheses on a connected 12-vertex non-threshold graph with 5 distinct degrees
     (`{2, 5, 7, 9, 11}`) and an induced $P_4$.
-  - `IsRepairedNestedPartition` and `repaired_theoNested_iff` in
+  - `IsRepairedNestedPartition`, `card_range_degree_of_isRepairedNestedPartition`, and
+    `repaired_theoNested_iff` in
     [`NestedBlockCharacterizations.lean`](Papers/arxiv_2605_03645/NestedBlockCharacterizations.lean) prove the equivalence
-    for arbitrary cell-type parity (`firstClique : Bool`) once intra-cell twin homogeneity is
+    (including cross-cell degree distinctness `G.degree u = G.degree v ↔ π u = π v`) for
+    arbitrary cell-type parity (`firstClique : Bool`) once intra-cell twin homogeneity is
     included.
 
 ### 2. Off-Diagonal Block Convention in BCS Adjacency Matrices (Theorem 2.5)
@@ -82,8 +84,9 @@ proof of the intended theorem under the corrected hypothesis.
     [`ThresholdLaplacianAlgebra.lean`](Papers/arxiv_2605_03645/ThresholdLaplacianAlgebra.lean) proves on `Fin 3` that
     `thresholdSeqGraph ![false, true, false]` and its image under `Equiv.swap 1 2` are both
     threshold graphs whose Laplacian matrices do not commute.
-  - `commute_lapMatrix_thresholdSeqGraph`, `finrank_thresholdLaplacianSpan`,
-    `mul_mem_thresholdLaplacianSpan`, `thresholdLaplacianNonUnitalSubalgebra`,
+  - `commute_lapMatrix_thresholdSeqGraph`, `thresholdLaplacianSpan_eq_span_bcs`,
+    `finrank_thresholdLaplacianSpan`, `mul_mem_thresholdLaplacianSpan`,
+    `thresholdLaplacianNonUnitalSubalgebra`, `one_notMem_thresholdLaplacianNonUnitalSubalgebra`,
     `finrank_thresholdLaplacianNonUnitalSubalgebra`,
     `commute_of_mem_thresholdLaplacianNonUnitalSubalgebra`, `thresholdLaplacianAlgebra`, and
     `commute_of_mem_thresholdLaplacianAlgebra` in
@@ -102,11 +105,10 @@ proof of the intended theorem under the corrected hypothesis.
 - **Disclaimer of Warranties**: The original work and this adaptation are provided without
   warranties of any kind, as set forth in Section 5 of CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/legalcode#s5).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2605_03645.lean`,
-  `Papers/arxiv_2605_03645/*.lean`, `Papers/arxiv_2605_03645/README.md`, and
-  `## Formalization Notes`) is an AI-generated adaptation translating the mathematical
-  statements and proofs of the preprint into Lean 4. No endorsement by or affiliation with the
-  original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2605_03645/*.lean`,
+  `README.md`, and `## Formalization Notes`) is an AI-generated adaptation translating the
+  mathematical statements and proofs of the preprint into Lean 4. No endorsement by or affiliation
+  with the original authors or copyright holders is implied.
 
 ## Overview & Module Structure
 
@@ -117,7 +119,7 @@ All declarations live inside `namespace Papers.arxiv_2605_03645` and are stated 
 |:--- |:--- |
 | [`Papers/arxiv_2605_03645/CreativeSequences.lean`](Papers/arxiv_2605_03645/CreativeSequences.lean) | Binary creative sequences (`IsBinaryCreativeSeq`, `thresholdSeqGraph_eq_iff_of_bcs`), compact creative sequences (`CompactCreativeSeq`), and equitable cell partitions (`isEquitablePartition_toGraphWith`). |
 | [`Papers/arxiv_2605_03645/AntiregularGraphs.lean`](Papers/arxiv_2605_03645/AntiregularGraphs.lean) | Connected antiregular threshold graphs `C(2, 1, ..., 1)` (`antiregularCCS`, `antiregularGraph`, `antiregularBCS`), distinct degree count (`card_range_degree_antiregularGraph`), and even-order monotonic degree sequences (`antiregularGraph_even_sorted_degrees`). |
-| [`Papers/arxiv_2605_03645/NestedBlockCharacterizations.lean`](Papers/arxiv_2605_03645/NestedBlockCharacterizations.lean) | Nested neighborhood partition characterization (`IsRepairedNestedPartition`, `repaired_theoNested_iff`) and off-diagonal block adjacency matrix characterization (`HasThresholdBlockAdj`, `isThresholdGraph_iff_hasThresholdBlockAdj`). |
+| [`Papers/arxiv_2605_03645/NestedBlockCharacterizations.lean`](Papers/arxiv_2605_03645/NestedBlockCharacterizations.lean) | Nested neighborhood partition characterization (`IsRepairedNestedPartition`, `card_range_degree_of_isRepairedNestedPartition`, `repaired_theoNested_iff`) and off-diagonal block adjacency matrix characterization (`HasThresholdBlockAdj`, `isThresholdGraph_iff_hasThresholdBlockAdj`). |
 | [`Papers/arxiv_2605_03645/FerrersDiagrams.lean`](Papers/arxiv_2605_03645/FerrersDiagrams.lean) | Degree-sequence Ferrers–Young diagrams (`degreeDiagram`), Durfee-square condition (`HasThresholdDurfeeCond`), and threshold diagram shape (`HasThresholdFYDShape`, `hasThresholdDurfeeCond_iff_hasThresholdFYDShape`). |
 | [`Papers/arxiv_2605_03645/ConjugateSpectrum.lean`](Papers/arxiv_2605_03645/ConjugateSpectrum.lean) | Laplacian spectrum of threshold graphs equals `0` together with the conjugate degree sequence (`HasConjugateLaplacianSpectrum`, `hasConjugateLaplacianSpectrum_of_isThresholdGraph`). |
 | [`Papers/arxiv_2605_03645/FerrersSpectrumTFAE.lean`](Papers/arxiv_2605_03645/FerrersSpectrumTFAE.lean) | Five-way equivalence (`tfae_threshold_ferrers_spectrum`) between the Durfee-square condition, the Ferrers–Young diagram shape, `{P₄, C₄, 2K₂}`-freeness, the conjugate Laplacian spectrum, and threshold graphs, plus the `C(2,3,4,5)` witness. |
@@ -130,7 +132,7 @@ All declarations live inside `namespace Papers.arxiv_2605_03645` and are stated 
 |:--- |:--- |
 | Section 2.1, Definitions 2.1–2.2 (BCS & CCS definitions, equitable partition) | `IsBinaryCreativeSeq`, `thresholdSeqGraph_eq_iff_of_bcs`, `IsThresholdGraph.exists_iso_bcs`, `CompactCreativeSeq`, `CompactCreativeSeq.isEquitablePartition_toGraphWith` |
 | Section 2.1, Definition 2.3 (Connected antiregular threshold graph) | `antiregularCCS`, `antiregularGraph`, `connected_antiregularGraph`, `isThresholdGraph_antiregularGraph`, `card_range_degree_antiregularGraph`, `antiregularGraph_even_sorted_degrees` |
-| Theorem 2.4 | `IsRepairedNestedPartition`, `repaired_theoNested_iff`, `nestedCounterexampleGraph`, `not_isThresholdGraph_nestedCounterexampleGraph` (see `## Formalization Notes`) |
+| Theorem 2.4 | `IsRepairedNestedPartition`, `card_range_degree_of_isRepairedNestedPartition`, `repaired_theoNested_iff`, `nestedCounterexampleGraph`, `not_isThresholdGraph_nestedCounterexampleGraph` (see `## Formalization Notes`) |
 | Theorem 2.5 (and subsequent block-matrix display) | `HasThresholdBlockAdj`, `isThresholdGraph_iff_hasThresholdBlockAdj`, `c212Graph`, `not_hasPaperLiteralBlockAdj_c212Graph`, `blockAdjCounterexample`, `not_isThresholdGraph_blockAdjCounterexample` (see `## Formalization Notes`) |
 | Theorem 2.6 | `hasThresholdDurfeeCond_iff_hasThresholdFYDShape`, `hasConjugateLaplacianSpectrum_of_isThresholdGraph`, `tfae_threshold_ferrers_spectrum`, `c2345Graph_threshold_and_spectrum_witness` |
 | Lemma 3.1 | `laplacianSpectrumMultiset_antiregularGraph` |

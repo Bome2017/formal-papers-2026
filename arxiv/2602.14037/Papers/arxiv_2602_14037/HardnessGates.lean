@@ -22,6 +22,7 @@ import CslibFrontier.Logics.RealArithmetic.FormulaWordValidation
 import CslibFrontier.Logics.RealArithmetic.TermTokenDecoding
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Ring
 
 /-!
@@ -860,5 +861,9 @@ theorem etrWordToRawCircuit_eq (word : List Bool) :
       let gates₂ := gates₁ ++ [.const 0]
       let final := allZeros.foldl sumOfSquaresStep (initIdx, gates₂)
       (st.2.2.2, final.2, final.1) := rfl
+
+attribute [nolint defsWithUnderscore]
+  encArithGateUnary compileTermTokenStep compileTermTokens FormulaCompileState eqZeroGateBlock
+  ltZeroGateBlock compileFormulaTokenStep sumOfSquaresStep etrWordToRawCircuit
 
 end Papers.arxiv_2602_14037

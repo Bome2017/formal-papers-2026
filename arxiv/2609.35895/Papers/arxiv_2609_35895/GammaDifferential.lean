@@ -23,7 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
 # Scalar Second-Order Nonlinear Differential Equation for `\gamma_n` (Appendix A)
 
-Formalization of Appendix A (`\label{app:gamma-ode}`) of Hounkonnou (`arXiv:2609.35895v1`):
+Formalization of Appendix A of Hounkonnou (`arXiv:2609.35895v1`):
 the general-`\alpha` Charlier weight `w(k) = \eta^k / ((\alpha + 1)_k k!)`, its `\alpha = 0`
 specialization to `\rho_\mu`, the Euler operator `\vartheta_\eta = \eta \, d/d\eta`, elimination
 of `\beta_n` in terms of `A_n = \vartheta_\eta \gamma_n / \gamma_n + n \eta / \gamma_n`, the
@@ -52,20 +52,20 @@ general-`\alpha` and `\alpha = 0, \eta = \mu` scalar second-order nonlinear ODEs
 
 `Arxiv_Hounkonnou1_Sept_27_2026_submitted.tex`
 (`arXiv:2609.35895v1`):
-`\label{app:gamma-ode}`, `\label{eq:app-generalized-charlier-weight}`,
-`\label{eq:app-nu-one-specialization}`, `\label{eq:app-euler-operator}`,
-`\label{eq:app-beta-first-order-system}`, `\label{eq:app-gamma-first-order-system}`,
-`\label{eq:app-beta-from-gamma}`, `\label{eq:app-An-definition}`, `\label{eq:app-beta-An}`,
-`\label{eq:app-gamma-second-order-general}`, `\label{eq:app-gamma-second-order-specialized}`,
-`\label{eq:app-beta-from-gamma-specialized}`, `\label{eq:app-expanded-euler-term}`.
+Appendix A, Eq. (103),
+Eq. (104), Eq. (105),
+Eq. (107), Eq. (108),
+Eq. (109), Eq. (110), Eq. (111),
+Eq. (112), Eq. (115),
+Eq. (116), Eq. (119).
 
 ## Formalization notes
 
-1. In `\eqref{eq:app-beta-first-order-system}`, a factor `\eta` is omitted in front of
+1. In Eq. (107), a factor `\eta` is omitted in front of
    `(\alpha - n) n + (2 n - \alpha - \beta_n) \beta_n - \gamma_n`; see
    `app_beta_first_order_unscaled_counterexample` and `app_beta_first_order_specialized`.
-2. In `\eqref{eq:app-gamma-second-order-general}` and
-   `\eqref{eq:app-gamma-second-order-specialized}`,
+2. In Eq. (112) and
+   Eq. (115),
    a factor `1 / 2` is omitted in front of `(n - \alpha - 1)(3 n - \alpha + 1)`; see
    `app_gamma_second_order_unhalved_counterexample` and `app_gamma_second_order_specialized`.
 -/
@@ -82,7 +82,7 @@ namespace Papers.arxiv_2609_35895
 /-! ### Scalar nonlinear differential equation for `\gamma_n` (Appendix A) -/
 
 /-- General-`\alpha` Charlier weight `w(k) = \eta^k / ((\alpha + 1)_k k!)`
-(`\label{eq:app-generalized-charlier-weight}`). -/
+(Eq. (103)). -/
 @[expose] def generalizedCharlierWeightParam (α η : ℝ) (k : ℕ) : ℝ :=
   η ^ k / ((ascPochhammer ℝ k).eval (α + 1) * (k ! : ℝ))
 
@@ -92,14 +92,14 @@ theorem generalizedCharlierWeightParam_def (α η : ℝ) (k : ℕ) :
   rfl
 
 /-- Specialization `\alpha = 0, \eta = \mu` recovers `\rho_\mu(k) = \mu^k / (k!)^2`
-(`\label{eq:app-nu-one-specialization}`). -/
+(Eq. (104)). -/
 theorem generalizedCharlierWeightParam_zero_eq (μ : ℝ) (k : ℕ) :
     generalizedCharlierWeightParam 0 μ k = genCharlierWeight μ k := by
   rw [generalizedCharlierWeightParam_def, zero_add, ← twoParamCharlierWeight_def,
     twoParamCharlierWeight_one]
 
 /-- Euler differential operator `\vartheta_\eta f(\eta) = \eta \frac{d}{d\eta} f(\eta)`
-(`\label{eq:app-euler-operator}`). -/
+(Eq. (105)). -/
 @[expose] def eulerOp (f : ℝ → ℝ) (η : ℝ) : ℝ :=
   η * deriv f η
 
@@ -109,7 +109,7 @@ theorem eulerOp_def (f : ℝ → ℝ) (η : ℝ) :
 
 /-- Elimination of `\beta_n` in terms of
 `A_n = \vartheta_\eta \gamma_n / \gamma_n + n \eta / \gamma_n`
-(`\label{eq:app-beta-from-gamma}`, `\label{eq:app-An-definition}`, `\label{eq:app-beta-An}`). -/
+(Eq. (109), Eq. (110), Eq. (111)). -/
 theorem app_beta_from_gamma {η α : ℝ} {n : ℕ} {β γ : ℝ → ℝ}
     (hγ_ne : γ η ≠ 0)
     (hγ_eq : eulerOp γ η = (α - (n : ℝ) + 1 + 2 * β η) * γ η - (n : ℝ) * η) :
@@ -118,7 +118,7 @@ theorem app_beta_from_gamma {η α : ℝ} {n : ℕ} {β γ : ℝ → ℝ}
   linarith
 
 /-- General-`\alpha` scalar second-order nonlinear ODE for `\gamma_n(\eta)`
-(`\label{eq:app-gamma-second-order-general}`, with the exact factor `1 / 2` on the
+(Eq. (112), with the exact factor `1 / 2` on the
 constant term). -/
 theorem app_gamma_second_order_general {η α : ℝ} (hη : η ≠ 0) {n : ℕ} {β γ : ℝ → ℝ}
     (hγ_diff : DifferentiableAt ℝ γ η) (hγ'_diff : DifferentiableAt ℝ (deriv γ) η)
@@ -251,37 +251,27 @@ theorem one_lt_betaCoeff_two_zero : 1 < betaCoeff 2 0 := by
   linarith
 
 /-- Counterexample showing that the literal unscaled equation
-`\eqref{eq:app-beta-first-order-system}` without the factor `\eta` in the numerator is false
+Eq. (107) without the factor `\eta` in the numerator is false
 at `\alpha = 0, \eta = \mu = 2, n = 0`. -/
 theorem app_beta_first_order_unscaled_counterexample :
     eulerOp (fun t ↦ betaCoeff t 0) 2 ≠
       ((2 : ℝ) ^ 2 + (0 - (0 : ℕ)) * (0 : ℕ) +
-        (2 * (0 : ℕ) - 0 - betaCoeff 2 0) * betaCoeff 2 0 - gammaCoeff 2 1) /
-        (2 - gammaCoeff 2 1) - gammaCoeff 2 1 := by
+        (2 * (0 : ℕ) - 0 - betaCoeff 2 0) * betaCoeff 2 0 - gammaCoeff 2 0) /
+        (2 - gammaCoeff 2 0) - gammaCoeff 2 0 := by
   have hμ : (0 : ℝ) < 2 := two_pos
   have heul : eulerOp (fun t ↦ betaCoeff t 0) 2 = gammaCoeff 2 1 := by
     rw [eulerOp_def, toda_beta hμ 0, gammaCoeff_zero, sub_zero]
   have hγ1 : gammaCoeff 2 1 = 2 - (betaCoeff 2 0) ^ 2 := gammaCoeff_one_eq_sub_sq hμ
   have hβ0_gt : 1 < betaCoeff 2 0 := one_lt_betaCoeff_two_zero
-  have hden : 2 - gammaCoeff 2 1 ≠ 0 := by linarith [gammaCoeff_lt_mu hμ le_rfl]
+  rw [heul, hγ1, gammaCoeff_zero]
+  simp only [Nat.cast_zero, sub_zero, zero_sub, mul_zero, add_zero]
   intro h
-  rw [heul, hγ1] at h
-  simp only [Nat.cast_zero, sub_zero, zero_sub, mul_zero, add_zero] at h
-  have hden' : 2 - (2 - betaCoeff 2 0 ^ 2) ≠ 0 := by
-    rw [← hγ1]
-    exact hden
-  have h' : (2 - betaCoeff 2 0 ^ 2) + (2 - betaCoeff 2 0 ^ 2) =
-      (2 ^ 2 + (-betaCoeff 2 0) * betaCoeff 2 0 - (2 - betaCoeff 2 0 ^ 2)) /
-        (2 - (2 - betaCoeff 2 0 ^ 2)) := by
-    linarith
-  rw [eq_div_iff hden'] at h'
-  have hsq : (betaCoeff 2 0 ^ 2 - 1) ^ 2 = 0 := by linarith
-  have h1 : betaCoeff 2 0 ^ 2 = 1 := by nlinarith
+  have h0 : betaCoeff 2 0 ^ 2 = 0 := by linarith
   nlinarith
 
 /-- Specialized first-order Laguerre--Freud–Toda system for `(\beta_n, \gamma_n)` at
-`\alpha = 0, \eta = \mu > 0` (repaired `\eqref{eq:app-beta-first-order-system}` and
-`\eqref{eq:app-gamma-first-order-system}`). -/
+`\alpha = 0, \eta = \mu > 0` (repaired Eq. (107) and
+Eq. (108)). -/
 theorem app_beta_first_order_specialized {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
     eulerOp (fun t ↦ betaCoeff t n) μ =
       (μ ^ 2 + μ * ((0 - (n : ℝ)) * (n : ℝ) +
@@ -302,7 +292,7 @@ theorem app_gamma_first_order_specialized {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
   ring
 
 /-- Reconstruction of `\beta_n(\mu)` from `\gamma_n(\mu)`
-(`\label{eq:app-beta-from-gamma-specialized}`). -/
+(Eq. (116)). -/
 theorem app_beta_from_gamma_specialized {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) :
     betaCoeff μ n =
       (1 / 2) *
@@ -314,7 +304,7 @@ theorem app_beta_from_gamma_specialized {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn 
   rw [eulerOp_def] at h
   linarith
 
-/-- Expanded Euler derivative identity (`\label{eq:app-expanded-euler-term}`). -/
+/-- Expanded Euler derivative identity (Eq. (119)). -/
 theorem app_expanded_euler_term {μ : ℝ} (n : ℕ) {g : ℝ → ℝ}
     (hg_diff : DifferentiableAt ℝ g μ) (hg'_diff : DifferentiableAt ℝ (deriv g) μ)
     (hg_ne : g μ ≠ 0) :
@@ -341,7 +331,7 @@ theorem app_expanded_euler_term {μ : ℝ} (n : ℕ) {g : ℝ → ℝ}
   field_simp [hg_ne]
 
 /-- Specialized scalar second-order nonlinear ODE satisfied by `g(\mu) = \gamma_n(\mu)`
-(`\label{eq:app-gamma-second-order-specialized}`, with the exact factor `1 / 2` on
+(Eq. (115), with the exact factor `1 / 2` on
 `(n - 1)(3 n + 1)`). -/
 theorem app_gamma_second_order_specialized {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) :
     let g := fun t ↦ gammaCoeff t n
@@ -360,7 +350,7 @@ theorem app_gamma_second_order_specialized {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (
   exact h
 
 /-- Counterexample at `n = 2, \mu = 1` showing that omitting the `1 / 2` factor in front of
-`(n - 1)(3 n + 1)` in `\eqref{eq:app-gamma-second-order-specialized}` yields `7 \ne 7 / 2`. -/
+`(n - 1)(3 n + 1)` in Eq. (115) yields `7 \ne 7 / 2`. -/
 theorem app_gamma_second_order_unhalved_counterexample :
     let g := fun t ↦ gammaCoeff t 2
     let A := fun t ↦ eulerOp g t / g t + (2 : ℝ) * t / g t

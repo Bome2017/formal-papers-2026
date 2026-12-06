@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Hernández, Luke Hetzel, "On growth
-   rates of infinite and finite sumsets", arXiv:2606.07310, https://arxiv.org/abs/2606.07310.
+   rates of infinite and finite sumsets", arXiv:2606.07310v2, https://arxiv.org/abs/2606.07310.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,9 +19,9 @@ import Papers.arxiv_2606_07310.BinomialJensen
 /-!
 # General Finitistic Intersectivity Lemma and Growth-Rate Repair
 
-This module establishes the `k`-dimensional finitistic intersectivity lemma (`\label{FIL}`) and
-resolves the statement discrepancy in the 1-dimensional finitistic intersectivity lemma
-(`\label{Finitistic-Intersectivity-Lemma}`):
+This module establishes the `k`-dimensional finitistic intersectivity lemma (Theorem 4.2,
+`main.tex:599-602`) and resolves the statement discrepancy in the 1-dimensional finitistic
+intersectivity lemma (Theorem B / Theorem 4.1, `main.tex:300-303, 552-555`):
 
 1. **General finitistic intersectivity (`finitisticIntersectivityLemma_gen`)**: for
    `0 < δ' < δ < 1`, `1 ≤ k`, `0 < σ < 1 / log (δ'⁻¹)`, `α > 0`, and `M = ω(N ^ α)`, every
@@ -47,19 +47,19 @@ resolves the statement discrepancy in the 1-dimensional finitistic intersectivit
 
 ## Source correspondence
 
-Corresponds to `main.tex`: `\label{FIL}` and
-`\label{Finitistic-Intersectivity-Lemma}` (see `README.md#formalization-notes` for the
-1-dimensional density relaxation).
+Corresponds to `main.tex`: Theorem 4.2 (`main.tex:599-602`) and Theorem B / Theorem 4.1
+(`main.tex:300-303, 552-555`; see `README.md#formalization-notes` for the 1-dimensional density
+relaxation).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_07310
 
 open Filter Set
 open scoped Topology
 
-/-! ### Part 1: Analytic bounds and inductive averaging for `\label{FIL}` -/
+/-! ### Part 1: Analytic bounds and inductive averaging for Theorem 4.2 -/
 
 section GeneralFIL
 
@@ -746,10 +746,10 @@ private lemma exists_subset_family_of_filDensityIter {k N M u : ℕ} {δ : ℝ}
   obtain ⟨B, -, hB⟩ := Finset.exists_le_of_sum_le Finset.univ_nonempty hsum_le
   exact ⟨fun j ↦ (B j).1, fun j ↦ Finset.mem_powersetCard.mp (B j).2, hB⟩
 
-/-- **General finitistic intersectivity lemma (`\label{FIL}`)**: for `0 < δ' < δ < 1`, `1 ≤ k`,
-`0 < σ`, `0 < α`, and `M = ω(N ^ α)`, for all sufficiently large `N` and every family
-`A : (Fin k → ℕ) → Finset ℕ` of subsets of `Finset.Icc 1 N` of cardinality at least `δ * N`,
-there exist `B : Fin k → Finset ℕ` with `B i ⊆ Finset.Icc 1 (M N)` and
+/-- **General finitistic intersectivity lemma (Theorem 4.2, `main.tex:599-602`)**: for
+`0 < δ' < δ < 1`, `1 ≤ k`, `0 < σ`, `0 < α`, and `M = ω(N ^ α)`, for all sufficiently large `N` and
+every family `A : (Fin k → ℕ) → Finset ℕ` of subsets of `Finset.Icc 1 N` of cardinality at least
+`δ * N`, there exist `B : Fin k → Finset ℕ` with `B i ⊆ Finset.Icc 1 (M N)` and
 `(σ * Real.log N) ^ (1 / k) ≤ (B i).card` for all `i` such that the intersection of `A m` over
 all `m ∈ Fintype.piFinset B` has cardinality at least `N ^ (1 - σ * Real.log (δ'⁻¹))` (holding
 for all `0 < σ`, including the positive-exponent regime `σ < 1 / Real.log (δ'⁻¹)`). -/
@@ -807,7 +807,7 @@ theorem finitisticIntersectivityLemma_gen
 
 end GeneralFIL
 
-/-! ### Part 2: Disproof and repair of `\label{Finitistic-Intersectivity-Lemma}` -/
+/-! ### Part 2: Disproof and repair of Theorem B / Theorem 4.1 -/
 
 section ErratumOne
 
@@ -1347,8 +1347,8 @@ theorem finitisticIntersectivity_unmodified_counterexample :
       exact (Nat.cast_le.mpr hcard_le).trans_lt hcommon_lt
 
 /-- **Disproof of the unmodified 1-dimensional finitistic intersectivity lemma
-(`\label{Finitistic-Intersectivity-Lemma}`)**: without relaxing `δ` to some `δ' < δ`, the
-statement fails (`δ = 1 / 2`, `σ = 1 / (2 * Real.log 2)`, `α = 1 / 2`, `M N = N`). -/
+(Theorem B / Theorem 4.1, `main.tex:300-303, 552-555`)**: without relaxing `δ` to some `δ' < δ`,
+the statement fails (`δ = 1 / 2`, `σ = 1 / (2 * Real.log 2)`, `α = 1 / 2`, `M N = N`). -/
 theorem not_finitisticIntersectivityLemma_unmodified :
     ¬ ∀ (δ σ α : ℝ) (M : ℕ → ℕ),
       0 < δ → δ < 1 → 0 < σ → σ < 1 / Real.log (δ⁻¹) → 0 < α →
@@ -1370,9 +1370,9 @@ theorem not_finitisticIntersectivityLemma_unmodified :
   exact absurd hBge (not_le.mpr (hB_lt B hBsub hBcard))
 
 /-- **Repaired 1-dimensional finitistic intersectivity lemma
-(`\label{Finitistic-Intersectivity-Lemma}`)**: for `0 < δ' < δ < 1`, `0 < σ`, `0 < α`, and
-`M = ω(N ^ α)`, every sufficiently large `N` and every family `A : ℕ → Finset ℕ` of subsets of
-`Finset.Icc 1 N` of size at least `δ * N` admits `B ⊆ Finset.Icc 1 (M N)` with
+(Theorem B / Theorem 4.1, `main.tex:300-303, 552-555`)**: for `0 < δ' < δ < 1`, `0 < σ`,
+`0 < α`, and `M = ω(N ^ α)`, every sufficiently large `N` and every family `A : ℕ → Finset ℕ` of
+subsets of `Finset.Icc 1 N` of size at least `δ * N` admits `B ⊆ Finset.Icc 1 (M N)` with
 `σ * Real.log N ≤ B.card` such that `N ^ (1 - σ * Real.log (δ'⁻¹)) ≤ |⋂ m ∈ B, A m|`. -/
 theorem finitisticIntersectivityLemma_repaired
     {δ δ' σ α : ℝ} {M : ℕ → ℕ}

@@ -35,8 +35,8 @@ Section 5 of Sho Kubota and Kiyoto Yoshino, *Arc search in graphs via Szegedy wa
   ($T_\sigma = d_\sigma S d_\sigma^*$), `discriminantMatrix_def`,
   `discriminantMatrix_isHermitian`, `discriminantMatrix_apply`,
   `discriminantMatrix_one_eq_map_symNormAdjMatrix` (bridge to `SimpleGraph.symNormAdjMatrix`).
-- **Theorem 5.1 (`\cite[Proposition~1]{higuchi2014spectral}`)**: `szegedyEigenvectorPos`
-  ($\varphi_{+\mu}$), `szegedyEigenvectorNeg` ($\varphi_{-\mu}$),
+- **Theorem 5.1 (`main_02.tex:669–679`, Higuchi et al. 2014, Proposition 1)**:
+  `szegedyEigenvectorPos` ($\varphi_{+\mu}$), `szegedyEigenvectorNeg` ($\varphi_{-\mu}$),
   `szegedyWalk_mulVec_signedBoundary_conjTranspose`,
   `szegedyWalk_mulVec_groverShift_signedBoundary_conjTranspose`,
   `szegedyWalk_mulVec_szegedyEigenvectorPos`, `szegedyWalk_mulVec_szegedyEigenvectorNeg`,
@@ -51,8 +51,8 @@ Section 5 of Sho Kubota and Kiyoto Yoshino, *Arc search in graphs via Szegedy wa
 
 ## Source correspondence
 
-- Section 5 (`main_02.tex`, lines 665–713): Theorem 5.1 (line 669) and Lemma 5.2 (`\label{1016-1}`,
-  line 683).
+- Section 5 (`main_02.tex:665–713`): Theorem 5.1 (`main_02.tex:669–679`) and Lemma 5.2
+  (`main_02.tex:683–692`).
 
 ## Formalization Notes
 
@@ -81,6 +81,7 @@ variable {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-- The Euclidean $L^2$ norm `‖v‖ = √(∑ z : G.Dart, ‖v z‖^2)` of an arc state vector
 `v : G.Dart → ℂ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def arcL2Norm (v : G.Dart → ℂ) : ℝ :=
   Real.sqrt (∑ z : G.Dart, ‖v z‖ ^ 2)
 
@@ -257,6 +258,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableR
 
 /-- The discriminant matrix `T_σ = d_σ S d_σ^* ∈ ℂ^{V × V}` associated with an arc sign function
 `σ : G.Dart → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def discriminantMatrix (σ : G.Dart → ℝ) : Matrix V V ℂ :=
   signedBoundary G σ * groverShift G * (signedBoundary G σ)ᴴ
 
@@ -320,6 +322,7 @@ theorem discriminantMatrix_one_eq_map_symNormAdjMatrix :
 /-- The positive-phase lifted Szegedy eigenvector
 `\varphi_{+\mu} = (1 / (\sqrt{2} |\sin(\arccos \mu)|)) (d_σ^* - e^{i \arccos \mu} S d_σ^*) f`
 associated with a discriminant eigenvector `f` of eigenvalue `μ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def szegedyEigenvectorPos (σ : G.Dart → ℝ) (μ : ℝ) (f : V → ℂ) : G.Dart → ℂ :=
   ((1 : ℂ) / ((Real.sqrt 2 * |Real.sin (Real.arccos μ)| : ℝ) : ℂ)) •
     (((signedBoundary G σ)ᴴ -
@@ -345,6 +348,7 @@ theorem szegedyEigenvectorPos_apply (σ : G.Dart → ℝ) (μ : ℝ) (f : V → 
 /-- The negative-phase lifted Szegedy eigenvector
 `\varphi_{-\mu} = (1 / (\sqrt{2} |\sin(\arccos \mu)|)) (d_σ^* - e^{-i \arccos \mu} S d_σ^*) f`
 associated with a discriminant eigenvector `f` of eigenvalue `μ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def szegedyEigenvectorNeg (σ : G.Dart → ℝ) (μ : ℝ) (f : V → ℂ) : G.Dart → ℂ :=
   ((1 : ℂ) / ((Real.sqrt 2 * |Real.sin (Real.arccos μ)| : ℝ) : ℂ)) •
     (((signedBoundary G σ)ᴴ -
@@ -873,7 +877,7 @@ theorem szegedyWalk_mulVec_signedBoundary_conjTranspose_of_eigenvalue_neg_one
   change v = (-1 : ℂ) • u
   rw [huv, neg_one_smul]
 
-/-- Case-1 source erratum for Theorem 5.1 (`main_02.tex:669–679`): the paper states the lifted
+/-- Boundary witness for Theorem 5.1 (`main_02.tex:669–679`): the paper states the lifted
 normalized eigenvector formula
 `φ_{±λ} = (1 / (√2 |sin θ_λ|)) (d_σ^* - e^{±i θ_λ} S d_σ^*) f` for every `λ ∈ Spec(T_σ)`
 without excluding boundary eigenvalues `λ = ±1`. On the complete graph `K₂` (`⊤ : SimpleGraph

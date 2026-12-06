@@ -1,14 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Chandrima Kayal, Rajat Mittal, Sai Soumya
-   Nalli, Manaswi Paraashar, Karthikeya Polisetty, Jayalal Sarma, Nitin Saurabh, "Bounds for
-   Hardness Condensation in the Query Model", arXiv:2602.00754,
-   https://arxiv.org/abs/2602.00754. Original paper copyright (c) 2026 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Chandrima Kayal, Rajat Mittal, Manaswi
+   Paraashar, and Nitin Saurabh, "Hardness Condensation for Decision Tree Measures by Restrictions",
+   arXiv:2602.00754v1, https://arxiv.org/abs/2602.00754v1. Original paper copyright (c) 2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
 -/
 
 public import CslibFrontier.Computability.QueryComplexity.Threshold
@@ -21,8 +20,8 @@ import Mathlib.Tactic.Ring
 # Negative Results I: Block Sensitivity, Fractional Block Sensitivity, and Certificate Complexity
 
 This module formalizes Section 3 (`sec:negative-I`) and Definitions `defi:Rubinstein-function` and
-`defi:modified-rubinstein` of arXiv:2602.00754 ("Bounds for Hardness Condensation in the Query
-Model").
+`defi:modified-rubinstein` of arXiv:2602.00754v1 ("Hardness Condensation for Decision Tree Measures
+by Restrictions").
 
 ## Main definitions
 

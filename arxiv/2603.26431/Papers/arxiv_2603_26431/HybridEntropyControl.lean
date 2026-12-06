@@ -51,7 +51,7 @@ oscillator benchmark (`arXiv:2603.26431v3`), under standard Lean axioms.
   centered Gaussian sensor noise.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -71,7 +71,7 @@ def configEntropy {d : Type*} [Fintype d] [DecidableEq d] (w : d → ℝ) : ℝ 
 
 /-- Definitional unfolding of `configEntropy`. -/
 theorem configEntropy_def {d : Type*} [Fintype d] [DecidableEq d] (w : d → ℝ) :
-    configEntropy w = -∑ η : d → Bool, configWeight w η * Real.log (configWeight w η) := rfl
+    configEntropy w = -∑ η : d → Bool, configWeight w η * Real.log (configWeight w η) := by rfl
 
 /-- Nonnegativity of `configEntropy w` whenever every activation weight lies in $[0, 1]$. -/
 theorem configEntropy_nonneg {d : Type*} [Fintype d] [DecidableEq d] {w : d → ℝ}
@@ -178,7 +178,7 @@ def densityDiffEntropy {Y : Type*} [MeasurableSpace Y] (μ : Measure Y) (p : Y �
 
 /-- Definitional unfolding of `densityDiffEntropy`. -/
 theorem densityDiffEntropy_def {Y : Type*} [MeasurableSpace Y] (μ : Measure Y) (p : Y → ℝ) :
-    densityDiffEntropy μ p = -∫ y, p y * Real.log (p y) ∂μ := rfl
+    densityDiffEntropy μ p = -∫ y, p y * Real.log (p y) ∂μ := by rfl
 
 /-- Translation invariance of differential entropy under any add-left-invariant reference measure:
 $H(p_\varepsilon(\cdot - c)) = H(p_\varepsilon)$. -/
@@ -203,7 +203,7 @@ theorem hybridStageDensity_def {d Y : Type*} [Fintype d] [Sub Y]
     (p_ε : d → Y → ℝ) (shift : d → Y) (w : d → ℝ) (y : d → SensorObs Y) :
     hybridStageDensity p_ε shift w y =
       configWeight w (obsConfig y) *
-        ∏ j : d, Sum.elim (fun v ↦ p_ε j (v - shift j)) (fun _ ↦ 1) (y j) := rfl
+        ∏ j : d, Sum.elim (fun v ↦ p_ε j (v - shift j)) (fun _ ↦ 1) (y j) := by rfl
 
 /-- Coordinate embedding `embedConfig η v : d → SensorObs Y` placing `Sum.inl (v ⟨j, hj⟩)` on active
 sensors `η j = true` and the cemetery value `Sum.inr ()` on inactive sensors `η j = false`. -/
@@ -212,7 +212,7 @@ def embedConfig {d Y : Type*} (η : d → Bool) (v : {j : d // η j = true} → 
 
 /-- Definitional unfolding of `embedConfig`. -/
 theorem embedConfig_def {d Y : Type*} (η : d → Bool) (v : {j : d // η j = true} → Y) :
-    embedConfig η v = fun j ↦ if h : η j = true then Sum.inl (v ⟨j, h⟩) else Sum.inr () := rfl
+    embedConfig η v = fun j ↦ if h : η j = true then Sum.inl (v ⟨j, h⟩) else Sum.inr () := by rfl
 
 @[simp, grind =]
 theorem obsConfig_embedConfig {d Y : Type*} (η : d → Bool) (v : {j : d // η j = true} → Y) :
@@ -556,7 +556,7 @@ theorem configPredictiveDensity_def {Θ d Y : Type*} [Fintype d] [MeasurableSpac
     (q : Measure Θ) (p_ε : d → Y → ℝ) (shift : Θ → d → Y) (η : d → Bool)
     (v : {j : d // η j = true} → Y) :
     configPredictiveDensity q p_ε shift η v =
-      ∫ θ, ∏ j : {j : d // η j = true}, p_ε j.1 (v j - shift θ j.1) ∂q := rfl
+      ∫ θ, ∏ j : {j : d // η j = true}, p_ε j.1 (v j - shift θ j.1) ∂q := by rfl
 
 /-- On the null configuration $\eta \equiv \mathrm{false}$, the configuration predictive density is
 identically $1$ for any probability distribution $q$. -/
@@ -580,7 +580,7 @@ theorem configRateTerm_def {Θ d Y : Type*} [Fintype d] [MeasurableSpace Θ] [Me
     (η : d → Bool) :
     configRateTerm q μ_ref p_ε shift η =
       densityDiffEntropy (Measure.pi fun _ : {j : d // η j = true} ↦ μ_ref)
-        (configPredictiveDensity q p_ε shift η) := rfl
+        (configPredictiveDensity q p_ε shift η) := by rfl
 
 /-- Null-configuration vanishing: the $\eta \equiv \mathrm{false}$ term in the configuration-wise
 mutual-information rate is identically $0$. -/
@@ -607,7 +607,7 @@ theorem hybridMutualInfoRate_def {Θ d Y : Type*} [Fintype d] [DecidableEq d]
     (q : Measure Θ) (μ_ref : Measure Y) (p_ε : d → Y → ℝ) (shift : Θ → d → Y) (w : d → ℝ) :
     hybridMutualInfoRate q μ_ref p_ε shift w =
       (∑ η : d → Bool, configWeight w η * configRateTerm q μ_ref p_ε shift η) -
-        ∑ j : d, w j * densityDiffEntropy μ_ref (p_ε j) := rfl
+        ∑ j : d, w j * densityDiffEntropy μ_ref (p_ε j) := by rfl
 
 /-- **Exact cancellation of `configEntropy w` in the relaxed mutual information**:
 $H(y \mid w, u) - \mathbb{E}_{\theta \sim q}[H(y \mid \theta, w, u)]$ equals
@@ -721,7 +721,7 @@ def harmonicSensorVec (j : Fin 2) (x : EuclideanSpace ℝ (Fin 4)) : EuclideanSp
 /-- Definitional unfolding of `harmonicSensorVec`. -/
 theorem harmonicSensorVec_def (j : Fin 2) (x : EuclideanSpace ℝ (Fin 4)) :
     harmonicSensorVec j x =
-      WithLp.toLp 2 ![if j = 0 then harmonicSensor1 x else harmonicSensor2 x] := rfl
+      WithLp.toLp 2 ![if j = 0 then harmonicSensor1 x else harmonicSensor2 x] := by rfl
 
 @[fun_prop]
 theorem measurable_harmonicSensorVec (j : Fin 2) : Measurable (harmonicSensorVec j) :=
@@ -887,7 +887,7 @@ theorem harmonicBenchmarkObsKernel_def {u : ℝ → EuclideanSpace ℝ (Fin 1)}
         (measurable_harmonicSensorVec j)
         (measurable_controlledStateTraj_harmonicOscillator (by norm_num) hu_meas hu_unit
           harmonicInitState ht_i)
-        (multivariateGaussian 0 (Matrix.of fun _ _ : Fin 1 ↦ (σ j) ^ 2)) := rfl
+        (multivariateGaussian 0 (Matrix.of fun _ _ : Fin 1 ↦ (σ j) ^ 2)) := by rfl
 
 instance isMarkovKernel_harmonicBenchmarkObsKernel {u : ℝ → EuclideanSpace ℝ (Fin 1)}
     (hu_meas : Measurable u) (hu_unit : ∀ t ∈ Icc (0 : ℝ) 10, u t 0 ∈ Icc (0 : ℝ) 1)

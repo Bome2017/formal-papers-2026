@@ -31,12 +31,10 @@ in `PaperLib.Algebra.NonAssociative.InvertibleLeibniz`:
 3. **Characteristic-`2` sharpness**: characteristic-`2` sharpness recalls showing `CharZero K` is
    necessary in the Lie, Malcev, commutative Jordan, and `(-1, 1)` criteria.
 
-Jacobson's 1955 theorem, Moens' 2013 theorem for Lie algebras, the Kaygorodov–Popov (2016)
-theorems for commutative Jordan and `(-1, 1)`-algebras, and the characteristic-`2` sharpness
-recalls are proved strictly under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`); only the Malcev algebra case of Kaygorodov–Popov (2016) invokes the registered
-published `megatheorem` `MalcevAlgebra.isNilpotent_of_exists_isUnit_leftLeibnizDer` in
-`PaperLib.Algebra.NonAssociative.InvertibleLeibniz`.
+All results in this file—including Jacobson's 1955 theorem, Moens' 2013 theorem for Lie
+algebras, the Kaygorodov–Popov (2016) theorems for Malcev, commutative Jordan, and
+`(-1, 1)`-algebras, and the characteristic-`2` sharpness recalls—are proved unconditionally
+under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations (in `Papers.arxiv_2609_09198`)
 

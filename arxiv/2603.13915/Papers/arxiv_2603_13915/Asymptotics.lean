@@ -17,19 +17,19 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # Asymptotic Formulas for Parity-Restricted Excludant Statistics
 
-Formalizes Theorems `\label{asymp2}` and `\label{asymp}` of `arXiv:2603.13915v1` using the
+Formalizes Theorem 1.3 and Theorem 1.7 of `arXiv:2603.13915v1` using the
 finite-sum and uniform combinatorial tail-sandwich method from `AsymptoticsHelpers.lean`:
 
 ## Main declarations
 
 - `pOd_asymp`: $p_{od}(n) \sim \frac{e^{\pi \sqrt{n/2}}}{4\sqrt{2}\,n}$.
-- `sigmaOdMoex_asymp` (Theorem `\label{asymp}`):
+- `sigmaOdMoex_asymp` (Theorem 1.7):
   $\sigma_{od}\mathrm{moex}(n) \sim \frac{3 e^{\pi \sqrt{n/2}}}{4\sqrt{2}\,n}$.
-- `aEvenOd_asymp` (Theorem `\label{asymp2}`, repaired Part 2):
+- `aEvenOd_asymp` (Theorem 1.3, repaired Part 2):
   $a^e_{od}(n) \sim \frac{\pi e^{\pi \sqrt{n/2}}}{4 n^{3/2}}$.
 - `aEvenOd_stated_asymp_false`: disproof of the stated asymptotic
   $a^e_{od}(n) \sim \frac{e^{(\pi/2)\sqrt{n}}}{\sqrt{2}\,n}$.
-- `aOddOd_asymp` (Theorem `\label{asymp2}`, Part 1):
+- `aOddOd_asymp` (Theorem 1.3, Part 1):
   $a^o_{od}(n) \sim \frac{e^{\pi \sqrt{n/2}}}{4\sqrt{2}\,n}$.
 
 All proofs use standard Lean axioms.
@@ -42,7 +42,7 @@ open scoped Topology Asymptotics
 
 namespace Papers.arxiv_2603_13915
 
-/-! ### 1. Asymptotic of $p_{od}(n)$ and Theorem `\label{asymp}` ($\sigma_{od}\mathrm{moex}(n)$) -/
+/-! ### 1. Asymptotic of $p_{od}(n)$ and Theorem 1.7 ($\sigma_{od}\mathrm{moex}(n)$) -/
 
 /-- Asymptotic formula for $p_{od}(n)$:
 $p_{od}(n) \sim \frac{e^{\pi \sqrt{n/2}}}{4\sqrt{2}\,n}$ as $n \to \infty$. -/
@@ -87,7 +87,7 @@ private lemma sum_Icc_split {α : Type*} [AddCommMonoid α] (f : ℕ → α) {K 
     rw [Finset.mem_Icc] at h1 h2; omega
   rw [hunion, Finset.sum_union hdisj]
 
-/-- **Theorem `\label{asymp}`**:
+/-- **Theorem 1.7**:
 $\sigma_{od}\mathrm{moex}(n) \sim \frac{3 e^{\pi \sqrt{n/2}}}{4\sqrt{2}\,n}$ as $n \to \infty$. -/
 theorem sigmaOdMoex_asymp :
     (fun n : ℕ ↦ (sigmaOdMoex n : ℝ)) ~[atTop]
@@ -679,7 +679,7 @@ private lemma aEvenOdK_asymp (k : ℕ) (hk : 1 ≤ k) :
   refine hres.trans ((ingham_model2_simpl c hc).isEquivalent.trans (EventuallyEq.isEquivalent ?_))
   filter_upwards with n; dsimp [c]; ring
 
-/-! ### 3. Uniform Bound via `E(s)` and Theorem `\label{asymp2}` -/
+/-! ### 3. Uniform Bound via `E(s)` and Theorem 1.3 -/
 
 private def noTwoWindow (s : ℕ) : ℕ :=
   noTwoFrom s 0 + noTwoFrom (s + 1) 0 + noTwoFrom (s + 2) 0 + noTwoFrom (s + 3) 0
@@ -938,7 +938,7 @@ private lemma sum_Icc_k_div_two_pow (K : ℕ) (hK : 1 ≤ K) :
     have hne : (2 : ℝ) ^ (K - 1) ≠ 0 := pow_ne_zero _ two_ne_zero
     rw [h2]; push_cast; field_simp [hne]; ring
 
-/-- **Theorem `\label{asymp2}` (repaired Part 2)**:
+/-- **Theorem 1.3 (repaired Part 2)**:
 $a^e_{od}(n) \sim \frac{\pi e^{\pi \sqrt{n/2}}}{4 n^{3/2}}$ as $n \to \infty$. -/
 theorem aEvenOd_asymp :
     (fun n : ℕ ↦ (aEvenOd n : ℝ)) ~[atTop]
@@ -1119,7 +1119,7 @@ theorem aEvenOd_stated_asymp_false :
     gcongr
   exact not_tendsto_atTop_of_tendsto_nhds h1 hinf
 
-/-- **Theorem `\label{asymp2}` (Part 1)**:
+/-- **Theorem 1.3 (Part 1)**:
 $a^o_{od}(n) \sim \frac{e^{\pi \sqrt{n/2}}}{4\sqrt{2}\,n}$ as $n \to \infty$. -/
 theorem aOddOd_asymp :
     (fun n : ℕ ↦ (aOddOd n : ℝ)) ~[atTop]

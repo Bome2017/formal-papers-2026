@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sungwoo Kang, "Learning Structural Hardness
    for Combinatorial Auctions: Instance-Dependent Algorithm Selection via Graph Neural
-   Networks", arXiv:2602.14772, https://arxiv.org/abs/2602.14772. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   Networks", arXiv:2602.14772v1, https://arxiv.org/abs/2602.14772v1. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -21,12 +21,13 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# Concrete Non-Degenerate Witnesses for `arXiv:2602.14772`
+# Concrete Non-Degenerate Witnesses for `arXiv:2602.14772v1`
 
 Unconditional, non-degenerate, intended-domain joint-hypothesis witnesses confirming non-vacuity
 of every headline theorem in `Papers.arxiv_2602_14772`:
 
-- `sixItemThreeFishPartition`, `nonvacuity_kStar_greedy_ratio`, `witness_figure1b_whale_fish_trap`:
+- `sixItemThreeFishPartition`, `nonvacuity_kStar_greedy_ratio`,
+  `nonvacuity_kStar_single_occupancy_nonunit`, `witness_figure1b_whale_fish_trap`:
   concrete 6-item, 3-fish whale-fish traps (non-singleton size-2 fish bundles) witnessing Theorem 1
   (`thm:greedy_ratio`, `main.tex:210-217`) and Figure 1(b) / Table 2 Standard (`v_w = 100`,
   `v_f = 40`, `main.tex:91`, `main.tex:252`).
@@ -35,7 +36,7 @@ of every headline theorem in `Papers.arxiv_2602_14772`:
   plus a strictly non-unit `IsSingleOccupancy` witness (`cap = 3`, `demand = 2`) witnessing
   Theorem 2 (`thm:wdp_mwis`, `main.tex:693-700`).
 - `nonvacuity_domain_invariance` and `witness_unweighted_mis_cycle4`: concrete Domain Invariance
-  (Corollary 1, `main.tex:709-711`) and unweighted MIS (`main.tex:751-757`) witnesses on
+  (Corollary 3, `main.tex:709-711`) and unweighted MIS (`main.tex:751-757`) witnesses on
   `SimpleGraph.cycleGraph 4`.
 -/
 
@@ -101,6 +102,49 @@ theorem nonvacuity_kStar_greedy_ratio :
   · intro e
     exact bidDensity_kStarInstance sixItemThreeFishPartition (1 / 2) (by norm_num) e
   · exact conflictGraph_kStarInstance_eq_starGraph sixItemThreeFishPartition (1 / 2) (by norm_num)
+
+/-- Strict non-unit joint non-vacuity witness for
+`greedy_competitive_ratio_kStar_of_isSingleOccupancy`:
+a 6-item, 3-fish trap with `cap = 3`, `demand = 2`, and `ε = 1 / 2` satisfying `IsSingleOccupancy`
+and `¬ IsUnitInstance`, where greedy selects `{whale}` with welfare `3 / 2`, optimal selects all 3
+fish with welfare `3`, and competitive ratio equals `1 / 2`. -/
+theorem nonvacuity_kStar_single_occupancy_nonunit :
+    ∃ I : WDPInstance (Fin 6) (WhaleFishBid 3),
+      I.IsSingleOccupancy ∧
+        ¬ I.IsUnitInstance ∧
+        I.greedySelect I.canonicalOrder = {WhaleFishBid.whale} ∧
+        I.welfare (I.greedySelect I.canonicalOrder) = 3 / 2 ∧
+        I.IsOptimalWDP (WhaleFishBid.allFish 3) ∧
+        I.optWDP = 3 ∧
+        I.greedyRatio I.canonicalOrder = 1 / 2 := by
+  let I : WDPInstance (Fin 6) (WhaleFishBid 3) :=
+    { cap := fun _ ↦ 3
+      cap_pos := fun _ ↦ by norm_num
+      items
+        | .whale => Finset.univ
+        | .fish i => sixItemThreeFishPartition.fishItems i
+      value
+        | .whale => 1 + (1 : ℝ) / 2
+        | .fish _ => 1
+      value_pos := fun b ↦ by cases b <;> norm_num
+      demand := fun _ ↦ 2
+      demand_pos := fun _ ↦ by norm_num }
+  have hso : I.IsSingleOccupancy := by
+    refine ⟨fun b e _ ↦ by simp only [I]; norm_num, fun b₁ b₂ _ ⟨e, he₁, he₂⟩ ↦ ?_⟩
+    exact ⟨e, he₁, he₂, by simp only [I]; norm_num⟩
+  have hnotUnit : ¬ I.IsUnitInstance := by
+    intro hu
+    have h0 : I.cap 0 = 1 := (I.hasUnitCapacities_iff.mp hu.unit_cap) 0
+    simp only [I] at h0
+    norm_num at h0
+  have hmain :=
+    greedy_competitive_ratio_kStar_of_isSingleOccupancy sixItemThreeFishPartition hso rfl
+      (fun _ ↦ rfl) (ε := 1 / 2) (by norm_num) (by norm_num) rfl (fun _ ↦ rfl)
+      I.isDecreasingValueOrder_canonicalOrder
+  refine ⟨I, hso, hnotUnit, hmain.1, ?_, hmain.2.2.1, ?_, ?_⟩
+  · rw [hmain.2.1]; norm_num
+  · rw [hmain.2.2.2.1]; norm_num
+  · rw [hmain.2.2.2.2]; norm_num
 
 /-- Figure 1(b) and Table 2 Standard (`main.tex:91`, `main.tex:252`): with `k = 3` fish of value
 `40` and a whale of value `100`, greedy achieves welfare `100`, optimal achieves `120`, giving
@@ -282,7 +326,7 @@ theorem nonvacuity_single_occupancy_nonunit :
     simp [I]
   exact ⟨I, hso, hnotUnit, heq, hoptVal⟩
 
-/-- Joint non-vacuity witness for Corollary 1 (`domain_invariance`) on
+/-- Joint non-vacuity witness for Corollary 3 (`domain_invariance`) on
 `(cycleGraph 4, ![3, 1, 4, 2])` with a concrete optimal WDP solver returning `{0, 2}`: verifies
 unit capacities/demands, `conflictGraph = cycleGraph 4`, `optWDP = optMWIS = 7`, exact optimality
 transfer, and unit approximation ratio. -/

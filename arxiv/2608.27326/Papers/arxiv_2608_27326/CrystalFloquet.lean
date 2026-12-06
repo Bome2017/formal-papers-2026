@@ -54,10 +54,13 @@ local notation "ℓ∞" => lp (fun _ : ℤ ↦ ℂ) ⊤
 
 namespace CrystalWeights
 
+attribute [nolint defsWithUnderscore] CrystalWeights.w
+
 /-- Absolute values of crystal weights are summable. -/
 theorem summable_abs (W : CrystalWeights) : Summable (fun k : ℤ ↦ |W.w k|) := by
   simpa only [abs_of_nonneg (W.nonneg _)] using W.summable
 /-- Total `ℓ¹` mass `∑' k : ℤ, W.w k` of crystal weights. -/
+@[nolint defsWithUnderscore]
 def l1Norm (W : CrystalWeights) : ℝ := ∑' k : ℤ, W.w k
 /-- Definitional identity for `CrystalWeights.l1Norm`. -/
 theorem l1Norm_def (W : CrystalWeights) : W.l1Norm = ∑' k : ℤ, W.w k := by rw [l1Norm]
@@ -67,6 +70,7 @@ theorem l1Norm_nonneg (W : CrystalWeights) : 0 ≤ W.l1Norm := tsum_nonneg W.non
 theorem w_le_l1Norm (W : CrystalWeights) (k : ℤ) : W.w k ≤ W.l1Norm :=
   W.summable.le_tsum k (fun j _ ↦ W.nonneg j)
 /-- A crystal has non-constant Floquet symbol iff some nonzero hopping weight is positive. -/
+@[nolint defsWithUnderscore]
 def IsNonConstant (W : CrystalWeights) : Prop := ∃ k : ℤ, k ≠ 0 ∧ 0 < W.w k
 /-- Unfolding identity for `CrystalWeights.IsNonConstant`. -/
 theorem isNonConstant_def (W : CrystalWeights) :
@@ -75,6 +79,7 @@ theorem isNonConstant_def (W : CrystalWeights) :
 @[simp] theorem isNonConstant_iff (W : CrystalWeights) :
     W.IsNonConstant ↔ ∃ k : ℤ, k ≠ 0 ∧ 0 < W.w k := by rw [IsNonConstant]
 /-- A crystal is locally finite if only finitely many hopping weights are nonzero. -/
+@[nolint defsWithUnderscore]
 def IsLocallyFinite (W : CrystalWeights) : Prop := Set.Finite {k : ℤ | W.w k ≠ 0}
 /-- Unfolding identity for `CrystalWeights.IsLocallyFinite`. -/
 theorem isLocallyFinite_def (W : CrystalWeights) :
@@ -83,6 +88,7 @@ theorem isLocallyFinite_def (W : CrystalWeights) :
 @[simp] theorem isLocallyFinite_iff (W : CrystalWeights) :
     W.IsLocallyFinite ↔ Set.Finite {k : ℤ | W.w k ≠ 0} := by rw [IsLocallyFinite]
 /-- A crystal has exponentially decaying weights if `W.w k ≤ C * exp (-c * |k|)` (`C, c > 0`). -/
+@[nolint defsWithUnderscore]
 def HasExpDecay (W : CrystalWeights) : Prop :=
   ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ k : ℤ, W.w k ≤ C * Real.exp (-c * |(k : ℝ)|)
 /-- Unfolding identity for `CrystalWeights.HasExpDecay`. -/
@@ -94,6 +100,7 @@ theorem hasExpDecay_def (W : CrystalWeights) : W.HasExpDecay =
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ k : ℤ, W.w k ≤ C * Real.exp (-c * |(k : ℝ)|) := by
   rw [HasExpDecay]
 /-- Degenerate purely on-site weights `w = δ₀` (giving `H_w = I`). -/
+@[nolint defsWithUnderscore]
 def onSiteOne : CrystalWeights where
   w := (Pi.single (0 : ℤ) (1 : ℝ) : ℤ → ℝ)
   nonneg k := by by_cases hk : k = 0 <;> simp [hk]
@@ -105,6 +112,7 @@ def onSiteOne : CrystalWeights where
     onSiteOne.w k = (Pi.single (0 : ℤ) (1 : ℝ) : ℤ → ℝ) k := by rw [onSiteOne]
 /-- Nearest-neighbor discrete Laplacian weights `w(±1) = 1`, `w k = 0` otherwise
 (`CCrystals.tex:70`). -/
+@[nolint defsWithUnderscore]
 def discreteLaplacian : CrystalWeights where
   w k := if k = 1 ∨ k = -1 then 1 else 0
   nonneg k := by split_ifs <;> norm_num
@@ -173,6 +181,7 @@ private lemma crystal_op_summable (W : CrystalWeights) :
     Summable (fun k : ℤ ↦ (W.w k : ℂ) • (shiftLinearIsometry k).toContinuousLinearMap) :=
   Summable.of_norm (crystal_op_norm_summable W)
 /-- The crystal Hamiltonian `H_w : ℓ²(ℤ) →L[ℂ] ℓ²(ℤ)` with `(H_w u)(n) = ∑' k, w_k u(n + k)`. -/
+@[nolint defsWithUnderscore]
 def crystalOp (W : CrystalWeights) : lp (fun _ : ℤ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℤ ↦ ℂ) 2 :=
   ∑' k : ℤ, (W.w k : ℂ) • (shiftLinearIsometry k).toContinuousLinearMap
 /-- Pointwise evaluation formula `(H_w u)(n) = ∑' k, w_k u(n + k)`. -/
@@ -210,6 +219,7 @@ theorem isSelfAdjoint_crystalOp (W : CrystalWeights) : IsSelfAdjoint (crystalOp 
 /-! ### 3. Floquet function `h_w` -/
 
 /-- Floquet function `h_w(θ) = ∑' k : ℤ, w_k cos(2π k θ)` associated with crystal weights `W`. -/
+@[nolint defsWithUnderscore]
 def floquetFun (W : CrystalWeights) (θ : ℝ) : ℝ :=
   ∑' k : ℤ, W.w k * Real.cos (2 * Real.pi * (k : ℝ) * θ)
 /-- Pointwise unfolding identity for `floquetFun`. -/
@@ -247,7 +257,7 @@ theorem floquetFun_symm_one (W : CrystalWeights) (θ : ℝ) :
   (neg_add_eq_sub θ 1 ▸ floquetFun_periodic W (-θ)).trans (floquetFun_even W θ)
 /-- At `θ = 0`, `floquetFun W 0 = W.l1Norm`. -/
 theorem floquetFun_zero_eq_l1Norm (W : CrystalWeights) : floquetFun W 0 = W.l1Norm := by
-  simp [floquetFun_apply, CrystalWeights.l1Norm_def]
+  simpa [CrystalWeights.l1Norm_def] using floquetFun_apply W 0
 /-- Uniform bound `|floquetFun W θ| ≤ W.l1Norm`. -/
 theorem abs_floquetFun_le (W : CrystalWeights) (θ : ℝ) : |floquetFun W θ| ≤ W.l1Norm := by
   have hsum := Summable.of_norm_bounded W.summable (floquet_term_norm_le W · θ)
@@ -277,6 +287,7 @@ theorem ofReal_floquetFun_eq_tsum (W : CrystalWeights) (θ : ℝ) : (floquetFun 
     hs).mul_right _), tsum_mul_right, ← Complex.ofRealCLM.map_tsum hc,
     ← Complex.ofRealCLM.map_tsum hs, hs0]; simp [floquetFun_apply]
 /-- Continuous representative of `floquetFun W` on `AddCircle (1 : ℝ)`. -/
+@[nolint defsWithUnderscore]
 def floquetFunCircle (W : CrystalWeights) : C(AddCircle (1 : ℝ), ℝ) where
   toFun := (floquetFun_periodic W).lift
   continuous_toFun := continuous_coinduced_dom.mpr (floquetFun_continuous W)
@@ -339,6 +350,7 @@ theorem floquetFun_nonconstant_iff (W : CrystalWeights) :
 /-! ### 4. Weierstrass and lacunary crystals -/
 
 /-- Generalized Weierstrass series `W_{μ,λ}^{(φ)}(θ) = ∑' j : ℕ, μ^j φ(λ^j θ)`. -/
+@[nolint defsWithUnderscore]
 def weierstrassFun (φ : ℝ → ℝ) (μ : ℝ) (lam : ℕ) (θ : ℝ) : ℝ :=
   ∑' j : ℕ, μ ^ j * φ ((lam ^ j : ℕ) * θ)
 /-- Pointwise unfolding identity for `weierstrassFun`. -/
@@ -426,6 +438,7 @@ section
 variable (n : ℕ → ℕ) (hn : StrictMono n) (hn0 : 1 ≤ n 0)
   (μ : ℕ → ℝ) (hμ0 : ∀ j, 0 ≤ μ j) (hμsum : Summable μ)
 /-- Lacunary crystal weights with `w (± n j) = μ j` and `w k = 0` otherwise. -/
+@[nolint defsWithUnderscore]
 def lacunaryCrystalWeights : CrystalWeights where
   w := lacunaryWeight n μ
   nonneg _ := Finset.sum_nonneg fun j _ ↦ hμ0 j
@@ -461,6 +474,7 @@ theorem floquetFun_lacunaryCrystalWeights (θ : ℝ) :
   simp only [Int.cast_natCast, Int.cast_neg, mul_neg, neg_mul, Real.cos_neg, ← two_mul]
 end
 /-- Constructor for `lacunaryCrystalWeights` from an `AddCircle.IsHadamardLacunary` sequence. -/
+@[nolint defsWithUnderscore]
 def lacunaryCrystalWeightsOfHadamard {q : ℝ} {n : ℕ → ℕ} (hn : AddCircle.IsHadamardLacunary q n)
     (μ : ℕ → ℝ) (hμ0 : ∀ j, 0 ≤ μ j) (hμsum : Summable μ) : CrystalWeights :=
   lacunaryCrystalWeights n hn.strictMono hn.one_le_zero μ hμ0 hμsum
@@ -470,6 +484,7 @@ private lemma strictMono_pow_of_two_le {lam : ℕ} (hlam : 2 ≤ lam) :
 section
 variable (μ : ℝ) (hμ0 : 0 ≤ μ) (hμ1 : μ < 1) (lam : ℕ) (hlam : 2 ≤ lam)
 /-- Weierstrass crystal weights `w (± λ^j) = μ^j` for `0 ≤ μ < 1` and `λ ≥ 2`. -/
+@[nolint defsWithUnderscore]
 def weierstrassCrystalWeights : CrystalWeights :=
   lacunaryCrystalWeights (fun j ↦ lam ^ j) (strictMono_pow_of_two_le hlam) (by simp)
     (fun j ↦ μ ^ j) (fun j ↦ pow_nonneg hμ0 j) (summable_geometric_of_lt_one hμ0 hμ1)
@@ -502,6 +517,7 @@ end
 /-! ### 5. Schrödinger evolution, Fourier diagonalization, and dispersive norm -/
 
 /-- Unitary Schrödinger evolution `e^{-i t H_w}` on `ℓ²(ℤ)`. -/
+@[nolint defsWithUnderscore]
 def schrodingerEvolution (W : CrystalWeights) (t : ℝ) :
     lp (fun _ : ℤ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℤ ↦ ℂ) 2 :=
   NormedSpace.exp (-(Complex.I * (t : ℂ)) • crystalOp W)
@@ -596,6 +612,7 @@ private def lp1ToLp2 : ℓ¹ →L[ℂ] ℓ² :=
       one_ne_zero u i) (norm_nonneg _)).trans ((Finset.mul_sum ..).symm.trans_le
         (mul_le_mul_of_nonneg_left h1 (norm_nonneg _)))
 /-- Schrödinger propagator viewed as a bounded operator `ℓ¹(ℤ) →L[ℂ] ℓ∞(ℤ)`. -/
+@[nolint defsWithUnderscore]
 def expOpL1ToLinfty (W : CrystalWeights) (t : ℝ) :
     lp (fun _ : ℤ ↦ ℂ) 1 →L[ℂ] lp (fun _ : ℤ ↦ ℂ) ⊤ :=
   ((lp.linearMapOfLE ℂ (fun _ : ℤ ↦ ℂ) le_top).mkContinuous 1 fun u ↦ by
@@ -607,7 +624,8 @@ def expOpL1ToLinfty (W : CrystalWeights) (t : ℝ) :
     expOpL1ToLinfty W t (lp.single 1 n (1 : ℂ)) m =
       schrodingerEvolution W t (lp.single 2 n (1 : ℂ)) m := by
   have h12 : lp1ToLp2 (lp.single 1 n (1 : ℂ)) = lp.single 2 n (1 : ℂ) := by ext k; simp [lp1ToLp2]
-  simp only [expOpL1ToLinfty, ContinuousLinearMap.comp_apply, h12]; rfl
+  rw [show expOpL1ToLinfty W t (lp.single 1 n (1 : ℂ)) m =
+    schrodingerEvolution W t (lp1ToLp2 (lp.single 1 n (1 : ℂ))) m from rfl, h12]
 private lemma norm_oscInt_le_one (W : CrystalWeights) (t : ℝ) (k : ℤ) :
     ‖∫ θ in (0 : ℝ)..1, Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (θ : ℂ)) *
       Complex.exp (-(Complex.I * (t : ℂ) * (floquetFun W θ : ℂ)))‖ ≤ 1 :=
@@ -693,6 +711,7 @@ theorem norm_inner_delta0_le_opNorm_expOpL1ToLinfty (W : CrystalWeights) (t : �
 /-! ### 6. Spectral measure and absolute continuity bridge -/
 
 /-- Scalar spectral measure of `H_w` at `δ₀ = lp.single 2 0 1`. -/
+@[nolint defsWithUnderscore]
 def spectralMeasure (W : CrystalWeights) : Measure ℝ :=
   ((crystalOp W).realSpectralPVM (isSelfAdjoint_crystalOp W)).diag (lp.single 2 (0 : ℤ) (1 : ℂ))
 /-- Definitional unfolding of `spectralMeasure`. -/

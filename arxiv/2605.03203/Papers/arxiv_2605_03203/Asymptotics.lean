@@ -26,10 +26,10 @@ This module formalizes the asymptotic analysis of the row-convex polyomino enume
 Row-Convex Polyominoes* (`arXiv:2605.03203v1`, `main.tex`),
 formalized under standard Lean axioms.
 
-In Section 5.4, Theorem 5.2, the paper writes the denominator equation
+In Section 6.4, Theorem 6.2, the paper writes the denominator equation
 of $G(x) = \frac{x(1-x)^3}{1 - 5x + 7x^2 - 4x^3}$ as $4x^3 - 7x^2 + 5x - 1 = 0$, treats $x = 1$
 as a root cancelled by $(1 - x)^3$, and infers $S(N) \sim A \cdot 2^N \cos(N\theta + \phi)$ with
-$\theta = \arctan(\sqrt{7}/3)$ (echoed in Remark 5.1 as dominant base-$2$ growth). Because
+$\theta = \arctan(\sqrt{7}/3)$ (echoed in Remark 6.1 as dominant base-$2$ growth). Because
 $1 - 5(1) + 7(1)^2 - 4(1)^3 = -1 \ne 0$, $x = 1$ is not a root of the denominator; we first
 disprove both the $x = 1$ root claim and the $2^N \cos(N\theta + \phi)$ asymptotic equivalence
 for every choice of $(A, \theta, \phi)$, then construct Klarner's reciprocal dominant pole
@@ -78,16 +78,16 @@ Finally, we prove the exponential dominance of `rowConvexCount N` over
 ## Source correspondence
 
 - `main.tex`:
-  - Section 5.4, Theorem 5.2 (`\label{thm:asymptotic}`, lines 662–696): `denomCubic`,
+  - Section 6.4, Theorem 6.2 (lines 662–696): `denomCubic`,
     `denomCubic_one`, `denomCubic_one_ne_zero`, `not_isEquivalent_two_pow_cos_general`,
     `not_isEquivalent_two_pow_cos`, and repaired statements `klarnerBeta`, `klarnerAlpha`,
     `klarnerAmplitude`, `exists_binet_rowConvexCount`, `isEquivalent_rowConvexCount`.
-  - Section 5.4, Remark 5.1 (lines 698–705): `card_partition_le_two_pow`,
+  - Section 6.4, Remark 6.1 (lines 698–705): `card_partition_le_two_pow`,
     `card_partition_lt_rowConvexCount`, `isLittleO_partition_rowConvexCount`.
 
 ## Formalization Notes
 
-- In Section 5.4, Theorem 5.2 (`\label{thm:asymptotic}`, lines 662–696) and Remark 5.1 (lines
+- In Section 6.4, Theorem 6.2 (lines 662–696) and Remark 6.1 (lines
   698–700) of `arXiv:2605.03203v1`, the proof factors the denominator $1 - 5x + 7x^2 - 4x^3$ as
   if $x = 1$ were a root ($(1 - x)(4x^2 - 3x + 1) = -4x^3 + 7x^2 - 4x + 1$, differing in the
   linear coefficient $-4x$ vs $-5x$), leading to complex poles $(3 \pm i\sqrt{7})/8$ of modulus
@@ -112,6 +112,7 @@ section BaseTwoDisproof
 
 /-- Real denominator polynomial $1 - 5x + 7x^2 - 4x^3$ of the row-convex polyomino generating
 function $G(x) = x(1 - x)^3 / (1 - 5x + 7x^2 - 4x^3)$. -/
+@[nolint defsWithUnderscore]
 def denomCubic (x : ℝ) : ℝ := 1 - 5 * x + 7 * x ^ 2 - 4 * x ^ 3
 
 lemma denomCubic_def : denomCubic = fun x : ℝ ↦ 1 - 5 * x + 7 * x ^ 2 - 4 * x ^ 3 := by rfl
@@ -212,6 +213,7 @@ section KlarnerRoots
 
 /-- Reciprocal characteristic polynomial $z^3 - 5z^2 + 7z - 4$ governing the homogeneous
 recurrence $S(N + 3) - 5 S(N + 2) + 7 S(N + 1) - 4 S(N) = 0$ for $N \ge 2$. -/
+@[nolint defsWithUnderscore]
 def charCubic (z : ℝ) : ℝ := z ^ 3 - 5 * z ^ 2 + 7 * z - 4
 
 lemma charCubic_def : charCubic = fun z : ℝ ↦ z ^ 3 - 5 * z ^ 2 + 7 * z - 4 := by rfl
@@ -268,6 +270,7 @@ theorem existsUnique_klarnerBeta : ∃! β : ℝ, charCubic β = 0 := by
 
 /-- Klarner's constant $\beta \approx 3.20556943$, defined as the unique real root of
 $z^3 - 5z^2 + 7z - 4 = 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def klarnerBeta : ℝ := existsUnique_klarnerBeta.choose
 
 /-- Defining cubic equation $\beta^3 - 5\beta^2 + 7\beta - 4 = 0$ for Klarner's constant. -/
@@ -325,6 +328,7 @@ private lemma klarner_disc_pos : 0 < 3 * klarnerBeta ^ 2 - 10 * klarnerBeta + 3 
 /-- Subdominant upper-half-plane complex root
 $\alpha = \frac{5 - \beta}{2} + \frac{i}{2}\sqrt{3\beta^2 - 10\beta + 3}$ of the characteristic
 polynomial $z^3 - 5z^2 + 7z - 4$. -/
+@[nolint defsWithUnderscore]
 noncomputable def klarnerAlpha : ℂ :=
   ⟨(5 - klarnerBeta) / 2, Real.sqrt (3 * klarnerBeta ^ 2 - 10 * klarnerBeta + 3) / 2⟩
 
@@ -411,6 +415,7 @@ section KlarnerAsymptotics
 /-- Klarner's asymptotic amplitude
 $c = \frac{(\beta - 1)^2}{\beta^2 (3\beta - 7)} \approx 0.1809155$, equal to the residue weight of
 $G(x) = \frac{x(1 - x)^3}{1 - 5x + 7x^2 - 4x^3}$ at its dominant pole $x = 1 / \beta$. -/
+@[nolint defsWithUnderscore]
 noncomputable def klarnerAmplitude : ℝ :=
   (klarnerBeta - 1) ^ 2 / (klarnerBeta ^ 2 * (3 * klarnerBeta - 7))
 

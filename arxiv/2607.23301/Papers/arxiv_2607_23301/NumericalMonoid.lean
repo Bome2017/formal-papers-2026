@@ -60,20 +60,20 @@ finitary power monoid $\mathcal{P}_{\mathrm{fin}, 0}(H)$ of a numerical monoid $
 ## Source correspondence
 
 - Source file: `sec_03.tex` (Section 3, lines 1–248)
-  - `\label{lem:two-element-sets-are-fixed}` (Lemma 3.1):
+  - Lemma 3.1 (`sec_03.tex:14-18`):
     `addPullback_eq_refl_of_isNumericalSemigroup`, `apply_pair_eq_of_isNumericalSemigroup`.
-  - `\label{lem:max-is-preserved}` (Lemma 3.2): `natMax_apply_eq_of_isNumericalSemigroup`.
+  - Lemma 3.2 (`sec_03.tex:22-29`): `natMax_apply_eq_of_isNumericalSemigroup`.
   - `sec_03.tex:57`: `two_le_numericalConductor_of_ne_top`.
-  - `\label{lem:3-element-sets}` (Lemma 3.3): `tripleSeed`, `eq_top_and_apply_tripleSeed_of_ne`.
-  - `\label{lem:sets-fixed-by-f}` (Lemma 3.4): `zeroUnionIcc`, `apply_zeroUnionIcc_eq_of_fix_seed`.
-  - `\label{lem:fix-one-to-fix-them-all}` (Lemma 3.5): `eq_refl_of_fix_seed`.
+  - Lemma 3.3 (`sec_03.tex:59-67`): `tripleSeed`, `eq_top_and_apply_tripleSeed_of_ne`.
+  - Lemma 3.4 (`sec_03.tex:103-110`): `zeroUnionIcc`, `apply_zeroUnionIcc_eq_of_fix_seed`.
+  - Lemma 3.5 (`sec_03.tex:131-134`): `eq_refl_of_fix_seed`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_23301
 
@@ -433,6 +433,7 @@ theorem two_le_numericalConductor_of_ne_top {S : AddSubmonoid ℕ}
 
 /-- The three-element seed $E_\alpha = \{0, \alpha, \alpha + 1\} \in
 \mathcal{P}_{\mathrm{fin}, 0}(S)$ for $\alpha \ge c$. -/
+@[expose]
 def tripleSeed (S : AddSubmonoid ℕ) (hS : S.IsNumericalSemigroup) (α : ℕ)
     (hα : S.numericalConductor ≤ α) : ReducedFinAddPowerMonoid S :=
   ⟨{0, ⟨α, S.mem_of_numericalConductor_le hS hα⟩,
@@ -608,6 +609,7 @@ end ThreeElementSeeds
 section FixedIntervalSets
 
 /-- The set $\{0\} \cup [a, b] \in \mathcal{P}_{\mathrm{fin}, 0}(S)$. -/
+@[expose]
 def zeroUnionIcc (S : AddSubmonoid ℕ) (a b : ℕ) (_ha : ∀ k ∈ Set.Icc a b, k ∈ S) :
     ReducedFinAddPowerMonoid S :=
   ⟨insert 0 (Subtype.val ⁻¹' Set.Icc a b),

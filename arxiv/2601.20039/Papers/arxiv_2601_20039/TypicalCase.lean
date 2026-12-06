@@ -39,12 +39,12 @@ Vedat Levi Alev and Uriya A. First, *Hypergraph Samplers: Typical and Worst Case
 ## Source correspondence
 
 `main.tex` (`arXiv:2601.20039`):
-- `\label{thm:dist}` (§3, §3.1): `typical_hypergeometric_convergence`.
-- `\label{thm:chernoff}` (§3, §3.2): `typical_chernoff_bound`.
-- `\label{cor:fraction}` (§3): `typical_fraction_bounds`.
-- `\label{cor:thm0}` (§3): `typical_disjoint_prob_bound`, `typical_confinement_prob_bound`.
-- `\label{cor:fraction-show}` (§1.3.1): `typical_behavior_showcase`.
-- `\label{cor:conf_lowerbound_main}` (§3, §3.4) & `\label{TH:worst_error_confine}` (§1.3.1):
+- Theorem 3.1 (§3, §3.1): `typical_hypergeometric_convergence`.
+- Theorem 3.2 (§3, §3.2): `typical_chernoff_bound`.
+- Corollary 3.3 (§3): `typical_fraction_bounds`.
+- Corollary 3.6 (§3): `typical_disjoint_prob_bound`, `typical_confinement_prob_bound`.
+- Theorem 1.2 (§1.3.1): `typical_behavior_showcase`.
+- Corollary 3.7 (§3, §3.4) & Theorem 1.4 (§1.3.1):
   `choose_div_choose_eq_choose_sub`, `exists_subset_confinementProb_ge_general`,
   `isConfiner_lower_bound_general`, `exists_subset_confinementProb_ge_uniform`,
   `isConfiner_lower_bound_uniform`.
@@ -52,12 +52,12 @@ Vedat Levi Alev and Uriya A. First, *Hypergraph Samplers: Typical and Worst Case
 ## Formalization notes
 
 Three statement discrepancies in `arXiv:2601.20039` are repaired here:
-1. In `\label{thm:dist}` and `\label{thm:chernoff}`, `(D - 1) / |E|` is repaired to `D / |E|`
-   (`\label{cor:fraction}` is unaffected).
-2. In `\label{cor:thm0}` (and `\label{cor:fraction-show}`(iii)), since `|E| / D ≤ n`, the
+1. In Theorem 3.1 and Theorem 3.2, `(D - 1) / |E|` is repaired to `D / |E|`
+   (Corollary 3.3 is unaffected).
+2. In Corollary 3.6 (and Theorem 1.2(iii)), since `|E| / D ≤ n`, the
    deviation threshold `n ^ (-(1 - α) / 2)` is repaired to `(|E| / D) ^ (-(1 - α) / 2)`
    (respectively `n ^ (-β * (1 - α) / 2)`).
-3. In the uniform part of `\label{cor:conf_lowerbound_main}` and `\label{TH:worst_error_confine}`,
+3. In the uniform part of Corollary 3.7 and Theorem 1.4,
    `{n choose k}⁻¹ * {n - k choose ⌊p n⌋ - k}` is repaired to the exact hypergeometric confinement
    probability `{m choose k} / {n choose k} = {n - k choose m - k} / {n choose m}` (integral
    `m = p n`).

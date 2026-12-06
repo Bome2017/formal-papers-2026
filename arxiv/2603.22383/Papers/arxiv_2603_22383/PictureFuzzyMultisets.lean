@@ -80,7 +80,7 @@ lemma pfmsDegreeComb_pos {ι : Type*} (D : PictureFuzzyMultiset C) (k : ℕ)
     (hsum : ∑ i ∈ t, ((wPos i : ℝ) + (wNeut i : ℝ) + (wNeg i : ℝ)) = 1) :
     ((pfmsDegreeComb D k t pts wPos wNeut wNeg hsum).1.1 : ℝ) =
       ∑ i ∈ t, (wPos i : ℝ) * (D.layer k).pos (pts i) := by
-  simp only [pfmsDegreeComb, pfsDegreeComb_pos]
+  exact pfsDegreeComb_pos (D.layer k) t pts wPos wNeut wNeg hsum
 
 /-- Neutral membership component of `pfmsDegreeComb`. -/
 @[simp, grind =]
@@ -89,7 +89,7 @@ lemma pfmsDegreeComb_neutral {ι : Type*} (D : PictureFuzzyMultiset C) (k : ℕ)
     (hsum : ∑ i ∈ t, ((wPos i : ℝ) + (wNeut i : ℝ) + (wNeg i : ℝ)) = 1) :
     ((pfmsDegreeComb D k t pts wPos wNeut wNeg hsum).1.2.1 : ℝ) =
       ∑ i ∈ t, (wNeut i : ℝ) * (D.layer k).neu (pts i) := by
-  simp only [pfmsDegreeComb, pfsDegreeComb_neu]
+  exact pfsDegreeComb_neu (D.layer k) t pts wPos wNeut wNeg hsum
 
 /-- Negative membership component of `pfmsDegreeComb`. -/
 @[simp, grind =]
@@ -98,7 +98,7 @@ lemma pfmsDegreeComb_neg {ι : Type*} (D : PictureFuzzyMultiset C) (k : ℕ)
     (hsum : ∑ i ∈ t, ((wPos i : ℝ) + (wNeut i : ℝ) + (wNeg i : ℝ)) = 1) :
     ((pfmsDegreeComb D k t pts wPos wNeut wNeg hsum).1.2.2 : ℝ) =
       ∑ i ∈ t, (wNeg i : ℝ) * (D.layer k).neg (pts i) := by
-  simp only [pfmsDegreeComb, pfsDegreeComb_neg]
+  exact pfsDegreeComb_neg (D.layer k) t pts wPos wNeut wNeg hsum
 
 /-- Each triple weight sum `wPos i + wNeut i + wNeg i` (`i ∈ t`) in a normalized triple-weight
 family lies in `[0, 1]`. -/
@@ -206,7 +206,7 @@ noncomputable def pfmsCombPos (D : PictureFuzzyMultiset E) (k : ℕ) (x : E) : �
 /-- Definitional unfolding of `pfmsCombPos`. -/
 lemma pfmsCombPos_def (D : PictureFuzzyMultiset E) (k : ℕ) (x : E) :
     pfmsCombPos D k x = pfsCombPos (D.layer k) x := by
-  simp only [pfmsCombPos]
+  exact Eq.refl (pfsCombPos (D.layer k) x)
 
 /-- Convex-combination envelope neutral degree at layer `k` and point `x : E` for a PFMS `D`. -/
 noncomputable def pfmsCombNeutral (D : PictureFuzzyMultiset E) (k : ℕ) (x : E) : ℝ :=
@@ -215,7 +215,7 @@ noncomputable def pfmsCombNeutral (D : PictureFuzzyMultiset E) (k : ℕ) (x : E)
 /-- Definitional unfolding of `pfmsCombNeutral`. -/
 lemma pfmsCombNeutral_def (D : PictureFuzzyMultiset E) (k : ℕ) (x : E) :
     pfmsCombNeutral D k x = pfsCombNeutral (D.layer k) x := by
-  simp only [pfmsCombNeutral]
+  exact Eq.refl (pfsCombNeutral (D.layer k) x)
 
 /-- Convex-combination envelope negative degree at layer `k` and point `x : E` for a PFMS `D`. -/
 noncomputable def pfmsCombNeg (D : PictureFuzzyMultiset E) (k : ℕ) (x : E) : ℝ :=
@@ -224,7 +224,7 @@ noncomputable def pfmsCombNeg (D : PictureFuzzyMultiset E) (k : ℕ) (x : E) : �
 /-- Definitional unfolding of `pfmsCombNeg`. -/
 lemma pfmsCombNeg_def (D : PictureFuzzyMultiset E) (k : ℕ) (x : E) :
     pfmsCombNeg D k x = pfsCombNeg (D.layer k) x := by
-  simp only [pfmsCombNeg]
+  exact Eq.refl (pfsCombNeg (D.layer k) x)
 
 /-- Nonnegativity of `pfmsCombPos D k x`. -/
 lemma pfmsCombPos_nonneg (D : PictureFuzzyMultiset E) (k : ℕ) (x : E) :
@@ -309,7 +309,10 @@ noncomputable def pfmsCombEnvelope (D : PictureFuzzyMultiset E) (h : IsPFMSEnvel
 lemma pfmsCombEnvelope_posSeq_length (D : PictureFuzzyMultiset E) (h : IsPFMSEnvelopeAdmissible D)
     (x : E) :
     ((pfmsCombEnvelope D h).posSeq x).length = (D.posSeq x).length := by
-  simp [pfmsCombEnvelope]
+  change (List.ofFn fun k : Fin (D.posSeq x).length ↦
+    (⟨pfmsCombPos D k.1 x, pfmsCombPos_nonneg D k.1 x, pfmsCombPos_le_one D k.1 x⟩ : I)).length =
+      (D.posSeq x).length
+  exact List.length_ofFn
 
 /-- Layer values of `pfmsCombEnvelope D h` at indices `k < (D.posSeq x).length`. -/
 lemma pfmsCombEnvelope_layer_of_lt (D : PictureFuzzyMultiset E) (h : IsPFMSEnvelopeAdmissible D)
@@ -317,7 +320,8 @@ lemma pfmsCombEnvelope_layer_of_lt (D : PictureFuzzyMultiset E) (h : IsPFMSEnvel
     ((pfmsCombEnvelope D h).layer k).pos x = pfmsCombPos D k x ∧
     ((pfmsCombEnvelope D h).layer k).neu x = pfmsCombNeutral D k x ∧
     ((pfmsCombEnvelope D h).layer k).neg x = pfmsCombNeg D k x := by
-  simp [pfmsCombEnvelope, List.getD, hk]
+  have hlen : k < (D.posSeq x).length := hk
+  simp [pfmsCombEnvelope, List.getD, hlen]
 
 /-- Layer values of `pfmsCombEnvelope D h` at indices `(D.posSeq x).length ≤ k` take the
 canonical bottom value `(0, 0, 1)`. -/

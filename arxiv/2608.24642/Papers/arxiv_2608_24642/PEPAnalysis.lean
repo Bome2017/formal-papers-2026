@@ -13,7 +13,7 @@ module
 
 public import PaperLib.Probability.GaussianTail.CraigFormula
 public import Mathlib.InformationTheory.Hamming
-public import Papers.arxiv_2608_24642.SystemModel
+public import Papers.arxiv_2608_24642.GreedyDetector
 public import TauCeti.Probability.Distributions.Gaussian.ProperComplex.Transforms
 public import TauCeti.Probability.Distributions.Nakagami.Basic
 
@@ -39,9 +39,9 @@ equal-rate benchmark configurations of Code-Domain Grouped Index Modulation (CGI
 * Chiani's two-exponential `Q`-function approximation and exact MGF expectation identity
   (`twoExpPEPApprox_eq_mgf`) with closed forms for Rayleigh, Nakagami-$m$, and AWGN channels.
 * Bit-weighted full-pair BER union bound (`branchBER_le_unionBound`,
-  `branchBER_le_fading_unionBound`) and Section VI benchmark instantiations
-  `(G, P, M) ∈ {(1, 8, 1024), (2, 4, 16), (4, 2, 4)}` with `L = 8`, `B = 16`,
-  `N_r ∈ {1, 3, 5}`, and `m = 2`.
+  `branchBER_le_fading_unionBound`, lifted to full multi-group CGIM blocks in `BlockBER.lean`)
+  and Section VI benchmark instantiations `(G, P, M) ∈ {(1, 8, 1024), (2, 4, 16), (4, 2, 4)}`
+  with `L = 8`, `B = 16`, `N_r ∈ {1, 3, 5}`, and `m = 2`.
 -/
 
 public section
@@ -86,8 +86,8 @@ def noiselessBranchResponse (G : ℕ) {Nr P : ℕ} (h : Fin Nr → ℂ)
 theorem noiselessBranchResponse_def (G : ℕ) {Nr P : ℕ} (h : Fin Nr → ℂ)
     (v : BranchState P) :
     noiselessBranchResponse G h v =
-      Matrix.of fun r p ↦ h r * ((normBranchAmp G v : ℝ) : ℂ) * if p = v.code then 1 else 0 := by
-  rfl
+      Matrix.of fun r p ↦ h r * ((normBranchAmp G v : ℝ) : ℂ) * if p = v.code then 1 else 0 :=
+  by rfl
 
 /-- Entrywise evaluation of `noiselessBranchResponse`. -/
 @[simp]
@@ -138,7 +138,7 @@ theorem branchSquaredDistance_symm (G : ℕ) {P : ℕ} (v v' : BranchState P) :
 /-- Self-distance of a branch state vanishes. -/
 @[simp]
 theorem branchSquaredDistance_self (G : ℕ) {P : ℕ} (v : BranchState P) :
-    branchSquaredDistance G v v = 0 := by simp [branchSquaredDistance_def]
+    branchSquaredDistance G v v = 0 := by simp [branchSquaredDistance_def G v v]
 
 /-- Distinct branch states with nonzero PAM amplitudes have strictly positive squared distance
 for any `G > 0`. -/
@@ -606,7 +606,7 @@ theorem unconditionalPEP_nakagami_le {Ω : Type*} [MeasurableSpace Ω] {P : Meas
 /-! ### Two-Exponential Chiani Approximation -/
 
 /-- Chiani's two-exponential approximation `Q(x) ≈ (1/12) e^{-x^2/2} + (1/4) e^{-2 x^2/3}`. -/
-def chianiQApprox (x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def chianiQApprox (x : ℝ) : ℝ :=
   (1 / 12 : ℝ) * Real.exp (-x ^ 2 / 2) + (1 / 4 : ℝ) * Real.exp (-2 * x ^ 2 / 3)
 
 /-- Definitional formula for `chianiQApprox`. -/
@@ -726,7 +726,7 @@ theorem twoExpPEPApprox_awgn_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
 
 /-- Exact average bit error rate of a branch detector `det` over equiprobable branch states
 `v ∈ states` labeled by `b_br`-bit vectors `label v`. -/
-def branchBER {Ω : Type*} [MeasurableSpace Ω] {P bbr : ℕ}
+@[nolint defsWithUnderscore] def branchBER {Ω : Type*} [MeasurableSpace Ω] {P bbr : ℕ}
     (states : Finset (BranchState P)) (label : BranchState P → (Fin bbr → Bool))
     (P_tx : BranchState P → Measure Ω) (det : Ω → BranchState P) : ℝ :=
   ((states.card * bbr : ℕ) : ℝ)⁻¹ *
@@ -763,7 +763,7 @@ theorem branchBERUnionBound_mono {P bbr : ℕ} (states : Finset (BranchState P))
     {pep₁ pep₂ : BranchState P → BranchState P → ℝ}
     (hle : ∀ v ∈ states, ∀ v' ∈ states, v' ≠ v → pep₁ v v' ≤ pep₂ v v') :
     branchBERUnionBound states label pep₁ ≤ branchBERUnionBound states label pep₂ := by
-  rw [branchBERUnionBound_def, branchBERUnionBound_def]
+  rw [branchBERUnionBound_def states label, branchBERUnionBound_def states label]
   refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr (Nat.cast_nonneg _))
   refine Finset.sum_le_sum fun v hv ↦ Finset.sum_le_sum fun v' hv' ↦ ?_
   rw [Finset.mem_filter] at hv'
@@ -839,27 +839,491 @@ theorem branchBER_le_unionBound {Ω : Type*} [MeasurableSpace Ω] {P bbr : ℕ}
       exact hE_meas v hv v' hv'.1 hv'.2)
   exact (integral_mono (hint v hv) hint_rhs hpoint).trans_eq heq_rhs
 
-/-- Fading-averaged full-pair BER union bound when each pairwise error event `E v v'` has
-conditional probability `Q(√(Ω d_{v, v'}^2 / (2 N₀)))`. -/
-theorem branchBER_le_fading_unionBound {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    {G P_dim bbr : ℕ} (states : Finset (BranchState P_dim))
+/-- Branch constellation `Fin P × 𝒜` of all `(code, amp)` states with `amp ∈ 𝒜`. -/
+def branchStatesOfAlphabet (P : ℕ) (𝒜 : Finset ℝ) : Finset (BranchState P) :=
+  (Finset.univ ×ˢ 𝒜).image fun pa ↦ ⟨pa.1, pa.2⟩
+
+/-- Definitional formula for `branchStatesOfAlphabet`. -/
+theorem branchStatesOfAlphabet_def (P : ℕ) (𝒜 : Finset ℝ) :
+    branchStatesOfAlphabet P 𝒜 = (Finset.univ ×ˢ 𝒜).image fun pa ↦ ⟨pa.1, pa.2⟩ := by rfl
+
+/-- Membership characterization for `branchStatesOfAlphabet`. -/
+@[simp]
+theorem mem_branchStatesOfAlphabet_iff {P : ℕ} {𝒜 : Finset ℝ} (v : BranchState P) :
+    v ∈ branchStatesOfAlphabet P 𝒜 ↔ v.amp ∈ 𝒜 := by
+  simp only [branchStatesOfAlphabet_def, Finset.mem_image, Finset.mem_product, Finset.mem_univ,
+    true_and, Prod.exists]
+  exact ⟨by rintro ⟨_, a, ha, rfl⟩; exact ha, fun hv ↦ ⟨v.code, v.amp, hv, rfl⟩⟩
+
+/-- Nonemptiness of `branchStatesOfAlphabet` when `P > 0` and `𝒜` is nonempty. -/
+theorem branchStatesOfAlphabet_nonempty {P : ℕ} [NeZero P] {𝒜 : Finset ℝ}
+    (h𝒜 : 𝒜.Nonempty) : (branchStatesOfAlphabet P 𝒜).Nonempty :=
+  let ⟨a, ha⟩ := h𝒜; ⟨⟨0, a⟩, (mem_branchStatesOfAlphabet_iff _).mpr ha⟩
+
+/-- Cardinality of `branchStatesOfAlphabet P 𝒜` equals `P * 𝒜.card`. -/
+theorem card_branchStatesOfAlphabet (P : ℕ) (𝒜 : Finset ℝ) :
+    (branchStatesOfAlphabet P 𝒜).card = P * 𝒜.card := by
+  rw [branchStatesOfAlphabet_def, Finset.card_image_of_injective]
+  · simp [Finset.card_product]
+  · intro a b hab; exact Prod.ext (congrArg BranchState.code hab) (congrArg BranchState.amp hab)
+
+private theorem noiselessBranchResponse_eq_noiselessDespreadResponse
+    (G : ℕ) {Nr P : ℕ} (h : Fin Nr → ℂ) (v : BranchState P) (pQ : Fin P) :
+    noiselessBranchResponse G h v = noiselessDespreadResponse G h v.code pQ v.amp 0 := by
+  ext r p
+  simp only [noiselessBranchResponse_apply, noiselessDespreadResponse_apply, stdBasisVec_apply,
+    normBranchAmp_apply, div_eq_mul_inv]
+  split_ifs <;> simp <;> ring
+
+private theorem expandedGroupMetric_branch (H : ℝ) (G : ℕ) {P : ℕ} (z : Fin P → ℂ)
+    (v : BranchState P) (pQ : Fin P) :
+    expandedGroupMetric H G z ⟨v.code, pQ, v.amp, 0⟩ =
+      branchMLMetric H G (fun p ↦ (z p).re) v.code v.amp := by
+  simp [expandedGroupMetric_apply, branchMLMetric_apply]
+
+/-- Frobenius-norm expansion for a single representative branch response:
+`‖R_b - R̄_b(v)‖_F² = ‖R_b‖_F² + branchMLMetric (‖h‖₂²) G (Re(hᴴ R_b)) v.code v.amp`. -/
+theorem branch_frobenius_norm_sq_eq_add_branchMLMetric (G : ℕ) {Nr P : ℕ} (hG : 0 < G)
+    (h : Fin Nr → ℂ) (Rb : Matrix (Fin Nr) (Fin P) ℂ) (v : BranchState P) :
+    ‖Rb - noiselessBranchResponse G h v‖ ^ 2 =
+      ‖Rb‖ ^ 2 +
+        branchMLMetric (mrcChannelGain h) G (fun p ↦ (matchedFilterOutput h Rb p).re)
+          v.code v.amp := by
+  have hobj :=
+    groupMLObjective_eq_norm_sq_add_expandedGroupMetric G hG h Rb ⟨v.code, v.code, v.amp, 0⟩
+  rwa [groupMLObjective_def, ← noiselessBranchResponse_eq_noiselessDespreadResponse G h v v.code,
+    expandedGroupMetric_branch] at hobj
+
+/-- Concrete single-branch ML/GD detector mapping channel `h` and branch observation `R_b`
+to the greedy decision `(p̂, â) ∈ Fin P × 𝒜`. -/
+def branchGDDetector (G : ℕ) (𝒜 : Finset ℝ) (h𝒜 : 𝒜.Nonempty) {Nr P : ℕ} [NeZero P]
+    (h : Fin Nr → ℂ) (Rb : Matrix (Fin Nr) (Fin P) ℂ) : BranchState P :=
+  let d := gdBranchDecision (mrcChannelGain h) G 𝒜 h𝒜 (fun p ↦ (matchedFilterOutput h Rb p).re)
+  ⟨d.1, d.2⟩
+
+/-- Definitional formula for `branchGDDetector`. -/
+theorem branchGDDetector_def (G : ℕ) (𝒜 : Finset ℝ) (h𝒜 : 𝒜.Nonempty) {Nr P : ℕ} [NeZero P]
+    (h : Fin Nr → ℂ) (Rb : Matrix (Fin Nr) (Fin P) ℂ) :
+    branchGDDetector G 𝒜 h𝒜 h Rb =
+      let d := gdBranchDecision (mrcChannelGain h) G 𝒜 h𝒜
+        (fun p ↦ (matchedFilterOutput h Rb p).re)
+      ⟨d.1, d.2⟩ := by rfl
+
+/-- The output of `branchGDDetector` always lies in `branchStatesOfAlphabet P 𝒜`. -/
+theorem branchGDDetector_mem (G : ℕ) (𝒜 : Finset ℝ) (h𝒜 : 𝒜.Nonempty) {Nr P : ℕ} [NeZero P]
+    (h : Fin Nr → ℂ) (Rb : Matrix (Fin Nr) (Fin P) ℂ) :
+    branchGDDetector G 𝒜 h𝒜 h Rb ∈ branchStatesOfAlphabet P 𝒜 := by
+  have hgd := isGDBranchDecision_gdBranchDecision (mrcChannelGain h) G 𝒜 h𝒜
+    (fun p ↦ (matchedFilterOutput h Rb p).re)
+  rw [isGDBranchDecision_def, isNearestPamSlicer_def] at hgd
+  exact (mem_branchStatesOfAlphabet_iff _).mpr hgd.2.1
+
+/-- `branchGDDetector` minimizes `‖R_b - R̄_b(v')‖_F²` over `v' ∈ branchStatesOfAlphabet P 𝒜`
+whenever `0 < G`, `IsSymmetricZeroFreeAlphabet 𝒜`, and `0 < ‖h‖₂²`. -/
+theorem branchGDDetector_minimizes_frobenius {G Nr P : ℕ} [NeZero P] (hG : 0 < G)
+    {𝒜 : Finset ℝ} (hA : IsSymmetricZeroFreeAlphabet 𝒜) {h : Fin Nr → ℂ}
+    (hh : 0 < mrcChannelGain h) (Rb : Matrix (Fin Nr) (Fin P) ℂ)
+    {v' : BranchState P} (hv' : v' ∈ branchStatesOfAlphabet P 𝒜) :
+    ‖Rb - noiselessBranchResponse G h (branchGDDetector G 𝒜 hA.nonempty h Rb)‖ ^ 2 ≤
+      ‖Rb - noiselessBranchResponse G h v'‖ ^ 2 := by
+  have hgd := isGDBranchDecision_gdBranchDecision (mrcChannelGain h) G 𝒜 hA.nonempty
+    (fun p ↦ (matchedFilterOutput h Rb p).re)
+  have hml := (isGDBranchDecision_iff_isBranchMLMinimizer hh hG hA
+    (fun p ↦ (matchedFilterOutput h Rb p).re) _ _).mp hgd
+  rw [isBranchMLMinimizer_def] at hml
+  rw [branch_frobenius_norm_sq_eq_add_branchMLMetric G hG h Rb,
+    branch_frobenius_norm_sq_eq_add_branchMLMetric G hG h Rb, branchGDDetector_def]
+  exact add_le_add le_rfl (hml.2 v'.code v'.amp ((mem_branchStatesOfAlphabet_iff _).mp hv'))
+
+/-- Any erroneous decision `branchGDDetector ... = v'` on `R_b = R̄_b(v) + N_b` implies the
+pairwise error event `pairwiseErrorEvent G h v v' N_b`. -/
+theorem pairwiseErrorEvent_of_branchGDDetector_eq {G Nr P : ℕ} [NeZero P] (hG : 0 < G)
+    {𝒜 : Finset ℝ} (hA : IsSymmetricZeroFreeAlphabet 𝒜) (h : Fin Nr → ℂ)
+    (Nb : Matrix (Fin Nr) (Fin P) ℂ) {v v' : BranchState P}
+    (hv : v ∈ branchStatesOfAlphabet P 𝒜)
+    (hdet : branchGDDetector G 𝒜 hA.nonempty h (noiselessBranchResponse G h v + Nb) = v') :
+    pairwiseErrorEvent G h v v' Nb := by
+  rw [pairwiseErrorEvent_def]
+  by_cases hh : mrcChannelGain h = 0
+  · have hzero : ∀ r : Fin Nr, h r = 0 := fun r ↦ norm_eq_zero.mp (sq_eq_zero_iff.mp
+      ((Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ sq_nonneg (‖h i‖)).mp hh r (Finset.mem_univ r)))
+    have hr0 : ∀ w : BranchState P, noiselessBranchResponse G h w = 0 := fun w ↦ by
+      ext r p; simp [noiselessBranchResponse_apply, hzero r]
+    simp [hr0]
+  · have hhpos : 0 < mrcChannelGain h := lt_of_le_of_ne (mrcChannelGain_nonneg h) (Ne.symm hh)
+    have hmin := branchGDDetector_minimizes_frobenius hG hA hhpos
+      (noiselessBranchResponse G h v + Nb) hv
+    rw [hdet] at hmin; simpa using hmin
+
+private theorem choose_eq_of_pred_eq {α : Type*} {P Q : α → Prop}
+    (hP : ∃ x, P x) (hQ : ∃ x, Q x) (heq : ∀ x, P x ↔ Q x) :
+    Classical.choose hP = Classical.choose hQ := by
+  have : P = Q := funext fun x ↦ propext (heq x)
+  subst this; rfl
+
+private theorem measurableSet_preimage_singleton_of_opt {Ω ι : Type*} [MeasurableSpace Ω]
+    (s : Finset ι) (f : Ω → ι → ℝ) (hf : ∀ i ∈ s, Measurable (fun ω ↦ f ω i)) (sel : Ω → ι)
+    (hcongr : ∀ ω₁ ω₂, (∀ i ∈ s, (∀ j ∈ s, f ω₁ i ≤ f ω₁ j) ↔ (∀ j ∈ s, f ω₂ i ≤ f ω₂ j)) →
+      sel ω₁ = sel ω₂) (q : ι) : MeasurableSet (sel ⁻¹' {q}) := by
+  classical
+  let optSet (ω : Ω) : Finset ι := s.filter fun i ↦ ∀ j ∈ s, f ω i ≤ f ω j
+  have hcell : ∀ A : Finset ι, MeasurableSet {ω : Ω | optSet ω = A} := fun A ↦ by
+    by_cases hsub : A ⊆ s
+    · have heq : {ω : Ω | optSet ω = A} = (⋂ i ∈ A, ⋂ j ∈ s, {ω : Ω | f ω i ≤ f ω j}) ∩
+          (⋂ i ∈ (s \ A), ⋃ j ∈ s, {ω : Ω | f ω j < f ω i}) := by
+        ext ω
+        simp only [Set.mem_ofPred_eq, Finset.ext_iff, Set.mem_inter_iff,
+          Set.mem_iInter, Set.mem_iUnion, Finset.mem_sdiff]
+        constructor
+        · intro h
+          refine ⟨fun i hi j hj ↦ (Finset.mem_filter.mp ((h i).mpr hi)).2 j hj, fun i hi ↦ ?_⟩
+          have hnot : ¬ (i ∈ s ∧ ∀ j ∈ s, f ω i ≤ f ω j) := by
+            simpa [optSet] using (h i).not.mpr hi.2
+          push Not at hnot; obtain ⟨j, hj, hlt⟩ := hnot hi.1; exact ⟨j, hj, hlt⟩
+        · rintro ⟨h1, h2⟩ i
+          refine ⟨fun hmem ↦ ?_, fun hiA ↦ Finset.mem_filter.mpr ⟨hsub hiA, h1 i hiA⟩⟩
+          rw [Finset.mem_filter] at hmem
+          by_contra hiA; obtain ⟨j, hj, hlt⟩ := h2 i ⟨hmem.1, hiA⟩
+          exact (not_le.mpr hlt) (hmem.2 j hj)
+      rw [heq]
+      exact (Finset.measurableSet_biInter A fun i hi ↦
+          Finset.measurableSet_biInter s fun j hj ↦
+            measurableSet_le (hf i (hsub hi)) (hf j hj)).inter
+        (Finset.measurableSet_biInter (s \ A) fun i hi ↦
+          Finset.measurableSet_biUnion s fun j hj ↦
+            measurableSet_lt (hf j hj) (hf i (Finset.mem_sdiff.mp hi).1))
+    · have hempty : {ω : Ω | optSet ω = A} = ∅ := by
+        ext ω; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+        exact fun h ↦ hsub (h ▸ Finset.filter_subset _ _)
+      rw [hempty]; exact MeasurableSet.empty
+  have hpre : sel ⁻¹' {q} =
+      ⋃ (A ∈ s.powerset) (_ : ∃ ω₀, optSet ω₀ = A ∧ sel ω₀ = q), {ω : Ω | optSet ω = A} := by
+    ext ω
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_iUnion, Set.mem_ofPred_eq,
+      Finset.mem_powerset]
+    refine ⟨fun hω ↦ ⟨optSet ω, Finset.filter_subset _ _, ⟨ω, rfl, hω⟩, rfl⟩, ?_⟩
+    rintro ⟨A, _, ⟨ω₀, hω₀, hq⟩, hω⟩
+    exact (hcongr ω ω₀ fun i hi ↦ by
+      simpa [optSet, hi] using Finset.ext_iff.mp (hω.trans hω₀.symm) i).trans hq
+  rw [hpre]
+  exact Finset.measurableSet_biUnion _ fun A _ ↦ MeasurableSet.iUnion fun _ ↦ hcell A
+
+private theorem measurable_gdActiveIndex {P : ℕ} [NeZero P] :
+    Measurable (gdActiveIndex (P := P)) := by
+  classical
+  have hsingle : ∀ q : Fin P, MeasurableSet (gdActiveIndex (P := P) ⁻¹' {q}) :=
+    measurableSet_preimage_singleton_of_opt Finset.univ (fun (y : Fin P → ℝ) p ↦ -|y p|)
+      (fun p _ ↦ (continuous_abs.measurable.comp (measurable_pi_apply p)).neg) gdActiveIndex
+      (fun _ _ heq ↦ by
+        simp only [gdActiveIndex_def]
+        exact choose_eq_of_pred_eq _ _ fun p ↦
+          and_congr_right fun hp ↦ by simpa [neg_le_neg_iff] using heq p hp)
+  intro s _
+  rw [show gdActiveIndex (P := P) ⁻¹' s =
+      ⋃ q ∈ Finset.univ.filter (· ∈ s), gdActiveIndex (P := P) ⁻¹' {q} by ext y; simp]
+  exact Finset.measurableSet_biUnion _ fun q _ ↦ hsingle q
+
+private theorem measurable_nearestPamSlice (𝒜 : Finset ℝ) (h𝒜 : 𝒜.Nonempty) :
+    Measurable (nearestPamSlice 𝒜 h𝒜) := by
+  classical
+  have hsingle : ∀ a : ℝ, MeasurableSet (nearestPamSlice 𝒜 h𝒜 ⁻¹' {a}) :=
+    measurableSet_preimage_singleton_of_opt 𝒜 (fun x a ↦ |x - a|)
+      (fun a _ ↦ continuous_abs.measurable.comp (measurable_id.sub_const a)) (nearestPamSlice 𝒜 h𝒜)
+      (fun _ _ heq ↦ by
+        simp only [nearestPamSlice_def]
+        exact choose_eq_of_pred_eq _ _ fun a ↦ and_congr_right fun ha ↦ heq a ha)
+  intro s _
+  have hs : nearestPamSlice 𝒜 h𝒜 ⁻¹' s =
+      ⋃ a ∈ 𝒜.filter (· ∈ s), nearestPamSlice 𝒜 h𝒜 ⁻¹' {a} := by
+    ext x
+    simp only [Set.mem_preimage, Set.mem_iUnion, Finset.mem_filter, Set.mem_singleton_iff]
+    refine ⟨fun hx ↦ ?_, fun ⟨_, ⟨_, has⟩, hxa⟩ ↦ hxa ▸ has⟩
+    have hmem := isNearestPamSlicer_nearestPamSlice 𝒜 h𝒜 x
+    rw [isNearestPamSlicer_def] at hmem
+    exact ⟨nearestPamSlice 𝒜 h𝒜 x, ⟨hmem.1, hx⟩, rfl⟩
+  rw [hs]; exact Finset.measurableSet_biUnion _ fun a _ ↦ hsingle a
+
+private theorem measurable_branchGDDetector_components {G Nr P : ℕ} [NeZero P]
+    (𝒜 : Finset ℝ) (h𝒜 : 𝒜.Nonempty) :
+    Measurable (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P → ℂ) ↦
+        (branchGDDetector G 𝒜 h𝒜 obs.1 (Matrix.of obs.2)).code) ∧
+      Measurable (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P → ℂ) ↦
+        (branchGDDetector G 𝒜 h𝒜 obs.1 (Matrix.of obs.2)).amp) := by
+  have hH : Measurable (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P → ℂ) ↦ mrcChannelGain obs.1) :=
+    Finset.measurable_sum _ fun r _ ↦ Measurable.pow_const
+      (continuous_norm.measurable.comp ((measurable_pi_apply r).comp measurable_fst)) 2
+  have hy : Measurable (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P → ℂ) ↦
+      fun p : Fin P ↦ (matchedFilterOutput obs.1 (Matrix.of obs.2) p).re) := by
+    refine Measurable.of_eval fun p ↦ Complex.continuous_re.measurable.comp ?_
+    rw [show (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P → ℂ) ↦
+        matchedFilterOutput obs.1 (Matrix.of obs.2) p) =
+        fun obs ↦ ∑ r : Fin Nr, star (obs.1 r) * obs.2 r p by
+      ext obs; simp [matchedFilterOutput_apply]]
+    refine Finset.measurable_sum _ fun r _ ↦ ?_
+    have h1 : Measurable (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P → ℂ) ↦ obs.1 r) :=
+      (measurable_pi_apply r).comp measurable_fst
+    have h2 : Measurable (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P → ℂ) ↦ obs.2 r p) :=
+      (measurable_pi_apply p).comp ((measurable_pi_apply r).comp measurable_snd)
+    exact (continuous_star.measurable.comp h1).mul h2
+  have hcode : Measurable (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P → ℂ) ↦
+      (branchGDDetector G 𝒜 h𝒜 obs.1 (Matrix.of obs.2)).code) := by
+    rw [show (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P → ℂ) ↦
+        (branchGDDetector G 𝒜 h𝒜 obs.1 (Matrix.of obs.2)).code) =
+        fun obs ↦ gdActiveIndex (fun p ↦ (matchedFilterOutput obs.1 (Matrix.of obs.2) p).re) by
+      ext obs; simp [branchGDDetector_def, gdBranchDecision_def]]
+    exact (measurable_gdActiveIndex (P := P)).comp hy
+  refine ⟨hcode, ?_⟩
+  have hidx : Measurable (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P → ℂ) ↦ fun p : Fin P ↦
+      Real.sqrt G * (matchedFilterOutput obs.1 (Matrix.of obs.2) p).re / mrcChannelGain obs.1) :=
+    Measurable.of_eval fun p ↦ (measurable_const.mul ((measurable_pi_apply p).comp hy)).div hH
+  have heval : Measurable (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P → ℂ) ↦
+      Real.sqrt G * (matchedFilterOutput obs.1 (Matrix.of obs.2) (gdActiveIndex
+        (fun p ↦ (matchedFilterOutput obs.1 (Matrix.of obs.2) p).re))).re /
+        mrcChannelGain obs.1) := by
+    rw [show (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P → ℂ) ↦
+        Real.sqrt G * (matchedFilterOutput obs.1 (Matrix.of obs.2) (gdActiveIndex
+          (fun p ↦ (matchedFilterOutput obs.1 (Matrix.of obs.2) p).re))).re /
+          mrcChannelGain obs.1) = fun obs ↦ ∑ q : Fin P,
+        if gdActiveIndex (fun p ↦ (matchedFilterOutput obs.1 (Matrix.of obs.2) p).re) = q then
+          Real.sqrt G * (matchedFilterOutput obs.1 (Matrix.of obs.2) q).re / mrcChannelGain obs.1
+        else 0 by ext obs; simp [Finset.sum_ite_eq]]
+    refine Finset.measurable_sum _ fun q _ ↦ Measurable.ite
+      (((measurable_gdActiveIndex (P := P)).comp hy) (measurableSet_singleton q))
+      ((measurable_pi_apply q).comp hidx) measurable_const
+  rw [show (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P → ℂ) ↦
+      (branchGDDetector G 𝒜 h𝒜 obs.1 (Matrix.of obs.2)).amp) =
+      fun obs ↦ nearestPamSlice 𝒜 h𝒜
+        (Real.sqrt G * (matchedFilterOutput obs.1 (Matrix.of obs.2) (gdActiveIndex
+          (fun p ↦ (matchedFilterOutput obs.1 (Matrix.of obs.2) p).re))).re /
+          mrcChannelGain obs.1) by ext obs; simp [branchGDDetector_def, gdBranchDecision_def]]
+  exact (measurable_nearestPamSlice 𝒜 h𝒜).comp heval
+
+/-- Any function post-composed with the concrete branch detector `branchGDDetector` is
+measurable on channel-and-branch observations. -/
+theorem measurable_comp_branchGDDetector {G Nr P : ℕ} [NeZero P]
+    {𝒜 : Finset ℝ} (h𝒜 : 𝒜.Nonempty) {β : Type*} [MeasurableSpace β] (f : BranchState P → β) :
+    Measurable (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P → ℂ) ↦
+      f (branchGDDetector G 𝒜 h𝒜 obs.1 (Matrix.of obs.2))) := by
+  classical
+  obtain ⟨hcode, hamp⟩ := measurable_branchGDDetector_components (G := G) (Nr := Nr) (P := P) 𝒜 h𝒜
+  intro s _
+  let det : (Fin Nr → ℂ) × (Fin Nr → Fin P → ℂ) → BranchState P :=
+    fun obs ↦ branchGDDetector G 𝒜 h𝒜 obs.1 (Matrix.of obs.2)
+  have hpre : (fun obs ↦ f (det obs)) ⁻¹' s =
+      ⋃ w ∈ (branchStatesOfAlphabet P 𝒜).filter (fun w ↦ f w ∈ s),
+        ((fun obs ↦ (det obs).code) ⁻¹' {w.code}) ∩ ((fun obs ↦ (det obs).amp) ⁻¹' {w.amp}) := by
+    ext obs
+    simp only [Set.mem_preimage, Set.mem_iUnion, Finset.mem_filter, Set.mem_inter_iff,
+      Set.mem_singleton_iff]
+    refine ⟨fun hobs ↦ ⟨det obs, ⟨branchGDDetector_mem G 𝒜 h𝒜 obs.1 (Matrix.of obs.2), hobs⟩,
+      rfl, rfl⟩, ?_⟩
+    rintro ⟨w, ⟨_, hws⟩, h1, h2⟩; rwa [BranchState.ext h1 h2]
+  rw [hpre]
+  exact Finset.measurableSet_biUnion _ fun w _ ↦
+    (hcode (measurableSet_singleton w.code)).inter (hamp (measurableSet_singleton w.amp))
+
+private theorem measurable_branchResidualNormSq (G Nr P_dim : ℕ) (w : BranchState P_dim) :
+    Measurable (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P_dim → ℂ) ↦
+      ‖Matrix.of obs.2 - noiselessBranchResponse G obs.1 w‖ ^ 2) := by
+  rw [show (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P_dim → ℂ) ↦
+      ‖Matrix.of obs.2 - noiselessBranchResponse G obs.1 w‖ ^ 2) =
+      fun obs ↦ ∑ r : Fin Nr, ∑ p : Fin P_dim,
+        Complex.normSq (obs.2 r p - noiselessBranchResponse G obs.1 w r p) by
+    ext obs; simp [Matrix.frobenius_norm_sq_eq_sum_normSq]]
+  refine Finset.measurable_sum _ fun r _ ↦ Finset.measurable_sum _ fun p _ ↦
+    Complex.continuous_normSq.measurable.comp ?_
+  rw [show (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P_dim → ℂ) ↦
+      obs.2 r p - noiselessBranchResponse G obs.1 w r p) =
+      fun obs ↦ obs.2 r p -
+        obs.1 r * (((normBranchAmp G w : ℝ) : ℂ) * if p = w.code then 1 else 0) by
+    ext obs; simp [noiselessBranchResponse_apply]]
+  have h1 : Measurable (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P_dim → ℂ) ↦ obs.1 r) :=
+    (measurable_pi_apply r).comp measurable_fst
+  have h2 : Measurable (fun obs : (Fin Nr → ℂ) × (Fin Nr → Fin P_dim → ℂ) ↦ obs.2 r p) :=
+    (measurable_pi_apply p).comp ((measurable_pi_apply r).comp measurable_snd)
+  exact h2.sub (h1.mul_const _)
+
+/-- Received channel-and-branch observation `(h, R_b)` for transmitted branch state `v`. -/
+@[nolint defsWithUnderscore] def branchObservation {Ωh Ωn : Type*} (G Nr P_dim : ℕ)
+    (h : Ωh → Fin Nr → ℂ) (Nb : Ωn → (Fin Nr × Fin P_dim) → ℂ)
+    (v : BranchState P_dim) (ω : Ωh × Ωn) : (Fin Nr → ℂ) × (Fin Nr → Fin P_dim → ℂ) :=
+  (h ω.1, fun r p ↦ noiselessBranchResponse G (h ω.1) v r p + Nb ω.2 (r, p))
+
+/-- Definitional formula for `branchObservation`. -/
+theorem branchObservation_def {Ωh Ωn : Type*} (G Nr P_dim : ℕ)
+    (h : Ωh → Fin Nr → ℂ) (Nb : Ωn → (Fin Nr × Fin P_dim) → ℂ)
+    (v : BranchState P_dim) (ω : Ωh × Ωn) :
+    branchObservation G Nr P_dim h Nb v ω =
+      (h ω.1, fun r p ↦ noiselessBranchResponse G (h ω.1) v r p + Nb ω.2 (r, p)) := by rfl
+
+private theorem measurable_branchObservation {Ωh Ωn : Type*} [MeasurableSpace Ωh]
+    [MeasurableSpace Ωn] (G Nr P_dim : ℕ) {h : Ωh → Fin Nr → ℂ} (hm_h : Measurable h)
+    {Nb : Ωn → (Fin Nr × Fin P_dim) → ℂ} (hm_Nb : Measurable Nb) (v : BranchState P_dim) :
+    Measurable (branchObservation G Nr P_dim h Nb v) := by
+  refine Measurable.prodMk (hm_h.comp measurable_fst)
+    (Measurable.of_eval fun r ↦ Measurable.of_eval fun p ↦ ?_)
+  rw [show (fun ω : Ωh × Ωn ↦ noiselessBranchResponse G (h ω.1) v r p + Nb ω.2 (r, p)) =
+      fun ω ↦ h ω.1 r * (((normBranchAmp G v : ℝ) : ℂ) * if p = v.code then 1 else 0) +
+        Nb ω.2 (r, p) by ext ω; simp [noiselessBranchResponse_apply]]
+  exact (((measurable_pi_apply r).comp (hm_h.comp measurable_fst)).mul_const _).add
+    ((measurable_pi_apply (r, p)).comp (hm_Nb.comp measurable_snd))
+
+/-- **Unconditional PEP on a joint fading-and-noise product space**: when `h` and `N_b` are
+independent (`P_h × P_n`), `N_b ~ 𝒞𝒩(0, N₀ I)`, and `‖h‖₂² > 0` almost surely, Fubini/Tonelli
+integration of `conditional_pep_eq_gaussianQ` yields
+`(P_h × P_n)(ℰ_{v → v'}) = 𝔼_h[Q(√(‖h‖₂² d_{v, v'}^2 / (2 N₀)))]`. -/
+theorem prod_measureReal_pairwiseErrorEvent_eq_unconditionalPEP
+    {Ωh Ωn : Type*} [MeasurableSpace Ωh] [MeasurableSpace Ωn]
+    {Ph : Measure Ωh} {Pn : Measure Ωn} [IsProbabilityMeasure Pn]
+    {G Nr P_dim : ℕ} {h : Ωh → Fin Nr → ℂ} (hm_h : Measurable h)
+    (hh_pos : ∀ᵐ ωh ∂Ph, 0 < mrcChannelGain (h ωh))
+    {v v' : BranchState P_dim} (hd : 0 < branchSquaredDistance G v v')
+    {N0 : ℝ} (hN0 : 0 < N0)
+    {Nb : Ωn → (Fin Nr × Fin P_dim) → ℂ} (hm_Nb : Measurable Nb)
+    (hNb : HasLaw Nb
+      (TauCeti.Probability.properComplexGaussianMeasure 0
+        ((N0 : ℂ) • (1 : Matrix (Fin Nr × Fin P_dim) (Fin Nr × Fin P_dim) ℂ))) Pn) :
+    (Ph.prod Pn).real
+        {ω : Ωh × Ωn |
+          pairwiseErrorEvent G (h ω.1) v v' (Matrix.of fun r p ↦ Nb ω.2 (r, p))} =
+      unconditionalPEP (fun ωh ↦ mrcChannelGain (h ωh)) Ph N0 (branchSquaredDistance G v v') := by
+  let S : Set (Ωh × Ωn) :=
+    {ω : Ωh × Ωn | pairwiseErrorEvent G (h ω.1) v v' (Matrix.of fun r p ↦ Nb ω.2 (r, p))}
+  have hS_meas : MeasurableSet S := by
+    have hS_eq : S = branchObservation G Nr P_dim h Nb v ⁻¹'
+        {obs | ‖Matrix.of obs.2 - noiselessBranchResponse G obs.1 v'‖ ^ 2 ≤
+          ‖Matrix.of obs.2 - noiselessBranchResponse G obs.1 v‖ ^ 2} := by
+      ext ω
+      simp only [S, branchObservation_def, Set.mem_preimage, Set.mem_ofPred_eq,
+        pairwiseErrorEvent_def]
+      have hmat : Matrix.of (fun r p ↦ noiselessBranchResponse G (h ω.1) v r p + Nb ω.2 (r, p)) =
+          noiselessBranchResponse G (h ω.1) v + Matrix.of fun r p ↦ Nb ω.2 (r, p) := by
+        ext r p; simp
+      rw [hmat, add_sub_cancel_left]
+    rw [hS_eq]
+    exact (measurable_branchObservation G Nr P_dim hm_h hm_Nb v)
+      (measurableSet_le (measurable_branchResidualNormSq G Nr P_dim v')
+        (measurable_branchResidualNormSq G Nr P_dim v))
+  rw [measureReal_def, Measure.prod_apply hS_meas,
+    ← integral_toReal (measurable_measure_prodMk_left hS_meas).aemeasurable
+      (Filter.Eventually.of_forall fun _ ↦ measure_lt_top Pn _), unconditionalPEP_def]
+  refine integral_congr_ae ?_
+  filter_upwards [hh_pos] with ωh hωh
+  exact conditional_pep_eq_gaussianQ hN0 hωh hd hNb
+
+/-- Under Rayleigh fading `h ~ 𝒞𝒩(0, I_{N_r})` (`N_r > 0`), `mrcChannelGain h > 0`
+almost surely. -/
+theorem ae_mrcChannelGain_pos_rayleigh {Ωh : Type*} [MeasurableSpace Ωh] {Ph : Measure Ωh}
+    {Nr : ℕ} (hNr : 0 < Nr) {h : Ωh → Fin Nr → ℂ}
+    (hh : HasLaw h
+      (TauCeti.Probability.properComplexGaussianMeasure
+        (0 : Fin Nr → ℂ) (1 : Matrix (Fin Nr) (Fin Nr) ℂ)) Ph) :
+    ∀ᵐ ωh ∂Ph, 0 < mrcChannelGain (h ωh) := by
+  have hgain := hasLaw_mrcChannelGain_rayleigh hNr hh
+  exact ae_of_ae_map hgain.aemeasurable
+    (by rw [hgain.map_eq]; exact TauCeti.Probability.ae_pos_gammaMeasure (Nr : ℝ) 1)
+
+/-- Under independent Nakagami-$m$ fading (`m > 0`, `N_r > 0`), `mrcChannelGain h > 0`
+almost surely. -/
+theorem ae_mrcChannelGain_pos_nakagami {Ωh : Type*} [MeasurableSpace Ωh] {Ph : Measure Ωh}
+    {m : ℝ} (hm : 0 < m) {Nr : ℕ} (hNr : 0 < Nr) {h : Ωh → Fin Nr → ℂ}
+    (hindep : iIndepFun (fun r ω ↦ ‖h ω r‖) Ph)
+    (hlaw : ∀ r : Fin Nr, HasLaw (fun ω ↦ ‖h ω r‖) (TauCeti.Probability.nakagamiMeasure m 1) Ph) :
+    ∀ᵐ ωh ∂Ph, 0 < mrcChannelGain (h ωh) := by
+  have hgain := hasLaw_mrcChannelGain_nakagami hm hNr hindep hlaw
+  exact ae_of_ae_map hgain.aemeasurable
+    (by rw [hgain.map_eq]; exact TauCeti.Probability.ae_pos_gammaMeasure (m * Nr) m)
+
+/-- Under AWGN (`N_r > 0`, `|h_r| = 1`), `mrcChannelGain h > 0` everywhere. -/
+theorem ae_mrcChannelGain_pos_awgn {Ωh : Type*} [MeasurableSpace Ωh] {Ph : Measure Ωh}
+    {Nr : ℕ} (hNr : 0 < Nr) {h : Ωh → Fin Nr → ℂ}
+    (hawgn : ∀ ωh (r : Fin Nr), ‖h ωh r‖ = 1) :
+    ∀ᵐ ωh ∂Ph, 0 < mrcChannelGain (h ωh) :=
+  Filter.Eventually.of_forall fun ωh ↦ by
+    rw [mrcChannelGain_awgn (hawgn ωh)]; exact Nat.cast_pos.mpr hNr
+
+/-- **Fading-averaged full-pair BER union bound (`CGIM.tex` Eq. (16))**: on the joint
+fading-and-noise product probability space `P_h × P_n`, the exact branch BER of the concrete
+ML/GD branch detector `branchGDDetector` satisfies the bit-weighted full-pair union bound in
+terms of `unconditionalPEP`, derived from `conditional_pep_eq_gaussianQ` via Fubini/Tonelli. -/
+theorem branchBER_le_fading_unionBound
+    {Ωh Ωn : Type*} [MeasurableSpace Ωh] [MeasurableSpace Ωn]
+    {Ph : Measure Ωh} {Pn : Measure Ωn} [IsProbabilityMeasure Ph] [IsProbabilityMeasure Pn]
+    {G Nr P_dim bbr : ℕ} (hG : 0 < G) [NeZero P_dim]
+    {𝒜 : Finset ℝ} (hA : IsSymmetricZeroFreeAlphabet 𝒜)
     (label : BranchState P_dim → (Fin bbr → Bool))
-    (P_tx : BranchState P_dim → Measure Ω) [∀ v, IsProbabilityMeasure (P_tx v)]
-    (det : Ω → BranchState P_dim) (hdet_mem : ∀ ω, det ω ∈ states)
-    (E : BranchState P_dim → BranchState P_dim → Set Ω)
-    (hE_meas : ∀ v ∈ states, ∀ v' ∈ states, v' ≠ v → MeasurableSet (E v v'))
-    (hdet_err : ∀ v ∈ states, ∀ v' ∈ states, v' ≠ v → ∀ ω, det ω = v' → ω ∈ E v v')
-    (hint : ∀ v ∈ states, Integrable (fun ω ↦ (hammingDist (label v) (label (det ω)) : ℝ))
-      (P_tx v))
-    (Ω_rv : Ω → ℝ) (N0 : ℝ)
-    (hpep : ∀ v ∈ states, ∀ v' ∈ states, v' ≠ v →
-      (P_tx v).real (E v v') = unconditionalPEP Ω_rv P N0 (branchSquaredDistance G v v')) :
-    branchBER states label P_tx det ≤
-      branchBERUnionBound states label
-        (fun v v' ↦ unconditionalPEP Ω_rv P N0 (branchSquaredDistance G v v')) := by
-  have h1 := branchBER_le_unionBound states label P_tx det hdet_mem E hE_meas hdet_err hint
-  have h2 := branchBERUnionBound_mono states label fun v hv v' hv' hne ↦ (hpep v hv v' hv' hne).le
-  exact h1.trans h2
+    {h : Ωh → Fin Nr → ℂ} (hm_h : Measurable h) (hh_pos : ∀ᵐ ωh ∂Ph, 0 < mrcChannelGain (h ωh))
+    {N0 : ℝ} (hN0 : 0 < N0) {Nb : Ωn → (Fin Nr × Fin P_dim) → ℂ} (hm_Nb : Measurable Nb)
+    (hNb : HasLaw Nb
+      (TauCeti.Probability.properComplexGaussianMeasure 0
+        ((N0 : ℂ) • (1 : Matrix (Fin Nr × Fin P_dim) (Fin Nr × Fin P_dim) ℂ))) Pn) :
+    branchBER (branchStatesOfAlphabet P_dim 𝒜) label
+        (fun v ↦ (Ph.prod Pn).map (branchObservation G Nr P_dim h Nb v))
+        (fun obs ↦ branchGDDetector G 𝒜 hA.nonempty obs.1 (Matrix.of obs.2)) ≤
+      branchBERUnionBound (branchStatesOfAlphabet P_dim 𝒜) label
+        (fun v v' ↦ unconditionalPEP (fun ωh ↦ mrcChannelGain (h ωh)) Ph N0
+          (branchSquaredDistance G v v')) := by
+  let states := branchStatesOfAlphabet P_dim 𝒜
+  let P_tx : BranchState P_dim → Measure ((Fin Nr → ℂ) × (Fin Nr → Fin P_dim → ℂ)) :=
+    fun v ↦ (Ph.prod Pn).map (branchObservation G Nr P_dim h Nb v)
+  let det : (Fin Nr → ℂ) × (Fin Nr → Fin P_dim → ℂ) → BranchState P_dim :=
+    fun obs ↦ branchGDDetector G 𝒜 hA.nonempty obs.1 (Matrix.of obs.2)
+  let E : BranchState P_dim → BranchState P_dim →
+      Set ((Fin Nr → ℂ) × (Fin Nr → Fin P_dim → ℂ)) :=
+    fun v v' ↦
+      {obs | ‖Matrix.of obs.2 - noiselessBranchResponse G obs.1 v'‖ ^ 2 ≤
+        ‖Matrix.of obs.2 - noiselessBranchResponse G obs.1 v‖ ^ 2}
+  have hprob : ∀ v, IsProbabilityMeasure (P_tx v) := fun v ↦
+    ⟨by rw [Measure.map_apply (measurable_branchObservation G Nr P_dim hm_h hm_Nb v)
+      MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
+  have hdet_mem : ∀ obs, det obs ∈ states :=
+    fun obs ↦ branchGDDetector_mem G 𝒜 hA.nonempty obs.1 (Matrix.of obs.2)
+  have hE_meas : ∀ v ∈ states, ∀ v' ∈ states, v' ≠ v → MeasurableSet (E v v') :=
+    fun _ _ _ _ _ ↦ measurableSet_le
+      (measurable_branchResidualNormSq G Nr P_dim _) (measurable_branchResidualNormSq G Nr P_dim _)
+  have hdet_err : ∀ v ∈ states, ∀ v' ∈ states, v' ≠ v → ∀ obs, det obs = v' → obs ∈ E v v' := by
+    intro v hv v' _ _ obs hobs
+    dsimp only [E, Set.mem_ofPred_eq]
+    have hpw := pairwiseErrorEvent_of_branchGDDetector_eq hG hA obs.1
+      (Matrix.of obs.2 - noiselessBranchResponse G obs.1 v) hv (v' := v')
+      (by
+        rw [show noiselessBranchResponse G obs.1 v +
+            (Matrix.of obs.2 - noiselessBranchResponse G obs.1 v) = Matrix.of obs.2 by
+          ext r p; simp]
+        exact hobs)
+    simpa [pairwiseErrorEvent_def] using hpw
+  have hint : ∀ v ∈ states,
+      Integrable (fun obs ↦ (hammingDist (label v) (label (det obs)) : ℝ)) (P_tx v) := by
+    intro v _
+    refine Integrable.of_bound (measurable_comp_branchGDDetector (G := G) (Nr := Nr) hA.nonempty
+      fun w ↦ (hammingDist (label v) (label w) : ℝ)).aestronglyMeasurable bbr ?_
+    refine Filter.Eventually.of_forall fun obs ↦ ?_
+    rw [Real.norm_of_nonneg (Nat.cast_nonneg _)]
+    exact_mod_cast (by simpa using (hammingDist_le_card_fintype :
+      hammingDist (label v) (label (det obs)) ≤ Fintype.card (Fin bbr)) :
+      hammingDist (label v) (label (det obs)) ≤ bbr)
+  have hpep : ∀ v ∈ states, ∀ v' ∈ states, v' ≠ v →
+      (P_tx v).real (E v v') =
+        unconditionalPEP (fun ωh ↦ mrcChannelGain (h ωh)) Ph N0 (branchSquaredDistance G v v') := by
+    intro v hv v' hv' hne
+    have hv_amp : v.amp ≠ 0 :=
+      fun h0 ↦ hA.zero_notMem (h0 ▸ (mem_branchStatesOfAlphabet_iff _).mp hv)
+    have hd : 0 < branchSquaredDistance G v v' := branchSquaredDistance_pos_of_ne hG hne.symm hv_amp
+    have hE_pre : branchObservation G Nr P_dim h Nb v ⁻¹' E v v' =
+        {ω : Ωh × Ωn |
+          pairwiseErrorEvent G (h ω.1) v v' (Matrix.of fun r p ↦ Nb ω.2 (r, p))} := by
+      ext ω
+      simp only [Set.mem_preimage, E, Set.mem_ofPred_eq, pairwiseErrorEvent_def,
+        branchObservation_def]
+      rw [show Matrix.of (fun r p ↦ noiselessBranchResponse G (h ω.1) v r p + Nb ω.2 (r, p)) =
+          noiselessBranchResponse G (h ω.1) v + Matrix.of fun r p ↦ Nb ω.2 (r, p) by ext r p; simp,
+        add_sub_cancel_left]
+    rw [show P_tx v = (Ph.prod Pn).map (branchObservation G Nr P_dim h Nb v) from rfl,
+      measureReal_def, Measure.map_apply (measurable_branchObservation G Nr P_dim hm_h hm_Nb v)
+      (hE_meas v hv v' hv' hne), ← measureReal_def, hE_pre]
+    exact prod_measureReal_pairwiseErrorEvent_eq_unconditionalPEP hm_h hh_pos hd hN0 hm_Nb hNb
+  exact (branchBER_le_unionBound states label P_tx det hdet_mem E hE_meas hdet_err hint).trans
+    (branchBERUnionBound_mono states label fun v hv v' hv' hne ↦ (hpep v hv v' hv' hne).le)
 
 /-! ### Section VI Equal-Rate Benchmark Configurations -/
 
@@ -1019,5 +1483,16 @@ theorem nakagami_m2_diversity_benchmarks {Ω : Type*} [MeasurableSpace Ω] {P : 
   ring
 
 end Papers.arxiv_2608_24642
+
+attribute [nolint defsWithUnderscore] Papers.arxiv_2608_24642.instDecidableEqBranchState
+  Papers.arxiv_2608_24642.BranchState.code Papers.arxiv_2608_24642.BranchState.amp
+  Papers.arxiv_2608_24642.instDecidableEqBranchState.decEq
+  Papers.arxiv_2608_24642.normBranchAmp Papers.arxiv_2608_24642.noiselessBranchResponse
+  Papers.arxiv_2608_24642.branchSquaredDistance Papers.arxiv_2608_24642.pairwiseErrorEvent
+  Papers.arxiv_2608_24642.mrcChannelGain Papers.arxiv_2608_24642.unconditionalPEP
+  Papers.arxiv_2608_24642.twoExpPEPApprox Papers.arxiv_2608_24642.branchBERUnionBound
+  Papers.arxiv_2608_24642.branchStatesOfAlphabet Papers.arxiv_2608_24642.branchGDDetector
+  Papers.arxiv_2608_24642.grayBranchLabel Papers.arxiv_2608_24642.branchStateOfIndex
+  Papers.arxiv_2608_24642.canonicalBranchStates
 
 end

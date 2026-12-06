@@ -48,7 +48,7 @@ Corresponds to `sections/pi.tex` (Section 2.1, `fig:proc`) and
 substitutions).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_12652.PiCalculus
 
@@ -56,7 +56,7 @@ namespace Papers.arxiv_2607_12652.PiCalculus
 abbrev Name : Type := ℕ
 
 /-- A canonical name strictly avoiding every element of a finite set `s : Finset Name`. -/
-def freshName (s : Finset Name) : Name :=
+@[expose] def freshName (s : Finset Name) : Name :=
   s.sup id + 1
 
 lemma freshName_def (s : Finset Name) : freshName s = s.sup id + 1 := rfl
@@ -91,7 +91,7 @@ instance : Inhabited RawProc := ⟨.zero⟩
 instance : Nontrivial RawProc := ⟨⟨.zero, .rep .zero, by decide⟩⟩
 
 /-- Structural AST size of a raw process, preserved under permutations and $\alpha$-equivalence. -/
-@[simp]
+@[expose, simp]
 def size : RawProc → ℕ
   | .zero => 1
   | .inp _ _ P => P.size + 1
@@ -104,7 +104,7 @@ lemma size_pos (P : RawProc) : 0 < P.size := by
   cases P <;> simp
 
 /-- Finite set of free names occurring in a raw process (`fn(P)`). -/
-@[simp]
+@[expose, simp]
 def freeNames : RawProc → Finset Name
   | .zero => ∅
   | .inp x y P => insert x (P.freeNames.erase y)
@@ -130,7 +130,7 @@ lemma freeNames_res (x : Name) (P : RawProc) :
 lemma freeNames_rep (P : RawProc) : (RawProc.rep P).freeNames = P.freeNames := rfl
 
 /-- Finite set of bound names occurring in a raw process (`bn(P)`). -/
-@[simp]
+@[expose, simp]
 def boundNames : RawProc → Finset Name
   | .zero => ∅
   | .inp _ y P => insert y P.boundNames
@@ -140,13 +140,13 @@ def boundNames : RawProc → Finset Name
   | .rep P => P.boundNames
 
 /-- All names (free or bound) occurring in a raw process. -/
-def allNames (P : RawProc) : Finset Name :=
+@[expose] def allNames (P : RawProc) : Finset Name :=
   P.freeNames ∪ P.boundNames
 
 lemma allNames_def (P : RawProc) : P.allNames = P.freeNames ∪ P.boundNames := rfl
 
 /-- Equivariant action of a name permutation `π : Equiv.Perm Name` on raw processes. -/
-@[simp]
+@[expose, simp]
 def perm (π : Equiv.Perm Name) : RawProc → RawProc
   | .zero => .zero
   | .inp x y P => .inp (π x) (π y) (P.perm π)
@@ -156,7 +156,7 @@ def perm (π : Equiv.Perm Name) : RawProc → RawProc
   | .rep P => .rep (P.perm π)
 
 /-- Swapping two names `a` and `b` everywhere in a raw process. -/
-def swap (a b : Name) (P : RawProc) : RawProc :=
+@[expose] def swap (a b : Name) (P : RawProc) : RawProc :=
   P.perm (Equiv.swap a b)
 
 lemma swap_def (a b : Name) (P : RawProc) : P.swap a b = P.perm (Equiv.swap a b) := rfl
@@ -708,7 +708,7 @@ lemma coe_mk (f : Name → Name) (hf : {x : Name | f x ≠ x}.Finite) (x : Name)
     (⟨f, hf⟩ : Subst) x = f x := rfl
 
 /-- The identity substitution (`Id`). -/
-def id : Subst where
+@[expose] def id : Subst where
   toFun := _root_.id
   finite_support := by simp
 
@@ -720,7 +720,7 @@ instance : Inhabited Subst := ⟨Subst.id⟩
 
 /-- Composition of substitutions `(τ.comp σ) x = τ (σ x)`, representing `σ` followed by `τ`
 (`(P σ) τ = P (τ.comp σ)`). -/
-def comp (τ σ : Subst) : Subst where
+@[expose] def comp (τ σ : Subst) : Subst where
   toFun x := τ (σ x)
   finite_support := by
     refine (τ.finite_support.union σ.finite_support).subset ?_
@@ -745,7 +745,7 @@ lemma comp_assoc (ρ τ σ : Subst) : (ρ.comp τ).comp σ = ρ.comp (τ.comp σ
   ext x; rfl
 
 /-- Pointwise update of a substitution `σ` at `z` to map to `y` (`Function.update σ z y`). -/
-def update (σ : Subst) (z y : Name) : Subst where
+@[expose] def update (σ : Subst) (z y : Name) : Subst where
   toFun := Function.update σ z y
   finite_support := by
     refine (σ.finite_support.insert z).subset ?_
@@ -767,7 +767,7 @@ lemma update_of_ne (σ : Subst) {z y x : Name} (h : x ≠ z) : σ.update z y x =
   simp [h]
 
 /-- Single-name substitution `{y/z}`, mapping `z` to `y` and leaving all other names fixed. -/
-def single (z y : Name) : Subst :=
+@[expose] def single (z y : Name) : Subst :=
   Subst.id.update z y
 
 lemma single_def (z y : Name) : Subst.single z y = Subst.id.update z y := rfl
@@ -784,7 +784,7 @@ lemma single_self (z : Name) : Subst.single z z = Subst.id := by
   split_ifs with h <;> simp [h]
 
 /-- Finite support `Finset` of a substitution `σ`. -/
-noncomputable def support (σ : Subst) : Finset Name :=
+@[expose] noncomputable def support (σ : Subst) : Finset Name :=
   σ.finite_support.toFinset
 
 lemma mem_support_iff (σ : Subst) (x : Name) : x ∈ σ.support ↔ σ x ≠ x := by
@@ -797,7 +797,7 @@ instance : Nontrivial Subst := ⟨⟨Subst.id, Subst.single 0 1, by
   simp at this⟩⟩
 
 /-- Finite-support substitution swapping two names `a` and `b`. -/
-def ofSwap (a b : Name) : Subst where
+@[expose] def ofSwap (a b : Name) : Subst where
   toFun := Equiv.swap a b
   finite_support := by
     refine (Finset.finite_toSet {a, b}).subset ?_

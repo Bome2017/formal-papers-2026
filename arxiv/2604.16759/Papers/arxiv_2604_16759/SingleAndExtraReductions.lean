@@ -25,8 +25,8 @@ Treblecross* (`arXiv:2604.16759v2`):
    `ContainsXXOrX1X`, the guarded equivalence `isSingle_iff_not_containsXXOrX1X` (requiring
    `w ≠ [true, true]`), and the terminal counterexample `single_remark_XX_counterexample`.
 2. **Distance-2 and gap-4 simplifications (`reduce.tex`, Lemma `redrule3`, lines 37–44)**:
-   - `[X 2 X w] ≃ᵣ [2 X w]` (`relabelling_X2X_append`),
-   - `[w X 2 X] ≃ᵣ [w X 2]` (`relabelling_append_X2X`),
+   - `[X 2 X w] ≃ᵣ [2 X w]` (`relabellingX2XAppend`),
+   - `[w X 2 X] ≃ᵣ [w X 2]` (`relabellingAppendX2X`),
    - `[w X 4 X v] ≃ [w X 2] + [2 X v]` (`equiv_append_X4X_append`).
 
 ## Main declarations
@@ -35,8 +35,8 @@ Treblecross* (`arXiv:2604.16759v2`):
   `Papers.«arxiv-2604.16759».ContainsXXOrX1X`,
   `Papers.«arxiv-2604.16759».isSingle_iff_not_containsXXOrX1X`,
   `Papers.«arxiv-2604.16759».single_remark_XX_counterexample`: Section 3 single-position remark.
-- `Papers.«arxiv-2604.16759».relabelling_X2X_append`,
-  `Papers.«arxiv-2604.16759».relabelling_append_X2X`,
+- `Papers.«arxiv-2604.16759».relabellingX2XAppend`,
+  `Papers.«arxiv-2604.16759».relabellingAppendX2X`,
   `Papers.«arxiv-2604.16759».equiv_append_X4X_append`,
   `Papers.«arxiv-2604.16759».lemma_3_3`: Lemma `redrule3`.
 
@@ -260,7 +260,7 @@ private def moveEquiv_XX_vs_1XX (b : Board) :
 private noncomputable def relabelling_XX_vs_1XX (w : Board) :
     PGame.Relabelling (treblecrossGame ([true, true] ++ w))
       (treblecrossGame ([false, true, true] ++ w)) :=
-  relabelling_of_moveEquiv (fun b ↦ [true, true] ++ b) (fun b ↦ [false, true, true] ++ b)
+  relabellingOfMoveEquiv (fun b ↦ [true, true] ++ b) (fun b ↦ [false, true, true] ++ b)
     moveEquiv_XX_vs_1XX
     (fun b m ↦ by
       have h3 := move_XX_ge_three m
@@ -390,7 +390,7 @@ private noncomputable def relabellingOfEq {x₁ x₂ y₁ y₂ : PGame.{0}}
   hx ▸ hy ▸ r
 
 /-- **Lemma `redrule3` (1)** (`reduce.tex`, line 40): `[X 2 X w] ≃ᵣ [2 X w]`. -/
-noncomputable def relabelling_X2X_append (w : Board) :
+noncomputable def relabellingX2XAppend (w : Board) :
     PGame.Relabelling (treblecrossGame ([true, false, false, true] ++ w))
       (treblecrossGame ([false, false, true] ++ w)) :=
   WellFounded.fix (C := fun b ↦
@@ -414,17 +414,17 @@ noncomputable def relabelling_X2X_append (w : Board) :
             rw [heq, hmval, heq]
             have rL : PGame.Relabelling (treblecrossGame ([true, true, false, true] ++ b))
                 (treblecrossGame ([true] ++ b)) :=
-              relabelling_XX1_append ([true] ++ b)
+              relabellingXX1Append ([true] ++ b)
             have rR : PGame.Relabelling (treblecrossGame ([true, false, true] ++ b))
                 (treblecrossGame ([true] ++ b)) :=
-              relabelling_X1X_append b
+              relabellingX1XAppend b
             exact rL.trans rR.symm
           else
             have heq2 : m.1.1 = 2 := by omega
             rw [heq2, hmval, heq2]
             have rL : PGame.Relabelling (treblecrossGame ([true, false, true, true] ++ b))
                 (treblecrossGame ([true, true] ++ b)) :=
-              relabelling_X1X_append ([true] ++ b)
+              relabellingX1XAppend ([true] ++ b)
             exact rL.trans (relabelling_XX_vs_1XX b)
         · let k := m.1.1 - 4
           have hk : m.1.1 = k + 4 := by omega
@@ -452,17 +452,17 @@ noncomputable def relabelling_X2X_append (w : Board) :
             rw [hmval, heq]
             have rL : PGame.Relabelling (treblecrossGame ([true, true, false, true] ++ b))
                 (treblecrossGame ([true] ++ b)) :=
-              relabelling_XX1_append ([true] ++ b)
+              relabellingXX1Append ([true] ++ b)
             have rR : PGame.Relabelling (treblecrossGame ([true, false, true] ++ b))
                 (treblecrossGame ([true] ++ b)) :=
-              relabelling_X1X_append b
+              relabellingX1XAppend b
             exact rL.trans rR.symm
           else
             have heq2 : m.1.1 = 1 := by omega
             rw [hmval, heq2]
             have rL : PGame.Relabelling (treblecrossGame ([true, false, true, true] ++ b))
                 (treblecrossGame ([true, true] ++ b)) :=
-              relabelling_X1X_append ([true] ++ b)
+              relabellingX1XAppend ([true] ++ b)
             exact rL.trans (relabelling_XX_vs_1XX b)
         · let k := m.1.1 - 3
           have hk : m.1.1 = k + 3 := by omega
@@ -476,17 +476,17 @@ noncomputable def relabelling_X2X_append (w : Board) :
           exact ih (b.set k true) hlt_ec) w
 
 /-- **Lemma `redrule3` (2)** (`reduce.tex`, line 41): `[w X 2 X] ≃ᵣ [w X 2]`. -/
-noncomputable def relabelling_append_X2X (w : Board) :
+noncomputable def relabellingAppendX2X (w : Board) :
     PGame.Relabelling (treblecrossGame (w ++ [true, false, false, true]))
       (treblecrossGame (w ++ [true, false, false])) := by
   have hrev1 : (w ++ [true, false, false, true]).reverse =
       [true, false, false, true] ++ w.reverse := by simp
   have hrev2 : (w ++ [true, false, false]).reverse = [false, false, true] ++ w.reverse := by simp
-  refine (relabelling_reverse (w ++ [true, false, false, true])).symm.trans ?_
+  refine (relabellingReverse (w ++ [true, false, false, true])).symm.trans ?_
   rw [hrev1]
-  refine (relabelling_X2X_append w.reverse).trans ?_
+  refine (relabellingX2XAppend w.reverse).trans ?_
   rw [← hrev2]
-  exact relabelling_reverse (w ++ [true, false, false])
+  exact relabellingReverse (w ++ [true, false, false])
 
 private theorem equiv_add_of_step_matching {a b c : Board}
     (habc : ∀ m : LegalMove a,
@@ -649,9 +649,9 @@ private theorem equiv_XX3X_match (w v : Board)
         (treblecrossGame ([false, false, true] ++ v)) := by
       rw [show ([true, true, false, false, false, true] ++ v) =
           [true, true, false] ++ ([false, false, true] ++ v) from rfl]
-      exact (relabelling_XX1_append ([false, false, true] ++ v)).equiv
+      exact (relabellingXX1Append ([false, false, true] ++ v)).equiv
     have hZ : (treblecrossGame [true, true, false]).Equiv 0 := by
-      have r1 := (relabelling_XX1_append []).equiv
+      have r1 := (relabellingXX1Append []).equiv
       have r2 : (treblecrossGame []).Equiv 0 := equiv_zero_of_isEmpty ⟨fun m ↦ Fin.elim0 m.1⟩
       exact r1.trans r2
     have hR : (treblecrossGame ([] ++ [true, true, false]) +
@@ -670,7 +670,7 @@ private theorem equiv_XX3X_match (w v : Board)
             u'.reverse ++ [false, true, true, false] ++ ([false, false, true] ++ v) := by
           simp
         rw [hlist] at hvalid ⊢
-        exact (relabelling_append_1XX1_append hvalid).equiv
+        exact (relabellingAppend1XX1Append hvalid).equiv
       have h1 : (treblecrossGame ((u'.reverse ++ [false]) ++ [true, true, false])).Equiv
           (treblecrossGame u'.reverse) := by
         have hlist : (u'.reverse ++ [false]) ++ [true, true, false] =
@@ -678,7 +678,7 @@ private theorem equiv_XX3X_match (w v : Board)
         rw [hlist]
         have hv1 : IsValidBoard (u'.reverse ++ [false, true, true, false] ++ []) := by
           rw [← hlist]; exact hsub.1
-        have r1 := (relabelling_append_1XX1_append hv1).equiv
+        have r1 := (relabellingAppend1XX1Append hv1).equiv
         have r2 : (treblecrossGame []).Equiv 0 := equiv_zero_of_isEmpty ⟨fun m ↦ Fin.elim0 m.1⟩
         exact r1.trans ((PGame.Equiv.refl _).add_congr r2 |>.trans (PGame.add_zero_equiv _))
       have hR : (treblecrossGame ((u'.reverse ++ [false]) ++ [true, true, false]) +
@@ -857,13 +857,13 @@ private theorem equiv_append_X4X_append_aux (n : ℕ) :
                   ([false, false, true] ++ v))).Equiv
                 (treblecrossGame (w ++ [true]) +
                   treblecrossGame ([true, false, false, true] ++ v)) := by
-              simpa [List.append_assoc] using (relabelling_append_X1X_append hv').equiv
+              simpa [List.append_assoc] using (relabellingAppendX1XAppend hv').equiv
             have r1 : (treblecrossGame (w ++ [true, false, true])).Equiv
                 (treblecrossGame (w ++ [true])) :=
-              (relabelling_append_X1X w).equiv
+              (relabellingAppendX1X w).equiv
             have r2 : (treblecrossGame ([true, false, false, true] ++ v)).Equiv
                 (treblecrossGame ([false, false, true] ++ v)) :=
-              (relabelling_X2X_append v).equiv
+              (relabellingX2XAppend v).equiv
             rw [hlist]
             exact rL.trans (r1.symm.add_congr r2)
           · have hsetL : (w ++ [true, false, false, false, false, true] ++ v).set
@@ -895,13 +895,13 @@ private theorem equiv_append_X4X_append_aux (n : ℕ) :
                   [true, false, true] ++ v)).Equiv
                 (treblecrossGame (w ++ [true, false, false, true]) +
                   treblecrossGame ([true] ++ v)) := by
-              simpa [List.append_assoc] using (relabelling_append_X1X_append hv').equiv
+              simpa [List.append_assoc] using (relabellingAppendX1XAppend hv').equiv
             have r1 : (treblecrossGame (w ++ [true, false, false, true])).Equiv
                 (treblecrossGame (w ++ [true, false, false])) :=
-              (relabelling_append_X2X w).equiv
+              (relabellingAppendX2X w).equiv
             have r2 : (treblecrossGame ([true, false, true] ++ v)).Equiv
                 (treblecrossGame ([true] ++ v)) :=
-              (relabelling_X1X_append v).equiv
+              (relabellingX1XAppend v).equiv
             rw [hlist]
             exact rL.trans (r1.add_congr r2.symm)
           · have hsetL : (w ++ [true, false, false, false, false, true] ++ v).set
@@ -1025,13 +1025,13 @@ private theorem equiv_append_X4X_append_aux (n : ℕ) :
                 ([false, false, true] ++ v))).Equiv
               (treblecrossGame (w ++ [true]) +
                 treblecrossGame ([true, false, false, true] ++ v)) := by
-            simpa [List.append_assoc] using (relabelling_append_X1X_append hval).equiv
+            simpa [List.append_assoc] using (relabellingAppendX1XAppend hval).equiv
           have r1 : (treblecrossGame (w ++ [true, false, true])).Equiv
               (treblecrossGame (w ++ [true])) :=
-            (relabelling_append_X1X w).equiv
+            (relabellingAppendX1X w).equiv
           have r2 : (treblecrossGame ([true, false, false, true] ++ v)).Equiv
               (treblecrossGame ([false, false, true] ++ v)) :=
-            (relabelling_X2X_append v).equiv
+            (relabellingX2XAppend v).equiv
           rw [hlist]
           exact (r1.add_congr r2.symm).trans rL.symm
     · intro m₂
@@ -1076,13 +1076,13 @@ private theorem equiv_append_X4X_append_aux (n : ℕ) :
                 [true, false, true] ++ v)).Equiv
               (treblecrossGame (w ++ [true, false, false, true]) +
                 treblecrossGame ([true] ++ v)) := by
-            simpa [List.append_assoc] using (relabelling_append_X1X_append hval).equiv
+            simpa [List.append_assoc] using (relabellingAppendX1XAppend hval).equiv
           have r1 : (treblecrossGame (w ++ [true, false, false, true])).Equiv
               (treblecrossGame (w ++ [true, false, false])) :=
-            (relabelling_append_X2X w).equiv
+            (relabellingAppendX2X w).equiv
           have r2 : (treblecrossGame ([true, false, true] ++ v)).Equiv
               (treblecrossGame ([true] ++ v)) :=
-            (relabelling_X1X_append v).equiv
+            (relabellingX1XAppend v).equiv
           rw [hlist]
           exact (r1.symm.add_congr r2).trans rL.symm
         · have hsetL : (w ++ [true, false, false, false, false, true] ++ v).set
@@ -1158,8 +1158,8 @@ theorem lemma_3_3 :
       (treblecrossGame (w ++ [true, false, false, false, false, true] ++ v)).Equiv
         (treblecrossGame (w ++ [true, false, false]) +
           treblecrossGame ([false, false, true] ++ v))) :=
-  ⟨fun w ↦ (relabelling_X2X_append w).equiv,
-   fun w ↦ (relabelling_append_X2X w).equiv,
+  ⟨fun w ↦ (relabellingX2XAppend w).equiv,
+   fun w ↦ (relabellingAppendX2X w).equiv,
    fun _ _ hv ↦ equiv_append_X4X_append hv⟩
 
 end Papers.arxiv_2604_16759

@@ -1,14 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Chandrima Kayal, Rajat Mittal, Sai Soumya
-   Nalli, Manaswi Paraashar, Karthikeya Polisetty, Jayalal Sarma, Nitin Saurabh, "Bounds for
-   Hardness Condensation in the Query Model", arXiv:2602.00754,
-   https://arxiv.org/abs/2602.00754. Original paper copyright (c) 2026 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Chandrima Kayal, Rajat Mittal, Manaswi
+   Paraashar, and Nitin Saurabh, "Hardness Condensation for Decision Tree Measures by Restrictions",
+   arXiv:2602.00754v1, https://arxiv.org/abs/2602.00754v1. Original paper copyright (c) 2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2602_00754.Measures
@@ -20,9 +19,9 @@ import Mathlib.Tactic.Ring
 # Unambiguous Certificate Complexity (`defi:uc`, `fact:uc-d-relation`, `lem:fbs-ucmin`)
 
 This module formalizes unambiguous certificate complexity (`UC_0`, `UC_1`, `UC`, `UC_min`) from
-Section 2 (`sec:prelims`) of arXiv:2602.00754, together with its relationships to degree,
-decision tree complexity, certificate complexity, and fractional block sensitivity, as well as
-restriction monotonicity.
+Section 2 (`sec:prelims`) of arXiv:2602.00754v1 ("Hardness Condensation for Decision Tree Measures
+by Restrictions"), together with its relationships to degree, decision tree complexity, certificate
+complexity, and fractional block sensitivity, as well as restriction monotonicity.
 
 ## Main definitions
 
@@ -622,6 +621,24 @@ theorem fractionalBlockSensitivity_le_two_mul_ucMin (f : BooleanFunction n) :
       simpa [hC0] using fractionalBlockSensitivity_le_certificateComplexity f
     exact hfbs0.trans (by positivity)
   · linarith [fractionalBlockSensitivity_le_two_mul_ucMin_sub_one f hf]
+
+/-- Counterexample showing that `lem:fbs-ucmin` (`fbs(f) ≤ 2 UC_min(f) - 1`) fails on constant
+Boolean functions: for `f = fun _ : BitString 1 ↦ false`, `fbs(f) = 0` and `UC_min(f) = 0`, so
+`0 ≤ -1` does not hold. -/
+theorem fractionalBlockSensitivity_le_two_mul_ucMin_sub_one_counterexample :
+    ∃ (n : ℕ) (f : BooleanFunction n),
+      ¬ (fractionalBlockSensitivity f ≤ 2 * (unambiguousCertComplexityMin f : ℝ) - 1) := by
+  let f : BooleanFunction 1 := fun _ ↦ false
+  have hD0 : DecisionTree.complexity f = 0 :=
+    DecisionTree.complexity_eq_zero_iff.mpr (fun _ _ ↦ rfl)
+  have huc0 : unambiguousCertComplexityMin f = 0 :=
+    Nat.le_zero.mp ((uc_degree_decisionTree_relations f).1.2.1.trans
+      ((uc_degree_decisionTree_relations f).1.2.2.1.trans
+        ((uc_degree_decisionTree_relations f).1.2.2.2.trans hD0.le)))
+  have hfbs0 : 0 ≤ fractionalBlockSensitivity f := fractionalBlockSensitivity_nonneg f
+  refine ⟨1, f, ?_⟩
+  rw [huc0, Nat.cast_zero]
+  linarith
 
 /-- Restricting does not increase one-sided unambiguous certificate complexity `UC_b`. -/
 theorem unambiguousCertComplexityFor_comp_fill_le (f : BooleanFunction n)

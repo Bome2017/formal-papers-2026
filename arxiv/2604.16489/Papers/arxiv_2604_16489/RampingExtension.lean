@@ -13,7 +13,6 @@ module
 public import CslibFrontier.Logics.Propositional.CNF
 public import Papers.arxiv_2604_16489.ComparisonCNF
 public import Papers.arxiv_2604_16489.DecoupledUC
-public import Papers.arxiv_2604_16489.FixedPoint
 public import Papers.arxiv_2604_16489.OptSearch
 public import Papers.arxiv_2604_16489.Reduction
 public import Papers.arxiv_2604_16489.UCModel
@@ -22,6 +21,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
+import Papers.arxiv_2604_16489.FixedPoint
 
 /-!
 # Ramping Unit Commitment Pure CNF Extension and End-to-End Witness
@@ -601,7 +601,7 @@ appending `rampingExtensionCNF` to `classicalUCReduction` with zero modification
 encoder or Algorithm 1. -/
 @[expose] noncomputable def rampingUCReduction {N T n m nObj : ℕ}
     {f : FixedPointUCInstance N T n m nObj} (fr : FixedPointRampingParams f) :
-    SATOptReduction (FixedPointUCSchedule N T n m) nObj (2 * m)
+    SATOptReduction (FixedPointUCSchedule N T n m) nObj (3 * m)
       (fun s => ∃ ind, RampingUCFeasible f.inst fr.ramp s.toUCSchedule ind)
       (fun s => standardObjective f.inst s.toUCSchedule) :=
   let hred := variantExtensionReduction
@@ -624,8 +624,8 @@ otherwise returns a globally optimal fixed-point Ramping UC schedule minimizing
 `standardObjective`. -/
 theorem rampingUC_solved_by_algorithm1 {N T n m nObj : ℕ}
     {f : FixedPointUCInstance N T n m nObj} (fr : FixedPointRampingParams f)
-    {solve : CNF (SearchVar (UCFullVar N T n m nObj ⊕ RampingExtVar N T n m) (nObj + 2 * m)) →
-      Option (SearchVar (UCFullVar N T n m nObj ⊕ RampingExtVar N T n m) (nObj + 2 * m) → Bool)}
+    {solve : CNF (SearchVar (UCFullVar N T n m nObj ⊕ RampingExtVar N T n m) (nObj + 3 * m)) →
+      Option (SearchVar (UCFullVar N T n m nObj ⊕ RampingExtVar N T n m) (nObj + 3 * m) → Bool)}
     (hsolve : IsSoundCompleteSolver solve) :
     (linearSearchOpt solve (fun b => Sum.inl (classicalUCObjBits b))
         ((classicalUCCNF f).relabel Sum.inl ++ rampingExtensionCNF fr) = none ↔
@@ -647,8 +647,9 @@ theorem rampingUC_solved_by_algorithm1 {N T n m nObj : ℕ}
 /-! ### Non-degenerate joint witness for the end-to-end decoupled UC framework -/
 
 /-- Concrete 2-unit, 2-period fixed-point UC instance (`n = 3, m = 1`, `nObj = 6`) with
-half-integer power grid (`2^{-1} = 0.5`), distinct generators, cold/hot startup costs,
-minimum up/down times, and reserve factor `E = 3 / 2`. -/
+half-integer power grid (`2^{-1} = 0.5`), fractional quadratic fuel cost `c_1 = 1 / 2`,
+distinct generators, cold/hot startup costs, minimum up/down times, and reserve factor
+`E = 3 / 2`. -/
 private noncomputable def sampleFixedPointUC : FixedPointUCInstance 2 2 3 1 6 where
   inst :=
     { unit := fun i =>
@@ -656,7 +657,7 @@ private noncomputable def sampleFixedPointUC : FixedPointUCInstance 2 2 3 1 6 wh
           { a := 1, b := 1 / 2, c := 1, cCold := 3, cHot := 1, tCold := 1,
             pMin := 1, pMax := 3, hOn := 1, hOff := 1, initOn := 1, initOff := 0 }
         else
-          { a := 1 / 2, b := 1, c := 1, cCold := 2, cHot := 1, tCold := 1,
+          { a := 1 / 2, b := 1, c := 1 / 2, cCold := 2, cHot := 1, tCold := 1,
             pMin := 1 / 2, pMax := 2, hOn := 1, hOff := 1, initOn := 0, initOff := 2 }
       load := fun t => if t = 0 then 2 else 3
       reserveFactor := 3 / 2 }
@@ -665,11 +666,11 @@ private noncomputable def sampleFixedPointUC : FixedPointUCInstance 2 2 3 1 6 wh
   pMaxCode := fun i => if i = 0 then 6 else 4
   loadCode := fun t => if t = 0 then 4 else 6
   reserveCode := fun t => if t = 0 then 6 else 9
-  aCode := fun i => if i = 0 then 4 else 2
-  bCode := fun i => if i = 0 then 1 else 2
-  cCode := fun _ => 1
-  cColdCode := fun i => if i = 0 then 12 else 8
-  cHotCode := fun _ => 4
+  aCode := fun i => if i = 0 then 8 else 4
+  bCode := fun i => if i = 0 then 2 else 4
+  cCode := fun i => if i = 0 then 2 else 1
+  cColdCode := fun i => if i = 0 then 24 else 16
+  cHotCode := fun _ => 8
   pMin_eq := fun i => by fin_cases i <;> norm_num
   pMax_eq := fun i => by fin_cases i <;> norm_num
   load_eq := fun t => by fin_cases t <;> norm_num

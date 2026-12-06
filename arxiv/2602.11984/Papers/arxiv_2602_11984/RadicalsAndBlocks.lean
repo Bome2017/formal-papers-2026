@@ -46,7 +46,9 @@ into the Jacobson radical for primitive axial algebras over arbitrary fields.
   `Papers.arxiv_2602_11984.exists_eq_single_of_isPrimitiveAxis_orthogonalSum`,
   `Papers.arxiv_2602_11984.isAxialAlgebra_orthogonalSum_of_zero_mem`,
   `Papers.arxiv_2602_11984.isPrimitiveAxialAlgebra_orthogonalSum_of_zero_mem`,
+  `Papers.arxiv_2602_11984.isAxialAlgebra_orthogonalSum_iff_of_exists_nontrivial`,
   `Papers.arxiv_2602_11984.isAxialAlgebra_orthogonalSum_iff`,
+  `Papers.arxiv_2602_11984.isPrimitiveAxialAlgebra_orthogonalSum_iff_of_exists_nontrivial`,
   `Papers.arxiv_2602_11984.isPrimitiveAxialAlgebra_orthogonalSum_iff`,
   `Papers.arxiv_2602_11984.zero_mem_and_zero_mem_star_of_exists_left_id`.
 - **Blocks, domination & projection graphs**: `Papers.arxiv_2602_11984.axialBlock`,
@@ -95,7 +97,9 @@ into the Jacobson radical for primitive axial algebras over arbitrary fields.
       `Papers.arxiv_2602_11984.exists_eq_single_of_isPrimitiveAxis_orthogonalSum`,
       `Papers.arxiv_2602_11984.isAxialAlgebra_orthogonalSum_of_zero_mem`,
       `Papers.arxiv_2602_11984.isPrimitiveAxialAlgebra_orthogonalSum_of_zero_mem`,
+      `Papers.arxiv_2602_11984.isAxialAlgebra_orthogonalSum_iff_of_exists_nontrivial`,
       `Papers.arxiv_2602_11984.isAxialAlgebra_orthogonalSum_iff`,
+      `Papers.arxiv_2602_11984.isPrimitiveAxialAlgebra_orthogonalSum_iff_of_exists_nontrivial`,
       `Papers.arxiv_2602_11984.isPrimitiveAxialAlgebra_orthogonalSum_iff`,
       `Papers.arxiv_2602_11984.zero_mem_and_zero_mem_star_of_exists_left_id`.
   - Section 3:
@@ -123,7 +127,21 @@ into the Jacobson radical for primitive axial algebras over arbitrary fields.
 
 ## Formalization Notes
 
-None.
+- **Standing non-zero algebra convention in Section 2 (`Radical.tex`, lines 306--313)**:
+  In Lean, `AxialAlgebra.IsAxialAlgebra K F ∅` and `AxialAlgebra.IsPrimitiveAxialAlgebra K F ∅`
+  hold vacuously on the zero algebra `{0}`, whereas `Radical.tex` tacitly restricts attention to
+  non-zero axial algebras. Accordingly:
+  - For Lemma 2.12 (`Radical.tex`, lines 306--310),
+    `Papers.arxiv_2602_11984.isAxialAlgebra_orthogonalSum_iff` and
+    `Papers.arxiv_2602_11984.isPrimitiveAxialAlgebra_orthogonalSum_iff` pair `[Nontrivial J]`
+    ($|J| \ge 2$) with `[∀ j, Nontrivial (A j)]`, and their minimal-hypothesis companions
+    `isAxialAlgebra_orthogonalSum_iff_of_exists_nontrivial` and
+    `isPrimitiveAxialAlgebra_orthogonalSum_iff_of_exists_nontrivial` require only two distinct
+    non-trivial summands.
+  - For the unitality remark (`Radical.tex`, lines 312--313),
+    `Papers.arxiv_2602_11984.zero_mem_and_zero_mem_star_of_exists_left_id` includes
+    `[Nontrivial A]` alongside `IsEmpty (A ≃ₙₐ[K] K)`, since `{0}` has a left identity `0` and
+    is not isomorphic to `K`.
 -/
 
 public section
@@ -619,15 +637,18 @@ private lemma exists_mem_of_isAxialAlgebra_of_nontrivial {B : Type*} [NonUnitalN
   exact hu0 <| hBY.induction (motive := fun w ↦ w = 0) (fun a ha ↦ (hemp a ha).elim) rfl
     (fun _ _ h₁ h₂ ↦ by rw [h₁, h₂, add_zero]) (fun _ _ h₁ _ ↦ by rw [h₁, zero_mul])
     (fun _ _ h₁ ↦ by rw [h₁, smul_zero]) u
-/-- For an index type `J` with at least two elements and nontrivial $\mathcal{F}$-axial algebras
-`(A j, X j)`, `(OrthogonalSum J A, orthogonalSumAxes X)` is an $\mathcal{F}$-axial algebra if and
-only if `0 ∈ F.carrier` and `0 ∈ F.star 0 0`. -/
-theorem isAxialAlgebra_orthogonalSum_iff [Nontrivial J] [∀ j, Nontrivial (A j)] {F : FusionLaw K}
-    {X : ∀ j, Set (A j)} (hA : ∀ j, IsAxialAlgebra K F (X j)) :
+/-- Sharp form of Lemma 2.12: if `(A j, X j)` are $\mathcal{F}$-axial algebras and at least
+two distinct summands `j₁ ≠ j₂` are nontrivial, then `(OrthogonalSum J A, orthogonalSumAxes X)` is
+an $\mathcal{F}$-axial algebra if and only if `0 ∈ F.carrier` and `0 ∈ F.star 0 0`. -/
+theorem isAxialAlgebra_orthogonalSum_iff_of_exists_nontrivial {F : FusionLaw K}
+    {X : ∀ j, Set (A j)} (hA : ∀ j, IsAxialAlgebra K F (X j))
+    (hnt : ∃ j₁ j₂ : J, j₁ ≠ j₂ ∧ Nontrivial (A j₁) ∧ Nontrivial (A j₂)) :
     IsAxialAlgebra K F (orthogonalSumAxes X) ↔ (0 : K) ∈ F.carrier ∧ (0 : K) ∈ F.star 0 0 := by
   refine ⟨fun hSum ↦ ?_, fun ⟨h0, h00⟩ ↦ isAxialAlgebra_orthogonalSum_of_zero_mem hA h0 h00⟩
   classical
-  obtain ⟨j₁, j₂, hj⟩ := exists_pair_ne J
+  obtain ⟨j₁, j₂, hj, hj₁, hj₂⟩ := hnt
+  let _ : Nontrivial (A j₁) := hj₁
+  let _ : Nontrivial (A j₂) := hj₂
   obtain ⟨x₁, hx₁⟩ := exists_mem_of_isAxialAlgebra_of_nontrivial (hA j₁)
   obtain ⟨x₂, hx₂⟩ := exists_mem_of_isAxialAlgebra_of_nontrivial (hA j₂)
   set a := OrthogonalSum.single K j₁ x₁; set b := OrthogonalSum.single K j₂ x₂
@@ -641,6 +662,28 @@ theorem isAxialAlgebra_orthogonalSum_iff [Nontrivial J] [∀ j, Nontrivial (A j)
     rw [OrthogonalSum.single_mul_single_same, ((hA j₂).isAxis hx₂).mul_self]
   exact zero_mem_and_zero_mem_star_of_idempotent_eigenspace_zero
     (hSum.isAxis ha_mem) hb0 hb_eig hb_idem
+/-- For an index type `J` with at least two elements and nontrivial $\mathcal{F}$-axial algebras
+`(A j, X j)`, `(OrthogonalSum J A, orthogonalSumAxes X)` is an $\mathcal{F}$-axial algebra if and
+only if `0 ∈ F.carrier` and `0 ∈ F.star 0 0`. -/
+theorem isAxialAlgebra_orthogonalSum_iff [Nontrivial J] [∀ j, Nontrivial (A j)] {F : FusionLaw K}
+    {X : ∀ j, Set (A j)} (hA : ∀ j, IsAxialAlgebra K F (X j)) :
+    IsAxialAlgebra K F (orthogonalSumAxes X) ↔ (0 : K) ∈ F.carrier ∧ (0 : K) ∈ F.star 0 0 :=
+  isAxialAlgebra_orthogonalSum_iff_of_exists_nontrivial hA <| by
+    obtain ⟨j₁, j₂, hj⟩ := exists_pair_ne J
+    exact ⟨j₁, j₂, hj, inferInstance, inferInstance⟩
+/-- Sharp form of Lemma 2.12 for primitive axial algebras: if `(A j, X j)` are primitive
+$\mathcal{F}$-axial algebras and at least two distinct summands `j₁ ≠ j₂` are nontrivial, then
+`(OrthogonalSum J A, orthogonalSumAxes X)` is a primitive $\mathcal{F}$-axial algebra if and only
+if `0 ∈ F.carrier` and `0 ∈ F.star 0 0`. -/
+theorem isPrimitiveAxialAlgebra_orthogonalSum_iff_of_exists_nontrivial {F : FusionLaw K}
+    {X : ∀ j, Set (A j)} (hA : ∀ j, IsPrimitiveAxialAlgebra K F (X j))
+    (hnt : ∃ j₁ j₂ : J, j₁ ≠ j₂ ∧ Nontrivial (A j₁) ∧ Nontrivial (A j₂)) :
+    IsPrimitiveAxialAlgebra K F (orthogonalSumAxes X) ↔
+      (0 : K) ∈ F.carrier ∧ (0 : K) ∈ F.star 0 0 :=
+  ⟨fun hSum ↦
+      (isAxialAlgebra_orthogonalSum_iff_of_exists_nontrivial (fun j ↦ (hA j).isAxialAlgebra) hnt).mp
+        hSum.isAxialAlgebra,
+    fun ⟨h0, h00⟩ ↦ isPrimitiveAxialAlgebra_orthogonalSum_of_zero_mem hA h0 h00⟩
 /-- For an index type `J` with at least two elements and nontrivial primitive $\mathcal{F}$-axial
 algebras `(A j, X j)`, `(OrthogonalSum J A, orthogonalSumAxes X)` is a primitive $\mathcal{F}$-axial
 algebra if and only if `0 ∈ F.carrier` and `0 ∈ F.star 0 0`. -/

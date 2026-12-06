@@ -17,7 +17,7 @@ public import Papers.arxiv_2602_14786.GlGMRESConvergence
 
 Formalization of the Krylov–Vandermonde quadratic form bound (`main.tex:L1054`), spectrum
 characterization, exact attainment of the discrete min-max residual polynomial problem, and the
-second headline convergence bound (`\eqref{eq:gl_minmax_bound}`, Theorem 2.1) of
+second headline convergence bound (Eq. (2.9), Theorem 2.1) of
 `arXiv:2602.14786v3` (`main.tex`).
 
 ## Main results
@@ -313,7 +313,7 @@ theorem exists_min_residualPoly_max_eval {n : Type*} [Fintype n] [Nonempty n]
   · exact hvStar_min ⟨hv_S, by simpa [Metric.mem_closedBall, dist_zero_right] using hle⟩
   · exact (hvStar_min hv₀_K).trans (le_of_not_ge hle)
 
-/-- Min-max polynomial convergence bound for Global GMRES (`\eqref{eq:gl_minmax_bound}`,
+/-- Min-max polynomial convergence bound for Global GMRES (Eq. (2.9),
 Theorem 2.1):
 $\|B - A X_k\|_F / \|B - A X_0\|_F \le \kappa_2(Z) \min_{p \in \mathcal{P}_k, p(0) = 1}
 \max_r |p(\lambda_r)|$. -/
@@ -344,7 +344,7 @@ theorem glGMRES_residual_minmax_bound {n s : Type*} [Fintype n] [DecidableEq n] 
   · exact (div_le_iff₀ (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hR₀))).mpr
       (glGMRES_residual_poly_bound hZ hA hsol hpStar_mem)
 
-/-- Spectrum-formulated min-max convergence bound for Global GMRES (`\eqref{eq:gl_minmax_bound}`,
+/-- Spectrum-formulated min-max convergence bound for Global GMRES (Eq. (2.9),
 Theorem 2.1):
 $\|B - A X_k\|_F / \|B - A X_0\|_F \le \kappa_2(Z) \min_{p \in \mathcal{P}_k, p(0) = 1}
 \max_{\mu \in \mathrm{Sp}(A_{\mathbb{C}})} |p(\mu)|$. -/
@@ -380,7 +380,7 @@ theorem glGMRES_residual_minmax_bound_spectrum {n s : Type*} [Fintype n] [Decida
   exact glGMRES_residual_minmax_bound hZ hA hsol
 
 /-- Real-diagonalizable specialization of the min-max convergence bound
-(`\eqref{eq:gl_minmax_bound}`, Theorem 2.1) for $A = Z \mathrm{diag}(\lambda) Z^{-1}$ with real
+(Eq. (2.9), Theorem 2.1) for $A = Z \mathrm{diag}(\lambda) Z^{-1}$ with real
 $Z$ and $\lambda$. -/
 theorem glGMRES_residual_minmax_bound_real {n s : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
     [Fintype s] {A : Matrix n n ℝ} {B X₀ Xk : Matrix n s ℝ} {k : ℕ}

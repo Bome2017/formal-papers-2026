@@ -16,10 +16,10 @@ Guarantees for Learning in Co-coercive Games* (`arXiv:2604.19065v1`,
 
 In `main_arXiv.tex` (`arXiv:2604.19065v1`):
 
-- **Section IV, Theorem 3** (`\label{thm:last-iterate}`, lines 313–322) and **Appendix A-C**
+- **Section IV, Theorem 3** (lines 313–322) and **Appendix A-C**
   (lines 530–532): states that for all $t \ge 0$, when $\mathfrak{b} = 2/3$,
   $$\mathbb{E}\bigl[\|\mathbf{v}(\mathbf{x}_t)\|^2\bigr] \le \frac{C_3 \log(t + 1)}{(t + 1)^{1/3}}.$$
-- **Section V, Lemma 5** (`\label{lemma:last-iter-bound-z}`, lines 388–397): states that for all
+- **Section V, Lemma 5** (lines 388–397): states that for all
   $t \ge 0$, when $\mathfrak{b} = 2/3$,
   $$\mathbb{E}\bigl[\|\mathbf{v}(\mathbf{z}_t)\|^2\bigr] \le
   \frac{\Gamma_7 \log(t + 1)}{(t + 1)^{1/3}}.$$
@@ -88,10 +88,9 @@ unconditionally:
 
 ## Scope
 
-All declarations live in `namespace Papers.arxiv_2604_19065` (re-exported by
-`Papers/arxiv_2604_19065.lean`) and are proved under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`), with zero `sorry`, `admit`, custom axioms, or unproven
-conjecture hypotheses.
+All declarations live in `namespace Papers.arxiv_2604_19065` and are proved under standard Lean
+axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`, `admit`, custom axioms,
+or unproven conjecture hypotheses.
 
 The formalization covers:
 

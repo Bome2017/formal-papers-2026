@@ -100,7 +100,7 @@ Corresponds to `arXiv:2608.14687` (`main.tex`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_14687
 
@@ -125,7 +125,7 @@ def multigraphEdges {n m : ℕ} (v : Fin m → Fin n) (u : Fin m → Fin n) (s :
 
 theorem multigraphEdges_def {n m : ℕ} (v : Fin m → Fin n) (u : Fin m → Fin n) (s : ℕ) :
     multigraphEdges v u s =
-      ((Finset.univ.filter (fun t : Fin m ↦ t.val < s)).val).map (fun t ↦ s(u t, v t)) :=
+      ((Finset.univ.filter (fun t : Fin m ↦ t.val < s)).val).map (fun t ↦ s(u t, v t)) := by
   rfl
 
 @[simp, grind =]
@@ -174,7 +174,7 @@ def processGraphPrefix {n m : ℕ} (σ : OfflineStrategy n m) (u : Fin m → Fin
   ⨆ (t : Fin m) (_ : t.val < s), SimpleGraph.edge (u t) (σ u t)
 
 theorem processGraphPrefix_def {n m : ℕ} (σ : OfflineStrategy n m) (u : Fin m → Fin n) (s : ℕ) :
-    processGraphPrefix σ u s = ⨆ (t : Fin m) (_ : t.val < s), SimpleGraph.edge (u t) (σ u t) :=
+    processGraphPrefix σ u s = ⨆ (t : Fin m) (_ : t.val < s), SimpleGraph.edge (u t) (σ u t) := by
   rfl
 
 /-- Underlying simple graph on `Fin n` formed after all `m` rounds of trajectory `u` under
@@ -184,7 +184,7 @@ def processGraph {n m : ℕ} (σ : OfflineStrategy n m) (u : Fin m → Fin n) :
   ⨆ t : Fin m, SimpleGraph.edge (u t) (σ u t)
 
 theorem processGraph_def {n m : ℕ} (σ : OfflineStrategy n m) (u : Fin m → Fin n) :
-    processGraph σ u = ⨆ t : Fin m, SimpleGraph.edge (u t) (σ u t) :=
+    processGraph σ u = ⨆ t : Fin m, SimpleGraph.edge (u t) (σ u t) := by
   rfl
 
 /-- Characterization of adjacency in `processGraphPrefix σ u s`. -/
@@ -389,15 +389,15 @@ def IsOnlineStrategy {n m : ℕ} (σ : OfflineStrategy n m) : Prop :=
 theorem isOnlineStrategy_def {n m : ℕ} (σ : OfflineStrategy n m) :
     IsOnlineStrategy σ =
       (∀ (u u' : Fin m → Fin n) (t : Fin m),
-        (∀ s : Fin m, s.val ≤ t.val → u s = u' s) → σ u t = σ u' t) :=
+        (∀ s : Fin m, s.val ≤ t.val → u s = u' s) → σ u t = σ u' t) := by
   rfl
 
 @[simp, grind =]
 theorem isOnlineStrategy_iff {n m : ℕ} {σ : OfflineStrategy n m} :
     IsOnlineStrategy σ ↔
       ∀ (u u' : Fin m → Fin n) (t : Fin m),
-        (∀ s : Fin m, s.val ≤ t.val → u s = u' s) → σ u t = σ u' t :=
-  Iff.rfl
+        (∀ s : Fin m, s.val ≤ t.val → u s = u' s) → σ u t = σ u' t := by
+  rfl
 
 /-- Explicit step-by-step online strategy constructor: given a decision rule `step` that at each
 round `t : Fin m` inspects the multigraph edge history `H_{t-1}` from rounds `s < t` and the
@@ -491,7 +491,7 @@ theorem restrictOnlineStrategy_def {n m₁ m : ℕ} (hm : m₁ ≤ m) (σ : Offl
     restrictOnlineStrategy hm σ =
       fun u₁ t ↦
         σ (fun s ↦ if hs : s.val < m₁ then u₁ ⟨s.val, hs⟩ else u₁ t)
-          ⟨t.val, t.isLt.trans_le hm⟩ :=
+          ⟨t.val, t.isLt.trans_le hm⟩ := by
   rfl
 
 /-- Restricting an online strategy to `m₁ ≤ m` rounds preserves `IsOnlineStrategy`. -/
@@ -672,7 +672,7 @@ theorem achievableOffline_def (n : ℕ) {W : Type*} (H : SimpleGraph W) (m : ℕ
     AchievableOffline n H m =
       (∃ σ : OfflineStrategy n m,
         (1 / 2 : ℝ) ≤
-          (semiRandomMeasure n m).real {u | SimpleGraph.IsSaturated H (processGraph σ u)}) :=
+          (semiRandomMeasure n m).real {u | SimpleGraph.IsSaturated H (processGraph σ u)}) := by
   rfl
 
 @[simp, grind =]
@@ -680,8 +680,8 @@ theorem achievableOffline_iff {n m : ℕ} {W : Type*} {H : SimpleGraph W} :
     AchievableOffline n H m ↔
       ∃ σ : OfflineStrategy n m,
         (1 / 2 : ℝ) ≤
-          (semiRandomMeasure n m).real {u | SimpleGraph.IsSaturated H (processGraph σ u)} :=
-  Iff.rfl
+          (semiRandomMeasure n m).real {u | SimpleGraph.IsSaturated H (processGraph σ u)} := by
+  rfl
 
 /-- `AchievableOnline n H m` holds when there exists an `m`-round online strategy on `Fin n` that
 constructs an `H`-saturated graph with probability at least `1 / 2`. -/
@@ -696,7 +696,7 @@ theorem achievableOnline_def (n : ℕ) {W : Type*} (H : SimpleGraph W) (m : ℕ)
       (∃ σ : OfflineStrategy n m,
         IsOnlineStrategy σ ∧
           (1 / 2 : ℝ) ≤
-            (semiRandomMeasure n m).real {u | SimpleGraph.IsSaturated H (processGraph σ u)}) :=
+            (semiRandomMeasure n m).real {u | SimpleGraph.IsSaturated H (processGraph σ u)}) := by
   rfl
 
 @[simp, grind =]
@@ -705,8 +705,8 @@ theorem achievableOnline_iff {n m : ℕ} {W : Type*} {H : SimpleGraph W} :
       ∃ σ : OfflineStrategy n m,
         IsOnlineStrategy σ ∧
           (1 / 2 : ℝ) ≤
-            (semiRandomMeasure n m).real {u | SimpleGraph.IsSaturated H (processGraph σ u)} :=
-  Iff.rfl
+            (semiRandomMeasure n m).real {u | SimpleGraph.IsSaturated H (processGraph σ u)} := by
+  rfl
 
 /-- Every online-achievable round count `m` is also offline-achievable. -/
 theorem AchievableOnline.achievableOffline {n m : ℕ} {W : Type*} {H : SimpleGraph W}
@@ -721,7 +721,7 @@ def padStrategy {n m₁ m₂ : ℕ} (hm : m₁ ≤ m₂) (σ : OfflineStrategy n
 
 theorem padStrategy_def {n m₁ m₂ : ℕ} (hm : m₁ ≤ m₂) (σ : OfflineStrategy n m₁) :
     padStrategy hm σ =
-      fun u t ↦ if ht : t.val < m₁ then σ (restrictPrefix hm u) ⟨t.val, ht⟩ else u t :=
+      fun u t ↦ if ht : t.val < m₁ then σ (restrictPrefix hm u) ⟨t.val, ht⟩ else u t := by
   rfl
 
 /-- Loop-padding preserves `IsOnlineStrategy`. -/
@@ -745,11 +745,13 @@ theorem processGraph_padStrategy {n m₁ m₂ : ℕ} (hm : m₁ ≤ m₂) (σ : 
   refine and_congr_right fun hne ↦ ⟨?_, ?_⟩
   · rintro ⟨t, hor⟩
     by_cases ht : t.val < m₁
-    · simp only [ht, ↓reduceDIte] at hor; exact ⟨⟨t.val, ht⟩, hor⟩
+    · simp only [ht, ↓reduceDIte] at hor
+      exact ⟨⟨t.val, ht⟩, by simpa [restrictPrefix_apply] using hor⟩
     · simp only [ht, ↓reduceDIte] at hor
       rcases hor with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> exact (hne rfl).elim
   · rintro ⟨t, hor⟩
-    exact ⟨⟨t.val, t.isLt.trans_le hm⟩, by simp only [t.isLt, ↓reduceDIte]; exact hor⟩
+    exact ⟨⟨t.val, t.isLt.trans_le hm⟩,
+      by simp only [t.isLt, ↓reduceDIte]; simpa [restrictPrefix_apply] using hor⟩
 
 private theorem measureReal_eq_integral_indicator {n m : ℕ} [NeZero n]
     (E : Set (Fin m → Fin n)) [DecidablePred (· ∈ E)] :
@@ -803,7 +805,7 @@ def constStarStrategy {n : ℕ} (m : ℕ) (r : Fin n) : OfflineStrategy n m :=
   fun _ _ ↦ r
 
 theorem constStarStrategy_def {n : ℕ} (m : ℕ) (r : Fin n) :
-    constStarStrategy m r = fun _ _ ↦ r :=
+    constStarStrategy m r = fun _ _ ↦ r := by
   rfl
 
 /-- The constant star strategy `constStarStrategy m r` is an online strategy. -/
@@ -903,7 +905,7 @@ noncomputable def wOff (n : ℕ) {W : Type*} (H : SimpleGraph W) : ℕ :=
   sInf {m : ℕ | AchievableOffline n H m}
 
 theorem wOff_def (n : ℕ) {W : Type*} (H : SimpleGraph W) :
-    wOff n H = sInf {m : ℕ | AchievableOffline n H m} :=
+    wOff n H = sInf {m : ℕ | AchievableOffline n H m} := by
   rfl
 
 /-- Minimum number of rounds $w_{\mathrm{on}}(n, H)$ required for an online strategy on `Fin n`
@@ -912,7 +914,7 @@ noncomputable def wOn (n : ℕ) {W : Type*} (H : SimpleGraph W) : ℕ :=
   sInf {m : ℕ | AchievableOnline n H m}
 
 theorem wOn_def (n : ℕ) {W : Type*} (H : SimpleGraph W) :
-    wOn n H = sInf {m : ℕ | AchievableOnline n H m} :=
+    wOn n H = sInf {m : ℕ | AchievableOnline n H m} := by
   rfl
 
 /-- When `{m | AchievableOffline n H m}` is nonempty, `wOff n H` itself is offline-achievable. -/
@@ -1132,7 +1134,7 @@ def closedCrossPairs {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
 
 theorem closedCrossPairs_def {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (S : Finset (Fin n)) :
-    closedCrossPairs G S = (S ×ˢ Sᶜ).filter (fun p ↦ IsClosedPair G p.1 p.2) :=
+    closedCrossPairs G S = (S ×ˢ Sᶜ).filter (fun p ↦ IsClosedPair G p.1 p.2) := by
   rfl
 
 @[simp, grind =]
@@ -1154,7 +1156,7 @@ def edgeCrossPairs {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
 
 theorem edgeCrossPairs_def {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (S : Finset (Fin n)) :
-    edgeCrossPairs G S = (S ×ˢ Sᶜ).filter (fun p ↦ G.Adj p.1 p.2) :=
+    edgeCrossPairs G S = (S ×ˢ Sᶜ).filter (fun p ↦ G.Adj p.1 p.2) := by
   rfl
 
 @[simp, grind =]

@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2606_20231.Defs
+import Papers.arxiv_2606_20231.Defs
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import Mathlib.MeasureTheory.Measure.TotalVariation.Defs
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -79,6 +79,7 @@ open scoped ENNReal Topology
 section Definitions
 
 /-- Dimensionless trajectory entropy production `σ(ω) = S(ω) / kB`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dimensionlessEntropyProd {Ω : Type*} (kB : ℝ) (S : Ω → ℝ) (ω : Ω) : ℝ :=
   S ω / kB
 
@@ -100,6 +101,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Event-level feedback information correction `J_s(B) = s - log(P_B(A_pos) / P_B(A_neg))` on
 matched forward and reverse entropy-production bins. -/
+@[nolint defsWithUnderscore]
 noncomputable def infoCorrection (s : ℝ) (P_B : Measure Ω) (A_pos A_neg : Set Ω) : ℝ :=
   s - Real.log (P_B.real A_pos / P_B.real A_neg)
 
@@ -122,6 +124,7 @@ theorem infoCorrection_eq_zero_of_passive {s : ℝ} {P₀ : Measure Ω} {A_pos A
 
 /-- Coarse-grained entropy-bin log-ratio deviation
 `Δ_s(P, Q) = log(P(A_pos) / P(A_neg)) - log(Q(A_pos) / Q(A_neg))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def entropyBinDeviation (P Q : Measure Ω) (A_pos A_neg : Set Ω) : ℝ :=
   Real.log (P.real A_pos / P.real A_neg) - Real.log (Q.real A_pos / Q.real A_neg)
 
@@ -215,6 +218,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Uniform nondegeneracy of matched measurable entropy-production bins `A_pos, A_neg` with lower
 probability bound `m_s > 0` under both `P` and `Q`. -/
+@[nolint defsWithUnderscore]
 def NondegenerateEntropyBins (P Q : Measure Ω) (A_pos A_neg : Set Ω) (m_s : ℝ) : Prop :=
   MeasurableSet A_pos ∧
     MeasurableSet A_neg ∧
@@ -521,6 +525,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- Model-to-control stability: there exist a constant `C > 0` and a modulus `ρ` converging to `0`
 on `[0, ∞)` at `0` such that `klDiv (P_k k) P_star ≤ ENNReal.ofReal (C * ρ (ε k))` for every
 recursive modeling depth `k`. -/
+@[nolint defsWithUnderscore]
 def ModelToControlStability (P_k : ℕ → Measure Ω) (P_star : Measure Ω) (C : ℝ) (ρ : ℝ → ℝ)
     (ε : ℕ → ℝ) : Prop :=
   0 < C ∧

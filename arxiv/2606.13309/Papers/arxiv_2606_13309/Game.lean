@@ -64,7 +64,7 @@ remaining `< p + q` vertices.
 
 - Abstract and Section 1 (`biased.tex`, lines 86–110, 235–258): definition of the `(p : q)`-biased
   discrepancy game in complete rounds, simultaneous `p`-set moves, and signed discrepancy `D_e` in
-  `\eqref{eq:D}`, together with the density-deviation reformulation in Theorem 1.4
+  Eq. (1.1) (`biased.tex:245-249`), together with the density-deviation reformulation in Theorem 1.4
   (`biased.tex`, lines 295–304).
 - Section 2 (`biased.tex`, lines 631–646): round-by-round unclaimed vertex sets
   `X_i = V \ (B_i ∪ U_i)`, step transitions, and terminal partition when `(p + q) ∣ |V|`.

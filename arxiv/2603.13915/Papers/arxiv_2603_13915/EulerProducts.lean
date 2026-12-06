@@ -21,7 +21,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 /-!
 # Infinite $q$-Pochhammer Products and Analytic Partition Generating Functions
 
-Provides infinite-product identities for `TauCeti.qPochhammerInf` (including equation `\label{A1}`)
+Provides infinite-product identities for `TauCeti.qPochhammerInf` (including Eq. (3.9))
 and a general analytic Euler-product bridge connecting weighted integer-partition power series
 on the open unit disk `‖q‖ < 1` to infinite products.
 
@@ -37,7 +37,7 @@ on the open unit disk `‖q‖ < 1` to infinite products.
 
 ## Source correspondence
 
-Corresponds to the partition generating-function identities and equation `\label{A1}` of
+Corresponds to the partition generating-function identities and Eq. (3.9) of
 `MexNew6.tex` (`arXiv:2603.13915v1`).
 -/
 
@@ -116,7 +116,7 @@ theorem qPochhammerInf_odd_mul_even {q : ℂ} (hq : ‖q‖ < 1) :
     qPochhammerInf_self_eq_tprod hq2]
   exact TauCeti.tprod_one_sub_pow_eq_tprod_one_sub_pow_odd_mul hq
 
-/-- Equation `\label{A1}`:
+/-- Eq. (3.9):
 $\frac{(-q; q^2)_\infty}{(q^2; q^2)_\infty} =
 \frac{(q^2; q^2)_\infty}{(q; q)_\infty (q^4; q^4)_\infty}$ for `‖q‖ < 1`. -/
 theorem qPochhammerInf_neg_odd_div_even_eq {q : ℂ} (hq : ‖q‖ < 1) :

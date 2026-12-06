@@ -41,22 +41,22 @@ Formalization of the Whittle--Matérn Gaussian random field $u = (\kappa^2 - \De
 
 ## Main declarations
 
-- `Papers.«arxiv-2605.02670».MetricGraph.maternNegRpowAction`,
-  `Papers.«arxiv-2605.02670».MetricGraph.maternCovOperator`,
-  `Papers.«arxiv-2605.02670».MetricGraph.maternCovOperator_mem_traceClass`
-- `Papers.«arxiv-2605.02670».MetricGraph.maternGaussianMeasure`,
-  `Papers.«arxiv-2605.02670».MetricGraph.centeredCovarianceOperator_maternGaussianMeasure`,
-  `Papers.«arxiv-2605.02670».MetricGraph.support_maternGaussianMeasure_eq_univ`,
-  `Papers.«arxiv-2605.02670».MetricGraph.map_maternGaussianMeasure_eq_multivariateGaussian`
+- `Papers.arxiv_2605_02670.MetricGraph.maternNegRpowAction`,
+  `Papers.arxiv_2605_02670.MetricGraph.maternCovOperator`,
+  `Papers.arxiv_2605_02670.MetricGraph.maternCovOperator_mem_traceClass`
+- `Papers.arxiv_2605_02670.MetricGraph.maternGaussianMeasure`,
+  `Papers.arxiv_2605_02670.MetricGraph.centeredCovarianceOperator_maternGaussianMeasure`,
+  `Papers.arxiv_2605_02670.MetricGraph.support_maternGaussianMeasure_eq_univ`,
+  `Papers.arxiv_2605_02670.MetricGraph.map_maternGaussianMeasure_eq_multivariateGaussian`
 
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2.2 (`\eqref{eq:fractional_spde}`, zero-mean GRF finite-dimensional marginals
+  - Section 2.2 (Eq. (1), line 142, zero-mean GRF finite-dimensional marginals
     $\mathcal{N}(0, \boldsymbol{\Sigma})$).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,6 +84,7 @@ theorem secondCountableTopology_graphL2 [Finite V] [Finite BEdge] [Nonempty BEdg
 /-- Spectral fractional inverse operator $L^{-\beta} = (\kappa^2 - \Delta)^{-\beta}$ on
 $L^2(\Gamma)$ defined diagonally in `(lapEigenbasis G)` (totalized to $0$ when the multiplier
 sequence is unbounded). -/
+@[expose, nolint defsWithUnderscore]
 def maternNegRpowAction [Finite V] [Nonempty BEdge]
     (G : MetricGraph V BEdge Empty) (κ β : ℝ) : G.GraphL2 →L[ℝ] G.GraphL2 :=
   ProbabilityTheory.hilbertBasisDiagCLM (lapEigenbasis G) fun n ↦ (maternEigval G κ n) ^ (-β)
@@ -97,6 +98,7 @@ lemma maternNegRpowAction_def [Finite V] [Nonempty BEdge]
 
 /-- Matérn SPDE covariance operator
 $C_{\kappa, \beta} = L^{-2\beta} = (\kappa^2 - \Delta)^{-2\beta}$ on $L^2(\Gamma)$. -/
+@[expose, nolint defsWithUnderscore]
 def maternCovOperator [Finite V] [Nonempty BEdge]
     (G : MetricGraph V BEdge Empty) (κ β : ℝ) : G.GraphL2 →L[ℝ] G.GraphL2 :=
   maternNegRpowAction G κ (2 * β)
@@ -200,6 +202,7 @@ theorem ker_maternCovOperator_eq_bot [Finite V] [Nonempty BEdge]
 /-- **Matérn Gaussian random field measure** on `G.GraphL2` solving $(\kappa^2 - \Delta)^\beta u =
 \mathcal{W}$ weakly in $L^2(\Gamma)$, constructed via `ProbabilityTheory.hilbertGaussian 0
 (maternCovOperator G κ β)`. -/
+@[expose, nolint defsWithUnderscore]
 def maternGaussianMeasure [Finite V] [Nonempty BEdge] (G : MetricGraph V BEdge Empty)
     [MeasurableSpace G.GraphL2] [BorelSpace G.GraphL2] (κ β : ℝ) : Measure G.GraphL2 :=
   let _ : SecondCountableTopology G.GraphL2 := secondCountableTopology_graphL2 G
@@ -272,6 +275,7 @@ theorem support_maternGaussianMeasure_eq_univ [Finite V] [Nonempty BEdge]
 
 /-- Finite-dimensional covariance matrix $\boldsymbol{\Sigma}$ of continuous linear observations
 $\ell_1, \dots, \ell_m : L^2(\Gamma) \to \mathbb{R}$ under $L^{-2\beta}$. -/
+@[expose, nolint defsWithUnderscore]
 def maternCovMatrix [Finite V] [Nonempty BEdge] (G : MetricGraph V BEdge Empty)
     (κ β : ℝ) {m : ℕ} (ℓ : Fin m → G.GraphL2 →L[ℝ] ℝ) : Matrix (Fin m) (Fin m) ℝ :=
   Matrix.of fun i j ↦

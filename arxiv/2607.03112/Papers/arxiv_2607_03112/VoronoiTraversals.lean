@@ -24,8 +24,8 @@ import Mathlib.Topology.Order.IntermediateValue
 # Orientable Interval Homeomorphisms and Voronoi-Induced Traversals (Section 4.2, Part 1)
 
 This module formalizes orientable homeomorphisms of `[0, 1]`, intrinsic curve Voronoi cells with
-lexicographic tie-breaking, and the forward consistency and cardinality barrier of Proposition 4.1
-(`\label{prop:discretetraversal}`, `main.tex:419-442`) of Ebbens, Lu, and Munteanu
+lexicographic tie-breaking, and the forward consistency and cardinality barrier of Proposition 5
+(Section 4.2, `main.tex:419-442`) of Ebbens, Lu, and Munteanu
 (*Dimension Reduction for Curves: Simplified and Generalized*, arXiv:2607.03112).
 
 ## Main definitions
@@ -37,10 +37,10 @@ lexicographic tie-breaking, and the forward consistency and cardinality barrier 
 
 ## Main results
 
-* `Papers.arxiv_2607_03112.inducedTraversal_isTraversalSet`: Proposition 4.1 forward direction.
+* `Papers.arxiv_2607_03112.inducedTraversal_isTraversalSet`: Proposition 5 forward direction.
 * `Papers.arxiv_2607_03112.card_inducedTraversal_le`: universal bound `|T_h| ≤ m' + m'' - 2`.
 * `Papers.arxiv_2607_03112.exists_traversal_not_inducedTraversal`: counterexample showing the
-  literal converse of Proposition 4.1 fails for diagonal-free traversals.
+  literal converse of Proposition 5 fails for diagonal-free traversals.
 -/
 
 public section
@@ -60,6 +60,8 @@ structure OrientableIntervalHomeo where
   toHomeomorph : unitInterval ≃ₜ unitInterval
   /-- Orientation / starting-point preservation `h(0) = 0`. -/
   map_zero : toHomeomorph 0 = 0
+
+attribute [nolint defsWithUnderscore] OrientableIntervalHomeo.toHomeomorph
 
 namespace OrientableIntervalHomeo
 
@@ -104,12 +106,39 @@ theorem symm_map_one (h : OrientableIntervalHomeo) : h.toHomeomorph.symm 1 = 1 :
   apply h.toHomeomorph.injective
   simp [h.map_one]
 
+/-- Inverse of an orientable interval homeomorphism. -/
+@[nolint defsWithUnderscore]
+def symm (h : OrientableIntervalHomeo) : OrientableIntervalHomeo where
+  toHomeomorph := h.toHomeomorph.symm
+  map_zero := h.symm_map_zero
+
+/-- Composition of orientable interval homeomorphisms (`h₁` followed by `h₂`). -/
+@[nolint defsWithUnderscore]
+def comp (h₂ h₁ : OrientableIntervalHomeo) : OrientableIntervalHomeo where
+  toHomeomorph := h₁.toHomeomorph.trans h₂.toHomeomorph
+  map_zero := by simp [h₁.map_zero, h₂.map_zero]
+
+@[simp]
+theorem symm_apply (h : OrientableIntervalHomeo) (r : unitInterval) :
+    h.symm.toHomeomorph r = h.toHomeomorph.symm r := by rfl
+
+@[simp]
+theorem comp_apply (h₂ h₁ : OrientableIntervalHomeo) (r : unitInterval) :
+    (h₂.comp h₁).toHomeomorph r = h₂.toHomeomorph (h₁.toHomeomorph r) := by rfl
+
 private noncomputable def ofKnotsWithSpec {L : ℕ} (hL : 2 ≤ L)
     (x y : Fin L → unitInterval)
     (hx : StrictMono x) (hy : StrictMono y)
     (hx0 : x ⟨0, by omega⟩ = 0) (hx1 : x ⟨L - 1, by omega⟩ = 1)
     (hy0 : y ⟨0, by omega⟩ = 0) (hy1 : y ⟨L - 1, by omega⟩ = 1) :
-    {h : OrientableIntervalHomeo // ∀ k : Fin L, h.toHomeomorph (x k) = y k} := by
+    {h : OrientableIntervalHomeo //
+      (∀ k : Fin L, h.toHomeomorph (x k) = y k) ∧
+      (∀ (i : ℕ) (hi : i + 1 < L) (r : unitInterval),
+        x ⟨i, Nat.lt_of_succ_lt hi⟩ ≤ r → r ≤ x ⟨i + 1, hi⟩ →
+        (h.toHomeomorph r : ℝ) = (y ⟨i, Nat.lt_of_succ_lt hi⟩ : ℝ) +
+          ((r : ℝ) - (x ⟨i, Nat.lt_of_succ_lt hi⟩ : ℝ)) /
+            ((x ⟨i + 1, hi⟩ : ℝ) - (x ⟨i, Nat.lt_of_succ_lt hi⟩ : ℝ)) *
+          ((y ⟨i + 1, hi⟩ : ℝ) - (y ⟨i, Nat.lt_of_succ_lt hi⟩ : ℝ)))} := by
   classical
   -- For `r ∈ [0, 1]`, find the unique segment index `i ≤ L - 2` with `x i ≤ r ≤ x (i + 1)`.
   let segIdx (r : unitInterval) : ℕ :=
@@ -388,10 +417,11 @@ private noncomputable def ofKnotsWithSpec {L : ℕ} (hL : 2 ≤ L)
       rw [← hfin, div_self hxd, one_mul, add_sub_cancel]
   exact
     ⟨{ toHomeomorph := hf_cont.homeoOfEquivCompactToT2 (f := Equiv.ofBijective f hf_bij)
-       map_zero := hf0 }, hf_apply⟩
+       map_zero := hf0 }, hf_apply, hf_on_seg⟩
 
 /-- Construct an `OrientableIntervalHomeo` by piecewise linear interpolation through strictly
 increasing knot sequences `0 = x₀ < x₁ < … < x_{L-1} = 1` and `0 = y₀ < y₁ < … < y_{L-1} = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ofKnots {L : ℕ} (hL : 2 ≤ L)
     (x y : Fin L → unitInterval)
     (hx : StrictMono x) (hy : StrictMono y)
@@ -407,7 +437,21 @@ theorem ofKnots_apply {L : ℕ} (hL : 2 ≤ L)
     (hy0 : y ⟨0, by omega⟩ = 0) (hy1 : y ⟨L - 1, by omega⟩ = 1)
     (k : Fin L) :
     (ofKnots hL x y hx hy hx0 hx1 hy0 hy1).toHomeomorph (x k) = y k :=
-  (ofKnotsWithSpec hL x y hx hy hx0 hx1 hy0 hy1).2 k
+  (ofKnotsWithSpec hL x y hx hy hx0 hx1 hy0 hy1).2.1 k
+
+theorem ofKnots_apply_segment {L : ℕ} (hL : 2 ≤ L)
+    (x y : Fin L → unitInterval)
+    (hx : StrictMono x) (hy : StrictMono y)
+    (hx0 : x ⟨0, by omega⟩ = 0) (hx1 : x ⟨L - 1, by omega⟩ = 1)
+    (hy0 : y ⟨0, by omega⟩ = 0) (hy1 : y ⟨L - 1, by omega⟩ = 1)
+    {i : ℕ} (hi : i + 1 < L) {r : unitInterval}
+    (hlo : x ⟨i, Nat.lt_of_succ_lt hi⟩ ≤ r) (hhi : r ≤ x ⟨i + 1, hi⟩) :
+    ((ofKnots hL x y hx hy hx0 hx1 hy0 hy1).toHomeomorph r : ℝ) =
+      (y ⟨i, Nat.lt_of_succ_lt hi⟩ : ℝ) +
+        ((r : ℝ) - (x ⟨i, Nat.lt_of_succ_lt hi⟩ : ℝ)) /
+          ((x ⟨i + 1, hi⟩ : ℝ) - (x ⟨i, Nat.lt_of_succ_lt hi⟩ : ℝ)) *
+        ((y ⟨i + 1, hi⟩ : ℝ) - (y ⟨i, Nat.lt_of_succ_lt hi⟩ : ℝ)) :=
+  (ofKnotsWithSpec hL x y hx hy hx0 hx1 hy0 hy1).2.2 i hi r hlo hhi
 
 end OrientableIntervalHomeo
 
@@ -415,12 +459,21 @@ end OrientableIntervalHomeo
 
 /-- The **intrinsic Voronoi cell** `V(u_i)` of the `i`-th vertex `s_i` along `[0, 1]` with
 lexicographic tie-breaking (smaller index wins ties, matching `main.tex:420`). -/
+@[nolint defsWithUnderscore]
 def curveVoronoiCell {m : ℕ} (s : Fin m → unitInterval) (i : Fin m) : Set ℝ :=
   {q ∈ Set.Icc (0 : ℝ) 1 |
     (∀ j : Fin m, |q - (s i : ℝ)| ≤ |q - (s j : ℝ)|) ∧
     (∀ j : Fin m, j < i → |q - (s i : ℝ)| < |q - (s j : ℝ)|)}
 
+theorem mem_curveVoronoiCell_iff {m : ℕ} {s : Fin m → unitInterval} {i : Fin m} {q : ℝ} :
+    q ∈ curveVoronoiCell s i ↔
+      q ∈ Set.Icc (0 : ℝ) 1 ∧
+      (∀ j : Fin m, |q - (s i : ℝ)| ≤ |q - (s j : ℝ)|) ∧
+      (∀ j : Fin m, j < i → |q - (s i : ℝ)| < |q - (s j : ℝ)|) := by
+  rfl
+
 /-- Midpoint boundary `((s i) + (s (i + 1))) / 2` between consecutive Voronoi cells. -/
+@[nolint defsWithUnderscore]
 noncomputable def knotMid {m : ℕ} (s : Fin m → unitInterval) (i : ℕ) (hi : i + 1 < m) : ℝ :=
   ((s ⟨i, Nat.lt_of_succ_lt hi⟩ : ℝ) + (s ⟨i + 1, hi⟩ : ℝ)) / 2
 
@@ -589,6 +642,7 @@ theorem knot_mem_curveVoronoiCell {m : ℕ} {s : Fin m → unitInterval} (hs : S
 
 /-- The **discrete traversal `T_h` induced by an orientable homeomorphism `h`** (`main.tex:420`):
 `(i, j) ∈ T_h` iff `h(s_i) ∈ V(t_j)` or `h⁻¹(t_j) ∈ V(s_i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def inducedTraversal {m' m'' : ℕ}
     (s : Fin m' → unitInterval) (t : Fin m'' → unitInterval)
     (h : OrientableIntervalHomeo) : Finset (Fin m' × Fin m'') := by
@@ -709,7 +763,7 @@ theorem inducedTraversal_no_crossing {m' m'' : ℕ}
       exact lt_trans hlt_t ht_lt
   exact not_lt_of_gt hgt_bar hlt_bar
 
-/-- **Proposition 4.1, Part 1 (Consistency, `main.tex:423-442`)**:
+/-- **Proposition 5, Part 1 (Consistency, `main.tex:423-442`)**:
 For any strictly increasing endpoint-fixing knot sequences `s, t` (`m', m'' ≥ 2`) and any
 orientable homeomorphism `h : [0, 1] ≃ₜ [0, 1]` with `h(0) = 0`, the induced set
 `inducedTraversal s t h` is a valid (boundary-complete) discrete traversal. -/
@@ -861,7 +915,7 @@ theorem inducedTraversal_isTraversalSet {m' m'' : ℕ} (hm' : 2 ≤ m') (hm'' : 
     have : j + 1 ≤ j := hle
     omega
 
-/-! ### Part 3: Counterexample & sharp repair for Proposition 4.1 Part 2 -/
+/-! ### Part 3: Counterexample & sharp repair for Proposition 5 Part 2 -/
 
 /-- **Universal cardinality upper bound for induced traversals**: for any `m', m'' ≥ 2`, strictly
 increasing endpoint-fixing knots `s, t`, and any orientable homeomorphism `h`,
@@ -947,7 +1001,7 @@ theorem card_inducedTraversal_le {m' m'' : ℕ} (hm' : 2 ≤ m') (hm'' : 2 ≤ m
   have hcard_le := Finset.card_le_card hsub
   omega
 
-/-- **Counterexample to the literal converse of Proposition 4.1** (`\label{prop:discretetraversal}`,
+/-- **Counterexample to the literal converse of Proposition 5** (Section 4.2,
 `main.tex:424`): for `m' = m'' = 2` with knots `s = t = ![0, 1]`, the discrete traversal
 `T = {(0, 0), (0, 1), (1, 1)}` satisfies both `IsTraversalSet` and `IsLiteralTraversalSet`, yet
 no orientable homeomorphism `h` satisfies `inducedTraversal s t h = T` (since `|T_h| ≤ 2 < 3`). -/
@@ -982,6 +1036,5 @@ theorem exists_traversal_not_inducedTraversal :
         ({((0 : Fin 2), (0 : Fin 2)), (0, 1), (1, 1)} : Finset (Fin 2 × Fin 2)).card = 3 := by
       decide
     omega
-
 
 end Papers.arxiv_2607_03112

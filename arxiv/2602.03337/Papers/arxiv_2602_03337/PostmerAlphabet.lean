@@ -22,11 +22,11 @@ This module formalizes the first half of Section 4.2 (`postmers.tex`) of Florian
 Limasset, Camille Marchet, and Mikaël Salson, *Vigemers: on the number of $k$-mers sharing the
 same XOR-based minimizer* (`arXiv:2602.03337v1`):
 
-1. **Thresholded prefix-letter vector (`\eqref{eq:tilde_prefix}`)**:
+1. **Thresholded prefix-letter vector (Equation (4))**:
    $$\widetilde{\mathbf{T}}_i(a, \beta) =
      \mathbf{T}_i(a) \cdot [\beta \ge m + \mathbf{T}_i(a) - 1]$$
    (`postmerNextLetterVec`).
-2. **Repaired next-letter alphabet (`\label{lemma:postmers:letters_possible}`)**:
+2. **Repaired next-letter alphabet (Lemma 8)**:
    $\Sigma_P(i, \beta)$ (`postmerAlphabet`), its partitions `postmerAlphabetZero`
    ($\Sigma_P^{=0}(i, \beta)$) and `postmerAlphabetNonzero` ($\Sigma_P^{\neq 0}(i, \beta)$), and
    next-letter membership `postmer_next_letter_mem`.
@@ -44,23 +44,23 @@ same XOR-based minimizer* (`arXiv:2602.03337v1`):
 ## Source correspondence
 
 - `postmers.tex` (Section 4.2, lines 26–53):
-  - `\eqref{eq:tilde_prefix}`: `postmerNextLetterVec`.
-  - `\label{lemma:postmers:letters_possible}`: `postmerAlphabet`, `postmer_next_letter_mem`.
+  - Equation (4): `postmerNextLetterVec`.
+  - Lemma 8: `postmerAlphabet`, `postmer_next_letter_mem`.
 
 ## Formalization notes
 
-- In `\label{lemma:postmers:letters_possible}` (`postmers.tex`, lines 50–51), the index set
+- In Lemma 8 (`postmers.tex`, lines 50–51), the index set
   $L_i(\beta)$ ranges over $2 \le j \le m$ (out of bounds for $j > i$) and filters by
   $\widetilde{\mathbf{T}}_i(a_l, \beta) \neq 0$ instead of the exact $m$-mer existence thresholds
   $\beta \ge m + i$ ($l = 1$) and $\beta \ge m - 1 + j$ ($2 \le j \le i$). The repaired alphabet
   and membership theorem are proved here; a counterexample is in `Counterexamples.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_03337
 
-/-! ### 1. Thresholded Prefix-Letter Vector (`\eqref{eq:tilde_prefix}`) -/
+/-! ### 1. Thresholded Prefix-Letter Vector (Equation (4)) -/
 
 section ThresholdedVector
 
@@ -69,7 +69,7 @@ variable {α : Type*} {m : ℕ} [Add α] [LinearOrder α]
 /-- Thresholded prefix-letter vector
 $\widetilde{\mathbf{T}}_i(a, \beta) =
   \mathbf{T}_i(a) \cdot [\beta \ge m + \mathbf{T}_i(a) - 1]$. -/
-def postmerNextLetterVec (w γ : List.Vector α m) (i : ℕ) (a : α) (β : ℕ) : ℕ :=
+@[expose] def postmerNextLetterVec (w γ : List.Vector α m) (i : ℕ) (a : α) (β : ℕ) : ℕ :=
   if m + prefixLetterVec w γ i a ≤ β + 1 then prefixLetterVec w γ i a else 0
 
 /-- Definitional unfolding of `postmerNextLetterVec`. -/
@@ -106,7 +106,7 @@ theorem postmerNextLetterVec_ne_zero_spec (w γ : List.Vector α m)
 
 end ThresholdedVector
 
-/-! ### 2. Postmer Transition Alphabets (`\label{lemma:postmers:letters_possible}`) -/
+/-! ### 2. Postmer Transition Alphabets (Lemma 8) -/
 
 section PostmerAlphabet
 
@@ -117,7 +117,7 @@ $$\Sigma_P(i, \beta) = \Sigma_{i+1} \cap
   (\text{if } m + i \le \beta \text{ then } \Sigma_1 \cup \{a_1\} \text{ else } \Sigma) \cap
   \bigcap_{\substack{2 \le j \le i \\ m - 1 + j \le \beta,\, \mathbf{R}_{i,j}^= = 1}}
     (\Sigma_{i-j+2} \cup \{a_{i-j+2}\}).$$ -/
-def postmerAlphabet [Fintype α]
+@[expose] def postmerAlphabet [Fintype α]
     (w γ : List.Vector α m) (i β : ℕ) : Finset α :=
   if hi1 : 1 ≤ i then
     if him : i ≤ m then
@@ -136,7 +136,7 @@ def postmerAlphabet [Fintype α]
   else ∅
 
 /-- Membership characterization for `postmerAlphabet` (`1 ≤ i ≤ m`). -/
-@[simp, grind =]
+@[grind =]
 theorem mem_postmerAlphabet_iff [Fintype α]
     (w γ : List.Vector α m) {i : ℕ} (hi1 : 1 ≤ i) (him : i ≤ m) (β : ℕ) (a : α) :
     a ∈ postmerAlphabet w γ i β ↔
@@ -168,14 +168,14 @@ theorem ne_of_mem_postmerAlphabet [Fintype α]
 /-- Partition
 $\Sigma_P^{=0}(i, \beta) =
   \{a \in \Sigma_P(i, \beta) : \widetilde{\mathbf{T}}_i(a, \beta) = 0\}$. -/
-def postmerAlphabetZero [Fintype α]
+@[expose] def postmerAlphabetZero [Fintype α]
     (w γ : List.Vector α m) (i β : ℕ) : Finset α :=
   (postmerAlphabet w γ i β).filter fun a ↦ postmerNextLetterVec w γ i a β = 0
 
 /-- Partition
 $\Sigma_P^{\neq 0}(i, \beta) =
   \{a \in \Sigma_P(i, \beta) : \widetilde{\mathbf{T}}_i(a, \beta) \neq 0\}$. -/
-def postmerAlphabetNonzero [Fintype α]
+@[expose] def postmerAlphabetNonzero [Fintype α]
     (w γ : List.Vector α m) (i β : ℕ) : Finset α :=
   (postmerAlphabet w γ i β).filter fun a ↦ postmerNextLetterVec w γ i a β ≠ 0
 

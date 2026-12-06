@@ -39,9 +39,9 @@ of $\overline{\mathrm{Spec}\,\mathbf{Z}}$*, together with the general sheaf cons
 ## Source correspondence
 
 Citing `CC.tex` (`arXiv:2609.00299`, Section 3):
-- : `Papers.arxiv_2609_00299.P1Point`, `Papers.arxiv_2609_00299.omegaPlus`,
-  `Papers.arxiv_2609_00299.omegaMinus`, `Papers.arxiv_2609_00299.omegaGeneric`,
-  `Papers.arxiv_2609_00299.opens_p1Space_eq_cases`.
+- Eq. (7) (`CC.tex:499-513`): `Papers.arxiv_2609_00299.P1Point`,
+  `Papers.arxiv_2609_00299.omegaPlus`, `Papers.arxiv_2609_00299.omegaMinus`,
+  `Papers.arxiv_2609_00299.omegaGeneric`, `Papers.arxiv_2609_00299.opens_p1Space_eq_cases`.
 - Sheaf gluing on `P1Space`:
   `Papers.arxiv_2609_00299.f12TerminalAlg`, `Papers.arxiv_2609_00299.p1GluedPresheaf`,
   `Papers.arxiv_2609_00299.isSheaf_p1GluedPresheaf`, `Papers.arxiv_2609_00299.p1GluedSheaf`.

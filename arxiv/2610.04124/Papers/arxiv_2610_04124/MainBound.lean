@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ioannis Kakatelis, "An upper bound on the
-   proper hat guessing number of graphs", arXiv:2610.04124, https://arxiv.org/abs/2610.04124.
+   proper hat guessing number of graphs", arXiv:2610.04124v1, https://arxiv.org/abs/2610.04124.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,37 +21,37 @@ import Mathlib.Tactic.Ring
 /-!
 # Main Upper Bound and Linear Corollaries for the Proper Hat Guessing Number
 
-Formalizes the remainder of Section 3, the main theorem `\label{thm:main_bound}`, and
-the linear corollaries `\label{cor:epsilon_delta}` and the $\gamma/\zeta$ bound from Section 1 of
-Ioannis Kakatelis, *An upper bound on the proper hat guessing number of graphs* (`arXiv:2610.04124`,
-2026-10-06), `main.tex`:
+Formalizes the remainder of Section 3, Theorem 1.1 (`main.tex:117–120`), Corollary 1.3
+(`main.tex:137–140`), and the $\gamma/\zeta$ bound (`main.tex:141, 384–386`) from
+Ioannis Kakatelis, *An upper bound on the proper hat guessing number of graphs*
+(`arXiv:2610.04124v1`, 2026-10-06), `main.tex`:
 
-- Weighted degree lower bound `ProperHatGuessing.sum_X_two_le_ge` and
-  `ProperHatGuessing.weightedXSum_ge_sumX_add`.
-- Denominator upper bound `ProperHatGuessing.sumX_le_card_X1_div`.
-- Key rational-parameter inequality `ProperHatGuessing.card_div_card_sub_maxDegree_ge_min`.
-- Main upper bound `ProperHatGuessing.properHatGuessingNumber_le`.
-- Linear upper bound `ProperHatGuessing.properHatGuessingNumber_le_linear`,
-  `ProperHatGuessing.properHatGuessingNumber_le_two_sub_zeta`,
-  and `ProperHatGuessing.exists_zeta_properHatGuessingNumber_le`.
+- Weighted degree lower bound `Papers.arxiv_2610_04124.sum_X_two_le_ge` and
+  `Papers.arxiv_2610_04124.weightedXSum_ge_sumX_add`.
+- Denominator upper bound `Papers.arxiv_2610_04124.sumX_le_card_X1_div`.
+- Key rational-parameter inequality `Papers.arxiv_2610_04124.card_div_card_sub_maxDegree_ge_min`.
+- Main upper bound `Papers.arxiv_2610_04124.properHatGuessingNumber_le`.
+- Linear upper bound `Papers.arxiv_2610_04124.properHatGuessingNumber_le_linear`,
+  `Papers.arxiv_2610_04124.properHatGuessingNumber_le_two_sub_zeta`,
+  and `Papers.arxiv_2610_04124.exists_zeta_properHatGuessingNumber_le`.
 - Sharpness checks on `K₂` and `K₃` and a non-complete joint-hypothesis witness on `K₃ ⊔ K₁`.
 
 ## Formalization Notes
 
-In `main.tex`, `\label{lem:sum_lower_bound}` omits `SimpleGraph.HatStrategy.AvoidsNeighbors`
-and the non-zero denominator guard `2 < k`, and `\label{thm:main_bound}` together with its
+In `main.tex`, Lemma 3.5 (`main.tex:240–242`) omits `SimpleGraph.HatStrategy.AvoidsNeighbors`
+and the non-zero denominator guard `2 < k`, and Theorem 1.1 (`main.tex:117–120`) together with its
 proof has negative radicand `2n² + 2nΔ - 10n + 9 = -3` when `(n, Δ) ∈ {(2, 0), (3, 0)}`, where
-real square root is undefined. Consequently, `ProperHatGuessing.properHatGuessingNumber_le`
+real square root is undefined. Consequently, `Papers.arxiv_2610_04124.properHatGuessingNumber_le`
 explicitly assumes `0 ≤ 2n² + 2nΔ - 10n + 9`, while on `(⊥ : SimpleGraph (Fin 2))` and
 `(⊥ : SimpleGraph (Fin 3))` the exact value is `1` (`SimpleGraph.properHatGuessingNumber_bot`).
 See `Papers.arxiv_2610_04124.Errata`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 
-namespace ProperHatGuessing
+namespace Papers.arxiv_2610_04124
 
 section QuantitativeBounds
 
@@ -602,4 +602,4 @@ theorem exists_noncomplete_joint_section3_witness :
 
 end WitnessesAndSharpness
 
-end ProperHatGuessing
+end Papers.arxiv_2610_04124

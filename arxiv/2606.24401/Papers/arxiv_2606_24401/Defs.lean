@@ -64,6 +64,7 @@ open scoped Nat
 /-! ### 1. Potential, Bound-State Count, Energies, and Coordinate Wavefunctions -/
 
 /-- The Morse potential $U(x) = g^2(e^{-2x} - 2e^{-x})$ for parameter $g$ and position $x$. -/
+@[nolint defsWithUnderscore]
 def morsePotential (g x : ℝ) : ℝ :=
   g ^ 2 * (Real.exp (-2 * x) - 2 * Real.exp (-x))
 
@@ -94,6 +95,7 @@ theorem morsePotential_eq_sq_sub (g x : ℝ) :
 
 /-- The maximal bound-state index $N = \lfloor g - 1/2 \rfloor$ of the Morse potential
 (equal to $0$ when $g < 1/2$). -/
+@[nolint defsWithUnderscore]
 def morseBoundCount (g : ℝ) : ℕ :=
   Int.toNat ⌊g - 1 / 2⌋
 
@@ -157,6 +159,7 @@ theorem sub_half_lt_morseBoundCount_add_one {g : ℝ} (hg : 1 / 2 ≤ g) :
   exact_mod_cast h
 
 /-- Bound-state energy $E_n = -(g - n - 1/2)^2$ of the Morse potential. -/
+@[nolint defsWithUnderscore]
 def morseEnergy (g : ℝ) (n : ℕ) : ℝ :=
   -((g - (n : ℝ) - 1 / 2) ^ 2)
 
@@ -177,6 +180,7 @@ theorem morseEnergy_zero (g : ℝ) : morseEnergy g 0 = -((g - 1 / 2) ^ 2) := by
 
 /-- Coordinate-space bound-state wavefunction $\psi_n(x)$ of the Morse potential expressed
 using the confluent hypergeometric function ${}_1\mathrm{F}_1$. -/
+@[nolint defsWithUnderscore]
 def morseCoordPsi (g G_n : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   G_n * Real.exp (-(g * Real.exp (-x))) * (2 * g * Real.exp (-x)) ^ (g - (n : ℝ) - 1 / 2) *
     SpecialFunctions.confluentHypergeometric (-(n : ℝ)) (2 * g - 2 * (n : ℝ))
@@ -202,6 +206,7 @@ theorem morseCoordPsi_apply (g G_n : ℝ) (n : ℕ) (x : ℝ) :
 /-! ### 2. Momentum-Space Shift Operator, Hamiltonians, and Wavefunctions -/
 
 /-- Momentum-space imaginary shift operator $(T^j F)(p) = F(p - j\mathrm{i})$. -/
+@[nolint defsWithUnderscore]
 def shiftOp (j : ℤ) (F : ℂ → ℂ) (p : ℂ) : ℂ :=
   F (p - (j : ℂ) * Complex.I)
 
@@ -267,6 +272,7 @@ theorem shiftOp_finset_sum {ι : Type*} (j : ℤ) (s : Finset ι) (f : ι → �
   rfl
 
 /-- Momentum-space Morse Hamiltonian $H = p^2 + g^2(T^2 - 2T)$. -/
+@[nolint defsWithUnderscore]
 def morseMomHam (g : ℂ) (F : ℂ → ℂ) (p : ℂ) : ℂ :=
   p ^ 2 * F p + g ^ 2 * (shiftOp 2 F p - 2 * shiftOp 1 F p)
 
@@ -319,6 +325,7 @@ theorem morseMomHam_finset_sum {ι : Type*} (g : ℂ) (s : Finset ι) (f : ι �
     Finset.sum_sub_distrib, Finset.sum_add_distrib]
 
 /-- Sun--Dong hypergeometric form of the momentum-space Morse wavefunction $\Psi_n(p)$. -/
+@[nolint defsWithUnderscore]
 def morseMomPsiSD (g K_n : ℂ) (n : ℕ) (p : ℂ) : ℂ :=
   K_n * Complex.Gamma (g - (n : ℂ) - 1 / 2 + Complex.I * p) * g ^ (-Complex.I * p) *
     ordinaryHypergeometric (-(n : ℂ)) (g - (n : ℂ) - 1 / 2 + Complex.I * p)
@@ -343,6 +350,7 @@ theorem morseMomPsiSD_apply (g K_n : ℂ) (n : ℕ) (p : ℂ) :
 
 /-- Unnormalized ground-state momentum-space Morse wavefunction
 $\Psi_0(p) = g^{-\mathrm{i}p}\Gamma(g - 1/2 + \mathrm{i}p)$. -/
+@[nolint defsWithUnderscore]
 def morseGroundMomPsi (g p : ℂ) : ℂ :=
   g ^ (-Complex.I * p) * Complex.Gamma (g - 1 / 2 + Complex.I * p)
 
@@ -360,6 +368,7 @@ theorem morseGroundMomPsi_apply (g p : ℂ) :
 
 /-- Conjugated momentum-space difference operator
 $W = p^2 I + ((g + \mathrm{i}p)^2 - 1/4)T^2 - 2g(g - 1/2 + \mathrm{i}p)T$. -/
+@[nolint defsWithUnderscore]
 def morseWOp (g : ℂ) (F : ℂ → ℂ) (p : ℂ) : ℂ :=
   p ^ 2 * F p + ((g + Complex.I * p) ^ 2 - 1 / 4) * shiftOp 2 F p -
     2 * g * (g - 1 / 2 + Complex.I * p) * shiftOp 1 F p
@@ -418,6 +427,7 @@ theorem morseWOp_finset_sum {ι : Type*} (g : ℂ) (s : Finset ι) (f : ι → �
 /-! ### 3. Rational Basis, Expansion Coefficients, and KMJ Identification -/
 
 /-- Rational basis function $\chi_k(p) = (-\mathrm{i} p - g + 3/2)_k^{-1}$. -/
+@[nolint defsWithUnderscore]
 def chiBasis (g : ℂ) (k : ℕ) (p : ℂ) : ℂ :=
   ((ascPochhammer ℂ k).eval (-Complex.I * p - g + 3 / 2))⁻¹
 
@@ -438,6 +448,7 @@ theorem chiBasis_zero (g p : ℂ) : chiBasis g 0 p = 1 := by
   simp only [chiBasis_apply, ascPochhammer_zero, eval_one, inv_one]
 
 /-- Expansion coefficients $A_{n,k} = \frac{(-n)_k (n + 1 - 2g)_k}{k!} (1/2)^k$. -/
+@[nolint defsWithUnderscore]
 def morseCoeffA (g : ℂ) (n k : ℕ) : ℂ :=
   (ascPochhammer ℂ k).eval (-(n : ℂ)) *
     (ascPochhammer ℂ k).eval ((n : ℂ) + 1 - 2 * g) / (k ! : ℂ) * (1 / 2 : ℂ) ^ k
@@ -469,6 +480,7 @@ theorem morseCoeffA_eq_zero_of_lt (g : ℂ) {n k : ℕ} (hk : n < k) :
 
 /-- Rational eigenfunction
 $R_n(p) = {}_2\mathrm{F}_1(-n, n + 1 - 2g; -\mathrm{i}p - g + 3/2; 1/2)$. -/
+@[nolint defsWithUnderscore]
 def morseRationalR (g : ℂ) (n : ℕ) (p : ℂ) : ℂ :=
   ordinaryHypergeometric (-(n : ℂ)) ((n : ℂ) + 1 - 2 * g) (-Complex.I * p - g + 3 / 2) (1 / 2)
 
@@ -502,6 +514,7 @@ theorem morseRationalR_eq_sum_chiBasis (g : ℂ) (n : ℕ) (p : ℂ) :
   ring
 
 /-- Factored momentum-space Morse wavefunction $\Psi_n(p) = \kappa_n \Psi_0(p) R_n(p)$. -/
+@[nolint defsWithUnderscore]
 def morseMomPsi (g κ_n : ℂ) (n : ℕ) (p : ℂ) : ℂ :=
   κ_n * morseGroundMomPsi g p * morseRationalR g n p
 
@@ -519,6 +532,7 @@ theorem morseMomPsi_apply (g κ_n : ℂ) (n : ℕ) (p : ℂ) :
 
 /-- Koepf--Masjed-Jamei finite biorthogonal rational function
 $B_n(x; a, b) = {}_2\mathrm{F}_1(-n, n - a - b; 1 - a - x; 1/2)$. -/
+@[nolint defsWithUnderscore]
 def kmjRational (n : ℕ) (x a b : ℂ) : ℂ :=
   ordinaryHypergeometric (-(n : ℂ)) ((n : ℂ) - a - b) (1 - a - x) (1 / 2)
 
@@ -543,6 +557,7 @@ theorem morseRationalR_eq_kmjRational (g : ℂ) (n : ℕ) (p : ℂ) :
   congr 1 <;> ring
 
 /-- Orthogonality weight $w(p) = |\Gamma(g - 1/2 + \mathrm{i}p)|^2$ on the real momentum axis. -/
+@[nolint defsWithUnderscore]
 def morseWeight (g p : ℝ) : ℝ :=
   ‖Complex.Gamma ((g : ℂ) - 1 / 2 + Complex.I * (p : ℂ))‖ ^ 2
 
@@ -565,6 +580,7 @@ theorem morseWeight_nonneg (g p : ℝ) : 0 ≤ morseWeight g p :=
 /-! ### 4. GEVP Coefficients and Cleared-Denominator Variants -/
 
 /-- GEVP pencil coefficient $\eta_{2,n} = n - g - 1/2$. -/
+@[nolint defsWithUnderscore]
 def gevpEta2 (g : ℂ) (n : ℕ) : ℂ :=
   (n : ℂ) - g - 1 / 2
 
@@ -580,6 +596,7 @@ theorem gevpEta2_apply (g : ℂ) (n : ℕ) :
   rfl
 
 /-- GEVP pencil coefficient $\eta_{1,n} = \frac{(g-n)(2g-n-1)(g-n-3/2)}{n(g-n-1)}$. -/
+@[nolint defsWithUnderscore]
 def gevpEta1 (g : ℂ) (n : ℕ) : ℂ :=
   (g - n) * (2 * g - n - 1) * (g - n - 3 / 2) / ((n : ℂ) * (g - n - 1))
 
@@ -596,6 +613,7 @@ theorem gevpEta1_apply (g : ℂ) (n : ℕ) :
   rfl
 
 /-- GEVP pencil coefficient $\eta_{0,n} = \frac{g(g-n-1/2)}{n(g-n-1)}$. -/
+@[nolint defsWithUnderscore]
 def gevpEta0 (g : ℂ) (n : ℕ) : ℂ :=
   g * (g - n - 1 / 2) / ((n : ℂ) * (g - n - 1))
 
@@ -611,6 +629,7 @@ theorem gevpEta0_apply (g : ℂ) (n : ℕ) :
   rfl
 
 /-- GEVP pencil coefficient $\xi_{2,n} = 1$. -/
+@[nolint defsWithUnderscore]
 def gevpXi2 : ℂ :=
   1
 
@@ -620,6 +639,7 @@ theorem gevpXi2_def : gevpXi2 = 1 := by
   rfl
 
 /-- GEVP pencil coefficient $\xi_{1,n} = \frac{(g-n)(2g-n-1)}{n(g-n-1)}$. -/
+@[nolint defsWithUnderscore]
 def gevpXi1 (g : ℂ) (n : ℕ) : ℂ :=
   (g - n) * (2 * g - n - 1) / ((n : ℂ) * (g - n - 1))
 
@@ -635,6 +655,7 @@ theorem gevpXi1_apply (g : ℂ) (n : ℕ) :
   rfl
 
 /-- GEVP pencil coefficient $\xi_{0,n} = -\frac{g(2g-2n-1)}{n(g-n-1)}$. -/
+@[nolint defsWithUnderscore]
 def gevpXi0 (g : ℂ) (n : ℕ) : ℂ :=
   -(g * (2 * g - 2 * n - 1) / ((n : ℂ) * (g - n - 1)))
 
@@ -650,6 +671,7 @@ theorem gevpXi0_apply (g : ℂ) (n : ℕ) :
   rfl
 
 /-- Cleared-denominator GEVP coefficient $\tilde{\eta}_{2,n} = n(g-n-1)\eta_{2,n}$. -/
+@[nolint defsWithUnderscore]
 def gevpEta2Tilde (g : ℂ) (n : ℕ) : ℂ :=
   (n : ℂ) * (g - n - 1) * ((n : ℂ) - g - 1 / 2)
 
@@ -666,6 +688,7 @@ theorem gevpEta2Tilde_apply (g : ℂ) (n : ℕ) :
 
 /-- Cleared-denominator GEVP coefficient
 $\tilde{\eta}_{1,n} = (g-n)(2g-n-1)(g-n-3/2)$. -/
+@[nolint defsWithUnderscore]
 def gevpEta1Tilde (g : ℂ) (n : ℕ) : ℂ :=
   (g - n) * (2 * g - n - 1) * (g - n - 3 / 2)
 
@@ -681,6 +704,7 @@ theorem gevpEta1Tilde_apply (g : ℂ) (n : ℕ) :
   rfl
 
 /-- Cleared-denominator GEVP coefficient $\tilde{\eta}_{0,n} = g(g-n-1/2)$. -/
+@[nolint defsWithUnderscore]
 def gevpEta0Tilde (g : ℂ) (n : ℕ) : ℂ :=
   g * (g - n - 1 / 2)
 
@@ -696,6 +720,7 @@ theorem gevpEta0Tilde_apply (g : ℂ) (n : ℕ) :
   rfl
 
 /-- Cleared-denominator GEVP coefficient $\tilde{\xi}_{2,n} = n(g-n-1)$. -/
+@[nolint defsWithUnderscore]
 def gevpXi2Tilde (g : ℂ) (n : ℕ) : ℂ :=
   (n : ℂ) * (g - n - 1)
 
@@ -711,6 +736,7 @@ theorem gevpXi2Tilde_apply (g : ℂ) (n : ℕ) :
   rfl
 
 /-- Cleared-denominator GEVP coefficient $\tilde{\xi}_{1,n} = (g-n)(2g-n-1)$. -/
+@[nolint defsWithUnderscore]
 def gevpXi1Tilde (g : ℂ) (n : ℕ) : ℂ :=
   (g - n) * (2 * g - n - 1)
 
@@ -726,6 +752,7 @@ theorem gevpXi1Tilde_apply (g : ℂ) (n : ℕ) :
   rfl
 
 /-- Cleared-denominator GEVP coefficient $\tilde{\xi}_{0,n} = -g(2g-2n-1)$. -/
+@[nolint defsWithUnderscore]
 def gevpXi0Tilde (g : ℂ) (n : ℕ) : ℂ :=
   -(g * (2 * g - 2 * n - 1))
 
@@ -804,6 +831,7 @@ theorem gevpXi2_eq_tilde_div {g : ℂ} {n : ℕ} (hden : (n : ℂ) * (g - n - 1)
 
 /-- Polynomial factor $V_n(p) = {}_2\mathrm{F}_1(-n, g - n + \mathrm{i} p - 1/2; 2g - 2n; 2)$
 after extracting the poles of $R_n(p)$. -/
+@[nolint defsWithUnderscore]
 def morsePolyV (g : ℂ) (n : ℕ) (p : ℂ) : ℂ :=
   ordinaryHypergeometric (-(n : ℂ)) (g - (n : ℂ) + Complex.I * p - 1 / 2)
     (2 * g - 2 * (n : ℂ)) 2
@@ -838,6 +866,7 @@ theorem morseMomPsiSD_eq_mul_morsePolyV (g K_n : ℂ) (n : ℕ) (p : ℂ) :
   ring
 
 /-- Explicit polynomial in $\mathbb{C}[X]$ whose evaluation at $p$ is $V_n(p)$. -/
+@[nolint defsWithUnderscore]
 def morsePolyVPoly (g : ℂ) (n : ℕ) : Polynomial ℂ :=
   ∑ k ∈ Finset.range (n + 1),
     Polynomial.C

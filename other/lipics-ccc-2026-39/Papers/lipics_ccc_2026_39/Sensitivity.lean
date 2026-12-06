@@ -60,6 +60,7 @@ open Cslib Cslib.BitString QueryComplexity
 /-- The sensitivity search problem `findBS^s` at input length `n`: given oracle access to
 `f : BitString n → Fin n` solving `FIND1_n`, valid outputs are inputs `x` with Hamming weight at
 least `n / 2` and `bs(f, x) ≥ s`. -/
+@[nolint defsWithUnderscore]
 def findBSRel (n s : ℕ) (f : BitString n → Fin n) (x : BitString n) : Prop :=
   SolvesFindOne n f ∧ FindBSValid n s f x
 
@@ -69,6 +70,7 @@ lemma findBSRel_iff {n s : ℕ} {f : BitString n → Fin n} {x : BitString n} :
 
 /-- Success probability of a randomized oracle algorithm `𝒜` for `findBS^s` on oracle `f`:
 `Pr_{A ~ 𝒜}[FindBSValid n s f (A.eval f)]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def findBSSuccessProb (n s : ℕ)
     (𝒜 : RandDTree (BitString n) (Fin n) (BitString n)) (f : BitString n → Fin n) : ℝ :=
   (𝒜.dist.toOuterMeasure
@@ -101,6 +103,7 @@ lemma findBSSuccessProb_le_one (n s : ℕ)
 probability at least `p` if every tree in its support makes fewer than `q` queries on every oracle
 and, on every valid `FIND1_n` oracle `f` admitting a high-sensitivity input, `𝒜` outputs a valid
 `x` with probability at least `p`. -/
+@[nolint defsWithUnderscore]
 def SolvesFindBS (n s : ℕ) (q p : ℝ)
     (𝒜 : RandDTree (BitString n) (Fin n) (BitString n)) : Prop :=
   (∀ A ∈ 𝒜.dist.support, ∀ f : BitString n → Fin n, (A.cost f : ℝ) < q) ∧
@@ -119,6 +122,7 @@ lemma solvesFindBS_iff {n s : ℕ} {q p : ℝ}
 
 /-- Asymptotic super-polylogarithmic growth: `s(n) = ω(polylog(n))`, i.e., for every `k : ℕ` and
 `C : ℝ`, eventually `C * (log n)^k ≤ s(n)`. -/
+@[nolint defsWithUnderscore]
 def IsOmegaPolyLog (s : ℕ → ℕ) : Prop :=
   ∀ (k : ℕ) (C : ℝ), ∀ᶠ n : ℕ in Filter.atTop, C * (Real.log (n : ℝ)) ^ k ≤ (s n : ℝ)
 
@@ -129,6 +133,7 @@ lemma isOmegaPolyLog_iff {s : ℕ → ℕ} :
 
 /-- Asymptotic sub-square-root growth: `s(n) = o(√n)`, i.e., for every `c > 0`, eventually
 `s(n) ≤ c * √n`. -/
+@[nolint defsWithUnderscore]
 def IsLittleOSqrt (s : ℕ → ℕ) : Prop :=
   ∀ c : ℝ, 0 < c → ∀ᶠ n : ℕ in Filter.atTop, (s n : ℝ) ≤ c * Real.sqrt (n : ℝ)
 
@@ -139,6 +144,7 @@ lemma isLittleOSqrt_iff {s : ℕ → ℕ} :
 
 /-- Canonical `FIND1_n` function returning the smallest index `i : Fin n` with `x i = true`, or `0`
 if `x` is the all-`false` string. -/
+@[nolint defsWithUnderscore]
 def firstOne {n : ℕ} [NeZero n] (x : BitString n) : Fin n :=
   if h : (Finset.univ.filter fun i : Fin n => x i = true).Nonempty then
     (Finset.univ.filter fun i : Fin n => x i = true).min' h
@@ -266,6 +272,7 @@ theorem firstOne_partialBlockSensitivity_ge (n : ℕ) [NeZero n] :
 /-- The patched decision-tree oracle: on inputs `x` with Hamming weight at least `n / 2`, returns
 `T.eval x` if `x (T.eval x) = true` and `firstOne x` otherwise; returns `0` outside the `FIND1_n`
 promise. -/
+@[nolint defsWithUnderscore]
 def patchedOracle {n : ℕ} [NeZero n] (T : DTree (Fin n) Bool (Fin n)) (x : BitString n) : Fin n :=
   if n ≤ 2 * BitString.weight x then
     if x (T.eval x) = true then T.eval x else firstOne x

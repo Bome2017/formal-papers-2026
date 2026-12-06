@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ioannis Kakatelis, "An upper bound on the
-   proper hat guessing number of graphs", arXiv:2610.04124, https://arxiv.org/abs/2610.04124.
+   proper hat guessing number of graphs", arXiv:2610.04124v1, https://arxiv.org/abs/2610.04124.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,9 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2610_04124.MainBound
+public import PaperLib.Combinatorics.SimpleGraph.HatGuessing
 public import PaperLib.Probability.Combinatorics.BinomialRandomGraph.DegreeExtremum
+public import Mathlib.Analysis.Real.Sqrt
 
+import Papers.arxiv_2610_04124.MainBound
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -21,22 +23,22 @@ import Mathlib.Tactic.Ring
 # Proper Hat Guessing Number of the Binomial Random Graph `G(n, 1/2)`
 
 Formalizes the binomial random graph upper bound of Ioannis Kakatelis,
-*An upper bound on the proper hat guessing number of graphs* (`arXiv:2610.04124`, 2026-10-06),
-`main.tex`:
+*An upper bound on the proper hat guessing number of graphs* (`arXiv:2610.04124v1`, 2026-10-06),
+`main.tex` (Corollary 1.2, `main.tex:133–136`):
 
-- `ProperHatGuessing.tendsto_binomialRandom_half_properHatGuessingNumber_le`: for every `ε > 0`,
-  as `n → ∞`, `G(Fin n, 1/2)` satisfies
+- `Papers.arxiv_2610_04124.tendsto_binomialRandom_half_properHatGuessingNumber_le`: for every
+  `ε > 0`, as `n → ∞`, `G(Fin n, 1/2)` satisfies
   `HG_P(G) ≤ (1 + ε) * ((1 + √3) / 2) * n` with probability tending to `1`.
-- `ProperHatGuessing.one_add_sqrt_three_div_two_approx`: numerical verification
+- `Papers.arxiv_2610_04124.one_add_sqrt_three_div_two_approx`: numerical verification
   `1.366 < (1 + √3) / 2 < 1.3661`.
 -/
 
-@[expose] public section
+public section
 
 open Filter ProbabilityTheory
 open scoped Topology
 
-namespace ProperHatGuessing
+namespace Papers.arxiv_2610_04124
 
 section BinomialRandomGraph
 
@@ -195,4 +197,4 @@ theorem one_add_sqrt_three_div_two_approx :
 
 end BinomialRandomGraph
 
-end ProperHatGuessing
+end Papers.arxiv_2610_04124

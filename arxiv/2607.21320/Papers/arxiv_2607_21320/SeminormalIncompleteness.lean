@@ -18,53 +18,47 @@ import Mathlib.Order.Zorn
 /-!
 # Seminormal Frame Incompleteness and Neighborhood/Selection Frame Counterexamples
 
-This module formalizes Appendix A.1 (`\label{Subsection:An incompleteness theorem in seminormal
-conditional logic}`, `main.tex` lines 820–958) of Giuliano Rosella and Yale Weiss, *Post
-Completeness in Conditional Logic* (`arXiv:2607.21320v1`), adapting Thomason's bimodal tense
+This module formalizes Appendix A.1 (`main.tex:820-958`) of Giuliano Rosella and Yale Weiss,
+*Post Completeness in Conditional Logic* (`arXiv:2607.21320v1`), adapting Thomason's bimodal tense
 incompleteness construction to seminormal conditional logic, together with the regular and normal
-conditional logic counterexample `logicCKThom` (`main.tex` lines 532–587).
+conditional logic counterexample `logicCKThom` (`main.tex:532-587`).
 
 ## Source correspondence
 
-* Tense conditional axiom schemas (`main.tex` lines 825–856, 893–898):
-  `\label{Axiom:T1}` (`axiomT1`), `\label{Axiom:T2}` (`axiomT2`),
-  `\label{Axiom:linear}` (`axiomLIN`), `\label{Axiom:Seriality}` (`axiomCD`),
-  `\label{Axiom:LOB}` (`axiomLOB`), `\label{Axiom:McK}` (`axiomMcK`), the seminormal logics
-  `logicCt` (`Ct`) and `logicCtMcK` (`Ct ⊞ McK`), and `□_⊥ φ → □_⊥ □_⊥ φ ∈ logicCt`
-  (`box_bot_four_mem_logicCt`).
-* Tense formula selection frames (`main.tex` lines 858–890): `FormulaSelectionFrame.ltTop`,
-  `FormulaSelectionFrame.ltBot`, `\label{Prop:T1}` (`FormulaSelectionFrame.PropTf`),
-  `\label{Prop:C4}` (`FormulaSelectionFrame.Prop4f`), `\label{Prop:linear}`
-  (`FormulaSelectionFrame.PropLINf`), `\label{Prop:Seriality}` (`FormulaSelectionFrame.PropCDf`),
-  `\label{Prop:LOB}` (`FormulaSelectionFrame.PropLOBf`), and `FormulaSelectionFrame.IsTenseFrame`.
-* `\label{Lemma:CtCorrespondence}` (`main.tex` lines 900–906): `isTenseFrame_of_logicCt_subset`.
-* Cofinal splitting and `\label{Lemma:NoMcK}` (`main.tex` lines 908–918): `IsCofinal`,
+* Tense conditional axiom schemas (`main.tex:825-856`, `main.tex:893-898`):
+  `(T1)` (`axiomT1`), `(T2)` (`axiomT2`), `(LIN)` (`axiomLIN`), `(CD)` (`axiomCD`),
+  `(LÖB)` (`axiomLOB`), `(McK)` (`axiomMcK`), the seminormal logics `logicCt` (`Ct`) and
+  `logicCtMcK` (`Ct ⊞ McK`), and `□_⊥ φ → □_⊥ □_⊥ φ ∈ logicCt` (`box_bot_four_mem_logicCt`).
+* Tense formula selection frames (`main.tex:858-890`): `FormulaSelectionFrame.ltTop`,
+  `FormulaSelectionFrame.ltBot`, `(Tf)` (`FormulaSelectionFrame.PropTf`),
+  `(4f)` (`FormulaSelectionFrame.Prop4f`), `(LINf)` (`FormulaSelectionFrame.PropLINf`),
+  `(CDf)` (`FormulaSelectionFrame.PropCDf`), `(LÖBf)` (`FormulaSelectionFrame.PropLOBf`), and
+  `FormulaSelectionFrame.IsTenseFrame`.
+* Lemma 13 (`main.tex:900-906`): `isTenseFrame_of_logicCt_subset`.
+* Cofinal splitting and Lemma 14 (`main.tex:908-918`): `IsCofinal`,
   `exists_cofinal_compl_cofinal`, and `not_validates_axiomMcK_of_isTenseFrame`.
-* `\label{Theorem:NoFramesforCt}` (`main.tex` lines 920–926):
-  `not_logicCtMcK_subset_formulaSelectionFrame_logic`.
+* Theorem 5 (`main.tex:920-926`): `not_logicCtMcK_subset_formulaSelectionFrame_logic`.
 * Bimodal language `FmThom`, `logicThom`, finite-cofinite model on `(ℕ, <)`, translation
-  `thomTrans` (`μ`), and `\label{Lemma:CtMcKinseyConsistent}` (`main.tex` lines 928–947):
-  `FmThom`, `thomAxiomSet`, `logicThom`, `isNormalLogic_logicThom`, `not_bot_mem_logicThom`,
-  `thomTrans`, `thomTrans_mem_logicThom_of_mem_logicCtMcK`, and `isConsistentLogic_logicCtMcK`.
-* Appendix A.1 Corollary (`main.tex` lines 949–957): `IsFormulaFrameIncomplete` and
+  `thomTrans` (`μ`), and Lemma 15 (`main.tex:928-947`): `FmThom`, `thomAxiomSet`, `logicThom`,
+  `isNormalLogic_logicThom`, `not_bot_mem_logicThom`, `thomTrans`,
+  `thomTrans_mem_logicThom_of_mem_logicCtMcK`, and `isConsistentLogic_logicCtMcK`.
+* Appendix A.1 Corollaries 4–5 (`main.tex:949-957`): `IsFormulaFrameIncomplete` and
   `isFormulaFrameIncomplete_logicCtMcK`.
 
-## Axioms and errata
+## Axioms and Formalization Notes
 
 All statements and proofs rely solely on standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
-Source discrepancies: The unamended statements of `\label{Corollary:RegularFrames}` and
-`\label{Corollary:NormalFrames}` (`main.tex` lines 532–587) assert that every consistent regular
-conditional logic has a neighborhood frame and every consistent normal conditional logic has a
-proposition selection frame; their proofs deduce `L ⊆ L(F)` from `L ∩ Fm^⊥ ⊆ L(F)` for a
-one-world frame `F`, which holds on the variable-free fragment `Fm^⊥` (`main.tex` lines 536–586)
-but does not lift to open formulas. The final section constructs `logicCKThom := CK ⊕ {T1, T2,
-LIN, CD, LÖB, McK}` and proves that it is a consistent normal (hence regular) conditional logic
-admitting neither any neighborhood frame nor any proposition selection frame
-(`not_logicCKThom_subset_neighborhoodFrame_logic`,
-`not_logicCKThom_subset_propSelectionFrame_logic`,
-`exists_consistent_regular_no_neighborhoodFrame`,
+Source discrepancies: The unamended statements of Section 3.2 Corollary 4 and Corollary 5
+(`main.tex:532-587`) assert that every consistent regular conditional logic has a neighborhood
+frame and every consistent normal conditional logic has a proposition selection frame; their
+proofs deduce `L ⊆ L(F)` from `L ∩ Fm^⊥ ⊆ L(F)` for a one-world frame `F`, which holds on the
+variable-free fragment `Fm^⊥` (`main.tex:536-586`) but does not lift to open formulas. The final
+section constructs `logicCKThom := CK ⊕ {T1, T2, LIN, CD, LÖB, McK}` and proves that it is a
+consistent normal (hence regular) conditional logic admitting neither any neighborhood frame nor
+any proposition selection frame (`not_logicCKThom_subset_neighborhoodFrame_logic`,
+`not_logicCKThom_subset_propSelectionFrame_logic`, `exists_consistent_regular_no_neighborhoodFrame`,
 `exists_consistent_normal_no_propSelectionFrame`). See `README.md#formalization-notes`.
 -/
 

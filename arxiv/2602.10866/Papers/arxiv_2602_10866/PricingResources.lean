@@ -43,10 +43,10 @@ noncomputable def actLegDual {I V K : Type*} (S : ActivitySchedule I V K) (lam :
     (lam : V → ℝ) : actLegDual S lam .sink = 0 := by rfl
 @[simp] theorem actLegDual_act_of_mem_legs {I V K : Type*} (S : ActivitySchedule I V K)
     (lam : V → ℝ) {v : V} (hv : v ∈ S.legs) : actLegDual S lam (.act v) = lam v := by
-  simp [actLegDual, hv]
+  classical change (if v ∈ S.legs then lam v else 0) = lam v; simp [hv]
 @[simp] theorem actLegDual_act_of_not_mem_legs {I V K : Type*} (S : ActivitySchedule I V K)
     (lam : V → ℝ) {v : V} (hv : v ∉ S.legs) : actLegDual S lam (.act v) = 0 := by
-  simp [actLegDual, hv]
+  classical change (if v ∈ S.legs then lam v else 0) = 0; simp [hv]
 
 /-- Forward resource `(C_p, Δ_p) ∈ ℝ × ℝ^Scen` along a partial forward route (§4.3.1). -/
 @[ext] structure ForwardResource (Scen : Type*) where
@@ -491,47 +491,294 @@ instance instSemilatticeInfBackwardResource {Scen : Type*} :
   change instSemilatticeInfBackwardResource.inf q₁ q₂ = _
   unfold instSemilatticeInfBackwardResource; rfl
 
+private lemma exists_slope_zero_of_isMonoConvexPWL {n : ℕ} (hn : 0 < n) {a b : Fin n → ℝ}
+    (ha : ∀ k, 0 ≤ a k)
+    (hnn : ∀ x, 0 ≤ Optimization.maxAffineEval Finset.univ
+      (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a b x) : ∃ k, a k = 0 := by
+  by_contra! hne
+  have hpos : ∀ k, 0 < a k := fun k ↦ lt_of_le_of_ne (ha k) (Ne.symm (hne k))
+  let hneU : (Finset.univ : Finset (Fin n)).Nonempty := Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩
+  let y : ℝ := Finset.univ.inf' hneU (fun k ↦ -b k / a k) - 1
+  obtain ⟨k, _, hk⟩ := Optimization.exists_maxAffineEval_eq Finset.univ hneU a b y
+  have hy_lt : y < -b k / a k := by
+    have := Finset.inf'_le (fun k ↦ -b k / a k) (Finset.mem_univ k); linarith
+  have hneg : a k * y + b k < 0 := by have := (lt_div_iff₀' (hpos k)).mp hy_lt; linarith
+  linarith [hk ▸ hnn y]
+
+private lemma affine_dom_of_lt {aj ak bj bk m y x₀ : ℝ}
+    (hjk : aj ≠ ak) (hx₀ : x₀ = (bk - bj) / (aj - ak))
+    (hm_le : aj * m + bj ≤ ak * m + bk)
+    (hsep : (m < x₀ ∧ y ≤ x₀) ∨ (x₀ < m ∧ x₀ ≤ y)) :
+    aj * y + bj ≤ ak * y + bk ∧ (m < x₀ → ak ≤ aj) ∧ (x₀ < m → aj ≤ ak) := by
+  have hx₀_eq : (aj - ak) * x₀ = bk - bj := hx₀ ▸ mul_div_cancel₀ _ (sub_ne_zero.mpr hjk)
+  have hdiff (z : ℝ) : (aj * z + bj) - (ak * z + bk) = (aj - ak) * (z - x₀) := by linarith [hx₀_eq]
+  have hprod_m : (aj - ak) * (m - x₀) ≤ 0 := by linarith [hdiff m, hm_le]
+  refine ⟨?_, fun hlt ↦ ?_, fun hlt ↦ ?_⟩
+  · rcases hsep with ⟨hmx, hyx⟩ | ⟨hxm, hxy⟩
+    · have hsub := nonneg_of_mul_nonpos_left hprod_m (sub_neg.mpr hmx)
+      linarith [hdiff y, mul_nonpos_of_nonneg_of_nonpos hsub (sub_nonpos.mpr hyx)]
+    · have hsub := nonpos_of_mul_nonpos_left hprod_m (sub_pos.mpr hxm)
+      linarith [hdiff y, mul_nonpos_of_nonpos_of_nonneg hsub (sub_nonneg.mpr hxy)]
+  · have := nonneg_of_mul_nonpos_left hprod_m (sub_neg.mpr hlt); linarith
+  · have := nonpos_of_mul_nonpos_left hprod_m (sub_pos.mpr hlt); linarith
+
+private lemma maxAffineEval_minorant_iff_finset {n : ℕ} (hn : 0 < n) {a_f b_f : Fin n → ℝ}
+    (ha_f : ∀ k, 0 ≤ a_f k)
+    (hnn : ∀ x, 0 ≤ Optimization.maxAffineEval Finset.univ
+      (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a_f b_f x)
+    {X : Finset ℝ} (hX : X.Nonempty)
+    (hcross : ∀ i j : Fin n, a_f i ≠ a_f j → (b_f i - b_f j) / (a_f j - a_f i) ∈ X)
+    (a b : ℝ) :
+    (∀ y : ℝ, a * y + b ≤ Optimization.maxAffineEval Finset.univ
+        (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a_f b_f y) ↔
+      0 ≤ a ∧ a ≤ Finset.univ.sup' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a_f ∧
+        ∀ x ∈ X, a * x + b ≤ Optimization.maxAffineEval Finset.univ
+          (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩) a_f b_f x := by
+  classical
+  let hneU : (Finset.univ : Finset (Fin n)).Nonempty := Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩
+  let M : ℝ := Finset.univ.sup' hneU a_f
+  let B₀ : ℝ := Finset.univ.sup' hneU b_f
+  constructor
+  · intro hall; refine ⟨?_, ?_, fun x _ ↦ hall x⟩
+    · by_contra! ha_neg
+      let y : ℝ := min 0 ((B₀ + 1 - b) / a)
+      have hy0 : y ≤ 0 := min_le_left _ _
+      have hy1 : B₀ + 1 ≤ a * y + b := by
+        have := (le_div_iff_of_neg ha_neg).mp (min_le_right 0 ((B₀ + 1 - b) / a)); linarith
+      obtain ⟨k, _, hk⟩ := Optimization.exists_maxAffineEval_eq Finset.univ hneU a_f b_f y
+      have hfy : a_f k * y + b_f k ≤ B₀ := by
+        have hkB : b_f k ≤ B₀ := Finset.le_sup' b_f (Finset.mem_univ k); nlinarith [ha_f k, hy0]
+      linarith [hall y, hk]
+    · by_contra! hMa
+      let y : ℝ := max 0 ((B₀ + 1 - b) / (a - M))
+      have hy0 : 0 ≤ y := le_max_left _ _
+      have hy1 : M * y + B₀ + 1 ≤ a * y + b := by
+        have := (div_le_iff₀ (sub_pos.mpr hMa)).mp (le_max_right 0 ((B₀ + 1 - b) / (a - M)))
+        linarith
+      obtain ⟨k, _, hk⟩ := Optimization.exists_maxAffineEval_eq Finset.univ hneU a_f b_f y
+      have hfy : a_f k * y + b_f k ≤ M * y + B₀ := by
+        have hkM : a_f k ≤ M := Finset.le_sup' a_f (Finset.mem_univ k)
+        have hkB : b_f k ≤ B₀ := Finset.le_sup' b_f (Finset.mem_univ k); nlinarith [hy0]
+      linarith [hall y, hk]
+  · rintro ⟨ha0, haM, hXle⟩ y
+    let xMin := X.min' hX; let xMax := X.max' hX
+    have hdom (m z : ℝ) (k : Fin n) (hk : Optimization.maxAffineEval Finset.univ hneU a_f b_f m =
+        a_f k * m + b_f k)
+        (hsep : ∀ j, a_f j ≠ a_f k → let x₀ := (b_f k - b_f j) / (a_f j - a_f k)
+          (m < x₀ ∧ z ≤ x₀) ∨ (x₀ < m ∧ x₀ ≤ z)) :
+        Optimization.maxAffineEval Finset.univ hneU a_f b_f z ≤ a_f k * z + b_f k ∧
+          (∀ j, a_f j ≠ a_f k → let x₀ := (b_f k - b_f j) / (a_f j - a_f k)
+            (m < x₀ → a_f k ≤ a_f j) ∧ (x₀ < m → a_f j ≤ a_f k)) := by
+      refine ⟨(Optimization.maxAffineEval_le_iff).mpr fun j _ ↦ ?_, fun j hj ↦ ?_⟩ <;>
+        have hm := hk ▸ Optimization.le_maxAffineEval_of_mem hneU a_f b_f m (Finset.mem_univ j)
+      · by_cases hjk : a_f j = a_f k
+        · rw [hjk] at hm ⊢; linarith
+        · exact (affine_dom_of_lt hjk rfl hm (hsep j hjk)).1
+      · exact (affine_dom_of_lt hj rfl hm (hsep j hj)).2
+    by_cases hyl : y ≤ xMin
+    · let m := xMin - 1
+      obtain ⟨k, _, hk⟩ := Optimization.exists_maxAffineEval_eq Finset.univ hneU a_f b_f m
+      have hx₀_ge (j : Fin n) (hj : a_f j ≠ a_f k) :
+          xMin ≤ (b_f k - b_f j) / (a_f j - a_f k) :=
+        Finset.min'_le X _ (hcross k j (Ne.symm hj))
+      have h1 := hdom m xMin k hk fun j hj ↦ Or.inl ⟨by linarith [hx₀_ge j hj], hx₀_ge j hj⟩
+      have hak0 : a_f k = 0 := by
+        obtain ⟨j₀, hj₀⟩ := exists_slope_zero_of_isMonoConvexPWL hn ha_f hnn
+        by_cases hjk : a_f j₀ = a_f k; · exact hjk.symm.trans hj₀
+        · exact le_antisymm (hj₀ ▸ (h1.2 j₀ hjk).1 (by linarith [hx₀_ge j₀ hjk])) (ha_f k)
+      have hxMin_le := (hXle xMin (Finset.min'_mem X hX)).trans h1.1
+      have hfk_y := Optimization.le_maxAffineEval_of_mem hneU a_f b_f y (Finset.mem_univ k)
+      rw [hak0, zero_mul, zero_add] at hxMin_le hfk_y; nlinarith
+    · by_cases hyr : xMax ≤ y
+      · let m := xMax + 1
+        obtain ⟨k, _, hk⟩ := Optimization.exists_maxAffineEval_eq Finset.univ hneU a_f b_f m
+        have hx₀_le (j : Fin n) (hj : a_f j ≠ a_f k) :
+            (b_f k - b_f j) / (a_f j - a_f k) ≤ xMax :=
+          Finset.le_max' X _ (hcross k j (Ne.symm hj))
+        have h1 := hdom m xMax k hk fun j hj ↦ Or.inr ⟨by linarith [hx₀_le j hj], hx₀_le j hj⟩
+        have hM_le : M ≤ a_f k := Finset.sup'_le hneU a_f fun j _ ↦ by
+          by_cases hjk : a_f j = a_f k; · exact hjk.le
+          · exact (h1.2 j hjk).2 (by linarith [hx₀_le j hjk])
+        have hxMax_le := (hXle xMax (Finset.max'_mem X hX)).trans h1.1
+        have hfk_y := Optimization.le_maxAffineEval_of_mem hneU a_f b_f y (Finset.mem_univ k)
+        nlinarith [haM, hM_le, hyr]
+      · have hlt1 : xMin < y := lt_of_not_ge hyl; have hlt2 : y < xMax := lt_of_not_ge hyr
+        let XL := X.filter (· ≤ y); let XR := X.filter (y < ·)
+        have hXL : XL.Nonempty := ⟨xMin, Finset.mem_filter.mpr ⟨Finset.min'_mem X hX, hlt1.le⟩⟩
+        have hXR : XR.Nonempty := ⟨xMax, Finset.mem_filter.mpr ⟨Finset.max'_mem X hX, hlt2⟩⟩
+        let u := XL.max' hXL; let v := XR.min' hXR
+        have huX : u ∈ X := (Finset.mem_filter.mp (Finset.max'_mem XL hXL)).1
+        have hu_le : u ≤ y := (Finset.mem_filter.mp (Finset.max'_mem XL hXL)).2
+        have hvX : v ∈ X := (Finset.mem_filter.mp (Finset.min'_mem XR hXR)).1
+        have hlt_v : y < v := (Finset.mem_filter.mp (Finset.min'_mem XR hXR)).2
+        have huv : u < v := hu_le.trans_lt hlt_v
+        let m := (u + v) / 2
+        obtain ⟨k, _, hk⟩ := Optimization.exists_maxAffineEval_eq Finset.univ hneU a_f b_f m
+        have hsep (z : ℝ) (hz : u ≤ z ∧ z ≤ v) (j : Fin n) (hj : a_f j ≠ a_f k) :
+            let x₀ := (b_f k - b_f j) / (a_f j - a_f k)
+            (m < x₀ ∧ z ≤ x₀) ∨ (x₀ < m ∧ x₀ ≤ z) := by
+          let x₀ := (b_f k - b_f j) / (a_f j - a_f k)
+          have hx₀_mem : x₀ ∈ X := hcross k j (Ne.symm hj)
+          by_cases hxy : x₀ ≤ y
+          · have hxu : x₀ ≤ u := Finset.le_max' XL x₀ (Finset.mem_filter.mpr ⟨hx₀_mem, hxy⟩)
+            exact Or.inr ⟨hxu.trans_lt (by dsimp [m]; linarith), hxu.trans hz.1⟩
+          · have hvx : v ≤ x₀ := Finset.min'_le XR x₀ (Finset.mem_filter.mpr
+              ⟨hx₀_mem, lt_of_not_ge hxy⟩)
+            exact Or.inl ⟨(by dsimp [m]; linarith : m < v).trans_le hvx, hz.2.trans hvx⟩
+        have hfu := (hXle u huX).trans (hdom m u k hk (hsep u ⟨le_rfl, huv.le⟩)).1
+        have hfv := (hXle v hvX).trans (hdom m v k hk (hsep v ⟨huv.le, le_rfl⟩)).1
+        have hfk_y := Optimization.le_maxAffineEval_of_mem hneU a_f b_f y (Finset.mem_univ k)
+        have h1 : 0 ≤ v - y := sub_nonneg.mpr hlt_v.le; have h2 : 0 ≤ y - u := sub_nonneg.mpr hu_le
+        have hlin : (v - u) * (a * y + b) ≤ (v - u) * (a_f k * y + b_f k) := by nlinarith
+        exact (le_of_mul_le_mul_left hlin (sub_pos.mpr huv)).trans hfk_y
+
+theorem isMonoConvexPWL_convexLowerMeet {f₁ f₂ : ℝ → ℝ} (hf₁ : Optimization.IsMonoConvexPWL f₁)
+    (hf₂ : Optimization.IsMonoConvexPWL f₂) :
+    Optimization.IsMonoConvexPWL (Optimization.convexLowerMeet f₁ f₂) := by
+  classical
+  obtain ⟨hnn₁, n₁, hn₁, a₁, b₁, ha₁, hf₁_eq⟩ := Optimization.isMonoConvexPWL_iff.mp hf₁
+  obtain ⟨hnn₂, n₂, hn₂, a₂, b₂, ha₂, hf₂_eq⟩ := Optimization.isMonoConvexPWL_iff.mp hf₂
+  let hneU₁ : (Finset.univ : Finset (Fin n₁)).Nonempty := Finset.univ_nonempty_iff.mpr ⟨⟨0, hn₁⟩⟩
+  let hneU₂ : (Finset.univ : Finset (Fin n₂)).Nonempty := Finset.univ_nonempty_iff.mpr ⟨⟨0, hn₂⟩⟩
+  let cross₁ : Finset ℝ := (Finset.univ ×ˢ Finset.univ).image fun ij : Fin n₁ × Fin n₁ ↦
+    if a₁ ij.1 = a₁ ij.2 then 0 else (b₁ ij.1 - b₁ ij.2) / (a₁ ij.2 - a₁ ij.1)
+  let cross₂ : Finset ℝ := (Finset.univ ×ˢ Finset.univ).image fun ij : Fin n₂ × Fin n₂ ↦
+    if a₂ ij.1 = a₂ ij.2 then 0 else (b₂ ij.1 - b₂ ij.2) / (a₂ ij.2 - a₂ ij.1)
+  let X : Finset ℝ := insert 0 (cross₁ ∪ cross₂)
+  have hX : X.Nonempty := ⟨0, Finset.mem_insert_self 0 _⟩
+  have hcross₁ (i j : Fin n₁) (hij : a₁ i ≠ a₁ j) : (b₁ i - b₁ j) / (a₁ j - a₁ i) ∈ X :=
+    Finset.mem_insert_of_mem (Finset.mem_union_left _ (Finset.mem_image.mpr
+      ⟨(i, j), Finset.mem_product.mpr ⟨Finset.mem_univ i, Finset.mem_univ j⟩, by simp [hij]⟩))
+  have hcross₂ (i j : Fin n₂) (hij : a₂ i ≠ a₂ j) : (b₂ i - b₂ j) / (a₂ j - a₂ i) ∈ X :=
+    Finset.mem_insert_of_mem (Finset.mem_union_right _ (Finset.mem_image.mpr
+      ⟨(i, j), Finset.mem_product.mpr ⟨Finset.mem_univ i, Finset.mem_univ j⟩, by simp [hij]⟩))
+  have hf₁_eq' : Optimization.maxAffineEval Finset.univ hneU₁ a₁ b₁ = f₁ :=
+    funext fun x ↦ (hf₁_eq x).symm
+  have hf₂_eq' : Optimization.maxAffineEval Finset.univ hneU₂ a₂ b₂ = f₂ :=
+    funext fun x ↦ (hf₂_eq x).symm
+  let M : ℝ := min (Finset.univ.sup' hneU₁ a₁) (Finset.univ.sup' hneU₂ a₂)
+  have hM_nonneg : 0 ≤ M := le_min ((ha₁ ⟨0, hn₁⟩).trans (Finset.le_sup' a₁ (Finset.mem_univ _)))
+    ((ha₂ ⟨0, hn₂⟩).trans (Finset.le_sup' a₂ (Finset.mem_univ _)))
+  let c : ℝ → ℝ := fun p ↦ min (f₁ p) (f₂ p)
+  let bOpt : ℝ → ℝ := fun a ↦ X.inf' hX (fun p ↦ c p - p * a)
+  have hmin_iff (a b : ℝ) : (∀ y : ℝ, a * y + b ≤ min (f₁ y) (f₂ y)) ↔
+      0 ≤ a ∧ a ≤ M ∧ b ≤ bOpt a := by
+    have h1 := maxAffineEval_minorant_iff_finset hn₁ ha₁ (fun x ↦ hf₁_eq' ▸ hnn₁ x) hX hcross₁ a b
+    have h2 := maxAffineEval_minorant_iff_finset hn₂ ha₂ (fun x ↦ hf₂_eq' ▸ hnn₂ x) hX hcross₂ a b
+    simp_rw [hf₁_eq', hf₂_eq'] at h1 h2
+    refine ⟨fun hall ↦ ?_, fun ⟨ha0, haM, hb⟩ y ↦ ?_⟩
+    · have h1m := h1.mp fun y ↦ (hall y).trans (min_le_left _ _)
+      have h2m := h2.mp fun y ↦ (hall y).trans (min_le_right _ _)
+      refine ⟨h1m.1, le_min h1m.2.1 h2m.2.1, (Finset.le_inf'_iff _ _).mpr fun p hp ↦ ?_⟩
+      linarith [le_min (h1m.2.2 p hp) (h2m.2.2 p hp)]
+    · have hb_X : ∀ p ∈ X, a * p + b ≤ min (f₁ p) (f₂ p) := fun p hp ↦ by
+        have := hb.trans (Finset.inf'_le (fun r ↦ c r - r * a) hp); linarith
+      exact le_min (h1.mpr ⟨ha0, haM.trans (min_le_left _ _), fun p hp ↦ (hb_X p hp).trans
+        (min_le_left _ _)⟩ y) (h2.mpr ⟨ha0, haM.trans (min_le_right _ _), fun p hp ↦
+        (hb_X p hp).trans (min_le_right _ _)⟩ y)
+  let crossA : Finset ℝ := ((X ×ˢ X).image fun pq : ℝ × ℝ ↦
+    if pq.1 = pq.2 then 0 else (c pq.1 - c pq.2) / (pq.1 - pq.2)).filter (fun a ↦ 0 ≤ a ∧ a ≤ M)
+  let A : Finset ℝ := insert 0 (insert M crossA)
+  have hA : A.Nonempty := ⟨0, Finset.mem_insert_self 0 _⟩
+  have hA_Icc (a : ℝ) (ha : a ∈ A) : 0 ≤ a ∧ a ≤ M := by
+    rcases Finset.mem_insert.mp ha with rfl | ha; · exact ⟨le_rfl, hM_nonneg⟩
+    · rcases Finset.mem_insert.mp ha with rfl | ha; · exact ⟨hM_nonneg, le_rfl⟩
+      · exact (Finset.mem_filter.mp ha).2
+  have hmeet_eq (x : ℝ) :
+      Optimization.convexLowerMeet f₁ f₂ x = A.sup' hA (fun a ↦ a * x + bOpt a) := by
+    refine le_antisymm ?_ (Finset.sup'_le hA (fun a ↦ a * x + bOpt a) fun a ha ↦
+      Optimization.le_convexLowerMeet_of_affine_minorant
+        ((hmin_iff a (bOpt a)).mpr ⟨(hA_Icc a ha).1, (hA_Icc a ha).2, le_rfl⟩) x)
+    rw [Optimization.convexLowerMeet_apply]
+    refine csSup_le ⟨0, 0, 0, fun y ↦ by simp [hnn₁ y, hnn₂ y], by ring⟩ ?_
+    rintro _ ⟨a, b, hab, rfl⟩
+    obtain ⟨ha0, haM, hb⟩ := (hmin_iff a b).mp hab
+    refine (show a * x + b ≤ a * x + bOpt a by linarith).trans ?_
+    by_cases haA : a ∈ A; · exact Finset.le_sup' (fun a' ↦ a' * x + bOpt a') haA
+    · have h0A : (0 : ℝ) ∈ A := Finset.mem_insert_self 0 _
+      have hMA : M ∈ A := Finset.mem_insert_of_mem (Finset.mem_insert_self M _)
+      let AL := A.filter (· ≤ a); let AR := A.filter (a < ·)
+      have hAL : AL.Nonempty := ⟨0, Finset.mem_filter.mpr ⟨h0A, ha0⟩⟩
+      have hAR : AR.Nonempty := ⟨M, Finset.mem_filter.mpr ⟨hMA, lt_of_le_of_ne haM (by grind)⟩⟩
+      let u := AL.max' hAL; let v := AR.min' hAR
+      have huA : u ∈ A := (Finset.mem_filter.mp (Finset.max'_mem AL hAL)).1
+      have hu_le : u ≤ a := (Finset.mem_filter.mp (Finset.max'_mem AL hAL)).2
+      have hvA : v ∈ A := (Finset.mem_filter.mp (Finset.min'_mem AR hAR)).1
+      have hlt_v : a < v := (Finset.mem_filter.mp (Finset.min'_mem AR hAR)).2
+      have huv : u < v := hu_le.trans_lt hlt_v
+      let m := (u + v) / 2
+      obtain ⟨p, hpX, hp⟩ := Finset.exists_min_image X (fun r ↦ c r - r * m) hX
+      have hbp (z : ℝ) (hz : u ≤ z ∧ z ≤ v) : bOpt z = c p - p * z := by
+        refine le_antisymm (Finset.inf'_le (fun r ↦ c r - r * z) hpX)
+          ((Finset.le_inf'_iff _ _).mpr fun q hqX ↦ ?_)
+        by_cases hpq : p = q; · subst hpq; rfl
+        · let a₀ := (c p - c q) / (p - q)
+          have hnot : ¬ (u < a₀ ∧ a₀ < v) := by
+            rintro ⟨hu_lt, hv_gt⟩
+            have ha₀_A : a₀ ∈ A := Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
+              (Finset.mem_filter.mpr ⟨Finset.mem_image.mpr ⟨(p, q), Finset.mem_product.mpr
+                ⟨hpX, hqX⟩, by dsimp [a₀]; simp [hpq]⟩, (hA_Icc u huA).1.trans hu_lt.le,
+                hv_gt.le.trans (hA_Icc v hvA).2⟩))
+            by_cases ha₀a : a₀ ≤ a
+            · exact absurd (Finset.le_max' AL a₀ (Finset.mem_filter.mpr ⟨ha₀_A, ha₀a⟩))
+                (by linarith)
+            · exact absurd (Finset.min'_le AR a₀ (Finset.mem_filter.mpr
+                ⟨ha₀_A, lt_of_not_ge ha₀a⟩)) (by linarith)
+          have ha₀_eq : (p - q) * a₀ = c p - c q := mul_div_cancel₀ _ (sub_ne_zero.mpr hpq)
+          have hdiff (w : ℝ) : (c p - p * w) - (c q - q * w) = (p - q) * (a₀ - w) := by
+            linarith [ha₀_eq]
+          have hpm : (p - q) * (a₀ - m) ≤ 0 := by linarith [hdiff m, hp q hqX]
+          rcases not_and_or.mp hnot with hle | hge
+          · have hsub := nonneg_of_mul_nonpos_left hpm (by dsimp [m]; linarith)
+            linarith [hdiff z,
+              mul_nonpos_of_nonneg_of_nonpos hsub (by linarith [hz.1] : a₀ - z ≤ 0)]
+          · have hsub := nonpos_of_mul_nonpos_left hpm (by dsimp [m]; linarith)
+            linarith [hdiff z,
+              mul_nonpos_of_nonpos_of_nonneg hsub (by linarith [hz.2] : 0 ≤ a₀ - z)]
+      have hbu := hbp u ⟨le_rfl, huv.le⟩; have hbv := hbp v ⟨huv.le, le_rfl⟩
+      have hba := hbp a ⟨hu_le, hlt_v.le⟩
+      have hlin : a * x + bOpt a ≤ max (u * x + bOpt u) (v * x + bOpt v) := by
+        rw [hbu, hbv, hba, le_max_iff]
+        by_cases hx : p ≤ x; · right; nlinarith [hlt_v]
+        · left; nlinarith [le_of_not_ge hx, hu_le]
+      exact hlin.trans (max_le (Finset.le_sup' (fun a' ↦ a' * x + bOpt a') huA)
+        (Finset.le_sup' (fun a' ↦ a' * x + bOpt a') hvA))
+  let e : Fin A.card ≃ A := A.equivFin.symm
+  rw [Optimization.isMonoConvexPWL_iff]
+  refine ⟨Optimization.convexLowerMeet_nonneg hnn₁ hnn₂, A.card, Finset.card_pos.mpr hA,
+    fun k ↦ (e k).1, fun k ↦ bOpt (e k).1, fun k ↦ (hA_Icc _ (e k).2).1, fun x ↦ ?_⟩
+  rw [hmeet_eq x, Optimization.maxAffineEval_apply]
+  refine le_antisymm (Finset.sup'_le hA _ fun a ha ↦ ?_)
+    (Finset.sup'_le (Finset.univ_nonempty_iff.mpr ⟨⟨0, Finset.card_pos.mpr hA⟩⟩) _ fun k _ ↦
+      Finset.le_sup' (fun a ↦ a * x + bOpt a) (e k).2)
+  simpa only [e.apply_symm_apply] using Finset.le_sup'
+    (fun i : Fin A.card ↦ (e i).1 * x + bOpt (e i).1) (Finset.mem_univ (e.symm ⟨a, ha⟩))
+
 private abbrev ConvexBR (Scen : Type*) :=
-  { q : BackwardResource Scen // ∀ s : Scen, (∀ x : ℝ, 0 ≤ q.delayFn s x) ∧
-      Monotone (q.delayFn s) ∧ ConvexOn ℝ Set.univ (q.delayFn s) }
+  { q : BackwardResource Scen // ∀ s : Scen, Optimization.IsMonoConvexPWL (q.delayFn s) }
 private noncomputable instance instSemilatticeInfConvexBR {Scen : Type*} :
     SemilatticeInf (ConvexBR Scen) where
   toPartialOrder := inferInstance
   inf c₁ c₂ := ⟨backwardMeet Optimization.convexLowerMeet c₁.1 c₂.1, fun s ↦
-    ⟨Optimization.convexLowerMeet_nonneg (c₁.2 s).1 (c₂.2 s).1,
-      Optimization.monotone_convexLowerMeet (c₁.2 s).1 (c₂.2 s).1 (c₁.2 s).2.1,
-      Optimization.convexOn_convexLowerMeet (c₁.2 s).1 (c₂.2 s).1⟩⟩
+    isMonoConvexPWL_convexLowerMeet (c₁.2 s) (c₂.2 s)⟩
   inf_le_left c₁ c₂ := backwardMeet_le_left fun s ↦
-    Optimization.convexLowerMeet_le_left (c₁.2 s).1 (c₂.2 s).1
+    Optimization.convexLowerMeet_le_left (c₁.2 s).nonneg (c₂.2 s).nonneg
   inf_le_right c₁ c₂ := backwardMeet_le_right fun s ↦
-    Optimization.convexLowerMeet_le_right (c₁.2 s).1 (c₂.2 s).1
+    Optimization.convexLowerMeet_le_right (c₁.2 s).nonneg (c₂.2 s).nonneg
   le_inf c _ _ h₁ h₂ := ⟨fun s ↦
-    Optimization.le_convexLowerMeet_of_convexOn (c.2 s).2.2 (h₁.1 s) (h₂.1 s),
+    Optimization.le_convexLowerMeet_of_convexOn (c.2 s).convexOn (h₁.1 s) (h₂.1 s),
     by simp [h₁.2.1, h₂.2.1], by simp [h₁.2.2, h₂.2.2]⟩
 private lemma val_inf_convexBR {Scen : Type*} (c₁ c₂ : ConvexBR Scen) :
     (c₁ ⊓ c₂).1 = backwardMeet Optimization.convexLowerMeet c₁.1 c₂.1 := by
   change (instSemilatticeInfConvexBR.inf c₁ c₂).1 = _; unfold instSemilatticeInfConvexBR; rfl
 private def sinkConvexBR {Scen : Type*} : ConvexBR Scen :=
-  ⟨sinkBackwardResource, fun s ↦ ⟨fun _ ↦ by simp, fun _ _ _ ↦ by simp, by
-    have heq : (sinkBackwardResource (Scen := Scen)).delayFn s = fun _ ↦ 0 := by ext; simp
-    rw [heq]; exact convexOn_const 0 convex_univ⟩⟩
+  ⟨sinkBackwardResource, fun _ ↦ Optimization.isMonoConvexPWL_const le_rfl⟩
 private noncomputable def convexBackwardExtend {I V K Scen : Type*} (S : ActivitySchedule I V K)
     (legCost : I → V → ℝ) (connCost : I → ConnVertex V → ConnVertex V → ℝ)
     (cDelay : DelayCostFunction) (ε : V → Scen → ℝ) (lam : V → ℝ) (i : I)
     (u v : ConnVertex V) (c : ConvexBR Scen) : ConvexBR Scen :=
   ⟨backwardExtend S legCost connCost cDelay ε lam i u v c.1, fun s ↦
-    ⟨fun x ↦ add_nonneg ((isMonoConvexPWL_vertexScenarioDelayCost S cDelay ε s u).nonneg x)
-      ((c.2 s).1 _),
-    fun _ _ hxy ↦ add_le_add (monotone_vertexScenarioDelayCost S cDelay ε s u hxy)
-      ((c.2 s).2.1 (monotone_arcPropDelay S ε s u v hxy)),
-    ⟨convex_univ, fun x _ y _ a b ha hb hab ↦ by
-      simp only [backwardExtend_delayFn, smul_eq_mul]
-      have hv := (isMonoConvexPWL_vertexScenarioDelayCost S cDelay ε s u).convexOn.2
-        (Set.mem_univ x) (Set.mem_univ y) ha hb hab
-      have hc := ((c.2 s).2.1 ((isMonoConvexPWL_arcPropDelay S ε s u v).convexOn.2
-        (Set.mem_univ x) (Set.mem_univ y) ha hb hab)).trans
-        ((c.2 s).2.2.2 (Set.mem_univ _) (Set.mem_univ _) ha hb hab)
-      simp only [smul_eq_mul] at hv hc; linarith⟩⟩⟩
+    isMonoConvexPWL_backwardExtend S legCost connCost cDelay ε lam i u v c.2 s⟩
 
 private lemma wf_revAdj {W : Type*} [Finite W] {G : Digraph W} (hG : G.IsAcyclic) :
     WellFounded (fun w v : W ↦ G.Adj v w) := by
@@ -662,6 +909,16 @@ noncomputable def backwardBoundConvex (lam : V → ℝ) (i : I) {G : Digraph (Co
     backwardBoundConvex S legCost connCost cDelay ε lam i hG .sink = some sinkBackwardResource := by
   simp [backwardBoundConvex, sinkConvexBR]
 
+/-- Every backward bound returned by `backwardBoundConvex` has nonnegative monotone convex
+piecewise-linear delay functions (`main.tex:549, 586–588`). -/
+theorem isMonoConvexPWL_backwardBoundConvex (lam : V → ℝ) (i : I) {G : Digraph (ConnVertex V)}
+    (hG : G.IsAcyclic) {v : ConnVertex V} {bc : BackwardResource Scen}
+    (hbc : backwardBoundConvex S legCost connCost cDelay ε lam i hG v = some bc) (s : Scen) :
+    Optimization.IsMonoConvexPWL (bc.delayFn s) := by
+  rw [backwardBoundConvex, Option.map_eq_some_iff] at hbc
+  rcases hbc with ⟨c, _, rfl⟩
+  exact c.2 s
+
 /-- Convex lower envelope bounds minorize pointwise-minimum bounds (`main.tex:586–588`). -/
 theorem backwardBoundConvex_le_backwardBoundMin (lam : V → ℝ) (i : I) {G : Digraph (ConnVertex V)}
     (hG : G.IsAcyclic) (v : ConnVertex V) :
@@ -677,7 +934,7 @@ theorem backwardBoundConvex_le_backwardBoundMin (lam : V → ℝ) (i : I) {G : D
     (fun u w _ _ _ h ↦ backwardExtend_mono S legCost connCost cDelay ε lam i u w h)
     (fun a₁ b₁ a₂ b₂ ha hb ↦ (show (a₁ ⊓ b₁).1 ≤ a₁.1 ⊓ b₁.1 by
       rw [val_inf_convexBR, BackwardResource.inf_eq_backwardMeet, BackwardResource.le_iff]
-      exact ⟨fun s x ↦ Optimization.convexLowerMeet_le_min (a₁.2 s).1 (b₁.2 s).1 x,
+      exact ⟨fun s x ↦ Optimization.convexLowerMeet_le_min (a₁.2 s).nonneg (b₁.2 s).nonneg x,
         by simp, by simp⟩).trans (inf_le_inf ha hb)) v
   unfold backwardBoundConvex backwardBoundMin genBackwardBound
   rcases hrel with ⟨h₁, h₂⟩ | ⟨c, m, h₁, h₂, hcm⟩
@@ -785,8 +1042,8 @@ noncomputable def bidirectionalCost {V Scen : Type*} [Fintype Scen]
     bidirectionalCost v qf v none = ⊤ := by classical simp [bidirectionalCost]
 @[simp] theorem bidirectionalCost_of_ne {V Scen : Type*} [Fintype Scen]
     {v₁ v₂ : ConnVertex V} (h : v₁ ≠ v₂) (qf : ForwardResource Scen)
-    (qb : Option (BackwardResource Scen)) : bidirectionalCost v₁ qf v₂ qb = ⊤ := by
-  classical simp [bidirectionalCost, h]
+    (qb : Option (BackwardResource Scen)) : bidirectionalCost v₁ qf v₂ qb = ⊤ :=
+  show bidirectionalCost v₁ qf v₂ qb = ⊤ by classical simp [bidirectionalCost, h]
 
 section BidirectionalProperties
 variable {I V K Scen : Type*} [Fintype Scen] (S : ActivitySchedule I V K)
@@ -1005,26 +1262,35 @@ noncomputable def literalTargetArcOperationalCost {I V K : Type*} (S : ActivityS
 @[simp] theorem literalTargetArcOperationalCost_source {I V K : Type*}
     (S : ActivitySchedule I V K) (legCost : I → V → ℝ)
     (connCost : I → ConnVertex V → ConnVertex V → ℝ) (i : I) (u : ConnVertex V) :
-    literalTargetArcOperationalCost S legCost connCost i u .source = connCost i u .source :=
-  zero_add _
+    literalTargetArcOperationalCost S legCost connCost i u .source = connCost i u .source := by
+  exact (show literalTargetArcOperationalCost S legCost connCost i u .source =
+    connCost i u .source by unfold literalTargetArcOperationalCost; exact zero_add _)
 @[simp] theorem literalTargetArcOperationalCost_sink {I V K : Type*}
     (S : ActivitySchedule I V K) (legCost : I → V → ℝ)
     (connCost : I → ConnVertex V → ConnVertex V → ℝ) (i : I) (u : ConnVertex V) :
-    literalTargetArcOperationalCost S legCost connCost i u .sink = connCost i u .sink := zero_add _
+    literalTargetArcOperationalCost S legCost connCost i u .sink = connCost i u .sink := by
+  exact (show literalTargetArcOperationalCost S legCost connCost i u .sink =
+    connCost i u .sink by unfold literalTargetArcOperationalCost; exact zero_add _)
 @[simp] theorem literalTargetArcOperationalCost_act_of_mem_legs {I V K : Type*}
     (S : ActivitySchedule I V K) (legCost : I → V → ℝ)
     (connCost : I → ConnVertex V → ConnVertex V → ℝ) (i : I) (u : ConnVertex V) {v₀ : V}
     (hv : v₀ ∈ S.legs) :
     literalTargetArcOperationalCost S legCost connCost i u (.act v₀) =
       legCost i v₀ + connCost i u (.act v₀) := by
-  simp [literalTargetArcOperationalCost, hv]
+  classical
+  change (if v₀ ∈ S.legs then legCost i v₀ else 0) + connCost i u (.act v₀) =
+    legCost i v₀ + connCost i u (.act v₀)
+  simp [hv]
 @[simp] theorem literalTargetArcOperationalCost_act_of_not_mem_legs {I V K : Type*}
     (S : ActivitySchedule I V K) (legCost : I → V → ℝ)
     (connCost : I → ConnVertex V → ConnVertex V → ℝ) (i : I) (u : ConnVertex V) {v₀ : V}
     (hv : v₀ ∉ S.legs) :
     literalTargetArcOperationalCost S legCost connCost i u (.act v₀) =
       connCost i u (.act v₀) := by
-  simp [literalTargetArcOperationalCost, hv]
+  classical
+  change (if v₀ ∈ S.legs then legCost i v₀ else 0) + connCost i u (.act v₀) =
+    connCost i u (.act v₀)
+  simp [hv]
 
 /-- Backward extension using head-vertex `literalTargetArcOperationalCost` and head dual
 `actLegDual S lam v` (`main.tex:513–515, 519, 522`) with repaired `arcPropDelay`. -/

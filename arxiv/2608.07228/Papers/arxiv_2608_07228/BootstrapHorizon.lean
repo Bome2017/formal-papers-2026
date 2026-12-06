@@ -23,7 +23,7 @@ import Mathlib.Tactic
 /-!
 # The Bootstrap Horizon: Exact LSTD(`λ`) and GAE(`λ`) Resolvent Closed Forms
 
-This module formalizes Section 7 (`\label{sec:lambda}`) and Appendix D (`\label{app:lambda}`) of
+This module formalizes Section 7 and Appendix D of
 Idil Gözel, *"Learning Suffers More Than the Policy Class Under Partial Observability: A
 Closed-Form Analysis"* (`arXiv:2608.07228v1`), under standard Lean axioms.
 
@@ -33,7 +33,7 @@ covariance `S`, control input vector `G`, exploration variance `s_e`, per-step d
 integrate temporal-difference errors with effective trace discount `b_λ = β * lam` over the
 physical bootstrap horizon `h / (1 - β * lam)`.
 
-Every lag moment in the LSTD(`λ`) normal equation (`\eqref{eq:lstdlam}`) and in the expected
+Every lag moment in the LSTD(`λ`) normal equation (`Eq. (16)`) and in the expected
 GAE(`λ`) update is a Gaussian moment evaluated directly as a Bochner integral via Isserlis'
 theorem (`PaperLib.Probability.Moments.Isserlis` via `Model.lean`). In the stationary linear
 Gaussian state-space loop, these moments reduce to the lag covariances `x_j = e₀ᵀ F^j S e₀` and
@@ -43,10 +43,9 @@ moments `x_j^2` and cross products `x_j y_j` factor through powers of the Kronec
 the series sums directly to the explicit matrix inverse `matrixResolvent b_λ M = (1 - b_λ M)⁻¹`
 (recalled from `PaperLib.LinearAlgebra.Matrix.NeumannResolvent`), yielding exact closed-form
 expressions in `(1 - b_λ F)⁻¹` and `(1 - b_λ (F ⊗ₖ F))⁻¹` for the LSTD(`λ`) curvature coefficient
-`θ₂(λ)` (`\eqref{eq:theta2lam}`) and the expected GAE(`λ`) update `ĝ_λ(k)` (`Proposition 3`,
-`\label{prop:lambda}`), together with exact reductions at `lam = 0` to `criticCurvature` and
-`expectedActorUpdate` from `Mechanism.lean` and a concrete contractive coupled `2 × 2` non-vacuity
-witness.
+`θ₂(λ)` (`Eq. (20)`) and the expected GAE(`λ`) update `ĝ_λ(k)` (Proposition 3), together with exact
+reductions at `lam = 0` to `criticCurvature` and `expectedActorUpdate` from `Mechanism.lean` and a
+concrete contractive coupled `2 × 2` non-vacuity witness.
 
 ## Main declarations
 
@@ -89,16 +88,16 @@ witness.
 
 ## Source correspondence
 
-- Section 7 (`\label{sec:lambda}`, `report.tex:768–800`): `traceDiscount`,
+- Section 7 (`report.tex:768–800`): `traceDiscount`,
   `bootstrapPhysicalHorizon`, `bootstrapPhysicalHorizon_pos`, `le_bootstrapPhysicalHorizon`,
   `bootstrapPhysicalHorizon_mono`, `bootstrapPhysicalHorizon_strictMono`.
-- Proposition 3 (`\label{prop:lambda}`, `\eqref{eq:lstdlam}`, `report.tex:783–800`):
+- Proposition 3 (`Eq. (16)`, `report.tex:783–800`):
   `lstdLambda_lag_cost_integral_eq`, `lstdLambda_lag_td_integral_eq`,
   `lstdLambda_lag_firstOrder_integral_eq`, `lstdLambda_lag_firstOrder_integral_eq_zero`,
   `gaeLambda_tail_integral_eq`, `expectedUpdateLambda_eq_resolventExpectedUpdateLambda`,
   `lstdCurvatureLambda_zero_eq_criticCurvature`,
   `expectedUpdateLambda_zero_eq_expectedActorUpdate`.
-- Appendix D (`\label{app:lambda}`, `\eqref{eq:theta2lam}`, `report.tex:1480–1525`):
+- Appendix D (`Eq. (20)`, `report.tex:1480–1525`):
   `lagCovariance`, `noiseLagMoment`, `lagCovariance_sq_eq_kronecker`,
   `lagCovariance_mul_noiseLagMoment_succ_eq_kronecker`, `matrixResolvent`,
   `tsum_lagCovariance_eq_inv`, `tsum_lagCovariance_sq_eq_kronecker_inv`,

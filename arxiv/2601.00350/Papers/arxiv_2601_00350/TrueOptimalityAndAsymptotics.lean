@@ -44,7 +44,10 @@ scaled non-exhaustive regular sensors (`scaledExpSensor`), and the planar expand
 - `Papers.arxiv_2601_00350.tendsto_trueDetectionProb_waterFillingPlan_atTop`,
   `Papers.arxiv_2601_00350.tendsto_trueDetectionProb_continuous_atTop`,
   `Papers.arxiv_2601_00350.thm61_tendsto_subjective_and_true_atTop`,
+  `Papers.arxiv_2601_00350.thm61_tendsto_trueDetectionProb_ae_of_isUniformlyOptimalPlan`,
+  `Papers.arxiv_2601_00350.thm61_exists_isUniformlyOptimalPlan_not_tendsto`,
   `Papers.arxiv_2601_00350.rem61_tendsto_trueDetectionProb_discrete_atTop`,
+  `Papers.arxiv_2601_00350.rem61_tendsto_trueDetectionProb_discrete_waterFillingPlan_atTop`,
   `Papers.arxiv_2601_00350.rem61_mem_support_discrete_iff_pos`.
 - `Papers.arxiv_2601_00350.scaledExpSensor`,
   `Papers.arxiv_2601_00350.rem62_isRegularDetectionOn_scaledExpSensor`,
@@ -68,7 +71,7 @@ Source paper: Liang Hong, *The true detection probability versus the subjective 
 probability of a uniformly optimal search plan*, `arXiv:2601.00350v1`
 (`TrueVsSubjective_optimalsearch_Arvix_v1.tex`):
 
-- Section 5 (`\label{eq:optimal-true}`, lines 925–947): `IsUniformlyTrueOptimalPlan`,
+- Section 5, Eq. (12) (lines 925–947): `IsUniformlyTrueOptimalPlan`,
   `pointMassPlan`, `sec5_inPlanClass_pointMassPlan_discrete`,
   `sec5_isUniformlyTrueOptimalPlan_pointMassPlan`, `sec5_isUniformlyTrueOptimalPlan_discrete_iff`,
   `sec5_isUniformlyTrueOptimalPlan_iff_of_regular`,
@@ -79,7 +82,11 @@ probability of a uniformly optimal search plan*, `arXiv:2601.00350v1`
 - Section 6, Theorem 6.1 and Remark 1 (lines 951–968): `vanishingOriginDensity`,
   `thm61_not_tendsto_vanishingOriginDensity`, `tendsto_trueDetectionProb_waterFillingPlan_atTop`,
   `tendsto_trueDetectionProb_continuous_atTop`, `thm61_tendsto_subjective_and_true_atTop`,
-  `rem61_tendsto_trueDetectionProb_discrete_atTop`, `rem61_mem_support_discrete_iff_pos`.
+  `thm61_tendsto_trueDetectionProb_ae_of_isUniformlyOptimalPlan`,
+  `thm61_exists_isUniformlyOptimalPlan_not_tendsto`,
+  `rem61_tendsto_trueDetectionProb_discrete_atTop`,
+  `rem61_tendsto_trueDetectionProb_discrete_waterFillingPlan_atTop`,
+  `rem61_mem_support_discrete_iff_pos`.
 - Section 6, Remark 2 (lines 968–969): `scaledExpSensor`,
   `rem62_isRegularDetectionOn_scaledExpSensor`, `rem62_tendsto_scaledExpSensor_atTop`,
   `rem62_not_tendsto_scaledExpSensor_one`, `rem62_tendsto_trueDetectionProb_scaledExpSensor`,
@@ -93,24 +100,31 @@ probability of a uniformly optimal search plan*, `arXiv:2601.00350v1`
 
 ## Formalization Notes
 
-Three statement discrepancies in Sections 5 and 6 of `arXiv:2601.00350v1` are recorded here with
-explicit counterexamples and sharp repaired theorems:
-
-1. **Section 5 (`\label{eq:optimal-true}`, lines 932–944) — Point-mass plan in the continuous
-   setting**: `pointMassPlan x₀ E` solves `\eqref{eq:optimal-true}` uniquely under `Measure.count`,
+1. **Section 5, Eq. (12) (lines 932–944) — Point-mass plan in the continuous
+   setting**: `pointMassPlan x₀ E` solves Eq. (12) uniquely under `Measure.count`,
    whereas on `EuclideanSpace ℝ (Fin n)` (`0 < n`) under Lebesgue `volume` its total effort is `0`
    and no plan in `InPlanClass volume s E` attains uniform true optimality at `x₀ ∈ interior s`.
 2. **Section 6, Theorem 6.1 (lines 954–966) — Vanishing continuous density on the support**:
    Membership of `x₀` in the support of a continuous target distribution allows `π x₀ = 0`
    (`vanishingOriginDensity` at `0`), giving `waterFillingPlan = 0` and `trueDetectionProb = 0`.
    Strengthening the hypothesis at `x₀` to `0 < π x₀` restores convergence to `1`.
-3. **Section 6, Remark 3 (lines 969–981) — Monotonicity and small-time budget sign**: In the
+3. **Section 6, Theorem 6.1 (lines 954–968) — Canonical `waterFillingPlan` vs. arbitrary
+   `IsUniformlyOptimalPlan` and measurability guards**: In the discrete case (`Measure.count`),
+   `IsUniformlyOptimalPlan` is unique (`rem61_tendsto_trueDetectionProb_discrete_atTop`). In
+   positive Euclidean dimension `0 < n`, modifying `waterFillingPlan` to `0` at `{x₀}` preserves
+   `IsUniformlyOptimalPlan` while keeping `trueDetectionProb = 0`
+   (`thm61_exists_isUniformlyOptimalPlan_not_tendsto`). Pointwise convergence for every `x₀`
+   with `0 < π x₀` therefore uses Stone's canonical `waterFillingPlan` (matching line 961, with
+   explicit `AEStronglyMeasurable` product measurability for Lebesgue integration), while an
+   arbitrary `IsUniformlyOptimalPlan` converges `volume.restrict s`-almost everywhere on
+   `{x₀ | 0 < π x₀}` (`thm61_tendsto_trueDetectionProb_ae_of_isUniformlyOptimalPlan`).
+4. **Section 6, Remark 3 (lines 969–981) — Monotonicity and small-time budget sign**: In the
    written planar formula, `t ↦ exp (-t)` is strictly decreasing on `[0, ∞)` and `W * v * t - I(t)`
    is negative for small `t > 0`. Replacing it with `expandingAnnulusPlan` yields a valid plan in
    `Φ(E)` on `ℝ²` whose true detection probability at `0` vanishes identically.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Optimization.OptimalSearch
 open scoped ENNReal Topology
@@ -124,6 +138,7 @@ section UniformTrueOptimality
 /-- Uniformly true-optimal search plan in `InPlanClass μ s E` for true target location `x₀`:
 belongs to `InPlanClass μ s E` and maximizes `trueDetectionProb d x₀ (fun x ↦ φ x t)` at every
 horizon `t ≥ 0` across all plans `φ` in `InPlanClass μ s E`. -/
+@[expose]
 def IsUniformlyTrueOptimalPlan {X : Type*} [MeasurableSpace X] (μ : Measure X) (s : Set X)
     (d : X → ℝ → ℝ) (E : ℝ → ℝ) (x₀ : X) (ψStar : X → ℝ → ℝ) : Prop :=
   InPlanClass μ s E ψStar ∧ ∀ φ, InPlanClass μ s E φ →
@@ -145,6 +160,7 @@ lemma isUniformlyTrueOptimalPlan_iff {X : Type*} [MeasurableSpace X] {μ : Measu
   Iff.rfl
 
 /-- Point-mass cumulative plan placing all available effort `E t` on `x₀` and `0` elsewhere. -/
+@[expose]
 noncomputable def pointMassPlan {X : Type*} (x₀ : X) (E : ℝ → ℝ) (x : X) (t : ℝ) : ℝ :=
   ({x₀} : Set X).indicator (fun _ ↦ E t) x
 
@@ -415,6 +431,7 @@ section VanishingSupportCounterexample
 /-- Continuous target probability density `(3 / 2) * ‖x‖ ^ 2` on the closed unit ball
 `Metric.closedBall 0 1` in `EuclideanSpace ℝ (Fin 1)` (and `0` outside), vanishing at `0` while
 containing `0` in its topological and measure-theoretic supports. -/
+@[expose]
 noncomputable def vanishingOriginDensity (x : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1).indicator (fun z ↦ (3 / 2 : ℝ) * ‖z‖ ^ 2) x
 
@@ -638,16 +655,86 @@ theorem thm61_tendsto_subjective_and_true_atTop {X : Type*} [MeasurableSpace X]
       (by by_contra hxs; linarith [(isTargetDensityOn_iff.mp hπ).2.1 x hxs])),
     tendsto_trueDetectionProb_waterFillingPlan_atTop hπ hd hd_meas hd_lim hx₀ hπ_pos hE_lim⟩
 
-/-- Discrete specialization of asymptotic true detection convergence on `ℕ` under `Measure.count`,
-requiring no separate measurability hypothesis. -/
+/-- Discrete specialization of asymptotic true detection convergence on `ℕ` under `Measure.count`
+for any uniformly optimal search plan `φStar`, requiring no separate measurability hypothesis. -/
 theorem rem61_tendsto_trueDetectionProb_discrete_atTop {s : Set ℕ} {π : ℕ → ℝ} {d : ℕ → ℝ → ℝ}
-    {E : ℝ → ℝ} {x₀ : ℕ} (hπ : IsTargetDensityOn Measure.count s π) (hd : IsRegularDetectionOn s d)
-    (hd_lim : ∀ x ∈ s, Tendsto (d x) atTop (𝓝 1)) (hx₀ : x₀ ∈ s) (hπ_pos : 0 < π x₀)
-    (hE_lim : Tendsto E atTop atTop) :
+    {E : ℝ → ℝ} {x₀ : ℕ} {φStar : ℕ → ℝ → ℝ} (hπ : IsTargetDensityOn Measure.count s π)
+    (hd : IsRegularDetectionOn s d) (hd_lim : ∀ x ∈ s, Tendsto (d x) atTop (𝓝 1))
+    (hx₀ : x₀ ∈ s) (hπ_pos : 0 < π x₀) (hE : IsEffortSchedule E) (hE_lim : Tendsto E atTop atTop)
+    (hφStar : IsUniformlyOptimalPlan Measure.count s π d E φStar) :
+    Tendsto (fun t ↦ trueDetectionProb d x₀ (fun x ↦ φStar x t)) atTop (𝓝 1) := by
+  have huniq := eq_waterFillingPlan_of_isUniformlyOptimalPlan_count hπ hd hE hφStar x₀ hx₀
+  have htend := tendsto_trueDetectionProb_waterFillingPlan_atTop hπ hd
+    (aestronglyMeasurable_detection_mul_count s π d) hd_lim hx₀ hπ_pos hE_lim
+  refine htend.congr' (eventually_atTop.mpr ⟨0, fun t ht ↦ ?_⟩)
+  dsimp only
+  simp only [trueDetectionProb_apply, huniq t ht]
+
+/-- Specialization of `rem61_tendsto_trueDetectionProb_discrete_atTop` to Stone's canonical
+`waterFillingPlan` without requiring `IsEffortSchedule E`. -/
+theorem rem61_tendsto_trueDetectionProb_discrete_waterFillingPlan_atTop {s : Set ℕ} {π : ℕ → ℝ}
+    {d : ℕ → ℝ → ℝ} {E : ℝ → ℝ} {x₀ : ℕ} (hπ : IsTargetDensityOn Measure.count s π)
+    (hd : IsRegularDetectionOn s d) (hd_lim : ∀ x ∈ s, Tendsto (d x) atTop (𝓝 1))
+    (hx₀ : x₀ ∈ s) (hπ_pos : 0 < π x₀) (hE_lim : Tendsto E atTop atTop) :
     Tendsto (fun t ↦ trueDetectionProb d x₀
       (fun x ↦ waterFillingPlan Measure.count s π d E x t)) atTop (𝓝 1) :=
   tendsto_trueDetectionProb_waterFillingPlan_atTop hπ hd
     (aestronglyMeasurable_detection_mul_count s π d) hd_lim hx₀ hπ_pos hE_lim
+
+/-- For any uniformly optimal search plan `φStar` in the continuous Euclidean setting over a
+measurable region `s`, the true detection probability converges to `1` for
+`volume.restrict s`-almost every target location `x₀` satisfying `0 < π x₀`. -/
+theorem thm61_tendsto_trueDetectionProb_ae_of_isUniformlyOptimalPlan {n : ℕ}
+    {s : Set (EuclideanSpace ℝ (Fin n))} (hs : MeasurableSet s)
+    {π : EuclideanSpace ℝ (Fin n) → ℝ} {d : EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {E : ℝ → ℝ}
+    {φStar : EuclideanSpace ℝ (Fin n) → ℝ → ℝ} (hπ : IsTargetDensityOn volume s π)
+    (hd : IsRegularDetectionOn s d)
+    (hd_meas : ∀ y ≥ 0, AEStronglyMeasurable (fun x ↦ d x y * π x) (volume.restrict s))
+    (hd_lim : ∀ x ∈ s, Tendsto (d x) atTop (𝓝 1)) (hE : IsEffortSchedule E)
+    (hE_lim : Tendsto E atTop atTop) (hφStar : IsUniformlyOptimalPlan volume s π d E φStar) :
+    ∀ᵐ x₀ ∂(volume.restrict s), 0 < π x₀ →
+      Tendsto (fun t ↦ trueDetectionProb d x₀ (fun x ↦ φStar x t)) atTop (𝓝 1) := by
+  filter_upwards [ae_restrict_mem hs,
+    ae_forall_nat_eq_waterFillingPlan_of_isUniformlyOptimalPlan hπ hd hd_meas hE hφStar]
+    with x₀ hx₀ hnat hπ_pos
+  have hwf_lim : Tendsto (waterFillingPlan volume s π d E x₀) atTop atTop :=
+    tendsto_waterFillingPlan_atTop hπ hd hd_meas hx₀ hπ_pos hE_lim
+  have hφ_lim : Tendsto (φStar x₀) atTop atTop := by
+    rw [tendsto_atTop_atTop]
+    intro M
+    obtain ⟨T, hT⟩ := tendsto_atTop_atTop.mp hwf_lim M
+    obtain ⟨k, hk⟩ := exists_nat_ge (max T 0)
+    refine ⟨(k : ℝ), fun t ht ↦ ?_⟩
+    have hT_le : T ≤ (k : ℝ) := (le_max_left T 0).trans hk
+    calc M ≤ waterFillingPlan volume s π d E x₀ (k : ℝ) := hT (k : ℝ) hT_le
+      _ = φStar x₀ (k : ℝ) := (hnat k).symm
+      _ ≤ φStar x₀ t := hφStar.1.1.2 x₀ hx₀ k.cast_nonneg (k.cast_nonneg.trans ht) ht
+  exact (hd_lim x₀ hx₀).comp hφ_lim
+
+/-- Pointwise necessity of Stone's canonical `waterFillingPlan` in Theorem 6.1: in positive
+Euclidean dimension `0 < n`, modifying `waterFillingPlan` to `0` at `{x₀}` yields an
+`IsUniformlyOptimalPlan` whose true detection probability at `x₀` vanishes identically and does not
+converge to `1`. -/
+theorem thm61_exists_isUniformlyOptimalPlan_not_tendsto {n : ℕ} (hn : 0 < n)
+    {s : Set (EuclideanSpace ℝ (Fin n))} {π : EuclideanSpace ℝ (Fin n) → ℝ}
+    {d : EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {E : ℝ → ℝ} {x₀ : EuclideanSpace ℝ (Fin n)}
+    (hπ : IsTargetDensityOn volume s π) (hd : IsRegularDetectionOn s d)
+    (hd_meas : ∀ y ≥ 0, AEStronglyMeasurable (fun x ↦ d x y * π x) (volume.restrict s))
+    (hx₀ : x₀ ∈ s) (hE : IsEffortSchedule E) :
+    ∃ φStar, IsUniformlyOptimalPlan volume s π d E φStar ∧
+      (∀ t, trueDetectionProb d x₀ (fun x ↦ φStar x t) = 0) ∧
+      ¬ Tendsto (fun t ↦ trueDetectionProb d x₀ (fun x ↦ φStar x t)) atTop (𝓝 1) := by
+  let φ' : EuclideanSpace ℝ (Fin n) → ℝ → ℝ :=
+    fun x t ↦ if x = x₀ then 0 else waterFillingPlan volume s π d E x t
+  have hopt := isUniformlyOptimalPlan_zero_at_singleton_continuous hn hπ hd hd_meas hE x₀
+  have hzero : ∀ t, trueDetectionProb d x₀ (fun x ↦ φ' x t) = 0 := fun t ↦ by
+    rw [trueDetectionProb_apply]
+    simp only [φ', ↓reduceIte]
+    exact hd.1.2 x₀ hx₀
+  refine ⟨φ', hopt, hzero, fun htend ↦ ?_⟩
+  have htend0 : Tendsto (fun t ↦ trueDetectionProb d x₀ (fun x ↦ φ' x t)) atTop (𝓝 0) :=
+    tendsto_const_nhds.congr fun t ↦ (hzero t).symm
+  exact zero_ne_one (tendsto_nhds_unique htend0 htend)
 
 /-- In a discrete space equipped with the discrete topology and counting measure, membership in the
 measure-theoretic support of `Measure.count.withDensity (fun x ↦ ENNReal.ofReal (π x))` coincides
@@ -675,6 +762,7 @@ section NonExhaustiveRegularSensor
 
 /-- Spatially homogeneous scaled exponential sensor `(x, y) ↦ c * (1 - exp (-y))` with asymptotic
 detection ceiling `c`. -/
+@[expose]
 noncomputable def scaledExpSensor {X : Type*} (c : ℝ) (_ : X) (y : ℝ) : ℝ :=
   c * (1 - Real.exp (-y))
 
@@ -841,6 +929,7 @@ theorem rem63_exists_written_annulus_budget_neg {W v σ : ℝ} (hW : 0 < W) (hv 
 
 /-- Cumulative search plan on `Plane` (`EuclideanSpace ℝ (Fin 2)`) placing unit effort density on
 the expanding annulus `1 < ‖x‖ ^ 2 ≤ 1 + E t / π` for `t ≥ 0` and `0` elsewhere. -/
+@[expose]
 noncomputable def expandingAnnulusPlan (E : ℝ → ℝ) (x : Plane) (t : ℝ) : ℝ :=
   if 0 ≤ t ∧ 1 < ‖x‖ ^ 2 ∧ ‖x‖ ^ 2 ≤ 1 + E t / Real.pi then 1 else 0
 

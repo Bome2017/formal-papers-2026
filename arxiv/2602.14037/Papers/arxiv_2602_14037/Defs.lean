@@ -22,6 +22,7 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Ring
 
 /-!
@@ -189,17 +190,19 @@ theorem submatrix_eq_selection_mul {m n p q : ℕ} (X : Matrix (Fin m) (Fin n) �
 /-- **Lemma `lem:entry_constraints`** (Section 4.1): fixing an entry and equating two entries
 are each representable by a single affine Frobenius constraint with rational coefficients in
 `{0, ±1}`. -/
-theorem entry_constraints {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) :
+theorem entry_constraints (m n : ℕ) :
     (∀ (r : Fin m) (c : Fin n) (a : ℚ),
       ∃ (A : Matrix (Fin m) (Fin n) ℚ) (b : ℚ),
         (∀ i j, A i j ∈ ({0, 1} : Set ℚ)) ∧
-        (frobeniusInner (A.map ((↑) : ℚ → ℝ)) X = (b : ℝ) ↔ X r c = (a : ℝ))) ∧
+        ∀ X : Matrix (Fin m) (Fin n) ℝ,
+          frobeniusInner (A.map ((↑) : ℚ → ℝ)) X = (b : ℝ) ↔ X r c = (a : ℝ)) ∧
     (∀ (r₁ : Fin m) (c₁ : Fin n) (r₂ : Fin m) (c₂ : Fin n),
       ∃ (A : Matrix (Fin m) (Fin n) ℚ) (b : ℚ),
         (∀ i j, A i j ∈ ({-1, 0, 1} : Set ℚ)) ∧
-        (frobeniusInner (A.map ((↑) : ℚ → ℝ)) X = (b : ℝ) ↔ X r₁ c₁ = X r₂ c₂)) := by
-  refine ⟨fun r c a ↦ ⟨entryMatrix m n r c, a, fun i j ↦ ?_, ?_⟩,
-    fun r₁ c₁ r₂ c₂ ↦ ⟨entryDiffMatrix m n r₁ c₁ r₂ c₂, 0, fun i j ↦ ?_, ?_⟩⟩
+        ∀ X : Matrix (Fin m) (Fin n) ℝ,
+          frobeniusInner (A.map ((↑) : ℚ → ℝ)) X = (b : ℝ) ↔ X r₁ c₁ = X r₂ c₂) := by
+  refine ⟨fun r c a ↦ ⟨entryMatrix m n r c, a, fun i j ↦ ?_, fun X ↦ ?_⟩,
+    fun r₁ c₁ r₂ c₂ ↦ ⟨entryDiffMatrix m n r₁ c₁ r₂ c₂, 0, fun i j ↦ ?_, fun X ↦ ?_⟩⟩
   · simp only [entryMatrix, Matrix.of_apply, Set.mem_insert_iff, Set.mem_singleton_iff]
     split_ifs <;> simp
   · change frobeniusInner (entryMatrixReal m n r c) X = (a : ℝ) ↔ _
@@ -212,37 +215,31 @@ theorem entry_constraints {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) :
 /-- **Lemma `lem:block_constraints_compile`** (Section 2.5): fixing `T` designated entries is
 representable by `T` affine constraints with `{0, 1}` coefficients, and equating two
 `p × q` submatrices is representable by `p * q` affine constraints with `{0, ±1}` coefficients. -/
-theorem block_constraints_compile {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) :
+theorem block_constraints_compile (m n : ℕ) :
     (∀ (T : ℕ) (pos : Fin T → Fin m × Fin n) (vals : Fin T → ℚ),
       ∃ (A : Fin T → Matrix (Fin m) (Fin n) ℚ) (b : Fin T → ℚ),
         (∀ t i j, A t i j ∈ ({0, 1} : Set ℚ)) ∧
-        ((∀ t, frobeniusInner ((A t).map ((↑) : ℚ → ℝ)) X = (b t : ℝ)) ↔
-          ∀ t, X (pos t).1 (pos t).2 = (vals t : ℝ))) ∧
+        ∀ X : Matrix (Fin m) (Fin n) ℝ,
+          (∀ t, frobeniusInner ((A t).map ((↑) : ℚ → ℝ)) X = (b t : ℝ)) ↔
+            ∀ t, X (pos t).1 (pos t).2 = (vals t : ℝ)) ∧
     (∀ {p q : ℕ} (I I' : Fin p → Fin m) (J J' : Fin q → Fin n),
       ∃ (A : Fin p × Fin q → Matrix (Fin m) (Fin n) ℚ) (b : Fin p × Fin q → ℚ),
         (∀ idx i j, A idx i j ∈ ({-1, 0, 1} : Set ℚ)) ∧
-        ((∀ idx, frobeniusInner ((A idx).map ((↑) : ℚ → ℝ)) X = (b idx : ℝ)) ↔
-          X.submatrix I J = X.submatrix I' J')) := by
+        ∀ X : Matrix (Fin m) (Fin n) ℝ,
+          (∀ idx, frobeniusInner ((A idx).map ((↑) : ℚ → ℝ)) X = (b idx : ℝ)) ↔
+            X.submatrix I J = X.submatrix I' J') := by
   constructor
   · intro T pos vals
-    refine ⟨fun t ↦ entryMatrix m n (pos t).1 (pos t).2, vals, fun t i j ↦ ?_, ?_⟩
+    refine ⟨fun t ↦ entryMatrix m n (pos t).1 (pos t).2, vals, fun t i j ↦ ?_, fun X ↦ ?_⟩
     · simp only [entryMatrix, Matrix.of_apply, Set.mem_insert_iff, Set.mem_singleton_iff]
       split_ifs <;> simp
-    · constructor <;> intro h t
-      · have ht := h t
-        have hmap : (entryMatrix m n (pos t).1 (pos t).2).map ((↑) : ℚ → ℝ) =
-            entryMatrixReal m n (pos t).1 (pos t).2 := by
-          ext i j; simp [entryMatrixReal]
-        rw [hmap, frobeniusInner_entryMatrixReal] at ht
-        exact ht
-      · have hmap : (entryMatrix m n (pos t).1 (pos t).2).map ((↑) : ℚ → ℝ) =
-            entryMatrixReal m n (pos t).1 (pos t).2 := by
-          ext i j; simp [entryMatrixReal]
-        rw [hmap, frobeniusInner_entryMatrixReal]
-        exact h t
+    · have hmap : ∀ t, (entryMatrix m n (pos t).1 (pos t).2).map ((↑) : ℚ → ℝ) =
+          entryMatrixReal m n (pos t).1 (pos t).2 := fun t ↦ by
+        ext i j; simp [entryMatrixReal]
+      simp [hmap, frobeniusInner_entryMatrixReal]
   · intro p q I I' J J'
     refine ⟨fun idx ↦ entryDiffMatrix m n (I idx.1) (J idx.2) (I' idx.1) (J' idx.2),
-      fun _ ↦ 0, fun idx i j ↦ ?_, ?_⟩
+      fun _ ↦ 0, fun idx i j ↦ ?_, fun X ↦ ?_⟩
     · simp only [entryDiffMatrix, entryMatrix, Matrix.sub_apply, Matrix.of_apply,
         Set.mem_insert_iff, Set.mem_singleton_iff]
       split_ifs <;> norm_num
@@ -390,7 +387,34 @@ inductive ArithGate where
   | mul (lhs rhs : ℕ)
   /-- Unary negation gate `-g₁`. -/
   | neg (arg : ℕ)
-  deriving DecidableEq, Repr
+
+instance instDecidableEqArithGate : DecidableEq ArithGate
+  | .input i, .input j =>
+    if h : i = j then isTrue (by subst h; rfl) else isFalse (by intro e; cases e; exact h rfl)
+  | .const a, .const b =>
+    if h : a = b then isTrue (by subst h; rfl) else isFalse (by intro e; cases e; exact h rfl)
+  | .add l₁ r₁, .add l₂ r₂ =>
+    if h : l₁ = l₂ ∧ r₁ = r₂ then isTrue (by rcases h with ⟨rfl, rfl⟩; rfl)
+    else isFalse (by intro e; cases e; exact h ⟨rfl, rfl⟩)
+  | .mul l₁ r₁, .mul l₂ r₂ =>
+    if h : l₁ = l₂ ∧ r₁ = r₂ then isTrue (by rcases h with ⟨rfl, rfl⟩; rfl)
+    else isFalse (by intro e; cases e; exact h ⟨rfl, rfl⟩)
+  | .neg a, .neg b =>
+    if h : a = b then isTrue (by subst h; rfl) else isFalse (by intro e; cases e; exact h rfl)
+  | .input _, .const _ | .input _, .add _ _ | .input _, .mul _ _ | .input _, .neg _
+  | .const _, .input _ | .const _, .add _ _ | .const _, .mul _ _ | .const _, .neg _
+  | .add _ _, .input _ | .add _ _, .const _ | .add _ _, .mul _ _ | .add _ _, .neg _
+  | .mul _ _, .input _ | .mul _ _, .const _ | .mul _ _, .add _ _ | .mul _ _, .neg _
+  | .neg _, .input _ | .neg _, .const _ | .neg _, .add _ _ | .neg _, .mul _ _ =>
+    isFalse (by intro e; cases e)
+
+instance instReprArithGate : Repr ArithGate where
+  reprPrec
+  | .input i, n => Repr.addAppParen ("ArithGate.input " ++ reprArg i) n
+  | .const c, n => Repr.addAppParen ("ArithGate.const " ++ reprArg c) n
+  | .add l r, n => Repr.addAppParen ("ArithGate.add " ++ reprArg l ++ " " ++ reprArg r) n
+  | .mul l r, n => Repr.addAppParen ("ArithGate.mul " ++ reprArg l ++ " " ++ reprArg r) n
+  | .neg a, n => Repr.addAppParen ("ArithGate.neg " ++ reprArg a) n
 
 /-- Well-formedness of a gate at topological index `bound` in a circuit with `numInputs` inputs. -/
 @[expose] def ArithGate.WellFormed (numInputs bound : ℕ) : ArithGate → Prop
@@ -755,5 +779,15 @@ theorem circuit_constraints_exact (C : ArithCircuit) (x : Fin C.numInputs → �
 theorem circuit_semantics_equiv (C : ArithCircuit) (x : Fin C.numInputs → ℝ) :
     C.eval x = 0 ↔ ∃ z : Fin C.gates.length → ℝ, C.GateEq x z ∧ z ⟨C.output, C.output_lt⟩ = 0 :=
   circuit_constraints_exact C x
+
+attribute [nolint defsWithUnderscore]
+  frobeniusInner entryMatrix entryMatrixReal entryDiffMatrix rowSelectionMatrix colSelectionMatrix
+  designatedEntry consistencyConstraint ARMInstance.rows ARMInstance.cols ARMInstance.constraints
+  ARMInstance.matrixAt ARMInstance.Satisfies ARMInstance.Feasible ARM encARMConstraints
+  encARMInstance matrixToRows ARMInstance.ofMatrices ETREqualitySystem.numVars
+  ETREqualitySystem.polys ETREqualitySystem.Satisfiable instDecidableEqArithGate
+  instReprArithGate ArithGate.WellFormed encArithGate ArithCircuit.numInputs ArithCircuit.gates
+  ArithCircuit.output ArithCircuit.size ArithCircuit.bitSize evalGateStep evalGatesList
+  ArithCircuit.evalGate ArithCircuit.eval ArithCircuit.Satisfiable ArithCircuit.GateEq
 
 end Papers.arxiv_2602_14037

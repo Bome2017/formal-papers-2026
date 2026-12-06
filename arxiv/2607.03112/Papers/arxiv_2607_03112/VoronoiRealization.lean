@@ -19,8 +19,8 @@ import Mathlib.Data.Finset.Card
 /-!
 # Homeomorphism Realization of Discrete Traversals and Distance Equivalence (Section 4.2, Part 2)
 
-This module proves the sharp converse characterization of Proposition 4.1
-(`\label{prop:discretetraversal}`, `main.tex:423-446`) and its consequence for discrete Fréchet
+This module proves the sharp converse characterization of Proposition 5
+(Section 4.2, `main.tex:423-446`) and its consequence for discrete Fréchet
 and discrete DTW distances:
 
 - `exists_homeo_inducedTraversal_eq_iff`: a discrete traversal `T` equals `inducedTraversal s t h`
@@ -78,7 +78,7 @@ private lemma strictMono_fin_of_step {n : ℕ} {f : Fin n → unitInterval}
   have hres := haux (b.1 - a.1 - 1) (by omega)
   rwa [hfin] at hres
 
-/-- **Sharp Repair of Proposition 4.1, Part 2**:
+/-- **Sharp Repair of Proposition 5, Part 2**:
 For any `m', m'' ≥ 2`, strictly increasing endpoint-fixing knots `s, t`, and any discrete traversal
 `T` (`IsTraversalSet`), there exists an orientable homeomorphism `h` with
 `inducedTraversal s t h = T` **if and only if** `T.card ≤ m' + m'' - 2` (equivalently, `T`

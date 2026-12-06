@@ -118,7 +118,7 @@ genuine uncertainty-aware Dependency Budgets; see Item 4 of `README.md#formaliza
 and `counterexample_corJ1_neg_beta` in `UncertaintyAlgorithms.lean`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -134,6 +134,7 @@ variable {XHat : Type*}
 
 /-- Positive-excess index set $\{i \in \hat{\mathcal{X}} \mid G'_i < G_i\}$ selecting all
 coordinates where $G$ strictly exceeds $G'$, avoiding division-by-zero issues on sparse supports. -/
+@[expose]
 noncomputable def posExcessSet [Fintype XHat] (G G' : XHat → ℝ) : Finset XHat := by
   classical
   exact Finset.univ.filter fun i ↦ G' i < G i
@@ -147,6 +148,7 @@ lemma mem_posExcessSet [Fintype XHat] (G G' : XHat → ℝ) (i : XHat) :
 
 /-- Aggregate probability mass $\tilde{A} = \sum_{i : G'_i < G_i} G_i$ of $G$ on the
 positive-excess set. -/
+@[expose]
 noncomputable def posExcessSumA [Fintype XHat] (G G' : XHat → ℝ) : ℝ :=
   ∑ i ∈ posExcessSet G G', G i
 
@@ -161,6 +163,7 @@ lemma posExcessSumA_apply [Fintype XHat] (G G' : XHat → ℝ) :
 
 /-- Aggregate probability mass $\tilde{B} = \sum_{i : G'_i < G_i} G'_i$ of $G'$ on the
 positive-excess set. -/
+@[expose]
 noncomputable def posExcessSumB [Fintype XHat] (G G' : XHat → ℝ) : ℝ :=
   ∑ i ∈ posExcessSet G G', G' i
 
@@ -428,6 +431,7 @@ theorem maxCplObjective_eventually_eq_posExcess [Fintype XHat] {G G' : XHat → 
 $\beta_0(\alpha, \delta, \varphi) =
 \ln \frac{1 + \varphi + e^\alpha(-1 + \delta) - 2\delta}{1 + (-1 + \varphi) e^\alpha - \delta}$
 obtained as $\varepsilon_0 \to 0^+$. -/
+@[expose]
 noncomputable def limitCalibratedBeta (α δ φ : ℝ) : ℝ :=
   Real.log ((1 + φ + Real.exp α * (-1 + δ) - 2 * δ) / (1 + (-1 + φ) * Real.exp α - δ))
 
@@ -799,6 +803,7 @@ variable {XHat : Type*}
 
 /-- Piecewise closed-form CPL upper bound characterized by the Dependency Triad
 $(\alpha, \beta, \delta)$ at privacy budget $\varepsilon$. -/
+@[expose]
 noncomputable def dependencyTriadCPL (α β δ ε : ℝ) : ℝ :=
   alphaGammaDeltaCPL α β δ ε
 

@@ -47,18 +47,18 @@ $\mathcal{L}_{\mathsf{NCL}}$ over a variable type $K$ and its bridges to `ModalF
 
 ## Source correspondence
 
-- `Conference_Final_Version.tex` (Section 1 and Section 2,
-  ): $\mathcal{L}_{\mathsf{NCL}}$ syntax, Kripke frames and
-  models, forcing semantics $\mathcal{M}, w \models \varphi$, model truth, satisfiability,
-  validity, falsifiability, modal translation $\K\varphi := \Box\varphi \lor \Box\neg\varphi$, and
-  non-normality of $\K(p \to q) \to (\K p \to \K q)$.
+- `Conference_Final_Version.tex` (Section 1 and Section 2, Definition 1):
+  $\mathcal{L}_{\mathsf{NCL}}$ syntax, Kripke frames and models, forcing semantics
+  $\mathcal{M}, w \models \varphi$, model truth, satisfiability, validity, falsifiability, modal
+  translation $\K\varphi := \Box\varphi \lor \Box\neg\varphi$, and non-normality of
+  $\K(p \to q) \to (\K p \to \K q)$.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_38975
 
@@ -92,28 +92,28 @@ variable {K : Type u}
 
 /-- Derived classical negation $\neg \varphi := \varphi \to \bot$. -/
 def neg (φ : NclFormula K) : NclFormula K := φ.imp .bot
-lemma neg_def (φ : NclFormula K) : φ.neg = φ.imp .bot := rfl
+lemma neg_def (φ : NclFormula K) : φ.neg = φ.imp .bot := by rfl
 
 /-- Derived verum $\top := \neg \bot$. -/
 def top : NclFormula K := (.bot : NclFormula K).neg
-lemma top_def : (top : NclFormula K) = (.bot : NclFormula K).neg := rfl
+lemma top_def : (top : NclFormula K) = (.bot : NclFormula K).neg := by rfl
 
 /-- Derived disjunction $\varphi \lor \psi := \neg \varphi \to \psi$. -/
 def or (φ ψ : NclFormula K) : NclFormula K := φ.neg.imp ψ
-lemma or_def (φ ψ : NclFormula K) : φ.or ψ = φ.neg.imp ψ := rfl
+lemma or_def (φ ψ : NclFormula K) : φ.or ψ = φ.neg.imp ψ := by rfl
 
 /-- Derived conjunction $\varphi \land \psi := \neg(\varphi \to \neg \psi)$. -/
 def and (φ ψ : NclFormula K) : NclFormula K := (φ.imp ψ.neg).neg
-lemma and_def (φ ψ : NclFormula K) : φ.and ψ = (φ.imp ψ.neg).neg := rfl
+lemma and_def (φ ψ : NclFormula K) : φ.and ψ = (φ.imp ψ.neg).neg := by rfl
 
 /-- Derived material biconditional $\varphi \leftrightarrow \psi := (\varphi \to \psi) \land
 (\psi \to \varphi)$. -/
 def iff (φ ψ : NclFormula K) : NclFormula K := (φ.imp ψ).and (ψ.imp φ)
-lemma iff_def (φ ψ : NclFormula K) : φ.iff ψ = (φ.imp ψ).and (ψ.imp φ) := rfl
+lemma iff_def (φ ψ : NclFormula K) : φ.iff ψ = (φ.imp ψ).and (ψ.imp φ) := by rfl
 
 /-- Derived contingency modality $\nabla \varphi := \neg \K \varphi$. -/
 def cont (φ : NclFormula K) : NclFormula K := φ.nonCont.neg
-lemma cont_def (φ : NclFormula K) : φ.cont = φ.nonCont.neg := rfl
+lemma cont_def (φ : NclFormula K) : φ.cont = φ.nonCont.neg := by rfl
 
 /-! ### Syntactic Translations with Classical Modal and Contingency Logic -/
 
@@ -130,14 +130,14 @@ lemma toModalFormula_def (φ : NclFormula K) :
       | .bot => .bot | .var k => .var k | .imp ψ χ => ψ.toModalFormula.imp χ.toModalFormula
       | .nonCont ψ => ψ.toModalFormula.box.or ψ.toModalFormula.neg.box := by cases φ <;> rfl
 
-@[simp, grind =] theorem toModalFormula_bot : (.bot : NclFormula K).toModalFormula = .bot := rfl
-@[simp, grind =] theorem toModalFormula_var (k : K) : (var k).toModalFormula = .var k := rfl
+@[simp, grind =] theorem toModalFormula_bot : (.bot : NclFormula K).toModalFormula = .bot := by rfl
+@[simp, grind =] theorem toModalFormula_var (k : K) : (var k).toModalFormula = .var k := by rfl
 @[simp, grind =] theorem toModalFormula_imp (φ ψ : NclFormula K) :
-    (φ.imp ψ).toModalFormula = φ.toModalFormula.imp ψ.toModalFormula := rfl
+    (φ.imp ψ).toModalFormula = φ.toModalFormula.imp ψ.toModalFormula := by rfl
 @[simp, grind =] theorem toModalFormula_nonCont (φ : NclFormula K) :
-    φ.nonCont.toModalFormula = φ.toModalFormula.box.or φ.toModalFormula.neg.box := rfl
+    φ.nonCont.toModalFormula = φ.toModalFormula.box.or φ.toModalFormula.neg.box := by rfl
 @[simp, grind =] theorem toModalFormula_neg (φ : NclFormula K) :
-    φ.neg.toModalFormula = φ.toModalFormula.neg.or .bot := rfl
+    φ.neg.toModalFormula = φ.toModalFormula.neg.or .bot := by rfl
 
 /-- Translation from `ContingencyFormula K` into `NclFormula K` mapping $\nabla\varphi$ to
 $\neg\K\varphi$. -/
@@ -154,13 +154,13 @@ lemma ofContingencyFormula_def (φ : ContingencyFormula K) :
       | .cont ψ => (ofContingencyFormula ψ).nonCont.neg := by cases φ <;> rfl
 
 @[simp, grind =] theorem ofContingencyFormula_var (k : K) :
-    ofContingencyFormula (.var k) = var k := rfl
+    ofContingencyFormula (.var k) = var k := by rfl
 @[simp, grind =] theorem ofContingencyFormula_neg (φ : ContingencyFormula K) :
-    ofContingencyFormula φ.neg = (ofContingencyFormula φ).neg := rfl
+    ofContingencyFormula φ.neg = (ofContingencyFormula φ).neg := by rfl
 @[simp, grind =] theorem ofContingencyFormula_and (φ ψ : ContingencyFormula K) :
-    ofContingencyFormula (φ.and ψ) = (ofContingencyFormula φ).and (ofContingencyFormula ψ) := rfl
+    ofContingencyFormula (φ.and ψ) = (ofContingencyFormula φ).and (ofContingencyFormula ψ) := by rfl
 @[simp, grind =] theorem ofContingencyFormula_cont (φ : ContingencyFormula K) :
-    ofContingencyFormula φ.cont = (ofContingencyFormula φ).nonCont.neg := rfl
+    ofContingencyFormula φ.cont = (ofContingencyFormula φ).nonCont.neg := by rfl
 
 /-- Translation from `NclFormula K` into `ContingencyFormula K` when $K$ is inhabited, mapping
 $\bot$ to $p_{\mathrm{default}} \land \neg p_{\mathrm{default}}$ and $\K\varphi$ to
@@ -179,13 +179,13 @@ lemma toContingencyFormula_def [Inhabited K] (φ : NclFormula K) :
 
 @[simp, grind =] theorem toContingencyFormula_bot [Inhabited K] :
     (.bot : NclFormula K).toContingencyFormula =
-      (ContingencyFormula.var default).and (ContingencyFormula.var default).neg := rfl
+      (ContingencyFormula.var default).and (ContingencyFormula.var default).neg := by rfl
 @[simp, grind =] theorem toContingencyFormula_var [Inhabited K] (k : K) :
-    (var k).toContingencyFormula = .var k := rfl
+    (var k).toContingencyFormula = .var k := by rfl
 @[simp, grind =] theorem toContingencyFormula_imp [Inhabited K] (φ ψ : NclFormula K) :
-    (φ.imp ψ).toContingencyFormula = φ.toContingencyFormula.imp ψ.toContingencyFormula := rfl
+    (φ.imp ψ).toContingencyFormula = φ.toContingencyFormula.imp ψ.toContingencyFormula := by rfl
 @[simp, grind =] theorem toContingencyFormula_nonCont [Inhabited K] (φ : NclFormula K) :
-    φ.nonCont.toContingencyFormula = φ.toContingencyFormula.nonCont := rfl
+    φ.nonCont.toContingencyFormula = φ.toContingencyFormula.nonCont := by rfl
 
 end NclFormula
 
@@ -420,7 +420,7 @@ variable {K : Type u}
 ($\mathcal{M} \models \varphi$): $\varphi$ is forced at every world of $\mathcal{M}$. -/
 def Models (M : KripkeModel.{u, w} K) (φ : NclFormula K) : Prop := ∀ w : M.carrier, M.Forces w φ
 lemma models_def (M : KripkeModel.{u, w} K) (φ : NclFormula K) :
-    M.Models φ = ∀ w : M.carrier, M.Forces w φ := rfl
+    M.Models φ = ∀ w : M.carrier, M.Forces w φ := by rfl
 @[simp, grind =] theorem models_iff {M : KripkeModel.{u, w} K} {φ : NclFormula K} :
     M.Models φ ↔ ∀ w : M.carrier, M.Forces w φ := Iff.rfl
 
@@ -436,7 +436,7 @@ def SatisfiableOver (Fr : Set KripkeFrame.{w}) (φ : NclFormula K) : Prop :=
   ∃ M : KripkeModel.{u, w} K, M.toKripkeFrame ∈ Fr ∧ ∃ w : M.carrier, M.Forces w φ
 lemma satisfiableOver_def (Fr : Set KripkeFrame.{w}) (φ : NclFormula K) :
     φ.SatisfiableOver Fr =
-      ∃ M : KripkeModel.{u, w} K, M.toKripkeFrame ∈ Fr ∧ ∃ w : M.carrier, M.Forces w φ := rfl
+      ∃ M : KripkeModel.{u, w} K, M.toKripkeFrame ∈ Fr ∧ ∃ w : M.carrier, M.Forces w φ := by rfl
 @[simp, grind =] theorem satisfiableOver_iff {Fr : Set KripkeFrame.{w}} {φ : NclFormula K} :
     φ.SatisfiableOver Fr ↔
       ∃ M : KripkeModel.{u, w} K, M.toKripkeFrame ∈ Fr ∧ ∃ w : M.carrier, M.Forces w φ := Iff.rfl
@@ -446,7 +446,7 @@ model based on a frame in $\mathscr{F}$. -/
 def ValidOver (Fr : Set KripkeFrame.{w}) (φ : NclFormula K) : Prop :=
   ∀ M : KripkeModel.{u, w} K, M.toKripkeFrame ∈ Fr → M.Models φ
 lemma validOver_def (Fr : Set KripkeFrame.{w}) (φ : NclFormula K) :
-    φ.ValidOver Fr = ∀ M : KripkeModel.{u, w} K, M.toKripkeFrame ∈ Fr → M.Models φ := rfl
+    φ.ValidOver Fr = ∀ M : KripkeModel.{u, w} K, M.toKripkeFrame ∈ Fr → M.Models φ := by rfl
 @[simp, grind =] theorem validOver_iff {Fr : Set KripkeFrame.{w}} {φ : NclFormula K} :
     φ.ValidOver Fr ↔
       ∀ (M : KripkeModel.{u, w} K), M.toKripkeFrame ∈ Fr → ∀ w : M.carrier, M.Forces w φ :=
@@ -456,7 +456,7 @@ lemma validOver_def (Fr : Set KripkeFrame.{w}) (φ : NclFormula K) :
 valid over $\mathscr{F}$. -/
 def FalsifiableOver (Fr : Set KripkeFrame.{w}) (φ : NclFormula K) : Prop := ¬ φ.ValidOver Fr
 lemma falsifiableOver_def (Fr : Set KripkeFrame.{w}) (φ : NclFormula K) :
-    φ.FalsifiableOver Fr = ¬ φ.ValidOver Fr := rfl
+    φ.FalsifiableOver Fr = ¬ φ.ValidOver Fr := by rfl
 @[simp, grind =] theorem falsifiableOver_iff {Fr : Set KripkeFrame.{w}} {φ : NclFormula K} :
     φ.FalsifiableOver Fr ↔ ¬ φ.ValidOver Fr := Iff.rfl
 

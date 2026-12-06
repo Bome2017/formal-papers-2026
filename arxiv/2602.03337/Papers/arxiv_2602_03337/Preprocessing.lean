@@ -20,13 +20,13 @@ import Mathlib.Data.Finset.Card
 # Incremental Precomputed Table Construction and Cost Accounting (Appendix A.1)
 
 This module formalizes the incremental, cost-instrumented preprocessing algorithm
-`computePreprocessTablesWithCost` from Lemma `\label{lemma:preprocess}` in Appendix A.1
+`computePreprocessTablesWithCost` from Lemma 9 in Appendix A.1
 (`appendix.tex`) of Florian Ingels, Antoine Limasset, Camille Marchet, and Mikaël Salson,
 *Vigemers: on the number of $k$-mers sharing the same XOR-based minimizer* (`arXiv:2602.03337v1`):
 
 1. **Incremental diagonal construction of $\mathbf{R}$ and on-the-fly bounds $i_{\max}$,
    $\beta_{\max}$**: computes each diagonal of $\mathbf{R}$ incrementally in $O(1)$ per cell and
-   scans $\mathbf{R}$ for $i_{\max}$ and $\beta_{\max}$.
+   tracks $i_{\max}$ and $\beta_{\max}$ on the fly while populating $\mathbf{R}$.
 2. **Concrete array tables without function closures (`PreprocessTables`)**: builds concrete
    arrays for $\mathbf{S}_l$, $\Sigma_i$ (boolean masks + cardinalities), $\mathbf{T}_i$
    ($(m + 1) \times |\Sigma|$ array), $\Sigma_A^{=0}(i)$, $\Sigma_A^{\neq 0}(i)$,
@@ -50,7 +50,7 @@ This module formalizes the incremental, cost-instrumented preprocessing algorith
 ## Source correspondence
 
 - `appendix.tex` (Appendix A.1, lines 5–10 and 28–31):
-  - `\label{lemma:preprocess}`: `PreprocessTables`, `computePreprocessTablesWithCost`,
+  - Lemma 9: `PreprocessTables`, `computePreprocessTablesWithCost`,
     `computePreprocessTables`, `preprocessSteps`, `preprocessCells`,
     `preprocessSteps_and_cells_le`.
 -/
@@ -69,7 +69,7 @@ private theorem array_getD_eq_getElem {β : Type*} (arr : Array β) (i : ℕ) (d
     (hi : i < arr.size) : arr.getD i d = arr[i]'hi := by
   simp [Array.getD, hi]
 
-/-- Concrete array-backed precomputed table bundle for Lemma `\label{lemma:preprocess}` (zero
+/-- Concrete array-backed precomputed table bundle for Lemma 9 (zero
 function closures): stores the sorted alphabet `alph`, letter ranks `wIdx` of `w`, powers
 `sigmaPows` of $|\Sigma|$, autocorrelation matrix $\mathbf{R}$, bounds $i_{\max}$ and
 $\beta_{\max}$, Gusfield Z-array, suffix indicators $\mathbf{S}_l$, boolean masks and cardinalities
@@ -171,58 +171,165 @@ private theorem buildDiagLen_getElem [Add α] [LinearOrder α]
       rw [hget, Array.getElem_push_eq, buildDiagLen_fst]
       rfl
 
-private def minScanAux (p : ℕ → Bool) (lo : ℕ) : ℕ → ℕ → ℕ
-  | 0, best => best
-  | len + 1, best =>
-    let cur := minScanAux p lo len best
-    let x := lo + len
-    if p x then min cur x else cur
+private def diagMatEntry (diags : Array (Array Ordering)) (m i j : ℕ) : Ordering :=
+  if 1 ≤ j ∧ j ≤ i ∧ i ≤ m then (diags.getD j #[]).getD (i - j) Ordering.eq else Ordering.eq
 
-private theorem minScanAux_eq_min' (p : ℕ → Bool) (lo : ℕ) :
-    ∀ (len best : ℕ),
-      minScanAux p lo len best =
-        (insert best ((Finset.Ico lo (lo + len)).filter fun x ↦ p x = true)).min'
-          (Finset.insert_nonempty _ _)
-  | 0, best => by simp [minScanAux]
-  | len + 1, best => by
-    have ih := minScanAux_eq_min' p lo len best
-    have hIco : Finset.Ico lo (lo + (len + 1)) =
-        insert (lo + len) (Finset.Ico lo (lo + len)) := by
-      rw [← add_assoc, Nat.Ico_succ_right_eq_insert_Ico (by omega)]
-    rw [minScanAux, ih, hIco, Finset.filter_insert]
-    by_cases hp : p (lo + len) = true
-    · simp only [hp, ↓reduceIte]
-      have hins : insert best (insert (lo + len)
-          ((Finset.Ico lo (lo + len)).filter fun x ↦ p x = true)) =
-          insert (lo + len) (insert best
-            ((Finset.Ico lo (lo + len)).filter fun x ↦ p x = true)) :=
-        Finset.insert_comm _ _ _
-      simp_rw [hins]
-      rw [Finset.min'_insert (lo + len) (insert best _) (Finset.insert_nonempty _ _), min_comm]
-    · have hpf : p (lo + len) = false := Bool.eq_false_iff.mpr hp
-      simp [hpf]
+private theorem min'_insert_comm (a b : ℕ) (S : Finset ℕ) :
+    min ((insert b S).min' (Finset.insert_nonempty _ _)) a =
+      (insert b (insert a S)).min' (Finset.insert_nonempty _ _) := by
+  have hcongr : (insert b (insert a S)).min' (Finset.insert_nonempty _ _) =
+      (insert a (insert b S)).min' (Finset.insert_nonempty _ _) := by
+    congr 1; exact Finset.insert_comm b a S
+  rw [hcongr, Finset.min'_insert a (insert b S) (Finset.insert_nonempty b S), min_comm]
 
-private def anyScanAux (p : ℕ → Bool) (lo : ℕ) : ℕ → Bool
-  | 0 => false
-  | len + 1 => anyScanAux p lo len || p (lo + len)
+private def buildAutocorrRowAux (diags : Array (Array Ordering)) (m i bestJInit : ℕ) :
+    ℕ → Array Ordering × Bool × ℕ
+  | 0 => (#[], false, bestJInit)
+  | len + 1 =>
+    let prev := buildAutocorrRowAux diags m i bestJInit len
+    let j := len
+    let entry := diagMatEntry diags m i j
+    let hasLt := prev.2.1 || (decide (2 ≤ j ∧ j ≤ i) && (entry == Ordering.lt))
+    let bestJ :=
+      if decide (2 ≤ j ∧ j ≤ m) && (entry == Ordering.lt) then min prev.2.2 j else prev.2.2
+    (prev.1.push entry, hasLt, bestJ)
 
-private theorem anyScanAux_eq_true_iff (p : ℕ → Bool) (lo : ℕ) :
+private theorem buildAutocorrRowAux_size (diags : Array (Array Ordering)) (m i bestJInit : ℕ) :
+    ∀ len : ℕ, (buildAutocorrRowAux diags m i bestJInit len).1.size = len
+  | 0 => rfl
+  | len + 1 => by simp [buildAutocorrRowAux, buildAutocorrRowAux_size diags m i bestJInit len]
+
+private theorem buildAutocorrRowAux_getElem (diags : Array (Array Ordering)) (m i bestJInit : ℕ) :
+    ∀ len j (hj : j < len),
+      (buildAutocorrRowAux diags m i bestJInit len).1[j]'(by
+        rw [buildAutocorrRowAux_size]; exact hj) = diagMatEntry diags m i j
+  | 0, _, hj => False.elim (by omega)
+  | len + 1, j, hj => by
+    by_cases hlt : j < len
+    · simp only [buildAutocorrRowAux]
+      rw [Array.getElem_push_lt (by rw [buildAutocorrRowAux_size]; exact hlt)]
+      exact buildAutocorrRowAux_getElem diags m i bestJInit len j hlt
+    · obtain rfl : j = len := by omega
+      have hsz := buildAutocorrRowAux_size diags m i bestJInit j
+      simp [buildAutocorrRowAux, Array.getElem_push, hsz]
+
+private theorem buildAutocorrRowAux_hasLt (diags : Array (Array Ordering)) (m i bestJInit : ℕ) :
     ∀ len : ℕ,
-      anyScanAux p lo len = true ↔
-        ((Finset.Ico lo (lo + len)).filter fun x ↦ p x = true).Nonempty
-  | 0 => by simp [anyScanAux]
+      (buildAutocorrRowAux diags m i bestJInit len).2.1 = true ↔
+        ∃ j ∈ Finset.range len, 2 ≤ j ∧ j ≤ i ∧ diagMatEntry diags m i j = Ordering.lt
+  | 0 => by simp [buildAutocorrRowAux]
   | len + 1 => by
-    rw [anyScanAux, Bool.or_eq_true, anyScanAux_eq_true_iff p lo len,
-      ← add_assoc, Nat.Ico_succ_right_eq_insert_Ico (by omega), Finset.filter_insert]
-    by_cases hp : p (lo + len) = true
-    · simp [hp]
-    · simp [hp]
+    have ih := buildAutocorrRowAux_hasLt diags m i bestJInit len
+    rw [buildAutocorrRowAux]
+    simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, ih,
+      Finset.mem_range]
+    constructor
+    · rintro (⟨j, hj, h2, hi, hlt⟩ | ⟨⟨h2, hi⟩, hlt⟩)
+      · exact ⟨j, by omega, h2, hi, hlt⟩
+      · exact ⟨len, Nat.lt_succ_self _, h2, hi, hlt⟩
+    · rintro ⟨j, hj, h2, hi, hlt⟩
+      by_cases hlt_len : j < len
+      · exact Or.inl ⟨j, hlt_len, h2, hi, hlt⟩
+      · obtain rfl : j = len := by omega
+        exact Or.inr ⟨⟨h2, hi⟩, hlt⟩
+
+private theorem buildAutocorrRowAux_bestJ (diags : Array (Array Ordering)) (m i bestJInit : ℕ) :
+    ∀ len : ℕ,
+      (buildAutocorrRowAux diags m i bestJInit len).2.2 =
+        (insert bestJInit ((Finset.range len).filter fun j ↦
+          2 ≤ j ∧ j ≤ m ∧ diagMatEntry diags m i j = Ordering.lt)).min'
+          (Finset.insert_nonempty _ _)
+  | 0 => by simp [buildAutocorrRowAux]
+  | len + 1 => by
+    have ih := buildAutocorrRowAux_bestJ diags m i bestJInit len
+    have hR : Finset.range (len + 1) = insert len (Finset.range len) := by
+      ext x; simp [Finset.mem_range]; omega
+    rw [buildAutocorrRowAux]
+    dsimp only
+    rw [ih, hR, Finset.filter_insert]
+    by_cases hp : 2 ≤ len ∧ len ≤ m ∧ diagMatEntry diags m i len = Ordering.lt
+    · simp only [hp]
+      exact min'_insert_comm len bestJInit _
+    · have hcond : (decide (2 ≤ len ∧ len ≤ m) &&
+          (diagMatEntry diags m i len == Ordering.lt)) = false := by
+        apply Bool.eq_false_iff.mpr; intro h
+        simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
+        exact hp ⟨h.1.1, h.1.2, h.2⟩
+      simp only [hcond, Bool.false_eq_true, ↓reduceIte, hp]
+
+private def buildAutocorrMatAux (diags : Array (Array Ordering)) (m k : ℕ) :
+    ℕ → Array (Array Ordering) × ℕ × ℕ
+  | 0 => (#[], m, k - m + 2)
+  | len + 1 =>
+    let prev := buildAutocorrMatAux diags m k len
+    let i := len
+    let rowRes := buildAutocorrRowAux diags m i (k - m + 2) (m + 1)
+    let imaxBest :=
+      if decide (2 ≤ i ∧ i < m) && rowRes.2.1 then min prev.2.1 i else prev.2.1
+    let bmaxBest := if i = m then rowRes.2.2 else prev.2.2
+    (prev.1.push rowRes.1, imaxBest, bmaxBest)
+
+private theorem buildAutocorrMatAux_size (diags : Array (Array Ordering)) (m k : ℕ) :
+    ∀ len : ℕ, (buildAutocorrMatAux diags m k len).1.size = len
+  | 0 => rfl
+  | len + 1 => by simp [buildAutocorrMatAux, buildAutocorrMatAux_size diags m k len]
+
+private theorem buildAutocorrMatAux_getElem (diags : Array (Array Ordering)) (m k : ℕ) :
+    ∀ len i (hi : i < len),
+      (buildAutocorrMatAux diags m k len).1[i]'(by
+        rw [buildAutocorrMatAux_size]; exact hi) =
+        (buildAutocorrRowAux diags m i (k - m + 2) (m + 1)).1
+  | 0, _, hi => False.elim (by omega)
+  | len + 1, i, hi => by
+    by_cases hlt : i < len
+    · simp only [buildAutocorrMatAux]
+      rw [Array.getElem_push_lt (by rw [buildAutocorrMatAux_size]; exact hlt)]
+      exact buildAutocorrMatAux_getElem diags m k len i hlt
+    · obtain rfl : i = len := by omega
+      have hsz := buildAutocorrMatAux_size diags m k i
+      simp [buildAutocorrMatAux, Array.getElem_push, hsz]
+
+private theorem buildAutocorrMatAux_imaxBest (diags : Array (Array Ordering)) (m k : ℕ) :
+    ∀ len : ℕ,
+      (buildAutocorrMatAux diags m k len).2.1 =
+        (insert m ((Finset.range len).filter fun i ↦
+          2 ≤ i ∧ i < m ∧ (buildAutocorrRowAux diags m i (k - m + 2) (m + 1)).2.1 = true)).min'
+          (Finset.insert_nonempty _ _)
+  | 0 => by simp [buildAutocorrMatAux]
+  | len + 1 => by
+    have ih := buildAutocorrMatAux_imaxBest diags m k len
+    have hR : Finset.range (len + 1) = insert len (Finset.range len) := by
+      ext x; simp [Finset.mem_range]; omega
+    rw [buildAutocorrMatAux]
+    dsimp only
+    rw [ih, hR, Finset.filter_insert]
+    by_cases hp :
+        2 ≤ len ∧ len < m ∧
+        (buildAutocorrRowAux diags m len (k - m + 2) (m + 1)).2.1 = true
+    · simp only [hp]
+      exact min'_insert_comm len m _
+    · have hcond : (decide (2 ≤ len ∧ len < m) &&
+          (buildAutocorrRowAux diags m len (k - m + 2) (m + 1)).2.1) = false := by
+        apply Bool.eq_false_iff.mpr; intro h
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+        exact hp ⟨h.1.1, h.1.2, h.2⟩
+      simp only [hcond, Bool.false_eq_true, ↓reduceIte, hp]
+
+private theorem buildAutocorrMatAux_bmaxBest (diags : Array (Array Ordering)) (m k : ℕ) :
+    ∀ len : ℕ, m < len →
+      (buildAutocorrMatAux diags m k len).2.2 =
+        (buildAutocorrRowAux diags m m (k - m + 2) (m + 1)).2.2
+  | 0, hm => False.elim (by omega)
+  | len + 1, hm => by
+    rw [buildAutocorrMatAux]
+    dsimp only
+    by_cases heq : len = m
+    · subst heq; simp
+    · simp [heq, buildAutocorrMatAux_bmaxBest diags m k len (by omega)]
 
 private def buildSigmaPowsAux (sigma : ℕ) : ℕ → Array ℕ
   | 0 => #[1]
-  | d + 1 =>
-    let prev := buildSigmaPowsAux sigma d
-    prev.push (prev.getD d 1 * sigma)
+  | d + 1 => let prev := buildSigmaPowsAux sigma d; prev.push (prev.getD d 1 * sigma)
 
 private theorem buildSigmaPowsAux_size (sigma : ℕ) :
     ∀ d : ℕ, (buildSigmaPowsAux sigma d).size = d + 1
@@ -240,21 +347,12 @@ private theorem buildSigmaPowsAux_getElem (sigma : ℕ) :
     · simp only [buildSigmaPowsAux]
       rw [Array.getElem_push_lt (by rw [buildSigmaPowsAux_size]; exact hlt)]
       exact buildSigmaPowsAux_getElem sigma d t hlt
-    · have heq : t = d + 1 := by omega
-      subst heq
-      simp only [buildSigmaPowsAux]
+    · obtain rfl : t = d + 1 := by omega
+      have hsz := buildSigmaPowsAux_size sigma d
       have hlast : (buildSigmaPowsAux sigma d).getD d 1 = sigma ^ d := by
-        rw [array_getD_eq_getElem _ _ _ (by rw [buildSigmaPowsAux_size]; omega)]
+        rw [array_getD_eq_getElem _ _ _ (by omega)]
         exact buildSigmaPowsAux_getElem sigma d d (by omega)
-      have hget : ((buildSigmaPowsAux sigma d).push
-          ((buildSigmaPowsAux sigma d).getD d 1 * sigma))[d + 1]'(by
-            simp [buildSigmaPowsAux_size]) =
-          ((buildSigmaPowsAux sigma d).push
-            ((buildSigmaPowsAux sigma d).getD d 1 * sigma))[(buildSigmaPowsAux sigma d).size]'(by
-              simp) := by
-        congr 1
-        exact (buildSigmaPowsAux_size sigma d).symm
-      rw [hget, Array.getElem_push_eq, hlast, pow_succ]
+      simp [buildSigmaPowsAux, Array.getElem_push, hsz, hlast, pow_succ]
 
 private def fillPrefixRowAux (wIdx : Array ℕ) (rRow : Array Ordering) (i : ℕ) :
     ℕ → Array ℕ → ℕ → Array ℕ × ℕ
@@ -545,31 +643,14 @@ private def buildWIdx [LinearOrder α] [Fintype α] (w : List.Vector α m) : Arr
   (Array.range m).map fun t ↦
     if ht : t < m then alphRank (w.toList[t]'(by rw [vec_len w]; omega)) else 0
 
-private def buildAutocorrMat [Add α] [LinearOrder α] (w γ : List.Vector α m) :
-    Array (Array Ordering) × ℕ :=
+private def buildAutocorrMat [Add α] [LinearOrder α] (w γ : List.Vector α m) (k : ℕ) :
+    Array (Array Ordering) × ℕ × ℕ × ℕ :=
   let diags := (Array.range (m + 1)).map fun j ↦
     if 1 ≤ j ∧ j ≤ m then (buildDiagLen w γ j (m + 1 - j)).2 else #[]
   let diagSteps := sumArrayMap (Array.range (m + 1)) fun j ↦
     if 1 ≤ j ∧ j ≤ m then m + 1 - j else 0
-  let rMat := (Array.range (m + 1)).map fun i ↦
-    (Array.range (m + 1)).map fun j ↦
-      if 1 ≤ j ∧ j ≤ i ∧ i ≤ m then
-        (diags.getD j #[]).getD (i - j) Ordering.eq
-      else Ordering.eq
-  (rMat, diagSteps + (m + 1) * (m + 1))
-
-private def computeIMaxFromMat (rMat : Array (Array Ordering)) (m : ℕ) : ℕ :=
-  minScanAux
-    (fun i ↦ decide (2 ≤ i ∧ i < m) &&
-      anyScanAux (fun j ↦ (rMat.getD i #[]).getD j Ordering.eq == Ordering.lt) 2 (i - 1))
-    0 m m - 1
-
-private def computeBetaMaxFromMat (rMat : Array (Array Ordering)) (m k : ℕ) : ℕ :=
-  (if 2 ≤ m then
-    minScanAux
-      (fun j ↦ (rMat.getD m #[]).getD j Ordering.eq == Ordering.lt)
-      2 (m - 1) (k - m + 2)
-   else k - m + 2) - 2
+  let matRes := buildAutocorrMatAux diags m k (m + 1)
+  (matRes.1, matRes.2.1 - 1, matRes.2.2 - 2, diagSteps + (m + 1) * (m + 1))
 
 private def buildSpecMasks [AddCommGroup α] [LinearOrder α] (w γ : List.Vector α m)
     (alph : Array α) : Array (Array Bool) :=
@@ -639,10 +720,10 @@ def computePreprocessTablesWithCost [AddCommGroup α] [LinearOrder α] [Fintype 
   let zArr := zArray w.toList
   let zSteps := zArraySteps w.toList
   let suffixInds := (Array.range m).map fun l ↦ fastSuffixInd w γ l zArr
-  let rPair := buildAutocorrMat w γ
+  let rPair := buildAutocorrMat w γ k
   let rMat := rPair.1
-  let imax := computeIMaxFromMat rMat m
-  let betamax := computeBetaMaxFromMat rMat m k
+  let imax := rPair.2.1
+  let betamax := rPair.2.2.1
   let specMasks := buildSpecMasks w γ alph
   let specCards := buildSpecCards specMasks
   let prefPair := buildPrefixVecsWithSteps m sigma wIdx rMat
@@ -666,7 +747,7 @@ def computePreprocessTablesWithCost [AddCommGroup α] [LinearOrder α] [Fintype 
       postDisjointZeroCards := disjQuad.1
       postDisjointNonzeroVecs := disjQuad.2.1 }
   let totalSteps :=
-    sigma + m + (m + 1) + zSteps + m + rPair.2 +
+    sigma + m + (m + 1) + zSteps + m + rPair.2.2.2 +
     2 * (m + 2) * sigma + prefPair.2 + antQuad.2.2.1 + disjQuad.2.2.1
   let totalCells :=
     alph.size + wIdx.size + sigmaPows.size + zArr.size + suffixInds.size +
@@ -708,15 +789,13 @@ private theorem prep_suffixInds_eq :
       (Array.range m).map fun l ↦ fastSuffixInd w γ l (zArray w.toList) := rfl
 
 private theorem prep_autocorrMat_eq :
-    (computePreprocessTables w γ k).autocorrMat = (buildAutocorrMat w γ).1 := rfl
+    (computePreprocessTables w γ k).autocorrMat = (buildAutocorrMat w γ k).1 := rfl
 
 private theorem prep_imax_eq :
-    (computePreprocessTables w γ k).imax =
-      computeIMaxFromMat (computePreprocessTables w γ k).autocorrMat m := rfl
+    (computePreprocessTables w γ k).imax = (buildAutocorrMat w γ k).2.1 := rfl
 
 private theorem prep_betamax_eq :
-    (computePreprocessTables w γ k).betamax =
-      computeBetaMaxFromMat (computePreprocessTables w γ k).autocorrMat m k := rfl
+    (computePreprocessTables w γ k).betamax = (buildAutocorrMat w γ k).2.2.1 := rfl
 
 private theorem prep_specMasks_eq :
     (computePreprocessTables w γ k).specMasks = buildSpecMasks w γ (alphArray α) := rfl
@@ -728,35 +807,28 @@ private theorem prep_specCards_eq :
 private theorem prep_prefixVecs_eq :
     (computePreprocessTables w γ k).prefixVecs =
       (buildPrefixVecsWithSteps m (alphArray α).size
-        (computePreprocessTables w γ k).wIdx
-        (computePreprocessTables w γ k).autocorrMat).1 := rfl
+        (computePreprocessTables w γ k).wIdx (computePreprocessTables w γ k).autocorrMat).1 := rfl
 
 private theorem prep_antZeroCards_eq :
     (computePreprocessTables w γ k).antZeroCards =
-      (buildAntemerTabsWithSteps m (alphArray α).size
-        (computePreprocessTables w γ k).wIdx
-        (computePreprocessTables w γ k).autocorrMat
-        (computePreprocessTables w γ k).specMasks
+      (buildAntemerTabsWithSteps m (alphArray α).size (computePreprocessTables w γ k).wIdx
+        (computePreprocessTables w γ k).autocorrMat (computePreprocessTables w γ k).specMasks
         (computePreprocessTables w γ k).prefixVecs).1 := rfl
 
 private theorem prep_antNonzeroVecs_eq :
     (computePreprocessTables w γ k).antNonzeroVecs =
-      (buildAntemerTabsWithSteps m (alphArray α).size
-        (computePreprocessTables w γ k).wIdx
-        (computePreprocessTables w γ k).autocorrMat
-        (computePreprocessTables w γ k).specMasks
+      (buildAntemerTabsWithSteps m (alphArray α).size (computePreprocessTables w γ k).wIdx
+        (computePreprocessTables w γ k).autocorrMat (computePreprocessTables w γ k).specMasks
         (computePreprocessTables w γ k).prefixVecs).2.1 := rfl
 
 private theorem prep_postDisjointZeroCards_eq :
     (computePreprocessTables w γ k).postDisjointZeroCards =
-      (buildPostDisjointTabsWithSteps m (alphArray α).size
-        (computePreprocessTables w γ k).wIdx
+      (buildPostDisjointTabsWithSteps m (alphArray α).size (computePreprocessTables w γ k).wIdx
         (computePreprocessTables w γ k).prefixVecs).1 := rfl
 
 private theorem prep_postDisjointNonzeroVecs_eq :
     (computePreprocessTables w γ k).postDisjointNonzeroVecs =
-      (buildPostDisjointTabsWithSteps m (alphArray α).size
-        (computePreprocessTables w γ k).wIdx
+      (buildPostDisjointTabsWithSteps m (alphArray α).size (computePreprocessTables w γ k).wIdx
         (computePreprocessTables w γ k).prefixVecs).2.1 := rfl
 
 @[simp]
@@ -798,12 +870,32 @@ theorem computePreprocessTables_zArr :
 @[simp]
 theorem computePreprocessTables_autocorrMat_size :
     (computePreprocessTables w γ k).autocorrMat.size = m + 1 := by
-  simp [prep_autocorrMat_eq, buildAutocorrMat]
+  simp [prep_autocorrMat_eq, buildAutocorrMat, buildAutocorrMatAux_size]
 
 @[simp]
 theorem computePreprocessTables_autocorrMat_row_size {i : ℕ} (hi : i < m + 1) :
     ((computePreprocessTables w γ k).autocorrMat[i]'(by simp [hi])).size = m + 1 := by
-  simp [prep_autocorrMat_eq, buildAutocorrMat]
+  simp only [prep_autocorrMat_eq, buildAutocorrMat]
+  rw [buildAutocorrMatAux_getElem _ m k (m + 1) i hi, buildAutocorrRowAux_size]
+
+omit [Fintype α] in
+private theorem diags_getD_getD_eq_autocorr {i j : ℕ}
+    (hj : 1 ≤ j) (hij : j ≤ i) (him : i ≤ m) :
+    let diags := (Array.range (m + 1)).map fun j' ↦
+      if 1 ≤ j' ∧ j' ≤ m then (buildDiagLen w γ j' (m + 1 - j')).2 else #[]
+    (diags.getD j #[]).getD (i - j) Ordering.eq = autocorr w γ i j := by
+  intro diags
+  have hd1 : diags.getD j #[] = (buildDiagLen w γ j (m + 1 - j)).2 := by
+    rw [array_getD_eq_getElem _ _ _ (by simp [diags]; omega)]
+    simp [diags, show 1 ≤ j ∧ j ≤ m by omega]
+  rw [hd1, array_getD_eq_getElem _ _ _ (by rw [buildDiagLen_size]; omega),
+    buildDiagLen_getElem w γ j (m + 1 - j) (i - j) (by omega),
+    ← fastAutocorr_eq_autocorr w γ hj hij him, fastAutocorr_def]
+  congr 1; omega
+
+private theorem array_getElem_eq_of_eq {β : Type*} {a b : Array β} {j : ℕ}
+    (ha : j < a.size) (hb : j < b.size) (hab : a = b) : a[j]'ha = b[j]'hb := by
+  subst hab; rfl
 
 /-- Every lower-triangular entry of `(computePreprocessTables w γ k).autocorrMat` equals
 `autocorr w γ i j`. -/
@@ -812,112 +904,61 @@ theorem computePreprocessTables_autocorrMat_get {i j : ℕ}
     ((computePreprocessTables w γ k).autocorrMat[i]'(by simp; omega))[j]'(by
       rw [computePreprocessTables_autocorrMat_row_size w γ k (by omega)]; omega) =
       autocorr w γ i j := by
-  simp only [prep_autocorrMat_eq, buildAutocorrMat, Array.getElem_map, Array.getElem_range]
-  have hcond : 1 ≤ j ∧ j ≤ i ∧ i ≤ m := ⟨hj, hij, him⟩
-  simp only [hcond, and_self, ↓reduceIte]
-  set diags := (Array.range (m + 1)).map fun j' ↦
+  let diags := (Array.range (m + 1)).map fun j' ↦
     if 1 ≤ j' ∧ j' ≤ m then (buildDiagLen w γ j' (m + 1 - j')).2 else #[]
-  have hd1 : diags.getD j #[] = (buildDiagLen w γ j (m + 1 - j)).2 := by
-    rw [array_getD_eq_getElem _ _ _ (by simp [diags]; omega)]
-    simp [diags, show 1 ≤ j ∧ j ≤ m by omega]
-  rw [hd1, array_getD_eq_getElem _ _ _ (by rw [buildDiagLen_size]; omega),
-    buildDiagLen_getElem w γ j (m + 1 - j) (i - j) (by omega),
-    ← fastAutocorr_eq_autocorr w γ hj hij him, fastAutocorr_def]
-  congr 1
-  omega
+  have h1 : (computePreprocessTables w γ k).autocorrMat[i]'(by simp; omega) =
+      (buildAutocorrRowAux diags m i (k - m + 2) (m + 1)).1 :=
+    buildAutocorrMatAux_getElem diags m k (m + 1) i (by omega)
+  rw [array_getElem_eq_of_eq _ (by rw [buildAutocorrRowAux_size]; omega) h1,
+    buildAutocorrRowAux_getElem diags m i (k - m + 2) (m + 1) j (by omega)]
+  simp only [diagMatEntry, show 1 ≤ j ∧ j ≤ i ∧ i ≤ m from ⟨hj, hij, him⟩, and_self, ↓reduceIte]
+  exact diags_getD_getD_eq_autocorr w γ hj hij him
 
 @[simp]
 theorem computePreprocessTables_imax :
     (computePreprocessTables w γ k).imax = iMax w γ := by
-  rw [prep_imax_eq, computeIMaxFromMat, minScanAux_eq_min', iMax_def]
-  set rMat := (computePreprocessTables w γ k).autocorrMat
-  congr 2
-  ext i
-  simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_Ico, zero_le, true_and,
-    zero_add, Finset.mem_range, Bool.and_eq_true, decide_eq_true_eq, anyScanAux_eq_true_iff]
+  rw [prep_imax_eq, buildAutocorrMat, buildAutocorrMatAux_imaxBest, iMax_def]
+  apply congrArg (· - 1)
+  congr 1; ext i
+  simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_range, buildAutocorrRowAux_hasLt]
   refine or_congr_right ⟨?_, ?_⟩
-  · rintro ⟨hi_lt, ⟨hi2, _⟩, j, hj⟩
-    rw [Finset.mem_filter, Finset.mem_Ico] at hj
-    rcases hj with ⟨⟨hj2, hji⟩, hlt_b⟩
-    have hr_sz : (rMat[i]'(by simp [rMat]; omega)).size = m + 1 :=
-      computePreprocessTables_autocorrMat_row_size w γ k (by omega)
-    have hr1 : rMat.getD i #[] = rMat[i]'(by simp [rMat]; omega) :=
-      array_getD_eq_getElem _ _ _ (by simp [rMat]; omega)
-    have hr2 : (rMat[i]'(by simp [rMat]; omega)).getD j Ordering.eq =
-        (rMat[i]'(by simp [rMat]; omega))[j]'(by omega) :=
-      array_getD_eq_getElem _ _ _ (by omega)
-    rw [hr1, hr2, computePreprocessTables_autocorrMat_get w γ k (by omega) (by omega) (by omega),
-      beq_iff_eq] at hlt_b
-    refine ⟨hi_lt, hi2, j, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hj2, by omega⟩, ?_⟩⟩
-    rw [autocorrLt_def, hlt_b]; simp
-  · rintro ⟨hi_lt, hi2, j, hj⟩
+  · rintro ⟨_, hi2, him_lt, j, hj, hj2, hji, hlt_if⟩
+    simp only [diagMatEntry, show 1 ≤ j ∧ j ≤ i ∧ i ≤ m from ⟨by omega, hji, le_of_lt him_lt⟩,
+      and_self, ↓reduceIte] at hlt_if
+    rw [diags_getD_getD_eq_autocorr w γ (by omega) hji (le_of_lt him_lt)] at hlt_if
+    exact ⟨him_lt, hi2, j, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hj2, hji⟩,
+      by rw [autocorrLt_def, hlt_if]; simp⟩⟩
+  · rintro ⟨him_lt, hi2, j, hj⟩
     rw [Finset.mem_filter, Finset.mem_Icc] at hj
-    rcases hj with ⟨⟨hj2, hji⟩, hlt_eq⟩
-    refine ⟨hi_lt, ⟨hi2, hi_lt⟩, j, Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨hj2, by omega⟩, ?_⟩⟩
-    have hr_sz : (rMat[i]'(by simp [rMat]; omega)).size = m + 1 :=
-      computePreprocessTables_autocorrMat_row_size w γ k (by omega)
-    have hr1 : rMat.getD i #[] = rMat[i]'(by simp [rMat]; omega) :=
-      array_getD_eq_getElem _ _ _ (by simp [rMat]; omega)
-    have hr2 : (rMat[i]'(by simp [rMat]; omega)).getD j Ordering.eq =
-        (rMat[i]'(by simp [rMat]; omega))[j]'(by omega) :=
-      array_getD_eq_getElem _ _ _ (by omega)
-    rw [hr1, hr2, computePreprocessTables_autocorrMat_get w γ k (by omega) hji (by omega),
-      beq_iff_eq]
-    rw [autocorrLt_def] at hlt_eq
-    by_cases h : autocorr w γ i j = Ordering.lt
-    · exact h
-    · simp [h] at hlt_eq
+    refine ⟨by omega, hi2, him_lt, j, by omega, hj.1.1, hj.1.2, ?_⟩
+    simp only [diagMatEntry,
+      show 1 ≤ j ∧ j ≤ i ∧ i ≤ m from ⟨by omega, hj.1.2, le_of_lt him_lt⟩, and_self, ↓reduceIte]
+    rw [diags_getD_getD_eq_autocorr w γ (by omega) hj.1.2 (le_of_lt him_lt)]
+    have hlt_eq := hj.2; rw [autocorrLt_def] at hlt_eq
+    by_cases h : autocorr w γ i j = Ordering.lt <;> simp_all
 
 @[simp]
 theorem computePreprocessTables_betamax :
     (computePreprocessTables w γ k).betamax = betaMax w γ k := by
-  rw [prep_betamax_eq, computeBetaMaxFromMat, betaMax_def]
-  set rMat := (computePreprocessTables w γ k).autocorrMat
-  by_cases hm2 : 2 ≤ m
-  · simp only [hm2, ↓reduceIte]
-    rw [minScanAux_eq_min']
-    congr 2
-    ext j
-    have hIco : 2 + (m - 1) = m + 1 := by omega
-    rw [hIco]
-    simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_Ico, Finset.mem_Icc]
-    refine or_congr_right ⟨?_, ?_⟩
-    · rintro ⟨⟨hj2, hjm1⟩, hlt_b⟩
-      have hjm : j ≤ m := by omega
-      have hr_sz : (rMat[m]'(by simp [rMat])).size = m + 1 :=
-        computePreprocessTables_autocorrMat_row_size w γ k (by omega)
-      have hr1 : rMat.getD m #[] = rMat[m]'(by simp [rMat]) :=
-        array_getD_eq_getElem _ _ _ (by simp [rMat])
-      have hr2 : (rMat[m]'(by simp [rMat])).getD j Ordering.eq =
-          (rMat[m]'(by simp [rMat]))[j]'(by omega) :=
-        array_getD_eq_getElem _ _ _ (by omega)
-      rw [hr1, hr2, computePreprocessTables_autocorrMat_get w γ k (by omega) hjm le_rfl,
-        beq_iff_eq] at hlt_b
-      refine ⟨⟨hj2, hjm⟩, ?_⟩
-      rw [autocorrLt_def, hlt_b]; simp
-    · rintro ⟨⟨hj2, hjm⟩, hlt_eq⟩
-      refine ⟨⟨hj2, by omega⟩, ?_⟩
-      have hr_sz : (rMat[m]'(by simp [rMat])).size = m + 1 :=
-        computePreprocessTables_autocorrMat_row_size w γ k (by omega)
-      have hr1 : rMat.getD m #[] = rMat[m]'(by simp [rMat]) :=
-        array_getD_eq_getElem _ _ _ (by simp [rMat])
-      have hr2 : (rMat[m]'(by simp [rMat])).getD j Ordering.eq =
-          (rMat[m]'(by simp [rMat]))[j]'(by omega) :=
-        array_getD_eq_getElem _ _ _ (by omega)
-      rw [hr1, hr2, computePreprocessTables_autocorrMat_get w γ k (by omega) hjm le_rfl,
-        beq_iff_eq]
-      rw [autocorrLt_def] at hlt_eq
-      by_cases h : autocorr w γ m j = Ordering.lt
-      · exact h
-      · simp [h] at hlt_eq
-  · simp only [hm2, ↓reduceIte]
-    have hempty : ((Finset.Icc 2 m).filter fun j ↦ autocorrLt w γ m j = 1) = ∅ := by
-      rw [Finset.filter_eq_empty_iff]
-      intro j hj
-      rw [Finset.mem_Icc] at hj
-      omega
-    simp_rw [hempty]
-    simp
+  rw [prep_betamax_eq, buildAutocorrMat,
+    buildAutocorrMatAux_bmaxBest _ m k (m + 1) (Nat.lt_succ_self m),
+    buildAutocorrRowAux_bestJ, betaMax_def]
+  apply congrArg (· - 2)
+  congr 1; ext j
+  simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_range, Finset.mem_Icc]
+  refine or_congr_right ⟨?_, ?_⟩
+  · rintro ⟨hj_lt, hj2, hjm, hlt_if⟩
+    simp only [diagMatEntry, show 1 ≤ j ∧ j ≤ m ∧ m ≤ m from ⟨by omega, hjm, le_rfl⟩,
+      and_self, ↓reduceIte] at hlt_if
+    rw [diags_getD_getD_eq_autocorr w γ (by omega) hjm le_rfl] at hlt_if
+    exact ⟨⟨hj2, hjm⟩, by rw [autocorrLt_def, hlt_if]; simp⟩
+  · rintro ⟨⟨hj2, hjm⟩, hlt_eq⟩
+    refine ⟨by omega, hj2, hjm, ?_⟩
+    simp only [diagMatEntry, show 1 ≤ j ∧ j ≤ m ∧ m ≤ m from ⟨by omega, hjm, le_rfl⟩,
+      and_self, ↓reduceIte]
+    rw [diags_getD_getD_eq_autocorr w γ (by omega) hjm le_rfl]
+    rw [autocorrLt_def] at hlt_eq
+    by_cases h : autocorr w γ m j = Ordering.lt <;> simp_all
 
 @[simp]
 theorem computePreprocessTables_suffixInds_size :
@@ -1283,37 +1324,28 @@ theorem computePreprocessTables_postDisjoint_spec {i : ℕ} (hi1 : 1 ≤ i) (him
 private theorem preprocessSteps_eq :
     preprocessSteps w γ k =
       (alphArray α).size + m + (m + 1) + zArraySteps w.toList + m +
-      (buildAutocorrMat w γ).2 + 2 * (m + 2) * (alphArray α).size +
+      (buildAutocorrMat w γ k).2.2.2 + 2 * (m + 2) * (alphArray α).size +
       (buildPrefixVecsWithSteps m (alphArray α).size
         (computePreprocessTables w γ k).wIdx (computePreprocessTables w γ k).autocorrMat).2 +
-      (buildAntemerTabsWithSteps m (alphArray α).size
-        (computePreprocessTables w γ k).wIdx (computePreprocessTables w γ k).autocorrMat
-        (computePreprocessTables w γ k).specMasks
+      (buildAntemerTabsWithSteps m (alphArray α).size (computePreprocessTables w γ k).wIdx
+        (computePreprocessTables w γ k).autocorrMat (computePreprocessTables w γ k).specMasks
         (computePreprocessTables w γ k).prefixVecs).2.2.1 +
-      (buildPostDisjointTabsWithSteps m (alphArray α).size
-        (computePreprocessTables w γ k).wIdx (computePreprocessTables w γ k).prefixVecs).2.2.1 :=
-  rfl
+      (buildPostDisjointTabsWithSteps m (alphArray α).size (computePreprocessTables w γ k).wIdx
+        (computePreprocessTables w γ k).prefixVecs).2.2.1 := rfl
 
 private theorem preprocessCells_eq :
     preprocessCells w γ k =
-      (computePreprocessTables w γ k).alph.size +
-      (computePreprocessTables w γ k).wIdx.size +
-      (computePreprocessTables w γ k).sigmaPows.size +
-      (computePreprocessTables w γ k).zArr.size +
-      (computePreprocessTables w γ k).suffixInds.size +
-      (m + 1) * (m + 1) + 2 + (m + 2) * (alphArray α).size +
-      (computePreprocessTables w γ k).specCards.size +
-      (m + 1) * (alphArray α).size +
-      (computePreprocessTables w γ k).antZeroCards.size +
-      (buildAntemerTabsWithSteps m (alphArray α).size
-        (computePreprocessTables w γ k).wIdx (computePreprocessTables w γ k).autocorrMat
-        (computePreprocessTables w γ k).specMasks
+      (computePreprocessTables w γ k).alph.size + (computePreprocessTables w γ k).wIdx.size +
+      (computePreprocessTables w γ k).sigmaPows.size + (computePreprocessTables w γ k).zArr.size +
+      (computePreprocessTables w γ k).suffixInds.size + (m + 1) * (m + 1) + 2 +
+      (m + 2) * (alphArray α).size + (computePreprocessTables w γ k).specCards.size +
+      (m + 1) * (alphArray α).size + (computePreprocessTables w γ k).antZeroCards.size +
+      (buildAntemerTabsWithSteps m (alphArray α).size (computePreprocessTables w γ k).wIdx
+        (computePreprocessTables w γ k).autocorrMat (computePreprocessTables w γ k).specMasks
         (computePreprocessTables w γ k).prefixVecs).2.2.2 +
-      (alphArray α).size +
-      (computePreprocessTables w γ k).postDisjointZeroCards.size +
-      (buildPostDisjointTabsWithSteps m (alphArray α).size
-        (computePreprocessTables w γ k).wIdx (computePreprocessTables w γ k).prefixVecs).2.2.2 :=
-  rfl
+      (alphArray α).size + (computePreprocessTables w γ k).postDisjointZeroCards.size +
+      (buildPostDisjointTabsWithSteps m (alphArray α).size (computePreprocessTables w γ k).wIdx
+        (computePreprocessTables w γ k).prefixVecs).2.2.2 := rfl
 
 private theorem preprocess_steps_arith {m sigma : ℕ} (hm : 1 ≤ m) (hs : 1 ≤ sigma) :
     sigma + m + (m + 1) + 2 * m + m + ((m + 1) * m + (m + 1) * (m + 1)) +
@@ -1327,11 +1359,9 @@ private theorem preprocess_steps_arith {m sigma : ℕ} (hm : 1 ≤ m) (hs : 1 �
   have h1_le : 1 ≤ m ^ 2 * sigma := le_trans hm2 hm2s
   have hm1 : m ≤ m ^ 2 * sigma := le_trans hm_le hm2s
   have hexp : sigma + m + (m + 1) + 2 * m + m + ((m + 1) * m + (m + 1) * (m + 1)) +
-      2 * (m + 2) * sigma + (m + 1) * (sigma + m) + m * ((m + 2) * sigma) +
-      m * (2 * sigma) =
+      2 * (m + 2) * sigma + (m + 1) * (sigma + m) + m * ((m + 2) * sigma) + m * (2 * sigma) =
       m ^ 2 * sigma + 7 * (m * sigma) + 6 * sigma + 3 * m ^ 2 + 9 * m + 2 := by ring
-  rw [hexp]
-  omega
+  rw [hexp]; omega
 
 private theorem preprocess_cells_arith {m sigma : ℕ} (hm : 1 ≤ m) :
     sigma + m + (m + 1) + m + m + (m + 1) * (m + 1) + 2 + (m + 2) * sigma +
@@ -1347,15 +1377,11 @@ theorem preprocessSteps_and_cells_le (hm : 1 ≤ m) :
     preprocessCells w γ k ≤ 18 * (m ^ 2 + m * Fintype.card α) := by
   have hs : 1 ≤ Fintype.card α := Fintype.card_pos_iff.mpr ⟨0⟩
   have hsigma_eq : (alphArray α).size = Fintype.card α := alphArray_size α
-  have hz : zArraySteps w.toList ≤ 2 * m := by
-    simpa [vec_len w] using zArraySteps_le w.toList
-  have hrSteps : (buildAutocorrMat w γ).2 ≤ (m + 1) * m + (m + 1) * (m + 1) := by
+  have hz : zArraySteps w.toList ≤ 2 * m := by simpa [vec_len w] using zArraySteps_le w.toList
+  have hrSteps : (buildAutocorrMat w γ k).2.2.2 ≤ (m + 1) * m + (m + 1) * (m + 1) := by
     simp only [buildAutocorrMat]
-    refine Nat.add_le_add_right ?_ _
-    refine le_trans (sumArrayMap_le_mul (Array.range (m + 1)) _ m ?_) (by simp)
-    intro j _
-    simp only [Array.getElem_range]
-    split_ifs <;> omega
+    refine Nat.add_le_add_right (le_trans (sumArrayMap_le_mul _ _ m fun j _ ↦ ?_) (by simp)) _
+    simp only [Array.getElem_range]; split_ifs <;> omega
   have hpref : (buildPrefixVecsWithSteps m (Fintype.card α)
       (computePreprocessTables w γ k).wIdx (computePreprocessTables w γ k).autocorrMat).2 ≤
       (m + 1) * (Fintype.card α + m) := by
@@ -1365,9 +1391,7 @@ theorem preprocessSteps_and_cells_le (hm : 1 ≤ m) :
     simp only [Array.getElem_range]
     rw [array_getD_eq_getElem _ _ _ (by simp [hi])]
     simp only [Array.getElem_map, Array.getElem_range]
-    split_ifs with him
-    · rw [fillPrefixRowAux_steps]; omega
-    · dsimp only; omega
+    split_ifs <;> [rw [fillPrefixRowAux_steps]; dsimp only] <;> omega
   have hant_st : (buildAntemerTabsWithSteps m (Fintype.card α)
       (computePreprocessTables w γ k).wIdx (computePreprocessTables w γ k).autocorrMat
       (computePreprocessTables w γ k).specMasks (computePreprocessTables w γ k).prefixVecs).2.2.1 ≤
@@ -1385,13 +1409,11 @@ theorem preprocessSteps_and_cells_le (hm : 1 ≤ m) :
           ((computePreprocessTables w γ k).specMasks.getD (i + 1) #[])
           ((computePreprocessTables w γ k).specMasks.getD 1 #[])
           ((computePreprocessTables w γ k).wIdx.getD 0 0)).size = Fintype.card α := by
-        rw [intersectMaskWithInsert_size,
-          array_getD_eq_getElem _ _ _ (by simp [hi1_lt]),
+        rw [intersectMaskWithInsert_size, array_getD_eq_getElem _ _ _ (by simp [hi1_lt]),
           computePreprocessTables_specMasks_row_size w γ k hi1_lt]
       have hst := intersectAntemerAux_steps_le
         ((computePreprocessTables w γ k).autocorrMat.getD i #[])
-        (computePreprocessTables w γ k).specMasks
-        (computePreprocessTables w γ k).wIdx i (i - 1)
+        (computePreprocessTables w γ k).specMasks (computePreprocessTables w γ k).wIdx i (i - 1)
         (intersectMaskWithInsert ((computePreprocessTables w γ k).specMasks.getD (i + 1) #[])
           ((computePreprocessTables w γ k).specMasks.getD 1 #[])
           ((computePreprocessTables w γ k).wIdx.getD 0 0))
@@ -1402,24 +1424,19 @@ theorem preprocessSteps_and_cells_le (hm : 1 ≤ m) :
       have hadd : 2 * Fintype.card α + (m - 1) * Fintype.card α + Fintype.card α =
           (m + 2) * Fintype.card α := by
         have hsum_m : 2 + (m - 1) + 1 = m + 2 := by omega
-        calc
-          2 * Fintype.card α + (m - 1) * Fintype.card α + Fintype.card α
-              = (2 + (m - 1) + 1) * Fintype.card α := by ring
+        calc 2 * Fintype.card α + (m - 1) * Fintype.card α + Fintype.card α
+            = (2 + (m - 1) + 1) * Fintype.card α := by ring
           _ = (m + 2) * Fintype.card α := by rw [hsum_m]
       omega
-    · dsimp only
-      have : 1 ≤ (m + 2) * Fintype.card α := Nat.mul_pos (by omega) hs
-      omega
+    · dsimp only; have : 1 ≤ (m + 2) * Fintype.card α := Nat.mul_pos (by omega) hs; omega
   have hdisj_st : (buildPostDisjointTabsWithSteps m (Fintype.card α)
       (computePreprocessTables w γ k).wIdx (computePreprocessTables w γ k).prefixVecs).2.2.1 ≤
       m * (2 * Fintype.card α) := by
     simp only [buildPostDisjointTabsWithSteps]
     refine le_trans (sumArrayMap_le_mul _ _ (2 * Fintype.card α) fun i hi ↦ ?_) (by simp)
-    simp only [Array.size_map, Array.size_range] at hi
-    simp only [Array.getElem_range]
+    simp only [Array.size_map, Array.size_range] at hi; simp only [Array.getElem_range]
     rw [array_getD_eq_getElem _ _ _ (by simp [hi])]
-    simp only [Array.getElem_map, Array.getElem_range]
-    split_ifs <;> (dsimp only; omega)
+    simp only [Array.getElem_map, Array.getElem_range]; split_ifs <;> (dsimp only; omega)
   have hant_cells : (buildAntemerTabsWithSteps m (Fintype.card α)
       (computePreprocessTables w γ k).wIdx (computePreprocessTables w γ k).autocorrMat
       (computePreprocessTables w γ k).specMasks (computePreprocessTables w γ k).prefixVecs).2.2.2 ≤
@@ -1428,19 +1445,15 @@ theorem preprocessSteps_and_cells_le (hm : 1 ≤ m) :
     change sumArrayMap (Array.range (computePreprocessTables w γ k).antNonzeroVecs.size)
       (fun i ↦ ((computePreprocessTables w γ k).antNonzeroVecs.getD i #[]).size) ≤
       m * (alphArray α).size
-    rw [hsigma_eq]
     have hsz : (computePreprocessTables w γ k).antNonzeroVecs.size = m :=
       computePreprocessTables_antNonzeroVecs_size w γ k
-    rw [hsz]
+    rw [hsigma_eq, hsz]
     refine le_trans (sumArrayMap_le_mul (Array.range m) _ (Fintype.card α) fun i hi ↦ ?_) (by simp)
-    rw [Array.size_range] at hi
-    simp only [Array.getElem_range]
+    rw [Array.size_range] at hi; simp only [Array.getElem_range]
     rw [array_getD_eq_getElem _ _ _ (by rw [hsz]; exact hi)]
     by_cases hi1 : 1 ≤ i
-    · rw [(computePreprocessTables_antemer_spec w γ k hi1 hi).2.1]
-      exact Finset.card_le_univ _
-    · have hi0 : i = 0 := by omega
-      subst hi0
+    · rw [(computePreprocessTables_antemer_spec w γ k hi1 hi).2.1]; exact Finset.card_le_univ _
+    · obtain rfl : i = 0 := by omega
       simp [prep_antNonzeroVecs_eq, buildAntemerTabsWithSteps]
   have hdisj_cells : (buildPostDisjointTabsWithSteps m (Fintype.card α)
       (computePreprocessTables w γ k).wIdx (computePreprocessTables w γ k).prefixVecs).2.2.2 ≤
@@ -1449,23 +1462,18 @@ theorem preprocessSteps_and_cells_le (hm : 1 ≤ m) :
     change sumArrayMap (Array.range (computePreprocessTables w γ k).postDisjointNonzeroVecs.size)
       (fun i ↦ ((computePreprocessTables w γ k).postDisjointNonzeroVecs.getD i #[]).size) ≤
       m * (alphArray α).size
-    rw [hsigma_eq]
     have hsz : (computePreprocessTables w γ k).postDisjointNonzeroVecs.size = m :=
       computePreprocessTables_postDisjointNonzeroVecs_size w γ k
-    rw [hsz]
+    rw [hsigma_eq, hsz]
     refine le_trans (sumArrayMap_le_mul (Array.range m) _ (Fintype.card α) fun i hi ↦ ?_) (by simp)
-    rw [Array.size_range] at hi
-    simp only [Array.getElem_range]
+    rw [Array.size_range] at hi; simp only [Array.getElem_range]
     rw [array_getD_eq_getElem _ _ _ (by rw [hsz]; exact hi)]
     by_cases hi1 : 1 ≤ i
-    · rw [(computePreprocessTables_postDisjoint_spec w γ k hi1 hi).2.1]
-      exact Finset.card_le_univ _
-    · have hi0 : i = 0 := by omega
-      subst hi0
+    · rw [(computePreprocessTables_postDisjoint_spec w γ k hi1 hi).2.1]; exact Finset.card_le_univ _
+    · obtain rfl : i = 0 := by omega
       simp [prep_postDisjointNonzeroVecs_eq, buildPostDisjointTabsWithSteps]
   constructor
-  · rw [preprocessSteps_eq, hsigma_eq]
-    exact le_trans (by omega) (preprocess_steps_arith hm hs)
+  · rw [preprocessSteps_eq, hsigma_eq]; exact le_trans (by omega) (preprocess_steps_arith hm hs)
   · rw [preprocessCells_eq, computePreprocessTables_alph_size, computePreprocessTables_wIdx_size,
       computePreprocessTables_sigmaPows_size, computePreprocessTables_zArr, zArray_size,
       vec_len w, computePreprocessTables_suffixInds_size,

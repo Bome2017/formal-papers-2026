@@ -52,10 +52,10 @@ Source file: `PowerSumsOfCriticalPoints.tex` (`arXiv:2609.03049v1`,
   `IsCriticalPointTuple`, `IsGapPolynomial.card_criticalPoints`,
   `IsGapPolynomial.exists_isCriticalPointTuple`) and power sums `p_k` (`criticalPowerSum`,
   `IsCriticalPointTuple.sum_pow_eq_criticalPowerSum`).
-- Section 3, `\label{M}` and lines 111–125: monic derivative `M(z)` and normalized coefficients
+- Section 3, Eq. (9) (lines 111–125): monic derivative `M(z)` and normalized coefficients
   `C_n` (`monicDerivCoeff`, `monicDerivative`, `IsGapPolynomial.monic_monicDerivative`,
   `IsGapPolynomial.monicDerivative_eq_sum_range`).
-- Section 3, `\label{NI}` and lines 126–135, 158–162: Newton's identities for `M(z)`
+- Section 3, Eq. (11) (lines 126–135, 158–162): Newton's identities for `M(z)`
   (`criticalPowerSum_eq_neg_sum_sub`, `sum_pow_eq_neg_sum_sub`), the base case `p_1 = -C_{F-1}`
   (`criticalPowerSum_one_eq_neg_monicDerivCoeff`), and the `k = F / 2` specialization
   (`criticalPowerSum_half_frobenius_eq_neg_sum_sub`).
@@ -75,6 +75,7 @@ namespace Papers.arxiv_2609_03049
 /-! ### Critical Points and Critical Power Sums -/
 
 /-- The multiset of critical points of `P`, counted with multiplicity (`P.derivative.roots`). -/
+@[nolint defsWithUnderscore]
 noncomputable def criticalPoints {K : Type*} [CommRing K] [IsDomain K] (P : Polynomial K) :
     Multiset K := P.derivative.roots
 
@@ -110,6 +111,7 @@ theorem IsGapPolynomial.card_criticalPoints {K : Type*} [Field K] [CharZero K] [
 
 /-- An `m`-tuple `r : Fin m → K` is a *critical point tuple* of `P` if `P.derivative ≠ 0` and the
 multiset of entries of `r` equals `criticalPoints P` (counting multiplicity). -/
+@[nolint defsWithUnderscore]
 def IsCriticalPointTuple {K : Type*} [CommRing K] [IsDomain K] (P : Polynomial K) {m : ℕ}
     (r : Fin m → K) : Prop := P.derivative ≠ 0 ∧ Finset.univ.val.map r = criticalPoints P
 
@@ -223,6 +225,7 @@ theorem IsGapPolynomial.esymm_criticalPoints_eq_div {K : Type*} [Field K] [CharZ
     _ = ((F - j : ℕ) : K) * P.coeff (F - j) := by rw [hsign, one_mul]
 
 /-- The `k`-th power sum `p_k` of the critical points of `P`, counted with multiplicity. -/
+@[nolint defsWithUnderscore]
 noncomputable def criticalPowerSum {K : Type*} [CommRing K] [IsDomain K]
     (P : Polynomial K) (k : ℕ) : K := ((criticalPoints P).map (· ^ k)).sum
 
@@ -292,6 +295,7 @@ theorem IsCriticalPointTuple.sum_eval_eq {K : Type*} [CommRing K] [IsDomain K]
 
 /-- Normalized coefficient `(n * c_n) / (F * c_F)` for `n ∈ S.numericalGaps`, and `0` for `n ∈ S`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def monicDerivCoeff {K : Type*} [Field K] (S : AddSubmonoid ℕ)
     (P : Polynomial K) (F n : ℕ) : K :=
   @ite K (n ∈ S.numericalGaps) (Classical.propDecidable _)
@@ -344,6 +348,7 @@ theorem IsPseudoGapPolynomial.monicDerivCoeff_half_frobenius {K : Type*} [Field 
     mul_zero, zero_div]
 
 /-- The monic normalization `(P.derivative.leadingCoeff)⁻¹ • P.derivative` of `P.derivative`. -/
+@[nolint defsWithUnderscore]
 noncomputable def monicDerivative {K : Type*} [Field K] (P : Polynomial K) : Polynomial K :=
   (P.derivative.leadingCoeff)⁻¹ • P.derivative
 

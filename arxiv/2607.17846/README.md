@@ -32,7 +32,7 @@ statement inside Problem 6.3 is formalized here).
 
 ## Module Structure and Source Correspondence
 
-* `Papers.arxiv_2607_17846.Preliminaries` (`Papers/arxiv-2607.17846/Preliminaries.lean`),
+* `Papers.arxiv_2607_17846.Preliminaries` (`Papers/arxiv_2607_17846/Preliminaries.lean`),
   re-exporting four Section 2 modules:
   * `Papers.arxiv_2607_17846.Preliminaries.Operators`: $\ell_2(\mathbb{N}^+)$, bounded operator
     representation, upper-triangular matrices (`UpperTriMatrix`), diagonals (`diagMat`, `diagEntry`),
@@ -53,7 +53,7 @@ statement inside Problem 6.3 is formalized here).
     `scalarBlochNorm`), upper-triangular Toeplitz matrices (`toeplitzOfFun`, `toeplitzMatrix`), and
     isometric embeddings (`toeplitzOfFun_representsOp_of_isHInfty`,
     `opENorm_toeplitzOfFun_eq_hInftyENorm`, `blochNorm_toeplitzOfFun_eq_scalarBlochNorm`, Lemma 2.6).
-* `Papers.arxiv_2607_17846.Failure` (`Papers/arxiv-2607.17846/Failure.lean`, Section 3 & Theorem A):
+* `Papers.arxiv_2607_17846.Failure` (`Papers/arxiv_2607_17846/Failure.lean`, Section 3 & Theorem A):
   * `mInf_not_subset_kotheDual_matricialBloch`: Proposition 3.1 ($\mathcal{M}_\infty(2,1)
     \not\subset \mathcal{B}(D, \ell_2)^K$).
   * `dichotomy_part_i`, `dichotomy_part_ii`, `dichotomy_part_iii`, `placement_dichotomy`:
@@ -64,8 +64,9 @@ statement inside Problem 6.3 is formalized here).
   * `diagSchattenENorm_dichotomyA1`, `not_mSchatten_subset_kotheDual_matricialBloch`: Remark 3.4
     (failure across all Schatten norms $S_p$, $0 < p \le \infty$).
   * `littleBloch_dichotomy`, `ms1_not_subset_kotheDual_littleMatricialBloch`: Remark 3.5 (transfer
-    of the placement dichotomy to $\mathcal{B}_{0,c}(D, \ell_2)$).
-* `Papers.arxiv_2607_17846.Sufficient` (`Papers/arxiv-2607.17846/Sufficient.lean`, Section 4):
+    of the placement dichotomy to $\mathcal{B}_{0,c}(D, \ell_2)$ via $\widetilde{A}$,
+    $\widetilde{A}^{(2)}$, and $\widetilde{B}$).
+* `Papers.arxiv_2607_17846.Sufficient` (`Papers/arxiv_2607_17846/Sufficient.lean`, Section 4):
   * `sufficient_kotheDual`, `mOneENorm_schurMul_le_r21ENorm_mul_blochENorm`,
     `mOneENorm_schurMul_le_c21ENorm_mul_blochENorm`: Theorem 4.1 (row/column sufficiency
     $\mathcal{R}(2,1) + \mathcal{C}(2,1) \subset \mathcal{B}(D, \ell_2)^K$ with bound $16$).
@@ -73,17 +74,17 @@ statement inside Problem 6.3 is formalized here).
     \subset \mathcal{R}(2,1) \cap \mathcal{C}(2,1) \subset \mathcal{B}(D, \ell_2)^K$).
   * `incomparable_row_col`: Proposition 4.3 (incomparability of $\mathcal{R}(2,1)$ and
     $\mathcal{C}(2,1)$ and strictness inside $\mathcal{B}(D, \ell_2)^K$).
-* `Papers.arxiv_2607_17846.Necessary.BlockMajorants` (`Papers/arxiv-2607.17846/Necessary/BlockMajorants.lean`):
+* `Papers.arxiv_2607_17846.Necessary.BlockMajorants` (`Papers/arxiv_2607_17846/Necessary/BlockMajorants.lean`):
   * `scalarBlochNorm_sum_block_poly_le`: Lemma 5.1 (Bloch norm bound $78 M$ for dyadic polynomial
     blocks).
   * `exists_analyticMajorant_dyadic`: Lemma 5.2 (band-limited analytic polynomial majorants via
     the de Leeuw–Kahane–Katznelson / Kislyakov majorant theorem).
-* `Papers.arxiv_2607_17846.Necessary.BanachDual` (`Papers/arxiv-2607.17846/Necessary/BanachDual.lean`):
+* `Papers.arxiv_2607_17846.Necessary.BanachDual` (`Papers/arxiv_2607_17846/Necessary/BanachDual.lean`):
   * `MatricialBlochSpace`: complex Banach space structure (`NormedAddCommGroup`, `NormedSpace`,
     `CompleteSpace`) on $\mathcal{B}(D, \ell_2)$.
   * `kotheDualENorm`, `kotheDualNorm`, `kotheDualENorm_lt_top_of_mem_kotheDual`: Köthe-dual
     operator norm $\|A\|_K$ and closed-graph finiteness on $\mathcal{B}(D, \ell_2)^K$.
-* `Papers.arxiv_2607_17846.Necessary` (`Papers/arxiv-2607.17846/Necessary.lean`, Section 5,
+* `Papers.arxiv_2607_17846.Necessary` (`Papers/arxiv_2607_17846/Necessary.lean`, Section 5,
   Theorem B & Theorem C):
   * `IsToeplitz`, `sigmaENorm`, `sigmaNorm`, `toeplitz_test_iff_mem_ms1`, `theorem_C`:
     Theorem 5.3 and Theorem C (Toeplitz-test characterization of $\mathcal{M}_{S_1}(2,1)$ and
@@ -95,5 +96,5 @@ statement inside Problem 6.3 is formalized here).
     $\mathcal{R}(2,1) + \mathcal{C}(2,1) \subset \mathcal{B}(D, \ell_2)^K \subsetneq
     \mathcal{M}_{S_1}(2,1)$).
   * `eq_zero_of_isToeplitz_of_mem_kotheDual`, `toeplitz_vs_full_kotheDual`: Remarks 5.6 and 5.7.
-* `Papers.arxiv_2607_17846` (`Papers/arxiv-2607.17846.lean`): paper root umbrella re-exporting all
-  project modules and exposing `main_theorems_A_B_C`.
+* `Papers.arxiv_2607_17846.Umbrella` (`Papers/arxiv_2607_17846/Umbrella.lean`): paper root umbrella
+  re-exporting all project modules and exposing `main_theorems_A_B_C`.

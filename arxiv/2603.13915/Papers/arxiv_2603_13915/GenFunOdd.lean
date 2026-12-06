@@ -20,20 +20,20 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 Formalizes the analytic $q$-series generating functions and partition identities for minimal
 excludant statistics over partitions without repeated odd parts ($\mathcal{P}_{od}(n)$) from
-Sections 2 and 3 of `arXiv:2603.13915v1`.
+Sections 1, 3, and 4 of `arXiv:2603.13915v1`.
 
 ## Main declarations
 
 - `hasSum_aOddOd`, `hasSum_aEvenOd_diff`, `hasSum_aEvenOd`: generating functions for $a^o_{od}(n)$
-  and $a^e_{od}(n)$ (`\label{thm_aod}`).
+  and $a^e_{od}(n)$ (Theorem 1.1).
 - `hasSum_sigmaOdMoex`, `hasSum_sigmaOdMeex`, `hasSum_sigmaOdMeex_eq_two_mul_tsum_pEd`:
   generating functions for $\sigma_{od}\mathrm{moex}(n)$ and $\sigma_{od}\mathrm{meex}(n)$
-  (`\label{thm_sigma}`).
-- `sigmaOdMeex_eq_two_mul_pEd`: $\sigma_{od}\mathrm{meex}(n) = 2 p_{ed}(n)$ (`\label{rem2}`).
+  (Theorem 1.4).
+- `sigmaOdMeex_eq_two_mul_pEd`: $\sigma_{od}\mathrm{meex}(n) = 2 p_{ed}(n)$ (Theorem 1.5).
 
 ## Source correspondence
 
-Corresponds to `\label{thm_aod}`, `\label{thm_sigma}`, and `\label{rem2}` of
+Corresponds to Theorem 1.1, Theorem 1.4, and Theorem 1.5 of
 `MexNew6.tex` (`arXiv:2603.13915v1`).
 -/
 
@@ -48,7 +48,7 @@ private lemma norm_sq_lt_one {q : ℂ} (hq : ‖q‖ < 1) : ‖q ^ 2‖ < 1 := b
   rw [norm_pow]; nlinarith [norm_nonneg q]
 
 
-/-! ### 3. Generating Functions for $a^o_{od}(n)$ and $a^e_{od}(n)$ (`\label{thm_aod}`) -/
+/-! ### 3. Generating Functions for $a^o_{od}(n)$ and $a^e_{od}(n)$ (Theorem 1.1) -/
 
 private lemma card_oddDistinct_mex_odd (n k : ℕ) :
     ((oddDistinct n).filter fun p ↦ p.mex = 2 * k + 1).card =
@@ -99,7 +99,7 @@ private lemma aOddOd_eq_sum (n : ℕ) :
   · have hmex := (mex_eq_iff_mem (p := p)).mp rfl; by_contra hge
     have := Nat.Partition.le_of_mem_parts (hmex.2.2 (n + 1) (by omega) (by omega)); omega
 
-/-- **Theorem `\label{thm_aod}` (equation `\label{thm_aod1}`)**: generating function of
+/-- **Theorem 1.1 (Eq. (1.2))**: generating function of
 $a^o_{od}(n)$ on $\lVert q \rVert < 1$,
 $\sum_{n=0}^{\infty} a^o_{od}(n) q^n =
 \frac{(-q; q^2)_\infty}{(q^2; q^2)_\infty} \sum_{k=0}^{\infty} \frac{q^{2k^2+k}}{(-q; q^2)_{k+1}}$.
@@ -215,7 +215,7 @@ private lemma aEvenOd_eq_sum (n : ℕ) :
   · have hmex := (mex_eq_iff_mem (p := p)).mp rfl; by_contra hge
     have := Nat.Partition.le_of_mem_parts (hmex.2.2 (n + 1) (by omega) (by omega)); omega
 
-/-- **Theorem `\label{thm_aod}` (equation `\label{thm_aod2}`, unsplit difference form)**:
+/-- **Theorem 1.1 (Eq. (1.3), unsplit difference form)**:
 for $\lVert q \rVert < 1$,
 $\sum_{n=0}^{\infty} a^e_{od}(n) q^n =
 \frac{(-q; q^2)_\infty}{(q^2; q^2)_\infty}
@@ -283,7 +283,7 @@ theorem hasSum_aEvenOd_diff {q : ℂ} (hq : ‖q‖ < 1) :
       exact Finset.sum_congr rfl fun k _ ↦ by dsimp only [c₀, M]; split_ifs <;> simp)
     (htsum_shift ▸ hsG.hasSum)
 
-/-- **Theorem `\label{thm_aod}` (equation `\label{thm_aod2}`)**: generating function of
+/-- **Theorem 1.1 (Eq. (1.3))**: generating function of
 $a^e_{od}(n)$ on $\lVert q \rVert < 1$,
 $\sum_{n=0}^{\infty} a^e_{od}(n) q^n =
 \frac{(-q; q^2)_\infty}{(q^2; q^2)_\infty}
@@ -316,7 +316,7 @@ theorem hasSum_aEvenOd {q : ℂ} (hq : ‖q‖ < 1) :
   rwa [hsplit] at hmain
 
 /-! ### 4. Generating Functions for $\sigma_{od}\mathrm{moex}(n)$ and $\sigma_{od}\mathrm{meex}(n)$
-(`\label{thm_sigma}`, `\label{rem2}`) -/
+(Theorem 1.4, Theorem 1.5) -/
 
 private lemma card_oddDistinct_two_mul_lt_moex (n k : ℕ) :
     ((oddDistinct n).filter fun p ↦ 2 * k < moex p).card =
@@ -376,7 +376,7 @@ private lemma sigmaOdMoex_eq_sum (n : ℕ) :
           rcases odd_moex p with ⟨m, hm⟩; omega
         simp_rw [hiff]; exact card_oddDistinct_two_mul_lt_moex n (k + 1)
 
-/-- **Theorem `\label{thm_sigma}` (equation `\label{thm_sigma1}`)**: generating function of
+/-- **Theorem 1.4 (Eq. (1.9))**: generating function of
 $\sigma_{od}\mathrm{moex}(n)$ on $\lVert q \rVert < 1$,
 $\sum_{n=0}^{\infty} \sigma_{od}\mathrm{moex}(n) q^n =
 \frac{(-q; q^2)_\infty}{(q^2; q^2)_\infty} (1 + \sigma^*(-q))$. -/
@@ -459,7 +459,7 @@ private lemma sigmaOdMeex_eq_sum (n : ℕ) :
           if k * (k + 1) ≤ n then pOd (n - k * (k + 1)) else 0 := by
         congr 1; exact Finset.sum_congr rfl fun k _ ↦ card_oddDistinct_two_mul_lt_meex n k
 
-/-- **Theorem `\label{thm_sigma}` (equation `\label{thm_sigma2}`, product form)**:
+/-- **Theorem 1.4 (Eq. (1.10), product form)**:
 for $\lVert q \rVert < 1$,
 $\sum_{n=0}^{\infty} \sigma_{od}\mathrm{meex}(n) q^n =
 2 \frac{(-q^2; q^2)_\infty}{(q; q^2)_\infty}$. -/
@@ -502,14 +502,14 @@ theorem hasSum_sigmaOdMeex {q : ℂ} (hq : ‖q‖ < 1) :
   refine (hinner.mul_left 2).congr_fun fun n ↦ ?_
   dsimp only [H]; rw [sigmaOdMeex_eq_sum]; push_cast; ring
 
-/-- **Theorem `\label{thm_sigma}` (equation `\label{thm_sigma2}`, series form)**:
+/-- **Theorem 1.4 (Eq. (1.10), series form)**:
 for $\lVert q \rVert < 1$,
 $\sum_{n=0}^{\infty} \sigma_{od}\mathrm{meex}(n) q^n = 2 \sum_{n=0}^{\infty} p_{ed}(n) q^n$. -/
 theorem hasSum_sigmaOdMeex_eq_two_mul_tsum_pEd {q : ℂ} (hq : ‖q‖ < 1) :
     HasSum (fun n : ℕ ↦ (sigmaOdMeex n : ℂ) * q ^ n) (2 * ∑' n : ℕ, (pEd n : ℂ) * q ^ n) := by
   simpa only [(hasSum_pEd hq).tsum_eq] using hasSum_sigmaOdMeex hq
 
-/-- **Theorem `\label{rem2}`**: for every $n \in \mathbb{N}$,
+/-- **Theorem 1.5**: for every $n \in \mathbb{N}$,
 $\sigma_{od}\mathrm{meex}(n) = 2 p_{ed}(n)$. -/
 theorem sigmaOdMeex_eq_two_mul_pEd (n : ℕ) : sigmaOdMeex n = 2 * pEd n := by
   have heq : (fun m : ℕ ↦ (sigmaOdMeex m : ℂ)) = fun m : ℕ ↦ ((2 * pEd m : ℕ) : ℂ) := by

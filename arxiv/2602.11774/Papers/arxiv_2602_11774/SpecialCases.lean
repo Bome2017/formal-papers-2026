@@ -26,7 +26,7 @@ This module formalizes the opening prime-case observations, all eight explicit `
 Type II congruence-class identities, the small-prime witnesses, and the finite non-covering
 obstruction from `Perhaps.tex` (`arXiv:2602.11774v1`, lines 77–81
 and 123–139), built under standard Lean axioms over `Papers.arxiv_2602_11774.CongruenceFamilies`
-and `PaperLib.NumberTheory.ErdosStraus.Basic`.
+and `PaperLib.NumberTheory.Diophantine.ErdosStraus.Basic`.
 
 ## Main declarations
 

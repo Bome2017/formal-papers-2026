@@ -64,32 +64,32 @@ almost-sure ZCW stationarity of accumulation points (both full-support and safeg
 
 ## Source correspondence
 
-- `\label{lem.Levy}`: `levy_cond_borel_cantelli`, `levy_cond_borel_cantelli_tendsto`,
+- Lemma 1: `levy_cond_borel_cantelli`, `levy_cond_borel_cantelli_tendsto`,
   `measureReal_limsup_eq_one_of_ae_not_summable`.
-- `\label{eq:prob-factorization}`, `\label{lem:c0-bfs}`:
+- Eq. (40), Lemma 3:
   `condExp_indicator_inter_eq_mul_of_measurableSet_left`,
   `condExp_indicator_inter_ge_of_measurableSet_left`, `HasUniformCoordHitting`,
   `condEventProb_coord_hit_ge_of_hasUniformCoordHitting`, `eventually_condProb_ge_along_subseq`.
-- `\label{prop:nondegeneracy}`, `\label{thm:support-identification}`:
+- Proposition 1, Theorem 2:
   `uniform_support_separation_of_tendsto`, `eventually_activeSupport_eq_of_tendsto`.
-- `\label{thm:RZCW-PSS-ZCW}`: `ae_zcwSubproblemMin_accumulation_of_rzcw_pss`,
+- Theorem 3: `ae_zcwSubproblemMin_accumulation_of_rzcw_pss`,
   `ae_isZCWPoint_accumulation_of_rzcw_pss`, `ae_isZCWPoint_accumulation_of_pg_candidates`.
-- `\label{cor:all-accumulation-zcw-safeguard}`:
+- Corollary 1:
   `ae_zcwSubproblemMin_all_accumulation_of_safeguard`,
   `ae_isZCWPoint_all_accumulation_of_safeguard`.
 
 ## Formalization Notes
 
-`\label{thm:RZCW-PSS-ZCW}` and `\label{cor:all-accumulation-zcw-safeguard}` invoke
-`\label{lem:activation-to-swap}`, which omits basic feasibility on full-support accumulation
+Theorem 3 and Corollary 1 invoke
+Lemma 2, which omits basic feasibility on full-support accumulation
 points. `ae_zcwSubproblemMin_*` hold unconditionally under the explicit hypotheses, while
 `ae_isZCWPoint_*` add basic feasibility (or restricted projected-gradient candidate richness).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
-open scoped MeasureTheory ProbabilityTheory Topology
+open scoped InnerProductSpace MeasureTheory ProbabilityTheory Topology
 
 namespace Papers.arxiv_2606_28124
 
@@ -284,6 +284,7 @@ product form (avoiding `0 / 0` when activation probability or inactive support c
 vanishes), for every `k`, almost surely every inactive index `j ∈ inactiveSupport (x (k + 1) ω)`
 satisfies `c j * condEventProb ℱ μ A k ω ≤ (inactiveSupport (x (k + 1) ω)).card *
 condEventProb ℱ μ (fun m ↦ A m ∩ {ω' | jIdx m ω' = j}) k ω`. -/
+@[expose, nolint defsWithUnderscore]
 def HasUniformCoordHitting {n : ℕ} {Ω : Type*} {m0 : MeasurableSpace Ω}
     (ℱ : Filtration ℕ m0) (μ : Measure Ω) (x : ℕ → Ω → EuclideanSpace ℝ (Fin n))
     (A : ℕ → Set Ω) (jIdx : ℕ → Ω → Fin n) (c : Fin n → ℝ) : Prop :=
@@ -524,8 +525,8 @@ private lemma ae_frequently_hit_all_tuples {n s : ℕ}
 
 /-- **Almost-sure ZCW restricted-subproblem optimality**:
 under sublevel boundedness, local Lipschitz gradient, and subproblem accuracy
-(`\label{ass:bounded-sublevel}`--`\label{ass:subproblem}`), full-support activation lower bound
-`\label{eq:pklb}`, local support-hitting lower bound `\label{eq:support-hitting}`, and restricted
+(Assumptions 1–3), full-support activation lower bound
+Eq. (21), local support-hitting lower bound Eq. (25), and restricted
 ZCW subproblem solvability and insertion with `\varepsilon_T^k \to 0`, almost surely every
 full-support accumulation point `x*` minimizes `f` over `liftedFixedSupport C T*` for every ZCW
 super support `T*` of `x*`. -/
@@ -686,9 +687,10 @@ theorem ae_isZCWPoint_accumulation_of_rzcw_pss
     hbf] with ω hmin hbfω xStar hclust hfull
   exact ⟨hbfω xStar hclust hfull, hmin xStar hclust hfull⟩
 
-/-- **Restricted projected-gradient corollary for `\label{thm:RZCW-PSS-ZCW}`**: when `cand k ω`
-eventually contains the restricted projected-gradient step on `activeSupport (x k ω)` for
-sufficiently large `L ≥ L₀` and `g` is continuous on `C`, basic feasibility follows via
+/-- **Restricted projected-gradient corollary for Theorem 3**: when `cand k ω`
+eventually dominates (or contains) a single adaptive restricted projected-gradient step
+`activeSupportPGTrial C (L k ω) g (x k ω)` chosen with `L₀ ≤ L k ω` by backtracking
+majorization and `g` is continuous on `C`, basic feasibility follows via
 `isBasicFeasible_of_pg_candidate_cluster_of_lipschitzGradOnBounded`, yielding almost-sure
 `IsZCWPoint` stationarity at every full-support accumulation point. -/
 theorem ae_isZCWPoint_accumulation_of_pg_candidates
@@ -699,7 +701,7 @@ theorem ae_isZCWPoint_accumulation_of_pg_candidates
     {Ω : Type*} {m0 : MeasurableSpace Ω} {ℱ : Filtration ℕ m0} {μ : Measure Ω} [IsFiniteMeasure μ]
     {x : ℕ → Ω → EuclideanSpace ℝ (Fin n)} {cand : ℕ → Ω → Set (EuclideanSpace ℝ (Fin n))}
     {ξ : ℕ → Ω → ℝ} {A : ℕ → Set Ω} {T : ℕ → Ω → Finset (Fin n)}
-    {r : ℕ → Ω → EuclideanSpace ℝ (Fin n)} {εT : ℕ → Ω → ℝ} {p_inj L₀ : ℝ}
+    {r : ℕ → Ω → EuclideanSpace ℝ (Fin n)} {εT : ℕ → Ω → ℝ} {L : ℕ → Ω → ℝ} {p_inj L₀ : ℝ}
     (hx_meas : ∀ k, Measurable[ℱ k] (x (k + 1)))
     (hA_meas : ∀ k, MeasurableSet[ℱ (k + 1)] (A (k + 1)))
     (hT_meas : ∀ k T₀, MeasurableSet[ℱ (k + 1)] {ω | T (k + 1) ω = T₀})
@@ -727,20 +729,26 @@ theorem ae_isZCWPoint_accumulation_of_pg_candidates
       r (k + 1) ω ∈ cand (k + 1) ω ∧
       f (r (k + 1) ω) ≤ candMin f (liftedFixedSupport C (T (k + 1) ω)) + εT (k + 1) ω)
     (hεT : ∀ᵐ ω ∂μ, Tendsto (fun k ↦ εT k ω) atTop (𝓝 0)) (hL₀ : 0 < L₀)
-    (htrial : ∀ᵐ ω ∂μ, ∀ L ≥ L₀, ∀ᶠ k in atTop,
-      embedSupport (activeSupport (x k ω))
-        (Optimization.metricProj (restrictedSet C (activeSupport (x k ω)))
-          (restrictSupport (activeSupport (x k ω)) (x k ω) -
-            (1 / L) • restrictSupport (activeSupport (x k ω)) (g (x k ω)))) ∈ cand k ω) :
+    (hL_ge : ∀ᵐ ω ∂μ, ∀ᶠ k in atTop, L₀ ≤ L k ω)
+    (htrial : ∀ᵐ ω ∂μ, ∀ᶠ k in atTop, ∃ z ∈ cand k ω,
+      f z ≤ f (activeSupportPGTrial C (L k ω) g (x k ω)))
+    (hmaj : ∀ᵐ ω ∂μ, ∀ᶠ k in atTop,
+      let pg := activeSupportPGTrial C (L k ω) g (x k ω)
+      f pg ≤ f (x k ω) + ⟪g (x k ω), pg - x k ω⟫_ℝ + (L k ω / 2) * ‖pg - x k ω‖ ^ 2)
+    (hbacktrack : ∀ᵐ ω ∂μ, ∀ᶠ k in atTop, L₀ < L k ω →
+      ∃ L' ≥ L₀, L k ω ≤ 2 * L' ∧
+        let pg' := activeSupportPGTrial C L' g (x k ω)
+        f (x k ω) + ⟪g (x k ω), pg' - x k ω⟫_ℝ + (L' / 2) * ‖pg' - x k ω‖ ^ 2 < f pg') :
     ∀ᵐ ω ∂μ, ∀ xStar : EuclideanSpace ℝ (Fin n),
       MapClusterPt xStar atTop (fun k ↦ x k ω) → IsFullSupport s xStar →
       IsZCWPoint kind C s f g xStar := by
   have hbf : ∀ᵐ ω ∂μ, ∀ xStar : EuclideanSpace ℝ (Fin n),
       MapClusterPt xStar atTop (fun k ↦ x k ω) → IsFullSupport s xStar →
       IsBasicFeasible C s g xStar := by
-    filter_upwards [hbdd, hx_feas, hcand_fin, hx_mem, hx_next, hacc, hmono, hξ, htrial] with
-      ω hbddω hx_feasω hcand_finω hx_memω hx_nextω haccω hmonoω hξω htrialω
-      xStar hclust hfull
+    filter_upwards [hbdd, hx_feas, hcand_fin, hx_mem, hx_next, hacc, hmono, hξ,
+      hL_ge, htrial, hmaj, hbacktrack] with
+      ω hbddω hx_feasω hcand_finω hx_memω hx_nextω haccω hmonoω hξω
+      hL_geω htrialω hmajω hbacktrackω xStar hclust hfull
     obtain ⟨φ, hφ_mono, hφ_tend⟩ := hclust.tendsto_subseq
     have hφ_tend' : Tendsto (fun ℓ ↦ x (φ ℓ) ω) atTop (𝓝 xStar) := hφ_tend
     have hxStar_C : xStar ∈ C := hC.isClosed.mem_of_tendsto hφ_tend'
@@ -750,10 +758,13 @@ theorem ae_isZCWPoint_accumulation_of_pg_candidates
     have htend_gap' : Tendsto (fun ℓ ↦ candGap f (x (φ ℓ) ω) (cand (φ ℓ) ω)) atTop (𝓝 0) :=
       htend_gap.comp hφ_mono.tendsto_atTop
     exact isBasicFeasible_of_pg_candidate_cluster_of_lipschitzGradOnBounded
-      (x := fun k ↦ x k ω) (Ω := fun k ↦ cand k ω) (φ := φ)
+      (x := fun k ↦ x k ω) (Ω := fun k ↦ cand k ω) (φ := φ) (L := fun k ↦ L k ω)
       hC.isClosed hC.convex hlip (hg_cont xStar hxStar_C) hx_feasω hfull hφ_tend'
       (Eventually.of_forall fun ℓ ↦ hcand_finω (φ ℓ)) htend_gap' hL₀
-      fun L hL ↦ hφ_mono.tendsto_atTop.eventually (htrialω L hL)
+      (hφ_mono.tendsto_atTop.eventually hL_geω)
+      (hφ_mono.tendsto_atTop.eventually htrialω)
+      (hφ_mono.tendsto_atTop.eventually hmajω)
+      (hφ_mono.tendsto_atTop.eventually hbacktrackω)
   exact ae_isZCWPoint_accumulation_of_rzcw_pss hC hlip hx_meas hA_meas hT_meas hbdd hx_feas
     hcand_fin hx_mem hx_next hacc hmono hξ hp_inj hact_lb hhit hsolve hr_cand hεT hbf
 

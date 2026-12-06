@@ -25,13 +25,13 @@ import TauCeti.Analysis.Calculus.Taylor.Basic
 Local convergence order theorems in dimension `n = 1` for the super-schemes `SS1`, `SS2`, and
 `SS3` from `arXiv:2604.21526` (`Corollary 1`, `lines 236–238`):
 
-- `ss1Step_1d_quadratic_local`: `SS1` (`\eqref{UNCO-6}`) achieves local order `2` whenever
+- `ss1Step_1d_quadratic_local`: `SS1` (Eq. (11)) achieves local order `2` whenever
   `g(x^*) = 0`, `g'(x^*) ≠ 0`, and `g'` is locally Lipschitz.
-- `ss2Step_1d_quartic_local_of_second_deriv_zero`: `SS2` (`\eqref{UNCO-20}`) achieves local
+- `ss2Step_1d_quartic_local_of_second_deriv_zero`: `SS2` (Eq. (4)) achieves local
   order `4` for `C^3` maps with `g(x^*) = 0`, `g'(x^*) ≠ 0`, and `g''(x^*) = 0`
   (including `1 + g'(x^*) = 0`).
 
-The general `C^3`/`C^4` fourth- and sixth-order theorems (`ss2Step_1d_quartic_local` and
+The general `C^3` fourth- and sixth-order theorems (`ss2Step_1d_quartic_local` and
 `ss3Step_1d_sextic_local`) are proved in `LocalConvergence1DHighOrder.lean`.
 -/
 

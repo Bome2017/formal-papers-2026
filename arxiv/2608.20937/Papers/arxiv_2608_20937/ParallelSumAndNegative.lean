@@ -11,30 +11,30 @@ Modifications: mathematical statements and proofs translated and formalized in
 Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Papers.arxiv_2608_20937.Preliminaries
+public import PaperLib.Analysis.Matrix.Loewner.Basic
+public import PaperLib.Analysis.Matrix.SchattenNorm
+
+import Papers.arxiv_2608_20937.Preliminaries
 
 /-!
 # Parallel Sum Trace Inequalities and the Negative Exponent Range
 
 This module formalizes Sections 3 and 4 and
-Theorem `\label{thm:main}`(i) of Xing Li and Bin Zhou, *A negative exponent range for Audenaert's
+Theorem 1.1(i) of Xing Li and Bin Zhou, *A negative exponent range for Audenaert's
 complementary McCarthy trace inequality* (`arXiv:2608.20937v1`):
 
 1. **One-parameter asymmetric parallel sum trace inequality** (`parallelSum_asym_trace_rpow_le`,
-   `parallelSum_asym_trace_rpow_le_scalar`, Theorem `\label{thm:parallel-asym}`,
-   `\eqref{eq:parallel-asym}`): for positive definite matrices `X, Y`, `r > 0`, and `0 < t < 1`
-   with `m_t = max(t, 1 - t)`,
+   `parallelSum_asym_trace_rpow_le_scalar`, Theorem 3.1, Equation (3.1)):
+   for positive definite matrices `X, Y`, `r > 0`, and `0 < t < 1` with `m_t = max(t, 1 - t)`,
    `Tr((X : Y)^r) + (m_t⁻¹ - m_t^r) ‖X^(1 - t) Y^t‖_r^r ≤ Tr(X^r) + Tr(Y^r)`.
 2. **Symmetric parallel sum trace inequality and coefficient optimality**
    (`parallelSum_trace_rpow_le`, `parallelSum_trace_rpow_le_scalar`,
-   `parallelSum_trace_rpow_coeff_optimal`, Theorem `\label{thm:parallel}`,
-   `\eqref{eq:parallel-theorem}`): at `t = 1 / 2`,
+   `parallelSum_trace_rpow_coeff_optimal`, Theorem 3.3, Equation (3.5)): at `t = 1 / 2`,
    `Tr((X : Y)^r) + (2 - 2^(-r)) ‖X^(1/2) Y^(1/2)‖_r^r ≤ Tr(X^r) + Tr(Y^r)`, and the constant
    `2 - 2^(-r)` cannot be increased uniformly over positive definite `X, Y`.
 3. **Complementary McCarthy trace inequality for negative exponents**
-   (`complementary_mccarthy_negative`, `complementary_mccarthy_negative_scalar`, Theorem
-   `\label{thm:negative}` and Theorem `\label{thm:main}`(i), `\eqref{eq:direct-q}`): for positive
-   definite matrices `A, B` and every `q < 0`,
+   (`complementary_mccarthy_negative`, `complementary_mccarthy_negative_scalar`, Theorem 4.1
+   and Theorem 1.1(i), Equation (1.2)): for positive definite matrices `A, B` and every `q < 0`,
    `Tr((A + B)^q) ≤ Tr(A^q) + Tr(B^q) + (2^q - 2) Tr((A^(1/2) B A^(1/2))^(q/2))`.
 
 ## Main declarations
@@ -51,16 +51,19 @@ complementary McCarthy trace inequality* (`arXiv:2608.20937v1`):
 ## Source correspondence
 
 `ak_complementary_mccarthy_arxiv.tex`:
-- `\label{thm:parallel-asym}` (`\eqref{eq:parallel-asym}`): `parallelSum_asym_trace_rpow_le`,
-  `parallelSum_asym_trace_rpow_le_scalar`.
-- `\label{thm:parallel}` (`\eqref{eq:parallel-theorem}`): `parallelSum_trace_rpow_le`,
-  `parallelSum_trace_rpow_le_scalar`, `parallelSum_trace_rpow_coeff_optimal`.
-- `\label{thm:negative}` and `\label{thm:main}`(i) (`\eqref{eq:direct-q}`):
+- Theorem 3.1 and Equation (3.1) (`ak_complementary_mccarthy_arxiv.tex:302-310`):
+  `parallelSum_asym_trace_rpow_le`, `parallelSum_asym_trace_rpow_le_scalar`.
+- Theorem 3.3 and Equation (3.5) (`ak_complementary_mccarthy_arxiv.tex:379-388`):
+  `parallelSum_trace_rpow_le`, `parallelSum_trace_rpow_le_scalar`,
+  `parallelSum_trace_rpow_coeff_optimal`.
+- Theorem 4.1 and Theorem 1.1(i), Equation (1.2)
+  (`ak_complementary_mccarthy_arxiv.tex:73-78, 90-97, 408-416`):
   `complementary_mccarthy_negative`, `complementary_mccarthy_negative_scalar`.
 
 ## Formalization notes
 
-None.
+- `parallelSum_trace_rpow_coeff_optimal` includes `[Nonempty n]` so that the identity matrix has
+  positive trace; the parallel-sum inequalities hold for all finite `n`.
 -/
 
 public section
@@ -149,9 +152,10 @@ private lemma parallelSum_le_asymWeight_smul_weightedGeometricMean {X Y : Matrix
   refine (parallelSum_le_asymWeight_smul_weightedHarmonicMean hX hY ht).trans ?_
   exact smul_le_smul_of_nonneg_left (weightedMeanChain hX hY ht).1 (asymWeight_pos t).le
 
-/-- **One-parameter parallel sum inequality** (`\label{thm:parallel-asym}`,
-`\eqref{eq:parallel-asym}`): for positive definite matrices `X, Y`, `r > 0`, and `0 < t < 1`,
-`re Tr((X : Y)^r) + (m_t⁻¹ - m_t^r) ‖X^(1 - t) Y^t‖_r^r ≤ re Tr(X^r) + re Tr(Y^r)`. -/
+/-- **One-parameter parallel sum inequality** (Theorem 3.1, Equation (3.1),
+`ak_complementary_mccarthy_arxiv.tex:302-310`): for positive definite `X, Y`, `r > 0`, and
+`0 < t < 1`, `re Tr((X : Y)^r) + (m_t⁻¹ - m_t^r) ‖X^(1 - t) Y^t‖_r^r ≤ re Tr(X^r) + re Tr(Y^r)`.
+-/
 theorem parallelSum_asym_trace_rpow_le {X Y : Matrix n n 𝕜} (hX : X.PosDef) (hY : Y.PosDef)
     {r t : ℝ} (hr : 0 < r) (ht : t ∈ Ioo (0 : ℝ) 1) :
     RCLike.re ((Matrix.parallelSum X Y) ^ r).trace +
@@ -205,7 +209,8 @@ theorem parallelSum_asym_trace_rpow_le_scalar {X Y : Matrix n n 𝕜} (hX : X.Po
   · simpa only [map_add, RCLike.ofReal_re] using parallelSum_asym_trace_rpow_le hX hY hr ht
   · simp [him (hX.posDef_parallelSum hY).posSemidef, him hX.posSemidef, him hY.posSemidef]
 
-/-- **Symmetric parallel sum inequality** (`\label{thm:parallel}`, `\eqref{eq:parallel-theorem}`):
+/-- **Symmetric parallel sum inequality** (Theorem 3.3, Equation (3.5),
+`ak_complementary_mccarthy_arxiv.tex:379-388`):
 for positive definite matrices `X, Y` and `r > 0`,
 `re Tr((X : Y)^r) + (2 - 2^(-r)) ‖X^(1/2) Y^(1/2)‖_r^r ≤ re Tr(X^r) + re Tr(Y^r)`. -/
 theorem parallelSum_trace_rpow_le {X Y : Matrix n n 𝕜} (hX : X.PosDef) (hY : Y.PosDef) {r : ℝ}
@@ -320,9 +325,9 @@ private lemma re_trace_sqrt_mul_mul_sqrt_rpow_eq_schattenNorm {X Y : Matrix n n 
   rw [← hMMH, ← htr_eq, hMHM_eq, habs_rpow, Matrix.schattenNorm_eq_re_trace_rpow,
     ← Real.rpow_mul habs_nonneg, one_div_mul_cancel hr.ne', Real.rpow_one]
 
-/-- **Negative exponent complementary McCarthy trace inequality** (`\label{thm:negative}` and
-`\label{thm:main}`(i), `\eqref{eq:direct-q}`): for positive definite matrices `A, B` and every
-`q < 0`,
+/-- **Negative exponent complementary McCarthy trace inequality** (Theorem 4.1 and Theorem 1.1(i),
+Equation (1.2), `ak_complementary_mccarthy_arxiv.tex:73-78, 90-97, 408-416`): for positive
+definite matrices `A, B` and every `q < 0`,
 `re Tr((A + B)^q) ≤ re Tr(A^q) + re Tr(B^q) + (2^q - 2) re Tr((A^(1/2) B A^(1/2))^(q/2))`. -/
 theorem complementary_mccarthy_negative {A B : Matrix n n 𝕜} (hA : A.PosDef) (hB : B.PosDef)
     {q : ℝ} (hq : q < 0) :

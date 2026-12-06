@@ -59,9 +59,14 @@ abstract Heyting allegories and in `Rel(H)`, uniform objects, the main arrow pro
    `Q(a, b) ≤ sup γ`. The valid identity in `Rel(H)` for uniform `B, C` is
    `up (Q ≫ down R) ⊓ (⊤_{AB} ≫ ⊤_{BC}) = up (Q ⊓ (⊤_{AC} ≫ ⊤_{CB})) ≫ down R`
    (`relUp_comp_down`). See `Examples.lean` and `README.md#formalization-notes` for counterexamples.
+3. For the full suballegory `H-Rel` (`JowkarWinter.tex`, lines 668–670, 993–995, 1007–1014, and
+   1155–1161), `HRelObj` makes `nonempty : Nonempty carrier` explicit (matching Winter (2007)
+   `L-Rel`, which excludes empty null objects so that `⨆ b, (⊤ : H) = ⊤` in
+   `isUniformAllegory_hRelObj`), and `hRelObj_top_ne_bot` makes `[Nontrivial H]` explicit so that
+   `⊤_{XY} ≠ ⊥_{XY}` holds.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_16777
 
@@ -168,12 +173,14 @@ variable {R : Type u} [HeytingAllegory.{v} R] [ArrowOperations.{v, u} R]
 /-- An object `A` of a Heyting allegory with unit `unit` and arrow operations is uniform iff
 `up v ≫ ⊤_{A, unit} = ⊤_{unit, A} ≫ ⊤_{A, unit}` for every non-zero `v : unit ⟶ A`
 (`JowkarWinter.tex`, Definition at lines 555–560). -/
+@[expose]
 def IsUniformObject (unit A : R) : Prop :=
   ∀ v : unit ⟶ A, v ≠ ⊥ →
     ArrowOperations.up v ≫ (⊤ : A ⟶ unit) = (⊤ : unit ⟶ A) ≫ (⊤ : A ⟶ unit)
 
 /-- A Heyting allegory with unit `unit` and arrow operations is locally uniform iff all of its
 objects are uniform (`JowkarWinter.tex`, line 559). -/
+@[expose]
 def IsLocallyUniform (R : Type u) [HeytingAllegory.{v} R] [ArrowOperations.{v, u} R]
     (unit : R) : Prop :=
   ∀ A : R, IsUniformObject unit A
@@ -203,6 +210,7 @@ variable {H : Type w} [Order.Frame H]
 
 /-- Identity relation on `(A, α)`: diagonal entries `α(a)` and `⊥` off-diagonal
 (`JowkarWinter.tex`, line 417). -/
+@[expose]
 noncomputable def relId (X : RelObj.{u} H) : RelHom X X :=
   ⟨fun a a' ↦ by classical exact if a = a' then X.val a else ⊥, by
     intro a a'
@@ -214,6 +222,7 @@ noncomputable def relId (X : RelObj.{u} H) : RelHom X X :=
 
 /-- Composition `(Q ; R)(a, c) := ⨆ b, Q(a, b) ⊓ R(b, c)` in `Rel(H)`
 (`JowkarWinter.tex`, line 405). -/
+@[expose]
 noncomputable def relComp {X Y Z : RelObj.{u} H}
     (Q : RelHom X Y) (R' : RelHom Y Z) : RelHom X Z :=
   ⟨fun a c ↦ ⨆ b : Y.carrier, Q.1 a b ⊓ R'.1 b c, by
@@ -224,12 +233,14 @@ noncomputable def relComp {X Y Z : RelObj.{u} H}
       (le_trans inf_le_right (le_trans (R'.2 b c) inf_le_right))⟩
 
 /-- Converse `Q^⌣(b, a) := Q(a, b)` in `Rel(H)` (`JowkarWinter.tex`, line 419). -/
+@[expose]
 def relConv {X Y : RelObj.{u} H} (Q : RelHom X Y) : RelHom Y X :=
   ⟨fun b a ↦ Q.1 a b, fun b a ↦ inf_comm (X.val a) (Y.val b) ▸ Q.2 a b⟩
 
 /-- Left residual `(S / R)(a, b) := (⨅ c, R(b, c) →_{α(a) ⊓ β(b)} S(a, c)) ⊓ (α(a) ⊓ β(b))` in
 `Rel(H)` (`JowkarWinter.tex`, line 430; intersecting with `α(a) ⊓ β(b)` ensures membership in
 `↓(α(a) ⊓ β(b))` even when `C` is empty). -/
+@[expose]
 noncomputable def relLres {X Y Z : RelObj.{u} H}
     (S : RelHom X Z) (R' : RelHom Y Z) : RelHom X Y :=
   ⟨fun a b ↦ (⨅ c : Z.carrier, relHimp (X.val a ⊓ Y.val b) (R'.1 b c) (S.1 a c)) ⊓
@@ -237,7 +248,7 @@ noncomputable def relLres {X Y Z : RelObj.{u} H}
    fun _ _ ↦ inf_le_right⟩
 
 /-- Componentwise Heyting algebra structure on `RelHom X Y` (`JowkarWinter.tex`, lines 421–427). -/
-instance instHeytingAlgebraRelHom (X Y : RelObj.{u} H) :
+scoped instance instHeytingAlgebraRelHom (X Y : RelObj.{u} H) :
     HeytingAlgebra (RelHom X Y) where
   sup Q R' := ⟨fun a b ↦ Q.1 a b ⊔ R'.1 a b, fun a b ↦ sup_le (Q.2 a b) (R'.2 a b)⟩
   le_sup_left _ _ _ _ := le_sup_left
@@ -407,10 +418,12 @@ variable {H : Type w} [Order.Frame H]
 /-! ### Arrow Operations and Uniform Objects in `Rel(H)` -/
 
 /-- Upward arrow operation `Q^{↑}` on `Rel(H)` (`JowkarWinter.tex`, `Def:RelHOperators`). -/
+@[expose]
 noncomputable def relUp {X Y : RelObj.{u} H} (Q : X ⟶ Y) : X ⟶ Y :=
   ⟨fun a b ↦ arrowUp (X.val a ⊓ Y.val b) (Q.1 a b), fun _ _ ↦ arrowUp_le _ _⟩
 
 /-- Downward arrow operation `Q^{↓}` on `Rel(H)` (`JowkarWinter.tex`, `Def:RelHOperators`). -/
+@[expose]
 noncomputable def relDown {X Y : RelObj.{u} H} (Q : X ⟶ Y) : X ⟶ Y :=
   ⟨fun a b ↦ arrowDown (X.val a ⊓ Y.val b) (Q.1 a b), fun _ _ ↦ arrowDown_le _ _⟩
 
@@ -474,7 +487,8 @@ lemma down_eq_relDown {X Y : RelObj.{u} H} (Q : X ⟶ Y) :
 lemma top_unit_comp_top_apply (X : RelObj.{u} H) :
     ((⊤ : relUnit.{u} H ⟶ X) ≫ (⊤ : X ⟶ relUnit.{u} H)).1 ⟨⟩ ⟨⟩ =
       ⨆ a : X.carrier, X.val a := by
-  simp [relUnit]
+  rw [comp_apply]
+  exact iSup_congr fun a : X.carrier ↦ by simp [relUnit]
 
 /-- Repaired `Lem:RelHobjectuniform`: an object `(A, α)` in `Rel(H)` is uniform iff
 `α(a) = ⨆ a', α(a')` whenever `α(a) ≠ ⊥` (see `README.md#formalization-notes` for why `α(a) = ⊥` is
@@ -658,6 +672,7 @@ abbrev RelUObj (H : Type w) [Order.Frame H] : Type (max (u + 1) w) :=
   { X : RelObj.{u} H // IsUniformObject (relUnit.{u} H) X }
 
 /-- The canonical unit object of `Rel^u(H)`. -/
+@[expose]
 def relUUnit (H : Type w) [Order.Frame H] : RelUObj.{u} H :=
   ⟨relUnit.{u} H, fun v hv ↦ by rw [up_eq_relUp, relUp_unit_eq_top v hv]⟩
 
@@ -671,6 +686,7 @@ structure HRelObj (H : Type w) : Type (u + 1) where
   nonempty : Nonempty carrier
 
 /-- Embedding of `HRelObj H` into `RelObj H` via the constant `⊤` valuation. -/
+@[expose]
 def HRelObj.toRelObj {H : Type w} [Order.Frame H] (X : HRelObj.{u} H) : RelObj.{u} H :=
   ⟨X.carrier, fun _ ↦ ⊤⟩
 
@@ -697,6 +713,7 @@ theorem HRelObj.isUniformObject {H : Type w} [Order.Frame H] (X : HRelObj.{u} H)
         le_iSup (fun a : X.carrier ↦ arrowUp (⊤ : H) (v.1 ⟨⟩ a)) a₀
 
 /-- Full-suballegory inclusion `H-Rel ↪ Rel^u(H)` (`JowkarWinter.tex`, lines 67–68 & 668–669). -/
+@[expose]
 def HRelObj.toRelUObj {H : Type w} [Order.Frame H] (X : HRelObj.{u} H) : RelUObj.{u} H :=
   ⟨X.toRelObj, X.isUniformObject⟩
 
@@ -705,7 +722,7 @@ section SuballegoryInstances
 variable {H : Type w} [Order.Frame H]
 
 /-- Category structure on `RelUObj.{u} H` as a full subcategory of `RelObj.{u} H`. -/
-noncomputable instance instCategoryRelUObj : Category.{max u w} (RelUObj.{u} H) where
+noncomputable scoped instance instCategoryRelUObj : Category.{max u w} (RelUObj.{u} H) where
   Hom X Y := RelHom X.1 Y.1
   id X := relId X.1
   comp Q R' := relComp Q R'
@@ -714,7 +731,7 @@ noncomputable instance instCategoryRelUObj : Category.{max u w} (RelUObj.{u} H) 
   assoc P Q R' := instCategoryRelObj.assoc P Q R'
 
 /-- Heyting allegory structure on `RelUObj.{u} H`. -/
-noncomputable instance instHeytingAllegoryRelUObj :
+noncomputable scoped instance instHeytingAllegoryRelUObj :
     HeytingAllegory.{max u w} (RelUObj.{u} H) where
   toCategory := instCategoryRelUObj
   homHeytingAlgebra X Y := instHeytingAlgebraRelHom X.1 Y.1
@@ -727,7 +744,7 @@ noncomputable instance instHeytingAllegoryRelUObj :
   comp_le_iff_le_lres X R' S := instHeytingAllegoryRelObj.comp_le_iff_le_lres X R' S
 
 /-- Arrow operations on `RelUObj.{u} H`. -/
-noncomputable instance instArrowOperationsRelUObj :
+noncomputable scoped instance instArrowOperationsRelUObj :
     ArrowOperations.{max u w, max (u + 1) w} (RelUObj.{u} H) where
   up Q := relUp Q
   down Q := relDown Q

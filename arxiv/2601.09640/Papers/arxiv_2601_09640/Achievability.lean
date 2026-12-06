@@ -10,8 +10,9 @@ Modifications: mathematical statements and proofs translated and formalized in L
 no endorsement by the original authors is implied. See README.md. -/
 
 public import Papers.arxiv_2601_09640.RateQuantization
-public import Papers.arxiv_2601_09640.TypicalityAndBinning
+public import Papers.arxiv_2601_09640.VariationalDistance
 
+import Papers.arxiv_2601_09640.TypicalityAndBinning
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.Fintype.Pi
@@ -20,9 +21,9 @@ import Mathlib.Order.LiminfLimsup
 /-!
 # Achievability Proof for Additive Access Structures (Theorem 1)
 
-Formalization of the achievability proof (Theorem 1, `\label{Achievability Result}`, and
-Section IV-C–D) of Miller and Chou, "Secret Sharing with Additive Access Structures from
-Correlated Random Variables" (arXiv:2601.09640v1):
+Formalization of the achievability proof (Theorem 1 and Section IV-C–D) of Miller and Chou,
+"Secret Sharing with Additive Access Structures from Correlated Random Variables"
+(arXiv:2601.09640v1):
 
 - Topological closure of `IsAchievableAASRateTuple` under uniform rate approximation
   (`isAchievableAASRateTuple_of_forall_pos_exists`).
@@ -34,7 +35,7 @@ Correlated Random Variables" (arXiv:2601.09640v1):
   (`isAchievableAASRateTuple_achievableAASRate`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2601_09640
@@ -45,22 +46,40 @@ open MeasureTheory ProbabilityTheory Set InformationTheory
 section AchievabilityProof
 variable {L : Type*} {T : ℕ} {Y : Type*} {X : L → Type*}
 
-instance AASStrategy.instNeZero_keyCard {n : ℕ} (strat : AASStrategy L T Y X n) (t : Fin T) :
-    NeZero (strat.keyCard t) :=
+private instance AASStrategy.instNeZero_keyCard {n : ℕ} (strat : AASStrategy L T Y X n)
+    (t : Fin T) : NeZero (strat.keyCard t) :=
   ⟨(strat.keyCard_pos t).ne'⟩
 
-instance AASStrategy.instNeZero_msgCard {n : ℕ} (strat : AASStrategy L T Y X n) (t : Fin T) :
-    NeZero (strat.msgCard t) :=
+private instance AASStrategy.instNeZero_msgCard {n : ℕ} (strat : AASStrategy L T Y X n)
+    (t : Fin T) : NeZero (strat.msgCard t) :=
   ⟨(strat.msgCard_pos t).ne'⟩
 
-private def jointUniformDist [DecidableEq L] [∀ l, Fintype (X l)] {n : ℕ}
+/-- Joint variational distance
+$\mathbb{V}(p_{M^t S_t X_U^n}, p_{M^t S_t}^{\mathrm{unif}} p_{X_U^n})$
+measuring both secrecy and secret uniformity at time step $t$. -/
+def jointUniformDist [DecidableEq L] [∀ l, Fintype (X l)] {n : ℕ}
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
     (strat : AASStrategy L T Y X n) (t : Fin T) (U : Finset L) : ℝ :=
   pmfVariationalDist ((dmsBlockPMF p n).map fun ω ↦
       ((strat.msgHistoryRV aas t ω, strat.secretRV aas t ω), dmsBlockCoalitionRV n U ω))
-    ((PMF.uniformFintype
-        ((∀ i : {i : Fin T // i ≤ t}, Fin (strat.msgCard i.1)) × Fin (strat.keyCard t))).prod
+    ((@PMF.uniformFintype
+        ((∀ i : {i : Fin T // i ≤ t}, Fin (strat.msgCard i.1)) × Fin (strat.keyCard t))
+        inferInstance
+        ⟨(fun i ↦ ⟨0, strat.msgCard_pos i.1⟩, ⟨0, strat.keyCard_pos t⟩)⟩).prod
       ((dmsBlockPMF p n).map (dmsBlockCoalitionRV n U)))
+
+/-- Definitional unfolding of `jointUniformDist`. -/
+lemma jointUniformDist_def [DecidableEq L] [∀ l, Fintype (X l)] {n : ℕ}
+    (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
+    (strat : AASStrategy L T Y X n) (t : Fin T) (U : Finset L) :
+    jointUniformDist p aas strat t U =
+      pmfVariationalDist ((dmsBlockPMF p n).map fun ω ↦
+          ((strat.msgHistoryRV aas t ω, strat.secretRV aas t ω), dmsBlockCoalitionRV n U ω))
+        ((@PMF.uniformFintype
+            ((∀ i : {i : Fin T // i ≤ t}, Fin (strat.msgCard i.1)) × Fin (strat.keyCard t))
+            inferInstance
+            ⟨(fun i ↦ ⟨0, strat.msgCard_pos i.1⟩, ⟨0, strat.keyCard_pos t⟩)⟩).prod
+          ((dmsBlockPMF p n).map (dmsBlockCoalitionRV n U))) := by rfl
 
 private lemma jointUniformDist_nonneg [DecidableEq L] [∀ l, Fintype (X l)] {n : ℕ}
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
@@ -175,6 +194,7 @@ private lemma isAchievableAASRateTuple_of_tendsto_aasDefect_zero
     (strat : ∀ n : ℕ, AASStrategy L T Y X n)
     (hd : Filter.Tendsto (fun n ↦ aasDefect p aas R n (strat n)) Filter.atTop (nhds 0)) :
     IsAchievableAASRateTuple p aas R := by
+  rw [isAchievableAASRateTuple_iff]
   refine ⟨strat, fun t ↦ ?_⟩
   have hstep := fun n ↦ aasDefect_step_le p aas R n (strat n) t
   have hErr_nn := fun n ↦ Finset.sum_nonneg fun A (_ : A ∈ aas.auth t) ↦
@@ -238,7 +258,9 @@ theorem isAchievableAASRateTuple_of_forall_pos_exists
   intro γ hγ
   let η : ℝ := γ / (2 * ((T : ℝ) + 1))
   have hη : 0 < η := div_pos hγ (by positivity)
-  obtain ⟨R', ⟨strat', hstrat'⟩, hR'⟩ := happrox η hη
+  obtain ⟨R', hR'_ach, hR'⟩ := happrox η hη
+  rw [isAchievableAASRateTuple_iff] at hR'_ach
+  obtain ⟨strat', hstrat'⟩ := hR'_ach
   have hd' := tendsto_aasDefect_zero_of_achievable hstrat'
   have hinv : Filter.Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 1)) Filter.atTop (nhds 0) :=
     tendsto_one_div_add_atTop_nhds_zero_nat
@@ -261,7 +283,8 @@ theorem isAchievableAASRateTuple_of_forall_pos_exists
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (aasDefect_nonneg p aas R n (strat n))]
   linarith [hstrat n, hI_le, h1, h2, hTη]
 
-private lemma uniformityDeficit_eq_zero_of_keyCard_eq_one
+/-- A strategy with key cardinality `1` at step `t` has zero secret uniformity deficit. -/
+theorem uniformityDeficit_eq_zero_of_keyCard_eq_one
     [MeasurableSpace Y] [∀ l, MeasurableSpace (X l)]
     {n : ℕ} (p : PMF (Y × (∀ l : L, X l))) (strat : AASStrategy L T Y X n)
     (aas : AdditiveAccessStructure L T) (t : Fin T) (hcard : strat.keyCard t = 1) :
@@ -273,7 +296,9 @@ private lemma uniformityDeficit_eq_zero_of_keyCard_eq_one
   rw [uniformityDeficit_def, hlog]
   linarith
 
-private lemma secrecyLeakage_eq_zero_of_keyCard_eq_one
+/-- A strategy with key cardinality `1` at step `t` has zero secrecy leakage to any coalition
+`U`. -/
+theorem secrecyLeakage_eq_zero_of_keyCard_eq_one
     [Finite Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]
     [∀ l, Finite (X l)] [∀ l, MeasurableSpace (X l)] [∀ l, MeasurableSingletonClass (X l)]
     {n : ℕ} (p : PMF (Y × (∀ l : L, X l))) (strat : AASStrategy L T Y X n)
@@ -568,7 +593,9 @@ private lemma exists_good_strategyOfEncodings_filtered [DecidableEq L]
   simp only [jointUniformDist, strategyOfEncodings_msgHistoryRV, strategyOfEncodings_secretRV,
     jointMSU_def]; rfl
 
-private lemma tendsto_secrecyLeakage_zero_of_variationalDist [DecidableEq L]
+/-- Vanishing of `n * jointUniformDist` implies vanishing of `secrecyLeakage` (Section IV-C,
+Eq. (25)). -/
+theorem tendsto_secrecyLeakage_zero_of_variationalDist [DecidableEq L]
     [Finite Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)] [∀ l, MeasurableSingletonClass (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
@@ -585,7 +612,7 @@ private lemma tendsto_secrecyLeakage_zero_of_variationalDist [DecidableEq L]
       Filter.atTop (nhds 0)) :
     Filter.Tendsto (fun n ↦ secrecyLeakage p (strat n) aas t U) Filter.atTop (nhds 0) := by
   obtain ⟨ω₀, _⟩ := p.support_nonempty
-  have _ : Nonempty (∀ l : U, X l.1) := ⟨dmsCoalitionRV U ω₀⟩
+  have hne : Nonempty (∀ l : U, X l.1) := ⟨dmsCoalitionRV U ω₀⟩
   let dReord (n : ℕ) : ℝ :=
     pmfVariationalDist
       ((dmsBlockPMF p n).map fun ω ↦
@@ -654,8 +681,9 @@ private lemma tendsto_secrecyLeakage_zero_of_variationalDist [DecidableEq L]
         (Fin ((strat n).keyCard t) ×
           ((∀ i : {i : Fin T // i ≤ t}, Fin ((strat n).msgCard i.1)) ×
             (Fin n → ∀ l : U, X l.1))) : ℝ) +
-        Real.negMulLog (dReord n) + dReord n :=
-    toReal_mutualInfoRV_le_of_pmfVariationalDist (dmsBlockPMF p n)
+        Real.negMulLog (dReord n) + dReord n := by
+    rw [secrecyLeakage_def]
+    exact toReal_mutualInfoRV_le_of_pmfVariationalDist (dmsBlockPMF p n)
       ((strat n).measurable_secretRV aas t)
       (((strat n).measurable_msgHistoryRV aas t).prodMk (measurable_dmsBlockCoalitionRV n U))
   have hmul : dReord n * Real.log (Fintype.card
@@ -665,7 +693,9 @@ private lemma tendsto_secrecyLeakage_zero_of_variationalDist [DecidableEq L]
     mul_le_mul_of_nonneg_left (hlog n) (pmfVariationalDist_nonneg _ _)
   linarith [hmi, hmul]
 
-private lemma tendsto_uniformityDeficit_zero_of_variationalDist [DecidableEq L]
+/-- Vanishing of `n * jointUniformDist` implies vanishing of `uniformityDeficit` (Section IV-C,
+line 964). -/
+theorem tendsto_uniformityDeficit_zero_of_variationalDist [DecidableEq L]
     [Finite Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
@@ -739,7 +769,8 @@ theorem isAchievableAASRateTuple_of_strict_gap
     IsAchievableAASRateTuple p aas r := by
   classical
   rcases Nat.eq_zero_or_pos T with rfl | hT_pos
-  · exact ⟨fun n ↦ trivialAASStrategy L 0 Y X n, fun t ↦ Fin.elim0 t⟩
+  · rw [isAchievableAASRateTuple_iff]
+    exact ⟨fun n ↦ trivialAASStrategy L 0 Y X n, fun t ↦ Fin.elim0 t⟩
   have hr_nonneg (t : Fin T) : 0 ≤ r t := by
     rcases hr t with h0 | ⟨_, hpos, _⟩
     · exact h0.symm.le
@@ -939,6 +970,7 @@ theorem isAchievableAASRateTuple_of_strict_gap
         (tendsto_mul_atypicalProb_zero (dmsCoalitionDealerPMF p U) hε_pos)
       simpa using hexp.add hatyp
     simpa using h1.add h2
+  rw [isAchievableAASRateTuple_iff]
   refine ⟨strat, fun t ↦ ?_⟩
   have hstep_le (n : ℕ) :
       (∑ A ∈ aas.auth t, decodingErrorProb p (strat n) aas t A) +
@@ -984,7 +1016,7 @@ theorem isAchievableAASRateTuple_of_strict_gap
         Filter.Tendsto (fun n ↦ secrecyLeakage p (strat n) aas t U) Filter.atTop (nhds 0) := by
       intro U hUt
       obtain ⟨ω₀, _⟩ := p.support_nonempty
-      have _ : Nonempty (∀ l : U, X l.1) := ⟨dmsCoalitionRV U ω₀⟩
+      have hne : Nonempty (∀ l : U, X l.1) := ⟨dmsCoalitionRV U ω₀⟩
       refine tendsto_secrecyLeakage_zero_of_variationalDist p aas strat t U
         (C₀ := ((T : ℝ) + 1) * Real.log 2)
         (C₁ := r t + f t + Real.log (Fintype.card (∀ l : U, X l.1) : ℝ))
@@ -1003,7 +1035,7 @@ theorem isAchievableAASRateTuple_of_strict_gap
                 Real.log_pow, Real.log_exp]
       have hX_pos : (0 : ℝ) < ∏ l : U, (Fintype.card (X l.1) : ℝ) :=
         Finset.prod_pos fun l _ ↦ by
-          have _ : Nonempty (X l.1) := ⟨ω₀.2 l.1⟩
+          have hne_l : Nonempty (X l.1) := ⟨ω₀.2 l.1⟩
           exact Nat.cast_pos.mpr Fintype.card_pos
       have hK_ne : (keyCard n t : ℝ) ≠ 0 := (Nat.cast_pos.mpr (cardOfExp_pos _)).ne'
       have hM_ne : (∏ i : {i : Fin T // i ≤ t}, (msgCard n i.1 : ℝ)) ≠ 0 :=
@@ -1099,7 +1131,7 @@ theorem isAchievableAASRateTuple_max_zero_achievableAASRate
     funext fun t ↦ posAchievableAASRate_eq_max_zero p aas hU t
   exact heq ▸ isAchievableAASRateTuple_posAchievableAASRate p aas
 
-/-- **Theorem 1 (`\label{Achievability Result}`)** of Miller–Chou, arXiv:2601.09640:
+/-- **Theorem 1** of Miller–Chou, arXiv:2601.09640v1:
 for any discrete memoryless source $p_{Y X_{\mathcal{L}}}$ and Additive Access Structure `aas` with
 nonempty unauthorized families $\mathbb{U}_t \ne \emptyset$ and nonnegative conditional entropy gap
 $R_t = \min_{\mathcal{U} \in \mathbb{U}_t} H(Y \mid X_{\mathcal{U}}) -
@@ -1120,8 +1152,8 @@ theorem isAchievableAASRateTuple_achievableAASRate
 
 /-- Two-participant (`Fin 2`), single-step (`T = 1`) discrete memoryless source with
 $Y \sim \mathrm{Uniform}(\mathrm{Bool})$, $X_0 = \mathrm{false}$ (constant), and $X_1 = Y$
-(exact copy of $Y$), used to refute literal un-truncated Theorem 1 (`\label{Achievability Result}`,
-lines 168–175 of Miller–Chou, arXiv:2601.09640) when
+(exact copy of $Y$), used to refute literal un-truncated Theorem 1 (lines 168–175 of
+Miller–Chou, arXiv:2601.09640v1) when
 $\min_{\mathcal{U} \in \mathbb{U}_t} H(Y \mid X_{\mathcal{U}}) <
 \max_{\mathcal{A} \in \mathbb{A}_t} H(Y \mid X_{\mathcal{A}})$. -/
 def counterexampleNegativeGapDMS : PMF (Bool × (∀ _ : Fin 2, Bool)) :=
@@ -1174,7 +1206,8 @@ private lemma dmsCondEntropy_counterexampleNegativeGapDMS_of_one_notMem
       ((PMF.uniformFintype Bool).toMeasure.map (fun y ↦ (y, (fun _ : S ↦ false)))) := by
     rw [counterexampleNegativeGapDMS, ← PMF.toMeasure_map f (PMF.uniformFintype Bool) hf_meas,
       Measure.map_map Measurable.of_discrete Measurable.of_discrete]
-    exact Measure.map_congr (Filter.Eventually.of_forall fun y ↦ Prod.ext rfl (hcoal y))
+    exact Measure.map_congr (Filter.Eventually.of_forall fun y ↦
+      Prod.ext (dmsDealerRV_apply _) (hcoal y))
   rw [condEntropyRVReal_def, hmap_eq]
   have hconst := condEntropyRVReal_const_right (U := id) (P := (PMF.uniformFintype Bool).toMeasure)
     (fun _ : S ↦ false) measurable_id.aemeasurable
@@ -1218,7 +1251,8 @@ theorem achievableAASRate_counterexampleNegativeGap :
   have hmax : maxAuthCondEntropy counterexampleNegativeGapDMS counterexampleNegativeGapAAS 0 =
       Real.log 2 := by
     refine le_antisymm ?_ ?_
-    · refine Finset.sup'_le _ _ fun A hA ↦ ?_
+    · rw [maxAuthCondEntropy_def]
+      refine Finset.sup'_le _ _ fun A hA ↦ ?_
       change A ∈ ({ {(0 : Fin 2)}, {(0 : Fin 2), 1} } : Finset (Finset (Fin 2))) at hA
       simp only [Finset.mem_insert, Finset.mem_singleton] at hA
       rcases hA with rfl | rfl

@@ -63,18 +63,19 @@ Stochastic setup and core stopping-time lemmas from Section 3.3 and Appendix A.2
 ## Source correspondence
 
 From `main.tex` (`arXiv:2602.18946v1`):
-* `\label{eq:filtration}`: `shiftedFiltration`, `shiftedFiltration_zero`,
+* Eq. (14) (`main.tex:474-476`): `shiftedFiltration`, `shiftedFiltration_zero`,
   `shiftedFiltration_apply_le`, `indep_idx_shiftedFiltration`.
-* `\label{lem:uniform-stop}`: `prob_idx_inter_eq_of_lt_stop`, `condExp_idx_inter_pre_stop`.
-* `\label{lem:oneovern}`: `largeLossIndex`, `largeLossIndex_spec`, `measurable_largeLossIndex`,
-  `condExp_largeLoss_indicator_ge`, `condExp_min_sampleLoss_div_ge`.
-* `\label{lem:telescoping}`: `telescoping_drift_bound`, `telescoping_stoppingTime_ae_lt_top`,
-  `telescoping_stoppingTime_integrable`, `telescoping_stoppingTime_integral_le`,
-  `markov_stoppingTime_tail`, `markov_stoppingTime_lt_tail`, `markov_stoppingTime_lt_real`.
+* Lemma A.5 (`main.tex:1419-1425`): `prob_idx_inter_eq_of_lt_stop`, `condExp_idx_inter_pre_stop`.
+* Lemma A.6 (`main.tex:1449-1456`): `largeLossIndex`, `largeLossIndex_spec`,
+  `measurable_largeLossIndex`, `condExp_largeLoss_indicator_ge`, `condExp_min_sampleLoss_div_ge`.
+* Lemma A.7 (`main.tex:1485-1496`): `telescoping_drift_bound`,
+  `telescoping_stoppingTime_ae_lt_top`, `telescoping_stoppingTime_integrable`,
+  `telescoping_stoppingTime_integral_le`, `markov_stoppingTime_tail`, `markov_stoppingTime_lt_tail`,
+  `markov_stoppingTime_lt_real`.
 
 ## Formalization Notes
 
-None.
+* Explicit domain guard `0 < n` makes explicit the paper's implicit `n \ge 1` dataset convention.
 -/
 
 public section
@@ -90,6 +91,7 @@ namespace Papers.arxiv_2602_18946
 
 /-- Shifted canonical filtration `\mathcal{F}_t = \sigma(i_0, \dots, i_{t-1})` with
 `\mathcal{F}_0 = \bot`. -/
+@[nolint defsWithUnderscore]
 def shiftedFiltration {Ω : Type*} {mΩ : MeasurableSpace Ω} {n : ℕ}
     (idx : ℕ → Ω → Fin n) (hidx : ∀ t, Measurable (idx t)) : Filtration ℕ mΩ where
   seq t := ⨆ (k : ℕ) (_ : k < t), MeasurableSpace.comap (idx k) inferInstance
@@ -283,6 +285,7 @@ theorem condExp_idx_inter_pre_stop {Ω : Type*} {mΩ : MeasurableSpace Ω} {n : 
 
 /-- Chooses the least index `j : Fin n` with `ε ≤ sampleLoss (x j) (y j) w`, or `⟨0, hn⟩`
 if no such index exists. -/
+@[nolint defsWithUnderscore]
 def largeLossIndex {n d : ℕ} (hn : 0 < n) (x : Fin n → EuclideanSpace ℝ (Fin d))
     (y : Fin n → ℝ) (ε : ℝ) (w : EuclideanSpace ℝ (Fin d)) : Fin n := by
   classical

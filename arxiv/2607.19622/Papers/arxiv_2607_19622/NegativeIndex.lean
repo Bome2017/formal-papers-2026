@@ -53,7 +53,7 @@ locally uniform scaled asymptotic limit as $n \to \infty$.
 
 ## Source correspondence
 
-* Section 6.2 (`main.tex` lines 857–931, Theorem 3 `\label{theo_rr_theta}`):
+* Section 6.2 (`main.tex` lines 857–931, Theorem 3):
   `formalDeformedHomogeneous_neg_succ_eq_sum_partialTheta`,
   `deformedHomogeneous_neg_succ_eq_sum_partialTheta`,
   `deformedHomogeneous_neg_succ_eq_sum_partialTheta_of_lt`,
@@ -77,7 +77,7 @@ locally uniform scaled asymptotic limit as $n \to \infty$.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped PowerSeries
 
@@ -756,7 +756,7 @@ noncomputable def asymptoticThetaTerm (x y u : ℂ) (q : ℝ) (i : ℕ) : ℂ :=
 theorem asymptoticThetaTerm_def (x y u : ℂ) (q : ℝ) (i : ℕ) :
     asymptoticThetaTerm x y u q i =
       (-1 : ℂ) ^ i * ((q : ℂ) ^ ((i + 1).choose 2) / TauCeti.qPochhammer (q : ℂ) (q : ℂ) i) *
-        partialTheta (-((q : ℂ) ^ ((i : ℤ) - 1) * (y / x))) (u / (q : ℂ)) := rfl
+        partialTheta (-((q : ℂ) ^ ((i : ℤ) - 1) * (y / x))) (u / (q : ℂ)) := by rfl
 
 private lemma norm_ofReal_qPochhammer (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q < 1) (m : ℕ) :
     ‖TauCeti.qPochhammer (q : ℂ) (q : ℂ) m‖ = TauCeti.qPochhammer q q m := by

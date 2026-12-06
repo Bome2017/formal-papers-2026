@@ -38,42 +38,42 @@ Three nested linear (and corresponding affine semidirect product) stabilizer gro
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.22218».diagLinearEquiv`: diagonal linear equivalence scaling `d.u` by `α`
+* `Papers.arxiv_2603_22218.diagLinearEquiv`: diagonal linear equivalence scaling `d.u` by `α`
   and `d.v` by `β`.
-* `Papers.«arxiv-2603.22218».PreservesAffineAngleOnlyLinear`,
-  `Papers.«arxiv-2603.22218».preservesAffineAngleOnlyLinear_iff_exists_smul`: un-smuggled
+* `Papers.arxiv_2603_22218.PreservesAffineAngleOnlyLinear`,
+  `Papers.arxiv_2603_22218.preservesAffineAngleOnlyLinear_iff_exists_smul`: un-smuggled
   characterization of linear automorphisms preserving the regular domain, `SameComponent`, and
   `(u, v)`-affine angles as diagonal scalings `u ↦ α • u`, `v ↦ β • v` with `α ≠ 0, β ≠ 0`.
-* `Papers.«arxiv-2603.22218».PreservesAffineAngleLinear`,
-  `Papers.«arxiv-2603.22218».preservesAffineAngleLinear_iff_exists_smul`: characterization of
+* `Papers.arxiv_2603_22218.PreservesAffineAngleLinear`,
+  `Papers.arxiv_2603_22218.preservesAffineAngleLinear_iff_exists_smul`: characterization of
   component-fixing linear angle automorphisms as diagonal scalings with `α * β > 0`
-  (`affine-angles-acr.tex:919-993`).
-* `Papers.«arxiv-2603.22218».fullLinearAngleStabilizer`,
-  `Papers.«arxiv-2603.22218».linearAngleStabilizer`,
-  `Papers.«arxiv-2603.22218».rayStabilizer`,
-  `Papers.«arxiv-2603.22218».fullAffineAngleStabilizer`,
-  `Papers.«arxiv-2603.22218».affineAngleStabilizer`,
-  `Papers.«arxiv-2603.22218».affineRayStabilizer`,
-  `Papers.«arxiv-2603.22218».unitsPairsMulEquivFullLinearStabilizer`,
-  `Papers.«arxiv-2603.22218».fullAffineAngleStabilizerMulEquivUnitsSemidirect`,
-  `Papers.«arxiv-2603.22218».affineAngleStabilizerMulEquivSameSignSemidirect`,
-  `Papers.«arxiv-2603.22218».affineRayStabilizerMulEquivPosSemidirect`:
+  (`affine-angles-acr.tex:919-993`, Proposition 4).
+* `Papers.arxiv_2603_22218.fullLinearAngleStabilizer`,
+  `Papers.arxiv_2603_22218.linearAngleStabilizer`,
+  `Papers.arxiv_2603_22218.rayStabilizer`,
+  `Papers.arxiv_2603_22218.fullAffineAngleStabilizer`,
+  `Papers.arxiv_2603_22218.affineAngleStabilizer`,
+  `Papers.arxiv_2603_22218.affineRayStabilizer`,
+  `Papers.arxiv_2603_22218.unitsPairsMulEquivFullLinearStabilizer`,
+  `Papers.arxiv_2603_22218.fullAffineAngleStabilizerMulEquivUnitsSemidirect`,
+  `Papers.arxiv_2603_22218.affineAngleStabilizerMulEquivSameSignSemidirect`,
+  `Papers.arxiv_2603_22218.affineRayStabilizerMulEquivPosSemidirect`:
   the three nested linear and affine stabilizer groups and their canonical group isomorphisms
-  (`affine-angles-acr.tex:996-1017`).
-* `Papers.«arxiv-2603.22218».erratum_reflection_preserves_angle_example`: explicit reflection
+  (`affine-angles-acr.tex:996-1017`, Proposition 5).
+* `Papers.arxiv_2603_22218.erratum_reflection_preserves_angle_example`: explicit reflection
   `diag(1, -1)` preserving `(u, v)`-affine angles while swapping connected components.
-* `Papers.«arxiv-2603.22218».transformationGroups_nonvacuity`: unconditional non-vacuity witness
+* `Papers.arxiv_2603_22218.transformationGroups_nonvacuity`: unconditional non-vacuity witness
   for all three affine stabilizer groups.
 
 ## Source correspondence
 
 Citing `affine-angles-acr.tex` (`arXiv:2603.22218v1`):
 
-* Determination of the linear part (`affine-angles-acr.tex:919-993`):
+* Proposition 4 (Determination of the linear part, `affine-angles-acr.tex:919-993`):
   `PreservesAffineAngleOnlyLinear`, `preservesAffineAngleOnlyLinear_iff_exists_smul`,
   `PreservesAffineAngleLinear`, `preservesAffineAngleLinear_iff_exists_smul`,
   `erratum_reflection_preserves_angle_example`.
-* Invariant transformation group (`affine-angles-acr.tex:996-1017`):
+* Proposition 5 (Invariant transformation group, `affine-angles-acr.tex:996-1017`):
   `PreservesAffineAngleOnly`, `PreservesAffineAngle`, `fullLinearAngleStabilizer`,
   `linearAngleStabilizer`, `rayStabilizer`, `fullAffineAngleStabilizer`,
   `affineAngleStabilizer`, `affineRayStabilizer`, `unitsPairsMulEquivFullLinearStabilizer`,
@@ -84,9 +84,8 @@ Citing `affine-angles-acr.tex` (`arXiv:2603.22218v1`):
 
 ## Formalization notes
 
-See `Papers/arxiv-2603.22218/README.md` (`## Formalization Notes`, Section 4: reflections
-`α * β < 0` in the full angle-preserving stabilizer and central inversion `-I` in the
-component-fixing stabilizer).
+See `README.md` (`## Formalization Notes`, item 3: reflections `α * β < 0` in the full
+angle-preserving stabilizer and central inversion `-I` in the component-fixing stabilizer).
 -/
 
 public section
@@ -605,7 +604,8 @@ def fullLinearAngleStabilizer (d : RefDirections) : Subgroup (Plane ≃ₗ[ℝ] 
 
 /-- Membership characterization for `fullLinearAngleStabilizer`. -/
 @[simp] theorem mem_fullLinearAngleStabilizer_iff (d : RefDirections) (e : Plane ≃ₗ[ℝ] Plane) :
-    e ∈ fullLinearAngleStabilizer d ↔ PreservesAffineAngleOnlyLinear d e := Iff.rfl
+    e ∈ fullLinearAngleStabilizer d ↔ PreservesAffineAngleOnlyLinear d e := by
+  have _ := d.u; exact Iff.rfl
 
 /-- Component-fixing (orientation-preserving) subgroup of linear automorphisms preserving the
 `(u, v)`-affine angle (`≅ SameSignPairs`, with `α * β > 0`). -/
@@ -629,7 +629,8 @@ def linearAngleStabilizer (d : RefDirections) : Subgroup (Plane ≃ₗ[ℝ] Plan
 
 /-- Membership characterization for `linearAngleStabilizer`. -/
 @[simp] theorem mem_linearAngleStabilizer_iff (d : RefDirections) (e : Plane ≃ₗ[ℝ] Plane) :
-    e ∈ linearAngleStabilizer d ↔ PreservesAffineAngleLinear d e := Iff.rfl
+    e ∈ linearAngleStabilizer d ↔ PreservesAffineAngleLinear d e := by
+  have _ := d.u; exact Iff.rfl
 
 /-- Identity component `G_{u,v} ≅ (ℝ_{>0})²` of the linear angle stabilizer, consisting of linear
 transformations preserving the positive rays `ℝ_{>0} u` and `ℝ_{>0} v`. -/
@@ -648,7 +649,8 @@ def rayStabilizer (d : RefDirections) : Subgroup (Plane ≃ₗ[ℝ] Plane) where
 
 /-- Membership characterization for `rayStabilizer`. -/
 @[simp] theorem mem_rayStabilizer_iff (d : RefDirections) (e : Plane ≃ₗ[ℝ] Plane) :
-    e ∈ rayStabilizer d ↔ ∃ α β : ℝ, 0 < α ∧ 0 < β ∧ e d.u = α • d.u ∧ e d.v = β • d.v := Iff.rfl
+    e ∈ rayStabilizer d ↔ ∃ α β : ℝ, 0 < α ∧ 0 < β ∧ e d.u = α • d.u ∧ e d.v = β • d.v := by
+  have _ := d.u; exact Iff.rfl
 
 /-- The ray-preserving subgroup lies inside the component-fixing linear angle stabilizer. -/
 theorem rayStabilizer_le_linearAngleStabilizer (d : RefDirections) :
@@ -672,7 +674,8 @@ def fullAffineAngleStabilizer (d : RefDirections) : Subgroup (Plane ≃ᵃ[ℝ] 
 
 /-- Membership characterization for `fullAffineAngleStabilizer`. -/
 @[simp] theorem mem_fullAffineAngleStabilizer_iff (d : RefDirections) (T : Plane ≃ᵃ[ℝ] Plane) :
-    T ∈ fullAffineAngleStabilizer d ↔ PreservesAffineAngleOnly d T := Iff.rfl
+    T ∈ fullAffineAngleStabilizer d ↔ PreservesAffineAngleOnly d T := by
+  have _ := d.u; exact Iff.rfl
 
 /-- Component-fixing (orientation-preserving) affine transformation subgroup preserving
 `(u, v)`-affine angles and connected components (`≅ ℝ² ⋊ SameSignPairs`). -/
@@ -684,7 +687,8 @@ def affineAngleStabilizer (d : RefDirections) : Subgroup (Plane ≃ᵃ[ℝ] Plan
 
 /-- Membership characterization for `affineAngleStabilizer`. -/
 @[simp] theorem mem_affineAngleStabilizer_iff (d : RefDirections) (T : Plane ≃ᵃ[ℝ] Plane) :
-    T ∈ affineAngleStabilizer d ↔ PreservesAffineAngle d T := Iff.rfl
+    T ∈ affineAngleStabilizer d ↔ PreservesAffineAngle d T := by
+  have _ := d.u; exact Iff.rfl
 
 /-- Identity-component affine transformation subgroup `ℝ² ⋊ (ℝ_{>0})²` preserving the positive
 reference ray directions `ℝ_{>0} u` and `ℝ_{>0} v`. -/
@@ -696,7 +700,8 @@ def affineRayStabilizer (d : RefDirections) : Subgroup (Plane ≃ᵃ[ℝ] Plane)
 
 /-- Membership characterization for `affineRayStabilizer`. -/
 @[simp] theorem mem_affineRayStabilizer_iff (d : RefDirections) (T : Plane ≃ᵃ[ℝ] Plane) :
-    T ∈ affineRayStabilizer d ↔ T.linear ∈ rayStabilizer d := Iff.rfl
+    T ∈ affineRayStabilizer d ↔ T.linear ∈ rayStabilizer d := by
+  have _ := d.u; exact Iff.rfl
 
 /-- The affine ray stabilizer lies inside the component-fixing affine angle stabilizer. -/
 theorem affineRayStabilizer_le_affineAngleStabilizer (d : RefDirections) :

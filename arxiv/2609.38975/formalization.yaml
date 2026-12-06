@@ -12,6 +12,7 @@ project:
 sources:
   - title: "Proof Theory for Non-Contingency Logic"
     authors:
+      - "Borja Sierra Miranda"
       - "Yunsong Wang"
       - "Lukas Zenger"
     id: "https://arxiv.org/abs/2609.38975"
@@ -45,9 +46,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

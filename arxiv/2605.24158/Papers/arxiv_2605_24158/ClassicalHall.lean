@@ -96,7 +96,8 @@ open MeasureTheory Real
 open scoped RealInnerProductSpace
 
 /-- Cross product $\mathbf{a} \times \mathbf{b}$ on three-dimensional Euclidean space `Euclid3`. -/
-@[expose] noncomputable def vecCross3 (a b : Euclid3) : Euclid3 :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def vecCross3 (a b : Euclid3) : Euclid3 :=
   WithLp.toLp 2 (crossProduct a.ofLp b.ofLp)
 
 /-- Unfolding lemma for `vecCross3`. -/
@@ -138,7 +139,8 @@ lemma inner_right_vecCross3 (a b : Euclid3) :
 
 /-- Thermal Hall action field $\mathbf{E} = \mathbf{B} \times \mathbf{J}_q$ exerted by a magnetic
 induction $\mathbf{B}$ on a thermal current density $\mathbf{J}_q$ (Eq. (1)). -/
-@[expose] noncomputable def thermalHallAction (B Jq : Euclid3) : Euclid3 :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def thermalHallAction (B Jq : Euclid3) : Euclid3 :=
   vecCross3 B Jq
 
 /-- Unfolding lemma for `thermalHallAction`. -/
@@ -159,7 +161,8 @@ lemma thermalHallAction_orthogonal_heatFlux (B Jq : Euclid3) :
 
 /-- Deflection rate $\varepsilon (\mathbf{B} \times \mathbf{J}_q)$ of the transverse thermal
 current in a magnetic field $\mathbf{B}$ with coupling parameter $\varepsilon$ (Eq. (3)). -/
-@[expose] noncomputable def thermalHallDeflectionRate (ε : ℝ) (B Jq : Euclid3) : Euclid3 :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def thermalHallDeflectionRate (ε : ℝ) (B Jq : Euclid3) : Euclid3 :=
   ε • thermalHallAction B Jq
 
 /-- Unfolding lemma for `thermalHallDeflectionRate`. -/
@@ -209,7 +212,8 @@ theorem thermalHallDeflectionRate_axis_aligned (ε B₀ J₀ : ℝ) :
 
 /-- Fourier's law $\mathbf{J}_q(x) = \kappa \nabla T(x)$ expressing steady-state heat flux in
 terms of thermal conductivity $\kappa$ and temperature gradient $\nabla T$ (Eq. (4)). -/
-@[expose] noncomputable def fourierHeatFlux (κ : ℝ) (T : Euclid3 → ℝ) (x : Euclid3) : Euclid3 :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def fourierHeatFlux (κ : ℝ) (T : Euclid3 → ℝ) (x : Euclid3) : Euclid3 :=
   κ • gradReal T x
 
 /-- Unfolding lemma for `fourierHeatFlux`. -/
@@ -385,7 +389,8 @@ theorem divReal_deflectedCurrent_eq_zero (ε κ : ℝ) (B₀ : Euclid3) {T : Euc
 
 /-- Transverse entropy current $\mathbf{J}'_{s\perp} = T^{-1} \mathbf{J}'_\perp$ associated with
 a deflected thermal current $\mathbf{J}'_\perp$ at temperature $T$ (Eq. (14)). -/
-@[expose] noncomputable def transverseEntropyCurrent (T : ℝ) (J'perp : Euclid3) : Euclid3 :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def transverseEntropyCurrent (T : ℝ) (J'perp : Euclid3) : Euclid3 :=
   T⁻¹ • J'perp
 
 /-- Unfolding lemma for `transverseEntropyCurrent`. -/
@@ -476,7 +481,8 @@ theorem larmorPrecession_inner_magneticField_const {ε : ℝ} {B₀ : Euclid3} {
 /-- Closed circular thermal vortex trajectory $\mathbf{J}'_\perp(t) =
 (-J_0 \sin(\varepsilon B_0 t), J_0 \cos(\varepsilon B_0 t), 0)$ rotating in the $(x,y)$-plane at
 Larmor frequency $\omega = \varepsilon B_0$ (Fig. 3). -/
-@[expose] noncomputable def circularVortexCurrent (J₀ B₀ ε t : ℝ) : Euclid3 :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def circularVortexCurrent (J₀ B₀ ε t : ℝ) : Euclid3 :=
   WithLp.toLp 2 ![-J₀ * sin (ε * B₀ * t), J₀ * cos (ε * B₀ * t), 0]
 
 /-- Constant Euclidean norm $\| \mathbf{J}'_\perp(t) \| = |J_0|$ along the circular thermal

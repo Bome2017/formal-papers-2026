@@ -48,7 +48,7 @@ $1/2$-Hölder and spatial Lipschitz regularity, and joint continuity on $[0, T] 
 ## Source correspondence
 
 * `arXiv:2605.04688`, `main.tex`:
-  - Section 3.2 (Lemma `\label{lem:adjoint_wp}`, lines 526--551): `velThirdOrder`, `adjointP`,
+  - Section 3.2 (Lemma 3.7 (`lem:adjoint_wp`), lines 526--551): `velThirdOrder`, `adjointP`,
     `adjointQ`,
     `continuousOn_adjointPair`, `adjoint_wellPosed`.
 
@@ -113,6 +113,7 @@ private noncomputable def flipOp :
 
 /-- Third-order spatial directional operator $w \mapsto J\nabla_x^3 \psi(x)[w, a]$, defined as the
 spatial Fréchet derivative of `velJacobian h v` at $x$ in direction $w$ evaluated at $a$. -/
+@[nolint defsWithUnderscore]
 noncomputable def velThirdOrder {N : ℕ} (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ)
     (v : EuclideanSpace ℝ (Fin N)) (x a : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
@@ -483,6 +484,7 @@ theorem isCaratheodoryLipschitzOn_adjointQ {Ω W : Set (EuclideanSpace ℝ (Fin 
 /-- Tangent adjoint $q(t, s)$ solving $-\partial_t q(t, s) = J\nabla_x^2 \psi(t, X(t, s))^\top
 q(t, s)$ with terminal condition $q(T, s) = -\nabla\ell_\varepsilon(a(T, s))$ (`eq:adjoint_q`,
 `eq:adjoint_tc`). -/
+@[nolint defsWithUnderscore]
 noncomputable def adjointQ {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ} {T : ℝ}
     {h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h) (hT : 0 ≤ T)
@@ -577,6 +579,7 @@ theorem isCaratheodoryLipschitzOn_adjointP {Ω W : Set (EuclideanSpace ℝ (Fin 
 /-- Position adjoint $p(t, s)$ solving $-\partial_t p(t, s) = J\nabla_x^2 \psi(t, X(t, s))^\top
 p(t, s) + (J\nabla_x^3 \psi(t, X(t, s))[\cdot, a(t, s)])^\top q(t, s)$ with terminal condition
 $p(T, s) = 0$ (`eq:adjoint_p`, `eq:adjoint_tc`). -/
+@[nolint defsWithUnderscore]
 noncomputable def adjointP {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ} {T : ℝ}
     {h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h) (hT : 0 ≤ T)
@@ -780,6 +783,7 @@ section AdjointRegularityAndWellPosedness
 
 /-- Uniform $u$-dependent bound on the tangent adjoint $q(t, s)$:
 $M_q(u) = \exp\bigl(\sqrt{N}\,B^{(2)}\int_0^T |u(\tau)|\,d\tau\bigr)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def adjointQBoundU (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ} {T : ℝ}
     (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ) (u : ControlSpace N T) : ℝ :=
   Real.exp (Real.sqrt N * basisConst Ω h 2 * ∫ τ in (0 : ℝ)..T, ‖u τ‖)
@@ -792,6 +796,7 @@ lemma adjointQBoundU_def (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ} {T : 
   rw [adjointQBoundU]
 
 /-- Uniform $u$-dependent bound on the position adjoint $p(t, s)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def adjointPBoundU (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ} {T : ℝ}
     (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ) (γ₀ : ℝ → EuclideanSpace ℝ (Fin 2))
     (u : ControlSpace N T) : ℝ :=

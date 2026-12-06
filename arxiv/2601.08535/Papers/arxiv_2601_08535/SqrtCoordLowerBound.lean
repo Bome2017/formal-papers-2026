@@ -16,8 +16,8 @@ public import Papers.arxiv_2601_08535.AssouadUniformBound
 /-!
 # Section III-A & Section VI-D: Square-Root-Coordinate Minimax Lower Bound
 
-This module formalizes the second half of Section VI-D (`\label{eqn:final_lb}`, lines 519–544)
-and Theorem III.4 (`\label{thm:gen_lower_bound}`, eq. (17), lines 185–191) of Haricharan
+This module formalizes the second half of Section VI-D (lines 519–544)
+and Theorem III.4 (eq. (17), lines 185–191) of Haricharan
 Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Side Information"*
 (`arXiv:2601.08535v1`), on canonical `PaperLib` and `Mathlib` carriers
 (`EuclideanSpace ℝ (Fin d)`, `Convex.probSimplex`, `Convex.probSimplexInt`,
@@ -40,20 +40,19 @@ and `minimaxL2Risk`) under standard Lean axioms (`propext`, `Classical.choice`, 
   `Papers.arxiv_2601_08535.sq_min_of_nonneg`,
   `Papers.arxiv_2601_08535.minimaxL2Risk_ge_gen_lower_bound`,
   `Papers.arxiv_2601_08535.minimaxL2Risk_open_ge_gen_lower_bound`: literal verbatim Theorem III.4
-  (`\label{thm:gen_lower_bound}`, eq. (17)) on closed and open local simplex balls.
+  (eq. (17)) on closed and open local simplex balls.
 * `Papers.arxiv_2601_08535.exists_counterexample_section_vid_tv_and_lecam_step`,
   `Papers.arxiv_2601_08535.exists_intendedDomain_localModel_witness`: Section VI-D counterexample
   to the intermediate TV/Le Cam proof steps and intended-domain joint non-vacuity witness.
 
 ## Source correspondence
 
-* `main.tex`: Theorem III.4 (`\label{thm:gen_lower_bound}`,
-  eq. (17), lines 185–191) and Section VI-D (lines 519–544).
+* `main.tex`: Theorem III.4 (eq. (17), lines 185–191) and Section VI-D (lines 519–544).
 
 ## Formalization notes
 
 * **Section VI-D intermediate steps (lines 526, 534–536, 541) vs. Theorem III.4
-  (`\label{thm:gen_lower_bound}`, eq. (17), line 187)**:
+  (eq. (17), line 187)**:
   Theorem III.4 itself holds **verbatim** with $\min(\Delta^2 / 12, 1 / (4 n))$, proved cleanly via
   the sharp Cauchy–Schwarz / Hellinger-affinity two-point lower bound
   (`minimaxL2Risk_ge_two_point_hellinger_sq`) at $\tau = \min(\Delta/\sqrt{12}, 1/(2\sqrt{n}))$.
@@ -70,7 +69,7 @@ and `minimaxL2Risk`) under standard Lean axioms (`propext`, `Classical.choice`, 
   Theorem III.4 verbatim.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open Convex ProbabilityTheory MeasureTheory
@@ -296,7 +295,7 @@ lemma sq_min_of_nonneg {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
   · rw [min_eq_left h, min_eq_left (pow_le_pow_left₀ ha h 2)]
   · rw [min_eq_right h, min_eq_right (pow_le_pow_left₀ hb h 2)]
 
-/-- Literal Theorem III.4 (`\label{thm:gen_lower_bound}`, eq. (17)) on the closed local ball around
+/-- Literal Theorem III.4 (eq. (17)) on the closed local ball around
 `π₀`: for `d ≥ 2`, `n > 0`, `π₀ ∈ probSimplex (Fin d)`, and `0 ≤ Δ ≤ 1`,
 `((1 - ‖π₀‖ ^ 2) / (d - 1)) * min (Δ ^ 2 / 12) (1 / (4 * n)) ≤ minimaxL2Risk`. -/
 theorem minimaxL2Risk_ge_gen_lower_bound {d n : ℕ} (hd : 2 ≤ d) (hn : 0 < n)
@@ -399,7 +398,7 @@ theorem minimaxL2Risk_ge_gen_lower_bound {d n : ℕ} (hd : 2 ≤ d) (hn : 0 < n)
   rw [← hu_eq]
   exact hprod_ge.trans htwo
 
-/-- Literal Theorem III.4 (`\label{thm:gen_lower_bound}`, eq. (17)) on the open-simplex local ball
+/-- Literal Theorem III.4 (eq. (17)) on the open-simplex local ball
 around `π₀`: for `d ≥ 2`, `n > 0`, `π₀ ∈ probSimplex (Fin d)`, and `0 ≤ Δ ≤ 1`,
 `((1 - ‖π₀‖ ^ 2) / (d - 1)) * min (Δ ^ 2 / 12) (1 / (4 * n)) ≤ minimaxL2Risk`. -/
 theorem minimaxL2Risk_open_ge_gen_lower_bound {d n : ℕ} (hd : 2 ≤ d) (hn : 0 < n)
@@ -464,26 +463,34 @@ theorem exists_counterexample_section_vid_tv_and_lecam_step :
   have hπ₀_0 : π₀ 0 = 1 / 2 := by simp [π₀, one_div]
   have hπ₀_1 : π₀ 1 = 1 / 2 := by simp [π₀, one_div]
   have hg0 : g 0 = -√(1 / 2) := by
-    dsimp [g]; rw [hπ₀_0, hπ₀_1]
+    dsimp [g]; rw [householderOrthBasis_apply]
+    change (if (0 : Fin 2) = 1 then 1 else 0) -
+        √(π₀ 1) / (1 + √(π₀ 0)) * (√(π₀ 0) + if (0 : Fin 2) = 0 then 1 else 0) = -√(1 / 2)
+    rw [hπ₀_0, hπ₀_1]
     have hpos : 0 < 1 + √(1 / 2 : ℝ) := by positivity
+    simp only [Fin.reduceEq, ite_false, ite_true]
     field_simp [hpos.ne']; nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 1 / 2)]
   have hg1 : g 1 = √(1 / 2) := by
-    dsimp [g]; rw [hπ₀_0, hπ₀_1]
+    dsimp [g]; rw [householderOrthBasis_apply]
+    change (if (1 : Fin 2) = 1 then 1 else 0) -
+        √(π₀ 1) / (1 + √(π₀ 0)) * (√(π₀ 1) + if (1 : Fin 2) = 0 then 1 else 0) = √(1 / 2)
+    rw [hπ₀_0, hπ₀_1]
     have hpos : 0 < 1 + √(1 / 2 : ℝ) := by positivity
+    simp only [Fin.reduceEq, ite_true, ite_false]
     field_simp [hpos.ne']; nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 1 / 2)]
   have hτ_pos : 0 < τ := by rw [hτ_eq]; positivity
   have hhalf : √(1 / 2 : ℝ) ^ 2 = 1 / 2 := Real.sq_sqrt (by norm_num)
   have hp0 : p 0 = 1 / 2 - (12 / 13) * τ := by
-    change (√(π₀ 0) + τ * g 0) ^ 2 / (1 + τ ^ 2) = _; rw [hπ₀_0, hg0, hτ_sq]
+    dsimp [p]; rw [sqCoordPerturb_apply, hπ₀_0, hg0, hτ_sq]
     linear_combination ((1 - τ) ^ 2 / (1 + 1 / 12)) * hhalf + (6 / 13 : ℝ) * hτ_sq
   have hq0 : q 0 = 1 / 2 + (12 / 13) * τ := by
-    change (√(π₀ 0) + τ * (-g) 0) ^ 2 / (1 + τ ^ 2) = _; rw [PiLp.neg_apply, hπ₀_0, hg0, hτ_sq]
+    dsimp [q]; rw [sqCoordPerturb_apply, PiLp.neg_apply, hπ₀_0, hg0, hτ_sq]
     linear_combination ((1 + τ) ^ 2 / (1 + 1 / 12)) * hhalf + (6 / 13 : ℝ) * hτ_sq
   have hp1 : p 1 = 1 / 2 + (12 / 13) * τ := by
-    change (√(π₀ 1) + τ * g 1) ^ 2 / (1 + τ ^ 2) = _; rw [hπ₀_1, hg1, hτ_sq]
+    dsimp [p]; rw [sqCoordPerturb_apply, hπ₀_1, hg1, hτ_sq]
     linear_combination ((1 + τ) ^ 2 / (1 + 1 / 12)) * hhalf + (6 / 13 : ℝ) * hτ_sq
   have hq1 : q 1 = 1 / 2 - (12 / 13) * τ := by
-    change (√(π₀ 1) + τ * (-g) 1) ^ 2 / (1 + τ ^ 2) = _; rw [PiLp.neg_apply, hπ₀_1, hg1, hτ_sq]
+    dsimp [q]; rw [sqCoordPerturb_apply, PiLp.neg_apply, hπ₀_1, hg1, hτ_sq]
     linear_combination ((1 - τ) ^ 2 / (1 + 1 / 12)) * hhalf + (6 / 13 : ℝ) * hτ_sq
   have hle1 : 1 / 2 - (12 / 13) * τ ≤ 1 / 2 + (12 / 13) * τ := by linarith
   have hmin1 : (∑ x : Fin 1 → Fin 2, min (sampleProb p x) (sampleProb q x)) =

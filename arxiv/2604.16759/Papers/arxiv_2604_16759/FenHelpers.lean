@@ -420,7 +420,7 @@ theorem equiv_XX_emptyBoard {n : ℕ} (hn : 1 ≤ n) :
     (treblecrossGame ([true, true] ++ emptyBoard n)).Equiv
       (treblecrossGame (emptyBoard (n - 1))) := by
   rw [emptyBoard_pred_cons hn]
-  exact (relabelling_XX1_append (emptyBoard (n - 1))).equiv
+  exact (relabellingXX1Append (emptyBoard (n - 1))).equiv
 
 /-- `[n X X] ≃ [n - 1]` for `1 ≤ n`. -/
 theorem equiv_emptyBoard_XX {n : ℕ} (hn : 1 ≤ n) :
@@ -445,20 +445,20 @@ theorem equiv_append_XX_append {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
     · exact isValidBoard_emptyBoard (a - 1) h
     · exact isValidBoard_emptyBoard (b - 1) h
   rw [hlist]
-  exact (relabelling_append_1XX1_append hv).equiv
+  exact (relabellingAppend1XX1Append hv).equiv
 
 /-- `[X 1 X n] ≃ [X n]`. -/
 theorem equiv_X1X_emptyBoard (n : ℕ) :
     (treblecrossGame ([true, false, true] ++ emptyBoard n)).Equiv
       (treblecrossGame (singleX 0 n)) :=
-  (relabelling_X1X_append (emptyBoard n)).equiv
+  (relabellingX1XAppend (emptyBoard n)).equiv
 
 /-- `[n X 1 X] ≃ [n X]`. -/
 theorem equiv_emptyBoard_X1X (n : ℕ) :
     (treblecrossGame (emptyBoard n ++ [true, false, true])).Equiv
       (treblecrossGame (singleX n 0)) := by
   rw [singleX_zero_right]
-  exact (relabelling_append_X1X (emptyBoard n)).equiv
+  exact (relabellingAppendX1X (emptyBoard n)).equiv
 
 /-- `[a X 1 X b] ≃ [a X] + [X b]`. -/
 theorem equiv_singleX_X1X_append (a b : ℕ) :
@@ -467,7 +467,7 @@ theorem equiv_singleX_X1X_append (a b : ℕ) :
   have hv : IsValidBoard (emptyBoard a ++ [true, false, true] ++ emptyBoard b) := by
     simpa [betweenX, emptyBoard_one, List.append_assoc] using isValidBoard_betweenX a 1 b
   simpa [singleX_zero_left, singleX_zero_right] using
-    (relabelling_append_X1X_append hv).equiv
+    (relabellingAppendX1XAppend hv).equiv
 
 /-- `[X X m X b] ≃ [(m - 1) X b]` for `1 ≤ m`. -/
 theorem equiv_XX_emptyBoard_X {m b : ℕ} (hm : 1 ≤ m) :
@@ -477,7 +477,7 @@ theorem equiv_XX_emptyBoard_X {m b : ℕ} (hm : 1 ≤ m) :
       [true, true, false] ++ singleX (m - 1) b := by
     rw [emptyBoard_pred_cons hm]; simp [singleX]
   rw [hlist]
-  exact (relabelling_XX1_append (singleX (m - 1) b)).equiv
+  exact (relabellingXX1Append (singleX (m - 1) b)).equiv
 
 /-- `[a X m X X] ≃ [a X (m - 1)]` for `1 ≤ m`. -/
 theorem equiv_X_emptyBoard_XX {a m : ℕ} (hm : 1 ≤ m) :
@@ -506,7 +506,7 @@ theorem equiv_singleX_XX_mid {a m b : ℕ} (ha : 1 ≤ a) (hm : 1 ≤ m) :
     · exact isValidBoard_emptyBoard (a - 1) h
     · exact isValidBoard_singleX (m - 1) b h
   rw [hlist]
-  exact (relabelling_append_1XX1_append hv).equiv
+  exact (relabellingAppend1XX1Append hv).equiv
 
 /-- `[a X m X X b] ≃ [a X (m - 1)] + [b - 1]` for `1 ≤ m`, `1 ≤ b`. -/
 theorem equiv_mid_XX_singleX {a m b : ℕ} (hm : 1 ≤ m) (hb : 1 ≤ b) :
@@ -522,7 +522,7 @@ theorem equiv_mid_XX_singleX {a m b : ℕ} (hm : 1 ≤ m) (hb : 1 ≤ b) :
     · exact isValidBoard_singleX a (m - 1) h
     · exact isValidBoard_emptyBoard (b - 1) h
   rw [hlist]
-  exact (relabelling_append_1XX1_append hv).equiv
+  exact (relabellingAppend1XX1Append hv).equiv
 
 /-- `[X 1 X m X] ≃ [X m X]`. -/
 theorem equiv_X1X_emptyBoard_X (m : ℕ) :
@@ -533,7 +533,7 @@ theorem equiv_X1X_emptyBoard_X (m : ℕ) :
   have h2 : betweenX 0 m 0 = [true] ++ (emptyBoard m ++ [true]) := by
     rw [betweenX_ends_zero]; simp
   rw [h1, h2]
-  exact (relabelling_X1X_append (emptyBoard m ++ [true])).equiv
+  exact (relabellingX1XAppend (emptyBoard m ++ [true])).equiv
 
 /-- `[X a X X b X] ≃ [X (a - 1)] + [(b - 1) X]` for `1 ≤ a`, `1 ≤ b`. -/
 theorem equiv_X_mid_XX_X {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
@@ -549,7 +549,7 @@ theorem equiv_X_mid_XX_X {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
     · exact isValidBoard_singleX 0 (a - 1) h
     · exact isValidBoard_singleX (b - 1) 0 h
   rw [hlist]
-  exact (relabelling_append_1XX1_append hv).equiv
+  exact (relabellingAppend1XX1Append hv).equiv
 
 /-- `[X a X 1 X b] ≃ [X a X] + [X b]`. -/
 theorem equiv_X_emptyBoard_X1X_emptyBoard (a b : ℕ) :
@@ -566,6 +566,6 @@ theorem equiv_X_emptyBoard_X1X_emptyBoard (a b : ℕ) :
     simp [singleX]
   rw [hlist]
   simpa [singleX_zero_left, singleX_zero_right, betweenX_ends_zero, List.append_assoc] using
-    (relabelling_append_X1X_append hv).equiv
+    (relabellingAppendX1XAppend hv).equiv
 
 end Papers.arxiv_2604_16759

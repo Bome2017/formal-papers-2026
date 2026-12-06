@@ -43,7 +43,7 @@ of binary relations on cofinite sets, interdefinability in minimal structures, o
 
 ## Source correspondence
 
-- Section 2 (`\label{def:almost_equal}`, `minimal2.tex`,
+- Section 2 (Definition 2.1, `minimal2.tex`,
   lines 149–163 and 240–247): `AlmostEqual`, `equivalence_almostEqual`, `almostEqualSetoid`,
   `definable_empty_symmDiff_of_almostEqual`, `definableRel₂_strictOrder_of_almostEqual`,
   `interdefinable_of_almostEqual`, `nat_orderIso_eq_refl`, `nat_lt_relIso_eq_refl`,
@@ -55,7 +55,7 @@ of binary relations on cofinite sets, interdefinability in minimal structures, o
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_36313
 
@@ -71,6 +71,7 @@ variable {M : Type*}
 
 /-- Two binary relations `R` and `S` on `M` are *almost equal* (`AlmostEqual R S`) if they agree on
 some cofinite subset `C ⊆ M`. -/
+@[expose]
 def AlmostEqual (R S : M → M → Prop) : Prop :=
   ∃ C : Set M, Cᶜ.Finite ∧ ∀ a ∈ C, ∀ b ∈ C, (R a b ↔ S a b)
 
@@ -108,7 +109,7 @@ theorem equivalence_almostEqual : Equivalence (@AlmostEqual M) :=
   ⟨AlmostEqual.refl, AlmostEqual.symm, AlmostEqual.trans⟩
 
 /-- `Setoid` of binary relations on `M` up to almost equality. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def almostEqualSetoid (M : Type*) : Setoid (M → M → Prop) :=
   ⟨AlmostEqual, equivalence_almostEqual⟩
 
@@ -119,7 +120,7 @@ section MinimalInterdefinability
 universe u v w
 
 /-- Build a `Language.strictOrder.Structure M` from any binary relation `R : M → M → Prop`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def strictOrderStructureOfRel {M : Type w} (R : M → M → Prop) :
     Language.strictOrder.Structure M :=
   @strictOrderStructure M ⟨R⟩
@@ -329,6 +330,7 @@ variable {L : Language.{u, v}} {M : Type w} [L.Structure M]
 
 /-- The canonical surjective level map `Lev_R : M → ℕ` associated to an order `R` satisfying
 `OrderInterprets L M R ℕ`. -/
+@[expose]
 noncomputable def OrderInterprets.levelMap {R : M → M → Prop}
     (hR : OrderInterprets L M R ℕ) : M → ℕ :=
   (orderInterprets_iff_exists_surjective.mp hR).2.2.choose
@@ -367,6 +369,7 @@ theorem OrderInterprets.eq_levelMap_of_surjective {R : M → M → Prop}
     fun _ _ ↦ hR.levelMap_lt_iff.symm
 
 /-- The `n`-th level `{x : M | hR.levelMap x = n}` of `M` with respect to `R`. -/
+@[expose]
 noncomputable def OrderInterprets.levelSet {R : M → M → Prop} (hR : OrderInterprets L M R ℕ)
     (n : ℕ) : Set M :=
   hR.levelMap ⁻¹' {n}

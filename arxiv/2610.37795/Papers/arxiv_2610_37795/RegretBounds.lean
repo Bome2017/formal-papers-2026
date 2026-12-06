@@ -77,12 +77,12 @@ Lean axioms:
 
 ## Source correspondence
 
-* `paper.tex`, Section IV-C:
-  - Proposition `\label{prop:path-code}`:
+* `paper.tex`, Section IV-C (lines 293–347):
+  - Proposition 1 (`paper.tex:293-302`, Eq. (27)):
     `ktCodeLengthConst`, `neg_log_dirichletSchedulePrior_le`.
-  - Theorem `\label{thm:regret-bound}`:
+  - Theorem 2 (`paper.tex:310-322`, Eq. (28)):
     `mixLossRegret`, `mixLossRegret_le`.
-  - Corollary `\label{cor:fixed-window}`:
+  - Corollary 1 (`paper.tex:330-347`, Eq. (29)):
     `fixedWindow_mixLoss_sub_le`, `tendsto_fixedWindow_regretBound_div_atTop`,
     `tendsto_max_zero_fixedWindow_mixLoss_sub_div_atTop`,
     `tendsto_fixedWindow_mixLoss_sub_div_atTop_of_nonneg`,
@@ -91,8 +91,12 @@ Lean axioms:
 
 ## Formalization notes
 
-* In `paper.tex`, Corollary `\label{cor:fixed-window}` states the
-  unqualified limit equality
+* **Proposition 1 and Theorem 2 (`paper.tex:293-322`, Eqs. (27)–(28))**: Since an $M$-frame schedule
+  has $M - 1$ transitions, `neg_log_dirichletSchedulePrior_le` and `mixLossRegret_le` make the
+  regime $k < M$ explicit (ensuring $k \le M - 1$ segments in $M$ frames and $M/(k+1) > 1$), and
+  instantiate the $\mathcal{O}(k)$ linear redundancy term explicitly via the universal constant
+  `ktCodeLengthConst = 10`.
+* **Corollary 1 (`paper.tex:330-347`)**: `paper.tex:342-346` states the unqualified limit equality
   $\lim_{M \to \infty} \frac{1}{M}(L_M^{\mathrm{mix}} - \sum_{m=1}^M d_{m,s^*}) = 0$ for any
   fixed state $s^*$ with $\pi_0(s^*) > 0$. Because the universal mixture tracks superior states,
   the excess loss relative to a strictly suboptimal fixed state $s^*$ can be strictly negative:
@@ -1016,5 +1020,9 @@ theorem regretBounds_nonvacuous :
     (by decide : 0 < 4) (by decide : 1 < 4) hπ₀_pos zero_lt_one d hτ_mem
   exact ⟨π₀, τ, d, hπ₀_pos, hπ₀_sum, hτ_mem, hτ_sw, hd_nonneg,
     by simpa using h_prior, by simpa using h_reg⟩
+
+attribute [nolint defsWithUnderscore]
+  ktCodeLengthConst mixLossRegret suboptimalFixedLoss altTwoSignal altTwoRawLoss altTwoSignalLoss
+  altTwoGapConst
 
 end Papers.arxiv_2610_37795

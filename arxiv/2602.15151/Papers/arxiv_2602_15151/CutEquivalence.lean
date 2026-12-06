@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan Nickel, Justo Puerto, Simon Ramoser,
    Alberto Torrejon, "Revisiting transportation problems under Monge costs with applications to
-   the Discrete Ordered Median Problem", arXiv:2602.15151 (v1), https://arxiv.org/abs/2602.15151.
+   the Discrete Ordered Median Problem", arXiv:2602.15151 (v3), https://arxiv.org/abs/2602.15151.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes Section 3.1 of Stefan Nickel, Justo Puerto, Simon Ramoser, and Alberto
 Torrejon, *Revisiting transportation problems under Monge costs with applications to the Discrete
-Ordered Median Problem* (`arXiv:2602.15151` (`v1`)), establishing that the two exponential-sized
+Ordered Median Problem* (`arXiv:2602.15151` (`v3`)), establishing that the two exponential-sized
 Benders formulations `(mDOMP_{sB1})` and `(mDOMP_{sB2})` have the exact same constraint count,
 correspond bijectively through staircase grid paths on `Fin n × Fin (g + 1)`, produce identical
 dual potentials and Benders cuts, and define identical feasible sets.
@@ -57,8 +57,8 @@ dual potentials and Benders cuts, and define identical feasible sets.
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 3.1 (`lines 565–595`):
-Lemma 3.5 (`\label{lemma_num_constraints}`, `lines 567–572`) and Lemma 3.6 (`lines 575–592`).
+Corresponds to `main.tex`, Section 3.1 (`lines 564–591`):
+Lemma 3.5 (`lemma_num_constraints`, `lines 566–571`) and Lemma 3.6 (`lines 574–591`).
 All proofs rely solely on standard Lean axioms.
 
 ## Formalization Notes

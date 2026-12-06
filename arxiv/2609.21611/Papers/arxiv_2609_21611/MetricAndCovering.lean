@@ -22,25 +22,28 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 # Common Nonexpanding Remetrization and Covering Numbers on Metric Circles
 
 Formalization of Section 1 (open-cover characterization of topological contractivity), Section 3
-(`\eqref{eq:3.1}`, `\eqref{eq:3.2}`, `\label{lem:metric}`), and Section 4 definitions and basic
-covering-number lemmas (`\label{lem:restr}`, `\label{lem:nonexp}`, `\label{lem:end}`) of Benjamin
-Vejnar, *The circle as a topological fractal* (`arXiv:2609.21611`).
+(Eq. (3.1), Eq. (3.2), Lemma 3.1), and Section 4 definitions and basic covering-number lemmas
+(Lemmas 4.1, 4.2, 4.4) of Benjamin Vejnar, *The circle as a topological fractal*
+(`arXiv:2609.21611v1`).
 
 ## Main declarations
-- `maxWordDiam`: the maximal level-$n$ cylinder diameter $D_n(d, \mathcal{F})$ (`\eqref{eq:3.1}`).
+- `maxWordDiam`: the maximal level-$n$ cylinder diameter $D_n(d, \mathcal{F})$ (Eq. (3.1)).
 - `maxWordDiam_antitone`, `isTopologicallyContractive_iff_tendsto_maxWordDiam`,
   `isTopologicallyContractive_iff_openCover`: monotonicity, vanishing limit, and open-cover
   characterization of topological contractivity.
-- `lem_common_nonexpanding_metric`: existence of a compatible metric $\rho$ under which every map
-  in a topologically contractive finite family is $1$-Lipschitz (`\label{lem:metric}`).
+- `commonNonexpandingMetric`, `dist_commonNonexpandingMetric`,
+  `commonNonexpandingMetric_toTopologicalSpace`, `lipschitzWith_commonNonexpandingMetric`,
+  `lem_common_nonexpanding_metric`: Hata's explicit supremum metric
+  $\rho(x, y) = \sup_{w \in W} d(w(x), w(y))$ (Eq. (3.2)), topological compatibility, and
+  $1$-Lipschitz property for every map in a finite topologically contractive family
+  (Lemma 3.1).
 - `IsClosedArc`, `arcEndpoints`, `subcontinuum_trichotomy`: closed arcs, intrinsic endpoints,
   and the classification of subcontinua on a circle.
 - `unitAddCircleHomeomorphCircle`: canonical homeomorphism $\mathbb{R}/\mathbb{Z} \simeq_t S^1$.
 - `IsEpsCover`, `coveringNumber`, `coveringNumber_biUnion_le`,
   `coveringNumber_image_le_of_lipschitzWith_one`, `dist_le_mul_coveringNumber_of_isClosedArc`:
   $\varepsilon$-covers, covering numbers $N_\varepsilon(K)$, restriction subadditivity
-  (`\label{lem:restr}`), nonexpanding monotonicity (`\label{lem:nonexp}`), and endpoint lower
-  bound (`\label{lem:end}`).
+  (Lemma 4.1), nonexpanding monotonicity (Lemma 4.2), and endpoint lower bound (Lemma 4.4).
 
 ## Axioms
 Proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -48,16 +51,18 @@ Proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Source correspondence
 - `main.tex`:
   - Section 1 (`lines 70--74`): `isTopologicallyContractive_iff_openCover`.
-  - `\eqref{eq:3.1}`: `maxWordDiam`, `maxWordDiam_antitone`,
+  - Eq. (3.1): `maxWordDiam`, `maxWordDiam_antitone`,
     `isTopologicallyContractive_iff_tendsto_maxWordDiam`.
-  - `\eqref{eq:3.2}`, `\label{lem:metric}`: `lem_common_nonexpanding_metric`.
+  - Eq. (3.2), Lemma 3.1: `commonNonexpandingMetric`,
+    `dist_commonNonexpandingMetric`, `commonNonexpandingMetric_toTopologicalSpace`,
+    `lipschitzWith_commonNonexpandingMetric`, `lem_common_nonexpanding_metric`.
   - Section 4 (`lines 333--350`): `IsClosedArc`, `arcEndpoints`, `subcontinuum_trichotomy`,
     `IsEpsCover`, `coveringNumber`, `coveringNumber_singleton`,
     `exists_closed_isEpsCover_card_eq_coveringNumber`.
-  - `\label{lem:restr}`: `coveringNumber_mono`, `coveringNumber_union_le`,
+  - Lemma 4.1: `coveringNumber_mono`, `coveringNumber_union_le`,
     `coveringNumber_biUnion_le`.
-  - `\label{lem:nonexp}`: `coveringNumber_image_le_of_lipschitzWith_one`.
-  - `\label{lem:end}`: `dist_le_mul_coveringNumber_of_isClosedArc`,
+  - Lemma 4.2: `coveringNumber_image_le_of_lipschitzWith_one`.
+  - Lemma 4.4: `dist_le_mul_coveringNumber_of_isClosedArc`,
     `tendsto_coveringNumber_atTop_of_isClosedArc`.
 -/
 
@@ -73,8 +78,9 @@ open scoped NNReal
 section NonexpandingMetric
 
 /-- The maximal level-$n$ cylinder diameter $D_n(d, \mathcal{F}) = \sup_{w \in \mathcal{F}^n}
-\mathrm{diam}_d(w(X))$ from `\eqref{eq:3.1}`. -/
-@[expose] def maxWordDiam {X : Type*} [PseudoMetricSpace X] {ι : Type*} (f : ι → X → X)
+\mathrm{diam}_d(w(X))$ from Eq. (3.1). -/
+@[expose, nolint defsWithUnderscore]
+def maxWordDiam {X : Type*} [PseudoMetricSpace X] {ι : Type*} (f : ι → X → X)
     (n : ℕ) : ℝ :=
   ⨆ w : Fin n → ι, Metric.diam (Dynamics.evalUnaryWord f w '' Set.univ)
 
@@ -117,7 +123,7 @@ private lemma evalUnaryWord_init_image_subset {X : Type*} {ι : Type*} (f : ι �
   exact ⟨f (w (Fin.last n)) x, Set.mem_univ _, rfl⟩
 
 /-- Monotonicity of $D_n(d, \mathcal{F})$ in $n$ when $\mathcal{F}$ is nonempty
-(`\eqref{eq:3.1}`). -/
+(Eq. (3.1)). -/
 theorem maxWordDiam_antitone {X : Type*} [PseudoMetricSpace X] [CompactSpace X]
     {ι : Type*} [Nonempty ι] (f : ι → X → X) {m n : ℕ} (hmn : m ≤ n) :
     maxWordDiam f n ≤ maxWordDiam f m := by
@@ -134,7 +140,7 @@ theorem maxWordDiam_antitone {X : Type*} [PseudoMetricSpace X] [CompactSpace X]
     exact hle.trans (le_ciSup (bddAbove_range_wordDiam f k) (Fin.init w))
 
 /-- On a compact pseudometric space, a finite nonempty family $\mathcal{F}$ is topologically
-contractive if and only if $D_n(d, \mathcal{F}) \to 0$ as $n \to \infty$ (`\eqref{eq:3.1}`). -/
+contractive if and only if $D_n(d, \mathcal{F}) \to 0$ as $n \to \infty$ (Eq. (3.1)). -/
 theorem isTopologicallyContractive_iff_tendsto_maxWordDiam {X : Type*} [PseudoMetricSpace X]
     [CompactSpace X] {ι : Type*} [Nonempty ι] (f : ι → X → X) :
     Dynamics.IsTopologicallyContractive f ↔
@@ -219,19 +225,274 @@ theorem isTopologicallyContractive_iff_openCover.{u} {X : Type u} [MetricSpace X
         _ = 2 * (ε / 3) := by ring
     linarith
 
-/-- **Lemma 3.1 (`\label{lem:metric}`)**: Let $(X, d)$ be a nonempty compact metric space and let
-$\mathcal{F}$ be a finite nonempty topologically contractive family of continuous self-maps of $X$.
-Then there exists a metric $\rho$ inducing the same topology as $d$ such that every map in
-$\mathcal{F}$ is nonexpanding ($1$-Lipschitz) with respect to $\rho$. -/
+private lemma bddAbove_range_dist_evalUnaryWord {X : Type*} [PseudoMetricSpace X]
+    [CompactSpace X] {ι : Type*} (f : ι → X → X) (x y : X) :
+    BddAbove (Set.range fun w : Σ n : ℕ, Fin n → ι ↦
+      dist (Dynamics.evalUnaryWord f w.2 x) (Dynamics.evalUnaryWord f w.2 y)) := by
+  refine ⟨Metric.diam (Set.univ : Set X), ?_⟩
+  rintro _ ⟨w, rfl⟩
+  exact Metric.dist_le_diam_of_mem Metric.isBounded_of_compactSpace
+    (Set.mem_univ _) (Set.mem_univ _)
+
+private lemma dist_le_nonexpandingDist {X : Type*} [PseudoMetricSpace X] [CompactSpace X]
+    {ι : Type*} (f : ι → X → X) (x y : X) :
+    dist x y ≤ Dynamics.nonexpandingDist f x y := by
+  have h0 : dist (Dynamics.evalUnaryWord f (⟨0, Fin.elim0⟩ : Σ n : ℕ, Fin n → ι).2 x)
+      (Dynamics.evalUnaryWord f (⟨0, Fin.elim0⟩ : Σ n : ℕ, Fin n → ι).2 y) = dist x y := rfl
+  rw [← h0, Dynamics.nonexpandingDist_def]
+  exact le_ciSup (bddAbove_range_dist_evalUnaryWord f x y) ⟨0, Fin.elim0⟩
+
+private lemma nonexpandingDist_self {X : Type*} [PseudoMetricSpace X] {ι : Type*}
+    (f : ι → X → X) (x : X) : Dynamics.nonexpandingDist f x x = 0 := by
+  have : Nonempty (Σ n : ℕ, Fin n → ι) := ⟨⟨0, Fin.elim0⟩⟩
+  simp [Dynamics.nonexpandingDist_def]
+
+private lemma nonexpandingDist_comm {X : Type*} [PseudoMetricSpace X] {ι : Type*}
+    (f : ι → X → X) (x y : X) :
+    Dynamics.nonexpandingDist f x y = Dynamics.nonexpandingDist f y x := by
+  simp only [Dynamics.nonexpandingDist_def]
+  exact iSup_congr fun w ↦ dist_comm _ _
+
+private lemma nonexpandingDist_triangle {X : Type*} [PseudoMetricSpace X] [CompactSpace X]
+    {ι : Type*} (f : ι → X → X) (x y z : X) :
+    Dynamics.nonexpandingDist f x z ≤
+      Dynamics.nonexpandingDist f x y + Dynamics.nonexpandingDist f y z := by
+  have : Nonempty (Σ n : ℕ, Fin n → ι) := ⟨⟨0, Fin.elim0⟩⟩
+  rw [Dynamics.nonexpandingDist_def]
+  refine ciSup_le fun w ↦ ?_
+  calc dist (Dynamics.evalUnaryWord f w.2 x) (Dynamics.evalUnaryWord f w.2 z)
+      ≤ dist (Dynamics.evalUnaryWord f w.2 x) (Dynamics.evalUnaryWord f w.2 y) +
+          dist (Dynamics.evalUnaryWord f w.2 y) (Dynamics.evalUnaryWord f w.2 z) :=
+        dist_triangle _ _ _
+    _ ≤ Dynamics.nonexpandingDist f x y + Dynamics.nonexpandingDist f y z :=
+        add_le_add (le_ciSup (bddAbove_range_dist_evalUnaryWord f x y) w)
+          (le_ciSup (bddAbove_range_dist_evalUnaryWord f y z) w)
+
+private lemma eq_of_nonexpandingDist_eq_zero {X : Type*} [MetricSpace X] [CompactSpace X]
+    {ι : Type*} {f : ι → X → X} {x y : X} (h : Dynamics.nonexpandingDist f x y = 0) :
+    x = y := by
+  have hle : dist x y ≤ 0 := h ▸ dist_le_nonexpandingDist f x y
+  exact eq_of_dist_eq_zero (le_antisymm hle dist_nonneg)
+
+private lemma continuous_evalUnaryWord {X : Type*} [TopologicalSpace X] {ι : Type*}
+    {f : ι → X → X} (hf : ∀ i, Continuous (f i)) :
+    ∀ {n : ℕ} (w : Fin n → ι), Continuous (Dynamics.evalUnaryWord f w)
+  | 0, _ => continuous_id
+  | n + 1, w => by
+    rw [Dynamics.evalUnaryWord_succ_def]
+    exact (hf (w 0)).comp (continuous_evalUnaryWord hf (Fin.tail w))
+
+private lemma evalUnaryWord_congr {X : Type*} {ι : Type*} (f : ι → X → X) {k₁ k₂ : ℕ}
+    (hk : k₁ = k₂) (w₁ : Fin k₁ → ι) (w₂ : Fin k₂ → ι)
+    (hw : ∀ i : Fin k₁, w₁ i = w₂ (Fin.cast hk i)) (x : X) :
+    Dynamics.evalUnaryWord f w₁ x = Dynamics.evalUnaryWord f w₂ x := by
+  subst hk
+  have : w₁ = w₂ := funext hw
+  subst this
+  rfl
+
+private lemma evalUnaryWord_eq_prefix_suffix {X : Type*} {ι : Type*} (f : ι → X → X) :
+    ∀ {N m : ℕ} (hNm : N ≤ m) (u : Fin m → ι) (x : X),
+      Dynamics.evalUnaryWord f u x =
+        Dynamics.evalUnaryWord f (fun i : Fin N ↦ u (Fin.castLE hNm i))
+          (Dynamics.evalUnaryWord f (fun j : Fin (m - N) ↦ u ⟨N + j, by omega⟩) x)
+  | 0, m, _, u, x => by
+    rw [Dynamics.evalUnaryWord_zero]
+    exact evalUnaryWord_congr f (Nat.sub_zero m).symm u _
+      (fun i ↦ by congr 1; ext; simp) x
+  | N + 1, m, hNm, u, x => by
+    have hm : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+    obtain ⟨k, rfl⟩ := hm
+    rw [Dynamics.evalUnaryWord_succ, Dynamics.evalUnaryWord_succ]
+    congr 1
+    have hNk : N ≤ k := Nat.succ_le_succ_iff.mp hNm
+    rw [evalUnaryWord_eq_prefix_suffix f hNk (Fin.tail u) x]
+    congr 1
+    exact evalUnaryWord_congr f (Nat.succ_sub_succ k N).symm _ _
+      (fun j ↦ by
+        simp only [Fin.tail, Fin.val_cast]
+        congr 1
+        ext
+        dsimp
+        omega) x
+
+private lemma nonexpandingDist_isOpen_iff {X : Type*} [MetricSpace X] [CompactSpace X]
+    {ι : Type*} [Finite ι] {f : ι → X → X} (hf_cont : ∀ i, Continuous (f i))
+    (hf_tc : Dynamics.IsTopologicallyContractive f) (s : Set X) :
+    IsOpen s ↔ ∀ x ∈ s, ∃ ε > 0, ∀ y, Dynamics.nonexpandingDist f x y < ε → y ∈ s := by
+  constructor
+  · intro hs x hx
+    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hs x hx
+    refine ⟨ε, hε, fun y hy ↦ hball (Metric.mem_ball.mpr ?_)⟩
+    rw [dist_comm]
+    exact lt_of_le_of_lt (dist_le_nonexpandingDist f x y) hy
+  · intro h
+    rw [Metric.isOpen_iff]
+    intro x hx
+    obtain ⟨ε, hε, hy_mem⟩ := h x hx
+    obtain ⟨N, hN_pos, hdiam⟩ := hf_tc (ε / 2) (half_pos hε)
+    have huc : ∀ p : Σ m : Fin N, Fin m → ι,
+        UniformContinuous (Dynamics.evalUnaryWord f p.2) :=
+      fun p ↦ CompactSpace.uniformContinuous_of_continuous (continuous_evalUnaryWord hf_cont p.2)
+    choose δ hδ_pos hδ_spec using fun p : Σ m : Fin N, Fin m → ι ↦
+      Metric.uniformContinuous_iff.mp (huc p) (ε / 2) (half_pos hε)
+    have : Fintype (Σ m : Fin N, Fin m → ι) := Fintype.ofFinite _
+    have : Nonempty (Σ m : Fin N, Fin m → ι) := ⟨⟨⟨0, hN_pos⟩, Fin.elim0⟩⟩
+    let δ₀ : ℝ := Finset.univ.inf' Finset.univ_nonempty δ
+    have hδ₀_pos : 0 < δ₀ :=
+      (Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun p _ ↦ hδ_pos p
+    refine ⟨δ₀, hδ₀_pos, fun y hy_ball ↦ hy_mem y ?_⟩
+    have hy_dist : dist x y < δ₀ := by rw [dist_comm]; exact Metric.mem_ball.mp hy_ball
+    have : Nonempty (Σ n : ℕ, Fin n → ι) := ⟨⟨0, Fin.elim0⟩⟩
+    have hle_half : Dynamics.nonexpandingDist f x y ≤ ε / 2 := by
+      rw [Dynamics.nonexpandingDist_def]
+      refine ciSup_le fun w ↦ ?_
+      by_cases hw : w.1 < N
+      · let p : Σ m : Fin N, Fin m → ι := ⟨⟨w.1, hw⟩, w.2⟩
+        have hlt : dist x y < δ p :=
+          lt_of_lt_of_le hy_dist (Finset.inf'_le δ (Finset.mem_univ p))
+        exact le_of_lt (hδ_spec p hlt)
+      · have hNw : N ≤ w.1 := Nat.not_lt.mp hw
+        let u₀ : Fin N → ι := fun i ↦ w.2 (Fin.castLE hNw i)
+        let u₁ : Fin (w.1 - N) → ι := fun j ↦ w.2 ⟨N + j, by omega⟩
+        have hx_mem : Dynamics.evalUnaryWord f w.2 x ∈
+            Dynamics.evalUnaryWord f u₀ '' Set.univ :=
+          ⟨Dynamics.evalUnaryWord f u₁ x, Set.mem_univ _,
+            (evalUnaryWord_eq_prefix_suffix f hNw w.2 x).symm⟩
+        have hy_mem_img : Dynamics.evalUnaryWord f w.2 y ∈
+            Dynamics.evalUnaryWord f u₀ '' Set.univ :=
+          ⟨Dynamics.evalUnaryWord f u₁ y, Set.mem_univ _,
+            (evalUnaryWord_eq_prefix_suffix f hNw w.2 y).symm⟩
+        have hd_le : dist (Dynamics.evalUnaryWord f w.2 x) (Dynamics.evalUnaryWord f w.2 y) ≤
+            Metric.diam (Dynamics.evalUnaryWord f u₀ '' Set.univ) :=
+          Metric.dist_le_diam_of_mem Metric.isBounded_of_compactSpace hx_mem hy_mem_img
+        exact le_of_lt (lt_of_le_of_lt hd_le (hdiam u₀))
+    linarith
+
+/-- Explicit supremum metric $\rho(x, y) = \sup_{w \in W} d(w(x), w(y))$ from Eq. (3.2)
+on a compact metric space $(X, d)$ for a finite topologically contractive family $\mathcal{F}$. -/
+@[instance_reducible, nolint defsWithUnderscore]
+def commonNonexpandingMetric {X : Type*} [MetricSpace X]
+    [CompactSpace X] {ι : Type*} [Finite ι] {f : ι → X → X}
+    (hf_cont : ∀ i, Continuous (f i)) (hf_tc : Dynamics.IsTopologicallyContractive f) :
+    MetricSpace X :=
+  MetricSpace.ofDistTopology (Dynamics.nonexpandingDist f) (nonexpandingDist_self f)
+    (nonexpandingDist_comm f) (nonexpandingDist_triangle f)
+    (nonexpandingDist_isOpen_iff hf_cont hf_tc) (fun _ _ ↦ eq_of_nonexpandingDist_eq_zero)
+
+private lemma dist_commonNonexpandingMetric_aux {X : Type*} [mX : MetricSpace X] [CompactSpace X]
+    {ι : Type*} [Finite ι] {f : ι → X → X}
+    (hf_cont : ∀ i, Continuous (f i)) (hf_tc : Dynamics.IsTopologicallyContractive f)
+    (x y : X) :
+    @dist X (commonNonexpandingMetric hf_cont hf_tc).toDist x y =
+      @Dynamics.nonexpandingDist X mX.toPseudoMetricSpace ι f x y :=
+  rfl
+
+/-- Explicit distance formula (Eq. (3.2)) for `commonNonexpandingMetric`:
+$\rho(x, y) = \sup_{w \in W} d(w(x), w(y))$. -/
+theorem dist_commonNonexpandingMetric {X : Type*} [mX : MetricSpace X] [CompactSpace X]
+    {ι : Type*} [Finite ι] {f : ι → X → X}
+    (hf_cont : ∀ i, Continuous (f i)) (hf_tc : Dynamics.IsTopologicallyContractive f)
+    (x y : X) :
+    @dist X (commonNonexpandingMetric hf_cont hf_tc).toDist x y =
+      ⨆ w : Σ n : ℕ, Fin n → ι,
+        @dist X mX.toDist (Dynamics.evalUnaryWord f w.2 x)
+          (Dynamics.evalUnaryWord f w.2 y) :=
+  (dist_commonNonexpandingMetric_aux hf_cont hf_tc x y).trans
+    (@Dynamics.nonexpandingDist_def X mX.toPseudoMetricSpace ι f x y)
+
+/-- The topology induced by `commonNonexpandingMetric` (Eq. (3.2)) agrees with the original
+topology on $X$ (Lemma 3.1). -/
+theorem commonNonexpandingMetric_toTopologicalSpace {X : Type*} [mX : MetricSpace X]
+    [CompactSpace X] {ι : Type*} [Finite ι] {f : ι → X → X}
+    (hf_cont : ∀ i, Continuous (f i)) (hf_tc : Dynamics.IsTopologicallyContractive f) :
+    (commonNonexpandingMetric hf_cont hf_tc).toUniformSpace.toTopologicalSpace =
+      mX.toUniformSpace.toTopologicalSpace := by
+  refine TopologicalSpace.ext (funext fun s ↦ propext ?_)
+  let ρ := commonNonexpandingMetric hf_cont hf_tc
+  conv_lhs => rw [@Metric.isOpen_iff X ρ.toPseudoMetricSpace s]
+  conv_rhs =>
+    rw [@nonexpandingDist_isOpen_iff X mX ‹CompactSpace X› ι ‹Finite ι› f hf_cont hf_tc s]
+  have hdist_eq : ∀ u v : X,
+      @dist X ρ.toDist u v = @Dynamics.nonexpandingDist X mX.toPseudoMetricSpace ι f u v :=
+    @dist_commonNonexpandingMetric_aux X mX ‹CompactSpace X› ι ‹Finite ι› f hf_cont hf_tc
+  constructor
+  · intro h x hx
+    obtain ⟨ε, hε, hb⟩ := h x hx
+    refine ⟨ε, hε, fun y hy ↦ hb ((@Metric.mem_ball X ρ.toPseudoMetricSpace x y ε).mpr ?_)⟩
+    rw [hdist_eq, @nonexpandingDist_comm X mX.toPseudoMetricSpace]
+    exact hy
+  · intro h x hx
+    obtain ⟨ε, hε, hb⟩ := h x hx
+    refine ⟨ε, hε, fun y hy ↦ ?_⟩
+    have hy' : @dist X ρ.toDist y x < ε :=
+      (@Metric.mem_ball X ρ.toPseudoMetricSpace x y ε).mp hy
+    rw [hdist_eq, @nonexpandingDist_comm X mX.toPseudoMetricSpace] at hy'
+    exact hb y hy'
+
+private def appendWord {ι : Type*} {n : ℕ} (w : Fin n → ι) (i : ι) : Fin (n + 1) → ι :=
+  fun j ↦ if h : j.1 < n then w ⟨j.1, h⟩ else i
+
+private lemma evalUnaryWord_appendWord {X : Type*} {ι : Type*} (f : ι → X → X) :
+    ∀ {n : ℕ} (w : Fin n → ι) (i : ι) (x : X),
+      Dynamics.evalUnaryWord f (appendWord w i) x = Dynamics.evalUnaryWord f w (f i x)
+  | 0, w, i, x => by
+    rw [Dynamics.evalUnaryWord_succ, Dynamics.evalUnaryWord_zero, Dynamics.evalUnaryWord_zero]
+    simp [appendWord]
+  | n + 1, w, i, x => by
+    rw [Dynamics.evalUnaryWord_succ, Dynamics.evalUnaryWord_succ]
+    have h0 : appendWord w i 0 = w 0 := by simp [appendWord]
+    have htail : Fin.tail (appendWord w i) = appendWord (Fin.tail w) i := by
+      ext j
+      simp only [Fin.tail, appendWord, Fin.val_succ, Nat.add_lt_add_iff_right]
+      split_ifs <;> rfl
+    rw [h0, htail]
+    congr 1
+    exact evalUnaryWord_appendWord f (Fin.tail w) i x
+
+/-- Every map $f_i$ is nonexpanding ($1$-Lipschitz) with respect to `commonNonexpandingMetric`
+(Lemma 3.1). -/
+theorem lipschitzWith_commonNonexpandingMetric {X : Type*} [mX : MetricSpace X] [CompactSpace X]
+    {ι : Type*} [Finite ι] {f : ι → X → X}
+    (hf_cont : ∀ i, Continuous (f i)) (hf_tc : Dynamics.IsTopologicallyContractive f) (i : ι) :
+    @LipschitzWith X X
+      (commonNonexpandingMetric hf_cont hf_tc).toPseudoEMetricSpace
+      (commonNonexpandingMetric hf_cont hf_tc).toPseudoEMetricSpace 1 (f i) := by
+  refine @LipschitzWith.of_dist_le_mul X X
+    (commonNonexpandingMetric hf_cont hf_tc).toPseudoMetricSpace
+    (commonNonexpandingMetric hf_cont hf_tc).toPseudoMetricSpace 1 (f i) fun x y ↦ ?_
+  rw [NNReal.coe_one, one_mul, dist_commonNonexpandingMetric, dist_commonNonexpandingMetric]
+  have : Nonempty (Σ n : ℕ, Fin n → ι) := ⟨⟨0, Fin.elim0⟩⟩
+  refine ciSup_le fun w ↦ ?_
+  let w' : Σ n : ℕ, Fin n → ι := ⟨w.1 + 1, appendWord w.2 i⟩
+  have h1 : @dist X mX.toDist (Dynamics.evalUnaryWord f w.2 (f i x))
+        (Dynamics.evalUnaryWord f w.2 (f i y)) =
+      @dist X mX.toDist (Dynamics.evalUnaryWord f w'.2 x)
+        (Dynamics.evalUnaryWord f w'.2 y) := by
+    rw [evalUnaryWord_appendWord, evalUnaryWord_appendWord]
+  rw [h1]
+  exact le_ciSup (bddAbove_range_dist_evalUnaryWord f x y) w'
+
+/-- **Lemma 3.1 (Eq. (3.2))**: Let $(X, d)$ be a nonempty compact
+metric space and let $\mathcal{F}$ be a finite topologically contractive family of continuous
+self-maps of $X$. Defining $\rho(x, y) = \sup_{w \in W} d(w(x), w(y))$ over
+$W = \bigcup_{n \ge 0} \mathcal{F}^n$, $\rho$ is a compatible metric on $X$ inducing the same
+topology as $d$, and every map in $\mathcal{F}$ is nonexpanding ($1$-Lipschitz) with respect to
+$\rho$. -/
 theorem lem_common_nonexpanding_metric {X : Type*} [mX : MetricSpace X] [CompactSpace X]
     {ι : Type*} [Finite ι] {f : ι → X → X}
     (hf_cont : ∀ i, Continuous (f i)) (hf_tc : Dynamics.IsTopologicallyContractive f) :
     ∃ (ρ : MetricSpace X),
+      (∀ x y : X, @dist X ρ.toDist x y =
+        ⨆ w : Σ n : ℕ, Fin n → ι,
+          @dist X mX.toDist (Dynamics.evalUnaryWord f w.2 x)
+            (Dynamics.evalUnaryWord f w.2 y)) ∧
       ρ.toUniformSpace.toTopologicalSpace = mX.toUniformSpace.toTopologicalSpace ∧
       ∀ i : ι, @LipschitzWith X X ρ.toPseudoEMetricSpace ρ.toPseudoEMetricSpace 1 (f i) :=
-  ⟨Dynamics.nonexpandingMetricSpace hf_cont hf_tc,
-    Dynamics.nonexpandingMetricSpace_toTopologicalSpace hf_cont hf_tc,
-    Dynamics.lipschitzWith_nonexpandingMetricSpace hf_cont hf_tc⟩
+  ⟨commonNonexpandingMetric hf_cont hf_tc,
+    dist_commonNonexpandingMetric hf_cont hf_tc,
+    commonNonexpandingMetric_toTopologicalSpace hf_cont hf_tc,
+    lipschitzWith_commonNonexpandingMetric hf_cont hf_tc⟩
 
 end NonexpandingMetric
 
@@ -263,6 +524,7 @@ private lemma unitAddCircleToCircleFun_coe (x : ℝ) :
   rw [Circle.exp_add, hk2pi, Circle.exp_zsmul, Circle.exp_two_pi, one_zpow, mul_one]
 
 /-- Canonical homeomorphism between `UnitAddCircle = AddCircle (1 : ℝ)` and `Circle`. -/
+@[nolint defsWithUnderscore]
 def unitAddCircleHomeomorphCircle : UnitAddCircle ≃ₜ Circle := by
   have hg_cont : Continuous unitAddCircleToCircleFun := by
     refine AddCircle.liftIco_zero_continuous ?_ (by fun_prop)
@@ -307,7 +569,8 @@ def unitAddCircleHomeomorphCircle : UnitAddCircle ≃ₜ Circle := by
 
 /-- A *closed arc* in a topological space $S$ is a subset homeomorphic to $[0, 1]$
 (`unitInterval`). -/
-@[expose] def IsClosedArc (S : Type*) [TopologicalSpace S] (A : Set S) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsClosedArc (S : Type*) [TopologicalSpace S] (A : Set S) : Prop :=
   Nonempty (A ≃ₜ unitInterval)
 
 /-- Definitional equation for `IsClosedArc`. -/
@@ -317,7 +580,8 @@ theorem isClosedArc_def (S : Type*) [TopologicalSpace S] (A : Set S) :
 /-- The intrinsic *endpoints* of a subset $A \subseteq S$: points of $A$ whose removal leaves a
 connected complement in $A$. For a closed arc $A \simeq_t [0, 1]$, these are precisely the two
 boundary points corresponding to $0$ and $1$. -/
-@[expose] def arcEndpoints {S : Type*} [TopologicalSpace S] (A : Set S) : Set S :=
+@[expose, nolint defsWithUnderscore]
+def arcEndpoints {S : Type*} [TopologicalSpace S] (A : Set S) : Set S :=
   {x ∈ A | IsConnected (A \ {x})}
 
 /-- Definitional equation for `arcEndpoints`. -/
@@ -629,7 +893,8 @@ section CoveringNumbers
 
 /-- An *$\varepsilon$-cover* of a subset $K \subseteq S$ is a finite family $\mathcal{C}$ of
 connected subsets of $S$, each of diameter at most $\varepsilon$, whose union contains $K$. -/
-@[expose] def IsEpsCover {S : Type*} [PseudoMetricSpace S] (ε : ℝ) (K : Set S)
+@[expose, nolint defsWithUnderscore]
+def IsEpsCover {S : Type*} [PseudoMetricSpace S] (ε : ℝ) (K : Set S)
     (C : Finset (Set S)) : Prop :=
   (∀ c ∈ C, IsConnected c ∧ Metric.diam c ≤ ε) ∧ K ⊆ ⋃ c ∈ C, c
 
@@ -756,9 +1021,10 @@ private lemma exists_coveringNumber_witness {S : Type*} [MetricSpace S]
   obtain ⟨C, hC⟩ := exists_isEpsCover_univ_of_circle e hε
   exact ⟨C.card, C, rfl, hC.1, (Set.subset_univ K).trans hC.2⟩
 
-/-- The *covering number* $N_\varepsilon(K)$ (`\eqref{eq:4.1}`): the minimum cardinality of a finite
+/-- The *covering number* $N_\varepsilon(K)$ (Section 4): the minimum cardinality of a finite
 family of connected subsets of $S$ of diameter at most $\varepsilon$ covering $K$ (and $0$ when
 $\varepsilon \le 0$ or $S$ is not homeomorphic to `Circle`). -/
+@[nolint defsWithUnderscore]
 noncomputable def coveringNumber {S : Type*} [MetricSpace S] (ε : ℝ) (K : Set S) : ℕ :=
   @dite _ (CompactSpace S ∧ Nonempty (S ≃ₜ Circle) ∧ 0 < ε) (Classical.propDecidable _)
     (fun h ↦
@@ -876,7 +1142,7 @@ theorem coveringNumber_union_le {S : Type*} [MetricSpace S] [CompactSpace S]
     _ ≤ C₁.card + C₂.card := Finset.card_union_le C₁ C₂
     _ = coveringNumber ε K₁ + coveringNumber ε K₂ := by rw [hcard₁, hcard₂]
 
-/-- **Lemma 4.1 (`\label{lem:restr}`)**: If $\varepsilon > 0$ and $K \subseteq \bigcup_{i \in s}
+/-- **Lemma 4.1**: If $\varepsilon > 0$ and $K \subseteq \bigcup_{i \in s}
 K_i$, then $N_\varepsilon(K) \le \sum_{i \in s} N_\varepsilon(K_i)$. -/
 theorem coveringNumber_biUnion_le {S : Type*} [MetricSpace S] [CompactSpace S]
     (e : S ≃ₜ Circle) {ε : ℝ} (hε : 0 < ε) {ι : Type*} (s : Finset ι) (K : ι → Set S)
@@ -897,7 +1163,7 @@ theorem coveringNumber_biUnion_le {S : Type*} [MetricSpace S] [CompactSpace S]
     rw [hunion]
     exact (coveringNumber_union_le e hε _ _).trans (Nat.add_le_add_left ih _)
 
-/-- **Lemma 4.2 (`\label{lem:nonexp}`)**: If $h : S \to S$ is nonexpanding (`LipschitzWith 1 h`)
+/-- **Lemma 4.2**: If $h : S \to S$ is nonexpanding (`LipschitzWith 1 h`)
 and $\varepsilon > 0$, then $N_\varepsilon(h(K)) \le N_\varepsilon(K)$ for every $K \subseteq S$. -/
 theorem coveringNumber_image_le_of_lipschitzWith_one {S : Type*} [MetricSpace S] [CompactSpace S]
     (e : S ≃ₜ Circle) {ε : ℝ} (hε : 0 < ε) {h : S → S} (hh : LipschitzWith 1 h) (K : Set S) :
@@ -1018,7 +1284,7 @@ private lemma reachableCoverSet_stabilizes {S : Type*}
   have hle : (Rfin C.card).card ≤ C.card := Finset.card_filter_le _ _
   omega
 
-/-- **Lemma 4.4 (`\label{lem:end}`)**: If $L \subseteq S$ is a closed arc with endpoints $a, b$,
+/-- **Lemma 4.4**: If $L \subseteq S$ is a closed arc with endpoints $a, b$,
 then $\rho(a, b) \le \varepsilon N_\varepsilon(L)$ for every $\varepsilon > 0$. -/
 theorem dist_le_mul_coveringNumber_of_isClosedArc {S : Type*} [MetricSpace S] [CompactSpace S]
     (e : S ≃ₜ Circle) {ε : ℝ} (hε : 0 < ε) {L : Set S} (hL : IsClosedArc S L)
@@ -1124,7 +1390,7 @@ theorem dist_le_mul_coveringNumber_of_isClosedArc {S : Type*} [MetricSpace S] [C
   linarith
 
 /-- As $\varepsilon \downarrow 0$, $N_\varepsilon(L) \to \infty$ for any closed arc $L$
-(`\label{lem:end}`). -/
+(Lemma 4.4). -/
 theorem tendsto_coveringNumber_atTop_of_isClosedArc {S : Type*} [MetricSpace S] [CompactSpace S]
     (e : S ≃ₜ Circle) {L : Set S} (hL : IsClosedArc S L) :
     Filter.Tendsto (fun ε : ℝ ↦ (coveringNumber ε L : ℝ))

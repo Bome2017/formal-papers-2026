@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Hernández, Luke Hetzel, "On growth
-   rates of infinite and finite sumsets", arXiv:2606.07310, https://arxiv.org/abs/2606.07310.
+   rates of infinite and finite sumsets", arXiv:2606.07310v2, https://arxiv.org/abs/2606.07310.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,7 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2606_07310.Defs
+public import Mathlib.Algebra.Group.Pointwise.Set.Basic
+public import PaperLib.Dynamics.LinearDynamics.UpperDensity.Basic
+
+import Papers.arxiv_2606_07310.Defs
 
 /-!
 # Infinite Sumset Growth Rate Failure for Two-Colorings
@@ -59,11 +62,11 @@ steps ending in the color of `B + C` forces both `Dynamics.prefixCardIcc B N_i` 
 ## Source correspondence
 
 Corresponds to `main.tex`:
-`\label{No-growth-rate-for-infinite-sumsets}` (`\label{Item-1-Theo-A}`),
-`\label{Coloring-problem}` (`\label{eq-colorings}`), and `\label{remark-max-min}`.
+Theorem A Part 1 (`main.tex:258-263`), Theorem 3.1 (Eq. (4), `main.tex:348-354`),
+and Remark 3.2 (`main.tex:375-377`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_07310
 
@@ -83,7 +86,7 @@ noncomputable def thresholdIndex (H : ℕ → ℕ) (n : ℕ) : ℕ :=
 lemma thresholdIndex_def (H : ℕ → ℕ) (n : ℕ) :
     thresholdIndex H n =
       (have := Classical.propDecidable (∃ r ≥ 1, n < H r)
-       if h : ∃ r ≥ 1, n < H r then Nat.find h else 1) := rfl
+       if h : ∃ r ≥ 1, n < H r then Nat.find h else 1) := by rfl
 
 /-- Every threshold index is at least `1`. -/
 theorem one_le_thresholdIndex (H : ℕ → ℕ) (n : ℕ) : 1 ≤ thresholdIndex H n := by
@@ -161,16 +164,16 @@ lemma coloringWordSeq_def (H : ℕ → ℕ) (i : ℕ) :
   cases i <;> rfl
 
 @[simp, grind =]
-lemma coloringWordSeq_zero (H : ℕ → ℕ) : coloringWordSeq H 0 = [false, true] := rfl
+lemma coloringWordSeq_zero (H : ℕ → ℕ) : coloringWordSeq H 0 = [false, true] := by rfl
 
 lemma coloringWordSeq_succ (H : ℕ → ℕ) (i : ℕ) :
     coloringWordSeq H (i + 1) = coloringWordSeq H i ++
       List.replicate
         (2 * (thresholdIndex H (coloringWordSeq H i).length + (coloringWordSeq H i).length) + 1)
-        (!(coloringWordSeq H i).getLast!) := rfl
+        (!(coloringWordSeq H i).getLast!) := by rfl
 
 @[grind =]
-lemma coloringWordSeq_length_zero (H : ℕ → ℕ) : (coloringWordSeq H 0).length = 2 := rfl
+lemma coloringWordSeq_length_zero (H : ℕ → ℕ) : (coloringWordSeq H 0).length = 2 := by rfl
 
 /-- Exact length recurrence for `coloringWordSeq H (i + 1)`. -/
 theorem coloringWordSeq_length_succ (H : ℕ → ℕ) (i : ℕ) :
@@ -233,7 +236,7 @@ private lemma getLast!_append_replicate_succ (u : List Bool) (m : ℕ) (b : Bool
   exact List.getLast!_of_getLast? List.getLast?_concat
 
 @[grind =]
-lemma coloringWordSeq_getLast!_zero (H : ℕ → ℕ) : (coloringWordSeq H 0).getLast! = true := rfl
+lemma coloringWordSeq_getLast!_zero (H : ℕ → ℕ) : (coloringWordSeq H 0).getLast! = true := by rfl
 
 @[grind =]
 lemma coloringWordSeq_getLast!_succ (H : ℕ → ℕ) (i : ℕ) :
@@ -270,7 +273,7 @@ noncomputable def infiniteColoring (H : ℕ → ℕ) (n : ℕ) : Bool :=
   (coloringWordSeq H n)[n]'(lt_coloringWordSeq_length_self H n)
 
 lemma infiniteColoring_def (H : ℕ → ℕ) (n : ℕ) :
-    infiniteColoring H n = (coloringWordSeq H n)[n]'(lt_coloringWordSeq_length_self H n) := rfl
+    infiniteColoring H n = (coloringWordSeq H n)[n]'(lt_coloringWordSeq_length_self H n) := by rfl
 
 /-- Prefix agreement of `infiniteColoring H` with `coloringWordSeq H i` at every index
 `n < (coloringWordSeq H i).length`. -/

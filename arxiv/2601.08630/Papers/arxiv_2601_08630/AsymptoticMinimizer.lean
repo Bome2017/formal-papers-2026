@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grégoire Nadin, David Nahmani, Nicolas
    Vauchelet, "Optimal Dirac controls for time-periodic bistable ODEs, application to population
-   replacement", arXiv:2601.08630, https://arxiv.org/abs/2601.08630. Original paper copyright
+   replacement", arXiv:2601.08630v1, https://arxiv.org/abs/2601.08630. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

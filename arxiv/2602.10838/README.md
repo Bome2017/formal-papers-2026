@@ -5,25 +5,24 @@
 - **Title**: *Mirror descent actor-critic methods for entropy regularised MDPs in general spaces: stability and convergence*
 - **Author(s)**: Denis Zorba, David Šiška, Lukasz Szpruch
 - **Copyright**: Copyright © 2026 Denis Zorba, David Šiška, Lukasz Szpruch (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2602.10838 (`arXiv:2602.10838`, submitted 2026-02-11); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2602.10838 (`arXiv:2602.10838v1`, submitted 2026-02-11); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This repository contains a Lean 4 formalization of the definitions, algorithms, technical lemmas, stability theorems, and convergence results of `arXiv:2602.10838` (`arxiv_11_02-3.tex`), including the two lemmas cited from `[zorba2025convergenceactorcriticentropyregularised]` (`Lemma 5.1` on occupancy transitions and `Lemma 5.2` on TD semi-gradient monotonicity).
+This repository contains a Lean 4 formalization of the definitions, algorithms, technical lemmas, stability theorems, and convergence results of `arXiv:2602.10838v1` (`arxiv_11_02-3.tex`), including the two lemmas cited from `[zorba2025convergenceactorcriticentropyregularised]` (`Lemma 5.1` on occupancy transitions and `Lemma 5.2` on TD semi-gradient monotonicity).
 
-- **Axioms**: Every theorem and counterexample in `Papers/arxiv-2602.10838` compiles strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms and zero `sorry`.
+- **Axioms**: Every theorem and counterexample in `Papers/arxiv_2602_10838` compiles strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms and zero `sorry`.
 - **Generality**: Section 1.3 of the source paper assumes Polish state and action spaces `(S, A)` equipped with their Borel `\sigma`-fields; the formalization holds in full generality for arbitrary measurable spaces `[MeasurableSpace S] [MeasurableSpace A]` (which strictly encompasses all Polish Borel spaces).
-- **Statement Repairs & Counterexamples**: Several theorem and lemma statements in `arXiv:2602.10838` contain missing hypotheses or incorrect constants/rates (documented with formally verified counterexamples and repaired statements; see [Formalization Notes](#formalization-notes)).
+- **Statement Repairs & Counterexamples**: Several theorem and lemma statements in `arXiv:2602.10838v1` contain missing hypotheses or incorrect constants/rates (documented with formally verified counterexamples and repaired statements; see [Formalization Notes](#formalization-notes)).
 - **Joint Non-Vacuity**: `Papers.arxiv_2602_10838.exists_joint_nondegenerate_witness` (`Papers/arxiv_2602_10838/Errata.lean`) constructs a single non-degenerate 2-state, 2-action MDP jointly satisfying all standing assumptions, step-size conditions, inner-step growth conditions, concentrability, and main stability/convergence conclusions across both Algorithm 1 and Algorithm 2.
 
 ## Module Structure
 
 All declarations live strictly inside `namespace Papers.arxiv_2602_10838`:
 
-- [`Papers/arxiv_2602_10838.lean`](Papers/arxiv_2602_10838/): root import entry point.
 - [`Defs.lean`](Papers/arxiv_2602_10838/Defs.lean): state/state-action transition and occupancy kernels/measures, one-step operator `J_π`, admissible tilted policies `Π_μ` (`def:admissible_policies`), extended-real entropy-regularised value functions, soft Bellman operators, linear `Q`-parametrization, approximate advantage (`def:approximate_advantage_def`), MSBE and TD semi-gradient (`def:MSBE`), and standing covariance/feature assumptions (`as:e_value`, `as:bounded_phi`).
 - [`OccupancyAndKL.lean`](Papers/arxiv_2602_10838/OccupancyAndKL.lean): prefix-supremum contraction bound (`lemma:sup_lemma`), series/integral identities and `(1 - γ)` lower bound for occupancy measures, `lemma:L_smooth`, `zorba2025` Lemma 5.1 (`jointOccupancyMeasure_jTransitionOp_le`), KL/log-density identities (`lemma:technical_KL_ln` plus the tight `‖l_π‖` bound), finite action-space KL bounds, and total-variation/Pinsker integral estimates.
 - [`MirrorDescentTools.lean`](Papers/arxiv_2602_10838/MirrorDescentTools.lean): mirror-descent policy update `mdNextPolicy`, exponential-weights identification, variational optimality and uniqueness, general convex three-point Bregman inequality on `M_μ`, exact mirror-descent three-point identity, repaired normalized log-density recursion (`lemma:log_recursion`, plus the unconditional `|1 - τ * lam|` bound), repaired consecutive KL bound (`lemma:consecutive_KL_bounded`) with counterexample `exists_lt_klDiv_mdNextPolicy_self_of_zero`, and quadratic `O(λ^2)` Pinsker consecutive KL bound.
@@ -37,7 +36,7 @@ All declarations live strictly inside `namespace Papers.arxiv_2602_10838`:
 
 ## Formalization Notes
 
-Statement discrepancies and formalization repairs encountered while formalizing Denis Zorba, David Šiška, and Lukasz Szpruch, *"Mirror descent actor-critic methods for entropy regularised MDPs in general spaces: stability and convergence"*, `arXiv:2602.10838` (`arxiv_11_02-3.tex`). Every repaired statement and every counterexample below is formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Statement discrepancies and formalization repairs encountered while formalizing Denis Zorba, David Šiška, and Lukasz Szpruch, *"Mirror descent actor-critic methods for entropy regularised MDPs in general spaces: stability and convergence"*, `arXiv:2602.10838v1` (`arxiv_11_02-3.tex`). Every repaired statement and every counterexample below is formally verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### Summary of Statement Discrepancies (with Formal Counterexamples)
 

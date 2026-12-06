@@ -37,11 +37,11 @@ $\overline{\mathrm{Spec}\,\mathbf{Z}}$*:
 ## Source correspondence
 
 Citing `CC.tex` (`arXiv:2609.00299`, Section 7.1):
-- : `OddArithToposObj`, `OddArithToposHom`, `oddArithTerminal`,
+- Definition 7.2 (`CC.tex:1102-1111`): `OddArithToposObj`, `OddArithToposHom`, `oddArithTerminal`,
   `oddArithGlobalSectionsEquivFixed`, `globalCurveSpaceOddArithObj`,
   `globalCurveSectionsOddArithObj`, `globalCurveSectionsOddArithMap`,
   `globalCurveSectionsOddArithLevelMap`.
-- : `xPlusFrobFixedIsoF12`,
+- Proposition 7.3 (`CC.tex:1121-1145`): `xPlusFrobFixedIsoF12`,
   `finPrimeLocalStalkFrobFixedIsoF12`, `globalCurveGenericSpec`, `globalCurveOpenFrobFixedIsoF12`,
   `globalCurveTopFrobFixedIsoF12`, `globalCurveOddArithGlobalSectionsEquiv`,
   `globalCurveTop_frobFixed_stalk_compat`, `exists_globalCurveTop_not_frobFixed`.
@@ -95,7 +95,7 @@ private lemma global_sphericalSmash_mk_inj {C M : Type*} [Zero C] [Zero M] {k : 
   obtain ⟨rfl, rfl⟩ := MonoidWithZeroSmash.smashMk_inj hc₁ hm₁ hsm_eq; exact ⟨rfl, rfl, rfl⟩
 
 /-! ### 1. Odd arithmetic topos $\widehat{\mathbb{N}^\times_{\mathrm{odd}}}$ and
-`def:absolute_curve` -/
+Definition 7.2 -/
 
 /-- Object of $\widehat{\mathbb{N}^\times_{\mathrm{odd}}}$: a type with a `MulAction OddNatPos`. -/
 structure OddArithToposObj : Type (u + 1) where
@@ -214,7 +214,7 @@ def globalCurveSectionsOddArithLevelMap (U : Opens (TopCat.of GlobalCurveSpace))
   map_smul' n s := (SModule.naturality
     (globalCurveFrobenius.{u} n.1 (mem_oddNatPosSubmonoid_iff.1 n.2) U).toHom.toHom g s).symm
 
-/-! ### 2. Frobenius rigidity (`prop:global_sections_frobenius`) -/
+/-! ### 2. Frobenius rigidity (Proposition 7.3) -/
 
 private def isoF12OfStructureHomBijective_global (A : CommSAlgebraOver spmSAlgebraU.{u})
     (hbij : ∀ k : ℕ, Function.Bijective (A.structureHom.toHom.app k)) : A ≅ f12Base.{u} :=
@@ -322,7 +322,7 @@ theorem bombelliGenJ_pow_three_ne_self :
     (fun hz ↦ WithZero.coe_ne_zero (congrArg ULift.down hz)) (Fin.succ_ne_zero 0) hval
   exact (by decide : (2 : ZMod 4) + 1 ≠ 1) (WithZero.exp_injective (congrArg ULift.down hc))
 
-/-- Archimedean local place Frobenius rigidity (`prop:global_sections_frobenius`): the odd
+/-- Archimedean local place Frobenius rigidity (Proposition 7.3): the odd
 Frobenius fixed subalgebra of $\mathcal{O}(\Omega_+)$ collapses to $\mathbf{F}_{1^2}$. -/
 def xPlusFrobFixedIsoF12 :
     fixedSubalgebra xAlgPlus.{u}
@@ -439,7 +439,7 @@ def globalCurveOpenFrobFixedIsoF12 (U : Opens (TopCat.of GlobalCurveSpace))
       (fun n hn ↦ finCurveFrobenius.{u} n hn (finPreimage U))])).trans
       (finCurveOpenFrobFixedIsoF12 (finPreimage U) (finPreimage_nonempty_of_nonempty hU)))
 
-/-- Proposition `prop:global_sections_frobenius` (algebra isomorphism): the simultaneous odd
+/-- Proposition 7.3 (algebra isomorphism): the simultaneous odd
 Frobenius fixed subalgebra of $\mathcal{O}_{\bar{\mathscr{C}}}(\top)$ is $\mathbf{F}_{1^2}$. -/
 def globalCurveTopFrobFixedIsoF12 :
     fixedSubalgebra (globalCurveSheaf.{u}.obj.obj (Opposite.op ⊤))
@@ -459,7 +459,7 @@ private abbrev globalTopFrobSet :
       globalCurveSheaf.{u}.obj.obj (Opposite.op ⊤)) :=
   Set.range fun n : OddNatPos ↦ globalCurveFrobenius.{u} n.1 (mem_oddNatPosSubmonoid_iff.1 n.2) ⊤
 
-/-- Stalk compatibility rigidity matching `prop:global_sections_frobenius`: any
+/-- Stalk compatibility rigidity matching Proposition 7.3: any
 odd-Frobenius-fixed global section agrees globally, at every finite prime stalk
 $(p) \in \mathcal{P}$, and on both the finite and archimedean pullback projections with the
 $\mathbf{F}_{1^2}$-image of its generic specialization $s_\eta \in \mathbf{F}_{1^2}(k_+)$, and
@@ -527,7 +527,7 @@ theorem globalCurveTop_frobFixed_stalk_compat {k : ℕ}
         ψ.toHom.toHom.app k s)
       ((Category.assoc _ _ _).trans (globalCurveGenericSpec_eq_cInfty.{u} ⊤ hTop).symm)
 
-/-- Proposition `prop:global_sections_frobenius` (categorical global sections):
+/-- Proposition 7.3 (categorical global sections):
 $\Gamma(\bar{\mathscr{C}}, \mathcal{O}_{\bar{\mathscr{C}}}) =
 \mathrm{Hom}_{\widehat{\mathbb{N}^\times_{\mathrm{odd}}}}(\mathbf{1},
 \mathcal{O}_{\bar{\mathscr{C}}}(\top)(k_+)) \simeq \mathbf{F}_{1^2}(k_+)$. -/
@@ -624,7 +624,7 @@ private lemma exists_globalCurveTop_evalPrime_eq (p : ℕ) (hp : p.Prime) {k : �
   let D := (OpenNhds.inclusion (X := TopCat.of GlobalCurveSpace) z₀).op ⋙ globalCurveSheaf.{u}.obj
   let D' := eSmall.symm.functor ⋙ D
   let hc₁ := CommSAlgebraOver.isColimitFilteredColimitCocone D'
-  let hc₂ := (isColimit_globalCurvePrimeStalkCocone.{u} p hp).whiskerEquivalence eSmall.symm
+  let hc₂ := (isColimitGlobalCurvePrimeStalkCocone.{u} p hp).whiskerEquivalence eSmall.symm
   let iso : CommSAlgebraOver.filteredColimit D' ≅ finPrimeStalkAlg.{u} p :=
     hc₁.coconePointUniqueUpToIso hc₂
   obtain ⟨⟨j, sU⟩, hj⟩ := Quotient.exists_rep (iso.inv.toHom.toHom.app k a)

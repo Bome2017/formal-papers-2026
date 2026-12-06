@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Field-Valued Points of the Unfolded Line $\mathcal{X}$
 
-This module formalizes Proposition  of Alain Connes and Caterina Consani,
+This module formalizes Proposition 3.2 (`CC.tex:619-758`) of Alain Connes and Caterina Consani,
 *The Absolute Twistor Line and the Geometry of $\overline{\mathrm{Spec}\,\mathbf{Z}}$*,
 constructing the glued set of $K$-valued points $\mathcal{X}(K)$ of the Bombelli-enriched
 projective line $\mathcal{X} = (\mathbb{P}^1_{\mathbf{F}_{1^2}}, \mathcal{O})$ and establishing
@@ -40,7 +40,7 @@ its complete arithmetic trichotomy governed by the solvability of $x^2 = -1$ ove
 - `Papers.arxiv_2609_00299.XF12Points`, `Papers.arxiv_2609_00299.xF12PointsInl`,
   `Papers.arxiv_2609_00299.xF12PointsInr`, `Papers.arxiv_2609_00299.xAffinePointsFunctor`,
   `Papers.arxiv_2609_00299.xF12PointsCocone`,
-  `Papers.arxiv_2609_00299.isColimit_xF12PointsCocone`,
+  `Papers.arxiv_2609_00299.isColimitXF12PointsCocone`,
   `Papers.arxiv_2609_00299.xF12PointsEquivColimit`: glued set $\mathcal{X}(K)$ of $K$-valued
   points, realized as the categorical colimit
   $\varinjlim_{U \text{ affine}} \mathrm{Hom}_{\mathbf{F}_{1^2}}(\mathcal{O}(U), HK)$.
@@ -50,26 +50,26 @@ its complete arithmetic trichotomy governed by the solvability of $x^2 = -1$ ove
   `Papers.arxiv_2609_00299.xF12PointsEquivSumProjLine`,
   `Papers.arxiv_2609_00299.xF12PointsComplexEquiv`: canonical doubled projective line
   $\mathbb{P}^1(K) \sqcup \mathbb{P}^1(K)$ when $\mathrm{char}(K) \neq 2$ and $i_K^2 = -1$.
-- `Papers.arxiv_2609_00299.xF12PointsEquivOnePoint_of_charTwo`,
-  `Papers.arxiv_2609_00299.xF12PointsEquivProjLine_of_charTwo`,
+- `Papers.arxiv_2609_00299.xF12PointsEquivOnePointOfCharTwo`,
+  `Papers.arxiv_2609_00299.xF12PointsEquivProjLineOfCharTwo`,
   `Papers.arxiv_2609_00299.xF12PointsZModTwoEquiv`: single projective line $\mathbb{P}^1(K)$
   when $\mathrm{char}(K) = 2$.
 
 ## Source correspondence
 
 Citing `CC.tex` (`arXiv:2609.00299`, Section 3):
-- : `Papers.arxiv_2609_00299.XF12Points`,
+- Proposition 3.2 (`CC.tex:619-758`): `Papers.arxiv_2609_00299.XF12Points`,
   `Papers.arxiv_2609_00299.xAffinePointsFunctor`,
   `Papers.arxiv_2609_00299.xF12PointsCocone`,
-  `Papers.arxiv_2609_00299.isColimit_xF12PointsCocone`,
+  `Papers.arxiv_2609_00299.isColimitXF12PointsCocone`,
   `Papers.arxiv_2609_00299.xF12PointsEquivColimit`,
   `Papers.arxiv_2609_00299.isEmpty_xF12Points_of_no_sqrt_neg_one`,
   `Papers.arxiv_2609_00299.isEmpty_xF12Points_real`,
   `Papers.arxiv_2609_00299.xF12PointsEquivSumOnePoint`,
   `Papers.arxiv_2609_00299.xF12PointsEquivSumProjLine`,
   `Papers.arxiv_2609_00299.xF12PointsComplexEquiv`,
-  `Papers.arxiv_2609_00299.xF12PointsEquivOnePoint_of_charTwo`,
-  `Papers.arxiv_2609_00299.xF12PointsEquivProjLine_of_charTwo`,
+  `Papers.arxiv_2609_00299.xF12PointsEquivOnePointOfCharTwo`,
+  `Papers.arxiv_2609_00299.xF12PointsEquivProjLineOfCharTwo`,
   `Papers.arxiv_2609_00299.xF12PointsZModTwoEquiv`.
 
 ## Formalization notes
@@ -262,7 +262,7 @@ def xF12PointsLift {K : Type u} [Field K] {α : Sort*}
 
 /-! ### 2. Case 1: Fields with no square root of $-1$ -/
 
-/-- Proposition `prop:points_X_K` (Part 1): if $K$ contains no square root of $-1$, then
+/-- Proposition 3.2 (Part 1): if $K$ contains no square root of $-1$, then
 $\mathcal{X}(K) = \varnothing$. -/
 theorem isEmpty_xF12Points_of_no_sqrt_neg_one {K : Type u} [Field K]
     (h : ¬ ∃ j : K, j ^ 2 = -1) : IsEmpty (XF12Points K) :=
@@ -271,7 +271,7 @@ theorem isEmpty_xF12Points_of_no_sqrt_neg_one {K : Type u} [Field K]
     | inl φ => exact h ⟨(xPlusPointsEquiv K φ).2.1, (xPlusPointsEquiv K φ).2.2⟩
     | inr φ => exact h ⟨(xMinusPointsEquiv K φ).2.1, (xMinusPointsEquiv K φ).2.2⟩⟩
 
-/-- Concrete instance of Proposition `prop:points_X_K` (Part 1): $\mathcal{X}(\mathbb{R}) =
+/-- Concrete instance of Proposition 3.2 (Part 1): $\mathcal{X}(\mathbb{R}) =
 \varnothing$. -/
 theorem isEmpty_xF12Points_real : IsEmpty (XF12Points ℝ) :=
   isEmpty_xF12Points_of_no_sqrt_neg_one fun ⟨j, hj⟩ ↦ by
@@ -320,7 +320,7 @@ private def xF12PointsChartToSumOnePoint {K : Type u} [Field K] (iK : K) :
     let q : OnePoint K := if p.1 = 0 then ∞ else (p.1⁻¹ : K)
     exact if p.2.1 = -iK then Sum.inl q else Sum.inr q
 
-/-- Proposition `prop:points_X_K` (Part 2, one-point model): if $\mathrm{char}(K) \neq 2$ and
+/-- Proposition 3.2 (Part 2, one-point model): if $\mathrm{char}(K) \neq 2$ and
 $i_K \in K$ satisfies $i_K^2 = -1$, then $\mathcal{X}(K) \cong \mathbb{P}^1(K) \sqcup
 \mathbb{P}^1(K)$, where the first copy glues $K \times \{i_K\}_+$ with $K \times \{-i_K\}_-$ and
 the second glues $K \times \{-i_K\}_+$ with $K \times \{i_K\}_-$. -/
@@ -478,7 +478,7 @@ def xF12PointsEquivSumOnePoint {K : Type u} [Field K] (hchar : ringChar K ≠ 2)
             rw [Equiv.apply_symm_apply]
             simp [hneg_ne] }
 
-/-- Proposition `prop:points_X_K` (Part 2, projective line model): if $\mathrm{char}(K) \neq 2$
+/-- Proposition 3.2 (Part 2, projective line model): if $\mathrm{char}(K) \neq 2$
 and $i_K^2 = -1$, then $\mathcal{X}(K) \cong \mathbb{P}^1(K) \sqcup \mathbb{P}^1(K)$. -/
 def xF12PointsEquivSumProjLine {K : Type u} [Field K] (hchar : ringChar K ≠ 2)
     (iK : K) (hiK : iK ^ 2 = -1) :
@@ -592,7 +592,7 @@ $s \neq 0$. -/
   unfold xF12PointsEquivSumOnePoint
   rfl
 
-/-- Concrete specialization of Proposition `prop:points_X_K` (Part 2):
+/-- Concrete specialization of Proposition 3.2 (Part 2):
 $\mathcal{X}(\mathbb{C}) \cong \mathbb{P}^1(\mathbb{C}) \sqcup \mathbb{P}^1(\mathbb{C})$. -/
 def xF12PointsComplexEquiv : XF12Points ℂ ≃ OnePoint ℂ ⊕ OnePoint ℂ :=
   xF12PointsEquivSumOnePoint (by rw [ringChar.eq_zero]; decide) Complex.I Complex.I_sq
@@ -606,9 +606,9 @@ private def xF12PointsChartToOnePointCharTwo {K : Type u} [Field K] :
     classical
     exact if (xMinusPointsEquiv K φ).1 = 0 then ∞ else ((xMinusPointsEquiv K φ).1⁻¹ : K)
 
-/-- Proposition `prop:points_X_K` (Part 3, one-point model): if $\mathrm{char}(K) = 2$, then
+/-- Proposition 3.2 (Part 3, one-point model): if $\mathrm{char}(K) = 2$, then
 $j^2 = -1$ has the unique solution $j = 1$ and $\mathcal{X}(K) \cong \mathbb{P}^1(K)$. -/
-def xF12PointsEquivOnePoint_of_charTwo {K : Type u} [Field K] (hchar : ringChar K = 2) :
+def xF12PointsEquivOnePointOfCharTwo {K : Type u} [Field K] (hchar : ringChar K = 2) :
     XF12Points K ≃ OnePoint K := by
   have h2 : (2 : K) = 0 := by
     have := ringChar.Nat.cast_ringChar (R := K)
@@ -701,26 +701,26 @@ def xF12PointsEquivOnePoint_of_charTwo {K : Type u} [Field K] (hchar : ringChar 
           dsimp only [xF12PointsChartToOnePointCharTwo]
           rw [Equiv.apply_symm_apply] }
 
-/-- Proposition `prop:points_X_K` (Part 3, projective line model): if $\mathrm{char}(K) = 2$,
+/-- Proposition 3.2 (Part 3, projective line model): if $\mathrm{char}(K) = 2$,
 then $\mathcal{X}(K) \cong \mathbb{P}^1(K)$. -/
-def xF12PointsEquivProjLine_of_charTwo {K : Type u} [Field K] (hchar : ringChar K = 2) :
+def xF12PointsEquivProjLineOfCharTwo {K : Type u} [Field K] (hchar : ringChar K = 2) :
     XF12Points K ≃ Projectivization K (Fin 2 → K) :=
   let _ : DecidableEq K := Classical.decEq K
-  (xF12PointsEquivOnePoint_of_charTwo hchar).trans (OnePoint.equivProjectivization K)
+  (xF12PointsEquivOnePointOfCharTwo hchar).trans (OnePoint.equivProjectivization K)
 
 @[simp, grind =] theorem xF12PointsEquivOnePoint_of_charTwo_inl {K : Type u} [Field K]
     (hchar : ringChar K = 2) (φ : xAlgPlus.{u} ⟶ emOverF12 K) :
-    xF12PointsEquivOnePoint_of_charTwo hchar (xF12PointsInl φ) =
+    xF12PointsEquivOnePointOfCharTwo hchar (xF12PointsInl φ) =
       ((xPlusPointsEquiv K φ).1 : OnePoint K) := by
-  unfold xF12PointsEquivOnePoint_of_charTwo
+  unfold xF12PointsEquivOnePointOfCharTwo
   rfl
 
 @[grind =] theorem xF12PointsEquivOnePoint_of_charTwo_inr_zero {K : Type u} [Field K]
     (hchar : ringChar K = 2) (φ : xAlgMinus.{u} ⟶ emOverF12 K)
     (h0 : (xMinusPointsEquiv K φ).1 = 0) :
-    xF12PointsEquivOnePoint_of_charTwo hchar (xF12PointsInr φ) = (∞ : OnePoint K) := by
+    xF12PointsEquivOnePointOfCharTwo hchar (xF12PointsInr φ) = (∞ : OnePoint K) := by
   classical
-  unfold xF12PointsEquivOnePoint_of_charTwo
+  unfold xF12PointsEquivOnePointOfCharTwo
   change xF12PointsChartToOnePointCharTwo (Sum.inr φ) = ∞
   dsimp only [xF12PointsChartToOnePointCharTwo]
   exact ite_eq_left_iff.mpr fun h ↦ absurd h0 h
@@ -728,18 +728,18 @@ def xF12PointsEquivProjLine_of_charTwo {K : Type u} [Field K] (hchar : ringChar 
 @[grind =] theorem xF12PointsEquivOnePoint_of_charTwo_inr_ne_zero {K : Type u} [Field K]
     (hchar : ringChar K = 2) (φ : xAlgMinus.{u} ⟶ emOverF12 K)
     (h0 : (xMinusPointsEquiv K φ).1 ≠ 0) :
-    xF12PointsEquivOnePoint_of_charTwo hchar (xF12PointsInr φ) =
+    xF12PointsEquivOnePointOfCharTwo hchar (xF12PointsInr φ) =
       (((xMinusPointsEquiv K φ).1⁻¹ : K) : OnePoint K) := by
   classical
-  unfold xF12PointsEquivOnePoint_of_charTwo
+  unfold xF12PointsEquivOnePointOfCharTwo
   change xF12PointsChartToOnePointCharTwo (Sum.inr φ) = _
   dsimp only [xF12PointsChartToOnePointCharTwo]
   exact ite_eq_right_iff.mpr fun h ↦ absurd h h0
 
-/-- Concrete characteristic-$2$ witness for Proposition `prop:points_X_K` (Part 3):
+/-- Concrete characteristic-$2$ witness for Proposition 3.2 (Part 3):
 $\mathcal{X}(\mathbf{F}_2) \cong \mathbb{P}^1(\mathbf{F}_2)$. -/
 def xF12PointsZModTwoEquiv : XF12Points (ZMod 2) ≃ OnePoint (ZMod 2) :=
-  xF12PointsEquivOnePoint_of_charTwo (ZMod.ringChar_zmod_n 2)
+  xF12PointsEquivOnePointOfCharTwo (ZMod.ringChar_zmod_n 2)
 
 /-! ### 5. Categorical colimit characterization $\mathcal{X}(K) \cong
 \varinjlim_{U \text{ affine}} \mathrm{Hom}_{\mathbf{F}_{1^2}}(\mathcal{O}(U), HK)$ -/
@@ -965,7 +965,7 @@ theorem xF12PointsCocone_ι_generic (K : Type u) [Field K]
 
 /-- `xF12PointsCocone K` is a colimit cocone, realizing `XF12Points K` as the categorical
 colimit $\varinjlim_{U \text{ affine}} \mathrm{Hom}_{\mathbf{F}_{1^2}}(\mathcal{O}(U), HK)$. -/
-def isColimit_xF12PointsCocone (K : Type u) [Field K] :
+def isColimitXF12PointsCocone (K : Type u) [Field K] :
     CategoryTheory.Limits.IsColimit (xF12PointsCocone K) where
   desc s :=
     TypeCat.ofHom <| xF12PointsLift
@@ -1058,7 +1058,7 @@ def isColimit_xF12PointsCocone (K : Type u) [Field K] :
 $\varinjlim_{U \text{ affine}} \mathrm{Hom}_{\mathbf{F}_{1^2}}(\mathcal{O}(U), HK)$. -/
 def xF12PointsEquivColimit (K : Type u) [Field K] :
     XF12Points K ≃ CategoryTheory.Limits.colimit (xAffinePointsFunctor K) :=
-  ((isColimit_xF12PointsCocone K).coconePointUniqueUpToIso
+  ((isColimitXF12PointsCocone K).coconePointUniqueUpToIso
     (CategoryTheory.Limits.colimit.isColimit (xAffinePointsFunctor K))).toEquiv
 
 theorem xF12PointsEquivColimit_cocone_ι (K : Type u) [Field K] (U : P1AffineOpen)
@@ -1066,7 +1066,7 @@ theorem xF12PointsEquivColimit_cocone_ι (K : Type u) [Field K] (U : P1AffineOpe
     xF12PointsEquivColimit K ((xF12PointsCocone K).ι.app U φ) =
       CategoryTheory.Limits.colimit.ι (xAffinePointsFunctor K) U φ := by
   have h := ConcreteCategory.congr_hom
-    ((isColimit_xF12PointsCocone K).comp_coconePointUniqueUpToIso_hom
+    ((isColimitXF12PointsCocone K).comp_coconePointUniqueUpToIso_hom
       (CategoryTheory.Limits.colimit.isColimit (xAffinePointsFunctor K)) U) φ
   rw [types_comp_apply] at h
   exact h

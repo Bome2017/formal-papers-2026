@@ -16,7 +16,7 @@ public import Papers.arxiv_2603_11934.DecodingComplexity
 # Upper-Weight Bounded De Bruijn Decoding and Section 2.1 Examples
 
 Formalizes the concrete Section 2.1 bounded-weight examples (`subset.tex:237, 248, 252`) and the
-full Section 5 complement reduction (`\label{sec:upper}`, `subset.tex:615–635`) reducing universal
+full Section 5 complement reduction (`subset.tex:615–635`) reducing universal
 cycle construction, ranking, and unranking for $\mathbf{S}_k(n, w_\downarrow)$ to
 $\mathbf{S}_k(n, (kn - w + n)^\uparrow)$ via symbolwise complementation $\mathrm{comp}(\mathbf{s})$.
 
@@ -44,9 +44,8 @@ $\mathbf{S}_k(n, (kn - w + n)^\uparrow)$ via symbolwise complementation $\mathrm
   - Section 2.1 (lines 237, 248, 252): $\mathbf{N}_2(4, 6^\uparrow)$,
     $\mathcal{G}_2(4, 6^\uparrow)$, and the non-universal-cycle counterexample for
     $\mathbf{S}_2(4, 6_\downarrow)$.
-  - Section 5 (`\label{sec:upper}`, lines 615–635): complement $\mathrm{comp}$, Example at
-    `subset.tex:623`, $\mathcal{G}_k(n, w_\downarrow)$, and Corollary `\ref{cor:S2}`
-    (`subset.tex:632`).
+  - Section 5 (lines 615–635): complement $\mathrm{comp}$, Example at
+    `subset.tex:623`, $\mathcal{G}_k(n, w_\downarrow)$, and Corollary 5.1 (`subset.tex:632`).
 
 ## Formalization Notes
 
@@ -386,7 +385,7 @@ theorem list_isUniversalCycleFor_upperGranddaddy {k n w : ℕ} (hk : 1 ≤ k) (h
   exact (isUniversalCycle_iff_list_isUniversalCycleFor hpos hlen).mp
     (isUniversalCycle_upperGranddaddy hk hn w)
 
-/-! ### Ranking, unranking, and Corollary `\ref{cor:S2}` -/
+/-! ### Ranking, unranking, and Corollary 5.1 -/
 
 private theorem dual_weight_le {k n w : ℕ} (hk : 1 ≤ k) (hw : n ≤ w) :
     k * n - w + n ≤ k * n := by
@@ -633,7 +632,7 @@ theorem upperUnrankSteps_le_max {k n w r : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) (h
   (upperUnrankSteps_le_dpStepsUpperUnrank hk hn hw hr1 hr2).trans
     (dpStepsUpperUnrank_le_max hk hn)
 
-/-- Corollary `\ref{cor:S2}` (`subset.tex:632`): for $1 < k$ and $1 \le n$, the universal cycle
+/-- Corollary 5.1 (`subset.tex:632`): for $1 < k$ and $1 \le n$, the universal cycle
 $\mathcal{G}_k(n, w_\downarrow)$ for $\mathbf{S}_k(n, w_\downarrow)$ can be ranked in
 $\mathcal{O}(n^3 k^2)$ time and unranked in $\mathcal{O}(n^4 k^2 \log k)$ time using
 $\mathcal{O}(n^3 k)$ space (both abstract bounds and actual step counters `upperRankSteps` and
@@ -664,7 +663,7 @@ theorem upper_decoding_corollary {k n : ℕ} (hk : 1 < k) (hn : 1 ≤ n) :
     exact ⟨upperUnrankSteps_le hk hn hw hr1 hr2, hmem, hcs,
       upperRank_upperUnrank hk.le hn hw hr1 hr2⟩
 
-/-- Uniform version of Corollary `\ref{cor:S2}` covering all $1 \le k$ and $1 \le n$ via
+/-- Uniform version of Corollary 5.1 covering all $1 \le k$ and $1 \le n$ via
 `max 1 (Nat.clog 2 k)`. -/
 theorem upper_decoding_corollary_all {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
     dpSpaceUpperRank k n ≤ 21 * n ^ 3 * k ∧

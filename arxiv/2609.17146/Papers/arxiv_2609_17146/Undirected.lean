@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Giacomo Como, Fabio Fagnani, Stephane
-   Durand, "Intervention problems in the Linear Threshold Model: a general formulation and new
-   results", arXiv:2609.17146, https://arxiv.org/abs/2609.17146. Original paper copyright (c)
+   Adapted (AI-generated Lean 4 formalization) from: Giacomo Como, Stephane Durand, Fabio
+   Fagnani, "Intervention problems in the Linear Threshold Model: a general formulation and new
+   results", arXiv:2609.17146v1, https://arxiv.org/abs/2609.17146. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -65,10 +65,10 @@ Linear Threshold Model (LTM) over undirected weighted networks:
 ## Source correspondence
 
 - `Mitter-arxiv.tex`:
-  - Section 2 (`\label{sec:model}`, lines 218–225) and Section 5 opening (lines 471–474):
+  - Section 2 (lines 218–225) and Section 5 opening (lines 471–474):
     `IsUndirectedWeightMatrix`,
     `isUndirectedWeightMatrix_adjMatrix`.
-  - Section 5, Proposition 5.1 (`\label{lemma:equalize}`, lines 475–490):
+  - Section 5, Proposition 5.1 (lines 475–490):
     `sum_activatedWeight_eq_half_sum_outWeight`,
     `maxActivatedWeight_eq_half_sum_outWeight`,
     `sum_activatedWeight_eq_maxActivatedWeight`,
@@ -87,14 +87,14 @@ Linear Threshold Model (LTM) over undirected weighted networks:
     `activatedWeight_add_activatedWeight_reversePerm`,
     `activatedWeight_reversePerm`,
     `minInterventionVec_one_sub_reversePerm`.
-  - Section 5, Lemma 5.2 (`\label{lemma:reversed}`, lines 506–524):
+  - Section 5, Lemma 5.2 (lines 506–524):
     `lcisPermCost_one_sub_reversePerm_of_diag_zero`,
     `lcisPermCost_one_sub_reversePerm`,
     `lcisPermCost_one_sub_reversePerm_eq_half_sum_outWeight`,
     `lcisPermCost_one_sub_reversePerm_eq_sub_sum`,
     `IsUndirectedWeightMatrix.lcisPermCost_one_sub_reversePerm`,
     `IsUndirectedWeightMatrix.lcisPermCost_one_sub_reversePerm_eq_sub_sum`.
-  - Section 5, Corollary 5.3 (`\label{cor:rev}`, lines 528–536):
+  - Section 5, Corollary 5.3 (lines 528–536):
     `lcisOptimalCost_one_sub`,
     `lcisOptimalCost_eq_one_sub_add`,
     `lcisOptimalCost_eq_one_sub_add_sum`,
@@ -105,7 +105,7 @@ Linear Threshold Model (LTM) over undirected weighted networks:
 
 ## Formalization Notes
 
-- **Sign transposition in Corollary 5.3 (`\label{cor:rev}`, line 530)**:
+- **Sign transposition in Corollary 5.3 (line 530)**:
   Line 530 of `Mitter-arxiv.tex` states the optimal-cost reversal formula as
   `C*(𝒢, θ) = C*(𝒢, 1 - θ) - ∑_{i ∈ 𝒱} θ_i w_i + W*`. Taking the minimum over `σ ∈ 𝒮_n` in
   Lemma 5.2 (`\bar{C}(\bar{σ}) = C(σ) - ∑_{i ∈ 𝒱} θ_i w_i + W*`, line 508) gives
@@ -119,14 +119,14 @@ Linear Threshold Model (LTM) over undirected weighted networks:
   (`exists_cycleGraph_three_reversal_sign_counterexample`). The optimal-permutation
   equivalence `σ ∈ 𝒮*_{(𝒢, θ)} ↔ \bar{σ} ∈ 𝒮*_{(𝒢, 1 - θ)}` on line 532 holds as stated
   (`mem_lcisOptimalPerms_iff_reversePerm_mem_one_sub`).
-- **Explicit loopless hypothesis in Proposition 5.1 (`\label{lemma:equalize}`, line 486)**:
+- **Explicit loopless hypothesis in Proposition 5.1 (line 486)**:
   Splitting the off-diagonal sum `∑_{1 ≤ s < t ≤ n} W_{σ_t, σ_s}` as half the full double sum
   `∑_{1 ≤ t ≤ n} ∑_{1 ≤ s ≤ n} W_{σ_t, σ_s}` relies on vanishing self-loop weights `W_{ii} = 0`,
   made explicit in `IsUndirectedWeightMatrix` and in the `hLoop : ∀ i, W i i = 0`
   hypotheses of the conservation and reversal theorems.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17146
 
@@ -136,6 +136,7 @@ section UndirectedMatrix
 
 /-- A real square matrix `W` is an undirected weight matrix if it has nonnegative entries, is
 symmetric (`Wᵀ = W`), and has zero diagonal (`∀ i, W i i = 0`, i.e. no self-loops). -/
+@[expose]
 def IsUndirectedWeightMatrix {V : Type*} (W : Matrix V V ℝ) : Prop :=
   W.IsNonnegWeightMatrix ∧ W.IsSymm ∧ ∀ i, W i i = 0
 
@@ -366,7 +367,7 @@ section ReversedPerm
 
 /-- The reversed activation permutation `σ̄` on `Fin n`, precomposing `σ` with the order-reversing
 involution `Fin.revPerm` so that `(reversePerm σ) t = σ t.rev`. -/
-def reversePerm {n : ℕ} (σ : Equiv.Perm (Fin n)) : Equiv.Perm (Fin n) :=
+@[expose] def reversePerm {n : ℕ} (σ : Equiv.Perm (Fin n)) : Equiv.Perm (Fin n) :=
   Fin.revPerm.trans σ
 
 /-- Definitional unfolding of `reversePerm`. -/
@@ -406,7 +407,7 @@ theorem reversePerm_surjective {n : ℕ} : Function.Surjective (@reversePerm n) 
   reversePerm_involutive.surjective
 
 /-- Permutation reversal bundled as a self-inverse equivalence on `Equiv.Perm (Fin n)`. -/
-def reversePermEquiv {n : ℕ} : Equiv.Perm (Fin n) ≃ Equiv.Perm (Fin n) where
+@[expose] def reversePermEquiv {n : ℕ} : Equiv.Perm (Fin n) ≃ Equiv.Perm (Fin n) where
   toFun := reversePerm
   invFun := reversePerm
   left_inv := reversePerm_reversePerm

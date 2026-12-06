@@ -48,21 +48,21 @@ Formalization of Section 2 of Matthew Earnshaw, Chad Nester, and Mario Román,
 * `PartialCommMonoid`: Section 2, Definition 2 (`arxivmain.tex` L831–842).
 * `PCMHom`, `instCategoryPartialCommMonoid`: Section 2, Definition 3 (`arxivmain.tex` L846–854).
 * `ExtensionOrder`: Section 2, Definition 4 (`arxivmain.tex` L856–859).
-* `le_cong`: Section 2, Lemma `\label{lem:leqslant-cong}` (`arxivmain.tex` L868–875).
-* `pcmOne`..`joinSemilatticePCM`: Examples `\label{pcmone}`, `\label{pcm2}`, `\label{powersetpcm}`,
-  `\label{prodpcm}`, `\label{ex:rw}`, `\label{ex:intgrad}`, `\label{devquant}`, `\label{ex:nmax}`,
-  `\label{ex:nplus}`, `\label{pcm3}` (`arxivmain.tex` L879–906, L1093–1152, L1368–1382).
-* `IsSeparationAlgebra`, `EffectAlgebra`: Section 2 (`arxivmain.tex` L927–935).
+* `le_cong`: Section 2, Lemma 1 (`arxivmain.tex` L868–875).
+* `pcmOne`..`joinSemilatticePCM`: Examples 1–3 (`arxivmain.tex` L879–895), Definition 5
+  (`arxivmain.tex` L897–906), Examples 7–11 (`arxivmain.tex` L1093–1148), and Example 14
+  (`arxivmain.tex` L1368–1382).
+* `IsSeparationAlgebra`, `EffectAlgebra`: Section 2, Definitions 6–7 (`arxivmain.tex` L927–935).
 
 ## Formalization notes
 
-See `Papers/arxiv-2603.16375/README.md` (`## Formalization Notes`) for notes on `L931–935`
+See `README.md` (`## Formalization Notes`) for notes on `L931–935`
 (the prose claim that every separation algebra's extension preorder is a poset and the omission
 of Foulis–Bennett's zero-one axiom in the stated effect-algebra definition, illustrated on
 `(ℤ, +, 0)`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_16375
 
@@ -73,6 +73,7 @@ universe u v w
 /-! ### Kleene and directed partial equalities -/
 
 /-- Kleene equality `x ≃ y`: if either side is defined, both are defined and equal. -/
+@[expose]
 def kleeneEq {α : Type*} (x y : Option α) : Prop := x = y
 
 @[simp]
@@ -80,6 +81,7 @@ theorem kleeneEq_iff {α : Type*} (x y : Option α) : kleeneEq x y ↔ x = y := 
 
 /-- Directed partial equality `x ≾ y`: whenever `x` is defined (`some a`), so is `y` and
 `y = some a`. -/
+@[expose]
 def venturiEq {α : Type*} (x y : Option α) : Prop :=
   ∀ a : α, x = some a → y = some a
 
@@ -133,6 +135,7 @@ theorem zero_add? (a : E) : E.add? E.zero a = some a := by
 scoped[Papers.arxiv_2603_16375] attribute [simp] PartialCommMonoid.add?_zero
 
 /-- Orthogonality `a ⊥ b`: `a ⊕ b` is defined. -/
+@[expose]
 def Orth (E : PartialCommMonoid.{u}) (a b : E) : Prop := (E.add? a b).isSome
 
 theorem orth_iff (a b : E) : E.Orth a b ↔ ∃ c : E, E.add? a b = some c :=
@@ -151,6 +154,7 @@ theorem orth_zero (a : E) : E.Orth a E.zero := (E.orth_iff a E.zero).mpr ⟨a, E
 theorem zero_orth (a : E) : E.Orth E.zero a := (E.orth_iff E.zero a).mpr ⟨a, E.zero_add? a⟩
 
 /-- The defined sum `a ⊕ b` when `E.Orth a b` holds. -/
+@[expose]
 def add (E : PartialCommMonoid.{u}) {a b : E} (h : E.Orth a b) : E :=
   Option.get (E.add? a b) h
 
@@ -217,6 +221,7 @@ theorem add_assoc_eq {a b c : E} (hab : E.Orth a b) (hc : E.Orth (E.add hab) c)
   exact (add_eq_of_add?_eq_some h1).symm
 
 /-- The extension preorder relation on `E`: `a ≤ b` iff `∃ c, a ⊕ c = some b`. -/
+@[expose]
 def extLE (E : PartialCommMonoid.{u}) (a b : E) : Prop :=
   ∃ c : E, E.add? a c = some b
 
@@ -341,6 +346,7 @@ theorem map_extLE (f : PCMHom E F) {a b : E} (h : E.extLE a b) : F.extLE (f a) (
   exact ⟨f c, f.map_add? hc⟩
 
 /-- The identity homomorphism of PCMs. -/
+@[expose]
 def id (E : PartialCommMonoid.{u}) : PCMHom E E where
   toFun a := a
   map_zero' := rfl
@@ -350,6 +356,7 @@ def id (E : PartialCommMonoid.{u}) : PCMHom E E where
 theorem id_apply (E : PartialCommMonoid.{u}) (a : E) : PCMHom.id E a = a := rfl
 
 /-- Composition of PCM homomorphisms. -/
+@[expose]
 def comp (g : PCMHom F G) (f : PCMHom E F) : PCMHom E G where
   toFun a := g (f a)
   map_zero' := by simp
@@ -382,6 +389,7 @@ theorem pcm_comp_apply {E F G : PartialCommMonoid.{u}} (f : E ⟶ F) (g : F ⟶ 
 /-! ### Examples of partial commutative monoids -/
 
 /-- Example `pcmone`: the singleton PCM `1` with unique total operation. -/
+@[expose]
 def pcmOne : PartialCommMonoid.{u} where
   carrier := PUnit.{u + 1}
   zero := PUnit.unit
@@ -395,6 +403,7 @@ theorem pcmOne_add? (a b : pcmOne.{u}) : pcmOne.add? a b = some PUnit.unit := rf
 
 /-- Example `pcm2`: the two-element PCM `2` on `ULift Bool` (`false = 0`, `true = 1`),
 with `1 ⊕ 1` undefined. -/
+@[expose]
 def pcmTwo : PartialCommMonoid.{u} where
   carrier := ULift.{u} Bool
   zero := ⟨false⟩
@@ -410,9 +419,11 @@ def pcmTwo : PartialCommMonoid.{u} where
     cases a <;> cases b <;> cases c <;> rfl
 
 /-- The grade `0` element of `pcmTwo`. -/
+@[expose]
 def pcmTwoZero : pcmTwo.{u} := ⟨false⟩
 
 /-- The grade `1` element of `pcmTwo`. -/
+@[expose]
 def pcmTwoOne : pcmTwo.{u} := ⟨true⟩
 
 @[simp]
@@ -450,6 +461,7 @@ theorem pcmTwo_extLE_iff (a b : pcmTwo.{u}) :
   · exact iff_of_true (pcmTwo.extLE_refl _) (Or.inr rfl)
 
 /-- Example `powersetpcm`: the powerset PCM `(P(X), ⊎, ∅)` of disjoint union. -/
+@[expose]
 noncomputable def powersetPCM (X : Type u) : PartialCommMonoid.{u} where
   carrier := Set X
   zero := ∅
@@ -600,6 +612,7 @@ noncomputable def pcmTwoIsoPowersetUnit : pcmTwo.{u} ≅ powersetPCM PUnit.{u + 
       exact hS ⟨PUnit.unit, hmem⟩
 
 /-- Definition `prodpcm`: product of an indexed family of PCMs. -/
+@[expose]
 noncomputable def prodPCM {I : Type v} (A : I → PartialCommMonoid.{u}) :
     PartialCommMonoid.{max v u} where
   carrier := ∀ i : I, A i
@@ -675,6 +688,7 @@ noncomputable def prodPCM {I : Type v} (A : I → PartialCommMonoid.{u}) :
 
 /-- Example `ex:rw`: the read-write PCM `RW := (P(L)^2, ⊕, (∅, ∅))` enforcing non-interference
 (read-read overlap allowed, write overlaps forbidden). -/
+@[expose]
 noncomputable def rwPCM (L : Type u) : PartialCommMonoid.{u} where
   carrier := Set L × Set L
   zero := (∅, ∅)
@@ -752,6 +766,7 @@ noncomputable def rwPCM (L : Type u) : PartialCommMonoid.{u} where
     · rw [ite_eq_right h12, ite_eq_right h23]; rfl
 
 /-- Example `ex:intgrad`: the real interval PCM `([0, r], ∔, 0)` for `r ≥ 0`. -/
+@[expose]
 noncomputable def intervalPCM (r : ℝ) (hr : 0 ≤ r) : PartialCommMonoid.{0} where
   carrier := Set.Icc (0 : ℝ) r
   zero := ⟨0, le_rfl, hr⟩
@@ -802,11 +817,13 @@ theorem intervalPCM_zero (r : ℝ) (hr : 0 ≤ r) :
     (intervalPCM r hr).zero = (⟨0, le_rfl, hr⟩ : Set.Icc (0 : ℝ) r) := rfl
 
 /-- Example `devquant`: quantitative device PCM `[0, b]` as the product of interval PCMs. -/
+@[expose]
 noncomputable def deviceQuantPCM {D : Type u} (b : D → ℝ) (hb : ∀ d, 0 ≤ b d) :
     PartialCommMonoid.{u} :=
   prodPCM (fun d ↦ intervalPCM (b d) (hb d))
 
 /-- Any additive commutative monoid defines a total PCM. -/
+@[expose]
 def addCommMonoidPCM (M : Type u) [AddCommMonoid M] : PartialCommMonoid.{u} where
   carrier := M
   zero := 0
@@ -824,6 +841,7 @@ theorem addCommMonoidPCM_zero (M : Type u) [AddCommMonoid M] :
     (addCommMonoidPCM M).zero = (0 : M) := rfl
 
 /-- Example `ex:nmax`: the total commutative monoid `(ℕ, max, 0)` as a PCM. -/
+@[expose]
 def natMaxPCM : PartialCommMonoid.{0} where
   carrier := ℕ
   zero := 0
@@ -836,12 +854,14 @@ def natMaxPCM : PartialCommMonoid.{0} where
 theorem natMaxPCM_add? (a b : ℕ) : natMaxPCM.add? a b = some (max a b) := rfl
 
 /-- Example `ex:nplus`: the total commutative monoid `(ℕ, +, 0)` as a PCM. -/
+@[expose]
 def natPlusPCM : PartialCommMonoid.{0} := addCommMonoidPCM ℕ
 
 @[simp]
 theorem natPlusPCM_add? (a b : ℕ) : natPlusPCM.add? a b = some (a + b) := rfl
 
 /-- Example (Section 3): any join semilattice with bottom `(S, ⊔, ⊥)` is a total PCM. -/
+@[expose]
 def joinSemilatticePCM (S : Type u) [SemilatticeSup S] [OrderBot S] :
     PartialCommMonoid.{u} where
   carrier := S
@@ -857,6 +877,7 @@ theorem joinSemilatticePCM_add? (S : Type u) [SemilatticeSup S] [OrderBot S] (a 
 
 /-- Example `pcm3`: the three-element PCM `3 = {0, 1, 2}` with `2 ⊕ 2` undefined and
 `x ⊕ y = max x y` otherwise. -/
+@[expose]
 def pcmThree : PartialCommMonoid.{u} where
   carrier := ULift.{u} (Fin 3)
   zero := ⟨0⟩
@@ -897,6 +918,7 @@ theorem pcmThree_extLE_iff (x y : pcmThree.{u}) :
 
 /-- A separation algebra (Calcagno–O'Hearn–Yang) is a cancellative PCM:
 if `a ⊕ c = some d` and `b ⊕ c = some d`, then `a = b`. -/
+@[expose]
 def IsSeparationAlgebra (E : PartialCommMonoid.{u}) : Prop :=
   ∀ {a b c d : E}, E.add? a c = some d → E.add? b c = some d → a = b
 
@@ -944,6 +966,7 @@ structure EffectAlgebra (E : PartialCommMonoid.{u}) : Type u where
 namespace EffectAlgebra
 
 /-- The top element `1 := 0^⊥` of an effect algebra. -/
+@[expose]
 def top {E : PartialCommMonoid.{u}} (ea : EffectAlgebra E) : E := ea.compl E.zero
 
 theorem top_eq_compl_zero {E : PartialCommMonoid.{u}} (ea : EffectAlgebra E) :
@@ -1050,12 +1073,15 @@ theorem powersetPCM_extLE_iff (X : Type u) (S T : Set X) :
     rw [powersetPCM_add?_eq_some X hdisj, Set.union_sdiff_cancel hST]; rfl
 
 /-- The grade `0` element of `pcmThree`. -/
+@[expose]
 def pcmThreeZero : pcmThree.{u} := ⟨0⟩
 
 /-- The grade `1` element of `pcmThree`. -/
+@[expose]
 def pcmThreeOne : pcmThree.{u} := ⟨1⟩
 
 /-- The grade `2` element of `pcmThree`. -/
+@[expose]
 def pcmThreeTwo : pcmThree.{u} := ⟨2⟩
 
 @[simp]

@@ -56,9 +56,10 @@ The notes below record the mathematical statement discrepancies identified while
 
 ---
 
-### 4. Minor Typographical Note (Unchanged Mathematical Meaning)
+### 4. Minor Typographical and Domain-Convention Notes (Unchanged Mathematical Meaning)
 
-- In `arXiv:2605.03070v1`, Section 3, Eq. (12) (`main.tex` line 131), the parenthetical remark `(A(z_0) = 0)` is a typographical slip for the rescaled infrared Neumann condition $A'(z_0) = 0$ from Eq. (9) (`A'(z_m) = 0`), which the paper itself uses throughout Sections 4 and 8.
+- **Typographical boundary condition in Eq. (12)**: In `arXiv:2605.03070v1`, Section 3, Eq. (12) (`main.tex` line 131), the parenthetical remark `(A(z_0) = 0)` is a typographical slip for the rescaled infrared Neumann condition $A'(z_0) = 0$ from Eq. (9) (`A'(z_m) = 0`), which the paper itself uses throughout Sections 4 and 8.
+- **Explicit parameter nonvanishing and positivity assumptions**: Because the paper introduces $a = \sqrt{N_c}/(2\pi)$, $z' = q z \in (0, q z_m = z_0)$, and coefficients involving $\frac{1}{2q}$ and $\frac{1}{2 a q^3}$, the formalized theorems make explicit the implicit domain hypotheses $q \neq 0$ (and $0 < q$, $0 < z_m$ for the physical coordinate equivalence), $a \neq 0$, $0 < N_c$, and $0 < z_0$.
 
 ## Source & Attribution
 
@@ -88,4 +89,3 @@ The notes below record the mathematical statement discrepancies identified while
 | Section 9 & Appendix A (Eqs. 40–58, 68) | [`VolterraIteration.lean`](Papers/arxiv_2605_03070/VolterraIteration.lean) | `volterraKernelF`, `iteratedKernelF`, `volterraFredholm_iter_eq`, `abs_iteratedKernelF_le`, `explicitKernelBound`, `abs_volterraKernelF_le_explicitKernelBound`, `fredholmKernelK`, `fredholmKernelK_integral_eq`, `eq_const_mul_fredholmKernelK_of_volterraEq` |
 | Section 10 (Eqs. 59–66, Main Theorem) | [`MainTheorem.lean`](Papers/arxiv_2605_03070/MainTheorem.lean) | `fredholmDenominator`, `fredholmConstantC`, `axialPropagatorSolution`, `isAxialRescaledBVP_axialPropagatorSolution`, `existsUnique_isAxialRescaledBVP_of_fredholmNonzero`, `exists_isAxialRescaledBVP_iff`, `existsUnique_isAxialOriginalBVP_of_fredholmNonzero`, `exists_isAxialOriginalBVP_iff` |
 | Non-vacuity & Formalization notes Counterexamples | [`WitnessesAndErrata.lean`](Papers/arxiv_2605_03070/WitnessesAndErrata.lean) | `physicalQCD_nondegenerate_witness`, `physicalQCD_axialPropagator_existsUnique`, `flatPotential_closedForm_witness`, `erratum_lagrange_eq17_counterexample`, `sourceFormulaEq66_at_zero_eq_half`, `erratum_main_formula_eq66_counterexample`, `erratum_appendix_second_case_counterexample` |
-| Umbrella Export | [`../arxiv-2605.03070.lean`](Papers/arxiv_2605_03070/) | Re-exports all five modules under `Papers.arxiv_2605_03070` |

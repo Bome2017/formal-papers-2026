@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 Formalization of Section 2.2 algebraic relations (adjoints, vacuum action, BCH commutation
 relations `(1a)`, `(1b)`, `(2a)`, `(2b)`) of Schraven and Warzel,
 *"Fractional Quantum Hall States: Infinite Matrix Product Representation and its Implications"*
-(`arXiv:2601.12165v1`).
+(`arXiv:2601.12165v3`).
 
 ## Main declarations
 

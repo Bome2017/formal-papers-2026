@@ -36,11 +36,15 @@ View of Hallucination* (`arXiv:2610.16233v1`) under standard Lean axioms.
 * `Papers.arxiv_2610_16233.jointInformationBudget_finiteDensity`,
   `Papers.arxiv_2610_16233.jointInformationBudget_finiteDensity_deterministic`,
   `Papers.arxiv_2610_16233.jointInformationBudget_finiteDensity_exactError`,
-  `Papers.arxiv_2610_16233.jointInformationBudget_allAtomicObserved_finiteDensity`:
+  `Papers.arxiv_2610_16233.jointInformationBudget_allAtomicObserved_finiteDensity`,
+  `Papers.arxiv_2610_16233.jointInformationBudget_allAtomicObserved_finiteDensity_exactError`:
   non-asymptotic finite-density joint information-budget bounds at perfect atomic recall.
 * `Papers.arxiv_2610_16233.jointInformationBudget_liminf`,
+  `Papers.arxiv_2610_16233.jointInformationBudget_liminf_exactError`,
   `Papers.arxiv_2610_16233.jointInformationBudget`,
-  `Papers.arxiv_2610_16233.jointInformationBudget_allAtomicObserved`:
+  `Papers.arxiv_2610_16233.jointInformationBudget_exactError`,
+  `Papers.arxiv_2610_16233.jointInformationBudget_allAtomicObserved`,
+  `Papers.arxiv_2610_16233.jointInformationBudget_allAtomicObserved_exactError`:
   sparse atomic-fact limit ($\rho_1 = n_1 / N_1 \to 0$) joint information-budget lower bounds.
 * `Papers.arxiv_2610_16233.exists_jointInformationBudget_counterexample`,
   `Papers.arxiv_2610_16233.exists_nontrivial_jointInformationBudget_witness`:
@@ -49,16 +53,20 @@ View of Hallucination* (`arXiv:2610.16233v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-* `rules-and-facts.tex` (`\label{thm:joint-information-budget}`, Lines 36–106) and
-  `Appendix.tex` (`\label{eq:proof-rule-lower-bound}`, Lines 480–761) in `arXiv:2610.16233v1`.
+* `rules-and-facts.tex` (Remark 4.1 & Theorem 4.1, Lines 36–106) and
+  `Appendix.tex` (Eqs. (13)–(22), Lines 480–761) in `arXiv:2610.16233v1`.
 
 ## Formalization Notes
 
-* In `\label{thm:joint-information-budget}` and `\label{eq:proof-rule-lower-bound}`, when
+* In Theorem 4.1 (`rules-and-facts.tex:71-97`) and Eq. (13) (`Appendix.tex:485`), when
   $\mathbb{P}(\widehat{\Theta}(W) \neq \Theta) \le \varepsilon_\Theta$ is an inequality rather than
   an equality, monotonicity of Fano's bound requires $\varepsilon_\Theta \le 1 - 1 / N_\Theta$, as
   shown on genuine carriers by `exists_jointInformationBudget_counterexample` (whereas
-  `jointInformationBudget_finiteDensity_exactError` holds unconditionally at the exact error rate).
+  `jointInformationBudget_finiteDensity_exactError`,
+  `jointInformationBudget_allAtomicObserved_finiteDensity_exactError`,
+  `jointInformationBudget_liminf_exactError`, `jointInformationBudget_exactError`, and
+  `jointInformationBudget_allAtomicObserved_exactError` hold unconditionally at the exact error
+  rate).
 -/
 
 public section
@@ -75,6 +83,7 @@ section GenInfoBound
 /-- Generalization information commitment
 $C_{\mathrm{gen}}(N, n, \mathrm{err}) = \frac{2 n (N - n) \max\{n, N - n\}}{N^2} \mathrm{err}^2$
 certified by expected generalization error $\mathrm{err}$ on an $N$-point supersample. -/
+@[nolint defsWithUnderscore]
 noncomputable def genInfoBound (N n : ℕ) (err : ℝ) : ℝ :=
   (2 * (n : ℝ) * ((N - n : ℕ) : ℝ) * max (n : ℝ) ((N - n : ℕ) : ℝ)) / (N : ℝ) ^ 2 * err ^ 2
 
@@ -396,6 +405,61 @@ theorem jointInformationBudget_allAtomicObserved_finiteDensity
     (ruleInfoBound_le_mutualInfoRV hN_Θ hW.aemeasurable hΘ.aemeasurable hΘ_hat hΘ_law herr hε_Θ)
     (hge.trans htot) hJ₁_law hind_J₁ τ hrec
 
+/-- **Exact-error finite-density joint information-budget bound for the all-atomic-observed
+training variant** $S_{\mathrm{full}} = (B, \widetilde{Z}_K)$: evaluating `ruleInfoBound` at the
+exact rule decoding error probability $p_e = \mathbb{P}(\widehat{\Theta}(W) \neq \Theta)$ requires
+no upper bound $p_e \le 1 - 1 / N_\Theta$. -/
+theorem jointInformationBudget_allAtomicObserved_finiteDensity_exactError
+    (hn₁ : 1 ≤ n₁) (hn₁N₁ : n₁ < N₁) (hn : 1 ≤ n) (hnN : n < N) (hN_Θ : 2 ≤ N_Θ)
+    (hb_inj : Function.Injective b_pool)
+    {κ : Kernel ((Fin n₁ → Z_ato) × (Fin n → Z)) W} [IsMarkovKernel κ]
+    (hK₁ : Measurable K₁) (hΘ : Measurable Θ) (hK : Measurable K) (hW : Measurable W_rv)
+    (hJ₁ : Measurable J₁) (hΓ : Measurable Γ) (hΘ_hat : Measurable Θ_hat)
+    (hℓm : Measurable (Function.uncurry ℓ)) (hℓ : ∀ w z, ℓ w z ∈ Set.Icc (0 : ℝ) 1)
+    (hq : ∀ j : Fin N₁, Measurable fun w ↦ q_ato w (b_pool j))
+    (hK₁_law : P.map K₁ = uniformSelectorMeasure N₁ n₁)
+    (hΘ_law : P.map Θ = uniformOn (Set.univ : Set (Fin N_Θ))) (hind_K₁Θ : K₁ ⟂ᵢ[P] Θ)
+    (hK_law : P.map K = uniformSelectorMeasure N n)
+    (hind_K : K ⟂ᵢ[P] (fun ω ↦ (selectSubtuple b_pool (K₁ ω), Θ ω)))
+    (hlaw : P.map (fun ω ↦ (((selectSubtuple b_pool (K₁ ω), Θ ω), K ω), W_rv ω)) =
+      (P.map fun ω ↦ ((selectSubtuple b_pool (K₁ ω), Θ ω), K ω)) ⊗ₘ
+        κ.comap (fun p ↦ (p.1.1, selectSubtuple (Γ p.1) p.2))
+          ((measurable_fst.comp measurable_fst).prodMk
+            (measurable_selectSubtuple.comp (hΓ.prodMap measurable_id))))
+    {C : ℝ} (hC : 0 ≤ C)
+    (hbudget : mutualInfoRV W_rv
+      (fun ω ↦ (selectSubtuple b_pool (K₁ ω),
+        selectSubtuple (Γ (selectSubtuple b_pool (K₁ ω), Θ ω)) (K ω))) P ≤ ENNReal.ofReal C)
+    (hJ₁_law : P.map J₁ = uniformOn (Set.univ : Set (Fin N₁)))
+    (hind_J₁ : J₁ ⟂ᵢ[P] (fun ω ↦ (K₁ ω, W_rv ω))) (τ : ℝ)
+    (hrec : factRecall (fun ω ↦ membershipIndicator (J₁ ω) (K₁ ω))
+      (fun ω ↦ q_ato (W_rv ω) (b_pool (J₁ ω))) P τ = 1) :
+    ruleInfoBound N_Θ (P.real {ω | Θ_hat (W_rv ω) ≠ Θ ω}) ≤ (mutualInfoRV W_rv Θ P).toReal ∧
+      genInfoBound N n (expectedGenErrorRV ℓ W_rv K
+        (fun ω ↦ Γ (selectSubtuple b_pool (K₁ ω), Θ ω)) P) ≤
+          condMutualInfoRVReal W_rv K (fun ω ↦ Γ (selectSubtuple b_pool (K₁ ω), Θ ω)) P ∧
+      condMutualInfoRVReal W_rv (fun ω ↦ selectSubtuple b_pool (K₁ ω)) Θ P ≤
+        C - ruleInfoBound N_Θ (P.real {ω | Θ_hat (W_rv ω) ≠ Θ ω}) -
+          genInfoBound N n (expectedGenErrorRV ℓ W_rv K
+            (fun ω ↦ Γ (selectSubtuple b_pool (K₁ ω), Θ ω)) P) ∧
+      max 0 ((Real.exp (-(C - ruleInfoBound N_Θ (P.real {ω | Θ_hat (W_rv ω) ≠ Θ ω}) -
+          genInfoBound N n (expectedGenErrorRV ℓ W_rv K
+            (fun ω ↦ Γ (selectSubtuple b_pool (K₁ ω), Θ ω)) P)) / (n₁ : ℝ)) -
+              selectorDensity N₁ n₁) / (1 - selectorDensity N₁ n₁)) ≤
+        falsePositiveRate (fun ω ↦ membershipIndicator (J₁ ω) (K₁ ω))
+          (fun ω ↦ q_ato (W_rv ω) (b_pool (J₁ ω))) P τ := by
+  have : Nonempty (Fin N_Θ) := Fin.pos_iff_nonempty.mp (by omega)
+  have hB : Measurable (fun ω ↦ selectSubtuple b_pool (K₁ ω)) :=
+    (measurable_selectSubtuple.comp (measurable_const.prodMk measurable_id)).comp hK₁
+  have htot :=
+    (ENNReal.toReal_mono ENNReal.ofReal_ne_top hbudget).trans_eq (ENNReal.toReal_ofReal hC)
+  have hge := allAtomicObserved_ge_threeMIReal hΓ hB.aemeasurable hΘ.aemeasurable hK.aemeasurable
+    hW.aemeasurable hind_K hlaw (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hbudget)
+  exact jointInformationBudget_core hn₁ hn₁N₁ hn hnN hb_inj hK₁ hΘ hK hW hJ₁ hΓ hℓm hℓ hq
+    hK₁_law hind_K₁Θ hK_law hind_K
+    (ruleInfoBound_errorProb_le_mutualInfoRV hN_Θ hW.aemeasurable hΘ.aemeasurable hΘ_hat hΘ_law)
+    (hge.trans htot) hJ₁_law hind_J₁ τ hrec
+
 end FiniteDensityBudget
 
 /-! ### 3. Sparse atomic-fact limit theorems (`selectorDensity → 0`) -/
@@ -586,6 +650,160 @@ theorem jointInformationBudget_allAtomicObserved
   exact ⟨fun t ↦ (hstep t).1, fun t ↦ (hstep t).2.1,
     (sparse_fpr_liminf_of_finiteDensity hρ₁_lim hC_gen_lim fun t ↦ (hstep t).2.2.2).trans_eq
       hβ_lim.liminf_eq⟩
+
+/-- **Exact-error sparse atomic-fact limit joint information-budget theorem** (`liminf` form):
+when the rule decoding error probability equals $\varepsilon_\Theta$ along the sequence, no
+restriction $\varepsilon_\Theta \le 1 - 1 / N_\Theta$ is required. -/
+theorem jointInformationBudget_liminf_exactError
+    (hn₁ : 1 ≤ n₁) (hn₁N₁ : ∀ t, n₁ < N₁ t) (hn : ∀ t, 1 ≤ n t) (hnN : ∀ t, n t < N t)
+    (hN_Θ : 2 ≤ N_Θ) (hb_inj : ∀ t, Function.Injective (b_pool t))
+    {κ : ∀ t, Kernel (Fin (n t) → Z) W} [∀ t, IsMarkovKernel (κ t)]
+    (hK₁ : ∀ t, Measurable (K₁ t)) (hΘ : ∀ t, Measurable (Θ t)) (hK : ∀ t, Measurable (K t))
+    (hW : ∀ t, Measurable (W_rv t)) (hJ₁ : ∀ t, Measurable (J₁ t)) (hΓ : ∀ t, Measurable (Γ t))
+    (hΘ_hat : ∀ t, Measurable (Θ_hat t)) (hℓm : ∀ t, Measurable (Function.uncurry (ℓ t)))
+    (hℓ : ∀ t w z, ℓ t w z ∈ Set.Icc (0 : ℝ) 1)
+    (hq : ∀ t (j : Fin (N₁ t)), Measurable fun w ↦ q_ato t w (b_pool t j))
+    (hK₁_law : ∀ t, (P t).map (K₁ t) = uniformSelectorMeasure (N₁ t) n₁)
+    (hΘ_law : ∀ t, (P t).map (Θ t) = uniformOn (Set.univ : Set (Fin N_Θ)))
+    (hind_K₁Θ : ∀ t, K₁ t ⟂ᵢ[P t] Θ t)
+    (hK_law : ∀ t, (P t).map (K t) = uniformSelectorMeasure (N t) (n t))
+    (hind_K : ∀ t, K t ⟂ᵢ[P t] (fun ω ↦ (selectSubtuple (b_pool t) (K₁ t ω), Θ t ω)))
+    (hlaw : ∀ t, (P t).map (fun ω ↦
+        (((selectSubtuple (b_pool t) (K₁ t ω), Θ t ω), K t ω), W_rv t ω)) =
+      ((P t).map fun ω ↦ ((selectSubtuple (b_pool t) (K₁ t ω), Θ t ω), K t ω)) ⊗ₘ
+        (κ t).comap (fun p ↦ selectSubtuple (Γ t p.1) p.2)
+          (measurable_selectSubtuple.comp ((hΓ t).prodMap measurable_id)))
+    {ε_Θ C C_gen : ℝ} (herr : ∀ t, (P t).real {ω | Θ_hat t (W_rv t ω) ≠ Θ t ω} = ε_Θ)
+    (hC : 0 ≤ C)
+    (hbudget : ∀ t, mutualInfoRV (W_rv t)
+      (fun ω ↦ selectSubtuple (Γ t (selectSubtuple (b_pool t) (K₁ t ω), Θ t ω)) (K t ω)) (P t) ≤
+        ENNReal.ofReal C)
+    (hJ₁_law : ∀ t, (P t).map (J₁ t) = uniformOn (Set.univ : Set (Fin (N₁ t))))
+    (hind_J₁ : ∀ t, J₁ t ⟂ᵢ[P t] (fun ω ↦ (K₁ t ω, W_rv t ω))) (τ : ℕ → ℝ)
+    (hrec : ∀ t, factRecall (fun ω ↦ membershipIndicator (J₁ t ω) (K₁ t ω))
+      (fun ω ↦ q_ato t (W_rv t ω) (b_pool t (J₁ t ω))) (P t) (τ t) = 1)
+    (hρ₁_lim : Tendsto (fun t ↦ selectorDensity (N₁ t) n₁) atTop (𝓝 0))
+    (hC_gen_lim : Tendsto (fun t ↦ genInfoBound (N t) (n t)
+      (expectedGenErrorRV (ℓ t) (W_rv t) (K t)
+        (fun ω ↦ Γ t (selectSubtuple (b_pool t) (K₁ t ω), Θ t ω)) (P t))) atTop (𝓝 C_gen)) :
+    (∀ t, ruleInfoBound N_Θ ε_Θ ≤ (mutualInfoRV (W_rv t) (Θ t) (P t)).toReal) ∧
+      (∀ t, genInfoBound (N t) (n t) (expectedGenErrorRV (ℓ t) (W_rv t) (K t)
+          (fun ω ↦ Γ t (selectSubtuple (b_pool t) (K₁ t ω), Θ t ω)) (P t)) ≤
+        condMutualInfoRVReal (W_rv t) (K t)
+          (fun ω ↦ Γ t (selectSubtuple (b_pool t) (K₁ t ω), Θ t ω)) (P t)) ∧
+      Real.exp (-(C - ruleInfoBound N_Θ ε_Θ - C_gen) / (n₁ : ℝ)) ≤
+        Filter.liminf (fun t ↦ falsePositiveRate (fun ω ↦ membershipIndicator (J₁ t ω) (K₁ t ω))
+          (fun ω ↦ q_ato t (W_rv t ω) (b_pool t (J₁ t ω))) (P t) (τ t)) atTop := by
+  have hstep := fun t ↦ jointInformationBudget_finiteDensity_exactError hn₁ (hn₁N₁ t) (hn t)
+    (hnN t) hN_Θ (hb_inj t) (hK₁ t) (hΘ t) (hK t) (hW t) (hJ₁ t) (hΓ t) (hΘ_hat t) (hℓm t)
+    (hℓ t) (hq t) (hK₁_law t) (hΘ_law t) (hind_K₁Θ t) (hK_law t) (hind_K t) (hlaw t) hC
+    (hbudget t) (hJ₁_law t) (hind_J₁ t) (τ t) (hrec t)
+  exact ⟨fun t ↦ by simpa [herr t] using (hstep t).1, fun t ↦ (hstep t).2.1,
+    sparse_fpr_liminf_of_finiteDensity hρ₁_lim hC_gen_lim
+      fun t ↦ by simpa [herr t] using (hstep t).2.2.2⟩
+
+/-- **Exact-error joint information-budget theorem in the sparse atomic-fact limit** (converging
+false-positive rate $\beta_{\tau_t} \to \beta_\tau$): when the rule decoding error probability
+equals $\varepsilon_\Theta$, no restriction $\varepsilon_\Theta \le 1 - 1 / N_\Theta$ is
+required. -/
+theorem jointInformationBudget_exactError
+    (hn₁ : 1 ≤ n₁) (hn₁N₁ : ∀ t, n₁ < N₁ t) (hn : ∀ t, 1 ≤ n t) (hnN : ∀ t, n t < N t)
+    (hN_Θ : 2 ≤ N_Θ) (hb_inj : ∀ t, Function.Injective (b_pool t))
+    {κ : ∀ t, Kernel (Fin (n t) → Z) W} [∀ t, IsMarkovKernel (κ t)]
+    (hK₁ : ∀ t, Measurable (K₁ t)) (hΘ : ∀ t, Measurable (Θ t)) (hK : ∀ t, Measurable (K t))
+    (hW : ∀ t, Measurable (W_rv t)) (hJ₁ : ∀ t, Measurable (J₁ t)) (hΓ : ∀ t, Measurable (Γ t))
+    (hΘ_hat : ∀ t, Measurable (Θ_hat t)) (hℓm : ∀ t, Measurable (Function.uncurry (ℓ t)))
+    (hℓ : ∀ t w z, ℓ t w z ∈ Set.Icc (0 : ℝ) 1)
+    (hq : ∀ t (j : Fin (N₁ t)), Measurable fun w ↦ q_ato t w (b_pool t j))
+    (hK₁_law : ∀ t, (P t).map (K₁ t) = uniformSelectorMeasure (N₁ t) n₁)
+    (hΘ_law : ∀ t, (P t).map (Θ t) = uniformOn (Set.univ : Set (Fin N_Θ)))
+    (hind_K₁Θ : ∀ t, K₁ t ⟂ᵢ[P t] Θ t)
+    (hK_law : ∀ t, (P t).map (K t) = uniformSelectorMeasure (N t) (n t))
+    (hind_K : ∀ t, K t ⟂ᵢ[P t] (fun ω ↦ (selectSubtuple (b_pool t) (K₁ t ω), Θ t ω)))
+    (hlaw : ∀ t, (P t).map (fun ω ↦
+        (((selectSubtuple (b_pool t) (K₁ t ω), Θ t ω), K t ω), W_rv t ω)) =
+      ((P t).map fun ω ↦ ((selectSubtuple (b_pool t) (K₁ t ω), Θ t ω), K t ω)) ⊗ₘ
+        (κ t).comap (fun p ↦ selectSubtuple (Γ t p.1) p.2)
+          (measurable_selectSubtuple.comp ((hΓ t).prodMap measurable_id)))
+    {ε_Θ C C_gen β_τ : ℝ} (herr : ∀ t, (P t).real {ω | Θ_hat t (W_rv t ω) ≠ Θ t ω} = ε_Θ)
+    (hC : 0 ≤ C)
+    (hbudget : ∀ t, mutualInfoRV (W_rv t)
+      (fun ω ↦ selectSubtuple (Γ t (selectSubtuple (b_pool t) (K₁ t ω), Θ t ω)) (K t ω)) (P t) ≤
+        ENNReal.ofReal C)
+    (hJ₁_law : ∀ t, (P t).map (J₁ t) = uniformOn (Set.univ : Set (Fin (N₁ t))))
+    (hind_J₁ : ∀ t, J₁ t ⟂ᵢ[P t] (fun ω ↦ (K₁ t ω, W_rv t ω))) (τ : ℕ → ℝ)
+    (hrec : ∀ t, factRecall (fun ω ↦ membershipIndicator (J₁ t ω) (K₁ t ω))
+      (fun ω ↦ q_ato t (W_rv t ω) (b_pool t (J₁ t ω))) (P t) (τ t) = 1)
+    (hρ₁_lim : Tendsto (fun t ↦ selectorDensity (N₁ t) n₁) atTop (𝓝 0))
+    (hC_gen_lim : Tendsto (fun t ↦ genInfoBound (N t) (n t)
+      (expectedGenErrorRV (ℓ t) (W_rv t) (K t)
+        (fun ω ↦ Γ t (selectSubtuple (b_pool t) (K₁ t ω), Θ t ω)) (P t))) atTop (𝓝 C_gen))
+    (hβ_lim : Tendsto (fun t ↦ falsePositiveRate (fun ω ↦ membershipIndicator (J₁ t ω) (K₁ t ω))
+      (fun ω ↦ q_ato t (W_rv t ω) (b_pool t (J₁ t ω))) (P t) (τ t)) atTop (𝓝 β_τ)) :
+    (∀ t, ruleInfoBound N_Θ ε_Θ ≤ (mutualInfoRV (W_rv t) (Θ t) (P t)).toReal) ∧
+      (∀ t, genInfoBound (N t) (n t) (expectedGenErrorRV (ℓ t) (W_rv t) (K t)
+          (fun ω ↦ Γ t (selectSubtuple (b_pool t) (K₁ t ω), Θ t ω)) (P t)) ≤
+        condMutualInfoRVReal (W_rv t) (K t)
+          (fun ω ↦ Γ t (selectSubtuple (b_pool t) (K₁ t ω), Θ t ω)) (P t)) ∧
+      Real.exp (-(C - ruleInfoBound N_Θ ε_Θ - C_gen) / (n₁ : ℝ)) ≤ β_τ := by
+  have hlim := jointInformationBudget_liminf_exactError hn₁ hn₁N₁ hn hnN hN_Θ hb_inj hK₁ hΘ hK
+    hW hJ₁ hΓ hΘ_hat hℓm hℓ hq hK₁_law hΘ_law hind_K₁Θ hK_law hind_K hlaw herr hC hbudget
+    hJ₁_law hind_J₁ τ hrec hρ₁_lim hC_gen_lim
+  exact ⟨hlim.1, hlim.2.1, hlim.2.2.trans_eq hβ_lim.liminf_eq⟩
+
+/-- **Exact-error joint information-budget theorem in the sparse atomic-fact limit for the
+all-atomic-observed training variant** $S_{\mathrm{full}, t} = (B_t, \widetilde{Z}_{t, K_t})$:
+when the rule decoding error probability equals $\varepsilon_\Theta$, no restriction
+$\varepsilon_\Theta \le 1 - 1 / N_\Theta$ is required. -/
+theorem jointInformationBudget_allAtomicObserved_exactError
+    (hn₁ : 1 ≤ n₁) (hn₁N₁ : ∀ t, n₁ < N₁ t) (hn : ∀ t, 1 ≤ n t) (hnN : ∀ t, n t < N t)
+    (hN_Θ : 2 ≤ N_Θ) (hb_inj : ∀ t, Function.Injective (b_pool t))
+    {κ : ∀ t, Kernel ((Fin n₁ → Z_ato) × (Fin (n t) → Z)) W} [∀ t, IsMarkovKernel (κ t)]
+    (hK₁ : ∀ t, Measurable (K₁ t)) (hΘ : ∀ t, Measurable (Θ t)) (hK : ∀ t, Measurable (K t))
+    (hW : ∀ t, Measurable (W_rv t)) (hJ₁ : ∀ t, Measurable (J₁ t)) (hΓ : ∀ t, Measurable (Γ t))
+    (hΘ_hat : ∀ t, Measurable (Θ_hat t)) (hℓm : ∀ t, Measurable (Function.uncurry (ℓ t)))
+    (hℓ : ∀ t w z, ℓ t w z ∈ Set.Icc (0 : ℝ) 1)
+    (hq : ∀ t (j : Fin (N₁ t)), Measurable fun w ↦ q_ato t w (b_pool t j))
+    (hK₁_law : ∀ t, (P t).map (K₁ t) = uniformSelectorMeasure (N₁ t) n₁)
+    (hΘ_law : ∀ t, (P t).map (Θ t) = uniformOn (Set.univ : Set (Fin N_Θ)))
+    (hind_K₁Θ : ∀ t, K₁ t ⟂ᵢ[P t] Θ t)
+    (hK_law : ∀ t, (P t).map (K t) = uniformSelectorMeasure (N t) (n t))
+    (hind_K : ∀ t, K t ⟂ᵢ[P t] (fun ω ↦ (selectSubtuple (b_pool t) (K₁ t ω), Θ t ω)))
+    (hlaw : ∀ t, (P t).map (fun ω ↦
+        (((selectSubtuple (b_pool t) (K₁ t ω), Θ t ω), K t ω), W_rv t ω)) =
+      ((P t).map fun ω ↦ ((selectSubtuple (b_pool t) (K₁ t ω), Θ t ω), K t ω)) ⊗ₘ
+        (κ t).comap (fun p ↦ (p.1.1, selectSubtuple (Γ t p.1) p.2))
+          ((measurable_fst.comp measurable_fst).prodMk
+            (measurable_selectSubtuple.comp ((hΓ t).prodMap measurable_id))))
+    {ε_Θ C C_gen β_τ : ℝ} (herr : ∀ t, (P t).real {ω | Θ_hat t (W_rv t ω) ≠ Θ t ω} = ε_Θ)
+    (hC : 0 ≤ C)
+    (hbudget : ∀ t, mutualInfoRV (W_rv t)
+      (fun ω ↦ (selectSubtuple (b_pool t) (K₁ t ω),
+        selectSubtuple (Γ t (selectSubtuple (b_pool t) (K₁ t ω), Θ t ω)) (K t ω))) (P t) ≤
+        ENNReal.ofReal C)
+    (hJ₁_law : ∀ t, (P t).map (J₁ t) = uniformOn (Set.univ : Set (Fin (N₁ t))))
+    (hind_J₁ : ∀ t, J₁ t ⟂ᵢ[P t] (fun ω ↦ (K₁ t ω, W_rv t ω))) (τ : ℕ → ℝ)
+    (hrec : ∀ t, factRecall (fun ω ↦ membershipIndicator (J₁ t ω) (K₁ t ω))
+      (fun ω ↦ q_ato t (W_rv t ω) (b_pool t (J₁ t ω))) (P t) (τ t) = 1)
+    (hρ₁_lim : Tendsto (fun t ↦ selectorDensity (N₁ t) n₁) atTop (𝓝 0))
+    (hC_gen_lim : Tendsto (fun t ↦ genInfoBound (N t) (n t)
+      (expectedGenErrorRV (ℓ t) (W_rv t) (K t)
+        (fun ω ↦ Γ t (selectSubtuple (b_pool t) (K₁ t ω), Θ t ω)) (P t))) atTop (𝓝 C_gen))
+    (hβ_lim : Tendsto (fun t ↦ falsePositiveRate (fun ω ↦ membershipIndicator (J₁ t ω) (K₁ t ω))
+      (fun ω ↦ q_ato t (W_rv t ω) (b_pool t (J₁ t ω))) (P t) (τ t)) atTop (𝓝 β_τ)) :
+    (∀ t, ruleInfoBound N_Θ ε_Θ ≤ (mutualInfoRV (W_rv t) (Θ t) (P t)).toReal) ∧
+      (∀ t, genInfoBound (N t) (n t) (expectedGenErrorRV (ℓ t) (W_rv t) (K t)
+          (fun ω ↦ Γ t (selectSubtuple (b_pool t) (K₁ t ω), Θ t ω)) (P t)) ≤
+        condMutualInfoRVReal (W_rv t) (K t)
+          (fun ω ↦ Γ t (selectSubtuple (b_pool t) (K₁ t ω), Θ t ω)) (P t)) ∧
+      Real.exp (-(C - ruleInfoBound N_Θ ε_Θ - C_gen) / (n₁ : ℝ)) ≤ β_τ := by
+  have hstep := fun t ↦ jointInformationBudget_allAtomicObserved_finiteDensity_exactError hn₁
+    (hn₁N₁ t) (hn t) (hnN t) hN_Θ (hb_inj t) (hK₁ t) (hΘ t) (hK t) (hW t) (hJ₁ t) (hΓ t)
+    (hΘ_hat t) (hℓm t) (hℓ t) (hq t) (hK₁_law t) (hΘ_law t) (hind_K₁Θ t) (hK_law t) (hind_K t)
+    (hlaw t) hC (hbudget t) (hJ₁_law t) (hind_J₁ t) (τ t) (hrec t)
+  exact ⟨fun t ↦ by simpa [herr t] using (hstep t).1, fun t ↦ (hstep t).2.1,
+    (sparse_fpr_liminf_of_finiteDensity hρ₁_lim hC_gen_lim
+      fun t ↦ by simpa [herr t] using (hstep t).2.2.2).trans_eq hβ_lim.liminf_eq⟩
 
 end SparseLimitBudget
 

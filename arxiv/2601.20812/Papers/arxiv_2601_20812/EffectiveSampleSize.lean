@@ -61,7 +61,7 @@ fundamental theoretical properties, and its empirical and plug-in estimators fro
 
 - Subsection 3.1: `functionalESSOfTraceCov`,
   `functionalESS`.
-- Subsection 3.1 (, lines 335–347): `functionalESSOfTraceCov_bounds`,
+- Subsection 3.1 (lines 335–347): `functionalESSOfTraceCov_bounds`,
   `functionalESS_bounds`, `functionalESS_ge_one_of_kernel_diag_le`,
   `exists_nondegenerate_isotropicField_ess_bounds`.
 - Subsection 3.1 (lines 350–357): `functionalESS_eq_card_of_offDiag_zero`,
@@ -69,7 +69,7 @@ fundamental theoretical properties, and its empirical and plug-in estimators fro
   `functionalESS_eq_one_of_all_eq_zero`, `functionalESS_eq_one_of_kernel_diag_eq`.
 - Subsection 3.1 (lines 364–397): `inv_functionalESS_succ`, `functionalESS_div_succ`,
   `functionalESS_lt_succ`, `functionalESS_lt_succ_of_indepFun`.
-- Subsection 3.2 (, , lines 402–428):
+- Subsection 3.2 (lines 402–428):
   `sampleMeanFunc`, `lagNeighborhood`, `exactLagNeighborhood`, `empiricalTraceCov`,
   `empiricalTraceCov_eq_integral`, `empiricalTraceVariogram`, `plugInFunctionalESS`,
   `plugInFunctionalESS_bounds`, `plugInFunctionalESSOfVariogram`,
@@ -80,7 +80,7 @@ fundamental theoretical properties, and its empirical and plug-in estimators fro
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_20812
 
@@ -104,14 +104,14 @@ noncomputable def functionalESSOfTraceCov {d n : ℕ} (σTr : ℝ → ℝ)
 theorem functionalESSOfTraceCov_def {d n : ℕ} (σTr : ℝ → ℝ)
     (s : Fin n → EuclideanSpace ℝ (Fin d)) :
     functionalESSOfTraceCov σTr s =
-      (n : ℝ) ^ 2 * σTr 0 * (∑ i : Fin n, ∑ j : Fin n, σTr ‖s i - s j‖)⁻¹ := rfl
+      (n : ℝ) ^ 2 * σTr 0 * (∑ i : Fin n, ∑ j : Fin n, σTr ‖s i - s j‖)⁻¹ := by rfl
 
 /-- Pointwise evaluation of `functionalESSOfTraceCov`. -/
-@[simp, grind =]
+@[grind =]
 theorem functionalESSOfTraceCov_apply {d n : ℕ} (σTr : ℝ → ℝ)
     (s : Fin n → EuclideanSpace ℝ (Fin d)) :
     functionalESSOfTraceCov σTr s =
-      (n : ℝ) ^ 2 * σTr 0 * (∑ i : Fin n, ∑ j : Fin n, σTr ‖s i - s j‖)⁻¹ := rfl
+      (n : ℝ) ^ 2 * σTr 0 * (∑ i : Fin n, ∑ j : Fin n, σTr ‖s i - s j‖)⁻¹ := by rfl
 
 /-- Functional effective sample size $\mathrm{ESS}_{\mathcal{F}}$ of an isotropic
 `FunctionalSpace`-valued random field $\chi$ at $\bm{s}_1, \dots, \bm{s}_n \in \mathbb{R}^d$:
@@ -126,16 +126,16 @@ noncomputable def functionalESS {Ω : Type*} [MeasurableSpace Ω] {d n : ℕ} (P
 theorem functionalESS_def {Ω : Type*} [MeasurableSpace Ω] {d n : ℕ} (P : Measure Ω)
     (χ : EuclideanSpace ℝ (Fin d) → Ω → FunctionalSpace)
     (s : Fin n → EuclideanSpace ℝ (Fin d)) :
-    functionalESS P χ s = functionalESSOfTraceCov (isoTraceCov P χ) s := rfl
+    functionalESS P χ s = functionalESSOfTraceCov (isoTraceCov P χ) s := by rfl
 
 /-- Pointwise evaluation of `functionalESS`. -/
-@[simp, grind =]
+@[grind =]
 theorem functionalESS_apply {Ω : Type*} [MeasurableSpace Ω] {d n : ℕ} (P : Measure Ω)
     (χ : EuclideanSpace ℝ (Fin d) → Ω → FunctionalSpace)
     (s : Fin n → EuclideanSpace ℝ (Fin d)) :
     functionalESS P χ s =
       (n : ℝ) ^ 2 * isoTraceCov P χ 0 *
-        (∑ i : Fin n, ∑ j : Fin n, isoTraceCov P χ ‖s i - s j‖)⁻¹ := rfl
+        (∑ i : Fin n, ∑ j : Fin n, isoTraceCov P χ ‖s i - s j‖)⁻¹ := by rfl
 
 /-- Scale invariance of `functionalESSOfTraceCov` under positive scaling `c • σTr` (`c ≠ 0`):
 multiplying the trace-covariogram by a nonzero constant leaves $\mathrm{ESS}_{\mathcal{F}}$
@@ -459,9 +459,10 @@ theorem exists_nondegenerate_isotropicField_ess_bounds {d n : ℕ} [NeZero d] (h
     MemLp.of_bound (hz_cont.aestronglyMeasurable.smul_const v₀) ‖v₀‖ (.of_forall fun ω ↦ by
       rw [norm_smul, Real.norm_eq_abs]
       exact mul_le_of_le_one_left (norm_nonneg v₀) (Real.abs_cos_le_one _))
-  have hχ_iso : IsIsotropicFunctionalField unitIntervalMeas χ :=
-    ⟨⟨hχ_memLp, ⟨meanFunc unitIntervalMeas χ 0, fun _ ↦ rfl⟩,
-      fun _ _ _ _ _ ↦ rfl⟩, fun _ _ _ _ _ ↦ rfl⟩
+  have hχ_iso : IsIsotropicFunctionalField unitIntervalMeas χ := by
+    rw [isIsotropicFunctionalField_iff, isWeaklyStationaryFunctionalField_iff]
+    refine ⟨⟨hχ_memLp, ⟨meanFunc unitIntervalMeas χ 0, fun _ ↦ by simp [meanFunc_apply, χ]⟩,
+      fun _ _ _ _ _ ↦ by simp [covOperator_def, χ]⟩, fun _ _ _ _ _ ↦ by simp [covOperator_def, χ]⟩
   have hnc : ¬ ∃ c : FunctionalSpace, χ 0 =ᵐ[unitIntervalMeas] fun _ ↦ c := by
     rintro ⟨c, hc⟩
     have heq := (Continuous.ae_eq_iff_eq unitIntervalMeas
@@ -490,9 +491,9 @@ theorem exists_nondegenerate_isotropicField_ess_bounds {d n : ℕ} [NeZero d] (h
   have hσ0 : 0 < isoTraceCov unitIntervalMeas χ 0 := by
     rw [isoTraceCov_zero]
     exact traceCovPair_zero_pos_of_not_ae_const unitIntervalMeas χ (hχ_memLp 0) hnc
-  have hσ_nn : ∀ h : ℝ, 0 ≤ h → 0 ≤ isoTraceCov unitIntervalMeas χ h := fun h _ ↦ by
-    rw [isoTraceCov_apply]
-    exact traceCovPair_zero_nonneg unitIntervalMeas χ
+  have hσ_nn : ∀ h : ℝ, 0 ≤ h → 0 ≤ isoTraceCov unitIntervalMeas χ h := fun _ _ ↦ by
+    rw [isoTraceCov_apply, traceCovPair_apply, meanFunc_apply, meanFunc_apply]
+    exact integral_nonneg fun _ ↦ real_inner_self_nonneg
   obtain ⟨hlo, hhi⟩ := functionalESS_bounds hn unitIntervalMeas χ hχ_iso hσ0 hσ_nn s
   exact ⟨χ, hχ_iso, hσ0, hσ_nn, hlo, hhi⟩
 
@@ -509,12 +510,12 @@ noncomputable def sampleMeanFunc {n : ℕ} (x : Fin n → FunctionalSpace) : Fun
 
 /-- Definitional characterization of `sampleMeanFunc`. -/
 theorem sampleMeanFunc_def {n : ℕ} (x : Fin n → FunctionalSpace) :
-    sampleMeanFunc x = (n : ℝ)⁻¹ • ∑ i : Fin n, x i := rfl
+    sampleMeanFunc x = (n : ℝ)⁻¹ • ∑ i : Fin n, x i := by rfl
 
 /-- Pointwise evaluation of `sampleMeanFunc`. -/
-@[simp, grind =]
+@[grind =]
 theorem sampleMeanFunc_apply {n : ℕ} (x : Fin n → FunctionalSpace) :
-    sampleMeanFunc x = (n : ℝ)⁻¹ • ∑ i : Fin n, x i := rfl
+    sampleMeanFunc x = (n : ℝ)⁻¹ • ∑ i : Fin n, x i := by rfl
 
 /-- If all $n$ observed curves ($0 < n$) equal a common curve $f \in \mathcal{H}$, then
 $\overline{\chi} = f$. -/
@@ -564,15 +565,17 @@ theorem empiricalTraceCov_def {d n : ℕ} (s : Fin n → EuclideanSpace ℝ (Fin
     (x : Fin n → FunctionalSpace) (h δ : ℝ) :
     empiricalTraceCov s x h δ =
       ((lagNeighborhood s h δ).card : ℝ)⁻¹ *
-        (∑ p ∈ lagNeighborhood s h δ, ⟪x p.1 - sampleMeanFunc x, x p.2 - sampleMeanFunc x⟫_ℝ) := rfl
+        (∑ p ∈ lagNeighborhood s h δ, ⟪x p.1 - sampleMeanFunc x, x p.2 - sampleMeanFunc x⟫_ℝ) := by
+  rfl
 
 /-- Pointwise evaluation of `empiricalTraceCov`. -/
-@[simp, grind =]
+@[grind =]
 theorem empiricalTraceCov_apply {d n : ℕ} (s : Fin n → EuclideanSpace ℝ (Fin d))
     (x : Fin n → FunctionalSpace) (h δ : ℝ) :
     empiricalTraceCov s x h δ =
       ((lagNeighborhood s h δ).card : ℝ)⁻¹ *
-        (∑ p ∈ lagNeighborhood s h δ, ⟪x p.1 - sampleMeanFunc x, x p.2 - sampleMeanFunc x⟫_ℝ) := rfl
+        (∑ p ∈ lagNeighborhood s h δ, ⟪x p.1 - sampleMeanFunc x, x p.2 - sampleMeanFunc x⟫_ℝ) := by
+  rfl
 
 /-- Integral representation of `empiricalTraceCov` over `[0, 1]`:
 $\widehat{\sigma}_{\mathrm{tr}}(h) =
@@ -604,13 +607,13 @@ noncomputable def empiricalTraceCovExact {d n : ℕ} (s : Fin n → EuclideanSpa
     (∑ p ∈ exactLagNeighborhood s h, ⟪x p.1 - sampleMeanFunc x, x p.2 - sampleMeanFunc x⟫_ℝ)
 
 /-- Pointwise evaluation of `empiricalTraceCovExact`. -/
-@[simp, grind =]
+@[grind =]
 theorem empiricalTraceCovExact_apply {d n : ℕ} (s : Fin n → EuclideanSpace ℝ (Fin d))
     (x : Fin n → FunctionalSpace) (h : ℝ) :
     empiricalTraceCovExact s x h =
       ((exactLagNeighborhood s h).card : ℝ)⁻¹ *
         (∑ p ∈ exactLagNeighborhood s h,
-          ⟪x p.1 - sampleMeanFunc x, x p.2 - sampleMeanFunc x⟫_ℝ) := rfl
+          ⟪x p.1 - sampleMeanFunc x, x p.2 - sampleMeanFunc x⟫_ℝ) := by rfl
 
 /-- At exact lag $h = 0$ when all sample locations $\bm{s}_1, \dots, \bm{s}_n$ are pairwise
 distinct, $\widehat{\sigma}_{\mathrm{tr}}^{(0)}(0) =
@@ -654,12 +657,12 @@ noncomputable def empiricalTraceVariogram {d n : ℕ} (s : Fin n → EuclideanSp
     (∑ p ∈ lagNeighborhood s h δ, ‖x p.1 - x p.2‖ ^ 2)
 
 /-- Pointwise evaluation of `empiricalTraceVariogram`. -/
-@[simp, grind =]
+@[grind =]
 theorem empiricalTraceVariogram_apply {d n : ℕ} (s : Fin n → EuclideanSpace ℝ (Fin d))
     (x : Fin n → FunctionalSpace) (h δ : ℝ) :
     empiricalTraceVariogram s x h δ =
       (1 / 2 : ℝ) * ((lagNeighborhood s h δ).card : ℝ)⁻¹ *
-        (∑ p ∈ lagNeighborhood s h δ, ‖x p.1 - x p.2‖ ^ 2) := rfl
+        (∑ p ∈ lagNeighborhood s h δ, ‖x p.1 - x p.2‖ ^ 2) := by rfl
 
 /-- Nonnegativity of `empiricalTraceVariogram`. -/
 theorem empiricalTraceVariogram_nonneg {d n : ℕ} (s : Fin n → EuclideanSpace ℝ (Fin d))
@@ -681,15 +684,15 @@ noncomputable def plugInFunctionalESS {d n : ℕ} (sigmaHat : ℝ → ℝ)
 /-- Definitional characterization of `plugInFunctionalESS`. -/
 theorem plugInFunctionalESS_def {d n : ℕ} (sigmaHat : ℝ → ℝ)
     (s : Fin n → EuclideanSpace ℝ (Fin d)) :
-    plugInFunctionalESS sigmaHat s = functionalESSOfTraceCov sigmaHat s := rfl
+    plugInFunctionalESS sigmaHat s = functionalESSOfTraceCov sigmaHat s := by rfl
 
 /-- Pointwise evaluation of `plugInFunctionalESS`. -/
-@[simp, grind =]
+@[grind =]
 theorem plugInFunctionalESS_apply {d n : ℕ} (sigmaHat : ℝ → ℝ)
     (s : Fin n → EuclideanSpace ℝ (Fin d)) :
     plugInFunctionalESS sigmaHat s =
       (n : ℝ) ^ 2 * sigmaHat 0 *
-        (∑ i : Fin n, ∑ j : Fin n, sigmaHat ‖s i - s j‖)⁻¹ := rfl
+        (∑ i : Fin n, ∑ j : Fin n, sigmaHat ‖s i - s j‖)⁻¹ := by rfl
 
 /-- Bounds $1 \le \widehat{\mathrm{ESS}}_{\mathcal{F}} \le n$ for any fitted trace-covariogram
 model satisfying $0 \le \widehat{\sigma}_{\mathrm{tr}}(h) \le \widehat{\sigma}_{\mathrm{tr}}(0)$
@@ -747,11 +750,11 @@ noncomputable def plugInFunctionalESSOfVariogram {d n : ℕ} (sigmaSq : ℝ) (ga
   plugInFunctionalESS (fun h ↦ sigmaSq - gammaHat h) s
 
 /-- Pointwise evaluation of `plugInFunctionalESSOfVariogram`. -/
-@[simp, grind =]
+@[grind =]
 theorem plugInFunctionalESSOfVariogram_apply {d n : ℕ} (sigmaSq : ℝ) (gammaHat : ℝ → ℝ)
     (s : Fin n → EuclideanSpace ℝ (Fin d)) :
     plugInFunctionalESSOfVariogram sigmaSq gammaHat s =
-      plugInFunctionalESS (fun h ↦ sigmaSq - gammaHat h) s := rfl
+      plugInFunctionalESS (fun h ↦ sigmaSq - gammaHat h) s := by rfl
 
 /-- Bounds $1 \le \widehat{\mathrm{ESS}}_{\mathcal{F}} \le n$ for the variogram-based plug-in
 estimator whenever $0 < n$, $0 < \widehat{\sigma}^2$, $\widehat{\gamma}_{\mathrm{tr}}(0) = 0$, and

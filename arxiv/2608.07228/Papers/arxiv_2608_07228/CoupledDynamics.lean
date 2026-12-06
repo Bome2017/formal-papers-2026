@@ -58,14 +58,14 @@ Observability: A Closed-Form Analysis"* (`arXiv:2608.07228v1`).
 
 ## Source correspondence
 
-- `\label{sec:model}`, `\label{sec:env}`, `\eqref{eq:sde}`: `openLoopMatrix`, `controlVector`,
+- `Section 2`, `Section 2.1`, `Eq. (1)`: `openLoopMatrix`, `controlVector`,
   `controlMatrix`, `processNoiseMatrix`, `processNoiseCol`, `coupledClosedLoopMatrix`,
   `continuousStationaryCov`, `zohOpenLoopTransition`, `zohControlVector`, `zohTransitionMatrix`,
   `zohNoiseCov`, `zohLyapunovResidual`.
-- `\label{sec:algo}`, `\eqref{eq:policy}`: `exists_isStabilizingCARE_discounted`,
+- `Section 2.2`, `Eq. (2)`: `exists_isStabilizingCARE_discounted`,
   `exists_isStabilizingCARE`, `lqr_care_stageCost_identity`, `isStabilizingCARE_unique`.
-- `\label{sec:reduction}`, `\label{lem:reduction}`, `\eqref{eq:ar1}`: `zoh_exact_state_evolution`.
-- `\label{sec:mechanism}`, `\label{lem:unitroot}`, `\eqref{eq:unitroot}`, `\label{app:proofs}`:
+- `Section 2.4`, `Lemma 1`, `Eq. (4)`: `zoh_exact_state_evolution`.
+- `Section 3`, `Lemma 2`, `Eq. (5)`, `Appendix A`:
   `continuous_time_mean_reversion_balance_of_lyapunov`.
 -/
 
@@ -80,13 +80,13 @@ open scoped Matrix
 
 section CoupledContinuousAndZOH
 
-/-- Open-loop drift matrix `A = !![0, 1; -c, -γ]` of `\eqref{eq:sde}`. -/
+/-- Open-loop drift matrix `A = !![0, 1; -c, -γ]` of `Eq. (1)`. -/
 @[expose] def openLoopMatrix (c γ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -c, -γ]
 theorem openLoopMatrix_def (c γ : ℝ) : openLoopMatrix c γ = !![0, 1; -c, -γ] := rfl
 @[simp] theorem openLoopMatrix_apply (c γ : ℝ) (i j : Fin 2) :
     openLoopMatrix c γ i j = !![0, 1; -c, -γ] i j := rfl
 
-/-- Control input column vector `B = ![1, 0]` (`\eqref{eq:sde}`). -/
+/-- Control input column vector `B = ![1, 0]` (`Eq. (1)`). -/
 @[expose] def controlVector : Fin 2 → ℝ := ![1, 0]
 theorem controlVector_def : controlVector = ![1, 0] := rfl
 @[simp] theorem controlVector_zero : controlVector 0 = 1 := rfl
@@ -818,7 +818,7 @@ theorem zoh_exact_state_evolution {c γ t₀ h u_n : ℝ} {x w : ℝ → Fin 2 �
     ← zohControlVector_eq_integral] at hftc
   rw [sub_eq_iff_eq_add.mp hftc.symm]; abel
 
-/-- Quadratic state cost matrix `Q = !![q, 0; 0, 0]` (`\eqref{eq:sde}`). -/
+/-- Quadratic state cost matrix `Q = !![q, 0; 0, 0]` (`Eq. (1)`). -/
 @[expose] def stateCostMatrix (q : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![q, 0; 0, 0]
 theorem stateCostMatrix_def (q : ℝ) : stateCostMatrix q = !![q, 0; 0, 0] := rfl
 @[simp] theorem stateCostMatrix_apply (q : ℝ) (i j : Fin 2) :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grégoire Nadin, David Nahmani, Nicolas
    Vauchelet, "Optimal Dirac controls for time-periodic bistable ODEs, application to population
-   replacement", arXiv:2601.08630, https://arxiv.org/abs/2601.08630. Original paper copyright
+   replacement", arXiv:2601.08630v1, https://arxiv.org/abs/2601.08630. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,9 +24,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Separated-Variables Uniqueness, Asymptotic Minimization, and Two-Release Suboptimality
 
 Formalizes the separated-variables regime `f(t, p) = m(t) * f̃(p)` from Section 1.4, Section 1.5,
-Section 2.3, and Section 3.3 of `arXiv:2601.08630` under standard Lean axioms:
+Section 2.3, and Section 3.3 of `arXiv:2601.08630v1` under standard Lean axioms:
 
-* Verification of `(H1')`–`(H4)` and `(H6)` (`hasBistableODEHyps_separated`,
+* Verification of `(H1')`–`(H4)` and `(H7)` (`hasBistableODEHyps_separated`,
   `hasBistableMean_separated`).
 * Explicit counterexample `exists_separated_C1_not_jointC2` refuting the remark at
   `main_results.tex:324` that `m ∈ C¹` implies joint `C²` regularity `(H1)`.
@@ -605,7 +605,7 @@ theorem isMinOn_separated_iff {m ftilde g K : ℝ → ℝ} {T θbar t₀ : ℝ}
     exact mul_le_mul_of_nonneg_right h hG_pos.le
 
 /-- **Lemma `decreasing_prop`** (`proofs_ocp.tex:316`): in the separated-variables regime with
-`m > 0` on `(0, +∞)`, any solution `p` of `\eqref{Cauchy_IVP_0}` for a single release `0 < C₀ <
+`m > 0` on `(0, +∞)`, any solution `p` of Eq. (5) for a single release `0 < C₀ <
 G(θ̄) * K(t₀^*)` at time `t₀ > 0` strictly decreases below `p(t₀)` for all `t₁ > t₀`. -/
 theorem lemma_decreasing_prop {m ftilde g K : ℝ → ℝ} {T θbar t₀_star C₀ t₀ t₁ : ℝ}
     {p : ℝ → ℝ}
@@ -731,7 +731,7 @@ theorem lemma_decreasing_prop {m ftilde g K : ℝ → ℝ} {T θbar t₀_star C�
 
 /-- **Proposition `2releases`** (`main_results.tex:361`, `proofs_ocp.tex:314`): in the
 separated-variables regime with `m > 0` on `(0, +∞)`, any two-release asymptotic solution `p` of
-`\eqref{Cauchy_IVP_2lachers}` at `0 < t₀ < t₁` with positive masses `C₀ + C₁ = G(θ̄) * K(t₀^*)`
+Eq. (8) at `0 < t₀ < t₁` with positive masses `C₀ + C₁ = G(θ̄) * K(t₀^*)`
 converges to `0` as `t → +∞`. -/
 theorem proposition_2releases {m ftilde g K : ℝ → ℝ} {T θbar t₀_star C₀ C₁ t₀ t₁ : ℝ}
     {p : ℝ → ℝ}

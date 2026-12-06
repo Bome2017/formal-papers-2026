@@ -10,11 +10,11 @@ This directory contains a Lean 4 formalization (under standard Lean axioms `prop
 - **Source**: https://arxiv.org/abs/2604.26756 (formalized version: `arXiv:2604.26756v1`, submitted 2026-04-29, updated 2026-04-30)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is licensed and provided "as-is" and "as-available" without representations or warranties of any kind, as set forth in Section 5 of the CC BY 4.0 license (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2604_26756.lean` and `Papers/arxiv_2604_26756/*.lean` and the companion documentation in `README.md` constitute an AI-generated Lean 4 adaptation of the source preprint `arXiv:2604.26756v1`, translating and formalizing its mathematical definitions, constructions, examples, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2604_26756/*.lean` and the companion documentation in `README.md` constitute an AI-generated Lean 4 adaptation of the source preprint `arXiv:2604.26756v1`, translating and formalizing its mathematical definitions, constructions, examples, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-All mathematical results in `arXiv:2604.26756v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`) strictly inside `namespace Papers.arxiv_2604_26756` across seven modules re-exported by `Papers/arxiv_2604_26756.lean`:
+All mathematical results in `arXiv:2604.26756v1` are formalized under standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`) strictly inside `namespace Papers.arxiv_2604_26756` across seven modules in `Papers/arxiv_2604_26756/`:
 
 | Paper Section | Source Items (`main.tex`) | Lean Module | Key Declarations (`Papers.arxiv_2604_26756.*`) |
 | :--- | :--- | :--- | :--- |

@@ -27,9 +27,9 @@ import Mathlib.Tactic
 /-!
 # Finite Sampling Period Convergence Rate and Equilibrium Expansion
 
-This module formalizes Section 4.1 Theorem 2 (`\label{thm:rate}`), the multi-mode expansion
-consequence of Corollary 1 (`\label{cor:multimode}`), and the root expansion of `\eqref{eq:Phih}`
-in Appendix C (`\label{app:remainders}`) of Idil Gözel, *"Learning Suffers More Than the Policy
+This module formalizes Section 4.1 Theorem 2, the multi-mode expansion
+consequence of Corollary 1, and the root expansion of `Eq. (19)`
+in Appendix C of Idil Gözel, *"Learning Suffers More Than the Policy
 Class Under Partial Observability: A Closed-Form Analysis"* (`arXiv:2608.07228v1`), under standard
 Lean axioms.
 
@@ -52,13 +52,13 @@ are formalized in `UnitModeRegularity.lean` and `BernsteinConvergenceRate.lean`.
   `hasDerivAt_unitModeM_kappa`, `hasDerivAt_unitModeX_kappa`: partial `κ`-derivatives of single-mode
   moments.
 * `exists_unique_mixtureEquilibrium_expansion`, `mixtureEquilibrium_expansion_of_tendsto`:
-  Theorem 2 (`\label{thm:rate}`) root existence, uniqueness, `O(h²)` expansion, and slope limit.
-* `cor_multimode_limit_and_expansion`: Corollary 1 (`\label{cor:multimode}`) multi-mode scaling
+  Theorem 2 root existence, uniqueness, `O(h²)` expansion, and slope limit.
+* `cor_multimode_limit_and_expansion`: Corollary 1 multi-mode scaling
   limit and first-order expansion.
 
 ## Source correspondence
 
-* `\eqref{eq:Phih}`, `\label{thm:rate}`, `\label{cor:multimode}`, `\label{app:remainders}`:
+* `Eq. (19)`, `Theorem 2`, `Corollary 1`, `Appendix C`:
   `mixtureEquilibriumPhi`, `rateCoeffRhoFactor`, `rateCoeffGammaFactor`, `rateCoeffC1`,
   `rateCoeffC1_affine_in_weightedMeanDecay`, `rateCoeffC1_mixture_eq`, `abs_rateCoeffC1_le`,
   `exists_unique_mixtureEquilibrium_expansion`, `mixtureEquilibrium_expansion_of_tendsto`,
@@ -74,7 +74,7 @@ open scoped BigOperators NNReal
 
 /-! ### Exact Equilibrium Condition `Φ_h`, Explicit `c₁`, Theorem 2, and Corollary 1 -/
 
-/-- Exact finite-sampling-period equilibrium function `Φ_h(κ)` (`\eqref{eq:Phih}`) for a finite
+/-- Exact finite-sampling-period equilibrium function `Φ_h(κ)` (`Eq. (19)`) for a finite
 exponential mixture disturbance `C(τ) = Θ ∑_{i ∈ s} c_i e^{-γ_i τ}`. -/
 noncomputable def mixtureEquilibriumPhi {ι : Type*} (ρ q r Θ : ℝ) (s : Finset ι)
     (c γ : ι → ℝ) (s_e h κ : ℝ) : ℝ :=
@@ -87,7 +87,7 @@ theorem mixtureEquilibriumPhi_def {ι : Type*} (ρ q r Θ : ℝ) (s : Finset ι)
         (mixtureMhat Θ s c γ s_e κ h) (mixtureXhat Θ s c γ s_e κ h) := by rfl
 
 /-- Explicit discount-rate sensitivity coefficient multiplying `ρ` in the first-order rate `c₁`
-of Theorem 2 (`\label{thm:rate}`, Appendix C). -/
+of Theorem 2 (Appendix C). -/
 noncomputable def rateCoeffRhoFactor (σ : ℝ) : ℝ :=
   let χ := chiOfSigma σ
   let M := normMomentM σ χ
@@ -101,7 +101,7 @@ theorem rateCoeffRhoFactor_def (σ : ℝ) :
         normPhiDerivKappa σ (chiOfSigma σ) := by rfl
 
 /-- Explicit decay-rate sensitivity coefficient multiplying `γ̄` in the first-order rate `c₁`
-of Theorem 2 (`\label{thm:rate}`, Appendix C). -/
+of Theorem 2 (Appendix C). -/
 noncomputable def rateCoeffGammaFactor (σ : ℝ) : ℝ :=
   let χ := chiOfSigma σ
   let M := normMomentM σ χ
@@ -119,7 +119,7 @@ theorem rateCoeffGammaFactor_def (σ : ℝ) :
         normPhiDerivKappa σ (chiOfSigma σ) := by rfl
 
 /-- Explicit first-order convergence-rate coefficient `c₁` in `k_eq h = χ(σ) + c₁ h + O(h²)`
-(Theorem 2, `\label{thm:rate}`, Appendix C). -/
+(Theorem 2, Appendix C). -/
 noncomputable def rateCoeffC1 (σ ρ γ_bar : ℝ) : ℝ :=
   rateCoeffRhoFactor σ * ρ + rateCoeffGammaFactor σ * γ_bar
 
@@ -169,7 +169,7 @@ theorem abs_rateCoeffC1_le (σ : ℝ) :
         add_le_add (mul_le_mul_of_nonneg_right h1 hρ) (mul_le_mul_of_nonneg_right h2 hγ)
     _ = C * (γ_bar + ρ) := by ring
 
-/-! #### Internal analytical lemmas for Theorem 2 (`\label{thm:rate}`) -/
+/-! #### Internal analytical lemmas for Theorem 2 -/
 
 private noncomputable def normMixM {ι : Type*} (s : Finset ι) (c γ : ι → ℝ) (σ κ h : ℝ) : ℝ :=
   (∑ i ∈ s, c i * unitModeM (γ i) κ h) / zeroLagIntensity s c + σ / (κ * (2 - κ))
@@ -1080,7 +1080,7 @@ private lemma strictMonoOn_normMixPhi_eventually {ι : Type*} {ρ q r σ : ℝ}
     linarith
   exact max_lt h1 h2
 
-/-- **Theorem 2 (`\label{thm:rate}`, root existence, uniqueness, and quantitative `O(h²)`
+/-- **Theorem 2 (root existence, uniqueness, and quantitative `O(h²)`
 expansion)**: For any finite exponential mixture `(s, c, γ)` (`s.Nonempty`, `∀ i ∈ s, 0 < c i`,
 `∀ i ∈ s, 0 ≤ γ i`), `Θ > 0`, `s_e > 0`, `ρ ≥ 0`, `r > 0`, and any `q : ℝ`, let
 `σ = s_e / (Θ * K(0))` and `γ̄ = weightedMeanDecay s c γ`. Then there exist a neighborhood
@@ -1300,7 +1300,7 @@ theorem exists_unique_mixtureEquilibrium_expansion {ι : Type*}
       ≤ K * h ^ 2 / h := div_le_div_of_nonneg_right hmain.2.2.2 hh.le
     _ = K * h := by field_simp [hh.ne']
 
-/-- **Theorem 2 companion (`\label{thm:rate}`)**: ANY root curve `κ_eq : ℝ → ℝ` converging to
+/-- **Theorem 2 companion (`Theorem 2`)**: ANY root curve `κ_eq : ℝ → ℝ` converging to
 `χ(σ)` as `h → 0⁺` and solving `mixtureEquilibriumPhi ρ q r Θ s c γ s_e h (κ_eq h) = 0` eventually
 satisfies the quantitative `O(h²)` expansion `|κ_eq h - (χ(σ) + c₁ h)| ≤ C_rem * h²` and
 first-order slope limit `(κ_eq h - χ(σ)) / h → c₁`. -/
@@ -1332,7 +1332,7 @@ theorem mixtureEquilibrium_expansion_of_tendsto {ι : Type*}
     filter_upwards [heq] with h he
     rw [he]
 
-/-- **Corollary 1 (`\label{cor:multimode}`)**: for any finite exponential mixture with zero-lag
+/-- **Corollary 1**: for any finite exponential mixture with zero-lag
 intensity `K₀ = zeroLagIntensity s c`, the unique local fixed-point branch `κ_eq h` converges to
 `χ(s_e / (Θ * K₀))` (depending on the kernel solely through `K₀`), admits the first-order expansion
 `κ_eq h = χ(s_e / (Θ * K₀)) + rateCoeffC1 (s_e / (Θ * K₀)) ρ (weightedMeanDecay s c γ) * h + O(h²)`,
@@ -1365,9 +1365,9 @@ theorem cor_multimode_limit_and_expansion {ι : Type*}
     filter_upwards [self_mem_nhdsWithin] with h hh
     field_simp [hh.ne']; ring
 
-/-- Unconditional non-vacuity witness for Theorem 2 (`\label{thm:rate}`) and Corollary 1
-(`\label{cor:multimode}`) on the two-mode exponential mixture `c = (1/2, 1/2)`, `γ = (1/2, 3)`,
-`Θ = 1`, `s_e = 3/10`, `ρ = 1/20`, `q = 1`, `r = 1`, with `K₀ = 1` and `γ̄ = 7/4`. -/
+/-- Unconditional non-vacuity witness for Theorem 2 and Corollary 1 on the two-mode exponential
+mixture `c = (1/2, 1/2)`, `γ = (1/2, 3)`, `Θ = 1`, `s_e = 3/10`, `ρ = 1/20`, `q = 1`, `r = 1`,
+with `K₀ = 1` and `γ̄ = 7/4`. -/
 theorem nonvacuity_mixtureEquilibrium_twoMode :
     let s : Finset (Fin 2) := Finset.univ
     let c : Fin 2 → ℝ := ![1 / 2, 1 / 2]

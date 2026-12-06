@@ -128,7 +128,7 @@ $\mathbb{Q}(\sqrt{d}) \subseteq \mathbb{R}$:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05010
 
@@ -517,6 +517,7 @@ variable {ι : Type*} [Fintype ι] [Nonempty ι]
 
 /-- Canonical ring isomorphism between `GaussianInt` ($\mathbb{Z}[i]$) and the integral quadratic
 algebra `QuadraticAlgebra ℤ (-1) 0`. -/
+@[expose]
 def gaussianIntQuadraticAlgebraEquiv : GaussianInt ≃+* QuadraticAlgebra ℤ (-1) 0 where
   toFun z := ⟨z.re, z.im⟩
   invFun w := ⟨w.re, w.im⟩
@@ -540,6 +541,7 @@ lemma im_gaussianIntQuadraticAlgebraEquiv (z : GaussianInt) :
 
 /-- Canonical ring isomorphism identifying `GaussianInt` ($\mathbb{Z}[i]$) with the ring of
 integers $\mathcal{O}_{\mathbb{Q}(i)}$ (`𝓞 (QuadraticAlgebra ℚ ((-1 : ℤ) : ℚ) 0)`). -/
+@[expose]
 noncomputable def gaussianIntRingOfIntegersEquiv :
     GaussianInt ≃+* 𝓞 (QuadraticAlgebra ℚ ((-1 : ℤ) : ℚ) 0) :=
   gaussianIntQuadraticAlgebraEquiv.trans
@@ -653,6 +655,7 @@ open scoped NumberField Real
 /-- Canonical rational squared anisotropy $r = \mathbf{N}_{K/\mathbb{Q}}(\tau_K) / \sigma_K^4 \in
 \mathbb{Q}$ attached to a finite family of algebraic-integer digits $d : \iota \to \mathcal{O}_K$
 in a number field $K$. -/
+@[expose]
 noncomputable def fieldDigitAnisotropySq {K : Type*} [Field K] [NumberField K] {ι : Type*}
     [Fintype ι] (digits : ι → 𝓞 K) : ℚ :=
   let y : ι → K := fun k ↦ (digits k : K) - (∑ j : ι, (digits j : K)) / (Fintype.card ι : K)

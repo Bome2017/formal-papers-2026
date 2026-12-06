@@ -52,6 +52,7 @@ open Cslib Cslib.BitString QueryComplexity
 /-! ### Tree of ORs construction (Definition 11, Proposition 12(ii)–(iii)) -/
 
 /-- A subset `B ⊆ Fin n` of cardinality `w` (a block in Definition 11). -/
+@[nolint defsWithUnderscore]
 abbrev BlockChoice (n w : ℕ) : Type := { B : Finset (Fin n) // B.card = w }
 
 lemma card_blockChoice (n w : ℕ) : Fintype.card (BlockChoice n w) = n.choose w := by
@@ -67,6 +68,7 @@ lemma nonempty_blockChoice {n w : ℕ} (hw : w ≤ n) : Nonempty (BlockChoice n 
 
 /-- A full Tree of ORs block assignment `z ↦ B_z` assigning a size-`w` subset of `Fin n` to every
 internal vertex `z` of the depth-`d` binary tree (Definition 11). -/
+@[nolint defsWithUnderscore]
 abbrev TreeOfORsConfig (n w d : ℕ) : Type := InternalLabel d → BlockChoice n w
 
 lemma nonempty_treeOfORsConfig {n w d : ℕ} (hw : w ≤ n) : Nonempty (TreeOfORsConfig n w d) := by
@@ -74,6 +76,7 @@ lemma nonempty_treeOfORsConfig {n w d : ℕ} (hw : w ≤ n) : Nonempty (TreeOfOR
 
 /-- **Proposition 12(ii)**: the `ℓ`-th block `B_ℓ` (0-based `ℓ : Fin (2 ^ d - 1)`) is the block
 assigned to `nthInternal ℓ`, which is the unique successor internal node of `nthLeaf ℓ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def TreeOfORsConfig.nthBlock {n w d : ℕ} (cfg : TreeOfORsConfig n w d)
     (ℓ : Fin (2 ^ d - 1)) : BlockChoice n w := cfg (nthInternal ℓ)
 
@@ -87,7 +90,8 @@ theorem prop_12_block_eq {n w d : ℕ} (cfg : TreeOfORsConfig n w d) (ℓ : Fin 
   simp [TreeOfORsConfig.nthBlock, hz]
 
 /-- Evaluation `B_z(x) ∈ {0, 1}` of the OR gate at internal vertex `z`. -/
-@[expose] def blockEval {n w d : ℕ} (cfg : TreeOfORsConfig n w d) (z : InternalLabel d)
+@[expose, nolint defsWithUnderscore]
+def blockEval {n w d : ℕ} (cfg : TreeOfORsConfig n w d) (z : InternalLabel d)
     (x : BitString n) : Bool := decide (∃ i ∈ (cfg z).1, x i = true)
 
 lemma blockEval_eq_true_iff {n w d : ℕ} (cfg : TreeOfORsConfig n w d) (z : InternalLabel d)
@@ -99,7 +103,8 @@ lemma blockEval_eq_false_iff {n w d : ℕ} (cfg : TreeOfORsConfig n w d) (z : In
   simp [blockEval]
 
 /-- Vertex reached after `k ≤ d` steps of traversing `cfg` on input `x` from the root `*^{d}`. -/
-@[expose] def reachedNode {n w d : ℕ} (cfg : TreeOfORsConfig n w d) (x : BitString n) :
+@[expose, nolint defsWithUnderscore]
+def reachedNode {n w d : ℕ} (cfg : TreeOfORsConfig n w d) (x : BitString n) :
     (k : ℕ) → k ≤ d → { z : TreeLabel d // z.len.1 = k }
   | 0, _ => ⟨TreeLabel.root d, TreeLabel.len_root d⟩
   | k + 1, hk =>
@@ -116,11 +121,13 @@ lemma reachedNode_succ {n w d : ℕ} (cfg : TreeOfORsConfig n w d) (x : BitStrin
 
 /-- The leaf `ℓ_T(x)` reached by traversing `cfg` on input `x` from the root to depth `d`
 (Definition 11). -/
-@[expose] def reachedLeaf {n w d : ℕ} (cfg : TreeOfORsConfig n w d) (x : BitString n) :
+@[expose, nolint defsWithUnderscore]
+def reachedLeaf {n w d : ℕ} (cfg : TreeOfORsConfig n w d) (x : BitString n) :
     LeafLabel d :=
   reachedNode cfg x d le_rfl
 
 /-- The 0-based in-order index of `reachedLeaf cfg x` in `Fin (2 ^ d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reachedLeafIdx {n w d : ℕ} (cfg : TreeOfORsConfig n w d)
     (x : BitString n) : Fin (2 ^ d) := (leafEquiv d).symm (reachedLeaf cfg x)
 
@@ -224,7 +231,8 @@ lemma reachedLeaf_successor_spec {n w d : ℕ} (cfg : TreeOfORsConfig n w d) (x 
 /-- Optional output of the Tree of ORs (Definition 11): returns `none` (`err`) at `rightmostLeaf d`,
 and otherwise `some i` where `i` is the smallest index in the last `1`-block `B_{z*}` with
 `x i = true`. -/
-@[expose] noncomputable def evalTreeOfORsOpt {n w d : ℕ} (cfg : TreeOfORsConfig n w d)
+@[expose, nolint defsWithUnderscore]
+noncomputable def evalTreeOfORsOpt {n w d : ℕ} (cfg : TreeOfORsConfig n w d)
     (x : BitString n) : Option (Fin n) :=
   if h : (reachedLeafIdx cfg x).1 < 2 ^ d - 1 then
     let z := nthInternal ⟨(reachedLeafIdx cfg x).1, h⟩
@@ -238,7 +246,8 @@ and otherwise `some i` where `i` is the smallest index in the last `1`-block `B_
 
 /-- Totalized output of the Tree of ORs in `Fin n` (Definition 11), returning `(0 : Fin n)` at the
 rightmost leaf `0^d`. -/
-@[expose] noncomputable def evalTreeOfORs {n w d : ℕ} [NeZero n] (cfg : TreeOfORsConfig n w d)
+@[expose, nolint defsWithUnderscore]
+noncomputable def evalTreeOfORs {n w d : ℕ} [NeZero n] (cfg : TreeOfORsConfig n w d)
     (x : BitString n) : Fin n := (evalTreeOfORsOpt cfg x).getD 0
 
 lemma evalTreeOfORs_of_lt {n w d : ℕ} [NeZero n] (cfg : TreeOfORsConfig n w d) (x : BitString n)
@@ -315,6 +324,7 @@ theorem prop_12_lastOneNode_iff {n w d : ℕ} (cfg : TreeOfORsConfig n w d) (x :
 
 /-- Query a sorted list `l` of indices in order, branching to `onTrue i` on the first `i ∈ l`
 with `x i = true`, and to `onFalse` if all bits in `l` are `false`. -/
+@[nolint defsWithUnderscore]
 def queryBlockList {n : ℕ} :
     List (Fin n) → (Fin n → DTree (Fin n) Bool (Fin n)) → DTree (Fin n) Bool (Fin n) →
       DTree (Fin n) Bool (Fin n)
@@ -371,6 +381,7 @@ private lemma eval_queryBlockList_of_exists_true {n : ℕ} (l : List (Fin n))
 
 /-- Recursive decision-tree builder descending `rem` levels from `cur` while carrying the
 candidate output `lastAns` from the most recent `1`-block. -/
+@[nolint defsWithUnderscore]
 def toDTreeAux {n w d : ℕ} (cfg : TreeOfORsConfig n w d) :
     (rem : ℕ) → (cur : TreeLabel d) → cur.len.1 + rem = d → Fin n → DTree (Fin n) Bool (Fin n)
   | 0, _, _, lastAns => DTree.leaf lastAns
@@ -382,6 +393,7 @@ def toDTreeAux {n w d : ℕ} (cfg : TreeOfORsConfig n w d) :
 
 /-- Explicit decision tree `T` of depth `≤ w * d` implementing `evalTreeOfORs cfg` (Definition 11).
 -/
+@[nolint defsWithUnderscore]
 def toDTree {n w d : ℕ} [NeZero n] (cfg : TreeOfORsConfig n w d) :
     DTree (Fin n) Bool (Fin n) := toDTreeAux cfg d (TreeLabel.root d) (by simp) 0
 
@@ -497,6 +509,7 @@ theorem eval_toDTree {n w d : ℕ} [NeZero n] (cfg : TreeOfORsConfig n w d) (x :
     (Or.inl ⟨fun _ hj => (Nat.not_lt_zero _ hj).elim, rfl⟩)
 
 /-- Uniform `PMF` over a finite nonempty type `α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformPMF (α : Type*) [Fintype α] [Nonempty α] : PMF α :=
   PMF.ofFintype (fun _ => ((Fintype.card α : ENNReal))⁻¹) (by
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
@@ -520,6 +533,7 @@ private lemma sum_ite_uniformPMF_toReal {α : Type*} [Fintype α] (p : α → Pr
 
 /-- The Tree of ORs randomized decision tree distribution `𝒯_n` (Definition 11): pushforward of
 the uniform distribution over `TreeOfORsConfig n w d` along `toDTree`. -/
+@[nolint defsWithUnderscore]
 noncomputable def treeOfORsDist (n w d : ℕ) (hw : w ≤ n) [NeZero n] :
     RandDTree (Fin n) Bool (Fin n) where
   dist :=
@@ -626,6 +640,7 @@ theorem qAdvExpectedSuccessProb_treeOfORsDist_eq {n w d b q : ℕ} {W : Type*} [
 
 /-- An internal vertex `y` is a `1`-prefix of leaf `nthLeaf ℓ` (Claim 14) if `y` lies on the path
 to `nthLeaf ℓ` and `nthLeaf ℓ` takes the left (`true` / `1`) branch at `y`. -/
+@[nolint defsWithUnderscore]
 def IsOnePrefix {d : ℕ} (ℓ : Fin (2 ^ d)) (y : InternalLabel d) : Prop :=
   (∀ j : Fin d, j.1 < y.1.len.1 → (nthLeaf ℓ).1.bits j = y.1.bits j) ∧
   (nthLeaf ℓ).1.bits ⟨y.1.len.1, y.2⟩ = true
@@ -802,7 +817,8 @@ private lemma real_prod_le_prod {ι : Type*} (s : Finset ι) (f g : ι → ℝ)
 
 /-- Predicate asserting that `cfg` agrees with a fixed tuple `Bhat` on the first `k` internal
 blocks `B_0, …, B_{k-1}` (0-based; corresponds to `B̂_1, …, B̂_{ℓ-1}` in Lemma 13). -/
-@[expose] def AgreesOnPrefix {n w d : ℕ} (k : Fin (2 ^ d)) (Bhat : Fin k.1 → BlockChoice n w)
+@[expose, nolint defsWithUnderscore]
+def AgreesOnPrefix {n w d : ℕ} (k : Fin (2 ^ d)) (Bhat : Fin k.1 → BlockChoice n w)
     (cfg : TreeOfORsConfig n w d) : Prop :=
   ∀ j : Fin k.1, cfg (nthInternal ⟨j.1, by have := k.2; omega⟩) = Bhat j
 

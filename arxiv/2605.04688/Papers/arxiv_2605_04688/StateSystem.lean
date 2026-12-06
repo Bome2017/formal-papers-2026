@@ -41,7 +41,7 @@ sharp tangent bounds $M_a(u)$ (`eq:Ma_u`) and $M_a$ (`eq:Ma`).
 
 * `arXiv:2605.04688`, `main.tex`:
   - Section 2: `statePos`, `stateTan`.
-  - Section 3.1 (Theorem `\label{prop:H3}`(i) Step 3, Theorem `\label{prop:H3}`(ii) Step 1):
+  - Section 3.1 (Theorem 3.3 (`prop:H3`)(i) Step 3, Theorem 3.3 (`prop:H3`)(ii) Step 1):
     `state_unique`, `norm_stateTan_le`,
     `norm_stateTan_le_of_admissible`.
 
@@ -63,6 +63,7 @@ section VelJacobian
 
 /-- Spatial Jacobian of the Hamiltonian velocity field $\mathbf{v} = \sum_k v_k J\nabla h_k$:
 $(J\nabla_x^2 \psi)(x) = \sum_{k=1}^N v_k\, J \circ D(\nabla h_k)(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def velJacobian {N : ℕ} (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ)
     (v : EuclideanSpace ℝ (Fin N)) (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
@@ -333,6 +334,7 @@ end VelJacobian
 section StateDefinitions
 
 /-- Position trajectory $X(t, s) = \Phi_\psi(t; \gamma_0(s))$ of the advected interface. -/
+@[nolint defsWithUnderscore]
 noncomputable def statePos {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ} {T : ℝ}
     {h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h) (hT : 0 ≤ T)
@@ -430,6 +432,7 @@ theorem isCaratheodoryLipschitzOn_tangentODE {Ω W : Set (EuclideanSpace ℝ (Fi
 
 /-- Tangent vector $a(t, s)$ solving the linear Carathéodory variational ODE
 $\partial_t a(t, s) = J\nabla_x^2 \psi(t, X(t, s))\,a(t, s)$ with $a(0, s) = \gamma_0'(s)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def stateTan {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ} {T : ℝ}
     {h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h) (hT : 0 ≤ T)
@@ -578,6 +581,7 @@ theorem state_unique {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ} {T : �
 /-- Sharp $u$-dependent tangent bound (`eq:Ma_u`):
 $M_a(u) = \|\gamma_0'\|_{L^\infty([0, 1])}\,
 \exp\bigl(\sqrt{N}\,B^{(2)}\int_0^T |u(\tau)|\,d\tau\bigr)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def tangentBoundU (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ} {T : ℝ}
     (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ) (γ₀ : ℝ → EuclideanSpace ℝ (Fin 2))
     (u : ControlSpace N T) : ℝ :=
@@ -593,6 +597,7 @@ lemma tangentBoundU_def (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ} {T : �
 
 /-- Uniform admissible tangent bound (`eq:Ma`):
 $M_a = \|\gamma_0'\|_{L^\infty([0, 1])}\,\exp\bigl(\sqrt{N}\,B^{(2)}\,\sqrt{T}\,R_u\bigr)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def tangentBound (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ}
     (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ) (γ₀ : ℝ → EuclideanSpace ℝ (Fin 2))
     (T R_u : ℝ) : ℝ :=

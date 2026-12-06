@@ -27,13 +27,18 @@ This formalization covers all mathematical definitions, propositions, identities
 
 ## Module Map
 
-- `Papers/arxiv_2601_20812.lean`: Root umbrella module re-exporting all formalization modules.
 - `Papers/arxiv_2601_20812/FunctionalSpace.lean`: Hilbert space $L^2([0, 1])$, Griffith's scalar ESS, mean functions, and covariance operators.
 - `Papers/arxiv_2601_20812/KernelTrace.lean`: $\mathbb{N}$-indexed orthonormal Hilbert basis of $L^2([0, 1])$, continuous-kernel integral operators, and nuclear/trace-class identities for covariance operators.
 - `Papers/arxiv_2601_20812/FunctionalField.lean`: Weak stationarity, isotropy, trace-covariogram, trace-variogram, and Cauchy–Schwarz lag-zero bounds.
 - `Papers/arxiv_2601_20812/ParametricModels.lean`: Exponential, spherical, and Gaussian parametric trace-covariograms and trace-variograms, sinusoidal projection, and least-squares variogram loss.
-- `Papers/arxiv_2601_20812/BoxplotMetrics.lean`: Functional boxplot comparison metrics ($\mathrm{MD\text{-}L2}$, $\mathrm{MD\text{-}Sup}$, $\mathrm{CRD\text{-}Mean}$, $\mathrm{CRD\text{-}Sup}$, $\mathrm{CIP}$, $\mathrm{MAD}$) and inequality hierarchy.
+- `Papers/arxiv_2601_20812/BoxplotMetrics.lean`: Functional boxplot comparison metrics ($\mathrm{MD\text{-}L2}$ in both MSE and RMSE scales, $\mathrm{MD\text{-}Sup}$, $\mathrm{CRD\text{-}Mean}$, $\mathrm{CRD\text{-}Sup}$, $\mathrm{CIP}$, $\mathrm{MAD}$) and inequality hierarchy.
 - `Papers/arxiv_2601_20812/EffectiveSampleSize.lean`: Functional ESS definition, bounds, extreme regimes, strict monotonicity under independent observation addition, empirical/plug-in estimators, and non-degenerate isotropic field witness.
 - `Papers/arxiv_2601_20812/FAR1Operator.lean`: Self-adjoint positive $\mathrm{FAR}(1)$ operator, Mercer integral kernel realization, and stationary $\mathrm{FAR}(1)$ process trace-covariogram expansion.
 - `Papers/arxiv_2601_20812/FAR1ProcessWitness.lean`: Explicit non-degenerate two-mode stationary $\mathrm{FAR}(1)$ process construction on $L^2([0, 1])$.
 - `Papers/arxiv_2601_20812/FAR1Model.lean`: Weighted harmonic mean identity for $\mathrm{FAR}(1)$ functional ESS, white-noise limit, and parameter monotonicity theorems.
+
+## Formalization Notes
+
+- **MD-L2 scale in Section 4 (`main.tex:632`, Table 1 at `main.tex:649-656`, `main.tex:668`)**: The prose in Section 4 (`main.tex:632`) describes $\mathrm{MD\text{-}L2}$ as *"the mean squared distance between medians"*, while the numerical entries in Table 1 (`main.tex:650-656`, e.g., Avg $\mathrm{MD\text{-}L2} = 2.37 \times 10^{-7}$ alongside Avg $\mathrm{MD\text{-}Sup} = 4.16 \times 10^{-7}$, with Avg $\mathrm{MAD} = 2.11 \times 10^{-7}$ at `main.tex:668`) are reported on the root mean squared error (RMSE) scale $\sqrt{\mathrm{MSE}}$. To represent both faithfully, `BoxplotMetrics.lean` defines `medianL2Discrepancy` as the literal MSE formula $\frac{1}{m}\sum_{t=0}^{m-1}(M_{\mathrm{full}}(t) - M_{\mathrm{sub}}(t))^2$ and `medianRmsDiscrepancy := Real.sqrt (medianL2Discrepancy ...)` for the Table 1 RMSE scale, with `medianAbsDiscrepancy_le_rms` and `medianRmsDiscrepancy_le_sup` capturing the hierarchy $\mathrm{MAD} \le \mathrm{MD\text{-}L2}_{\mathrm{RMS}} \le \mathrm{MD\text{-}Sup}$.
+- **Spherical trace-covariogram domain (`main.tex:586-592`)**: `sphTraceCov` in `ParametricModels.lean` uses the exact piecewise guard `0 ≤ h ∧ h ≤ alpha` (`0` otherwise, including for `h < 0`), matching `main.tex:586-592`. Accordingly, continuity and factorization theorems are stated on the lag-distance domain `[0, ∞)` (`sphTraceCov_continuous`, `sphTraceCov_continuousOn`, `sphTraceVariogram_continuous`, `sphTraceVariogram_continuousOn`), `[0, α]` (`sphTraceCov_eq_factor_of_le`), and across `h = α` (`sphTraceCov_continuousAt_range`).
+- **$\mathrm{FAR}(1)$ $0$-based mode indexing (`main.tex:455, 522, 536, 542`)**: `FAR1Operator.lean` and `FAR1Model.lean` index orthonormal eigenmodes by `k : ℕ` ($0$-based), so the $1$-based geometric parametrizations $\lambda_k = \lambda_0^k$ and $\eta_k = \eta_0^k$ ($k \ge 1$) in Subsection 3.4 are expressed as `lam₀ ^ (k + 1)` and `eta₀ ^ (k + 1)`.

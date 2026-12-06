@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Measure.Count
 # Relations Between Orlicz and Lorentz–Zygmund Sequence Spaces: Section 6 Estimates
 
 Formalizes Section 6 Lemmas 6.1–6.4 (`body.tex:903-1072`), the diagonal `ℓ^{p,p;α}`–`ℓ^A`
-membership bridge for Theorem 6.5, and Errata #2–#3 for Hanuš Kameník,
+membership bridge for Theorem 6.5, and Discrepancies #2–#3 for Hanuš Kameník,
 *On certain fine properties of sequence spaces* (`arXiv:2609.17143`), under standard Lean axioms.
 
 ## Main declarations
@@ -40,12 +40,12 @@ membership bridge for Theorem 6.5, and Errata #2–#3 for Hanuš Kameník,
   `Papers.arxiv_2609_17143.lemma6_2_counterexample_concrete`,
   `Papers.arxiv_2609_17143.lemma6_2_fails_of_one_lt`,
   `Papers.arxiv_2609_17143.young_exp_log_ineq_repaired`:
-  exponential–logarithmic Young-type inequality, Erratum #2 refutations, and repaired bound.
+  exponential–logarithmic Young-type inequality, Discrepancy #2 refutations, and repaired bound.
 * `Papers.arxiv_2609_17143.zygmundSummand`,
   `Papers.arxiv_2609_17143.lemma6_3_counterexample`,
   `Papers.arxiv_2609_17143.tsum_pow_mul_log_iff_tsum_zygmundSummand`,
   `Papers.arxiv_2609_17143.tsum_pow_mul_log_iff_tsum_zygmundSummand_of_le_one`:
-  Zygmund modular sum comparison, Erratum #3 counterexample, and repaired equivalence.
+  Zygmund modular sum comparison, Discrepancy #3 counterexample, and repaired equivalence.
 * `Papers.arxiv_2609_17143.lorentzZygmund_top_top_lt_top_iff_orlicz`,
   `Papers.arxiv_2609_17143.lorentzZygmund_diag_lt_top_iff_orlicz`:
   membership equivalences for exponential and Zygmund Orlicz sequence spaces.
@@ -60,11 +60,11 @@ membership bridge for Theorem 6.5, and Errata #2–#3 for Hanuš Kameník,
 
 ## Formalization Notes
 
-* **Erratum #2** (`body.tex:943-948`): The unscaled inequality
+* **Discrepancy #2** (`body.tex:943-948`): The unscaled inequality
   `a * b ≤ exp(a^(1/λ)) + b * (1 + log b)^λ` holds for `0 < λ ≤ 1` but fails for every `λ > 1`
   (`lemma6_2_counterexample_concrete`, `lemma6_2_fails_of_one_lt`), repaired by
   `young_exp_log_ineq_repaired`.
-* **Erratum #3** (`body.tex:950-959`): The equivalence between
+* **Discrepancy #3** (`body.tex:950-959`): The equivalence between
   `∑ (a*_n)^p (1 + log(n + 1))^λ < ∞` and `∑ zygmundSummand p λ (a*_n) < ∞` fails at constant
   `a_n = e` (`lemma6_3_counterexample`), repaired under `a*_0 < e`
   (`tsum_pow_mul_log_iff_tsum_zygmundSummand`).
@@ -457,7 +457,7 @@ theorem lorentzZygmund_coincides_iff {p r q s : ℝ≥0∞} (hp : 0 < p) (hr : 0
     exacts [SeqCoincides.refl _, (lorentzZygmund_eq_top_of_isTopLZParam hq hP).trans
       (lorentzZygmund_eq_top_of_isTopLZParam hs hR).symm]
 
-/-! ### Lemma 6.2 (`L:Young-inequality`) and Erratum #2 -/
+/-! ### Lemma 6.2 (`body.tex:943-948`) and Discrepancy #2 -/
 
 /-- Exponential–logarithmic Young-type inequality for `0 < λ ≤ 1`: for `a, b > 1` and
 `0 < λ ≤ 1`, `a b ≤ exp(a^{1/λ}) + b (1 + log b)^λ`. -/
@@ -555,7 +555,7 @@ theorem young_exp_log_ineq_repaired {a b lam : ℝ} (ha : 0 ≤ a) (hb : 1 ≤ b
       (by rw [mul_assoc, ← Real.exp_add, add_halves])).trans
       (le_add_of_nonneg_right (by positivity))
 
-/-! ### Lemma 6.3 (`L:odhad-p<infty`) and Erratum #3 -/
+/-! ### Lemma 6.3 (`body.tex:950-959`) and Discrepancy #3 -/
 
 /-- Zygmund Orlicz summand `x^p (1 - log x)^λ` on `[0, ∞]` (`0` at `0`, `∞` at `∞`). -/
 def zygmundSummand (p lam : ℝ) (x : ℝ≥0∞) : ℝ≥0∞ :=
@@ -847,7 +847,7 @@ theorem tsum_pow_mul_log_iff_tsum_zygmundSummand_of_le_one {p lam : ℝ} (hp : 1
   tsum_pow_mul_log_iff_tsum_zygmundSummand hp hlam (ha.trans_lt (ENNReal.ofReal_one ▸
     (ENNReal.ofReal_lt_ofReal_iff (Real.exp_pos 1)).2 (Real.one_lt_exp_iff.2 zero_lt_one)))
 
-/-! ### Lemma 6.4 (`L:Odhad-p=infty`) and Diagonal `ℓ^{p,p;α}`–`ℓ^A` Bridge -/
+/-! ### Lemma 6.4 (`body.tex:1043-1045`) and Diagonal `ℓ^{p,p;α}`–`ℓ^A` Bridge -/
 
 private lemma tsum_evalYoung_rearr_div_le_one {A : ℝ≥0 → ℝ≥0∞} (hA : IsYoungFunction A)
     {a : MeasurableSeq} (ha : seqLuxemburgNorm A a < ∞) {s : ℝ≥0}

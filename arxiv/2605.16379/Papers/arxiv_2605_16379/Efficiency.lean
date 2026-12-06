@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2605_16379.Defs
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+import Mathlib.Analysis.Convex.Integral
 
 /-!
 # Information Injection Efficiency
@@ -38,10 +39,15 @@ Xiaotie Deng, *An Information-Theoretic Criterion for Efficient Data Synthesis*
   `lowMetaSignal_within_class_efficiency_eq_zero`.
 - Diversity & witnesses: `condMutualInfoRV_quotient_repeated_eq_zero`,
   `condMutualInfoRV_quotient_repeated_eq_zero_of_piMeasurable`,
+  `condMutualInfoRV_quotient_fresh_le_condEntropy`,
+  `integral_shannonEntropyReal_condDistrib_eq_condEntropyRVReal`,
+  `condMutualInfoRV_quotient_fresh_le_condEntropyRVReal`,
+  `integral_shannonEntropyReal_condDistrib_le_shannonEntropyRVReal`,
   `condMutualInfoRV_quotient_fresh_le_shannonEntropy`,
   `condMutualInfoRV_quotient_fresh_le_log_card`, `exists_efficiency_strict_between_witness`,
   `exists_reward_hacking_coarser_partition_witness`,
-  `exists_lowMetaSignal_within_class_efficiency_witness`.
+  `exists_lowMetaSignal_within_class_efficiency_witness`,
+  `exists_fresh_condEntropy_sharp_strict_witness`.
 
 ## Formalization Notes
 
@@ -499,10 +505,199 @@ theorem condMutualInfoRV_quotient_repeated_eq_zero_of_piMeasurable {Ω 𝒬 𝒴
   exact condMutualInfoRV_quotient_repeated_eq_zero π hY hQ hS0
     (fun j ω ↦ (hS j ω).trans (hS 0 ω).symm) ℓ
 
+private lemma mutualInfo_le_ofReal_shannonEntropyReal_fst_aux {α β : Type*}
+    [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α] [Nonempty α]
+    [MeasurableSpace β] [StandardBorelSpace β] [Nonempty β]
+    (ρ : Measure (α × β)) [IsProbabilityMeasure ρ] :
+    mutualInfo ρ ≤ ENNReal.ofReal (shannonEntropyReal ρ.fst) := by
+  have hle := condMutualInfoRV_le_ofReal_shannonEntropyRVReal (γ := Unit)
+    measurable_fst.aemeasurable measurable_snd.aemeasurable (aemeasurable_const (b := ()))
+    (P := ρ)
+  rw [condMutualInfoRV_const_cond () measurable_fst.aemeasurable measurable_snd.aemeasurable,
+    mutualInfoRV_def, show (fun ω : α × β ↦ (ω.1, ω.2)) = id from rfl, Measure.map_id,
+    shannonEntropyRVReal_def] at hle
+  exact hle
+
+private lemma measurable_shannonEntropyReal_condDistrib {Ω 𝒬 α : Type*}
+    [MeasurableSpace Ω] [MeasurableSpace 𝒬]
+    [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
+    [StandardBorelSpace α] [Nonempty α]
+    (U : Ω → α) (Q : Ω → 𝒬) (P : Measure Ω) [IsFiniteMeasure P] :
+    Measurable fun q ↦ shannonEntropyReal (condDistrib U Q P q) := by
+  simp_rw [shannonEntropyReal_def]
+  refine Finset.measurable_sum Finset.univ fun a _ ↦ ?_
+  exact Real.continuous_negMulLog.measurable.comp
+    (Kernel.measurable_coe (condDistrib U Q P) (measurableSet_singleton a)).ennreal_toReal
+
+private lemma integrable_shannonEntropyReal_condDistrib {Ω 𝒬 α : Type*}
+    [MeasurableSpace Ω] [MeasurableSpace 𝒬]
+    [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
+    [StandardBorelSpace α] [Nonempty α]
+    (U : Ω → α) (Q : Ω → 𝒬) (P : Measure Ω) [IsProbabilityMeasure P] (hQ : AEMeasurable Q P) :
+    Integrable (fun q ↦ shannonEntropyReal (condDistrib U Q P q)) (P.map Q) := by
+  have : IsProbabilityMeasure (P.map Q) :=
+    (Measure.isProbabilityMeasure_map_iff hQ).mpr inferInstance
+  refine Integrable.of_bound (measurable_shannonEntropyReal_condDistrib U Q P).aestronglyMeasurable
+    (Real.log (Fintype.card α)) (ae_of_all _ fun q ↦ ?_)
+  rw [Real.norm_of_nonneg (shannonEntropyReal_nonneg _)]
+  exact shannonEntropyReal_le_log_card _
+
+/-- Any fresh signal `S'` contributes at most $H([Y]_\pi \mid Q)$ bits of task-relevant
+information. -/
+theorem condMutualInfoRV_quotient_fresh_le_condEntropy {Ω 𝒬 𝒴 𝒮' : Type*}
+    [MeasurableSpace Ω] [MeasurableSpace 𝒬] [MeasurableSpace 𝒴] [Nonempty 𝒴]
+    [MeasurableSpace 𝒮'] [StandardBorelSpace 𝒮'] [Nonempty 𝒮']
+    {K : ℕ} (π : TaskRelevantPartition 𝒴 K) {Y : Ω → 𝒴} {S' : Ω → 𝒮'} {Q : Ω → 𝒬}
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    (hY : AEMeasurable Y P) (hS' : AEMeasurable S' P) (hQ : AEMeasurable Q P) :
+    let : Nonempty (Fin K) := ⟨π.quotientIndex (Classical.arbitrary 𝒴)⟩
+    condMutualInfoRV (π.quotientRV Y) S' Q P ≤
+      ENNReal.ofReal
+        (∫ q, shannonEntropyReal (condDistrib (π.quotientRV Y) Q P q) ∂(P.map Q)) := by
+  dsimp only
+  have hK : Nonempty (Fin K) := ⟨π.quotientIndex (Classical.arbitrary 𝒴)⟩
+  have hqY : AEMeasurable (π.quotientRV Y) P := π.aemeasurable_quotientRV hY
+  have hae_fst : condDistrib (π.quotientRV Y) Q P =ᵐ[P.map Q]
+      Kernel.fst (condDistrib (fun ω ↦ (π.quotientRV Y ω, S' ω)) Q P) := by
+    rw [Kernel.fst_eq]
+    exact condDistrib_comp (μ := P) hQ (hqY.prodMk hS') measurable_fst
+  rw [condMutualInfoRV_eq_lintegral_sampleCondMutualInfo hqY hS' hQ]
+  calc ∫⁻ q, sampleCondMutualInfo (π.quotientRV Y) S' Q P q ∂(P.map Q)
+      ≤ ∫⁻ q, ENNReal.ofReal (shannonEntropyReal (condDistrib (π.quotientRV Y) Q P q))
+          ∂(P.map Q) := by
+        refine lintegral_mono_ae ?_
+        filter_upwards [hae_fst] with q hq
+        rw [sampleCondMutualInfo_def, hq, Kernel.fst_apply]
+        exact mutualInfo_le_ofReal_shannonEntropyReal_fst_aux _
+    _ = ENNReal.ofReal
+          (∫ q, shannonEntropyReal (condDistrib (π.quotientRV Y) Q P q) ∂(P.map Q)) :=
+        (ofReal_integral_eq_lintegral_ofReal
+          (integrable_shannonEntropyReal_condDistrib (π.quotientRV Y) Q P hQ)
+          (ae_of_all _ fun q ↦ shannonEntropyReal_nonneg _)).symm
+
+/-- On finite prompt spaces `𝒬`, the expected conditional Shannon entropy against `condDistrib`
+coincides with `InformationTheory.condEntropyRVReal`. -/
+theorem integral_shannonEntropyReal_condDistrib_eq_condEntropyRVReal {Ω 𝒬 α : Type*}
+    [MeasurableSpace Ω] [Fintype 𝒬] [MeasurableSpace 𝒬] [MeasurableSingletonClass 𝒬]
+    [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
+    [StandardBorelSpace α] [Nonempty α]
+    {U : Ω → α} {Q : Ω → 𝒬} {P : Measure Ω} [IsProbabilityMeasure P]
+    (hU : AEMeasurable U P) (hQ : AEMeasurable Q P) :
+    (∫ q, shannonEntropyReal (condDistrib U Q P q) ∂(P.map Q)) = condEntropyRVReal U Q P := by
+  have : IsFiniteMeasure (P.map Q) := inferInstance
+  have hcomp : P.map (fun ω ↦ (Q ω, U ω)) = (P.map Q) ⊗ₘ condDistrib U Q P :=
+    (compProd_map_condDistrib hQ hU).symm
+  have hjoint : ∀ (q : 𝒬) (a : α),
+      (P.map (fun ω ↦ (U ω, Q ω))).real {(a, q)} =
+        (P.map Q).real {q} * (condDistrib U Q P q).real {a} := fun q a ↦ by
+    have hmap_swap : P.map (fun ω ↦ (U ω, Q ω)) = (P.map (fun ω ↦ (Q ω, U ω))).map Prod.swap := by
+      rw [AEMeasurable.map_map_of_aemeasurable measurable_swap.aemeasurable (hQ.prodMk hU)]; rfl
+    have hset : P.map (fun ω ↦ (U ω, Q ω)) {(a, q)} =
+        P.map (fun ω ↦ (Q ω, U ω)) ({q} ×ˢ {a}) := by
+      rw [hmap_swap, Measure.map_apply measurable_swap (measurableSet_singleton _)]
+      congr 1; ext ⟨q', a'⟩; simp [and_comm]
+    have hcp := congrArg (fun m : Measure (𝒬 × α) ↦ m ({q} ×ˢ {a})) hcomp
+    rw [Measure.compProd_apply ((measurableSet_singleton q).prod (measurableSet_singleton a)),
+      lintegral_fintype] at hcp
+    have hsum : (∑ q' : 𝒬, condDistrib U Q P q' (Prod.mk q' ⁻¹' ({q} ×ˢ {a} : Set (𝒬 × α))) *
+        P.map Q {q'}) = P.map Q {q} * condDistrib U Q P q {a} := by
+      rw [Finset.sum_eq_single q (fun q' _ hne ↦ by simp [Set.preimage, hne])
+        (fun h ↦ (h (Finset.mem_univ q)).elim)]
+      simp [Set.preimage, mul_comm]
+    rw [Measure.real, hset, hcp, hsum, ENNReal.toReal_mul]; rfl
+  have hsnd : (P.map (fun ω ↦ (U ω, Q ω))).snd = P.map Q := Measure.snd_map_prodMk₀ hU hQ
+  rw [integral_fintype (integrable_shannonEntropyReal_condDistrib U Q P hQ),
+    condEntropyRVReal_def, condEntropyReal_def]
+  refine Finset.sum_congr rfl fun q _ ↦ ?_
+  rw [smul_eq_mul, shannonEntropyReal_def, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
+  rw [hjoint q a, hsnd]
+  by_cases hq : (P.map Q).real {q} = 0
+  · simp [hq]
+  · by_cases ha : (condDistrib U Q P q).real {a} = 0
+    · simp [ha]
+    · rw [div_mul_cancel_left₀ hq, Real.negMulLog, Real.log_inv]
+      ring
+
+/-- On finite prompt spaces `𝒬`, any fresh signal `S'` contributes at most
+`condEntropyRVReal ([Y]_π) Q P` bits of task-relevant information. -/
+theorem condMutualInfoRV_quotient_fresh_le_condEntropyRVReal {Ω 𝒬 𝒴 𝒮' : Type*}
+    [MeasurableSpace Ω] [Fintype 𝒬] [MeasurableSpace 𝒬] [MeasurableSingletonClass 𝒬]
+    [MeasurableSpace 𝒴] [Nonempty 𝒴]
+    [MeasurableSpace 𝒮'] [StandardBorelSpace 𝒮'] [Nonempty 𝒮']
+    {K : ℕ} (π : TaskRelevantPartition 𝒴 K) {Y : Ω → 𝒴} {S' : Ω → 𝒮'} {Q : Ω → 𝒬}
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    (hY : AEMeasurable Y P) (hS' : AEMeasurable S' P) (hQ : AEMeasurable Q P) :
+    let : Nonempty (Fin K) := ⟨π.quotientIndex (Classical.arbitrary 𝒴)⟩
+    condMutualInfoRV (π.quotientRV Y) S' Q P ≤
+      ENNReal.ofReal (condEntropyRVReal (π.quotientRV Y) Q P) := by
+  have hK : Nonempty (Fin K) := ⟨π.quotientIndex (Classical.arbitrary 𝒴)⟩
+  simpa only [integral_shannonEntropyReal_condDistrib_eq_condEntropyRVReal
+    (π.aemeasurable_quotientRV hY) hQ] using
+    condMutualInfoRV_quotient_fresh_le_condEntropy π hY hS' hQ
+
+/-- Conditioning reduces entropy on arbitrary measurable prompt spaces `𝒬`:
+$H([Y]_\pi \mid Q) \le H([Y]_\pi)$. -/
+theorem integral_shannonEntropyReal_condDistrib_le_shannonEntropyRVReal {Ω 𝒬 α : Type*}
+    [MeasurableSpace Ω] [MeasurableSpace 𝒬]
+    [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
+    [StandardBorelSpace α] [Nonempty α]
+    {U : Ω → α} {Q : Ω → 𝒬} {P : Measure Ω} [IsProbabilityMeasure P]
+    (hU : AEMeasurable U P) (hQ : AEMeasurable Q P) :
+    (∫ q, shannonEntropyReal (condDistrib U Q P q) ∂(P.map Q)) ≤ shannonEntropyRVReal U P := by
+  have : IsProbabilityMeasure (P.map Q) :=
+    (Measure.isProbabilityMeasure_map_iff hQ).mpr inferInstance
+  have hcomp : P.map (fun ω ↦ (Q ω, U ω)) = (P.map Q) ⊗ₘ condDistrib U Q P :=
+    (compProd_map_condDistrib hQ hU).symm
+  have hp_meas : ∀ a : α, Measurable fun q : 𝒬 ↦ (condDistrib U Q P q).real {a} := fun a ↦
+    (Kernel.measurable_coe (condDistrib U Q P) (measurableSet_singleton a)).ennreal_toReal
+  have hp_int : ∀ a : α, Integrable (fun q : 𝒬 ↦ (condDistrib U Q P q).real {a}) (P.map Q) :=
+    fun a ↦ Integrable.of_bound (hp_meas a).aestronglyMeasurable 1 (ae_of_all _ fun q ↦ by
+      rw [Real.norm_of_nonneg measureReal_nonneg]
+      have h1 := measureReal_mono (μ := condDistrib U Q P q) (Set.subset_univ ({a} : Set α))
+      rwa [probReal_univ] at h1)
+  have hneg_int : ∀ a : α,
+      Integrable (fun q : 𝒬 ↦ Real.negMulLog ((condDistrib U Q P q).real {a})) (P.map Q) :=
+    fun a ↦ Integrable.of_bound
+      (Real.continuous_negMulLog.measurable.comp (hp_meas a)).aestronglyMeasurable
+      (Real.exp (-1) + 1) (ae_of_all _ fun q ↦ by
+        have hle1 : (condDistrib U Q P q).real {a} ≤ 1 := by
+          have h1 := measureReal_mono (μ := condDistrib U Q P q) (Set.subset_univ ({a} : Set α))
+          rwa [probReal_univ] at h1
+        rw [Real.norm_of_nonneg (Real.negMulLog_nonneg measureReal_nonneg hle1)]
+        have hle_sub := Real.negMulLog_le_one_sub_self (x := (condDistrib U Q P q).real {a})
+          measureReal_nonneg
+        have hexp : (0 : ℝ) ≤ Real.exp (-1) := (Real.exp_pos (-1)).le
+        have hnn : (0 : ℝ) ≤ (condDistrib U Q P q).real {a} := measureReal_nonneg
+        linarith)
+  have hmarg : ∀ a : α,
+      (∫ q, (condDistrib U Q P q).real {a} ∂(P.map Q)) = (P.map U).real {a} := fun a ↦ by
+    have hset : P.map U {a} = P.map (fun ω ↦ (Q ω, U ω)) (Set.univ ×ˢ {a}) := by
+      rw [Measure.map_apply_of_aemeasurable hU (measurableSet_singleton a),
+        Measure.map_apply_of_aemeasurable (hQ.prodMk hU)
+          (MeasurableSet.univ.prod (measurableSet_singleton a))]
+      congr 1; ext ω; simp
+    have hcp := congrArg (fun m : Measure (𝒬 × α) ↦ m (Set.univ ×ˢ {a})) hcomp
+    rw [Measure.compProd_apply (MeasurableSet.univ.prod (measurableSet_singleton a))] at hcp
+    have hlin : (∫⁻ q, condDistrib U Q P q {a} ∂(P.map Q)) = P.map U {a} := by
+      simpa [Set.mem_prod] using hcp.symm.trans hset.symm
+    have hof : ENNReal.ofReal (∫ q, (condDistrib U Q P q).real {a} ∂(P.map Q)) = P.map U {a} := by
+      rw [ofReal_integral_eq_lintegral_ofReal (hp_int a) (ae_of_all _ fun _ ↦ measureReal_nonneg)]
+      refine (lintegral_congr fun q ↦ ?_).trans hlin
+      rw [Measure.real, ENNReal.ofReal_toReal (measure_ne_top _ _)]
+    rw [Measure.real, ← hof, ENNReal.toReal_ofReal (integral_nonneg fun _ ↦ measureReal_nonneg)]
+  simp_rw [shannonEntropyReal_def]
+  rw [integral_finsetSum Finset.univ fun a _ ↦ hneg_int a]
+  refine Finset.sum_le_sum fun a _ ↦ ?_
+  calc ∫ q, Real.negMulLog ((condDistrib U Q P q).real {a}) ∂(P.map Q)
+      ≤ Real.negMulLog (∫ q, (condDistrib U Q P q).real {a} ∂(P.map Q)) :=
+        Real.concaveOn_negMulLog.le_map_integral Real.continuous_negMulLog.continuousOn
+          isClosed_Ici (ae_of_all _ fun _ ↦ measureReal_nonneg) (hp_int a) (hneg_int a)
+    _ = Real.negMulLog ((P.map U).real {a}) := by rw [hmarg a]
+
 /-- Any fresh signal `S'` contributes at most $H([Y]_\pi)$ bits of task-relevant information. -/
 theorem condMutualInfoRV_quotient_fresh_le_shannonEntropy {Ω 𝒬 𝒴 𝒮' : Type*}
-    [MeasurableSpace Ω] [MeasurableSpace 𝒬] [StandardBorelSpace 𝒬] [Nonempty 𝒬]
-    [MeasurableSpace 𝒴] [Nonempty 𝒴]
+    [MeasurableSpace Ω] [MeasurableSpace 𝒬] [MeasurableSpace 𝒴] [Nonempty 𝒴]
     [MeasurableSpace 𝒮'] [StandardBorelSpace 𝒮'] [Nonempty 𝒮']
     {K : ℕ} (π : TaskRelevantPartition 𝒴 K) {Y : Ω → 𝒴} {S' : Ω → 𝒮'} {Q : Ω → 𝒬}
     {P : Measure Ω} [IsProbabilityMeasure P]
@@ -511,7 +706,10 @@ theorem condMutualInfoRV_quotient_fresh_le_shannonEntropy {Ω 𝒬 𝒴 𝒮' : 
     condMutualInfoRV (π.quotientRV Y) S' Q P ≤
       ENNReal.ofReal (shannonEntropyRVReal (π.quotientRV Y) P) := by
   have hK : Nonempty (Fin K) := ⟨π.quotientIndex (Classical.arbitrary 𝒴)⟩
-  exact condMutualInfoRV_le_ofReal_shannonEntropyRVReal (π.aemeasurable_quotientRV hY) hS' hQ
+  exact (condMutualInfoRV_quotient_fresh_le_condEntropy π hY hS' hQ).trans
+    (ENNReal.ofReal_le_ofReal
+      (integral_shannonEntropyReal_condDistrib_le_shannonEntropyRVReal
+        (π.aemeasurable_quotientRV hY) hQ))
 
 /-- Any fresh signal `S'` contributes at most $\log K$ bits across a `K`-block partition `π`. -/
 theorem condMutualInfoRV_quotient_fresh_le_log_card {Ω 𝒬 𝒴 𝒮' : Type*}
@@ -551,28 +749,29 @@ first-coordinate partition yield $0 < I(Y; S \mid Q) < \infty$ and $\eta_\pi(S) 
 theorem exists_efficiency_strict_between_witness :
     ∃ (P : Measure (Bool × Bool)) (_hP : IsProbabilityMeasure P)
       (π : TaskRelevantPartition (Bool × Bool) 2)
-      (Y S : Bool × Bool → Bool × Bool) (Q : Bool × Bool → Unit),
+      (Y S : Bool × Bool → Bool × Bool) (Q : Bool × Bool → Bool),
       Measurable Y ∧ Measurable S ∧ Measurable Q ∧
         0 < condMutualInfoRV Y S Q P ∧ condMutualInfoRV Y S Q P ≠ ∞ ∧
         0 < taskRelevantEfficiency π Y S Q P ∧ taskRelevantEfficiency π Y S Q P < 1 := by
   let P : Measure (Bool × Bool) := uniformBoolMeasure.prod uniformBoolMeasure
   let π := acceptRejectPartition {p : Bool × Bool | p.1 = true} MeasurableSet.of_discrete
-  let Q : Bool × Bool → Unit := fun _ ↦ ()
+  let Q : Bool × Bool → Bool := fun _ ↦ false
   have hm : AEMeasurable (id : Bool × Bool → Bool × Bool) P := measurable_id.aemeasurable
   have hqm := π.aemeasurable_quotientRV hm
   have htot_toReal : (condMutualInfoRV id id Q P).toReal = 2 * Real.log 2 := by
-    rw [condMutualInfoRV_const_cond () hm hm,
+    rw [condMutualInfoRV_const_cond (false : Bool) hm hm,
       toReal_mutualInfoRV_comp_eq_shannonEntropyRVReal P measurable_id, shannonEntropyRVReal_def,
       Measure.map_id, show P = uniformBoolMeasure.prod uniformBoolMeasure from rfl,
       shannonEntropyReal_eq_snd_add_condEntropyReal, Measure.snd_prod, condEntropyReal_prod,
       shannonEntropyReal_uniformBool]; ring
   have htot_ne_top : condMutualInfoRV id id Q P ≠ ∞ := by
-    rw [condMutualInfoRV_const_cond () hm hm]; exact mutualInfoRV_ne_top_of_fintype id id P
+    rw [condMutualInfoRV_const_cond (false : Bool) hm hm]
+    exact mutualInfoRV_ne_top_of_fintype id id P
   have htot_pos : 0 < condMutualInfoRV id id Q P := by
     rw [← ENNReal.ofReal_toReal htot_ne_top, htot_toReal, ENNReal.ofReal_pos]
     exact mul_pos two_pos (Real.log_pos one_lt_two)
   have hquot_toReal : (condMutualInfoRV (π.quotientRV id) id Q P).toReal = Real.log 2 := by
-    rw [condMutualInfoRV_const_cond () hqm hm, mutualInfoRV_comm hqm hm,
+    rw [condMutualInfoRV_const_cond (false : Bool) hqm hm, mutualInfoRV_comm hqm hm,
       toReal_mutualInfoRV_comp_eq_shannonEntropyRVReal P (π.measurable_quotientRV measurable_id),
       show π.quotientRV id = boolFin2Equiv ∘ Prod.fst from
         funext (quotientRV_acceptReject_eq Prod.fst MeasurableSet.of_discrete),
@@ -590,7 +789,7 @@ spurious partition `π_spurious` while achieving $\eta = 0$ on the intended part
 theorem exists_reward_hacking_coarser_partition_witness :
     ∃ (P : Measure (Bool × Bool)) (_hP : IsProbabilityMeasure P)
       (π_task π_spurious : TaskRelevantPartition (Bool × Bool) 2)
-      (Y : Bool × Bool → Bool × Bool) (S : Bool × Bool → Bool) (Q : Bool × Bool → Unit),
+      (Y : Bool × Bool → Bool × Bool) (S Q : Bool × Bool → Bool),
       Measurable Y ∧ Measurable S ∧ Measurable Q ∧
         0 < condMutualInfoRV Y S Q P ∧ condMutualInfoRV Y S Q P ≠ ∞ ∧
         taskRelevantEfficiency π_spurious Y S Q P = 1 ∧
@@ -598,21 +797,23 @@ theorem exists_reward_hacking_coarser_partition_witness :
   let P : Measure (Bool × Bool) := uniformBoolMeasure.prod uniformBoolMeasure
   let π_task := acceptRejectPartition {p : Bool × Bool | p.1 = true} MeasurableSet.of_discrete
   let π_spurious := acceptRejectPartition {p : Bool × Bool | p.2 = true} MeasurableSet.of_discrete
-  let Q : Bool × Bool → Unit := fun _ ↦ ()
+  let Q : Bool × Bool → Bool := fun _ ↦ false
   have hqm := π_task.aemeasurable_quotientRV (measurable_id.aemeasurable (μ := P))
   have htot_ne_top : condMutualInfoRV id Prod.snd Q P ≠ ∞ := by
-    rw [condMutualInfoRV_const_cond () measurable_id.aemeasurable measurable_snd.aemeasurable]
+    rw [condMutualInfoRV_const_cond (false : Bool)
+      measurable_id.aemeasurable measurable_snd.aemeasurable]
     exact mutualInfoRV_ne_top_of_fintype id Prod.snd P
   have htot_pos : 0 < condMutualInfoRV id Prod.snd Q P := by
     have htr : (condMutualInfoRV id Prod.snd Q P).toReal = Real.log 2 := by
-      rw [condMutualInfoRV_const_cond () measurable_id.aemeasurable measurable_snd.aemeasurable,
+      rw [condMutualInfoRV_const_cond (false : Bool)
+          measurable_id.aemeasurable measurable_snd.aemeasurable,
         toReal_mutualInfoRV_comp_eq_shannonEntropyRVReal P measurable_snd, shannonEntropyRVReal_def,
         Measure.map_snd_prod, measure_univ, one_smul, shannonEntropyReal_uniformBool]
     rw [← ENNReal.ofReal_toReal htot_ne_top, htr, ENNReal.ofReal_pos]
     exact Real.log_pos one_lt_two
   have hpi_spur : IsPiMeasurableSignal π_spurious Q id Prod.snd := by
     refine isPiMeasurableSignal_of_comp_quotientRV π_spurious
-      (fun p : Unit × Fin 2 ↦ decide (p.2 = 0))
+      (fun p : Bool × Fin 2 ↦ decide (p.2 = 0))
       ((Measurable.of_discrete : Measurable fun k : Fin 2 ↦ decide (k = 0)).comp measurable_snd)
       fun ω ↦ ?_
     dsimp only; rw [quotientRV_acceptReject_eq Prod.snd MeasurableSet.of_discrete]
@@ -623,7 +824,7 @@ theorem exists_reward_hacking_coarser_partition_witness :
       rw [show (fun ω : Bool × Bool ↦ (ω.1, ω.2)) = id from rfl, Measure.map_id,
         Measure.map_fst_prod, Measure.map_snd_prod, measure_univ, one_smul]
   have hcmi_task : condMutualInfoRV (π_task.quotientRV id) Prod.snd Q P = 0 := by
-    rw [condMutualInfoRV_const_cond () hqm measurable_snd.aemeasurable,
+    rw [condMutualInfoRV_const_cond (false : Bool) hqm measurable_snd.aemeasurable,
       mutualInfoRV_eq_zero_iff_indepFun hqm measurable_snd.aemeasurable,
       show π_task.quotientRV id = (fun b : Bool ↦ if b then (0 : Fin 2) else 1) ∘ Prod.fst from
         funext (quotientRV_acceptReject_eq Prod.fst MeasurableSet.of_discrete)]
@@ -638,7 +839,7 @@ theorem exists_reward_hacking_coarser_partition_witness :
 and uniform `Y ∈ 𝒜`, `0 < I(Y; S_low | Q) < ∞` holds while $\eta_\pi(S_{\mathrm{low}}) = 0$. -/
 theorem exists_lowMetaSignal_within_class_efficiency_witness :
     ∃ (P : Measure (Fin 3)) (_hP : IsProbabilityMeasure P) (𝒜 : Set (Fin 3))
-      (h𝒜 : MeasurableSet 𝒜) (yStar : Fin 3) (Q : Fin 3 → Unit),
+      (h𝒜 : MeasurableSet 𝒜) (yStar : Fin 3) (Q : Fin 3 → Bool),
       Measurable Q ∧ yStar ∈ 𝒜 ∧ (∀ᵐ y ∂P, y ∈ 𝒜) ∧
         0 < condMutualInfoRV id (lowMetaSignal yStar) Q P ∧
         condMutualInfoRV id (lowMetaSignal yStar) Q P ≠ ∞ ∧
@@ -651,7 +852,7 @@ theorem exists_lowMetaSignal_within_class_efficiency_witness :
     inferInstance
   let 𝒜 : Set (Fin 3) := {0, 1}
   have h𝒜 : MeasurableSet 𝒜 := MeasurableSet.of_discrete
-  let Q : Fin 3 → Unit := fun _ ↦ ()
+  let Q : Fin 3 → Bool := fun _ ↦ false
   have hmem : ∀ᵐ y ∂P, y ∈ 𝒜 := by
     rw [ae_iff, show P {y : Fin 3 | y ∉ 𝒜} = uniformBoolMeasure (f ⁻¹' 𝒜ᶜ) from
       Measure.map_apply hf h𝒜.compl]
@@ -666,12 +867,12 @@ theorem exists_lowMetaSignal_within_class_efficiency_witness :
     rw [show P = uniformBoolMeasure.map f from rfl,
       Measure.map_map (measurable_lowMetaSignal 0) hf, hcomp, Measure.map_id]
   have hne_top : condMutualInfoRV id (lowMetaSignal (0 : Fin 3)) Q P ≠ ∞ := by
-    rw [condMutualInfoRV_const_cond () measurable_id.aemeasurable
+    rw [condMutualInfoRV_const_cond (false : Bool) measurable_id.aemeasurable
       (measurable_lowMetaSignal 0).aemeasurable]
     exact mutualInfoRV_ne_top_of_fintype id (lowMetaSignal (0 : Fin 3)) P
   have hpos : 0 < condMutualInfoRV id (lowMetaSignal (0 : Fin 3)) Q P := by
     have htr : (condMutualInfoRV id (lowMetaSignal (0 : Fin 3)) Q P).toReal = Real.log 2 := by
-      rw [condMutualInfoRV_const_cond () measurable_id.aemeasurable
+      rw [condMutualInfoRV_const_cond (false : Bool) measurable_id.aemeasurable
           (measurable_lowMetaSignal 0).aemeasurable,
         toReal_mutualInfoRV_comp_eq_shannonEntropyRVReal P (measurable_lowMetaSignal 0),
         shannonEntropyRVReal_def, hmapS, shannonEntropyReal_uniformBool]
@@ -680,6 +881,113 @@ theorem exists_lowMetaSignal_within_class_efficiency_witness :
   exact ⟨P, inferInstance, 𝒜, h𝒜, 0, Q, measurable_const, by simp [𝒜], hmem, hpos, hne_top,
     lowMetaSignal_within_class_efficiency_eq_zero h𝒜 0 measurable_id.aemeasurable
       measurable_const.aemeasurable hmem⟩
+
+private def boolProdFin4Equiv : Bool × Bool ≃ᵐ Fin 4 where
+  toEquiv :=
+    { toFun := fun p ↦ match p with
+        | (false, false) => 0
+        | (false, true) => 1
+        | (true, false) => 2
+        | (true, true) => 3
+      invFun := fun k ↦ match k with
+        | 0 => (false, false)
+        | 1 => (false, true)
+        | 2 => (true, false)
+        | 3 => (true, true)
+      left_inv := by rintro ⟨_ | _, _ | _⟩ <;> rfl
+      right_inv := by intro k; fin_cases k <;> rfl }
+  measurable_toFun := Measurable.of_discrete
+  measurable_invFun := Measurable.of_discrete
+
+/-- **Sharp conditional-entropy witness**: on `Bool × Bool` with product uniform measure,
+`Y = id`, `Q = Prod.fst`, `S' = Prod.snd`, and the `Fin 4` singleton partition,
+$0 < I([Y]_\pi; S' \mid Q) = H([Y]_\pi \mid Q) < H([Y]_\pi)$. -/
+theorem exists_fresh_condEntropy_sharp_strict_witness :
+    ∃ (P : Measure (Bool × Bool)) (_hP : IsProbabilityMeasure P)
+      (π : TaskRelevantPartition (Bool × Bool) 4)
+      (Y : Bool × Bool → Bool × Bool) (S' Q : Bool × Bool → Bool),
+      Measurable Y ∧ Measurable S' ∧ Measurable Q ∧
+        0 < condMutualInfoRV (π.quotientRV Y) S' Q P ∧
+        condMutualInfoRV (π.quotientRV Y) S' Q P =
+          ENNReal.ofReal (condEntropyRVReal (π.quotientRV Y) Q P) ∧
+        condEntropyRVReal (π.quotientRV Y) Q P < shannonEntropyRVReal (π.quotientRV Y) P := by
+  let P : Measure (Bool × Bool) := uniformBoolMeasure.prod uniformBoolMeasure
+  let π := TaskRelevantPartition.ofMeasurableCriterion boolProdFin4Equiv Measurable.of_discrete
+  have hq : π.quotientRV id = boolProdFin4Equiv ∘ id := by
+    funext ω; rw [Function.comp_apply, TaskRelevantPartition.quotientRV_apply,
+      TaskRelevantPartition.quotientIndex_eq_iff,
+      TaskRelevantPartition.ofMeasurableCriterion_blocks]; rfl
+  have hind : (Prod.snd : Bool × Bool → Bool) ⟂ᵢ[P] Prod.fst :=
+    (indepFun_iff_map_prod_eq_prod_map_map measurable_snd.aemeasurable
+      measurable_fst.aemeasurable).mpr <| by
+      rw [show (fun ω : Bool × Bool ↦ (ω.2, ω.1)) = Prod.swap from rfl,
+        show P = uniformBoolMeasure.prod uniformBoolMeasure from rfl,
+        Measure.prod_swap, Measure.map_snd_prod, Measure.map_fst_prod, measure_univ, one_smul]
+  have hmi_log2 : mutualInfoRV (Prod.snd : Bool × Bool → Bool) Prod.snd P =
+      ENNReal.ofReal (Real.log 2) := by
+    have hne : mutualInfoRV (Prod.snd : Bool × Bool → Bool) Prod.snd P ≠ ∞ :=
+      mutualInfoRV_ne_top_of_fintype _ _ P
+    have htr : (mutualInfoRV (Prod.snd : Bool × Bool → Bool) Prod.snd P).toReal = Real.log 2 := by
+      have hself : condEntropyRVReal (Prod.snd : Bool × Bool → Bool) Prod.snd P = 0 :=
+        condEntropyRVReal_comp_self (g := id) measurable_id measurable_snd.aemeasurable
+      rw [toReal_mutualInfoRV_eq_sub_condEntropyRVReal measurable_snd.aemeasurable
+          measurable_snd.aemeasurable, hself, sub_zero, shannonEntropyRVReal_def,
+        Measure.map_snd_prod, measure_univ, one_smul, shannonEntropyReal_uniformBool]
+    rw [← ENNReal.ofReal_toReal hne, htr]
+  have hlow : ENNReal.ofReal (Real.log 2) ≤
+      condMutualInfoRV (π.quotientRV id) Prod.snd Prod.fst P := by
+    have h1 : mutualInfoRV (Prod.snd : Bool × Bool → Bool) Prod.snd P ≤
+        condMutualInfoRV (Prod.snd : Bool × Bool → Bool) Prod.snd Prod.fst P :=
+      mutualInfoRV_le_condMutualInfoRV_of_indepFun measurable_snd.aemeasurable
+        measurable_snd.aemeasurable measurable_fst.aemeasurable hind
+    have h2 : condMutualInfoRV (Prod.snd : Bool × Bool → Bool) Prod.snd Prod.fst P ≤
+        condMutualInfoRV (π.quotientRV id) Prod.snd Prod.fst P := by
+      let φ : Fin 4 × Bool → Bool := fun p ↦ (boolProdFin4Equiv.symm p.1).2
+      have hfun : (fun ω ↦ φ (π.quotientRV id ω, Prod.fst ω)) = Prod.snd := by
+        funext ω; dsimp only [φ]
+        rw [hq, Function.comp_apply, id_eq, boolProdFin4Equiv.symm_apply_apply]
+      have hle := condMutualInfoRV_comp_left_le (P := P)
+        (π.aemeasurable_quotientRV measurable_id.aemeasurable) measurable_snd.aemeasurable
+        measurable_fst.aemeasurable (Measurable.of_discrete : Measurable φ)
+      rwa [hfun] at hle
+    exact (hmi_log2 ▸ h1).trans h2
+  have hce_le : condEntropyRVReal (π.quotientRV id) Prod.fst P ≤ Real.log 2 := by
+    rw [hq, condEntropyRVReal_comp_equiv_left boolProdFin4Equiv measurable_id.aemeasurable
+      measurable_fst.aemeasurable]
+    have hprod : condEntropyRVReal (fun ω : Bool × Bool ↦ (ω.1, ω.2)) Prod.fst P =
+        condEntropyRVReal Prod.snd Prod.fst P +
+          condEntropyRVReal Prod.fst (fun ω : Bool × Bool ↦ (ω.2, ω.1)) P :=
+      condEntropyRVReal_prod_left measurable_fst.aemeasurable measurable_snd.aemeasurable
+        measurable_fst.aemeasurable
+    have h0 : condEntropyRVReal Prod.fst (fun ω : Bool × Bool ↦ (ω.2, ω.1)) P = 0 := by
+      rw [show (Prod.fst : Bool × Bool → Bool) =
+        Prod.snd ∘ fun ω : Bool × Bool ↦ (ω.2, ω.1) from rfl]
+      exact condEntropyRVReal_comp_self (P := P) measurable_snd
+        (measurable_snd.prodMk measurable_fst).aemeasurable
+    have hceP : condEntropyRVReal (Prod.snd : Bool × Bool → Bool) Prod.fst P = Real.log 2 := by
+      rw [condEntropyRVReal_def, show (fun ω : Bool × Bool ↦ (ω.2, ω.1)) = Prod.swap from rfl,
+        show P = uniformBoolMeasure.prod uniformBoolMeasure from rfl, Measure.prod_swap,
+        condEntropyReal_prod, shannonEntropyReal_uniformBool]
+    rw [show (id : Bool × Bool → Bool × Bool) = fun ω ↦ (ω.1, ω.2) from rfl, hprod, h0, add_zero,
+      hceP]
+  have hup := condMutualInfoRV_quotient_fresh_le_condEntropyRVReal π
+    measurable_id.aemeasurable measurable_snd.aemeasurable measurable_fst.aemeasurable (P := P)
+  have hce_ge : Real.log 2 ≤ condEntropyRVReal (π.quotientRV id) Prod.fst P :=
+    (ENNReal.ofReal_le_ofReal_iff (condEntropyRVReal_nonneg _ _ P)).mp (hlow.trans hup)
+  have hce_eq : condEntropyRVReal (π.quotientRV id) Prod.fst P = Real.log 2 :=
+    le_antisymm hce_le hce_ge
+  have hsh : shannonEntropyRVReal (π.quotientRV id) P = 2 * Real.log 2 := by
+    rw [hq, shannonEntropyRVReal_comp_equiv boolProdFin4Equiv measurable_id.aemeasurable,
+      shannonEntropyRVReal_def, Measure.map_id,
+      show P = uniformBoolMeasure.prod uniformBoolMeasure from rfl,
+      shannonEntropyReal_eq_snd_add_condEntropyReal, Measure.snd_prod, condEntropyReal_prod,
+      shannonEntropyReal_uniformBool]; ring
+  have hcmi_eq : condMutualInfoRV (π.quotientRV id) Prod.snd Prod.fst P =
+      ENNReal.ofReal (condEntropyRVReal (π.quotientRV id) Prod.fst P) :=
+    le_antisymm hup (hce_eq.symm ▸ hlow)
+  exact ⟨P, inferInstance, π, id, Prod.snd, Prod.fst, measurable_id, measurable_snd,
+    measurable_fst, (ENNReal.ofReal_pos.mpr (Real.log_pos one_lt_two)).trans_le hlow, hcmi_eq,
+    by rw [hce_eq, hsh]; linarith [Real.log_pos one_lt_two]⟩
 
 end Witnesses
 

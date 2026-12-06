@@ -58,8 +58,8 @@ and boundary evaluations at `z = ±1`.
 ## Source correspondence
 
 - `main.tex` (arXiv:2605.03200): Section 2
-  (`\label{eq2}`–`\label{eq5}`, small-index displays at lines 107–144) and
-  Section 3.2 (`\label{lem4}`, lines 461–487).
+  (Eq. (2)–Eq. (5), small-index displays at lines 107–144) and
+  Section 3.2 (Lemma 3.8, lines 461–487).
 
 ## Formalization Notes
 

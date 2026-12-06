@@ -59,8 +59,10 @@ Maxwell--Cattaneo--Vernotte heat conduction with heat-transfer boundary conditio
 
 ## Formalization Notes
 
-None in the modal evolution and initial-condition formulas formalized in this module. (Note that
-for purely imaginary roots `ν = i β`, `c_n(0)` is purely imaginary while `c_n(0) Ψ_n(x)` is real.)
+* `mcvModalSeries_solvesDimensionlessMCV` makes explicit the paper's formal termwise-differentiation
+  assumption (`mcv-dual.tex`, lines 642–646, *"assuming that the involved formal steps are
+  mathematically allowed"*) via a standard Weierstrass M-test summability hypothesis `hM`.
+* For purely imaginary roots `ν = i β`, `c_n(0)` is purely imaginary while `c_n(0) Ψ_n(x)` is real.
 -/
 
 public section
@@ -73,6 +75,7 @@ open scoped InnerProductSpace Topology
 /-! ### Single-mode, finite-sum, and infinite-series time evolution -/
 
 /-- Exponential modal time-evolution coefficient `c₀ e^{μ t}` (`mcv-dual.tex`, line 989). -/
+@[nolint defsWithUnderscore]
 noncomputable def modeTimeCoeff (c₀ μ : ℂ) (t : ℝ) : ℂ :=
   c₀ * Complex.exp (μ * t)
 
@@ -137,6 +140,7 @@ theorem modeTimeCoeff_iff_ode (c₀ μ : ℂ) (c : ℝ → ℂ) :
     rw [(hderiv t ht).derivWithin (uniqueDiffOn_Ici 0 t ht), heq t ht]
 
 /-- Generic single-mode MCV solution field `c₀ e^{μ(ν) t} Ψ_ν(x)` (`eq:MCV-dimless-sol`). -/
+@[nolint defsWithUnderscore]
 noncomputable def singleModeField (Bi : ℝ) (ν c₀ : ℂ) (t x : ℝ) : ℂ × ℂ :=
   modeTimeCoeff c₀ (eigenvalueOfRoot Bi ν) t • rightEigenfn Bi ν x
 
@@ -169,6 +173,7 @@ theorem singleModeField_zero (Bi : ℝ) (ν c₀ : ℂ) (x : ℝ) :
 
 /-- Special affine-mode MCV solution field `c₀ e^{-t / \hat{τ}} (1, x / \hat{τ})` at
 `\hat{τ} Bi = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def specialModeField (τHat : ℝ) (c₀ : ℂ) (t x : ℝ) : ℂ × ℂ :=
   modeTimeCoeff c₀ (-1 / (τHat : ℂ)) t • specialRightEigenfn τHat x
 
@@ -262,6 +267,7 @@ theorem specialModeField_solvesDimensionlessMCV {τHat Bi : ℝ} (hτ : 0 < τHa
     isRightEigenpair_solvesDimensionlessMCV hτ hpair c₀
 
 /-- Finite modal superposition `∑_{n ∈ s} c_n(0) e^{μ_n t} Ψ_n(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def finiteModeSum (Bi : ℝ) {ι : Type*} (s : Finset ι) (ν c₀ : ι → ℂ)
     (t x : ℝ) : ℂ × ℂ :=
   ∑ n ∈ s, singleModeField Bi (ν n) (c₀ n) t x
@@ -358,6 +364,7 @@ theorem finiteModeSum_solvesDimensionlessMCV {τHat Bi : ℝ} (hτ : 0 < τHat) 
 
 /-- Infinite eigenmode series solution `(ϑ, χ)(t, x) = ∑_{n=0}^∞ c_n(0) e^{μ_n t} Ψ_n(x)`
 (`eq:MCV-dimless-sol`, line 1080). -/
+@[nolint defsWithUnderscore]
 noncomputable def mcvModalSeries (Bi : ℝ) (ν c₀ : ℕ → ℂ) (t x : ℝ) : ℂ × ℂ :=
   (∑' n, (singleModeField Bi (ν n) (c₀ n) t x).1,
    ∑' n, (singleModeField Bi (ν n) (c₀ n) t x).2)
@@ -927,6 +934,7 @@ theorem mcvModalSeries_coeff_eq_initialCoeff {τHat Bi : ℝ} (hτ : 0 < τHat) 
 /-! ### Concrete initial condition applications (Subsections III.A and III.B) -/
 
 /-- Dimensionless homogeneous initial temperature `ϑ₀(x) = 1` (`eq:IC-T-hom`). -/
+@[nolint defsWithUnderscore]
 def homInitialTemp : ℝ → ℂ :=
   fun _ ↦ 1
 
@@ -936,6 +944,7 @@ theorem homInitialTemp_def : homInitialTemp = fun _ : ℝ ↦ (1 : ℂ) := by rf
 theorem homInitialTemp_apply (x : ℝ) : homInitialTemp x = 1 := by rfl
 
 /-- Dimensionless homogeneous initial heat current density `χ₀(x) = 0` (`eq:IC-q-hom`). -/
+@[nolint defsWithUnderscore]
 def homInitialFlux : ℝ → ℂ :=
   fun _ ↦ 0
 
@@ -1063,6 +1072,7 @@ theorem singleModeField_hom_im_eq_zero (τHat Bi : ℝ) {ν : ℂ} (hν : ν.im 
 
 /-- Dimensionless flash-method initial temperature `(1 / \hat{X}_p)(1 - H(x - \hat{X}_p))`
 (`eq:IC-T-flash`). -/
+@[nolint defsWithUnderscore]
 noncomputable def flashInitialTemp (xHatP : ℝ) (x : ℝ) : ℂ :=
   (((1 / xHatP) * (1 - heavisideStep (x - xHatP)) : ℝ) : ℂ)
 
@@ -1077,6 +1087,7 @@ theorem flashInitialTemp_apply (xHatP x : ℝ) :
   rfl
 
 /-- Dimensionless flash-method initial heat current density `χ₀(x) = 0` (`eq:IC-q-flash`). -/
+@[nolint defsWithUnderscore]
 def flashInitialFlux : ℝ → ℂ :=
   fun _ ↦ 0
 

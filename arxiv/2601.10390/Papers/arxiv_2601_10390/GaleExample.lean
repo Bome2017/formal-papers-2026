@@ -35,7 +35,7 @@ weak-closure calculations from `arXiv:2601.10390v1` under standard Lean axioms.
 * `Papers.arxiv_2601_10390.mem_dual_finsuppPositiveCone_iff`: identification of the positive dual
   cone of `P = PointedCone.positive ℝ (ℕ →₀ ℝ)` (`ℝ_+^{(ℕ)}`) with `P^* = ℝ_+^ℕ`.
 * `Papers.arxiv_2601_10390.galeCoeff1`, `Papers.arxiv_2601_10390.galeCoeff2`,
-  `Papers.arxiv_2601_10390.galeA`, `Papers.arxiv_2601_10390.galeA_adj`,
+  `Papers.arxiv_2601_10390.galeA`, `Papers.arxiv_2601_10390.galeAdjoint`,
   `Papers.arxiv_2601_10390.galeConicLP`: problem operators and parametric conic linear program
   `(\mathrm{PG}_{\alpha, \beta})`.
 * `Papers.arxiv_2601_10390.mem_gale_dualFeasible_iff`,
@@ -65,16 +65,16 @@ weak-closure calculations from `arXiv:2601.10390v1` under standard Lean axioms.
 
 `add-motivation-N.tex`:
 * Section 2 duality-gap illustration (line 208): `gale_solvable_positive_duality_gap`.
-* `\label{exam:Gale1}` (Example 3.1, lines 296–362),
-  `\label{upper-bd}`: `finsuppSeqSeparatedDualPair`, `r2SeparatedDualPair`,
+* Example 3.1 (lines 296–362) and Eq. (3.9):
+  `finsuppSeqSeparatedDualPair`, `r2SeparatedDualPair`,
   `mem_dual_finsuppPositiveCone_iff`, `galeCoeff1`, `galeCoeff2`, `galeA`,
-  `galeA_apply_eq_erase_zero`, `galeA_adj`, `galeConicLP`, `mem_gale_dualFeasible_iff`,
+  `galeA_apply_eq_erase_zero`, `galeAdjoint`, `galeConicLP`, `mem_gale_dualFeasible_iff`,
   `mem_gale_dualFeasible_iff_nonpos`, `mem_gale_domPerturbedDualVal_iff`,
   `gale_perturbedDualVal_eq_zero`, `gale_epigraphN_eq`, `gale_epigraphN_eq_param`.
 * Example 3.2 (lines 389–400): `gale_primalEpigraphH_eq`,
   `gale_mem_epigraphN_diff_primalEpigraphH`, `gale_primalEpigraphH_ssubset_epigraphN`,
   `not_gale_conditionD`.
-* `\label{ex:6.1}`, `\label{Hbar}` (Example 6.1, lines 1003–1016):
+* Example 6.1 and Eq. (6.2) (lines 1003–1016):
   `gale_zwReal_weakTopology_eq`, `isClosed_gale_epigraphN`, `gale_closure_primalEpigraphH_eq`,
   `gale_closure_primalEpigraphH_eq_param`, `gale_weakClosure_primalEpigraphH_eq`,
   `gale_weakClosure_primalEpigraphH_eq_param`.
@@ -84,7 +84,7 @@ weak-closure calculations from `arXiv:2601.10390v1` under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators
@@ -95,7 +95,7 @@ namespace Papers.arxiv_2601_10390
 
 /-- The separated dual pair `(ℕ →₀ ℝ, ℕ → ℝ)` of finitely-supported real sequences and arbitrary
 real sequences under the coordinatewise pairing `⟨x, y⟩ = ∑ i ∈ x.support, x i * y i`. -/
-noncomputable def finsuppSeqSeparatedDualPair : SeparatedDualPair (ℕ →₀ ℝ) (ℕ → ℝ) where
+@[expose] noncomputable def finsuppSeqSeparatedDualPair : SeparatedDualPair (ℕ →₀ ℝ) (ℕ → ℝ) where
   pairing :=
     { toFun := fun x ↦
         { toFun := fun y ↦ x.sum fun i xi ↦ xi * y i
@@ -133,7 +133,7 @@ noncomputable def finsuppSeqSeparatedDualPair : SeparatedDualPair (ℕ →₀ �
 
 /-- The standard Euclidean separated dual pair `(ℝ × ℝ, ℝ × ℝ)` with pairing
 `⟨(z₁, z₂), (w₁, w₂)⟩ = z₁ * w₁ + z₂ * w₂`. -/
-def r2SeparatedDualPair : SeparatedDualPair (ℝ × ℝ) (ℝ × ℝ) :=
+@[expose] def r2SeparatedDualPair : SeparatedDualPair (ℝ × ℝ) (ℝ × ℝ) :=
   realSeparatedDualPair.prod realSeparatedDualPair
 
 @[simp, grind =] lemma r2SeparatedDualPair_pairing_apply (z w : ℝ × ℝ) :
@@ -159,10 +159,10 @@ theorem mem_dual_finsuppPositiveCone_iff {y : ℕ → ℝ} :
 /-! ### Parametric Gale conic linear program -/
 
 /-- First row `(1, 1, 2, 3, ...)` of the infinite Gale constraint matrix. -/
-def galeCoeff1 (i : ℕ) : ℝ := if i = 0 then 1 else (i : ℝ)
+@[expose] def galeCoeff1 (i : ℕ) : ℝ := if i = 0 then 1 else (i : ℝ)
 
 /-- Second row `(0, 1, 1, 1, ...)` of the infinite Gale constraint matrix. -/
-def galeCoeff2 (i : ℕ) : ℝ := if i = 0 then 0 else 1
+@[expose] def galeCoeff2 (i : ℕ) : ℝ := if i = 0 then 0 else 1
 
 @[simp] lemma galeCoeff1_zero : galeCoeff1 0 = 1 := rfl
 @[simp] lemma galeCoeff2_zero : galeCoeff2 0 = 0 := rfl
@@ -181,7 +181,7 @@ private lemma finsupp_sum_coeff_smul (c : ℕ → ℝ) (r : ℝ) (x : ℕ →₀
 
 /-- Primal constraint operator `A : (ℕ →₀ ℝ) →ₗ[ℝ] (ℝ × ℝ)` for the infinite-dimensional Gale
 problem, mapping `x` to `(x₀ + ∑_{i ≥ 1} i x_i, ∑_{i ≥ 1} x_i)`. -/
-noncomputable def galeA : (ℕ →₀ ℝ) →ₗ[ℝ] (ℝ × ℝ) where
+@[expose] noncomputable def galeA : (ℕ →₀ ℝ) →ₗ[ℝ] (ℝ × ℝ) where
   toFun x := (x.sum (fun i xi ↦ galeCoeff1 i * xi), x.sum (fun i xi ↦ galeCoeff2 i * xi))
   map_add' _ _ := Prod.ext
     (Finsupp.sum_add_index' (h := fun i xi ↦ galeCoeff1 i * xi)
@@ -221,17 +221,17 @@ theorem galeA_apply_eq_erase_zero (x : ℕ →₀ ℝ) :
 
 /-- Adjoint operator `A^* : (ℝ × ℝ) →ₗ[ℝ] (ℕ → ℝ)` of `galeA`, sending `(w₁, w₂)` to the sequence
 `i ↦ galeCoeff1 i * w₁ + galeCoeff2 i * w₂`. -/
-def galeA_adj : (ℝ × ℝ) →ₗ[ℝ] (ℕ → ℝ) where
+@[expose] def galeAdjoint : (ℝ × ℝ) →ₗ[ℝ] (ℕ → ℝ) where
   toFun w i := galeCoeff1 i * w.1 + galeCoeff2 i * w.2
   map_add' _ _ := funext fun _ ↦ by dsimp; ring
   map_smul' _ _ := funext fun _ ↦ by dsimp; ring
 
 @[simp, grind =] lemma galeA_adj_apply (w : ℝ × ℝ) (i : ℕ) :
-    galeA_adj w i = galeCoeff1 i * w.1 + galeCoeff2 i * w.2 := rfl
+    galeAdjoint w i = galeCoeff1 i * w.1 + galeCoeff2 i * w.2 := rfl
 
-/-- Adjointness identity `⟨x, galeA_adj w⟩ = ⟨galeA x, w⟩` between `galeA` and `galeA_adj`. -/
+/-- Adjointness identity `⟨x, galeAdjoint w⟩ = ⟨galeA x, w⟩` between `galeA` and `galeAdjoint`. -/
 theorem galeA_adjoint_spec (x : ℕ →₀ ℝ) (w : ℝ × ℝ) :
-    finsuppSeqSeparatedDualPair.pairing x (galeA_adj w) =
+    finsuppSeqSeparatedDualPair.pairing x (galeAdjoint w) =
       r2SeparatedDualPair.pairing (galeA x) w := by
   simp only [finsuppSeqSeparatedDualPair_pairing_apply, galeA_adj_apply,
     r2SeparatedDualPair_pairing_apply, galeA_apply, Finsupp.sum, Finset.sum_mul,
@@ -241,12 +241,12 @@ theorem galeA_adjoint_spec (x : ℕ →₀ ℝ) (w : ℝ × ℝ) :
 /-- The parametric infinite-dimensional Gale conic linear programming problem with primal cone
 `P = PointedCone.positive ℝ (ℕ →₀ ℝ)` (`ℝ_+^{(ℕ)}`), equality constraint cone `Q = ⊥ = {(0, 0)}`,
 right-hand side `b = (α, β)`, and objective `c = (1, 0, 0, ...)`. -/
-noncomputable def galeConicLP (α β : ℝ) :
+@[expose] noncomputable def galeConicLP (α β : ℝ) :
     ConicLP (ℕ →₀ ℝ) (ℕ → ℝ) (ℝ × ℝ) (ℝ × ℝ) where
   xy := finsuppSeqSeparatedDualPair
   zw := r2SeparatedDualPair
   A := galeA
-  A_adj := galeA_adj
+  adjoint := galeAdjoint
   adjoint_spec := galeA_adjoint_spec
   P := PointedCone.positive ℝ (ℕ →₀ ℝ)
   Q := ⊥
@@ -256,7 +256,7 @@ noncomputable def galeConicLP (α β : ℝ) :
 @[simp] lemma galeConicLP_xy (α β : ℝ) : (galeConicLP α β).xy = finsuppSeqSeparatedDualPair := rfl
 @[simp] lemma galeConicLP_zw (α β : ℝ) : (galeConicLP α β).zw = r2SeparatedDualPair := rfl
 @[simp] lemma galeConicLP_A (α β : ℝ) : (galeConicLP α β).A = galeA := rfl
-@[simp] lemma galeConicLP_A_adj (α β : ℝ) : (galeConicLP α β).A_adj = galeA_adj := rfl
+@[simp] lemma galeConicLP_A_adj (α β : ℝ) : (galeConicLP α β).adjoint = galeAdjoint := rfl
 @[simp] lemma galeConicLP_P (α β : ℝ) :
     (galeConicLP α β).P = PointedCone.positive ℝ (ℕ →₀ ℝ) := rfl
 @[simp] lemma galeConicLP_Q (α β : ℝ) : (galeConicLP α β).Q = ⊥ := rfl

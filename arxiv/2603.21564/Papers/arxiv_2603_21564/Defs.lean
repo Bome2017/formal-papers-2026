@@ -47,15 +47,18 @@ pairwise affinity and $W$-coherent partitions, and task-agent DAG routing.
 ## Source correspondence
 
 - `workshop_paper.tex` Section 2.1 (Core Definitions, lines 63–78)
-- `workshop_paper.tex` Appendix C (`\label{app:coherence}`, lines 194–234)
-- `workshop_paper.tex` Appendix E (`\label{app:task_agent_extension}`, lines 253–261)
+- `workshop_paper.tex` Appendix C (Affinity and Coherence, lines 194–234)
+- `workshop_paper.tex` Appendix E (Task and Agent Hierarchies, lines 253–261)
 
 ## Formalization Notes
 
-- None in this module.
+- `IsWCoherent` includes explicit `(withinPairs V π).Nonempty` and `(betweenPairs V π).Nonempty`
+  guards (automatically satisfied by any surjective partition into $m \ge 2$ groups, see
+  `isWCoherent_of_surj`) so that the uniform conditional expectations `withinAffinityMean` and
+  `betweenAffinityMean` avoid totalized `0 / 0` division.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_21564
 
@@ -72,7 +75,9 @@ structure InfoUnit (ι : Type u) (F : ι → Type v) (Tok : Type w) where
   /-- Distinguished text content factor $\phi_c(u) \in \Sigma^*$. -/
   phiC : List Tok
 
-instance instDecidableEqInfoUnit {ι : Type u} {F : ι → Type v} {Tok : Type w}
+/-- Decidable equality for `InfoUnit` induced by decidable equality on feature projections and
+content tokens. -/
+scoped instance instDecidableEqInfoUnit {ι : Type u} {F : ι → Type v} {Tok : Type w}
     [Fintype ι] [∀ i, DecidableEq (F i)] [DecidableEq Tok] :
     DecidableEq (InfoUnit ι F Tok) := fun a b ↦
   if h : a.phi = b.phi ∧ a.phiC = b.phiC then
@@ -81,7 +86,7 @@ instance instDecidableEqInfoUnit {ι : Type u} {F : ι → Type v} {Tok : Type w
     isFalse fun hab ↦ h ⟨congrArg InfoUnit.phi hab, congrArg InfoUnit.phiC hab⟩
 
 /-- Token length $|\phi_c(u)|$ of the distinguished content sequence of an information unit. -/
-def InfoUnit.tokenLen {ι : Type u} {F : ι → Type v} {Tok : Type w}
+@[expose] def InfoUnit.tokenLen {ι : Type u} {F : ι → Type v} {Tok : Type w}
     (u : InfoUnit ι F Tok) : ℕ :=
   u.phiC.length
 
@@ -107,7 +112,7 @@ structure UnitGraph (U : Type u) where
   edges_subset : edges ⊆ vertices ×ˢ vertices
 
 /-- View a `UnitGraph U` as a Mathlib `Digraph U`. -/
-def UnitGraph.toDigraph {U : Type u} (G : UnitGraph U) : Digraph U where
+@[expose] def UnitGraph.toDigraph {U : Type u} (G : UnitGraph U) : Digraph U where
   Adj u v := (u, v) ∈ G.edges
 
 /-- Definitional unfolding of `UnitGraph.toDigraph`. -/
@@ -117,10 +122,11 @@ lemma UnitGraph.toDigraph_def {U : Type u} (G : UnitGraph U) :
 /-- Adjacency characterization for `UnitGraph.toDigraph`. -/
 @[simp]
 theorem UnitGraph.toDigraph_adj_iff {U : Type u} (G : UnitGraph U) (u v : U) :
-    G.toDigraph.Adj u v ↔ (u, v) ∈ G.edges := Iff.rfl
+    G.toDigraph.Adj u v ↔ (u, v) ∈ G.edges := by
+  rw [G.toDigraph_def]
 
 /-- Equivalence between `UnitGraph U` and vertex-edge pairs satisfying $E \subseteq U \times U$. -/
-def UnitGraph.equivSubtype (U : Type u) :
+@[expose] def UnitGraph.equivSubtype (U : Type u) :
     UnitGraph U ≃ { p : Finset U × Finset (U × U) // p.2 ⊆ p.1 ×ˢ p.1 } where
   toFun G := ⟨(G.vertices, G.edges), G.edges_subset⟩
   invFun p := ⟨p.1.1, p.1.2, p.2⟩
@@ -138,14 +144,16 @@ theorem UnitGraph.equivSubtype_symm_apply {U : Type u}
     (p : { p : Finset U × Finset (U × U) // p.2 ⊆ p.1 ×ˢ p.1 }) :
     (UnitGraph.equivSubtype U).symm p = ⟨p.1.1, p.1.2, p.2⟩ := rfl
 
-noncomputable instance instFintypeUnitGraph {U : Type u} [Fintype U] [DecidableEq U] :
+/-- Fintype instance for `UnitGraph U` transferred via `UnitGraph.equivSubtype`. -/
+noncomputable scoped instance instFintypeUnitGraph {U : Type u} [Fintype U] [DecidableEq U] :
     Fintype (UnitGraph U) := by
   classical
   exact Fintype.ofEquiv _ (UnitGraph.equivSubtype U).symm
 
-instance instMeasurableSpaceUnitGraph {U : Type u} : MeasurableSpace (UnitGraph U) := ⊤
+/-- Discrete measurable space structure on `UnitGraph U`. -/
+scoped instance instMeasurableSpaceUnitGraph {U : Type u} : MeasurableSpace (UnitGraph U) := ⊤
 
-instance instMeasurableSingletonClassUnitGraph {U : Type u} :
+scoped instance instMeasurableSingletonClassUnitGraph {U : Type u} :
     MeasurableSingletonClass (UnitGraph U) where
   measurableSet_singleton _ := trivial
 
@@ -173,7 +181,7 @@ structure Coarsening {U : Type u} (G : UnitGraph U) where
   strict_coarsening : numGroups < G.vertices.card
 
 /-- The partition block $G_j = \{u \in U \mid \pi(u) = j\}$ induced by a coarsening. -/
-def Coarsening.groupFiber {U : Type u} {G : UnitGraph U} (C : Coarsening G)
+@[expose] def Coarsening.groupFiber {U : Type u} {G : UnitGraph U} (C : Coarsening G)
     (j : Fin C.numGroups) : Finset U :=
   G.vertices.filter fun u ↦ C.group u = j
 
@@ -186,8 +194,8 @@ lemma Coarsening.groupFiber_def {U : Type u} {G : UnitGraph U} (C : Coarsening G
 @[simp]
 theorem Coarsening.mem_groupFiber_iff {U : Type u} {G : UnitGraph U} (C : Coarsening G)
     (j : Fin C.numGroups) (u : U) :
-    u ∈ C.groupFiber j ↔ u ∈ G.vertices ∧ C.group u = j :=
-  Finset.mem_filter
+    u ∈ C.groupFiber j ↔ u ∈ G.vertices ∧ C.group u = j := by
+  rw [C.groupFiber_def, Finset.mem_filter]
 
 /-- Every unit `u ∈ G.vertices` belongs to its own group fiber `C.groupFiber (C.group u)`. -/
 theorem Coarsening.mem_groupFiber_self {U : Type u} {G : UnitGraph U} (C : Coarsening G)
@@ -218,7 +226,7 @@ theorem Coarsening.groupFiber_nonempty {U : Type u} {G : UnitGraph U} (C : Coars
   exact ⟨u, (C.mem_groupFiber_iff j u).2 ⟨hu, hju⟩⟩
 
 /-- The coarsened vertex set $U' = \{\rho(G_j) : j \in [m]\}$. -/
-def Coarsening.coarsenedVertices {U : Type u} [DecidableEq U] {G : UnitGraph U}
+@[expose] def Coarsening.coarsenedVertices {U : Type u} [DecidableEq U] {G : UnitGraph U}
     (C : Coarsening G) : Finset U :=
   Finset.univ.image fun j : Fin C.numGroups ↦ C.rep (C.groupFiber j)
 
@@ -233,7 +241,7 @@ lemma Coarsening.coarsenedVertices_def {U : Type u} [DecidableEq U] {G : UnitGra
 theorem Coarsening.mem_coarsenedVertices_iff {U : Type u} [DecidableEq U] {G : UnitGraph U}
     (C : Coarsening G) (v : U) :
     v ∈ C.coarsenedVertices ↔ ∃ j : Fin C.numGroups, C.rep (C.groupFiber j) = v := by
-  simp [coarsenedVertices_def]
+  simp [C.coarsenedVertices_def]
 
 /-- The coarsened vertex set has cardinality equal to `C.numGroups`. -/
 @[simp]
@@ -251,8 +259,8 @@ theorem Coarsening.card_coarsenedVertices_lt {U : Type u} [DecidableEq U] {G : U
   exact C.strict_coarsening
 
 /-- Induced directed edges between group representatives in $U'$. -/
-noncomputable def Coarsening.coarsenedEdges {U : Type u} [DecidableEq U] {G : UnitGraph U}
-    (C : Coarsening G) : Finset (U × U) := by
+@[expose] noncomputable def Coarsening.coarsenedEdges {U : Type u} [DecidableEq U]
+    {G : UnitGraph U} (C : Coarsening G) : Finset (U × U) := by
   classical
   exact ((Finset.univ ×ˢ Finset.univ).filter fun p : Fin C.numGroups × Fin C.numGroups ↦
     ∃ u ∈ C.groupFiber p.1, ∃ v ∈ C.groupFiber p.2, (u, v) ∈ G.edges).image
@@ -277,7 +285,7 @@ theorem Coarsening.mem_coarsenedEdges_iff {U : Type u} [DecidableEq U] {G : Unit
       ⟨Finset.mem_univ _, Finset.mem_univ _⟩, hedge⟩, rfl⟩
 
 /-- Application of a coarsening operator $C = (\pi, \rho)$ to $G$, yielding $C(G) = (U', E')$. -/
-noncomputable def Coarsening.apply {U : Type u} [DecidableEq U] {G : UnitGraph U}
+@[expose] noncomputable def Coarsening.apply {U : Type u} [DecidableEq U] {G : UnitGraph U}
     (C : Coarsening G) : UnitGraph U where
   vertices := C.coarsenedVertices
   edges := C.coarsenedEdges
@@ -311,7 +319,7 @@ structure MemoryHierarchy (U : Type u) [DecidableEq U] (L : ℕ) where
   layer_succ : ∀ ℓ : Fin L, layers ℓ.succ = (coarsenings ℓ).apply
 
 /-- The node set $V_\ell$ of $G_\ell$ at level $\ell \in \mathrm{Fin}(L + 1)$. -/
-def MemoryHierarchy.layerVertices {U : Type u} [DecidableEq U] {L : ℕ}
+@[expose] def MemoryHierarchy.layerVertices {U : Type u} [DecidableEq U] {L : ℕ}
     (H : MemoryHierarchy U L) (ℓ : Fin (L + 1)) : Finset U :=
   (H.layers ℓ).vertices
 
@@ -336,7 +344,7 @@ theorem MemoryHierarchy.card_layerVertices_strictAnti {U : Type u} [DecidableEq 
 
 /-- The children in $V_\ell$ assigned to a parent representative $v \in V_{\ell+1}$ under
 coarsening $C_{\ell+1}$. -/
-def MemoryHierarchy.children {U : Type u} [DecidableEq U] {L : ℕ}
+@[expose] def MemoryHierarchy.children {U : Type u} [DecidableEq U] {L : ℕ}
     (H : MemoryHierarchy U L) (ℓ : Fin L) (v : U) : Finset U :=
   let C := H.coarsenings ℓ
   (H.layerVertices ℓ.castSucc).filter fun u ↦ C.rep (C.groupFiber (C.group u)) = v
@@ -352,8 +360,9 @@ lemma MemoryHierarchy.children_def {U : Type u} [DecidableEq U] {L : ℕ}
 /-- Every child of a node at level $\ell + 1$ belongs to $V_\ell$. -/
 theorem MemoryHierarchy.children_subset {U : Type u} [DecidableEq U] {L : ℕ}
     (H : MemoryHierarchy U L) (ℓ : Fin L) (v : U) :
-    H.children ℓ v ⊆ H.layerVertices ℓ.castSucc :=
-  Finset.filter_subset _ _
+    H.children ℓ v ⊆ H.layerVertices ℓ.castSucc := by
+  rw [H.children_def]
+  exact Finset.filter_subset _ _
 
 /-- Children of a group representative `C.rep (C.groupFiber j)` coincide with `C.groupFiber j`. -/
 theorem MemoryHierarchy.mem_children_rep_iff {U : Type u} [DecidableEq U] {L : ℕ}
@@ -380,7 +389,7 @@ theorem MemoryHierarchy.children_disjoint {U : Type u} [DecidableEq U] {L : ℕ}
     (H : MemoryHierarchy U L) (ℓ : Fin L) {v₁ v₂ : U} (hne : v₁ ≠ v₂) :
     Disjoint (H.children ℓ v₁) (H.children ℓ v₂) := by
   refine Finset.disjoint_left.2 fun u h₁ h₂ ↦ ?_
-  rw [children_def, Finset.mem_filter] at h₁ h₂
+  rw [H.children_def, Finset.mem_filter] at h₁ h₂
   exact hne (h₁.2.symm.trans h₂.2)
 
 /-- The children of all vertices in $V_{\ell+1}$ partition $V_\ell$. -/
@@ -402,7 +411,7 @@ theorem MemoryHierarchy.biUnion_children {U : Type u} [DecidableEq U] {L : ℕ}
       exact C.mem_groupFiber_self (by simpa [layerVertices_def] using hu)
 
 /-- The set of base atoms in $V_0$ spanned by a node $v \in V_\ell$ via recursive expansion. -/
-def MemoryHierarchy.leafAtoms {U : Type u} [DecidableEq U] {L : ℕ}
+@[expose] def MemoryHierarchy.leafAtoms {U : Type u} [DecidableEq U] {L : ℕ}
     (H : MemoryHierarchy U L) : (ℓ : ℕ) → ℓ ≤ L → U → Finset U
   | 0, _, v => if v ∈ H.layerVertices 0 then {v} else ∅
   | ℓ + 1, hℓ, v =>
@@ -544,11 +553,12 @@ structure Affinity {U : Type u} (G : UnitGraph U) where
   nonneg : ∀ u v : U, 0 ≤ weight u v
 
 /-- Within-group pairs $\{(u, v) \in V \times V \mid \pi(u) = \pi(v)\}$. -/
-def withinPairs {U : Type u} {m : ℕ} (V : Finset U) (π : U → Fin m) : Finset (U × U) :=
+@[expose] def withinPairs {U : Type u} {m : ℕ} (V : Finset U) (π : U → Fin m) : Finset (U × U) :=
   (V ×ˢ V).filter fun p ↦ π p.1 = π p.2
 
 /-- Between-group pairs $\{(u, v) \in V \times V \mid \pi(u) \neq \pi(v)\}$. -/
-def betweenPairs {U : Type u} {m : ℕ} (V : Finset U) (π : U → Fin m) : Finset (U × U) :=
+@[expose] def betweenPairs {U : Type u} {m : ℕ} (V : Finset U) (π : U → Fin m) :
+    Finset (U × U) :=
   (V ×ˢ V).filter fun p ↦ π p.1 ≠ π p.2
 
 /-- Definitional unfolding of `withinPairs`. -/
@@ -560,7 +570,7 @@ lemma betweenPairs_def {U : Type u} {m : ℕ} (V : Finset U) (π : U → Fin m) 
     betweenPairs V π = (V ×ˢ V).filter fun p ↦ π p.1 ≠ π p.2 := rfl
 
 /-- Average within-group affinity $\mathbb{E}_{u,v : \pi(u)=\pi(v)}[W(u, v)]$. -/
-noncomputable def withinAffinityMean {U : Type u} {m : ℕ} {G : UnitGraph U}
+@[expose] noncomputable def withinAffinityMean {U : Type u} {m : ℕ} {G : UnitGraph U}
     (V : Finset U) (π : U → Fin m) (W : Affinity G) : ℝ :=
   (∑ p ∈ withinPairs V π, W.weight p.1 p.2) / ((withinPairs V π).card : ℝ)
 
@@ -571,7 +581,7 @@ lemma withinAffinityMean_def {U : Type u} {m : ℕ} {G : UnitGraph U}
       (∑ p ∈ withinPairs V π, W.weight p.1 p.2) / ((withinPairs V π).card : ℝ) := rfl
 
 /-- Average between-group affinity $\mathbb{E}_{u,v : \pi(u)\neq\pi(v)}[W(u, v)]$. -/
-noncomputable def betweenAffinityMean {U : Type u} {m : ℕ} {G : UnitGraph U}
+@[expose] noncomputable def betweenAffinityMean {U : Type u} {m : ℕ} {G : UnitGraph U}
     (V : Finset U) (π : U → Fin m) (W : Affinity G) : ℝ :=
   (∑ p ∈ betweenPairs V π, W.weight p.1 p.2) / ((betweenPairs V π).card : ℝ)
 
@@ -583,7 +593,7 @@ lemma betweenAffinityMean_def {U : Type u} {m : ℕ} {G : UnitGraph U}
 
 /-- The coherence gap
 $\gamma = \mathbb{E}[W_{\mathrm{within}}] - \mathbb{E}[W_{\mathrm{between}}]$. -/
-noncomputable def coherenceGap {U : Type u} {m : ℕ} {G : UnitGraph U}
+@[expose] noncomputable def coherenceGap {U : Type u} {m : ℕ} {G : UnitGraph U}
     (V : Finset U) (π : U → Fin m) (W : Affinity G) : ℝ :=
   withinAffinityMean V π W - betweenAffinityMean V π W
 
@@ -594,7 +604,7 @@ lemma coherenceGap_def {U : Type u} {m : ℕ} {G : UnitGraph U}
 
 /-- A partition $\pi : U \to [m]$ is $W$-coherent on $V$ when both within-group and
 between-group pair sets are nonempty and within-group affinity exceeds between-group affinity. -/
-def IsWCoherent {U : Type u} {m : ℕ} {G : UnitGraph U}
+@[expose] def IsWCoherent {U : Type u} {m : ℕ} {G : UnitGraph U}
     (V : Finset U) (π : U → Fin m) (W : Affinity G) : Prop :=
   (withinPairs V π).Nonempty ∧ (betweenPairs V π).Nonempty ∧ 0 < coherenceGap V π W
 
@@ -602,18 +612,48 @@ def IsWCoherent {U : Type u} {m : ℕ} {G : UnitGraph U}
 lemma isWCoherent_def {U : Type u} {m : ℕ} {G : UnitGraph U}
     (V : Finset U) (π : U → Fin m) (W : Affinity G) :
     IsWCoherent V π W ↔
-      (withinPairs V π).Nonempty ∧ (betweenPairs V π).Nonempty ∧ 0 < coherenceGap V π W :=
-  Iff.rfl
+      (withinPairs V π).Nonempty ∧ (betweenPairs V π).Nonempty ∧ 0 < coherenceGap V π W := by
+  rw [show IsWCoherent V π W ↔
+      (withinPairs V π).Nonempty ∧ (betweenPairs V π).Nonempty ∧ 0 < coherenceGap V π W
+    from Iff.rfl]
 
 /-- Characterization of `IsWCoherent` as strict inequality between within-group and
 between-group mean affinities. -/
-@[simp]
 theorem isWCoherent_iff {U : Type u} {m : ℕ} {G : UnitGraph U}
     (V : Finset U) (π : U → Fin m) (W : Affinity G) :
     IsWCoherent V π W ↔
       (withinPairs V π).Nonempty ∧ (betweenPairs V π).Nonempty ∧
         betweenAffinityMean V π W < withinAffinityMean V π W := by
-  simp [IsWCoherent, coherenceGap_def, sub_pos]
+  simp [IsWCoherent, coherenceGap_def V π W, sub_pos]
+
+/-- Whenever `V` is nonempty, `withinPairs V π` is nonempty (via diagonal pairs `(u, u)`). -/
+theorem withinPairs_nonempty_of_nonempty {U : Type u} {m : ℕ} {V : Finset U}
+    (hV : V.Nonempty) (π : U → Fin m) : (withinPairs V π).Nonempty := by
+  obtain ⟨u, hu⟩ := hV
+  exact ⟨(u, u), Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨hu, hu⟩, rfl⟩⟩
+
+/-- Whenever `2 ≤ m` and `π` maps `V` surjectively onto `Fin m`, `betweenPairs V π` is nonempty. -/
+theorem betweenPairs_nonempty_of_surj {U : Type u} {m : ℕ} (hm : 2 ≤ m)
+    {V : Finset U} (π : U → Fin m) (hsurj : ∀ j : Fin m, ∃ u ∈ V, π u = j) :
+    (betweenPairs V π).Nonempty := by
+  obtain ⟨u, hu, hju⟩ := hsurj ⟨0, by omega⟩
+  obtain ⟨v, hv, hjv⟩ := hsurj ⟨1, by omega⟩
+  refine ⟨(u, v), Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨hu, hv⟩, ?_⟩⟩
+  rw [hju, hjv]
+  simp [Fin.ext_iff]
+
+/-- Any surjective partition $\pi : V \twoheadrightarrow [m]$ into $m \ge 2$ groups whose
+within-group mean affinity exceeds its between-group mean affinity is $W$-coherent (all
+nonemptiness guards are discharged automatically). -/
+theorem isWCoherent_of_surj {U : Type u} {m : ℕ} {G : UnitGraph U} (hm : 2 ≤ m)
+    {V : Finset U} (π : U → Fin m) (W : Affinity G)
+    (hsurj : ∀ j : Fin m, ∃ u ∈ V, π u = j)
+    (hlt : betweenAffinityMean V π W < withinAffinityMean V π W) :
+    IsWCoherent V π W := by
+  obtain ⟨u, hu, _⟩ := hsurj ⟨0, by omega⟩
+  exact (isWCoherent_iff V π W).2
+    ⟨withinPairs_nonempty_of_nonempty ⟨u, hu⟩ π,
+      betweenPairs_nonempty_of_surj hm π hsurj, hlt⟩
 
 end AffinityAndCoherence
 
@@ -623,7 +663,7 @@ universe u v
 
 /-- Vertex $t$ is an ancestor of $t'$ in a task dependency DAG $\mathcal{G}_{\mathrm{task}}$
 when $t'$ is reachable from $t$ along directed dependency edges. -/
-def IsAncestor {V : Type u} (G : Digraph V) (t t' : V) : Prop :=
+@[expose] def IsAncestor {V : Type u} (G : Digraph V) (t t' : V) : Prop :=
   Relation.ReflTransGen G.Adj t t'
 
 /-- Definitional unfolding of `IsAncestor`. -/
@@ -649,7 +689,7 @@ theorem isAncestor_trans {V : Type u} (G : Digraph V) {t₁ t₂ t₃ : V}
 
 /-- A routing map $R : V_{\mathrm{task}} \to A$ into capability-ordered agent tiers $(A, \le_A)$
 is monotone when any ancestor task $t$ of $t'$ is assigned a tier $R(t) \ge_A R(t')$. -/
-def IsMonotoneRouting {V : Type u} {A : Type v} [Preorder A]
+@[expose] def IsMonotoneRouting {V : Type u} {A : Type v} [Preorder A]
     (G : Digraph V) (R : V → A) : Prop :=
   ∀ ⦃t t' : V⦄, IsAncestor G t t' → R t' ≤ R t
 

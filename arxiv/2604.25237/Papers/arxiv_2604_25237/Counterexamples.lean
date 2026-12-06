@@ -61,8 +61,8 @@ See `Papers/arxiv-2604.25237/CounterexampleMoments.lean` for Counterexample 1 an
 
 ## Source correspondence
 
-- Section 5.1 (`gclpr.tex:331-393`, `\label{ass:data}`–`\label{ass:variance_moment}`)
-- Section 5.2 (`gclpr.tex:494, 498-503`, `\label{cor:mw_consistency}`)
+- Section 5.1 (`gclpr.tex:331-393`, Assumptions 1–5)
+- Section 5.2 (`gclpr.tex:494, 498-503`, Corollary 1)
 - Appendix A.4 (`gclpr.tex:975-978`)
 -/
 

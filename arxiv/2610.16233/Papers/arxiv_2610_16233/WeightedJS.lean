@@ -172,6 +172,7 @@ private lemma toReal_rnDeriv_binaryMixtureMeasure_left_le {ρ : ℝ} (hρ : 0 < 
 /-- Prior-weighted Jensen–Shannon divergence in `ℝ≥0∞`:
 $J_\rho(P, Q) = \rho D_{\mathrm{KL}}(P \Vert M_\rho) + (1 - \rho) D_{\mathrm{KL}}(Q \Vert M_\rho)$,
 where $M_\rho = \rho P + (1 - \rho) Q$ is `ProbabilityTheory.binaryMixtureMeasure ρ P Q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedJSDiv (ρ : ℝ) (P Q : Measure α) : ℝ≥0∞ :=
   ENNReal.ofReal ρ * klDiv P (binaryMixtureMeasure ρ P Q) +
     ENNReal.ofReal (1 - ρ) * klDiv Q (binaryMixtureMeasure ρ P Q)
@@ -182,6 +183,7 @@ theorem weightedJSDiv_def (ρ : ℝ) (P Q : Measure α) :
       ENNReal.ofReal (1 - ρ) * klDiv Q (binaryMixtureMeasure ρ P Q) := by rfl
 
 /-- Real-valued prior-weighted Jensen–Shannon divergence `(weightedJSDiv ρ P Q).toReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedJSDivReal (ρ : ℝ) (P Q : Measure α) : ℝ := (weightedJSDiv ρ P Q).toReal
 
 /-- Definitional unfolding of `weightedJSDivReal`. -/
@@ -528,6 +530,7 @@ theorem half_mul_tvDist_sq_le_weightedJSDivReal {ρ : ℝ} (hρ : ρ ∈ Set.Icc
 
 /-- Paper-convention `[0, 1]` total variation distance $\mathrm{TV}(P, Q) = \frac{1}{2}
 \mathrm{tvDist}(P, Q) = \sup_A |P(A) - Q(A)|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def probTVDist (P Q : Measure α) : ℝ := 2⁻¹ * tvDist P Q
 
 /-- Definitional unfolding of `probTVDist`. -/
@@ -549,6 +552,7 @@ section BinaryWeightedJS
 
 /-- Clamped Bernoulli probability measure on `Bool` assigning mass `min 1 (max 0 p)` to `true` and
 `1 - min 1 (max 0 p)` to `false`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bernoulliProb (p : ℝ) : Measure Bool :=
   ENNReal.ofReal (min 1 (max 0 p)) • Measure.dirac true +
     ENNReal.ofReal (1 - min 1 (max 0 p)) • Measure.dirac false
@@ -651,6 +655,7 @@ theorem klDiv_bernoulliProb_of_mem_Ioo {p q : ℝ} (hp : p ∈ Set.Icc 0 1) (hq 
 
 /-- Scalar binary weighted Jensen–Shannon divergence
 $d_{\mathrm{JS},\rho}(a, b) = J_\rho(\mathrm{Bern}(a), \mathrm{Bern}(b))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def binaryWeightedJSDiv (ρ a b : ℝ) : ℝ :=
   weightedJSDivReal ρ (bernoulliProb a) (bernoulliProb b)
 
@@ -756,6 +761,7 @@ theorem binaryWeightedJSDiv_measureReal_le {α : Type*} [MeasurableSpace α]
   exact weightedJSDivReal_map_le hρ P Q hf
 
 /-- Markov kernel `t ↦ bernoulliProb t` on `ℝ` realizing binary randomization. -/
+@[nolint defsWithUnderscore]
 noncomputable def bernoulliKernel : Kernel ℝ Bool where
   toFun := bernoulliProb
   measurable' := by

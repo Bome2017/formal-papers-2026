@@ -45,8 +45,8 @@ axioms.
 
 ## Source correspondence
 
-* `pcmThreeHasTopGrade`, `pcmThree` API: Example `\label{pcm3}` (`arxivmain.tex` L1368–1382).
-* `JeffreyTriple`, `cartThreeGradMonObjToJeffreyTriple`: Corollary (`arxivmain.tex`
+* `pcmThreeHasTopGrade`, `pcmThree` API: Example 14 (`arxivmain.tex` L1368–1382).
+* `JeffreyTriple`, `cartThreeGradMonObjToJeffreyTriple`: Corollary 2 (`arxivmain.tex`
   L1384–1388).
 
 ## Formalization notes

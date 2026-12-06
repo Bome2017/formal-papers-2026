@@ -15,6 +15,7 @@ public import Cslib.Probability.PMF
 public import CslibFrontier.Probability.PMF.Event
 public import CslibFrontier.Probability.Product
 public import Mathlib.Data.ZMod.ValMinAbs
+public import Mathlib.RingTheory.AdjoinRoot
 public import Papers.arxiv_2607_01340.Binomial
 public import Papers.arxiv_2607_01340.Defs
 
@@ -22,7 +23,6 @@ import CslibFrontier.Probability.Uniform
 import Mathlib.Basic.Real.Basic
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.FieldTheory.Perfect
-import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.RingTheory.Trace.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -51,10 +51,12 @@ claims in Section 2 are proved in `Papers.arxiv_2607_01340.AttackCounterexamples
 
 ## Main results
 
+* `Papers.arxiv_2607_01340.traceEvalMap_surjective_of_isIdealFactor`: automatic surjectivity of
+  $\Phi_\alpha$ on $E = \mathbb{F}_q[x]/(x^n - a)$ for any $n$-ideal factor $x^n - a$.
 * `Papers.arxiv_2607_01340.card_smallValuesInterval_odd_prime`: `[BDM:2025:GARB, Lemma 1]`
   giving $|S_q| / q = \frac{1}{2} \pm \frac{1}{2q}$ for odd primes $q$.
-* `Papers.arxiv_2607_01340.extendedSmallSetAttack_plwe_success`: unconditional proof of
-  Proposition `Extended_SSA_Success` Part 1 (`main.tex:412-415`).
+* `Papers.arxiv_2607_01340.extendedSmallSetAttack_plwe_success`: proof of
+  Proposition `Extended_SSA_Success` Part 1 (`main.tex:412-415`) given the table tail bound.
 * `Papers.arxiv_2607_01340.extendedSmallSetAttack_uniform_success_union_bound` and
   `Papers.arxiv_2607_01340.extendedSmallSetAttack_uniform_success_of_small_table`: sharp
   unconditional union bound and repaired literal bound for Proposition `Extended_SSA_Success`
@@ -91,6 +93,7 @@ public theorem finite_polyQuot_of_ne_zero {q : ℕ} [Fact (Nat.Prime q)]
 /-- The restricted PLWE sample distribution on $R_{q,0} \times R_q$ consumed by Algorithms 1–5
 (`main.tex:331, 373, 432, 471, 530`): draw $a$ uniformly from $R_{q,0}$, draw $e \sim \chi$
 from $R_q$, and return $(a, a \cdot s + e)$. -/
+@[nolint defsWithUnderscore]
 public noncomputable def restrictedPlweDistribution
     {q : ℕ} {E : Type*} [CommRing E] [Algebra (ZMod q) E]
     (f : (ZMod q)[X]) (α : E) (hα : Polynomial.aeval α f = 0)
@@ -114,6 +117,7 @@ public theorem restrictedPlweDistribution_eq
   rfl
 
 /-- The unique scalar $c \in \mathbb{F}_q$ such that $a(\alpha) = \iota(c)$ for $a \in R_{q,0}$. -/
+@[nolint defsWithUnderscore]
 public noncomputable def evalBaseVal {q : ℕ} [Fact (Nat.Prime q)]
     {E : Type*} [Field E] [Algebra (ZMod q) E]
     (f : (ZMod q)[X]) (α : E) (hα : Polynomial.aeval α f = 0)
@@ -131,6 +135,7 @@ public theorem evalBaseVal_spec {q : ℕ} [Fact (Nat.Prime q)]
 /-- Candidate evaluated error $\frac{1}{n}(\mathrm{Tr}(b(\alpha)) - a(\alpha) \cdot g)$
 computed by Algorithms 1–5 for a sample $(a, b) \in R_{q,0} \times R_q$ and guess
 $g \in \mathbb{F}_q$ (`main.tex:350, 448, 549`). -/
+@[nolint defsWithUnderscore]
 public noncomputable def candidateEvalError {q : ℕ} [Fact (Nat.Prime q)]
     {E : Type*} [Field E] [Algebra (ZMod q) E]
     (f : (ZMod q)[X]) (α : E) (hα : Polynomial.aeval α f = 0) (n : ℕ)
@@ -191,6 +196,31 @@ public theorem traceEvalMap_surjective {q : ℕ} [Fact (Nat.Prime q)]
   refine ⟨r, ?_⟩
   rw [traceEvalMap_apply, hr, hscale, inv_mul_cancel_left₀ hn]
 
+/-- For any $n$-ideal factor $x^n - a$ of $f(x) \bmod q$ (`IsIdealFactor`), the evaluation
+map into $E = \mathbb{F}_q[x]/(x^n - a)$ at $\alpha = \bar{x}$ and the normalized trace
+$\Phi_\alpha = \frac{1}{n} \mathrm{Tr} \circ \mathrm{ev}_\alpha$ are automatically surjective. -/
+public theorem traceEvalMap_surjective_of_isIdealFactor {q : ℕ} [Fact (Nat.Prime q)]
+    {f : ℤ[X]} {n : ℕ} {a : ZMod q} (hid : IsIdealFactor f n a) :
+    let g : (ZMod q)[X] := Polynomial.X ^ n - Polynomial.C a
+    have _ : Fact (Irreducible g) := ⟨((isIdealFactor_iff f n a).mp hid).2.2.1⟩
+    ∃ hα : Polynomial.aeval (AdjoinRoot.root g) (f.map (Int.castRingHom (ZMod q))) = 0,
+      Function.Surjective
+        (traceEvalMap (f.map (Int.castRingHom (ZMod q))) (AdjoinRoot.root g) hα n) := by
+  intro g _
+  rcases (isIdealFactor_iff f n a).mp hid with ⟨hn1, _, hirr, hdvd⟩
+  have hne : g ≠ 0 := hirr.ne_zero
+  have _ : FiniteDimensional (ZMod q) (AdjoinRoot g) := (AdjoinRoot.powerBasis hne).finite
+  have hαg : Polynomial.aeval (AdjoinRoot.root g) g = 0 := by
+    rw [Polynomial.aeval_def, AdjoinRoot.algebraMap_eq, AdjoinRoot.eval₂_root]
+  rcases hdvd with ⟨r, hr⟩
+  have hα : Polynomial.aeval (AdjoinRoot.root g) (f.map (Int.castRingHom (ZMod q))) = 0 := by
+    rw [hr, map_mul, hαg, zero_mul]
+  refine ⟨hα, traceEvalMap_surjective _ _ hα n
+    (natCast_ne_zero_of_irreducible_X_pow_sub_C hn1 hirr) fun y ↦ ?_⟩
+  rcases AdjoinRoot.mk_surjective y with ⟨p, rfl⟩
+  refine ⟨Ideal.Quotient.mk _ p, ?_⟩
+  rw [evalQuotHom_mk, AdjoinRoot.aeval_eq]
+
 /-- Under a uniform sample $(a, b) \sim \mathrm{Uniform}(R_{q,0} \times R_q)$, for any fixed guess
 $g \in \mathbb{F}_q$, the candidate evaluated error `candidateEvalError f α hα n (a, b) g` is
 uniformly distributed on $\mathbb{F}_q$ whenever $\Phi_\alpha$ is surjective. -/
@@ -231,25 +261,48 @@ public inductive SubAttackOutput : Type where
   | plwe
   | notPlwe
   | notEnoughSamples
-  deriving DecidableEq
+
+@[nolint defsWithUnderscore]
+public instance instDecidableEqSubAttackOutput : DecidableEq SubAttackOutput := fun a b ↦ by
+  cases a <;> cases b <;> first | exact isTrue rfl | exact isFalse (fun h ↦ by cases h)
 
 /-- Output type of Algorithm 3 (Bounded Small Values Attack sub-process, `main.tex:434-436`). -/
 public inductive SvaSubAttackOutput (q : ℕ) : Type where
   | guess (g : ZMod q)
   | notPlwe
   | notEnoughSamples
-  deriving DecidableEq
+
+@[nolint defsWithUnderscore]
+public instance instDecidableEqSvaSubAttackOutput {q : ℕ} :
+    DecidableEq (SvaSubAttackOutput q) := fun a b ↦ by
+  cases a with
+  | guess g₁ =>
+    cases b with
+    | guess g₂ =>
+      exact if h : g₁ = g₂ then isTrue (congrArg SvaSubAttackOutput.guess h)
+        else isFalse (fun heq ↦ by cases heq; exact h rfl)
+    | notPlwe => exact isFalse (fun h ↦ by cases h)
+    | notEnoughSamples => exact isFalse (fun h ↦ by cases h)
+  | notPlwe =>
+    cases b <;> first | exact isTrue rfl | exact isFalse (fun h ↦ by cases h)
+  | notEnoughSamples =>
+    cases b <;> first | exact isTrue rfl | exact isFalse (fun h ↦ by cases h)
 
 /-- Output type of the distinguishability attacks (Algorithms 2, 4, and 5,
 `main.tex:377, 475, 535`). -/
 public inductive DistinguisherOutput : Type where
   | plwe
   | uniform
-  deriving DecidableEq
+
+@[nolint defsWithUnderscore]
+public instance instDecidableEqDistinguisherOutput : DecidableEq DistinguisherOutput :=
+  fun a b ↦ by
+    cases a <;> cases b <;> first | exact isTrue rfl | exact isFalse (fun h ↦ by cases h)
 
 /-- Candidate set $G(S) = \{g \in \mathbb{F}_q \mid \forall i,\,
 \frac{1}{n}(\mathrm{Tr}(b_i(\alpha)) - a_i(\alpha) g) \in \mathrm{table}\}$ constructed by
 Algorithm 1 (`main.tex:345-355`). -/
+@[nolint defsWithUnderscore]
 public noncomputable def smallSetCandidates {q : ℕ} [Fact (Nat.Prime q)]
     {E : Type*} [Field E] [Algebra (ZMod q) E]
     (f : (ZMod q)[X]) (α : E) (hα : Polynomial.aeval α f = 0) (n : ℕ)
@@ -270,6 +323,7 @@ public theorem mem_smallSetCandidates_iff {q : ℕ} [Fact (Nat.Prime q)]
   simp [smallSetCandidates]
 
 /-- Algorithm 1 (`SSAAlg`, `main.tex:327-365`): Small Set Attack sub-process. -/
+@[nolint defsWithUnderscore]
 public noncomputable def smallSetAttack {q : ℕ} [Fact (Nat.Prime q)]
     {E : Type*} [Field E] [Algebra (ZMod q) E]
     (f : (ZMod q)[X]) (α : E) (hα : Polynomial.aeval α f = 0) (n : ℕ)
@@ -297,6 +351,7 @@ public theorem smallSetAttack_ne_notPlwe_iff {q : ℕ} [Fact (Nat.Prime q)]
   · simp [Finset.nonempty_iff_ne_empty, h1]
 
 /-- Algorithm 2 (`Extended_SSAAlg`, `main.tex:369-404`): Extended Small Set Attack. -/
+@[nolint defsWithUnderscore]
 public noncomputable def extendedSmallSetAttack {q : ℕ} [Fact (Nat.Prime q)]
     {E : Type*} [Field E] [Algebra (ZMod q) E]
     (f : (ZMod q)[X]) (α : E) (hα : Polynomial.aeval α f = 0) (n : ℕ)
@@ -527,6 +582,7 @@ public theorem extendedSmallSetAttack_uniform_success_of_small_table {q : ℕ} [
 /-- Centered small-values set
 $S_q = \{x \in \mathbb{F}_q \mid -q/4 \le \mathrm{valMinAbs}(x) < q/4\}$
 used in Algorithms 3, 4, and 5 (`main.tex:449, 550`). -/
+@[nolint defsWithUnderscore]
 public def smallValuesInterval (q : ℕ) [NeZero q] : Finset (ZMod q) :=
   Finset.univ.filter fun x : ZMod q ↦ -(q : ℤ) ≤ 4 * x.valMinAbs ∧ 4 * x.valMinAbs < (q : ℤ)
 
@@ -630,6 +686,7 @@ public theorem card_smallValuesInterval_odd_prime {q : ℕ} [Fact (Nat.Prime q)]
     linarith
 
 /-- Algorithm 3 (`SVAAlg`, `main.tex:428-463`): Bounded Small Values Attack sub-process. -/
+@[nolint defsWithUnderscore]
 public noncomputable def smallValuesAttack {q : ℕ} [Fact (Nat.Prime q)]
     {E : Type*} [Field E] [Algebra (ZMod q) E]
     (f : (ZMod q)[X]) (α : E) (hα : Polynomial.aeval α f = 0) (n : ℕ) {m : ℕ}
@@ -657,6 +714,7 @@ public theorem smallValuesAttack_ne_notPlwe_iff {q : ℕ} [Fact (Nat.Prime q)]
   · simp [Finset.nonempty_iff_ne_empty, h1]
 
 /-- Algorithm 4 (`Extended_SVAAlg`, `main.tex:467-502`): Extended Small Values Attack. -/
+@[nolint defsWithUnderscore]
 public noncomputable def extendedSmallValuesAttack {q : ℕ} [Fact (Nat.Prime q)]
     {E : Type*} [Field E] [Algebra (ZMod q) E]
     (f : (ZMod q)[X]) (α : E) (hα : Polynomial.aeval α f = 0) (n : ℕ) (M M₀ T : ℕ)
@@ -763,6 +821,7 @@ public theorem extendedSmallValuesAttack_uniform_success_of_large_block {q : ℕ
 /-- Counter $C$ computed by Algorithm 5 (`USVAAlg`, `main.tex:544-556`): total number of pairs
 $(g, i) \in \mathbb{F}_q \times \{1, \dots, \ell\}$ such that
 $\frac{1}{n}(\mathrm{Tr}(b_i(\alpha)) - a_i(\alpha) g) \in [-q/4, q/4)$. -/
+@[nolint defsWithUnderscore]
 public noncomputable def usvaCount {q : ℕ} [Fact (Nat.Prime q)]
     {E : Type*} [Field E] [Algebra (ZMod q) E]
     (f : (ZMod q)[X]) (α : E) (hα : Polynomial.aeval α f = 0) (n ℓ : ℕ)
@@ -782,6 +841,7 @@ public theorem usvaCount_eq_card {q : ℕ} [Fact (Nat.Prime q)]
   rfl
 
 /-- Algorithm 5 (`USVAAlg`, `main.tex:525-563`): Unbounded Small Values Attack. -/
+@[nolint defsWithUnderscore]
 public noncomputable def unboundedSmallValuesAttack {q : ℕ} [Fact (Nat.Prime q)]
     {E : Type*} [Field E] [Algebra (ZMod q) E]
     (f : (ZMod q)[X]) (α : E) (hα : Polynomial.aeval α f = 0) (n ℓ T : ℕ)

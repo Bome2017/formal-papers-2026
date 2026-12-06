@@ -29,7 +29,7 @@ finite-cardinality and `2`-uniformity utilities in Lean with standard axioms.
 All declarations live in `namespace Papers.«arxiv-2605.14882»`:
 - **Preliminaries**: `Iso.degree_eq`, `equivFin_of_ncard`, `equivFin_of_card`, `boolEquivFinTwo`,
   `eq_pair_of_isUniform_two`, `isLinear_of_isUniform_two`, `exists_mem_edgeSet_of_mem_vertexSet`.
-- **Stars & pendant edges**: `kStarEdge`, `kStar`, `kStar_center`, `kStar_order`, `kStar_size`,
+- **Stars & pendant edges**: `kStarEdge`, `kStar`, `kStarCenter`, `kStar_order`, `kStar_size`,
   `isUniform_kStar`, `isKGraph_kStar`, `kStar_degree_inr`, `kStar_degree_center`, `isKTree_kStar`,
   `isKStarWithCenter_iff_exists_iso`, `IsPendantEdge`, `Iso.isPendantEdge_iff`,
   `isPendantEdge_kStarEdge`, `forall_isPendantEdge_kStar`, `ncard_pendantEdges_at_center_kStar`.
@@ -85,6 +85,7 @@ theorem equivFin_of_card {α : Type*} [Finite α] {n : ℕ} (h : Nat.card α = n
     Nonempty (α ≃ Fin n) := ⟨Finite.equivFinOfCardEq h⟩
 
 /-- Canonical equivalence between `Bool` and `Fin 2`. -/
+@[nolint defsWithUnderscore]
 def boolEquivFinTwo : Bool ≃ Fin 2 where
   toFun b := cond b 1 0
   invFun i := decide (i.1 = 1)
@@ -125,6 +126,7 @@ variable {V V₁ V₂ : Type*}
 
 /-- The `i`-th hyperedge of `kStar k m`, consisting of `Sum.inl ()` and `k - 1` leaves
 `Sum.inr (i, j)`. -/
+@[nolint defsWithUnderscore]
 def kStarEdge (k m : ℕ) (i : Fin m) : Set (Unit ⊕ (Fin m × Fin (k - 1))) :=
   insert (Sum.inl ()) {p | ∃ j : Fin (k - 1), p = Sum.inr (i, j)}
 
@@ -146,6 +148,7 @@ theorem kStarEdge_injective {k : ℕ} (hk : 2 ≤ k) (m : ℕ) :
   exact (mem_kStarEdge_inr k m i₂ i₁ _).mp hmem
 
 /-- The `k`-star `𝒮_m^{(k)}` with `m` hyperedges sharing center `Sum.inl ()`. -/
+@[nolint defsWithUnderscore]
 def kStar (k m : ℕ) : Hypergraph (Unit ⊕ (Fin m × Fin (k - 1))) where
   vertexSet := Set.univ
   edgeSet := Set.range (kStarEdge k m)
@@ -162,15 +165,16 @@ lemma kStar_def (k m : ℕ) :
     e ∈ E(kStar k m) ↔ ∃ i : Fin m, kStarEdge k m i = e := by rw [kStar_edgeSet]; rfl
 
 /-- The canonical center vertex `Sum.inl ()` of `kStar k m`. -/
-def kStar_center (k m : ℕ) : Unit ⊕ (Fin m × Fin (k - 1)) := Sum.inl ()
+@[nolint defsWithUnderscore]
+def kStarCenter (k m : ℕ) : Unit ⊕ (Fin m × Fin (k - 1)) := Sum.inl ()
 
-lemma kStar_center_def (k m : ℕ) : kStar_center k m = Sum.inl () := by rfl
+lemma kStar_center_def (k m : ℕ) : kStarCenter k m = Sum.inl () := by rfl
 
-theorem kStar_center_mem_vertexSet (k m : ℕ) : kStar_center k m ∈ V(kStar k m) :=
+theorem kStar_center_mem_vertexSet (k m : ℕ) : kStarCenter k m ∈ V(kStar k m) :=
   Set.mem_univ _
 
 @[simp] theorem kStar_center_mem_kStarEdge (k m : ℕ) (i : Fin m) :
-    kStar_center k m ∈ kStarEdge k m i := by rw [kStar_center_def]; exact mem_kStarEdge_inl k m i
+    kStarCenter k m ∈ kStarEdge k m i := by rw [kStar_center_def]; exact mem_kStarEdge_inl k m i
 
 /-- Order of `kStar k m`: `(k - 1) * m + 1`. -/
 @[simp] theorem kStar_order (k m : ℕ) : (kStar k m).order = (k - 1) * m + 1 := by
@@ -217,10 +221,10 @@ theorem isKGraph_kStar {k : ℕ} (hk : 1 ≤ k) (m : ℕ) : IsKGraph k (kStar k 
     rw [(mem_kStarEdge_inr k m i' i j).mp hmem]
   rw [degree_def, heq, Set.ncard_singleton]
 
-/-- The center `kStar_center k m` of `kStar k m` (`2 ≤ k`) has degree `m`. -/
+/-- The center `kStarCenter k m` of `kStar k m` (`2 ≤ k`) has degree `m`. -/
 @[simp] theorem kStar_degree_center {k : ℕ} (hk : 2 ≤ k) (m : ℕ) :
-    (kStar k m).degree (kStar_center k m) = m := by
-  have heq : (kStar k m).incEdges (kStar_center k m) = E(kStar k m) := by
+    (kStar k m).degree (kStarCenter k m) = m := by
+  have heq : (kStar k m).incEdges (kStarCenter k m) = E(kStar k m) := by
     ext e; simp only [mem_incEdges_iff, mem_kStar_edgeSet_iff, and_iff_left_iff_imp]
     rintro ⟨i, rfl⟩; exact kStar_center_mem_kStarEdge k m i
   rw [degree_def, heq, ← size_def, kStar_size hk m]
@@ -228,9 +232,9 @@ theorem isKGraph_kStar {k : ℕ} (hk : 1 ≤ k) (m : ℕ) : IsKGraph k (kStar k 
 /-- For `2 ≤ k`, `kStar k m` is a `k`-tree. -/
 theorem isKTree_kStar {k : ℕ} (hk : 2 ≤ k) (m : ℕ) : IsKTree k (kStar k m) := by
   have hconn : (kStar k m).IsConnected := by
-    refine ⟨⟨kStar_center k m, kStar_center_mem_vertexSet k m⟩, fun x _ y _ ↦ ?_⟩
+    refine ⟨⟨kStarCenter k m, kStar_center_mem_vertexSet k m⟩, fun x _ y _ ↦ ?_⟩
     have hreach_c : ∀ z : Unit ⊕ (Fin m × Fin (k - 1)),
-        (kStar k m).VertReachable (kStar_center k m) z := by
+        (kStar k m).VertReachable (kStarCenter k m) z := by
       rintro (⟨⟩ | ⟨i, j⟩)
       · rw [kStar_center_def]; exact VertReachable.refl (Set.mem_univ _)
       · exact VertReachable.of_mem_edgeSet (mem_kStar_edgeSet_iff.mpr ⟨i, rfl⟩)
@@ -255,11 +259,11 @@ theorem isKTree_kStar {k : ℕ} (hk : 2 ≤ k) (m : ℕ) : IsKTree k (kStar k m)
   exact isKTree_iff.mpr ⟨isKGraph_kStar (by omega) m, hconn, hne, hacyc⟩
 
 /-- A `k`-tree `T` (`2 ≤ k`) with vertex `v ∈ V(T)` has `v` in every hyperedge iff `T` is
-isomorphic to `kStar k T.size` sending `v` to `kStar_center k T.size`. -/
+isomorphic to `kStar k T.size` sending `v` to `kStarCenter k T.size`. -/
 theorem isKStarWithCenter_iff_exists_iso {k : ℕ} (hk : 2 ≤ k) {T : Hypergraph V} {v : V}
     (hv : v ∈ V(T)) :
     (IsKTree k T ∧ ∀ e ∈ E(T), v ∈ e) ↔
-      ∃ φ : T.Iso (kStar k T.size), (φ.toEquiv ⟨v, hv⟩).1 = kStar_center k T.size := by
+      ∃ φ : T.Iso (kStar k T.size), (φ.toEquiv ⟨v, hv⟩).1 = kStarCenter k T.size := by
   classical
   constructor
   · rintro ⟨hT, hv_all⟩
@@ -325,7 +329,7 @@ theorem isKStarWithCenter_iff_exists_iso {k : ℕ} (hk : 2 ≤ k) {T : Hypergrap
           Hypergraph.mapSet_symm_mapSet eqv (Set.subset_univ _)]
         exact mem_kStar_edgeSet_iff.mpr ⟨i, rfl⟩)
     refine ⟨φ.symm, ?_⟩
-    change (eqv.symm ⟨v, hv⟩).1 = kStar_center k T.size
+    change (eqv.symm ⟨v, hv⟩).1 = kStarCenter k T.size
     have hv_eq : eqv ⟨Sum.inl (), Set.mem_univ _⟩ = ⟨v, hv⟩ := rfl
     rw [← hv_eq, eqv.symm_apply_apply, kStar_center_def]
   · rintro ⟨φ, hcenter⟩
@@ -339,6 +343,7 @@ theorem isKStarWithCenter_iff_exists_iso {k : ℕ} (hk : 2 ≤ k) {T : Hypergrap
 
 /-- An edge `e ∈ E(H)` is a *pendant edge* of `H` if it contains at least `k - 1` vertices of
 degree `1` in `H`. -/
+@[nolint defsWithUnderscore]
 def IsPendantEdge (k : ℕ) (H : Hypergraph V) (e : Set V) : Prop :=
   e ∈ E(H) ∧ k - 1 ≤ {v ∈ e | H.degree v = 1}.ncard
 
@@ -391,10 +396,10 @@ theorem forall_isPendantEdge_kStar {k : ℕ} (hk : 2 ≤ k) (m : ℕ)
     IsPendantEdge k (kStar k m) e := by
   obtain ⟨i, rfl⟩ := mem_kStar_edgeSet_iff.mp he; exact isPendantEdge_kStarEdge hk m i
 
-/-- `kStar k m` (`2 ≤ k`) has `m` pendant edges containing `kStar_center k m`. -/
+/-- `kStar k m` (`2 ≤ k`) has `m` pendant edges containing `kStarCenter k m`. -/
 theorem ncard_pendantEdges_at_center_kStar {k : ℕ} (hk : 2 ≤ k) (m : ℕ) :
-    {e ∈ E(kStar k m) | IsPendantEdge k (kStar k m) e ∧ kStar_center k m ∈ e}.ncard = m := by
-  have heq : {e ∈ E(kStar k m) | IsPendantEdge k (kStar k m) e ∧ kStar_center k m ∈ e} =
+    {e ∈ E(kStar k m) | IsPendantEdge k (kStar k m) e ∧ kStarCenter k m ∈ e}.ncard = m := by
+  have heq : {e ∈ E(kStar k m) | IsPendantEdge k (kStar k m) e ∧ kStarCenter k m ∈ e} =
       E(kStar k m) := by
     ext e; simp only [Set.mem_ofPred_eq, and_iff_left_iff_imp]
     intro he; obtain ⟨i, rfl⟩ := mem_kStar_edgeSet_iff.mp he

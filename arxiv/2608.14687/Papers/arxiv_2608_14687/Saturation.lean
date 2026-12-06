@@ -122,7 +122,7 @@ Corresponds to `arXiv:2608.14687` (`main.tex`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
@@ -198,7 +198,7 @@ def IsTriangleSaturated {V : Type*} (G : SimpleGraph V) : Prop :=
   (⊤ : SimpleGraph (Fin 3)).IsSaturated G
 
 theorem isTriangleSaturated_def {V : Type*} (G : SimpleGraph V) :
-    IsTriangleSaturated G = (⊤ : SimpleGraph (Fin 3)).IsSaturated G :=
+    IsTriangleSaturated G = (⊤ : SimpleGraph (Fin 3)).IsSaturated G := by
   rfl
 
 /-- `G` is triangle-saturated if and only if `G` is $3$-clique-free and adding an edge between any
@@ -241,13 +241,13 @@ def IsOpenPair {V : Type*} (G : SimpleGraph V) (a b : V) : Prop :=
   a ≠ b ∧ ¬ G.Adj a b ∧ (G ⊔ SimpleGraph.edge a b).CliqueFree 3
 
 theorem isOpenPair_def {V : Type*} (G : SimpleGraph V) (a b : V) :
-    IsOpenPair G a b = (a ≠ b ∧ ¬ G.Adj a b ∧ (G ⊔ SimpleGraph.edge a b).CliqueFree 3) :=
+    IsOpenPair G a b = (a ≠ b ∧ ¬ G.Adj a b ∧ (G ⊔ SimpleGraph.edge a b).CliqueFree 3) := by
   rfl
 
 @[simp, grind =]
 theorem isOpenPair_iff {V : Type*} {G : SimpleGraph V} {a b : V} :
-    IsOpenPair G a b ↔ a ≠ b ∧ ¬ G.Adj a b ∧ (G ⊔ SimpleGraph.edge a b).CliqueFree 3 :=
-  Iff.rfl
+    IsOpenPair G a b ↔ a ≠ b ∧ ¬ G.Adj a b ∧ (G ⊔ SimpleGraph.edge a b).CliqueFree 3 := by
+  rfl
 
 /-- `IsOpenPair G a b` holds if and only if `s(a, b)` belongs to the canonical `PaperLib`
 open-edge set `(⊤ : SimpleGraph V).openEdgeSet (⊤ : SimpleGraph (Fin 3)) G`. -/
@@ -274,13 +274,13 @@ def IsClosedPair {V : Type*} (G : SimpleGraph V) (a b : V) : Prop :=
   a ≠ b ∧ ¬ G.Adj a b ∧ ∃ w : V, G.Adj w a ∧ G.Adj w b
 
 theorem isClosedPair_def {V : Type*} (G : SimpleGraph V) (a b : V) :
-    IsClosedPair G a b = (a ≠ b ∧ ¬ G.Adj a b ∧ ∃ w : V, G.Adj w a ∧ G.Adj w b) :=
+    IsClosedPair G a b = (a ≠ b ∧ ¬ G.Adj a b ∧ ∃ w : V, G.Adj w a ∧ G.Adj w b) := by
   rfl
 
 @[simp, grind =]
 theorem isClosedPair_iff {V : Type*} {G : SimpleGraph V} {a b : V} :
-    IsClosedPair G a b ↔ a ≠ b ∧ ¬ G.Adj a b ∧ ∃ w : V, G.Adj w a ∧ G.Adj w b :=
-  Iff.rfl
+    IsClosedPair G a b ↔ a ≠ b ∧ ¬ G.Adj a b ∧ ∃ w : V, G.Adj w a ∧ G.Adj w b := by
+  rfl
 
 /-- Symmetry of `IsClosedPair` in the two vertices. -/
 theorem IsClosedPair.symm {V : Type*} {G : SimpleGraph V} {a b : V} (h : IsClosedPair G a b) :

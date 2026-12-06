@@ -32,7 +32,7 @@ $A \in \mathcal{B}(D, \ell_2)^K$.
   $\|A\|_K$ on $\mathcal{B}(D, \ell_2)^K$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_17846
 
@@ -44,7 +44,7 @@ local instance : Fact (1 ≤ (1 : ℝ≥0∞)) := ⟨le_rfl⟩
 /-- Extended Köthe-dual operator norm
 $\|A\|_K = \sup\bigl\{\sum_{j, m} |a_{j,m} b_{j,m}| : B \in \mathcal{B}(D, \ell_2),\
 \|B\|_{\mathcal{B}(D, \ell_2)} \le 1\bigr\}$. -/
-noncomputable def kotheDualENorm (A : UpperTriMatrix) : ℝ≥0∞ :=
+@[expose] noncomputable def kotheDualENorm (A : UpperTriMatrix) : ℝ≥0∞ :=
   ⨆ (B : UpperTriMatrix) (_ : B ∈ MatricialBloch ∧ blochENorm B ≤ 1), mOneENorm (schurMul A B)
 
 /-- Real-valued Köthe-dual operator norm $\|A\|_K$. -/

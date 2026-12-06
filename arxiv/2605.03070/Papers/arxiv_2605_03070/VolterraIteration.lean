@@ -99,6 +99,7 @@ open scoped Nat Interval Topology
 
 /-- Volterra integral kernel $F(t, z) = \frac{t^2 - z^2}{2 z^2} f(z)$ appearing in the
 Volterra–Fredholm integral formulation of the rescaled axial-vector equation. -/
+@[nolint defsWithUnderscore]
 noncomputable def volterraKernelF (q g₅ m_q σ a t z : ℝ) : ℝ :=
   ((t ^ 2 - z ^ 2) / (2 * z ^ 2)) * axialPotential q g₅ m_q σ a z
 
@@ -290,6 +291,7 @@ private lemma intervalIntegral_triangular_swap_real {s t : ℝ} (hst : s ≤ t) 
 
 /-- Iterated Volterra kernels $F_{n+1}(t, z)$ defined recursively by $F_1(t, z) = F(t, z)$ (index
 `0`) and $F_{n+2}(t, z) = \int_z^t F_{n+1}(t, \xi) F(\xi, z)\,d\xi$ (index `n + 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def iteratedKernelF (q g₅ m_q σ a : ℝ) : ℕ → ℝ → ℝ → ℝ
   | 0 => volterraKernelF q g₅ m_q σ a
   | n + 1 => fun t z ↦
@@ -817,6 +819,7 @@ theorem abs_volterraKernelF_le_endpoint {q g₅ m_q σ a z₀ : ℝ}
 
 /-- Explicit unconditional uniform upper bound $\mathcal{F}$ for $|F(t, z)|$ on
 `0 ≤ t ≤ z ≤ z₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def explicitKernelBound (q g₅ m_q σ a z₀ : ℝ) : ℝ :=
   (z₀ / 2) * max 1
     (max (g₅ ^ 2 * ((1 / (2 * q)) * a * m_q) ^ 2)
@@ -898,6 +901,7 @@ theorem abs_volterraKernelF_le_explicitKernelBound {q g₅ m_q σ a z₀ : ℝ}
 
 /-- Degenerate-kernel Fredholm function
 $K(t) = 1 + \int_{z_0}^t \sum_{n=0}^{\infty} F_{n+1}(t, z)\,dz$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fredholmKernelK (q g₅ m_q σ a z₀ t : ℝ) : ℝ :=
   1 + ∫ z in z₀..t, ∑' n : ℕ, iteratedKernelF q g₅ m_q σ a n t z
 

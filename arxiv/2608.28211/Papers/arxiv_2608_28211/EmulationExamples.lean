@@ -1,15 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: S. Bardyla, L. Elliott, Y. Péresse,
-   "Maximal subgroups of homeomorphism groups", arXiv:2608.28211,
-   https://arxiv.org/abs/2608.28211. Original paper copyright (c) 2026 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted from S. Bardyla, L. Elliott, and Y. Péresse, "Maximal subgroups of homeomorphism groups",
@@ -23,8 +13,8 @@ adaptation of the source preprint and does not imply endorsement by the authors 
 
 public import Papers.arxiv_2608_28211.ClopenSpaces
 public import Papers.arxiv_2608_28211.FullEmulation
-public import Papers.arxiv_2608_28211.HighlyTransitive
 
+import Papers.arxiv_2608_28211.HighlyTransitive
 import PaperLib.Topology.Homeomorph.Gluing
 import TauCeti.Topology.Homeomorph.Congr
 
@@ -76,8 +66,8 @@ standard axioms.
 
 ## Source correspondence
 
-- Section 2 (, `Moieties.tex`):
-  - Example 2.8 (, lines 257–266):
+- Section 2 (`Moieties.tex`, lines 257–307):
+  - Example 2.8 (`Moieties.tex`, lines 257–266):
     `PiNat.prefixSubgroup`, `Homeomorph.cantorPrefixSubgroup`,
     `Homeomorph.cantorPrefixSubgroup_ne_top`,
     `Homeomorph.fullyEmulatesHomeo_cantorPrefixSubgroup`,
@@ -89,7 +79,7 @@ standard axioms.
     `Homeomorph.ratLocalOrderIsoSubgroup_ne_top`,
     `Homeomorph.fullyEmulatesHomeo_ratLocalOrderIsoSubgroup`,
     `Homeomorph.card_maximalSubgroups_ratLocalOrderIsoSubgroup`.
-  - Corollary 2.10 (, lines 284–298):
+  - Corollary 2.10 (`Moieties.tex`, lines 284–298):
     - (1) `Homeomorph.natHomeomorphMulEquivPerm`, `Homeomorph.card_maximalSubgroups_nat`,
       `Equiv.Perm.card_maximalSubgroups_nat`;
     - (2) `Homeomorph.card_maximalSubgroups_rat`;
@@ -97,7 +87,7 @@ standard axioms.
     - (4) `Homeomorph.card_maximalSubgroups_nat_prod_cantor`;
     - (5) `Homeomorph.card_maximalSubgroups_iio_omega0_sq`;
     - (6) `Homeomorph.card_maximalSubgroups_sorgenfreyLine`.
-  - Post-Question 2.11 Cantor point-stabilizer discussion (lines 305–307):
+  - Post-Question 2.11 Cantor point-stabilizer discussion (`Moieties.tex`, lines 305–307):
     `Homeomorph.isCoatom_stabilizer_cantor`,
     `Homeomorph.continuum_le_card_maximalSubgroups_cantor`,
     `Homeomorph.cantorPointStabilizerMulEquiv`,
@@ -112,9 +102,17 @@ None.
 public section
 
 open scoped Cardinal Filter Ordinal Topology
-open Function Set TopologicalSpace OnePoint
+open Function Set OnePoint
 
 universe u v
+
+namespace Papers.arxiv_2608_28211
+
+open scoped Papers.arxiv_2608_28211.MulAction
+open Papers.arxiv_2608_28211.TopologicalSpace
+open _root_.TopologicalSpace (IsTopologicalBasis countableBasis isBasis_countableBasis
+  countable_countableBasis isTopologicalBasis_of_isOpen_of_nhds SorgenfreyLine
+  exists_countable_dense)
 
 /-! ### Private cardinal, basis, and cylinder-gluing helpers -/
 
@@ -125,7 +123,7 @@ private lemma ker_toHomeomorphHom_subgroup_eq_bot {X : Type u} [TopologicalSpace
     (MulAction.toHomeomorphHom H X).ker = ⊥ := by
   ext g
   rw [MulAction.mem_ker_toHomeomorphHom_iff, Subgroup.mem_bot]
-  exact ⟨fun h ↦ Subtype.ext (Homeomorph.ext h), fun h x ↦ by subst h; rfl⟩
+  exact ⟨fun h ↦ Subtype.ext (_root_.Homeomorph.ext h), fun h x ↦ by subst h; rfl⟩
 
 private lemma one_le_two_pow_aleph0 :
     (1 : Cardinal.{u}) ≤ (2 : Cardinal.{u}) ^ (ℵ₀ : Cardinal.{u}) :=
@@ -198,6 +196,7 @@ end PrivateHelpers
 /-! ### 1. Prefix-Replacement Subgroups on Sequence Spaces (`PiNat`, `Homeomorph`) -/
 
 namespace PiNat
+open _root_.PiNat
 
 /-- A sequence `x : ℕ → α` lies in `PiNat.wordCylinder p` if and only if `p` is a finite prefix of
 `x`, i.e., `x = PiNat.prependWord p z` for some tail sequence `z : ℕ → α`. -/
@@ -210,6 +209,7 @@ theorem mem_wordCylinder_iff_exists_prependWord {α : Type*} {p : List α} {x : 
 such that for every sequence `x : ℕ → α` there exist finite words `p, q : List α` with
 `x ∈ PiNat.wordCylinder p` and `g (PiNat.prependWord p y) = PiNat.prependWord q y` for all
 `y : ℕ → α`. -/
+@[expose]
 def prefixSubgroup (α : Type*) [TopologicalSpace α] : Subgroup ((ℕ → α) ≃ₜ (ℕ → α)) where
   carrier := {g : (ℕ → α) ≃ₜ (ℕ → α) | ∀ x : ℕ → α, ∃ p q : List α,
     x ∈ wordCylinder p ∧ ∀ y : ℕ → α, g (prependWord p y) = prependWord q y}
@@ -304,11 +304,11 @@ theorem actsFully_prefixSubgroup (α : Type*) [TopologicalSpace α] :
 
 private lemma piCongrRight_notMem_prefixSubgroup {α : Type*} [TopologicalSpace α]
     (e : α ≃ₜ α) {a : α} (ha : e a ≠ a) :
-    Homeomorph.piCongrRight (fun _ : ℕ ↦ e) ∉ prefixSubgroup α := by
+    _root_.Homeomorph.piCongrRight (fun _ : ℕ ↦ e) ∉ prefixSubgroup α := by
   intro hmem
   obtain ⟨p, q, _, hpq⟩ := mem_prefixSubgroup_iff.mp hmem (fun _ ↦ a)
   have heval := congrFun (hpq (fun _ ↦ a)) (p.length + q.length)
-  have hlhs : Homeomorph.piCongrRight (fun _ : ℕ ↦ e) (prependWord p (fun _ ↦ a))
+  have hlhs : _root_.Homeomorph.piCongrRight (fun _ : ℕ ↦ e) (prependWord p (fun _ ↦ a))
       (p.length + q.length) = e a := by
     change e (prependWord p (fun _ ↦ a) (p.length + q.length)) = e a; simp
   have hrhs : prependWord q (fun _ ↦ a) (p.length + q.length) = a := by
@@ -325,8 +325,8 @@ private lemma exists_prefixSubgroup_image_wordCylinder {α : Type*} [Topological
       ∀ i : ι, (g : (ℕ → α) ≃ₜ (ℕ → α)) '' wordCylinder (w₁ i) = wordCylinder (w₂ i) := by
   let e : ∀ i : ι, wordCylinder (w₁ i) ≃ₜ wordCylinder (w₂ i) := fun i ↦
     (wordCylinderHomeomorph (w₁ i)).trans (wordCylinderHomeomorph (w₂ i)).symm
-  have he : Homeomorph.IsCompatibleCoverFamily e :=
-    Homeomorph.isCompatibleCoverFamily_of_pairwise_disjoint e
+  have he : _root_.Homeomorph.IsCompatibleCoverFamily e :=
+    _root_.Homeomorph.isCompatibleCoverFamily_of_pairwise_disjoint e
       (fun _ _ h ↦ hdj₁ h) (fun _ _ h ↦ hdj₂ h)
   let g : (ℕ → α) ≃ₜ (ℕ → α) :=
     he.glueOpen (fun i ↦ isOpen_wordCylinder (w₁ i)) hcov₁
@@ -447,7 +447,7 @@ theorem mem_cantorPrefixSubgroup_iff {g : (ℕ → Bool) ≃ₜ (ℕ → Bool)} 
 /-- `Homeomorph.cantorPrefixSubgroup` is a proper subgroup of `(ℕ → Bool) ≃ₜ (ℕ → Bool)`. -/
 theorem cantorPrefixSubgroup_ne_top : cantorPrefixSubgroup ≠ ⊤ := by
   intro htop
-  have hmem : Homeomorph.piCongrRight
+  have hmem : _root_.Homeomorph.piCongrRight
       (fun _ : ℕ ↦ (Equiv.swap false true).toHomeomorphOfDiscrete) ∈ cantorPrefixSubgroup :=
     htop ▸ Subgroup.mem_top _
   exact PiNat.piCongrRight_notMem_prefixSubgroup (a := false)
@@ -547,7 +547,7 @@ theorem mem_bairePrefixSubgroup_iff {g : (ℕ → ℕ) ≃ₜ (ℕ → ℕ)} :
 /-- `Homeomorph.bairePrefixSubgroup` is a proper subgroup of `(ℕ → ℕ) ≃ₜ (ℕ → ℕ)`. -/
 theorem bairePrefixSubgroup_ne_top : bairePrefixSubgroup ≠ ⊤ := by
   intro htop
-  have hmem : Homeomorph.piCongrRight
+  have hmem : _root_.Homeomorph.piCongrRight
       (fun _ : ℕ ↦ (Equiv.swap (0 : ℕ) 1).toHomeomorphOfDiscrete) ∈ bairePrefixSubgroup :=
     htop ▸ Subgroup.mem_top _
   exact PiNat.piCongrRight_notMem_prefixSubgroup (a := (0 : ℕ))
@@ -657,8 +657,9 @@ theorem fullyEmulatesHomeo_ratLocalOrderIsoSubgroup :
         (Classical.choice (Rat.nonempty_orderIso_of_isOpen (hQM i).isClopen.isOpen
           (hQM i).nonempty_of_nonempty)).symm
     let e : ∀ i : Fin n, P i ≃ₜ Q i := fun i ↦ (f i).toHomeomorph
-    have he : IsCompatibleCoverFamily e :=
-      isCompatibleCoverFamily_of_pairwise_disjoint e (fun _ _ h ↦ hPdj h) (fun _ _ h ↦ hQdj h)
+    have he : _root_.Homeomorph.IsCompatibleCoverFamily e :=
+      _root_.Homeomorph.isCompatibleCoverFamily_of_pairwise_disjoint e
+        (fun _ _ h ↦ hPdj h) (fun _ _ h ↦ hQdj h)
     let H : ℚ ≃ₜ ℚ := he.glueOpen (fun i ↦ (hPM i).isClopen.isOpen) hPcov
       (fun i ↦ (hQM i).isClopen.isOpen) hQcov
     have hHmem : H ∈ ratLocalOrderIsoSubgroup := by
@@ -673,7 +674,7 @@ theorem fullyEmulatesHomeo_ratLocalOrderIsoSubgroup :
       rfl
     refine ⟨⟨H, hHmem⟩, fun i ↦ ?_⟩
     ext y
-    simp only [Subgroup.smul_def, Homeomorph.smul_def, mem_image]
+    simp only [Subgroup.smul_def, _root_.Homeomorph.smul_def, mem_image]
     refine ⟨fun ⟨x, hxP, hxEq⟩ ↦ ?_, fun hyQ ↦ ?_⟩
     · rw [← hxEq, he.glueOpen_apply_of_mem _ hPcov _ hQcov hxP]
       exact (e i ⟨x, hxP⟩).2
@@ -708,7 +709,7 @@ isomorphic as a group to the symmetric group `Equiv.Perm ℕ`. -/
 def natHomeomorphMulEquivPerm : (ℕ ≃ₜ ℕ) ≃* Equiv.Perm ℕ where
   toFun f := f.toEquiv
   invFun σ := σ.toHomeomorphOfDiscrete
-  left_inv _ := Homeomorph.ext fun _ ↦ rfl
+  left_inv _ := _root_.Homeomorph.ext fun _ ↦ rfl
   right_inv _ := Equiv.ext fun _ ↦ rfl
   map_mul' _ _ := rfl
 
@@ -785,7 +786,7 @@ theorem card_maximalSubgroups_sorgenfreyLine :
     have hS_eq : #SorgenfreyLine = 2 ^ (ℵ₀ : Cardinal.{0}) := by
       rw [Cardinal.mk_congr SorgenfreyLine.equivReal, Cardinal.mk_real, Cardinal.two_power_aleph0]
     let res : (SorgenfreyLine ≃ₜ SorgenfreyLine) → (D → SorgenfreyLine) := fun h d ↦ h d.1
-    have hres : Injective res := fun h₁ h₂ heq ↦ Homeomorph.ext fun x ↦ by
+    have hres : Injective res := fun h₁ h₂ heq ↦ _root_.Homeomorph.ext fun x ↦ by
       have heq_on : _root_.Set.EqOn h₁ h₂ D := fun d hd ↦ congrFun heq ⟨d, hd⟩
       have hclosed : IsClosed {z : SorgenfreyLine | h₁ z = h₂ z} :=
         isClosed_eq h₁.continuous h₂.continuous
@@ -870,7 +871,7 @@ private lemma isNTransitive_two_cantor :
 `MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x` is a maximal subgroup of
 `(ℕ → Bool) ≃ₜ (ℕ → Bool)`. -/
 theorem isCoatom_stabilizer_cantor (x : ℕ → Bool) :
-    IsCoatom (MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x) :=
+    IsCoatom (_root_.MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x) :=
   isCoatom_stabilizer_of_isNTransitive_two isNTransitive_two_cantor x
 
 /-- The homeomorphism group `(ℕ → Bool) ≃ₜ (ℕ → Bool)` of Cantor space possesses at least
@@ -878,24 +879,24 @@ theorem isCoatom_stabilizer_cantor (x : ℕ → Bool) :
 theorem continuum_le_card_maximalSubgroups_cantor :
     Cardinal.continuum ≤ #{M : Subgroup ((ℕ → Bool) ≃ₜ (ℕ → Bool)) | IsCoatom M} := by
   let ι : (ℕ → Bool) → {M : Subgroup ((ℕ → Bool) ≃ₜ (ℕ → Bool)) | IsCoatom M} := fun x ↦
-    ⟨MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x, isCoatom_stabilizer_cantor x⟩
+    ⟨_root_.MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x, isCoatom_stabilizer_cantor x⟩
   have hι : Injective ι := by
     intro x y hEq
     by_contra hxy
-    have hstab : MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x =
-        MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) y := congrArg Subtype.val hEq
+    have hstab : _root_.MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x =
+        _root_.MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) y := congrArg Subtype.val hEq
     let z : ℕ → Bool := fun n ↦ if n = 0 then !x 0 else !y n
     have hzx : z ≠ x := fun h ↦ by have h0 := congrFun h 0; simp [z] at h0
     have hzy : z ≠ y := fun h ↦ by have h1 := congrFun h 1; simp [z] at h1
     have h2 : ∀ {a b c d : ℕ → Bool}, a ≠ b → c ≠ d →
         ∃ g : (toPermHom (ℕ → Bool)).range, g • a = c ∧ g • b = d :=
-      MulAction.is_two_pretransitive_iff.mp
+      _root_.MulAction.is_two_pretransitive_iff.mp
         (Equiv.Perm.isNTransitive_iff_isMultiplyPretransitive.mp isNTransitive_two_cantor)
     obtain ⟨⟨g, f, hgf⟩, hfx, hfy⟩ := h2 hxy hzx.symm
-    simp only [Subgroup.smul_def, Equiv.Perm.smul_def, ← hgf, toPermHom_apply] at hfx hfy
-    have hf_mem : f ∈ MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) y :=
-      hstab ▸ MulAction.mem_stabilizer_iff.mpr hfx
-    exact hzy ((MulAction.mem_stabilizer_iff.mp hf_mem).symm.trans hfy).symm
+    simp only [Subgroup.smul_def, _root_.Equiv.Perm.smul_def, ← hgf, toPermHom_apply] at hfx hfy
+    have hf_mem : f ∈ _root_.MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) y :=
+      hstab ▸ _root_.MulAction.mem_stabilizer_iff.mpr hfx
+    exact hzy ((_root_.MulAction.mem_stabilizer_iff.mp hf_mem).symm.trans hfy).symm
   have hcard : #(ℕ → Bool) = Cardinal.continuum := by
     rw [Cardinal.mk_arrow, Cardinal.mk_bool, Cardinal.mk_nat]
     simp
@@ -903,7 +904,7 @@ theorem continuum_le_card_maximalSubgroups_cantor :
 
 private noncomputable def stabilizerPuncturedMulEquiv {K : Type*} [TopologicalSpace K]
     [CompactSpace K] [T2Space K] (x : K) :
-    MulAction.stabilizer (K ≃ₜ K) x ≃* ({y : K // y ≠ x} ≃ₜ {y : K // y ≠ x}) := by
+    _root_.MulAction.stabilizer (K ≃ₜ K) x ≃* ({y : K // y ≠ x} ≃ₜ {y : K // y ≠ x}) := by
   let e : OnePoint {y : K // y ≠ x} ≃ₜ K :=
     OnePoint.equivOfIsEmbeddingOfRangeEq x Subtype.val Topology.IsEmbedding.subtypeVal
       (by ext z; simp)
@@ -911,8 +912,9 @@ private noncomputable def stabilizerPuncturedMulEquiv {K : Type*} [TopologicalSp
     e.symm_apply_eq.mpr (OnePoint.equivOfIsEmbeddingOfRangeEq_apply_infty _ _ _ _).symm
   have he_symm_coe : ∀ y : {y : K // y ≠ x}, e.symm y.1 = (y : OnePoint {y : K // y ≠ x}) :=
     fun y ↦ e.symm_apply_eq.mpr (OnePoint.equivOfIsEmbeddingOfRangeEq_apply_coe _ _ _ _ y).symm
-  let res : MulAction.stabilizer (K ≃ₜ K) x → ({y : K // y ≠ x} ≃ₜ {y : K // y ≠ x}) := fun g ↦
-    have hg : g.1 x = x := MulAction.mem_stabilizer_iff.mp g.2
+  let res : _root_.MulAction.stabilizer (K ≃ₜ K) x →
+      ({y : K // y ≠ x} ≃ₜ {y : K // y ≠ x}) := fun g ↦
+    have hg : g.1 x = x := _root_.MulAction.mem_stabilizer_iff.mp g.2
     have hgs : g.1.symm x = x := g.1.symm_apply_eq.mpr hg.symm
     { toFun := fun y ↦ ⟨g.1 y.1, fun h ↦ y.2 (g.1.injective (h.trans hg.symm))⟩
       invFun := fun y ↦ ⟨g.1.symm y.1, fun h ↦ y.2 (g.1.symm.injective (h.trans hgs.symm))⟩
@@ -920,28 +922,29 @@ private noncomputable def stabilizerPuncturedMulEquiv {K : Type*} [TopologicalSp
       right_inv := fun y ↦ Subtype.ext (g.1.apply_symm_apply y.1)
       continuous_toFun := (g.1.continuous.comp continuous_subtype_val).subtype_mk _
       continuous_invFun := (g.1.symm.continuous.comp continuous_subtype_val).subtype_mk _ }
-  let extH : ({y : K // y ≠ x} ≃ₜ {y : K // y ≠ x}) → MulAction.stabilizer (K ≃ₜ K) x := fun h ↦
-    ⟨e.symm.trans (h.onePointCongr.trans e), MulAction.mem_stabilizer_iff.mpr <| by
+  let extH : ({y : K // y ≠ x} ≃ₜ {y : K // y ≠ x}) →
+      _root_.MulAction.stabilizer (K ≃ₜ K) x := fun h ↦
+    ⟨e.symm.trans (h.onePointCongr.trans e), _root_.MulAction.mem_stabilizer_iff.mpr <| by
       change e (h.onePointCongr (e.symm x)) = x
       rw [he_symm_infty]
       exact OnePoint.equivOfIsEmbeddingOfRangeEq_apply_infty _ _ _ _⟩
   refine
     { toFun := res
       invFun := extH
-      left_inv := fun g ↦ Subtype.ext <| Homeomorph.ext fun z ↦ by
+      left_inv := fun g ↦ Subtype.ext <| _root_.Homeomorph.ext fun z ↦ by
         by_cases hzx : z = x
         · subst hzx
-          exact (MulAction.mem_stabilizer_iff.mp (extH (res g)).2).trans
-            (MulAction.mem_stabilizer_iff.mp g.2).symm
+          exact (_root_.MulAction.mem_stabilizer_iff.mp (extH (res g)).2).trans
+            (_root_.MulAction.mem_stabilizer_iff.mp g.2).symm
         · let y : {y : K // y ≠ x} := ⟨z, hzx⟩
           change e ((res g).onePointCongr (e.symm y.1)) = g.1 y.1
           rw [he_symm_coe y]
           exact OnePoint.equivOfIsEmbeddingOfRangeEq_apply_coe _ _ _ _ (res g y)
-      right_inv := fun h ↦ Homeomorph.ext fun y ↦ Subtype.ext <| by
+      right_inv := fun h ↦ _root_.Homeomorph.ext fun y ↦ Subtype.ext <| by
         change e (h.onePointCongr (e.symm y.1)) = (h y).1
         rw [he_symm_coe y]
         exact OnePoint.equivOfIsEmbeddingOfRangeEq_apply_coe _ _ _ _ (h y)
-      map_mul' := fun _ _ ↦ Homeomorph.ext fun _ ↦ Subtype.ext rfl }
+      map_mul' := fun _ _ ↦ _root_.Homeomorph.ext fun _ ↦ Subtype.ext rfl }
 
 /-- Group isomorphism between the point stabilizer of `x : ℕ → Bool` in `(ℕ → Bool) ≃ₜ (ℕ → Bool)`
 and the homeomorphism group `(ℕ × (ℕ → Bool)) ≃ₜ (ℕ × (ℕ → Bool))`, obtained by restricting
@@ -949,26 +952,27 @@ stabilizer elements to the punctured Cantor space `{y : ℕ → Bool // y ≠ x}
 extend uniquely to `ℕ → Bool` by compactness and Hausdorffness) and transporting along
 `PiNat.puncturedCantorHomeomorph x`. -/
 noncomputable def cantorPointStabilizerMulEquiv (x : ℕ → Bool) :
-    MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x ≃*
+    _root_.MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x ≃*
       ((ℕ × (ℕ → Bool)) ≃ₜ (ℕ × (ℕ → Bool))) :=
-  (stabilizerPuncturedMulEquiv x).trans (Homeomorph.homeoCongr (PiNat.puncturedCantorHomeomorph x))
+  (stabilizerPuncturedMulEquiv x).trans
+    (_root_.Homeomorph.homeoCongr (PiNat.puncturedCantorHomeomorph x))
 
 /-- Pointwise evaluation of `Homeomorph.cantorPointStabilizerMulEquiv` along
 `PiNat.puncturedCantorHomeomorph x`. -/
 @[simp, grind =]
 theorem cantorPointStabilizerMulEquiv_apply_puncturedCantorHomeomorph (x : ℕ → Bool)
-    (g : MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x)
+    (g : _root_.MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x)
     (y : {y : ℕ → Bool // y ≠ x}) :
     cantorPointStabilizerMulEquiv x g (PiNat.puncturedCantorHomeomorph x y) =
       PiNat.puncturedCantorHomeomorph x
         ⟨g.1 y.1, fun h ↦
-          y.2 (g.1.injective (h.trans (MulAction.mem_stabilizer_iff.mp g.2).symm))⟩ := by
+          y.2 (g.1.injective (h.trans (_root_.MulAction.mem_stabilizer_iff.mp g.2).symm))⟩ := by
   simp [cantorPointStabilizerMulEquiv, stabilizerPuncturedMulEquiv]
 
 /-- Every point stabilizer `MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x` in Cantor space has
 precisely `2 ^ Cardinal.continuum` maximal subgroups. -/
 theorem card_maximalSubgroups_cantorPointStabilizer (x : ℕ → Bool) :
-    #{M : Subgroup (MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x) | IsCoatom M} =
+    #{M : Subgroup (_root_.MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x) | IsCoatom M} =
       2 ^ Cardinal.continuum :=
   (card_maximalSubgroups_congr (cantorPointStabilizerMulEquiv x)).trans
     card_maximalSubgroups_nat_prod_cantor
@@ -983,7 +987,7 @@ theorem exists_two_pow_continuum_two_step_generators_cantor :
           Subgroup.closure ((H : _root_.Set ((ℕ → Bool) ≃ₜ (ℕ → Bool))) ∪ {g₁, g₂}) = ⊤ := by
   let x₀ : ℕ → Bool := fun _ ↦ false
   let G₀ : Subgroup ((ℕ → Bool) ≃ₜ (ℕ → Bool)) :=
-    MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x₀
+    _root_.MulAction.stabilizer ((ℕ → Bool) ≃ₜ (ℕ → Bool)) x₀
   obtain ⟨g₂, hG₀_sup⟩ :=
     exists_sup_closure_singleton_eq_top_of_isCoatom (isCoatom_stabilizer_cantor x₀)
   let φ : Subgroup G₀ → Subgroup ((ℕ → Bool) ≃ₜ (ℕ → Bool)) := fun M ↦ M.map G₀.subtype
@@ -1009,3 +1013,5 @@ theorem exists_two_pow_continuum_two_step_generators_cantor :
 end CantorPointStabilizers
 
 end Homeomorph
+
+end Papers.arxiv_2608_28211

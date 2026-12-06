@@ -102,7 +102,7 @@ formalizing the setup and first gap lemma of Aren Hasratyan and Miklós Ruszink�
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 
@@ -116,6 +116,7 @@ open Finset
 
 /-- A finite set `A : Finset ℕ` has distinct subset sums if `S ↦ ∑ x ∈ S, x` is injective on
 `A.powerset`. -/
+@[expose]
 def IsSumDistinct (A : Finset ℕ) : Prop :=
   Set.InjOn (fun S : Finset ℕ ↦ ∑ x ∈ S, x) A.powerset
 
@@ -151,6 +152,7 @@ theorem IsSumDistinct.card_image_powerset_sum {A : Finset ℕ} (hA : IsSumDistin
 
 /-- A finite set `A : Finset ℕ` consists of positive integers with distinct subset sums if every
 element of `A` is positive and `A` has distinct subset sums. -/
+@[expose]
 def IsPosSumDistinct (A : Finset ℕ) : Prop :=
   (∀ x ∈ A, 0 < x) ∧ IsSumDistinct A
 
@@ -200,6 +202,7 @@ end FinsetCarrier
 /-- A tuple `a : Fin n → ℕ` is a strictly increasing sequence of positive integers with distinct
 subset sums if `a` is strictly monotone, all entries are positive, and `S ↦ ∑ i ∈ S, a i` is
 injective on `Finset (Fin n)`. -/
+@[expose]
 def IsPosSumDistinctSeq {n : ℕ} (a : Fin n → ℕ) : Prop :=
   StrictMono a ∧ (∀ i, 0 < a i) ∧ Function.Injective (fun S : Finset (Fin n) ↦ ∑ i ∈ S, a i)
 
@@ -337,6 +340,7 @@ end FinsetBridge
 /-! ### 3. Prefix Subset Sums, Sorted Enumeration, and Complement Symmetry -/
 
 /-- Total sum $T = \sum_{j=0}^{n-2} a_j$ of the first $n - 1$ entries of `a : Fin n → ℕ`. -/
+@[expose]
 def initSum {n : ℕ} (a : Fin n → ℕ) : ℕ := ∑ j : Fin (n - 1), a ⟨j.1, by omega⟩
 
 /-- Definitional equality for `initSum`. -/
@@ -351,6 +355,7 @@ theorem initSum_add_last {n : ℕ} (hn : 1 ≤ n) (a : Fin n → ℕ) :
 
 /-- Prefix subset sum $\sum_{j \in S} a_j$ associated with `S : Finset (Fin (n - 1))` for
 `a : Fin n → ℕ`. -/
+@[expose]
 def initSubsetSum {n : ℕ} (a : Fin n → ℕ) (S : Finset (Fin (n - 1))) : ℕ :=
   ∑ j ∈ S, a ⟨j.1, by omega⟩
 
@@ -406,6 +411,7 @@ theorem initSubsetSum_compl_eq_sub {n : ℕ} (a : Fin n → ℕ) (S : Finset (Fi
   have h := initSubsetSum_compl a S; omega
 
 /-- Finite set of all prefix subset sums of `a : Fin n → ℕ`. -/
+@[expose]
 def initSubsetSumFinset {n : ℕ} (a : Fin n → ℕ) : Finset ℕ :=
   Finset.univ.image (initSubsetSum a)
 
@@ -494,6 +500,7 @@ theorem card_initSubsetSumFinset {n : ℕ} {a : Fin n → ℕ} (ha : IsPosSumDis
 
 /-- Strictly increasing enumeration $0 = t_0 < t_1 < \cdots < t_{2^{n-1}-1} = T$ of the prefix
 subset sums of `a`. -/
+@[expose]
 noncomputable def sortedInitSubsetSum {n : ℕ} {a : Fin n → ℕ}
     (ha : IsPosSumDistinctSeq a) : Fin (2 ^ (n - 1)) ↪o ℕ :=
   (initSubsetSumFinset a).orderEmbOfFin ha.card_initSubsetSumFinset
@@ -558,6 +565,7 @@ theorem image_univ_sortedInitSubsetSum {n : ℕ} {a : Fin n → ℕ} (ha : IsPos
 
 /-- Explicit bijection between sorted indices `Fin (2 ^ (n - 1))` and prefix subsets
 `Finset (Fin (n - 1))` intertwining `ha.sortedInitSubsetSum` and `initSubsetSum a`. -/
+@[expose]
 noncomputable def sortedInitSubsetSumEquiv {n : ℕ} {a : Fin n → ℕ}
     (ha : IsPosSumDistinctSeq a) : Fin (2 ^ (n - 1)) ≃ Finset (Fin (n - 1)) :=
   ((initSubsetSumFinset a).orderIsoOfFin ha.card_initSubsetSumFinset).toEquiv.trans
@@ -898,6 +906,7 @@ theorem snoc_of_gt_sum {m : ℕ} {b : Fin m → ℕ} (hb : IsPosSumDistinctSeq b
 end IsPosSumDistinctSeq
 
 /-- Powers-of-two sequence $a_i = 2^i$ on `Fin n`. -/
+@[expose]
 def twoPowSeq (n : ℕ) : Fin n → ℕ := fun i ↦ 2 ^ i.1
 
 /-- Definitional equality for `twoPowSeq`. -/
@@ -933,6 +942,7 @@ theorem isPosSumDistinctSeq_twoPowSeq (n : ℕ) : IsPosSumDistinctSeq (twoPowSeq
 
 /-- Shifted powers-of-two sequence $(1, 2, \ldots, 2^{n-2}, 2^n)$ on `Fin n` whose largest entry
 exceeds $2^{n-1}$. -/
+@[expose]
 def shiftedTwoPowSeq (n : ℕ) : Fin n → ℕ :=
   fun i ↦ if i.1 + 1 < n then 2 ^ i.1 else 2 ^ n
 
@@ -984,6 +994,7 @@ theorem isPosSumDistinctSeq_two_three_four : IsPosSumDistinctSeq ![2, 3, 4] :=
   isPosSumDistinctSeq_of_card_image (by decide) (by decide) (by decide)
 
 /-- The Conway–Guy `n = 5` sum-distinct sequence `(6, 9, 11, 12, 13)`. -/
+@[expose]
 def conwayGuyFive : Fin 5 → ℕ := ![6, 9, 11, 12, 13]
 
 /-- Definitional equality for `conwayGuyFive`. -/

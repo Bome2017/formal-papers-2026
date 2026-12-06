@@ -28,8 +28,10 @@ after Theorem 3.2.
   `Papers.arxiv_2601_00350.uniformContinuousDensity`,
   `Papers.arxiv_2601_00350.isTargetDensityOn_uniformContinuousDensity`,
   `Papers.arxiv_2601_00350.subjectiveDetectionProb_eq_trueDetectionProb_continuous_uniform`,
-  `Papers.arxiv_2601_00350.subjectiveMeanTime_eq_trueMeanTime_continuous_uniform`.
-- **Non-homogeneous continuous separation (Remark after `\label{thm:1continuous}`)**:
+  `Papers.arxiv_2601_00350.subjectiveMeanTime_eq_trueMeanTime_continuous_uniform`,
+  `Papers.arxiv_2601_00350.subjectiveDetectionProb_eq_trueDetectionProb_continuous_uniform_ae`,
+  `Papers.arxiv_2601_00350.exists_isUniformlyOptimalPlan_continuous_uniform_ne_trueDetectionProb`.
+- **Non-homogeneous continuous separation (Remark after Theorem 3.2)**:
   `Papers.arxiv_2601_00350.rem32Density`, `Papers.arxiv_2601_00350.rem32Sensor`,
   `Papers.arxiv_2601_00350.isTargetDensityOn_rem32Density`,
   `Papers.arxiv_2601_00350.isRegularDetectionOn_rem32Sensor`,
@@ -55,22 +57,28 @@ Source paper: Liang Hong, *The true detection probability versus the subjective 
 probability of a uniformly optimal search plan*, `arXiv:2601.00350v1`
 (`TrueVsSubjective_optimalsearch_Arvix_v1.tex`):
 
-- Theorem 3.2 (`\label{thm:1continuous}`, lines 436–507) and subsequent Remark (lines 509–546).
-- Example 2 (`\label{ex:continuous1}`, lines 551–618).
+- Theorem 3.2 (lines 436–507) and subsequent Remark (lines 509–546).
+- Example 2 (lines 551–618).
 
 ## Formalization Notes
 
-One statement discrepancy in Section 3.1.2 of `arXiv:2601.00350v1` is resolved with an explicit
-counterexample and sharp repaired characterization:
-
-1. **Remark after Theorem 3.2 (lines 523–546)**: writes the threshold `1 / (b - a)` in place of
+1. **Theorem 3.2 (lines 436–507) — Canonical `waterFillingPlan` vs.
+   arbitrary `IsUniformlyOptimalPlan`**: In positive dimension `0 < n`, modifying Stone's
+   `waterFillingPlan` to `0` at the Lebesgue-null singleton `{x₀}` preserves
+   `IsUniformlyOptimalPlan` while making `trueDetectionProb` vanish at `x₀`
+   (`exists_isUniformlyOptimalPlan_continuous_uniform_ne_trueDetectionProb`). Thus pointwise
+   equality for all `x₀ ∈ s` requires Stone's canonical `waterFillingPlan` from Theorem 2.2
+   (matching lines 485–506), whereas for an arbitrary `IsUniformlyOptimalPlan` equality holds
+   `volume.restrict s`-almost everywhere
+   (`subjectiveDetectionProb_eq_trueDetectionProb_continuous_uniform_ae`).
+2. **Remark after Theorem 3.2 (lines 523–546)**: writes the threshold `1 / (b - a)` in place of
    `q_x(0) = x / (b - a)` and applies the full-support water-filling formula without requiring the
    full-support budget threshold `(ln (b / a)) ^ 2 / 2 ≤ E(t)`. Below that threshold, the
    characterization `P ≠ P# ↔ ln (b / a) ≠ (b - a) / x₀` fails at the logarithmic mean
    `x₀ = (b - a) / ln (b / a)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Optimization.OptimalSearch
 open scoped ENNReal Topology
@@ -83,6 +91,7 @@ section ContinuousUniform
 
 /-- Uniform continuous probability density on a subset `s ⊆ EuclideanSpace ℝ (Fin n)`, taking
 constant value `1 / (volume s).toReal` on `s` and `0` outside `s`. -/
+@[expose]
 noncomputable def uniformContinuousDensity {n : ℕ} (s : Set (EuclideanSpace ℝ (Fin n)))
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   s.indicator (fun _ ↦ 1 / (volume s).toReal) x
@@ -154,6 +163,74 @@ theorem subjectiveMeanTime_eq_trueMeanTime_continuous_uniform {n : ℕ}
     (subjectiveDetectionProb_eq_trueDetectionProb_continuous_uniform hbdd hvol hx₀ hπ hπ_unif hd
       hd_hom hE)
 
+/-- For any uniformly optimal search plan `φStar` under a uniform prior on a measurable bounded
+Euclidean region `s` of positive Lebesgue measure and a regular, spatially homogeneous detection
+function `d`, the subjective and true detection probabilities coincide `volume.restrict s`-almost
+everywhere at every `t ≥ 0`. -/
+theorem subjectiveDetectionProb_eq_trueDetectionProb_continuous_uniform_ae {n : ℕ}
+    {s : Set (EuclideanSpace ℝ (Fin n))} (hs : MeasurableSet s) (hbdd : Bornology.IsBounded s)
+    (hvol : 0 < volume s) {π : EuclideanSpace ℝ (Fin n) → ℝ} (hπ : IsTargetDensityOn volume s π)
+    (hπ_unif : ∀ x ∈ s, π x = 1 / (volume s).toReal)
+    {d : EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {d₀ : ℝ → ℝ} (hd : IsRegularDetectionOn s d)
+    (hd_hom : IsHomogeneousDetectionOn s d d₀) {E : ℝ → ℝ} (hE : IsEffortSchedule E)
+    {φStar : EuclideanSpace ℝ (Fin n) → ℝ → ℝ}
+    (hφStar : IsUniformlyOptimalPlan volume s π d E φStar) :
+    ∀ t ≥ 0, ∀ᵐ x₀ ∂(volume.restrict s),
+      subjectiveDetectionProb volume s π d (fun x ↦ φStar x t) =
+        trueDetectionProb d x₀ (fun x ↦ φStar x t) := by
+  have hd_meas := aestronglyMeasurable_detection_mul_of_homogeneous hπ hd_hom
+  have hae := ae_eq_waterFillingPlan_of_isUniformlyOptimalPlan hπ hd hd_meas hE hφStar
+  intro t ht
+  have hprob : subjectiveDetectionProb volume s π d (fun x ↦ φStar x t) =
+      subjectiveDetectionProb volume s π d (fun x ↦ waterFillingPlan volume s π d E x t) := by
+    rw [subjectiveDetectionProb_def, subjectiveDetectionProb_def]
+    exact integral_congr_ae ((hae t ht).mono fun x hx ↦ by dsimp at hx ⊢; rw [hx])
+  filter_upwards [ae_restrict_mem hs, hae t ht] with x₀ hx₀ hxeq
+  rw [hprob,
+    subjectiveDetectionProb_eq_trueDetectionProb_continuous_uniform hbdd hvol hx₀ hπ hπ_unif hd
+      hd_hom hE t ht,
+    trueDetectionProb_apply, trueDetectionProb_apply, hxeq]
+
+/-- Pointwise necessity of Stone's canonical `waterFillingPlan` in Theorem 3.2: in positive
+dimension `0 < n`, modifying `waterFillingPlan` to `0` at `{x₀}` yields an
+`IsUniformlyOptimalPlan` whose true detection probability at `x₀` vanishes identically (`0 < P` for
+every `t > 0`). -/
+theorem exists_isUniformlyOptimalPlan_continuous_uniform_ne_trueDetectionProb {n : ℕ}
+    (hn : 0 < n) {s : Set (EuclideanSpace ℝ (Fin n))} (hbdd : Bornology.IsBounded s)
+    (hvol : 0 < volume s) {x₀ : EuclideanSpace ℝ (Fin n)} (hx₀ : x₀ ∈ s)
+    {π : EuclideanSpace ℝ (Fin n) → ℝ} (hπ : IsTargetDensityOn volume s π)
+    (hπ_unif : ∀ x ∈ s, π x = 1 / (volume s).toReal)
+    {d : EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {d₀ : ℝ → ℝ} (hd : IsRegularDetectionOn s d)
+    (hd_hom : IsHomogeneousDetectionOn s d d₀) {E : ℝ → ℝ} (hE : IsEffortSchedule E) :
+    ∃ φStar, IsUniformlyOptimalPlan volume s π d E φStar ∧
+      ∀ t > 0, trueDetectionProb d x₀ (fun x ↦ φStar x t) = 0 ∧
+        trueDetectionProb d x₀ (fun x ↦ φStar x t) <
+          subjectiveDetectionProb volume s π d (fun x ↦ φStar x t) := by
+  have hd_meas := aestronglyMeasurable_detection_mul_of_homogeneous hπ hd_hom
+  let φ' : EuclideanSpace ℝ (Fin n) → ℝ → ℝ :=
+    fun x t ↦ if x = x₀ then 0 else waterFillingPlan volume s π d E x t
+  have hopt := isUniformlyOptimalPlan_zero_at_singleton_continuous hn hπ hd hd_meas hE x₀
+  have hfin : volume s ≠ ⊤ := hbdd.measure_lt_top.ne
+  have hreal_pos : 0 < (volume s).toReal := ENNReal.toReal_pos hvol.ne' hfin
+  refine ⟨φ', hopt, fun t ht ↦ ?_⟩
+  have htrue0 : trueDetectionProb d x₀ (fun x ↦ φ' x t) = 0 := by
+    rw [trueDetectionProb_apply]
+    simp only [φ', ↓reduceIte]
+    exact hd.1.2 x₀ hx₀
+  have hae := ae_eq_waterFillingPlan_of_isUniformlyOptimalPlan hπ hd hd_meas hE hopt t ht.le
+  have hprob : subjectiveDetectionProb volume s π d (fun x ↦ φ' x t) =
+      subjectiveDetectionProb volume s π d (fun x ↦ waterFillingPlan volume s π d E x t) := by
+    rw [subjectiveDetectionProb_def, subjectiveDetectionProb_def]
+    exact integral_congr_ae ((hae).mono fun x hx ↦ by dsimp only [φ'] at hx ⊢; rw [hx])
+  have hEt_pos : 0 < E t := hE.2.2 t ht
+  have hdiv_pos : 0 < E t / (volume s).toReal := div_pos hEt_pos hreal_pos
+  have hsubj_pos : 0 < subjectiveDetectionProb volume s π d (fun x ↦ φ' x t) := by
+    rw [hprob, subjectiveDetectionProb_waterFillingPlan_uniform_homogeneous hπ hvol hfin hπ_unif hd
+      hd_hom t hEt_pos.le, ← isHomogeneousDetectionOn_iff.mp hd_hom x₀ hx₀ _ hdiv_pos.le,
+      ← hd.1.2 x₀ hx₀]
+    exact hd.strictMonoOn hx₀ (le_rfl : (0 : ℝ) ∈ Ici 0) hdiv_pos.le hdiv_pos
+  exact ⟨htrue0, htrue0.symm ▸ hsubj_pos⟩
+
 end ContinuousUniform
 
 /-! ### Remark after Theorem 3.2: Non-homogeneous continuous sensor and threshold discrepancy -/
@@ -162,6 +239,7 @@ section RemarkAfterThm32
 
 /-- Uniform probability density on the open interval `Ioo a b ⊆ ℝ`, taking constant value
 `1 / (b - a)` on `Ioo a b` and `0` outside `Ioo a b`. -/
+@[expose]
 noncomputable def rem32Density (a b x : ℝ) : ℝ :=
   if x ∈ Ioo a b then 1 / (b - a) else 0
 
@@ -192,6 +270,7 @@ theorem isTargetDensityOn_rem32Density {a b : ℝ} (hab : a < b) :
 
 /-- Non-homogeneous exponential detection function `(x, y) ↦ 1 - exp (-x * y)` for `0 < x` (and
 `0` for `x ≤ 0`). -/
+@[expose]
 noncomputable def rem32Sensor (x y : ℝ) : ℝ :=
   if 0 < x then 1 - Real.exp (-x * y) else 0
 

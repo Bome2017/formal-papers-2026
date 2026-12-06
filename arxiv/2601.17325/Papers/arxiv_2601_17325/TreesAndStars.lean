@@ -9,6 +9,7 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md. -/
 
+public import Papers.arxiv_2601_17325.Defs
 public import Papers.arxiv_2601_17325.BFourConfig
 
 /-!
@@ -95,7 +96,7 @@ Number for Trees* (`arXiv:2601.17325v4`), proved under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2601.17325v4`):
-  - Section 2, Proposition `\label{starprop}` (lines 209–211) and Section 3 proof (lines 243–251):
+  - Section 2, Proposition 1 (lines 209–211) and Section 3 proof (lines 243–251):
     `mul_card_edges_le_of_not_embeds_starHypergraph`,
     `linearExtremalNumber_starHypergraph_le`,
     `linearExtremalNumber_starHypergraph_real_le`,
@@ -116,7 +117,7 @@ Number for Trees* (`arXiv:2601.17325v4`), proved under standard Lean axioms:
   - Section 3, Claim (lines 268–270):
     `looseHypertree_card_vertices_eq`,
     `expansionHypergraph_card_vertices_eq_of_isTree`.
-  - Section 2, Theorem `\label{lowerbound}` (lines 215–221) and Section 3 proof (lines 256–280):
+  - Section 2, Theorem 2 (lines 215–221) and Section 3 proof (lines 256–280):
     `le_linearExtremalNumber_of_isLooseHypertree`,
     `le_linearExtremalNumber_real_of_isLooseHypertree`,
     `le_linearExtremalNumber_expansionHypergraph_of_isTree`,

@@ -31,10 +31,11 @@ Betke-Henk-Wills Conjecture* (`arXiv:2603.00007v1`, March 2026) under standard L
   Theorem 5, showing `K_R ∩ ℤ^d ⊆ K_0 ∩ ℤ^d` and `G(K_R, ℤ^d) ≤ G(K_0, ℤ^d)` whenever
   `‖R - I‖ < Δ / R_{diag}`.
 * `Papers.arxiv_2603_00007.betkeHenkWills_rotatedBox_of_lt_radius`,
-  `Papers.arxiv_2603_00007.betkeHenkWills_rotatedBox_of_lt_radius_two`, and
-  `Papers.arxiv_2603_00007.betkeHenkWills_rotatedBox_of_lt_radius_and_ratio`: quantitative
-  stability of the Betke-Henk-Wills inequality under rotations within radius `Δ / R_{diag}`
-  (Section 5, Theorem 5).
+  `Papers.arxiv_2603_00007.betkeHenkWills_rotatedBox_of_lt_radius_two`,
+  `Papers.arxiv_2603_00007.betkeHenkWills_rotatedBox_of_lt_radius_and_ratio`, and
+  `Papers.arxiv_2603_00007.betkeHenkWills_rotatedBox_of_lt_radius_of_bhwConj`:
+  quantitative stability of the Betke-Henk-Wills inequality under rotations within radius
+  `Δ / R_{diag}` (Section 5, Theorem 5).
 * `Papers.arxiv_2603_00007.unitCube_stability_radius`: evaluation of the stability radius
   `1 / √d` for the unit cube `α_i = 1 / 2` (Section 5, Remark 6).
 
@@ -45,16 +46,21 @@ Betke-Henk-Wills Conjecture* (`arXiv:2603.00007v1`, March 2026) under standard L
   `latticePointCount_rotatedBox_le_of_lt_radius`,
   `betkeHenkWills_rotatedBox_of_lt_radius`,
   `betkeHenkWills_rotatedBox_of_lt_radius_two`,
-  `betkeHenkWills_rotatedBox_of_lt_radius_and_ratio`.
+  `betkeHenkWills_rotatedBox_of_lt_radius_and_ratio`,
+  `betkeHenkWills_rotatedBox_of_lt_radius_of_bhwConj`.
 * Section 5, Remark 6: `unitCube_stability_radius`.
 
 ## Formalization notes
 
 * Step 2 of Theorem 5 (`main.tex:177`) claims `R(K_R) ≥ R(K_0)` under `‖R - I‖ < Δ / R_{diag}`
   alone, which can fail when `α_d < 1 ≤ α_1` (formalized in `Step2Counterexample.lean`).
-  Here `BetkeHenkWillsHolds` is proved under `(∀ i, 1 ≤ α i) ∨ (∀ i : Fin d, 0 < i.1 → α i < 1)`
-  (covering all `d = 2` boxes unconditionally in `betkeHenkWills_rotatedBox_of_lt_radius_two`) or
-  under the additional bound `‖R - I‖ ≤ α_d / α_1`. See `README.md` (`## Formalization Notes`).
+  Here `BetkeHenkWillsHolds` is proved unconditionally under
+  `(∀ i, 1 ≤ α i) ∨ (∀ i : Fin d, 0 < i.1 → α i < 1)` (covering all `d = 2` boxes in
+  `betkeHenkWills_rotatedBox_of_lt_radius_two`) or under `‖R - I‖ ≤ α_d / α_1`, and in general
+  dimension `d` for arbitrary positive semi-axes `α` by reduction to `BetkeHenkWillsConjecture`
+  in the active lattice-axis dimension `m = #{i : 1 ≤ α_i}` (note that `m = d` is already
+  proved unconditionally by `betkeHenkWills_rotatedBox_of_lt_radius`). See `README.md`
+  (`## Formalization Notes`).
 -/
 
 public section
@@ -567,6 +573,732 @@ theorem betkeHenkWills_rotatedBox_of_lt_radius_and_ratio {d : ℕ} (α : Fin d �
   have hbox := betkeHenkWills_axisBox α hα hanti
   rw [betkeHenkWillsHolds_iff] at hbox
   omega
+
+/-- **Quantitative Stability Radius via Active-Subspace Reduction**: for arbitrary dimension `d`
+and arbitrary positive semi-axes `α_i > 0`, if `‖R - I‖ < Δ / √(∑ α_i^2)` then
+`K_R ∩ ℤ^d` lies inside the `m`-dimensional subspace spanned by `{e_i : 1 ≤ α_i}`
+(`m = Fintype.card {i : Fin d // 1 ≤ α i}`), so `BetkeHenkWillsConjecture m` implies
+`BetkeHenkWillsHolds (stdLattice d) (rotatedBox α hα R)`. -/
+theorem betkeHenkWills_rotatedBox_of_lt_radius_of_bhwConj {d : ℕ} (α : Fin d → ℝ)
+    (hα : ∀ i, 0 < α i)
+    (R : TauCeti.specialOrthogonalGroup (EuclideanSpace ℝ (Fin d)))
+    (hR : ‖(R : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)) -
+      ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin d))‖ <
+      boxIsolationDist α hα / boxCircumradius α)
+    (hBHW : BetkeHenkWillsConjecture (Fintype.card {i : Fin d // 1 ≤ α i})) :
+    BetkeHenkWillsHolds (stdLattice d) (rotatedBox α hα R) := by
+  classical
+  let S := {i : Fin d // 1 ≤ α i}
+  let m : ℕ := Fintype.card S
+  let eS : Fin m ≃ S := (Fintype.equivFin S).symm
+  let ιLM : EuclideanSpace ℝ (Fin m) →ₗ[ℝ] EuclideanSpace ℝ (Fin d) :=
+    { toFun := fun u ↦ WithLp.toLp 2 fun j : Fin d ↦
+        if hj : 1 ≤ α j then u (eS.symm ⟨j, hj⟩) else 0
+      map_add' := fun u v ↦ by
+        ext j
+        by_cases hj : 1 ≤ α j <;> simp [hj]
+      map_smul' := fun r u ↦ by
+        ext j
+        by_cases hj : 1 ≤ α j <;> simp [hj] }
+  let ι : EuclideanSpace ℝ (Fin m) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d) :=
+    { toLinearMap := ιLM
+      norm_map' := fun u ↦ by
+        rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+        congr 1
+        have hsplit : ∑ j : Fin d, ‖(ιLM u) j‖ ^ 2 =
+            ∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ 1 ≤ α j), ‖(ιLM u) j‖ ^ 2 +
+            ∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ ¬ 1 ≤ α j), ‖(ιLM u) j‖ ^ 2 :=
+          (Finset.sum_filter_add_sum_filter_not Finset.univ (fun j : Fin d ↦ 1 ≤ α j) _).symm
+        have hzero : ∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ ¬ 1 ≤ α j),
+            ‖(ιLM u) j‖ ^ 2 = 0 := by
+          refine Finset.sum_eq_zero fun j hj ↦ ?_
+          have hj' : ¬ 1 ≤ α j := (Finset.mem_filter.1 hj).2
+          simp [ιLM, hj']
+        rw [hsplit, hzero, add_zero]
+        symm
+        refine Finset.sum_bij (fun (k : Fin m) _ ↦ (eS k).1)
+          (fun k _ ↦ Finset.mem_filter.2 ⟨Finset.mem_univ _, (eS k).2⟩)
+          (fun a b _ _ h ↦ eS.injective (Subtype.ext h))
+          (fun j hj ↦ ⟨eS.symm ⟨j, (Finset.mem_filter.1 hj).2⟩, Finset.mem_univ _, by simp⟩)
+          fun k _ ↦ ?_
+        have hk : 1 ≤ α (eS k).1 := (eS k).2
+        have heq : (⟨(eS k).1, hk⟩ : S) = eS k := Subtype.ext rfl
+        simp [ιLM, hk, heq] }
+  let ιL : EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin d) := ι.toContinuousLinearMap
+  have hKR0 : (0 : EuclideanSpace ℝ (Fin d)) ∈
+      interior ((rotatedBox α hα R : ConvexBody (EuclideanSpace ℝ (Fin d))) :
+        Set (EuclideanSpace ℝ (Fin d))) := by
+    let eR : EuclideanSpace ℝ (Fin d) ≃L[ℝ] EuclideanSpace ℝ (Fin d) :=
+      (Unitary.linearIsometryEquiv (R : unitary _)).toContinuousLinearEquiv
+    have heq : rotatedBox α hα R = (axisBox α hα).map (eR : _ →L[ℝ] _) := by
+      ext y
+      rw [SetLike.mem_coe, mem_rotatedBox_iff, SetLike.mem_coe, ConvexBody.mem_map]
+      refine ⟨fun hy ↦ ⟨_, hy, so_apply_inv_apply R y⟩, ?_⟩
+      rintro ⟨x, hx, rfl⟩
+      change ((R⁻¹ : TauCeti.specialOrthogonalGroup (EuclideanSpace ℝ (Fin d))) :
+        EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
+        ((R : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)) x) ∈ axisBox α hα
+      rw [so_inv_apply_apply]
+      exact hx
+    rw [heq]
+    exact zero_mem_interior_map_of_equiv (zero_mem_interior_axisBox α hα) eR
+  let K₁ : ConvexBody (EuclideanSpace ℝ (Fin m)) :=
+    { carrier := {u | ι u ∈ rotatedBox α hα R}
+      convex' := fun u hu v hv a b ha hb hab ↦ by
+        change ι (a • u + b • v) ∈ rotatedBox α hα R
+        rw [map_add, map_smul, map_smul]
+        exact (rotatedBox α hα R).convex hu hv ha hb hab
+      isCompact' := by
+        have hclosed : IsClosed {u : EuclideanSpace ℝ (Fin m) | ι u ∈ rotatedBox α hα R} :=
+          (rotatedBox α hα R).isCompact.isClosed.preimage ι.continuous
+        have hsub : {u : EuclideanSpace ℝ (Fin m) | ι u ∈ rotatedBox α hα R} ⊆
+            Metric.closedBall (0 : EuclideanSpace ℝ (Fin m)) (boxCircumradius α) := by
+          intro u hu
+          rw [Metric.mem_closedBall, dist_zero_right]
+          have hnorm : ‖u‖ = ‖((R⁻¹ : TauCeti.specialOrthogonalGroup
+              (EuclideanSpace ℝ (Fin d))) :
+              EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)) (ι u)‖ := by
+            rw [norm_so_apply R⁻¹ (ι u), ι.norm_map]
+          rw [hnorm]
+          exact norm_le_boxCircumradius_of_mem_axisBox (mem_rotatedBox_iff.1 hu)
+        exact (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin m))
+          (boxCircumradius α)).of_isClosed_subset hclosed hsub
+      nonempty' := ⟨0, by
+        rw [Set.mem_ofPred_eq, map_zero]
+        exact interior_subset hKR0⟩ }
+  have hK₁_int : (0 : EuclideanSpace ℝ (Fin m)) ∈
+      interior (K₁ : Set (EuclideanSpace ℝ (Fin m))) := by
+    have hsub_int : (ι : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin d)) ⁻¹'
+        interior ((rotatedBox α hα R : ConvexBody (EuclideanSpace ℝ (Fin d))) :
+          Set (EuclideanSpace ℝ (Fin d))) ⊆ (K₁ : Set (EuclideanSpace ℝ (Fin m))) :=
+      fun u (hu : ι u ∈ interior _) ↦
+        show ι u ∈ (rotatedBox α hα R : Set (EuclideanSpace ℝ (Fin d))) from interior_subset hu
+    have hopen : IsOpen ((ι : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin d)) ⁻¹'
+        interior ((rotatedBox α hα R : ConvexBody (EuclideanSpace ℝ (Fin d))) :
+          Set (EuclideanSpace ℝ (Fin d)))) :=
+      isOpen_interior.preimage ι.continuous
+    refine interior_maximal hsub_int hopen ?_
+    simpa [Set.mem_preimage, map_zero] using hKR0
+  have hK₁_symm : ∀ u ∈ K₁, -u ∈ K₁ := by
+    intro u hu
+    change ι (-u) ∈ rotatedBox α hα R
+    rw [map_neg, mem_rotatedBox_iff, map_neg]
+    exact axisBox_symm α hα (mem_rotatedBox_iff.1 hu)
+  have hι_lat : ∀ u : EuclideanSpace ℝ (Fin m),
+      u ∈ stdLattice m → ι u ∈ stdLattice d := by
+    intro u hu
+    rw [mem_stdLattice_iff] at hu ⊢
+    intro j
+    by_cases hj : 1 ≤ α j
+    · obtain ⟨z, hz⟩ := hu (eS.symm ⟨j, hj⟩)
+      exact ⟨z, by simpa [ι, ιLM, hj] using hz⟩
+    · exact ⟨0, by simp [ι, ιLM, hj]⟩
+  have hsub := inter_rotatedBox_stdLattice_subset α hα R hR
+  have hcount_eq : latticePointCount (stdLattice d) (rotatedBox α hα R) =
+      latticePointCount (stdLattice m) K₁ := by
+    rw [latticePointCount_def, latticePointCount_def]
+    refine (Set.ncard_congr (fun (u : EuclideanSpace ℝ (Fin m)) _ ↦ ι u) ?_ ?_ ?_).symm
+    · intro u ⟨huK, huLat⟩
+      exact ⟨huK, hι_lat u (SetLike.mem_coe.1 huLat)⟩
+    · intro u v _ _ huv
+      exact ι.injective huv
+    · intro y hy
+      obtain ⟨hyBox, hyLat⟩ := hsub hy
+      rw [SetLike.mem_coe] at hyBox hyLat
+      let u : EuclideanSpace ℝ (Fin m) := WithLp.toLp 2 fun k : Fin m ↦ y (eS k).1
+      have hy_eq : ι u = y := by
+        ext j
+        by_cases hj : 1 ≤ α j
+        · simp [ι, ιLM, u, hj]
+        · have hj_lt : α j < 1 := lt_of_not_ge hj
+          obtain ⟨z, hz⟩ := mem_stdLattice_iff.1 hyLat j
+          have hyj_lt : |y j| < 1 := ((mem_axisBox_iff.1 hyBox) j).trans_lt hj_lt
+          rw [hz] at hyj_lt
+          have hz_lt : |z| < 1 := by exact_mod_cast hyj_lt
+          have hz0 : z = 0 := by
+            obtain ⟨h1, h2⟩ := abs_lt.1 hz_lt
+            omega
+          simp [ι, ιLM, hj, hz, hz0]
+      have huK : u ∈ (K₁ : Set (EuclideanSpace ℝ (Fin m))) := by
+        change ι u ∈ rotatedBox α hα R
+        rw [hy_eq]
+        exact hy.1
+      have huLat : u ∈ (stdLattice m : Set (EuclideanSpace ℝ (Fin m))) := by
+        rw [SetLike.mem_coe, mem_stdLattice_iff]
+        intro k
+        exact mem_stdLattice_iff.1 hyLat (eS k).1
+      exact ⟨u, ⟨huK, huLat⟩, hy_eq⟩
+  have hm_le : m ≤ d := (Fintype.card_subtype_le _).trans_eq (Fintype.card_fin d)
+  have hbhw_le : bhwProduct (stdLattice m) K₁ ≤
+      bhwProduct (stdLattice d) (rotatedBox α hα R) := by
+    rw [bhwProduct_def, bhwProduct_def]
+    let f : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin m))) →
+        Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin d))) := fun k ↦
+      ⟨k.1, lt_of_lt_of_le (by simpa [finrank_euclideanSpace_fin] using k.isLt)
+        (by simpa [finrank_euclideanSpace_fin] using hm_le)⟩
+    have hf_inj : Function.Injective f := fun _ _ h ↦ Fin.ext (Fin.mk.inj h)
+    have hfactor_le : ∀ k : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin m))),
+        Int.toNat ⌊2 / ZLattice.successiveMin (stdLattice m) K₁ k + 1⌋ ≤
+          Int.toNat ⌊2 / ZLattice.successiveMin (stdLattice d) (rotatedBox α hα R) (f k) + 1⌋ := by
+      intro k
+      have hlam_le : ZLattice.successiveMin (stdLattice d) (rotatedBox α hα R) (f k) ≤
+          ZLattice.successiveMin (stdLattice m) K₁ k := by
+        have hleast := (ZLattice.successiveMin_isLeast (stdLattice m) hK₁_int k).1
+        obtain ⟨ht_nonneg, v, hv_li, hv_mem⟩ := hleast
+        change ZLattice.successiveMin (stdLattice d) (rotatedBox α hα R) ⟨k.1, _⟩ ≤
+          ZLattice.successiveMin (stdLattice m) K₁ k
+        refine ZLattice.successiveMin_le (t := ZLattice.successiveMin (stdLattice m) K₁ k)
+          ht_nonneg (v := fun j ↦ ι (v j)) ?_ (fun j ↦ hι_lat (v j) (hv_mem j).1) ?_
+        · exact hv_li.map' ι.toLinearMap (LinearMap.ker_eq_bot.2 ι.injective)
+        · intro j
+          obtain ⟨w, hwK, hw⟩ := Set.mem_smul_set.1 (hv_mem j).2
+          refine Set.mem_smul_set.2 ⟨ι w, hwK, ?_⟩
+          rw [← map_smul, hw]
+      have hpos_m : 0 < ZLattice.successiveMin (stdLattice m) K₁ k :=
+        ZLattice.successiveMin_pos (stdLattice m) hK₁_int k
+      have hpos_d : 0 < ZLattice.successiveMin (stdLattice d) (rotatedBox α hα R) (f k) :=
+        ZLattice.successiveMin_pos (stdLattice d) hKR0 (f k)
+      refine Int.toNat_le_toNat (Int.floor_le_floor ?_)
+      have hdiv : 2 / ZLattice.successiveMin (stdLattice m) K₁ k ≤
+          2 / ZLattice.successiveMin (stdLattice d) (rotatedBox α hα R) (f k) := by
+        gcongr
+      linarith
+    have hge1 : ∀ j : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin d))),
+        1 ≤ Int.toNat ⌊2 / ZLattice.successiveMin (stdLattice d) (rotatedBox α hα R) j + 1⌋ := by
+      intro j
+      have hj_pos : 0 < ZLattice.successiveMin (stdLattice d) (rotatedBox α hα R) j :=
+        ZLattice.successiveMin_pos (stdLattice d) hKR0 j
+      have hle : (1 : ℤ) ≤
+          ⌊2 / ZLattice.successiveMin (stdLattice d) (rotatedBox α hα R) j + 1⌋ := by
+        rw [Int.le_floor, Int.cast_one]
+        have : 0 < 2 / ZLattice.successiveMin (stdLattice d) (rotatedBox α hα R) j :=
+          div_pos zero_lt_two hj_pos
+        linarith
+      omega
+    calc
+      ∏ k : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin m))),
+          Int.toNat ⌊2 / ZLattice.successiveMin (stdLattice m) K₁ k + 1⌋
+          ≤ ∏ k : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin m))),
+              Int.toNat ⌊2 / ZLattice.successiveMin (stdLattice d) (rotatedBox α hα R) (f k) + 1⌋ :=
+            Finset.prod_le_prod fun k _ ↦ hfactor_le k
+      _ = ∏ j ∈ Finset.univ.image f,
+            Int.toNat ⌊2 / ZLattice.successiveMin (stdLattice d) (rotatedBox α hα R) j + 1⌋ := by
+            symm
+            exact Finset.prod_image fun a _ b _ h ↦ hf_inj h
+      _ ≤ ∏ j : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin d))),
+            Int.toNat ⌊2 / ZLattice.successiveMin (stdLattice d) (rotatedBox α hα R) j + 1⌋ :=
+            Finset.prod_le_prod_of_subset_of_one_le (Finset.subset_univ _) fun j _ _ ↦ hge1 j
+  rw [betkeHenkWillsConjecture_def] at hBHW
+  have hconj := hBHW K₁ (stdLattice m) hK₁_int hK₁_symm
+  rw [betkeHenkWillsHolds_iff] at hconj ⊢
+  omega
+
+/-- Monotonicity of `BetkeHenkWillsConjecture` in the dimension: if the conjecture holds in
+dimension `d` and `m ≤ d`, then it holds in dimension `m` (by taking the product with a
+sufficiently thin cube `[-c, c]^(d - m)`). -/
+theorem betkeHenkWillsConjecture_mono {m d : ℕ} (hmd : m ≤ d)
+    (hBHW : BetkeHenkWillsConjecture d) : BetkeHenkWillsConjecture m := by
+  classical
+  rw [betkeHenkWillsConjecture_def] at hBHW ⊢
+  intro K L hL_disc hL_lat hK_int hK_symm
+  by_cases hm : m = 0
+  · subst hm
+    have hsub : ((K : Set (EuclideanSpace ℝ (Fin 0))) ∩
+        (L : Set (EuclideanSpace ℝ (Fin 0)))) ⊆ {(0 : EuclideanSpace ℝ (Fin 0))} := by
+      intro x _
+      exact Set.mem_singleton_iff.2 (Subsingleton.elim x 0)
+    have hcount_le : latticePointCount L K ≤ 1 := by
+      rw [latticePointCount_def]
+      calc
+        Set.ncard ((K : Set _) ∩ (L : Set _)) ≤ Set.ncard ({(0 : EuclideanSpace ℝ (Fin 0))}) :=
+          Set.ncard_le_ncard hsub (Set.finite_singleton 0)
+        _ = 1 := Set.ncard_singleton 0
+    have hbhw := one_le_bhwProduct L hK_int
+    rw [betkeHenkWillsHolds_iff]
+    omega
+  · have hm_pos : 0 < m := Nat.pos_of_ne_zero hm
+    let kmax : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin m))) :=
+      ⟨m - 1, by simpa [finrank_euclideanSpace_fin] using Nat.sub_lt hm_pos zero_lt_one⟩
+    let lam_max : ℝ := ZLattice.successiveMin L K kmax
+    have hlam_pos : 0 < lam_max := ZLattice.successiveMin_pos L hK_int kmax
+    let c : ℝ := 1 / (max 2 lam_max + 1)
+    have hc_pos : 0 < c := by
+      have : 0 < max 2 lam_max + 1 := by positivity
+      exact div_pos zero_lt_one this
+    have hc_lt_half : c < 1 / 2 := by
+      have hgt : (2 : ℝ) < max 2 lam_max + 1 := by
+        have := le_max_left (2 : ℝ) lam_max
+        linarith
+      exact one_div_lt_one_div_of_lt (by norm_num) hgt
+    have hc_lt_one : c < 1 := hc_lt_half.trans (by norm_num)
+    have hinv_gt_lam : lam_max < 1 / c := by
+      have : 1 / c = max 2 lam_max + 1 := by simp [c]
+      rw [this]
+      have := le_max_right (2 : ℝ) lam_max
+      linarith
+    have hinv_gt_two : 2 < 1 / c := by
+      have : 1 / c = max 2 lam_max + 1 := by simp [c]
+      rw [this]
+      have := le_max_left (2 : ℝ) lam_max
+      linarith
+    let projL : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin m) :=
+      { toFun := fun x ↦ WithLp.toLp 2 fun i : Fin m ↦ x ⟨i.1, lt_of_lt_of_le i.isLt hmd⟩
+        map_add' := fun x y ↦ by ext i; simp
+        map_smul' := fun r x ↦ by ext i; simp
+        cont := by
+          refine Continuous.comp (PiLp.continuous_toLp 2 _) ?_
+          refine continuous_pi fun i ↦ ?_
+          exact PiLp.continuous_apply 2 (fun _ : Fin d ↦ ℝ) ⟨i.1, lt_of_lt_of_le i.isLt hmd⟩ }
+    let projR : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin (d - m)) :=
+      { toFun := fun x ↦ WithLp.toLp 2 fun j : Fin (d - m) ↦ x ⟨m + j.1, by omega⟩
+        map_add' := fun x y ↦ by ext j; simp
+        map_smul' := fun r x ↦ by ext j; simp
+        cont := by
+          refine Continuous.comp (PiLp.continuous_toLp 2 _) ?_
+          refine continuous_pi fun j ↦ ?_
+          exact PiLp.continuous_apply 2 (fun _ : Fin d ↦ ℝ) ⟨m + j.1, by omega⟩ }
+    let embedL : EuclideanSpace ℝ (Fin m) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin d) :=
+      { toFun := fun u ↦ WithLp.toLp 2 fun i : Fin d ↦
+          if hi : i.1 < m then u ⟨i.1, hi⟩ else 0
+        map_add' := fun u v ↦ by
+          ext i; by_cases hi : i.1 < m <;> simp [hi]
+        map_smul' := fun r u ↦ by
+          ext i; by_cases hi : i.1 < m <;> simp [hi]
+        norm_map' := fun u ↦ by
+          rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+          congr 1
+          change ∑ i : Fin d, ‖if hi : i.1 < m then u ⟨i.1, hi⟩ else 0‖ ^ 2 =
+            ∑ i : Fin m, ‖u i‖ ^ 2
+          rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Fin d ↦ i.1 < m)]
+          have hzero : ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ ¬ i.1 < m),
+              ‖if hi : i.1 < m then u ⟨i.1, hi⟩ else 0‖ ^ 2 = 0 := by
+            refine Finset.sum_eq_zero fun i hi ↦ ?_
+            have hi' : ¬ i.1 < m := (Finset.mem_filter.1 hi).2
+            simp [hi']
+          rw [hzero, add_zero]
+          symm
+          refine Finset.sum_bij (fun (k : Fin m) _ ↦ ⟨k.1, lt_of_lt_of_le k.isLt hmd⟩)
+            (fun k _ ↦ Finset.mem_filter.2 ⟨Finset.mem_univ _, k.isLt⟩)
+            (fun _ _ _ _ h ↦ Fin.ext (Fin.mk.inj h))
+            (fun i hi ↦ ⟨⟨i.1, (Finset.mem_filter.1 hi).2⟩, Finset.mem_univ _, by ext; rfl⟩)
+            fun k _ ↦ by simp [k.isLt] }
+    have hprojL_norm : ∀ x : EuclideanSpace ℝ (Fin d), ‖projL x‖ ≤ ‖x‖ := by
+      intro x
+      rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+      refine Real.sqrt_le_sqrt ?_
+      calc
+        ∑ i : Fin m, ‖(projL x) i‖ ^ 2
+            = ∑ i ∈ Finset.univ.filter (fun j : Fin d ↦ j.1 < m), ‖x i‖ ^ 2 := by
+              refine Finset.sum_bij (fun (i : Fin m) _ ↦ ⟨i.1, lt_of_lt_of_le i.isLt hmd⟩)
+                (fun i _ ↦ Finset.mem_filter.2 ⟨Finset.mem_univ _, i.isLt⟩)
+                (fun _ _ _ _ h ↦ Fin.ext (Fin.mk.inj h))
+                (fun j hj ↦ ⟨⟨j.1, (Finset.mem_filter.1 hj).2⟩, Finset.mem_univ _,
+                  by ext; rfl⟩)
+                fun i _ ↦ rfl
+        _ ≤ ∑ j : Fin d, ‖x j‖ ^ 2 :=
+            Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+              fun _ _ _ ↦ sq_nonneg _
+    have hprojR_norm : ∀ x : EuclideanSpace ℝ (Fin d), ‖projR x‖ ≤ ‖x‖ := by
+      intro x
+      rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+      refine Real.sqrt_le_sqrt ?_
+      calc
+        ∑ j : Fin (d - m), ‖(projR x) j‖ ^ 2
+            = ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ m ≤ i.1), ‖x i‖ ^ 2 := by
+              refine Finset.sum_bij (fun (j : Fin (d - m)) _ ↦ ⟨m + j.1, by omega⟩)
+                (fun j _ ↦ Finset.mem_filter.2 ⟨Finset.mem_univ _, Nat.le_add_right m j.1⟩)
+                (fun _ _ _ _ h ↦ Fin.ext (by
+                  have hval := Fin.mk.inj h
+                  omega))
+                (fun i hi ↦ ⟨⟨i.1 - m, by
+                  have := (Finset.mem_filter.1 hi).2
+                  omega⟩, Finset.mem_univ _, by
+                  ext
+                  have := (Finset.mem_filter.1 hi).2
+                  dsimp
+                  omega⟩)
+                fun j _ ↦ rfl
+        _ ≤ ∑ i : Fin d, ‖x i‖ ^ 2 :=
+            Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+              fun _ _ _ ↦ sq_nonneg _
+    have hprojL_embed : ∀ u, projL (embedL u) = u := fun u ↦ by
+      ext i
+      simp [projL, embedL]
+    have hprojR_embed : ∀ u, projR (embedL u) = 0 := fun u ↦ by
+      ext j
+      simp [projR, embedL]
+    have heq_embed : ∀ x : EuclideanSpace ℝ (Fin d),
+        projR x = 0 → embedL (projL x) = x := by
+      intro x hxR
+      ext i
+      by_cases hi : i.1 < m
+      · simp [embedL, projL, hi]
+      · have hge : m ≤ i.1 := le_of_not_gt hi
+        have h0 := congr_arg (fun w : EuclideanSpace ℝ (Fin (d - m)) ↦
+          w ⟨i.1 - m, by omega⟩) hxR
+        have hidx : (⟨m + (i.1 - m), by omega⟩ : Fin d) = i := Fin.ext (by dsimp; omega)
+        simp only [projR, LinearMap.coe_mk, AddHom.coe_mk, ContinuousLinearMap.coe_mk',
+          PiLp.zero_apply] at h0
+        change (if hi' : i.1 < m then (projL x) ⟨i.1, hi'⟩ else 0) = x i
+        rw [dite_eq_right hi, ← hidx]
+        exact h0.symm
+    let K' : ConvexBody (EuclideanSpace ℝ (Fin d)) :=
+      { carrier := {x | projL x ∈ K ∧ ∀ j : Fin (d - m), |(projR x) j| ≤ c}
+        convex' := fun x hx y hy a b ha hb hab ↦ by
+          refine ⟨?_, ?_⟩
+          · rw [map_add, map_smul, map_smul]
+            exact K.convex hx.1 hy.1 ha hb hab
+          · intro j
+            rw [map_add, map_smul, map_smul]
+            simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+            calc
+              |a * (projR x) j + b * (projR y) j|
+                  ≤ |a * (projR x) j| + |b * (projR y) j| := abs_add_le _ _
+              _ = a * |(projR x) j| + b * |(projR y) j| := by
+                  rw [abs_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb]
+              _ ≤ a * c + b * c := by
+                  gcongr
+                  · exact hx.2 j
+                  · exact hy.2 j
+              _ = c := by linear_combination c * hab
+        isCompact' := by
+          have hclosedK : IsClosed (projL ⁻¹' (K : Set (EuclideanSpace ℝ (Fin m)))) :=
+            K.isCompact.isClosed.preimage projL.continuous
+          have hclosedR : IsClosed
+              {x : EuclideanSpace ℝ (Fin d) | ∀ j : Fin (d - m), |(projR x) j| ≤ c} := by
+            have heq : {x : EuclideanSpace ℝ (Fin d) | ∀ j : Fin (d - m), |(projR x) j| ≤ c} =
+                ⋂ j : Fin (d - m), {x : EuclideanSpace ℝ (Fin d) | |(projR x) j| ≤ c} := by
+              ext x; simp
+            rw [heq]
+            refine isClosed_iInter fun j ↦ isClosed_le ?_ continuous_const
+            exact (continuous_abs.comp (PiLp.continuous_apply 2 _ j)).comp projR.continuous
+          have hclosed : IsClosed
+              {x : EuclideanSpace ℝ (Fin d) |
+                projL x ∈ K ∧ ∀ j : Fin (d - m), |(projR x) j| ≤ c} :=
+            hclosedK.inter hclosedR
+          obtain ⟨RK, hRK⟩ := K.isBounded.subset_closedBall (0 : EuclideanSpace ℝ (Fin m))
+          let R' : ℝ := |RK| + Real.sqrt ((d - m : ℕ) * c ^ 2) + 1
+          have hsub : {x : EuclideanSpace ℝ (Fin d) |
+                projL x ∈ K ∧ ∀ j : Fin (d - m), |(projR x) j| ≤ c} ⊆
+              Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) R' := by
+            intro x hx
+            rw [Metric.mem_closedBall, dist_zero_right]
+            have hxL_ball := hRK hx.1
+            rw [Metric.mem_closedBall, dist_zero_right] at hxL_ball
+            have hxL_le : ‖projL x‖ ≤ |RK| := hxL_ball.trans (le_abs_self RK)
+            have hxR_le : ‖projR x‖ ≤ Real.sqrt ((d - m : ℕ) * c ^ 2) := by
+              rw [EuclideanSpace.norm_eq]
+              refine Real.sqrt_le_sqrt ?_
+              calc
+                ∑ j : Fin (d - m), ‖(projR x) j‖ ^ 2
+                    ≤ ∑ _ : Fin (d - m), c ^ 2 := by
+                      refine Finset.sum_le_sum fun j _ ↦ ?_
+                      rw [Real.norm_eq_abs, sq_abs]
+                      exact sq_le_sq.2 (by rw [abs_of_pos hc_pos]; exact hx.2 j)
+                _ = (d - m : ℕ) * c ^ 2 := by simp [Finset.sum_const, nsmul_eq_mul]
+            have hnorm_sq : ‖x‖ ^ 2 = ‖projL x‖ ^ 2 + ‖projR x‖ ^ 2 := by
+              rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+              have hsplit : ∑ i : Fin d, ‖x i‖ ^ 2 =
+                  ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.1 < m), ‖x i‖ ^ 2 +
+                  ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ ¬ i.1 < m), ‖x i‖ ^ 2 :=
+                (Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Fin d ↦ i.1 < m) _).symm
+              rw [hsplit]
+              congr 1
+              · refine Finset.sum_bij (fun (i : Fin d) hi ↦
+                    ⟨i.1, (Finset.mem_filter.1 hi).2⟩)
+                  (fun _ _ ↦ Finset.mem_univ _)
+                  (fun _ _ _ _ h ↦ Fin.ext (Fin.mk.inj h))
+                  (fun k _ ↦ ⟨⟨k.1, lt_of_lt_of_le k.isLt hmd⟩,
+                    Finset.mem_filter.2 ⟨Finset.mem_univ _, k.isLt⟩, by ext; rfl⟩)
+                  fun _ _ ↦ rfl
+              · refine Finset.sum_bij (fun (i : Fin d) hi ↦
+                    ⟨i.1 - m, by
+                      have : m ≤ i.1 := le_of_not_gt (Finset.mem_filter.1 hi).2
+                      omega⟩)
+                  (fun _ _ ↦ Finset.mem_univ _)
+                  (fun a ha b hb h ↦ by
+                    have ha' : m ≤ a.1 := le_of_not_gt (Finset.mem_filter.1 ha).2
+                    have hb' : m ≤ b.1 := le_of_not_gt (Finset.mem_filter.1 hb).2
+                    have hval := Fin.mk.inj h
+                    exact Fin.ext (by omega))
+                  (fun j _ ↦ ⟨⟨m + j.1, by omega⟩,
+                    Finset.mem_filter.2 ⟨Finset.mem_univ _, by dsimp; omega⟩,
+                    by ext; dsimp; omega⟩)
+                  fun i hi ↦ by
+                    have hi' : m ≤ i.1 := le_of_not_gt (Finset.mem_filter.1 hi).2
+                    have hidx : (⟨m + (i.1 - m), by omega⟩ : Fin d) = i :=
+                      Fin.ext (by dsimp; omega)
+                    simp [projR, hidx]
+            have hle_sum : ‖x‖ ≤ ‖projL x‖ + ‖projR x‖ := by
+              nlinarith [norm_nonneg x, norm_nonneg (projL x), norm_nonneg (projR x)]
+            linarith
+          exact (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin d)) R').of_isClosed_subset
+            hclosed hsub
+        nonempty' := ⟨0, ⟨by rw [map_zero]; exact interior_subset hK_int,
+          fun _ ↦ by simp [hc_pos.le]⟩⟩ }
+    let L' : Submodule ℤ (EuclideanSpace ℝ (Fin d)) :=
+      { carrier := {x | projL x ∈ L ∧ projR x ∈ stdLattice (d - m)}
+        add_mem' := fun hx hy ↦ ⟨by rw [map_add]; exact L.add_mem hx.1 hy.1,
+          by rw [map_add]; exact (stdLattice (d - m)).add_mem hx.2 hy.2⟩
+        zero_mem' := ⟨by rw [map_zero]; exact L.zero_mem,
+          by rw [map_zero]; exact (stdLattice (d - m)).zero_mem⟩
+        smul_mem' := fun c' x hx ↦ ⟨by rw [map_zsmul]; exact L.smul_mem c' hx.1,
+          by rw [map_zsmul]; exact (stdLattice (d - m)).smul_mem c' hx.2⟩ }
+    have hL'_disc : DiscreteTopology L' := by
+      have hopen0 : IsOpen ({(0 : L)} : Set L) := isOpen_discrete _
+      rw [Metric.isOpen_singleton_iff] at hopen0
+      obtain ⟨r, hr_pos, hr⟩ := hopen0
+      rw [discreteTopology_iff_isOpen_singleton_zero, Metric.isOpen_singleton_iff]
+      refine ⟨min r 1, lt_min hr_pos zero_lt_one, ?_⟩
+      rintro ⟨x, hx⟩ hx_dist
+      have hx_eq : x = 0 := by
+        change dist x 0 < min r 1 at hx_dist
+        rw [dist_zero_right] at hx_dist
+        have hxL0 : projL x = 0 := by
+          have hlt_r : dist (⟨projL x, hx.1⟩ : L) 0 < r := by
+            change dist (projL x) 0 < r
+            rw [dist_zero_right]
+            exact (hprojL_norm x).trans_lt (hx_dist.trans_le (min_le_left _ _))
+          exact congr_arg Subtype.val (hr ⟨projL x, hx.1⟩ hlt_r)
+        have hxR0 : projR x = 0 := by
+          have hlt_1 : ‖projR x‖ < 1 :=
+            (hprojR_norm x).trans_lt (hx_dist.trans_le (min_le_right _ _))
+          ext j
+          obtain ⟨z, hz⟩ := mem_stdLattice_iff.1 hx.2 j
+          have hj_lt : |(z : ℝ)| < 1 := by
+            rw [← hz, ← Real.norm_eq_abs]
+            exact (PiLp.norm_apply_le (projR x) j).trans_lt hlt_1
+          have hz_lt : |z| < 1 := by exact_mod_cast hj_lt
+          obtain ⟨h1, h2⟩ := abs_lt.1 hz_lt
+          have hz0 : z = 0 := by omega
+          rw [hz, hz0, Int.cast_zero, PiLp.zero_apply]
+        ext i
+        by_cases hi : i.1 < m
+        · exact congr_arg (fun w : EuclideanSpace ℝ (Fin m) ↦ w ⟨i.1, hi⟩) hxL0
+        · have hi' : m ≤ i.1 := le_of_not_gt hi
+          have h0 := congr_arg (fun w : EuclideanSpace ℝ (Fin (d - m)) ↦
+            w ⟨i.1 - m, by omega⟩) hxR0
+          have hidx : (⟨m + (i.1 - m), by omega⟩ : Fin d) = i := Fin.ext (by dsimp; omega)
+          simpa [projR, hidx] using h0
+      exact Subtype.ext hx_eq
+    have hL'_lat : IsZLattice ℝ L' := by
+      refine ⟨?_⟩
+      rw [eq_top_iff]
+      intro x _
+      rw [← (EuclideanSpace.basisFun (Fin d) ℝ).sum_repr x]
+      refine Submodule.sum_mem _ fun i _ ↦ ?_
+      refine Submodule.smul_mem _ _ ?_
+      by_cases hi : i.1 < m
+      · let ei : EuclideanSpace ℝ (Fin m) := EuclideanSpace.basisFun (Fin m) ℝ ⟨i.1, hi⟩
+        have hei_mem : EuclideanSpace.basisFun (Fin d) ℝ i ∈
+            Submodule.map embedL.toLinearMap
+              (Submodule.span ℝ (L : Set (EuclideanSpace ℝ (Fin m)))) := by
+          rw [IsZLattice.span_top (K := ℝ) (L := L), Submodule.mem_map]
+          refine ⟨ei, Submodule.mem_top, ?_⟩
+          ext j
+          by_cases hj : j.1 < m
+          · by_cases hij : j = i
+            · subst hij
+              simp [embedL, ei, hi, EuclideanSpace.basisFun_apply]
+            · have hne : j.1 ≠ i.1 := fun h ↦ hij (Fin.ext h)
+              simp [embedL, ei, hj, hne, EuclideanSpace.basisFun_apply, hij]
+          · have hij : j ≠ i := fun h ↦ hj (h ▸ hi)
+            simp [embedL, hj, EuclideanSpace.basisFun_apply, hij]
+        rw [LinearMap.map_span] at hei_mem
+        refine Submodule.span_mono ?_ hei_mem
+        rintro _ ⟨y, hy, rfl⟩
+        exact ⟨by change projL (embedL y) ∈ L; rw [hprojL_embed]; exact hy,
+          by change projR (embedL y) ∈ stdLattice (d - m)
+             rw [hprojR_embed]; exact (stdLattice (d - m)).zero_mem⟩
+      · refine Submodule.subset_span ?_
+        have hi' : m ≤ i.1 := le_of_not_gt hi
+        refine ⟨?_, ?_⟩
+        · have h0 : projL (EuclideanSpace.basisFun (Fin d) ℝ i) = 0 := by
+            ext k
+            have hne : (⟨k.1, lt_of_lt_of_le k.isLt hmd⟩ : Fin d) ≠ i := fun h ↦
+              hi (h ▸ k.isLt)
+            simp [projL, EuclideanSpace.basisFun_apply, hne]
+          change projL (EuclideanSpace.basisFun (Fin d) ℝ i) ∈ L
+          rw [h0]
+          exact L.zero_mem
+        · have hbasis : projR (EuclideanSpace.basisFun (Fin d) ℝ i) =
+              EuclideanSpace.basisFun (Fin (d - m)) ℝ ⟨i.1 - m, by omega⟩ := by
+            ext j
+            by_cases hj : j = ⟨i.1 - m, by omega⟩
+            · subst hj
+              have hidx : (⟨m + (i.1 - m), by omega⟩ : Fin d) = i :=
+                Fin.ext (by dsimp; omega)
+              simp [projR, hidx, EuclideanSpace.basisFun_apply]
+            · have hne : (⟨m + j.1, by omega⟩ : Fin d) ≠ i := fun h ↦
+                hj (Fin.ext (by have hval : m + j.1 = i.1 := congr_arg Fin.val h; dsimp; omega))
+              simp [projR, hj, hne, EuclideanSpace.basisFun_apply]
+          change projR (EuclideanSpace.basisFun (Fin d) ℝ i) ∈ stdLattice (d - m)
+          rw [hbasis]
+          exact basisFun_mem_stdLattice _
+    have hK'_int : (0 : EuclideanSpace ℝ (Fin d)) ∈
+        interior (K' : Set (EuclideanSpace ℝ (Fin d))) := by
+      obtain ⟨r, hr_pos, hr_ball⟩ := Metric.mem_nhds_iff.1 (mem_interior_iff_mem_nhds.1 hK_int)
+      rw [mem_interior_iff_mem_nhds, Metric.mem_nhds_iff]
+      refine ⟨min r c, lt_min hr_pos hc_pos, fun x hx ↦ ?_⟩
+      rw [Metric.mem_ball, dist_zero_right] at hx
+      refine ⟨hr_ball (by
+        rw [Metric.mem_ball, dist_zero_right]
+        exact (hprojL_norm x).trans_lt (hx.trans_le (min_le_left _ _))), fun j ↦ ?_⟩
+      have hcoord : |(projR x) j| ≤ ‖projR x‖ := by
+        rw [← Real.norm_eq_abs]
+        exact PiLp.norm_apply_le (projR x) j
+      exact (hcoord.trans (hprojR_norm x)).trans_lt (hx.trans_le (min_le_right _ _)) |>.le
+    have hK'_symm : ∀ x ∈ K', -x ∈ K' := by
+      intro x hx
+      refine ⟨?_, ?_⟩
+      · rw [map_neg]
+        exact hK_symm (projL x) hx.1
+      · intro j
+        rw [map_neg, PiLp.neg_apply, abs_neg]
+        exact hx.2 j
+    have hprojR_zero_of_lt : ∀ {t : ℝ} {x : EuclideanSpace ℝ (Fin d)},
+        0 ≤ t → t < 1 / c → x ∈ L' → x ∈ t • (K' : Set (EuclideanSpace ℝ (Fin d))) →
+        projR x = 0 := by
+      intro t x ht ht_lt hxL hxK
+      obtain ⟨y, hyK, rfl⟩ := Set.mem_smul_set.1 hxK
+      ext j
+      obtain ⟨z, hz⟩ := mem_stdLattice_iff.1 hxL.2 j
+      have hyj : |(projR y) j| ≤ c := hyK.2 j
+      have hxj : |(projR (t • y)) j| < 1 := by
+        rw [map_smul, PiLp.smul_apply, smul_eq_mul, abs_mul, abs_of_nonneg ht]
+        calc
+          t * |(projR y) j| ≤ t * c := mul_le_mul_of_nonneg_left hyj ht
+          _ < (1 / c) * c := mul_lt_mul_of_pos_right ht_lt hc_pos
+          _ = 1 := one_div_mul_cancel hc_pos.ne'
+      rw [hz] at hxj
+      have hz_lt : |z| < 1 := by exact_mod_cast hxj
+      obtain ⟨h1, h2⟩ := abs_lt.1 hz_lt
+      have hz0 : z = 0 := by omega
+      rw [hz, hz0, Int.cast_zero, PiLp.zero_apply]
+    have hcount_eq : latticePointCount L' K' = latticePointCount L K := by
+      rw [latticePointCount_def, latticePointCount_def]
+      refine (Set.ncard_congr (fun (u : EuclideanSpace ℝ (Fin m)) _ ↦ embedL u) ?_ ?_ ?_).symm
+      · intro u ⟨huK, huL⟩
+        refine ⟨⟨?_, fun j ↦ ?_⟩, ?_⟩
+        · simpa [hprojL_embed] using huK
+        · simp [hprojR_embed, hc_pos.le]
+        · exact ⟨by rw [hprojL_embed]; exact huL,
+            by rw [hprojR_embed]; exact (stdLattice (d - m)).zero_mem⟩
+      · intro u v _ _ huv
+        exact embedL.injective huv
+      · intro x ⟨hxK, hxL⟩
+        have hxR : projR x = 0 := by
+          refine hprojR_zero_of_lt zero_le_one (by linarith) hxL ?_
+          rwa [one_smul]
+        refine ⟨projL x, ⟨hxK.1, hxL.1⟩, heq_embed x hxR⟩
+    have hbhw_eq : bhwProduct L' K' = bhwProduct L K := by
+      rw [bhwProduct_def, bhwProduct_def]
+      have hlam_lt : ∀ k : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin m))),
+          ZLattice.successiveMin L' K'
+            ⟨k.1, lt_of_lt_of_le (by simpa [finrank_euclideanSpace_fin] using k.isLt)
+              (by simpa [finrank_euclideanSpace_fin] using hmd)⟩ =
+            ZLattice.successiveMin L K k := by
+        intro k
+        let k' : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin d))) :=
+          ⟨k.1, lt_of_lt_of_le (by simpa [finrank_euclideanSpace_fin] using k.isLt)
+            (by simpa [finrank_euclideanSpace_fin] using hmd)⟩
+        have hle : ZLattice.successiveMin L' K' k' ≤ ZLattice.successiveMin L K k := by
+          obtain ⟨ht_nonneg, v, hv_li, hv_mem⟩ := (ZLattice.successiveMin_isLeast L hK_int k).1
+          refine ZLattice.successiveMin_le ht_nonneg (v := fun j ↦ embedL (v j))
+            (hv_li.map' embedL.toLinearMap (LinearMap.ker_eq_bot.2 embedL.injective))
+            (fun j ↦ ⟨by rw [hprojL_embed]; exact (hv_mem j).1,
+              by rw [hprojR_embed]; exact (stdLattice (d - m)).zero_mem⟩) fun j ↦ ?_
+          obtain ⟨w, hwK, hw⟩ := Set.mem_smul_set.1 (hv_mem j).2
+          refine Set.mem_smul_set.2 ⟨embedL w, ⟨by simpa [hprojL_embed] using hwK,
+            fun _ ↦ by simp [hprojR_embed, hc_pos.le]⟩, ?_⟩
+          rw [← map_smul, hw]
+        have hge : ZLattice.successiveMin L K k ≤ ZLattice.successiveMin L' K' k' := by
+          obtain ⟨ht_nonneg, v, hv_li, hv_mem⟩ := (ZLattice.successiveMin_isLeast L' hK'_int k').1
+          have ht_lt : ZLattice.successiveMin L' K' k' < 1 / c := by
+            have hmono_k : ZLattice.successiveMin L K k ≤ lam_max := by
+              refine ZLattice.monotone_successiveMin L hK_int ?_
+              change k.1 ≤ m - 1
+              have hk_lt : k.1 < m := by simpa [finrank_euclideanSpace_fin] using k.isLt
+              omega
+            exact (hle.trans hmono_k).trans_lt hinv_gt_lam
+          have hv_projR : ∀ j, projR (v j) = 0 := fun j ↦
+            hprojR_zero_of_lt ht_nonneg ht_lt (hv_mem j).1 (hv_mem j).2
+          have hv_projL_li : LinearIndependent ℝ (fun j ↦ projL (v j)) := by
+            refine Fintype.linearIndependent_iff.2 fun g hg ↦ ?_
+            have hg_emb : ∑ j, g j • v j = 0 := by
+              calc
+                ∑ j, g j • v j = ∑ j, g j • embedL (projL (v j)) := by
+                  refine Finset.sum_congr rfl fun j _ ↦ ?_
+                  rw [heq_embed (v j) (hv_projR j)]
+                _ = embedL (∑ j, g j • projL (v j)) := by
+                  rw [map_sum]
+                  refine Finset.sum_congr rfl fun j _ ↦ (map_smul _ _ _).symm
+                _ = embedL 0 := by rw [hg]
+                _ = 0 := map_zero embedL
+            exact Fintype.linearIndependent_iff.1 hv_li g hg_emb
+          refine ZLattice.successiveMin_le ht_nonneg hv_projL_li
+            (fun j ↦ (hv_mem j).1.1) fun j ↦ ?_
+          obtain ⟨w, hwK, hw⟩ := Set.mem_smul_set.1 (hv_mem j).2
+          refine Set.mem_smul_set.2 ⟨projL w, hwK.1, ?_⟩
+          rw [← map_smul, hw]
+        exact le_antisymm hle hge
+      have hlam_ge : ∀ j : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin d))),
+          m ≤ j.1 → 1 / c ≤ ZLattice.successiveMin L' K' j := by
+        intro j hj_ge
+        by_contra hlt
+        push Not at hlt
+        obtain ⟨ht_nonneg, v, hv_li, hv_mem⟩ := (ZLattice.successiveMin_isLeast L' hK'_int j).1
+        have hv_mem_range : ∀ a, v a ∈ LinearMap.range embedL.toLinearMap := fun a ↦ by
+          have h0 := hprojR_zero_of_lt ht_nonneg hlt (hv_mem a).1 (hv_mem a).2
+          exact ⟨projL (v a), heq_embed (v a) h0⟩
+        have hspan_le : Submodule.span ℝ (Set.range v) ≤ LinearMap.range embedL.toLinearMap :=
+          Submodule.span_le.2 (Set.range_subset_iff.2 hv_mem_range)
+        have hfinrank_le := Submodule.finrank_mono hspan_le
+        rw [finrank_span_eq_card hv_li, Fintype.card_fin] at hfinrank_le
+        have hrange_finrank : Module.finrank ℝ (LinearMap.range embedL.toLinearMap) = m := by
+          rw [LinearMap.finrank_range_of_inj embedL.injective, finrank_euclideanSpace_fin]
+        omega
+      let f : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin m))) →
+          Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin d))) := fun k ↦
+        ⟨k.1, lt_of_lt_of_le (by simpa [finrank_euclideanSpace_fin] using k.isLt)
+          (by simpa [finrank_euclideanSpace_fin] using hmd)⟩
+      have hf_inj : Function.Injective f := fun _ _ h ↦ Fin.ext (Fin.mk.inj h)
+      have hprod_split :
+          ∏ j : Fin (Module.finrank ℝ (EuclideanSpace ℝ (Fin d))),
+            Int.toNat ⌊2 / ZLattice.successiveMin L' K' j + 1⌋ =
+          (∏ j ∈ Finset.univ.image f,
+            Int.toNat ⌊2 / ZLattice.successiveMin L' K' j + 1⌋) *
+          (∏ j ∈ Finset.univ \ Finset.univ.image f,
+            Int.toNat ⌊2 / ZLattice.successiveMin L' K' j + 1⌋) := by
+        rw [mul_comm, Finset.prod_sdiff (Finset.subset_univ (Finset.univ.image f))]
+      have htail_one :
+          ∏ j ∈ Finset.univ \ Finset.univ.image f,
+            Int.toNat ⌊2 / ZLattice.successiveMin L' K' j + 1⌋ = 1 := by
+        refine Finset.prod_eq_one fun j hj ↦ ?_
+        have hj_not : j ∉ Finset.univ.image f := (Finset.mem_sdiff.1 hj).2
+        have hm_le_j : m ≤ j.1 := by
+          by_contra hm_gt
+          push Not at hm_gt
+          exact hj_not (Finset.mem_image.2
+            ⟨⟨j.1, by simpa [finrank_euclideanSpace_fin] using hm_gt⟩,
+              Finset.mem_univ _, Fin.ext rfl⟩)
+        have hj_ge := hlam_ge j hm_le_j
+        have hj_gt2 : 2 < ZLattice.successiveMin L' K' j := hinv_gt_two.trans_le hj_ge
+        have hdiv_lt : 2 / ZLattice.successiveMin L' K' j < 1 :=
+          (div_lt_one (zero_lt_two.trans hj_gt2)).2 hj_gt2
+        have hdiv_pos : 0 < 2 / ZLattice.successiveMin L' K' j :=
+          div_pos zero_lt_two (zero_lt_two.trans hj_gt2)
+        have hfl : ⌊2 / ZLattice.successiveMin L' K' j + 1⌋ = 1 := by
+          rw [Int.floor_eq_iff]
+          norm_num
+          constructor <;> linarith
+        simp [hfl]
+      rw [hprod_split, htail_one, mul_one, Finset.prod_image fun a _ b _ h ↦ hf_inj h]
+      refine Finset.prod_congr rfl fun k _ ↦ ?_
+      rw [hlam_lt k]
+    have hres := hBHW K' L' hK'_int hK'_symm
+    rw [betkeHenkWillsHolds_iff] at hres ⊢
+    omega
 
 /-- **Unit Cube Stability Radius**: for the `d`-dimensional unit cube `[-1/2, 1/2]^d`
 (`d ≥ 1`), `Δ = 1 / 2`, `R_{diag} = √d / 2`, and the stability radius equals

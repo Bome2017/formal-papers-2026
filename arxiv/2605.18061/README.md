@@ -6,11 +6,11 @@ Lean 4 formalization of Florin Felix Nichita, *Meeting Solomon Marcus* (`arXiv:2
 
 The notes below record two factual discrepancies identified in `Solomon4.tex` (`arXiv:2605.18061v1`) during formalization, together with their exact amended forms and compiling counterexamples.
 
-### 1. Entry $(2, 1)$ in the $9$-Term Matrix Sum Example (Section 2, lines 405–419)
+### 1. Entry $(2, 1)$ in the $9$-Term Matrix Sum Example (Section 2, lines 404–421)
 
 - **Source statement**: For
   $$A = \begin{pmatrix} 1 & -2 \\ -1 & 3 \end{pmatrix},$$
-  `Solomon4.tex` (lines 416–419) prints
+  `Solomon4.tex` (lines 416–421) prints
   $$\sum_{k=1}^{9} A^k = 265 \begin{pmatrix} 153 & -418 \\ -208 & 571 \end{pmatrix}.$$
 - **Note**: Using $A^2 = \begin{pmatrix} 3 & -8 \\ -4 & 11 \end{pmatrix}$ and $A^3 = \begin{pmatrix} 11 & -30 \\ -15 & 41 \end{pmatrix}$, we have $(\mathrm{tr}(A) + 1)(\mathrm{tr}(A^3) + 1) = 5 \cdot 53 = 265$ and
   $$A^5 = A^2 A^3 = \begin{pmatrix} 3 & -8 \\ -4 & 11 \end{pmatrix} \begin{pmatrix} 11 & -30 \\ -15 & 41 \end{pmatrix} = \begin{pmatrix} 153 & -418 \\ -209 & 571 \end{pmatrix},$$
@@ -36,7 +36,7 @@ The notes below record two factual discrepancies identified in `Solomon4.tex` (`
 - **Source**: https://arxiv.org/abs/2605.18061 (`arXiv:2605.18061v1`); arXiv math.HO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -44,7 +44,6 @@ All definitions, propositions, theorems, and examples from Sections 2 and 3 of `
 
 ## Module Map
 
-- `Papers/arxiv_2605_18061.lean` — Top-level umbrella importing all modules below.
 - `Papers/arxiv_2605_18061/Series.lean` — Section 2: $2 \times 2$ Cayley–Hamilton identity (`cayley_hamilton_fin2`), closed-form matrix power sums $\sum_{k=1}^{3^n} A^k$ for $A \in M_2(\mathbb{R})$ with $\det(A) = 1$ (`sum_Icc_three_pow`, `sum_Icc_nine_pow`, `sum_Icc_twentySeven_pow`, `sum_Icc_three_pow_general`), unipotent and diagonal $n=4$ examples (`sum_Icc_eightyOne_unipotentMat`, `sum_Icc_eightyOne_diagTwoMat`), and the $n=2$ hyperbolic matrix evaluation (`sum_Icc_nine_hyperbolicExMat`, `errata_hyperbolicExMat_nine_ne`).
 - `Papers/arxiv_2605_18061/RackTrigonometry.lean` — Sections 3.1–3.2: two-operation rack presentation (`rackOfTwoOps`), group conjugation rack identities (`conj_mul_eq`, `conj_diamond_eq`), rack trigonometry (`rackCos`, `rackSin`, `rackPi`, `rackUnit`, and their 8 algebraic and fundamental identities), the induced trigonometric rack (`trigRack`), weak racks (`WeakRack`) with Boolean-algebra and distributive-lattice realizations (`boolImplDiffWeakRack`, `supInfWeakRack`), and weak-rack trigonometry (`weakRackCos_weakRackPi`, `weakRackCos_wmul`, `weakRackSin_wdiamond`, `weakRackSin_weakRackCos`, plus counterexamples `errata_weakRack_sin_pi_ne`, `errata_weakRack_cos_diamond_ne`, `errata_weakRack_sin_mul_ne`).
 - `Papers/arxiv_2605_18061/RackEulerYangBaxter.lean` — Section 3.3: dual racks (`DualRack`, `dualWeakRack`), the self-dual projection rack (`sndRack`, `sndRack_self_dual`), product racks with duals (`prodDualBox`), the exponential map $\exp_a$ (`rackExp`, `rackExp_prodDualBox`), the diagonal rack morphism (`diagShelfHom`), the Euler formula and Euler identity in racks (`rack_euler_formula`, `rack_euler_identity`), classical complex Euler formula bridge (`classical_euler_formula`, `classical_euler_identity`), hyperbolic rack maps (`rackCosh`, `rackSinh`, `rack_hyperbolic_euler_formula`), and Quantum Yang–Baxter solutions and Yang–Baxter systems (`isQuantumYBESolution_rackExp`, `isQuantumYBESolution_rackCosh`, `isQuantumYBESolution_rackSinh`, `isTwoYangBaxterSystem_rackLeftQYBE_rackExp`, `isYangBaxterSystem_rackLeftQYBE_rackExp_rackRightQYBE`).

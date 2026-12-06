@@ -64,7 +64,7 @@ Nonminimum-Phase Systems"*, `arXiv:2608.15468v1` (2026), under standard Lean axi
 
 See `README.md#formalization-notes` for the distinction between the ideal reduced-order
 observer used in the Section 4.4 Lyapunov derivation (`IsOutputFeedbackFilippovSol`) and the
-substituted reduced-order observer written in eq. `(33)` (`\label{eq: z_ponto_2}`,
+substituted reduced-order observer written in eq. `(33)` (`nonMinimum.tex:364-367`,
 `IsSubstitutedOutputFeedbackFilippovSol`, refuted in closed loop by
 `substitutedObserver_closedLoop_counterexample`), and the uniform Lipschitz regularity on `d`.
 -/
@@ -87,7 +87,7 @@ private noncomputable def ogScToEuclid : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1
   toFun := scalarToEuclid
   map_add' := scalarToEuclid_add
   map_smul' := scalarToEuclid_smul
-  cont := continuous_induced_rng.2 (continuous_pi fun _ ↦ continuous_id)
+  cont := continuous_scalarToEuclid
 
 private noncomputable def ogProjEta (m : ℕ) : OGJoint m →L[ℝ] EuclideanSpace ℝ (Fin m) :=
   (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin m)) ℝ).comp
@@ -851,8 +851,9 @@ private lemma outputFeedback_global_absorbing_ball {m : ℕ}
   obtain ⟨M_d, hM_d, hd_le⟩ := (isUniformlyBoundedFrom_iff t₀ d).mp hA2
   obtain ⟨M_Δ, hM_Δ, hΩ_le⟩ := exists_uncertainty_bound_of_isCompact hA3
   obtain ⟨K_L, α_e, hKL, hαe, hunif_L⟩ := exists_uniform_exp_decay_observer hHL
-  have hCLM_K : (matCLM (A₀ + B₀ * K)).IsHurwitzStable :=
-    (Matrix.isHurwitzStable_toEuclideanCLM_iff (A₀ + B₀ * K)).mpr hHK
+  have hCLM_K : (matCLM (A₀ + B₀ * K)).IsHurwitzStable := by
+    rw [matCLM_def]
+    exact (Matrix.isHurwitzStable_toEuclideanCLM_iff (A₀ + B₀ * K)).mpr hHK
   obtain ⟨K_K, α_K, hKK, hαK, hdecay_K⟩ := hCLM_K.exists_exp_decay
   let C_e : ℝ := (|k_p| * c) / (2 * (‖K * L * Abar₁‖ + 1))
   have hCe_pos : 0 < C_e := by dsimp only [C_e]; positivity
@@ -1351,14 +1352,19 @@ private lemma outputFeedback_global_absorbing_ball {m : ℕ}
     exact (div_le_iff₀' hε_pos).mpr hw_le_εL
   exact ⟨T_star, hT_ge, hη_Ts, hy_Ts, hηHat_Ts, hl_Ts⟩
 
-/-- Global multi-observer output-feedback singular-perturbation stabilization theorem:
-under `k_p ≠ 0`, `c > 0`, uniformly bounded and uniformly Lipschitz disturbance `d`
-(Assumption `(A2)`), compact parametric uncertainty set `Ω` (Assumption `(A3)`), and Hurwitz
-gain matrices `A₀ + B₀ * K` and `A₀ - L * Abar₁`, there exists `ε₀ > 0` uniform across all
-uncertainties `(ΔA₁, ΔB₁) ∈ Ω` and all initial states `(η(t₀), y(t₀), yHat(t₀), Z(t₀))` such that
-for every `ε ∈ (0, ε₀)`, every closed-loop Filippov trajectory is uniformly bounded on `[t₀, ∞)`,
-reaches `slidingVar K (ηHat t) (y t) = 0` in finite time, and satisfies `s(t) → 0`, `η(t) → 0`,
-`y(t) → 0`, `ηHat(t) → 0`, and `δ(η(t), y(t), t) - d(t) → 0` as `t → ∞`. -/
+/-- **Section 4.4, Theorem 4.1 (`nonMinimum.tex:420-456`, eq. `(38)`): Global multi-observer
+output-feedback singular-perturbation stabilization.** Under `k_p ≠ 0`, `c > 0`, uniformly bounded
+and uniformly Lipschitz disturbance `d` (Assumption `(A2)` strengthened with uniform Lipschitz
+regularity), compact parametric uncertainty set `Ω` (Assumption `(A3)`), and Hurwitz gain matrices
+`A₀ + B₀ * K` and `A₀ - L * Abar₁`, there exists `ε₀ > 0` uniform across all uncertainties
+`(ΔA₁, ΔB₁) ∈ Ω` and all initial states `(η(t₀), y(t₀), yHat(t₀), Z(t₀))` such that for every
+`ε ∈ (0, ε₀)`, every closed-loop Filippov trajectory using the ideal reduced-order observer
+(`IsOutputFeedbackFilippovSol`, eq. `(32)`, matching the Section 4.4 Lyapunov proof at
+`nonMinimum.tex:468-484`) is uniformly bounded on `[t₀, ∞)`, reaches
+`slidingVar K (ηHat t) (y t) = 0` in finite time, and satisfies global attractivity `s(t) → 0`,
+`η(t) → 0`, `y(t) → 0`, `ηHat(t) → 0`, and `δ(η(t), y(t), t) - d(t) → 0` as `t → ∞` (matching eq.
+`(7)` and `nonMinimum.tex:549`, whereas fixed-`ε` Lyapunov stability of `(0, 0)` fails when
+`c < |d(t₀)|`). -/
 theorem outputFeedback_stabilization {m : ℕ}
     {A₀ : Matrix (Fin m) (Fin m) ℝ} {B₀ : Matrix (Fin m) (Fin 1) ℝ}
     {Abar₁ : Matrix (Fin 1) (Fin m) ℝ} {Bbar₁ k_p c t₀ : ℝ}

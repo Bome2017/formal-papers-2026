@@ -21,9 +21,9 @@ import TauCeti.Data.Fin.StrictAnti
 /-!
 # Combinatorial Proofs and Ballantine–Merca Staircase Bijection
 
-Formalizes Section 3 (`\label{sec3}`) of `arXiv:2603.13915v1`: tail-count identities
-`\label{Mod}`–`\label{Mod4}`, Euler's equivalence between $\mathcal{P}_{ed}(n)$ and $D^e_2(n)$,
-and the Ballantine–Merca staircase-profile bijection proving Theorem `\label{rem2}`
+Formalizes Section 4 of `arXiv:2603.13915v1`: tail-count identities
+Eq. (4.1)–Eq. (4.4), Euler's equivalence between $\mathcal{P}_{ed}(n)$ and $D^e_2(n)$,
+and the Ballantine–Merca staircase-profile bijection proving Theorem 1.5
 ($\sigma_{od}\mathrm{meex}(n) = 2 p_{ed}(n)$) with the worked example at $n = 16$. All proofs use
 standard Lean axioms.
 -/
@@ -34,7 +34,7 @@ open Finset Multiset YoungDiagram
 
 namespace Papers.arxiv_2603_13915
 
-/-! ### 1. Tail-Count Identities (`\label{Mod}`–`\label{Mod4}`) -/
+/-! ### 1. Tail-Count Identities (Eq. (4.1)–Eq. (4.4)) -/
 
 /-- The count $M^{od}_m(n)$ of partitions in $\mathcal{P}_{od}(n)$ with `moex p > m`. -/
 def countMoexGt (n m : ℕ) : ℕ := ((oddDistinct n).filter fun p ↦ m < moex p).card
@@ -47,7 +47,7 @@ def countMeexGt (n m : ℕ) : ℕ := ((oddDistinct n).filter fun p ↦ m < meex 
 lemma countMeexGt_def (n m : ℕ) :
     countMeexGt n m = ((oddDistinct n).filter fun p ↦ m < meex p).card := by rfl
 
-/-- Equation `\label{Mod}` at $m = 0$: $M^{od}_0(n) = p_{od}(n)$. -/
+/-- Eq. (4.1) at $m = 0$: $M^{od}_0(n) = p_{od}(n)$. -/
 theorem countMoexGt_zero (n : ℕ) : countMoexGt n 0 = pOd n := by
   rw [countMoexGt_def, pOd_def]
   exact congrArg Finset.card (filter_true_of_mem fun p _ ↦ moex_pos p)
@@ -85,7 +85,7 @@ private lemma card_filter_sub_bij {n c : ℕ} {S : Multiset ℕ} {P : n.Partitio
     rcases Multiset.le_iff_exists_add.mp (hleS p hp) with ⟨t, ht⟩
     have hs := congrArg Multiset.sum ht; rw [p.parts_sum, sum_add, hsum] at hs; omega
 
-/-- Equation `\label{Mod}`: removing $\{1, 3, \dots, 2j - 1\}$ (sum $j^2$) gives a bijection
+/-- Eq. (4.1): removing $\{1, 3, \dots, 2j - 1\}$ (sum $j^2$) gives a bijection
 between $\{p \in \mathcal{P}_{od}(n) \mid \mathrm{moex}(p) > 2j - 1\}$ and
 $\mathcal{P}_{od}(n - j^2, 2j - 1)$. -/
 theorem countMoexGt_two_mul_sub_one (n j : ℕ) (hj : 1 ≤ j) :
@@ -114,7 +114,7 @@ theorem countMoexGt_two_mul_sub_one (n j : ℕ) (hj : 1 ≤ j) :
         rcases mem_arithStair.mp hm with ⟨_, _, rfl⟩; omega), add_zero]
       exact mem_oddDistinct_iff_forall.mp hq'.1 i hi
 
-/-- Equation `\label{Mod2}`: $\sigma_{od}\mathrm{moex}(n) = p_{od}(n) +
+/-- Eq. (4.2): $\sigma_{od}\mathrm{moex}(n) = p_{od}(n) +
 2 \sum_{j=1}^n M^{od}_{2j-1}(n)$. -/
 theorem sigmaOdMoex_eq_sum_countMoexGt (n : ℕ) :
     sigmaOdMoex n = pOd n + 2 * ∑ j ∈ Finset.Icc 1 n, countMoexGt n (2 * j - 1) := by
@@ -131,7 +131,7 @@ theorem sigmaOdMoex_eq_sum_countMoexGt (n : ℕ) :
   rw [sum_congr rfl fun p _ ↦ hterm p, sum_add_distrib, sum_const, smul_eq_mul, mul_one,
     ← mul_sum, sum_comm]
 
-/-- Equation `\label{Mod3}`: removing $\{2, 4, \dots, 2j\}$ (sum $j(j + 1)$) gives a bijection
+/-- Eq. (4.3): removing $\{2, 4, \dots, 2j\}$ (sum $j(j + 1)$) gives a bijection
 between $\{p \in \mathcal{P}_{od}(n) \mid \mathrm{meex}(p) > 2j\}$ and
 $\mathcal{P}_{od}(n - j(j + 1))$. -/
 theorem countMeexGt_two_mul (n j : ℕ) :
@@ -152,7 +152,7 @@ theorem countMeexGt_two_mul (n j : ℕ) :
     rcases mem_arithStair.mp hm with ⟨_, _, rfl⟩; rcases hi with ⟨_, _⟩; omega), add_zero]
   exact mem_oddDistinct_iff_forall.mp hq i hi
 
-/-- Equation `\label{Mod4}`: $\sigma_{od}\mathrm{meex}(n) =
+/-- Eq. (4.4): $\sigma_{od}\mathrm{meex}(n) =
 2 \sum_{j=0}^n \overline{M}^{od}_{2j}(n)$. -/
 theorem sigmaOdMeex_eq_two_mul_sum_countMeexGt (n : ℕ) :
     sigmaOdMeex n = 2 * ∑ j ∈ Finset.range (n + 1), countMeexGt n (2 * j) := by
@@ -325,7 +325,7 @@ noncomputable def evenDistinctEquivTwoColored (n : ℕ) :
     {p : n.Partition // p ∈ evenDistinct n} ≃ TwoColoredEvenDistinct n :=
   Fintype.equivOfCardEq (by rw [Fintype.card_coe, ← pEd_def, pEd_eq_dTwoEven, dTwoEven_def])
 
-/-! ### 3. Ballantine–Merca Staircase-Profile Bijection and Theorem `\label{rem2}` -/
+/-! ### 3. Ballantine–Merca Staircase-Profile Bijection and Theorem 1.5 -/
 
 private def shiftedDurfee (k : ℕ) (μ : YoungDiagram) : ℕ :=
   ((Finset.range (μ.colLen 0)).filter fun r ↦ (r, k + r) ∈ μ).card
@@ -733,8 +733,8 @@ noncomputable def ballantineMercaEquiv (n : ℕ) :
   (oddDistinctHalfEquiv n).trans ((Equiv.sigmaCongrRight fun (O : OddS) ↦
     staircaseCoreEquiv ((n - ∑ x ∈ O.1, x) / 2)).trans eOut)
 
-/-- Combinatorial proof of Theorem `\label{rem2}`: $\sigma_{od}\mathrm{meex}(n) = 2 p_{ed}(n)$,
-obtained by combining `\label{Mod3}`, `\label{Mod4}`, `ballantineMercaEquiv`, and
+/-- Combinatorial proof of Theorem 1.5: $\sigma_{od}\mathrm{meex}(n) = 2 p_{ed}(n)$,
+obtained by combining Eq. (4.3), Eq. (4.4), `ballantineMercaEquiv`, and
 `pEd_eq_dTwoEven`. -/
 theorem sigmaOdMeex_eq_two_mul_pEd_combinatorial (n : ℕ) : sigmaOdMeex n = 2 * pEd n := by
   rw [sigmaOdMeex_eq_two_mul_sum_countMeexGt, pEd_eq_dTwoEven, dTwoEven_def]; congr 1

@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+import Mathlib.Algebra.Order.Group.Multiset
 public import Papers.arxiv_2606_13855.Soundness
 
 /-!
@@ -50,12 +51,12 @@ under standard Lean axioms:
 ## Source correspondence
 
 - `arxiv_main.tex`:
-  - Definition (Simulation base, lines 1030–1091): `IsSimulationRule`, `simulationBase`
-  - Lemma (`\label{lemma:struct}`, lines 1093–1121): `isStructural_simulationBase_iff`,
+  - Definition A.11 (Simulation base, lines 1030–1091): `IsSimulationRule`, `simulationBase`
+  - Lemma A.12 (lines 1093–1121): `isStructural_simulationBase_iff`,
     `isStructural_simulationBase_iff_shape`
-  - Lemma (Completeness lemma, lines 1124–1209):
+  - Lemma A.13 (Completeness lemma, lines 1124–1209):
     `supports_iff_derives_of_simulationBase_isExtension`
-  - Theorem (Completeness, lines 1211–1217): `completeness`,
+  - Theorem A.14 (Completeness, lines 1211–1217): `completeness`,
     `llProvable_iff_isValidInference`
 
 ## Formalization Notes
@@ -63,7 +64,7 @@ under standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_13855
 
@@ -167,6 +168,7 @@ inductive IsSimulationRule {At : Type u} : Rule (Formula At) → Prop
 
 /-- The simulation base over atomic propositions `At`, with atom carrier `Formula At`, falsity
 atom `Formula.bot`, valuation `Formula.atom`, and rule set `{r | IsSimulationRule r}`. -/
+@[expose]
 def simulationBase (At : Type u) : Base At (Formula At) where
   rules := {r | IsSimulationRule r}
   bot := .bot
@@ -185,7 +187,7 @@ theorem simulationBase_val (At : Type u) : (simulationBase At).val = Formula.ato
 /-- Membership in `(simulationBase At).rules` is equivalent to `IsSimulationRule`. -/
 @[simp, grind =]
 theorem mem_simulationBase_rules_iff {At : Type u} (r : Rule (Formula At)) :
-    r ∈ (simulationBase At).rules ↔ IsSimulationRule r := Iff.rfl
+    r ∈ (simulationBase At).rules ↔ IsSimulationRule r := by rfl
 
 /-! ### Soundness of the Simulation Base with Respect to `LLProvable` -/
 

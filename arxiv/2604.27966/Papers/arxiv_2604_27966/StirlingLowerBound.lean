@@ -26,14 +26,14 @@ import Mathlib.Tactic.Ring
 /-!
 # Stirling's Binomial Lower Bound and Corollary 4 (`arXiv:2604.27966`, Section 5.2)
 
-This module proves Stirling's binomial lower bound (Lemma 9, `lem:Stirling`, `main.tex:1457-1465`)
+This module proves Stirling's binomial lower bound (Lemma 15, `lem:Stirling`, `main.tex:1457-1465`)
 from Mathlib's `Stirling` library and derives both asymptotic lower-bound regimes of Corollary 4
 (`cor:lb`, `main.tex:342-357` and `1434-1503`) with explicit universal constants.
 
 ## Main results
 
 * `Papers.arxiv_2604_27966.choose_ge_stirling` and `Papers.arxiv_2604_27966.lemma_stirling`:
-  Stirling's binomial lower bound (Lemma 9, `lem:Stirling`, `main.tex:1457-1465`).
+  Stirling's binomial lower bound (Lemma 15, `lem:Stirling`, `main.tex:1457-1465`).
 * `Papers.arxiv_2604_27966.sum_choose_lower_part1`: explicit closed-form lower bound on
   `∑_{i=0}^{f-1} (L - 2).choose i` for `2 ≤ f ≤ L / 2`.
 * `Papers.arxiv_2604_27966.sum_choose_lower_part2`: explicit closed-form lower bound
@@ -123,7 +123,7 @@ private theorem factorial_le_stirling_robbins {n : ℕ} (hn : 1 ≤ n) :
           congr 1; ring
         rw [hsq]; ring
 
-/-! ### Lemma 9 (`lem:Stirling`, `main.tex:1457-1465`) -/
+/-! ### Lemma 15 (`lem:Stirling`, `main.tex:1457-1465`) -/
 
 private theorem sqrt_two_pi_mul_exp_one_ninth_le_sqrt_eight :
     Real.sqrt (2 * Real.pi) * Real.exp (1 / 9 : ℝ) ≤ Real.sqrt 8 := by
@@ -143,7 +143,7 @@ private theorem sqrt_two_pi_mul_exp_one_ninth_le_sqrt_eight :
     nlinarith [Real.pi_pos]
   nlinarith [Real.sqrt_nonneg (2 * Real.pi), Real.exp_pos (1 / 9 : ℝ), Real.sqrt_nonneg 8]
 
-/-- **Lemma 9** (`lem:Stirling`, `main.tex:1457-1465`, integer form):
+/-- **Lemma 15** (`lem:Stirling`, `main.tex:1457-1465`, integer form):
 For all integers `1 ≤ r < k`, letting `x = r / k`,
 `choose k r ≥ (1 / √(8 k x (1 - x))) * (1 / x)^r * (1 / (1 - x))^(k - r)`. -/
 theorem choose_ge_stirling {k r : ℕ} (hr : 1 ≤ r) (hrk : r < k) :
@@ -302,7 +302,7 @@ theorem choose_ge_stirling {k r : ℕ} (hr : 1 ≤ r) (hrk : r < k) :
         mul_le_mul_of_nonneg_right hconst (by positivity)
       linarith
 
-/-- **Lemma 9** (`lem:Stirling`, `main.tex:1457-1465`, verbatim rational-`x` formulation):
+/-- **Lemma 15** (`lem:Stirling`, `main.tex:1457-1465`, verbatim rational-`x` formulation):
 For every positive integer `k` and rational `0 < x < 1` such that `x * k = m` is an integer,
 `choose k m ≥ (1 / √(8 k x (1 - x))) * (1 / x)^m * (1 / (1 - x))^(k - m)`. -/
 theorem lemma_stirling {k m : ℕ} (hk : 1 ≤ k) {x : ℚ} (hx0 : 0 < x) (hx1 : x < 1)

@@ -16,9 +16,9 @@ public import Papers.arxiv_2601_08535.PartialOrderRegret
 # Section III-B & Section VI-F: Two-Level Good–Turing Estimators and Conditional MSE Bound
 
 This module formalizes the two-level Good–Turing estimators of Section III-B (eqs. (22)–(23),
-`\label{eqn:two_level_estimator_defn}`, lines 227–231), the conditional sample factorization given
+lines 227–231), the conditional sample factorization given
 $N_A(X^n) = m$, and the Section VI-F piecewise conditional mean-squared error bound (eq. (51),
-`\label{eqn:cases_N_A}`, lines 581–608) of Haricharan Balasundaram and Andrew Thangaraj,
+lines 581–608) of Haricharan Balasundaram and Andrew Thangaraj,
 *"Distribution Estimation with Side Information"* (`arXiv:2601.08535v1`), on the canonical
 `EuclideanSpace ℝ (Fin d)` / `Convex.probSimplex (Fin d)` carriers.
 
@@ -40,11 +40,10 @@ $N_A(X^n) = m$, and the Section VI-F piecewise conditional mean-squared error bo
 
 ## Source correspondence
 
-* `main.tex`, Section III-B (lines 227–231): eqs. (22)–(23)
-  (`\label{eqn:two_level_estimator_defn}`).
+* `main.tex`, Section III-B (lines 227–231): eqs. (22)–(23).
 * `main.tex`, Section VI-F (lines 581–608): samplewise reduction
-  (line 585), piecewise conditional Good–Turing bound eq. (51) (`\label{eqn:cases_N_A}`,
-  lines 591–602), and total-probability bound (line 608).
+  (line 585), piecewise conditional Good–Turing bound eq. (51) (lines 591–602),
+  and total-probability bound (line 608).
 
 ## Formalization notes
 
@@ -52,12 +51,12 @@ $N_A(X^n) = m$, and the Section VI-F piecewise conditional mean-squared error bo
   estimates $M_l(\pi|_A) = M_l^A / \pi_A$, whereas $\pi_A\,\hat M_l^A$
   (`scaledSubGoodTuringTotalMass`) estimates $M_l^A$ (Section VI-F eq. (51) omits $\pi_A$,
   though Theorem III.6 itself still holds verbatim in `TwoLevelGoodTuring.lean`).
-* In the $N_A \le l$ branch of eq. (51) (`\label{eqn:cases_N_A}`), $\le n_A$ holds for $l \ge 1$;
+* In the $N_A \le l$ branch of eq. (51), $\le n_A$ holds for $l \ge 1$;
   at $l = 0, n_A = 0$, the error is $1 \le 40 / (n_A + 1) \le 2 c_0 / (n_A + 1)$, so the
   total-probability bound remains valid for all $l \ge 0$.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open Convex
@@ -77,7 +76,7 @@ noncomputable def subGoodTuringTotalMass {d n : ℕ} (A : Finset (Fin d)) (l : �
 lemma subGoodTuringTotalMass_def {d n : ℕ} (A : Finset (Fin d)) (l : ℕ) (x : Fin n → Fin d) :
     subGoodTuringTotalMass A l x =
       (((l : ℝ) + 1) / ((max 1 (setCount A x - l) : ℕ) : ℝ)) *
-        (subProfileCount A (l + 1) x : ℝ) := rfl
+        (subProfileCount A (l + 1) x : ℝ) := by rfl
 /-- `subGoodTuringTotalMass A l x` is nonnegative. -/
 lemma subGoodTuringTotalMass_nonneg {d n : ℕ} (A : Finset (Fin d)) (l : ℕ) (x : Fin n → Fin d) :
     0 ≤ subGoodTuringTotalMass A l x := by rw [subGoodTuringTotalMass_def]; positivity
@@ -94,7 +93,8 @@ noncomputable def subGoodTuringFreqMass {d n : ℕ} (A : Finset (Fin d)) (l : �
   subGoodTuringTotalMass A l x / (subProfileCount A l x : ℝ)
 /-- Unfolding formula for `subGoodTuringFreqMass`. -/
 lemma subGoodTuringFreqMass_def {d n : ℕ} (A : Finset (Fin d)) (l : ℕ) (x : Fin n → Fin d) :
-    subGoodTuringFreqMass A l x = subGoodTuringTotalMass A l x / (subProfileCount A l x : ℝ) := rfl
+    subGoodTuringFreqMass A l x =
+      subGoodTuringTotalMass A l x / (subProfileCount A l x : ℝ) := by rfl
 /-- `subGoodTuringFreqMass A l x` is nonnegative. -/
 lemma subGoodTuringFreqMass_nonneg {d n : ℕ} (A : Finset (Fin d)) (l : ℕ) (x : Fin n → Fin d) :
     0 ≤ subGoodTuringFreqMass A l x :=
@@ -107,7 +107,7 @@ noncomputable def scaledSubGoodTuringTotalMass {d n : ℕ} (A : Finset (Fin d)) 
 /-- Unfolding formula for `scaledSubGoodTuringTotalMass`. -/
 lemma scaledSubGoodTuringTotalMass_def {d n : ℕ} (A : Finset (Fin d)) (l : ℕ)
     (π : EuclideanSpace ℝ (Fin d)) (x : Fin n → Fin d) :
-    scaledSubGoodTuringTotalMass A l π x = subsetMass π A * subGoodTuringTotalMass A l x := rfl
+    scaledSubGoodTuringTotalMass A l π x = subsetMass π A * subGoodTuringTotalMass A l x := by rfl
 
 /-- Partition-mass-scaled Good–Turing frequency-mass estimator $\pi_A\,\hat\pi_l^A(x)$. -/
 noncomputable def scaledSubGoodTuringFreqMass {d n : ℕ} (A : Finset (Fin d)) (l : ℕ)
@@ -116,13 +116,13 @@ noncomputable def scaledSubGoodTuringFreqMass {d n : ℕ} (A : Finset (Fin d)) (
 /-- Unfolding formula for `scaledSubGoodTuringFreqMass`. -/
 lemma scaledSubGoodTuringFreqMass_def {d n : ℕ} (A : Finset (Fin d)) (l : ℕ)
     (π : EuclideanSpace ℝ (Fin d)) (x : Fin n → Fin d) :
-    scaledSubGoodTuringFreqMass A l π x = subsetMass π A * subGoodTuringFreqMass A l x := rfl
+    scaledSubGoodTuringFreqMass A l π x = subsetMass π A * subGoodTuringFreqMass A l x := by rfl
 
 /-- Explicit constant $c'_l = 8 l + 2 c_l$ in the two-level Good–Turing MSE bound. -/
 def twoLevelGoodTuringConstant (l : ℕ) : ℝ := 8 * (l : ℝ) + 2 * goodTuringConstant l
 /-- Unfolding formula for `twoLevelGoodTuringConstant`. -/
 lemma twoLevelGoodTuringConstant_def (l : ℕ) :
-    twoLevelGoodTuringConstant l = 8 * (l : ℝ) + 2 * goodTuringConstant l := rfl
+    twoLevelGoodTuringConstant l = 8 * (l : ℝ) + 2 * goodTuringConstant l := by rfl
 /-- `twoLevelGoodTuringConstant l` is strictly positive. -/
 lemma twoLevelGoodTuringConstant_pos (l : ℕ) : 0 < twoLevelGoodTuringConstant l := by
   rw [twoLevelGoodTuringConstant_def]; have := goodTuringConstant_pos l; positivity
@@ -190,11 +190,11 @@ noncomputable def condDist {d : ℕ} (π : EuclideanSpace ℝ (Fin d)) (A : Fins
 /-- Unfolding formula for `condDist`. -/
 lemma condDist_def {d : ℕ} (π : EuclideanSpace ℝ (Fin d)) (A : Finset (Fin d)) :
     condDist π A =
-      WithLp.toLp 2 (fun i : Fin d ↦ if i ∈ A then π i / subsetMass π A else 0) := rfl
+      WithLp.toLp 2 (fun i : Fin d ↦ if i ∈ A then π i / subsetMass π A else 0) := by rfl
 /-- Coordinate evaluation of `condDist`. -/
 @[simp, grind =]
 lemma condDist_apply {d : ℕ} (π : EuclideanSpace ℝ (Fin d)) (A : Finset (Fin d)) (i : Fin d) :
-    condDist π A i = if i ∈ A then π i / subsetMass π A else 0 := rfl
+    condDist π A i = if i ∈ A then π i / subsetMass π A else 0 := by rfl
 /-- For `i ∈ A`, `condDist π A i = π i / subsetMass π A`. -/
 lemma condDist_of_mem {d : ℕ} (π : EuclideanSpace ℝ (Fin d)) {A : Finset (Fin d)} {i : Fin d}
     (hi : i ∈ A) : condDist π A i = π i / subsetMass π A := by simp [hi]
@@ -236,7 +236,7 @@ def subSymbolCountVec {d n : ℕ} (A : Finset (Fin d)) (x : Fin n → Fin d) (i 
   if i ∈ A then symbolCount i x else 0
 /-- Unfolding formula for `subSymbolCountVec`. -/
 lemma subSymbolCountVec_def {d n : ℕ} (A : Finset (Fin d)) (x : Fin n → Fin d) (i : Fin d) :
-    subSymbolCountVec A x i = if i ∈ A then symbolCount i x else 0 := rfl
+    subSymbolCountVec A x i = if i ∈ A then symbolCount i x else 0 := by rfl
 
 private lemma symbolCount_cons {d n : ℕ} (i a : Fin d) (y : Fin n → Fin d) :
     symbolCount i (Fin.cons a y) = symbolCount i y + if a = i then 1 else 0 := by

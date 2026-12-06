@@ -57,10 +57,15 @@ planar coordinate projection, and least-squares variogram fitting objective from
 
 ## Formalization Notes
 
-None.
+- The spherical trace-covariogram `sphTraceCov` follows the exact piecewise definition in
+  `main.tex:586-592` (`0 ≤ h ≤ α`, and `0` otherwise including `h < 0`). Consequently, continuity
+  and factorization theorems are stated on the lag-distance domain `[0, ∞)` (`Set.Ici 0`,
+  `sphTraceCov_continuous`, `sphTraceCov_continuousOn`, `sphTraceVariogram_continuous`,
+  `sphTraceVariogram_continuousOn`), `[0, α]`, and across the range threshold `h = α`
+  (`sphTraceCov_continuousAt_range`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_20812
 
@@ -74,11 +79,11 @@ noncomputable def expTraceCov (sigmaSq alpha h : ℝ) : ℝ :=
   sigmaSq * Real.exp (-h / alpha)
 
 lemma expTraceCov_def (sigmaSq alpha h : ℝ) :
-    expTraceCov sigmaSq alpha h = sigmaSq * Real.exp (-h / alpha) := rfl
+    expTraceCov sigmaSq alpha h = sigmaSq * Real.exp (-h / alpha) := by rfl
 
 @[grind =]
 lemma expTraceCov_apply (sigmaSq alpha h : ℝ) :
-    expTraceCov sigmaSq alpha h = sigmaSq * Real.exp (-h / alpha) := rfl
+    expTraceCov sigmaSq alpha h = sigmaSq * Real.exp (-h / alpha) := by rfl
 
 /-- At lag zero, the exponential trace-covariogram equals the sill `sigmaSq`. -/
 @[simp]
@@ -127,11 +132,11 @@ noncomputable def expTraceVariogram (sigmaSq alpha h : ℝ) : ℝ :=
   sigmaSq - expTraceCov sigmaSq alpha h
 
 lemma expTraceVariogram_def (sigmaSq alpha h : ℝ) :
-    expTraceVariogram sigmaSq alpha h = sigmaSq - expTraceCov sigmaSq alpha h := rfl
+    expTraceVariogram sigmaSq alpha h = sigmaSq - expTraceCov sigmaSq alpha h := by rfl
 
 @[grind =]
 lemma expTraceVariogram_apply (sigmaSq alpha h : ℝ) :
-    expTraceVariogram sigmaSq alpha h = sigmaSq - expTraceCov sigmaSq alpha h := rfl
+    expTraceVariogram sigmaSq alpha h = sigmaSq - expTraceCov sigmaSq alpha h := by rfl
 
 /-- At lag zero, the exponential trace-variogram vanishes. -/
 @[simp]
@@ -175,25 +180,25 @@ theorem expTraceVariogram_continuousOn (sigmaSq alpha : ℝ) :
   (expTraceVariogram_continuous sigmaSq alpha).continuousOn
 
 /-- Spherical trace-covariogram with sill `sigmaSq` and range `alpha`, given by
-$\sigma^2 [1 - \frac{3}{2}(h/\alpha) + \frac{1}{2}(h/\alpha)^3]$ for $h \le \alpha$ and $0$ for
-$h > \alpha$. -/
+$\sigma^2 [1 - \frac{3}{2}(h/\alpha) + \frac{1}{2}(h/\alpha)^3]$ for $0 \le h \le \alpha$ and $0$
+otherwise. -/
 noncomputable def sphTraceCov (sigmaSq alpha h : ℝ) : ℝ :=
-  if h ≤ alpha then
+  if 0 ≤ h ∧ h ≤ alpha then
     sigmaSq * (1 - (3 / 2 : ℝ) * (h / alpha) + (1 / 2 : ℝ) * (h / alpha) ^ 3)
   else 0
 
 lemma sphTraceCov_def (sigmaSq alpha h : ℝ) :
     sphTraceCov sigmaSq alpha h =
-      if h ≤ alpha then
+      if 0 ≤ h ∧ h ≤ alpha then
         sigmaSq * (1 - (3 / 2 : ℝ) * (h / alpha) + (1 / 2 : ℝ) * (h / alpha) ^ 3)
-      else 0 := rfl
+      else 0 := by rfl
 
 @[grind =]
 lemma sphTraceCov_apply (sigmaSq alpha h : ℝ) :
     sphTraceCov sigmaSq alpha h =
-      if h ≤ alpha then
+      if 0 ≤ h ∧ h ≤ alpha then
         sigmaSq * (1 - (3 / 2 : ℝ) * (h / alpha) + (1 / 2 : ℝ) * (h / alpha) ^ 3)
-      else 0 := rfl
+      else 0 := by rfl
 
 private lemma sphPoly_eq_factor (u : ℝ) :
     1 - (3 / 2 : ℝ) * u + (1 / 2 : ℝ) * u ^ 3 = (1 / 2 : ℝ) * (1 - u) ^ 2 * (2 + u) := by
@@ -214,15 +219,24 @@ private lemma sphPoly_sub_sphPoly (u₁ u₂ : ℝ) :
 theorem sphTraceCov_zero {sigmaSq alpha : ℝ} (hα : 0 ≤ alpha) :
     sphTraceCov sigmaSq alpha 0 = sigmaSq := by
   rw [sphTraceCov_apply]
-  split_ifs
-  simp
+  split_ifs with h
+  · simp
+  · exact absurd ⟨le_rfl, hα⟩ h
+
+/-- For negative arguments `h < 0`, the spherical trace-covariogram vanishes identically. -/
+theorem sphTraceCov_of_lt {sigmaSq alpha h : ℝ} (hlt : h < 0) :
+    sphTraceCov sigmaSq alpha h = 0 := by
+  rw [sphTraceCov_apply]
+  split_ifs with hcond
+  · exact absurd hcond.1 (not_le.mpr hlt)
+  · rfl
 
 /-- Beyond the range `alpha`, the spherical trace-covariogram vanishes identically. -/
 theorem sphTraceCov_of_gt {sigmaSq alpha h : ℝ} (hgt : alpha < h) :
     sphTraceCov sigmaSq alpha h = 0 := by
   rw [sphTraceCov_apply]
-  split_ifs
-  · exact absurd ‹_› (not_le.mpr hgt)
+  split_ifs with hcond
+  · exact absurd hcond.2 (not_le.mpr hgt)
   · rfl
 
 /-- At the range threshold `h = alpha` (with `alpha ≠ 0`), the spherical trace-covariogram
@@ -235,21 +249,23 @@ theorem sphTraceCov_self {sigmaSq alpha : ℝ} (hα : alpha ≠ 0) :
     ring
   · rfl
 
-/-- Factored algebraic form of the spherical trace-covariogram on `h ≤ alpha`. -/
-theorem sphTraceCov_eq_factor_of_le {sigmaSq alpha h : ℝ} (hle : h ≤ alpha) :
+/-- Factored algebraic form of the spherical trace-covariogram on `0 ≤ h ≤ alpha`. -/
+theorem sphTraceCov_eq_factor_of_le {sigmaSq alpha h : ℝ} (hh : 0 ≤ h) (hle : h ≤ alpha) :
     sphTraceCov sigmaSq alpha h =
       sigmaSq * ((1 / 2 : ℝ) * (1 - h / alpha) ^ 2 * (2 + h / alpha)) := by
   rw [sphTraceCov_apply]
-  split_ifs
-  rw [sphPoly_eq_factor]
+  split_ifs with hcond
+  · rw [sphPoly_eq_factor]
+  · exact absurd ⟨hh, hle⟩ hcond
 
 /-- Mid-range benchmark evaluation of the spherical trace-covariogram at `h = alpha / 2` for
 `0 < alpha`. -/
 theorem sphTraceCov_half_range {sigmaSq alpha : ℝ} (hα : 0 < alpha) :
     sphTraceCov sigmaSq alpha (alpha / 2) = (5 / 16 : ℝ) * sigmaSq := by
+  have hh : 0 ≤ alpha / 2 := by positivity
   have hle : alpha / 2 ≤ alpha := by linarith
   have hdiv : (alpha / 2) / alpha = (1 / 2 : ℝ) := by field_simp
-  rw [sphTraceCov_eq_factor_of_le hle, hdiv]
+  rw [sphTraceCov_eq_factor_of_le hh hle, hdiv]
   ring
 
 /-- Nonnegativity of the spherical trace-covariogram on `[0, ∞)` when `0 ≤ sigmaSq` and
@@ -257,7 +273,7 @@ theorem sphTraceCov_half_range {sigmaSq alpha : ℝ} (hα : 0 < alpha) :
 theorem sphTraceCov_nonneg {sigmaSq alpha h : ℝ} (hσ : 0 ≤ sigmaSq) (hα : 0 < alpha)
     (hh : 0 ≤ h) : 0 ≤ sphTraceCov sigmaSq alpha h := by
   by_cases hle : h ≤ alpha
-  · rw [sphTraceCov_eq_factor_of_le hle]
+  · rw [sphTraceCov_eq_factor_of_le hh hle]
     have hu : 0 ≤ h / alpha := div_nonneg hh hα.le
     have h2u : 0 ≤ 2 + h / alpha := by linarith
     exact mul_nonneg hσ (mul_nonneg (mul_nonneg (by positivity) (sq_nonneg _)) h2u)
@@ -269,18 +285,19 @@ theorem sphTraceCov_le {sigmaSq alpha h : ℝ} (hσ : 0 ≤ sigmaSq) (hα : 0 < 
     (hh : 0 ≤ h) : sphTraceCov sigmaSq alpha h ≤ sigmaSq := by
   by_cases hle : h ≤ alpha
   · rw [sphTraceCov_apply]
-    split_ifs
-    rw [← sub_nonneg]
-    have hdiff :
-        sigmaSq -
-            sigmaSq * (1 - (3 / 2 : ℝ) * (h / alpha) + (1 / 2 : ℝ) * (h / alpha) ^ 3) =
-          sigmaSq * ((1 / 2 : ℝ) * (h / alpha) * (3 - (h / alpha) ^ 2)) := by
-      rw [← mul_one_sub, one_sub_sphPoly_eq_factor]
-    rw [hdiff]
-    have hu0 : 0 ≤ h / alpha := div_nonneg hh hα.le
-    have hu1 : h / alpha ≤ 1 := (div_le_one hα).mpr hle
-    have h3u : 0 ≤ 3 - (h / alpha) ^ 2 := by nlinarith
-    exact mul_nonneg hσ (mul_nonneg (mul_nonneg (by positivity) hu0) h3u)
+    split_ifs with hcond
+    · rw [← sub_nonneg]
+      have hdiff :
+          sigmaSq -
+              sigmaSq * (1 - (3 / 2 : ℝ) * (h / alpha) + (1 / 2 : ℝ) * (h / alpha) ^ 3) =
+            sigmaSq * ((1 / 2 : ℝ) * (h / alpha) * (3 - (h / alpha) ^ 2)) := by
+        rw [← mul_one_sub, one_sub_sphPoly_eq_factor]
+      rw [hdiff]
+      have hu0 : 0 ≤ h / alpha := div_nonneg hh hα.le
+      have hu1 : h / alpha ≤ 1 := (div_le_one hα).mpr hle
+      have h3u : 0 ≤ 3 - (h / alpha) ^ 2 := by nlinarith
+      exact mul_nonneg hσ (mul_nonneg (mul_nonneg (by positivity) hu0) h3u)
+    · exact absurd ⟨hh, hle⟩ hcond
   · rw [sphTraceCov_of_gt (not_le.mp hle)]
     exact hσ
 
@@ -288,33 +305,33 @@ theorem sphTraceCov_le {sigmaSq alpha h : ℝ} (hσ : 0 ≤ sigmaSq) (hα : 0 < 
 `0 < alpha`. -/
 theorem sphTraceCov_antitoneOn {sigmaSq alpha : ℝ} (hσ : 0 ≤ sigmaSq) (hα : 0 < alpha) :
     AntitoneOn (sphTraceCov sigmaSq alpha) (Set.Ici 0) := by
-  intro h₁ hh₁ h₂ _ hle
+  intro h₁ hh₁ h₂ hh₂ hle
   by_cases h2α : h₂ ≤ alpha
   · have h1α : h₁ ≤ alpha := le_trans hle h2α
     rw [sphTraceCov_apply, sphTraceCov_apply]
-    split_ifs
-    rw [← sub_nonneg, ← mul_sub, sphPoly_sub_sphPoly]
-    have hu10 : 0 ≤ h₁ / alpha := div_nonneg hh₁ hα.le
-    have hu11 : h₁ / alpha ≤ 1 := (div_le_one hα).mpr h1α
-    have hu21 : h₂ / alpha ≤ 1 := (div_le_one hα).mpr h2α
-    have hudiff : 0 ≤ h₂ / alpha - h₁ / alpha :=
-      sub_nonneg.mpr (div_le_div_of_nonneg_right hle hα.le)
-    have hquad :
-        0 ≤ (1 - (h₁ / alpha) ^ 2) + (1 - (h₁ / alpha) * (h₂ / alpha)) +
-          (1 - (h₂ / alpha) ^ 2) := by
-      nlinarith
-    exact mul_nonneg hσ (mul_nonneg (mul_nonneg (by positivity) hudiff) hquad)
+    split_ifs with hcond2 hcond1
+    · rw [← sub_nonneg, ← mul_sub, sphPoly_sub_sphPoly]
+      have hu10 : 0 ≤ h₁ / alpha := div_nonneg hh₁ hα.le
+      have hu11 : h₁ / alpha ≤ 1 := (div_le_one hα).mpr h1α
+      have hu21 : h₂ / alpha ≤ 1 := (div_le_one hα).mpr h2α
+      have hudiff : 0 ≤ h₂ / alpha - h₁ / alpha :=
+        sub_nonneg.mpr (div_le_div_of_nonneg_right hle hα.le)
+      have hquad :
+          0 ≤ (1 - (h₁ / alpha) ^ 2) + (1 - (h₁ / alpha) * (h₂ / alpha)) +
+            (1 - (h₂ / alpha) ^ 2) := by
+        nlinarith
+      exact mul_nonneg hσ (mul_nonneg (mul_nonneg (by positivity) hudiff) hquad)
+    · exact absurd ⟨hh₁, h1α⟩ hcond1
+    · exact absurd ⟨hh₂, h2α⟩ hcond2
+    · exact absurd ⟨hh₂, h2α⟩ hcond2
   · rw [sphTraceCov_of_gt (not_le.mp h2α)]
     exact sphTraceCov_nonneg hσ hα hh₁
 
-/-- Continuity of the spherical trace-covariogram across `ℝ` (including at the range threshold
-`h = alpha`) whenever `alpha ≠ 0`. -/
-theorem sphTraceCov_continuous {sigmaSq alpha : ℝ} (hα : alpha ≠ 0) :
-    Continuous (sphTraceCov sigmaSq alpha) := by
-  change Continuous fun h : ℝ ↦
-    if h ≤ alpha then
-      sigmaSq * (1 - (3 / 2 : ℝ) * (h / alpha) + (1 / 2 : ℝ) * (h / alpha) ^ 3)
-    else 0
+private lemma sphTraceCov_unconstrained_continuous {sigmaSq alpha : ℝ} (hα : alpha ≠ 0) :
+    Continuous (fun h : ℝ ↦
+      if h ≤ alpha then
+        sigmaSq * (1 - (3 / 2 : ℝ) * (h / alpha) + (1 / 2 : ℝ) * (h / alpha) ^ 3)
+      else 0) := by
   refine continuous_if_le continuous_id continuous_const ?_ continuous_const.continuousOn ?_
   · exact (by fun_prop : Continuous fun h : ℝ ↦
       sigmaSq * (1 - (3 / 2 : ℝ) * (h / alpha) + (1 / 2 : ℝ) * (h / alpha) ^ 3)).continuousOn
@@ -323,16 +340,47 @@ theorem sphTraceCov_continuous {sigmaSq alpha : ℝ} (hα : alpha ≠ 0) :
     rw [div_self hα]
     ring
 
+/-- Continuity of the spherical trace-covariogram on `[0, ∞)` when `0 < alpha`. -/
+theorem sphTraceCov_continuousOn {sigmaSq alpha : ℝ} (hα : 0 < alpha) :
+    ContinuousOn (sphTraceCov sigmaSq alpha) (Set.Ici 0) := by
+  have hcont :
+      ContinuousOn
+        (fun h : ℝ ↦
+          if h ≤ alpha then
+            sigmaSq * (1 - (3 / 2 : ℝ) * (h / alpha) + (1 / 2 : ℝ) * (h / alpha) ^ 3)
+          else 0)
+        (Set.Ici 0) :=
+    (sphTraceCov_unconstrained_continuous hα.ne').continuousOn
+  refine hcont.congr fun h hh ↦ ?_
+  rw [sphTraceCov_apply]
+  dsimp only
+  split_ifs with h1 h2 h2
+  · rfl
+  · exact absurd h1.2 h2
+  · exact absurd ⟨hh, h2⟩ h1
+  · rfl
+
+/-- Continuity of the spherical trace-covariogram on the lag-distance domain `[0, ∞)` (including at
+the range threshold `h = alpha`) whenever `alpha ≠ 0`. -/
+theorem sphTraceCov_continuous {sigmaSq alpha : ℝ} (hα : alpha ≠ 0) :
+    Continuous (fun h : Set.Ici (0 : ℝ) ↦ sphTraceCov sigmaSq alpha h) := by
+  rcases lt_or_gt_of_ne hα with hneg | hpos
+  · have hzero : (fun h : Set.Ici (0 : ℝ) ↦ sphTraceCov sigmaSq alpha h) = fun _ ↦ 0 := by
+      ext h
+      exact sphTraceCov_of_gt (lt_of_lt_of_le hneg h.2)
+    rw [hzero]
+    exact continuous_const
+  · exact continuousOn_iff_continuous_domRestrict.mp (sphTraceCov_continuousOn hpos)
+
 /-- Continuity of the spherical trace-covariogram at the range threshold `h = alpha` when
 `alpha ≠ 0`. -/
 theorem sphTraceCov_continuousAt_range {sigmaSq alpha : ℝ} (hα : alpha ≠ 0) :
-    ContinuousAt (sphTraceCov sigmaSq alpha) alpha :=
-  (sphTraceCov_continuous hα).continuousAt
-
-/-- Continuity of the spherical trace-covariogram on `[0, ∞)` when `0 < alpha`. -/
-theorem sphTraceCov_continuousOn {sigmaSq alpha : ℝ} (hα : 0 < alpha) :
-    ContinuousOn (sphTraceCov sigmaSq alpha) (Set.Ici 0) :=
-  (sphTraceCov_continuous hα.ne').continuousOn
+    ContinuousAt (sphTraceCov sigmaSq alpha) alpha := by
+  rcases lt_or_gt_of_ne hα with hneg | hpos
+  · refine (continuousAt_const (y := (0 : ℝ))).congr ?_
+    filter_upwards [Iio_mem_nhds hneg] with h hh
+    exact (sphTraceCov_of_lt hh).symm
+  · exact (sphTraceCov_continuousOn hpos).continuousAt (Ici_mem_nhds hpos)
 
 /-- Spherical trace-variogram $\gamma_{\mathrm{tr}}(h) = \sigma_{\mathrm{tr}}(0) -
 \sigma_{\mathrm{tr}}(h)$. -/
@@ -340,11 +388,11 @@ noncomputable def sphTraceVariogram (sigmaSq alpha h : ℝ) : ℝ :=
   sigmaSq - sphTraceCov sigmaSq alpha h
 
 lemma sphTraceVariogram_def (sigmaSq alpha h : ℝ) :
-    sphTraceVariogram sigmaSq alpha h = sigmaSq - sphTraceCov sigmaSq alpha h := rfl
+    sphTraceVariogram sigmaSq alpha h = sigmaSq - sphTraceCov sigmaSq alpha h := by rfl
 
 @[grind =]
 lemma sphTraceVariogram_apply (sigmaSq alpha h : ℝ) :
-    sphTraceVariogram sigmaSq alpha h = sigmaSq - sphTraceCov sigmaSq alpha h := rfl
+    sphTraceVariogram sigmaSq alpha h = sigmaSq - sphTraceCov sigmaSq alpha h := by rfl
 
 /-- At lag zero, the spherical trace-variogram vanishes whenever `0 ≤ alpha`. -/
 @[simp]
@@ -359,13 +407,19 @@ theorem sphTraceVariogram_eq_cov_zero_sub {sigmaSq alpha : ℝ} (hα : 0 ≤ alp
       sphTraceCov sigmaSq alpha 0 - sphTraceCov sigmaSq alpha h := by
   rw [sphTraceVariogram_apply, sphTraceCov_zero hα]
 
-/-- Factored algebraic form of the spherical trace-variogram on `h ≤ alpha`. -/
-theorem sphTraceVariogram_eq_factor_of_le {sigmaSq alpha h : ℝ} (hle : h ≤ alpha) :
+/-- Factored algebraic form of the spherical trace-variogram on `0 ≤ h ≤ alpha`. -/
+theorem sphTraceVariogram_eq_factor_of_le {sigmaSq alpha h : ℝ} (hh : 0 ≤ h) (hle : h ≤ alpha) :
     sphTraceVariogram sigmaSq alpha h =
       sigmaSq * ((1 / 2 : ℝ) * (h / alpha) * (3 - (h / alpha) ^ 2)) := by
   rw [sphTraceVariogram_apply, sphTraceCov_apply]
-  split_ifs
-  rw [← mul_one_sub, one_sub_sphPoly_eq_factor]
+  split_ifs with hcond
+  · rw [← mul_one_sub, one_sub_sphPoly_eq_factor]
+  · exact absurd ⟨hh, hle⟩ hcond
+
+/-- For negative arguments `h < 0`, the spherical trace-variogram equals the sill `sigmaSq`. -/
+theorem sphTraceVariogram_of_lt {sigmaSq alpha h : ℝ} (hlt : h < 0) :
+    sphTraceVariogram sigmaSq alpha h = sigmaSq := by
+  rw [sphTraceVariogram_apply, sphTraceCov_of_lt hlt, sub_zero]
 
 /-- Beyond the range `alpha`, the spherical trace-variogram equals the sill `sigmaSq`. -/
 theorem sphTraceVariogram_of_gt {sigmaSq alpha h : ℝ} (hgt : alpha < h) :
@@ -397,20 +451,21 @@ theorem sphTraceVariogram_monotoneOn {sigmaSq alpha : ℝ} (hσ : 0 ≤ sigmaSq)
   intro h₁ hh₁ h₂ hh₂ hle
   exact sub_le_sub_left ((sphTraceCov_antitoneOn hσ hα) hh₁ hh₂ hle) sigmaSq
 
-/-- Continuity of the spherical trace-variogram across `ℝ` whenever `alpha ≠ 0`. -/
+/-- Continuity of the spherical trace-variogram on the lag-distance domain `[0, ∞)` whenever
+`alpha ≠ 0`. -/
 theorem sphTraceVariogram_continuous {sigmaSq alpha : ℝ} (hα : alpha ≠ 0) :
-    Continuous (sphTraceVariogram sigmaSq alpha) :=
+    Continuous (fun h : Set.Ici (0 : ℝ) ↦ sphTraceVariogram sigmaSq alpha h) :=
   continuous_const.sub (sphTraceCov_continuous hα)
 
 /-- Continuity of the spherical trace-variogram at `h = alpha` when `alpha ≠ 0`. -/
 theorem sphTraceVariogram_continuousAt_range {sigmaSq alpha : ℝ} (hα : alpha ≠ 0) :
     ContinuousAt (sphTraceVariogram sigmaSq alpha) alpha :=
-  (sphTraceVariogram_continuous hα).continuousAt
+  continuousAt_const.sub (sphTraceCov_continuousAt_range hα)
 
 /-- Continuity of the spherical trace-variogram on `[0, ∞)` when `0 < alpha`. -/
 theorem sphTraceVariogram_continuousOn {sigmaSq alpha : ℝ} (hα : 0 < alpha) :
     ContinuousOn (sphTraceVariogram sigmaSq alpha) (Set.Ici 0) :=
-  (sphTraceVariogram_continuous hα.ne').continuousOn
+  continuousOn_const.sub (sphTraceCov_continuousOn hα)
 
 /-- Gaussian trace-covariogram $\sigma_{\mathrm{tr}}(h) = \sigma^2 \exp(-h^2/\alpha^2)$ with sill
 `sigmaSq`, range parameter `alpha`, and lag distance `h`. -/
@@ -418,11 +473,11 @@ noncomputable def gaussTraceCov (sigmaSq alpha h : ℝ) : ℝ :=
   sigmaSq * Real.exp (-(h ^ 2) / (alpha ^ 2))
 
 lemma gaussTraceCov_def (sigmaSq alpha h : ℝ) :
-    gaussTraceCov sigmaSq alpha h = sigmaSq * Real.exp (-(h ^ 2) / (alpha ^ 2)) := rfl
+    gaussTraceCov sigmaSq alpha h = sigmaSq * Real.exp (-(h ^ 2) / (alpha ^ 2)) := by rfl
 
 @[grind =]
 lemma gaussTraceCov_apply (sigmaSq alpha h : ℝ) :
-    gaussTraceCov sigmaSq alpha h = sigmaSq * Real.exp (-(h ^ 2) / (alpha ^ 2)) := rfl
+    gaussTraceCov sigmaSq alpha h = sigmaSq * Real.exp (-(h ^ 2) / (alpha ^ 2)) := by rfl
 
 /-- At lag zero, the Gaussian trace-covariogram equals the sill `sigmaSq`. -/
 @[simp]
@@ -470,11 +525,11 @@ noncomputable def gaussTraceVariogram (sigmaSq alpha h : ℝ) : ℝ :=
   sigmaSq - gaussTraceCov sigmaSq alpha h
 
 lemma gaussTraceVariogram_def (sigmaSq alpha h : ℝ) :
-    gaussTraceVariogram sigmaSq alpha h = sigmaSq - gaussTraceCov sigmaSq alpha h := rfl
+    gaussTraceVariogram sigmaSq alpha h = sigmaSq - gaussTraceCov sigmaSq alpha h := by rfl
 
 @[grind =]
 lemma gaussTraceVariogram_apply (sigmaSq alpha h : ℝ) :
-    gaussTraceVariogram sigmaSq alpha h = sigmaSq - gaussTraceCov sigmaSq alpha h := rfl
+    gaussTraceVariogram sigmaSq alpha h = sigmaSq - gaussTraceCov sigmaSq alpha h := by rfl
 
 /-- At lag zero, the Gaussian trace-variogram vanishes. -/
 @[simp]
@@ -529,15 +584,15 @@ noncomputable def sinusoidalProjection (radius lat lon : ℝ) : EuclideanSpace �
 
 lemma sinusoidalProjection_def (radius lat lon : ℝ) :
     sinusoidalProjection radius lat lon =
-      WithLp.toLp 2 ![radius * lon * Real.cos lat, radius * lat] := rfl
+      WithLp.toLp 2 ![radius * lon * Real.cos lat, radius * lat] := by rfl
 
 @[grind =]
 lemma sinusoidalProjection_apply_zero (radius lat lon : ℝ) :
-    sinusoidalProjection radius lat lon 0 = radius * lon * Real.cos lat := rfl
+    sinusoidalProjection radius lat lon 0 = radius * lon * Real.cos lat := by rfl
 
 @[grind =]
 lemma sinusoidalProjection_apply_one (radius lat lon : ℝ) :
-    sinusoidalProjection radius lat lon 1 = radius * lat := rfl
+    sinusoidalProjection radius lat lon 1 = radius * lat := by rfl
 
 /-- Along the equator `lat = 0`, the sinusoidal projection maps `(0, lon)` to
 `(radius * lon, 0)`. -/
@@ -595,12 +650,12 @@ noncomputable def variogramLeastSquaresLoss {q : ℕ} (lags gammaHat : Fin q →
 
 lemma variogramLeastSquaresLoss_def {q : ℕ} (lags gammaHat : Fin q → ℝ) (gammaModel : ℝ → ℝ) :
     variogramLeastSquaresLoss lags gammaHat gammaModel =
-      ∑ k : Fin q, (gammaHat k - gammaModel (lags k)) ^ 2 := rfl
+      ∑ k : Fin q, (gammaHat k - gammaModel (lags k)) ^ 2 := by rfl
 
 @[grind =]
 lemma variogramLeastSquaresLoss_apply {q : ℕ} (lags gammaHat : Fin q → ℝ) (gammaModel : ℝ → ℝ) :
     variogramLeastSquaresLoss lags gammaHat gammaModel =
-      ∑ k : Fin q, (gammaHat k - gammaModel (lags k)) ^ 2 := rfl
+      ∑ k : Fin q, (gammaHat k - gammaModel (lags k)) ^ 2 := by rfl
 
 /-- Nonnegativity of the least-squares variogram fitting objective. -/
 theorem variogramLeastSquaresLoss_nonneg {q : ℕ} (lags gammaHat : Fin q → ℝ)

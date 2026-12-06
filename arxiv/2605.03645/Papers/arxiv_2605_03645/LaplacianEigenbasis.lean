@@ -46,10 +46,10 @@ the simultaneous eigenbasis characterization of threshold graphs from Borg, Scir
   `antiregular_bcsLaplacianEigenvalue_formula`,
   `injective_bcsLaplacianEigenvalue_antiregularBCS`,
   `laplacianSpectrumMultiset_antiregularGraph`
-* Section 3, Theorem 3.2 and Definition 3.3 (`\label{MatrixStBas}`, lines 358–390):
+* Section 3, Theorem 3.2, Eq. (1), and Definition 3.3 (lines 358–390):
   `standardLaplacianEigvecInt`, `standardLaplacianEigvec`, `standardLaplacianBasisMatrix`,
   `standardLaplacianBasis`, `unique_primitive_integer_eigenbasis_antiregular`
-* Section 3, Theorem 3.4 (`\label{eigenbasis}`, lines 398–591):
+* Section 3, Theorem 3.4 (lines 398–591):
   `bcsLaplacianEigenvalue`, `mulVec_standardLaplacianEigvec_thresholdSeqGraph`,
   `isThresholdGraph_iff_exists_standardLaplacianEigenbasis`
 
@@ -58,7 +58,7 @@ the simultaneous eigenbasis characterization of threshold graphs from Borg, Scir
 * None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -73,6 +73,7 @@ section StandardEigenbasis
 /-- The `j`-th column vector (`0 ≤ j < n`) of the standard orthogonal Laplacian eigenbasis
 matrix `B_n` over `ℤ`: column `0` is the all-ones vector, and column `j` (`0 < j`) has `-1` in
 rows `< j`, `j` in row `j`, and `0` in rows `> j`. -/
+@[expose, nolint defsWithUnderscore]
 def standardLaplacianEigvecInt (n : ℕ) (j : Fin n) : Fin n → ℤ := fun i ↦
   if j.val = 0 then 1
   else if i.val < j.val then -1
@@ -80,11 +81,13 @@ def standardLaplacianEigvecInt (n : ℕ) (j : Fin n) : Fin n → ℤ := fun i �
   else 0
 
 /-- Real-valued `j`-th column vector of the standard orthogonal Laplacian eigenbasis `B_n`. -/
+@[expose, nolint defsWithUnderscore]
 def standardLaplacianEigvec (n : ℕ) (j : Fin n) : Fin n → ℝ := fun i ↦
   (standardLaplacianEigvecInt n j i : ℝ)
 
 /-- The `n × n` matrix `B_n` whose columns are the standard orthogonal Laplacian basis vectors
 `standardLaplacianEigvec n j`. -/
+@[expose, nolint defsWithUnderscore]
 def standardLaplacianBasisMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   fun i j ↦ standardLaplacianEigvec n j i
 
@@ -240,6 +243,7 @@ theorem linearIndependent_standardLaplacianEigvec (n : ℕ) :
     (dotProduct_standardLaplacianEigvec_self_pos n k).ne'
 
 /-- The standard orthogonal Laplacian eigenbasis `B_n` as a `Module.Basis (Fin n) ℝ (Fin n → ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def standardLaplacianBasis (n : ℕ) : Module.Basis (Fin n) ℝ (Fin n → ℝ) :=
   Module.Basis.mk (linearIndependent_standardLaplacianEigvec n)
     (LinearIndependent.span_eq_top_of_card_eq_finrank'
@@ -290,6 +294,7 @@ section CreationAndAntiregularSpectrum
 /-- The `j`-th eigenvalue (`0 ≤ j < n`) of `(SimpleGraph.thresholdSeqGraph b).lapMatrix ℝ`
 associated with `standardLaplacianEigvec n j`: `0` when `j = 0`, and
 `degree j + (if b j then 1 else 0)` when `0 < j`. -/
+@[expose, nolint defsWithUnderscore]
 def bcsLaplacianEigenvalue {n : ℕ} (b : Fin n → Bool) (j : Fin n) : ℕ :=
   if j.val = 0 then 0 else (SimpleGraph.thresholdSeqGraph b).degree j + if b j then 1 else 0
 

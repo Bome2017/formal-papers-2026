@@ -14,7 +14,7 @@ public import Papers.arxiv_2605_12216.Defs
 /-!
 # Properties of the Hamming Angle
 
-This module formalizes Section 4 (`\label{sec:properties}`) of Kamil Otal, *"Angle Between Two
+This module formalizes Section 4 of Kamil Otal, *"Angle Between Two
 Vectors over Finite Fields and an Application to Projective Unique Decoding"*
 (`arXiv:2605.12216v1`).
 
@@ -70,28 +70,25 @@ Vectors over Finite Fields and an Application to Projective Unique Decoding"*
 
 ## Source correspondence
 
-* Section 4.1 & Proposition 4.1 (`\label{ssec:projective}`, `\label{prop:projective-metric}`,
-  `Angle.tex`, lines 268–293): `projectiveHammingAngle`, `projectiveHammingAngle_mk`,
-  `projectiveHammingAngle_eq_zero_iff`, `projectiveHammingAngle_comm`,
-  `projectiveHammingAngle_triangle`, `projectiveHammingAngle_metric_properties`,
-  `projectiveHammingAngle_int_metric_properties`, `projectiveHammingMetricSpace`.
-* Section 4.2 & Proposition 4.3 (`\label{ssec:computation}`, `\label{prop:fast-compute}`,
-  `Angle.tex`, lines 295–326): `jointZeroCount`, `leftNonzeroCount`, `rightNonzeroCount`,
-  `ratioMatchCount`, `ratioMatchCount_eq_card_div`,
+* Section 4.1 & Proposition 4.1 (`Angle.tex`, lines 268–293): `projectiveHammingAngle`,
+  `projectiveHammingAngle_mk`, `projectiveHammingAngle_eq_zero_iff`,
+  `projectiveHammingAngle_comm`, `projectiveHammingAngle_triangle`,
+  `projectiveHammingAngle_metric_properties`, `projectiveHammingAngle_int_metric_properties`,
+  `projectiveHammingMetricSpace`.
+* Section 4.2 & Proposition 4.3 (`Angle.tex`, lines 295–326): `jointZeroCount`,
+  `leftNonzeroCount`, `rightNonzeroCount`, `ratioMatchCount`, `ratioMatchCount_eq_card_div`,
   `jointZeroCount_add_left_add_right_add_sum_ratioMatchCount`,
   `hammingAgreement_units_smul_eq`, `hammingDist_units_smul_eq_card_sub`,
   `hammingAngle_eq_card_sub_jointZeroCount_sub_sup'`, `singlePassRatioScan`,
   `singlePassRatioScan_divs_le`, `fastHammingAngle`, `fastHammingAngle_eq_hammingAngle`.
-* Section 4.3 & Proposition 4.4 (`\label{ssec:examples}`, `\label{prop:max-angle}`, `Angle.tex`,
-  lines 328–346): `hammingAngle_eq_card_iff`, `hammingAngle_le_card_sub_one_iff`,
-  `hammingAngle_le_card_sub_one_or_eq_card`.
+* Section 4.3 & Proposition 4.4 (`Angle.tex`, lines 328–346): `hammingAngle_eq_card_iff`,
+  `hammingAngle_le_card_sub_one_iff`, `hammingAngle_le_card_sub_one_or_eq_card`.
 * Example 4.5 (`Angle.tex`, lines 348–353): `hammingAngle_eq_hammingDist_of_subsingleton_units`,
   `hammingAngle_zmod_two`.
-* Example 4.6 (`\label{ex:f3}`, `Angle.tex`, lines 355–365): `exampleF3U`, `exampleF3V`,
+* Example 4.6 (`Angle.tex`, lines 355–365): `exampleF3U`, `exampleF3V`,
   `hammingDist_exampleF3_one`, `hammingDist_exampleF3_two`, `hammingAngle_exampleF3`,
   `dotProduct_exampleF3`, `hammingAngle_exampleF3_lt_card`.
-* Section 4.4 (`\label{ssec:differences}`, `Angle.tex`, lines 367–391):
-  `dotProduct_eq_zero_of_hammingAngle_eq_card`,
+* Section 4.4 (`Angle.tex`, lines 367–391): `dotProduct_eq_zero_of_hammingAngle_eq_card`,
   `exists_dotProduct_eq_zero_and_hammingAngle_lt_card`,
   `hammingAngle_eq_card_sub_jointZeroCount_of_disjoint`,
   `hammingAngle_eq_add_hammingNorm_of_disjoint`,
@@ -103,7 +100,7 @@ public section
 
 namespace Papers.arxiv_2605_12216
 
-/-! ### Subsection 4.1: Projective-space interpretation (`\label{ssec:projective}`) -/
+/-! ### Subsection 4.1: Projective-space interpretation -/
 
 section ProjectiveSpace
 
@@ -112,6 +109,7 @@ variable {ι F : Type*} [Field F] [Fintype ι] [DecidableEq F]
 /-- The **projective Hamming angle**
 $\overline{\mathrm{angle}_H}([u], [v]) := \mathrm{angle}_H(u, v)$ on the projectivization
 $\mathbb{P}(F^\iota)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def projectiveHammingAngle (p q : Projectivization F (ι → F)) : ℕ :=
   hammingAngle p.rep q.rep
 
@@ -191,7 +189,7 @@ theorem projectiveHammingAngle_int_metric_properties (p q r : Projectivization F
 
 /-- Mathlib `MetricSpace` structure on $\mathbb{P}(F^\iota)$ with distance
 $\mathrm{dist}(p, q) = (\overline{\mathrm{angle}_H}(p, q) : \mathbb{R})$. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def projectiveHammingMetricSpace :
     MetricSpace (Projectivization F (ι → F)) where
   dist p q := (projectiveHammingAngle p q : ℝ)
@@ -209,7 +207,7 @@ theorem projectiveHammingMetricSpace_dist_eq (p q : Projectivization F (ι → F
 
 end ProjectiveSpace
 
-/-! ### Subsection 4.2: Efficient computation of $\mathrm{angle}_H$ (`\label{ssec:computation}`) -/
+/-! ### Subsection 4.2: Efficient computation of $\mathrm{angle}_H$ -/
 
 section EfficientComputation
 
@@ -217,6 +215,7 @@ variable {ι F : Type*} [Field F] [Fintype ι] [DecidableEq F]
 
 /-- The joint-zero coordinate counter
 $N_0(u, v) := |\{i \in \iota : u_i = 0 \text{ and } v_i = 0\}|$. -/
+@[nolint defsWithUnderscore]
 def jointZeroCount (u v : ι → F) : ℕ :=
   (Finset.univ.filter fun i ↦ u i = 0 ∧ v i = 0).card
 
@@ -227,6 +226,7 @@ theorem jointZeroCount_def (u v : ι → F) :
 
 /-- The left-nonzero / right-zero coordinate counter
 $N_1(u, v) := |\{i \in \iota : u_i \neq 0 \text{ and } v_i = 0\}|$. -/
+@[nolint defsWithUnderscore]
 def leftNonzeroCount (u v : ι → F) : ℕ :=
   (Finset.univ.filter fun i ↦ u i ≠ 0 ∧ v i = 0).card
 
@@ -237,6 +237,7 @@ theorem leftNonzeroCount_def (u v : ι → F) :
 
 /-- The left-zero / right-nonzero coordinate counter
 $N_2(u, v) := |\{i \in \iota : u_i = 0 \text{ and } v_i \neq 0\}|$. -/
+@[nolint defsWithUnderscore]
 def rightNonzeroCount (u v : ι → F) : ℕ :=
   (Finset.univ.filter fun i ↦ u i = 0 ∧ v i ≠ 0).card
 
@@ -247,6 +248,7 @@ theorem rightNonzeroCount_def (u v : ι → F) :
 
 /-- The ratio-match coordinate counter
 $A_c(u, v) := |\{i \in \iota : u_i \neq 0,\; v_i \neq 0,\; u_i = c v_i\}|$ for $c \in F^\times$. -/
+@[nolint defsWithUnderscore]
 def ratioMatchCount (u v : ι → F) (c : Fˣ) : ℕ :=
   (Finset.univ.filter fun i ↦ u i ≠ 0 ∧ v i ≠ 0 ∧ u i = (c : F) * v i).card
 
@@ -372,6 +374,7 @@ variable {F : Type*} [Field F] [DecidableEq F]
 indexed by $u_i / v_i$, the running maximum ratio multiplicity, and the count of field divisions
 performed. Each pair `(a, b)` is visited once with at most one field division and one counter
 update, independent of $|F|$. -/
+@[nolint defsWithUnderscore]
 def singlePassRatioScan : List (F × F) → ℕ × (F → ℕ) × ℕ × ℕ
   | [] => (0, fun _ ↦ 0, 0, 0)
   | (a, b) :: rest =>
@@ -478,6 +481,7 @@ private lemma singlePassRatioScan_max_eq_zero_or_exists (l : List (F × F)) :
 /-- Computable single-pass $O(n)$ algorithm for the Hamming angle $\mathrm{angle}_H(u, v)$ on
 $F^n$ over any field $F$ with decidable equality: scans the $n$ coordinates once, performing at
 most $n$ field divisions $u_i / v_i$ and counter updates without enumerating $F^\times$. -/
+@[nolint defsWithUnderscore]
 def fastHammingAngle {n : ℕ} (u v : Fin n → F) : ℕ :=
   let res := singlePassRatioScan (List.ofFn fun i : Fin n ↦ (u i, v i))
   n - res.1 - res.2.2.1
@@ -521,8 +525,8 @@ theorem fastHammingAngle_eq_hammingAngle {n : ℕ} (u v : Fin n → F) :
 
 end SinglePassAlgorithm
 
-/-! ### Subsection 4.3 & 4.4: Extremal values, small examples, and differences from Euclidean angle
-(`\label{ssec:examples}`, `\label{ssec:differences}`) -/
+/-! ### Subsection 4.3 & 4.4: Extremal values, small examples, and differences from Euclidean
+angle -/
 
 section ExtremalAndDifferences
 
@@ -679,6 +683,7 @@ end ExtremalAndDifferences
 /-! ### Concrete computations and counterexamples in $\mathbb{F}_3^3$ -/
 
 /-- The first vector $u = (1, 2, 0) \in \mathbb{F}_3^3$. -/
+@[nolint defsWithUnderscore]
 def exampleF3U : Fin 3 → ZMod 3 := ![1, 2, 0]
 
 /-- Unfolding lemma for `exampleF3U`. -/
@@ -686,6 +691,7 @@ theorem exampleF3U_def : exampleF3U = ![1, 2, 0] := by
   rfl
 
 /-- The second vector $v = (1, 1, 2) \in \mathbb{F}_3^3$. -/
+@[nolint defsWithUnderscore]
 def exampleF3V : Fin 3 → ZMod 3 := ![1, 1, 2]
 
 /-- Unfolding lemma for `exampleF3V`. -/

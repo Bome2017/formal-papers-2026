@@ -52,8 +52,8 @@ computational hypotheses:
 
 ## Source correspondence
 
-Corresponds to the small-cardinality Sidon regimes (`#A ≤ 32` and `#A ≤ 82`) of Corollary
-`\label{cor:Sidon}`, Lemma `\label{lem:WT triples}`, and Claim `\label{claim:smallk0}` in
+Corresponds to the small-cardinality Sidon regimes (`#A ≤ 32` and `#A ≤ 82`) of Corollary 1,
+Lemma 1, and Claim 5 in
 `main.tex` (`arXiv:2610.36207`).
 
 ## Formalization Notes

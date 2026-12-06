@@ -27,40 +27,40 @@ Masanori Nakazato, *Affine Angles via Area Cross Ratio and Isoptic Hyperbolas*
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.22218».Plane`: the real affine coordinate plane `Fin 2 → ℝ`.
-* `Papers.«arxiv-2603.22218».mkPt`: point constructor `![x, y] : Plane`.
-* `Papers.«arxiv-2603.22218».signedArea`: signed triangle area
+* `Papers.arxiv_2603_22218.Plane`: the real affine coordinate plane `Fin 2 → ℝ`.
+* `Papers.arxiv_2603_22218.mkPt`: point constructor `![x, y] : Plane`.
+* `Papers.arxiv_2603_22218.signedArea`: signed triangle area
   `[XYZ] = (1 / 2) * det(Y - X, Z - X)`.
-* `Papers.«arxiv-2603.22218».RefDirections`: ordered pair of linearly independent reference
+* `Papers.arxiv_2603_22218.RefDirections`: ordered pair of linearly independent reference
   directions `(u, v)` on the line at infinity.
-* `Papers.«arxiv-2603.22218».TransversalLine`: auxiliary line `Λ = {X | f (X - O) = 1}`
+* `Papers.arxiv_2603_22218.TransversalLine`: auxiliary line `Λ = {X | f (X - O) = 1}`
   intersecting both reference lines `U = O + ℝ u` and `V = O + ℝ v`.
-* `Papers.«arxiv-2603.22218».sigmaLambda`: the `Λ`-area ratio `σ_Λ(L) = [O P_L P_U] / [O P_L P_V]`.
-* `Papers.«arxiv-2603.22218».areaCrossRatio`: the area cross-ratio `CR_area(L₁, L₂; R₁, R₂)` on
+* `Papers.arxiv_2603_22218.sigmaLambda`: the `Λ`-area ratio `σ_Λ(L) = [O P_L P_U] / [O P_L P_V]`.
+* `Papers.arxiv_2603_22218.areaCrossRatio`: the area cross-ratio `CR_area(L₁, L₂; R₁, R₂)` on
   `OnePoint ℝ` via `OnePoint.projCrossRatio`.
-* `Papers.«arxiv-2603.22218».crossRatioReal`: the finite real cross-ratio formula
+* `Papers.arxiv_2603_22218.crossRatioReal`: the finite real cross-ratio formula
   `((a - c) * (b - d)) / ((a - d) * (b - c))`.
-* `Papers.«arxiv-2603.22218».canonicalSlopeRatio`: the normalized slope ratio
+* `Papers.arxiv_2603_22218.canonicalSlopeRatio`: the normalized slope ratio
   `σ_{u,v}(w) = det(w, u) / det(w, v)`.
-* `Papers.«arxiv-2603.22218».SameComponent`: predicate asserting that two directions lie in the
+* `Papers.arxiv_2603_22218.SameComponent`: predicate asserting that two directions lie in the
   same connected component of `ℙ ℝ (Fin 2 → ℝ) \ {[u], [v]}`.
-* `Papers.«arxiv-2603.22218».affineAngle`: the `(u, v)`-affine angle `φ_{u,v}(O; A, B)`.
+* `Papers.arxiv_2603_22218.affineAngle`: the `(u, v)`-affine angle `φ_{u,v}(O; A, B)`.
 
 ## Source correspondence
 
 Citing `affine-angles-acr.tex` (`arXiv:2603.22218v1`):
 
 * Signed area `[XYZ]` (`affine-angles-acr.tex:242-246`): `signedArea`, `signedArea_def`.
-* Definition (`Λ`-Area Ratio, `affine-angles-acr.tex:249-259`): `TransversalLine`, `sigmaLambda`,
-  `sigmaLambda_def`.
-* Definition (Area Cross Ratio, `affine-angles-acr.tex:322-336`): `crossRatioReal`,
+* Definition 1 (`Λ`-Area Ratio, `affine-angles-acr.tex:249-259`): `TransversalLine`,
+  `sigmaLambda`, `sigmaLambda_def`.
+* Definition 2 (Area Cross Ratio, `affine-angles-acr.tex:322-336`): `crossRatioReal`,
   `areaCrossRatio`, `areaCrossRatio_def`.
-* Definition `\label{def:affine-angle-acr}` (`affine-angles-acr.tex:495-509`):
+* Definition 3 (Affine Angle via the Area Cross Ratio, `affine-angles-acr.tex:495-509`):
   `canonicalSlopeRatio`, `SameComponent`, `affineAngle`, `affineAngle_def`.
 
 ## Formalization notes
 
-None in this module; see `Papers/arxiv-2603.22218/README.md` (`## Formalization Notes`).
+None in this module; see `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -231,12 +231,12 @@ def RefDirections.mapLinear (d : RefDirections) (e : Plane ≃ₗ[ℝ] Plane) : 
 /-- First reference direction of `d.mapLinear e`. -/
 @[simp] theorem RefDirections.mapLinear_u (d : RefDirections) (e : Plane ≃ₗ[ℝ] Plane) :
     (d.mapLinear e).u = e d.u := by
-  delta RefDirections.mapLinear; rfl
+  have _ := d.u; delta RefDirections.mapLinear; rfl
 
 /-- Second reference direction of `d.mapLinear e`. -/
 @[simp] theorem RefDirections.mapLinear_v (d : RefDirections) (e : Plane ≃ₗ[ℝ] Plane) :
     (d.mapLinear e).v = e d.v := by
-  delta RefDirections.mapLinear; rfl
+  have _ := d.v; delta RefDirections.mapLinear; rfl
 
 /-- An auxiliary line `Λ = {X | f (X - O) = 1}` intersecting both reference lines `U = O + ℝ u`
 and `V = O + ℝ v`. -/
@@ -365,7 +365,7 @@ def canonicalSlopeRatio (d : RefDirections) (w : Plane) : ℝ :=
 theorem canonicalSlopeRatio_def (d : RefDirections) (w : Plane) :
     canonicalSlopeRatio d w =
       Projectivization.detFinTwo w d.u / Projectivization.detFinTwo w d.v := by
-  delta canonicalSlopeRatio; rfl
+  have _ := d.u; delta canonicalSlopeRatio; rfl
 
 /-- `canonicalSlopeRatio` is invariant under nonzero scalar multiplication. -/
 @[simp] theorem canonicalSlopeRatio_smul (d : RefDirections) {c : ℝ} (hc : c ≠ 0) (w : Plane) :
@@ -389,7 +389,7 @@ def SameComponent (d : RefDirections) (w₁ w₂ : Plane) : Prop :=
 /-- Defining equivalence for `SameComponent`. -/
 theorem sameComponent_iff (d : RefDirections) (w₁ w₂ : Plane) :
     SameComponent d w₁ w₂ ↔ 0 < canonicalSlopeRatio d w₁ * canonicalSlopeRatio d w₂ := by
-  delta SameComponent; rfl
+  have _ := d.u; delta SameComponent; rfl
 
 /-- Symmetry of `SameComponent`. -/
 theorem SameComponent.symm {d : RefDirections} {w₁ w₂ : Plane} (h : SameComponent d w₁ w₂) :
@@ -436,7 +436,7 @@ def affineAngle (d : RefDirections) (O A B : Plane) : ℝ :=
 theorem affineAngle_def (d : RefDirections) (O A B : Plane) :
     affineAngle d O A B =
       (1 / 2 : ℝ) * Real.log (canonicalSlopeRatio d (A - O) / canonicalSlopeRatio d (B - O)) := by
-  delta affineAngle; rfl
+  have _ := d.u; delta affineAngle; rfl
 
 /-- Concrete non-vacuity check on `RefDirections.std` at `O = (0, 0)`, `A = (1, 1)`,
 `B = (1, 2)`. -/

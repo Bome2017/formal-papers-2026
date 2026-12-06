@@ -67,14 +67,14 @@ Kamrin (2026), proven under standard Lean axioms.
     177–215): `newtonRestitution`, `demNormalForce`, `demEffectiveMass`,
     `demKelvinVoigtDamping`, `demMaxwellDamping`, `demTangentialForce`,
     `demTangentialDamping`.
-  - Section 2.1 (`\label{subsec:gov_eq_cons}`, `eq:mass_momentum_balance`, `eq:kinematic_desc`,
+  - Section 2.1 (`eq:mass_momentum_balance`, `eq:kinematic_desc`,
     `eq:kinematic_additive_decomp`, `eq:stress_decomposition`, `eq:jaumann_rate`,
     `eq:elastic_tangent_matrix`, `eq:viscous_stress`, lines 245–293):
     `velocityGradient_decomp`, `additive_kinematic_decomp`, `totalCauchyStress`, `jaumannRate`,
     `jaumannRate_frame_indifferent`, `elasticStressRate`, `viscousStress`.
   - Section 2.3 (`eq:shear_viscosity_rayleigh`, lines 490–500): `rayleighShearViscosity`,
     `rayleighShearViscosity_ratio_iff`, `shearModulus_lt_bulkModulus_of_poisson`.
-  - Section 2.4 (`\label{subsec:inertia_plasticity}`, `eq:drucker_prager_yield`, `eq:mu_i`,
+  - Section 2.4 (`eq:drucker_prager_yield`, `eq:mu_i`,
     `eq:yield_cond`, `eq:separation_cond`, `eq:pressure_separation_cond`,
     `eq:plastic_flow_rule`, `eq:flow_rule_2`, `tab:constitutive_eqs`, lines 529–604):
     `meanPressure`, `equivDeviatoricStress`, `inertialNumber`, `muOfI`, `IsYieldKKT`,
@@ -675,7 +675,6 @@ def IsYieldKKT (μ p τ γDot : ℝ) : Prop :=
 theorem isYieldKKT_def (μ p τ γDot : ℝ) :
     IsYieldKKT μ p τ γDot = (γDot * (τ - μ * p) = 0 ∧ 0 ≤ γDot ∧ τ ≤ μ * p) := by rfl
 
-@[simp]
 theorem isYieldKKT_iff {μ p τ γDot : ℝ} :
     IsYieldKKT μ p τ γDot ↔ γDot * (τ - μ * p) = 0 ∧ 0 ≤ γDot ∧ τ ≤ μ * p := by rfl
 
@@ -686,7 +685,6 @@ def IsRigidSeparationKKT (ρ ρc p : ℝ) : Prop :=
 theorem isRigidSeparationKKT_def (ρ ρc p : ℝ) :
     IsRigidSeparationKKT ρ ρc p = ((ρ - ρc) * p = 0 ∧ 0 ≤ p ∧ ρ ≤ ρc) := by rfl
 
-@[simp]
 theorem isRigidSeparationKKT_iff {ρ ρc p : ℝ} :
     IsRigidSeparationKKT ρ ρc p ↔ (ρ - ρc) * p = 0 ∧ 0 ≤ p ∧ ρ ≤ ρc := by rfl
 

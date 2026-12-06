@@ -19,37 +19,34 @@ This module formalizes maximal consistent sets of conditional formulas, canonica
 formula selection, and proposition selection models, the Chellas and Weiss completeness theorems
 cited in Section 2.2 of Giuliano Rosella and Yale Weiss, *Post Completeness in Conditional Logic*
 (`arXiv:2607.21320v1`), and unconditional canonical model existence theorems serving as the
-model-level counterparts to Corollaries 4 and 5 (`\label{Corollary:RegularFrames}` and
-`\label{Corollary:NormalFrames}`).
+model-level counterparts to Corollaries 4 and 5 (`main.tex:532–587`).
 
 ## Source correspondence
 
-* Section 2.2 (`main.tex` line 237): Chellas's soundness and completeness theorem for `CR` with
+* Section 2.2 (`main.tex:237`): Chellas's soundness and completeness theorem for `CR` with
   respect to the class `NR` of regular neighborhood frames
   (`logicCR_eq_nbhdClassLogic_regularNeighborhoodClass`), proved via the canonical regular
   neighborhood frame and model (`canonicalRegNbhdFrame`, `canonicalRegNbhdModel`).
-* Section 2.2 (`main.tex` line 258): Weiss's soundness and completeness theorem for `Ck` with
+* Section 2.2 (`main.tex:258`): Weiss's soundness and completeness theorem for `Ck` with
   respect to the class of formula selection frames
   (`logicCk_eq_formulaClassLogic_formulaSelectionClass`), proved via the canonical formula
   selection frame and model (`canonicalFormulaFrame`, `canonicalFormulaModel`).
-* Section 2.2 (`main.tex` line 257): Chellas's soundness and completeness theorem for `CK` with
+* Section 2.2 (`main.tex:257`): Chellas's soundness and completeness theorem for `CK` with
   respect to the class `PS` of proposition selection frames
   (`logicCK_eq_propClassLogic_propSelectionClass`), proved via the canonical proposition
   selection frame and model (`canonicalPropFrame`, `canonicalPropModel`).
-* Section 3.2 (`\label{Corollary:RegularFrames}` and `\label{Corollary:NormalFrames}`, `main.tex`
-  lines 532–587): unconditional canonical model-level repairs
+* Section 3.2 (Corollaries 4 and 5, `main.tex:532–587`): unconditional canonical model-level repairs
   `exists_regular_neighborhoodModel_exact` and `exists_propSelectionModel_exact`, establishing
   that every consistent regular (respectively, normal) conditional logic is the exact set of
   formulas validated by a regular neighborhood model (respectively, proposition selection model).
 
-## Axioms and errata
+## Axioms and Formalization Notes
 
 All declarations in this module rely solely on standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 Source discrepancy note: Corollaries 4 and 5 in `arXiv:2607.21320v1` assert frame existence for
-every
-consistent regular (respectively, normal) conditional logic by appealing to Theorem 2 and
+every consistent regular (respectively, normal) conditional logic by appealing to Theorem 2 and
 Corollary 3, which fail at the frame level (see `SeminormalIncompleteness.lean` for the
 frame-incomplete consistent normal counterexample and `RegularAndNormal.lean` for the sharp
 frame-level repair). At the model level, however, every consistent regular (respectively,

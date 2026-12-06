@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan Nickel, Justo Puerto, Simon Ramoser,
    Alberto Torrejon, "Revisiting transportation problems under Monge costs with applications to
-   the Discrete Ordered Median Problem", arXiv:2602.15151 (v1), https://arxiv.org/abs/2602.15151.
+   the Discrete Ordered Median Problem", arXiv:2602.15151 (v3), https://arxiv.org/abs/2602.15151.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,10 +18,10 @@ import Mathlib.Tactic.FinCases
 # Model-Independent Initialization Bound and Benchmark Weight Vectors
 
 This module formalizes the model-independent initialization lower bound for the Discrete Ordered
-Median Problem (DOMP) and the nine families of non-increasing objective weight vectors `λ_1`–`λ_9`
+Median Problem (DOMP) and the ten families of non-increasing objective weight vectors `λ_1`–`λ_10`
 from Section 3.2 and Section 4.1 of Stefan Nickel, Justo Puerto, Simon Ramoser, and Alberto
 Torrejon, *Revisiting transportation problems under Monge costs with applications to the Discrete
-Ordered Median Problem* (`arXiv:2602.15151` (`v1`)).
+Ordered Median Problem* (`arXiv:2602.15151` (`v3`)).
 
 ## Main declarations
 
@@ -36,19 +36,20 @@ Ordered Median Problem* (`arXiv:2602.15151` (`v1`)).
   `Papers.arxiv_2602_15151.lamObnoxKCentrum`, `Papers.arxiv_2602_15151.lamKMin`,
   `Papers.arxiv_2602_15151.lamObnoxKRange`, `Papers.arxiv_2602_15151.lamObnoxRange`,
   `Papers.arxiv_2602_15151.lamReverse`, `Papers.arxiv_2602_15151.lamNegReverse`,
-  `Papers.arxiv_2602_15151.lamSortedRandom`: the nine non-increasing benchmark weight vectors,
-  their `Antitone` proofs, cardinality counts, and ordered-median characterizations.
+  `Papers.arxiv_2602_15151.lamSortedRandom`, `Papers.arxiv_2602_15151.lamPMedian`: the ten
+  non-increasing benchmark weight vectors, their `Antitone` proofs, cardinality counts, and
+  ordered-median characterizations.
 - `Papers.arxiv_2602_15151.benchmarkWeights5_witness`,
   `Papers.arxiv_2602_15151.initLowerBound_strict_gap_witness`: concrete `n = 5` (`p = 2`)
-  verification of all nine weight families and strict initialization-gap witnesses.
+  verification of all ten weight families and strict initialization-gap witnesses.
 
 ## Source correspondence
 
 Corresponds to `main.tex`:
-- Section 3.2 (`lines 622–627`): row extrema `c_i^{\min}`, `c_i^{\max}`, and the
+- Section 3.2 (`lines 621–625`): row extrema `c_i^{\min}`, `c_i^{\max}`, and the
   model-independent lower bound `initLowerBound`.
-- Section 4.1, Table 3 (`\label{tab:lambdas}`, `lines 637–658`): the nine non-increasing test
-  objective weight vectors `λ_1`–`λ_9`.
+- Section 4.1, Table 1 (`tab:lambdas`, `lines 638–658`): the ten non-increasing test
+  objective weight vectors `λ_1`–`λ_10`.
 All proofs rely solely on standard Lean axioms.
 -/
 
@@ -390,20 +391,20 @@ theorem orderedMedianFun_lamKMin (n k : ℕ) (x : Fin n → ℝ) :
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [lamKMin_apply]; split_ifs <;> simp
 
-/-- The obnoxious `k`-range weight vector placing `1` on the first `k` coordinates, `-1` on the
-last `k` coordinates (when disjoint), and `0` in between. -/
+/-- The obnoxious `k`-range weight vector `(1, …, 1, -1, …, -1)` placing `1` on the first `k`
+coordinates and `-1` on the remaining coordinates. -/
 def lamObnoxKRange (n k : ℕ) : Fin n → ℝ :=
-  fun i ↦ if i.val < k then 1 else if n ≤ i.val + k then -1 else 0
+  fun i ↦ if i.val < k then 1 else -1
 
 /-- Unapplied definitional equation for `lamObnoxKRange`. -/
 lemma lamObnoxKRange_def (n k : ℕ) :
-    lamObnoxKRange n k = fun i ↦ if i.val < k then 1 else if n ≤ i.val + k then -1 else 0 := by
+    lamObnoxKRange n k = fun i ↦ if i.val < k then 1 else -1 := by
   rfl
 
 /-- Pointwise evaluation of `lamObnoxKRange`. -/
 @[simp, grind =]
 lemma lamObnoxKRange_apply (n k : ℕ) (i : Fin n) :
-    lamObnoxKRange n k i = if i.val < k then 1 else if n ≤ i.val + k then -1 else 0 := by rfl
+    lamObnoxKRange n k i = if i.val < k then 1 else -1 := by rfl
 
 /-- `lamObnoxKRange n k` is non-increasing for all `n` and `k`. -/
 theorem antitone_lamObnoxKRange (n k : ℕ) : Antitone (lamObnoxKRange n k) := by
@@ -412,9 +413,9 @@ theorem antitone_lamObnoxKRange (n k : ℕ) : Antitone (lamObnoxKRange n k) := b
   simp only [lamObnoxKRange_apply]
   split_ifs <;> first | exact le_rfl | (norm_num; done) | (exfalso; omega)
 
-/-- When `2 * k ≤ n`, `lamObnoxKRange n k` decomposes as `lamKMin n k + lamObnoxKCentrum n k`. -/
-theorem lamObnoxKRange_eq_add {n k : ℕ} (hk : 2 * k ≤ n) (i : Fin n) :
-    lamObnoxKRange n k i = lamKMin n k i + lamObnoxKCentrum n k i := by
+/-- When `k ≤ n`, `lamObnoxKRange n k` decomposes as `lamKMin n k + lamObnoxKCentrum n (n - k)`. -/
+theorem lamObnoxKRange_eq_add {n k : ℕ} (hk : k ≤ n) (i : Fin n) :
+    lamObnoxKRange n k i = lamKMin n k i + lamObnoxKCentrum n (n - k) i := by
   simp only [lamObnoxKRange_apply, lamKMin_apply, lamObnoxKCentrum_apply]
   split_ifs <;> first | (norm_num; done) | (exfalso; omega)
 
@@ -422,43 +423,48 @@ theorem lamObnoxKRange_eq_add {n k : ℕ} (hk : 2 * k ≤ n) (i : Fin n) :
 coordinates and `-1` on the remaining `k` coordinates. -/
 theorem lamObnoxKRange_even (k : ℕ) (i : Fin (2 * k)) :
     lamObnoxKRange (2 * k) k i = if i.val < k then 1 else -1 := by
-  simp only [lamObnoxKRange_apply]
-  split_ifs
-  · rfl
-  · rfl
-  · exfalso; omega
+  simp [lamObnoxKRange_apply]
 
-/-- For `2 * k ≤ n`, `lamObnoxKRange n k` has `k` entries equal to `1` and `k` entries equal
+/-- For `k ≤ n`, `lamObnoxKRange n k` has `k` entries equal to `1` and `n - k` entries equal
 to `-1`. -/
-theorem card_filter_lamObnoxKRange {n k : ℕ} (hk : 2 * k ≤ n) :
+theorem card_filter_lamObnoxKRange {n k : ℕ} (hk : k ≤ n) :
     #{i : Fin n | lamObnoxKRange n k i = 1} = k ∧
-      #{i : Fin n | lamObnoxKRange n k i = -1} = k := by
+      #{i : Fin n | lamObnoxKRange n k i = -1} = n - k := by
   constructor
   · have heq : #{i : Fin n | lamObnoxKRange n k i = 1} = #{i : Fin n | lamKMin n k i = 1} := by
       congr 1; ext i
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, lamObnoxKRange_apply,
         lamKMin_apply]
       split_ifs <;> norm_num
-    rw [heq, card_filter_lamKMin, min_eq_left (by omega)]
+    rw [heq, card_filter_lamKMin, min_eq_left hk]
   · have heq : #{i : Fin n | lamObnoxKRange n k i = -1} =
-        #{i : Fin n | lamObnoxKCentrum n k i = -1} := by
+        #{i : Fin n | lamObnoxKCentrum n (n - k) i = -1} := by
       congr 1; ext i
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, lamObnoxKRange_apply,
         lamObnoxKCentrum_apply]
       split_ifs <;> first | (norm_num; done) | (exfalso; omega)
-    rw [heq, card_filter_lamObnoxKCentrum (by omega)]
+    rw [heq, card_filter_lamObnoxKCentrum (Nat.sub_le n k)]
 
-/-- For `2 * k ≤ n`, `orderedMedianFun (lamObnoxKRange n k) x` equals the sum of the `k`
-smallest order statistics minus the sum of the `k` largest order statistics. -/
-theorem orderedMedianFun_lamObnoxKRange {n k : ℕ} (hk : 2 * k ≤ n) (x : Fin n → ℝ) :
+/-- For `k = n / 2`, `lamObnoxKRange n (n / 2)` has `n / 2` entries equal to `1` and
+`n - n / 2` entries equal to `-1`. -/
+theorem card_filter_lamObnoxKRange_half (n : ℕ) :
+    #{i : Fin n | lamObnoxKRange n (n / 2) i = 1} = n / 2 ∧
+      #{i : Fin n | lamObnoxKRange n (n / 2) i = -1} = n - n / 2 :=
+  card_filter_lamObnoxKRange (Nat.div_le_self n 2)
+
+/-- `orderedMedianFun (lamObnoxKRange n k) x` equals the sum of the first `k` order statistics
+minus the sum of the remaining order statistics. -/
+theorem orderedMedianFun_lamObnoxKRange (n k : ℕ) (x : Fin n → ℝ) :
     orderedMedianFun (lamObnoxKRange n k) x =
       (∑ i : Fin n with i.val < k, TauCeti.orderStatistic i x) -
-        ∑ i : Fin n with n ≤ i.val + k, TauCeti.orderStatistic i x := by
-  rw [orderedMedianFun_apply, sub_eq_add_neg, ← orderedMedianFun_lamKMin,
-    ← orderedMedianFun_lamObnoxKCentrum, orderedMedianFun_apply, orderedMedianFun_apply,
-    ← Finset.sum_add_distrib]
+        ∑ i : Fin n with k ≤ i.val, TauCeti.orderStatistic i x := by
+  rw [orderedMedianFun_apply, sub_eq_add_neg, Finset.sum_filter, Finset.sum_filter,
+    ← Finset.sum_neg_distrib, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [lamObnoxKRange_eq_add hk i, add_mul]
+  rw [lamObnoxKRange_apply]
+  by_cases h : i.val < k
+  · simp [h, not_le.mpr h]
+  · simp [h, not_lt.mp h]
 
 /-- The obnoxious range weight vector `(1, 0, …, 0, -1)`. -/
 def lamObnoxRange (n : ℕ) : Fin n → ℝ :=
@@ -473,30 +479,58 @@ lemma lamObnoxRange_def (n : ℕ) :
 lemma lamObnoxRange_apply (n : ℕ) (i : Fin n) :
     lamObnoxRange n i = if i.val = 0 then 1 else if i.val + 1 = n then -1 else 0 := by rfl
 
-/-- `lamObnoxRange n` agrees with `lamObnoxKRange n 1` for every `n`. -/
-theorem lamObnoxRange_eq_lamObnoxKRange_one (n : ℕ) :
+/-- For `2 ≤ n`, `lamObnoxRange n` decomposes as `lamKMin n 1 + lamObnoxKCentrum n 1`. -/
+theorem lamObnoxRange_eq_add {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
+    lamObnoxRange n i = lamKMin n 1 i + lamObnoxKCentrum n 1 i := by
+  simp only [lamObnoxRange_apply, lamKMin_apply, lamObnoxKCentrum_apply]
+  have hi := i.isLt
+  split_ifs <;> first | (norm_num; done) | (exfalso; omega)
+
+/-- `lamObnoxRange n` agrees with `lamObnoxKRange n 1` when `n ≤ 2` (for `n ≥ 3`,
+`lamObnoxRange n` has middle `0` entries whereas `lamObnoxKRange n 1` has `-1`). -/
+theorem lamObnoxRange_eq_lamObnoxKRange_one {n : ℕ} (hn : n ≤ 2) :
     lamObnoxRange n = lamObnoxKRange n 1 := by
   ext i
   simp only [lamObnoxRange_apply, lamObnoxKRange_apply]
   have hi := i.isLt
   split_ifs <;> first | rfl | (exfalso; omega)
 
+/-- `lamObnoxRange n` agrees with `lamObnoxKRange n 1` if and only if `n ≤ 2`. -/
+theorem lamObnoxRange_eq_lamObnoxKRange_one_iff (n : ℕ) :
+    lamObnoxRange n = lamObnoxKRange n 1 ↔ n ≤ 2 := by
+  refine ⟨fun h ↦ ?_, lamObnoxRange_eq_lamObnoxKRange_one⟩
+  by_contra hn
+  have h1 := congr_fun h ⟨1, by omega⟩
+  simp only [lamObnoxRange_apply, lamObnoxKRange_apply] at h1
+  have hne : (1 : ℕ) + 1 ≠ n := by omega
+  simp [hne] at h1
+
 /-- `lamObnoxRange n` is non-increasing for every `n`. -/
 theorem antitone_lamObnoxRange (n : ℕ) : Antitone (lamObnoxRange n) := by
-  rw [lamObnoxRange_eq_lamObnoxKRange_one]; exact antitone_lamObnoxKRange n 1
+  intro i j hij
+  have hle : i.val ≤ j.val := Fin.le_def.mp hij
+  simp only [lamObnoxRange_apply]
+  split_ifs <;> first | exact le_rfl | (norm_num; done) | (exfalso; omega)
 
 /-- For `2 ≤ n`, `orderedMedianFun (lamObnoxRange n) x` equals `x_{(0)} - x_{(n - 1)}`. -/
 theorem orderedMedianFun_lamObnoxRange {n : ℕ} (hn : 2 ≤ n) (x : Fin n → ℝ) :
     orderedMedianFun (lamObnoxRange n) x =
       TauCeti.orderStatistic ⟨0, by omega⟩ x - TauCeti.orderStatistic ⟨n - 1, by omega⟩ x := by
-  rw [lamObnoxRange_eq_lamObnoxKRange_one, orderedMedianFun_lamObnoxKRange hn x]
+  rw [orderedMedianFun_apply]
+  have hsum : ∑ i : Fin n, lamObnoxRange n i * TauCeti.orderStatistic i x =
+      ∑ i : Fin n, (lamKMin n 1 i * TauCeti.orderStatistic i x +
+        lamObnoxKCentrum n 1 i * TauCeti.orderStatistic i x) := by
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [lamObnoxRange_eq_add hn i, add_mul]
+  rw [hsum, Finset.sum_add_distrib, ← orderedMedianFun_apply, ← orderedMedianFun_apply,
+    orderedMedianFun_lamKMin, orderedMedianFun_lamObnoxKCentrum]
   have h0 : ({i : Fin n | i.val < 1} : Finset (Fin n)) = {⟨0, by omega⟩} := by
     ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
       Fin.ext_iff]; omega
   have hn1 : ({i : Fin n | n ≤ i.val + 1} : Finset (Fin n)) = {⟨n - 1, by omega⟩} := by
     ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
       Fin.ext_iff]; omega
-  rw [h0, hn1, Finset.sum_singleton, Finset.sum_singleton]
+  rw [h0, hn1, Finset.sum_singleton, Finset.sum_singleton, sub_eq_add_neg]
 
 /-- For `2 ≤ n`, `orderedMedianFun (lamObnoxRange n) x` equals `min_i x_i - max_i x_i`. -/
 theorem orderedMedianFun_lamObnoxRange_eq_inf'_sub_sup' {n : ℕ} (hn : 2 ≤ n) (x : Fin n → ℝ) :
@@ -619,6 +653,27 @@ theorem sum_lamSortedRandom {n : ℕ} (r : Fin n → ℤ)
   rw [hrev']
   exact Equiv.sum_comp (Tuple.sort r) (fun j ↦ (r j : ℝ))
 
+/-- The standard `p`-median weight vector `(1, …, 1)` (`λ_{10}` in Table 1). -/
+def lamPMedian (n : ℕ) : Fin n → ℝ := fun _ ↦ 1
+
+/-- Unapplied definitional equation for `lamPMedian`. -/
+lemma lamPMedian_def (n : ℕ) : lamPMedian n = fun _ ↦ 1 := by rfl
+
+/-- Pointwise evaluation of `lamPMedian`. -/
+@[simp, grind =]
+lemma lamPMedian_apply (n : ℕ) (i : Fin n) : lamPMedian n i = 1 := by rfl
+
+/-- `lamPMedian n` is non-increasing. -/
+theorem antitone_lamPMedian (n : ℕ) : Antitone (lamPMedian n) :=
+  fun _ _ _ ↦ le_rfl
+
+/-- `orderedMedianFun (lamPMedian n) x` equals `∑ i, x i`. -/
+theorem orderedMedianFun_lamPMedian {n : ℕ} (x : Fin n → ℝ) :
+    orderedMedianFun (lamPMedian n) x = ∑ i : Fin n, x i := by
+  rw [orderedMedianFun_apply]
+  simp only [lamPMedian_apply, one_mul, TauCeti.orderStatistic_def]
+  exact Equiv.sum_comp (Tuple.sort x) x
+
 /-! ### 3. Concrete `n = 5` sanity witness and strict lower-bound gap -/
 
 private lemma tuple_sort_fin5_sample :
@@ -636,7 +691,7 @@ private lemma tuple_sort_fin5_sample :
     rw [TauCeti.orderStatistic_le_iff] at hle
     fin_cases k <;> revert hle <;> decide
 
-/-- Concrete `n = 5`, `k = 2` sanity check verifying all nine benchmark weight vectors,
+/-- Concrete `n = 5`, `k = 2` sanity check verifying all ten benchmark weight vectors,
 including a non-monotone bounded integer vector sorted into `![5, 2, 0, -3, -3]`, and their
 non-increasing monotonicity. -/
 theorem benchmarkWeights5_witness :
@@ -646,17 +701,18 @@ theorem benchmarkWeights5_witness :
     (lamObnoxPCenter 5 = ![0, 0, 0, 0, -1] ∧ Antitone (lamObnoxPCenter 5)) ∧
     (lamObnoxKCentrum 5 2 = ![0, 0, 0, -1, -1] ∧ Antitone (lamObnoxKCentrum 5 2)) ∧
     (lamKMin 5 2 = ![1, 1, 0, 0, 0] ∧ Antitone (lamKMin 5 2)) ∧
-    (lamObnoxKRange 5 2 = ![1, 1, 0, -1, -1] ∧ Antitone (lamObnoxKRange 5 2)) ∧
+    (lamObnoxKRange 5 2 = ![1, 1, -1, -1, -1] ∧ Antitone (lamObnoxKRange 5 2)) ∧
     (lamObnoxRange 5 = ![1, 0, 0, 0, -1] ∧ Antitone (lamObnoxRange 5)) ∧
     (lamReverse 5 = ![5, 4, 3, 2, 1] ∧ Antitone (lamReverse 5)) ∧
     (lamNegReverse 5 = ![-1, -2, -3, -4, -5] ∧ Antitone (lamNegReverse 5)) ∧
-    (lamSortedRandom 5 r hr = ![5, 2, 0, -3, -3] ∧ Antitone (lamSortedRandom 5 r hr)) := by
+    (lamSortedRandom 5 r hr = ![5, 2, 0, -3, -3] ∧ Antitone (lamSortedRandom 5 r hr)) ∧
+    (lamPMedian 5 = ![1, 1, 1, 1, 1] ∧ Antitone (lamPMedian 5)) := by
   intro r hr
   refine ⟨⟨?_, antitone_lamObnoxPMedian 5⟩, ⟨?_, antitone_lamObnoxPCenter 5⟩,
     ⟨?_, antitone_lamObnoxKCentrum 5 2⟩, ⟨?_, antitone_lamKMin 5 2⟩,
     ⟨?_, antitone_lamObnoxKRange 5 2⟩, ⟨?_, antitone_lamObnoxRange 5⟩,
     ⟨?_, antitone_lamReverse 5⟩, ⟨?_, antitone_lamNegReverse 5⟩,
-    ⟨?_, antitone_lamSortedRandom 5 r hr⟩⟩
+    ⟨?_, antitone_lamSortedRandom 5 r hr⟩, ⟨?_, antitone_lamPMedian 5⟩⟩
   · ext i; fin_cases i <;> simp
   · ext i; fin_cases i <;> simp
   · ext i; fin_cases i <;> simp
@@ -667,6 +723,7 @@ theorem benchmarkWeights5_witness :
   · ext i; fin_cases i <;> simp <;> norm_num
   · ext i; dsimp only [r]; rw [lamSortedRandom_apply, tuple_sort_fin5_sample]
     fin_cases i <;> simp
+  · ext i; fin_cases i <;> simp
 
 private lemma lineDist5_rowMax (i : Fin 5) :
     let c : Matrix (Fin 5) (Fin 5) ℝ :=
@@ -715,9 +772,9 @@ theorem initLowerBound_strict_gap_witness :
     let c : Matrix (Fin 5) (Fin 5) ℝ :=
       fun a b ↦ ((Int.natAbs ((a.val : ℤ) - b.val) : ℕ) : ℝ)
     (∀ i j, 0 ≤ c i j) ∧
-    (initLowerBound c (lamObnoxKRange 5 2) = -8 ∧
+    (initLowerBound c (lamObnoxKRange 5 2) = -11 ∧
       initLowerBound c (lamObnoxKRange 5 2) < dompOptVal c (lamObnoxKRange 5 2) 2 ∧
-      dompOptVal c (lamObnoxKRange 5 2) 2 ≤ -5) ∧
+      dompOptVal c (lamObnoxKRange 5 2) 2 ≤ -6) ∧
     (initLowerBound c (lamReverse 5) = 0 ∧
       initLowerBound c (lamReverse 5) < dompOptVal c (lamReverse 5) 2) := by
   intro c
@@ -729,18 +786,19 @@ theorem initLowerBound_strict_gap_witness :
     · rw [le_rowMinCost_iff]; intro j; exact hc_nonneg i j
   have hos_min : ∀ k : Fin 5, TauCeti.orderStatistic k (rowMinCost c) = 0 := fun k ↦ by
     rw [hmin0, orderStatistic_of_monotone (fun _ _ _ ↦ le_rfl)]
-  have hinit1 : initLowerBound c (lamObnoxKRange 5 2) = -8 := by
+  have hinit1 : initLowerBound c (lamObnoxKRange 5 2) = -11 := by
     rw [initLowerBound_apply, Finset.sum_filter, Finset.sum_filter,
       Fin.sum_univ_five, Fin.sum_univ_five]
     simp only [hos_min, mul_zero, ite_self, zero_add]
     have h0 : lamObnoxKRange 5 2 0 = 1 := by simp
     have h1 : lamObnoxKRange 5 2 1 = 1 := by simp
-    have h2 : lamObnoxKRange 5 2 2 = 0 := by simp
+    have h2 : lamObnoxKRange 5 2 2 = -1 := by simp
     have h3 : lamObnoxKRange 5 2 3 = -1 := by simp
     have h4 : lamObnoxKRange 5 2 4 = -1 := by simp
-    rw [h0, h1, h2, h3, h4, orderStatistic_lineDist5_rowMax 3, orderStatistic_lineDist5_rowMax 4]
+    rw [h0, h1, h2, h3, h4, orderStatistic_lineDist5_rowMax 2,
+      orderStatistic_lineDist5_rowMax 3, orderStatistic_lineDist5_rowMax 4]
     norm_num
-  have hopt1_ge : -6 ≤ dompOptVal c (lamObnoxKRange 5 2) 2 := by
+  have hopt1_ge : -9 ≤ dompOptVal c (lamObnoxKRange 5 2) 2 := by
     refine le_dompOptVal c (lamObnoxKRange 5 2) (by omega) (by omega) fun Y hY hcard ↦ ?_
     have hle3 : ∀ i : Fin 5, allocCost c Y hY i ≤ 3 := fun i ↦ by
       have hcard_far : #{j : Fin 5 | 4 ≤ Int.natAbs ((i.val : ℤ) - j.val)} ≤ 1 := by
@@ -760,12 +818,12 @@ theorem initLowerBound_strict_gap_witness :
     rw [dompCombObj_apply, orderedMedianFun_apply, Fin.sum_univ_five]
     have hl0 : lamObnoxKRange 5 2 0 = 1 := by simp
     have hl1 : lamObnoxKRange 5 2 1 = 1 := by simp
-    have hl2 : lamObnoxKRange 5 2 2 = 0 := by simp
+    have hl2 : lamObnoxKRange 5 2 2 = -1 := by simp
     have hl3 : lamObnoxKRange 5 2 3 = -1 := by simp
     have hl4 : lamObnoxKRange 5 2 4 = -1 := by simp
     rw [hl0, hl1, hl2, hl3, hl4]
-    linarith [hos_ge0 0, hos_ge0 1, hos_le3 3, hos_le3 4]
-  have hopt1_le : dompOptVal c (lamObnoxKRange 5 2) 2 ≤ -5 := by
+    linarith [hos_ge0 0, hos_ge0 1, hos_le3 2, hos_le3 3, hos_le3 4]
+  have hopt1_le : dompOptVal c (lamObnoxKRange 5 2) 2 ≤ -6 := by
     let Y₀ : Finset (Fin 5) := {0, 1}
     have hY₀ : Y₀.Nonempty := ⟨0, by simp [Y₀]⟩
     have hcard₀ : Y₀.card = 2 := by decide

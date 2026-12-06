@@ -48,7 +48,7 @@ $\dot{x} = \lambda x$ under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4.2, Theorem 4.3 (`Analysis.tex:158-175`, `\label{prop:weak-form-L1}`) and Appendix A.3
+* Section 4.2, Theorem 4.3 (`Analysis.tex:158-175`) and Appendix A.3
   (`Appendix.tex:206-272`) $\leftrightarrow$ `thetaWeakStarL1`, `weakVarianceProfile`,
   `weakVarianceProfile_gt_half`, `weakVarianceProfile_lt_one`,
   `variance_symmInner_psiComb_one_zero`, `variance_symmInner_psiComb_one_inv`,

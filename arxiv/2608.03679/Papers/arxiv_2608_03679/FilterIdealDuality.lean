@@ -73,8 +73,7 @@ lattice filters and ideals on a De Morgan algebra, from Joseph McDonald and Fili
 ## Source correspondence
 
 Formalizes Proposition 4.17 (`main.tex:664-676`) and Section 5.1 (Proposition 5.1
-`\label{proposition 5.1}` `main.tex:690-699`, Proposition 5.2 `\label{prop 5.5}`
-`main.tex:701-710`, and Corollary 5.3 `main.tex:713-722`) of
+`main.tex:690-699`, Proposition 5.2 `main.tex:701-710`, and Corollary 5.3 `main.tex:713-722`) of
 `main.tex` (`arXiv:2608.03679v1`), building on Section 4.3 in
 `Papers.«arxiv-2608.03679».PriestleySpectral`.
 -/

@@ -21,13 +21,13 @@ import Mathlib.Data.Finset.Card
 
 This module formalizes the iterative row-range and transition accumulation primitives together with
 the genuine bottom-up antemer dynamic programming algorithm and exact cost instrumentation from
-Appendix A.2 (`\label{lemma:antemers_computation}`) of Florian Ingels, Antoine Limasset, Camille
+Appendix A.2 (Lemma 10) of Florian Ingels, Antoine Limasset, Camille
 Marchet, and Mikaël Salson, *Vigemers: on the number of $k$-mers sharing the same XOR-based
 minimizer* (`arXiv:2602.03337v1`):
 
 1. **Iterative DP row primitives**: `sumRowRange`, `sumTransitions`, and `buildRowWithSteps`
    accumulate range sums, transition sums, and DP rows while tracking elementary operation counts.
-2. **Bottom-up antemer dynamic programming (`\label{lemma:antemers_computation}`)**:
+2. **Bottom-up antemer dynamic programming (Lemma 10)**:
    `buildAntemerTableWithCost` (`buildAntemerTable`, `antemerDPSteps`, `antemerDPCells`) fills rows
    `0 .. αmax` iteratively from `prep : PreprocessTables α m` and previously computed rows
    `0 .. α' - 1`, evaluating diagonal entries $A_i(i)$ in $O(i)$ steps via `evalSelfAntemer`, and
@@ -50,7 +50,7 @@ minimizer* (`arXiv:2602.03337v1`):
 ## Source correspondence
 
 - `appendix.tex` (Appendix A.2, lines 12–17 and 32–34,
-  `\label{lemma:antemers_computation}`): `AntemerDPTable`, `buildAntemerTableWithCost`,
+  Lemma 10): `AntemerDPTable`, `buildAntemerTableWithCost`,
   `buildAntemerTable`, `antemerDPSteps`, `antemerDPCells`, `buildAntemerTable_correct`,
   `antemerDPSteps_le_succ`.
 -/
@@ -188,7 +188,7 @@ theorem buildRowWithSteps_steps_le (len B : ℕ) (f : ℕ → ℕ × ℕ)
     simp only [buildRowWithStepsAux, Nat.succ_mul]
     exact Nat.add_le_add (ih fun i hi ↦ hB i (by omega)) (hB k (by omega))
 
-/-! ### 2. Bottom-Up Antemer Dynamic Programming (`\label{lemma:antemers_computation}`) -/
+/-! ### 2. Bottom-Up Antemer Dynamic Programming (Lemma 10) -/
 
 private def evalSelfAntemerAux (rRow : Array Ordering) (sInds : Array ℕ) (i : ℕ) : ℕ → ℕ
   | 0 => 1
@@ -297,8 +297,7 @@ def buildAntemerTableWithCost (prep : PreprocessTables α m) (αmax : ℕ) :
 
 @[simp]
 theorem antemerDPCells_eq (prep : PreprocessTables α m) (αmax : ℕ) :
-    antemerDPCells prep αmax = (prep.imax + 2) * (αmax + 1) := by
-  rfl
+    antemerDPCells prep αmax = (prep.imax + 2) * (αmax + 1) := by rfl
 
 private theorem buildAntemerRowsAux_fst_size (prep : PreprocessTables α m) :
     ∀ αmax : ℕ, (buildAntemerRowsAux prep αmax).1.size = αmax + 1

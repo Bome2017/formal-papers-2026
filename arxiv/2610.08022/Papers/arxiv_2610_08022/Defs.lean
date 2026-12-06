@@ -50,25 +50,24 @@ one-dimensional heterogeneous diffusion process (HDP) with power-law diffusivity
 
 ## Source correspondence
 
-* Section 2: Eqs. `\label{diff coeff}`,
-  `\label{PDF str final}`.
-* Section 3 & Appendix A: Eqs. `\label{renewal rm}`, and Subsection `\label{sec_long}`.
-* Section 4 & Appendix B:
-  Eqs. `\label{FPT_base_survival}`--`\label{lambda_effective}`,
-  `\label{absorbing_propagator_y}`--`\label{full_survival_numerical_ap}`.
+* Section 2: Eqs. (2) and (5).
+* Section 3 & Appendix A: Eq. (7) and Appendix A.1.
+* Section 4 & Appendix B: Eqs. (13)–(26) and (75)–(103).
 
 ## Formalization Notes
 
-None.
+* `freeSurvival` and `mortalSurvival` are defined as `1` for `t ≤ 0` (matching `P(T > 0) = 1`
+  and the `t → 0⁺` right-limit) rather than evaluating `1 / 0 = 0` at `t = 0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_08022
 
 open MeasureTheory Set Filter Topology
 
 /-- Real sign function `sgn(x) ∈ {-1, 0, 1}`. -/
+@[expose]
 noncomputable def realSgn (x : ℝ) : ℝ :=
   if 0 < x then 1 else if x < 0 then -1 else 0
 
@@ -76,18 +75,21 @@ theorem realSgn_def (x : ℝ) :
     realSgn x = if 0 < x then 1 else if x < 0 then -1 else 0 := rfl
 
 /-- Anomalous diffusion exponent `p = 2 / (2 - α)` for heterogeneity exponent `α < 2`. -/
+@[expose]
 noncomputable def anomExponent (α : ℝ) : ℝ :=
   2 / (2 - α)
 
 theorem anomExponent_def (α : ℝ) : anomExponent α = 2 / (2 - α) := rfl
 
 /-- Position-dependent diffusion coefficient `D(x) = D_α |x|^α`. -/
+@[expose]
 noncomputable def diffCoeff (Dα α x : ℝ) : ℝ :=
   Dα * |x| ^ α
 
 theorem diffCoeff_def (Dα α x : ℝ) : diffCoeff Dα α x = Dα * |x| ^ α := rfl
 
 /-- Effective Brownian coordinate `y(x) = p sgn(x) |x|^(1/p)` with `p = 2 / (2 - α)`. -/
+@[expose]
 noncomputable def effCoord (α x : ℝ) : ℝ :=
   anomExponent α * realSgn x * |x| ^ (1 / anomExponent α)
 
@@ -95,6 +97,7 @@ theorem effCoord_def (α x : ℝ) :
     effCoord α x = anomExponent α * realSgn x * |x| ^ (1 / anomExponent α) := rfl
 
 /-- Inverse coordinate map `x(y) = sgn(y) (|y| / p)^p`. -/
+@[expose]
 noncomputable def effCoordInv (α y : ℝ) : ℝ :=
   realSgn y * (|y| / anomExponent α) ^ anomExponent α
 
@@ -102,12 +105,14 @@ theorem effCoordInv_def (α y : ℝ) :
     effCoordInv α y = realSgn y * (|y| / anomExponent α) ^ anomExponent α := rfl
 
 /-- Effective heterogeneous diffusion distance `Δy(x₀, L, α) = |y(L) - y(x₀)|`. -/
+@[expose]
 noncomputable def effDist (α x₀ L : ℝ) : ℝ :=
   |effCoord α L - effCoord α x₀|
 
 theorem effDist_def (α x₀ L : ℝ) : effDist α x₀ L = |effCoord α L - effCoord α x₀| := rfl
 
 /-- Free Stratonovich HDP propagator `P₀(x, t)` started at `x₀` without recruitment/mortality. -/
+@[expose]
 noncomputable def freePropagator (Dα α x₀ x t : ℝ) : ℝ :=
   let p := anomExponent α
   |x| ^ (1 / p - 1) / Real.sqrt (4 * Real.pi * Dα * t) *
@@ -119,6 +124,7 @@ theorem freePropagator_def (Dα α x₀ x t : ℝ) :
         Real.exp (-((effCoord α x - effCoord α x₀) ^ 2) / (4 * Dα * t)) := rfl
 
 /-- Renewal propagator `P(x, t)` of the HDP with recruitment rate `λ` at `x₀` and mortality `μ`. -/
+@[expose]
 noncomputable def rmPropagator (Dα α lam mu x₀ x t : ℝ) : ℝ :=
   Real.exp (-mu * t) * freePropagator Dα α x₀ x t +
     lam * ∫ t' in (0 : ℝ)..t, Real.exp (-mu * t') * freePropagator Dα α x₀ x t'
@@ -129,6 +135,7 @@ theorem rmPropagator_def (Dα α lam mu x₀ x t : ℝ) :
         lam * ∫ t' in (0 : ℝ)..t, Real.exp (-mu * t') * freePropagator Dα α x₀ x t' := rfl
 
 /-- Total particle mass `N(t) = e^(-μ t) + λ ∫₀ᵗ e^(-μ t') dt'`. -/
+@[expose]
 noncomputable def totalMass (lam mu t : ℝ) : ℝ :=
   Real.exp (-mu * t) + lam * ∫ t' in (0 : ℝ)..t, Real.exp (-mu * t')
 
@@ -137,6 +144,7 @@ theorem totalMass_def (lam mu t : ℝ) :
       Real.exp (-mu * t) + lam * ∫ t' in (0 : ℝ)..t, Real.exp (-mu * t') := rfl
 
 /-- Normalized probability density `P_N(x, t) = P(x, t) / N(t)`. -/
+@[expose]
 noncomputable def normPropagator (Dα α lam mu x₀ x t : ℝ) : ℝ :=
   rmPropagator Dα α lam mu x₀ x t / totalMass lam mu t
 
@@ -145,6 +153,7 @@ theorem normPropagator_def (Dα α lam mu x₀ x t : ℝ) :
       rmPropagator Dα α lam mu x₀ x t / totalMass lam mu t := rfl
 
 /-- Mean squared displacement `<x²(t)>₀` of the free HDP started at `x₀ = 0`. -/
+@[expose]
 noncomputable def freeMsdAtZero (Dα α t : ℝ) : ℝ :=
   let p := anomExponent α
   Real.Gamma (1 + 2 * p) / p ^ (2 * p) * (Dα ^ p / Real.Gamma (1 + p)) * t ^ p
@@ -155,6 +164,7 @@ theorem freeMsdAtZero_def (Dα α t : ℝ) :
         (Dα ^ anomExponent α / Real.Gamma (1 + anomExponent α)) * t ^ anomExponent α := rfl
 
 /-- Mean squared displacement `<x²(t)>₀` of the free HDP started at arbitrary `x₀`. -/
+@[expose]
 noncomputable def freeMsd (Dα α x₀ t : ℝ) : ℝ :=
   let p := anomExponent α
   let arg : ℝ := -(p ^ 2 * Real.rpow |x₀| (2 / p) / (4 * Dα * t))
@@ -169,6 +179,7 @@ theorem freeMsd_def (Dα α x₀ t : ℝ) :
   rfl
 
 /-- Mean squared displacement `<x²(t)>` with recruitment and mortality started at `x₀ = 0`. -/
+@[expose]
 noncomputable def rmMsdAtZero (Dα α lam mu t : ℝ) : ℝ :=
   let p := anomExponent α
   (1 / totalMass lam mu t) *
@@ -186,6 +197,7 @@ theorem rmMsdAtZero_def (Dα α lam mu t : ℝ) :
             mu ^ (anomExponent α + 1))) := rfl
 
 /-- Mean squared displacement `<x²(t)>` with recruitment and mortality for arbitrary `x₀`. -/
+@[expose]
 noncomputable def rmMsd (Dα α lam mu x₀ t : ℝ) : ℝ :=
   (1 / totalMass lam mu t) *
     (Real.exp (-mu * t) * freeMsd Dα α x₀ t +
@@ -198,6 +210,7 @@ theorem rmMsd_def (Dα α lam mu x₀ t : ℝ) :
           lam * ∫ t' in (0 : ℝ)..t, Real.exp (-mu * t') * freeMsd Dα α x₀ t') := rfl
 
 /-- Long-time non-equilibrium stationary profile `P_st(x)`. -/
+@[expose]
 noncomputable def stationaryDensity (Dα α lam mu x₀ x : ℝ) : ℝ :=
   let p := anomExponent α
   lam * |x| ^ (1 / p - 1) / Real.sqrt (4 * Dα * mu) *
@@ -209,6 +222,7 @@ theorem stationaryDensity_def (Dα α lam mu x₀ x : ℝ) :
         Real.exp (-effDist α x₀ x * Real.sqrt (mu / Dα)) := rfl
 
 /-- Saturated long-time mean squared displacement `<x²>_st`. -/
+@[expose]
 noncomputable def stationaryMsd (Dα α mu : ℝ) : ℝ :=
   let p := anomExponent α
   Real.Gamma (1 + 2 * p) * Dα ^ p / (mu ^ p * p ^ (2 * p))
@@ -219,6 +233,7 @@ theorem stationaryMsd_def (Dα α mu : ℝ) :
         (mu ^ anomExponent α * anomExponent α ^ (2 * anomExponent α)) := rfl
 
 /-- Rescaled Laplace phase `Φ(τ, w) = μ τ + p² w² / (4 D_α τ)` for the stationary transition. -/
+@[expose]
 noncomputable def transitionPhase (Dα α mu tau w : ℝ) : ℝ :=
   mu * tau + anomExponent α ^ 2 * w ^ 2 / (4 * Dα * tau)
 
@@ -227,6 +242,7 @@ theorem transitionPhase_def (Dα α mu tau w : ℝ) :
       mu * tau + anomExponent α ^ 2 * w ^ 2 / (4 * Dα * tau) := rfl
 
 /-- Large-deviation rate function `I(w)` characterizing the transient-to-stationary transition. -/
+@[expose]
 noncomputable def transitionRateFn (Dα α mu w : ℝ) : ℝ :=
   let p := anomExponent α
   if w ≤ Real.sqrt (4 * Dα * mu) / p then
@@ -242,6 +258,7 @@ theorem transitionRateFn_def (Dα α mu w : ℝ) :
         mu + anomExponent α ^ 2 / (4 * Dα) * w ^ 2 := rfl
 
 /-- Free Brownian propagator `Π₀(y, t | y₀)` in the effective coordinate `y`. -/
+@[expose]
 noncomputable def brownianPropagator (Dα y₀ y t : ℝ) : ℝ :=
   1 / Real.sqrt (4 * Real.pi * Dα * t) * Real.exp (-((y - y₀) ^ 2) / (4 * Dα * t))
 
@@ -250,6 +267,7 @@ theorem brownianPropagator_def (Dα y₀ y t : ℝ) :
       1 / Real.sqrt (4 * Real.pi * Dα * t) * Real.exp (-((y - y₀) ^ 2) / (4 * Dα * t)) := rfl
 
 /-- Method-of-images absorbing propagator `Π₀^(a)(y, t | y₀)` with absorbing boundary at `y_L`. -/
+@[expose]
 noncomputable def absorbingPropagator (Dα y₀ yL y t : ℝ) : ℝ :=
   brownianPropagator Dα y₀ y t - brownianPropagator Dα (2 * yL - y₀) y t
 
@@ -257,14 +275,27 @@ theorem absorbingPropagator_def (Dα y₀ yL y t : ℝ) :
     absorbingPropagator Dα y₀ yL y t =
       brownianPropagator Dα y₀ y t - brownianPropagator Dα (2 * yL - y₀) y t := rfl
 
-/-- Free HDP survival probability `S₀(t) = erf(Δy / √(4 D_α t))`. -/
+/-- Free HDP survival probability `S₀(t) = erf(Δy / √(4 D_α t))` (with `S₀(t) = 1` for
+`t ≤ 0`). -/
+@[expose]
 noncomputable def freeSurvival (Dα dy t : ℝ) : ℝ :=
-  TauCeti.Real.erf (dy / Real.sqrt (4 * Dα * t))
+  if t ≤ 0 then 1 else TauCeti.Real.erf (dy / Real.sqrt (4 * Dα * t))
 
 theorem freeSurvival_def (Dα dy t : ℝ) :
-    freeSurvival Dα dy t = TauCeti.Real.erf (dy / Real.sqrt (4 * Dα * t)) := rfl
+    freeSurvival Dα dy t =
+      if t ≤ 0 then 1 else TauCeti.Real.erf (dy / Real.sqrt (4 * Dα * t)) := rfl
+
+@[simp]
+theorem freeSurvival_of_nonpos (Dα dy : ℝ) {t : ℝ} (ht : t ≤ 0) :
+    freeSurvival Dα dy t = 1 :=
+  ite_eq_left ht
+
+theorem freeSurvival_of_pos (Dα dy : ℝ) {t : ℝ} (ht : 0 < t) :
+    freeSurvival Dα dy t = TauCeti.Real.erf (dy / Real.sqrt (4 * Dα * t)) :=
+  ite_eq_right (not_le.mpr ht)
 
 /-- Free HDP first-passage time density `f₀(t) = Δy / √(4 π D_α t³) exp(-Δy² / (4 D_α t))`. -/
+@[expose]
 noncomputable def freeFptDensity (Dα dy t : ℝ) : ℝ :=
   dy / Real.sqrt (4 * Real.pi * Dα * t ^ 3) * Real.exp (-(dy ^ 2) / (4 * Dα * t))
 
@@ -272,23 +303,42 @@ theorem freeFptDensity_def (Dα dy t : ℝ) :
     freeFptDensity Dα dy t =
       dy / Real.sqrt (4 * Real.pi * Dα * t ^ 3) * Real.exp (-(dy ^ 2) / (4 * Dα * t)) := rfl
 
-/-- Exact closed-form single-trajectory mortal survival probability `S_μ(t)`. -/
+/-- Exact closed-form single-trajectory mortal survival probability `S_μ(t)` (with `S_μ(t) = 1`
+for `t ≤ 0`). -/
+@[expose]
 noncomputable def mortalSurvival (Dα mu dy t : ℝ) : ℝ :=
-  1 -
-    (1 / 2) * Real.exp (-dy * Real.sqrt (mu / Dα)) *
-      TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) - Real.sqrt (mu * t)) -
-    (1 / 2) * Real.exp (dy * Real.sqrt (mu / Dα)) *
-      TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) + Real.sqrt (mu * t))
+  if t ≤ 0 then 1 else
+    1 -
+      (1 / 2) * Real.exp (-dy * Real.sqrt (mu / Dα)) *
+        TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) - Real.sqrt (mu * t)) -
+      (1 / 2) * Real.exp (dy * Real.sqrt (mu / Dα)) *
+        TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) + Real.sqrt (mu * t))
 
 theorem mortalSurvival_def (Dα mu dy t : ℝ) :
+    mortalSurvival Dα mu dy t =
+      if t ≤ 0 then 1 else
+        1 -
+          (1 / 2) * Real.exp (-dy * Real.sqrt (mu / Dα)) *
+            TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) - Real.sqrt (mu * t)) -
+          (1 / 2) * Real.exp (dy * Real.sqrt (mu / Dα)) *
+            TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) + Real.sqrt (mu * t)) := rfl
+
+@[simp]
+theorem mortalSurvival_of_nonpos (Dα mu dy : ℝ) {t : ℝ} (ht : t ≤ 0) :
+    mortalSurvival Dα mu dy t = 1 :=
+  ite_eq_left ht
+
+theorem mortalSurvival_of_pos (Dα mu dy : ℝ) {t : ℝ} (ht : 0 < t) :
     mortalSurvival Dα mu dy t =
       1 -
         (1 / 2) * Real.exp (-dy * Real.sqrt (mu / Dα)) *
           TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) - Real.sqrt (mu * t)) -
         (1 / 2) * Real.exp (dy * Real.sqrt (mu / Dα)) *
-          TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) + Real.sqrt (mu * t)) := rfl
+          TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) + Real.sqrt (mu * t)) :=
+  ite_eq_right (not_le.mpr ht)
 
 /-- Single-trajectory arrival probability before mortality `P_μ = exp(-Δy √(μ / D_α))`. -/
+@[expose]
 noncomputable def mortalArrivalProb (Dα mu dy : ℝ) : ℝ :=
   Real.exp (-dy * Real.sqrt (mu / Dα))
 
@@ -296,6 +346,7 @@ theorem mortalArrivalProb_def (Dα mu dy : ℝ) :
     mortalArrivalProb Dα mu dy = Real.exp (-dy * Real.sqrt (mu / Dα)) := rfl
 
 /-- Full recruitment-mortality survival probability `S_{λ,μ}(t)`. -/
+@[expose]
 noncomputable def drmSurvival (Dα lam mu dy t : ℝ) : ℝ :=
   mortalSurvival Dα mu dy t *
     Real.exp (-lam * ∫ t' in (0 : ℝ)..t, (1 - mortalSurvival Dα mu dy t'))
@@ -306,6 +357,7 @@ theorem drmSurvival_def (Dα lam mu dy t : ℝ) :
         Real.exp (-lam * ∫ t' in (0 : ℝ)..t, (1 - mortalSurvival Dα mu dy t')) := rfl
 
 /-- First-passage time density `f_{λ,μ}(t) = -d S_{λ,μ}(t) / dt` of the full process. -/
+@[expose]
 noncomputable def drmFptDensity (Dα lam mu dy t : ℝ) : ℝ :=
   (Real.exp (-mu * t) * freeFptDensity Dα dy t +
       lam * mortalSurvival Dα mu dy t * (1 - mortalSurvival Dα mu dy t)) *
@@ -318,6 +370,7 @@ theorem drmFptDensity_def (Dα lam mu dy t : ℝ) :
         Real.exp (-lam * ∫ t' in (0 : ℝ)..t, (1 - mortalSurvival Dα mu dy t')) := rfl
 
 /-- Effective long-time exponential decay rate `λ_eff = λ P_μ`. -/
+@[expose]
 noncomputable def effectiveDecayRate (Dα lam mu dy : ℝ) : ℝ :=
   lam * mortalArrivalProb Dα mu dy
 
@@ -325,6 +378,7 @@ theorem effectiveDecayRate_def (Dα lam mu dy : ℝ) :
     effectiveDecayRate Dα lam mu dy = lam * mortalArrivalProb Dα mu dy := rfl
 
 /-- Mean first-passage time `<T> = ∫₀^∞ S_{λ,μ}(t) dt`. -/
+@[expose]
 noncomputable def drmMfpt (Dα lam mu dy : ℝ) : ℝ :=
   ∫ t in Ioi (0 : ℝ), drmSurvival Dα lam mu dy t
 
@@ -332,6 +386,7 @@ theorem drmMfpt_def (Dα lam mu dy : ℝ) :
     drmMfpt Dα lam mu dy = ∫ t in Ioi (0 : ℝ), drmSurvival Dα lam mu dy t := rfl
 
 /-- Trapezoidal rule approximation `I_μ(t_n)` for `∫₀^{t_n} (1 - S_μ(t')) dt'`. -/
+@[expose]
 noncomputable def trapezoidRecruitmentIntegral (Dα mu dy : ℝ) (grid : ℕ → ℝ) (n : ℕ) : ℝ :=
   ∑ j ∈ Finset.Icc 1 n,
     (((1 - mortalSurvival Dα mu dy (grid j)) +
@@ -346,6 +401,7 @@ theorem trapezoidRecruitmentIntegral_def (Dα mu dy : ℝ) (grid : ℕ → ℝ) 
           (grid j - grid (j - 1)) := rfl
 
 /-- Numerical approximation `S_μ(t_n) exp(-λ I_μ(t_n))` to the full survival probability. -/
+@[expose]
 noncomputable def trapezoidDrmSurvival (Dα lam mu dy : ℝ) (grid : ℕ → ℝ) (n : ℕ) : ℝ :=
   mortalSurvival Dα mu dy (grid n) *
     Real.exp (-lam * trapezoidRecruitmentIntegral Dα mu dy grid n)
@@ -684,7 +740,9 @@ theorem rmMsd_at_zero {Dα α lam mu t : ℝ} (hα : α < 2) (hmu : 0 < mu) (ht 
 /-- Single-trajectory mortal survival reduces to `freeSurvival` at `μ = 0`. -/
 theorem mortalSurvival_zero_mortality (Dα dy t : ℝ) :
     mortalSurvival Dα 0 dy t = freeSurvival Dα dy t := by
-  simp [mortalSurvival_def, freeSurvival_def, TauCeti.Real.erfc_def]
-  ring
+  by_cases ht : t ≤ 0
+  · simp [ht]
+  · simp [mortalSurvival_def, freeSurvival_def, ht, TauCeti.Real.erfc_def]
+    ring
 
 end Papers.arxiv_2610_08022

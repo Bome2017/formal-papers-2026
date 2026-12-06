@@ -37,7 +37,7 @@ Conjecture modulo $2^p+2^q$"* (`arXiv:2601.06208v1`):
   `twoPowMulTriplet_step_eq_reduced`, `twoPowMulTrivialCycle`,
   `twoPowMulTriplet_isCycle_trivial`, `twoPowMulTrivialCycle_card`,
   `twoPowMulTriplet_isAdmissible`.
-- `triplet_12_14_10`, `triplet_12_14_10_isCycle_trivial`,
+- `triplet121410`, `triplet_12_14_10_isCycle_trivial`,
   `triplet_12_14_10_isCycle_four`, `triplet_12_14_10_isCycle_1305`.
 - `twoPowSumTriplet`, `twoPowSumStep`, `twoPowSumTriplet_step_eq`,
   `twoPowSumStep_eq_reduced`, `twoPowSumTrivialCycle`, `twoPowSumTrivialCycle_card`,
@@ -48,33 +48,39 @@ Conjecture modulo $2^p+2^q$"* (`arXiv:2601.06208v1`):
 ## Source correspondence
 
 - `Bouhamidi_ArXiv.tex` (`arXiv:2601.06208v1`, Section 2):
-  - `\label{map_d=2^qd'}`, `\label{map_case4_0BisA^q}`: `twoPowMulTriplet_step_eq`,
+  - Eqs. (6)–(7) (`Bouhamidi_ArXiv.tex:225-237`): `twoPowMulTriplet_step_eq`,
     `twoPowMulTriplet_step_eq_reduced`.
-  - Theorem 2.1: `twoPowMulTriplet_isCycle_trivial`,
-    `twoPowMulTrivialCycle_card`, `twoPowMulTriplet_isAdmissible`.
-  - Example 2.1: `triplet_12_14_10` and its three cycles $\Omega(5), \Omega(4), \Omega(1305)$.
-  - `\label{parametersd_dp+dq}`, `\label{TrivialCycle2p2q}`:
+  - Theorem 2.1 (`Bouhamidi_ArXiv.tex:239-250`), Eqs. (8)–(9):
+    `twoPowMulTriplet_isCycle_trivial`, `twoPowMulTrivialCycle_card`,
+    `twoPowMulTriplet_isAdmissible`.
+  - Example 2.1 (`Bouhamidi_ArXiv.tex:264-272`): `triplet121410` and its three cycles
+    $\Omega(5), \Omega(4), \Omega(1305)$.
+  - Eqs. (10)–(13) (`Bouhamidi_ArXiv.tex:276-294,309-316`):
     `twoPowSumTriplet`, `twoPowSumStep`, `twoPowSumStep_eq_reduced`, `twoPowSumTrivialCycle`.
-  - Conjecture 2.1: `exceptionalPQSet`, the nine exceptional
+  - Conjecture 2.1 (`Bouhamidi_ArXiv.tex:301-374`): `exceptionalPQSet`, the nine exceptional
     cycles, and `MainConjecture2p2q`.
-  - Example 2.2: `twoPowSumTriplet_zero_zero_eq`, `twoPowSumTriplet_three_one_eq`,
+  - Example 2.2 (`Bouhamidi_ArXiv.tex:380-460`, Eqs. (14)–(15)):
+    `twoPowSumTriplet_zero_zero_eq`, `twoPowSumTriplet_three_one_eq`,
     `twoPowSumStep_two_zero_iterate_95`, `twoPowSumStep_two_zero_iterate_83`, and the
     $(25, 0)$ trivial cycle facts.
-  - `\label{mapMainConjecture_dpSimple}`, Conjecture 2.2, Example 2.3: `equalPowTriplet`,
-    `equalPowStep`, `equalPowStep_one_cases`, `MainConjecture2p`,
-    `mainConjecture2p_of_mainConjecture2p2q`.
+  - Eq. (16) (`Bouhamidi_ArXiv.tex:471-476`), Conjecture 2.2 (`479-490`), and Example 2.3
+    (`492-508`, Eq. (17)): `equalPowTriplet`, `equalPowStep`, `equalPowStep_one_cases`,
+    `MainConjecture2p`, `mainConjecture2p_of_mainConjecture2p2q`.
 
 ## Formalization Notes
 
-- Example 2.1 prints the second cycle of $(12, 14, 10)_+$ as $4 \to 8 \to 16 \to 22 \to 4$ while
-  stating length $6$; the full $6$-cycle is $4 \to 8 \to 16 \to 22 \to 34 \to 48 \to 4$.
-- Conjecture 2.1(2)(b) writes $(36, 40, 30)_+$ instead of $(36, 40, 32)_+$ for $(p, q) = (5, 2)$
-  and prints $\omega^{(1)}_{5,2} = 87176$ instead of $\omega^{(2)}_{5,2} = 87176$.
-- Example 2.2(4) writes $(33445533, 33445534, 33445532)_+$ instead of
-  $(33554433, 33554434, 33554432)_+$ for $(p, q) = (25, 0)$. See `README.md#formalization-notes`.
+- Example 2.1 (`Bouhamidi_ArXiv.tex:268`) prints the second cycle of $(12, 14, 10)_+$ as
+  $4 \to 8 \to 16 \to 22 \to 4$ while stating length $6$; the full $6$-cycle is
+  $4 \to 8 \to 16 \to 22 \to 34 \to 48 \to 4$.
+- Conjecture 2.1(2)(b) (`Bouhamidi_ArXiv.tex:324-325`) writes $(36, 40, 30)_+$ instead of
+  $(36, 40, 32)_+$ for $(p, q) = (5, 2)$ and prints $\omega^{(1)}_{5,2} = 87176$ instead of
+  $\omega^{(2)}_{5,2} = 87176$.
+- Example 2.2(4) (`Bouhamidi_ArXiv.tex:421`) writes $(33445533, 33445534, 33445532)_+$ instead
+  of $(33554433, 33554434, 33554432)_+$ for $(p, q) = (25, 0)$. See
+  `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_06208
 
@@ -90,6 +96,7 @@ private lemma stepTail_eq_iterate (f : ℕ → ℕ) (k x : ℕ) : stepTail f k x
   | succ k ih => simp only [stepTail, Function.iterate_succ_apply]; exact ih (f x)
 
 /-- Tail-recursive accumulator helper for `iterateList`. -/
+@[expose]
 def orbitListAux (f : ℕ → ℕ) : ℕ → ℕ → List ℕ → List ℕ
   | 0, _, acc => acc.reverse
   | k + 1, x, acc => orbitListAux f k (f x) (x :: acc)
@@ -106,6 +113,7 @@ lemma orbitListAux_succ (f : ℕ → ℕ) (k x : ℕ) (acc : List ℕ) :
   rfl
 
 /-- Forward orbit list `[x, f x, ..., f^[k - 1] x]` computed tail-recursively in `k` steps. -/
+@[expose]
 def iterateList (f : ℕ → ℕ) (k x : ℕ) : List ℕ :=
   orbitListAux f k x []
 
@@ -318,6 +326,7 @@ private lemma isCycle_of_eq_iterateList (t : CollatzTriplet) {l : List ℕ} {ω 
 
 /-- The Collatz-like triplet $(d, d + 2^q, d - 2^q)_+ = (2^q d', 2^q(d'+1), 2^q(d'-1))_+$ for
 $q \ge 0$ and $d' \ge 2$ (Subsection 2.1). -/
+@[expose]
 def twoPowMulTriplet (q d' : ℕ) (hd' : 2 ≤ d') : CollatzTriplet where
   d := 2 ^ q * d'
   α := 2 ^ q * (d' + 1)
@@ -376,6 +385,7 @@ theorem twoPowMulTriplet_step_eq_reduced (q d' : ℕ) (hd' : 2 ≤ d') {n : ℕ}
 
 /-- The trivial cycle $\Omega(\beta / 2^q) = \Omega(d' - 1)$ of length $d' + q$ associated to
 `twoPowMulTriplet q d' hd'`. -/
+@[expose]
 def twoPowMulTrivialCycle (q d' : ℕ) : Finset ℕ :=
   ((Finset.range (q + 1)).image (fun j ↦ 2 ^ j * (d' - 1))) ∪
     ((Finset.Icc 1 d').image (fun m ↦ m * (2 ^ q * (d' - 1))))
@@ -550,41 +560,43 @@ theorem twoPowMulTrivialCycle_zero (d : ℕ) (hd : 2 ≤ d) :
 
 /-- Example 2.1: the admissible triplet
 $(12, 14, 10)_+ = (2^1 \cdot 6, 2^1 \cdot 7, 2^1 \cdot 5)_+$. -/
-def triplet_12_14_10 : CollatzTriplet :=
+@[expose]
+def triplet121410 : CollatzTriplet :=
   twoPowMulTriplet 1 6 (by decide)
 
 /-- Example 2.1: the trivial cycle $\Omega(5) = \{5, 10, 20, 30, 40, 50, 60\}$ of length $7$ for
 $(12, 14, 10)_+$. -/
 theorem triplet_12_14_10_isCycle_trivial :
-    triplet_12_14_10.IsCycle ({5, 10, 20, 30, 40, 50, 60} : Finset ℕ) := by
+    triplet121410.IsCycle ({5, 10, 20, 30, 40, 50, 60} : Finset ℕ) := by
   have heq : ({5, 10, 20, 30, 40, 50, 60} : Finset ℕ) = twoPowMulTrivialCycle 1 6 := by decide
   rw [heq]; exact twoPowMulTriplet_isCycle_trivial 1 6 (by decide)
 
 /-- Example 2.1: the second cycle $\Omega(4) = \{4, 8, 16, 22, 34, 48\}$ of length $6$ for
 $(12, 14, 10)_+$ (the paper's display omitted the last two steps $34 \to 48$). -/
 theorem triplet_12_14_10_isCycle_four :
-    triplet_12_14_10.IsCycle ({4, 8, 16, 22, 34, 48} : Finset ℕ) := by
+    triplet121410.IsCycle ({4, 8, 16, 22, 34, 48} : Finset ℕ) := by
   have heq : ({4, 8, 16, 22, 34, 48} : Finset ℕ) =
-      (iterateList triplet_12_14_10.step 6 4).toFinset := by decide
+      (iterateList triplet121410.step 6 4).toFinset := by decide
   rw [heq]
-  exact (isCycle_of_eq_iterateList triplet_12_14_10 rfl (by decide) (by decide)
+  exact (isCycle_of_eq_iterateList triplet121410 rfl (by decide) (by decide)
     (by decide) (by decide) (by decide)).1
 
 /-- Example 2.1: the third cycle $\Omega(1305)$ of length $17$ for $(12, 14, 10)_+$. -/
-def cycle_12_14_10_1305 : List ℕ :=
+@[expose] def cycle121410Of1305 : List ℕ :=
   [1305, 1530, 1790, 2090, 2440, 2850, 3330, 3890, 4540,
     5300, 6190, 7230, 8440, 9850, 11500, 13420, 15660]
 
-/-- Example 2.1: `cycle_12_14_10_1305` is a $17$-cycle for $(12, 14, 10)_+$. -/
+/-- Example 2.1: `cycle121410Of1305` is a $17$-cycle for $(12, 14, 10)_+$. -/
 theorem triplet_12_14_10_isCycle_1305 :
-    triplet_12_14_10.IsCycle cycle_12_14_10_1305.toFinset ∧
-      cycle_12_14_10_1305.toFinset.card = 17 :=
-  isCycle_of_eq_iterateList triplet_12_14_10 rfl (by decide) (by decide)
+    triplet121410.IsCycle cycle121410Of1305.toFinset ∧
+      cycle121410Of1305.toFinset.card = 17 :=
+  isCycle_of_eq_iterateList triplet121410 rfl (by decide) (by decide)
     (by decide) (by decide) (by decide)
 
 /-! ### 2. The $(2^p + 2^q, 2^p + 2^{q+1}, 2^p)_+$ Family ($p \ge q \ge 0$) -/
 
 /-- The Collatz-like triplet $(2^p + 2^q, 2^p + 2^{q+1}, 2^p)_+$ for $p \ge q \ge 0$. -/
+@[expose]
 def twoPowSumTriplet (p q : ℕ) (hpq : q ≤ p) : CollatzTriplet where
   d := 2 ^ p + 2 ^ q
   α := 2 ^ p + 2 ^ (q + 1)
@@ -630,6 +642,7 @@ theorem twoPowSumTriplet_eq_twoPowMulTriplet (p q : ℕ) (hpq : q ≤ p) :
   · rfl
 
 /-- The explicit operator $T_{p,q} : \mathbb{N} \to \mathbb{N}$. -/
+@[expose]
 def twoPowSumStep (p q n : ℕ) : ℕ :=
   if (2 ^ p + 2 ^ q) ∣ n then n / (2 ^ p + 2 ^ q)
   else ((2 ^ p + 2 ^ (q + 1)) * n + 2 ^ p * (n % (2 ^ p + 2 ^ q))) / (2 ^ p + 2 ^ q)
@@ -660,6 +673,7 @@ theorem twoPowSumStep_eq_reduced (p q : ℕ) (hpq : q ≤ p) {n : ℕ}
 
 /-- The trivial cycle $\Omega(2^{p-q})$ of length $2^{p-q} + q + 1$ for
 $(2^p + 2^q, 2^p + 2^{q+1}, 2^p)_+$. -/
+@[expose]
 def twoPowSumTrivialCycle (p q : ℕ) : Finset ℕ :=
   ((Finset.range (q + 1)).image (fun j ↦ 2 ^ j * 2 ^ (p - q))) ∪
     ((Finset.Icc 1 (2 ^ (p - q) + 1)).image (fun m ↦ m * 2 ^ p))
@@ -703,29 +717,35 @@ theorem twoPowSumTrivialCycle_min_mem (p q : ℕ) :
 
 /-- The exceptional exponent set $\mathbb{E} \subset \mathbb{N}_0 \times \mathbb{N}_0$ in
 Conjecture 2.1. -/
+@[expose]
 def exceptionalPQSet : Finset (ℕ × ℕ) :=
   {(1, 0), (2, 1), (2, 2), (3, 0), (4, 0), (5, 2), (6, 2), (7, 0)}
 
 /-- Non-trivial cycle $\Omega(\omega_{1,0})$ of length $9$ starting at $14$ for $(3, 4, 2)_+$. -/
-def exceptionalCycle_1_0 : List ℕ :=
+@[expose]
+def exceptionalCycle10 : List ℕ :=
   [14, 20, 28, 38, 52, 70, 94, 126, 42]
 
 /-- Non-trivial cycle $\Omega(\omega_{2,1})$ of length $7$ starting at $74$ for $(6, 8, 4)_+$. -/
+@[expose]
 def exceptionalCycle_2_1 : List ℕ :=
   [74, 100, 136, 184, 248, 332, 444]
 
 /-- Non-trivial cycle $\Omega(\omega_{2,2})$ of length $6$ starting at $67$ for $(8, 12, 4)_+$. -/
+@[expose]
 def exceptionalCycle_2_2 : List ℕ :=
   [67, 102, 156, 236, 356, 536]
 
 /-- Non-trivial cycle $\Omega(\omega_{3,0})$ of length $21$ starting at $280$ for $(9, 10, 8)_+$. -/
-def exceptionalCycle_3_0 : List ℕ :=
+@[expose]
+def exceptionalCycle30 : List ℕ :=
   [280, 312, 352, 392, 440, 496, 552, 616, 688, 768, 856,
     952, 1064, 1184, 1320, 1472, 1640, 1824, 2032, 2264, 2520]
 
 /-- Non-trivial cycle $\Omega(\omega_{4,0})$ of length $49$ starting at $1264$ for
 $(17, 18, 16)_+$. -/
-def exceptionalCycle_4_0 : List ℕ :=
+@[expose]
+def exceptionalCycle40 : List ℕ :=
   [1264, 1344, 1424, 1520, 1616, 1712, 1824, 1936, 2064, 2192, 2336, 2480, 2640,
     2800, 2976, 3152, 3344, 3552, 3776, 4000, 4240, 4496, 4768, 5056, 5360, 5680,
     6016, 6384, 6768, 7168, 7600, 8048, 8528, 9040, 9584, 10160, 10768, 11408, 12080,
@@ -733,6 +753,7 @@ def exceptionalCycle_4_0 : List ℕ :=
 
 /-- First non-trivial cycle $\Omega(\omega^{(1)}_{5,2})$ of length $70$ starting at $76200$ for
 $(36, 40, 32)_+$. -/
+@[expose]
 def exceptionalCycle1_5_2 : List ℕ :=
   [76200, 84688, 94112, 104576, 116224, 129152, 143520, 159488, 177216, 196928,
     218816, 243136, 270176, 300224, 333600, 370688, 411904, 457696, 508576, 565088,
@@ -745,6 +766,7 @@ def exceptionalCycle1_5_2 : List ℕ :=
 
 /-- Second non-trivial cycle $\Omega(\omega^{(2)}_{5,2})$ of length $35$ starting at $87176$ for
 $(36, 40, 32)_+$. -/
+@[expose]
 def exceptionalCycle2_5_2 : List ℕ :=
   [87176, 96880, 107648, 119616, 132928, 147712, 164128, 182368, 202656, 225184,
     250208, 278016, 308928, 343264, 381408, 423808, 470912, 523264, 581408, 646016,
@@ -753,6 +775,7 @@ def exceptionalCycle2_5_2 : List ℕ :=
 
 /-- Non-trivial cycle $\Omega(\omega_{6,2})$ of length $69$ starting at $1264$ for
 $(68, 72, 64)_+$. -/
+@[expose]
 def exceptionalCycle_6_2 : List ℕ :=
   [1264, 1376, 1472, 1600, 1728, 1856, 1984, 2112, 2240, 2432, 2624, 2816, 3008,
     3200, 3392, 3648, 3904, 4160, 4416, 4736, 5056, 5376, 5696, 6080, 6464, 6848,
@@ -762,36 +785,38 @@ def exceptionalCycle_6_2 : List ℕ :=
     54272, 57472, 60864, 64448, 68288, 72320, 76608, 81152, 85952]
 
 /-- Concrete arithmetic step function for $(p, q) = (7, 0)$, i.e., $(129, 130, 128)_+$. -/
-def step7_0 (n : ℕ) : ℕ :=
+@[expose]
+def step70 (n : ℕ) : ℕ :=
   if 129 ∣ n then n / 129 else (130 * n + 128 * (n % 129)) / 129
 
-/-- Agreement between `(twoPowSumTriplet 7 0 _).step` and `step7_0`. -/
+/-- Agreement between `(twoPowSumTriplet 7 0 _).step` and `step70`. -/
 theorem twoPowSumTriplet_7_0_step_eq (n : ℕ) :
-    (twoPowSumTriplet 7 0 (by decide)).step n = step7_0 n := by
+    (twoPowSumTriplet 7 0 (by decide)).step n = step70 n := by
   rw [twoPowSumTriplet_step_eq]
-  unfold twoPowSumStep step7_0
+  unfold twoPowSumStep step70
   norm_num
 
 /-- Non-trivial cycle $\Omega(\omega_{7,0})$ of length $630$ starting at $3027584$ for
 $(129, 130, 128)_+$. -/
-def exceptionalCycle_7_0 : List ℕ :=
-  iterateList step7_0 630 3027584
+@[expose]
+def exceptionalCycle70 : List ℕ :=
+  iterateList step70 630 3027584
 
-/-- Definitional unfolding of `exceptionalCycle_7_0`. -/
+/-- Definitional unfolding of `exceptionalCycle70`. -/
 lemma exceptionalCycle_7_0_def :
-    exceptionalCycle_7_0 = iterateList step7_0 630 3027584 :=
+    exceptionalCycle70 = iterateList step70 630 3027584 :=
   rfl
 
-/-- The first element of `exceptionalCycle_7_0` is `3027584`. -/
+/-- The first element of `exceptionalCycle70` is `3027584`. -/
 theorem exceptionalCycle_7_0_head? :
-    exceptionalCycle_7_0.head? = some 3027584 := by
+    exceptionalCycle70.head? = some 3027584 := by
   rw [exceptionalCycle_7_0_def, iterateList_eq_map_range, List.range_succ_eq_map, List.map_cons]
   rfl
 
 /-- Cycle verification for $\Omega(\omega_{1,0})$ (length $9$). -/
 theorem exceptionalCycle_1_0_isCycle :
-    (twoPowSumTriplet 1 0 (by decide)).IsCycle exceptionalCycle_1_0.toFinset ∧
-      exceptionalCycle_1_0.toFinset.card = 9 :=
+    (twoPowSumTriplet 1 0 (by decide)).IsCycle exceptionalCycle10.toFinset ∧
+      exceptionalCycle10.toFinset.card = 9 :=
   isCycle_of_eq_iterateList _ rfl (by decide) (by decide) (by decide) (by decide) (by decide)
 
 /-- Cycle verification for $\Omega(\omega_{2,1})$ (length $7$). -/
@@ -808,14 +833,14 @@ theorem exceptionalCycle_2_2_isCycle :
 
 /-- Cycle verification for $\Omega(\omega_{3,0})$ (length $21$). -/
 theorem exceptionalCycle_3_0_isCycle :
-    (twoPowSumTriplet 3 0 (by decide)).IsCycle exceptionalCycle_3_0.toFinset ∧
-      exceptionalCycle_3_0.toFinset.card = 21 :=
+    (twoPowSumTriplet 3 0 (by decide)).IsCycle exceptionalCycle30.toFinset ∧
+      exceptionalCycle30.toFinset.card = 21 :=
   isCycle_of_eq_iterateList _ rfl (by decide) (by decide) (by decide) (by decide) (by decide)
 
 /-- Cycle verification for $\Omega(\omega_{4,0})$ (length $49$). -/
 theorem exceptionalCycle_4_0_isCycle :
-    (twoPowSumTriplet 4 0 (by decide)).IsCycle exceptionalCycle_4_0.toFinset ∧
-      exceptionalCycle_4_0.toFinset.card = 49 :=
+    (twoPowSumTriplet 4 0 (by decide)).IsCycle exceptionalCycle40.toFinset ∧
+      exceptionalCycle40.toFinset.card = 49 :=
   isCycle_of_eq_iterateList _ rfl (by decide) (by decide) (by decide) (by decide) (by decide)
 
 /-- Cycle verification for $\Omega(\omega^{(1)}_{5,2})$ (length $70$). -/
@@ -838,35 +863,37 @@ theorem exceptionalCycle_6_2_isCycle :
 
 /-- Cycle verification for $\Omega(\omega_{7,0})$ (length $630$). -/
 theorem exceptionalCycle_7_0_isCycle :
-    (twoPowSumTriplet 7 0 (by decide)).IsCycle exceptionalCycle_7_0.toFinset ∧
-      exceptionalCycle_7_0.toFinset.card = 630 := by
+    (twoPowSumTriplet 7 0 (by decide)).IsCycle exceptionalCycle70.toFinset ∧
+      exceptionalCycle70.toFinset.card = 630 := by
   have hfull :
-      checkChunks step7_0 3027584 false (List.replicate 21 30) 3027584 = some 3027584 := by
+      checkChunks step70 3027584 false (List.replicate 21 30) 3027584 = some 3027584 := by
     decide
   have hearly :
-      checkChunks step7_0 3027584 true (List.replicate 20 30 ++ [29]) (step7_0 3027584) =
+      checkChunks step70 3027584 true (List.replicate 20 30 ++ [29]) (step70 3027584) =
         some 3027584 := by
     decide
-  obtain ⟨hper, hmin, -⟩ := checkChunks_spec step7_0 3027584 false _ 3027584 3027584 hfull
-  obtain ⟨-, -, hnoearly⟩ := checkChunks_spec step7_0 3027584 true _ _ 3027584 hearly
-  exact isCycle_of_step_fn (twoPowSumTriplet 7 0 (by decide)) step7_0 twoPowSumTriplet_7_0_step_eq
+  obtain ⟨hper, hmin, -⟩ := checkChunks_spec step70 3027584 false _ 3027584 3027584 hfull
+  obtain ⟨-, -, hnoearly⟩ := checkChunks_spec step70 3027584 true _ _ 3027584 hearly
+  exact isCycle_of_step_fn (twoPowSumTriplet 7 0 (by decide)) step70 twoPowSumTriplet_7_0_step_eq
     (by decide) (by decide) (hnoearly rfl) hper hmin
 
 /-- The non-trivial cycle $\Omega(\omega_{p,q})$ for $(p, q) \in \mathbb{E} \setminus \{(5, 2)\}$.
 -/
+@[expose]
 def exceptionalCycleOf (p q : ℕ) : Finset ℕ :=
   match p, q with
-  | 1, 0 => exceptionalCycle_1_0.toFinset
+  | 1, 0 => exceptionalCycle10.toFinset
   | 2, 1 => exceptionalCycle_2_1.toFinset
   | 2, 2 => exceptionalCycle_2_2.toFinset
-  | 3, 0 => exceptionalCycle_3_0.toFinset
-  | 4, 0 => exceptionalCycle_4_0.toFinset
+  | 3, 0 => exceptionalCycle30.toFinset
+  | 4, 0 => exceptionalCycle40.toFinset
   | 6, 2 => exceptionalCycle_6_2.toFinset
-  | 7, 0 => exceptionalCycle_7_0.toFinset
+  | 7, 0 => exceptionalCycle70.toFinset
   | _, _ => ∅
 
 /-- Minimum element $\omega_{p,q}$ of `exceptionalCycleOf p q` for
 $(p, q) \in \mathbb{E} \setminus \{(5, 2)\}$. -/
+@[expose]
 def exceptionalMinOf (p q : ℕ) : ℕ :=
   match p, q with
   | 1, 0 => 14
@@ -882,6 +909,7 @@ def exceptionalMinOf (p q : ℕ) : ℕ :=
 $(2^p + 2^q, 2^p + 2^{q+1}, 2^p)_+$ is strongly admissible, of order $1$ outside
 `exceptionalPQSet`, of order $2$ on `exceptionalPQSet \ {(5, 2)}`, and of order $3$ at
 $(5, 2)$ (with triplet $(36, 40, 32)_+$ and second cycle minimum $\omega^{(2)}_{5,2} = 87176$). -/
+@[expose]
 def MainConjecture2p2q : Prop :=
   ∀ (p q : ℕ) (hpq : q ≤ p),
     (twoPowSumTriplet p q hpq).IsStronglyAdmissible ∧
@@ -997,6 +1025,7 @@ theorem twoPowSumTriplet_25_zero_facts :
 
 /-- The equal-exponent triplet $(2^{p+1}, 3 \cdot 2^p, 2^p)_+$ obtained by setting $p = q \ge 0$
 (Subsection 2.3). -/
+@[expose]
 def equalPowTriplet (p : ℕ) : CollatzTriplet :=
   twoPowSumTriplet p p le_rfl
 
@@ -1010,6 +1039,7 @@ theorem equalPowTriplet_params (p : ℕ) :
   refine ⟨?_, ?_, rfl⟩ <;> (rw [pow_succ]; ring)
 
 /-- The simplified step operator $T_p : \mathbb{N} \to \mathbb{N}$ for $p \ge 0$. -/
+@[expose]
 def equalPowStep (p n : ℕ) : ℕ :=
   if (2 ^ (p + 1)) ∣ n then n / 2 ^ (p + 1)
   else (3 * n + n % 2 ^ (p + 1)) / 2
@@ -1044,6 +1074,7 @@ theorem equalPowStep_one_cases (n : ℕ) :
 
 /-- The trivial cycle $\Omega(1) = \{1, 2, 4, \dots, 2^{p+1}\}$ of length $p + 2$ for
 `equalPowTriplet p`. -/
+@[expose]
 def equalPowTrivialCycle (p : ℕ) : Finset ℕ :=
   (Finset.range (p + 2)).image (fun j ↦ 2 ^ j)
 
@@ -1071,6 +1102,7 @@ theorem twoPowSumTrivialCycle_diag_eq (p : ℕ) :
 $(2^{p+1}, 3 \cdot 2^p, 2^p)_+$ is strongly admissible of order $1$ with unique cycle
 $\Omega(1) = \{1, 2, \dots, 2^{p+1}\}$; for $p = 2$, $(8, 12, 4)_+$ is strongly admissible of
 order $2$ with cycles $\{1, 2, 4, 8\}$ and $\{67, 102, 156, 236, 356, 536\}$. -/
+@[expose]
 def MainConjecture2p : Prop :=
   (∀ p : ℕ, p ≠ 2 →
     (equalPowTriplet p).IsStronglyAdmissible ∧

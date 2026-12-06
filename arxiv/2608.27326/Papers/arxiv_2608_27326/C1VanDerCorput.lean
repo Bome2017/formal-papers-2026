@@ -10,13 +10,14 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2608_27326.CrystalFloquet
 public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDimension
 public import Mathlib.Topology.MetricSpace.Holder
 
 import PaperLib.Analysis.Fourier.AnalyticSublevel
 import PaperLib.Analysis.Fourier.LacunaryLevelSet
+import Papers.arxiv_2608_27326.CrystalFloquet
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.Complex.CauchyIntegral
@@ -28,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # $C^1$ and $C^{1+\alpha}$ Van der Corput Estimates, Dispersive Corollaries, and Nonflatness
 
-Formalization of Section 4 (`\S\,\ref{ap:A}`) and Theorems 1.6(i)–(ii) of
+Formalization of Section 4 (`CCrystals.tex:879-997`) and Theorems 1.6(i)–(ii) of
 Leclerc–Sabri–Sahlsten, *Arbitrarily Fast Quantum Dispersion in Long-Range Crystals*,
 under standard Lean axioms.
 
@@ -58,6 +59,7 @@ namespace Papers.arxiv_2608_27326
 /-! ### 1. Hölder norms, nonflatness, and Section 4.2 example definitions -/
 
 /-- The $\alpha$-Hölder seminorm of `f : ℝ → E` on `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 def holderSeminormOn {E : Type*} [NormedAddCommGroup E] (α : ℝ) (f : ℝ → E) : ℝ :=
   sSup {r : ℝ | ∃ x ∈ Set.Icc (0 : ℝ) 1, ∃ y ∈ Set.Icc (0 : ℝ) 1,
     x ≠ y ∧ r = ‖f x - f y‖ / |x - y| ^ α}
@@ -69,6 +71,7 @@ theorem holderSeminormOn_def {E : Type*} [NormedAddCommGroup E] (α : ℝ) (f : 
   rw [holderSeminormOn]
 
 /-- The $\alpha$-Hölder norm `‖f‖_{C^α([0,1])}` as `sup_{[0,1]} ‖f‖ + [f]_{C^α([0,1])}`. -/
+@[nolint defsWithUnderscore]
 def holderNormOn {E : Type*} [NormedAddCommGroup E] (α : ℝ) (f : ℝ → E) : ℝ :=
   sSup ((fun x ↦ ‖f x‖) '' Set.Icc (0 : ℝ) 1) + holderSeminormOn α f
 
@@ -79,6 +82,7 @@ theorem holderNormOn_def {E : Type*} [NormedAddCommGroup E] (α : ℝ) (f : ℝ 
   rw [holderNormOn]
 
 /-- The $C^{1+\alpha}([0,1])$ norm `sup_{[0,1]} |h| + ‖h'‖_{C^α([0,1])}`. -/
+@[nolint defsWithUnderscore]
 def c1AlphaNormOn (α : ℝ) (h h' : ℝ → ℝ) : ℝ :=
   sSup ((fun x ↦ |h x|) '' Set.Icc (0 : ℝ) 1) + holderNormOn α h'
 
@@ -88,6 +92,7 @@ theorem c1AlphaNormOn_def (α : ℝ) (h h' : ℝ → ℝ) :
   rw [c1AlphaNormOn]
 
 /-- Algom–Chang–Wu–Wu $\delta$-nonflatness of `f : ℝ → ℝ` on a subset `J ⊆ ℝ`. -/
+@[nolint defsWithUnderscore]
 def IsDeltaNonflat (δ : ℝ) (f : ℝ → ℝ) (J : Set ℝ) : Prop :=
   ∀ ε > 0, ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ A ⊆ J, Bornology.IsBounded A →
     Metric.diam (f '' A) < (2 : ℝ) ^ (-(n : ℤ)) →
@@ -113,6 +118,7 @@ theorem isDeltaNonflat_def (δ : ℝ) (f : ℝ → ℝ) (J : Set ℝ) :
   rw [IsDeltaNonflat]
 
 /-- Smooth flat-at-zero bump derivative `f(x) = exp(-1/x^2)` for `x > 0`, `0` for `x ≤ 0`. -/
+@[nolint defsWithUnderscore]
 def flatExpDeriv (x : ℝ) : ℝ :=
   if x ≤ 0 then 0 else Real.exp (-(x ^ 2)⁻¹)
 
@@ -131,6 +137,7 @@ theorem flatExpDeriv_def :
   rw [flatExpDeriv]; exact ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr hx)
 
 /-- Antiderivative phase `h(θ) = ∫_0^θ flatExpDeriv x dx` from Section 4.2 Example (ii). -/
+@[nolint defsWithUnderscore]
 def flatExpPhase (θ : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..θ, flatExpDeriv x
 

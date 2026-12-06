@@ -42,9 +42,9 @@ and the Geometry of $\overline{\mathrm{Spec}\,\mathbf{Z}}$*:
 - `globalCurveToGeneric`, `globalCurveToGeneric_eq_cInfty`, `globalCurveSheaf_map_comp_toGeneric`,
   `globalCurveEvalPrime`, `globalCurveEvalPrime_comp_aug`, `globalCurveSheaf_map_comp_evalPrime`:
   generic specialization and finite-prime evaluation morphisms.
-- `globalCurveGenericStalkCocone`, `isColimit_globalCurveGenericStalkCocone`,
+- `globalCurveGenericStalkCocone`, `isColimitGlobalCurveGenericStalkCocone`,
   `globalCurveGenericStalkIsoF12`, `globalCurvePrimeStalkCocone`,
-  `isColimit_globalCurvePrimeStalkCocone`, `globalCurvePrimeStalkIso`: explicit filtered-colimit
+  `isColimitGlobalCurvePrimeStalkCocone`, `globalCurvePrimeStalkIso`: explicit filtered-colimit
   stalk isomorphisms at `etaGlobal` ($\cong \mathbf{F}_{1^2}$) and at `toFin (primePoint p hp)`
   ($\cong \mathbf{F}_{1^2}[T^{\mathbb{Z}[1/p]_{\ge 0}}]$).
 - `bombelliFrobenius`, `xAlgTopFrobenius`, `cInftyFrobenius`, `cInftyFrobeniusHom`,
@@ -55,11 +55,12 @@ and the Geometry of $\overline{\mathrm{Spec}\,\mathbf{Z}}$*:
 ## Source correspondence
 
 Citing `CC.tex` (`arXiv:2609.00299`, Section 7.1):
-- : `finPreimage`, `infPreimage`, `cInftyToF12`, `globalCurveObj`,
-  `globalCurvePresheaf`, `isSheaf_globalCurvePresheaf`, `globalCurveSheaf`,
+- Definition 7.1 (`CC.tex:1064-1078`): `finPreimage`, `infPreimage`, `cInftyToF12`,
+  `globalCurveObj`, `globalCurvePresheaf`, `isSheaf_globalCurvePresheaf`, `globalCurveSheaf`,
   `globalCurveToGeneric`, `globalCurveEvalPrime`, `globalCurveGenericStalkIsoF12`,
   `globalCurvePrimeStalkIso`.
-- : `bombelliFrobenius`, `cInftyFrobenius`, `globalCurveFrobenius`,
+- Definition 7.2 (`CC.tex:1102-1111`): `bombelliFrobenius`, `cInftyFrobenius`,
+  `globalCurveFrobenius`,
   `globalCurveFrobeniusHom`, `not_exists_even_pow_globalCurveTop_endomorphism`,
   `not_exists_sq_globalCurveTop_endomorphism`.
 
@@ -220,7 +221,7 @@ instance isIso_cInftyToF12 (V : Opens (TopCat.of Prop)) (hV : (True : Prop) ∈ 
     (hV : (True : Prop) ∈ V) : (cInftyToF12Iso.{u} V hV).inv =
       spmBaseOverInitialHom (cInftySheaf.{u}.obj.obj (Opposite.op V)) := by rfl
 
-/-! ### 2. Artin gluing structure sheaf $\mathcal{O}_{\bar{\mathscr{C}}}$ (`def:absolute_curve0`) -/
+/-! ### 2. Artin gluing structure sheaf $\mathcal{O}_{\bar{\mathscr{C}}}$ (Definition 7.1) -/
 
 private lemma globalPullback_hom_ext {A B C D : CommSAlgebraOver spmSAlgebraU.{u}}
     {f : A ⟶ C} {g : B ⟶ C} {u v : D ⟶ pullback f g}
@@ -820,9 +821,9 @@ private lemma pushfin_generic_eq
 
 /-- `globalCurveGenericStalkCocone` is a colimit cocone, showing the generic stalk of
 `globalCurveSheaf` at `etaGlobal` is canonically `f12Base` (`CC.tex:1058, 1073-1076`). -/
-def isColimit_globalCurveGenericStalkCocone :
+def isColimitGlobalCurveGenericStalkCocone :
     Limits.IsColimit globalCurveGenericStalkCocone.{u} :=
-  isColimit_of_pushfin toFin_botPoint isColimit_finCurveGenericStalkCocone.{u} rfl
+  isColimit_of_pushfin toFin_botPoint isColimitFinCurveGenericStalkCocone.{u} rfl
     fun ⟨W⟩ ↦ pushfin_generic_eq W
 
 /-- Scoped `HasColimit` instance for the generic stalk diagram at `etaGlobal`. -/
@@ -830,7 +831,7 @@ scoped instance instHasColimitGlobalCurveGenericStalk :
     Limits.HasColimit
       ((OpenNhds.inclusion (X := TopCat.of GlobalCurveSpace) etaGlobal).op ⋙
         globalCurveSheaf.{u}.obj) :=
-  ⟨⟨globalCurveGenericStalkCocone.{u}, isColimit_globalCurveGenericStalkCocone.{u}⟩⟩
+  ⟨⟨globalCurveGenericStalkCocone.{u}, isColimitGlobalCurveGenericStalkCocone.{u}⟩⟩
 
 /-- Canonical isomorphism identifying the filtered-colimit stalk of `globalCurveSheaf` at
 `etaGlobal` ($\eta_{\mathrm{global}}$) with `f12Base` ($\mathbf{F}_{1^2}$,
@@ -841,7 +842,7 @@ def globalCurveGenericStalkIsoF12 :
           globalCurveSheaf.{u}.obj) ≅
       f12Base.{u} :=
   (Limits.colimit.isColimit _).coconePointUniqueUpToIso
-    isColimit_globalCurveGenericStalkCocone.{u}
+    isColimitGlobalCurveGenericStalkCocone.{u}
 
 @[simp, grind =] theorem globalCurveGenericStalkIsoF12_ι_hom
     (U : Opens (TopCat.of GlobalCurveSpace)) (hU : etaGlobal ∈ U) :
@@ -851,7 +852,7 @@ def globalCurveGenericStalkIsoF12 :
         globalCurveGenericStalkIsoF12.{u}.hom =
       globalCurveToGeneric.{u} U ⟨etaGlobal, hU⟩ :=
   (Limits.colimit.isColimit _).comp_coconePointUniqueUpToIso_hom
-    isColimit_globalCurveGenericStalkCocone.{u} (Opposite.op ⟨U, hU⟩)
+    isColimitGlobalCurveGenericStalkCocone.{u} (Opposite.op ⟨U, hU⟩)
 
 /-- Prime stalk cocone over `(OpenNhds (toFin (primePoint p hp))).op ⋙ globalCurveSheaf.obj`
 with apex `finPrimeStalkAlg p`. -/
@@ -945,10 +946,10 @@ private lemma pushfin_prime_eq (p : ℕ) (hp : p.Prime)
 /-- `globalCurvePrimeStalkCocone p hp` is a colimit cocone, showing the stalk of
 `globalCurveSheaf` at `toFin (primePoint p hp)` is canonically
 $\mathbf{F}_{1^2}[T^{\mathbb{Z}[1/p]_{\ge 0}}]$ (`CC.tex:160-216`). -/
-def isColimit_globalCurvePrimeStalkCocone (p : ℕ) (hp : p.Prime) :
+def isColimitGlobalCurvePrimeStalkCocone (p : ℕ) (hp : p.Prime) :
     Limits.IsColimit (globalCurvePrimeStalkCocone.{u} p hp) :=
   isColimit_of_pushfin (rfl : toFin (primePoint p hp) = _)
-    (isColimit_finCurvePrimeStalkCocone.{u} p hp) rfl
+    (isColimitFinCurvePrimeStalkCocone.{u} p hp) rfl
     fun ⟨W⟩ ↦ pushfin_prime_eq p hp W
 
 /-- Scoped `HasColimit` instance for the prime stalk diagram at `toFin (primePoint p hp)`. -/
@@ -956,7 +957,7 @@ scoped instance instHasColimitGlobalCurvePrimeStalk (p : ℕ) (hp : p.Prime) :
     Limits.HasColimit
       ((OpenNhds.inclusion (X := TopCat.of GlobalCurveSpace) (toFin (primePoint p hp))).op ⋙
         globalCurveSheaf.{u}.obj) :=
-  ⟨⟨globalCurvePrimeStalkCocone.{u} p hp, isColimit_globalCurvePrimeStalkCocone.{u} p hp⟩⟩
+  ⟨⟨globalCurvePrimeStalkCocone.{u} p hp, isColimitGlobalCurvePrimeStalkCocone.{u} p hp⟩⟩
 
 /-- Canonical isomorphism identifying the filtered-colimit stalk of `globalCurveSheaf` at
 `toFin (primePoint p hp)` with `finPrimeStalkAlg p`
@@ -967,7 +968,7 @@ def globalCurvePrimeStalkIso (p : ℕ) (hp : p.Prime) :
           globalCurveSheaf.{u}.obj) ≅
       finPrimeStalkAlg.{u} p :=
   (Limits.colimit.isColimit _).coconePointUniqueUpToIso
-    (isColimit_globalCurvePrimeStalkCocone.{u} p hp)
+    (isColimitGlobalCurvePrimeStalkCocone.{u} p hp)
 
 @[simp, grind =] theorem globalCurvePrimeStalkIso_ι_hom (p : ℕ) (hp : p.Prime)
     (U : Opens (TopCat.of GlobalCurveSpace)) (hU : toFin (primePoint p hp) ∈ U) :
@@ -977,7 +978,7 @@ def globalCurvePrimeStalkIso (p : ℕ) (hp : p.Prime) :
         (globalCurvePrimeStalkIso.{u} p hp).hom =
       globalCurveEvalPrime.{u} U p hp hU :=
   (Limits.colimit.isColimit _).comp_coconePointUniqueUpToIso_hom
-    (isColimit_globalCurvePrimeStalkCocone.{u} p hp) (Opposite.op ⟨U, hU⟩)
+    (isColimitGlobalCurvePrimeStalkCocone.{u} p hp) (Opposite.op ⟨U, hU⟩)
 
 /-! ### 4. Odd Bombelli Frobenius, `cInftyFrobenius`, and `globalCurveFrobeniusHom` -/
 

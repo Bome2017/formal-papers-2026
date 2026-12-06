@@ -41,17 +41,20 @@ namespace Papers.arxiv_2607_01340
 
 /-- Exact binomial probability mass function
 $\mathrm{P}(B(n, p) = k) = \binom{n}{k} p^k (1 - p)^{n - k}$. -/
+@[nolint defsWithUnderscore]
 public def binomPmf (n : ℕ) (p : ℝ) (k : ℕ) : ℝ :=
   (n.choose k : ℝ) * p ^ k * (1 - p) ^ (n - k)
 
 /-- Exact cumulative binomial distribution function
 $F(k, n, p) = \sum_{i=0}^{k} \mathrm{P}(B(n, p) = i)$ for integer threshold $k \in \mathbb{Z}$,
 returning $0$ whenever $k < 0$. -/
+@[nolint defsWithUnderscore]
 public def binomCdf (k : ℤ) (n : ℕ) (p : ℝ) : ℝ :=
   if k < 0 then 0 else ∑ i ∈ Finset.range (k.toNat + 1), binomPmf n p i
 
 /-- Bernoulli probability mass function on `Bool` returning `true` with probability $p \in [0, 1]$
 and `false` with probability $1 - p$. -/
+@[nolint defsWithUnderscore]
 public noncomputable def bernoulliPMF (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : PMF Bool :=
   ⟨fun b ↦ if b then ENNReal.ofReal p else ENNReal.ofReal (1 - p), by
     have hsum : ∑ b : Bool, (if b then ENNReal.ofReal p else ENNReal.ofReal (1 - p)) = 1 := by
@@ -531,6 +534,7 @@ private theorem pi_map_comp_inj {α I J : Type*} [Finite α] [Fintype I] [Fintyp
 
 /-- Partition of `M` samples into `⌊M / M₀⌋` disjoint consecutive blocks of size `M₀`
 (Algorithms 2 and 4, `main.tex:386-389, 484-487`). -/
+@[nolint defsWithUnderscore]
 public def extractBlocks {α : Type*} (M M₀ : ℕ) (xs : Fin M → α) :
     Fin (M / M₀) → Fin M₀ → α :=
   fun j t ↦ xs ⟨j.1 * M₀ + t.1, by

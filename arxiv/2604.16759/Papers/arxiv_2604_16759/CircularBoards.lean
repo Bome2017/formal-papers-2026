@@ -28,8 +28,8 @@ Subsection 5.4, `openprob_new.tex`):
    value `circSgValue` together with option and terminal helpers.
 2. **Cyclic symmetries**: invariance of `CircHasThreeInARow`, structural `PGame.Relabelling`, and
    `circSgValue` under cyclic rotation `List.rotate` and spatial reflection `List.reverse`.
-3. **Circular-to-linear bridges**: `circRelabelling_1XX1` identifying circular `[1 X X 1 u]` with
-   linear `[u]`, and `circRelabelling_X1XX1` identifying circular `[X 1 X X 1 u]` with linear
+3. **Circular-to-linear bridges**: `circRelabelling1XX1` identifying circular `[1 X X 1 u]` with
+   linear `[u]`, and `circRelabellingX1XX1` identifying circular `[X 1 X X 1 u]` with linear
    `[u X]`.
 4. **Even-length antipodal symmetry**: Tweedledum–Tweedledee pairing proof of
    `circSgValue_emptyBoard_even` showing $\mathcal{G}((2m)) = 0$.
@@ -70,13 +70,13 @@ Subsection 5.4, `openprob_new.tex`):
   `Papers.«arxiv-2604.16759».circSgValue_eq_one_of_steps`,
   `Papers.«arxiv-2604.16759».circSgValue_ne_of_step`: circular game tree and Grundy helpers.
 - `Papers.«arxiv-2604.16759».circHasThreeInARow_rotate`,
-  `Papers.«arxiv-2604.16759».relabelling_circ_rotate`,
+  `Papers.«arxiv-2604.16759».relabellingCircRotate`,
   `Papers.«arxiv-2604.16759».circSgValue_rotate`,
   `Papers.«arxiv-2604.16759».circHasThreeInARow_reverse`,
-  `Papers.«arxiv-2604.16759».relabelling_circ_reverse`,
+  `Papers.«arxiv-2604.16759».relabellingCircReverse`,
   `Papers.«arxiv-2604.16759».circSgValue_reverse`: cyclic rotation and reflection invariance.
-- `Papers.«arxiv-2604.16759».circRelabelling_1XX1`,
-  `Papers.«arxiv-2604.16759».circRelabelling_X1XX1`: circular-to-linear relabelling bridges.
+- `Papers.«arxiv-2604.16759».circRelabelling1XX1`,
+  `Papers.«arxiv-2604.16759».circRelabellingX1XX1`: circular-to-linear relabelling bridges.
 - `Papers.«arxiv-2604.16759».circSgValue_emptyBoard_even`: even-length circular zero value.
 
 ## Source correspondence
@@ -561,7 +561,7 @@ private def moveEquiv_circ_rotate (w : Board) (r : ℕ) :
     exact rot_back_add_mod m.1.2
 
 /-- Cyclic rotation induces a canonical structural `PGame.Relabelling`. -/
-noncomputable def relabelling_circ_rotate (w : Board) (r : ℕ) :
+noncomputable def relabellingCircRotate (w : Board) (r : ℕ) :
     PGame.Relabelling (treblecrossCircGame (w.rotate r)) (treblecrossCircGame w) :=
   relabelling_circ_of_moveEquiv (fun b ↦ b.rotate r) id (fun b ↦ moveEquiv_circ_rotate b r)
     (fun b m ↦ by
@@ -578,7 +578,7 @@ noncomputable def relabelling_circ_rotate (w : Board) (r : ℕ) :
 /-- Cyclic rotation preserves the circular Sprague–Grundy value. -/
 theorem circSgValue_rotate (w : Board) (r : ℕ) :
     circSgValue (w.rotate r) = circSgValue w :=
-  circSgValue_eq_of_relabelling (relabelling_circ_rotate w r)
+  circSgValue_eq_of_relabelling (relabellingCircRotate w r)
 
 private theorem rev_add_sum_eq_sub_one {n i d : ℕ} (hn : 3 ≤ n) (hd : d ≤ 2) :
     ((3 * n - 3 - i % n) % n + (2 - d)) % n = n - 1 - (i + d) % n := by
@@ -675,7 +675,7 @@ private def moveEquiv_circ_reverse (w : Board) :
     simp only [circRevFin]; omega
 
 /-- Spatial reflection induces a canonical structural `PGame.Relabelling` on circular boards. -/
-noncomputable def relabelling_circ_reverse (w : Board) :
+noncomputable def relabellingCircReverse (w : Board) :
     PGame.Relabelling (treblecrossCircGame w.reverse) (treblecrossCircGame w) :=
   relabelling_circ_of_moveEquiv List.reverse id moveEquiv_circ_reverse
     (fun b m ↦ by
@@ -685,7 +685,7 @@ noncomputable def relabelling_circ_reverse (w : Board) :
 /-- Spatial reflection preserves the circular Sprague–Grundy value. -/
 @[simp]
 theorem circSgValue_reverse (w : Board) : circSgValue w.reverse = circSgValue w :=
-  circSgValue_eq_of_relabelling (relabelling_circ_reverse w)
+  circSgValue_eq_of_relabelling (relabellingCircReverse w)
 
 /-! ### 3. Circular-to-Linear Relabelling Bridges -/
 
@@ -793,7 +793,7 @@ private def moveEquiv_circ_1XX1 (u : Board) :
     simp only [mkLegalMove_val, mkCircLegalMove_val]; omega
 
 /-- Structural relabelling identifying circular `[1 X X 1 u]` with linear `[u]`. -/
-noncomputable def circRelabelling_1XX1 (u : Board) :
+noncomputable def circRelabelling1XX1 (u : Board) :
     PGame.Relabelling
       (treblecrossCircGame ([false, true, true, false] ++ u))
       (treblecrossGame u) :=
@@ -953,7 +953,7 @@ private def moveEquiv_circ_X1XX1 (u : Board) :
     simp only [mkLegalMove_val, mkCircLegalMove_val]; omega
 
 /-- Structural relabelling identifying circular `[X 1 X X 1 u]` with linear `[u X]`. -/
-noncomputable def circRelabelling_X1XX1 (u : Board) :
+noncomputable def circRelabellingX1XX1 (u : Board) :
     PGame.Relabelling
       (treblecrossCircGame ([true, false, true, true, false] ++ u))
       (treblecrossGame (u ++ [true])) :=

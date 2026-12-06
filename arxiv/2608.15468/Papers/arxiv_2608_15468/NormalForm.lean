@@ -83,7 +83,7 @@ Nonminimum-Phase Systems"*, `arXiv:2608.15468v1` (2026), under standard Lean axi
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_15468
 
@@ -95,19 +95,22 @@ section MatrixCLM
 
 /-- Continuous linear map `EuclideanSpace ℝ (Fin q) →L[ℝ] EuclideanSpace ℝ (Fin p)` induced by
 a real `p × q` matrix via `Matrix.toEuclideanLin`. -/
+@[nolint defsWithUnderscore]
 noncomputable def matCLM {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℝ) :
     EuclideanSpace ℝ (Fin q) →L[ℝ] EuclideanSpace ℝ (Fin p) :=
   LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin M)
 
 /-- Definitional unfolding of `matCLM`. -/
 theorem matCLM_def {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℝ) :
-    matCLM M = LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin M) := rfl
+    matCLM M = LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin M) := by
+  unfold matCLM; rfl
 
 /-- Coordinate evaluation of `matCLM M v`. -/
 @[simp, grind =]
 theorem matCLM_apply {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℝ)
     (v : EuclideanSpace ℝ (Fin q)) (i : Fin p) :
-    (matCLM M v) i = ∑ j : Fin q, M i j * v j := rfl
+    (matCLM M v) i = ∑ j : Fin q, M i j * v j := by
+  unfold matCLM; rfl
 
 /-- Zero matrix induces the zero continuous linear map. -/
 @[simp, grind =]
@@ -174,76 +177,92 @@ end MatrixCLM
 section ScalarEuclidean
 
 /-- Canonical embedding of a scalar `y : ℝ` into `EuclideanSpace ℝ (Fin 1)`. -/
+@[nolint defsWithUnderscore]
 def scalarToEuclid (y : ℝ) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 fun _ : Fin 1 ↦ y
 
 /-- Definitional unfolding of `scalarToEuclid`. -/
 theorem scalarToEuclid_def (y : ℝ) :
-    scalarToEuclid y = WithLp.toLp 2 fun _ : Fin 1 ↦ y := rfl
+    scalarToEuclid y = WithLp.toLp 2 fun _ : Fin 1 ↦ y := by
+  unfold scalarToEuclid; rfl
 
 /-- Coordinate evaluation of `scalarToEuclid y`. -/
 @[simp, grind =]
-theorem scalarToEuclid_apply (y : ℝ) (i : Fin 1) : scalarToEuclid y i = y := rfl
+theorem scalarToEuclid_apply (y : ℝ) (i : Fin 1) : scalarToEuclid y i = y := by
+  unfold scalarToEuclid; rfl
 
 /-- Canonical extraction of the scalar coordinate of `v : EuclideanSpace ℝ (Fin 1)`. -/
+@[nolint defsWithUnderscore]
 def euclidScalar (v : EuclideanSpace ℝ (Fin 1)) : ℝ := v 0
 
 /-- Definitional unfolding of `euclidScalar`. -/
-theorem euclidScalar_def (v : EuclideanSpace ℝ (Fin 1)) : euclidScalar v = v 0 := rfl
+theorem euclidScalar_def (v : EuclideanSpace ℝ (Fin 1)) : euclidScalar v = v 0 := by
+  unfold euclidScalar; rfl
 
 /-- Left-inverse round-trip identity `euclidScalar (scalarToEuclid y) = y`. -/
 @[simp, grind =]
-theorem euclidScalar_scalarToEuclid (y : ℝ) : euclidScalar (scalarToEuclid y) = y := rfl
+theorem euclidScalar_scalarToEuclid (y : ℝ) : euclidScalar (scalarToEuclid y) = y := by
+  unfold euclidScalar scalarToEuclid; rfl
 
 /-- Right-inverse round-trip identity `scalarToEuclid (euclidScalar v) = v`. -/
 @[simp, grind =]
 theorem scalarToEuclid_euclidScalar (v : EuclideanSpace ℝ (Fin 1)) :
     scalarToEuclid (euclidScalar v) = v := by
-  ext i; fin_cases i; rfl
+  ext i; fin_cases i; simp [euclidScalar_def, scalarToEuclid_def]
 
 /-- `scalarToEuclid` maps `0` to `0`. -/
-@[simp, grind =] theorem scalarToEuclid_zero : scalarToEuclid 0 = 0 := rfl
+@[simp, grind =] theorem scalarToEuclid_zero : scalarToEuclid 0 = 0 := by
+  ext i; simp [scalarToEuclid_apply]
 
 /-- `scalarToEuclid` preserves addition. -/
 @[simp, grind =]
 theorem scalarToEuclid_add (a b : ℝ) :
-    scalarToEuclid (a + b) = scalarToEuclid a + scalarToEuclid b := rfl
+    scalarToEuclid (a + b) = scalarToEuclid a + scalarToEuclid b := by
+  ext i; simp [scalarToEuclid_apply]
 
 /-- `scalarToEuclid` preserves subtraction. -/
 @[simp, grind =]
 theorem scalarToEuclid_sub (a b : ℝ) :
-    scalarToEuclid (a - b) = scalarToEuclid a - scalarToEuclid b := rfl
+    scalarToEuclid (a - b) = scalarToEuclid a - scalarToEuclid b := by
+  ext i; simp [scalarToEuclid_apply]
 
 /-- `scalarToEuclid` preserves negation. -/
 @[simp, grind =]
-theorem scalarToEuclid_neg (a : ℝ) : scalarToEuclid (-a) = -scalarToEuclid a := rfl
+theorem scalarToEuclid_neg (a : ℝ) : scalarToEuclid (-a) = -scalarToEuclid a := by
+  ext i; simp [scalarToEuclid_apply]
 
 /-- `scalarToEuclid` preserves scalar multiplication. -/
 @[simp, grind =]
-theorem scalarToEuclid_smul (c a : ℝ) : scalarToEuclid (c * a) = c • scalarToEuclid a := rfl
+theorem scalarToEuclid_smul (c a : ℝ) : scalarToEuclid (c * a) = c • scalarToEuclid a := by
+  ext i; simp [scalarToEuclid_apply]
 
 /-- `euclidScalar` maps `0` to `0`. -/
-@[simp, grind =] theorem euclidScalar_zero : euclidScalar 0 = 0 := rfl
+@[simp, grind =] theorem euclidScalar_zero : euclidScalar 0 = 0 := by
+  simp [euclidScalar_def]
 
 /-- `euclidScalar` preserves addition. -/
 @[simp, grind =]
 theorem euclidScalar_add (u v : EuclideanSpace ℝ (Fin 1)) :
-    euclidScalar (u + v) = euclidScalar u + euclidScalar v := rfl
+    euclidScalar (u + v) = euclidScalar u + euclidScalar v := by
+  simp [euclidScalar_def]
 
 /-- `euclidScalar` preserves subtraction. -/
 @[simp, grind =]
 theorem euclidScalar_sub (u v : EuclideanSpace ℝ (Fin 1)) :
-    euclidScalar (u - v) = euclidScalar u - euclidScalar v := rfl
+    euclidScalar (u - v) = euclidScalar u - euclidScalar v := by
+  simp [euclidScalar_def]
 
 /-- `euclidScalar` preserves negation. -/
 @[simp, grind =]
 theorem euclidScalar_neg (u : EuclideanSpace ℝ (Fin 1)) :
-    euclidScalar (-u) = -euclidScalar u := rfl
+    euclidScalar (-u) = -euclidScalar u := by
+  simp [euclidScalar_def]
 
 /-- `euclidScalar` preserves scalar multiplication. -/
 @[simp, grind =]
 theorem euclidScalar_smul (c : ℝ) (u : EuclideanSpace ℝ (Fin 1)) :
-    euclidScalar (c • u) = c * euclidScalar u := rfl
+    euclidScalar (c • u) = c * euclidScalar u := by
+  simp [euclidScalar_def]
 
 /-- The Euclidean norm of `scalarToEuclid y` equals `|y|`. -/
 @[simp, grind =]
@@ -254,11 +273,27 @@ theorem norm_scalarToEuclid (y : ℝ) : ‖scalarToEuclid y‖ = |y| := by
 theorem abs_euclidScalar_eq_norm (v : EuclideanSpace ℝ (Fin 1)) : |euclidScalar v| = ‖v‖ := by
   conv_rhs => rw [← scalarToEuclid_euclidScalar v, norm_scalarToEuclid]
 
-private noncomputable def scalarToEuclidCLM : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1) where
+/-- Right-inverse round-trip using coordinate extraction `v 0`. -/
+theorem scalarToEuclid_apply_zero (v : EuclideanSpace ℝ (Fin 1)) :
+    scalarToEuclid (v 0) = v := by
+  rw [← euclidScalar_def, scalarToEuclid_euclidScalar]
+
+/-- Continuous linear embedding `ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)` sending `y` to
+`scalarToEuclid y`. -/
+@[nolint defsWithUnderscore]
+noncomputable def scalarToEuclidCLM : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1) where
   toFun := scalarToEuclid
   map_add' := scalarToEuclid_add
   map_smul' := scalarToEuclid_smul
   cont := continuous_induced_rng.2 (continuous_pi fun _ ↦ continuous_id)
+
+/-- Pointwise evaluation of `scalarToEuclidCLM`. -/
+@[simp, grind =]
+theorem scalarToEuclidCLM_apply (y : ℝ) : scalarToEuclidCLM y = scalarToEuclid y := by
+  unfold scalarToEuclidCLM; rfl
+
+/-- Continuity of `scalarToEuclid`. -/
+theorem continuous_scalarToEuclid : Continuous scalarToEuclid := scalarToEuclidCLM.continuous
 
 /-- Differentiability of `t ↦ scalarToEuclid (y t)` along a differentiable scalar function `y`. -/
 theorem HasDerivAt.scalarToEuclid {y : ℝ → ℝ} {y' t : ℝ} (hy : HasDerivAt y y' t) :
@@ -278,7 +313,8 @@ end ScalarEuclidean
 section NormBounds
 
 /-- The operator norm of `matCLM M` equals the induced `ℓ²` operator norm `‖M‖`. -/
-theorem opNorm_matCLM {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℝ) : ‖matCLM M‖ = ‖M‖ := rfl
+theorem opNorm_matCLM {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℝ) : ‖matCLM M‖ = ‖M‖ := by
+  unfold matCLM; rfl
 
 /-- Induced `ℓ²` operator norm bound `‖matCLM M v‖ ≤ ‖M‖ * ‖v‖`. -/
 theorem norm_matCLM_le {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℝ)
@@ -313,6 +349,7 @@ section NormalFormTransform
 
 /-- Continuous linear equivalence splitting `EuclideanSpace ℝ (Fin (m + 1))` into its first `m`
 coordinates in `EuclideanSpace ℝ (Fin m)` and its last coordinate in `ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def splitLastCLE (m : ℕ) :
     EuclideanSpace ℝ (Fin (m + 1)) ≃L[ℝ] EuclideanSpace ℝ (Fin m) × ℝ where
   toFun x := (WithLp.toLp 2 fun i : Fin m ↦ x i.castSucc, x (Fin.last m))
@@ -330,27 +367,32 @@ noncomputable def splitLastCLE (m : ℕ) :
 
 /-- Definitional unfolding of `splitLastCLE`. -/
 theorem splitLastCLE_def (m : ℕ) (x : EuclideanSpace ℝ (Fin (m + 1))) :
-    splitLastCLE m x = (WithLp.toLp 2 fun i : Fin m ↦ x i.castSucc, x (Fin.last m)) := rfl
+    splitLastCLE m x = (WithLp.toLp 2 fun i : Fin m ↦ x i.castSucc, x (Fin.last m)) := by
+  unfold splitLastCLE; rfl
 
 /-- Evaluation of `splitLastCLE m x`. -/
 @[grind =]
 theorem splitLastCLE_apply (m : ℕ) (x : EuclideanSpace ℝ (Fin (m + 1))) :
-    splitLastCLE m x = (WithLp.toLp 2 fun i : Fin m ↦ x i.castSucc, x (Fin.last m)) := rfl
+    splitLastCLE m x = (WithLp.toLp 2 fun i : Fin m ↦ x i.castSucc, x (Fin.last m)) := by
+  unfold splitLastCLE; rfl
 
 /-- Evaluation of `(splitLastCLE m).symm (η, y)`. -/
 @[grind =]
 theorem splitLastCLE_symm_apply (m : ℕ) (η : EuclideanSpace ℝ (Fin m)) (y : ℝ) :
-    (splitLastCLE m).symm (η, y) = WithLp.toLp 2 (Fin.snoc η.ofLp y) := rfl
+    (splitLastCLE m).symm (η, y) = WithLp.toLp 2 (Fin.snoc η.ofLp y) := by
+  unfold splitLastCLE; rfl
 
 /-- First component coordinate evaluation of `splitLastCLE`. -/
 @[simp, grind =]
 theorem splitLastCLE_apply_fst (m : ℕ) (x : EuclideanSpace ℝ (Fin (m + 1))) (i : Fin m) :
-    (splitLastCLE m x).1 i = x i.castSucc := rfl
+    (splitLastCLE m x).1 i = x i.castSucc := by
+  unfold splitLastCLE; rfl
 
 /-- Second component evaluation of `splitLastCLE`. -/
 @[simp, grind =]
 theorem splitLastCLE_apply_snd (m : ℕ) (x : EuclideanSpace ℝ (Fin (m + 1))) :
-    (splitLastCLE m x).2 = x (Fin.last m) := rfl
+    (splitLastCLE m x).2 = x (Fin.last m) := by
+  unfold splitLastCLE; rfl
 
 /-- `Fin.castSucc` coordinate evaluation of `(splitLastCLE m).symm (η, y)`. -/
 @[simp, grind =]
@@ -382,6 +424,7 @@ theorem HasDerivAt.splitLastCLE_symm (m : ℕ) {p : ℝ → EuclideanSpace ℝ (
 
 /-- State-space plant trajectory on `[t₀, ∞)` governed by
 `x' = A x + B (u + d)` and output `y = C x`. -/
+@[nolint defsWithUnderscore]
 def IsPlantTrajectory {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : EuclideanSpace ℝ (Fin n)) (C : Matrix (Fin 1) (Fin n) ℝ)
     (u d : ℝ → ℝ) (t₀ : ℝ) (x : ℝ → EuclideanSpace ℝ (Fin n)) (y : ℝ → ℝ) : Prop :=
@@ -393,7 +436,8 @@ theorem isPlantTrajectory_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (u d : ℝ → ℝ) (t₀ : ℝ) (x : ℝ → EuclideanSpace ℝ (Fin n)) (y : ℝ → ℝ) :
     IsPlantTrajectory A B C u d t₀ x y =
       (∀ t ≥ t₀,
-        HasDerivAt x (matCLM A (x t) + (u t + d t) • B) t ∧ y t = (matCLM C (x t)) 0) := rfl
+        HasDerivAt x (matCLM A (x t) + (u t + d t) • B) t ∧ y t = (matCLM C (x t)) 0) := by
+  unfold IsPlantTrajectory; rfl
 
 /-- Characterization of `IsPlantTrajectory`. -/
 @[simp, grind =]
@@ -402,10 +446,12 @@ theorem isPlantTrajectory_iff {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (u d : ℝ → ℝ) (t₀ : ℝ) (x : ℝ → EuclideanSpace ℝ (Fin n)) (y : ℝ → ℝ) :
     IsPlantTrajectory A B C u d t₀ x y ↔
       ∀ t ≥ t₀,
-        HasDerivAt x (matCLM A (x t) + (u t + d t) • B) t ∧ y t = (matCLM C (x t)) 0 := Iff.rfl
+        HasDerivAt x (matCLM A (x t) + (u t + d t) • B) t ∧ y t = (matCLM C (x t)) 0 := by
+  unfold IsPlantTrajectory; exact Iff.rfl
 
 /-- Relative-degree-one normal-form trajectory on `[t₀, ∞)` governed by
 `η' = A₀ η + B₀ y` and `y' = A₁ η + B₁ y + k_p (u + d)`. -/
+@[nolint defsWithUnderscore]
 def IsNormalFormTrajectory {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
     (B₀ : Matrix (Fin m) (Fin 1) ℝ) (A₁ : Matrix (Fin 1) (Fin m) ℝ)
     (B₁ k_p : ℝ) (u d : ℝ → ℝ) (t₀ : ℝ)
@@ -422,7 +468,8 @@ theorem isNormalFormTrajectory_def {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
     IsNormalFormTrajectory A₀ B₀ A₁ B₁ k_p u d t₀ η y =
       (∀ t ≥ t₀,
         HasDerivAt η (matCLM A₀ (η t) + matCLM B₀ (scalarToEuclid (y t))) t ∧
-        HasDerivAt y ((matCLM A₁ (η t)) 0 + B₁ * y t + k_p * (u t + d t)) t) := rfl
+        HasDerivAt y ((matCLM A₁ (η t)) 0 + B₁ * y t + k_p * (u t + d t)) t) := by
+  unfold IsNormalFormTrajectory; rfl
 
 /-- Characterization of `IsNormalFormTrajectory`. -/
 @[simp, grind =]
@@ -433,7 +480,8 @@ theorem isNormalFormTrajectory_iff {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
     IsNormalFormTrajectory A₀ B₀ A₁ B₁ k_p u d t₀ η y ↔
       ∀ t ≥ t₀,
         HasDerivAt η (matCLM A₀ (η t) + matCLM B₀ (scalarToEuclid (y t))) t ∧
-        HasDerivAt y ((matCLM A₁ (η t)) 0 + B₁ * y t + k_p * (u t + d t)) t := Iff.rfl
+        HasDerivAt y ((matCLM A₁ (η t)) 0 + B₁ * y t + k_p * (u t + d t)) t := by
+  unfold IsNormalFormTrajectory; exact Iff.rfl
 
 private noncomputable def matCLE {p : ℕ} (T T_inv : Matrix (Fin p) (Fin p) ℝ)
     (hTT_inv : T_inv * T = 1) (hT_invT : T * T_inv = 1) :
@@ -618,6 +666,7 @@ section ZeroDynamicsAndAssumptions
 
 /-- Zero dynamics `η' = A₀ η` on `[t₀, ∞)` obtained by constraining the output `y ≡ 0` in the
 normal-form internal dynamics. -/
+@[nolint defsWithUnderscore]
 def IsZeroDynamics {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ) (t₀ : ℝ)
     (η : ℝ → EuclideanSpace ℝ (Fin m)) : Prop :=
   ∀ t ≥ t₀, HasDerivAt η (matCLM A₀ (η t)) t
@@ -625,13 +674,15 @@ def IsZeroDynamics {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ) (t₀ : ℝ)
 /-- Definitional unfolding of `IsZeroDynamics`. -/
 theorem isZeroDynamics_def {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ) (t₀ : ℝ)
     (η : ℝ → EuclideanSpace ℝ (Fin m)) :
-    IsZeroDynamics A₀ t₀ η = (∀ t ≥ t₀, HasDerivAt η (matCLM A₀ (η t)) t) := rfl
+    IsZeroDynamics A₀ t₀ η = (∀ t ≥ t₀, HasDerivAt η (matCLM A₀ (η t)) t) := by
+  unfold IsZeroDynamics; rfl
 
 /-- Characterization of `IsZeroDynamics`. -/
 @[simp, grind =]
 theorem isZeroDynamics_iff {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ) (t₀ : ℝ)
     (η : ℝ → EuclideanSpace ℝ (Fin m)) :
-    IsZeroDynamics A₀ t₀ η ↔ ∀ t ≥ t₀, HasDerivAt η (matCLM A₀ (η t)) t := Iff.rfl
+    IsZeroDynamics A₀ t₀ η ↔ ∀ t ≥ t₀, HasDerivAt η (matCLM A₀ (η t)) t := by
+  unfold IsZeroDynamics; exact Iff.rfl
 
 /-- Constraining the output to `y = 0` in `IsNormalFormTrajectory` recovers `IsZeroDynamics`. -/
 theorem isZeroDynamics_of_isNormalFormTrajectory_zero_output {m : ℕ}
@@ -849,17 +900,20 @@ theorem isFiniteInvariantZero_of_eigenvalue_zeroDynamics {m : ℕ}
     hTT_inv hT_invT hA₀ hA₁ hTB₀ hTB₁ hCT₀ hCT₁ hk_p).mp hμ
 
 /-- Nonminimum-phase property: the zero-dynamics matrix `A₀` is not Hurwitz stable. -/
+@[nolint defsWithUnderscore]
 def IsNonminimumPhase {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ) : Prop :=
   ¬ Matrix.IsHurwitzStable A₀
 
 /-- Definitional unfolding of `IsNonminimumPhase`. -/
 theorem isNonminimumPhase_def {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ) :
-    IsNonminimumPhase A₀ = ¬ Matrix.IsHurwitzStable A₀ := rfl
+    IsNonminimumPhase A₀ = ¬ Matrix.IsHurwitzStable A₀ := by
+  unfold IsNonminimumPhase; rfl
 
 /-- Characterization of `IsNonminimumPhase`. -/
 @[simp, grind =]
 theorem isNonminimumPhase_iff {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ) :
-    IsNonminimumPhase A₀ ↔ ¬ Matrix.IsHurwitzStable A₀ := Iff.rfl
+    IsNonminimumPhase A₀ ↔ ¬ Matrix.IsHurwitzStable A₀ := by
+  unfold IsNonminimumPhase; exact Iff.rfl
 
 /-- Any real matrix `A₀` possessing a real eigenvalue `μ ≥ 0` is nonminimum-phase. -/
 theorem isNonminimumPhase_of_nonneg_eigenvalue {m : ℕ} {A₀ : Matrix (Fin m) (Fin m) ℝ}
@@ -875,30 +929,36 @@ theorem isNonminimumPhase_of_nonneg_eigenvalue {m : ℕ} {A₀ : Matrix (Fin m) 
     simpa [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] using hi
 
 /-- Uniform boundedness of a scalar disturbance `d` on `[t₀, ∞)`. -/
+@[nolint defsWithUnderscore]
 def IsUniformlyBoundedFrom (t₀ : ℝ) (d : ℝ → ℝ) : Prop :=
   ∃ M ≥ 0, ∀ t ≥ t₀, |d t| ≤ M
 
 /-- Definitional unfolding of `IsUniformlyBoundedFrom`. -/
 theorem isUniformlyBoundedFrom_def (t₀ : ℝ) (d : ℝ → ℝ) :
-    IsUniformlyBoundedFrom t₀ d = (∃ M ≥ 0, ∀ t ≥ t₀, |d t| ≤ M) := rfl
+    IsUniformlyBoundedFrom t₀ d = (∃ M ≥ 0, ∀ t ≥ t₀, |d t| ≤ M) := by
+  unfold IsUniformlyBoundedFrom; rfl
 
 /-- Characterization of `IsUniformlyBoundedFrom`. -/
 @[simp, grind =]
 theorem isUniformlyBoundedFrom_iff (t₀ : ℝ) (d : ℝ → ℝ) :
-    IsUniformlyBoundedFrom t₀ d ↔ ∃ M ≥ 0, ∀ t ≥ t₀, |d t| ≤ M := Iff.rfl
+    IsUniformlyBoundedFrom t₀ d ↔ ∃ M ≥ 0, ∀ t ≥ t₀, |d t| ≤ M := by
+  unfold IsUniformlyBoundedFrom; exact Iff.rfl
 
 /-- Compactness condition for a parametric uncertainty set `Ω` of pairs `(ΔA₁, ΔB₁)`. -/
+@[nolint defsWithUnderscore]
 def IsCompactUncertaintySet {m : ℕ} (Ω : Set (Matrix (Fin 1) (Fin m) ℝ × ℝ)) : Prop :=
   IsCompact Ω
 
 /-- Definitional unfolding of `IsCompactUncertaintySet`. -/
 theorem isCompactUncertaintySet_def {m : ℕ} (Ω : Set (Matrix (Fin 1) (Fin m) ℝ × ℝ)) :
-    IsCompactUncertaintySet Ω = IsCompact Ω := rfl
+    IsCompactUncertaintySet Ω = IsCompact Ω := by
+  unfold IsCompactUncertaintySet; rfl
 
 /-- Characterization of `IsCompactUncertaintySet`. -/
 @[simp, grind =]
 theorem isCompactUncertaintySet_iff {m : ℕ} (Ω : Set (Matrix (Fin 1) (Fin m) ℝ × ℝ)) :
-    IsCompactUncertaintySet Ω ↔ IsCompact Ω := Iff.rfl
+    IsCompactUncertaintySet Ω ↔ IsCompact Ω := by
+  unfold IsCompactUncertaintySet; exact Iff.rfl
 
 end ZeroDynamicsAndAssumptions
 
@@ -907,92 +967,117 @@ end ZeroDynamicsAndAssumptions
 section Section5Witness
 
 /-- Benchmark zero-dynamics matrix `A₀ = [1]`. -/
+@[nolint defsWithUnderscore]
 def section5A₀ : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ 1
 
 /-- Definitional unfolding of `section5A₀`. -/
-theorem section5A₀_def : section5A₀ = Matrix.of fun (_ _ : Fin 1) ↦ (1 : ℝ) := rfl
+theorem section5A₀_def : section5A₀ = Matrix.of fun (_ _ : Fin 1) ↦ (1 : ℝ) := by
+  unfold section5A₀; rfl
 
 /-- Entrywise evaluation of `section5A₀`. -/
-@[simp, grind =] theorem section5A₀_apply (i j : Fin 1) : section5A₀ i j = 1 := rfl
+@[simp, grind =] theorem section5A₀_apply (i j : Fin 1) : section5A₀ i j = 1 := by
+  unfold section5A₀; rfl
 
 /-- Benchmark coupling vector `B₀ = [-1]`. -/
+@[nolint defsWithUnderscore]
 def section5B₀ : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ -1
 
 /-- Definitional unfolding of `section5B₀`. -/
-theorem section5B₀_def : section5B₀ = Matrix.of fun (_ _ : Fin 1) ↦ (-1 : ℝ) := rfl
+theorem section5B₀_def : section5B₀ = Matrix.of fun (_ _ : Fin 1) ↦ (-1 : ℝ) := by
+  unfold section5B₀; rfl
 
 /-- Entrywise evaluation of `section5B₀`. -/
-@[simp, grind =] theorem section5B₀_apply (i j : Fin 1) : section5B₀ i j = -1 := rfl
+@[simp, grind =] theorem section5B₀_apply (i j : Fin 1) : section5B₀ i j = -1 := by
+  unfold section5B₀; rfl
 
 /-- Benchmark perturbed row `A₁ = Ā₁ + ΔA₁ = [1 + 1] = [2]`. -/
+@[nolint defsWithUnderscore]
 def section5A₁ : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ 2
 
 /-- Definitional unfolding of `section5A₁`. -/
-theorem section5A₁_def : section5A₁ = Matrix.of fun (_ _ : Fin 1) ↦ (2 : ℝ) := rfl
+theorem section5A₁_def : section5A₁ = Matrix.of fun (_ _ : Fin 1) ↦ (2 : ℝ) := by
+  unfold section5A₁; rfl
 
 /-- Entrywise evaluation of `section5A₁`. -/
-@[simp, grind =] theorem section5A₁_apply (i j : Fin 1) : section5A₁ i j = 2 := rfl
+@[simp, grind =] theorem section5A₁_apply (i j : Fin 1) : section5A₁ i j = 2 := by
+  unfold section5A₁; rfl
 
 /-- Benchmark perturbed scalar `B₁ = B̄₁ + ΔB₁ = 1 + 0.5 = 3 / 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def section5B₁ : ℝ := 3 / 2
 
 /-- Definitional unfolding of `section5B₁`. -/
-theorem section5B₁_def : section5B₁ = 3 / 2 := rfl
+theorem section5B₁_def : section5B₁ = 3 / 2 := by
+  unfold section5B₁; rfl
 
 /-- Benchmark high-frequency gain `k_p = 1`. -/
+@[nolint defsWithUnderscore]
 def section5Kp : ℝ := 1
 
 /-- Definitional unfolding of `section5Kp`. -/
-theorem section5Kp_def : section5Kp = 1 := rfl
+theorem section5Kp_def : section5Kp = 1 := by
+  unfold section5Kp; rfl
 
 /-- Benchmark state matrix `A = [[1, -1], [2, 3 / 2]]` in normal-form coordinates. -/
+@[nolint defsWithUnderscore]
 noncomputable def section5A : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦
     if i = 0 then (if j = 0 then 1 else -1) else (if j = 0 then 2 else 3 / 2)
 
 /-- Definitional unfolding of `section5A`. -/
 theorem section5A_def : section5A = Matrix.of fun i j : Fin 2 ↦
-    if i = 0 then (if j = 0 then 1 else -1) else (if j = 0 then 2 else 3 / 2) := rfl
+    if i = 0 then (if j = 0 then 1 else -1) else (if j = 0 then 2 else 3 / 2) := by
+  unfold section5A; rfl
 
 /-- Entrywise evaluation of `section5A`. -/
 @[simp, grind =] theorem section5A_apply (i j : Fin 2) : section5A i j =
-    if i = 0 then (if j = 0 then 1 else -1) else (if j = 0 then 2 else 3 / 2) := rfl
+    if i = 0 then (if j = 0 then 1 else -1) else (if j = 0 then 2 else 3 / 2) := by
+  unfold section5A; rfl
 
 /-- Benchmark input vector `B = [0, 1]ᵀ`. -/
+@[nolint defsWithUnderscore]
 def section5B : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 fun i : Fin 2 ↦ if i = 0 then 0 else 1
 
 /-- Definitional unfolding of `section5B`. -/
 theorem section5B_def :
-    section5B = WithLp.toLp 2 fun i : Fin 2 ↦ if i = 0 then 0 else 1 := rfl
+    section5B = WithLp.toLp 2 fun i : Fin 2 ↦ if i = 0 then 0 else 1 := by
+  unfold section5B; rfl
 
 /-- Coordinate evaluation of `section5B`. -/
-@[simp, grind =] theorem section5B_apply (i : Fin 2) : section5B i = if i = 0 then 0 else 1 := rfl
+@[simp, grind =] theorem section5B_apply (i : Fin 2) : section5B i = if i = 0 then 0 else 1 := by
+  unfold section5B; rfl
 
 /-- Benchmark output row `C = [0, 1]`. -/
+@[nolint defsWithUnderscore]
 def section5C : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of fun (_ : Fin 1) (j : Fin 2) ↦
   if j = 0 then 0 else 1
 
 /-- Definitional unfolding of `section5C`. -/
 theorem section5C_def :
-    section5C = Matrix.of fun (_ : Fin 1) (j : Fin 2) ↦ if j = 0 then 0 else 1 := rfl
+    section5C = Matrix.of fun (_ : Fin 1) (j : Fin 2) ↦ if j = 0 then 0 else 1 := by
+  unfold section5C; rfl
 
 /-- Entrywise evaluation of `section5C`. -/
 @[simp, grind =] theorem section5C_apply (i : Fin 1) (j : Fin 2) :
-    section5C i j = if j = 0 then 0 else 1 := rfl
+    section5C i j = if j = 0 then 0 else 1 := by
+  unfold section5C; rfl
 
 /-- Benchmark sinusoidal disturbance `d(t) = 2 sin(10 t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def section5Disturbance (t : ℝ) : ℝ := 2 * Real.sin (10 * t)
 
 /-- Definitional unfolding of `section5Disturbance`. -/
-theorem section5Disturbance_def (t : ℝ) : section5Disturbance t = 2 * Real.sin (10 * t) := rfl
+theorem section5Disturbance_def (t : ℝ) : section5Disturbance t = 2 * Real.sin (10 * t) := by
+  unfold section5Disturbance; rfl
 
 /-- Benchmark singleton uncertainty set `{(ΔA₁, ΔB₁)} = {([1], 1 / 2)}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def section5UncertaintySet : Set (Matrix (Fin 1) (Fin 1) ℝ × ℝ) :=
   {(Matrix.of fun _ _ ↦ 1, 1 / 2)}
 
 /-- Definitional unfolding of `section5UncertaintySet`. -/
-theorem section5UncertaintySet_def : section5UncertaintySet = {(Matrix.of fun _ _ ↦ 1, 1 / 2)} :=
-  rfl
+theorem section5UncertaintySet_def : section5UncertaintySet = {(Matrix.of fun _ _ ↦ 1, 1 / 2)} := by
+  unfold section5UncertaintySet; rfl
 
 /-- Non-vacuity witness: the benchmark plant satisfies `IsNonminimumPhase`,
 `IsUniformlyBoundedFrom`, `IsCompactUncertaintySet`, relative degree `1`, and has an unstable

@@ -102,6 +102,7 @@ open Nat PaperLib
 
 /-- Bradford's congruence modulus `(16 * l * (4 * k + 3) - 4 * l ^ 2) / (Nat.gcd l 4) ^ 2`
 associated with parameters `k, l : ℕ`. -/
+@[nolint defsWithUnderscore]
 def bradfordModulus (k l : ℕ) : ℕ :=
   (16 * l * (4 * k + 3) - 4 * l ^ 2) / (Nat.gcd l 4) ^ 2
 

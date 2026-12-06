@@ -56,7 +56,7 @@ fixed-`nnz` sparse random index vectors.
   `inner_integral_eq_zero`, `prob_abs_inner_ge_le`, `riPair_concentration`.
 - `arXiv:2607.23609v1`, Section 3.4, Proposition 2:
   `riProductMeasure_real_singleton_zero`, `prob_exists_degenerate_riVector`.
-- `arXiv:2607.23609v1`, Section 4.6: `riNonDegenerateMeasure`,
+- `arXiv:2607.23609v1`, Section 5.7: `riNonDegenerateMeasure`,
   `riNonDegenerate_isProbabilityMeasure`, `riNonDegenerate_real_singleton_zero`.
 
 ## Formalization Notes
@@ -64,7 +64,7 @@ fixed-`nnz` sparse random index vectors.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_23609
 
@@ -98,7 +98,7 @@ noncomputable def riCoordMeasure (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : Mea
   (riCoordPMF p hp0 hp1).toMeasure
 
 lemma riCoordMeasure_def (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
-    riCoordMeasure p hp0 hp1 = (riCoordPMF p hp0 hp1).toMeasure :=
+    riCoordMeasure p hp0 hp1 = (riCoordPMF p hp0 hp1).toMeasure := by
   rfl
 
 noncomputable instance instIsProbabilityMeasureRiCoordMeasure
@@ -195,7 +195,7 @@ noncomputable def riProductMeasure (d : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p 
   Measure.pi (fun _ : Fin d ↦ riCoordMeasure p hp0 hp1)
 
 lemma riProductMeasure_def (d : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
-    riProductMeasure d p hp0 hp1 = Measure.pi (fun _ : Fin d ↦ riCoordMeasure p hp0 hp1) :=
+    riProductMeasure d p hp0 hp1 = Measure.pi (fun _ : Fin d ↦ riCoordMeasure p hp0 hp1) := by
   rfl
 
 noncomputable instance instIsProbabilityMeasureRiProductMeasure
@@ -212,7 +212,7 @@ noncomputable def riPairMeasure (d : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤
 
 lemma riPairMeasure_def (d : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     riPairMeasure d p hp0 hp1 =
-      (riProductMeasure d p hp0 hp1).prod (riProductMeasure d p hp0 hp1) :=
+      (riProductMeasure d p hp0 hp1).prod (riProductMeasure d p hp0 hp1) := by
   rfl
 
 noncomputable instance instIsProbabilityMeasureRiPairMeasure
@@ -229,7 +229,7 @@ noncomputable def riVocabularyMeasure (M d : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp1
 
 lemma riVocabularyMeasure_def (M d : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     riVocabularyMeasure M d p hp0 hp1 =
-      Measure.pi (fun _ : Fin M ↦ riProductMeasure d p hp0 hp1) :=
+      Measure.pi (fun _ : Fin M ↦ riProductMeasure d p hp0 hp1) := by
   rfl
 
 noncomputable instance instIsProbabilityMeasureRiVocabularyMeasure
@@ -558,7 +558,7 @@ noncomputable def riNonDegenerateMeasure (d : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp
 
 lemma riNonDegenerateMeasure_def (d : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     riNonDegenerateMeasure d p hp0 hp1 =
-      (riProductMeasure d p hp0 hp1)[|{r : Fin d → ℝ | r ≠ 0}] :=
+      (riProductMeasure d p hp0 hp1)[|{r : Fin d → ℝ | r ≠ 0}] := by
   rfl
 
 /-- For `0 < p` and `1 ≤ d`, the event `{r | r ≠ 0}` has positive probability `1 - (1 - p)^d > 0`,

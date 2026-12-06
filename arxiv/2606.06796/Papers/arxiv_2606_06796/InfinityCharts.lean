@@ -84,7 +84,7 @@ Subsection 5.2 (`sub:IKYsh-dib2`, `eq:IKYsh-dib2`–`eq:IKYsh-dib3`).
   $(2, 2)$ entry and the $\mp$ sign on $-m^{-1} c \sqrt{-b/(2m)}$ in the $(2, 1)$ entry.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_06796
 
@@ -100,7 +100,7 @@ noncomputable def chartJacCLM (J : Matrix (Fin 2) (Fin 2) ℝ) : ℝ × ℝ →L
 
 @[simp]
 theorem chartJacCLM_apply (J : Matrix (Fin 2) (Fin 2) ℝ) (v : ℝ × ℝ) :
-    chartJacCLM J v = (J 0 0 * v.1 + J 0 1 * v.2, J 1 0 * v.1 + J 1 1 * v.2) := rfl
+    chartJacCLM J v = (J 0 0 * v.1 + J 0 1 * v.2, J 1 0 * v.1 + J 1 1 * v.2) := by rfl
 
 @[simp]
 theorem chartJacCLM_zero : chartJacCLM 0 = 0 := by
@@ -237,7 +237,7 @@ private theorem hasFDerivAt_lowerTri_chart {F₁ F₂ : ℝ × ℝ → ℝ} {p :
 compactification. -/
 noncomputable def poincareDelta (φ ψ : ℝ) : ℝ := Real.sqrt (φ ^ 2 + ψ ^ 2 + 1)
 
-theorem poincareDelta_def (φ ψ : ℝ) : poincareDelta φ ψ = Real.sqrt (φ ^ 2 + ψ ^ 2 + 1) := rfl
+theorem poincareDelta_def (φ ψ : ℝ) : poincareDelta φ ψ = Real.sqrt (φ ^ 2 + ψ ^ 2 + 1) := by rfl
 
 theorem one_le_poincareDelta (φ ψ : ℝ) : 1 ≤ poincareDelta φ ψ := by
   rw [poincareDelta_def]
@@ -264,13 +264,13 @@ noncomputable def poincareMapPos (p : ℝ × ℝ) : Fin 3 → ℝ :=
 noncomputable def poincareMapNeg (p : ℝ × ℝ) : Fin 3 → ℝ := -poincareMapPos p
 
 @[simp] theorem poincareMapPos_zero (p : ℝ × ℝ) :
-    poincareMapPos p 0 = p.1 / poincareDelta p.1 p.2 := rfl
+    poincareMapPos p 0 = p.1 / poincareDelta p.1 p.2 := by rfl
 @[simp] theorem poincareMapPos_one (p : ℝ × ℝ) :
-    poincareMapPos p 1 = p.2 / poincareDelta p.1 p.2 := rfl
+    poincareMapPos p 1 = p.2 / poincareDelta p.1 p.2 := by rfl
 @[simp] theorem poincareMapPos_two (p : ℝ × ℝ) :
-    poincareMapPos p 2 = 1 / poincareDelta p.1 p.2 := rfl
+    poincareMapPos p 2 = 1 / poincareDelta p.1 p.2 := by rfl
 @[simp] theorem poincareMapNeg_apply (p : ℝ × ℝ) (i : Fin 3) :
-    poincareMapNeg p i = -poincareMapPos p i := rfl
+    poincareMapNeg p i = -poincareMapPos p i := by rfl
 
 /-- The unit sphere $\mathbb{S}^2 \subset \mathbb{R}^3$. -/
 def unitSphereS2 : Set (Fin 3 → ℝ) := {y | ∑ i : Fin 3, y i ^ 2 = 1}
@@ -384,7 +384,7 @@ noncomputable def chartU1FieldLinear (m c k g ε₀ S V : ℝ) (p : ℝ × ℝ) 
 theorem chartU1FieldLinear_def (m c k g ε₀ S V : ℝ) (p : ℝ × ℝ) :
     chartU1FieldLinear m c k g ε₀ S V p = (-p.1 * p.2,
       -(c / m) * p.2 - k / m + (k * g / m) * p.1 -
-        ε₀ * S * V ^ 2 / (2 * m) * p.1 ^ 3 - p.2 ^ 2) := rfl
+        ε₀ * S * V ^ 2 / (2 * m) * p.1 ^ 3 - p.2 ^ 2) := by rfl
 
 /-- Pullback ODE theorem on $\overline{U}_1$ for $b = 0$: under $\phi = \lambda^{-1}$,
 $\psi = x / \lambda$, and time rescaling $d\tau / ds = \lambda^{-2}$ ($ds / d\tau = \lambda^2$),
@@ -586,7 +586,7 @@ theorem chartU2FieldLinear_def (m c k g ε₀ S V : ℝ) (p : ℝ × ℝ) :
     chartU2FieldLinear m c k g ε₀ S V p = (c / m * p.1 * p.2 ^ 2 + k / m * p.1 * p.2 ^ 3 -
       k * g / m * p.1 ^ 2 * p.2 ^ 2 + ε₀ * S * V ^ 2 / (2 * m) * p.1 ^ 4,
       p.2 ^ 2 + c / m * p.2 ^ 3 + k / m * p.2 ^ 4 - k * g / m * p.1 * p.2 ^ 3 +
-      ε₀ * S * V ^ 2 / (2 * m) * p.1 ^ 3 * p.2) := rfl
+      ε₀ * S * V ^ 2 / (2 * m) * p.1 ^ 3 * p.2) := by rfl
 
 /-- Pullback ODE theorem on $\overline{U}_2$ for $b = 0$: under $\phi = x / \lambda$,
 $\psi = \lambda^{-1}$, and $d\tau / ds = \lambda^{-2}$, solutions to the $b = 0$
@@ -687,7 +687,7 @@ theorem chartV2FieldLinear_def (m c k g ε₀ S V : ℝ) (p : ℝ × ℝ) :
     chartV2FieldLinear m c k g ε₀ S V p = (c / m * p.1 * p.2 ^ 2 + k / m * p.1 * p.2 ^ 3 +
       k * g / m * p.1 ^ 2 * p.2 ^ 2 - ε₀ * S * V ^ 2 / (2 * m) * p.1 ^ 4,
       p.2 ^ 2 + c / m * p.2 ^ 3 + k / m * p.2 ^ 4 + k * g / m * p.1 * p.2 ^ 3 -
-      ε₀ * S * V ^ 2 / (2 * m) * p.1 ^ 3 * p.2) := rfl
+      ε₀ * S * V ^ 2 / (2 * m) * p.1 ^ 3 * p.2) := by rfl
 
 /-- Pullback ODE theorem on $\overline{V}_2$ for $b = 0$: under $\phi = -x / \lambda$,
 $\psi = -\lambda^{-1}$, and $d\tau / ds = \lambda^{-2}$, solutions to the $b = 0$
@@ -888,7 +888,7 @@ theorem hasDerivAt_blowupV2XNeg1_linear {m c k g ε₀ S V : ℝ} {lam x τ : �
       (blowupV2XNeg1Linear m c k g ε₀ S V
         ((-x (τ σ)) ^ (1 / 3 : ℝ), lam (τ σ) / (-x (τ σ)) ^ (1 / 3 : ℝ))) σ := by
   set r₀ : ℝ := (-x (τ σ)) ^ (1 / 3 : ℝ)
-  have hr₀_eq : (-x (τ σ)) ^ (1 / 3 : ℝ) = r₀ := rfl
+  have hr₀_eq : (-x (τ σ)) ^ (1 / 3 : ℝ) = r₀ := by rfl
   have hnegx_pos : 0 < -x (τ σ) := neg_pos.mpr hx_neg
   have hr₀_pos : 0 < r₀ := Real.rpow_pos_of_pos hnegx_pos (1 / 3 : ℝ)
   have hr₀_ne : r₀ ≠ 0 := hr₀_pos.ne'
@@ -986,7 +986,7 @@ theorem chartU1FieldNonlinear_def (m c k b g ε₀ S V : ℝ) (p : ℝ × ℝ) :
     chartU1FieldNonlinear m c k b g ε₀ S V p = (-p.1 * p.2,
       -(c / m) * p.1 * p.2 - b / m + 3 * g * b / m * p.1 - (3 * g ^ 2 * b + k) / m * p.1 ^ 2 +
         g * (k + b * g ^ 2) / m * p.1 ^ 3 -
-        ε₀ * S * V ^ 2 / (2 * m) * p.1 ^ 5 - 2 * p.2 ^ 2) := rfl
+        ε₀ * S * V ^ 2 / (2 * m) * p.1 ^ 5 - 2 * p.2 ^ 2) := by rfl
 
 /-- Pullback ODE theorem on $\overline{U}_1$ for $b \neq 0$: under $\phi = \lambda^{-1}$,
 $\psi = x / \lambda^2$, and the repaired time rescaling $d\tau / ds = \lambda^{-3}$
@@ -1126,7 +1126,7 @@ theorem hasDerivAt_chartV2_nonlinear {m c k b g ε₀ S V : ℝ} {φ ψ s : ℝ 
       (chartV2FieldNonlinear m c k b g ε₀ S V
         ((Real.sqrt (-ψ (s τ)))⁻¹, -(Real.sqrt (-ψ (s τ)))⁻¹ * φ (s τ))) τ := by
   set sq0 : ℝ := Real.sqrt (-ψ (s τ))
-  have hsq0_eq : Real.sqrt (-ψ (s τ)) = sq0 := rfl
+  have hsq0_eq : Real.sqrt (-ψ (s τ)) = sq0 := by rfl
   have hnegψ : 0 < -ψ (s τ) := neg_pos.mpr hψ_neg
   have hsq0_ne : sq0 ≠ 0 := (Real.sqrt_pos.mpr hnegψ).ne'
   have hsq0_sq : sq0 ^ 2 = -ψ (s τ) := Real.sq_sqrt hnegψ.le
@@ -1408,7 +1408,7 @@ theorem hasDerivAt_blowupV2XSign_nonlinear {s m c k b g ε₀ S V : ℝ} {lam x 
       (blowupV2XSignNonlinear s m c k b g ε₀ S V
         ((s * x (τ σ)) ^ (1 / 5 : ℝ), lam (τ σ) / (s * x (τ σ)) ^ (1 / 5 : ℝ))) σ := by
   set r₀ : ℝ := (s * x (τ σ)) ^ (1 / 5 : ℝ)
-  have hr₀_eq : (s * x (τ σ)) ^ (1 / 5 : ℝ) = r₀ := rfl
+  have hr₀_eq : (s * x (τ σ)) ^ (1 / 5 : ℝ) = r₀ := by rfl
   have hr₀_pos : 0 < r₀ := Real.rpow_pos_of_pos hsx_pos (1 / 5 : ℝ)
   have hr₀_ne : r₀ ≠ 0 := hr₀_pos.ne'
   have hr₀_pow : r₀ ^ 5 = s * x (τ σ) := by
@@ -1485,5 +1485,13 @@ theorem blowupV2XSignJacNonlinear_eigs {s : ℝ} (hs : s ^ 2 = 1) :
   refine ⟨(heig _).mpr (Or.inl rfl), (heig _).mpr (Or.inr rfl), ?_, ?_⟩
   · rcases hs1 with rfl | rfl <;> rw [heig] <;> norm_num
   · rcases hs1 with rfl | rfl <;> rw [heig] <;> norm_num
+
+attribute [nolint defsWithUnderscore] chartJacCLM poincareDelta poincareMapPos poincareMapNeg
+  unitSphereS2 equatorS1 hemispherePos hemisphereNeg chartDomU chartDomV chartPlaneU chartPlaneV
+  chartProjPos chartProjNeg chartU1FieldLinear chartU1EquilMinus chartU1EquilPlus
+  chartU1JacLinear chartU2FieldLinear chartV2FieldLinear blowupV2Lambda1Linear
+  blowupV2Lambda1JacLinear blowupV2XNeg1Linear blowupV2XNeg1JacLinear chartU1FieldNonlinear
+  chartU1JacNonlinear chartV2FieldNonlinear chartV2JacNonlinear blowupV2Lambda1Nonlinear
+  blowupV2Lambda1JacNonlinear blowupV2XSignNonlinear blowupV2XSignJacNonlinear
 
 end Papers.arxiv_2606_06796

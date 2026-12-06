@@ -50,7 +50,7 @@ linear minimal orders* (`arXiv:2609.36313v1`), under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_36313
 open Set FirstOrder FirstOrder.Language
@@ -59,6 +59,7 @@ open Set FirstOrder FirstOrder.Language
 section TypeDefs
 variable {M : Type*}
 /-- A binary relation `R` on `M` is of `Type(∅)` if `incompPart R` is cofinite. -/
+@[expose]
 def IsTypeZero (R : M → M → Prop) : Prop := (incompPart R)ᶜ.Finite
 /-- Definitional unfolding of `IsTypeZero`. -/
 theorem isTypeZero_def (R : M → M → Prop) : IsTypeZero R = (incompPart R)ᶜ.Finite := rfl
@@ -67,6 +68,7 @@ theorem isTypeZero_def (R : M → M → Prop) : IsTypeZero R = (incompPart R)ᶜ
     IsTypeZero R ↔ (incompPart R)ᶜ.Finite := Iff.rfl
 
 /-- A binary relation `R` on `M` is of `Type(ω)` if `lowerPart R` is cofinite. -/
+@[expose]
 def IsTypeOm (R : M → M → Prop) : Prop := (lowerPart R)ᶜ.Finite
 /-- Definitional unfolding of `IsTypeOm`. -/
 theorem isTypeOm_def (R : M → M → Prop) : IsTypeOm R = (lowerPart R)ᶜ.Finite := rfl
@@ -75,6 +77,7 @@ theorem isTypeOm_def (R : M → M → Prop) : IsTypeOm R = (lowerPart R)ᶜ.Fini
     IsTypeOm R ↔ (lowerPart R)ᶜ.Finite := Iff.rfl
 
 /-- A binary relation `R` on `M` is of `Type(ω*)` if `upperPart R` is cofinite. -/
+@[expose]
 def IsTypemO (R : M → M → Prop) : Prop := (upperPart R)ᶜ.Finite
 /-- Definitional unfolding of `IsTypemO`. -/
 theorem isTypemO_def (R : M → M → Prop) : IsTypemO R = (upperPart R)ᶜ.Finite := rfl
@@ -84,6 +87,7 @@ theorem isTypemO_def (R : M → M → Prop) : IsTypemO R = (upperPart R)ᶜ.Fini
 
 /-- A binary relation `R` on `M` is of `Type(ω + ω*)` if `lowerPart R` and `upperPart R` are
 infinite while `incompPart R` is finite. -/
+@[expose]
 def IsTypeOmO (R : M → M → Prop) : Prop :=
   (lowerPart R).Infinite ∧ (upperPart R).Infinite ∧ (incompPart R).Finite
 /-- Definitional unfolding of `IsTypeOmO`. -/
@@ -229,6 +233,7 @@ section NormalizationDefs
 variable {M : Type*}
 
 /-- Canonical normalization of `R`, rearranging finite exceptional parts into an antichain. -/
+@[expose]
 def normalization (R : M → M → Prop) (x y : M) : Prop :=
   (IsTypeOm R ∧ ((x ∉ lowerPart R ∧ y ∈ lowerPart R) ∨
     (x ∈ lowerPart R ∧ y ∈ lowerPart R ∧ R x y))) ∨
@@ -264,6 +269,7 @@ private lemma normalization_cases (R : M → M → Prop) :
 
 /-- A binary relation `R` on `M` is *normalized* if its finite exceptional parts are empty (or `R`
 itself is empty in the `Type(∅)` case). -/
+@[expose]
 def IsNormalized (R : M → M → Prop) : Prop :=
   (IsTypeOm R ∧ lowerPart R = Set.univ) ∨ (IsTypemO R ∧ upperPart R = Set.univ) ∨
     (IsTypeOmO R ∧ incompPart R = ∅) ∨ (IsTypeZero R ∧ R = fun _ _ ↦ False)
@@ -545,6 +551,7 @@ private lemma set_union_compl_finite_iff {s F : Set M} (hF : F.Finite) :
   ⟨fun h ↦ h.subset Set.subset_union_right, fun h ↦ hF.union h⟩
 
 /-- Prepending `F` as an antichain strictly below `Fᶜ` while preserving `R` on `Fᶜ`. -/
+@[expose]
 def prependSet (R : M → M → Prop) (F : Set M) (x y : M) : Prop :=
   (x ∈ F ∧ y ∉ F) ∨ (x ∉ F ∧ y ∉ F ∧ R x y)
 /-- Definitional unfolding of `prependSet`. -/
@@ -590,6 +597,7 @@ theorem parts_iff_of_notMem_prependSet (R : M → M → Prop) {F : Set M} (hF : 
     set_union_compl_finite_iff hF⟩
 
 /-- Appending `F` as an antichain strictly above `Fᶜ` while preserving `R` on `Fᶜ`. -/
+@[expose]
 def appendSet (R : M → M → Prop) (F : Set M) (x y : M) : Prop :=
   (x ∉ F ∧ y ∈ F) ∨ (x ∉ F ∧ y ∉ F ∧ R x y)
 /-- Definitional unfolding of `appendSet`. -/
@@ -627,6 +635,7 @@ theorem parts_iff_of_notMem_appendSet (R : M → M → Prop) {F : Set M} (hF : F
   exact ⟨h.2.1, h.1, (incompPart_flip' R ▸ h.2.2)⟩
 
 /-- Isolating `F` as an incomparable antichain while preserving `R` on `Fᶜ`. -/
+@[expose]
 def isolateSet (R : M → M → Prop) (F : Set M) (x y : M) : Prop := x ∉ F ∧ y ∉ F ∧ R x y
 /-- Definitional unfolding of `isolateSet`. -/
 theorem isolateSet_def (R : M → M → Prop) (F : Set M) :
@@ -670,6 +679,7 @@ theorem parts_iff_of_notMem_isolateSet (R : M → M → Prop) {F : Set M} (hF : 
     set_compl_finite_iff_sdiff hF⟩
 
 /-- Declaring `a : M` to be the smallest element while preserving `R` on `M \ {a}`. -/
+@[expose]
 def prependSmallest (R : M → M → Prop) (a x y : M) : Prop :=
   (x = a ∧ y ≠ a) ∨ (x ≠ a ∧ y ≠ a ∧ R x y)
 /-- Definitional unfolding of `prependSmallest`. -/
@@ -700,6 +710,7 @@ theorem parts_iff_of_ne_prependSmallest (R : M → M → Prop) {a x : M} (hx : x
   prependSmallest_eq_prependSet R a ▸ parts_iff_of_notMem_prependSet R (Set.finite_singleton a) hx
 
 /-- Declaring `a : M` to be the greatest element while preserving `R` on `M \ {a}`. -/
+@[expose]
 def appendGreatest (R : M → M → Prop) (a x y : M) : Prop :=
   (x ≠ a ∧ y = a) ∨ (x ≠ a ∧ y ≠ a ∧ R x y)
 /-- Definitional unfolding of `appendGreatest`. -/
@@ -730,6 +741,7 @@ theorem parts_iff_of_ne_appendGreatest (R : M → M → Prop) {a x : M} (hx : x 
   appendGreatest_eq_appendSet R a ▸ parts_iff_of_notMem_appendSet R (Set.finite_singleton a) hx
 
 /-- Isolating `a : M` as an incomparable element while preserving `R` on `M \ {a}`. -/
+@[expose]
 def isolateIncomp (R : M → M → Prop) (a x y : M) : Prop := x ≠ a ∧ y ≠ a ∧ R x y
 /-- Definitional unfolding of `isolateIncomp`. -/
 theorem isolateIncomp_def (R : M → M → Prop) (a : M) :

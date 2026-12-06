@@ -62,7 +62,7 @@ backward midpoint adjoint recursion, and exact Fréchet differentiability of the
 ## Formalization Notes
 
 See `Papers/arxiv_2605_04688/DiscreteOptimization.lean` for the Section 4.2 unscaled polyline
-quadrature erratum and repair.
+quadrature discrepancy and repair.
 -/
 
 public section
@@ -79,6 +79,7 @@ local notation "R2" => EuclideanSpace ℝ (Fin 2)
 section DiscreteVelocity
 
 /-- Discrete velocity field $\mathbf{v}_n(x) = \sum_{k=1}^N u_{k,n} J \nabla h_k(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteVelocity {N : ℕ} (h : Fin N → R2 → ℝ) (u : Fin N → ℝ) (x : R2) : R2 :=
   ∑ k : Fin N, u k • streamVelocity (h k) x
 
@@ -88,6 +89,7 @@ lemma discreteVelocity_def {N : ℕ} (h : Fin N → R2 → ℝ) (u : Fin N → �
   rw [discreteVelocity]
 
 /-- Continuous linear map $u \mapsto \sum_{k=1}^N u_k \mathbf{v}_k(x)$ at fixed $x$. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteVelocityCLM {N : ℕ} (h : Fin N → R2 → ℝ) (x : R2) :
     (Fin N → ℝ) →L[ℝ] R2 :=
   ∑ k : Fin N, (ContinuousLinearMap.proj (R := ℝ) k).smulRight (streamVelocity (h k) x)
@@ -105,6 +107,7 @@ lemma discreteVelocityCLM_apply {N : ℕ} (h : Fin N → R2 → ℝ) (x : R2) (u
   rw [discreteVelocityCLM_def, discreteVelocity_def]; simp
 
 /-- Spatial Jacobian $G_n(x) = \sum_{k=1}^N u_{k,n} J \nabla^2 h_k(x)$ (`eq:Gmid_impl`). -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteVelJacobian {N : ℕ} (h : Fin N → R2 → ℝ) (u : Fin N → ℝ) (x : R2) :
     R2 →L[ℝ] R2 :=
   ∑ k : Fin N, u k • (symplecticJ.comp (fderiv ℝ (gradient (h k)) x))
@@ -209,6 +212,7 @@ section ImplicitMidpoint
 
 /-- Fixed-point operator $T_{f,\Delta t,x}(y) = x + \Delta t\, f(\frac{x+y}{2})$
 (`eq:midpoint_def`). -/
+@[nolint defsWithUnderscore]
 noncomputable def midpointFixedPointMap {E : Type*} [AddCommGroup E] [Module ℝ E]
     (f : E → E) (Δt : ℝ) (x y : E) : E :=
   x + Δt • f ((1 / 2 : ℝ) • (x + y))
@@ -221,6 +225,7 @@ lemma midpointFixedPointMap_def {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- Implicit midpoint one-step relation $y = x + \Delta t\, f(\frac{x+y}{2})$
 (`eq:midpoint_def`, `eq:midpoint_marker`). -/
+@[nolint defsWithUnderscore]
 def IsMidpointStep {E : Type*} [AddCommGroup E] [Module ℝ E] (f : E → E) (Δt : ℝ) (x y : E) :
     Prop :=
   y = x + Δt • f ((1 / 2 : ℝ) • (x + y))
@@ -296,6 +301,7 @@ theorem existsUnique_isMidpointStep {E : Type*} [NormedAddCommGroup E] [NormedSp
 
 /-- Totalized implicit midpoint one-step map: returns the unique solution of `IsMidpointStep` when
 it exists, and `x` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def midpointStep {E : Type*} [AddCommGroup E] [Module ℝ E]
     (f : E → E) (Δt : ℝ) (x : E) : E :=
   have := Classical.propDecidable (∃! y, IsMidpointStep f Δt x y)
@@ -651,6 +657,7 @@ section PolylineAndAdjoint
 /-- Regularized terminal polyline length
 $\mathcal{L}_{h,\varepsilon}(X) = \sum_{j=1}^{N_p-1} \ell_\varepsilon(X^{j+1} - X^j)$
 (`eq:polyline_length`), for $N_p = m + 1$ markers. -/
+@[nolint defsWithUnderscore]
 noncomputable def polylineLength {m : ℕ} (ε : ℝ) (X : Fin (m + 1) → R2) : ℝ :=
   ∑ j : Fin m, regNorm ε (X j.succ - X j.castSucc)
 
@@ -660,6 +667,7 @@ lemma polylineLength_def {m : ℕ} (ε : ℝ) (X : Fin (m + 1) → R2) :
   rw [polylineLength]
 
 /-- Regularized unit chord tangent $\tau_M^j = \nabla \ell_\varepsilon(X^{j+1} - X^j)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def regUnitTangent {m : ℕ} (ε : ℝ) (X : Fin (m + 1) → R2) (j : Fin m) : R2 :=
   regNormGrad ε (X j.succ - X j.castSucc)
 
@@ -732,6 +740,7 @@ theorem hasFDerivAt_neg_polylineLength {m : ℕ} {ε : ℝ} (hε : 0 < ε) (X : 
   refine Finset.sum_congr rfl fun i _ ↦ by rw [inner_sub_right]; ring
 
 /-- Multi-step implicit midpoint trajectory of a single marker starting at `x₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def midpointTrajectory {N M : ℕ} (h : Fin N → R2 → ℝ) (Δt : ℝ)
     (u : Fin M → Fin N → ℝ) (x₀ : R2) : Fin (M + 1) → R2
   | ⟨0, _⟩ => x₀
@@ -754,6 +763,7 @@ lemma midpointTrajectory_succ {N M : ℕ} (h : Fin N → R2 → ℝ) (Δt : ℝ)
   cases n with | mk k hk => simp only [Fin.succ_mk, Fin.castSucc_mk]; rw [midpointTrajectory]
 
 /-- Multi-step implicit midpoint marker trajectory for all $N_p = m + 1$ markers. -/
+@[nolint defsWithUnderscore]
 noncomputable def midpointMarkerTrajectory {N M m : ℕ} (h : Fin N → R2 → ℝ) (Δt : ℝ)
     (u : Fin M → Fin N → ℝ) (X₀ : Fin (m + 1) → R2) (n : Fin (M + 1)) (j : Fin (m + 1)) : R2 :=
   midpointTrajectory h Δt u (X₀ j) n
@@ -765,6 +775,7 @@ lemma midpointMarkerTrajectory_def {N M m : ℕ} (h : Fin N → R2 → ℝ) (Δt
   rw [midpointMarkerTrajectory]
 
 /-- Coordinate projection $(u \mapsto u_{n,k})$ on discrete controls. -/
+@[nolint defsWithUnderscore]
 noncomputable def controlCoordProj {M N : ℕ} (n : Fin M) (k : Fin N) :
     (Fin M → Fin N → ℝ) →L[ℝ] ℝ :=
   (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin N ↦ ℝ) k).comp
@@ -786,6 +797,7 @@ lemma controlCoordProj_apply {M N : ℕ} (n : Fin M) (k : Fin N) (u : Fin M → 
 /-- Fully discrete objective functional (`eq:Jh_impl`):
 $J_h(u) = -\mathcal{L}_{h,\varepsilon}(X_M) + \frac{\Delta t}{2} \sum_{n=0}^{M-1}
 \sum_{k=1}^N \gamma_k u_{k,n}^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteCost {N M m : ℕ} (Δt ε : ℝ) (γ : Fin N → ℝ)
     (X_M : Fin (m + 1) → R2) (u : Fin M → Fin N → ℝ) : ℝ :=
   -polylineLength ε X_M + (Δt / 2) * ∑ n : Fin M, ∑ k : Fin N, γ k * (u n k) ^ 2
@@ -798,6 +810,7 @@ lemma discreteCost_def {N M m : ℕ} (Δt ε : ℝ) (γ : Fin N → ℝ)
   rw [discreteCost]
 
 /-- One backward implicit-midpoint adjoint step. -/
+@[nolint defsWithUnderscore]
 noncomputable def adjointStep (G : R2 →L[ℝ] R2) (Δt : ℝ) (p_next : R2) : R2 :=
   Ring.inverse (1 - (Δt / 2) • G.adjoint) ((1 + (Δt / 2) • G.adjoint) p_next)
 
@@ -809,6 +822,7 @@ lemma adjointStep_def (G : R2 →L[ℝ] R2) (Δt : ℝ) (p_next : R2) :
 
 /-- Predicate characterizing a discrete adjoint trajectory solving the terminal condition and
 backward midpoint recursion (`eq:adjoint_midpoint_impl`). -/
+@[nolint defsWithUnderscore]
 def IsDiscreteAdjoint {N M m : ℕ} (h : Fin N → R2 → ℝ) (Δt ε : ℝ)
     (X : Fin (M + 1) → Fin (m + 1) → R2) (u : Fin M → Fin N → ℝ)
     (p : Fin (M + 1) → Fin (m + 1) → R2) : Prop :=
@@ -840,6 +854,7 @@ private noncomputable def discreteAdjointBack {N M m : ℕ} (h : Fin N → R2 �
         (discreteAdjointBack h Δt ε X u k (by omega) j)
 
 /-- Explicit backward-recursive discrete adjoint trajectory (`eq:adjoint_midpoint_impl`). -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteAdjoint {N M m : ℕ} (h : Fin N → R2 → ℝ) (Δt ε : ℝ)
     (X : Fin (M + 1) → Fin (m + 1) → R2) (u : Fin M → Fin N → ℝ)
     (n : Fin (M + 1)) (j : Fin (m + 1)) : R2 :=
@@ -895,6 +910,7 @@ theorem isDiscreteAdjoint_discreteAdjoint {N M m : ℕ} (h : Fin N → R2 → �
   nth_rw 1 [hmul]; abel
 
 /-- Discrete gradient component $\frac{\partial J_h}{\partial u_{k,n}}$ (`eq:grad_impl`). -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteGrad {N M m : ℕ} (h : Fin N → R2 → ℝ) (Δt : ℝ) (γ : Fin N → ℝ)
     (X p : Fin (M + 1) → Fin (m + 1) → R2) (u : Fin M → Fin N → ℝ) (k : Fin N) (n : Fin M) : ℝ :=
   γ k * Δt * u n k +

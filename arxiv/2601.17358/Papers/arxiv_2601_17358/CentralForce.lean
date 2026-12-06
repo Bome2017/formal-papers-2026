@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Central Force Law for Keplerian Orbits on Lamé Curves
 
-Formalization of Section 6 (Theorem 3 and Remark 1) of Fiedorowicz and Ramalingam
+Formalization of Section 6 (Theorem 9 and Remark 10) of Fiedorowicz and Ramalingam
 (`arXiv:2601.17358v5`): derivation of Binet's central force equation from Newton's second law and
 Keplerian constant areal velocity in `EuclideanSpace ℝ (Fin 2)`, the central force
 `F = -C r^(4n - 3) |w|^(2n - 2)` compelling a particle to move in Keplerian motion around the
@@ -34,7 +34,7 @@ compatible with any attractive central force.
 ## Main declarations
 
 - `Papers.arxiv_2601_17358.binetCentralForce`: Binet's central force expression
-  `-m h^2 u^2 (u + u'')` (`\eqref{binet}`).
+  `-m h^2 u^2 (u + u'')` (eq. (26)).
 - `Papers.arxiv_2601_17358.lameInvRadius`: inverse polar radius
   `u(θ) = (|cos θ|^(2n) + |sin θ|^(2n))^(1 / (2n))` of the Lamé curve.
 - `Papers.arxiv_2601_17358.hasDerivAt_angle_of_kepler_areal_rate`: derivation of the angular
@@ -44,29 +44,29 @@ compatible with any attractive central force.
   force formula and Keplerian constant areal rate `x 0 * x' 1 - x 1 * x' 0 = h` in
   `EuclideanSpace ℝ (Fin 2)` from `θ'(τ) = h * u(θ τ)^2`.
 - `Papers.arxiv_2601_17358.lame_orbit_curvature_eq`: orbit curvature identity
-  `u(θ) + u''(θ) = (2n - 1) |sin θ cos θ|^(2n - 2) u(θ)^(1 - 4n)` (`\eqref{u+ddu}`).
+  `u(θ) + u''(θ) = (2n - 1) |sin θ cos θ|^(2n - 2) u(θ)^(1 - 4n)` (eq. (31)).
 - `Papers.arxiv_2601_17358.central_force_formula`,
   `Papers.arxiv_2601_17358.central_force_formula_nat`,
   `Papers.arxiv_2601_17358.lame_kepler_newtonian_force_law`,
-  `lame_kepler_newtonian_force_law_nat`: Theorem 3 and full Newtonian orbit realization on
+  `lame_kepler_newtonian_force_law_nat`: Theorem 9 and full Newtonian orbit realization on
   `lameCurveSet n`
   (real `n > 1` and natural `n ≥ 2`).
 - `Papers.arxiv_2601_17358.exists_lame_kepler_orbit`,
   `Papers.arxiv_2601_17358.lame_kepler_newtonian_force_law_witness`: local existence of
   Keplerian angular trajectories on Lamé curves and non-degenerate squircle orbit witness.
 - `Papers.arxiv_2601_17358.central_force_n1_circular`,
-  `Papers.arxiv_2601_17358.circular_orbit_any_attractive_force`: Section 6 Remark 1 on the
+  `Papers.arxiv_2601_17358.circular_orbit_any_attractive_force`: Section 6, Remark 10 on the
   degenerate circular orbit `n = 1` and compatibility with arbitrary attractive central forces.
 
 ## Source correspondence
 
 - Sections 1, 5, and 6 (Keplerian constant areal velocity):
   `hasDerivAt_angle_of_kepler_areal_rate`.
-- Section 6, Theorem 3 (`\label{central_force_formula}`, `\eqref{binet}`, `\eqref{u+ddu}`):
+- Section 6, Theorem 9 (eqs. (25), (26), (31)):
   `binetCentralForce`, `binet_central_force_from_kepler`, `lameInvRadius`,
   `lame_orbit_curvature_eq`, `central_force_formula`, `central_force_formula_nat`,
   `lame_kepler_newtonian_force_law`, `lame_kepler_newtonian_force_law_nat`.
-- Section 6, Remark 1 (`n = 1`): `central_force_n1_circular`,
+- Section 6, Remark 10 (`n = 1`): `central_force_n1_circular`,
   `circular_orbit_any_attractive_force`.
 
 ## Formalization Notes
@@ -82,7 +82,7 @@ namespace Papers.arxiv_2601_17358
 
 open Real
 
-/-- Binet's central force expression `F = -m h^2 u^2 (u + u'')` (`\eqref{binet}` in
+/-- Binet's central force expression `F = -m h^2 u^2 (u + u'')` (eq. (26) in
 `arXiv:2601.17358v5`). -/
 def binetCentralForce (m h u u'' : ℝ) : ℝ :=
   -m * h ^ 2 * u ^ 2 * (u + u'')
@@ -297,7 +297,7 @@ private lemma hasDerivAt_deriv_lameAmp {n : ℝ} (hn : 1 < n) (θ : ℝ) :
   rw [hsin_pow, hcos_pow]
   ring
 
-/-- First derivative of `u(θ) = lameInvRadius n θ` for `n > 1` (`\eqref{eq:first_deriv}`). -/
+/-- First derivative of `u(θ) = lameInvRadius n θ` for `n > 1` (eq. (28)). -/
 theorem hasDerivAt_lameInvRadius {n : ℝ} (hn : 1 < n) (θ : ℝ) :
     HasDerivAt (lameInvRadius n)
       ((lameInvRadius n θ) ^ (1 - 2 * n) *
@@ -391,7 +391,7 @@ private lemma hasDerivAt_deriv_lameInvRadius {n : ℝ} (hn : 1 < n) (θ : ℝ) :
   exact hu2_deriv
 
 /-- Second derivative of `u(θ) = lameInvRadius n θ` and orbit curvature identity
-`u(θ) + u''(θ) = (2n - 1) |sin θ cos θ|^(2n - 2) u(θ)^(1 - 4n)` (`\eqref{u+ddu}`). -/
+`u(θ) + u''(θ) = (2n - 1) |sin θ cos θ|^(2n - 2) u(θ)^(1 - 4n)` (eq. (31)). -/
 theorem lame_orbit_curvature_eq {n : ℝ} (hn : 1 < n) (θ : ℝ) :
     lameInvRadius n θ + deriv (deriv (lameInvRadius n)) θ =
       (2 * n - 1) * |Real.sin θ * Real.cos θ| ^ (2 * n - 2) *
@@ -515,7 +515,7 @@ theorem lame_orbit_curvature_eq {n : ℝ} (hn : 1 < n) (θ : ℝ) :
     _ = (2 * n - 1) * |w| ^ (2 * n - 2) * (lameInvRadius n θ) ^ (1 - 4 * n) := by
           ring
 
-/-- Theorem 3: for `n > 1`, a particle in Keplerian motion
+/-- Theorem 9: for `n > 1`, a particle in Keplerian motion
 around the Lamé curve `|x|^(2n) + |y|^(2n) = 1` experiences the central force
 `F = -C r^(4n - 3) |w|^(2n - 2)` where `C = (2n - 1) m h^2` and
 `w = sin θ cos θ = (1 / 2) sin(2 θ)`. -/
@@ -543,7 +543,7 @@ theorem central_force_formula {n m h : ℝ} (hn : 1 < n) (θ : ℝ) :
     _ = -((2 * n - 1) * m * h ^ 2) * (lamePolarRadius n θ) ^ (4 * n - 3) *
           |Real.sin θ * Real.cos θ| ^ (2 * n - 2) := by rw [hu_pow]
 
-/-- Natural-number specialization of Theorem 3: for
+/-- Natural-number specialization of Theorem 9: for
 `n ∈ ℕ` with `2 ≤ n`, `2 n - 2` is even so `|w|^(2n - 2) = w^(2n - 2)` and
 `F = -C r^(4n - 3) w^(2n - 2)`. -/
 theorem central_force_formula_nat {n : ℕ} (hn : 2 ≤ n) (m h θ : ℝ) :
@@ -559,7 +559,7 @@ theorem central_force_formula_nat {n : ℕ} (hn : 2 ≤ n) (m h θ : ℝ) :
     ring
   rw [central_force_formula hn1 θ, hexp, Real.rpow_natCast, hev.pow_abs]
 
-/-- Section 6 Remark 1 (`n = 1` degenerate circular orbit): for `n = 1`, the Lamé curve
+/-- Section 6, Remark 10 (`n = 1` degenerate circular orbit): for `n = 1`, the Lamé curve
 `x^2 + y^2 = 1` is the unit circle (`r(θ) = 1`, `u(θ) = 1`), compatible with constant
 attractive central force `F = -m h^2`. -/
 theorem central_force_n1_circular (m h θ : ℝ) :
@@ -668,7 +668,7 @@ theorem hasDerivAt_angle_of_kepler_areal_rate {n h t : ℝ} (hn : 0 < n) {θ : �
   rw [← hderiv]
   exact hθ_diff.hasDerivAt
 
-/-- Derivation of Binet's central force equation (`\eqref{binet}`) from Newton's second law and
+/-- Derivation of Binet's central force equation (eq. (26)) from Newton's second law and
 Keplerian constant areal velocity in `EuclideanSpace ℝ (Fin 2)`: if
 `x τ = polarPoint (u (θ τ))⁻¹ (θ τ)` satisfies the Keplerian angular-velocity law
 `θ'(τ) = h * u(θ τ)^2` near `t`, then `x 0 * x' 1 - x 1 * x' 0 = h` at `t` and
@@ -754,7 +754,7 @@ theorem binet_central_force_from_kepler {u θ : ℝ → ℝ} {t m h u'' : ℝ}
     simp only [PiLp.smul_apply, PiLp.add_apply, PiLp.neg_apply, smul_eq_mul] <;>
     ring
 
-/-- Full Newtonian–Keplerian realization of Theorem 3:
+/-- Full Newtonian–Keplerian realization of Theorem 9:
 for `n > 1`, a particle `x(τ) = lamePoint n (θ τ)` moving along the Lamé curve with Keplerian
 angular-velocity law `θ'(τ) = h * lameInvRadius n (θ τ)^2` sweeps constant areal velocity `h`
 and satisfies Newton's second law under the central force
@@ -787,7 +787,7 @@ theorem lame_kepler_newtonian_force_law {n : ℝ} (hn : 1 < n) {θ : ℝ → ℝ
     rw [← hx_eq] at h2
     rw [h2, hcurv]
 
-/-- Natural-number specialization of `lame_kepler_newtonian_force_law` (Theorem 3): for `n ∈ ℕ`
+/-- Natural-number specialization of `lame_kepler_newtonian_force_law` (Theorem 9): for `n ∈ ℕ`
 with `2 ≤ n`, `2 n - 2` is even so
 `|sin θ cos θ|^(2n - 2) = (sin θ cos θ)^(2n - 2)` in Newton's second law. -/
 theorem lame_kepler_newtonian_force_law_nat {n : ℕ} (hn : 2 ≤ n) {θ : ℝ → ℝ} {t m h : ℝ}
@@ -811,7 +811,7 @@ theorem lame_kepler_newtonian_force_law_nat {n : ℕ} (hn : 2 ≤ n) {θ : ℝ �
   rw [hexp, Real.rpow_natCast, hev.pow_abs] at h2
   exact h2
 
-/-- Section 6 Remark 1 (`n = 1` degenerate circular orbit): any attractive central force
+/-- Section 6, Remark 10 (`n = 1` degenerate circular orbit): any attractive central force
 magnitude `F₀ < 0` at any circle radius `R > 0` for a particle of mass `m > 0` is realized by
 uniform circular Keplerian motion `x(t) = polarPoint R (ω * t)` with constant specific angular
 momentum `h = R^2 * ω` (`ω = √(-F₀ / (m * R))`). -/

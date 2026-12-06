@@ -32,8 +32,8 @@ Appendix A.1).
 
 ## Main declarations
 
-- `Papers.arxiv_2603_27614.remark2_2_dualityEquivalenceSymm`,
-  `Papers.arxiv_2603_27614.remark2_2_rightOpAdjunction`,
+- `Papers.arxiv_2603_27614.remark22DualityEquivalenceSymm`,
+  `Papers.arxiv_2603_27614.remark22RightOpAdjunction`,
   `Papers.arxiv_2603_27614.InverseCategory`, `InverseCategory.instDaggerCategory`,
   `Groupoid.instInverseCategory`, `Groupoid.ofGroupoid_eq_inverseCategory`
 - `Papers.arxiv_2603_27614.PInjCat`, `PInjCat.instInverseCategory`, `PInjCat.not_isGroupoid`,
@@ -51,7 +51,7 @@ Appendix A.1).
 - `Papers.arxiv_2603_27614.Preorder.involutiveCategoryOfAntitone`, `Int.instInvolutiveCategory`,
   `Int.daggerObj_eq_self_iff`, `Int.not_isStrictInvolutive`, `Fin.instInvolutiveCategory`,
   `Fin.isStrictInvolutive_iff`, `Fin.not_isStrictInvolutive`
-- `Papers.arxiv_2603_27614.remark2_4_emptyPreservatorNatTrans`,
+- `Papers.arxiv_2603_27614.remark24EmptyPreservatorNatTrans`,
   `Papers.arxiv_2603_27614.remark2_4_nonIso_preservator_coherent`,
   `Papers.arxiv_2603_27614.remark2_7_invertible_achiral_dagger_iff`,
   `Papers.arxiv_2603_27614.lemma2_9_involutor_achiral_iso`
@@ -77,11 +77,11 @@ section AdjointEquivalence
 variable (C : Type u) [Category.{v} C] [InvolutiveCategory C]
 
 /-- Remark 2.2 recall: symmetric anti-equivalence `C ≌ Cᵒᵖ` of an involutive category. -/
-abbrev remark2_2_dualityEquivalenceSymm : C ≌ Cᵒᵖ :=
+abbrev remark22DualityEquivalenceSymm : C ≌ Cᵒᵖ :=
   InvolutiveCategory.dualityEquivalenceSymm C
 
 /-- Remark 2.2 recall: adjunction `(dagger).rightOp ⊣ dagger` of an involutive category. -/
-abbrev remark2_2_rightOpAdjunction :
+abbrev remark22RightOpAdjunction :
     (InvolutiveCategory.dagger (C := C)).rightOp ⊣ InvolutiveCategory.dagger (C := C) :=
   InvolutiveCategory.rightOpAdjunction C
 end AdjointEquivalence
@@ -369,10 +369,10 @@ theorem relCat_dagger_eq_unopFunctor :
   simp [RelCat.unopFunctor]
 
 /-- The empty binary relation as an endomorphism of `X : RelCat`. -/
-def relCat_emptyEnd (X : RelCat.{u}) : X ⟶ X := RelCat.Hom.ofRel ∅
+def relCatEmptyEnd (X : RelCat.{u}) : X ⟶ X := RelCat.Hom.ofRel ∅
 
 /-- The empty binary relation on any nonempty type is not an isomorphism in `RelCat`. -/
-theorem relCat_not_isIso_emptyEnd {X : RelCat.{u}} [Nonempty X] : ¬ IsIso (relCat_emptyEnd X) :=
+theorem relCat_not_isIso_emptyEnd {X : RelCat.{u}} [Nonempty X] : ¬ IsIso (relCatEmptyEnd X) :=
   fun ⟨⟨g, hg, _⟩⟩ ↦ by
     let x : X := Classical.arbitrary X
     have hrel : (∅ : SetRel X X) ○ g.rel = SetRel.id := congrArg RelCat.Hom.rel hg
@@ -1060,10 +1060,10 @@ theorem Fin.not_isStrictInvolutive {n : ℕ} (hn : 1 ≤ n) : ¬ IsStrictInvolut
 /-! ### 8. Section 2.1 & Appendix A: Involutive functors, Remark 2.4(3), and Lemma 2.9 -/
 
 /-- Natural transformation `γ_X := ∅` on `𝟭 RelCat` witnessing Remark 2.4(3). -/
-def remark2_4_emptyPreservatorNatTrans :
+def remark24EmptyPreservatorNatTrans :
     InvolutiveCategory.dagger (C := RelCat.{u}) ⋙ 𝟭 RelCat.{u} ⟶
       (𝟭 RelCat.{u}).op ⋙ InvolutiveCategory.dagger (C := RelCat.{u}) where
-  app X := relCat_emptyEnd X.unop
+  app X := relCatEmptyEnd X.unop
   naturality {_ _} _ :=
     RelCat.Hom.ext _ _ (Set.ext fun ⟨_, _⟩ ↦
       ⟨fun ⟨_, _, h⟩ ↦ False.elim h, fun ⟨_, h, _⟩ ↦ False.elim h⟩)
@@ -1071,20 +1071,20 @@ def remark2_4_emptyPreservatorNatTrans :
 /-- Remark 2.4(3) witness (`ACT2026-main.tex:249-250`): for contravariant involutions, the
 involutor coherence square of Definition 2.3 does NOT force a candidate preservator natural
 transformation `γ : dagger ⋙ F ⟶ F.op ⋙ dagger` to be a natural isomorphism. Specifically, for
-`F = 𝟭 RelCat`, `remark2_4_emptyPreservatorNatTrans` (`γ_X = ∅`) makes the coherence square commute
+`F = 𝟭 RelCat`, `remark24EmptyPreservatorNatTrans` (`γ_X = ∅`) makes the coherence square commute
 at every object while failing to be invertible. -/
 theorem remark2_4_nonIso_preservator_coherent :
     (∀ X : RelCat.{u},
       (𝟭 RelCat.{u}).map (involutorIso X).hom ≫
-          remark2_4_emptyPreservatorNatTrans.app (op (daggerObj X)) =
+          remark24EmptyPreservatorNatTrans.app (op (daggerObj X)) =
         (involutorIso ((𝟭 RelCat.{u}).obj X)).hom ≫
-          daggerMap (remark2_4_emptyPreservatorNatTrans.app (op X))) ∧
-      ¬ IsIso (remark2_4_emptyPreservatorNatTrans.{u}) := by
+          daggerMap (remark24EmptyPreservatorNatTrans.app (op X))) ∧
+      ¬ IsIso (remark24EmptyPreservatorNatTrans.{u}) := by
   refine ⟨fun X ↦ ?_, fun hIso ↦ ?_⟩
   · ext ⟨_, _⟩
-    simp [remark2_4_emptyPreservatorNatTrans, relCat_emptyEnd, SetRel.inv]
-  · have hApp : IsIso (remark2_4_emptyPreservatorNatTrans.app (op (ULift.{u} Bool))) :=
-      NatIso.isIso_app_of_isIso remark2_4_emptyPreservatorNatTrans (op (ULift.{u} Bool))
+    simp [remark24EmptyPreservatorNatTrans, relCatEmptyEnd, SetRel.inv]
+  · have hApp : IsIso (remark24EmptyPreservatorNatTrans.app (op (ULift.{u} Bool))) :=
+      NatIso.isIso_app_of_isIso remark24EmptyPreservatorNatTrans (op (ULift.{u} Bool))
     exact relCat_not_isIso_emptyEnd (X := (ULift.{u} Bool : RelCat.{u})) hApp
 
 /-- **Definition 2.5** (`ACT2026-main.tex:L254-L261`): a natural transformation

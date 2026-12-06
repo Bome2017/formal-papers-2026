@@ -88,11 +88,11 @@ From `paper4.tex` (`arXiv:2601.10736v1`, Section 3 and Section 3.1):
 - Truncation non-exactness and near-invariant time derivative along trajectories (lines 314--316):
   `pertAuxResidual_eq_bouquetHagelAuxResidual`, `approxInvariantHom_eq_bouquetHagelInvariant`,
   `hasDerivAt_approxInvariantHom_along_sol`, `deriv_approxInvariantHom_benchmark_ne_zero`.
-- General invariant form  and coefficients
-  -- (lines 369--400):
+- General invariant form Eq. (11) and coefficients
+  Eqs. (12)--(17) (lines 369--400):
   `approxInvariantHom_eq_bouquetHagelInvariant`, `approxInvariantRel_eq_zero_iff`.
-- Quadratic momentum equation  and two-branched momentum solution
-   (lines 402--409, 443--453): `approxInvariantHom_sub_eq_quad`,
+- Quadratic momentum equation Eq. (18) and two-branched momentum solution
+  Eq. (19) (lines 402--409, 443--453): `approxInvariantHom_sub_eq_quad`,
   `momentumDisc_eq_discrim`, `exists_p_approxInvariantHom_eq_iff_momentumDisc_nonneg`,
   `approxInvariantHom_eq_iff_momentumBranch`, `momentumBranchNeg_lt_momentumBranchPos`,
   `momentumBranchPos_eq_momentumBranchNeg_of_zero`.
@@ -102,7 +102,7 @@ From `paper4.tex` (`arXiv:2601.10736v1`, Section 3 and Section 3.1):
   `not_isTimePeriodic_bouquetHagelAccel_yExpPert`,
   `not_isTimePeriodic_bouquetHagelAccel_yExpPertPaper`.
 - Cubic degree in $z$, bridge window definition, and cubic discriminant criterion
-   with Remark 3.1 (lines 457--520):
+  Eq. (23) with Remark 3.1, Eq. (24) (lines 457--520):
   `natDegree_toPoly_momentumDiscCubic`, `bridgeDiscriminant_eq_remark_formula`,
   `HasUniqueRealDiscRoot`, `IsBridgeTime`, `isBridgeTime_iff_bridgeDiscriminant_neg`,
   `hasUniqueRealDiscRoot_iff_bridgeDiscriminant_neg_of_ne_zero`,
@@ -117,7 +117,7 @@ From `paper4.tex` (`arXiv:2601.10736v1`, Section 3 and Section 3.1):
 
 In `arXiv:2601.10736v1` (Section 3.1, lines 471--500), a bridge window is defined by the existence
 of *exactly one real root* of $\mathrm{Disc}(z, t) = 0$ (`HasUniqueRealDiscRoot`), and
- equates this condition to $\Delta_z[\mathrm{Disc}(z, t)] < 0$.
+Eq. (23) equates this condition to $\Delta_z[\mathrm{Disc}(z, t)] < 0$.
 At a triple real root (`bridgeDiscriminant = 0` together with vanishing quadratic covariant
 $b^2 - 3ac = 0$), the cubic possesses a unique real root (and the phase-space cross section is
 still homeomorphic to $\mathbb{R}$ by `bridge_tubeCrossSection_homeomorph_real`) while
@@ -897,6 +897,17 @@ theorem coe_bridgeCrossSectionHomeomorph_apply {y : ℝ → ℝ} {t : ℝ} (hy :
         (uniqueDiscRoot huniq + s, momentumBranchNeg ε y K (uniqueDiscRoot huniq + s) t) := by
   rfl
 
+theorem bridgeCrossSectionHomeomorph_apply {y : ℝ → ℝ} {t : ℝ} (hy : 0 < y t)
+    {ε K : ℝ} (huniq : HasUniqueRealDiscRoot ε y K t) (s : ℝ) :
+    bridgeCrossSectionHomeomorph hy huniq s =
+      ⟨if 0 ≤ s then
+          (uniqueDiscRoot huniq - s, momentumBranchPos ε y K (uniqueDiscRoot huniq - s) t)
+        else
+          (uniqueDiscRoot huniq + s, momentumBranchNeg ε y K (uniqueDiscRoot huniq + s) t),
+        (coe_bridgeCrossSectionHomeomorph_apply hy huniq s ▸
+          (bridgeCrossSectionHomeomorph hy huniq s).2)⟩ :=
+  Subtype.ext (coe_bridgeCrossSectionHomeomorph_apply hy huniq s)
+
 @[simp]
 theorem bridgeCrossSectionHomeomorph_symm_apply {y : ℝ → ℝ} {t : ℝ} (hy : 0 < y t)
     {ε K : ℝ} (huniq : HasUniqueRealDiscRoot ε y K t) (zp : tubeCrossSection ε y K t) :
@@ -1206,13 +1217,18 @@ that meets the central oval remains inside `[r₂, r₃]` in configuration space
 theorem closed_tubeCrossSection_curve_confined {y : ℝ → ℝ} {t : ℝ} (hy : 0 < y t)
     {ε K : ℝ} (hpos : 0 < bridgeDiscriminant ε y K t) :
     ∃ r₁ r₂ r₃ : ℝ, r₁ < r₂ ∧ r₂ < r₃ ∧
+      momentumDisc ε y K r₁ t = 0 ∧
+      momentumDisc ε y K r₂ t = 0 ∧
+      momentumDisc ε y K r₃ t = 0 ∧
+      {zp ∈ tubeCrossSection ε y K t | zp.1 ∈ Set.Icc r₂ r₃}.Nonempty ∧
       ∀ {U : Set ℝ}, IsPreconnected U → ∀ {γ : ℝ → ℝ × ℝ}, ContinuousOn γ U →
         (∀ s ∈ U, γ s ∈ tubeCrossSection ε y K t) →
         ∀ {s₀ : ℝ}, s₀ ∈ U → (γ s₀).1 ∈ Set.Icc r₂ r₃ →
           ∀ s ∈ U, (γ s).1 ∈ Set.Icc r₂ r₃ := by
-  obtain ⟨r₁, r₂, r₃, h12, h23, -, -, -, -, -, -, -, hcomp_eq⟩ :=
+  obtain ⟨r₁, r₂, r₃, h12, h23, hr₁, hr₂, hr₃, hoval_ne, -, -, -, hcomp_eq⟩ :=
     closed_tubeCrossSection_compact_component hy hpos
-  refine ⟨r₁, r₂, r₃, h12, h23, fun {U} hU {γ} hγ htube {s₀} hs₀ hγs₀ s hs ↦ ?_⟩
+  refine ⟨r₁, r₂, r₃, h12, h23, hr₁, hr₂, hr₃, hoval_ne, ?_⟩
+  intro U hU γ hγ htube s₀ hs₀ hγs₀ s hs
   have himg_pre : IsPreconnected (γ '' U) := hU.image γ hγ
   have hsub : γ '' U ⊆ connectedComponentIn (tubeCrossSection ε y K t) (γ s₀) :=
     himg_pre.subset_connectedComponentIn ⟨s₀, hs₀, rfl⟩ (by rintro _ ⟨u, hu, rfl⟩; exact htube u hu)
@@ -1435,9 +1451,12 @@ theorem exists_triple_root_counterexample_benchmark :
     linarith
   have hP_eq : momentumDiscCubic ε₀ y (initialLevelK ε₀ y z₀) t₀ =
       ⟨a, -3 * a * r, 3 * a * r ^ 2, -a * r ^ 3⟩ := by
-    have haK : (momentumDiscCubic ε₀ y (initialLevelK ε₀ y z₀) t₀).a = a := rfl
-    have hbK : (momentumDiscCubic ε₀ y (initialLevelK ε₀ y z₀) t₀).b = b := rfl
-    have hcK : (momentumDiscCubic ε₀ y (initialLevelK ε₀ y z₀) t₀).c = c := rfl
+    have haK : (momentumDiscCubic ε₀ y (initialLevelK ε₀ y z₀) t₀).a = a := by
+      simp only [momentumDiscCubic_a, a]
+    have hbK : (momentumDiscCubic ε₀ y (initialLevelK ε₀ y z₀) t₀).b = b := by
+      simp only [momentumDiscCubic_b, b]
+    have hcK : (momentumDiscCubic ε₀ y (initialLevelK ε₀ y z₀) t₀).c = c := by
+      simp only [momentumDiscCubic_c, c]
     have hdK : (momentumDiscCubic ε₀ y (initialLevelK ε₀ y z₀) t₀).d = -a * r ^ 3 := by
       rw [momentumDiscCubic_d_eq, hK_eq]; dsimp only [K₀]; field_simp [hyt_pos.ne']; ring
     cases hP : momentumDiscCubic ε₀ y (initialLevelK ε₀ y z₀) t₀

@@ -20,27 +20,27 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 /-!
 # Two-Map Scale-Dependent Approximation on the Circle
 
-Formalization of Section 2 (`\label{prop:finite}` and `\label{rem:quant}`) of Benjamin Vejnar,
-*The circle as a topological fractal* (`arXiv:2609.21611`), together with an explicit three-map
-contractive witnessing system on `UnitAddCircle` (`\label{cor:wn}`).
+Formalization of Section 2 (Proposition 2.1 and Remark 2.2) of Benjamin Vejnar,
+*The circle as a topological fractal* (`arXiv:2609.21611v1`), together with an explicit three-map
+contractive witnessing system on `UnitAddCircle` (Corollary 1.3).
 
 ## Main declarations
 - `dist_coe_unitAddCircle_le`, `dist_coe_unitAddCircle_eq_abs`, `diam_coe_Icc_unitAddCircle`,
   `diam_unitAddCircle_univ`: normalized intrinsic metric
   $d_{\mathbb{T}}([x],[y]) = \min_{k \in \mathbb{Z}} |x - y - k|$ on `UnitAddCircle`
-  (`\eqref{eq:2.1}`).
+  (Section 2, `lines 137--144`).
 - `piecewiseReal`, `approxMapF`, `approxMapG`: the piecewise-linear circle maps
-  $f_L, g_L : \mathbb{T} \to \mathbb{T}$ for $L \ge 3$ (`\eqref{eq:2.4}`).
+  $f_L, g_L : \mathbb{T} \to \mathbb{T}$ for $L \ge 3$ (Section 2, `lines 164--181`).
 - `diam_approxMapF_image_le`, `diam_approxMapG_image_le`, `diam_evalUnaryWord_approxMaps_le`:
-  one-step subarc contraction (`\eqref{eq:2.6}`) and level-$n$ cylinder diameter bound
-  (`\eqref{eq:2.7}`).
+  one-step subarc contraction (Eq. (2.1)) and level-$n$ cylinder diameter bound
+  (Eq. (2.2)).
 - `prop_two_map_approx`: for every $\varepsilon > 0$ there exist continuous
   $f, g : \mathbb{T} \to \mathbb{T}$ with $g = f + \tfrac{1}{2} \pmod{1}$,
   $f(\mathbb{T}) \cup g(\mathbb{T}) = \mathbb{T}$, and $N \ge 1$ such that every $N$-fold
-  composition has image diameter less than $\varepsilon$ (`\label{prop:finite}`).
+  composition has image diameter less than $\varepsilon$ (Proposition 2.1).
 - `invariantSubarc`, `approxMapG_image_invariantSubarc`, `not_contractive_approxMaps`: the
   $g_L$-invariant subarc $E_L = [\tfrac{1}{2}, \tfrac{1}{2} + \tfrac{1}{L}]$ showing that no
-  fixed pair $\{f_L, g_L\}$ is topologically contractive (`\label{rem:quant}`).
+  fixed pair $\{f_L, g_L\}$ is topologically contractive (Remark 2.2).
 - `circleWitnessMaps`, `lipschitzWith_circleWitnessMaps`, `iUnion_range_circleWitnessMaps`:
   explicit $(2/3)$-Lipschitz three-map covering system on `UnitAddCircle`.
 
@@ -49,16 +49,16 @@ Proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 - `main.tex`:
-  - `\eqref{eq:2.1}`: `dist_coe_unitAddCircle_le`, `dist_coe_unitAddCircle_eq_abs`,
+  - Section 2 (`lines 137--144`): `dist_coe_unitAddCircle_le`, `dist_coe_unitAddCircle_eq_abs`,
     `diam_coe_Icc_unitAddCircle`, `diam_unitAddCircle_univ`.
-  - `\eqref{eq:2.4}`: `piecewiseReal`, `approxMapF`, `approxMapG`, `continuous_approxMapF`,
-    `continuous_approxMapG`, `range_approxMapF`, `range_approxMapG`,
+  - Section 2 (`lines 164--185`): `piecewiseReal`, `approxMapF`, `approxMapG`,
+    `continuous_approxMapF`, `continuous_approxMapG`, `range_approxMapF`, `range_approxMapG`,
     `range_approxMapF_union_range_approxMapG`.
-  - `\eqref{eq:2.6}`, `\eqref{eq:2.7}`, `\label{prop:finite}`: `diam_approxMapF_image_le`,
+  - Eq. (2.1), Eq. (2.2), Proposition 2.1: `diam_approxMapF_image_le`,
     `diam_approxMapG_image_le`, `diam_evalUnaryWord_approxMaps_le`, `prop_two_map_approx`.
-  - `\label{rem:quant}`: `invariantSubarc`, `approxMapG_image_invariantSubarc`,
+  - Remark 2.2: `invariantSubarc`, `approxMapG_image_invariantSubarc`,
     `not_contractive_approxMaps`.
-  - `\label{cor:wn}` (3-map upper bound): `circleWitnessMaps`, `lipschitzWith_circleWitnessMaps`,
+  - Corollary 1.3 (3-map upper bound): `circleWitnessMaps`, `lipschitzWith_circleWitnessMaps`,
     `iUnion_range_circleWitnessMaps`, `exists_word_diam_lt_circleWitnessMaps`.
 -/
 
@@ -117,8 +117,9 @@ end IntrinsicMetric
 section PiecewiseMaps
 
 /-- The four-piece continuous lift $\tilde{f}_L : \mathbb{R} \to \mathbb{R}$ on $[0, 1]$
-defining $f_L$ for an integer $L \ge 3$ (`\eqref{eq:2.4}`). -/
-@[expose] def piecewiseReal (L : ℕ) (x : ℝ) : ℝ :=
+defining $f_L$ for an integer $L \ge 3$ (Section 2, `lines 164--173`). -/
+@[expose, nolint defsWithUnderscore]
+def piecewiseReal (L : ℕ) (x : ℝ) : ℝ :=
   if x ≤ 1 / (2 * (L : ℝ)) then
     1 / 2 - 1 / (L : ℝ) + 2 * x
   else if x ≤ 1 / 2 then
@@ -273,8 +274,9 @@ private lemma continuousOn_piecewiseReal {L : ℕ} (hL : 3 ≤ L) :
     (hc3.union_of_isClosed hc4 isClosed_Icc isClosed_Icc)
     (isClosed_Icc.union isClosed_Icc) (isClosed_Icc.union isClosed_Icc)
 
-/-- The first approximating circle map $f_L : \mathbb{T} \to \mathbb{T}$ (`\eqref{eq:2.4}`). -/
-@[expose] def approxMapF (L : ℕ) : UnitAddCircle → UnitAddCircle :=
+/-- The first approximating circle map $f_L : \mathbb{T} \to \mathbb{T}$ (Section 2). -/
+@[expose, nolint defsWithUnderscore]
+def approxMapF (L : ℕ) : UnitAddCircle → UnitAddCircle :=
   AddCircle.liftIco 1 0 (fun x ↦ (piecewiseReal L x : UnitAddCircle))
 
 /-- Definitional equation for `approxMapF`. -/
@@ -288,7 +290,8 @@ theorem approxMapF_def (L : ℕ) :
   exact AddCircle.liftIco_zero_coe_apply (by simp [hx.1, hx.2])
 
 /-- The second approximating circle map $g_L(u) = f_L(u) + \tfrac{1}{2} \pmod{1}$. -/
-@[expose] def approxMapG (L : ℕ) (u : UnitAddCircle) : UnitAddCircle :=
+@[expose, nolint defsWithUnderscore]
+def approxMapG (L : ℕ) (u : UnitAddCircle) : UnitAddCircle :=
   approxMapF L u + ((1 / 2 : ℝ) : UnitAddCircle)
 
 /-- Definitional equation for `approxMapG`. -/
@@ -510,7 +513,7 @@ private lemma piecewiseReal_dist_upper {L : ℕ} (hL : 3 ≤ L) {A : Set ℝ}
     rw [heq]
     exact le_trans (mul_le_mul_of_nonneg_left hdiam hrpos) (le_max_right _ _)
 
-/-- One-step diameter bound (`\eqref{eq:2.6}`) for $f_L$ on subsets of either semicircle. -/
+/-- One-step diameter bound (Eq. (2.1)) for $f_L$ on subsets of either semicircle. -/
 theorem diam_approxMapF_image_le {L : ℕ} (hL : 3 ≤ L) {J : Set UnitAddCircle}
     (hJ : J ⊆ ((↑) : ℝ → UnitAddCircle) '' Set.Icc 0 (1 / 2) ∨
           J ⊆ ((↑) : ℝ → UnitAddCircle) '' Set.Icc (1 / 2) 1) :
@@ -548,7 +551,7 @@ theorem diam_approxMapF_image_le {L : ℕ} (hL : 3 ≤ L) {J : Set UnitAddCircle
       diam_coe_image_eq_real_diam (by norm_num) hA]
     exact (dist_coe_unitAddCircle_le _ _).trans (piecewiseReal_dist_upper hL hA ⟨hx, hu⟩ ⟨hy, hv⟩)
 
-/-- One-step diameter bound (`\eqref{eq:2.6}`) for $g_L$ on subsets of either semicircle. -/
+/-- One-step diameter bound (Eq. (2.1)) for $g_L$ on subsets of either semicircle. -/
 theorem diam_approxMapG_image_le {L : ℕ} (hL : 3 ≤ L) {J : Set UnitAddCircle}
     (hJ : J ⊆ ((↑) : ℝ → UnitAddCircle) '' Set.Icc 0 (1 / 2) ∨
           J ⊆ ((↑) : ℝ → UnitAddCircle) '' Set.Icc (1 / 2) 1) :
@@ -625,7 +628,7 @@ private lemma evalUnaryWord_approxMaps_bound {L : ℕ} (hL : 3 ≤ L) :
       exact (Set.image_mono (Set.subset_univ J)).trans
         (by rw [Set.image_univ]; exact (range_approxMapG hL).subset)
 
-/-- Level-$n$ cylinder diameter estimate (`\eqref{eq:2.7}`): for $L \ge 3$ and $n \ge 1$,
+/-- Level-$n$ cylinder diameter estimate (Eq. (2.2)): for $L \ge 3$ and $n \ge 1$,
 every $n$-fold composition of $f_L$ and $g_L$ has image diameter at most
 $\max(1/L, \tfrac{1}{2}((L-2)/(L-1))^{n-1})$. -/
 theorem diam_evalUnaryWord_approxMaps_le {L : ℕ} (hL : 3 ≤ L) {n : ℕ} (hn : 1 ≤ n)
@@ -635,7 +638,7 @@ theorem diam_evalUnaryWord_approxMaps_le {L : ℕ} (hL : 3 ≤ L) {n : ℕ} (hn 
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
   simpa using (evalUnaryWord_approxMaps_bound hL m w).2
 
-/-- **Proposition 2.1 (`\label{prop:finite}`)**: For every $\varepsilon > 0$ there exist
+/-- **Proposition 2.1**: For every $\varepsilon > 0$ there exist
 continuous self-maps $f, g : \mathbb{T} \to \mathbb{T}$ with $g = f + \tfrac{1}{2} \pmod{1}$,
 $f(\mathbb{T}) \cup g(\mathbb{T}) = \mathbb{T}$, and an integer $N \ge 1$ such that every
 word $w$ of length $N$ in $\{f, g\}$ satisfies
@@ -672,8 +675,9 @@ end ScaleContraction
 section InvariantSubarc
 
 /-- The $g_L$-invariant closed arc $E_L = [\tfrac{1}{2}, \tfrac{1}{2} + \tfrac{1}{L}] \pmod{1}$
-from `\label{rem:quant}`. -/
-@[expose] def invariantSubarc (L : ℕ) : Set UnitAddCircle :=
+from Remark 2.2. -/
+@[expose, nolint defsWithUnderscore]
+def invariantSubarc (L : ℕ) : Set UnitAddCircle :=
   ((↑) : ℝ → UnitAddCircle) '' Set.Icc (1 / 2 : ℝ) (1 / 2 + 1 / (L : ℝ))
 
 /-- Definitional equation for `invariantSubarc`. -/
@@ -681,7 +685,7 @@ theorem invariantSubarc_def (L : ℕ) :
     invariantSubarc L =
       ((↑) : ℝ → UnitAddCircle) '' Set.Icc (1 / 2 : ℝ) (1 / 2 + 1 / (L : ℝ)) := rfl
 
-/-- For every $L \ge 3$, $g_L(E_L) = E_L$ (`\label{rem:quant}`). -/
+/-- For every $L \ge 3$, $g_L(E_L) = E_L$ (Remark 2.2). -/
 theorem approxMapG_image_invariantSubarc {L : ℕ} (hL : 3 ≤ L) :
     approxMapG L '' invariantSubarc L = invariantSubarc L := by
   obtain ⟨hL3, hLpos, hL1, hL2⟩ := natCast_ge_three_bounds hL
@@ -754,7 +758,7 @@ private lemma invariantSubarc_subset_iterate_approxMapG {L : ℕ} (hL : 3 ≤ L)
     rw [himg, ← approxMapG_image_invariantSubarc hL]
     exact Set.image_mono ih
 
-/-- **Remark 2.2 (`\label{rem:quant}`)**: For any fixed $L \ge 3$, the pair $\{f_L, g_L\}$ is
+/-- **Remark 2.2**: For any fixed $L \ge 3$, the pair $\{f_L, g_L\}$ is
 not topologically contractive because $g_L(E_L) = E_L$ keeps diameter at least $1/L$ at every
 level. -/
 theorem not_contractive_approxMaps {L : ℕ} (hL : 3 ≤ L) :
@@ -788,7 +792,8 @@ section ThreeMapWitness
 
 /-- Explicit three-map witnessing system $h_i(u) = \tfrac{2}{3}\|u\| + \tfrac{i}{3} \pmod{1}$
 ($i \in \{0, 1, 2\}$) on `UnitAddCircle`. -/
-@[expose] def circleWitnessMaps (i : Fin 3) (u : UnitAddCircle) : UnitAddCircle :=
+@[expose, nolint defsWithUnderscore]
+def circleWitnessMaps (i : Fin 3) (u : UnitAddCircle) : UnitAddCircle :=
   (((2 / 3 : ℝ) * ‖u‖ : ℝ) : UnitAddCircle) + ((((i : ℕ) : ℝ) / 3 : ℝ) : UnitAddCircle)
 
 /-- Definitional equation for `circleWitnessMaps`. -/

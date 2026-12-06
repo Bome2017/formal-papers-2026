@@ -59,12 +59,14 @@ Joseph McDonald and Filip Jankovec, *The pairwise Stone space of an S4 De Morgan
   refuting `IsStrongPairwiseHausdorff`.
 - `Papers.«arxiv-2608.03679».DualDMAlgebra`, `DualS4Algebra`, `dmRepresentationEquiv`,
   `s4RepresentationEquiv`: dual biclopen algebras and bitopological representation isomorphisms.
+- `Papers.«arxiv-2608.03679».isEmpty_spectrum_punit`, `not_nonempty_spectrum_punit`,
+  `punit_spectrum_isPairwiseDeMorganStoneSpace`, `punit_spectrum_isPS4DSpace`: empty prime filter
+  spectrum witness for the trivial one-element algebra `PUnit`.
 
 ## Source correspondence
 
-Formalizes Section 2 (`main.tex:98`), Section 3.2 (Definition 3.12, Lemma 3.13, Lemma 3.14
-`\label{algebra to space}`, Lemma 3.15 `\label{space to algebra}`, and Theorem 3.16
-`\label{rep thm}`), and Section 4.2 (Theorem 4.13) of `main.tex`
+Formalizes Section 2 (`main.tex:98`), Section 3.2 (Definition 3.12, Lemma 3.13, Lemma 3.14,
+Lemma 3.15, and Theorem 3.16), and Section 4.2 (Theorem 4.13) of `main.tex`
 (`arXiv:2608.03679v1`).
 -/
 
@@ -574,6 +576,7 @@ lemma mem_spectrumInv_iff {x : Spectrum A} {a : A} :
 @[simp, grind =]
 theorem spectrumInv_spectrumInv (x : Spectrum A) : spectrumInv (spectrumInv x) = x := by
   ext a
+  change a ∈ spectrumInv (spectrumInv x) ↔ a ∈ x
   simp [InvolutionLattice.inv_inv]
 
 /-- `spectrumInv` is an involution on `Spectrum A`. -/
@@ -687,7 +690,8 @@ noncomputable def kalmanHom : DeMorganHom A (Spectrum A → DeMorganDiamond) whe
 lemma fst_kalmanHom_apply (a : A) (x : Spectrum A) :
     (kalmanHom A a x).fst = true ↔ a ∈ x := by
   classical
-  simp [kalmanHom]
+  change decide (a ∈ x) = true ↔ a ∈ x
+  simp
 
 /-- Second coordinate characterization of `kalmanHom`:
 `(kalmanHom A a x).snd = true ↔ InvolutionLattice.inv a ∉ x`. -/
@@ -695,7 +699,8 @@ lemma fst_kalmanHom_apply (a : A) (x : Spectrum A) :
 lemma snd_kalmanHom_apply (a : A) (x : Spectrum A) :
     (kalmanHom A a x).snd = true ↔ InvolutionLattice.inv a ∉ x := by
   classical
-  simp [kalmanHom]
+  change decide (InvolutionLattice.inv a ∉ x) = true ↔ InvolutionLattice.inv a ∉ x
+  simp
 
 variable (A) in
 /-- Kalman's subdirect representation theorem: every De Morgan algebra $A$ embeds injectively into
@@ -1319,5 +1324,36 @@ lemma mem_s4RepresentationEquiv_iff {A : Type*} [S4DeMorganAlgebra A]
 end RepresentationTheorems
 
 end DualAlgebrasAndRepresentation
+
+/-! ### Empty spectrum of the trivial one-element algebra (`PUnit`) -/
+
+section TrivialOneElementSpectrum
+
+/-- The trivial one-element bounded distributive lattice `PUnit` ($\bot = \top$) has an empty
+prime filter spectrum (`IsEmpty (Spectrum PUnit)`), because every prime filter contains $\top$ and
+omits $\bot$. -/
+theorem isEmpty_spectrum_punit : IsEmpty (Spectrum PUnit) :=
+  ⟨fun x ↦ x.bot_notMem (Subsingleton.elim (⊤ : PUnit) (⊥ : PUnit) ▸ x.top_mem)⟩
+
+/-- Consequently, `Spectrum PUnit` is not nonempty, witnessing why `BitopologicalSpace` omits the
+informal non-emptiness clause of `main.tex:169` so that Lemma 3.14, Theorem 4.13, and
+Theorems 4.11 and 4.16 apply uniformly to the trivial one-element algebra. -/
+theorem not_nonempty_spectrum_punit : ¬ Nonempty (Spectrum PUnit) :=
+  not_nonempty_iff.mpr isEmpty_spectrum_punit
+
+/-- The empty bitopological spectrum of `PUnit` forms a pairwise De Morgan Stone space. -/
+theorem punit_spectrum_isPairwiseDeMorganStoneSpace :
+    PairwiseDeMorganStoneSpace (spectrumBitop PUnit) spectrumInv :=
+  spectrum_isPairwiseDeMorganStoneSpace PUnit
+
+/-- The empty bitopological spectrum of the trivial one-element $\mathbf{S4}$ De Morgan algebra
+`PUnit` forms a $\mathbf{PS4D}$-space. -/
+theorem punit_spectrum_isPS4DSpace :
+    let _ : S4DeMorganAlgebra PUnit := DeMorganAlgebra.toTrivialS4DeMorganAlgebra PUnit
+    PS4DSpace (spectrumBitop PUnit) spectrumInv spectrumRel := by
+  let _ : S4DeMorganAlgebra PUnit := DeMorganAlgebra.toTrivialS4DeMorganAlgebra PUnit
+  exact spectrum_isPS4DSpace PUnit
+
+end TrivialOneElementSpectrum
 
 end Papers.arxiv_2608_03679

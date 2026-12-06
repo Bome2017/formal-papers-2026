@@ -46,14 +46,28 @@ convex and non-convex global objectives from Feng Zhu, Robert W. Heath Jr., and 
 
 From `main_v4.tex` (`arXiv:2609.12765v4`):
 
-* `\label{eqn:sn_fl}`: `Optimization.batchedFlAvgNoise`,
+* Eq. (41) (`main_v4.tex:687`): `Optimization.batchedFlAvgNoise`,
   `Optimization.batchedFlAvgNoise_eq_avg`, `Optimization.batchedFl_noise_sq_norm_high_prob`.
-* `\label{thm:fl_sc}`, `\label{eqn:sc_fl}`: `Optimization.batchedFl_stronglyConvex_convergence`.
-* `\label{thm:nc_fl}`: `Optimization.batchedFl_nonconvex_convergence`.
+* Theorem 3 / Eq. (36) (`main_v4.tex:655–660`):
+  `Optimization.batchedFl_stronglyConvex_convergence`.
+* Theorem 4 (`main_v4.tex:713–718`):
+  `Optimization.batchedFl_nonconvex_convergence`.
+
+## Formalization notes
+
+* Assumption 7 (`arXiv:2609.12765v4`, `main_v4.tex:606–608, 678–680`): Assumption 7 writes that
+  `{ξ_{i,t}}` and `{ξ_{j,t}}` are independent for all `i ≠ j`, which read literally describes
+  pairwise independence, whereas the proof of Theorem 3 (`main_v4.tex:678–680`) invokes joint
+  independence of `{n_{i,k,ℓ}}_{i,ℓ}` conditioned on `F_{kH-1}` to apply Lemma 4. Mere pairwise
+  independence across agents is insufficient for Theorem 3 (see
+  `Optimization.not_batchedFl_stronglyConvex_pairwise_indep` in
+  `Papers/arxiv_2609_12765/FederatedErrata.lean`), so Theorems 3 and 4 require mutual
+  independence across agent processes (`iIndepFun (fun i ω t ↦ ξ i t ω) P`) together with
+  per-agent i.i.d. sample streams (`main_v4.tex:282, 583`).
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,7 +83,7 @@ section AvgNoise
 /-- Averaged stochastic gradient noise of `Batched FL` at round `k`:
 `M⁻¹ • ∑ i : Fin M, batchedFlLocalGrad M g ξ H i x_k k ω - gradF x_k` evaluated at
 `x_k = batchedFlGlobalIter M g ξ α H x₀ k ω`. -/
-def batchedFlAvgNoise {E Ξ Ω : Type*} [AddCommGroup E] [Module ℝ E]
+@[expose] def batchedFlAvgNoise {E Ξ Ω : Type*} [AddCommGroup E] [Module ℝ E]
     (M : ℕ) (gradF : E → E) (g : Fin M → E → Ξ → E) (ξ : Fin M → ℕ → Ω → Ξ)
     (α : ℝ) (H : ℕ) (x₀ : E) (k : ℕ) (ω : Ω) : E :=
   (M : ℝ)⁻¹ • ∑ i : Fin M,
@@ -647,7 +661,7 @@ private lemma batchedFl_stronglyConvex_omega {Ξ Ω : Type*} {d M T K H : ℕ}
   simpa [r, div_eq_mul_inv, mul_comm] using hexp
 
 /-- High-probability last-iterate convergence rate for `Batched FL` on smooth strongly convex
-global objectives (`\label{thm:fl_sc}`). Local objectives `f i` need only be Fréchet
+global objectives (Theorem 3, `main_v4.tex:655–660`). Local objectives `f i` need only be Fréchet
 differentiable (`HasFDerivAt (f i) (innerSL ℝ (gradFi i x)) x`), with no local smoothness or
 convexity assumptions. -/
 theorem batchedFl_stronglyConvex_convergence :
@@ -768,7 +782,7 @@ private lemma batchedFl_nonconvex_omega {Ξ Ω : Type*} {d M T K H : ℕ}
   simpa [gSq] using htel
 
 /-- High-probability gradient-norm convergence rate for `Batched FL` on smooth non-convex
-global objectives (`\label{thm:nc_fl}`). -/
+global objectives (Theorem 4, `main_v4.tex:713–718`). -/
 theorem batchedFl_nonconvex_convergence :
     ∃ c : ℝ, 0 < c ∧ ∀ {Ξ Ω : Type*} {d M T K H : ℕ} [MeasurableSpace Ξ] [MeasurableSpace Ω]
       {P : Measure Ω} [IsProbabilityMeasure P]

@@ -438,7 +438,7 @@ variable {F : Type*} [Field F]
 for any subset `B` of size `|B| ≤ ℓ` with `Ĝ_joint(:, B)` full column rank,
 `P_{κ,D} Ĝ_joint(:, B)` has full column rank. -/
 theorem rank_blockDiag_grs_mul_jointGenGe_eq
-    {lI kI rI rF ℓ : ℕ} (h0 : 0 < lI) (hℓ1 : 1 ≤ ℓ) (hℓk : ℓ ≤ kI)
+    {lI kI rI rF ℓ : ℕ} (h0 : 0 < lI) (hℓk : ℓ ≤ kI)
     {M : Matrix (Fin lI × Fin kI) (Fin (max rI rF)) F}
     (hPBR : IsParallelBlockReconstructible M)
     {α : Fin (kI + max rI rF) → F}
@@ -457,6 +457,16 @@ theorem rank_blockDiag_grs_mul_jointGenGe_eq
         (pbrFinalGen (rI := rI) (rF := rF) M)).submatrix id
       (Subtype.val : B → _)).rank = B.card := by
   classical
+  by_cases hℓ0 : ℓ = 0
+  · subst hℓ0
+    have hB0 : B.card = 0 := Nat.le_zero.mp hB
+    have hBemp : B = ∅ := Finset.card_eq_zero.mp hB0
+    subst hBemp
+    rw [rank_submatrix_eq_card_iff_mulVec_eq_zero]
+    intro v _
+    ext ⟨_, hx⟩
+    exact False.elim (Finset.notMem_empty _ hx)
+  have hℓ1 : 1 ≤ ℓ := Nat.pos_of_ne_zero hℓ0
   let r := max rI rF
   let GhatI := pbrInitialGen (rI := rI) (rF := rF) h0 M
   let GhatF := pbrFinalGen (rI := rI) (rF := rF) M
@@ -763,7 +773,7 @@ precoded convertible code with `P = V_{k^I}(X) diag(u_1, ..., u_{k^I})`,
 convertible code. -/
 theorem thm_GRSsecureconv [Fintype F]
     [MeasurableSpace F] [DiscreteMeasurableSpace F]
-    {lI kI rI rF ℓ : ℕ} (h0 : 0 < lI) (hℓ1 : 1 ≤ ℓ) (hℓk : ℓ ≤ kI)
+    {lI kI rI rF ℓ : ℕ} (h0 : 0 < lI) (hℓk : ℓ ≤ kI)
     {M : Matrix (Fin lI × Fin kI) (Fin (max rI rF)) F}
     (hPBR : IsParallelBlockReconstructible M)
     {α : Fin (kI + max rI rF) → F}
@@ -786,22 +796,40 @@ theorem thm_GRSsecureconv [Fintype F]
   intro P_s P_κ GhatI GhatF
   have hP : HasTwoSidedInverse (Matrix.fromRows P_s P_κ) :=
     hasTwoSidedInverse_grsPrecoder hℓk (hα.comp (Fin.castAdd_injective _ _)) _
-  have hI := isMDS_pbrInitialGen (rI := rI) (rF := rF) h0 (by omega)
-    ((isParallelBlockReconstructible_iff M).mp hPBR).1
-  have hF := isMDS_pbrFinalGen (rI := rI) (rF := rF) h0 (by omega)
-    ((isParallelBlockReconstructible_iff M).mp hPBR).1
   rw [isSecureConvertibleEncoding_iff]
-  refine ⟨hasDecodingProperty_merge hP hI.1 hI.2 hF.1 hF.2, ?_⟩
-  refine lem_Gjointsecrecycondition (mergePartitionEquiv lI kI) hP GhatI GhatF ?_
-  intro B hB hrank
-  exact rank_blockDiag_grs_mul_jointGenGe_eq h0 hℓ1 hℓk hPBR hα hα0 u hGRS hB hrank
+  refine ⟨?_, ?_⟩
+  · by_cases hkI : 1 ≤ kI
+    · have hI := isMDS_pbrInitialGen (rI := rI) (rF := rF) h0 hkI
+        ((isParallelBlockReconstructible_iff M).mp hPBR).1
+      have hF := isMDS_pbrFinalGen (rI := rI) (rF := rF) h0 hkI
+        ((isParallelBlockReconstructible_iff M).mp hPBR).1
+      exact hasDecodingProperty_merge hP hI.1 hI.2 hF.1 hF.2
+    · have hk0 : kI = 0 := by omega
+      subst hk0
+      rw [hasDecodingProperty_def]
+      constructor
+      · intro i B₁ _
+        have hconst : (fun ω : (Fin (lI * (0 - ℓ)) → F) × (Fin (lI * ℓ) → F) ↦
+            fun a : Fin (0 - ℓ) ↦ ω.1 (finProdFinEquiv (i, a))) = fun _ ↦ 0 := by
+          ext ω a; exact False.elim (Fin.elim0 (Fin.cast (by simp) a))
+        rw [hconst]
+        exact condEntropyRVReal_const_left 0 Measurable.of_discrete.aemeasurable
+      · intro j B₂ _
+        have hconst : (fun ω : (Fin (lI * (0 - ℓ)) → F) × (Fin (lI * ℓ) → F) ↦ ω.1) =
+            fun _ ↦ 0 := by
+          ext ω a; exact False.elim (Fin.elim0 (Fin.cast (by simp) a))
+        rw [hconst]
+        exact condEntropyRVReal_const_left 0 Measurable.of_discrete.aemeasurable
+  · refine lem_Gjointsecrecycondition (mergePartitionEquiv lI kI) hP GhatI GhatF ?_
+    intro B hB hrank
+    exact rank_blockDiag_grs_mul_jointGenGe_eq h0 hℓk hPBR hα hα0 u hGRS hB hrank
 
 /-- **Remark 3 (Split Regime GRS Secure Convertible Code)** (`ITW_full_version.tex:1077-1079`):
 interchanging the roles of initial and final codes yields an `(ℓ, λ^F(k^F - ℓ))`-secure
 convertible code in the split regime (`λ^I = 1`, `k^I = λ^F k^F`). -/
 theorem thm_GRSsecureconv_split [Fintype F]
     [MeasurableSpace F] [DiscreteMeasurableSpace F]
-    {lF kF rI rF ℓ : ℕ} (h0 : 0 < lF) (hℓ1 : 1 ≤ ℓ) (hℓk : ℓ ≤ kF)
+    {lF kF rI rF ℓ : ℕ} (h0 : 0 < lF) (hℓk : ℓ ≤ kF)
     {M : Matrix (Fin lF × Fin kF) (Fin (max rF rI)) F}
     (hPBR : IsParallelBlockReconstructible M)
     {α : Fin (kF + max rF rI) → F}
@@ -822,16 +850,33 @@ theorem thm_GRSsecureconv_split [Fintype F]
       (uniformMsgKeyMeasure F (lF * (kF - ℓ)) (lF * ℓ)) := by
   classical
   intro P_s P_κ GhatI GhatF
-  have hmerge := thm_GRSsecureconv (rI := rF) (rF := rI) h0 hℓ1 hℓk hPBR hα hα0 u hGRS
+  have hmerge := thm_GRSsecureconv (rI := rF) (rF := rI) h0 hℓk hPBR hα hα0 u hGRS
   rw [isSecureConvertibleEncoding_iff] at hmerge ⊢
   refine ⟨?_, ?_⟩
-  · have hP : HasTwoSidedInverse (Matrix.fromRows P_s P_κ) :=
-      hasTwoSidedInverse_grsPrecoder hℓk (hα.comp (Fin.castAdd_injective _ _)) _
-    have hI := isMDS_pbrFinalGen (rI := rF) (rF := rI) h0 (by omega)
-      ((isParallelBlockReconstructible_iff M).mp hPBR).1
-    have hF := isMDS_pbrInitialGen (rI := rF) (rF := rI) h0 (by omega)
-      ((isParallelBlockReconstructible_iff M).mp hPBR).1
-    exact hasDecodingProperty_split hP hI.1 hI.2 hF.1 hF.2
+  · by_cases hkF : 1 ≤ kF
+    · have hP : HasTwoSidedInverse (Matrix.fromRows P_s P_κ) :=
+        hasTwoSidedInverse_grsPrecoder hℓk (hα.comp (Fin.castAdd_injective _ _)) _
+      have hI := isMDS_pbrFinalGen (rI := rF) (rF := rI) h0 hkF
+        ((isParallelBlockReconstructible_iff M).mp hPBR).1
+      have hF := isMDS_pbrInitialGen (rI := rF) (rF := rI) h0 hkF
+        ((isParallelBlockReconstructible_iff M).mp hPBR).1
+      exact hasDecodingProperty_split hP hI.1 hI.2 hF.1 hF.2
+    · have hk0 : kF = 0 := by omega
+      subst hk0
+      rw [hasDecodingProperty_def]
+      constructor
+      · intro i B₁ _
+        have hconst : (fun ω : (Fin (lF * (0 - ℓ)) → F) × (Fin (lF * ℓ) → F) ↦ ω.1) =
+            fun _ ↦ 0 := by
+          ext ω a; exact False.elim (Fin.elim0 (Fin.cast (by simp) a))
+        rw [hconst]
+        exact condEntropyRVReal_const_left 0 Measurable.of_discrete.aemeasurable
+      · intro j B₂ _
+        have hconst : (fun ω : (Fin (lF * (0 - ℓ)) → F) × (Fin (lF * ℓ) → F) ↦
+            fun a : Fin (0 - ℓ) ↦ ω.1 (finProdFinEquiv (j, a))) = fun _ ↦ 0 := by
+          ext ω a; exact False.elim (Fin.elim0 (Fin.cast (by simp) a))
+        rw [hconst]
+        exact condEntropyRVReal_const_left 0 Measurable.of_discrete.aemeasurable
   · have hsec := hmerge.2
     rw [hasEllSecrecy_def] at hsec ⊢
     intro EI EF hcard

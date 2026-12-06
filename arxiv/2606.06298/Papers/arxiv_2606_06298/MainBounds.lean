@@ -23,8 +23,8 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 # Excluded Complete Minors, Edge-Density Upper Bounds, and Windmill Lower Bounds
 
 This module formalizes the excluded-minor edge-density upper bounds and the windmill lower-bound
-construction for finite $k$-cacti from Sections 1, 4, and 5 of Licheng Zhang and Yuanqiu Huang,
-*The density of $k$-cacti via excluding minors* (`arXiv:2606.06298v1`).
+construction for finite $k$-cacti from Sections 1, 3.2, and 4 of Yuanqiu Huang and Licheng Zhang,
+*On the maximum number of edges of $k$-cacti* (`arXiv:2606.06298v2`).
 
 ## Main declarations
 
@@ -54,30 +54,31 @@ construction for finite $k$-cacti from Sections 1, 4, and 5 of Licheng Zhang and
 
 ## Source correspondence
 
-Corresponds to Sections 1, 4, and 5 of `arXiv:2606.06298v1`:
-- `\label{lem:KT}`: `exists_kostochka_thomason_const`.
-- `\label{lem:minor-cycle}` and `\label{lem:no-minor}`:
+Corresponds to Sections 1, 3.2, and 4 of `The_density_of_k-cacti_hz.tex` (`arXiv:2606.06298v2`):
+- Lemma 1.4 (`The_density_of_k-cacti_hz.tex:319-323`): `exists_kostochka_thomason_const`.
+- Lemma 3.3 (`The_density_of_k-cacti_hz.tex:875-881`) and Lemma 3.4
+  (`The_density_of_k-cacti_hz.tex:895-901`):
   `exists_edge_floor_exp_factorial_le_edgeCycleCount`, `not_hasCliqueMinor_of_isKCactus`.
-- `\label{thm:minor-bound}`: `not_hasCliqueMinor_minorThreshold`,
+- Theorem 1.1 (`The_density_of_k-cacti_hz.tex:144-154`): `not_hasCliqueMinor_minorThreshold`,
   `card_edgeFinset_le_kostochkaThomasonConst_mul_minorThreshold`,
   `exists_const_card_edgeFinset_le_minorThreshold`.
-- `\label{cor:minor-explicit}`: `exists_minorThreshold_mul_sqrt_log_le_two`,
-  `minorThreshold_mul_sqrt_log_isBigO`, `exists_const_card_edgeFinset_le_log_div_sqrt_log_log`,
-  `card_edgeFinset_isBigO_of_isKCactus`,
+- Corollary 1.2 (`The_density_of_k-cacti_hz.tex:162-168`):
+  `exists_minorThreshold_mul_sqrt_log_le_two`, `minorThreshold_mul_sqrt_log_isBigO`,
+  `exists_const_card_edgeFinset_le_log_div_sqrt_log_log`, `card_edgeFinset_isBigO_of_isKCactus`,
   `exists_card_edgeFinset_le_two_mul_kostochkaThomasonConst`.
-- `\label{prop:lower}` and `\label{cor:lower-log}`: `windmillGraph`,
-  `card_edgeFinset_windmillGraph`, `isKCactus_windmillGraph`,
-  `infinitely_many_exists_isKCactus_card_edges_eq`,
+- Lemma 4.1 (`The_density_of_k-cacti_hz.tex:1131-1140`) and Proposition 4.2
+  (`The_density_of_k-cacti_hz.tex:1171-1181`): `windmillGraph`, `card_edgeFinset_windmillGraph`,
+  `isKCactus_windmillGraph`, `infinitely_many_exists_isKCactus_card_edges_eq`,
   `infinitely_many_isKCactus_card_edges_ge_one_sixteenth`,
   `exists_const_infinitely_many_isKCactus_card_edges_ge`.
 
 ## Formalization Notes
 
-In `arXiv:2606.06298v1`, `\label{lem:minor-cycle}` and `\label{lem:no-minor}` omit the hypothesis
-$r \ge 3$ (carried from `\label{lem:cycles-edge-Kr}`); at $r = 2$ and $k = 0$, $G = K_2$ is a
-$0$-cactus containing $K_2$ as a minor while $\lfloor e(2 - 2)!\rfloor - 1 = 1 > 0$
-(`counterexample_lem_minor_cycle_r_two`). Both lemmas are formalized with `3 ≤ r`; see
-`README.md#formalization-notes`.
+In `The_density_of_k-cacti_hz.tex` (`arXiv:2606.06298v2`), Lemma 3.3 (`:875-881`) and Lemma 3.4
+(`:895-901`) omit the hypothesis $r \ge 3$ (carried from Lemma 1.5 at `:338-343`); at $r = 2$ and
+$k = 0$, $G = K_2$ is a $0$-cactus containing $K_2$ as a minor while
+$\lfloor e(2 - 2)!\rfloor - 1 = 1 > 0$ (`counterexample_lem_minor_cycle_r_two`). Both lemmas are
+formalized with `3 ≤ r`; see `README.md#formalization-notes`.
 
 All results hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -525,7 +526,7 @@ theorem windmillGraph_adj_some_some (r s : ℕ) (p q : Fin s × Fin (r - 1)) :
   rfl
 
 /-- Decidable adjacency instance for `windmillGraph r s`. -/
-instance instDecidableRelWindmillGraphAdj (r s : ℕ) :
+scoped instance instDecidableRelWindmillGraphAdj (r s : ℕ) :
     DecidableRel (windmillGraph r s).Adj := by
   rintro (_ | p) (_ | q)
   · rw [show (windmillGraph r s).Adj none none ↔ False by simp]

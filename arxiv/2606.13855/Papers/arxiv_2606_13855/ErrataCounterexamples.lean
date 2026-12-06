@@ -10,43 +10,49 @@ module
    authors is implied. See README.md.
 -/
 
+import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+import Mathlib.Algebra.Order.Group.Multiset
+public import Papers.arxiv_2606_13855.Completeness
 public import Papers.arxiv_2606_13855.PhaseToBaseExamples
-public import Papers.arxiv_2606_13855.Soundness
+import Papers.arxiv_2606_13855.Soundness
 
 /-!
-# Counterexamples for Base Extensions Without Structural-Atom Preservation
+# Counterexamples and Justification of Definitional Repairs
 
-This module formalizes compiling counterexamples on genuine `Base` and `PhaseModel` carriers for
-the literal definition of base extensions in Ekaterina Piotrovskaya, *From Phase Semantics to
-Base-extension Semantics (and back)* (`arXiv:2606.13855v1`), proved under standard Lean axioms.
+This module formalizes compiling counterexamples on genuine `Base`, `Rule`, and `PhaseModel`
+carriers justifying the three documented adjustments relative to the literal text of Ekaterina
+Piotrovskaya, *From Phase Semantics to Base-extension Semantics (and back)*
+(`arXiv:2606.13855v1`), proved under standard Lean axioms:
 
-In `arXiv:2606.13855v1`, Definition (Extensions) (lines 347–349) defines a base extension
-`C ⊇ B` (`RawIsExtension`) by rule inclusion, equality of falsity atoms, and equality of
-valuations, without requiring that `C` preserve the set of structural atoms of `B`. Meanwhile,
-Definition (Support) (`\label{def:support}`, lines 423–425) quantifies over multisets `S`
-structural in the base `B` in the `(!)` and `(?)` clauses (`RawSupports`).
+1. **Literal base-extension semantics (`RawIsExtension` + `RawSupports` with `S` structural in
+   `B`)**:
+   In `arXiv:2606.13855v1`, Definition (Extensions) (lines 347–349) defines `C ⊇ B` without
+   requiring structural-atom preservation, while Definition (Support) (lines 423–425) quantifies
+   over multisets `S` structural in `B`. On the three-atom base `errataBaseB`
+   (`ErrataAtom = {p, q, ⊥}`) and its rule-inclusion extension `errataBaseC`:
+   - Monotonicity (Lemma A.1, line 933) fails for `?p` (`raw_monotonicity_counterexample`).
+   - Lemma A.2 (line 937) fails for `(!(p^\bot))^\bot` (`raw_notbang_counterexample`).
+   - Soundness (Theorem A.10, line 994) fails for `?p ⊢ (!(p^\bot))^\bot`
+     (`raw_soundness_counterexample`).
 
-We establish two families of counterexamples:
+2. **Alternative Variant A (`RawIsExtension` + `VariantASupports` with `S` structural in `C`)**:
+   Quantifying over multisets `S` structural in the inner extension `C` breaks formula-to-fact
+   intersupport (Lemma 3.8, line 687) for phase models with non-maximal submonoid `J`
+   (`variantA_intersupport_counterexample`, `not_variantAIntersupported_quest_factB`).
 
-1. **Literal semantics (`RawIsExtension` + `RawSupports` with `S` structural in `B`)**:
-   On a three-atom base `errataBaseB` (`ErrataAtom = {p, q, ⊥}`) and its rule-inclusion extension
-   `errataBaseC` (in which `q` becomes structural and `p, q ⊢ ⊥` is added):
-   - Monotonicity (`\label{lemma:monotonicity}`, line 933) fails for `?p`
-     (`raw_monotonicity_counterexample`).
-   - Lemma `\label{lemma:notbang}` (line 937) fails for `(!(p^\bot))^\bot`
-     (`raw_notbang_counterexample`).
-   - Soundness (`\label{thm:soundness}`, line 994) fails for the provable CLL sequent
-     `?p ⊢ (!(p^\bot))^\bot` (`raw_soundness_counterexample`).
+3. **Literal atomic-rule context-inclusion side condition (`Rule.SatisfiesCtxInclusion`)**:
+   In `arXiv:2606.13855v1`, Section 2.3 (line 271) defines a rule to satisfy
+   `L_{n+1} ⊆ ⊎_{i=1}^n L_i`, which is violated by the paper's own axiom rule `Ax` (line 293,
+   `not_satisfiesCtxInclusion_rule_ax`), the zero-premise rules of the CSL-deadline example
+   (Example 2.13, line 368, `cslExampleBase_violates_ctxInclusion`), and the `⊤I` and `0E` rules
+   of the simulation base (Definition A.11, line 1030, `simulationBase_violates_ctxInclusion`).
 
-2. **Alternative Variant A (`RawIsExtension` + `VariantASupports` with `S` structural in the
-   inner extension `C`)**:
-   Changing the exponential clauses to quantify over multisets `S` structural in the inner
-   extension `C` restores monotonicity, but breaks formula-to-fact intersupport
-   (`\label{lmm:intersupport}`, line 687) for phase models with non-maximal submonoid `J`.
-   On the intersection monoid `InterSet Bool` with pole `⊥ = {∅}` and trivial submonoid `J = ⊥`
-   (`powersetBoolTrivialJModel`), `VariantASupports` holds for `⟦?f_B⟧` at the empty context
-   while failing for `?f_B` (`variantA_intersupport_counterexample`,
-   `not_variantAIntersupported_quest_factB`).
+4. **Independence of exponential De Morgan duality (`LLProvableNoDeMorgan`)**:
+   Because linear negation `(-)^\bot` is a primitive connective in `Formula` (Section 2.1,
+   lines 152–161) while Definition A.11 (line 1031) treats `(?β)^\bot` as structural, omitting
+   `LLProvable.perpQuestToBangPerp` renders `{(?φ)^\bot} ⊢ !(φ^\bot)` unprovable
+   (`not_llProvableNoDeMorgan_perpQuestToBangPerp`), as witnessed by a two-submonoid phase model
+   on `InterSet Bool` (`I_! = {1}`, `I_? = Set.univ`).
 
 ## Main declarations
 
@@ -74,21 +80,32 @@ We establish two families of counterexamples:
   `Papers.arxiv_2606_13855.variantA_C_le_of_derives`,
   `Papers.arxiv_2606_13855.variantA_intersupport_counterexample`,
   `Papers.arxiv_2606_13855.not_variantAIntersupported_quest_factB`
+- `Papers.arxiv_2606_13855.Rule.SatisfiesCtxInclusion`,
+  `Papers.arxiv_2606_13855.not_satisfiesCtxInclusion_rule_ax`,
+  `Papers.arxiv_2606_13855.cslExampleBase_violates_ctxInclusion`,
+  `Papers.arxiv_2606_13855.simulationBase_violates_ctxInclusion`
+- `Papers.arxiv_2606_13855.LLProvableNoDeMorgan`,
+  `Papers.arxiv_2606_13855.not_llProvableNoDeMorgan_perpQuestToBangPerp`
 
 ## Source correspondence
 
 - `arxiv_main.tex` (`arXiv:2606.13855v1`):
-  - Definition (Extensions, lines 347–349): `RawIsExtension`
-  - Definition (Support, lines 401–429): `RawSupports`,
+  - Section 2.3 (line 271), Definition 2.7 (`Ax`, line 293), Example 2.13 (line 368),
+    Definition A.11 (line 1030): `Rule.SatisfiesCtxInclusion`, `not_satisfiesCtxInclusion_rule_ax`,
+    `cslExampleBase_violates_ctxInclusion`, `simulationBase_violates_ctxInclusion`
+  - Definition 2.11 (Extensions, lines 347–349): `RawIsExtension`
+  - Definition 2.14 (Support, lines 401–429): `RawSupports`,
     `RawSupportsMultiset`, `RawContextSupports`
-  - Lemma (`\label{lemma:monotonicity}`, line 933): `raw_monotonicity_counterexample`
-  - Lemma (`\label{lemma:notbang}`, line 937): `raw_notbang_counterexample`
-  - Theorem (`\label{thm:soundness}`, line 994): `raw_soundness_counterexample`
-  - Lemma (`\label{lmm:intersupport}`, line 687): `variantA_intersupport_counterexample`,
+  - Lemma A.1 (line 933): `raw_monotonicity_counterexample`
+  - Lemma A.2 (line 937): `raw_notbang_counterexample`
+  - Theorem A.10 (line 994): `raw_soundness_counterexample`
+  - Lemma 3.8 (line 687): `variantA_intersupport_counterexample`,
     `not_variantAIntersupported_quest_factB`
+  - Formula grammar (lines 152–161) and Definition A.11 (line 1031):
+    `LLProvableNoDeMorgan`, `not_llProvableNoDeMorgan_perpQuestToBangPerp`
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -217,7 +234,7 @@ theorem Base.Derives.rawSupports {At : Type u} {Atom : Type v} {B : Base At Atom
 /-- Every atom `p` is supported by `{p}` under `RawSupports`. -/
 theorem rawSupports_singleton_atom {At : Type u} {Atom : Type v} (B : Base At Atom) (p : Atom) :
     RawSupports B {p} (.atom p) :=
-  (Base.Derives.ax p).rawSupports
+  (Base.Derives.ax (B := B) p).rawSupports
 
 /-- Unpatched multiset support relation. -/
 inductive RawSupportsMultiset {At : Type u} {Atom : Type v} (B : Base At Atom) :
@@ -903,5 +920,471 @@ theorem not_variantAIntersupported_quest_factB :
       (VariantASupportsMultiset.cons variantA_intersupport_counterexample.1 .empty)
   rw [zero_add] at hsup
   exact variantA_intersupport_counterexample.2 hsup
+
+/-! ### Part 3: Context-Inclusion Side Condition on Atomic Rules -/
+
+/-- Literal context-inclusion side condition `L_{n+1} ⊆ ⊎_{i=1}^n L_i` stated for atomic rules
+in `arXiv:2606.13855v1` (Section 2.3, line 271). -/
+def Rule.SatisfiesCtxInclusion {Atom : Type v} (r : Rule Atom) : Prop :=
+  r.conclusionCtx ≤ (r.premises.map Sequent.ctx).sum
+
+/-- Every axiom rule `Ax` (`p ⊢ p`, line 293) violates `Rule.SatisfiesCtxInclusion` because it has
+zero premises (`n = 0`) and non-empty conclusion context `{p}`. -/
+theorem not_satisfiesCtxInclusion_rule_ax {Atom : Type v} (p : Atom) :
+    ¬ (Rule.ax p).SatisfiesCtxInclusion := by
+  intro h
+  simp [Rule.SatisfiesCtxInclusion] at h
+
+/-- The first two zero-premise custom rules `⊢ (p ⊢ q)` and `⊢ (q ⊢ r)` of the paper's
+CSL-deadline example (`Example 2.13`, line 368; `cslExampleBase`) violate
+`Rule.SatisfiesCtxInclusion`. -/
+theorem cslExampleBase_violates_ctxInclusion :
+    ∃ r ∈ cslExampleBase.rules, ¬ r.SatisfiesCtxInclusion := by
+  refine ⟨⟨[], {CslAtom.p}, CslAtom.q⟩, Or.inl (Or.inl (Or.inl rfl)), ?_⟩
+  intro h
+  simp [Rule.SatisfiesCtxInclusion] at h
+
+/-- The simulation base `simulationBase` (Definition A.11, line 1030) contains rules violating
+`Rule.SatisfiesCtxInclusion`, including `⊤I` (`L ⊢ ⊤` for non-empty `L`) and `0E`
+(`L ⊢ 0 ⟹ L, K ⊢ χ` for non-empty `K`). -/
+theorem simulationBase_violates_ctxInclusion (a : Unit) :
+    (∃ r ∈ (simulationBase Unit).rules,
+      r = ⟨[], {Formula.atom a}, .top⟩ ∧ ¬ r.SatisfiesCtxInclusion) ∧
+    (∃ r ∈ (simulationBase Unit).rules,
+      r = ⟨[Sequent.ofCtx 0 .zero], {Formula.atom a}, .bot⟩ ∧
+        ¬ r.SatisfiesCtxInclusion) := by
+  refine ⟨⟨⟨[], {Formula.atom a}, .top⟩, IsSimulationRule.topIntro {Formula.atom a}, rfl, ?_⟩,
+    ⟨⟨[Sequent.ofCtx 0 .zero], {Formula.atom a}, .bot⟩,
+      IsSimulationRule.zeroElim 0 {Formula.atom a} .bot, rfl, ?_⟩⟩
+  · intro h
+    simp [Rule.SatisfiesCtxInclusion] at h
+  · intro h
+    simp [Rule.SatisfiesCtxInclusion] at h
+
+/-! ### Part 4: Independence of Exponential De Morgan Duality `perpQuestToBangPerp` -/
+
+/-- Classical Linear Logic natural deduction without the exponential De Morgan axiom
+`(?φ)^\bot ⊢ !(φ^\bot)` (`LLProvable.perpQuestToBangPerp`). -/
+inductive LLProvableNoDeMorgan {At : Type u} : Multiset (Formula At) → Formula At → Prop
+  /-- Identity axiom: `φ ⊢ φ`. -/
+  | ax (φ : Formula At) : LLProvableNoDeMorgan {φ} φ
+  /-- Cut rule. -/
+  | cut {Γ Δ : Multiset (Formula At)} {φ ψ : Formula At} :
+      LLProvableNoDeMorgan Γ φ → LLProvableNoDeMorgan (φ ::ₘ Δ) ψ →
+      LLProvableNoDeMorgan (Γ + Δ) ψ
+  /-- Reductio ad absurdum. -/
+  | raa {Γ : Multiset (Formula At)} {φ : Formula At} :
+      LLProvableNoDeMorgan (φ.perp ::ₘ Γ) .bot → LLProvableNoDeMorgan Γ φ
+  /-- Linear negation introduction. -/
+  | perpIntro {Γ : Multiset (Formula At)} {φ : Formula At} :
+      LLProvableNoDeMorgan (φ ::ₘ Γ) .bot → LLProvableNoDeMorgan Γ φ.perp
+  /-- Linear negation elimination. -/
+  | perpElim {Γ Δ : Multiset (Formula At)} {φ : Formula At} :
+      LLProvableNoDeMorgan Γ φ → LLProvableNoDeMorgan Δ φ.perp →
+      LLProvableNoDeMorgan (Γ + Δ) .bot
+  /-- Tensor introduction. -/
+  | tensorIntro {Γ Δ : Multiset (Formula At)} {φ ψ : Formula At} :
+      LLProvableNoDeMorgan Γ φ → LLProvableNoDeMorgan Δ ψ →
+      LLProvableNoDeMorgan (Γ + Δ) (φ.tensor ψ)
+  /-- Tensor elimination. -/
+  | tensorElim {Γ Δ : Multiset (Formula At)} {φ ψ χ : Formula At} :
+      LLProvableNoDeMorgan Γ (φ.tensor ψ) → LLProvableNoDeMorgan (φ ::ₘ ψ ::ₘ Δ) χ →
+      LLProvableNoDeMorgan (Γ + Δ) χ
+  /-- Multiplicative unit introduction. -/
+  | oneIntro : LLProvableNoDeMorgan 0 .one
+  /-- Multiplicative unit elimination. -/
+  | oneElim {Γ Δ : Multiset (Formula At)} {χ : Formula At} :
+      LLProvableNoDeMorgan Γ .one → LLProvableNoDeMorgan Δ χ →
+      LLProvableNoDeMorgan (Γ + Δ) χ
+  /-- Par introduction. -/
+  | parrIntro {Γ : Multiset (Formula At)} {φ ψ : Formula At} :
+      LLProvableNoDeMorgan (φ.perp ::ₘ ψ.perp ::ₘ Γ) .bot →
+      LLProvableNoDeMorgan Γ (φ.parr ψ)
+  /-- Par elimination. -/
+  | parrElim {Γ Δ Θ : Multiset (Formula At)} {φ ψ χ : Formula At} :
+      LLProvableNoDeMorgan Γ (φ.parr ψ) → LLProvableNoDeMorgan (φ ::ₘ Δ) .bot →
+      LLProvableNoDeMorgan (ψ ::ₘ Θ) χ → LLProvableNoDeMorgan (Γ + Δ + Θ) χ
+  /-- Additive conjunction introduction. -/
+  | withIntro {Γ : Multiset (Formula At)} {φ ψ : Formula At} :
+      LLProvableNoDeMorgan Γ φ → LLProvableNoDeMorgan Γ ψ →
+      LLProvableNoDeMorgan Γ (φ.withOp ψ)
+  /-- Left additive conjunction elimination. -/
+  | withElimLeft {Γ : Multiset (Formula At)} {φ ψ : Formula At} :
+      LLProvableNoDeMorgan Γ (φ.withOp ψ) → LLProvableNoDeMorgan Γ φ
+  /-- Right additive conjunction elimination. -/
+  | withElimRight {Γ : Multiset (Formula At)} {φ ψ : Formula At} :
+      LLProvableNoDeMorgan Γ (φ.withOp ψ) → LLProvableNoDeMorgan Γ ψ
+  /-- Left additive disjunction introduction. -/
+  | oplusIntroLeft {Γ : Multiset (Formula At)} {φ ψ : Formula At} :
+      LLProvableNoDeMorgan Γ φ → LLProvableNoDeMorgan Γ (φ.oplus ψ)
+  /-- Right additive disjunction introduction. -/
+  | oplusIntroRight {Γ : Multiset (Formula At)} {φ ψ : Formula At} :
+      LLProvableNoDeMorgan Γ ψ → LLProvableNoDeMorgan Γ (φ.oplus ψ)
+  /-- Additive disjunction elimination. -/
+  | oplusElim {Γ Δ : Multiset (Formula At)} {φ ψ χ : Formula At} :
+      LLProvableNoDeMorgan Γ (φ.oplus ψ) → LLProvableNoDeMorgan (φ ::ₘ Δ) χ →
+      LLProvableNoDeMorgan (ψ ::ₘ Δ) χ → LLProvableNoDeMorgan (Γ + Δ) χ
+  /-- Additive truth introduction. -/
+  | topIntro (Γ : Multiset (Formula At)) : LLProvableNoDeMorgan Γ .top
+  /-- Additive falsity elimination. -/
+  | zeroElim {Γ Δ : Multiset (Formula At)} {χ : Formula At} :
+      LLProvableNoDeMorgan Γ .zero → LLProvableNoDeMorgan (Γ + Δ) χ
+  /-- Exponential promotion (`!I`). -/
+  | bangIntro {Γs : List (Multiset (Formula At))} {ψs : List (Formula At)} {φ : Formula At}
+      (hlen : Γs.length = ψs.length) :
+      (∀ i : Fin ψs.length,
+        LLProvableNoDeMorgan (Γs[i.1]'(Nat.lt_of_lt_of_eq i.2 hlen.symm))
+          (ψs[i.1]'i.2).bang) →
+      LLProvableNoDeMorgan (Multiset.ofList (ψs.map Formula.bang)) φ →
+      LLProvableNoDeMorgan Γs.sum φ.bang
+  /-- Exponential dereliction (`!E`). -/
+  | bangElim {Γ : Multiset (Formula At)} {φ : Formula At} :
+      LLProvableNoDeMorgan Γ φ.bang → LLProvableNoDeMorgan Γ φ
+  /-- Exponential weakening (`Wk`). -/
+  | wk {Γ Δ : Multiset (Formula At)} {φ ψ : Formula At} :
+      LLProvableNoDeMorgan Γ φ.bang → LLProvableNoDeMorgan Δ ψ →
+      LLProvableNoDeMorgan (Γ + Δ) ψ
+  /-- Exponential contraction (`Ctr`). -/
+  | ctr {Γ Δ : Multiset (Formula At)} {φ ψ : Formula At} :
+      LLProvableNoDeMorgan Γ φ.bang →
+      LLProvableNoDeMorgan (φ.bang ::ₘ φ.bang ::ₘ Δ) ψ →
+      LLProvableNoDeMorgan (Γ + Δ) ψ
+  /-- Why-not introduction (`?I`). -/
+  | questIntro {Γ : Multiset (Formula At)} {φ : Formula At} :
+      LLProvableNoDeMorgan Γ φ → LLProvableNoDeMorgan Γ φ.quest
+  /-- Why-not elimination (`?E`). -/
+  | questElim {Γ : Multiset (Formula At)} {Δs : List (Multiset (Formula At))}
+      {ψs : List (Formula At)} {φ χ : Formula At}
+      (hlen : Δs.length = ψs.length)
+      (hχ : χ = .bot ∨ ∃ δ, χ = Formula.quest δ) :
+      LLProvableNoDeMorgan Γ φ.quest →
+      (∀ i : Fin ψs.length,
+        LLProvableNoDeMorgan (Δs[i.1]'(Nat.lt_of_lt_of_eq i.2 hlen.symm))
+          (ψs[i.1]'i.2).bang) →
+      LLProvableNoDeMorgan (φ ::ₘ Multiset.ofList (ψs.map Formula.bang)) χ →
+      LLProvableNoDeMorgan (Γ + Δs.sum) χ
+
+/-- Non-De-Morgan interpretation in `powersetBoolTrivialJSpace` using `I_! = {1}` for `!` and
+`I_? = Set.univ` (so `?X = X`) for `?`. -/
+private def interpNoDeMorgan : Formula Unit → powersetBoolTrivialJSpace.Fact
+  | .atom _ => ⟨powersetBoolFactA, isFact_powersetBoolTrivialJ_factA⟩
+  | .perp φ => (interpNoDeMorgan φ).perp
+  | .tensor φ ψ => (interpNoDeMorgan φ).tensor (interpNoDeMorgan ψ)
+  | .one => PhaseSpace.Fact.one powersetBoolTrivialJSpace
+  | .parr φ ψ => (interpNoDeMorgan φ).parr (interpNoDeMorgan ψ)
+  | .bot => PhaseSpace.Fact.bot powersetBoolTrivialJSpace
+  | .oplus φ ψ => (interpNoDeMorgan φ).oplus (interpNoDeMorgan ψ)
+  | .zero => PhaseSpace.Fact.zero powersetBoolTrivialJSpace
+  | .withOp φ ψ => (interpNoDeMorgan φ).withOp (interpNoDeMorgan ψ)
+  | .top => PhaseSpace.Fact.top powersetBoolTrivialJSpace
+  | .bang φ => (interpNoDeMorgan φ).bang
+  | .quest φ => interpNoDeMorgan φ
+
+private theorem zero_le_fact (X : powersetBoolTrivialJSpace.Fact) :
+    (PhaseSpace.Fact.zero powersetBoolTrivialJSpace : Set (InterSet Bool)) ⊆
+      (X : Set (InterSet Bool)) := by
+  have hsub : (X.perp : Set (InterSet Bool)) ⊆ Set.univ := Set.subset_univ _
+  have horth := powersetBoolTrivialJSpace.orth_anti hsub
+  change powersetBoolTrivialJSpace.orth Set.univ ⊆
+      powersetBoolTrivialJSpace.biorth (X : Set (InterSet Bool)) at horth
+  rwa [X.biorth_coe] at horth
+
+private theorem list_prod_map_bang_subset {Γs : List (Multiset (Formula Unit))}
+    {ψs : List (Formula Unit)} (hlen : Γs.length = ψs.length)
+    (ih : ∀ i : Fin ψs.length,
+      ((Multiset.map interpNoDeMorgan
+          (Γs[i.1]'(Nat.lt_of_lt_of_eq i.2 hlen.symm))).prod : Set (InterSet Bool)) ⊆
+        ((interpNoDeMorgan (ψs[i.1]'i.2).bang : powersetBoolTrivialJSpace.Fact) :
+          Set (InterSet Bool))) :
+    ((Multiset.map interpNoDeMorgan Γs.sum).prod : Set (InterSet Bool)) ⊆
+      ((Multiset.map interpNoDeMorgan (Multiset.ofList (ψs.map Formula.bang))).prod :
+        Set (InterSet Bool)) := by
+  induction ψs generalizing Γs with
+  | nil =>
+    cases Γs with
+    | nil => simp
+    | cons _ _ => simp at hlen
+  | cons ψ ψs ih_list =>
+    cases Γs with
+    | nil => simp at hlen
+    | cons Γ Γs =>
+      simp only [List.length_cons, Nat.add_right_cancel_iff] at hlen
+      have hcons : Multiset.ofList ((ψ :: ψs).map Formula.bang) =
+          ψ.bang ::ₘ Multiset.ofList (ψs.map Formula.bang) := rfl
+      rw [List.sum_cons, Multiset.map_add, Multiset.prod_add, hcons,
+        Multiset.map_cons, Multiset.prod_cons]
+      have h0 : ((Multiset.map interpNoDeMorgan Γ).prod : Set (InterSet Bool)) ⊆
+          (interpNoDeMorgan ψ.bang : Set (InterSet Bool)) := by
+        simpa using ih ⟨0, Nat.succ_pos _⟩
+      have htail := ih_list hlen (fun i ↦ ih ⟨i.1 + 1, Nat.succ_lt_succ i.2⟩)
+      exact PhaseSpace.Fact.tensor_mono h0 htail
+
+private theorem soundness_noDeMorgan {Γ : Multiset (Formula Unit)} {φ : Formula Unit}
+    (h : LLProvableNoDeMorgan Γ φ) :
+    ((Γ.map interpNoDeMorgan).prod : Set (InterSet Bool)) ⊆
+      (interpNoDeMorgan φ : Set (InterSet Bool)) := by
+  induction h with
+  | ax φ =>
+    simp
+  | cut _ _ ih1 ih2 =>
+    rw [Multiset.map_add, Multiset.prod_add]
+    rw [Multiset.map_cons, Multiset.prod_cons] at ih2
+    exact Set.Subset.trans (PhaseSpace.Fact.tensor_mono ih1 Set.Subset.rfl) ih2
+  | raa _ ih =>
+    rw [Multiset.map_cons, Multiset.prod_cons, mul_comm] at ih
+    exact (PhaseSpace.Fact.le_iff_tensor_perp_le_bot (X := _) (Y := interpNoDeMorgan _)).mpr ih
+  | perpIntro _ ih =>
+    rw [Multiset.map_cons, Multiset.prod_cons, mul_comm] at ih
+    exact (PhaseSpace.Fact.tensor_le_bot_iff_le_perp (X := _) (Y := interpNoDeMorgan _)).mp ih
+  | perpElim _ _ ih1 ih2 =>
+    rw [Multiset.map_add, Multiset.prod_add]
+    exact Set.Subset.trans (PhaseSpace.Fact.tensor_mono ih1 ih2)
+      (PhaseSpace.Fact.tensor_perp_le_bot _)
+  | tensorIntro _ _ ih1 ih2 =>
+    rw [Multiset.map_add, Multiset.prod_add]
+    exact PhaseSpace.Fact.tensor_mono ih1 ih2
+  | tensorElim _ _ ih1 ih2 =>
+    rw [Multiset.map_add, Multiset.prod_add]
+    simp only [Multiset.map_cons, Multiset.prod_cons] at ih2
+    rw [← mul_assoc] at ih2
+    exact Set.Subset.trans (PhaseSpace.Fact.tensor_mono ih1 Set.Subset.rfl) ih2
+  | oneIntro =>
+    simp [interpNoDeMorgan]
+  | oneElim _ _ ih1 ih2 =>
+    rw [Multiset.map_add, Multiset.prod_add]
+    have h1 := PhaseSpace.Fact.tensor_mono ih1 ih2
+    rw [interpNoDeMorgan, PhaseSpace.Fact.one_tensor] at h1
+    exact h1
+  | @parrIntro Γ φ ψ _ ih =>
+    simp only [Multiset.map_cons, Multiset.prod_cons] at ih
+    rw [← mul_assoc, mul_comm _ (Multiset.map interpNoDeMorgan Γ).prod] at ih
+    change (((Multiset.map interpNoDeMorgan Γ).prod.tensor
+      ((interpNoDeMorgan φ).perp.tensor (interpNoDeMorgan ψ).perp) :
+        powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) ⊆
+      (PhaseSpace.Fact.bot powersetBoolTrivialJSpace : Set (InterSet Bool)) at ih
+    rw [← PhaseSpace.Fact.parr_perp] at ih
+    exact (PhaseSpace.Fact.le_iff_tensor_perp_le_bot (X := _)
+      (Y := (interpNoDeMorgan φ).parr (interpNoDeMorgan ψ))).mpr ih
+  | @parrElim Γ Δ Θ φ ψ χ _ _ _ ih1 ih2 ih3 =>
+    rw [Multiset.map_add, Multiset.map_add, Multiset.prod_add, Multiset.prod_add]
+    rw [PhaseSpace.Fact.le_iff_tensor_perp_le_bot]
+    rw [Multiset.map_cons, Multiset.prod_cons, mul_comm] at ih2
+    have hΔ : ((Multiset.map interpNoDeMorgan Δ).prod : Set (InterSet Bool)) ⊆
+        ((interpNoDeMorgan φ).perp : Set (InterSet Bool)) :=
+      (PhaseSpace.Fact.tensor_le_bot_iff_le_perp (X := _) (Y := interpNoDeMorgan φ)).mp ih2
+    rw [Multiset.map_cons, Multiset.prod_cons, mul_comm] at ih3
+    have hΘχ : (((Multiset.map interpNoDeMorgan Θ).prod * (interpNoDeMorgan χ).perp :
+        powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) ⊆
+        ((interpNoDeMorgan ψ).perp : Set (InterSet Bool)) := by
+      rw [← PhaseSpace.Fact.tensor_le_bot_iff_le_perp (Y := interpNoDeMorgan ψ)]
+      have hstep : ((interpNoDeMorgan ψ * (Multiset.map interpNoDeMorgan Θ).prod *
+          (interpNoDeMorgan χ).perp : powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) ⊆
+          ((interpNoDeMorgan χ * (interpNoDeMorgan χ).perp :
+            powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) :=
+        PhaseSpace.Fact.tensor_mono (by simpa [mul_comm] using ih3) Set.Subset.rfl
+      have hbot : ((interpNoDeMorgan χ * (interpNoDeMorgan χ).perp :
+          powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) ⊆
+          (PhaseSpace.Fact.bot powersetBoolTrivialJSpace : Set (InterSet Bool)) :=
+        PhaseSpace.Fact.tensor_perp_le_bot _
+      calc
+        (((Multiset.map interpNoDeMorgan Θ).prod * (interpNoDeMorgan χ).perp *
+            interpNoDeMorgan ψ : powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool))
+          = ((interpNoDeMorgan ψ * (Multiset.map interpNoDeMorgan Θ).prod *
+              (interpNoDeMorgan χ).perp :
+                powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) := by
+            ac_rfl
+        _ ⊆ (PhaseSpace.Fact.bot powersetBoolTrivialJSpace : Set (InterSet Bool)) :=
+            Set.Subset.trans hstep hbot
+    have hprod : (((Multiset.map interpNoDeMorgan Δ).prod *
+        ((Multiset.map interpNoDeMorgan Θ).prod * (interpNoDeMorgan χ).perp) :
+          powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) ⊆
+        (((interpNoDeMorgan φ).parr (interpNoDeMorgan ψ)).perp : Set (InterSet Bool)) := by
+      rw [PhaseSpace.Fact.parr_perp]
+      exact PhaseSpace.Fact.tensor_mono hΔ hΘχ
+    have hmain : (((Multiset.map interpNoDeMorgan Γ).prod *
+        ((Multiset.map interpNoDeMorgan Δ).prod *
+          ((Multiset.map interpNoDeMorgan Θ).prod * (interpNoDeMorgan χ).perp)) :
+          powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) ⊆
+        (PhaseSpace.Fact.bot powersetBoolTrivialJSpace : Set (InterSet Bool)) := by
+      calc
+        (((Multiset.map interpNoDeMorgan Γ).prod *
+            ((Multiset.map interpNoDeMorgan Δ).prod *
+              ((Multiset.map interpNoDeMorgan Θ).prod * (interpNoDeMorgan χ).perp)) :
+              powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool))
+          ⊆ (((interpNoDeMorgan φ).parr (interpNoDeMorgan ψ) *
+              ((interpNoDeMorgan φ).parr (interpNoDeMorgan ψ)).perp :
+                powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) :=
+            PhaseSpace.Fact.tensor_mono ih1 hprod
+        _ ⊆ (PhaseSpace.Fact.bot powersetBoolTrivialJSpace : Set (InterSet Bool)) :=
+            PhaseSpace.Fact.tensor_perp_le_bot _
+    have hassoc : (((Multiset.map interpNoDeMorgan Γ).prod *
+        (Multiset.map interpNoDeMorgan Δ).prod *
+        (Multiset.map interpNoDeMorgan Θ).prod).tensor (interpNoDeMorgan χ).perp :
+        powersetBoolTrivialJSpace.Fact) =
+        (Multiset.map interpNoDeMorgan Γ).prod *
+        ((Multiset.map interpNoDeMorgan Δ).prod *
+          ((Multiset.map interpNoDeMorgan Θ).prod * (interpNoDeMorgan χ).perp)) := by
+      simp only [← PhaseSpace.Fact.mul_eq_tensor]
+      ac_rfl
+    rwa [← hassoc] at hmain
+  | withIntro _ _ ih1 ih2 =>
+    exact Set.subset_inter ih1 ih2
+  | withElimLeft _ ih =>
+    exact Set.Subset.trans ih Set.inter_subset_left
+  | withElimRight _ ih =>
+    exact Set.Subset.trans ih Set.inter_subset_right
+  | oplusIntroLeft _ ih =>
+    exact Set.Subset.trans ih
+      (Set.Subset.trans Set.subset_union_left (powersetBoolTrivialJSpace.subset_biorth _))
+  | oplusIntroRight _ ih =>
+    exact Set.Subset.trans ih
+      (Set.Subset.trans Set.subset_union_right (powersetBoolTrivialJSpace.subset_biorth _))
+  | @oplusElim Γ Δ φ ψ χ _ _ _ ih1 ih2 ih3 =>
+    rw [Multiset.map_add, Multiset.prod_add]
+    rw [PhaseSpace.Fact.le_iff_tensor_perp_le_bot]
+    rw [Multiset.map_cons, Multiset.prod_cons, mul_comm] at ih2 ih3
+    have hΔφ : (((Multiset.map interpNoDeMorgan Δ).prod * (interpNoDeMorgan χ).perp :
+        powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) ⊆
+        ((interpNoDeMorgan φ).perp : Set (InterSet Bool)) := by
+      rw [← PhaseSpace.Fact.tensor_le_bot_iff_le_perp (Y := interpNoDeMorgan φ)]
+      have hstep : ((interpNoDeMorgan φ * (Multiset.map interpNoDeMorgan Δ).prod *
+          (interpNoDeMorgan χ).perp : powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) ⊆
+          ((interpNoDeMorgan χ * (interpNoDeMorgan χ).perp :
+            powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) :=
+        PhaseSpace.Fact.tensor_mono (by simpa [mul_comm] using ih2) Set.Subset.rfl
+      calc
+        (((Multiset.map interpNoDeMorgan Δ).prod * (interpNoDeMorgan χ).perp *
+            interpNoDeMorgan φ : powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool))
+          = ((interpNoDeMorgan φ * (Multiset.map interpNoDeMorgan Δ).prod *
+              (interpNoDeMorgan χ).perp :
+                powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) := by
+            ac_rfl
+        _ ⊆ (PhaseSpace.Fact.bot powersetBoolTrivialJSpace : Set (InterSet Bool)) :=
+            Set.Subset.trans hstep (PhaseSpace.Fact.tensor_perp_le_bot _)
+    have hΔψ : (((Multiset.map interpNoDeMorgan Δ).prod * (interpNoDeMorgan χ).perp :
+        powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) ⊆
+        ((interpNoDeMorgan ψ).perp : Set (InterSet Bool)) := by
+      rw [← PhaseSpace.Fact.tensor_le_bot_iff_le_perp (Y := interpNoDeMorgan ψ)]
+      have hstep : ((interpNoDeMorgan ψ * (Multiset.map interpNoDeMorgan Δ).prod *
+          (interpNoDeMorgan χ).perp : powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) ⊆
+          ((interpNoDeMorgan χ * (interpNoDeMorgan χ).perp :
+            powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) :=
+        PhaseSpace.Fact.tensor_mono (by simpa [mul_comm] using ih3) Set.Subset.rfl
+      calc
+        (((Multiset.map interpNoDeMorgan Δ).prod * (interpNoDeMorgan χ).perp *
+            interpNoDeMorgan ψ : powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool))
+          = ((interpNoDeMorgan ψ * (Multiset.map interpNoDeMorgan Δ).prod *
+              (interpNoDeMorgan χ).perp :
+                powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) := by
+            ac_rfl
+        _ ⊆ (PhaseSpace.Fact.bot powersetBoolTrivialJSpace : Set (InterSet Bool)) :=
+            Set.Subset.trans hstep (PhaseSpace.Fact.tensor_perp_le_bot _)
+    have hΔχ : (((Multiset.map interpNoDeMorgan Δ).prod * (interpNoDeMorgan χ).perp :
+        powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) ⊆
+        (((interpNoDeMorgan φ).oplus (interpNoDeMorgan ψ)).perp : Set (InterSet Bool)) := by
+      rw [PhaseSpace.Fact.oplus_perp]
+      exact Set.subset_inter hΔφ hΔψ
+    have hmain : (((Multiset.map interpNoDeMorgan Γ).prod *
+        ((Multiset.map interpNoDeMorgan Δ).prod * (interpNoDeMorgan χ).perp) :
+          powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool)) ⊆
+        (PhaseSpace.Fact.bot powersetBoolTrivialJSpace : Set (InterSet Bool)) :=
+      Set.Subset.trans (PhaseSpace.Fact.tensor_mono ih1 hΔχ)
+        (PhaseSpace.Fact.tensor_perp_le_bot _)
+    have hassoc : (((Multiset.map interpNoDeMorgan Γ).prod *
+        (Multiset.map interpNoDeMorgan Δ).prod).tensor (interpNoDeMorgan χ).perp :
+        powersetBoolTrivialJSpace.Fact) =
+        (Multiset.map interpNoDeMorgan Γ).prod *
+        ((Multiset.map interpNoDeMorgan Δ).prod * (interpNoDeMorgan χ).perp) := by
+      simp only [← PhaseSpace.Fact.mul_eq_tensor]
+      ac_rfl
+    rwa [← hassoc] at hmain
+  | topIntro _ =>
+    exact Set.subset_univ _
+  | zeroElim _ ih =>
+    rw [Multiset.map_add, Multiset.prod_add]
+    calc
+      (((Multiset.map interpNoDeMorgan _).prod * (Multiset.map interpNoDeMorgan _).prod :
+          powersetBoolTrivialJSpace.Fact) : Set (InterSet Bool))
+        ⊆ ((PhaseSpace.Fact.zero powersetBoolTrivialJSpace *
+            (Multiset.map interpNoDeMorgan _).prod : powersetBoolTrivialJSpace.Fact) :
+            Set (InterSet Bool)) :=
+          PhaseSpace.Fact.tensor_mono ih Set.Subset.rfl
+      _ = (PhaseSpace.Fact.zero powersetBoolTrivialJSpace : Set (InterSet Bool)) := by
+          simp
+      _ ⊆ (interpNoDeMorgan _ : Set (InterSet Bool)) := zero_le_fact _
+  | @bangIntro Γs ψs φ hlen _ _ ih1 ih2 =>
+    have hΓs := list_prod_map_bang_subset hlen ih1
+    have hS : ∀ s ∈ Multiset.map interpNoDeMorgan (Multiset.ofList (ψs.map Formula.bang)),
+        ∃ m : powersetBoolTrivialJSpace.Fact, s = m.bang := by
+      intro s hs
+      rcases Multiset.mem_map.mp hs with ⟨χ, hχ, rfl⟩
+      rcases List.mem_map.mp (Multiset.mem_coe.mp hχ) with ⟨ψ, _, rfl⟩
+      exact ⟨interpNoDeMorgan ψ, rfl⟩
+    exact Set.Subset.trans hΓs (PhaseSpace.Fact.multiset_prod_le_bang hS ih2)
+  | bangElim _ ih =>
+    exact Set.Subset.trans ih (PhaseSpace.Fact.bang_le _)
+  | wk _ _ ih1 ih2 =>
+    rw [Multiset.map_add, Multiset.prod_add]
+    exact Set.Subset.trans (PhaseSpace.Fact.tensor_mono ih1 ih2)
+      (PhaseSpace.Fact.bang_tensor_le _ _)
+  | @ctr Γ Δ φ ψ _ _ ih1 ih2 =>
+    rw [Multiset.map_add, Multiset.prod_add]
+    simp only [Multiset.map_cons, Multiset.prod_cons] at ih2
+    have hdup := PhaseSpace.Fact.bang_le_bang_tensor_bang (interpNoDeMorgan φ)
+    have h1 := Set.Subset.trans ih1 hdup
+    rw [← mul_assoc] at ih2
+    exact Set.Subset.trans (PhaseSpace.Fact.tensor_mono h1 Set.Subset.rfl) ih2
+  | questIntro _ ih =>
+    exact ih
+  | @questElim Γ Δs ψs φ χ hlen _ _ _ _ ihq ihp ihb =>
+    rw [Multiset.map_add, Multiset.prod_add]
+    have hΔs := list_prod_map_bang_subset hlen ihp
+    have hprod := PhaseSpace.Fact.tensor_mono ihq hΔs
+    simp only [Multiset.map_cons, Multiset.prod_cons] at ihb
+    exact Set.Subset.trans hprod ihb
+
+/-- Independence of `LLProvable.perpQuestToBangPerp`: without the exponential De Morgan axiom,
+`{(?p)^\bot} ⊢ !(p^\bot)` is not derivable in `LLProvableNoDeMorgan`. -/
+theorem not_llProvableNoDeMorgan_perpQuestToBangPerp (p : Unit) :
+    ¬ LLProvableNoDeMorgan {(Formula.atom p).quest.perp} (Formula.atom p).perp.bang := by
+  intro h
+  have hsub := soundness_noDeMorgan h
+  rw [Multiset.map_singleton, Multiset.prod_singleton] at hsub
+  have hmem : (⟨{true}⟩ : InterSet Bool) ∈
+      ((interpNoDeMorgan (Formula.atom p).quest.perp : powersetBoolTrivialJSpace.Fact) :
+        Set (InterSet Bool)) := by
+    change (⟨{true}⟩ : InterSet Bool) ∈ phaseOrth powersetBoolBot powersetBoolFactA
+    rw [phaseOrth_powersetBool_factA]
+    exact Or.inr rfl
+  have hmemBang := hsub hmem
+  have hinter : powersetBoolFactB ∩ powersetBoolTrivialJSpace.I = ∅ := by
+    ext ⟨s⟩
+    change (⟨s⟩ : InterSet Bool) ∈ ({⟨∅⟩, ⟨{true}⟩} : Set (InterSet Bool)) ∧
+        (⟨s⟩ : InterSet Bool) ∈ powersetBoolTrivialJSpace.I ↔ False
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, PhaseSpace.I_def, Set.mem_inter_iff,
+      iff_false, not_and]
+    rintro (h0 | h1) _ hJ
+    · have hs1 : s = Set.univ := congrArg InterSet.set (Submonoid.mem_bot.mp hJ)
+      have hs0 : s = ∅ := congrArg InterSet.set h0
+      exact (hs0 ▸ hs1 ▸ Set.mem_univ false : false ∈ (∅ : Set Bool))
+    · have hs1 : s = Set.univ := congrArg InterSet.set (Submonoid.mem_bot.mp hJ)
+      have hst : s = {true} := congrArg InterSet.set h1
+      have hfs : false ∈ ({true} : Set Bool) := hst ▸ hs1 ▸ Set.mem_univ false
+      simp at hfs
+  have hbot :
+      ((interpNoDeMorgan (Formula.atom p).perp.bang : powersetBoolTrivialJSpace.Fact) :
+        Set (InterSet Bool)) = powersetBoolBot := by
+    change powersetBoolTrivialJSpace.biorth
+        (phaseOrth powersetBoolBot powersetBoolFactA ∩ powersetBoolTrivialJSpace.I) =
+      powersetBoolBot
+    rw [phaseOrth_powersetBool_factA, hinter]
+    change powersetBoolTrivialJSpace.orth (powersetBoolTrivialJSpace.orth ∅) = powersetBoolBot
+    rw [powersetBoolTrivialJSpace.orth_empty]
+    exact phaseOrth_powersetBool_univ
+  rw [hbot] at hmemBang
+  change (⟨{true}⟩ : InterSet Bool) ∈ ({⟨∅⟩} : Set (InterSet Bool)) at hmemBang
+  rw [Set.mem_singleton_iff, InterSet.ext_iff] at hmemBang
+  change ({true} : Set Bool) = ∅ at hmemBang
+  exact (hmemBang ▸ Set.mem_singleton true : true ∈ (∅ : Set Bool))
 
 end Papers.arxiv_2606_13855

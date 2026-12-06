@@ -12,9 +12,7 @@ module
 -/
 
 public import Mathlib.Analysis.Asymptotics.Defs
-public import Papers.arxiv_2606_06796.CenterManifold
 public import Papers.arxiv_2606_06796.Equilibria
-public import Papers.arxiv_2606_06796.GlobalConvergence
 public import Papers.arxiv_2606_06796.Model
 public import Papers.arxiv_2606_06796.Touchdown
 
@@ -24,6 +22,9 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2606_06796.CenterManifold
+import Papers.arxiv_2606_06796.CenterManifoldNormalForm
+import Papers.arxiv_2606_06796.GlobalConvergence
 
 /-!
 # Headline Global Convergence Classification Theorems (Theorems 2.2(ii)-(iii), 2.3(ii)-(iii))
@@ -49,17 +50,19 @@ center-equation equivalence `~[atTop]`, velocity decay `x'(t) = O(t⁻²)`, glob
   `4 m (k + 3 max(0, b) (x*)^2) ≤ c^2`, including `x* - x(t) ~ c (φ*)^2 / (H(φ*) t)`,
   `x'(t) = O(t⁻²)`, global `IsDesingSolution`, `t(s)/s → (φ*)^2`, and
   `φ(t(s)) - φ* ~ c / (H(φ*) s)`.
-* `theorem_2_2_iii_repaired`, `theorem_2_2_iii_subdynamic`: nonlinear spring (`b ≠ 0`),
-  sub-critical `F(φ*) < 0`, with sharp localization `0 < M < x* < 17g/27` for `b > 0` and
-  `0 < M < x_* < g/3` for `b < 0`, under either the invariant-wedge damping threshold or the
-  arbitrary-damping energy barrier `memsEnergy(0, 0) < memsPotential(x*)`.
+* `theorem_2_2_iii_repaired`, `theorem_2_2_iii_subdynamic`,
+  `theorem_2_2_iii_subdynamic_barrier`: nonlinear spring (`b ≠ 0`), sub-critical `F(φ*) < 0`,
+  with sharp localization `0 < M < x* < 17g/27` for `b > 0` and `0 < M < x_* < g/3` for `b < 0`,
+  under either the invariant-wedge damping threshold, the critical-point energy barrier
+  `memsEnergy(0, 0) < memsPotential(x*)`, or the exact saddle barrier
+  `memsEnergy(0, 0) < memsPotential(g - φ₁)`.
 
 ## Source correspondence
 
 * Section 2 (Theorems 2.2(ii)-(iii) `thm:IKYsh-mr1`, Theorems 2.3(ii)-(iii) `thm:IKYsh-mr2`) and
   Section 6 (asymptotics): `theorem_2_1_ii_repaired`, `theorem_2_1_iii_repaired`,
   `theorem_2_1_iii_subdynamic`, `theorem_2_2_ii_repaired`, `theorem_2_2_iii_repaired`,
-  `theorem_2_2_iii_subdynamic`.
+  `theorem_2_2_iii_subdynamic`, `theorem_2_2_iii_subdynamic_barrier`.
 
 ## Formalization Notes
 
@@ -76,7 +79,7 @@ center-equation equivalence `~[atTop]`, velocity decay `x'(t) = O(t⁻²)`, glob
 
 namespace Papers.arxiv_2606_06796
 
-@[expose] public section
+public section
 
 open Asymptotics Filter Set
 open scoped Topology
@@ -145,26 +148,32 @@ private lemma critical_two_roots_props {b k g ε₀ S V : ℝ}
     ∃ φ₁ φ₂ : ℝ,
       φ₁ ∈ Ioo 0 (criticalPhi b k g) ∧ φ₂ ∈ Ioo (criticalPhi b k g) g ∧
       pullbackPolyF b k g ε₀ S V φ₁ = 0 ∧ pullbackPolyF b k g ε₀ S V φ₂ = 0 ∧
+      (∀ φ ∈ Icc 0 (criticalPhi b k g), pullbackPolyF b k g ε₀ S V φ = 0 ↔ φ = φ₁) ∧
       (∀ φ ∈ Icc (criticalPhi b k g) g, pullbackPolyF b k g ε₀ S V φ = 0 ↔ φ = φ₂) ∧
+      (∀ φ ∈ Ioo φ₁ φ₂, pullbackPolyF b k g ε₀ S V φ < 0) ∧
       (∀ φ ∈ Ioc φ₂ g, 0 < pullbackPolyF b k g ε₀ S V φ) := by
   rcases lt_trichotomy b 0 with hb | rfl | hb
   · have hβ : 0 < -b := neg_pos.mpr hb
     have hF' : pullbackPolyF (-(-b)) k g ε₀ S V (softCriticalPhi (-b) k g) < 0 := by
       simpa only [criticalPhi_neg hb, neg_neg] using hF
-    obtain ⟨φ₁, φ₂, h1, h2, hF1, hF2, _, huniq⟩ := softEquil_two_roots hβ hk hg hε₀ hS hV hF'
+    obtain ⟨φ₁, φ₂, h1, h2, hF1, hF2, huniq₁, huniq₂⟩ :=
+      softEquil_two_roots hβ hk hg hε₀ hS hV hF'
     have hsign := softEquil_sign_of_two_roots hβ hk hg hε₀ hS hV h1 h2 hF1 hF2
     rw [criticalPhi_neg hb]
     have hneg : -(-b) = b := neg_neg b
     exact ⟨φ₁, φ₂, h1, h2, by rwa [← hneg], by rwa [← hneg],
-      by simpa only [hneg] using huniq, by simpa only [hneg] using hsign.2.2⟩
+      by simpa only [hneg] using huniq₁, by simpa only [hneg] using huniq₂,
+      by simpa only [hneg] using hsign.2.1, by simpa only [hneg] using hsign.2.2⟩
   · rw [criticalPhi_zero] at hF ⊢
-    obtain ⟨φ₁, φ₂, h1, h2, hF1, hF2, _, huniq⟩ := linearEquil_two_roots hk hg hε₀ hS hV hF
+    obtain ⟨φ₁, φ₂, h1, h2, hF1, hF2, huniq₁, huniq₂⟩ :=
+      linearEquil_two_roots hk hg hε₀ hS hV hF
     have hsign := linearEquil_sign_of_two_roots hk h1 h2 hF1 hF2
-    exact ⟨φ₁, φ₂, h1, h2, hF1, hF2, huniq, hsign.2.2⟩
+    exact ⟨φ₁, φ₂, h1, h2, hF1, hF2, huniq₁, huniq₂, hsign.2.1, hsign.2.2⟩
   · rw [criticalPhi_pos hb] at hF ⊢
-    obtain ⟨φ₁, φ₂, h1, h2, hF1, hF2, _, huniq⟩ := hardEquil_two_roots hb hk hg hε₀ hS hV hF
+    obtain ⟨φ₁, φ₂, h1, h2, hF1, hF2, huniq₁, huniq₂⟩ :=
+      hardEquil_two_roots hb hk hg hε₀ hS hV hF
     have hsign := hardEquil_sign_of_two_roots hb hk hg h1 h2 hF1 hF2
-    exact ⟨φ₁, φ₂, h1, h2, hF1, hF2, huniq, hsign.2.2⟩
+    exact ⟨φ₁, φ₂, h1, h2, hF1, hF2, huniq₁, huniq₂, hsign.2.1, hsign.2.2⟩
 
 /-- Hard/soft critical displacement localization when `b ≠ 0`. -/
 private lemma criticalX_sign_bounds {b k g : ℝ} (hb : b ≠ 0) (hk : 0 < k) (hg : 0 < g) :
@@ -452,7 +461,8 @@ theorem theorem_2_2_iii_repaired {m c k b g ε₀ S V : ℝ}
         StrictMonoOn x (Ici 0) ∧
         Tendsto x atTop (𝓝 (g - φ₂)) ∧
         Tendsto (deriv x) atTop (𝓝 0) := by
-  obtain ⟨φ₁, φ₂, h1, h2, hF1, hF2, _, hF_pos⟩ := critical_two_roots_props hk hg hε₀ hS hV hF
+  obtain ⟨φ₁, φ₂, h1, h2, hF1, hF2, _, _, _, hF_pos⟩ :=
+    critical_two_roots_props hk hg hε₀ hS hV hF
   have hcrit_mem := criticalPhi_mem_Ioo (b := b) hk hg
   have hmem₂ : φ₂ ∈ Ioo 0 g := ⟨hcrit_mem.1.trans h2.1, h2.2⟩
   have hdamp₂ : 4 * m * (k + 3 * max 0 b * (g - φ₂) ^ 2) ≤ c ^ 2 := by
@@ -492,7 +502,8 @@ theorem theorem_2_2_iii_subdynamic {m c k b g ε₀ S V : ℝ}
           Tendsto (fun t ↦ pullbackPolyF b k g ε₀ S V (g - x t)) atTop (𝓝 0) ∧
           Tendsto x atTop (𝓝 (g - φ₂)) := by
   have hF := pullbackPolyF_criticalPhi_neg_of_barrier hk hg hε₀ hS hV hbarrier
-  obtain ⟨φ₁, φ₂, h1, h2, hF1, hF2, huniq, _⟩ := critical_two_roots_props hk hg hε₀ hS hV hF
+  obtain ⟨φ₁, φ₂, h1, h2, hF1, hF2, _, huniq, _, _⟩ :=
+    critical_two_roots_props hk hg hε₀ hS hV hF
   have hcrit_mem := criticalPhi_mem_Ioo (b := b) hk hg
   have hxbar : g - criticalPhi b k g ∈ Ioo 0 g :=
     ⟨sub_pos.mpr hcrit_mem.2, by linarith [hcrit_mem.1]⟩
@@ -503,6 +514,72 @@ theorem theorem_2_2_iii_subdynamic {m c k b g ε₀ S V : ℝ}
   have hbd := criticalX_sign_bounds hb hk hg
   exact ⟨hF, φ₁, φ₂, h1, h2, hF1, hF2, by linarith [h2.2], by linarith [h2.1],
     hbd.1, hbd.2, hex, hall⟩
+
+/-- Sharp sub-dynamic nonlinear-spring (`b ≠ 0`) global convergence under the exact saddle
+potential barrier `memsEnergy m k b g ε₀ S V 0 0 < memsPotential k b g ε₀ S V (g - φ₁)` for
+arbitrary positive damping `c > 0`. -/
+theorem theorem_2_2_iii_subdynamic_barrier {m c k b g ε₀ S V φ₁ : ℝ}
+    (hm : 0 < m) (hc : 0 < c) (hb : b ≠ 0) (hk : 0 < k) (hg : 0 < g)
+    (hε₀ : 0 < ε₀) (hS : 0 < S) (hV : 0 < V)
+    (hF : pullbackPolyF b k g ε₀ S V (criticalPhi b k g) < 0)
+    (hφ₁ : φ₁ ∈ Ioo 0 (criticalPhi b k g))
+    (hF₁ : pullbackPolyF b k g ε₀ S V φ₁ = 0)
+    (hbarrier : memsEnergy m k b g ε₀ S V 0 0 < memsPotential k b g ε₀ S V (g - φ₁)) :
+    let φStar := criticalPhi b k g
+    let xStar := g - φStar
+    ∃ φ₂ : ℝ,
+      φ₂ ∈ Ioo φStar g ∧ pullbackPolyF b k g ε₀ S V φ₂ = 0 ∧ 0 < g - φ₂ ∧ g - φ₂ < xStar ∧
+      (0 < b → g / 3 < xStar ∧ xStar < 17 * g / 27) ∧
+      (b < 0 → 0 < xStar ∧ xStar < g / 3) ∧
+      (∃ x : ℝ → ℝ, IsGlobalMemsSolution m c k b g ε₀ S V x) ∧
+      ∀ x : ℝ → ℝ, IsGlobalMemsSolution m c k b g ε₀ S V x →
+        (∀ t ≥ 0, 0 ≤ x t ∧ x t < g - φ₁) ∧ Tendsto (deriv x) atTop (𝓝 0) ∧
+        Tendsto (fun t ↦ pullbackPolyF b k g ε₀ S V (g - x t)) atTop (𝓝 0) ∧
+        Tendsto x atTop (𝓝 (g - φ₂)) := by
+  obtain ⟨φ₁', φ₂, h1', h2, _, hF2, huniq₁, huniq₂, hneg, _⟩ :=
+    critical_two_roots_props hk hg hε₀ hS hV hF
+  have hφ₁_eq : φ₁ = φ₁' :=
+    (huniq₁ φ₁ ⟨hφ₁.1.le, hφ₁.2.le⟩).mp hF₁
+  subst hφ₁_eq
+  have hcrit_mem := criticalPhi_mem_Ioo (b := b) hk hg
+  have hx₁_ne : g - φ₁ ≠ g := by linarith [h1'.1]
+  have hcont : ContinuousAt (memsPotential k b g ε₀ S V) (g - φ₁) :=
+    (hasDerivAt_memsPotential k b g ε₀ S V hx₁_ne).continuousAt
+  obtain ⟨δ, hδ_pos, hδ⟩ := Metric.continuousAt_iff.mp hcont
+    (memsPotential k b g ε₀ S V (g - φ₁) - memsEnergy m k b g ε₀ S V 0 0) (sub_pos.mpr hbarrier)
+  let xStar : ℝ := g - criticalPhi b k g
+  let x₁ : ℝ := g - φ₁
+  let x_bar : ℝ := max ((xStar + x₁) / 2) (x₁ - δ / 2)
+  have hxStar_lt : xStar < x₁ := by dsimp [xStar, x₁]; linarith [h1'.2]
+  have hxbar_gt : xStar < x_bar :=
+    lt_of_lt_of_le (by linarith) (le_max_left _ _)
+  have hxbar_lt : x_bar < x₁ := max_lt (by linarith) (by linarith)
+  have hxbar_mem : x_bar ∈ Ioo 0 g :=
+    ⟨(by dsimp [xStar]; linarith [hcrit_mem.2] : 0 < xStar).trans hxbar_gt,
+      hxbar_lt.trans (by dsimp [x₁]; linarith [h1'.1])⟩
+  have hdist : dist x_bar x₁ < δ := by
+    rw [Real.dist_eq, abs_of_neg (sub_neg.mpr hxbar_lt)]
+    have hge : x₁ - δ / 2 ≤ x_bar := le_max_right _ _
+    linarith
+  have hbar_xbar : memsEnergy m k b g ε₀ S V 0 0 < memsPotential k b g ε₀ S V x_bar := by
+    have hlt := hδ hdist
+    rw [Real.dist_eq, abs_lt] at hlt
+    linarith [hlt.1]
+  have hφ₂_uniq : ∀ φ ∈ Icc (g - x_bar) g, pullbackPolyF b k g ε₀ S V φ = 0 ↔ φ = φ₂ := by
+    intro φ hφ
+    by_cases hle : criticalPhi b k g ≤ φ
+    · exact huniq₂ φ ⟨hle, hφ.2⟩
+    · push Not at hle
+      have hmem_neg : φ ∈ Ioo φ₁ φ₂ :=
+        ⟨by dsimp [x₁] at hxbar_lt; linarith [hφ.1], hle.trans h2.1⟩
+      have hF_neg := hneg φ hmem_neg
+      exact ⟨fun h0 ↦ absurd h0 hF_neg.ne, fun heq ↦ by subst heq; linarith [h2.1]⟩
+  obtain ⟨hex, hall⟩ :=
+    global_convergence_of_subdynamic_energy hm hc hg hε₀ hS hV hxbar_mem hbar_xbar hφ₂_uniq
+  have hbd := criticalX_sign_bounds hb hk hg
+  refine ⟨φ₂, h2, hF2, by linarith [h2.2], by linarith [h2.1], hbd.1, hbd.2, hex, fun x hx ↦ ?_⟩
+  obtain ⟨hbound, hdv, hFp, hlim⟩ := hall x hx
+  exact ⟨fun t ht ↦ ⟨(hbound t ht).1, (hbound t ht).2.trans hxbar_lt⟩, hdv, hFp, hlim⟩
 
 end
 

@@ -72,7 +72,7 @@ and `z = -1`.
 
 - `main.tex` (arXiv:2605.03200): Section 3.2 unit-circle
   specializations at `t = π / 3` (lines 412–419), `t = π / 2` (lines 421–456), and `t = π`
-  (`\label{eq14}`, piecewise formula, and examples at lines 489–523).
+  (Eq. (14), piecewise formula, and examples at lines 489–523).
 
 ## Formalization Notes
 

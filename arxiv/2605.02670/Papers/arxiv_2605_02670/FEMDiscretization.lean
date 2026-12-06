@@ -24,17 +24,15 @@ public import Papers.arxiv_2605_02670.FEMDiscretization.WhiteNoise
 Barrel module re-exporting the $P_1$ metric-graph finite element discretization of
 `arXiv:2605.02670` (Sections 2.4–2.5 and 3.1–3.2):
 
-1. `Papers.«arxiv-2605.02670».FEM.edgeSubdivCount` and `globalHatForm` (from
+1. `Papers.arxiv_2605_02670.FEM.edgeSubdivCount` and `globalHatForm` (from
    `FEMDiscretization.Mesh`): uniform edge mesh subdivisions, global nodal connectivity, $H^1$
    lifting of `p1HatFun`, and the global $P_1$ hat basis.
-2. `Papers.«arxiv-2605.02670».FEM.consistentMassMatrix` and `lumpedMassMatrix` (from
+2. `Papers.arxiv_2605_02670.FEM.consistentMassMatrix` and `lumpedMassMatrix` (from
    `FEMDiscretization.Assembly`): consistent and lumped mass matrices, stiffness matrix, shifted
    FEM operators, exact 1D $P_1$ cell integration, general edge-sum assembly, and closed-form §3.2
-   stencil formulas `(6)`–`(10)` and `(15)`–`(19)`.
-3. `Papers.«arxiv-2605.02670».FEM.consistentWhiteNoiseLaw` and `lumpedWhiteNoiseLaw`
-   (from `FEMDiscretization.WhiteNoise`): positive definiteness, universal $1/3$ spectral
-   equivalence between consistent and lumped mass matrices, sharp cell constant, Cholesky
-   factorization via `TauCeti.cholesky`, and consistent/lumped white-noise laws.
+   stencil formulas `(9)`–`(13)` and `(17)`–`(21)`.
+3. `Papers.arxiv_2605_02670.FEM.consistentWhiteNoiseLaw` and `lumpedWhiteNoiseLaw` (from
+   `FEMDiscretization.WhiteNoise`): positive definiteness, universal $1/3$ spectral equivalence
+   between consistent and lumped mass matrices, sharp cell constant, Cholesky factorization via
+   `TauCeti.cholesky`, and consistent/lumped white-noise laws.
 -/
-
-@[expose] public section

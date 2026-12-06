@@ -70,10 +70,10 @@ matrix constraint sets `spectralMatrixSet m n S` inside `namespace Papers.arxiv_
 ## Source correspondence
 
 Anchored to `paper.tex`:
-* Section `\label{sec:polyhedral}`, items 1–7: `condNumSpectralSet`, `spreadSpectralSet`,
+* Section 3, items 1–7: `condNumSpectralSet`, `spreadSpectralSet`,
   `boxSpectralSet`, `weightedCapSpectralSet`, `nuclearNormSpectralSet`, `polyhedralSpectralSet`,
   `lipschitzSpectralSet`, `mem_lipschitzSpectralSet_iff_abs`, `simplexSpectralSet`.
-* Section 1 ("A convexity caveat") and Appendix `\label{app:apps}`: `kyFanSum_toEuclideanLin_eq`,
+* Section 1 ("A convexity caveat") and Appendix A: `kyFanSum_toEuclideanLin_eq`,
   `convex_spectralMatrixSet_kyFan`, `convex_spectralMatrixSet_weightedCap_of_antitone`,
   `convex_spectralMatrixSet_nuclearNorm`, `convex_spectralMatrixSet_weightedCap_iff`,
   `not_convex_spectralMatrixSet_condNum`, `not_convex_spectralMatrixSet_uniformBox`,
@@ -92,6 +92,7 @@ namespace Papers.arxiv_2607_09254
 section ConditionNumber
 
 /-- The condition-number spectral set `{s ∈ orderedNonnegCone r | s_0 ≤ κ * s_{r-1}}`. -/
+@[nolint defsWithUnderscore]
 def condNumSpectralSet (r : ℕ) (κ : ℝ) : Set (EuclideanSpace ℝ (Fin r)) :=
   {s ∈ orderedNonnegCone r | ∀ (h0 : 0 < r), s ⟨0, h0⟩ ≤ κ * s ⟨r - 1, Nat.sub_lt h0 zero_lt_one⟩}
 
@@ -162,6 +163,7 @@ end ConditionNumber
 section SpectralSpread
 
 /-- The spectral-spread set `{s ∈ orderedNonnegCone r | s_0 - s_{r-1} ≤ δ}`. -/
+@[nolint defsWithUnderscore]
 def spreadSpectralSet (r : ℕ) (δ : ℝ) : Set (EuclideanSpace ℝ (Fin r)) :=
   {s ∈ orderedNonnegCone r | ∀ (h0 : 0 < r), s ⟨0, h0⟩ - s ⟨r - 1, Nat.sub_lt h0 zero_lt_one⟩ ≤ δ}
 
@@ -228,6 +230,7 @@ end SpectralSpread
 section SingularValueBox
 
 /-- The two-sided singular-value box `{s ∈ orderedNonnegCone r | ∀ i, ℓ i ≤ s i ∧ s i ≤ u i}`. -/
+@[nolint defsWithUnderscore]
 def boxSpectralSet {r : ℕ} (ℓ u : Fin r → ℝ) : Set (EuclideanSpace ℝ (Fin r)) :=
   {s ∈ orderedNonnegCone r | ∀ i, ℓ i ≤ s i ∧ s i ≤ u i}
 
@@ -242,6 +245,7 @@ theorem mem_boxSpectralSet_iff {r : ℕ} {ℓ u : Fin r → ℝ} {s : EuclideanS
     s ∈ boxSpectralSet ℓ u ↔ s ∈ orderedNonnegCone r ∧ ∀ i, ℓ i ≤ s i ∧ s i ≤ u i := Iff.rfl
 
 /-- The uniform singular-value box `{s ∈ orderedNonnegCone r | ∀ i, ℓ ≤ s i ∧ s i ≤ u}`. -/
+@[nolint defsWithUnderscore]
 def uniformBoxSpectralSet (r : ℕ) (ℓ u : ℝ) : Set (EuclideanSpace ℝ (Fin r)) :=
   boxSpectralSet (fun _ ↦ ℓ) (fun _ ↦ u)
 
@@ -335,6 +339,7 @@ end SingularValueBox
 section WeightedCap
 
 /-- The weighted nuclear-norm cap `{s ∈ orderedNonnegCone r | ∑ i, w i * s i ≤ c}`. -/
+@[nolint defsWithUnderscore]
 def weightedCapSpectralSet {r : ℕ} (w : Fin r → ℝ) (c : ℝ) : Set (EuclideanSpace ℝ (Fin r)) :=
   {s ∈ orderedNonnegCone r | ∑ i, w i * s i ≤ c}
 
@@ -350,6 +355,7 @@ theorem mem_weightedCapSpectralSet_iff {r : ℕ} {w : Fin r → ℝ} {c : ℝ}
     s ∈ weightedCapSpectralSet w c ↔ s ∈ orderedNonnegCone r ∧ ∑ i, w i * s i ≤ c := Iff.rfl
 
 /-- The nuclear-norm spectral ball `{s ∈ orderedNonnegCone r | ∑ i, s i ≤ c}`. -/
+@[nolint defsWithUnderscore]
 def nuclearNormSpectralSet (r : ℕ) (c : ℝ) : Set (EuclideanSpace ℝ (Fin r)) :=
   weightedCapSpectralSet (fun _ : Fin r ↦ (1 : ℝ)) c
 
@@ -365,6 +371,7 @@ theorem mem_nuclearNormSpectralSet_iff {r : ℕ} {c : ℝ} {s : EuclideanSpace �
   simp [nuclearNormSpectralSet_def]
 
 /-- The Ky Fan `k`-norm spectral ball `{s ∈ orderedNonnegCone r | ∑_{i < k} s i ≤ c}`. -/
+@[nolint defsWithUnderscore]
 def kyFanSpectralSet (r k : ℕ) (c : ℝ) : Set (EuclideanSpace ℝ (Fin r)) :=
   weightedCapSpectralSet (fun i : Fin r ↦ if i.1 < k then (1 : ℝ) else 0) c
 
@@ -476,6 +483,7 @@ end WeightedCap
 section ArbitraryPolyhedron
 
 /-- The general polyhedral spectral set `{s ∈ orderedNonnegCone r | ∀ j, (L *ᵥ s) j ≤ b j}`. -/
+@[nolint defsWithUnderscore]
 def polyhedralSpectralSet {p r : ℕ} (L : Matrix (Fin p) (Fin r) ℝ) (b : Fin p → ℝ) :
     Set (EuclideanSpace ℝ (Fin r)) :=
   {s ∈ orderedNonnegCone r | ∀ j, (L *ᵥ s.ofLp) j ≤ b j}
@@ -541,6 +549,7 @@ end ArbitraryPolyhedron
 section LipschitzSpectrum
 
 /-- The Lipschitz-spectrum set `{s ∈ orderedNonnegCone r | ∀ i, i + 1 < r → s_i - s_{i+1} ≤ δ}`. -/
+@[nolint defsWithUnderscore]
 def lipschitzSpectralSet (r : ℕ) (δ : ℝ) : Set (EuclideanSpace ℝ (Fin r)) :=
   {s ∈ orderedNonnegCone r |
     ∀ (i : ℕ) (hi : i + 1 < r), s ⟨i, Nat.lt_of_succ_lt hi⟩ - s ⟨i + 1, hi⟩ ≤ δ}
@@ -625,6 +634,7 @@ end LipschitzSpectrum
 section SpectralSimplex
 
 /-- The spectral simplex `{s ∈ orderedNonnegCone r | ∑ i, s i = z}`. -/
+@[nolint defsWithUnderscore]
 def simplexSpectralSet (r : ℕ) (z : ℝ) : Set (EuclideanSpace ℝ (Fin r)) :=
   {s ∈ orderedNonnegCone r | ∑ i, s i = z}
 

@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2607_13011.ContainerLemma
-public import Papers.arxiv_2607_13011.HypergeometricBounds
+public import Papers.arxiv_2607_13011.Defs
+import Papers.arxiv_2607_13011.ContainerLemma
+import Papers.arxiv_2607_13011.HypergeometricBounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Data.Nat.Factorial.Cast
 import Mathlib.Tactic.FieldSimp

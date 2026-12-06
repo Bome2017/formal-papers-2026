@@ -119,16 +119,19 @@ end PathNeighbors
 section SD1ASUA
 
 /-- Number of pendant leaves attached at spine indices `≤ i` (`0`-indexed). -/
+@[nolint defsWithUnderscore]
 def sd1PrefixCount {n a : ℕ} (k : Fin a → Fin n) (i : ℕ) : ℕ :=
   (Finset.univ.filter fun j : Fin a ↦ (k j).val ≤ i).card
 
 /-- Tail sum `∑_{i < k_j} (k_j + 1)` (in `1`-indexed spine coordinates) over leaves attached
 strictly to the right of spine vertex `i`. -/
+@[nolint defsWithUnderscore]
 def sd1TailSum {n a : ℕ} (k : Fin a → Fin n) (i : ℕ) : ℝ :=
   ∑ j ∈ Finset.univ.filter fun j : Fin a ↦ i < (k j).val, ((k j : ℝ) + 1)
 
 /-- Unified closed-form ASUA along the spine of an SD1 tree `sd1Graph n a k` absorbed at
 `Fin.last (n - 1)`. Valid for arbitrary `k : Fin a → Fin n` without monotonicity. -/
+@[nolint defsWithUnderscore]
 def sd1SpineASUA (n a : ℕ) (k : Fin a → Fin n) (i : Fin n) : ℝ :=
   (n : ℝ) ^ 2 - ((i : ℝ) + 1) ^ 2 + 2 * ((a : ℝ) - 1) * (n : ℝ) -
     2 * (((sd1PrefixCount k i.val : ℕ) : ℝ) - 1) * ((i : ℝ) + 1) -
@@ -136,6 +139,7 @@ def sd1SpineASUA (n a : ℕ) (k : Fin a → Fin n) (i : Fin n) : ℝ :=
 
 /-- Starting index `k_s` (`0`-indexed, returning `0` at `s = 0` for the paper's `k_0 = 1`)
 of section `s` in `thm:sd1`. -/
+@[nolint defsWithUnderscore]
 def sd1SectionStart {n a : ℕ} (k : Fin a → Fin n) (s : ℕ) : ℕ :=
   if h : 0 < s ∧ s - 1 < a then (k ⟨s - 1, h.2⟩).val else 0
 
@@ -516,6 +520,7 @@ section SD4ASUA
 
 /-- Closed-form spine ASUA of an SD4 sea dragon `sd4Graph n k r c` with total stem length `d`,
 absorbing at `.inl ⟨n - 1, _⟩` (`0`-indexed `i k : Fin n`). -/
+@[nolint defsWithUnderscore]
 def sd4SpineASUA (n : ℕ) (k : Fin n) (d : ℕ) (i : Fin n) : ℝ :=
   if i.val < k.val then
     (n : ℝ) ^ 2 - ((k : ℝ) + 1) ^ 2 +

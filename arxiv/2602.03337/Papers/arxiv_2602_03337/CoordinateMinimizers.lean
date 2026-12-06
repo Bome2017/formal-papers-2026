@@ -54,7 +54,7 @@ Mikaël Salson, *Vigemers: on the number of $k$-mers sharing the same XOR-based 
     `CoordinateVigeminComplexityConjecture`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_03337
 
@@ -63,11 +63,11 @@ section CoordinateMinimizers
 variable {α : Type*} {m : ℕ}
 
 /-- Coordinatewise application of `g : Fin m → α → α` to a word `u : List α`. -/
-def coordList (g : Fin m → α → α) (u : List α) : List α :=
+@[expose] def coordList (g : Fin m → α → α) (u : List α) : List α :=
   List.zipWith (fun f a ↦ f a) (List.ofFn g) u
 
 /-- Coordinatewise word map $g(a_1 \cdots a_m) = g_1(a_1) \cdots g_m(a_m)$. -/
-def coordWordMap (g : Fin m → α → α) (w : List.Vector α m) : List.Vector α m :=
+@[expose] def coordWordMap (g : Fin m → α → α) (w : List.Vector α m) : List.Vector α m :=
   List.Vector.ofFn fun i ↦ g i (w.get i)
 
 @[simp]
@@ -85,7 +85,7 @@ theorem coordList_xor [Add α] (γ : List.Vector α m) (u : List α) :
 
 /-- Generalized coordinatewise minimizer $\min_g(x)$: the leftmost contiguous `m`-mer `w` of `x`
 minimizing `g(w)` in standard lexicographical order. -/
-def coordVigemin [LinearOrder α] (g : Fin m → α → α) (x : List α) (hx : m ≤ x.length) :
+@[expose] def coordVigemin [LinearOrder α] (g : Fin m → α → α) (x : List α) (hx : m ≤ x.length) :
     List.Vector α m :=
   let j₀ :=
     ((List.range (x.length - m + 1)).argmin
@@ -115,7 +115,7 @@ theorem coordVigemin_xor_eq_vigemin [Add α] [LinearOrder α] (γ : List.Vector 
   simp only [coordList_xor]
 
 /-- Generalized counting function $\pi_k^g(w) = |\{x \in \Sigma^k : \min_g(x) = w\}|$. -/
-def coordPiCount [LinearOrder α] [Fintype α] (k : ℕ) (g : Fin m → α → α)
+@[expose] def coordPiCount [LinearOrder α] [Fintype α] (k : ℕ) (g : Fin m → α → α)
     (w : List.Vector α m) : ℕ :=
   (Finset.univ.filter fun x : List.Vector α k ↦
     ∃ hx : m ≤ x.toList.length, coordVigemin g x.toList hx = w).card
@@ -284,7 +284,7 @@ structure RamMachine where
 
 /-- Initial RAM state with parameters `(k, m, sigma)` in registers `0, 1, 2`, read-only input
 `m`-mer `w` of length `m` in array `0`, and zero allocated working space. -/
-def RamMachine.init (k m sigma : ℕ) (w0 : ℕ → ℕ) : RamMachine where
+@[expose] def RamMachine.init (k m sigma : ℕ) (w0 : ℕ → ℕ) : RamMachine where
   regs
     | 0 => k
     | 1 => m
@@ -302,7 +302,7 @@ def RamMachine.init (k m sigma : ℕ) (w0 : ℕ → ℕ) : RamMachine where
 
 /-- Fuel-bounded operational semantics of `RamStmt`, trapping (`none`) on any out-of-bounds array
 read/write or attempt to overwrite the read-only input array `0`. -/
-def ramExec (fuel : ℕ) (g : ℕ → ℕ → ℕ) (st : RamMachine) : RamStmt → Option RamMachine
+@[expose] def ramExec (fuel : ℕ) (g : ℕ → ℕ → ℕ) (st : RamMachine) : RamStmt → Option RamMachine
   | .halt r => some { st with out := st.regs r, time := st.time + 1 }
   | .loadConst dst val next =>
     match fuel with
@@ -414,7 +414,7 @@ theorem ramExec_halt_and_bounds (k m sigma : ℕ) (w0 : ℕ → ℕ) :
 $g(a_1 \cdots a_m) = g_1(a_1) \cdots g_m(a_m)$ with $g_i : \Sigma \to \Sigma$, the counting
 function $\pi_k^g(w)$ can be computed in $O(|\Sigma| \cdot k m^2)$ time and $O(k m)$ space on a
 unit-cost oracle RAM. -/
-def CoordinateVigeminComplexityConjecture : Prop :=
+@[expose] def CoordinateVigeminComplexityConjecture : Prop :=
   ∃ (prog : RamStmt) (Ct Cs : ℕ),
     ∀ (k m sigma : ℕ), 1 ≤ m → m ≤ k → (hsigma : 1 ≤ sigma) →
       ∀ (g : Fin m → Fin sigma → Fin sigma) (w : List.Vector (Fin sigma) m),

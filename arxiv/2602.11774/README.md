@@ -1,13 +1,15 @@
 # Formalization of `arXiv:2602.11774v1`: Type I and Type II Congruence Families for the Erdős–Straus Equation
 
 Lean 4 formalization of Kyle Bradford's *A solution to the Straus Erdős Conjecture*
-(`Perhaps.tex`, `arXiv:2602.11774v1`).
+(`Perhaps.tex`, `arXiv:2602.11774v1`). This formalization proves every valid result established in
+`Perhaps.tex`—the opening prime-case classification, `Proposition 1`, `Lemma 1`, `Lemma 2`,
+fixed-`(p, k)` two-unit-fraction reductions, all eight explicit $k = 0$ congruence identities, and
+the sharp repaired `Proposition 2`—while documenting the statement discrepancy in `Proposition 2`
+(with compiling counterexamples at $p = 2, 3, 5$) and the unproved covering-system claim for
+`PaperLib.Nat.ErdosStrausConjecture` (with formal non-covering obstructions) in
+[Formalization Notes](#formalization-notes).
 
 ## Formalization Notes
-
-See [Formalization Notes](#formalization-notes) for the statement discrepancy in `Proposition 2` (`Perhaps.tex`,
-lines 109–111), compiling counterexamples at $p = 2, 3, 5$, the sharp amended statement, and
-the formal non-covering obstructions for Bradford's congruence classes.
 
 All references below are to the compiled source `Perhaps.tex`
 (`arXiv:2602.11774v1`, dated `2026-02-12`).
@@ -33,17 +35,17 @@ All references below are to the compiled source `Perhaps.tex`
 **Lean counterexamples (on genuine primes and Type II solutions):**
 - `Papers.arxiv_2602_11774.proposition_two_counterexample_two`
   (`Papers/arxiv_2602_11774/TypeTwo.lean`): verifies `Nat.Prime 2`,
-  `Nat.IsErdosStrausSolution.IsTypeII 2 1 2 2`, and `∀ k : ℤ, (1 : ℚ) ≠ (2 + (4 * k + 3)) / 4`.
+  `PaperLib.Nat.IsErdosStrausSolution.IsTypeII 2 1 2 2`, and `∀ k : ℤ, (1 : ℚ) ≠ (2 + (4 * k + 3)) / 4`.
 - `Papers.arxiv_2602_11774.proposition_two_counterexample_three`
   (`Papers/arxiv_2602_11774/TypeTwo.lean`): verifies `Nat.Prime 3`,
-  `Nat.IsErdosStrausSolution.IsTypeII 3 1 6 6`, and `∀ k : ℤ, (1 : ℚ) ≠ (3 + (4 * k + 3)) / 4`.
+  `PaperLib.Nat.IsErdosStrausSolution.IsTypeII 3 1 6 6`, and `∀ k : ℤ, (1 : ℚ) ≠ (3 + (4 * k + 3)) / 4`.
 - `Papers.arxiv_2602_11774.proposition_two_counterexample_five`
   (`Papers/arxiv_2602_11774/TypeTwo.lean`): verifies `Nat.Prime 5`, `5 % 4 = 1`,
-  `Nat.IsErdosStrausSolution.IsTypeII 5 2 5 10`, and
+  `PaperLib.Nat.IsErdosStrausSolution.IsTypeII 5 2 5 10`, and
   `∀ k : ℕ, 0 < k → (2 : ℚ) ≠ (5 + (4 * k + 3)) / 4`.
 - `Papers.arxiv_2602_11774.proposition_two_no_pos_k_at_five`
   (`Papers/arxiv_2602_11774/TypeTwo.lean`): proves
-  `¬ ∃ x y z k : ℕ, 0 < k ∧ Nat.IsErdosStrausSolution.IsTypeII 5 x y z ∧ 4 * x = 5 + (4 * k + 3)`.
+  `¬ ∃ x y z k : ℕ, 0 < k ∧ PaperLib.Nat.IsErdosStrausSolution.IsTypeII 5 x y z ∧ 4 * x = 5 + (4 * k + 3)`.
 
 **Amended statement (`Papers/arxiv_2602_11774/TypeTwo.lean`):**
 - `Papers.arxiv_2602_11774.proposition_two_repaired` (and rational form
@@ -67,7 +69,7 @@ Type I and Type II Bradford congruence classes for every admissible pair $(k, \e
 (`Papers/arxiv_2602_11774/SpecialCases.lean`) deduces that no finite subcollection of Bradford
 congruence classes covers $\{n \equiv 1 \pmod 4\}$ (every finite collection leaves an entire
 arithmetic progression $m \equiv 1 \pmod L$ with $4 \mid L$ uncovered). Accordingly,
-`Nat.ErdosStrausConjecture` is not proved by `Perhaps.tex` or by this formalization.
+`PaperLib.Nat.ErdosStrausConjecture` is not proved by `Perhaps.tex` or by this formalization.
 
 ## Source & Attribution
 
@@ -80,8 +82,8 @@ arithmetic progression $m \equiv 1 \pmod L$ with $4 \mid L$ uncovered). Accordin
   https://creativecommons.org/licenses/by/4.0/legalcode
 - **Disclaimer of Warranties**: The source work is provided without warranties as set forth in
   Section 5 of CC BY 4.0 (see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2602_11774.lean`
-  and `Papers/arxiv_2602_11774/*.lean`), together with `README.md`, is an
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2602_11774/*.lean`),
+  together with `README.md`, is an
   AI-generated formalization adapted from `Perhaps.tex` (translating
   definitions, propositions, lemmata, and proofs into Lean 4 and documenting the Proposition 2
   statement discrepancy in `## Formalization Notes`). No endorsement by or affiliation with the original author
@@ -107,14 +109,14 @@ arithmetic progression $m \equiv 1 \pmod L$ with $4 \mid L$ uncovered). Accordin
   the Erdős–Straus conjecture, `Perhaps.tex` (line 139) stops short of proving that its congruence
   families form a covering system for all primes $p \equiv 1 \pmod 4$ (*"The last thing that we
   must show is that this is a covering system."*). Consequently, the Erdős–Straus conjecture
-  (`Nat.ErdosStrausConjecture`) remains open and is **not** proved in `Perhaps.tex` or in this
+  (`PaperLib.Nat.ErdosStrausConjecture`) remains open and is **not** proved in `Perhaps.tex` or in this
   formalization.
 
 ## Source-to-Module Mapping
 
 | Source location (`Perhaps.tex`, `arXiv:2602.11774v1`) | Lean module & key declarations |
 |:--- |:--- |
-| Abstract, $p = 2$, $p \equiv 3 \pmod 4$, $p \nmid x$, $p \mid z$, Type I/II (lines 65, 77–81) | `PaperLib.NumberTheory.ErdosStraus.Basic` (`Nat.IsErdosStrausSolution`, `Nat.ErdosStrausConjecture`, `Nat.erdosStrausConjecture_iff_prime_mod_four_eq_one`, `Nat.existsUnique_isErdosStrausSolution_two`, `Nat.four_div_eq_greedy_of_mod_four_eq_three`) and `Papers.arxiv_2602_11774.SpecialCases` (`Papers.arxiv_2602_11774.prime_solution_structure`) |
+| Abstract, $p = 2$, $p \equiv 3 \pmod 4$, $p \nmid x$, $p \mid z$, Type I/II (lines 65, 77–81) | `PaperLib.NumberTheory.Diophantine.ErdosStraus.Basic` (`PaperLib.Nat.IsErdosStrausSolution`, `PaperLib.Nat.ErdosStrausConjecture`, `PaperLib.Nat.erdosStrausConjecture_iff_prime_mod_four_eq_one`, `PaperLib.Nat.existsUnique_isErdosStrausSolution_two`, `PaperLib.Nat.four_div_eq_greedy_of_mod_four_eq_three`) and `Papers.arxiv_2602_11774.SpecialCases` (`Papers.arxiv_2602_11774.prime_solution_structure`) |
 | Proposition 1 & Type I reduction (lines 83–101) | `Papers.arxiv_2602_11774.TypeOne` (`Papers.arxiv_2602_11774.typeI_four_mul_sub_eq_gcd`, `Papers.arxiv_2602_11774.typeI_thd_mul_gcd_eq`, `Papers.arxiv_2602_11774.proposition_one`, `Papers.arxiv_2602_11774.typeI_fixed_k_iff_two_unit_fractions`) |
 | Lemma 1 & ordering remark (lines 103–107) | `Papers.arxiv_2602_11774.CongruenceFamilies` (`Papers.arxiv_2602_11774.bradfordModulus`, `Papers.arxiv_2602_11774.lemma_one_divisibility`, `Papers.arxiv_2602_11774.lemma_one_rat_eq`, `Papers.arxiv_2602_11774.lemma_one_solution`, `Papers.arxiv_2602_11774.lemma_one_isTypeI`) |
 | Proposition 2 & Type II reduction (lines 109–115) | `Papers.arxiv_2602_11774.TypeTwo` (`Papers.arxiv_2602_11774.ceil_div_four_le_fst`, `Papers.arxiv_2602_11774.proposition_two_counterexample_two`, `Papers.arxiv_2602_11774.proposition_two_counterexample_three`, `Papers.arxiv_2602_11774.proposition_two_counterexample_five`, `Papers.arxiv_2602_11774.proposition_two_no_pos_k_at_five`, `Papers.arxiv_2602_11774.proposition_two_repaired`, `Papers.arxiv_2602_11774.typeII_fixed_k_iff_two_unit_fractions`) |

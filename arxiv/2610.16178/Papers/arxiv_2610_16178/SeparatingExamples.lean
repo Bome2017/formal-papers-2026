@@ -90,24 +90,24 @@ together with concrete witnesses for two intermediate proof steps:
   `Ring.not_isNoetherianRing_mvPolynomial_nat`,
   `Ring.exists_isZNoetherian_and_not_isNoetherianRing`,
   `Ring.exists_isNilStarNoetherian_and_not_isZNoetherian`.
-* `\label{z2}` (`Z-Noetherian_Ring.tex`, lines 81–83): `Ring.zeroDivisors_pi_nat_zmod_two`,
+* Example 2.3 (`Z-Noetherian_Ring.tex`, lines 81–83): `Ring.zeroDivisors_pi_nat_zmod_two`,
   `Ring.nilradical_pi_nat_zmod_two`, `Ring.isNilStarNoetherian_pi_nat_zmod_two`,
   `Ring.finSupportIdealPiNatZModTwo`, `Ring.finSupportIdealPiNatZModTwo_def`,
   `Ring.mem_finSupportIdealPiNatZModTwo_iff`,
   `Ring.coe_finSupportIdealPiNatZModTwo_subset_zeroDivisors`,
   `Ring.not_fg_finSupportIdealPiNatZModTwo`, `Ring.not_isZNoetherian_pi_nat_zmod_two`.
-* Section 2 Proposition proof (`Z-Noetherian_Ring.tex`, lines 90–93):
+* Proposition 2.4 proof (`Z-Noetherian_Ring.tex`, lines 90–93):
   `Ring.quotient_nil_preimage_not_subset_zeroDivisors_witness`.
-* Section 2 Counterexample (`Z-Noetherian_Ring.tex`, lines 110–113): `Ring.squareZeroVarIdeal`,
-  `Ring.squareZeroVarIdeal_def`, `Ring.mem_squareZeroVarIdeal_iff`, `Ring.SquareZeroVarQuot`,
-  `Ring.instNontrivialSquareZeroVarQuot`, `Ring.squareZeroVarMaxIdeal`,
+* Counterexample to Proposition 2.5 (`Z-Noetherian_Ring.tex`, lines 110–113):
+  `Ring.squareZeroVarIdeal`, `Ring.squareZeroVarIdeal_def`, `Ring.mem_squareZeroVarIdeal_iff`,
+  `Ring.SquareZeroVarQuot`, `Ring.instNontrivialSquareZeroVarQuot`, `Ring.squareZeroVarMaxIdeal`,
   `Ring.squareZeroVarMaxIdeal_def`, `Ring.not_fg_squareZeroVarMaxIdeal`,
   `Ring.not_isNoetherianRing_squareZeroVarQuot`,
   `Ring.coe_squareZeroVarMaxIdeal_subset_zeroDivisors`,
   `Ring.annihilator_squareZeroVarMaxIdeal_eq_bot`, `Ring.bot_colon_squareZeroVarMaxIdeal_eq_bot`.
-* `\label{sp}` proof (`Z-Noetherian_Ring.tex`, line 171):
+* Theorem 2.8 proof (`Z-Noetherian_Ring.tex`, line 171):
   `Ring.primary_decomposition_inter_zeroDivisors_eq_self_witness`.
-* Section 2 Example (`Z-Noetherian_Ring.tex`, lines 174–176): `Ring.dualXYIdeal`,
+* Example 2.9 (`Z-Noetherian_Ring.tex`, lines 174–176): `Ring.dualXYIdeal`,
   `Ring.dualXYIdeal_def`, `Ring.DualXYQuot`, `Ring.dualXYX`, `Ring.dualXYX_def`, `Ring.dualXYY`,
   `Ring.dualXYY_def`, `Ring.isNoetherianRing_dualXYQuot`, `Ring.instIsNoetherianRingDualXYQuot`,
   `Ring.isZNoetherian_dualXYQuot`, `Ring.dualXYX_sq`, `Ring.dualXYX_mul_dualXYY`,
@@ -120,19 +120,19 @@ together with concrete witnesses for two intermediate proof steps:
 
 Two intermediate proof-step notes in `arXiv:2610.16178v1` (`Z-Noetherian_Ring.tex`), for results
 whose statements remain valid (`Ring.IsZNoetherian.quotient_of_isNil` in
-`Papers/arxiv-2610.16178/Defs.lean` and `Ideal.exists_primary_decomposition_of_subset_zeroDivisors`
-in `Papers/arxiv-2610.16178/PrimaryDecomposition.lean`):
+`Papers/arxiv_2610_16178/Defs.lean` and `Ideal.exists_primary_decomposition_of_subset_zeroDivisors`
+in `Papers/arxiv_2610_16178/PrimaryDecomposition.lean`):
 
-* **Nil-quotient proposition (`Z-Noetherian_Ring.tex`, lines 90–93)**: for a $Z$-Noetherian ring
-  $R$, a nil ideal $I$, and an ideal $J \subseteq Z(R/I)$, the source argument infers from
-  $b \notin I$ that $b^n \neq 0$ for all $n \in \mathbb{N}$ and concludes that
+* **Proposition 2.4 (nil-quotient proposition, `Z-Noetherian_Ring.tex`, lines 90–93)**: for a
+  $Z$-Noetherian ring $R$, a nil ideal $I$, and an ideal $J \subseteq Z(R/I)$, the source argument
+  infers from $b \notin I$ that $b^n \neq 0$ for all $n \in \mathbb{N}$ and concludes that
   $J' = \varphi^{-1}(J) \subseteq Z(R)$. In $R = (\mathbb{Z}/4\mathbb{Z})[X]$ with nil ideal
   $I = (2 X)$, the constant $b = 2 \notin I$ satisfies $b^2 = 0$, and
   $J = (\bar{X}) \subseteq Z(R/I)$ has preimage $\varphi^{-1}(J) = (X) \nsubseteq Z(R)$
   (`Ring.quotient_nil_preimage_not_subset_zeroDivisors_witness`). Note that the proposition
   statement itself remains valid because any nonzero nil ideal forces $R$ (and hence $R/I$) to be
   Noetherian.
-* **Primary decomposition (`\label{sp}`, `Z-Noetherian_Ring.tex`, line 171)**: for a $Z$-Noetherian
+* **Theorem 2.8 (primary decomposition, `Z-Noetherian_Ring.tex`, line 171)**: for a $Z$-Noetherian
   ring $R$ in which $Z(R)$ is an ideal $Z$, given a non-primary ideal $I \subseteq Z(R)$ written as
   $I = K \cap L$ with proper ideals $I \subsetneq K$ and $I \subsetneq L$, the source argument sets
   $K_1 = K \cap Z(R)$ and writes $I \subsetneq K_1$. In $R = \mathbb{Q}[x, y] / (x^2, x y)$ with
@@ -144,7 +144,7 @@ in `Papers/arxiv-2610.16178/PrimaryDecomposition.lean`):
   when $Z \neq 0$ (and primality of $Z = 0$ otherwise).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.«arxiv_2610_16178»
 
@@ -217,7 +217,7 @@ theorem isNilStarNoetherian_pi_nat_zmod_two : Ring.IsNilStarNoetherian (ℕ → 
 
 /-- The ideal of sequences in $\prod_{i \in \mathbb{N}} \mathbb{Z}/2\mathbb{Z}$ having only
 finitely many nonzero coordinates. -/
-def finSupportIdealPiNatZModTwo : Ideal (ℕ → ZMod 2) where
+@[expose] def finSupportIdealPiNatZModTwo : Ideal (ℕ → ZMod 2) where
   carrier := {a : ℕ → ZMod 2 | {i : ℕ | a i ≠ 0}.Finite}
   add_mem' {a b} ha hb :=
     (ha.union hb).subset fun i hi ↦ by
@@ -301,7 +301,8 @@ section SquareZeroVarQuot
 
 /-- Over a field $k$, the monomial ideal $(X_0^2, X_1^2, \dots)$ in `MvPolynomial ℕ k` generated by
 the squares of all variables. -/
-noncomputable def squareZeroVarIdeal (k : Type*) [Field k] : Ideal (MvPolynomial ℕ k) :=
+@[expose] noncomputable def squareZeroVarIdeal (k : Type*) [Field k] :
+    Ideal (MvPolynomial ℕ k) :=
   Ideal.span (Set.range fun i : ℕ ↦ (MvPolynomial.X i) ^ 2)
 
 /-- Definitional unfolding of `Ring.squareZeroVarIdeal`. -/
@@ -339,7 +340,7 @@ instance instNontrivialSquareZeroVarQuot (k : Type*) [Field k] :
 
 /-- The ideal $(\bar{X}_0, \bar{X}_1, \dots)$ generated by the residue classes of all variables in
 `Ring.SquareZeroVarQuot k`. -/
-noncomputable def squareZeroVarMaxIdeal (k : Type*) [Field k] :
+@[expose] noncomputable def squareZeroVarMaxIdeal (k : Type*) [Field k] :
     Ideal (Ring.SquareZeroVarQuot k) :=
   Ideal.span (Set.range fun i : ℕ ↦
     Ideal.Quotient.mk (Ring.squareZeroVarIdeal k) (MvPolynomial.X i))
@@ -513,7 +514,8 @@ end SquareZeroVarQuot
 section DualXYQuot
 
 /-- Over a field $k$, the ideal $(X_0^2, X_0 X_1)$ in `MvPolynomial (Fin 2) k`. -/
-noncomputable def dualXYIdeal (k : Type*) [Field k] : Ideal (MvPolynomial (Fin 2) k) :=
+@[expose] noncomputable def dualXYIdeal (k : Type*) [Field k] :
+    Ideal (MvPolynomial (Fin 2) k) :=
   Ideal.span {MvPolynomial.X 0 ^ 2, MvPolynomial.X 0 * MvPolynomial.X 1}
 
 /-- Definitional unfolding of `Ring.dualXYIdeal`. -/
@@ -527,7 +529,7 @@ abbrev DualXYQuot (k : Type*) [Field k] :=
   MvPolynomial (Fin 2) k ⧸ Ring.dualXYIdeal k
 
 /-- The residue class $\bar{x}$ of $X_0$ in `Ring.DualXYQuot k`. -/
-noncomputable def dualXYX (k : Type*) [Field k] : Ring.DualXYQuot k :=
+@[expose] noncomputable def dualXYX (k : Type*) [Field k] : Ring.DualXYQuot k :=
   Ideal.Quotient.mk (Ring.dualXYIdeal k) (MvPolynomial.X 0)
 
 /-- Definitional unfolding of `Ring.dualXYX`. -/
@@ -536,7 +538,7 @@ theorem dualXYX_def (k : Type*) [Field k] :
   rfl
 
 /-- The residue class $\bar{y}$ of $X_1$ in `Ring.DualXYQuot k`. -/
-noncomputable def dualXYY (k : Type*) [Field k] : Ring.DualXYQuot k :=
+@[expose] noncomputable def dualXYY (k : Type*) [Field k] : Ring.DualXYQuot k :=
   Ideal.Quotient.mk (Ring.dualXYIdeal k) (MvPolynomial.X 1)
 
 /-- Definitional unfolding of `Ring.dualXYY`. -/

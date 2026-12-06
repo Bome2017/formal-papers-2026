@@ -25,34 +25,37 @@ problems and gradient systems `g x = 0` on a real inner product space `H`.
 
 ## Main declarations
 
-- **Step sizes & parameters**: `auxPoint`, `optStepBB1`, `optStepBB2`, `accelParamT`,
-  `betaParam`, `gammaParam`, `quadModelObj`, `acoc`.
-- **Iterative super-schemes & Algorithm 1**: `ss1Step`, `ss1Iter`, `ss2Step`, `ss2Iter`,
-  `ss3Step`, `ss3Iter`, `ss2ScalarStep`, `ss3ScalarStep`, `ss2ScaledDirStep`,
-  `ss3ScaledDirStep`, `ss1Run`.
+- **Step sizes & parameters**: `StepSizeChoice`, `auxPoint`, `optStepBB1`, `optStepBB2`, `optStep`,
+  `accelParamT`, `betaParam`, `gammaParam`, `quadModelObj`, `acoc`.
+- **Iterative super-schemes & Algorithm 1**: `ss1StepWith`, `ss1IterWith`, `alg1Run`,
+  `ss1Step`, `ss1Iter`, `ss2Step`, `ss2Iter`, `ss3Step`, `ss3Iter`, `ss2ScalarStep`,
+  `ss3ScalarStep`, `ss2ScaledDirStep`, `ss3ScaledDirStep`, `ss1Run`.
 - **Variational & algebraic properties**: `inner_grad_neg_grad_lt_zero`,
   `inner_diff_auxPoint_pos_of_strictMono`, `optStepBB1_pos_of_strictMono`,
   `optStepBB2_pos_of_strictMono`, `optStepBB1_le_optStepBB2`, `optStepBB1_eq_optStepBB2_of_smul`,
   `quadModelObj_eq`, `isExactLineSearchStep_quadModelObj`, `quadModelObj_optStepBB1`,
   `quadModelObj_optStepBB1_lt`, `ss2ScalarStep_eq_ss2ScaledDirStep`,
-  `ss3ScalarStep_eq_ss3ScaledDirStep`, `ss1Run_eq_ss1Iter_of_forall_ge`,
+  `ss3ScalarStep_eq_ss3ScaledDirStep`, `alg1Run_eq_ss1IterWith_of_forall_ge`,
+  `norm_apply_alg1Run_lt_of_exists`, `ss1Run_eq_ss1Iter_of_forall_ge`,
   `norm_apply_ss1Run_lt_of_exists`.
 
 ## Source correspondence
 
 Anchored to `UCONST20260423_last_updated.tex` (`arXiv:2604.21526`):
-- `\eqref{UNCO-6}`–`\eqref{UNCO-8add}`, `\eqref{UNCOTk-20}`: `auxPoint`, `optStepBB1`,
-  `optStepBB2`, `accelParamT`, `ss1Step`, `ss1Iter`, `ss2Step`, `ss2Iter`, `ss3Step`, `ss3Iter`.
-- `\eqref{UNCO-8extra}`–`\eqref{UNCO-P2}`: `inner_diff_auxPoint_pos_of_strictMono`,
+- Eqs. (4)–(11): `StepSizeChoice`, `auxPoint`,
+  `optStepBB1`, `optStepBB2`, `optStep`, `accelParamT`, `ss1StepWith`, `ss1IterWith`, `ss1Step`,
+  `ss1Iter`, `ss2Step`, `ss2Iter`, `ss3Step`, `ss3Iter`.
+- Eqs. (13)–(19): `inner_diff_auxPoint_pos_of_strictMono`,
   `optStepBB1_pos_of_strictMono`, `quadModelObj`, `isExactLineSearchStep_quadModelObj`,
   `quadModelObj_optStepBB1`, `quadModelObj_optStepBB1_lt`.
-- `\eqref{UNCO-32}`–`\eqref{UNCO-46}`: `betaParam`, `gammaParam`, `ss2ScalarStep`,
+- Eqs. (23)–(28): `betaParam`, `gammaParam`, `ss2ScalarStep`,
   `ss3ScalarStep`, `ss2ScaledDirStep`, `ss3ScaledDirStep`, and their exact equivalence.
-- `Algorithm 1` (`\label{alg:UNCO}`, Section 2) and Eq. (31) (`\eqref{UNCOC1223}`, Section 3):
-  `ss1Run` and `acoc`.
+- `Algorithm 1` (Section 2) and Eq. (31) (Section 3):
+  `alg1Run` (parameterized over both Eq. (6) and Eq. (7)), `ss1Run`, and
+  `acoc`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace
 
@@ -62,8 +65,8 @@ section AuxPoint
 
 variable {H : Type*} [AddZeroClass H]
 
-/-- Auxiliary forward evaluation point `w(x) = x + g(x)` (`\eqref{UNCO-8add}`). -/
-def auxPoint (g : H → H) (x : H) : H := x + g x
+/-- Auxiliary forward evaluation point `w(x) = x + g(x)` (Eq. (9)). -/
+@[expose] def auxPoint (g : H → H) (x : H) : H := x + g x
 
 /-- Definitional unfolding of `auxPoint`. -/
 theorem auxPoint_def (g : H → H) (x : H) : auxPoint g x = x + g x := rfl
@@ -79,9 +82,9 @@ section Acoc
 
 variable {H : Type*} [NormedAddCommGroup H]
 
-/-- Approximate computational order of convergence (ACOC) `\eqref{UNCOC1223}`:
+/-- Approximate computational order of convergence (ACOC) Eq. (31):
 `Real.log (‖g xNext‖ / ‖g xCurr‖) / Real.log (‖g xCurr‖ / ‖g xPrev‖)`. -/
-noncomputable def acoc (g : H → H) (xPrev xCurr xNext : H) : ℝ :=
+@[expose] noncomputable def acoc (g : H → H) (xPrev xCurr xNext : H) : ℝ :=
   Real.log (‖g xNext‖ / ‖g xCurr‖) / Real.log (‖g xCurr‖ / ‖g xPrev‖)
 
 /-- Definitional unfolding of `acoc`. -/
@@ -95,9 +98,9 @@ section Definitions
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- First Barzilai–Borwein-type optimal step size `\eqref{UNCO-7}`:
+/-- First Barzilai–Borwein-type optimal step size Eq. (6):
 `⟪g (w(x)) - g x, g x⟫_ℝ / ‖g (w(x)) - g x‖ ^ 2`. -/
-noncomputable def optStepBB1 (g : H → H) (x : H) : ℝ :=
+@[expose] noncomputable def optStepBB1 (g : H → H) (x : H) : ℝ :=
   ⟪g (auxPoint g x) - g x, g x⟫_ℝ / ‖g (auxPoint g x) - g x‖ ^ 2
 
 /-- Definitional unfolding of `optStepBB1`. -/
@@ -109,9 +112,9 @@ theorem optStepBB1_eq_zero_of_eq_zero {g : H → H} {x : H} (hx : g x = 0) :
     optStepBB1 g x = 0 := by
   simp [optStepBB1_def, hx]
 
-/-- Second Barzilai–Borwein-type optimal step size `\eqref{UNCO-7new}`:
+/-- Second Barzilai–Borwein-type optimal step size Eq. (7):
 `‖g x‖ ^ 2 / ⟪g x, g (w(x)) - g x⟫_ℝ`. -/
-noncomputable def optStepBB2 (g : H → H) (x : H) : ℝ :=
+@[expose] noncomputable def optStepBB2 (g : H → H) (x : H) : ℝ :=
   ‖g x‖ ^ 2 / ⟪g x, g (auxPoint g x) - g x⟫_ℝ
 
 /-- Definitional unfolding of `optStepBB2`. -/
@@ -123,9 +126,36 @@ theorem optStepBB2_eq_zero_of_eq_zero {g : H → H} {x : H} (hx : g x = 0) :
     optStepBB2 g x = 0 := by
   simp [optStepBB2_def, hx]
 
-/-- Acceleration scalar parameter `T(g, x, y)` in `\eqref{UNCOTk-20}`:
+/-- Step-size formula choice for `Algorithm 1` (Section 2, lines 322–324):
+`.bb1` selects Eq. (6) (`optStepBB1`), while `.bb2` selects Eq. (7)
+(`optStepBB2`). -/
+inductive StepSizeChoice
+  | bb1
+  | bb2
+  deriving DecidableEq
+
+/-- Parameterized optimal step-size selector for `Algorithm 1` (Section 2):
+returns `optStepBB1 g x` for `.bb1` (Eq. (6)) and `optStepBB2 g x` for `.bb2`
+(Eq. (7)). -/
+@[expose] noncomputable def optStep (choice : StepSizeChoice) (g : H → H) (x : H) : ℝ :=
+  match choice with
+  | .bb1 => optStepBB1 g x
+  | .bb2 => optStepBB2 g x
+
+@[simp]
+theorem optStep_bb1 (g : H → H) (x : H) : optStep .bb1 g x = optStepBB1 g x := rfl
+
+@[simp]
+theorem optStep_bb2 (g : H → H) (x : H) : optStep .bb2 g x = optStepBB2 g x := rfl
+
+@[simp]
+theorem optStep_eq_zero_of_eq_zero (choice : StepSizeChoice) {g : H → H} {x : H}
+    (hx : g x = 0) : optStep choice g x = 0 := by
+  cases choice <;> simp [hx]
+
+/-- Acceleration scalar parameter `T(g, x, y)` in Eq. (10):
 `1 + ⟪g x, g y⟫_ℝ / ‖g x‖ ^ 2 + ⟪g (w(x)), g y⟫_ℝ / ‖g (w(x))‖ ^ 2`. -/
-noncomputable def accelParamT (g : H → H) (x y : H) : ℝ :=
+@[expose] noncomputable def accelParamT (g : H → H) (x y : H) : ℝ :=
   1 + ⟪g x, g y⟫_ℝ / ‖g x‖ ^ 2 + ⟪g (auxPoint g x), g y⟫_ℝ / ‖g (auxPoint g x)‖ ^ 2
 
 /-- Definitional unfolding of `accelParamT`. -/
@@ -133,21 +163,53 @@ theorem accelParamT_def (g : H → H) (x y : H) :
     accelParamT g x y =
       1 + ⟪g x, g y⟫_ℝ / ‖g x‖ ^ 2 + ⟪g (auxPoint g x), g y⟫_ℝ / ‖g (auxPoint g x)‖ ^ 2 := rfl
 
-/-- One-step super-scheme `SS1` update `\eqref{UNCO-6}`: `x - optStepBB1 g x • g x`. -/
-noncomputable def ss1Step (g : H → H) (x : H) : H :=
-  Optimization.steepestDescentStep x (g x) (optStepBB1 g x)
+/-- One-step `SS1` update parameterized by `choice : StepSizeChoice` (Eq. (11) with
+Eq. (6) or Eq. (7)). -/
+@[expose] noncomputable def ss1StepWith (choice : StepSizeChoice) (g : H → H) (x : H) : H :=
+  Optimization.steepestDescentStep x (g x) (optStep choice g x)
+
+/-- Definitional unfolding of `ss1StepWith`. -/
+theorem ss1StepWith_def (choice : StepSizeChoice) (g : H → H) (x : H) :
+    ss1StepWith choice g x = Optimization.steepestDescentStep x (g x) (optStep choice g x) := rfl
+
+@[simp]
+theorem ss1StepWith_eq_self_of_eq_zero (choice : StepSizeChoice) {g : H → H} {x : H}
+    (hx : g x = 0) : ss1StepWith choice g x = x := by
+  simp [ss1StepWith_def, hx]
+
+/-- Sequence `{x_k}` generated by `SS1` (Eq. (11)) with step-size formula `choice` from
+initial point `x₀`. -/
+@[expose] noncomputable def ss1IterWith (choice : StepSizeChoice) (g : H → H) (x₀ : H) : ℕ → H
+  | 0 => x₀
+  | k + 1 => ss1StepWith choice g (ss1IterWith choice g x₀ k)
+
+@[simp]
+theorem ss1IterWith_zero (choice : StepSizeChoice) (g : H → H) (x₀ : H) :
+    ss1IterWith choice g x₀ 0 = x₀ := rfl
+
+@[simp]
+theorem ss1IterWith_succ (choice : StepSizeChoice) (g : H → H) (x₀ : H) (k : ℕ) :
+    ss1IterWith choice g x₀ (k + 1) = ss1StepWith choice g (ss1IterWith choice g x₀ k) := rfl
+
+/-- One-step super-scheme `SS1` update Eq. (11) with Eq. (6):
+`x - optStepBB1 g x • g x`. -/
+@[expose] noncomputable def ss1Step (g : H → H) (x : H) : H :=
+  ss1StepWith .bb1 g x
 
 /-- Definitional unfolding of `ss1Step`. -/
 theorem ss1Step_def (g : H → H) (x : H) :
     ss1Step g x = Optimization.steepestDescentStep x (g x) (optStepBB1 g x) := rfl
 
 @[simp]
+theorem ss1StepWith_bb1 (g : H → H) (x : H) : ss1StepWith .bb1 g x = ss1Step g x := rfl
+
+@[simp]
 theorem ss1Step_eq_self_of_eq_zero {g : H → H} {x : H} (hx : g x = 0) :
     ss1Step g x = x := by
   simp [ss1Step_def, hx]
 
-/-- Sequence `{x_k}` generated by `SS1` (`\eqref{UNCO-6}`) from initial point `x₀`. -/
-noncomputable def ss1Iter (g : H → H) (x₀ : H) : ℕ → H
+/-- Sequence `{x_k}` generated by `SS1` (Eq. (11)) from initial point `x₀`. -/
+@[expose] noncomputable def ss1Iter (g : H → H) (x₀ : H) : ℕ → H
   | 0 => x₀
   | k + 1 => ss1Step g (ss1Iter g x₀ k)
 
@@ -158,9 +220,15 @@ theorem ss1Iter_zero (g : H → H) (x₀ : H) : ss1Iter g x₀ 0 = x₀ := rfl
 theorem ss1Iter_succ (g : H → H) (x₀ : H) (k : ℕ) :
     ss1Iter g x₀ (k + 1) = ss1Step g (ss1Iter g x₀ k) := rfl
 
-/-- Two-step super-scheme `SS2` update `\eqref{UNCO-20}`:
+theorem ss1IterWith_bb1 (g : H → H) (x₀ : H) (k : ℕ) :
+    ss1IterWith .bb1 g x₀ k = ss1Iter g x₀ k := by
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [ss1IterWith_succ, ss1Iter_succ, ih, ss1StepWith_bb1]
+
+/-- Two-step super-scheme `SS2` update Eq. (4):
 `y = ss1Step g x`, `x_{next} = y - (optStepBB1 g x * accelParamT g x y) • g y`. -/
-noncomputable def ss2Step (g : H → H) (x : H) : H :=
+@[expose] noncomputable def ss2Step (g : H → H) (x : H) : H :=
   let y := ss1Step g x
   Optimization.steepestDescentStep y (g y) (optStepBB1 g x * accelParamT g x y)
 
@@ -175,8 +243,8 @@ theorem ss2Step_eq_self_of_eq_zero {g : H → H} {x : H} (hx : g x = 0) :
     ss2Step g x = x := by
   simp [ss2Step_def, hx]
 
-/-- Sequence `{x_k}` generated by `SS2` (`\eqref{UNCO-20}`) from initial point `x₀`. -/
-noncomputable def ss2Iter (g : H → H) (x₀ : H) : ℕ → H
+/-- Sequence `{x_k}` generated by `SS2` (Eq. (4)) from initial point `x₀`. -/
+@[expose] noncomputable def ss2Iter (g : H → H) (x₀ : H) : ℕ → H
   | 0 => x₀
   | k + 1 => ss2Step g (ss2Iter g x₀ k)
 
@@ -187,10 +255,10 @@ theorem ss2Iter_zero (g : H → H) (x₀ : H) : ss2Iter g x₀ 0 = x₀ := rfl
 theorem ss2Iter_succ (g : H → H) (x₀ : H) (k : ℕ) :
     ss2Iter g x₀ (k + 1) = ss2Step g (ss2Iter g x₀ k) := rfl
 
-/-- Three-step super-scheme `SS3` update `\eqref{UNCO-30}`:
+/-- Three-step super-scheme `SS3` update Eq. (5):
 `y = ss1Step g x`, `z = ss2Step g x`,
 `x_{next} = z - (optStepBB1 g x * accelParamT g x y) • g z`. -/
-noncomputable def ss3Step (g : H → H) (x : H) : H :=
+@[expose] noncomputable def ss3Step (g : H → H) (x : H) : H :=
   let y := ss1Step g x
   let z := ss2Step g x
   Optimization.steepestDescentStep z (g z) (optStepBB1 g x * accelParamT g x y)
@@ -206,8 +274,8 @@ theorem ss3Step_eq_self_of_eq_zero {g : H → H} {x : H} (hx : g x = 0) :
     ss3Step g x = x := by
   simp [ss3Step_def, hx]
 
-/-- Sequence `{x_k}` generated by `SS3` (`\eqref{UNCO-30}`) from initial point `x₀`. -/
-noncomputable def ss3Iter (g : H → H) (x₀ : H) : ℕ → H
+/-- Sequence `{x_k}` generated by `SS3` (Eq. (5)) from initial point `x₀`. -/
+@[expose] noncomputable def ss3Iter (g : H → H) (x₀ : H) : ℕ → H
   | 0 => x₀
   | k + 1 => ss3Step g (ss3Iter g x₀ k)
 
@@ -218,8 +286,8 @@ theorem ss3Iter_zero (g : H → H) (x₀ : H) : ss3Iter g x₀ 0 = x₀ := rfl
 theorem ss3Iter_succ (g : H → H) (x₀ : H) (k : ℕ) :
     ss3Iter g x₀ (k + 1) = ss3Step g (ss3Iter g x₀ k) := rfl
 
-/-- Scalar parameter `β_k` in `\eqref{UNCO-36}`. -/
-noncomputable def betaParam (g : H → H) (x y : H) : ℝ :=
+/-- Scalar parameter `β_k` in Eq. (25). -/
+@[expose] noncomputable def betaParam (g : H → H) (x y : H) : ℝ :=
   ‖g y‖ ^ 2 *
     (1 / ⟪g y, g x⟫_ℝ + 1 / ‖g x‖ ^ 2 + 1 / ⟪g x, g (auxPoint g x)⟫_ℝ)
 
@@ -229,17 +297,17 @@ theorem betaParam_def (g : H → H) (x y : H) :
       ‖g y‖ ^ 2 *
         (1 / ⟪g y, g x⟫_ℝ + 1 / ‖g x‖ ^ 2 + 1 / ⟪g x, g (auxPoint g x)⟫_ℝ) := rfl
 
-/-- Scalar parameter `γ_k` in `\eqref{UNCO-38}`. -/
-noncomputable def gammaParam (g : H → H) (y z : H) : ℝ :=
+/-- Scalar parameter `γ_k` in Eq. (26). -/
+@[expose] noncomputable def gammaParam (g : H → H) (y z : H) : ℝ :=
   ‖g z‖ ^ 2 / ⟪g z, g y⟫_ℝ
 
 /-- Definitional unfolding of `gammaParam`. -/
 theorem gammaParam_def (g : H → H) (y z : H) :
     gammaParam g y z = ‖g z‖ ^ 2 / ⟪g z, g y⟫_ℝ := rfl
 
-/-- Two-step scalar-coefficient update `\eqref{UNCO-32}` with `d = -g x` and
+/-- Two-step scalar-coefficient update Eq. (23) with `d = -g x` and
 `α = optStepBB1 g x`. -/
-noncomputable def ss2ScalarStep (g : H → H) (x : H) : H :=
+@[expose] noncomputable def ss2ScalarStep (g : H → H) (x : H) : H :=
   let α := optStepBB1 g x
   let d := -g x
   let y := x + α • d
@@ -250,9 +318,9 @@ theorem ss2ScalarStep_def (g : H → H) (x : H) :
     ss2ScalarStep g x =
       x + (optStepBB1 g x * (1 + betaParam g x (x + optStepBB1 g x • (-g x)))) • (-g x) := rfl
 
-/-- Three-step scalar-coefficient update `\eqref{UNCO-34}` with `d = -g x` and
+/-- Three-step scalar-coefficient update Eq. (24) with `d = -g x` and
 `α = optStepBB1 g x`. -/
-noncomputable def ss3ScalarStep (g : H → H) (x : H) : H :=
+@[expose] noncomputable def ss3ScalarStep (g : H → H) (x : H) : H :=
   let α := optStepBB1 g x
   let d := -g x
   let y := x + α • d
@@ -268,9 +336,9 @@ theorem ss3ScalarStep_def (g : H → H) (x : H) :
       let z := x + (α * (1 + betaParam g x y)) • d
       x + (α * (1 + betaParam g x y + gammaParam g y z * betaParam g x y)) • d := rfl
 
-/-- Rescaled-direction two-step scalar update `\eqref{UNCO-44}` with
+/-- Rescaled-direction two-step scalar update Eq. (27) with
 `d = -(optStepBB1 g x • g x)`. -/
-noncomputable def ss2ScaledDirStep (g : H → H) (x : H) : H :=
+@[expose] noncomputable def ss2ScaledDirStep (g : H → H) (x : H) : H :=
   let d := -(optStepBB1 g x • g x)
   let y := x + d
   x + (1 + betaParam g x y) • d
@@ -280,9 +348,9 @@ theorem ss2ScaledDirStep_def (g : H → H) (x : H) :
     ss2ScaledDirStep g x =
       x + (1 + betaParam g x (x + (-(optStepBB1 g x • g x)))) • (-(optStepBB1 g x • g x)) := rfl
 
-/-- Rescaled-direction three-step scalar update `\eqref{UNCO-46}` with
+/-- Rescaled-direction three-step scalar update Eq. (28) with
 `d = -(optStepBB1 g x • g x)`. -/
-noncomputable def ss3ScaledDirStep (g : H → H) (x : H) : H :=
+@[expose] noncomputable def ss3ScaledDirStep (g : H → H) (x : H) : H :=
   let d := -(optStepBB1 g x • g x)
   let y := x + d
   let z := x + (1 + betaParam g x y) • d
@@ -296,26 +364,45 @@ theorem ss3ScaledDirStep_def (g : H → H) (x : H) :
       let z := x + (1 + betaParam g x y) • d
       x + (1 + betaParam g x y + betaParam g x y * gammaParam g y z) • d := rfl
 
-/-- One-dimensional quadratic residual model `\eqref{UNCO-12}`:
+/-- One-dimensional quadratic residual model Eq. (14):
 `α ↦ ‖g x - α • (g (w(x)) - g x)‖ ^ 2`. -/
-def quadModelObj (g : H → H) (x : H) (α : ℝ) : ℝ :=
+@[expose] def quadModelObj (g : H → H) (x : H) (α : ℝ) : ℝ :=
   ‖g x - α • (g (auxPoint g x) - g x)‖ ^ 2
 
 /-- Definitional unfolding of `quadModelObj`. -/
 theorem quadModelObj_def (g : H → H) (x : H) (α : ℝ) :
     quadModelObj g x α = ‖g x - α • (g (auxPoint g x) - g x)‖ ^ 2 := rfl
 
-/-- Bounded-iteration execution of `Algorithm 1` (`Proposed SS1`, `\label{alg:UNCO}`):
-iterates `ss1Step g` up to `maxIter` steps, terminating early once `‖g x‖ < eps`. -/
-noncomputable def ss1Run (g : H → H) (eps : ℝ) : ℕ → H → H
+/-- Bounded-iteration execution of `Algorithm 1` (`Proposed SS1`),
+parameterized over `choice : StepSizeChoice` selecting either Eq. (6) (`.bb1`) or
+Eq. (7) (`.bb2`): iterates `ss1StepWith choice g` up to `maxIter` steps, terminating
+early once `‖g x‖ < eps`. -/
+@[expose] noncomputable def alg1Run (choice : StepSizeChoice) (g : H → H) (eps : ℝ) : ℕ → H → H
   | 0, x => x
-  | k + 1, x => if ‖g x‖ < eps then x else ss1Run g eps k (ss1Step g x)
+  | k + 1, x => if ‖g x‖ < eps then x else alg1Run choice g eps k (ss1StepWith choice g x)
+
+@[simp]
+theorem alg1Run_zero (choice : StepSizeChoice) (g : H → H) (eps : ℝ) (x : H) :
+    alg1Run choice g eps 0 x = x := rfl
+
+theorem alg1Run_succ (choice : StepSizeChoice) (g : H → H) (eps : ℝ) (k : ℕ) (x : H) :
+    alg1Run choice g eps (k + 1) x =
+      if ‖g x‖ < eps then x else alg1Run choice g eps k (ss1StepWith choice g x) := rfl
+
+/-- Bounded-iteration execution of `Algorithm 1` (`Proposed SS1`) specialized
+to `choice = .bb1` (`optStepBB1`, Eq. (6)). See `alg1Run` for the general
+`StepSizeChoice`-parameterized algorithm covering both Eq. (6) and Eq. (7). -/
+@[expose] noncomputable def ss1Run (g : H → H) (eps : ℝ) : ℕ → H → H :=
+  alg1Run .bb1 g eps
 
 @[simp]
 theorem ss1Run_zero (g : H → H) (eps : ℝ) (x : H) : ss1Run g eps 0 x = x := rfl
 
 theorem ss1Run_succ (g : H → H) (eps : ℝ) (k : ℕ) (x : H) :
     ss1Run g eps (k + 1) x = if ‖g x‖ < eps then x else ss1Run g eps k (ss1Step g x) := rfl
+
+theorem alg1Run_bb1 (g : H → H) (eps : ℝ) (k : ℕ) (x : H) :
+    alg1Run .bb1 g eps k x = ss1Run g eps k x := rfl
 
 end Definitions
 
@@ -324,13 +411,13 @@ section Properties
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- The negative gradient `d = -g x` satisfies the strict descent condition
-`⟪g x, -g x⟫_ℝ < 0` (`\eqref{UNCO-8}`) whenever `g x ≠ 0`. -/
+`⟪g x, -g x⟫_ℝ < 0` (Eq. (12)) whenever `g x ≠ 0`. -/
 theorem inner_grad_neg_grad_lt_zero {g : H → H} {x : H} (hx : g x ≠ 0) :
     ⟪g x, -g x⟫_ℝ < 0 := by
   rw [inner_neg_right, real_inner_self_eq_norm_sq]
   exact neg_lt_zero.mpr (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hx))
 
-/-- Strict monotonicity positivity `\eqref{UNCO-8extra}`: if `g` is strictly monotone on `H` and
+/-- Strict monotonicity positivity Eq. (13): if `g` is strictly monotone on `H` and
 `g x ≠ 0`, then `0 < ⟪g (auxPoint g x) - g x, g x⟫_ℝ`. -/
 theorem inner_diff_auxPoint_pos_of_strictMono {g : H → H}
     (hmono : ∀ u v : H, u ≠ v → 0 < ⟪g u - g v, u - v⟫_ℝ) {x : H} (hx : g x ≠ 0) :
@@ -342,7 +429,7 @@ theorem inner_diff_auxPoint_pos_of_strictMono {g : H → H}
     rw [auxPoint_def, add_sub_cancel_left]
   simpa only [hdiff] using hmono (auxPoint g x) x hne
 
-/-- For strictly monotone `g`, the first optimal step size `\eqref{UNCO-7}` is strictly positive
+/-- For strictly monotone `g`, the first optimal step size Eq. (6) is strictly positive
 whenever `g x ≠ 0`. -/
 theorem optStepBB1_pos_of_strictMono {g : H → H}
     (hmono : ∀ u v : H, u ≠ v → 0 < ⟪g u - g v, u - v⟫_ℝ) {x : H} (hx : g x ≠ 0) :
@@ -356,7 +443,7 @@ theorem optStepBB1_pos_of_strictMono {g : H → H}
   rw [optStepBB1_def]
   exact div_pos hnum (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hv))
 
-/-- For strictly monotone `g`, the second optimal step size `\eqref{UNCO-7new}` is strictly positive
+/-- For strictly monotone `g`, the second optimal step size Eq. (7) is strictly positive
 whenever `g x ≠ 0`. -/
 theorem optStepBB2_pos_of_strictMono {g : H → H}
     (hmono : ∀ u v : H, u ≠ v → 0 < ⟪g u - g v, u - v⟫_ℝ) {x : H} (hx : g x ≠ 0) :
@@ -367,8 +454,8 @@ theorem optStepBB2_pos_of_strictMono {g : H → H}
   rw [optStepBB2_def]
   exact div_pos (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hx)) hden
 
-/-- Cauchy–Schwarz ordering between the two optimal step sizes `\eqref{UNCO-7}` and
-`\eqref{UNCO-7new}`: whenever `0 < ⟪g (auxPoint g x) - g x, g x⟫_ℝ`,
+/-- Cauchy–Schwarz ordering between the two optimal step sizes Eq. (6) and
+Eq. (7): whenever `0 < ⟪g (auxPoint g x) - g x, g x⟫_ℝ`,
 `optStepBB1 g x ≤ optStepBB2 g x`. -/
 theorem optStepBB1_le_optStepBB2 {g : H → H} {x : H}
     (hpos : 0 < ⟪g (auxPoint g x) - g x, g x⟫_ℝ) :
@@ -391,7 +478,7 @@ theorem optStepBB1_le_optStepBB2 {g : H → H} {x : H}
     _ = ‖g x‖ ^ 2 * ‖v‖ ^ 2 := by ring
 
 /-- When `g (auxPoint g x) - g x = c • g x` with `c ≠ 0` and `g x ≠ 0` (for example in one
-dimension or for isotropic maps), `\eqref{UNCO-7}` and `\eqref{UNCO-7new}` are identical and
+dimension or for isotropic maps), Eq. (6) and Eq. (7) are identical and
 equal `c⁻¹`. -/
 theorem optStepBB1_eq_optStepBB2_of_smul {g : H → H} {x : H} {c : ℝ}
     (hc : c ≠ 0) (hx : g x ≠ 0) (hsmul : g (auxPoint g x) - g x = c • g x) :
@@ -406,7 +493,7 @@ theorem optStepBB1_eq_optStepBB2_of_smul {g : H → H} {x : H} {c : ℝ}
     field_simp [hc, hnorm]
   exact ⟨h1, h2⟩
 
-/-- Quadratic expansion `\eqref{UNCO-P1}` of `quadModelObj g x α`. -/
+/-- Quadratic expansion Eq. (17) of `quadModelObj g x α`. -/
 theorem quadModelObj_eq (g : H → H) (x : H) (α : ℝ) :
     quadModelObj g x α =
       ‖g x‖ ^ 2 - 2 * α * ⟪g x, g (auxPoint g x) - g x⟫_ℝ +
@@ -416,7 +503,7 @@ theorem quadModelObj_eq (g : H → H) (x : H) (α : ℝ) :
   ring
 
 /-- `optStepBB1 g x` is a global minimizer (`Optimization.IsExactLineSearchStep`) of the
-1D quadratic residual objective `quadModelObj g x` (`\eqref{UNCO-12}` / `\eqref{UNCO-15}`)
+1D quadratic residual objective `quadModelObj g x` (Eq. (14) / Eq. (18))
 whenever `g (auxPoint g x) - g x ≠ 0`. -/
 theorem isExactLineSearchStep_quadModelObj {g : H → H} {x : H}
     (hv : g (auxPoint g x) - g x ≠ 0) :
@@ -440,7 +527,7 @@ theorem isExactLineSearchStep_quadModelObj {g : H → H} {x : H}
   change quadModelObj g x (optStepBB1 g x) ≤ quadModelObj g x α
   linarith
 
-/-- Exact optimal value `\eqref{UNCO-P2}` of `quadModelObj g x` at `α = optStepBB1 g x`. -/
+/-- Exact optimal value Eq. (19) of `quadModelObj g x` at `α = optStepBB1 g x`. -/
 theorem quadModelObj_optStepBB1 {g : H → H} {x : H} (hv : g (auxPoint g x) - g x ≠ 0) :
     quadModelObj g x (optStepBB1 g x) =
       ‖g x‖ ^ 2 - ⟪g (auxPoint g x) - g x, g x⟫_ℝ ^ 2 / ‖g (auxPoint g x) - g x‖ ^ 2 := by
@@ -469,16 +556,16 @@ theorem quadModelObj_optStepBB1_lt {g : H → H} {x : H}
     div_pos (sq_pos_of_ne_zero hinner) (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hv))
   linarith
 
-/-- Exact equivalence between the two-step scalar-coefficient formula `\eqref{UNCO-32}` and
-its rescaled-direction form `\eqref{UNCO-44}`. -/
+/-- Exact equivalence between the two-step scalar-coefficient formula Eq. (23) and
+its rescaled-direction form Eq. (27). -/
 theorem ss2ScalarStep_eq_ss2ScaledDirStep (g : H → H) (x : H) :
     ss2ScalarStep g x = ss2ScaledDirStep g x := by
   rw [ss2ScalarStep_def, ss2ScaledDirStep_def]
   have hvec : optStepBB1 g x • (-g x) = -(optStepBB1 g x • g x) := smul_neg _ _
   rw [mul_comm (optStepBB1 g x), mul_smul, hvec]
 
-/-- Exact equivalence between the three-step scalar-coefficient formula `\eqref{UNCO-34}` and
-its rescaled-direction form `\eqref{UNCO-46}`. -/
+/-- Exact equivalence between the three-step scalar-coefficient formula Eq. (24) and
+its rescaled-direction form Eq. (28). -/
 theorem ss3ScalarStep_eq_ss3ScaledDirStep (g : H → H) (x : H) :
     ss3ScalarStep g x = ss3ScaledDirStep g x := by
   rw [ss3ScalarStep_def, ss3ScaledDirStep_def]
@@ -494,34 +581,50 @@ theorem ss3ScalarStep_eq_ss3ScaledDirStep (g : H → H) (x : H) :
   rw [hz, mul_comm (optStepBB1 g x), mul_smul, hvec,
     mul_comm (gammaParam _ _ _) (betaParam _ _ _)]
 
-/-- Before `‖g (ss1Iter g x₀ j)‖ < eps` is reached for `j < k`, `ss1Run g eps k x₀` coincides
-with the `k`-th iterate `ss1Iter g x₀ k` (`\label{alg:UNCO}`). -/
-theorem ss1Run_eq_ss1Iter_of_forall_ge (g : H → H) (eps : ℝ) (x₀ : H) :
-    ∀ k : ℕ, (∀ j < k, eps ≤ ‖g (ss1Iter g x₀ j)‖) → ss1Run g eps k x₀ = ss1Iter g x₀ k
+/-- Before `‖g (ss1IterWith choice g x₀ j)‖ < eps` is reached for `j < k`,
+`alg1Run choice g eps k x₀` coincides with the `k`-th iterate `ss1IterWith choice g x₀ k`
+(`Algorithm 1`). -/
+theorem alg1Run_eq_ss1IterWith_of_forall_ge (choice : StepSizeChoice) (g : H → H) (eps : ℝ)
+    (x₀ : H) :
+    ∀ k : ℕ, (∀ j < k, eps ≤ ‖g (ss1IterWith choice g x₀ j)‖) →
+      alg1Run choice g eps k x₀ = ss1IterWith choice g x₀ k
   | 0, _ => rfl
   | k + 1, hge => by
     have h0 : ¬‖g x₀‖ < eps := not_lt.mpr (hge 0 (Nat.zero_lt_succ k))
-    rw [ss1Run_succ]
+    rw [alg1Run_succ]
     split_ifs
-    have hshift : ∀ j, ss1Iter g (ss1Step g x₀) j = ss1Iter g x₀ (j + 1) := by
+    have hshift : ∀ j,
+        ss1IterWith choice g (ss1StepWith choice g x₀) j =
+          ss1IterWith choice g x₀ (j + 1) := by
       intro j
       induction j with
       | zero => rfl
-      | succ j ih => rw [ss1Iter_succ, ih, ← ss1Iter_succ]
-    rw [ss1Run_eq_ss1Iter_of_forall_ge g eps (ss1Step g x₀) k
+      | succ j ih => rw [ss1IterWith_succ, ih, ← ss1IterWith_succ]
+    rw [alg1Run_eq_ss1IterWith_of_forall_ge choice g eps (ss1StepWith choice g x₀) k
       (fun j hj ↦ by simpa only [hshift j] using hge (j + 1) (Nat.succ_lt_succ hj)), hshift k]
 
-/-- If `0 < eps` and some iterate `j ≤ k` of `ss1Iter g x₀` satisfies `‖g (ss1Iter g x₀ j)‖ < eps`,
-then `ss1Run g eps k x₀` terminates at a point `x_out` with `‖g x_out‖ < eps`
-(`\label{alg:UNCO}`). -/
-theorem norm_apply_ss1Run_lt_of_exists (g : H → H) {eps : ℝ} (x₀ : H) :
-    ∀ k : ℕ, (∃ j ≤ k, ‖g (ss1Iter g x₀ j)‖ < eps) → ‖g (ss1Run g eps k x₀)‖ < eps
+/-- Before `‖g (ss1Iter g x₀ j)‖ < eps` is reached for `j < k`, `ss1Run g eps k x₀` coincides
+with the `k`-th iterate `ss1Iter g x₀ k` (`Algorithm 1`). -/
+theorem ss1Run_eq_ss1Iter_of_forall_ge (g : H → H) (eps : ℝ) (x₀ : H) :
+    ∀ k : ℕ, (∀ j < k, eps ≤ ‖g (ss1Iter g x₀ j)‖) → ss1Run g eps k x₀ = ss1Iter g x₀ k :=
+  fun k hge ↦ by
+    simpa only [alg1Run_bb1, ss1IterWith_bb1] using
+      alg1Run_eq_ss1IterWith_of_forall_ge .bb1 g eps x₀ k
+        (fun j hj ↦ by simpa only [ss1IterWith_bb1] using hge j hj)
+
+/-- If some iterate `j ≤ k` of `ss1IterWith choice g x₀` satisfies
+`‖g (ss1IterWith choice g x₀ j)‖ < eps`, then `alg1Run choice g eps k x₀` terminates at a point
+`x_out` with `‖g x_out‖ < eps` (`Algorithm 1`). -/
+theorem norm_apply_alg1Run_lt_of_exists (choice : StepSizeChoice) (g : H → H) {eps : ℝ}
+    (x₀ : H) :
+    ∀ k : ℕ, (∃ j ≤ k, ‖g (ss1IterWith choice g x₀ j)‖ < eps) →
+      ‖g (alg1Run choice g eps k x₀)‖ < eps
   | 0, ⟨j, hj0, hlt⟩ => by
     have hj : j = 0 := Nat.eq_zero_of_le_zero hj0
     subst hj
-    simpa [ss1Run_zero] using hlt
+    simpa [alg1Run_zero] using hlt
   | k + 1, ⟨j, hjk, hlt⟩ => by
-    rw [ss1Run_succ]
+    rw [alg1Run_succ]
     split_ifs with h0
     · exact h0
     · have hj_ne : j ≠ 0 := by
@@ -529,13 +632,25 @@ theorem norm_apply_ss1Run_lt_of_exists (g : H → H) {eps : ℝ} (x₀ : H) :
         subst hj0
         exact h0 hlt
       obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj_ne
-      have hshift : ∀ i, ss1Iter g (ss1Step g x₀) i = ss1Iter g x₀ (i + 1) := by
+      have hshift : ∀ i,
+          ss1IterWith choice g (ss1StepWith choice g x₀) i =
+            ss1IterWith choice g x₀ (i + 1) := by
         intro i
         induction i with
         | zero => rfl
-        | succ i ih => rw [ss1Iter_succ, ih, ← ss1Iter_succ]
-      exact norm_apply_ss1Run_lt_of_exists g (ss1Step g x₀) k
+        | succ i ih => rw [ss1IterWith_succ, ih, ← ss1IterWith_succ]
+      exact norm_apply_alg1Run_lt_of_exists choice g (ss1StepWith choice g x₀) k
         ⟨m, Nat.le_of_succ_le_succ hjk, by simpa only [hshift m] using hlt⟩
+
+/-- If `0 < eps` and some iterate `j ≤ k` of `ss1Iter g x₀` satisfies `‖g (ss1Iter g x₀ j)‖ < eps`,
+then `ss1Run g eps k x₀` terminates at a point `x_out` with `‖g x_out‖ < eps`
+(`Algorithm 1`). -/
+theorem norm_apply_ss1Run_lt_of_exists (g : H → H) {eps : ℝ} (x₀ : H) :
+    ∀ k : ℕ, (∃ j ≤ k, ‖g (ss1Iter g x₀ j)‖ < eps) → ‖g (ss1Run g eps k x₀)‖ < eps :=
+  fun k hex ↦ by
+    simpa only [alg1Run_bb1, ss1IterWith_bb1] using
+      norm_apply_alg1Run_lt_of_exists .bb1 g x₀ k
+        (by simpa only [ss1IterWith_bb1] using hex)
 
 end Properties
 

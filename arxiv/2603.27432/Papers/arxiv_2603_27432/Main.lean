@@ -18,6 +18,7 @@ public import TauCeti.Analysis.Matrix.Normed
 
 import Mathlib.Analysis.InnerProductSpace.Orthonormal
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.MeasureTheory.Constructions.Pi
 
 /-!
 # Main Entrypoint, Symmetry-Type Matching, and Concrete Non-Vacuity Witnesses
@@ -48,7 +49,7 @@ public section
 namespace Papers.arxiv_2603_27432
 
 open ProbabilityTheory PaperLib.ProbabilityTheory
-open scoped BigOperators Manifold Matrix Matrix.Norms.Operator
+open scoped BigOperators ENNReal Manifold Matrix Matrix.Norms.Operator
 
 attribute [local instance] Matrix.linftyOpTopologicalSpace
 
@@ -377,6 +378,64 @@ theorem isNonDegenerateOnSpan_spanProjectionMatrix {d : ℕ} (ℳ : Set (Fin d �
     have hv_lp : eLp.symm v = 0 := congrArg Subtype.val hw0
     exact (LinearEquiv.map_eq_zero_iff eLp.symm).mp hv_lp
 
+/-- Definitional expansion of `spanProjectionMatrix`. -/
+lemma spanProjectionMatrix_def {d : ℕ} (ℳ : Set (Fin d → ℝ)) :
+    spanProjectionMatrix ℳ =
+      Matrix.of fun i j ↦
+        ∑ k : Fin (Module.finrank ℝ (Submodule.map
+            ((WithLp.linearEquiv 2 ℝ (Fin d → ℝ)).symm :
+              (Fin d → ℝ) →ₗ[ℝ] EuclideanSpace ℝ (Fin d))
+            (Submodule.span ℝ ℳ))),
+          (WithLp.linearEquiv 2 ℝ (Fin d → ℝ))
+            ((stdOrthonormalBasis ℝ (Submodule.map
+              ((WithLp.linearEquiv 2 ℝ (Fin d → ℝ)).symm :
+                (Fin d → ℝ) →ₗ[ℝ] EuclideanSpace ℝ (Fin d))
+              (Submodule.span ℝ ℳ)) k).1) i *
+          (WithLp.linearEquiv 2 ℝ (Fin d → ℝ))
+            ((stdOrthonormalBasis ℝ (Submodule.map
+              ((WithLp.linearEquiv 2 ℝ (Fin d → ℝ)).symm :
+                (Fin d → ℝ) →ₗ[ℝ] EuclideanSpace ℝ (Fin d))
+              (Submodule.span ℝ ℳ)) k).1) j := by
+  unfold spanProjectionMatrix spanSubmoduleLp spanOrthonormalVec
+  rfl
+
+/-- `spanProjectionMatrix ℳ` is symmetric. -/
+theorem spanProjectionMatrix_isSymm {d : ℕ} (ℳ : Set (Fin d → ℝ)) :
+    (spanProjectionMatrix ℳ).IsSymm :=
+  (isNonDegenerateOnSpan_iff.mp (isNonDegenerateOnSpan_spanProjectionMatrix ℳ)).1
+
+/-- `spanProjectionMatrix ℳ` fixes every vector in `Submodule.span ℝ ℳ`. -/
+theorem spanProjectionMatrix_mulVec_of_mem_span {d : ℕ} {ℳ : Set (Fin d → ℝ)} {v : Fin d → ℝ}
+    (hv : v ∈ Submodule.span ℝ ℳ) :
+    (spanProjectionMatrix ℳ).mulVec v = v := by
+  let eLp := WithLp.linearEquiv 2 ℝ (Fin d → ℝ)
+  let b := stdOrthonormalBasis ℝ (spanSubmoduleLp ℳ)
+  let w : spanSubmoduleLp ℳ := ⟨eLp.symm v, Submodule.mem_map_of_mem hv⟩
+  have hsum : ∑ k : Fin (Module.finrank ℝ (spanSubmoduleLp ℳ)),
+      dotProduct (spanOrthonormalVec ℳ k) v • (b k : EuclideanSpace ℝ (Fin d)) = w.1 := by
+    have hrepr := congrArg (spanSubmoduleLp ℳ).subtype (b.sum_repr w)
+    rw [map_sum] at hrepr
+    refine Eq.trans ?_ hrepr
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    have hk : b.repr w k = dotProduct (spanOrthonormalVec ℳ k) v := by
+      rw [OrthonormalBasis.repr_apply_apply, Submodule.coe_inner,
+        EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
+      have hb_of : (b k : EuclideanSpace ℝ (Fin d)).ofLp = spanOrthonormalVec ℳ k := rfl
+      have hw_of : (w : EuclideanSpace ℝ (Fin d)).ofLp = v := rfl
+      rw [hb_of, hw_of, dotProduct_comm]
+    rw [hk]
+    rfl
+  rw [spanProjectionMatrix_mulVec]
+  have hmap := congrArg eLp hsum
+  simp only [map_sum, map_smul] at hmap
+  exact hmap
+
+/-- `spanProjectionMatrix ℳ` annihilates every vector orthogonal to `ℳ`. -/
+theorem spanProjectionMatrix_mulVec_of_orth {d : ℕ} {ℳ : Set (Fin d → ℝ)} {u : Fin d → ℝ}
+    (hu : ∀ x ∈ ℳ, dotProduct u x = 0) :
+    (spanProjectionMatrix ℳ).mulVec u = 0 :=
+  (isNonDegenerateOnSpan_iff.mp (isNonDegenerateOnSpan_spanProjectionMatrix ℳ)).2.1 u hu
+
 /-- Concrete joint non-vacuity witness for `LayerNorm` at the benchmark dimensions `d = 5, m = 4`
 (`Section 2.4`, `Section 5.1`): `Δλ = m / 2 = 2`. -/
 theorem nonVacuous_layerNorm_d5_m4 (W_star : Matrix (Fin 4) (Fin 5) ℝ) :
@@ -596,6 +655,310 @@ theorem nonVacuous_rank_and_constrained_d5_m4 :
     rw [finrank_span_layerNormSphere (by omega)] at h
     exact h
   exact ⟨⟨A₀, hA₀⟩, hsub_rank, ⟨W₀, hW₀⟩, hsub_constr⟩
+
+private lemma coordVar_pos_of_ne {m : ℕ} {u : Fin m → ℝ} {i j : Fin m} (hij : u i ≠ u j) :
+    0 < NeuralNetwork.coordVar u := by
+  have hm : 0 < m := Fin.pos i
+  have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr hm
+  rw [NeuralNetwork.coordVar_def]
+  refine div_pos ?_ hm_pos
+  have hne : u i - NeuralNetwork.coordMean u ≠ 0 ∨ u j - NeuralNetwork.coordMean u ≠ 0 := by
+    by_contra h
+    push Not at h
+    exact hij (by linarith)
+  rcases hne with hi | hj
+  · exact lt_of_lt_of_le (sq_pos_of_ne_zero hi)
+      (Finset.single_le_sum (fun k _ ↦ sq_nonneg (u k - NeuralNetwork.coordMean u))
+        (Finset.mem_univ i))
+  · exact lt_of_lt_of_le (sq_pos_of_ne_zero hj)
+      (Finset.single_le_sum (fun k _ ↦ sq_nonneg (u k - NeuralNetwork.coordMean u))
+        (Finset.mem_univ j))
+
+/-- Joint non-vacuity witness for all hypotheses of `PostLayerNormSmuggledBiasConjecture` at
+`d = 5, m = 4` (`Section 2.3`, `Section 4.6`). -/
+theorem nonVacuous_postLayerNorm_hypotheses_d5_m4 :
+    ∃ (W_star : Matrix (Fin 4) (Fin 5) ℝ) (μ : MeasureTheory.Measure (Fin 5 → ℝ)),
+      MeasureTheory.IsProbabilityMeasure μ ∧ μ (openSimplex 5)ᶜ = 0 ∧
+      IsNonDegenerateOnSpan (openSimplex 5) (secondMomentMatrix μ) ∧
+      W_star.rank = min 4 5 ∧
+      (∀ᵐ x ∂μ, 0 < NeuralNetwork.coordVar (W_star.mulVec x)) ∧
+      (∀ᵐ x ∂(stdGaussianMeasure 5), 0 < NeuralNetwork.coordVar (W_star.mulVec x)) := by
+  let W_star : Matrix (Fin 4) (Fin 5) ℝ :=
+    Matrix.of fun i j ↦ if i.1 = j.1 then (i.1 + 1 : ℝ) else 0
+  let p (k : Fin 5) : Fin 5 → ℝ := fun j ↦ (1 / 10 : ℝ) + if j = k then (1 / 2 : ℝ) else 0
+  let μ₀ : MeasureTheory.Measure (Fin 5 → ℝ) := ∑ k : Fin 5, MeasureTheory.Measure.dirac (p k)
+  let μ : MeasureTheory.Measure (Fin 5 → ℝ) := (1 / 5 : ℝ≥0∞) • μ₀
+  have hp_mem : ∀ k : Fin 5, p k ∈ openSimplex 5 := by
+    intro k
+    rw [mem_openSimplex_iff]
+    refine ⟨fun j ↦ ?_, ?_⟩
+    · dsimp [p]
+      split_ifs <;> norm_num
+    · fin_cases k <;> simp [p, Fin.sum_univ_five] <;> norm_num
+  have hprob : MeasureTheory.IsProbabilityMeasure μ := by
+    refine ⟨?_⟩
+    have huniv : μ Set.univ = (1 / 5 : ℝ≥0∞) * (5 : ℝ≥0∞) := by
+      simp [μ, μ₀]
+    rw [huniv]
+    exact ENNReal.div_mul_cancel (by norm_num) (by norm_num)
+  have hrange_null : μ (Set.range p)ᶜ = 0 := by
+    have hmeas : MeasurableSet (Set.range p)ᶜ := (Set.finite_range p).measurableSet.compl
+    have hdirac : ∀ k : Fin 5, MeasureTheory.Measure.dirac (p k) (Set.range p)ᶜ = 0 := by
+      intro k
+      rw [MeasureTheory.Measure.dirac_apply' (p k) hmeas]
+      simp [Set.mem_range]
+    simp [μ, μ₀, hdirac]
+  have hsupp : μ (openSimplex 5)ᶜ = 0 := by
+    have hsub : (openSimplex 5)ᶜ ⊆ (Set.range p)ᶜ := by
+      intro x hx hmem
+      rcases hmem with ⟨k, rfl⟩
+      exact hx (hp_mem k)
+    exact MeasureTheory.measure_mono_null hsub hrange_null
+  have hint : ∀ (i j : Fin 5) (k : Fin 5),
+      MeasureTheory.Integrable (fun x : Fin 5 → ℝ ↦ x i * x j)
+        (MeasureTheory.Measure.dirac (p k)) := fun i j k ↦
+    MeasureTheory.integrable_dirac eNorm_lt_top
+  have hsecond : ∀ i j : Fin 5,
+      (secondMomentMatrix μ) i j = (1 / 5 : ℝ) * ∑ k : Fin 5, p k i * p k j := by
+    intro i j
+    rw [secondMomentMatrix_def]
+    simp only [Matrix.of_apply, μ, μ₀]
+    have hint_sum : ∀ k : Fin 5,
+        MeasureTheory.Integrable (fun x : Fin 5 → ℝ ↦ x i * x j)
+          (MeasureTheory.Measure.dirac (p k)) := fun k ↦ hint i j k
+    have hadd : ∫ x : Fin 5 → ℝ, x i * x j ∂(∑ k : Fin 5, MeasureTheory.Measure.dirac (p k)) =
+        ∑ k : Fin 5, p k i * p k j := by
+      have hc : Continuous (fun x : Fin 5 → ℝ ↦ x i * x j) := by fun_prop
+      have hsm : MeasureTheory.StronglyMeasurable (fun x : Fin 5 → ℝ ↦ x i * x j) :=
+        hc.stronglyMeasurable
+      rw [Fin.sum_univ_five,
+        MeasureTheory.integral_add_measure
+          ((((hint_sum 0).add_measure (hint_sum 1)).add_measure (hint_sum 2)).add_measure
+            (hint_sum 3)) (hint_sum 4),
+        MeasureTheory.integral_add_measure
+          (((hint_sum 0).add_measure (hint_sum 1)).add_measure (hint_sum 2)) (hint_sum 3),
+        MeasureTheory.integral_add_measure
+          ((hint_sum 0).add_measure (hint_sum 1)) (hint_sum 2),
+        MeasureTheory.integral_add_measure (hint_sum 0) (hint_sum 1)]
+      simp only [MeasureTheory.integral_dirac' _ _ hsm, Fin.sum_univ_five]
+    rw [MeasureTheory.integral_smul_measure, hadd]
+    simp [smul_eq_mul]
+  have hnd : IsNonDegenerateOnSpan (openSimplex 5) (secondMomentMatrix μ) := by
+    rw [isNonDegenerateOnSpan_iff]
+    refine ⟨?_, ?_, ?_⟩
+    · ext i j
+      rw [Matrix.transpose_apply, secondMomentMatrix_def]
+      simp only [Matrix.of_apply, mul_comm]
+    · intro u hu
+      have hu0 : u = 0 := by
+        have hspan : ∀ y ∈ Submodule.span ℝ (openSimplex 5), dotProduct u y = 0 := by
+          intro y hy
+          induction hy using Submodule.span_induction with
+          | mem x hx => exact hu x hx
+          | zero => exact dotProduct_zero u
+          | add a b _ _ iha ihb => rw [dotProduct_add, iha, ihb, add_zero]
+          | smul c a _ iha => rw [dotProduct_smul, iha, smul_zero]
+        rw [span_openSimplex_eq_top (by omega : 0 < 5)] at hspan
+        ext i
+        simpa [dotProduct, Pi.single_apply] using hspan (Pi.single i 1) trivial
+      simp [hu0]
+    · intro v _ hv0
+      have hquad : dotProduct v ((secondMomentMatrix μ).mulVec v) =
+          (1 / 5 : ℝ) * ∑ k : Fin 5, (dotProduct v (p k)) ^ 2 := by
+        calc
+          dotProduct v ((secondMomentMatrix μ).mulVec v)
+            = ∑ i : Fin 5, v i * ∑ j : Fin 5, (secondMomentMatrix μ) i j * v j := rfl
+          _ = ∑ i : Fin 5, v i * ∑ j : Fin 5,
+                ((1 / 5 : ℝ) * ∑ k : Fin 5, p k i * p k j) * v j := by
+              refine Finset.sum_congr rfl fun i _ ↦ ?_
+              congr 1
+              refine Finset.sum_congr rfl fun j _ ↦ ?_
+              rw [hsecond i j]
+          _ = (1 / 5 : ℝ) * ∑ k : Fin 5, (dotProduct v (p k)) ^ 2 := by
+              simp only [dotProduct, sq, Finset.mul_sum, Finset.sum_mul]
+              conv_lhs =>
+                arg 2; ext i
+                rw [Finset.sum_comm]
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun k _ ↦ ?_
+              refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+              ring
+      rw [hquad]
+      have hsum_nn : 0 ≤ ∑ k : Fin 5, (dotProduct v (p k)) ^ 2 :=
+        Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+      have hsum_pos : 0 < ∑ k : Fin 5, (dotProduct v (p k)) ^ 2 := by
+        refine lt_of_le_of_ne hsum_nn fun hzero ↦ hv0 ?_
+        have hall0 := (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hzero.symm
+        have hdot : ∀ k : Fin 5, dotProduct v (p k) = 0 := fun k ↦
+          sq_eq_zero_iff.mp (hall0 k (Finset.mem_univ k))
+        have hval : ∀ k : Fin 5, v k = -(1 / 5 : ℝ) * ∑ j : Fin 5, v j := by
+          intro k
+          have hk := hdot k
+          have hcalc : dotProduct v (p k) =
+              (1 / 10 : ℝ) * ∑ j : Fin 5, v j + (1 / 2 : ℝ) * v k := by
+            simp only [dotProduct, p, mul_add, Finset.sum_add_distrib]
+            simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, mul_ite, mul_zero,
+              ← Finset.sum_mul]
+            ring
+          linarith
+        have hsum_v : ∑ j : Fin 5, v j = 0 := by
+          have hs : ∑ k : Fin 5, v k = ∑ k : Fin 5, (-(1 / 5 : ℝ) * ∑ j : Fin 5, v j) :=
+            Finset.sum_congr rfl fun k _ ↦ hval k
+          simp only [Finset.sum_const, Finset.card_fin, nsmul_eq_mul] at hs
+          linarith
+        ext k
+        rw [hval k, hsum_v, mul_zero]
+        rfl
+      positivity
+  have hrank : W_star.rank = min 4 5 := by
+    have hspan : Submodule.span ℝ (Set.range W_star.col) = ⊤ := by
+      rw [eq_top_iff]
+      intro v _
+      have hv : v = ∑ i : Fin 4, (v i / (i.1 + 1 : ℝ)) • W_star.col i.castSucc := by
+        ext k
+        rw [Finset.sum_apply]
+        simp only [Pi.smul_apply, smul_eq_mul, Matrix.col_apply, W_star, Matrix.of_apply,
+          Fin.val_castSucc]
+        fin_cases k <;> simp [Fin.sum_univ_four] <;> norm_num
+      rw [hv]
+      exact Submodule.sum_mem _ fun i _ ↦
+        Submodule.smul_mem _ _ (Submodule.subset_span ⟨i.castSucc, rfl⟩)
+    rw [Matrix.rank_eq_finrank_span_cols, hspan, finrank_top, Module.finrank_fin_fun]
+    norm_num
+  have hvar_μ : ∀ᵐ x ∂μ, 0 < NeuralNetwork.coordVar (W_star.mulVec x) := by
+    rw [MeasureTheory.ae_iff]
+    have hsub : {x : Fin 5 → ℝ | ¬ 0 < NeuralNetwork.coordVar (W_star.mulVec x)} ⊆
+        (Set.range p)ᶜ := by
+      intro x hx hmem
+      rcases hmem with ⟨k, rfl⟩
+      apply hx
+      refine coordVar_pos_of_ne (i := (0 : Fin 4)) (j := (1 : Fin 4)) ?_
+      fin_cases k <;> simp [W_star, p, Matrix.mulVec, dotProduct, Fin.sum_univ_five] <;> norm_num
+    exact MeasureTheory.measure_mono_null hsub hrange_null
+  have hvar_gauss : ∀ᵐ x ∂(stdGaussianMeasure 5),
+      0 < NeuralNetwork.coordVar (W_star.mulVec x) := by
+    rw [MeasureTheory.ae_iff]
+    have hsub : {x : Fin 5 → ℝ | ¬ 0 < NeuralNetwork.coordVar (W_star.mulVec x)} ⊆
+        {x : Fin 5 → ℝ | x 0 = 2 * x 1} := by
+      intro x hx
+      by_contra hne
+      apply hx
+      refine coordVar_pos_of_ne (i := (0 : Fin 4)) (j := (1 : Fin 4)) ?_
+      intro heq
+      apply hne
+      simp only [W_star, Matrix.mulVec, dotProduct, Matrix.of_apply, Fin.sum_univ_five] at heq
+      norm_num at heq
+      exact heq
+    refine MeasureTheory.measure_mono_null hsub ?_
+    rw [stdGaussianMeasure_def]
+    let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin 5 ↦ ℝ) 0
+    have hmp := MeasureTheory.measurePreserving_piFinSuccAbove
+      (fun _ : Fin 5 ↦ ProbabilityTheory.gaussianReal 0 1) 0
+    let S : Set (ℝ × (Fin 4 → ℝ)) := {q | q.1 = 2 * q.2 0}
+    have hS_eq : S = (fun q : ℝ × (Fin 4 → ℝ) ↦ q.1 - 2 * q.2 0) ⁻¹' {0} := by
+      ext q
+      simp [S, sub_eq_zero]
+    have hS_cont : Continuous (fun q : ℝ × (Fin 4 → ℝ) ↦ q.1 - 2 * q.2 0) := by fun_prop
+    have hS_meas : MeasurableSet S := by
+      rw [hS_eq]
+      exact hS_cont.measurable (measurableSet_singleton 0)
+    have hpre : e ⁻¹' S = {x : Fin 5 → ℝ | x 0 = 2 * x 1} := by
+      ext x
+      simp [e, S, MeasurableEquiv.piFinSuccAbove]
+      rfl
+    rw [← hpre, hmp.measure_preimage hS_meas.nullMeasurableSet,
+      MeasureTheory.Measure.prod_apply_symm hS_meas]
+    have hslice_zero : ∀ y : Fin 4 → ℝ,
+        ProbabilityTheory.gaussianReal 0 1 ((fun x ↦ (x, y)) ⁻¹' S) = 0 := by
+      intro y
+      have hslice : (fun a ↦ (a, y)) ⁻¹' S = ({2 * y 0} : Set ℝ) := by
+        ext a
+        simp [S]
+      rw [hslice]
+      exact (ProbabilityTheory.nullSingletonClass_gaussianReal (μ := 0) (v := 1)
+        one_ne_zero).measure_singleton (2 * y 0)
+    simp_rw [hslice_zero]
+    simp
+  exact ⟨W_star, μ, hprob, hsupp, hnd, hrank, hvar_μ, hvar_gauss⟩
+
+/-- Concrete `L = 2` multi-layer witness inhabiting `WrLLCSingleLayerReductionHypothesis` and
+instantiating `wrLLC_layerwise_additivity` with layer 0 on `layerNormSphere 5` (`m₀ = 4`,
+`Δλ₀ = 2`) and layer 1 on `rmsNormSphere 5` (`m₁ = 4`, `Δλ₁ = 0`), giving total drop `2`. -/
+theorem nonVacuous_wrLLC_layerwise_additivity_L2
+    (W_star : (l : Fin 2) → Matrix (Fin 4) (Fin 5) ℝ) :
+    ∃ (ℳ : (l : Fin 2) → Set (Fin 5 → ℝ))
+      (Sigma₀ Sigma : (l : Fin 2) → Matrix (Fin 5) (Fin 5) ℝ)
+      (W₀ : (l : Fin 2) → Matrix (Fin 4) (Fin 5) ℝ)
+      (lossFrozen : (l : Fin 2) → Matrix (Fin 4) (Fin 5) ℝ → ℝ),
+      (∀ l : Fin 2, IsNonDegenerateOnSpan Set.univ (Sigma₀ l)) ∧
+      (∀ l : Fin 2, IsNonDegenerateOnSpan (ℳ l) (Sigma l)) ∧
+      (∀ l : Fin 2, W₀ l ∈ zeroLossManifold (W_star l) (ℳ l)) ∧
+      WrLLCSingleLayerReductionHypothesis ℳ Sigma W_star W₀ lossFrozen ∧
+      (∑ l : Fin 2,
+        rlctDrop
+          (localRLCT (fun z ↦
+              expectedSquaredLoss (Sigma₀ l) (W_star l) ((matrixCoordEquiv 4 5).symm z))
+            (matrixCoordEquiv 4 5 (W_star l)))
+          (localRLCT (fun z ↦ lossFrozen l ((matrixCoordEquiv 4 5).symm z))
+            (matrixCoordEquiv 4 5 (W₀ l)))) = 2 := by
+  let ℳ : (l : Fin 2) → Set (Fin 5 → ℝ) := ![layerNormSphere 5, rmsNormSphere 5]
+  let Sigma₀ : (l : Fin 2) → Matrix (Fin 5) (Fin 5) ℝ := fun _ ↦ fullRankCovariance 5
+  let Sigma : (l : Fin 2) → Matrix (Fin 5) (Fin 5) ℝ :=
+    ![spanProjectionMatrix (layerNormSphere 5), fullRankCovariance 5]
+  let lossFrozen : (l : Fin 2) → Matrix (Fin 4) (Fin 5) ℝ → ℝ :=
+    fun l W ↦ expectedSquaredLoss (Sigma l) (W_star l) W
+  have hSigma₀ : ∀ l : Fin 2, IsNonDegenerateOnSpan Set.univ (Sigma₀ l) := fun _ ↦
+    isNonDegenerateOnSpan_fullRank Submodule.span_univ
+  have hSigma : ∀ l : Fin 2, IsNonDegenerateOnSpan (ℳ l) (Sigma l) := fun l ↦ by
+    fin_cases l
+    · exact isNonDegenerateOnSpan_spanProjectionMatrix (layerNormSphere 5)
+    · exact isNonDegenerateOnSpan_fullRank (span_rmsNormSphere_eq_top (by omega : 0 < 5))
+  have hW₀ : ∀ l : Fin 2, W_star l ∈ zeroLossManifold (W_star l) (ℳ l) := fun _ ↦
+    mem_zeroLossManifold_iff.mpr fun _ _ ↦ rfl
+  have h_conj : WrLLCSingleLayerReductionHypothesis ℳ Sigma W_star W_star lossFrozen :=
+    wrLLCSingleLayerReductionHypothesis_iff.mpr fun _ _ _ ↦ rfl
+  have hadd := (wrLLC_layerwise_additivity hSigma₀ hSigma W_star W_star hW₀ lossFrozen h_conj).2
+  refine ⟨ℳ, Sigma₀, Sigma, W_star, lossFrozen, hSigma₀, hSigma, hW₀, h_conj, ?_⟩
+  have hfr0 : Module.finrank ℝ (Submodule.span ℝ (ℳ 0)) = 4 := by
+    change Module.finrank ℝ (Submodule.span ℝ (layerNormSphere 5)) = 4
+    rw [finrank_span_layerNormSphere (by omega : 2 ≤ 5)]
+  have hfr1 : Module.finrank ℝ (Submodule.span ℝ (ℳ 1)) = 5 := by
+    change Module.finrank ℝ (Submodule.span ℝ (rmsNormSphere 5)) = 5
+    exact finrank_span_rmsNormSphere (by omega : 0 < 5)
+  rw [hadd, Fin.sum_univ_two, hfr0, hfr1]
+  norm_num
+
+/-- Concrete point-membership witnesses for the Section 3 hypersurfaces (`paraboloidSet`,
+`hyperboloidSet`, `saddleSet`, `gaussianBumpSet`) and a nontrivial `W₀ ≠ W_star` in
+`zeroLossManifold W_star (gaussianBumpSet 2 0 1)`. -/
+theorem nonVacuous_curvatureHypersurfaces_membership :
+    (0 : Fin 2 → ℝ) ∈ paraboloidSet 2 ∧
+    (![(0 : ℝ), 1] : Fin 2 → ℝ) ∈ hyperboloidSet 2 ∧
+    (0 : Fin 5 → ℝ) ∈ saddleSet ∧
+    (0 : Fin 2 → ℝ) ∈ gaussianBumpSet 2 0 1 ∧
+    ∃ W₀ : Matrix (Fin 1) (Fin 2) ℝ,
+      W₀ ≠ 0 ∧ W₀ ∈ zeroLossManifold (0 : Matrix (Fin 1) (Fin 2) ℝ) (gaussianBumpSet 2 0 1) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [mem_paraboloidSet_succ_iff]
+    simp
+  · rw [mem_hyperboloidSet_succ_iff]
+    simp
+  · rw [mem_saddleSet_iff]
+    norm_num
+  · rw [mem_gaussianBumpSet_succ_iff]
+    simp
+  · refine ⟨Matrix.of ![![0, 1]], ?_, ?_⟩
+    · intro h
+      have h01 := congr_fun (congr_fun h 0) 1
+      simp at h01
+    · rw [mem_zeroLossManifold_iff]
+      intro x hx
+      rw [mem_gaussianBumpSet_succ_iff] at hx
+      ext i
+      fin_cases i
+      simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Matrix.zero_apply, zero_mul,
+        Finset.sum_const_zero, Fin.sum_univ_two]
+      simpa using hx
 
 end NonVacuityWitnesses
 

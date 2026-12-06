@@ -36,7 +36,7 @@ Reusable foundations are factored into `PaperLib.Computability.Circuit.TorusPoly
 `Cslib.majority`, `Cslib.threshold`, `Cslib.BooleanFunction.IsSymmetric`,
 `Cslib.BitString.lowDegree`, `Cslib.BitString.orTest`, `Polynomial.parityAmplifier`,
 `Matrix.not_exists_mulVec_le_iff`, and `TauCeti`'s Bombieri–Vaaler and Minkowski short-vector
-theorems), and exported for the paper via `Papers/arxiv_2607_12346.lean`:
+theorems), and formalized in `Papers/arxiv_2607_12346/*.lean`:
 
 - `Papers/arxiv_2607_12346/Defs.lean`:
   - Conjecture 1 (`conj:majlb`, `intro.tex:11`): `BarringtonConjecture`.

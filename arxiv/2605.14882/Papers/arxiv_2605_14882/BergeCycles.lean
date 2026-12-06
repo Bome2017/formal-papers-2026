@@ -50,7 +50,8 @@ section BergeCycles
 variable {V W : Type*}
 
 /-- The set of vertex-hyperedge incidence pairs `(v, e)` traversed by a Berge walk `w`. -/
-@[expose] def walkCycleInc {H : Hypergraph V} : ∀ {u v : V}, H.Walk u v → Set (V × Set V)
+@[expose, nolint defsWithUnderscore]
+def walkCycleInc {H : Hypergraph V} : ∀ {u v : V}, H.Walk u v → Set (V × Set V)
   | _, _, .nil _ => ∅
   | u, _, @Walk.cons _ _ _ v' _ e _ _ _ _ p => {(u, e), (v', e)} ∪ walkCycleInc p
 
@@ -115,12 +116,15 @@ vertex-hyperedge incidence pairs traversed by a closed Berge cycle walk. -/
   /-- Witness that `inc` arises from a closed Berge cycle walk in `H`. -/
   exists_walk : ∃ (u : V) (w : H.Walk u u), w.IsCycle ∧ walkCycleInc w = inc
 
+attribute [nolint defsWithUnderscore] BergeCycle.inc
+
 namespace BergeCycle
 
 variable {H H₁ H₂ : Hypergraph V}
 
 /-- Constructs an unoriented `BergeCycle H` from a closed Berge cycle walk `w : H.Walk u u`. -/
-@[expose] def ofWalk {u : V} (w : H.Walk u u) (hw : w.IsCycle) : BergeCycle H :=
+@[expose, nolint defsWithUnderscore]
+def ofWalk {u : V} (w : H.Walk u u) (hw : w.IsCycle) : BergeCycle H :=
   ⟨walkCycleInc w, u, w, hw, rfl⟩
 lemma ofWalk_def {u : V} (w : H.Walk u u) (hw : w.IsCycle) :
     ofWalk w hw = ⟨walkCycleInc w, u, w, hw, rfl⟩ := rfl
@@ -128,29 +132,34 @@ lemma ofWalk_def {u : V} (w : H.Walk u u) (hw : w.IsCycle) :
     (ofWalk w hw).inc = walkCycleInc w := rfl
 
 /-- The hyperedge set `E(C)` of an unoriented Berge cycle `C`. -/
-@[expose] def edgeSet (C : BergeCycle H) : Set (Set V) := {e | ∃ v, (v, e) ∈ C.inc}
+@[expose, nolint defsWithUnderscore]
+def edgeSet (C : BergeCycle H) : Set (Set V) := {e | ∃ v, (v, e) ∈ C.inc}
 lemma edgeSet_def (C : BergeCycle H) : C.edgeSet = {e | ∃ v, (v, e) ∈ C.inc} := rfl
 @[simp, grind =] theorem mem_edgeSet_iff {C : BergeCycle H} {e : Set V} :
     e ∈ C.edgeSet ↔ ∃ v, (v, e) ∈ C.inc := Iff.rfl
 
 /-- The set of basic trace vertices `v₁, ..., v_ℓ` of an unoriented Berge cycle `C`. -/
-@[expose] def traceVerts (C : BergeCycle H) : Set V := {v | ∃ e, (v, e) ∈ C.inc}
+@[expose, nolint defsWithUnderscore]
+def traceVerts (C : BergeCycle H) : Set V := {v | ∃ e, (v, e) ∈ C.inc}
 lemma traceVerts_def (C : BergeCycle H) : C.traceVerts = {v | ∃ e, (v, e) ∈ C.inc} := rfl
 @[simp, grind =] theorem mem_traceVerts_iff {C : BergeCycle H} {v : V} :
     v ∈ C.traceVerts ↔ ∃ e, (v, e) ∈ C.inc := Iff.rfl
 
 /-- The full vertex set `V(C) = ⋃₀ C.edgeSet` of an unoriented Berge cycle `C`. -/
-@[expose] def vertexSet (C : BergeCycle H) : Set V := ⋃₀ C.edgeSet
+@[expose, nolint defsWithUnderscore]
+def vertexSet (C : BergeCycle H) : Set V := ⋃₀ C.edgeSet
 lemma vertexSet_def (C : BergeCycle H) : C.vertexSet = ⋃₀ C.edgeSet := rfl
 @[simp, grind =] theorem mem_vertexSet_iff {C : BergeCycle H} {v : V} :
     v ∈ C.vertexSet ↔ ∃ e ∈ C.edgeSet, v ∈ e := Set.mem_sUnion
 
 /-- The length (number of hyperedges) of an unoriented Berge cycle `C`. -/
-@[expose] noncomputable def length (C : BergeCycle H) : ℕ := C.edgeSet.ncard
+@[expose, nolint defsWithUnderscore]
+noncomputable def length (C : BergeCycle H) : ℕ := C.edgeSet.ncard
 lemma length_def (C : BergeCycle H) : C.length = C.edgeSet.ncard := rfl
 
 /-- The edge-induced subhypergraph `H.edgeInduce C.edgeSet` viewing `C` as a hypergraph. -/
-@[expose] def toHypergraph (C : BergeCycle H) : Hypergraph V := H.edgeInduce C.edgeSet
+@[expose, nolint defsWithUnderscore]
+def toHypergraph (C : BergeCycle H) : Hypergraph V := H.edgeInduce C.edgeSet
 lemma toHypergraph_def (C : BergeCycle H) : C.toHypergraph = H.edgeInduce C.edgeSet := rfl
 
 @[simp, grind =] theorem edgeSet_ofWalk {u : V} (w : H.Walk u u) (hw : w.IsCycle) :
@@ -218,7 +227,8 @@ theorem isSubhypergraph_toHypergraph (C : BergeCycle H) : C.toHypergraph.IsSubhy
   have hlen := w.length_vertices; rw [w.vertices_eq_cons_tail, List.length_cons] at hlen; omega
 
 /-- Transport a `BergeCycle` along a subhypergraph inclusion `H₁.IsSubhypergraph H₂`. -/
-@[expose] def ofSubhypergraph (hsub : H₁.IsSubhypergraph H₂) (C : BergeCycle H₁) : BergeCycle H₂ :=
+@[expose, nolint defsWithUnderscore]
+def ofSubhypergraph (hsub : H₁.IsSubhypergraph H₂) (C : BergeCycle H₁) : BergeCycle H₂ :=
   ⟨C.inc, let ⟨u, w, hw, hinc⟩ := C.exists_walk
     ⟨u, w.ofSubhypergraph hsub, hw.ofSubhypergraph hsub,
       (walkCycleInc_ofSubhypergraph hsub w).trans hinc⟩⟩
@@ -238,7 +248,8 @@ theorem ofSubhypergraph_injective (hsub : H₁.IsSubhypergraph H₂) :
   fun _ _ h ↦ BergeCycle.ext (congrArg (fun D : BergeCycle H₂ ↦ D.inc) h)
 
 /-- The `2`-cycle `(u, e₁, v, e₂, u)` determined by `u ≠ v` in `e₁ ∩ e₂` and `e₁ ≠ e₂` in `E(H)`. -/
-@[expose] def twoCycle {u v : V} {e₁ e₂ : Set V} (he₁ : e₁ ∈ E(H)) (he₂ : e₂ ∈ E(H))
+@[expose, nolint defsWithUnderscore]
+def twoCycle {u v : V} {e₁ e₂ : Set V} (he₁ : e₁ ∈ E(H)) (he₂ : e₂ ∈ E(H))
     (hu₁ : u ∈ e₁) (hv₁ : v ∈ e₁) (hu₂ : u ∈ e₂) (hv₂ : v ∈ e₂)
     (huv : u ≠ v) (he : e₁ ≠ e₂) : BergeCycle H :=
   ofWalk (Walk.cons e₁ he₁ hu₁ hv₁ huv
@@ -305,7 +316,8 @@ theorem finite {H : Hypergraph V} (hV : V(H).Finite) : Finite (BergeCycle H) := 
 end BergeCycle
 
 /-- The *cycle count* `cycleCount H` of a hypergraph `H`: `Nat.card (BergeCycle H)`. -/
-@[expose] noncomputable def cycleCount (H : Hypergraph V) : ℕ := Nat.card (BergeCycle H)
+@[expose, nolint defsWithUnderscore]
+noncomputable def cycleCount (H : Hypergraph V) : ℕ := Nat.card (BergeCycle H)
 lemma cycleCount_def (H : Hypergraph V) : cycleCount H = Nat.card (BergeCycle H) := rfl
 theorem isEmpty_bergeCycle_iff_isAcyclic {H : Hypergraph V} :
     IsEmpty (BergeCycle H) ↔ H.IsAcyclic :=
@@ -401,6 +413,7 @@ theorem Iso.isCycle_walkMap {G : Hypergraph V} {H : Hypergraph W} (φ : G.Iso H)
     exact heg ▸ (mem_walkCycleInc_sub p hxg).2.1
 
 /-- Equivalence of unoriented Berge cycles induced by a hypergraph isomorphism `φ : H₁.Iso H₂`. -/
+@[nolint defsWithUnderscore]
 def Iso.bergeCycleEquiv {H₁ : Hypergraph V} {H₂ : Hypergraph W} (φ : H₁.Iso H₂) :
     BergeCycle H₁ ≃ BergeCycle H₂ where
   toFun C := ⟨mapInc φ C.inc, let ⟨u, w, hw, hinc⟩ := C.exists_walk

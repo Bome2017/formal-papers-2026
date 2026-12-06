@@ -30,7 +30,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 /-!
 # Normalized Markov Function and Second-Kind Orthogonal Polynomials
 
-Formalization of the first half of Section 4 (`\label{sec:markov-jfraction}`) of Hounkonnou
+Formalization of the first half of Section 4 of Hounkonnou
 (`arXiv:2609.35895v1`): the unnormalized Markov function `m(z)`, its asymptotic moment expansion
 at infinity, the normalized Markov function `\widehat{m}(z) = m(z) / M_0(\mu)`, second-kind
 orthogonal polynomials `Q_n`, and the exact Stieltjes and Padé remainder identities for
@@ -56,10 +56,10 @@ orthogonal polynomials `Q_n`, and the exact Stieltjes and Padé remainder identi
 ## Source correspondence
 
 `Arxiv_Hounkonnou1_Sept_27_2026_submitted.tex`
-(`arXiv:2609.35895v1`), Section 4 (`\label{sec:markov-jfraction}`):
-`\label{eq:markov-function}`, `\label{eq:markov-asymptotic-expansion}`,
-`\label{eq:markov-leading-expansion}`, `\label{eq:normalized-markov-function}`,
-`\label{eq:normalized-markov-expansion}`.
+(`arXiv:2609.35895v1`), Section 4:
+Eq. (40), Eq. (41),
+Eq. (42), Eq. (43),
+Eq. (44).
 -/
 
 public section

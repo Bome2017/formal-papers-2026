@@ -11,9 +11,12 @@ Modifications: mathematical statements and proofs translated and formalized in
 Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Papers.arxiv_2608_20937.ParallelSumAndNegative
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 
 import PaperLib.Analysis.Matrix.PartitionedSchatten
+import Papers.arxiv_2608_20937.ParallelSumAndNegative
+import Papers.arxiv_2608_20937.Preliminaries
 
 /-!
 # The Positive Exponent Range and Main Complementary McCarthy Theorem
@@ -23,15 +26,14 @@ negative exponent range for Audenaert's
 complementary McCarthy trace inequality* (`arXiv:2608.20937v1`):
 
 1. **Positive exponent complementary McCarthy trace inequality**
-   (`complementary_mccarthy_positive`, `complementary_mccarthy_positive_scalar`, Proposition
-   `\label{prop:positive}` and Theorem `\label{thm:main}`(ii), `\eqref{eq:reverse-q}`): for
-   positive semidefinite matrices `A, B ≥ 0` and every `q ≥ 2`,
-   `Tr(A^q) + Tr(B^q) + (2^q - 2) Tr((A^(1/2) B A^(1/2))^(q/2)) ≤ Tr((A + B)^q)`, proved by
-   applying Audenaert's norm-compression inequality (Lemma `\label{lem:compression}`) to the
-   `2 × 2` positive semidefinite Gram block matrix `M = V V*` of `V = col(A^(1/2), B^(1/2))`.
+   (`complementary_mccarthy_positive`, `complementary_mccarthy_positive_scalar`, Proposition 5.1
+   and Theorem 1.1(ii), Equation (1.3)): for positive semidefinite matrices `A, B ≥ 0` and every
+   `q ≥ 2`, `Tr(A^q) + Tr(B^q) + (2^q - 2) Tr((A^(1/2) B A^(1/2))^(q/2)) ≤ Tr((A + B)^q)`,
+   proved by applying Audenaert's norm-compression inequality (Lemma 2.4) to the `2 × 2` positive
+   semidefinite Gram block matrix `M = V V*` of `V = col(A^(1/2), B^(1/2))`.
 2. **Combined main theorem** (`complementary_mccarthy_main`, `complementary_mccarthy_main_scalar`,
-   Theorem `\label{thm:main}`): packages both the `q < 0` upper bound on positive definite matrices
-   and the `q ≥ 2` lower bound on positive semidefinite matrices.
+   Theorem 1.1): packages both the `q < 0` upper bound on positive definite matrices and the
+   `q ≥ 2` lower bound on positive semidefinite matrices.
 
 ## Main declarations
 
@@ -43,10 +45,10 @@ complementary McCarthy trace inequality* (`arXiv:2608.20937v1`):
 ## Source correspondence
 
 `ak_complementary_mccarthy_arxiv.tex`:
-- `\label{prop:positive}` (`\label{sec:positive}`, `\eqref{eq:V-spectrum}`,
-  `\eqref{eq:positive-step}`, `\eqref{eq:reverse-q}`): `complementary_mccarthy_positive`,
-  `complementary_mccarthy_positive_scalar`.
-- `\label{thm:main}` (i)--(ii) (`\eqref{eq:direct-q}`, `\eqref{eq:reverse-q}`):
+- Proposition 5.1 (Section 5, Equations (5.1)--(5.2),
+  `ak_complementary_mccarthy_arxiv.tex:459-517`):
+  `complementary_mccarthy_positive`, `complementary_mccarthy_positive_scalar`.
+- Theorem 1.1(i)--(ii), Equations (1.2)--(1.3) (`ak_complementary_mccarthy_arxiv.tex:73-97`):
   `complementary_mccarthy_main`, `complementary_mccarthy_main_scalar`.
 
 ## Formalization notes
@@ -114,9 +116,9 @@ private lemma schattenNorm_rpow_sqrt_mul_sqrt_eq_re_trace (A : Matrix n n 𝕜) 
       ← Matrix.schattenNorm_eq_re_trace_rpow q Q] at h
   rw [hsch, ← habs_rpow, ← hQHQ, re_trace_mul_conjTranspose_rpow_eq Q (half_pos hq).le, hQQH]
 
-/-- **Positive exponent complementary McCarthy trace inequality** (`\label{prop:positive}` and
-`\label{thm:main}`(ii), `\eqref{eq:reverse-q}`): for positive semidefinite matrices `A, B ≥ 0` and
-every `q ≥ 2`,
+/-- **Positive exponent complementary McCarthy trace inequality** (Proposition 5.1 and
+Theorem 1.1(ii), Equation (1.3), `ak_complementary_mccarthy_arxiv.tex:80-97, 463-471`):
+for positive semidefinite matrices `A, B ≥ 0` and every `q ≥ 2`,
 `re Tr(A^q) + re Tr(B^q) + (2^q - 2) re Tr((A^(1/2) B A^(1/2))^(q/2)) ≤ re Tr((A + B)^q)`. -/
 theorem complementary_mccarthy_positive {A B : Matrix n n 𝕜} (hA : A.PosSemidef)
     (hB : B.PosSemidef) {q : ℝ} (hq : 2 ≤ q) :

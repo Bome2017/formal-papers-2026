@@ -25,7 +25,7 @@ non-strict subhypergraph monotonicity of `λ`), all under standard Lean axioms.
 
 ## Main declarations
 
-All declarations live in `namespace Papers.«arxiv-2605.14882»`:
+All declarations live in `namespace Papers.arxiv_2605_14882`:
 - **Theorem 2.4**: `matchingPoly_walkTree_identity`,
   `eval_deleteVert_matchingPoly_pos_at_walkTree_spectralRadius`,
   `largestMatchingRoot_deleteVert_lt_spectralRadius_walkTree`,
@@ -36,16 +36,21 @@ All declarations live in `namespace Papers.«arxiv-2605.14882»`:
   `IsConnected.rootMultiplicity_largestMatchingRoot`.
 - **Lemma 3.3**: `IsConnected.largestMatchingRoot_le_of_isSubhypergraph`,
   `IsConnected.largestMatchingRoot_lt_of_isProperSubhypergraph`,
-  `IsConnected.largestMatchingRoot_eq_iff_of_isSubhypergraph`.
+  `IsConnected.largestMatchingRoot_eq_iff_of_isSubhypergraph`,
+  `not_literal_lemma_3_3_unguarded`.
 
 ## Source correspondence
 
-- `arXiv:2605.14882v1`, Section 2.3, Theorem 2.4 (`\label{largestrootdeflemma}`, lines 996–999)
-  and Section 3, Lemma 3.3 (`\label{subgraphlagroot}`, lines 1147–1152).
+- `arXiv:2605.14882v1`, Section 2.3, Theorem 2.4 (lines 996–999) and Section 3, Lemma 3.3
+  (lines 1147–1152).
 
 ## Formalization notes
 
-None in this module.
+- On `Hypergraph V`, the empty hypergraph `⊥` (`V(⊥) = ∅`) is a subhypergraph of the
+  isolated-vertex connected `k`-graph `trivialOn {()}` (`V = {()}`, `E = ∅`), and both have
+  `largestMatchingRoot k = 0` (`not_literal_lemma_3_3_unguarded`). Accordingly,
+  `IsConnected.largestMatchingRoot_eq_iff_of_isSubhypergraph` includes the sharp non-degeneracy
+  guard `V(G).Nonempty ∨ E(H).Nonempty`; see `README.md`.
 -/
 
 public section
@@ -905,6 +910,37 @@ theorem IsConnected.largestMatchingRoot_eq_iff_of_isSubhypergraph {k : ℕ} (hk 
       rw [hV_sing, Set.mem_singleton_iff] at hx; exact hx ▸ huG
     have hEG_eq : E(G) = E(H) := Set.Subset.antisymm hsub.2 (hE ▸ Set.empty_subset _)
     exact Hypergraph.ext hVG_eq hEG_eq
+
+/-- Refutation of the unguarded equality characterization in Lemma 3.3 when `V(G) = ∅` and
+`E(H) = ∅`: for `H = trivialOn {()}` (a connected `k`-graph on one vertex with no edges) and
+`G = ⊥`, we have `G.IsSubhypergraph H` and `λ(G) = 0 = λ(H)`, yet `G ≠ H`. -/
+theorem not_literal_lemma_3_3_unguarded :
+    ¬ (∀ (k : ℕ), 2 ≤ k → ∀ (G H : Hypergraph Unit),
+        IsKGraph k H → H.IsConnected → G.IsSubhypergraph H →
+        (largestMatchingRoot k G = largestMatchingRoot k H ↔ G = H)) := by
+  intro hall
+  let H : Hypergraph Unit := trivialOn ({()} : Set Unit)
+  have hH : IsKGraph 2 H := isKGraph_trivialOn 2 (Set.finite_singleton ())
+  have hConn : H.IsConnected := by
+    rw [isConnected_iff_exists_walk]
+    exact ⟨⟨(), rfl⟩, fun u hu v _ ↦ by
+      have hu' : u = () := hu
+      have hv' : v = () := ‹_›
+      subst hu' hv'; exact ⟨Walk.nil hu⟩⟩
+  have hsub : (⊥ : Hypergraph Unit).IsSubhypergraph H := ⟨Set.empty_subset _, Set.empty_subset _⟩
+  have hlamG : largestMatchingRoot 2 (⊥ : Hypergraph Unit) = 0 := largestMatchingRoot_bot 2
+  have hlamH : largestMatchingRoot 2 H = 0 := by
+    have hpoly : matchingPoly 2 H = (Polynomial.X : Polynomial ℝ) := by
+      rw [matchingPoly_edgeless 2 (trivialOn_edgeSet _), order_def, trivialOn_vertexSet,
+        Set.ncard_singleton, pow_one]
+    rw [largestMatchingRoot_def, hpoly]
+    have hset : {t : ℝ | ∃ z : ℂ, Polynomial.aeval z (Polynomial.X : Polynomial ℝ) = 0 ∧ ‖z‖ = t} =
+        {0} := by
+      ext t; simp [eq_comm]
+    rw [hset, csSup_singleton]
+  have heq := (hall 2 le_rfl ⊥ H hH hConn hsub).mp (hlamG.trans hlamH.symm)
+  have hmem : () ∈ V((⊥ : Hypergraph Unit)) := heq ▸ (Set.mem_singleton () : () ∈ V(H))
+  exact hmem
 
 end SubhypergraphLargestMatchingRoot
 

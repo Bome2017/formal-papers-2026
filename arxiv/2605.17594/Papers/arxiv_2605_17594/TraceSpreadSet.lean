@@ -20,7 +20,7 @@ import TauCeti.LinearAlgebra.BilinearForm.Diagonalization
 /-!
 # Trace-Orthonormal Bases and Finite-Field Spread Sets in Characteristic Two
 
-Formalization of Example  in Section 3 (*Characteristic $2$*) of William M. Kantor's
+Formalization of the Section 3 Example (*Characteristic $2$*) of William M. Kantor's
 preprint *"MUBs from bent functions"* (`arXiv:2605.17594v1`), together with concrete non-vacuity
 witnesses in dimension $n = 2$, proved under standard Lean axioms.
 
@@ -58,7 +58,7 @@ $\mathbb{C}^{2^n}$.
 ## Source correspondence
 
 - `MUBs_from_bent_functions,.tex`, Section 3 (`Characteristic 2`),
-  Example  (lines 726–737): `exists_traceOrthonormalBasis_charTwo`,
+  Example (lines 726–737): `exists_traceOrthonormalBasis_charTwo`,
   `trace_mul_eq_dotProduct_of_toMatrix_eq_one`, `toMatrix_isSymm_iff_isSelfAdjoint_traceForm`,
   `isSelfAdjoint_traceForm_lmul`, `traceMulMatrix`,
   `isSymmSpreadSetZMod2_range_traceMulMatrix`, `even_trace_example`,
@@ -178,6 +178,7 @@ lemma isSelfAdjoint_traceForm_lmul {F : Type*} [Field F] [Algebra (ZMod 2) F] (c
 
 /-- Matrix of the left multiplication operator $x \mapsto c x$ on $F$ in a $\mathbb{Z}_2$-basis
 $b$ of $F$. -/
+@[nolint defsWithUnderscore]
 noncomputable def traceMulMatrix {F : Type*} [Field F] [Algebra (ZMod 2) F] {n : ℕ}
     (b : Module.Basis (Fin n) (ZMod 2) F) (c : F) : Matrix (Fin n) (Fin n) (ZMod 2) :=
   LinearMap.toMatrix b b (Algebra.lmul (ZMod 2) F c)

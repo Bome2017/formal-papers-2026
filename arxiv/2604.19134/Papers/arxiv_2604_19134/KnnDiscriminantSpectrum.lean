@@ -27,7 +27,7 @@ graphs via Szegedy walks* (`arXiv:2604.19134v1`, `main_02.tex`).
 
 ## Main declarations
 
-- **Theorem 5.3 (`\label{0908-3}`, full characteristic polynomial and spectrum of $T_{\sigma_a}$)**:
+- **Theorem 5.3 (`main_02.tex:744–768`, characteristic polynomial and spectrum of $T_{\sigma_a}$)**:
   `charpoly_discriminantMatrix_knnGraph`, `roots_charpoly_discriminantMatrix_knnGraph`,
   `mem_spectrum_discriminantMatrix_knnGraph_iff`,
   `spectrum_discriminantMatrix_knnGraph_of_three_le`,
@@ -38,20 +38,21 @@ graphs via Szegedy walks* (`arXiv:2604.19134v1`, `main_02.tex`).
 
 ## Source correspondence
 
-- Section 5 (`main_02.tex`, lines 744–793): Theorem 5.3 full eigenvalue list
+- Section 5 (`main_02.tex:744–793`): Theorem 5.3 full eigenvalue list
   with algebraic multiplicities `{[±λ(n)]^1, [±μ(n)]^1, [0]^{2n - 4}}` and identification of
   $\lambda(n)$ as the largest eigenvalue of $T_{\sigma_a}$.
 
 ## Formalization Notes
 
-- **Theorem 5.3 & Equation `\eqref{0908-1}` (`main_02.tex:744–768`, under $\mathbb{N} = \{1, 2,
-  \dots\}$ at `main_02.tex:1101`)**: Stated for general $K_{n,n}$ without the restriction $n \ge 2$.
+- **Theorem 5.3 & Eq. (5.1) (`main_02.tex:744–768`, under $\mathbb{N} = \{1, 2, \dots\}$ at
+  `main_02.tex:1101`)**: Stated for general $K_{n,n}$ without the restriction $n \ge 2$.
   At $n = 1$ ($K_{1,1} \cong K_2$), $\Delta(1) = 1$, so $\Delta(1) - 1\sqrt{\Delta(1)} = 0$
-  makes `\eqref{0908-1}` divide by zero (`knnPrincipalEigenvector a₀ = 0`, norm `0 ≠ 1`),
-  $\lambda(1) = 0 < 1 = \mu(1)$ is not the largest eigenvalue, the multiplicity $2n - 4 = -2 < 0$ is
-  negative, and $\mathrm{Spec}(T_{\sigma_{a_0}}) = \{-1, 1\}$ does not contain $\lambda(1) = 0$.
-  Proved in `theorem_5_3_knn_one_erratum`; all `n ≥ 2` formulas above carry the sharp `2 ≤ n`
-  hypothesis (`spectrum_discriminantMatrix_knnGraph_two` separates $n = 2$ where $2n - 4 = 0$).
+  makes Eq. (5.1) (`main_02.tex:754`) divide by zero (`knnPrincipalEigenvector a₀ = 0`, norm
+  `0 ≠ 1`), $\lambda(1) = 0 < 1 = \mu(1)$ is not the largest eigenvalue, the multiplicity
+  $2n - 4 = -2 < 0$ is negative, and $\mathrm{Spec}(T_{\sigma_{a_0}}) = \{-1, 1\}$ does not
+  contain $\lambda(1) = 0$. Proved in `theorem_5_3_knn_one_erratum`; all `n ≥ 2` formulas above
+  carry the sharp `2 ≤ n` hypothesis (`spectrum_discriminantMatrix_knnGraph_two` separates $n = 2$
+  where $2n - 4 = 0$).
 -/
 
 public section
@@ -621,10 +622,11 @@ theorem le_knnLargestEigenvalue_of_mem_spectrum_discriminantMatrix_knnGraph
     exact hmulam
   · exact ⟨Complex.zero_im, hlam.le, by rw [norm_zero]; exact hlam.le⟩
 
-/-- Case-1 source erratum for Theorem 5.3 and `\eqref{0908-1}`
+/-- Boundary witness for Theorem 5.3 and Eq. (5.1)
 (`main_02.tex:744–768`, with $\mathbb{N} = \{1, 2, \dots\}$ at `main_02.tex:1101`): Theorem 5.3 is
 stated for $K_{n,n}$ without requiring $n \ge 2$, but at $n = 1$ ($K_{1,1} \cong K_2$):
-(1) $\Delta(1) - 1\sqrt{\Delta(1)} = 0$, so `\eqref{0908-1}` divides by zero (`= 0`, norm `0 ≠ 1`),
+(1) $\Delta(1) - 1\sqrt{\Delta(1)} = 0$, so Eq. (5.1) (`main_02.tex:754`) divides by zero
+(`= 0`, norm `0 ≠ 1`),
 (2) $\lambda(1) = 0 < 1 = \mu(1)$ is not the largest eigenvalue,
 (3) the stated multiplicity $2n - 4 = -2 < 0$ is negative, and
 (4) $\mathrm{Spec}(T_{\sigma_{a_0}}) = \{-1, 1\}$ with characteristic polynomial $X^2 - 1$, so

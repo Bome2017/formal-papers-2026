@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan Nickel, Justo Puerto, Simon Ramoser,
    Alberto Torrejon, "Revisiting transportation problems under Monge costs with applications to
-   the Discrete Ordered Median Problem", arXiv:2602.15151 (v1), https://arxiv.org/abs/2602.15151.
+   the Discrete Ordered Median Problem", arXiv:2602.15151 (v3), https://arxiv.org/abs/2602.15151.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ northwest-corner staircase path `nwPath s d`, their Galois connection and interv
 characterizations, Corollary 2.7, and the bridge to `OrderHom.pointedZeroFinEquiv` from
 Section 2 of Stefan Nickel, Justo Puerto, Simon Ramoser, and Alberto Torrejon, *Revisiting
 transportation problems under Monge costs with applications to the Discrete Ordered Median Problem*
-(`arXiv:2602.15151` (`v1`)).
+(`arXiv:2602.15151` (`v3`)).
 
 ## Main declarations
 
@@ -46,9 +46,9 @@ transportation problems under Monge costs with applications to the Discrete Orde
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 2 (`lines 300–351`): definitions
-of `j_i` (`line 300`) and `i_j` (`line 315`), Corollary 2.7 (`\label{corollary_get_indices}`,
-`lines 328–351`), and the Galois duality matching `OrderHom.pointedZeroFinEquiv`. All proofs rely
+Corresponds to `main.tex`, Section 2 (`lines 281–336`): definitions
+of `j_i` (`line 281`) and `i_j` (`line 296`), Corollary 2.7 (`corollary_get_indices`,
+`lines 309–336`), and the Galois duality matching `OrderHom.pointedZeroFinEquiv`. All proofs rely
 solely on standard Lean axioms. Source discrepancies: None.
 -/
 

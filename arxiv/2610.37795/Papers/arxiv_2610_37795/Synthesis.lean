@@ -12,6 +12,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Papers.arxiv_2610_37795.CandidateBank
+public import Papers.arxiv_2610_37795.RegretBounds
 public import Papers.arxiv_2610_37795.TrellisRecursion
 
 /-!
@@ -31,8 +32,11 @@ axioms, reusing `PaperLib.Probability.MarkovChain.ForwardFiltering` and
    identity `posteriorExpectedLoss_eq_frameMixLoss_sub_kl`, dominance
    `posteriorExpectedLoss_le_frameMixLoss`, telescoping
    `sum_frameMixLoss_trellisPriorSeq_eq_mixLoss`, realized loss bound
-   `sum_realizedLoss_le_sum_frameMixLoss`, and regret bound
-   `sum_posteriorExpectedLoss_add_kl_le_cumulativeLoss_add`.
+   `sum_realizedLoss_le_sum_frameMixLoss`, Markovian trellis regret bounds
+   `sum_posteriorExpectedLoss_add_kl_le_cumulativeLoss_add` and
+   `sum_posteriorExpectedLoss_add_kl_le_trellis`, and the counterexample
+   `not_trellis_posterior_regret_le_theorem2_bound` refuting applying Theorem 2's
+   $\mathcal{O}((k+1)\log M)$ bound directly to the Markovian trellis mix-loss.
 3. **Companion Synthesis Stream and Exact Identity Reconstruction (Section V-C, Theorem 5)**:
    `extendFrameToTime`, causal envelope positivity `sampleEnvelope_pos_of_lt`,
    `prenormalizedSignal`, `companionSynthesisSpectrum`, `recoveredCompanionFrame_eq`, and
@@ -56,7 +60,10 @@ axioms, reusing `PaperLib.Probability.MarkovChain.ForwardFiltering` and
   `Papers.arxiv_2610_37795.sum_frameMixLoss_trellisPriorSeq_eq_mixLoss`,
   `Papers.arxiv_2610_37795.sum_realizedLoss_le_sum_frameMixLoss`,
   `Papers.arxiv_2610_37795.sum_realizedLoss_le_mixLoss`,
-  `Papers.arxiv_2610_37795.sum_posteriorExpectedLoss_add_kl_le_cumulativeLoss_add`.
+  `Papers.arxiv_2610_37795.sum_posteriorExpectedLoss_add_kl_le_cumulativeLoss_add`,
+  `Papers.arxiv_2610_37795.sum_posteriorExpectedLoss_add_kl_le_trellis`,
+  `Papers.arxiv_2610_37795.trellisTheorem4CounterexampleLoss`,
+  `Papers.arxiv_2610_37795.not_trellis_posterior_regret_le_theorem2_bound`.
 * `Papers.arxiv_2610_37795.extendFrameToTime`, `Papers.arxiv_2610_37795.sampleEnvelope`,
   `Papers.arxiv_2610_37795.sampleEnvelope_pos_of_lt`,
   `Papers.arxiv_2610_37795.prenormalizedSignal`,
@@ -72,18 +79,27 @@ axioms, reusing `PaperLib.Probability.MarkovChain.ForwardFiltering` and
 
 ## Source correspondence
 
-* `paper.tex`, Section V-B (lines 456–535): Proposition 2, Eq. `\label{eq:stationary-integral}`,
-  and Theorem 4
-  (`\label{thm:posterior-mix-dominance}`, Eqs. `\label{eq:post-kl-identity}`–
-  `\label{eq:post-cumulative-regret}`).
-* `paper.tex`, Section V-C (lines 536–578): Eqs.
-  `\label{eq:envelope}`–`\label{eq:filtering-stream}` and Theorem 5.
-* `paper.tex`, Section VI (lines 580–620):
-  $\mathcal{E}_{\mathrm{rec}}$ (line 610) and Eq. `\label{eq:hyperbolic-chirp}`.
+* `paper.tex`, Section V-B (lines 456–535): Eqs. (42)–(44) and Proposition 2 (`paper.tex:472-480`),
+  Eq. (46) (`paper.tex:498`, `stationaryPhaseIntegral`), and Theorem 4 (`paper.tex:510-525`,
+  Eqs. (47)–(48)).
+* `paper.tex`, Section V-C (lines 536–578): Eqs. (50)–(52) (`paper.tex:541-555`) and Theorem 5
+  (`paper.tex:557-560`).
+* `paper.tex`, Section VI (lines 580–620): $\mathcal{E}_{\mathrm{rec}}$ (`paper.tex:610`) and
+  Eq. (56) (`paper.tex:615`).
 
 ## Formalization notes
 
-None.
+* **Section V-B, Theorem 4 (`paper.tex:517-523`, Eq. (48))**: Because the forward trellis recursion
+  propagates predictions under the Markovian transition kernel `trellisKernel` rather than Section
+  IV-C's exchangeable Dirichlet-multinomial prior `dirichletSchedulePrior` (see
+  `TrellisRecursion.lean`), the cumulative trellis mix-loss equals
+  `mixLoss (markovSchedulePrior (trellisKernel s_max) π₀) β d` and satisfies the posterior regret
+  bound with code length $\beta^{-1} \ln(1 / P_{\mathrm{trellis}}(\tau^*))$
+  (`sum_posteriorExpectedLoss_add_kl_le_cumulativeLoss_add`,
+  `sum_posteriorExpectedLoss_add_kl_le_trellis`). It does not satisfy Theorem 2's
+  $\mathcal{O}((k+1)\log M)$ Dirichlet-multinomial regret bound directly, as proved by the
+  counterexample `not_trellis_posterior_regret_le_theorem2_bound` ($s_{\max} = 1$, $M = 128$,
+  $k = 0$, $\beta = 1$).
 -/
 
 public section
@@ -414,6 +430,222 @@ theorem sum_posteriorExpectedLoss_add_kl_le_cumulativeLoss_add {s_max M : ℕ}
   rw [heq]
   exact mixLoss_le_cumulativeLoss_add hβ
     (fun τ _ ↦ (ProbabilityTheory.isProbDist_markovPathWeight hK hπ₀).nonneg τ) d hτ hP_pos
+
+/-- Cumulative posterior regret bound specialized to the concrete Markovian trellis kernel
+`trellisKernel s_max` (Theorem 4): for any strictly positive initial distribution $\pi_0$ and any
+bounded-switch comparison schedule $\tau^* \in \mathcal{T}_{k,M}$, the posterior-expected frame
+losses plus scaled KL divergences are bounded above by $D_M(\tau^*) + \beta^{-1} \ln(1 /
+P_{\mathrm{trellis}}(\tau^*))$. -/
+theorem sum_posteriorExpectedLoss_add_kl_le_trellis {s_max M k : ℕ}
+    {π₀ : Fin (s_max + 1) → ℝ} (hπ₀_pos : ∀ s, 0 < π₀ s) (hπ₀_sum : ∑ s, π₀ s = 1)
+    {β : ℝ} (hβ : 0 < β) (d : Fin M → Fin (s_max + 1) → ℝ)
+    {τStar : Fin M → Fin (s_max + 1)} (hτ : τStar ∈ boundedSwitchSchedules s_max k M) :
+    (∑ m : Fin M,
+        posteriorExpectedLoss (trellisPriorSeq (trellisKernel s_max) π₀ β d m.1) β (d m)) +
+      β⁻¹ * (∑ m : Fin M,
+        discreteKL (trellisPosteriorSeq (trellisKernel s_max) π₀ β d m)
+          (trellisPriorSeq (trellisKernel s_max) π₀ β d m.1)) ≤
+      cumulativeLoss d τStar +
+        β⁻¹ * Real.log (1 / markovSchedulePrior (trellisKernel s_max) π₀ τStar) := by
+  have hτ_adm : τStar ∈ admissibleSchedules s_max M :=
+    boundedSwitchSchedules_subset_admissibleSchedules s_max k M hτ
+  have hπ₀ : ProbabilityTheory.IsProbDist π₀ := ⟨fun s ↦ (hπ₀_pos s).le, hπ₀_sum⟩
+  have hP_pos : 0 < markovSchedulePrior (trellisKernel s_max) π₀ τStar := by
+    rw [markovSchedulePrior_apply]
+    split_ifs with hM
+    · refine mul_pos (hπ₀_pos _) (Finset.prod_pos fun i _ ↦ ?_)
+      rw [trellisKernel_apply, trellisTransition_pos_iff_isAdmissibleTransition]
+      have hadm := (isAdmissibleSchedule_iff_fin τStar).mp (mem_admissibleSchedules.mp hτ_adm) i
+      exact hadm
+    · exact zero_lt_one
+  exact sum_posteriorExpectedLoss_add_kl_le_cumulativeLoss_add
+    (isStochasticMatrix_trellisKernel s_max)
+    (fun _ _ h ↦ by
+      rw [trellisKernel_apply]; exact trellisTransition_eq_zero_of_not_isAdmissibleTransition h)
+    hπ₀ hβ d hτ_adm hP_pos
+
+/-- Nonnegative 2-state frame loss assigning loss $0$ to state $s = 0$ and loss $2$ to state
+$s = 1$, used to show that the Markovian trellis mix-loss does not satisfy Theorem 2's
+$\mathcal{O}((k+1)\log M)$ Dirichlet-multinomial regret bound. -/
+def trellisTheorem4CounterexampleLoss (s : Fin 2) : ℝ := if s.1 = 1 then 2 else 0
+
+/-- Pointwise evaluation formula for `trellisTheorem4CounterexampleLoss`. -/
+@[simp, grind =]
+theorem trellisTheorem4CounterexampleLoss_apply (s : Fin 2) :
+    trellisTheorem4CounterexampleLoss s = if s.1 = 1 then 2 else 0 := by rfl
+
+private theorem trellisPriorSeq_counterexample_bounds {M : ℕ}
+    (d : Fin M → Fin 2 → ℝ) (m : ℕ) (hm : m ≤ M) :
+    trellisPriorSeq (trellisKernel 1) (uniformInitialPrior 1) 1 d m ⟨0, by decide⟩ ≤ 2 / 3 ∧
+      1 / 3 ≤ trellisPriorSeq (trellisKernel 1) (uniformInitialPrior 1) 1 d m ⟨1, by decide⟩ := by
+  have hK := isStochasticMatrix_trellisKernel 1
+  have hπ₀ := isProbDist_uniformInitialPrior 1
+  induction m with
+  | zero =>
+    simp only [trellisPriorSeq_zero, uniformInitialPrior_apply]
+    constructor <;> norm_num
+  | succ m _ =>
+    have hm_lt : m < M := by omega
+    have hprob_π : ProbabilityTheory.IsProbDist
+        (trellisPriorSeq (trellisKernel 1) (uniformInitialPrior 1) 1 d m) :=
+      ProbabilityTheory.isProbDist_forwardPriorSeq hK hπ₀ 1 d m
+    have hZ_pos : 0 < marginalFrameEvidence
+        (trellisPriorSeq (trellisKernel 1) (uniformInitialPrior 1) 1 d m) 1 (d ⟨m, hm_lt⟩) :=
+      ProbabilityTheory.forwardExpEvidence_pos hprob_π 1 (d ⟨m, hm_lt⟩)
+    set μ := filteredPosterior
+      (trellisPriorSeq (trellisKernel 1) (uniformInitialPrior 1) 1 d m) 1 (d ⟨m, hm_lt⟩)
+    have hμ_nonneg : ∀ s, 0 ≤ μ s :=
+      fun s ↦ filteredPosterior_nonneg hprob_π.nonneg 1 (d ⟨m, hm_lt⟩) s
+    have hμ_sum : μ ⟨0, by decide⟩ + μ ⟨1, by decide⟩ = 1 := by
+      have h1 := sum_filteredPosterior_eq_one hZ_pos
+      rw [Fin.sum_univ_two] at h1
+      exact h1
+    have h0 : trellisPriorSeq (trellisKernel 1) (uniformInitialPrior 1) 1 d (m + 1) ⟨0, by decide⟩ =
+        μ ⟨0, by decide⟩ * (2 / 3 : ℝ) + μ ⟨1, by decide⟩ * (1 / 4 : ℝ) := by
+      have hk0 : trellisKernel 1 (0 : Fin 2) ⟨0, by decide⟩ = 2 / 3 := by
+        have h0_eq : (0 : Fin 2) = ⟨0, by decide⟩ := rfl
+        rw [trellisKernel_apply, trellisTransition_apply, h0_eq]
+        simp only [trellisMaintainProb_apply, trellisGrowProb_apply, trellisResetProb_apply]
+        norm_num
+      have hk1 : trellisKernel 1 (1 : Fin 2) ⟨0, by decide⟩ = 1 / 4 := by
+        have h1_eq : (1 : Fin 2) = ⟨1, by decide⟩ := rfl
+        rw [trellisKernel_apply, trellisTransition_apply, h1_eq]
+        simp only [trellisMaintainProb_apply, trellisGrowProb_apply, trellisResetProb_apply]
+        norm_num
+      rw [trellisPriorSeq_succ_of_lt (trellisKernel 1) (uniformInitialPrior 1) 1 d hm_lt,
+        propagatePrior_apply, Fin.sum_univ_two, hk0, hk1]
+      rfl
+    have hprob_succ : ProbabilityTheory.IsProbDist
+        (trellisPriorSeq (trellisKernel 1) (uniformInitialPrior 1) 1 d (m + 1)) :=
+      ProbabilityTheory.isProbDist_forwardPriorSeq hK hπ₀ 1 d (m + 1)
+    have hsum_succ :
+        trellisPriorSeq (trellisKernel 1) (uniformInitialPrior 1) 1 d (m + 1) ⟨0, by decide⟩ +
+        trellisPriorSeq (trellisKernel 1) (uniformInitialPrior 1) 1 d (m + 1) ⟨1, by decide⟩ =
+          1 := by
+      have h1 := hprob_succ.sum_eq_one
+      rw [Fin.sum_univ_two] at h1
+      exact h1
+    have h0_le : trellisPriorSeq (trellisKernel 1) (uniformInitialPrior 1) 1 d (m + 1)
+        ⟨0, by decide⟩ ≤ 2 / 3 := by
+      rw [h0]
+      nlinarith [hμ_nonneg ⟨0, by decide⟩, hμ_nonneg ⟨1, by decide⟩]
+    exact ⟨h0_le, by linarith⟩
+
+/-- Counterexample refuting Eq. (48) of Theorem 4 when the Markovian trellis mix-loss is compared
+against Theorem 2's $\mathcal{O}((k+1)\log M)$ Dirichlet-multinomial regret bound
+(`paper.tex:518-522`): for $s_{\max} = 1$, $M = 128$, $k = 0$, $\beta = 1$, uniform $\pi_0$, and
+`trellisTheorem4CounterexampleLoss`, the cumulative posterior loss plus scaled KL divergence
+strictly exceeds $\min_{\tau \in \mathcal{T}_{0,M}} D_M(\tau) + \beta^{-1}(\ln(1/\pi_{\min}) +
+2(k+1)\ln(M/(k+1)) + C k)$. -/
+theorem not_trellis_posterior_regret_le_theorem2_bound :
+    let s_max : ℕ := 1
+    let M : ℕ := 128
+    let k : ℕ := 0
+    let π₀ : Fin (s_max + 1) → ℝ := uniformInitialPrior s_max
+    let K : Matrix (Fin (s_max + 1)) (Fin (s_max + 1)) ℝ := trellisKernel s_max
+    let d : Fin M → Fin (s_max + 1) → ℝ := fun _ ↦ trellisTheorem4CounterexampleLoss
+    ¬ ((∑ m : Fin M, posteriorExpectedLoss (trellisPriorSeq K π₀ 1 d m.1) 1 (d m)) +
+        (1 : ℝ)⁻¹ * (∑ m : Fin M,
+          discreteKL (trellisPosteriorSeq K π₀ 1 d m) (trellisPriorSeq K π₀ 1 d m.1)) ≤
+        bestScheduleLoss s_max k M d +
+          (1 : ℝ)⁻¹ * (Real.log (1 / minInitialPrior π₀) +
+            2 * ((k : ℝ) + 1) * Real.log ((M : ℝ) / ((k : ℝ) + 1)) +
+            ktCodeLengthConst * (k : ℝ))) := by
+  intro s_max M k π₀ K d hle
+  have hK := isStochasticMatrix_trellisKernel s_max
+  have hπ₀ := isProbDist_uniformInitialPrior s_max
+  have heq : (∑ m : Fin M, posteriorExpectedLoss (trellisPriorSeq K π₀ 1 d m.1) 1 (d m)) +
+      (1 : ℝ)⁻¹ * (∑ m : Fin M,
+        discreteKL (trellisPosteriorSeq K π₀ 1 d m) (trellisPriorSeq K π₀ 1 d m.1)) =
+      ∑ m : Fin M, frameMixLoss (trellisPriorSeq K π₀ 1 d m.1) 1 (d m) := by
+    simp_rw [trellisPosteriorSeq_def]
+    exact sum_posteriorExpectedLoss_add_kl_eq_sum_frameMixLoss
+      (fun m ↦ ProbabilityTheory.isProbDist_forwardPriorSeq hK hπ₀ 1 d m.1) one_ne_zero d
+  have he1 : (2 : ℝ) < Real.exp 1 := by
+    linarith [Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)]
+  have hexp_two : Real.exp (-2 : ℝ) < 1 / 4 := by
+    have he2 : (4 : ℝ) < Real.exp 2 := by
+      have hpow : Real.exp (2 : ℝ) = (Real.exp 1) ^ 2 := by
+        rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) * 1 by norm_num, Real.exp_nat_mul]
+      rw [hpow]
+      nlinarith
+    rw [Real.exp_neg]
+    exact inv_lt_of_inv_lt₀ (by positivity) (by norm_num; exact he2)
+  have hlog43 : (1 / 5 : ℝ) < Real.log (4 / 3) := by
+    have hadd : (4 / 5 : ℝ) ≤ Real.exp (-(1 / 5 : ℝ)) := by
+      linarith [Real.add_one_le_exp (-(1 / 5 : ℝ))]
+    have hexp_le : Real.exp (1 / 5 : ℝ) ≤ 5 / 4 := by
+      rw [Real.exp_neg] at hadd
+      rw [← inv_le_inv₀ (by norm_num) (Real.exp_pos _)]
+      norm_num
+      exact hadd
+    have hexp_lt : Real.exp (1 / 5 : ℝ) < 4 / 3 := lt_of_le_of_lt hexp_le (by norm_num)
+    exact (Real.lt_log_iff_exp_lt (by norm_num)).mpr hexp_lt
+  have hterm : ∀ m : Fin M, (1 / 5 : ℝ) < frameMixLoss (trellisPriorSeq K π₀ 1 d m.1) 1 (d m) := by
+    intro m
+    have hprob := ProbabilityTheory.isProbDist_forwardPriorSeq hK hπ₀ 1 d m.1
+    have hZ_pos : 0 < marginalFrameEvidence (trellisPriorSeq K π₀ 1 d m.1) 1 (d m) :=
+      ProbabilityTheory.forwardExpEvidence_pos hprob 1 (d m)
+    have hb := trellisPriorSeq_counterexample_bounds d m.1 m.2.le
+    have hsum_pi : trellisPriorSeq K π₀ 1 d m.1 ⟨0, by decide⟩ +
+        trellisPriorSeq K π₀ 1 d m.1 ⟨1, by decide⟩ = 1 := by
+      dsimp only [s_max, K, π₀]
+      have h1 := hprob.sum_eq_one
+      rw [Fin.sum_univ_two] at h1
+      exact h1
+    have hZ_eq : marginalFrameEvidence (trellisPriorSeq K π₀ 1 d m.1) 1 (d m) =
+        trellisPriorSeq K π₀ 1 d m.1 ⟨0, by decide⟩ +
+          trellisPriorSeq K π₀ 1 d m.1 ⟨1, by decide⟩ * Real.exp (-2 : ℝ) := by
+      rw [marginalFrameEvidence_apply, Fin.sum_univ_two]
+      simp [d, trellisTheorem4CounterexampleLoss, frameLikelihood_apply]
+    have hZ_lt : marginalFrameEvidence (trellisPriorSeq K π₀ 1 d m.1) 1 (d m) < 3 / 4 := by
+      rw [hZ_eq]
+      have h1 : trellisPriorSeq K π₀ 1 d m.1 ⟨1, by decide⟩ * Real.exp (-2 : ℝ) <
+          trellisPriorSeq K π₀ 1 d m.1 ⟨1, by decide⟩ * (1 / 4 : ℝ) :=
+        mul_lt_mul_of_pos_left hexp_two (by linarith [hb.2])
+      linarith [hb.2, hsum_pi]
+    rw [frameMixLoss_apply, inv_one, neg_one_mul]
+    have hlog_lt : Real.log (marginalFrameEvidence (trellisPriorSeq K π₀ 1 d m.1) 1 (d m)) <
+        Real.log (3 / 4) := Real.log_lt_log hZ_pos hZ_lt
+    have hlog_neg : -Real.log (3 / 4 : ℝ) = Real.log (4 / 3) := by
+      rw [← Real.log_inv]; norm_num
+    linarith
+  have hlhs_gt : (128 / 5 : ℝ) <
+      ∑ m : Fin M, frameMixLoss (trellisPriorSeq K π₀ 1 d m.1) 1 (d m) := by
+    have hsum_gt : ∑ _m : Fin M, (1 / 5 : ℝ) <
+        ∑ m : Fin M, frameMixLoss (trellisPriorSeq K π₀ 1 d m.1) 1 (d m) :=
+      Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun m _ ↦ hterm m)
+    have hconst : ∑ _m : Fin M, (1 / 5 : ℝ) = 128 / 5 := by
+      simp [M]; norm_num
+    linarith
+  have hbest_le : bestScheduleLoss s_max k M d ≤ 0 := by
+    have h0 := bestScheduleLoss_le d (constSchedule_mem_boundedSwitchSchedules (s_max := s_max)
+      (k := k) (M := M) ⟨0, by decide⟩)
+    have hcum0 : cumulativeLoss d (constSchedule M ⟨0, by decide⟩) = 0 := by
+      simp [d, trellisTheorem4CounterexampleLoss]
+    linarith
+  have hmin_eq : minInitialPrior π₀ = 1 / 2 := by
+    apply le_antisymm
+    · dsimp only [s_max, π₀]
+      have hle0 := minInitialPrior_le (uniformInitialPrior 1) ⟨0, by decide⟩
+      rw [uniformInitialPrior_apply] at hle0
+      linarith
+    · rw [minInitialPrior_def]
+      refine (Finset.le_min'_iff _ _).mpr ?_
+      intro y hy
+      rcases Finset.mem_image.mp hy with ⟨s, _, rfl⟩
+      dsimp only [s_max, π₀]
+      simp [uniformInitialPrior_apply]; norm_num
+  have hlog2_lt : Real.log 2 < 1 := (Real.log_lt_iff_lt_exp (by norm_num)).mpr he1
+  have hlog128 : Real.log (128 : ℝ) = 7 * Real.log 2 := by
+    rw [show (128 : ℝ) = (2 : ℝ) ^ (7 : ℕ) by norm_num, Real.log_pow]
+    norm_num
+  rw [heq, hmin_eq] at hle
+  simp only [k, M, Nat.cast_zero, zero_add, div_one, mul_zero, add_zero, inv_one, one_mul,
+    one_div_one_div] at hle
+  norm_num only [Nat.cast_ofNat] at hle
+  rw [hlog128] at hle
+  linarith
 
 /-! ### Section V-C: Companion Synthesis Stream and Exact Identity Reconstruction (Theorem 5) -/
 
@@ -747,5 +979,11 @@ theorem synthesis_nonvacuous :
     normalizedReconstructionError_overlapAddSynthesis_eq_zero (by decide : 0 < H)
       (by decide : H ≤ N) hμ_nonneg hμ_sum hw x
   exact ⟨hK, hπ₀, hw, hμ_nonneg, hμ_sum, hdom, hrec, herr⟩
+
+attribute [nolint defsWithUnderscore]
+  compositeSpectrum effectiveWindow stationaryPhaseFunc stationaryPhaseIntegral frameMixLoss
+  posteriorExpectedLoss discreteKL trellisTheorem4CounterexampleLoss extendFrameToTime
+  sampleEnvelope prenormalizedSignal companionSynthesisSpectrum recoveredCompanionFrame
+  overlapAddSynthesis normalizedReconstructionError hyperbolicChirpFreq
 
 end Papers.arxiv_2610_37795

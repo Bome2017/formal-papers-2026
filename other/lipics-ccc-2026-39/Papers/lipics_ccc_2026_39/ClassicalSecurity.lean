@@ -930,6 +930,7 @@ theorem cor_16_inFauxP :
 
 /-- Optional-output `FIND1_n` search family defined for all `n : ℕ` (including `n = 0`, where the
 domain is empty and `Option (Fin 0)` is inhabited by `none`). -/
+@[nolint defsWithUnderscore]
 def findOneOptRel : SearchFamily (fun n => Option (Fin n)) :=
   fun n x o => ∃ i : Fin n, o = some i ∧ findOneRel n x i
 

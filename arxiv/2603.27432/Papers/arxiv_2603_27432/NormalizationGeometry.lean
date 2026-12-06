@@ -109,6 +109,13 @@ noncomputable def coordSumLinearMap (d : ℕ) : (Fin d → ℝ) →ₗ[ℝ] ℝ 
   map_smul' c x := by
     simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
 
+/-- Evaluation of `coordSumLinearMap`. -/
+@[simp]
+lemma coordSumLinearMap_apply (d : ℕ) (x : Fin d → ℝ) :
+    coordSumLinearMap d x = ∑ i : Fin d, x i := by
+  unfold coordSumLinearMap
+  rfl
+
 /-- The zero-sum linear hyperplane `{x ∈ ℝ^d | ∑ i, x i = 0}` (`Section 2.2`). -/
 noncomputable def zeroSumHyperplane (d : ℕ) : Submodule ℝ (Fin d → ℝ) :=
   LinearMap.ker (coordSumLinearMap d)
@@ -159,7 +166,6 @@ lemma layerNormUnit_apply {d : ℕ} (x : Fin d → ℝ) (i : Fin d) :
 def layerNormSphere (d : ℕ) : Set (Fin d → ℝ) :=
   {x | ∑ i : Fin d, x i = 0 ∧ ∑ i : Fin d, (x i) ^ 2 = d}
 
-@[simp]
 lemma mem_layerNormSphere_iff {d : ℕ} (x : Fin d → ℝ) :
     x ∈ layerNormSphere d ↔ ∑ i : Fin d, x i = 0 ∧ ∑ i : Fin d, (x i) ^ 2 = d :=
   Iff.rfl
@@ -352,12 +358,10 @@ def openSimplex (d : ℕ) : Set (Fin d → ℝ) :=
 def closedStdSimplex (d : ℕ) : Set (Fin d → ℝ) :=
   {x | (∀ i : Fin d, 0 ≤ x i) ∧ ∑ i : Fin d, x i = 1}
 
-@[simp]
 lemma mem_openSimplex_iff {d : ℕ} (x : Fin d → ℝ) :
     x ∈ openSimplex d ↔ (∀ i : Fin d, 0 < x i) ∧ ∑ i : Fin d, x i = 1 :=
   Iff.rfl
 
-@[simp]
 lemma mem_closedStdSimplex_iff {d : ℕ} (x : Fin d → ℝ) :
     x ∈ closedStdSimplex d ↔ (∀ i : Fin d, 0 ≤ x i) ∧ ∑ i : Fin d, x i = 1 :=
   Iff.rfl
@@ -617,6 +621,30 @@ def paraboloidSet (d : ℕ) : Set (Fin d → ℝ) :=
     x ((Fin.last (d - 1)).cast (Nat.sub_add_cancel hd)) =
       ∑ j : Fin (d - 1), (x ((Fin.castSucc j).cast (Nat.sub_add_cancel hd))) ^ 2}
 
+/-- Definitional expansion of `paraboloidSet`. -/
+lemma paraboloidSet_def (d : ℕ) :
+    paraboloidSet d =
+      {x | ∃ hd : 0 < d,
+        x ((Fin.last (d - 1)).cast (Nat.sub_add_cancel hd)) =
+          ∑ j : Fin (d - 1), (x ((Fin.castSucc j).cast (Nat.sub_add_cancel hd))) ^ 2} := by
+  unfold paraboloidSet
+  rfl
+
+/-- Membership characterization for `paraboloidSet`. -/
+lemma mem_paraboloidSet_iff {d : ℕ} (x : Fin d → ℝ) :
+    x ∈ paraboloidSet d ↔
+      ∃ hd : 0 < d,
+        x ((Fin.last (d - 1)).cast (Nat.sub_add_cancel hd)) =
+          ∑ j : Fin (d - 1), (x ((Fin.castSucc j).cast (Nat.sub_add_cancel hd))) ^ 2 := by
+  unfold paraboloidSet
+  exact Iff.rfl
+
+/-- Membership characterization for `paraboloidSet (k + 1)`. -/
+lemma mem_paraboloidSet_succ_iff {k : ℕ} (x : Fin (k + 1) → ℝ) :
+    x ∈ paraboloidSet (k + 1) ↔
+      x (Fin.last k) = ∑ j : Fin k, (x (Fin.castSucc j)) ^ 2 := by
+  simp [mem_paraboloidSet_iff]
+
 /-- For `2 ≤ d`, `paraboloidSet d` has full linear span dimension `d` (`Section 3`). -/
 theorem finrank_span_paraboloidSet {d : ℕ} (hd : 2 ≤ d) :
     Module.finrank ℝ (Submodule.span ℝ (paraboloidSet d)) = d := by
@@ -638,6 +666,32 @@ noncomputable def hyperboloidSet (d : ℕ) : Set (Fin d → ℝ) :=
   {x | ∃ hd : 0 < d,
     x ((Fin.last (d - 1)).cast (Nat.sub_add_cancel hd)) =
       Real.sqrt (1 + ∑ j : Fin (d - 1), (x ((Fin.castSucc j).cast (Nat.sub_add_cancel hd))) ^ 2)}
+
+/-- Definitional expansion of `hyperboloidSet`. -/
+lemma hyperboloidSet_def (d : ℕ) :
+    hyperboloidSet d =
+      {x | ∃ hd : 0 < d,
+        x ((Fin.last (d - 1)).cast (Nat.sub_add_cancel hd)) =
+          Real.sqrt
+            (1 + ∑ j : Fin (d - 1), (x ((Fin.castSucc j).cast (Nat.sub_add_cancel hd))) ^ 2)} := by
+  unfold hyperboloidSet
+  rfl
+
+/-- Membership characterization for `hyperboloidSet`. -/
+lemma mem_hyperboloidSet_iff {d : ℕ} (x : Fin d → ℝ) :
+    x ∈ hyperboloidSet d ↔
+      ∃ hd : 0 < d,
+        x ((Fin.last (d - 1)).cast (Nat.sub_add_cancel hd)) =
+          Real.sqrt
+            (1 + ∑ j : Fin (d - 1), (x ((Fin.castSucc j).cast (Nat.sub_add_cancel hd))) ^ 2) := by
+  unfold hyperboloidSet
+  exact Iff.rfl
+
+/-- Membership characterization for `hyperboloidSet (k + 1)`. -/
+lemma mem_hyperboloidSet_succ_iff {k : ℕ} (x : Fin (k + 1) → ℝ) :
+    x ∈ hyperboloidSet (k + 1) ↔
+      x (Fin.last k) = Real.sqrt (1 + ∑ j : Fin k, (x (Fin.castSucc j)) ^ 2) := by
+  simp [mem_hyperboloidSet_iff]
 
 /-- For `2 ≤ d`, `hyperboloidSet d` has full linear span dimension `d` (`Section 3`). -/
 theorem finrank_span_hyperboloidSet {d : ℕ} (hd : 2 ≤ d) :
@@ -662,6 +716,18 @@ theorem finrank_span_hyperboloidSet {d : ℕ} (hd : 2 ≤ d) :
 def saddleSet : Set (Fin 5 → ℝ) :=
   {x | x 4 = (x 0) ^ 2 + (x 1) ^ 2 - (x 2) ^ 2 - (x 3) ^ 2}
 
+/-- Definitional expansion of `saddleSet`. -/
+lemma saddleSet_def :
+    saddleSet = {x : Fin 5 → ℝ | x 4 = (x 0) ^ 2 + (x 1) ^ 2 - (x 2) ^ 2 - (x 3) ^ 2} := by
+  unfold saddleSet
+  rfl
+
+/-- Membership characterization for `saddleSet`. -/
+lemma mem_saddleSet_iff (x : Fin 5 → ℝ) :
+    x ∈ saddleSet ↔ x 4 = (x 0) ^ 2 + (x 1) ^ 2 - (x 2) ^ 2 - (x 3) ^ 2 := by
+  unfold saddleSet
+  exact Iff.rfl
+
 /-- The saddle hypersurface `saddleSet` in `ℝ^5` has full linear span dimension `5`
 (`Section 3`). -/
 theorem finrank_span_saddleSet :
@@ -683,6 +749,34 @@ noncomputable def gaussianBumpSet (d : ℕ) (A α : ℝ) : Set (Fin d → ℝ) :
     x ((Fin.last (d - 1)).cast (Nat.sub_add_cancel hd)) =
       A * Real.exp
         (-α * ∑ j : Fin (d - 1), (x ((Fin.castSucc j).cast (Nat.sub_add_cancel hd))) ^ 2)}
+
+/-- Definitional expansion of `gaussianBumpSet`. -/
+lemma gaussianBumpSet_def (d : ℕ) (A α : ℝ) :
+    gaussianBumpSet d A α =
+      {x | ∃ hd : 0 < d,
+        x ((Fin.last (d - 1)).cast (Nat.sub_add_cancel hd)) =
+          A * Real.exp
+            (-α * ∑ j : Fin (d - 1),
+              (x ((Fin.castSucc j).cast (Nat.sub_add_cancel hd))) ^ 2)} := by
+  unfold gaussianBumpSet
+  rfl
+
+/-- Membership characterization for `gaussianBumpSet`. -/
+lemma mem_gaussianBumpSet_iff {d : ℕ} (A α : ℝ) (x : Fin d → ℝ) :
+    x ∈ gaussianBumpSet d A α ↔
+      ∃ hd : 0 < d,
+        x ((Fin.last (d - 1)).cast (Nat.sub_add_cancel hd)) =
+          A * Real.exp
+            (-α * ∑ j : Fin (d - 1),
+              (x ((Fin.castSucc j).cast (Nat.sub_add_cancel hd))) ^ 2) := by
+  unfold gaussianBumpSet
+  exact Iff.rfl
+
+/-- Membership characterization for `gaussianBumpSet (k + 1) A α`. -/
+lemma mem_gaussianBumpSet_succ_iff {k : ℕ} (A α : ℝ) (x : Fin (k + 1) → ℝ) :
+    x ∈ gaussianBumpSet (k + 1) A α ↔
+      x (Fin.last k) = A * Real.exp (-α * ∑ j : Fin k, (x (Fin.castSucc j)) ^ 2) := by
+  simp [mem_gaussianBumpSet_iff]
 
 private def lastCoordProj (k : ℕ) : (Fin (k + 1) → ℝ) →ₗ[ℝ] ℝ where
   toFun x := x (Fin.last k)

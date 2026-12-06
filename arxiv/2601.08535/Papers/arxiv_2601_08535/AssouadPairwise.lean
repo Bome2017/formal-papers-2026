@@ -14,12 +14,12 @@ public import Papers.arxiv_2601_08535.AssouadUniformBound
 /-!
 # Section VI-C & Section III-A: Literal Pairwise Assouad's Lemma and Uniform Lower Bound
 
-Direct formalization of literal Lemma VI.3 (`\label{lem:assouad}`, eqs. (36)–(37), lines
+Direct formalization of literal Lemma VI.3 (eqs. (36)–(37), lines
 417–429) of Haricharan Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Side
 Information"* (`arXiv:2601.08535v1`), using only the literal pairwise Hamming separation condition
 `∀ u v, ∀ a ∈ A, lam * (hammingDist u v : ℝ) ≤ L (θ u) a + L (θ v) a` for an arbitrary
 nonnegative loss `L` (without any coordinatewise loss decomposition `Lcoord`), together with its
-direct deduction of Theorem III.3 (`\label{thm:uniform_lb}`, eq. (16), lines 177–181). All
+direct deduction of Theorem III.3 (eq. (16), lines 177–181). All
 theorems are proved under standard Lean axioms.
 
 ## Main declarations
@@ -38,15 +38,15 @@ theorems are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex`: Section VI-C (`\label{lem:assouad}`, lines 417–429)
-  and Section III-A (`\label{thm:uniform_lb}`, lines 177–181).
+* `main.tex`: Section VI-C (lines 417–429)
+  and Section III-A (lines 177–181).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_08535
 
@@ -386,6 +386,7 @@ theorem worstCaseL2Risk_ge_assouad_pairwise {d n l : ℕ} {S : Set (EuclideanSpa
   obtain ⟨v, hv⟩ := worstCaseRisk_ge_assouad_pairwise (Set.univ : Set (EuclideanSpace ℝ (Fin d)))
     hS θ hθ_mem hθ_pos (fun π a ↦ dist π a ^ 2) (fun _ _ ↦ sq_nonneg _)
     (fun u v a _ ↦ hL_sep u v a) hkl πhat (fun _ ↦ Set.mem_univ _)
+  rw [← estimatorL2Risk_def] at hv
   exact hv.trans (estimatorL2Risk_le_worstCaseL2Risk hS (hθ_mem v) πhat)
 
 /-- Literal pairwise Assouad lower bound on the minimax squared $\ell_2$-risk

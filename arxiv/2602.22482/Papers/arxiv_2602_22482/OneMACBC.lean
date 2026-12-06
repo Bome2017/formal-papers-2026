@@ -42,7 +42,9 @@ $1$-MAC-BC networks (Theorem 3), and arbitrary bi-directed spanning tree network
 - `Papers.arxiv_2602_22482.sum_cutSetOneMACBC_rate`,
   `Papers.arxiv_2602_22482.sum_outOneMACBC_rate`,
   `Papers.arxiv_2602_22482.sum_inOneMACBC_rate`,
-  `Papers.arxiv_2602_22482.sum_cutSetOneMACBC_real_rate`: repaired Theorem 3 for
+  `Papers.arxiv_2602_22482.sum_cutSetOneMACBC_real_rate`,
+  `Papers.arxiv_2602_22482.sum_outOneMACBC_real_rate`,
+  `Papers.arxiv_2602_22482.sum_inOneMACBC_real_rate`: repaired Theorem 3 for
   cut-set-aligned linear combinations of $1$-MAC-BC networks.
 - `Papers.arxiv_2602_22482.oneMACBCCounterexample₁`,
   `Papers.arxiv_2602_22482.oneMACBCCounterexample₂`,
@@ -62,14 +64,14 @@ $1$-MAC-BC networks (Theorem 3), and arbitrary bi-directed spanning tree network
 ## Source correspondence
 
 Corresponds to Section 3.3 (`A Class of Networks where R^* = \overline{R} = \underline{R}`,
-Definition 4, Theorem `thm:1macbc`, Figure 4, and the bi-directed tree capacity result in Figure 6)
-of `arXiv:2602.22482v1`.
+Definition 4 at `main.tex:470`, Theorem 3 at `main.tex:543`, Figure 4, and the bi-directed tree
+capacity result in Figure 6) of `arXiv:2602.22482v1`.
 
 ## Formalization Notes
 
-In `arXiv:2602.22482v1`, Section 3.3, Theorem `thm:1macbc` states that for any $U$ $1$-MAC-BC
-networks $\mathcal{N}_{MB}^1, \dots, \mathcal{N}_{MB}^U$ sharing the same cut-edge $i^* \to j^*$,
-the combination $\sum_{u=1}^U \lambda_u \vec{\beta}_{MB}^u$ has computation rate
+In `arXiv:2602.22482v1`, Section 3.3, Theorem 3 (`main.tex:543–550`) states that for any $U$
+$1$-MAC-BC networks $\mathcal{N}_{MB}^1, \dots, \mathcal{N}_{MB}^U$ sharing the same cut-edge
+$i^* \to j^*$, the combination $\sum_{u=1}^U \lambda_u \vec{\beta}_{MB}^u$ has computation rate
 $\sum_{u=1}^U \lambda_u$, claiming in the proof that $i^* \to j^*$ continues to be a cut-edge of
 the combined network. Because Definition 4 allows $i^* \to j^*$ to be either an outgoing cut-edge at
 $i^*$ or an incoming cut-edge at $j^*$, combining one network where $i^* \to j^*$ is the unique
@@ -101,8 +103,7 @@ and `jStar` is the unique out-neighbor of `iStar` with nonzero bandwidth. -/
 /-- Definitional unfolding of `IsOutCutEdge`. -/
 lemma isOutCutEdge_def {V : Type*} (N : Network V) (iStar jStar : V) :
     IsOutCutEdge N iStar jStar ↔
-      N.bw iStar jStar = 1 ∧ ∀ j : V, j ≠ jStar → N.bw iStar j = 0 :=
-  Iff.rfl
+      N.bw iStar jStar = 1 ∧ ∀ j : V, j ≠ jStar → N.bw iStar j = 0 := by rfl
 
 /-- The endpoints of an outgoing cut-edge are distinct by looplessness. -/
 theorem IsOutCutEdge.ne {V : Type*} {N : Network V} {iStar jStar : V}
@@ -120,8 +121,7 @@ and `iStar` is the unique in-neighbor of `jStar` with nonzero bandwidth. -/
 /-- Definitional unfolding of `IsInCutEdge`. -/
 lemma isInCutEdge_def {V : Type*} (N : Network V) (iStar jStar : V) :
     IsInCutEdge N iStar jStar ↔
-      N.bw iStar jStar = 1 ∧ ∀ i : V, i ≠ iStar → N.bw i jStar = 0 :=
-  Iff.rfl
+      N.bw iStar jStar = 1 ∧ ∀ i : V, i ≠ iStar → N.bw i jStar = 0 := by rfl
 
 /-- The endpoints of an incoming cut-edge are distinct by looplessness. -/
 theorem IsInCutEdge.ne {V : Type*} {N : Network V} {iStar jStar : V}
@@ -139,8 +139,7 @@ at `iStar` or an incoming cut-edge at `jStar`. -/
 /-- Definitional unfolding of `IsCutEdge`. -/
 lemma isCutEdge_def {V : Type*} (N : Network V) (iStar jStar : V) :
     IsCutEdge N iStar jStar ↔
-      IsOutCutEdge N iStar jStar ∨ IsInCutEdge N iStar jStar :=
-  Iff.rfl
+      IsOutCutEdge N iStar jStar ∨ IsInCutEdge N iStar jStar := by rfl
 
 /-- The endpoints of a cut-edge are distinct by looplessness. -/
 theorem IsCutEdge.ne {V : Type*} {N : Network V} {iStar jStar : V}
@@ -487,8 +486,7 @@ lemma isOneMACBCWith_def {V : Type*} [DecidableEq V] (N : Network V)
       IsCutEdge T.toNetwork iStar jStar ∧
         (∀ i j : V, T.toNetwork.bw i j = 0 → N.bw i j = 0) ∧
         N.bw iStar jStar = 1 ∧
-        T.toNetwork ≤ N :=
-  Iff.rfl
+        T.toNetwork ≤ N := by rfl
 
 /-- `N` is a `1`-MAC-BC network with cut-edge `iStar → jStar` if it is induced by some rooted
 MAC-BC network `T`. -/
@@ -498,8 +496,7 @@ MAC-BC network `T`. -/
 
 /-- Definitional unfolding of `IsOneMACBC`. -/
 lemma isOneMACBC_def {V : Type*} [DecidableEq V] (N : Network V) (iStar jStar : V) :
-    IsOneMACBC N iStar jStar ↔ ∃ T : RootedMACBC V, IsOneMACBCWith N T iStar jStar :=
-  Iff.rfl
+    IsOneMACBC N iStar jStar ↔ ∃ T : RootedMACBC V, IsOneMACBCWith N T iStar jStar := by rfl
 
 /-- `N` is an outgoing `1`-MAC-BC network with cut-edge `iStar → jStar` if it is induced by a
 rooted MAC-BC network `T` for which `iStar → jStar` is an outgoing cut-edge at `iStar`. -/
@@ -518,8 +515,7 @@ lemma isOutOneMACBC_def {V : Type*} [DecidableEq V] (N : Network V) (iStar jStar
         IsOutCutEdge T.toNetwork iStar jStar ∧
           (∀ i j : V, T.toNetwork.bw i j = 0 → N.bw i j = 0) ∧
           N.bw iStar jStar = 1 ∧
-          T.toNetwork ≤ N :=
-  Iff.rfl
+          T.toNetwork ≤ N := by rfl
 
 /-- `N` is an incoming `1`-MAC-BC network with cut-edge `iStar → jStar` if it is induced by a
 rooted MAC-BC network `T` for which `iStar → jStar` is an incoming cut-edge at `jStar`. -/
@@ -538,8 +534,7 @@ lemma isInOneMACBC_def {V : Type*} [DecidableEq V] (N : Network V) (iStar jStar 
         IsInCutEdge T.toNetwork iStar jStar ∧
           (∀ i j : V, T.toNetwork.bw i j = 0 → N.bw i j = 0) ∧
           N.bw iStar jStar = 1 ∧
-          T.toNetwork ≤ N :=
-  Iff.rfl
+          T.toNetwork ≤ N := by rfl
 
 /-- `N` is a cut-set-aligned `1`-MAC-BC network with respect to cut `(S, Sᶜ)` and cut-edge
 `iStar → jStar` if `iStar ∈ S`, `jStar ∉ S`, `IsOneMACBC N iStar jStar`, and `iStar → jStar`
@@ -554,8 +549,7 @@ lemma isCutSetOneMACBC_def {V : Type*} [DecidableEq V] (N : Network V)
     (S : Finset V) (iStar jStar : V) :
     IsCutSetOneMACBC N S iStar jStar ↔
       iStar ∈ S ∧ jStar ∉ S ∧ IsOneMACBC N iStar jStar ∧
-        ∀ i ∈ S, ∀ j ∉ S, (i = iStar ∧ j = jStar) ∨ N.bw i j = 0 :=
-  Iff.rfl
+        ∀ i ∈ S, ∀ j ∉ S, (i = iStar ∧ j = jStar) ∨ N.bw i j = 0 := by rfl
 
 /-- Every outgoing `1`-MAC-BC network is a `1`-MAC-BC network. -/
 theorem IsOutOneMACBC.toIsOneMACBC {V : Type*} [DecidableEq V] {N : Network V}
@@ -855,6 +849,56 @@ theorem sum_inOneMACBC_rate {V : Type*} [Fintype V] [DecidableEq V]
     exact sum_cutSetOneMACBC_rate (Finset.univ.erase jStar) iStar jStar h0.1 h0.2.1 hK N lam
       (fun u ↦ (hN u).toIsCutSetOneMACBC) F
 
+/-- Real-weighted capacity theorem for a linear combination of outgoing `1`-MAC-BC networks
+sharing the same outgoing cut-edge `iStar → jStar`. -/
+theorem sum_outOneMACBC_real_rate {V : Type*} [Fintype V] [DecidableEq V]
+    (iStar jStar : V) (hK : 2 ≤ Fintype.card V)
+    {U : ℕ} (N : Fin U → Network V) (lam : Fin U → ℝ)
+    (hlam : ∀ u : Fin U, 0 ≤ lam u)
+    (hN : ∀ u : Fin U, IsOutOneMACBC (N u) iStar jStar)
+    (M : Network V)
+    (hM : ∀ i j : V, (M.bw i j : ℝ) = ∑ u : Fin U, lam u * ((N u).bw i j : ℝ))
+    (F : Type*) [Field F] [Finite F] :
+    maxComputationRate M F = ∑ u : Fin U, lam u := by
+  cases U with
+  | zero =>
+    have hM0 : M = 0 := by
+      ext i j
+      have h := hM i j
+      simp only [Finset.univ_eq_empty, Finset.sum_empty, Nat.cast_eq_zero] at h
+      exact h
+    rw [hM0, zero_network_rate_eq_zero hK F]
+    simp
+  | succ U' =>
+    have h0 := (hN ⟨0, Nat.zero_lt_succ U'⟩).toIsCutSetOneMACBC
+    exact sum_cutSetOneMACBC_real_rate {iStar} iStar jStar h0.1 h0.2.1 hK N lam hlam
+      (fun u ↦ (hN u).toIsCutSetOneMACBC) M hM F
+
+/-- Real-weighted capacity theorem for a linear combination of incoming `1`-MAC-BC networks
+sharing the same incoming cut-edge `iStar → jStar`. -/
+theorem sum_inOneMACBC_real_rate {V : Type*} [Fintype V] [DecidableEq V]
+    (iStar jStar : V) (hK : 2 ≤ Fintype.card V)
+    {U : ℕ} (N : Fin U → Network V) (lam : Fin U → ℝ)
+    (hlam : ∀ u : Fin U, 0 ≤ lam u)
+    (hN : ∀ u : Fin U, IsInOneMACBC (N u) iStar jStar)
+    (M : Network V)
+    (hM : ∀ i j : V, (M.bw i j : ℝ) = ∑ u : Fin U, lam u * ((N u).bw i j : ℝ))
+    (F : Type*) [Field F] [Finite F] :
+    maxComputationRate M F = ∑ u : Fin U, lam u := by
+  cases U with
+  | zero =>
+    have hM0 : M = 0 := by
+      ext i j
+      have h := hM i j
+      simp only [Finset.univ_eq_empty, Finset.sum_empty, Nat.cast_eq_zero] at h
+      exact h
+    rw [hM0, zero_network_rate_eq_zero hK F]
+    simp
+  | succ U' =>
+    have h0 := (hN ⟨0, Nat.zero_lt_succ U'⟩).toIsCutSetOneMACBC
+    exact sum_cutSetOneMACBC_real_rate (Finset.univ.erase jStar) iStar jStar h0.1 h0.2.1 hK N lam
+      hlam (fun u ↦ (hN u).toIsCutSetOneMACBC) M hM F
+
 /-- Concrete 3-node `1`-MAC-BC network from Figure 4(b), with link bandwidths `0 → 1 : 1`,
 `1 → 0 : 2`, `1 → 2 : 2`, `2 → 1 : 2`, and `0` elsewhere. -/
 @[expose] def fig4bNetwork : Network (Fin 3) where
@@ -1051,8 +1095,7 @@ lemma isBidirectedTreeNetwork_def {V : Type*} (N : Network V) (T : RootedMACTree
       (∀ i j : V, (i ≠ T.root ∧ j = T.parent i) ∨ (j ≠ T.root ∧ i = T.parent j) →
         0 < N.bw i j) ∧
       (∀ i j : V, ¬ ((i ≠ T.root ∧ j = T.parent i) ∨ (j ≠ T.root ∧ i = T.parent j)) →
-        N.bw i j = 0) :=
-  Iff.rfl
+        N.bw i j = 0) := by rfl
 
 /-- Minimum directed link bandwidth across all edges of a bi-directed tree `T` (`0` when `V` has
 at most one vertex). -/

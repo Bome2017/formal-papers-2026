@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,17 +34,17 @@ import Mathlib.Tactic.Ring
 
 Formalization of Appendix A.1--A.2 (`eq:renewal equation appendix`, radius of convergence lemma,
 and `thm:renewal appendix`) of Severin Schraven and Simone Warzel, *"Fractional Quantum Hall
-States: Infinite Matrix Product Representation and its Implications"* (`arXiv:2601.12165v1`).
+States: Infinite Matrix Product Representation and its Implications"* (`arXiv:2601.12165v3`).
 
 ## Formalization Notes
 
-None. For the Appendix A.1 radius lemma (`FQHS_as_MPS_Arxiv.tex`, lines 2059--2064), the formula
+For the Appendix A.1 radius lemma (`FQHS_as_MPS_CMP.tex`, lines 2060--2066), the formula
 `r = min { R_β, min { t ∈ [0, R_α] : α(t) = 1 } }` implicitly requires a non-trivial `β`
 sequence (`∃ n ≥ 1, 0 < β_n`) and `1 ≤ α(t)` for some `t < R_α` (or `α(R_α) ≥ 1`); both
 branches and boundary witnesses are formalized below.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_12165
 
@@ -57,7 +57,7 @@ section RenewalSeries
 
 /-- Discrete renewal recurrence `(2044)`:
 `seqC n = ∑ j ∈ Finset.Ico 1 n, alpha j * seqC (n - j) + beta n` for all `n ≥ 1`. -/
-def IsDiscreteRenewalSeq (alpha beta seqC : ℕ → ℝ) : Prop :=
+@[expose] def IsDiscreteRenewalSeq (alpha beta seqC : ℕ → ℝ) : Prop :=
   ∀ n : ℕ, 1 ≤ n → seqC n = ∑ j ∈ Finset.Ico 1 n, alpha j * seqC (n - j) + beta n
 
 /-- Canonical solution of the discrete renewal recurrence `(2044)` for `alpha` and `beta`. -/
@@ -78,7 +78,7 @@ def renewalSum (a : ℕ → ℝ) (z : ℂ) : ℂ :=
   ∑' n : ℕ, if n = 0 then 0 else (a n : ℂ) * z ^ n
 
 /-- Real generating power series `∑_{n=1}^∞ a n * t ^ n`, omitting index `0`. -/
-def renewalSumReal (a : ℕ → ℝ) (t : ℝ) : ℝ :=
+@[expose] def renewalSumReal (a : ℕ → ℝ) (t : ℝ) : ℝ :=
   ∑' n : ℕ, if n = 0 then 0 else a n * t ^ n
 
 /-- Definitional unfolding of `renewalSumReal`. -/
@@ -995,7 +995,7 @@ private lemma one_sub_mul_one_add_G {p : ℕ → ℝ} (hp0 : p 0 = 0) (hs : Summ
   rw [hdiff, hpz, sub_eq_add_neg, ← tsum_neg]
   congr 1; exact tsum_congr fun k ↦ tailProb_succ_sub_mul_pow hs z k
 
-/-- Exponential convergence theorem `thm:renewal appendix` (`FQHS_as_MPS_Arxiv.tex`,
+/-- Exponential convergence theorem `thm:renewal appendix` (`FQHS_as_MPS_CMP.tex`,
 lines 2085--2154): under `0 < r < 1 ≤ R_β` and `α_n ≤ C exp(-c(n - 1))`, for every `0 < R`
 strictly below `min (R_β / r) ((e^c / r) / (1 + C / (1 - e^{-c})))`, there exists `M > 0`
 such that `|C_n r^n - β(r)/μ| ≤ M R^{-n}` for all `n ≥ 1`. -/
@@ -1266,7 +1266,7 @@ theorem renewal_exp_convergence {alpha beta seqC : ℕ → ℝ}
   rw [hRn] at hMn
   simpa [div_eq_mul_inv, zpow_neg, zpow_natCast] using hMn
 
-/-- Asymptotic `IsBigO` formulation of `thm:renewal appendix` (`FQHS_as_MPS_Arxiv.tex`,
+/-- Asymptotic `IsBigO` formulation of `thm:renewal appendix` (`FQHS_as_MPS_CMP.tex`,
 eq. `(2092)`). -/
 theorem renewal_exp_convergence_isBigO {alpha beta seqC : ℕ → ℝ}
     (hα : ∀ n, 1 ≤ n → 0 ≤ alpha n) (hβ : ∀ n, 1 ≤ n → 0 ≤ beta n)

@@ -33,15 +33,14 @@ Lean axioms.
 All declarations live in `namespace Papers.«arxiv-2605.14882»`:
 - `ExtLinearCactusVert`, `extLinearHub`, `extLinearPendEdge`, `extLinearCycleEdge`,
   `extLinearCactus`, `extLinearCactus_order`, `extLinearCactus_size`, `isUniform_extLinearCactus`,
-  `graphPower_extLinearCactus_two_iso`, `isKCactus_graphPower_iff`,
+  `graphPowerExtLinearCactusTwoIso`, `isKCactus_graphPower_iff`,
   `isLinearKCactus_graphPower_iff`, `isKGraph_extLinearCactus_two`,
   `isLinearKCactus_extLinearCactus`, `isKCactus_extLinearCactus`, `extLinearCactus_cycleCount`,
   `iso_extLinearCactus_two_of_prop`.
 
 ## Source correspondence
 
-- `arXiv:2605.14882v1`, Figure 1 (`\label{figure3}`, lines 227–486) and Section 4 (lines
-  1497–1507, 1592–1689).
+- `arXiv:2605.14882v1`, Figure 1 (lines 227–486) and Section 4 (lines 1497–1507, 1592–1689).
 
 ## Formalization notes
 
@@ -91,19 +90,23 @@ private lemma bergeCycle_ext_of_isUniform_two {H : Hypergraph V} (hu : H.IsUnifo
 
 /-- Canonical vertex type of the extremal linear `k`-cactus `extLinearCactus k m t`
 (`ℒ_{m,t}^{(k)}`). -/
+@[nolint defsWithUnderscore]
 abbrev ExtLinearCactusVert (k m t : ℕ) : Type :=
   Unit ⊕ (Fin (m - 3 * t) × Fin (k - 1)) ⊕ (Fin t × Bool) ⊕ (Fin t × Fin 3 × Fin (k - 2))
 
 /-- The universal center vertex `u` of `extLinearCactus k m t`. -/
+@[nolint defsWithUnderscore]
 def extLinearHub (k m t : ℕ) : ExtLinearCactusVert k m t := Sum.inl ()
 
 lemma extLinearHub_def (k m t : ℕ) : extLinearHub k m t = Sum.inl () := by rfl
 
 /-- The `i`-th pendant hyperedge of `extLinearCactus k m t`. -/
+@[nolint defsWithUnderscore]
 def extLinearPendEdge (k m t : ℕ) (i : Fin (m - 3 * t)) : Set (ExtLinearCactusVert k m t) :=
   insert (Sum.inl ()) {p | ∃ j : Fin (k - 1), p = Sum.inr (Sum.inl (i, j))}
 
 /-- The `r`-th hyperedge (`r : Fin 3`) of the `c`-th `3`-cycle of `extLinearCactus k m t`. -/
+@[nolint defsWithUnderscore]
 def extLinearCycleEdge (k m t : ℕ) (c : Fin t) (r : Fin 3) : Set (ExtLinearCactusVert k m t) :=
   (match r.1 with
     | 0 => {Sum.inl (), Sum.inr (Sum.inr (Sum.inl (c, false)))}
@@ -153,6 +156,7 @@ private lemma mem_extLinearCycleEdge_corner {k m t : ℕ} {c c' : Fin t} {b : Bo
 
 /-- The extremal linear `k`-cactus `ℒ_{m,t}^{(k)}` with `m - 3t` pendant edges and `t` linear
 `3`-cycles sharing `extLinearHub k m t`. -/
+@[nolint defsWithUnderscore]
 def extLinearCactus (k m t : ℕ) : Hypergraph (ExtLinearCactusVert k m t) where
   vertexSet := Set.univ
   edgeSet := Set.range (extLinearPendEdge k m t) ∪
@@ -256,7 +260,8 @@ theorem isUniform_extLinearCactus {k : ℕ} (hk : 2 ≤ k) (m t : ℕ) :
 
 /-- For `2 ≤ k`, `graphPower k (extLinearCactus 2 m t)` is canonically isomorphic to
 `extLinearCactus k m t`. -/
-noncomputable def graphPower_extLinearCactus_two_iso {k : ℕ} (hk : 2 ≤ k) (m t : ℕ) :
+@[nolint defsWithUnderscore]
+noncomputable def graphPowerExtLinearCactusTwoIso {k : ℕ} (hk : 2 ≤ k) (m t : ℕ) :
     (graphPower k (extLinearCactus 2 m t)).Iso (extLinearCactus k m t) := by
   let toRaw : ExtLinearCactusVert k m t →
       ExtLinearCactusVert 2 m t ⊕ (Set (ExtLinearCactusVert 2 m t) × Fin (k - 2))
@@ -434,6 +439,7 @@ private lemma bergeCycle_ext_graphPower {k : ℕ} {G : Hypergraph V} (hu : G.IsU
     simp only [mem_inc_graphPower_iff hu, hed])⟩
 
 /-- Explicit equivalence `BergeCycle G ≃ BergeCycle (graphPower k G)` when `G` is `2`-uniform. -/
+@[nolint defsWithUnderscore]
 noncomputable def bergeCycleGraphPowerEquiv (k : ℕ) {G : Hypergraph V} (hu : G.IsUniform 2) :
     BergeCycle G ≃ BergeCycle (graphPower k G) := by
   refine Equiv.ofBijective (fun C ↦ ⟨mapIncGP k C.inc, ?_⟩) ⟨fun C₁ C₂ heq ↦ ?_, fun D ↦ ?_⟩
@@ -485,7 +491,7 @@ noncomputable def bergeCycleGraphPowerEquiv (k : ℕ) {G : Hypergraph V} (hu : G
 @[simp] theorem bergeCycleGraphPowerEquiv_vertexSet (k : ℕ) {G : Hypergraph V} (hu : G.IsUniform 2)
     (C : BergeCycle G) :
     (bergeCycleGraphPowerEquiv k hu C).vertexSet = ⋃₀ (graphPowerEdge k '' C.edgeSet) := by
-  rw [BergeCycle.vertexSet_def, bergeCycleGraphPowerEquiv_edgeSet]
+  rw [BergeCycle.vertexSet_def, bergeCycleGraphPowerEquiv_edgeSet k hu C]
 
 /-- Taking the `k`-th power of a `2`-uniform hypergraph preserves `cycleCount`. -/
 @[simp] theorem cycleCount_graphPower (k : ℕ) {G : Hypergraph V} (hu : G.IsUniform 2) :
@@ -781,7 +787,7 @@ private lemma extLinearCactus_two_cycleCount (m t : ℕ) :
 /-- For `2 ≤ k`, `extLinearCactus k m t` is a linear `k`-cactus. -/
 theorem isLinearKCactus_extLinearCactus {k : ℕ} (hk : 2 ≤ k) (m t : ℕ) :
     IsLinearKCactus k (extLinearCactus k m t) :=
-  (Iso.isLinearKCactus_iff (graphPower_extLinearCactus_two_iso hk m t)).mp
+  (Iso.isLinearKCactus_iff (graphPowerExtLinearCactusTwoIso hk m t)).mp
     ((isLinearKCactus_graphPower_iff hk (isKGraph_extLinearCactus_two m t)).mpr
       (isLinearKCactus_extLinearCactus_two m t))
 
@@ -793,18 +799,19 @@ theorem isKCactus_extLinearCactus {k : ℕ} (hk : 2 ≤ k) (m t : ℕ) :
 /-- Size of `extLinearCactus k m t` when `2 ≤ k` and `3 * t ≤ m`: `m`. -/
 @[simp] theorem extLinearCactus_size {k m t : ℕ} (hk : 2 ≤ k) (hmt : 3 * t ≤ m) :
     (extLinearCactus k m t).size = m := by
-  rw [← (graphPower_extLinearCactus_two_iso hk m t).size_eq, size_graphPower,
+  rw [← (graphPowerExtLinearCactusTwoIso hk m t).size_eq, size_graphPower,
     extLinearCactus_two_size hmt]
 
 /-- Cycle count of `extLinearCactus k m t` when `2 ≤ k`: `t`. -/
 @[simp] theorem extLinearCactus_cycleCount {k : ℕ} (hk : 2 ≤ k) (m t : ℕ) :
     cycleCount (extLinearCactus k m t) = t := by
-  rw [← Iso.cycleCount_eq (graphPower_extLinearCactus_two_iso hk m t),
+  rw [← Iso.cycleCount_eq (graphPowerExtLinearCactusTwoIso hk m t),
     cycleCount_graphPower k (isKGraph_extLinearCactus_two m t).isUniform,
     extLinearCactus_two_cycleCount]
 
 /-- For `t = 0`, `kStar k m` is canonically isomorphic to `extLinearCactus k m 0`. -/
-noncomputable def iso_kStar_extLinearCactus_zero (k m : ℕ) :
+@[nolint defsWithUnderscore]
+noncomputable def isoKStarExtLinearCactusZero (k m : ℕ) :
     (kStar k m).Iso (extLinearCactus k m 0) := by
   let eqv : V(kStar k m) ≃ V(extLinearCactus k m 0) :=
     { toFun := fun x ↦ match x.1 with

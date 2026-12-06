@@ -23,12 +23,10 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Benchmark Unconstrained Optimization Problems (Section 3)
 
-Formalization of all eight numerical test problems (`\label{UNCONEx-1}` through
-`\label{UNCONEx-9}`) from Section 3 of `arXiv:2604.21526`, the diagonal preconditioning
-equivalence between Example 4 and Example 1 (`\eqref{UNCONEx-st}`–`\eqref{UNCONEx-st33}`),
-positive-definiteness proofs for the diagonal quadratic and discrete 1D Dirichlet Laplacian
-matrices, and global `SS1` convergence guarantees for Examples 7 and 8 (`\label{UNCONEx-8}`,
-`\label{UNCONEx-9}`).
+Formalization of all eight numerical test problems (Examples 1–8) from Section 3 of
+`arXiv:2604.21526`, the diagonal preconditioning equivalence between Example 4 and Example 1
+(Eqs. (33)–(34)), positive-definiteness proofs for the diagonal quadratic and discrete 1D
+Dirichlet Laplacian matrices, and global `SS1` convergence guarantees for Examples 7 and 8.
 
 ## Main declarations
 
@@ -37,13 +35,13 @@ matrices, and global `SS1` convergence guarantees for Examples 7 and 8 (`\label{
   `ex3Minimizer`, `ex3Obj_nonneg`, `ex3Obj_eq_zero_iff`, `ex4Obj`, `ex4Init`, `ex4Grad`,
   `ex4DiagMatrix`, `ex4Grad_eq_toEuclideanLin`, `ex4Grad_eq_zero_iff_ex1Grad_eq_zero`,
   `ex5Obj`, `ex5Init`, `ex5Obj_nonneg`, `ex5Obj_eq_zero_iff`, `ex6Obj`, `ex6Init`, `ex6Obj_nonneg`.
-- **Examples 7–8 (`\label{UNCONEx-8}`, `\label{UNCONEx-9}`)**: `ex8Matrix`, `ex8Rhs`, `ex8Init`,
+- **Examples 7–8 (Section 3)**: `ex8Matrix`, `ex8Rhs`, `ex8Init`,
   `ex8Obj`, `ex8Matrix_posDef`, `tendsto_ss1Iter_ex8`, `tridiagLaplacianMatrix`,
   `tridiagLaplacianMatrix_dotProduct_mulVec`, `tridiagLaplacianMatrix_posDef`,
   `tendsto_ss1Iter_tridiagLaplacian`.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix Topology
 open Filter
@@ -52,19 +50,19 @@ namespace Papers.arxiv_2604_21526
 
 section BenchmarkExamples
 
-/-! ### Example 1 (`\label{UNCONEx-1}`): Separable exponential objective -/
+/-! ### Example 1 (Section 3): Separable exponential objective -/
 
 /-- Separable exponential test objective `f(x) = ∑_{i=1}^n (exp(x_i) - x_i)`
-(`\label{UNCONEx-1}`). -/
-noncomputable def ex1Obj (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+(Example 1, Section 3). -/
+@[expose] noncomputable def ex1Obj (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin n, (Real.exp (x i) - x i)
 
 /-- Definitional unfolding of `ex1Obj`. -/
 theorem ex1Obj_def (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
     ex1Obj n x = ∑ i : Fin n, (Real.exp (x i) - x i) := rfl
 
-/-- Standard initial point `(1, 1, ..., 1)^T` for Example 1 (`\label{UNCONEx-1}`). -/
-noncomputable def ex1Init (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
+/-- Standard initial point `(1, 1, ..., 1)^T` for Example 1 (Section 3). -/
+@[expose] noncomputable def ex1Init (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun _ : Fin n ↦ (1 : ℝ))
 
 /-- Definitional unfolding of `ex1Init`. -/
@@ -75,7 +73,8 @@ theorem ex1Init_def (n : ℕ) :
 theorem ex1Init_apply (n : ℕ) (i : Fin n) : ex1Init n i = 1 := rfl
 
 /-- Exact gradient map `g(x) = (exp(x_1) - 1, ..., exp(x_n) - 1)^T` of `ex1Obj n`
-(`\eqref{UNCONEx-st33}`). -/
+(Eq. (34)). -/
+@[expose]
 noncomputable def ex1Grad (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i : Fin n ↦ Real.exp (x i) - 1)
 
@@ -118,7 +117,7 @@ theorem hasGradientAt_ex1Obj (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
 theorem ex1Obj_zero (n : ℕ) : ex1Obj n 0 = n := by
   simp [ex1Obj_def]
 
-/-- `0` is a global minimizer of `ex1Obj n` (`\label{UNCONEx-1}`). -/
+/-- `0` is a global minimizer of `ex1Obj n` (Example 1, Section 3). -/
 theorem ex1Obj_zero_le (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
     ex1Obj n 0 ≤ ex1Obj n x := by
   rw [ex1Obj_zero, ex1Obj_def]
@@ -191,11 +190,11 @@ theorem ex1Grad_strictMono (n : ℕ) {u v : EuclideanSpace ℝ (Fin n)} (huv : u
     · have h1 : Real.exp (v i₀) < Real.exp (u i₀) := Real.exp_lt_exp.mpr hgt
       nlinarith
 
-/-! ### Example 2 (`\label{UNCONEx-2}`): Broyden tridiagonal least-squares objective -/
+/-! ### Example 2 (Section 3): Broyden tridiagonal least-squares objective -/
 
-/-- Broyden tridiagonal nonlinear least-squares objective (`\label{UNCONEx-2}`) for `n ≥ 2`
+/-- Broyden tridiagonal nonlinear least-squares objective (Example 2, Section 3) for `n ≥ 2`
 (extended by `0` for `n < 2`). -/
-noncomputable def ex2Obj (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+@[expose] noncomputable def ex2Obj (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   if hn : 2 ≤ n then
     ((5 - 3 * x ⟨0, by omega⟩ - (x ⟨0, by omega⟩) ^ 2) * x ⟨0, by omega⟩ -
         3 * x ⟨1, by omega⟩ + 1) ^ 2 +
@@ -220,8 +219,8 @@ theorem ex2Obj_eq_of_two_le {n : ℕ} (hn : 2 ≤ n) (x : EuclideanSpace ℝ (Fi
           x ⟨n - 2, by omega⟩ + 1) ^ 2 := by
   simp [ex2Obj, hn]
 
-/-- Initial point `(-0.8, -0.8, ..., -0.8)^T` for Example 2 (`\label{UNCONEx-2}`). -/
-noncomputable def ex2Init (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
+/-- Initial point `(-0.8, -0.8, ..., -0.8)^T` for Example 2 (Section 3). -/
+@[expose] noncomputable def ex2Init (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun _ : Fin n ↦ (-0.8 : ℝ))
 
 /-- Definitional unfolding of `ex2Init`. -/
@@ -240,11 +239,11 @@ theorem ex2Obj_nonneg (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : 0 ≤ ex2Obj 
       (sq_nonneg _)
   · simp [ex2Obj, hn]
 
-/-! ### Example 3 (`\label{UNCONEx-3}`): Extended Rosenbrock objective -/
+/-! ### Example 3 (Section 3): Extended Rosenbrock objective -/
 
 /-- Extended Rosenbrock test objective `f(x) = ∑_{i=1}^{n-1} ((x_{i+1} - x_i^2)^2 + (1 - x_i)^2)`
-(`\label{UNCONEx-3}`). -/
-noncomputable def ex3Obj (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+(Example 3, Section 3). -/
+@[expose] noncomputable def ex3Obj (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin (n - 1),
     ((x ⟨i.1 + 1, by omega⟩ - (x ⟨i.1, by omega⟩) ^ 2) ^ 2 + (1 - x ⟨i.1, by omega⟩) ^ 2)
 
@@ -254,8 +253,8 @@ theorem ex3Obj_def (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
       ((x ⟨i.1 + 1, by omega⟩ - (x ⟨i.1, by omega⟩) ^ 2) ^ 2 +
         (1 - x ⟨i.1, by omega⟩) ^ 2) := rfl
 
-/-- Initial point `(-1.2, -1.2, ..., -1.2)^T` for Example 3 (`\label{UNCONEx-3}`). -/
-noncomputable def ex3Init (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
+/-- Initial point `(-1.2, -1.2, ..., -1.2)^T` for Example 3 (Section 3). -/
+@[expose] noncomputable def ex3Init (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun _ : Fin n ↦ (-1.2 : ℝ))
 
 /-- Definitional unfolding of `ex3Init`. -/
@@ -266,7 +265,7 @@ theorem ex3Init_def (n : ℕ) :
 theorem ex3Init_apply (n : ℕ) (i : Fin n) : ex3Init n i = -1.2 := rfl
 
 /-- All-ones global minimizer `(1, 1, ..., 1)^T` for Examples 3 and 5. -/
-noncomputable def ex3Minimizer (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
+@[expose] noncomputable def ex3Minimizer (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun _ : Fin n ↦ (1 : ℝ))
 
 /-- Definitional unfolding of `ex3Minimizer`. -/
@@ -315,19 +314,19 @@ theorem ex3Obj_eq_zero_iff {n : ℕ} (hn : n ≠ 1) (x : EuclideanSpace ℝ (Fin
   · rintro rfl
     exact ex3Obj_minimizer n
 
-/-! ### Example 4 (`\label{UNCONEx-4}`) and Preconditioning Equivalence -/
+/-! ### Example 4 (Section 3) and Preconditioning Equivalence -/
 
 /-- Weighted separable exponential objective `f(x) = ∑_{i=1}^n (i / 10) (exp(x_i) - x_i)`
-(`\label{UNCONEx-4}`). -/
-noncomputable def ex4Obj (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+(Example 4, Section 3). -/
+@[expose] noncomputable def ex4Obj (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin n, (((i.1 + 1 : ℝ) / 10) * (Real.exp (x i) - x i))
 
 /-- Definitional unfolding of `ex4Obj`. -/
 theorem ex4Obj_def (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
     ex4Obj n x = ∑ i : Fin n, (((i.1 + 1 : ℝ) / 10) * (Real.exp (x i) - x i)) := rfl
 
-/-- Initial point `(0.3, 0.3, ..., 0.3)^T` for Example 4 (`\label{UNCONEx-4}`). -/
-noncomputable def ex4Init (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
+/-- Initial point `(0.3, 0.3, ..., 0.3)^T` for Example 4 (Section 3). -/
+@[expose] noncomputable def ex4Init (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun _ : Fin n ↦ (0.3 : ℝ))
 
 /-- Definitional unfolding of `ex4Init`. -/
@@ -337,7 +336,8 @@ theorem ex4Init_def (n : ℕ) :
 @[simp]
 theorem ex4Init_apply (n : ℕ) (i : Fin n) : ex4Init n i = 0.3 := rfl
 
-/-- Exact gradient map of `ex4Obj n` (`\eqref{UNCONEx-st}`). -/
+/-- Exact gradient map of `ex4Obj n` (Eq. (33)). -/
+@[expose]
 noncomputable def ex4Grad (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i : Fin n ↦ ((i.1 + 1 : ℝ) / 10) * (Real.exp (x i) - 1))
 
@@ -377,21 +377,21 @@ theorem hasGradientAt_ex4Obj (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
   · ext v
     simp [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, mul_comm]
 
-/-- Diagonal preconditioning matrix `A = diag(1/10, 2/10, ..., n/10)` (`\eqref{UNCONEx-st}`). -/
-noncomputable def ex4DiagMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+/-- Diagonal preconditioning matrix `A = diag(1/10, 2/10, ..., n/10)` (Eq. (33)). -/
+@[expose] noncomputable def ex4DiagMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.diagonal (fun i : Fin n ↦ (i.1 + 1 : ℝ) / 10)
 
 /-- Definitional unfolding of `ex4DiagMatrix`. -/
 theorem ex4DiagMatrix_def (n : ℕ) :
     ex4DiagMatrix n = Matrix.diagonal (fun i : Fin n ↦ (i.1 + 1 : ℝ) / 10) := rfl
 
-/-- Factorization `ex4Grad n x = A (ex1Grad n x)` (`\eqref{UNCONEx-st}`). -/
+/-- Factorization `ex4Grad n x = A (ex1Grad n x)` (Eq. (33)). -/
 theorem ex4Grad_eq_toEuclideanLin (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
     ex4Grad n x = Matrix.toEuclideanLin (ex4DiagMatrix n) (ex1Grad n x) := by
   ext i
   simp [ex4DiagMatrix_def, Matrix.toLpLin_apply, Matrix.mulVec_diagonal]
 
-/-- Preconditioning equivalence `\eqref{UNCONEx-st}`–`\eqref{UNCONEx-st33}`:
+/-- Preconditioning equivalence Eqs. (33)–(34):
 `ex4Grad n x = 0 ↔ ex1Grad n x = 0`. -/
 theorem ex4Grad_eq_zero_iff_ex1Grad_eq_zero (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
     ex4Grad n x = 0 ↔ ex1Grad n x = 0 := by
@@ -405,11 +405,11 @@ theorem ex4Grad_eq_zero_iff_ex1Grad_eq_zero (n : ℕ) (x : EuclideanSpace ℝ (F
   · intro h
     rw [ex4Grad_eq_toEuclideanLin, h, map_zero]
 
-/-! ### Example 5 (`\label{UNCONEx-5}`): Cubic Rosenbrock-type objective -/
+/-! ### Example 5 (Section 3): Cubic Rosenbrock-type objective -/
 
 /-- Cubic Rosenbrock-type test objective `f(x) = ∑_{i=1}^{n-1} ((x_{i+1} - x_i^3)^2 + (1 - x_i)^2)`
-(`\label{UNCONEx-5}`). -/
-noncomputable def ex5Obj (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+(Example 5, Section 3). -/
+@[expose] noncomputable def ex5Obj (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin (n - 1),
     ((x ⟨i.1 + 1, by omega⟩ - (x ⟨i.1, by omega⟩) ^ 3) ^ 2 + (1 - x ⟨i.1, by omega⟩) ^ 2)
 
@@ -419,8 +419,8 @@ theorem ex5Obj_def (n : ℕ) (x : EuclideanSpace ℝ (Fin n)) :
       ((x ⟨i.1 + 1, by omega⟩ - (x ⟨i.1, by omega⟩) ^ 3) ^ 2 +
         (1 - x ⟨i.1, by omega⟩) ^ 2) := rfl
 
-/-- Cyclic initial point `(-1, 2, 1, ..., -1, 2, 1)^T` for Example 5 (`\label{UNCONEx-5}`). -/
-noncomputable def ex5Init (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
+/-- Cyclic initial point `(-1, 2, 1, ..., -1, 2, 1)^T` for Example 5 (Section 3). -/
+@[expose] noncomputable def ex5Init (n : ℕ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i : Fin n ↦
     if i.1 % 3 = 0 then (-1 : ℝ) else if i.1 % 3 = 1 then 2 else 1)
 
@@ -462,10 +462,10 @@ theorem ex5Obj_eq_zero_iff {n : ℕ} (hn : n ≠ 1) (x : EuclideanSpace ℝ (Fin
   · rintro rfl
     exact ex5Obj_minimizer n
 
-/-! ### Example 6 (`\label{UNCONEx-6}`): Coupled trigonometric-quartic objective -/
+/-! ### Example 6 (Section 3): Coupled trigonometric-quartic objective -/
 
-/-- Coupled trigonometric-quartic objective on `ℝ^{2m}` (`\label{UNCONEx-6}`). -/
-noncomputable def ex6Obj (m : ℕ) (x : EuclideanSpace ℝ (Fin (2 * m))) : ℝ :=
+/-- Coupled trigonometric-quartic objective on `ℝ^{2m}` (Example 6, Section 3). -/
+@[expose] noncomputable def ex6Obj (m : ℕ) (x : EuclideanSpace ℝ (Fin (2 * m))) : ℝ :=
   ∑ i : Fin m,
     (((x ⟨2 * i.1, by omega⟩) ^ 2 + (x ⟨2 * i.1 + 1, by omega⟩) ^ 2 +
         x ⟨2 * i.1, by omega⟩ * x ⟨2 * i.1 + 1, by omega⟩) ^ 2 +
@@ -478,8 +478,8 @@ theorem ex6Obj_def (m : ℕ) (x : EuclideanSpace ℝ (Fin (2 * m))) :
           x ⟨2 * i.1, by omega⟩ * x ⟨2 * i.1 + 1, by omega⟩) ^ 2 +
         Real.sin (x ⟨2 * i.1, by omega⟩) ^ 2 + Real.cos (x ⟨2 * i.1 + 1, by omega⟩) ^ 2) := rfl
 
-/-- Alternating initial point `(3, 0.1, ..., 3, 0.1)^T` for Example 6 (`\label{UNCONEx-6}`). -/
-noncomputable def ex6Init (m : ℕ) : EuclideanSpace ℝ (Fin (2 * m)) :=
+/-- Alternating initial point `(3, 0.1, ..., 3, 0.1)^T` for Example 6 (Section 3). -/
+@[expose] noncomputable def ex6Init (m : ℕ) : EuclideanSpace ℝ (Fin (2 * m)) :=
   WithLp.toLp 2 (fun j : Fin (2 * m) ↦ if j.1 % 2 = 0 then (3 : ℝ) else 0.1)
 
 /-- Definitional unfolding of `ex6Init`. -/
@@ -490,28 +490,28 @@ theorem ex6Init_def (m : ℕ) :
 theorem ex6Obj_nonneg (m : ℕ) (x : EuclideanSpace ℝ (Fin (2 * m))) : 0 ≤ ex6Obj m x :=
   Finset.sum_nonneg fun _ _ ↦ add_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _)
 
-/-! ### Example 7 (`\label{UNCONEx-8}` in TeX): Diagonal quadratic objective -/
+/-! ### Example 7 (Section 3): Diagonal quadratic objective -/
 
-/-- Diagonal matrix `A = diag(1, 2, ..., 100)` (`\label{UNCONEx-8}`). -/
-noncomputable def ex8Matrix : Matrix (Fin 100) (Fin 100) ℝ :=
+/-- Diagonal matrix `A = diag(1, 2, ..., 100)` (Example 7, Section 3). -/
+@[expose] noncomputable def ex8Matrix : Matrix (Fin 100) (Fin 100) ℝ :=
   Matrix.diagonal (fun i : Fin 100 ↦ (i.1 + 1 : ℝ))
 
 /-- Definitional unfolding of `ex8Matrix`. -/
 theorem ex8Matrix_def :
     ex8Matrix = Matrix.diagonal (fun i : Fin 100 ↦ (i.1 + 1 : ℝ)) := rfl
 
-/-- Right-hand side vector `b = (1, 1, ..., 1)^T` in `ℝ^{100}` (`\label{UNCONEx-8}`). -/
-noncomputable def ex8Rhs : EuclideanSpace ℝ (Fin 100) :=
+/-- Right-hand side vector `b = (1, 1, ..., 1)^T` in `ℝ^{100}` (Example 7, Section 3). -/
+@[expose] noncomputable def ex8Rhs : EuclideanSpace ℝ (Fin 100) :=
   WithLp.toLp 2 (fun _ : Fin 100 ↦ (1 : ℝ))
 
 /-- Definitional unfolding of `ex8Rhs`. -/
 theorem ex8Rhs_def : ex8Rhs = WithLp.toLp 2 (fun _ : Fin 100 ↦ (1 : ℝ)) := rfl
 
-/-- Zero initial approximation `x_0 = 0` for Example 7 (`\label{UNCONEx-8}`). -/
-noncomputable def ex8Init : EuclideanSpace ℝ (Fin 100) := 0
+/-- Zero initial approximation `x_0 = 0` for Example 7 (Section 3). -/
+@[expose] noncomputable def ex8Init : EuclideanSpace ℝ (Fin 100) := 0
 
-/-- Convex quadratic objective `(1 / 2) ⟪x, A x⟫ - ⟪b, x⟫` (`\label{UNCONEx-8}`). -/
-noncomputable def ex8Obj (x : EuclideanSpace ℝ (Fin 100)) : ℝ :=
+/-- Convex quadratic objective `(1 / 2) ⟪x, A x⟫ - ⟪b, x⟫` (Example 7, Section 3). -/
+@[expose] noncomputable def ex8Obj (x : EuclideanSpace ℝ (Fin 100)) : ℝ :=
   (1 / 2 : ℝ) * ⟪x, Matrix.toEuclideanLin ex8Matrix x⟫_ℝ - ⟪ex8Rhs, x⟫_ℝ
 
 /-- Definitional unfolding of `ex8Obj`. -/
@@ -539,7 +539,7 @@ theorem ex8Matrix_posDef : ex8Matrix.PosDef := by
       have hsq : 0 < v i₀ * v i₀ := mul_self_pos.mpr hi₀
       nlinarith
 
-/-- Global convergence of `SS1` on Example 7 (`\label{UNCONEx-8}`): `ss1Iter` converges to the
+/-- Global convergence of `SS1` on Example 7 (Section 3): `ss1Iter` converges to the
 exact solution `xStar = (1, 1/2, ..., 1/100)^T` from any `x₀`. -/
 theorem tendsto_ss1Iter_ex8 (x₀ : EuclideanSpace ℝ (Fin 100)) :
     Tendsto
@@ -566,11 +566,11 @@ theorem tendsto_ss1Iter_ex8 (x₀ : EuclideanSpace ℝ (Fin 100)) :
     simp [ex8Matrix_def, ex8Rhs_def, Matrix.toLpLin_apply, Matrix.mulVec_diagonal, hpos]
   exact tendsto_ss1Iter_spd hspd zero_lt_one hcoerc hstar x₀
 
-/-! ### Example 8 (`\label{UNCONEx-9}` in TeX): 1D discrete Dirichlet Laplacian -/
+/-! ### Example 8 (Section 3): 1D discrete Dirichlet Laplacian -/
 
 /-- 1D discrete Dirichlet Laplacian tridiagonal matrix with mesh `h = 11 / n`, diagonal `2 / h^2`,
-and sub- and super-diagonal entries `-1 / h^2` (`\label{UNCONEx-9}`). -/
-noncomputable def tridiagLaplacianMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
+and sub- and super-diagonal entries `-1 / h^2` (Example 8, Section 3). -/
+@[expose] noncomputable def tridiagLaplacianMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   let h : ℝ := 11 / (n : ℝ)
   Matrix.of fun i j : Fin n ↦
     if i.1 = j.1 then 2 / h ^ 2
@@ -694,7 +694,7 @@ private lemma tridiag_raw_energy : ∀ (n : ℕ) [NeZero n] (v : Fin n → ℝ),
     rw [mul_comm (v ⟨1 + m, by omega⟩ ^ 2) 2, two_mul, ← two_nsmul]
     ac_rfl
 
-/-- Discrete Dirichlet energy identity for `tridiagLaplacianMatrix n` (`\label{UNCONEx-9}`). -/
+/-- Discrete Dirichlet energy identity for `tridiagLaplacianMatrix n` (Example 8, Section 3). -/
 theorem tridiagLaplacianMatrix_dotProduct_mulVec (n : ℕ) [NeZero n] (v : Fin n → ℝ) :
     star v ⬝ᵥ (tridiagLaplacianMatrix n *ᵥ v) =
       (1 / (11 / (n : ℝ)) ^ 2) *
@@ -710,7 +710,7 @@ theorem tridiagLaplacianMatrix_dotProduct_mulVec (n : ℕ) [NeZero n] (v : Fin n
   split_ifs <;> ring
 
 /-- For every `n ≥ 1`, `tridiagLaplacianMatrix n` is symmetric positive definite
-(`Matrix.PosDef`, `\label{UNCONEx-9}`). -/
+(`Matrix.PosDef`, Example 8). -/
 theorem tridiagLaplacianMatrix_posDef (n : ℕ) [NeZero n] :
     (tridiagLaplacianMatrix n).PosDef := by
   rw [Matrix.posDef_iff_dotProduct_mulVec]
@@ -782,7 +782,7 @@ private lemma discrete_poincare_pointwise (n : ℕ) [NeZero n] (v : Fin n → �
     linarith only [hcancel]
 
 /-- Global convergence of `SS1` on the 1D discrete Dirichlet Laplacian system
-`\label{UNCONEx-9}` (`b = A x^*`): for every `n ≥ 1` and any `x^*`, `x₀`, `ss1Iter` converges
+Example 8 (`b = A x^*`): for every `n ≥ 1` and any `x^*`, `x₀`, `ss1Iter` converges
 globally to `x^*`. -/
 theorem tendsto_ss1Iter_tridiagLaplacian (n : ℕ) [NeZero n]
     (xStar x₀ : EuclideanSpace ℝ (Fin n)) :

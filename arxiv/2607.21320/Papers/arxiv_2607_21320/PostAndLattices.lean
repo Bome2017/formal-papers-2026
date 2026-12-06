@@ -26,26 +26,26 @@ Weiss).
 
 ## Source correspondence
 
-- Section 3 preamble (`main.tex` lines 259–288):
-  - `\label{Definition:PostComplete}` → `IsPostComplete`, `isPostComplete_iff_ssubset_univ`
-  - `\label{Definition:PostNumber}` → `postNumber`
-  - `\label{Lemma:MaxPostCompleteExtensions}` → `postNumber_le_two_pow_aleph0`
-  - `\label{Lemma:Lindenbaum}` → `exists_postComplete_extension`, `one_le_postNumber`
-- Section 3.1 (`main.tex` lines 291–301, including Footnote 8):
+- Section 3 preamble (`main.tex:259–288`):
+  - Definition 7 (`main.tex:264–267`) → `IsPostComplete`, `isPostComplete_iff_ssubset_univ`
+  - Definition 8 (`main.tex:269–272`) → `postNumber`
+  - Lemma 1 (`main.tex:276–279`) → `postNumber_le_two_pow_aleph0`
+  - Lemma 2 (`main.tex:284–287`) → `exists_postComplete_extension`, `one_le_postNumber`
+- Section 3.1 (`main.tex:291–301`, including Footnote 8):
   - Complete coatomic extension lattices `Ext`, `rExt`, `nExt`, `RExt`, and `NExt`
   - Coatom characterizations `Ext.isCoatom_iff_isPostComplete`, `postNumber_eq_card_coatoms_ext`,
     `rExt.isCoatom_iff`, `nExt.isCoatom_iff`, `RExt.isCoatom_iff`, and `NExt.isCoatom_iff`
   - Rule-preserving Lindenbaum lemmas `exists_maximal_semiregular`,
     `exists_maximal_seminormal`, `exists_maximal_regular`, and `exists_maximal_normal`
-- Section 3.2 opening (`main.tex` lines 305–310):
-  - `\label{Lemma:SegerbergA}` (Segerberg/Tarski) → `postNumber_eq_one_iff` and
+- Section 3.2 opening (`main.tex:305–310`):
+  - Lemma 3 (Segerberg/Tarski, `main.tex:307–310`) → `postNumber_eq_one_iff` and
     `eq_of_postComplete_of_complete_on_fmBot`
-- Section 3.3 (`main.tex` lines 674–686):
-  - `\label{def:ind}` → `IsIndependent`
-  - `\label{lem:segerbergunc}` → `two_pow_aleph0_le_postNumber_of_independent` and
+- Section 3.3 (`main.tex:674–686`):
+  - Definition 11 (`main.tex:674–676`) → `IsIndependent`
+  - Lemma 9 (`main.tex:683–685`) → `two_pow_aleph0_le_postNumber_of_independent` and
     `postNumber_eq_two_pow_aleph0_of_independent`
 
-## Axioms and errata
+## Axioms and Formalization Notes
 
 All declarations in this module depend only on standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).

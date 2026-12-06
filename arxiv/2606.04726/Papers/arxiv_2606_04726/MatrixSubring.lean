@@ -58,7 +58,7 @@ nonzero identity and any central elements `s, t ∈ Subring.center R`, the unita
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_04726
 
@@ -68,6 +68,7 @@ section HSubringDef
 
 /-- The unital subring `H_{(s,t)}(R)` of `Matrix (Fin 3) (Fin 3) R` consisting of matrices
 `[[a, 0, 0], [c, d, e], [0, 0, f]]` satisfying `a = d + s * c` and `d = f + t * e`. -/
+@[expose, nolint defsWithUnderscore]
 def hSubring (R : Type*) [Ring R] (s t : Subring.center R) :
     Subring (Matrix (Fin 3) (Fin 3) R) where
   carrier := {M : Matrix (Fin 3) (Fin 3) R |
@@ -185,6 +186,7 @@ theorem hSubring_one_one {R : Type*} [Ring R] {s t : Subring.center R} (A : hSub
 
 /-- Construct an element of `hSubring R s t` from its free entries `c = A 1 0`, `e = A 1 2`, and
 `f = A 2 2`, with `A 1 1 = f + t * e` and `A 0 0 = (f + t * e) + s * c`. -/
+@[expose, nolint defsWithUnderscore]
 def mkHMatrix (R : Type*) [Ring R] (s t : Subring.center R) (c e f : R) : hSubring R s t :=
   ⟨Matrix.of fun i j ↦
       match i.val, j.val with

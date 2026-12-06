@@ -50,8 +50,8 @@ exponential-vs-quadratic estimates of Remark `rem:control_constraints` (`eq:leng
 ## Source correspondence
 
 * `arXiv:2605.04688`, `main.tex`:
-  - Section 3.1 (`\label{eq:cost}`, Theorem `\label{prop:H3}`(i), Theorem `\label{prop:H3}`(ii)
-    Step 1, Remark `\label{rem:control_constraints}`).
+  - Section 3.1 (Eq. (3.9) (`eq:cost`), Theorem 3.3 (`prop:H3`)(i), Theorem 3.3 (`prop:H3`)(ii)
+    Step 1, Remark 3.5 (`rem:control_constraints`)).
 
 ## Formalization Notes
 
@@ -71,6 +71,7 @@ section GramOperator
 
 /-- The pointwise Gram multiplication operator $(Mu)(t) = M u(t)$ on
 `ControlSpace N T = L²([0, T]; ℝ^N)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gramOp (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ}
     (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ) (T : ℝ) :
     ControlSpace N T →L[ℝ] ControlSpace N T :=
@@ -194,6 +195,7 @@ theorem continuous_controlPenalty {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N :
     (hasFDerivAt_controlPenalty hΩ hb hT lam u).continuousAt
 
 /-- Smallest eigenvalue $\lambda_{\min}(M)$ of the Gram matrix $M$ for $N > 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gramMatrixMinEig (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ}
     (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ) (hN : 0 < N) : ℝ :=
   Finset.univ.inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, hN⟩⟩)
@@ -756,6 +758,7 @@ section CostAndWellPosedness
 
 /-- Regularized interface length at time $t$:
 $\mathcal{L}_\varepsilon(\psi; t) = \int_0^1 \ell_\varepsilon(a(t, s))\,ds$. -/
+@[nolint defsWithUnderscore]
 noncomputable def regInterfaceLength {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ} {T : ℝ}
     {h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h) (hT : 0 ≤ T)
@@ -774,6 +777,7 @@ lemma regInterfaceLength_def {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ}
 /-- Regularized optimal-control cost functional (`eq:cost`):
 $\mathcal{J}_{\lambda, \varepsilon}(u) = -\int_0^1 \ell_\varepsilon(a(T, s))\,ds +
 \frac{\lambda}{2} \int_0^T \|\psi(t, \cdot)\|_{L^2(\Omega)}^2\,dt$. -/
+@[nolint defsWithUnderscore]
 noncomputable def costFunctional {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ} {T : ℝ}
     {h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h) (hT : 0 ≤ T)

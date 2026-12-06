@@ -99,7 +99,7 @@ From `arXiv:2608.03737`:
 None in the results covered by this module.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -120,6 +120,7 @@ e^{\varepsilon_0}((e^l - e^\alpha)(-1 + \delta) + \delta)}
 {-e^{\varepsilon_0}(e^\alpha + e^l(-1 + \delta)) + e^l(-1 + e^\alpha + \delta)}$
 obtained by equating the $(\alpha, \beta, \delta)$ CPL formula at privacy budget $\varepsilon_0$ to
 the exact leakage $l = \mathrm{CPL}^\star(\varepsilon_0)$. -/
+@[expose]
 noncomputable def calibratedBeta (α δ ε₀ l : ℝ) : ℝ :=
   Real.log
     ((-1 + Real.exp α + δ + Real.exp l * δ - Real.exp α * δ -
@@ -152,6 +153,7 @@ $g'(\alpha, \delta, \varepsilon_0, A, B) =
 {-1 + A - A e^{\varepsilon_0} + e^\alpha(1 + B(-1 + e^{\varepsilon_0}))}$
 expressed in terms of the selected subset probability sums $A = \sum_{i \in S} G_i$ and
 $B = \sum_{i \in S} G'_i$ at calibration budget $\varepsilon_0$. -/
+@[expose]
 noncomputable def calibratedGPrime (α δ ε₀ A B : ℝ) : ℝ :=
   (A - δ + B * (-1 + δ - Real.exp ε₀ * δ)) /
     (-1 + A - A * Real.exp ε₀ + Real.exp α * (1 + B * (-1 + Real.exp ε₀)))
@@ -173,6 +175,7 @@ lemma calibratedGPrime_apply (α δ ε₀ A B : ℝ) :
 $f_{\alpha, \delta, \varepsilon}(g) =
 \frac{1 + (e^\alpha g + \delta)(e^\varepsilon - 1)}{1 + g(e^\varepsilon - 1)}$
 parameterized by the intersection coordinate $g$. -/
+@[expose]
 noncomputable def calibratedAltObj (α δ ε g : ℝ) : ℝ :=
   (1 + (Real.exp α * g + δ) * (Real.exp ε - 1)) / (1 + g * (Real.exp ε - 1))
 

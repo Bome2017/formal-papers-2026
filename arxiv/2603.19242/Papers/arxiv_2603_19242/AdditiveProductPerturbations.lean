@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eszter Gselmann, Tomasz Małolepszy, Janusz
-   Matkowski, "Perturbations of Cauchy differences", arXiv:2603.19242,
+   Matkowski, "Perturbations of Cauchy differences", arXiv:2603.19242 (v1),
    https://arxiv.org/abs/2603.19242. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,55 +13,62 @@ module
 public import Mathlib.Algebra.Group.TypeTags.Basic
 public import Papers.arxiv_2603_19242.Defs
 
+import PaperLib.Analysis.Real.CauchyFunctional
+
 /-!
 # Multiplicative and Additive Product Perturbations of Cauchy Differences
 
-Formalization of Section 2.1 (`Theorem 1`, `Corollaries 6–9`, and `Remark 1`) of Eszter
-Gselmann, Tomasz Małolepszy, and Janusz Matkowski, *Perturbations of Cauchy differences*
-(`arXiv:2603.19242`), including the quadratic-additive and quadratic-logarithmic solution
-branches in `Theorem 1` (`\label{thm_exp_sol}`) and `Corollaries 6–9`
-(`README.md` Formalization Notes Item 2). Corollaries 10–11 on `D* ∈ {ℝ, [0, +∞)}` live in
-`Papers.«arxiv-2603.19242».StarDomainPerturbations`.
+Formalization of Section 2.1 (`Theorem 1`, `Corollaries 6–9`, and the one-sided boundedness
+remark, `Cauchy_differences.tex:695-1037`) of Eszter Gselmann, Tomasz Małolepszy, and Janusz
+Matkowski, *Perturbations of Cauchy differences* (`arXiv:2603.19242v1`), including the
+quadratic-additive and quadratic-logarithmic solution branches in `Theorem 1` and
+`Corollaries 6–9` (`README.md` Formalization Notes Item 2). Corollaries 10–11 on
+`D* ∈ {ℝ, [0, +∞)}` live in `Papers.arxiv_2603_19242.StarDomainPerturbations`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2603.19242».cauchyDiff_eq_mul_self_iff` (**Theorem 1** `\label{thm_exp_sol}`):
-  classification of solutions `(f, α)` on any group `(G, ·)` into `ℂ` for
-  `f (x * y) - f x - f y = α x * α y`, including both the polynomial-additive and
+- `Papers.arxiv_2603_19242.cauchyDiff_eq_mul_self_iff` (**Theorem 1**,
+  `Cauchy_differences.tex:695-709`): classification of solutions `(f, α)` on any group `(G, ·)`
+  into `ℂ` for `f (x * y) - f x - f y = α x * α y`, including both the polynomial-additive and
   exponential-additive families.
-- `Papers.«arxiv-2603.19242».counterexample_thm1_unamended`: explicit counterexample
+- `Papers.arxiv_2603_19242.counterexample_thm1_unamended`: explicit counterexample
   (`f x = (1 / 2) * x ^ 2`, `α x = x` on `(ℝ, +)`) showing the necessity of the quadratic-additive
   branch omitted in the published statement of Theorem 1 (`README.md` Formalization Notes Item 2).
-- `Papers.«arxiv-2603.19242».real_add_complex_cauchyDiff_eq_mul_self_iff` (**Corollary 6**
-  `cor_add_C`): specialization of Theorem 1 to `(ℝ, +)`.
-- `Papers.«arxiv-2603.19242».real_add_regular_cauchyDiff_eq_mul_self_iff` (**Corollary 7**
-  `\label{cor_add_reg}`) and `Papers.«arxiv-2603.19242».counterexample_cor7_unamended`:
+- `Papers.arxiv_2603_19242.real_add_complex_cauchyDiff_eq_mul_self_iff` (**Corollary 6**,
+  `Cauchy_differences.tex:903-917`): specialization of Theorem 1 to `(ℝ, +)`.
+- `Papers.arxiv_2603_19242.real_add_regular_cauchyDiff_eq_mul_self_iff` (**Corollary 7**,
+  `Cauchy_differences.tex:921-949`) and `Papers.arxiv_2603_19242.counterexample_cor7_unamended`:
   regular real solutions on `(ℝ, +)`.
-- `Papers.«arxiv-2603.19242».remark1_one_sided_boundedness` (**Remark 1**): one-sided boundedness
-  of real exponential-perturbation solutions on `ℝ`.
-- `Papers.«arxiv-2603.19242».mulDomain_complex_cauchyDiff_eq_mul_self_iff` (**Corollary 8**
-  `\label{cor_multD}`): complex solutions on multiplicative domains `D ∈ {ℝˣ, (0, +∞)}`.
-- `Papers.«arxiv-2603.19242».mulDomain_real_regular_cauchyDiff_eq_mul_self_iff` (**Corollary 9**
-  `\label{eq_mult_reg}`) and `Papers.«arxiv-2603.19242».counterexample_cor9_unamended`: regular
-  real solutions on `D ∈ {ℝˣ, (0, +∞)}`.
+- `Papers.arxiv_2603_19242.remark1_one_sided_boundedness` and
+  `Papers.arxiv_2603_19242.remark1_bounded_below_not_regular` (**Remark after Corollary 7**,
+  `Cauchy_differences.tex:974-987`): one-sided boundedness of real exponential-perturbation
+  solutions on `ℝ` and a discontinuous bounded-below witness.
+- `Papers.arxiv_2603_19242.mulDomain_complex_cauchyDiff_eq_mul_self_iff` (**Corollary 8**,
+  `Cauchy_differences.tex:992-1006`): complex solutions on multiplicative domains
+  `D ∈ {ℝˣ, (0, +∞)}`.
+- `Papers.arxiv_2603_19242.mulDomain_real_regular_cauchyDiff_eq_mul_self_iff` (**Corollary 9**,
+  `Cauchy_differences.tex:1009-1037`) and `Papers.arxiv_2603_19242.counterexample_cor9_unamended`:
+  regular real solutions on `D ∈ {ℝˣ, (0, +∞)}`.
 
 ## Source correspondence
 
-- `Cauchy_differences.tex` (`arXiv:2603.19242`, Section 2.1):
-  - `\label{thm_exp_sol}`: `cauchyDiff_eq_mul_self_iff` (`README.md` Formalization Notes Item 2).
-  - Corollary 6 (`cor_add_C`): `real_add_complex_cauchyDiff_eq_mul_self_iff`.
-  - Corollary 7 (`\label{cor_add_reg}`): `real_add_regular_cauchyDiff_eq_mul_self_iff`.
-  - Remark (One-sided boundedness): `remark1_one_sided_boundedness`.
-  - Corollary 8 (`\label{cor_multD}`): `mulDomain_complex_cauchyDiff_eq_mul_self_iff`.
-  - Corollary 9 (`\label{eq_mult_reg}`): `mulDomain_real_regular_cauchyDiff_eq_mul_self_iff`.
+- `Cauchy_differences.tex` (`arXiv:2603.19242v1`, Section 2.1):
+  - Theorem 1 (`Cauchy_differences.tex:695-709`): `cauchyDiff_eq_mul_self_iff`.
+  - Corollary 6 (`Cauchy_differences.tex:903-917`): `real_add_complex_cauchyDiff_eq_mul_self_iff`.
+  - Corollary 7 (`Cauchy_differences.tex:921-949`): `real_add_regular_cauchyDiff_eq_mul_self_iff`.
+  - Remark (One-sided boundedness, `Cauchy_differences.tex:974-987`):
+    `remark1_one_sided_boundedness`, `remark1_bounded_below_not_regular`.
+  - Corollary 8 (`Cauchy_differences.tex:992-1006`): `mulDomain_complex_cauchyDiff_eq_mul_self_iff`.
+  - Corollary 9 (`Cauchy_differences.tex:1009-1037`):
+    `mulDomain_real_regular_cauchyDiff_eq_mul_self_iff`.
 
 ## Formalization Notes
 
-See `Papers/arxiv-2603.19242/README.md` (`## Formalization Notes`, Item 2: `\label{thm_exp_sol}`
-and Corollaries 6–9).
+See `README.md` (`## Formalization Notes`, Item 2: Theorem 1 and Corollaries 6–9; Item 9: one-sided
+boundedness remark).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_19242
 
@@ -212,14 +219,14 @@ private theorem cauchyDiff_eq_mul_self_iff_field {G 𝔽 : Type*} [Group G] [Fie
 
 end FieldClassification
 
-/-! ### Section 2.1, Theorem 1 (`\label{thm_exp_sol}`) and Counterexample -/
+/-! ### Section 2.1, Theorem 1 (`Cauchy_differences.tex:695-709`) and Counterexample -/
 
 section Theorem1
 
-/-- **Theorem 1 (`\label{thm_exp_sol}`)**: Let `(G, ·)` be a group and `f, α : G → ℂ`. Then
-`f (x * y) - f x - f y = α x * α y` holds for all `x, y : G` if and only if there exist additive
-functions `a₁, a₂ : G → ℂ`, an exponential function `m : G → ℂ`, and complex constants `c₀, α₀ : ℂ`
-such that either:
+/-- **Theorem 1 (`Cauchy_differences.tex:695-709`)**: Let `(G, ·)` be a group and `f, α : G → ℂ`.
+Then `f (x * y) - f x - f y = α x * α y` holds for all `x, y : G` if and only if there exist
+additive functions `a₁, a₂ : G → ℂ`, an exponential function `m : G → ℂ`, and complex constants
+`c₀, α₀ : ℂ` such that either:
 1. `α x = a₁ x + c₀` and `f x = (1 / 2) * a₁ x ^ 2 + a₂ x - c₀ ^ 2` with `a₁ x * c₀ = 0` for all
    `x : G` (covering both the constant-`α` family `a₁ = 0` and the quadratic-additive family
    `c₀ = 0`), or
@@ -235,11 +242,11 @@ theorem cauchyDiff_eq_mul_self_iff {G : Type*} [Group G] (f α : G → ℂ) :
           (∀ x : G, f x = a₂ x + α₀ ^ 2 * (m x - 1)))) := by
   simpa [one_div] using cauchyDiff_eq_mul_self_iff_field (two_ne_zero : (2 : ℂ) ≠ 0) f α
 
-/-- **Counterexample to the unamended form of Theorem 1 (`\label{thm_exp_sol}`, `README.md`
-Formalization Notes Item 2)**: On `(ℝ, +)` (written multiplicatively as `Multiplicative ℝ`), the
-pair `f x = (1 / 2) * x ^ 2`, `α x = x` solves `f (x + y) - f x - f y = α x * α y`, yet cannot be
-written in the form `α x = α₀ * (m x - 1)`, `f x = γ₀ * a x + α₀ ^ 2 * (m x - 1)` with `a`
-additive and `m` exponential. -/
+/-- **Counterexample to the unamended form of Theorem 1 (`Cauchy_differences.tex:695-709`,
+`README.md` Formalization Notes Item 2)**: On `(ℝ, +)` (written multiplicatively as
+`Multiplicative ℝ`), the pair `f x = (1 / 2) * x ^ 2`, `α x = x` solves
+`f (x + y) - f x - f y = α x * α y`, yet cannot be written in the form `α x = α₀ * (m x - 1)`,
+`f x = γ₀ * a x + α₀ ^ 2 * (m x - 1)` with `a` additive and `m` exponential. -/
 theorem counterexample_thm1_unamended :
     let f : Multiplicative ℝ → ℂ := fun x ↦ (1 / 2 : ℂ) * ((Multiplicative.toAdd x : ℝ) : ℂ) ^ 2
     let α : Multiplicative ℝ → ℂ := fun x ↦ ((Multiplicative.toAdd x : ℝ) : ℂ)
@@ -322,10 +329,11 @@ private lemma isRegularOn_sub_continuousOn {D : Set ℝ} (hD_open : IsOpen D) {f
       simpa [Real.norm_eq_abs] using hB x (Metric.ball_subset_closedBall hx)
     exact (abs_sub _ _).trans (add_le_add hfx hgx)
 
-/-- **Corollary 6 (`cor_add_C`)**: Let `f, α : ℝ → ℂ`. Then `f (x + y) - f x - f y = α x * α y`
-holds for all `x, y : ℝ` if and only if there exist additive functions `a₁, a₂ : ℝ → ℂ`, an
-exponential function `m : ℝ → ℂ`, and constants `c₀, α₀ : ℂ` satisfying either the
-quadratic-additive / constant-`α` branch or the exponential-additive branch. -/
+/-- **Corollary 6 (`Cauchy_differences.tex:903-917`)**: Let `f, α : ℝ → ℂ`. Then
+`f (x + y) - f x - f y = α x * α y` holds for all `x, y : ℝ` if and only if there exist additive
+functions `a₁, a₂ : ℝ → ℂ`, an exponential function `m : ℝ → ℂ`, and constants `c₀, α₀ : ℂ`
+satisfying either the quadratic-additive / constant-`α` branch or the exponential-additive
+branch. -/
 theorem real_add_complex_cauchyDiff_eq_mul_self_iff (f α : ℝ → ℂ) :
     (∀ x y : ℝ, f (x + y) - f x - f y = α x * α y) ↔
       ∃ (a₁ a₂ m : ℝ → ℂ) (c₀ α₀ : ℂ),
@@ -369,8 +377,8 @@ theorem real_add_complex_cauchyDiff_eq_mul_self_iff (f α : ℝ → ℂ) :
     dsimp [f', α'] at hxy
     exact hxy
 
-/-- **Corollary 7 (`\label{cor_add_reg}`)**: Let `f, α : ℝ → ℝ` be regular on `ℝ` (each satisfies
-continuity on `ℝ`, continuity at a point, measurability on a set of positive measure, or
+/-- **Corollary 7 (`Cauchy_differences.tex:921-949`)**: Let `f, α : ℝ → ℝ` be regular on `ℝ` (each
+satisfies continuity on `ℝ`, continuity at a point, measurability on a set of positive measure, or
 boundedness on a nonempty open set). Then `f (x + y) - f x - f y = α x * α y` holds for all
 `x, y : ℝ` if and only if there exist real constants `α₀, γ, l : ℝ` such that one of:
 1. `α x = α₀ * (Real.exp (l * x) - 1)` and `f x = γ * x + α₀ ^ 2 * (Real.exp (l * x) - 1)`,
@@ -499,10 +507,10 @@ theorem real_add_regular_cauchyDiff_eq_mul_self_iff {f α : ℝ → ℝ}
     · rw [hf (x + y), hf x, hf y, hα x, hα y]; ring
     · rw [hf (x + y), hf x, hf y, hα x, hα y]; ring
 
-/-- **Counterexample to the unamended form of Corollary 7 (`\label{cor_add_reg}`, `README.md`
-Formalization Notes Item 2)**: `f x = (1 / 2) * x ^ 2` and `α x = x` are continuous on `ℝ` and
-satisfy `f (x + y) - f x - f y = α x * α y`, yet cannot be represented in either of the two forms
-stated in Corollary 7. -/
+/-- **Counterexample to the unamended form of Corollary 7 (`Cauchy_differences.tex:921-949`,
+`README.md` Formalization Notes Item 2)**: `f x = (1 / 2) * x ^ 2` and `α x = x` are continuous on
+`ℝ` and satisfy `f (x + y) - f x - f y = α x * α y`, yet cannot be represented in either of the two
+forms stated in Corollary 7. -/
 theorem counterexample_cor7_unamended :
     let f : ℝ → ℝ := fun x ↦ (1 / 2 : ℝ) * x ^ 2
     let α : ℝ → ℝ := fun x ↦ x
@@ -555,6 +563,68 @@ theorem remark1_one_sided_boundedness {m : ℝ → ℝ} (hm : ∀ x y : ℝ, m (
     fun hα₀ ↦ ⟨fun x ↦ by nlinarith [hm_nonneg x], hf_bound⟩,
     fun hα₀ ↦ ⟨fun x ↦ by nlinarith [hm_nonneg x], hf_bound⟩⟩
 
+/-- **Remark 1 (Discontinuous bounded-below witness, `Cauchy_differences.tex:974-987`)**: There
+exist functions `f, α : ℝ → ℝ` that are bounded below on `ℝ` (`∀ x : ℝ, -1 ≤ f x ∧ -1 ≤ α x`) and
+solve `f (x + y) - f x - f y = α x * α y` for all `x, y : ℝ`, yet do not belong to any of the
+regular solution families of Corollary 7 (`real_add_regular_cauchyDiff_eq_mul_self_iff`). -/
+theorem remark1_bounded_below_not_regular :
+    ∃ f α : ℝ → ℝ,
+      (∀ x y : ℝ, f (x + y) - f x - f y = α x * α y) ∧
+      (∀ x : ℝ, -1 ≤ f x ∧ -1 ≤ α x) ∧
+      ¬ ((∃ α₀ γ l : ℝ,
+            (∀ x : ℝ, α x = α₀ * (Real.exp (l * x) - 1)) ∧
+            (∀ x : ℝ, f x = γ * x + α₀ ^ 2 * (Real.exp (l * x) - 1))) ∨
+         (∃ α₀ γ : ℝ,
+            (∀ x : ℝ, α x = -α₀) ∧
+            (∀ x : ℝ, f x = γ * x - α₀ ^ 2)) ∨
+         (∃ α₀ γ : ℝ,
+            (∀ x : ℝ, α x = α₀ * x) ∧
+            (∀ x : ℝ, f x = (α₀ ^ 2 / 2) * x ^ 2 + γ * x))) := by
+  obtain ⟨a, ha1, hasqrt2⟩ := Real.exists_addMonoidHom_one_eq_zero_sqrt_two_eq_one
+  let m : ℝ → ℝ := fun x ↦ Real.exp (a x)
+  have hm : ∀ x y : ℝ, m (x + y) = m x * m y := fun x y ↦ by
+    dsimp [m]
+    rw [map_add, Real.exp_add]
+  obtain ⟨heq, hlow, _⟩ := remark1_one_sided_boundedness hm 1 0
+  have hlow1 := hlow zero_le_one
+  refine ⟨fun x ↦ 0 * x + 1 ^ 2 * (m x - 1), fun x ↦ 1 * (m x - 1), heq, fun x ↦ ?_, ?_⟩
+  · refine ⟨?_, hlow1.1 x⟩
+    have hx := hlow1.2 x
+    dsimp only at hx ⊢
+    linarith
+  · have hα1 : (1 : ℝ) * (m 1 - 1) = 0 := by simp [m, ha1]
+    have hαs : (1 : ℝ) * (m (√2) - 1) = Real.exp 1 - 1 := by simp [m, hasqrt2]
+    have hexp1_ne : Real.exp 1 - 1 ≠ 0 :=
+      sub_ne_zero.mpr (fun h ↦ one_ne_zero ((Real.exp_eq_one_iff 1).mp h))
+    rintro (⟨α₀, γ, l, hα, _⟩ | ⟨α₀, γ, hα, _⟩ | ⟨α₀, γ, hα, _⟩)
+    · have hs := hα (√2)
+      dsimp only at hs
+      rw [hαs] at hs
+      have hα₀ : α₀ ≠ 0 := by
+        intro h0
+        rw [h0, zero_mul] at hs
+        exact hexp1_ne hs
+      have h1 := hα 1
+      dsimp only at h1
+      rw [hα1, mul_one] at h1
+      have hl : l = 0 := by
+        have hsub : Real.exp l - 1 = 0 := (mul_eq_zero.mp h1.symm).resolve_left hα₀
+        exact (Real.exp_eq_one_iff l).mp (sub_eq_zero.mp hsub)
+      rw [hl, zero_mul, Real.exp_zero, sub_self, mul_zero] at hs
+      exact hexp1_ne hs
+    · have h1 := hα 1
+      have hs := hα (√2)
+      dsimp only at h1 hs
+      rw [hα1] at h1
+      rw [hαs] at hs
+      exact hexp1_ne (hs.trans h1.symm)
+    · have h1 := hα 1
+      have hs := hα (√2)
+      dsimp only at h1 hs
+      rw [hα1, mul_one] at h1
+      rw [hαs, ← h1, zero_mul] at hs
+      exact hexp1_ne hs
+
 end AdditiveRealCorollaries
 
 /-! ### Section 2.1, Corollaries 8–9 (Multiplicative Domains `D`) -/
@@ -606,8 +676,8 @@ private lemma real_sign_mul (x y : ℝ) : Real.sign (x * y) = Real.sign x * Real
   · rw [Real.sign_of_pos (mul_pos hx hy), Real.sign_of_pos hx, Real.sign_of_pos hy]
     ring
 
-/-- **Corollary 8 (`\label{cor_multD}`)**: Let `D ∈ {ℝˣ, (0, +∞)}` and `f, α : ℝ → ℂ`. Then
-`f (x * y) - f x - f y = α x * α y` holds for all `x, y ∈ D` if and only if there exist
+/-- **Corollary 8 (`Cauchy_differences.tex:992-1006`)**: Let `D ∈ {ℝˣ, (0, +∞)}` and `f, α : ℝ → ℂ`.
+Then `f (x * y) - f x - f y = α x * α y` holds for all `x, y ∈ D` if and only if there exist
 logarithmic functions `ℓ₁, ℓ₂ : ℝ → ℂ` on `D`, a multiplicative function `m : ℝ → ℂ` on `D`, and
 complex constants `c₀, α₀ : ℂ` satisfying either the quadratic-logarithmic / constant-`α`
 branch or the multiplicative-logarithmic branch. -/
@@ -662,9 +732,9 @@ theorem mulDomain_complex_cauchyDiff_eq_mul_self_iff {D : Set ℝ}
         · exact Or.inr ⟨fun u ↦ hα u.1 u.2, fun u ↦ hf u.1 u.2⟩⟩
     exact hmul ⟨x, hx⟩ ⟨y, hy⟩
 
-/-- **Corollary 9 (`\label{eq_mult_reg}`)**: Let `D ∈ {ℝˣ, (0, +∞)}` and `f, α : ℝ → ℝ` be
-regular on `D`. Then `f (x * y) - f x - f y = α x * α y` holds for all `x, y ∈ D` if and only if
-there exist real constants `α₀, γ, μ : ℝ` such that one of:
+/-- **Corollary 9 (`Cauchy_differences.tex:1009-1037`)**: Let `D ∈ {ℝˣ, (0, +∞)}` and
+`f, α : ℝ → ℝ` be regular on `D`. Then `f (x * y) - f x - f y = α x * α y` holds for all
+`x, y ∈ D` if and only if there exist real constants `α₀, γ, μ : ℝ` such that one of:
 1. `α x = α₀ * (|x| ^ μ - 1)` and `f x = γ * Real.log |x| + α₀ ^ 2 * (|x| ^ μ - 1)` on `D`,
 2. `α x = α₀ * (Real.sign x * |x| ^ μ - 1)` and
    `f x = γ * Real.log |x| + α₀ ^ 2 * (Real.sign x * |x| ^ μ - 1)` on `D`,
@@ -869,10 +939,10 @@ theorem mulDomain_real_regular_cauchyDiff_eq_mul_self_iff {D : Set ℝ}
       rw [hf (x * y) hxy, hf x hx, hf y hy, hα x hx, hα y hy, hlog_mul x hx y hy]
       ring
 
-/-- **Counterexample to the unamended form of Corollary 9 (`\label{eq_mult_reg}`, `README.md`
-Formalization Notes Item 2)**: For `D ∈ {ℝˣ, (0, +∞)}`, `f x = (1 / 2) * (Real.log |x|) ^ 2` and
-`α x = Real.log |x|` are continuous on `D` and solve `f (x * y) - f x - f y = α x * α y`, yet
-cannot be represented in the form `α x = α₀ * (m x - 1)`,
+/-- **Counterexample to the unamended form of Corollary 9 (`Cauchy_differences.tex:1009-1037`,
+`README.md` Formalization Notes Item 2)**: For `D ∈ {ℝˣ, (0, +∞)}`,
+`f x = (1 / 2) * (Real.log |x|) ^ 2` and `α x = Real.log |x|` are continuous on `D` and solve
+`f (x * y) - f x - f y = α x * α y`, yet cannot be represented in the form `α x = α₀ * (m x - 1)`,
 `f x = γ * Real.log |x| + α₀ ^ 2 * (m x - 1)` with `m ∈ {0, |x| ^ μ, Real.sign x * |x| ^ μ}`. -/
 theorem counterexample_cor9_unamended {D : Set ℝ} (hD : D = {x : ℝ | x ≠ 0} ∨ D = Ioi 0) :
     let f : ℝ → ℝ := fun x ↦ (1 / 2 : ℝ) * (Real.log |x|) ^ 2

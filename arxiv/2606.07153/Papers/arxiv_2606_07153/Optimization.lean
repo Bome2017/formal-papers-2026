@@ -69,13 +69,13 @@ inverse source problem under standard Lean axioms.
 
 From `arxiv_final_copy.tex` (`arXiv:2606.07153v1`):
 
-- `\label{ass:local-error-bound}`, `\label{eq:local-error-bound}`: `HasLocalOptErrorBound`,
+- Assumption 3, Eq. (7.2) (`arxiv_final_copy.tex:1172–1183`): `HasLocalOptErrorBound`,
   `hasLocalOptErrorBound_iff`.
-- `\label{prop:optimization-contribution}`, `\label{eq:opt-distance-bound}` (and Appendix A.6):
-  `opt_distance_bound`, `opt_contribution_lower_bound`,
+- Proposition 1, Eq. (7.3) (`arxiv_final_copy.tex:1187–1197`) and Appendix A.6
+  (`arxiv_final_copy.tex:2098–2137`): `opt_distance_bound`, `opt_contribution_lower_bound`,
   `opt_distance_le_totalResidualCertificate`.
-- `\label{eq:stopping-rule}`: `stopping_rule_opt_distance_bound`.
-- `\label{subsec:validation-protocol}`, `\label{eq:poisson-source}`:
+- Eq. (7.4) (`arxiv_final_copy.tex:1206–1217`): `stopping_rule_opt_distance_bound`.
+- Section 8.1, Eq. (8.1) (`arxiv_final_copy.tex:1225–1277`):
   `linear_inverse_conditional_stability_pde_consistent`,
   `linear_inverse_conditional_stability`, `relativeError`, `relativeError_nonneg`,
   `relativeError_le_uncertaintyRadius_div`, `radiusSharpnessRatio`,

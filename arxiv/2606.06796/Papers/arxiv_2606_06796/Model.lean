@@ -69,7 +69,7 @@ the parallel-plate electrostatic MEMS actuator model under standard Lean axioms.
   the mass factor `m`; the exact identity `pullback_two_thirds_linear` has `m * K` on the right.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped NNReal Topology
@@ -87,7 +87,7 @@ noncomputable def memsAccel (m c k b g ε₀ S V x v : ℝ) : ℝ :=
 /-- Definitional unfolding for `memsAccel`. -/
 theorem memsAccel_def (m c k b g ε₀ S V x v : ℝ) :
     memsAccel m c k b g ε₀ S V x v =
-      (-c * v - k * x - b * x ^ 3 + (1 / 2) * ε₀ * S * V ^ 2 / (g - x) ^ 2) / m := rfl
+      (-c * v - k * x - b * x ^ 3 + (1 / 2) * ε₀ * S * V ^ 2 / (g - x) ^ 2) / m := by rfl
 
 /-- Evaluation of `memsAccel` at the initial state `(0, 0)`. -/
 @[simp]
@@ -117,16 +117,16 @@ noncomputable def memsVecField (m c k b g ε₀ S V : ℝ) (p : ℝ × ℝ) : �
 
 /-- Definitional unfolding for `memsVecField`. -/
 theorem memsVecField_def (m c k b g ε₀ S V : ℝ) (p : ℝ × ℝ) :
-    memsVecField m c k b g ε₀ S V p = (p.2, memsAccel m c k b g ε₀ S V p.1 p.2) := rfl
+    memsVecField m c k b g ε₀ S V p = (p.2, memsAccel m c k b g ε₀ S V p.1 p.2) := by rfl
 
 /-- First component of `memsVecField`. -/
 @[simp]
 theorem memsVecField_fst (m c k b g ε₀ S V : ℝ) (p : ℝ × ℝ) :
-    (memsVecField m c k b g ε₀ S V p).1 = p.2 := rfl
+    (memsVecField m c k b g ε₀ S V p).1 = p.2 := by rfl
 
 /-- Second component of `memsVecField`. -/
 theorem memsVecField_snd (m c k b g ε₀ S V : ℝ) (p : ℝ × ℝ) :
-    (memsVecField m c k b g ε₀ S V p).2 = memsAccel m c k b g ε₀ S V p.1 p.2 := rfl
+    (memsVecField m c k b g ε₀ S V p).2 = memsAccel m c k b g ε₀ S V p.1 p.2 := by rfl
 
 /-- Transformed phase-space vector field in gap coordinates `(φ, ψ) = (g - x, -v)`. -/
 noncomputable def gapVecField (m c k b g ε₀ S V : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
@@ -141,19 +141,19 @@ theorem gapVecField_def (m c k b g ε₀ S V : ℝ) (p : ℝ × ℝ) :
       (p.2,
         -(c / m) * p.2 - (b / m) * p.1 ^ 3 + (3 * g * b / m) * p.1 ^ 2 -
           ((3 * g ^ 2 * b + k) / m) * p.1 + (k * g + b * g ^ 3) / m -
-          ε₀ * S * V ^ 2 / (2 * m) / p.1 ^ 2) := rfl
+          ε₀ * S * V ^ 2 / (2 * m) / p.1 ^ 2) := by rfl
 
 /-- First component of `gapVecField`. -/
 @[simp]
 theorem gapVecField_fst (m c k b g ε₀ S V : ℝ) (p : ℝ × ℝ) :
-    (gapVecField m c k b g ε₀ S V p).1 = p.2 := rfl
+    (gapVecField m c k b g ε₀ S V p).1 = p.2 := by rfl
 
 /-- Second component of `gapVecField`. -/
 theorem gapVecField_snd (m c k b g ε₀ S V : ℝ) (p : ℝ × ℝ) :
     (gapVecField m c k b g ε₀ S V p).2 =
       -(c / m) * p.2 - (b / m) * p.1 ^ 3 + (3 * g * b / m) * p.1 ^ 2 -
         ((3 * g ^ 2 * b + k) / m) * p.1 + (k * g + b * g ^ 3) / m -
-        ε₀ * S * V ^ 2 / (2 * m) / p.1 ^ 2 := rfl
+        ε₀ * S * V ^ 2 / (2 * m) / p.1 ^ 2 := by rfl
 
 /-- Integer-power expression for the second component of `gapVecField`. -/
 theorem gapVecField_eq_zpow (m c k b g ε₀ S V : ℝ) (p : ℝ × ℝ) :
@@ -183,19 +183,19 @@ theorem desingVecField_def (m c k b g ε₀ S V : ℝ) (p : ℝ × ℝ) :
       (p.1 ^ 2 * p.2,
         -(c / m) * p.1 ^ 2 * p.2 - (b / m) * p.1 ^ 5 + (3 * g * b / m) * p.1 ^ 4 -
           ((3 * g ^ 2 * b + k) / m) * p.1 ^ 3 + ((k * g + b * g ^ 3) / m) * p.1 ^ 2 -
-          ε₀ * S * V ^ 2 / (2 * m)) := rfl
+          ε₀ * S * V ^ 2 / (2 * m)) := by rfl
 
 /-- First component of `desingVecField`. -/
 @[simp]
 theorem desingVecField_fst (m c k b g ε₀ S V : ℝ) (p : ℝ × ℝ) :
-    (desingVecField m c k b g ε₀ S V p).1 = p.1 ^ 2 * p.2 := rfl
+    (desingVecField m c k b g ε₀ S V p).1 = p.1 ^ 2 * p.2 := by rfl
 
 /-- Second component of `desingVecField`. -/
 theorem desingVecField_snd (m c k b g ε₀ S V : ℝ) (p : ℝ × ℝ) :
     (desingVecField m c k b g ε₀ S V p).2 =
       -(c / m) * p.1 ^ 2 * p.2 - (b / m) * p.1 ^ 5 + (3 * g * b / m) * p.1 ^ 4 -
         ((3 * g ^ 2 * b + k) / m) * p.1 ^ 3 + ((k * g + b * g ^ 3) / m) * p.1 ^ 2 -
-        ε₀ * S * V ^ 2 / (2 * m) := rfl
+        ε₀ * S * V ^ 2 / (2 * m) := by rfl
 
 /-- Away from `φ = 0`, `desingVecField` equals `φ^2 • gapVecField`. -/
 theorem desingVecField_eq_smul_gapVecField (m c k b g ε₀ S V : ℝ) {φ : ℝ} (hφ : φ ≠ 0)
@@ -261,7 +261,7 @@ noncomputable def linearPullInConst (m k g ε₀ S V : ℝ) : ℝ :=
 /-- Definitional unfolding for `linearPullInConst`. -/
 theorem linearPullInConst_def (m k g ε₀ S V : ℝ) :
     linearPullInConst m k g ε₀ S V =
-      (2 * m)⁻¹ * ε₀ * S * V ^ 2 - (27 * m)⁻¹ * 4 * k * g ^ 3 := rfl
+      (2 * m)⁻¹ * ε₀ * S * V ^ 2 - (27 * m)⁻¹ * 4 * k * g ^ 3 := by rfl
 
 /-- Critical pull-in voltage `V* = sqrt((8 / 27) * (k / (ε₀ * S)) * g^3)` for a linear spring. -/
 noncomputable def pullInVoltage (k g ε₀ S : ℝ) : ℝ :=
@@ -269,7 +269,7 @@ noncomputable def pullInVoltage (k g ε₀ S : ℝ) : ℝ :=
 
 /-- Definitional unfolding for `pullInVoltage`. -/
 theorem pullInVoltage_def (k g ε₀ S : ℝ) :
-    pullInVoltage k g ε₀ S = Real.sqrt (8 / 27 * (k / (ε₀ * S)) * g ^ 3) := rfl
+    pullInVoltage k g ε₀ S = Real.sqrt (8 / 27 * (k / (ε₀ * S)) * g ^ 3) := by rfl
 
 /-- Positivity of `pullInVoltage` under positive physical parameters. -/
 theorem pullInVoltage_pos {k g ε₀ S : ℝ} (hk : 0 < k) (hg : 0 < g) (hε₀ : 0 < ε₀)
@@ -335,7 +335,7 @@ noncomputable def memsPotential (k b g ε₀ S V x : ℝ) : ℝ :=
 /-- Definitional unfolding for `memsPotential`. -/
 theorem memsPotential_def (k b g ε₀ S V x : ℝ) :
     memsPotential k b g ε₀ S V x =
-      (1 / 2) * k * x ^ 2 + (1 / 4) * b * x ^ 4 - (1 / 2) * ε₀ * S * V ^ 2 / (g - x) := rfl
+      (1 / 2) * k * x ^ 2 + (1 / 4) * b * x ^ 4 - (1 / 2) * ε₀ * S * V ^ 2 / (g - x) := by rfl
 
 /-- Potential energy at the origin `x = 0`. -/
 @[simp]
@@ -399,7 +399,7 @@ noncomputable def memsEnergy (m k b g ε₀ S V x v : ℝ) : ℝ :=
 
 /-- Definitional unfolding for `memsEnergy`. -/
 theorem memsEnergy_def (m k b g ε₀ S V x v : ℝ) :
-    memsEnergy m k b g ε₀ S V x v = (1 / 2) * m * v ^ 2 + memsPotential k b g ε₀ S V x := rfl
+    memsEnergy m k b g ε₀ S V x v = (1 / 2) * m * v ^ 2 + memsPotential k b g ε₀ S V x := by rfl
 
 /-- Total energy at the initial state `(0, 0)`. -/
 @[simp]
@@ -423,7 +423,7 @@ theorem isMemsPhaseSolution_def (m c k b g ε₀ S V T : ℝ) (x v : ℝ → ℝ
       0 < T ∧ x 0 = 0 ∧ v 0 = 0 ∧
         ∀ t ∈ Ico 0 T, x t < g ∧
           HasDerivWithinAt x (v t) (Ici 0) t ∧
-          HasDerivWithinAt v (memsAccel m c k b g ε₀ S V (x t) (v t)) (Ici 0) t := Iff.rfl
+          HasDerivWithinAt v (memsAccel m c k b g ε₀ S V (x t) (v t)) (Ici 0) t := by exact Iff.rfl
 
 namespace IsMemsPhaseSolution
 
@@ -493,7 +493,7 @@ def IsMemsSolution (m c k b g ε₀ S V T : ℝ) (x : ℝ → ℝ) : Prop :=
 /-- Definitional unfolding for `IsMemsSolution`. -/
 theorem isMemsSolution_def (m c k b g ε₀ S V T : ℝ) (x : ℝ → ℝ) :
     IsMemsSolution m c k b g ε₀ S V T x ↔
-      IsMemsPhaseSolution m c k b g ε₀ S V T x (derivWithin x (Ici 0)) := Iff.rfl
+      IsMemsPhaseSolution m c k b g ε₀ S V T x (derivWithin x (Ici 0)) := by exact Iff.rfl
 
 theorem IsMemsSolution.zero {m c k b g ε₀ S V T : ℝ} {x : ℝ → ℝ}
     (h : IsMemsSolution m c k b g ε₀ S V T x) : x 0 = 0 := h.zero_fst
@@ -581,7 +581,7 @@ def IsTouchdownSolution (m c k b g ε₀ S V : ℝ) (x : ℝ → ℝ) : Prop :=
 theorem isTouchdownSolution_def (m c k b g ε₀ S V : ℝ) (x : ℝ → ℝ) :
     IsTouchdownSolution m c k b g ε₀ S V x ↔
       ∃ tPlus : ℝ, 0 < tPlus ∧ IsMemsSolution m c k b g ε₀ S V tPlus x ∧
-        Tendsto x (𝓝[<] tPlus) (𝓝 g) ∧ Tendsto (deriv x) (𝓝[<] tPlus) atTop := Iff.rfl
+        Tendsto x (𝓝[<] tPlus) (𝓝 g) ∧ Tendsto (deriv x) (𝓝[<] tPlus) atTop := by exact Iff.rfl
 
 /-- A touchdown solution cannot be a global MEMS solution. -/
 theorem IsTouchdownSolution.not_isGlobalMemsSolution {m c k b g ε₀ S V : ℝ} {x : ℝ → ℝ}
@@ -608,7 +608,8 @@ theorem isGapSolution_def (m c k b g ε₀ S V T : ℝ) (φ ψ : ℝ → ℝ) :
       0 < T ∧ φ 0 = g ∧ ψ 0 = 0 ∧
         ∀ t ∈ Ico 0 T, 0 < φ t ∧
           HasDerivWithinAt φ (ψ t) (Ici 0) t ∧
-          HasDerivWithinAt ψ (gapVecField m c k b g ε₀ S V (φ t, ψ t)).2 (Ici 0) t := Iff.rfl
+          HasDerivWithinAt ψ (gapVecField m c k b g ε₀ S V (φ t, ψ t)).2 (Ici 0) t := by
+  exact Iff.rfl
 
 theorem IsGapSolution.zero_fst {m c k b g ε₀ S V T : ℝ} {φ ψ : ℝ → ℝ}
     (h : IsGapSolution m c k b g ε₀ S V T φ ψ) : φ 0 = g := h.2.1
@@ -664,7 +665,7 @@ theorem isDesingSolution_def (m c k b g ε₀ S V S_len : ℝ) (φs ψs : ℝ �
       0 < S_len ∧ φs 0 = g ∧ ψs 0 = 0 ∧
         ∀ s ∈ Ico 0 S_len,
           HasDerivWithinAt (fun u ↦ (φs u, ψs u))
-            (desingVecField m c k b g ε₀ S V (φs s, ψs s)) (Ici 0) s := Iff.rfl
+            (desingVecField m c k b g ε₀ S V (φs s, ψs s)) (Ici 0) s := by exact Iff.rfl
 
 theorem IsDesingSolution.zero_fst {m c k b g ε₀ S V S_len : ℝ} {φs ψs : ℝ → ℝ}
     (h : IsDesingSolution m c k b g ε₀ S V S_len φs ψs) : φs 0 = g := h.2.1
@@ -1485,5 +1486,10 @@ theorem IsGlobalMemsSolution.of_upper_bound {m c k b g ε₀ S V r : ℝ}
     have hle : g ≤ r := le_of_tendsto hx_lim
       ((eventually_mem_set.mpr hmem).mono fun t ht ↦ hbound tPlus htPlus x hx_sol t ht)
     linarith
+
+attribute [nolint defsWithUnderscore] memsAccel memsVecField gapVecField desingVecField
+attribute [nolint defsWithUnderscore] linearPullInConst pullInVoltage memsPotential memsEnergy
+attribute [nolint defsWithUnderscore] IsMemsPhaseSolution IsMemsSolution IsGlobalMemsSolution
+attribute [nolint defsWithUnderscore] IsTouchdownSolution IsGapSolution IsDesingSolution
 
 end Papers.arxiv_2606_06796

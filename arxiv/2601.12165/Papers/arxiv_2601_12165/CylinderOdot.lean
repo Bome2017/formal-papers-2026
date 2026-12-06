@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,13 +27,13 @@ import Mathlib.Tactic.Ring
 Formalization of the cylinder shift-concatenation product `⊙` (`eq:productSlater`,
 `eq:Slaterfact`), the `q`-symmetrized tensor product `⊗_q` on `CylSectorSpace`, the irreducible
 cylinder state `cylIrredWavefn` (`eq:irredexp`), and its exponential norm-square decay bounds
-(`eq:normirrep` and `q ≥ 2` slack form) from Sections 1.3 (`FQHS_as_MPS_Arxiv.tex`,
+(`eq:normirrep` and `q ≥ 2` slack form) from Sections 1.3 (`FQHS_as_MPS_CMP.tex`,
 lines 426--466) and 3.4 of Severin Schraven and Simone Warzel, *"Fractional Quantum Hall States:
-Infinite Matrix Product Representation and its Implications"* (`arXiv:2601.12165v1`).
+Infinite Matrix Product Representation and its Implications"* (`arXiv:2601.12165v3`).
 
 ## Formalization Notes
 
-- In `FQHS_as_MPS_Arxiv.tex` (lines 433--434), the displayed shift formula
+- In `FQHS_as_MPS_CMP.tex` (lines 433--434), the displayed shift formula
   `T_{b^{(1)}, N_1} λ^{(2)}` writes shift `q(N_1 - 1) + |b^{(1)}|` instead of the true orbital
   offset `q N_1 + b^{(1)}_{N_1}` (`partConcat` / `lem:Deltafact`).
   `literal_T_shift_overlap_counterexample` proves that for `q = 1`, `N₁ = 2`, `b₁ = (0, 2)`,
@@ -1430,7 +1430,7 @@ end IrreducibleCylinderWavefunction
 
 section ErratumCounterexample
 
-/-- Literal shift formula `j ↦ q(N₁ - 1) + |b₁| + λ₂(j)` written in `FQHS_as_MPS_Arxiv.tex`
+/-- Literal shift formula `j ↦ q(N₁ - 1) + |b₁| + λ₂(j)` written in `FQHS_as_MPS_CMP.tex`
 lines 433--434 (which differs from the true orbital offset `q N₁ + b₁.lastVal`). -/
 def literalShiftOrdPart (q N₁ : ℕ) (b₁ : OrdPartition N₁) {N₂ : ℕ} (lam₂ : OrdPartition N₂) :
     OrdPartition N₂ where
@@ -1449,7 +1449,7 @@ theorem literalShiftOrdPart_def (q N₁ : ℕ) (b₁ : OrdPartition N₁) {N₂ 
     (lam₂ : OrdPartition N₂) (j : Fin N₂) :
     literalShiftOrdPart q N₁ b₁ lam₂ j = q * (N₁ - 1) + b₁.weight + lam₂ j := by rfl
 
-/-- Counterexample showing that the literal formula `q(N₁ - 1) + |b₁|` in `FQHS_as_MPS_Arxiv.tex`
+/-- Counterexample showing that the literal formula `q(N₁ - 1) + |b₁|` in `FQHS_as_MPS_CMP.tex`
 (lines 433--434) overlaps `λ^{(1)}_{N₁}` (`q = 1, N₁ = 2, N₂ = 1, b₁ = (0, 2), b₂ = (0)`),
 colliding at orbital `3` instead of the true root orbital `4 = q N₁ + b₁.lastVal`. -/
 theorem literal_T_shift_overlap_counterexample :

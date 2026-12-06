@@ -62,7 +62,7 @@ decomposition for the strongly connected $4$-vertex self-converse tournament $R_
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation
 
@@ -84,7 +84,7 @@ lemma isR4Extremal_def {V : Type*} [Fintype V] (D : Digraph V) :
     IsR4Extremal D =
       (D.IsLoopless ∧ r4Tournament.IsFree D ∧
         ∀ D' : Digraph V, D'.IsLoopless → r4Tournament.IsFree D' →
-          outDegreeSqSum D' ≤ outDegreeSqSum D) := rfl
+          outDegreeSqSum D' ≤ outDegreeSqSum D) := by rfl
 
 /-- Every $R_4$-extremal digraph is loopless. -/
 theorem IsR4Extremal.isLoopless {V : Type*} [Fintype V] {D : Digraph V} (h : IsR4Extremal D) :
@@ -175,7 +175,7 @@ lemma cloneVertex_def {V : Type*} (D : Digraph V) (u v : V) :
       ⟨fun x y ↦
         (x = u ∧ y ≠ u ∧ D.Adj v y) ∨
           (x ≠ u ∧ y = u ∧ D.Adj x v) ∨
-          (x ≠ u ∧ y ≠ u ∧ D.Adj x y)⟩ := rfl
+          (x ≠ u ∧ y ≠ u ∧ D.Adj x y)⟩ := by rfl
 
 /-- Conditional `if`-characterization of adjacency in `cloneVertex D u v`. -/
 @[simp, grind =] theorem cloneVertex_adj {V : Type*} [DecidableEq V] (D : Digraph V)
@@ -385,7 +385,7 @@ def nonadjSetoid {V : Type*} [Fintype V] {D : Digraph V} (hext : IsR4Extremal D)
 
 /-- Definitional unfolding of `nonadjSetoid`. -/
 lemma nonadjSetoid_def {V : Type*} [Fintype V] {D : Digraph V} (hext : IsR4Extremal D) :
-    nonadjSetoid hext = ⟨fun u v ↦ ¬ D.Adj u v ∧ ¬ D.Adj v u, hext.equivalence_nonadj⟩ := rfl
+    nonadjSetoid hext = ⟨fun u v ↦ ¬ D.Adj u v ∧ ¬ D.Adj v u, hext.equivalence_nonadj⟩ := by rfl
 
 /-- Equivalence characterization for `nonadjSetoid`. -/
 theorem nonadjSetoid_rel {V : Type*} [Fintype V] {D : Digraph V}
@@ -417,7 +417,7 @@ noncomputable def nonadjRep {V : Type*} [Fintype V] {D : Digraph V} (hext : IsR4
 /-- Definitional unfolding of `nonadjRep`. -/
 lemma nonadjRep_def {V : Type*} [Fintype V] {D : Digraph V} (hext : IsR4Extremal D)
     (c : NonAdjQuotient hext) :
-    nonadjRep hext c = (exists_max_outDegree_in_nonadjClass hext c).choose := rfl
+    nonadjRep hext c = (exists_max_outDegree_in_nonadjClass hext c).choose := by rfl
 
 /-- `nonadjRep hext c` lies in the equivalence class `c`. -/
 @[simp] theorem mk_nonadjRep {V : Type*} [Fintype V] {D : Digraph V} (hext : IsR4Extremal D)
@@ -445,7 +445,7 @@ def semicompleteQuotient {V : Type*} [Fintype V] {D : Digraph V} (hext : IsR4Ext
 /-- Definitional unfolding of `semicompleteQuotient`. -/
 lemma semicompleteQuotient_def {V : Type*} [Fintype V] {D : Digraph V} (hext : IsR4Extremal D) :
     semicompleteQuotient hext =
-      ⟨fun c₁ c₂ ↦ D.Adj (nonadjRep hext c₁) (nonadjRep hext c₂)⟩ := rfl
+      ⟨fun c₁ c₂ ↦ D.Adj (nonadjRep hext c₁) (nonadjRep hext c₂)⟩ := by rfl
 
 /-- Adjacency characterization for `semicompleteQuotient`. -/
 @[simp, grind =] theorem semicompleteQuotient_adj {V : Type*} [Fintype V] {D : Digraph V}
@@ -487,7 +487,7 @@ lemma extremalBlowup_def {V : Type*} [Fintype V] {D : Digraph V} (hext : IsR4Ext
       ⟨fun x y ↦
         (semicompleteQuotient hext).Adj
           (@Quotient.mk _ (nonadjSetoid hext) x)
-          (@Quotient.mk _ (nonadjSetoid hext) y)⟩ := rfl
+          (@Quotient.mk _ (nonadjSetoid hext) y)⟩ := by rfl
 
 /-- Adjacency characterization for `extremalBlowup`. -/
 @[simp, grind =] theorem extremalBlowup_adj {V : Type*} [Fintype V] {D : Digraph V}
@@ -622,7 +622,7 @@ def turanBlockChain : (sizes : List ℕ) → Digraph (Fin sizes.sum)
             ⟨x.val - u, sub_lt_tail_sum x hx⟩ ⟨y.val - u, sub_lt_tail_sum y hy⟩ }
 
 /-- Definitional base case `turanBlockChain [] = ⊥`. -/
-@[simp] theorem turanBlockChain_nil : turanBlockChain [] = ⊥ := rfl
+@[simp] theorem turanBlockChain_nil : turanBlockChain [] = ⊥ := by rfl
 
 /-- Adjacency characterization for `turanBlockChain (u :: tail)`. -/
 @[simp, grind =] theorem turanBlockChain_cons_adj (u : ℕ) (tail : List ℕ)
@@ -737,10 +737,10 @@ private def consSumEquiv (u : ℕ) (tail : List ℕ) : Fin u ⊕ Fin tail.sum �
     · rw [dite_eq_right_of_eq_false (eq_false hx)]; ext; dsimp only; omega
 
 private lemma val_consSumEquiv_inl (u : ℕ) (tail : List ℕ) (i : Fin u) :
-    (consSumEquiv u tail (.inl i)).val = i.val := rfl
+    (consSumEquiv u tail (.inl i)).val = i.val := by rfl
 
 private lemma val_consSumEquiv_inr (u : ℕ) (tail : List ℕ) (k : Fin tail.sum) :
-    (consSumEquiv u tail (.inr k)).val = u + k.val := rfl
+    (consSumEquiv u tail (.inr k)).val = u + k.val := by rfl
 
 private lemma outDegree_turanBlockChain_cons_inl (u : ℕ) (tail : List ℕ) (i : Fin u) :
     (turanBlockChain (u :: tail)).outDegree (consSumEquiv u tail (.inl i)) =
@@ -790,9 +790,9 @@ private lemma outDegree_turanBlockChain_cons_inr (u : ℕ) (tail : List ℕ) (k 
     have hnl : ¬ (consSumEquiv u tail (.inr l)).val < u := by rw [val_consSumEquiv_inr]; omega
     rw [turanBlockChain_cons_adj_of_ge hnk hnl]
     have hmk₁ : (⟨(consSumEquiv u tail (.inr k)).val - u, sub_lt_tail_sum _ hnk⟩ : Fin tail.sum) =
-        k := Fin.ext (by dsimp only [val_consSumEquiv_inr]; omega)
+        k := Fin.ext (by dsimp only; rw [val_consSumEquiv_inr]; omega)
     have hmk₂ : (⟨(consSumEquiv u tail (.inr l)).val - u, sub_lt_tail_sum _ hnl⟩ : Fin tail.sum) =
-        l := Fin.ext (by dsimp only [val_consSumEquiv_inr]; omega)
+        l := Fin.ext (by dsimp only; rw [val_consSumEquiv_inr]; omega)
     rw [hmk₁, hmk₂]
   rw [hleft, zero_add, hright]
 
@@ -842,7 +842,7 @@ def threePartBlockSqSum (a b c W : ℕ) : ℕ :=
 /-- Definitional unfolding of `threePartBlockSqSum`. -/
 lemma threePartBlockSqSum_def (a b c W : ℕ) :
     threePartBlockSqSum a b c W =
-      a * (b + c + W) ^ 2 + b * (a + c + W) ^ 2 + c * (a + b + W) ^ 2 := rfl
+      a * (b + c + W) ^ 2 + b * (a + c + W) ^ 2 + c * (a + b + W) ^ 2 := by rfl
 
 /-- Exact part-balancing identity for `threePartBlockSqSum`: when `b + 2 ≤ a`, transferring one
 vertex from `a` to `b` increases `threePartBlockSqSum` by
@@ -1229,10 +1229,10 @@ private lemma nonempty_iso_turanBlockChain_of_blocks :
       rw [turanBlockChain_cons_adj_of_ge hnx_lt hny_lt]
       have hmk₁ : (⟨(consSumEquiv (u 0) tail (.inr (φ' x'))).val - u 0,
           sub_lt_tail_sum _ hnx_lt⟩ : Fin tail.sum) = φ' x' :=
-        Fin.ext (by dsimp only [val_consSumEquiv_inr]; omega)
+        Fin.ext (by dsimp only; rw [val_consSumEquiv_inr]; omega)
       have hmk₂ : (⟨(consSumEquiv (u 0) tail (.inr (φ' y'))).val - u 0,
           sub_lt_tail_sum _ hny_lt⟩ : Fin tail.sum) = φ' y' :=
-        Fin.ext (by dsimp only [val_consSumEquiv_inr]; omega)
+        Fin.ext (by dsimp only; rw [val_consSumEquiv_inr]; omega)
       rw [hmk₁, hmk₂]
       exact φ'.map_rel_iff.trans (Digraph.induce_adj.trans (by rw [← hxx', ← hyy']))
 

@@ -45,11 +45,11 @@ mathematically necessary under all standing hypotheses of the paper:
 4. `counterexample_uniform_confiner_binomial_typo`: on the complete `2`-uniform hypergraph on
    `Fin 10` at `p = 1 / 2`, the hypergraph is a `(2 / 9, 1 / 2)`-confiner, whereas the printed
    expression `(n.choose k)⁻¹ * (n - k).choose (⌊p n⌋ - k)` evaluates to `56 / 45 > 1 > 2 / 9`.
-5. `counterexample_f_kr_decrease_sign_and_k_one`: at `k = 1` (or `r * k = 1`), `f_kr` reduces to the
+5. `counterexample_f_kr_decrease_sign_and_k_one`: at `k = 1` (or `r * k = 1`), `fKr` reduces to the
    identity with constant derivative `1 / (r * k)` and zero variation in `r`, while for `k = 2` and
-   `1 = r < r' = 2` at `x = 1 / 2`, `f_kr 2 2 (1 / 2) < f_kr 2 1 (1 / 2)`.
+   `1 = r < r' = 2` at `x = 1 / 2`, `fKr 2 2 (1 / 2) < fKr 2 1 (1 / 2)`.
 6. `counterexample_hard_optimization_zero_weight`: at `u = ![1, 0]` and `x = ![3, 4]`, equality
-   `optF u x r γ = f_kr k r δ` holds despite `x 0 ≠ x 1`, necessitating restriction to `0 < u i`.
+   `optF u x r γ = fKr k r δ` holds despite `x 0 ≠ x 1`, necessitating restriction to `0 < u i`.
 7. `counterexample_edge_fraction_show_missing_factor`: on the `2`-regular `4`-cycle on `Fin 4` at
    `γ = 3 / 4`, omitting the `(1 - γ)` factor produces `21 / 16 > 1` as a lower bound on a
    confined-edge fraction bounded above by `1`.
@@ -68,7 +68,7 @@ mathematically necessary under all standing hypotheses of the paper:
 12. `counterexample_vertex_upper_bound_mu_gt`: on `Fin (2 ^ 768)` with `2 ^ 128` disjoint blocks of
     size `2 ^ 640` and `2 ^ 767 - 2 ^ 128` empty edges at `α = 0`, `β = 5 / 6`, `γ = 1 / 2`,
     `η = 1 / 8` (`μ = 1 / 32 > 0 > 1 - β - 2 * η`), vertex coverage concentrates near `1 / 2` so the
-    stated upper-tail event has probability `< 3 / 4 < 1 - vertexBoundB_flip k r γ * n ^ (-μ)`.
+    stated upper-tail event has probability `< 3 / 4 < 1 - vertexBoundBFlip k r γ * n ^ (-μ)`.
 13. `counterexample_rk_m_ineq_direction`: whenever `p ∈ (0, 1)` and
     `0 < ε < exp (-(1 - p) * k + 1)`, the un-flipped inequality
     `r * k ≤ ε⁻¹ * (log ((1 - p)⁻¹) + 1) + (r / (1 - p)) * (log (ε⁻¹) + 1)` printed in
@@ -95,25 +95,25 @@ mathematically necessary under all standing hypotheses of the paper:
 ## Source correspondence
 
 `main.tex` (`arXiv:2601.20039`):
-- `\label{thm:binhyp}` (§2.1): `counterexample_binhyp_lower_bound`.
-- `\label{cl:tent}`, `\label{thm:dist}` (§3):
+- Theorem 2.5 (§2.1): `counterexample_binhyp_lower_bound`.
+- Claim 3.8, Theorem 3.1 (§3):
   `counterexample_typical_maxDeg_sub_one`.
-- `\label{cor:thm0}` (§3): `counterexample_cor_thm0_threshold`.
-- `\label{cor:conf_lowerbound_main}` (§3.4) & `\label{TH:worst_error_confine}` (§1.3.1):
+- Corollary 3.6 (§3): `counterexample_cor_thm0_threshold`.
+- Corollary 3.7 (§3.4) & Theorem 1.4 (§1.3.1):
   `counterexample_uniform_confiner_binomial_typo`.
-- `\label{PR:derivative}`, `\label{LM:f-k-r-decrease-in-r}` (§6.2):
+- Proposition 6.4, Proposition 6.7 (§6.2):
   `counterexample_f_kr_decrease_sign_and_k_one`.
-- `\label{LM:hard-optimization-core}`, `\label{TH:hard-optimization}` (§6.1):
+- Lemma 6.1, Theorem 5.9 (§6.1):
   `counterexample_hard_optimization_zero_weight`.
-- `\label{PR:edge_fraction_show}` (§1.3.4): `counterexample_edge_fraction_show_missing_factor`.
-- `\label{TH:disp-lower-bound-show}` (§1.3.3): `counterexample_disp_lower_bound_show_lu_one`.
+- Proposition 1.16 (§1.3.4): `counterexample_edge_fraction_show_missing_factor`.
+- Theorem 1.17 (§1.3.3): `counterexample_disp_lower_bound_show_lu_one`.
 - §1.3.4 Vertex Expander Corollary (ii): `counterexample_vertex_expander_k_one`.
-- `\label{TH:disp_to_conf_lower_bound}` (Appendix A):
+- Theorem A.1 (Appendix A):
   `counterexample_disp_to_conf_missing_eps_edges`.
-- `\label{TH:disp_to_conf_random_const}` (Appendix A):
+- Theorem A.2 (Appendix A):
   `counterexample_disp_to_conf_random_const_boundary`.
-- `\label{PR:vertex-upper-bound-flip}` (§5.2): `counterexample_vertex_upper_bound_mu_gt`.
-- `\label{EQ:rk_m_ineq}`, `\label{RM:limit_of_rand_disp}` (Appendix A):
+- Proposition 5.4 (§5.2): `counterexample_vertex_upper_bound_mu_gt`.
+- Eq. (A.2), Remark A.3 (Appendix A):
   `counterexample_rk_m_ineq_direction`.
 
 ## Formalization notes
@@ -479,19 +479,19 @@ theorem counterexample_uniform_confiner_binomial_typo :
 /-! ### 5. Direction of monotonicity in `r` and `k = 1` degeneracy of `f_{k,r}` -/
 
 /-- Counterexamples for the `f_{k,r}` derivative and `r`-monotonicity boundary conditions:
-(1) for `k = 1`, `f_kr 1 r x = x` is independent of `r > 0` on `[0, 1]`;
-(2) whenever `k ≠ 0` and `r * k = 1`, `deriv (f_kr k r) x = 1 / (r * k)` (equality holds in the
+(1) for `k = 1`, `fKr 1 r x = x` is independent of `r > 0` on `[0, 1]`;
+(2) whenever `k ≠ 0` and `r * k = 1`, `deriv (fKr k r) x = 1 / (r * k)` (equality holds in the
 lower derivative bound); and
 (3) for `k = 2 > 1`, `1 / 2 ≤ 1 < 2`, and `x = 1 / 2 ∈ (0, 1)`,
-`f_kr 2 2 (1 / 2) < f_kr 2 1 (1 / 2)` (strictly decreasing in `r`, opposite to
+`fKr 2 2 (1 / 2) < fKr 2 1 (1 / 2)` (strictly decreasing in `r`, opposite to
 `f_{k,r}(x) < f_{k,r'}(x)`). -/
 theorem counterexample_f_kr_decrease_sign_and_k_one :
-    (∀ r x : ℝ, 0 < r → x ∈ Set.Icc (0 : ℝ) 1 → f_kr 1 r x = x) ∧
-    (∀ k r x : ℝ, k ≠ 0 → r * k = 1 → deriv (f_kr k r) x = 1 / (r * k)) ∧
-    f_kr 2 2 (1 / 2) < f_kr 2 1 (1 / 2) := by
+    (∀ r x : ℝ, 0 < r → x ∈ Set.Icc (0 : ℝ) 1 → fKr 1 r x = x) ∧
+    (∀ k r x : ℝ, k ≠ 0 → r * k = 1 → deriv (fKr k r) x = 1 / (r * k)) ∧
+    fKr 2 2 (1 / 2) < fKr 2 1 (1 / 2) := by
   refine ⟨fun r x hr hx ↦ f_kr_one_k hr hx, ?_, ?_⟩
   · intro k r x hk hrk
-    have hfun : f_kr k r = id := funext fun y ↦ f_kr_eq_self_of_mul_eq_one hk hrk
+    have hfun : fKr k r = id := funext fun y ↦ f_kr_eq_self_of_mul_eq_one hk hrk
     rw [hfun, deriv_id', hrk, div_one]
   · exact f_kr_strictAnti_in_r (by norm_num) (by norm_num) (by norm_num) ⟨by norm_num, by norm_num⟩
 
@@ -499,7 +499,7 @@ theorem counterexample_f_kr_decrease_sign_and_k_one :
 
 /-- When a probability weight vanishes (`u = ![1, 0]`, `x = ![3, 4]`, `k = 2`, `d = 3`,
 `r = 3 / 2`, `δ = 1 / 2`, `γ = 1 - (1 / 2) ^ (1 / 3)`), all hypotheses of `hard_optimization` hold
-and `optF u x r γ = f_kr k r δ` attains equality even though `x 0 ≠ x 1`. -/
+and `optF u x r γ = fKr k r δ` attains equality even though `x 0 ≠ x 1`. -/
 theorem counterexample_hard_optimization_zero_weight :
     ∃ (u x : Fin 2 → ℝ) (k d r δ γ : ℝ),
       (∀ i, 0 ≤ u i) ∧
@@ -510,7 +510,7 @@ theorem counterexample_hard_optimization_zero_weight :
       r = d / k ∧
       γ ∈ Set.Ioo (0 : ℝ) 1 ∧
       (∑ i, u i * (1 - (1 - γ) ^ (x i)) = δ) ∧
-      optF u x r γ = f_kr k r δ ∧
+      optF u x r γ = fKr k r δ ∧
       x 0 ≠ x 1 := by
   let u : Fin 2 → ℝ := ![1, 0]
   let x : Fin 2 → ℝ := ![3, 4]
@@ -530,7 +530,7 @@ theorem counterexample_hard_optimization_zero_weight :
     rw [h1γ, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 1 / 2),
       show (1 / 3 : ℝ) * 3 = 1 by norm_num, Real.rpow_one]
     norm_num
-  have heq : optF u x (3 / 2) γ = f_kr 2 (3 / 2) (1 / 2) :=
+  have heq : optF u x (3 / 2) γ = fKr 2 (3 / 2) (1 / 2) :=
     (hard_optimization hu_nn hu_sum (by norm_num) hx_ge hd_eq (by norm_num) hγ_mem hγ_sum).2.mpr
       (Fin.forall_fin_two.mpr ⟨fun _ ↦ rfl, fun h0 ↦ absurd h0 (by norm_num [u])⟩)
   exact ⟨u, x, 2, 3, 3 / 2, 1 / 2, γ, hu_nn, hu_sum, by norm_num, hx_ge, hd_eq, by norm_num,
@@ -1007,7 +1007,7 @@ private lemma sum_bernoulliWeight_half_card_inter_lt {α : Type*} [DecidableEq �
   rw [one_div, inv_pow, ← div_eq_mul_inv, div_lt_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ (2 * d))]
   linarith
 
-private lemma vertexBoundB_flip_two_half_lt : vertexBoundB_flip 2 (1 / 2) (1 / 2) < 7299 := by
+private lemma vertexBoundB_flip_two_half_lt : vertexBoundBFlip 2 (1 / 2) (1 / 2) < 7299 := by
   rw [vertexBoundB_flip_def, corThm0Const_def]
   have hexp2 : (4 : ℝ) ≤ Real.exp 1 ^ 2 := by nlinarith [Real.add_one_le_exp (1 : ℝ)]
   have hlog : Real.log (1 - (1 / 2 : ℝ) * (1 / 2)) ≤ -(1 / 4 : ℝ) :=
@@ -1022,7 +1022,7 @@ private lemma vertexBoundB_flip_two_half_lt : vertexBoundB_flip 2 (1 / 2) (1 / 2
   linarith
 
 private lemma vertexBoundN_flip_params_le :
-    vertexBoundN_flip 2 (1 / 2) 0 (5 / 6) (1 / 2) (1 / 8) ≤ (2 : ℝ) ^ 24 := by
+    vertexBoundNFlip 2 (1 / 2) 0 (5 / 6) (1 / 2) (1 / 8) ≤ (2 : ℝ) ^ 24 := by
   rw [vertexBoundN_flip_def]
   refine max_le (max_le ?_ ?_) (max_le ?_ ?_)
   · rw [show (1 - 2 * (0 : ℝ))⁻¹ = 1 by norm_num, Real.rpow_one]; norm_num
@@ -1054,13 +1054,13 @@ private lemma block_mu_gt_witness {a k c : ℕ}
       1 ≤ avgDegree H ∧ 1 < avgUniformity H ∧
       (∀ v ∈ H.verts, (H.degree v : ℝ) ≤ avgDegree H * (#H.verts : ℝ) ^ α) ∧
       (∀ e ∈ H.edges, (#(H.inc e) : ℝ) ≤ avgUniformity H * (#H.verts : ℝ) ^ β) ∧
-      vertexBoundN_flip (avgUniformity H) (sparsity H) α β (γ : ℝ) η ≤ (#H.verts : ℝ) ∧
+      vertexBoundNFlip (avgUniformity H) (sparsity H) α β (γ : ℝ) η ≤ (#H.verts : ℝ) ∧
       (ProbabilityTheory.setBernoulli (H.edges : Set (Fin (2 ^ (c - 1)))) γ).real
         {B : Set (Fin (2 ^ (c - 1))) |
           (#(coveredVerts H (restrictFinset H.edges B)) : ℝ) / (#H.verts : ℝ) ≤
             (1 / (#H.verts : ℝ)) * (∑ v ∈ H.verts, (1 - (1 - (γ : ℝ)) ^ (H.degree v))) +
-              vertexBoundA_flip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)} <
-        1 - vertexBoundB_flip (avgUniformity H) (sparsity H) (γ : ℝ) * (#H.verts : ℝ) ^ (-μ) := by
+              vertexBoundAFlip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)} <
+        1 - vertexBoundBFlip (avgUniformity H) (sparsity H) (γ : ℝ) * (#H.verts : ℝ) ^ (-μ) := by
   let N := 2 ^ c
   let M := 2 ^ a
   let s := 2 ^ (c - a)
@@ -1111,7 +1111,7 @@ private lemma block_mu_gt_witness {a k c : ℕ}
     let P : Finset (Fin E_tot) → Prop := fun B ↦
       (#(coveredVerts H B) : ℝ) / (#H.verts : ℝ) ≤
         (1 / (#H.verts : ℝ)) * (∑ v ∈ H.verts, (1 - (1 - (γ : ℝ)) ^ (H.degree v))) +
-          vertexBoundA_flip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-(1 / 8 : ℝ))
+          vertexBoundAFlip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-(1 / 8 : ℝ))
     rw [setBernoulli_real_eq_sum_bernoulliWeight H.edges γ P]
     dsimp only [P]
     rw [hγ_val, hk_eq, hr_eq, hV_card]
@@ -1135,7 +1135,7 @@ private lemma block_mu_gt_witness {a k c : ℕ}
       exact ⟨⟨e.1, he_lt⟩, Finset.mem_coe.mpr (Finset.mem_univ _), Fin.ext rfl⟩
     have hsub_filt : H.edges.powerset.filter (fun B ↦
         (#(coveredVerts H B) : ℝ) / (N : ℝ) ≤
-          1 / 2 + vertexBoundA_flip 2 (1 / 2) * (N : ℝ) ^ (-(1 / 8 : ℝ))) ⊆
+          1 / 2 + vertexBoundAFlip 2 (1 / 2) * (N : ℝ) ^ (-(1 / 8 : ℝ))) ⊆
         H.edges.powerset.filter (fun B ↦ #(B ∩ A₀) ≤ d + t) := by
       intro B hB
       rw [Finset.mem_filter] at hB ⊢
@@ -1153,7 +1153,7 @@ private lemma block_mu_gt_witness {a k c : ℕ}
         have hN_real : (N : ℝ) = (M : ℝ) * (s : ℝ) := by exact_mod_cast hNs
         rw [hN_real, Nat.cast_mul]
         exact mul_div_mul_right _ _ hs_ne
-      have hA_val : vertexBoundA_flip 2 (1 / 2) = 5 := by rw [vertexBoundA_flip_def]; norm_num
+      have hA_val : vertexBoundAFlip 2 (1 / 2) = 5 := by rw [vertexBoundA_flip_def]; norm_num
       have hle1 := hB.2
       rw [hdiv_eq, hA_val, div_le_iff₀ hM_pos, add_mul] at hle1
       have hhalfM : (1 / 2 : ℝ) * (M : ℝ) = (d : ℝ) := by rw [hM]; push_cast; ring
@@ -1161,7 +1161,7 @@ private lemma block_mu_gt_witness {a k c : ℕ}
       exact_mod_cast hle2
     have hprob_le : ∑ B ∈ H.edges.powerset.filter (fun B ↦
           (#(coveredVerts H B) : ℝ) / (N : ℝ) ≤
-            1 / 2 + vertexBoundA_flip 2 (1 / 2) * (N : ℝ) ^ (-(1 / 8 : ℝ))),
+            1 / 2 + vertexBoundAFlip 2 (1 / 2) * (N : ℝ) ^ (-(1 / 8 : ℝ))),
           bernoulliWeight H.edges (1 / 2) B < 3 / 4 :=
       (Finset.sum_le_sum_of_subset_of_nonneg hsub_filt fun _ _ _ ↦
         bernoulliWeight_nonneg (by norm_num)).trans_lt
@@ -1169,11 +1169,11 @@ private lemma block_mu_gt_witness {a k c : ℕ}
     have hμ_eq : -((1 - (0 : ℝ) - 5 / 6 - 1 / 8) * (1 - 2 * (1 / 8)) - 0) = -(1 / 32 : ℝ) := by
       norm_num
     rw [hμ_eq]
-    have hB_pos : 0 ≤ vertexBoundB_flip 2 (1 / 2) (1 / 2) := by
+    have hB_pos : 0 ≤ vertexBoundBFlip 2 (1 / 2) (1 / 2) := by
       rw [vertexBoundB_flip_def, corThm0Const_def]; positivity
-    have hprod_lt : vertexBoundB_flip 2 (1 / 2) (1 / 2) * (N : ℝ) ^ (-(1 / 32 : ℝ)) < 1 / 4 := by
+    have hprod_lt : vertexBoundBFlip 2 (1 / 2) (1 / 2) * (N : ℝ) ^ (-(1 / 32 : ℝ)) < 1 / 4 := by
       have h1 := mul_le_mul_of_nonneg_left hN_mu hB_pos
-      have h2 : vertexBoundB_flip 2 (1 / 2) (1 / 2) * ((2 : ℝ) ^ 24)⁻¹ <
+      have h2 : vertexBoundBFlip 2 (1 / 2) (1 / 2) * ((2 : ℝ) ^ 24)⁻¹ <
           7299 * ((2 : ℝ) ^ 24)⁻¹ :=
         mul_lt_mul_of_pos_right vertexBoundB_flip_two_half_lt (by positivity)
       exact h1.trans_lt (h2.trans (by norm_num))
@@ -1183,7 +1183,7 @@ private lemma block_mu_gt_witness {a k c : ℕ}
 `Fin (2 ^ 768)` with `2 ^ 767` edges (`2 ^ 128` disjoint blocks of size `2 ^ 640` and
 `2 ^ 767 - 2 ^ 128` empty edges) at `α = 0`, `β = 5 / 6`, `γ = 1 / 2`, and `η = 1 / 8`
 (`μ = 1 / 32 > 0`), even though `1 ≤ avgDegree H`, `1 < avgUniformity H`, all degree/uniformity
-caps hold, and `vertexBoundN_flip k r α β γ η ≤ #H.verts`. -/
+caps hold, and `vertexBoundNFlip k r α β γ η ≤ #H.verts`. -/
 theorem counterexample_vertex_upper_bound_mu_gt :
     ∃ (H : MultiHypergraph (Fin (2 ^ 768)) (Fin (2 ^ 767))) (α β η : ℝ) (γ : unitInterval),
       let μ := (1 - α - β - η) * (1 - 2 * η) - α
@@ -1193,13 +1193,13 @@ theorem counterexample_vertex_upper_bound_mu_gt :
       1 ≤ avgDegree H ∧ 1 < avgUniformity H ∧
       (∀ v ∈ H.verts, (H.degree v : ℝ) ≤ avgDegree H * (#H.verts : ℝ) ^ α) ∧
       (∀ e ∈ H.edges, (#(H.inc e) : ℝ) ≤ avgUniformity H * (#H.verts : ℝ) ^ β) ∧
-      vertexBoundN_flip (avgUniformity H) (sparsity H) α β (γ : ℝ) η ≤ (#H.verts : ℝ) ∧
+      vertexBoundNFlip (avgUniformity H) (sparsity H) α β (γ : ℝ) η ≤ (#H.verts : ℝ) ∧
       (ProbabilityTheory.setBernoulli (H.edges : Set (Fin (2 ^ 767))) γ).real
         {B : Set (Fin (2 ^ 767)) |
           (#(coveredVerts H (restrictFinset H.edges B)) : ℝ) / (#H.verts : ℝ) ≤
             (1 / (#H.verts : ℝ)) * (∑ v ∈ H.verts, (1 - (1 - (γ : ℝ)) ^ (H.degree v))) +
-              vertexBoundA_flip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)} <
-        1 - vertexBoundB_flip (avgUniformity H) (sparsity H) (γ : ℝ) * (#H.verts : ℝ) ^ (-μ) := by
+              vertexBoundAFlip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)} <
+        1 - vertexBoundBFlip (avgUniformity H) (sparsity H) (γ : ℝ) * (#H.verts : ℝ) ^ (-μ) := by
   have hw := block_mu_gt_witness (a := 128) (k := 61) (c := 768)
     (by decide) (by decide) (by decide) ?_ ?_ ?_ ?_ ?_
   · rw [show (768 - 1 : ℕ) = 767 by decide] at hw

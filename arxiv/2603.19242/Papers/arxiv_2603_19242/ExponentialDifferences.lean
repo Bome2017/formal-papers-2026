@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eszter Gselmann, Tomasz Małolepszy, Janusz
-   Matkowski, "Perturbations of Cauchy differences", arXiv:2603.19242,
+   Matkowski, "Perturbations of Cauchy differences", arXiv:2603.19242 (v1),
    https://arxiv.org/abs/2603.19242. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,24 +17,26 @@ public import Papers.arxiv_2603_19242.Defs
 /-!
 # Exponential Cauchy Differences and Levi-Civita Type Perturbations
 
-Formalization of Section 2.2 (`Proposition 4`, `Corollaries 12–13`, `Theorem 2`, and `Remarks 3–4`)
-of Eszter Gselmann, Tomasz Małolepszy, and Janusz Matkowski, *Perturbations of Cauchy differences*
-(`arXiv:2603.19242`), together with the repaired evaluation at `0` in `Corollary 13`
-(`\label{cor12}`, `README.md` Formalization Notes Item 3) and joint non-vacuity witnesses.
+Formalization of Section 2.2 (`Proposition 4`, `Corollaries 12–13`, `Theorem 2`, and the remarks
+after `Corollary 13` and `Theorem 2`, `Cauchy_differences.tex:1121-1425`) of Eszter Gselmann,
+Tomasz Małolepszy, and Janusz Matkowski, *Perturbations of Cauchy differences*
+(`arXiv:2603.19242v1`), together with the repaired evaluation at `0` in `Corollary 13`
+(`Cauchy_differences.tex:1217-1231`, `README.md` Formalization Notes Item 3) and joint non-vacuity
+witnesses.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_19242
 
-/-! ### Section 2.2, Proposition 4 (`\label{prop4}`) and Corollaries 12–13 -/
+/-! ### Section 2.2, Proposition 4 (`Cauchy_differences.tex:1121-1136`) and Corollaries 12–13 -/
 
 section ExponentialSingleArgument
 
-/-- **Proposition 4 (`\label{prop4}`)**: Let `(G, ·)` be a monoid and `𝔽` be a field. If
-`f, α : G → 𝔽` satisfy `f (x * y) - f x * f y = α (x * y)` for all `x, y : G`, then there exists
-an exponential function `m : G → 𝔽` (`IsMulExponential m`) such that `f x = f 1 * m x` and
-`α x = f 1 * (1 - f 1) * m x` for all `x : G`. -/
+/-- **Proposition 4 (`Cauchy_differences.tex:1121-1136`)**: Let `(G, ·)` be a monoid and `𝔽` be a
+field. If `f, α : G → 𝔽` satisfy `f (x * y) - f x * f y = α (x * y)` for all `x, y : G`, then
+there exists an exponential function `m : G → 𝔽` (`IsMulExponential m`) such that
+`f x = f 1 * m x` and `α x = f 1 * (1 - f 1) * m x` for all `x : G`. -/
 theorem exists_isMulExponential_of_expCauchyDiff_eq_apply_mul {G 𝔽 : Type*} [Monoid G] [Field 𝔽]
     {f α : G → 𝔽} (h : ∀ x y : G, f (x * y) - f x * f y = α (x * y)) :
     ∃ m : G → 𝔽, IsMulExponential m ∧
@@ -80,19 +82,19 @@ theorem exists_isMulExponential_of_expCauchyDiff_eq_apply_mul {G 𝔽 : Type*} [
       rw [hfx] at hft
       linear_combination -hft
 
-/-- Converse direction of **Proposition 4 (`\label{prop4}`)**: If `m : G → 𝔽` is exponential and
-`c : 𝔽` is a constant, then `f x = c * m x` and `α x = c * (1 - c) * m x` satisfy
-`f (x * y) - f x * f y = α (x * y)` for all `x, y : G`. -/
+/-- Converse direction of **Proposition 4 (`Cauchy_differences.tex:1121-1136`)**: If `m : G → 𝔽`
+is exponential and `c : 𝔽` is a constant, then `f x = c * m x` and `α x = c * (1 - c) * m x`
+satisfy `f (x * y) - f x * f y = α (x * y)` for all `x, y : G`. -/
 theorem expCauchyDiff_eq_apply_mul_of_isMulExponential {G 𝔽 : Type*} [Mul G] [CommRing 𝔽]
     {m : G → 𝔽} (hm : IsMulExponential m) (c : 𝔽) (x y : G) :
     (c * m (x * y)) - (c * m x) * (c * m y) = c * (1 - c) * m (x * y) := by
   rw [hm x y]
   ring
 
-/-- **Corollary 12 (`\label{cor11}`)**: Let `𝔽` be a field (in particular `ℝ` or `ℂ`). If
-`f, α : 𝔽ˣ → 𝔽` satisfy `f (x * y) - f x * f y = α (x * y)` for all `x, y : 𝔽ˣ`, then there
-exists an exponential function `m : 𝔽ˣ → 𝔽` (`IsMulExponential m`) such that `f x = f 1 * m x`
-and `α x = f 1 * (1 - f 1) * m x` for all `x : 𝔽ˣ`. -/
+/-- **Corollary 12 (`Cauchy_differences.tex:1200-1214`)**: Let `𝔽` be a field (in particular `ℝ`
+or `ℂ`). If `f, α : 𝔽ˣ → 𝔽` satisfy `f (x * y) - f x * f y = α (x * y)` for all `x, y : 𝔽ˣ`, then
+there exists an exponential function `m : 𝔽ˣ → 𝔽` (`IsMulExponential m`) such that
+`f x = f 1 * m x` and `α x = f 1 * (1 - f 1) * m x` for all `x : 𝔽ˣ`. -/
 theorem units_expCauchyDiff_eq_apply_mul {𝔽 : Type*} [Field 𝔽] {f α : 𝔽ˣ → 𝔽}
     (h : ∀ x y : 𝔽ˣ, f (x * y) - f x * f y = α (x * y)) :
     ∃ m : 𝔽ˣ → 𝔽, IsMulExponential m ∧
@@ -100,10 +102,10 @@ theorem units_expCauchyDiff_eq_apply_mul {𝔽 : Type*} [Field 𝔽] {f α : �
       (∀ x : 𝔽ˣ, α x = f 1 * (1 - f 1) * m x) :=
   exists_isMulExponential_of_expCauchyDiff_eq_apply_mul h
 
-/-- **Corollary 13 (`\label{cor12}`, repaired evaluation at `0`, `README.md` Formalization Notes
-Item 3)**: Let `𝔽` be a field (in particular `ℝ` or `ℂ`). If `f, α : 𝔽 → 𝔽` satisfy
-`f (x + y) - f x * f y = α (x + y)` for all `x, y : 𝔽`, then there exists an exponential function
-`m : 𝔽 → 𝔽` (`∀ x y : 𝔽, m (x + y) = m x * m y`) such that `f x = f 0 * m x` and
+/-- **Corollary 13 (`Cauchy_differences.tex:1217-1231`, repaired evaluation at `0`, `README.md`
+Formalization Notes Item 3)**: Let `𝔽` be a field (in particular `ℝ` or `ℂ`). If `f, α : 𝔽 → 𝔽`
+satisfy `f (x + y) - f x * f y = α (x + y)` for all `x, y : 𝔽`, then there exists an exponential
+function `m : 𝔽 → 𝔽` (`∀ x y : 𝔽, m (x + y) = m x * m y`) such that `f x = f 0 * m x` and
 `α x = f 0 * (1 - f 0) * m x` for all `x : 𝔽`. -/
 theorem field_add_expCauchyDiff_eq_apply_mul {𝔽 : Type*} [Field 𝔽] {f α : 𝔽 → 𝔽}
     (h : ∀ x y : 𝔽, f (x + y) - f x * f y = α (x + y)) :
@@ -120,8 +122,8 @@ theorem field_add_expCauchyDiff_eq_apply_mul {𝔽 : Type*} [Field 𝔽] {f α :
     fun x ↦ hf' (Multiplicative.ofAdd x),
     fun x ↦ hα' (Multiplicative.ofAdd x)⟩
 
-/-- **Counterexample to the unamended statement of Corollary 13 (`\label{cor12}`, `README.md`
-Formalization Notes Item 3)**: On `(ℝ, +)`, `f x = (1 / 2) * Real.exp x` and
+/-- **Counterexample to the unamended statement of Corollary 13 (`Cauchy_differences.tex:1217-1231`,
+`README.md` Formalization Notes Item 3)**: On `(ℝ, +)`, `f x = (1 / 2) * Real.exp x` and
 `α x = (1 / 4) * Real.exp x` solve `f (x + y) - f x * f y = α (x + y)`, yet there does not exist an
 exponential function `m : ℝ → ℝ` satisfying `f x = f 1 * m x` for all `x : ℝ` (since
 `f 0 = 1 / 2 ≠ (1 / 2) * Real.exp 1 = f 1`). -/
@@ -264,7 +266,7 @@ theorem real_add_regular_expCauchyDiff_eq_apply_mul {f α : ℝ → ℝ}
 
 end ExponentialSingleArgument
 
-/-! ### Section 2.2, Theorem 2 (`\label{thm_exp_difference_prod}`) and Remarks 3–4 -/
+/-! ### Section 2.2, Theorem 2 (`Cauchy_differences.tex:1249-1287`) and Remarks 3–4 -/
 
 section LeviCivitaPerturbations
 
@@ -564,7 +566,7 @@ private lemma mul_eq_mul_add_mul_forward {G : Type*} [Group G] {f α : G → ℂ
         field_simp [hr_ne]
         linear_combination hr_sq
 
-/-- **Theorem 2 (`\label{thm_exp_difference_prod}`)**: Let `(G, ·)` be a group and `f, α : G → ℂ`.
+/-- **Theorem 2 (`Cauchy_differences.tex:1249-1287`)**: Let `(G, ·)` be a group and `f, α : G → ℂ`.
 Then `f (x * y) = f x * f y + α x * α y` holds for all `x, y : G` if and only if there exist an
 additive function `a : G → ℂ`, exponential functions `m, m₁, m₂ : G → ℂ`, and complex constants
 `α₁, α₂, γ₁, γ₂, γ : ℂ` such that one of:

@@ -75,15 +75,14 @@ $n$-dimensional dual space $\mathbb{D}^n$ and the dual plane $\mathbb{D}^2$:
 ## Source correspondence
 
 - `dualstationary.tex`: Section 1 (lines 76–103), Section 2
-  (lines 121–133, 181–203), and Section 3 (lines 397–453, 469–484, Lemma 3.1, Eqs. `\eqref{cu0}`,
-  `\eqref{cu}`).
+  (lines 121–133, 181–203), and Section 3 (lines 397–453, 469–484, Lemma 3.1, Eqs. (18), (19)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_02107
 
@@ -100,7 +99,7 @@ abbrev DualPlane : Type := DualSpace 2
 /-- Constructs the dual number $a + \varepsilon b \in \mathbb{R}[\varepsilon]$. -/
 def dualNum (a b : ℝ) : DualNumber ℝ := TrivSqZeroExt.inl a + TrivSqZeroExt.inr b
 
-theorem dualNum_def (a b : ℝ) : dualNum a b = TrivSqZeroExt.inl a + TrivSqZeroExt.inr b := rfl
+theorem dualNum_def (a b : ℝ) : dualNum a b = TrivSqZeroExt.inl a + TrivSqZeroExt.inr b := by rfl
 @[simp, grind =] theorem fst_dualNum (a b : ℝ) : (dualNum a b).fst = a := add_zero a
 @[simp, grind =] theorem snd_dualNum (a b : ℝ) : (dualNum a b).snd = b := zero_add b
 @[simp, grind =] theorem dualNum_fst_snd (z : DualNumber ℝ) : dualNum z.fst z.snd = z :=
@@ -131,25 +130,25 @@ noncomputable def realPart {n : ℕ} (u : DualSpace n) : EuclideanSpace ℝ (Fin
 $\mathbf{u} \in \mathbb{D}^n$. -/
 noncomputable def dualPart {n : ℕ} (u : DualSpace n) : EuclideanSpace ℝ (Fin n) := dualPartCLM n u
 
-theorem realPart_def {n : ℕ} (u : DualSpace n) : realPart u = realPartCLM n u := rfl
-theorem dualPart_def {n : ℕ} (u : DualSpace n) : dualPart u = dualPartCLM n u := rfl
+theorem realPart_def {n : ℕ} (u : DualSpace n) : realPart u = realPartCLM n u := by rfl
+theorem dualPart_def {n : ℕ} (u : DualSpace n) : dualPart u = dualPartCLM n u := by rfl
 @[simp, grind =] theorem realPartCLM_apply {n : ℕ} (u : DualSpace n) :
-    realPartCLM n u = realPart u := rfl
+    realPartCLM n u = realPart u := by rfl
 @[simp, grind =] theorem dualPartCLM_apply {n : ℕ} (u : DualSpace n) :
-    dualPartCLM n u = dualPart u := rfl
+    dualPartCLM n u = dualPart u := by rfl
 @[simp, grind =] theorem realPart_apply {n : ℕ} (u : DualSpace n) (i : Fin n) :
-    realPart u i = (u i).fst := rfl
+    realPart u i = (u i).fst := by rfl
 @[simp, grind =] theorem dualPart_apply {n : ℕ} (u : DualSpace n) (i : Fin n) :
-    dualPart u i = (u i).snd := rfl
+    dualPart u i = (u i).snd := by rfl
 
 /-- Constructs $\vec{u} + \varepsilon \vec{v} \in \mathbb{D}^n$ from $\vec{u}, \vec{v} \in
 \mathbb{R}^n$. -/
 def mkDualVec {n : ℕ} (u v : EuclideanSpace ℝ (Fin n)) : DualSpace n := fun i ↦ dualNum (u i) (v i)
 
 theorem mkDualVec_def {n : ℕ} (u v : EuclideanSpace ℝ (Fin n)) :
-    mkDualVec u v = fun i ↦ dualNum (u i) (v i) := rfl
+    mkDualVec u v = fun i ↦ dualNum (u i) (v i) := by rfl
 @[simp, grind =] theorem mkDualVec_apply {n : ℕ} (u v : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
-    mkDualVec u v i = dualNum (u i) (v i) := rfl
+    mkDualVec u v i = dualNum (u i) (v i) := by rfl
 
 /-- Two dual vectors in $\mathbb{D}^n$ agree when their real and dual Euclidean parts agree. -/
 @[ext] theorem dualSpace_ext {n : ℕ} {u w : DualSpace n}
@@ -206,9 +205,9 @@ theorem mkDualVec_eq_add_eps_smul {n : ℕ} (u v : EuclideanSpace ℝ (Fin n)) :
 /-- Constructs the planar Euclidean vector $(x, y) \in \mathbb{R}^2$. -/
 def vec2 (x y : ℝ) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![x, y]
 
-theorem vec2_def (x y : ℝ) : vec2 x y = WithLp.toLp 2 ![x, y] := rfl
-@[simp, grind =] theorem vec2_apply_zero (x y : ℝ) : vec2 x y 0 = x := rfl
-@[simp, grind =] theorem vec2_apply_one (x y : ℝ) : vec2 x y 1 = y := rfl
+theorem vec2_def (x y : ℝ) : vec2 x y = WithLp.toLp 2 ![x, y] := by rfl
+@[simp, grind =] theorem vec2_apply_zero (x y : ℝ) : vec2 x y 0 = x := by rfl
+@[simp, grind =] theorem vec2_apply_one (x y : ℝ) : vec2 x y 1 = y := by rfl
 theorem vec2_eta (p : EuclideanSpace ℝ (Fin 2)) : vec2 (p 0) (p 1) = p := by
   ext i; fin_cases i <;> rfl
 @[simp, grind =] theorem inner_vec2 (x₁ y₁ x₂ y₂ : ℝ) :
@@ -227,12 +226,12 @@ theorem vec2_eta (p : EuclideanSpace ℝ (Fin 2)) : vec2 (p 0) (p 1) = p := by
   ext i; fin_cases i <;> rfl
 @[simp, grind =] theorem vec2_smul (c x y : ℝ) : vec2 (c * x) (c * y) = c • vec2 x y := by
   ext i; fin_cases i <;> simp
-@[simp, grind =] theorem vec2_eq_iff {x₁ y₁ x₂ y₂ : ℝ} :
+@[grind =] theorem vec2_eq_iff {x₁ y₁ x₂ y₂ : ℝ} :
     vec2 x₁ y₁ = vec2 x₂ y₂ ↔ x₁ = x₂ ∧ y₁ = y₂ :=
   ⟨fun h ↦ ⟨by simpa using congrArg (fun p : EuclideanSpace ℝ (Fin 2) ↦ p 0) h,
     by simpa using congrArg (fun p : EuclideanSpace ℝ (Fin 2) ↦ p 1) h⟩,
     fun ⟨hx, hy⟩ ↦ by subst hx hy; rfl⟩
-@[simp, grind =] theorem vec2_eq_zero_iff {x y : ℝ} : vec2 x y = 0 ↔ x = 0 ∧ y = 0 := by
+@[grind =] theorem vec2_eq_zero_iff {x y : ℝ} : vec2 x y = 0 ↔ x = 0 ∧ y = 0 := by
   rw [← vec2_zero, vec2_eq_iff]
 
 /-- Counterclockwise $+90^\circ$ planar rotation $(x, y) \mapsto (-y, x)$ on
@@ -247,8 +246,8 @@ noncomputable def rot90 : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace �
     · exact ((PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 2 ↦ ℝ) 1).continuous).neg
     · exact (PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 2 ↦ ℝ) 0).continuous
 
-theorem rot90_apply (p : EuclideanSpace ℝ (Fin 2)) : rot90 p = vec2 (-p 1) (p 0) := rfl
-@[simp, grind =] theorem rot90_vec2 (x y : ℝ) : rot90 (vec2 x y) = vec2 (-y) x := rfl
+theorem rot90_apply (p : EuclideanSpace ℝ (Fin 2)) : rot90 p = vec2 (-p 1) (p 0) := by rfl
+@[simp, grind =] theorem rot90_vec2 (x y : ℝ) : rot90 (vec2 x y) = vec2 (-y) x := by rfl
 @[simp, grind =] theorem norm_rot90 (p : EuclideanSpace ℝ (Fin 2)) : ‖rot90 p‖ = ‖p‖ := by
   rw [← vec2_eta p, rot90_vec2, norm_vec2, norm_vec2, neg_sq, add_comm]
 @[simp, grind =] theorem inner_rot90_self (p : EuclideanSpace ℝ (Fin 2)) : ⟪rot90 p, p⟫_ℝ = 0 := by
@@ -285,7 +284,7 @@ noncomputable def dualRot90 : DualPlane →L[ℝ] DualPlane where
     exact (TrivSqZeroExt.continuous_inl.comp hr).add (TrivSqZeroExt.continuous_inr.comp hd)
 
 theorem dualRot90_apply (u : DualPlane) :
-    dualRot90 u = mkDualVec (rot90 (realPart u)) (rot90 (dualPart u)) := rfl
+    dualRot90 u = mkDualVec (rot90 (realPart u)) (rot90 (dualPart u)) := by rfl
 @[simp, grind =] theorem realPart_dualRot90 (u : DualPlane) :
     realPart (dualRot90 u) = rot90 (realPart u) := by simp [dualRot90_apply]
 @[simp, grind =] theorem dualPart_dualRot90 (u : DualPlane) :
@@ -304,7 +303,7 @@ theorem dualRot90_apply (u : DualPlane) :
 /-- Hyperbolic secant $\mathrm{sech}(x) = (\cosh x)^{-1}$ on $\mathbb{R}$. -/
 noncomputable def sech (x : ℝ) : ℝ := (Real.cosh x)⁻¹
 
-theorem sech_def (x : ℝ) : sech x = (Real.cosh x)⁻¹ := rfl
+theorem sech_def (x : ℝ) : sech x = (Real.cosh x)⁻¹ := by rfl
 theorem sech_pos (x : ℝ) : 0 < sech x := inv_pos.mpr (Real.cosh_pos x)
 theorem sech_ne_zero (x : ℝ) : sech x ≠ 0 := (sech_pos x).ne'
 @[simp, grind =] theorem sech_zero : sech 0 = 1 := by simp [sech_def]
@@ -328,7 +327,7 @@ theorem contDiff_sech {m : ℕ∞ω} : ContDiff ℝ m sech :=
 $\langle \mathbf{u}, \mathbf{w} \rangle = \sum_{i=1}^n u_i w_i$ on $\mathbb{D}^n$. -/
 def dualInner {n : ℕ} (u w : DualSpace n) : DualNumber ℝ := ∑ i : Fin n, u i * w i
 
-theorem dualInner_def {n : ℕ} (u w : DualSpace n) : dualInner u w = ∑ i : Fin n, u i * w i := rfl
+theorem dualInner_def {n : ℕ} (u w : DualSpace n) : dualInner u w = ∑ i : Fin n, u i * w i := by rfl
 @[simp, grind =] theorem fst_dualInner {n : ℕ} (u w : DualSpace n) :
     (dualInner u w).fst = ⟪realPart u, realPart w⟫_ℝ := by
   rw [dualInner_def, TrivSqZeroExt.fst_sum, PiLp.inner_apply]; simp [mul_comm]
@@ -389,7 +388,7 @@ noncomputable def dualNorm {n : ℕ} (u : DualSpace n) : DualNumber ℝ :=
   dualNum ‖realPart u‖ (⟪realPart u, dualPart u⟫_ℝ / ‖realPart u‖)
 
 theorem dualNorm_def {n : ℕ} (u : DualSpace n) :
-    dualNorm u = dualNum ‖realPart u‖ (⟪realPart u, dualPart u⟫_ℝ / ‖realPart u‖) := rfl
+    dualNorm u = dualNum ‖realPart u‖ (⟪realPart u, dualPart u⟫_ℝ / ‖realPart u‖) := by rfl
 @[simp, grind =] theorem fst_dualNorm {n : ℕ} (u : DualSpace n) :
     (dualNorm u).fst = ‖realPart u‖ := fst_dualNum _ _
 @[simp, grind =] theorem snd_dualNorm {n : ℕ} (u : DualSpace n) :
@@ -420,7 +419,7 @@ def IsUnitDualVec {n : ℕ} (u : DualSpace n) : Prop :=
   ‖realPart u‖ = 1 ∧ ⟪realPart u, dualPart u⟫_ℝ = 0
 
 theorem isUnitDualVec_iff {n : ℕ} {u : DualSpace n} :
-    IsUnitDualVec u ↔ ‖realPart u‖ = 1 ∧ ⟪realPart u, dualPart u⟫_ℝ = 0 := Iff.rfl
+    IsUnitDualVec u ↔ ‖realPart u‖ = 1 ∧ ⟪realPart u, dualPart u⟫_ℝ = 0 := by rfl
 theorem IsUnitDualVec.norm_realPart {n : ℕ} {u : DualSpace n} (hu : IsUnitDualVec u) :
     ‖realPart u‖ = 1 := hu.1
 theorem IsUnitDualVec.inner_realPart_dualPart {n : ℕ} {u : DualSpace n} (hu : IsUnitDualVec u) :
@@ -480,7 +479,7 @@ theorem IsUnitDualVec.orthonormal_expansion {e : DualPlane} (he : IsUnitDualVec 
 def canonicalUnitDualVec (v : ℝ) : DualPlane := mkDualVec (vec2 0 1) (vec2 v 0)
 
 theorem canonicalUnitDualVec_def (v : ℝ) :
-    canonicalUnitDualVec v = mkDualVec (vec2 0 1) (vec2 v 0) := rfl
+    canonicalUnitDualVec v = mkDualVec (vec2 0 1) (vec2 v 0) := by rfl
 @[simp, grind =] theorem realPart_canonicalUnitDualVec (v : ℝ) :
     realPart (canonicalUnitDualVec v) = vec2 0 1 := by simp [canonicalUnitDualVec_def]
 @[simp, grind =] theorem dualPart_canonicalUnitDualVec (v : ℝ) :
@@ -502,7 +501,7 @@ x^{\alpha - 1}$ for $\alpha \in \mathbb{R}$. -/
 noncomputable def dualRpow (z : DualNumber ℝ) (α : ℝ) : DualNumber ℝ :=
   dualNum (z.fst ^ α) (α * z.snd * z.fst ^ (α - 1))
 theorem dualRpow_def (z : DualNumber ℝ) (α : ℝ) :
-    dualRpow z α = dualNum (z.fst ^ α) (α * z.snd * z.fst ^ (α - 1)) := rfl
+    dualRpow z α = dualNum (z.fst ^ α) (α * z.snd * z.fst ^ (α - 1)) := by rfl
 @[simp, grind =] theorem fst_dualRpow (z : DualNumber ℝ) (α : ℝ) :
     (dualRpow z α).fst = z.fst ^ α := fst_dualNum _ _
 @[simp, grind =] theorem snd_dualRpow (z : DualNumber ℝ) (α : ℝ) :
@@ -658,7 +657,7 @@ def IsRealRegularCurveOn {n : ℕ} (a b : ℝ) (ψ : ℝ → EuclideanSpace ℝ 
   ContDiffOn ℝ ∞ ψ (Icc a b) ∧ ∀ t ∈ Icc a b, derivWithin ψ (Icc a b) t ≠ 0
 theorem isRealRegularCurveOn_iff {n : ℕ} {a b : ℝ} {ψ : ℝ → EuclideanSpace ℝ (Fin n)} :
     IsRealRegularCurveOn a b ψ ↔
-      ContDiffOn ℝ ∞ ψ (Icc a b) ∧ ∀ t ∈ Icc a b, derivWithin ψ (Icc a b) t ≠ 0 := Iff.rfl
+      ContDiffOn ℝ ∞ ψ (Icc a b) ∧ ∀ t ∈ Icc a b, derivWithin ψ (Icc a b) t ≠ 0 := by rfl
 theorem IsRealRegularCurveOn.contDiffOn {n : ℕ} {a b : ℝ} {ψ : ℝ → EuclideanSpace ℝ (Fin n)}
     (hψ : IsRealRegularCurveOn a b ψ) : ContDiffOn ℝ ∞ ψ (Icc a b) := hψ.1
 theorem IsRealRegularCurveOn.derivWithin_ne_zero {n : ℕ} {a b : ℝ}
@@ -679,7 +678,7 @@ theorem IsRealRegularCurveOn.contDiffOn_norm_derivWithin {n : ℕ} {a b : ℝ} (
 theorem isRealRegularCurveOn_vec2_graph {a b : ℝ} (hab : a < b) {y : ℝ → ℝ}
     (hy : ContDiffOn ℝ ∞ y (Icc a b)) : IsRealRegularCurveOn a b (fun x ↦ vec2 x (y x)) :=
   ⟨contDiffOn_vec2_iff.mpr ⟨contDiffOn_id, hy⟩, fun x hx ↦ by
-    rw [derivWithin_vec2_graph hab hy hx]; simp⟩
+    rw [derivWithin_vec2_graph hab hy hx]; simp [vec2_eq_zero_iff]⟩
 
 /-- Admissible dual curve $\gamma = \psi + \varepsilon \phi : [a, b] \to \mathbb{D}^n$: smooth,
 regular real part, and $\langle \psi', \phi' \rangle = 0$ on $[a, b]$. -/
@@ -695,7 +694,7 @@ theorem isAdmissibleCurveOn_iff {n : ℕ} {a b : ℝ} {γ : ℝ → DualSpace n}
         (∀ t ∈ Icc a b, derivWithin (fun s ↦ realPart (γ s)) (Icc a b) t ≠ 0) ∧
         ∀ t ∈ Icc a b,
           ⟪derivWithin (fun s ↦ realPart (γ s)) (Icc a b) t,
-            derivWithin (fun s ↦ dualPart (γ s)) (Icc a b) t⟫_ℝ = 0 := Iff.rfl
+            derivWithin (fun s ↦ dualPart (γ s)) (Icc a b) t⟫_ℝ = 0 := by rfl
 theorem IsAdmissibleCurveOn.contDiffOn {n : ℕ} {a b : ℝ} {γ : ℝ → DualSpace n}
     (hγ : IsAdmissibleCurveOn a b γ) : ContDiffOn ℝ ∞ γ (Icc a b) := hγ.1
 theorem IsAdmissibleCurveOn.contDiffOn_realPart {n : ℕ} {a b : ℝ} {γ : ℝ → DualSpace n}
@@ -905,7 +904,7 @@ def dualGraphCurve (y w z : ℝ → ℝ) (x : ℝ) : DualPlane :=
   mkDualVec (vec2 x (y x)) (vec2 (w x) (z x))
 
 theorem dualGraphCurve_def (y w z : ℝ → ℝ) (x : ℝ) :
-    dualGraphCurve y w z x = mkDualVec (vec2 x (y x)) (vec2 (w x) (z x)) := rfl
+    dualGraphCurve y w z x = mkDualVec (vec2 x (y x)) (vec2 (w x) (z x)) := by rfl
 @[simp, grind =] theorem realPart_dualGraphCurve (y w z : ℝ → ℝ) (x : ℝ) :
     realPart (dualGraphCurve y w z x) = vec2 x (y x) := by simp [dualGraphCurve_def]
 @[simp, grind =] theorem dualPart_dualGraphCurve (y w z : ℝ → ℝ) (x : ℝ) :
@@ -949,13 +948,13 @@ theorem isAdmissibleCurveOn_dualGraphCurve_iff {a b : ℝ} (hab : a < b) {y w z 
 noncomputable def realUnitTangent (a b : ℝ) (ψ : ℝ → EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     EuclideanSpace ℝ (Fin 2) := ‖derivWithin ψ (Icc a b) t‖⁻¹ • derivWithin ψ (Icc a b) t
 theorem realUnitTangent_def (a b : ℝ) (ψ : ℝ → EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
-    realUnitTangent a b ψ t = ‖derivWithin ψ (Icc a b) t‖⁻¹ • derivWithin ψ (Icc a b) t := rfl
+    realUnitTangent a b ψ t = ‖derivWithin ψ (Icc a b) t‖⁻¹ • derivWithin ψ (Icc a b) t := by rfl
 
 /-- Counterclockwise unit normal vector field $N_\psi(t) = \mathrm{rot}_{90}(T_\psi(t))$. -/
 noncomputable def realUnitNormal (a b : ℝ) (ψ : ℝ → EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     EuclideanSpace ℝ (Fin 2) := rot90 (realUnitTangent a b ψ t)
 theorem realUnitNormal_def (a b : ℝ) (ψ : ℝ → EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
-    realUnitNormal a b ψ t = rot90 (realUnitTangent a b ψ t) := rfl
+    realUnitNormal a b ψ t = rot90 (realUnitTangent a b ψ t) := by rfl
 
 /-- Signed planar curvature $\kappa_\psi = \langle T_\psi', N_\psi \rangle / |\psi'|$. -/
 noncomputable def realSignedCurvature (a b : ℝ) (ψ : ℝ → EuclideanSpace ℝ (Fin 2)) (t : ℝ) : ℝ :=
@@ -964,7 +963,7 @@ noncomputable def realSignedCurvature (a b : ℝ) (ψ : ℝ → EuclideanSpace �
 theorem realSignedCurvature_def (a b : ℝ) (ψ : ℝ → EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     realSignedCurvature a b ψ t =
       ⟪derivWithin (realUnitTangent a b ψ) (Icc a b) t, realUnitNormal a b ψ t⟫_ℝ /
-        ‖derivWithin ψ (Icc a b) t‖ := rfl
+        ‖derivWithin ψ (Icc a b) t‖ := by rfl
 
 theorem IsRealRegularCurveOn.contDiffOn_realUnitTangent {a b : ℝ} (hab : a < b)
     {ψ : ℝ → EuclideanSpace ℝ (Fin 2)} (hψ : IsRealRegularCurveOn a b ψ) :
@@ -1090,13 +1089,13 @@ noncomputable def dualUnitTangent (a b : ℝ) (γ : ℝ → DualPlane) (t : ℝ)
   ‖derivWithin (fun s ↦ realPart (γ s)) (Icc a b) t‖⁻¹ • derivWithin γ (Icc a b) t
 theorem dualUnitTangent_def (a b : ℝ) (γ : ℝ → DualPlane) (t : ℝ) :
     dualUnitTangent a b γ t =
-      ‖derivWithin (fun s ↦ realPart (γ s)) (Icc a b) t‖⁻¹ • derivWithin γ (Icc a b) t := rfl
+      ‖derivWithin (fun s ↦ realPart (γ s)) (Icc a b) t‖⁻¹ • derivWithin γ (Icc a b) t := by rfl
 
 /-- Counterclockwise dual unit normal vector field $N_\gamma = \mathrm{dualRot}_{90}(T_\gamma)$. -/
 noncomputable def dualUnitNormal (a b : ℝ) (γ : ℝ → DualPlane) (t : ℝ) : DualPlane :=
   dualRot90 (dualUnitTangent a b γ t)
 theorem dualUnitNormal_def (a b : ℝ) (γ : ℝ → DualPlane) (t : ℝ) :
-    dualUnitNormal a b γ t = dualRot90 (dualUnitTangent a b γ t) := rfl
+    dualUnitNormal a b γ t = dualRot90 (dualUnitTangent a b γ t) := by rfl
 
 /-- Dual curvature $\kappa_\gamma = |\psi'|^{-1} \langle T_\gamma', N_\gamma \rangle$. -/
 noncomputable def dualCurvature (a b : ℝ) (γ : ℝ → DualPlane) (t : ℝ) : DualNumber ℝ :=
@@ -1105,7 +1104,8 @@ noncomputable def dualCurvature (a b : ℝ) (γ : ℝ → DualPlane) (t : ℝ) :
 theorem dualCurvature_def (a b : ℝ) (γ : ℝ → DualPlane) (t : ℝ) :
     dualCurvature a b γ t =
       TrivSqZeroExt.inl ‖derivWithin (fun s ↦ realPart (γ s)) (Icc a b) t‖⁻¹ *
-        dualInner (derivWithin (dualUnitTangent a b γ) (Icc a b) t) (dualUnitNormal a b γ t) := rfl
+        dualInner (derivWithin (dualUnitTangent a b γ) (Icc a b) t)
+          (dualUnitNormal a b γ t) := by rfl
 
 /-- Normal component $\mu(t) = \langle \phi'(t), N_\psi(t) \rangle / |\psi'(t)|$ of $\gamma'$. -/
 noncomputable def normalDualSpeed (a b : ℝ) (γ : ℝ → DualPlane) (t : ℝ) : ℝ :=
@@ -1116,7 +1116,7 @@ theorem normalDualSpeed_def (a b : ℝ) (γ : ℝ → DualPlane) (t : ℝ) :
     normalDualSpeed a b γ t =
       ⟪derivWithin (fun s ↦ dualPart (γ s)) (Icc a b) t,
         realUnitNormal a b (fun s ↦ realPart (γ s)) t⟫_ℝ /
-        ‖derivWithin (fun s ↦ realPart (γ s)) (Icc a b) t‖ := rfl
+        ‖derivWithin (fun s ↦ realPart (γ s)) (Icc a b) t‖ := by rfl
 
 theorem IsAdmissibleCurveOn.contDiffOn_normalDualSpeed {a b : ℝ} (hab : a < b)
     {γ : ℝ → DualPlane} (hγ : IsAdmissibleCurveOn a b γ) :

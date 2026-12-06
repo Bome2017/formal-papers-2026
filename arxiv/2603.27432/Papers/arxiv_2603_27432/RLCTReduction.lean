@@ -14,6 +14,8 @@ public import Papers.arxiv_2603_27432.NormalizationGeometry
 public import Papers.arxiv_2603_27432.SymmetrySpace
 public import PaperLib.Statistics.Bayesian.SingularLearning.Quadratic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Probability.Distributions.Gaussian.Real
 
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Linear
@@ -149,7 +151,6 @@ lemma isNonDegenerateOnSpan_def {d : ℕ} (ℳ : Set (Fin d → ℝ)) (Sigma : M
   unfold IsNonDegenerateOnSpan; rfl
 
 /-- Characterization of `IsNonDegenerateOnSpan`. -/
-@[simp]
 theorem isNonDegenerateOnSpan_iff {d : ℕ} {ℳ : Set (Fin d → ℝ)} {Sigma : Matrix (Fin d) (Fin d) ℝ} :
     IsNonDegenerateOnSpan ℳ Sigma ↔
       Sigma.IsSymm ∧ (∀ u : Fin d → ℝ, (∀ x ∈ ℳ, dotProduct u x = 0) → Sigma.mulVec u = 0) ∧
@@ -600,6 +601,40 @@ def WrLLCSingleLayerReductionHypothesis {L : ℕ} {m d : Fin L → ℕ}
           expectedSquaredLoss (Sigma l) (W_star l) ((matrixCoordEquiv (m l) (d l)).symm z))
         (matrixCoordEquiv (m l) (d l) (W₀ l))
 
+/-- Definitional expansion of `WrLLCSingleLayerReductionHypothesis`. -/
+lemma wrLLCSingleLayerReductionHypothesis_def {L : ℕ} {m d : Fin L → ℕ}
+    (ℳ : (l : Fin L) → Set (Fin (d l) → ℝ))
+    (Sigma : (l : Fin L) → Matrix (Fin (d l)) (Fin (d l)) ℝ)
+    (W_star W₀ : (l : Fin L) → Matrix (Fin (m l)) (Fin (d l)) ℝ)
+    (lossFrozen : (l : Fin L) → Matrix (Fin (m l)) (Fin (d l)) ℝ → ℝ) :
+    WrLLCSingleLayerReductionHypothesis ℳ Sigma W_star W₀ lossFrozen =
+      (∀ l : Fin L, IsNonDegenerateOnSpan (ℳ l) (Sigma l) →
+        W₀ l ∈ zeroLossManifold (W_star l) (ℳ l) →
+        localRLCT (fun z ↦ lossFrozen l ((matrixCoordEquiv (m l) (d l)).symm z))
+            (matrixCoordEquiv (m l) (d l) (W₀ l)) =
+          localRLCT (fun z ↦
+              expectedSquaredLoss (Sigma l) (W_star l) ((matrixCoordEquiv (m l) (d l)).symm z))
+            (matrixCoordEquiv (m l) (d l) (W₀ l))) := by
+  unfold WrLLCSingleLayerReductionHypothesis
+  rfl
+
+/-- Characterization of `WrLLCSingleLayerReductionHypothesis`. -/
+theorem wrLLCSingleLayerReductionHypothesis_iff {L : ℕ} {m d : Fin L → ℕ}
+    {ℳ : (l : Fin L) → Set (Fin (d l) → ℝ)}
+    {Sigma : (l : Fin L) → Matrix (Fin (d l)) (Fin (d l)) ℝ}
+    {W_star W₀ : (l : Fin L) → Matrix (Fin (m l)) (Fin (d l)) ℝ}
+    {lossFrozen : (l : Fin L) → Matrix (Fin (m l)) (Fin (d l)) ℝ → ℝ} :
+    WrLLCSingleLayerReductionHypothesis ℳ Sigma W_star W₀ lossFrozen ↔
+      ∀ l : Fin L, IsNonDegenerateOnSpan (ℳ l) (Sigma l) →
+        W₀ l ∈ zeroLossManifold (W_star l) (ℳ l) →
+        localRLCT (fun z ↦ lossFrozen l ((matrixCoordEquiv (m l) (d l)).symm z))
+            (matrixCoordEquiv (m l) (d l) (W₀ l)) =
+          localRLCT (fun z ↦
+              expectedSquaredLoss (Sigma l) (W_star l) ((matrixCoordEquiv (m l) (d l)).symm z))
+            (matrixCoordEquiv (m l) (d l) (W₀ l)) := by
+  unfold WrLLCSingleLayerReductionHypothesis
+  exact Iff.rfl
+
 /-- **Corollary 2 (`cor:additivity`, Layer-wise Additivity under wrLLC, conditional)**:
 Assuming `WrLLCSingleLayerReductionHypothesis`, each layer `l` incurs independent RLCT drop
 `Δλ_l = m_l * (d_l - d_{s,l}) / 2`, and the total reduction across layers sums additively. -/
@@ -756,25 +791,79 @@ theorem simplexBiasDuality_affine {m d : ℕ} (hd : 0 < d)
   rw [← Nat.cast_sub (Nat.sub_le d 1), hsub, Nat.cast_one, mul_one] at hdrop
   exact ⟨hdim, hdrop⟩
 
+/-- Standard isotropic Gaussian measure `𝒩(0, I_d)` on `Fin d → ℝ` (`Section 2.3`,
+`Section 4.2`). -/
+noncomputable def stdGaussianMeasure (d : ℕ) : MeasureTheory.Measure (Fin d → ℝ) :=
+  MeasureTheory.Measure.pi (fun _ : Fin d ↦ ProbabilityTheory.gaussianReal 0 1)
+
+/-- Definitional unfolding of `stdGaussianMeasure`. -/
+lemma stdGaussianMeasure_def (d : ℕ) :
+    stdGaussianMeasure d =
+      MeasureTheory.Measure.pi (fun _ : Fin d ↦ ProbabilityTheory.gaussianReal 0 1) := by
+  unfold stdGaussianMeasure; rfl
+
+/-- Second-moment matrix `(Σ_μ)_{i,j} = ∫ x_i x_j dμ(x)` of a measure `μ` on `Fin d → ℝ`
+(`Section 2.3`, `Section 2.4`). -/
+noncomputable def secondMomentMatrix {d : ℕ} (μ : MeasureTheory.Measure (Fin d → ℝ)) :
+    Matrix (Fin d) (Fin d) ℝ :=
+  Matrix.of fun i j ↦ ∫ x, x i * x j ∂μ
+
+/-- Definitional unfolding of `secondMomentMatrix`. -/
+lemma secondMomentMatrix_def {d : ℕ} (μ : MeasureTheory.Measure (Fin d → ℝ)) :
+    secondMomentMatrix μ = Matrix.of fun i j ↦ ∫ x, x i * x j ∂μ := by
+  unfold secondMomentMatrix; rfl
+
 /-- Expected squared loss on `layerNormUnit` outputs with respect to an input measure `μ`
 (`Section 2.3`, `Conjecture 1`). -/
 noncomputable def postLayerNormExpectedSquaredLoss {m d : ℕ}
     (μ : MeasureTheory.Measure (Fin d → ℝ)) (W_star W : Matrix (Fin m) (Fin d) ℝ) : ℝ :=
   ∫ x, ∑ i : Fin m, (layerNormUnit (W.mulVec x) i - layerNormUnit (W_star.mulVec x) i) ^ 2 ∂μ
 
+/-- Definitional unfolding of `postLayerNormExpectedSquaredLoss`. -/
+lemma postLayerNormExpectedSquaredLoss_def {m d : ℕ}
+    (μ : MeasureTheory.Measure (Fin d → ℝ)) (W_star W : Matrix (Fin m) (Fin d) ℝ) :
+    postLayerNormExpectedSquaredLoss μ W_star W =
+      ∫ x, ∑ i : Fin m,
+        (layerNormUnit (W.mulVec x) i - layerNormUnit (W_star.mulVec x) i) ^ 2 ∂μ := by
+  unfold postLayerNormExpectedSquaredLoss; rfl
+
 /-- **Conjecture 1 (`conj:postln`, Post-`LayerNorm` Smuggled-Bias Degeneracy)**:
-For inputs on `openSimplex d` (`0 < d`) followed by `LayerNorm` on `ℝ^m` (`2 ≤ m`),
-`LayerNorm`'s translation invariance renders `smuggledBias W` unobservable and yields
-`Δλ = m / 2`. -/
+For inputs on `openSimplex d` (`2 ≤ d`) under a non-degenerate probability measure `μ`, followed
+by `LayerNorm` on `ℝ^m` (`2 ≤ m`) with a full-rank teacher `W_star` having positive coordinate
+variance a.e., `LayerNorm`'s translation invariance renders `smuggledBias W` unobservable and
+yields `Δλ = m / 2` relative to the Gaussian-input Post-`LayerNorm` baseline
+`stdGaussianMeasure d`. -/
 def PostLayerNormSmuggledBiasConjecture : Prop :=
-  ∀ (d m : ℕ), 0 < d → 2 ≤ m →
+  ∀ (d m : ℕ), 2 ≤ d → 2 ≤ m →
     ∀ (W_star : Matrix (Fin m) (Fin d) ℝ) (μ : MeasureTheory.Measure (Fin d → ℝ)),
       MeasureTheory.IsProbabilityMeasure μ → μ (openSimplex d)ᶜ = 0 →
+      IsNonDegenerateOnSpan (openSimplex d) (secondMomentMatrix μ) →
+      W_star.rank = min m d →
+      (∀ᵐ x ∂μ, 0 < NeuralNetwork.coordVar (W_star.mulVec x)) →
+      (∀ᵐ x ∂(stdGaussianMeasure d), 0 < NeuralNetwork.coordVar (W_star.mulVec x)) →
       rlctDrop
-        (localRLCT (fun z ↦ expectedSquaredLoss (fullRankCovariance d) W_star
+        (localRLCT (fun z ↦ postLayerNormExpectedSquaredLoss (stdGaussianMeasure d) W_star
             ((matrixCoordEquiv m d).symm z)) (matrixCoordEquiv m d W_star))
         (localRLCT (fun z ↦ postLayerNormExpectedSquaredLoss μ W_star
             ((matrixCoordEquiv m d).symm z)) (matrixCoordEquiv m d W_star)) = (m : ℝ) / 2
+
+/-- Definitional unfolding of `PostLayerNormSmuggledBiasConjecture`. -/
+lemma PostLayerNormSmuggledBiasConjecture_def :
+    PostLayerNormSmuggledBiasConjecture ↔
+      ∀ (d m : ℕ), 2 ≤ d → 2 ≤ m →
+        ∀ (W_star : Matrix (Fin m) (Fin d) ℝ) (μ : MeasureTheory.Measure (Fin d → ℝ)),
+          MeasureTheory.IsProbabilityMeasure μ → μ (openSimplex d)ᶜ = 0 →
+          IsNonDegenerateOnSpan (openSimplex d) (secondMomentMatrix μ) →
+          W_star.rank = min m d →
+          (∀ᵐ x ∂μ, 0 < NeuralNetwork.coordVar (W_star.mulVec x)) →
+          (∀ᵐ x ∂(stdGaussianMeasure d), 0 < NeuralNetwork.coordVar (W_star.mulVec x)) →
+          rlctDrop
+            (localRLCT (fun z ↦ postLayerNormExpectedSquaredLoss (stdGaussianMeasure d) W_star
+                ((matrixCoordEquiv m d).symm z)) (matrixCoordEquiv m d W_star))
+            (localRLCT (fun z ↦ postLayerNormExpectedSquaredLoss μ W_star
+                ((matrixCoordEquiv m d).symm z)) (matrixCoordEquiv m d W_star)) =
+            (m : ℝ) / 2 := by
+  unfold PostLayerNormSmuggledBiasConjecture; rfl
 
 /-- Binary curvature-vs-flatness RLCT threshold for `gaussianBumpSet (k + 1) A α` (`1 ≤ k`,
 `0 < α`, `Section 3`): `Δλ = m / 2` at `A = 0` and jumps to `Δλ = 0` for every `A ≠ 0`. -/

@@ -36,7 +36,7 @@ Lean axioms.
 - `definable_in_lt_of_orderInterprets`,
   `definable_strictOrder_of_orderInterprets_of_isTypeOm_or_isTypemO`,
   `definable_strictOrder_of_orderInterprets`: `<`-definability of strict orders interpreting a
-  linear order (`\label{cor:order_interprets_order}`, `minimal2.tex`, lines 395–398).
+  linear order (Corollary 3.13, `minimal2.tex`, lines 395–398).
 - `OrderInterprets.infinite_quotient_relIncomp`, `eventually_equivClass_subset_incompSet`,
   `coarsest_equivalence_relIncomp_of_orderInterprets_nat`: `RelIncomp R` as coarsest definable
   equivalence relation with infinitely many classes (`minimal2.tex`, lines 400–406).
@@ -46,7 +46,7 @@ Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_36313
 
@@ -480,6 +480,7 @@ section CanonicalRecoveryAndDefinability
 universe u v w w'
 
 /-- The reflexive closure `fun x y ↦ R x y ∨ x = y` of a binary relation `R`. -/
+@[expose]
 def reflClosureRel {M : Type w} (R : M → M → Prop) (x y : M) : Prop := R x y ∨ x = y
 /-- Definitional unfolding of `reflClosureRel`. -/
 theorem reflClosureRel_def {M : Type w} (R : M → M → Prop) (x y : M) :

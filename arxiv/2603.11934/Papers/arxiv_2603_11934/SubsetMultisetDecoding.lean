@@ -17,13 +17,17 @@ public import Mathlib.Data.Finset.Sym
 /-!
 # Section 6: Universal Cycles and Decoding for $t$-Subsets and $t$-Multisets
 
-Formalizes Section 6 (`\label{sec:subset}`, `subset.tex:650–739`) together with the difference
-representative definitions from Section 1 (`subset.tex:116–134`):
+Formalizes Section 6 (`subset.tex:650–739`) together with the difference representative definitions
+from Section 1 (`subset.tex:116–134`):
 - Canonical carriers `tSubsets n t` ($\mathbf{Subset}(n, t) = \binom{\{1,\ldots,n\}}{t}$) and
   `tMultisets n t` ($\mathbf{Multiset}(n, t)$ of $t$-multisets over $\{0, \ldots, n - 1\}$).
-- Difference representatives `diffRepSubset`, `diffRepMultiset`, and `diffRepMultisetAdj`,
-  together with explicit two-sided inverses and `Set.BijOn` bijections onto
+- Difference representatives `diffRepList`, `diffRepSubset`, `diffRepMultiset`, and
+  `diffRepMultisetAdj`, together with explicit two-sided inverses and `Set.BijOn` bijections onto
   $\mathbf{S}_{n-t+1}(t, n_\downarrow)$ and $\mathbf{S}_n(t, (n + t - 1)_\downarrow)$.
+- Pre-sorted list entry points `rankSubsetSorted` / `rankSubsetSortedSteps` and
+  `rankMultisetSorted` / `rankMultisetSortedSteps` matching the $\mathcal{O}(t)$ preprocessing of
+  pre-sorted inputs (`subset.tex:119–120, 128–129`), alongside `Finset`/`Multiset` wrappers
+  `rankSubset` and `rankMultiset`.
 - The two main application theorems (`subset.tex:661` and `subset.tex:705`), establishing
   universal cycle properties, exact ranking/unranking correctness, $\mathcal{O}(n t^3)$ space,
   $\mathcal{O}(n^2 t^3)$ ranking time, and $\mathcal{O}(n^2 t^4 \log n)$ unranking time.
@@ -33,13 +37,16 @@ representative definitions from Section 1 (`subset.tex:116–134`):
 
 ## Main declarations
 
-- `Papers.arxiv_2603_11934.diffRepList`, `Papers.arxiv_2603_11934.prefixSums`.
+- `Papers.arxiv_2603_11934.diffRepList`, `Papers.arxiv_2603_11934.diffRepListSteps`,
+  `Papers.arxiv_2603_11934.prefixSums`.
 - `Papers.arxiv_2603_11934.tSubsets`, `Papers.arxiv_2603_11934.diffRepSubset`,
   `Papers.arxiv_2603_11934.subsetFromDiffRep`,
   `Papers.arxiv_2603_11934.diffRepSubset_bijOn`,
   `Papers.arxiv_2603_11934.isUniversalCycleFor_tSubsets`,
-  `Papers.arxiv_2603_11934.rankSubset`, `Papers.arxiv_2603_11934.unrankSubset`,
-  `Papers.arxiv_2603_11934.rankSubsetSteps`, `Papers.arxiv_2603_11934.unrankSubsetSteps`,
+  `Papers.arxiv_2603_11934.rankSubset`, `Papers.arxiv_2603_11934.rankSubsetSorted`,
+  `Papers.arxiv_2603_11934.unrankSubset`,
+  `Papers.arxiv_2603_11934.rankSubsetSteps`, `Papers.arxiv_2603_11934.rankSubsetSortedSteps`,
+  `Papers.arxiv_2603_11934.unrankSubsetSteps`,
   `Papers.arxiv_2603_11934.subset_decoding_thm`,
   `Papers.arxiv_2603_11934.subset_decoding_thm_all`.
 - `Papers.arxiv_2603_11934.tMultisets`, `Papers.arxiv_2603_11934.diffRepMultiset`,
@@ -48,8 +55,10 @@ representative definitions from Section 1 (`subset.tex:116–134`):
   `Papers.arxiv_2603_11934.diffRepMultisetAdj_bijOn`,
   `Papers.arxiv_2603_11934.isUniversalCycleFor_tMultisets`,
   `Papers.arxiv_2603_11934.isUniversalCycleFor_tMultisets_unshifted`,
-  `Papers.arxiv_2603_11934.rankMultiset`, `Papers.arxiv_2603_11934.unrankMultiset`,
-  `Papers.arxiv_2603_11934.rankMultisetSteps`, `Papers.arxiv_2603_11934.unrankMultisetSteps`,
+  `Papers.arxiv_2603_11934.rankMultiset`, `Papers.arxiv_2603_11934.rankMultisetSorted`,
+  `Papers.arxiv_2603_11934.unrankMultiset`,
+  `Papers.arxiv_2603_11934.rankMultisetSteps`, `Papers.arxiv_2603_11934.rankMultisetSortedSteps`,
+  `Papers.arxiv_2603_11934.unrankMultisetSteps`,
   `Papers.arxiv_2603_11934.multiset_decoding_thm`,
   `Papers.arxiv_2603_11934.multiset_decoding_thm_all`.
 
@@ -58,7 +67,7 @@ representative definitions from Section 1 (`subset.tex:116–134`):
 - `subset.tex` (`arXiv:2603.11934v1`):
   - Section 1 (lines 116–134): difference representatives for $\mathbf{Subset}(n, t)$ and
     $\mathbf{Multiset}(n, t)$.
-  - Section 6 (`\label{sec:subset}`, lines 650–710): Theorems at lines 661 and 705.
+  - Section 6 (lines 650–710): Theorems 6.1 and 6.2 at lines 661 and 705.
 
 ## Formalization Notes
 
@@ -89,6 +98,26 @@ def diffRepList : List ℕ → List ℕ
 
 /-- Definitional unfolding of `diffRepList` on a singleton list. -/
 @[simp] theorem diffRepList_singleton (a : ℕ) : diffRepList [a] = [a] := by rfl
+
+private def diffRepAuxSteps : List ℕ → ℕ
+  | [] => 0
+  | _ :: t => 1 + diffRepAuxSteps t
+
+/-- Exact instrumented operation count executed by `diffRepList l`. -/
+def diffRepListSteps : List ℕ → ℕ
+  | [] => 0
+  | _ :: t => 1 + diffRepAuxSteps t
+
+private theorem diffRepAuxSteps_eq_length (l : List ℕ) : diffRepAuxSteps l = l.length := by
+  induction l with
+  | nil => rfl
+  | cons _ t ih => simp [diffRepAuxSteps, ih, Nat.add_comm]
+
+/-- `diffRepListSteps l` equals `l.length`. -/
+@[simp] theorem diffRepListSteps_eq_length (l : List ℕ) : diffRepListSteps l = l.length := by
+  cases l with
+  | nil => rfl
+  | cons _ t => simp [diffRepListSteps, diffRepAuxSteps_eq_length, Nat.add_comm]
 
 /-- Auxiliary accumulator for cumulative prefix sums: `[acc + d₁, acc + d₁ + d₂, ...]`. -/
 @[expose] def prefixSumsAux (acc : ℕ) : List ℕ → List ℕ
@@ -536,9 +565,37 @@ def dpStepsSubsetRank (n t : ℕ) : ℕ := dpStepsUpperRank (n - t + 1) t + t
 theorem dpStepsSubsetRank_def (n t : ℕ) :
     dpStepsSubsetRank n t = dpStepsUpperRank (n - t + 1) t + t := by rfl
 
-/-- Exact instrumented operation count executed by `rankSubset n t A`. -/
+/-- Exact instrumented operation count executed by `rankSubset n t A` assuming a pre-sorted
+$t$-subset representation (`rankSubsetSortedSteps`). -/
 def rankSubsetSteps (n t : ℕ) (A : Finset ℕ) : ℕ :=
   upperRankSteps (n - t + 1) t n (diffRepSubset A) + (diffRepSubset A).length
+
+/-- Ranking function directly on a strictly increasing list `l = [s₁, …, sₜ]` matching the
+pre-sorted subset convention of `subset.tex:119-120` without calling `Finset.sort`. -/
+def rankSubsetSorted (n t : ℕ) (l : List ℕ) : ℕ :=
+  upperRank (n - t + 1) t n (diffRepList l)
+
+theorem rankSubsetSorted_def (n t : ℕ) (l : List ℕ) :
+    rankSubsetSorted n t l = upperRank (n - t + 1) t n (diffRepList l) := by rfl
+
+/-- Exact instrumented operation count executed by `rankSubsetSorted n t l`. -/
+def rankSubsetSortedSteps (n t : ℕ) (l : List ℕ) : ℕ :=
+  upperRankSteps (n - t + 1) t n (diffRepList l) + diffRepListSteps l
+
+/-- `rankSubsetSorted` agrees with `rankSubset` on any strictly increasing representation of `A`. -/
+theorem rankSubsetSorted_eq_rankSubset {n t : ℕ} {l : List ℕ} {A : Finset ℕ}
+    (hl : l.Pairwise (· < ·)) (hA : l.toFinset = A) :
+    rankSubsetSorted n t l = rankSubset n t A := by
+  rw [rankSubsetSorted_def, rankSubset_def, diffRepSubset_def, ← hA,
+    finset_sort_toFinset_of_pairwise_lt hl]
+
+/-- `rankSubsetSortedSteps` agrees with `rankSubsetSteps` on any strictly increasing
+representation of `A`. -/
+theorem rankSubsetSortedSteps_eq_rankSubsetSteps {n t : ℕ} {l : List ℕ} {A : Finset ℕ}
+    (hl : l.Pairwise (· < ·)) (hA : l.toFinset = A) :
+    rankSubsetSortedSteps n t l = rankSubsetSteps n t A := by
+  rw [rankSubsetSortedSteps, rankSubsetSteps, diffRepSubset_def, ← hA,
+    finset_sort_toFinset_of_pairwise_lt hl, diffRepListSteps_eq_length, length_diffRepList]
 
 /-- Space bound (machine words) for `unrankSubset n t`: `dpSpaceUpperUnrank (n - t + 1) t` plus
 $t$ words for prefix sums. -/
@@ -626,6 +683,14 @@ theorem rankSubsetSteps_le {n t : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) {A : Finse
     rw [rankSubsetSteps, dpStepsSubsetRank_def, hlen]
     exact Nat.add_le_add_right h1 t
   exact h2.trans (dpStepsSubsetRank_le ht htn)
+
+/-- Coupled $\mathcal{O}(n^2 t^3)$ running-time bound on `rankSubsetSortedSteps` for strictly
+increasing lists representing elements of `tSubsets n t`. -/
+theorem rankSubsetSortedSteps_le {n t : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) {l : List ℕ}
+    (hl : l.Pairwise (· < ·)) (hA : l.toFinset ∈ tSubsets n t) :
+    rankSubsetSortedSteps n t l ≤ 67 * n ^ 2 * t ^ 3 := by
+  rw [rankSubsetSortedSteps_eq_rankSubsetSteps hl rfl]
+  exact rankSubsetSteps_le ht htn hA
 
 /-- Space bound for `unrankSubset`: $\mathcal{O}(n t^3)$. -/
 theorem dpSpaceSubsetUnrank_le {n t : ℕ} (ht : 1 ≤ t) (htn : t ≤ n) :
@@ -1119,10 +1184,46 @@ def dpStepsMultisetRank (n t : ℕ) : ℕ := dpStepsUpperRank n t + 2 * t
 theorem dpStepsMultisetRank_def (n t : ℕ) :
     dpStepsMultisetRank n t = dpStepsUpperRank n t + 2 * t := by rfl
 
-/-- Exact instrumented operation count executed by `rankMultiset n t m`. -/
+/-- Exact instrumented operation count executed by `rankMultiset n t m` assuming a pre-sorted
+$t$-multiset representation (`rankMultisetSortedSteps`). -/
 def rankMultisetSteps (n t : ℕ) (m : Multiset ℕ) : ℕ :=
   upperRankSteps n t (n + t - 1) (diffRepMultisetAdj m) +
     ((diffRepMultiset m).length + (diffRepMultisetAdj m).length)
+
+/-- Adjusted difference representative computed directly from a non-decreasing list
+`l = [m₁, …, mₜ]` (`subset.tex:128-129`) without calling `Multiset.sort`. -/
+def diffRepListAdj (l : List ℕ) : List ℕ := (diffRepList l).map (· + 1)
+
+theorem diffRepListAdj_def (l : List ℕ) : diffRepListAdj l = (diffRepList l).map (· + 1) := by rfl
+
+/-- Ranking function directly on a non-decreasing list `l = [m₁, …, mₜ]` matching the
+pre-sorted multiset convention of `subset.tex:128-129` without calling `Multiset.sort`. -/
+def rankMultisetSorted (n t : ℕ) (l : List ℕ) : ℕ :=
+  upperRank n t (n + t - 1) (diffRepListAdj l)
+
+theorem rankMultisetSorted_def (n t : ℕ) (l : List ℕ) :
+    rankMultisetSorted n t l = upperRank n t (n + t - 1) (diffRepListAdj l) := by rfl
+
+/-- Exact instrumented operation count executed by `rankMultisetSorted n t l`. -/
+def rankMultisetSortedSteps (n t : ℕ) (l : List ℕ) : ℕ :=
+  upperRankSteps n t (n + t - 1) (diffRepListAdj l) +
+    (diffRepListSteps l + (diffRepList l).length)
+
+/-- `rankMultisetSorted` agrees with `rankMultiset` on any non-decreasing representation of `m`. -/
+theorem rankMultisetSorted_eq_rankMultiset {n t : ℕ} {l : List ℕ} {m : Multiset ℕ}
+    (hl : l.Pairwise (· ≤ ·)) (hm : (l : Multiset ℕ) = m) :
+    rankMultisetSorted n t l = rankMultiset n t m := by
+  rw [rankMultisetSorted_def, rankMultiset_def, diffRepMultisetAdj_def, diffRepMultiset_def,
+    diffRepListAdj_def, ← hm, multiset_sort_coe_of_pairwise_le hl]
+
+/-- `rankMultisetSortedSteps` agrees with `rankMultisetSteps` on any non-decreasing representation
+of `m`. -/
+theorem rankMultisetSortedSteps_eq_rankMultisetSteps {n t : ℕ} {l : List ℕ} {m : Multiset ℕ}
+    (hl : l.Pairwise (· ≤ ·)) (hm : (l : Multiset ℕ) = m) :
+    rankMultisetSortedSteps n t l = rankMultisetSteps n t m := by
+  rw [rankMultisetSortedSteps, rankMultisetSteps, diffRepMultisetAdj_def, diffRepMultiset_def,
+    diffRepListAdj_def, ← hm, multiset_sort_coe_of_pairwise_le hl, diffRepListSteps_eq_length,
+    List.length_map, length_diffRepList]
 
 /-- Space bound (machine words) for `unrankMultiset n t`. -/
 def dpSpaceMultisetUnrank (n t : ℕ) : ℕ := dpSpaceUpperUnrank n t + 2 * t
@@ -1178,6 +1279,14 @@ theorem rankMultisetSteps_le {n t : ℕ} (hn : 1 ≤ n) (ht : 1 ≤ t) {m : Mult
     rw [rankMultisetSteps, dpStepsMultisetRank_def, hlen1, hlen2, show t + t = 2 * t by ring]
     exact Nat.add_le_add_right h1 (2 * t)
   exact h2.trans (dpStepsMultisetRank_le hn ht)
+
+/-- Coupled $\mathcal{O}(n^2 t^3)$ running-time bound on `rankMultisetSortedSteps` for
+non-decreasing lists representing elements of `tMultisets n t`. -/
+theorem rankMultisetSortedSteps_le {n t : ℕ} (hn : 1 ≤ n) (ht : 1 ≤ t) {l : List ℕ}
+    (hl : l.Pairwise (· ≤ ·)) (hm : (l : Multiset ℕ) ∈ tMultisets n t) :
+    rankMultisetSortedSteps n t l ≤ 68 * n ^ 2 * t ^ 3 := by
+  rw [rankMultisetSortedSteps_eq_rankMultisetSteps hl rfl]
+  exact rankMultisetSteps_le hn ht hm
 
 /-- Space bound for `unrankMultiset`: $\mathcal{O}(n t^3)$. -/
 theorem dpSpaceMultisetUnrank_le {n t : ℕ} (hn : 1 ≤ n) (ht : 1 ≤ t) :

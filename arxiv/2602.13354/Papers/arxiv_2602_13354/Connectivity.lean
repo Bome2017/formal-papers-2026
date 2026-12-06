@@ -19,10 +19,11 @@ import Mathlib.GroupTheory.Sylow
 
 This module proves Lemma 2.1 and Theorem 2.3 of `arXiv:2602.13354v1`:
 
-* **Lemma 2.1 (`\label{2125u}`, `piZero_eq_range_of_le_card`)**: for a finite $p$-group $G$ and
-  any subgroup $H \le G$ with $|H| \ge p^{e+1}$,
+* **Lemma 2.1 (`An_affirmative_answer.tex:263-268`, `piZero_eq_range_of_le_card`)**: for a
+  finite $p$-group $G$ and any subgroup $H \le G$ with $|H| \ge p^{e+1}$,
   $$\pi_0(\Gamma_{p,e}(G)) = \{[(H, \varphi)] \mid \varphi \in \mathrm{Irr}(H)\}.$$
-* **Theorem 2.3 (`\label{2113c}`, `card_inf_center_le_card_piZero_le_card_irr` and
+* **Theorem 2.3 (`An_affirmative_answer.tex:349-356`,
+  `card_inf_center_le_card_piZero_le_card_irr` and
   `posetIsConnected_iff_intersectionOrderSucc_eq_bot`)**: for a finite $p$-group $G$ with
   $p^{e+1} \mid |G|$ and $I = \bigcap_{|H| = p^{e+1}} H$,
   $$|I \cap Z(G)| \le |\pi_0(\Gamma_{p,e}(G))| \le |\mathrm{Irr}(I)|,$$
@@ -30,9 +31,8 @@ This module proves Lemma 2.1 and Theorem 2.3 of `arXiv:2602.13354v1`:
 
 ## Source correspondence
 
-* Lemma 2.1 (`\label{2125u}`, citing `\cite[Lemma 4]{MY}`) and Theorem 2.3 (`\label{2113c}`)
-  in `An_affirmative_answer.tex` (Section 2, lines 263–268 and
-  349–407).
+* Lemma 2.1 (citing Meng–Yang, Lemma 4) and Theorem 2.3 in `An_affirmative_answer.tex`
+  (Section 2, lines 263–268 and 349–407).
 -/
 
 public section
@@ -650,9 +650,9 @@ private theorem exists_irr_connectedInPoset_of_card_eq_pow_succ
                 (hMz_eq_Lz ▸ hLz_le_Mzb) hH_le_Mzb hη_z
             exact ⟨φ, hφ, hconn1.trans hconn2⟩
 
-/-- **Lemma 2.1 (`\label{2125u}`, `\cite[Lemma 4]{MY}`)**: Let $G$ be a finite $p$-group and
-$H \le G$ with $|H| \ge p^{e+1}$. Then every connected component in $\pi_0(\Gamma_{p,e}(G))$
-contains $(H, \varphi)$ for some $\varphi \in \mathrm{Irr}(H)$, i.e.,
+/-- **Lemma 2.1 (`An_affirmative_answer.tex:263-268`, Meng–Yang, Lemma 4)**: Let $G$ be a finite
+$p$-group and $H \le G$ with $|H| \ge p^{e+1}$. Then every connected component in
+$\pi_0(\Gamma_{p,e}(G))$ contains $(H, \varphi)$ for some $\varphi \in \mathrm{Irr}(H)$, i.e.,
 $\pi_0(\Gamma_{p,e}(G)) = \{[(H, \varphi)] \mid \varphi \in \mathrm{Irr}(H)\}$. -/
 theorem piZero_eq_range_of_le_card (hp : p.Prime) (hG : IsPGroup p G)
     {H : Subgroup G} (hH_le : p ^ (e + 1) ≤ Nat.card H) :
@@ -690,8 +690,8 @@ theorem piZero_eq_range_of_le_card (hp : p.Prime) (hG : IsPGroup p G)
   exact (((connectedInPoset_of_ge (x := x) (y := xK₀) ⟨hK₀_le, hx_ψ₀⟩).trans hψ₀_φ₀).trans
     (connectedInPoset_of_le (x := xH₀) (y := xH) ⟨hH₀_le, hφ_φ₀⟩)).symm
 
-/-- **Theorem 2.3 (`\label{2113c}`, Inequalities)**: Let $G$ be a finite $p$-group with
-$p^{e+1} \mid |G|$, and let $I = \bigcap_{|H| = p^{e+1}} H$. Then
+/-- **Theorem 2.3 (`An_affirmative_answer.tex:349-356`, Inequalities)**: Let $G$ be a finite
+$p$-group with $p^{e+1} \mid |G|$, and let $I = \bigcap_{|H| = p^{e+1}} H$. Then
 $$|I \cap Z(G)| \le |\pi_0(\Gamma_{p,e}(G))| \le |\mathrm{Irr}(I)|.$$ -/
 theorem card_inf_center_le_card_piZero_le_card_irr (hp : p.Prime) (hG : IsPGroup p G)
     (hdvd : p ^ (e + 1) ∣ Nat.card G) :
@@ -967,8 +967,8 @@ theorem card_inf_center_le_card_piZero_le_card_irr (hp : p.Prime) (hG : IsPGroup
       · exact False.elim (hγ ⟨α₀, rfl⟩)
     exact Nat.card_le_card_of_surjective g hg_surj
 
-/-- **Theorem 2.3 (`\label{2113c}`, Connectivity Characterization)**: Let $G$ be a finite
-$p$-group with $p^{e+1} \mid |G|$, and let $I = \bigcap_{|H| = p^{e+1}} H$. Then
+/-- **Theorem 2.3 (`An_affirmative_answer.tex:349-356`, Connectivity Characterization)**: Let $G$ be
+a finite $p$-group with $p^{e+1} \mid |G|$, and let $I = \bigcap_{|H| = p^{e+1}} H$. Then
 $\Gamma_{p,e}(G)$ is connected if and only if $I = 1$. -/
 theorem posetIsConnected_iff_intersectionOrderSucc_eq_bot (hp : p.Prime) (hG : IsPGroup p G)
     (hdvd : p ^ (e + 1) ∣ Nat.card G) :

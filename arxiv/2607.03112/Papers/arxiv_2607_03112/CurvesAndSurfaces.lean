@@ -101,11 +101,18 @@ structure PolygonalCurve (d m : ℕ) where
       toFun r = (1 - lam) • toFun (knots ⟨i, Nat.lt_of_succ_lt hi⟩) +
         lam • toFun (knots ⟨i + 1, hi⟩)
 
+attribute [nolint defsWithUnderscore] PolygonalCurve.toFun PolygonalCurve.knots
+
 namespace PolygonalCurve
 
 /-- The `i`-th vertex `v_i = σ(s_i)` of a polygonal curve `σ`. -/
+@[nolint defsWithUnderscore]
 def vertex {d m : ℕ} (σ : PolygonalCurve d m) (i : Fin m) : EuclideanSpace ℝ (Fin d) :=
   σ.toFun (σ.knots i)
+
+theorem vertex_def {d m : ℕ} (σ : PolygonalCurve d m) (i : Fin m) :
+    σ.vertex i = σ.toFun (σ.knots i) := by
+  rfl
 
 theorem toFun_zero {d m : ℕ} (σ : PolygonalCurve d m) :
     σ.toFun 0 = σ.vertex ⟨0, σ.pos_complexity⟩ := by
@@ -133,6 +140,7 @@ theorem apply_segment_eq {d m : ℕ} (σ : PolygonalCurve d m) {i : ℕ} (hi : i
   simpa only [vertex, ← hlam] using hfeq
 
 /-- Image of a polygonal curve under a linear map `f : ℝ^d →ₗ[ℝ] ℝ^t`. -/
+@[nolint defsWithUnderscore]
 def map {d t m : ℕ} (f : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin t))
     (σ : PolygonalCurve d m) : PolygonalCurve t m where
   toFun := fun r => f (σ.toFun r)
@@ -311,6 +319,7 @@ private theorem continuous_evalVertices {d m : ℕ} (hm : 2 ≤ m)
 
 /-- Construct a canonical polygonal curve in `ℝ^d` interpolating `v : Fin m → ℝ^d` (`m ≥ 2`) on
 uniformly spaced knots `s_i = i / (m - 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ofVertices {d m : ℕ} (hm : 2 ≤ m)
     (v : Fin m → EuclideanSpace ℝ (Fin d)) : PolygonalCurve d m where
   toFun := evalVertices hm v
@@ -407,12 +416,27 @@ theorem ofVertices_vertex {d m : ℕ} (hm : 2 ≤ m)
     rw [hpt, hseg, hone]
     simp [heq_fin]
 
+@[simp]
+theorem ofVertices_knots_val {d m : ℕ} (hm : 2 ≤ m)
+    (v : Fin m → EuclideanSpace ℝ (Fin d)) (i : Fin m) :
+    ((ofVertices hm v).knots i : ℝ) = (i.1 : ℝ) / ((m - 1 : ℕ) : ℝ) := by
+  rfl
+
+theorem ofVertices_strictMono_knots {d m : ℕ} (hm : 2 ≤ m)
+    (v : Fin m → EuclideanSpace ℝ (Fin d)) :
+    StrictMono (ofVertices hm v).knots := by
+  intro i j hij
+  change ((ofVertices hm v).knots i : ℝ) < ((ofVertices hm v).knots j : ℝ)
+  rw [ofVertices_knots_val, ofVertices_knots_val]
+  exact div_lt_div_of_pos_right (Nat.cast_lt.2 hij) (Nat.cast_pos.2 (by omega))
+
 end PolygonalCurve
 
 /-! ### `4`-sparse representation of curve difference vectors (Section 3.1) -/
 
 /-- The `d × (n * m)` matrix whose columns are all vertices `(σ i).vertex a` of a family of `n`
 polygonal curves of complexity `m` in `ℝ^d`. -/
+@[nolint defsWithUnderscore]
 def vertexMatrix {d n m : ℕ} (σ : Fin n → PolygonalCurve d m) :
     Matrix (Fin d) (Fin (n * m)) ℝ :=
   Matrix.of fun coord col =>
@@ -489,9 +513,12 @@ structure PiecewiseLinearSurface (d γ m : ℕ) where
   range_subset_pieces :
     Set.range toFun ⊆ ⋃ a : Fin m, (pieceAff a : Set (EuclideanSpace ℝ (Fin d)))
 
+attribute [nolint defsWithUnderscore] PiecewiseLinearSurface.toFun PiecewiseLinearSurface.pieceAff
+
 namespace PiecewiseLinearSurface
 
 /-- Image of a piecewise linear surface under a linear map `f : ℝ^d →ₗ[ℝ] ℝ^t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def map {d t γ m : ℕ} (f : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin t))
     (σ : PiecewiseLinearSurface d γ m) : PiecewiseLinearSurface t γ m where
   toFun := fun r => f (σ.toFun r)
@@ -523,6 +550,7 @@ end PiecewiseLinearSurface
 
 /-- Every polygonal curve with `m` vertices defines a `1`-dimensional piecewise linear surface
 with `m` pieces. -/
+@[nolint defsWithUnderscore]
 noncomputable def PolygonalCurve.toSurface {d m : ℕ} (σ : PolygonalCurve d m) :
     PiecewiseLinearSurface d 1 m where
   toFun := fun r => σ.toFun (r 0)
@@ -593,6 +621,7 @@ noncomputable def PolygonalCurve.toSurface {d m : ℕ} (σ : PolygonalCurve d m)
       exact subset_affineSpan ℝ _ (by simp [PolygonalCurve.vertex])
 
 /-- The linear subspace of `ℝ^d` spanned by an affine subspace `A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def affineLinearSpan {d : ℕ} (A : AffineSubspace ℝ (EuclideanSpace ℝ (Fin d))) :
     Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
   Submodule.span ℝ (A : Set (EuclideanSpace ℝ (Fin d)))
@@ -634,6 +663,7 @@ theorem finrank_affineLinearSpan_le {d : ℕ} (A : AffineSubspace ℝ (Euclidean
 
 /-- The linear subspace containing all difference vectors `p - q` with `p ∈ pieceAff a` of `σ`
 and `q ∈ pieceAff b` of `τ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def piecePairSubspace {d γ m : ℕ} (σ τ : PiecewiseLinearSurface d γ m) (a b : Fin m) :
     Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
   affineLinearSpan (σ.pieceAff a) ⊔ affineLinearSpan (τ.pieceAff b)

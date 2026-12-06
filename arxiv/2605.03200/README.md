@@ -27,7 +27,7 @@ proved in the main formalization modules.
 
 ### 2. Sign of Denominator Inside the Square Root in Equation (11)
 
-- **Source location**: `main.tex`, line 281 (`\label{thm4}`, `arXiv:2605.03200`).
+- **Source location**: `main.tex`, line 281 (Theorem 3.3, `arXiv:2605.03200`).
 - **Note**: Equation (11) prints the argument of `U_{N-1}` as $z \sqrt{\frac{z}{1 - z}}$
   rather than $z \sqrt{\frac{z}{z - 1}}$, although the accompanying proof (`main.tex:299, 302`)
   and the Gegenbauer restatement in the conclusion (`main.tex:542`) both use $z \sqrt{\frac{z}{z - 1}}$.
@@ -42,7 +42,7 @@ proved in the main formalization modules.
 
 ### 3. Principal-Branch Sign in the Convolved Fibonacci Series at `z = i / 2`
 
-- **Source location**: `main.tex`, line 353 (`\label{cor1}`,
+- **Source location**: `main.tex`, line 353 (Corollary 3.4,
   `arXiv:2605.03200`).
 - **Note**: Substituting `z = i / 2` into equation (10) produces argument
   `(i / 2) / √(1 - i / 2)`, which lies in the second quadrant (`Re < 0, Im > 0`) under the
@@ -75,26 +75,29 @@ proved in the main formalization modules.
   `convolvedPell_analyticCont_I`, `convolvedPell_analyticCont_I_eq`, and
   `tendsto_convolvedPell_abel_I` (`Papers/arxiv_2605_03200/BoundarySpecializations.lean`).
 
-### 5. Omitted Alternating Factor `(-1)^σ` in Equation (15)
+### 5. Omitted Alternating Factor `(-1)^σ` and Gamma Poles in Equation (15)
 
-- **Source location**: `main.tex`, line 527 (`\label{eq15}`,
+- **Source location**: `main.tex`, lines 525–527 (Eq. (15),
   `arXiv:2605.03200`).
 - **Note**: When generalizing equation (14) to complex `z` via the Gamma function, the
   alternating factor `(-1)^σ` was omitted from the left-hand side of equation (15), which prints
   `∑_{σ=0}^∞ Γ(z + 2σ + 1) / Γ(2 + 2σ) = Γ(z) 2^{-z/2} sin(zπ / 4)`. Without `(-1)^σ`, the
   series sums to `-Γ(z) 2^{-z - 1}` for `Re(z) < 0` (`z ∉ ℤ_{≤ 0}`), which does not match the
-  right-hand side.
+  right-hand side. Furthermore, line 525 states `(including the poles of the corresponding Gamma
+  functions)`, whereas `Γ(z)` has poles at `z ∈ ℤ_{≤ 0}` (and `Γ(z + 2σ + 1)` has poles for
+  `z ∈ ℤ_{< 0}` at small `σ`); at `z = 0`, the right-hand side has a removable singularity with
+  limit `π / 4` matching `∑_{σ=0}^∞ (-1)^σ / (2σ + 1)`.
 - **Counterexample**: At `z = -1 / 2` (which satisfies both `|z| < 1` and `Re(z) < 0`, so the
   series is absolutely convergent), the non-alternating sum equals `-Γ(-1 / 2) 2^{-1/2} = √(2π)`,
   whereas the printed right-hand side equals `Γ(-1 / 2) 2^{1/4} sin(-π / 8) ≠ √(2π)`. Formalized
   in `counterexample_gamma_series_non_alternating`
   (`Papers/arxiv_2605_03200/ErrataCounterexamples.lean`).
-- **Amended statements**: With the alternating factor `(-1)^σ` restored, proved as an exact
-  absolutely convergent sum (`HasSum`) for `Re(z) < 0, z ∉ ℤ_{≤ 0}` (`hasSum_gamma_alternating`),
-  as a conditionally convergent series of partial sums for `Re(z) < 1, z ∉ ℤ_{≤ 0}`
-  (`tendsto_sum_gamma_alternating`), and via its unit-disc generating function, radial Abel limit,
-  analytic continuation on `ℂ \ ℤ_{≤ 0}`, and removable singularity at `z = 0`
-  (`hasSum_gamma_div_mul_pow`, `tendsto_gamma_alternating_abel`,
+- **Amended statements**: With the alternating factor `(-1)^σ` restored and `z ∈ ℤ_{≤ 0}` excluded,
+  proved as an exact absolutely convergent sum (`HasSum`) for `Re(z) < 0, z ∉ ℤ_{≤ 0}`
+  (`hasSum_gamma_alternating`), as a conditionally convergent series of partial sums for
+  `Re(z) < 1, z ∉ ℤ_{≤ 0}` (`tendsto_sum_gamma_alternating`), and via its unit-disc generating
+  function, radial Abel limit, analytic continuation on `ℂ \ ℤ_{≤ 0}`, and removable singularity
+  at `z = 0` (`hasSum_gamma_div_mul_pow`, `tendsto_gamma_alternating_abel`,
   `eqOn_of_analytic_eq_gamma_alternating`, `tendsto_gamma_alternating_rhs_zero` in
   `Papers/arxiv_2605_03200/GammaAndGegenbauer.lean`).
 
@@ -135,10 +138,10 @@ Every declaration in `Papers/arxiv_2605_03200/` lives strictly inside
 
 | Source section (`main.tex`) | Formalized content | Lean module |
 |:--- |:--- |:--- |
-| Section 1 (`eq1`, derivative formula) & Section 3 (`eq6`) | Core definitions on `Nat.fib`, `Nat.lucas`, and `LinearRecurrence.lucasU` / `lucasV`, `U_N` binomial expansion, `s`-th derivative, scaled expansion `A_{N,s,j}` | `Papers/arxiv_2605_03200/Defs.lean` |
-| Section 2 (`eq2`–`eq5`, `lem1`) & Section 3.2 (`lem4`) | Formal power series generating functions, convolved Fibonacci/Pell/`k`-section representations, small-`N` closed forms, Laurent expansion, shifted Vandermonde, boundary values at `z = ±1` | `Papers/arxiv_2605_03200/ConvolvedSequences.lean` |
-| Section 3 (`lem2`, `lem3`, `thm4`, `eq7`–`eq13`, `cor4`, Tables 1–2) | Binomial series, inner/outer rational expansions, Chebyshev closed-form sums (`|z| < 1` and `|z| > 1`), analytic continuation uniqueness on `ℂ \ {1}`, unit-circle formulas | `Papers/arxiv_2605_03200/MainSeries.lean` |
-| Section 3.2 (`eq15`) & Section 4 (`main.tex:535, 574`) | Repaired alternating complex Gamma series (generating function, Abel limit, absolute and conditional convergence, analytic continuation, removable singularity at `z = 0`), Gegenbauer bridge, Chebyshev composition identity | `Papers/arxiv_2605_03200/GammaAndGegenbauer.lean` |
-| Section 3.2 (`t = π/3, π/2, π`, `eq14`, examples) | Unit-circle specializations at `t = π / 3` (`P_N`), `t = π / 2` (convolved Pell generating series, analytic continuation, and radial Abel limit), and `t = π` (`eq14` and mod-4 piecewise sine formula), explicit `N = 1..4` polynomial radial Abel limits, and Euler power sums | `Papers/arxiv_2605_03200/BoundarySpecializations.lean` |
-| Section 3.2 (`cor1`–`cor3`, examples) & Section 4 (`main.tex:538–568`) | Convolved Fibonacci and `k`-section series, `z₀ = (1 + i√15)/8` formula, Gegenbauer upper-index series (`F_N`, `P_N` via analytic continuation and radial Abel limit at `e^{iπ/3}`, `1/2`, natural numbers, Jacobsthal numbers) | `Papers/arxiv_2605_03200/Applications.lean` |
+| Section 1 (Eq. (1), derivative formula) & Section 3 (Eq. (6)) | Core definitions on `Nat.fib`, `Nat.lucas`, and `LinearRecurrence.lucasU` / `lucasV`, `U_N` binomial expansion, `s`-th derivative, scaled expansion `A_{N,s,j}` | `Papers/arxiv_2605_03200/Defs.lean` |
+| Section 2 (Eqs. (2)–(5), Lemma 2.1) & Section 3.2 (Lemma 3.8) | Formal power series generating functions, convolved Fibonacci/Pell/`k`-section representations, small-`N` closed forms, Laurent expansion, shifted Vandermonde, boundary values at `z = ±1` | `Papers/arxiv_2605_03200/ConvolvedSequences.lean` |
+| Section 3 (Lemmas 3.1–3.2, Theorem 3.3, Eqs. (7)–(13), Corollary 3.7, Tables 1–2) | Binomial series, inner/outer rational expansions, Chebyshev closed-form sums (`|z| < 1` and `|z| > 1`), analytic continuation uniqueness on `ℂ \ {1}`, unit-circle formulas | `Papers/arxiv_2605_03200/MainSeries.lean` |
+| Section 3.2 (Eq. (15)) & Section 4 (`main.tex:535, 574`) | Repaired alternating complex Gamma series (generating function, Abel limit, absolute and conditional convergence, analytic continuation, removable singularity at `z = 0`), Gegenbauer bridge, Chebyshev composition identity | `Papers/arxiv_2605_03200/GammaAndGegenbauer.lean` |
+| Section 3.2 (`t = π/3, π/2, π`, Eq. (14), examples) | Unit-circle specializations at `t = π / 3` (`P_N`), `t = π / 2` (convolved Pell generating series, analytic continuation, and radial Abel limit), and `t = π` (Eq. (14) and mod-4 piecewise sine formula), explicit `N = 1..4` polynomial radial Abel limits, and Euler power sums | `Papers/arxiv_2605_03200/BoundarySpecializations.lean` |
+| Section 3.2 (Corollaries 3.4–3.6, examples) & Section 4 (`main.tex:538–568`) | Convolved Fibonacci and `k`-section series, `z₀ = (1 + i√15)/8` formula, Gegenbauer upper-index series (`F_N`, `P_N` via analytic continuation and radial Abel limit at `e^{iπ/3}`, `1/2`, natural numbers, Jacobsthal numbers) | `Papers/arxiv_2605_03200/Applications.lean` |
 | Statement discrepancies (`main.tex:142–143, 281, 353, 427, 527`) | Compiling counterexamples on canonical carriers | `Papers/arxiv_2605_03200/ErrataCounterexamples.lean` |

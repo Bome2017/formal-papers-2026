@@ -26,30 +26,35 @@ import Mathlib.Topology.MetricSpace.Sequences
 Global convergence theorems and exact one-step isotropic convergence results for the super-schemes
 `SS1`, `SS2`, and `SS3` from `arXiv:2604.21526`:
 
-- **Convex first-order optimality (`\eqref{UNCO-1}`–`\eqref{UNCO-3}`)**: for a convex function
+- **Convex first-order optimality (Eqs. (1)–(3))**: for a convex function
   `f : H → ℝ` with Fréchet gradient `g xStar` at `xStar`, `g xStar = 0 ↔ IsMinOn f univ xStar`.
-- **SPD Linear Systems (`\label{UCOth2}`, `\eqref{UNCOlin-1}`–`\eqref{UNCOlin-2}`)**: exact
+- **SPD Linear Systems (`Theorem 1`, Eqs. (29)–(30))**: exact
   one-step squared-residual reduction, strict monotonic decrease, Kantorovich-type geometric
   contraction `‖A x_{k+1} - b‖² ≤ (1 - (μ / (‖A‖ + 1))²) ‖A x_k - b‖²`, global convergence of
-  `ss1Iter` to `xStar`, and finite-step termination of `Algorithm 1` (`ss1Run`, `\label{alg:UNCO}`).
-- **Strongly Monotone Well-Conditioned Nonlinear Maps (`\label{UCOth2}`)**: explicit step-size
+  `ss1Iter` and `ss1IterWith choice` (`choice ∈ {.bb1, .bb2}`) to `xStar`, and finite-step
+  termination of `Algorithm 1` (`alg1Run` / `ss1Run`) for both Eq. (6)
+  and Eq. (7).
+- **Strongly Monotone Well-Conditioned Nonlinear Maps (`Theorem 1`)**: explicit step-size
   bounds `μ / L² ≤ optStepBB1 g x ≤ 1 / μ`, geometric residual contraction
   `‖g (ss1Step g x)‖² ≤ (L² / μ² - 1) ‖g x‖²` for `L² < 2 μ²`, and global iterate convergence.
-- **Isotropic SPD Exactness (`Corollary 1`)**: exact one-step convergence of `SS1`, `SS2`, and
-  `SS3` on isotropic systems `c • x - b = 0` (`c ≠ 0`).
+- **Isotropic SPD Exactness (`Corollary 1`)**: exact one-step convergence of `SS1` (both
+  Eq. (6) and Eq. (7)), `SS2`, and `SS3` on isotropic systems `c • x - b = 0`
+  (`c ≠ 0`).
 
 ## Source correspondence
 
 Anchored to `UCONST20260423_last_updated.tex` (`arXiv:2604.21526`):
-- `\eqref{UNCO-1}`–`\eqref{UNCO-3}` (line 111): `convex_hasGradientAt_isMinOn_iff`.
-- Theorem 1 (`\label{UCOth2}`), `\eqref{UNCOlin-1}`–`\eqref{UNCOlin-2}`, and `\label{alg:UNCO}`:
+- Eqs. (1)–(3) (line 111): `convex_hasGradientAt_isMinOn_iff`.
+- Theorem 1 (Section 2), Eqs. (29)–(30), and `Algorithm 1`:
   `norm_sq_apply_ss1Step_spd`, `norm_apply_ss1Step_spd_lt`, `norm_sq_apply_ss1Step_spd_le`,
   `norm_apply_ss1Iter_spd_le`, `tendsto_norm_apply_ss1Iter_spd`, `tendsto_ss1Iter_spd`,
-  `exists_norm_apply_ss1Run_spd_lt`, `optStepBB1_bounds_of_strongMono_lipschitz`,
+  `tendsto_norm_apply_ss1IterWith_spd`, `tendsto_ss1IterWith_spd`,
+  `exists_norm_apply_alg1Run_spd_lt`, `exists_norm_apply_ss1Run_spd_lt`,
+  `optStepBB1_bounds_of_strongMono_lipschitz`,
   `norm_sq_apply_ss1Step_le_of_strongMono_lipschitz`,
   `tendsto_norm_apply_ss1Iter_of_strongMono_lipschitz`, `tendsto_ss1Iter_of_strongMono_lipschitz`.
-- Corollary 1 (`lines 236–238`, isotropic case): `ss1Step_eq_of_smul_sub`,
-  `ss2Step_eq_of_smul_sub`, `ss3Step_eq_of_smul_sub`.
+- Corollary 1 (`lines 236–238`, isotropic case): `ss1StepWith_eq_of_smul_sub`,
+  `ss1Step_eq_of_smul_sub`, `ss2Step_eq_of_smul_sub`, `ss3Step_eq_of_smul_sub`.
 -/
 
 public section
@@ -64,7 +69,7 @@ section ConvexOptimality
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
 /-- First-order necessary and sufficient optimality for convex optimization
-(`\eqref{UNCO-1}`–`\eqref{UNCO-3}`): if `f : H → ℝ` is convex on `Set.univ` and has Fréchet
+(Eq. (1)–Eq. (3)): if `f : H → ℝ` is convex on `Set.univ` and has Fréchet
 gradient `v` at `xStar`, then `v = 0` if and only if `xStar` is a global minimizer of `f`. -/
 theorem convex_hasGradientAt_isMinOn_iff {f : H → ℝ} (hconv : ConvexOn ℝ Set.univ f)
     {xStar v : H} (hgrad : HasGradientAt f v xStar) :
@@ -136,10 +141,15 @@ theorem sub_apply_auxPoint_spd (A : H →L[ℝ] H) (b x : H) :
   rw [map_add]
   abel
 
-/-- Optimal step size `\eqref{UNCO-7}` specialized to the linear system `A x - b = 0`. -/
+/-- Optimal step size Eq. (6) specialized to the linear system `A x - b = 0`. -/
 theorem optStepBB1_spd (A : H →L[ℝ] H) (b x : H) :
     optStepBB1 (fun y ↦ A y - b) x = ⟪A (A x - b), A x - b⟫_ℝ / ‖A (A x - b)‖ ^ 2 := by
   rw [optStepBB1_def, sub_apply_auxPoint_spd]
+
+/-- Optimal step size Eq. (7) specialized to the linear system `A x - b = 0`. -/
+theorem optStepBB2_spd (A : H →L[ℝ] H) (b x : H) :
+    optStepBB2 (fun y ↦ A y - b) x = ‖A x - b‖ ^ 2 / ⟪A x - b, A (A x - b)⟫_ℝ := by
+  rw [optStepBB2_def, sub_apply_auxPoint_spd]
 
 /-- Residual recurrence after one `SS1` step on `g x = A x - b`. -/
 theorem apply_ss1Step_spd (A : H →L[ℝ] H) (b x : H) :
@@ -148,7 +158,7 @@ theorem apply_ss1Step_spd (A : H →L[ℝ] H) (b x : H) :
   rw [ss1Step_def, Optimization.steepestDescentStep_def, map_sub, map_smul]
   abel
 
-/-- Exact one-step squared-residual reduction `\eqref{UNCO-P2}` for `g x = A x - b`. -/
+/-- Exact one-step squared-residual reduction Eq. (19) for `g x = A x - b`. -/
 theorem norm_sq_apply_ss1Step_spd (A : H →L[ℝ] H) (b x : H) :
     ‖A (ss1Step (fun y ↦ A y - b) x) - b‖ ^ 2 =
       ‖A x - b‖ ^ 2 - ⟪A (A x - b), A x - b⟫_ℝ ^ 2 / ‖A (A x - b)‖ ^ 2 := by
@@ -182,7 +192,7 @@ section SPDLinearConvergence
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- Strict residual norm decrease `\eqref{UNCO-P5}` for a coercive SPD operator `A` whenever
+/-- Strict residual norm decrease Eq. (20) for a coercive SPD operator `A` whenever
 `A x - b ≠ 0`. -/
 theorem norm_apply_ss1Step_spd_lt {A : H →L[ℝ] H} (_hA : Optimization.IsSPD A) {μ : ℝ}
     (hμ_pos : 0 < μ) (hμ : ∀ v : H, μ * ‖v‖ ^ 2 ≤ ⟪v, A v⟫_ℝ) (b : H) {x : H}
@@ -273,7 +283,7 @@ theorem norm_apply_ss1Iter_spd_le [Nontrivial H] {A : H →L[ℝ] H}
       _ = Real.sqrt q ^ (k + 1) * ‖A x₀ - b‖ := by rw [pow_succ']; ring
 
 /-- Global convergence of the residual norm `‖A x_k - b‖ → 0` for `SS1` on coercive SPD linear
-systems (`\label{UCOth2}`). -/
+systems (`Theorem 1`). -/
 theorem tendsto_norm_apply_ss1Iter_spd {A : H →L[ℝ] H}
     (hA : Optimization.IsSPD A) {μ : ℝ} (hμ_pos : 0 < μ)
     (hμ : ∀ v : H, μ * ‖v‖ ^ 2 ≤ ⟪v, A v⟫_ℝ) (b x₀ : H) :
@@ -293,7 +303,7 @@ theorem tendsto_norm_apply_ss1Iter_spd {A : H →L[ℝ] H}
     simp [hzero]
 
 /-- Global convergence `ss1Iter (fun y ↦ A y - b) x₀ k → xStar` to the solution of `A xStar = b`
-(`\label{UCOth2}`). -/
+(`Theorem 1`). -/
 theorem tendsto_ss1Iter_spd {A : H →L[ℝ] H}
     (hA : Optimization.IsSPD A) {μ : ℝ} (hμ_pos : 0 < μ)
     (hμ : ∀ v : H, μ * ‖v‖ ^ 2 ≤ ⟪v, A v⟫_ℝ) {b xStar : H} (hstar : A xStar = b) (x₀ : H) :
@@ -316,7 +326,7 @@ theorem tendsto_ss1Iter_spd {A : H →L[ℝ] H}
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
     (fun k ↦ norm_nonneg _) (fun k ↦ hbound (ss1Iter (fun y ↦ A y - b) x₀ k))
 
-/-- Finite-step termination of `Algorithm 1` (`ss1Run`, `\label{alg:UNCO}`) on coercive SPD linear
+/-- Finite-step termination of `Algorithm 1` (`ss1Run`) on coercive SPD linear
 systems for any tolerance `eps > 0`. -/
 theorem exists_norm_apply_ss1Run_spd_lt {A : H →L[ℝ] H}
     (hA : Optimization.IsSPD A) {μ : ℝ} (hμ_pos : 0 < μ)
@@ -326,6 +336,171 @@ theorem exists_norm_apply_ss1Run_spd_lt {A : H →L[ℝ] H}
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp ((tendsto_order.mp hlim).2 eps heps)
   exact ⟨N, norm_apply_ss1Run_lt_of_exists (fun y ↦ A y - b) x₀ N ⟨N, le_rfl, hN N le_rfl⟩⟩
 
+private lemma quadraticEnergy_ss1StepWith_bb2_sub {A : H →L[ℝ] H}
+    (hA : Optimization.IsSPD A) {μ : ℝ} (hμ_pos : 0 < μ)
+    (hμ : ∀ v : H, μ * ‖v‖ ^ 2 ≤ ⟪v, A v⟫_ℝ) (b x : H) :
+    Optimization.quadraticEnergy A b x -
+        Optimization.quadraticEnergy A b (ss1StepWith .bb2 (fun y ↦ A y - b) x) =
+      (1 / 2 : ℝ) * ‖A x - b‖ ^ 4 / ⟪A x - b, A (A x - b)⟫_ℝ ∧
+      ‖A x - b‖ ^ 2 / (2 * (‖A‖ + 1)) ≤
+        Optimization.quadraticEnergy A b x -
+          Optimization.quadraticEnergy A b (ss1StepWith .bb2 (fun y ↦ A y - b) x) := by
+  set g := fun y ↦ A y - b
+  set r := A x - b
+  set α := optStepBB2 g x
+  have hstep : ss1StepWith .bb2 g x = x - α • r := by
+    rw [ss1StepWith_def, optStep_bb2, Optimization.steepestDescentStep_def]
+  have hsymm : ∀ u v : H, ⟪u, A v⟫_ℝ = ⟪A u, v⟫_ℝ := fun u v ↦
+    hA.inner_symm u v
+  have hquad_diff :
+      Optimization.quadraticEnergy A b x -
+          Optimization.quadraticEnergy A b (ss1StepWith .bb2 g x) =
+        α * ‖r‖ ^ 2 - (1 / 2 : ℝ) * α ^ 2 * ⟪r, A r⟫_ℝ := by
+    rw [hstep, Optimization.quadraticEnergy_def, Optimization.quadraticEnergy_def,
+      map_sub, map_smul]
+    simp only [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
+      starRingEnd_apply, star_trivial]
+    have hrx : ⟪A x, r⟫_ℝ - ⟪b, r⟫_ℝ = ‖r‖ ^ 2 := by
+      have hr_sub : ⟪A x - b, r⟫_ℝ = ‖r‖ ^ 2 := real_inner_self_eq_norm_sq r
+      rw [inner_sub_left] at hr_sub
+      exact hr_sub
+    have hxr : ⟪x, A r⟫_ℝ = ⟪A x, r⟫_ℝ := hsymm x r
+    have hrx' : ⟪r, A x⟫_ℝ = ⟪A x, r⟫_ℝ := real_inner_comm _ _
+    have hrb : ⟪r, b⟫_ℝ = ⟪b, r⟫_ℝ := real_inner_comm _ _
+    rw [hxr, hrx', hrb, ← hrx]
+    ring
+  have hid :
+      Optimization.quadraticEnergy A b x -
+          Optimization.quadraticEnergy A b (ss1StepWith .bb2 g x) =
+        (1 / 2 : ℝ) * ‖r‖ ^ 4 / ⟪r, A r⟫_ℝ := by
+    rw [hquad_diff]
+    by_cases hr : r = 0
+    · simp [α, g, r, hr]
+    · have hr_pos : 0 < ‖r‖ ^ 2 := sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hr)
+      have hden_pos : 0 < ⟪r, A r⟫_ℝ := lt_of_lt_of_le (mul_pos hμ_pos hr_pos) (hμ r)
+      have hα : α = ‖r‖ ^ 2 / ⟪r, A r⟫_ℝ := optStepBB2_spd A b x
+      rw [hα]
+      field_simp [hden_pos.ne']
+      ring
+  refine ⟨hid, ?_⟩
+  rw [hid]
+  by_cases hr : r = 0
+  · simp [hr]
+  · have hr_pos : 0 < ‖r‖ ^ 2 := sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hr)
+    have hden_pos : 0 < ⟪r, A r⟫_ℝ := lt_of_lt_of_le (mul_pos hμ_pos hr_pos) (hμ r)
+    have hden_le : ⟪r, A r⟫_ℝ ≤ (‖A‖ + 1) * ‖r‖ ^ 2 := by
+      have hcs : ⟪r, A r⟫_ℝ ≤ ‖r‖ * ‖A r‖ := real_inner_le_norm r (A r)
+      have hop : ‖A r‖ ≤ (‖A‖ + 1) * ‖r‖ := by
+        have := A.le_opNorm r
+        nlinarith [norm_nonneg r]
+      nlinarith [norm_nonneg r]
+    have hden2_pos : 0 < 2 * (‖A‖ + 1) := by linarith [norm_nonneg A]
+    rw [div_le_div_iff₀ hden2_pos hden_pos]
+    calc
+      ‖r‖ ^ 2 * ⟪r, A r⟫_ℝ
+          ≤ ‖r‖ ^ 2 * ((‖A‖ + 1) * ‖r‖ ^ 2) := by gcongr
+      _ = (1 / 2 : ℝ) * ‖r‖ ^ 4 * (2 * (‖A‖ + 1)) := by ring
+
+private lemma tendsto_norm_apply_ss1IterWith_bb2_spd {A : H →L[ℝ] H}
+    (hA : Optimization.IsSPD A) {μ : ℝ} (hμ_pos : 0 < μ)
+    (hμ : ∀ v : H, μ * ‖v‖ ^ 2 ≤ ⟪v, A v⟫_ℝ) (b x₀ : H) :
+    Tendsto (fun k ↦ ‖A (ss1IterWith .bb2 (fun y ↦ A y - b) x₀ k) - b‖) atTop (nhds 0) := by
+  let xSeq : ℕ → H := ss1IterWith .bb2 (fun y ↦ A y - b) x₀
+  let φ : ℕ → ℝ := fun k ↦ Optimization.quadraticEnergy A b (xSeq k)
+  have hanti : Antitone φ := antitone_nat_of_succ_le fun k ↦ by
+    have ⟨_, hdrop⟩ := quadraticEnergy_ss1StepWith_bb2_sub hA hμ_pos hμ b (xSeq k)
+    have hnonneg : 0 ≤ ‖A (xSeq k) - b‖ ^ 2 / (2 * (‖A‖ + 1)) := by
+      have hpos : 0 < 2 * (‖A‖ + 1) := by linarith [norm_nonneg A]
+      exact div_nonneg (sq_nonneg _) hpos.le
+    change φ (k + 1) ≤ φ k
+    have hsucc : φ (k + 1) =
+        Optimization.quadraticEnergy A b (ss1StepWith .bb2 (fun y ↦ A y - b) (xSeq k)) := rfl
+    linarith [hdrop, hnonneg, hsucc]
+  have hbdd : BddBelow (Set.range φ) := by
+    refine ⟨-(‖b‖ ^ 2 / (2 * μ)), ?_⟩
+    rintro _ ⟨k, rfl⟩
+    set v := xSeq k
+    have h1 : (1 / 2 : ℝ) * (μ * ‖v‖ ^ 2) ≤ (1 / 2 : ℝ) * ⟪v, A v⟫_ℝ := by
+      linarith [hμ v]
+    have h2 : ⟪v, b⟫_ℝ ≤ ‖v‖ * ‖b‖ := real_inner_le_norm v b
+    have hsq : 0 ≤ (μ / 2) * (‖v‖ - ‖b‖ / μ) ^ 2 :=
+      mul_nonneg (by positivity) (sq_nonneg _)
+    have hquad : -(‖b‖ ^ 2 / (2 * μ)) ≤ (1 / 2 : ℝ) * (μ * ‖v‖ ^ 2) - ‖v‖ * ‖b‖ := by
+      have hexp :
+          (μ / 2) * (‖v‖ - ‖b‖ / μ) ^ 2 =
+            (1 / 2 : ℝ) * (μ * ‖v‖ ^ 2) - ‖v‖ * ‖b‖ + ‖b‖ ^ 2 / (2 * μ) := by
+        field_simp [hμ_pos.ne']
+        ring
+      linarith [hsq, hexp]
+    change -(‖b‖ ^ 2 / (2 * μ)) ≤ (1 / 2 : ℝ) * ⟪v, A v⟫_ℝ - ⟪v, b⟫_ℝ
+    linarith [h1, h2, hquad]
+  have hconv : Tendsto φ atTop (nhds (⨅ k, φ k)) := tendsto_atTop_ciInf hanti hbdd
+  have hconv_succ : Tendsto (fun k ↦ φ (k + 1)) atTop (nhds (⨅ k, φ k)) :=
+    (tendsto_add_atTop_iff_nat 1).mpr hconv
+  have hdiff_lim : Tendsto (fun k ↦ φ k - φ (k + 1)) atTop (nhds 0) := by
+    simpa using hconv.sub hconv_succ
+  have hsq_lim : Tendsto (fun k ↦ ‖A (xSeq k) - b‖ ^ 2 / (2 * (‖A‖ + 1))) atTop (nhds 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hdiff_lim
+      (fun k ↦ div_nonneg (sq_nonneg _) (by linarith [norm_nonneg A]))
+      (fun k ↦ (quadraticEnergy_ss1StepWith_bb2_sub hA hμ_pos hμ b (xSeq k)).2)
+  have hnorm_sq_lim : Tendsto (fun k ↦ ‖A (xSeq k) - b‖ ^ 2) atTop (nhds 0) := by
+    have h2 : 0 < 2 * (‖A‖ + 1) := by linarith [norm_nonneg A]
+    simpa [div_mul_cancel₀ _ h2.ne'] using hsq_lim.mul_const (2 * (‖A‖ + 1))
+  have hsqrt_lim : Tendsto (fun k ↦ Real.sqrt (‖A (xSeq k) - b‖ ^ 2)) atTop (nhds 0) := by
+    simpa [Function.comp_def] using (Real.continuous_sqrt.tendsto 0).comp hnorm_sq_lim
+  simpa [Real.sqrt_sq (norm_nonneg _)] using hsqrt_lim
+
+/-- Global convergence of the residual norm `‖A x_k - b‖ → 0` for `SS1` on coercive SPD linear
+systems (`Theorem 1`) under either Eq. (6) (`.bb1`) or Eq. (7)
+(`.bb2`). -/
+theorem tendsto_norm_apply_ss1IterWith_spd (choice : StepSizeChoice) {A : H →L[ℝ] H}
+    (hA : Optimization.IsSPD A) {μ : ℝ} (hμ_pos : 0 < μ)
+    (hμ : ∀ v : H, μ * ‖v‖ ^ 2 ≤ ⟪v, A v⟫_ℝ) (b x₀ : H) :
+    Tendsto (fun k ↦ ‖A (ss1IterWith choice (fun y ↦ A y - b) x₀ k) - b‖) atTop (nhds 0) := by
+  cases choice with
+  | bb1 =>
+    simpa only [ss1IterWith_bb1] using tendsto_norm_apply_ss1Iter_spd hA hμ_pos hμ b x₀
+  | bb2 =>
+    exact tendsto_norm_apply_ss1IterWith_bb2_spd hA hμ_pos hμ b x₀
+
+/-- Global convergence `ss1IterWith choice (fun y ↦ A y - b) x₀ k → xStar` to the solution of
+`A xStar = b` (`Theorem 1`) under either Eq. (6) (`.bb1`) or Eq. (7)
+(`.bb2`). -/
+theorem tendsto_ss1IterWith_spd (choice : StepSizeChoice) {A : H →L[ℝ] H}
+    (hA : Optimization.IsSPD A) {μ : ℝ} (hμ_pos : 0 < μ)
+    (hμ : ∀ v : H, μ * ‖v‖ ^ 2 ≤ ⟪v, A v⟫_ℝ) {b xStar : H} (hstar : A xStar = b) (x₀ : H) :
+    Tendsto (ss1IterWith choice (fun y ↦ A y - b) x₀) atTop (nhds xStar) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  have hbound : ∀ x : H, ‖x - xStar‖ ≤ μ⁻¹ * ‖A x - b‖ := by
+    intro x
+    by_cases hx : x = xStar
+    · subst hx; simp [hstar]
+    · have hdiff_pos : 0 < ‖x - xStar‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hx)
+      have hAx : A x - b = A (x - xStar) := by rw [map_sub, hstar]
+      have h1 : μ * ‖x - xStar‖ ^ 2 ≤ ⟪x - xStar, A (x - xStar)⟫_ℝ := hμ (x - xStar)
+      have h2 : ⟪x - xStar, A (x - xStar)⟫_ℝ ≤ ‖x - xStar‖ * ‖A x - b‖ := by
+        rw [← hAx]; exact real_inner_le_norm _ _
+      have h3 : μ * ‖x - xStar‖ ≤ ‖A x - b‖ := by nlinarith
+      rw [inv_mul_eq_div, le_div_iff₀' hμ_pos]
+      exact h3
+  have hlim :
+      Tendsto (fun k ↦ μ⁻¹ * ‖A (ss1IterWith choice (fun y ↦ A y - b) x₀ k) - b‖)
+        atTop (nhds 0) := by
+    simpa using (tendsto_norm_apply_ss1IterWith_spd choice hA hμ_pos hμ b x₀).const_mul μ⁻¹
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
+    (fun k ↦ norm_nonneg _) (fun k ↦ hbound (ss1IterWith choice (fun y ↦ A y - b) x₀ k))
+
+/-- Finite-step termination of `Algorithm 1` (`alg1Run`) on coercive SPD linear
+systems for any tolerance `eps > 0` and either step-size choice (Eq. (6) or
+Eq. (7)). -/
+theorem exists_norm_apply_alg1Run_spd_lt (choice : StepSizeChoice) {A : H →L[ℝ] H}
+    (hA : Optimization.IsSPD A) {μ : ℝ} (hμ_pos : 0 < μ)
+    (hμ : ∀ v : H, μ * ‖v‖ ^ 2 ≤ ⟪v, A v⟫_ℝ) (b x₀ : H) {eps : ℝ} (heps : 0 < eps) :
+    ∃ N : ℕ, ‖A (alg1Run choice (fun y ↦ A y - b) eps N x₀) - b‖ < eps := by
+  have hlim := tendsto_norm_apply_ss1IterWith_spd choice hA hμ_pos hμ b x₀
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp ((tendsto_order.mp hlim).2 eps heps)
+  exact ⟨N, norm_apply_alg1Run_lt_of_exists choice (fun y ↦ A y - b) x₀ N ⟨N, le_rfl, hN N le_rfl⟩⟩
+
 end SPDLinearConvergence
 
 section NonlinearStronglyMonotoneConvergence
@@ -333,7 +508,7 @@ section NonlinearStronglyMonotoneConvergence
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Step-size bounds `μ / L² ≤ optStepBB1 g x ≤ 1 / μ` for a `μ`-strongly monotone and
-`L`-Lipschitz operator `g` (`\label{UCOth2}`). -/
+`L`-Lipschitz operator `g` (`Theorem 1`). -/
 theorem optStepBB1_bounds_of_strongMono_lipschitz {g : H → H} {μ L : ℝ}
     (hμ_pos : 0 < μ) (hmono : ∀ u v : H, μ * ‖u - v‖ ^ 2 ≤ ⟪g u - g v, u - v⟫_ℝ)
     (hlip : ∀ u v : H, ‖g u - g v‖ ≤ L * ‖u - v‖) {x : H} (hx : g x ≠ 0) :
@@ -368,7 +543,7 @@ theorem optStepBB1_bounds_of_strongMono_lipschitz {g : H → H} {μ L : ℝ}
       _ = 1 * ‖v‖ ^ 2 := by ring
 
 /-- One-step squared-residual contraction `‖g (ss1Step g x)‖² ≤ (L² / μ² - 1) ‖g x‖²` for a
-`μ`-strongly monotone and `L`-Lipschitz operator `g` (`\label{UCOth2}`). -/
+`μ`-strongly monotone and `L`-Lipschitz operator `g` (`Theorem 1`). -/
 theorem norm_sq_apply_ss1Step_le_of_strongMono_lipschitz {g : H → H} {μ L : ℝ}
     (hμ_pos : 0 < μ) (hmono : ∀ u v : H, μ * ‖u - v‖ ^ 2 ≤ ⟪g u - g v, u - v⟫_ℝ)
     (hlip : ∀ u v : H, ‖g u - g v‖ ≤ L * ‖u - v‖) (x : H) :
@@ -433,7 +608,7 @@ theorem norm_sq_apply_ss1Step_le_of_strongMono_lipschitz {g : H → H} {μ L : �
     nlinarith
 
 /-- Global residual norm convergence `‖g x_k‖ → 0` for `SS1` on well-conditioned (`L² < 2 μ²`)
-`μ`-strongly monotone `L`-Lipschitz operators (`\label{UCOth2}`). -/
+`μ`-strongly monotone `L`-Lipschitz operators (`Theorem 1`). -/
 theorem tendsto_norm_apply_ss1Iter_of_strongMono_lipschitz {g : H → H} {μ L : ℝ}
     (hμ_pos : 0 < μ) (hwell : L ^ 2 < 2 * μ ^ 2)
     (hmono : ∀ u v : H, μ * ‖u - v‖ ^ 2 ≤ ⟪g u - g v, u - v⟫_ℝ)
@@ -485,7 +660,7 @@ theorem tendsto_norm_apply_ss1Iter_of_strongMono_lipschitz {g : H → H} {μ L :
     simp [hzero]
 
 /-- Global iterate convergence `ss1Iter g x₀ k → xStar` for well-conditioned (`L² < 2 μ²`)
-`μ`-strongly monotone `L`-Lipschitz operators (`\label{UCOth2}`). -/
+`μ`-strongly monotone `L`-Lipschitz operators (`Theorem 1`). -/
 theorem tendsto_ss1Iter_of_strongMono_lipschitz {g : H → H} {μ L : ℝ}
     (hμ_pos : 0 < μ) (hwell : L ^ 2 < 2 * μ ^ 2)
     (hmono : ∀ u v : H, μ * ‖u - v‖ ^ 2 ≤ ⟪g u - g v, u - v⟫_ℝ)
@@ -516,13 +691,13 @@ section IsotropicSPD
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Exact one-step convergence of `SS1` (`Corollary 1`) on isotropic systems `g y = c • y - b`
-(`c ≠ 0`). -/
-theorem ss1Step_eq_of_smul_sub {g : H → H} {c : ℝ} (hc : c ≠ 0) {b xStar : H}
-    (hg : ∀ y : H, g y = c • y - b) (hstar : c • xStar = b) (x : H) :
-    ss1Step g x = xStar := by
+(`c ≠ 0`) under either Eq. (6) (`.bb1`) or Eq. (7) (`.bb2`). -/
+theorem ss1StepWith_eq_of_smul_sub (choice : StepSizeChoice) {g : H → H} {c : ℝ} (hc : c ≠ 0)
+    {b xStar : H} (hg : ∀ y : H, g y = c • y - b) (hstar : c • xStar = b) (x : H) :
+    ss1StepWith choice g x = xStar := by
   have hg_diff : ∀ y : H, g y = c • (y - xStar) := fun y ↦ by rw [hg y, ← hstar, smul_sub]
   by_cases hx : g x = 0
-  · rw [ss1Step_eq_self_of_eq_zero hx]
+  · rw [ss1StepWith_eq_self_of_eq_zero choice hx]
     rw [hg_diff x, smul_eq_zero] at hx
     rcases hx with rfl | hsub
     · exact absurd rfl hc
@@ -532,9 +707,20 @@ theorem ss1Step_eq_of_smul_sub {g : H → H} {c : ℝ} (hc : c ≠ 0) {b xStar :
       nth_rw 1 [hg x]
       rw [auxPoint_def, smul_add]
       abel
-    obtain ⟨hopt, _⟩ := optStepBB1_eq_optStepBB2_of_smul hc hx hsmul
-    rw [ss1Step_def, Optimization.steepestDescentStep_def, hopt, hg_diff x, inv_smul_smul₀ hc]
+    obtain ⟨hopt1, hopt2⟩ := optStepBB1_eq_optStepBB2_of_smul hc hx hsmul
+    have hopt : optStep choice g x = c⁻¹ := by
+      cases choice
+      · exact hopt1
+      · exact hopt2
+    rw [ss1StepWith_def, Optimization.steepestDescentStep_def, hopt, hg_diff x, inv_smul_smul₀ hc]
     abel
+
+/-- Exact one-step convergence of `SS1` (`Corollary 1`) on isotropic systems `g y = c • y - b`
+(`c ≠ 0`). -/
+theorem ss1Step_eq_of_smul_sub {g : H → H} {c : ℝ} (hc : c ≠ 0) {b xStar : H}
+    (hg : ∀ y : H, g y = c • y - b) (hstar : c • xStar = b) (x : H) :
+    ss1Step g x = xStar :=
+  ss1StepWith_eq_of_smul_sub .bb1 hc hg hstar x
 
 /-- Exact one-step convergence of `SS2` (`Corollary 1`) on isotropic systems `g y = c • y - b`
 (`c ≠ 0`). -/

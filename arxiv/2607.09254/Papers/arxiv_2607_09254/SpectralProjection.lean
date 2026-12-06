@@ -69,14 +69,14 @@ singular-value constraints inside `namespace Papers.arxiv_2607_09254`:
 
 ## Source correspondence
 
-Anchored to `paper.tex`, Section `\label{sec:setup}`:
+Anchored to `paper.tex`, Section 2:
 * Subsection 2.1–2.2: `orderedNonnegCone`, `sortDesc`,
   `IsPermInvariantOnNonneg`, `IsAdmissibleSpectralSet`, `specProj`, `sigmaVec`,
   `spectralMatrixSet`, `spectralMatrixSet_orthogonal_invariant`.
-* Theorem `\label{thm:vN}`: `vonNeumann_trace_ineq`,
+* Theorem 1: `vonNeumann_trace_ineq`,
   `trace_transpose_mul_le_sigmaVec`, `HasSimultaneousFullSVD`, `HasSimultaneousThinSVD`,
   `vonNeumann_trace_eq_iff_simultaneous_svd`.
-* Theorem `\label{thm:proj}`: `spectralMatrixProj`,
+* Theorem 2: `spectralMatrixProj`,
   `spectralProjectionIdentity`.
 * Remark 3, Method summary, and Footnote 1: `spectralProj_minimizer_iff`,
   `spectralProj_strict_suboptimal_of_not_simultaneous_svd`, `spectralProj_unique_spectrum`,
@@ -92,7 +92,7 @@ Anchored to `paper.tex`, Section `\label{sec:setup}`:
   restores uniqueness (`spectralProj_unique_matrix_of_strictAnti_pos`).
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix Matrix.Norms.Frobenius
 
@@ -104,6 +104,7 @@ section OrderedConeAndSorting
 
 /-- The ordered nonnegative cone in `EuclideanSpace ℝ (Fin r)`: vectors `s` with nonnegative
 coordinates arranged in nonincreasing order `s 0 ≥ s 1 ≥ ⋯ ≥ s (r - 1) ≥ 0`. -/
+@[expose, nolint defsWithUnderscore]
 def orderedNonnegCone (r : ℕ) : Set (EuclideanSpace ℝ (Fin r)) :=
   {s | (∀ i, 0 ≤ s i) ∧ Antitone s.ofLp}
 
@@ -145,11 +146,12 @@ theorem orderedNonnegCone_nonempty (r : ℕ) : (orderedNonnegCone r).Nonempty :=
   ⟨0, fun _ ↦ le_rfl, antitone_const⟩
 
 /-- Sort a finite real tuple `s : Fin r → ℝ` in descending (nonincreasing) order. -/
+@[nolint defsWithUnderscore]
 noncomputable def sortDesc {r : ℕ} (s : Fin r → ℝ) : Fin r → ℝ := s ∘ Tuple.sortDesc s
 
 @[simp, grind =]
 theorem sortDesc_apply {r : ℕ} (s : Fin r → ℝ) (i : Fin r) :
-    sortDesc s i = s (Tuple.sortDesc s i) := rfl
+    sortDesc s i = s (Tuple.sortDesc s i) := by rfl
 
 /-- `sortDesc s` is antitone (nonincreasing). -/
 theorem sortDesc_antitone {r : ℕ} (s : Fin r → ℝ) : Antitone (sortDesc s) :=
@@ -176,6 +178,7 @@ theorem toLp_sortDesc_mem_orderedNonnegCone {r : ℕ} {s : Fin r → ℝ} (hs : 
 /-- A subset `S` of `EuclideanSpace ℝ (Fin r)` is permutation invariant on the nonnegative orthant
 if for every nonnegative `s : Fin r → ℝ` and every permutation `σ`, the sorted vector of `s` lies in
 `S` if and only if the sorted vector of `s ∘ σ` lies in `S`. -/
+@[nolint defsWithUnderscore]
 def IsPermInvariantOnNonneg {r : ℕ} (S : Set (EuclideanSpace ℝ (Fin r))) : Prop :=
   ∀ (s : Fin r → ℝ) (σ : Equiv.Perm (Fin r)), (∀ i, 0 ≤ s i) →
     (WithLp.toLp 2 (sortDesc s) ∈ S ↔ WithLp.toLp 2 (sortDesc (s ∘ σ)) ∈ S)
@@ -187,6 +190,7 @@ theorem isPermInvariantOnNonneg_univ {r : ℕ} (S : Set (EuclideanSpace ℝ (Fin
 
 /-- A spectral constraint set `S ⊆ EuclideanSpace ℝ (Fin r)` is admissible if it is closed,
 convex, contained in `orderedNonnegCone r`, and permutation invariant on the nonnegative orthant. -/
+@[expose, nolint defsWithUnderscore]
 def IsAdmissibleSpectralSet {r : ℕ} (S : Set (EuclideanSpace ℝ (Fin r))) : Prop :=
   IsClosed S ∧ Convex ℝ S ∧ S ⊆ orderedNonnegCone r ∧ IsPermInvariantOnNonneg S
 
@@ -195,6 +199,7 @@ theorem isAdmissibleSpectralSet_iff {r : ℕ} (S : Set (EuclideanSpace ℝ (Fin 
   ⟨fun h ↦ ⟨h.1, h.2.1, h.2.2.1⟩, fun h ↦ ⟨h.1, h.2.1, h.2.2, isPermInvariantOnNonneg_univ S⟩⟩
 
 /-- Euclidean projection onto a nonempty admissible spectral set `S ⊆ EuclideanSpace ℝ (Fin r)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def specProj {r : ℕ} (S : Set (EuclideanSpace ℝ (Fin r))) (hne : S.Nonempty)
     (hS : IsAdmissibleSpectralSet S) : EuclideanSpace ℝ (Fin r) → EuclideanSpace ℝ (Fin r) :=
   GameTheory.hilbertProjection S hne hS.1.isComplete hS.2.1
@@ -202,7 +207,7 @@ noncomputable def specProj {r : ℕ} (S : Set (EuclideanSpace ℝ (Fin r))) (hne
 /-- Definitional expansion of `specProj`. -/
 theorem specProj_def {r : ℕ} (S : Set (EuclideanSpace ℝ (Fin r))) (hne : S.Nonempty)
     (hS : IsAdmissibleSpectralSet S) (z : EuclideanSpace ℝ (Fin r)) :
-    specProj S hne hS z = GameTheory.hilbertProjection S hne hS.1.isComplete hS.2.1 z := rfl
+    specProj S hne hS z = GameTheory.hilbertProjection S hne hS.1.isComplete hS.2.1 z := by rfl
 
 /-- The spectral vector projection `specProj S hne hS z` belongs to `S`. -/
 theorem specProj_mem {r : ℕ} (S : Set (EuclideanSpace ℝ (Fin r))) (hne : S.Nonempty)
@@ -274,13 +279,13 @@ section SingularValueAndMatrixSet
 
 /-- The ordered vector of singular values `σ(X) ∈ EuclideanSpace ℝ (Fin (min m n))` of a real
 matrix `X : Matrix (Fin m) (Fin n) ℝ`. -/
-noncomputable def sigmaVec {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) :
+@[nolint defsWithUnderscore] noncomputable def sigmaVec {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) :
     EuclideanSpace ℝ (Fin (min m n)) :=
   WithLp.toLp 2 fun i : Fin (min m n) ↦ (Matrix.toEuclideanLin X).singularValues i
 
 @[simp, grind =]
 theorem sigmaVec_apply {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) (i : Fin (min m n)) :
-    sigmaVec X i = (Matrix.toEuclideanLin X).singularValues i := rfl
+    sigmaVec X i = (Matrix.toEuclideanLin X).singularValues i := by rfl
 
 /-- The ordered singular-value vector `sigmaVec X` lies in `orderedNonnegCone (min m n)`. -/
 theorem sigmaVec_mem_orderedNonnegCone {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℝ) :
@@ -359,6 +364,7 @@ theorem continuous_sigmaVec (m n : ℕ) : Continuous (sigmaVec (m := m) (n := n)
 
 /-- The spectral matrix constraint set `{X : Matrix (Fin m) (Fin n) ℝ | sigmaVec X ∈ S}`
 induced by a spectral set `S ⊆ EuclideanSpace ℝ (Fin (min m n))`. -/
+@[nolint defsWithUnderscore]
 def spectralMatrixSet (m n : ℕ) (S : Set (EuclideanSpace ℝ (Fin (min m n)))) :
     Set (Matrix (Fin m) (Fin n) ℝ) := {X | sigmaVec X ∈ S}
 
@@ -438,6 +444,7 @@ theorem abs_frobenius_inner_le_sigmaVec {m n : ℕ} (X A : Matrix (Fin m) (Fin n
 /-- Predicate asserting that `X, A : Matrix (Fin m) (Fin n) ℝ` admit a simultaneous full
 orthogonal singular value decomposition `X = U * diag(σ(X)) * Vᵀ` and
 `A = U * diag(σ(A)) * Vᵀ`. -/
+@[nolint defsWithUnderscore]
 def HasSimultaneousFullSVD {m n : ℕ} (X A : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   ∃ (U : Matrix.orthogonalGroup (Fin m) ℝ) (V : Matrix.orthogonalGroup (Fin n) ℝ),
     X = U.1 * Matrix.rectDiagMatrix (sigmaVec X).ofLp * (V.1)ᵀ ∧
@@ -453,6 +460,7 @@ theorem hasSimultaneousFullSVD_def {m n : ℕ} (X A : Matrix (Fin m) (Fin n) ℝ
 /-- Predicate asserting that `X, A : Matrix (Fin m) (Fin n) ℝ` admit a simultaneous thin
 singular value decomposition `X = U * diagonal(σ(X)) * Vᵀ` and `A = U * diagonal(σ(A)) * Vᵀ`
 with orthonormal-column factors `U` and `V`. -/
+@[nolint defsWithUnderscore]
 def HasSimultaneousThinSVD {m n : ℕ} (X A : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   ∃ (U : Matrix (Fin m) (Fin (min m n)) ℝ) (V : Matrix (Fin n) (Fin (min m n)) ℝ),
     U.IsOrthonormalCols ∧ V.IsOrthonormalCols ∧
@@ -1162,7 +1170,7 @@ theorem half_sigmaVec_norm_sub_sq_eq_iff_thin {m n : ℕ} (X A : Matrix (Fin m) 
 
 /-- Canonical spectral projection of `A : Matrix (Fin m) (Fin n) ℝ` onto `spectralMatrixSet m n S`
 constructed via the canonical ordered thin SVD of `A`. -/
-noncomputable def spectralMatrixProj {m n : ℕ}
+@[nolint defsWithUnderscore] noncomputable def spectralMatrixProj {m n : ℕ}
     (S : Set (EuclideanSpace ℝ (Fin (min m n)))) (hne : S.Nonempty)
     (hS : IsAdmissibleSpectralSet S) (A : Matrix (Fin m) (Fin n) ℝ) :
     Matrix (Fin m) (Fin n) ℝ :=
@@ -1175,7 +1183,7 @@ theorem spectralMatrixProj_def {m n : ℕ}
     (hS : IsAdmissibleSpectralSet S) (A : Matrix (Fin m) (Fin n) ℝ) :
     spectralMatrixProj S hne hS A =
       (Matrix.canonicalThinSVD A).U * Matrix.diagonal (specProj S hne hS (sigmaVec A)).ofLp *
-        (Matrix.canonicalThinSVD A).Vᵀ := rfl
+        (Matrix.canonicalThinSVD A).Vᵀ := by rfl
 
 /-- **Spectral Projection Identity**: for any nonempty admissible spectral set `S` and any
 ordered thin SVD `hD : D.IsOrderedThinSVD A`, the matrix

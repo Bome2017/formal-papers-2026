@@ -53,11 +53,11 @@ verified under standard Lean axioms.
 ## Source correspondence
 
 In `main.tex` (`arXiv:2605.03070v1`):
-- Sections 2–3 and 9 (`\label{4}`–`\label{5}`, `\label{14}`–`\label{15}`):
+- Sections 2–3 and 9 (Eqs. (4)–(5), (14)–(15)):
   `fredholmCondition_ge_one_of_sq_ge_one`, `physicalQCD_nondegenerate_witness`,
   `flatPotential_closedForm_witness`, `flatPotential_originalBVP_witness`.
-- Section 4 (`\label{17}`, lines 152–163): `erratum_lagrange_eq17_counterexample`.
-- Sections 6, 8, and 9 (`\label{33}`, and Theorem, lines 249–258,
+- Section 4 (Eq. (17), lines 152–163): `erratum_lagrange_eq17_counterexample`.
+- Sections 6, 8, and 10 (Eqs. (33), (39), (66), and Theorem, lines 249–258,
   364–367, 511–518): `sourceFormulaEq66`, `sourceFormulaEq66_at_zero_eq_half`,
   `not_isAxialRescaledBVP_sourceFormulaEq66`, `erratum_main_formula_eq66_counterexample`.
 - Appendix A (Second Case, lines 545–552): `appendixSecondCaseBound`,
@@ -70,7 +70,7 @@ In `main.tex` (`arXiv:2605.03070v1`):
   `z₀ = 1` with `A(z) = 1` and `B(z) = 1`, all regularity and boundary assumptions hold, the
   left-hand side equals `0`, and the un-repaired right-hand side equals `-2`
   (`erratum_lagrange_eq17_counterexample`).
-- Erratum 2 (Sections 6, 8, and 9, Eqs. (33), (39), (66), and Theorem, lines 249–258, 364–367,
+- Erratum 2 (Sections 6, 8, and 10, Eqs. (33), (39), (66), and Theorem, lines 249–258, 364–367,
   511–518 of `arXiv:2605.03070v1`): omitting the lower-endpoint term `2 A(0) B(0, 0) = 1` drops a
   factor of `2` in the constant term of Eqs. (33) and (39) and in the numerator of Eq. (66). For
   every parameter choice satisfying `q ≠ 0`, `a ≠ 0`, `0 < z₀`, and Eq. (64), Eq. (66) evaluates
@@ -256,7 +256,7 @@ theorem flatPotential_originalBVP_witness :
         (fun _ ↦ 1) := by
     rw [mul_one]
     exact flatPotential_isAxialRescaledBVP
-  exact isAxialOriginalBVP_of_isAxialRescaledBVP ha (by norm_num) hres
+  exact isAxialOriginalBVP_of_isAxialRescaledBVP one_pos ha one_pos hres
 
 /-! ### 2. Erratum 1: Missing Lower-Endpoint Term in the First Lagrange Identity -/
 
@@ -335,6 +335,7 @@ theorem erratum_lagrange_eq17_counterexample :
 /-- Unrepaired candidate solution formula
 $K(t) / \bigl(2 + \int_0^{z_0} f(\xi) K(\xi)\,d\xi\bigr)$ omitting the factor of $2$ in the
 numerator. -/
+@[nolint defsWithUnderscore]
 noncomputable def sourceFormulaEq66 (q g₅ m_q σ a z₀ t : ℝ) : ℝ :=
   fredholmKernelK q g₅ m_q σ a z₀ t /
     (2 + ∫ ξ in (0 : ℝ)..z₀,
@@ -534,6 +535,7 @@ theorem erratum_main_formula_eq66_counterexample :
 /-- Endpoint kernel bound formula
 $\frac{z_0}{2} g_5^2 \left(\frac{1}{2q} a m_q + \frac{1}{2 a q^3} \sigma z_0^2\right)^2$
 proposed for the second case of the kernel estimate. -/
+@[nolint defsWithUnderscore]
 noncomputable def appendixSecondCaseBound (q g₅ m_q σ a z₀ : ℝ) : ℝ :=
   (z₀ / 2) * g₅ ^ 2 *
     ((1 / (2 * q)) * a * m_q + (1 / (2 * a * q ^ 3)) * σ * z₀ ^ 2) ^ 2

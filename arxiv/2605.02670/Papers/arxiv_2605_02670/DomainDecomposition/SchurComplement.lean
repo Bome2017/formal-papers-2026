@@ -21,9 +21,9 @@ public import PaperLib.LinearAlgebra.Matrix.SchurComplement
 # Metric-Graph Domain Decomposition and Global Schur Complement
 
 Formalization of the non-overlapping domain-decomposition block partition and global Schur
-complement reduction of Sections 2.4 (`\eqref{eq:spde_quadrature_block}`) and 2.6
-(`\eqref{eq:global_schur}`) of `arXiv:2605.02670` (*Efficient generation of Gaussian random fields
-on metric graphs via domain decomposition and mass matrix lumping*):
+complement reduction of Sections 2.4 (Eq. (6)) and 2.6 (Eq. (8)) of `arXiv:2605.02670v1`
+(*Efficient generation of Gaussian random fields on metric graphs via domain decomposition and
+mass matrix lumping*):
 
 1. **Interface–interior decomposition**: equivalence `graphMeshNodeEquivSum` splitting
    `GraphMeshNode V BEdge n` into topological interface vertices $\Gamma = V$ (`Sum.inl`) and
@@ -72,9 +72,7 @@ on metric graphs via domain decomposition and mass matrix lumping*):
 
 ## Source correspondence
 
-* `main.tex`:
-  * Section 2.4 (`\label{eq:spde_quadrature_block}`),
-    Section 2.6 (`\label{eq:global_schur}`).
+* `main.tex`: Section 2.4 (Eq. (6), line 178), Section 2.6 (Eq. (8), line 211).
 -/
 
 public section
@@ -95,7 +93,7 @@ variable {V BEdge : Type*} {n : BEdge → ℕ}
 /-- Canonical equivalence decomposing global finite-element mesh nodes `GraphMeshNode V BEdge n`
 into interface topological vertices `Sum.inl v` (`v : V`) and strictly interior edge nodes
 `Sum.inr ⟨e, i⟩` (`e : BEdge`, `i : Fin (n e - 1)`). -/
-@[expose] def graphMeshNodeEquivSum (n : BEdge → ℕ) :
+@[expose, nolint defsWithUnderscore] def graphMeshNodeEquivSum (n : BEdge → ℕ) :
     GraphMeshNode V BEdge n ≃ V ⊕ (Σ e : BEdge, Fin (n e - 1)) :=
   Equiv.refl _
 
@@ -119,7 +117,7 @@ theorem graphMeshNodeEquivSum_symm_apply (n : BEdge → ℕ)
 
 /-- Interior–interior block $A_{II}$ of a global mesh matrix `A`, indexed by strictly interior
 edge nodes `Σ e : BEdge, Fin (n e - 1)`. -/
-@[expose] def globalInteriorBlock
+@[expose, nolint defsWithUnderscore] def globalInteriorBlock
     (A : Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ) :
     Matrix (Σ e : BEdge, Fin (n e - 1)) (Σ e : BEdge, Fin (n e - 1)) ℝ :=
   A.submatrix Sum.inr Sum.inr
@@ -139,7 +137,7 @@ theorem globalInteriorBlock_apply
   rfl
 
 /-- Interior–boundary coupling block $A_{I\Gamma}$ of a global mesh matrix `A`. -/
-@[expose] def globalInteriorBoundaryBlock
+@[expose, nolint defsWithUnderscore] def globalInteriorBoundaryBlock
     (A : Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ) :
     Matrix (Σ e : BEdge, Fin (n e - 1)) V ℝ :=
   A.submatrix Sum.inr Sum.inl
@@ -159,7 +157,7 @@ theorem globalInteriorBoundaryBlock_apply
   rfl
 
 /-- Boundary–interior coupling block $A_{\Gamma I}$ of a global mesh matrix `A`. -/
-@[expose] def globalBoundaryInteriorBlock
+@[expose, nolint defsWithUnderscore] def globalBoundaryInteriorBlock
     (A : Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ) :
     Matrix V (Σ e : BEdge, Fin (n e - 1)) ℝ :=
   A.submatrix Sum.inl Sum.inr
@@ -180,7 +178,7 @@ theorem globalBoundaryInteriorBlock_apply
 
 /-- Boundary–boundary interface block $A_{\Gamma\Gamma}$ of a global mesh matrix `A`, indexed by
 topological vertices `V`. -/
-@[expose] def globalBoundaryBlock
+@[expose, nolint defsWithUnderscore] def globalBoundaryBlock
     (A : Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ) :
     Matrix V V ℝ :=
   A.submatrix Sum.inl Sum.inl
@@ -200,7 +198,7 @@ theorem globalBoundaryBlock_apply
   rfl
 
 /-- Interior component vector $W_I$ restricted to strictly interior edge nodes. -/
-@[expose] def globalInteriorVec (W : GraphMeshNode V BEdge n → ℝ) :
+@[expose, nolint defsWithUnderscore] def globalInteriorVec (W : GraphMeshNode V BEdge n → ℝ) :
     (Σ e : BEdge, Fin (n e - 1)) → ℝ :=
   fun i ↦ W (Sum.inr i)
 
@@ -217,7 +215,8 @@ theorem globalInteriorVec_apply (W : GraphMeshNode V BEdge n → ℝ)
   rfl
 
 /-- Boundary interface component vector $W_\Gamma$ restricted to topological vertices `V`. -/
-@[expose] def globalBoundaryVec (W : GraphMeshNode V BEdge n → ℝ) : V → ℝ :=
+@[expose, nolint defsWithUnderscore]
+def globalBoundaryVec (W : GraphMeshNode V BEdge n → ℝ) : V → ℝ :=
   fun v ↦ W (Sum.inl v)
 
 /-- Definitional unfolding of `DomainDecomposition.globalBoundaryVec`. -/
@@ -242,7 +241,7 @@ theorem reindex_graphMeshNodeEquivSum_eq_fromBlocks
   ext (v | i) (w | j) <;> rfl
 
 /-- Swapping the vertex and interior summands exhibits `A` with `globalInteriorBlock A` in the
-`(1, 1)` position, matching `\eqref{eq:spde_quadrature_block}`. -/
+`(1, 1)` position, matching Eq. (6). -/
 theorem reindex_swap_eq_fromBlocks
     (A : Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ) :
     A.reindex ((graphMeshNodeEquivSum n).trans (Equiv.sumComm V _))
@@ -302,8 +301,8 @@ variable {V BEdge : Type*} {n : BEdge → ℕ} [Fintype BEdge] [DecidableEq BEdg
 
 /-- Global Schur complement matrix
 $S = A_{\Gamma\Gamma} - A_{\Gamma I} A_{II}^{-1} A_{I\Gamma}$ on the interface vertices $\Gamma = V$
-from Section 2.6 (`\eqref{eq:global_schur}`). -/
-@[expose] def globalSchurComplement
+from Section 2.6 (Eq. (8)). -/
+@[expose, nolint defsWithUnderscore] def globalSchurComplement
     (A : Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ) :
     Matrix V V ℝ :=
   globalBoundaryBlock A -
@@ -339,8 +338,8 @@ theorem globalSchurComplement_eq_genSchurComplement₁₁
   rfl
 
 /-- Condensed interface right-hand side $g_\Gamma = W_\Gamma - A_{\Gamma I} A_{II}^{-1} W_I$ from
-Section 2.6 (`\eqref{eq:global_schur}`). -/
-@[expose] def globalCondensedRhs
+Section 2.6 (Eq. (8)). -/
+@[expose, nolint defsWithUnderscore] def globalCondensedRhs
     (A : Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ)
     (W : GraphMeshNode V BEdge n → ℝ) : V → ℝ :=
   globalBoundaryVec W -
@@ -726,7 +725,7 @@ theorem globalSchur_solve_iff_of_isUnit
     dsimp at hv ⊢
     linarith
 
-/-- Exact block Schur complement elimination equivalence (`\eqref{eq:global_schur}`) for a
+/-- Exact block Schur complement elimination equivalence (Eq. (8)) for a
 positive-definite global FEM system matrix `A.PosDef`. -/
 theorem globalSchur_solve_iff
     {A : Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ}
@@ -739,8 +738,7 @@ theorem globalSchur_solve_iff
   globalSchur_solve_iff_of_isUnit (posDef_globalInteriorBlock hA).isUnit u W
 
 /-- Explicit boundary interface component `(A⁻¹ *ᵥ W) (Sum.inl v)` of the block system solution
-`\eqref{eq:spde_quadrature_block}` in terms of the global Schur complement inverse
-(`\eqref{eq:global_schur}`). -/
+(Eq. (6)) in terms of the global Schur complement inverse (Eq. (8)). -/
 theorem inv_mulVec_inl [DecidableEq V]
     {A : Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ}
     (hA : A.PosDef) (W : GraphMeshNode V BEdge n → ℝ) (v : V) :
@@ -770,8 +768,7 @@ theorem inv_mulVec_inl [DecidableEq V]
   exact congrFun hΓ v
 
 /-- Explicit interior edge-node component `(A⁻¹ *ᵥ W) (Sum.inr ⟨e, i⟩)` of the block system
-solution `\eqref{eq:spde_quadrature_block}` obtained by back-substitution into the interior block
-solve. -/
+solution (Eq. (6)) obtained by back-substitution into the interior block solve. -/
 theorem inv_mulVec_inr [DecidableEq V]
     {A : Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ}
     (hA : A.PosDef) (W : GraphMeshNode V BEdge n → ℝ) (e : BEdge) (i : Fin (n e - 1)) :

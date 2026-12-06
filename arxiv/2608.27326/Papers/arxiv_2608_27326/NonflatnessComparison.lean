@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Measure.Hausdorff
 /-!
 # Section 4.2 Comparisons: Nonflatness, Flat-Exponential Example, and Graph Dimension
 
-Formalization of Section 4.2 (`\S\,\ref{sec:earlyvdc}`, `CCrystals.tex:972-997`) of
+Formalization of Section 4.2 (`CCrystals.tex:972-997`) of
 Leclerc–Sabri–Sahlsten, *Arbitrarily Fast Quantum Dispersion in Long-Range Crystals*, under
 standard Lean axioms.
 
@@ -29,7 +29,10 @@ standard Lean axioms.
 - `frostman_of_isDeltaNonflat`: `δ`-nonflatness implies the Frostman condition for all `γ < δ`.
 - `c1_vanDerCorput_flatExpPhase`, `volume_sublevel_flatExpDeriv`, `not_frostman_flatExpDeriv`:
   Section 4.2 Example (ii) (`flatExpDeriv`, `flatExpPhase`).
-- `dimH_graph_eq_one_of_isDeltaNonflat`: Section 4.2 Example (iii) (`dimH (graph f) = 1`).
+- `dimH_graph_eq_one_of_isDeltaNonflat`, `counterexample_dimH_graph_without_continuous`:
+  Section 4.2 Example (iii) (`dimH (graph f) = 1` for continuous `δ`-nonflat `f`, and an explicit
+  bounded `(1/5)`-nonflat counterexample with graph Hausdorff dimension `> 1` showing that
+  continuity cannot simply be omitted when `δ < 1`).
 -/
 
 public section
@@ -310,7 +313,8 @@ theorem not_frostman_flatExpDeriv :
 
 /-- **Section 4.2 Example (iii) (`CCrystals.tex:994-996`)**: if `f : ℝ → ℝ` is continuous and
 `δ`-nonflat on `[0, 1]` (`0 < δ ≤ 1`), then its graph `{(x, f x) | x ∈ [0, 1]}` has Hausdorff
-dimension `1`. -/
+dimension `1`. See `counterexample_dimH_graph_without_continuous` and
+`README.md ## Formalization Notes` regarding the necessity of `ContinuousOn f (Set.Icc 0 1)`. -/
 theorem dimH_graph_eq_one_of_isDeltaNonflat {δ : ℝ} (hδ0 : 0 < δ) (_hδ1 : δ ≤ 1)
     {f : ℝ → ℝ} (hf_cont : ContinuousOn f (Set.Icc 0 1))
     (hflat : IsDeltaNonflat δ f (Set.Icc 0 1)) :
@@ -759,5 +763,586 @@ theorem witness_isDeltaNonflat_id :
       subst hne
       refine ⟨∅, by simp only [Finset.card_empty, CharP.cast_eq_zero]; positivity, by simp⟩
   exact ⟨hflat, dimH_graph_eq_one_of_isDeltaNonflat zero_lt_one le_rfl continuousOn_id hflat⟩
+
+private def ceBit (k : ℕ) (x : ℝ) : ℕ :=
+  Nat.floor (x * (2 : ℝ) ^ (k + 1)) % 2
+
+private lemma ceBit_lt_two (k : ℕ) (x : ℝ) : ceBit k x < 2 :=
+  Nat.mod_lt _ (by norm_num)
+
+private lemma floor_mul_two_pow_succ_div_two {x : ℝ} (hx : 0 ≤ x) (k : ℕ) :
+    Nat.floor (x * (2 : ℝ) ^ (k + 1)) / 2 = Nat.floor (x * (2 : ℝ) ^ k) := by
+  let q : ℕ := Nat.floor (x * (2 : ℝ) ^ k)
+  have hq1 : (q : ℝ) ≤ x * (2 : ℝ) ^ k := Nat.floor_le (by positivity)
+  have hq2 : x * (2 : ℝ) ^ k < (q : ℝ) + 1 := Nat.lt_floor_add_one _
+  have h1 : ((2 * q : ℕ) : ℝ) ≤ x * (2 : ℝ) ^ (k + 1) := by
+    push_cast; rw [pow_succ]; linarith
+  have h2 : x * (2 : ℝ) ^ (k + 1) < ((2 * q + 2 : ℕ) : ℝ) := by
+    push_cast; rw [pow_succ]; linarith
+  have hlo : 2 * q ≤ Nat.floor (x * (2 : ℝ) ^ (k + 1)) := Nat.le_floor h1
+  have hhi : Nat.floor (x * (2 : ℝ) ^ (k + 1)) < 2 * q + 2 :=
+    (Nat.floor_lt' (by omega)).mpr h2
+  omega
+
+private lemma floor_mul_two_pow_add_div {x : ℝ} (hx : 0 ≤ x) (k d : ℕ) :
+    Nat.floor (x * (2 : ℝ) ^ (k + d)) / 2 ^ d = Nat.floor (x * (2 : ℝ) ^ k) := by
+  induction d with
+  | zero => simp
+  | succ d ih =>
+      rw [show (2 ^ (d + 1) : ℕ) = 2 * 2 ^ d by ring, ← Nat.div_div_eq_div_mul,
+        show k + (d + 1) = (k + d) + 1 by omega, floor_mul_two_pow_succ_div_two hx (k + d), ih]
+
+private lemma floor_eq_of_ceBit_eq {x y : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) (hy0 : 0 ≤ y)
+    (hy1 : y < 1) (m : ℕ) (hbit : ∀ k < m, ceBit k x = ceBit k y) :
+    Nat.floor (x * (2 : ℝ) ^ m) = Nat.floor (y * (2 : ℝ) ^ m) := by
+  induction m with
+  | zero =>
+      simp only [pow_zero, mul_one]
+      rw [Nat.floor_eq_zero.mpr hx1, Nat.floor_eq_zero.mpr hy1]
+  | succ m ih =>
+      have hdiv : Nat.floor (x * (2 : ℝ) ^ (m + 1)) / 2 =
+          Nat.floor (y * (2 : ℝ) ^ (m + 1)) / 2 := by
+        rw [floor_mul_two_pow_succ_div_two hx0 m, floor_mul_two_pow_succ_div_two hy0 m]
+        exact ih fun k hk ↦ hbit k (by omega)
+      have hmod : Nat.floor (x * (2 : ℝ) ^ (m + 1)) % 2 =
+          Nat.floor (y * (2 : ℝ) ^ (m + 1)) % 2 := hbit m (by omega)
+      rw [← Nat.div_add_mod (Nat.floor (x * (2 : ℝ) ^ (m + 1))) 2,
+        ← Nat.div_add_mod (Nat.floor (y * (2 : ℝ) ^ (m + 1))) 2, hdiv, hmod]
+
+private lemma ceBit_eq_testBit {x : ℝ} (hx0 : 0 ≤ x) {k R : ℕ} (hkR : k < R) :
+    decide (ceBit k x = 1) = (Nat.floor (x * (2 : ℝ) ^ R)).testBit (R - 1 - k) := by
+  rw [Nat.testBit_eq_decide_div_mod_eq]
+  have hR : (k + 1) + (R - 1 - k) = R := by omega
+  have hdiv := floor_mul_two_pow_add_div hx0 (k + 1) (R - 1 - k)
+  rw [hR] at hdiv
+  rw [hdiv]; rfl
+
+private def ceSeq (k : ℕ) (x : ℝ) : ℕ :=
+  if k % 2 = 0 then ceBit (k / 2) x else ceBit (10 * (k / 2)) x
+
+private lemma ceSeq_lt_two (k : ℕ) (x : ℝ) : ceSeq k x < 2 := by
+  dsimp only [ceSeq]; split_ifs <;> exact ceBit_lt_two _ x
+
+private def ceFun (x : ℝ) : ℝ :=
+  if x = 1 then 1 else ∑' k : ℕ, (1 + (ceSeq k x : ℝ)) * (4 : ℝ) ^ (-((k + 1 : ℕ) : ℤ))
+
+private lemma four_zpow_neg (m : ℕ) : (4 : ℝ) ^ (-(m : ℤ)) = ((4 : ℝ)⁻¹) ^ m := by
+  rw [zpow_neg, zpow_natCast, inv_pow]
+
+private lemma ceFun_summable (x : ℝ) :
+    Summable fun k : ℕ ↦ (1 + (ceSeq k x : ℝ)) * (4 : ℝ) ^ (-((k + 1 : ℕ) : ℤ)) := by
+  have hgeom : Summable fun k : ℕ ↦ (2 : ℝ) * 4⁻¹ * ((4 : ℝ)⁻¹) ^ k :=
+    (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left ((2 : ℝ) * 4⁻¹)
+  refine hgeom.of_nonneg_of_le (fun k ↦ by positivity) fun k ↦ ?_
+  have hk2 : (1 + (ceSeq k x : ℝ)) ≤ 2 := by
+    have : (ceSeq k x : ℝ) ≤ 1 := by exact_mod_cast Nat.le_of_lt_succ (ceSeq_lt_two k x)
+    linarith
+  rw [four_zpow_neg (k + 1), pow_succ']
+  calc (1 + (ceSeq k x : ℝ)) * ((4 : ℝ)⁻¹ * ((4 : ℝ)⁻¹) ^ k)
+      ≤ 2 * ((4 : ℝ)⁻¹ * ((4 : ℝ)⁻¹) ^ k) := mul_le_mul_of_nonneg_right hk2 (by positivity)
+    _ = 2 * 4⁻¹ * ((4 : ℝ)⁻¹) ^ k := by ring
+
+private lemma ceFun_mem_Icc {x : ℝ} (_hx : x ∈ Set.Icc (0 : ℝ) 1) :
+    ceFun x ∈ Set.Icc (0 : ℝ) 1 := by
+  by_cases h1 : x = 1
+  · simp [ceFun, h1]
+  · simp only [ceFun, h1, ↓reduceIte]
+    constructor
+    · exact tsum_nonneg fun k ↦ by positivity
+    · have hgeom : Summable fun k : ℕ ↦ (2 : ℝ) * 4⁻¹ * ((4 : ℝ)⁻¹) ^ k :=
+        (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left ((2 : ℝ) * 4⁻¹)
+      have hle : (∑' k : ℕ, (1 + (ceSeq k x : ℝ)) * (4 : ℝ) ^ (-((k + 1 : ℕ) : ℤ))) ≤
+          ∑' k : ℕ, (2 : ℝ) * 4⁻¹ * ((4 : ℝ)⁻¹) ^ k := by
+        refine (ceFun_summable x).tsum_le_tsum (fun k ↦ ?_) hgeom
+        have hk2 : (1 + (ceSeq k x : ℝ)) ≤ 2 := by
+          have : (ceSeq k x : ℝ) ≤ 1 := by exact_mod_cast Nat.le_of_lt_succ (ceSeq_lt_two k x)
+          linarith
+        rw [four_zpow_neg (k + 1), pow_succ']
+        calc (1 + (ceSeq k x : ℝ)) * ((4 : ℝ)⁻¹ * ((4 : ℝ)⁻¹) ^ k)
+            ≤ 2 * ((4 : ℝ)⁻¹ * ((4 : ℝ)⁻¹) ^ k) := mul_le_mul_of_nonneg_right hk2 (by positivity)
+          _ = 2 * 4⁻¹ * ((4 : ℝ)⁻¹) ^ k := by ring
+      refine hle.trans ?_
+      rw [tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
+      norm_num
+
+private lemma ceSeq_eq_of_dist_lt {x y : ℝ} (hx1 : x ≠ 1) (hy1 : y ≠ 1) {M : ℕ}
+    (hdist : |ceFun x - ceFun y| < (2 / 3 : ℝ) * (4 : ℝ) ^ (-(M : ℤ))) :
+    ∀ j < M, ceSeq j x = ceSeq j y := by
+  classical
+  by_contra hne
+  push Not at hne
+  have hex : ∃ j : ℕ, ceSeq j x ≠ ceSeq j y := ⟨hne.choose, hne.choose_spec.2⟩
+  let j₀ : ℕ := Nat.find hex
+  have hj₀_ne : ceSeq j₀ x ≠ ceSeq j₀ y := Nat.find_spec hex
+  have hj₀_lt : j₀ < M := by
+    by_contra hge
+    exact Nat.find_min hex (lt_of_lt_of_le hne.choose_spec.1 (not_lt.mp hge)) hne.choose_spec.2
+  have hj₀_min : ∀ k < j₀, ceSeq k x = ceSeq k y := fun k hk ↦ by
+    by_contra h
+    exact Nat.find_min hex hk h
+  let d : ℕ → ℝ := fun k ↦
+    ((ceSeq k x : ℝ) - (ceSeq k y : ℝ)) * ((4 : ℝ)⁻¹) ^ (k + 1)
+  have hd_sum : Summable d := by
+    refine ((ceFun_summable x).sub (ceFun_summable y)).congr fun k ↦ ?_
+    dsimp only [d]; rw [four_zpow_neg (k + 1)]; ring
+  have hdiff_eq : ceFun x - ceFun y = ∑' k : ℕ, d k := by
+    simp only [ceFun, hx1, hy1, ↓reduceIte, ← (ceFun_summable x).tsum_sub (ceFun_summable y)]
+    refine tsum_congr fun k ↦ ?_
+    dsimp only [d]; rw [four_zpow_neg (k + 1)]; ring
+  have hsplit := hd_sum.sum_add_tsum_nat_add (j₀ + 1)
+  have hhead : ∑ k ∈ Finset.range (j₀ + 1), d k = d j₀ := by
+    rw [Finset.sum_range_succ, Finset.sum_eq_zero, zero_add]
+    intro k hk
+    rw [Finset.mem_range] at hk
+    simp [d, hj₀_min k hk]
+  have htail_bd : |∑' k : ℕ, d (k + (j₀ + 1))| ≤
+      (1 / 3 : ℝ) * ((4 : ℝ)⁻¹) ^ (j₀ + 1) := by
+    let c : ℝ := ((4 : ℝ)⁻¹) ^ (j₀ + 2)
+    have hgeom : Summable fun k : ℕ ↦ c * ((4 : ℝ)⁻¹) ^ k :=
+      (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left c
+    have hbd_k (k : ℕ) : |d (k + (j₀ + 1))| ≤ c * ((4 : ℝ)⁻¹) ^ k := by
+      dsimp only [d, c]
+      rw [abs_mul, abs_of_pos (pow_pos (by norm_num : (0 : ℝ) < (4 : ℝ)⁻¹) _)]
+      have hdiff1 : |(ceSeq (k + (j₀ + 1)) x : ℝ) - (ceSeq (k + (j₀ + 1)) y : ℝ)| ≤ 1 := by
+        have hx1' : (ceSeq (k + (j₀ + 1)) x : ℝ) ≤ 1 := by
+          exact_mod_cast Nat.le_of_lt_succ (ceSeq_lt_two (k + (j₀ + 1)) x)
+        have hy1' : (ceSeq (k + (j₀ + 1)) y : ℝ) ≤ 1 := by
+          exact_mod_cast Nat.le_of_lt_succ (ceSeq_lt_two (k + (j₀ + 1)) y)
+        rw [abs_le]
+        constructor <;> linarith [Nat.cast_nonneg (α := ℝ) (ceSeq (k + (j₀ + 1)) x),
+          Nat.cast_nonneg (α := ℝ) (ceSeq (k + (j₀ + 1)) y)]
+      have hpow : ((4 : ℝ)⁻¹) ^ (k + (j₀ + 1) + 1) = ((4 : ℝ)⁻¹) ^ (j₀ + 2) * ((4 : ℝ)⁻¹) ^ k := by
+        rw [show k + (j₀ + 1) + 1 = (j₀ + 2) + k by omega, pow_add]
+      rw [hpow]
+      exact mul_le_of_le_one_left
+        (mul_nonneg (pow_nonneg (by norm_num : (0 : ℝ) ≤ 4⁻¹) (j₀ + 2))
+          (pow_nonneg (by norm_num : (0 : ℝ) ≤ 4⁻¹) k)) hdiff1
+    have htail_sum : Summable fun k : ℕ ↦ d (k + (j₀ + 1)) :=
+      hd_sum.comp_injective (add_left_injective (j₀ + 1))
+    have hsum_abs : Summable fun k : ℕ ↦ |d (k + (j₀ + 1))| := htail_sum.abs
+    have hsum_norm : Summable fun k : ℕ ↦ ‖d (k + (j₀ + 1))‖ := htail_sum.norm
+    have hgeom_eq : c * (1 - (4 : ℝ)⁻¹)⁻¹ = (1 / 3 : ℝ) * ((4 : ℝ)⁻¹) ^ (j₀ + 1) := by
+      dsimp only [c]; rw [pow_succ]; ring
+    calc |∑' k : ℕ, d (k + (j₀ + 1))|
+        = ‖∑' k : ℕ, d (k + (j₀ + 1))‖ := (Real.norm_eq_abs _).symm
+      _ ≤ ∑' k : ℕ, ‖d (k + (j₀ + 1))‖ := norm_tsum_le_tsum_norm hsum_norm
+      _ = ∑' k : ℕ, |d (k + (j₀ + 1))| := tsum_congr fun k ↦ Real.norm_eq_abs _
+      _ ≤ ∑' k : ℕ, c * ((4 : ℝ)⁻¹) ^ k := hsum_abs.tsum_le_tsum hbd_k hgeom
+      _ = c * (1 - (4 : ℝ)⁻¹)⁻¹ := by
+          rw [tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
+      _ = (1 / 3 : ℝ) * ((4 : ℝ)⁻¹) ^ (j₀ + 1) := hgeom_eq
+  have hd0 : |d j₀| = ((4 : ℝ)⁻¹) ^ (j₀ + 1) := by
+    dsimp only [d]
+    rw [abs_mul, abs_of_pos (pow_pos (by norm_num : (0 : ℝ) < (4 : ℝ)⁻¹) _)]
+    have hx2 := ceSeq_lt_two j₀ x
+    have hy2 := ceSeq_lt_two j₀ y
+    have hx_cases : ceSeq j₀ x = 0 ∨ ceSeq j₀ x = 1 := by omega
+    have hy_cases : ceSeq j₀ y = 0 ∨ ceSeq j₀ y = 1 := by omega
+    have hdiff1 : |(ceSeq j₀ x : ℝ) - (ceSeq j₀ y : ℝ)| = 1 := by
+      rcases hx_cases with hx0 | hx1 <;>
+        rcases hy_cases with hy0 | hy1 <;>
+        simp_all
+    rw [hdiff1, one_mul]
+  have hlo : (2 / 3 : ℝ) * ((4 : ℝ)⁻¹) ^ (j₀ + 1) ≤ |ceFun x - ceFun y| := by
+    rw [hdiff_eq, ← hsplit, hhead]
+    have htri := abs_sub_abs_le_abs_sub (d j₀) (-(∑' k : ℕ, d (k + (j₀ + 1))))
+    rw [sub_neg_eq_add, abs_neg] at htri
+    linarith
+  have hpow_le : (4 : ℝ) ^ (-(M : ℤ)) ≤ ((4 : ℝ)⁻¹) ^ (j₀ + 1) := by
+    rw [four_zpow_neg M]
+    exact pow_le_pow_of_le_one (by positivity) (by norm_num) (by omega)
+  linarith
+
+private lemma ceFun_isDeltaNonflat : IsDeltaNonflat (1 / 5) ceFun (Set.Icc 0 1) := by
+  rw [isDeltaNonflat_iff]
+  intro ε hε
+  let n₀ : ℕ := max 40 (Nat.ceil (2 / ε) + 1)
+  refine ⟨n₀, fun n hn A hA _ hdiam ↦ ?_⟩
+  have hn40 : 40 ≤ n := le_trans (le_max_left _ _) hn
+  have hpow2 : (2 : ℝ) < (2 : ℝ) ^ (ε * (n : ℝ)) := by
+    have h2ε : 2 / ε < (n : ℝ) := by
+      have : (Nat.ceil (2 / ε) + 1 : ℕ) ≤ n := le_trans (le_max_right _ _) hn
+      have : (Nat.ceil (2 / ε) : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast this
+      linarith [Nat.le_ceil (2 / ε)]
+    have h1lt : 1 < ε * (n : ℝ) := by
+      have := (div_lt_iff₀ hε).mp h2ε
+      linarith
+    simpa only [Real.rpow_one] using
+      Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1 : ℝ) < 2) h1lt
+  let A₀ : Set ℝ := A ∩ Set.Ico 0 1
+  by_cases hne : A₀.Nonempty
+  · obtain ⟨x₀, hx₀A, hx₀_ico⟩ := hne
+    let M : ℕ := (n - 2) / 2
+    let r : ℕ := M / 2
+    have hr_ge : (n : ℝ) / 5 ≤ (r : ℝ) := by
+      have hrN : n ≤ 5 * r := by dsimp only [r, M]; omega
+      have : (n : ℝ) ≤ 5 * (r : ℝ) := by exact_mod_cast hrN
+      linarith
+    have hM_bound : (2 : ℝ) ^ (-(n : ℤ)) ≤ (2 / 3 : ℝ) * (4 : ℝ) ^ (-(M : ℤ)) := by
+      have h2M : 2 * M ≤ n - 2 := by omega
+      have h4M : (4 : ℝ) ^ (-(M : ℤ)) = (2 : ℝ) ^ (-((2 * M : ℕ) : ℤ)) := by
+        rw [zpow_neg, zpow_neg, zpow_natCast, zpow_natCast, show (4 : ℝ) = 2 ^ 2 by norm_num,
+          ← pow_mul]
+      rw [h4M]
+      have hpow : (2 : ℝ) ^ (-((n - 2 : ℕ) : ℤ)) ≤ (2 : ℝ) ^ (-((2 * M : ℕ) : ℤ)) :=
+        zpow_le_zpow_right₀ (by norm_num) (by omega)
+      have h2n : (2 : ℝ) ^ (-(n : ℤ)) = (1 / 4 : ℝ) * (2 : ℝ) ^ (-((n - 2 : ℕ) : ℤ)) := by
+        rw [zpow_neg, zpow_neg, zpow_natCast, zpow_natCast,
+          show n = (n - 2) + 2 by omega, pow_add, mul_inv]
+        norm_num; ring
+      have hpos : (0 : ℝ) < (2 : ℝ) ^ (-((n - 2 : ℕ) : ℤ)) := by positivity
+      linarith
+    have hx_bits : ∀ x ∈ A₀, ∀ k < r, ceBit k x = ceBit k x₀ := fun x ⟨hxA, hx_ico⟩ k hk ↦ by
+      have hdx : |ceFun x - ceFun x₀| ≤ Metric.diam (ceFun '' A) := by
+        have hbdd : Bornology.IsBounded (ceFun '' A) := by
+          refine (Metric.isBounded_Icc (0 : ℝ) 1).subset ?_
+          rintro _ ⟨z, hz, rfl⟩
+          exact ceFun_mem_Icc (hA hz)
+        exact Real.dist_eq (ceFun x) (ceFun x₀) ▸
+          Metric.dist_le_diam_of_mem hbdd ⟨x, hxA, rfl⟩ ⟨x₀, hx₀A, rfl⟩
+      have hkM : 2 * k < M := by dsimp only [r] at hk; omega
+      have hseq := ceSeq_eq_of_dist_lt hx_ico.2.ne hx₀_ico.2.ne
+        (lt_of_le_of_lt hdx (lt_of_lt_of_le hdiam hM_bound)) (2 * k) hkM
+      simpa [ceSeq] using hseq
+    let a₀ : ℝ := (Nat.floor (x₀ * (2 : ℝ) ^ r) : ℝ) * (2 : ℝ) ^ (-(r : ℤ))
+    refine ⟨{a₀, 1}, ?_, fun x hxA ↦ ?_⟩
+    · have hcard : (({a₀, 1} : Finset ℝ).card : ℝ) ≤ 2 := by
+        exact_mod_cast Finset.card_le_two
+      exact hcard.trans_lt hpow2
+    · by_cases hx1 : x = 1
+      · refine Set.mem_iUnion₂.mpr ⟨1, Finset.mem_insert_of_mem (Finset.mem_singleton_self 1), ?_⟩
+        rw [hx1]
+        exact ⟨le_rfl, le_add_of_nonneg_right (Real.rpow_pos_of_pos two_pos _).le⟩
+      · have hx_ico : x ∈ Set.Ico (0 : ℝ) 1 := ⟨(hA hxA).1, lt_of_le_of_ne (hA hxA).2 hx1⟩
+        refine Set.mem_iUnion₂.mpr ⟨a₀, Finset.mem_insert_self a₀ {1}, ?_⟩
+        have hfl := floor_eq_of_ceBit_eq hx_ico.1 hx_ico.2 hx₀_ico.1 hx₀_ico.2 r
+          (hx_bits x ⟨hxA, hx_ico⟩)
+        have hfl_le : (Nat.floor (x₀ * (2 : ℝ) ^ r) : ℝ) ≤ x * (2 : ℝ) ^ r := by
+          rw [← hfl]; exact Nat.floor_le (mul_nonneg hx_ico.1 (by positivity))
+        have hlt_fl : x * (2 : ℝ) ^ r < (Nat.floor (x₀ * (2 : ℝ) ^ r) : ℝ) + 1 := by
+          rw [← hfl]; exact Nat.lt_floor_add_one _
+        have hr_pos : (0 : ℝ) < (2 : ℝ) ^ r := by positivity
+        have hpow_le : (2 : ℝ) ^ (-(r : ℤ)) ≤ (2 : ℝ) ^ (-(1 / 5 : ℝ) * (n : ℝ)) := by
+          rw [zpow_neg, zpow_natCast, ← Real.rpow_natCast, ← Real.rpow_neg zero_le_two]
+          exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+        constructor
+        · dsimp only [a₀]; rw [zpow_neg, zpow_natCast, ← div_eq_mul_inv]
+          exact (div_le_iff₀ hr_pos).mpr hfl_le
+        · dsimp only [a₀]
+          have h1 : x < ((Nat.floor (x₀ * (2 : ℝ) ^ r) : ℝ) + 1) / (2 : ℝ) ^ r :=
+            (lt_div_iff₀ hr_pos).mpr hlt_fl
+          have h2 : ((Nat.floor (x₀ * (2 : ℝ) ^ r) : ℝ) + 1) / (2 : ℝ) ^ r =
+              (Nat.floor (x₀ * (2 : ℝ) ^ r) : ℝ) * (2 : ℝ) ^ (-(r : ℤ)) +
+                (2 : ℝ) ^ (-(r : ℤ)) := by
+            rw [zpow_neg, zpow_natCast]; ring
+          linarith
+  · refine ⟨{1}, ?_, fun x hxA ↦ ?_⟩
+    · have hcard : (({1} : Finset ℝ).card : ℝ) = 1 := by simp
+      linarith
+    · have hx1 : x = 1 := by
+        by_contra hne1
+        exact hne ⟨x, hxA, (hA hxA).1, lt_of_le_of_ne (hA hxA).2 hne1⟩
+      refine Set.mem_iUnion₂.mpr ⟨1, Finset.mem_singleton_self 1, ?_⟩
+      rw [hx1]
+      exact ⟨le_rfl, le_add_of_nonneg_right (Real.rpow_pos_of_pos two_pos _).le⟩
+
+private lemma ceFun_fiber_measure_le {S : Set (ℝ × ℝ)}
+    (hS_diam : Metric.ediam S ≤ ENNReal.ofReal ((2 : ℝ) ^ (-(200 : ℤ)))) :
+    volume {x ∈ Set.Ico (0 : ℝ) 1 | (x, ceFun x) ∈ S} ≤
+      48 * ⨆ (_ : S.Nonempty), Metric.ediam S ^ (11 / 10 : ℝ) := by
+  classical
+  let A : Set ℝ := {x ∈ Set.Ico (0 : ℝ) 1 | (x, ceFun x) ∈ S}
+  by_cases hA_ne : A.Nonempty
+  · obtain ⟨x₀, hx₀_ico, hx₀S⟩ := hA_ne
+    have hS_ne : S.Nonempty := ⟨(x₀, ceFun x₀), hx₀S⟩
+    rw [ciSup_pos hS_ne]
+    by_cases hd0 : Metric.ediam S = 0
+    · have hsub : A ⊆ {x₀} := fun x ⟨_, hxS⟩ ↦ by
+        have hed := Metric.edist_le_ediam_of_mem hxS hx₀S
+        rw [hd0, nonpos_iff_eq_zero, edist_eq_zero] at hed
+        exact congrArg Prod.fst hed
+      exact (measure_mono hsub).trans_eq (by simp) |>.trans bot_le
+    · have hd_top : Metric.ediam S ≠ ⊤ :=
+        (hS_diam.trans_lt ENNReal.ofReal_lt_top).ne
+      let r : ℝ := (Metric.ediam S).toReal
+      have hr_pos : 0 < r := ENNReal.toReal_pos hd0 hd_top
+      have hr_le : r ≤ (2 : ℝ) ^ (-(200 : ℤ)) :=
+        (ENNReal.toReal_le_of_le_ofReal (by positivity) hS_diam)
+      have hed_eq : Metric.ediam S = ENNReal.ofReal r := (ENNReal.ofReal_toReal hd_top).symm
+      let N : ℕ := Nat.floor (-Real.logb 2 r)
+      have hlog_ge : (200 : ℝ) ≤ -Real.logb 2 r := by
+        rw [le_neg, Real.logb_le_iff_le_rpow (by norm_num) hr_pos,
+          show (2 : ℝ) ^ (-200 : ℝ) = (2 : ℝ) ^ (-(200 : ℤ)) by
+            rw [← Real.rpow_intCast]; norm_cast]
+        exact hr_le
+      have hN200 : 200 ≤ N := Nat.le_floor hlog_ge
+      have hr_lt_pow : r ≤ (2 : ℝ) ^ (-(N : ℤ)) := by
+        have h1 := Nat.floor_le (by linarith : 0 ≤ -Real.logb 2 r)
+        have h2 : Real.logb 2 r ≤ -(N : ℝ) := by linarith
+        calc r = (2 : ℝ) ^ Real.logb 2 r := (Real.rpow_logb (by norm_num) (by norm_num) hr_pos).symm
+          _ ≤ (2 : ℝ) ^ (-(N : ℝ)) := Real.rpow_le_rpow_of_exponent_le (by norm_num) h2
+          _ = (2 : ℝ) ^ (-(N : ℤ)) := by rw [← Real.rpow_intCast]; norm_cast
+      have hpow_lt_r : (2 : ℝ) ^ (-((N + 1 : ℕ) : ℤ)) < r := by
+        have h1 := Nat.lt_floor_add_one (-Real.logb 2 r)
+        have h2 : -((N + 1 : ℕ) : ℝ) < Real.logb 2 r := by push_cast; linarith
+        calc (2 : ℝ) ^ (-((N + 1 : ℕ) : ℤ))
+            = (2 : ℝ) ^ (-((N + 1 : ℕ) : ℝ)) := by rw [← Real.rpow_intCast]; norm_cast
+          _ < (2 : ℝ) ^ Real.logb 2 r := Real.rpow_lt_rpow_of_exponent_lt (by norm_num) h2
+          _ = r := Real.rpow_logb (by norm_num) (by norm_num) hr_pos
+      let M : ℕ := (N - 2) / 2
+      let R : ℕ := 5 * N
+      let L : ℕ := R - (N - 1)
+      have hR_eq : (N - 1) + L = R := by dsimp only [L, R]; omega
+      let q₀ : ℕ := Nat.floor (x₀ * (2 : ℝ) ^ (N - 1))
+      let B : Finset ℕ := {q₀ - 1, q₀, q₀ + 1}
+      let K_m : Finset ℕ := Finset.Ico (N / 10 + 1) ((M - 1) / 2)
+      let K : Finset ℕ := K_m.image fun m ↦ R - 1 - 10 * m
+      have hK_sub : K ⊆ Finset.range L := by
+        intro i hi
+        rw [Finset.mem_image] at hi
+        obtain ⟨m, hm, rfl⟩ := hi
+        rw [Finset.mem_Ico] at hm
+        rw [Finset.mem_range]
+        dsimp only [L, R, M] at *
+        omega
+      let T : Finset ℕ := (Finset.range (2 ^ R)).filter fun q ↦
+        q / 2 ^ L ∈ B ∧ ∀ i ∈ K, q.testBit i =
+          decide (Nat.floor (x₀ * (2 : ℝ) ^ (R - i)) % 2 = 1)
+      have hA_sub_T : A ⊆ ⋃ q ∈ T,
+          Set.Ico ((q : ℝ) * (2 : ℝ) ^ (-(R : ℤ))) (((q : ℝ) + 1) * (2 : ℝ) ^ (-(R : ℤ))) := by
+        intro x ⟨hx_ico, hxS⟩
+        let q : ℕ := Nat.floor (x * (2 : ℝ) ^ R)
+        have hq_lt : q < 2 ^ R := (Nat.floor_lt' (by positivity)).mpr (by
+          rw [show ((2 ^ R : ℕ) : ℝ) = (2 : ℝ) ^ R by push_cast; rfl]
+          exact mul_lt_of_lt_one_left (by positivity) hx_ico.2)
+        have hd_real : dist (x, ceFun x) (x₀, ceFun x₀) ≤ r := by
+          have := Metric.edist_le_ediam_of_mem hxS hx₀S
+          rw [hed_eq, edist_dist] at this
+          exact ENNReal.ofReal_le_ofReal_iff hr_pos.le |>.mp this
+        have hdx : |x - x₀| ≤ (2 : ℝ) ^ (-(N : ℤ)) :=
+          (Real.dist_eq x x₀ ▸ (le_trans (le_max_left _ _) hd_real)).trans hr_lt_pow
+        have hdy : |ceFun x - ceFun x₀| ≤ (2 : ℝ) ^ (-(N : ℤ)) :=
+          (Real.dist_eq (ceFun x) (ceFun x₀) ▸ (le_trans (le_max_right _ _) hd_real)).trans
+            hr_lt_pow
+        have hq_div : q / 2 ^ L ∈ B := by
+          have hdiv_eq : q / 2 ^ L = Nat.floor (x * (2 : ℝ) ^ (N - 1)) := by
+            have := floor_mul_two_pow_add_div hx_ico.1 (N - 1) L
+            rwa [hR_eq] at this
+          rw [hdiv_eq]
+          have hpos2 : (0 : ℝ) < (2 : ℝ) ^ (N - 1) := by positivity
+          have hmul : |x * (2 : ℝ) ^ (N - 1) - x₀ * (2 : ℝ) ^ (N - 1)| ≤ 1 / 2 := by
+            rw [← sub_mul, abs_mul, abs_of_pos hpos2]
+            calc |x - x₀| * (2 : ℝ) ^ (N - 1)
+                ≤ (2 : ℝ) ^ (-(N : ℤ)) * (2 : ℝ) ^ (N - 1) :=
+                  mul_le_mul_of_nonneg_right hdx hpos2.le
+              _ = 1 / 2 := by
+                  rw [zpow_neg, zpow_natCast,
+                    show (2 : ℝ) ^ N = (2 : ℝ) ^ (N - 1) * 2 by
+                      rw [← pow_succ, show N - 1 + 1 = N by omega]]
+                  field_simp [hpos2.ne']
+          have h1 := Nat.floor_le (mul_nonneg hx_ico.1 hpos2.le)
+          have h2 := Nat.lt_floor_add_one (x * (2 : ℝ) ^ (N - 1))
+          have h3 := Nat.floor_le (mul_nonneg hx₀_ico.1 hpos2.le)
+          have h4 := Nat.lt_floor_add_one (x₀ * (2 : ℝ) ^ (N - 1))
+          have hmul1 : x * (2 : ℝ) ^ (N - 1) - x₀ * (2 : ℝ) ^ (N - 1) ≤ 1 / 2 :=
+            (abs_le.mp hmul).2
+          have hmul2 : -(1 / 2 : ℝ) ≤ x * (2 : ℝ) ^ (N - 1) - x₀ * (2 : ℝ) ^ (N - 1) :=
+            (abs_le.mp hmul).1
+          have hdif1 : (Nat.floor (x * (2 : ℝ) ^ (N - 1)) : ℝ) - (q₀ : ℝ) < 3 / 2 := by
+            dsimp only [q₀]; linarith
+          have hdif2 : -(3 / 2 : ℝ) < (Nat.floor (x * (2 : ℝ) ^ (N - 1)) : ℝ) - (q₀ : ℝ) := by
+            dsimp only [q₀]; linarith
+          have hloZ : (-1 : ℤ) ≤ (Nat.floor (x * (2 : ℝ) ^ (N - 1)) : ℤ) - q₀ := by
+            by_contra hlt
+            have hle : (((Nat.floor (x * (2 : ℝ) ^ (N - 1)) : ℤ) - (q₀ : ℤ) : ℤ) : ℝ) ≤ -2 := by
+              exact_mod_cast (by omega : (Nat.floor (x * (2 : ℝ) ^ (N - 1)) : ℤ) - q₀ ≤ -2)
+            push_cast at hle; linarith
+          have hhiZ : (Nat.floor (x * (2 : ℝ) ^ (N - 1)) : ℤ) - q₀ ≤ 1 := by
+            by_contra hgt
+            have hle : (2 : ℝ) ≤
+                (((Nat.floor (x * (2 : ℝ) ^ (N - 1)) : ℤ) - (q₀ : ℤ) : ℤ) : ℝ) := by
+              exact_mod_cast (by omega : 2 ≤ (Nat.floor (x * (2 : ℝ) ^ (N - 1)) : ℤ) - q₀)
+            push_cast at hle; linarith
+          have hcases : Nat.floor (x * (2 : ℝ) ^ (N - 1)) = q₀ - 1 ∨
+              Nat.floor (x * (2 : ℝ) ^ (N - 1)) = q₀ ∨
+              Nat.floor (x * (2 : ℝ) ^ (N - 1)) = q₀ + 1 := by omega
+          rcases hcases with h | h | h <;> simp [B, h]
+        have hM_lt : (2 : ℝ) ^ (-(N : ℤ)) < (2 / 3 : ℝ) * (4 : ℝ) ^ (-(M : ℤ)) := by
+          have h2M' : 2 * M ≤ N - 2 := by omega
+          have h4M : (4 : ℝ) ^ (-(M : ℤ)) = (2 : ℝ) ^ (-((2 * M : ℕ) : ℤ)) := by
+            rw [zpow_neg, zpow_neg, zpow_natCast, zpow_natCast, show (4 : ℝ) = 2 ^ 2 by norm_num,
+              ← pow_mul]
+          rw [h4M]
+          have hpow : (2 : ℝ) ^ (-((N - 2 : ℕ) : ℤ)) ≤ (2 : ℝ) ^ (-((2 * M : ℕ) : ℤ)) :=
+            zpow_le_zpow_right₀ (by norm_num) (by omega)
+          have h2N : (2 : ℝ) ^ (-(N : ℤ)) = (1 / 4 : ℝ) * (2 : ℝ) ^ (-((N - 2 : ℕ) : ℤ)) := by
+            rw [zpow_neg, zpow_neg, zpow_natCast, zpow_natCast,
+              show N = (N - 2) + 2 by omega, pow_add, mul_inv]
+            norm_num; ring
+          have hp : (0 : ℝ) < (2 : ℝ) ^ (-((N - 2 : ℕ) : ℤ)) := by positivity
+          linarith
+        have hseq := ceSeq_eq_of_dist_lt hx_ico.2.ne hx₀_ico.2.ne (lt_of_le_of_lt hdy hM_lt)
+        have hq_bits : ∀ i ∈ K, q.testBit i =
+            decide (Nat.floor (x₀ * (2 : ℝ) ^ (R - i)) % 2 = 1) := by
+          intro i hi
+          rw [Finset.mem_image] at hi
+          obtain ⟨m, hm, rfl⟩ := hi
+          rw [Finset.mem_Ico] at hm
+          have h2m1 : 2 * m + 1 < M := by omega
+          have hbit_eq : ceBit (10 * m) x = ceBit (10 * m) x₀ := by
+            simpa [ceSeq, show (2 * m + 1) % 2 = 1 by omega,
+              show (2 * m + 1) / 2 = m by omega] using hseq (2 * m + 1) h2m1
+          have hkR : 10 * m < R := by dsimp only [R, M] at *; omega
+          have hR_sub : R - (R - 1 - 10 * m) = 10 * m + 1 := by omega
+          rw [hR_sub, ← ceBit_eq_testBit hx_ico.1 hkR, hbit_eq]; rfl
+        refine Set.mem_iUnion₂.mpr ⟨q, Finset.mem_filter.mpr
+          ⟨Finset.mem_range.mpr hq_lt, hq_div, hq_bits⟩, ?_⟩
+        have hR_pos : (0 : ℝ) < (2 : ℝ) ^ R := by positivity
+        have h1 := Nat.floor_le (mul_nonneg hx_ico.1 hR_pos.le)
+        have h2 := Nat.lt_floor_add_one (x * (2 : ℝ) ^ R)
+        simp only [zpow_neg, zpow_natCast, ← div_eq_mul_inv]
+        exact ⟨(div_le_iff₀ hR_pos).mpr h1, (lt_div_iff₀ hR_pos).mpr h2⟩
+      have hT_card : T.card ≤ 3 * 2 ^ (L - K.card) := by
+        let φ : T → B × (↑(Finset.range L \ K) → Bool) := fun q ↦
+          (⟨q.1 / 2 ^ L, (Finset.mem_filter.mp q.2).2.1⟩, fun i ↦ q.1.testBit i.1)
+        have hφ_inj : Function.Injective φ := by
+          rintro ⟨q₁, hq₁⟩ ⟨q₂, hq₂⟩ heq
+          have hdiv : q₁ / 2 ^ L = q₂ / 2 ^ L := congrArg (fun p ↦ p.1.1) heq
+          have hrem : q₁ % 2 ^ L = q₂ % 2 ^ L := by
+            apply Nat.eq_of_testBit_eq
+            intro i
+            rw [Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow]
+            by_cases hiL : i < L
+            · simp only [hiL, decide_true, Bool.true_and]
+              by_cases hiK : i ∈ K
+              · rw [(Finset.mem_filter.mp hq₁).2.2 i hiK,
+                  (Finset.mem_filter.mp hq₂).2.2 i hiK]
+              · have hi_mem : i ∈ Finset.range L \ K :=
+                  Finset.mem_sdiff.mpr ⟨Finset.mem_range.mpr hiL, hiK⟩
+                exact congrFun (congrArg Prod.snd heq) ⟨i, hi_mem⟩
+            · simp [hiL]
+          apply Subtype.ext
+          dsimp only
+          exact (Nat.div_add_mod q₁ (2 ^ L)).symm.trans (by rw [hdiv, hrem, Nat.div_add_mod])
+        have hle := Fintype.card_le_of_injective φ hφ_inj
+        rw [Fintype.card_coe, Fintype.card_prod, Fintype.card_coe, Fintype.card_fun,
+          Fintype.card_coe, Fintype.card_bool, Finset.card_sdiff_of_subset hK_sub,
+          Finset.card_range] at hle
+        have hB3 : B.card ≤ 3 := Finset.card_le_three
+        exact hle.trans (Nat.mul_le_mul_right _ hB3)
+      have hK_card : K.card = K_m.card := by
+        rw [Finset.card_image_of_injOn]
+        intro m₁ hm₁ m₂ hm₂ heq
+        rw [Finset.mem_coe, Finset.mem_Ico] at hm₁ hm₂
+        dsimp only [R, M] at *
+        omega
+      have hKm_card : (M - 1) / 2 - (N / 10 + 1) ≤ K.card := by
+        rw [hK_card, Nat.card_Ico]
+      have hvol_T : volume A ≤
+          ENNReal.ofReal ((T.card : ℝ) * (2 : ℝ) ^ (-(R : ℤ))) := by
+        calc volume A ≤ volume (⋃ q ∈ T, Set.Ico ((q : ℝ) * (2 : ℝ) ^ (-(R : ℤ)))
+              (((q : ℝ) + 1) * (2 : ℝ) ^ (-(R : ℤ)))) := measure_mono hA_sub_T
+          _ ≤ ∑ q ∈ T, volume (Set.Ico ((q : ℝ) * (2 : ℝ) ^ (-(R : ℤ)))
+              (((q : ℝ) + 1) * (2 : ℝ) ^ (-(R : ℤ)))) := measure_biUnion_finset_le _ _
+          _ = ∑ _q ∈ T, ENNReal.ofReal ((2 : ℝ) ^ (-(R : ℤ))) := by
+              refine Finset.sum_congr rfl fun q _ ↦ ?_
+              rw [Real.volume_Ico]; congr 1; ring
+          _ = ENNReal.ofReal ((T.card : ℝ) * (2 : ℝ) ^ (-(R : ℤ))) := by
+              rw [Finset.sum_const, nsmul_eq_mul, ENNReal.ofReal_mul (Nat.cast_nonneg _),
+                ENNReal.ofReal_natCast]
+      have hexp_le : (11 / 10 : ℝ) * ((N + 1 : ℕ) : ℝ) ≤ (N - 1 : ℕ) + (K.card : ℝ) := by
+        have h1 : N + 11 ≤ 10 * (N - 1) + 10 * ((M - 1) / 2 - (N / 10 + 1)) := by
+          dsimp only [M] at *; omega
+        have h2 : 11 * (N + 1) ≤ 10 * ((N - 1) + ((M - 1) / 2 - (N / 10 + 1))) := by omega
+        have h3 : (11 : ℝ) * ((N + 1 : ℕ) : ℝ) ≤
+            10 * (((N - 1 : ℕ) : ℝ) + ((M - 1) / 2 - (N / 10 + 1) : ℕ)) := by
+          exact_mod_cast h2
+        have h4 : (((M - 1) / 2 - (N / 10 + 1) : ℕ) : ℝ) ≤ (K.card : ℝ) := by
+          exact_mod_cast hKm_card
+        linarith
+      have hreal_bd : (T.card : ℝ) * (2 : ℝ) ^ (-(R : ℤ)) ≤ 48 * r ^ (11 / 10 : ℝ) := by
+        have hT_real : (T.card : ℝ) ≤ 3 * (2 : ℝ) ^ (L - K.card) := by
+          exact_mod_cast hT_card
+        have hKL : K.card ≤ L := (Finset.card_le_card hK_sub).trans (by simp)
+        have hpow_comb : (2 : ℝ) ^ (L - K.card) * (2 : ℝ) ^ (-(R : ℤ)) =
+            (2 : ℝ) ^ (-(((N - 1 : ℕ) : ℝ) + (K.card : ℝ))) := by
+          rw [← Real.rpow_natCast, ← Real.rpow_intCast, ← Real.rpow_add two_pos]
+          congr 1
+          have hKL' : (K.card : ℝ) ≤ (L : ℝ) := by exact_mod_cast hKL
+          have hL' : ((L : ℕ) : ℝ) = (R : ℝ) - ((N - 1 : ℕ) : ℝ) := by
+            have : N - 1 ≤ R := by dsimp only [R]; omega
+            exact_mod_cast (by omega : L = R - (N - 1))
+          rw [Nat.cast_sub hKL, hL']; push_cast; ring
+        have hpow_r : (2 : ℝ) ^ (-((11 / 10 : ℝ) * ((N + 1 : ℕ) : ℝ))) ≤ r ^ (11 / 10 : ℝ) := by
+          rw [show -((11 / 10 : ℝ) * ((N + 1 : ℕ) : ℝ)) =
+            (-((N + 1 : ℕ) : ℝ)) * (11 / 10 : ℝ) by ring, Real.rpow_mul two_pos.le]
+          refine Real.rpow_le_rpow (by positivity) ?_ (by norm_num)
+          rw [Real.rpow_neg zero_le_two, Real.rpow_natCast, ← zpow_natCast, ← zpow_neg]
+          exact hpow_lt_r.le
+        calc (T.card : ℝ) * (2 : ℝ) ^ (-(R : ℤ))
+            ≤ (3 * (2 : ℝ) ^ (L - K.card)) * (2 : ℝ) ^ (-(R : ℤ)) :=
+              mul_le_mul_of_nonneg_right hT_real (by positivity)
+          _ = 3 * (2 : ℝ) ^ (-(((N - 1 : ℕ) : ℝ) + (K.card : ℝ))) := by
+              rw [mul_assoc, hpow_comb]
+          _ ≤ 3 * (2 : ℝ) ^ (-((11 / 10 : ℝ) * ((N + 1 : ℕ) : ℝ))) := by
+              gcongr; norm_num
+          _ ≤ 3 * r ^ (11 / 10 : ℝ) := mul_le_mul_of_nonneg_left hpow_r (by norm_num)
+          _ ≤ 48 * r ^ (11 / 10 : ℝ) := by
+              gcongr; norm_num
+      refine hvol_T.trans ((ENNReal.ofReal_le_ofReal hreal_bd).trans_eq ?_)
+      rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat,
+        ← ENNReal.ofReal_rpow_of_pos hr_pos, ← hed_eq]
+  · have hA_empty : A = ∅ := Set.not_nonempty_iff_eq_empty.mp hA_ne
+    rw [show {x | x ∈ Set.Ico (0 : ℝ) 1 ∧ (x, ceFun x) ∈ S} = A from rfl,
+      hA_empty, measure_empty]
+    exact bot_le
+
+/-- **Counterexample to omitting continuity in Section 4.2 Example (iii)
+(`CCrystals.tex:994-996`)**: when `δ < 1`, `ContinuousOn f (Set.Icc 0 1)` cannot simply be
+dropped from `dimH_graph_eq_one_of_isDeltaNonflat`: there exists a bounded function
+`f : [0, 1] → [0, 1]` that is `(1/5)`-nonflat on `[0, 1]` whose graph has Hausdorff dimension
+strictly greater than `1`. See `README.md ## Formalization Notes`. -/
+theorem counterexample_dimH_graph_without_continuous :
+    ∃ f : ℝ → ℝ, (∀ x ∈ Set.Icc (0 : ℝ) 1, f x ∈ Set.Icc (0 : ℝ) 1) ∧
+      IsDeltaNonflat (1 / 5) f (Set.Icc 0 1) ∧
+      1 < dimH {p : ℝ × ℝ | p.1 ∈ Set.Icc (0 : ℝ) 1 ∧ p.2 = f p.1} := by
+  refine ⟨ceFun, fun _ hx ↦ ceFun_mem_Icc hx, ceFun_isDeltaNonflat, ?_⟩
+  let G : Set (ℝ × ℝ) := {p : ℝ × ℝ | p.1 ∈ Set.Icc (0 : ℝ) 1 ∧ p.2 = ceFun p.1}
+  let d : NNReal := (11 / 10 : NNReal)
+  have h1lt : (1 : ℝ≥0∞) < (d : ℝ≥0∞) := by
+    dsimp only [d]; norm_cast; norm_num
+  refine h1lt.trans_le (le_dimH_of_hausdorffMeasure_ne_zero (d := d) ?_)
+  let r₀ : ℝ≥0∞ := ENNReal.ofReal ((2 : ℝ) ^ (-(200 : ℤ)))
+  have hr₀_pos : 0 < r₀ := ENNReal.ofReal_pos.mpr (by positivity)
+  have hlow : (48 : ℝ≥0∞)⁻¹ ≤ μH[(d : ℝ)] G := by
+    rw [Measure.hausdorffMeasure_apply]
+    refine le_iSup₂_of_le r₀ hr₀_pos (le_iInf fun t ↦ le_iInf fun ht_cov ↦
+      le_iInf fun ht_diam ↦ ?_)
+    have hcov_x : Set.Ico (0 : ℝ) 1 ⊆
+        ⋃ n : ℕ, {x ∈ Set.Ico (0 : ℝ) 1 | (x, ceFun x) ∈ t n} := by
+      intro x hx
+      have hxG : (x, ceFun x) ∈ G := ⟨⟨hx.1, hx.2.le⟩, rfl⟩
+      obtain ⟨n, hn⟩ := Set.mem_iUnion.mp (ht_cov hxG)
+      exact Set.mem_iUnion.mpr ⟨n, hx, hn⟩
+    have h1_le : (1 : ℝ≥0∞) ≤
+        48 * ∑' n : ℕ, ⨆ (_ : (t n).Nonempty), Metric.ediam (t n) ^ (d : ℝ) := by
+      calc (1 : ℝ≥0∞) = volume (Set.Ico (0 : ℝ) 1) := by
+            rw [Real.volume_Ico, sub_zero, ENNReal.ofReal_one]
+        _ ≤ volume (⋃ n : ℕ, {x ∈ Set.Ico (0 : ℝ) 1 | (x, ceFun x) ∈ t n}) :=
+            measure_mono hcov_x
+        _ ≤ ∑' n : ℕ, volume {x ∈ Set.Ico (0 : ℝ) 1 | (x, ceFun x) ∈ t n} :=
+            measure_iUnion_le _
+        _ ≤ ∑' n : ℕ, 48 * ⨆ (_ : (t n).Nonempty), Metric.ediam (t n) ^ (d : ℝ) :=
+            tsum_le_tsum fun n ↦ ceFun_fiber_measure_le (ht_diam n)
+        _ = 48 * ∑' n : ℕ, ⨆ (_ : (t n).Nonempty), Metric.ediam (t n) ^ (d : ℝ) :=
+            ENNReal.tsum_mul_left
+    calc (48 : ℝ≥0∞)⁻¹ = (48 : ℝ≥0∞)⁻¹ * 1 := by simp
+      _ ≤ (48 : ℝ≥0∞)⁻¹ * (48 * ∑' n : ℕ, ⨆ (_ : (t n).Nonempty), Metric.ediam (t n) ^ (d : ℝ) :
+          ℝ≥0∞) := mul_le_mul_of_nonneg_left h1_le (by positivity)
+      _ = ∑' n : ℕ, ⨆ (_ : (t n).Nonempty), Metric.ediam (t n) ^ (d : ℝ) := by
+          rw [← mul_assoc, ENNReal.inv_mul_cancel (by norm_num) (by norm_num), one_mul]
+  intro hzero
+  rw [hzero] at hlow
+  simp at hlow
 
 end Papers.arxiv_2608_27326

@@ -72,6 +72,7 @@ for Local Differential Privacy* (`arXiv:2608.03737v1`):
   `Papers.arxiv_2608_03737.optimalCPL_le_uncertainty_dependencyTriadCPL`,
   `Papers.arxiv_2608_03737.cplObjective_le_exp_uncertainty_dependencyTriadCPL`,
   `Papers.arxiv_2608_03737.optimalCPL_le_eps_of_uncertaintyDelta_eq_one`,
+  `Papers.arxiv_2608_03737.uncertaintyAlpha_zero`,
   `Papers.arxiv_2608_03737.uncertaintyDeltaRaw_zero`,
   `Papers.arxiv_2608_03737.uncertaintyPhi_zero`,
   `Papers.arxiv_2608_03737.exists_nondegenerate_uncertainty_triad_witness`: uncertainty-aware
@@ -105,7 +106,7 @@ literal unguarded source formulas are recorded in `UncertaintyAlgorithms.lean` a
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -121,6 +122,7 @@ variable {X_k XHat : Type*}
 
 /-- Entry-wise distributional uncertainty box around a known distribution $G_K$ with uncertainty
 vector $\Delta$: $|G_i - G_{K, i}| \le \Delta_i$ for every $i \in \hat{\mathcal{X}}$. -/
+@[expose]
 def InUncertaintyBox (G_K Δ G : XHat → ℝ) : Prop :=
   ∀ i : XHat, |G i - G_K i| ≤ Δ i
 
@@ -163,6 +165,7 @@ lemma inUncertaintyBox_self {G_K Δ : XHat → ℝ} (hΔ : ∀ i, 0 ≤ Δ i) :
 
 /-- Entry-wise distributional uncertainty relation $\Delta \ge |P_A - P_K|$ between an actual
 conditional distribution $P_A$ and a known conditional distribution $P_K$. -/
+@[expose]
 def IsMatrixWithinUncertainty (P_A P_K Δ : X_k → XHat → ℝ) : Prop :=
   ∀ x : X_k, InUncertaintyBox (P_K x) (Δ x) (P_A x)
 
@@ -177,6 +180,7 @@ lemma isMatrixWithinUncertainty_iff {P_A P_K Δ : X_k → XHat → ℝ} :
     IsMatrixWithinUncertainty P_A P_K Δ ↔ ∀ x u, |P_A x u - P_K x u| ≤ Δ x u := Iff.rfl
 
 /-- Probability-clamped coordinate lower bound $L_i = \max(0, G_{K, i} - \Delta_i)$. -/
+@[expose]
 def boxLower (G_K Δ : XHat → ℝ) (i : XHat) : ℝ :=
   max 0 (G_K i - Δ i)
 
@@ -190,6 +194,7 @@ lemma boxLower_apply (G_K Δ : XHat → ℝ) (i : XHat) :
     boxLower G_K Δ i = max 0 (G_K i - Δ i) := rfl
 
 /-- Probability-clamped coordinate upper bound $U_i = \min(1, G_{K, i} + \Delta_i)$. -/
+@[expose]
 def boxUpper (G_K Δ : XHat → ℝ) (i : XHat) : ℝ :=
   min 1 (G_K i + Δ i)
 
@@ -212,6 +217,7 @@ lemma mem_boxLower_boxUpper [Fintype XHat] {G_K Δ G : XHat → ℝ}
 /-- Exact maximum probability mass $\min(\sum_{i \in S} U_i, 1 - \sum_{i \notin S} L_i)$
 attainable on subset $S$ by probability distributions in the uncertainty box around
 $(G_K, \Delta)$. -/
+@[expose]
 noncomputable def boxSubsetMaxMass [Fintype XHat] (G_K Δ : XHat → ℝ) (S : Finset XHat) : ℝ := by
   classical
   exact min (∑ i ∈ S, boxUpper G_K Δ i) (1 - ∑ i ∈ Finset.univ \ S, boxLower G_K Δ i)
@@ -235,6 +241,7 @@ lemma boxSubsetMaxMass_apply [Fintype XHat] [DecidableEq XHat]
 /-- Exact minimum probability mass $\max(\sum_{i \in S} L_i, 1 - \sum_{i \notin S} U_i)$
 attainable on subset $S$ by probability distributions in the uncertainty box around
 $(G_K, \Delta)$. -/
+@[expose]
 noncomputable def boxSubsetMinMass [Fintype XHat] (G_K Δ : XHat → ℝ) (S : Finset XHat) : ℝ := by
   classical
   exact max (∑ i ∈ S, boxLower G_K Δ i) (1 - ∑ i ∈ Finset.univ \ S, boxUpper G_K Δ i)
@@ -384,6 +391,7 @@ variable {X_k XHat : Type*}
 $\max_{x, x' \in \mathcal{X}_k,\, u \in \hat{\mathcal{X}},\, P_K(u \mid x') - \Delta_{x', u} > 0}
 \frac{\min(1, P_K(u \mid x) + \Delta_{x, u})}{P_K(u \mid x') - \Delta_{x', u}}$
 (the raw ratio expression before taking $\ln$). -/
+@[expose]
 noncomputable def uncertaintyAlphaRatio [Fintype X_k] [Nonempty X_k]
     [Fintype XHat] [Nonempty XHat] (P_K Δ : X_k → XHat → ℝ) : ℝ := by
   classical
@@ -424,6 +432,7 @@ lemma ratio_le_uncertaintyAlphaRatio [Fintype X_k] [Nonempty X_k]
 
 /-- Uncertainty-aware Dependency Triad upper log-ratio parameter
 $\hat{\alpha} = \ln \mathrm{uncertaintyAlphaRatio}(P_K, \Delta)$. -/
+@[expose]
 noncomputable def uncertaintyAlpha [Fintype X_k] [Nonempty X_k]
     [Fintype XHat] [Nonempty XHat] (P_K Δ : X_k → XHat → ℝ) : ℝ :=
   Real.log (uncertaintyAlphaRatio P_K Δ)
@@ -442,6 +451,7 @@ lemma uncertaintyAlpha_apply [Fintype X_k] [Nonempty X_k]
 /-- Pairwise uncertainty-induced sparsity slack sum
 $\overline{\delta}(x, x') = \sum_{u : P_K(u \mid x') - \Delta_{x', u} \le 0}
 (P_K(u \mid x) + \Delta_{x, u})$. -/
+@[expose]
 noncomputable def uncertaintyPairDelta [Fintype XHat]
     (P_K Δ : X_k → XHat → ℝ) (x x' : X_k) : ℝ := by
   classical
@@ -455,6 +465,7 @@ lemma uncertaintyPairDelta_def [Fintype XHat] (P_K Δ : X_k → XHat → ℝ) (x
 
 /-- Unclamped maximum sparsity parameter
 $\hat{\delta}_{\mathrm{raw}} = \max_{x, x' \in \mathcal{X}_k} \overline{\delta}(x, x')$. -/
+@[expose]
 noncomputable def uncertaintyDeltaRaw [Fintype X_k] [Nonempty X_k] [Fintype XHat]
     (P_K Δ : X_k → XHat → ℝ) : ℝ :=
   (Finset.univ : Finset (X_k × X_k)).sup' Finset.univ_nonempty
@@ -484,6 +495,7 @@ lemma uncertaintyPairDelta_le_uncertaintyDeltaRaw [Fintype X_k] [Nonempty X_k] [
 
 /-- Probability-clamped uncertainty sparsity parameter
 $\hat{\delta} = \min(1, \hat{\delta}_{\mathrm{raw}}) \in [0, 1]$. -/
+@[expose]
 noncomputable def uncertaintyDelta [Fintype X_k] [Nonempty X_k] [Fintype XHat]
     (P_K Δ : X_k → XHat → ℝ) : ℝ :=
   min 1 (uncertaintyDeltaRaw P_K Δ)
@@ -531,6 +543,7 @@ lemma uncertaintyDelta_eq_raw [Fintype X_k] [Nonempty X_k] [Fintype XHat]
 /-- Exact worst-case subset mass gap $\phi(G_K, \Delta; G'_K, \Delta') =
 \max_{S \subseteq \hat{\mathcal{X}}} (\mathrm{boxSubsetMaxMass}(G_K, \Delta, S) -
 \mathrm{boxSubsetMinMass}(G'_K, \Delta', S))$ for a pair of uncertainty boxes. -/
+@[expose]
 noncomputable def uncertaintyPairPhi [Fintype XHat]
     (G_K Δ G'_K Δ' : XHat → ℝ) : ℝ :=
   (Finset.univ : Finset (Finset XHat)).sup' Finset.univ_nonempty
@@ -551,6 +564,7 @@ lemma uncertaintyPairPhi_apply [Fintype XHat] (G_K Δ G'_K Δ' : XHat → ℝ) :
 
 /-- Maximum worst-case subset mass gap $\hat{\phi} = \max_{x, x' \in \mathcal{X}_k}
 \mathrm{uncertaintyPairPhi}(P_K(x), \Delta(x), P_K(x'), \Delta(x'))$ across all attribute pairs. -/
+@[expose]
 noncomputable def uncertaintyPhi [Fintype X_k] [Nonempty X_k] [Fintype XHat]
     (P_K Δ : X_k → XHat → ℝ) : ℝ :=
   (Finset.univ : Finset (X_k × X_k)).sup' Finset.univ_nonempty
@@ -573,6 +587,7 @@ lemma uncertaintyPhi_apply [Fintype X_k] [Nonempty X_k] [Fintype XHat]
 
 /-- Uncertainty-aware Dependency Triad lower-level parameter
 $\hat{\beta} = \mathrm{limitCalibratedBeta}(\hat{\alpha}, \hat{\delta}, \hat{\phi})$. -/
+@[expose]
 noncomputable def uncertaintyBeta [Fintype X_k] [Nonempty X_k]
     [Fintype XHat] [Nonempty XHat] (P_K Δ : X_k → XHat → ℝ) : ℝ :=
   limitCalibratedBeta (uncertaintyAlpha P_K Δ) (uncertaintyDelta P_K Δ) (uncertaintyPhi P_K Δ)
@@ -985,6 +1000,95 @@ theorem optimalCPL_le_eps_of_uncertaintyDelta_eq_one [Fintype X_k] [Nonempty X_k
     rw [harg, Real.log_exp]
   rw [hlog]
   exact optimalCPL_le_eps hP_A hε
+
+/-- Exact zero-uncertainty recovery of $\hat{\alpha}$: when $\Delta \equiv 0$,
+`uncertaintyAlpha P_K 0` equals the maximum of `sparseAlphaParam (P_K x) (P_K x')` over all
+$(x, x') \in \mathcal{X}_k^2$. -/
+theorem uncertaintyAlpha_zero [Fintype X_k] [Nonempty X_k] [Fintype XHat] [Nonempty XHat]
+    {P_K : X_k → XHat → ℝ} (hP_K : IsDiscreteMarkovKernel P_K) :
+    uncertaintyAlpha P_K (fun _ _ ↦ 0) =
+      (Finset.univ : Finset (X_k × X_k)).sup' Finset.univ_nonempty
+        fun p ↦ sparseAlphaParam (P_K p.1) (P_K p.2) := by
+  have hterm : ∀ x x' : X_k, ∀ u : XHat,
+      (if 0 < P_K x' u - 0 then min 1 (P_K x u + 0) / (P_K x' u - 0) else 0) =
+        P_K x u / P_K x' u := by
+    intro x x' u
+    simp only [sub_zero, add_zero, min_eq_right ((hP_K x).le_one u)]
+    split_ifs with h
+    · rfl
+    · have h0 : P_K x' u = 0 := le_antisymm (not_lt.mp h) ((hP_K x').nonneg u)
+      simp [h0]
+  have hratio_eq : uncertaintyAlphaRatio P_K (fun _ _ ↦ 0) =
+      (Finset.univ : Finset (X_k × X_k)).sup' Finset.univ_nonempty
+        fun p ↦ (Finset.univ : Finset XHat).sup' Finset.univ_nonempty
+          fun u ↦ P_K p.1 u / P_K p.2 u := by
+    rw [uncertaintyAlphaRatio_apply]
+    apply le_antisymm
+    · refine Finset.sup'_le Finset.univ_nonempty _ fun ⟨x, x', u⟩ _ ↦ ?_
+      rw [hterm x x' u]
+      exact le_trans
+        (Finset.le_sup' (f := fun v : XHat ↦ P_K x v / P_K x' v) (Finset.mem_univ u))
+        (Finset.le_sup' (f := fun p : X_k × X_k ↦
+          (Finset.univ : Finset XHat).sup' Finset.univ_nonempty fun v ↦ P_K p.1 v / P_K p.2 v)
+          (Finset.mem_univ (x, x')))
+    · refine Finset.sup'_le Finset.univ_nonempty _ fun ⟨x, x'⟩ _ ↦ ?_
+      refine Finset.sup'_le Finset.univ_nonempty _ fun u _ ↦ ?_
+      rw [← hterm x x' u]
+      exact Finset.le_sup' (f := fun p : X_k × X_k × XHat ↦
+        if 0 < P_K p.2.1 p.2.2 - 0 then min 1 (P_K p.1 p.2.2 + 0) / (P_K p.2.1 p.2.2 - 0) else 0)
+        (Finset.mem_univ (x, x', u))
+  have hdiag_ge : ∀ x : X_k,
+      1 ≤ (Finset.univ : Finset XHat).sup' Finset.univ_nonempty fun u ↦ P_K x u / P_K x u := by
+    intro x
+    have hsum1 : ∑ u : XHat, P_K x u = 1 := (hP_K x).sum_eq_one
+    have hex : ∃ u : XHat, 0 < P_K x u := by
+      by_contra hno
+      push Not at hno
+      have hle0 : ∑ u : XHat, P_K x u ≤ 0 := Finset.sum_nonpos fun u _ ↦ hno u
+      linarith
+    obtain ⟨u₀, hu₀⟩ := hex
+    have hdiv : P_K x u₀ / P_K x u₀ = 1 := div_self hu₀.ne'
+    exact hdiv ▸ Finset.le_sup' (f := fun u : XHat ↦ P_K x u / P_K x u) (Finset.mem_univ u₀)
+  obtain ⟨x₀⟩ := ‹Nonempty X_k›
+  have hsup_ge : 1 ≤ uncertaintyAlphaRatio P_K (fun _ _ ↦ 0) := by
+    rw [hratio_eq]
+    exact le_trans (hdiag_ge x₀)
+      (Finset.le_sup' (f := fun p : X_k × X_k ↦
+        (Finset.univ : Finset XHat).sup' Finset.univ_nonempty fun u ↦ P_K p.1 u / P_K p.2 u)
+        (Finset.mem_univ (x₀, x₀)))
+  rw [uncertaintyAlpha_apply]
+  apply le_antisymm
+  · rw [hratio_eq]
+    obtain ⟨p, _, hp⟩ := Finset.exists_mem_eq_sup' (s := (Finset.univ : Finset (X_k × X_k)))
+      Finset.univ_nonempty
+      (fun q ↦ (Finset.univ : Finset XHat).sup' Finset.univ_nonempty fun u ↦ P_K q.1 u / P_K q.2 u)
+    rw [hp]
+    have hpos_p : 0 < (Finset.univ : Finset XHat).sup' Finset.univ_nonempty
+        fun u ↦ P_K p.1 u / P_K p.2 u := by
+      have hge1 := hsup_ge
+      rw [hratio_eq, hp] at hge1
+      linarith
+    rw [← sparseAlphaParam_apply]
+    exact Finset.le_sup' (f := fun q : X_k × X_k ↦ sparseAlphaParam (P_K q.1) (P_K q.2))
+      (Finset.mem_univ p)
+  · refine Finset.sup'_le Finset.univ_nonempty _ fun ⟨x, x'⟩ _ ↦ ?_
+    rw [sparseAlphaParam_apply]
+    have hpair_le :
+        (Finset.univ : Finset XHat).sup' Finset.univ_nonempty (fun u ↦ P_K x u / P_K x' u) ≤
+          uncertaintyAlphaRatio P_K (fun _ _ ↦ 0) := by
+      rw [hratio_eq]
+      exact Finset.le_sup' (f := fun q : X_k × X_k ↦
+        (Finset.univ : Finset XHat).sup' Finset.univ_nonempty fun u ↦ P_K q.1 u / P_K q.2 u)
+        (Finset.mem_univ (x, x'))
+    have hpair_nonneg :
+        0 ≤ (Finset.univ : Finset XHat).sup' Finset.univ_nonempty fun u ↦ P_K x u / P_K x' u := by
+      obtain ⟨u₀⟩ := ‹Nonempty XHat›
+      exact le_trans (div_nonneg ((hP_K x).nonneg u₀) ((hP_K x').nonneg u₀))
+        (Finset.le_sup' (f := fun u : XHat ↦ P_K x u / P_K x' u) (Finset.mem_univ u₀))
+    rcases hpair_nonneg.eq_or_lt with h0 | hpos
+    · rw [← h0, Real.log_zero]
+      exact Real.log_nonneg hsup_ge
+    · exact Real.log_le_log hpos hpair_le
 
 /-- Exact zero-uncertainty recovery of $\hat{\delta}_{\mathrm{raw}}$: when $\Delta \equiv 0$,
 `uncertaintyDeltaRaw P_K 0` equals the maximum of `sparseDeltaParam (P_K x) (P_K x')` over all

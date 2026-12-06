@@ -268,4 +268,6 @@ theorem witness_repaired_lemma5_nontrivial :
     (by rw [hp_val]; norm_num)
     (by decide) (by decide) hws
 
+attribute [nolint defsWithUnderscore] diamondDigraph
+
 end Papers.arxiv_2604_27966

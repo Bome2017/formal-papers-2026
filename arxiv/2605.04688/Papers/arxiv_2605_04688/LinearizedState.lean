@@ -43,7 +43,7 @@ $s \in [0, 1]$, and joint continuity $(\delta X, \delta a) \in C([0, T] \times [
 ## Source correspondence
 
 * `arXiv:2605.04688`, `main.tex`:
-  - Section 3.2 (Proposition `\label{prop:adjoint}` Step 1, lines 570--583).
+  - Section 3.2 (Proposition 3.8 (`prop:adjoint`) Step 1, lines 570--583).
 
 ## Formalization Notes
 
@@ -261,6 +261,7 @@ theorem isCaratheodoryLipschitzOn_linStatePos {Ω W : Set (EuclideanSpace ℝ (F
 /-- Linearized interface position $\delta X(t, s)$ solving
 $\partial_t \delta X = J\nabla_x^2 \psi(t, X)\,\delta X + \sum_{k=1}^N \delta u_k(t) J\nabla h_k(X)$
 with $\delta X(0, s) = 0$ (`eq:linearized_X`, `eq:linearized_ic`). -/
+@[nolint defsWithUnderscore]
 noncomputable def linStatePos {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ} {T : ℝ}
     {h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h) (hT : 0 ≤ T)
@@ -400,6 +401,7 @@ theorem isCaratheodoryLipschitzOn_linStateTan {Ω W : Set (EuclideanSpace ℝ (F
 $\partial_t \delta a = J\nabla_x^2 \psi(t, X)\,\delta a + J\nabla_x^3 \psi(t, X)[\delta X, a] +
 \sum_{k=1}^N \delta u_k(t) J\nabla_x^2 h_k(X)\,a$ with $\delta a(0, s) = 0$ (`eq:linearized_a`,
 `eq:linearized_ic`). -/
+@[nolint defsWithUnderscore]
 noncomputable def linStateTan {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ} {T : ℝ}
     {h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h) (hT : 0 ≤ T)
@@ -726,6 +728,7 @@ theorem linStateTan_zero_control {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : 
 
 /-- Uniform $u$-dependent operator factor for `linStatePos`:
 $L_{\delta X}(u) = \sqrt{N}\,B^{(1)}\,\sqrt{T}\,M_q(u)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def linStatePosBoundU (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ} {T : ℝ}
     (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ) (u : ControlSpace N T) : ℝ :=
   Real.sqrt N * basisConst Ω h 1 * Real.sqrt T * adjointQBoundU Ω h u
@@ -738,6 +741,7 @@ lemma linStatePosBoundU_def (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ} {T
   rw [linStatePosBoundU]
 
 /-- Uniform $u$-dependent operator factor for `linStateTan`. -/
+@[nolint defsWithUnderscore]
 noncomputable def linStateTanBoundU (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ} {T : ℝ}
     (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ) (γ₀ : ℝ → EuclideanSpace ℝ (Fin 2))
     (u : ControlSpace N T) : ℝ :=

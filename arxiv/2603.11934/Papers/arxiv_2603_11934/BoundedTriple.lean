@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2603_11934.BoundedWraparound
 
 /-!
-# Consecutive Necklace Triple $(\delta_1, \delta_2, \delta_3)$ and Lemmas 7–8
+# Consecutive Necklace Triple $(\delta_1, \delta_2, \delta_3)$ and Lemmas 4.1–4.2
 
 Formalizes the cyclic consecutive necklace triple $(\delta_1, \delta_2, \delta_3)$ in
-$\mathbf{N}_k(n, w^\uparrow)$ and Lemmas 7–8 together with
-the substring corollary from Section 4 (`\label{sec:bounded}`, lines 401–448) of Gabric, Imam,
+$\mathbf{N}_k(n, w^\uparrow)$ and Lemmas 4.1–4.2 together with
+the substring corollary from Section 4 (lines 401–448) of Gabric, Imam,
 Janik-Jones, and Sawada (`arXiv:2603.11934v1`) under standard Lean axioms.
 
 ## Main declarations
@@ -41,7 +41,7 @@ Janik-Jones, and Sawada (`arXiv:2603.11934v1`) under standard Lean axioms.
   $\mathbf{N}_k(n, w^\uparrow)$ at most $\beta_1$. When $n < w < kn$ and
   $\mathbf{s} = \alpha_1$, $\beta_1 < \alpha_1$ and no necklace in
   $\mathbf{N}_k(n, w^\uparrow)$ is $\le \beta_1$; defining $\delta_1$ cyclically as the
-  predecessor of $\delta_2$ resolves this boundary case and preserves Lemmas 7–8. See
+  predecessor of $\delta_2$ resolves this boundary case and preserves Lemmas 4.1–4.2. See
   `Papers/arxiv_2603_11934/README.md` (`## Formalization Notes`).
 -/
 

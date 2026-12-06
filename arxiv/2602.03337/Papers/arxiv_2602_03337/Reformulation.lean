@@ -27,8 +27,7 @@ minimizer* (`arXiv:2602.03337v1`):
 1. **Forbidden configurations (`vigemer.tex` lines 89–91)**: vanishing of $A_i(\alpha)$
    ($\alpha \ge i$) and $P_i(\beta)$ ($\beta \ge m + j - 1$) whenever $\mathbf{R}_{i,j}^< = 1$
    ($2 \le j \le i \le m$).
-2. **Tight truncation bounds $i_{\max}, \beta_{\max}$ (`\eqref{eq:i_beta_max}`) and Proposition
-   `\label{prop:reformulation}`**:
+2. **Tight truncation bounds $i_{\max}, \beta_{\max}$ (Equation (2)) and Proposition 1**:
    $$\pi_k^\gamma(w) = \sum_{\beta=0}^{\beta_{\max}} A(k - m - \beta) \cdot P_m(\beta + m)$$
    with $A(\alpha) = \sum_{i=0}^{i_{\max}} A_i(\alpha)$.
 
@@ -39,19 +38,18 @@ minimizer* (`arXiv:2602.03337v1`):
   lemma.
 - `Papers.arxiv_2602_03337.iMax`, `Papers.arxiv_2602_03337.betaMax`,
   `Papers.arxiv_2602_03337.antemerCount_eq_sum_iMax`,
-  `Papers.arxiv_2602_03337.piCount_eq_sum_betaMax`: tight upper bounds and Proposition
-  `\label{prop:reformulation}`.
+  `Papers.arxiv_2602_03337.piCount_eq_sum_betaMax`: tight upper bounds and Proposition 1.
 
 ## Source correspondence
 
 - `vigemer.tex` (Section 2.3, lines 87–108):
   - Forbidden configurations lemma (lines 89–91):
     `antemerCountPrefix_eq_zero_of_autocorrLt`, `postmerCountPrefix_eq_zero_of_autocorrLt`.
-  - Equations `\eqref{eq:i_beta_max}` and Proposition `\label{prop:reformulation}`:
+  - Equation (2) and Proposition 1:
     `iMax`, `betaMax`, `antemerCount_eq_sum_iMax`, `piCount_eq_sum_betaMax`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_03337
 
@@ -120,7 +118,7 @@ theorem postmerCountPrefix_eq_zero_of_autocorrLt [Fintype α]
 
 end ForbiddenConfigurations
 
-/-! ### 2. Tight Truncation Bounds $i_{\max}, \beta_{\max}$ and Proposition `prop:reformulation` -/
+/-! ### 2. Tight Truncation Bounds $i_{\max}, \beta_{\max}$ and Proposition 1 -/
 
 section TightReformulation
 
@@ -128,7 +126,7 @@ variable {α : Type*} {m : ℕ} [Add α] [LinearOrder α]
 
 /-- Maximum index $i_{\max} = \min(\{m\} \cup \{2 \le i \le m - 1 : \exists 2 \le j \le i :
 \mathbf{R}_{i,j}^< = 1\}) - 1$ for which $A_i(\alpha)$ can be nonzero. -/
-def iMax (w γ : List.Vector α m) : ℕ :=
+@[expose] def iMax (w γ : List.Vector α m) : ℕ :=
   (insert m ((Finset.range m).filter fun i ↦
     2 ≤ i ∧ ((Finset.Icc 2 i).filter fun j ↦ autocorrLt w γ i j = 1).Nonempty)).min'
     (Finset.insert_nonempty _ _) - 1
@@ -143,7 +141,7 @@ theorem iMax_def (w γ : List.Vector α m) :
 
 /-- Maximum postmer extension $\beta_{\max} = \min(\{k - m + 2\} \cup \{2 \le j \le m :
 \mathbf{R}_{m,j}^< = 1\}) - 2$ for which $P_m(\beta + m)$ can be nonzero. -/
-def betaMax (w γ : List.Vector α m) (k : ℕ) : ℕ :=
+@[expose] def betaMax (w γ : List.Vector α m) (k : ℕ) : ℕ :=
   (insert (k - m + 2) ((Finset.Icc 2 m).filter fun j ↦ autocorrLt w γ m j = 1)).min'
     (Finset.insert_nonempty _ _) - 2
 

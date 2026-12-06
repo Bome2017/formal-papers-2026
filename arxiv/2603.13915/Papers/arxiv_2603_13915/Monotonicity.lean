@@ -17,7 +17,7 @@ public import Papers.arxiv_2603_13915.Defs
 
 Combinatorial monotonicity proofs for $p_{od}(n)$, $a^o_{od}(n)$, $a^e_{od}(n)$, and
 $\sigma_{od}\mathrm{moex}(n)$ via `incL`, plus small-value counterexamples establishing the
-sharp strictness thresholds for Theorems `\label{increasing2}` and `\label{increasing}`
+sharp strictness thresholds for Theorem 1.2 and Theorem 1.6
 of `arXiv:2603.13915v1`.
 -/
 
@@ -257,7 +257,7 @@ theorem aOddOd_le_succ {n : ℕ} (hn : 1 ≤ n) : aOddOd n ≤ aOddOd (n + 1) :=
   exact Finset.card_le_card_of_injOn _ (oddStep_maps hn) (oddStep_inj hn)
 
 /-- Strict monotonicity of $a^o_{od}(n)$: $a^o_{od}(n) < a^o_{od}(n + 1)$ for all $n \ge 6$
-(sharp threshold for `\label{aood}`). -/
+(sharp threshold for Eq. (1.4)). -/
 theorem aOddOd_lt_succ {n : ℕ} (hn : 6 ≤ n) : aOddOd n < aOddOd (n + 1) := by
   have hn1 : 1 ≤ n := by omega
   have hchk : ∀ (w : (n + 1).Partition), w ∈ oddDistinct (n + 1) → Odd w.mex →
@@ -474,7 +474,7 @@ theorem aEvenOd_le_succ {n : ℕ} (hn : 7 ≤ n) : aEvenOd n ≤ aEvenOd (n + 1)
   exact Finset.card_le_card_of_injOn _ (evenPair_maps hn) (evenPair_inj hn)
 
 /-- Strict monotonicity of $a^e_{od}(n)$: $a^e_{od}(n) < a^e_{od}(n + 1)$ for all $n \ge 11$
-(sharp threshold for `\label{aeod}`). -/
+(sharp threshold for Eq. (1.5)). -/
 theorem aEvenOd_lt_succ {n : ℕ} (hn : 11 ≤ n) : aEvenOd n < aEvenOd (n + 1) := by
   have hn7 : 7 ≤ n := by omega
   have hn1 : 1 ≤ n := by omega
@@ -617,27 +617,27 @@ private lemma aEvenOd_eq_of {n c : ℕ}
     aEvenOd n = c := by
   rw [aEvenOd_def]; exact card_od_eval (· % 2 == 0) (fun _ ↦ by simp [Nat.even_iff]) hc
 
-/-- Counterexample showing strict inequality in `\label{aood}` fails at $n = 3$:
+/-- Counterexample showing strict inequality in Eq. (1.4) fails at $n = 3$:
 $a^o_{od}(3) = a^o_{od}(4) = 2$. -/
 theorem aOddOd_three_eq_four : aOddOd 3 = aOddOd 4 :=
   (aOddOd_eq_of (c := 2) (by decide)).trans (aOddOd_eq_of (c := 2) (by decide)).symm
 
-/-- Counterexample showing strict inequality in `\label{aood}` fails at $n = 5$:
+/-- Counterexample showing strict inequality in Eq. (1.4) fails at $n = 5$:
 $a^o_{od}(5) = a^o_{od}(6) = 3$. -/
 theorem aOddOd_five_eq_six : aOddOd 5 = aOddOd 6 :=
   (aOddOd_eq_of (c := 3) (by decide)).trans (aOddOd_eq_of (c := 3) (by decide)).symm
 
-/-- Counterexample showing strict inequality in `\label{aeod}` fails at $n = 8$:
+/-- Counterexample showing strict inequality in Eq. (1.5) fails at $n = 8$:
 $a^e_{od}(8) = a^e_{od}(9) = 3$. -/
 theorem aEvenOd_eight_eq_nine : aEvenOd 8 = aEvenOd 9 :=
   (aEvenOd_eq_of (c := 3) (by decide)).trans (aEvenOd_eq_of (c := 3) (by decide)).symm
 
-/-- Counterexample showing strict inequality in `\label{aeod}` fails at $n = 10$:
+/-- Counterexample showing strict inequality in Eq. (1.5) fails at $n = 10$:
 $a^e_{od}(10) = a^e_{od}(11) = 4$. -/
 theorem aEvenOd_ten_eq_eleven : aEvenOd 10 = aEvenOd 11 :=
   (aEvenOd_eq_of (c := 4) (by decide)).trans (aEvenOd_eq_of (c := 4) (by decide)).symm
 
-/-! ### 5. Strict Monotonicity of `sigmaOdMoex` (Theorem `\label{increasing}`) -/
+/-! ### 5. Strict Monotonicity of `sigmaOdMoex` (Theorem 1.6) -/
 
 private def fullMoex {n : ℕ} (p : n.Partition) : Prop :=
   Odd (largestPart p) ∧ ∀ j, 2 * j + 1 ≤ largestPart p → 2 * j + 1 ∈ p.parts
@@ -751,7 +751,7 @@ private lemma mShift_inj {n : ℕ} (hn : 4 ≤ n) {p q : n.Partition} (hp : p �
 
 /-- Strict monotonicity of $\sigma_{od}\mathrm{moex}(n)$:
 $\sigma_{od}\mathrm{moex}(n) < \sigma_{od}\mathrm{moex}(n + 1)$ for all $n \ge 4$
-(Theorem `\label{increasing}`). -/
+(Theorem 1.6). -/
 theorem sigmaOdMoex_lt_succ {n : ℕ} (hn : 4 ≤ n) : sigmaOdMoex n < sigmaOdMoex (n + 1) := by
   classical
   have hn1 : 1 ≤ n := by omega

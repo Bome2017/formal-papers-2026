@@ -90,18 +90,18 @@ Specifically, building on `Papers.arxiv_2604_09252.Defs`, we establish:
 
 ## Source correspondence
 
-- `\label{eq:controller_general}`, `\label{eq:closed_loop_metric}`:
+- Section 4.1, Eqs. (7)–(8):
   `Papers.arxiv_2604_09252.EqConstrainedProblem.hasDerivAt_integralState`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.forall_openLoopPrimalRHS_eq_iff_pidMetric_eq`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.isOpenLoopTrajectory_iff_isPIDSPFTrajectory`,
   `EqConstrainedProblem.isOpenLoopTrajectory_pidController_iff_isPIDSPFTrajectory`.
-- `\label{thm:unified_pid_framework}`:
+- Section 4.1, Theorem 4.1:
   `Papers.arxiv_2604_09252.EqConstrainedProblem.unified_pid_framework`.
-  - `\label{thm_unified:item1}`:
+  - Theorem 4.1(i):
     `Papers.arxiv_2604_09252.EqConstrainedProblem.isPIDCMOEquilibrium_iff_isPIDSPFEquilibrium`,
     `Papers.arxiv_2604_09252.EqConstrainedProblem.isPIDSPFEquilibrium_iff_isStationaryPoint`,
     `Papers.arxiv_2604_09252.EqConstrainedProblem.isPIDCMOEquilibrium_iff_isStationaryPoint`.
-  - `\label{thm_unified:item2}`, `\label{eq:diffeo}`:
+  - Theorem 4.1(ii), Eq. (9):
     `Papers.arxiv_2604_09252.pidCoordTransform`, `Papers.arxiv_2604_09252.pidCoordEquiv`,
     `Papers.arxiv_2604_09252.bijective_fderiv_pidCoordTransform`,
     `Papers.arxiv_2604_09252.pidCoordDiffeomorph`,
@@ -111,11 +111,11 @@ Specifically, building on `Papers.arxiv_2604_09252.Defs`, we establish:
     `Papers.arxiv_2604_09252.c2NonSmoothProblem`,
     `Papers.arxiv_2604_09252.c2NonSmoothProblem_counterexample`,
     `EqConstrainedProblem.isPIDCMOTrajectory_zero_kd_iff_isPIDSPFTrajectory`.
-  - `\label{thm_unified:item3}`, `\label{eq:riemannian_saddle_explicit}`:
+  - Theorem 4.1(iii), Eq. (10):
     `Papers.arxiv_2604_09252.EqConstrainedProblem.isPIDSPFTrajectory_iff_riemannianSaddle`,
     `Papers.arxiv_2604_09252.EqConstrainedProblem.isPIDSPFTrajectory_iff_riemannianSaddle_of_pos`,
     `Papers.arxiv_2604_09252.contDiff_one_pidMetric`.
-- `\label{tab:pid_special_cases}`:
+- Section 4.1, Table 1:
   `Papers.arxiv_2604_09252.EqConstrainedProblem.riemannianSaddleVectorField_arrowHurwiczUzawa`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.riemannianSaddleVectorField_augLagrangian`,
   `Papers.arxiv_2604_09252.nullSpaceProjector`,

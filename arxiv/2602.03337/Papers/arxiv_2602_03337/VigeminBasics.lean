@@ -24,8 +24,8 @@ Camille Marchet, and Mikaël Salson, *Vigemers: on the number of $k$-mers sharin
 minimizer* (`arXiv:2602.03337v1`):
 
 1. **Vigemers, vigemins, and the bucket counting function $\pi_k^\gamma(w)$**: the vigemer set
-   `vigemers` ($V_\gamma(x)$), leftmost XOR-minimizer `vigemin` ($\vmin_\gamma(x)$, Definition
-   `\label{def:vigemin}`), characterization `vigemin_eq_iff`, specialization to the leftmost
+   `vigemers` ($V_\gamma(x)$), leftmost XOR-minimizer `vigemin` ($\vmin_\gamma(x)$, Definition 1),
+   characterization `vigemin_eq_iff`, specialization to the leftmost
    lexicographical minimizer at $\gamma = 0$ (`vigemin_zero_eq_iff`), the family of $|\Sigma|^m$
    distinct strict total orders `keyXorLt` on $\Sigma^m$, and the counting function `piCount`
    ($\pi_k^\gamma(w)$).
@@ -33,32 +33,31 @@ minimizer* (`arXiv:2602.03337v1`):
    comparison entries `autocorr` ($\mathbf{R}_{i,j} \in \{<, =, >\}$), indicator predicates and
    `0`/`1` counts (`autocorrLt`, `autocorrEq`, `autocorrGt`), diagonal equality
    $\mathbf{R}_{i,1}^= = 1$, row-monotonicity of `<`, prefix equality under
-   $\mathbf{R}_{i,j}^= = 1$, and specialized alphabets `specAlphabet` ($\Sigma_i$, Definition
-   `\label{def:sigma_i}`).
+   $\mathbf{R}_{i,j}^= = 1$, and specialized alphabets `specAlphabet` ($\Sigma_i$, Definition 3).
 
 ## Main declarations
 
-- `Papers.«arxiv-2602.03337».vigemers`, `Papers.«arxiv-2602.03337».vigemin`,
-  `Papers.«arxiv-2602.03337».vigemin_eq_iff`, `Papers.«arxiv-2602.03337».keyXorLt`,
-  `Papers.«arxiv-2602.03337».keyXorLt_injective`, `Papers.«arxiv-2602.03337».piCount`:
+- `Papers.arxiv_2602_03337.vigemers`, `Papers.arxiv_2602_03337.vigemin`,
+  `Papers.arxiv_2602_03337.vigemin_eq_iff`, `Papers.arxiv_2602_03337.keyXorLt`,
+  `Papers.arxiv_2602_03337.keyXorLt_injective`, `Papers.arxiv_2602_03337.piCount`:
   vigemers, leftmost vigemin, induced key orders on $\Sigma^m$, and the counting function
   $\pi_k^\gamma(w)$.
-- `Papers.«arxiv-2602.03337».autocorr`, `Papers.«arxiv-2602.03337».autocorrLt`,
-  `Papers.«arxiv-2602.03337».autocorrEq`, `Papers.«arxiv-2602.03337».autocorrGt`,
-  `Papers.«arxiv-2602.03337».specAlphabet`: autocorrelation matrix $\mathbf{R}$ and specialized
+- `Papers.arxiv_2602_03337.autocorr`, `Papers.arxiv_2602_03337.autocorrLt`,
+  `Papers.arxiv_2602_03337.autocorrEq`, `Papers.arxiv_2602_03337.autocorrGt`,
+  `Papers.arxiv_2602_03337.specAlphabet`: autocorrelation matrix $\mathbf{R}$ and specialized
   alphabets $\Sigma_i$.
 
 ## Source correspondence
 
 - `vigemer.tex` (Sections 2.1–2.2, lines 32–67):
-  - `\label{def:vigemin}`: `vigemers`, `vigemin`, `vigemin_eq_iff`.
+  - Definition 1: `vigemers`, `vigemin`, `vigemin_eq_iff`.
   - Equation for $\pi_k^\gamma(w)$: `piCount`.
   - Autocorrelation matrix $\mathbf{R}$: `autocorr`, `autocorrLt`, `autocorrEq`, `autocorrGt`.
-  - `\label{def:sigma_i}`: `specAlphabet`.
+  - Definition 3: `specAlphabet`.
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_03337
 
@@ -74,7 +73,7 @@ variable [Add α] [LinearOrder α]
 
 /-- The set $V_\gamma(x) = \{w \oplus \gamma : (w \in \Sigma^m) \wedge (w \subseteq x)\}$ of
 vigemers of a word `x` with respect to key `γ`. -/
-def vigemers (γ : List.Vector α m) (x : List α) : Finset (List α) :=
+@[expose] def vigemers (γ : List.Vector α m) (x : List α) : Finset (List α) :=
   if _h : m ≤ x.length then
     (Finset.range (x.length - m + 1)).image fun j ↦ wordXor (factorAt x j m) γ.toList
   else
@@ -100,7 +99,7 @@ theorem mem_vigemers_iff (γ : List.Vector α m) (x : List α) (hx : m ≤ x.len
 
 /-- The leftmost vigemin $\vmin_\gamma(x)$ of `x` (when `m ≤ x.length`), i.e., the leftmost
 contiguous `m`-mer `w` of `x` minimizing `wordXor w γ.toList` in lexicographical order. -/
-def vigemin (γ : List.Vector α m) (x : List α) (hx : m ≤ x.length) : List.Vector α m :=
+@[expose] def vigemin (γ : List.Vector α m) (x : List α) (hx : m ≤ x.length) : List.Vector α m :=
   let j₀ :=
     ((List.range (x.length - m + 1)).argmin
       fun j ↦ wordXor (factorAt x j m) γ.toList).get
@@ -207,7 +206,7 @@ theorem vigemin_eq_iff (γ : List.Vector α m) (x : List α) (hx : m ≤ x.lengt
 
 /-- Strict key-XOR order on `m`-mers induced by a key `γ : List.Vector α m`:
 `w₁ < w₂` iff `wordXor w₁.toList γ.toList < wordXor w₂.toList γ.toList`. -/
-def keyXorLt (γ : List.Vector α m) (w₁ w₂ : List.Vector α m) : Prop :=
+@[expose] def keyXorLt (γ : List.Vector α m) (w₁ w₂ : List.Vector α m) : Prop :=
   wordXor w₁.toList γ.toList < wordXor w₂.toList γ.toList
 
 /-- Definitional unfolding of `keyXorLt`. -/
@@ -217,7 +216,7 @@ theorem keyXorLt_def (γ w₁ w₂ : List.Vector α m) :
 
 /-- Predicate asserting that a word `x` has length at least `m` and admits `w` as its vigemin
 under key `γ`. -/
-def hasVigemin (γ : List.Vector α m) (x : List α) (w : List.Vector α m) : Prop :=
+@[expose] def hasVigemin (γ : List.Vector α m) (x : List α) (w : List.Vector α m) : Prop :=
   ∃ hx : m ≤ x.length, vigemin γ x hx = w
 
 /-- Definitional unfolding of `hasVigemin`. -/
@@ -239,7 +238,7 @@ instance instDecidableHasVigemin (γ : List.Vector α m) (x : List α) (w : List
 
 /-- The vigemin counting function $\pi_k^\gamma(w) = |\{x \in \Sigma^k : \vmin_\gamma(x) = w\}|$,
 counting how many `k`-mers over `α` admit `w` as their vigemin with respect to key `γ`. -/
-def piCount [Fintype α] (k : ℕ) (γ w : List.Vector α m) : ℕ :=
+@[expose] def piCount [Fintype α] (k : ℕ) (γ w : List.Vector α m) : ℕ :=
   (Finset.univ.filter fun x : List.Vector α k ↦ hasVigemin γ x.toList w).card
 
 /-- Definitional unfolding of `piCount`. -/
@@ -412,7 +411,7 @@ variable [Add α] [LinearOrder α]
 `w = a₁⋯aₘ` XORed by `γ = c₁⋯cₘ` (1-indexed `1 ≤ j ≤ i ≤ m`), comparing
 `(aⱼ⋯aᵢ) ⊕ (c₁⋯c_{i-j+1})` against `(a₁⋯a_{i-j+1}) ⊕ (c₁⋯c_{i-j+1})` in lexicographical
 order. -/
-def autocorr (w γ : List.Vector α m) (i j : ℕ) : Ordering :=
+@[expose] def autocorr (w γ : List.Vector α m) (i j : ℕ) : Ordering :=
   let len := i + 1 - j
   let lhs := wordXor ((w.toList.drop (j - 1)).take len) (γ.toList.take len)
   let rhs := wordXor (w.toList.take len) (γ.toList.take len)
@@ -428,15 +427,15 @@ theorem autocorr_def (w γ : List.Vector α m) (i j : ℕ) :
   rfl
 
 /-- Binary indicator (`0` or `1`) $\mathbf{R}_{i,j}^< = [\mathbf{R}_{i,j} = <]$. -/
-def autocorrLt (w γ : List.Vector α m) (i j : ℕ) : ℕ :=
+@[expose] def autocorrLt (w γ : List.Vector α m) (i j : ℕ) : ℕ :=
   if autocorr w γ i j = Ordering.lt then 1 else 0
 
 /-- Binary indicator (`0` or `1`) $\mathbf{R}_{i,j}^= = [\mathbf{R}_{i,j} = =]$. -/
-def autocorrEq (w γ : List.Vector α m) (i j : ℕ) : ℕ :=
+@[expose] def autocorrEq (w γ : List.Vector α m) (i j : ℕ) : ℕ :=
   if autocorr w γ i j = Ordering.eq then 1 else 0
 
 /-- Binary indicator (`0` or `1`) $\mathbf{R}_{i,j}^> = [\mathbf{R}_{i,j} = >]$. -/
-def autocorrGt (w γ : List.Vector α m) (i j : ℕ) : ℕ :=
+@[expose] def autocorrGt (w γ : List.Vector α m) (i j : ℕ) : ℕ :=
   if autocorr w γ i j = Ordering.gt then 1 else 0
 
 theorem autocorrLt_def (w γ : List.Vector α m) (i j : ℕ) :
@@ -554,7 +553,7 @@ variable [AddCommGroup α] [LinearOrder α]
 /-- The `i`-th specialized alphabet
 $\Sigma_i = \{a \in \Sigma : (a \oplus c_i) > (a_i \oplus c_i)\}$ for `1 ≤ i ≤ m`, and
 $\Sigma_{m+1} = \Sigma$ (with $\Sigma_0 = \Sigma$ as boundary default). -/
-def specAlphabet [Fintype α] (w γ : List.Vector α m) (i : ℕ) : Finset α :=
+@[expose] def specAlphabet [Fintype α] (w γ : List.Vector α m) (i : ℕ) : Finset α :=
   if hi : 1 ≤ i ∧ i ≤ m then
     Finset.univ.filter fun a : α ↦
       w.toList[i - 1]'(by simp; omega) + γ.toList[i - 1]'(by simp; omega) <

@@ -27,6 +27,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Smooth Non-Convex Gradient Descent Analysis for EnCAgg
@@ -650,5 +651,8 @@ theorem smooth_nonconvex_nonvacuity_witness :
   exact ⟨hsmooth, hnonneg, hnotconv, hinit, hbg, hbv⟩
 
 end Witness
+
+attribute [nolint defsWithUnderscore] IsLSmooth gradientDescent globalLoss
+  BoundedClientVariance BoundedClientGradient witnessNonconvexObj
 
 end Papers.arxiv_2605_22506

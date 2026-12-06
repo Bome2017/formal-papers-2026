@@ -41,7 +41,7 @@ This module formalizes Section 2.5 ("Supporting Geometric Results") of Sungbae C
   `Papers.arxiv_2603_27432.exists_inducedManifold_rankSet`:
   for $r \le m$ and $r \le d$, $\mathcal{R}_r$ is a smooth ($C^\omega$) embedded submanifold of
   $\mathbb{R}^{m \times d}$ of dimension $r(m + d - r)$ and codimension $(m - r)(d - r)$, via the
-  local Schur complement submersion (`\label{thm:rank_manifold}`, following Guillemin & Pollack,
+  local Schur complement submersion (Theorem 2, following Guillemin & Pollack,
   Ch. 1, §4, Ex. 13).
 - `Papers.arxiv_2603_27432.constrainedWeightSet`,
   `Papers.arxiv_2603_27432.mem_constrainedWeightSet_iff`:
@@ -82,7 +82,6 @@ def constrainedWeightSet (m : ℕ) {d : ℕ} (ℳ : Set (Fin d → ℝ)) (r : �
   {W | W.rank = r ∧ ∀ x ∈ ℳ, W.mulVec x = 0}
 
 /-- Membership characterization for `constrainedWeightSet`. -/
-@[simp]
 theorem mem_constrainedWeightSet_iff {m d r : ℕ} {ℳ : Set (Fin d → ℝ)}
     {W : Matrix (Fin m) (Fin d) ℝ} :
     W ∈ constrainedWeightSet m ℳ r ↔ W.rank = r ∧ ∀ x ∈ ℳ, W.mulVec x = 0 :=

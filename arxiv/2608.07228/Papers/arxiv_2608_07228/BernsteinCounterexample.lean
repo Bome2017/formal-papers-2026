@@ -18,11 +18,11 @@ import Mathlib.Tactic
 /-!
 # Counterexample: Failure of `O(h²)` Equilibrium Expansion Under Finite First Moment
 
-This module formalizes a counterexample showing that Appendix C (`\label{app:remainders}`,
-`\label{thm:rate}`) of Idil Gözel, *"Learning Suffers More Than the Policy Class Under Partial
-Observability: A Closed-Form Analysis"* (`arXiv:2608.07228v1`), fails to yield an `O(h²)`
-equilibrium remainder under finite total mass and finite first spectral moment alone when the second
-spectral moment diverges (`∫ γ² dμ = ∞`), under standard Lean axioms.
+This module formalizes a counterexample showing that Appendix C (Theorem 2) of Idil Gözel,
+*"Learning Suffers More Than the Policy Class Under Partial Observability: A Closed-Form Analysis"*
+(`arXiv:2608.07228v1`), fails to yield an `O(h²)` equilibrium remainder under finite total mass
+and finite first spectral moment alone when the second spectral moment diverges (`∫ γ² dμ = ∞`),
+under standard Lean axioms.
 
 Specifically, for the completely monotone autocovariance `C(τ) = ∑_{n=0}^∞ 8^{-n} e^{-4^n τ}`
 represented by the finite Bernstein measure `μ = ∑_{n=0}^∞ 8^{-n} δ_{4^n}`, we have `C(0) = 8/7`,
@@ -41,7 +41,7 @@ moment `∫ γ² dμ = ∞`; along `h_k = 4^{-k} → 0⁺`, every root branch `�
 
 ## Source correspondence
 
-* `\label{thm:rate}`, `\label{app:remainders}` (`report.tex:1388–1460`):
+* `Theorem 2`, `Appendix C` (`report.tex:1388–1460`):
   `bernsteinEquilibrium_quadratic_expansion_counterexample_of_finiteFirstMoment`.
 -/
 

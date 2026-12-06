@@ -533,17 +533,17 @@ theorem qamSymbol_def {P : ℕ} (s : CgimGroupState P) :
 /-- Real part of `qamSymbol s` is `s.aI`. -/
 @[simp]
 theorem qamSymbol_re {P : ℕ} (s : CgimGroupState P) : (qamSymbol s).re = s.aI := by
-  simp [qamSymbol_def]
+  simp [qamSymbol_def s]
 
 /-- Imaginary part of `qamSymbol s` is `s.aQ`. -/
 @[simp]
 theorem qamSymbol_im {P : ℕ} (s : CgimGroupState P) : (qamSymbol s).im = s.aQ := by
-  simp [qamSymbol_def]
+  simp [qamSymbol_def s]
 
 /-- Squared modulus of `qamSymbol s` equals `s.aI ^ 2 + s.aQ ^ 2`. -/
 theorem normSq_qamSymbol {P : ℕ} (s : CgimGroupState P) :
     Complex.normSq (qamSymbol s) = s.aI ^ 2 + s.aQ ^ 2 := by
-  simp [Complex.normSq_apply, sq]
+  rw [qamSymbol_def s]; simp [Complex.normSq_apply, sq]
 
 /-! ### CGIM Transmit Signal Mapping and Energy Conservation -/
 
@@ -893,3 +893,17 @@ theorem spectralEfficiency_benchmarks :
   · rw [spectralEfficiencyCGIM_def, h3]; norm_num
 
 end Papers.arxiv_2608_24642
+
+attribute [nolint defsWithUnderscore]
+  Papers.arxiv_2608_24642.IsOrthonormalCodeBank Papers.arxiv_2608_24642.IsHadamardCodeBank
+  Papers.arxiv_2608_24642.sylvesterMatrix Papers.arxiv_2608_24642.hadamardCodeBank
+  Papers.arxiv_2608_24642.IsSymmetricZeroFreeAlphabet Papers.arxiv_2608_24642.unitEnergyPamLevels
+  Papers.arxiv_2608_24642.unitEnergyPamAlphabet Papers.arxiv_2608_24642.grayCodeBits
+  Papers.arxiv_2608_24642.CgimGroupState.pI Papers.arxiv_2608_24642.CgimGroupState.pQ
+  Papers.arxiv_2608_24642.CgimGroupState.aI Papers.arxiv_2608_24642.CgimGroupState.aQ
+  Papers.arxiv_2608_24642.qamSymbol Papers.arxiv_2608_24642.cgimGroupSignal
+  Papers.arxiv_2608_24642.cgimTransmitSignal Papers.arxiv_2608_24642.cgimReceivedBlock
+  Papers.arxiv_2608_24642.phaseCompensatedRow Papers.arxiv_2608_24642.bitsPerBlockCGIM
+  Papers.arxiv_2608_24642.bitsPerBlockCGIMNat Papers.arxiv_2608_24642.spectralEfficiencyCIM
+  Papers.arxiv_2608_24642.spectralEfficiencyGCIM Papers.arxiv_2608_24642.spectralEfficiencyQCIM
+  Papers.arxiv_2608_24642.spectralEfficiencyCGIM

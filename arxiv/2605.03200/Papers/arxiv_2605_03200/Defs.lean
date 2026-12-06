@@ -54,8 +54,8 @@ polynomial expansion of `U_N`, its `s`-th derivative, and the scaled expansion `
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2605.03200): Section 1 (`\label{eq1}` and
-  higher-order derivative formula), Section 2 (sequences and `\label{eq2}`), and Section 3.
+- `main.tex` (arXiv:2605.03200): Section 1 (Eq. (1) and
+  higher-order derivative formula), Section 2 (sequences and Eq. (2)), and Section 3.
 
 ## Formalization Notes
 
@@ -429,7 +429,7 @@ theorem convolvedPellRational_I (N : ℕ) :
     convolvedPellRational N Complex.I = (-Complex.I) ^ (N - 1) * innerRationalSum N Complex.I := by
   rw [convolvedPellRational_def, innerRationalSum_def]
 
-/-! ### Explicit expansion of `U_N`, its `s`-th derivative, and `\label{eq6}` -/
+/-! ### Explicit expansion of `U_N`, its `s`-th derivative, and Eq. (6) -/
 
 /-- Explicit binomial expansion of the Chebyshev polynomial of the second kind:
 `U_n(X) = ∑_{j = 0}^{⌊n/2⌋} (-1)^j C(n - j, j) (2X)^{n - 2j}` over any commutative ring `R`. -/

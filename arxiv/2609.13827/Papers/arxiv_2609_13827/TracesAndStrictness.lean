@@ -11,12 +11,15 @@ module
 -/
 
 public import Mathlib.Data.List.TFAE
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.Topology.MetricSpace.Polish
 public import Papers.arxiv_2609_13827.Basic
 public import Papers.arxiv_2609_13827.Gauges
-public import Papers.arxiv_2609_13827.HausdorffMetric
-public import Papers.arxiv_2609_13827.Preservation
 
+import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.SpecificLimits.Basic
+import Papers.arxiv_2609_13827.HausdorffMetric
+import Papers.arxiv_2609_13827.Preservation
 
 /-!
 # Extension Traces, Strictness Criterion, and Compactness Characterizations
@@ -26,10 +29,11 @@ This module formalizes Section 4 of `arXiv:2609.13827`:
 1. **Extension traces and Alexander one-point extensions**: defines extension traces on
    `Y = X \ {a}`, the sublevel trace `sublevelTrace s n = {y ∈ Y | s y < 2 ^ (-(n + 1))}` of a
    continuous gauge `s ∈ 𝒢_a(τ)`, and the Alexander one-point extension topology
-   `extensionTopology τY a U`. Proves that when `a` is nonisolated in `τ_s`, `sublevelTrace s` is
-   an extension trace generating `τ_s`, characterizes when an extension trace defines a localized
-   metrizable coarsening in `ℒ^m_a(τ)`, and establishes the isolated vs. nonisolated comparison
-   at `a`.
+   `extensionTopology τY a U`. Proves Alexander's metrization theorem (`[HJW, Theorem 3.3]`) for
+   an extension trace on `{a}ᶜ`, shows that when `a` is nonisolated in `τ_s`, `sublevelTrace s`
+   is an extension trace generating `τ_s`, characterizes when an extension trace defines a
+   localized metrizable coarsening in `ℒ^m_a(τ)`, and establishes the isolated vs. nonisolated
+   comparison at `a`.
 2. **Strictness criterion**: characterizes strict localized metrizable coarsenings `σ ⊂neq τ` via
    vanishing infimum of a representing gauge `s` outside a `τ`-open neighborhood of `a` (both as a
    guarded `ℝ`-infimum, as an `ℝ≥0∞`-infimum, and via metric balls `d₀(x, a) ≥ r`), and via
@@ -45,6 +49,9 @@ This module formalizes Section 4 of `arXiv:2609.13827`:
   `closure (U (n + 1)) ⊆ U n` and `⋂ n, U n = ∅`.
 * `Papers.arxiv_2609_13827.sublevelTrace`: sublevel trace `{y ∈ {a}ᶜ | s y < (1 / 2) ^ (n + 1)}`.
 * `Papers.arxiv_2609_13827.extensionTopology`: Alexander one-point extension topology on `X`.
+* `Papers.arxiv_2609_13827.extensionTopology_metrizableSpace_of_metrizableSpace`,
+  `Papers.arxiv_2609_13827.extensionTopology_metrizableSpace`: Alexander's metrization theorem
+  for extension traces on `{a}ᶜ`.
 * `Papers.arxiv_2609_13827.sublevelTrace_isExtensionTrace`,
   `Papers.arxiv_2609_13827.extensionTopology_sublevelTrace_eq`,
   `Papers.arxiv_2609_13827.isLocalizedMetrizableCoarsening_extensionTopology_iff`:
@@ -64,10 +71,13 @@ This module formalizes Section 4 of `arXiv:2609.13827`:
 
 ## Source correspondence
 
-* Equation `\label{eq:trace}` and Proposition 4.1:
+* Equation (4.1), `[HJW, Theorem 3.3]` (Alexander's metrization theorem), and
+  Proposition 4.1:
   `Papers.arxiv_2609_13827.IsExtensionTrace`,
   `Papers.arxiv_2609_13827.sublevelTrace`,
   `Papers.arxiv_2609_13827.extensionTopology`,
+  `Papers.arxiv_2609_13827.extensionTopology_metrizableSpace_of_metrizableSpace`,
+  `Papers.arxiv_2609_13827.extensionTopology_metrizableSpace`,
   `Papers.arxiv_2609_13827.sublevelTrace_isExtensionTrace`,
   `Papers.arxiv_2609_13827.extensionTopology_sublevelTrace_eq`,
   `Papers.arxiv_2609_13827.isLocalizedMetrizableCoarsening_extensionTopology_iff`.
@@ -96,7 +106,11 @@ This module formalizes Section 4 of `arXiv:2609.13827`:
 
 ## Formalization Notes
 
-None.
+- Alexander's metrization theorem (`[HJW, Theorem 3.3]`) for extension traces on `{a}ᶜ` is proved
+  directly (`extensionTopology_metrizableSpace_of_metrizableSpace`,
+  `extensionTopology_metrizableSpace`), so Proposition 4.1
+  (`isLocalizedMetrizableCoarsening_extensionTopology_iff`) holds unconditionally.
+- Natural-number indexing of sequences and extension traces is 0-based (`ℕ`) rather than 1-based.
 -/
 
 public section
@@ -109,7 +123,7 @@ open Filter Set Topology TopologicalSpace
 
 /-- An *extension trace* on a topological space `Y` is a sequence `(U n)` of nonempty open subsets
 satisfying `closure (U (n + 1)) ⊆ U n` for every `n : ℕ` and `⋂ n, U n = ∅`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsExtensionTrace {Y : Type*} [TopologicalSpace Y] (U : ℕ → Set Y) : Prop :=
   (∀ n, (U n).Nonempty) ∧ (∀ n, IsOpen (U n)) ∧
     (∀ n, closure (U (n + 1)) ⊆ U n) ∧ (⋂ n, U n = ∅)
@@ -121,7 +135,7 @@ lemma isExtensionTrace_def {Y : Type*} [TopologicalSpace Y] (U : ℕ → Set Y) 
         (∀ n, closure (U (n + 1)) ⊆ U n) ∧ (⋂ n, U n = ∅) :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isExtensionTrace_iff {Y : Type*} [TopologicalSpace Y] {U : ℕ → Set Y} :
     IsExtensionTrace U ↔
       (∀ n, (U n).Nonempty) ∧ (∀ n, IsOpen (U n)) ∧
@@ -150,7 +164,7 @@ theorem IsExtensionTrace.antitone {Y : Type*} [TopologicalSpace Y] {U : ℕ → 
 
 /-- The sublevel trace `U_n(s) = {y ∈ X \ {a} | s y < (1 / 2) ^ (n + 1)}` associated to a
 continuous gauge `s` at `a`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def sublevelTrace {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s : ContinuousGauge τ a) (n : ℕ) : Set ({a}ᶜ : Set X) :=
   {y : ({a}ᶜ : Set X) | s y < (1 / 2 : ℝ) ^ (n + 1)}
@@ -164,13 +178,13 @@ lemma sublevelTrace_def {X : Type*} {τ : TopologicalSpace X} {a : X}
 @[simp, grind =]
 theorem mem_sublevelTrace {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s : ContinuousGauge τ a) (n : ℕ) (y : ({a}ᶜ : Set X)) :
-    y ∈ sublevelTrace s n ↔ s y < (1 / 2 : ℝ) ^ (n + 1) :=
-  Iff.rfl
+    y ∈ sublevelTrace s n ↔ s y < (1 / 2 : ℝ) ^ (n + 1) := by
+  exact (Iff.rfl : s y < (1 / 2 : ℝ) ^ (n + 1) ↔ s y < (1 / 2 : ℝ) ^ (n + 1))
 
 theorem sublevelTrace_antitone {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s : ContinuousGauge τ a) : Antitone (sublevelTrace s) := by
   refine antitone_nat_of_succ_le fun n y hy ↦ ?_
-  rw [mem_sublevelTrace] at hy ⊢
+  rw [mem_sublevelTrace s] at hy ⊢
   have hpow : (1 / 2 : ℝ) ^ (n + 2) < (1 / 2 : ℝ) ^ (n + 1) :=
     pow_lt_pow_right_of_lt_one₀ (by norm_num) (by norm_num) (Nat.lt_succ_self (n + 1))
   linarith
@@ -179,7 +193,7 @@ theorem sublevelTrace_antitone {X : Type*} {τ : TopologicalSpace X} {a : X}
 sequence `U : ℕ → Set ({a}ᶜ : Set X)`, where neighborhoods of `a` are generated by
 `insert a ((↑) '' (⋂ k ≤ n, U k))` (which simplifies to `insert a ((↑) '' U n)` when `U` is
 antitone). -/
-@[expose, instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def extensionTopology {X : Type*} (a : X) (τY : TopologicalSpace ({a}ᶜ : Set X))
     (U : ℕ → Set ({a}ᶜ : Set X)) : TopologicalSpace X where
   IsOpen W := IsOpen[τY] (((↑) : ({a}ᶜ : Set X) → X) ⁻¹' W) ∧
@@ -426,16 +440,361 @@ theorem extensionTopology_sublevelTrace_eq {X : Type*} {τ : TopologicalSpace X}
           pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.le_succ n)
         exact hsub (lt_of_lt_of_le hx (hpow.trans hn.le))
 
+private lemma exists_trace_gauge {Y : Type*} [MetricSpace Y] {U : ℕ → Set Y}
+    (hU : IsExtensionTrace U) :
+    ∃ sY : Y → ℝ, Continuous sY ∧ (∀ y, 0 < sY y) ∧
+      (∀ n : ℕ, {y : Y | sY y < (1 / 2 : ℝ) ^ (n + 1)} ⊆ U n) ∧
+      (∀ {ε : ℝ}, 0 < ε → ∃ n : ℕ, ∀ y ∈ U n, sY y < ε) := by
+  classical
+  let f : ℕ → Y → ℝ := fun n y ↦
+    if _ : (U n)ᶜ.Nonempty then
+      Metric.infDist y (closure (U (n + 1))) /
+        (Metric.infDist y (closure (U (n + 1))) + Metric.infDist y (U n)ᶜ)
+    else 0
+  have hdenom_pos : ∀ (n : ℕ) (hne : (U n)ᶜ.Nonempty) (y : Y),
+      0 < Metric.infDist y (closure (U (n + 1))) + Metric.infDist y (U n)ᶜ := by
+    intro n hne y
+    have hA_ne : (closure (U (n + 1))).Nonempty := (hU.nonempty (n + 1)).mono subset_closure
+    have hB_closed : IsClosed (U n)ᶜ := (hU.isOpen n).isClosed_compl
+    by_cases hyA : y ∈ closure (U (n + 1))
+    · have hyB : y ∉ closure (U n)ᶜ := by
+        rw [hB_closed.closure_eq]
+        exact fun hyc ↦ hyc (hU.closure_succ_subset n hyA)
+      have hpos : 0 < Metric.infDist y (U n)ᶜ :=
+        (Metric.infDist_pos_iff_notMem_closure hne).mp hyB
+      linarith [Metric.infDist_nonneg (x := y) (s := closure (U (n + 1)))]
+    · have hyA' : y ∉ closure (closure (U (n + 1))) := by rwa [closure_closure]
+      have hpos : 0 < Metric.infDist y (closure (U (n + 1))) :=
+        (Metric.infDist_pos_iff_notMem_closure hA_ne).mp hyA'
+      linarith [Metric.infDist_nonneg (x := y) (s := (U n)ᶜ)]
+  have hf_cont : ∀ n : ℕ, Continuous (f n) := by
+    intro n
+    dsimp only [f]
+    split_ifs with hne
+    · refine Continuous.div (Metric.continuous_infDist_pt _)
+        ((Metric.continuous_infDist_pt _).add (Metric.continuous_infDist_pt _))
+        fun y ↦ (hdenom_pos n hne y).ne'
+    · exact continuous_const
+  have hf_bounds : ∀ (n : ℕ) (y : Y), 0 ≤ f n y ∧ f n y ≤ 1 := by
+    intro n y
+    dsimp only [f]
+    split_ifs with hne
+    · have hpos := hdenom_pos n hne y
+      refine ⟨div_nonneg Metric.infDist_nonneg hpos.le,
+        div_le_one_of_le₀ (le_add_of_nonneg_right Metric.infDist_nonneg) hpos.le⟩
+    · exact ⟨le_rfl, zero_le_one⟩
+  have hf_succ : ∀ (n : ℕ) {y : Y}, y ∈ U (n + 1) → f n y = 0 := by
+    intro n y hy
+    dsimp only [f]
+    split_ifs with hne
+    · have h0 : Metric.infDist y (closure (U (n + 1))) = 0 :=
+        Metric.infDist_zero_of_mem (subset_closure hy)
+      simp [h0]
+    · rfl
+  have hf_compl : ∀ (n : ℕ) {y : Y}, y ∉ U n → f n y = 1 := by
+    intro n y hy
+    have hne : (U n)ᶜ.Nonempty := ⟨y, hy⟩
+    dsimp only [f]
+    simp only [hne, dite_true]
+    have h0 : Metric.infDist y (U n)ᶜ = 0 := Metric.infDist_zero_of_mem hy
+    have hpos : 0 < Metric.infDist y (closure (U (n + 1))) := by
+      have h := hdenom_pos n hne y
+      linarith
+    rw [h0, add_zero, div_self hpos.ne']
+  have hgeom_hasSum : HasSum (fun n : ℕ ↦ (1 / 2 : ℝ) ^ (n + 1)) 1 := by
+    have h := hasSum_geometric_two' (1 : ℝ)
+    have heq : (fun n : ℕ ↦ (1 : ℝ) / 2 / 2 ^ n) = fun n : ℕ ↦ (1 / 2 : ℝ) ^ (n + 1) := by
+      ext n
+      rw [div_eq_mul_inv, one_div, ← inv_pow, pow_succ']
+    rwa [← heq]
+  have hgeom_sum : Summable (fun n : ℕ ↦ (1 / 2 : ℝ) ^ (n + 1)) := hgeom_hasSum.summable
+  let sY : Y → ℝ := fun y ↦ ∑' n : ℕ, (1 / 2 : ℝ) ^ (n + 1) * f n y
+  have hsY_summable : ∀ y : Y, Summable (fun n : ℕ ↦ (1 / 2 : ℝ) ^ (n + 1) * f n y) := by
+    intro y
+    refine Summable.of_nonneg_of_le
+      (fun n ↦ mul_nonneg (by positivity) (hf_bounds n y).1)
+      (fun n ↦ mul_le_of_le_one_right (by positivity) (hf_bounds n y).2)
+      hgeom_sum
+  refine ⟨sY, ?_, ?_, ?_, ?_⟩
+  · refine continuous_tsum (fun n ↦ continuous_const.mul (hf_cont n)) hgeom_sum fun n y ↦ ?_
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by positivity) (hf_bounds n y).1)]
+    exact mul_le_of_le_one_right (by positivity) (hf_bounds n y).2
+  · intro y
+    have hy_not_iInter : y ∉ ⋂ n, U n := by
+      rw [hU.iInter_eq_empty]
+      exact notMem_empty y
+    rw [mem_iInter, not_forall] at hy_not_iInter
+    rcases hy_not_iInter with ⟨n, hy_not⟩
+    have hle : (1 / 2 : ℝ) ^ (n + 1) * f n y ≤ sY y :=
+      (hsY_summable y).le_tsum n fun k _ ↦ mul_nonneg (by positivity) (hf_bounds k y).1
+    rw [hf_compl n hy_not, mul_one] at hle
+    exact lt_of_lt_of_le (by positivity) hle
+  · intro n y hy_lt
+    have hy_lt' : sY y < (1 / 2 : ℝ) ^ (n + 1) := hy_lt
+    by_contra hy_not
+    have hle : (1 / 2 : ℝ) ^ (n + 1) * f n y ≤ sY y :=
+      (hsY_summable y).le_tsum n fun k _ ↦ mul_nonneg (by positivity) (hf_bounds k y).1
+    rw [hf_compl n hy_not, mul_one] at hle
+    linarith
+  · intro ε hε
+    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hε (by norm_num : (1 / 2 : ℝ) < 1)
+    refine ⟨n + 1, fun y hy ↦ ?_⟩
+    have hsplit := (hsY_summable y).sum_add_tsum_nat_add (n + 1)
+    have hfin0 : (∑ k ∈ Finset.range (n + 1), (1 / 2 : ℝ) ^ (k + 1) * f k y) = 0 := by
+      refine Finset.sum_eq_zero fun k hk ↦ ?_
+      rw [Finset.mem_range] at hk
+      have hyk : y ∈ U (k + 1) := hU.antitone hk hy
+      rw [hf_succ k hyk, mul_zero]
+    have htail_eq :
+        (fun k : ℕ ↦ (1 / 2 : ℝ) ^ (n + 1) * ((1 / 2 : ℝ) ^ (k + 1))) =
+          fun k : ℕ ↦ (1 / 2 : ℝ) ^ (k + (n + 1) + 1) := by
+      ext k
+      rw [← pow_add]
+      ring_nf
+    have htail_sum : Summable (fun k : ℕ ↦ (1 / 2 : ℝ) ^ (k + (n + 1) + 1)) := by
+      rw [← htail_eq]
+      exact hgeom_sum.mul_left _
+    have htail_le :
+        (∑' k : ℕ, (1 / 2 : ℝ) ^ (k + (n + 1) + 1) * f (k + (n + 1)) y) ≤
+          ∑' k : ℕ, (1 / 2 : ℝ) ^ (k + (n + 1) + 1) := by
+      refine Summable.tsum_le_tsum (fun k ↦ mul_le_of_le_one_right (by positivity)
+        (hf_bounds (k + (n + 1)) y).2) ?_ htail_sum
+      exact Summable.comp_injective (hsY_summable y) (add_left_injective (n + 1))
+    have htail_val : (∑' k : ℕ, (1 / 2 : ℝ) ^ (k + (n + 1) + 1)) = (1 / 2 : ℝ) ^ (n + 1) := by
+      rw [← htail_eq, hgeom_sum.tsum_mul_left, hgeom_hasSum.tsum_eq, mul_one]
+    have hle_pow : sY y ≤ (1 / 2 : ℝ) ^ (n + 1) := by
+      change (∑' k : ℕ, (1 / 2 : ℝ) ^ (k + 1) * f k y) ≤ _
+      rw [← hsplit, hfin0, zero_add]
+      exact htail_le.trans_eq htail_val
+    have hpow : (1 / 2 : ℝ) ^ (n + 1) ≤ (1 / 2 : ℝ) ^ n :=
+      pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.le_succ n)
+    exact lt_of_le_of_lt (hle_pow.trans hpow) hn
+
+private lemma extensionTopology_metrizableSpace_of_metricSpace {X : Type*} {a : X}
+    [dY : MetricSpace ({a}ᶜ : Set X)]
+    (hdY1 : ∀ x y : ({a}ᶜ : Set X), @dist ({a}ᶜ : Set X) dY.toDist x y ≤ 1)
+    {U : ℕ → Set ({a}ᶜ : Set X)}
+    (hU : @IsExtensionTrace ({a}ᶜ : Set X) dY.toUniformSpace.toTopologicalSpace U) :
+    @MetrizableSpace X (extensionTopology a dY.toUniformSpace.toTopologicalSpace U) := by
+  classical
+  let dDist : X → X → ℝ := fun x y ↦
+    if hx : x = a then (if y = a then 0 else 1)
+    else if hy : y = a then 1
+    else @dist ({a}ᶜ : Set X) dY.toDist ⟨x, hx⟩ ⟨y, hy⟩
+  let d : MetricSpace X :=
+    { dist := dDist
+      dist_self := fun x ↦ by
+        dsimp only [dDist]
+        by_cases hx : x = a <;> simp [hx]
+      dist_comm := fun x y ↦ by
+        dsimp only [dDist]
+        by_cases hx : x = a <;> by_cases hy : y = a
+        · simp [hx, hy]
+        · simp [hx, hy]
+        · simp [hx, hy]
+        · simp [hx, hy, dist_comm]
+      dist_triangle := fun x y z ↦ by
+        dsimp only [dDist]
+        by_cases hx : x = a <;> by_cases hy : y = a <;> by_cases hz : z = a
+        · simp [hx, hy, hz]
+        · simp [hx, hy, hz]
+        · simp [hx, hy, hz]
+        · simp only [hx, hy, hz, dite_true, dite_false, ite_false]
+          linarith [@dist_nonneg _ dY.toPseudoMetricSpace ⟨y, hy⟩ ⟨z, hz⟩]
+        · simp [hx, hy, hz]
+        · simp only [hx, hy, hz, dite_true, dite_false, ite_true, ite_false]
+          linarith [hdY1 ⟨x, hx⟩ ⟨z, hz⟩]
+        · simp only [hx, hy, hz, dite_true, dite_false, ite_true, ite_false]
+          linarith [@dist_nonneg _ dY.toPseudoMetricSpace ⟨x, hx⟩ ⟨y, hy⟩]
+        · simp only [hx, hy, hz, dite_false]
+          exact @dist_triangle _ dY.toPseudoMetricSpace ⟨x, hx⟩ ⟨y, hy⟩ ⟨z, hz⟩
+      eq_of_dist_eq_zero := fun {x y} h ↦ by
+        dsimp only [dDist] at h
+        by_cases hx : x = a <;> by_cases hy : y = a
+        · exact hx.trans hy.symm
+        · simp [hx, hy] at h
+        · simp [hx, hy] at h
+        · simp only [hx, hy, dite_false] at h
+          exact congrArg Subtype.val (eq_of_dist_eq_zero h)
+      edist_dist := fun x y ↦ by
+        have hnn : 0 ≤ dDist x y := by
+          dsimp only [dDist]
+          split_ifs
+          · exact le_rfl
+          · exact zero_le_one
+          · exact zero_le_one
+          · exact dist_nonneg
+        rw [ENNReal.ofReal_eq_coe_nnreal hnn] }
+  have hd_le_one : ∀ x y : X, @dist X d.toDist x y ≤ 1 := fun x y ↦ by
+    change dDist x y ≤ 1
+    dsimp only [dDist]
+    split_ifs
+    · norm_num
+    · exact le_rfl
+    · exact le_rfl
+    · exact hdY1 _ _
+  have hdist_sub : ∀ {x y : X} (hx : x ≠ a) (hy : y ≠ a),
+      @dist X d.toDist x y = @dist ({a}ᶜ : Set X) dY.toDist ⟨x, hx⟩ ⟨y, hy⟩ := by
+    intro x y hx hy
+    change dDist x y = _
+    dsimp only [dDist]
+    simp [hx, hy]
+  obtain ⟨sY, hsY_cont, hsY_pos, hsY_sublevel_subset, hsY_trace_subset⟩ :=
+    @exists_trace_gauge ({a}ᶜ : Set X) dY U hU
+  let s : X → ℝ := fun x ↦ if hx : x = a then 0 else sY ⟨x, hx⟩
+  have hs_nonneg : ∀ x : X, 0 ≤ s x := fun x ↦ by
+    by_cases hx : x = a
+    · simp [s, hx]
+    · simp [s, hx, (hsY_pos ⟨x, hx⟩).le]
+  have hs_at_a : s a = 0 := by simp [s]
+  have hs_pos_of_ne : ∀ {x : X}, x ≠ a → 0 < s x := fun {x} hx ↦ by
+    simp only [s, hx, dite_false]
+    exact hsY_pos ⟨x, hx⟩
+  have hs_coe : ∀ {x : X} (hx : x ≠ a), s x = sY ⟨x, hx⟩ := fun {x} hx ↦ by
+    simp only [s, hx, dite_false]
+  let φ : X → MetricCone X := fun x ↦ MetricCone.mk x ⟨s x, hs_nonneg x⟩
+  have hφ_inj : Function.Injective φ := by
+    intro x y hxy
+    rcases Quotient.exact (s := coneSetoid X) hxy with ⟨hx0, hy0⟩ | ⟨hxy', _⟩
+    · have hx_a : x = a := by
+        by_contra hx
+        exact (hs_pos_of_ne hx).ne' hx0
+      have hy_a : y = a := by
+        by_contra hy
+        exact (hs_pos_of_ne hy).ne' hy0
+      exact hx_a.trans hy_a.symm
+    · exact hxy'
+  let ρ : MetricSpace X := @MetricSpace.induced X (MetricCone X) φ hφ_inj
+    (@coneMetricSpace X d hd_le_one)
+  have hρ_dist : ∀ x y : X,
+      @dist X ρ.toDist x y = |s x - s y| + min (s x) (s y) * @dist X d.toDist x y :=
+    fun _ _ ↦ rfl
+  have hρ_dist_a : ∀ x : X, @dist X ρ.toDist a x = s x := fun x ↦ by
+    rw [hρ_dist, hs_at_a, zero_sub, abs_neg, abs_of_nonneg (hs_nonneg x),
+      min_eq_left (hs_nonneg x), zero_mul, add_zero]
+  have hρ_dist_right_a : ∀ x : X, @dist X ρ.toDist x a = s x := fun x ↦ by
+    rw [@dist_comm X ρ.toPseudoMetricSpace x a, hρ_dist_a]
+  have hU_anti : Antitone U :=
+    @IsExtensionTrace.antitone ({a}ᶜ : Set X) dY.toUniformSpace.toTopologicalSpace U hU
+  have htop_eq :
+      ρ.toUniformSpace.toTopologicalSpace =
+        extensionTopology a dY.toUniformSpace.toTopologicalSpace U := by
+    ext W
+    rw [@extensionTopology_isOpen_iff X a dY.toUniformSpace.toTopologicalSpace U hU_anti W]
+    let : MetricSpace X := ρ
+    rw [Metric.isOpen_iff]
+    constructor
+    · intro hW
+      refine ⟨?_, fun haW ↦ ?_⟩
+      · rw [@Metric.isOpen_iff ({a}ᶜ : Set X) dY.toPseudoMetricSpace]
+        intro y hyW
+        obtain ⟨ε, hε, hball⟩ := hW (y : X) hyW
+        have hsY_at :
+            @ContinuousAt ({a}ᶜ : Set X) ℝ dY.toUniformSpace.toTopologicalSpace _ sY y :=
+          @Continuous.continuousAt ({a}ᶜ : Set X) ℝ dY.toUniformSpace.toTopologicalSpace _ sY y
+            hsY_cont
+        obtain ⟨δ₁, hδ₁, hδ₁_spec⟩ :=
+          (@Metric.continuousAt_iff ({a}ᶜ : Set X) ℝ dY.toPseudoMetricSpace _ sY y).mp
+            hsY_at (ε / 2) (half_pos hε)
+        have hsy_pos : 0 < sY y := hsY_pos y
+        refine ⟨min δ₁ (ε / (2 * sY y)), lt_min hδ₁ (div_pos hε (by positivity)), fun z hz ↦ ?_⟩
+        rw [@Metric.mem_ball ({a}ᶜ : Set X) dY.toPseudoMetricSpace] at hz
+        have h1 : @dist X ρ.toDist (z : X) (y : X) ≤
+            |sY z - sY y| + sY y * @dist ({a}ᶜ : Set X) dY.toDist z y := by
+          rw [hρ_dist, hs_coe z.2, hs_coe y.2, hdist_sub z.2 y.2]
+          have hd_nn : 0 ≤ @dist ({a}ᶜ : Set X) dY.toDist z y :=
+            @dist_nonneg ({a}ᶜ : Set X) dY.toPseudoMetricSpace z y
+          linarith [mul_le_mul_of_nonneg_right (min_le_right (sY z) (sY y)) hd_nn]
+        have h2 : |sY z - sY y| < ε / 2 := by
+          simpa [Real.dist_eq] using hδ₁_spec (lt_of_lt_of_le hz (min_le_left _ _))
+        have h3 : sY y * @dist ({a}ᶜ : Set X) dY.toDist z y < ε / 2 := by
+          have hz2 : @dist ({a}ᶜ : Set X) dY.toDist z y < ε / (2 * sY y) :=
+            lt_of_lt_of_le hz (min_le_right _ _)
+          rw [lt_div_iff₀ (by positivity)] at hz2
+          linarith
+        exact hball (show @dist X ρ.toDist (z : X) (y : X) < ε by linarith)
+      · obtain ⟨ε, hε, hball⟩ := hW a haW
+        obtain ⟨n, hn⟩ := hsY_trace_subset hε
+        refine ⟨n, ?_⟩
+        rintro x (rfl | ⟨y, hy, rfl⟩)
+        · exact haW
+        · refine hball ?_
+          rw [Metric.mem_ball, hρ_dist_right_a, hs_coe y.2]
+          exact hn y hy
+    · rintro ⟨hWY, haW⟩ x hxW
+      rcases eq_or_ne x a with hxa_eq | hxa
+      · rw [hxa_eq] at hxW ⊢
+        obtain ⟨n, hn⟩ := haW hxW
+        refine ⟨(1 / 2 : ℝ) ^ (n + 1), by positivity, fun z hz ↦ ?_⟩
+        rw [Metric.mem_ball, hρ_dist_right_a] at hz
+        by_cases hza : z = a
+        · rwa [hza]
+        · rw [hs_coe hza] at hz
+          exact hn (Or.inr ⟨⟨z, hza⟩, hsY_sublevel_subset n hz, rfl⟩)
+      · rw [@Metric.isOpen_iff ({a}ᶜ : Set X) dY.toPseudoMetricSpace] at hWY
+        obtain ⟨δ, hδ, hball⟩ := hWY ⟨x, hxa⟩ hxW
+        have hsx_pos : 0 < s x := hs_pos_of_ne hxa
+        refine ⟨min (s x / 2) (s x / 2 * δ), lt_min (half_pos hsx_pos) (by positivity),
+          fun z hz ↦ ?_⟩
+        rw [Metric.mem_ball] at hz
+        have hzx1 : @dist X ρ.toDist z x < s x / 2 := lt_of_lt_of_le hz (min_le_left _ _)
+        have hzx2 : @dist X ρ.toDist z x < s x / 2 * δ := lt_of_lt_of_le hz (min_le_right _ _)
+        have hxz1 : @dist X ρ.toDist x z < s x / 2 := by
+          rwa [@dist_comm X ρ.toPseudoMetricSpace x z]
+        have hxz2 : @dist X ρ.toDist x z < s x / 2 * δ := by
+          rwa [@dist_comm X ρ.toPseudoMetricSpace x z]
+        have hd_nn : 0 ≤ @dist X d.toDist x z := @dist_nonneg X d.toPseudoMetricSpace x z
+        have hmin_nn : 0 ≤ min (s x) (s z) := le_min (hs_nonneg x) (hs_nonneg z)
+        rw [hρ_dist] at hxz1 hxz2
+        have habs_lt : |s x - s z| < s x / 2 := by nlinarith [mul_nonneg hmin_nn hd_nn]
+        have hsz_gt : s x / 2 < s z := by linarith [le_abs_self (s x - s z)]
+        have hza : z ≠ a := fun h ↦ by
+          rw [h, hs_at_a] at hsz_gt
+          linarith
+        have hmin_ge : s x / 2 ≤ min (s x) (s z) := le_min (half_le_self (hs_nonneg x)) hsz_gt.le
+        have hmul_lt : s x / 2 * @dist X d.toDist x z < s x / 2 * δ := by
+          have hlow : s x / 2 * @dist X d.toDist x z ≤
+              |s x - s z| + min (s x) (s z) * @dist X d.toDist x z := by
+            nlinarith [abs_nonneg (s x - s z), mul_le_mul_of_nonneg_right hmin_ge hd_nn]
+          exact lt_of_le_of_lt hlow hxz2
+        have hd_lt : @dist ({a}ᶜ : Set X) dY.toDist ⟨z, hza⟩ ⟨x, hxa⟩ < δ := by
+          rw [← hdist_sub hza hxa, @dist_comm X d.toPseudoMetricSpace z x]
+          exact lt_of_mul_lt_mul_left hmul_lt (half_pos hsx_pos).le
+        exact hball hd_lt
+  rw [← htop_eq]
+  let : MetricSpace X := ρ
+  infer_instance
+
+/-- Alexander's metrization theorem for an extension trace on `{a}ᶜ` (cf. `[HJW, Theorem 3.3]`):
+if `τY` is a metrizable topology on `{a}ᶜ` and `U` is an extension trace on `{a}ᶜ`, then the
+one-point extension topology `extensionTopology a τY U` on `X` is metrizable. -/
+theorem extensionTopology_metrizableSpace_of_metrizableSpace {X : Type*} {a : X}
+    (τY : TopologicalSpace ({a}ᶜ : Set X)) [@MetrizableSpace ({a}ᶜ : Set X) τY]
+    {U : ℕ → Set ({a}ᶜ : Set X)} (hU : @IsExtensionTrace ({a}ᶜ : Set X) τY U) :
+    @MetrizableSpace X (extensionTopology a τY U) := by
+  obtain ⟨dY, hdY, hdY1⟩ := @exists_compatible_metric_le_one ({a}ᶜ : Set X) τY ‹_›
+  rw [← hdY]
+  exact @extensionTopology_metrizableSpace_of_metricSpace X a dY hdY1 U (hdY ▸ hU)
+
+/-- When `(X, τ)` is metrizable and `U` is an extension trace on `{a}ᶜ` with its `τ`-subspace
+topology, `extensionTopology a (τ.induced (↑)) U` is metrizable. -/
+theorem extensionTopology_metrizableSpace {X : Type*}
+    [τ : TopologicalSpace X] [MetrizableSpace X] {a : X} {U : ℕ → Set ({a}ᶜ : Set X)}
+    (hU : @IsExtensionTrace ({a}ᶜ : Set X) (τ.induced ((↑) : ({a}ᶜ : Set X) → X)) U) :
+    @MetrizableSpace X (extensionTopology a (τ.induced ((↑) : ({a}ᶜ : Set X) → X)) U) :=
+  extensionTopology_metrizableSpace_of_metrizableSpace _ hU
+
 /-- An extension trace `U` on `{a}ᶜ` defines a one-point localized metrizable coarsening in
 `ℒ^m_a(τ)` if and only if `insert a ((↑) '' U n)` is `τ`-open for every `n : ℕ`. -/
 theorem isLocalizedMetrizableCoarsening_extensionTopology_iff {X : Type*}
     [τ : TopologicalSpace X] [MetrizableSpace X] {a : X} {U : ℕ → Set ({a}ᶜ : Set X)}
-    (hU : @IsExtensionTrace ({a}ᶜ : Set X) (τ.induced ((↑) : ({a}ᶜ : Set X) → X)) U)
-    (hmet : @MetrizableSpace X (extensionTopology a (τ.induced ((↑) : ({a}ᶜ : Set X) → X)) U)) :
+    (hU : @IsExtensionTrace ({a}ᶜ : Set X) (τ.induced ((↑) : ({a}ᶜ : Set X) → X)) U) :
     IsLocalizedMetrizableCoarsening τ a
         (extensionTopology a (τ.induced ((↑) : ({a}ᶜ : Set X) → X)) U) ↔
       ∀ n : ℕ, IsOpen[τ] (insert a (((↑) : ({a}ᶜ : Set X) → X) '' U n)) := by
   let τY : TopologicalSpace ({a}ᶜ : Set X) := τ.induced ((↑) : ({a}ᶜ : Set X) → X)
+  have hmet : @MetrizableSpace X (extensionTopology a τY U) :=
+    extensionTopology_metrizableSpace hU
   constructor
   · intro hloc n
     exact hloc.isOpen_of_isOpen
@@ -474,17 +833,17 @@ theorem isLocalizedMetrizableCoarsening_extensionTopology_iff {X : Type*}
         by_cases hx : x = a <;> simp [hx, ha]
       rwa [hW_eq]
 
-/-- Characterization of when a metrizable topology `σ` generated by an extension trace `U` on
-`{a}ᶜ` belongs to `ℒ^m_a(τ)`. -/
+/-- Characterization of when a topology `σ` generated by an extension trace `U` on `{a}ᶜ` belongs
+to `ℒ^m_a(τ)`. -/
 theorem isLocalizedMetrizableCoarsening_iff_of_eq_extensionTopology {X : Type*}
     [τ : TopologicalSpace X] [MetrizableSpace X] {a : X} {U : ℕ → Set ({a}ᶜ : Set X)}
     (hU : @IsExtensionTrace ({a}ᶜ : Set X) (τ.induced ((↑) : ({a}ᶜ : Set X) → X)) U)
-    {σ : TopologicalSpace X} [hmet : @MetrizableSpace X σ]
+    {σ : TopologicalSpace X}
     (hgen : σ = extensionTopology a (τ.induced ((↑) : ({a}ᶜ : Set X) → X)) U) :
     IsLocalizedMetrizableCoarsening τ a σ ↔
       ∀ n : ℕ, IsOpen[τ] (insert a (((↑) : ({a}ᶜ : Set X) → X) '' U n)) := by
   subst hgen
-  exact isLocalizedMetrizableCoarsening_extensionTopology_iff hU hmet
+  exact isLocalizedMetrizableCoarsening_extensionTopology_iff hU
 
 /-! ### Comparison of Isolated and Nonisolated Basepoints -/
 

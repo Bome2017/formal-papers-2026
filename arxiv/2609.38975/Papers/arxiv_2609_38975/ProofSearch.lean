@@ -31,7 +31,8 @@ labelled sequent calculi $\mathrm{NCL}_{\mathbf{G}}$:
 
 ## Main declarations
 
-- `ProofSearchTree`, `ProofSearchTree.preserves_of_prefix`
+- `ProofSearchTree`, `ProofSearchTree.IsProof`, `ProofSearchTree.IsProof.provable`,
+  `ProofSearchTree.isProof_iff_forall_isAxiomBranch`, `ProofSearchTree.preserves_of_prefix`
 - `SearchBranch`, `SearchBranch.HasIndex`, `SearchBranch.nodeAt`, `SearchBranch.seqAt`,
   `SearchBranch.mem_nodeAt`, `SearchBranch.preserves_of_le`, `SearchBranch.IsAxiomBranch`,
   `SearchBranch.isAxiomBranch_iff_exists_isInitial`, `SearchBranch.IsFair`,
@@ -40,17 +41,16 @@ labelled sequent calculi $\mathrm{NCL}_{\mathbf{G}}$:
 
 ## Source correspondence
 
-- `Conference_Final_Version.tex` (Section 4,
-  , Definition `\ref{def:proof-search}` and Lemma
-  `\ref{lem:proof-search}`): proof-search trees, infinite-branch fairness, and existence of
-  proof-search trees for every sequent over countable variable and label sets.
+- `Conference_Final_Version.tex` (Section 4, Definition 15 and Lemma 8): proof-search trees,
+  infinite-branch fairness, and existence of proof-search trees for every sequent over countable
+  variable and label sets.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_38975
 
@@ -66,73 +66,73 @@ variable {V : Type v} {K : Type u}
 indexed by finite binary paths `List Bool`. -/
 structure ProofSearchTree {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq K]
     (G : Finset SetRel.PathWord) (σ : Sequent V K) : Type (max u v) where
-  /-- Predicate selecting positions belonging to the tree. -/
-  inTree : List Bool → Prop
+  /-- Set of positions belonging to the tree. -/
+  inTree : Set (List Bool)
   /-- Sequent labelling each position. -/
   seq : List Bool → Sequent V K
   /-- The root position `[]` belongs to the tree. -/
-  root_mem : inTree []
+  root_mem : [] ∈ inTree
   /-- The root position `[]` is labelled by `σ`. -/
   root_seq : seq [] = σ
   /-- Tree membership is closed under prefixes. -/
-  prefix_mem : ∀ {p q : List Bool}, p <+: q → inTree q → inTree p
+  prefix_mem : ∀ {p q : List Bool}, p <+: q → q ∈ inTree → p ∈ inTree
   /-- Rule step applied at each tree node, or `none` at a leaf. -/
-  nodeStep : ∀ p : List Bool, inTree p → Option (RuleStep G (seq p))
+  nodeStep : ∀ p : List Bool, p ∈ inTree → Option (RuleStep G (seq p))
   /-- A node is a leaf iff its sequent is initial or saturated. -/
-  leaf_iff : ∀ (p : List Bool) (hp : inTree p),
+  leaf_iff : ∀ (p : List Bool) (hp : p ∈ inTree),
     nodeStep p hp = none ↔ IsInitial (seq p) ∨ IsSaturated G (seq p)
   /-- Every internal node has a left child (`false`). -/
-  child_mem_false : ∀ (p : List Bool) (hp : inTree p) (step : RuleStep G (seq p)),
-    nodeStep p hp = some step → inTree (p ++ [false])
+  child_mem_false : ∀ (p : List Bool) (hp : p ∈ inTree) (step : RuleStep G (seq p)),
+    nodeStep p hp = some step → p ++ [false] ∈ inTree
   /-- The left child (`false`) is labelled by `step.leftPremise`. -/
-  child_seq_false : ∀ (p : List Bool) (hp : inTree p) (step : RuleStep G (seq p)),
+  child_seq_false : ∀ (p : List Bool) (hp : p ∈ inTree) (step : RuleStep G (seq p)),
     nodeStep p hp = some step → seq (p ++ [false]) = step.leftPremise
   /-- An internal node has a right child (`true`) iff `step.hasRightChild = true`. -/
-  child_mem_true_iff : ∀ (p : List Bool) (hp : inTree p) (step : RuleStep G (seq p)),
-    nodeStep p hp = some step → (inTree (p ++ [true]) ↔ step.hasRightChild = true)
+  child_mem_true_iff : ∀ (p : List Bool) (hp : p ∈ inTree) (step : RuleStep G (seq p)),
+    nodeStep p hp = some step → (p ++ [true] ∈ inTree ↔ step.hasRightChild = true)
   /-- When `step.hasRightChild = true`, the right child (`true`) is labelled by
   `step.rightPremise`. -/
-  child_seq_true : ∀ (p : List Bool) (hp : inTree p) (step : RuleStep G (seq p)),
+  child_seq_true : ∀ (p : List Bool) (hp : p ∈ inTree) (step : RuleStep G (seq p)),
     nodeStep p hp = some step → step.hasRightChild = true →
       seq (p ++ [true]) = step.rightPremise
   /-- Leaves have no children in the tree. -/
-  leaf_no_child : ∀ (p : List Bool) (hp : inTree p),
-    nodeStep p hp = none → ∀ b : Bool, ¬ inTree (p ++ [b])
+  leaf_no_child : ∀ (p : List Bool) (hp : p ∈ inTree),
+    nodeStep p hp = none → ∀ b : Bool, p ++ [b] ∉ inTree
   /-- Every infinite branch is fair. -/
   fair : ∀ (branch : ℕ → List Bool),
     branch 0 = [] →
     (∀ n : ℕ, ∃ b : Bool, branch (n + 1) = branch n ++ [b]) →
-    (∀ n : ℕ, inTree (branch n)) →
+    (∀ n : ℕ, branch n ∈ inTree) →
     (∀ m : ℕ, ¬ ControlSaturated G (seq (branch m)) →
       ∃ n ≥ m, ControlSaturated G (seq (branch n)) ∨
-        ∃ (hn : inTree (branch n)) (step : RuleStep G (seq (branch n))),
+        ∃ (hn : branch n ∈ inTree) (step : RuleStep G (seq (branch n))),
           nodeStep (branch n) hn = some step ∧ step.IsGpc) ∧
     (∀ (m : ℕ) (f : LabelledFormula V K),
       f ∈ (seq (branch m)).ant → ¬ LeftFormulaSaturated (seq (branch m)) f →
       ∃ n ≥ m, LeftFormulaSaturated (seq (branch n)) f ∨
-        ∃ (hn : inTree (branch n)) (step : RuleStep G (seq (branch n))),
+        ∃ (hn : branch n ∈ inTree) (step : RuleStep G (seq (branch n))),
           nodeStep (branch n) hn = some step ∧ step.PrincipalLeft f) ∧
     (∀ (m : ℕ) (f : LabelledFormula V K),
       f ∈ (seq (branch m)).succ → ¬ RightFormulaSaturated (seq (branch m)) f →
       ∃ n ≥ m, RightFormulaSaturated (seq (branch n)) f ∨
-        ∃ (hn : inTree (branch n)) (step : RuleStep G (seq (branch n))),
+        ∃ (hn : branch n ∈ inTree) (step : RuleStep G (seq (branch n))),
           nodeStep (branch n) hn = some step ∧ step.PrincipalRight f)
 
 private theorem preserves_of_prefix_aux {V : Type v} {K : Type u}
     [DecidableEq V] [DecidableEq K] {G : Finset SetRel.PathWord}
-    (inTree : List Bool → Prop) (seq : List Bool → Sequent V K)
-    (prefix_mem : ∀ {p q : List Bool}, p <+: q → inTree q → inTree p)
-    (nodeStep : ∀ p : List Bool, inTree p → Option (RuleStep G (seq p)))
-    (child_seq_false : ∀ (p : List Bool) (hp : inTree p) (step : RuleStep G (seq p)),
+    (inTree : Set (List Bool)) (seq : List Bool → Sequent V K)
+    (prefix_mem : ∀ {p q : List Bool}, p <+: q → q ∈ inTree → p ∈ inTree)
+    (nodeStep : ∀ p : List Bool, p ∈ inTree → Option (RuleStep G (seq p)))
+    (child_seq_false : ∀ (p : List Bool) (hp : p ∈ inTree) (step : RuleStep G (seq p)),
       nodeStep p hp = some step → seq (p ++ [false]) = step.leftPremise)
-    (child_mem_true_iff : ∀ (p : List Bool) (hp : inTree p) (step : RuleStep G (seq p)),
-      nodeStep p hp = some step → (inTree (p ++ [true]) ↔ step.hasRightChild = true))
-    (child_seq_true : ∀ (p : List Bool) (hp : inTree p) (step : RuleStep G (seq p)),
+    (child_mem_true_iff : ∀ (p : List Bool) (hp : p ∈ inTree) (step : RuleStep G (seq p)),
+      nodeStep p hp = some step → (p ++ [true] ∈ inTree ↔ step.hasRightChild = true))
+    (child_seq_true : ∀ (p : List Bool) (hp : p ∈ inTree) (step : RuleStep G (seq p)),
       nodeStep p hp = some step → step.hasRightChild = true →
         seq (p ++ [true]) = step.rightPremise)
-    (leaf_no_child : ∀ (p : List Bool) (hp : inTree p),
-      nodeStep p hp = none → ∀ b : Bool, ¬ inTree (p ++ [b]))
-    {p q : List Bool} (hpq : p <+: q) (hq : inTree q) :
+    (leaf_no_child : ∀ (p : List Bool) (hp : p ∈ inTree),
+      nodeStep p hp = none → ∀ b : Bool, p ++ [b] ∉ inTree)
+    {p q : List Bool} (hpq : p <+: q) (hq : q ∈ inTree) :
     (seq p).Preserves (seq q) := by
   obtain ⟨t, rfl⟩ := hpq
   induction t using List.reverseRecOn with
@@ -141,7 +141,7 @@ private theorem preserves_of_prefix_aux {V : Type v} {K : Type u}
     exact Sequent.Preserves.refl _
   | append_singleton t b ih =>
     rw [← List.append_assoc] at hq ⊢
-    have hq' : inTree (p ++ t) := prefix_mem ⟨[b], rfl⟩ hq
+    have hq' : p ++ t ∈ inTree := prefix_mem ⟨[b], rfl⟩ hq
     have hprev : (seq p).Preserves (seq (p ++ t)) := ih hq'
     refine Sequent.Preserves.trans hprev ?_
     cases hstep : nodeStep (p ++ t) hq' with
@@ -159,7 +159,7 @@ private theorem preserves_of_prefix_aux {V : Type v} {K : Type u}
 /-- Sequents along a proof-search tree are monotone along prefix order. -/
 theorem ProofSearchTree.preserves_of_prefix {V : Type v} {K : Type u}
     [DecidableEq V] [DecidableEq K] {G : Finset SetRel.PathWord} {σ : Sequent V K}
-    (T : ProofSearchTree G σ) {p q : List Bool} (hpq : p <+: q) (hq : T.inTree q) :
+    (T : ProofSearchTree G σ) {p q : List Bool} (hpq : p <+: q) (hq : q ∈ T.inTree) :
     (T.seq p).Preserves (T.seq q) :=
   preserves_of_prefix_aux T.inTree T.seq T.prefix_mem T.nodeStep T.child_seq_false
     T.child_mem_true_iff T.child_seq_true T.leaf_no_child hpq hq
@@ -169,12 +169,12 @@ indefinitely. -/
 inductive SearchBranch {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {σ : Sequent V K} (T : ProofSearchTree G σ) : Type
   /-- Finite branch terminating at a leaf `leaf`. -/
-  | finite (leaf : List Bool) (hmem : T.inTree leaf)
+  | finite (leaf : List Bool) (hmem : leaf ∈ T.inTree)
       (hleaf : T.nodeStep leaf hmem = none) : SearchBranch T
   /-- Infinite branch `path : ℕ → List Bool`. -/
   | infinite (path : ℕ → List Bool) (hroot : path 0 = [])
       (hstep : ∀ n : ℕ, ∃ b : Bool, path (n + 1) = path n ++ [b])
-      (hmem : ∀ n : ℕ, T.inTree (path n)) : SearchBranch T
+      (hmem : ∀ n : ℕ, path n ∈ T.inTree) : SearchBranch T
 
 /-- Stage index validity along a branch `b`. -/
 def SearchBranch.HasIndex {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq K]
@@ -185,7 +185,7 @@ def SearchBranch.HasIndex {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq
 
 @[simp] theorem SearchBranch.hasIndex_finite {V : Type v} {K : Type u}
     [DecidableEq V] [DecidableEq K] {G : Finset SetRel.PathWord} {σ : Sequent V K}
-    {T : ProofSearchTree G σ} (leaf : List Bool) (hmem : T.inTree leaf)
+    {T : ProofSearchTree G σ} (leaf : List Bool) (hmem : leaf ∈ T.inTree)
     (hleaf : T.nodeStep leaf hmem = none) (i : ℕ) :
     (SearchBranch.finite leaf hmem hleaf).HasIndex i ↔ i ≤ leaf.length := Iff.rfl
 
@@ -193,7 +193,7 @@ def SearchBranch.HasIndex {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq
     [DecidableEq V] [DecidableEq K] {G : Finset SetRel.PathWord} {σ : Sequent V K}
     {T : ProofSearchTree G σ} (path : ℕ → List Bool) (hroot : path 0 = [])
     (hstep : ∀ n : ℕ, ∃ b : Bool, path (n + 1) = path n ++ [b])
-    (hmem : ∀ n : ℕ, T.inTree (path n)) (i : ℕ) :
+    (hmem : ∀ n : ℕ, path n ∈ T.inTree) (i : ℕ) :
     (SearchBranch.infinite path hroot hstep hmem).HasIndex i ↔ True := Iff.rfl
 
 /-- Tree position at stage `i` along a branch `b`. -/
@@ -205,16 +205,16 @@ def SearchBranch.nodeAt {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq K
 
 @[simp] theorem SearchBranch.nodeAt_finite {V : Type v} {K : Type u}
     [DecidableEq V] [DecidableEq K] {G : Finset SetRel.PathWord} {σ : Sequent V K}
-    {T : ProofSearchTree G σ} (leaf : List Bool) (hmem : T.inTree leaf)
+    {T : ProofSearchTree G σ} (leaf : List Bool) (hmem : leaf ∈ T.inTree)
     (hleaf : T.nodeStep leaf hmem = none) (i : ℕ) :
-    (SearchBranch.finite leaf hmem hleaf).nodeAt i = leaf.take i := rfl
+    (SearchBranch.finite leaf hmem hleaf).nodeAt i = leaf.take i := by rfl
 
 @[simp] theorem SearchBranch.nodeAt_infinite {V : Type v} {K : Type u}
     [DecidableEq V] [DecidableEq K] {G : Finset SetRel.PathWord} {σ : Sequent V K}
     {T : ProofSearchTree G σ} (path : ℕ → List Bool) (hroot : path 0 = [])
     (hstep : ∀ n : ℕ, ∃ b : Bool, path (n + 1) = path n ++ [b])
-    (hmem : ∀ n : ℕ, T.inTree (path n)) (i : ℕ) :
-    (SearchBranch.infinite path hroot hstep hmem).nodeAt i = path i := rfl
+    (hmem : ∀ n : ℕ, path n ∈ T.inTree) (i : ℕ) :
+    (SearchBranch.infinite path hroot hstep hmem).nodeAt i = path i := by rfl
 
 /-- Sequent at stage `i` along a branch `b`. -/
 def SearchBranch.seqAt {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq K]
@@ -226,19 +226,19 @@ def SearchBranch.seqAt {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq K]
 lemma SearchBranch.seqAt_def {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {σ : Sequent V K} {T : ProofSearchTree G σ}
     (b : SearchBranch T) (i : ℕ) :
-    b.seqAt i = T.seq (b.nodeAt i) := rfl
+    b.seqAt i = T.seq (b.nodeAt i) := by rfl
 
 /-- Evaluation equation for `SearchBranch.seqAt`. -/
 @[simp] theorem SearchBranch.seqAt_apply {V : Type v} {K : Type u}
     [DecidableEq V] [DecidableEq K] {G : Finset SetRel.PathWord} {σ : Sequent V K}
     {T : ProofSearchTree G σ} (b : SearchBranch T) (i : ℕ) :
-    b.seqAt i = T.seq (b.nodeAt i) := rfl
+    b.seqAt i = T.seq (b.nodeAt i) := by rfl
 
 /-- Every valid stage `i` along `b` indexes a node in `T`. -/
 theorem SearchBranch.mem_nodeAt {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {σ : Sequent V K} {T : ProofSearchTree G σ}
     {b : SearchBranch T} {i : ℕ} (_ : b.HasIndex i) :
-    T.inTree (b.nodeAt i) := by
+    b.nodeAt i ∈ T.inTree := by
   cases b with
   | finite leaf hmem _ => exact T.prefix_mem (List.take_prefix i leaf) hmem
   | infinite _ _ _ hmem => exact hmem i
@@ -278,6 +278,19 @@ def SearchBranch.IsAxiomBranch {V : Type v} {K : Type u} [DecidableEq V] [Decida
   | .finite leaf _ _ => IsInitial (T.seq leaf)
   | .infinite _ _ _ _ => False
 
+@[simp] theorem SearchBranch.isAxiomBranch_finite {V : Type v} {K : Type u}
+    [DecidableEq V] [DecidableEq K] {G : Finset SetRel.PathWord} {σ : Sequent V K}
+    {T : ProofSearchTree G σ} (leaf : List Bool) (hmem : leaf ∈ T.inTree)
+    (hleaf : T.nodeStep leaf hmem = none) :
+    (SearchBranch.finite leaf hmem hleaf).IsAxiomBranch ↔ IsInitial (T.seq leaf) := Iff.rfl
+
+@[simp] theorem SearchBranch.isAxiomBranch_infinite {V : Type v} {K : Type u}
+    [DecidableEq V] [DecidableEq K] {G : Finset SetRel.PathWord} {σ : Sequent V K}
+    {T : ProofSearchTree G σ} (path : ℕ → List Bool) (hroot : path 0 = [])
+    (hstep : ∀ n : ℕ, ∃ b : Bool, path (n + 1) = path n ++ [b])
+    (hmem : ∀ n : ℕ, path n ∈ T.inTree) :
+    (SearchBranch.infinite path hroot hstep hmem).IsAxiomBranch ↔ False := Iff.rfl
+
 /-- A branch terminates at an initial sequent iff some stage along it is initial. -/
 theorem SearchBranch.isAxiomBranch_iff_exists_isInitial {V : Type v} {K : Type u}
     [DecidableEq V] [DecidableEq K] {G : Finset SetRel.PathWord} {σ : Sequent V K}
@@ -298,7 +311,7 @@ theorem SearchBranch.isAxiomBranch_iff_exists_isInitial {V : Type v} {K : Type u
       SearchBranch.nodeAt, true_and, false_iff, not_exists]
     intro i hinit
     obtain ⟨d, hd⟩ := hstep i
-    have hnext : T.inTree (path i ++ [d]) := hd ▸ hmem (i + 1)
+    have hnext : path i ++ [d] ∈ T.inTree := hd ▸ hmem (i + 1)
     cases hns : T.nodeStep (path i) (hmem i) with
     | none => exact T.leaf_no_child (path i) (hmem i) hns d hnext
     | some _ =>
@@ -319,19 +332,34 @@ def SearchBranch.IsFair {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq K
       b.HasIndex i → f ∈ (b.seqAt i).succ → ¬ RightFormulaSaturated (b.seqAt i) f →
       ∃ j ≥ i, b.HasIndex j ∧ RightFormulaSaturated (b.seqAt j) f)
 
+/-- Unfolding characterization of `SearchBranch.IsFair`. -/
+theorem SearchBranch.isFair_iff {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq K]
+    {G : Finset SetRel.PathWord} {σ : Sequent V K} {T : ProofSearchTree G σ}
+    {b : SearchBranch T} :
+    b.IsFair ↔
+      (¬ b.IsAxiomBranch →
+        (∀ i : ℕ, b.HasIndex i → ¬ ControlSaturated G (b.seqAt i) →
+          ∃ j ≥ i, b.HasIndex j ∧ ControlSaturated G (b.seqAt j)) ∧
+        (∀ (i : ℕ) (f : LabelledFormula V K),
+          b.HasIndex i → f ∈ (b.seqAt i).ant → ¬ LeftFormulaSaturated (b.seqAt i) f →
+          ∃ j ≥ i, b.HasIndex j ∧ LeftFormulaSaturated (b.seqAt j) f) ∧
+        (∀ (i : ℕ) (f : LabelledFormula V K),
+          b.HasIndex i → f ∈ (b.seqAt i).succ → ¬ RightFormulaSaturated (b.seqAt i) f →
+          ∃ j ≥ i, b.HasIndex j ∧ RightFormulaSaturated (b.seqAt j) f)) := Iff.rfl
+
 private lemma infinite_branch_seq_succ_of_step {V : Type v} {K : Type u}
     [DecidableEq V] [DecidableEq K] {G : Finset SetRel.PathWord} {σ : Sequent V K}
     (T : ProofSearchTree G σ) (path : ℕ → List Bool)
     (hstep : ∀ n : ℕ, ∃ b : Bool, path (n + 1) = path n ++ [b])
-    (hmem : ∀ n : ℕ, T.inTree (path n))
-    (n : ℕ) (hn : T.inTree (path n)) (step : RuleStep G (T.seq (path n)))
+    (hmem : ∀ n : ℕ, path n ∈ T.inTree)
+    (n : ℕ) (hn : path n ∈ T.inTree) (step : RuleStep G (T.seq (path n)))
     (hnode : T.nodeStep (path n) hn = some step) :
     T.seq (path (n + 1)) = step.leftPremise ∨
       (step.hasRightChild = true ∧ T.seq (path (n + 1)) = step.rightPremise) := by
   obtain ⟨b, hb⟩ := hstep n
   cases b
   · exact Or.inl (hb ▸ T.child_seq_false (path n) hn step hnode)
-  · have hmem' : T.inTree (path n ++ [true]) := hb ▸ hmem (n + 1)
+  · have hmem' : path n ++ [true] ∈ T.inTree := hb ▸ hmem (n + 1)
     have hrc : step.hasRightChild = true :=
       (T.child_mem_true_iff (path n) hn step hnode).mp hmem'
     exact Or.inr ⟨hrc, hb ▸ T.child_seq_true (path n) hn step hnode hrc⟩
@@ -355,11 +383,13 @@ theorem ProofSearchTree.branch_isFair {V : Type v} {K : Type u}
       simpa [SearchBranch.seqAt, SearchBranch.nodeAt] using hctrl
     · intro i f hi hf _
       refine ⟨leaf.length, hi, le_rfl, ?_⟩
-      have hsub := (T.preserves_of_prefix (List.take_prefix i leaf) hmem).2.1
+      have hsub :=
+        (Sequent.preserves_iff.mp (T.preserves_of_prefix (List.take_prefix i leaf) hmem)).2.1
       simpa [SearchBranch.seqAt, SearchBranch.nodeAt] using hant f (hsub hf)
     · intro i f hi hf _
       refine ⟨leaf.length, hi, le_rfl, ?_⟩
-      have hsub := (T.preserves_of_prefix (List.take_prefix i leaf) hmem).2.2
+      have hsub :=
+        (Sequent.preserves_iff.mp (T.preserves_of_prefix (List.take_prefix i leaf) hmem)).2.2
       simpa [SearchBranch.seqAt, SearchBranch.nodeAt] using hsucc f (hsub hf)
   | infinite path hroot hstep hmem =>
     obtain ⟨hctrlFair, hantFair, hsuccFair⟩ := T.fair path hroot hstep hmem
@@ -396,6 +426,170 @@ theorem ProofSearchTree.branch_isFair {V : Type v} {K : Type u}
         · cases step with
           | impR _ _ | nonContR _ _ _ _ _ => simp at hrc
           | gpc _ | impL _ _ | nonContL _ _ => simp at hprin
+
+private lemma infinite_branch_length_aux {path : ℕ → List Bool}
+    (hroot : path 0 = [])
+    (hstep : ∀ n : ℕ, ∃ b : Bool, path (n + 1) = path n ++ [b]) :
+    ∀ n : ℕ, (path n).length = n := by
+  intro n
+  induction n with
+  | zero => simp [hroot]
+  | succ n ih =>
+    obtain ⟨b, hb⟩ := hstep n
+    simp [hb, ih]
+
+/-- Predicate asserting that a proof-search tree `T : ProofSearchTree G σ` is itself a finite
+$\mathrm{NCL}_{\mathbf{G}}$-proof of `σ`: `T` is finite and every leaf of `T` is labelled by an
+initial sequent (Definition 11). -/
+def ProofSearchTree.IsProof {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq K]
+    {G : Finset SetRel.PathWord} {σ : Sequent V K} (T : ProofSearchTree G σ) : Prop :=
+  T.inTree.Finite ∧
+    ∀ (p : List Bool) (hp : p ∈ T.inTree), T.nodeStep p hp = none → IsInitial (T.seq p)
+
+/-- Definitional expansion of `ProofSearchTree.IsProof`. -/
+lemma ProofSearchTree.isProof_def {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq K]
+    {G : Finset SetRel.PathWord} {σ : Sequent V K} (T : ProofSearchTree G σ) :
+    T.IsProof =
+      (T.inTree.Finite ∧
+        ∀ (p : List Bool) (hp : p ∈ T.inTree), T.nodeStep p hp = none → IsInitial (T.seq p)) :=
+  by rfl
+
+/-- Unfolding characterization of `ProofSearchTree.IsProof`. -/
+theorem ProofSearchTree.isProof_iff {V : Type v} {K : Type u} [DecidableEq V] [DecidableEq K]
+    {G : Finset SetRel.PathWord} {σ : Sequent V K} (T : ProofSearchTree G σ) :
+    T.IsProof ↔
+      T.inTree.Finite ∧
+        ∀ (p : List Bool) (hp : p ∈ T.inTree), T.nodeStep p hp = none → IsInitial (T.seq p) :=
+  by rfl
+
+/-- If a proof-search tree `T` for `σ` is a finite $\mathrm{NCL}_{\mathbf{G}}$-proof (`T.IsProof`),
+then `σ` is provable in $\mathrm{NCL}_{\mathbf{G}}$. -/
+theorem ProofSearchTree.IsProof.provable {V : Type v} {K : Type u}
+    [DecidableEq V] [DecidableEq K] {G : Finset SetRel.PathWord} {σ : Sequent V K}
+    {T : ProofSearchTree G σ} (hproof : T.IsProof) :
+    Provable G σ := by
+  classical
+  obtain ⟨hfin, hinit⟩ := hproof
+  let S : Finset (List Bool) := hfin.toFinset
+  let M : ℕ := S.sup List.length
+  have hle : ∀ p : List Bool, p ∈ T.inTree → p.length ≤ M := fun p hp ↦
+    Finset.le_sup (f := List.length) (hfin.mem_toFinset.mpr hp)
+  have hnode : ∀ k : ℕ, ∀ (p : List Bool) (hp : p ∈ T.inTree),
+      M - p.length ≤ k → Provable G (T.seq p) := by
+    intro k
+    induction k with
+    | zero =>
+      intro p hp hk
+      have hplen : p.length = M :=
+        Nat.le_antisymm (hle p hp) (Nat.sub_eq_zero_iff_le.mp (Nat.eq_zero_of_le_zero hk))
+      cases hstep : T.nodeStep p hp with
+      | none => exact provable_of_isInitial (hinit p hp hstep)
+      | some step =>
+        have hinL : p ++ [false] ∈ T.inTree := T.child_mem_false p hp step hstep
+        have hLle := hle (p ++ [false]) hinL
+        rw [List.length_append, List.length_singleton, hplen] at hLle
+        omega
+    | succ k ih =>
+      intro p hp hk
+      cases hstep : T.nodeStep p hp with
+      | none => exact provable_of_isInitial (hinit p hp hstep)
+      | some step =>
+        have hinL : p ++ [false] ∈ T.inTree := T.child_mem_false p hp step hstep
+        have hLle := hle (p ++ [false]) hinL
+        have hkL : M - (p ++ [false]).length ≤ k := by
+          rw [List.length_append, List.length_singleton]
+          omega
+        have hprovL : Provable G step.leftPremise := by
+          rw [← T.child_seq_false p hp step hstep]
+          exact ih (p ++ [false]) hinL hkL
+        refine step.provable_of_premises hprovL (fun hrc ↦ ?_)
+        have hinR : p ++ [true] ∈ T.inTree := (T.child_mem_true_iff p hp step hstep).mpr hrc
+        have hRle := hle (p ++ [true]) hinR
+        have hkR : M - (p ++ [true]).length ≤ k := by
+          rw [List.length_append, List.length_singleton]
+          omega
+        rw [← T.child_seq_true p hp step hstep hrc]
+        exact ih (p ++ [true]) hinR hkR
+  rw [← T.root_seq]
+  exact hnode M [] T.root_mem (by simp)
+
+/-- Every proof-search tree `T` that is not a finite $\mathrm{NCL}_{\mathbf{G}}$-proof
+(`¬ T.IsProof`) contains a finite or infinite non-axiom branch `b : SearchBranch T`. -/
+theorem ProofSearchTree.nonAxiomBranch_of_not_isProof {V : Type v} {K : Type u}
+    [DecidableEq V] [DecidableEq K] {G : Finset SetRel.PathWord} {σ : Sequent V K}
+    (T : ProofSearchTree G σ) (hnot : ¬ T.IsProof) :
+    ∃ b : SearchBranch T, ¬ b.IsAxiomBranch := by
+  classical
+  by_cases hleaf : ∃ (p : List Bool) (hp : p ∈ T.inTree),
+      T.nodeStep p hp = none ∧ ¬ IsInitial (T.seq p)
+  · obtain ⟨leaf, hmem, hnone, hninit⟩ := hleaf
+    exact ⟨SearchBranch.finite leaf hmem hnone, hninit⟩
+  · push Not at hleaf
+    have hinf : T.inTree.Infinite := by
+      intro hfin
+      exact hnot ⟨hfin, hleaf⟩
+    let InfExt : List Bool → Prop := fun p ↦ ({q : List Bool | q ∈ T.inTree ∧ p <+: q}).Infinite
+    have hinfRoot : InfExt [] := by
+      simpa [InfExt, List.nil_prefix] using hinf
+    have hstepExt : ∀ p : {p : List Bool // InfExt p},
+        {q : {p : List Bool // InfExt p} // ∃ b : Bool, q.1 = p.1 ++ [b]} := by
+      rintro ⟨p, hp⟩
+      have hsub : {q : List Bool | q ∈ T.inTree ∧ p <+: q} ⊆
+          insert p ({q : List Bool | q ∈ T.inTree ∧ p ++ [false] <+: q} ∪
+            {q : List Bool | q ∈ T.inTree ∧ p ++ [true] <+: q}) := by
+        intro q ⟨hq, r, hr⟩
+        cases r with
+        | nil =>
+          simp only [List.append_nil] at hr
+          exact hr ▸ Set.mem_insert _ _
+        | cons b r' =>
+          cases b
+          · exact Set.mem_insert_of_mem _ (Or.inl ⟨hq, r', by simpa [List.append_assoc] using hr⟩)
+          · exact Set.mem_insert_of_mem _ (Or.inr ⟨hq, r', by simpa [List.append_assoc] using hr⟩)
+      have hU : ({q : List Bool | q ∈ T.inTree ∧ p ++ [false] <+: q} ∪
+          {q : List Bool | q ∈ T.inTree ∧ p ++ [true] <+: q}).Infinite := by
+        intro hfinU
+        exact hp ((hfinU.insert p).subset hsub)
+      by_cases hF : InfExt (p ++ [false])
+      · exact ⟨⟨p ++ [false], hF⟩, ⟨false, rfl⟩⟩
+      · have hT : InfExt (p ++ [true]) := by
+          intro hfinT
+          exact hU (Set.Finite.union (Set.not_infinite.mp hF) hfinT)
+        exact ⟨⟨p ++ [true], hT⟩, ⟨true, rfl⟩⟩
+    let state : ℕ → {p : List Bool // InfExt p} :=
+      Nat.rec ⟨[], hinfRoot⟩ (fun _ s ↦ (hstepExt s).1)
+    let path : ℕ → List Bool := fun n ↦ (state n).1
+    have hroot : path 0 = [] := rfl
+    have hstep : ∀ n : ℕ, ∃ b : Bool, path (n + 1) = path n ++ [b] :=
+      fun n ↦ (hstepExt (state n)).2
+    have hmem : ∀ n : ℕ, path n ∈ T.inTree := by
+      intro n
+      obtain ⟨q, hq, hpq⟩ := (state n).2.nonempty
+      exact T.prefix_mem hpq hq
+    exact ⟨SearchBranch.infinite path hroot hstep hmem, by simp⟩
+
+/-- A proof-search tree `T` is a $\mathrm{NCL}_{\mathbf{G}}$-proof iff every branch of `T`
+terminates at an initial sequent. -/
+theorem ProofSearchTree.isProof_iff_forall_isAxiomBranch {V : Type v} {K : Type u}
+    [DecidableEq V] [DecidableEq K] {G : Finset SetRel.PathWord} {σ : Sequent V K}
+    (T : ProofSearchTree G σ) :
+    T.IsProof ↔ ∀ b : SearchBranch T, b.IsAxiomBranch := by
+  constructor
+  · intro ⟨hfin, hinit⟩ b
+    cases b with
+    | finite leaf hmem hleaf => exact hinit leaf hmem hleaf
+    | infinite path hroot hstep hmem =>
+      have hinj : Function.Injective path := by
+        intro m n hmn
+        have hlen := congrArg List.length hmn
+        rwa [infinite_branch_length_aux hroot hstep m,
+          infinite_branch_length_aux hroot hstep n] at hlen
+      exact hfin.not_infinite ((Set.infinite_range_of_injective hinj).mono
+        (Set.range_subset_iff.mpr hmem))
+  · intro hall
+    by_contra hnot
+    obtain ⟨b, hb⟩ := T.nonAxiomBranch_of_not_isProof hnot
+    exact hb (hall b)
 
 end ProofSearchTreesAndFairness
 
@@ -490,12 +684,16 @@ private noncomputable def stepOfTask {V : Type v} {K : Type u}
     RuleStep G τ :=
   match t, ht with
   | none, hnsat => RuleStep.gpc hnsat
-  | some (true, ⟨_, .bot⟩), ⟨_, hnsat⟩ => False.elim (hnsat trivial)
-  | some (true, ⟨_, .var _⟩), ⟨_, hnsat⟩ => False.elim (hnsat trivial)
+  | some (true, ⟨_, .bot⟩), ⟨_, hnsat⟩ =>
+      False.elim (hnsat (leftFormulaSaturated_bot.mpr trivial))
+  | some (true, ⟨_, .var _⟩), ⟨_, hnsat⟩ =>
+      False.elim (hnsat (leftFormulaSaturated_var.mpr trivial))
   | some (true, ⟨_, .imp _ _⟩), ⟨hmem, hnsat⟩ => RuleStep.impL hmem hnsat
   | some (true, ⟨_, .nonCont _⟩), ⟨hmem, hnsat⟩ => RuleStep.nonContL hmem hnsat
-  | some (false, ⟨_, .bot⟩), ⟨_, hnsat⟩ => False.elim (hnsat trivial)
-  | some (false, ⟨_, .var _⟩), ⟨_, hnsat⟩ => False.elim (hnsat trivial)
+  | some (false, ⟨_, .bot⟩), ⟨_, hnsat⟩ =>
+      False.elim (hnsat (rightFormulaSaturated_bot.mpr trivial))
+  | some (false, ⟨_, .var _⟩), ⟨_, hnsat⟩ =>
+      False.elim (hnsat (rightFormulaSaturated_var.mpr trivial))
   | some (false, ⟨_, .imp _ _⟩), ⟨hmem, hnsat⟩ => RuleStep.impR hmem hnsat
   | some (false, ⟨_, .nonCont _⟩), ⟨hmem, hnsat⟩ =>
       let y := Classical.choose (Infinite.exists_notMem_finset τ.vars)
@@ -513,7 +711,8 @@ private lemma stepOfTask_isGpc_of_eq {V : Type v} {K : Type u}
     {t : Option (Bool × LabelledFormula V K)} (ht : TaskActive G τ t) (heq : t = none) :
     (stepOfTask G τ t ht).IsGpc := by
   subst heq
-  trivial
+  dsimp [TaskActive] at ht
+  simp [stepOfTask]
 
 private lemma stepOfTask_principalLeft_of_eq {V : Type v} {K : Type u}
     [Infinite V] [DecidableEq V] [DecidableEq K]
@@ -524,10 +723,10 @@ private lemma stepOfTask_principalLeft_of_eq {V : Type v} {K : Type u}
   subst heq
   rcases f with ⟨x, φ⟩
   cases φ with
-  | bot => exact False.elim (ht.2 trivial)
-  | var _ => exact False.elim (ht.2 trivial)
-  | imp _ _ => rfl
-  | nonCont _ => rfl
+  | bot => exact False.elim (ht.2 (leftFormulaSaturated_bot.mpr trivial))
+  | var _ => exact False.elim (ht.2 (leftFormulaSaturated_var.mpr trivial))
+  | imp _ _ => simp [stepOfTask]
+  | nonCont _ => simp [stepOfTask]
 
 private lemma stepOfTask_principalRight_of_eq {V : Type v} {K : Type u}
     [Infinite V] [DecidableEq V] [DecidableEq K]
@@ -538,10 +737,10 @@ private lemma stepOfTask_principalRight_of_eq {V : Type v} {K : Type u}
   subst heq
   rcases f with ⟨x, φ⟩
   cases φ with
-  | bot => exact False.elim (ht.2 trivial)
-  | var _ => exact False.elim (ht.2 trivial)
-  | imp _ _ => rfl
-  | nonCont _ => rfl
+  | bot => exact False.elim (ht.2 (rightFormulaSaturated_bot.mpr trivial))
+  | var _ => exact False.elim (ht.2 (rightFormulaSaturated_var.mpr trivial))
+  | imp _ _ => simp [stepOfTask]
+  | nonCont _ => simp [stepOfTask]
 
 private noncomputable def chooseStep {V : Type v} {K : Type u}
     [Infinite V] [DecidableEq V] [DecidableEq K]
@@ -692,18 +891,18 @@ theorem exists_proofSearchTree {V : Type v} {K : Type u}
   let rootNode : SearchNode V K G := ⟨σ, chooseStep G enumTask henum 0 σ⟩
   let treeState : List Bool → Option (SearchNode V K G) :=
     fun p ↦ evalPath G enumTask henum 0 (some rootNode) p
-  let inTree : List Bool → Prop := fun p ↦ (treeState p).isSome = true
+  let inTree : Set (List Bool) := {p | (treeState p).isSome = true}
   let seq : List Bool → Sequent V K := fun p ↦
     match treeState p with
     | some node => node.seq
     | none => σ
-  let nodeStep : ∀ p : List Bool, inTree p → Option (RuleStep G (seq p)) := fun p hp ↦
+  let nodeStep : ∀ p : List Bool, p ∈ inTree → Option (RuleStep G (seq p)) := fun p hp ↦
     match h : treeState p with
     | some node =>
         have hseq : seq p = node.seq := by simp [seq, h]
         hseq ▸ node.step
     | none => False.elim (by simp [inTree, h] at hp)
-  have htreeState_eq : ∀ (p : List Bool) (hp : inTree p),
+  have htreeState_eq : ∀ (p : List Bool) (hp : p ∈ inTree),
       treeState p = some ⟨seq p, nodeStep p hp⟩ := by
     intro p hp
     simp only [nodeStep]
@@ -714,14 +913,14 @@ theorem exists_proofSearchTree {V : Type v} {K : Type u}
       cases hseq
       exact h
     next h => exact False.elim (by simp [inTree, h] at hp)
-  have hprefix_mem : ∀ {p q : List Bool}, p <+: q → inTree q → inTree p :=
+  have hprefix_mem : ∀ {p q : List Bool}, p <+: q → q ∈ inTree → p ∈ inTree :=
     fun hpq hq ↦ isSome_evalPath_prefix G enumTask henum 0 (some rootNode) hpq hq
   have hts_step : ∀ (p : List Bool) (b : Bool),
       treeState (p ++ [b]) = evalPath G enumTask henum p.length (treeState p) [b] := by
     intro p b
     have h := evalPath_append_singleton G enumTask henum 0 (some rootNode) p b
     rwa [Nat.zero_add] at h
-  have hnodeStep_of_ts : ∀ (p : List Bool) (hp : inTree p) (τ' : Sequent V K)
+  have hnodeStep_of_ts : ∀ (p : List Bool) (hp : p ∈ inTree) (τ' : Sequent V K)
       (st' : Option (RuleStep G τ')),
       treeState p = some ⟨τ', st'⟩ →
       seq p = τ' ∧ HEq (nodeStep p hp) st' := by
@@ -734,13 +933,13 @@ theorem exists_proofSearchTree {V : Type v} {K : Type u}
       subst h'
       exact eqRec_heq (P := fun x : Sequent V K ↦ Option (RuleStep G x)) _ st'
     next h' => rw [h] at h'; exact absurd h' (by simp)
-  have hnodeStep_eq_chooseStep : ∀ (p : List Bool) (hp : inTree p),
+  have hnodeStep_eq_chooseStep : ∀ (p : List Bool) (hp : p ∈ inTree),
       nodeStep p hp = chooseStep G enumTask henum p.length (seq p) := by
     intro p hp
     induction p using List.reverseRecOn with
     | nil => rfl
     | append_singleton p b _ =>
-      have hp' : inTree p := hprefix_mem ⟨[b], rfl⟩ hp
+      have hp' : p ∈ inTree := hprefix_mem ⟨[b], rfl⟩ hp
       have hts := hts_step p b
       rw [htreeState_eq p hp'] at hts
       cases hst : nodeStep p hp' with
@@ -772,25 +971,25 @@ theorem exists_proofSearchTree {V : Type v} {K : Type u}
               exact HEq.rfl
             exact eq_of_heq (hheq.trans hheq')
           · simp [inTree, hts] at hp
-  have hleaf_iff : ∀ (p : List Bool) (hp : inTree p),
+  have hleaf_iff : ∀ (p : List Bool) (hp : p ∈ inTree),
       nodeStep p hp = none ↔ IsInitial (seq p) ∨ IsSaturated G (seq p) := by
     intro p hp
     rw [hnodeStep_eq_chooseStep p hp]
     exact chooseStep_eq_none_iff G enumTask henum p.length (seq p)
-  have hchild_mem_false : ∀ (p : List Bool) (hp : inTree p) (step : RuleStep G (seq p)),
-      nodeStep p hp = some step → inTree (p ++ [false]) := by
+  have hchild_mem_false : ∀ (p : List Bool) (hp : p ∈ inTree) (step : RuleStep G (seq p)),
+      nodeStep p hp = some step → p ++ [false] ∈ inTree := by
     intro p hp step hstep
     have hts := hts_step p false
     rw [htreeState_eq p hp, hstep, evalPath, evalPath] at hts
     simp [inTree, hts]
-  have hchild_seq_false : ∀ (p : List Bool) (hp : inTree p) (step : RuleStep G (seq p)),
+  have hchild_seq_false : ∀ (p : List Bool) (hp : p ∈ inTree) (step : RuleStep G (seq p)),
       nodeStep p hp = some step → seq (p ++ [false]) = step.leftPremise := by
     intro p hp step hstep
     have hts := hts_step p false
     rw [htreeState_eq p hp, hstep, evalPath, evalPath] at hts
     simp [seq, hts]
-  have hchild_mem_true_iff : ∀ (p : List Bool) (hp : inTree p) (step : RuleStep G (seq p)),
-      nodeStep p hp = some step → (inTree (p ++ [true]) ↔ step.hasRightChild = true) := by
+  have hchild_mem_true_iff : ∀ (p : List Bool) (hp : p ∈ inTree) (step : RuleStep G (seq p)),
+      nodeStep p hp = some step → (p ++ [true] ∈ inTree ↔ step.hasRightChild = true) := by
     intro p hp step hstep
     have hts := hts_step p true
     rw [htreeState_eq p hp, hstep, evalPath] at hts
@@ -798,7 +997,7 @@ theorem exists_proofSearchTree {V : Type v} {K : Type u}
     · rw [evalPath] at hts
       simp [inTree, hts, hrc]
     · simp [inTree, hts, hrc]
-  have hchild_seq_true : ∀ (p : List Bool) (hp : inTree p) (step : RuleStep G (seq p)),
+  have hchild_seq_true : ∀ (p : List Bool) (hp : p ∈ inTree) (step : RuleStep G (seq p)),
       nodeStep p hp = some step → step.hasRightChild = true →
         seq (p ++ [true]) = step.rightPremise := by
     intro p hp step hstep hrc
@@ -807,8 +1006,8 @@ theorem exists_proofSearchTree {V : Type v} {K : Type u}
     simp only [hrc, ↓reduceIte] at hts
     rw [evalPath] at hts
     simp [seq, hts]
-  have hleaf_no_child : ∀ (p : List Bool) (hp : inTree p),
-      nodeStep p hp = none → ∀ b : Bool, ¬ inTree (p ++ [b]) := by
+  have hleaf_no_child : ∀ (p : List Bool) (hp : p ∈ inTree),
+      nodeStep p hp = none → ∀ b : Bool, p ++ [b] ∉ inTree := by
     intro p hp hstep b hchild
     have hts := hts_step p b
     rw [htreeState_eq p hp, hstep, evalPath] at hts
@@ -848,7 +1047,8 @@ theorem exists_proofSearchTree {V : Type v} {K : Type u}
     obtain ⟨k, hk⟩ := henum (some (true, f))
     let d := Nat.pair k m
     have hmd : m ≤ d := Nat.right_le_pair k m
-    have hfd : f ∈ (seq (branch d)).ant := (hmono hmd).2.1 hf
+    have hfd : f ∈ (seq (branch d)).ant :=
+      (Sequent.preserves_iff.mp (hmono hmd)).2.1 hf
     by_cases hsat : LeftFormulaSaturated (seq (branch d)) f
     · exact ⟨d, hmd, Or.inl hsat⟩
     · refine ⟨d, hmd, Or.inr ⟨hmem d, ?_⟩⟩
@@ -865,7 +1065,8 @@ theorem exists_proofSearchTree {V : Type v} {K : Type u}
     obtain ⟨k, hk⟩ := henum (some (false, f))
     let d := Nat.pair k m
     have hmd : m ≤ d := Nat.right_le_pair k m
-    have hfd : f ∈ (seq (branch d)).succ := (hmono hmd).2.2 hf
+    have hfd : f ∈ (seq (branch d)).succ :=
+      (Sequent.preserves_iff.mp (hmono hmd)).2.2 hf
     by_cases hsat : RightFormulaSaturated (seq (branch d)) f
     · exact ⟨d, hmd, Or.inl hsat⟩
     · refine ⟨d, hmd, Or.inr ⟨hmem d, ?_⟩⟩

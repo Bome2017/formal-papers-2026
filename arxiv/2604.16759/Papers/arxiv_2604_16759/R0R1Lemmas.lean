@@ -513,7 +513,7 @@ theorem lem_R1_dist2 {s : ℤ} {a b b₂ : ℕ}
         (treblecrossGame (singleX a 0) +
           treblecrossGame ([true, true] ++ emptyBoard (b - 3))) := by
       rw [hvlist, singleX_zero_right]
-      simpa [List.append_assoc] using (relabelling_append_X1X_append hv_valid).equiv
+      simpa [List.append_assoc] using (relabellingAppendX1XAppend hv_valid).equiv
     have hv1 : InRegular (chi2 (a : ZMod 10)) (singleX a 0) :=
       inRegular_of_inR1 (inR1_singleX (by simp [show chi2 (0 : ZMod 10) = 1 by decide]))
     rcases eq_or_lt_of_le hb3' with rfl | hb4

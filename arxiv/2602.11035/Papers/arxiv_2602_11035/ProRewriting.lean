@@ -146,8 +146,13 @@ abbrev ProStep {S : Signature.{u}} : Term S → Term S → Prop :=
   CtxStep (ProRootRule S)
 
 /-- Restriction of `→_R` to preprocessed terms `⟨Σ⟩^pp`. -/
+@[expose]
 def ProStepPP {S : Signature.{u}} (a b : PreprocessedTerm S) : Prop :=
   ProStep a.toTerm b.toTerm
+
+/-- Characterization of `ProStepPP` in terms of `ProStep`. -/
+theorem proStepPP_iff {S : Signature.{u}} (a b : PreprocessedTerm S) :
+    ProStepPP a b ↔ ProStep a.toTerm b.toTerm := Iff.rfl
 
 namespace CommonRootRule
 
@@ -346,6 +351,17 @@ theorem ProStep.reflTransGen_preserves_isPreprocessed {S : Signature.{u}} {t₁ 
   induction h with
   | refl => exact ht₁
   | tail _ step ih => exact step.preserves_isPreprocessed ih
+
+/-- The literal image of `preprocess` (`g ↦ L^0_0(g)`) is not closed under `ProStep`:
+preprocessing `id_1 ⊗ g` gives `id_1 ⊗ (id_0 ⊗ (g ⊗ id_0))`, which reduces in one `(R6)` step
+to `L^1_0(g)`, outside the range of `preprocess`. -/
+theorem proStep_not_closed_on_preprocess_image {S : Signature.{u}} (g : S.Gen) :
+    ∃ u t : Term S, ProStep (preprocess u) t ∧ ∀ v : Term S, preprocess v ≠ t := by
+  refine ⟨Term.par (Term.id 1) (Term.gen g), layerTerm 1 0 g, ?_,
+    (not_in_preprocess_image_of_nf g).2⟩
+  rw [preprocess_par, preprocess_id, preprocess_gen, layerTerm_eq, layerTerm_eq]
+  exact CtxStep.root (ProRootRule.common (CommonRootRule.id_par_id_ctx 1 0
+    (Term.par (Term.gen (S := S) g) (Term.id 0))))
 
 private theorem proRootRule_layer_comm_proEq {S : Signature.{u}} {E : Term S → Term S → Prop}
     (k₁ ℓ₁ k₂ ℓ₂ : ℕ) (g₁ g₂ : S.Gen)

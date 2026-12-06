@@ -8,9 +8,7 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original authors is implied. See README.md. -/
 
-public import PaperLib.Analysis.FixedPoint.KrasnoselskiiAveraging
 public import PaperLib.Optimization.FirstOrder.ConvexGradient
-public import PaperLib.Optimization.FirstOrder.PolyakStepsize
 public import PaperLib.Optimization.GameTheory.VariationalInequality
 public import PaperLib.Optimization.MonotoneOperator.Yosida
 
@@ -19,6 +17,8 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import PaperLib.Analysis.FixedPoint.KrasnoselskiiAveraging
+import PaperLib.Optimization.FirstOrder.PolyakStepsize
 
 /-!
 # Stochastic Nonexpansive Fixed Point Problem, Assumptions, and Examples
@@ -67,19 +67,19 @@ zero-point problem in Example 1(ii).
 
 Read against `iiduka2026_v1.tex` (`arXiv:2604.06909v1`):
 
-- Problem 1 (`\label{prob:1}`, lines 155–165):
+- Problem 2.1 (Section 2.1, lines 155–165):
   `IsProbWeights`, `expectedMap`, `varianceMap`.
-- Assumption 1 (`\label{assum:1}`, lines 169–179) and nonexpansivity `\label{nonexp_T}` (line 444):
-  `IsNonexpansiveFamily`, `HasBoundedVariance`, `SatisfiesAssumption1`,
+- Assumption 2.1 (Section 2.1, lines 169–179) and nonexpansivity of `T` (line 444):
+  `IsNonexpansiveFamily`, `HasBoundedVariance`, `HasBoundedVarianceOn`, `SatisfiesAssumption1`,
   `lipschitzWith_one_expectedMap`.
-- Example 1(i) (`\label{exp:1}`(i), lines 186–198, 236–262):
+- Example 2.1(i) (Section 2.1, lines 186–198, 236–262):
   `projFamily`, `fixedPoints_expectedMap_projFamily`, `isNonexpansiveFamily_projFamily`,
   `varianceMap_projFamily_le`.
-- Example 1(ii) (`\label{exp:1}`(ii), lines 199–211, 264–303):
+- Example 2.1(ii) (Section 2.1, lines 199–211, 264–303):
   `cocoerciveStepFamily`, `fixedPoints_expectedMap_cocoerciveStepFamily`,
   `isNonexpansiveFamily_cocoerciveStepFamily`, `varianceMap_cocoerciveStepFamily_le`,
   `not_varianceMap_cocoerciveStepFamily_le_paper_bound`.
-- Example 1(iii) (`\label{exp:1}`(iii), lines 212–232, 305–358):
+- Example 2.1(iii) (Section 2.1, lines 212–232, 305–358):
   `gradStepFamily`, `isCocoercive_of_convexOn_of_lipschitzWith_gradient`,
   `fixedPoints_expectedMap_gradStepFamily`, `isNonexpansiveFamily_gradStepFamily`,
   `varianceMap_gradStepFamily_le`, `varianceMap_grad_le_of_bounds`.
@@ -96,7 +96,7 @@ counterexample at `n = 2, γ_1 = γ_2 = 2, β = 3, x⋆ = 0, x = 2, r = 2` where
 `β r^2 / (2γ - β)` for all `β ∈ (0, 2γ)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_06909
 
@@ -110,11 +110,11 @@ section ProblemAndAssumption
 variable {ι H : Type*} [Fintype ι]
 
 /-- Probability weight vector `p : ι → ℝ` on a finite index set (`0 ≤ p i` and `∑ i, p i = 1`). -/
-def IsProbWeights (p : ι → ℝ) : Prop :=
+@[expose] def IsProbWeights (p : ι → ℝ) : Prop :=
   (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1
 
 /-- Discrete uniform probability weights `1 / n` on `Fin n` for `n > 0`. -/
-noncomputable def uniformProbWeights (n : ℕ) : Fin n → ℝ :=
+@[expose] noncomputable def uniformProbWeights (n : ℕ) : Fin n → ℝ :=
   fun _ ↦ 1 / (n : ℝ)
 
 /-- Discrete uniform weights on `Fin n` (`0 < n`) form a probability weight vector. -/
@@ -132,44 +132,44 @@ theorem uniformProbWeights_pos {n : ℕ} (hn : 0 < n) (i : Fin n) :
   div_pos zero_lt_one (Nat.cast_pos.mpr hn)
 
 /-- Expected mapping `T(x) = 𝔼_ξ[T_ξ(x)] = ∑ i, p i • T i x` (Problem 1). -/
-def expectedMap [AddCommGroup H] [Module ℝ H] (p : ι → ℝ) (T : ι → H → H) (x : H) : H :=
+@[expose] def expectedMap [AddCommGroup H] [Module ℝ H] (p : ι → ℝ) (T : ι → H → H) (x : H) : H :=
   ∑ i, p i • T i x
 
 theorem expectedMap_def [AddCommGroup H] [Module ℝ H] (p : ι → ℝ) (T : ι → H → H) :
     expectedMap p T = fun x ↦ ∑ i, p i • T i x := rfl
 
-@[simp, grind =]
 theorem expectedMap_apply [AddCommGroup H] [Module ℝ H] (p : ι → ℝ) (T : ι → H → H) (x : H) :
     expectedMap p T x = ∑ i, p i • T i x := rfl
 
 /-- Variance of the stochastic mapping `𝕍_ξ[T_ξ(x)] = ∑ i, p i * ‖T i x - T(x)‖^2`. -/
-def varianceMap [NormedAddCommGroup H] [Module ℝ H] (p : ι → ℝ) (T : ι → H → H) (x : H) : ℝ :=
+@[expose] def varianceMap [NormedAddCommGroup H] [Module ℝ H] (p : ι → ℝ) (T : ι → H → H)
+    (x : H) : ℝ :=
   ∑ i, p i * ‖T i x - expectedMap p T x‖ ^ 2
 
 theorem varianceMap_def [NormedAddCommGroup H] [Module ℝ H] (p : ι → ℝ) (T : ι → H → H) :
     varianceMap p T = fun x ↦ ∑ i, p i * ‖T i x - expectedMap p T x‖ ^ 2 := rfl
 
-@[simp, grind =]
 theorem varianceMap_apply [NormedAddCommGroup H] [Module ℝ H] (p : ι → ℝ) (T : ι → H → H) (x : H) :
     varianceMap p T x = ∑ i, p i * ‖T i x - expectedMap p T x‖ ^ 2 := rfl
 
 /-- Assumption 1(A1): every constituent operator `T i` is nonexpansive (`1`-Lipschitz). -/
-def IsNonexpansiveFamily {ι H : Type*} [SeminormedAddCommGroup H] (T : ι → H → H) : Prop :=
+@[expose] def IsNonexpansiveFamily {ι H : Type*} [SeminormedAddCommGroup H]
+    (T : ι → H → H) : Prop :=
   ∀ i, LipschitzWith 1 (T i)
 
 /-- Assumption 1(A2) globally on `H`: `0 ≤ σ` and `𝕍_ξ[T_ξ(x)] ≤ σ^2` for all `x : H`. -/
-def HasBoundedVariance [NormedAddCommGroup H] [Module ℝ H] (p : ι → ℝ) (T : ι → H → H)
+@[expose] def HasBoundedVariance [NormedAddCommGroup H] [Module ℝ H] (p : ι → ℝ) (T : ι → H → H)
     (σ : ℝ) : Prop :=
   0 ≤ σ ∧ ∀ x, varianceMap p T x ≤ σ ^ 2
 
 /-- Assumption 1(A2) restricted to a subset `S ⊆ H`: `0 ≤ σ` and `𝕍_ξ[T_ξ(x)] ≤ σ^2` for all
 `x ∈ S`. -/
-def HasBoundedVarianceOn [NormedAddCommGroup H] [Module ℝ H] (S : Set H) (p : ι → ℝ)
+@[expose] def HasBoundedVarianceOn [NormedAddCommGroup H] [Module ℝ H] (S : Set H) (p : ι → ℝ)
     (T : ι → H → H) (σ : ℝ) : Prop :=
   0 ≤ σ ∧ ∀ x ∈ S, varianceMap p T x ≤ σ ^ 2
 
 /-- Combined Assumption 1 (`(A1)` and `(A2)`) with variance bound parameter `σ ≥ 0`. -/
-def SatisfiesAssumption1 [NormedAddCommGroup H] [Module ℝ H] (p : ι → ℝ) (T : ι → H → H)
+@[expose] def SatisfiesAssumption1 [NormedAddCommGroup H] [Module ℝ H] (p : ι → ℝ) (T : ι → H → H)
     (σ : ℝ) : Prop :=
   IsNonexpansiveFamily T ∧ HasBoundedVariance p T σ
 
@@ -292,7 +292,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Family of Hilbert metric projections `P_i = P_{C_i}` onto nonempty complete convex sets `C_i`
 (Example 1(i)). -/
-noncomputable def projFamily {n : ℕ} (C : Fin n → Set H)
+@[expose] noncomputable def projFamily {n : ℕ} (C : Fin n → Set H)
     (hne : ∀ i, (C i).Nonempty) (hcomp : ∀ i, IsComplete (C i))
     (hconv : ∀ i, Convex ℝ (C i)) (i : Fin n) (x : H) : H :=
   GameTheory.hilbertProjection (C i) (hne i) (hcomp i) (hconv i) x
@@ -366,7 +366,7 @@ section ZeroPointExample
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Family of forward-step operators `T_i(x) = x - β • A_i(x)` (Example 1(ii)). -/
-def cocoerciveStepFamily {n : ℕ} (β : ℝ) (A : Fin n → H → H) (i : Fin n) (x : H) : H :=
+@[expose] def cocoerciveStepFamily {n : ℕ} (β : ℝ) (A : Fin n → H → H) (i : Fin n) (x : H) : H :=
   x - β • A i x
 
 /-- Nonexpansivity of `T_i = Id - β A_i` when `A_i` is `γ_i`-cocoercive and `β ∈ (0, 2γ_min]`
@@ -524,7 +524,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 
 /-- Family of stochastic gradient descent steps `T_i(x) = x - η • g_i(x)`
 (Example 1(iii)). -/
-def gradStepFamily {n : ℕ} (η : ℝ) (g : Fin n → H → H) (i : Fin n) (x : H) : H :=
+@[expose] def gradStepFamily {n : ℕ} (η : ℝ) (g : Fin n → H → H) (i : Fin n) (x : H) : H :=
   x - η • g i x
 
 /-- **Baillon–Haddad theorem**: a convex differentiable function `f : H → ℝ` whose gradient `grad`

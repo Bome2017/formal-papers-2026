@@ -1,6 +1,6 @@
 # Fractional Quantum Hall States: Infinite Matrix Product Representation and its Implications
 
-Lean 4 formalization of **Severin Schraven, Simone Warzel**, *"Fractional Quantum Hall States: Infinite Matrix Product Representation and its Implications"* (`arXiv:2601.12165v3`, `FQHS_as_MPS_CMP.tex`), in `namespace Papers.arxiv_2601_12165` (re-exported by `Papers/arxiv_2601_12165.lean`).
+Lean 4 formalization of **Severin Schraven, Simone Warzel**, *"Fractional Quantum Hall States: Infinite Matrix Product Representation and its Implications"* (`arXiv:2601.12165v3`, `FQHS_as_MPS_CMP.tex`), in `namespace Papers.arxiv_2601_12165` (import concrete leaves `Papers.arxiv_2601_12165.*` directly).
 
 ## Source & Attribution
 
@@ -57,7 +57,7 @@ All definitions, intermediate lemmas, propositions, corollaries, and main theore
 | Source Reference (`FQHS_as_MPS_CMP.tex`, v3) | Lean 4 Declarations (`Papers.arxiv_2601_12165`) |
 | :--- | :--- |
 | Def. 1.1 (root partition) | `rootPart` |
-| Thm. 1.1 (root-state iMPS expansion, Eqs. (1.6)–(1.7)) | `transitionPoly`, `transitionPoly_unique_of_weight_le`, `wCoeff`, `wCoeff_rootPart`, `monomialSymm_mul_vandermonde_eq_mps_partitions`, `thm_root_states_transitionPoly_nonunique_of_lt` |
+| Thm. 1.1 (root-state iMPS expansion, Eqs. (1.6)–(1.7)) | `transitionPoly`, `transitionPoly_unique`, `transitionPoly_unique_of_forall`, `wCoeff`, `wCoeff_rootPart`, `monomialSymm_mul_vandermonde_eq_mps_partitions`, `thm_root_states_transitionPoly_nonunique_of_lt` |
 | Cor. 1.3 (planar expansion, Eq. (1.12)) | `planarOrbital`, `planarPaperEval`, `inner_eq_integral_planarPaperEval`, `planarSlaterVec`, `planarWavefn`, `planarPaperEval_planarWavefn`, `planarWavefn_eq_sum_sectorPart` |
 | Cor. 1.4 (cylinder expansion, Eqs. (1.14)–(1.16)) | `cylOrbital`, `cylSlaterRaw`, `cylCoeff`, `cylCoeff_rootPart`, `cylWavefn`, `norm_sq_cylWavefn` |
 | Def. 1.2 (root segmentation, Eq. (1.18)) | `Segmentation`, `voidSegment`, `bConcat` |
@@ -102,8 +102,8 @@ All counterexamples, disproofs, strengthenings, and repaired statements listed b
 - **Source location**: Theorem 1.1 (Equations (1.4) and (1.6)–(1.7), `FQHS_as_MPS_CMP.tex`, `arXiv:2601.12165v3`).
 - **Clarification**: Theorem 1.1 states that the representation of $m_b(z_1,\dots,z_N)\prod_{1 \le j < k \le N}(z_j - z_k)^q$ determines a unique symmetric polynomial $\mathrm{Pol}_b$ independent of $N$, without restricting $N \ge |b|$ when uniqueness is asserted at a single particle number $N$. For fixed $N < |b|$, distinct symmetric polynomials in infinitely many power-sum generators agree upon specialization to $N$ variables.
 - **Lean verification & resolution**:
-  - Counterexample for $N < |b|$ ($N = 1, b = (2)$): `Papers.arxiv_2601_12165.thm_root_states_transitionPoly_nonunique_of_lt` (`RootStates.lean`).
-  - Unique universal polynomial $\mathrm{Pol}_b$ in the ring of symmetric functions (and uniqueness on $N$-variable alphabets whenever $N \ge |b|$): `Papers.arxiv_2601_12165.transitionPoly`, `Papers.arxiv_2601_12165.transitionPoly_unique_of_weight_le` (`TransitionPolynomials.lean`), and `Papers.arxiv_2601_12165.monomialSymm_mul_vandermonde_eq_mps_partitions` (`RootStates.lean`).
+  - Counterexample for $N < |b|$ ($N = 1, b = (2)$): `Papers.arxiv_2601_12165.thm_root_states_transitionPoly_nonunique_of_lt` (`TransitionPolynomials.lean`).
+  - Unique universal polynomial $\mathrm{Pol}_b$ in the ring of symmetric functions (uniqueness on $N$-variable alphabets whenever $N \ge |b|$, and unconditionally when Eq. (1.4) holds across all $M \in \mathbb{N}$): `Papers.arxiv_2601_12165.transitionPoly`, `Papers.arxiv_2601_12165.transitionPoly_unique`, `Papers.arxiv_2601_12165.transitionPoly_unique_of_forall` (`TransitionPolynomials.lean`), and `Papers.arxiv_2601_12165.monomialSymm_mul_vandermonde_eq_mps_partitions` (`RootStates.lean`).
 
 ---
 
@@ -129,20 +129,20 @@ All counterexamples, disproofs, strengthenings, and repaired statements listed b
 
 ### 5. Sub-Block Endpoint Typo in Lemma 4.5 and Proposition 4.6
 
-- **Source location**: Lemma 4.5 and the proof of Proposition 4.6 in Section 4.3 (`FQHS_as_MPS_CMP.tex`, `arXiv:2601.12165v3`).
-- **Discrepancy**: In the v1 preprint, Lemma 4.5 printed the subtracted norm-square product with sub-block endpoints $(m+1, N)$ and $(1, n-1)$ (and in Proposition 4.6 with $(m+1, N)$ and $(1, n)$), whose total particle count $(N - m) + (n - 1)$ differs from the first term's particle count $(m - n + 1) + N$ by $2(m - n + 1) \ge 2$. By contrast, both the conditioning decomposition and the switching bijection in the proof of Lemma 4.5 (swapping suffixes after a common renewal boundary $a \in [n, m]$) pair $[n, m)$ and $[0, N)$ against $[n, N)$ and $[0, m)$ (1-indexed $(n+1, N)$ and $(1, m)$). In addition, using the universal slack estimate $3 e^{-6/5} < 1$ avoids any subexponential partition prefactor or $\ln(4)$ rate loss altogether.
+- **Source location**: Lemma 4.5 and the proof of Proposition 4.6 in Section 4.3 (`FQHS_as_MPS_CMP.tex`, lines 1897–1911 and 1999–2003, `arXiv:2601.12165v3`).
+- **Discrepancy**: In the v1 draft, Lemma 4.5 printed the subtracted norm-square product with sub-block endpoints $(m+1, N)$ and $(1, n-1)$ (and in Proposition 4.6 with $(m+1, N)$ and $(1, n)$), whose total particle count $(N - m) + (n - 1)$ differs from the first term's particle count $(m - n + 1) + N$ by $2(m - n + 1) \ge 2$. In `FQHS_as_MPS_CMP.tex` (`v3`), the statement displays at lines 1900 and 2002 were corrected to $b(n,N)$ and $b(1,m)$ (matching the conditioning decomposition and the switching bijection swapping suffixes after a common renewal boundary $a \in [n, m]$, pairing $[n, m)$ and $[0, N)$ against $[n, N)$ and $[0, m)$), though the outer summation upper limits $\tilde{r} = 1, \dots, N-m$ and $\tilde{s} = 1, \dots, n-1$ still appear in the proof display at line 1910. In addition, using the universal slack estimate $3 e^{-6/5} < 1$ avoids any subexponential partition prefactor or $\ln(4)$ rate loss altogether.
 - **Lean verification & resolution**:
-  - Particle-count identity and explicit family $b_D = (0, 0, 0, D)$ at $q = 2, N = 4, n = 1, m = 3$ refuting exponential decay for the literal $[3, 4) / [0, 1)$ pairing: `Papers.arxiv_2601_12165.erratum_lemma45_literal_indices_fail` (`ClusteringSwitching.lean`).
+  - Particle-count identity and explicit family $b_D = (0, 0, 0, D)$ at $q = 2, N = 4, n = 1, m = 3$ refuting exponential decay for the $(m+1, N)$ / $(1, n-1)$ pairing: `Papers.arxiv_2601_12165.erratum_lemma45_literal_indices_fail` (`ClusteringSwitching.lean`).
   - Repaired Lemma 4.5 for $[n, m), [0, N)$ vs. $[n, N), [0, m)$ (both the sharp subexponential-free form and the subexponential form when $P_{m+1} - P_n \ge d_{AB}/3$): `Papers.arxiv_2601_12165.abs_norm_sq_cylBlockWavefnAB_mul_sub_le` and `Papers.arxiv_2601_12165.abs_norm_sq_cylBlockWavefnAB_mul_sub_paper_le` (`ClusteringSwitching.lean`).
 
 ---
 
 ### 6. Truncated vs. Untruncated Norm Factor in Proposition 4.6 and Adjoint Perturbation in Theorem 1.8
 
-- **Source location**: Proposition 4.6 and proof of Theorem 1.8 in Section 4.3 (`FQHS_as_MPS_CMP.tex`, `arXiv:2601.12165v3`).
+- **Source location**: Proposition 4.6 and proof of Theorem 1.8 in Section 4.3 (`FQHS_as_MPS_CMP.tex`, lines 1984–2032, `arXiv:2601.12165v3`).
 - **Discrepancy**:
   1. Proposition 4.6 writes $\|\Psi_{b,N}\|^2$ in the unnormalized covariance $\langle \Psi_{b,N}^{(AB)}, A B \Psi_{b,N}^{(AB)} \rangle \|\Psi_{b,N}\|^2 - \langle \Psi_{b,N}^{(AB)}, A \Psi_{b,N}^{(AB)} \rangle \langle \Psi_{b,N}^{(AB)}, B \Psi_{b,N}^{(AB)} \rangle$, whereas exact vanishing on a long elementary block and the conditioning identity use $\|\Psi_{b,N}^{(AB)}\|^2$. Because $\|\Psi_{b,N}\|^2 - \|\Psi_{b,N}^{(AB)}\|^2 = \|\Psi_{b,N} - \Psi_{b,N}^{(AB)}\|^2$ decays at the same exponential rate $\exp(-C_q(\gamma) d_{AB} / 3)$ by Corollary 4.3, both versions satisfy exponential decay for $d_{AB} \ge d_q(\gamma)$.
-  2. In the proof of Theorem 1.8, bounding $\langle \Psi, O \Psi \rangle - \langle \Psi^{(AB)}, O \Psi^{(AB)} \rangle$ for unbounded bosonic observables ($q$ even) via $\langle \Psi - \Psi^{(AB)}, O \Psi \rangle + \langle O^* \Psi^{(AB)}, \Psi - \Psi^{(AB)} \rangle$ requires $\|O^* \Psi^{(AB)}\|$ rather than $\|O \Psi^{(AB)}\|$.
+  2. In the proof of Theorem 1.8 (`FQHS_as_MPS_CMP.tex:2028`), bounding $\langle \Psi, O \Psi \rangle - \langle \Psi^{(AB)}, O \Psi^{(AB)} \rangle$ for unbounded bosonic observables ($q$ even) via $\langle \Psi - \Psi^{(AB)}, O \Psi \rangle + \langle O^* \Psi^{(AB)}, \Psi - \Psi^{(AB)} \rangle$ requires $\|O^* \Psi^{(AB)}\|$ rather than $\|O \Psi^{(AB)}\|$.
 - **Lean verification & resolution**:
   - Truncated clustering (Proposition 4.6): `Papers.arxiv_2601_12165.abs_truncated_cov_cylWavefnAB_le` and `Papers.arxiv_2601_12165.abs_truncated_cov_cylWavefnAB_le_of_odd` (`TruncatedClustering.lean`).
   - Adjoint perturbation bound and Headline Theorem 1.8: `Papers.arxiv_2601_12165.inner_cylWord_self_sub_eq`, `Papers.arxiv_2601_12165.norm_endExpectation_word_sub_le`, `Papers.arxiv_2601_12165.exponential_clustering`, and `Papers.arxiv_2601_12165.exponential_clustering_odd` (`ExponentialClustering.lean`).
@@ -151,10 +151,11 @@ All counterexamples, disproofs, strengthenings, and repaired statements listed b
 
 ### 7. Thermodynamic Pressure Bound `> 1` vs. `> 0` and $q = 1$ Degeneracy in Corollary A.3
 
-- **Source location**: Corollary A.3 in Appendix A.3 (`FQHS_as_MPS_CMP.tex`, `arXiv:2601.12165v3`).
+- **Source location**: Corollary A.3 in Appendix A.3 (`FQHS_as_MPS_CMP.tex`, lines 2164–2186, `arXiv:2601.12165v3`).
 - **Discrepancy**:
-  1. Corollary A.3 writes $\lim_{N\to\infty} N^{-1}\ln\|\Psi_{b,N}\|^2 = -\ln r > 1$ (conflating $-\ln r > 0$ with $r^{-1} > 1$) and does not exclude $q = 1$. For $q = 1$ and $b = 0$ (filled lowest Landau level Slater determinant), $\|\Psi_{0,N}\|^2 = 1$ for every $N \ge 1$, so $\alpha_n = 0$ for all $n \ge 2$, $r = 1$, and $-\ln r = 0$.
+  1. Corollary A.3 (`FQHS_as_MPS_CMP.tex:2169`) prints $r^{-1} \coloneqq \lim_{N\to\infty} N^{-1}\ln C_N = \sup_{N \ge M} N^{-1}\ln C_N > 1$ (conflating the renewal radius inverse $r^{-1} > 1$ with the Fekete log-norm rate $-\ln r > 0$) and does not exclude $q = 1$. For $q = 1$ and $b = 0$ (filled lowest Landau level Slater determinant), $\|\Psi_{0,N}\|^2 = 1$ for every $N \ge 1$, so $\alpha_n = 0$ for all $n \ge 2$, $r = 1$, and $-\ln r = 0$.
   2. Moreover, whenever $1 \le q$ and $C_q(\gamma) > 0$, one has $r \ge 1/2$, so $-\ln r \le \ln 2 < 1$ is always strictly less than $1$ (the quantity strictly exceeding $1$ for $q \ge 2$ is $r^{-1}$, corresponding to $-\ln r > 0$).
+  3. In the finite-$N$ convergence rate bound (`FQHS_as_MPS_CMP.tex:2176`), the denominator prints $e^{-b^{(2)}_N}$ (where $b^{(2)} \in \mathbb{N}_0^M$ has length $M < N$); applying Theorem A.2 to the kernel $\alpha_n = \|\widehat{\Psi}_{0,n}\|^2 \le 1 \cdot e^{-C_q(\gamma)q(n-1)}$ uses $C = 1$ (matching $1 / (1 + 1/(1 - e^{-C_q(\gamma)q}))$).
 - **Lean verification & resolution**:
   - Counterexamples at $q = 1$ ($\gamma = 4$) and $q = 2$ ($\gamma = 5$): `Papers.arxiv_2601_12165.erratum_pressure_fermion_laughlin_counterexample` and `Papers.arxiv_2601_12165.erratum_pressure_boson_large_gamma_counterexample` (`CylinderNormRenewal.lean`).
   - Strict positivity $-\ln r > 0$ (`r < 1`), boundary-void independence of $\lim_{N\to\infty} N^{-1}\ln\|\Psi_{b,N}\|^2 = -\ln r$, and exponential renewal convergence $|D_m r^m - \tilde{\beta}(r)/\mu| \le M_0 R^{-m}$ for all $q \ge 2$ with $C_q(\gamma) > 0$: `Papers.arxiv_2601_12165.laughlinRadius_lt_one`, `Papers.arxiv_2601_12165.tendsto_log_rightBoundaryVoid_div`, and `Papers.arxiv_2601_12165.rightBoundary_renewal_exp_convergence` (`CylinderNormRenewal.lean`).
@@ -163,10 +164,22 @@ All counterexamples, disproofs, strengthenings, and repaired statements listed b
 
 ### 8. Permutation Sign Typo and Mode-(Anti)commutation Remark in Appendix B.2
 
-- **Source location**: Appendix B.2 (`FQHS_as_MPS_CMP.tex`, `arXiv:2601.12165v3`).
+- **Source location**: Appendix B.2 (`FQHS_as_MPS_CMP.tex`, lines 2282–2296, `arXiv:2601.12165v3`).
 - **Discrepancy**:
-  1. The right-hand side of the mode-product permutation identity in Appendix B.2 prints $V_{k_1 - h}\cdots V_{k_N - h}$ instead of $V_{-k_1 - h}\cdots V_{-k_N - h}$ (omitting the minus signs on $k_1,\dots,k_N$).
-  2. The final Remark of Appendix B.2 states that the Estienne–Papić–Regnault–Bernevig mode operators $V_{-m-h}$ fail to (anti)commute, based on an intermediate calculation that drops $-\ell$ from the subscript of $W_{k-\ell}$ (writing $W_{m-q-\ell} W_k |2q+\ell\rangle$ instead of $W_{m-q-\ell} W_{k-\ell} |2q+\ell\rangle$) and prints $|0\rangle$ for $|-2q\rangle$. Under the paper's definition $V_{-m-h} = \sum_{N \in \mathbb{Z}} W_{m-N} T P_N$, keeping $W_{k-\ell}$ restores exact (anti)commutation $V_{-m-h} V_{-k-h} = (-1)^q V_{-k-h} V_{-m-h}$ on the entire dense core.
+  1. The right-hand side of the mode-product permutation identity in Appendix B.2 (`FQHS_as_MPS_CMP.tex:2284`) prints $V_{k_1 - h}\cdots V_{k_N - h}$ instead of $V_{-k_1 - h}\cdots V_{-k_N - h}$ (omitting the minus signs on $k_1,\dots,k_N$).
+  2. The final Remark of Appendix B.2 (`FQHS_as_MPS_CMP.tex:2289-2296`) states that the Estienne–Papić–Regnault–Bernevig mode operators $V_{-m-h}$ fail to (anti)commute, based on an intermediate calculation that drops $-\ell$ from the subscript of $W_{k-\ell}$ (writing $W_{m-q-\ell} W_k |2q+\ell\rangle$ instead of $W_{m-q-\ell} W_{k-\ell} |2q+\ell\rangle$) and prints $|0\rangle$ for $|-2q\rangle$. Under the paper's definition $V_{-m-h} = \sum_{N \in \mathbb{Z}} W_{m-N} T P_N$, keeping $W_{k-\ell}$ restores exact (anti)commutation $V_{-m-h} V_{-k-h} = (-1)^q V_{-k-h} V_{-m-h}$ on the entire dense core.
 - **Lean verification & resolution**:
   - Disproof of the un-negated permutation formula and proof of the negated identity: `Papers.arxiv_2601_12165.erratum_permutation_sign_disproof` and `Papers.arxiv_2601_12165.inner_extCoreVac_estienneProd_perm` (`ModeComparison.lean`).
   - Disproofs of the intermediate Remark steps and proof of exact $(-1)^q$-(anti)commutation on `ExtFockCore`: `Papers.arxiv_2601_12165.erratum_remark_L2290_disproof`, `Papers.arxiv_2601_12165.erratum_remark_L2293_at_zero`, `Papers.arxiv_2601_12165.erratum_remark_L2293_at_neg_two_q`, `Papers.arxiv_2601_12165.erratum_remark_non_anticomm_disproof`, `Papers.arxiv_2601_12165.estienneMode_mul_estienneMode`, `Papers.arxiv_2601_12165.estienneMode_comm_of_even`, and `Papers.arxiv_2601_12165.estienneMode_anticomm_of_odd` (`ModeComparison.lean`).
+
+---
+
+### 9. Non-Trivial Source Requirement and Boundary Split in Lemma A.1
+
+- **Source location**: Lemma A.1 in Appendix A.1 (`FQHS_as_MPS_CMP.tex`, lines 2060–2066, `arXiv:2601.12165v3`).
+- **Clarification**: Lemma A.1 states that for $R_\alpha > 0$ and $\alpha_1 > 0$, the convergence radius $r$ of $C(z) = \sum_{n=1}^\infty C_n z^n$ satisfies $r = \min\{R_\beta, \min\{t \in [0, R_\alpha] : \alpha(t) = 1\}\} \le \min\{R_\beta, \alpha_1^{-1}\}$. Two boundary conditions are implicit:
+  1. If $\beta_n = 0$ for all $n \ge 1$, then $C_n = 0$ for all $n \ge 1$ and $r = \infty$, independent of $\alpha$; hence nontriviality ($\exists n \ge 1,\, \beta_n > 0$) is required for $r \le R_\alpha$ and for the $\alpha(t) = 1$ cutoff.
+  2. When $\alpha(t) < 1$ on $[0, R_\alpha]$ (for example, $\alpha_n = 1/(10 n^2)$ and $\beta_1 = 1, \beta_{\ge 2} = 0$, giving $R_\alpha = r = 1$ with $\alpha(t) \le \pi^2/60 < 1$ on $[0, 1]$), the set $\{t \in [0, R_\alpha] : \alpha(t) = 1\}$ is empty and $r = \min\{R_\beta, R_\alpha\}$.
+- **Lean verification & resolution**:
+  - Boundary counterexamples: `Papers.arxiv_2601_12165.seriesRadius_eq_top_of_beta_zero` ($\beta \equiv 0$) and `Papers.arxiv_2601_12165.exists_renewal_alpha_lt_one_on_closed_radius` ($\alpha_n = 1/(10 n^2)$) (`DiscreteRenewal.lean`).
+  - Both positive branches under $\exists n \ge 1,\, 0 < \beta_n$: the crossing branch (`1 ≤ α(t)` for some $t < R_\alpha$, including the sufficient criterion $\alpha_1^{-1} < R_\alpha$) in `Papers.arxiv_2601_12165.seriesRadius_eq_min_of_exists_ge_one` and `Papers.arxiv_2601_12165.seriesRadius_eq_min_of_inv_lt_radius`, and the subcritical-interior branch (`α(t) < 1` on $[0, R_\alpha)$) in `Papers.arxiv_2601_12165.seriesRadius_eq_min_of_forall_lt_one` (`DiscreteRenewal.lean`).

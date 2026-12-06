@@ -52,18 +52,18 @@ inequality for `Polynomial.jacobiPoly` throughout `-1 / 2 < α, β`, settling Sz
 ## Source correspondence
 
 * `SzegoConj.tex`:
-  - `\label{lem:phase-monotonicity}`: `Polynomial.jacobiPruferPhaseSpeed_pos` through
+  - Lemma 2.1: `Polynomial.jacobiPruferPhaseSpeed_pos` through
     `Polynomial.strictMonoOn_jacobiPruferPhase`.
-  - `\label{lem:phase-range}`: `Polynomial.jacobiPruferPhase_pi` through
+  - Lemma 2.2: `Polynomial.jacobiPruferPhase_pi` through
     `Polynomial.abs_eval_normalizedJacobiPoly_jacobiExtremum_eq_amp`.
-  - `\label{lem:phase-comparison}`: `Polynomial.jacobiPruferPhase_lt_succ`,
+  - Lemma 2.3: `Polynomial.jacobiPruferPhase_lt_succ`,
     `Polynomial.jacobiInvPhase_succ_lt`.
-  - `\label{lem:q-comparison}`: `Polynomial.jacobiNormCoeff`, `Polynomial.jacobiNormCoeff_lt_succ`.
-  - `\label{prop:amplitude-comparison}`: `Polynomial.jacobiPhaseAmp` through
+  - Lemma 2.4: `Polynomial.jacobiNormCoeff`, `Polynomial.jacobiNormCoeff_lt_succ`.
+  - Proposition 2.1: `Polynomial.jacobiPhaseAmp` through
     `Polynomial.jacobiPhaseAmp_succ_lt`.
-  - `\label{thm:main}`: `Polynomial.abs_eval_normalizedJacobiPoly_jacobiExtremum_succ_lt` through
+  - Theorem 1.1: `Polynomial.abs_eval_normalizedJacobiPoly_jacobiExtremum_succ_lt` through
     `Polynomial.abs_eval_jacobiPoly_div_eval_one_succ_lt_of_strictAntiOn`.
-  - `\label{conj:szego-askey}`: `Polynomial.szego_conjecture_jacobi_extrema`.
+  - Conjecture 1.1: `Polynomial.szego_conjecture_jacobi_extrema`.
 
 ## Formalization Notes
 

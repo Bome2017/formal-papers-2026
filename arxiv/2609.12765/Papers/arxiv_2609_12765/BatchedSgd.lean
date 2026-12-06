@@ -47,22 +47,22 @@ and Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`ar
 
 From `main_v4.tex` (`arXiv:2609.12765v4`):
 
-* `\label{lem:VR_subG}`, `\label{eqn:VR_subG}`:
+* Lemma 4 / Eq. (17) (`main_v4.tex:473–478`):
   `Optimization.variance_reduced_normSubgaussian`.
-* `\label{lem:VR_sn}`, `\label{eqn:VR_noise}`:
+* Lemma 5 / Eq. (18) (`main_v4.tex:481–488`):
   `Optimization.batchedSgdNoise`, `Optimization.batchedSgdNoise_def`,
   `Optimization.batchedSgdNoise_zero`, `Optimization.batchedSgdNoise_eq_avg`,
   `Optimization.measurable_batchedSgdNoise`, `Optimization.batchedSgd_noise_sq_norm_high_prob`.
-* `\label{lem:onestep_sc}`, `\label{eqn:main_decomp}`:
+* Lemma 3 / Eq. (15) (`main_v4.tex:436–442`):
   `Optimization.batchedSgd_stronglyConvex_horizon_bound`.
-* `\label{thm:sc}`, `\label{eqn:final_sc}`:
+* Theorem 1 / Eq. (16) (`main_v4.tex:452–460`):
   `Optimization.batchedSgd_stronglyConvex_convergence`.
-* `\label{thm:nc}`, `\label{eqn:nonconvex_sgd}`:
+* Theorem 2 / Eq. (26) (`main_v4.tex:552–568`):
   `Optimization.batchedSgd_nonconvex_convergence`.
 
 ## Formalization notes
 
-* Theorem 2 (`arXiv:2609.12765v4`, lines 552–568): statement discrepancy in the step-size
+* Theorem 2 (`arXiv:2609.12765v4`, `main_v4.tex:552–568`): statement discrepancy in the step-size
   hypothesis. The theorem statement writes `α ≤ 1 / (2 * L)` for `K = √T`, whereas line 563 of
   the proof explicitly selects `α = 1 / (2 * L)` to replace `4 * r^{(0)} / (α * K)` by
   `8 * L * r^{(0)} / K` (see `Optimization.not_batchedSgd_nonconvex_le_stepsize` in
@@ -70,7 +70,7 @@ From `main_v4.tex` (`arXiv:2609.12765v4`):
   formalizes the repaired theorem under `α = 1 / (2 * L)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -112,7 +112,7 @@ section NoiseDefinitions
 
 /-- Batch gradient noise of `Batched SGD` at batch index `k`:
 `n_k = batchedRefinedGrad g ξ H (x^{(k)}) k ω - gradF (x^{(k)})`. -/
-def batchedSgdNoise {E Ξ Ω : Type*} [AddCommGroup E] [Module ℝ E]
+@[expose] def batchedSgdNoise {E Ξ Ω : Type*} [AddCommGroup E] [Module ℝ E]
     (gradF : E → E) (g : E → Ξ → E) (ξ : ℕ → Ω → Ξ)
     (α : ℝ) (H : ℕ) (x₀ : E) (k : ℕ) (ω : Ω) : E :=
   batchedRefinedGrad g ξ H (batchedSgdIter g ξ α H x₀ k ω) k ω -

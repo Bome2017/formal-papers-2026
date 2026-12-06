@@ -18,7 +18,7 @@ This module develops lattice translation equivalence (`TransEquiv`), canonical b
 normalization (`IsNormalized`, `normalizePolyomino`), finite normalized subtypes and enumeration
 counts (`RowConvexPolyomino`, `ColConvexPolyomino`, `rowConvexCount`, `colConvexCount`), equivalence
 with the lattice translation quotient, and the $90^\circ$ clockwise rotational bijection between
-row-convex and column-convex polyominoes from Sections 2 and 3 of Vincenzo M.
+row-convex and column-convex polyominoes from Sections 3 and 4 of Vincenzo M.
 Scarrica, *A Partition-Based Generating Function for Row-Convex Polyominoes* (`arXiv:2605.03203v1`,
 `main.tex`), formalized under standard Lean axioms.
 
@@ -40,10 +40,10 @@ Scarrica, *A Partition-Based Generating Function for Row-Convex Polyominoes* (`a
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2 (line 213, $S(n)$ as enumeration of row-convex polyominoes of area $n$ up to
+  - Section 3 (line 213, $S(n)$ as enumeration of row-convex polyominoes of area $n$ up to
     translation): `RowConvexPolyomino`, `rowConvexCount`, `rowConvexQuotientEquiv`,
     `rowConvexCount_eq_card_quotient`.
-  - Section 3, Corollary 3.2 (`\label{cor:rowcol}`, lines 496–508): `ColConvexPolyomino`,
+  - Section 4, Corollary 4.2 (lines 496–508): `ColConvexPolyomino`,
     `colConvexCount`, `rowConvexEquivColConvex`, `rowConvexCount_eq_colConvexCount`.
 
 ## Formalization Notes
@@ -67,6 +67,7 @@ private lemma mem_map_gridIso (e : gridGraphZ2 ≃g gridGraphZ2) (P : Finset (�
 
 /-- Translate a finite lattice configuration $P \subseteq \mathbb{Z} \times \mathbb{Z}$ by the
 offset $t \in \mathbb{Z} \times \mathbb{Z}$, sending each cell $c \in P$ to $c + t$. -/
+@[nolint defsWithUnderscore]
 def translateBy (t : ℤ × ℤ) (P : Finset (ℤ × ℤ)) : Finset (ℤ × ℤ) :=
   P.map (gridTranslateIso t).toEquiv.toEmbedding
 
@@ -131,6 +132,7 @@ lemma isConvexPolyomino_translateBy_iff (t : ℤ × ℤ) (P : Finset (ℤ × ℤ
 /-- Two finite lattice configurations $P, Q \subseteq \mathbb{Z} \times \mathbb{Z}$ are *translation
 equivalent* (`TransEquiv P Q`) if $Q = \mathrm{translateBy}\, t\, P$ for some
 $t \in \mathbb{Z} \times \mathbb{Z}$. -/
+@[nolint defsWithUnderscore]
 def TransEquiv (P Q : Finset (ℤ × ℤ)) : Prop :=
   ∃ t : ℤ × ℤ, translateBy t P = Q
 
@@ -158,6 +160,7 @@ theorem equivalence_transEquiv : Equivalence TransEquiv :=
   ⟨transEquiv_refl, TransEquiv.symm, TransEquiv.trans⟩
 
 /-- The `Setoid` of finite lattice configurations modulo lattice translation. -/
+@[nolint defsWithUnderscore]
 def transEquivSetoid : Setoid (Finset (ℤ × ℤ)) where
   r := TransEquiv
   iseqv := equivalence_transEquiv
@@ -165,6 +168,7 @@ def transEquivSetoid : Setoid (Finset (ℤ × ℤ)) where
 /-- A finite lattice configuration $P \subseteq \mathbb{Z} \times \mathbb{Z}$ is *canonically
 normalized* (`IsNormalized P`) if its bottom-most row lies at $y = 0$ and the leftmost cell of row
 $y = 0$ lies at $(0, 0)$. -/
+@[nolint defsWithUnderscore]
 def IsNormalized (P : Finset (ℤ × ℤ)) : Prop :=
   (0, 0) ∈ P ∧ (∀ c ∈ P, 0 ≤ c.2) ∧ (∀ x : ℤ, (x, 0) ∈ P → 0 ≤ x)
 
@@ -187,6 +191,7 @@ lemma IsNormalized.nonempty {P : Finset (ℤ × ℤ)} (hP : IsNormalized P) : P.
   ⟨(0, 0), hP.zero_mem⟩
 
 /-- Computable decidability of `IsNormalized`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsNormalized (P : Finset (ℤ × ℤ)) : Decidable (IsNormalized P) :=
   decidable_of_iff ((0, 0) ∈ P ∧ (∀ c ∈ P, 0 ≤ c.2) ∧ (∀ c ∈ P, c.2 = 0 → 0 ≤ c.1)) (by
     rw [isNormalized_iff]
@@ -214,6 +219,7 @@ theorem eq_of_isNormalized_of_transEquiv {P Q : Finset (ℤ × ℤ)} (hP : IsNor
 
 /-- Canonical translation normalization of $P \subseteq \mathbb{Z} \times \mathbb{Z}$, shifting
 `anchorCell P` to the origin $(0, 0)$. -/
+@[nolint defsWithUnderscore]
 def normalizePolyomino (P : Finset (ℤ × ℤ)) : Finset (ℤ × ℤ) :=
   translateBy (-anchorCell P) P
 
@@ -327,15 +333,18 @@ theorem subset_boundingBox_of_isPolyomino_isNormalized {P : Finset (ℤ × ℤ)}
   rw [Finset.mem_product, Finset.mem_Icc, Finset.mem_Icc]; omega
 
 /-- The type of canonically normalized row-convex polyominoes of area $N$. -/
+@[nolint defsWithUnderscore]
 abbrev RowConvexPolyomino (N : ℕ) : Type :=
   {P : Finset (ℤ × ℤ) // IsRowConvexPolyomino P ∧ P.card = N ∧ IsNormalized P}
 
 /-- The type of canonically normalized column-convex polyominoes of area $N$. -/
+@[nolint defsWithUnderscore]
 abbrev ColConvexPolyomino (N : ℕ) : Type :=
   {P : Finset (ℤ × ℤ) // IsColConvexPolyomino P ∧ P.card = N ∧ IsNormalized P}
 
 /-- Computable `Fintype` instance on `RowConvexPolyomino` via the $[-N, N] \times [0, N]$
 bounding box. -/
+@[nolint defsWithUnderscore]
 instance instFintypeRowConvexPolyomino (N : ℕ) : Fintype (RowConvexPolyomino N) :=
   Fintype.subtype
     (((Finset.Icc (-(N : ℤ)) (N : ℤ) ×ˢ Finset.Icc (0 : ℤ) (N : ℤ)).powerset).filter
@@ -347,6 +356,7 @@ instance instFintypeRowConvexPolyomino (N : ℕ) : Fintype (RowConvexPolyomino N
 
 /-- Computable `Fintype` instance on `ColConvexPolyomino` via the $[-N, N] \times [0, N]$
 bounding box. -/
+@[nolint defsWithUnderscore]
 instance instFintypeColConvexPolyomino (N : ℕ) : Fintype (ColConvexPolyomino N) :=
   Fintype.subtype
     (((Finset.Icc (-(N : ℤ)) (N : ℤ) ×ˢ Finset.Icc (0 : ℤ) (N : ℤ)).powerset).filter
@@ -358,6 +368,7 @@ instance instFintypeColConvexPolyomino (N : ℕ) : Fintype (ColConvexPolyomino N
 
 /-- The number $S_{\mathrm{row}}(N)$ of row-convex polyominoes of area $N$ up to lattice
 translation. -/
+@[nolint defsWithUnderscore]
 def rowConvexCount (N : ℕ) : ℕ := Fintype.card (RowConvexPolyomino N)
 
 lemma rowConvexCount_def (N : ℕ) : rowConvexCount N = Fintype.card (RowConvexPolyomino N) := by rfl
@@ -369,6 +380,7 @@ lemma rowConvexCount_def (N : ℕ) : rowConvexCount N = Fintype.card (RowConvexP
 
 /-- The number $S_{\mathrm{col}}(N)$ of column-convex polyominoes of area $N$ up to lattice
 translation. -/
+@[nolint defsWithUnderscore]
 def colConvexCount (N : ℕ) : ℕ := Fintype.card (ColConvexPolyomino N)
 
 lemma colConvexCount_def (N : ℕ) : colConvexCount N = Fintype.card (ColConvexPolyomino N) := by rfl
@@ -379,12 +391,14 @@ lemma colConvexCount_def (N : ℕ) : colConvexCount N = Fintype.card (ColConvexP
     Finset.card_ne_zero_of_mem hcc.isPolyomino.nonempty.choose_spec hcard⟩
 
 /-- Translation `Setoid` on unnormalized row-convex polyominoes of area $N$. -/
+@[nolint defsWithUnderscore]
 def rowConvexTransSetoid (N : ℕ) :
     Setoid {P : Finset (ℤ × ℤ) // IsRowConvexPolyomino P ∧ P.card = N} :=
   Setoid.comap Subtype.val transEquivSetoid
 
 /-- Canonical equivalence between the translation quotient of unnormalized row-convex polyominoes of
 area $N$ and `RowConvexPolyomino N`. -/
+@[nolint defsWithUnderscore]
 def rowConvexQuotientEquiv (N : ℕ) :
     Quotient (rowConvexTransSetoid N) ≃ RowConvexPolyomino N where
   toFun := Quotient.lift
@@ -410,6 +424,7 @@ def rowConvexQuotientEquiv (N : ℕ) :
 
 /-- Computable `Fintype` instance on the translation quotient of row-convex polyominoes of area
 $N$. -/
+@[nolint defsWithUnderscore]
 instance instFintypeRowConvexQuotient (N : ℕ) : Fintype (Quotient (rowConvexTransSetoid N)) :=
   Fintype.ofEquiv (RowConvexPolyomino N) (rowConvexQuotientEquiv N).symm
 
@@ -456,6 +471,7 @@ private lemma map_rotate90_map_rotate90_symm (P : Finset (ℤ × ℤ)) :
 column-convex polyominoes of area $N$, induced by $90^\circ$ clockwise rotation
 (`gridRotate90Iso.symm`, $(x, y) \mapsto (y, -x)$) followed by canonical translation
 normalization. -/
+@[nolint defsWithUnderscore]
 def rowConvexEquivColConvex (N : ℕ) : RowConvexPolyomino N ≃ ColConvexPolyomino N where
   toFun P :=
     ⟨normalizePolyomino (P.1.map gridRotate90Iso.symm.toEquiv.toEmbedding),

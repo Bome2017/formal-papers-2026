@@ -23,12 +23,11 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Measure.Count
 
 /-!
-# Zygmund and Exponential Young Function Examples and Errata 1a/1b
+# Zygmund and Exponential Young Function Examples and Discrepancies 1a/1b
 
-Formalizes Example 4.4(a)–(b) (`\label{L:Young-functions}` / `\label{L:Young-p-obecne}` /
-`\label{L:Young-p=q=infty}`, `body.tex:424-449`), global `Δ₂` modular equivalence, complementary
-asymptotics, and Errata #1a/#1b for Hanuš Kameník, *On certain fine properties of sequence
-spaces* (`arXiv:2609.17143`), under standard Lean axioms.
+Formalizes Example 4.4(a)–(b) (`body.tex:424-449`), global `Δ₂` modular equivalence,
+complementary asymptotics, and Discrepancies #1a/#1b for Hanuš Kameník, *On certain fine
+properties of sequence spaces* (`arXiv:2609.17143`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,13 +41,13 @@ spaces* (`arXiv:2609.17143`), under standard Lean axioms.
   Example 4.4(a) construction, repaired `Δ₂` modular equivalence, and `ℓ¹` identification.
 * `Papers.arxiv_2609_17143.exists_seqLuxemburgNorm_lt_top_and_tsum_enorm_eq_top_of_one_lt`,
   `Papers.arxiv_2609_17143.exists_seqLuxemburgNorm_lt_top_and_tsum_enorm_eq_top_of_eq_one_neg`,
-  `Papers.arxiv_2609_17143.zygmundYoung_erratum_1a`: Erratum #1a refutations.
+  `Papers.arxiv_2609_17143.zygmundYoung_erratum_1a`: Discrepancy #1a refutations.
 * `Papers.arxiv_2609_17143.youngComplement_zygmundProfile_of_one_lt`,
   `Papers.arxiv_2609_17143.youngComplement_zygmundProfile_of_eq_one_neg`,
   `Papers.arxiv_2609_17143.youngComplement_zygmundProfile_of_eq_one_zero_sim_zero`,
   `Papers.arxiv_2609_17143.not_nearZeroSim_youngComplement_zygmundProfile_one_zero_exp`,
   `Papers.arxiv_2609_17143.not_nearZeroSim_youngComplement_zygmundProfile_one_zero_expZygmund`:
-  complementary function asymptotics and Erratum #1b disproofs.
+  complementary function asymptotics and Discrepancy #1b disproofs.
 * `Papers.arxiv_2609_17143.exists_isYoungFunction_expZygmundProfile`,
   `Papers.arxiv_2609_17143.nearZeroSim_zero_iff_youngZeroSup_pos`,
   `Papers.arxiv_2609_17143.exists_isYoungFunction_nearZeroSim_zero`:
@@ -56,18 +55,18 @@ spaces* (`arXiv:2609.17143`), under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4 (`body.tex:426-439`, `\label{L:Young-functions}` / `\label{L:Young-p-obecne}`):
+* Section 4 (`body.tex:426-439`):
   Example 4.4(a) Young functions, modular equivalence, and complementary asymptotics.
 * Section 4 (`body.tex:441-445`): Example 4.4(b) exponential-Zygmund
   Young functions.
 
 ## Formalization Notes
 
-* **Erratum #1a** (`body.tex:431`): The claim `‖a‖_A < ∞ ↔ ∑ |a_n| < ∞` holds only for
+* **Discrepancy #1a** (`body.tex:431`): The claim `‖a‖_A < ∞ ↔ ∑ |a_n| < ∞` holds only for
   `p = 1, α = 0` (`zygmundYoung_lt_top_iff_tsum_enorm_lt_top`) and fails whenever `p > 1` or
   `p = 1, α < 0` (`zygmundYoung_erratum_1a`), repaired via `Δ₂` modular equivalence
   (`zygmundYoung_lt_top_iff_tsum_lt_top`).
-* **Erratum #1b** (`body.tex:437`): At `p = 1, α = 0`, `Ã ~ 0`
+* **Discrepancy #1b** (`body.tex:437`): At `p = 1, α = 0`, `Ã ~ 0`
   (`youngComplement_zygmundProfile_of_eq_one_zero_sim_zero`) rather than `e^{-t^{1/α}}`
   (`not_nearZeroSim_youngComplement_zygmundProfile_one_zero_exp`, `_expZygmund`).
 -/
@@ -277,7 +276,7 @@ theorem seqLuxemburgNorm_powerYoung_one (a : MeasurableSeq) :
     rw [seqLuxemburgNorm_eq_top_of_exists_eq_top ⟨n₀, top_unique hn₀⟩]
     exact (top_unique (top_unique hn₀ ▸ le_tsum (enormSeq a) n₀)).symm
 
-/-! ### Example 4.4(a): Zygmund power-logarithm Young functions and Erratum #1a -/
+/-! ### Example 4.4(a): Zygmund power-logarithm Young functions and Discrepancy #1a -/
 
 private noncomputable def powOneSubLog (a b t : ℝ) : ℝ := t ^ a * (1 - Real.log t) ^ b
 
@@ -659,7 +658,7 @@ theorem zygmundYoung_erratum_1a {p α : ℝ} (hpα : 1 < p ∨ (p = 1 ∧ α < 0
   exacts [exists_seqLuxemburgNorm_lt_top_and_tsum_enorm_eq_top_of_one_lt hp hA hsim,
     exists_seqLuxemburgNorm_lt_top_and_tsum_enorm_eq_top_of_eq_one_neg hα hA hsim]
 
-/-! ### Complementary function asymptotics and Erratum #1b -/
+/-! ### Complementary function asymptotics and Discrepancy #1b -/
 
 private lemma youngComplement_eq_iSup_lt {A : ℝ≥0 → ℝ≥0∞} (hA : IsYoungFunction A)
     {δ r : ℝ≥0} (hδ : 0 < δ) (hrA : (r : ℝ≥0∞) ≤ A δ) {s : ℝ≥0} (hs : s ≤ r / δ) :

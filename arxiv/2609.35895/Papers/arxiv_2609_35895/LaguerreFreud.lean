@@ -24,8 +24,7 @@ import Mathlib.Data.Nat.Choose.Basic
 /-!
 # Discrete Laguerre--Freud Dynamics and Leading Asymptotics
 
-Formalization of Section 4 (`\label{sec:laguerre-freud}`) and Section 7.4
-(`\label{eq:numerical-leading-asymptotics}`) of Hounkonnou (`arXiv:2609.35895v1`):
+Formalization of Section 5 and Section 8.4 (Eq. (102)) of Hounkonnou (`arXiv:2609.35895v1`):
 the discrete Pearson shift identity, the polynomial structure relation for
 `x^2 P_n(x - 1)`, strict positivity `0 < \gamma_n < \mu` and nonvanishing `P_n(0) \ne 0`,
 the local and shifted Laguerre--Freud equations, the scalar second-order difference equation
@@ -72,17 +71,17 @@ reduction to the local equations, and the large-degree asymptotics `\beta_n \sim
 
 `Arxiv_Hounkonnou1_Sept_27_2026_submitted.tex`
 (`arXiv:2609.35895v1`):
-`\label{sec:laguerre-freud}`, `\label{eq:lf-monic-recurrence}`,
-`\label{eq:hhr-original-first}`, `\label{eq:hhr-original-second}`,
-`\label{eq:lf-shifted-beta}`, `\label{eq:hhr-shifted-sum-relation}`,
-`\label{eq:hhr-shifted-first}`, `\label{eq:hhr-shifted-second}`,
-`\label{eq:lf-summed-left}`, `\label{eq:lf-summed-right}`,
-`\label{eq:lf-cumulative-identity}`, `\label{eq:lf-cumulative-elimination}`,
-`\label{eq:lf-prelocal-second}`, `\label{eq:lf-local-shifted-second}`,
-`\label{eq:laguerre-freud-first}`, `\label{eq:laguerre-freud-second}`,
-`\label{eq:gamma-from-beta-discrete}`, `\label{eq:gamma-next-discrete}`,
-`\label{eq:beta-next-discrete}`, `\label{eq:scalar-discrete-beta}`,
-`\label{eq:numerical-leading-asymptotics}`.
+Section 5, Eq. (48),
+Eq. (49), Eq. (50),
+Eq. (52), Eq. (53),
+Eq. (54), Eq. (55),
+Eq. (57), Eq. (58),
+Eq. (59), Eq. (60),
+Eq. (61), Eq. (62),
+Eq. (65), Eq. (66),
+Eq. (67), Eq. (68),
+Eq. (69), Eq. (72),
+Eq. (102).
 -/
 
 public section
@@ -574,7 +573,7 @@ theorem gammaCoeff_lt_mu {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) :
 
 /-! ### Local Laguerre--Freud system and scalar discrete equation -/
 
-/-- Shifted diagonal recurrence coefficient `b_n = \beta_n - n` (`\label{eq:lf-shifted-beta}`). -/
+/-- Shifted diagonal recurrence coefficient `b_n = \beta_n - n` (Eq. (52)). -/
 @[expose] def shiftedBeta (μ : ℝ) (n : ℕ) : ℝ :=
   betaCoeff μ n - (n : ℝ)
 
@@ -589,7 +588,7 @@ theorem betaCoeff_eq_add_shiftedBeta (μ : ℝ) (n : ℕ) :
 
 /-- First local Laguerre--Freud equation
 `\beta_n + \beta_{n-1} - n + 1 = \mu n / \gamma_n` for `n \ge 1`
-(`\label{eq:laguerre-freud-first}`). -/
+(Eq. (65)). -/
 theorem laguerre_freud_first {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) :
     betaCoeff μ n + betaCoeff μ (n - 1) - (n : ℝ) + 1 = μ * (n : ℝ) / gammaCoeff μ n := by
   have hstruct := X_sq_mul_genCharlierPoly_comp_sub_one hμ (n - 1)
@@ -627,7 +626,7 @@ theorem laguerre_freud_first {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) 
   linarith
 
 /-- First shifted Laguerre--Freud equation
-`(n + b_n + b_{n-1}) \gamma_n = \mu n` for `n \ge 1` (`\label{eq:hhr-shifted-first}`). -/
+`(n + b_n + b_{n-1}) \gamma_n = \mu n` for `n \ge 1` (Eq. (54)). -/
 theorem hhr_shifted_first {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) :
     ((n : ℝ) + shiftedBeta μ n + shiftedBeta μ (n - 1)) * gammaCoeff μ n = μ * (n : ℝ) := by
   have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by rw [Nat.cast_sub hn, Nat.cast_one]
@@ -640,7 +639,7 @@ theorem hhr_shifted_first {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) :
 
 /-- Second local Laguerre--Freud equation
 `(\gamma_{n+1} - \mu)(\gamma_n - \mu) = \mu (\beta_n - n)^2` for all `n \ge 0`
-(`\label{eq:laguerre-freud-second}`). -/
+(Eq. (66)). -/
 theorem laguerre_freud_second {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
     (gammaCoeff μ (n + 1) - μ) * (gammaCoeff μ n - μ) = μ * (betaCoeff μ n - (n : ℝ)) ^ 2 := by
   have hP_ne : (genCharlierPoly μ n).eval 0 ≠ 0 := eval_zero_genCharlierPoly_ne_zero hμ n
@@ -694,7 +693,7 @@ theorem shiftedBeta_ne_zero {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
     · linarith [gammaCoeff_lt_mu hμ hn]
 
 /-- Expression for `\gamma_n` in terms of `\beta_n, \beta_{n-1}`
-(`\label{eq:gamma-from-beta-discrete}`). -/
+(Eq. (67)). -/
 theorem gammaCoeff_eq_mu_mul_div {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) :
     gammaCoeff μ n = μ * (n : ℝ) / (betaCoeff μ n + betaCoeff μ (n - 1) - (n : ℝ) + 1) := by
   have h1 := laguerre_freud_first hμ hn
@@ -706,7 +705,7 @@ theorem gammaCoeff_eq_mu_mul_div {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤
   rw [eq_div_iff hγ_ne] at h1
   linarith
 
-/-- Recursive update for `\gamma_{n+1}` (`\label{eq:gamma-next-discrete}`). -/
+/-- Recursive update for `\gamma_{n+1}` (Eq. (68)). -/
 theorem gammaCoeff_succ_eq {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
     gammaCoeff μ (n + 1) =
       μ + μ * (betaCoeff μ n - (n : ℝ)) ^ 2 / (gammaCoeff μ n - μ) := by
@@ -720,7 +719,7 @@ theorem gammaCoeff_succ_eq {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
     eq_div_of_mul_eq hne h2
   linarith
 
-/-- Recursive update for `\beta_{n+1}` (`\label{eq:beta-next-discrete}`). -/
+/-- Recursive update for `\beta_{n+1}` (Eq. (69)). -/
 theorem betaCoeff_succ_eq {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
     betaCoeff μ (n + 1) =
       μ * ((n + 1 : ℕ) : ℝ) / gammaCoeff μ (n + 1) - betaCoeff μ n + (n : ℝ) := by
@@ -729,7 +728,7 @@ theorem betaCoeff_succ_eq {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
   linarith
 
 /-- Scalar second-order difference equation satisfied by `\{\beta_n\}_{n \ge 0}`
-(`\label{eq:scalar-discrete-beta}`). -/
+(Eq. (72)). -/
 theorem scalar_discrete_beta {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) :
     (((n + 1 : ℕ) : ℝ) / (betaCoeff μ (n + 1) + betaCoeff μ n - (n : ℝ)) - 1) *
       ((n : ℝ) / (betaCoeff μ n + betaCoeff μ (n - 1) - (n : ℝ) + 1) - 1) =
@@ -771,7 +770,7 @@ theorem scalar_discrete_beta {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) 
 
 /-- Second shifted Laguerre--Freud equation
 `\mu n (b_{n-1} - b_n) = \gamma_n (\gamma_{n+1} - \gamma_{n-1})` for `n \ge 1`
-(`\label{eq:hhr-shifted-second}`). -/
+(Eq. (55)). -/
 theorem hhr_shifted_second {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) :
     μ * (n : ℝ) * (shiftedBeta μ (n - 1) - shiftedBeta μ n) =
       gammaCoeff μ n * (gammaCoeff μ (n + 1) - gammaCoeff μ (n - 1)) := by
@@ -812,7 +811,7 @@ private lemma sum_gamma_mul_sub (μ : ℝ) (n : ℕ) :
 
 /-- Cumulative elimination identity
 `\mu (\sum_{j=0}^{n-1} b_j - n b_n) = \gamma_n \gamma_{n+1}`
-(`\label{eq:lf-cumulative-identity}`). -/
+(Eq. (59)). -/
 theorem lf_cumulative_identity {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
     μ * ((∑ j ∈ Finset.range n, shiftedBeta μ j) - (n : ℝ) * shiftedBeta μ n) =
       gammaCoeff μ n * gammaCoeff μ (n + 1) := by
@@ -824,7 +823,7 @@ theorem lf_cumulative_identity {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
 
 /-- Shifted cumulative sum relation
 `\gamma_n + \gamma_{n+1} = \sum_{j=0}^{n-1} b_j - b_n^2 - n b_n + \mu`
-(`\label{eq:hhr-shifted-sum-relation}`). -/
+(Eq. (53)). -/
 theorem hhr_shifted_sum_relation {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
     gammaCoeff μ n + gammaCoeff μ (n + 1) =
       (∑ j ∈ Finset.range n, shiftedBeta μ j) - (shiftedBeta μ n) ^ 2 -
@@ -851,7 +850,7 @@ private lemma sum_nat_cast_eq_choose_two (n : ℕ) :
 
 /-- First original Hounkonnou--Hounga--Ronveaux Laguerre--Freud equation
 `\gamma_n + \gamma_{n+1} = -\binom{n}{2} - \beta_n^2 + n \beta_n + \sum_{j=0}^{n-1} \beta_j + \mu`
-for all `n \ge 0` (`\label{eq:hhr-original-first}`). -/
+for all `n \ge 0` (Eq. (49)). -/
 theorem hhr_original_first {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
     gammaCoeff μ n + gammaCoeff μ (n + 1) =
       -((n.choose 2 : ℕ) : ℝ) - (betaCoeff μ n) ^ 2 + (n : ℝ) * betaCoeff μ n +
@@ -870,7 +869,7 @@ private lemma choose_succ_three_sub (n : ℕ) :
 /-- Second original Hounkonnou--Hounga--Ronveaux Laguerre--Freud equation
 `(\beta_n + \beta_{n+1}) \gamma_{n+1} = -n \sum_{j=0}^n \beta_j + n \gamma_{n+1} +
 \binom{n+1}{3} + \sum_{j=0}^n \beta_j^2 + 2 \sum_{j=1}^n \gamma_j + \gamma_{n+1}` for all
-`n \ge 0` (`\label{eq:hhr-original-second}`). -/
+`n \ge 0` (Eq. (50)). -/
 theorem hhr_original_second {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
     (betaCoeff μ n + betaCoeff μ (n + 1)) * gammaCoeff μ (n + 1) =
       -(n : ℝ) * (∑ j ∈ Finset.range (n + 1), betaCoeff μ j) + (n : ℝ) * gammaCoeff μ (n + 1) +
@@ -930,10 +929,10 @@ theorem hhr_original_second {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
     linear_combination ih + hdiff - hch
 
 /-- Explicit algebraic reduction from the shifted Hounkonnou--Hounga--Ronveaux equations
-(`\eqref{eq:hhr-shifted-sum-relation}`, `\eqref{eq:hhr-shifted-first}`,
-`\eqref{eq:hhr-shifted-second}`) to the local Laguerre--Freud equations
-(`\eqref{eq:laguerre-freud-first}`, `\eqref{eq:laguerre-freud-second}`) and the scalar
-second-order difference equation (`\eqref{eq:scalar-discrete-beta}`). -/
+(Eq. (53), Eq. (54),
+Eq. (55)) to the local Laguerre--Freud equations
+(Eq. (65), Eq. (66)) and the scalar
+second-order difference equation (Eq. (72)). -/
 theorem laguerre_freud_of_shifted_hhr {μ : ℝ} (hμ : μ ≠ 0) {β γ : ℕ → ℝ}
     (hγ₀ : γ 0 = 0) (hγ_ne : ∀ {n : ℕ}, 1 ≤ n → γ n ≠ 0)
     (h_sum :
@@ -1088,7 +1087,7 @@ theorem sub_gammaCoeff_lt {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) :
   exact (lt_div_iff₀ hn_pos).mpr hbound
 
 /-- Convergence `\gamma_n \to \mu` as `n \to \infty`
-(`\label{eq:numerical-leading-asymptotics}`). -/
+(Eq. (102)). -/
 theorem tendsto_gammaCoeff {μ : ℝ} (hμ : 0 < μ) :
     Filter.Tendsto (fun n : ℕ ↦ gammaCoeff μ n) Filter.atTop (𝓝 μ) := by
   have hupper :
@@ -1142,7 +1141,7 @@ theorem tendsto_betaCoeff_sub_nat {μ : ℝ} (hμ : 0 < μ) :
   exact habs
 
 /-- Leading asymptotic `\beta_n / n \to 1` as `n \to \infty`
-(`\label{eq:numerical-leading-asymptotics}`). -/
+(Eq. (102)). -/
 theorem tendsto_betaCoeff_div_nat {μ : ℝ} (hμ : 0 < μ) :
     Filter.Tendsto (fun n : ℕ ↦ betaCoeff μ n / (n : ℝ)) Filter.atTop (𝓝 1) := by
   have hratio :

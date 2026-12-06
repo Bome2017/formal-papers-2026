@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 1.3 of Chris J. Mitchell and Peter R. Wild, *"Constructing
 orientable and negative orientable sequences with asymptotically optimal period"*
-(`arXiv:2603.18646v1`), under standard Lean axioms on canonical shared carriers (`ZMod k`,
+(`arXiv:2603.18646v2`), under standard Lean axioms on canonical shared carriers (`ZMod k`,
 `Function.Periodic`, `Dynamics.seqMinimalPeriod`, and `TauCeti.cyclicShiftPerm`).
 
 ## Main declarations
@@ -45,17 +45,17 @@ orientable and negative orientable sequences with asymptotically optimal period"
 
 ## Source correspondence
 
-Corresponds to `Adding_tuples_260319_w_bbl.tex`
-(`arXiv:2603.18646v1`):
-- Lines 156–161 (Definition 1.1) — `IsWindowSequence`.
-- Lines 166–169 (Definition 1.2) — `IsOrientableSequence`.
-- Lines 171–174 — `IsNegativeOrientableSequence`.
-- Lines 178–194 — `symbolPseudoweight`, `pseudoweight`, `pseudoweightCount`,
+Corresponds to `Adding_tuples_260814_w_bbl.tex`
+(`arXiv:2603.18646v2`):
+- Lines 156–162 (Definition 1.1) — `IsWindowSequence`.
+- Lines 167–170 (Definition 1.2) — `IsOrientableSequence`.
+- Lines 172–175 (Definition 1.3) — `IsNegativeOrientableSequence`.
+- Lines 179–199 — `symbolPseudoweight`, `pseudoweight`, `pseudoweightCount`,
   `IsNegasymmetricTuple`.
-- Lines 200–208 — `card_negasymmetricTuples`.
-- Lines 216–226 —
+- Lines 201–209 (Lemma 1.1) — `card_negasymmetricTuples`.
+- Lines 217–227 (Lemma 1.2) —
   `isNegasymmetricTuple_halfShift_even`, `isNegasymmetricTuple_halfShift_odd`.
-- Lines 1273–1274, 1437–1438 — `maxNOSPeriod`, `maxOSPeriod`.
+- Lines 1272–1273, 1436–1437 — `maxNOSPeriod`, `maxOSPeriod`.
 
 ## Formalization Notes
 

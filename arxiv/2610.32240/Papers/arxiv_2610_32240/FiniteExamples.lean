@@ -14,19 +14,19 @@ public import Papers.arxiv_2610_32240.AdaptiveAndTradeoff
 /-!
 # Finite Weighted Networks, Level-Cut Diameters, and Infinite-Space Boundary
 
-This module formalizes Remark `\label{rem:Nalpha}` and both finite weighted graph networks in
+This module formalizes Remark 2.3 and both finite weighted graph networks in
 Beg and Javed (`arXiv:2610.32240`):
 
 1. **Infinite-space boundary for $N(\alpha) < \infty$**:
    `exists_levelCutDiam_lt_top_not_hasPropertyA` constructs a weighted digraph on $K = [0, 1]$
    whose symmetrized level cut $\widetilde{G}_1$ has finite diameter $N(1) \le 2 < \infty$, yet
    property $(A_1)$ fails along $x_n = 1/(n+1) \to 0$.
-2. **First finite weighted network (`\label{ex:finite}`, Table `\label{tab:example}`)**:
+2. **First finite weighted network (Example 3.13, Table 1)**:
    $K = \{0, 1, 3, 9\} \subseteq \mathbb{R}$, exact excess table values (`2, 1, 0`),
    contraction and small-slack ($\gamma \in (0, 1)$) grade-compatibility verification, level-cut
    diameters $N(1/2) = 3 < \infty$ ($1/2 \in A$) vs $N(1) = \infty$ ($1 \notin A$), and exact
    orbit $9 \to 3 \to 1 \to 0$ with adaptive bound $0$ vs single-threshold bound $3/4$.
-3. **Second finite directed network (`Beg.tex:645-729`, Table `\label{tab:digraph}`)**:
+3. **Second finite directed network (`Beg.tex:645-729`, Table 3)**:
    $K = \{0, 1, 2, 3, 6\} \subseteq \mathbb{R}$, exact excess table values (`2, 3, 1, 0, 0`),
    $A = (0, 0.3]$ with $N(\alpha) = 2$ on $A$, branch $6 \to 3 \to 1 \to 0$ with adaptive bound $0$
    vs single-threshold bound $1.536$, and branch $6 \to 2 \to 0$.
@@ -44,11 +44,11 @@ Beg and Javed (`arXiv:2610.32240`):
 ## Source correspondence
 
 - `Beg.tex`:
-  - `\label{rem:Nalpha}`: `exists_levelCutDiam_lt_top_not_hasPropertyA`.
-  - `\label{ex:finite}`, `\label{tab:example}`: `finiteNet1_table`,
+  - Remark 2.3: `exists_levelCutDiam_lt_top_not_hasPropertyA`.
+  - Example 3.13, Table 1: `finiteNet1_table`,
     `finiteNet1_contraction_and_small_slack_compat`, `finiteNet1_not_global_gradeCompatible`,
     `finiteNet1_levelCutDiam`, `finiteNet1_orbit_adaptive`.
-  - Section `\label{sec:applications}` finite network (`Beg.tex:645-729`):
+  - Section 4 finite network (`Beg.tex:645-729`):
     `finiteNet2_table`, `finiteNet2_isGradedContraction`, `finiteNet2_connectedThresholds`,
     `finiteNet2_branch1_orbit`, `finiteNet2_branch2_orbit`.
 
@@ -140,7 +140,7 @@ private lemma hubInfDigraph_grade_of_adj {x y : ℝ} (h : hubInfDigraph.Adj x y)
     hubInfDigraph.grade x y = 1 :=
   WeightedDigraph.ofGrade_grade_of_adj _ _ _ _ ((hubInfDigraph_adj x y).mp h)
 
-/-- **Infinite-space boundary for $N(\alpha) < \infty$ (Remark `\label{rem:Nalpha}`)**: on the
+/-- **Infinite-space boundary for $N(\alpha) < \infty$ (Remark 2.3)**: on the
 compact interval $K = [0, 1] \subseteq \mathbb{R}$, there exists a weighted digraph $(G, w)$ whose
 symmetrized $1$-level cut $\widetilde{G}_1$ has finite diameter $N(1) \le 2 < \infty$, yet $(G, w)$
 does not have property $(A_1)$ on $K$. -/
@@ -209,7 +209,7 @@ end RemarkNalpha
 
 section ExampleFinite
 
-/-- Vertex set $K = \{0, 1, 3, 9\} \subseteq \mathbb{R}$ in Example `\label{ex:finite}`. -/
+/-- Vertex set $K = \{0, 1, 3, 9\} \subseteq \mathbb{R}$ in Example 3.13. -/
 def finiteNet1Set : Set ℝ := {0, 1, 3, 9}
 
 private def finiteNet1Adj (x y : ℝ) : Prop :=
@@ -223,7 +223,7 @@ private noncomputable def finiteNet1Grade (x y : ℝ) : ℝ := by
     1 / 2
   else 1
 
-/-- Weighted digraph on $K = \{0, 1, 3, 9\}$ in Example `\label{ex:finite}`. -/
+/-- Weighted digraph on $K = \{0, 1, 3, 9\}$ in Example 3.13. -/
 noncomputable def finiteNet1Digraph : WeightedDigraph ℝ :=
   WeightedDigraph.ofGrade ⟨finiteNet1Adj⟩ (fun _ ↦ Or.inl rfl) finiteNet1Grade
     (fun _ _ _ ↦ by
@@ -238,7 +238,7 @@ private lemma finiteNet1Digraph_grade_of_adj {x y : ℝ} (h : finiteNet1Digraph.
     finiteNet1Digraph.grade x y = finiteNet1Grade x y :=
   WeightedDigraph.ofGrade_grade_of_adj _ _ _ _ ((finiteNet1Digraph_adj x y).mp h)
 
-/-- Set-valued mapping $F$ on $K = \{0, 1, 3, 9\}$ in Example `\label{ex:finite}`. -/
+/-- Set-valued mapping $F$ on $K = \{0, 1, 3, 9\}$ in Example 3.13. -/
 noncomputable def finiteNet1Map (x : ℝ) : Set ℝ := by
   classical
   exact if x = 9 then ({1, 3} : Set ℝ)
@@ -257,7 +257,7 @@ private lemma finiteNet1Map_one : finiteNet1Map 1 = ({0} : Set ℝ) := by
 private lemma finiteNet1Map_zero : finiteNet1Map 0 = ({0} : Set ℝ) := by
   dsimp only [finiteNet1Map]; split_ifs <;> norm_num at *
 
-/-- Contraction rate profile $\lambda_\alpha$ in Example `\label{ex:finite}`. -/
+/-- Contraction rate profile $\lambda_\alpha$ in Example 3.13. -/
 noncomputable def finiteNet1Rate (α : ℝ) : ℝ := by
   classical exact if α ≤ 1 / 2 then 1 / 2 else 0
 
@@ -267,7 +267,7 @@ private lemma finiteNet1Rate_half : finiteNet1Rate (1 / 2) = 1 / 2 := by
 private lemma finiteNet1Rate_one : finiteNet1Rate 1 = 0 := by
   dsimp only [finiteNet1Rate]; split_ifs <;> norm_num at *
 
-/-- **Table `\label{tab:example}` excess values** for Example `\label{ex:finite}`:
+/-- **Table 1 excess values** for Example 3.13:
 $H(F9, F3) = 2$, $H(F3, F1) = 1$, and $H(F1, F0) = 0$. -/
 theorem finiteNet1_table :
     excess (dist : ℝ → ℝ → ℝ) (finiteNet1Map 9) (finiteNet1Map 3) = 2 ∧
@@ -284,7 +284,7 @@ theorem finiteNet1_table :
   · rw [excess_singleton]
     exact dist_self 0
 
-/-- **Example `\label{ex:finite}` contractive bound and small-slack grade-compatibility**:
+/-- **Example 3.13 contractive bound and small-slack grade-compatibility**:
 `finiteNet1Map` maps $K = \{0, 1, 3, 9\}$ into $CB(K)$, obeys
 $H(Fx, Fy) \le \lambda_{w(x,y)} |x - y|$ on every edge of `finiteNet1Digraph` (including the
 reversed edges), and satisfies grade-compatibility for every slack $\gamma \in (0, 1)$. -/
@@ -395,7 +395,7 @@ theorem finiteNet1_contraction_and_small_slack_compat :
       dsimp [finiteNet1Grade]; split_ifs <;> norm_num at *
     · exfalso; rw [finiteNet1Map_zero, mem_singleton_iff] at hyF; norm_num at hyF
 
-/-- **Slack threshold $\gamma = 1$ in Example `\label{ex:finite}`**: for $\gamma = 1$,
+/-- **Slack threshold $\gamma = 1$ in Example 3.13**: for $\gamma = 1$,
 $v = 0 \in F(3)$ obeys $d(3, 0) = 3 \le H(F9, F3) + 1$, whereas $(3, 0)$ is not an edge of
 `finiteNet1Digraph`. -/
 theorem finiteNet1_not_global_gradeCompatible :
@@ -414,7 +414,7 @@ theorem finiteNet1_not_global_gradeCompatible :
   rw [finiteNet1Digraph_adj] at h30
   simp [finiteNet1Adj] at h30
 
-/-- **Level-cut diameters in Example `\label{ex:finite}`**: $N(1/2) = 3$ so $1/2 \in A$, whereas
+/-- **Level-cut diameters in Example 3.13**: $N(1/2) = 3$ so $1/2 \in A$, whereas
 $N(1) = \infty$ so $1 \notin A$. -/
 theorem finiteNet1_levelCutDiam :
     finiteNet1Digraph.levelCutDiam finiteNet1Set (1 / 2) = 3 ∧
@@ -595,7 +595,7 @@ theorem finiteNet1_levelCutDiam :
   · rw [WeightedDigraph.mem_connectedThresholds_iff, h1_top]
     simp
 
-/-- **Orbit $9 \to 3 \to 1 \to 0$ and grade-adaptive bound in Example `\label{ex:finite}`**:
+/-- **Orbit $9 \to 3 \to 1 \to 0$ and grade-adaptive bound in Example 3.13**:
 along the exact-selection orbit $9 \to 3 \to 1 \to 0 \to 0 \to \cdots$, the edge grades are
 $(1/2, 1/2, 1)$ and the adaptive bound gives $0$ at step $3$, whereas the single-threshold bound
 gives $3/4$. -/
@@ -668,7 +668,7 @@ end ExampleFinite
 section ExampleNetwork2
 
 /-- Vertex set $K = \{0, 1, 2, 3, 6\} \subseteq \mathbb{R}$ in
-Section `\label{sec:applications}`. -/
+Section 4. -/
 def finiteNet2Set : Set ℝ := {0, 1, 2, 3, 6}
 
 private def finiteNet2Adj (x y : ℝ) : Prop :=
@@ -686,7 +686,7 @@ private noncomputable def finiteNet2Grade (x y : ℝ) : ℝ := by
     3 / 5
   else 1
 
-/-- Weighted digraph on $K = \{0, 1, 2, 3, 6\}$ in Section `\label{sec:applications}`. -/
+/-- Weighted digraph on $K = \{0, 1, 2, 3, 6\}$ in Section 4. -/
 noncomputable def finiteNet2Digraph : WeightedDigraph ℝ :=
   WeightedDigraph.ofGrade ⟨finiteNet2Adj⟩ (fun _ ↦ Or.inl rfl) finiteNet2Grade
     (fun _ _ _ ↦ by
@@ -701,7 +701,7 @@ private lemma finiteNet2Digraph_grade_of_adj {x y : ℝ} (h : finiteNet2Digraph.
     finiteNet2Digraph.grade x y = finiteNet2Grade x y :=
   WeightedDigraph.ofGrade_grade_of_adj _ _ _ _ ((finiteNet2Digraph_adj x y).mp h)
 
-/-- Set-valued mapping $F$ on $K = \{0, 1, 2, 3, 6\}$ in Section `\label{sec:applications}`. -/
+/-- Set-valued mapping $F$ on $K = \{0, 1, 2, 3, 6\}$ in Section 4. -/
 noncomputable def finiteNet2Map (x : ℝ) : Set ℝ := by
   classical
   exact if x = 6 then ({2, 3} : Set ℝ)
@@ -723,7 +723,7 @@ private lemma finiteNet2Map_one : finiteNet2Map 1 = ({0} : Set ℝ) := by
 private lemma finiteNet2Map_zero : finiteNet2Map 0 = ({0} : Set ℝ) := by
   dsimp only [finiteNet2Map]; split_ifs <;> norm_num at *
 
-/-- Contraction rate profile $\lambda_\alpha$ in Section `\label{sec:applications}`. -/
+/-- Contraction rate profile $\lambda_\alpha$ in Section 4. -/
 noncomputable def finiteNet2Rate (α : ℝ) : ℝ := by
   classical
   exact if α ≤ 3 / 10 then 4 / 5 else if α ≤ 3 / 5 then 1 / 2 else 0
@@ -737,7 +737,7 @@ private lemma finiteNet2Rate_three_fifths : finiteNet2Rate (3 / 5) = 1 / 2 := by
 private lemma finiteNet2Rate_one : finiteNet2Rate 1 = 0 := by
   dsimp only [finiteNet2Rate]; split_ifs <;> norm_num at *
 
-/-- **Table `\label{tab:digraph}` excess values** for the Section `\label{sec:applications}`
+/-- **Table 3 excess values** for the Section 4
 finite directed network: $H(F6, F3) = 2$, $H(F6, F2) = 3$, $H(F3, F1) = 1$, $H(F2, F0) = 0$, and
 $H(F1, F0) = 0$. -/
 theorem finiteNet2_table :
@@ -759,7 +759,7 @@ theorem finiteNet2_table :
   · rw [excess_singleton]; exact dist_self 0
   · rw [excess_singleton]; exact dist_self 0
 
-/-- **Section `\label{sec:applications}` network contraction verification**: `finiteNet2Map` is a
+/-- **Section 4 network contraction verification**: `finiteNet2Map` is a
 graded set-valued contraction on $K = \{0, 1, 2, 3, 6\}$ with respect to `finiteNet2Digraph` and
 `finiteNet2Rate`. -/
 theorem finiteNet2_isGradedContraction :
@@ -891,7 +891,7 @@ theorem finiteNet2_isGradedContraction :
       rw [hg, finiteNet2Rate_one, Real.dist_eq]; norm_num
 
 /-- **Admissible threshold set $A = (0, 0.3]$ and diameter $N(\alpha) = 2$** on $A$ for the
-Section `\label{sec:applications}` network (`Beg.tex:715-718`). -/
+Section 4 network (`Beg.tex:715-718`). -/
 theorem finiteNet2_connectedThresholds :
     finiteNet2Digraph.connectedThresholds finiteNet2Set = Set.Ioc 0 (3 / 10) ∧
     ∀ α ∈ Set.Ioc (0 : ℝ) (3 / 10), finiteNet2Digraph.levelCutDiam finiteNet2Set α = 2 := by
@@ -1136,7 +1136,7 @@ theorem finiteNet2_connectedThresholds :
   · rw [hdiam_eq2 α hα]
     exact WithTop.coe_lt_top 2
 
-/-- **First orbit $6 \to 3 \to 1 \to 0$ in the Section `\label{sec:applications}` network**:
+/-- **First orbit $6 \to 3 \to 1 \to 0$ in the Section 4 network**:
 with grades $(0.3, 0.6, 1)$ and gaps $(3, 2, 1)$, the grade-adaptive bound certifies exact
 termination at step $3$ ($a_4 \le 0$), whereas the single-threshold bound at $\alpha = 0.3$ gives
 $0.8^3 \cdot 3 = 192/125 = 1.536$. -/
@@ -1208,7 +1208,7 @@ theorem finiteNet2_branch1_orbit :
   · rw [finiteNet2Rate_three_tenths]
     norm_num [Real.dist_eq]
 
-/-- **Second orbit $6 \to 2 \to 0$ in the Section `\label{sec:applications}` network**:
+/-- **Second orbit $6 \to 2 \to 0$ in the Section 4 network**:
 selecting $x_1 = 2 \in F(6)$ yields the two-step branch $6 \to 2 \to 0 \to 0 \to \cdots$ with
 edge grades $(0.3, 0.6)$ reaching the fixed point $0$ at step $2$. -/
 theorem finiteNet2_branch2_orbit :

@@ -33,34 +33,37 @@ hitting times (`gdTau1`, `gdTau2`), and `gd_exponential_convergence`.
 * `expGrowth_log_cube_ge`, `expGrowth_ge`, `expGrowth_log_cube_le`, `expGrowth_le`: growth bounds.
 * `gdTau1`, `gdTau2`, `gdTau1_bounds`, `log_gdSum_zero_le_sqrt_expLoss`, `gdTau2_bounds`:
   hitting times, initial-regime guarantee, and brackets.
-* `gd_loss_le_inv_eta`, `gd_loss_antitone`, `gd_exponential_convergence`: `\label{thm:GD}`.
+* `gd_loss_le_inv_eta`, `gd_loss_antitone`, `gd_exponential_convergence`: Theorem 3.3.
 
 ## Source correspondence (`main.tex`, `arXiv:2602.18946v1`)
 
-* `\label{eq:wgd}`, `\label{app-lrgd}`:
-  `gdIterate`, `gdEta`, `gdSum`.
-* `\label{lemma:monot}`, `\label{lem:S-upper-bound}`:
+* Eq. (6) (`main.tex:346-350`), Eq. (18) (`main.tex:863-869`): `gdIterate`, `gdEta`, `gdSum`.
+* Eq. (9) (`main.tex:365-367`), Lemma 3.2 (`main.tex:372-377`), Lemma A.1 (`main.tex:877-896`),
+  Lemma A.2 (`main.tex:960-976`):
   `log_gdStep_div_le`, `logisticLoss_gdStep_le`, `gd_antitoneOn_of_loss_le`, `wuStablePhase`,
   `expGrowth_log_cube_ge`, `expGrowth_ge`, `expGrowth_log_cube_le`, `expGrowth_le` (`C_3(s)` in
-  Eq. (44) is a typo for `C_2(s)`).
-* `\label{lem:tau1-bound}`, `\label{thm:GD}`: `gdSum_pre_tau1_rec`,
-  `gdSum_pre_tau1_step`, `gdSum_pre_tau1_sandwich`, `gdTau1_bounds`, `gdSum_between_tau1_tau2`,
+  Eq. (30) at `main.tex:973` is a typo for `C_2(s)`).
+* Lemma A.3 (`main.tex:1041-1089`), Lemma A.4 (`main.tex:1139-1158`),
+  Theorem 3.3 (`main.tex:381-397`): `gdSum_pre_tau1_rec`, `gdSum_pre_tau1_step`,
+  `gdSum_pre_tau1_sandwich`, `gdTau1_bounds`, `gdSum_between_tau1_tau2`,
   `log_gdSum_zero_le_sqrt_expLoss`, `gdTau2_bounds`, `gd_loss_le_inv_eta`, `gd_loss_antitone`,
   `gd_exponential_convergence`.
 
 ## Formalization Notes
 
-* `\label{lem:tau1-bound}` omits `\ln(S_0) \le -\sqrt{2 F(w_0)}` (`\tau_1 \ge 1`): at `w_0 = 0`,
-  `\gamma = 1`, `S_0 = (\ln 2)^{-1} > 1`, so `\tau_1 = 0` and the upper bounds fail; we assume
-  `Real.log (gdSum x y w₀ γ 0) \le -Real.sqrt (2 * expLoss x y w₀)`.
-* `\label{lem:tau_bound}` misstates `S_t = S_0 b^t` (`0 \le 1 \le \tau_2`) instead of
+* Explicit domain guard `0 < n` makes explicit the paper's implicit `n \ge 1` dataset convention.
+* Lemma A.3 (`main.tex:1041-1089`) omits `\ln(S_0) \le -\sqrt{2 F(w_0)}` (`\tau_1 \ge 1`): at
+  `w_0 = 0`, `\gamma = 1`, `S_0 = (\ln 2)^{-1} > 1`, so `\tau_1 = 0` and the upper bounds fail; we
+  assume `Real.log (gdSum x y w₀ γ 0) \le -Real.sqrt (2 * expLoss x y w₀)`.
+* Lemma A.4 (`main.tex:1139-1158`) misstates `S_t = S_0 b^t` (`0 \le 1 \le \tau_2`) instead of
   `S_t = S_{\tau_1} b^{t - \tau_1}` (`\tau_1 \le t \le \tau_2`), and writes strict `<` instead of
   `\le` in the `\tau_2` upper bound (equality holds if `\ln(S_{\tau_2 - 1}) = \sqrt{2 F(w_0)}`),
   while under `IsSeparableMargin` the regime condition `\ln(S_0) \le \sqrt{2 F(w_0)}`
   (`\tau_2 \ge 1`) always holds (`log_gdSum_zero_le_sqrt_expLoss`).
 * Appendix A.1 falsely asserts `\ln(S_0) < 0` at `w_0 = 0` (failing for `\gamma \ge \sqrt{\ln 2}`)
-  and states `eq:tau_final_bound` (both sides fail at `\gamma = 1`, `\tau_2 = 5`, LHS `> 5.19`,
-  RHS `< 3.33`); `gd_exponential_convergence` avoids it and holds for all `\gamma \in (0, 1]`.
+  and states Eq. (59) (`main.tex:1309-1310`) (both sides fail at `\gamma = 1`, `\tau_2 = 5`,
+  LHS `> 5.19`, RHS `< 3.33`); `gd_exponential_convergence` avoids it and holds for all
+  `\gamma \in (0, 1]`.
 -/
 
 public section
@@ -75,6 +78,7 @@ namespace Papers.arxiv_2602_18946
 /-! ### Step-Size Schedule, Cumulative Sum, and GD Iterate -/
 
 /-- Scaled cumulative step-size `S_t = \gamma^2 \sum_{k=0}^t \eta_k` for deterministic GD. -/
+@[nolint defsWithUnderscore]
 def gdSum {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (w₀ : EuclideanSpace ℝ (Fin d)) (γ : ℝ) : ℕ → ℝ
   | 0 => γ ^ 2 * (Real.log 2 + ‖w₀‖)⁻¹
@@ -82,12 +86,14 @@ def gdSum {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → 
       s + γ ^ 2 * (s / (2 * max (2 * expLoss x y w₀) (Real.log s ^ 2)))
 
 /-- Deterministic increasing step-size schedule `\eta_t`. -/
+@[nolint defsWithUnderscore]
 def gdEta {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (w₀ : EuclideanSpace ℝ (Fin d)) (γ : ℝ) : ℕ → ℝ
   | 0 => (Real.log 2 + ‖w₀‖)⁻¹
   | t + 1 => gdSum x y w₀ γ t / (2 * max (2 * expLoss x y w₀) (Real.log (gdSum x y w₀ γ t) ^ 2))
 
 /-- Gradient descent iterate sequence `w_{t+1} = w_t - \eta_t \nabla \mathcal{L}(w_t)`. -/
+@[nolint defsWithUnderscore]
 def gdIterate {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (w₀ : EuclideanSpace ℝ (Fin d)) (γ : ℝ) : ℕ → EuclideanSpace ℝ (Fin d)
   | 0 => w₀
@@ -177,11 +183,13 @@ theorem gdSum_strictMono {n d : ℕ} (hn : 0 < n) (x : Fin n → EuclideanSpace 
   rw [gdSum_succ]; linarith [mul_pos (sq_pos_of_pos hγ) (gdEta_pos hn x y w₀ hγ (t + 1))]
 
 /-- Closed-form cumulative sum `S_t` at `w_0 = 0`, depending only on `γ, t`. -/
+@[nolint defsWithUnderscore]
 def gdZeroSum (γ : ℝ) : ℕ → ℝ
   | 0 => γ ^ 2 * (Real.log 2)⁻¹
   | t + 1 => let s := gdZeroSum γ t; s + γ ^ 2 * (s / (2 * max 2 (Real.log s ^ 2)))
 
 /-- Closed-form step-size `\eta_t` at `w_0 = 0`, depending only on `γ, t`. -/
+@[nolint defsWithUnderscore]
 def gdZeroEta (γ : ℝ) : ℕ → ℝ
   | 0 => (Real.log 2)⁻¹
   | t + 1 => gdZeroSum γ t / (2 * max 2 (Real.log (gdZeroSum γ t) ^ 2))
@@ -548,6 +556,7 @@ theorem exists_log_gdSum_gt {n d : ℕ} (hn : 0 < n) (x : Fin n → EuclideanSpa
   ⟨t, (Real.lt_log_iff_exp_lt (gdSum_pos hn x y w₀ hγ t)).2 ht⟩
 
 /-- First hitting time `\tau_1 = \inf \{t \ge 0 : \ln(S_t) > -\sqrt{2 F(w_0)}\}`. -/
+@[nolint defsWithUnderscore]
 def gdTau1 {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (w₀ : EuclideanSpace ℝ (Fin d)) (γ : ℝ) : ℕ := by
   classical
@@ -555,6 +564,7 @@ def gdTau1 {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n →
     Nat.find h else 0
 
 /-- Second hitting time `\tau_2 = \inf \{t \ge 0 : \ln(S_t) > \sqrt{2 F(w_0)}\}`. -/
+@[nolint defsWithUnderscore]
 def gdTau2 {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (w₀ : EuclideanSpace ℝ (Fin d)) (γ : ℝ) : ℕ := by
   classical
@@ -562,6 +572,7 @@ def gdTau2 {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n →
     Nat.find h else 0
 
 /-- Closed-form second hitting time `\tau_2` at `w_0 = 0`, depending only on `γ`. -/
+@[nolint defsWithUnderscore]
 def gdTau2Zero (γ : ℝ) : ℕ := by
   classical
   exact if h : ∃ t : ℕ, Real.sqrt 2 < Real.log (gdZeroSum γ t) then Nat.find h else 0

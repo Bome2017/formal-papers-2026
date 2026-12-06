@@ -46,7 +46,7 @@ sections are canonically isomorphic to $\mathbf{F}_{1^2}[J]/(J^2 = \epsilon)$.
 ## Source correspondence
 
 Citing `CC.tex` (`arXiv:2609.00299`, Section 3):
-- , , :
+- Eq. (8), Eq. (9), and Eq. (10) (`CC.tex:584-608`):
   `Papers.arxiv_2609_00299.bombelliQuotientAlg`,
   `Papers.arxiv_2609_00299.bombelliQuotientAlgIso`, `Papers.arxiv_2609_00299.xAlgPlus`,
   `Papers.arxiv_2609_00299.xAlgMinus`, `Papers.arxiv_2609_00299.xAlgGeneric`,

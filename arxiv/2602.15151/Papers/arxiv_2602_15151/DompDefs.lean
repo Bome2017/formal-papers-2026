@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan Nickel, Justo Puerto, Simon Ramoser,
    Alberto Torrejon, "Revisiting transportation problems under Monge costs with applications to
-   the Discrete Ordered Median Problem", arXiv:2602.15151 (v1), https://arxiv.org/abs/2602.15151.
+   the Discrete Ordered Median Problem", arXiv:2602.15151 (v3), https://arxiv.org/abs/2602.15151.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module formalizes the foundational definitions, combinatorial structures, a
 linear programming equivalence for the Discrete Ordered Median Problem (DOMP) from Section 3 of
 Stefan Nickel, Justo Puerto, Simon Ramoser, and Alberto Torrejon, *Revisiting transportation
 problems under Monge costs with applications to the Discrete Ordered Median Problem*
-(`arXiv:2602.15151` (`v1`)).
+(`arXiv:2602.15151` (`v3`)).
 
 ## Main declarations
 
@@ -53,11 +53,11 @@ problems under Monge costs with applications to the Discrete Ordered Median Prob
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 3 (`lines 354–415`):
-Definition 3.1 (`lines 360–364`), Equation `\eqref{DOMP_definition}` (`lines 365–368`),
-difference notation `Δ_k^x` (`line 386`), `p`-median polytope `X` and integer set `X_I`
-(`lines 389–398`), sorted cost levels `c_{(0)}, …, c_{(g)}` (`line 400`), and staircase model
-`\eqref{DOMP_s}` (`lines 402–412`). All proofs rely solely on standard Lean axioms.
+Corresponds to `main.tex`, Section 3 (`lines 365–407`):
+Definition 3.1 (`lines 369–373`), Eq. (8) (`DOMP_definition`, `lines 375–377`),
+difference notation `Δ_k^x` (`line 381`), `p`-median polytope `X` and integer set `X_I`
+(`lines 384–393`), sorted cost levels `c_{(0)}, …, c_{(g)}` (`line 395`), and staircase model
+`(DOMP_s)` (`lines 397–406`). All proofs rely solely on standard Lean axioms.
 -/
 
 public section
@@ -236,7 +236,7 @@ theorem exists_dompComb_optimal {n : ℕ} (c : Matrix (Fin n) (Fin n) ℝ) (lam 
   obtain ⟨⟨Y, hY⟩, hYS, hMin⟩ := Set.exists_min_image S f (Set.toFinite S) hS_ne
   have hsInf : dompOptVal c lam p = f ⟨Y, hY⟩ := by
     rw [dompOptVal_def, dompCombValSet_eq_image]
-    exact Optimization.sInf_eq_value_of_isMinOn (fun z hz ↦ hMin z hz) hYS
+    exact PaperLib.Optimization.sInf_eq_value_of_isMinOn (fun z hz ↦ hMin z hz) hYS
   exact ⟨Y, hY, hYS, hsInf.symm, fun Y' hY' hcard' ↦ hMin ⟨Y', hY'⟩ hcard'⟩
 
 /-! ### 3. Coordinate backward differences -/

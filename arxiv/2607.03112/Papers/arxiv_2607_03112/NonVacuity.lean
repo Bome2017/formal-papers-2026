@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2607_03112.FrechetAndDissimilarity
 public import Papers.arxiv_2607_03112.VoronoiRealization
+public import Papers.arxiv_2607_03112.AmbientVoronoi
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
@@ -32,6 +33,7 @@ theorem in `Papers.arxiv_2607_03112`.
 * `Papers.arxiv_2607_03112.nonvacuity_dimRed_continuousFrechet`
 * `Papers.arxiv_2607_03112.nonvacuity_dimRed_surfaces`
 * `Papers.arxiv_2607_03112.nonvacuity_voronoi_traversal_realization`
+* `Papers.arxiv_2607_03112.nonvacuity_ambient_curve_voronoi`
 -/
 
 public section
@@ -41,9 +43,9 @@ open MeasureTheory Set
 
 namespace Papers.arxiv_2607_03112
 
-/-! ### Subspace embeddings (Theorems 2.1 & 2.2) -/
+/-! ### Subspace embeddings (Theorems 2 & 3) -/
 
-/-- Non-degenerate witness for Theorem 2.1 (`subspaceEmbedding_woodruff`): a rank-2 matrix
+/-- Non-degenerate witness for Theorem 2 (`subspaceEmbedding_woodruff`): a rank-2 matrix
 `A ∈ ℝ^{4 × 2}` with non-zero image vector `A e₀`, `ε = 1/2`, `δ = 1/2`, yielding a distribution
 `D` achieving `(1 ± 1/2)` norm preservation with probability at least `1/2`. -/
 theorem nonvacuity_subspaceEmbedding_woodruff :
@@ -68,7 +70,7 @@ theorem nonvacuity_subspaceEmbedding_woodruff :
     norm_num at h0
   exact ⟨t, D, A, x, hAx_pos, hD A⟩
 
-/-- Non-degenerate witness for Theorem 2.2 (`kSparseSubspaceEmbedding`): `d = 4`, `N = 6`, `k = 2`,
+/-- Non-degenerate witness for Theorem 3 (`kSparseSubspaceEmbedding`): `d = 4`, `N = 6`, `k = 2`,
 `ε = 1/2`, `δ = 1/2` (`N / (δ k) = 6 ≥ 2`), with a concrete 2-sparse vector `x ∈ kSparse 6 2`
 having strictly positive image norm `‖A x‖ > 0`. -/
 theorem nonvacuity_kSparseSubspaceEmbedding :
@@ -102,9 +104,9 @@ theorem nonvacuity_kSparseSubspaceEmbedding :
     norm_num at h0
   exact ⟨t, D, A, x, hx_sparse, hAx_pos, hD A⟩
 
-/-! ### Continuous Fréchet distance (Proposition 3.1) -/
+/-! ### Continuous Fréchet distance (Proposition 4) -/
 
-/-- Non-degenerate witness for Proposition 3.1 (`dimRed_continuousFrechet`): two distinct 3-vertex
+/-- Non-degenerate witness for Proposition 4 (`dimRed_continuousFrechet`): two distinct 3-vertex
 polygonal curves `σ 0, σ 1` in `ℝ^3` with strictly positive continuous Fréchet distance
 `continuousFrechetDist (σ 0).toFun (σ 1).toFun ≥ 1`, preserved up to `(1 ± 1/2)` with probability
 at least `1/2`. -/
@@ -375,9 +377,9 @@ theorem nonvacuity_dimRed_surfaces_all :
     ⟨t2, D2, hD2 σ μ (by norm_num) hT hint hmeas⟩,
     ⟨t3, D3, hD3 σ⟩⟩
 
-/-! ### Discrete traversals and Voronoi realization (Appendix A & Proposition 4.1) -/
+/-! ### Discrete traversals and Voronoi realization (Appendix A & Proposition 5) -/
 
-/-- Non-degenerate witness for Appendix A (`isTraversalSet_iff_exists_seq`) and Proposition 4.1
+/-- Non-degenerate witness for Appendix A (`isTraversalSet_iff_exists_seq`) and Proposition 5
 (`inducedTraversal_isTraversalSet`, `exists_homeo_inducedTraversal_eq_iff`): on `3 × 3` grids with
 uniform knots `s = ![0, 1/2, 1]`, the traversal `T = {(0, 0), (1, 1), (2, 1), (2, 2)}` has size
 `4 ≤ 3 + 3 - 2`, satisfies `IsTraversalSet`, is realized by a unique `IsTraversalSeq`, and equals
@@ -427,5 +429,146 @@ theorem nonvacuity_voronoi_traversal_realization :
     (exists_homeo_inducedTraversal_eq_iff (m' := 3) (m'' := 3) (by omega) (by omega)
       hs hs rfl rfl rfl rfl hT).2 hcard
   exact ⟨hs, hT, hseq, hreal⟩
+
+/-- Non-degenerate witness for ambient `ℝ^d` polygonal-curve Voronoi traversals
+(`intrinsicInducedTraversal_isTraversalSet`, `exists_curveHomeo_intrinsicInducedTraversal_eq_iff`,
+and `ambientInducedTraversal_eq_inducedTraversal_of_metric_compat`): two disjoint, injective,
+constant-speed 3-vertex polygonal curves `f, g` in `ℝ^3` and an ambient `OrientableCurveHomeo f g`
+realizing `T = {(0, 0), (1, 1), (2, 1), (2, 2)}` both intrinsically and under ambient Euclidean
+Voronoi cells. -/
+theorem nonvacuity_ambient_curve_voronoi :
+    let e0 : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 1
+    let e1 : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 1 1
+    let f : PolygonalCurve 3 3 := PolygonalCurve.ofVertices (by omega) ![0, e0, (2 : ℝ) • e0]
+    let g : PolygonalCurve 3 3 :=
+      PolygonalCurve.ofVertices (by omega) ![e1, e1 + e0, e1 + (2 : ℝ) • e0]
+    let T : Finset (Fin 3 × Fin 3) := {((0 : Fin 3), (0 : Fin 3)), (1, 1), (2, 1), (2, 2)}
+    StrictMono f.knots ∧ StrictMono g.knots ∧
+    Function.Injective f.toFun ∧ Function.Injective g.toFun ∧
+    ∃ (hsf : StrictMono f.knots) (hsg : StrictMono g.knots)
+      (hf : Function.Injective f.toFun) (hg : Function.Injective g.toFun)
+      (H : OrientableCurveHomeo f g),
+      intrinsicInducedTraversal (by omega : 2 ≤ 3) (by omega : 2 ≤ 3)
+        f g hsf hsg hf hg H = T ∧
+      ambientInducedTraversal f g H =
+        inducedTraversal f.knots g.knots (H.toIntervalHomeo hf hg) := by
+  dsimp only
+  let e0 : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 1
+  let e1 : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 1 1
+  let u : Fin 3 → EuclideanSpace ℝ (Fin 3) := ![0, e0, (2 : ℝ) • e0]
+  let v : Fin 3 → EuclideanSpace ℝ (Fin 3) := ![e1, e1 + e0, e1 + (2 : ℝ) • e0]
+  let f : PolygonalCurve 3 3 := PolygonalCurve.ofVertices (by omega) u
+  let g : PolygonalCurve 3 3 := PolygonalCurve.ofVertices (by omega) v
+  let half : unitInterval := ⟨1 / 2, by norm_num, by norm_num⟩
+  let T : Finset (Fin 3 × Fin 3) := {((0 : Fin 3), (0 : Fin 3)), (1, 1), (2, 1), (2, 2)}
+  have hf_knots0 : f.knots ⟨0, by omega⟩ = 0 := f.knots_zero
+  have hf_knots1 : f.knots ⟨1, by omega⟩ = half := by
+    ext; simp [f, PolygonalCurve.ofVertices_knots_val, half]
+  have hf_knots2 : f.knots ⟨2, by omega⟩ = 1 := f.knots_last (by omega)
+  have hg_knots0 : g.knots ⟨0, by omega⟩ = 0 := g.knots_zero
+  have hg_knots1 : g.knots ⟨1, by omega⟩ = half := by
+    ext; simp [g, PolygonalCurve.ofVertices_knots_val, half]
+  have hg_knots2 : g.knots ⟨2, by omega⟩ = 1 := g.knots_last (by omega)
+  have hf_formula : ∀ r : unitInterval, f.toFun r = (2 * (r : ℝ)) • e0 := by
+    intro r
+    rcases le_total r half with hr | hr
+    · have hseg := f.apply_segment_eq (i := 0) (by omega) (r := r)
+        (by rw [hf_knots0]; exact r.2.1) (by rw [hf_knots1]; exact hr)
+        (by simp [f, PolygonalCurve.ofVertices_knots_val])
+      simp only [f, PolygonalCurve.ofVertices_knots_val, PolygonalCurve.ofVertices_vertex,
+        Nat.cast_zero, zero_div, sub_zero] at hseg
+      have hdiv : (r : ℝ) / (((0 + 1 : ℕ) : ℝ) / ((3 - 1 : ℕ) : ℝ)) = 2 * (r : ℝ) := by
+        norm_num; ring
+      rw [hseg, hdiv]
+      simp [u]
+    · have hseg := f.apply_segment_eq (i := 1) (by omega) (r := r)
+        (by rw [hf_knots1]; exact hr) (by rw [hf_knots2]; exact r.2.2)
+        (by simp [f, PolygonalCurve.ofVertices_knots_val]; norm_num)
+      simp only [f, PolygonalCurve.ofVertices_knots_val, PolygonalCurve.ofVertices_vertex,
+        Nat.cast_one] at hseg
+      have hdiv : ((r : ℝ) - 1 / ((3 - 1 : ℕ) : ℝ)) /
+          (((1 + 1 : ℕ) : ℝ) / ((3 - 1 : ℕ) : ℝ) - 1 / ((3 - 1 : ℕ) : ℝ)) =
+          2 * (r : ℝ) - 1 := by norm_num; ring
+      rw [hseg, hdiv]
+      ext c
+      fin_cases c
+      · simp [u, e0, EuclideanSpace.single]; ring
+      · simp [u, e0, EuclideanSpace.single]
+      · simp [u, e0, EuclideanSpace.single]
+  have hg_formula : ∀ r : unitInterval, g.toFun r = e1 + (2 * (r : ℝ)) • e0 := by
+    intro r
+    rcases le_total r half with hr | hr
+    · have hseg := g.apply_segment_eq (i := 0) (by omega) (r := r)
+        (by rw [hg_knots0]; exact r.2.1) (by rw [hg_knots1]; exact hr)
+        (by simp [g, PolygonalCurve.ofVertices_knots_val])
+      simp only [g, PolygonalCurve.ofVertices_knots_val, PolygonalCurve.ofVertices_vertex,
+        Nat.cast_zero, zero_div, sub_zero] at hseg
+      have hdiv : (r : ℝ) / (((0 + 1 : ℕ) : ℝ) / ((3 - 1 : ℕ) : ℝ)) = 2 * (r : ℝ) := by
+        norm_num; ring
+      rw [hseg, hdiv]
+      ext c
+      fin_cases c
+      · simp [v, e0, e1, EuclideanSpace.single]
+      · simp [v, e0, e1, EuclideanSpace.single]
+      · simp [v, e0, e1, EuclideanSpace.single]
+    · have hseg := g.apply_segment_eq (i := 1) (by omega) (r := r)
+        (by rw [hg_knots1]; exact hr) (by rw [hg_knots2]; exact r.2.2)
+        (by simp [g, PolygonalCurve.ofVertices_knots_val]; norm_num)
+      simp only [g, PolygonalCurve.ofVertices_knots_val, PolygonalCurve.ofVertices_vertex,
+        Nat.cast_one] at hseg
+      have hdiv : ((r : ℝ) - 1 / ((3 - 1 : ℕ) : ℝ)) /
+          (((1 + 1 : ℕ) : ℝ) / ((3 - 1 : ℕ) : ℝ) - 1 / ((3 - 1 : ℕ) : ℝ)) =
+          2 * (r : ℝ) - 1 := by norm_num; ring
+      rw [hseg, hdiv]
+      ext c
+      fin_cases c
+      · simp [v, e0, e1, EuclideanSpace.single]; ring
+      · simp [v, e0, e1, EuclideanSpace.single]
+      · simp [v, e0, e1, EuclideanSpace.single]
+  have hf_inj : Function.Injective f.toFun := by
+    intro r₁ r₂ heq
+    have hc0 := congrArg (fun p : EuclideanSpace ℝ (Fin 3) => p 0) heq
+    rw [hf_formula r₁, hf_formula r₂] at hc0
+    simp [e0, EuclideanSpace.single] at hc0
+    ext; linarith
+  have hg_inj : Function.Injective g.toFun := by
+    intro r₁ r₂ heq
+    have hc0 := congrArg (fun p : EuclideanSpace ℝ (Fin 3) => p 0) heq
+    rw [hg_formula r₁, hg_formula r₂] at hc0
+    simp [e0, e1, EuclideanSpace.single] at hc0
+    ext; linarith
+  have hsf : StrictMono f.knots := PolygonalCurve.ofVertices_strictMono_knots (by omega) u
+  have hsg : StrictMono g.knots := PolygonalCurve.ofVertices_strictMono_knots (by omega) v
+  have hfc : ∀ r (i : Fin 3), ‖f.toFun r - f.vertex i‖ = 2 * |(r : ℝ) - (f.knots i : ℝ)| := by
+    intro r i
+    have hv_eq : f.toFun r - f.vertex i = (2 * ((r : ℝ) - (f.knots i : ℝ))) • e0 := by
+      rw [hf_formula r, show f.vertex i = u i from PolygonalCurve.ofVertices_vertex (by omega) u i]
+      fin_cases i
+      · rw [hf_knots0]; simp [u]
+      · rw [hf_knots1]; simp [u, half]; module
+      · rw [hf_knots2]; simp [u]; module
+    rw [hv_eq, norm_smul, Real.norm_eq_abs, abs_mul, show |(2 : ℝ)| = 2 by norm_num,
+      show ‖e0‖ = 1 by simp [e0]]
+    ring
+  have hgc : ∀ s (j : Fin 3), ‖g.toFun s - g.vertex j‖ = 2 * |(s : ℝ) - (g.knots j : ℝ)| := by
+    intro s j
+    have hv_eq : g.toFun s - g.vertex j = (2 * ((s : ℝ) - (g.knots j : ℝ))) • e0 := by
+      rw [hg_formula s, show g.vertex j = v j from PolygonalCurve.ofVertices_vertex (by omega) v j]
+      fin_cases j
+      · rw [hg_knots0]; simp [v]
+      · rw [hg_knots1]; simp [v, half]; module
+      · rw [hg_knots2]; simp [v]; module
+    rw [hv_eq, norm_smul, Real.norm_eq_abs, abs_mul, show |(2 : ℝ)| = 2 by norm_num,
+      show ‖e0‖ = 1 by simp [e0]]
+    ring
+  obtain ⟨_, hT, _, _⟩ := nonvacuity_voronoi_traversal_realization
+  have hcard : T.card ≤ 3 + 3 - 2 := by
+    have : T.card = 4 := by decide
+    omega
+  obtain ⟨H, hH⟩ := (exists_curveHomeo_intrinsicInducedTraversal_eq_iff (by omega : 2 ≤ 3)
+    (by omega : 2 ≤ 3) f g hsf hsg hf_inj hg_inj hT).2 hcard
+  exact ⟨hsf, hsg, hf_inj, hg_inj, hsf, hsg, hf_inj, hg_inj, H, hH,
+    ambientInducedTraversal_eq_inducedTraversal_of_metric_compat f g hf_inj hg_inj
+      (by norm_num) (by norm_num) hfc hgc H⟩
 
 end Papers.arxiv_2607_03112

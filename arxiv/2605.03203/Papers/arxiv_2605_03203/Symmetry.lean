@@ -18,7 +18,7 @@ public import Papers.arxiv_2605_03203.PartitionEnumeration
 This module formalizes vertical-axis mirror reflection on normalized row-convex polyominoes,
 equivalence classes of row-convex polyominoes up to mirror reflection, Burnside's orbit-counting
 identity, and the row-length parity characterization of mirror-symmetric configurations (including
-counterexamples and the repaired formula for all-even-row configurations) from Section 4 of
+counterexamples and the repaired formula for all-even-row configurations) from Section 5 of
 Vincenzo M. Scarrica, *A Partition-Based Generating Function for Row-Convex Polyominoes*
 (`arXiv:2605.03203v1`, `main.tex`), formalized under standard Lean
 axioms.
@@ -54,21 +54,21 @@ axioms.
 ## Source correspondence
 
 - `main.tex`:
-  - Section 4 (lines 513–515, vertical-axis reflection of row-convex polyominoes):
+  - Section 5 (lines 513–515, vertical-axis reflection of row-convex polyominoes):
     `reflectXRowConvex`, `involutive_reflectXRowConvex`, `reflectXRowConvexEquiv`.
-  - Section 4, first item (lines 518–519, all-even-length rows): `tetrominoORowConvex`,
+  - Section 5, first item (lines 518–519, all-even-length rows): `tetrominoORowConvex`,
     `isMirrorSymmetric_tetrominoORowConvex`, `evenPodiumHexomino6`,
     `isMirrorSymmetric_evenPodiumHexomino6`, `card_evenRowConvex_four_and_orbits`, and repaired
     same-parity characterization `existsUnique_mirrorSymmetric_of_hasSameRowParity`.
-  - Section 4, second item (lines 520–522, mixed-parity contiguous rows):
+  - Section 5, second item (lines 520–522, mixed-parity contiguous rows):
     `not_isMirrorSymmetric_of_mixed_adjacent_parity`,
     `not_isMirrorSymmetric_of_not_hasSameRowParity`, `two_mul_card_mixedParity_orbits`.
-  - Section 4, third item (lines 523–525, two odd-length rows): `odd_card_twoRowShifts_of_odd`,
+  - Section 5, third item (lines 523–525, two odd-length rows): `odd_card_twoRowShifts_of_odd`,
     `existsUnique_twoRow_mirrorSymmetric_of_odd`.
 
 ## Formalization Notes
 
-- **Section 4, first bullet (lines 518–519)**: The statement asserts that if all rows of a
+- **Section 5, first bullet (lines 518–519)**: The statement asserts that if all rows of a
   row-convex polyomino have even length, then every reflected polyomino is distinct from its
   original and the total count can be exactly halved. Because two even row lengths $L_1, L_2$ still
   give an odd shift count $L_1 + L_2 - 1$ with a unique half-integer-centered alignment
@@ -115,6 +115,7 @@ private lemma map_reflectX_involutive (P : Finset (ℤ × ℤ)) :
 
 /-- Vertical-axis mirror reflection $(x, y) \mapsto (-x, y)$ followed by canonical translation
 normalization on `RowConvexPolyomino N`. -/
+@[nolint defsWithUnderscore]
 def reflectXRowConvex {N : ℕ} (P : RowConvexPolyomino N) : RowConvexPolyomino N :=
   ⟨normalizePolyomino (P.1.map gridReflectXIso.toEquiv.toEmbedding),
    (isRowConvexPolyomino_normalizePolyomino_iff _).mpr
@@ -145,6 +146,7 @@ theorem involutive_reflectXRowConvex (N : ℕ) :
 
 /-- Self-inverse permutation of `RowConvexPolyomino N` induced by vertical-axis mirror
 reflection. -/
+@[nolint defsWithUnderscore]
 def reflectXRowConvexEquiv (N : ℕ) : Equiv.Perm (RowConvexPolyomino N) :=
   (involutive_reflectXRowConvex N).toPerm reflectXRowConvex
 
@@ -163,6 +165,7 @@ theorem reflectXRowConvex_eq_iff_transEquiv {N : ℕ} (P Q : RowConvexPolyomino 
 /-- A normalized row-convex polyomino $P$ is *mirror-symmetric* (`IsMirrorSymmetric P`) if it is
 fixed by `reflectXRowConvex` (equivalently, invariant under vertical-axis reflection up to lattice
 translation). -/
+@[nolint defsWithUnderscore]
 def IsMirrorSymmetric {N : ℕ} (P : RowConvexPolyomino N) : Prop :=
   reflectXRowConvex P = P
 
@@ -173,6 +176,7 @@ lemma isMirrorSymmetric_def {N : ℕ} (P : RowConvexPolyomino N) :
     IsMirrorSymmetric P ↔ reflectXRowConvex P = P := by rfl
 
 /-- Computable `Decidable` instance on `IsMirrorSymmetric P`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsMirrorSymmetric {N : ℕ} (P : RowConvexPolyomino N) :
     Decidable (IsMirrorSymmetric P) :=
   decidable_of_iff (reflectXRowConvex P = P) isMirrorSymmetric_iff.symm
@@ -185,6 +189,7 @@ theorem isMirrorSymmetric_iff_transEquiv {N : ℕ} (P : RowConvexPolyomino N) :
 
 /-- Equivalence relation identifying a normalized row-convex polyomino with its vertical-axis
 mirror image. -/
+@[nolint defsWithUnderscore]
 def MirrorEquiv {N : ℕ} (P Q : RowConvexPolyomino N) : Prop :=
   P = Q ∨ reflectXRowConvex P = Q
 
@@ -195,6 +200,7 @@ lemma mirrorEquiv_def {N : ℕ} (P Q : RowConvexPolyomino N) :
     MirrorEquiv P Q ↔ P = Q ∨ reflectXRowConvex P = Q := by rfl
 
 /-- Computable `DecidableRel` instance on `MirrorEquiv`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelMirrorEquiv (N : ℕ) : DecidableRel (MirrorEquiv (N := N)) :=
   fun P Q ↦ inferInstanceAs (Decidable (P = Q ∨ reflectXRowConvex P = Q))
 
@@ -214,16 +220,19 @@ theorem equivalence_mirrorEquiv (N : ℕ) : Equivalence (MirrorEquiv (N := N)) w
 
 /-- Setoid of normalized row-convex polyominoes of area $N$ modulo vertical-axis mirror
 reflection. -/
+@[nolint defsWithUnderscore]
 def mirrorEquivSetoid (N : ℕ) : Setoid (RowConvexPolyomino N) where
   r := MirrorEquiv
   iseqv := equivalence_mirrorEquiv N
 
 /-- Quotient type of distinct row-convex polyominoes of area $N$ up to lattice translation and
 vertical-axis mirror reflection. -/
+@[nolint defsWithUnderscore]
 abbrev DistinctRowConvexPolyomino (N : ℕ) : Type :=
   Quotient (mirrorEquivSetoid N)
 
 /-- Computable `Fintype` instance on `DistinctRowConvexPolyomino N`. -/
+@[nolint defsWithUnderscore]
 instance instFintypeDistinctRowConvexPolyomino (N : ℕ) :
     Fintype (DistinctRowConvexPolyomino N) :=
   @Quotient.fintype _ _ (mirrorEquivSetoid N)
@@ -231,6 +240,7 @@ instance instFintypeDistinctRowConvexPolyomino (N : ℕ) :
 
 /-- Number $S_{\mathrm{distinct}}(N)$ of distinct row-convex polyominoes of area $N$ up to
 vertical-axis mirror reflection. -/
+@[nolint defsWithUnderscore]
 def distinctRowConvexCount (N : ℕ) : ℕ :=
   Fintype.card (DistinctRowConvexPolyomino N)
 
@@ -244,6 +254,7 @@ lemma distinctRowConvexCount_def (N : ℕ) :
 
 /-- Number $S_{\mathrm{sym}}(N)$ of mirror-symmetric normalized row-convex polyominoes of area
 $N$. -/
+@[nolint defsWithUnderscore]
 def symmetricRowConvexCount (N : ℕ) : ℕ :=
   Fintype.card {P : RowConvexPolyomino N // IsMirrorSymmetric P}
 
@@ -317,6 +328,7 @@ section ParityCharacterization
 
 /-- Reflected admissible shift vector on `c : Composition N` ($N \ge 1$), sending row $i$ from
 offset $s_i$ to $c_0 - c_i - s_i$. -/
+@[nolint defsWithUnderscore]
 def reflectXAdmissibleShifts {N : ℕ} (hN : 1 ≤ N) (c : Composition N)
     (s : AdmissibleRowShifts c) : AdmissibleRowShifts c :=
   have hlen : 0 < c.length := c.length_pos_iff.mpr hN
@@ -409,6 +421,7 @@ private lemma reflectXAdmissibleShifts_eq_self_iff {N : ℕ} (hN : 1 ≤ N) (c :
       rw [← hg0, ← hg1] at hstep; omega
 
 /-- Predicate asserting that all row lengths of `c : Composition N` have the same parity. -/
+@[nolint defsWithUnderscore]
 def HasSameRowParity {N : ℕ} (c : Composition N) : Prop :=
   ∀ x ∈ c.blocks, ∀ y ∈ c.blocks, x % 2 = y % 2
 
@@ -419,6 +432,7 @@ lemma hasSameRowParity_def {N : ℕ} (c : Composition N) :
     HasSameRowParity c ↔ ∀ x ∈ c.blocks, ∀ y ∈ c.blocks, x % 2 = y % 2 := by rfl
 
 /-- Computable `Decidable` instance on `HasSameRowParity c`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableHasSameRowParity {N : ℕ} (c : Composition N) :
     Decidable (HasSameRowParity c) :=
   inferInstanceAs (Decidable (∀ x ∈ c.blocks, ∀ y ∈ c.blocks, x % 2 = y % 2))
@@ -479,14 +493,17 @@ theorem not_isMirrorSymmetric_of_not_hasSameRowParity {N : ℕ} (P : RowConvexPo
 
 /-- Subtype of normalized row-convex polyominoes of area $N$ whose row lengths do not all have the
 same parity (equivalently, have at least one contiguous mixed-parity pair). -/
+@[nolint defsWithUnderscore]
 abbrev MixedParityRowConvex (N : ℕ) : Type :=
   {P : RowConvexPolyomino N // ¬ HasSameRowParity (polyominoComposition P)}
 
 /-- Mirror equivalence restricted to `MixedParityRowConvex N`. -/
+@[nolint defsWithUnderscore]
 def mixedParityMirrorSetoid (N : ℕ) : Setoid (MixedParityRowConvex N) :=
   Setoid.comap Subtype.val (mirrorEquivSetoid N)
 
 /-- Computable `Fintype` instance on the mirror quotient of `MixedParityRowConvex N`. -/
+@[nolint defsWithUnderscore]
 instance instFintypeQuotientMixedParity (N : ℕ) :
     Fintype (Quotient (mixedParityMirrorSetoid N)) :=
   @Quotient.fintype _ _ (mixedParityMirrorSetoid N)
@@ -514,6 +531,7 @@ theorem two_mul_card_mixedParity_orbits (N : ℕ) :
 
 /-- Unique mirror-symmetric shift vector for a composition `c` with uniform row-length parity:
 $s_i = (c_0 - c_i) / 2$. -/
+@[nolint defsWithUnderscore]
 def sameParitySymmetricShift {N : ℕ} (hN : 1 ≤ N) (c : Composition N)
     (hpar : HasSameRowParity c) : AdmissibleRowShifts c :=
   have hlen : 0 < c.length := c.length_pos_iff.mpr hN
@@ -590,6 +608,7 @@ theorem odd_card_twoRowShifts_of_odd {L₁ L₂ : ℕ} (h₁ : Odd L₁) (h₂ :
   exact ⟨a + b, by omega⟩
 
 /-- Two-row ordered composition $[L_1, L_2]$ of $L_1 + L_2$ for $L_1, L_2 \ge 1$. -/
+@[nolint defsWithUnderscore]
 def twoRowComposition {L₁ L₂ : ℕ} (h₁ : 1 ≤ L₁) (h₂ : 1 ≤ L₂) : Composition (L₁ + L₂) where
   blocks := [L₁, L₂]
   blocks_pos {x} hx := by simp only [List.mem_cons, List.not_mem_nil, or_false] at hx; omega
@@ -638,6 +657,7 @@ end ParityCharacterization
 section EvenRowCounterexamples
 
 /-- The $2 \times 2$ square `tetrominoO` packaged as an element of `RowConvexPolyomino 4`. -/
+@[nolint defsWithUnderscore]
 def tetrominoORowConvex : RowConvexPolyomino 4 :=
   ⟨tetrominoO,
    isRowConvexPolyomino_iff.mpr
@@ -645,7 +665,7 @@ def tetrominoORowConvex : RowConvexPolyomino 4 :=
    card_tetrominoO,
    isNormalized_tetrominoO⟩
 
-/-- Counterexample to Section 4, first bullet at $N = 4$: all rows of `tetrominoORowConvex` have
+/-- Counterexample to Section 5, first bullet at $N = 4$: all rows of `tetrominoORowConvex` have
 even length ($[2, 2]$), yet `tetrominoORowConvex` is fixed by vertical-axis mirror reflection. -/
 theorem isMirrorSymmetric_tetrominoORowConvex :
     (polyominoComposition tetrominoORowConvex).blocks = [2, 2] ∧
@@ -692,6 +712,7 @@ theorem isMirrorSymmetric_tetrominoORowConvex :
 
 /-- Normalized 6-cell podium hexomino with unequal even row lengths $[2, 4]$ and top-row offset
 $-1$: $\{(0, 0), (1, 0), (-1, 1), (0, 1), (1, 1), (2, 1)\}$. -/
+@[nolint defsWithUnderscore]
 def evenPodiumHexomino6 : RowConvexPolyomino 6 :=
   (rowConvexEquivSigmaShifts (by omega)).symm
     ⟨twoRowComposition (L₁ := 2) (L₂ := 4) (by omega) (by omega),
@@ -742,14 +763,17 @@ theorem isMirrorSymmetric_evenPodiumHexomino6 :
     simp [listShiftProd_cons_cons, listShiftProd_singleton]
 
 /-- Subtype of normalized row-convex polyominoes of area $N$ whose rows all have even length. -/
+@[nolint defsWithUnderscore]
 abbrev AllEvenRowConvex (N : ℕ) : Type :=
   {P : RowConvexPolyomino N // ∀ x ∈ (polyominoComposition P).blocks, Even x}
 
 /-- Mirror equivalence restricted to `AllEvenRowConvex N`. -/
+@[nolint defsWithUnderscore]
 def allEvenRowMirrorSetoid (N : ℕ) : Setoid (AllEvenRowConvex N) :=
   Setoid.comap Subtype.val (mirrorEquivSetoid N)
 
 /-- Computable `Fintype` instance on the mirror quotient of `AllEvenRowConvex N`. -/
+@[nolint defsWithUnderscore]
 instance instFintypeQuotientAllEvenRow (N : ℕ) :
     Fintype (Quotient (allEvenRowMirrorSetoid N)) :=
   @Quotient.fintype _ _ (allEvenRowMirrorSetoid N)

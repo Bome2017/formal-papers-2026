@@ -48,8 +48,9 @@ This module formalizes Section 6 (Lemma 6.1 and Theorem 6.2) of Alpay and Basara
 
 * `extension_lemma` (Lemma 6.1, `lem:extension`): local subsumption/vacuity consistency of a
   partial valuation on a finite set `T ⊆ 𝒟(E)` is necessary and sufficient for realizability by
-  an apartness separoid and by a scene of rational polytopes, with an explicit `O(|T|^2 · ℓ)`
-  sorted consistency check (`checkExtensionSorted`, `extensionSortedSteps_le`).
+  an apartness separoid and by a scene of rational polytopes, with a verified `O(|T|^2 · ℓ)`
+  sorted consistency check (`checkExtensionSorted`, `checkExtensionSorted_iff`,
+  `extensionSortedSteps_le`).
 * `mem_apartnessSAT_iff_exists_scene`, `mem_apartnessVALID_iff_forall_scene`: equivalence between
   `ApartnessSAT`/`ApartnessVALID` and finite-alphabet Euclidean scenes of rational polytopes.
 * `apartnessSAT_npComplete` (Theorem 6.2, `thm:np`): `ApartnessSAT` is `NP`-complete.
@@ -423,28 +424,15 @@ private lemma map_toFinFormula {S : Finset ℕ} (φ : ExpFormula) (h : φ.WellFo
   induction φ with
   | atom A B =>
     simp only [toFinFormula, toFormula, Formula.map_atom]
-    congr 1
-    apply DisjointPair.ext
-    · ext x
-      simp only [DisjointPair.map_left, Finset.mem_map, Finset.mem_filter, Finset.mem_attach,
-        true_and, Function.Embedding.coe_subtype, RawAtom.toDisjointPair]
-      constructor
-      · rintro ⟨⟨a, _⟩, ha, rfl⟩; exact ha
-      · intro hx
-        exact ⟨⟨x, hS x (List.mem_append_left _ (List.mem_toFinset.mp hx))⟩, hx, rfl⟩
-    · ext x
-      simp only [DisjointPair.map_right, Finset.mem_map, Finset.mem_filter, Finset.mem_attach,
-        true_and, Function.Embedding.coe_subtype, RawAtom.toDisjointPair]
-      constructor
-      · rintro ⟨⟨b, _⟩, hb, rfl⟩; exact hb
-      · intro hx
-        exact ⟨⟨x, hS x (List.mem_append_right _ (List.mem_toFinset.mp hx))⟩, hx, rfl⟩
+    congr 1; apply DisjointPair.ext <;> ext x <;>
+      simp only [DisjointPair.map_left, DisjointPair.map_right, Finset.mem_map, Finset.mem_filter,
+        Finset.mem_attach, true_and, Function.Embedding.coe_subtype, RawAtom.toDisjointPair]
+    · exact ⟨fun ⟨⟨_, _⟩, ha, rfl⟩ ↦ ha, fun hx ↦ ⟨⟨x, hS x (List.mem_append_left _
+        (List.mem_toFinset.mp hx))⟩, hx, rfl⟩⟩
+    · exact ⟨fun ⟨⟨_, _⟩, hb, rfl⟩ ↦ hb, fun hx ↦ ⟨⟨x, hS x (List.mem_append_right _
+        (List.mem_toFinset.mp hx))⟩, hx, rfl⟩⟩
   | neg φ ih => simp [toFinFormula, toFormula, ih h hS]
-  | and φ ψ ih₁ ih₂ =>
-    simp [toFinFormula, toFormula, ih₁ h.1 _, ih₂ h.2 _]
-  | or φ ψ ih₁ ih₂ =>
-    simp [toFinFormula, toFormula, ih₁ h.1 _, ih₂ h.2 _]
-  | imp φ ψ ih₁ ih₂ =>
+  | and φ ψ ih₁ ih₂ | or φ ψ ih₁ ih₂ | imp φ ψ ih₁ ih₂ =>
     simp [toFinFormula, toFormula, ih₁ h.1 _, ih₂ h.2 _]
 
 end ExpFormula
@@ -470,7 +458,7 @@ def ApartnessVALID : Set ExpFormula :=
   {φ | ∃ h : φ.WellFormed, ∀ S : ApartnessSeparoid ℕ, S.Models (φ.toFormula h)}
 
 /-- Equivalence of `ApartnessSAT` with satisfiability over finite-alphabet scenes of rational
-polytopes (Remark 5.9 + Corollary 4.5). -/
+polytopes (Remark 5.9 + Corollary 4.6). -/
 theorem mem_apartnessSAT_iff_exists_scene (φ : ExpFormula) :
     φ ∈ ApartnessSAT ↔
       ∃ (h : φ.WellFormed) (E : Type) (_ : Fintype E) (_ : Nonempty E) (f : E ↪ ℕ)
@@ -483,24 +471,20 @@ theorem mem_apartnessSAT_iff_exists_scene (φ : ExpFormula) :
     have hEne : Nonempty E := ⟨⟨0, Finset.mem_insert_self 0 _⟩⟩
     have hsub : ∀ x ∈ φ.sites, x ∈ Eset := fun x hx ↦
       Finset.mem_insert_of_mem (List.mem_toFinset.mpr hx)
-    let φE : Formula E := φ.toFinFormula h hsub
-    have hmap : φE.map (Function.Embedding.subtype (· ∈ Eset)) = φ.toFormula h :=
-      φ.map_toFinFormula h hsub
-    have hsatE : ∃ SE : ApartnessSeparoid E, SE.Models φE :=
-      (satisfiable_map_iff (Function.Embedding.subtype (· ∈ Eset)) φE).mp ⟨S, hmap ▸ hS⟩
-    obtain ⟨SE, hSE⟩ := hsatE
-    refine ⟨h, E, inferInstance, hEne, Function.Embedding.subtype (· ∈ Eset), φE, hmap,
-      SE.maximalSeparations.card, effectiveScene SE, effectiveScene_isRationalPolytope SE, ?_⟩
-    have hreal := (effective_representation SE).1
-    rw [Scene.models_iff]
-    rw [ApartnessSeparoid.models_iff] at hSE
+    let φE := φ.toFinFormula h hsub
+    have hmap := φ.map_toFinFormula h hsub
+    obtain ⟨SE, hSE⟩ := (satisfiable_map_iff (Function.Embedding.subtype (· ∈ Eset)) φE).mp
+      ⟨S, hmap ▸ hS⟩
+    refine ⟨h, E, inferInstance, hEne,
+      Function.Embedding.subtype (· ∈ Eset), φE, hmap, SE.maximalSeparations.card,
+      effectiveScene SE, effectiveScene_isRationalPolytope SE, ?_⟩
+    rw [Scene.models_iff]; rw [ApartnessSeparoid.models_iff] at hSE
     have heq : (effectiveScene SE).Apart = SE.apart :=
-      funext fun p ↦ propext ((Scene.realizes_iff _ _).mp hreal p)
+      funext fun p ↦ propext ((Scene.realizes_iff _ _).mp (effective_representation SE).1 p)
     rwa [heq]
   · rintro ⟨h, E, _, _, f, φE, hmap, d, C, _, hC⟩
     have hSE : C.toApartnessSeparoid.Models φE := by
-      rw [ApartnessSeparoid.models_iff]
-      rw [Scene.models_iff] at hC
+      rw [ApartnessSeparoid.models_iff]; rw [Scene.models_iff] at hC
       have heq : C.toApartnessSeparoid.apart = C.Apart :=
         funext fun p ↦ propext (C.toApartnessSeparoid_apart p)
       rwa [heq]
@@ -508,42 +492,32 @@ theorem mem_apartnessSAT_iff_exists_scene (φ : ExpFormula) :
     exact ⟨h, S, hmap ▸ hS⟩
 
 /-- Equivalence of `ApartnessVALID` with validity over all finite-alphabet Euclidean scenes
-(Remark 5.9 + Corollary 4.5). -/
+(Remark 5.9 + Corollary 4.6). -/
 theorem mem_apartnessVALID_iff_forall_scene (φ : ExpFormula) :
     φ ∈ ApartnessVALID ↔
       ∃ h : φ.WellFormed,
         ∀ (E : Type) [Fintype E] [Nonempty E] (f : E ↪ ℕ) (φE : Formula E),
           φE.map f = φ.toFormula h → ∀ (d : ℕ) (C : Scene E d), C.Models φE := by
   constructor
-  · rintro ⟨h, hval⟩
-    refine ⟨h, fun E _ _ f φE hmap d C ↦ ?_⟩
-    have hvalE : ∀ SE : ApartnessSeparoid E, SE.Models φE :=
-      (valid_map_iff f φE).mp fun S ↦ hmap ▸ hval S
-    have hSE := hvalE C.toApartnessSeparoid
-    rw [Scene.models_iff]
-    rw [ApartnessSeparoid.models_iff] at hSE
+  · rintro ⟨h, hval⟩; refine ⟨h, fun E _ _ f φE hmap d C ↦ ?_⟩
+    have hSE := ((valid_map_iff f φE).mp fun S ↦ hmap ▸ hval S) C.toApartnessSeparoid
+    rw [Scene.models_iff]; rw [ApartnessSeparoid.models_iff] at hSE
     have heq : C.toApartnessSeparoid.apart = C.Apart :=
       funext fun p ↦ propext (C.toApartnessSeparoid_apart p)
     rwa [← heq]
-  · rintro ⟨h, hgeo⟩
-    refine ⟨h, ?_⟩
+  · rintro ⟨h, hgeo⟩; refine ⟨h, fun S ↦ ?_⟩
     let Eset : Finset ℕ := insert 0 φ.sites.toFinset
     let E := {x : ℕ // x ∈ Eset}
     have hEne : Nonempty E := ⟨⟨0, Finset.mem_insert_self 0 _⟩⟩
     have hsub : ∀ x ∈ φ.sites, x ∈ Eset := fun x hx ↦
       Finset.mem_insert_of_mem (List.mem_toFinset.mpr hx)
-    let φE : Formula E := φ.toFinFormula h hsub
-    have hmap : φE.map (Function.Embedding.subtype (· ∈ Eset)) = φ.toFormula h :=
-      φ.map_toFinFormula h hsub
-    have hgeoE : EntailsGeo (∅ : Set (Formula E)) φE :=
-      entailsGeo_iff.mpr fun d C _ ↦ hgeo E (Function.Embedding.subtype (· ∈ Eset)) φE hmap d C
-    have hsepE : EntailsSep (∅ : Set (Formula E)) φE :=
-      (entailsGeo_iff_entailsSep ∅ φE).mp hgeoE
-    have hvalE : ∀ SE : ApartnessSeparoid E, SE.Models φE := fun SE ↦
-      entailsSep_iff.mp hsepE SE (by simp)
-    intro S
+    let φE := φ.toFinFormula h hsub
+    have hmap := φ.map_toFinFormula h hsub
+    have hsepE : EntailsSep (∅ : Set (Formula E)) φE := (entailsGeo_iff_entailsSep ∅ φE).mp
+      (entailsGeo_iff.mpr fun d C _ ↦ hgeo E (Function.Embedding.subtype (· ∈ Eset)) φE hmap d C)
     rw [← hmap]
-    exact (valid_map_iff (Function.Embedding.subtype (· ∈ Eset)) φE).mpr hvalE S
+    exact (valid_map_iff (Function.Embedding.subtype (· ∈ Eset)) φE).mpr
+      (fun SE ↦ entailsSep_iff.mp hsepE SE (by simp)) S
 
 /-! ### Polynomial-time verification and NP / coNP membership -/
 
@@ -567,23 +541,17 @@ private lemma checkAtomConsistency_eq_true_iff (φ : ExpFormula) (pos : List Raw
   constructor
   · rintro ⟨h1, h2⟩
     refine ⟨fun b hb ↦ ?_, fun a ha hna ↦ ?_⟩
-    · obtain ⟨⟨k, a⟩, ht, hk, rfl⟩ := h1 b hb
-      subst hk
-      exact ht
-    · have h := h2 (.atom, a) ha
-      rcases h with (hneq | hmem) | ⟨hnv, hnd⟩
+    · obtain ⟨⟨k, a⟩, ht, hk, rfl⟩ := h1 b hb; subst hk; exact ht
+    · rcases h2 (.atom, a) ha with (hneq | hmem) | hok
       · exact absurd rfl hneq
       · exact absurd hmem hna
-      · exact ⟨hnv, hnd⟩
+      · exact hok
   · rintro ⟨h1, h2⟩
     refine ⟨fun b hb ↦ ⟨(.atom, b), h1 b hb, rfl, rfl⟩, fun t ht ↦ ?_⟩
     by_cases hk : t.1 = .atom
     · by_cases hm : t.2 ∈ pos
       · exact Or.inl (Or.inr hm)
-      · right
-        have hta : (.atom, t.2) ∈ φ.tokens := by
-          cases t with | mk k a => dsimp only at hk; subst hk; exact ht
-        exact h2 t.2 hta hm
+      · right; cases t; dsimp only at hk; subst hk; exact h2 _ ht hm
     · exact Or.inl (Or.inl hk)
 
 private lemma apartnessSAT_eq_subsetWitness :
@@ -593,77 +561,47 @@ private lemma apartnessSAT_eq_subsetWitness :
           (∀ a, (.atom, a) ∈ φ.tokens → a ∉ S →
             rawIsVacuous a = false ∧ ∀ b ∈ S, rawDominatesOrSwap a b = false) ∧
           φ.eval (fun a ↦ decide (a ∈ S)) = true)} := by
-  ext φ
-  simp only [ApartnessSAT, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨hwf, Sep, hSep⟩
-    classical
+  ext φ; simp only [ApartnessSAT, Set.mem_ofPred_eq]; constructor
+  · rintro ⟨hwf, Sep, hSep⟩; classical
     let σ : RawAtom → Bool := fun a ↦
       if h : rawDisjoint a.1 a.2 = true then decide (Sep.apart (a.toDisjointPair h)) else false
     let S : Finset RawAtom :=
       ((φ.tokens.filter fun t ↦ decide (t.1 = .atom) && σ t.2).map Prod.snd).toFinset
-    have hmemS : ∀ a, a ∈ S ↔ (.atom, a) ∈ φ.tokens ∧ σ a = true := by
-      intro a
+    have hmemS : ∀ a, a ∈ S ↔ (.atom, a) ∈ φ.tokens ∧ σ a = true := fun a ↦ by
       simp only [S, List.mem_toFinset, List.mem_map, List.mem_filter, Bool.and_eq_true,
         decide_eq_true_eq]
-      constructor
-      · rintro ⟨⟨k, b⟩, ⟨ht, hk, hσ⟩, rfl⟩
-        dsimp only at hk hσ
-        subst hk
-        exact ⟨ht, hσ⟩
-      · rintro ⟨ht, hσ⟩
-        exact ⟨(.atom, a), ⟨ht, rfl, hσ⟩, rfl⟩
+      exact ⟨by rintro ⟨⟨k, b⟩, ⟨ht, hk, hσ⟩, rfl⟩; dsimp only at hk hσ; subst hk; exact ⟨ht, hσ⟩,
+        fun ⟨ht, hσ⟩ ↦ ⟨(.atom, a), ⟨ht, rfl, hσ⟩, rfl⟩⟩
     refine ⟨S, fun a ha ↦ List.mem_map.mpr ⟨(.atom, a), (hmemS a).mp ha |>.1, rfl⟩,
       hwf, fun b hb ↦ (hmemS b).mp hb |>.1, fun a ha hna ↦ ?_, ?_⟩
     · have hadisj : rawDisjoint a.1 a.2 = true := (φ.wellFormed_iff_tokens.mp hwf) (.atom, a) ha
-      have hnotSep : ¬ Sep.apart (a.toDisjointPair hadisj) := by
-        intro hap
-        apply hna
-        rw [hmemS]
-        refine ⟨ha, ?_⟩
-        dsimp only [σ]
-        split_ifs
-        exact decide_eq_true hap
+      have hnotSep : ¬ Sep.apart (a.toDisjointPair hadisj) := fun hap ↦ hna ((hmemS a).mpr
+        ⟨ha, by dsimp only [σ]; split_ifs; exact decide_eq_true hap⟩)
       refine ⟨Bool.eq_false_iff.mpr fun hvac ↦
         hnotSep (Sep.apart_of_isVacuous ((rawIsVacuous_iff_isVacuous hadisj).mp hvac)),
         fun b hb ↦ Bool.eq_false_iff.mpr fun hdom ↦ ?_⟩
       have hbt := (hmemS b).mp hb
       have hbdisj : rawDisjoint b.1 b.2 = true := (φ.wellFormed_iff_tokens.mp hwf) (.atom, b) hbt.1
       have hSepb : Sep.apart (b.toDisjointPair hbdisj) := by
-        have hσb := hbt.2
-        dsimp only [σ] at hσb
-        split_ifs at hσb
-        exact of_decide_eq_true hσb
+        have hσb := hbt.2; dsimp only [σ] at hσb; split_ifs at hσb; exact of_decide_eq_true hσb
       rcases (rawDominatesOrSwap_iff_dominates hadisj hbdisj).mp hdom with hd | hd
       · exact hnotSep (Sep.subsumption hSepb hd)
       · exact hnotSep (Sep.subsumption (Sep.symm _ hSepb) hd)
     · refine (ExpFormula.toFormula_eval_iff_eval hwf Sep (fun a ↦ decide (a ∈ S)) ?_).mp hSep
-      intro a ha htok
-      simp only [decide_eq_true_eq, hmemS a, htok, true_and, σ]
-      split_ifs
-      simp
+      intro a ha htok; simp only [decide_eq_true_eq, hmemS a, htok, true_and, σ]; split_ifs; simp
   · rintro ⟨S, _, hwf, hStok, hcons, heval⟩
     let Γ : Set (DisjointPair ℕ) :=
       {q | ∃ b ∈ S, ∃ hb : rawDisjoint b.1 b.2 = true, q = b.toDisjointPair hb}
-    refine ⟨hwf, closureSeparoid Γ, ?_⟩
-    refine (ExpFormula.toFormula_eval_iff_eval hwf (closureSeparoid Γ)
-      (fun a ↦ decide (a ∈ S)) ?_).mpr heval
-    intro a ha htok
-    simp only [mem_closureSeparoid_iff, decide_eq_true_eq]
-    constructor
-    · rintro (hvac | ⟨q, ⟨b, hbS, hbdisj, rfl⟩, hdom | hdom⟩)
-      · by_contra hna
-        have hnv := (hcons a htok hna).1
-        have hvt := (rawIsVacuous_iff_isVacuous ha).mpr hvac
-        rw [hnv] at hvt; cases hvt
-      · by_contra hna
-        have hnd := (hcons a htok hna).2 b hbS
-        have hdt := (rawDominatesOrSwap_iff_dominates ha hbdisj).mpr (Or.inl hdom)
-        rw [hnd] at hdt; cases hdt
-      · by_contra hna
-        have hnd := (hcons a htok hna).2 b hbS
-        have hdt := (rawDominatesOrSwap_iff_dominates ha hbdisj).mpr (Or.inr hdom)
-        rw [hnd] at hdt; cases hdt
+    refine ⟨hwf, closureSeparoid Γ, (ExpFormula.toFormula_eval_iff_eval hwf (closureSeparoid Γ)
+      (fun a ↦ decide (a ∈ S)) ?_).mpr heval⟩
+    intro a ha htok; simp only [mem_closureSeparoid_iff, decide_eq_true_eq]; constructor
+    · rintro (hvac | ⟨q, ⟨b, hbS, hbdisj, rfl⟩, hdom | hdom⟩) <;> by_contra hna
+      · have h1 := (rawIsVacuous_iff_isVacuous ha).mpr hvac
+        rw [(hcons a htok hna).1] at h1; cases h1
+      · have h1 := (rawDominatesOrSwap_iff_dominates ha hbdisj).mpr (Or.inl hdom)
+        rw [(hcons a htok hna).2 b hbS] at h1; cases h1
+      · have h1 := (rawDominatesOrSwap_iff_dominates ha hbdisj).mpr (Or.inr hdom)
+        rw [(hcons a htok hna).2 b hbS] at h1; cases h1
     · intro haS
       exact Or.inr ⟨a.toDisjointPair ha, ⟨a, haS, ha, rfl⟩, Or.inl (DisjointPair.dominates_refl _)⟩
 
@@ -675,38 +613,29 @@ private lemma compl_apartnessVALID_eq_subsetWitness :
            (∀ a, (.atom, a) ∈ φ.tokens → a ∉ S →
              rawIsVacuous a = false ∧ ∀ b ∈ S, rawDominatesOrSwap a b = false) ∧
            φ.eval (fun a ↦ decide (a ∈ S)) = false))} := by
-  ext φ
-  simp only [Set.mem_compl_iff, ApartnessVALID, Set.mem_ofPred_eq]
-  constructor
-  · intro hnot
-    by_cases hwf : φ.WellFormed
-    · have hnotall : ¬ ∀ S : ApartnessSeparoid ℕ, S.Models (φ.toFormula hwf) := fun hall ↦
-        hnot ⟨hwf, hall⟩
-      push Not at hnotall
-      obtain ⟨Sep, hSep⟩ := hnotall
-      have hnegSat : φ.neg ∈ ApartnessSAT :=
-        ⟨hwf, Sep, (ApartnessSeparoid.models_iff Sep _).mpr fun hm ↦
+  ext φ; simp only [Set.mem_compl_iff, ApartnessVALID, Set.mem_ofPred_eq]; constructor
+  · intro hnot; by_cases hwf : φ.WellFormed
+    · have hnotall : ¬ ∀ S : ApartnessSeparoid ℕ, S.Models (φ.toFormula hwf) :=
+        fun hall ↦ hnot ⟨hwf, hall⟩
+      push Not at hnotall; obtain ⟨Sep, hSep⟩ := hnotall
+      have hnegSat : φ.neg ∈ ApartnessSAT := ⟨hwf, Sep,
+        (ApartnessSeparoid.models_iff Sep _).mpr fun hm ↦
           hSep ((ApartnessSeparoid.models_iff Sep _).mpr hm)⟩
       rw [apartnessSAT_eq_subsetWitness] at hnegSat
-      obtain ⟨S, hSsub, _, hStok, hcons, heval⟩ := hnegSat
+      obtain ⟨S, _, _, hStok, hcons, heval⟩ := hnegSat
       have hStok' : ∀ b ∈ S, (.atom, b) ∈ φ.tokens := fun b hb ↦ by
-        have h := hStok b hb
-        simp only [ExpFormula.tokens, List.mem_cons, Prod.mk.injEq, reduceCtorEq, false_and,
-          false_or] at h
-        exact h
+        simpa [ExpFormula.tokens] using hStok b hb
       refine ⟨S, fun a ha ↦ List.mem_map.mpr ⟨(.atom, a), hStok' a ha, rfl⟩, Or.inr ⟨hStok',
         fun a ha hna ↦ hcons a (List.mem_cons_of_mem _ ha) hna, ?_⟩⟩
-      simp only [ExpFormula.eval, Bool.not_eq_true'] at heval
-      exact heval
+      simpa [ExpFormula.eval] using heval
     · exact ⟨∅, by simp, Or.inl hwf⟩
   · rintro ⟨S, _, hnotwf | ⟨hStok, hcons, heval⟩⟩
     · rintro ⟨hwf, _⟩; exact hnotwf hwf
     · rintro ⟨hwf, hall⟩
       have hnegSat : φ.neg ∈ ApartnessSAT := by
         rw [apartnessSAT_eq_subsetWitness]
-        refine ⟨S, fun a ha ↦ List.mem_map.mpr
-            ⟨(.atom, a), List.mem_cons_of_mem _ (hStok a ha), rfl⟩,
-          hwf, fun b hb ↦ List.mem_cons_of_mem _ (hStok b hb), fun a ha hna ↦ ?_, ?_⟩
+        refine ⟨S, fun a ha ↦ List.mem_map.mpr ⟨(.atom, a), List.mem_cons_of_mem _ (hStok a ha),
+          rfl⟩, hwf, fun b hb ↦ List.mem_cons_of_mem _ (hStok b hb), fun a ha hna ↦ ?_, ?_⟩
         · simp only [ExpFormula.tokens, List.mem_cons, Prod.mk.injEq, reduceCtorEq, false_and,
             false_or] at ha
           exact hcons a ha hna
@@ -724,53 +653,43 @@ private lemma pt_tokens :
 
 private lemma pt_of_tokens {γ : Type} {encIn : γ ↪ List Bool}
     {f : γ → ExpFormula} {l : γ → List ExpToken}
-    (hl : ComputableInPolyTime l encIn (encList encExpToken))
-    (h : ∀ x, (f x).tokens = l x) :
+    (hl : ComputableInPolyTime l encIn (encList encExpToken)) (h : ∀ x, (f x).tokens = l x) :
     ComputableInPolyTime f encIn encExpFormula :=
   hl.of_enc_eq fun x ↦ by rw [encExpFormula_apply, h]
 
 @[fun_prop]
-private lemma pt_rawSubset {γ : Type} {encIn : γ ↪ List Bool}
-    {A B : γ → List ℕ}
+private lemma pt_rawSubset {γ : Type} {encIn : γ ↪ List Bool} {A B : γ → List ℕ}
     (hA : ComputableInPolyTime A encIn (encList encNat))
     (hB : ComputableInPolyTime B encIn (encList encNat)) :
     ComputableInPolyTime (fun x ↦ rawSubset (A x) (B x)) encIn encBool := by
-  unfold rawSubset
-  fun_prop
+  unfold rawSubset; fun_prop
 
 @[fun_prop]
-private lemma pt_rawDisjoint {γ : Type} {encIn : γ ↪ List Bool}
-    {A B : γ → List ℕ}
+private lemma pt_rawDisjoint {γ : Type} {encIn : γ ↪ List Bool} {A B : γ → List ℕ}
     (hA : ComputableInPolyTime A encIn (encList encNat))
     (hB : ComputableInPolyTime B encIn (encList encNat)) :
     ComputableInPolyTime (fun x ↦ rawDisjoint (A x) (B x)) encIn encBool := by
-  unfold rawDisjoint
-  fun_prop
+  unfold rawDisjoint; fun_prop
 
 @[fun_prop]
 private lemma pt_rawIsVacuous {γ : Type} {encIn : γ ↪ List Bool}
     {a : γ → RawAtom} (ha : ComputableInPolyTime a encIn encRawAtom) :
     ComputableInPolyTime (fun x ↦ rawIsVacuous (a x)) encIn encBool := by
-  unfold rawIsVacuous
-  fun_prop
+  unfold rawIsVacuous; fun_prop
 
 @[fun_prop]
-private lemma pt_rawDominates {γ : Type} {encIn : γ ↪ List Bool}
-    {a b : γ → RawAtom}
+private lemma pt_rawDominates {γ : Type} {encIn : γ ↪ List Bool} {a b : γ → RawAtom}
     (ha : ComputableInPolyTime a encIn encRawAtom)
     (hb : ComputableInPolyTime b encIn encRawAtom) :
     ComputableInPolyTime (fun x ↦ rawDominates (a x) (b x)) encIn encBool := by
-  unfold rawDominates
-  fun_prop
+  unfold rawDominates; fun_prop
 
 @[fun_prop]
-private lemma pt_rawDominatesOrSwap {γ : Type} {encIn : γ ↪ List Bool}
-    {a b : γ → RawAtom}
+private lemma pt_rawDominatesOrSwap {γ : Type} {encIn : γ ↪ List Bool} {a b : γ → RawAtom}
     (ha : ComputableInPolyTime a encIn encRawAtom)
     (hb : ComputableInPolyTime b encIn encRawAtom) :
     ComputableInPolyTime (fun x ↦ rawDominatesOrSwap (a x) (b x)) encIn encBool := by
-  unfold rawDominatesOrSwap
-  fun_prop
+  unfold rawDominatesOrSwap; fun_prop
 
 @[fun_prop]
 private lemma pt_decide_wellFormed :
@@ -778,15 +697,13 @@ private lemma pt_decide_wellFormed :
   have h : ∀ φ : ExpFormula, decide φ.WellFormed =
       φ.tokens.all fun t ↦ rawDisjoint t.2.1 t.2.2 := fun φ ↦ by
     rw [Bool.eq_iff_iff, decide_eq_true_eq, ExpFormula.wellFormed_iff_tokens, List.all_eq_true]
-  simp only [h]
-  fun_prop
+  simp only [h]; fun_prop
 
 @[fun_prop]
 private lemma pt_checkAtomConsistency :
     ComputableInPolyTime (fun p : ExpFormula × List RawAtom ↦ checkAtomConsistency p.1 p.2)
       (encPair encExpFormula (encList encRawAtom)) encBool := by
-  unfold checkAtomConsistency
-  fun_prop
+  unfold checkAtomConsistency; fun_prop
 
 private lemma pt_evalStep :
     ComputableInPolyTime (fun p : (List RawAtom × List Bool) × ExpToken ↦
@@ -984,20 +901,14 @@ private lemma expOfCNF_mem_apartnessSAT_iff (φ : CNF ℕ) :
     have hSv : ∀ v : ℕ,
         S.apart (RawAtom.toDisjointPair ([2 * v], [2 * v + 1]) (rawDisjoint_pair_even_odd v)) ↔
           w v = true := by
-      intro v
-      simp only [S, mem_closureSeparoid_iff]
-      constructor
+      intro v; simp only [S, mem_closureSeparoid_iff]; constructor
       · rintro (hvac | ⟨q, ⟨u, hwu, rfl⟩, hdom | hdom⟩)
         · rw [DisjointPair.isVacuous_iff] at hvac
           rcases hvac with h | h
-          · have hmem : 2 * v ∈ ([2 * v] : List ℕ).toFinset :=
-              List.mem_toFinset.mpr List.mem_cons_self
-            rw [show ([2 * v] : List ℕ).toFinset = ∅ from h] at hmem
-            exact (Finset.notMem_empty _ hmem).elim
-          · have hmem : 2 * v + 1 ∈ ([2 * v + 1] : List ℕ).toFinset :=
-              List.mem_toFinset.mpr List.mem_cons_self
-            rw [show ([2 * v + 1] : List ℕ).toFinset = ∅ from h] at hmem
-            exact (Finset.notMem_empty _ hmem).elim
+          · exact (Finset.notMem_empty (2 * v)
+              (h ▸ List.mem_toFinset.mpr List.mem_cons_self)).elim
+          · exact (Finset.notMem_empty (2 * v + 1)
+              (h ▸ List.mem_toFinset.mpr List.mem_cons_self)).elim
         · have hL := DisjointPair.dominates_left hdom
             (List.mem_toFinset.mpr (List.mem_cons_self : 2 * v ∈ [2 * v]))
           simp only [RawAtom.toDisjointPair, List.mem_toFinset, List.mem_singleton] at hL
@@ -1008,8 +919,7 @@ private lemma expOfCNF_mem_apartnessSAT_iff (φ : CNF ℕ) :
           simp only [DisjointPair.swap_left, RawAtom.toDisjointPair, List.mem_toFinset,
             List.mem_singleton] at hL
           omega
-      · intro hwv
-        exact Or.inr ⟨_, ⟨v, hwv, rfl⟩, Or.inl (DisjointPair.dominates_refl _)⟩
+      · intro hwv; exact Or.inr ⟨_, ⟨v, hwv, rfl⟩, Or.inl (DisjointPair.dominates_refl _)⟩
     refine ⟨hwf, S, ?_⟩
     let σ : RawAtom → Bool := fun a ↦
       if h : a.1 = [] ∧ a.2 = [] then true
@@ -1020,38 +930,23 @@ private lemma expOfCNF_mem_apartnessSAT_iff (φ : CNF ℕ) :
         a = ([], []) ∨ ∃ v : ℕ, a = ([2 * v], [2 * v + 1]) := by
       have hcl : ∀ (c : Clause ℕ) a, (.atom, a) ∈ (expOfClause c).tokens →
           a = ([], []) ∨ ∃ v : ℕ, a = ([2 * v], [2 * v + 1]) := by
-        intro c a
-        induction c with
-        | nil =>
-          simp only [expOfClause, ExpFormula.tokens, List.mem_cons, List.not_mem_nil, or_false,
-            Prod.mk.injEq, reduceCtorEq, false_and, false_or, true_and]
-          intro h; exact Or.inl h
+        intro c a; induction c with
+        | nil => simpa [expOfClause, ExpFormula.tokens] using fun h ↦ Or.inl h
         | cons l c ih =>
           simp only [expOfClause, ExpFormula.tokens, List.mem_cons, List.mem_append, Prod.mk.injEq,
             reduceCtorEq, false_and, false_or]
           rintro (hl | hc)
           · rw [tokens_expOfLiteral] at hl
-            cases l with | mk v b =>
-            cases b
-            · simp only [Bool.false_eq_true, ↓reduceIte, List.mem_cons, List.not_mem_nil, or_false,
-                Prod.mk.injEq, reduceCtorEq, false_and, false_or, true_and] at hl
-              exact Or.inr ⟨v, hl⟩
-            · simp only [↓reduceIte, List.mem_cons, List.not_mem_nil, or_false,
-                Prod.mk.injEq, true_and] at hl
-              exact Or.inr ⟨v, hl⟩
+            rcases l with ⟨v, _ | _⟩ <;> simp only [Bool.false_eq_true, ↓reduceIte,
+              List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq, reduceCtorEq, false_and,
+              false_or, true_and] at hl <;> exact Or.inr ⟨v, hl⟩
           · exact ih hc
-      intro ψ a
-      induction ψ with
-      | nil =>
-        simp only [expOfCNF, ExpFormula.tokens, List.mem_cons, List.not_mem_nil, or_false,
-          Prod.mk.injEq, true_and]
-        intro h; exact Or.inl h
+      intro ψ a; induction ψ with
+      | nil => simpa [expOfCNF, ExpFormula.tokens] using fun h ↦ Or.inl h
       | cons c ψ ih =>
         simp only [expOfCNF, ExpFormula.tokens, List.mem_cons, List.mem_append, Prod.mk.injEq,
           reduceCtorEq, false_and, false_or]
-        rintro (hc | hψ)
-        · exact hcl c a hc
-        · exact ih hψ
+        rintro (hc | hψ); exacts [hcl c a hc, ih hψ]
     have hσ_eq : ∀ v : ℕ, σ ([2 * v], [2 * v + 1]) = w v := fun v ↦ by
       have hne : ¬ ([2 * v] = ([] : List ℕ) ∧ [2 * v + 1] = ([] : List ℕ)) :=
         fun h ↦ List.cons_ne_nil _ _ h.1
@@ -1065,10 +960,8 @@ private lemma expOfCNF_mem_apartnessSAT_iff (φ : CNF ℕ) :
     · rcases htok_shape φ a htok with rfl | ⟨v, rfl⟩
       · simp only [hσ0, iff_true]
         exact S.apart_of_isVacuous (DisjointPair.isVacuous_iff.mpr (Or.inl rfl))
-      · rw [hσ_eq v]
-        exact hSv v
-    · rw [hcnf_eval φ σ w hσ0 hσ_eq]
-      exact hw
+      · rw [hσ_eq v]; exact hSv v
+    · rw [hcnf_eval φ σ w hσ0 hσ_eq]; exact hw
 
 private lemma pt_expOfCNF :
     ComputableInPolyTime expOfCNF encCNF encExpFormula := by
@@ -1354,48 +1247,244 @@ theorem positiveEntailmentSortedSteps_le (Γ : List RawAtom) (a : RawAtom) :
       omega
   omega
 
-/-- **Lemma 6.1 (`O(|T|^2 · ℓ)` check, `lem:extension`)**: sorted extension-consistency checker
-comparing each `0`-atom against each `1`-atom with four sorted subset tests. -/
-@[expose] def checkExtensionSorted (T pos : List RawAtom) : Bool :=
-  T.all fun a ↦ pos.contains a || (!rawIsVacuous a && pos.all fun b ↦ !sortedDominatesOrSwap a b)
+/-- Element-by-element equality check on lists of site identifiers. -/
+@[expose] def rawListEq : List ℕ → List ℕ → Bool
+  | [], [] => true
+  | x :: xs, y :: ys => decide (x = y) && rawListEq xs ys
+  | _, _ => false
 
-/-- Comparison-step count of `checkExtensionSorted` across all `(a, b) ∈ T × pos` pairs. -/
+/-- Exact element-comparison step count of `rawListEq`. -/
+@[expose] def rawListEqSteps : List ℕ → List ℕ → ℕ
+  | [], _ => 1
+  | _ :: _, [] => 1
+  | _ :: xs, _ :: ys => 1 + rawListEqSteps xs ys
+
+theorem rawListEq_iff (A B : List ℕ) : rawListEq A B = true ↔ A = B := by
+  induction A generalizing B with
+  | nil => cases B <;> simp [rawListEq]
+  | cons _ _ ih => cases B <;> simp [rawListEq, ih]
+
+theorem rawListEqSteps_le (A B : List ℕ) : rawListEqSteps A B ≤ B.length + 1 := by
+  induction A generalizing B with
+  | nil => simp [rawListEqSteps]
+  | cons _ _ ih =>
+    cases B with
+    | nil => simp [rawListEqSteps]
+    | cons _ ys => simp only [rawListEqSteps, List.length_cons]; have := ih ys; omega
+
+/-- Equality test on `RawAtom`s using `rawListEq`. -/
+@[expose] def rawAtomEq (a b : RawAtom) : Bool :=
+  rawListEq a.1 b.1 && rawListEq a.2 b.2
+
+/-- Exact element-comparison step count of `rawAtomEq`. -/
+@[expose] def rawAtomEqSteps (a b : RawAtom) : ℕ :=
+  rawListEqSteps a.1 b.1 + rawListEqSteps a.2 b.2
+
+theorem rawAtomEq_iff (a b : RawAtom) : rawAtomEq a b = true ↔ a = b := by
+  rcases a with ⟨a1, a2⟩; rcases b with ⟨b1, b2⟩; simp [rawAtomEq, rawListEq_iff, Prod.ext_iff]
+
+theorem rawAtomEqSteps_le (a b : RawAtom) : rawAtomEqSteps a b ≤ b.1.length + b.2.length + 2 := by
+  have h1 := rawListEqSteps_le a.1 b.1; have h2 := rawListEqSteps_le a.2 b.2
+  simp only [rawAtomEqSteps]; omega
+
+/-- **Lemma 6.1 (`O(|T|^2 · ℓ)` check, `lem:extension`)**: sorted extension-consistency checker
+testing membership in `pos` via `rawAtomEq`, non-vacuity, and sorted dominance against `pos`. -/
+@[expose] def checkExtensionSorted (T pos : List RawAtom) : Bool :=
+  T.all fun a ↦
+    pos.any (rawAtomEq a) || (!rawIsVacuous a && pos.all fun b ↦ !sortedDominatesOrSwap a b)
+
+/-- Total comparison-step count of `checkExtensionSorted`, accounting for the
+`pos.any (rawAtomEq a)` lookup scan, the `rawIsVacuous` check, and the `pos.all`
+sorted-domination scan. -/
 @[expose] def extensionSortedSteps (T pos : List RawAtom) : ℕ :=
-  (T.map fun a ↦ (pos.map fun b ↦ sortedDominatesOrSwapSteps a b).sum).sum
+  (T.map fun a ↦
+    1 + (pos.map fun b ↦ rawAtomEqSteps a b + sortedDominatesOrSwapSteps a b).sum).sum
+
+private lemma sortedDominatesOrSwap_iff_dominates {a b : RawAtom}
+    (ha : rawDisjoint a.1 a.2 = true) (hb : rawDisjoint b.1 b.2 = true)
+    (has : a.1.Pairwise (· < ·) ∧ a.2.Pairwise (· < ·))
+    (hbs : b.1.Pairwise (· < ·) ∧ b.2.Pairwise (· < ·)) :
+    sortedDominatesOrSwap a b = true ↔
+      (a.toDisjointPair ha).dominates (b.toDisjointPair hb) ∨
+      (a.toDisjointPair ha).dominates (b.toDisjointPair hb).swap := by
+  simp only [sortedDominatesOrSwap, Bool.or_eq_true, Bool.and_eq_true,
+    sortedSubset_iff_subset has.1 hbs.1, sortedSubset_iff_subset has.2 hbs.2,
+    sortedSubset_iff_subset has.1 hbs.2, sortedSubset_iff_subset has.2 hbs.1,
+    DisjointPair.dominates_iff, DisjointPair.swap_left, DisjointPair.swap_right,
+    RawAtom.toDisjointPair, Finset.subset_iff, List.mem_toFinset]
+
+private lemma checkExtensionSorted_eq_true_iff (T pos : List RawAtom) :
+    checkExtensionSorted T pos = true ↔
+      ∀ a ∈ T, a ∉ pos →
+        rawIsVacuous a = false ∧ ∀ b ∈ pos, sortedDominatesOrSwap a b = false := by
+  simp only [checkExtensionSorted, List.all_eq_true, Bool.or_eq_true, List.any_eq_true,
+    rawAtomEq_iff, Bool.and_eq_true, Bool.not_eq_true']
+  exact ⟨fun h a haT hna ↦ (h a haT).resolve_left fun ⟨_, hx, he⟩ ↦ hna (he ▸ hx),
+    fun h a haT ↦ if hm : a ∈ pos then Or.inl ⟨a, hm, rfl⟩ else Or.inr (h a haT hm)⟩
+
+/-- **Lemma 6.1 (Correctness of `checkExtensionSorted`, `lem:extension`)**: for well-formed sorted
+explicit atoms `T` and `1`-labeled subset `pos ⊆ T`, `checkExtensionSorted T pos = true` iff there
+is an apartness separoid agreeing with `pos` on `T`. -/
+theorem checkExtensionSorted_iff {T pos : List RawAtom}
+    (hTdisj : ∀ a ∈ T, rawDisjoint a.1 a.2 = true)
+    (hTsort : ∀ a ∈ T, a.1.Pairwise (· < ·) ∧ a.2.Pairwise (· < ·))
+    (hpos_sub : ∀ b ∈ pos, b ∈ T) :
+    checkExtensionSorted T pos = true ↔
+      ∃ S : ApartnessSeparoid ℕ, ∀ a (ha : rawDisjoint a.1 a.2 = true), a ∈ T →
+        (S.apart (a.toDisjointPair ha) ↔ a ∈ pos) := by
+  rw [checkExtensionSorted_eq_true_iff]; constructor
+  · intro hcond
+    let Γ : Set (DisjointPair ℕ) :=
+      {q | ∃ b ∈ pos, ∃ hb : rawDisjoint b.1 b.2 = true, q = b.toDisjointPair hb}
+    refine ⟨closureSeparoid Γ, fun a ha haT ↦ ⟨?_, fun hap ↦ (mem_closureSeparoid_iff _ _).mpr
+      (Or.inr ⟨a.toDisjointPair ha, ⟨a, hap, ha, rfl⟩, Or.inl (DisjointPair.dominates_refl _)⟩)⟩⟩
+    rw [mem_closureSeparoid_iff]
+    rintro (hvac | ⟨_, ⟨b, hb_pos, hb_disj, rfl⟩, hdom | hdom⟩) <;>
+      by_contra hapos <;> have hc := hcond a haT hapos
+    · have h1 := (rawIsVacuous_iff_isVacuous ha).mpr hvac; rw [hc.1] at h1; cases h1
+    · have h1 := (sortedDominatesOrSwap_iff_dominates ha hb_disj (hTsort a haT)
+        (hTsort b (hpos_sub b hb_pos))).mpr (Or.inl hdom)
+      rw [hc.2 b hb_pos] at h1; cases h1
+    · have h1 := (sortedDominatesOrSwap_iff_dominates ha hb_disj (hTsort a haT)
+        (hTsort b (hpos_sub b hb_pos))).mpr (Or.inr hdom)
+      rw [hc.2 b hb_pos] at h1; cases h1
+  · rintro ⟨S, hS⟩ a haT hapos
+    have ha := hTdisj a haT
+    have hna : ¬ S.apart (a.toDisjointPair ha) := fun h ↦ hapos ((hS a ha haT).mp h)
+    refine ⟨Bool.eq_false_iff.mpr fun hv ↦
+        hna (S.apart_of_isVacuous ((rawIsVacuous_iff_isVacuous ha).mp hv)),
+      fun b hb_pos ↦ Bool.eq_false_iff.mpr fun hd ↦ ?_⟩
+    have hbT := hpos_sub b hb_pos; have hb := hTdisj b hbT
+    have hSb := (hS b hb hbT).mpr hb_pos
+    rcases (sortedDominatesOrSwap_iff_dominates ha hb (hTsort a haT) (hTsort b hbT)).mp hd with
+      h | h
+    · exact hna (S.subsumption hSb h)
+    · exact hna (S.subsumption (S.symm _ hSb) h)
+
+/-- **Lemma 6.1 (Geometric realizability via `checkExtensionSorted`, `lem:extension`)**:
+over the finite site alphabet of `T`, `checkExtensionSorted T pos = true` iff a Euclidean scene
+of rational polytopes realizes the partial valuation given by `pos` on `T`. -/
+theorem checkExtensionSorted_iff_scene {T pos : List RawAtom}
+    (hTdisj : ∀ a ∈ T, rawDisjoint a.1 a.2 = true)
+    (hTsort : ∀ a ∈ T, a.1.Pairwise (· < ·) ∧ a.2.Pairwise (· < ·))
+    (hpos_sub : ∀ b ∈ pos, b ∈ T) :
+    let E := {x : ℕ // x ∈ insert 0 (T.flatMap fun a ↦ a.1 ++ a.2).toFinset}
+    checkExtensionSorted T pos = true ↔
+      ∃ (d : ℕ) (C : Scene E d), C.IsRationalPolytope ∧
+        ∀ a ∈ T, ∀ (p : DisjointPair E) (ha : rawDisjoint a.1 a.2 = true),
+          p.map (Function.Embedding.subtype _) = a.toDisjointPair ha →
+          (C.Apart p ↔ a ∈ pos) := by
+  intro E; let ι : E ↪ ℕ := Function.Embedding.subtype _; constructor
+  · intro hchk
+    have hEne : Nonempty E := ⟨⟨0, Finset.mem_insert_self 0 _⟩⟩
+    obtain ⟨S, hS⟩ := (checkExtensionSorted_iff hTdisj hTsort hpos_sub).mp hchk
+    let S_E : ApartnessSeparoid E :=
+      { apartSet := {p | S.apart (p.map ι)}
+        symm := fun p hp ↦ by
+          change S.apart (p.swap.map ι)
+          rw [← DisjointPair.map_swap]
+          exact S.symm (p.map ι) hp
+        subsumption := fun hq hpq ↦
+          S.subsumption hq ((DisjointPair.map_dominates_map_iff ι).mpr hpq)
+        vacuous_left := fun B ↦ S.apart_of_isVacuous
+          (DisjointPair.isVacuous_iff.mpr (Or.inl (by simp [DisjointPair.map_left]))) }
+    refine ⟨S_E.maximalSeparations.card, effectiveScene S_E, effectiveScene_isRationalPolytope S_E,
+      fun a haT p ha hp ↦ ?_⟩
+    rw [(Scene.realizes_iff _ _).mp (effective_representation S_E).1 p]
+    exact (show S.apart (p.map ι) ↔ a ∈ pos from hp ▸ hS a ha haT)
+  · rintro ⟨d, C, _, hC⟩
+    rw [checkExtensionSorted_eq_true_iff]
+    let lift : ∀ c ∈ T, ∀ (hc : rawDisjoint c.1 c.2 = true),
+        {p : DisjointPair E // p.map ι = c.toDisjointPair hc} := fun c hcT hc ↦
+      let supp := insert 0 (T.flatMap fun a ↦ a.1 ++ a.2).toFinset
+      ⟨⟨supp.attach.filter (·.1 ∈ c.1.toFinset), supp.attach.filter (·.1 ∈ c.2.toFinset), by
+          rw [Finset.disjoint_filter]
+          exact fun x _ h1 h2 ↦
+            Finset.disjoint_left.mp ((rawDisjoint_eq_true_iff _ _).mp hc) h1 h2⟩,
+        DisjointPair.ext
+          (by ext x
+              simp only [DisjointPair.map_left, Finset.mem_map, Finset.mem_filter,
+                List.mem_toFinset, RawAtom.toDisjointPair]
+              exact ⟨fun ⟨⟨y, _⟩, ⟨_, hyc⟩, hyx⟩ ↦ hyx ▸ hyc, fun hx ↦ ⟨⟨x, Finset.mem_insert_of_mem
+                (List.mem_toFinset.mpr (List.mem_flatMap.mpr ⟨c, hcT, List.mem_append_left _ hx⟩))⟩,
+                ⟨Finset.mem_attach _ _, hx⟩, rfl⟩⟩)
+          (by ext x
+              simp only [DisjointPair.map_right, Finset.mem_map, Finset.mem_filter,
+                List.mem_toFinset, RawAtom.toDisjointPair]
+              exact ⟨fun ⟨⟨y, _⟩, ⟨_, hyc⟩, hyx⟩ ↦ hyx ▸ hyc, fun hx ↦ ⟨⟨x, Finset.mem_insert_of_mem
+                (List.mem_toFinset.mpr
+                  (List.mem_flatMap.mpr ⟨c, hcT, List.mem_append_right _ hx⟩))⟩,
+                ⟨Finset.mem_attach _ _, hx⟩, rfl⟩⟩)⟩
+    intro a haT hapos
+    have ha := hTdisj a haT; obtain ⟨p, hp⟩ := lift a haT ha
+    have hna : ¬ C.Apart p := fun h ↦ hapos ((hC a haT p ha hp).mp h)
+    refine ⟨Bool.eq_false_iff.mpr fun hv ↦ ?_, fun b hb_pos ↦ Bool.eq_false_iff.mpr fun hd ↦ ?_⟩
+    · have hvacE : p.IsVacuous := by
+        rw [DisjointPair.isVacuous_iff]
+        rcases DisjointPair.isVacuous_iff.mp ((rawIsVacuous_iff_isVacuous ha).mp hv) with hL | hR
+        · left; apply Finset.map_eq_empty.mp
+          rw [← DisjointPair.map_left ι p, hp]; exact hL
+        · right; apply Finset.map_eq_empty.mp
+          rw [← DisjointPair.map_right ι p, hp]; exact hR
+      exact hna ((C.toApartnessSeparoid_apart p).mp
+        (C.toApartnessSeparoid.apart_of_isVacuous hvacE))
+    · have hbT := hpos_sub b hb_pos; have hb := hTdisj b hbT; obtain ⟨q, hq⟩ := lift b hbT hb
+      have hCq : C.toApartnessSeparoid.apart q :=
+        (C.toApartnessSeparoid_apart q).mpr ((hC b hbT q hb hq).mpr hb_pos)
+      rcases (sortedDominatesOrSwap_iff_dominates ha hb (hTsort a haT) (hTsort b hbT)).mp hd with
+        h | h
+      · exact hna ((C.toApartnessSeparoid_apart p).mp (C.toApartnessSeparoid.subsumption hCq
+          ((DisjointPair.map_dominates_map_iff ι).mp (by rwa [hp, hq]))))
+      · exact hna ((C.toApartnessSeparoid_apart p).mp (C.toApartnessSeparoid.subsumption
+          (C.toApartnessSeparoid.symm _ hCq)
+          ((DisjointPair.map_dominates_map_iff ι).mp
+            (by rw [hp, ← DisjointPair.map_swap, hq]; exact h))))
 
 /-- **Lemma 6.1 (`O(|T|^2 · ℓ)` step bound, `lem:extension`)**: when every atom in `pos` has
-total length `|A| + |B| ≤ ℓ`, the total comparison work is at most
-`|T| · |pos| · (2ℓ + 4) = O(|T|^2 · ℓ)`. -/
+total length `|A| + |B| ≤ ℓ`, the total comparison work (including `rawAtomEq` membership tests,
+vacuity checks, and `sortedDominatesOrSwap` tests) is at most
+`|T| · (|pos| · (3ℓ + 6) + 1) = O(|T|^2 · ℓ)`. -/
 theorem extensionSortedSteps_le (T pos : List RawAtom) {ℓ : ℕ}
     (hℓ : ∀ b ∈ pos, b.1.length + b.2.length ≤ ℓ) :
-    extensionSortedSteps T pos ≤ T.length * pos.length * (2 * ℓ + 4) := by
+    extensionSortedSteps T pos ≤ T.length * (pos.length * (3 * ℓ + 6) + 1) := by
   have hinner : ∀ a : RawAtom,
-      (pos.map fun b ↦ sortedDominatesOrSwapSteps a b).sum ≤ pos.length * (2 * ℓ + 4) := by
-    intro a
-    induction pos with
+      1 + (pos.map fun b ↦ rawAtomEqSteps a b + sortedDominatesOrSwapSteps a b).sum ≤
+        pos.length * (3 * ℓ + 6) + 1 := by
+    intro a; induction pos with
     | nil => simp
     | cons b rest ih =>
       rw [List.map_cons, List.sum_cons, List.length_cons]
-      have hb : b.1.length + b.2.length ≤ ℓ := hℓ b List.mem_cons_self
       have hrest := ih fun c hc ↦ hℓ c (List.mem_cons_of_mem _ hc)
-      have hhead : sortedDominatesOrSwapSteps a b ≤ 2 * ℓ + 4 := by
+      have heq : rawAtomEqSteps a b ≤ ℓ + 2 :=
+        (rawAtomEqSteps_le a b).trans (by have := hℓ b List.mem_cons_self; omega)
+      have hdom : sortedDominatesOrSwapSteps a b ≤ 2 * ℓ + 4 := by
         dsimp only [sortedDominatesOrSwapSteps]
-        have h1 := sortedSubsetSteps_le a.1 b.1
-        have h2 := sortedSubsetSteps_le a.2 b.2
-        have h3 := sortedSubsetSteps_le a.1 b.2
-        have h4 := sortedSubsetSteps_le a.2 b.1
-        omega
-      have hmul : (rest.length + 1) * (2 * ℓ + 4) = rest.length * (2 * ℓ + 4) + (2 * ℓ + 4) := by
-        ring
+        have := sortedSubsetSteps_le a.1 b.1; have := sortedSubsetSteps_le a.2 b.2
+        have := sortedSubsetSteps_le a.1 b.2; have := sortedSubsetSteps_le a.2 b.1
+        have := hℓ b List.mem_cons_self; omega
+      have hmul : (rest.length + 1) * (3 * ℓ + 6) + 1 =
+          rest.length * (3 * ℓ + 6) + 1 + (3 * ℓ + 6) := by ring
       omega
-  unfold extensionSortedSteps
-  induction T with
+  unfold extensionSortedSteps; induction T with
   | nil => simp
   | cons a rest ih =>
     simp only [List.map_cons, List.sum_cons, List.length_cons]
     have ha := hinner a
-    have hmul : (rest.length + 1) * pos.length * (2 * ℓ + 4) =
-        rest.length * pos.length * (2 * ℓ + 4) + pos.length * (2 * ℓ + 4) := by ring
+    have hmul : (rest.length + 1) * (pos.length * (3 * ℓ + 6) + 1) =
+        rest.length * (pos.length * (3 * ℓ + 6) + 1) + (pos.length * (3 * ℓ + 6) + 1) := by ring
     omega
+
+attribute [nolint defsWithUnderscore]
+  ApartnessSAT ApartnessVALID ExpFormula.WellFormed ExpFormula.eval ExpFormula.evalStep
+  ExpFormula.evalStepAt ExpFormula.instDecidablePredWellFormed ExpFormula.readToken
+  ExpFormula.sites ExpFormula.toFinFormula ExpFormula.toFormula ExpFormula.tokens ExpToken
+  PositiveEntailment PositiveSequent RawAtom RawAtom.toDisjointPair checkAtomConsistency
+  checkExtensionSorted decidePositiveEntailment decidePositiveEntailmentSorted encExpFormula
+  encExpKind encExpToken encPositiveSequent encRawAtom expKindIndex expOfCNF expOfClause
+  expOfLiteral extensionSortedSteps instDecidableEqExpFormula instDecidableEqExpFormula.decEq
+  instDecidableEqExpKind instFintypeExpKind instInhabitedExpKind instInhabitedExpKind.default
+  positiveEntailmentSortedSteps rawAtomEq rawAtomEqSteps rawDisjoint rawDominates
+  rawDominatesOrSwap rawIsVacuous rawListEq rawListEqSteps rawSubset sortedDominatesOrSwap
+  sortedDominatesOrSwapSteps sortedSubset sortedSubsetSteps
 
 end Papers.arxiv_2606_12676

@@ -20,7 +20,7 @@ transfer formal power series $F_m(X)$, $G(X) = S(X)$, and $R(X)$ in `PowerSeries
 algebraic transfer system (`(*)`, `(1)`, `(2)`), the exact rational generating function
 $G(X) = X(1 - X)^3 (1 - 5X + 7X^2 - 4X^3)^{-1}$, the third-order homogeneous
 linear recurrence for $S(n)$ ($n \ge 2$), and the exact small-area values for $1 \le n \le 12$
-from Sections 2 and 5 of Vincenzo M. Scarrica, *A Partition-Based
+from Sections 3 and 6 of Vincenzo M. Scarrica, *A Partition-Based
 Generating Function for Row-Convex Polyominoes* (`arXiv:2605.03203v1`,
 `main.tex`), formalized under standard Lean axioms.
 
@@ -51,14 +51,14 @@ Generating Function for Row-Convex Polyominoes* (`arXiv:2605.03203v1`,
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2, Definition 2.4 (lines 407–413, generalized shift product): `listShiftProd`,
+  - Section 3, Definition 3.4 (lines 407–413, generalized shift product): `listShiftProd`,
     `compShiftProd`.
-  - Section 5.1 (lines 548–558, ordered-composition sum): `compWeightSum`.
-  - Section 5.2 (lines 560–585, transfer series and equation `(*)`): `endPartWeight`,
+  - Section 6.1 (lines 548–558, ordered-composition sum): `compWeightSum`.
+  - Section 6.2 (lines 560–585, transfer series and equation `(*)`): `endPartWeight`,
     `endPartWeight_add`, `sum_endPartWeight`, `transferSeries`, `compGenFun`, `weightedEndGenFun`,
     `transferSeries_eq_X_pow_mul`.
-  - Section 5.3, equations `(1)` and `(2)`, Theorem 5.1 (`\label{thm:gf}`, lines 621–627), and
-    Table 1 (`\label{tab:comparison}`, lines 637–658): `one_sub_two_X_mul_compGenFun`,
+  - Section 6.3, equations `(1)` and `(2)`, Theorem 6.1 (lines 621–627), and
+    Table 1 (lines 637–658): `one_sub_two_X_mul_compGenFun`,
     `one_sub_X_pow_three_mul_weightedEndGenFun`, `poly_mul_compGenFun`, `compGenFun_eq_mul_inv`,
     `compWeightSum_recurrence`, `compWeightSum_one` through `compWeightSum_twelve`.
 
@@ -75,6 +75,7 @@ namespace Papers.arxiv_2605_03203
 
 /-- Product of consecutive sliding factors $\prod_{i=1}^{k-1} (a_i + a_{i+1} - 1)$ along a list
 of natural numbers, equal to $1$ on lists of length at most $1$. -/
+@[nolint defsWithUnderscore]
 def listShiftProd : List ℕ → ℕ
   | [] => 1
   | [_] => 1
@@ -113,6 +114,7 @@ theorem listShiftProd_reverse : ∀ s : List ℕ, listShiftProd s.reverse = list
 
 /-- Consecutive row-shift product $\prod_{i=1}^{k-1} (\pi_i + \pi_{i+1} - 1)$ of an ordered
 composition `c : Composition n`. -/
+@[nolint defsWithUnderscore]
 def compShiftProd {n : ℕ} (c : Composition n) : ℕ :=
   listShiftProd c.blocks
 
@@ -134,6 +136,7 @@ lemma compShiftProd_append_single {n m l : ℕ} (c : Composition n) (hm : 0 < m)
 /-- Total consecutive-shift weight
 $S(n) = \sum_{c \in \mathrm{Composition}(n)} \mathrm{compShiftProd}(c)$ summed over all ordered
 compositions of `n`. -/
+@[nolint defsWithUnderscore]
 def compWeightSum (n : ℕ) : ℕ :=
   ∑ c : Composition n, compShiftProd c
 
@@ -141,6 +144,7 @@ lemma compWeightSum_def (n : ℕ) :
     compWeightSum n = ∑ c : Composition n, compShiftProd c := by rfl
 
 /-- Total shift weight of ordered compositions of `n` whose last block equals `m`. -/
+@[nolint defsWithUnderscore]
 def endPartWeight (n m : ℕ) : ℕ :=
   ∑ c : {c : Composition n // c.blocks.getLast? = some m}, compShiftProd c.1
 
@@ -293,6 +297,7 @@ section PowerSeries
 
 /-- Transfer formal power series $F_m(X) = \sum_{n \ge 0} \mathrm{endPartWeight}(n, m)\, X^n$ in
 `PowerSeries ℚ` enumerating ordered compositions ending with block `m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def transferSeries (m : ℕ) : PowerSeries ℚ :=
   PowerSeries.mk fun n ↦ (endPartWeight n m : ℚ)
 
@@ -305,6 +310,7 @@ lemma transferSeries_def (m : ℕ) :
 
 /-- Ordinary generating function $G(X) = \sum_{n \ge 1} S(n)\, X^n$ in `PowerSeries ℚ` of the
 ordered-composition shift sums `compWeightSum n` (with zero constant term). -/
+@[nolint defsWithUnderscore]
 noncomputable def compGenFun : PowerSeries ℚ :=
   PowerSeries.mk fun n ↦ if n = 0 then 0 else (compWeightSum n : ℚ)
 
@@ -326,6 +332,7 @@ lemma compGenFun_def :
 /-- End-part weighted generating function
 $R(X) = \sum_{n \ge 1} \left(\sum_{m=1}^{n} m \cdot \mathrm{endPartWeight}(n, m)\right) X^n$ in
 `PowerSeries ℚ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedEndGenFun : PowerSeries ℚ :=
   PowerSeries.mk fun n ↦
     if n = 0 then 0 else ∑ m ∈ Finset.Icc 1 n, (m : ℚ) * (endPartWeight n m : ℚ)

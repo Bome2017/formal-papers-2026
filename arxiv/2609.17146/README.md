@@ -30,7 +30,6 @@ Several local statement discrepancies in the preprint (detailed with Lean counte
 
 | Module | Paper Coverage | Key Declarations |
 | :--- | :--- | :--- |
-| [`Papers.arxiv_2609_17146`](Papers/arxiv_2609_17146/) | Root export | Imports all five submodules |
 | [`Model.lean`](Papers/arxiv_2609_17146/Model.lean) | Sections 2–3 & Section 4 opening (Prop 2.1, Eq `(2.6)`, Prop 3.1, linear scaling) | `thresholdMap`, `ltmStep`, `successfulInterventions`, `leastActivationCost`, `targetSetCost`, `activatedWeight`, `permCost`, `optimalPerms`, `rowScaleMatrix`, `lcisPermCost`, `lcisOptimalCost`, `maxActivatedWeight` |
 | [`GeneralBounds.lean`](Papers/arxiv_2609_17146/GeneralBounds.lean) | Section 4 (Eq `(4.3)`–`(4.6)`, Def 4.1, Prop 4.2, Cor 4.3, Prop 4.4, Ex 4.5 DAGs) | `sinkSCCFinset`, `sinkCount`, `sinkMinCost`, `minPosWeight`, `IsSinkMinimizerSet`, `lcisCostMax`, `lcisCostMin`, `IsGreedyPerm`, `IsSinkMinimizingGreedyPerm`, `lcisCostMin_le_lcisOptimalCost_le_lcisCostMax`, `lcisOptimalCost_eq_zero_of_isAcyclic` |
 | [`Undirected.lean`](Papers/arxiv_2609_17146/Undirected.lean) | Section 5 opening (Prop 5.1, reversed permutation, Lemma 5.2, Cor 5.3) | `IsUndirectedWeightMatrix`, `sum_activatedWeight_eq_half_sum_outWeight`, `reversePerm`, `lcisPermCost_one_sub_reversePerm`, `lcisOptimalCost_eq_one_sub_add`, `mem_lcisOptimalPerms_iff_reversePerm_mem_one_sub` |

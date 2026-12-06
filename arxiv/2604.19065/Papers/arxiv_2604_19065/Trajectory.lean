@@ -127,7 +127,7 @@ rate-deduction engine for Theorem 2, Lemma 5, and Theorem 3 of Chandak, Tamizhol
 
 ## Source correspondence
 
-- Appendix A-A (`\label{app:proof:as}`, lines 415–438):
+- Appendix A-A (lines 415–438):
   `odeLyapunov`, `odeLyapunovGrad`, `tendsto_odeLyapunov_cocompact_atTop`,
   `hasFDerivAt_odeLyapunov`, `inner_odeLyapunovGrad_eq`, `inner_odeLyapunovGrad_le`,
   `inner_odeLyapunovGrad_nonpos`, `inner_odeLyapunovGrad_eq_zero_iff`,
@@ -135,15 +135,15 @@ rate-deduction engine for Theorem 2, Lemma 5, and Theorem 3 of Chandak, Tamizhol
   `deriv_odeLyapunov_comp_le`, `antitoneOn_odeLyapunov_comp`, `norm_ode_traj_sub_le`,
   `isBounded_range_of_tendsto_norm_sub_sq`, `tendsto_infDist_nashEqSet_zero`,
   `pathwise_tendsto_infDist_nashEqSet_zero`.
-- Appendix A-B (`\label{app:proof:time-avg}`, lines 440–461):
+- Appendix A-B (lines 440–461):
   `timeAvgConstC₁`, `stepsize_mul_sum_le_of_weighted_sum_le`,
   `time_avg_bound_of_weighted_sum_le`.
-- Appendix A-C (`\label{app:proof:last-iterate}`, lines 493–535):
+- Appendix A-C (lines 493–535):
   `lastIterConstC₂`, `lastIterConstC₃`, `lastIterConstC₄`, `Ex_le_of_lt_two_thirds`,
   `Ex_le_of_eq_two_thirds`, `Ex_le_of_eq_two_thirds_log_add_two`, `Ex_le_of_two_thirds_lt`.
-- Appendix B-D (`\label{eq:e_bound}`, lines 728–798):
+- Appendix B-D (Eq. (8), lines 728–798):
   `norm_v_sub_sq_le_two_mul_add`, `norm_v_sub_v_add_sq_le`, `norm_v_modified_step_sq_le`.
-- Appendix B-E (Proof of Lemma 5 `\label{lemma:last-iter-bound-z}`, lines 801–862):
+- Appendix B-E (Proof of Lemma 5, lines 801–862):
   `modLastIterConstΓ₆`, `modLastIterConstΓ₇`, `modLastIterConstΓ₈`,
   `Ez_mul_sum_stepsize_le`, `Ez_le_div_sum_stepsize_add`, `Ez_le_of_lt_two_thirds`,
   `Ez_le_of_eq_two_thirds`, `Ez_le_of_eq_two_thirds_log_add_two`, `Ez_le_of_two_thirds_lt`.
@@ -163,7 +163,7 @@ rate-deduction engine for Theorem 2, Lemma 5, and Theorem 3 of Chandak, Tamizhol
   yields the explicit constant $C_3 = 2\Gamma_7 + \frac{2\Gamma_3}{\lambda^2 \log 2}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_19065
 
@@ -178,6 +178,7 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-- The continuous-time ODE Lyapunov function $V(\mathbf{x}) = \|\mathbf{x} - \mathbf{x}^*\|^2$
 anchored at $\mathbf{x}^* \in E$ (Appendix A-A, line 421). -/
+@[expose, nolint defsWithUnderscore]
 def odeLyapunov (xStar x : E) : ℝ :=
   ‖x - xStar‖ ^ 2
 
@@ -222,6 +223,7 @@ variable [InnerProductSpace ℝ E]
 
 /-- The gradient $\nabla V(\mathbf{x}) = 2(\mathbf{x} - \mathbf{x}^*)$ of the Lyapunov function
 `odeLyapunov xStar` at $\mathbf{x}$ (Appendix A-A, line 423). -/
+@[expose, nolint defsWithUnderscore]
 def odeLyapunovGrad (xStar x : E) : E :=
   (2 : ℝ) • (x - xStar)
 
@@ -816,6 +818,7 @@ section RateAlgebra
 /-! #### Time-Average Rate Deduction (Theorem 2, Appendix A-B lines 441–461) -/
 
 /-- Explicit time-average rate constant $C_1 = \Gamma_2 T_0^b$ (Appendix A-B, line 461). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def timeAvgConstC₁ (T₀ b Γ₂ : ℝ) : ℝ :=
   Γ₂ * T₀ ^ b
 
@@ -892,6 +895,7 @@ theorem time_avg_le_of_weighted_sum_le {lam T₀ b Γ₂ : ℝ}
 
 /-- Modified-iterate last-iterate rate constant in Regime 1 ($b \in (1/2, 2/3)$, Appendix B-E,
 line 858): $\Gamma_6 = \Gamma_4 T_0^b + \frac{\Gamma_5 T_0^b}{(1 - b)(2 - 3b)}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def modLastIterConstΓ₆ (T₀ b Γ₄ Γ₅ : ℝ) : ℝ :=
   Γ₄ * T₀ ^ b + Γ₅ * T₀ ^ b / ((1 - b) * (2 - 3 * b))
 
@@ -926,6 +930,7 @@ theorem modLastIterConstΓ₆_pos {T₀ b Γ₄ Γ₅ : ℝ} (hT₀ : 0 < T₀) 
 
 /-- Modified-iterate last-iterate rate constant in Regime 2 ($b = 2/3$, Appendix B-E, line 859):
 $\Gamma_7 = \frac{\Gamma_4 T_0^{2/3}}{\log 2} + 6 \Gamma_5 T_0^{2/3}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def modLastIterConstΓ₇ (T₀ Γ₄ Γ₅ : ℝ) : ℝ :=
   Γ₄ * T₀ ^ (2 / 3 : ℝ) / Real.log 2 + 6 * Γ₅ * T₀ ^ (2 / 3 : ℝ)
 
@@ -962,6 +967,7 @@ theorem modLastIterConstΓ₇_pos {T₀ Γ₄ Γ₅ : ℝ} (hT₀ : 0 < T₀) (h
 /-- Modified-iterate last-iterate rate constant in Regime 3 ($b \in (2/3, 1)$, Appendix B-E,
 line 860):
 $\Gamma_8 = \Gamma_4 T_0^b + \frac{\Gamma_5 T_0^b}{1 - b} \sum_{j=0}^\infty (j + 1)^{1 - 3b}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def modLastIterConstΓ₈ (T₀ b Γ₄ Γ₅ : ℝ) : ℝ :=
   Γ₄ * T₀ ^ b + (Γ₅ * T₀ ^ b / (1 - b)) * (∑' j : ℕ, ((j : ℝ) + 1) ^ (1 - 3 * b))
 
@@ -1175,6 +1181,7 @@ theorem Ez_le_of_two_thirds_lt {lam T₀ b Γ₄ Γ₅ : ℝ}
 
 /-- Original-iterate last-iterate rate constant in Regime 1 ($b \in (1/2, 2/3)$, Appendix A-C,
 line 530): $C_2 = 2 \Gamma_6 + \frac{2 \Gamma_3}{\lambda^2}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lastIterConstC₂ (lam T₀ b Γ₃ Γ₄ Γ₅ : ℝ) : ℝ :=
   2 * modLastIterConstΓ₆ T₀ b Γ₄ Γ₅ + 2 * Γ₃ / lam ^ 2
 
@@ -1209,6 +1216,7 @@ theorem lastIterConstC₂_pos {lam T₀ b Γ₃ Γ₄ Γ₅ : ℝ} (hT₀ : 0 < 
 
 /-- Original-iterate last-iterate rate constant in Regime 2 ($b = 2/3$, Appendix A-C, line 532):
 $C_3 = 2 \Gamma_7 + \frac{2 \Gamma_3}{\lambda^2 \log 2}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lastIterConstC₃ (lam T₀ Γ₃ Γ₄ Γ₅ : ℝ) : ℝ :=
   2 * modLastIterConstΓ₇ T₀ Γ₄ Γ₅ + 2 * Γ₃ / (lam ^ 2 * Real.log 2)
 
@@ -1245,6 +1253,7 @@ theorem lastIterConstC₃_pos {lam T₀ Γ₃ Γ₄ Γ₅ : ℝ} (hT₀ : 0 < T�
 
 /-- Original-iterate last-iterate rate constant in Regime 3 ($b \in (2/3, 1)$, Appendix A-C,
 line 534): $C_4 = 2 \Gamma_8 + \frac{2 \Gamma_3}{\lambda^2}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lastIterConstC₄ (lam T₀ b Γ₃ Γ₄ Γ₅ : ℝ) : ℝ :=
   2 * modLastIterConstΓ₈ T₀ b Γ₄ Γ₅ + 2 * Γ₃ / lam ^ 2
 

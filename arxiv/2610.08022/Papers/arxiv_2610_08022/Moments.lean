@@ -41,10 +41,10 @@ one-dimensional heterogeneous diffusion process (HDP) with diffusivity `D(x) = D
 
 ## Source correspondence
 
-* Section 3 and Eq. `\label{msdx0}`:
+* Section 3 and Eq. (10):
   `integral_sq_mul_rmPropagator_zero`, `integral_sq_mul_normPropagator_zero`,
   `tendsto_rmMsdAtZero`.
-* Appendix A and Subsection `\label{sec_long}`:
+* Appendix A and Appendix A.1:
   `integral_sq_mul_freePropagator_zero`, `integral_sq_mul_freePropagator`,
   `integral_sq_mul_rmPropagator`, `integral_sq_mul_normPropagator`, `tendsto_rmMsd`.
 

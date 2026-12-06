@@ -11,29 +11,29 @@ module
 -/
 
 public import «Papers».arxiv_2609_21611.BoundedLoss
-public import «Papers».arxiv_2609_21611.TwoMapApprox
+import «Papers».arxiv_2609_21611.TwoMapApprox
 
 /-!
 # Nonexistence of Two-Map Circle Fractals and Witnessing Number
 
-Formalization of Section 6 (`\label{thm:main}`, `\label{cor:wn}`) of Benjamin Vejnar, *The circle
-as a topological fractal* (`arXiv:2609.21611`).
+Formalization of Section 6 (Theorem 1.2, Corollary 1.3) of Benjamin Vejnar, *The circle
+as a topological fractal* (`arXiv:2609.21611v1`).
 
 ## Main declarations
 - `thm_circle_not_two_map_contractive_of_metricSpace`, `thm_circle_not_two_map_fractal`: no pair
   of continuous self-maps $f, g : S \to S$ with $f(S) \cup g(S) = S$ on a space $S$ homeomorphic
-  to the circle is topologically contractive (`\label{thm:main}`).
+  to the circle is topologically contractive (Theorem 1.2).
 - `cor_circle_witnessingNumber_eq_three`: the witnessing number of any space homeomorphic to the
-  circle equals $3$ (`\label{cor:wn}`).
+  circle equals $3$ (Corollary 1.3).
 
 ## Axioms
 Proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 - `main.tex`:
-  - `\eqref{eq:6.1}`--`\eqref{eq:6.3}`, `\label{thm:main}`:
+  - Eq. (6.1)--Eq. (6.3), Theorem 1.2 (`lines 106--113`, `lines 567--663`):
     `thm_circle_not_two_map_contractive_of_metricSpace`, `thm_circle_not_two_map_fractal`.
-  - `\label{cor:wn}`: `cor_circle_witnessingNumber_eq_three`.
+  - Corollary 1.3 (`lines 117--127`): `cor_circle_witnessingNumber_eq_three`.
 -/
 
 public section
@@ -846,7 +846,7 @@ private lemma not_two_map_contractive_of_lipschitzWith_one {S : Type*} [MetricSp
   dsimp [ε₀] at this
   linarith
 
-/-- **Theorem 1.2 (`\label{thm:main}`, metric form)**: On a compact metric space $(S, d)$
+/-- **Theorem 1.2 (metric form)**: On a compact metric space $(S, d)$
 homeomorphic to the circle, no pair of continuous self-maps $f, g : S \to S$ with
 $f(S) \cup g(S) = S$ is topologically contractive. -/
 theorem thm_circle_not_two_map_contractive_of_metricSpace {S : Type*} [mS : MetricSpace S]
@@ -858,7 +858,7 @@ theorem thm_circle_not_two_map_contractive_of_metricSpace {S : Type*} [mS : Metr
   have hneS : Nonempty S := ⟨e.symm 1⟩
   have hf_cont : ∀ i : Fin 2, Continuous ((![f, g] : Fin 2 → S → S) i) := fun i ↦ by
     fin_cases i <;> assumption
-  obtain ⟨ρ, hρ_top, hlip⟩ := lem_common_nonexpanding_metric hf_cont htc
+  obtain ⟨ρ, _, hρ_top, hlip⟩ := lem_common_nonexpanding_metric hf_cont htc
   have huc : @UniformContinuous S S mS.toUniformSpace ρ.toUniformSpace id :=
     @CompactSpace.uniformContinuous_of_continuous S S mS.toUniformSpace ρ.toUniformSpace hcomp id
       (by
@@ -875,7 +875,7 @@ theorem thm_circle_not_two_map_contractive_of_metricSpace {S : Type*} [mS : Metr
     simpa using hlip 1
   exact @not_two_map_contractive_of_lipschitzWith_one S ρ hcomp_ρ he_ρ f g hf_lip hg_lip hcov htc_ρ
 
-/-- **Theorem 1.2 (`\label{thm:main}`)**: Let $S$ be a space homeomorphic to the circle. If
+/-- **Theorem 1.2**: Let $S$ be a space homeomorphic to the circle. If
 continuous maps $f, g : S \to S$ satisfy $f(S) \cup g(S) = S$, then $\{f, g\}$ is not
 topologically contractive. -/
 theorem thm_circle_not_two_map_fractal {S : Type*} [TopologicalSpace S]
@@ -898,7 +898,7 @@ theorem thm_circle_not_two_map_fractal {S : Type*} [TopologicalSpace S]
   exact @thm_circle_not_two_map_contractive_of_metricSpace S d₀ hcomp_d₀ he_d₀ f g
     (hd₀.symm ▸ hf) (hd₀.symm ▸ hg) hcov (htc_all d₀ hd₀)
 
-/-- **Corollary 1.3 (`\label{cor:wn}`)**: The witnessing number of any space $S$ homeomorphic to
+/-- **Corollary 1.3**: The witnessing number of any space $S$ homeomorphic to
 the circle is equal to $3$. -/
 theorem cor_circle_witnessingNumber_eq_three {S : Type*} [TopologicalSpace S]
     (hS : Nonempty (S ≃ₜ Circle)) :

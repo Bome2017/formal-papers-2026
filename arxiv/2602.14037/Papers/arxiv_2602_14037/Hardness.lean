@@ -23,6 +23,7 @@ import CslibFrontier.Logics.RealArithmetic.FormulaWordValidation
 import CslibFrontier.Logics.RealArithmetic.TermTokenDecoding
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Ring
 
 /-!
@@ -610,7 +611,7 @@ private theorem formula_compile_correct {n : ℕ} (p : Formula n)
           hbp0 (fun hp ↦ hx (Or.inl hp)), hbq0 (fun hq ↦ hx (Or.inr hq))]; ring
 
 /-- Compile a raw ETR formula word into a well-formed `ArithCircuit`. -/
-@[expose] def etrWordToCircuit (word : List Bool) : ArithCircuit where
+@[expose, nolint defsWithUnderscore] def etrWordToCircuit (word : List Bool) : ArithCircuit where
   numInputs := (etrWordToRawCircuit word).1
   gates := (etrWordToRawCircuit word).2.1
   output := (etrWordToRawCircuit word).2.2
@@ -927,7 +928,7 @@ theorem etr_to_equalities (word : List Bool) :
 /-! ### Reduction Map `etrWordToARM3` -/
 
 /-- **Polynomial-time many-one reduction `etrWordToARM3`** from `ETR` to `ARM(3)`. -/
-@[expose] def etrWordToARM3 (word : List Bool) : ARMInstance :=
+@[expose, nolint defsWithUnderscore] def etrWordToARM3 (word : List Bool) : ARMInstance :=
   compileCircuit (etrWordToCircuit word)
 
 /-- Equisatisfiability of `etrWordToARM3`: `word ∈ ETR ↔ etrWordToARM3 word ∈ ARM 3`. -/

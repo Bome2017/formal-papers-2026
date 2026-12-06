@@ -38,7 +38,7 @@ and existence of a global minimizer $u^* \in \mathcal{U}_{\mathrm{ad}}^{R_u}$.
 ## Source correspondence
 
 * `arXiv:2605.04688`, `main.tex`:
-  - Section 3.1 (Theorem `\label{prop:H3}`, Proof of (ii), Steps 1--4):
+  - Section 3.1 (Theorem 3.3 (`prop:H3`), Proof of (ii), Steps 1--4):
     `theorem_H3_part_ii`, `theorem_H3`.
 
 ## Formalization Notes

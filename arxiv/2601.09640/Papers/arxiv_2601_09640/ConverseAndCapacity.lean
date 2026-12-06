@@ -11,17 +11,17 @@ no endorsement by the original authors is implied. See README.md. -/
 
 public import Papers.arxiv_2601_09640.Defs
 
+import Papers.arxiv_2601_09640.VariationalDistance
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Converse Bound and Threshold Secret Capacity for Additive Access Structures
 
-Finite-blocklength and asymptotic converse upper bounds (Theorem 2, `\label{Converse Result}`)
+Finite-blocklength and asymptotic converse upper bounds (Theorem 2)
 for secret sharing with Additive Access Structures (AAS) over a discrete memoryless source (DMS),
 together with the independent private-key DMS model and threshold secret capacity evaluations
-(Appendix Proposition 1, `\label{proposition:1}`, and Section III Theorem 3,
-`\label{proposition:2}`) of Miller and Chou (arXiv:2601.09640v1):
+(Appendix Proposition 1 and Section III Theorem 3) of Miller and Chou (arXiv:2601.09640v1):
 
 1. **Block Tensorization of DMS Entropies and Conditional Mutual Information**:
    additivity of `pmfShannonEntropyReal` and `shannonEntropyReal` across finite indexed products
@@ -30,7 +30,7 @@ together with the independent private-key DMS model and threshold secret capacit
    (`pmf_pi_map_comp`, `pmf_pi_fin_map`), and $n$-fold tensorization of DMS block conditional
    entropy and conditional mutual information (`condEntropyRVReal_dmsBlock`,
    `condMutualInfoRVReal_dmsBlock`).
-2. **Finite-Blocklength and Asymptotic Converse (Theorem 2, `\label{Converse Result}`)**:
+2. **Finite-Blocklength and Asymptotic Converse (Theorem 2)**:
    deterministic factoring of dealer secret $S_t$ and cumulative message history $M^t$ through the
    block dealer observation $Y^n$, the finite-blocklength chain-rule and data-processing converse
    inequality (`shannonEntropyRVReal_secretRV_le_add_dmsCondMutualInfo`), Fano bounds on the
@@ -53,7 +53,7 @@ together with the independent private-key DMS model and threshold secret capacit
 
 ## Main declarations
 
-- `pmfShannonEntropyReal_pi`, `pmfShannonEntropyReal_pi_const`,
+- `pmfShannonEntropyReal_pi`, `pmfShannonEntropyReal_pi_const`, `pmfShannonEntropyReal_pi_fin`,
   `shannonEntropyReal_toMeasure_pi_fin`, `pmf_pi_map_comp`, `pmf_pi_fin_map`,
   `condEntropyRVReal_dmsBlock`, `condMutualInfoRVReal_dmsBlock`.
 - `AASStrategy.fallbackDecode`, `shannonEntropyRVReal_secretRV_le_add_dmsCondMutualInfo`,
@@ -74,7 +74,7 @@ together with the independent private-key DMS model and threshold secret capacit
 ## Source correspondence
 
 In `main.tex`:
-- Section III, Theorem 2 (`\label{Converse Result}`, lines 181–191):
+- Section III, Theorem 2 (lines 181–191):
   `condEntropyRVReal_dmsBlock`, `condMutualInfoRVReal_dmsBlock`,
   `shannonEntropyRVReal_secretRV_le_add_dmsCondMutualInfo`,
   `condEntropyRVReal_secretRV_le_binEntropy_add`,
@@ -82,8 +82,7 @@ In `main.tex`:
   `secretRate_le_of_positive_blocklength`,
   `IsAchievableAASRateTuple.rate_le_dmsCondMutualInfo`,
   `IsAchievableAASRateTuple.rate_le_inf_dmsCondMutualInfo`.
-- Section III, Theorem 3 (`\label{proposition:2}`, lines 198–204) and Appendix Proposition 1
-  (`\label{proposition:1}`, lines 1017–1068):
+- Section III, Theorem 3 (lines 198–204) and Appendix Proposition 1 (lines 1017–1068):
   `privateKeyDMS`, `uniformPrivateKeyDMS`, `dmsCondEntropy_privateKeyDMS`,
   `dmsCondMutualInfo_eq_sub_union`, `dmsCondMutualInfo_privateKeyDMS`,
   `dmsCondMutualInfo_privateKeyDMS_eq_sub_inter`,
@@ -96,7 +95,7 @@ In `main.tex`:
   `IsAchievableAASRateTuple.rate_le_thresholdAAS_uniformPrivateKeyDMS`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2601_09640
@@ -334,8 +333,9 @@ theorem condEntropyRVReal_dmsBlock {L Y : Type*} [DecidableEq L] {X : L → Type
     condEntropyRVReal (dmsBlockDealerRV n) (dmsBlockCoalitionRV n U)
       (dmsBlockPMF p n).toMeasure =
       (n : ℝ) * dmsCondEntropy p U := by
-  rw [dmsCondEntropy_eq, dmsBlockPMF_def]
-  exact condEntropyRVReal_pi_fin_comp p measurable_dmsDealerRV (measurable_dmsCoalitionRV U) n
+  rw [dmsCondEntropy_eq, dmsBlockPMF_def, dmsBlockDealerRV_def, dmsBlockCoalitionRV_def]
+  have h := condEntropyRVReal_pi_fin_comp p measurable_dmsDealerRV (measurable_dmsCoalitionRV U) n
+  simpa only [dmsDealerRV_def, dmsCoalitionRV_def] using h
 
 /-- **$n$-block DMS conditional mutual information tensorization**:
 $I(Y^n; X_A^n \mid X_U^n) = n I(Y; X_A \mid X_U)$ under `dmsBlockPMF p n`. -/
@@ -346,9 +346,11 @@ theorem condMutualInfoRVReal_dmsBlock {L Y : Type*} [DecidableEq L] {X : L → T
     condMutualInfoRVReal (dmsBlockDealerRV n) (dmsBlockCoalitionRV n A) (dmsBlockCoalitionRV n U)
       (dmsBlockPMF p n).toMeasure =
       (n : ℝ) * dmsCondMutualInfo p A U := by
-  rw [dmsCondMutualInfo_eq, dmsBlockPMF_def]
-  exact condMutualInfoRVReal_pi_fin_comp p measurable_dmsDealerRV
+  rw [dmsCondMutualInfo_eq, dmsBlockPMF_def, dmsBlockDealerRV_def, dmsBlockCoalitionRV_def,
+    dmsBlockCoalitionRV_def]
+  have h := condMutualInfoRVReal_pi_fin_comp p measurable_dmsDealerRV
     (measurable_dmsCoalitionRV A) (measurable_dmsCoalitionRV U) n
+  simpa only [dmsDealerRV_def, dmsCoalitionRV_def] using h
 
 end BlockTensorization
 
@@ -373,7 +375,7 @@ lemma fallbackDecode_def (strat : AASStrategy L T Y X n) (t : Fin T) (A : Finset
     (z : (Fin n → ∀ l : A, X l.1) ×
       (∀ i : {i : Fin T // i ≤ t}, Fin (strat.msgCard i.1))) :
     strat.fallbackDecode t A z =
-      (strat.decode t A z.1 z.2).getD ⟨0, strat.keyCard_pos t⟩ := rfl
+      (strat.decode t A z.1 z.2).getD ⟨0, strat.keyCard_pos t⟩ := by rfl
 
 /-- Evaluated on `(dmsBlockCoalitionRV n A ω, strat.msgHistoryRV aas t ω)`, `fallbackDecode`
 unwraps `strat.decodedSecretRV aas t A ω` with fallback `⟨0, strat.keyCard_pos t⟩`. -/
@@ -381,7 +383,9 @@ unwraps `strat.decodedSecretRV aas t A ω` with fallback `⟨0, strat.keyCard_po
     (aas : AdditiveAccessStructure L T) (t : Fin T) (A : Finset L)
     (ω : Fin n → (Y × (∀ l : L, X l))) :
     strat.fallbackDecode t A (dmsBlockCoalitionRV n A ω, strat.msgHistoryRV aas t ω) =
-      (strat.decodedSecretRV aas t A ω).getD ⟨0, strat.keyCard_pos t⟩ := rfl
+      (strat.decodedSecretRV aas t A ω).getD ⟨0, strat.keyCard_pos t⟩ := by
+  rw [AASStrategy.decodedSecretRV_apply]
+  rfl
 
 /-- Whenever the totalized fallback decoder errs (`fallbackDecode ≠ S_t`), the partial decoder
 `decodedSecretRV` also errs (`decodedSecretRV ≠ some S_t`). -/
@@ -392,7 +396,7 @@ theorem fallbackDecode_ne_subset_decodedSecretRV_ne (strat : AASStrategy L T Y X
       {ω | strat.decodedSecretRV aas t A ω ≠ some (strat.secretRV aas t ω)} := by
   intro ω hne hsome
   apply hne
-  rw [fallbackDecode_obs, hsome, Option.getD_some]
+  rw [fallbackDecode_obs strat aas t A, hsome, Option.getD_some]
 
 /-- The error probability of `fallbackDecode` is at most `decodingErrorProb p strat aas t A`. -/
 theorem measureReal_fallbackDecode_ne_le_decodingErrorProb
@@ -402,8 +406,9 @@ theorem measureReal_fallbackDecode_ne_le_decodingErrorProb
     ((dmsBlockPMF p n).toMeasure).real
         {ω | strat.fallbackDecode t A
           (dmsBlockCoalitionRV n A ω, strat.msgHistoryRV aas t ω) ≠ strat.secretRV aas t ω} ≤
-      decodingErrorProb p strat aas t A :=
-  measureReal_mono (strat.fallbackDecode_ne_subset_decodedSecretRV_ne aas t A)
+      decodingErrorProb p strat aas t A := by
+  rw [decodingErrorProb_def]
+  exact measureReal_mono (strat.fallbackDecode_ne_subset_decodedSecretRV_ne aas t A)
 
 end AASStrategy
 
@@ -480,7 +485,13 @@ theorem shannonEntropyRVReal_secretRV_le_add_dmsCondMutualInfo [DecidableEq L]
       (fun i ↦ strat.dealerMsg aas z.1 i.1, z.2))
   have henc_comp : enc ∘ (fun ω ↦ (dmsBlockDealerRV n ω, dmsBlockCoalitionRV n U ω)) =
       fun ω ↦ (strat.secretRV aas t ω,
-        (strat.msgHistoryRV aas t ω, dmsBlockCoalitionRV n U ω)) := rfl
+        (strat.msgHistoryRV aas t ω, dmsBlockCoalitionRV n U ω)) := by
+    funext ω
+    dsimp only [Function.comp_apply, enc]
+    refine Prod.ext (AASStrategy.secretRV_apply _ _ _ _).symm (Prod.ext ?_ rfl)
+    funext i
+    dsimp only
+    rw [AASStrategy.msgHistoryRV_apply, AASStrategy.msgRV_apply]
   have h_dpi :
       condEntropyRVReal (dmsBlockCoalitionRV n A)
         (fun ω ↦ (dmsBlockDealerRV n ω, dmsBlockCoalitionRV n U ω))
@@ -512,7 +523,7 @@ theorem shannonEntropyRVReal_secretRV_le_add_dmsCondMutualInfo [DecidableEq L]
     fun z ↦ (z.1, z.2.1)
   have hproj_comp : projAM ∘ (fun ω ↦ (dmsBlockCoalitionRV n A ω,
       (strat.msgHistoryRV aas t ω, dmsBlockCoalitionRV n U ω))) =
-      fun ω ↦ (dmsBlockCoalitionRV n A ω, strat.msgHistoryRV aas t ω) := rfl
+      fun ω ↦ (dmsBlockCoalitionRV n A ω, strat.msgHistoryRV aas t ω) := by rfl
   have h_dropU :
       condEntropyRVReal (strat.secretRV aas t)
         (fun ω ↦ (dmsBlockCoalitionRV n A ω,
@@ -652,7 +663,7 @@ theorem secretRate_le_of_positive_blocklength
           rw [mul_inv_cancel₀ hne, one_mul]
   linarith
 
-/-- **Theorem 2 (`\label{Converse Result}`, pointwise form)** of Miller–Chou, arXiv:2601.09640:
+/-- **Theorem 2 (pointwise form)** of Miller–Chou, arXiv:2601.09640v1:
 if a rate tuple $R$ is achievable for discrete memoryless source $p$ and Additive Access Structure
 `aas`, then for every time step $t$, unauthorized coalition $U \in \mathbb{U}_t$, and authorized
 coalition $A \in \mathbb{A}_t$,
@@ -664,6 +675,7 @@ theorem IsAchievableAASRateTuple.rate_le_dmsCondMutualInfo
     (h : IsAchievableAASRateTuple p aas R) (t : Fin T)
     {U : Finset L} (hU : U ∈ aas.unauth t) {A : Finset L} (hA : A ∈ aas.auth t) :
     R t ≤ dmsCondMutualInfo p A U := by
+  rw [isAchievableAASRateTuple_iff] at h
   obtain ⟨strat, hstrat⟩ := h
   obtain ⟨hRate, hErr, hSec, hUnif⟩ := hstrat t
   have hinv : Filter.Tendsto (fun n : ℕ ↦ ((n : ℝ))⁻¹) Filter.atTop (nhds 0) :=
@@ -687,7 +699,7 @@ theorem IsAchievableAASRateTuple.rate_le_dmsCondMutualInfo
   refine le_of_tendsto_of_tendsto hRate hrhs (Filter.eventually_atTop.mpr ⟨1, fun n hn ↦ ?_⟩)
   exact secretRate_le_of_positive_blocklength p (strat n) aas t A U hn
 
-/-- **Theorem 2 (`\label{Converse Result}`, min-min form)** of Miller–Chou, arXiv:2601.09640:
+/-- **Theorem 2 (min-min form)** of Miller–Chou, arXiv:2601.09640v1:
 if a rate tuple $R$ is achievable for discrete memoryless source $p$ and Additive Access Structure
 `aas`, then at every time step $t$ with $\mathbb{U}_t \ne \emptyset$,
 $$R_t \le \min_{U \in \mathbb{U}_t} \min_{A \in \mathbb{A}_t} I(Y; X_A \mid X_U).$$ -/
@@ -713,25 +725,25 @@ variable {L K : Type*}
 /-- **Independent private-key DMS** where each participant $l \in \mathcal{L}$ observes an
 independent private key $X_l \sim p_X$ on key alphabet $K$ and the dealer observes the full tuple
 $Y = X_{\mathcal{L}}$ (Section III, Theorem 3 / Appendix Proposition 1 of Miller–Chou,
-arXiv:2601.09640). -/
+arXiv:2601.09640v1). -/
 def privateKeyDMS (L : Type*) [Fintype L] {K : Type*} (pX : PMF K) :
     PMF ((∀ _ : L, K) × (∀ _ : L, K)) :=
   (PMF.pi (fun _ : L ↦ pX)).map (fun x ↦ (x, x))
 
 /-- Definitional unfolding of `privateKeyDMS`. -/
 lemma privateKeyDMS_def (L : Type*) [Fintype L] {K : Type*} (pX : PMF K) :
-    privateKeyDMS L pX = (PMF.pi (fun _ : L ↦ pX)).map (fun x ↦ (x, x)) := rfl
+    privateKeyDMS L pX = (PMF.pi (fun _ : L ↦ pX)).map (fun x ↦ (x, x)) := by rfl
 
-/-- **Uniform independent private-key DMS** of Theorem 3 (`\label{proposition:2}` of Miller–Chou,
-arXiv:2601.09640), where each participant shares an independent uniform private key on $K$ with the
-dealer ($Y = X_{\mathcal{L}}$, $p_{X_l}(x_l) = 1 / |K|$). -/
+/-- **Uniform independent private-key DMS** of Theorem 3 (Miller–Chou, arXiv:2601.09640v1),
+where each participant shares an independent uniform private key on $K$ with the dealer
+($Y = X_{\mathcal{L}}$, $p_{X_l}(x_l) = 1 / |K|$). -/
 def uniformPrivateKeyDMS (L K : Type*) [Fintype L] [Fintype K] [Nonempty K] :
     PMF ((∀ _ : L, K) × (∀ _ : L, K)) :=
   privateKeyDMS L (PMF.uniformFintype K)
 
 /-- Definitional unfolding of `uniformPrivateKeyDMS`. -/
 lemma uniformPrivateKeyDMS_def (L K : Type*) [Fintype L] [Fintype K] [Nonempty K] :
-    uniformPrivateKeyDMS L K = privateKeyDMS L (PMF.uniformFintype K) := rfl
+    uniformPrivateKeyDMS L K = privateKeyDMS L (PMF.uniformFintype K) := by rfl
 
 /-- Restricting a finite product distribution `PMF.pi p` on `∀ l : L, α l` to a subset of
 coordinates `S : Finset L` yields `PMF.pi (fun l : S ↦ p l.1)`. -/
@@ -761,7 +773,7 @@ theorem pmf_pi_map_restrict [Fintype L] {α : L → Type*}
   rw [hcomp, ← PMF.map_comp, hmap_e, pmf_prod_map_fst]
 
 /-- **Single-letter conditional entropy under `privateKeyDMS`**
-(Appendix Proposition 1, lines 1028–1035 of Miller–Chou, arXiv:2601.09640):
+(Appendix Proposition 1, lines 1028–1035 of Miller–Chou, arXiv:2601.09640v1):
 for any coalition $S \subseteq \mathcal{L}$,
 $$H(Y \mid X_S) = H(X_{\mathcal{L}} \mid X_S) = (|\mathcal{L}| - |S|)\, H(X).$$ -/
 theorem dmsCondEntropy_privateKeyDMS [Fintype L] [DecidableEq L]
@@ -779,23 +791,26 @@ theorem dmsCondEntropy_privateKeyDMS [Fintype L] [DecidableEq L]
       (fun ω ↦ (dmsDealerRV ω, dmsCoalitionRV S ω)) (privateKeyDMS L pX).toMeasure =
       (Fintype.card L : ℝ) * pmfShannonEntropyReal pX := by
     rw [shannonEntropyRVReal_def, PMF.toMeasure_map _ _ (hY.prodMk hXS),
-      shannonEntropyReal_toMeasure, privateKeyDMS_def, PMF.map_comp,
-      pmfShannonEntropyReal_map_of_injective _ (fun x₁ x₂ h ↦ (Prod.mk.injEq .. ▸ h).1),
+      shannonEntropyReal_toMeasure, privateKeyDMS_def, PMF.map_comp]
+    simp_rw [dmsDealerRV_def, dmsCoalitionRV_def]
+    rw [pmfShannonEntropyReal_map_of_injective _ (fun x₁ x₂ h ↦ (Prod.mk.injEq .. ▸ h).1),
       pmfShannonEntropyReal_pi_const]
   have hmarg : shannonEntropyRVReal (dmsCoalitionRV S) (privateKeyDMS L pX).toMeasure =
       (S.card : ℝ) * pmfShannonEntropyReal pX := by
     rw [shannonEntropyRVReal_def, PMF.toMeasure_map _ _ hXS,
       shannonEntropyReal_toMeasure, privateKeyDMS_def, PMF.map_comp]
-    change pmfShannonEntropyReal
-        ((PMF.pi (fun _ : L ↦ pX)).map (fun (x : ∀ _ : L, K) (l : S) ↦ x l.1)) = _
-    rw [pmf_pi_map_restrict (fun _ : L ↦ pX) S, pmfShannonEntropyReal_pi_const, Fintype.card_coe]
+    simp_rw [dmsCoalitionRV_def]
+    have hcomp : ((fun (ω : (∀ _ : L, K) × (∀ _ : L, K)) (l : S) ↦ ω.2 l.1) ∘
+        fun x : ∀ _ : L, K ↦ (x, x)) = fun x (l : S) ↦ x l.1 := rfl
+    rw [hcomp, pmf_pi_map_restrict (fun _ : L ↦ pX) S, pmfShannonEntropyReal_pi_const,
+      Fintype.card_coe]
   rw [dmsCondEntropy_eq, Nat.cast_sub (Finset.card_le_univ S)]
   linarith
 
 /-- For any discrete memoryless source $p_{Y X_{\mathcal{L}}}$ and coalitions
 $A, U \subseteq \mathcal{L}$,
 $$I(Y; X_A \mid X_U) = H(Y \mid X_U) - H(Y \mid X_{A \cup U})$$
-(Appendix Proposition 1, lines 1047–1052 of Miller–Chou, arXiv:2601.09640). -/
+(Appendix Proposition 1, lines 1047–1052 of Miller–Chou, arXiv:2601.09640v1). -/
 theorem dmsCondMutualInfo_eq_sub_union [DecidableEq L] {Y : Type*} {X : L → Type*}
     [Fintype Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)] [∀ l, MeasurableSingletonClass (X l)]
@@ -816,11 +831,14 @@ theorem dmsCondMutualInfo_eq_sub_union [DecidableEq L] {Y : Type*} {X : L → Ty
     fun z l ↦ if hA : l.1 ∈ A then z.1 ⟨l.1, hA⟩
       else z.2 ⟨l.1, (Finset.mem_union.mp l.2).resolve_left hA⟩
   have hsplit_comp : splitAU ∘ dmsCoalitionRV (Y := Y) (X := X) (A ∪ U) =
-      fun ω ↦ (dmsCoalitionRV A ω, dmsCoalitionRV U ω) := rfl
+      fun ω ↦ (dmsCoalitionRV A ω, dmsCoalitionRV U ω) := by
+    funext ω
+    ext l <;> simp [splitAU, dmsCoalitionRV_apply]
   have hmerge_comp : mergeAU ∘ (fun ω ↦ (dmsCoalitionRV (Y := Y) (X := X) A ω,
       dmsCoalitionRV U ω)) = dmsCoalitionRV (A ∪ U) := by
     funext ω l
     dsimp only [Function.comp_apply, mergeAU]
+    simp only [dmsCoalitionRV_apply]
     split_ifs <;> rfl
   have hle1 : condEntropyRVReal dmsDealerRV (dmsCoalitionRV (A ∪ U)) p.toMeasure ≤
       condEntropyRVReal dmsDealerRV
@@ -836,7 +854,7 @@ theorem dmsCondMutualInfo_eq_sub_union [DecidableEq L] {Y : Type*} {X : L → Ty
     condMutualInfoRVReal_eq_cond_sub hY hXA hXU, le_antisymm hle2 hle1]
 
 /-- **Single-letter conditional mutual information under `privateKeyDMS` in union-minus-unauthorized
-form** (Appendix Proposition 1, line 1060 of Miller–Chou, arXiv:2601.09640):
+form** (Appendix Proposition 1, line 1060 of Miller–Chou, arXiv:2601.09640v1):
 $$I(Y; X_A \mid X_U) = (|A \cup U| - |U|)\, H(X).$$ -/
 theorem dmsCondMutualInfo_privateKeyDMS [Fintype L] [DecidableEq L]
     [Fintype K] [MeasurableSpace K] [MeasurableSingletonClass K]
@@ -851,7 +869,7 @@ theorem dmsCondMutualInfo_privateKeyDMS [Fintype L] [DecidableEq L]
 
 /-- **Single-letter conditional mutual information under `privateKeyDMS` in
 authorized-minus-intersection form** (Appendix Proposition 1, line 1062 of Miller–Chou,
-arXiv:2601.09640):
+arXiv:2601.09640v1):
 $$I(Y; X_A \mid X_U) = (|A| - |A \cap U|)\, H(X).$$ -/
 theorem dmsCondMutualInfo_privateKeyDMS_eq_sub_inter [Fintype L] [DecidableEq L]
     [Fintype K] [MeasurableSpace K] [MeasurableSingletonClass K]
@@ -864,7 +882,7 @@ theorem dmsCondMutualInfo_privateKeyDMS_eq_sub_inter [Fintype L] [DecidableEq L]
   rw [dmsCondMutualInfo_privateKeyDMS, hcard]
 
 /-- **Minimum unauthorized conditional entropy over `thresholdUnauth v` under `privateKeyDMS`**
-(Appendix Proposition 1, lines 1025–1034 of Miller–Chou, arXiv:2601.09640):
+(Appendix Proposition 1, lines 1025–1034 of Miller–Chou, arXiv:2601.09640v1):
 for $v \le |\mathcal{L}|$,
 $$\min_{U \in \mathbb{U}_t} H(Y \mid X_U) = (|\mathcal{L}| - v)\, H(X).$$ -/
 theorem inf_thresholdUnauth_dmsCondEntropy_privateKeyDMS [Fintype L] [DecidableEq L]
@@ -890,7 +908,7 @@ theorem inf_thresholdUnauth_dmsCondEntropy_privateKeyDMS [Fintype L] [DecidableE
     exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hsub) (pmfShannonEntropyReal_nonneg pX)
 
 /-- **Maximum authorized conditional entropy over `thresholdAuth u` under `privateKeyDMS`**
-(Appendix Proposition 1, lines 1026–1035 of Miller–Chou, arXiv:2601.09640):
+(Appendix Proposition 1, lines 1026–1035 of Miller–Chou, arXiv:2601.09640v1):
 for $u \le |\mathcal{L}|$,
 $$\max_{A \in \mathbb{A}_t} H(Y \mid X_A) = (|\mathcal{L}| - u)\, H(X).$$ -/
 theorem sup_thresholdAuth_dmsCondEntropy_privateKeyDMS [Fintype L] [DecidableEq L]
@@ -916,7 +934,7 @@ theorem sup_thresholdAuth_dmsCondEntropy_privateKeyDMS [Fintype L] [DecidableEq 
           Finset.le_sup' (dmsCondEntropy (privateKeyDMS L pX)) hAmem
 
 /-- **Threshold achievable secret rate evaluation under `privateKeyDMS`**
-(Appendix Proposition 1, lines 1024–1038 of Miller–Chou, arXiv:2601.09640):
+(Appendix Proposition 1, lines 1024–1038 of Miller–Chou, arXiv:2601.09640v1):
 for $v \le u \le |\mathcal{L}|$,
 $$\min_{U \in \mathbb{U}_t} H(Y \mid X_U) - \max_{A \in \mathbb{A}_t} H(Y \mid X_A)
   = H(X)\,(u - v).$$ -/
@@ -934,7 +952,7 @@ theorem threshold_achievableRate_privateKeyDMS [Fintype L] [DecidableEq L]
   ring
 
 /-- **Threshold converse min-min conditional mutual information evaluation under `privateKeyDMS`**
-(Appendix Proposition 1, lines 1042–1065 of Miller–Chou, arXiv:2601.09640):
+(Appendix Proposition 1, lines 1042–1065 of Miller–Chou, arXiv:2601.09640v1):
 for $v \le u \le |\mathcal{L}|$,
 $$\min_{U \in \mathbb{U}_t} \min_{A \in \mathbb{A}_t} I(Y; X_A \mid X_U) = H(X)\,(u - v).$$ -/
 theorem inf_threshold_dmsCondMutualInfo_privateKeyDMS [Fintype L] [DecidableEq L]
@@ -978,7 +996,7 @@ theorem inf_threshold_dmsCondMutualInfo_privateKeyDMS [Fintype L] [DecidableEq L
     exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hsub) (pmfShannonEntropyReal_nonneg pX)
 
 /-- **Threshold converse rate upper bound under `privateKeyDMS`**
-(Appendix Proposition 1, lines 1041–1065 of Miller–Chou, arXiv:2601.09640):
+(Appendix Proposition 1, lines 1041–1065 of Miller–Chou, arXiv:2601.09640v1):
 if $R$ is achievable for `(privateKeyDMS L pX, aas)` and at time step $t$ one has
 $\mathbb{A}_t = \mathrm{thresholdAuth}(u)$ and $\mathbb{U}_t = \mathrm{thresholdUnauth}(v)$
 with $v \le u \le |\mathcal{L}|$, then
@@ -999,7 +1017,7 @@ theorem IsAchievableAASRateTuple.rate_le_threshold_privateKeyDMS {T : ℕ}
       h.rate_le_dmsCondMutualInfo t (hUnauth ▸ hUt) (hAuth ▸ hAt)
 
 /-- **Threshold AAS converse rate upper bound under `privateKeyDMS`**
-(Appendix Proposition 1 of Miller–Chou, arXiv:2601.09640):
+(Appendix Proposition 1 of Miller–Chou, arXiv:2601.09640v1):
 for any `taas : ThresholdAAS L T` and achievable rate tuple $R$ under `privateKeyDMS L pX`,
 $$R_t \le H(X)\,(f_1(t) - f_2(t)), \quad \forall t \in \mathrm{Fin}\,T.$$ -/
 theorem IsAchievableAASRateTuple.rate_le_thresholdAAS_privateKeyDMS {T : ℕ}
@@ -1013,7 +1031,7 @@ theorem IsAchievableAASRateTuple.rate_le_thresholdAAS_privateKeyDMS {T : ℕ}
     (taas.f₁_le_card t) (taas.f₂_lt_f₁ t).le
 
 /-- **Uniform private-key TAAS converse rate upper bound**
-(Theorem 3, `\label{proposition:2}` of Miller–Chou, arXiv:2601.09640):
+(Theorem 3 of Miller–Chou, arXiv:2601.09640v1):
 for any `taas : ThresholdAAS L T` and achievable rate tuple $R$ under `uniformPrivateKeyDMS L K`,
 $$R_t \le \log |K| \cdot (f_1(t) - f_2(t)), \quad \forall t \in \mathrm{Fin}\,T.$$ -/
 theorem IsAchievableAASRateTuple.rate_le_thresholdAAS_uniformPrivateKeyDMS {T : ℕ}

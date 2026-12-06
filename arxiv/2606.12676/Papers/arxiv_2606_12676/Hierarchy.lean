@@ -31,10 +31,10 @@ This module formalizes Section 4.4 of Alpay and Basaran (`arXiv:2606.12676`):
 
 ## Main results
 
-* `geomDim_simploid` (Proposition 4.15, `prop:simploid`): `gd(σ^d) = d` for every `d ≥ 0`.
+* `geomDim_simploid` (Proposition 4.16, `prop:simploid`): `gd(σ^d) = d` for every `d ≥ 0`.
 * `entailsDim_antitone`, `entailsDim_le`, `entailsGeo_iff_forall_entailsDim`,
   `radonFormula_entailsDim`, `not_radonFormula_entailsDim_succ`, `entailsDim_strict_below`, and
-  `entailsDim_eq_entailsGeo_of_ge` (Theorem 4.16, `thm:hierarchy`): strictness of the
+  `entailsDim_eq_entailsGeo_of_ge` (Theorem 4.17, `thm:hierarchy`): strictness of the
   fixed-dimension consequence hierarchy below `|E| - 1` and exact stabilization at `|E| - 1`.
 -/
 
@@ -42,7 +42,7 @@ public section
 
 namespace Papers.arxiv_2606_12676
 
-/-! ### Proposition 4.15: Geometric dimension of the simploid (`prop:simploid`) -/
+/-! ### Proposition 4.16: Geometric dimension of the simploid (`prop:simploid`) -/
 
 /-- The `j`-th vertex of the standard `d`-simplex in `ℝ^d`: `v_0 = 0`, and `v_{i+1} = e_i`. -/
 noncomputable def simplexVertex (d : ℕ) (j : Fin (d + 1)) : EuclideanSpace ℝ (Fin d) :=
@@ -198,7 +198,7 @@ private lemma exists_radon_bipartition_in_scene {E : Type*} [DecidableEq E] {d :
   refine ⟨⟨A, B, hdisj⟩, DisjointPair.isBilateral_iff.mpr ⟨hAne, hBne⟩, hunion, ?_⟩
   exact (C.cross_iff_inter_nonempty _).mpr ⟨w, hwA, hwB⟩
 
-/-- **Proposition 4.15 (`prop:simploid`)**: `gd(σ^d) = d` for every `d ≥ 0`. -/
+/-- **Proposition 4.16 (`prop:simploid`)**: `gd(σ^d) = d` for every `d ≥ 0`. -/
 theorem geomDim_simploid (d : ℕ) : geomDim (ApartnessSeparoid.simploid d) = d := by
   apply le_antisymm
   · exact geomDim_le_of_realizes (simplexScene_realizes_simploid d)
@@ -213,7 +213,7 @@ theorem geomDim_simploid (d : ℕ) : geomDim (ApartnessSeparoid.simploid d) = d 
       ((C.realizes_iff _).mp hC p).mpr (ApartnessSeparoid.simploid_apart d p)
     exact (C.cross_iff_not_apart p).mp hcr hap
 
-/-! ### Theorem 4.16: The dimension hierarchy and its threshold (`thm:hierarchy`) -/
+/-! ### Theorem 4.17: The dimension hierarchy and its threshold (`thm:hierarchy`) -/
 
 /-- Linear isometric embedding `ℝ^d ↪ ℝ^{d + 1}` padding a zero final coordinate. -/
 private noncomputable def embedDim (d : ℕ) :
@@ -272,7 +272,7 @@ private lemma liftScene_models_iff {E : Type*} {d : ℕ} (C : Scene E d) (φ : F
   | or φ ψ ih₁ ih₂ => exact or_congr ih₁ ih₂
   | imp φ ψ ih₁ ih₂ => exact imp_congr ih₁ ih₂
 
-/-- **Theorem 4.16(i) (monotonicity, `thm:hierarchy`)**: `⊨_{d+1} ⊆ ⊨_d` for every `d ≥ 0`. -/
+/-- **Theorem 4.17(i) (monotonicity, `thm:hierarchy`)**: `⊨_{d+1} ⊆ ⊨_d` for every `d ≥ 0`. -/
 theorem entailsDim_antitone {E : Type*} {d : ℕ} {Γ : Set (Formula E)} {φ : Formula E}
     (h : EntailsDim (d + 1) Γ φ) : EntailsDim d Γ φ := by
   rw [entailsDim_iff] at h ⊢
@@ -287,7 +287,7 @@ theorem entailsDim_le {E : Type*} {d₁ d₂ : ℕ} (hle : d₁ ≤ d₂)
   | refl => exact h
   | step _ ih => exact ih (entailsDim_antitone h)
 
-/-- **Theorem 4.16(i) (intersection formula, `thm:hierarchy`)**: `⊨_geo = ⋂_{d ≥ 0} ⊨_d`. -/
+/-- **Theorem 4.17(i) (intersection formula, `thm:hierarchy`)**: `⊨_geo = ⋂_{d ≥ 0} ⊨_d`. -/
 theorem entailsGeo_iff_forall_entailsDim {E : Type*} (Γ : Set (Formula E)) (φ : Formula E) :
     EntailsGeo Γ φ ↔ ∀ d : ℕ, EntailsDim d Γ φ := by
   simp only [entailsGeo_iff, entailsDim_iff]
@@ -328,7 +328,7 @@ private lemma bipartitionRep_spec {E : Type*} [DecidableEq E] {S : Finset E}
   split_ifs
   exact ((mem_bipartitions_iff).mp hu).choose_spec
 
-/-- The Radon witness formula `χ_S = ⋁_{S = A ⊔ B, A, B ≠ ∅} ¬⟨A ‡ B⟩` of Theorem 4.16
+/-- The Radon witness formula `χ_S = ⋁_{S = A ⊔ B, A, B ≠ ∅} ¬⟨A ‡ B⟩` of Theorem 4.17
 (`thm:hierarchy`), with disjunction running over unordered nonempty bipartitions of `S`. -/
 noncomputable def radonFormula {E : Type*} [DecidableEq E] (S : Finset E) : Formula E :=
   Formula.bigOr
@@ -372,7 +372,7 @@ theorem eval_radonFormula {E : Type*} [DecidableEq E] {S : Finset E} (hS : 2 ≤
     · rw [heq]; exact hnv
     · rw [hswap, hvsym]; exact hnv
 
-/-- **Theorem 4.16(ii) (validity in `ℝ^d`, `thm:hierarchy`)**: for every `(d + 2)`-subset
+/-- **Theorem 4.17(ii) (validity in `ℝ^d`, `thm:hierarchy`)**: for every `(d + 2)`-subset
 `S ⊆ E`, `χ_S` is valid over all scenes in `ℝ^d`. -/
 theorem radonFormula_entailsDim {E : Type*} [DecidableEq E] {d : ℕ} {S : Finset E}
     (hS : S.card = d + 2) :
@@ -385,7 +385,7 @@ theorem radonFormula_entailsDim {E : Type*} [DecidableEq E] {d : ℕ} {S : Finse
   obtain ⟨p, hbi, hunion, hcr⟩ := exists_radon_bipartition_in_scene C (S := S) (by omega)
   exact ⟨p, hbi, hunion, (C.cross_iff_not_apart p).mp hcr⟩
 
-/-- **Theorem 4.16(ii) (refutation in `ℝ^{d + 1}`, `thm:hierarchy`)**: for every `(d + 2)`-subset
+/-- **Theorem 4.17(ii) (refutation in `ℝ^{d + 1}`, `thm:hierarchy`)**: for every `(d + 2)`-subset
 `S ⊆ E`, some scene in `ℝ^{d + 1}` refutes `χ_S`. -/
 theorem not_radonFormula_entailsDim_succ {E : Type*} [DecidableEq E] {d : ℕ} {S : Finset E}
     (hS : S.card = d + 2) :
@@ -438,7 +438,7 @@ theorem not_radonFormula_entailsDim_succ {E : Type*} [DecidableEq E] {d : ℕ} {
     (C.apart_iff_disjoint p).mpr ((disjoint_convexHull_simplexVertex hdisj').mono hLA hRB)
   exact hnap hap
 
-/-- **Theorem 4.16(ii) (strict containment, `thm:hierarchy`)**: for every `0 ≤ d ≤ |E| - 2`,
+/-- **Theorem 4.17(ii) (strict containment, `thm:hierarchy`)**: for every `0 ≤ d ≤ |E| - 2`,
 `⊨_{d + 1} ⊊ ⊨_d`. -/
 theorem entailsDim_strict_below {E : Type*} [Fintype E] {d : ℕ} (hd : d + 2 ≤ Fintype.card E) :
     {p : Set (Formula E) × Formula E | EntailsDim (d + 1) p.1 p.2} ⊂
@@ -450,7 +450,7 @@ theorem entailsDim_strict_below {E : Type*} [Fintype E] {d : ℕ} (hd : d + 2 �
   exact not_radonFormula_entailsDim_succ hScard
     (hsub (a := (∅, radonFormula S)) (radonFormula_entailsDim hScard))
 
-/-- **Theorem 4.16(iii) (stabilization at `|E| - 1`, `thm:hierarchy`)**: for every `d ≥ |E| - 1`,
+/-- **Theorem 4.17(iii) (stabilization at `|E| - 1`, `thm:hierarchy`)**: for every `d ≥ |E| - 1`,
 `⊨_d = ⊨_geo`. -/
 theorem entailsDim_eq_entailsGeo_of_ge {E : Type*} [Fintype E] [Nonempty E] {d : ℕ}
     (hd : Fintype.card E - 1 ≤ d) (Γ : Set (Formula E)) (φ : Formula E) :
@@ -473,5 +473,11 @@ theorem entailsDim_eq_entailsGeo_of_ge {E : Type*} [Fintype E] [Nonempty E] {d :
     exact (hmodels φ).mp (entailsDim_iff.mp hpred C fun γ hγ ↦ (hmodels γ).mpr (hΓ γ hγ))
   · intro hgeo
     exact (entailsGeo_iff_forall_entailsDim Γ φ).mp hgeo d
+
+attribute [nolint defsWithUnderscore]
+  bipartitions
+  radonFormula
+  simplexScene
+  simplexVertex
 
 end Papers.arxiv_2606_12676

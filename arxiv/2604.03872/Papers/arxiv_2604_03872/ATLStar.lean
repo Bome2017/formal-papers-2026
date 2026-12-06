@@ -39,8 +39,9 @@ and `M^{Ltb}`, and the turn-based demon-winning theorem referenced in Section 4
 - `GameStructure.exists_playWithStrategy`: every coalition strategy admits at least one
   consistent maximal play.
 - `prop_tb_demon_winning`: if `v₀ ≠ v_g` and `¬ G.Adj v₀ v_g`, then
-  `M^{Rtb}, ((E, v₀), r) ⊨ ⟨⟨{d}⟩⟩ G ¬g` (referenced as `Prop.~\ref{prop:tb-demonwinning}`
-  at Section 4, L332).
+  `M^{Rtb}, ((E, v₀), r) ⊨ ⟨⟨{d}⟩⟩ G ¬g` (stronger demon-winning form of Proposition 3.14,
+  cited at Section 4, L332).
+- `prop_3_14`: Proposition 3.14 (`prop:tb-demonwinning`), `M^{Rtb}, ((E, v₀), r) ⊭ ⟨⟨{r}⟩⟩ F g`.
 -/
 
 public section
@@ -87,8 +88,9 @@ theorem GameStructure.isConsistentPlay_iff {S Act : Type*} (GS : GameStructure S
         ∀ i s s', seq.get? i = some s → seq.get? (i + 1) = some s' →
           ∃ α, GS.IsLegalProfile s α ∧
             (∀ a (ha : a ∈ Γ), α a = (str a ha).choose s) ∧
-            GS.step s α = s' :=
-  Iff.rfl
+            GS.step s α = s' := by
+  cases GS
+  exact Iff.rfl
 
 /-- The set `Plays(S, s, str_Γ)` of maximal plays from `s` consistent with `str`. -/
 def GameStructure.PlaysWithStrategy {S Act : Type*} (GS : GameStructure S Act)
@@ -98,8 +100,9 @@ def GameStructure.PlaysWithStrategy {S Act : Type*} (GS : GameStructure S Act)
 /-- Membership in `GS.PlaysWithStrategy s Γ str`. -/
 theorem GameStructure.mem_playsWithStrategy_iff {S Act : Type*} (GS : GameStructure S Act)
     (s : S) (Γ : Set Agent) (str : CoalitionStrategy GS Γ) (seq : StateSeq S) :
-    seq ∈ GS.PlaysWithStrategy s Γ str ↔ GS.IsConsistentPlay Γ str seq ∧ seq.head = s :=
-  Iff.rfl
+    seq ∈ GS.PlaysWithStrategy s Γ str ↔ GS.IsConsistentPlay Γ str seq ∧ seq.head = s := by
+  cases GS
+  exact Iff.rfl
 
 /-- Every coalition strategy admits at least one consistent maximal play from any state `s`. -/
 theorem GameStructure.exists_playWithStrategy {S Act : Type*} (GS : GameStructure S Act)
@@ -154,35 +157,51 @@ structure GameModel (S : Type*) (Act : Type*) (Atom : Type*) where
 /-- An epistemic game model `E = (S, L, (~_a)_{a ∈ AG})` for ATEL (Section 4, L329). -/
 structure EpistemicGameModel (S : Type*) (Act : Type*) (Atom : Type*)
     extends GameModel S Act Atom where
-  /-- Epistemic indistinguishability relation `~_a` for each agent `a ∈ AG`. -/
-  equiv : Agent → S → S → Prop
-  /-- Each agent's accessibility relation is an equivalence relation. -/
-  isEquiv : ∀ a : Agent, Equivalence (equiv a)
+  /-- Epistemic indistinguishability setoid `~_a` for each agent `a ∈ AG`. -/
+  equivSetoid : Agent → Setoid S
+
+/-- Epistemic indistinguishability relation `~_a` for agent `a ∈ AG` in `E`. -/
+def EpistemicGameModel.equiv {S Act Atom : Type*} (E : EpistemicGameModel S Act Atom)
+    (a : Agent) (s t : S) : Prop :=
+  (E.equivSetoid a).r s t
+
+/-- Unfolding lemma for `EpistemicGameModel.equiv`. -/
+theorem EpistemicGameModel.equiv_iff {S Act Atom : Type*} (E : EpistemicGameModel S Act Atom)
+    (a : Agent) (s t : S) : E.equiv a s t ↔ (E.equivSetoid a).r s t := by
+  rw [EpistemicGameModel.equiv]
+
+/-- Each agent's accessibility relation in `E` is an equivalence relation. -/
+theorem EpistemicGameModel.isEquiv {S Act Atom : Type*} (E : EpistemicGameModel S Act Atom)
+    (a : Agent) : Equivalence (E.equiv a) :=
+  (E.equivSetoid a).iseqv
 
 /-- Equip any ATL* `GameModel` with perfect-information (identity) accessibility relations. -/
 def GameModel.toPerfectInfo {S Act Atom : Type*} (M : GameModel S Act Atom) :
     EpistemicGameModel S Act Atom where
   toGameModel := M
-  equiv := fun _ => Eq
-  isEquiv := fun _ => eq_equivalence
+  equivSetoid := fun _ => ⟨Eq, eq_equivalence⟩
 
 /-- Underlying game structure of `M.toPerfectInfo` is `M.struct`. -/
 @[simp]
 theorem GameModel.toPerfectInfo_struct {S Act Atom : Type*} (M : GameModel S Act Atom) :
     M.toPerfectInfo.struct = M.struct := by
+  cases M
   rw [GameModel.toPerfectInfo]
 
 /-- Labeling of `M.toPerfectInfo` is `M.label`. -/
 @[simp]
 theorem GameModel.toPerfectInfo_label {S Act Atom : Type*} (M : GameModel S Act Atom) :
     M.toPerfectInfo.label = M.label := by
+  cases M
   rw [GameModel.toPerfectInfo]
 
 /-- Accessibility relation of `M.toPerfectInfo` is equality. -/
 @[simp]
 theorem GameModel.toPerfectInfo_equiv {S Act Atom : Type*} (M : GameModel S Act Atom)
     (a : Agent) (s t : S) : M.toPerfectInfo.equiv a s t ↔ s = t := by
-  rw [GameModel.toPerfectInfo]
+  cases M
+  rw [EpistemicGameModel.equiv, GameModel.toPerfectInfo]
+  rfl
 
 /-- Group accessibility relation `~^E_Γ = ⋃_{a ∈ Γ} ~_a` (Section 4, L330). -/
 def everyoneRel {S : Type*} (equiv : Agent → S → S → Prop) (Γ : Set Agent) (s t : S) : Prop :=
@@ -305,8 +324,9 @@ def GameModel.SatState {S Act : Type*} {Atom : Type u}
 /-- `GameModel.SatState` coincides with satisfaction on its perfect-information epistemic model. -/
 theorem GameModel.satState_iff_toPerfectInfo {S Act : Type*} {Atom : Type u}
     (M : GameModel S Act Atom) (s : S) (φ : StateFormula Atom) :
-    M.SatState s φ ↔ M.toPerfectInfo.SatState s φ :=
-  Iff.rfl
+    M.SatState s φ ↔ M.toPerfectInfo.SatState s φ := by
+  cases M
+  exact Iff.rfl
 
 /-! ### Semantic API lemmas for ATL* / ATEL satisfaction -/
 
@@ -634,10 +654,44 @@ theorem tbLiveModel_satState_coalition_untilAt_next_top_iff {V : Type*} (G : Dig
         ∀ seq ∈ (tbStruct G).PlaysWithStrategy s Γ str, (seq.get? (n + 1)).isSome :=
   (tbLiveModel G).satState_coalition_untilAt_next_top_iff s Γ n
 
-/-! ### Turn-based demon-winning theorem (referenced at Section 4, L332) -/
+/-! ### Turn-based demon-winning theorem and Proposition 3.14 (`prop:tb-demonwinning`) -/
 
-/-- Turn-based demon-winning theorem on simple directed graphs (referenced as
-`Prop.~\ref{prop:tb-demonwinning}` at Section 4, L332):
+/-- Mutual exclusivity of demon forcing `G ¬p` and runner forcing `F p` in any epistemic game
+model. -/
+theorem EpistemicGameModel.not_runner_eventually_of_demon_globally {S Act : Type*} {Atom : Type u}
+    (E : EpistemicGameModel S Act Atom) (s : S) (p : Atom)
+    (hd : E.SatState s (.coalition {.demon} (.globally (.state (.neg (.atom p)))))) :
+    ¬ E.SatState s (.coalition {.runner} (.eventually (.state (.atom p)))) := by
+  rw [EpistemicGameModel.satState_coalition_globally_neg_atom_iff] at hd
+  rw [EpistemicGameModel.satState_coalition_eventually_atom_iff]
+  rintro ⟨str_r, hstr_r⟩
+  rcases hd with ⟨str_d, hstr_d⟩
+  let comb : CoalitionStrategy E.struct {.runner, .demon} := fun a _ =>
+    match a with
+    | .runner => str_r .runner rfl
+    | .demon => str_d .demon rfl
+  obtain ⟨seq, hseq⟩ := E.struct.exists_playWithStrategy s {.runner, .demon} comb
+  rcases (E.struct.mem_playsWithStrategy_iff _ _ _ _).mp hseq with ⟨hc, hhead⟩
+  rcases (E.struct.isConsistentPlay_iff _ _ _).mp hc with ⟨hplay, hstep⟩
+  have hseq_r : seq ∈ E.struct.PlaysWithStrategy s {.runner} str_r := by
+    rw [E.struct.mem_playsWithStrategy_iff]
+    refine ⟨(E.struct.isConsistentPlay_iff _ _ _).mpr ⟨hplay, fun i u u' hu hu' => ?_⟩, hhead⟩
+    obtain ⟨α, hα, hagree, hst⟩ := hstep i u u' hu hu'
+    refine ⟨α, hα, fun a ha => ?_, hst⟩
+    cases ha
+    exact hagree .runner (Or.inl rfl)
+  have hseq_d : seq ∈ E.struct.PlaysWithStrategy s {.demon} str_d := by
+    rw [E.struct.mem_playsWithStrategy_iff]
+    refine ⟨(E.struct.isConsistentPlay_iff _ _ _).mpr ⟨hplay, fun i u u' hu hu' => ?_⟩, hhead⟩
+    obtain ⟨α, hα, hagree, hst⟩ := hstep i u u' hu hu'
+    refine ⟨α, hα, fun a ha => ?_, hst⟩
+    cases ha
+    exact hagree .demon (Or.inr rfl)
+  obtain ⟨k, u, hu, hp⟩ := hstr_r seq hseq_r
+  exact hstr_d seq hseq_d k u hu hp
+
+/-- Turn-based demon-winning theorem on simple directed graphs (stronger demon-winning form of
+Proposition 3.14 `prop:tb-demonwinning`, cited at Section 4, L332):
 If `v₀ ≠ v_g` and `(v₀, v_g) ∉ E`, then demon has a positional strategy in `M^{Rtb}(G, v_g)`
 enforcing `G ¬g` (preventing runner from ever reaching `v_g`). -/
 theorem prop_tb_demon_winning {V : Type*} (G : Digraph V) (v₀ v_g : V)
@@ -720,5 +774,15 @@ theorem prop_tb_demon_winning {V : Type*} (G : Digraph V) (v₀ v_g : V)
           exact hmem.2 hd_eq.symm
   intro k t ht
   exact (hinv k t ht).1
+
+/-- Proposition 3.14 (`prop:tb-demonwinning`, referenced at Section 4, L332):
+If `((V, E), v₀, v_g)` is a reachability sabotage game with `v₀ ≠ v_g` and `(v₀, v_g) ∉ E`, then
+`M^{Rtb}, ((E, v₀), r) ⊭ ⟨⟨{r}⟩⟩ F g`. -/
+theorem prop_3_14 {V : Type*} (G : Digraph V) (v₀ v_g : V)
+    (hne : v₀ ≠ v_g) (hnadj : ¬ G.Adj v₀ v_g) :
+    ¬ (tbReachModel G v_g).SatState ⟨initState G v₀, .runner⟩
+      (.coalition {.runner} (.eventually (.state (.atom .goal)))) :=
+  (tbReachModel G v_g).toPerfectInfo.not_runner_eventually_of_demon_globally
+    ⟨initState G v₀, .runner⟩ .goal (prop_tb_demon_winning G v₀ v_g hne hnadj)
 
 end Papers.arxiv_2604_03872

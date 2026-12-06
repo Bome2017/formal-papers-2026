@@ -70,27 +70,26 @@ $\mathcal{P}_{\mathrm{fin}, 0}(H) \simeq^+ \mathcal{P}_{\mathrm{fin}, 0}(K)$:
 ## Source correspondence
 
 - Source file: `sec_02.tex` (Section 2.2, lines 25–204)
-  - `\label{prop:two-to-two-lemma}` (Proposition 2.1): `exists_pullback_mulEquiv`,
+  - Proposition 2.1 (`sec_02.tex:27-30`): `exists_pullback_mulEquiv`,
     `exists_pullback_addEquiv`, `pullback`, `addPullback`, `pullback_pair`, `addPullback_pair`,
     `pullback_one`, `addPullback_zero`, `pullback_symm`, `addPullback_symm`, `pullback_refl`,
     `addPullback_refl`, `pullback_trans`, `addPullback_trans`.
-  - `\label{lem:aperiodicity-implies-disjointness}` (Lemma 2.2):
-    `exists_pow_mul_disjoint_of_not_isOfFinOrder`,
+  - Lemma 2.2 (`sec_02.tex:42-50`): `exists_pow_mul_disjoint_of_not_isOfFinOrder`,
     `exists_nsmul_vadd_disjoint_of_not_isOfFinAddOrder`.
-  - `\label{lem:order-is-preserved}` (Lemma 2.3): `injective_pow_pullback`,
+  - Lemma 2.3 (`sec_02.tex:66-75`): `injective_pow_pullback`,
     `pullback_pow_of_injective_pow`, `not_isOfFinOrder_pullback`,
     `not_isOfFinAddOrder_addPullback`, `pullback_pow`, `addPullback_nsmul` (noting that in
     Howie's semigroup terminology used in `sec_02.tex`, infinite order of $a$ means injectivity of
     $n \mapsto a^n$, which holds in arbitrary monoids and coincides with `¬ IsOfFinOrder a` in
     cancellative monoids).
-  - `\label{prop:rago-cardinal-lemma}` (Proposition 2.4): `ncard_apply_eq`, `ncard_addApply_eq`.
+  - Proposition 2.4 (`sec_02.tex:107-113`): `ncard_apply_eq`, `ncard_addApply_eq`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_23301
 
@@ -775,12 +774,12 @@ private lemma ncard_rago_solutions {M : Type*} [CancelMonoid M] {c : M}
   rw [bijOn_ncard_eq hbij, Set.ncard_powerset S₁ (A.coe_finite.image _)]
   congr 1; exact Set.ncard_image_of_injective _ (mul_right_injective c)
 
-/-- **Proposition 2.4** (`\label{prop:rago-cardinal-lemma}`, Rago's cardinal lemma): If $H$ and
+/-- **Proposition 2.4** (`sec_02.tex:107-113`, Rago's cardinal lemma): If $H$ and
 $K$ are cancellative monoids and $H$ contains at least one element of infinite order, then every
 isomorphism $f : \mathcal{P}_{\mathrm{fin}, 1}(H) \simeq^* \mathcal{P}_{\mathrm{fin}, 1}(K)$ is
 cardinality-preserving: $|f(A)| = |A|$ for all $A \in \mathcal{P}_{\mathrm{fin}, 1}(H)$. -/
 @[to_additive ncard_addApply_eq
-/-- Additive counterpart of `ncard_apply_eq` (`\label{prop:rago-cardinal-lemma}`, Rago's cardinal
+/-- Additive counterpart of `ncard_apply_eq` (Proposition 2.4, `sec_02.tex:107-113`, Rago's cardinal
 lemma): if $H$ and $K$ are cancellative additive monoids and $H$ contains an element of infinite
 additive order, then every additive isomorphism
 $f : \mathcal{P}_{\mathrm{fin}, 0}(H) \simeq^+ \mathcal{P}_{\mathrm{fin}, 0}(K)$ preserves set

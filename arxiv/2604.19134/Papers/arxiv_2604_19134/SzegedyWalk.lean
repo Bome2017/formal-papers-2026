@@ -29,7 +29,7 @@ Formalizes Section 3 ("Quantum search and symmetry of graphs") of Sho Kubota and
   `signedBoundary_eq_groverBoundary_mul_arcOracleMatrix` (Lemma 3.1),
   `szegedyWalk` ($U_\sigma = S(2 d_\sigma^* d_\sigma - I)$), `szegedyWalk_conjTranspose_mul_self`,
   `szegedyWalk_mul_conjTranspose_self`, `szegedyWalk_pow_conjTranspose_mul_self`,
-  `szegedyWalk_apply` (`\eqref{0819-1}`), `arcObsProb`, `arcSuccessProb`,
+  `szegedyWalk_apply` (Eq. (3.1), `main_02.tex:423–425`), `arcObsProb`, `arcSuccessProb`,
   `arcSuccessProb_singleArcSign`.
 - **Symmetry and arc-transitivity theorems**:
   - Lemma 3.2: `arcPermMatrix_conjTranspose_mul_arcOracleMatrix_singleArcSign`.
@@ -45,7 +45,8 @@ Formalizes Section 3 ("Quantum search and symmetry of graphs") of Sho Kubota and
 
 ## Source correspondence
 
-- Section 3 (`main_02.tex`, lines 406–578): `\label{0819-1}`, `\label{0820-1}`.
+- Section 3 (`main_02.tex:406–578`): Eq. (3.1) (`main_02.tex:423`), Lemmas 3.1–3.2, Theorem 3.3,
+  and Corollaries 3.4–3.5 (`main_02.tex:447–575`).
 
 ## Formalization Notes
 
@@ -70,6 +71,7 @@ variable {V : Type*} (G : SimpleGraph V)
 
 /-- A mapping `σ : G.Dart → ℝ` is an arc sign function if `σ(a) ∈ {1, -1}` for all `a : G.Dart`
 and `σ(a) = -1` implies `σ(a.symm) = 1` (at most one direction of each edge carries `-1`). -/
+@[nolint defsWithUnderscore]
 def IsArcSign (σ : G.Dart → ℝ) : Prop :=
   (∀ a : G.Dart, σ a = 1 ∨ σ a = -1) ∧ ∀ a : G.Dart, σ a = -1 → σ a.symm = 1
 
@@ -91,6 +93,7 @@ theorem IsArcSign.sq_eq_one {σ : G.Dart → ℝ} (hσ : IsArcSign G σ) (a : G.
 variable (G)
 
 /-- An arc `a : G.Dart` is a marked arc for `σ` if `σ a = -1`. -/
+@[nolint defsWithUnderscore]
 def IsMarkedArc (σ : G.Dart → ℝ) (a : G.Dart) : Prop := σ a = -1
 
 @[simp, grind =]
@@ -105,6 +108,7 @@ variable {V : Type*} [DecidableEq V] (G : SimpleGraph V)
 
 /-- The diagonal arc oracle matrix `\mathcal{O}_σ ∈ ℂ^{G.Dart × G.Dart}` defined by
 `(\mathcal{O}_σ)_{a, b} = σ(a) δ_{a, b}`. -/
+@[nolint defsWithUnderscore]
 def arcOracleMatrix (σ : G.Dart → ℝ) : Matrix G.Dart G.Dart ℂ :=
   Matrix.of fun a b ↦ if a = b then (σ a : ℂ) else 0
 
@@ -126,6 +130,7 @@ theorem arcOracleMatrix_conjTranspose (σ : G.Dart → ℝ) :
 
 /-- The single-arc sign function `σ_z : G.Dart → ℝ` assigning `-1` to `z` and `1` to all other
 arcs `w ≠ z`. -/
+@[nolint defsWithUnderscore]
 def singleArcSign (z : G.Dart) (w : G.Dart) : ℝ := if w = z then -1 else 1
 
 /-- Definitional expansion of `singleArcSign`. -/
@@ -168,6 +173,7 @@ section ArcInitialStateDef
 variable {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-- The uniform initial arc state `\mathbf{j} = (1 / √|G.Dart|) [1, …, 1]^T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def arcInitialState : G.Dart → ℂ :=
   fun _ ↦ (1 : ℂ) / ((Real.sqrt (Fintype.card G.Dart) : ℝ) : ℂ)
 
@@ -189,6 +195,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableR
 
 /-- The signed boundary matrix `d_σ ∈ ℂ^{V × G.Dart}` with entry
 `(d_σ)_{x, a} = (σ(a) / √(deg x)) δ_{x, a.snd}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def signedBoundary (σ : G.Dart → ℝ) : Matrix V G.Dart ℂ :=
   Matrix.of fun x a ↦ if x = a.snd then (σ a : ℂ) / ((Real.sqrt (G.degree x) : ℝ) : ℂ) else 0
 
@@ -287,6 +294,7 @@ theorem signedBoundary_mul_conjTranspose_mul_self {σ : G.Dart → ℝ} (hσ : �
             ← signedBoundary_eq_groverBoundary_mul_arcOracleMatrix]
 
 /-- The Szegedy walk time evolution matrix `U_σ = S (2 d_σ^* d_σ - I)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def szegedyWalk (σ : G.Dart → ℝ) : Matrix G.Dart G.Dart ℂ :=
   groverShift G * ((2 : ℂ) • ((signedBoundary G σ)ᴴ * signedBoundary G σ) - 1)
 
@@ -392,6 +400,7 @@ theorem arcPermMatrix_mulVec_arcInitialState (g : G ≃g G) :
     arcPermMatrix G g *ᵥ arcInitialState G = arcInitialState G := by ext a; simp
 
 /-- The probability `|(U_σ^τ \mathbf{j})_b|^2` of observing an arc `b : G.Dart` at step `τ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def arcObsProb (σ : G.Dart → ℝ) (τ : ℕ) (b : G.Dart) : ℝ :=
   ‖((szegedyWalk G σ ^ τ) *ᵥ arcInitialState G) b‖ ^ 2
 
@@ -405,6 +414,7 @@ theorem arcObsProb_apply (σ : G.Dart → ℝ) (τ : ℕ) (b : G.Dart) :
 
 /-- The total success probability `∑_{σ(b) = -1} |(U_σ^τ \mathbf{j})_b|^2` of observing a marked arc
 at step `τ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def arcSuccessProb (σ : G.Dart → ℝ) (τ : ℕ) : ℝ :=
   ∑ b : G.Dart with σ b = -1, arcObsProb G σ τ b
 
@@ -569,6 +579,7 @@ variable {V : Type*} (G : SimpleGraph V)
 /-- A graph `G` is arc-transitive if its symmetric arc set `G.Dart` is nonempty and its
 automorphism group `G ≃g G` acts pretransitively on `G.Dart` (i.e., `G.Dart` forms a single
 `Aut(G)`-orbit). -/
+@[nolint defsWithUnderscore]
 def IsArcTransitive : Prop :=
   Nonempty G.Dart ∧ MulAction.IsPretransitive (G ≃g G) G.Dart
 
@@ -584,6 +595,7 @@ theorem isArcTransitive_iff_exists_dartEquiv :
     fun ⟨hne, h⟩ ↦ ⟨hne, ⟨fun a b ↦ h a b⟩⟩⟩
 
 /-- Canonical equivalence between `1`-arcs `G.SArc 1` (from `PaperLib`) and `G.Dart`. -/
+@[nolint defsWithUnderscore]
 def sArcOneEquivDart : G.SArc 1 ≃ G.Dart where
   toFun γ := ⟨(γ 0, γ 1), γ.adj_castSucc_succ 0⟩
   invFun d :=

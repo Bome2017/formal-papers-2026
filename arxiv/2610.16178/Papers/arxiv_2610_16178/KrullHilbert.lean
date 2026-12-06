@@ -74,20 +74,20 @@ Theorem from Section 2 of Ambar Dubey, Tushar Singh, and Shiv Datt Kumar, *On $Z
 
 ## Source correspondence
 
-* `\label{z5}` (`Z-Noetherian_Ring.tex`, lines 208–223):
+* Theorem 2.13 (`Z-Noetherian_Ring.tex`, lines 208–223):
   `Ideal.iInf_pow_eq_mul_iInf_pow_of_radical_subset_zeroDivisors`,
   `Ideal.exists_sub_one_mem_and_mul_iInf_pow_eq_zero`,
   `Ideal.exists_mk_eq_one_and_smul_iInf_pow_eq_bot`,
   `Ring.krull_intersection_dualXYQuot_witness`.
-* `\label{am1}` (`Z-Noetherian_Ring.tex`, lines 225–227):
+* Lemma 2.14 (`Z-Noetherian_Ring.tex`, lines 225–227):
   `Polynomial.exists_ne_zero_C_mul_eq_zero_of_mem_zeroDivisors`.
-* `\label{z4}` (`Z-Noetherian_Ring.tex`, lines 229–262):
+* Theorem 2.15 (`Z-Noetherian_Ring.tex`, lines 229–262):
   `Ideal.coe_leadingCoeff_subset_zeroDivisors_of_subset_zeroDivisors`,
   `Ideal.coe_leadingCoeffNth_subset_zeroDivisors_of_subset_zeroDivisors`,
   `Polynomial.isZNoetherian`, `Polynomial.instIsZNoetherian`,
   `Polynomial.isZNoetherian_and_not_isNoetherianRing_mvPolynomial_nat`.
-* `\label{z6}` / `\label{thm:PIT-Znoetherian}` and `\label{hagnu}` (`Z-Noetherian_Ring.tex`,
-  lines 267–289): `Localization.AtPrime.isNoetherianRing_of_subset_zeroDivisors`,
+* Theorem 2.16 (`Z-Noetherian_Ring.tex`, lines 267–289):
+  `Localization.AtPrime.isNoetherianRing_of_subset_zeroDivisors`,
   `Ideal.not_isUnit_of_mem_minimalPrimes_span_singleton`,
   `Ideal.height_le_one_of_mem_minimalPrimes_span_singleton_of_subset_zeroDivisors`,
   `Ideal.isNoetherianRing_atPrime_and_height_le_one_of_mem_minimalPrimes`,
@@ -99,7 +99,7 @@ Theorem from Section 2 of Ambar Dubey, Tushar Singh, and Shiv Datt Kumar, *On $Z
 None.
 -/
 
-@[expose] public section
+public section
 
 open Polynomial
 open scoped Pointwise

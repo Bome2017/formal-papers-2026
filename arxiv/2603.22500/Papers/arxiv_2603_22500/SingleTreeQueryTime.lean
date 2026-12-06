@@ -209,7 +209,7 @@ private lemma rightCenter_inj_on_internal {P : Type*} [MetricSpace P] {S : Finse
 /-! ### Level-by-Level Packing Bound on Eligible Internal Subtrees -/
 
 /-- Every ball tree has a nonempty point set. -/
-private lemma ballTree_pts_nonempty {P : Type*} [DecidableEq P] (a : BallTree P) :
+public theorem ballTree_pts_nonempty {P : Type*} [DecidableEq P] (a : BallTree P) :
     a.pts.Nonempty := by
   induction a with
   | leaf p => exact ⟨p, by rw [BallTree.pts_leaf]; exact Finset.mem_singleton_self p⟩
@@ -218,7 +218,7 @@ private lemma ballTree_pts_nonempty {P : Type*} [DecidableEq P] (a : BallTree P)
     exact ⟨x, by rw [BallTree.pts_node]; exact Finset.mem_union_left _ hx⟩
 
 /-- A list of ball trees with pairwise-disjoint point sets is `Nodup`. -/
-private lemma nodup_of_pairwise_disjoint {P : Type*} [DecidableEq P] {L : List (BallTree P)}
+public theorem nodup_of_pairwise_disjoint {P : Type*} [DecidableEq P] {L : List (BallTree P)}
     (hpw : L.Pairwise (fun u v ↦ Disjoint u.pts v.pts)) : L.Nodup :=
   hpw.imp fun {a b} hd hab ↦ by
     subst hab
@@ -226,7 +226,7 @@ private lemma nodup_of_pairwise_disjoint {P : Type*} [DecidableEq P] {L : List (
     exact Finset.disjoint_left.1 hd hx hx
 
 /-- Extract disjointness for any two distinct members of a pairwise-disjoint ball-tree list. -/
-private lemma pairwise_disjoint_of_mem {P : Type*} [DecidableEq P] {L : List (BallTree P)}
+public theorem pairwise_disjoint_of_mem {P : Type*} [DecidableEq P] {L : List (BallTree P)}
     (hpw : L.Pairwise (fun a b ↦ Disjoint a.pts b.pts))
     {a b : BallTree P} (ha : a ∈ L) (hb : b ∈ L) (hab : a ≠ b) :
     Disjoint a.pts b.pts := by
@@ -241,7 +241,7 @@ private lemma pairwise_disjoint_of_mem {P : Type*} [DecidableEq P] {L : List (Ba
 
 /-- Basic positivity and ordering properties for `rMin = inf' r`, `rMax = sup' r`, and
 `A = rMax / rMin` when all query radii `r i` are positive. -/
-private lemma inf'_pos_le_sup' {m : ℕ} [NeZero m] (r : Fin m → ℝ)
+public theorem inf'_pos_le_sup' {m : ℕ} [NeZero m] (r : Fin m → ℝ)
     (hr_pos : ∀ i : Fin m, 0 < r i) :
     let rMin := Finset.univ.inf' Finset.univ_nonempty r
     let rMax := Finset.univ.sup' Finset.univ_nonempty r
@@ -260,7 +260,7 @@ private lemma inf'_pos_le_sup' {m : ℕ} [NeZero m] (r : Fin m → ℝ)
 
 /-- Bound the number of eligible internal subtrees of `T.toBallTree` (`u` internal, passing the
 distance filter, and with `scale * u.rad > ε * r_min`) via level-by-level packing. -/
-private lemma eligible_internal_card_le {P : Type*} [Fintype P] [Nontrivial P]
+public theorem eligible_internal_card_le {P : Type*} [Fintype P] [Nontrivial P]
     {m : ℕ} [NeZero m]
     (d : Fin m → MetricSpace P) (dTree : MetricSpace P)
     (heq_dist : ∀ x y : P, @dist P dTree.toDist x y = @dist P (prodMetric d).toDist x y)
@@ -519,7 +519,7 @@ private lemma fuel_iterations_ge {P : Type*} {m : ℕ}
 
 /-- Packing bound for any pairwise-disjoint list `L` of output subtrees within distance
 `(1 + ε) * rMax` of `q` whose parents all have radius at least `ε * rMin / 2`. -/
-private lemma outNodes_card_le {P : Type*} [Finite P] [Nonempty P] [DecidableEq P]
+public theorem outNodes_card_le {P : Type*} [Finite P] [Nonempty P] [DecidableEq P]
     {m : ℕ} [NeZero m]
     (d : Fin m → MetricSpace P) (dTree : MetricSpace P)
     (heq_dist : ∀ x y : P, @dist P dTree.toDist x y = @dist P (prodMetric d).toDist x y)
@@ -577,7 +577,7 @@ private lemma outNodes_card_le {P : Type*} [Finite P] [Nonempty P] [DecidableEq 
     exact hstd
 
 /-- Subtree `nodeCount` monotonicity: any subtree has `nodeCount ≤` the parent tree. -/
-private lemma nodeCount_le_of_mem_subtrees {P : Type*} {A B : BallTree P}
+public theorem nodeCount_le_of_mem_subtrees {P : Type*} {A B : BallTree P}
     (hAB : A ∈ B.subtrees) : A.nodeCount ≤ B.nodeCount := by
   induction B with
   | leaf _ =>
@@ -1332,6 +1332,68 @@ public theorem productRangeQuery_time_le_maxSpread {P : Type*} [Fintype P] [Nont
       Real.logb 2 (Finset.univ.sup' Finset.univ_nonempty
         (fun i : Fin m ↦ @metricSpread P (d i) _ _)) + 4) hcoef
   linarith
+
+/-- **Theorem 4.2 (`main.tex:547-560`, diameter-doubling form)**:
+Same query time bound parameterized by `δ = ∑ i, diamDoublingDim (d i)`. -/
+public theorem productRangeQuery_time_le_diam {P : Type*} [Fintype P] [Nontrivial P]
+    [DecidableEq P] {m : ℕ} [NeZero m] (d : Fin m → MetricSpace P)
+    {S : Finset P} (T : @NetTree P (prodMetric d) S)
+    (q : P) (r : Fin m → ℝ) (hr_pos : ∀ i : Fin m, 0 < r i)
+    {ε : ℝ} (hε : 0 < ε) :
+    let rMin := Finset.univ.inf' Finset.univ_nonempty r
+    let rMax := Finset.univ.sup' Finset.univ_nonempty r
+    let A := rMax / rMin
+    let δ := ∑ i : Fin m, @diamDoublingDim P (d i)
+    let res := productRangeQuery d (@NetTree.toBallTree P (prodMetric d) S T) q r ε
+    (res.totalWork : ℝ) ≤
+      12 * (288 * (1 + A / ε)) ^ (8 * δ) *
+        (Real.logb 2 (@metricSpread P (prodMetric d) _ _) + 4) + (res.outputPoints.card : ℝ) := by
+  dsimp only
+  have hbase := productRangeQuery_time_le d T q r hr_pos hε
+  obtain ⟨_, _, _, hA_pos⟩ := inf'_pos_le_sup' r hr_pos
+  have hdim_sum : ∑ i : Fin m, @doublingDim P (d i) ≤
+      2 * ∑ i : Fin m, @diamDoublingDim P (d i) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun i _ ↦ @doublingDim_le_two_mul_diamDoublingDim P (d i) _ _
+  have hB : 1 ≤ 288 * (1 + (Finset.univ.sup' Finset.univ_nonempty r /
+      Finset.univ.inf' Finset.univ_nonempty r) / ε) := by nlinarith [div_pos hA_pos hε]
+  have hpow := Real.rpow_le_rpow_of_exponent_le hB (show 4 * ∑ i : Fin m, @doublingDim P (d i) ≤
+    8 * ∑ i : Fin m, @diamDoublingDim P (d i) by linarith)
+  have hlog : 0 ≤ Real.logb 2 (@metricSpread P (prodMetric d) _ _) + 4 := by
+    have hsp :=
+      Real.logb_nonneg (by norm_num : (1 : ℝ) < 2) (@one_le_metricSpread P (prodMetric d) _ _)
+    linarith
+  nlinarith
+
+/-- **Theorem 4.2 (diameter-doubling form, `Δ = max_i Δ_i`)**:
+Same query time bound with `δ = ∑ i, diamDoublingDim (d i)` and `Δ = max_i Δ_i`. -/
+public theorem productRangeQuery_time_le_maxSpread_diam {P : Type*} [Fintype P] [Nontrivial P]
+    [DecidableEq P] {m : ℕ} [NeZero m] (d : Fin m → MetricSpace P)
+    {S : Finset P} (T : @NetTree P (prodMetric d) S)
+    (q : P) (r : Fin m → ℝ) (hr_pos : ∀ i : Fin m, 0 < r i)
+    {ε : ℝ} (hε : 0 < ε) :
+    let rMin := Finset.univ.inf' Finset.univ_nonempty r
+    let rMax := Finset.univ.sup' Finset.univ_nonempty r
+    let A := rMax / rMin
+    let δ := ∑ i : Fin m, @diamDoublingDim P (d i)
+    let Δ := Finset.univ.sup' Finset.univ_nonempty (fun i : Fin m ↦ @metricSpread P (d i) _ _)
+    let res := productRangeQuery d (@NetTree.toBallTree P (prodMetric d) S T) q r ε
+    (res.totalWork : ℝ) ≤
+      12 * (288 * (1 + A / ε)) ^ (8 * δ) * (Real.logb 2 Δ + 4) + (res.outputPoints.card : ℝ) := by
+  dsimp only
+  have hbase := productRangeQuery_time_le_diam d T q r hr_pos hε
+  have hsp := metricSpread_prodMetric_le_sup d
+  have hpos : 0 < @metricSpread P (prodMetric d) _ _ :=
+    lt_of_lt_of_le zero_lt_one (@one_le_metricSpread P (prodMetric d) _ _)
+  have hlog := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) hpos hsp
+  obtain ⟨_, _, _, hA_pos⟩ := inf'_pos_le_sup' r hr_pos
+  have hcoef : 0 ≤ 12 * (288 * (1 + (Finset.univ.sup' Finset.univ_nonempty r /
+      Finset.univ.inf' Finset.univ_nonempty r) / ε)) ^
+      (8 * ∑ i : Fin m, @diamDoublingDim P (d i)) := by positivity
+  nlinarith [mul_le_mul_of_nonneg_left (by linarith :
+    Real.logb 2 (@metricSpread P (prodMetric d) _ _) + 4 ≤
+      Real.logb 2 (Finset.univ.sup' Finset.univ_nonempty
+        (fun i : Fin m ↦ @metricSpread P (d i) _ _)) + 4) hcoef]
 
 /-! ### Single-Metric (`m = 1`) Specialization for Section 3 (`main.tex:366-367`) -/
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Exponential Clustering of the Truncated Wavefunction (`prop:exponential clustering truncated`)
 
-Formalization of Proposition 4.6 (`FQHS_as_MPS_Arxiv.tex`, lines 1983--2020):
+Formalization of Proposition 4.6 (`FQHS_as_MPS_CMP.tex`, lines 1983--2020):
 - `abs_truncated_cov_cylWavefnAB_le`, `abs_truncated_cov_cylWavefnAB_le_of_odd`: sharp
   `(q, γ)`-independent unnormalized covariance bound for `Ψ_{b,N}^{(AB)}` (`L1999`), plus its
   fermionic (`Odd q`) refinement with word-independent prefactor `2`.
@@ -998,7 +998,7 @@ private lemma abs_truncated_cov_of_word_bounds {q N : ℕ} (hq : 1 ≤ q) {γ : 
               Real.exp (-cylDecayRate q γ * (d : ℝ) / 3) *
               ‖cylWavefn q γ b‖ ^ 4 := by dsimp [termBound]; ring
 
-/-- Proposition 4.6 (`prop:exponential clustering truncated`, `FQHS_as_MPS_Arxiv.tex`,
+/-- Proposition 4.6 (`prop:exponential clustering truncated`, `FQHS_as_MPS_CMP.tex`,
 lines 1983--2020), sharp `(q, γ)`-independent covariance bound for all `1 ≤ q`: when
 `3 * q + 9 ≤ obsDist A B`,
 `‖⟪Ψ^{(AB)}, (A B) Ψ^{(AB)}⟫ * ‖Ψ^{(AB)}‖² - ⟪Ψ^{(AB)}, A Ψ^{(AB)}⟫ * ⟪Ψ^{(AB)}, B Ψ^{(AB)}⟫‖ ≤
@@ -1057,7 +1057,7 @@ theorem abs_truncated_cov_cylWavefnAB_le_of_odd {q N : ℕ} (hq : 1 ≤ q) (hodd
         rw [LinearIsometry.norm_map]
         exact norm_sum_segWavefn_le hq γ b₀ F)
 
-/-- Proposition 4.6 (`prop:exponential clustering truncated`, `FQHS_as_MPS_Arxiv.tex`,
+/-- Proposition 4.6 (`prop:exponential clustering truncated`, `FQHS_as_MPS_CMP.tex`,
 lines 1983--2020), truncated-norm covariance form (`L1999`) with constant `C` depending ONLY on the
 multiset support cardinalities `A.wordLen` and `B.wordLen` (`d_{AB} ≥ d_q(γ)`). -/
 theorem prop_exponential_clustering_truncated {q : ℕ} (hq : 1 ≤ q) {γ : ℝ} [Fact (0 < γ)]

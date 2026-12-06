@@ -25,55 +25,64 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Statement Discrepancies and Counterexamples (`arXiv:2603.25913`)
+# Statement Discrepancies and Counterexamples (`arXiv:2603.25913v1`)
 
 This module collects compiling counterexamples on canonical integer and rational objects
 witnessing the statement discrepancies and boundary conditions identified in Marta Na Chen and
-Wenchang Chu, *Summation Formulae for Binomial Moments* (`arXiv:2603.25913`), together with the
+Wenchang Chu, *Summation Formulae for Binomial Moments* (`arXiv:2603.25913v1`), together with the
 repaired identities for intermediate derivation steps.
 
 All results are proved under standard Lean axioms. Note that the Section 4 counterexamples
 `lambdaSum_zero_left_ne_zero`, `C_two_mul_counterexample_m_zero`, and
 `C_one_add_two_mul_counterexample_sigma_nat` reside in
-`Papers.«arxiv-2603.25913».AlternatingHalfInt`.
+`Papers.arxiv_2603_25913.AlternatingHalfInt`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.25913».descPochhammer_zero_convention_counterexample`: shows that setting
+* `Papers.arxiv_2603_25913.descPochhammer_zero_convention_counterexample`: shows that setting
   $\langle x \rangle_0 = 0$ contradicts the $m = 0$ case of the connection relation.
-* `Papers.«arxiv-2603.25913».A_zero_mid_expr_eq`,
-  `Papers.«arxiv-2603.25913».A_zero_mid_expr_ne`,
-  `Papers.«arxiv-2603.25913».A_zero_mid_expr_repaired`: exact evaluation and parenthesization
+* `Papers.arxiv_2603_25913.A_zero_mid_expr_eq`,
+  `Papers.arxiv_2603_25913.A_zero_mid_expr_ne`,
+  `Papers.arxiv_2603_25913.A_zero_mid_expr_repaired`: exact evaluation and parenthesization
   repair of the warm-up expression for $A_0(n)$.
-* `Papers.«arxiv-2603.25913».A_two_mul_counterexample_m_zero`: witnesses that the even-moment
+* `Papers.arxiv_2603_25913.A_two_mul_counterexample_m_zero`: witnesses that the even-moment
   formula for $A_{2m}(n)$ fails at $m = 0$ for every $n \in \mathbb{N}$.
-* `Papers.«arxiv-2603.25913».B_zero_counterexample_n_zero`: witnesses $B_0(0) = 0 \ne \tfrac{1}{2}$.
-* `Papers.«arxiv-2603.25913».B_one_step_plus_counterexample`: witnesses that the printed plus sign
+* `Papers.arxiv_2603_25913.B_zero_counterexample_n_zero`: witnesses $B_0(0) = 0 \ne \tfrac{1}{2}$.
+* `Papers.arxiv_2603_25913.B_one_choose_counterexample_n_zero`: witnesses that the truncated
+  natural-number expression $\binom{2 \cdot 0 - 2}{0 - 1} = 1 \ne 0 = B_1(0)$.
+* `Papers.arxiv_2603_25913.B_one_step_plus_counterexample`: witnesses that the printed plus sign
   in the intermediate $B_1(n)$ reduction evaluates to $12 \ne 6 = B_1(3)$ at $n = 3$.
-* `Papers.«arxiv-2603.25913».B_two_mul_counterexample_m_zero`,
-  `Papers.«arxiv-2603.25913».B_two_mul_cor_counterexample_m_zero`: witness that the even-moment
+* `Papers.arxiv_2603_25913.B_two_mul_counterexample_m_zero`,
+  `Papers.arxiv_2603_25913.B_two_mul_cor_counterexample_m_zero`: witness that the even-moment
   formula and vanishing corollary for $B_{2m}(n)$ fail at $m = 0$.
-* `Papers.«arxiv-2603.25913».C_two_recurrence_counterexample`,
-  `Papers.«arxiv-2603.25913».C_two_expanded_counterexample`,
-  `Papers.«arxiv-2603.25913».C_two_recurrence_repaired`: witness the omitted $k = n$ boundary term
+* `Papers.arxiv_2603_25913.C_one_counterexample_n_one`: witnesses that $C_1(1) = 1$ disagrees
+  with the zero-denominator right-hand side at $n = 1$.
+* `Papers.arxiv_2603_25913.C_two_recurrence_counterexample`,
+  `Papers.arxiv_2603_25913.C_two_expanded_counterexample`,
+  `Papers.arxiv_2603_25913.C_two_recurrence_repaired`: witness the omitted $k = n$ boundary term
   and sign mismatch in the intermediate reduction of $C_2(n)$ and prove the repaired recurrence.
-* `Papers.«arxiv-2603.25913».C_two_mul_alt_counterexample_m_zero`: witnesses that the second form
+* `Papers.arxiv_2603_25913.C_two_mul_alt_counterexample_m_zero`: witnesses that the second form
   of the even-moment formula for $C_{2m}(n)$ also fails at $m = 0, n = 1$.
 
 ## Source correspondence
 
-* Section 1, line 494: `descPochhammer_zero_convention_counterexample`.
-* Section 2, line 536: `A_zero_mid_expr_eq`, `A_zero_mid_expr_ne`, `A_zero_mid_expr_repaired`.
-* Section 2.1, lines 567 and 574–575 (`\label{thm=Ag}`): `A_two_mul_counterexample_m_zero`.
-* Section 3, lines 640 and 644: `B_zero_counterexample_n_zero`, `B_one_step_plus_counterexample`.
-* Section 3.1, lines 656, 666–669 (`\label{thm=Bg}`), and 673–675:
-  `B_two_mul_counterexample_m_zero`, `B_two_mul_cor_counterexample_m_zero`.
-* Section 4, lines 749–753: `C_two_recurrence_counterexample`, `C_two_expanded_counterexample`,
-  `C_two_recurrence_repaired`.
-* Section 4.1, lines 825–826 (`\label{thm=Cg}`): `C_two_mul_alt_counterexample_m_zero`.
+* Section 1 (`Binomial_2n,n-k_=TG.tex`, line 494): `descPochhammer_zero_convention_counterexample`.
+* Section 2 (`Binomial_2n,n-k_=TG.tex`, line 536): `A_zero_mid_expr_eq`, `A_zero_mid_expr_ne`,
+  `A_zero_mid_expr_repaired`.
+* Section 2.1, Theorem 2 (`Binomial_2n,n-k_=TG.tex`, lines 567, 574–575):
+  `A_two_mul_counterexample_m_zero`.
+* Section 3 (`Binomial_2n,n-k_=TG.tex`, lines 640, 644, 646): `B_zero_counterexample_n_zero`,
+  `B_one_choose_counterexample_n_zero`, `B_one_step_plus_counterexample`.
+* Section 3.1, Theorem 6 (`Binomial_2n,n-k_=TG.tex`, lines 656, 666–669) and Corollary 7
+  (`Binomial_2n,n-k_=TG.tex`, lines 673–675): `B_two_mul_counterexample_m_zero`,
+  `B_two_mul_cor_counterexample_m_zero`.
+* Section 4 (`Binomial_2n,n-k_=TG.tex`, lines 745, 749–753): `C_one_counterexample_n_one`,
+  `C_two_recurrence_counterexample`, `C_two_expanded_counterexample`, `C_two_recurrence_repaired`.
+* Section 4.1, Theorem 10 (`Binomial_2n,n-k_=TG.tex`, lines 825–826):
+  `C_two_mul_alt_counterexample_m_zero`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_25913
 
@@ -168,6 +177,13 @@ theorem B_zero_counterexample_n_zero :
     (B 0 0 : ℚ) ≠ ((2 * 0).choose 0 : ℚ) / 2 := by
   simp
 
+/-- Counterexample at $n = 0$ showing why `B_one_eq_choose` requires $0 < n$ under truncated
+natural-number subtraction: $(2 \cdot 0 - 2)$ and $(0 - 1)$ truncate to $0$, giving
+$\binom{0}{0} = 1 \ne 0 = B_1(0)$. -/
+theorem B_one_choose_counterexample_n_zero :
+    B 1 0 ≠ ((2 * 0 - 2).choose (0 - 1) : ℤ) := by
+  simp
+
 /-- Counterexample at $n = 3$ showing that the intermediate expression for $B_1(n)$ with a plus
 sign before $\binom{2n - 2}{n - k - 2}$ evaluates to $12 \ne 6 = B_1(3)$. -/
 theorem B_one_step_plus_counterexample :
@@ -175,6 +191,7 @@ theorem B_one_step_plus_counterexample :
       3 * ∑ k ∈ Finset.Icc 1 3, (-1 : ℤ) ^ (k - 1) *
         (((2 * 3 - 2).choose (3 - k) : ℤ) +
           (if k + 2 ≤ 3 then ((2 * 3 - 2).choose (3 - (k + 2)) : ℤ) else 0)) := by
+  rw [B_def]
   decide
 
 /-- Counterexample for every $n \in \mathbb{N}$ showing that the even-moment formula for
@@ -211,7 +228,15 @@ theorem B_two_mul_cor_counterexample_m_zero {n : ℕ} (hn : 0 < n) :
     exact_mod_cast Nat.choose_pos (by omega : n ≤ 2 * n)
   omega
 
-/-! ### Section 4: `C_2(n)` intermediate reduction and `C_{2m}(n)` at `m = 0` -/
+/-! ### Section 4: `C_1(1)`, `C_2(n)` intermediate reduction, and `C_{2m}(n)` at `m = 0` -/
+
+/-- Counterexample at $n = 1$ showing why `C_one_eq` requires $n \ne 1$ ($1 < n$ as in
+Corollary 13): $C_1(1) = 1$, whereas the denominator $8n - 8$ vanishes at $n = 1$ and the
+totalized right-hand side evaluates to $0$. -/
+theorem C_one_counterexample_n_one :
+    C 1 1 ≠ (2 * (1 : ℚ) - 1) / (8 * (1 : ℚ) - 8) * halfBinom (2 * 1) 1 +
+      (-1 : ℚ) ^ 1 * (2 * (1 : ℚ) + 1) / (8 * (1 : ℚ) - 8) := by
+  norm_num
 
 /-- Counterexample at $n = 2$ showing that omitting the $k = n$ boundary term in the intermediate
 $C_2(n)$ recurrence yields $\frac{19}{4} \ne 3 = C_2(2)$. -/

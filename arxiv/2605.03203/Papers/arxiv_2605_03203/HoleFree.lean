@@ -18,7 +18,7 @@ This module formalizes topological absence of internal holes (`IsHoleFree`) via 
 walks escaping the bounding rectangle, proves that every row-convex, column-convex, or convex
 polyomino is hole-free, and establishes the equivalence (`isConvexPolyomino_iff_monotone_walk`)
 between convex polyominoes and nonempty lattice configurations connected by $\ell_1$-geodesic
-(monotone) walks from Section 2 of Vincenzo M. Scarrica, *A Partition-Based Generating Function for
+(monotone) walks from Section 3 of Vincenzo M. Scarrica, *A Partition-Based Generating Function for
 Row-Convex Polyominoes* (`arXiv:2605.03203v1`, `main.tex`), under
 standard Lean axioms.
 
@@ -36,14 +36,14 @@ standard Lean axioms.
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2 (lines 159–173, convex polyominoes via monotone paths and polyominoes without holes):
+  - Section 3 (lines 159–173, convex polyominoes via monotone paths and polyominoes without holes):
     `IsHoleFree`, `IsRowConvexPolyomino.isHoleFree`, `HasMonotoneWalk`,
     `isConvexPolyomino_iff_monotone_walk`.
 
 ## Formalization Notes
 
 None in the definitions and theorems of this module; prose remarks and figure examples from
-Section 2 are analyzed in `Papers/arxiv_2605_03203/Examples.lean` and
+Section 3 are analyzed in `Papers/arxiv_2605_03203/Examples.lean` and
 `README.md#formalization-notes`.
 -/
 
@@ -64,6 +64,7 @@ private lemma mem_map_gridIso (e : gridGraphZ2 ≃g gridGraphZ2) (P : Finset (�
 /-- A finite lattice configuration $P \subseteq \mathbb{Z} \times \mathbb{Z}$ is *hole-free* (has no
 internal holes) if every complement cell $c \notin P$ admits a walk in `gridGraphZ2` strictly
 avoiding $P$ to a cell $d$ strictly outside the axis-aligned bounding rectangle of $P$. -/
+@[nolint defsWithUnderscore]
 def IsHoleFree (P : Finset (ℤ × ℤ)) : Prop :=
   ∀ c : ℤ × ℤ, c ∉ P →
     ∃ (d : ℤ × ℤ) (w : gridGraphZ2.Walk c d),
@@ -248,6 +249,7 @@ section MonotoneWalk
 /-- A finite lattice configuration $P \subseteq \mathbb{Z} \times \mathbb{Z}$ satisfies
 `HasMonotoneWalk P` if every pair of cells $u, v \in P$ is joined in `polyominoGraph P` by a
 monotone ($\ell_1$-geodesic) walk of length $|u_1 - v_1| + |u_2 - v_2|$. -/
+@[nolint defsWithUnderscore]
 def HasMonotoneWalk (P : Finset (ℤ × ℤ)) : Prop :=
   ∀ u v : P, ∃ w : (polyominoGraph P).Walk u v,
     w.length = (u.1.1 - v.1.1).natAbs + (u.1.2 - v.1.2).natAbs

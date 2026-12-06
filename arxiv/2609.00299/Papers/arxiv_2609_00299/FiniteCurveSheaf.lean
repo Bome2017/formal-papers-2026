@@ -41,8 +41,8 @@ $\mathbf{F}_{1^2}[T^{\mathbb{Z}[1/p]_{\ge 0}}]$, together with odd Frobenius rig
 - `finCurveObj`, `finCurveMap`, `finCurvePresheaf`, `isSheaf_finCurvePresheaf`, `finCurveSheaf`,
   `finCurveToF12`, `finCurveEvalPrime`: structure sheaf $\mathcal{O}_{\mathrm{fin}}$ on
   `TopCat.of (PrimeSpectrum ℤ)`, generic specialization, and prime evaluation morphisms.
-- `finCurveGenericStalkCocone`, `isColimit_finCurveGenericStalkCocone`,
-  `finCurveGenericStalkIsoF12`, `finCurvePrimeStalkCocone`, `isColimit_finCurvePrimeStalkCocone`,
+- `finCurveGenericStalkCocone`, `isColimitFinCurveGenericStalkCocone`,
+  `finCurveGenericStalkIsoF12`, `finCurvePrimeStalkCocone`, `isColimitFinCurvePrimeStalkCocone`,
   `finCurvePrimeStalkIso`: filtered-colimit stalk isomorphisms at $\eta_{\mathrm{fin}}$
   ($\cong \mathbf{F}_{1^2}$) and at $(p)$ ($\cong \mathbf{F}_{1^2}[T^{\mathbb{Z}[1/p]_{\ge 0}}]$).
 - `finCurveFrobenius`, `finCurveFrobeniusHom`, `spmRatNonnegFixedIsoF12`,
@@ -52,11 +52,12 @@ $\mathbf{F}_{1^2}[T^{\mathbb{Z}[1/p]_{\ge 0}}]$, together with odd Frobenius rig
 ## Source correspondence
 
 Citing `CC.tex` (`arXiv:2609.00299`, Sections 1 & 7):
-- `CC.tex:160-216`, `CC.tex:1058`, , :
+- `CC.tex:160-216`, `CC.tex:1058`, Definition 7.1 (`CC.tex:1064-1078`):
   `FinPrimeMonoid`, `finPrimeStalkAlg`, `finPrimeStalkAug`, `FinCurveSection`,
   `finCurveOpenAlg`, `finCurveSheaf`, `finCurveToF12`, `finCurveEvalPrime`,
   `finCurveGenericStalkIsoF12`, `finCurvePrimeStalkIso`.
-- , : `finCurveFrobenius`,
+- Definition 7.2 (`CC.tex:1102-1111`), Proposition 7.3 (`CC.tex:1121-1145`):
+  `finCurveFrobenius`,
   `finCurveFrobeniusHom`, `spmRatNonnegFixedIsoF12`, `finPrimeStalkFrobFixedIsoF12`,
   `finCurveOpenFrobFixedIsoF12`, `finCurveTopFrobFixedIsoF12`.
 
@@ -929,7 +930,7 @@ private lemma finCurve_eq_on_shrink {x₀ : PrimeSpectrum ℤ}
 
 /-- `finCurveGenericStalkCocone` is a colimit cocone, showing the generic stalk of
 `finCurveSheaf` at `botPoint` is canonically `f12Base` (`CC.tex:1058`). -/
-def isColimit_finCurveGenericStalkCocone : Limits.IsColimit finCurveGenericStalkCocone.{u} := by
+def isColimitFinCurveGenericStalkCocone : Limits.IsColimit finCurveGenericStalkCocone.{u} := by
   have : IsFiltered (OpenNhds (X := TopCat.of (PrimeSpectrum ℤ)) botPoint)ᵒᵖ :=
     isFiltered_op_openNhds (X := TopCat.of (PrimeSpectrum ℤ)) botPoint
   refine isColimit_of_forall_type_small _ finCurveGenericStalkCocone.{u} fun k ↦ ?_
@@ -950,14 +951,14 @@ def isColimit_finCurveGenericStalkCocone : Limits.IsColimit finCurveGenericStalk
 scoped instance instHasColimitFinCurveGenericStalk :
     Limits.HasColimit ((OpenNhds.inclusion (X := TopCat.of (PrimeSpectrum ℤ)) botPoint).op ⋙
       finCurveSheaf.{u}.obj) :=
-  ⟨⟨finCurveGenericStalkCocone.{u}, isColimit_finCurveGenericStalkCocone.{u}⟩⟩
+  ⟨⟨finCurveGenericStalkCocone.{u}, isColimitFinCurveGenericStalkCocone.{u}⟩⟩
 
 /-- Canonical isomorphism identifying the filtered-colimit stalk of `finCurveSheaf` at
 `botPoint` ($\eta_{\mathrm{fin}}$) with `f12Base` ($\mathbf{F}_{1^2}$, `CC.tex:1058`). -/
 def finCurveGenericStalkIsoF12 :
     Limits.colimit ((OpenNhds.inclusion (X := TopCat.of (PrimeSpectrum ℤ)) botPoint).op ⋙
       finCurveSheaf.{u}.obj) ≅ f12Base.{u} :=
-  (Limits.colimit.isColimit _).coconePointUniqueUpToIso isColimit_finCurveGenericStalkCocone.{u}
+  (Limits.colimit.isColimit _).coconePointUniqueUpToIso isColimitFinCurveGenericStalkCocone.{u}
 
 @[simp, grind =] theorem finCurveGenericStalkIsoF12_ι_hom
     (U : Opens (TopCat.of (PrimeSpectrum ℤ))) (hU : botPoint ∈ U) :
@@ -965,7 +966,7 @@ def finCurveGenericStalkIsoF12 :
         finCurveSheaf.{u}.obj) (Opposite.op ⟨U, hU⟩) ≫ finCurveGenericStalkIsoF12.{u}.hom =
       finCurveToF12.{u} U ⟨botPoint, hU⟩ :=
   (Limits.colimit.isColimit _).comp_coconePointUniqueUpToIso_hom
-    isColimit_finCurveGenericStalkCocone.{u} (Opposite.op ⟨U, hU⟩)
+    isColimitFinCurveGenericStalkCocone.{u} (Opposite.op ⟨U, hU⟩)
 
 /-- Prime stalk cocone over `(OpenNhds (primePoint p hp)).op ⋙ finCurveSheaf.obj` with apex
 `finPrimeStalkAlg p`. -/
@@ -991,7 +992,7 @@ def finCurveGenericStalkIsoF12 :
 
 /-- `finCurvePrimeStalkCocone p hp` is a colimit cocone, showing the stalk of `finCurveSheaf` at
 $(p)$ is canonically $\mathbf{F}_{1^2}[T^{\mathbb{Z}[1/p]_{\ge 0}}]$ (`CC.tex:160-216`). -/
-def isColimit_finCurvePrimeStalkCocone (p : ℕ) (hp : p.Prime) :
+def isColimitFinCurvePrimeStalkCocone (p : ℕ) (hp : p.Prime) :
     Limits.IsColimit (finCurvePrimeStalkCocone.{u} p hp) := by
   have : IsFiltered (OpenNhds (X := TopCat.of (PrimeSpectrum ℤ)) (primePoint p hp))ᵒᵖ :=
     isFiltered_op_openNhds (X := TopCat.of (PrimeSpectrum ℤ)) (primePoint p hp)
@@ -1033,7 +1034,7 @@ scoped instance instHasColimitFinCurvePrimeStalk (p : ℕ) (hp : p.Prime) :
     Limits.HasColimit
       ((OpenNhds.inclusion (X := TopCat.of (PrimeSpectrum ℤ)) (primePoint p hp)).op ⋙
         finCurveSheaf.{u}.obj) :=
-  ⟨⟨finCurvePrimeStalkCocone.{u} p hp, isColimit_finCurvePrimeStalkCocone.{u} p hp⟩⟩
+  ⟨⟨finCurvePrimeStalkCocone.{u} p hp, isColimitFinCurvePrimeStalkCocone.{u} p hp⟩⟩
 
 /-- Canonical isomorphism identifying the filtered-colimit stalk of `finCurveSheaf` at
 `primePoint p hp` with `finPrimeStalkAlg p`
@@ -1042,7 +1043,7 @@ def finCurvePrimeStalkIso (p : ℕ) (hp : p.Prime) :
     Limits.colimit ((OpenNhds.inclusion (X := TopCat.of (PrimeSpectrum ℤ)) (primePoint p hp)).op ⋙
       finCurveSheaf.{u}.obj) ≅ finPrimeStalkAlg.{u} p :=
   (Limits.colimit.isColimit _).coconePointUniqueUpToIso
-    (isColimit_finCurvePrimeStalkCocone.{u} p hp)
+    (isColimitFinCurvePrimeStalkCocone.{u} p hp)
 
 @[simp, grind =] theorem finCurvePrimeStalkIso_ι_hom (p : ℕ) (hp : p.Prime)
     (U : Opens (TopCat.of (PrimeSpectrum ℤ))) (hU : primePoint p hp ∈ U) :
@@ -1051,7 +1052,7 @@ def finCurvePrimeStalkIso (p : ℕ) (hp : p.Prime) :
           finCurveSheaf.{u}.obj) (Opposite.op ⟨U, hU⟩) ≫ (finCurvePrimeStalkIso.{u} p hp).hom =
       finCurveEvalPrime.{u} U p hp hU :=
   (Limits.colimit.isColimit _).comp_coconePointUniqueUpToIso_hom
-    (isColimit_finCurvePrimeStalkCocone.{u} p hp) (Opposite.op ⟨U, hU⟩)
+    (isColimitFinCurvePrimeStalkCocone.{u} p hp) (Opposite.op ⟨U, hU⟩)
 
 /-! ### 5. Odd Frobenius sheaf endomorphisms and fixed-point rigidity -/
 

@@ -9,16 +9,15 @@ counterexample/repair theorems are proved unconditionally under standard Lean ax
 
 - **Title**: *Simpler and Improved Replacement Path Coverings*
 - **Author(s)**: Davide Bilò, Shiri Chechik, Keerti Choudhary, Sarel Cohen, Martin Schirneck
-- **Copyright**: \Copyright{Davide Bilò, Shiri Chechik, Keerti Choudhary, Sarel Cohen, and Martin Schirneck}
-- **Source**: https://arxiv.org/abs/2604.27966 (`arXiv:2604.27966`); arXiv:2604.27966
+- **Copyright**: Copyright © 2026 Davide Bilò, Shiri Chechik, Keerti Choudhary, Sarel Cohen, and Martin Schirneck
+- **Source**: https://arxiv.org/abs/2604.27966 (`arXiv:2604.27966`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Module Structure
 
-Every declaration lives inside `namespace Papers.arxiv_2604_27966` and is re-exported from
-`Papers/arxiv_2604_27966.lean`:
+Every declaration lives inside `namespace Papers.arxiv_2604_27966` across the following modules:
 
 | Module | Contents |
 | :--- | :--- |
@@ -46,7 +45,7 @@ Item numbers below follow the compiled `lipics-v2021` shared theorem counter in 
 | Theorem 5 (`thm:rand-trees`, `main.tex:373-388`) | `theorem_rand_trees_small_f`, `theorem_rand_trees_small_f_vertex`, `theorem_rand_trees_large_f`, `theorem_rand_trees_large_f_vertex` |
 | Lemma 6 (`lem:tree-property`, `main.tex:693-698`) | `lemma_tree_property_prob`, `lemma_tree_property_indep` |
 | Algorithm 1 (`alg:tree-exact`, `main.tex:702-729`) | `DetSamplingTree.queryTree`, `DetSamplingTree.queryForest`, `DetSamplingTree.queryForestCapped` |
-| Definitions 7, 9, 10 & Observation 8 (`main.tex:745-839`) | `sepThreshold`, `IsActive`, `IsPassive`, `IsWellSeparated`, `IsPoorlySeparated`, `observation_root_well_separated`, `IsHandledByTree` |
+| Definitions 7, 9, 10 & Observation 8 (`main.tex:745-837`) | `sepThreshold`, `IsActive`, `IsPassive`, `IsWellSeparated`, `IsPoorlySeparated`, `observation_root_well_separated`, `IsHandledByTree` |
 | Algorithm 2 & Procedure 1 (`main.tex:843-873`) | `derandomizeChild`, `derandomizeChildrenAux`, `derandomizeSubtree`, `derandomizeForestAux` |
 | Lemma 11 (`lem:parent-to-child-well-separated-pair`, `main.tex:925-970`) | `counterexample_lemma5_literal`, `lemma_parent_to_child_well_separated_repaired` |
 | Lemma 12 (`lem:derand-consecutive-layers`, `main.tex:974-1037`) | `lemma_derand_consecutive_layers` |

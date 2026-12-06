@@ -18,16 +18,17 @@ import Mathlib.Algebra.Polynomial.Degree.Lemmas
 /-!
 # Explicit Radial Central Force Laws for Lamé Curves
 
-Formalization of Section 6, Remark 2 (`\eqref{half-angle-simplification}`) of Fiedorowicz and
+Formalization of Section 6, Remark 11 (eq. (32)) of Fiedorowicz and
 Ramalingam (`arXiv:2601.17358v5`): the half-angle expansion of `u^(2n) = cos^(2n) θ + sin^(2n) θ`,
 its polynomial representation in `w^2 = sin^2 θ cos^2 θ`, and the explicit radial central force
-formulas `F(r)` for `n = 2, 3, 4, 5` (with the repaired `n = 5` formula and counterexamples to
-the published `n = 5` formula).
+formulas `F(r)` for `n = 2, 3, 4, 5` (in both unrescaled `C = (2n - 1) m h^2` and
+constant-absorbed forms, with the repaired `n = 5` formula and counterexamples to the published
+`n = 5` formula).
 
 ## Main declarations
 
-- `Papers.arxiv_2601_17358.lame_half_angle_expansion`: equation
-  `\eqref{half-angle-simplification}` expressing `u^(2n)` in terms of `cos(2 θ)`.
+- `Papers.arxiv_2601_17358.lame_half_angle_expansion`: eq. (32) expressing `u^(2n)` in terms of
+  `cos(2 θ)`.
 - `Papers.arxiv_2601_17358.lame_inv_rpow_eq_poly_w_sq`: polynomial representation
   `u^(2n) = P(w^2)` with `deg P ≤ n / 2` for every integer `n ≥ 1`.
 - `Papers.arxiv_2601_17358.cos_four_mul_eq_one_sub_eight_w_sq`: trigonometric identity
@@ -37,7 +38,12 @@ the published `n = 5` formula).
 - `Papers.arxiv_2601_17358.central_force_n2`, `Papers.arxiv_2601_17358.central_force_n3`,
   `Papers.arxiv_2601_17358.central_force_n4`,
   `Papers.arxiv_2601_17358.central_force_n5_repaired`: explicit radial central force laws
-  `F(r)` for `n = 2, 3, 4, 5`.
+  `F(r)` for `n = 2, 3, 4, 5` with `C = (2n - 1) m h^2`.
+- `Papers.arxiv_2601_17358.central_force_n2_literal`,
+  `Papers.arxiv_2601_17358.central_force_n3_literal`,
+  `Papers.arxiv_2601_17358.central_force_n4_literal`,
+  `Papers.arxiv_2601_17358.central_force_n5_repaired_literal`: constant-absorbed radial central
+  force laws matching the literal constant convention of Remark 11.
 - `Papers.arxiv_2601_17358.erratum_n5_force_counterexample`: counterexample refuting the
   published `n = 5` formula `F(r) = C r^2 (√(5 r^10 + 2) - 5 r^5)^3` for every constant `C`.
 - `Papers.arxiv_2601_17358.n5_kepler_orbit_force_counterexample`: dynamical Keplerian-orbit
@@ -45,18 +51,20 @@ the published `n = 5` formula).
 
 ## Source correspondence
 
-- Section 6, Remark 2 (`\eqref{half-angle-simplification}`):
+- Section 6, Remark 11 (eq. (32)):
   `lame_half_angle_expansion`, `lame_inv_rpow_eq_poly_w_sq`,
   `cos_four_mul_eq_one_sub_eight_w_sq`, `lame_inv_rpow_eq_poly_cos_four`, `central_force_n2`,
-  `central_force_n3`, `central_force_n4`, `central_force_n5_repaired`.
+  `central_force_n2_literal`, `central_force_n3`, `central_force_n3_literal`,
+  `central_force_n4`, `central_force_n4_literal`, `central_force_n5_repaired`,
+  `central_force_n5_repaired_literal`.
 
 ## Formalization Notes
 
-- Section 6, Remark 2 (`generalized_lemnisquircle_v6.tex`, line 587, `arXiv:2601.17358v5`): for
+- Section 6, Remark 11 (`generalized_lemnisquircle_v6.tex`, line 587, `arXiv:2601.17358v5`): for
   `n = 5`, the source prints `F(r) = C r^2 (√(5 r^10 + 2) - 5 r^5)^3`; solving the quadratic
   `u^10 = 1 - 5 w^2 + 5 w^4` gives `F(r) = -(C / 10000) r^(-3) (√(5 r^10 + 20) - 5 r^5)^4`.
-  Formalized in `central_force_n5_repaired` and refuted in `erratum_n5_force_counterexample` and
-  `n5_kepler_orbit_force_counterexample`.
+  Formalized in `central_force_n5_repaired` (and `central_force_n5_repaired_literal`) and
+  refuted in `erratum_n5_force_counterexample` and `n5_kepler_orbit_force_counterexample`.
 -/
 
 public section
@@ -148,7 +156,7 @@ private lemma lame_special_force_setup {n : ℕ} (hn : 1 < n) (m h θ : ℝ) :
   · rw [central_force_formula (m := m) (h := h) hn_gt1 θ, ← h4n_eq, Real.rpow_natCast,
       ← h2n2_eq, Real.rpow_natCast, pow_mul, sq_abs]
 
-/-- Section 6, Remark 2 (`\eqref{half-angle-simplification}`): half-angle expansion of
+/-- Section 6, Remark 11 (eq. (32)): half-angle expansion of
 `u^(2n) = cos^(2n) θ + sin^(2n) θ` for integer `n ≥ 1`. -/
 theorem lame_half_angle_expansion {n : ℕ} (hn : 1 ≤ n) (θ : ℝ) :
     lameInvRadius n θ ^ (2 * n) =
@@ -158,7 +166,7 @@ theorem lame_half_angle_expansion {n : ℕ} (hn : 1 ≤ n) (θ : ℝ) :
     rw [Real.sin_sq, Real.cos_sq]; ring
   rw [lameInvRadius_nat_pow_eq n hn θ, pow_mul, pow_mul, hcos, hsin]
 
-/-- Section 6, Remark 2: for every integer `n ≥ 1`, `u^(2n)` is a polynomial of degree at most
+/-- Section 6, Remark 11: for every integer `n ≥ 1`, `u^(2n)` is a polynomial of degree at most
 `n / 2` in `w^2 = sin^2 θ cos^2 θ`. -/
 theorem lame_inv_rpow_eq_poly_w_sq {n : ℕ} (hn : 1 ≤ n) :
     ∃ P : Polynomial ℝ, P.natDegree ≤ n / 2 ∧
@@ -204,7 +212,7 @@ theorem lame_inv_rpow_eq_poly_cos_four {n : ℕ} (hn : 1 ≤ n) :
     rw [hL_eval]
     linarith [hcos.1, hcos.2]
 
-/-- Section 6, Remark 2 (`n = 2` explicit radial central force law): along the quartic Lamé
+/-- Section 6, Remark 11 (`n = 2` explicit radial central force law): along the quartic Lamé
 curve `x^4 + y^4 = 1`, the central force magnitude is `F(r) = (C / 2) r (1 - r^4)` where
 `C = 3 m h^2` (`C = (2n - 1) m h^2` at `n = 2`). -/
 theorem central_force_n2 (m h θ : ℝ) :
@@ -231,7 +239,19 @@ theorem central_force_n2 (m h θ : ℝ) :
   field_simp [hr_ne]
   ring
 
-/-- Section 6, Remark 2 (`n = 3` explicit radial central force law): along the sextic Lamé
+/-- Section 6, Remark 11 (`n = 2` constant-absorbed form): absorbing `1/2` into the physical
+proportionality constant `C = (3 / 2) m h^2` yields `F(r) = C r (1 - r^4)`. -/
+theorem central_force_n2_literal (m h θ : ℝ) :
+    let r : ℝ := lamePolarRadius 2 θ
+    let C : ℝ := (3 / 2 : ℝ) * m * h ^ 2
+    binetCentralForce m h (lameInvRadius 2 θ) (deriv (deriv (lameInvRadius 2)) θ) =
+      C * r * (1 - r ^ 4) := by
+  have h0 := central_force_n2 m h θ
+  dsimp only at h0 ⊢
+  rw [h0]
+  ring
+
+/-- Section 6, Remark 11 (`n = 3` explicit radial central force law): along the sextic Lamé
 curve `x^6 + y^6 = 1`, the central force magnitude is `F(r) = -(C / 9) (1 - r^6)^2 / r^3` where
 `C = 5 m h^2` (`C = (2n - 1) m h^2` at `n = 3`). -/
 theorem central_force_n3 (m h θ : ℝ) :
@@ -259,7 +279,19 @@ theorem central_force_n3 (m h θ : ℝ) :
   field_simp [hr_ne]
   ring
 
-/-- Section 6, Remark 2 (`n = 4` explicit radial central force law): along the octic Lamé
+/-- Section 6, Remark 11 (`n = 3` constant-absorbed form): absorbing `1/9` into the physical
+proportionality constant `C = (5 / 9) m h^2` yields `F(r) = -C (1 - r^6)^2 / r^3`. -/
+theorem central_force_n3_literal (m h θ : ℝ) :
+    let r : ℝ := lamePolarRadius 3 θ
+    let C : ℝ := (5 / 9 : ℝ) * m * h ^ 2
+    binetCentralForce m h (lameInvRadius 3 θ) (deriv (deriv (lameInvRadius 3)) θ) =
+      -C * ((1 - r ^ 6) ^ 2 / r ^ 3) := by
+  have h0 := central_force_n3 m h θ
+  dsimp only at h0 ⊢
+  rw [h0]
+  ring
+
+/-- Section 6, Remark 11 (`n = 4` explicit radial central force law): along the octic Lamé
 curve `x^8 + y^8 = 1`, the central force magnitude is `F(r) = (C / 8) r (√(2 r^8 + 2) - 2 r^4)^3`
 where `C = 7 m h^2` (`C = (2n - 1) m h^2` at `n = 4`). -/
 theorem central_force_n4 (m h θ : ℝ) :
@@ -296,7 +328,19 @@ theorem central_force_n4 (m h θ : ℝ) :
   norm_num
   ring
 
-/-- Repaired Section 6, Remark 2 (`n = 5` explicit radial central force law): along the decic Lamé
+/-- Section 6, Remark 11 (`n = 4` constant-absorbed form): absorbing `1/8` into the physical
+proportionality constant `C = (7 / 8) m h^2` yields `F(r) = C r (√(2 r^8 + 2) - 2 r^4)^3`. -/
+theorem central_force_n4_literal (m h θ : ℝ) :
+    let r : ℝ := lamePolarRadius 4 θ
+    let C : ℝ := (7 / 8 : ℝ) * m * h ^ 2
+    binetCentralForce m h (lameInvRadius 4 θ) (deriv (deriv (lameInvRadius 4)) θ) =
+      C * r * (Real.sqrt (2 * r ^ 8 + 2) - 2 * r ^ 4) ^ 3 := by
+  have h0 := central_force_n4 m h θ
+  dsimp only at h0 ⊢
+  rw [h0]
+  ring
+
+/-- Repaired Section 6, Remark 11 (`n = 5` explicit radial central force law): along the decic Lamé
 curve `x^10 + y^10 = 1`, solving the quadratic `u^10 = 1 - 5 w^2 + 5 w^4` yields
 `F(r) = -(C / 10000) r^(-3) (√(5 r^10 + 20) - 5 r^5)^4` where `C = 9 m h^2`. -/
 theorem central_force_n5_repaired (m h θ : ℝ) :
@@ -338,7 +382,20 @@ theorem central_force_n5_repaired (m h θ : ℝ) :
   field_simp [hr_ne]
   ring
 
-/-- Counterexample to the published `n = 5` formula in Section 6, Remark 2
+/-- Repaired Section 6, Remark 11 (`n = 5` constant-absorbed form): absorbing `1/10000` into the
+physical proportionality constant `C = (9 / 10000) m h^2` yields
+`F(r) = -C r^(-3) (√(5 r^10 + 20) - 5 r^5)^4`. -/
+theorem central_force_n5_repaired_literal (m h θ : ℝ) :
+    let r : ℝ := lamePolarRadius 5 θ
+    let C : ℝ := (9 / 10000 : ℝ) * m * h ^ 2
+    binetCentralForce m h (lameInvRadius 5 θ) (deriv (deriv (lameInvRadius 5)) θ) =
+      -C * r ^ (-3 : ℝ) * (Real.sqrt (5 * r ^ 10 + 20) - 5 * r ^ 5) ^ 4 := by
+  have h0 := central_force_n5_repaired m h θ
+  dsimp only at h0 ⊢
+  rw [h0]
+  ring
+
+/-- Counterexample to the published `n = 5` formula in Section 6, Remark 11
 (`generalized_lemnisquircle_v6.tex`, line 587, `arXiv:2601.17358v5`): for every nonzero physical
 orbit (`m > 0`, `h ≠ 0`) and every proportionality constant `C' : ℝ`, there exists `θ : ℝ` on the
 decic Lamé curve `x^10 + y^10 = 1` where the actual central force differs from
@@ -379,7 +436,7 @@ theorem erratum_n5_force_counterexample {m h : ℝ} (hm : 0 < m) (hh : h ≠ 0) 
     norm_num at hsq
 
 /-- Dynamical Keplerian-orbit counterexample to the published `n = 5` formula in Section 6,
-Remark 2 (`generalized_lemnisquircle_v6.tex`, line 587, `arXiv:2601.17358v5`): for every `m > 0`,
+Remark 11 (`generalized_lemnisquircle_v6.tex`, line 587, `arXiv:2601.17358v5`): for every `m > 0`,
 `h ≠ 0`, and `C' : ℝ`, there exists a local Keplerian trajectory `θ` on `lameCurveSet 5` whose
 Newtonian central force magnitude `F₀` at `t = 0` disagrees with
 `C' * r^2 * (√(5 * r^10 + 2) - 5 * r^5)^3`. -/

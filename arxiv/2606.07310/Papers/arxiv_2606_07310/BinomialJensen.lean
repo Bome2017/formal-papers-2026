@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Hernández, Luke Hetzel, "On growth
-   rates of infinite and finite sumsets", arXiv:2606.07310, https://arxiv.org/abs/2606.07310.
+   rates of infinite and finite sumsets", arXiv:2606.07310v2, https://arxiv.org/abs/2606.07310.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -65,12 +65,12 @@ Analytic and combinatorial tools underlying the finitistic intersectivity argume
 
 ## Source correspondence
 
-Corresponds to `main.tex`: `\label{estimate-binomial-coeff}` and the
-convexity/Jensen and hypergeometric counting steps in the proofs of
-`\label{Finitistic-Intersectivity-Lemma}` and `\label{FIL}`.
+Corresponds to `main.tex`: Eq. (7) (`main.tex:592-597`) and the convexity/Jensen
+and hypergeometric counting steps in the proofs of Theorem B / Theorem 4.1 (`main.tex:552-586`)
+and Theorem 4.2 (`main.tex:599-692`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_07310
 
@@ -93,7 +93,7 @@ lemma fallingBinomPsi_def (u : ℕ) (x : ℝ) :
     fallingBinomPsi u x =
       if u = 0 then 1
       else if x < (u : ℝ) - 1 then 0
-      else (∏ j ∈ Finset.range u, (x - (j : ℝ))) / (Nat.factorial u : ℝ) := rfl
+      else (∏ j ∈ Finset.range u, (x - (j : ℝ))) / (Nat.factorial u : ℝ) := by rfl
 
 @[simp, grind =]
 lemma fallingBinomPsi_zero (x : ℝ) : fallingBinomPsi 0 x = 1 := by
@@ -360,7 +360,7 @@ theorem choose_isEquivalent_pow_div_factorial {n u : ℕ → ℕ}
       fun k ↦ (n k : ℝ) ^ (u k) / (Nat.factorial (u k) : ℝ) := by
   simpa only [fallingBinomPsi_natCast] using fallingBinomPsi_isEquivalent_pow_div_factorial hn
 
-/-- Real-argument generalization of `\label{estimate-binomial-coeff}`: if `x = ω(u ^ 2)` and
+/-- Real-argument generalization of Eq. (7) (`main.tex:595-597`): if `x = ω(u ^ 2)` and
 `M = ω(u ^ 2)`, then `fallingBinomPsi (u k) (x k) / (M k).choose (u k)` is asymptotically
 equivalent to `(x k / M k) ^ (u k)`. -/
 theorem fallingBinomPsi_div_choose_isEquivalent {x : ℕ → ℝ} {M u : ℕ → ℕ}
@@ -376,7 +376,7 @@ theorem fallingBinomPsi_div_choose_isEquivalent {x : ℕ → ℝ} {M u : ℕ →
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (u k))
   rw [div_div_div_cancel_right₀ hfact, div_pow]
 
-/-- Stirling asymptotic for binomial coefficients (`\label{estimate-binomial-coeff}`, part 1): if
+/-- Stirling asymptotic for binomial coefficients (`main.tex:592-593`): if
 `n = ω(u ^ 2)` and `u → ∞`, then
 `n.choose u ~ (n * exp 1 / u) ^ u * (2 * π * u) ^ (-(1 / 2 : ℝ))`. -/
 theorem choose_isEquivalent_stirling {n u : ℕ → ℕ}
@@ -406,7 +406,7 @@ theorem choose_isEquivalent_stirling {n u : ℕ → ℕ}
   rw [hrpow, hpow]
   ring
 
-/-- Asymptotic ratio of binomial coefficients (`\label{estimate-binomial-coeff}`, Eq. 4): if
+/-- Asymptotic ratio of binomial coefficients (Eq. (7), `main.tex:595-597`): if
 `n₁ = ω(u ^ 2)` and `n₂ = ω(u ^ 2)`, then
 `n₁.choose u / n₂.choose u ~ (n₁ / n₂) ^ u` along `Filter.atTop`. -/
 theorem choose_ratio_isEquivalent {n₁ n₂ u : ℕ → ℕ}

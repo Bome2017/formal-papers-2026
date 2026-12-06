@@ -15,8 +15,6 @@ public import Cslib.Probability.PMF
 public import CslibFrontier.Probability.PMF.Event
 public import CslibFrontier.Probability.Product
 public import Papers.arxiv_2607_01340.Attacks
-public import Papers.arxiv_2607_01340.Binomial
-public import Papers.arxiv_2607_01340.Defs
 
 import CslibFrontier.Probability.Uniform
 import Mathlib.Algebra.Polynomial.Degree.Lemmas
@@ -24,6 +22,8 @@ import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2607_01340.Binomial
+import Papers.arxiv_2607_01340.Defs
 
 /-!
 # Counterexamples and Non-Vacuity Witnesses for Section 2 Attack Propositions
@@ -49,6 +49,9 @@ Section 2 (`main.tex:406-586`) of Blanco-Chacón, Martín Sánchez-Ledesma, and 
   witness on $q = 5$, $f(x) = x^2 + 4$, $M_0 = 5$ verifying that the repaired side condition
   $(q + 1)(|S_q|/q)^{M_0} \le 1$ is satisfied ($1458/3125 \le 1$) alongside all Section 2
   standing hypotheses.
+* `Papers.arxiv_2607_01340.witness_section2_plwe_success_hypotheses`: joint witness of a
+  non-degenerate error distribution $\chi$ and lookup table satisfying `hTable`, `hS`, `hΦ`,
+  `table.card < q`, and the repaired small-table bound simultaneously.
 -/
 
 open scoped Polynomial BigOperators
@@ -333,9 +336,11 @@ public theorem counterexample_extended_ssa_uniform_literal :
 
 /-- The monic $\mathbb{Z}$-irreducible polynomial $x^2 + 4$ used in the $q = 5$ counterexamples
 and non-vacuity witness for Section 2. -/
+@[nolint defsWithUnderscore]
 public noncomputable def witnessPolyMod5Int : ℤ[X] := Polynomial.X ^ 2 + Polynomial.C 4
 
 /-- Reduction of `witnessPolyMod5Int` modulo $5$: $(x^2 + 4) \bmod 5 = (x - 1)(x + 1)$. -/
+@[nolint defsWithUnderscore]
 public noncomputable def witnessPolyMod5 : (ZMod 5)[X] :=
   witnessPolyMod5Int.map (Int.castRingHom (ZMod 5))
 
@@ -669,5 +674,71 @@ public theorem witness_section2_repaired_bounds :
     traceEvalMap_surjective witnessPolyMod5 (1 : ZMod 5) witnessPolyMod5_aeval_one 1 (by decide)
       (evalQuotHom_base_surjective witnessPolyMod5 (1 : ZMod 5) witnessPolyMod5_aeval_one)
   exact ⟨hmon, hirr, hid, hΦ, by norm_num⟩
+
+/-- Non-degenerate joint-hypothesis witness for Proposition `Extended_SSA_Success` and
+Proposition `Extended_SVA_Success` (`main.tex:406-423, 504-522`): on $q = 5$,
+$f(x) = x^2 + 4 \in \mathbb{Z}[x]$ ($1$-ideal factor $x - 1$), `table = smallValuesInterval 5`
+($|\mathrm{table}| = 3 < 5$), $r = 1$, $M_0 = 5$, $p_0 = 9/10$, and the non-degenerate error
+distribution $\chi$ assigning probability $9/10$ to $0$ and $1/10$ to $2$, all standing and
+repaired hypotheses (`hTable`, `hS`, `hΦ`, `table.card < q`, and
+$(q + 1)(|\mathrm{table}|/q)^{M_0} \le 1$) hold simultaneously. -/
+public theorem witness_section2_plwe_success_hypotheses :
+    let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
+    let table : Finset (ZMod 5) := smallValuesInterval 5
+    let χ : PMF ((ZMod 5)[X] ⧸ Ideal.span ({witnessPolyMod5} : Set (ZMod 5)[X])) :=
+      (bernoulliPMF ((9 : ℝ) / 10) (by norm_num) (by norm_num)).map fun b ↦
+        if b then 0 else Ideal.Quotient.mk _ (Polynomial.C (2 : ZMod 5))
+    witnessPolyMod5Int.Monic ∧ Irreducible witnessPolyMod5Int ∧
+      IsIdealFactor witnessPolyMod5Int 1 (1 : ZMod 5) ∧
+      table.card < 5 ∧ (0 : ℝ) ≤ 9 / 10 ∧
+      ((9 : ℝ) / 10) ^ 1 ≤
+        (χ.toOuterMeasure {e | traceEvalMap witnessPolyMod5 (1 : ZMod 5)
+          witnessPolyMod5_aeval_one 1 e ∈ table}).toReal ∧
+      ((9 : ℝ) / 10) ≤
+        (χ.toOuterMeasure {e | traceEvalMap witnessPolyMod5 (1 : ZMod 5)
+          witnessPolyMod5_aeval_one 1 e ∈ smallValuesInterval 5}).toReal ∧
+      Function.Surjective (traceEvalMap witnessPolyMod5 (1 : ZMod 5) witnessPolyMod5_aeval_one 1) ∧
+      ((5 : ℝ) + 1) * ((table.card : ℝ) / 5) ^ 5 ≤ 1 := by
+  intro _ table χ
+  rcases witnessPolyMod5Int_standing with ⟨hmon, hirr, hid⟩
+  have hcard : table.card = 3 := by
+    dsimp only [table]
+    rw [smallValuesInterval_five]
+    decide
+  have h0S : (0 : ZMod 5) ∈ smallValuesInterval 5 := by rw [smallValuesInterval_five]; decide
+  have h2S : (2 : ZMod 5) ∉ smallValuesInterval 5 := by rw [smallValuesInterval_five]; decide
+  have hχ_prob : (χ.toOuterMeasure
+      {e | traceEvalMap witnessPolyMod5 (1 : ZMod 5) witnessPolyMod5_aeval_one 1 e ∈
+        smallValuesInterval 5}).toReal = (9 : ℝ) / 10 := by
+    have _ : Finite ((ZMod 5)[X] ⧸ Ideal.span ({witnessPolyMod5} : Set (ZMod 5)[X])) :=
+      finite_polyQuot_of_ne_zero witnessPolyMod5_ne_zero
+    rw [toOuterMeasure_map_toReal, Cslib.Probability.PMF.toOuterMeasure_apply_toReal]
+    have hmem : ∀ b : Bool,
+        ((if b then (0 : (ZMod 5)[X] ⧸ Ideal.span ({witnessPolyMod5} : Set (ZMod 5)[X]))
+          else Ideal.Quotient.mk _ (Polynomial.C (2 : ZMod 5))) ∈
+          {e | traceEvalMap witnessPolyMod5 (1 : ZMod 5) witnessPolyMod5_aeval_one 1 e ∈
+            smallValuesInterval 5}) ↔ b = true := by
+      intro b
+      cases b with
+      | false =>
+        simp only [Bool.false_eq_true, ↓reduceIte, iff_false, Set.mem_ofPred_eq,
+          traceEvalMap_apply, Nat.cast_one, inv_one, one_mul, Algebra.trace_self,
+          LinearMap.id_coe, id_eq, evalQuotHom_mk, Polynomial.aeval_C, Algebra.algebraMap_self,
+          RingHom.id_apply]
+        exact h2S
+      | true =>
+        simp only [↓reduceIte, iff_true, Set.mem_ofPred_eq, map_zero]
+        exact h0S
+    simp only [Set.mem_preimage, hmem, Fintype.sum_bool, ↓reduceIte, Bool.false_eq_true, add_zero]
+    exact bernoulliPMF_apply_true _ _
+  have hΦ : Function.Surjective
+      (traceEvalMap witnessPolyMod5 (1 : ZMod 5) witnessPolyMod5_aeval_one 1) :=
+    traceEvalMap_surjective witnessPolyMod5 (1 : ZMod 5) witnessPolyMod5_aeval_one 1 (by decide)
+      (evalQuotHom_base_surjective witnessPolyMod5 (1 : ZMod 5) witnessPolyMod5_aeval_one)
+  refine ⟨hmon, hirr, hid, by omega, by norm_num, ?_, ?_, hΦ, ?_⟩
+  · simp only [pow_one, table, hχ_prob, le_refl]
+  · simp only [hχ_prob, le_refl]
+  · rw [hcard]
+    norm_num
 
 end Papers.arxiv_2607_01340

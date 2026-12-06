@@ -48,11 +48,14 @@ regularized interface length, integration-by-parts and Lagrangian duality identi
   `Papers.arxiv_2605_04688.ae_reducedCostGrad_apply_of_diagonal_gram`,
   `Papers.arxiv_2605_04688.reduced_gradient_via_adjoint`.
 
-## Source correspondence & errata
+## Source correspondence
 
-* `arXiv:2605.04688`, `main.tex`, Section 3.2 (Proposition
-  `\label{prop:adjoint}`, Remark `\label{rem:disc_cont_consistency}`, lines 555--632).
-* Source discrepancies: None in the results formalized in this module.
+* `arXiv:2605.04688`, `main.tex`, Section 3.2 (Proposition 3.8 (`prop:adjoint`),
+  Remark 3.9 (`rem:disc_cont_consistency`), lines 555--632).
+
+## Formalization Notes
+
+None in the results formalized in this module.
 -/
 
 public section
@@ -573,6 +576,7 @@ theorem exists_state_linearization_remainder
 
 /-- Control-to-state map $u \mapsto (X_u, a_u) \in C([0, T] \times [0, 1];
 \mathbb{R}^2 \times \mathbb{R}^2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def statePairMap (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h)
     (hT : 0 ≤ T) (hγ : IsW2InfCurve Ω γ₀) (u : ControlSpace N T) :
     C(↥(Icc (0 : ℝ) T) × ↥(Icc (0 : ℝ) 1),
@@ -594,6 +598,7 @@ lemma statePairMap_apply (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasi
 
 /-- Continuous linear map $\delta u \mapsto (\delta X, \delta a) \in C([0, T] \times [0, 1];
 \mathbb{R}^2 \times \mathbb{R}^2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def linStatePairCLM (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h)
     (hT : 0 ≤ T) (hγ : IsW2InfCurve Ω γ₀) (u : ControlSpace N T) :
     ControlSpace N T →L[ℝ]
@@ -664,6 +669,7 @@ private lemma continuousOn_inner_regNormGrad_linStateTan
 /-- Continuous linear functional
 $\delta u \mapsto \int_0^1 \langle \nabla\ell_\varepsilon(a(t, s)), \delta a(t, s) \rangle\,ds$
 giving the Fréchet derivative of `regInterfaceLength` at time $t$. -/
+@[nolint defsWithUnderscore]
 noncomputable def regInterfaceLengthFDeriv (hΩ : TauCeti.IsC2BoundedDomain Ω)
     (hb : IsStreamBasis Ω W h) (hT : 0 ≤ T) {ε : ℝ} (hε : 0 < ε) (u : ControlSpace N T)
     (hγ : IsW2InfCurve Ω γ₀) {t : ℝ} (ht : t ∈ Icc 0 T) : ControlSpace N T →L[ℝ] ℝ :=
@@ -1092,6 +1098,7 @@ theorem fderiv_streamVelocity_streamFun_eq_sum {Ω W : Set (EuclideanSpace ℝ (
 
 /-- Single-mode control embedding $\varphi \mapsto \delta u$ with $\delta u_\ell(t) =
 \delta_{k\ell}\,\varphi(t)$ for $\varphi \in L^2(0, T)$ (Proposition `prop:adjoint`, Step 3). -/
+@[nolint defsWithUnderscore]
 noncomputable def singleModeControl {N : ℕ} (T : ℝ) (k : Fin N) :
     Lp ℝ 2 (volume.restrict (Icc (0 : ℝ) T)) →L[ℝ] ControlSpace N T :=
   ((ContinuousLinearMap.id ℝ ℝ).smulRight
@@ -1122,6 +1129,7 @@ variable {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ} {T : ℝ}
 /-- Adjoint integral contribution to the $k$-th reduced gradient component at time $t$:
 $\int_0^1 [p(t, s) \cdot J\nabla h_k(X(t, s)) +
 q(t, s) \cdot J\nabla_x^2 h_k(X(t, s))\,a(t, s)]\,ds$. -/
+@[nolint defsWithUnderscore]
 noncomputable def adjointModeGrad (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h)
     (hT : 0 ≤ T) (ε : ℝ) (u : ControlSpace N T) (γ₀ : ℝ → EuclideanSpace ℝ (Fin 2))
     (k : Fin N) (t : ℝ) : ℝ :=
@@ -1160,6 +1168,7 @@ theorem continuousOn_adjointModeGrad {γ₀ : ℝ → EuclideanSpace ℝ (Fin 2)
 
 /-- Vector-valued adjoint contribution $t \mapsto (\mathrm{adjointModeGrad}_k(t))_{k=1}^N \in
 \mathbb{R}^N$. -/
+@[nolint defsWithUnderscore]
 noncomputable def adjointGradVec (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h)
     (hT : 0 ≤ T) (ε : ℝ) (u : ControlSpace N T) (γ₀ : ℝ → EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     EuclideanSpace ℝ (Fin N) :=
@@ -1194,6 +1203,7 @@ theorem memLp_adjointGradVec {γ₀ : ℝ → EuclideanSpace ℝ (Fin 2)}
 /-- **Riesz $L^2$ gradient of the reduced cost functional** (`eq:grad_uk`):
 $\nabla j_{\lambda, \varepsilon}(u) = \lambda M u + (\mathrm{adjointModeGrad}_k)_{k=1}^N \in
 L^2(0, T; \mathbb{R}^N)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def reducedCostGrad {γ₀ : ℝ → EuclideanSpace ℝ (Fin 2)}
     (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h) (hT : 0 ≤ T)
     (lam : ℝ) {ε : ℝ} (hε : 0 < ε) (hγ : IsW2InfCurve Ω γ₀)

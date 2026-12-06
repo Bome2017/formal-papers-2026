@@ -55,7 +55,7 @@ $\eta n$.
 
 ## Source correspondence
 
-- Section 1 (`biased.tex`, lines 338–370, Theorem 1.5 / `\label{thm:pseudorandom}`):
+- Section 1 (`biased.tex`, lines 338–370, Theorem 1.5):
   `pseudorandom_graph_game` and `pseudorandom_graph_game_absorbed`.
 - Section 3 (`biased.tex`, lines 1302–1541): auxiliary hypergraph `auxEdges`, quadratic tail
   estimates on stars and bipartite pairs, `choose_le_exp_div`, and incomplete-round slack

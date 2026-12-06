@@ -32,7 +32,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes the GENERIC framework, Euclidean coordinate gradients, Fréchet chain-rule proofs of the
 first and second laws of thermodynamics, affine calibration invariance, Theorem 2.2
-(`\label{lemma:skewQ}`), the GFINNs architecture, and concrete 3D intended-domain non-vacuity
+(`Setup.tex:394-397`), the GFINNs architecture, and concrete 3D intended-domain non-vacuity
 witnesses from Section 2.3 and Appendix B.1 of arXiv:2604.02601v1 under standard Lean axioms.
 
 ## Main declarations
@@ -313,7 +313,7 @@ theorem skewQMatrix_apply {M_dim d : ℕ} (A : Fin M_dim → Matrix (Fin d) (Fin
     (h : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) (i : Fin M_dim) (j : Fin d) :
     skewQMatrix A h x i j = (A i).mulVec (coordGrad h x) j := by rfl
 
-/-- Theorem 2.2 (`\label{lemma:skewQ}`): if each $A_i$ is skew-symmetric, then
+/-- Theorem 2.2 (`Setup.tex:394-397`): if each $A_i$ is skew-symmetric, then
 $Q_h(\mathbf{x})\nabla h(\mathbf{x}) = \mathbf{0}$. -/
 theorem thm_skewQ {M_dim d : ℕ} (A : Fin M_dim → Matrix (Fin d) (Fin d) ℝ)
     (h : (Fin d → ℝ) → ℝ) (hA : ∀ i : Fin M_dim, (A i).transpose = -A i) (x : Fin d → ℝ) :
@@ -519,7 +519,7 @@ noncomputable def dampedHarmonicGENERICSystem (m T₀ γ k : ℝ)
 
 /-- Concrete non-vacuity instance of `gfinnGENERICSystem` in dimension $d = 3$ with $M = 2$
 skew-symmetric basis matrices, demonstrating that the GFINN construction produces a non-degenerate
-`GENERICSystem 3` satisfying `\eqref{eq:GENERIC}` (Section 2.3). -/
+`GENERICSystem 3` satisfying Eq. (2.9) (Section 2.3). -/
 noncomputable def gfinnNonvacuityExample : GENERICSystem 3 :=
   let A_S : Fin 2 → Matrix (Fin 3) (Fin 3) ℝ :=
     ![!![0, 1, 0; -1, 0, 0; 0, 0, 0], !![0, 0, 1; 0, 0, 0; -1, 0, 0]]

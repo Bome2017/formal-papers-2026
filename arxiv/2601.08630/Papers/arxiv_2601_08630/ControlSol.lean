@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grégoire Nadin, David Nahmani, Nicolas
    Vauchelet, "Optimal Dirac controls for time-periodic bistable ODEs, application to population
-   replacement", arXiv:2601.08630, https://arxiv.org/abs/2601.08630. Original paper copyright
+   replacement", arXiv:2601.08630v1, https://arxiv.org/abs/2601.08630. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,10 +22,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Proves uniform spatial bounds and time-shift invariance under `(H1')`–`(H4)`, global
 well-posedness, invariance, comparison, cocycle, and Lipschitz stability for the uncontrolled
-bistable ODE `\eqref{ODE}`, global Carathéodory well-posedness, `[0, 1]`- and `[0, 1)`-invariance,
-and comparison for the controlled ODE `\eqref{controlsyst_g_wo_K}`, and global well-posedness and
-comparison for the asymptotic single- and two-impulse Cauchy problems `\eqref{Cauchy_IVP}` and
-`\eqref{Cauchy_IVP_2lachers}` from `arXiv:2601.08630` under standard Lean axioms.
+bistable ODE Eq. (1), global Carathéodory well-posedness, `[0, 1]`- and `[0, 1)`-invariance,
+and comparison for the controlled ODE Eq. (2), and global well-posedness and
+comparison for the asymptotic single- and two-impulse Cauchy problems Eq. (4) and
+Eq. (8) from `arXiv:2601.08630v1` under standard Lean axioms.
 
 ## Main declarations
 
@@ -49,8 +49,8 @@ comparison for the asymptotic single- and two-impulse Cauchy problems `\eqref{Ca
 
 ## Source correspondence
 
-* `main_results.tex`: `\eqref{ODE}`,
-  `\eqref{controlsyst_g_wo_K}`, `\eqref{Cauchy_IVP}`, `\eqref{Cauchy_IVP_2lachers}`.
+* `main_results.tex`: Eq. (1) (`ODE`),
+  Eq. (2) (`controlsyst_g_wo_K`), Eq. (4) (`Cauchy_IVP`), Eq. (8) (`Cauchy_IVP_2lachers`).
 
 ## Formalization Notes
 
@@ -239,7 +239,7 @@ theorem HasCarryingCapacityHyp.shift {K : ℝ → ℝ} {T t₀ : ℝ}
 /-! ### Clamped Carathéodory vector fields and scalar integral comparison -/
 
 /-- Clamped Carathéodory control vector field `f(t, π_{[0,1]}(p)) + (u(t)/K(t)) g(π_{[0,1]}(p))`
-agreeing with `\eqref{controlsyst_g_wo_K}` whenever `p ∈ [0, 1]`. -/
+agreeing with Eq. (2) whenever `p ∈ [0, 1]`. -/
 noncomputable def clampedControlVF (f : ℝ → ℝ → ℝ) (g K u : ℝ → ℝ) (t p : ℝ) : ℝ :=
   f t (Set.projIcc (0 : ℝ) 1 zero_le_one p) +
     (u t / K t) * g (Set.projIcc (0 : ℝ) 1 zero_le_one p)
@@ -536,7 +536,7 @@ private lemma const_sol_zero_clampedODEVF {f : ℝ → ℝ → ℝ} {T t₀ t : 
       rw [uIcc_of_le hr.1] at hs; simp [clampedODEVF_apply, (hzero_f s (ht₀.trans hs.1)).1]
   rw [hcon, intervalIntegral.integral_zero, add_zero]
 
-/-- Global existence for the uncontrolled bistable ODE `\eqref{ODE}` starting at `(t₀, p₀)`. -/
+/-- Global existence for the uncontrolled bistable ODE Eq. (1) starting at `(t₀, p₀)`. -/
 theorem exists_isOdefSolFrom {f : ℝ → ℝ → ℝ} {T t₀ p₀ : ℝ}
     (hf : HasBistableODEHyps f T) (ht₀ : 0 ≤ t₀) (hp₀ : p₀ ∈ Icc (0 : ℝ) 1) :
     ∃ p, IsOdefSolFrom f t₀ p₀ p := by
@@ -572,7 +572,7 @@ theorem exists_isOdefSolFrom {f : ℝ → ℝ → ℝ} {T t₀ p₀ : ℝ}
       (hcont_f.comp (continuousOn_id.prodMk hp_cont) fun s hs ↦ ⟨ht₀.trans hs, hp_mem s hs⟩)
       hp_int_f⟩, hp0⟩⟩
 
-/-- Global uniqueness of solutions of `\eqref{ODE}` on `[t₀, +∞)` with matching initial value. -/
+/-- Global uniqueness of solutions of Eq. (1) on `[t₀, +∞)` with matching initial value. -/
 theorem isOdefSolFrom_unique {f : ℝ → ℝ → ℝ} {T t₀ p₀ : ℝ} {p₁ p₂ : ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (ht₀ : 0 ≤ t₀)
     (h₁ : IsOdefSolFrom f t₀ p₀ p₁) (h₂ : IsOdefSolFrom f t₀ p₀ p₂) :
@@ -610,7 +610,7 @@ theorem isOdefSolFrom_eq_odefFlow {f : ℝ → ℝ → ℝ} {T t₀ p₀ : ℝ} 
     rw [← h0]; exact (isOdefSol_iff.mp hsol).1 t₀ le_rfl
   exact isOdefSolFrom_unique hf ht₀ hp (odefFlow_spec hf ht₀ hp₀)
 
-/-- Nonstrict comparison principle for `\eqref{ODE}` on `[t₀, +∞)`. -/
+/-- Nonstrict comparison principle for Eq. (1) on `[t₀, +∞)`. -/
 theorem isOdefSol_le_of_le {f : ℝ → ℝ → ℝ} {T t₀ : ℝ} {p₁ p₂ : ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (ht₀ : 0 ≤ t₀)
     (h₁ : IsOdefSol f t₀ p₁) (h₂ : IsOdefSol f t₀ p₂) (hinit : p₁ t₀ ≤ p₂ t₀) :
@@ -625,7 +625,7 @@ theorem isOdefSol_le_of_le {f : ℝ → ℝ → ℝ} {T t₀ : ℝ} {p₁ p₂ :
     (fun r hr ↦ h1_int r hr.1) (fun r hr ↦ h2_int r hr.1)
     (Filter.Eventually.of_forall fun _ ↦ le_rfl) hinit t ⟨ht, le_rfl⟩
 
-/-- Strict comparison principle for `\eqref{ODE}` on `[t₀, +∞)`. -/
+/-- Strict comparison principle for Eq. (1) on `[t₀, +∞)`. -/
 theorem isOdefSol_lt_of_lt {f : ℝ → ℝ → ℝ} {T t₀ : ℝ} {p₁ p₂ : ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (ht₀ : 0 ≤ t₀)
     (h₁ : IsOdefSol f t₀ p₁) (h₂ : IsOdefSol f t₀ p₂) (hinit : p₁ t₀ < p₂ t₀) :
@@ -671,7 +671,7 @@ private lemma isOdefSolFrom_const_one {f : ℝ → ℝ → ℝ} {T t₀ : ℝ}
     fun t ht ↦ ?_⟩, rfl⟩
   rw [(hzero_f t (ht₀.trans ht)).2]; exact hasDerivWithinAt_const t (Ici t₀) (1 : ℝ)
 
-/-- `(0, 1)`-invariance for solutions of `\eqref{ODE}`. -/
+/-- `(0, 1)`-invariance for solutions of Eq. (1). -/
 theorem isOdefSol_mem_Ioo {f : ℝ → ℝ → ℝ} {T t₀ : ℝ} {p : ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (ht₀ : 0 ≤ t₀)
     (hp : IsOdefSol f t₀ p) (hp₀ : p t₀ ∈ Ioo (0 : ℝ) 1) :
@@ -681,7 +681,7 @@ theorem isOdefSol_mem_Ioo {f : ℝ → ℝ → ℝ} {T t₀ : ℝ} {p : ℝ → 
    isOdefSol_lt_of_lt hf ht₀ hp (isOdefSolFrom_iff.mp (isOdefSolFrom_const_one hf ht₀)).1
       hp₀.2 t ht⟩
 
-/-- `[0, 1)`-invariance for solutions of `\eqref{ODE}`. -/
+/-- `[0, 1)`-invariance for solutions of Eq. (1). -/
 theorem isOdefSol_mem_Ico {f : ℝ → ℝ → ℝ} {T t₀ : ℝ} {p : ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (ht₀ : 0 ≤ t₀)
     (hp : IsOdefSol f t₀ p) (hp₀ : p t₀ ∈ Ico (0 : ℝ) 1) :
@@ -778,7 +778,7 @@ private lemma eq_add_intervalIntegral_clampedControlVF {f : ℝ → ℝ → ℝ}
   exact intervalIntegral.integral_congr fun s hs ↦ by
     rw [uIcc_of_le hr] at hs; simp [clampedControlVF_apply, Set.projIcc_of_mem _ (hmem s hs.1)]
 
-/-- Global existence of Carathéodory solutions for `\eqref{controlsyst_g_wo_K}` on `ℝ₊`. -/
+/-- Global existence of Carathéodory solutions for Eq. (2) on `ℝ₊`. -/
 theorem exists_isCaratheodoryControlSol {f : ℝ → ℝ → ℝ} {g K u : ℝ → ℝ} {T p₀ : ℝ}
     (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (hK : HasCarryingCapacityHyp K T) (hp₀ : p₀ ∈ Icc (0 : ℝ) 1)
@@ -833,7 +833,7 @@ private lemma exists_caratheodoryLipschitzOn_clampedControlVF {f : ℝ → ℝ �
   obtain ⟨Kmin, hKmin_pos, hKmin⟩ := hK.exists_pos_min
   exact ⟨_, isCaratheodoryLipschitzOn_clampedControlVF hf hLf hLg hK hKmin_pos hKmin le_rfl ht hu⟩
 
-/-- Global uniqueness of Carathéodory solutions for `\eqref{controlsyst_g_wo_K}` on `ℝ₊`. -/
+/-- Global uniqueness of Carathéodory solutions for Eq. (2) on `ℝ₊`. -/
 theorem isCaratheodoryControlSol_unique {f : ℝ → ℝ → ℝ} {g K u : ℝ → ℝ} {T p₀ : ℝ}
     {p₁ p₂ : ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
@@ -851,7 +851,7 @@ theorem isCaratheodoryControlSol_unique {f : ℝ → ℝ → ℝ} {g K u : ℝ �
     fun r hr ↦ eq_add_intervalIntegral_clampedControlVF h₂ r hr.1
   exact (heq1 ⟨ht, le_rfl⟩).trans (heq2 ⟨ht, le_rfl⟩).symm
 
-/-- Canonical global Carathéodory solution of `\eqref{controlsyst_g_wo_K}` on `ℝ₊` with
+/-- Canonical global Carathéodory solution of Eq. (2) on `ℝ₊` with
 initial value `p(0) = p₀`. -/
 noncomputable def controlSol (f : ℝ → ℝ → ℝ) (g K u : ℝ → ℝ) (p₀ : ℝ) : ℝ → ℝ :=
   @dite (ℝ → ℝ) (∃ p, IsCaratheodoryControlSol f g K u p₀ p) (Classical.propDecidable _)
@@ -961,7 +961,7 @@ theorem controlSol_eq_zero_of_u_zero {f : ℝ → ℝ → ℝ} {g K u : ℝ → 
   exact fun t ht ↦ (heq_p ht).trans (heq_0 ht).symm
 
 /-- If `u = 0` a.e. on `(a, +∞)`, then a Carathéodory control solution satisfies the uncontrolled
-ODE `\eqref{ODE}` on `[a, +∞)`. -/
+ODE Eq. (1) on `[a, +∞)`. -/
 theorem controlSol_isOdefSol_after {f : ℝ → ℝ → ℝ} {g K u : ℝ → ℝ} {T p₀ a : ℝ} {p : ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (hK : HasCarryingCapacityHyp K T)
@@ -1109,7 +1109,7 @@ private lemma eqOn_odefFlow_of_Ico_tendsto {f : ℝ → ℝ → ℝ} {T a b p_a 
   · rw [← hq_lt t ht.2]; exact (heq_q ⟨ht.1, ht.2.le⟩).trans (heq_flow ⟨ht.1, ht.2.le⟩).symm
   · rw [← hq_b]; exact (heq_q ⟨hab.le, le_rfl⟩).trans (heq_flow ⟨hab.le, le_rfl⟩).symm
 
-/-- Canonical solution of the single-impulse Cauchy problem `\eqref{Cauchy_IVP}` with jump of
+/-- Canonical solution of the single-impulse Cauchy problem Eq. (4) with jump of
 size `C` at `t₀ > 0`. -/
 noncomputable def asymptoticJumpSol (f : ℝ → ℝ → ℝ) (g K : ℝ → ℝ) (p₀ C t₀ : ℝ) (t : ℝ) : ℝ :=
   if t < t₀ then odefFlow f 0 p₀ t
@@ -1122,7 +1122,7 @@ theorem asymptoticJumpSol_def (f : ℝ → ℝ → ℝ) (g K : ℝ → ℝ) (p�
       else odefFlow f t₀
         (controlAntiderivInv g (controlAntideriv g (odefFlow f 0 p₀ t₀) + C / K t₀)) t := by rfl
 
-/-- `asymptoticJumpSol` solves `\eqref{Cauchy_IVP}` under the standing hypotheses. -/
+/-- `asymptoticJumpSol` solves Eq. (4) under the standing hypotheses. -/
 theorem asymptoticJumpSol_spec {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T p₀ C t₀ : ℝ}
     (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (hK : HasCarryingCapacityHyp K T) (hp₀ : p₀ ∈ Ico (0 : ℝ) 1) (hC : 0 ≤ C) (ht₀ : 0 < t₀) :
@@ -1173,14 +1173,14 @@ theorem asymptoticJumpSol_spec {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T 
         (by filter_upwards [self_mem_nhdsWithin] with s hs; exact (hp_lt s hs).symm), ?_⟩
     rw [hp_ge t₀ le_rfl, hp₂_0, hpPlus_spec.2]; exact add_sub_cancel_left _ _
 
-/-- Global existence for the single-impulse Cauchy problem `\eqref{Cauchy_IVP}`. -/
+/-- Global existence for the single-impulse Cauchy problem Eq. (4). -/
 theorem exists_isAsymptoticJumpSol {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T p₀ C t₀ : ℝ}
     (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (hK : HasCarryingCapacityHyp K T) (hp₀ : p₀ ∈ Ico (0 : ℝ) 1) (hC : 0 ≤ C) (ht₀ : 0 < t₀) :
     ∃ p, IsAsymptoticJumpSol f g K p₀ C t₀ p :=
   ⟨asymptoticJumpSol f g K p₀ C t₀, asymptoticJumpSol_spec hf hg hK hp₀ hC ht₀⟩
 
-/-- Any solution of `\eqref{Cauchy_IVP}` agrees with `asymptoticJumpSol` on `ℝ₊`. -/
+/-- Any solution of Eq. (4) agrees with `asymptoticJumpSol` on `ℝ₊`. -/
 theorem isAsymptoticJumpSol_eq_asymptoticJumpSol {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T p₀ C t₀ : ℝ}
     {p : ℝ → ℝ} (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (hp : IsAsymptoticJumpSol f g K p₀ C t₀ p) :
@@ -1206,7 +1206,7 @@ theorem isAsymptoticJumpSol_eq_asymptoticJumpSol {f : ℝ → ℝ → ℝ} {g K 
   · exact heq₁ ⟨ht, hlt⟩
   · rw [← hpt₀_eq]; exact heq₂ t (not_lt.mp hlt)
 
-/-- Uniqueness for the single-impulse Cauchy problem `\eqref{Cauchy_IVP}` on `ℝ₊`. -/
+/-- Uniqueness for the single-impulse Cauchy problem Eq. (4) on `ℝ₊`. -/
 theorem isAsymptoticJumpSol_unique {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T p₀ C t₀ : ℝ}
     {p₁ p₂ : ℝ → ℝ} (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (h₁ : IsAsymptoticJumpSol f g K p₀ C t₀ p₁)
@@ -1237,7 +1237,7 @@ private lemma odefFlow_lt_priv {f : ℝ → ℝ → ℝ} {T t₀ p₁ p₂ : ℝ
   obtain ⟨hs₂, h0₂⟩ := isOdefSolFrom_iff.mp (odefFlow_spec hf ht₀ hp₂)
   exact isOdefSol_lt_of_lt hf ht₀ hs₁ hs₂ (by rwa [h0₁, h0₂])
 
-/-- Nonstrict comparison principle for `\eqref{Cauchy_IVP}` with `p₀₁ ≤ p₀₂` and `C₁ ≤ C₂`. -/
+/-- Nonstrict comparison principle for Eq. (4) with `p₀₁ ≤ p₀₂` and `C₁ ≤ C₂`. -/
 theorem isAsymptoticJumpSol_le_of_le {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T p₀₁ p₀₂ C₁ C₂ t₀ : ℝ}
     {p₁ p₂ : ℝ → ℝ} (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (hK : HasCarryingCapacityHyp K T) (hC₁ : 0 ≤ C₁) (hC : C₁ ≤ C₂) (hp₀ : p₀₁ ≤ p₀₂)
@@ -1268,7 +1268,7 @@ theorem isAsymptoticJumpSol_le_of_le {f : ℝ → ℝ → ℝ} {g K : ℝ → �
       (Ico_subset_Icc_self (hg.controlAntiderivInv_mem (hy1_nn.trans hy_le))) hpP_le t
       (not_lt.mp hlt)
 
-/-- Strict comparison principle for `\eqref{Cauchy_IVP}` with `p₀₁ < p₀₂` and `C₁ ≤ C₂`. -/
+/-- Strict comparison principle for Eq. (4) with `p₀₁ < p₀₂` and `C₁ ≤ C₂`. -/
 theorem isAsymptoticJumpSol_lt_of_lt {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T p₀₁ p₀₂ C₁ C₂ t₀ : ℝ}
     {p₁ p₂ : ℝ → ℝ} (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (hK : HasCarryingCapacityHyp K T) (hC₁ : 0 ≤ C₁) (hC : C₁ ≤ C₂) (hp₀ : p₀₁ < p₀₂)
@@ -1299,7 +1299,7 @@ theorem isAsymptoticJumpSol_lt_of_lt {f : ℝ → ℝ → ℝ} {g K : ℝ → �
       (Ico_subset_Icc_self (hg.controlAntiderivInv_mem (hy1_nn.trans hy_lt.le))) hpP_lt t
       (not_lt.mp hlt)
 
-/-- Canonical solution of the two-impulse Cauchy problem `\eqref{Cauchy_IVP_2lachers}` with
+/-- Canonical solution of the two-impulse Cauchy problem Eq. (8) with
 `p(0) = 0` and jumps of sizes `C₀, C₁` at `0 < t₀ < t₁`. -/
 noncomputable def twoJumpSol (f : ℝ → ℝ → ℝ) (g K : ℝ → ℝ) (C₀ C₁ t₀ t₁ : ℝ) (t : ℝ) : ℝ :=
   if t < t₀ then 0
@@ -1317,7 +1317,7 @@ theorem twoJumpSol_def (f : ℝ → ℝ → ℝ) (g K : ℝ → ℝ) (C₀ C₁ 
           (controlAntideriv g
             (odefFlow f t₀ (controlAntiderivInv g (C₀ / K t₀)) t₁) + C₁ / K t₁)) t := by rfl
 
-/-- `twoJumpSol` solves `\eqref{Cauchy_IVP_2lachers}` under the standing hypotheses. -/
+/-- `twoJumpSol` solves Eq. (8) under the standing hypotheses. -/
 theorem twoJumpSol_spec {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T C₀ C₁ t₀ t₁ : ℝ}
     (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (hK : HasCarryingCapacityHyp K T)
@@ -1391,7 +1391,7 @@ theorem twoJumpSol_spec {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T C₀ C�
         (by filter_upwards [Ioo_mem_nhdsLT ht₀₁] with s hs; exact (hp_1 s hs.1.le hs.2).symm), ?_⟩
     rw [hp_2 t₁ le_rfl, hq₂_0, hpP₁_spec.2]; exact add_sub_cancel_left _ _
 
-/-- Global existence for the two-impulse Cauchy problem `\eqref{Cauchy_IVP_2lachers}`. -/
+/-- Global existence for the two-impulse Cauchy problem Eq. (8). -/
 theorem exists_isTwoJumpSol {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T C₀ C₁ t₀ t₁ : ℝ}
     (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (hK : HasCarryingCapacityHyp K T)
@@ -1399,7 +1399,7 @@ theorem exists_isTwoJumpSol {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T C�
     ∃ p, IsTwoJumpSol f g K C₀ C₁ t₀ t₁ p :=
   ⟨twoJumpSol f g K C₀ C₁ t₀ t₁, twoJumpSol_spec hf hg hK hC₀ hC₁ ht₀ ht₀₁⟩
 
-/-- Any solution of `\eqref{Cauchy_IVP_2lachers}` agrees with `twoJumpSol` on `ℝ₊`. -/
+/-- Any solution of Eq. (8) agrees with `twoJumpSol` on `ℝ₊`. -/
 theorem isTwoJumpSol_eq_twoJumpSol {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T C₀ C₁ t₀ t₁ : ℝ}
     {p : ℝ → ℝ} (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (hp : IsTwoJumpSol f g K C₀ C₁ t₀ t₁ p) :
@@ -1435,7 +1435,7 @@ theorem isTwoJumpSol_eq_twoJumpSol {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ}
   · exact heq₁ ⟨not_lt.mp hlt0, hlt1⟩
   · rw [← hpt₁_eq]; exact heq₂ t (not_lt.mp hlt1)
 
-/-- Uniqueness for the two-impulse Cauchy problem `\eqref{Cauchy_IVP_2lachers}` on `ℝ₊`. -/
+/-- Uniqueness for the two-impulse Cauchy problem Eq. (8) on `ℝ₊`. -/
 theorem isTwoJumpSol_unique {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T C₀ C₁ t₀ t₁ : ℝ}
     {p₁ p₂ : ℝ → ℝ} (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (h₁ : IsTwoJumpSol f g K C₀ C₁ t₀ t₁ p₁)
@@ -1444,7 +1444,7 @@ theorem isTwoJumpSol_unique {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T C�
   (isTwoJumpSol_eq_twoJumpSol hf hg h₁ t ht).trans
     (isTwoJumpSol_eq_twoJumpSol hf hg h₂ t ht).symm
 
-/-- Comparison principle for `\eqref{Cauchy_IVP_2lachers}` with `C₀ ≤ C₀'` and `C₁ ≤ C₁'`. -/
+/-- Comparison principle for Eq. (8) with `C₀ ≤ C₀'` and `C₁ ≤ C₁'`. -/
 theorem isTwoJumpSol_le_of_le {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T C₀ C₀' C₁ C₁' t₀ t₁ : ℝ}
     {p₁ p₂ : ℝ → ℝ} (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (hK : HasCarryingCapacityHyp K T)

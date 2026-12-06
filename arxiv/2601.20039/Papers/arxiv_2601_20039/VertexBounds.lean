@@ -26,8 +26,8 @@ Formalization of the vertex-coverage concentration propositions and the bounded-
 confinement lower bound from §5.2 of Vedat Levi Alev and Uriya A. First, *Hypergraph Samplers:
 Typical and Worst Case Behavior* (`arXiv:2601.20039`):
 
-1. Explicit §5.2 constants (`vertexBoundA_i`, `vertexBoundB_i`, `vertexBoundN_i`,
-   `vertexBoundA_flip`, `vertexBoundB_flip`, `vertexBoundN_flip`, `preLowerBoundA`,
+1. Explicit §5.2 constants (`vertexBoundAi`, `vertexBoundBi`, `vertexBoundNi`,
+   `vertexBoundAFlip`, `vertexBoundBFlip`, `vertexBoundNFlip`, `preLowerBoundA`,
    `preLowerBoundB`, `preLowerBoundN`, `regUnifLowerBoundN`) and their domination relations.
 2. Concentration of `|V_H(B)| / |V|` for a uniformly random `m_B`-element hyperedge subset
    (`prob_coveredVerts_uniform_le`, `prob_coveredVerts_uniform_le_grouped`).
@@ -40,8 +40,8 @@ Typical and Worst Case Behavior* (`arXiv:2601.20039`):
 
 ## Main declarations
 
-- `vertexBoundA_i`, `vertexBoundB_i`, `vertexBoundN_i`, `vertexBoundA_flip`, `vertexBoundB_flip`,
-  `vertexBoundN_flip`, `preLowerBoundA`, `preLowerBoundB`, `preLowerBoundN`, `regUnifLowerBoundN`
+- `vertexBoundAi`, `vertexBoundBi`, `vertexBoundNi`, `vertexBoundAFlip`, `vertexBoundBFlip`,
+  `vertexBoundNFlip`, `preLowerBoundA`, `preLowerBoundB`, `preLowerBoundN`, `regUnifLowerBoundN`
 - `vertexBoundA_flip_eq`, `preLowerBoundA_eq`, `vertexBoundN_i_le_vertexBoundN_flip`,
   `vertexBoundN_flip_le_preLowerBoundN`, `preLowerBoundN_zero_le_regUnifLowerBoundN`
 - `sum_verts_one_sub_pow_degree_eq_grouped`, `prob_coveredVerts_uniform_le`,
@@ -53,30 +53,30 @@ Typical and Worst Case Behavior* (`arXiv:2601.20039`):
 ## Source correspondence
 
 `main.tex` (`arXiv:2601.20039`):
-- `\label{PR:vertex-upper-bound-i}` (§5.2): `vertexBoundA_i`, `vertexBoundB_i`, `vertexBoundN_i`,
+- Proposition 5.3 (§5.2): `vertexBoundAi`, `vertexBoundBi`, `vertexBoundNi`,
   `prob_coveredVerts_uniform_le`, `prob_coveredVerts_uniform_le_grouped`.
-- `\label{PR:vertex-upper-bound-flip}` (§5.2): `vertexBoundA_flip`, `vertexBoundB_flip`,
-  `vertexBoundN_flip`, `vertexBoundA_flip_eq`, `vertexBoundN_i_le_vertexBoundN_flip`,
+- Proposition 5.4 (§5.2): `vertexBoundAFlip`, `vertexBoundBFlip`,
+  `vertexBoundNFlip`, `vertexBoundA_flip_eq`, `vertexBoundN_i_le_vertexBoundN_flip`,
   `sum_bernoulliWeight_coveredVerts_le`, `prob_coveredVerts_setBernoulli_le`,
   `prob_coveredVerts_setBernoulli_le_grouped`.
-- `\label{TH:pre-lower-bound-i}` (§5.2): `preLowerBoundA`, `preLowerBoundB`, `preLowerBoundN`,
+- Theorem 5.13 (§5.2): `preLowerBoundA`, `preLowerBoundB`, `preLowerBoundN`,
   `preLowerBoundA_eq`, `vertexBoundN_flip_le_preLowerBoundN`,
   `exists_subset_confinementProb_ge_pre`.
-- `\label{CR:lower_bound_for_reg_unif}` (§5.2): `regUnifLowerBoundN`,
+- Corollary 5.15 (§5.2): `regUnifLowerBoundN`,
   `preLowerBoundN_zero_le_regUnifLowerBoundN`, `exists_subset_confinementProb_ge_reg_unif`.
 
 ## Formalization notes
 
-1. In `\label{PR:vertex-upper-bound-i}`, and
-   `\label{TH:pre-lower-bound-i}` of `arXiv:2601.20039`, the hypotheses `1 ≤ avgUniformity H`
-   (used for `k ^ η ≤ k` in `\label{PR:vertex-upper-bound-i}` and Lipschitz continuity of `f_kr` in
-   `\label{TH:pre-lower-bound-i}`) and `μ ≤ 1 - β - 2 * η` (propagated from `\label{cor:thm0}` when
+1. In Proposition 5.3, and
+   Theorem 5.13 of `arXiv:2601.20039`, the hypotheses `1 ≤ avgUniformity H`
+   (used for `k ^ η ≤ k` in Proposition 5.3 and Lipschitz continuity of `fKr` in
+   Theorem 5.13) and `μ ≤ 1 - β - 2 * η` (propagated from Corollary 3.6 when
    `1 - β - 2 * η < 0 < μ`, e.g. `α = 0, β = 7 / 10, η = 1 / 5`) are added explicitly; both hold
-   automatically in `\label{CR:lower_bound_for_reg_unif}` and all downstream §4 and §5.3 results.
-   Direct second-moment covariance estimation also proves `\label{PR:vertex-upper-bound-i}` and
-   `\label{PR:vertex-upper-bound-flip}` without upper bounds on vertex degrees or lower bounds on
+   automatically in Corollary 5.15 and all downstream §4 and §5.3 results.
+   Direct second-moment covariance estimation also proves Proposition 5.3 and
+   Proposition 5.4 without upper bounds on vertex degrees or lower bounds on
    `|V|`.
-2. In `\label{CR:lower_bound_for_reg_unif}`, the displayed fraction `|E(A)| / |A|` is repaired to
+2. In Corollary 5.15, the displayed fraction `|E(A)| / |A|` is repaired to
    `confinementProb H A = |E(A)| / |E|`, and `regUnifLowerBoundN (sparsity H) k δ η ≤ |V|` is
    stated explicitly.
 See `Papers/arxiv_2601_20039/README.md`.
@@ -96,46 +96,46 @@ noncomputable section
 section Constants
 
 /-- Deviation constant `A_{PR:vertex-upper-bound-i}(k, r) = 2 k (r k)`. -/
-def vertexBoundA_i (k r : ℝ) : ℝ := 2 * k * (r * k)
+def vertexBoundAi (k r : ℝ) : ℝ := 2 * k * (r * k)
 
-lemma vertexBoundA_i_def (k r : ℝ) : vertexBoundA_i k r = 2 * k * (r * k) := by rfl
+lemma vertexBoundA_i_def (k r : ℝ) : vertexBoundAi k r = 2 * k * (r * k) := by rfl
 
 /-- Tail-probability constant
 `B_{PR:vertex-upper-bound-i}(k, r, γ) = 4 C_{cor:thm0} (r k) / (e² γ (log (1 - γ))²)`. -/
-def vertexBoundB_i (k r γ : ℝ) : ℝ :=
+def vertexBoundBi (k r γ : ℝ) : ℝ :=
   4 * corThm0Const * (r * k) / (Real.exp 1 ^ 2 * γ * Real.log (1 - γ) ^ 2)
 
 lemma vertexBoundB_i_def (k r γ : ℝ) :
-    vertexBoundB_i k r γ =
+    vertexBoundBi k r γ =
       4 * corThm0Const * (r * k) / (Real.exp 1 ^ 2 * γ * Real.log (1 - γ) ^ 2) := by rfl
 
 /-- Vertex-count threshold
 `N_{PR:vertex-upper-bound-i}(k, r, α, γ) = max(4 (r k) k, 2 k / (γ (1 - γ)))^((1 - 2 α)⁻¹)`. -/
-def vertexBoundN_i (k r α γ : ℝ) : ℝ :=
+def vertexBoundNi (k r α γ : ℝ) : ℝ :=
   (max (4 * (r * k) * k) (2 * k / (γ * (1 - γ)))) ^ ((1 - 2 * α)⁻¹)
 
 lemma vertexBoundN_i_def (k r α γ : ℝ) :
-    vertexBoundN_i k r α γ =
+    vertexBoundNi k r α γ =
       (max (4 * (r * k) * k) (2 * k / (γ * (1 - γ)))) ^ ((1 - 2 * α)⁻¹) := by rfl
 
 /-- Deviation constant `A_{PR:vertex-upper-bound-flip}(k, r) = 2 k (r k) + r k`. -/
-def vertexBoundA_flip (k r : ℝ) : ℝ := 2 * k * (r * k) + r * k
+def vertexBoundAFlip (k r : ℝ) : ℝ := 2 * k * (r * k) + r * k
 
-lemma vertexBoundA_flip_def (k r : ℝ) : vertexBoundA_flip k r = 2 * k * (r * k) + r * k := by rfl
+lemma vertexBoundA_flip_def (k r : ℝ) : vertexBoundAFlip k r = 2 * k * (r * k) + r * k := by rfl
 
 /-- Tail-probability constant
 `B_{PR:vertex-upper-bound-flip}(k, r, γ) = 8 C_{cor:thm0} (r k) / (e² γ (log (1 - γ/2))²) + 2`. -/
-def vertexBoundB_flip (k r γ : ℝ) : ℝ :=
+def vertexBoundBFlip (k r γ : ℝ) : ℝ :=
   8 * corThm0Const * (r * k) /
       (Real.exp 1 ^ 2 * γ * Real.log (1 - (1 / 2 : ℝ) * γ) ^ 2) + 2
 
 lemma vertexBoundB_flip_def (k r γ : ℝ) :
-    vertexBoundB_flip k r γ =
+    vertexBoundBFlip k r γ =
       8 * corThm0Const * (r * k) /
           (Real.exp 1 ^ 2 * γ * Real.log (1 - (1 / 2 : ℝ) * γ) ^ 2) + 2 := by rfl
 
 /-- Vertex-count threshold `N_{PR:vertex-upper-bound-flip}(k, r, α, β, γ, η)`. -/
-def vertexBoundN_flip (k r α β γ η : ℝ) : ℝ :=
+def vertexBoundNFlip (k r α β γ η : ℝ) : ℝ :=
   max (max ((4 * (r * k) * k) ^ ((1 - 2 * α)⁻¹))
       ((8 * k / (γ * (1 - γ))) ^ ((1 - 2 * α)⁻¹)))
     (max ((2 / (γ * (1 - γ))) ^ (η⁻¹))
@@ -143,7 +143,7 @@ def vertexBoundN_flip (k r α β γ η : ℝ) : ℝ :=
           (((1 - α - β - η) * (1 - 2 * η) - α) * k)) ^ (2 * (1 - 2 * η)⁻¹)))
 
 lemma vertexBoundN_flip_def (k r α β γ η : ℝ) :
-    vertexBoundN_flip k r α β γ η =
+    vertexBoundNFlip k r α β γ η =
       max (max ((4 * (r * k) * k) ^ ((1 - 2 * α)⁻¹))
           ((8 * k / (γ * (1 - γ))) ^ ((1 - 2 * α)⁻¹)))
         (max ((2 / (γ * (1 - γ))) ^ (η⁻¹))
@@ -198,22 +198,22 @@ lemma regUnifLowerBoundN_def (r k δ η : ℝ) :
         (max ((r * (4 * k ^ 2 + 2 * k) / (δ * (1 - δ))) ^ (η⁻¹))
           (k ^ (2 * (1 - 2 * η)⁻¹))) := by rfl
 
-/-- Algebraic relation `vertexBoundA_flip k r = vertexBoundA_i k r + r * k`. -/
+/-- Algebraic relation `vertexBoundAFlip k r = vertexBoundAi k r + r * k`. -/
 theorem vertexBoundA_flip_eq (k r : ℝ) :
-    vertexBoundA_flip k r = vertexBoundA_i k r + r * k := by
+    vertexBoundAFlip k r = vertexBoundAi k r + r * k := by
   rw [vertexBoundA_flip_def, vertexBoundA_i_def]
 
-/-- Algebraic relation `preLowerBoundA k r = k * vertexBoundA_flip k r`. -/
+/-- Algebraic relation `preLowerBoundA k r = k * vertexBoundAFlip k r`. -/
 theorem preLowerBoundA_eq (k r : ℝ) :
-    preLowerBoundA k r = k * vertexBoundA_flip k r := by
+    preLowerBoundA k r = k * vertexBoundAFlip k r := by
   rw [preLowerBoundA_def, vertexBoundA_flip_def]; ring
 
-/-- Uniform domination of `vertexBoundN_i k r α lam` on `[γ / 2, 1 / 2 + γ / 2]` by
-`vertexBoundN_flip k r α β γ η`. -/
+/-- Uniform domination of `vertexBoundNi k r α lam` on `[γ / 2, 1 / 2 + γ / 2]` by
+`vertexBoundNFlip k r α β γ η`. -/
 theorem vertexBoundN_i_le_vertexBoundN_flip {k r α β γ η lam : ℝ}
     (hk : 0 ≤ k) (hα : α < 1 / 2) (hγ : γ ∈ Set.Ioo (0 : ℝ) 1)
     (hlam : lam ∈ Set.Icc (γ / 2) (1 / 2 + γ / 2)) :
-    vertexBoundN_i k r α lam ≤ vertexBoundN_flip k r α β γ η := by
+    vertexBoundNi k r α lam ≤ vertexBoundNFlip k r α β γ η := by
   have hp : 0 ≤ (1 - 2 * α)⁻¹ := inv_nonneg.mpr (by linarith)
   have hγ0 : 0 < γ := hγ.1
   have hγq : 0 < γ * (1 - γ) := mul_pos hγ0 (sub_pos.mpr hγ.2)
@@ -231,12 +231,12 @@ theorem vertexBoundN_i_le_vertexBoundN_flip {k r α β γ η lam : ℝ}
       (by field_simp [hγq.ne']; ring)
   · rw [max_eq_left hmax]; exact le_max_left _ _
 
-/-- Uniform domination of `vertexBoundN_flip k r α β γ η` on `[δ / (2 r k), δ]` by
+/-- Uniform domination of `vertexBoundNFlip k r α β γ η` on `[δ / (2 r k), δ]` by
 `preLowerBoundN k r δ α β η`. -/
 theorem vertexBoundN_flip_le_preLowerBoundN {k r δ α β γ η : ℝ}
     (hk : 0 ≤ k) (hd : 1 ≤ r * k) (hα : α < 1 / 2) (hη : 0 < η)
     (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) (hγ : γ ∈ Set.Icc (δ / (2 * (r * k))) δ) :
-    vertexBoundN_flip k r α β γ η ≤ preLowerBoundN k r δ α β η := by
+    vertexBoundNFlip k r α β γ η ≤ preLowerBoundN k r δ α β η := by
   have hrk0 : 0 < r * k := by linarith
   have hδ0 : 0 < δ := hδ.1
   have hp : 0 ≤ (1 - 2 * α)⁻¹ := inv_nonneg.mpr (by linarith)
@@ -520,8 +520,8 @@ variable {V E : Type*}
 `k = avgUniformity H ≥ 1`, `d = avgDegree H ≥ 1`, `r = sparsity H`, and `|e| ≤ k |V|^β` for all
 `e ∈ H.edges`, if `B` is chosen uniformly among `m_B`-element subsets of `H.edges`
 (`m_B = γ |E|`, `γ ∈ (0, 1)`), then for `η ∈ (0, 1 / 2)` and `μ ≤ 1 - β - 2 η`,
-`P[|V_H(B)| / |V| ≤ |V|⁻¹ ∑_{v ∈ V} (1 - (1 - γ)^deg(v)) + vertexBoundA_i k r |V|^(-η)] ≥
-1 - vertexBoundB_i k r γ |V|^(-μ)`. -/
+`P[|V_H(B)| / |V| ≤ |V|⁻¹ ∑_{v ∈ V} (1 - (1 - γ)^deg(v)) + vertexBoundAi k r |V|^(-η)] ≥
+1 - vertexBoundBi k r γ |V|^(-μ)`. -/
 theorem prob_coveredVerts_uniform_le [DecidableEq V] [MeasurableSpace (Finset E)]
     [MeasurableSingletonClass (Finset E)] {H : MultiHypergraph V E} {m_B : ℕ}
     {β γ η μ : ℝ} (hV : H.verts.Nonempty) (hE : H.edges.Nonempty)
@@ -529,11 +529,11 @@ theorem prob_coveredVerts_uniform_le [DecidableEq V] [MeasurableSpace (Finset E)
     (hγ : γ ∈ Set.Ioo (0 : ℝ) 1) (hη : η ∈ Set.Ioo (0 : ℝ) (1 / 2))
     (hμ_le : μ ≤ 1 - β - 2 * η) (hm_B : (m_B : ℝ) = γ * (#H.edges : ℝ))
     (hinc : ∀ e ∈ H.edges, (#(H.inc e) : ℝ) ≤ avgUniformity H * (#H.verts : ℝ) ^ β) :
-    1 - vertexBoundB_i (avgUniformity H) (sparsity H) γ * (#H.verts : ℝ) ^ (-μ) ≤
+    1 - vertexBoundBi (avgUniformity H) (sparsity H) γ * (#H.verts : ℝ) ^ (-μ) ≤
       (ProbabilityTheory.uniformOn (H.edges.powersetCard m_B : Set (Finset E))).real
         {B | (#(coveredVerts H B) : ℝ) / (#H.verts : ℝ) ≤
           (1 / (#H.verts : ℝ)) * (∑ v ∈ H.verts, (1 - (1 - γ) ^ (H.degree v))) +
-            vertexBoundA_i (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)} := by
+            vertexBoundAi (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)} := by
   classical
   set n : ℝ := (#H.verts : ℝ)
   set M : ℕ := #H.edges
@@ -704,7 +704,7 @@ theorem prob_coveredVerts_uniform_le [DecidableEq V] [MeasurableSpace (Finset E)
         ((mul_le_mul_of_nonneg_left hle_single (inv_nonneg.mpr hs_pos.le)).trans_eq
           hsingle_val)).trans (one_sub_le_four_div_exp_sq_mul_log_sq hγ)
   let P : Finset E → Prop := fun B ↦
-    (#(coveredVerts H B) : ℝ) / n ≤ meanB + vertexBoundA_i k r * n ^ (-η)
+    (#(coveredVerts H B) : ℝ) / n ≤ meanB + vertexBoundAi k r * n ^ (-η)
   rw [uniformOn_finset_real_eq_card_div]
   have hpart : (#(s.filter P) : ℝ) + (#(s.filter (fun B ↦ ¬ P B)) : ℝ) = (#s : ℝ) := by
     exact_mod_cast Finset.card_filter_add_card_filter_not (s := s) (p := P)
@@ -714,11 +714,11 @@ theorem prob_coveredVerts_uniform_le [DecidableEq V] [MeasurableSpace (Finset E)
     have hfeq : @Finset.filter (Finset E) (· ∈ {B | P B}) (Classical.decPred _) s = s.filter P := by
       ext B; simp [P]
     rw [hfeq, eq_sub_iff_add_eq, ← add_div, hpart, div_self hs_pos.ne']
-  change 1 - vertexBoundB_i k r γ * n ^ (-μ) ≤
+  change 1 - vertexBoundBi k r γ * n ^ (-μ) ≤
     (#(@Finset.filter (Finset E) (· ∈ {B | P B}) (Classical.decPred _) s) : ℝ) / (#s : ℝ)
   rw [hgood_eq]
   suffices hbad : (#(s.filter (fun B ↦ ¬ P B)) : ℝ) / (#s : ℝ) ≤
-      vertexBoundB_i k r γ * n ^ (-μ) by linarith
+      vertexBoundBi k r γ * n ^ (-μ) by linarith
   set t : ℝ := k * d * n ^ (-η)
   have ht_pos : 0 < t := mul_pos (mul_pos (by linarith) (by linarith)) (Real.rpow_pos_of_pos hn0 _)
   have hbad_le : (#(s.filter (fun B ↦ ¬ P B)) : ℝ) / (#s : ℝ) ≤
@@ -731,9 +731,9 @@ theorem prob_coveredVerts_uniform_le [DecidableEq V] [MeasurableSpace (Finset E)
     · simp only [hBP, not_true_eq_false, ↓reduceIte, zero_mul]
       exact sq_nonneg _
     · simp only [hBP, not_false_eq_true, ↓reduceIte, one_mul]
-      have hgt : meanB + vertexBoundA_i k r * n ^ (-η) < (#(coveredVerts H B) : ℝ) / n :=
+      have hgt : meanB + vertexBoundAi k r * n ^ (-η) < (#(coveredVerts H B) : ℝ) / n :=
         not_le.mp hBP
-      have hAi : vertexBoundA_i k r * n ^ (-η) = 2 * t := by
+      have hAi : vertexBoundAi k r * n ^ (-η) = 2 * t := by
         dsimp only [t]; rw [vertexBoundA_i_def, ← hdrk]; ring
       exact pow_le_pow_left₀ ht_pos.le (by linarith [hmean_shift, hAi]) 2
   have hcomb : (Clog * d * k * n ^ (-(1 - β))) / t ^ 2 =
@@ -749,7 +749,7 @@ theorem prob_coveredVerts_uniform_le [DecidableEq V] [MeasurableSpace (Finset E)
         = (Clog * d * k / (k ^ 2 * d ^ 2)) * (n ^ (-(1 - β)) / n ^ (-2 * η)) := by ring
       _ = (Clog / (k * d)) * n ^ (-(1 - β - 2 * η)) := by
           rw [hrp]; congr 1; field_simp [(by linarith : k ≠ 0), (by linarith : d ≠ 0)]
-  have hB_le : Clog / (k * d) ≤ vertexBoundB_i k r γ := by
+  have hB_le : Clog / (k * d) ≤ vertexBoundBi k r γ := by
     refine (div_le_self hClog_nn (one_le_mul_of_one_le_of_one_le hk1 hd1)).trans ?_
     dsimp only [Clog]; rw [vertexBoundB_i_def, ← hdrk, corThm0Const_def]
     exact div_le_div_of_nonneg_right (by linarith) (by positivity)
@@ -768,13 +768,13 @@ theorem prob_coveredVerts_uniform_le_grouped [DecidableEq V] [MeasurableSpace (F
     (hγ : γ ∈ Set.Ioo (0 : ℝ) 1) (hη : η ∈ Set.Ioo (0 : ℝ) (1 / 2))
     (hμ_le : μ ≤ 1 - β - 2 * η) (hm_B : (m_B : ℝ) = γ * (#H.edges : ℝ))
     (hinc : ∀ e ∈ H.edges, (#(H.inc e) : ℝ) ≤ avgUniformity H * (#H.verts : ℝ) ^ β) :
-    1 - vertexBoundB_i (avgUniformity H) (sparsity H) γ * (#H.verts : ℝ) ^ (-μ) ≤
+    1 - vertexBoundBi (avgUniformity H) (sparsity H) γ * (#H.verts : ℝ) ^ (-μ) ≤
       (ProbabilityTheory.uniformOn (H.edges.powersetCard m_B : Set (Finset E))).real
         {B | (#(coveredVerts H B) : ℝ) / (#H.verts : ℝ) ≤
           (∑ i : Fin m,
             ((#(H.verts.filter (fun v ↦ H.degree v = d_enum i)) : ℝ) / (#H.verts : ℝ)) *
               (1 - (1 - γ) ^ (d_enum i))) +
-            vertexBoundA_i (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)} := by
+            vertexBoundAi (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)} := by
   rw [← sum_verts_one_sub_pow_degree_eq_grouped hd_inj hd_cover γ]
   exact prob_coveredVerts_uniform_le hV hE hk1 hd1 hγ hη hμ_le hm_B hinc
 
@@ -796,7 +796,7 @@ private lemma sum_bernoulliWeight_coveredVerts_le_tight [DecidableEq V]
       ∑ B ∈ H.edges.powerset.filter (fun B ↦
           (#(coveredVerts H B) : ℝ) / (#H.verts : ℝ) ≤
             (1 / (#H.verts : ℝ)) * (∑ v ∈ H.verts, (1 - (1 - γ) ^ (H.degree v))) +
-              vertexBoundA_flip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)),
+              vertexBoundAFlip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)),
         bernoulliWeight H.edges γ B := by
   classical
   set n : ℝ := (#H.verts : ℝ)
@@ -867,11 +867,11 @@ private lemma sum_bernoulliWeight_coveredVerts_le_tight [DecidableEq V]
         mul_nonneg (pow_nonneg (sub_pos.mpr hγ.2).le _) (pow_nonneg (sub_pos.mpr hγ.2).le _)
       exact ((sub_le_self _ hmz_nn).trans hpow).trans (one_sub_le_four_div_exp_sq_mul_log_sq hγ)
   let P : Finset E → Prop := fun B ↦
-    (#(coveredVerts H B) : ℝ) / n ≤ meanB + vertexBoundA_flip k r * n ^ (-η)
+    (#(coveredVerts H B) : ℝ) / n ≤ meanB + vertexBoundAFlip k r * n ^ (-η)
   have hpart := Finset.sum_filter_add_sum_filter_not H.edges.powerset P (bernoulliWeight H.edges γ)
   rw [sum_bernoulliWeight_eq_one] at hpart
-  set t : ℝ := vertexBoundA_flip k r * n ^ (-η)
-  have hA_pos : 0 < vertexBoundA_flip k r := by rw [vertexBoundA_flip_def, ← hdrk]; nlinarith
+  set t : ℝ := vertexBoundAFlip k r * n ^ (-η)
+  have hA_pos : 0 < vertexBoundAFlip k r := by rw [vertexBoundA_flip_def, ← hdrk]; nlinarith
   have ht_pos : 0 < t := mul_pos hA_pos (Real.rpow_pos_of_pos hn0 _)
   have hbad_le : ∑ B ∈ H.edges.powerset.filter (fun B ↦ ¬ P B), bernoulliWeight H.edges γ B ≤
       bernoulliExpectation H.edges γ
@@ -889,7 +889,7 @@ private lemma sum_bernoulliWeight_coveredVerts_le_tight [DecidableEq V]
         (pow_le_pow_left₀ ht_pos.le (by linarith [not_le.mp (Finset.mem_filter.mp hB).2]) 2)
         (bernoulliWeight_nonneg hγ_icc)
     linarith
-  have hA_sq : 8 * d * k ≤ (vertexBoundA_flip k r) ^ 2 := by
+  have hA_sq : 8 * d * k ≤ (vertexBoundAFlip k r) ^ 2 := by
     rw [vertexBoundA_flip_def, ← hdrk]
     have hid : (2 * k * d + d) ^ 2 - 8 * d * k =
         (d * (2 * k - 1)) ^ 2 + 8 * d * k * (d - 1) := by ring
@@ -923,7 +923,7 @@ private lemma sum_bernoulliWeight_coveredVerts_le_tight [DecidableEq V]
 
 private lemma inv_two_exp_log_sq_le_vertexBoundB_flip {k r γ : ℝ}
     (hd1 : 1 ≤ r * k) (hγ : γ ∈ Set.Ioo (0 : ℝ) 1) :
-    1 / (2 * Real.exp 1 ^ 2 * γ * Real.log (1 - γ) ^ 2) ≤ vertexBoundB_flip k r γ := by
+    1 / (2 * Real.exp 1 ^ 2 * γ * Real.log (1 - γ) ^ 2) ≤ vertexBoundBFlip k r γ := by
   have hγ0 : 0 < γ := hγ.1
   have h1γ0 : 0 < 1 - γ := sub_pos.mpr hγ.2
   have hhalf0 : 0 < 1 - (1 / 2 : ℝ) * γ := by linarith [hγ.2]
@@ -952,19 +952,19 @@ private lemma inv_two_exp_log_sq_le_vertexBoundB_flip {k r γ : ℝ}
 /-- **Proposition `PR:vertex-upper-bound-flip` (finite `bernoulliWeight` form)**: for a
 multi-hypergraph `H` with `d = avgDegree H ≥ 1` and `|e| ≤ avgUniformity H * |V|^β` for all
 `e ∈ H.edges`, the `γ`-Bernoulli weight of edge subsets `B ⊆ H.edges` with
-`|V_H(B)| / |V| ≤ |V|⁻¹ ∑_{v ∈ V} (1 - (1 - γ)^deg(v)) + vertexBoundA_flip k r |V|^(-η)`
-is at least `1 - vertexBoundB_flip k r γ |V|^(-μ)` whenever `μ ≤ 1 - β - 2 η`. -/
+`|V_H(B)| / |V| ≤ |V|⁻¹ ∑_{v ∈ V} (1 - (1 - γ)^deg(v)) + vertexBoundAFlip k r |V|^(-η)`
+is at least `1 - vertexBoundBFlip k r γ |V|^(-μ)` whenever `μ ≤ 1 - β - 2 η`. -/
 theorem sum_bernoulliWeight_coveredVerts_le [DecidableEq V]
     {H : MultiHypergraph V E} {β γ η μ : ℝ}
     (hV : H.verts.Nonempty) (hE : H.edges.Nonempty)
     (hd1 : 1 ≤ avgDegree H) (hγ : γ ∈ Set.Ioo (0 : ℝ) 1)
     (hμ_le : μ ≤ 1 - β - 2 * η)
     (hinc : ∀ e ∈ H.edges, (#(H.inc e) : ℝ) ≤ avgUniformity H * (#H.verts : ℝ) ^ β) :
-    1 - vertexBoundB_flip (avgUniformity H) (sparsity H) γ * (#H.verts : ℝ) ^ (-μ) ≤
+    1 - vertexBoundBFlip (avgUniformity H) (sparsity H) γ * (#H.verts : ℝ) ^ (-μ) ≤
       ∑ B ∈ H.edges.powerset.filter (fun B ↦
           (#(coveredVerts H B) : ℝ) / (#H.verts : ℝ) ≤
             (1 / (#H.verts : ℝ)) * (∑ v ∈ H.verts, (1 - (1 - γ) ^ (H.degree v))) +
-              vertexBoundA_flip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)),
+              vertexBoundAFlip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)),
         bernoulliWeight H.edges γ B := by
   have hγ0 : 0 < γ := hγ.1
   have hn1 : (1 : ℝ) ≤ (#H.verts : ℝ) := Nat.one_le_cast.mpr (Finset.card_pos.mpr hV)
@@ -979,24 +979,24 @@ theorem sum_bernoulliWeight_coveredVerts_le [DecidableEq V]
 /-- **Proposition `PR:vertex-upper-bound-flip` (canonical `ProbabilityTheory.setBernoulli` form)**:
 under `ProbabilityTheory.setBernoulli (H.edges : Set E) γ`, the vertex coverage fraction of
 `restrictFinset H.edges B` concentrates below its expected value plus
-`vertexBoundA_flip k r |V|^(-η)` with probability at least
-`1 - vertexBoundB_flip k r γ |V|^(-μ)`. -/
+`vertexBoundAFlip k r |V|^(-η)` with probability at least
+`1 - vertexBoundBFlip k r γ |V|^(-μ)`. -/
 theorem prob_coveredVerts_setBernoulli_le [DecidableEq V]
     {H : MultiHypergraph V E} {γ : unitInterval} {β η μ : ℝ}
     (hV : H.verts.Nonempty) (hE : H.edges.Nonempty)
     (hd1 : 1 ≤ avgDegree H) (hγ : (γ : ℝ) ∈ Set.Ioo (0 : ℝ) 1)
     (hμ_le : μ ≤ 1 - β - 2 * η)
     (hinc : ∀ e ∈ H.edges, (#(H.inc e) : ℝ) ≤ avgUniformity H * (#H.verts : ℝ) ^ β) :
-    1 - vertexBoundB_flip (avgUniformity H) (sparsity H) (γ : ℝ) * (#H.verts : ℝ) ^ (-μ) ≤
+    1 - vertexBoundBFlip (avgUniformity H) (sparsity H) (γ : ℝ) * (#H.verts : ℝ) ^ (-μ) ≤
       (ProbabilityTheory.setBernoulli (H.edges : Set E) γ).real
         {B : Set E | (#(coveredVerts H (restrictFinset H.edges B)) : ℝ) / (#H.verts : ℝ) ≤
           (1 / (#H.verts : ℝ)) * (∑ v ∈ H.verts, (1 - (1 - (γ : ℝ)) ^ (H.degree v))) +
-            vertexBoundA_flip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)} := by
+            vertexBoundAFlip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)} := by
   classical
   rw [setBernoulli_real_eq_sum_bernoulliWeight H.edges γ
     (fun B ↦ (#(coveredVerts H B) : ℝ) / (#H.verts : ℝ) ≤
       (1 / (#H.verts : ℝ)) * (∑ v ∈ H.verts, (1 - (1 - (γ : ℝ)) ^ (H.degree v))) +
-        vertexBoundA_flip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η))]
+        vertexBoundAFlip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η))]
   exact sum_bernoulliWeight_coveredVerts_le hV hE hd1 hγ hμ_le hinc
 
 /-- Grouped degree-distribution formulation of Proposition `PR:vertex-upper-bound-flip` under
@@ -1007,13 +1007,13 @@ theorem prob_coveredVerts_setBernoulli_le_grouped [DecidableEq V]
     (hd_inj : Function.Injective d_enum) (hd_cover : ∀ v ∈ H.verts, ∃ i, H.degree v = d_enum i)
     (hγ : (γ : ℝ) ∈ Set.Ioo (0 : ℝ) 1) (hμ_le : μ ≤ 1 - β - 2 * η)
     (hinc : ∀ e ∈ H.edges, (#(H.inc e) : ℝ) ≤ avgUniformity H * (#H.verts : ℝ) ^ β) :
-    1 - vertexBoundB_flip (avgUniformity H) (sparsity H) (γ : ℝ) * (#H.verts : ℝ) ^ (-μ) ≤
+    1 - vertexBoundBFlip (avgUniformity H) (sparsity H) (γ : ℝ) * (#H.verts : ℝ) ^ (-μ) ≤
       (ProbabilityTheory.setBernoulli (H.edges : Set E) γ).real
         {B : Set E | (#(coveredVerts H (restrictFinset H.edges B)) : ℝ) / (#H.verts : ℝ) ≤
           (∑ i : Fin m,
             ((#(H.verts.filter (fun v ↦ H.degree v = d_enum i)) : ℝ) / (#H.verts : ℝ)) *
                (1 - (1 - (γ : ℝ)) ^ (d_enum i))) +
-            vertexBoundA_flip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)} := by
+            vertexBoundAFlip (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η)} := by
   rw [← sum_verts_one_sub_pow_degree_eq_grouped hd_inj hd_cover (γ : ℝ)]
   exact prob_coveredVerts_setBernoulli_le hV hE hd1 hγ hμ_le hinc
 
@@ -1095,7 +1095,7 @@ private lemma exists_gamma_confinement_expectation_ge [DecidableEq V]
     ∃ γ ∈ Set.Ioo (0 : ℝ) 1,
       δt / avgDegree H ≤ γ ∧
       (1 / (#H.verts : ℝ)) * (∑ v ∈ H.verts, (1 - (1 - γ) ^ (H.degree v))) = δt ∧
-      f_kr (avgUniformity H) (sparsity H) δt ≤
+      fKr (avgUniformity H) (sparsity H) δt ≤
         bernoulliExpectation H.edges γ (fun B ↦ confinementProb H (coveredVerts H B)) := by
   classical
   set n : ℝ := (#H.verts : ℝ)
@@ -1238,7 +1238,7 @@ theorem exists_subset_confinementProb_ge_pre_sharp [DecidableEq V]
     (hmin_or_reg : (∀ v ∈ H.verts, 3 ≤ H.degree v) ∨ (∃ d_reg : ℕ, H.IsRegular d_reg))
     (hn : preLowerBoundN (avgUniformity H) (sparsity H) δ α β η ≤ (#H.verts : ℝ)) :
     ∃ A ⊆ H.verts, (#A : ℝ) ≤ δ * (#H.verts : ℝ) ∧
-      f_kr (avgUniformity H) (sparsity H) δ -
+      fKr (avgUniformity H) (sparsity H) δ -
           preLowerBoundA (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η) -
           (512 * corThm0Const * (sparsity H * avgUniformity H) ^ 4 /
             (Real.exp 1 ^ 2 * δ ^ 3)) *
@@ -1261,28 +1261,28 @@ theorem exists_subset_confinementProb_ge_pre_sharp [DecidableEq V]
   have hr_ge : 1 / k ≤ r := (div_le_iff₀ hk0).mpr (hdrk ▸ hd1)
   by_cases hB_big : 1 ≤ Bsharp * n ^ (-μ)
   · refine ⟨∅, Finset.empty_subset _, by simp [mul_nonneg hδ0.le hn0.le], ?_⟩
-    have hf1 : f_kr k r δ ≤ 1 := (f_kr_mem_Icc hk0 hr_ge ⟨hδ0.le, hδ.2.le⟩).2
+    have hf1 : fKr k r δ ≤ 1 := (f_kr_mem_Icc hk0 hr_ge ⟨hδ0.le, hδ.2.le⟩).2
     have hA_nn : 0 ≤ preLowerBoundA k r * n ^ (-η) :=
       mul_nonneg (by rw [preLowerBoundA_def, ← hdrk]; positivity) (Real.rpow_nonneg hn0.le _)
     linarith [confinementProb_nonneg H ∅]
   push Not at hB_big
   rw [preLowerBoundN_def] at hn
-  set ε : ℝ := vertexBoundA_flip k r * n ^ (-η)
-  have hAf_pos : 0 < vertexBoundA_flip k r := by rw [vertexBoundA_flip_def, ← hdrk]; nlinarith
+  set ε : ℝ := vertexBoundAFlip k r * n ^ (-η)
+  have hAf_pos : 0 < vertexBoundAFlip k r := by rw [vertexBoundA_flip_def, ← hdrk]; nlinarith
   have hε_pos : 0 < ε := mul_pos hAf_pos (Real.rpow_pos_of_pos hn0 _)
   have hε_le : ε ≤ δ / 2 := by
-    have hN4 : (2 * vertexBoundA_flip k r / δ) ^ (η⁻¹) ≤ n := by
-      rw [← show (4 * (r * k) * k + 2 * (r * k)) / δ = 2 * vertexBoundA_flip k r / δ by
+    have hN4 : (2 * vertexBoundAFlip k r / δ) ^ (η⁻¹) ≤ n := by
+      rw [← show (4 * (r * k) * k + 2 * (r * k)) / δ = 2 * vertexBoundAFlip k r / δ by
         rw [vertexBoundA_flip_def]; ring]
       exact (((le_max_right _ _).trans (le_max_left _ _)).trans (le_max_right _ _)).trans hn
-    have hbase_pos : 0 < 2 * vertexBoundA_flip k r / δ := by positivity
+    have hbase_pos : 0 < 2 * vertexBoundAFlip k r / δ := by positivity
     have hpow := Real.rpow_le_rpow (Real.rpow_nonneg hbase_pos.le _) hN4 hη.1.le
     rw [← Real.rpow_mul hbase_pos.le, inv_mul_cancel₀ hη.1.ne', Real.rpow_one] at hpow
     have hmul := mul_le_mul_of_nonneg_right hpow (Real.rpow_nonneg hn0.le (-η))
     rw [← Real.rpow_add hn0, add_neg_cancel, Real.rpow_zero] at hmul
     have hdiv1 : 2 * ε / δ ≤ 1 := by
-      dsimp only [ε]; linarith [hmul, show 2 * (vertexBoundA_flip k r * n ^ (-η)) / δ =
-        2 * vertexBoundA_flip k r / δ * n ^ (-η) by ring]
+      dsimp only [ε]; linarith [hmul, show 2 * (vertexBoundAFlip k r * n ^ (-η)) / δ =
+        2 * vertexBoundAFlip k r / δ * n ^ (-η) by ring]
     linarith [(div_le_one hδ0).mp hdiv1]
   set δt : ℝ := δ - ε
   have hδt_half : δ / 2 ≤ δt := by dsimp only [δt]; linarith
@@ -1371,7 +1371,7 @@ theorem exists_subset_confinementProb_ge_pre_sharp [DecidableEq V]
   have hA_eq : k * ε = preLowerBoundA k r * n ^ (-η) := by
     dsimp only [ε]; rw [← mul_assoc, ← preLowerBoundA_eq]
   have h2b : 2 * b = Bsharp * n ^ (-μ) := by dsimp only [b]; ring
-  linarith [le_abs_self (f_kr k r δ - f_kr k r δt), hlip, hA_eq, hexp_ge, hBX, h2b]
+  linarith [le_abs_self (fKr k r δ - fKr k r δt), hlip, hA_eq, hexp_ge, hBX, h2b]
 
 /-- **Theorem `TH:pre-lower-bound-i`**: for a multi-hypergraph `H` with `k = avgUniformity H ≥ 1`,
 `d = avgDegree H ≥ 1`, `r = sparsity H`, vertex degrees bounded by `d |V|^α`, hyperedge sizes
@@ -1379,7 +1379,7 @@ bounded by `k |V|^β`, and either minimum vertex degree at least `3` or regulari
 `preLowerBoundN k r δ α β η ≤ |V|` (`α ∈ [0, 1 / 2)`, `δ ∈ (0, 1)`, `η ∈ (0, 1 / 2)`,
 `0 < μ ≤ 1 - β - 2 η` where `μ = (1 - α - β - η)(1 - 2 η) - α`), there exists `A ⊆ H.verts` with
 `#A ≤ δ |V|` and
-`f_kr k r δ - preLowerBoundA k r |V|^(-η) - preLowerBoundB k r δ |V|^(-μ)` at most
+`fKr k r δ - preLowerBoundA k r |V|^(-η) - preLowerBoundB k r δ |V|^(-μ)` at most
 `confinementProb H A`. -/
 theorem exists_subset_confinementProb_ge_pre [DecidableEq V]
     {H : MultiHypergraph V E} {α β δ η : ℝ}
@@ -1394,7 +1394,7 @@ theorem exists_subset_confinementProb_ge_pre [DecidableEq V]
     (hmin_or_reg : (∀ v ∈ H.verts, 3 ≤ H.degree v) ∨ (∃ d_reg : ℕ, H.IsRegular d_reg))
     (hn : preLowerBoundN (avgUniformity H) (sparsity H) δ α β η ≤ (#H.verts : ℝ)) :
     ∃ A ⊆ H.verts, (#A : ℝ) ≤ δ * (#H.verts : ℝ) ∧
-      f_kr (avgUniformity H) (sparsity H) δ -
+      fKr (avgUniformity H) (sparsity H) δ -
           preLowerBoundA (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η) -
           preLowerBoundB (avgUniformity H) (sparsity H) δ *
             (#H.verts : ℝ) ^ (-((1 - α - β - η) * (1 - 2 * η) - α)) ≤
@@ -1410,7 +1410,7 @@ theorem exists_subset_confinementProb_ge_pre [DecidableEq V]
 /-- **Corollary `CR:lower_bound_for_reg_unif`**: for any `d_reg`-regular `k`-uniform
 multi-hypergraph `H` (`k ≥ 2`) with at least one edge, `δ ∈ (0, 1)`, `η ∈ (0, 1 / 2)`, and
 `regUnifLowerBoundN (sparsity H) k δ η ≤ |V|`, there exists `A ⊆ H.verts` with `#A ≤ δ |V|` and
-`f_kr k (sparsity H) δ - preLowerBoundA k (sparsity H) |V|^(-η) -
+`fKr k (sparsity H) δ - preLowerBoundA k (sparsity H) |V|^(-η) -
 preLowerBoundB k (sparsity H) δ |V|^(-(1 - η)(1 - 2 η)) ≤ confinementProb H A`. -/
 theorem exists_subset_confinementProb_ge_reg_unif [DecidableEq V]
     {H : MultiHypergraph V E} {k d_reg : ℕ} {δ η : ℝ}
@@ -1419,7 +1419,7 @@ theorem exists_subset_confinementProb_ge_reg_unif [DecidableEq V]
     (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) (hη : η ∈ Set.Ioo (0 : ℝ) (1 / 2))
     (hn : regUnifLowerBoundN (sparsity H) (k : ℝ) δ η ≤ (#H.verts : ℝ)) :
     ∃ A ⊆ H.verts, (#A : ℝ) ≤ δ * (#H.verts : ℝ) ∧
-      f_kr (k : ℝ) (sparsity H) δ -
+      fKr (k : ℝ) (sparsity H) δ -
           preLowerBoundA (k : ℝ) (sparsity H) * (#H.verts : ℝ) ^ (-η) -
           preLowerBoundB (k : ℝ) (sparsity H) δ *
             (#H.verts : ℝ) ^ (-(1 - η) * (1 - 2 * η)) ≤

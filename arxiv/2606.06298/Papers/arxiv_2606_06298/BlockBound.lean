@@ -56,17 +56,16 @@ number of edges of an $n$-vertex $k$-cactus from Section 2 of Yuanqiu Huang and 
 
 ## Source correspondence
 
-Corresponds to Section 2 (Lemma 2.1, Proposition 2.2, Claim 2.3, and Claim 2.4) of
-`arXiv:2606.06298v2`:
-- Lemma 2.1: `card_edgeFinset_le_of_isBiconnected`,
+Corresponds to Section 2 of `The_density_of_k-cacti_hz.tex` (`arXiv:2606.06298v2`):
+- Lemma 2.1 (`The_density_of_k-cacti_hz.tex:550-555`): `card_edgeFinset_le_of_isBiconnected`,
   `card_edgeFinset_le_of_isVertexConnected_two`.
-- Proposition 2.2 (including Claim 2.3, Claim 2.4, block-cut tree summation, and bridge-addition
-  reduction; `[Nonempty V]` makes explicit the standard nonempty-graph convention $n \ge 1$):
-  `card_edgeFinset_induce_block_le_min`, `blockThresholdRoot`,
-  `min_add_choose_two_le_secant`, `card_edgeFinset_induce_block_le_secant`,
-  `ncard_edgeSet_eq_sum_blocks`, `sum_ncard_blocks_sub_one_eq`,
-  `isKCactus_sup_edge_of_not_reachable`, `ncard_edgeSet_le_sqrt_bound`,
-  `card_edgeFinset_le_sqrt_bound`.
+- Proposition 2.2 (`The_density_of_k-cacti_hz.tex:561-568`, including Claim 2.3 at `:575-580`,
+  Claim 2.4 at `:592-597`, block-cut tree summation, and bridge-addition reduction; `[Nonempty V]`
+  makes explicit the standard nonempty-graph convention $n \ge 1$):
+  `card_edgeFinset_induce_block_le_min`, `blockThresholdRoot`, `min_add_choose_two_le_secant`,
+  `card_edgeFinset_induce_block_le_secant`, `ncard_edgeSet_eq_sum_blocks`,
+  `sum_ncard_blocks_sub_one_eq`, `isKCactus_sup_edge_of_not_reachable`,
+  `ncard_edgeSet_le_sqrt_bound`, `card_edgeFinset_le_sqrt_bound`.
 
 All results hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/

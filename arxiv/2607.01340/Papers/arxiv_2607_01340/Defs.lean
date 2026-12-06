@@ -67,10 +67,12 @@ namespace Papers.arxiv_2607_01340
 
 /-- The quotient ring $\mathcal{O}_f := \mathbb{Z}[x] / (f(x))$ associated with an integer
 polynomial `f`. -/
+@[nolint defsWithUnderscore]
 public abbrev IntPolyQuot (f : ℤ[X]) : Type :=
   ℤ[X] ⧸ Ideal.span ({f} : Set ℤ[X])
 
 /-- The modular quotient ring $\mathcal{O}_f / q\mathcal{O}_f$. -/
+@[nolint defsWithUnderscore]
 public abbrev IntPolyQuotMod (f : ℤ[X]) (q : ℕ) : Type :=
   IntPolyQuot f ⧸ Ideal.span ({(q : IntPolyQuot f)} : Set (IntPolyQuot f))
 
@@ -114,6 +116,7 @@ private theorem zmodRingHomOfNatCastZero_intCast {R : Type*} [Ring R] (q : ℕ)
 
 /-- Canonical ring isomorphism $\mathcal{O}_f / q\mathcal{O}_f \simeq \mathbb{F}_q[x]/(f \bmod q)$
 for any modulus `q` and integer polynomial `f`. -/
+@[nolint defsWithUnderscore]
 public noncomputable def intPolyQuotModEquiv (f : ℤ[X]) (q : ℕ) :
     IntPolyQuotMod f q ≃+* ((ZMod q)[X] ⧸ Ideal.span ({f.map (Int.castRingHom (ZMod q))} :
       Set (ZMod q)[X])) := by
@@ -217,6 +220,7 @@ public theorem intPolyQuotModEquiv_mk (f : ℤ[X]) (q : ℕ) (p : ℤ[X]) :
 /-- The PLWE distribution $\mathcal{B}_{s, \chi}$ over a finite commutative ring `R`
 (Section 2, `main.tex:233-244`): sample `a` uniformly at random from `R`, sample `e` from `χ`,
 and output `(a, a * s + e)`. -/
+@[nolint defsWithUnderscore]
 public noncomputable def plweDistribution {R : Type*} [CommRing R] [Fintype R] [Nonempty R]
     (s : R) (χ : PMF R) : PMF (R × R) :=
   (Cslib.Probability.PMF.uniformOfFintype R).bind fun a ↦ χ.map fun e ↦ (a, a * s + e)
@@ -255,6 +259,7 @@ public theorem plweDistribution_apply {R : Type*} [CommRing R] [Fintype R] [None
 /-- Definition `d.3` (`main.tex:247-253`): $x^n - a \in \mathbb{F}_q[x]$ is an $n$-ideal factor
 of $f(x) \bmod q$ when $1 \le n < \deg f$, $x^n - a$ is irreducible over $\mathbb{F}_q$, and
 $(x^n - a) \mid (f \bmod q)$. -/
+@[nolint defsWithUnderscore]
 public def IsIdealFactor {q : ℕ} [Fact (Nat.Prime q)]
     (f : ℤ[X]) (n : ℕ) (a : ZMod q) : Prop :=
   1 ≤ n ∧ n < f.natDegree ∧
@@ -310,6 +315,7 @@ public theorem natCast_ne_zero_of_irreducible_X_pow_sub_C {q : ℕ} [Fact (Nat.P
 /-- The evaluation $\mathbb{F}_q$-algebra homomorphism
 $\mathrm{ev}_\alpha \colon \mathbb{F}_q[x]/(f(x)) \to E$ induced by a root $\alpha \in E$
 of `f`. -/
+@[nolint defsWithUnderscore]
 public noncomputable def evalQuotAlgHom {q : ℕ} {E : Type*} [CommRing E] [Algebra (ZMod q) E]
     (f : (ZMod q)[X]) (α : E) (hα : Polynomial.aeval α f = 0) :
     ((ZMod q)[X] ⧸ Ideal.span ({f} : Set (ZMod q)[X])) →ₐ[ZMod q] E :=
@@ -327,6 +333,7 @@ public theorem evalQuotAlgHom_mk {q : ℕ} {E : Type*} [CommRing E] [Algebra (ZM
 
 /-- The evaluation ring homomorphism $\mathrm{ev}_\alpha \colon \mathbb{F}_q[x]/(f(x)) \to E$
 induced by a root $\alpha \in E$ of `f`. -/
+@[nolint defsWithUnderscore]
 public noncomputable def evalQuotHom {q : ℕ} {E : Type*} [CommRing E] [Algebra (ZMod q) E]
     (f : (ZMod q)[X]) (α : E) (hα : Polynomial.aeval α f = 0) :
     ((ZMod q)[X] ⧸ Ideal.span ({f} : Set (ZMod q)[X])) →+* E :=
@@ -347,6 +354,7 @@ public theorem evalQuotHom_mk_X {q : ℕ} {E : Type*} [CommRing E] [Algebra (ZMo
 
 /-- The subring $R_{q,0} := \{p(x) \in R_q : p(\alpha) \in \mathbb{F}_q\}$
 (Section 2, `main.tex:262-265`). -/
+@[nolint defsWithUnderscore]
 public noncomputable def evalBaseSubring {q : ℕ} {E : Type*} [CommRing E] [Algebra (ZMod q) E]
     (f : (ZMod q)[X]) (α : E) (hα : Polynomial.aeval α f = 0) :
     Subring ((ZMod q)[X] ⧸ Ideal.span ({f} : Set (ZMod q)[X])) :=
@@ -362,6 +370,7 @@ public theorem mem_evalBaseSubring_iff {q : ℕ} {E : Type*} [CommRing E] [Algeb
 /-- The normalized trace-evaluation linear map
 $\Phi_\alpha := \frac{1}{n}\mathrm{Tr}_{E/\mathbb{F}_q} \circ \mathrm{ev}_\alpha \colon
 R_q \to \mathbb{F}_q$ (Section 2, `main.tex:305`). -/
+@[nolint defsWithUnderscore]
 public noncomputable def traceEvalMap {q : ℕ} [Fact (Nat.Prime q)]
     {E : Type*} [CommRing E] [Algebra (ZMod q) E]
     (f : (ZMod q)[X]) (α : E) (hα : Polynomial.aeval α f = 0) (n : ℕ) :
@@ -410,6 +419,7 @@ public theorem traceEvalMap_sub_mul_of_eval_eq {q : ℕ} [Fact (Nat.Prime q)]
 have the same *factorization structure* if there is a degree-preserving one-to-one correspondence
 between their irreducible factors, equivalently their multisets of irreducible-factor degrees
 coincide. -/
+@[nolint defsWithUnderscore]
 public def SameFactorizationStructure {q : ℕ} [Fact (Nat.Prime q)]
     (f g : (ZMod q)[X]) : Prop :=
   f.Separable ∧ g.Separable ∧
@@ -488,6 +498,7 @@ public theorem SameFactorizationStructure.natDegree_eq {q : ℕ} [Fact (Nat.Prim
 
 /-- Definition `d.2` (`main.tex:1024-1031`): the $j$-th elementary symmetric polynomial
 $E_j(x_1, \dotsc, x_n)$ evaluated at `x : Fin n → R`. -/
+@[nolint defsWithUnderscore]
 public def elemSymm {R : Type*} [CommSemiring R] {n : ℕ} (x : Fin n → R) (j : ℕ) : R :=
   (Finset.univ.val.map x).esymm j
 
@@ -518,6 +529,7 @@ public theorem elemSymm_eq_eval_mvPolynomial {R : Type*} [CommSemiring R] {n : �
 
 /-- The $j$-th elementary symmetric polynomial $E_{j, k}(x_1, \dotsc, x_n)$ over the variables
 with index `k` omitted (`main.tex:1050-1055`). -/
+@[nolint defsWithUnderscore]
 public def elemSymmErase {R : Type*} [CommSemiring R] {n : ℕ}
     (x : Fin n → R) (j : ℕ) (k : Fin n) : R :=
   ((Finset.univ.erase k).val.map x).esymm j
@@ -543,6 +555,7 @@ public theorem elemSymmErase_eq_sum_powersetCard {R : Type*} [CommSemiring R] {n
 
 /-- The deleted product polynomial
 $G_k(\lambda; x_1, \dotsc, x_n) := \prod_{i \neq k} (\lambda - x_i)$ (`main.tex:1057-1058`). -/
+@[nolint defsWithUnderscore]
 public def deletedProd {R : Type*} [CommRing R] {n : ℕ}
     (lam : R) (x : Fin n → R) (k : Fin n) : R :=
   ∏ i ∈ Finset.univ.erase k, (lam - x i)
@@ -556,6 +569,7 @@ public theorem deletedProd_eq_prod {R : Type*} [CommRing R] {n : ℕ}
 /-- The Vandermonde inverse denominator
 $Q_j(x_1, \dotsc, x_n) := \prod_{l < j} (x_j - x_l) \cdot \prod_{l > j} (x_l - x_j)$
 (Equation `eq.1`, `main.tex:1102-1107`). -/
+@[nolint defsWithUnderscore]
 public def vandermondeDenom {R : Type*} [CommRing R] {n : ℕ}
     (x : Fin n → R) (j : Fin n) : R :=
   (∏ l ∈ Finset.univ.filter (· < j), (x j - x l)) *

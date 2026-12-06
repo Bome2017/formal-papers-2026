@@ -45,10 +45,8 @@ $$\kappa_\varepsilon(x, t) = \begin{cases} x + \varepsilon \dfrac{tx}{\sqrt{x^2 
 
 | Module | Contents |
 |:--- |:--- |
-| [`Papers/arxiv_2609_17034.lean`](Papers/arxiv_2609_17034/) | Top-level barrel module re-exporting all declarations |
 | [`Papers/arxiv_2609_17034/Defs.lean`](Papers/arxiv_2609_17034/Defs.lean) | Definitions of `IsOneParamDeformation`, `IsBiLipschitzTrivial`, `IsStronglyBiLipschitzTrivial`, `rho`, `kappa`, `centralGerm`, `counterexampleDefm`, and `counterexampleSlice` |
 | [`Papers/arxiv_2609_17034/Smoothness.lean`](Papers/arxiv_2609_17034/Smoothness.lean) | Proposition 2.1 (`counterexampleDefm_contDiff`), `counterexampleDefm_isOneParamDeformation`, and `counterexampleSlice_isolated_critical_point` |
 | [`Papers/arxiv_2609_17034/BiLipschitzTriviality.lean`](Papers/arxiv_2609_17034/BiLipschitzTriviality.lean) | Proposition 2.2 (`counterexampleDefm_isBiLipschitzTrivial`), `forwardTriv_biLipschitzWith`, and `inverseTriv_biLipschitzWith` |
 | [`Papers/arxiv_2609_17034/NotStronglyTrivial.lean`](Papers/arxiv_2609_17034/NotStronglyTrivial.lean) | Proposition 2.3 (`counterexampleDefm_not_isStronglyBiLipschitzTrivial`) and joint non-vacuity check (`exists_stronglyBiLipschitzTrivial_nontrivial`) |
 | [`Papers/arxiv_2609_17034/MainTheorem.lean`](Papers/arxiv_2609_17034/MainTheorem.lean) | Combined main theorems (`counterexampleDefm_main_properties` and `exists_biLipschitzTrivial_not_stronglyBiLipschitzTrivial`) |
-| `## Formalization Notes` | Formalization notes on minor typographical conventions in the source TeX |

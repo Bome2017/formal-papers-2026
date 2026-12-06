@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Hernández, Luke Hetzel, "On growth
-   rates of infinite and finite sumsets", arXiv:2606.07310, https://arxiv.org/abs/2606.07310.
+   rates of infinite and finite sumsets", arXiv:2606.07310v2, https://arxiv.org/abs/2606.07310.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,11 +49,11 @@ corresponding set inside `Set.Ici 1`.
 ## Source correspondence
 
 Corresponds to `main.tex`:
-`\label{Infinite_density_question}`, `\label{No-growth-rate-for-infinite-sumsets}`, and
-`\label{Item-2-Theo-A}` (both the `ℕ₀` and `ℕ` formulations).
+Question 1.1 (`main.tex:250-256`), Theorem A (`main.tex:258-271`),
+and Theorem 3.4 (`main.tex:390-395`, both the `ℕ₀` and `ℕ` formulations).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_07310
 

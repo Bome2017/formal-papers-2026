@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hideitsu Hino, "Projective Maximum Entropy:
-   Universality and Acceptance-Region Calibration", arXiv:2607.16547,
+   Universality and Acceptance-Region Calibration", arXiv:2607.16547v1,
    https://arxiv.org/abs/2607.16547. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 # Projective Positive Cone, Normalization Section, and Maximum-Entropy Universality
 
 This file formalizes the projective maximum-entropy framework and universality theory on an
-arbitrary measurable space `(X, μ₀)` under standard Lean axioms.
+arbitrary measurable space `(X, μ₀)` (`arXiv:2607.16547v1`) under standard Lean axioms.
 
 We define the positive density cone `positiveCone μ₀ γ` (`\mathcal{M}_{+,γ}`), the projective
 quotient `ProjectivePositiveCone μ₀ γ` (`\mathbb{P}\mathcal{M}_{+,γ}`), the canonical unit-mass
@@ -42,52 +42,51 @@ properness of Hölder composite scores, and prove projective maximum-entropy uni
 
 ## Main declarations
 
-* `Papers.«arxiv-2607.16547».positiveCone`: Cone `\mathcal{M}_{+,γ}` of nonnegative integrable
+* `Papers.arxiv_2607_16547.positiveCone`: Cone `\mathcal{M}_{+,γ}` of nonnegative integrable
   functions with positive finite integral and integrable `(1 + γ)`-th power.
-* `Papers.«arxiv-2607.16547».ProjectivePositiveCone`: Quotient `\mathbb{P}\mathcal{M}_{+,γ}` modulo
+* `Papers.arxiv_2607_16547.ProjectivePositiveCone`: Quotient `\mathbb{P}\mathcal{M}_{+,γ}` modulo
   positive scalar rays.
-* `Papers.«arxiv-2607.16547».ProjectivePositiveCone.toNormalized`: Canonical unit-mass
+* `Papers.arxiv_2607_16547.ProjectivePositiveCone.toNormalized`: Canonical unit-mass
   representative `\bar{r} = r / ∫ r dμ₀` lifted to the projective cone.
-* `Papers.«arxiv-2607.16547».projectivePower`: Projective power functional `\mathcal{J}_γ([r])`.
-* `Papers.«arxiv-2607.16547».projectiveFeasibleSet`, `Papers.«arxiv-2607.16547».feasibleSection`:
+* `Papers.arxiv_2607_16547.projectivePower`: Projective power functional `\mathcal{J}_γ([r])`.
+* `Papers.arxiv_2607_16547.projectiveFeasibleSet`, `Papers.arxiv_2607_16547.feasibleSection`:
   Projective and normalized moment-constrained feasible sets `\widetilde{\mathcal{C}}_{τ,γ}` and
   `\mathcal{C}_{τ,γ}`.
-* `Papers.«arxiv-2607.16547».normalizationSectionEquiv`: Normalization-section bijection between
+* `Papers.arxiv_2607_16547.normalizationSectionEquiv`: Normalization-section bijection between
   `\widetilde{\mathcal{C}}_{τ,γ}` and `\mathcal{C}_{τ,γ}`.
-* `Papers.«arxiv-2607.16547».IsAdmissibleTransform`: Strict monotonicity condition defining
+* `Papers.arxiv_2607_16547.IsAdmissibleTransform`: Strict monotonicity condition defining
   `γ`-admissible projective entropies on `(0, ∞)`.
-* `Papers.«arxiv-2607.16547».holderAffinity`, `Papers.«arxiv-2607.16547».holderCompositeScore`:
+* `Papers.arxiv_2607_16547.holderAffinity`, `Papers.arxiv_2607_16547.holderCompositeScore`:
   Normalized Hölder affinity `ρ_γ(p, q)` and Hölder composite score `S_{γ,φ}(f, g)`.
-* `Papers.«arxiv-2607.16547».argmaxSet_sectionEntropy_eq_tsallis`,
-  `Papers.«arxiv-2607.16547».ae_eq_of_mem_argmaxSet_sectionEntropy`: Universality of maximizers
+* `Papers.arxiv_2607_16547.argmaxSet_sectionEntropy_eq_tsallis`,
+  `Papers.arxiv_2607_16547.ae_eq_of_mem_argmaxSet_sectionEntropy`: Universality of maximizers
   across all `γ`-admissible entropies and `μ₀`-a.e. uniqueness.
-* `Papers.«arxiv-2607.16547».holder_class_argmaxSet_universality`: Equality of maximizer sets across
+* `Papers.arxiv_2607_16547.holder_class_argmaxSet_universality`: Equality of maximizer sets across
   the Tsallis, Rényi, logarithmic gamma, Bregman–Hölder, dual homogeneous, and Hölder score classes.
 
 ## Source correspondence
 
-* `\label{sec:projective}`, `\label{def:projective-power}`, `\label{eq:projective-power}` —
+* Section 2.1, Definition 1, Eq. (1) (`projective_MaxEnt_arXiv.tex:128-170`) —
   `positiveCone`, `ProjectivePositiveCone`, `projectivePower`, `projectivePower_mk_eq_ratio`,
   `projectiveShannon`.
-* `\label{eq:feasible-set}`, `\label{prop:normalization-section}`, `\label{eq:objective-section}`,
-  `\label{eq:section-equivalence}` — `projectiveFeasibleSet`, `feasibleSection`,
-  `normalizationSectionEquiv`, `projectivePower_eq_integral_normalizationSection`,
-  `sSup_image_projectiveFeasibleSet_eq`, `normalizationSectionEquiv_image_argmaxSet`.
-* `\label{def:admissible}`, `\label{eq:admissible-entropy}`, `\label{tab:entropy-class}` —
+* Section 2.2, Eq. (2), Proposition 1, Eqs. (3)–(4) (`projective_MaxEnt_arXiv.tex:172-244`) —
+  `projectiveFeasibleSet`, `feasibleSection`, `normalizationSectionEquiv`,
+  `projectivePower_eq_integral_normalizationSection`, `sSup_image_projectiveFeasibleSet_eq`,
+  `normalizationSectionEquiv_image_argmaxSet`.
+* Section 2.3, Definition 2, Eq. (5), Table 1 (`projective_MaxEnt_arXiv.tex:250-305`) —
   `IsAdmissibleTransform`, `projectiveEntropy`, `sectionEntropy`, `tsallisTransform`,
   `renyiTransform`, `logGammaTransform`, `holderScoreTransform`, `reverseHolderTransform`,
   `bregmanHolderTransform`, `dualHomogeneousTransform`.
-* `\label{sec:universality}`, `\label{eq:holder-affinity}`, `\label{eq:log-holder-div}`,
-  `\label{eq:ps-div}`, `\label{eq:dual-hom-div}`, `\label{eq:holder-score}`,
-  `\label{eq:holder-diagonal}` — `holderAffinity`, `holderAffinity_le_one`,
-  `holderAffinity_eq_one_iff`, `logHolderDiv`, `pseudoSphericalDiv`, `dualHomogeneousDiv`,
-  `holderCompositeScore`, `holderCompositeScore_diag`, `holderCompositeScore_self_le`.
-* `\label{thm:universality}`, `\label{eq:universality-argmax}`, `\label{cor:holder-universality}` —
+* Section 3.1–3.2, Eqs. (6)–(11) (`projective_MaxEnt_arXiv.tex:310-356`) — `holderAffinity`,
+  `holderAffinity_le_one`, `holderAffinity_eq_one_iff`, `logHolderDiv`, `pseudoSphericalDiv`,
+  `dualHomogeneousDiv`, `holderCompositeScore`, `holderCompositeScore_diag`,
+  `holderCompositeScore_self_le`.
+* Section 3.2, Theorem 1, Eq. (12), Corollary 1 (`projective_MaxEnt_arXiv.tex:361-382`) —
   `argmaxSet_sectionEntropy_eq_tsallis`, `argmaxSet_projectiveEntropy_eq_tsallis`,
   `ae_eq_of_mem_argmaxSet_sectionEntropy`, `holder_class_argmaxSet_universality`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_16547
 
@@ -99,14 +98,14 @@ section RayAndArgmax
 
 /-- Positive scalar ray equivalence relation on real-valued functions: `r` and `s` lie on the same
 open ray if `s = c • r` for some positive real scalar `c > 0`. -/
-def projectiveRayRel {X : Type*} (r s : X → ℝ) : Prop :=
+@[expose] def projectiveRayRel {X : Type*} (r s : X → ℝ) : Prop :=
   ∃ c : ℝ, 0 < c ∧ s = c • r
 
 theorem projectiveRayRel_def {X : Type*} (r s : X → ℝ) :
     projectiveRayRel r s = (∃ c : ℝ, 0 < c ∧ s = c • r) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem projectiveRayRel_iff {X : Type*} {r s : X → ℝ} :
     projectiveRayRel r s ↔ ∃ c : ℝ, 0 < c ∧ s = c • r :=
   Iff.rfl
@@ -124,14 +123,14 @@ theorem equivalence_projectiveRayRel {X : Type*} :
 
 /-- Set of global maximizers of a real-valued objective `J : α → ℝ` over a constraint set
 `C : Set α`. -/
-def argmaxSet {α : Type*} (C : Set α) (J : α → ℝ) : Set α :=
+@[expose] def argmaxSet {α : Type*} (C : Set α) (J : α → ℝ) : Set α :=
   { x ∈ C | ∀ y ∈ C, J y ≤ J x }
 
 theorem argmaxSet_def {α : Type*} (C : Set α) (J : α → ℝ) :
     argmaxSet C J = { x ∈ C | ∀ y ∈ C, J y ≤ J x } :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_argmaxSet_iff {α : Type*} {C : Set α} {J : α → ℝ} {x : α} :
     x ∈ argmaxSet C J ↔ x ∈ C ∧ ∀ y ∈ C, J y ≤ J x :=
   Iff.rfl
@@ -151,7 +150,7 @@ variable {X : Type*} [MeasurableSpace X]
 
 /-- Positive cone `\mathcal{M}_{+,γ}` of nonnegative integrable functions `r : X → ℝ` with strictly
 positive integral `0 < ∫ r dμ₀` and integrable `(1 + γ)`-th power `x ↦ (r x) ^ (1 + γ)`. -/
-def positiveCone (μ₀ : Measure X) (γ : ℝ) : Set (X → ℝ) :=
+@[expose] def positiveCone (μ₀ : Measure X) (γ : ℝ) : Set (X → ℝ) :=
   { r : X → ℝ | (∀ x, 0 ≤ r x) ∧ Integrable r μ₀ ∧ 0 < (∫ x, r x ∂μ₀) ∧
       Integrable (fun x ↦ (r x) ^ (1 + γ)) μ₀ }
 
@@ -161,7 +160,7 @@ theorem positiveCone_def (μ₀ : Measure X) (γ : ℝ) :
           Integrable (fun x ↦ (r x) ^ (1 + γ)) μ₀ } :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_positiveCone_iff {μ₀ : Measure X} {γ : ℝ} {r : X → ℝ} :
     r ∈ positiveCone μ₀ γ ↔
       (∀ x, 0 ≤ r x) ∧ Integrable r μ₀ ∧ 0 < (∫ x, r x ∂μ₀) ∧
@@ -205,7 +204,7 @@ theorem integral_rpow_pos_of_mem_positiveCone {μ₀ : Measure X} {γ : ℝ} {r 
   exact hpos.ne' hint0
 
 /-- Setoid on `positiveCone μ₀ γ` identifying functions that differ by a positive scalar factor. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def projectiveConeSetoid (μ₀ : Measure X) (γ : ℝ) : Setoid (positiveCone μ₀ γ) where
   r a b := projectiveRayRel a.1 b.1
   iseqv := by exact equivalence_projectiveRayRel.comap Subtype.val
@@ -220,16 +219,16 @@ theorem projectiveConeSetoid_equiv_iff {μ₀ : Measure X} {γ : ℝ}
 
 /-- Projective positive cone `\mathbb{P}\mathcal{M}_{+,γ}`, defined as the quotient of
 `positiveCone μ₀ γ` by positive scalar multiplication. -/
-def ProjectivePositiveCone (μ₀ : Measure X) (γ : ℝ) : Type _ :=
+@[expose] def ProjectivePositiveCone (μ₀ : Measure X) (γ : ℝ) : Type _ :=
   Quotient (projectiveConeSetoid μ₀ γ)
 
 /-- Quotient projection onto `ProjectivePositiveCone μ₀ γ`. -/
-def ProjectivePositiveCone.mk {μ₀ : Measure X} {γ : ℝ} (a : positiveCone μ₀ γ) :
+@[expose] def ProjectivePositiveCone.mk {μ₀ : Measure X} {γ : ℝ} (a : positiveCone μ₀ γ) :
     ProjectivePositiveCone μ₀ γ :=
   Quotient.mk (projectiveConeSetoid μ₀ γ) a
 
 /-- Canonical unit-mass normalization `\bar{r} = (∫ r dμ₀)⁻¹ • r` of a function `r : X → ℝ`. -/
-noncomputable def normalizedRep (μ₀ : Measure X) (r : X → ℝ) : X → ℝ :=
+@[expose] noncomputable def normalizedRep (μ₀ : Measure X) (r : X → ℝ) : X → ℝ :=
   (∫ x, r x ∂μ₀)⁻¹ • r
 
 theorem normalizedRep_def (μ₀ : Measure X) (r : X → ℝ) :
@@ -270,7 +269,7 @@ private theorem normalizedRep_congr_cone {μ₀ : Measure X} {γ : ℝ}
 
 /-- Canonical unit-mass representative `\bar{r} : X → ℝ` associated with a projective ray
 `q ∈ ProjectivePositiveCone μ₀ γ`. -/
-noncomputable def ProjectivePositiveCone.toNormalized {μ₀ : Measure X} {γ : ℝ}
+@[expose] noncomputable def ProjectivePositiveCone.toNormalized {μ₀ : Measure X} {γ : ℝ}
     (q : ProjectivePositiveCone μ₀ γ) : X → ℝ :=
   Quotient.liftOn q (fun a ↦ normalizedRep μ₀ a.1) (by exact normalizedRep_congr_cone)
 
@@ -313,7 +312,7 @@ theorem ProjectivePositiveCone.toNormalized_injective {μ₀ : Measure X} {γ : 
 
 /-- Projective power functional `\mathcal{J}_γ([r]) = ∫ (\bar{r})^(1 + γ) dμ₀` on
 `ProjectivePositiveCone μ₀ γ`. -/
-noncomputable def projectivePower (μ₀ : Measure X) (γ : ℝ)
+@[expose] noncomputable def projectivePower (μ₀ : Measure X) (γ : ℝ)
     (q : ProjectivePositiveCone μ₀ γ) : ℝ :=
   ∫ x, (q.toNormalized x) ^ (1 + γ) ∂μ₀
 
@@ -348,7 +347,7 @@ theorem projectivePower_pos {μ₀ : Measure X} {γ : ℝ} (hγ : -1 < γ)
 
 /-- Projective Shannon functional `\mathcal{S}_0([r]) = -∫ \bar{r} \log \bar{r} dμ₀` on
 `ProjectivePositiveCone μ₀ γ`. -/
-noncomputable def projectiveShannon (μ₀ : Measure X) {γ : ℝ}
+@[expose] noncomputable def projectiveShannon (μ₀ : Measure X) {γ : ℝ}
     (q : ProjectivePositiveCone μ₀ γ) : ℝ :=
   -∫ x, q.toNormalized x * Real.log (q.toNormalized x) ∂μ₀
 
@@ -368,7 +367,7 @@ theorem projectiveShannon_mk {μ₀ : Measure X} {γ : ℝ} (a : positiveCone μ
 
 /-- Projective expectation `\mathbb{E}_{[r]}[T]_j = ∫ T_j \bar{r} dμ₀` of a vector of moment
 statistics `T : X → (Fin m → ℝ)` with respect to a projective class `q`. -/
-noncomputable def projectiveExpectation (μ₀ : Measure X) {γ : ℝ} {m : ℕ}
+@[expose] noncomputable def projectiveExpectation (μ₀ : Measure X) {γ : ℝ} {m : ℕ}
     (T : X → (Fin m → ℝ)) (q : ProjectivePositiveCone μ₀ γ) (j : Fin m) : ℝ :=
   ∫ x, T x j * q.toNormalized x ∂μ₀
 
@@ -396,7 +395,7 @@ theorem projectiveExpectation_mk_eq_ratio {μ₀ : Measure X} {γ : ℝ} {m : �
 /-- Projective moment-constrained feasible set `\widetilde{\mathcal{C}}_{τ,γ}` consisting of
 projective rays whose normalized representative has integrable `|T_j|`-moments and expectation
 `τ`. -/
-def projectiveFeasibleSet (μ₀ : Measure X) (γ : ℝ) {m : ℕ}
+@[expose] def projectiveFeasibleSet (μ₀ : Measure X) (γ : ℝ) {m : ℕ}
     (T : X → (Fin m → ℝ)) (τ : Fin m → ℝ) : Set (ProjectivePositiveCone μ₀ γ) :=
   { q | (∀ j, Integrable (fun x ↦ |T x j| * q.toNormalized x) μ₀) ∧
       projectiveExpectation μ₀ T q = τ }
@@ -408,7 +407,7 @@ theorem projectiveFeasibleSet_def (μ₀ : Measure X) (γ : ℝ) {m : ℕ}
           projectiveExpectation μ₀ T q = τ } :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_projectiveFeasibleSet_iff {μ₀ : Measure X} {γ : ℝ} {m : ℕ}
     {T : X → (Fin m → ℝ)} {τ : Fin m → ℝ} {q : ProjectivePositiveCone μ₀ γ} :
     q ∈ projectiveFeasibleSet μ₀ γ T τ ↔
@@ -418,7 +417,7 @@ theorem mem_projectiveFeasibleSet_iff {μ₀ : Measure X} {γ : ℝ} {m : ℕ}
 
 /-- Normalized moment-constrained feasible section `\mathcal{C}_{τ,γ}` of unit-mass densities in
 `positiveCone μ₀ γ` with integrable `|T_j|`-moments and moment vector `τ`. -/
-def feasibleSection (μ₀ : Measure X) (γ : ℝ) {m : ℕ}
+@[expose] def feasibleSection (μ₀ : Measure X) (γ : ℝ) {m : ℕ}
     (T : X → (Fin m → ℝ)) (τ : Fin m → ℝ) : Set (X → ℝ) :=
   { p | p ∈ positiveCone μ₀ γ ∧ (∫ x, p x ∂μ₀ = 1) ∧
       (∀ j, Integrable (fun x ↦ |T x j| * p x) μ₀) ∧
@@ -432,7 +431,7 @@ theorem feasibleSection_def (μ₀ : Measure X) (γ : ℝ) {m : ℕ}
           (fun j ↦ ∫ x, T x j * p x ∂μ₀) = τ } :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_feasibleSection_iff {μ₀ : Measure X} {γ : ℝ} {m : ℕ}
     {T : X → (Fin m → ℝ)} {τ : Fin m → ℝ} {p : X → ℝ} :
     p ∈ feasibleSection μ₀ γ T τ ↔
@@ -520,8 +519,8 @@ theorem convex_feasibleSection {μ₀ : Measure X} {γ : ℝ} {m : ℕ}
   · ext j
     have hτ₁ : ∫ x, T x j * p₁ x ∂μ₀ = τ j := congr_fun hp₁_mom j
     have hτ₂ : ∫ x, T x j * p₂ x ∂μ₀ = τ j := congr_fun hp₂_mom j
-    by_cases h1 : Integrable (fun x ↦ T x j * p₁ x) μ₀
-    · by_cases h2 : Integrable (fun x ↦ T x j * p₂ x) μ₀
+    rcases Classical.em (Integrable (fun x ↦ T x j * p₁ x) μ₀) with h1 | h1
+    · rcases Classical.em (Integrable (fun x ↦ T x j * p₂ x) μ₀) with h2 | h2
       · have hfun : (fun x ↦ T x j * (a • p₁ + b • p₂) x) =
             fun x ↦ a * (T x j * p₁ x) + b * (T x j * p₂ x) := by
           ext x
@@ -552,12 +551,10 @@ theorem convex_feasibleSection {μ₀ : Measure X} {γ : ℝ} {m : ℕ}
         have hmeas1 : AEStronglyMeasurable (fun x ↦ T x j * p₁ x) μ₀ := by
           refine hprod.congr (Filter.Eventually.of_forall fun x ↦ ?_)
           simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-          by_cases hp10 : p₁ x = 0
+          rcases (hp₁.1 x).eq_or_lt' with hp10 | hp1_pos
           · simp [hp10]
           · have hden_pos : 0 < a * p₁ x + b * p₂ x :=
-              add_pos_of_pos_of_nonneg
-                (mul_pos ha_pos (lt_of_le_of_ne (hp₁.1 x) (Ne.symm hp10)))
-                (mul_nonneg hb (hp₂.1 x))
+              add_pos_of_pos_of_nonneg (mul_pos ha_pos hp1_pos) (mul_nonneg hb (hp₂.1 x))
             calc
               T x j * (a * p₁ x + b * p₂ x) * (p₁ x / (a * p₁ x + b * p₂ x))
                   = T x j * ((a * p₁ x + b * p₂ x) * (p₁ x / (a * p₁ x + b * p₂ x))) := by ring
@@ -615,7 +612,7 @@ private theorem normalizationSection_right_inv {μ₀ : Measure X} {γ : ℝ} {m
 
 /-- Normalization-section equivalence `N : \widetilde{\mathcal{C}}_{τ,γ} ≃ \mathcal{C}_{τ,γ}`
 sending each projective feasible ray `[r]` to its unique unit-mass representative `\bar{r}`. -/
-noncomputable def normalizationSectionEquiv (μ₀ : Measure X) (γ : ℝ) {m : ℕ}
+@[expose] noncomputable def normalizationSectionEquiv (μ₀ : Measure X) (γ : ℝ) {m : ℕ}
     (T : X → (Fin m → ℝ)) (τ : Fin m → ℝ) :
     projectiveFeasibleSet μ₀ γ T τ ≃ feasibleSection μ₀ γ T τ where
   toFun q := ⟨q.1.toNormalized, by exact toNormalized_mem_feasibleSection q.2⟩
@@ -735,7 +732,7 @@ section AdmissibleTransforms
 
 /-- Strict monotonicity condition defining a `γ`-admissible entropy transform `F : ℝ → ℝ` on
 `(0, ∞)`: strictly decreasing when `γ > 0` and strictly increasing when `-1 < γ < 0`. -/
-def IsAdmissibleTransform (γ : ℝ) (F : ℝ → ℝ) : Prop :=
+@[expose] def IsAdmissibleTransform (γ : ℝ) (F : ℝ → ℝ) : Prop :=
   (0 < γ → StrictAntiOn F (Set.Ioi 0)) ∧ (-1 < γ ∧ γ < 0 → StrictMonoOn F (Set.Ioi 0))
 
 theorem isAdmissibleTransform_def (γ : ℝ) (F : ℝ → ℝ) :
@@ -743,14 +740,14 @@ theorem isAdmissibleTransform_def (γ : ℝ) (F : ℝ → ℝ) :
       ((0 < γ → StrictAntiOn F (Set.Ioi 0)) ∧ (-1 < γ ∧ γ < 0 → StrictMonoOn F (Set.Ioi 0))) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isAdmissibleTransform_iff {γ : ℝ} {F : ℝ → ℝ} :
     IsAdmissibleTransform γ F ↔
       (0 < γ → StrictAntiOn F (Set.Ioi 0)) ∧ (-1 < γ ∧ γ < 0 → StrictMonoOn F (Set.Ioi 0)) :=
   Iff.rfl
 
 /-- Tsallis entropy transform `F_γ(u) = (1 - u) / γ`. -/
-noncomputable def tsallisTransform (γ u : ℝ) : ℝ := (1 - u) / γ
+@[expose] noncomputable def tsallisTransform (γ u : ℝ) : ℝ := (1 - u) / γ
 
 theorem tsallisTransform_def (γ u : ℝ) : tsallisTransform γ u = (1 - u) / γ := rfl
 
@@ -758,7 +755,7 @@ theorem tsallisTransform_def (γ u : ℝ) : tsallisTransform γ u = (1 - u) / γ
 theorem tsallisTransform_apply (γ u : ℝ) : tsallisTransform γ u = (1 - u) / γ := rfl
 
 /-- Rényi entropy transform `F_γ(u) = -(1 / γ) * log u`. -/
-noncomputable def renyiTransform (γ u : ℝ) : ℝ := -(1 / γ) * Real.log u
+@[expose] noncomputable def renyiTransform (γ u : ℝ) : ℝ := -(1 / γ) * Real.log u
 
 theorem renyiTransform_def (γ u : ℝ) : renyiTransform γ u = -(1 / γ) * Real.log u := rfl
 
@@ -766,7 +763,7 @@ theorem renyiTransform_def (γ u : ℝ) : renyiTransform γ u = -(1 / γ) * Real
 theorem renyiTransform_apply (γ u : ℝ) : renyiTransform γ u = -(1 / γ) * Real.log u := rfl
 
 /-- Logarithmic gamma score transform `F_γ(u) = -(1 / (γ * (1 + γ))) * log u`. -/
-noncomputable def logGammaTransform (γ u : ℝ) : ℝ := -(1 / (γ * (1 + γ))) * Real.log u
+@[expose] noncomputable def logGammaTransform (γ u : ℝ) : ℝ := -(1 / (γ * (1 + γ))) * Real.log u
 
 theorem logGammaTransform_def (γ u : ℝ) :
     logGammaTransform γ u = -(1 / (γ * (1 + γ))) * Real.log u := rfl
@@ -776,7 +773,7 @@ theorem logGammaTransform_apply (γ u : ℝ) :
     logGammaTransform γ u = -(1 / (γ * (1 + γ))) * Real.log u := rfl
 
 /-- Diagonal Hölder composite score transform `F(u) = -u` for `γ > 0`. -/
-def holderScoreTransform (u : ℝ) : ℝ := -u
+@[expose] def holderScoreTransform (u : ℝ) : ℝ := -u
 
 theorem holderScoreTransform_def (u : ℝ) : holderScoreTransform u = -u := rfl
 
@@ -784,7 +781,7 @@ theorem holderScoreTransform_def (u : ℝ) : holderScoreTransform u = -u := rfl
 theorem holderScoreTransform_apply (u : ℝ) : holderScoreTransform u = -u := rfl
 
 /-- Reverse-Hölder generalized score transform `F(u) = -u⁻¹` for `-1 < γ < 0`. -/
-noncomputable def reverseHolderTransform (u : ℝ) : ℝ := -u⁻¹
+@[expose] noncomputable def reverseHolderTransform (u : ℝ) : ℝ := -u⁻¹
 
 theorem reverseHolderTransform_def (u : ℝ) : reverseHolderTransform u = -u⁻¹ := rfl
 
@@ -792,7 +789,7 @@ theorem reverseHolderTransform_def (u : ℝ) : reverseHolderTransform u = -u⁻�
 theorem reverseHolderTransform_apply (u : ℝ) : reverseHolderTransform u = -u⁻¹ := rfl
 
 /-- Bregman–Hölder potential transform `F_{γ,κ}(u) = -u ^ (κ / (1 + γ))`. -/
-noncomputable def bregmanHolderTransform (γ κ u : ℝ) : ℝ := -u ^ (κ / (1 + γ))
+@[expose] noncomputable def bregmanHolderTransform (γ κ u : ℝ) : ℝ := -u ^ (κ / (1 + γ))
 
 theorem bregmanHolderTransform_def (γ κ u : ℝ) :
     bregmanHolderTransform γ κ u = -u ^ (κ / (1 + γ)) := rfl
@@ -802,7 +799,7 @@ theorem bregmanHolderTransform_apply (γ κ u : ℝ) :
     bregmanHolderTransform γ κ u = -u ^ (κ / (1 + γ)) := rfl
 
 /-- Dual homogeneous potential transform `F_γ(u) = -u ^ (γ / (1 + γ))`. -/
-noncomputable def dualHomogeneousTransform (γ u : ℝ) : ℝ := -u ^ (γ / (1 + γ))
+@[expose] noncomputable def dualHomogeneousTransform (γ u : ℝ) : ℝ := -u ^ (γ / (1 + γ))
 
 theorem dualHomogeneousTransform_def (γ u : ℝ) :
     dualHomogeneousTransform γ u = -u ^ (γ / (1 + γ)) := rfl
@@ -869,7 +866,7 @@ variable {X : Type*} [MeasurableSpace X]
 
 /-- Projective entropy functional `\mathcal{H}_{γ,F}([r]) = F(\mathcal{J}_γ([r]))` on
 `ProjectivePositiveCone μ₀ γ`. -/
-noncomputable def projectiveEntropy (μ₀ : Measure X) (γ : ℝ) (F : ℝ → ℝ)
+@[expose] noncomputable def projectiveEntropy (μ₀ : Measure X) (γ : ℝ) (F : ℝ → ℝ)
     (q : ProjectivePositiveCone μ₀ γ) : ℝ := F (projectivePower μ₀ γ q)
 
 theorem projectiveEntropy_def (μ₀ : Measure X) (γ : ℝ) (F : ℝ → ℝ)
@@ -877,14 +874,14 @@ theorem projectiveEntropy_def (μ₀ : Measure X) (γ : ℝ) (F : ℝ → ℝ)
     projectiveEntropy μ₀ γ F q = F (projectivePower μ₀ γ q) := rfl
 
 /-- Normalized-section entropy functional `\mathcal{H}_{γ,F}(p) = F(∫ p^(1 + γ) dμ₀)`. -/
-noncomputable def sectionEntropy (μ₀ : Measure X) (γ : ℝ) (F : ℝ → ℝ) (p : X → ℝ) : ℝ :=
+@[expose] noncomputable def sectionEntropy (μ₀ : Measure X) (γ : ℝ) (F : ℝ → ℝ) (p : X → ℝ) : ℝ :=
   F (∫ x, (p x) ^ (1 + γ) ∂μ₀)
 
 theorem sectionEntropy_def (μ₀ : Measure X) (γ : ℝ) (F : ℝ → ℝ) (p : X → ℝ) :
     sectionEntropy μ₀ γ F p = F (∫ x, (p x) ^ (1 + γ) ∂μ₀) := rfl
 
 /-- Tsallis section entropy `\mathcal{S}_γ(p) = (1 - ∫ p^(1 + γ) dμ₀) / γ`. -/
-noncomputable def tsallisSectionEntropy (μ₀ : Measure X) (γ : ℝ) (p : X → ℝ) : ℝ :=
+@[expose] noncomputable def tsallisSectionEntropy (μ₀ : Measure X) (γ : ℝ) (p : X → ℝ) : ℝ :=
   (1 - ∫ x, (p x) ^ (1 + γ) ∂μ₀) / γ
 
 theorem tsallisSectionEntropy_def (μ₀ : Measure X) (γ : ℝ) (p : X → ℝ) :
@@ -932,7 +929,7 @@ theorem integrable_mul_rpow_of_mem_positiveCone {μ₀ : Measure X} {γ : ℝ} {
 /-- Normalized Hölder affinity
 `ρ_γ(p, q) = (∫ p q^γ dμ₀) / ((∫ p^(1 + γ) dμ₀)^(1 / (1 + γ)) * (∫ q^(1 + γ) dμ₀)^(γ / (1 + γ)))`.
 -/
-noncomputable def holderAffinity (μ₀ : Measure X) (γ : ℝ) (p q : X → ℝ) : ℝ :=
+@[expose] noncomputable def holderAffinity (μ₀ : Measure X) (γ : ℝ) (p q : X → ℝ) : ℝ :=
   (∫ x, p x * (q x) ^ γ ∂μ₀) /
     ((∫ x, (p x) ^ (1 + γ) ∂μ₀) ^ (1 / (1 + γ)) *
       (∫ x, (q x) ^ (1 + γ) ∂μ₀) ^ (γ / (1 + γ)))
@@ -1092,7 +1089,7 @@ theorem holderAffinity_eq_one_iff {μ₀ : Measure X} {γ : ℝ} {p q : X → �
       ← add_div, div_self h1γ.ne', Real.rpow_one, div_self hQ.ne']
 
 /-- Logarithmic Hölder discrepancy `D_γ^{\log}(p, q) = -(1 / γ) * log ρ_γ(p, q)`. -/
-noncomputable def logHolderDiv (μ₀ : Measure X) (γ : ℝ) (p q : X → ℝ) : ℝ :=
+@[expose] noncomputable def logHolderDiv (μ₀ : Measure X) (γ : ℝ) (p q : X → ℝ) : ℝ :=
   -(1 / γ) * Real.log (holderAffinity μ₀ γ p q)
 
 theorem logHolderDiv_def (μ₀ : Measure X) (γ : ℝ) (p q : X → ℝ) :
@@ -1127,7 +1124,7 @@ theorem logHolderDiv_eq_zero_iff {μ₀ : Measure X} {γ : ℝ} {p q : X → ℝ
 
 /-- Pseudo-spherical discrepancy `D_γ^{\mathrm{ps}}(p, q) = (∫ p^(1 + γ) dμ₀)^(1 / (1 + γ)) *
 (1 - ρ_γ(p, q))`. -/
-noncomputable def pseudoSphericalDiv (μ₀ : Measure X) (γ : ℝ) (p q : X → ℝ) : ℝ :=
+@[expose] noncomputable def pseudoSphericalDiv (μ₀ : Measure X) (γ : ℝ) (p q : X → ℝ) : ℝ :=
   (∫ x, (p x) ^ (1 + γ) ∂μ₀) ^ (1 / (1 + γ)) * (1 - holderAffinity μ₀ γ p q)
 
 theorem pseudoSphericalDiv_def (μ₀ : Measure X) (γ : ℝ) (p q : X → ℝ) :
@@ -1154,7 +1151,7 @@ theorem pseudoSphericalDiv_eq_zero_iff {μ₀ : Measure X} {γ : ℝ} {p q : X �
 
 /-- Dual homogeneous discrepancy `D_γ^{\mathrm{dh}}(p, q) = (∫ q^(1 + γ) dμ₀)^(γ / (1 + γ)) *
 (1 - ρ_γ(p, q))`. -/
-noncomputable def dualHomogeneousDiv (μ₀ : Measure X) (γ : ℝ) (p q : X → ℝ) : ℝ :=
+@[expose] noncomputable def dualHomogeneousDiv (μ₀ : Measure X) (γ : ℝ) (p q : X → ℝ) : ℝ :=
   (∫ x, (q x) ^ (1 + γ) ∂μ₀) ^ (γ / (1 + γ)) * (1 - holderAffinity μ₀ γ p q)
 
 theorem dualHomogeneousDiv_def (μ₀ : Measure X) (γ : ℝ) (p q : X → ℝ) :
@@ -1181,7 +1178,8 @@ theorem dualHomogeneousDiv_eq_zero_iff {μ₀ : Measure X} {γ : ℝ} {p q : X �
 
 /-- Hölder composite score `S_{γ,φ}(f, g) = φ((∫ f g^γ dμ₀) / ∫ g^(1 + γ) dμ₀) * ∫ g^(1 + γ) dμ₀`.
 -/
-noncomputable def holderCompositeScore (μ₀ : Measure X) (γ : ℝ) (φ : ℝ → ℝ) (f g : X → ℝ) : ℝ :=
+@[expose] noncomputable def holderCompositeScore (μ₀ : Measure X) (γ : ℝ) (φ : ℝ → ℝ)
+    (f g : X → ℝ) : ℝ :=
   φ ((∫ x, f x * (g x) ^ γ ∂μ₀) / ∫ x, (g x) ^ (1 + γ) ∂μ₀) * ∫ x, (g x) ^ (1 + γ) ∂μ₀
 
 theorem holderCompositeScore_def (μ₀ : Measure X) (γ : ℝ) (φ : ℝ → ℝ) (f g : X → ℝ) :
@@ -1244,7 +1242,7 @@ theorem holderCompositeScore_self_le {μ₀ : Measure X} {γ : ℝ} {φ : ℝ �
 
 /-- Pseudo-spherical scoring functional
 `S_γ^{\mathrm{ps}}(f, g) = -(∫ f g^γ dμ₀) / (∫ g^(1 + γ) dμ₀)^(γ / (1 + γ))`. -/
-noncomputable def pseudoSphericalScore (μ₀ : Measure X) (γ : ℝ) (f g : X → ℝ) : ℝ :=
+@[expose] noncomputable def pseudoSphericalScore (μ₀ : Measure X) (γ : ℝ) (f g : X → ℝ) : ℝ :=
   -(∫ x, f x * (g x) ^ γ ∂μ₀) / (∫ x, (g x) ^ (1 + γ) ∂μ₀) ^ (γ / (1 + γ))
 
 theorem pseudoSphericalScore_def (μ₀ : Measure X) (γ : ℝ) (f g : X → ℝ) :

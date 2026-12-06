@@ -33,8 +33,7 @@ minimax upper bound of Theorem 2.
 * `Papers.arxiv_2608_31091.integral_inv_add_three_mul_le`: exact Laplace expectation bound
   $\mathbb{E}[(D + 3 \sum_r a(W_r))^{-1}] \le (D + d)^{-1}$ under $8 (\log 2) M \le d$.
 * `Papers.arxiv_2608_31091.watermarkStageWeight_ge_eight_log_two_mul_sup`: implication from the
-  left-hand sample-size condition in Eq. `\eqref{eq:watermark-ub-conditions}` to the Laplace bound
-  condition.
+  left-hand sample-size condition in Eq. (8) to the Laplace bound condition.
 * `Papers.arxiv_2608_31091.watermark_minimaxRisk_upper_bound_of_lower`,
   `Papers.arxiv_2608_31091.watermark_minimaxRisk_upper_bound`: sharp and full-hypothesis
   Theorem 2 watermarked minimax $\ell_2^2$ risk upper bounds.
@@ -42,13 +41,13 @@ minimax upper bound of Theorem 2.
 ## Source correspondence
 
 * `watermarking_arxiv.tex` (`arXiv:2608.31091v1`):
-  Theorem 2 (`\label{thm:watermark-ub}`, lines 216–228) and Appendix B.2 (lines 411–445).
+  Theorem 2 (Eqs. (7)–(8), lines 216–228) and Appendix B.2 (lines 411–445).
 
 ## Formalization Notes
 
 See `Papers/arxiv_2608_31091/WatermarkErrata.lean` and `README.md#formalization-notes` for
 explicit Lean counterexamples to the unprojected fallback estimator in the source proof of Eq. (8)
-(`\label{eq:watermark-ub-conditions}`, lines 435–439 and 444–445).
+(lines 435–439 and 444–445).
 -/
 
 public section
@@ -474,6 +473,7 @@ lemma watermarkStageWeight_ge_eight_log_two_mul_sup {kW : ℕ} [NeZero kW]
       _ = (n : ℝ) * (α : ℝ) ^ 2 * (1 + (chiSqSimplex Q₁ qbar).toReal) := by ring
 
 private lemma watermarkDetEst_dataKernel_mse_le {k kW : ℕ} [NeZero k] [NeZero kW]
+    {U : ℕ → Type*} [∀ i, MeasurableSpace (U i)]
     (n : ℕ → ℕ) (α : ℕ → unitInterval) (Q₀ Q₁ : Simplex kW)
     (hn0 : 0 < n 0) (hα0 : (α 0 : ℝ) = 1) (t : ℕ)
     (hlhs : ∀ i ∈ Finset.Icc 1 t, 0 < (α i : ℝ) →
@@ -482,12 +482,12 @@ private lemma watermarkDetEst_dataKernel_mse_le {k kW : ℕ} [NeZero k] [NeZero 
           (1 + (chiSqSimplex Q₁ (watermarkMarginal (α i) Q₀ Q₁)).toReal)) /
           (Finset.univ.inf' Finset.univ_nonempty fun w ↦ (watermarkMarginal (α i) Q₀ Q₁).1 w) ≤
           (n i : ℝ)) :
-    let est : ∀ i, ((j : Fin (i + 1)) → Unit) → WDataHist n k kW i → Simplex k :=
+    let est : ∀ i, ((j : Fin (i + 1)) → U j.1) → WDataHist n k kW i → Simplex k :=
       fun i _ h ↦ watermarkDetEst n α Q₀ Q₁ hn0 i h
     let hest : ∀ i h, Measurable (fun u ↦ est i u h) := fun _ _ ↦ measurable_const
-    ∀ (u : Fin (t + 1) → Unit) (p : Simplex k),
+    ∀ (u : (j : Fin (t + 1)) → U j.1) (p : Simplex k),
       ∫ h, l2Sq (watermarkDetEst n α Q₀ Q₁ hn0 t h).1 p.1
-          ∂(watermarkDataKernel (U := fun _ ↦ Unit) n α Q₀ Q₁ est hest t (p, u)) ≤
+          ∂(watermarkDataKernel (U := U) n α Q₀ Q₁ est hest t (p, u)) ≤
         3 / watermarkCumWeight n α Q₀ Q₁ t := by
   intro est hest
   induction t with
@@ -509,7 +509,7 @@ private lemma watermarkDetEst_dataKernel_mse_le {k kW : ℕ} [NeZero k] [NeZero 
       have ih_t := ih (fun i hi ↦ hlhs i (Finset.mem_Icc.mpr
         ⟨(Finset.mem_Icc.mp hi).1, (Finset.mem_Icc.mp hi).2.trans (Nat.le_succ t)⟩))
         (fun j ↦ u j.castSucc) p
-      let νt := watermarkDataKernel (U := fun _ ↦ Unit) n α Q₀ Q₁ est hest t
+      let νt := watermarkDataKernel (U := U) n α Q₀ Q₁ est hest t
         (p, fun j : Fin (t + 1) ↦ u j.castSucc)
       let μW := Measure.pi fun _ : Fin (n (t + 1)) ↦
         (watermarkMarginal (α (t + 1)) Q₀ Q₁).toMeasure
@@ -525,7 +525,7 @@ private lemma watermarkDetEst_dataKernel_mse_le {k kW : ℕ} [NeZero k] [NeZero 
       have hκStep : IsMarkovKernel κStep :=
         ⟨fun _ ↦ by simp only [κStep, Kernel.coe_mk]; infer_instance⟩
       have hstep1 : ∫ h', l2Sq (watermarkDetEst n α Q₀ Q₁ hn0 (t + 1) h').1 p.1
-          ∂(watermarkDataKernel (U := fun _ ↦ Unit) n α Q₀ Q₁ est hest (t + 1) (p, u)) =
+          ∂(watermarkDataKernel (U := U) n α Q₀ Q₁ est hest (t + 1) (p, u)) =
           ∫ w, (∫ h_prev, (∫ x,
             l2Sq (watermarkDetEst n α Q₀ Q₁ hn0 (t + 1) (h_prev, (x, w))).1 p.1
               ∂(Measure.pi fun r ↦ (watermarkPosteriorX p (α (t + 1)) Q₀ Q₁
@@ -625,11 +625,86 @@ private lemma watermarkDetEst_dataKernel_mse_le {k kW : ℕ} [NeZero k] [NeZero 
             _ = 3 / (D_t + watermarkStageWeight n α Q₀ Q₁ (t + 1)) := by ring
       calc
         ∫ h', l2Sq (watermarkDetEst n α Q₀ Q₁ hn0 (t + 1) h').1 p.1
-            ∂(watermarkDataKernel (U := fun _ ↦ Unit) n α Q₀ Q₁ est hest (t + 1) (p, u))
+            ∂(watermarkDataKernel (U := U) n α Q₀ Q₁ est hest (t + 1) (p, u))
           = _ := hstep1
         _ ≤ ∫ w, 3 / (D_t + 3 * S_N w) ∂μW :=
             integral_mono Integrable.of_finite Integrable.of_finite hinner_w
         _ ≤ 3 / watermarkCumWeight n α Q₀ Q₁ (t + 1) := hstep2
+
+/-- Polymorphic version of `watermark_minimaxRisk_upper_bound_of_lower` over any probability
+space `(∀ i, U i, μU)` for the deterministic estimator `watermarkDetEst`. -/
+lemma watermarkDetEst_minimaxRisk_le_of_prob {k kW : ℕ} [NeZero k] [NeZero kW]
+    {U : ℕ → Type*} [∀ i, MeasurableSpace (U i)] (μU : Measure (∀ i, U i))
+    [IsProbabilityMeasure μU] (n : ℕ → ℕ) (α : ℕ → unitInterval) (Q₀ Q₁ : Simplex kW)
+    (hn0 : 0 < n 0) (hα0 : (α 0 : ℝ) = 1) (t : ℕ)
+    (hlhs : ∀ i ∈ Finset.Icc 1 t, 0 < (α i : ℝ) →
+      (∀ w : Fin kW, 0 < (watermarkMarginal (α i) Q₀ Q₁).1 w) ∧
+        8 * Real.log ((kW : ℝ) *
+          (1 + (chiSqSimplex Q₁ (watermarkMarginal (α i) Q₀ Q₁)).toReal)) /
+          (Finset.univ.inf' Finset.univ_nonempty fun w ↦ (watermarkMarginal (α i) Q₀ Q₁).1 w) ≤
+          (n i : ℝ)) :
+    (∀ p : Simplex k,
+      ∫ uh, l2Sq (watermarkDetEst (k := k) n α Q₀ Q₁ hn0 t uh.2).1 p.1
+          ∂(watermarkKernel n α Q₀ Q₁ μU
+            (fun i _ h ↦ watermarkDetEst (k := k) n α Q₀ Q₁ hn0 i h)
+            (fun _ _ ↦ measurable_const) t p) ≤
+        3 / watermarkCumWeight n α Q₀ Q₁ t) ∧
+      watermarkMinimaxRisk n α Q₀ Q₁ μU
+          (fun i _ h ↦ watermarkDetEst (k := k) n α Q₀ Q₁ hn0 i h)
+          (fun _ _ ↦ measurable_const) t ≤
+        ENNReal.ofReal (3 / watermarkCumWeight n α Q₀ Q₁ t) := by
+  let est : ∀ i, ((j : Fin (i + 1)) → U j.1) → WDataHist n k kW i → Simplex k :=
+    fun i _ h ↦ watermarkDetEst n α Q₀ Q₁ hn0 i h
+  let hest : ∀ i h, Measurable (fun u ↦ est i u h) := fun _ _ ↦ measurable_const
+  have hworst : ∀ p : Simplex k,
+      ∫ uh, l2Sq (est t uh.1 uh.2).1 p.1 ∂(watermarkKernel n α Q₀ Q₁ μU est hest t p) ≤
+        3 / watermarkCumWeight n α Q₀ Q₁ t := by
+    intro p
+    let κdata := (watermarkDataKernel (U := U) n α Q₀ Q₁ est hest t).comap
+      (Prod.mk p) measurable_prodMk_left
+    have hκ : IsMarkovKernel κdata := by dsimp [κdata]; infer_instance
+    have hker_eq : watermarkKernel n α Q₀ Q₁ μU est hest t p =
+        (μU.map (auxPrefix t)) ⊗ₘ κdata := by
+      rw [watermarkKernel_def]; ext s hs
+      rw [Kernel.compProd_apply hs, Measure.compProd_apply hs]
+      simp only [Kernel.const_apply, Kernel.comap_apply, κdata]
+    have hmeas : Measurable (fun uh : ((j : Fin (t + 1)) → U j.1) × WDataHist n k kW t ↦
+        l2Sq (est t uh.1 uh.2).1 p.1) :=
+      measurable_l2Sq.comp ((measurable_subtype_coe.comp
+        (measurable_from_prod_countable_left (hest t))).prodMk measurable_const)
+    have hf_int : Integrable (fun uh : ((j : Fin (t + 1)) → U j.1) × WDataHist n k kW t ↦
+        l2Sq (est t uh.1 uh.2).1 p.1) ((μU.map (auxPrefix t)) ⊗ₘ κdata) :=
+      Integrable.of_bound hmeas.aestronglyMeasurable 2 (ae_of_all _ fun uh ↦ by
+        rw [Real.norm_of_nonneg (l2Sq_nonneg _ _)]; exact l2Sq_le_two (est t uh.1 uh.2) p)
+    rw [hker_eq, Measure.integral_compProd hf_int]
+    calc
+      ∫ u, (∫ h, l2Sq (est t u h).1 p.1 ∂(κdata u)) ∂(μU.map (auxPrefix t))
+        ≤ ∫ _u, 3 / watermarkCumWeight n α Q₀ Q₁ t ∂(μU.map (auxPrefix t)) :=
+          integral_mono hf_int.integral_compProd (integrable_const _) fun u ↦ by
+            simp only [κdata, Kernel.comap_apply, est]
+            exact watermarkDetEst_dataKernel_mse_le n α Q₀ Q₁ hn0 hα0 t hlhs u p
+      _ = 3 / watermarkCumWeight n α Q₀ Q₁ t := by
+          rw [integral_const, probReal_univ, smul_eq_mul, one_mul]
+  refine ⟨hworst, ?_⟩
+  have hmeas_est : Measurable (fun uh : ((j : Fin (t + 1)) → U j.1) × WDataHist n k kW t ↦
+      est t uh.1 uh.2) := measurable_from_prod_countable_left (hest t)
+  rw [watermarkMinimaxRisk_def]
+  refine (minimaxRisk_le_iSup_estimatorRisk (l2Loss (k := k))
+    (watermarkKernel n α Q₀ Q₁ μU est hest t)
+    (Kernel.deterministic (fun uh ↦ est t uh.1 uh.2) hmeas_est)).trans (iSup_le fun p ↦ ?_)
+  rw [estimatorRisk_def, Kernel.deterministic_comp_eq_map, Kernel.map_apply _ hmeas_est,
+    lintegral_map (measurable_l2Loss_left p) hmeas_est]
+  have hloss_eq : (fun uh : ((j : Fin (t + 1)) → U j.1) × WDataHist n k kW t ↦
+      l2Loss p (est t uh.1 uh.2)) =
+      fun uh ↦ ENNReal.ofReal (l2Sq (est t uh.1 uh.2).1 p.1) := by
+    ext uh; rw [l2Loss_def, l2Sq_comm]
+  have hf_int : Integrable (fun uh : ((j : Fin (t + 1)) → U j.1) × WDataHist n k kW t ↦
+      l2Sq (est t uh.1 uh.2).1 p.1) (watermarkKernel n α Q₀ Q₁ μU est hest t p) :=
+    Integrable.of_bound (measurable_l2Sq.comp ((measurable_subtype_coe.comp
+      hmeas_est).prodMk measurable_const)).aestronglyMeasurable 2 (ae_of_all _ fun uh ↦ by
+        rw [Real.norm_of_nonneg (l2Sq_nonneg _ _)]; exact l2Sq_le_two (est t uh.1 uh.2) p)
+  rw [hloss_eq, ← ofReal_integral_eq_lintegral_ofReal hf_int (ae_of_all _ fun _ ↦ l2Sq_nonneg _ _)]
+  exact ENNReal.ofReal_le_ofReal (hworst p)
 
 /-- Sharp minimax upper bound: under `0 < n 0`, `(α 0 : ℝ) = 1`, and only the left-hand
 sample-size inequalities for stages `1 ≤ i ≤ t` with `0 < α i`, the deterministic estimator
@@ -653,58 +728,10 @@ theorem watermark_minimaxRisk_upper_bound_of_lower {k kW : ℕ} [NeZero k] [NeZe
           ∂(watermarkKernel n α Q₀ Q₁ μU est hest t p) ≤
         3 / watermarkCumWeight n α Q₀ Q₁ t) ∧
       watermarkMinimaxRisk n α Q₀ Q₁ μU est hest t ≤
-        ENNReal.ofReal (3 / watermarkCumWeight n α Q₀ Q₁ t) := by
-  intro μU est hest
-  have hμU : IsProbabilityMeasure μU := by dsimp [μU]; infer_instance
-  have hworst : ∀ p : Simplex k,
-      ∫ uh, l2Sq (est t uh.1 uh.2).1 p.1 ∂(watermarkKernel n α Q₀ Q₁ μU est hest t p) ≤
-        3 / watermarkCumWeight n α Q₀ Q₁ t := by
-    intro p
-    let κdata := (watermarkDataKernel (U := fun _ ↦ Unit) n α Q₀ Q₁ est hest t).comap
-      (Prod.mk p) measurable_prodMk_left
-    have hκ : IsMarkovKernel κdata := by dsimp [κdata]; infer_instance
-    have hker_eq : watermarkKernel n α Q₀ Q₁ μU est hest t p =
-        (μU.map (auxPrefix t)) ⊗ₘ κdata := by
-      rw [watermarkKernel_def]; ext s hs
-      rw [Kernel.compProd_apply hs, Measure.compProd_apply hs]
-      simp only [Kernel.const_apply, Kernel.comap_apply, κdata]
-    have hmeas : Measurable (fun uh : ((j : Fin (t + 1)) → Unit) × WDataHist n k kW t ↦
-        l2Sq (est t uh.1 uh.2).1 p.1) :=
-      measurable_l2Sq.comp ((measurable_subtype_coe.comp
-        (measurable_from_prod_countable_left (hest t))).prodMk measurable_const)
-    have hf_int : Integrable (fun uh : ((j : Fin (t + 1)) → Unit) × WDataHist n k kW t ↦
-        l2Sq (est t uh.1 uh.2).1 p.1) ((μU.map (auxPrefix t)) ⊗ₘ κdata) :=
-      Integrable.of_bound hmeas.aestronglyMeasurable 2 (ae_of_all _ fun uh ↦ by
-        rw [Real.norm_of_nonneg (l2Sq_nonneg _ _)]; exact l2Sq_le_two (est t uh.1 uh.2) p)
-    rw [hker_eq, Measure.integral_compProd hf_int]
-    calc
-      ∫ u, (∫ h, l2Sq (est t u h).1 p.1 ∂(κdata u)) ∂(μU.map (auxPrefix t))
-        ≤ ∫ _u, 3 / watermarkCumWeight n α Q₀ Q₁ t ∂(μU.map (auxPrefix t)) :=
-          integral_mono Integrable.of_finite (integrable_const _) fun u ↦ by
-            simp only [κdata, Kernel.comap_apply, est]
-            exact watermarkDetEst_dataKernel_mse_le n α Q₀ Q₁ hn0 hα0 t hlhs u p
-      _ = 3 / watermarkCumWeight n α Q₀ Q₁ t := by
-          rw [integral_const, probReal_univ, smul_eq_mul, one_mul]
-  refine ⟨hworst, ?_⟩
-  have hmeas_est : Measurable (fun uh : ((j : Fin (t + 1)) → Unit) × WDataHist n k kW t ↦
-      est t uh.1 uh.2) := measurable_from_prod_countable_left (hest t)
-  rw [watermarkMinimaxRisk_def]
-  refine (minimaxRisk_le_iSup_estimatorRisk (l2Loss (k := k))
-    (watermarkKernel n α Q₀ Q₁ μU est hest t)
-    (Kernel.deterministic (fun uh ↦ est t uh.1 uh.2) hmeas_est)).trans (iSup_le fun p ↦ ?_)
-  rw [estimatorRisk_def, Kernel.deterministic_comp_eq_map, Kernel.map_apply _ hmeas_est,
-    lintegral_map (measurable_l2Loss_left p) hmeas_est]
-  have hloss_eq : (fun uh : ((j : Fin (t + 1)) → Unit) × WDataHist n k kW t ↦
-      l2Loss p (est t uh.1 uh.2)) =
-      fun uh ↦ ENNReal.ofReal (l2Sq (est t uh.1 uh.2).1 p.1) := by
-    ext uh; rw [l2Loss_def, l2Sq_comm]
-  have hf_int : Integrable (fun uh : ((j : Fin (t + 1)) → Unit) × WDataHist n k kW t ↦
-      l2Sq (est t uh.1 uh.2).1 p.1) (watermarkKernel n α Q₀ Q₁ μU est hest t p) :=
-    Integrable.of_bound (measurable_l2Sq.comp ((measurable_subtype_coe.comp
-      hmeas_est).prodMk measurable_const)).aestronglyMeasurable 2 (ae_of_all _ fun uh ↦ by
-        rw [Real.norm_of_nonneg (l2Sq_nonneg _ _)]; exact l2Sq_le_two (est t uh.1 uh.2) p)
-  rw [hloss_eq, ← ofReal_integral_eq_lintegral_ofReal hf_int (ae_of_all _ fun _ ↦ l2Sq_nonneg _ _)]
-  exact ENNReal.ofReal_le_ofReal (hworst p)
+        ENNReal.ofReal (3 / watermarkCumWeight n α Q₀ Q₁ t) :=
+  let _ : IsProbabilityMeasure (Measure.dirac (fun _ : ℕ ↦ ())) := inferInstance
+  watermarkDetEst_minimaxRisk_le_of_prob (Measure.dirac (fun _ : ℕ ↦ ())) n α Q₀ Q₁ hn0 hα0 t
+    hlhs
 
 /-- Watermarked minimax upper bound under the full two-sided sample-size conditions
 (`1 ≤ i ≤ t`). -/

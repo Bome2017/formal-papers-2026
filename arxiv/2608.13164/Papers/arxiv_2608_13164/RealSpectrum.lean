@@ -66,6 +66,7 @@ open Set
 /-- Real-variable transcendental root function
 `f(ω) = (1 - ε \cos ω) - \mathrm{Bi} (1 + ε) \mathrm{sinc}\,ω` (`mcv-dual.tex`, eq. `ftp:omega`
 and Appendix A.2). -/
+@[nolint defsWithUnderscore]
 noncomputable def realRootFn (Bi ε ω : ℝ) : ℝ :=
   (1 - ε * Real.cos ω) - Bi * (1 + ε) * Real.sinc ω
 

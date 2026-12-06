@@ -45,20 +45,22 @@ process (HDP) with power-law diffusivity, mortality rate `μ`, and recruitment r
   survival `S_{λ,μ}(t)` derivative `-f_{λ,μ}(t)`, positivity, monotonicity in `λ`, effective
   exponential decay rate `λ_eff = λ P_μ`, and vanishing long-time limit.
 * `trapezoidRecruitmentIntegral_nonneg`, `trapezoidDrmSurvival_pos`,
+  `trapezoidRecruitmentIntegral_error_bound_of_nonneg`,
   `trapezoidRecruitmentIntegral_error_bound`: positivity and explicit global quadratic mesh error
-  bound for the cumulative trapezoidal approximation of the recruitment integral.
+  bounds for the cumulative trapezoidal approximation of the recruitment integral.
 
 ## Source correspondence
 
-* Section 4: Eqs. `\label{FPT_base_survival}`,
-  `\label{lambda_effective}`.
-* Appendix B: Eqs. `\label{absorbing_propagator_y}`,
-  `\label{full_survival_numerical_ap}`.
+* Section 4: Eqs. (13)–(26).
+* Appendix B: Eqs. (75)–(103).
 * Formalized from `arXiv:2610.08022v1`.
 
 ## Formalization Notes
 
-None.
+* Because `freeSurvival` and `mortalSurvival` evaluate to `1` for `t ≤ 0`, `freeSurvival_lt_one`
+  carries `0 < t` (alongside unconditional `freeSurvival_le_one`), and
+  `trapezoidRecruitmentIntegral_error_bound` holds directly on grids starting at `grid 0 = 0` over
+  `[0, grid n]` (via `trapezoidRecruitmentIntegral_error_bound_of_nonneg` for `0 ≤ grid 0`).
 -/
 
 public section
@@ -221,7 +223,8 @@ theorem integral_absorbingPropagator_left {Dα y₀ yL t : ℝ}
     ext y; exact absorbingPropagator_def Dα y₀ yL y t
   rw [hfn, integral_sub (integrable_brownianPropagator hD ht).integrableOn
     (integrable_brownianPropagator hD ht).integrableOn,
-    integral_Iic_brownianPropagator hD ht, integral_Iic_brownianPropagator hD ht, freeSurvival_def]
+    integral_Iic_brownianPropagator hD ht, integral_Iic_brownianPropagator hD ht,
+    freeSurvival_of_pos Dα (yL - y₀) ht]
   have hneg : (yL - (2 * yL - y₀)) / Real.sqrt (4 * Dα * t) =
       -((yL - y₀) / Real.sqrt (4 * Dα * t)) := by ring
   rw [hneg, TauCeti.Real.erf_neg, ← abs_of_pos hpos, abs_of_pos hpos]
@@ -238,7 +241,8 @@ theorem integral_absorbingPropagator_right {Dα y₀ yL t : ℝ}
     ext y; exact absorbingPropagator_def Dα y₀ yL y t
   rw [hfn, integral_sub (integrable_brownianPropagator hD ht).integrableOn
     (integrable_brownianPropagator hD ht).integrableOn,
-    integral_Ici_brownianPropagator hD ht, integral_Ici_brownianPropagator hD ht, freeSurvival_def]
+    integral_Ici_brownianPropagator hD ht, integral_Ici_brownianPropagator hD ht,
+    freeSurvival_of_pos Dα (y₀ - yL) ht]
   have hpos : (yL - (2 * yL - y₀)) / Real.sqrt (4 * Dα * t) =
       (y₀ - yL) / Real.sqrt (4 * Dα * t) := by ring
   have hneg : (yL - y₀) / Real.sqrt (4 * Dα * t) =
@@ -275,9 +279,6 @@ private lemma sqrt_four_pi_D_cube {Dα t : ℝ} (ht : 0 < t) :
 /-- Time derivative of the free survival probability `d S₀(t) / dt = -f₀(t)`. -/
 theorem hasDerivAt_freeSurvival {Dα dy t : ℝ} (hD : 0 < Dα) (ht : 0 < t) :
     HasDerivAt (freeSurvival Dα dy) (-freeFptDensity Dα dy t) t := by
-  have hfn : freeSurvival Dα dy = fun s : ℝ ↦ TauCeti.Real.erf (dy / Real.sqrt (4 * Dα * s)) := by
-    ext s; exact freeSurvival_def Dα dy s
-  rw [hfn]
   have h4Dt : 0 < 4 * Dα * t := by positivity
   have hsqrt : Real.sqrt (4 * Dα * t) ≠ 0 := (Real.sqrt_pos.mpr h4Dt).ne'
   have hpi : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
@@ -286,7 +287,8 @@ theorem hasDerivAt_freeSurvival {Dα dy t : ℝ} (hD : 0 < Dα) (ht : 0 < t) :
       (2 / Real.sqrt Real.pi * Real.exp (-((dy / Real.sqrt (4 * Dα * t)) ^ 2)) *
         (-dy / (2 * t * Real.sqrt (4 * Dα * t)))) t :=
     (TauCeti.Real.hasDerivAt_erf (dy / Real.sqrt (4 * Dα * t))).comp t hin
-  refine hd.congr_deriv ?_
+  refine (hd.congr_of_eventuallyEq (Filter.eventuallyEq_of_mem (Ioi_mem_nhds ht)
+    fun s hs ↦ freeSurvival_of_pos Dα dy hs)).congr_deriv ?_
   rw [freeFptDensity_def, sqrt_four_pi_D_cube ht]
   have hsq : -((dy / Real.sqrt (4 * Dα * t)) ^ 2) = -(dy ^ 2) / (4 * Dα * t) := by
     rw [div_pow, Real.sq_sqrt h4Dt.le]; ring
@@ -296,25 +298,30 @@ theorem hasDerivAt_freeSurvival {Dα dy t : ℝ} (hD : 0 < Dα) (ht : 0 < t) :
 /-- Strict positivity of the free survival probability `0 < S₀(t)` for `D_α, Δy, t > 0`. -/
 theorem freeSurvival_pos {Dα dy t : ℝ} (hD : 0 < Dα) (hdy : 0 < dy) (ht : 0 < t) :
     0 < freeSurvival Dα dy t := by
-  rw [freeSurvival_def]
+  rw [freeSurvival_of_pos Dα dy ht]
   exact TauCeti.Real.erf_pos (div_pos hdy (Real.sqrt_pos.mpr (by positivity)))
 
-/-- Upper bound `S₀(t) < 1` on the free survival probability. -/
-theorem freeSurvival_lt_one (Dα dy t : ℝ) : freeSurvival Dα dy t < 1 := by
-  rw [freeSurvival_def]; exact TauCeti.Real.erf_lt_one _
+/-- Strict upper bound `S₀(t) < 1` on the free survival probability for `t > 0`. -/
+theorem freeSurvival_lt_one (Dα dy t : ℝ) (ht : 0 < t) : freeSurvival Dα dy t < 1 := by
+  rw [freeSurvival_of_pos Dα dy ht]; exact TauCeti.Real.erf_lt_one _
+
+/-- Non-strict upper bound `S₀(t) ≤ 1` on the free survival probability. -/
+theorem freeSurvival_le_one (Dα dy t : ℝ) : freeSurvival Dα dy t ≤ 1 := by
+  rcases le_or_gt t 0 with ht | ht
+  · rw [freeSurvival_of_nonpos Dα dy ht]
+  · exact (freeSurvival_lt_one Dα dy t ht).le
 
 /-- Long-time recurrence limit `lim_{t → ∞} S₀(t) = 0` for `D_α > 0`. -/
 theorem tendsto_freeSurvival_atTop {Dα dy : ℝ} (hD : 0 < Dα) :
     Tendsto (freeSurvival Dα dy) atTop (𝓝 0) := by
-  have hfn : freeSurvival Dα dy = fun t : ℝ ↦ TauCeti.Real.erf (dy / Real.sqrt (4 * Dα * t)) := by
-    ext t; exact freeSurvival_def Dα dy t
-  rw [hfn]
   have hsqrt : Tendsto (fun t : ℝ ↦ Real.sqrt (4 * Dα * t)) atTop atTop :=
     Real.tendsto_sqrt_atTop.comp (Tendsto.const_mul_atTop (by positivity) tendsto_id)
   have hdiv : Tendsto (fun t : ℝ ↦ dy / Real.sqrt (4 * Dα * t)) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop hsqrt
   have herf := (TauCeti.Real.continuous_erf.tendsto 0).comp hdiv
-  rwa [TauCeti.Real.erf_zero] at herf
+  rw [TauCeti.Real.erf_zero] at herf
+  exact herf.congr' (Eventually.mp (eventually_gt_atTop 0)
+    (Eventually.of_forall fun t ht ↦ (freeSurvival_of_pos Dα dy ht).symm))
 
 private lemma tendsto_div_sqrt_nhdsGT_zero {Dα dy : ℝ} (hD : 0 < Dα) (hdy : 0 < dy) :
     Tendsto (fun t : ℝ ↦ dy / Real.sqrt (4 * Dα * t)) (𝓝[>] 0) atTop := by
@@ -331,10 +338,9 @@ private lemma tendsto_div_sqrt_nhdsGT_zero {Dα dy : ℝ} (hD : 0 < Dα) (hdy : 
 
 private lemma tendsto_freeSurvival_nhdsGT_zero {Dα dy : ℝ} (hD : 0 < Dα) (hdy : 0 < dy) :
     Tendsto (freeSurvival Dα dy) (𝓝[>] 0) (𝓝 1) := by
-  have hfn : freeSurvival Dα dy = fun t : ℝ ↦ TauCeti.Real.erf (dy / Real.sqrt (4 * Dα * t)) := by
-    ext t; exact freeSurvival_def Dα dy t
-  rw [hfn]
-  exact TauCeti.Real.tendsto_erf_atTop.comp (tendsto_div_sqrt_nhdsGT_zero hD hdy)
+  refine (TauCeti.Real.tendsto_erf_atTop.comp (tendsto_div_sqrt_nhdsGT_zero hD hdy)).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  exact (freeSurvival_of_pos Dα dy ht).symm
 
 private lemma freeFptDensity_nonneg {Dα dy s : ℝ} (_hD : 0 < Dα) (hdy : 0 < dy) (_hs : 0 < s) :
     0 ≤ freeFptDensity Dα dy s := by
@@ -393,13 +399,6 @@ private lemma mortal_exp_add_identity {Dα mu dy t : ℝ} (hD : 0 < Dα) (hmu : 
 /-- Time derivative `d S_μ(t) / dt = -e^(-μ t) f₀(t)` of the single-trajectory mortal survival. -/
 theorem hasDerivAt_mortalSurvival {Dα mu dy t : ℝ} (hD : 0 < Dα) (hmu : 0 < mu) (ht : 0 < t) :
     HasDerivAt (mortalSurvival Dα mu dy) (-(Real.exp (-mu * t) * freeFptDensity Dα dy t)) t := by
-  have hfn : mortalSurvival Dα mu dy = fun s : ℝ ↦
-      1 - (1 / 2) * Real.exp (-dy * Real.sqrt (mu / Dα)) *
-          TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * s) - Real.sqrt (mu * s)) -
-        (1 / 2) * Real.exp (dy * Real.sqrt (mu / Dα)) *
-          TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * s) + Real.sqrt (mu * s)) := by
-    ext s; exact mortalSurvival_def Dα mu dy s
-  rw [hfn]
   have hd1 := hasDerivAt_inv_sqrt_four_D_t (dy := dy) hD ht
   have hd2 := hasDerivAt_sqrt_mul hmu ht
   set uminus := dy / Real.sqrt (4 * Dα * t) - Real.sqrt (mu * t)
@@ -416,7 +415,9 @@ theorem hasDerivAt_mortalSurvival {Dα mu dy t : ℝ} (hD : 0 < Dα) (hmu : 0 < 
     (TauCeti.Real.hasDerivAt_erfc uplus).comp t (hd1.add hd2)
   have hterm1 := herfc1.const_mul ((1 / 2) * Real.exp (-dy * Real.sqrt (mu / Dα)))
   have hterm2 := herfc2.const_mul ((1 / 2) * Real.exp (dy * Real.sqrt (mu / Dα)))
-  refine (((hasDerivAt_const t (1 : ℝ)).sub hterm1).sub hterm2).congr_deriv ?_
+  have hderiv := ((hasDerivAt_const t (1 : ℝ)).sub hterm1).sub hterm2
+  refine (hderiv.congr_of_eventuallyEq (Filter.eventuallyEq_of_mem (Ioi_mem_nhds ht)
+    fun s hs ↦ mortalSurvival_of_pos Dα mu dy hs)).congr_deriv ?_
   have hexp1 : Real.exp (-dy * Real.sqrt (mu / Dα)) * Real.exp (-uminus ^ 2) =
       Real.exp (-mu * t - dy ^ 2 / (4 * Dα * t)) := by
     rw [← Real.exp_add, ← sub_eq_add_neg]
@@ -454,13 +455,6 @@ theorem hasDerivAt_mortalSurvival {Dα mu dy t : ℝ} (hD : 0 < Dα) (hmu : 0 < 
 theorem tendsto_mortalSurvival_nhdsGT_zero {Dα mu dy : ℝ}
     (hD : 0 < Dα) (hmu : 0 < mu) (hdy : 0 < dy) :
     Tendsto (mortalSurvival Dα mu dy) (𝓝[>] 0) (𝓝 1) := by
-  have hfn : mortalSurvival Dα mu dy = fun t : ℝ ↦
-      1 - (1 / 2) * Real.exp (-dy * Real.sqrt (mu / Dα)) *
-          TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) - Real.sqrt (mu * t)) -
-        (1 / 2) * Real.exp (dy * Real.sqrt (mu / Dα)) *
-          TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) + Real.sqrt (mu * t)) := by
-    ext t; exact mortalSurvival_def Dα mu dy t
-  rw [hfn]
   have hdiv := tendsto_div_sqrt_nhdsGT_zero hD hdy
   have hsqrt0 : Tendsto (fun t : ℝ ↦ Real.sqrt (mu * t)) (𝓝[>] 0) (𝓝 0) := by
     have hcont : Continuous (fun t : ℝ ↦ Real.sqrt mu * Real.sqrt t) := by fun_prop
@@ -480,7 +474,16 @@ theorem tendsto_mortalSurvival_nhdsGT_zero {Dα mu dy : ℝ}
       (𝓝[>] 0) (𝓝 0) := TauCeti.Real.tendsto_erfc_atTop.comp (hdiv.atTop_add hsqrt0)
   have h1 := herfc1.const_mul ((1 / 2) * Real.exp (-dy * Real.sqrt (mu / Dα)))
   have h2 := herfc2.const_mul ((1 / 2) * Real.exp (dy * Real.sqrt (mu / Dα)))
-  simpa using ((tendsto_const_nhds (x := (1 : ℝ))).sub h1).sub h2
+  have htot : Tendsto
+      (fun t : ℝ ↦ 1 - (1 / 2) * Real.exp (-dy * Real.sqrt (mu / Dα)) *
+          TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) - Real.sqrt (mu * t)) -
+        (1 / 2) * Real.exp (dy * Real.sqrt (mu / Dα)) *
+          TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) + Real.sqrt (mu * t)))
+      (𝓝[>] 0) (𝓝 1) := by
+    simpa using ((tendsto_const_nhds (x := (1 : ℝ))).sub h1).sub h2
+  refine htot.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  exact (mortalSurvival_of_pos Dα mu dy ht).symm
 
 /-- Exact integral representation `S_μ(t) = 1 - ∫₀ᵗ e^(-μ t') f₀(t') dt'`. -/
 theorem mortalSurvival_eq_one_sub_integral {Dα mu dy t : ℝ}
@@ -515,13 +518,7 @@ theorem freeSurvival_le_mortalSurvival {Dα mu dy t : ℝ}
 /-- Long-time saturation plateau `lim_{t → ∞} S_μ(t) = 1 - P_μ` for `D_α, μ > 0`. -/
 theorem tendsto_mortalSurvival_atTop {Dα mu dy : ℝ} (hD : 0 < Dα) (hmu : 0 < mu) :
     Tendsto (mortalSurvival Dα mu dy) atTop (𝓝 (1 - mortalArrivalProb Dα mu dy)) := by
-  have hfn : mortalSurvival Dα mu dy = fun t : ℝ ↦
-      1 - (1 / 2) * Real.exp (-dy * Real.sqrt (mu / Dα)) *
-          TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) - Real.sqrt (mu * t)) -
-        (1 / 2) * Real.exp (dy * Real.sqrt (mu / Dα)) *
-          TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) + Real.sqrt (mu * t)) := by
-    ext t; exact mortalSurvival_def Dα mu dy t
-  rw [hfn, mortalArrivalProb_def]
+  rw [mortalArrivalProb_def]
   have hdiv : Tendsto (fun t : ℝ ↦ dy / Real.sqrt (4 * Dα * t)) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop
       (Real.tendsto_sqrt_atTop.comp (Tendsto.const_mul_atTop (by positivity) tendsto_id))
@@ -542,7 +539,9 @@ theorem tendsto_mortalSurvival_atTop {Dα mu dy : ℝ} (hD : 0 < Dα) (hmu : 0 <
   have hlim_eq : 1 - 1 / 2 * Real.exp (-dy * Real.sqrt (mu / Dα)) * 2 -
       1 / 2 * Real.exp (dy * Real.sqrt (mu / Dα)) * 0 =
       1 - Real.exp (-dy * Real.sqrt (mu / Dα)) := by ring
-  rwa [hlim_eq] at htot
+  rw [hlim_eq] at htot
+  exact htot.congr' (Eventually.mp (eventually_gt_atTop 0)
+    (Eventually.of_forall fun t ht ↦ (mortalSurvival_of_pos Dα mu dy ht).symm))
 
 /-- Laplace transform `∫₀^∞ e^(-μ t) f₀(t) dt = P_μ` equals the single-trajectory arrival
 probability before mortality. -/
@@ -674,11 +673,7 @@ private lemma one_sub_mortalSurvival_nonneg {Dα mu dy s : ℝ}
     (hD : 0 < Dα) (hmu : 0 < mu) (hdy : 0 < dy) (hs : 0 ≤ s) :
     0 ≤ 1 - mortalSurvival Dα mu dy s := by
   rcases eq_or_lt_of_le hs with rfl | hs_pos
-  · rw [mortalSurvival_def]
-    simp only [mul_zero, Real.sqrt_zero, div_zero, add_zero, sub_zero, TauCeti.Real.erfc_zero,
-      mul_one]
-    linarith [(Real.exp_pos (-dy * Real.sqrt (mu / Dα))).le,
-      (Real.exp_pos (dy * Real.sqrt (mu / Dα))).le]
+  · simp
   · exact (sub_pos.mpr (mortalSurvival_lt_one hD hmu hdy hs_pos)).le
 
 /-- Full survival `S_{λ,μ}(t)` is antitone in the recruitment rate `λ` for `D_α, μ, Δy, t > 0`. -/
@@ -795,12 +790,15 @@ theorem trapezoidRecruitmentIntegral_nonneg {Dα mu dy : ℝ}
     (sub_nonneg.mpr (hmono (Nat.sub_le j 1)))
 
 /-- Strict positivity of the numerical full survival approximation `S_μ(t_n) exp(-λ I_μ(t_n)) > 0`
-whenever `0 < grid n` (e.g., at any `n ≥ 1` on a strictly increasing grid `0 = t_0 < t_1 < ⋯`). -/
+whenever `0 ≤ grid n` (e.g., for all `n` on a monotone grid starting at `grid 0 = 0`). -/
 theorem trapezoidDrmSurvival_pos {Dα lam mu dy : ℝ}
     (hD : 0 < Dα) (hmu : 0 < mu) (hdy : 0 < dy)
-    {grid : ℕ → ℝ} {n : ℕ} (hgn : 0 < grid n) :
+    {grid : ℕ → ℝ} {n : ℕ} (hgn : 0 ≤ grid n) :
     0 < trapezoidDrmSurvival Dα lam mu dy grid n := by
-  rw [trapezoidDrmSurvival_def]; exact mul_pos (mortalSurvival_pos hD hmu hdy hgn) (Real.exp_pos _)
+  rw [trapezoidDrmSurvival_def]
+  rcases eq_or_lt_of_le hgn with h0 | hpos
+  · rw [← h0, mortalSurvival_of_nonpos Dα mu dy le_rfl]; positivity
+  · exact mul_pos (mortalSurvival_pos hD hmu hdy hpos) (Real.exp_pos _)
 
 private lemma freeFptDensity_global_bound {Dα mu dy t : ℝ}
     (hD : 0 < Dα) (hmu : 0 < mu) (hdy : 0 < dy) (ht : 0 < t) :
@@ -873,40 +871,65 @@ private lemma freeFptDensity_global_bound {Dα mu dy t : ℝ}
       rw [← hconst]; ring
 
 private lemma one_sub_mortalSurvival_lipschitz {Dα mu dy a b : ℝ}
-    (hD : 0 < Dα) (hmu : 0 < mu) (hdy : 0 < dy) (ha : 0 < a) (hab : a ≤ b) :
+    (hD : 0 < Dα) (hmu : 0 < mu) (hdy : 0 < dy) (ha : 0 ≤ a) (hab : a ≤ b) :
     |(1 - mortalSurvival Dα mu dy b) - (1 - mortalSurvival Dα mu dy a)| ≤
       (Real.sqrt 54 / (Real.sqrt Real.pi * Real.exp (3 / 2)) * (Dα / dy ^ 2)) * (b - a) := by
   set M := Real.sqrt 54 / (Real.sqrt Real.pi * Real.exp (3 / 2)) * (Dα / dy ^ 2)
-  have hb : 0 < b := lt_of_lt_of_le ha hab
-  obtain ⟨hmb, hint_b⟩ := ftc_survival_representation hb
-    (tendsto_mortalSurvival_nhdsGT_zero hD hmu hdy) (fun _ hs ↦ hasDerivAt_mortalSurvival hD hmu hs)
-    (fun _ hs ↦ mul_nonneg (Real.exp_pos _).le (freeFptDensity_nonneg hD hdy hs))
-  rw [hmb, mortalSurvival_eq_one_sub_integral hD hmu hdy ha]
-  have hint_a := hint_b.mono_set
-    (uIcc_subset_uIcc_left (by rw [uIcc_of_le hb.le]; exact ⟨ha.le, hab⟩))
-  have hint_ab := hint_b.mono_set
-    (uIcc_subset_uIcc_right (by rw [uIcc_of_le hb.le]; exact ⟨ha.le, hab⟩))
-  have hadj := intervalIntegral.integral_add_adjacent_intervals hint_a hint_ab
-  have hdiff : (1 - (1 - ∫ t' in (0 : ℝ)..b, Real.exp (-mu * t') * freeFptDensity Dα dy t')) -
-      (1 - (1 - ∫ t' in (0 : ℝ)..a, Real.exp (-mu * t') * freeFptDensity Dα dy t')) =
-      ∫ t' in a..b, Real.exp (-mu * t') * freeFptDensity Dα dy t' := by linarith
-  rw [hdiff]
-  have hnorm := intervalIntegral.norm_integral_le_of_norm_le_const (a := a) (b := b) (C := M)
-    (f := fun s : ℝ ↦ Real.exp (-mu * s) * freeFptDensity Dα dy s) fun s hs ↦ by
-      rw [uIoc_of_le hab] at hs
-      have hs_pos : 0 < s := lt_trans ha hs.1
-      rw [Real.norm_eq_abs, abs_of_nonneg
-        (mul_nonneg (Real.exp_pos _).le (freeFptDensity_nonneg hD hdy hs_pos))]
-      exact freeFptDensity_global_bound hD hmu hdy hs_pos
-  simpa [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hab)] using hnorm
+  rcases eq_or_lt_of_le (le_trans ha hab) with hb0 | hb
+  · have ha0 : a = 0 := le_antisymm (hb0 ▸ hab) ha
+    simp [ha0, ← hb0]
+  · obtain ⟨hmb, hint_b⟩ := ftc_survival_representation hb
+      (tendsto_mortalSurvival_nhdsGT_zero hD hmu hdy)
+      (fun _ hs ↦ hasDerivAt_mortalSurvival hD hmu hs)
+      (fun _ hs ↦ mul_nonneg (Real.exp_pos _).le (freeFptDensity_nonneg hD hdy hs))
+    rcases eq_or_lt_of_le ha with rfl | ha_pos
+    · rw [hmb, mortalSurvival_of_nonpos Dα mu dy le_rfl]
+      have hdiff : (1 - (1 - ∫ t' in (0 : ℝ)..b, Real.exp (-mu * t') * freeFptDensity Dα dy t')) -
+          (1 - (1 : ℝ)) = ∫ t' in (0 : ℝ)..b, Real.exp (-mu * t') * freeFptDensity Dα dy t' := by
+        ring
+      rw [hdiff, sub_zero]
+      have hnorm := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0 : ℝ)) (b := b)
+        (C := M) (f := fun s : ℝ ↦ Real.exp (-mu * s) * freeFptDensity Dα dy s) fun s hs ↦ by
+          rw [uIoc_of_le hb.le] at hs
+          rw [Real.norm_eq_abs, abs_of_nonneg
+            (mul_nonneg (Real.exp_pos _).le (freeFptDensity_nonneg hD hdy hs.1))]
+          exact freeFptDensity_global_bound hD hmu hdy hs.1
+      simpa [Real.norm_eq_abs, abs_of_nonneg hb.le] using hnorm
+    · rw [hmb, mortalSurvival_eq_one_sub_integral hD hmu hdy ha_pos]
+      have hint_a := hint_b.mono_set
+        (uIcc_subset_uIcc_left (by rw [uIcc_of_le hb.le]; exact ⟨ha_pos.le, hab⟩))
+      have hint_ab := hint_b.mono_set
+        (uIcc_subset_uIcc_right (by rw [uIcc_of_le hb.le]; exact ⟨ha_pos.le, hab⟩))
+      have hadj := intervalIntegral.integral_add_adjacent_intervals hint_a hint_ab
+      have hdiff : (1 - (1 - ∫ t' in (0 : ℝ)..b, Real.exp (-mu * t') * freeFptDensity Dα dy t')) -
+          (1 - (1 - ∫ t' in (0 : ℝ)..a, Real.exp (-mu * t') * freeFptDensity Dα dy t')) =
+          ∫ t' in a..b, Real.exp (-mu * t') * freeFptDensity Dα dy t' := by linarith
+      rw [hdiff]
+      have hnorm := intervalIntegral.norm_integral_le_of_norm_le_const (a := a) (b := b) (C := M)
+        (f := fun s : ℝ ↦ Real.exp (-mu * s) * freeFptDensity Dα dy s) fun s hs ↦ by
+          rw [uIoc_of_le hab] at hs
+          have hs_pos : 0 < s := lt_trans ha_pos hs.1
+          rw [Real.norm_eq_abs, abs_of_nonneg
+            (mul_nonneg (Real.exp_pos _).le (freeFptDensity_nonneg hD hdy hs_pos))]
+          exact freeFptDensity_global_bound hD hmu hdy hs_pos
+      simpa [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hab)] using hnorm
+
+private lemma intervalIntegrable_one_sub_mortalSurvival_of_nonneg {Dα mu dy a b : ℝ}
+    (hD : 0 < Dα) (hmu : 0 < mu) (hdy : 0 < dy) (ha : 0 ≤ a) (hab : a ≤ b) :
+    IntervalIntegrable (fun s : ℝ ↦ 1 - mortalSurvival Dα mu dy s) volume a b := by
+  rcases eq_or_lt_of_le (le_trans ha hab) with hb0 | hb_pos
+  · have ha0 : a = 0 := le_antisymm (hb0 ▸ hab) ha
+    simp [ha0, ← hb0]
+  · exact (integrableOn_one_sub_mortalSurvival hD hmu hdy hb_pos).mono_set
+      (uIcc_subset_uIcc_right (by rw [uIcc_of_le hb_pos.le]; exact ⟨ha, hab⟩))
 
 /-- Global quadratic mesh error bound for the cumulative trapezoidal recruitment integral on any
-monotone positive grid `0 < grid 0`:
+monotone nonnegative grid `0 ≤ grid 0`:
 `|I_μ(t_n) - ∫_{t_0}^{t_n} (1 - S_μ(t')) dt'| ≤ (∑_{j=1}^n (t_j - t_{j-1})²) L` with explicit
 derivative bound `L = (√54 / (2 √π e^(3/2))) (D_α / Δy²)`. -/
-theorem trapezoidRecruitmentIntegral_error_bound {Dα mu dy : ℝ}
+theorem trapezoidRecruitmentIntegral_error_bound_of_nonneg {Dα mu dy : ℝ}
     (hD : 0 < Dα) (hmu : 0 < mu) (hdy : 0 < dy)
-    {grid : ℕ → ℝ} (hgrid0 : 0 < grid 0) (hmono : Monotone grid) (n : ℕ) :
+    {grid : ℕ → ℝ} (hgrid0 : 0 ≤ grid 0) (hmono : Monotone grid) (n : ℕ) :
     |trapezoidRecruitmentIntegral Dα mu dy grid n -
         ∫ t' in (grid 0)..(grid n), (1 - mortalSurvival Dα mu dy t')| ≤
       (∑ j ∈ Finset.Icc 1 n, (grid j - grid (j - 1)) ^ 2) *
@@ -916,17 +939,14 @@ theorem trapezoidRecruitmentIntegral_error_bound {Dα mu dy : ℝ}
   have hLM : L = M / 2 := by
     dsimp [L, M]
     field_simp [(Real.sqrt_pos.mpr Real.pi_pos).ne', (Real.exp_pos (3 / 2)).ne', hdy.ne']
-  have hg_pos (k : ℕ) : 0 < grid k := lt_of_lt_of_le hgrid0 (hmono (Nat.zero_le k))
+  have hg_nonneg (k : ℕ) : 0 ≤ grid k := le_trans hgrid0 (hmono (Nat.zero_le k))
   induction n with
   | zero => rw [trapezoidRecruitmentIntegral_def]; simp
   | succ m ih =>
     have hm_le : grid m ≤ grid (m + 1) := hmono (Nat.le_succ m)
-    have hint1 := (integrableOn_one_sub_mortalSurvival hD hmu hdy (hg_pos m)).mono_set
-      (uIcc_subset_uIcc_right
-        (by rw [uIcc_of_le (hg_pos m).le]; exact ⟨hgrid0.le, hmono (Nat.zero_le m)⟩))
-    have hint2 := (integrableOn_one_sub_mortalSurvival hD hmu hdy (hg_pos (m + 1))).mono_set
-      (uIcc_subset_uIcc_right
-        (by rw [uIcc_of_le (hg_pos (m + 1)).le]; exact ⟨(hg_pos m).le, hm_le⟩))
+    have hint1 := intervalIntegrable_one_sub_mortalSurvival_of_nonneg hD hmu hdy hgrid0
+      (hmono (Nat.zero_le m))
+    have hint2 := intervalIntegrable_one_sub_mortalSurvival_of_nonneg hD hmu hdy (hg_nonneg m) hm_le
     have hsum_split : trapezoidRecruitmentIntegral Dα mu dy grid (m + 1) =
         trapezoidRecruitmentIntegral Dα mu dy grid m +
           (((1 - mortalSurvival Dα mu dy (grid (m + 1))) +
@@ -954,8 +974,9 @@ theorem trapezoidRecruitmentIntegral_error_bound {Dα mu dy : ℝ}
             (1 - mortalSurvival Dα mu dy (grid m))) / 2 - (1 - mortalSurvival Dα mu dy s))
         fun s hs ↦ by
           rw [uIoc_of_le hm_le] at hs
-          have hlip1 := one_sub_mortalSurvival_lipschitz hD hmu hdy (hg_pos m) hs.1.le
-          have hlip2 := one_sub_mortalSurvival_lipschitz hD hmu hdy (lt_trans (hg_pos m) hs.1) hs.2
+          have hlip1 := one_sub_mortalSurvival_lipschitz hD hmu hdy (hg_nonneg m) hs.1.le
+          have hlip2 := one_sub_mortalSurvival_lipschitz hD hmu hdy
+            (le_trans (hg_nonneg m) hs.1.le) hs.2
           have hid : ((1 - mortalSurvival Dα mu dy (grid (m + 1))) +
                 (1 - mortalSurvival Dα mu dy (grid m))) / 2 -
               (1 - mortalSurvival Dα mu dy s) =
@@ -988,5 +1009,19 @@ theorem trapezoidRecruitmentIntegral_error_bound {Dα mu dy : ℝ}
             ∫ t' in (grid m)..(grid (m + 1)), (1 - mortalSurvival Dα mu dy t')) := by ring
     rw [hrearr]
     exact le_trans (abs_add_le _ _) (add_le_add ih hpanel)
+
+/-- Global quadratic mesh error bound for the cumulative trapezoidal recruitment integral on any
+monotone grid starting at `grid 0 = 0`:
+`|I_μ(t_n) - ∫₀^{t_n} (1 - S_μ(t')) dt'| ≤ (∑_{j=1}^n (t_j - t_{j-1})²) L` with explicit
+derivative bound `L = (√54 / (2 √π e^(3/2))) (D_α / Δy²)`. -/
+theorem trapezoidRecruitmentIntegral_error_bound {Dα mu dy : ℝ}
+    (hD : 0 < Dα) (hmu : 0 < mu) (hdy : 0 < dy)
+    {grid : ℕ → ℝ} (hgrid0 : grid 0 = 0) (hmono : Monotone grid) (n : ℕ) :
+    |trapezoidRecruitmentIntegral Dα mu dy grid n -
+        ∫ t' in (0 : ℝ)..(grid n), (1 - mortalSurvival Dα mu dy t')| ≤
+      (∑ j ∈ Finset.Icc 1 n, (grid j - grid (j - 1)) ^ 2) *
+        (Real.sqrt 54 / (2 * Real.sqrt Real.pi * Real.exp (3 / 2)) * (Dα / dy ^ 2)) := by
+  simpa [hgrid0] using
+    trapezoidRecruitmentIntegral_error_bound_of_nonneg hD hmu hdy hgrid0.symm.le hmono n
 
 end Papers.arxiv_2610_08022

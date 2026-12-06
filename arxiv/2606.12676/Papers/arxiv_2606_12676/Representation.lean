@@ -21,7 +21,7 @@ import TauCeti.Analysis.Convex.Caratheodory
 /-!
 # Effective Rational Representation and Geometric Completeness
 
-This module formalizes Section 4.1 (Lemma 4.2, Theorem 4.3, Corollary 4.5) and the rational-height
+This module formalizes Section 4.1 (Lemma 4.2, Theorem 4.3, Corollary 4.6) and the rational-height
 and generating-point bounds of Proposition 3.7 of Alpay and Basaran (`arXiv:2606.12676`):
 
 ## Main results
@@ -34,7 +34,7 @@ and generating-point bounds of Proposition 3.7 of Alpay and Basaran (`arXiv:2606
   rational polytope realization in `ℝ^k` (`k = |M_Σ|`) with `1 + #{P ∈ R_Σ : e ∈ supp(P)}`
   generators per body, denominators `1 ≤ q ≤ n`, numerators `|p| ≤ n(2n + 1)`, and uniform
   bilateral margin `μ ≥ 2`.
-* `realizable_iff_apartness` and `entailsGeo_iff_entailsSep` (Corollary 4.5, `cor:invariance`).
+* `realizable_iff_apartness` and `entailsGeo_iff_entailsSep` (Corollary 4.6, `cor:invariance`).
 -/
 
 public section
@@ -1036,7 +1036,7 @@ theorem effective_point_and_bit_bounds [Nonempty E] (S : ApartnessSeparoid E) :
 
 end EffectiveRep
 
-/-! ### Corollary 4.5: Geometric completeness and invariance (`cor:invariance`) -/
+/-! ### Corollary 4.6: Geometric completeness and invariance (`cor:invariance`) -/
 
 /-- A scene is a rational polytope scene when each body is the convex hull of a nonempty finite set
 of points with rational coordinates. -/
@@ -1062,7 +1062,7 @@ theorem effectiveScene_isRationalPolytope {E : Type*} [Fintype E] [DecidableEq E
   · rintro ⟨idx, rfl⟩
     exact ⟨eqv idx, rfl⟩
 
-/-- **Corollary 4.5 (part 1, `cor:invariance`)**: a relation on `𝒟(E)` is the apartness relation
+/-- **Corollary 4.6 (part 1, `cor:invariance`)**: a relation on `𝒟(E)` is the apartness relation
 of a Euclidean scene iff it satisfies `(A1)`–`(A3)` iff it is realized by a scene of rational
 polytopes. -/
 theorem realizable_iff_apartness {E : Type*} [Finite E] [Nonempty E]
@@ -1087,7 +1087,7 @@ theorem realizable_iff_apartness {E : Type*} [Finite E] [Nonempty E]
     · rintro ⟨d, C, _, hC⟩
       exact ⟨C.toApartnessSeparoid, fun p ↦ (C.toApartnessSeparoid_apart p).trans (hC p)⟩
 
-/-- **Corollary 4.5 (part 2, `cor:invariance`)**: `⊨_geo` and `⊨_sep` coincide on `𝓛_E`. -/
+/-- **Corollary 4.6 (part 2, `cor:invariance`)**: `⊨_geo` and `⊨_sep` coincide on `𝓛_E`. -/
 theorem entailsGeo_iff_entailsSep {E : Type*} [Finite E] [Nonempty E]
     (Γ : Set (Formula E)) (φ : Formula E) :
     EntailsGeo Γ φ ↔ EntailsSep Γ φ := by
@@ -1110,5 +1110,15 @@ theorem entailsGeo_iff_entailsSep {E : Type*} [Finite E] [Nonempty E]
     exact (hmodels φ).mp (entailsGeo_iff.mp hgeo _ (effectiveScene S) fun γ hγ ↦
       (hmodels γ).mpr (hΓ γ hγ))
   · exact entailsSep_imp_entailsGeo
+
+attribute [nolint defsWithUnderscore]
+  EffectiveGenIdx
+  Scene.IsRationalPolytope
+  SideType.Admissible
+  achievableAverages
+  effectiveGenerator
+  effectiveGeneratorRat
+  effectiveScene
+  instDecidableEqSideType
 
 end Papers.arxiv_2606_12676

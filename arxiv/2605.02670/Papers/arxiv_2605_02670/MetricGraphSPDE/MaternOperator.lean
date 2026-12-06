@@ -33,25 +33,25 @@ Formalization of Section 2.1--2.2 and Section 2.4 of `arXiv:2605.02670`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2605.02670».MetricGraph.maternPotential`
-- `Papers.«arxiv-2605.02670».MetricGraph.maternForm`,
-  `Papers.«arxiv-2605.02670».MetricGraph.isCoercive_maternForm`
-- `Papers.«arxiv-2605.02670».MetricGraph.shiftedMaternForm`,
-  `Papers.«arxiv-2605.02670».MetricGraph.isCoercive_shiftedMaternForm`
-- `Papers.«arxiv-2605.02670».MetricGraph.weightedMaternForm`,
-  `Papers.«arxiv-2605.02670».MetricGraph.isCoercive_weightedMaternForm`
-- `Papers.«arxiv-2605.02670».MetricGraph.maternOperator_kirchhoff`,
-  `Papers.«arxiv-2605.02670».MetricGraph.maternForm_eq_inner_iff_exists_operatorDomain`
+- `Papers.arxiv_2605_02670.MetricGraph.maternPotential`
+- `Papers.arxiv_2605_02670.MetricGraph.maternForm`,
+  `Papers.arxiv_2605_02670.MetricGraph.isCoercive_maternForm`
+- `Papers.arxiv_2605_02670.MetricGraph.shiftedMaternForm`,
+  `Papers.arxiv_2605_02670.MetricGraph.isCoercive_shiftedMaternForm`
+- `Papers.arxiv_2605_02670.MetricGraph.weightedMaternForm`,
+  `Papers.arxiv_2605_02670.MetricGraph.isCoercive_weightedMaternForm`
+- `Papers.arxiv_2605_02670.MetricGraph.maternOperator_kirchhoff`,
+  `Papers.arxiv_2605_02670.MetricGraph.maternForm_eq_inner_iff_exists_operatorDomain`
 
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2.1 (`\label{sec:preliminaries}`, Metric Graphs and Function Spaces).
-  - Section 2.2 (`\eqref{eq:fractional_spde}`, Matérn operator $L = \kappa^2 - \Delta$).
-  - Section 2.4 (continuous quadrature step operator $c_I^{(l)} I + c_L^{(l)} L$).
+  - Section 2.1 (Section 2, lines 132–138, Metric Graphs and Function Spaces).
+  - Section 2.2 (Eq. (1), line 142, Matérn operator $L = \kappa^2 - \Delta$).
+  - Section 2.4 (continuous quadrature step operator $c_I^{(l)} I + c_L^{(l)} L$, line 170).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -61,12 +61,14 @@ open MeasureTheory Set InnerProductSpace _root_.MetricGraph
 open scoped InnerProductSpace
 
 /-- Normed additive commutative group structure on `G.FormDomain D` inherited from `G.GraphH1`. -/
+@[nolint defsWithUnderscore]
 noncomputable local instance instNormedAddCommGroupFormDomain
     {V BEdge : Type*} [Fintype BEdge] {G : MetricGraph V BEdge Empty} {D : Set V} :
     NormedAddCommGroup (G.FormDomain D) :=
   @Submodule.normedAddCommGroup ℝ G.GraphH1 _ _ _ (G.formDomainSubmodule D)
 
 /-- Real inner-product space structure on `G.FormDomain D` inherited from `G.GraphH1`. -/
+@[nolint defsWithUnderscore]
 noncomputable local instance instInnerProductSpaceFormDomain
     {V BEdge : Type*} [Fintype BEdge] {G : MetricGraph V BEdge Empty} {D : Set V} :
     InnerProductSpace ℝ (G.FormDomain D) :=
@@ -79,6 +81,7 @@ variable {V BEdge : Type*} [Fintype BEdge]
 omit [Fintype BEdge] in
 /-- Constant potential $q \equiv \kappa^2$ in `G.GraphL2` for the Matérn operator
 $L = \kappa^2 - \Delta$. -/
+@[expose, nolint defsWithUnderscore]
 def maternPotential (G : MetricGraph V BEdge Empty) (κ : ℝ) : G.GraphL2 :=
   G.constGraphL2 (κ ^ 2)
 
@@ -95,6 +98,7 @@ lemma maternPotential_ae_eq (G : MetricGraph V BEdge Empty) (κ : ℝ) (e : BEdg
 /-- Continuous symmetric bilinear Matérn form on $H^1(\Gamma) = G.\mathrm{FormDomain}\;\emptyset$:
 $\mathfrak{a}_\kappa(u, w) = \langle u', w'\rangle_{L^2(\Gamma)} +
 \kappa^2 \langle u, w\rangle_{L^2(\Gamma)}$. -/
+@[expose, nolint defsWithUnderscore]
 def maternForm [Finite V] (G : MetricGraph V BEdge Empty) (κ : ℝ) :
     G.FormDomain ∅ →L[ℝ] G.FormDomain ∅ →L[ℝ] ℝ :=
   G.schrodingerForm ∅ (fun _ ↦ 0) (maternPotential G κ)
@@ -150,6 +154,7 @@ theorem isCoercive_maternForm [Finite V] (G : MetricGraph V BEdge Empty) {κ : �
 
 /-- Shifted Matérn bilinear form $b_{\kappa, s}(u, w) = \mathfrak{a}_\kappa(u, w) +
 s \langle u, w\rangle_{L^2(\Gamma)}$ corresponding to $L + s I$. -/
+@[expose, nolint defsWithUnderscore]
 def shiftedMaternForm [Finite V] (G : MetricGraph V BEdge Empty) (κ s : ℝ) :
     G.FormDomain ∅ →L[ℝ] G.FormDomain ∅ →L[ℝ] ℝ :=
   G.shiftedSchrodingerForm ∅ (fun _ ↦ 0) (maternPotential G κ) s
@@ -191,6 +196,7 @@ theorem isCoercive_shiftedMaternForm [Finite V] (G : MetricGraph V BEdge Empty) 
 /-- Weighted Matérn quadrature-step bilinear form
 $(c_I, c_L) \mapsto c_I \langle u, w\rangle_{L^2} + c_L \mathfrak{a}_\kappa(u, w)$
 representing the continuous operator $c_I I + c_L L$ in Section 2.4 of arXiv:2605.02670. -/
+@[expose, nolint defsWithUnderscore]
 def weightedMaternForm [Finite V] (G : MetricGraph V BEdge Empty) (κ cI cL : ℝ) :
     G.FormDomain ∅ →L[ℝ] G.FormDomain ∅ →L[ℝ] ℝ :=
   cI • ((innerSL ℝ (E := G.GraphL2)).bilinearComp

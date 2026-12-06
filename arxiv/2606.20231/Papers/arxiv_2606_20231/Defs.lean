@@ -81,6 +81,7 @@ theorem finpartition_measureReal_biUnion (P₀ : Measure Ω) [IsFiniteMeasure P�
 /-- A set `V_δ` is a rare-valid set at finite observational resolution `P_η` with exact passive
 mass `δ` if all partition cells are measurable, `V_δ` is a union of valid partition cells contained
 in `V`, and `P₀.real V_δ = δ`. -/
+@[nolint defsWithUnderscore]
 def IsFiniteResolutionRareValidSet (P₀ : Measure Ω) (P_η : Finpartition (Set.univ : Set Ω))
     (V V_δ : Set Ω) (δ : ℝ) : Prop :=
   (∀ C ∈ P_η.parts, MeasurableSet C) ∧
@@ -98,6 +99,7 @@ theorem isFiniteResolutionRareValidSet_iff (P₀ : Measure Ω)
 
 /-- Finite-partition relaxation of a rare-valid set allowing passive probability mass at most `δ`
 when exact normalization is not attained on a discrete partition. -/
+@[nolint defsWithUnderscore]
 def IsSubNormalizedRareValidSet (P₀ : Measure Ω) (P_η : Finpartition (Set.univ : Set Ω))
     (V V_δ : Set Ω) (δ : ℝ) : Prop :=
   (∀ C ∈ P_η.parts, MeasurableSet C) ∧
@@ -163,6 +165,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- Fractional probability lift (thermodynamic intelligence at scale `δ = P₀.real V`) induced by a
 trajectory law `P` on a rare-valid set `V` relative to a passive baseline law `P₀`, defined as
 `(P.real V - P₀.real V) / P₀.real V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rareValidLift (P P₀ : Measure Ω) (V : Set Ω) : ℝ :=
   (P.real V - P₀.real V) / P₀.real V
 
@@ -251,6 +254,7 @@ theorem rareValidLift_le_one_sub_div (P P₀ : Measure Ω) [IsProbabilityMeasure
 
 /-- Asymptotic thermodynamic intelligence `I(P; P₀, V) = lim_{δ → 0⁺} I_δ(P; P₀, V_δ)` for a
 resolution-indexed family `V_fam` of rare-valid sets. -/
+@[nolint defsWithUnderscore]
 def HasAsymptoticLift (P P₀ : Measure Ω) (V_fam : ℝ → Set Ω) (I : ℝ) : Prop :=
   Tendsto (fun δ ↦ rareValidLift P P₀ (V_fam δ)) (nhdsWithin 0 (Ioi 0)) (nhds I)
 
@@ -264,6 +268,7 @@ theorem hasAsymptoticLift_iff (P P₀ : Measure Ω) (V_fam : ℝ → Set Ω) (I 
 
 /-- Supremal simulated rare-valid lift `sup_{π ∈ S} I_δ(P_sim π; P₀, V)` across a simulated policy
 class `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def intelligencePotential {Pol : Type*} (P_sim : Pol → Measure Ω) (S : Set Pol)
     (P₀ : Measure Ω) (V : Set Ω) : ℝ :=
   sSup ((fun π ↦ rareValidLift (P_sim π) P₀ V) '' S)
@@ -305,6 +310,7 @@ theorem intelligencePotential_le_iff {Pol : Type*} (P_sim : Pol → Measure Ω) 
 
 /-- Rare-valid self-simulation fidelity `Φ = P₀(A ∩ V) / P₀(V)`, measuring the baseline fraction
 of the rare-valid set `V` covered by the targetable set `A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rvFidelity (P₀ : Measure Ω) (V A : Set Ω) : ℝ :=
   P₀.real (A ∩ V) / P₀.real V
 
@@ -313,6 +319,7 @@ theorem rvFidelity_def (P₀ : Measure Ω) (V A : Set Ω) :
   rfl
 
 /-- Rare-valid self-simulation error `ε^RV = 1 - Φ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rvError (P₀ : Measure Ω) (V A : Set Ω) : ℝ :=
   1 - rvFidelity P₀ V A
 
@@ -427,6 +434,7 @@ end RareValidLift
 section Scales
 
 /-- Single-logarithmic rare-valid lift scale `L = log₁₀(I + 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def logLiftScale (I : ℝ) : ℝ :=
   Real.logb 10 (I + 1)
 
@@ -435,6 +443,7 @@ theorem logLiftScale_def (I : ℝ) :
   rfl
 
 /-- Stabilized double-logarithmic scale `Λ = log₁₀(log₁₀(I + 1) + 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressedScale (I : ℝ) : ℝ :=
   Real.logb 10 (logLiftScale I + 1)
 

@@ -10,7 +10,10 @@ module
    no endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2609_36313.ColexReduction
+public import PaperLib.ModelTheory.Interpretation.ParameterizedInterpretation
+public import PaperLib.ModelTheory.LinearOrder.StrictOrder
+
+import Papers.arxiv_2609_36313.ColexReduction
 
 /-!
 # Dimension Reduction for Interpreted Infinite Linear Orders
@@ -44,7 +47,7 @@ for $(\mathbb{N}, <)$ and $(\mathbb{N}, \le)$.
 
 ## Source correspondence
 
-- `\label{prop:n_to_one}` (`minimal2.tex:445-458`):
+- Section 5, Proposition 5.2 (`minimal2.tex:445-458`):
   `ofWholeDimOneStrictOrder`, `ofWholeDimOneOrder`,
   `exists_dim_one_interpretation_strictOrder_of_interpretable`,
   `exists_dim_one_interpretation_strictOrder_nat_of_interpretable`,
@@ -56,7 +59,7 @@ for $(\mathbb{N}, <)$ and $(\mathbb{N}, \le)$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_36313
 
@@ -75,6 +78,7 @@ variable {B : Type w'} [LinearOrder B] [Language.strictOrder.Structure B]
 `Interpretation Language.strictOrder B L M (Set.univ : Set M)` (with `dim = 1` and
 `domainFormula = ⊤`) from an `M`-definable binary relation `S` on `M` and a surjective map
 `π₁ : M → B` satisfying `∀ x y : M, S x y ↔ π₁ x < π₁ y`. -/
+@[expose]
 noncomputable def ofWholeDimOneStrictOrder
     [StrictOrderedStructure Language.strictOrder B]
     (S : M → M → Prop) (hdef : (Set.univ : Set M).Definable₂ L {p : M × M | S p.1 p.2})
@@ -150,6 +154,7 @@ variable {B : Type w'} [LinearOrder B] [Language.order.Structure B]
 `Interpretation Language.order B L M (Set.univ : Set M)` (with `dim = 1` and `domainFormula = ⊤`)
 from an `M`-definable binary relation `S` on `M` and a surjective map `π₁ : M → B` satisfying
 `∀ x y : M, S x y ↔ π₁ x < π₁ y`. -/
+@[expose]
 noncomputable def ofWholeDimOneOrder
     [Language.order.OrderedStructure B]
     (S : M → M → Prop) (hdef : (Set.univ : Set M).Definable₂ L {p : M × M | S p.1 p.2})

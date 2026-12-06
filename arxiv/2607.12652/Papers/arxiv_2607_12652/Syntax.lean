@@ -50,26 +50,26 @@ and `sections/context_lemma.tex` (Section 4):
   `bn(\alpha)`, `n(\alpha)`: `PiCalculus.Action`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_12652.PiCalculus
 
 /-- $\pi$-calculus processes quotiented by $\alpha$-equivalence (`RawProc.alphaSetoid`). -/
-def Proc : Type :=
+@[expose] def Proc : Type :=
   Quotient RawProc.alphaSetoid
 
 namespace Proc
 
 /-- Lift a raw process to a process modulo $\alpha$-equivalence. -/
-def mk (P : RawProc) : Proc :=
+@[expose] def mk (P : RawProc) : Proc :=
   Quotient.mk RawProc.alphaSetoid P
 
 /-- Inactive process $\mathbf{0}$. -/
-def zero : Proc :=
+@[expose] def zero : Proc :=
   mk .zero
 
 /-- Input-prefixed process $x(y).P$, binding $y$ in $P$. -/
-def inp (x y : Name) (P : Proc) : Proc :=
+@[expose] def inp (x y : Name) (P : Proc) : Proc :=
   Quotient.liftOn P (fun P₀ ↦ mk (.inp x y P₀)) fun P₁ P₂ h ↦ Quotient.sound <| by
     obtain ⟨z, hz⟩ := exists_freshName (P₁.freeNames ∪ P₂.freeNames ∪ {y})
     have hz₁ : z ∉ P₁.freeNames.erase y := fun hmem ↦ hz (by simp [Finset.mem_of_mem_erase hmem])
@@ -77,16 +77,16 @@ def inp (x y : Name) (P : Proc) : Proc :=
     exact .inp hz₁ hz₂ (h.swap y z)
 
 /-- Output-prefixed process $\bar{x}y.P$. -/
-def out (x y : Name) (P : Proc) : Proc :=
+@[expose] def out (x y : Name) (P : Proc) : Proc :=
   Quotient.liftOn P (fun P₀ ↦ mk (.out x y P₀)) fun _ _ h ↦ Quotient.sound (.out h)
 
 /-- Parallel composition $P \mid Q$. -/
-def par (P Q : Proc) : Proc :=
+@[expose] def par (P Q : Proc) : Proc :=
   Quotient.liftOn₂ P Q (fun P₀ Q₀ ↦ mk (.par P₀ Q₀))
     fun _ _ _ _ hP hQ ↦ Quotient.sound (.par hP hQ)
 
 /-- Name restriction $(\nu x)P$, binding $x$ in $P$. -/
-def res (x : Name) (P : Proc) : Proc :=
+@[expose] def res (x : Name) (P : Proc) : Proc :=
   Quotient.liftOn P (fun P₀ ↦ mk (.res x P₀)) fun P₁ P₂ h ↦ Quotient.sound <| by
     obtain ⟨z, hz⟩ := exists_freshName (P₁.freeNames ∪ P₂.freeNames ∪ {x})
     have hz₁ : z ∉ P₁.freeNames.erase x := fun hmem ↦ hz (by simp [Finset.mem_of_mem_erase hmem])
@@ -94,7 +94,7 @@ def res (x : Name) (P : Proc) : Proc :=
     exact .res hz₁ hz₂ (h.swap x z)
 
 /-- Replication $!P$. -/
-def rep (P : Proc) : Proc :=
+@[expose] def rep (P : Proc) : Proc :=
   Quotient.liftOn P (fun P₀ ↦ mk (.rep P₀)) fun _ _ h ↦ Quotient.sound (.rep h)
 
 /-- Default process (`zero`). -/
@@ -119,7 +119,7 @@ lemma mk_res (x : Name) (P : RawProc) : mk (.res x P) = res x (mk P) := rfl
 lemma mk_rep (P : RawProc) : mk (.rep P) = rep (mk P) := rfl
 
 /-- Structural size of a process modulo $\alpha$-equivalence. -/
-def size (P : Proc) : ℕ :=
+@[expose] def size (P : Proc) : ℕ :=
   Quotient.liftOn P RawProc.size fun _ _ h ↦ h.size_eq
 
 @[simp]
@@ -158,7 +158,7 @@ instance : Nontrivial Proc := ⟨⟨zero, rep zero, by
   simp at this⟩⟩
 
 /-- Finite set of free names of a process (`fn(P)`). -/
-def freeNames (P : Proc) : Finset Name :=
+@[expose] def freeNames (P : Proc) : Finset Name :=
   Quotient.liftOn P RawProc.freeNames fun _ _ h ↦ h.freeNames_eq
 
 @[simp]
@@ -192,7 +192,7 @@ lemma freeNames_rep (P : Proc) : (rep P).freeNames = P.freeNames :=
   Quotient.inductionOn P fun _ ↦ rfl
 
 /-- Equivariant action of a name permutation `π : Equiv.Perm Name` on processes. -/
-def perm (π : Equiv.Perm Name) (P : Proc) : Proc :=
+@[expose] def perm (π : Equiv.Perm Name) (P : Proc) : Proc :=
   Quotient.liftOn P (fun P₀ ↦ mk (P₀.perm π)) fun _ _ h ↦ Quotient.sound (h.perm π)
 
 @[simp]
@@ -247,7 +247,7 @@ lemma mem_freeNames_perm {π : Equiv.Perm Name} {P : Proc} {z : Name} :
   Quotient.inductionOn P fun _ ↦ RawProc.mem_freeNames_perm
 
 /-- Swapping two names `a` and `b` everywhere in a process. -/
-def swap (a b : Name) (P : Proc) : Proc :=
+@[expose] def swap (a b : Name) (P : Proc) : Proc :=
   P.perm (Equiv.swap a b)
 
 lemma swap_def (a b : Name) (P : Proc) : P.swap a b = P.perm (Equiv.swap a b) := rfl
@@ -520,7 +520,7 @@ lemma res_ne_rep (x : Name) (P Q : Proc) : res x P ≠ rep Q := by
 
 /-- Capture-avoiding simultaneous substitution on $\pi$-calculus processes modulo
 $\alpha$-equivalence. -/
-def subst (σ : Subst) (P : Proc) : Proc :=
+@[expose] def subst (σ : Subst) (P : Proc) : Proc :=
   Quotient.liftOn P (fun P₀ ↦ mk (P₀.subst σ)) fun _ _ h ↦ Quotient.sound (h.subst σ)
 
 @[simp]
@@ -726,7 +726,7 @@ instance : Inhabited Action := ⟨.tau⟩
 instance : Nontrivial Action := ⟨⟨.tau, .inp 0 1, by decide⟩⟩
 
 /-- Free names of an action (`fn(α)`). -/
-def freeNames : Action → Finset Name
+@[expose] def freeNames : Action → Finset Name
   | .inp x _ => {x}
   | .out x y => {x, y}
   | .bout x _ => {x}
@@ -745,7 +745,7 @@ lemma freeNames_bout (x y : Name) : (Action.bout x y).freeNames = {x} := rfl
 lemma freeNames_tau : Action.tau.freeNames = ∅ := rfl
 
 /-- Bound names of an action (`bn(α)`). -/
-def boundNames : Action → Finset Name
+@[expose] def boundNames : Action → Finset Name
   | .inp _ y => {y}
   | .out _ _ => ∅
   | .bout _ y => {y}
@@ -764,7 +764,7 @@ lemma boundNames_bout (x y : Name) : (Action.bout x y).boundNames = {y} := rfl
 lemma boundNames_tau : Action.tau.boundNames = ∅ := rfl
 
 /-- All names occurring in an action (`n(α) = fn(α) ∪ bn(α)`). -/
-def names (α : Action) : Finset Name :=
+@[expose] def names (α : Action) : Finset Name :=
   α.freeNames ∪ α.boundNames
 
 lemma names_def (α : Action) : α.names = α.freeNames ∪ α.boundNames := rfl
@@ -785,7 +785,7 @@ lemma names_bout (x y : Name) : (Action.bout x y).names = {x, y} := by
 lemma names_tau : Action.tau.names = ∅ := rfl
 
 /-- Equivariant action of a name permutation `π : Equiv.Perm Name` on actions. -/
-def perm (π : Equiv.Perm Name) : Action → Action
+@[expose] def perm (π : Equiv.Perm Name) : Action → Action
   | .inp x y => .inp (π x) (π y)
   | .out x y => .out (π x) (π y)
   | .bout x y => .bout (π x) (π y)
@@ -807,7 +807,7 @@ lemma perm_bout (π : Equiv.Perm Name) (x y : Name) :
 lemma perm_tau (π : Equiv.Perm Name) : Action.tau.perm π = .tau := rfl
 
 /-- Swapping two names `a` and `b` everywhere in an action. -/
-def swap (a b : Name) (α : Action) : Action :=
+@[expose] def swap (a b : Name) (α : Action) : Action :=
   α.perm (Equiv.swap a b)
 
 lemma swap_def (a b : Name) (α : Action) : α.swap a b = α.perm (Equiv.swap a b) := rfl
@@ -863,7 +863,7 @@ lemma mem_names_perm {π : Equiv.Perm Name} {α : Action} {z : Name} :
   simp only [names_def, Finset.mem_union, mem_freeNames_perm, mem_boundNames_perm]
 
 /-- Substitution on actions, replacing free names according to `σ` while preserving bound names. -/
-def subst (σ : Subst) : Action → Action
+@[expose] def subst (σ : Subst) : Action → Action
   | .inp x y => .inp (σ x) y
   | .out x y => .out (σ x) (σ y)
   | .bout x y => .bout (σ x) y

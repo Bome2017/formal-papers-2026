@@ -63,7 +63,7 @@ first-order structure `(M, L)` under standard Lean axioms (`propext`, `Classical
   `exists_strict_ascending_chain_in_lowerPart`, `exists_strict_descending_chain_in_upperPart`.
 - Section 2 (`minimal2.tex:169`): `exists_infinite_chain_iff_forall_fin_chain`,
   `exists_nat_chain_iff_forall_fin_chain`.
-- Section 2 (`minimal2.tex:170`, `\cite[Proposition 1.1]{Tan05}`):
+- Section 2 (`minimal2.tex:170`, Tanović `[Tan05, Proposition 1.1]`):
   `countable_of_lowerPart_or_upperPart_infinite`, `countable_of_exists_infinite_chain`.
 - Section 2 (`minimal2.tex:180`, `[Tan05]`):
   `incompPart_compl_finite_of_infinite_definable_antichain`,
@@ -79,7 +79,7 @@ first-order structure `(M, L)` under standard Lean axioms (`propext`, `Classical
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_36313
 
@@ -95,6 +95,7 @@ variable {M : Type w}
 
 /-- The lower part `L_R(M)` of `M` with respect to `R`: elements whose upper cone `{x | R a x}`
 is cofinite. -/
+@[expose]
 def lowerPart (R : M → M → Prop) : Set M := {a : M | {x : M | R a x}ᶜ.Finite}
 
 /-- Definitional unfolding of `lowerPart`. -/
@@ -107,6 +108,7 @@ theorem mem_lowerPart_iff {R : M → M → Prop} {a : M} :
 
 /-- The upper part `U_R(M)` of `M` with respect to `R`: elements whose lower cone `{x | R x a}`
 is cofinite. -/
+@[expose]
 def upperPart (R : M → M → Prop) : Set M := {a : M | {x : M | R x a}ᶜ.Finite}
 
 /-- Definitional unfolding of `upperPart`. -/
@@ -119,6 +121,7 @@ theorem mem_upperPart_iff {R : M → M → Prop} {a : M} :
 
 /-- The incomparable part `I_R(M)` of `M` with respect to `R`: elements whose incomparable set
 `{x | ¬ (R x a ∨ R a x)}` is cofinite. -/
+@[expose]
 def incompPart (R : M → M → Prop) : Set M := {a : M | {x : M | ¬ (R x a ∨ R a x)}ᶜ.Finite}
 
 /-- Definitional unfolding of `incompPart`. -/
@@ -737,8 +740,8 @@ theorem countable_of_lowerPart_or_upperPart_infinite (hmin : L.IsMinimal M)
     exact h1.union h2
   exact Set.countable_univ_iff.mp hMuniv
 
-/-- Tanović's countability theorem (`\cite[Proposition 1.1]{Tan05}`, `minimal2.tex:170`): if a
-minimal structure `(M, R)` has an infinite `R`-chain, then `M` is countable. -/
+/-- Tanović's countability theorem (`[Tan05, Proposition 1.1]`, Fact 2.3(ii), `minimal2.tex:170`):
+if a minimal structure `(M, R)` has an infinite `R`-chain, then `M` is countable. -/
 theorem countable_of_exists_infinite_chain (hmin : L.IsMinimal M)
     (hR : (Set.univ : Set M).Definable₂ L {p : M × M | R p.1 p.2})
     (hchain : ∃ C : Set M, C.Infinite ∧ IsChain R C) : Countable M := by

@@ -43,11 +43,11 @@ Non-degenerate intended-domain witnesses and compiling source-errata counterexam
      `T (k + 1) ω`.
 3. **Compiling errata counterexamples on genuine carriers**:
    - `counterexample_activation_to_swap_without_basicFeasible`: shows
-     `\label{lem:activation-to-swap}` fails without basic feasibility of `x*` (`n = 2, s = 1,
+     Lemma 2 fails without basic feasibility of `x*` (`n = 2, s = 1,
      C = Set.univ`, smooth strongly convex quadratic `errataQuadratic(x) = (x₀ - 1)² + x₁²`,
      `errataStar = (3/2, 0)`).
-   - `counterexample_rzcw_pss_zcw_without_basicFeasible`: shows `\label{thm:RZCW-PSS-ZCW}` and
-     `\label{cor:all-accumulation-zcw-safeguard}` fail without basic feasibility or active-subspace
+   - `counterexample_rzcw_pss_zcw_without_basicFeasible`: shows Theorem 3 and
+     Corollary 1 fail without basic feasibility or active-subspace
      candidate richness, on `errataQuadratic` with genuine fair Bernoulli activation
      (`p_inj = 1 / 2`) and strictly decreasing iterates `x^k = (3/2 + 2^{-(k+1)}, 0) → (3/2, 0)`.
 
@@ -59,7 +59,8 @@ Non-degenerate intended-domain witnesses and compiling source-errata counterexam
 - `Papers.arxiv_2606_28124.witness_basicFeasible_not_isZCWPoint`,
   `Papers.arxiv_2606_28124.witness_localLinear_and_complexity`.
 - `Papers.arxiv_2606_28124.fairCoinMeasure`,
-  `Papers.arxiv_2606_28124.witness_ae_isZCWPoint_global_and_safeguard`.
+  `Papers.arxiv_2606_28124.witness_ae_isZCWPoint_global_and_safeguard`,
+  `Papers.arxiv_2606_28124.witness_ae_isZCWPoint_pg_candidates`.
 - `Papers.arxiv_2606_28124.errataQuadratic`, `Papers.arxiv_2606_28124.errataQuadraticGrad`,
   `Papers.arxiv_2606_28124.errataStar`,
   `Papers.arxiv_2606_28124.counterexample_activation_to_swap_without_basicFeasible`,
@@ -67,21 +68,21 @@ Non-degenerate intended-domain witnesses and compiling source-errata counterexam
 
 ## Source correspondence
 
-- `\label{lem:activation-to-swap}`:
+- Lemma 2:
   `counterexample_activation_to_swap_without_basicFeasible`.
-- `\label{thm:RZCW-PSS-ZCW}`, `\label{cor:all-accumulation-zcw-safeguard}`:
+- Theorem 3, Corollary 1:
   `counterexample_rzcw_pss_zcw_without_basicFeasible`.
-- Joint intended-domain non-vacuity for `\label{sec:StatConcept}`, and `\label{thm:local-linear}`:
+- Joint intended-domain non-vacuity for Section 2.2, and Theorem 4:
   `witness_basicFeasible_not_isZCWPoint`, `witness_localLinear_and_complexity`,
-  `witness_ae_isZCWPoint_global_and_safeguard`.
+  `witness_ae_isZCWPoint_global_and_safeguard`, `witness_ae_isZCWPoint_pg_candidates`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for details on `\label{lem:activation-to-swap}`, and
-`\label{cor:all-accumulation-zcw-safeguard}`.
+See `README.md#formalization-notes` for details on Lemma 2, Theorem 3, and
+Corollary 1.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped ENNReal InnerProductSpace MeasureTheory ProbabilityTheory Topology
@@ -168,20 +169,25 @@ private lemma mem_lpClosedBall1_3_iff (r : ℝ) (x : EuclideanSpace ℝ (Fin 3))
 
 /-- Smooth anisotropic quadratic objective on `EuclideanSpace ℝ (Fin 3)` used in non-vacuity
 witnesses. -/
+@[nolint defsWithUnderscore]
 def witnessQuadratic (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   1 * (x 0 - 2) ^ 2 + 2 * (x 1 - 2) ^ 2 + 1 * (x 2 - 1) ^ 2
 
 /-- Gradient of `witnessQuadratic`. -/
+@[nolint defsWithUnderscore]
 def witnessQuadraticGrad (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![2 * (x 0 - 2), 4 * (x 1 - 2), 2 * (x 2 - 1)]
 
 /-- Non-global-minimum ZCW stationary point `(2, 2, 0)` for `witnessQuadratic`. -/
+@[nolint defsWithUnderscore]
 def witnessStar : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![2, 2, 0]
 
 /-- Stabilized cardinality-2 active support `{0, 1}` in `Fin 3`. -/
+@[nolint defsWithUnderscore]
 def witnessSupport : Finset (Fin 3) := {0, 1}
 
 /-- Strictly non-stationary geometrically convergent iterate trajectory `(2 + 4⁻ᵏ, 2 + 4⁻ᵏ, 0)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessIter (k : ℕ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![2 + (1 / 4 : ℝ) ^ k, 2 + (1 / 4 : ℝ) ^ k, 0]
 
@@ -599,6 +605,7 @@ end DeterministicWitnesses
 section ProbabilisticHelpersAndWitness
 
 /-- Fair i.i.d. Bernoulli coin-flip measure on `ℕ → Bool` (`p = 1 / 2`). -/
+@[nolint defsWithUnderscore]
 noncomputable def fairCoinMeasure : Measure (ℕ → Bool) :=
   bernoulliHomMeasure ℕ ⟨1 / 2, by constructor <;> norm_num⟩
 
@@ -922,13 +929,16 @@ section ErrataCounterexamples
 
 /-- Smooth strongly convex quadratic `(x₀ - 1)² + x₁²` on `EuclideanSpace ℝ (Fin 2)` used in
 errata counterexamples. -/
+@[nolint defsWithUnderscore]
 def errataQuadratic (x : EuclideanSpace ℝ (Fin 2)) : ℝ := (x 0 - 1) ^ 2 + (x 1) ^ 2
 
 /-- Gradient of `errataQuadratic`. -/
+@[nolint defsWithUnderscore]
 def errataQuadraticGrad (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![2 * (x 0 - 1), 2 * x 1]
 
 /-- Full-support point `(3/2, 0)` that violates basic feasibility for `errataQuadratic`. -/
+@[nolint defsWithUnderscore]
 noncomputable def errataStar : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![3 / 2, 0]
 
 private lemma errataQuadratic_hasFDerivAt (x : EuclideanSpace ℝ (Fin 2)) :
@@ -995,7 +1005,7 @@ private lemma errataStar_not_zcw :
   change 0 ≤ (-1 / 2 : ℝ) * (2 * (3 / 2 - 1)) + 0 * (2 * 0) at hge
   linarith
 
-/-- **Counterexample to unguarded `\label{lem:activation-to-swap}` (`RZCW-PSS.tex` L1830–1858)**:
+/-- **Counterexample to unguarded Lemma 2 (`RZCW-PSS.tex` L1830–1858)**:
 with `n = 2, s = 1, C = Set.univ` (closed, convex, type-2 symmetric), smooth quadratic
 `errataQuadratic x = (x₀ - 1)² + x₁²` (bounded sublevels, globally `2`-Lipschitz gradient), and
 full-support point `errataStar = (3/2, 0)` violating ZCW stationarity, every ZCW super support
@@ -1060,11 +1070,11 @@ theorem counterexample_activation_to_swap_without_basicFeasible :
     have hge0 := hge 0 h0_mem
     linarith
 
-/-- **Counterexample to unguarded `\label{thm:RZCW-PSS-ZCW}` and
-`\label{cor:all-accumulation-zcw-safeguard}`**: on `n = 2, s = 1, C = Set.univ`,
+/-- **Counterexample to unguarded Theorem 3 and
+Corollary 1**: on `n = 2, s = 1, C = Set.univ`,
 `errataQuadratic x = (x₀ - 1)² + x₁²`, genuine fair Bernoulli activation `A^k = {ω | ω k = true}`
 (`p_inj = 1 / 2`), and `x^k = (3/2 + 2^{-(k+1)}, 0) → errataStar = (3/2, 0)`, every hypothesis of
-`\label{thm:RZCW-PSS-ZCW}` and `\label{cor:all-accumulation-zcw-safeguard}` holds (without basic
+Theorem 3 and Corollary 1 holds (without basic
 feasibility), including sublevel boundedness, global `2`-Lipschitz gradient, `ξ^k = 0`, uniform
 support hitting with `c₀ = 1`, restricted ZCW minimization with `ε_T^k = 0`, and safeguard
 admissibility (`α = 3 / 2, δ_supp = 1`). Yet `errataStar` is a full-support accumulation point on
@@ -1231,6 +1241,243 @@ theorem counterexample_rzcw_pss_zcw_without_basicFeasible :
       rw [abs_of_nonneg (by positivity)]
       linarith [show (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (k + 2) by positivity]
     · rw [hx_supp (k + 1) ω, hx_supp k ω]
+
+/-- **Non-vacuity witness for `ae_isZCWPoint_accumulation_of_pg_candidates` on
+`C = Set.univ`**: on unconstrained `ℝ²` (`s = 1`) with `errataQuadratic x = (x₀ - 1)² + x₁²`,
+fair Bernoulli activation `A^k = {ω | ω k = true}` (`p_inj = 1 / 2`), finite candidate sets
+`cand k ω` of cardinality `≤ 4`, adaptive backtracking parameter `L k ω = 2 > L₀ = 1` (with
+`L' = 1` genuinely failing quadratic majorization), and strictly non-stationary iterates
+`x^k = (1 + 2^{-(k+1)}, 0) → (1, 0)` having nonzero active gradient `g_{T^*}(x^k) ≠ 0` at every
+`k`, every hypothesis of `ae_isZCWPoint_accumulation_of_pg_candidates` holds and yields
+almost-sure `IsZCWPoint` stationarity at the relative-interior limit `(1, 0)`. -/
+theorem witness_ae_isZCWPoint_pg_candidates :
+    let μ := fairCoinMeasure
+    let x : ℕ → (ℕ → Bool) → EuclideanSpace ℝ (Fin 2) := fun k _ ↦
+      WithLp.toLp 2 ![1 + (1 / 2 : ℝ) ^ (k + 1), 0]
+    let xStar : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
+    let cand : ℕ → (ℕ → Bool) → Set (EuclideanSpace ℝ (Fin 2)) := fun k _ ↦
+      {WithLp.toLp 2 ![1 + (1 / 2 : ℝ) ^ (k + 1), 0],
+       WithLp.toLp 2 ![1 + (1 / 2 : ℝ) ^ (k + 2), 0], xStar, 0}
+    let ξ : ℕ → (ℕ → Bool) → ℝ := fun k ω ↦
+      (1 / 4 : ℝ) * candGap errataQuadratic (x k ω) (cand k ω)
+    let L : ℕ → (ℕ → Bool) → ℝ := fun _ _ ↦ 2
+    (∀ k ω, restrictSupport (activeSupport (x k ω)) (errataQuadraticGrad (x k ω)) ≠ 0) ∧
+      (∀ᵐ ω ∂μ, ∀ k, (cand k ω).Finite ∧
+        activeSupportPGTrial Set.univ (L k ω) errataQuadraticGrad (x k ω) ∈ cand k ω ∧
+        errataQuadratic (x (k + 1) ω) ≤ candMin errataQuadratic (cand k ω) + ξ k ω) ∧
+      (∀ᵐ ω ∂μ, ∀ xLim : EuclideanSpace ℝ (Fin 2),
+        MapClusterPt xLim atTop (fun k ↦ x k ω) → IsFullSupport 1 xLim →
+        IsZCWPoint .type2 Set.univ 1 errataQuadratic errataQuadraticGrad xLim) := by
+  intro μ x xStar cand ξ L
+  let ℱ : Filtration ℕ MeasurableSpace.pi := Filtration.piLE (X := fun _ : ℕ ↦ Bool)
+  let A : ℕ → Set (ℕ → Bool) := fun k ↦ {ω | ω k = true}
+  let T : ℕ → (ℕ → Bool) → Finset (Fin 2) := fun _ _ ↦ {1}
+  let r : ℕ → (ℕ → Bool) → EuclideanSpace ℝ (Fin 2) := fun _ _ ↦ 0
+  have : IsProbabilityMeasure μ := isProb_fairCoinMeasure
+  have hlip : LipschitzGradOnBounded Set.univ errataQuadratic errataQuadraticGrad :=
+    ⟨errataQuadratic_hasFDerivAt,
+      fun _ _ _ ↦ ⟨2, by norm_num, fun u _ v _ ↦ errataQuadraticGrad_lipschitz u v⟩⟩
+  have hx_supp : ∀ k ω, activeSupport (x k ω) = {0} := fun k ω ↦ by
+    ext i; fin_cases i
+    · rw [mem_activeSupport_iff, Finset.mem_singleton]
+      have hne : x k ω 0 ≠ 0 := by
+        change 1 + (1 / 2 : ℝ) ^ (k + 1) ≠ 0; positivity
+      exact ⟨fun _ ↦ rfl, fun _ ↦ hne⟩
+    · simp [x]
+  have hx_grad_nz :
+      ∀ k ω, restrictSupport (activeSupport (x k ω)) (errataQuadraticGrad (x k ω)) ≠ 0 := by
+    intro k ω h0
+    have hval := congrArg (fun v ↦ v ⟨0, by rw [hx_supp k ω]; simp⟩) h0
+    rw [restrictSupport_apply] at hval
+    change 2 * (1 + (1 / 2 : ℝ) ^ (k + 1) - 1) = 0 at hval
+    have hp : (0 : ℝ) < (1 / 2 : ℝ) ^ (k + 1) := by positivity
+    linarith
+  have hpg_eq : ∀ k ω (L' : ℝ), L' ≠ 0 →
+      activeSupportPGTrial Set.univ L' errataQuadraticGrad (x k ω) =
+        WithLp.toLp 2 ![1 + (1 - 2 / L') * (1 / 2 : ℝ) ^ (k + 1), 0] := by
+    intro k ω L' hL'
+    rw [activeSupportPGTrial_def]
+    ext i; fin_cases i
+    · have h0mem : (0 : Fin 2) ∈ activeSupport (x k ω) := by rw [hx_supp k ω]; simp
+      change embedSupport (activeSupport (x k ω))
+          (Optimization.metricProj (restrictedSet Set.univ (activeSupport (x k ω)))
+            (restrictSupport (activeSupport (x k ω)) (x k ω) -
+              (1 / L') •
+                restrictSupport (activeSupport (x k ω)) (errataQuadraticGrad (x k ω)))) 0 =
+        1 + (1 - 2 / L') * (1 / 2 : ℝ) ^ (k + 1)
+      rw [embedSupport_apply_mem _ h0mem]
+      have hres_eq : restrictedSet (Set.univ : Set (EuclideanSpace ℝ (Fin 2)))
+          (activeSupport (x k ω)) = Set.univ := by ext w; simp [mem_restrictedSet_iff]
+      rw [hres_eq, Optimization.metricProj_eq_self (Set.mem_univ _)]
+      simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, restrictSupport_apply,
+        errataQuadraticGrad, x, Matrix.cons_val_zero]
+      field_simp [hL']
+      ring
+    · have h1not : (1 : Fin 2) ∉ activeSupport (x k ω) := by rw [hx_supp k ω]; simp
+      change embedSupport (activeSupport (x k ω))
+          (Optimization.metricProj (restrictedSet Set.univ (activeSupport (x k ω)))
+            (restrictSupport (activeSupport (x k ω)) (x k ω) -
+              (1 / L') •
+                restrictSupport (activeSupport (x k ω)) (errataQuadraticGrad (x k ω)))) 1 =
+        (WithLp.toLp 2 ![1 + (1 - 2 / L') * (1 / 2 : ℝ) ^ (k + 1), 0] :
+          EuclideanSpace ℝ (Fin 2)) 1
+      rw [embedSupport_apply_notMem _ h1not]; rfl
+  have hpg2 : ∀ k ω,
+      activeSupportPGTrial Set.univ (L k ω) errataQuadraticGrad (x k ω) = xStar := fun k ω ↦ by
+    rw [hpg_eq k ω 2 (by norm_num)]
+    ext i; fin_cases i <;> simp [xStar]
+  have hx_val : ∀ k,
+      errataQuadratic (WithLp.toLp 2 ![1 + (1 / 2 : ℝ) ^ (k + 1), 0]) =
+        ((1 / 2 : ℝ) ^ (k + 1)) ^ 2 := fun k ↦ by
+    change (1 + (1 / 2 : ℝ) ^ (k + 1) - 1) ^ 2 + (0 : ℝ) ^ 2 = ((1 / 2 : ℝ) ^ (k + 1)) ^ 2
+    ring
+  have hcand_min : ∀ k ω, candMin errataQuadratic (cand k ω) = 0 := fun k ω ↦ by
+    rw [candMin_def]
+    refine le_antisymm (csInf_le ((by simp [cand] : (cand k ω).Finite).image _).bddBelow
+        ⟨xStar, by simp [cand], by change (1 - 1 : ℝ) ^ 2 + 0 ^ 2 = 0; norm_num⟩)
+      (le_csInf ⟨0, xStar, by simp [cand], by
+        change (1 - 1 : ℝ) ^ 2 + 0 ^ 2 = 0; norm_num⟩ ?_)
+    rintro _ ⟨z, _, rfl⟩
+    change 0 ≤ (z 0 - 1) ^ 2 + (z 1) ^ 2; positivity
+  have hgap_val : ∀ k ω,
+      candGap errataQuadratic (x k ω) (cand k ω) = ((1 / 2 : ℝ) ^ (k + 1)) ^ 2 := fun k ω ↦ by
+    rw [candGap_def, hcand_min k ω, sub_zero]; exact hx_val k
+  have hacc_eq : ∀ k ω,
+      errataQuadratic (x (k + 1) ω) ≤ candMin errataQuadratic (cand k ω) + ξ k ω := fun k ω ↦ by
+    rw [hcand_min k ω, zero_add]
+    dsimp only [ξ, x]
+    rw [hgap_val k ω, hx_val (k + 1), pow_succ]
+    ring_nf; exact le_rfl
+  have hx_dec : ∀ k ω, errataQuadratic (x (k + 1) ω) ≤ errataQuadratic (x k ω) := fun k ω ↦ by
+    dsimp only [x]; rw [hx_val (k + 1), hx_val k]
+    have hpow : (1 / 2 : ℝ) ^ (k + 2) = (1 / 2) * (1 / 2) ^ (k + 1) := by rw [pow_succ]; ring
+    rw [hpow]; nlinarith [sq_nonneg ((1 / 2 : ℝ) ^ (k + 1))]
+  have hx_tend : Tendsto (fun k ↦ WithLp.toLp 2 ![1 + (1 / 2 : ℝ) ^ (k + 1), 0])
+      atTop (𝓝 xStar) := by
+    rw [Metric.tendsto_nhds]; intro ε hε
+    obtain ⟨K, hK⟩ := exists_pow_lt_of_lt_one hε (by norm_num : (1 / 2 : ℝ) < 1)
+    refine Filter.eventually_atTop.mpr ⟨K, fun k hk ↦ ?_⟩
+    rw [dist_eq_norm, ← sq_lt_sq₀ (norm_nonneg _) hε.le, EuclideanSpace.real_norm_sq_eq,
+      Fin.sum_univ_two]
+    change (1 + (1 / 2 : ℝ) ^ (k + 1) - 1) ^ 2 + (0 - 0 : ℝ) ^ 2 < ε ^ 2
+    rw [add_sub_cancel_left, sub_self]
+    have hp : (1 / 2 : ℝ) ^ (k + 1) < ε :=
+      (pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega : K ≤ k + 1)).trans_lt hK
+    have hp0 : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (k + 1) := by positivity
+    nlinarith
+  have hpg1 : ∀ k ω,
+      activeSupportPGTrial Set.univ 1 errataQuadraticGrad (x k ω) =
+        WithLp.toLp 2 ![1 - (1 / 2 : ℝ) ^ (k + 1), 0] := fun k ω ↦ by
+    rw [hpg_eq k ω 1 one_ne_zero]
+    ext i; fin_cases i
+    · change 1 + (1 - 2 / 1) * (1 / 2 : ℝ) ^ (k + 1) = 1 - (1 / 2 : ℝ) ^ (k + 1); ring
+    · rfl
+  have hzcw := ae_isZCWPoint_accumulation_of_pg_candidates (n := 2) (s := 1)
+    isSymmetricConstraint_univ hlip
+    (fun z _ ↦ (LipschitzWith.of_dist_le_mul (K := 2) fun u v ↦ by
+      simpa only [dist_eq_norm, NNReal.coe_ofNat] using
+        errataQuadraticGrad_lipschitz u v).continuous.continuousAt)
+    (ℱ := ℱ) (μ := μ) (x := x) (cand := cand) (ξ := ξ) (A := A) (T := T) (r := r)
+    (εT := fun _ _ ↦ 0) (L := L) (p_inj := 1 / 2) (L₀ := 1)
+    (fun _ ↦ measurable_const) measurableSet_fairCoin_succ
+    (fun _ _ ↦ by dsimp only [T]; exact MeasurableSet.const _)
+    (Eventually.of_forall fun ω ↦ by
+      rw [Metric.isBounded_iff_subset_closedBall xStar]
+      refine ⟨1, fun z hz ↦ ?_⟩
+      rw [Metric.mem_closedBall, dist_eq_norm, ← sq_le_sq₀ (norm_nonneg _) zero_le_one,
+        EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+      have hf : (z 0 - 1) ^ 2 + (z 1) ^ 2 ≤ (1 + (1 / 2 : ℝ) ^ (0 + 1) - 1) ^ 2 + 0 ^ 2 := hz.2
+      change (z 0 - 1) ^ 2 + (z 1 - 0) ^ 2 ≤ 1 ^ 2
+      norm_num at hf; linarith)
+    (Eventually.of_forall fun ω k ↦ ⟨trivial, by
+      rw [mem_sparseSet_iff, ← card_activeSupport_eq_l0Norm, hx_supp k ω]; simp⟩)
+    (Eventually.of_forall fun ω k ↦ by simp [cand])
+    (Eventually.of_forall fun ω k ↦ by simp [cand, x])
+    (Eventually.of_forall fun ω k ↦ by simp [cand, x])
+    (Eventually.of_forall fun ω k ↦ hacc_eq k ω)
+    (Eventually.of_forall fun ω k ↦ hx_dec k ω)
+    (Eventually.of_forall fun ω ↦ Or.inr ⟨1 / 4, ⟨by norm_num, by norm_num⟩, fun k ↦ le_rfl⟩)
+    (by norm_num)
+    (fun k ↦ by filter_upwards [condEventProb_fairCoinMeasure_succ k] with ω hω _; exact hω.ge)
+    (Eventually.of_forall fun ω xLim hc _ _ _ ⟨y, _, hlt⟩ ↦ by
+      have hxLim : xLim = xStar := tendsto_nhds_unique hc.tendsto_subseq.choose_spec.2
+        (hx_tend.comp hc.tendsto_subseq.choose_spec.1.tendsto_atTop)
+      subst hxLim
+      have h0 : errataQuadratic xStar = 0 := by
+        change (1 - 1 : ℝ) ^ 2 + 0 ^ 2 = 0; norm_num
+      have hy0 : 0 ≤ errataQuadratic y := by
+        change 0 ≤ (y 0 - 1) ^ 2 + (y 1) ^ 2; positivity
+      linarith)
+    (Eventually.of_forall fun ω k _ _ ↦
+      ⟨0, mem_liftedFixedSupport_iff.mpr ⟨trivial, by simp [T]⟩, fun z hz ↦ by
+        have hz0 : z 0 = 0 := by
+          by_contra hne; have hm := hz.2 (mem_activeSupport_iff.mpr hne); simp [T] at hm
+        change (0 - 1 : ℝ) ^ 2 + (0 : ℝ) ^ 2 ≤ (z 0 - 1) ^ 2 + (z 1) ^ 2
+        rw [hz0]; nlinarith [sq_nonneg (z 1)]⟩)
+    (Eventually.of_forall fun ω k _ _ ↦ ⟨by simp [cand, r], by
+      rw [add_zero, candMin_def]
+      refine le_csInf (Set.Nonempty.image errataQuadratic ⟨0, mem_liftedFixedSupport_iff.mpr
+          ⟨trivial, by simp [T]⟩⟩) ?_
+      rintro _ ⟨z, hz, rfl⟩
+      have hz0 : z 0 = 0 := by
+        by_contra hne; have hm := hz.2 (mem_activeSupport_iff.mpr hne); simp [T] at hm
+      dsimp only [r]
+      change (0 - 1 : ℝ) ^ 2 + (0 : ℝ) ^ 2 ≤ (z 0 - 1) ^ 2 + (z 1) ^ 2
+      rw [hz0]; nlinarith [sq_nonneg (z 1)]⟩)
+    (Eventually.of_forall fun _ ↦ tendsto_const_nhds)
+    zero_lt_one
+    (Eventually.of_forall fun _ ↦ Eventually.of_forall fun _ ↦ by dsimp only [L]; norm_num)
+    (Eventually.of_forall fun ω ↦ Eventually.of_forall fun k ↦ ⟨xStar, by simp [cand], by
+      rw [hpg2 k ω]⟩)
+    (Eventually.of_forall fun ω ↦ Eventually.of_forall fun k ↦ by
+      rw [hpg2 k ω]
+      have hLHS : errataQuadratic xStar = 0 := by
+        change (1 - 1 : ℝ) ^ 2 + 0 ^ 2 = 0; norm_num
+      have hnorm : ‖xStar - x k ω‖ ^ 2 = ((1 / 2 : ℝ) ^ (k + 1)) ^ 2 := by
+        rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+        change (1 - (1 + (1 / 2 : ℝ) ^ (k + 1))) ^ 2 + (0 - 0 : ℝ) ^ 2 =
+          ((1 / 2 : ℝ) ^ (k + 1)) ^ 2
+        ring
+      have hinner : ⟪errataQuadraticGrad (x k ω), xStar - x k ω⟫_ℝ =
+          -2 * ((1 / 2 : ℝ) ^ (k + 1)) ^ 2 := by
+        rw [PiLp.inner_apply, Fin.sum_univ_two]
+        simp only [RCLike.inner_apply, conj_trivial]
+        change (1 - (1 + (1 / 2 : ℝ) ^ (k + 1))) * (2 * (1 + (1 / 2 : ℝ) ^ (k + 1) - 1)) +
+            (0 - 0) * (2 * 0) =
+          -2 * ((1 / 2 : ℝ) ^ (k + 1)) ^ 2
+        ring
+      have hfx : errataQuadratic (x k ω) = ((1 / 2 : ℝ) ^ (k + 1)) ^ 2 := hx_val k
+      dsimp only [L]
+      rw [hLHS, hfx, hinner, hnorm]; linarith)
+    (Eventually.of_forall fun ω ↦ Eventually.of_forall fun k _ ↦ by
+      refine ⟨1, le_rfl, by dsimp only [L]; norm_num, ?_⟩
+      rw [hpg1 k ω]
+      have hpg_val : errataQuadratic (WithLp.toLp 2 ![1 - (1 / 2 : ℝ) ^ (k + 1), 0]) =
+          ((1 / 2 : ℝ) ^ (k + 1)) ^ 2 := by
+        change (1 - (1 / 2 : ℝ) ^ (k + 1) - 1) ^ 2 + (0 : ℝ) ^ 2 = ((1 / 2 : ℝ) ^ (k + 1)) ^ 2
+        ring
+      have hnorm : ‖WithLp.toLp 2 ![1 - (1 / 2 : ℝ) ^ (k + 1), 0] - x k ω‖ ^ 2 =
+          4 * ((1 / 2 : ℝ) ^ (k + 1)) ^ 2 := by
+        rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+        change (1 - (1 / 2 : ℝ) ^ (k + 1) - (1 + (1 / 2 : ℝ) ^ (k + 1))) ^ 2 + (0 - 0 : ℝ) ^ 2 =
+          4 * ((1 / 2 : ℝ) ^ (k + 1)) ^ 2
+        ring
+      have hinner : ⟪errataQuadraticGrad (x k ω),
+            WithLp.toLp 2 ![1 - (1 / 2 : ℝ) ^ (k + 1), 0] - x k ω⟫_ℝ =
+          -4 * ((1 / 2 : ℝ) ^ (k + 1)) ^ 2 := by
+        rw [PiLp.inner_apply, Fin.sum_univ_two]
+        simp only [RCLike.inner_apply, conj_trivial]
+        change (1 - (1 / 2 : ℝ) ^ (k + 1) - (1 + (1 / 2 : ℝ) ^ (k + 1))) *
+              (2 * (1 + (1 / 2 : ℝ) ^ (k + 1) - 1)) +
+            (0 - 0) * (2 * 0) =
+          -4 * ((1 / 2 : ℝ) ^ (k + 1)) ^ 2
+        ring
+      have hfx : errataQuadratic (x k ω) = ((1 / 2 : ℝ) ^ (k + 1)) ^ 2 := hx_val k
+      have hp : (0 : ℝ) < ((1 / 2 : ℝ) ^ (k + 1)) ^ 2 := by positivity
+      dsimp only
+      rw [hpg_val, hfx, hinner, hnorm]; linarith)
+  exact ⟨hx_grad_nz, Eventually.of_forall fun ω k ↦ ⟨by simp [cand], by rw [hpg2 k ω]; simp [cand],
+    hacc_eq k ω⟩, hzcw⟩
 
 end ErrataCounterexamples
 

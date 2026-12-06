@@ -14,25 +14,23 @@ public import Papers.arxiv_2604_19065.Dynamics
 /-!
 # Mean-Square Iterate, Residual, and Averaged-Noise Moment Bounds (Lemmas 2–4)
 
-This module formalizes Lemmas 2, 3, and 4 from Section V (`\label{sec:outline}`, lines 357–383)
-and Appendix B (`\label{app:proof_outline}`, lines 632–799) of Chandak, Tamizholi, and Bambos,
-*Last-Iterate Guarantees for Learning in Co-coercive Games* (arXiv:2604.19065v1):
+This module formalizes Lemmas 2, 3, and 4 from Section V (lines 357–383) and Appendix B
+(lines 632–799) of Chandak, Tamizholi, and Bambos, *Last-Iterate Guarantees for Learning in
+Co-coercive Games* (arXiv:2604.19065v1):
 
-1. **Uniform mean-square boundedness of iterates (Lemma 2)** (`\label{lemma:bounded_iter}`,
-   lines 358–361 and 632–647): `constD₁`, `constΓ₁`,
-   `integral_norm_sgdIter_sub_sq_le_constΓ₁`, and `exists_pos_integral_norm_sgdIter_sub_sq_le`.
-2. **Cumulative weighted squared residual bound (Lemma 3)** (`\label{lemma:sum_of_errors}`,
-   lines 365–368 and 649–684): `constΓ₂`,
-   `sum_stepsize_mul_integral_norm_v_sgdIter_sq_le_constΓ₂`,
+1. **Uniform mean-square boundedness of iterates (Lemma 2)** (lines 358–361 and 632–647):
+   `constD₁`, `constΓ₁`, `integral_norm_sgdIter_sub_sq_le_constΓ₁`, and
+   `exists_pos_integral_norm_sgdIter_sub_sq_le`.
+2. **Cumulative weighted squared residual bound (Lemma 3)** (lines 365–368 and 649–684):
+   `constΓ₂`, `sum_stepsize_mul_integral_norm_v_sgdIter_sq_le_constΓ₂`,
    `summable_stepsize_mul_integral_norm_v_sgdIter_sq`, and
    `exists_pos_sum_stepsize_mul_integral_norm_v_sgdIter_sq_le`.
-3. **Averaged noise decay and modified iterate residual bounds (Lemma 4)**
-   (`\label{lemma:noise-avg}`, lines 373–383 and 686–799): `constD₂`, `constΓ₃`, `constΓ₄`,
-   `constΓ₅`, `integral_norm_M_sq_le_constD₂`, `condExp_norm_avgNoise_succ_sq_ae_eq`,
-   `integral_norm_avgNoise_succ_sq_le`, `isAlmostSupermartingale_norm_avgNoise_sq`,
-   `integral_norm_avgNoise_sq_le`, `sum_stepsize_mul_integral_norm_v_modIter_sq_le_constΓ₄`,
-   `integral_norm_resPerturb_sq_le`, `integral_norm_v_modIter_succ_sq_le`, and
-   `integral_norm_v_modIter_sq_ge`.
+3. **Averaged noise decay and modified iterate residual bounds (Lemma 4)** (lines 373–383 and
+   686–799): `constD₂`, `constΓ₃`, `constΓ₄`, `constΓ₅`, `integral_norm_M_sq_le_constD₂`,
+   `condExp_norm_avgNoise_succ_sq_ae_eq`, `integral_norm_avgNoise_succ_sq_le`,
+   `isAlmostSupermartingale_norm_avgNoise_sq`, `integral_norm_avgNoise_sq_le`,
+   `sum_stepsize_mul_integral_norm_v_modIter_sq_le_constΓ₄`, `integral_norm_resPerturb_sq_le`,
+   `integral_norm_v_modIter_succ_sq_le`, and `integral_norm_v_modIter_sq_ge`.
 
 ## Main declarations
 
@@ -71,14 +69,14 @@ and Appendix B (`\label{app:proof_outline}`, lines 632–799) of Chandak, Tamizh
 
 ## Source correspondence
 
-- Lemma 2 `\label{lemma:bounded_iter}` (Section V, lines 358–361 & Appendix B-B, lines 632–647):
+- Lemma 2 (Section V, lines 358–361 & Appendix B-B, lines 632–647):
   `constD₁`, `constΓ₁`, `integral_norm_sgdIter_sub_sq_le_constΓ₁`,
   `exists_pos_integral_norm_sgdIter_sub_sq_le`.
-- Lemma 3 `\label{lemma:sum_of_errors}` (Section V, lines 365–368 & Appendix B-C, lines 649–684):
+- Lemma 3 (Section V, lines 365–368 & Appendix B-C, lines 649–684):
   `constΓ₂`, `sum_stepsize_mul_integral_norm_v_sgdIter_sq_le_constΓ₂`,
   `summable_stepsize_mul_integral_norm_v_sgdIter_sq`,
   `exists_pos_sum_stepsize_mul_integral_norm_v_sgdIter_sq_le`.
-- Lemma 4 `\label{lemma:noise-avg}` (Section V, lines 373–383 & Appendix B-D, lines 686–799):
+- Lemma 4 (Section V, lines 373–383 & Appendix B-D, lines 686–799):
   `constD₂`, `constΓ₃`, `constΓ₄`, `constΓ₅`, `integral_norm_M_sq_le_constD₂`,
   `condExp_norm_avgNoise_succ_sq_ae_eq`, `isAlmostSupermartingale_norm_avgNoise_sq`,
   `integral_norm_avgNoise_succ_sq_le`, `integral_norm_avgNoise_sq_le`,
@@ -92,7 +90,7 @@ and Appendix B (`\label{app:proof_outline}`, lines 632–799) of Chandak, Tamizh
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_19065
 
@@ -105,6 +103,7 @@ section Lemma2
 
 /-- The constant $D_1 = \sum_{i=0}^\infty \beta_i^2$ for the polynomial stepsize schedule
 `stepsize T₀ b` (Appendix B-B, line 642). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def constD₁ (T₀ b : ℝ) : ℝ := ∑' i : ℕ, (stepsize T₀ b i) ^ 2
 
 /-- Definitional equality for `constD₁`. -/
@@ -128,6 +127,7 @@ variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} [NormedAddCommGroup E]
 /-- Explicit mean-square iterate bound constant
 $\Gamma_1 = e^{2\sigma^2 D_1} \bigl(\mathbb{E}[\|\mathbf{x}_0 - \mathbf{x}^*\|^2] +
 \sigma^2 (1 + 2\|\mathbf{x}^*\|^2) D_1\bigr)$ from Lemma 2 (Appendix B-B, line 644). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def constΓ₁ (T₀ b σ : ℝ) (x₀ : Ω → E) (μ : Measure Ω) (xStar : E) : ℝ :=
   Real.exp (2 * σ ^ 2 * constD₁ T₀ b) *
     ((∫ ω, ‖x₀ ω - xStar‖ ^ 2 ∂μ) + σ ^ 2 * (1 + 2 * ‖xStar‖ ^ 2) * constD₁ T₀ b)
@@ -160,8 +160,8 @@ theorem constΓ₁_pos {T₀ b σ : ℝ} (hT₀ : 0 < T₀) (hb : 1 / 2 < b) (h�
 variable [InnerProductSpace ℝ E] [CompleteSpace E]
   {μ : Measure Ω} {lam T₀ b σ : ℝ} {v : E → E} {x₀ : Ω → E} {M : ℕ → Ω → E} {ℱ : Filtration ℕ mΩ}
 
-/-- **Lemma 2** (`\label{lemma:bounded_iter}`, Section V, lines 358–361 & Appendix B-B,
-lines 632–647): for any $\mathbf{x}^* \in \mathcal{X}^*$ and all $t \ge 0$,
+/-- **Lemma 2** (Section V, lines 358–361 & Appendix B-B, lines 632–647): for any
+$\mathbf{x}^* \in \mathcal{X}^*$ and all $t \ge 0$,
 $\mathbb{E}[\|\mathbf{x}_t - \mathbf{x}^*\|^2] \le \Gamma_1$. -/
 theorem integral_norm_sgdIter_sub_sq_le_constΓ₁ [IsProbabilityMeasure μ]
     (hv : IsCocoerciveGameOp lam v) (hβ : IsAdmissibleStepsize lam T₀ b)
@@ -202,7 +202,7 @@ theorem integral_norm_sgdIter_sub_sq_le_constΓ₁ [IsProbabilityMeasure μ]
           (Real.exp_nonneg _) (add_nonneg hu0 (by positivity))
     _ = constΓ₁ T₀ b σ x₀ μ xStar := by rw [constΓ₁_def, mul_comm]; rfl
 
-/-- Existential form of **Lemma 2** (`\label{lemma:bounded_iter}`, Section V, lines 358–361):
+/-- Existential form of **Lemma 2** (Section V, lines 358–361):
 there exists $\Gamma_1 > 0$ such that $\mathbb{E}[\|\mathbf{x}_t - \mathbf{x}^*\|^2] \le \Gamma_1$
 for all $t \ge 0$. -/
 theorem exists_pos_integral_norm_sgdIter_sub_sq_le [IsProbabilityMeasure μ]
@@ -225,6 +225,7 @@ variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} [NormedAddCommGroup E]
 $\Gamma_2 = \frac{1}{\lambda}\bigl(\mathbb{E}[\|\mathbf{x}_0 - \mathbf{x}^*\|^2] +
 \sigma^2 D_1 (1 + 2\|\mathbf{x}^*\|^2 + 2\Gamma_1)\bigr)$ from Lemma 3
 (Appendix B-C, line 683). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def constΓ₂ (lam T₀ b σ : ℝ) (x₀ : Ω → E) (μ : Measure Ω) (xStar : E) : ℝ :=
   (1 / lam) * ((∫ ω, ‖x₀ ω - xStar‖ ^ 2 ∂μ) +
     σ ^ 2 * constD₁ T₀ b * (1 + 2 * ‖xStar‖ ^ 2 + 2 * constΓ₁ T₀ b σ x₀ μ xStar))
@@ -305,8 +306,7 @@ theorem sum_range_stepsize_mul_integral_norm_v_sgdIter_sq_le_constΓ₂ [IsProba
     field_simp [hlam.ne']
   rwa [hlhs] at hdiv
 
-/-- **Lemma 3** (`\label{lemma:sum_of_errors}`, Section V, lines 365–368 & Appendix B-C,
-lines 649–684): for all $t \ge 0$,
+/-- **Lemma 3** (Section V, lines 365–368 & Appendix B-C, lines 649–684): for all $t \ge 0$,
 $\sum_{i=0}^t \beta_i \mathbb{E}[\|\mathbf{v}(\mathbf{x}_i)\|^2] \le \Gamma_2$. -/
 theorem sum_stepsize_mul_integral_norm_v_sgdIter_sq_le_constΓ₂ [IsProbabilityMeasure μ]
     (hv : IsCocoerciveGameOp lam v) (hβ : IsAdmissibleStepsize lam T₀ b)
@@ -329,7 +329,7 @@ theorem summable_stepsize_mul_integral_norm_v_sgdIter_sq [IsProbabilityMeasure �
     (fun i ↦ mul_nonneg (hβ.stepsize_nonneg i) (integral_nonneg fun _ ↦ sq_nonneg _))
     (sum_range_stepsize_mul_integral_norm_v_sgdIter_sq_le_constΓ₂ hv hβ hM hxStar)
 
-/-- Existential form of **Lemma 3** (`\label{lemma:sum_of_errors}`, Section V, lines 365–368):
+/-- Existential form of **Lemma 3** (Section V, lines 365–368):
 there exists $\Gamma_2 > 0$ such that
 $\sum_{i=0}^t \beta_i \mathbb{E}[\|\mathbf{v}(\mathbf{x}_i)\|^2] \le \Gamma_2$ for all $t \ge 0$. -/
 theorem exists_pos_sum_stepsize_mul_integral_norm_v_sgdIter_sq_le [IsProbabilityMeasure μ]
@@ -353,6 +353,7 @@ variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} [NormedAddCommGroup E]
 
 /-- Explicit uniform noise second-moment bound
 $D_2 = \sigma^2 (1 + 2\Gamma_1 + 2\|\mathbf{x}^*\|^2)$ (Appendix B-D, line 700). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def constD₂ (T₀ b σ : ℝ) (x₀ : Ω → E) (μ : Measure Ω) (xStar : E) : ℝ :=
   σ ^ 2 * (1 + 2 * constΓ₁ T₀ b σ x₀ μ xStar + 2 * ‖xStar‖ ^ 2)
 
@@ -367,6 +368,7 @@ theorem constD₂_nonneg (T₀ b σ : ℝ) (x₀ : Ω → E) (μ : Measure Ω) (
   rw [constD₂_def]; have hΓ₁ := constΓ₁_nonneg T₀ b σ x₀ μ xStar; positivity
 
 /-- Explicit constant $\Gamma_3 = 2 D_2$ from Lemma 4(a) (Appendix B-D, line 725). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def constΓ₃ (T₀ b σ : ℝ) (x₀ : Ω → E) (μ : Measure Ω) (xStar : E) : ℝ :=
   2 * constD₂ T₀ b σ x₀ μ xStar
 
@@ -381,6 +383,7 @@ theorem constΓ₃_nonneg (T₀ b σ : ℝ) (x₀ : Ω → E) (μ : Measure Ω) 
 
 /-- Explicit constant $\Gamma_4 = 2\Gamma_2 + 2\Gamma_3 D_1 / \lambda^2$ from Lemma 4(b)
 (Appendix B-D, line 741). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def constΓ₄ (lam T₀ b σ : ℝ) (x₀ : Ω → E) (μ : Measure Ω) (xStar : E) : ℝ :=
   2 * constΓ₂ lam T₀ b σ x₀ μ xStar + 2 * constΓ₃ T₀ b σ x₀ μ xStar * constD₁ T₀ b / lam ^ 2
 
@@ -402,6 +405,7 @@ theorem constΓ₄_nonneg {lam : ℝ} (hlam : 0 < lam)
 
 /-- Explicit constant $\Gamma_5 = (1 + 1/\lambda)^2 \Gamma_3 / \lambda$ from Lemma 4(c)
 (Appendix B-D, line 790). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def constΓ₅ (lam T₀ b σ : ℝ) (x₀ : Ω → E) (μ : Measure Ω) (xStar : E) : ℝ :=
   (1 + 1 / lam) ^ 2 * constΓ₃ T₀ b σ x₀ μ xStar / lam
 
@@ -416,7 +420,7 @@ theorem constΓ₅_nonneg {lam : ℝ} (hlam : 0 < lam)
     0 ≤ constΓ₅ lam T₀ b σ x₀ μ xStar := by
   rw [constΓ₅_def]; have hΓ₃ := constΓ₃_nonneg T₀ b σ x₀ μ xStar; positivity
 
-/-- **Lemma 4(a), identity** (`\label{lemma:noise-avg}`, Section V, line 377):
+/-- **Lemma 4(a), identity** (Section V, line 377):
 $\mathbb{E}[\|\mathbf{x}_t - \mathbf{z}_t\|^2] = \mathbb{E}[\|\mathbf{U}_t\|^2]$. -/
 theorem integral_norm_sgdIter_sub_modIter_sq [Module ℝ E]
     (v : E → E) (β : ℕ → ℝ) (x₀ : Ω → E) (M : ℕ → Ω → E) (μ : Measure Ω) (t : ℕ) :
@@ -578,8 +582,8 @@ theorem integral_norm_avgNoise_succ_sq_le [IsProbabilityMeasure μ]
     mul_le_mul_of_nonneg_left (integral_norm_M_sq_le_constD₂ hv hβ hM hxStar t) (sq_nonneg _)
   linarith
 
-/-- **Lemma 4(a), bound** (`\label{lemma:noise-avg}`, Section V, lines 376–377 & Appendix B-D,
-lines 695–725): for all $t \ge 0$, $\mathbb{E}[\|\mathbf{U}_t\|^2] \le \Gamma_3 \beta_t$. -/
+/-- **Lemma 4(a), bound** (Section V, lines 376–377 & Appendix B-D, lines 695–725):
+for all $t \ge 0$, $\mathbb{E}[\|\mathbf{U}_t\|^2] \le \Gamma_3 \beta_t$. -/
 theorem integral_norm_avgNoise_sq_le [IsProbabilityMeasure μ]
     (hv : IsCocoerciveGameOp lam v) (hβ : IsAdmissibleStepsize lam T₀ b)
     (hM : IsMartingaleNoiseModel v (stepsize T₀ b) x₀ M ℱ μ σ)
@@ -605,7 +609,7 @@ theorem integral_norm_sgdIter_sub_modIter_sq_le [IsProbabilityMeasure μ]
   rw [integral_norm_sgdIter_sub_modIter_sq]
   exact integral_norm_avgNoise_sq_le hv hβ hM hxStar t
 
-/-- Existential form of **Lemma 4(a)** (`\label{lemma:noise-avg}`, Section V, lines 376–377):
+/-- Existential form of **Lemma 4(a)** (Section V, lines 376–377):
 there exists $\Gamma_3 > 0$ such that for all $t \ge 0$,
 $\mathbb{E}[\|\mathbf{x}_t - \mathbf{z}_t\|^2] = \mathbb{E}[\|\mathbf{U}_t\|^2] \le
 \Gamma_3 \beta_t$. -/
@@ -721,8 +725,7 @@ theorem sum_range_stepsize_mul_integral_norm_v_modIter_sq_le_constΓ₄ [IsProba
           (by positivity : 0 ≤ 2 * constΓ₃ T₀ b σ x₀ μ xStar / lam ^ 2)]
     _ = constΓ₄ lam T₀ b σ x₀ μ xStar := by rw [constΓ₄_def]; ring
 
-/-- **Lemma 4(b)** (`\label{lemma:noise-avg}`, Section V, lines 378–379 & Appendix B-D,
-lines 727–741): for all $t \ge 0$,
+/-- **Lemma 4(b)** (Section V, lines 378–379 & Appendix B-D, lines 727–741): for all $t \ge 0$,
 $\sum_{i=0}^t \beta_i \mathbb{E}[\|\mathbf{v}(\mathbf{z}_i)\|^2] \le \Gamma_4$. -/
 theorem sum_stepsize_mul_integral_norm_v_modIter_sq_le_constΓ₄ [IsProbabilityMeasure μ]
     (hv : IsCocoerciveGameOp lam v) (hβ : IsAdmissibleStepsize lam T₀ b)
@@ -745,7 +748,7 @@ theorem summable_stepsize_mul_integral_norm_v_modIter_sq [IsProbabilityMeasure �
     (fun i ↦ mul_nonneg (hβ.stepsize_nonneg i) (integral_nonneg fun _ ↦ sq_nonneg _))
     (sum_range_stepsize_mul_integral_norm_v_modIter_sq_le_constΓ₄ hv hβ hM hxStar)
 
-/-- Existential form of **Lemma 4(b)** (`\label{lemma:noise-avg}`, Section V, lines 378–379):
+/-- Existential form of **Lemma 4(b)** (Section V, lines 378–379):
 there exists $\Gamma_4 > 0$ such that
 $\sum_{i=0}^t \beta_i \mathbb{E}[\|\mathbf{v}(\mathbf{z}_i)\|^2] \le \Gamma_4$ for all $t \ge 0$. -/
 theorem exists_pos_sum_stepsize_mul_integral_norm_v_modIter_sq_le [IsProbabilityMeasure μ]
@@ -759,7 +762,7 @@ theorem exists_pos_sum_stepsize_mul_integral_norm_v_modIter_sq_le [IsProbability
     (sum_stepsize_mul_integral_norm_v_modIter_sq_le_constΓ₄ hv hβ hM hxStar t).trans
       (le_max_right _ _)⟩
 
-/-- Mean-square residual perturbation bound (`\label{eq:e_bound}`, Appendix B-D, line 754):
+/-- Mean-square residual perturbation bound (Eq. (8), Appendix B-D, line 754):
 $\mathbb{E}[\|\mathbf{e}_t\|^2] \le (1 + 1/\lambda)^2 \Gamma_3 \beta_t$. -/
 theorem integral_norm_resPerturb_sq_le [IsProbabilityMeasure μ]
     (hv : IsCocoerciveGameOp lam v) (hβ : IsAdmissibleStepsize lam T₀ b)
@@ -807,8 +810,8 @@ theorem integral_norm_v_modIter_succ_sq_le [IsProbabilityMeasure μ]
     rw [constΓ₅_def]; ring
   linarith
 
-/-- **Lemma 4(c)** (`\label{lemma:noise-avg}`, Section V, lines 380–382 & Appendix B-D,
-lines 793–798): for all $i \le t$ (and in particular for all $i \le t - 1$),
+/-- **Lemma 4(c)** (Section V, lines 380–382 & Appendix B-D, lines 793–798): for all $i \le t$
+(and in particular for all $i \le t - 1$),
 $\mathbb{E}[\|\mathbf{v}(\mathbf{z}_t)\|^2] - \Gamma_5 \sum_{j=i}^{t-1} \beta_j^2 \le
 \mathbb{E}[\|\mathbf{v}(\mathbf{z}_i)\|^2]$. -/
 theorem integral_norm_v_modIter_sq_ge [IsProbabilityMeasure μ]
@@ -836,7 +839,7 @@ theorem integral_norm_v_modIter_sq_le_add_sum_Ico [IsProbabilityMeasure μ]
         constΓ₅ lam T₀ b σ x₀ μ xStar * (∑ j ∈ Finset.Ico i t, (stepsize T₀ b j) ^ 2) := by
   linarith [integral_norm_v_modIter_sq_ge hv hβ hM hxStar hit]
 
-/-- Existential form of **Lemma 4(c)** (`\label{lemma:noise-avg}`, Section V, lines 380–382):
+/-- Existential form of **Lemma 4(c)** (Section V, lines 380–382):
 there exists $\Gamma_5 > 0$ such that for all $t \ge 0$ and all $i \le t$,
 $\mathbb{E}[\|\mathbf{v}(\mathbf{z}_t)\|^2] - \Gamma_5 \sum_{j=i}^{t-1} \beta_j^2 \le
 \mathbb{E}[\|\mathbf{v}(\mathbf{z}_i)\|^2]$. -/

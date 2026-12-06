@@ -58,12 +58,13 @@ Round indices `n, t : ℕ` are `0`-indexed: round `n` conditions on prior sites 
 ## Source correspondence
 
 * `iclr2026_conference.tex` (`arXiv:2605.17976v1`):
-  - Section 3.4 (`\label{sec:theory}`, L294--380): Theorem 1 high-prob
+  - Section 3.4, Theorem 1 (`iclr2026_conference.tex:294--380`): high-probability
     misaligned ($B_{\mathrm{out}}$) and aligned ($B_{\mathrm{in}} \le B_0\sqrt{1 - c^2}$) bounds.
-  - Section 3.4, Remark 1 (L382--387): zero-lift recovery, strict contraction, bounded overhead.
-  - Appendix A, Lemma 1 (`\label{lem:rkhs_ucb}`, L652--685): RKHS UCB bounds.
-  - Appendix A, Lemma 2 (`\label{lem:width_sum}`, L686--706): width bounds.
-  - Appendix A, Theorem 3 (`\label{thm:tilted_ucb}`, L707--777): centered Lifted-GP-UCB regret.
+  - Section 3.4, Remark 1 (`iclr2026_conference.tex:382--387`): zero-lift recovery, strict
+    contraction, and bounded overhead.
+  - Appendix A, Lemma 1 (`iclr2026_conference.tex:652--685`): RKHS UCB bounds.
+  - Appendix A, Lemma 2 (`iclr2026_conference.tex:686--706`): width bounds.
+  - Appendix A, Theorem 3 (`iclr2026_conference.tex:707--777`): centered Lifted-GP-UCB regret.
 
 ## Formalization Notes
 
@@ -76,7 +77,8 @@ Four discrepancies in `arXiv:2605.17976v1` are repaired (witnessed in `Counterex
    for $0 < \sigma \le 1 / \sqrt{e - 1}$).
 3. **Mean-shift restoration**: `IsLiftedGPSelection` restores
    $\mu(x) + \tau(x)$ in `liftedUCBScore`.
-4. **Pre-lift alignment (`\label{thm:concise}`, Theorem 3)**: pre-lift `radiusAlignment` and
+4. **Pre-lift alignment (Theorem 1 at `iclr2026_conference.tex:340--380`, Theorem 3 at
+   `iclr2026_conference.tex:772--776`)**: pre-lift `radiusAlignment` and
    `rkhsCosineAlignment` yield $B_{\mathrm{in}} \le B_0\sqrt{1 - c^2}$ non-circularly.
 -/
 

@@ -59,19 +59,18 @@ standard Lean axioms.
 ## Source correspondence
 
 Compiled `arxiv.tex` (`arXiv:2606.04775v1`):
-- `\label{sec:prelim_lqr}`, `\label{eq:lqr_tracking}` (L197--237):
+- Section 3, Eqs. (5a)--(5b) (L197--237):
   `ltvLqrTrackingOptimalControl_eq_laLqrControl`, `laLqr_ltvLqrIcoTrackingCost_optimal`.
-- `\label{subsec:latentactivationdynamics}`,
-  `\label{eq:latentdynamics}` (L356--436): row-orthonormal projectors, orthogonal decomposition,
+- Section 4.2, Eqs. (13)--(16) (L356--436): row-orthonormal projectors, orthogonal decomposition,
   captured mean energy, `linearizedStepCLM`, `hasFDerivAt_projectedStepMap`, and JVP/VJP lemmas.
-- `\label{subsec:linearfeaturesetpoint}`, `\label{eq:lfs}`
-  (L440--459): `latentContrastiveMean_eq_mulVec`, `norm_toLp_unitDirection`, and
+- Section 4.3, Eqs. (17)--(18) (L440--459): `latentContrastiveMean_eq_mulVec`,
+  `norm_toLp_unitDirection`, and
   `unitDirection_latentContrastiveMean_eq_projectedFeatureDirection`.
-- `\label{subsec:latent_activation_lqr}`, `\label{eq:alqr}` (L461--508):
+- Section 4.4, Eqs. (19)--(20) (L461--508):
   minimum-norm hyperplane theorems for `llfsTargetState` and online forms of `laLqrControl`.
-- `\label{sec:theory}`, `\label{eq:projected_exact_dynamics}` (L515--590): exact projected step
+- Section 4.5, Eqs. (21)--(22) (L515--590): exact projected step
   decomposition and Lipschitz bounds on `projectedNullDiscrepancy`.
-- `\label{sec:results}`, `\label{fig:energy}` (L796--809): `capturedMatrixEnergy_le_one` and
+- Section 5, Fig. 2 (L796--809): `capturedMatrixEnergy_le_one` and
   metric properties of `normalizedFrobeniusDist`.
 
 ## Formalization Notes
@@ -449,6 +448,7 @@ theorem norm_toLp_projectedNullDiscrepancy_le [Fintype dAct] [Fintype dLat] [Dec
       WithLp.toLp 2 (nullComponent P x - nBar) := by rw [← hdiff]; rfl
   exact hdom ▸ hlip
 /-- Continuous linear map `(dx, du) ↦ A dx + B du` on the `ℓ²` state-control product space. -/
+@[nolint defsWithUnderscore]
 noncomputable def linearizedStepCLM [Fintype dState] [Fintype dCtrl]
     (A : Matrix dState dState ℝ) (B : Matrix dState dCtrl ℝ) :
     (EuclideanSpace ℝ dState × EuclideanSpace ℝ dCtrl) →L[ℝ] EuclideanSpace ℝ dState :=

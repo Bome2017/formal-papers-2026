@@ -73,18 +73,18 @@ This module formalizes Sections 1–3 of the separation constructions from Gabri
 ## Source correspondence
 
 * `s04_constructions.tex`:
-  - `\label{lemma:extension}`: `tendsto_rat_of_continuousAt_ext`,
+  - Lemma 9.3: `tendsto_rat_of_continuousAt_ext`,
     `tendsto_nhdsWithin_rat_of_continuousAt_ext`.
-  - `\label{thm:cons2}` & `\label{thm:5.5}`: `exists_continuous_rat_ext_not_continuousOn_Ioo`.
-  - `\label{thm:tauQ-nowhere-Q}`: `exists_isTauQContinuous_not_isQContinuousAt`.
-  - `\label{thm:5.10}`: `exists_isTauHContinuous_not_isQContinuousAt`.
-  - `\label{thm:5.7}` & `\label{lem:5.8}`: `hamelMaxCoord`,
+  - Theorem 9.2 & Lemma 9.4: `exists_continuous_rat_ext_not_continuousOn_Ioo`.
+  - Theorem 9.6: `exists_isTauQContinuous_not_isQContinuousAt`.
+  - Theorem 9.7: `exists_isTauHContinuous_not_isQContinuousAt`.
+  - Theorem 9.8 & Lemma 9.9: `hamelMaxCoord`,
     `hamelMaxCoord_isBilaterallyQContinuous`, `not_continuousAt_tauH_zero_hamelMaxCoord`,
     `exists_isBilaterallyQContinuous_not_continuousAt_tauH_zero`.
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_16942
 
@@ -472,7 +472,7 @@ end RatExtensionConstruction
 section NowhereQContinuous
 
 /-- **Strong separation between $\tau_{\mathbb{Q}}$-continuity and $\mathbb{Q}$-continuity**
-(`\label{thm:tauQ-nowhere-Q}`): there exists a $\tau_{\mathbb{Q}}$-continuous function
+(Theorem 9.6): there exists a $\tau_{\mathbb{Q}}$-continuous function
 `f : ℝ → ℝ` that is $\mathbb{Q}$-continuous at no point of `ℝ` (indeed not right-$\mathbb{Q}$-
 continuous at any point). -/
 theorem exists_isTauQContinuous_not_isQContinuousAt :
@@ -754,7 +754,7 @@ theorem exists_isTauQContinuous_not_isQContinuousAt :
   exact (hg_spec γ).2 F hF_ext (u₀ : ℝ) (v₀ : ℝ) (Rat.cast_lt.mpr huv_lt) hF_cont
 
 /-- **Strong separation between $\tau_{\mathcal{H}}$-continuity and $\mathbb{Q}$-continuity**
-(`\label{thm:5.10}`): there exists a $\tau_{\mathcal{H}}$-continuous function `f : ℝ → ℝ` that is
+(Theorem 9.7): there exists a $\tau_{\mathcal{H}}$-continuous function `f : ℝ → ℝ` that is
 $\mathbb{Q}$-continuous at no point of `ℝ`. -/
 theorem exists_isTauHContinuous_not_isQContinuousAt :
     ∃ f : ℝ → ℝ, IsTauHContinuous f ∧ ∀ x : ℝ, ¬ IsQContinuousAt f x := by
@@ -1067,7 +1067,7 @@ theorem hamelMaxCoord_basis_mul {ι : Type*} (B : Module.Basis ι ℚ ℝ)
   refine Finset.sup'_congr hs rfl fun b hb ↦ ?_
   rw [hcoord b, ite_eq_left hb]
 
-/-- `hamelMaxCoord B` is bilaterally $\mathbb{Q}$-continuous (`\label{lem:5.8}`). -/
+/-- `hamelMaxCoord B` is bilaterally $\mathbb{Q}$-continuous (Lemma 9.9). -/
 theorem hamelMaxCoord_isBilaterallyQContinuous {ι : Type*} (B : Module.Basis ι ℚ ℝ) :
     IsBilaterallyQContinuous (hamelMaxCoord B) := by
   classical
@@ -1107,7 +1107,7 @@ theorem hamelMaxCoord_isBilaterallyQContinuous {ι : Type*} (B : Module.Basis ι
   rfl
 
 /-- `hamelMaxCoord B` is not continuous at `0` with respect to $\tau_{\mathcal{H}}$
-(`\label{thm:5.7}`). -/
+(Theorem 9.8). -/
 theorem not_continuousAt_tauH_zero_hamelMaxCoord {ι : Type*} (B : Module.Basis ι ℚ ℝ) :
     ¬ @ContinuousAt ℝ ℝ tauH inferInstance (hamelMaxCoord B) 0 := by
   classical
@@ -1283,7 +1283,7 @@ theorem not_continuousAt_tauH_zero_hamelMaxCoord {ι : Type*} (B : Module.Basis 
   linarith
 
 /-- There exists a bilaterally $\mathbb{Q}$-continuous function `f : ℝ → ℝ` that is not
-$\tau_{\mathcal{H}}$-continuous at `0` (`\label{thm:5.7}`). -/
+$\tau_{\mathcal{H}}$-continuous at `0` (Theorem 9.8). -/
 theorem exists_isBilaterallyQContinuous_not_continuousAt_tauH_zero :
     ∃ f : ℝ → ℝ, IsBilaterallyQContinuous f ∧
       ¬ @ContinuousAt ℝ ℝ tauH inferInstance f 0 ∧ ¬ IsTauHContinuous f := by

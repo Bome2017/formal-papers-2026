@@ -34,8 +34,8 @@ Erdős–Ko–Rado shifting, and vertex coalescence for finite `k`-uniform hyper
 
 ## Source correspondence
 
-- `arXiv:2605.14882v1`, Section 1.1 (`\label{definitionmp}`), Definition 1.3, Section 2.1
-  & Lemma 2.1 (`\label{basiclemma}`), and Section 2.3 (lines 176–205, 697–716, 861–899, 1001–1005).
+- `arXiv:2605.14882v1`, Section 1.1 (Eq. (1)), Definition 1.3, Section 2.1
+  & Lemma 2.1, and Section 2.3 (lines 176–205, 697–716, 861–899, 1001–1005).
 -/
 
 public section
@@ -50,6 +50,7 @@ section KGraphsAndOperations
 variable {V V₁ V₂ : Type*}
 
 /-- A finite `k`-uniform hypergraph (`k`-graph): `V(H)` is finite and `H` is `k`-uniform. -/
+@[nolint defsWithUnderscore]
 def IsKGraph (k : ℕ) (H : Hypergraph V) : Prop := V(H).Finite ∧ H.IsUniform k
 lemma isKGraph_def (k : ℕ) (H : Hypergraph V) : IsKGraph k H ↔ V(H).Finite ∧ H.IsUniform k := by rfl
 @[simp, grind =] theorem isKGraph_iff {k : ℕ} {H : Hypergraph V} :
@@ -77,6 +78,7 @@ theorem Iso.isKGraph_iff {k : ℕ} {G : Hypergraph V₁} {H : Hypergraph V₂} (
   exact and_congr hfin φ.isUniform_iff
 
 /-- `G` is a *spanning subhypergraph* of `H` if `V(G) = V(H)` and `E(G) ⊆ E(H)`. -/
+@[nolint defsWithUnderscore]
 def IsSpanningSubhypergraph (G H : Hypergraph V) : Prop := V(G) = V(H) ∧ E(G) ⊆ E(H)
 lemma isSpanningSubhypergraph_def (G H : Hypergraph V) :
     IsSpanningSubhypergraph G H ↔ V(G) = V(H) ∧ E(G) ⊆ E(H) := by rfl
@@ -91,6 +93,7 @@ theorem IsSpanningSubhypergraph.trans {G H K : Hypergraph V}
     IsSpanningSubhypergraph G K := ⟨h₁.1.trans h₂.1, h₁.2.trans h₂.2⟩
 
 /-- `G` is a *proper subhypergraph* of `H` if `G` is a subhypergraph of `H` and `G ≠ H`. -/
+@[nolint defsWithUnderscore]
 def IsProperSubhypergraph (G H : Hypergraph V) : Prop := G.IsSubhypergraph H ∧ G ≠ H
 lemma isProperSubhypergraph_def (G H : Hypergraph V) :
     IsProperSubhypergraph G H ↔ G.IsSubhypergraph H ∧ G ≠ H := by rfl
@@ -100,6 +103,7 @@ theorem IsProperSubhypergraph.isSubhypergraph {G H : Hypergraph V}
     (h : IsProperSubhypergraph G H) : G.IsSubhypergraph H := h.1
 
 /-- `G` is a *proper spanning subhypergraph* of `H` if `G` is spanning and `G ≠ H`. -/
+@[nolint defsWithUnderscore]
 def IsProperSpanningSubhypergraph (G H : Hypergraph V) : Prop :=
   IsSpanningSubhypergraph G H ∧ G ≠ H
 lemma isProperSpanningSubhypergraph_def (G H : Hypergraph V) :
@@ -119,6 +123,7 @@ theorem isProperSpanningSubhypergraph_deleteEdge {H : Hypergraph V} {e : Set V} 
   isProperSpanningSubhypergraph_iff_ssubset.mpr ⟨rfl, Set.sdiff_subset, fun hsub ↦ (hsub he).2 rfl⟩
 
 /-- Deletion of all vertices of `e` and their incident hyperedges (`H - e`). -/
+@[nolint defsWithUnderscore]
 def deleteEdgeVerts (H : Hypergraph V) (e : Set V) : Hypergraph V := H.induce (V(H) \ e)
 lemma deleteEdgeVerts_def (H : Hypergraph V) (e : Set V) :
     deleteEdgeVerts H e = H.induce (V(H) \ e) := by rfl
@@ -149,6 +154,7 @@ theorem isProperSubhypergraph_deleteEdgeVerts {k : ℕ} {H : Hypergraph V} (hk :
   exact (deleteEdgeVerts_vertexSet H e ▸ hv').2 hv
 
 /-- Single-vertex deletion (`H - u`): the subhypergraph induced on `V(H) \ {u}`. -/
+@[nolint defsWithUnderscore]
 def deleteVert (H : Hypergraph V) (u : V) : Hypergraph V := H.induce (V(H) \ {u})
 lemma deleteVert_def (H : Hypergraph V) (u : V) : deleteVert H u = H.induce (V(H) \ {u}) := by rfl
 lemma deleteVert_eq_deleteEdgeVerts (H : Hypergraph V) (u : V) :
@@ -170,6 +176,7 @@ theorem order_deleteVert {H : Hypergraph V} (hV : V(H).Finite) {u : V} (hu : u �
   exact Set.ncard_sdiff_add_ncard_of_subset (Set.singleton_subset_iff.mpr hu) hV
 
 /-- Union of two hypergraphs on `V` (`vertexSet := V(G) ∪ V(H)`, `edgeSet := E(G) ∪ E(H)`). -/
+@[nolint defsWithUnderscore]
 def unionDisjoint (G H : Hypergraph V) : Hypergraph V where
   vertexSet := V(G) ∪ V(H)
   edgeSet := E(G) ∪ E(H)
@@ -206,6 +213,7 @@ theorem size_unionDisjoint {k : ℕ} {G H : Hypergraph V} (hk : 1 ≤ k) (hG : I
     hG.finite_edgeSet hH.finite_edgeSet
 
 /-- External disjoint union `G ⊕ H` on `V₁ ⊕ V₂`. -/
+@[nolint defsWithUnderscore]
 def disjointUnion (G : Hypergraph V₁) (H : Hypergraph V₂) : Hypergraph (V₁ ⊕ V₂) :=
   unionDisjoint (G.image Sum.inl) (H.image Sum.inr)
 lemma disjointUnion_def (G : Hypergraph V₁) (H : Hypergraph V₂) :
@@ -268,6 +276,7 @@ theorem size_disjointUnion {k : ℕ} {G : Hypergraph V₁} {H : Hypergraph V₂}
 
 /-- Canonical hypergraph isomorphism `(disjointUnion G H).Iso (unionDisjoint G H)` when
 `Disjoint V(G) V(H)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def disjointUnionIsoUnionDisjoint {G H : Hypergraph V}
     (hd : Disjoint V(G) V(H)) : (disjointUnion G H).Iso (unionDisjoint G H) := by
   let toFun : V(disjointUnion G H) → V(unionDisjoint G H) := fun x ↦
@@ -327,6 +336,7 @@ section MatchingPolynomial
 variable {V V₁ V₂ : Type*}
 
 /-- A *matching* in `H` is a family `M ⊆ E(H)` of pairwise vertex-disjoint hyperedges. -/
+@[nolint defsWithUnderscore]
 def IsMatching (H : Hypergraph V) (M : Set (Set V)) : Prop := M ⊆ E(H) ∧ M.PairwiseDisjoint id
 lemma isMatching_def (H : Hypergraph V) (M : Set (Set V)) :
     IsMatching H M ↔ M ⊆ E(H) ∧ M.PairwiseDisjoint id := by rfl
@@ -336,6 +346,7 @@ theorem isMatching_empty (H : Hypergraph V) : IsMatching H ∅ :=
   ⟨Set.empty_subset _, Set.pairwiseDisjoint_empty⟩
 
 /-- An *`r`-matching* in `H` is a finite matching `M` of cardinality `r`. -/
+@[nolint defsWithUnderscore]
 def IsRMatching (H : Hypergraph V) (r : ℕ) (M : Set (Set V)) : Prop :=
   IsMatching H M ∧ M.Finite ∧ M.ncard = r
 lemma isRMatching_def (H : Hypergraph V) (r : ℕ) (M : Set (Set V)) :
@@ -351,6 +362,7 @@ theorem finite_setOf_isRMatching {H : Hypergraph V} (hV : V(H).Finite) (r : ℕ)
   (H.finite_edgeSet_of_finite_vertexSet hV).powerset.subset fun _ hM ↦ hM.1.1
 
 /-- Number `p(H, r)` of `r`-matchings in `H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def matchingCount (H : Hypergraph V) (r : ℕ) : ℕ := {M | IsRMatching H r M}.ncard
 lemma matchingCount_def (H : Hypergraph V) (r : ℕ) :
     matchingCount H r = {M | IsRMatching H r M}.ncard := by rfl
@@ -449,6 +461,7 @@ theorem Iso.matchingCount_eq {G : Hypergraph V₁} {H : Hypergraph V₂} (φ : G
   exact Nat.card_congr eqv
 
 /-- The *matching polynomial* `μ(H, x) = ∑_{r ≥ 0} (-1)^r p(H, r) X^{|V(H)| - k r}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def matchingPoly (k : ℕ) (H : Hypergraph V) : Polynomial ℝ :=
   ∑ r ∈ Finset.range (H.order + 1),
     if k * r ≤ H.order then
@@ -924,6 +937,7 @@ private def rootNormSet (k : ℕ) (H : Hypergraph V) : Set ℝ :=
 
 /-- The *largest matching root* `λ(H)`: maximum modulus among complex zeros of `matchingPoly k H`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def largestMatchingRoot (k : ℕ) (H : Hypergraph V) : ℝ :=
   sSup {t : ℝ | ∃ z : ℂ, Polynomial.aeval z (matchingPoly k H) = 0 ∧ ‖z‖ = t}
 lemma largestMatchingRoot_def (k : ℕ) (H : Hypergraph V) :
@@ -1038,6 +1052,7 @@ section ShiftingAndCoalescence
 variable {V : Type*}
 
 /-- Erdős–Ko–Rado `(u, v)`-shift of an edge `e` in `H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftEdge (H : Hypergraph V) (u v : V) (e : Set V) : Set V := by
   classical exact if u ∈ V(H) ∧ v ∈ e ∧ u ∉ e ∧ (e \ {v}) ∪ {u} ∉ E(H) then (e \ {v}) ∪ {u} else e
 lemma shiftEdge_def (H : Hypergraph V) (u v : V) (e : Set V) : shiftEdge H u v e = by
@@ -1059,6 +1074,7 @@ private lemma shiftEdge_subset_vertexSet {H : Hypergraph V} {u v : V} {e : Set V
   · exact H.subset_vertexSet_of_mem_edgeSet he
 
 /-- The `(u, v)`-shifted hypergraph `𝕊_{uv}(H)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftHypergraph (H : Hypergraph V) (u v : V) : Hypergraph V where
   vertexSet := V(H)
   edgeSet := shiftEdge H u v '' E(H)
@@ -1146,6 +1162,7 @@ theorem isSpanningSubhypergraph_deleteEdgeVerts_shiftHypergraph {H : Hypergraph 
   rw [hse] at hdisj ⊢; exact mem_deleteEdgeVerts_edgeSet_iff.mpr ⟨hfE, hdisj⟩
 
 /-- Vertex identification map sending `w` to `u` and fixing all other vertices. -/
+@[nolint defsWithUnderscore]
 noncomputable def coalesceMap (u w x : V) : V := by classical exact if x = w then u else x
 lemma coalesceMap_def (u w x : V) :
     coalesceMap u w x = by classical exact if x = w then u else x := by rfl
@@ -1175,6 +1192,7 @@ private lemma isConnected_image {α β : Type*} {H : Hypergraph α} (hH : H.IsCo
       Set.mem_image_of_mem f hb⟩
 
 /-- Single-vertex hypergraph coalescence `G(u) * H(w)`: identifies `w ∈ V(H)` with `u ∈ V(G)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coalesce (G : Hypergraph V) (u : V) (H : Hypergraph V) (w : V) : Hypergraph V :=
   unionDisjoint G (H.image (coalesceMap u w))
 lemma coalesce_def (G : Hypergraph V) (u : V) (H : Hypergraph V) (w : V) :
@@ -1238,6 +1256,7 @@ theorem coalesce_size {k : ℕ} {G H : Hypergraph V} (hk : 2 ≤ k) (hG : IsKGra
   change G.size + (H.image (coalesceMap u w)).size = G.size + H.size; rw [← φ.size_eq]
 
 /-- Multi-vertex coalescence `T(u₁, …, uₛ) * (F₁(v₁), …, Fₛ(vₛ))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coalesceMulti {s : ℕ} (T : Hypergraph V) (u : Fin s → V)
     (F : Fin s → Hypergraph V) (v : Fin s → V) : Hypergraph V where
   vertexSet := V(T) ∪ ⋃ i : Fin s, coalesceMap (u i) (v i) '' V(F i)

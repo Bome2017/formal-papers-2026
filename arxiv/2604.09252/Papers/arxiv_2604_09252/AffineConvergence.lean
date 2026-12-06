@@ -29,67 +29,25 @@ Formalizes Section 4.2 of Veronica Centorrino, Rawan Hoteit, Efe C. Balta, and J
 constrained optimality, quadratic Lyapunov decay, and input-to-state stability (ISS) for
 affine-constrained PID saddle-point flows (PID-SPF).
 
-In `arXiv:2604.09252v2`, Theorem 4.2 uses $b_{\min} = \rho$ and $m_{\min} = 1$; here
-`Papers.arxiv_2604_09252.affinePIDAlphaSharp` and `Papers.arxiv_2604_09252.affinePIDRateSharp`
-tighten the `v2` contraction rate via $m_{\min} = 1 + k_d a_{\min}$ using the subspace-refined LMI
-from `SaddleMatrix.lean`. For completeness, `Papers.arxiv_2604_09252.affinePIDAlphaPaper`,
-`affinePIDRatePaper`, `affine_pid_contractivity_paper`,
-and `Papers.arxiv_2604_09252.affineRatePaper_counterexample` are retained for the earlier `v1` rate
-with $b_{\min} = \rho + k_p a_{\min}$.
-
-## Main declarations
-
-- `Papers.arxiv_2604_09252.affineEqConstrainedProblem`,
-  `Papers.arxiv_2604_09252.jacobian_affineEqConstrainedProblem_h`,
-  `Papers.arxiv_2604_09252.pidMetric_affineEqConstrainedProblem_h`,
-  `Papers.arxiv_2604_09252.affinePIDSaddleVectorField`,
-  `Papers.arxiv_2604_09252.riemannianSaddleVectorField_affineEqConstrainedProblem`,
-  `Papers.arxiv_2604_09252.isPIDSPFTrajectory_affineEqConstrainedProblem_iff`.
-- `Papers.arxiv_2604_09252.affinePIDAlphaSharp`, `Papers.arxiv_2604_09252.affinePIDRateSharp`,
-  `Papers.arxiv_2604_09252.affinePIDAlphaPaper`, `Papers.arxiv_2604_09252.affinePIDRatePaper`,
-  `Papers.arxiv_2604_09252.affinePIDLyapunovMatrix`,
-  `Papers.arxiv_2604_09252.primalDualToWeighted`,
-  `Papers.arxiv_2604_09252.affinePIDSaddleWeightedField`,
-  `Papers.arxiv_2604_09252.affinePIDLyapunovFunction`,
-  `Papers.arxiv_2604_09252.affinePIDLyapunovFunction_eq_norm_sq`,
-  `Papers.arxiv_2604_09252.affinePIDLyapunovFunction_eq_quadratic`.
-- `Papers.arxiv_2604_09252.hessianMatrix`, `Papers.arxiv_2604_09252.isSymm_hessianMatrix`,
-  `Papers.arxiv_2604_09252.hessianMatrix_bounds`,
-  `Papers.arxiv_2604_09252.exists_lipschitzWith_affinePIDSaddleWeightedField`,
-  `Papers.arxiv_2604_09252.differentiableAt_affinePIDSaddleWeightedField_iff`,
-  `Papers.arxiv_2604_09252.fderiv_affinePIDSaddleWeightedField`.
-- `Papers.arxiv_2604_09252.posDef_affinePIDLyapunovMatrix_sharp`,
-  `Papers.arxiv_2604_09252.affine_pid_contractivity`,
-  `Papers.arxiv_2604_09252.isStronglyContractingAutonomousOn_affinePIDSaddleWeightedField`,
-  `Papers.arxiv_2604_09252.posDef_affinePIDLyapunovMatrix_paper`,
-  `Papers.arxiv_2604_09252.affine_pid_contractivity_paper`,
-  `Papers.arxiv_2604_09252.counterexampleObjective`,
-  `Papers.arxiv_2604_09252.counterexampleMatrix`,
-  `Papers.arxiv_2604_09252.affineRatePaper_counterexample`.
-- `Papers.arxiv_2604_09252.affinePIDSaddleVectorField_eq_zero_iff`,
-  `Papers.arxiv_2604_09252.existsUnique_affine_equilibrium_and_constrained_min`,
-  `Papers.arxiv_2604_09252.affinePIDLyapunovFunction_le_exp_mul`,
-  `Papers.arxiv_2604_09252.norm_primalDualToWeighted_sub_equilibrium_le_of_disturbance`.
+`affinePIDAlpha`, `affinePIDRate`, `posDef_affinePIDLyapunovMatrix`, and
+`affine_pid_contractivity` formalize Theorem 4.2 verbatim with $b_{\min} = \rho$ and
+$m_{\min} = 1$ (see `AffineConvergenceSharp` for `affine_pid_contractivity_sharp`). The earlier
+rate with $b_{\min} = \rho + k_p a_{\min}$ is retained in `affine_pid_contractivity_paper` and
+`affineRatePaper_counterexample`.
 
 ## Source correspondence
 
-- `\label{sec:convergence}`, `\label{eq:riemannian_saddle_affine}`:
-  `Papers.arxiv_2604_09252.affineEqConstrainedProblem`,
-  `Papers.arxiv_2604_09252.affinePIDSaddleVectorField`,
-  `Papers.arxiv_2604_09252.riemannianSaddleVectorField_affineEqConstrainedProblem`,
-  `Papers.arxiv_2604_09252.isPIDSPFTrajectory_affineEqConstrainedProblem_iff`.
-- `\label{ass:1_f}`, `\label{ass:2_A}`,
-  `\label{thm:riemannian_saddle_affine-contractivity}`, `\label{thm:def:P}`,
-  `\label{thm:def:alpha}`, `\label{thm:def:c}`, and quadratic Lyapunov energy:
-  `Papers.arxiv_2604_09252.hessianMatrix_bounds`,
-  `Papers.arxiv_2604_09252.affinePIDAlphaSharp`,
-  `Papers.arxiv_2604_09252.affinePIDRateSharp`,
-  `Papers.arxiv_2604_09252.affinePIDLyapunovMatrix`,
-  `Papers.arxiv_2604_09252.affinePIDLyapunovFunction`,
-  `Papers.arxiv_2604_09252.affine_pid_contractivity`,
-  `Papers.arxiv_2604_09252.existsUnique_affine_equilibrium_and_constrained_min`,
-  `Papers.arxiv_2604_09252.affinePIDLyapunovFunction_le_exp_mul`,
-  `Papers.arxiv_2604_09252.norm_primalDualToWeighted_sub_equilibrium_le_of_disturbance`.
+- Section 4.2, Eq. (11):
+  `affineEqConstrainedProblem`, `affinePIDSaddleVectorField`,
+  `riemannianSaddleVectorField_affineEqConstrainedProblem`,
+  `isPIDSPFTrajectory_affineEqConstrainedProblem_iff`.
+- Section 4.2, Assumptions (A1)–(A2), Theorem 4.2, Eqs. (12)–(14):
+  `hessianMatrix_bounds`, `affinePIDAlpha`, `affinePIDRate`, `affinePIDLyapunovMatrix`,
+  `posDef_affinePIDLyapunovMatrix`, `affine_pid_contractivity`,
+  `isStronglyContractingAutonomousOn_affinePIDSaddleWeightedField`,
+  `existsUnique_affine_equilibrium_and_constrained_min`, `affinePIDLyapunovFunction`,
+  `affinePIDLyapunovFunction_le_exp_mul`,
+  `norm_primalDualToWeighted_sub_equilibrium_le_of_disturbance`.
 -/
 
 public section
@@ -228,29 +186,50 @@ section LyapunovAndWeightedSpace
 
 variable {n m : ℕ}
 
-/-- Unconditional cross-coupling parameter $\alpha_{\mathrm{sharp}}$. -/
+/-- Theorem 4.2 cross-coupling parameter $\alpha$ (`mMin = 1`). -/
+def affinePIDAlpha (ρ L aMax kp ki : ℝ) : ℝ :=
+  saddleAlpha 1 ρ (L + kp * aMax) aMax ki⁻¹
+
+lemma affinePIDAlpha_def (ρ L aMax kp ki : ℝ) :
+    affinePIDAlpha ρ L aMax kp ki = saddleAlpha 1 ρ (L + kp * aMax) aMax ki⁻¹ := by rfl
+
+@[simp, grind =] lemma affinePIDAlpha_apply (ρ L aMax kp ki : ℝ) :
+    affinePIDAlpha ρ L aMax kp ki =
+      (1 / 2) * min (1 / (L + kp * aMax)) (ki⁻¹ * (ρ / aMax)) := by
+  rw [affinePIDAlpha_def, saddleAlpha_apply]
+
+/-- Theorem 4.2 contraction rate $c$ (`mMin = 1`). -/
+def affinePIDRate (ρ L aMin aMax kp ki kd : ℝ) : ℝ :=
+  saddleRate 1 (1 + kd * aMax) ρ (L + kp * aMax) aMin aMax ki⁻¹
+
+lemma affinePIDRate_def (ρ L aMin aMax kp ki kd : ℝ) :
+    affinePIDRate ρ L aMin aMax kp ki kd =
+      saddleRate 1 (1 + kd * aMax) ρ (L + kp * aMax) aMin aMax ki⁻¹ := by rfl
+
+@[simp, grind =] lemma affinePIDRate_apply (ρ L aMin aMax kp ki kd : ℝ) :
+    affinePIDRate ρ L aMin aMax kp ki kd =
+      (1 / 2) * affinePIDAlpha ρ L aMax kp ki * ki * (aMin / (1 + kd * aMax)) := by
+  rw [affinePIDRate_def, saddleRate_apply, inv_inv, ← affinePIDAlpha_def]
+
+/-- Unconditional cross-coupling parameter $\alpha_{\mathrm{sharp}}$ (`mMin = 1 + kd * aMin`). -/
 def affinePIDAlphaSharp (ρ L aMin aMax kp ki kd : ℝ) : ℝ :=
   saddleAlpha (1 + kd * aMin) ρ (L + kp * aMax) aMax ki⁻¹
 
-/-- Definitional expansion of `Papers.arxiv_2604_09252.affinePIDAlphaSharp`. -/
 lemma affinePIDAlphaSharp_def (ρ L aMin aMax kp ki kd : ℝ) : affinePIDAlphaSharp ρ L aMin aMax kp
     ki kd = saddleAlpha (1 + kd * aMin) ρ (L + kp * aMax) aMax ki⁻¹ := by rfl
 
-/-- Explicit minimum formula for `Papers.arxiv_2604_09252.affinePIDAlphaSharp`. -/
 @[simp, grind =] lemma affinePIDAlphaSharp_apply (ρ L aMin aMax kp ki kd : ℝ) :
     affinePIDAlphaSharp ρ L aMin aMax kp ki kd =
       (1 / 2) * min ((1 + kd * aMin) / (L + kp * aMax)) (ki⁻¹ * (ρ / aMax)) := by
   rw [affinePIDAlphaSharp_def, saddleAlpha_apply]
 
-/-- Unconditional contraction rate $c_{\mathrm{sharp}}$. -/
+/-- Unconditional contraction rate $c_{\mathrm{sharp}}$ (`mMin = 1 + kd * aMin`). -/
 def affinePIDRateSharp (ρ L aMin aMax kp ki kd : ℝ) : ℝ :=
   saddleRate (1 + kd * aMin) (1 + kd * aMax) ρ (L + kp * aMax) aMin aMax ki⁻¹
 
-/-- Definitional expansion of `Papers.arxiv_2604_09252.affinePIDRateSharp`. -/
 lemma affinePIDRateSharp_def (ρ L aMin aMax kp ki kd : ℝ) : affinePIDRateSharp ρ L aMin aMax kp ki
     kd = saddleRate (1 + kd * aMin) (1 + kd * aMax) ρ (L + kp * aMax) aMin aMax ki⁻¹ := by rfl
 
-/-- Explicit formula for `affinePIDRateSharp` simplifying `(ki⁻¹)⁻¹ = ki`. -/
 @[simp, grind =] lemma affinePIDRateSharp_apply (ρ L aMin aMax kp ki kd : ℝ) :
     affinePIDRateSharp ρ L aMin aMax kp ki kd =
       (1 / 2) * affinePIDAlphaSharp ρ L aMin aMax kp ki kd * ki * (aMin / (1 + kd * aMax)) := by
@@ -260,11 +239,9 @@ lemma affinePIDRateSharp_def (ρ L aMin aMax kp ki kd : ℝ) : affinePIDRateShar
 def affinePIDAlphaPaper (ρ L aMin aMax kp ki kd : ℝ) : ℝ :=
   saddleAlpha (1 + kd * aMin) (ρ + kp * aMin) (L + kp * aMax) aMax ki⁻¹
 
-/-- Definitional expansion of `Papers.arxiv_2604_09252.affinePIDAlphaPaper`. -/
 lemma affinePIDAlphaPaper_def (ρ L aMin aMax kp ki kd : ℝ) : affinePIDAlphaPaper ρ L aMin aMax kp
     ki kd = saddleAlpha (1 + kd * aMin) (ρ + kp * aMin) (L + kp * aMax) aMax ki⁻¹ := by rfl
 
-/-- Explicit minimum formula for `Papers.arxiv_2604_09252.affinePIDAlphaPaper`. -/
 @[simp, grind =] lemma affinePIDAlphaPaper_apply (ρ L aMin aMax kp ki kd : ℝ) :
     affinePIDAlphaPaper ρ L aMin aMax kp ki kd =
       (1 / 2) * min ((1 + kd * aMin) / (L + kp * aMax)) (ki⁻¹ * ((ρ + kp * aMin) / aMax)) := by
@@ -274,13 +251,11 @@ lemma affinePIDAlphaPaper_def (ρ L aMin aMax kp ki kd : ℝ) : affinePIDAlphaPa
 def affinePIDRatePaper (ρ L aMin aMax kp ki kd : ℝ) : ℝ :=
   saddleRate (1 + kd * aMin) (1 + kd * aMax) (ρ + kp * aMin) (L + kp * aMax) aMin aMax ki⁻¹
 
-/-- Definitional expansion of `Papers.arxiv_2604_09252.affinePIDRatePaper`. -/
 lemma affinePIDRatePaper_def (ρ L aMin aMax kp ki kd : ℝ) :
     affinePIDRatePaper ρ L aMin aMax kp ki kd =
       saddleRate (1 + kd * aMin) (1 + kd * aMax) (ρ + kp * aMin) (L + kp * aMax) aMin aMax ki⁻¹ :=
   by rfl
 
-/-- Explicit formula for `affinePIDRatePaper` simplifying `(ki⁻¹)⁻¹ = ki`. -/
 @[simp, grind =] lemma affinePIDRatePaper_apply (ρ L aMin aMax kp ki kd : ℝ) :
     affinePIDRatePaper ρ L aMin aMax kp ki kd =
       (1 / 2) * affinePIDAlphaPaper ρ L aMin aMax kp ki kd * ki * (aMin / (1 + kd * aMax)) := by
@@ -290,26 +265,22 @@ lemma affinePIDRatePaper_def (ρ L aMin aMax kp ki kd : ℝ) :
 def affinePIDLyapunovMatrix (A : Matrix (Fin m) (Fin n) ℝ) (α ki kd : ℝ) :
     Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin m) ℝ := saddleLyapunovMatrix (1 + kd • (Aᵀ * A)) A α ki⁻¹
 
-/-- Definitional expansion of `Papers.arxiv_2604_09252.affinePIDLyapunovMatrix`. -/
 lemma affinePIDLyapunovMatrix_def (A : Matrix (Fin m) (Fin n) ℝ) (α ki kd : ℝ) :
-    affinePIDLyapunovMatrix A α ki kd = saddleLyapunovMatrix (1 + kd • (Aᵀ * A)) A α ki⁻¹ := by rfl
+    affinePIDLyapunovMatrix A α ki kd = saddleLyapunovMatrix (1 + kd • (Aᵀ * A)) A α ki⁻¹ :=
+  by rfl
 
-/-- Upper-left block of `Papers.arxiv_2604_09252.affinePIDLyapunovMatrix`. -/
 @[simp, grind =] lemma affinePIDLyapunovMatrix_toBlocks₁₁ (A : Matrix (Fin m) (Fin n) ℝ)
     (α ki kd : ℝ) : (affinePIDLyapunovMatrix A α ki kd).toBlocks₁₁ = 1 + kd • (Aᵀ * A) := by
   rw [affinePIDLyapunovMatrix_def, saddleLyapunovMatrix_toBlocks₁₁]
 
-/-- Upper-right block of `Papers.arxiv_2604_09252.affinePIDLyapunovMatrix`. -/
 @[simp, grind =] lemma affinePIDLyapunovMatrix_toBlocks₁₂ (A : Matrix (Fin m) (Fin n) ℝ)
     (α ki kd : ℝ) : (affinePIDLyapunovMatrix A α ki kd).toBlocks₁₂ = α • Aᵀ := by
   rw [affinePIDLyapunovMatrix_def, saddleLyapunovMatrix_toBlocks₁₂]
 
-/-- Lower-left block of `Papers.arxiv_2604_09252.affinePIDLyapunovMatrix`. -/
 @[simp, grind =] lemma affinePIDLyapunovMatrix_toBlocks₂₁ (A : Matrix (Fin m) (Fin n) ℝ)
     (α ki kd : ℝ) : (affinePIDLyapunovMatrix A α ki kd).toBlocks₂₁ = α • A := by
   rw [affinePIDLyapunovMatrix_def, saddleLyapunovMatrix_toBlocks₂₁]
 
-/-- Lower-right block of `Papers.arxiv_2604_09252.affinePIDLyapunovMatrix`. -/
 @[simp, grind =] lemma affinePIDLyapunovMatrix_toBlocks₂₂ (A : Matrix (Fin m) (Fin n) ℝ)
     (α ki kd : ℝ) : (affinePIDLyapunovMatrix A α ki kd).toBlocks₂₂ = ki⁻¹ • 1 := by
   rw [affinePIDLyapunovMatrix_def, saddleLyapunovMatrix_toBlocks₂₂]
@@ -853,19 +824,15 @@ private lemma pushforward_traj_contraction {E F : Type*} [NormedAddCommGroup E] 
     (e.continuous.comp_continuousOn hz₁_c) (e.continuous.comp_continuousOn hz₂_c) hd₁ hd₂ ht
   simpa only [Function.comp_apply, sub_zero, ← map_sub] using htr
 
-private lemma affine_contraction_of_shift [NeZero n] [NeZero m]
+private lemma affine_contraction_of_weightedLogNorm
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {A : Matrix (Fin m) (Fin n) ℝ}
-    (b : EuclideanSpace ℝ (Fin m)) {ρ L bMin aMin aMax kp ki kd : ℝ} (hbMin : 0 < bMin)
-    (hL : 0 < L) (hf_sc : StrongConvexOn Set.univ ρ f) (hf_diff : Differentiable ℝ f)
-    (hf_lip : ∀ u v, ‖gradient f u - gradient f v‖ ≤ L * ‖u - v‖) (haMin : 0 < aMin)
-    (haMax : 0 < aMax) (hA_low : aMin • (1 : Matrix (Fin m) (Fin m) ℝ) ≤ A * Aᵀ)
-    (hA_up : A * Aᵀ ≤ aMax • (1 : Matrix (Fin m) (Fin m) ℝ)) (hkp : 0 ≤ kp) (hki : 0 < ki)
-    (hkd : 0 ≤ kd) (hshift : (bMin - ρ) • (1 : Matrix (Fin n) (Fin n) ℝ) ≤ kp • (Aᵀ * A))
-    (hP : (affinePIDLyapunovMatrix A
-      (saddleAlpha (1 + kd * aMin) bMin (L + kp * aMax) aMax ki⁻¹) ki kd).PosDef) :
-    (let α := saddleAlpha (1 + kd * aMin) bMin (L + kp * aMax) aMax ki⁻¹
-     let c := saddleRate (1 + kd * aMin) (1 + kd * aMax) bMin (L + kp * aMax) aMin aMax ki⁻¹
-     let P := affinePIDLyapunovMatrix A α ki kd
+    (b : EuclideanSpace ℝ (Fin m)) {L kp ki kd α c : ℝ} (hL : 0 < L)
+    (hf_lip : ∀ u v, ‖gradient f u - gradient f v‖ ≤ L * ‖u - v‖) (hkd : 0 ≤ kd)
+    (hP : (affinePIDLyapunovMatrix A α ki kd).PosDef)
+    (hlog_mat : ∀ x, DifferentiableAt ℝ (gradient f) x →
+      hP.weightedLogNorm (scaledSaddleMatrix (1 + kd • (Aᵀ * A))
+        (hessianMatrix f x + kp • (Aᵀ * A)) A ki⁻¹) ≤ -c) :
+    (let P := affinePIDLyapunovMatrix A α ki kd
      let _ : Fact P.PosDef := ⟨hP⟩
      (∀ w, DifferentiableAt ℝ (affinePIDSaddleWeightedField P f A b kp ki kd) w →
         (fderiv ℝ (affinePIDSaddleWeightedField P f A b kp ki kd) w).logNorm ≤ -c) ∧
@@ -877,29 +844,42 @@ private lemma affine_contraction_of_shift [NeZero n] [NeZero m]
           (affinePIDSaddleVectorField f A b kp ki kd (z₂ t)) (Ici t) t) →
         ∀ t ≥ 0, ‖primalDualToWeighted P (z₁ t - z₂ t)‖ ≤
           Real.exp (-c * t) * ‖primalDualToWeighted P (z₁ 0 - z₂ 0)‖)) := by
-  intro α c P
+  intro P
   let _ : Fact P.PosDef := ⟨hP⟩
-  have hbMax_pos : 0 < L + kp * aMax := add_pos_of_pos_of_nonneg hL (mul_nonneg hkp haMax.le)
-  have hAtA_up := transpose_mul_self_le_of_mul_transpose_le haMax.le hA_up
   have hlog : ∀ w, DifferentiableAt ℝ (affinePIDSaddleWeightedField P f A b kp ki kd) w →
       (fderiv ℝ (affinePIDSaddleWeightedField P f A b kp ki kd) w).logNorm ≤ -c := fun w hw ↦ by
     have hg := (differentiableAt_affinePIDSaddleWeightedField_iff P A b kp ki hkd w).mp hw
-    obtain ⟨hH_low, hH_up⟩ := hessianMatrix_bounds hf_sc hf_diff hf_lip hg
-    have hB_low : bMin • (1 : Matrix (Fin n) (Fin n) ℝ) ≤
-        hessianMatrix f ((primalDualToWeighted P).symm w).1 + kp • (Aᵀ * A) := by
-      have hsum := add_le_add hH_low hshift; rwa [← add_smul, add_sub_cancel] at hsum
-    have hB_up : hessianMatrix f ((primalDualToWeighted P).symm w).1 + kp • (Aᵀ * A) ≤
-        (L + kp * aMax) • (1 : Matrix (Fin n) (Fin n) ℝ) := by
-      rw [add_smul]
-      exact add_le_add hH_up
-        (by simpa only [smul_smul] using smul_le_smul_of_nonneg_left hAtA_up hkp)
     rw [fderiv_affinePIDSaddleWeightedField P A b kp ki kd hg, ← hP.weightedLogNorm_eq_logNorm]
-    exact (weightedLogNorm_scaledSaddleMatrix_one_add_smul_le
-      hkd hbMin hbMax_pos haMin haMax (inv_pos.mpr hki) hB_low hB_up hA_low hA_up).1
-  obtain ⟨K, hK_lip⟩ := exists_lipschitzWith_affinePIDSaddleWeightedField P A b kp ki kd hL.le
-    hf_lip
+    exact hlog_mat _ hg
+  obtain ⟨K, hK_lip⟩ :=
+    exists_lipschitzWith_affinePIDSaddleWeightedField P A b kp ki kd hL.le hf_lip
   exact ⟨hlog, fun z₁ z₂ hz₁_c hz₂_c hz₁_d hz₂_d t ht ↦
     pushforward_traj_contraction (primalDualToWeighted P) hK_lip hlog hz₁_c hz₂_c hz₁_d hz₂_d ht⟩
+
+private lemma one_le_one_add_smul_transpose_mul {A : Matrix (Fin m) (Fin n) ℝ} {kd : ℝ}
+    (hkd : 0 ≤ kd) : (1 : ℝ) • (1 : Matrix (Fin n) (Fin n) ℝ) ≤ 1 + kd • (Aᵀ * A) := by
+  rw [one_smul, Matrix.le_iff, add_sub_cancel_left]
+  simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
+    (Matrix.posSemidef_conjTranspose_mul_self A).smul hkd
+
+/-- Positive definiteness of the literal Theorem 4.2 Lyapunov matrix
+`affinePIDLyapunovMatrix A (affinePIDAlpha ρ L aMax kp ki) ki kd`. -/
+theorem posDef_affinePIDLyapunovMatrix [NeZero n] [NeZero m]
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {A : Matrix (Fin m) (Fin n) ℝ}
+    {ρ L aMin aMax kp ki kd : ℝ} (hρ : 0 < ρ) (hf_sc : StrongConvexOn Set.univ ρ f)
+    (hf_diff : Differentiable ℝ f) (hf_lip : ∀ u v, ‖gradient f u - gradient f v‖ ≤ L * ‖u - v‖)
+    (haMin : 0 < aMin) (haMax : 0 < aMax)
+    (hA_low : aMin • (1 : Matrix (Fin m) (Fin m) ℝ) ≤ A * Aᵀ)
+    (hA_up : A * Aᵀ ≤ aMax • (1 : Matrix (Fin m) (Fin m) ℝ))
+    (hkp : 0 ≤ kp) (hki : 0 < ki) (hkd : 0 ≤ kd) :
+    (affinePIDLyapunovMatrix A (affinePIDAlpha ρ L aMax kp ki) ki kd).PosDef := by
+  have hρL := rho_le_L_of_strongConvexOn hf_sc hf_diff hf_lip
+  have hB_up : ρ • (1 : Matrix (Fin n) (Fin n) ℝ) ≤
+      (L + kp * aMax) • (1 : Matrix (Fin n) (Fin n) ℝ) := by
+    rw [Matrix.le_iff, ← sub_smul]; exact Matrix.PosSemidef.one.smul (by nlinarith)
+  rw [affinePIDLyapunovMatrix_def, affinePIDAlpha_def]
+  exact posDef_saddleLyapunovMatrix (B := ρ • (1 : Matrix (Fin n) (Fin n) ℝ)) zero_lt_one hρ
+    haMin haMax (inv_pos.mpr hki) (one_le_one_add_smul_transpose_mul hkd) le_rfl hB_up hA_low hA_up
 
 /-- Positive definiteness of `affinePIDLyapunovMatrix A α_sharp ki kd`. -/
 theorem posDef_affinePIDLyapunovMatrix_sharp [NeZero n] [NeZero m]
@@ -919,9 +899,10 @@ theorem posDef_affinePIDLyapunovMatrix_sharp [NeZero n] [NeZero m]
   exact posDef_saddleLyapunovMatrix_one_add_smul (B := ρ • (1 : Matrix (Fin n) (Fin n) ℝ))
     hkd hρ haMin haMax (inv_pos.mpr hki) le_rfl hB_up hA_low hA_up
 
-/-- **Unconditional global contraction of the affine-constrained PID saddle-point flow**: `P_sharp`
-is positive definite, `0 < c_sharp`, `(fderiv ℝ F w).logNorm ≤ -c_sharp` wherever `F` is
-differentiable, and all continuous forward trajectories contract exponentially at rate `c_sharp`. -/
+/-- **Theorem 4.2 (global contraction of the affine-constrained PID saddle-point flow)**: for any
+`0 ≤ kp`, `0 < ki`, `0 ≤ kd`, `P` (with `affinePIDAlpha`) is positive definite, `0 < c`
+(`affinePIDRate`), `(fderiv ℝ F w).logNorm ≤ -c` wherever `F` is differentiable, and all
+continuous forward trajectories contract exponentially at rate `c`. -/
 theorem affine_pid_contractivity [NeZero n] [NeZero m]
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {A : Matrix (Fin m) (Fin n) ℝ}
     (b : EuclideanSpace ℝ (Fin m)) {ρ L aMin aMax kp ki kd : ℝ} (hρ : 0 < ρ) (hL : 0 < L)
@@ -930,8 +911,8 @@ theorem affine_pid_contractivity [NeZero n] [NeZero m]
     (haMax : 0 < aMax) (hA_low : aMin • (1 : Matrix (Fin m) (Fin m) ℝ) ≤ A * Aᵀ)
     (hA_up : A * Aᵀ ≤ aMax • (1 : Matrix (Fin m) (Fin m) ℝ))
     (hkp : 0 ≤ kp) (hki : 0 < ki) (hkd : 0 ≤ kd) :
-    (let α := affinePIDAlphaSharp ρ L aMin aMax kp ki kd
-     let c := affinePIDRateSharp ρ L aMin aMax kp ki kd
+    (let α := affinePIDAlpha ρ L aMax kp ki
+     let c := affinePIDRate ρ L aMin aMax kp ki kd
      let P := affinePIDLyapunovMatrix A α ki kd
      ∃ hP : P.PosDef, 0 < c ∧
        (let _ : Fact P.PosDef := ⟨hP⟩
@@ -946,18 +927,30 @@ theorem affine_pid_contractivity [NeZero n] [NeZero m]
            ∀ t ≥ 0, ‖primalDualToWeighted P (z₁ t - z₂ t)‖ ≤
              Real.exp (-c * t) * ‖primalDualToWeighted P (z₁ 0 - z₂ 0)‖))) := by
   intro α c P
-  have hP := posDef_affinePIDLyapunovMatrix_sharp hρ hf_sc hf_diff hf_lip
-    haMin haMax hA_low hA_up hkp hki hkd
+  have hP := posDef_affinePIDLyapunovMatrix hρ hf_sc hf_diff hf_lip haMin haMax hA_low hA_up hkp
+    hki hkd
   have hbMax_pos : 0 < L + kp * aMax := add_pos_of_pos_of_nonneg hL (mul_nonneg hkp haMax.le)
+  have hmMax_pos : 0 < 1 + kd * aMax := by positivity
   have hc_pos : 0 < c := by
-    dsimp only [c]; rw [affinePIDRateSharp_def]
-    exact saddleRate_pos (by positivity) (by positivity) hρ hbMax_pos haMin haMax (inv_pos.mpr hki)
-  have hshift : (ρ - ρ) • (1 : Matrix (Fin n) (Fin n) ℝ) ≤ kp • (Aᵀ * A) := by
-    rw [sub_self, zero_smul, Matrix.le_iff, sub_zero]
-    simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
+    dsimp only [c]; rw [affinePIDRate_def]
+    exact saddleRate_pos zero_lt_one hmMax_pos hρ hbMax_pos haMin haMax (inv_pos.mpr hki)
+  have hAtA_up := transpose_mul_self_le_of_mul_transpose_le haMax.le hA_up
+  have hM_up : 1 + kd • (Aᵀ * A) ≤ (1 + kd * aMax) • (1 : Matrix (Fin n) (Fin n) ℝ) := by
+    rw [add_smul, one_smul]
+    exact add_le_add le_rfl
+      (by simpa only [smul_smul] using smul_le_smul_of_nonneg_left hAtA_up hkd)
+  refine ⟨hP, hc_pos, affine_contraction_of_weightedLogNorm b hL hf_lip hkd hP fun x hg ↦ ?_⟩
+  obtain ⟨hH_low, hH_up⟩ := hessianMatrix_bounds hf_sc hf_diff hf_lip hg
+  have hB_low : ρ • (1 : Matrix (Fin n) (Fin n) ℝ) ≤ hessianMatrix f x + kp • (Aᵀ * A) := by
+    refine hH_low.trans (Matrix.le_iff.mpr ?_)
+    simpa only [add_sub_cancel_left, Matrix.conjTranspose_eq_transpose_of_trivial] using
       (Matrix.posSemidef_conjTranspose_mul_self A).smul hkp
-  exact ⟨hP, hc_pos, affine_contraction_of_shift b hρ hL hf_sc hf_diff hf_lip haMin haMax
-    hA_low hA_up hkp hki hkd hshift hP⟩
+  have hB_up : hessianMatrix f x + kp • (Aᵀ * A) ≤
+      (L + kp * aMax) • (1 : Matrix (Fin n) (Fin n) ℝ) := by
+    rw [add_smul]
+    exact add_le_add hH_up (by simpa only [smul_smul] using smul_le_smul_of_nonneg_left hAtA_up hkp)
+  exact (weightedLogNorm_scaledSaddleMatrix_le zero_lt_one hmMax_pos hρ hbMax_pos haMin haMax
+    (inv_pos.mpr hki) (one_le_one_add_smul_transpose_mul hkd) hM_up hB_low hB_up hA_low hA_up).1
 
 /-- **Smooth ($C^2$) autonomous strong contraction corollary**: when `ContDiff ℝ 2 f`, the
 $P$-weighted affine PID saddle-point vector field satisfies
@@ -970,8 +963,8 @@ theorem isStronglyContractingAutonomousOn_affinePIDSaddleWeightedField [NeZero n
     (haMax : 0 < aMax) (hA_low : aMin • (1 : Matrix (Fin m) (Fin m) ℝ) ≤ A * Aᵀ)
     (hA_up : A * Aᵀ ≤ aMax • (1 : Matrix (Fin m) (Fin m) ℝ))
     (hkp : 0 ≤ kp) (hki : 0 < ki) (hkd : 0 ≤ kd) :
-    (let α := affinePIDAlphaSharp ρ L aMin aMax kp ki kd
-     let c := affinePIDRateSharp ρ L aMin aMax kp ki kd
+    (let α := affinePIDAlpha ρ L aMax kp ki
+     let c := affinePIDRate ρ L aMin aMax kp ki kd
      let P := affinePIDLyapunovMatrix A α ki kd
      ∃ hP : P.PosDef,
        let _ : Fact P.PosDef := ⟨hP⟩
@@ -1095,14 +1088,23 @@ theorem affine_pid_contractivity_paper [NeZero n] [NeZero m]
     exact saddleRate_pos (by positivity) (by positivity) hbMin_pos hbMax_pos haMin haMax
       (inv_pos.mpr hki)
   refine ⟨hP, hc_pos, fun hkpm ↦ ?_⟩
-  have hshift : (ρ + kp * aMin - ρ) • (1 : Matrix (Fin n) (Fin n) ℝ) ≤ kp • (Aᵀ * A) := by
-    rw [add_sub_cancel_left]
+  have hshift : (kp * aMin) • (1 : Matrix (Fin n) (Fin n) ℝ) ≤ kp • (Aᵀ * A) := by
     rcases hkpm with rfl | hm_eq
     · simp
     · simpa only [smul_smul] using
         smul_le_smul_of_nonneg_left (smul_one_le_transpose_mul_self_of_eq hm_eq haMin hA_low) hkp
-  exact affine_contraction_of_shift b hbMin_pos hL hf_sc hf_diff hf_lip haMin haMax
-    hA_low hA_up hkp hki hkd hshift hP
+  have hAtA_up := transpose_mul_self_le_of_mul_transpose_le haMax.le hA_up
+  refine affine_contraction_of_weightedLogNorm b hL hf_lip hkd hP fun x hg ↦ ?_
+  obtain ⟨hH_low, hH_up⟩ := hessianMatrix_bounds hf_sc hf_diff hf_lip hg
+  have hB_low : (ρ + kp * aMin) • (1 : Matrix (Fin n) (Fin n) ℝ) ≤
+      hessianMatrix f x + kp • (Aᵀ * A) := by
+    rw [add_smul]; exact add_le_add hH_low hshift
+  have hB_up : hessianMatrix f x + kp • (Aᵀ * A) ≤
+      (L + kp * aMax) • (1 : Matrix (Fin n) (Fin n) ℝ) := by
+    rw [add_smul]
+    exact add_le_add hH_up (by simpa only [smul_smul] using smul_le_smul_of_nonneg_left hAtA_up hkp)
+  exact (weightedLogNorm_scaledSaddleMatrix_one_add_smul_le
+    hkd hbMin_pos hbMax_pos haMin haMax (inv_pos.mpr hki) hB_low hB_up hA_low hA_up).1
 
 /-- Smooth strongly convex quadratic objective $f(x) = x_0^2 + \frac{1}{2} x_1^2$ on
 `EuclideanSpace ℝ (Fin 2)` for the $(n, m) = (2, 1)$ counterexample. -/
@@ -1359,7 +1361,7 @@ theorem existsUnique_affine_equilibrium_and_constrained_min [NeZero n] [NeZero m
         (∀ x ∈ (affineEqConstrainedProblem f A b).feasibleSet, f x ≤ f zStar.1 → x = zStar.1) := by
   obtain ⟨hP, hc_pos, hlog, -⟩ := affine_pid_contractivity b hρ hL hf_sc hf_diff hf_lip
     haMin haMax hA_low hA_up hkp hki hkd
-  set P := affinePIDLyapunovMatrix A (affinePIDAlphaSharp ρ L aMin aMax kp ki kd) ki kd
+  set P := affinePIDLyapunovMatrix A (affinePIDAlpha ρ L aMax kp ki) ki kd
   let _ : Fact P.PosDef := ⟨hP⟩
   obtain ⟨K, hK_lip⟩ := exists_lipschitzWith_affinePIDSaddleWeightedField P A b kp ki kd hL.le
     hf_lip
@@ -1404,7 +1406,7 @@ theorem existsUnique_affine_equilibrium_and_constrained_min [NeZero n] [NeZero m
 
 /-- **Exponential decay of the quadratic Lyapunov energy**: along any continuous forward trajectory
 `z` on `[0, ∞)` relative to equilibrium `zStar`,
-`V(z(t)) ≤ exp (-2 * c_sharp * t) * V(z(0))` for all `t ≥ 0`. -/
+`V(z(t)) ≤ exp (-2 * c * t) * V(z(0))` for all `t ≥ 0`. -/
 theorem affinePIDLyapunovFunction_le_exp_mul [NeZero n] [NeZero m]
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {A : Matrix (Fin m) (Fin n) ℝ}
     {b : EuclideanSpace ℝ (Fin m)} {ρ L aMin aMax kp ki kd : ℝ} (hρ : 0 < ρ) (hL : 0 < L)
@@ -1417,8 +1419,8 @@ theorem affinePIDLyapunovFunction_le_exp_mul [NeZero n] [NeZero m]
     {z : ℝ → EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)} (hz_cont : ContinuousOn z (Ici 0))
     (hz_deriv : ∀ t ≥ 0, HasDerivWithinAt z
       (affinePIDSaddleVectorField f A b kp ki kd (z t)) (Ici t) t) {t : ℝ} (ht : 0 ≤ t) :
-    (let α := affinePIDAlphaSharp ρ L aMin aMax kp ki kd
-     let c := affinePIDRateSharp ρ L aMin aMax kp ki kd
+    (let α := affinePIDAlpha ρ L aMax kp ki
+     let c := affinePIDRate ρ L aMin aMax kp ki kd
      affinePIDLyapunovFunction A α ki kd zStar (z t) ≤
        Real.exp (-2 * c * t) * affinePIDLyapunovFunction A α ki kd zStar (z 0)) := by
   intro α c
@@ -1467,8 +1469,8 @@ theorem norm_primalDualToWeighted_sub_equilibrium_le_of_disturbance [NeZero n] [
     (hA_up : A * Aᵀ ≤ aMax • (1 : Matrix (Fin m) (Fin m) ℝ)) (hkp : 0 ≤ kp) (hki : 0 < ki)
     (hkd : 0 ≤ kd) {zStar : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)}
     (hzStar : affinePIDSaddleVectorField f A b kp ki kd zStar = 0) :
-    let α := affinePIDAlphaSharp ρ L aMin aMax kp ki kd
-    let c := affinePIDRateSharp ρ L aMin aMax kp ki kd
+    let α := affinePIDAlpha ρ L aMax kp ki
+    let c := affinePIDRate ρ L aMin aMax kp ki kd
     let P := affinePIDLyapunovMatrix A α ki kd
     ∃ hP : P.PosDef,
       let _ : Fact P.PosDef := ⟨hP⟩

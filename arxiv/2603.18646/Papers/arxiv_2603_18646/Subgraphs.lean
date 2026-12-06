@@ -27,7 +27,7 @@ This module defines the cyclic-shift circuit carriers on `Necklace (ZMod k) n`, 
 correspondence in `deBruijnDigraph (ZMod k) (n - 1)`, the pseudoweight subgraphs `E_k(n - 1)`,
 `H_k(n - 1)`, `\mathcal{C}_k(n - 1)`, and `X_k(n - 1)`, the negasymmetric circuit strata
 `N_i(n, k)` and cardinality lower bound `s_k(n - 1)`, and the Alhakim–Akinwande generalized Lempel
-map `D_\beta` from `arXiv:2603.18646v1`.
+map `D_\beta` from `arXiv:2603.18646v2`.
 
 ## Main declarations
 
@@ -49,16 +49,16 @@ map `D_\beta` from `arXiv:2603.18646v1`.
 
 ## Source correspondence
 
-Corresponds to `Adding_tuples_260319_w_bbl.tex`
-(`arXiv:2603.18646v1`):
-- Lines 183–190, 233–245 — `lowerPseudoweightEdges`, `lowerDigraph`, `middlePseudoweightEdges`,
+Corresponds to `Adding_tuples_260814_w_bbl.tex`
+(`arXiv:2603.18646v2`):
+- Lines 184–190, 234–246 — `lowerPseudoweightEdges`, `lowerDigraph`, `middlePseudoweightEdges`,
   `middleDigraph`, `IsAntinegasymmetricSet`, `IsEulerianDigraph`.
-- Lines 289–296, 343–348, 621–632 — `circuitPeriod`, `circuitEdges`, `IsNegasymmetricCircuit`,
-  `circuitNegReverse`.
-- Lines 716–719 — `IsEnlargedEdgeSet`, `enlargedEdgeSet`, `enlargedDigraph`.
-- Lines 775–778 (Definition 4.1) — `negaCircuitSet`.
-- Lines 1179–1180 — `sBound`.
-- Lines 1348–1355 — `lempelMap`, `lempelD`.
+- Lines 252–261 (Definition 2.1), 307–317 (Lemma 2.2), 352–357 (Definition 2.2), 623–634 —
+  `circuitPeriod`, `circuitEdges`, `IsNegasymmetricCircuit`, `circuitNegReverse`.
+- Lines 717–727 (Theorem 3.1) — `IsEnlargedEdgeSet`, `enlargedEdgeSet`, `enlargedDigraph`.
+- Lines 774–777 (Definition 4.1) — `negaCircuitSet`.
+- Lines 1177–1185 (Theorem 4.9) — `sBound`.
+- Lines 1347–1354 (Definition 5.1) — `lempelMap`, `lempelD`.
 
 ## Formalization Notes
 
@@ -830,7 +830,8 @@ theorem oddPart_eq_of_pow_two_mul_odd {n t m : ℕ} (hm : Odd m) (hn : n = 2 ^ t
       rw [hdiv, ih]
     · omega
 
-/-- Lower-bound function `s_k(n - 1)` from `\label{theorem:X_bound}` (line 1179). -/
+/-- Lower-bound function `s_k(n - 1)` from Theorem 4.9
+(`Adding_tuples_260814_w_bbl.tex:1177–1185`). -/
 noncomputable def sBound (k n : ℕ) : ℤ :=
   ((k : ℤ) ^ n -
       (n : ℤ) * (((negaCircuitSet 0 n k).ncard : ℤ) + ((negaCircuitSet 2 n k).ncard : ℤ)) -

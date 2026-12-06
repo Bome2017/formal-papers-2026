@@ -29,7 +29,7 @@ import Mathlib.Tactic
 /-!
 # Lemma R: Single-Mode, Bernstein, and Finite-Mixture Remainder Bounds
 
-This module formalizes Appendix C (`\label{app:remainders}`, Lemma R) of Idil Gözel, *"Learning
+This module formalizes Appendix C (Lemma R) of Idil Gözel, *"Learning
 Suffers More Than the Policy Class Under Partial Observability: A Closed-Form Analysis"*
 (`arXiv:2608.07228v1`), under standard Lean axioms.
 
@@ -60,7 +60,7 @@ monotone autocovariances via `TauCeti.bernsteinMeasure`, and finite exponential 
 
 ## Source correspondence
 
-* `\label{app:remainders}`, Lemma R: `unitModeM`, `unitModeCross`, `unitModeX`, `lemmaRSlopeM`,
+* `Appendix C`, Lemma R: `unitModeM`, `unitModeCross`, `unitModeX`, `lemmaRSlopeM`,
   `lemmaRBoundM`, `lemmaRSlopeX`, `lemmaRBoundX`, `abs_unitModeM_sub_le`, `abs_unitModeX_sub_le`,
   `bernsteinMhat`, `bernsteinXhat`, `abs_bernsteinMhat_sub_le`, `abs_bernsteinXhat_sub_le`,
   `abs_bernsteinMhat_sub_le_of_completelyMonotone`,

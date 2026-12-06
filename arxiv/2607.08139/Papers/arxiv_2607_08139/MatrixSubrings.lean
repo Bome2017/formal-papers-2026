@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vivek Bhabani Lama, Suhas B N,
    "Invertibility of Anticommutator and Commutators of Higher Degree of n-potent Elements",
-   arXiv:2607.08139 (2026-07-09), https://arxiv.org/abs/2607.08139. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   arXiv:2607.08139v1 (2026-07-09), https://arxiv.org/abs/2607.08139. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -20,10 +20,10 @@ import Papers.arxiv_2607_08139.HigherCommutators
 /-!
 # Properties K_n and \overline{K_n} on Subrings of Matrix Rings
 
-This module formalizes Section 3 of Lama and Suhas B N (`arXiv:2607.08139`), studying Properties
-`K_n` and `\overline{K_n}` on constant-diagonal upper-triangular matrix subrings `D_m(S)`,
-upper-triangular matrix subrings `T_m(S)`, general unital subrings, and formal triangular matrix
-rings `FormalTriangular S₁ S₂ M`.
+This module formalizes Section 3 of Lama and Suhas B N (`arXiv:2607.08139v1`), studying
+Properties `K_n` and `\overline{K_n}` on constant-diagonal upper-triangular matrix subrings
+`D_m(S)`, upper-triangular matrix subrings `T_m(S)`, general unital subrings, and formal
+triangular matrix rings `FormalTriangular S₁ S₂ M`.
 
 ## Main declarations
 
@@ -64,28 +64,28 @@ rings `FormalTriangular S₁ S₂ M`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.08139`):
-  - `\label{REM: K_n and K_n bar}` (1)–(2):
+- `main.tex` (`arXiv:2607.08139v1`):
+  - Remark 3.3 (1)–(2) (`main.tex:597–603`):
     `Papers.arxiv_2607_08139.propertyK_two_iff_exists_idempotents_commutator`,
     `Papers.arxiv_2607_08139.propertyKBar_two_iff_exists_idempotents_anticommutator`,
     `Papers.arxiv_2607_08139.propertyKBar_two_of_propertyK_two`.
-  - `\label{THM: Property Kn for D_m(S)}` (1)–(2):
+  - Theorem 3.4 (1)–(2) (`main.tex:613–620`):
     `Papers.arxiv_2607_08139.constDiagUpperTriangularSubring_propertyK_iff`,
     `Papers.arxiv_2607_08139.constDiagUpperTriangularSubring_propertyKBar_iff` (proved for all
     `n : ℕ`).
-  - `\label{LEM: Kn and Kn bar on subrings}`:
+  - Lemma 3.5 (`main.tex:630–632`):
     `Papers.arxiv_2607_08139.propertyK_of_subring`,
     `Papers.arxiv_2607_08139.propertyKBar_of_subring` (proved for all `n : ℕ`).
-  - `\label{THM: Property Kn for T_m(S)}` (1)–(2):
+  - Theorem 3.6 (1)–(2) (`main.tex:641–648`):
     `Papers.arxiv_2607_08139.upperTriangularSubring_propertyK_iff`,
     `Papers.arxiv_2607_08139.upperTriangularSubring_propertyKBar_iff` (proved for all `n : ℕ`).
-  - `\label{COR: Property K2 for T_m(S)}` (1)–(2):
+  - Corollary 3.7 (1)–(2) (`main.tex:655–661`):
     `Papers.arxiv_2607_08139.upperTriangularSubring_propertyK_two_iff`,
     `Papers.arxiv_2607_08139.upperTriangularSubring_propertyKBar_two_iff`.
-  - `\label{THM: Property Kn for triangular matrix rings}` (1)–(2):
+  - Theorem 3.8 (1)–(2) (`main.tex:667–676`):
     `Papers.arxiv_2607_08139.formalTriangular_propertyK_iff`,
     `Papers.arxiv_2607_08139.formalTriangular_propertyKBar_iff` (proved for all `n : ℕ`).
-  - `\label{COR: Property K2 for triangular matrix rings}` (1)–(2):
+  - Corollary 3.9 (1)–(2) (`main.tex:701–710`):
     `Papers.arxiv_2607_08139.formalTriangular_propertyK_two_iff`,
     `Papers.arxiv_2607_08139.formalTriangular_propertyKBar_two_iff`.
 -/
@@ -155,7 +155,7 @@ def constDiagDiagRingHom (m : ℕ) (hm : 1 ≤ m) (S : Type*) [Ring S] :
   map_zero' := rfl
   map_add' _ _ := rfl
 
-/-- Unfolding lemma for `Ring.HigherCommutator.constDiagDiagRingHom`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.constDiagDiagRingHom`. -/
 theorem constDiagDiagRingHom_def (m : ℕ) (hm : 1 ≤ m) (S : Type*) [Ring S] :
     ⇑(constDiagDiagRingHom m hm S) = fun M ↦ M.1 ⟨0, hm⟩ ⟨0, hm⟩ := by
   rfl
@@ -176,7 +176,7 @@ def constDiagScalarRingHom (m : ℕ) (S : Type*) [Ring S] :
   map_zero' := Subtype.ext Matrix.diagonal_zero
   map_add' a b := Subtype.ext (Matrix.diagonal_add (fun _ ↦ a) (fun _ ↦ b)).symm
 
-/-- Unfolding lemma for `Ring.HigherCommutator.constDiagScalarRingHom`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.constDiagScalarRingHom`. -/
 theorem constDiagScalarRingHom_def (m : ℕ) (S : Type*) [Ring S] :
     ⇑(constDiagScalarRingHom m S) = fun s ↦
       ⟨Matrix.diagonal (fun _ ↦ s),
@@ -200,7 +200,7 @@ def upperTriangularDiagRingHom (m : ℕ) (i : Fin m) (S : Type*) [Ring S] :
   map_zero' := rfl
   map_add' _ _ := rfl
 
-/-- Unfolding lemma for `Ring.HigherCommutator.upperTriangularDiagRingHom`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.upperTriangularDiagRingHom`. -/
 theorem upperTriangularDiagRingHom_def (m : ℕ) (i : Fin m) (S : Type*) [Ring S] :
     ⇑(upperTriangularDiagRingHom m i S) = fun M ↦ M.1 i i := by
   rfl
@@ -216,7 +216,7 @@ def constDiagToUpperTriangularRingHom (m : ℕ) (S : Type*) [Ring S] :
     Matrix.constDiagUpperTriangularSubring m S →+* Matrix.upperTriangularSubring (Fin m) S :=
   Subring.inclusion Matrix.constDiagUpperTriangularSubring_le_upperTriangularSubring
 
-/-- Unfolding lemma for `Ring.HigherCommutator.constDiagToUpperTriangularRingHom`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.constDiagToUpperTriangularRingHom`. -/
 theorem constDiagToUpperTriangularRingHom_def (m : ℕ) (S : Type*) [Ring S] :
     constDiagToUpperTriangularRingHom m S =
       Subring.inclusion Matrix.constDiagUpperTriangularSubring_le_upperTriangularSubring := by

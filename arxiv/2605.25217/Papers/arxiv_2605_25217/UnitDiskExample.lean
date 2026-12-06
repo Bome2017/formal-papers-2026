@@ -29,7 +29,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 This module formalizes Section 5 ("Example", lines 856–1040) of Belhadjoudja
 (`arXiv:2605.25217v1`) together with compiling counterexamples documenting two hypotheses omitted
-from Theorem 2 (`\ref{thm_main}`, line 850) and the kernel regularity claim (lines 785–786).
+from Theorem 2 (line 850) and the kernel regularity claim (lines 785–786).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ from Theorem 2 (`\ref{thm_main}`, line 850) and the kernel regularity claim (lin
   `Papers.arxiv_2605_25217.unitDiskFeedbackK`,
   `Papers.arxiv_2605_25217.unitDiskFeedbackKernel`: closed-form exponential backstepping kernel
   $k(\bar{\sigma}, \bar{y}; \rho)$ and explicit feedback kernel $\mathcal{K}(z, y)$ for PDE
-  `\eqref{pde_eg}`.
+  Eq. (48).
 * `Papers.arxiv_2605_25217.compatModifier`,
   `Papers.arxiv_2605_25217.compatModifier_zero`,
   `Papers.arxiv_2605_25217.compatModifier_eq_zero_of_le`,
@@ -60,23 +60,23 @@ from Theorem 2 (`\ref{thm_main}`, line 850) and the kernel regularity claim (lin
 ## Source correspondence
 
 * `Paper_1.tex` (`arXiv:2605.25217v1`):
-  - Section 5 (lines 856–987, `\eqref{pde_eg}`): `unitDisk2D`, `diagVel2D`,
+  - Section 5 (lines 856–987, Eq. (48)): `unitDisk2D`, `diagVel2D`,
     `unitDiskNonTrapping2D`, `unitDisk_maxTransitTime`, `unitDisk_recirculationPoint`,
     `unitDisk_upstreamCurve`, `unitDisk_backsteppingKernel_exp`, `unitDiskFeedbackKernel_exp`.
   - Section 5 (lines 989–1006): `compatModifier`, `compatModifier_zero`,
     `compatModifier_eq_zero_of_le`, `hasDerivAt_compatModifier`, `uniform_finite_time_compat`.
-  - Theorem 2 (`\ref{thm_main}`, line 850) and lines 785–786: `compat_erratum_unitInterval`,
+  - Theorem 2 (line 850) and lines 785–786: `compat_erratum_unitInterval`,
     `compat_erratum_unitInterval_classical`, `coeff_c1_erratum`.
 
 ## Formalization Notes
 
-* Missing first-order compatibility at $\Gamma^+$ in `\ref{thm_main}` (line 850): on the 1D unit
+* Missing first-order compatibility at $\Gamma^+$ in Theorem 2 (line 850): on the 1D unit
   interval with $a = 1$, $\lambda = g = f = 0$, and $U = 0$, the smooth initial datum
   $v_o(x) = 1 - x$ satisfies zero-order compatibility $v_o(1) = 0 = U(v_o, 1)$ yet admits no
   characteristic (hence no classical) solution because $v_o'(1) = -1 \neq 0$ propagates a
   gradient discontinuity along $x + t = 1$ (`compat_erratum_unitInterval`).
 * Missing $C^1$ regularity along characteristics for $(\lambda, g, f)$ (lines 785–786, 845, 850):
-  under mere `ContinuousOn` regularity (Assumption 5), $G(\sigma) = |\sigma - 1/2|$ with $F = 0$
+  under mere `ContinuousOn` regularity (Assumption 4), $G(\sigma) = |\sigma - 1/2|$ with $F = 0$
   yields a triangular backstepping kernel that fails to be $C^1$ on $\mathcal{T}$
   (`coeff_c1_erratum`).
 -/
@@ -97,6 +97,7 @@ open BacksteppingKernel
 section UnitDiskGeometry
 
 /-- The open 2D unit disk $\Omega = \{x \in \mathbb{R}^2 : \|x\| < 1\}$ (Section 5, line 860). -/
+@[nolint defsWithUnderscore]
 def unitDisk2D : Set (EuclideanSpace ℝ (Fin 2)) :=
   Metric.ball 0 1
 
@@ -112,6 +113,7 @@ theorem mem_unitDisk2D_iff {x : EuclideanSpace ℝ (Fin 2)} :
 
 /-- The constant diagonal velocity field $a(x) = (1, 1)$ on $\mathbb{R}^2$
 (Section 5, line 868). -/
+@[nolint defsWithUnderscore]
 def diagVel2D : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
   fun _ ↦ EuclideanSpace.single (0 : Fin 2) 1 + EuclideanSpace.single (1 : Fin 2) 1
 
@@ -363,6 +365,7 @@ theorem unitDisk_transitTime {x : EuclideanSpace ℝ (Fin 2)}
 
 /-- The 2D unit disk with velocity $a = (1, 1)$ satisfies Assumptions 1, 2, and 4
 (`NonTrappingDomain 2`) unconditionally (Section 5, lines 876, 919). -/
+@[nolint defsWithUnderscore]
 def unitDiskNonTrapping2D : NonTrappingDomain 2 where
   hn := by norm_num
   Ω := unitDisk2D
@@ -499,12 +502,13 @@ theorem unitDisk_transitTime_of_mem_inflowBoundary {z : EuclideanSpace ℝ (Fin 
 
 end UnitDiskGeometry
 
-/-! ### 2. Closed-Form Backstepping Kernel and Feedback Gain for `\eqref{pde_eg}` -/
+/-! ### 2. Closed-Form Backstepping Kernel and Feedback Gain for Eq. (48) -/
 
 section UnitDiskBacksteppingKernel
 
 /-- Normalized 1D backstepping kernel $k(\bar{\sigma}, \bar{y}; \rho)$ for the unit disk PDE with
 $\lambda = 0$, $f = 0$, and recirculation coefficient $g$ (Section 5, lines 948–953). -/
+@[nolint defsWithUnderscore]
 def unitDiskCharBacksteppingKernel (g : EuclideanSpace ℝ (Fin 2) → ℝ)
     (ρ : EuclideanSpace ℝ (Fin 2)) (p : ℝ × ℝ) : ℝ :=
   let T := transitTime unitDisk2D diagVel2D ρ
@@ -520,6 +524,7 @@ theorem unitDiskCharBacksteppingKernel_def (g : EuclideanSpace ℝ (Fin 2) → �
 
 /-- Characteristic-coordinate feedback gain $K(\sigma; \rho) = \frac{1}{T(\rho)} k(1,
 \sigma / T(\rho); \rho)$ for $\lambda = 0$, $f = 0$ on `unitDisk2D` (Section 5, lines 945–946). -/
+@[nolint defsWithUnderscore]
 def unitDiskFeedbackK (g : EuclideanSpace ℝ (Fin 2) → ℝ)
     (σ : ℝ) (ρ : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   let T := transitTime unitDisk2D diagVel2D ρ
@@ -534,7 +539,8 @@ theorem unitDiskFeedbackK_def (g : EuclideanSpace ℝ (Fin 2) → ℝ)
   rw [unitDiskFeedbackK]
 
 /-- Physical-space feedback kernel $\mathcal{K}(z, y) = \frac{1}{|a(y)|} K(\sigma(y); \rho(z))$
-on `unitDisk2D` (Section 4, `\eqref{gain_K}`, and Section 5, line 941). -/
+on `unitDisk2D` (Section 4, Eq. (47), and Section 5, line 941). -/
+@[nolint defsWithUnderscore]
 def unitDiskFeedbackKernel (g : EuclideanSpace ℝ (Fin 2) → ℝ)
     (z y : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (‖diagVel2D y‖)⁻¹ *
@@ -560,8 +566,8 @@ theorem unitDiskFeedbackKernel_eq (g : EuclideanSpace ℝ (Fin 2) → ℝ)
           (recirculationPoint unitDisk2D diagVel2D z) := by
   rw [unitDiskFeedbackKernel_def, inv_norm_diagVel2D]
 
-/-- Arc-length integrand identity along $C(z)$ connecting `\eqref{control_law_u}` and
-`\eqref{control_law_x}` (Section 4, lines 831–838). -/
+/-- Arc-length integrand identity along $C(z)$ connecting Eq. (44) and
+Eq. (46) (Section 4, lines 831–838). -/
 theorem unitDiskFeedbackKernel_arcLength_eq (g : EuclideanSpace ℝ (Fin 2) → ℝ)
     (v : EuclideanSpace ℝ (Fin 2) → ℝ)
     {z : EuclideanSpace ℝ (Fin 2)} (hz : z ∈ inflowBoundary unitDisk2D diagVel2D) :
@@ -676,7 +682,7 @@ theorem unitDiskCharBacksteppingKernel_exp_contDiffOn (γ b : ℝ)
   exact contDiffOn_backsteppingKernel hG.contDiffOn contDiffOn_const
 
 /-- Explicit closed-form physical feedback kernel $\mathcal{K}(z, y)$ on `unitDisk2D` for
-equation `\eqref{pde_eg}` when $z \in \Gamma^+$ and $y \in C(z)$ (Section 5, lines 941–987). -/
+equation Eq. (48) when $z \in \Gamma^+$ and $y \in C(z)$ (Section 5, lines 941–987). -/
 theorem unitDiskFeedbackKernel_exp {γ b : ℝ} (hγ : γ ≠ 0)
     {z y : EuclideanSpace ℝ (Fin 2)} (hz : z ∈ inflowBoundary unitDisk2D diagVel2D)
     (hy : y ∈ upstreamCurve unitDisk2D diagVel2D z) :
@@ -737,6 +743,7 @@ section CompatibilityModifier
 $\varepsilon(t) = \mathrm{sign}(\varepsilon_0) \max(0, |\varepsilon_0|^{1 - m_2} - m_1(1 - m_2)t)
 ^{1 / (1 - m_2)}$ solving $\partial_t \varepsilon = -m_1 \mathrm{sign}(\varepsilon)
 |\varepsilon|^{m_2}$ with $\varepsilon(0) = \varepsilon_0$ (Section 5, lines 997–1006). -/
+@[nolint defsWithUnderscore]
 def compatModifier (m₁ m₂ ε₀ t : ℝ) : ℝ :=
   Real.sign ε₀ * (max 0 (|ε₀| ^ (1 - m₂) - m₁ * (1 - m₂) * t)) ^ (1 / (1 - m₂))
 
@@ -914,11 +921,12 @@ theorem modifiedFeedback_compatible_and_finiteTime {α : Type*} {m₁ m₂ M : �
 
 end CompatibilityModifier
 
-/-! ### 4. Genuine Errata Counterexamples for Theorem 2 (`\ref{thm_main}`) -/
+/-! ### 4. Genuine Errata Counterexamples for Theorem 2 -/
 
 section ErrataCounterexamples
 
 /-- The 1D unit open interval `{x : EuclideanSpace ℝ (Fin 1) | 0 < x 0 ∧ x 0 < 1}`. -/
+@[nolint defsWithUnderscore]
 def unitInterval1DOpen : Set (EuclideanSpace ℝ (Fin 1)) :=
   {x | 0 < x 0 ∧ x 0 < 1}
 
@@ -934,6 +942,7 @@ theorem mem_unitInterval1DOpen_iff {x : EuclideanSpace ℝ (Fin 1)} :
   rw [unitInterval1DOpen_def]; rfl
 
 /-- Constant unit velocity field $a = 1$ on $\mathbb{R}^1$. -/
+@[nolint defsWithUnderscore]
 def unitVel1D : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
   fun _ ↦ EuclideanSpace.single (0 : Fin 1) 1
 
@@ -1053,6 +1062,7 @@ private lemma unitInterval_outflow_hit_eq {x : EuclideanSpace ℝ (Fin 1)}
     rw [unitInterval_charFlow_zero]; simp
 
 /-- The 1D unit interval `(0, 1)` with unit velocity `a = 1` as a `NonTrappingDomain 1`. -/
+@[nolint defsWithUnderscore]
 def unitInterval1D : NonTrappingDomain 1 where
   hn := zero_lt_one
   Ω := unitInterval1DOpen
@@ -1188,7 +1198,7 @@ theorem compat_erratum_unitInterval_zero_order_compat :
 $\lambda = g = f = 0$ and backstepping control $U = 0$ (all standing Assumptions 1–5 hold), the
 smooth initial datum $v_o(x) = 1 - x_1$ satisfying zero-order compatibility on $\Gamma^+$ admits
 **no** characteristic solution (`IsCharacteristicSolution`), demonstrating the missing first-order
-compatibility condition at $\Gamma^+$ in `\ref{thm_main}` (line 850). -/
+compatibility condition at $\Gamma^+$ in Theorem 2 (line 850). -/
 theorem compat_erratum_unitInterval :
     ¬ ∃ v : EuclideanSpace ℝ (Fin 1) → ℝ → ℝ,
       IsCharacteristicSolution unitInterval1D (fun _ ↦ 0) (fun _ ↦ 0) (fun _ _ ↦ 0)
@@ -1237,9 +1247,9 @@ theorem compat_erratum_unitInterval_classical :
   exact compat_erratum_unitInterval ⟨v, isCharacteristicSolution_of_isClassicalSolution hv
     compat_erratum_unitInterval_init_regular (fun _ _ _ _ _ ↦ rfl)⟩
 
-/-- **Theorem 2 Erratum 2 (missing $C^1$ coefficient regularity)**: Assumption 5 only enforces
+/-- **Theorem 2 Erratum 2 (missing $C^1$ coefficient regularity)**: Assumption 4 only enforces
 continuity along characteristics (`ContinuousOn`), which is insufficient for $C^1(\mathcal{T})$
-regularity of the backstepping kernel (claimed at lines 785–786 and used in `\ref{thm_main}`):
+regularity of the backstepping kernel (claimed at lines 785–786 and used in Theorem 2):
 for $G(\sigma) = |\sigma - 1/2|$ and $F = 0$, `backsteppingKernel G 0` is **not** $C^1$ on
 `backsteppingTriangle`. -/
 theorem coeff_c1_erratum :
@@ -1407,7 +1417,7 @@ theorem coeff_c1_erratum :
     exact hG_diff'.comp (0 : ℝ) hshift0
   exact not_differentiableAt_abs_zero habs_diff
 
-/-- On `unitInterval1D`, $g(x) = |x_1 - 1/2|$ with $\lambda = f = 0$ satisfies Assumption 5
+/-- On `unitInterval1D`, $g(x) = |x_1 - 1/2|$ with $\lambda = f = 0$ satisfies Assumption 4
 (`ContinuityAlongCharacteristics`) yet induces the non-$C^1$ backstepping kernel of
 `coeff_c1_erratum`. -/
 theorem coeff_c1_erratum_unitInterval_ass5 :

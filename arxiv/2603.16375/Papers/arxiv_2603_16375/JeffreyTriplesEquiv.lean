@@ -40,9 +40,8 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `cartThreeGradMonToJeffreyTriple`..`cartThreeGradMonIsoJeffreyTriple`: Corollary
-  (`arxivmain.tex` L1384–1388), combining Theorem `2-CartGradMon ≅ Freyd` with Example
-  `\label{pcm3}`.
+* `cartThreeGradMonToJeffreyTriple`..`cartThreeGradMonIsoJeffreyTriple`: Corollary 2
+  (`arxivmain.tex` L1384–1388), combining Theorem 2 with Example 14.
 
 ## Formalization notes
 

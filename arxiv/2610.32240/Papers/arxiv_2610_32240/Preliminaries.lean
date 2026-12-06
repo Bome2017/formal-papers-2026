@@ -36,38 +36,49 @@ approximate selection for $CB(K)$.
 
 ## Source correspondence
 
-- `Beg.tex`, Section `\label{sec:prelim}`:
-  - `\eqref{eq:zero}`, `\label{ass:A2}`: `HasSymmetryModulus`,
+- `Beg.tex`, Section 2 (`Beg.tex:61-177`):
+  - Eq. (1) (`Beg.tex:64`), Assumptions 2.1–2.2 (`Beg.tex:69-75`): `HasSymmetryModulus`,
     `HasTriangleModulus`, `HasSymmetryModulus.exists_monotone_le`,
     `HasTriangleModulus.exists_monotone_le`, `entourage`, `exists_metricSpace_hasBasis_entourage`,
     `IsGeneralizedMetric`, `IsGeneralizedMetric.tendsto_nhds_iff`,
     `IsGeneralizedMetric.tendsto_nhds_iff_left`, `IsGeneralizedMetric.tendsto_nhds_iff_right`,
     `IsGeneralizedMetric.cauchySeq_iff`.
-  - `\eqref{eq:M}`: `IsRelaxedTriangleWith`, `one_le_of_relaxed_triangle`,
+  - Eq. (2) (`Beg.tex:84`): `IsRelaxedTriangleWith`, `one_le_of_relaxed_triangle`,
     `IsRelaxedTriangleWith.hasTriangleModulus`, `isGeneralizedMetric_dist`,
     `isRelaxedTriangleWith_one_dist`, `isBMetric_iff_symm_and_relaxedTriangle`,
     `isGeneralizedMetric_sqDist`, `isRelaxedTriangleWith_two_sqDist`, `asymSqDist`,
     `isGeneralizedMetric_asymSqDist`, `isRelaxedTriangleWith_two_asymSqDist`,
     `exists_asymSqDist_ne_symm`.
-  - `\eqref{eq:levelcut}`: `WeightedDigraph`, `WeightedDigraph.ofGrade`,
+  - Eq. (3) (`Beg.tex:90`): `WeightedDigraph`, `WeightedDigraph.ofGrade`,
     `WeightedDigraph.complete`, `WeightedDigraph.equivArcSetGrade`, `WeightedDigraph.levelCut`,
     `WeightedDigraph.levelCut_anti`, `WeightedDigraph.symmLevelCut`,
     `WeightedDigraph.IsSymmChainIn`, `WeightedDigraph.levelCutDiam`,
     `WeightedDigraph.levelCutDiam_mono`, `WeightedDigraph.levelCutDiam_eq_biSup_sInf_chain`,
     `WeightedDigraph.connectedThresholds`.
-  - `\eqref{eq:excess}`, `\label{lem:selection}`: `IsClosedBoundedSub`, `ClosedBoundedSub`,
-    `IsClosedBoundedMapOn`, `eexcess`, `ofReal_ptSetDist_le_eexcess`,
+  - Eq. (4) (`Beg.tex:160`), Lemma 2.4 (`Beg.tex:165-176`): `IsClosedBoundedSub`,
+    `ClosedBoundedSub`, `IsClosedBoundedMapOn`, `eexcess`, `ofReal_ptSetDist_le_eexcess`,
     `exists_ofReal_dist_le_eexcess_add_of_nonempty`,
     `ClosedBoundedSub.exists_ofReal_dist_le_eexcess_add`, `excess`, `bddAbove_image_ptSetDist`,
-    `eexcess_eq_ofReal_excess`, `ptSetDist_le_excess`, `exists_dist_le_excess_add_of_isBoundedSet`,
-    `exists_dist_le_excess_add`, `ClosedBoundedSub.exists_dist_le_excess_add`.
+    `eexcess_eq_ofReal_excess`, `ptSetDist_le_excess`, `exists_dist_le_excess_add_of_bddAbove`,
+    `exists_dist_le_excess_add_of_isBoundedSet`, `exists_dist_le_excess_add`,
+    `ClosedBoundedSub.exists_dist_le_excess_add`,
+    `exists_not_bddAbove_ptSetDist_of_isGeneralizedMetric`.
 
 ## Formalization Notes
 
-None.
+- In `Beg.tex` (lines 165–176), Lemma 2.4 asserts approximate selection
+  $d(a, b) \le H(A, B) + \gamma$ for $A, B \in CB(K)$ using only nonnegativity of $d$.
+  Interpreting $H(A, B)$ in $[0, \infty]$ (`eexcess`),
+  `ClosedBoundedSub.exists_ofReal_dist_le_eexcess_add` holds unconditionally from nonnegativity of
+  $d$ alone. For real-valued `excess` (defined via `Real.sSup`, which returns $0$ on unbounded
+  sets), `{d(a, B) | a ∈ A}` must be bounded above (`exists_dist_le_excess_add_of_bddAbove`), as
+  guaranteed by `IsRelaxedTriangleWith M d` (`exists_dist_le_excess_add`, which holds throughout
+  Sections 3–4 per `Beg.tex:180`); `exists_not_bddAbove_ptSetDist_of_isGeneralizedMetric` constructs
+  a complete generalized metric space without `IsRelaxedTriangleWith` where $A, B \in CB(K)$
+  have $\{d(a, B) \mid a \in A\}$ unbounded above ($H^{\mathrm{ext}}(A, B) = \infty$).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Relation Set
 open scoped Topology Uniformity SetRel
@@ -81,7 +92,7 @@ variable {X : Type*}
 
 /-- Symmetry modulus: $\forall \varepsilon > 0,\; \exists \delta > 0,\;
 d(x, y) \le \delta \implies d(y, x) \le \varepsilon$. -/
-def HasSymmetryModulus (d : X → X → ℝ) : Prop :=
+@[expose] def HasSymmetryModulus (d : X → X → ℝ) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ ⦃x y : X⦄, d x y ≤ δ → d y x ≤ ε
 lemma hasSymmetryModulus_def (d : X → X → ℝ) :
     HasSymmetryModulus d = (∀ ε > 0, ∃ δ > 0, ∀ ⦃x y : X⦄, d x y ≤ δ → d y x ≤ ε) := rfl
@@ -93,7 +104,7 @@ theorem HasSymmetryModulus.of_symm {d : X → X → ℝ} (hsymm : ∀ x y, d x y
 
 /-- Triangle modulus: $\forall \varepsilon > 0,\; \exists \delta > 0,\;
 d(x, y) \le \delta \land d(y, z) \le \delta \implies d(x, z) \le \varepsilon$. -/
-def HasTriangleModulus (d : X → X → ℝ) : Prop :=
+@[expose] def HasTriangleModulus (d : X → X → ℝ) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ ⦃x y z : X⦄, d x y ≤ δ → d y z ≤ δ → d x z ≤ ε
 lemma hasTriangleModulus_def (d : X → X → ℝ) : HasTriangleModulus d =
     (∀ ε > 0, ∃ δ > 0, ∀ ⦃x y z : X⦄, d x y ≤ δ → d y z ≤ δ → d x z ≤ ε) := rfl
@@ -149,7 +160,7 @@ theorem HasTriangleModulus.exists_monotone_le {d : X → X → ℝ} (h : HasTria
 /-- Symmetric $\varepsilon$-entourage
 $U(\varepsilon) = \{(x, y) \in X \times X \mid d(x, y) \le \varepsilon \land
 d(y, x) \le \varepsilon\}$. -/
-def entourage (d : X → X → ℝ) (ε : ℝ) : Set (X × X) := {p | d p.1 p.2 ≤ ε ∧ d p.2 p.1 ≤ ε}
+@[expose] def entourage (d : X → X → ℝ) (ε : ℝ) : Set (X × X) := {p | d p.1 p.2 ≤ ε ∧ d p.2 p.1 ≤ ε}
 lemma entourage_def (d : X → X → ℝ) (ε : ℝ) :
     entourage d ε = {p | d p.1 p.2 ≤ ε ∧ d p.2 p.1 ≤ ε} := rfl
 @[simp, grind =] lemma mem_entourage_iff {d : X → X → ℝ} {ε : ℝ} {p : X × X} :
@@ -217,7 +228,7 @@ theorem exists_metricSpace_hasBasis_entourage {d : X → X → ℝ}
 /-- A nonnegative distance-like function $d : X \times X \to \mathbb{R}$ is a *generalized metric*
 compatible with `UniformSpace X` if $d(x, y) = 0 \iff x = y$, $d$ admits symmetry and triangle
 moduli, and $\{U(\varepsilon) \mid \varepsilon > 0\}$ is a basis of `uniformity X`. -/
-def IsGeneralizedMetric [UniformSpace X] (d : X → X → ℝ) : Prop :=
+@[expose] def IsGeneralizedMetric [UniformSpace X] (d : X → X → ℝ) : Prop :=
   (∀ x y, 0 ≤ d x y) ∧ (∀ x y, d x y = 0 ↔ x = y) ∧ HasSymmetryModulus d ∧
     HasTriangleModulus d ∧ Filter.HasBasis (uniformity X) (0 < ·) (entourage d)
 lemma isGeneralizedMetric_def [UniformSpace X] (d : X → X → ℝ) :
@@ -313,7 +324,7 @@ variable {X : Type*}
 
 /-- Quantitative relaxed triangle inequality with constant $M \ge 1$:
 $d(x, z) \le M (d(x, y) + d(y, z))$ for all $x, y, z \in X$. -/
-def IsRelaxedTriangleWith (M : ℝ) (d : X → X → ℝ) : Prop :=
+@[expose] def IsRelaxedTriangleWith (M : ℝ) (d : X → X → ℝ) : Prop :=
   1 ≤ M ∧ ∀ x y z : X, d x z ≤ M * (d x y + d y z)
 lemma isRelaxedTriangleWith_def (M : ℝ) (d : X → X → ℝ) :
     IsRelaxedTriangleWith M d = (1 ≤ M ∧ ∀ x y z : X, d x z ≤ M * (d x y + d y z)) := rfl
@@ -397,7 +408,7 @@ theorem isGeneralizedMetric_sqDist : IsGeneralizedMetric BMetric.sqDist := by
 
 /-- Asymmetric squared Funk–Minkowski distance $d(x, y) = (\max(x - y, 2(y - x)))^2$ on
 $\mathbb{R}$. -/
-def asymSqDist (x y : ℝ) : ℝ := (max (x - y) (2 * (y - x))) ^ 2
+@[expose] def asymSqDist (x y : ℝ) : ℝ := (max (x - y) (2 * (y - x))) ^ 2
 lemma asymSqDist_def (x y : ℝ) : asymSqDist x y = (max (x - y) (2 * (y - x))) ^ 2 := rfl
 @[simp, grind =] lemma asymSqDist_apply (x y : ℝ) :
     asymSqDist x y = (max (x - y) (2 * (y - x))) ^ 2 := rfl
@@ -465,7 +476,7 @@ variable {X : Type*}
 
 /-- Construct a `WeightedDigraph X` from a reflexive digraph $G$ and $w : X \times X \to \mathbb{R}$
 mapping edges of $G$ into $(0, 1]$, normalizing non-edges to $0$. -/
-noncomputable def ofGrade (G : Digraph X) (hG : G.IsReflexive) (w : X → X → ℝ)
+@[expose] noncomputable def ofGrade (G : Digraph X) (hG : G.IsReflexive) (w : X → X → ℝ)
     (hw : ∀ ⦃x y : X⦄, G.Adj x y → w x y ∈ Set.Ioc 0 1) : WeightedDigraph X where
   toDigraph := G
   isReflexive' := hG
@@ -492,7 +503,7 @@ lemma ofGrade_def (G : Digraph X) (hG : G.IsReflexive) (w : X → X → ℝ)
     (ofGrade G hG w hw).grade x y = 0 := by classical simp [ofGrade, h]
 
 /-- The complete weighted digraph on $X$, with `Adj := ⊤` and `grade := 1`. -/
-def complete (X : Type*) : WeightedDigraph X where
+@[expose] def complete (X : Type*) : WeightedDigraph X where
   toDigraph := ⊤
   isReflexive' := Digraph.isReflexive_top
   grade _ _ := 1
@@ -526,7 +537,7 @@ theorem adj_iff_grade_mem_Ioc (G : WeightedDigraph X) {x y : X} :
   ⟨G.grade_mem_Ioc, fun h ↦ G.grade_pos_iff_adj.mp h.1⟩
 /-- Canonical equivalence between `WeightedDigraph X` and pairs `(G, w)` with `G` reflexive and
 `w : G.1.arcSet → (0, 1]`. -/
-noncomputable def equivArcSetGrade (X : Type*) :
+@[expose] noncomputable def equivArcSetGrade (X : Type*) :
     WeightedDigraph X ≃ Σ G : {D : Digraph X // D.IsReflexive}, G.1.arcSet → Set.Ioc (0 : ℝ) 1 where
   toFun G := ⟨⟨G.toDigraph, G.isReflexive⟩,
     fun e ↦ ⟨G.grade e.1.1 e.1.2, G.grade_mem_Ioc (Digraph.mem_arcSet_iff.mp e.2)⟩⟩
@@ -568,13 +579,14 @@ noncomputable def equivArcSetGrade (X : Type*) :
 
 /-- The $\alpha$-*level cut* $G_\alpha$ of $(G, w)$, retaining edges $(x, y) \in E(G)$ with
 $w(x, y) \ge \alpha$. -/
-def levelCut (G : WeightedDigraph X) (α : ℝ) : Digraph X where
+@[expose] def levelCut (G : WeightedDigraph X) (α : ℝ) : Digraph X where
   Adj x y := G.Adj x y ∧ α ≤ G.grade x y
 lemma levelCut_def (G : WeightedDigraph X) (α : ℝ) :
     G.levelCut α = ⟨fun x y ↦ G.Adj x y ∧ α ≤ G.grade x y⟩ := rfl
 @[simp, grind =] theorem levelCut_adj (G : WeightedDigraph X) (α : ℝ) (x y : X) :
     (G.levelCut α).Adj x y ↔ G.Adj x y ∧ α ≤ G.grade x y := Iff.rfl
-theorem levelCut_le (G : WeightedDigraph X) (α : ℝ) : G.levelCut α ≤ G.toDigraph := fun _ _ h ↦ h.1
+theorem levelCut_le (G : WeightedDigraph X) (α : ℝ) : G.levelCut α ≤ G.toDigraph :=
+  fun x y h ↦ ((G.levelCut_adj α x y).mp h).1
 /-- For $\alpha > 0$, adjacency in $G_\alpha$ is equivalent to $\alpha \le w(x, y)$. -/
 theorem levelCut_adj_iff_le_grade (G : WeightedDigraph X) {α : ℝ} (hα : 0 < α) {x y : X} :
     (G.levelCut α).Adj x y ↔ α ≤ G.grade x y :=
@@ -586,20 +598,20 @@ theorem levelCut_anti (G : WeightedDigraph X) {α β : ℝ} (hβα : β ≤ α) 
     (complete X).levelCut α = ⊤ := by ext x y; simp [hα]
 /-- Symmetrized $\alpha$-level cut
 $\widetilde{G}_\alpha = G_\alpha \sqcup G_\alpha^{\mathrm{rev}}$. -/
-def symmLevelCut (G : WeightedDigraph X) (α : ℝ) : Digraph X :=
+@[expose] def symmLevelCut (G : WeightedDigraph X) (α : ℝ) : Digraph X :=
   G.levelCut α ⊔ (G.levelCut α).reverse
 lemma symmLevelCut_def (G : WeightedDigraph X) (α : ℝ) :
     G.symmLevelCut α = G.levelCut α ⊔ (G.levelCut α).reverse := rfl
 @[simp, grind =] theorem symmLevelCut_adj (G : WeightedDigraph X) (α : ℝ) (x y : X) :
     (G.symmLevelCut α).Adj x y ↔ (G.levelCut α).Adj x y ∨ (G.levelCut α).Adj y x := Iff.rfl
 theorem symmLevelCut_symm (G : WeightedDigraph X) (α : ℝ) : (G.symmLevelCut α).IsSymmetric :=
-  fun _ _ h ↦ h.symm
+  fun x y h ↦ (G.symmLevelCut_adj α y x).mpr ((G.symmLevelCut_adj α x y).mp h).symm
 theorem symmLevelCut_anti (G : WeightedDigraph X) {α β : ℝ} (hβα : β ≤ α) :
     G.symmLevelCut α ≤ G.symmLevelCut β :=
   sup_le_sup (G.levelCut_anti hβα) (Digraph.reverse_mono (G.levelCut_anti hβα))
 /-- Predicate asserting that $\xi_0, \dots, \xi_q$ is a $\widetilde{G}_\alpha$-chain in $K$ from
 $x$ to $y$. -/
-def IsSymmChainIn (G : WeightedDigraph X) (K : Set X) (α : ℝ) (x y : X)
+@[expose] def IsSymmChainIn (G : WeightedDigraph X) (K : Set X) (α : ℝ) (x y : X)
     (q : ℕ) (ξ : ℕ → X) : Prop :=
   ξ 0 = x ∧ ξ q = y ∧ (∀ i ≤ q, ξ i ∈ K) ∧ ∀ i < q, (G.symmLevelCut α).Adj (ξ i) (ξ (i + 1))
 lemma isSymmChainIn_def (G : WeightedDigraph X) (K : Set X) (α : ℝ) (x y : X) (q : ℕ) (ξ : ℕ → X) :
@@ -611,7 +623,7 @@ lemma isSymmChainIn_def (G : WeightedDigraph X) (K : Set X) (α : ℝ) (x y : X)
         ∀ i < q, (G.symmLevelCut α).Adj (ξ i) (ξ (i + 1)) := Iff.rfl
 /-- Extended diameter $N(\alpha) \in \mathbb{N} \cup \{\infty\}$ of $\widetilde{G}_\alpha$ induced
 on $K \subseteq X$. -/
-noncomputable def levelCutDiam (G : WeightedDigraph X) (K : Set X) (α : ℝ) : ℕ∞ :=
+@[expose] noncomputable def levelCutDiam (G : WeightedDigraph X) (K : Set X) (α : ℝ) : ℕ∞ :=
   ((G.symmLevelCut α).induce K).ediam
 lemma levelCutDiam_def (G : WeightedDigraph X) (K : Set X) (α : ℝ) :
     G.levelCutDiam K α = ((G.symmLevelCut α).induce K).ediam := rfl
@@ -672,7 +684,7 @@ theorem levelCutDiam_eq_biSup_sInf_chain (G : WeightedDigraph X) (K : Set X) (α
 
 /-- Set $A = \{\alpha \in (0, 1] \mid N(\alpha) < \infty\}$ of thresholds at which
 $\widetilde{G}_\alpha$ has finite diameter on $K$. -/
-def connectedThresholds (G : WeightedDigraph X) (K : Set X) : Set ℝ :=
+@[expose] def connectedThresholds (G : WeightedDigraph X) (K : Set X) : Set ℝ :=
   {α ∈ Set.Ioc 0 1 | G.levelCutDiam K α < ⊤}
 lemma connectedThresholds_def (G : WeightedDigraph X) (K : Set X) :
     G.connectedThresholds K = {α ∈ Set.Ioc 0 1 | G.levelCutDiam K α < ⊤} := rfl
@@ -702,7 +714,7 @@ section ClosedBoundedDefs
 variable {X : Type*} [TopologicalSpace X]
 
 /-- Membership in $CB(K)$: $A \subseteq K$ is nonempty, closed in $X$, and $d$-bounded. -/
-def IsClosedBoundedSub (d : X → X → ℝ) (K A : Set X) : Prop :=
+@[expose] def IsClosedBoundedSub (d : X → X → ℝ) (K A : Set X) : Prop :=
   A ⊆ K ∧ A.Nonempty ∧ IsClosed A ∧ BMetric.IsBoundedSet d A
 lemma isClosedBoundedSub_def (d : X → X → ℝ) (K A : Set X) :
     IsClosedBoundedSub d K A = (A ⊆ K ∧ A.Nonempty ∧ IsClosed A ∧ BMetric.IsBoundedSet d A) := rfl
@@ -755,7 +767,7 @@ lemma isBoundedSet {d : X → X → ℝ} {K : Set X} (A : ClosedBoundedSub d K) 
 end ClosedBoundedSub
 
 /-- Predicate asserting that $F : X \to \mathcal{P}(X)$ maps every $x \in K$ into $CB(K)$. -/
-def IsClosedBoundedMapOn (d : X → X → ℝ) (K : Set X) (F : X → Set X) : Prop :=
+@[expose] def IsClosedBoundedMapOn (d : X → X → ℝ) (K : Set X) (F : X → Set X) : Prop :=
   ∀ ⦃x : X⦄, x ∈ K → IsClosedBoundedSub d K (F x)
 lemma isClosedBoundedMapOn_def (d : X → X → ℝ) (K : Set X) (F : X → Set X) :
     IsClosedBoundedMapOn d K F = (∀ ⦃x : X⦄, x ∈ K → IsClosedBoundedSub d K (F x)) := rfl
@@ -898,7 +910,7 @@ theorem IsGeneralizedMetric.mem_iff_ptSetDist_eq_zero [UniformSpace X] {d : X �
 
 /-- Extended one-sided *excess* $H^{\mathrm{ext}}(A, B) = \sup_{a \in A} d(a, B) \in [0, \infty]$
 of $A$ over $B$, well-defined without any triangle-inequality assumption on $d$. -/
-noncomputable def eexcess (d : X → X → ℝ) (A B : Set X) : ENNReal :=
+@[expose] noncomputable def eexcess (d : X → X → ℝ) (A B : Set X) : ENNReal :=
   ⨆ a ∈ A, ENNReal.ofReal (BMetric.ptSetDist d a B)
 lemma eexcess_def (d : X → X → ℝ) (A B : Set X) :
     eexcess d A B = ⨆ a ∈ A, ENNReal.ofReal (BMetric.ptSetDist d a B) := rfl
@@ -929,7 +941,7 @@ theorem ClosedBoundedSub.exists_ofReal_dist_le_eexcess_add [TopologicalSpace X] 
 
 /-- One-sided *excess* $H(A, B) = \sup_{a \in A} d(a, B) = \sup_{a \in A} \inf_{b \in B} d(a, b)$
 of $A$ over $B$. -/
-noncomputable def excess (d : X → X → ℝ) (A B : Set X) : ℝ :=
+@[expose] noncomputable def excess (d : X → X → ℝ) (A B : Set X) : ℝ :=
   sSup ((fun a ↦ BMetric.ptSetDist d a B) '' A)
 lemma excess_def (d : X → X → ℝ) (A B : Set X) :
     excess d A B = sSup ((fun a ↦ BMetric.ptSetDist d a B) '' A) := rfl
@@ -1004,15 +1016,24 @@ theorem excess_self_eq_zero {d : X → X → ℝ} (hnonneg : ∀ x y, 0 ≤ d x 
     (hself : ∀ x, d x x = 0) {M : ℝ} (hM : IsRelaxedTriangleWith M d) {A : Set X}
     (hAne : A.Nonempty) (hAbdd : BMetric.IsBoundedSet d A) : excess d A A = 0 :=
   excess_eq_zero_of_subset hnonneg hself hM hAne hAbdd Subset.rfl
+/-- Approximate selection in $\mathbb{R}$ under only nonnegativity of $d$ and boundedness above of
+$\{d(a, B) \mid a \in A\}$: for nonempty $B$, $a \in A$, and $\gamma > 0$, there exists $b \in B$
+with $d(a, b) \le H(A, B) + \gamma$. -/
+theorem exists_dist_le_excess_add_of_bddAbove {d : X → X → ℝ} (hnonneg : ∀ x y, 0 ≤ d x y)
+    {A B : Set X} (hBne : B.Nonempty)
+    (hBdd : BddAbove ((fun a ↦ BMetric.ptSetDist d a B) '' A)) {a : X} (ha : a ∈ A)
+    {γ : ℝ} (hγ : 0 < γ) : ∃ b ∈ B, d a b ≤ excess d A B + γ := by
+  have hle : BMetric.ptSetDist d a B ≤ excess d A B := le_csSup hBdd ⟨a, ha, rfl⟩
+  rcases exists_dist_le_ptSetDist_add_of_nonneg hnonneg a hBne hγ with ⟨b, hb, hdist⟩
+  exact ⟨b, hb, by linarith⟩
 /-- Approximate selection for $d$-bounded $A$ and nonempty $B$: for every $a \in A$ and
 $\gamma > 0$, there exists $b \in B$ with $d(a, b) \le H(A, B) + \gamma$. -/
 theorem exists_dist_le_excess_add_of_isBoundedSet {d : X → X → ℝ}
     (hnonneg : ∀ x y, 0 ≤ d x y) {M : ℝ} (hM : IsRelaxedTriangleWith M d) {A B : Set X}
     (hAbdd : BMetric.IsBoundedSet d A) (hBne : B.Nonempty) {a : X} (ha : a ∈ A)
-    {γ : ℝ} (hγ : 0 < γ) : ∃ b ∈ B, d a b ≤ excess d A B + γ := by
-  have hle := ptSetDist_le_excess hnonneg hM hAbdd hBne ha
-  rcases exists_dist_le_ptSetDist_add_of_nonneg hnonneg a hBne hγ with ⟨b, hb, hdist⟩
-  exact ⟨b, hb, by linarith⟩
+    {γ : ℝ} (hγ : 0 < γ) : ∃ b ∈ B, d a b ≤ excess d A B + γ :=
+  exists_dist_le_excess_add_of_bddAbove hnonneg hBne
+    (bddAbove_image_ptSetDist hnonneg hM hAbdd hBne) ha hγ
 /-- **Approximate selection**: under `IsRelaxedTriangleWith M d`, for $A, B \in CB(K)$, $a \in A$,
 and $\gamma > 0$, there exists $b \in B$ satisfying $d(a, b) \le H(A, B) + \gamma$. -/
 theorem exists_dist_le_excess_add [TopologicalSpace X] {d : X → X → ℝ}
@@ -1029,6 +1050,166 @@ theorem ClosedBoundedSub.exists_dist_le_excess_add [TopologicalSpace X] {d : X �
     ∃ b ∈ B, d a b ≤ excess d (A : Set X) (B : Set X) + γ :=
   Papers.arxiv_2610_32240.exists_dist_le_excess_add hnonneg hM A.isClosedBoundedSub
     B.isClosedBoundedSub ha hγ
+
+private noncomputable def unboundedExcessDist (x y : ℝ) : ℝ := by
+  classical exact if x = 0 ∨ y = 0 then |x - y| else min 1 |x - y|
+
+private lemma unboundedExcessDist_nonneg (x y : ℝ) : 0 ≤ unboundedExcessDist x y := by
+  dsimp only [unboundedExcessDist]; split_ifs <;> positivity
+
+private lemma unboundedExcessDist_symm (x y : ℝ) :
+    unboundedExcessDist x y = unboundedExcessDist y x := by
+  dsimp only [unboundedExcessDist]
+  by_cases h : x = 0 ∨ y = 0
+  · have h' : y = 0 ∨ x = 0 := h.symm
+    simp only [h, h', ↓reduceIte, abs_sub_comm]
+  · have h' : ¬ (y = 0 ∨ x = 0) := fun h0 ↦ h h0.symm
+    simp only [h, h', ↓reduceIte, abs_sub_comm]
+
+private lemma min_abs_sub_le_unboundedExcessDist (x y : ℝ) :
+    min 1 |x - y| ≤ unboundedExcessDist x y := by
+  dsimp only [unboundedExcessDist]; split_ifs
+  · exact min_le_right _ _
+  · exact le_rfl
+
+private lemma unboundedExcessDist_le_abs_sub (x y : ℝ) :
+    unboundedExcessDist x y ≤ |x - y| := by
+  dsimp only [unboundedExcessDist]; split_ifs
+  · exact le_rfl
+  · exact min_le_right _ _
+
+private lemma unboundedExcessDist_eq_zero_iff (x y : ℝ) :
+    unboundedExcessDist x y = 0 ↔ x = y := by
+  refine ⟨fun h ↦ ?_, fun h ↦ by subst h; simp [unboundedExcessDist]⟩
+  have hle : min 1 |x - y| ≤ 0 := (min_abs_sub_le_unboundedExcessDist x y).trans_eq h
+  rcases min_le_iff.mp hle with h1 | h0
+  · linarith
+  · exact sub_eq_zero.mp (abs_nonpos_iff.mp h0)
+
+/-- **Necessity of boundedness / relaxed triangle inequality for real-valued Lemma 2.4**:
+there exist a complete generalized metric space $(X, d)$ (obeying Assumptions 2.1–2.2, without
+the relaxed triangle inequality) and $A, B \in CB(X)$ such that $\{d(a, B) \mid a \in A\}$ is
+unbounded above in $\mathbb{R}$, $H^{\mathrm{ext}}(A, B) = \infty$, and the real-valued
+`Real.sSup`-based approximate-selection inequality fails for every $\gamma > 0$. -/
+theorem exists_not_bddAbove_ptSetDist_of_isGeneralizedMetric :
+    ∃ (X : Type) (_ : MetricSpace X) (_ : CompleteSpace X) (d : X → X → ℝ) (K : Set X)
+      (A B : ClosedBoundedSub d K),
+      IsGeneralizedMetric d ∧
+        ¬ BddAbove ((fun a ↦ BMetric.ptSetDist d a (B : Set X)) '' (A : Set X)) ∧
+        eexcess d (A : Set X) (B : Set X) = ⊤ ∧
+        ∀ γ : ℝ, 0 < γ → ∃ a ∈ A, ∀ b ∈ B, ¬ d a b ≤ excess d (A : Set X) (B : Set X) + γ := by
+  have hd : IsGeneralizedMetric unboundedExcessDist := by
+    refine ⟨unboundedExcessDist_nonneg, unboundedExcessDist_eq_zero_iff,
+      HasSymmetryModulus.of_symm unboundedExcessDist_symm, ?_, ?_⟩
+    · refine fun ε hε ↦ ⟨min (ε / 2) (1 / 2), lt_min (half_pos hε) (by norm_num),
+        fun x y z hxy hyz ↦ ?_⟩
+      have hxy' : |x - y| ≤ min (ε / 2) (1 / 2) := by
+        have hm := (min_abs_sub_le_unboundedExcessDist x y).trans hxy
+        rcases min_le_iff.mp hm with h1 | h2
+        · linarith [min_le_right (ε / 2) (1 / 2)]
+        · exact h2
+      have hyz' : |y - z| ≤ min (ε / 2) (1 / 2) := by
+        have hm := (min_abs_sub_le_unboundedExcessDist y z).trans hyz
+        rcases min_le_iff.mp hm with h1 | h2
+        · linarith [min_le_right (ε / 2) (1 / 2)]
+        · exact h2
+      have htri : |x - z| ≤ |x - y| + |y - z| := abs_sub_le x y z
+      exact (unboundedExcessDist_le_abs_sub x z).trans
+        (by linarith [min_le_left (ε / 2) (1 / 2)])
+    · refine Filter.HasBasis.mk fun s ↦ ?_
+      rw [Metric.mem_uniformity_dist]
+      refine ⟨fun ⟨ε, hε, hs⟩ ↦
+          ⟨min (ε / 2) (1 / 2), lt_min (half_pos hε) (by norm_num), fun ⟨x, y⟩ hxy ↦ ?_⟩,
+        fun ⟨ε, hε, hs⟩ ↦ ⟨ε, hε, fun {x y} hxy ↦ hs ?_⟩⟩
+      · have hm := (min_abs_sub_le_unboundedExcessDist x y).trans hxy.1
+        have hlt : dist x y < ε := by
+          rw [Real.dist_eq]
+          rcases min_le_iff.mp hm with h1 | h2
+          · linarith [min_le_right (ε / 2) (1 / 2)]
+          · linarith [min_le_left (ε / 2) (1 / 2)]
+        exact hs hlt
+      · rw [Real.dist_eq] at hxy
+        rw [mem_entourage_iff]
+        exact ⟨(unboundedExcessDist_le_abs_sub x y).trans hxy.le,
+          (unboundedExcessDist_le_abs_sub y x).trans (by rw [abs_sub_comm]; exact hxy.le)⟩
+  let Aset : Set ℝ := Set.range (fun n : ℕ ↦ (n : ℝ) + 1)
+  let Bset : Set ℝ := {0}
+  have hAclosed : IsClosed Aset := by
+    rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
+    intro x hx
+    by_cases hx1 : x < 1
+    · refine Metric.mem_nhds_iff.mpr ⟨1 - x, by linarith, fun y hy ↦ ?_⟩
+      rintro ⟨n, rfl⟩
+      rw [Metric.mem_ball, Real.dist_eq] at hy
+      have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+      linarith [abs_lt.mp hy]
+    · push Not at hx1
+      let k : ℕ := Nat.floor x
+      have hk_le : (k : ℝ) ≤ x := Nat.floor_le (by linarith)
+      have hlt_k1 : x < (k : ℝ) + 1 := Nat.lt_floor_add_one x
+      have hkx : (k : ℝ) < x := by
+        refine lt_of_le_of_ne hk_le ?_
+        intro hxk
+        rw [← hxk] at hx hx1
+        rcases k with _ | k
+        · norm_num at hx1
+        · exact hx ⟨k, by push_cast; ring⟩
+      let δ : ℝ := min (x - k) ((k : ℝ) + 1 - x)
+      refine Metric.mem_nhds_iff.mpr ⟨δ, lt_min (by linarith) (by linarith), fun y hy ↦ ?_⟩
+      rintro ⟨n, rfl⟩
+      rw [Metric.mem_ball, Real.dist_eq] at hy
+      have hy_lo : (k : ℝ) < (n : ℝ) + 1 := by
+        linarith [(abs_lt.mp hy).1, min_le_left (x - k) ((k : ℝ) + 1 - x)]
+      have hy_hi : (n : ℝ) + 1 < (k : ℝ) + 1 := by
+        linarith [(abs_lt.mp hy).2, min_le_right (x - k) ((k : ℝ) + 1 - x)]
+      have hn1 : k < n + 1 := by exact_mod_cast hy_lo
+      have hn2 : n + 1 < k + 1 := by exact_mod_cast hy_hi
+      omega
+  have hBclosed : IsClosed Bset := isClosed_singleton
+  have hAbdd : BMetric.IsBoundedSet unboundedExcessDist Aset := by
+    refine BMetric.isBoundedSet_iff.mpr ⟨1, zero_le_one, ?_⟩
+    rintro _ ⟨m, rfl⟩ _ ⟨n, rfl⟩
+    have hm0 : (m : ℝ) + 1 ≠ 0 := by positivity
+    have hn0 : (n : ℝ) + 1 ≠ 0 := by positivity
+    dsimp only [unboundedExcessDist]
+    simp only [hm0, hn0, or_self, ↓reduceIte]
+    exact min_le_left _ _
+  have hBbdd : BMetric.IsBoundedSet unboundedExcessDist Bset :=
+    (hd.isClosedBoundedSub_singleton (mem_univ 0)).isBoundedSet
+  let A : ClosedBoundedSub unboundedExcessDist Set.univ :=
+    ⟨Aset, subset_univ _, ⟨1, ⟨0, by simp⟩⟩, hAclosed, hAbdd⟩
+  let B : ClosedBoundedSub unboundedExcessDist Set.univ :=
+    ⟨Bset, subset_univ _, ⟨0, rfl⟩, hBclosed, hBbdd⟩
+  have hpt : ∀ n : ℕ, BMetric.ptSetDist unboundedExcessDist ((n : ℝ) + 1) Bset = (n : ℝ) + 1 := by
+    intro n
+    change sInf ((fun b ↦ unboundedExcessDist ((n : ℝ) + 1) b) '' {0}) = (n : ℝ) + 1
+    simp [unboundedExcessDist, abs_of_pos (by positivity : (0 : ℝ) < (n : ℝ) + 1)]
+  have hnotBdd : ¬ BddAbove ((fun a ↦ BMetric.ptSetDist unboundedExcessDist a Bset) '' Aset) := by
+    rintro ⟨M, hM⟩
+    obtain ⟨n, hn⟩ := exists_nat_gt M
+    have hle : (n : ℝ) + 1 ≤ M := by
+      rw [← hpt n]
+      exact hM ⟨(n : ℝ) + 1, ⟨n, rfl⟩, rfl⟩
+    linarith
+  have heex : eexcess unboundedExcessDist Aset Bset = ⊤ := by
+    rw [eexcess_def, iSup₂_eq_top]
+    intro r hr
+    obtain ⟨n, hn⟩ := exists_nat_gt r.toReal
+    refine ⟨(n : ℝ) + 1, ⟨n, rfl⟩, ?_⟩
+    rw [hpt n, ← ENNReal.ofReal_toReal hr.ne, ENNReal.ofReal_lt_ofReal_iff (by positivity)]
+    linarith
+  have hex0 : excess unboundedExcessDist Aset Bset = 0 := by
+    rw [excess_def, Real.sSup_of_not_bddAbove hnotBdd]
+  refine ⟨ℝ, inferInstance, inferInstance, unboundedExcessDist, Set.univ, A, B, hd, hnotBdd, heex,
+    fun γ hγ ↦ ?_⟩
+  obtain ⟨n, hn⟩ := exists_nat_gt γ
+  refine ⟨(n : ℝ) + 1, ⟨n, rfl⟩, fun b hb ↦ ?_⟩
+  change ¬ unboundedExcessDist ((n : ℝ) + 1) b ≤ excess unboundedExcessDist Aset Bset + γ
+  rw [show b = 0 from hb, hex0, zero_add]
+  have hd0 : unboundedExcessDist ((n : ℝ) + 1) 0 = (n : ℝ) + 1 := by
+    simp [unboundedExcessDist, abs_of_pos (by positivity : (0 : ℝ) < (n : ℝ) + 1)]
+  rw [hd0]
+  linarith
 
 end ExcessAndSelection
 end ClosedBoundedAndExcess

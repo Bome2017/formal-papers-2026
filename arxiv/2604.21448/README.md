@@ -24,7 +24,7 @@ imported from `Mathlib` and `PaperLib` (`Matrix.infinitesimalStrain`,
 
 ## Formalization Notes
 
-### 1. Radical Constant in Remark 1 (`\label{rem:limit_line}`, `article.tex:480–482`, `arXiv:2604.21448v3`)
+### 1. Radical Constant in Remark 1 (Eq. (41), `article.tex:477–488`, `arXiv:2604.21448v3`)
 
 In Remark 1 (`article.tex`, lines 480–482, unchanged in `arXiv:2604.21448v3`), the half-period
 high-restitution relation is printed as
@@ -52,10 +52,10 @@ The constant `2` under the square root on the left-hand side is a minor typograp
    `2`, the equivalence with the printed right-hand side holds across the full underdamped interval
    $\tilde{\vartheta} \in [0, 2/\pi)$ and $\mathcal{E} \in (0, 1]$
    (`Papers.arxiv_2604_21448.equiv_continuum_restitution_f_repaired`), its right-derivative at
-   $\tilde{\vartheta} = 0$ agrees with the $-\pi^2 / 2$ slope of Eq. `\eqref{eq:continuum_restitution_d}`
+   $\tilde{\vartheta} = 0$ agrees with the $-\pi^2 / 2$ slope of Eq. (37)
    (`Papers.arxiv_2604_21448.hasDerivWithinAt_halfPeriodRestitutionRepaired_zero` and
    `Papers.arxiv_2604_21448.hasDerivWithinAt_continuumRestitutionSmooth_zero`), it strictly
-   underestimates Eq. `\eqref{eq:continuum_restitution_d}` for all $\tilde{\vartheta} \in (0, 2/\pi)$
+   underestimates Eq. (37) for all $\tilde{\vartheta} \in (0, 2/\pi)$
    (`Papers.arxiv_2604_21448.halfPeriodRestitutionRepaired_lt_smooth`), and the right-hand side
    approaches $2/\pi$ as $\mathcal{E} \to 0^+$
    (`Papers.arxiv_2604_21448.tendsto_halfPeriodViscosityRHS_zero_right`), matching all surrounding

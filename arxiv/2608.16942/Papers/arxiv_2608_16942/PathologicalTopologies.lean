@@ -78,34 +78,35 @@ Functions"* (`arXiv:2608.16942`), Section `s11_pathological.tex`:
 * `s11_pathological.tex`:
   - Test #6 (lines 5–16): `not_isMeagre_and_volume_ne_zero_of_isOpen_tauQ`,
     `not_isMeagre_and_volume_ne_zero_of_isOpen_tauH`.
-  - `\label{thm:7.1}`, `\label{prop:7.2}`: `hamelBoundedSupp_isClosed_tauQ`,
+  - Theorem 7.2, Proposition 7.3: `hamelBoundedSupp_isClosed_tauQ`,
     `hamelBoundedSupp_interior_eq_empty_tauQ`, `hamelBoundedSupp_isNowhereDense_tauQ`,
     `isMeagre_univ_tauQ`, `isMeagre_univ_withTopology_tauQ`.
-  - `\label{thm:7.3}`, `\label{lem:7.4}`: `hamelBoundedSupp_isClosed_tauH`,
+  - Theorem 7.7, Lemma 7.8: `hamelBoundedSupp_isClosed_tauH`,
     `hamelBoundedSupp_interior_eq_empty_tauH`, `hamelBoundedSupp_isNowhereDense_tauH`,
     `isMeagre_univ_tauH`, `isMeagre_univ_withTopology_tauH`.
-  - `\label{lem:7.6}`: `isClosed_tauQ_of_subset_linearIndep`.
-  - `\label{lem:7.7}`: `isClosed_tauH_of_linearIndep`.
-  - `\label{thm:7.5}` and Remark (line 148): `banach_protasov_partition_rat_linearIndep`,
+  - Lemma 7.13: `isClosed_tauQ_of_subset_linearIndep`.
+  - Lemma 7.14: `isClosed_tauH_of_linearIndep`.
+  - Theorem 7.11 and Remark 7.12 (line 148): `banach_protasov_partition_rat_linearIndep`,
     `isQSpace_tauQ_of_continuumHypothesis`, `isQSpace_tauH_of_continuumHypothesis`,
     `isSigmaDiscreteSubspace_univ_tauQ_of_continuumHypothesis`,
     `not_isQSetSpace_tauQ_of_continuumHypothesis`,
     `isSigmaDiscreteSubspace_univ_tauH_of_continuumHypothesis`,
     `not_isQSetSpace_tauH_of_continuumHypothesis`.
-  - `\label{thm:7.8}`: `isOpen_irrational_tauQ`, `irrational_inter_interval_comeagre_and_ne`,
+  - Theorem 7.15: `isOpen_irrational_tauQ`, `irrational_inter_interval_comeagre_and_ne`,
     `irrational_inter_openInterval_comeagre_and_ne` (with nondegeneracy hypothesis; see
     Formalization notes below and `singleton_zero_interval_irrational_inter_not_comeagre`,
     `singleton_sqrt_two_interval_irrational_inter_eq`).
-  - `\label{thm:7.9}`: `isOpen_irrational_tauH`.
-  - `\label{rem:7.10}`: `isOpen_transcendental_tauQ`, `isOpen_transcendental_tauH`.
-  - `\label{thm:7.11}` and Remark (line 308): `isNowhereDense_rat_tauQ`, `isClosed_rat_tauQ`,
+  - Theorem 7.19: `isOpen_irrational_tauH`.
+  - Remark 7.20: `isOpen_transcendental_tauQ`, `isOpen_transcendental_tauH`.
+  - Theorem 7.21 and Remark 7.22 (line 308): `isNowhereDense_rat_tauQ`, `isClosed_rat_tauQ`,
     `rat_mem_closure_diff_singleton_tauQ`.
-  - Rationals nowhere dense in $\tau_{\mathcal{H}}$ (lines 312–328): `isNowhereDense_rat_tauH`.
+  - Theorem 7.23 (rationals nowhere dense in $\tau_{\mathcal{H}}$, lines 312–328):
+    `isNowhereDense_rat_tauH`.
 
 ## Formalization notes
 
-* `s11_pathological.tex`, lines 264–276 (embedded lemmas inside
-  the proof of `\label{thm:7.8}`): the text states that `(ℝ \ ℚ) ∩ I` is comeagre in `I` *"for
+* `s11_pathological.tex`, lines 264–276 (embedded Lemmas 7.17–7.18 inside
+  the proof of Theorem 7.15): the text states that `(ℝ \ ℚ) ∩ I` is comeagre in `I` *"for
   every nonempty Euclidean interval `I`"* (line 265), that `(ℝ \ ℚ) ∩ I ≠ I` (line 272), and in
   its proof (line 275) that *"every nonempty interval `I` contains a rational number"*, omitting
   the word *nondegenerate* present elsewhere in the paper (`s02_preliminaries.tex`, line 131;
@@ -117,7 +118,7 @@ Functions"* (`arXiv:2608.16942`), Section `s11_pathological.tex`:
   `(hI_nd : ∃ a ∈ I, ∃ b ∈ I, a < b)`. See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_16942
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,21 +19,21 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Exponential Clustering on Thin Cylinders (`thm:clustering`, Headline Theorem 1.6)
+# Exponential Clustering on Thin Cylinders (`thm:clustering`, Headline Theorem 1.8)
 
-Formalization of Headline Theorem 1.6 (`FQHS_as_MPS_Arxiv.tex`, lines 541--548 and 2024--2031) of
+Formalization of Headline Theorem 1.8 (`FQHS_as_MPS_CMP.tex`, lines 541--548 and 2024--2031) of
 Severin Schraven and Simone Warzel, *"Fractional Quantum Hall States: Infinite Matrix Product
-Representation and its Implications"* (`arXiv:2601.12165v1`).
+Representation and its Implications"* (`arXiv:2601.12165v3`).
 
 ## Main declarations
 
 - `clusterConst`, `clusterConst_pos`: explicit `(q, γ)`-independent prefactor depending only on the
-  multiset support cardinalities `A.wordLen` and `B.wordLen` (`FQHS_as_MPS_Arxiv.tex`, lines
+  multiset support cardinalities `A.wordLen` and `B.wordLen` (`FQHS_as_MPS_CMP.tex`, lines
   1727--1731).
 - `inner_cylWord_right_eq_adjoint`, `inner_cylWord_self_sub_eq`, `norm_endExpectation_word_sub_le`:
   adjoint quadratic-form perturbation identity repairing the bosonic `‖O^* Ψ_{b,N}^{(AB)}‖` step on
   `L2028`.
-- `exponential_clustering`: Headline Theorem 1.6 (`thm:clustering`, `L541`--`548`) for all `1 ≤ q`
+- `exponential_clustering`: Headline Theorem 1.8 (`thm:clustering`, `L541`--`548`) for all `1 ≤ q`
   and `0 < C_q(γ)`, proving exponential decay `≤ clusterConst A.wordLen B.wordLen *
   exp(-(C_q(γ) / 6) * dist(supp A, supp B))` uniformly across all roots `(N, b)`.
 - `exponential_clustering_odd`: fermionic (`Odd q`) refinement with universal `(q, γ, A, B)`-
@@ -58,7 +58,7 @@ open scoped ComplexConjugate
 
 section AdjointPerturbation
 
-/-- Explicit universal prefactor `C(w_A, w_B)` in Theorem 1.6 (`exponential_clustering`), depending
+/-- Explicit universal prefactor `C(w_A, w_B)` in Theorem 1.8 (`exponential_clustering`), depending
 only on the multiset support cardinalities `w_A = A.wordLen` and `w_B = B.wordLen`
 (`L1727`--`1731`). -/
 @[expose] def clusterConst (wA wB : ℕ) : ℝ :=
@@ -72,7 +72,7 @@ theorem clusterConst_pos (wA wB : ℕ) : 0 < clusterConst wA wB := by
   positivity
 
 /-- Adjoint identity on `CylFockCore`: `(c_X^* c_Y)^* = c_Y^* c_X` with respect to the Fock inner
-product (`FQHS_as_MPS_Arxiv.tex`, line 2028). -/
+product (`FQHS_as_MPS_CMP.tex`, line 2028). -/
 theorem inner_cylWord_right_eq_adjoint (q : ℕ) (γ : ℝ) [Fact (0 < γ)] (X Y : List ℕ)
     (u v : CylFockCore q γ) :
     ⟪(u : CylFockSpace q γ),
@@ -290,7 +290,7 @@ private lemma norm_endExpectation_word_sub_le_of_odd {q N : ℕ} (hq : 1 ≤ q) 
 
 end AdjointPerturbation
 
-/-! ### 2. Headline Theorem 1.6 (`thm:clustering`, `L541`--`548`) -/
+/-! ### 2. Headline Theorem 1.8 (`thm:clustering`, `L541`--`548`) -/
 
 section Theorem16
 
@@ -311,7 +311,7 @@ private lemma endExpectation_smul_sign (q : ℕ) (γ : ℝ) [Fact (0 < γ)] {N :
   rw [endExpectation_def, endExpectation_def, LinearMap.smul_apply, Submodule.coe_smul,
     inner_smul_right, mul_div_assoc]
 
-/-- Shared distance threshold `d₀ > 0` for Theorem 1.6 (`exponential_clustering` and
+/-- Shared distance threshold `d₀ > 0` for Theorem 1.8 (`exponential_clustering` and
 `exponential_clustering_odd`). -/
 private lemma exists_clustering_threshold {q : ℕ} (hq : 1 ≤ q) {γ : ℝ} [Fact (0 < γ)]
     (hγ : 0 < cylDecayRate q γ) :
@@ -517,7 +517,7 @@ private lemma normalized_cov_bound_of_parts {q N : ℕ} (hq : 1 ≤ q) {γ : ℝ
     _ ≤ (5 * MAB + 47 * MA * MB) * E :=
         (add_le_add (add_le_add hb_AB hb_covt) (add_le_add hb_A hb_B)).trans_eq (by ring)
 
-/-- **Headline Theorem 1.6 (`thm:clustering`, `FQHS_as_MPS_Arxiv.tex`, lines 541--548 and
+/-- **Headline Theorem 1.8 (`thm:clustering`, `FQHS_as_MPS_CMP.tex`, lines 541--548 and
 2024--2031)**: for every `q ≥ 1` and every inverse cylinder radius `γ > 0` with strictly positive
 decay rate `C_q(γ) > 0`, there exists a distance threshold `d_q(γ) > 0` such that for all local
 observables `A, B ∈ 𝒪_loc` with `max supp A < min supp B` and `dist(supp A, supp B) ≥ d_q(γ)` and
@@ -575,7 +575,7 @@ theorem exponential_clustering {q : ℕ} (hq : 1 ≤ q) {γ : ℝ} [Fact (0 < γ
         simpa only [← B.wordLen_def] using pB.2.2⟩
     (abs_truncated_cov_cylWavefnAB_le hq hγ b hsep hd_3q9)
 
-/-- Fermionic (`Odd q`) refinement of Theorem 1.6 (`exponential_clustering`) with universal
+/-- Fermionic (`Odd q`) refinement of Theorem 1.8 (`exponential_clustering`) with universal
 `(q, γ, A, B)`-independent prefactor `52`. -/
 theorem exponential_clustering_odd {q : ℕ} (hq : 1 ≤ q) (hodd : Odd q) {γ : ℝ} [Fact (0 < γ)]
     (hγ : 0 < cylDecayRate q γ) :

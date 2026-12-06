@@ -39,6 +39,8 @@ guarantees, and its stability radius under bounded inter-date radiometric pertur
 - `leaderClusterStrict`, `leaderClusterStrict_covering`, `leaderClusterStrict_packing`: strict
   threshold variant (`dist < ε`) used in cross-validation comparisons.
 - `norm_sub_sq_eq_inner`: expanded squared-norm identity in a real inner product space.
+- `lloydRecenter`: one Lloyd-style refinement pass re-centering each prototype to the mean of its
+  nearest-prototype assigned points.
 - `leaderCluster_order_sensitive`, `lloyd_recentering_violates_packing`: explicit counterexamples
   showing visitation-order dependence and showing that Lloyd re-centering can break `ε`-packing.
 
@@ -49,9 +51,9 @@ guarantees, and its stability radius under bounded inter-date radiometric pertur
 - `arXiv:2607.23609v1`, Section 3.4, Proposition 3:
   `leaderCluster_covering`, `leaderCluster_packing`, `stability_radius`,
   `leaderCluster_stability_radius`.
-- `arXiv:2607.23609v1`, Section 4.4: `leaderCluster_order_sensitive`,
+- `arXiv:2607.23609v1`, Section 5.4: `leaderCluster_order_sensitive`, `lloydRecenter`,
   `lloyd_recentering_violates_packing`.
-- `arXiv:2607.23609v1`, Section 4.7: `leaderClusterStrict`,
+- `arXiv:2607.23609v1`, Section 5.8: `leaderClusterStrict`,
   `leaderClusterStrict_covering`, `leaderClusterStrict_packing`, `norm_sub_sq_eq_inner`.
 
 ## Formalization Notes
@@ -59,7 +61,7 @@ guarantees, and its stability radius under bounded inter-date radiometric pertur
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_23609
 
@@ -81,15 +83,15 @@ noncomputable def leaderCluster (ε : ℝ) (xs : List X) : List X :=
 
 lemma leaderClusterStep_def (ε : ℝ) (acc : List X) (z : X) :
     leaderClusterStep ε acc z =
-      by classical exact if ∃ c ∈ acc, dist z c ≤ ε then acc else acc ++ [z] :=
+      by classical exact if ∃ c ∈ acc, dist z c ≤ ε then acc else acc ++ [z] := by
   rfl
 
 lemma leaderCluster_def (ε : ℝ) (xs : List X) :
-    leaderCluster ε xs = xs.foldl (leaderClusterStep ε) [] :=
+    leaderCluster ε xs = xs.foldl (leaderClusterStep ε) [] := by
   rfl
 
 @[simp]
-theorem leaderCluster_nil (ε : ℝ) : leaderCluster ε ([] : List X) = [] :=
+theorem leaderCluster_nil (ε : ℝ) : leaderCluster ε ([] : List X) = [] := by
   rfl
 
 private lemma foldl_leaderClusterStep_prefix (ε : ℝ) (acc xs : List X) :
@@ -408,11 +410,11 @@ noncomputable def leaderClusterStrict (ε : ℝ) (xs : List X) : List X :=
 
 lemma leaderClusterStrictStep_def (ε : ℝ) (acc : List X) (z : X) :
     leaderClusterStrictStep ε acc z =
-      by classical exact if ∃ c ∈ acc, dist z c < ε then acc else acc ++ [z] :=
+      by classical exact if ∃ c ∈ acc, dist z c < ε then acc else acc ++ [z] := by
   rfl
 
 lemma leaderClusterStrict_def (ε : ℝ) (xs : List X) :
-    leaderClusterStrict ε xs = xs.foldl (leaderClusterStrictStep ε) [] :=
+    leaderClusterStrict ε xs = xs.foldl (leaderClusterStrictStep ε) [] := by
   rfl
 
 private lemma foldl_leaderClusterStrictStep_prefix (ε : ℝ) (acc xs : List X) :
@@ -589,20 +591,125 @@ theorem leaderCluster_order_sensitive :
       simp only [leaderClusterStep_def, hex, ↓reduceIte]
     rw [h1, h0, h2]
 
+/-- One Lloyd-style refinement pass over prototype list `C` and point sequence `xs` under a
+nearest-prototype assignment `assign : E → E`: each prototype `c ∈ C` is re-centered to the
+mean of the points in `xs` assigned to `c` (remaining `c` if its assigned cluster in `xs` is
+empty). -/
+noncomputable def lloydRecenter {E : Type*} [AddCommMonoid E] [Module ℝ E]
+    (C xs : List E) (assign : E → E) : List E := by
+  classical
+  exact C.map fun c ↦
+    let pts := xs.filter (fun x ↦ decide (assign x = c))
+    if pts.isEmpty then c else (pts.length : ℝ)⁻¹ • pts.sum
+
+lemma lloydRecenter_def {E : Type*} [AddCommMonoid E] [Module ℝ E]
+    (C xs : List E) (assign : E → E) :
+    lloydRecenter C xs assign =
+      by classical
+         exact C.map fun c ↦
+           let pts := xs.filter (fun x ↦ decide (assign x = c))
+           if pts.isEmpty then c else (pts.length : ℝ)⁻¹ • pts.sum := by
+  rfl
+
 /-- Lloyd-style re-centering of leader prototypes to cluster means can violate the `ε`-packing
-property: on `{0, 1.4, 1.6, 1.7}` with `ε = 1.5`, initial leaders `0` and `1.6` satisfy
-`dist 0 1.6 > 1.5`, whereas the cluster means `(0 + 1.4) / 2 = 0.7` and `(1.6 + 1.7) / 2 = 1.65`
-satisfy `dist 0.7 1.65 = 0.95 ≤ 1.5`. -/
+property: on `xs = [0, 3 / 2, 7 / 10, 4 / 5]` with `ε = 1`, `leaderCluster ε xs = [0, 3 / 2]`
+satisfies `ε`-packing (`1 < dist 0 (3 / 2)`), yet for every nearest-prototype assignment `assign` on
+`xs`, `lloydRecenter (leaderCluster ε xs) xs assign` yields `[7 / 20, 23 / 20]`, whose distinct
+prototypes satisfy `dist (7 / 20) (23 / 20) = 4 / 5 ≤ 1 = ε`. -/
 theorem lloyd_recentering_violates_packing :
-    let ε : ℝ := 3 / 2
-    let c₁ : ℝ := 0
-    let c₂ : ℝ := 8 / 5
-    let m₁ : ℝ := (0 + 7 / 5) / 2
-    let m₂ : ℝ := (8 / 5 + 17 / 10) / 2
-    ε < dist c₁ c₂ ∧ dist m₁ m₂ ≤ ε := by
+    let ε : ℝ := 1
+    let xs : List ℝ := [0, 3 / 2, 7 / 10, 4 / 5]
+    let C := leaderCluster ε xs
+    C = [0, 3 / 2] ∧
+      (∀ c ∈ C, ∀ c' ∈ C, c ≠ c' → ε < dist c c') ∧
+      (∃ assign : ℝ → ℝ, ∀ x ∈ xs, IsNearestPrototype C x (assign x)) ∧
+      (∀ assign : ℝ → ℝ, (∀ x ∈ xs, IsNearestPrototype C x (assign x)) →
+        lloydRecenter C xs assign = [7 / 20, 23 / 20] ∧
+          ∃ m₁ ∈ lloydRecenter C xs assign, ∃ m₂ ∈ lloydRecenter C xs assign,
+            m₁ ≠ m₂ ∧ dist m₁ m₂ ≤ ε) := by
   dsimp only
-  rw [Real.dist_eq, Real.dist_eq]
-  norm_num
+  have hC : leaderCluster (1 : ℝ) ([0, 3 / 2, 7 / 10, 4 / 5] : List ℝ) = [0, 3 / 2] := by
+    simp only [leaderCluster_def, List.foldl_cons, List.foldl_nil]
+    have h0 : leaderClusterStep (1 : ℝ) [] (0 : ℝ) = [0] := by
+      classical
+      simp [leaderClusterStep_def]
+    have h32 : leaderClusterStep (1 : ℝ) [0] (3 / 2 : ℝ) = [0, 3 / 2] := by
+      classical
+      have hnex : ¬∃ c ∈ ([0] : List ℝ), dist (3 / 2 : ℝ) c ≤ 1 := by
+        simp only [List.mem_singleton, exists_eq_left, Real.dist_eq]
+        norm_num
+      simp only [leaderClusterStep_def, hnex, ↓reduceIte, List.singleton_append]
+    have h710 : leaderClusterStep (1 : ℝ) [0, 3 / 2] (7 / 10 : ℝ) = [0, 3 / 2] := by
+      classical
+      have hex : ∃ c ∈ ([0, 3 / 2] : List ℝ), dist (7 / 10 : ℝ) c ≤ 1 :=
+        ⟨0, by simp, by rw [Real.dist_eq]; norm_num⟩
+      simp only [leaderClusterStep_def, hex, ↓reduceIte]
+    have h45 : leaderClusterStep (1 : ℝ) [0, 3 / 2] (4 / 5 : ℝ) = [0, 3 / 2] := by
+      classical
+      have hex : ∃ c ∈ ([0, 3 / 2] : List ℝ), dist (4 / 5 : ℝ) c ≤ 1 :=
+        ⟨0, by simp, by rw [Real.dist_eq]; norm_num⟩
+      simp only [leaderClusterStep_def, hex, ↓reduceIte]
+    rw [h0, h32, h710, h45]
+  refine ⟨hC, fun _ hc _ hc' hne ↦ leaderCluster_packing hc hc' hne, ?_, ?_⟩
+  · refine ⟨fun x ↦ if dist x (0 : ℝ) ≤ dist x (3 / 2) then 0 else 3 / 2, fun x _ ↦ ?_⟩
+    rw [hC]
+    dsimp only
+    split_ifs with hx
+    · refine ⟨by simp, fun c' hc' ↦ ?_⟩
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hc'
+      rcases hc' with rfl | rfl
+      · exact le_rfl
+      · exact hx
+    · refine ⟨by simp, fun c' hc' ↦ ?_⟩
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hc'
+      rcases hc' with rfl | rfl
+      · exact le_of_not_ge hx
+      · exact le_rfl
+  · intro assign hassign
+    rw [hC] at hassign ⊢
+    have hnear_eq : ∀ {x a b : ℝ}, IsNearestPrototype [0, 3 / 2] x (assign x) →
+        a ∈ ([0, 3 / 2] : List ℝ) → b ∈ ([0, 3 / 2] : List ℝ) →
+        (∀ y ∈ ([0, 3 / 2] : List ℝ), y = a ∨ y = b) →
+        dist x a < dist x b → assign x = a := by
+      intro x a b ⟨hmem, hmin⟩ _ hb huniv hlt
+      rcases huniv (assign x) hmem with ha' | hb'
+      · exact ha'
+      · exfalso
+        have hle := hmin a (by assumption)
+        rw [hb'] at hle
+        linarith
+    have huniv : ∀ y ∈ ([0, 3 / 2] : List ℝ), y = (0 : ℝ) ∨ y = 3 / 2 := by
+      intro y hy
+      simpa using hy
+    have huniv' : ∀ y ∈ ([0, 3 / 2] : List ℝ), y = (3 / 2 : ℝ) ∨ y = 0 := by
+      intro y hy
+      simpa [or_comm] using hy
+    have ha0 : assign 0 = 0 :=
+      hnear_eq (hassign 0 (by simp)) (by simp) (by simp) huniv
+        (by rw [Real.dist_eq, Real.dist_eq]; norm_num)
+    have ha32 : assign (3 / 2) = 3 / 2 :=
+      hnear_eq (hassign (3 / 2) (by simp)) (by simp) (by simp) huniv'
+        (by rw [Real.dist_eq, Real.dist_eq]; norm_num)
+    have ha710 : assign (7 / 10) = 0 :=
+      hnear_eq (hassign (7 / 10) (by simp)) (by simp) (by simp) huniv
+        (by rw [Real.dist_eq, Real.dist_eq]; norm_num)
+    have ha45 : assign (4 / 5) = 3 / 2 :=
+      hnear_eq (hassign (4 / 5) (by simp)) (by simp) (by simp) huniv'
+        (by rw [Real.dist_eq, Real.dist_eq]; norm_num)
+    have hrecenter :
+        lloydRecenter [0, 3 / 2] [0, 3 / 2, 7 / 10, 4 / 5] assign = [7 / 20, 23 / 20] := by
+      classical
+      have hne1 : (3 / 2 : ℝ) ≠ 0 := by norm_num
+      have hne2 : (0 : ℝ) ≠ 3 / 2 := by norm_num
+      simp only [lloydRecenter_def, List.map_cons, List.map_nil, List.filter_cons,
+        List.filter_nil, ha0, ha32, ha710, ha45, decide_true, decide_false,
+        hne1, hne2, List.isEmpty_cons, Bool.false_eq_true, ↓reduceIte,
+        List.length_cons, List.length_nil, List.sum_cons, List.sum_nil, smul_eq_mul]
+      norm_num
+    refine ⟨hrecenter, 7 / 20, ?_, 23 / 20, ?_, by norm_num, ?_⟩
+    · rw [hrecenter]; simp
+    · rw [hrecenter]; simp
+    · rw [Real.dist_eq]; norm_num
 
 end CrossValidationVariants
 

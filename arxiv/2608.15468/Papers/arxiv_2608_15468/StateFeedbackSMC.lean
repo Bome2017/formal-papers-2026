@@ -97,6 +97,7 @@ open scoped Matrix Matrix.Norms.L2Operator InnerProductSpace
 section SlidingVariable
 
 /-- Sliding variable `s = y - K η` for state-feedback sliding mode control. -/
+@[nolint defsWithUnderscore]
 noncomputable def slidingVar {m : ℕ} (K : Matrix (Fin 1) (Fin m) ℝ)
     (η : EuclideanSpace ℝ (Fin m)) (y : ℝ) : ℝ :=
   y - (matCLM K η) 0
@@ -146,6 +147,7 @@ end SlidingVariable
 section ControlAndModulation
 
 /-- Discontinuous state-feedback sliding mode control law `u = -sgn(k_p) ρ sgn(s)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stateFeedbackControl (k_p ρ s : ℝ) : ℝ :=
   -ODE.scalarSgn k_p * ρ * ODE.scalarSgn s
 
@@ -161,6 +163,7 @@ theorem stateFeedbackControl_apply (k_p ρ s : ℝ) :
   unfold stateFeedbackControl; rfl
 
 /-- Filippov set-valued regularization of `stateFeedbackControl`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stateFeedbackSetValuedControl (k_p ρ s : ℝ) : Set ℝ :=
   {u | ∃ w ∈ ODE.setValuedSgn s, u = -ODE.scalarSgn k_p * ρ * w}
 
@@ -185,6 +188,7 @@ theorem stateFeedbackControl_mem_stateFeedbackSetValuedControl (k_p ρ s : ℝ) 
 
 /-- Modulation-function lower bound `IsStateFeedbackModulation` with gain lower bound `k_min`
 and reaching margin `c`. -/
+@[nolint defsWithUnderscore]
 def IsStateFeedbackModulation {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
     (B₀ : Matrix (Fin m) (Fin 1) ℝ) (A₁ : Matrix (Fin 1) (Fin m) ℝ)
     (K : Matrix (Fin 1) (Fin m) ℝ) (B₁ k_min c : ℝ) (d : ℝ → ℝ)
@@ -217,6 +221,7 @@ theorem isStateFeedbackModulation_iff {m : ℕ} {A₀ : Matrix (Fin m) (Fin m) �
   unfold IsStateFeedbackModulation; exact Iff.rfl
 
 /-- Canonical state-feedback modulation function achieving equality in the lower bound. -/
+@[nolint defsWithUnderscore]
 noncomputable def canonicalStateFeedbackModulation {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
     (B₀ : Matrix (Fin m) (Fin 1) ℝ) (A₁ : Matrix (Fin 1) (Fin m) ℝ)
     (K : Matrix (Fin 1) (Fin m) ℝ) (B₁ k_min c : ℝ) (d : ℝ → ℝ)
@@ -523,6 +528,7 @@ section ClosedLoopFilippov
 
 /-- Closed-loop Filippov trajectory predicate on `[t₀, ∞)` for the normal-form plant under
 set-valued state-feedback sliding mode control `stateFeedbackSetValuedControl`. -/
+@[nolint defsWithUnderscore]
 def IsStateFeedbackFilippovSol {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
     (B₀ : Matrix (Fin m) (Fin 1) ℝ) (A₁ : Matrix (Fin 1) (Fin m) ℝ)
     (K : Matrix (Fin 1) (Fin m) ℝ) (B₁ k_p : ℝ)
@@ -659,12 +665,6 @@ theorem IsStateFeedbackFilippovSol.isAbsolutelyContinuousOn_y
 
 end FilippovAccessors
 
-private noncomputable def scalarToEuclidCLM : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1) where
-  toFun := scalarToEuclid
-  map_add' := scalarToEuclid_add
-  map_smul' := scalarToEuclid_smul
-  cont := continuous_induced_rng.2 (continuous_pi fun _ ↦ continuous_id)
-
 private noncomputable def euclidScalarCLM : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ :=
   PiLp.proj 2 (fun _ : Fin 1 ↦ ℝ) 0
 
@@ -682,7 +682,7 @@ private lemma plantStateCLM_apply {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
     (p : EuclideanSpace ℝ (Fin m) × ℝ) :
     plantStateCLM A₀ B₀ A₁ B₁ p =
       (matCLM A₀ p.1 + matCLM B₀ (scalarToEuclid p.2), (matCLM A₁ p.1) 0 + B₁ * p.2) := by
-  simp [plantStateCLM, scalarToEuclidCLM, euclidScalarCLM, mul_comm]
+  simp [plantStateCLM, scalarToEuclidCLM_apply, euclidScalarCLM, mul_comm]
 
 private noncomputable def slidingCLM {m : ℕ} (K : Matrix (Fin 1) (Fin m) ℝ) :
     (EuclideanSpace ℝ (Fin m) × ℝ) →L[ℝ] ℝ :=
@@ -1316,8 +1316,9 @@ theorem stateFeedback_exponential_stabilization {m : ℕ}
       rw [hv1, hy_eq s hmem_icc.1, ← euclidScalar_def, scalarToEuclid_euclidScalar,
         ← matCLM_mul_apply, matCLM_add, add_apply, Pi.zero_apply, add_zero]
     rw [hdiff, intervalIntegral.integral_congr_ae hae_eq]
-  have hCLM : (matCLM (A₀ + B₀ * K)).IsHurwitzStable :=
-    (Matrix.isHurwitzStable_toEuclideanCLM_iff (A₀ + B₀ * K)).mpr hH
+  have hCLM : (matCLM (A₀ + B₀ * K)).IsHurwitzStable := by
+    rw [matCLM_def]
+    exact (Matrix.isHurwitzStable_toEuclideanCLM_iff (A₀ + B₀ * K)).mpr hH
   obtain ⟨Kexp, α, hKexp, hα, hiss⟩ := ODE.exists_iss_bound_Ici_of_isHurwitzStable hCLM
   let M : ℝ := Kexp * (‖η t₁‖ + 1)
   have hM : 0 < M := by positivity
@@ -1354,6 +1355,7 @@ end ClosedLoopFilippov
 section Section5Witness
 
 /-- Benchmark state-feedback gain `K = [3]`. -/
+@[nolint defsWithUnderscore]
 def section5StateFeedbackGain : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ ↦ 3
 
 /-- Definitional unfolding of `section5StateFeedbackGain`. -/

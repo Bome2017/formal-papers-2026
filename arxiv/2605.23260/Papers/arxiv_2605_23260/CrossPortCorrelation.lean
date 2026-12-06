@@ -46,12 +46,14 @@ with Fluid Antenna Multiple Access"* (`arXiv:2605.23260v1`), under standard Lean
     `desiredPower` and `interferencePower`.
   - `interferencePower_mrt_ref_le`, `inv_sub_one_le_portSIR_mrt_ref`,
     `ae_pos_interferencePower_mrt_ref`, `prob_portSIR_mrt_ref_lt_eq_zero_lt_mrtSirCdf`,
-    `mrtRefCounterexampleMeasure`, `counterexample_mrt_ref_outage_M8_U4`: deterministic
-    Cauchy–Schwarz coupling at the reference port $k = 1$ under MRT beamforming
-    ($V_1^{\mathrm{MRT}} \le (U - 1) U_1^{\mathrm{MRT}}$), almost-sure interference positivity
-    under mutually independent $\mathcal{CN}(\mathbf{0}, \mathbf{I}_M)$ reference-port channels,
-    zero reference-port MRT outage probability for $0 < \gamma < \frac{1}{U - 1}$ strictly below
-    `mrtSirCdf M (U - 1) gamma > 0`, and explicit product-measure witness at $M = 8, U = 4$.
+    `mrtRefCounterexampleMeasure`, `counterexample_mrt_ref_outage_M8_U4`,
+    `hasLaw_desiredPower_displaced_zero_mrt`: deterministic Cauchy–Schwarz coupling at the
+    reference port $k = 1$ under MRT beamforming ($V_1^{\mathrm{MRT}} \le (U - 1)
+    U_1^{\mathrm{MRT}}$), almost-sure interference positivity under mutually independent
+    $\mathcal{CN}(\mathbf{0}, \mathbf{I}_M)$ reference-port channels, zero reference-port MRT
+    outage probability for $0 < \gamma < \frac{1}{U - 1}$ strictly below
+    `mrtSirCdf M (U - 1) gamma > 0`, explicit product-measure witness at $M = 8, U = 4$, and
+    unconditional $\Gamma(1, 1)$ law for the random MRT precoder at an uncorrelated port.
 - **Random-Variable First-Order Taylor Linearized SIR Correlation**:
   - `relInterferenceFluctuation`, `linearizedSirRV`, `div_sub_linearizedSirRV`: relative
     interference fluctuation $\delta_k = (V_k - \bar{V}) / \bar{V}$, first-order linearized SIR
@@ -75,7 +77,7 @@ with Fluid Antenna Multiple Access"* (`arXiv:2605.23260v1`), under standard Lean
   `counterexample_mrtPortRhoX_gt_zfPortRhoX_W025_N8_M4_U4`.
 - Section II.C.1 Eq. (11), Section II.D Eq. (19) & Section III.A.1 Eqs. (24), (27):
   `hasLaw_portSIR_betaPrimeMeasure` through `counterexample_mrt_ref_outage_M8_U4`.
-- Appendix C, Eqs. (79)–(85): `relInterferenceFluctuation` through
+- Appendix C, Eqs. (80)–(88): `relInterferenceFluctuation` through
   `pearsonCorr_linearizedSirRV_eq`.
 -/
 
@@ -93,6 +95,7 @@ namespace Papers.arxiv_2605_23260
 /-- Geometric cross-port desired-signal gain correlation $\rho_U(k, \ell)$ between fluid-antenna
 ports $k$ and $\ell$ on a normalized aperture of length $W$ with $N$ uniformly spaced ports and
 effective signal and interference dimensions $(M_{\mathrm{eff}}, L)$. -/
+@[nolint defsWithUnderscore]
 def portRhoU (W : ℝ) (N k l : ℕ) (M_eff L : ℝ) : ℝ :=
   rhoU (portCorrelationMu W N k) (portCorrelationMu W N l) M_eff L
 
@@ -103,6 +106,7 @@ theorem portRhoU_def (W : ℝ) (N k l : ℕ) (M_eff L : ℝ) :
 
 /-- Geometric cross-port SIR correlation $\rho_X(k, \ell)$ between fluid-antenna ports $k$ and
 $\ell$ on a normalized aperture of length $W$ with $N$ uniformly spaced ports. -/
+@[nolint defsWithUnderscore]
 def portRhoX (W : ℝ) (N k l : ℕ) (M_eff L : ℝ) : ℝ :=
   rhoX (portCorrelationMu W N k) (portCorrelationMu W N l) M_eff L
 
@@ -113,6 +117,7 @@ theorem portRhoX_def (W : ℝ) (N k l : ℕ) (M_eff L : ℝ) :
 
 /-- Geometric cross-port SIR correlation $\rho_X^{\mathrm{MRT}}(k, \ell)$ under MRT precoding
 ($M_{\mathrm{eff}} = M$). -/
+@[nolint defsWithUnderscore]
 def mrtPortRhoX (W : ℝ) (N k l M L : ℕ) : ℝ :=
   mrtRhoX (portCorrelationMu W N k) (portCorrelationMu W N l) M L
 
@@ -123,6 +128,7 @@ theorem mrtPortRhoX_def (W : ℝ) (N k l M L : ℕ) :
 
 /-- Geometric cross-port SIR correlation $\rho_X^{\mathrm{ZF}}(k, \ell)$ under ZF precoding
 ($M_{\mathrm{eff}} = M - U + 1$). -/
+@[nolint defsWithUnderscore]
 def zfPortRhoX (W : ℝ) (N k l M U L : ℕ) : ℝ :=
   zfRhoX (portCorrelationMu W N k) (portCorrelationMu W N l) M U L
 
@@ -472,6 +478,7 @@ theorem prob_portSIR_mrt_ref_lt_eq_zero_lt_mrtSirCdf {Ω : Type*} [MeasurableSpa
 /-- Product-measure probability law on $(\mathbb{C}^8)^4$ of four mutually independent
 $\mathcal{CN}(\mathbf{0}, \mathbf{I}_8)$ reference-port channel vectors for the $M = 8, U = 4$
 multiuser configuration. -/
+@[nolint defsWithUnderscore]
 def mrtRefCounterexampleMeasure : Measure (Fin 4 → Fin 8 → ℂ) :=
   Measure.pi fun _ : Fin 4 ↦ properComplexGaussianMeasure (0 : Fin 8 → ℂ) 1
 
@@ -507,10 +514,63 @@ theorem counterexample_mrt_ref_outage_M8_U4 :
     hIndep hLaw (gamma := 1 / 6) (by norm_num) (by norm_num)
   exact ⟨hout.1, hout.2.2⟩
 
+/-- At an uncorrelated non-reference port ($\mu_k = 0$) with $M \ge 1$ and independent
+$\mathbf{x}_0, \mathbf{x}_k \sim \mathcal{CN}(\mathbf{0}, \mathbf{I}_M)$, even using the random
+MRT beamformer $\mathbf{w}_u^{\mathrm{MRT}} = \mathbf{x}_0 / \|\mathbf{x}_0\|$ unconditionally,
+the squared projection $|\mathbf{g}_{u,k}^{\mathsf{H}}\mathbf{w}_u^{\mathrm{MRT}}|^2$ has law
+$\mathrm{Exp}(1) = \Gamma(1, 1)$ rather than $\Gamma(M, 1)$. -/
+theorem hasLaw_desiredPower_displaced_zero_mrt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {M : ℕ} [NeZero M] {x0 xk : Ω → Fin M → ℂ}
+    (hx0 : HasLaw x0 (properComplexGaussianMeasure (0 : Fin M → ℂ) 1) P)
+    (hxk : HasLaw xk (properComplexGaussianMeasure (0 : Fin M → ℂ) 1) P)
+    (hind : IndepFun x0 xk P) :
+    HasLaw (fun ω ↦ desiredPower (displacedGaussianVec 0 (x0 ω) (xk ω)) (mrtPrecoder (x0 ω)))
+      (gammaMeasure 1 1) P := by
+  let μ := properComplexGaussianMeasure (0 : Fin M → ℂ) 1
+  have : IsProbabilityMeasure P := ⟨by
+    have hmap := congrArg (· Set.univ) hx0.map_eq
+    rwa [Measure.map_apply_of_aemeasurable hx0.aemeasurable MeasurableSet.univ,
+      Set.preimage_univ, measure_univ (μ := μ)] at hmap⟩
+  have hJoint : HasLaw (fun ω ↦ (x0 ω, xk ω)) (μ.prod μ) P :=
+    ⟨hx0.aemeasurable.prodMk hxk.aemeasurable,
+      ((indepFun_iff_map_prod_eq_prod_map_map hx0.aemeasurable hxk.aemeasurable).mp hind).trans
+        (by rw [hx0.map_eq, hxk.map_eq])⟩
+  let F : (Fin M → ℂ) × (Fin M → ℂ) → ℝ := fun p ↦ desiredPower p.2 (mrtPrecoder p.1)
+  have hF : Measurable F := by
+    simp_rw [F, desiredPower_def, hermitianInner_eq_sum, mrtPrecoder_def, vecNorm_def,
+      vecNormSq_def]
+    have hnorm : Measurable fun p : (Fin M → ℂ) × (Fin M → ℂ) ↦
+        Real.sqrt (∑ m : Fin M, ‖p.1 m‖ ^ 2) := by fun_prop
+    refine (continuous_norm.pow 2).measurable.comp (Finset.measurable_sum Finset.univ fun m _ ↦ ?_)
+    exact (by fun_prop : Measurable fun p : (Fin M → ℂ) × (Fin M → ℂ) ↦ star (p.2 m)).mul
+      (((Complex.continuous_ofReal.measurable.comp hnorm).inv).mul
+        (by fun_prop : Measurable fun p : (Fin M → ℂ) × (Fin M → ℂ) ↦ p.1 m))
+  have hProd : HasLaw F (gammaMeasure 1 1) (μ.prod μ) := by
+    refine HasLaw.mk hF.aemeasurable (Measure.ext fun s hs ↦ ?_)
+    rw [Measure.map_apply hF hs, Measure.prod_apply (hF hs)]
+    have hlaw_ref := hasLaw_desiredPower_ref_mrt (M := M) (P := μ) ⟨aemeasurable_id, Measure.map_id⟩
+    have hae_pos : ∀ᵐ z ∂μ, 0 < desiredPower z (mrtPrecoder z) :=
+      (ae_map_iff hlaw_ref.aemeasurable (measurableSet_lt measurable_const measurable_id)).mp
+        (hlaw_ref.map_eq ▸ ae_pos_gammaMeasure (M : ℝ) 1)
+    have hae_sec : ∀ᵐ z ∂μ, μ ((fun y ↦ (z, y)) ⁻¹' (F ⁻¹' s)) = gammaMeasure 1 1 s := by
+      filter_upwards [hae_pos] with z hz
+      have hz_ne : z ≠ 0 := fun h0 ↦ by simp [h0, desiredPower_def] at hz
+      have hlaw1 := hasLaw_desiredPower_of_vecNormSq_eq_one (vecNormSq_mrtPrecoder hz_ne)
+        (P := μ) ⟨aemeasurable_id, Measure.map_id⟩
+      have hmeas1 : Measurable fun y : Fin M → ℂ ↦ desiredPower y (mrtPrecoder z) := by
+        simp_rw [desiredPower_def, hermitianInner_eq_sum]
+        fun_prop
+      change μ ((fun y ↦ desiredPower y (mrtPrecoder z)) ⁻¹' s) = gammaMeasure 1 1 s
+      rw [← Measure.map_apply hmeas1 hs]
+      exact congrArg (· s) hlaw1.map_eq
+    rw [lintegral_congr_ae hae_sec, lintegral_const, measure_univ, mul_one]
+  simpa only [Function.comp_def, F, displacedGaussianVec_zero] using hProd.fun_comp hJoint
+
 /-! ### 3. Random-Variable First-Order Taylor Linearized SIR Correlation -/
 
 /-- Relative interference fluctuation $\delta_k(\omega) = (V_k(\omega) - \bar{V}) / \bar{V}$
 around a reference interference level $\bar{V}$. -/
+@[nolint defsWithUnderscore]
 def relInterferenceFluctuation {Ω : Type*} (V_k : Ω → ℝ) (barV : ℝ) (ω : Ω) : ℝ :=
   (V_k ω - barV) / barV
 
@@ -526,6 +586,7 @@ theorem relInterferenceFluctuation_apply {Ω : Type*} (V_k : Ω → ℝ) (barV :
 /-- First-order Taylor linearized per-port SIR random variable around $\bar{V}$:
 $X_{u,k}^{\mathrm{lin}}(\omega) = \frac{U_k(\omega)}{\bar{V}} -
 \frac{U_k(\omega)}{\bar{V}}\,\delta_k(\omega)$. -/
+@[nolint defsWithUnderscore]
 def linearizedSirRV {Ω : Type*} (U_k V_k : Ω → ℝ) (barV : ℝ) (ω : Ω) : ℝ :=
   (U_k ω / barV) - (U_k ω / barV) * relInterferenceFluctuation V_k barV ω
 

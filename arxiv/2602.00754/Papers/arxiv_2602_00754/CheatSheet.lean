@@ -1,20 +1,20 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Chandrima Kayal, Rajat Mittal, Sai Soumya
-   Nalli, Manaswi Paraashar, Karthikeya Polisetty, Jayalal Sarma, Nitin Saurabh, "Bounds for
-   Hardness Condensation in the Query Model", arXiv:2602.00754,
-   https://arxiv.org/abs/2602.00754. Original paper copyright (c) 2026 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Chandrima Kayal, Rajat Mittal, Manaswi
+   Paraashar, and Nitin Saurabh, "Hardness Condensation for Decision Tree Measures by Restrictions",
+   arXiv:2602.00754v1, https://arxiv.org/abs/2602.00754v1. Original paper copyright (c) 2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
 -/
 
 public import CslibFrontier.Computability.DecisionTree.Composition
 public import CslibFrontier.Computability.QueryComplexity.Degree
+public import CslibFrontier.Computability.QueryComplexity.OneSided
 public import CslibFrontier.Foundations.BooleanAnalysis.Tribes
-public import Papers.arxiv_2602_00754.Measures
+import Papers.arxiv_2602_00754.Measures
 import Mathlib.Data.Nat.Log
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -25,7 +25,8 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the cheat-sheet framework, the parameterized Tribes function
 `OR_k ∘ AND_{√k}`, and the unrestricted deterministic query complexity bounds from Section 4
-(`sec:negative-II`) of arXiv:2602.00754 ("Bounds for Hardness Condensation in the Query Model").
+(`sec:negative-II`) of arXiv:2602.00754v1 ("Hardness Condensation for Decision Tree Measures by
+Restrictions").
 
 ## Main definitions
 
@@ -560,6 +561,32 @@ theorem complexity_cheatSheet_ge {n c m : ℕ} (hc : 1 ≤ c) (f : BooleanFuncti
     hadv T α₀ β₀ ∅ (fun _ _ _ _ ↦ rfl) hD₀ (by simpa using hTlt)
   rw [hT X₀, hT X₁, h0, h1] at heval
   exact Bool.false_ne_true heval
+
+/-- Counterexample showing why `1 ≤ c` is necessary in `complexity_cheatSheet_ge` (`lem:D-cs-lb`):
+when `c = 0` (`t = 2^0 = 1 ≤ D(id₁) = 1`), `Fin 0` is empty so `cheatSheet (c := 0) f verify` is
+identically `true` and has `D(f_CS) = 0 < 1 = 2^0`, even when `verify` admits both valid and
+invalid descriptions on every input. -/
+theorem complexity_cheatSheet_ge_counterexample_c_zero :
+    ∃ (n m : ℕ) (f : BooleanFunction n) (verify : Bool → BitString n → BitString m → Bool),
+      2 ^ 0 ≤ DecisionTree.complexity f ∧
+      (∀ x : BitString n, ∃ w : BitString m, verify (f x) x w = true) ∧
+      (∀ x : BitString n, ∃ w : BitString m, verify (f x) x w = false) ∧
+      ¬ (2 ^ 0 ≤ DecisionTree.complexity (cheatSheet (c := 0) f verify)) := by
+  let f : BooleanFunction 1 := fun x ↦ x 0
+  let verify : Bool → BitString 1 → BitString 1 → Bool := fun b _ w ↦ w 0 == b
+  have hD1 : 1 ≤ DecisionTree.complexity f := by
+    by_contra h
+    have h0 : DecisionTree.complexity f = 0 := by omega
+    have hconst := DecisionTree.complexity_eq_zero_iff.mp h0
+    have := hconst (fun _ ↦ false) (fun _ ↦ true)
+    simp [f] at this
+  have hcs0 : DecisionTree.complexity (cheatSheet (c := 0) f verify) = 0 := by
+    refine DecisionTree.complexity_eq_zero_iff.mpr fun X Y ↦ ?_
+    simp [cheatSheet]
+  refine ⟨1, 1, f, verify, by simpa using hD1, ?_, ?_, ?_⟩
+  · intro x; exact ⟨fun _ ↦ f x, by simp [verify]⟩
+  · intro x; exact ⟨fun _ ↦ !(f x), by simp [verify]⟩
+  · simp [hcs0]
 
 end GeneralCheatSheet
 

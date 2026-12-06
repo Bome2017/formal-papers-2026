@@ -37,8 +37,7 @@ All declarations live in `namespace Papers.«arxiv-2605.14882»`:
 
 ## Source correspondence
 
-- `MatchingII-pert20260514.tex`, Lemma 2.7(b) (`\label{lemmacactus}`,
-  eq. `\eqref{decompcat}`, lines 1075–1106).
+- `MatchingII-pert20260514.tex`, Lemma 2.7(b) (eq. (2), lines 1075–1106).
 -/
 
 public section
@@ -184,6 +183,7 @@ private lemma cycle_edges_side_of_single_cut (hV_inter : V(H₁) ∩ V(H₂) = {
 
 /-- When `H` is glued from `H₁` and `H₂` along a single cut vertex `v`, every unoriented Berge cycle
 of `H` lies uniquely in `H₁` or in `H₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def singleCutCycleEquiv (hV_union : V(H) = V(H₁) ∪ V(H₂))
     (hV_inter : V(H₁) ∩ V(H₂) = {v}) (hE_union : E(H) = E(H₁) ∪ E(H₂)) :
     BergeCycle H ≃ BergeCycle H₁ ⊕ BergeCycle H₂ := by
@@ -394,7 +394,8 @@ theorem BergeCycle.isConnected_toHypergraph (C : BergeCycle H) : C.toHypergraph.
   exact ⟨⟨u, huC⟩, fun x hx y hy ↦ (hreach_u x hx).symm.trans (hreach_u y hy)⟩
 
 /-- The branch subhypergraph of `H` rooted at `v` relative to a Berge cycle `C`. -/
-@[expose] def branchAt (H : Hypergraph V) (C : BergeCycle H) (v : V) : Hypergraph V :=
+@[expose, nolint defsWithUnderscore]
+def branchAt (H : Hypergraph V) (C : BergeCycle H) (v : V) : Hypergraph V :=
   (H.spanningSub (E(H) \ C.edgeSet)).induce ((H.spanningSub (E(H) \ C.edgeSet)).componentOf v)
 
 lemma branchAt_def (H : Hypergraph V) (C : BergeCycle H) (v : V) :

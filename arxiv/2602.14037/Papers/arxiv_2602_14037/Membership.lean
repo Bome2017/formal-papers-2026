@@ -32,6 +32,7 @@ import Mathlib.Data.Fintype.Perm
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Ring
 
 /-!
@@ -1485,5 +1486,11 @@ theorem arm3ToETRDet_polyTime :
 theorem arm3_mem_existsReal_det :
     ARM 3 ∈ ExistsReal encARMInstance :=
   ⟨arm3ToETRDet, arm3ToETRDet_polyTime, arm3ToETRDet_mem_iff⟩
+
+attribute [nolint defsWithUnderscore]
+  andEqZeroFormula sumTerms constTermTokens varTermTokens addTermTokens mulTermTokens sumTermTokens
+  andEqZeroFormulaTokens constraintDenomProd clearedCoeff clearedNegRhs factorConstraintTerm
+  factorConstraintTermTokens unpackU unpackV packUV armToETR perms4 minor4Term directConstraintTerm
+  directConstraintTermTokens minor4TermTokens arm3ToETRDet
 
 end Papers.arxiv_2602_14037

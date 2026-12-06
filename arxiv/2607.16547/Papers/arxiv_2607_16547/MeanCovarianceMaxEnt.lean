@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hideitsu Hino, "Projective Maximum Entropy:
-   Universality and Acceptance-Region Calibration", arXiv:2607.16547,
+   Universality and Acceptance-Region Calibration", arXiv:2607.16547v1,
    https://arxiv.org/abs/2607.16547. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 Formalization of Section 5 and Appendix A.2 of Hideitsu Hino,
 *"Projective Maximum Entropy: Universality and Acceptance-Region Calibration"*,
-`arXiv:2607.16547` under standard Lean axioms:
+`arXiv:2607.16547v1` under standard Lean axioms:
 
 1. **Mean–covariance feasible set** (`meanCovFeasible`): unit-mass densities in
    `positiveCone volume γ` with finite second moment, mean `μ`, and covariance `V`, bridged to
@@ -33,12 +33,12 @@ Formalization of Section 5 and Appendix A.2 of Hideitsu Hino,
 
 ## Source correspondence
 
-* Section 5 (`\label{sec:mean-cov}`), Theorem 3 (`\label{thm:mean-cov}`), Appendix A.2:
+* Section 5, Theorem 3, Appendix A.2 (`projective_MaxEnt_arXiv.tex:451-514, 757-783`):
   `meanCovFeasible`, `qGaussianPDF_mem_argmaxSet_meanCov`, `universal_meanCov_maxEnt_pos`,
   `studentMaxEntPDF_mem_argmaxSet_meanCov`, `universal_meanCov_maxEnt_neg`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -53,7 +53,7 @@ section MeanCovFeasible
 
 /-- The mean–covariance projective feasible set `\mathcal{P}_{\mu,V}` on
 `EuclideanSpace ℝ (Fin d)`. -/
-def meanCovFeasible {d : ℕ} (γ : ℝ) (μ : EuclideanSpace ℝ (Fin d))
+@[expose] def meanCovFeasible {d : ℕ} (γ : ℝ) (μ : EuclideanSpace ℝ (Fin d))
     (V : Matrix (Fin d) (Fin d) ℝ) : Set (EuclideanSpace ℝ (Fin d) → ℝ) :=
   { p | p ∈ positiveCone volume γ ∧ (∫ x, p x = 1) ∧
       Integrable (fun x ↦ ‖x‖ ^ 2 * p x) volume ∧ (∫ x, p x • x = μ) ∧
@@ -68,7 +68,7 @@ theorem meanCovFeasible_def {d : ℕ} (γ : ℝ) (μ : EuclideanSpace ℝ (Fin d
           ∀ i j : Fin d, ∫ x, (x i - μ i) * (x j - μ j) * p x = V i j } := rfl
 
 /-- Membership characterization for `meanCovFeasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_meanCovFeasible_iff {d : ℕ} {γ : ℝ} {μ : EuclideanSpace ℝ (Fin d)}
     {V : Matrix (Fin d) (Fin d) ℝ} {p : EuclideanSpace ℝ (Fin d) → ℝ} :
     p ∈ meanCovFeasible γ μ V ↔
@@ -83,14 +83,14 @@ theorem meanCovFeasible_subset_positiveCone {d : ℕ} {γ : ℝ} {μ : Euclidean
 
 /-- First- and second-order moment statistic vector packing `x i` and
 `(x i - μ i) * (x j - μ j)`. -/
-def meanCovStat {d : ℕ} (μ : EuclideanSpace ℝ (Fin d))
+@[expose] def meanCovStat {d : ℕ} (μ : EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) (k : Fin (d + d * d)) : ℝ :=
   match finSumFinEquiv.symm k with
   | Sum.inl i => x i
   | Sum.inr m => let ij := finProdFinEquiv.symm m; (x ij.1 - μ ij.1) * (x ij.2 - μ ij.2)
 
 /-- Target moment vector packing `μ` and `V` into `Fin (d + d * d) → ℝ`. -/
-def meanCovTarget {d : ℕ} (μ : EuclideanSpace ℝ (Fin d))
+@[expose] def meanCovTarget {d : ℕ} (μ : EuclideanSpace ℝ (Fin d))
     (V : Matrix (Fin d) (Fin d) ℝ) (k : Fin (d + d * d)) : ℝ :=
   match finSumFinEquiv.symm k with
   | Sum.inl i => μ i

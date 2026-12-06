@@ -30,7 +30,10 @@ This module formalizes the preprocessed term fragment `⟨Σ⟩^pp` (`main.tex:3
 
 * `preprocess_isPreprocessed` and `freeProEq_preprocess`: every term preprocesses into an
   equivalent term in `⟨Σ⟩^pp`.
-* `Term.IsNormalForm.isPreprocessed`: `⟨Σ⟩^nf ⊂ ⟨Σ⟩^pp`.
+* `Term.IsNormalForm.isPreprocessed` and `exists_isPreprocessed_not_isNormalForm`:
+  `⟨Σ⟩^nf ⊂ ⟨Σ⟩^pp`.
+* `not_in_preprocess_image_of_nf`: `L^1_0(g) ∈ ⟨Σ⟩^nf` lies outside the literal range of
+  `preprocess`.
 * `example1_nf`: verification of Example 1 (`main.tex:343-348`).
 -/
 
@@ -70,7 +73,7 @@ def Term.IsPreprocessed {S : Signature.{u}} (t : Term S) : Prop :=
 
 /-- Characterization of `Term.IsPreprocessed` via `RawTerm.Shielded`. -/
 theorem Term.isPreprocessed_iff {S : Signature.{u}} (t : Term S) :
-    t.IsPreprocessed ↔ t.raw.Shielded false false := Iff.rfl
+    t.IsPreprocessed ↔ t.raw.Shielded false false := by rfl
 
 /-- The subtype of preprocessed terms `⟨Σ⟩^pp` (`main.tex:393`). -/
 @[ext]
@@ -130,11 +133,30 @@ theorem RawTerm.preprocess_shielded {Gen : Type u} (t : RawTerm Gen) :
 def preprocess {S : Signature.{u}} (t : Term S) : Term S :=
   ⟨t.raw.preprocess, RawTerm.preprocess_wf t.wf⟩
 
+@[simp] theorem preprocess_raw {S : Signature.{u}} (t : Term S) :
+    (preprocess t).raw = t.raw.preprocess := by rfl
+
 @[simp] theorem preprocess_dom {S : Signature.{u}} (t : Term S) : (preprocess t).dom = t.dom :=
   RawTerm.preprocess_dom t.raw
 
 @[simp] theorem preprocess_cod {S : Signature.{u}} (t : Term S) : (preprocess t).cod = t.cod :=
   RawTerm.preprocess_cod t.raw
+
+@[simp] theorem preprocess_id {S : Signature.{u}} (n : ℕ) :
+    preprocess (Term.id (S := S) n) = Term.id n := by
+  ext; rfl
+
+@[simp] theorem preprocess_gen {S : Signature.{u}} (g : S.Gen) :
+    preprocess (Term.gen (S := S) g) = layerTerm 0 0 g := by
+  ext; rfl
+
+@[simp] theorem preprocess_seq {S : Signature.{u}} (u v : Term S) (h : u.cod = v.dom) :
+    preprocess (Term.seq u v h) = Term.seq (preprocess u) (preprocess v) (by simp [h]) := by
+  ext; rfl
+
+@[simp] theorem preprocess_par {S : Signature.{u}} (u v : Term S) :
+    preprocess (Term.par u v) = Term.par (preprocess u) (preprocess v) := by
+  ext; rfl
 
 /-- Every preprocessed term `preprocess t` belongs to `⟨Σ⟩^pp`. -/
 theorem preprocess_isPreprocessed {S : Signature.{u}} (t : Term S) :
@@ -178,6 +200,45 @@ theorem Term.IsNormalForm.isPreprocessed {S : Signature.{u}} {t : Term S}
 theorem RawTerm.shielded_layerRaw {Gen : Type u} (L R : Bool) (k ℓ : ℕ) (g : Gen) :
     (layerRaw k ℓ g).Shielded L R :=
   ⟨trivial, ⟨rfl, rfl⟩, trivial⟩
+
+/-- The inclusion `⟨Σ⟩^nf ⊂ ⟨Σ⟩^pp` (`main.tex:393`) is strict for every signature `S`. -/
+theorem exists_isPreprocessed_not_isNormalForm (S : Signature.{u}) :
+    ∃ t : Term S, t.IsPreprocessed ∧ ¬ t.IsNormalForm := by
+  refine ⟨Term.par (Term.id 0) (Term.id 0), ⟨trivial, trivial⟩, ?_⟩
+  intro h
+  have hraw : (RawTerm.par (.id 0) (.id 0)).IsNormalForm S := (Term.isNormalForm_iff _).mp h
+  cases hraw with
+  | layers hnf => cases hnf
+
+private theorem rawPreprocess_ne_gen {Gen : Type u} (t : RawTerm Gen) (g : Gen) :
+    t.preprocess ≠ .gen g := by
+  cases t <;> simp [RawTerm.preprocess, layerRaw_eq]
+
+/-- A normal-form layer `L^1_0(g)` lies in `⟨Σ⟩^nf` (and hence in `⟨Σ⟩^pp` under
+`RawTerm.Shielded false false`), yet cannot lie in the literal image of `preprocess`
+(`g ↦ L^0_0(g)`), witnessing why `⟨Σ⟩^pp` (`main.tex:393`) requires the parallel-shielding
+invariant rather than `Set.range preprocess`. -/
+theorem not_in_preprocess_image_of_nf {S : Signature.{u}} (g : S.Gen) :
+    (layerTerm (S := S) 1 0 g).IsNormalForm ∧
+      ∀ u : Term S, preprocess u ≠ layerTerm (S := S) 1 0 g := by
+  refine ⟨Term.isNormalForm_layer 1 0 g, fun u hu ↦ ?_⟩
+  have hraw : u.raw.preprocess = .par (.id 1) (.par (.gen g) (.id 0)) := by
+    simpa [preprocess_raw, layerTerm_raw, layerRaw_eq] using congrArg Term.raw hu
+  cases hu_raw : u.raw with
+  | id n => simp [hu_raw, RawTerm.preprocess] at hraw
+  | gen g' => simp [hu_raw, RawTerm.preprocess, layerRaw_eq] at hraw
+  | seq a b => simp [hu_raw, RawTerm.preprocess] at hraw
+  | par a b =>
+    rw [hu_raw, RawTerm.preprocess] at hraw
+    injection hraw with _ hb
+    cases b with
+    | id n => simp [RawTerm.preprocess] at hb
+    | gen g' => simp [RawTerm.preprocess, layerRaw_eq] at hb
+    | seq x y => simp [RawTerm.preprocess] at hb
+    | par x y =>
+      simp only [RawTerm.preprocess] at hb
+      injection hb with hx _
+      exact rawPreprocess_ne_gen x g hx
 
 /-! ### Example 1 (`main.tex:343-348`) -/
 

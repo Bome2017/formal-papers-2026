@@ -301,22 +301,26 @@ theorem viewShift_sound {P Q : Assertion} (hvs : P ⇛ Q) :
   | frame _ ih =>
     intro σ h_rp h_f hσ hrp hsplit
     rw [mem_sepConj_iff] at hrp
-    obtain ⟨h_r, h_p, rfl, hr, hp⟩ := hrp
+    obtain ⟨_, h_r, h_p, rfl, hr, hp⟩ := hrp
     have hsplit' : σ.toFractionalHeap = h_p + (h_r + h_f) := by
       rw [hsplit, add_assoc, add_left_comm h_r h_p h_f]
     obtain ⟨σ', h_q, hσ', hgs, hq, hsplit''⟩ := ih σ h_p (h_r + h_f) hσ hp hsplit'
+    have hvalid : (h_q + h_r).Valid := fun c ↦ by
+      have hle := hσ'.toFractionalHeap_valid c
+      rw [hsplit'', Finsupp.add_apply, Finsupp.add_apply, ← add_assoc] at hle
+      exact le_trans le_self_add hle
     refine ⟨σ', h_q + h_r, hσ', hgs, ?_, ?_⟩
     · rw [mem_sepConj_iff]
-      exact ⟨h_q, h_r, rfl, hq, hr⟩
+      exact ⟨hvalid, h_q, h_r, rfl, hq, hr⟩
     · rw [hsplit'', add_assoc]
-  | @refEnd p' p q v hq =>
+  | @refEnd p' p q v hq hq1 =>
     intro σ h_p h_f hσ hp hsplit
     rw [mem_sepConj_iff] at hp
-    obtain ⟨h₁, h₂, rfl, hpt, hre⟩ := hp
+    obtain ⟨_, h₁, h₂, rfl, hpt, hre⟩ := hp
     rw [mem_pointsTo_iff] at hpt
     rw [mem_refEnd_iff] at hre
-    obtain ⟨_, rfl⟩ := hpt
-    obtain ⟨_, rfl⟩ := hre
+    obtain ⟨_, _, rfl⟩ := hpt
+    obtain ⟨_, _, rfl⟩ := hre
     have hsp_pt := congrArg (fun f : FractionalHeap ↦ f (.pointsTo p' v)) hsplit
     rw [MachineState.toFractionalHeap_pointsTo, Finsupp.add_apply, Finsupp.add_apply,
       Finsupp.single_eq_same, Finsupp.single_apply] at hsp_pt
@@ -342,7 +346,7 @@ theorem viewShift_sound {P Q : Assertion} (hvs : P ⇛ Q) :
     refine ⟨σ.endBorrow p' p q, Finsupp.single (.pointsTo p v) q,
       hσ.endBorrow hq hperm hbor,
       Relation.ReflTransGen.single (GhostStep.endBorrow hq hperm hbor),
-      single_mem_pointsTo hq,
+      single_mem_pointsTo hq hq1,
       hσ.endBorrow_toFractionalHeap hq hsplit⟩
 
 /-- Soundness of the `λ_PA` Hoare logic with respect to the borrow-flow operational semantics:
@@ -371,12 +375,12 @@ theorem hoare_sound {P : Assertion} {e : Expr} {Q : Value → Assertion} (hder :
     · rw [mem_ex_iff]
       refine ⟨σ.freshOwningPtr, ?_⟩
       rw [mem_pure_sepConj_iff]
-      exact ⟨⟨rfl, σ.freshOwningPtr_isOwning⟩, single_mem_pointsTo zero_lt_one⟩
+      exact ⟨⟨rfl, σ.freshOwningPtr_isOwning⟩, single_mem_pointsTo zero_lt_one le_rfl⟩
     · rw [hσ.alloc_toFractionalHeap v, hsplit]
   | @free p v hown =>
     intro σ h_p h_f hσ hp hsplit
     rw [mem_pointsTo_iff] at hp
-    obtain ⟨_, rfl⟩ := hp
+    obtain ⟨_, _, rfl⟩ := hp
     have hsp := congrArg (fun f : FractionalHeap ↦ f (.pointsTo p v)) hsplit
     rw [MachineState.toFractionalHeap_pointsTo, Finsupp.add_apply, Finsupp.single_eq_same] at hsp
     have hmem : σ.mem p.address = some v := by
@@ -392,10 +396,10 @@ theorem hoare_sound {P : Assertion} {e : Expr} {Q : Value → Assertion} (hder :
       Eval.free hown h1 (by simp [hmem]), zero_mem_emp, ?_⟩
     rw [zero_add]
     exact hσ.dealloc_toFractionalHeap h1 hmem hsplit
-  | @read p q v hq =>
+  | @read p q v hq hq1 =>
     intro σ h_p h_f hσ hp hsplit
     rw [mem_pointsTo_iff] at hp
-    obtain ⟨_, rfl⟩ := hp
+    obtain ⟨_, _, rfl⟩ := hp
     have hsp := congrArg (fun f : FractionalHeap ↦ f (.pointsTo p v)) hsplit
     rw [MachineState.toFractionalHeap_pointsTo, Finsupp.add_apply, Finsupp.single_eq_same] at hsp
     have hmem : σ.mem p.address = some v := by
@@ -409,11 +413,11 @@ theorem hoare_sound {P : Assertion} {e : Expr} {Q : Value → Assertion} (hder :
       linarith [NNRat.coe_nonneg (h_f (.pointsTo p v))]
     refine ⟨σ, v, Finsupp.single (.pointsTo p v) q, hσ, Eval.deref hpos hmem, ?_, hsplit⟩
     rw [mem_sepConj_pure_iff]
-    exact ⟨single_mem_pointsTo hq, rfl⟩
+    exact ⟨single_mem_pointsTo hq hq1, rfl⟩
   | @write p v₀ v =>
     intro σ h_p h_f hσ hp hsplit
     rw [mem_pointsTo_iff] at hp
-    obtain ⟨_, rfl⟩ := hp
+    obtain ⟨_, _, rfl⟩ := hp
     have hsp := congrArg (fun f : FractionalHeap ↦ f (.pointsTo p v₀)) hsplit
     rw [MachineState.toFractionalHeap_pointsTo, Finsupp.add_apply, Finsupp.single_eq_same] at hsp
     have hmem : σ.mem p.address = some v₀ := by
@@ -427,12 +431,12 @@ theorem hoare_sound {P : Assertion} {e : Expr} {Q : Value → Assertion} (hder :
         (by qify at hsp ⊢; linarith [NNRat.coe_nonneg (h_f (.pointsTo p v₀))])
     refine ⟨σ.writeAddr p.address v, .int 0, Finsupp.single (.pointsTo p v) 1,
       hσ.writeAddr v (by simp [hmem]), Eval.write h1 (by simp [hmem]),
-      single_mem_pointsTo zero_lt_one,
+      single_mem_pointsTo zero_lt_one le_rfl,
       hσ.writeAddr_toFractionalHeap h1 hmem hsplit⟩
   | @mutBorrow p v =>
     intro σ h_p h_f hσ hp hsplit
     rw [mem_pointsTo_iff] at hp
-    obtain ⟨_, rfl⟩ := hp
+    obtain ⟨_, _, rfl⟩ := hp
     have hsp := congrArg (fun f : FractionalHeap ↦ f (.pointsTo p v)) hsplit
     rw [MachineState.toFractionalHeap_pointsTo, Finsupp.add_apply, Finsupp.single_eq_same] at hsp
     have hmem : σ.mem p.address = some v := by
@@ -445,20 +449,32 @@ theorem hoare_sound {P : Assertion} {e : Expr} {Q : Value → Assertion} (hder :
       le_antisymm (hσ.perm_le_one p)
         (by qify at hsp ⊢; linarith [NNRat.coe_nonneg (h_f (.pointsTo p v))])
     let p' := σ.freshMutPtr p.address
+    have hσ' : (σ.doMutBorrow p).WF := hσ.doMutBorrow h1
+    have hheap' :
+        (σ.doMutBorrow p).toFractionalHeap =
+          (Finsupp.single (.pointsTo p' v) 1 + Finsupp.single (.refEnd p' p) 1) + h_f :=
+      hσ.doMutBorrow_toFractionalHeap h1 hmem hsplit
+    have hvalid :
+        FractionalHeap.Valid
+          (Finsupp.single (Chunk.pointsTo p' v) 1 + Finsupp.single (Chunk.refEnd p' p) 1) :=
+      fun c ↦ by
+        have hle := hσ'.toFractionalHeap_valid c
+        rw [hheap', Finsupp.add_apply] at hle
+        exact le_trans le_self_add hle
     refine ⟨σ.doMutBorrow p, .ptr p',
       Finsupp.single (.pointsTo p' v) 1 + Finsupp.single (.refEnd p' p) 1,
-      hσ.doMutBorrow h1, Eval.mutBorrow h1 (by simp [hmem]), ?_,
-      hσ.doMutBorrow_toFractionalHeap h1 hmem hsplit⟩
+      hσ', Eval.mutBorrow h1 (by simp [hmem]), ?_, hheap'⟩
     rw [mem_ex_iff]
     refine ⟨p', ?_⟩
     rw [mem_pure_sepConj_iff]
-    refine ⟨⟨rfl, σ.freshMutPtr_isMutRef p.address, σ.freshMutPtr_address p.address⟩, ?_⟩
+    refine ⟨rfl, ?_⟩
     rw [mem_sepConj_iff]
-    exact ⟨_, _, rfl, single_mem_pointsTo zero_lt_one, single_mem_refEnd zero_lt_one⟩
-  | @shrBorrow p q v hq =>
+    exact ⟨hvalid, _, _, rfl, single_mem_pointsTo zero_lt_one le_rfl,
+      single_mem_refEnd zero_lt_one le_rfl⟩
+  | @shrBorrow p q v hq hq1 =>
     intro σ h_p h_f hσ hp hsplit
     rw [mem_pointsTo_iff] at hp
-    obtain ⟨_, rfl⟩ := hp
+    obtain ⟨_, _, rfl⟩ := hp
     have hsp := congrArg (fun f : FractionalHeap ↦ f (.pointsTo p v)) hsplit
     rw [MachineState.toFractionalHeap_pointsTo, Finsupp.add_apply, Finsupp.single_eq_same] at hsp
     have hmem : σ.mem p.address = some v := by
@@ -471,22 +487,46 @@ theorem hoare_sound {P : Assertion} {e : Expr} {Q : Value → Assertion} (hder :
       qify at hsp ⊢
       linarith [NNRat.coe_nonneg (h_f (.pointsTo p v))]
     have hq₂ : 0 < q / (2 : ℚ≥0) := div_pos hq (by norm_num)
+    have hq₂1 : q / (2 : ℚ≥0) ≤ 1 := by
+      qify at hq1 ⊢
+      linarith
     let p' := σ.freshShrPtr p.address
+    have hσ' : (σ.doShrBorrow p q).WF := hσ.doShrBorrow hq hle
+    have hheap' :
+        (σ.doShrBorrow p q).toFractionalHeap =
+          (Finsupp.single (.pointsTo p v) (q / (2 : ℚ≥0)) +
+            (Finsupp.single (.pointsTo p' v) (q / (2 : ℚ≥0)) +
+              Finsupp.single (.refEnd p' p) (q / (2 : ℚ≥0)))) + h_f := by
+      rw [hσ.doShrBorrow_toFractionalHeap hq hmem hsplit]
+      simp only [p', add_assoc]
+    have hvalid₁ :
+        FractionalHeap.Valid
+          (Finsupp.single (Chunk.pointsTo p v) (q / (2 : ℚ≥0)) +
+            (Finsupp.single (Chunk.pointsTo p' v) (q / (2 : ℚ≥0)) +
+              Finsupp.single (Chunk.refEnd p' p) (q / (2 : ℚ≥0)))) := fun c ↦ by
+      have hle' := hσ'.toFractionalHeap_valid c
+      rw [hheap', Finsupp.add_apply] at hle'
+      exact le_trans le_self_add hle'
+    have hvalid₂ :
+        FractionalHeap.Valid
+          (Finsupp.single (Chunk.pointsTo p' v) (q / (2 : ℚ≥0)) +
+            Finsupp.single (Chunk.refEnd p' p) (q / (2 : ℚ≥0))) := fun c ↦ by
+      have hle' := hvalid₁ c
+      rw [Finsupp.add_apply] at hle'
+      exact le_trans le_add_self hle'
     refine ⟨σ.doShrBorrow p q, .ptr p',
       Finsupp.single (.pointsTo p v) (q / (2 : ℚ≥0)) +
         (Finsupp.single (.pointsTo p' v) (q / (2 : ℚ≥0)) +
           Finsupp.single (.refEnd p' p) (q / (2 : ℚ≥0))),
-      hσ.doShrBorrow hq hle, Eval.shrBorrow hq hle (by simp [hmem]), ?_, ?_⟩
+      hσ', Eval.shrBorrow hq hle (by simp [hmem]), ?_, hheap'⟩
     · rw [mem_ex_iff]
       refine ⟨p', ?_⟩
       rw [mem_pure_sepConj_iff]
-      refine ⟨⟨rfl, σ.freshShrPtr_isSharedRef p.address, σ.freshShrPtr_address p.address⟩, ?_⟩
+      refine ⟨rfl, ?_⟩
       rw [mem_sepConj_iff]
-      refine ⟨_, _, rfl, single_mem_pointsTo hq₂, ?_⟩
+      refine ⟨hvalid₁, _, _, rfl, single_mem_pointsTo hq₂ hq₂1, ?_⟩
       rw [mem_sepConj_iff]
-      exact ⟨_, _, rfl, single_mem_pointsTo hq₂, single_mem_refEnd hq₂⟩
-    · rw [hσ.doShrBorrow_toFractionalHeap hq hmem hsplit]
-      simp only [p', add_assoc]
+      exact ⟨hvalid₂, _, _, rfl, single_mem_pointsTo hq₂ hq₂1, single_mem_refEnd hq₂ hq₂1⟩
   | letIn _ _ ih₁ ih₂ =>
     intro σ h_p h_f hσ hp hsplit
     obtain ⟨σ₁, v₁, h_r, hσ₁, hev₁, hr, hsplit₁⟩ := ih₁ σ h_p h_f hσ hp hsplit
@@ -495,13 +535,17 @@ theorem hoare_sound {P : Assertion} {e : Expr} {Q : Value → Assertion} (hder :
   | frame _ ih =>
     intro σ h_rp h_f hσ hrp hsplit
     rw [mem_sepConj_iff] at hrp
-    obtain ⟨h_r, h_p, rfl, hr, hp⟩ := hrp
+    obtain ⟨_, h_r, h_p, rfl, hr, hp⟩ := hrp
     have hsplit' : σ.toFractionalHeap = h_p + (h_r + h_f) := by
       rw [hsplit, add_assoc, add_left_comm h_r h_p h_f]
     obtain ⟨σ', v, h_q, hσ', hev, hq, hsplit''⟩ := ih σ h_p (h_r + h_f) hσ hp hsplit'
+    have hvalid : (h_q + h_r).Valid := fun c ↦ by
+      have hle := hσ'.toFractionalHeap_valid c
+      rw [hsplit'', Finsupp.add_apply, Finsupp.add_apply, ← add_assoc] at hle
+      exact le_trans le_self_add hle
     refine ⟨σ', v, h_q + h_r, hσ', hev, ?_, ?_⟩
     · rw [mem_sepConj_iff]
-      exact ⟨h_q, h_r, rfl, hq, hr⟩
+      exact ⟨hvalid, h_q, h_r, rfl, hq, hr⟩
     · rw [hsplit'', add_assoc]
   | conseq hpre _ hpost ih =>
     intro σ h_p h_f hσ hp hsplit

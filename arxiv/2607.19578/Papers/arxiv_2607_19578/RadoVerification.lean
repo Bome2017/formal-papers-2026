@@ -826,7 +826,7 @@ theorem inSearchTree_full_iff_isUnit {n : ℕ} {p : Fin n → Type*}
 
 /-- Explicit bijection between length-`n` vertices in `V` and nonsingular column transversals
 `V = [s_{1, j_1} … s_{n, j_n}]`. -/
-def inSearchTree_full_equiv_isUnit {n : ℕ} {p : Fin n → Type*}
+def inSearchTreeFullEquivIsUnit {n : ℕ} {p : Fin n → Type*}
     (S : ∀ i, Matrix (Fin n) (p i) ℝ) :
     {ν : RadoVertex p // ν.len = n ∧ InSearchTree S ν} ≃
       {j : ∀ i, p i // IsUnit (transversalMatrix S j)} where

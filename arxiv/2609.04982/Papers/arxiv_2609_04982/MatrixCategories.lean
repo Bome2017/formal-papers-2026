@@ -708,7 +708,7 @@ noncomputable def colsUnitComponent {K : Type u} [Field K] (A : ColsObj K) :
         rw [Matrix.mul_assoc, hL, Matrix.mul_one, Matrix.one_mul]) }
 
 /-- Natural isomorphism `colsQ K ⋙ colsI K ≅ 𝟭 (ColsObj K)` in the repaired category `Cols K`. -/
-noncomputable def colsQ_comp_colsI_iso (K : Type u) [Field K] :
+noncomputable def colsQCompColsIIso (K : Type u) [Field K] :
     colsQ K ⋙ colsI K ≅ 𝟭 (ColsObj K) :=
   NatIso.ofComponents (fun A => colsUnitComponent A) fun {A B} f =>
     Quotient.inductionOn f fun T => by
@@ -723,7 +723,7 @@ noncomputable def colsQ_comp_colsI_iso (K : Type u) [Field K] :
 /-- The equivalence of categories `ColsObj K ≌ M1Obj K` on repaired `Cols K`. -/
 noncomputable def colsEquivM1 (K : Type u) [Field K] : ColsObj K ≌ M1Obj K :=
   CategoryTheory.Equivalence.mk (colsQ K) (colsI K)
-    (colsQ_comp_colsI_iso K).symm (eqToIso (colsI_comp_colsQ K))
+    (colsQCompColsIIso K).symm (eqToIso (colsI_comp_colsQ K))
 
 /-! ### 4. The Category `Rows α` -/
 
@@ -814,14 +814,14 @@ theorem rowsIWith_comp_rowsQ {α : Type u} [LinearOrder α] (e : ℕ ↪o α) :
     rowsIWith e ⋙ rowsQ α = 𝟭 Idx := rfl
 
 /-- Natural isomorphism `rowsQ α ⋙ rowsIWith e ≅ 𝟭 (RowsObj α)`. -/
-def rowsQ_comp_rowsIWith_iso {α : Type u} [LinearOrder α] (e : ℕ ↪o α) :
+def rowsQCompRowsIWithIso {α : Type u} [LinearOrder α] (e : ℕ ↪o α) :
     rowsQ α ⋙ rowsIWith e ≅ 𝟭 (RowsObj α) :=
   NatIso.ofComponents (fun _ => ⟨id, id, rfl, rfl⟩) fun _ => rfl
 
 /-- Equivalence `RowsObj α ≌ Idx` for any linearly ordered type `α` with `e : ℕ ↪o α`. -/
 def rowsEquivIdxWith {α : Type u} [LinearOrder α] (e : ℕ ↪o α) : RowsObj α ≌ Idx :=
   CategoryTheory.Equivalence.mk (rowsQ α) (rowsIWith e)
-    (rowsQ_comp_rowsIWith_iso e).symm (eqToIso (rowsIWith_comp_rowsQ e))
+    (rowsQCompRowsIWithIso e).symm (eqToIso (rowsIWith_comp_rowsQ e))
 
 section RowsOrderedRing
 variable (α : Type u) [Semiring α] [LinearOrder α] [IsStrictOrderedRing α]
@@ -836,8 +836,8 @@ ordered semiring `α` (such as `ℕ`, `ℤ`, `ℚ`, or `ℝ`). -/
 theorem rowsI_comp_rowsQ : rowsI α ⋙ rowsQ α = 𝟭 Idx := rfl
 
 /-- Canonical natural isomorphism `rowsQ α ⋙ rowsI α ≅ 𝟭 (RowsObj α)`. -/
-def rowsQ_comp_rowsI_iso : rowsQ α ⋙ rowsI α ≅ 𝟭 (RowsObj α) :=
-  rowsQ_comp_rowsIWith_iso (Nat.castOrderEmbedding : ℕ ↪o α)
+def rowsQCompRowsIIso : rowsQ α ⋙ rowsI α ≅ 𝟭 (RowsObj α) :=
+  rowsQCompRowsIWithIso (Nat.castOrderEmbedding : ℕ ↪o α)
 
 /-- Canonical equivalence `RowsObj α ≌ Idx` over a strictly ordered semiring `α`. -/
 def rowsEquivIdx : RowsObj α ≌ Idx :=

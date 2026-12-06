@@ -48,20 +48,20 @@ $\dot{x} = \lambda x$ under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4.2 (`Analysis.tex:89-104`, `\eqref{def:1D-weak-form-loss}`) $\leftrightarrow$
+* Section 4.2 (`Analysis.tex:89-104`, Eq. (4.3)) $\leftrightarrow$
   `psi`, `weakFormLoss1D`, `thetaWeakStar`, `weakFormLoss1D_thetaWeakStar`,
   `weakFormLoss1D_eq_zero_iff`, `thetaWeakStar_unique_minimizer`.
-* Appendix A.2, Lemma A.1 (`Appendix.tex:131-164`, `\label{lemma:Taylor}`) $\leftrightarrow$
+* Appendix A.2, Lemma A.1 (`Appendix.tex:131-164`) $\leftrightarrow$
   `eLambda`, `eLambdaDeriv`, `hasDerivAt_eLambda`, `lemma_Taylor_central`,
   `lemma_Taylor_second_diff`.
-* Section 4.2, Theorem 4.2 (`Analysis.tex:128-147`, `\label{thm:weak-form}`) and Appendix A.2
+* Section 4.2, Theorem 4.2 (`Analysis.tex:128-147`) and Appendix A.2
   (`Appendix.tex:166-205`) $\leftrightarrow$ `thm_weak_form_intermediate`, `thm_weak_form_error`,
   `thm_weak_form_error_centered`, `thm_weak_form_error_mul_sigma`,
   `thetaWeakStar_eq_lam_of_noiseless`, `thm_weak_form_printed_counterexample`.
   (In `Analysis.tex:142-143`, the displayed formula omits the factor of $\sigma$ multiplying
   $\langle \bm{E}, \Psi_{1,0} \rangle$ in the denominator relative to `Appendix.tex:200-202`; see
   `README.md#formalization-notes`.)
-* Section 4.2, Theorem 4.3 (`Analysis.tex:158-175`, `\label{prop:weak-form-L1}`) and Appendix A.3
+* Section 4.2, Theorem 4.3 (`Analysis.tex:158-175`) and Appendix A.3
   (`Appendix.tex:206-230`) $\leftrightarrow$ `phiL1`, `phiDerivL1`,
   `phiL1_satisfies_thm_weak_form`, `exists_smooth_phiL1`.
 -/

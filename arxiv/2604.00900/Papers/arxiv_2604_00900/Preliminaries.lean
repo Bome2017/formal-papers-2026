@@ -77,7 +77,7 @@ This module formalizes Section II of András Sasfi, Jaap Eising, and Florian Dö
   of unconstrained regularized DeePC.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_00900
 
@@ -91,6 +91,7 @@ section BehavioralSystems
 /-- Dimension $d = m L + n$ of the restricted length-$L$ behavior $\mathcal{B}_L \subseteq
 \mathbb{R}^{qL}$ of a controllable LTI system with $m$ inputs and minimal state dimension $n$
 (Section II.A, line 116). -/
+@[expose, nolint defsWithUnderscore]
 def restrictedBehaviorDim (m L n : ℕ) : ℕ :=
   m * L + n
 
@@ -102,7 +103,9 @@ theorem restrictedBehaviorDim_def (m L n : ℕ) :
 /-- The restricted behavior $\mathcal{B}_L = \mathrm{col}(B) \subseteq \mathbb{R}^{qL}$ generated
 by a basis or data matrix `B : Matrix n d ℝ`, represented as the range submodule of
 `B.mulVecLin : (d → ℝ) →ₗ[ℝ] (n → ℝ)` (Section II.A, lines 110–119). -/
-def behaviorSubspace {n d : Type*} [Fintype d] (B : Matrix n d ℝ) : Submodule ℝ (n → ℝ) :=
+@[expose, nolint defsWithUnderscore]
+def behaviorSubspace {n d : Type*} [Fintype d] (B : Matrix n d ℝ) :
+    Submodule ℝ (n → ℝ) :=
   LinearMap.range B.mulVecLin
 
 /-- Membership in `behaviorSubspace B` holds if and only if the trajectory `w` lies in the column
@@ -124,6 +127,7 @@ end BehavioralSystems
 section EuclideanNormSq
 
 /-- Squared Euclidean ($\ell_2$) norm $\|v\|_2^2 = \sum_i v_i^2$ for `v : n → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def vecL2NormSq {n : Type*} [Fintype n] (v : n → ℝ) : ℝ :=
   ∑ i : n, v i ^ 2
 
@@ -177,6 +181,7 @@ variable {n d d₁ d₂ : Type*} [Fintype n]
 
 /-- The orthogonal projector $P_U = U (U^\top U)^{-1} U^\top$ onto the column space
 $\mathrm{col}(U)$ of `U : Matrix n d ℝ` (Section II.B, line 125). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def orthProj (U : Matrix n d ℝ) : Matrix n n ℝ :=
   U * (Uᵀ * U)⁻¹ * Uᵀ
 
@@ -186,6 +191,7 @@ theorem orthProj_def (U : Matrix n d ℝ) :
 
 /-- The orthogonal projector $I - P_U$ onto the orthogonal complement $\mathrm{col}(U)^\perp$
 (Section II.B, line 126). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def orthComplProj [DecidableEq n] (U : Matrix n d ℝ) : Matrix n n ℝ :=
   1 - orthProj U
 
@@ -374,7 +380,9 @@ theorem pinv_mul_self_transpose_eq_orthProj {Z : Matrix n d ℝ}
 /-- The gap metric $d_\infty(\mathrm{col}(U_1), \mathrm{col}(U_2)) := \|P_{U_1} - P_{U_2}\|_2$
 between the column spaces of `U₁ : Matrix n d₁ ℝ` and `U₂ : Matrix n d₂ ℝ` in the Euclidean
 operator norm (Section II.B, line 130). -/
-noncomputable def gapMetric [DecidableEq n] (U₁ : Matrix n d₁ ℝ) (U₂ : Matrix n d₂ ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def gapMetric [DecidableEq n]
+    (U₁ : Matrix n d₁ ℝ) (U₂ : Matrix n d₂ ℝ) : ℝ :=
   ‖orthProj U₁ - orthProj U₂‖
 
 /-- Definitional expansion of `gapMetric`. -/
@@ -513,6 +521,7 @@ variable {n n_ini n_f d : Type*} [Fintype n] [Fintype n_ini] [Fintype n_f]
 
 /-- The $W$-weighted squared Euclidean norm $\|v\|_W^2 = v^\top W v$ for `W : Matrix n n ℝ` and
 `v : n → ℝ` (Section II.C, line 145). -/
+@[expose, nolint defsWithUnderscore]
 def weightedNormSq (W : Matrix n n ℝ) (v : n → ℝ) : ℝ :=
   dotProduct v (W *ᵥ v)
 
@@ -569,6 +578,7 @@ theorem weightedNormSq_add {W : Matrix n n ℝ} (hW : W.IsSymm) (u v : n → ℝ
 $J(w_{\mathrm{f}}) = \|w_{\mathrm{f}} - w_{\mathrm{ref}}\|_{W_{\mathrm{f}}}^2$
 combined with the initial-trajectory slack penalty $\lambda_\sigma \|\sigma\|_2^2$ in the behavioral
 predictive control Problem (1) (`eq:behavioral_control`, lines 143, 155–158). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def behavioralControlCost (W_f : Matrix n_f n_f ℝ) (w_ref : n_f → ℝ)
     (lambda_sigma : ℝ) (w_f : n_f → ℝ) (sigma : n_ini → ℝ) : ℝ :=
   weightedNormSq W_f (w_f - w_ref) + lambda_sigma * vecL2NormSq sigma
@@ -576,7 +586,9 @@ noncomputable def behavioralControlCost (W_f : Matrix n_f n_f ℝ) (w_ref : n_f 
 /-- The block-diagonal weighting matrix $W = \mathrm{diag}(\lambda_\sigma I, W_{\mathrm{f}})$
 combining the initial slack weight $\lambda_\sigma I$ and the future tracking weight
 $W_{\mathrm{f}}$ in Problem (2) (`eq:behavioral_control_proj`, lines 164–168). -/
-def behavioralWeightMatrix [DecidableEq n_ini] (lambda_sigma : ℝ) (W_f : Matrix n_f n_f ℝ) :
+@[expose, nolint defsWithUnderscore]
+def behavioralWeightMatrix [DecidableEq n_ini] (lambda_sigma : ℝ)
+    (W_f : Matrix n_f n_f ℝ) :
     Matrix (n_ini ⊕ n_f) (n_ini ⊕ n_f) ℝ :=
   fromBlocks (lambda_sigma • 1) 0 0 W_f
 
@@ -613,6 +625,7 @@ $$J(w_{\mathrm{f}}) = \sum_{i} \left(\|y_i - y_{\mathrm{ref}}\|_Q^2 +
   \|u_i - u_{\mathrm{ref}}\|_R^2\right),$$
 for symmetric positive definite stage weights $Q \in \mathbb{R}^{p \times p}$ and
 $R \in \mathbb{R}^{m \times m}$. -/
+@[expose, nolint defsWithUnderscore]
 def stageTrackingCost {T_f m p : Type*} [Fintype T_f] [Fintype m] [Fintype p]
     (Q : Matrix p p ℝ) (R : Matrix m m ℝ) (u_ref : m → ℝ) (y_ref : p → ℝ)
     (u : T_f → m → ℝ) (y : T_f → p → ℝ) : ℝ :=
@@ -620,6 +633,7 @@ def stageTrackingCost {T_f m p : Type*} [Fintype T_f] [Fintype m] [Fintype p]
 
 /-- The block-diagonal future weighting matrix $W_{\mathrm{f}} = \mathrm{diag}(I_{T_{\mathrm{f}}}
 \otimes R, I_{T_{\mathrm{f}}} \otimes Q)$ built from $R$ and $Q$ (Section II.C, line 168). -/
+@[expose, nolint defsWithUnderscore]
 def stageWeightMatrix {T_f m p : Type*} [DecidableEq T_f]
     (Q : Matrix p p ℝ) (R : Matrix m m ℝ) :
     Matrix ((m × T_f) ⊕ (p × T_f)) ((m × T_f) ⊕ (p × T_f)) ℝ :=
@@ -760,6 +774,7 @@ theorem posDef_behavioralWeightMatrix [Finite n_ini] [Finite n_f] [DecidableEq n
 
 /-- The $W$-weighted behavioral projector $P_B^W := B (B^\top W B)^{-1} B^\top$ onto
 $\mathcal{B}_L = \mathrm{col}(B)$ (Section II.C, line 172). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weightedProj (B : Matrix n d ℝ) (W : Matrix n n ℝ) : Matrix n n ℝ :=
   B * (Bᵀ * W * B)⁻¹ * Bᵀ
 
@@ -823,6 +838,7 @@ theorem weightedProj_mul_weight_idempotent {B : Matrix n d ℝ} {W : Matrix n n 
 
 /-- Optimal coordinate vector $z^\star = (B^\top W B)^{-1} B^\top W w_0 \in \mathbb{R}^d$ for the
 unconstrained behavioral projection problem (2). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def behavioralOptCoeff (B : Matrix n d ℝ) (W : Matrix n n ℝ) (w₀ : n → ℝ) :
     d → ℝ :=
   ((Bᵀ * W * B)⁻¹ * Bᵀ * W) *ᵥ w₀
@@ -830,6 +846,7 @@ noncomputable def behavioralOptCoeff (B : Matrix n d ℝ) (W : Matrix n n ℝ) (
 /-- The closed-form unconstrained optimal behavioral trajectory
 $w^\star_{\mathcal{B}} = P_B^W W w_0$ of Problem (2) when $\mathcal{C} = \mathbb{R}^{qL}$
 (Section II.C, line 171). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def behavioralOptTraj (B : Matrix n d ℝ) (W : Matrix n n ℝ) (w₀ : n → ℝ) :
     n → ℝ :=
   (weightedProj B W * W) *ᵥ w₀
@@ -929,6 +946,7 @@ variable {n D : Type*} [Fintype n] [Fintype D] [DecidableEq D]
 $\|H g - w_0\|_W^2 + \lambda_g \|g\|_2^2$ obtained by substituting the data-consistency constraint
 $H g = \begin{bmatrix} \hat{w}_{\mathrm{ini}} + \sigma \\ w_{\mathrm{f}} \end{bmatrix}$ into the
 cost of Problem (4) (`eq:DeePC`, lines 189–193 and proof of Lemma 1, line 219). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def deePCObjective (H : Matrix n D ℝ) (W : Matrix n n ℝ) (w₀ : n → ℝ)
     (lambda_g : ℝ) (g : D → ℝ) : ℝ :=
   weightedNormSq W (H *ᵥ g - w₀) + lambda_g * vecL2NormSq g
@@ -941,7 +959,7 @@ theorem deePCObjective_def {D' : Type*} [Fintype D'] (H : Matrix n D' ℝ) (W : 
 
 /-- The regularized DeePC normal matrix $H^\top W H + \lambda_g I \in \mathbb{R}^{D \times D}$
 is symmetric positive definite whenever $W \succ 0$ and $\lambda_g > 0$. -/
-theorem posDef_transpose_mul_weight_mul_self_add_smul {D' : Type*} [Finite D'] [DecidableEq D']
+theorem posDef_transpose_mul_weight_mul_self_add_smul {D' : Type*} [DecidableEq D']
     {H : Matrix n D' ℝ} {W : Matrix n n ℝ} {lambda_g : ℝ}
     (hW : W.PosDef) (hlambda : 0 < lambda_g) :
     (Hᵀ * W * H + lambda_g • (1 : Matrix D' D' ℝ)).PosDef := by
@@ -962,6 +980,7 @@ theorem isUnit_transpose_mul_weight_mul_self_add_smul {H : Matrix n D ℝ} {W : 
 /-- The closed-form optimal DeePC weight vector
 $g^\star = (H^\top W H + \lambda_g I)^{-1} H^\top W w_0$ from **Lemma 1** (`lemma:DeePC`,
 lines 211–213). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def deePCOptG (H : Matrix n D ℝ) (W : Matrix n n ℝ) (w₀ : n → ℝ)
     (lambda_g : ℝ) : D → ℝ :=
   ((Hᵀ * W * H + lambda_g • 1)⁻¹ * Hᵀ * W) *ᵥ w₀
@@ -973,6 +992,7 @@ theorem deePCOptG_def (H : Matrix n D ℝ) (W : Matrix n n ℝ) (w₀ : n → �
 /-- The closed-form optimal DeePC trajectory
 $w^\star_{\mathrm{DeePC}} = H (H^\top W H + \lambda_g I)^{-1} H^\top W w_0$ from **Lemma 1**
 (`lemma:DeePC`, lines 208–210). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def deePCOptTraj (H : Matrix n D ℝ) (W : Matrix n n ℝ) (w₀ : n → ℝ)
     (lambda_g : ℝ) : n → ℝ :=
   (H * (Hᵀ * W * H + lambda_g • 1)⁻¹ * Hᵀ * W) *ᵥ w₀

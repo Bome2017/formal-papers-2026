@@ -46,10 +46,10 @@ Bloch space $\mathcal{B}_{0,c}(D, \ell_2)$, and the first two foundational lemma
 
 ## Source correspondence
 
-* `main-v3__2_.tex` (`\section{Preliminaries}`):
-  * `\label{def:bloch}`: `matDeriv`, `blochENorm`, `MatricialBloch`, `LittleMatricialBloch`.
-  * `\label{lem:diagproj}`: `diagProjOp`, `diagProjOp_opNorm_le`, `diagOpENorm_le_opENorm`.
-  * `\label{lem:coeff}`: `diagOpNorm_le_exp_mul_blochNorm`, `sqrt_sum_dyadicBlock_rowSeq_le`,
+* `main-v3__2_.tex` (Section 2, Preliminaries):
+  * Definition 2.3: `matDeriv`, `blochENorm`, `MatricialBloch`, `LittleMatricialBloch`.
+  * Lemma 2.4: `diagProjOp`, `diagProjOp_opNorm_le`, `diagOpENorm_le_opENorm`.
+  * Lemma 2.5: `diagOpNorm_le_exp_mul_blochNorm`, `sqrt_sum_dyadicBlock_rowSeq_le`,
     `sqrt_sum_dyadicBlock_colSeq_le`.
 -/
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Section 2.1--2.2 (constructions and momentum grading) of Schraven and Warzel,
 *"Fractional Quantum Hall States: Infinite Matrix Product Representation and its Implications"*
-(`arXiv:2601.12165v1`).
+(`arXiv:2601.12165v3`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ None. Since $D_\ell^+$ carries $(-1)^k$ while $D_\ell^-$ does not, $(D_\ell^-)^*
 `dMinusAdj` and $(D_\ell^+)^*$ is `dPlusAdj`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_12165
 open scoped ComplexConjugate InnerProductSpace
@@ -54,9 +54,9 @@ section VirtualFockSpace
 $\mathcal{H} = \ell^2(\mathbb{N}_+ \to_0 \mathbb{N}; \mathbb{C})$. -/
 abbrev VirtualFock : Type := lp (fun _ : (ℕ+ →₀ ℕ) ↦ ℂ) 2
 /-- Occupation-number ket $|p\rangle$ in `VirtualFock`. -/
-def fockKet (p : ℕ+ →₀ ℕ) : VirtualFock := lp.single 2 p (1 : ℂ)
+@[expose] def fockKet (p : ℕ+ →₀ ℕ) : VirtualFock := lp.single 2 p (1 : ℂ)
 /-- Vacuum state $|0\rangle$ in `VirtualFock`. -/
-def fockVac : VirtualFock := fockKet 0
+@[expose] def fockVac : VirtualFock := fockKet 0
 /-- Inner product of two occupation-number kets in `VirtualFock`. -/
 @[simp] theorem inner_fockKet (p q : ℕ+ →₀ ℕ) :
     ⟪fockKet p, fockKet q⟫_ℂ = if p = q then 1 else 0 := by
@@ -77,7 +77,7 @@ def fockHilbertBasis : HilbertBasis (ℕ+ →₀ ℕ) ℂ VirtualFock :=
 /-- Dense core subspace $\mathcal{H}_0 = \mathrm{span}_{\mathbb{C}}\{|p\rangle\}$. -/
 abbrev VirtualFockCore : Submodule ℂ VirtualFock := Submodule.span ℂ (Set.range fockKet)
 /-- Canonical isometric embedding $\mathcal{H}_0 \hookrightarrow \mathcal{H}$. -/
-def toFock : VirtualFockCore →ₗᵢ[ℂ] VirtualFock := VirtualFockCore.subtypeₗᵢ
+@[expose] def toFock : VirtualFockCore →ₗᵢ[ℂ] VirtualFock := VirtualFockCore.subtypeₗᵢ
 /-- Coercion of `toFock x` equals the underlying vector in `VirtualFock`. -/
 theorem toFock_apply (x : VirtualFockCore) : toFock x = (x : VirtualFock) := rfl
 /-- The embedding `toFock` has dense range in `VirtualFock`. -/
@@ -89,7 +89,7 @@ theorem denseRange_toFock : DenseRange toFock := by
       simpa only [coe_fockHilbertBasis] using fockHilbertBasis.dense_span]; rfl
 
 /-- Occupation-number ket $|p\rangle$ viewed in `VirtualFockCore`. -/
-def coreKet (p : ℕ+ →₀ ℕ) : VirtualFockCore := ⟨fockKet p, Submodule.subset_span ⟨p, rfl⟩⟩
+@[expose] def coreKet (p : ℕ+ →₀ ℕ) : VirtualFockCore := ⟨fockKet p, Submodule.subset_span ⟨p, rfl⟩⟩
 /-- Vacuum state $|0\rangle$ viewed in `VirtualFockCore`. -/
 abbrev coreVac : VirtualFockCore := coreKet 0
 /-- Defining equation `coreVac = coreKet 0`. -/
@@ -255,7 +255,7 @@ end ModeOperators
 section MomentumAndSubspaces
 
 /-- Total momentum weight $\sum_{n \ge 1} n p_n$ of an occupation configuration $p$. -/
-def momentumWeight (p : ℕ+ →₀ ℕ) : ℕ := p.sum fun n c ↦ (n : ℕ) * c
+@[expose] def momentumWeight (p : ℕ+ →₀ ℕ) : ℕ := p.sum fun n c ↦ (n : ℕ) * c
 /-- Total momentum weight of the zero configuration is `0`. -/
 @[simp] theorem momentumWeight_zero : momentumWeight 0 = 0 := by simp [momentumWeight]
 /-- Total momentum weight of a single-mode configuration `Finsupp.single n c`. -/
@@ -301,7 +301,7 @@ theorem createMode_totalMomentumOp (j : ℕ+) :
     ← sub_smul, momentumWeight_add, momentumWeight_single, mul_one, Nat.cast_add]
   congr 1; ring
 /-- Active momentum modes appearing in the basis support of `x : VirtualFockCore`. -/
-def modeSupport (x : VirtualFockCore) : Finset ℕ+ :=
+@[expose] def modeSupport (x : VirtualFockCore) : Finset ℕ+ :=
   (coreBasis.repr x).support.biUnion Finsupp.support
 /-- Representation $L_0 x = \sum_{n \in S} a_n^* a_n x$ for `modeSupport x ⊆ S`. -/
 theorem totalMomentumOp_eq_sum (x : VirtualFockCore) {S : Finset ℕ+} (hS : modeSupport x ⊆ S) :
@@ -382,7 +382,7 @@ theorem totalMomentumOp_prod_createMode_coreVac (K : ℕ) (n : Fin K → ℕ) :
   totalMomentumOp_prod_createMode_gen (fun j ↦ ⟨j.1 + 1, Nat.succ_pos _⟩) n
 
 /-- Fixed-momentum subspace $\mathcal{H}(M)$ of `VirtualFock` for $M \in \mathbb{N}_0$. -/
-def momentumSubspace (M : ℕ) : Submodule ℂ VirtualFock :=
+@[expose] def momentumSubspace (M : ℕ) : Submodule ℂ VirtualFock :=
   Submodule.span ℂ (fockKet '' {p | momentumWeight p = M})
 /-- Each basis ket `coreKet p` lies in `momentumSubspace (momentumWeight p)`. -/
 theorem coreKet_mem_momentumSubspace (p : ℕ+ →₀ ℕ) :
@@ -472,7 +472,8 @@ theorem hasSum_projMomentum (v : VirtualFock) : HasSum (fun M : ℕ ↦ projMome
   rw [← htsum.tsum_eq, tsum_eq_single M]
   intro m hm; exact inner_eq_zero_of_mem_momentumSubspace hm (Subtype.coe_prop _) hu
 /-- Maximum momentum weight among the basis components of `x : VirtualFockCore`. -/
-def maxMomentum (x : VirtualFockCore) : ℕ := (coreBasis.repr x).support.sup momentumWeight
+@[expose] def maxMomentum (x : VirtualFockCore) : ℕ :=
+  (coreBasis.repr x).support.sup momentumWeight
 /-- Coordinate characterization of membership in $\mathcal{H}(M)$ for core vectors. -/
 theorem mem_momentumSubspace_iff (M : ℕ) (x : VirtualFockCore) :
     toFock x ∈ momentumSubspace M ↔ ∀ p, coreBasis.repr x p ≠ 0 → momentumWeight p = M := by
@@ -508,14 +509,15 @@ end MomentumAndSubspaces
 section DWOperators
 
 /-- Finite set of positive integers $\{1, \dots, \ell\}$. -/
-def pnatIcc (ℓ : ℕ) : Finset ℕ+ := (Finset.range ℓ).map ⟨Nat.succPNat, Nat.succPNat_injective⟩
+@[expose] def pnatIcc (ℓ : ℕ) : Finset ℕ+ :=
+  (Finset.range ℓ).map ⟨Nat.succPNat, Nat.succPNat_injective⟩
 /-- Membership characterization for `pnatIcc ℓ`. -/
 theorem mem_pnatIcc_iff {ℓ : ℕ} {n : ℕ+} : n ∈ pnatIcc ℓ ↔ (n : ℕ) ≤ ℓ := by
   simp only [pnatIcc, Finset.mem_map, Finset.mem_range, Function.Embedding.coeFn_mk]
   exact ⟨fun ⟨k, hk, h⟩ ↦ by subst h; simp only [Nat.succPNat_coe]; omega,
     fun hn ↦ ⟨(n : ℕ) - 1, by have := n.pos; omega, Subtype.ext (Nat.sub_add_cancel n.pos)⟩⟩
 /-- Compositions of `ℓ` into `k` positive-integer parts. -/
-def momentumComps (k ℓ : ℕ) : Finset (Fin k → ℕ+) :=
+@[expose] def momentumComps (k ℓ : ℕ) : Finset (Fin k → ℕ+) :=
   (Fintype.piFinset fun _ : Fin k ↦ pnatIcc ℓ).filter fun j ↦ ∑ s, (j s : ℕ) = ℓ
 /-- Membership characterization for `momentumComps k ℓ`. -/
 theorem mem_momentumComps_iff {k ℓ : ℕ} {j : Fin k → ℕ+} :
@@ -559,22 +561,22 @@ theorem dExpSeries_of_ne_zero (op : ℕ+ → Module.End ℂ VirtualFockCore) (α
       ∑ j ∈ momentumComps k ℓ, (∏ s, (1 / (j s : ℂ))) • modeProd op j := by
   simp [dExpSeries, h]
 /-- Integer-indexed exponential mode series, vanishing for negative momentum indices. -/
-def dExpInt (op : ℕ+ → Module.End ℂ VirtualFockCore) (α : ℂ) (ℓ : ℤ) :
+@[expose] def dExpInt (op : ℕ+ → Module.End ℂ VirtualFockCore) (α : ℂ) (ℓ : ℤ) :
     Module.End ℂ VirtualFockCore := if 0 ≤ ℓ then dExpSeries op α ℓ.toNat else 0
 /-- Defining equation for `dExpInt`. -/
 theorem dExpInt_def (op : ℕ+ → Module.End ℂ VirtualFockCore) (α : ℂ) (ℓ : ℤ) :
     dExpInt op α ℓ = if 0 ≤ ℓ then dExpSeries op α ℓ.toNat else 0 := rfl
 /-- Annihilation exponential mode operator $D_\ell^+$. -/
-def DPlus (q : ℕ) (ℓ : ℤ) : Module.End ℂ VirtualFockCore :=
+@[expose] def DPlus (q : ℕ) (ℓ : ℤ) : Module.End ℂ VirtualFockCore :=
   dExpInt annihilMode (-(Real.sqrt q : ℂ)) ℓ
 /-- Creation exponential mode operator $D_\ell^-$. -/
-def DMinus (q : ℕ) (ℓ : ℤ) : Module.End ℂ VirtualFockCore :=
+@[expose] def DMinus (q : ℕ) (ℓ : ℤ) : Module.End ℂ VirtualFockCore :=
   dExpInt createMode (Real.sqrt q : ℂ) ℓ
 /-- Adjoint $(D_\ell^-)^*$ of $D_\ell^-$ on `VirtualFockCore`. -/
-def dMinusAdj (q : ℕ) (ℓ : ℤ) : Module.End ℂ VirtualFockCore :=
+@[expose] def dMinusAdj (q : ℕ) (ℓ : ℤ) : Module.End ℂ VirtualFockCore :=
   dExpInt annihilMode (Real.sqrt q : ℂ) ℓ
 /-- Adjoint $(D_\ell^+)^*$ of $D_\ell^+$ on `VirtualFockCore`. -/
-def dPlusAdj (q : ℕ) (ℓ : ℤ) : Module.End ℂ VirtualFockCore :=
+@[expose] def dPlusAdj (q : ℕ) (ℓ : ℤ) : Module.End ℂ VirtualFockCore :=
   dExpInt createMode (-(Real.sqrt q : ℂ)) ℓ
 /-- Defining equation for `DPlus`. -/
 theorem dPlus_def (q : ℕ) (ℓ : ℤ) :

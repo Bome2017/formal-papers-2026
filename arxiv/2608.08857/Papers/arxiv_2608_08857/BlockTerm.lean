@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin Britikov, Martin Blicha, Grigory
    Fedyukovich, Natasha Sharygina, "Termination analysis with interpolation-based transition
-   invariant generation", arXiv:2608.08857, https://arxiv.org/abs/2608.08857. Original paper
+   invariant generation", arXiv:2608.08857v1, https://arxiv.org/abs/2608.08857. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Data.Fin.Basic
 # `BlockTerm` (Algorithm 2, `Alg:SNABlock`) and Termination Preservation
 
 This module formalizes Algorithm 2 (`BlockTerm`, `Alg:SNABlock`, `main.tex:552-596`) of
-Britikov, Blicha, Fedyukovich, and Sharygina (`arXiv:2608.08857`):
+Britikov, Blicha, Fedyukovich, and Sharygina (`arXiv:2608.08857v1`):
 
 - `traceSlice P n k` encodes the state formula `S_k(X)` of states reachable at step `k` along an
   `n`-step trace from `P.init` to `P.bad` (`main.tex:572-573`).
@@ -40,14 +40,14 @@ universe u
 /-- The slice predicate `S_k(X)` (`main.tex:572-573`): states occurring at position `k` along some
 `n`-step trace of `P` starting in `P.init` and ending in `P.bad`. -/
 def traceSlice {State : Type u} (P : SafetyProblem State) (n k : ℕ) (x : State) : Prop :=
-  (∃ x₀, P.init x₀ ∧ Relation.RelatesInSteps P.tr x₀ x k) ∧
-  (∃ xₙ, Relation.RelatesInSteps P.tr x xₙ (n - k) ∧ P.bad xₙ)
+  (∃ x₀, x₀ ∈ P.init ∧ Relation.RelatesInSteps P.step x₀ x k) ∧
+  (∃ xₙ, Relation.RelatesInSteps P.step x xₙ (n - k) ∧ xₙ ∈ P.bad)
 
 /-- Characterization of `traceSlice`. -/
 theorem traceSlice_iff {State : Type u} {P : SafetyProblem State} {n k : ℕ} {x : State} :
     traceSlice P n k x ↔
-      (∃ x₀, P.init x₀ ∧ Relation.RelatesInSteps P.tr x₀ x k) ∧
-      (∃ xₙ, Relation.RelatesInSteps P.tr x xₙ (n - k) ∧ P.bad xₙ) :=
+      (∃ x₀, x₀ ∈ P.init ∧ Relation.RelatesInSteps P.step x₀ x k) ∧
+      (∃ xₙ, Relation.RelatesInSteps P.step x xₙ (n - k) ∧ xₙ ∈ P.bad) :=
   Iff.rfl
 
 /-- Equivalence of `traceSlice P n k x` (for `k ≤ n`) with the explicit quantifier-elimination
@@ -56,7 +56,7 @@ theorem traceSlice_iff_exists_trace {State : Type u} {P : SafetyProblem State} {
     (hk : k ≤ n) {x : State} :
     traceSlice P n k x ↔
       ∃ xs : Fin (n + 1) → State,
-        P.init (xs 0) ∧ P.Trace n xs ∧ P.bad (xs (Fin.last n)) ∧ xs ⟨k, by omega⟩ = x := by
+        xs 0 ∈ P.init ∧ P.Trace n xs ∧ xs (Fin.last n) ∈ P.bad ∧ xs ⟨k, by omega⟩ = x := by
   constructor
   · rintro ⟨⟨x₀, hinit, hpre⟩, ⟨xₙ, hpost, hbad⟩⟩
     obtain ⟨xs₁, h₁0, h₁last, h₁tr⟩ :=
@@ -127,7 +127,7 @@ theorem traceSlice_iff_exists_trace {State : Type u} {P : SafetyProblem State} {
 Algorithm 2 (`Init(x) ∧ ∃ x₁ ... xₙ, Trⁿ(x, ..., xₙ) ∧ Bad(xₙ)`). -/
 theorem traceSlice_zero_iff {State : Type u} {P : SafetyProblem State} {n : ℕ} {x : State} :
     traceSlice P n 0 x ↔
-      P.init x ∧ ∃ xₙ, Relation.RelatesInSteps P.tr x xₙ n ∧ P.bad xₙ := by
+      x ∈ P.init ∧ ∃ xₙ, Relation.RelatesInSteps P.step x xₙ n ∧ xₙ ∈ P.bad := by
   simp only [traceSlice, Relation.RelatesInSteps.zero_iff, Nat.sub_zero]
   constructor
   · rintro ⟨⟨x₀, hinit, rfl⟩, hpost⟩
@@ -137,7 +137,7 @@ theorem traceSlice_zero_iff {State : Type u} {P : SafetyProblem State} {n : ℕ}
 
 /-- Every state in the final slice `traceSlice P n n` lies in `P.bad`. -/
 theorem traceSlice_last_bad {State : Type u} {P : SafetyProblem State} {n : ℕ} {x : State}
-    (hx : traceSlice P n n x) : P.bad x := by
+    (hx : traceSlice P n n x) : x ∈ P.bad := by
   obtain ⟨_, xₙ, hsteps, hbad⟩ := hx
   rw [Nat.sub_self, Relation.RelatesInSteps.zero_iff] at hsteps
   exact hsteps ▸ hbad
@@ -149,11 +149,11 @@ checking step `k` (`S_k → S_{k+1}`) for an alternative transition before falli
 blocking `S_0` from `P.init`. -/
 noncomputable def blockTermLoop {State : Type u} (P : SafetyProblem State) (n : ℕ) :
     ℕ → SafetyProblem State
-  | 0 => { P with init := fun x ↦ P.init x ∧ ¬ traceSlice P n 0 x }
+  | 0 => { P with init := { x | x ∈ P.init ∧ ¬ traceSlice P n 0 x } }
   | k + 1 =>
-      @ite _ (∃ x x', traceSlice P n k x ∧ P.tr x x' ∧ ¬ traceSlice P n (k + 1) x')
+      @ite _ (∃ x x', traceSlice P n k x ∧ P.step x x' ∧ ¬ traceSlice P n (k + 1) x')
         (Classical.propDecidable _)
-        { P with tr := fun x x' ↦ P.tr x x' ∧ ¬ traceSlice P n (k + 1) x' }
+        { P with tr := { p | P.step p.1 p.2 ∧ ¬ traceSlice P n (k + 1) p.2 } }
         (blockTermLoop P n k)
 
 /-- Algorithm 2 (`BlockTerm`, repaired with `while i ≥ 0`): refines `P` along an `n`-step trace
@@ -164,26 +164,27 @@ noncomputable def blockTerm {State : Type u} (P : SafetyProblem State) (n : ℕ)
 
 /-- Base equation for `blockTerm` at `n = 0`: removes `traceSlice P 0 0` from `P.init`. -/
 theorem blockTerm_zero {State : Type u} (P : SafetyProblem State) :
-    blockTerm P 0 = { P with init := fun x ↦ P.init x ∧ ¬ traceSlice P 0 0 x } := by
+    blockTerm P 0 = { P with init := { x | x ∈ P.init ∧ ¬ traceSlice P 0 0 x } } := by
   rfl
 
 /-- Equation for `blockTerm` at `n = 1` when an alternative transition exists at step 0. -/
 theorem blockTerm_one_of_sat {State : Type u} (P : SafetyProblem State)
-    (hsat : ∃ x x', traceSlice P 1 0 x ∧ P.tr x x' ∧ ¬ traceSlice P 1 1 x') :
-    blockTerm P 1 = { P with tr := fun x x' ↦ P.tr x x' ∧ ¬ traceSlice P 1 1 x' } := by
+    (hsat : ∃ x x', traceSlice P 1 0 x ∧ P.step x x' ∧ ¬ traceSlice P 1 1 x') :
+    blockTerm P 1 =
+      { P with tr := { p | P.step p.1 p.2 ∧ ¬ traceSlice P 1 1 p.2 } } := by
   classical
   simp only [blockTerm, blockTermLoop, ite_eq_left hsat]
 
 /-- Equation for `blockTerm` at `n = 1` when no alternative transition exists at step 0. -/
 theorem blockTerm_one_of_not_sat {State : Type u} (P : SafetyProblem State)
-    (hunsat : ¬ ∃ x x', traceSlice P 1 0 x ∧ P.tr x x' ∧ ¬ traceSlice P 1 1 x') :
-    blockTerm P 1 = { P with init := fun x ↦ P.init x ∧ ¬ traceSlice P 1 0 x } := by
+    (hunsat : ¬ ∃ x x', traceSlice P 1 0 x ∧ P.step x x' ∧ ¬ traceSlice P 1 1 x') :
+    blockTerm P 1 = { P with init := { x | x ∈ P.init ∧ ¬ traceSlice P 1 0 x } } := by
   classical
   simp only [blockTerm, blockTermLoop, ite_eq_right hunsat]
 
 /-- `blockTermLoop` only shrinks `P.init`. -/
 theorem blockTermLoop_init_subset {State : Type u} (P : SafetyProblem State) (n m : ℕ) :
-    ∀ x, (blockTermLoop P n m).init x → P.init x := by
+    ∀ x, x ∈ (blockTermLoop P n m).init → x ∈ P.init := by
   induction m with
   | zero => intro x hx; exact hx.1
   | succ k ih =>
@@ -196,12 +197,13 @@ theorem blockTermLoop_init_subset {State : Type u} (P : SafetyProblem State) (n 
 
 /-- `blockTermLoop` only shrinks `P.tr`. -/
 theorem blockTermLoop_tr_subset {State : Type u} (P : SafetyProblem State) (n m : ℕ) :
-    ∀ x x', (blockTermLoop P n m).tr x x' → P.tr x x' := by
+    ∀ x x', (blockTermLoop P n m).step x x' → P.step x x' := by
   induction m with
   | zero => intro x x' h; exact h
   | succ k ih =>
     classical
     intro x x' h
+    rw [TransitionSystem.step_iff] at h ⊢
     simp only [blockTermLoop] at h
     split_ifs at h
     · exact h.1
@@ -221,12 +223,12 @@ theorem blockTermLoop_bad_eq {State : Type u} (P : SafetyProblem State) (n m : �
 
 /-- `blockTerm` only shrinks `P.init`. -/
 theorem blockTerm_init_subset {State : Type u} (P : SafetyProblem State) (n : ℕ) :
-    ∀ x, (blockTerm P n).init x → P.init x :=
+    ∀ x, x ∈ (blockTerm P n).init → x ∈ P.init :=
   blockTermLoop_init_subset P n n
 
 /-- `blockTerm` only shrinks `P.tr`. -/
 theorem blockTerm_tr_subset {State : Type u} (P : SafetyProblem State) (n : ℕ) :
-    ∀ x x', (blockTerm P n).tr x x' → P.tr x x' :=
+    ∀ x x', (blockTerm P n).step x x' → P.step x x' :=
   blockTermLoop_tr_subset P n n
 
 /-- `blockTerm` leaves `P.bad` unchanged. -/
@@ -257,9 +259,9 @@ private theorem blockTermLoop_terminating_imp {State : Type u} {P : SafetyProble
     · exact hterm ⟨f, ⟨⟨hf.init_zero, h0⟩, hf.step⟩⟩
   | succ k ih =>
     classical
-    by_cases hsat : ∃ x x', traceSlice P n k x ∧ P.tr x x' ∧ ¬ traceSlice P n (k + 1) x'
+    by_cases hsat : ∃ x x', traceSlice P n k x ∧ P.step x x' ∧ ¬ traceSlice P n (k + 1) x'
     · have hloop : blockTermLoop P n (k + 1) =
-          { P with tr := fun x x' ↦ P.tr x x' ∧ ¬ traceSlice P n (k + 1) x' } := by
+          { P with tr := { p | P.step p.1 p.2 ∧ ¬ traceSlice P n (k + 1) p.2 } } := by
         simp only [blockTermLoop, ite_eq_left hsat]
       rw [hloop] at hterm
       rw [TransitionSystem.terminating_iff, TransitionSystem.nonterminating_iff] at hterm ⊢
@@ -323,11 +325,11 @@ theorem blockTerm_nonterminating_imp {State : Type u} {P : SafetyProblem State} 
 scans `i = m` down to `1` (skipping `i = 0`) before blocking `S_0` from `P.init`. -/
 noncomputable def blockTermLiteralLoop {State : Type u} (P : SafetyProblem State) (n : ℕ) :
     ℕ → SafetyProblem State
-  | 0 => { P with init := fun x ↦ P.init x ∧ ¬ traceSlice P n 0 x }
+  | 0 => { P with init := { x | x ∈ P.init ∧ ¬ traceSlice P n 0 x } }
   | i + 1 =>
-      @ite _ (∃ x x', traceSlice P n (i + 1) x ∧ P.tr x x' ∧ ¬ traceSlice P n (i + 2) x')
+      @ite _ (∃ x x', traceSlice P n (i + 1) x ∧ P.step x x' ∧ ¬ traceSlice P n (i + 2) x')
         (Classical.propDecidable _)
-        { P with tr := fun x x' ↦ P.tr x x' ∧ ¬ traceSlice P n (i + 2) x' }
+        { P with tr := { p | P.step p.1 p.2 ∧ ¬ traceSlice P n (i + 2) p.2 } }
         (blockTermLiteralLoop P n i)
 
 /-- Literal Algorithm 2 (`main.tex:552-583`) starting at `i = n - 1` with `while i > 0`. -/
@@ -339,13 +341,14 @@ noncomputable def blockTermLiteral {State : Type u} (P : SafetyProblem State) (n
 `traceSlice P n 0` from `P.init`. -/
 theorem blockTermLiteral_of_le_one {State : Type u} (P : SafetyProblem State) {n : ℕ}
     (hn : n ≤ 1) :
-    blockTermLiteral P n = { P with init := fun x ↦ P.init x ∧ ¬ traceSlice P n 0 x } := by
+    blockTermLiteral P n =
+      { P with init := { x | x ∈ P.init ∧ ¬ traceSlice P n 0 x } } := by
   have hsub : n - 1 = 0 := by omega
   simp only [blockTermLiteral, hsub, blockTermLiteralLoop]
 
 /-- `blockTermLiteralLoop` only shrinks `P.init`. -/
 theorem blockTermLiteralLoop_init_subset {State : Type u} (P : SafetyProblem State) (n m : ℕ) :
-    ∀ x, (blockTermLiteralLoop P n m).init x → P.init x := by
+    ∀ x, x ∈ (blockTermLiteralLoop P n m).init → x ∈ P.init := by
   induction m with
   | zero => intro x hx; exact hx.1
   | succ i ih =>
@@ -358,12 +361,13 @@ theorem blockTermLiteralLoop_init_subset {State : Type u} (P : SafetyProblem Sta
 
 /-- `blockTermLiteralLoop` only shrinks `P.tr`. -/
 theorem blockTermLiteralLoop_tr_subset {State : Type u} (P : SafetyProblem State) (n m : ℕ) :
-    ∀ x x', (blockTermLiteralLoop P n m).tr x x' → P.tr x x' := by
+    ∀ x x', (blockTermLiteralLoop P n m).step x x' → P.step x x' := by
   induction m with
   | zero => intro x x' h; exact h
   | succ i ih =>
     classical
     intro x x' h
+    rw [TransitionSystem.step_iff] at h ⊢
     simp only [blockTermLiteralLoop] at h
     split_ifs at h
     · exact h.1
@@ -371,12 +375,12 @@ theorem blockTermLiteralLoop_tr_subset {State : Type u} (P : SafetyProblem State
 
 /-- `blockTermLiteral` only shrinks `P.init`. -/
 theorem blockTermLiteral_init_subset {State : Type u} (P : SafetyProblem State) (n : ℕ) :
-    ∀ x, (blockTermLiteral P n).init x → P.init x :=
+    ∀ x, x ∈ (blockTermLiteral P n).init → x ∈ P.init :=
   blockTermLiteralLoop_init_subset P n (n - 1)
 
 /-- `blockTermLiteral` only shrinks `P.tr`. -/
 theorem blockTermLiteral_tr_subset {State : Type u} (P : SafetyProblem State) (n : ℕ) :
-    ∀ x x', (blockTermLiteral P n).tr x x' → P.tr x x' :=
+    ∀ x x', (blockTermLiteral P n).step x x' → P.step x x' :=
   blockTermLiteralLoop_tr_subset P n (n - 1)
 
 /-- `blockTermLiteral` preserves nontermination backward (so `while i > 0` does not break

@@ -85,25 +85,24 @@ Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:
 
 ## Source correspondence
 
-Witness constructions inhabiting the hypotheses and conclusions of the main results from
-`main_v4.tex` (`arXiv:2609.12765v4`):
+From `main_v4.tex` (`arXiv:2609.12765v4`):
 
-* `\label{lem:sn}` (`Optimization.sgd_noise_sq_norm_high_prob`),
-  `\label{lem:VR_sn}` (`Optimization.batchedSgd_noise_sq_norm_high_prob`),
-  `\label{lem:onestep_sc}` (`Optimization.batchedSgd_stronglyConvex_horizon_bound`),
-  `\label{thm:sc}` (`Optimization.batchedSgd_stronglyConvex_convergence`):
+* Lemma 2 (`main_v4.tex:352–357`; `Optimization.sgd_noise_sq_norm_high_prob`),
+  Lemma 5 (`main_v4.tex:481–488`; `Optimization.batchedSgd_noise_sq_norm_high_prob`),
+  Lemma 3 (`main_v4.tex:436–442`; `Optimization.batchedSgd_stronglyConvex_horizon_bound`),
+  Theorem 1 (`main_v4.tex:452–460`; `Optimization.batchedSgd_stronglyConvex_convergence`):
   `Optimization.exists_stronglyConvex_batchedSgd_witness`.
-* `\label{thm:nc}` (`Optimization.batchedSgd_nonconvex_convergence`):
+* Theorem 2 (`main_v4.tex:552–568`; `Optimization.batchedSgd_nonconvex_convergence`):
   `Optimization.exists_nonconvex_batchedSgd_witness`.
-* `\label{eqn:sn_fl}` (`Optimization.batchedFl_noise_sq_norm_high_prob`),
-  `\label{thm:fl_sc}` (`Optimization.batchedFl_stronglyConvex_convergence`):
+* Eq. (41) (`main_v4.tex:687`; `Optimization.batchedFl_noise_sq_norm_high_prob`),
+  Theorem 3 (`main_v4.tex:655–660`; `Optimization.batchedFl_stronglyConvex_convergence`):
   `Optimization.exists_stronglyConvex_batchedFl_witness`.
-* `\label{thm:nc_fl}` (`Optimization.batchedFl_nonconvex_convergence`):
+* Theorem 4 (`main_v4.tex:713–718`; `Optimization.batchedFl_nonconvex_convergence`):
   `Optimization.exists_nonconvex_batchedFl_witness`.
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -117,7 +116,7 @@ namespace Papers.arxiv_2609_12765.Optimization
 section NoiseDirections
 
 /-- Unit noise direction vector `(3 / 5, 4 / 5)` in `EuclideanSpace ℝ (Fin 2)`. -/
-def unitDirA : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![3 / 5, 4 / 5]
+@[expose] def unitDirA : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![3 / 5, 4 / 5]
 
 /-- Defining formula for `Optimization.unitDirA`. -/
 theorem unitDirA_def : unitDirA = WithLp.toLp 2 ![3 / 5, 4 / 5] := rfl
@@ -135,7 +134,7 @@ theorem norm_unitDirA : ‖unitDirA‖ = 1 := by
   nlinarith [norm_nonneg unitDirA]
 
 /-- Unit noise direction vector `(-4 / 5, 3 / 5)` in `EuclideanSpace ℝ (Fin 2)`. -/
-def unitDirB : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-4 / 5, 3 / 5]
+@[expose] def unitDirB : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-4 / 5, 3 / 5]
 
 /-- Defining formula for `Optimization.unitDirB`. -/
 theorem unitDirB_def : unitDirB = WithLp.toLp 2 ![-4 / 5, 3 / 5] := rfl
@@ -206,7 +205,7 @@ private lemma hasFDerivAt_anisoQuadObj_aux (L : ℝ) (x : EuclideanSpace ℝ (Fi
 
 /-- Anisotropic strongly convex quadratic objective
 `x ↦ (1 / 2) * ‖x‖ ^ 2 + ((L - 1) / 2) * (x 1) ^ 2` on `EuclideanSpace ℝ (Fin 2)`. -/
-def anisoQuadObj (L : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] def anisoQuadObj (L : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 2 : ℝ) * ‖x‖ ^ 2 + ((L - 1) / 2) * (x 1) ^ 2
 
 /-- Defining formula for `Optimization.anisoQuadObj`. -/
@@ -219,7 +218,7 @@ theorem anisoQuadObj_apply (L : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     anisoQuadObj L x = (1 / 2 : ℝ) * ‖x‖ ^ 2 + ((L - 1) / 2) * (x 1) ^ 2 := rfl
 
 /-- Exact gradient `WithLp.toLp 2 ![x 0, L * x 1]` of `Optimization.anisoQuadObj`. -/
-def anisoQuadGrad (L : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def anisoQuadGrad (L : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![x 0, L * x 1]
 
 /-- Defining formula for `Optimization.anisoQuadGrad`. -/
@@ -289,7 +288,7 @@ theorem isMinOn_anisoQuadObj {L : ℝ} (hL : 1 ≤ L) :
 
 /-- Smooth non-convex objective `x ↦ (1 - Real.cos (x 0)) + (x 1) ^ 2 / 2` on
 `EuclideanSpace ℝ (Fin 2)`. -/
-def sineQuadObj (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] def sineQuadObj (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 - Real.cos (x 0)) + (x 1) ^ 2 / 2
 
 /-- Defining formula for `Optimization.sineQuadObj`. -/
@@ -302,7 +301,7 @@ theorem sineQuadObj_apply (x : EuclideanSpace ℝ (Fin 2)) :
     sineQuadObj x = (1 - Real.cos (x 0)) + (x 1) ^ 2 / 2 := rfl
 
 /-- Exact gradient `WithLp.toLp 2 ![Real.sin (x 0), x 1]` of `Optimization.sineQuadObj`. -/
-def sineQuadGrad (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def sineQuadGrad (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![Real.sin (x 0), x 1]
 
 /-- Defining formula for `Optimization.sineQuadGrad`. -/
@@ -383,7 +382,7 @@ section FederatedObjectives
 
 /-- Heterogeneous local objective for `M = 2` agents with strongly convex global average
 `anisoQuadObj L`: adds `± 2 * (1 - Real.cos (x 0))` across agents `0` and `1`. -/
-def hetScLocalObj (L : ℝ) (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] def hetScLocalObj (L : ℝ) (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   anisoQuadObj L x +
     if i = 0 then (2 : ℝ) * (1 - Real.cos (x 0)) else -(2 : ℝ) * (1 - Real.cos (x 0))
 
@@ -401,7 +400,7 @@ theorem hetScLocalObj_apply (L : ℝ) (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2
         if i = 0 then (2 : ℝ) * (1 - Real.cos (x 0)) else -(2 : ℝ) * (1 - Real.cos (x 0)) := rfl
 
 /-- Exact gradient of `Optimization.hetScLocalObj`. -/
-def hetScLocalGrad (L : ℝ) (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) :
+@[expose] def hetScLocalGrad (L : ℝ) (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![x 0 + (if i = 0 then 2 * Real.sin (x 0) else -2 * Real.sin (x 0)), L * x 1]
 
@@ -562,7 +561,7 @@ theorem hetScLocalObj_zero_ne_one (L : ℝ) : hetScLocalObj L 0 ≠ hetScLocalOb
 
 /-- Heterogeneous local objective for `M = 2` agents with smooth non-convex global average
 `sineQuadObj`. -/
-def hetNcLocalObj (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] def hetNcLocalObj (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   sineQuadObj x +
     if i = 0 then (1 - Real.cos (x 1)) / 2 else -(1 - Real.cos (x 1)) / 2
 
@@ -580,7 +579,8 @@ theorem hetNcLocalObj_apply (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) :
         if i = 0 then (1 - Real.cos (x 1)) / 2 else -(1 - Real.cos (x 1)) / 2 := rfl
 
 /-- Exact gradient of `Optimization.hetNcLocalObj`. -/
-def hetNcLocalGrad (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def hetNcLocalGrad (i : Fin 2) (x : EuclideanSpace ℝ (Fin 2)) :
+    EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![Real.sin (x 0),
     x 1 + (if i = 0 then Real.sin (x 1) / 2 else -Real.sin (x 1) / 2)]
 
@@ -663,7 +663,7 @@ end FederatedObjectives
 section RademacherOracles
 
 /-- Additive Rademacher stochastic gradient oracle `x ξ ↦ grad x + ξ • dir`. -/
-def rademacherAddOracle {E : Type*} [Add E] [SMul ℝ E] (grad : E → E) (dir : E)
+@[expose] def rademacherAddOracle {E : Type*} [Add E] [SMul ℝ E] (grad : E → E) (dir : E)
     (x : E) (ξ : ℝ) : E :=
   grad x + ξ • dir
 
@@ -679,7 +679,7 @@ theorem rademacherAddOracle_apply {E : Type*} [Add E] [SMul ℝ E] (grad : E →
     rademacherAddOracle grad dir x ξ = grad x + ξ • dir := rfl
 
 /-- Product of `M = 2` independent countable i.i.d. Rademacher streams on `Fin 2 → ℕ → ℝ`. -/
-def flRademacherStreamMeasure : Measure (Fin 2 → ℕ → ℝ) :=
+@[expose] def flRademacherStreamMeasure : Measure (Fin 2 → ℕ → ℝ) :=
   Measure.pi (fun _ : Fin 2 ↦ rademacherStreamMeasure)
 
 /-- Defining formula for `Optimization.flRademacherStreamMeasure`. -/
@@ -693,7 +693,7 @@ instance instIsProbabilityMeasureFlRademacherStreamMeasure :
   infer_instance
 
 /-- Coordinate projection `(i, t) ↦ (ω ↦ ω i t)` on `Fin 2 → ℕ → ℝ`. -/
-def flRademacherCoord (i : Fin 2) (t : ℕ) (ω : Fin 2 → ℕ → ℝ) : ℝ := ω i t
+@[expose] def flRademacherCoord (i : Fin 2) (t : ℕ) (ω : Fin 2 → ℕ → ℝ) : ℝ := ω i t
 
 /-- Defining formula for `Optimization.flRademacherCoord`. -/
 theorem flRademacherCoord_def (i : Fin 2) (t : ℕ) :

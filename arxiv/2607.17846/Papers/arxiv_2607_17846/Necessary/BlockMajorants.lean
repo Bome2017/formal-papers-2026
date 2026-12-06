@@ -42,7 +42,7 @@ bridge between `IsScalarBloch` / `scalarBlochNorm` and the Banach space `Complex
   `IsScalarBloch` and `Complex.DiskBlochSpace`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_17846
 

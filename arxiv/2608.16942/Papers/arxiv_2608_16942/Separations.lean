@@ -62,12 +62,12 @@ Real Functions"* (`arXiv:2608.16942`):
   - Corollary (lines 639–646): `not_exists_topology_iff_isQContinuous`,
     `not_exists_topology_iff_isBilaterallyQContinuous`.
 * `s01_introduction.tex`:
-  - Table 1 (Tests #1–#2) & Figure 1 (`\label{fig-1}`): `all_candidates_pass_test1`,
+  - Table 1 (Tests #1–#2) & Figure 1: `all_candidates_pass_test1`,
     `all_candidates_pass_test2`, `qContinuity_inclusion_and_incomparability_diagram`.
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_16942
 
@@ -270,6 +270,7 @@ theorem exists_isQContinuous_not_isBilaterallyQContinuous :
   linarith
 
 /-- The Dirichlet function `1_ℚ : ℝ → ℝ`. -/
+@[expose]
 noncomputable def dirichletFun : ℝ → ℝ :=
   Set.indicator (Set.range ((↑) : ℚ → ℝ)) 1
 
@@ -414,7 +415,7 @@ theorem all_candidates_pass_test2 (H : ℝ →+ ℝ) :
     addMonoidHom_isLocallyAlmostContinuous H, addMonoidHom_isLocallyAlmostQuasicontinuous H,
     addMonoidHom_isGraphContinuous H, fun x ↦ addMonoidHom_isSymmetricAt H x⟩
 
-/-- **Figure 1 (`\label{fig-1}`, `s01_introduction.tex`)**: complete system of inclusions, strict
+/-- **Figure 1 (`s01_introduction.tex`)**: complete system of inclusions, strict
 separations, and incomparabilities across the five surviving continuity classes:
 - `C(ℝ) ⊊ C_{biℚ} ⊊ C_{ℚ} ⊊ C(τ_{ℚ}) ⊊ LAC`
 - `C(ℝ) ⊊ C(τ_{H}) ⊊ C(τ_{ℚ})`

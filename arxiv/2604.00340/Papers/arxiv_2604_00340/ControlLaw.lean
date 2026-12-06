@@ -27,75 +27,62 @@ feedback control architecture from Section IV and the LANSCE 805 MHz LQR weight 
 Table I of Luke S. Baker et al., *Extended State Observer for Localized Fault Awareness in RF
 Accelerating Structures*, `arXiv:2604.00340v1`:
 
-1. **One-step deadbeat feedforward control (`Dynamics.feedforwardCommand`,
-   `Dynamics.nominalFeedforwardCommand`)**: model-inversion feedforward command
-   `Bhat⁻¹ *ᵥ (xStarNext - Ahat *ᵥ xhat - dhat)`, exact one-step deadbeat prediction and
-   uniqueness (`Dynamics.esoPredictedState_feedforwardCommand`,
-   `Dynamics.esoPredictedState_eq_iff_eq_feedforwardCommand`), explicit scalar-reciprocal
-   evaluations and nonsingularity specializations for `Dynamics.cavityControlMat` (`ωHalf ≠ 0`)
-   and `Dynamics.eulerControlMat` (`Ts ≠ 0`, `ωHalf ≠ 0`), exact one-step plant tracking under
-   matched model and state/disturbance estimates
-   (`Dynamics.discreteBasebandStep_feedforwardCommand_exact_tracking`), and reference-centered
-   nominal feedforward error reduction
-   (`Dynamics.esoPredictedState_sub_of_nominalFeedforwardCommand`).
-2. **One-step linear-quadratic feedback (`Dynamics.estimatedTrackingError`,
-   `Dynamics.feedbackCommand`, `Dynamics.totalControlCommand`, `Dynamics.oneStepLqrCost`,
-   `Dynamics.oneStepLqrHessian`, `Dynamics.oneStepLqrGain`)**: estimated tracking error
-   `xhat - xStar`, state-feedback and combined feedforward-feedback control commands, one-step
-   quadratic performance index and bridge to `Matrix.lqrControlHessian`, `Matrix.lqrGain`, and
-   `Matrix.riccatiStep`, disjunctive positive-definiteness of the control Hessian whenever `Q` and
-   `R` are positive semidefinite with `Q.PosDef ∨ R.PosDef` and `IsUnit Bhat`
-   (`Dynamics.posDef_oneStepLqrHessian`), completion of squares
-   (`Dynamics.oneStepLqrCost_completion_of_squares`), global lower bound, unique minimizer, and
-   `IsLeast` characterization (`Dynamics.oneStepLqrCost_feedbackCommand_le`,
-   `Dynamics.oneStepLqrCost_eq_feedbackCommand_iff`, `Dynamics.isLeast_range_oneStepLqrCost`), and
-   closed-form `2 × 2` adjugate and isotropic scalar-denominator FPGA gain formulas
-   (`Dynamics.oneStepLqrGain_eq_det_inv_smul_adjugate`,
-   `Dynamics.oneStepLqrGain_eq_fin_two_adjugate`, `Dynamics.oneStepLqrHessian_isotropic`,
-   `Dynamics.oneStepLqrGain_isotropic`, `Dynamics.sub_mul_oneStepLqrGain_isotropic`).
-3. **LANSCE 805 MHz LQR weight matrices and closed-loop instantiation
-   (`Dynamics.lansceStateWeightQ`, `Dynamics.lansceControlWeightR`)**: positive-definite weight
-   matrices `Q = 0.1 • 1` and `R = 100 • 1`, concrete scalar-denominator gain evaluation and unique
-   global one-step optimality (`Dynamics.oneStepLqrGain_lansce_optimal`), and Schur stability of
-   the closed-loop error matrix across `|Δω| ≤ 10⁵` rad/s and arbitrary forward phase drift
-   (`Dynamics.isSchurStable_closedLoop_lansce`).
+1. **One-step deadbeat feedforward control (`feedforwardCommand`, `nominalFeedforwardCommand`)**:
+   model-inversion feedforward command `Bhat⁻¹ *ᵥ (xStarNext - Ahat *ᵥ xhat - dhat)`, exact
+   one-step deadbeat prediction and uniqueness (`esoPredictedState_feedforwardCommand`,
+   `esoPredictedState_eq_iff_eq_feedforwardCommand`), explicit scalar-reciprocal evaluations and
+   nonsingularity specializations for `cavityControlMat` (`ωHalf ≠ 0`) and `eulerControlMat`
+   (`Ts ≠ 0`, `ωHalf ≠ 0`), exact one-step plant tracking under matched model and
+   state/disturbance estimates (`discreteBasebandStep_feedforwardCommand_exact_tracking`), and
+   reference-centered nominal feedforward error reduction
+   (`esoPredictedState_sub_of_nominalFeedforwardCommand`).
+2. **One-step linear-quadratic feedback (`estimatedTrackingError`, `feedbackCommand`,
+   `totalControlCommand`, `oneStepLqrCost`, `oneStepLqrHessian`, `oneStepLqrGain`)**: estimated
+   tracking error `xhat - xStar`, state-feedback and combined feedforward-feedback control commands,
+   one-step quadratic performance index and bridge to `Matrix.lqrControlHessian`, `Matrix.lqrGain`,
+   and `Matrix.riccatiStep`, disjunctive positive-definiteness of the control Hessian whenever `Q`
+   and `R` are positive semidefinite with `Q.PosDef ∨ R.PosDef` and `IsUnit Bhat`
+   (`posDef_oneStepLqrHessian`), completion of squares (`oneStepLqrCost_completion_of_squares`),
+   global lower bound, unique minimizer, and `IsLeast` characterization
+   (`oneStepLqrCost_feedbackCommand_le`, `oneStepLqrCost_eq_feedbackCommand_iff`,
+   `isLeast_range_oneStepLqrCost`), and closed-form `2 × 2` adjugate and isotropic
+   scalar-denominator FPGA gain formulas (`oneStepLqrGain_eq_det_inv_smul_adjugate`,
+   `oneStepLqrGain_eq_fin_two_adjugate`, `oneStepLqrHessian_isotropic`, `oneStepLqrGain_isotropic`,
+   `sub_mul_oneStepLqrGain_isotropic`).
+3. **LANSCE 805 MHz LQR weight matrices and closed-loop instantiation (`lansceStateWeightQ`,
+   `lansceControlWeightR`)**: positive-definite weight matrices `Q = 0.1 • 1` and `R = 100 • 1`,
+   concrete scalar-denominator gain evaluation and unique global one-step optimality
+   (`oneStepLqrGain_lansce_optimal`), and Schur stability of the closed-loop error matrix across
+   `|Δω| ≤ 10⁵` rad/s and arbitrary forward phase drift (`isSchurStable_closedLoop_lansce`).
 
 ## Main declarations
 
-- `Dynamics.feedforwardCommand`, `Dynamics.esoPredictedState_feedforwardCommand`,
-  `Dynamics.esoPredictedState_eq_iff_eq_feedforwardCommand`,
-  `Dynamics.feedforwardCommand_cavityControlMat`,
-  `Dynamics.esoPredictedState_feedforwardCommand_cavityControlMat`,
-  `Dynamics.feedforwardCommand_eulerControlMat`,
-  `Dynamics.esoPredictedState_feedforwardCommand_eulerControlMat`,
-  `Dynamics.discreteBasebandStep_feedforwardCommand_exact_tracking`,
-  `Dynamics.nominalFeedforwardCommand`,
-  `Dynamics.esoPredictedState_sub_of_nominalFeedforwardCommand`.
-- `Dynamics.estimatedTrackingError`, `Dynamics.feedbackCommand`,
-  `Dynamics.feedbackCommand_eq_neg_mulVec_estimatedTrackingError`,
-  `Dynamics.totalControlCommand`,
-  `Dynamics.estimatedTrackingError_esoPredictedState_totalControlCommand`.
-- `Dynamics.oneStepLqrCost`, `Dynamics.oneStepLqrCost_nonneg`,
-  `Dynamics.oneStepLqrHessian`, `Dynamics.oneStepLqrHessian_eq_lqrControlHessian`,
-  `Dynamics.oneStepLqrGain`, `Dynamics.oneStepLqrGain_eq_lqrGain`,
-  `Dynamics.posDef_oneStepLqrHessian_of_posDef_right`, `Dynamics.posDef_oneStepLqrHessian`,
-  `Dynamics.isUnit_oneStepLqrHessian`, `Dynamics.oneStepLqrCost_completion_of_squares`,
-  `Dynamics.oneStepLqrCost_feedbackCommand_eq_riccatiStep`,
-  `Dynamics.oneStepLqrCost_feedbackCommand_le`,
-  `Dynamics.oneStepLqrCost_eq_feedbackCommand_iff`, `Dynamics.isLeast_range_oneStepLqrCost`,
-  `Dynamics.oneStepLqrCost_feedbackCommand_le_of_posDef_right`.
-- `Dynamics.oneStepLqrGain_eq_det_inv_smul_adjugate`,
-  `Dynamics.oneStepLqrGain_eq_fin_two_adjugate`, `Dynamics.oneStepLqrHessian_isotropic`,
-  `Dynamics.oneStepLqrGain_isotropic`, `Dynamics.sub_mul_oneStepLqrGain_isotropic`.
-- `Dynamics.lansceStateWeightQ`, `Dynamics.posDef_lansceStateWeightQ`,
-  `Dynamics.lansceControlWeightR`, `Dynamics.posDef_lansceControlWeightR`,
-  `Dynamics.esoPredictedState_feedforwardCommand_lansce`,
-  `Dynamics.oneStepLqrGain_lansce_optimal`, `Dynamics.isSchurStable_closedLoop_lansce`.
+- `feedforwardCommand`, `esoPredictedState_feedforwardCommand`,
+  `esoPredictedState_eq_iff_eq_feedforwardCommand`, `feedforwardCommand_cavityControlMat`,
+  `esoPredictedState_feedforwardCommand_cavityControlMat`, `feedforwardCommand_eulerControlMat`,
+  `esoPredictedState_feedforwardCommand_eulerControlMat`,
+  `discreteBasebandStep_feedforwardCommand_exact_tracking`, `nominalFeedforwardCommand`,
+  `esoPredictedState_sub_of_nominalFeedforwardCommand`.
+- `estimatedTrackingError`, `feedbackCommand`,
+  `feedbackCommand_eq_neg_mulVec_estimatedTrackingError`, `totalControlCommand`,
+  `estimatedTrackingError_esoPredictedState_totalControlCommand`.
+- `oneStepLqrCost`, `oneStepLqrCost_nonneg`, `oneStepLqrHessian`,
+  `oneStepLqrHessian_eq_lqrControlHessian`, `oneStepLqrGain`, `oneStepLqrGain_eq_lqrGain`,
+  `posDef_oneStepLqrHessian_of_posDef_right`, `posDef_oneStepLqrHessian`,
+  `isUnit_oneStepLqrHessian`, `oneStepLqrCost_completion_of_squares`,
+  `oneStepLqrCost_feedbackCommand_eq_riccatiStep`, `oneStepLqrCost_feedbackCommand_le`,
+  `oneStepLqrCost_eq_feedbackCommand_iff`, `isLeast_range_oneStepLqrCost`,
+  `oneStepLqrCost_feedbackCommand_le_of_posDef_right`.
+- `oneStepLqrGain_eq_det_inv_smul_adjugate`, `oneStepLqrGain_eq_fin_two_adjugate`,
+  `oneStepLqrHessian_isotropic`, `oneStepLqrGain_isotropic`, `sub_mul_oneStepLqrGain_isotropic`.
+- `lansceStateWeightQ`, `posDef_lansceStateWeightQ`, `lansceControlWeightR`,
+  `posDef_lansceControlWeightR`, `esoPredictedState_feedforwardCommand_lansce`,
+  `oneStepLqrGain_lansce_optimal`, `isSchurStable_closedLoop_lansce`.
 
 ## Source correspondence
 
-- `\label{sec:control-architecture}` (`IEEE.tex`, lines 531–574):
-  - `\label{subsec:feedforward}`, `\label{eq:ff-law}` (lines 537–548): `feedforwardCommand`,
+- Section IV (`IEEE.tex`, lines 531–574):
+  - Section IV-A, Eq. (19) (lines 537–548): `feedforwardCommand`,
     `esoPredictedState_feedforwardCommand`, `esoPredictedState_eq_iff_eq_feedforwardCommand`,
     `feedforwardCommand_cavityControlMat`, `esoPredictedState_feedforwardCommand_cavityControlMat`,
     `esoPredictedState_eq_iff_cavityControlMat`, `feedforwardCommand_eulerControlMat`,
@@ -104,8 +91,7 @@ Accelerating Structures*, `arXiv:2604.00340v1`:
     `discreteBasebandStep_feedforwardCommand_exact_tracking`, `nominalFeedforwardCommand`,
     `esoPredictedState_sub_of_nominalFeedforwardCommand`,
     `esoPredictedState_sub_of_feedforwardCommand`.
-  - `\label{subsec:feedback}`, `\label{eq:fb-law}`, `\label{eq:onestep-cost}`,
-    `\label{eq:onestep-K}` (lines 549–574): `estimatedTrackingError`, `feedbackCommand`,
+  - Section IV-B, Eqs. (20)–(22) (lines 549–574): `estimatedTrackingError`, `feedbackCommand`,
     `feedbackCommand_eq_neg_mulVec_estimatedTrackingError`, `totalControlCommand`,
     `estimatedTrackingError_esoPredictedState_totalControlCommand`, `oneStepLqrCost`,
     `oneStepLqrCost_nonneg`, `oneStepLqrHessian`, `oneStepLqrHessian_eq_lqrControlHessian`,
@@ -117,14 +103,14 @@ Accelerating Structures*, `arXiv:2604.00340v1`:
     `oneStepLqrGain_eq_det_inv_smul_adjugate`, `oneStepLqrGain_eq_fin_two_adjugate`,
     `oneStepLqrHessian_isotropic`, `oneStepLqrGain_isotropic`,
     `sub_mul_oneStepLqrGain_isotropic`.
-- `\label{tab:system_param}` (`IEEE.tex`, lines 592–602):
+- Table I (`IEEE.tex`, lines 592–602):
   `lansceStateWeightQ`, `posDef_lansceStateWeightQ`, `posSemidef_lansceStateWeightQ`,
   `lansceControlWeightR`, `posDef_lansceControlWeightR`, `posSemidef_lansceControlWeightR`,
   `esoPredictedState_feedforwardCommand_lansce`, `oneStepLqrGain_lansce_optimal`,
   `isSchurStable_closedLoop_lansce`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -139,20 +125,20 @@ noncomputable def feedforwardCommand (Ahat Bhat : Matrix (Fin 2) (Fin 2) ℝ)
     (xStarNext xhat dhat : Fin 2 → ℝ) : Fin 2 → ℝ :=
   Bhat⁻¹ *ᵥ (xStarNext - Ahat *ᵥ xhat - dhat)
 
-/-- Curried definitional identity for `Dynamics.feedforwardCommand`. -/
+/-- Curried definitional identity for `feedforwardCommand`. -/
 theorem feedforwardCommand_def (Ahat Bhat : Matrix (Fin 2) (Fin 2) ℝ) :
     feedforwardCommand Ahat Bhat =
-      fun xStarNext xhat dhat ↦ Bhat⁻¹ *ᵥ (xStarNext - Ahat *ᵥ xhat - dhat) := rfl
+      fun xStarNext xhat dhat ↦ Bhat⁻¹ *ᵥ (xStarNext - Ahat *ᵥ xhat - dhat) := by rfl
 
-/-- Evaluation formula for `Dynamics.feedforwardCommand`. -/
+/-- Evaluation formula for `feedforwardCommand`. -/
 @[simp, grind =]
 theorem feedforwardCommand_apply (Ahat Bhat : Matrix (Fin 2) (Fin 2) ℝ)
     (xStarNext xhat dhat : Fin 2 → ℝ) :
     feedforwardCommand Ahat Bhat xStarNext xhat dhat =
-      Bhat⁻¹ *ᵥ (xStarNext - Ahat *ᵥ xhat - dhat) := rfl
+      Bhat⁻¹ *ᵥ (xStarNext - Ahat *ᵥ xhat - dhat) := by rfl
 
 /-- **Exact one-step deadbeat prediction**: when `Bhat` is invertible, substituting
-`Dynamics.feedforwardCommand` into `Dynamics.esoPredictedState` drives the predicted state to
+`feedforwardCommand` into `esoPredictedState` drives the predicted state to
 `xStarNext` in one step. -/
 theorem esoPredictedState_feedforwardCommand {Bhat : Matrix (Fin 2) (Fin 2) ℝ}
     (hB : IsUnit Bhat) (Ahat : Matrix (Fin 2) (Fin 2) ℝ)
@@ -183,7 +169,7 @@ theorem esoPredictedState_eq_iff_eq_feedforwardCommand {Bhat : Matrix (Fin 2) (F
   rwa [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec,
     ← feedforwardCommand_apply] at hmul
 
-/-- Division-only closed-form expression of `Dynamics.feedforwardCommand` for
+/-- Division-only closed-form expression of `feedforwardCommand` for
 `cavityControlMat ωHalf φFwdHat` at any nonzero loaded half-bandwidth `ωHalf ≠ 0`. -/
 theorem feedforwardCommand_cavityControlMat {ωHalf : ℝ} (hω : ωHalf ≠ 0) (φFwdHat : ℝ)
     (Ahat : Matrix (Fin 2) (Fin 2) ℝ) (xStarNext xhat dhat : Fin 2 → ℝ) :
@@ -211,7 +197,7 @@ theorem esoPredictedState_eq_iff_cavityControlMat {ωHalf : ℝ} (hω : ωHalf �
   esoPredictedState_eq_iff_eq_feedforwardCommand (isUnit_cavityControlMat_iff.mpr hω)
     Ahat xStarNext xhat dhat u
 
-/-- Division-only closed-form expression of `Dynamics.feedforwardCommand` for the forward-Euler
+/-- Division-only closed-form expression of `feedforwardCommand` for the forward-Euler
 control matrix `eulerControlMat Ts ωHalf φFwdHat` when `Ts ≠ 0` and `ωHalf ≠ 0`. -/
 theorem feedforwardCommand_eulerControlMat {Ts ωHalf : ℝ} (hTs : Ts ≠ 0) (hω : ωHalf ≠ 0)
     (φFwdHat : ℝ) (Ahat : Matrix (Fin 2) (Fin 2) ℝ) (xStarNext xhat dhat : Fin 2 → ℝ) :
@@ -243,7 +229,7 @@ theorem esoPredictedState_eq_iff_eulerControlMat {Ts ωHalf : ℝ}
     Ahat xStarNext xhat dhat u
 
 /-- **Exact one-step plant tracking under matched model and observer estimates**: when `Bk` is
-invertible and `(Ahat, Bhat, xhat, dhat) = (Ak, Bk, xk, dk)`, applying `Dynamics.feedforwardCommand`
+invertible and `(Ahat, Bhat, xhat, dhat) = (Ak, Bk, xk, dk)`, applying `feedforwardCommand`
 drives the noiseless discrete baseband plant `discreteBasebandStep Ak Bk xk u dk` to `xStarNext` in
 one step. -/
 theorem discreteBasebandStep_feedforwardCommand_exact_tracking
@@ -263,24 +249,24 @@ noncomputable def nominalFeedforwardCommand (Ahat Bhat : Matrix (Fin 2) (Fin 2) 
     (xStarNext xStar dhat : Fin 2 → ℝ) : Fin 2 → ℝ :=
   Bhat⁻¹ *ᵥ (xStarNext - Ahat *ᵥ xStar - dhat)
 
-/-- Curried definitional identity for `Dynamics.nominalFeedforwardCommand`. -/
+/-- Curried definitional identity for `nominalFeedforwardCommand`. -/
 theorem nominalFeedforwardCommand_def (Ahat Bhat : Matrix (Fin 2) (Fin 2) ℝ) :
     nominalFeedforwardCommand Ahat Bhat =
-      fun xStarNext xStar dhat ↦ Bhat⁻¹ *ᵥ (xStarNext - Ahat *ᵥ xStar - dhat) := rfl
+      fun xStarNext xStar dhat ↦ Bhat⁻¹ *ᵥ (xStarNext - Ahat *ᵥ xStar - dhat) := by rfl
 
-/-- Evaluation formula for `Dynamics.nominalFeedforwardCommand`. -/
+/-- Evaluation formula for `nominalFeedforwardCommand`. -/
 @[simp, grind =]
 theorem nominalFeedforwardCommand_apply (Ahat Bhat : Matrix (Fin 2) (Fin 2) ℝ)
     (xStarNext xStar dhat : Fin 2 → ℝ) :
     nominalFeedforwardCommand Ahat Bhat xStarNext xStar dhat =
-      Bhat⁻¹ *ᵥ (xStarNext - Ahat *ᵥ xStar - dhat) := rfl
+      Bhat⁻¹ *ᵥ (xStarNext - Ahat *ᵥ xStar - dhat) := by rfl
 
-/-- `Dynamics.nominalFeedforwardCommand` coincides with `Dynamics.feedforwardCommand` evaluated at
+/-- `nominalFeedforwardCommand` coincides with `feedforwardCommand` evaluated at
 the reference state `xStar`. -/
 theorem nominalFeedforwardCommand_eq_feedforwardCommand (Ahat Bhat : Matrix (Fin 2) (Fin 2) ℝ)
     (xStarNext xStar dhat : Fin 2 → ℝ) :
     nominalFeedforwardCommand Ahat Bhat xStarNext xStar dhat =
-      feedforwardCommand Ahat Bhat xStarNext xStar dhat := rfl
+      feedforwardCommand Ahat Bhat xStarNext xStar dhat := by rfl
 
 /-- **Homogeneous one-step tracking-error reduction under nominal feedforward plus feedback**: when
 `Bhat` is invertible, applying `nominalFeedforwardCommand Ahat Bhat xStarNext xStar dhat + uFb`
@@ -296,7 +282,7 @@ theorem esoPredictedState_sub_of_nominalFeedforwardCommand {Bhat : Matrix (Fin 2
     Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec, Matrix.mulVec_sub]
   abel
 
-/-- Perturbing `Dynamics.feedforwardCommand` by an additive input `uFb` shifts the ESO predicted
+/-- Perturbing `feedforwardCommand` by an additive input `uFb` shifts the ESO predicted
 state relative to `xStarNext` by `Bhat *ᵥ uFb`. -/
 theorem esoPredictedState_sub_of_feedforwardCommand {Bhat : Matrix (Fin 2) (Fin 2) ℝ}
     (hB : IsUnit Bhat) (Ahat : Matrix (Fin 2) (Fin 2) ℝ)
@@ -315,14 +301,14 @@ theorem esoPredictedState_sub_of_feedforwardCommand {Bhat : Matrix (Fin 2) (Fin 
 against the target reference vector `xStar`. -/
 def estimatedTrackingError (xhat xStar : Fin 2 → ℝ) : Fin 2 → ℝ := xhat - xStar
 
-/-- Definitional unfolding of `Dynamics.estimatedTrackingError`. -/
+/-- Definitional unfolding of `estimatedTrackingError`. -/
 theorem estimatedTrackingError_def (xhat xStar : Fin 2 → ℝ) :
-    estimatedTrackingError xhat xStar = xhat - xStar := rfl
+    estimatedTrackingError xhat xStar = xhat - xStar := by rfl
 
-/-- Coordinatewise evaluation of `Dynamics.estimatedTrackingError`. -/
+/-- Coordinatewise evaluation of `estimatedTrackingError`. -/
 @[simp, grind =]
 theorem estimatedTrackingError_apply (xhat xStar : Fin 2 → ℝ) (i : Fin 2) :
-    estimatedTrackingError xhat xStar i = xhat i - xStar i := rfl
+    estimatedTrackingError xhat xStar i = xhat i - xStar i := by rfl
 
 /-- Zero estimated tracking error when the state estimate equals the reference `x`. -/
 @[simp]
@@ -338,16 +324,16 @@ error `xStar - xhat`. -/
 def feedbackCommand (Kk : Matrix (Fin 2) (Fin 2) ℝ) (xStar xhat : Fin 2 → ℝ) : Fin 2 → ℝ :=
   Kk *ᵥ (xStar - xhat)
 
-/-- Curried definitional identity for `Dynamics.feedbackCommand`. -/
+/-- Curried definitional identity for `feedbackCommand`. -/
 theorem feedbackCommand_def (Kk : Matrix (Fin 2) (Fin 2) ℝ) :
-    feedbackCommand Kk = fun xStar xhat ↦ Kk *ᵥ (xStar - xhat) := rfl
+    feedbackCommand Kk = fun xStar xhat ↦ Kk *ᵥ (xStar - xhat) := by rfl
 
-/-- Evaluation formula for `Dynamics.feedbackCommand`. -/
+/-- Evaluation formula for `feedbackCommand`. -/
 @[simp, grind =]
 theorem feedbackCommand_apply (Kk : Matrix (Fin 2) (Fin 2) ℝ) (xStar xhat : Fin 2 → ℝ) :
-    feedbackCommand Kk xStar xhat = Kk *ᵥ (xStar - xhat) := rfl
+    feedbackCommand Kk xStar xhat = Kk *ᵥ (xStar - xhat) := by rfl
 
-/-- Expresses `Dynamics.feedbackCommand` in negative-error LQR sign convention
+/-- Expresses `feedbackCommand` in negative-error LQR sign convention
 `-(Kk *ᵥ estimatedTrackingError xhat xStar)`. -/
 theorem feedbackCommand_eq_neg_mulVec_estimatedTrackingError
     (Kk : Matrix (Fin 2) (Fin 2) ℝ) (xStar xhat : Fin 2 → ℝ) :
@@ -357,15 +343,15 @@ theorem feedbackCommand_eq_neg_mulVec_estimatedTrackingError
 /-- Combined feedforward plus feedback control command `uFf + uFb`. -/
 def totalControlCommand (uFf uFb : Fin 2 → ℝ) : Fin 2 → ℝ := uFf + uFb
 
-/-- Curried definitional identity for `Dynamics.totalControlCommand`. -/
-theorem totalControlCommand_def : totalControlCommand = fun uFf uFb ↦ uFf + uFb := rfl
+/-- Curried definitional identity for `totalControlCommand`. -/
+theorem totalControlCommand_def : totalControlCommand = fun uFf uFb ↦ uFf + uFb := by rfl
 
-/-- Evaluation formula for `Dynamics.totalControlCommand`. -/
+/-- Evaluation formula for `totalControlCommand`. -/
 @[simp, grind =]
 theorem totalControlCommand_apply (uFf uFb : Fin 2 → ℝ) :
-    totalControlCommand uFf uFb = uFf + uFb := rfl
+    totalControlCommand uFf uFb = uFf + uFb := by rfl
 
-/-- Closed-loop one-step transition of `Dynamics.estimatedTrackingError` under combined nominal
+/-- Closed-loop one-step transition of `estimatedTrackingError` under combined nominal
 feedforward and state feedback `feedbackCommand Kk xStar xhat`. -/
 theorem estimatedTrackingError_esoPredictedState_totalControlCommand
     {Bhat : Matrix (Fin 2) (Fin 2) ℝ} (hB : IsUnit Bhat)
@@ -388,12 +374,12 @@ theorem estimatedTrackingError_esoPredictedState_totalControlCommand
 def oneStepLqrCost (Ahat Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ) (ehat u : Fin 2 → ℝ) : ℝ :=
   (Ahat *ᵥ ehat + Bhat *ᵥ u) ⬝ᵥ (Q *ᵥ (Ahat *ᵥ ehat + Bhat *ᵥ u)) + u ⬝ᵥ (R *ᵥ u)
 
-/-- Definitional unfolding of `Dynamics.oneStepLqrCost`. -/
+/-- Definitional unfolding of `oneStepLqrCost`. -/
 theorem oneStepLqrCost_def (Ahat Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ) (ehat u : Fin 2 → ℝ) :
     oneStepLqrCost Ahat Bhat Q R ehat u =
-      (Ahat *ᵥ ehat + Bhat *ᵥ u) ⬝ᵥ (Q *ᵥ (Ahat *ᵥ ehat + Bhat *ᵥ u)) + u ⬝ᵥ (R *ᵥ u) := rfl
+      (Ahat *ᵥ ehat + Bhat *ᵥ u) ⬝ᵥ (Q *ᵥ (Ahat *ᵥ ehat + Bhat *ᵥ u)) + u ⬝ᵥ (R *ᵥ u) := by rfl
 
-/-- Identification of `Dynamics.oneStepLqrCost` with the `1`-step finite-horizon LQR cost
+/-- Identification of `oneStepLqrCost` with the `1`-step finite-horizon LQR cost
 `Matrix.lqrFiniteCost Ahat Bhat 0 R Q 1 ehat (fun _ ↦ u)`. -/
 theorem oneStepLqrCost_eq_lqrFiniteCost (Ahat Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ)
     (ehat u : Fin 2 → ℝ) :
@@ -402,7 +388,7 @@ theorem oneStepLqrCost_eq_lqrFiniteCost (Ahat Bhat Q R : Matrix (Fin 2) (Fin 2) 
   rw [Matrix.lqrFiniteCost_succ, oneStepLqrCost_def]
   simp [add_comm]
 
-/-- Nonnegativity of `Dynamics.oneStepLqrCost` whenever `Q` and `R` are positive semidefinite. -/
+/-- Nonnegativity of `oneStepLqrCost` whenever `Q` and `R` are positive semidefinite. -/
 theorem oneStepLqrCost_nonneg (Ahat Bhat : Matrix (Fin 2) (Fin 2) ℝ)
     {Q R : Matrix (Fin 2) (Fin 2) ℝ} (hQ : Q.PosSemidef) (hR : R.PosSemidef)
     (ehat u : Fin 2 → ℝ) :
@@ -418,21 +404,21 @@ theorem oneStepLqrCost_nonneg (Ahat Bhat : Matrix (Fin 2) (Fin 2) ℝ)
 def oneStepLqrHessian (Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Bhatᵀ * Q * Bhat + R
 
-/-- Definitional unfolding of `Dynamics.oneStepLqrHessian`. -/
+/-- Definitional unfolding of `oneStepLqrHessian`. -/
 theorem oneStepLqrHessian_def (Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ) :
-    oneStepLqrHessian Bhat Q R = Bhatᵀ * Q * Bhat + R := rfl
+    oneStepLqrHessian Bhat Q R = Bhatᵀ * Q * Bhat + R := by rfl
 
-/-- Entrywise evaluation of `Dynamics.oneStepLqrHessian`. -/
+/-- Entrywise evaluation of `oneStepLqrHessian`. -/
 @[simp, grind =]
 theorem oneStepLqrHessian_apply (Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ) (i j : Fin 2) :
-    oneStepLqrHessian Bhat Q R i j = (Bhatᵀ * Q * Bhat + R) i j := rfl
+    oneStepLqrHessian Bhat Q R i j = (Bhatᵀ * Q * Bhat + R) i j := by rfl
 
-/-- Exact agreement of `Dynamics.oneStepLqrHessian` with `Matrix.lqrControlHessian Bhat R Q`. -/
+/-- Exact agreement of `oneStepLqrHessian` with `Matrix.lqrControlHessian Bhat R Q`. -/
 theorem oneStepLqrHessian_eq_lqrControlHessian (Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ) :
     oneStepLqrHessian Bhat Q R = Matrix.lqrControlHessian Bhat R Q := by
   rw [oneStepLqrHessian_def, Matrix.lqrControlHessian_def, add_comm]
 
-/-- Symmetry of `Dynamics.oneStepLqrHessian` when `Q` and `R` are symmetric. -/
+/-- Symmetry of `oneStepLqrHessian` when `Q` and `R` are symmetric. -/
 theorem isSymm_oneStepLqrHessian (Bhat : Matrix (Fin 2) (Fin 2) ℝ)
     {Q R : Matrix (Fin 2) (Fin 2) ℝ} (hQ : Q.IsSymm) (hR : R.IsSymm) :
     (oneStepLqrHessian Bhat Q R).IsSymm := by
@@ -444,17 +430,17 @@ noncomputable def oneStepLqrGain (Ahat Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   (Bhatᵀ * Q * Bhat + R)⁻¹ * (Bhatᵀ * Q * Ahat)
 
-/-- Definitional unfolding of `Dynamics.oneStepLqrGain`. -/
+/-- Definitional unfolding of `oneStepLqrGain`. -/
 theorem oneStepLqrGain_def (Ahat Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ) :
-    oneStepLqrGain Ahat Bhat Q R = (Bhatᵀ * Q * Bhat + R)⁻¹ * (Bhatᵀ * Q * Ahat) := rfl
+    oneStepLqrGain Ahat Bhat Q R = (Bhatᵀ * Q * Bhat + R)⁻¹ * (Bhatᵀ * Q * Ahat) := by rfl
 
-/-- Entrywise evaluation of `Dynamics.oneStepLqrGain`. -/
+/-- Entrywise evaluation of `oneStepLqrGain`. -/
 @[simp, grind =]
 theorem oneStepLqrGain_apply (Ahat Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ) (i j : Fin 2) :
     oneStepLqrGain Ahat Bhat Q R i j =
-      ((Bhatᵀ * Q * Bhat + R)⁻¹ * (Bhatᵀ * Q * Ahat)) i j := rfl
+      ((Bhatᵀ * Q * Bhat + R)⁻¹ * (Bhatᵀ * Q * Ahat)) i j := by rfl
 
-/-- Exact agreement of `Dynamics.oneStepLqrGain` with the Kalman–LQR gain
+/-- Exact agreement of `oneStepLqrGain` with the Kalman–LQR gain
 `Matrix.lqrGain Ahat Bhat R Q`. -/
 theorem oneStepLqrGain_eq_lqrGain (Ahat Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ) :
     oneStepLqrGain Ahat Bhat Q R = Matrix.lqrGain Ahat Bhat R Q := by
@@ -503,7 +489,7 @@ private lemma posDef_transpose_mul_mul_of_isUnit {Bhat Q : Matrix (Fin 2) (Fin 2
   rw [star_trivial, hquad]
   simpa only [star_trivial] using hQ.dotProduct_mulVec_pos hBx
 
-/-- **Disjunctive positive-definiteness of `Dynamics.oneStepLqrHessian`**: when `Bhat` is
+/-- **Disjunctive positive-definiteness of `oneStepLqrHessian`**: when `Bhat` is
 invertible and `Q, R` are positive semidefinite with at least one of `Q` or `R` strictly positive
 definite, `oneStepLqrHessian Bhat Q R` is strictly positive definite. -/
 theorem posDef_oneStepLqrHessian {Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ}
@@ -515,7 +501,7 @@ theorem posDef_oneStepLqrHessian {Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ}
     exact (posDef_transpose_mul_mul_of_isUnit hB hQpos).add_posSemidef hR
   · exact posDef_oneStepLqrHessian_of_posDef_right Bhat hQ hRpos
 
-/-- Nonsingularity of `Dynamics.oneStepLqrHessian` when `Bhat` is invertible and `Q, R` are
+/-- Nonsingularity of `oneStepLqrHessian` when `Bhat` is invertible and `Q, R` are
 positive semidefinite with `Q.PosDef ∨ R.PosDef`. -/
 theorem isUnit_oneStepLqrHessian {Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ}
     (hB : IsUnit Bhat) (hQ : Q.PosSemidef) (hR : R.PosSemidef)
@@ -529,7 +515,7 @@ private lemma dotProduct_transpose_mul_mul_mulVec (M S : Matrix (Fin 2) (Fin 2) 
   rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
     Matrix.dotProduct_mulVec x Mᵀ (S *ᵥ (M *ᵥ x)), Matrix.vecMul_transpose]
 
-/-- Algebraic completion of squares for `Dynamics.oneStepLqrCost` whenever `Q, R` are symmetric and
+/-- Algebraic completion of squares for `oneStepLqrCost` whenever `Q, R` are symmetric and
 `oneStepLqrHessian Bhat Q R` is invertible. -/
 private lemma oneStepLqrCost_eq_riccatiStep_add_quad {Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ}
     (hQsymm : Q.IsSymm) (hRsymm : R.IsSymm) (hS : IsUnit (oneStepLqrHessian Bhat Q R))
@@ -571,7 +557,7 @@ private lemma oneStepLqrCost_eq_riccatiStep_add_quad {Bhat Q R : Matrix (Fin 2) 
     ← dotProduct_transpose_mul_mul_mulVec K S ehat, hSu]
   ring
 
-/-- Evaluation of `Dynamics.oneStepLqrCost` at the optimal feedback command
+/-- Evaluation of `oneStepLqrCost` at the optimal feedback command
 `feedbackCommand (oneStepLqrGain Ahat Bhat Q R) xStar xhat` equals the single-step Riccati value
 `ehat ⬝ᵥ (Matrix.riccatiStep Ahat Bhat 0 R Q *ᵥ ehat)`. -/
 theorem oneStepLqrCost_feedbackCommand_eq_riccatiStep {Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ}
@@ -645,7 +631,7 @@ theorem oneStepLqrCost_eq_feedbackCommand_iff {Bhat Q R : Matrix (Fin 2) (Fin 2)
     hPD.posSemidef.dotProduct_mulVec_zero_iff.mp (by simpa only [star_trivial] using h0)
   exact sub_eq_zero.mp (hPD.mulVec_injective (hmul.trans (Matrix.mulVec_zero _).symm))
 
-/-- `IsLeast` characterization of the minimum value of `Dynamics.oneStepLqrCost` over all control
+/-- `IsLeast` characterization of the minimum value of `oneStepLqrCost` over all control
 inputs `u : Fin 2 → ℝ`. -/
 theorem isLeast_range_oneStepLqrCost {Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ}
     (hB : IsUnit Bhat) (hQ : Q.PosSemidef) (hR : R.PosSemidef)
@@ -685,7 +671,7 @@ theorem oneStepLqrCost_feedbackCommand_le_of_posDef_right {Q R : Matrix (Fin 2) 
 
 /-! ### Closed-form `2 × 2` adjugate and isotropic scalar-denominator FPGA gain formulas -/
 
-/-- Adjugate-determinant closed form of `Dynamics.oneStepLqrGain`:
+/-- Adjugate-determinant closed form of `oneStepLqrGain`:
 `(oneStepLqrHessian Bhat Q R).det⁻¹ • (oneStepLqrHessian Bhat Q R).adjugate * (Bhatᵀ * Q * Ahat)`.
 -/
 theorem oneStepLqrGain_eq_det_inv_smul_adjugate
@@ -695,7 +681,7 @@ theorem oneStepLqrGain_eq_det_inv_smul_adjugate
         (oneStepLqrHessian Bhat Q R).adjugate * (Bhatᵀ * Q * Ahat) := by
   rw [oneStepLqrGain_def, ← oneStepLqrHessian_def, Matrix.inv_def, Ring.inverse_eq_inv']
 
-/-- Explicit `2 × 2` entrywise adjugate closed form of `Dynamics.oneStepLqrGain` for direct
+/-- Explicit `2 × 2` entrywise adjugate closed form of `oneStepLqrGain` for direct
 arithmetic implementation without iterative matrix inversion. -/
 theorem oneStepLqrGain_eq_fin_two_adjugate
     (Ahat Bhat Q R : Matrix (Fin 2) (Fin 2) ℝ) :
@@ -707,7 +693,7 @@ theorem oneStepLqrGain_eq_fin_two_adjugate
   dsimp only [S]
   rw [oneStepLqrGain_eq_det_inv_smul_adjugate, Matrix.adjugate_fin_two]
 
-/-- **Scalar-matrix reduction of `Dynamics.oneStepLqrHessian` under isotropic weights**: for
+/-- **Scalar-matrix reduction of `oneStepLqrHessian` under isotropic weights**: for
 `Bhat = β • iqSmallAngleRot φFwdHat`, `Q = q • 1`, and `R = r • 1`, the `2 × 2` control Hessian
 collapses to the scalar multiple `(q * β ^ 2 * (1 + φFwdHat ^ 2) + r) • 1`. -/
 theorem oneStepLqrHessian_isotropic (β φFwdHat q r : ℝ) :
@@ -779,34 +765,34 @@ theorem sub_mul_oneStepLqrGain_isotropic {β φFwdHat q r : ℝ}
 /-- State tracking error weight matrix `Q = 0.1 • 1` for the LANSCE 805 MHz controller. -/
 noncomputable def lansceStateWeightQ : Matrix (Fin 2) (Fin 2) ℝ := (0.1 : ℝ) • 1
 
-/-- Definitional unfolding of `Dynamics.lansceStateWeightQ`. -/
-theorem lansceStateWeightQ_def : lansceStateWeightQ = (0.1 : ℝ) • 1 := rfl
+/-- Definitional unfolding of `lansceStateWeightQ`. -/
+theorem lansceStateWeightQ_def : lansceStateWeightQ = (0.1 : ℝ) • 1 := by rfl
 
-/-- Strict positive-definiteness of `Dynamics.lansceStateWeightQ`. -/
+/-- Strict positive-definiteness of `lansceStateWeightQ`. -/
 theorem posDef_lansceStateWeightQ : lansceStateWeightQ.PosDef := by
   rw [lansceStateWeightQ_def]
   exact Matrix.PosDef.one.smul (by norm_num)
 
-/-- Positive-semidefiniteness of `Dynamics.lansceStateWeightQ`. -/
+/-- Positive-semidefiniteness of `lansceStateWeightQ`. -/
 theorem posSemidef_lansceStateWeightQ : lansceStateWeightQ.PosSemidef :=
   posDef_lansceStateWeightQ.posSemidef
 
 /-- Control-effort weight matrix `R = 100 • 1` for the LANSCE 805 MHz controller. -/
 noncomputable def lansceControlWeightR : Matrix (Fin 2) (Fin 2) ℝ := (100 : ℝ) • 1
 
-/-- Definitional unfolding of `Dynamics.lansceControlWeightR`. -/
-theorem lansceControlWeightR_def : lansceControlWeightR = (100 : ℝ) • 1 := rfl
+/-- Definitional unfolding of `lansceControlWeightR`. -/
+theorem lansceControlWeightR_def : lansceControlWeightR = (100 : ℝ) • 1 := by rfl
 
-/-- Strict positive-definiteness of `Dynamics.lansceControlWeightR`. -/
+/-- Strict positive-definiteness of `lansceControlWeightR`. -/
 theorem posDef_lansceControlWeightR : lansceControlWeightR.PosDef := by
   rw [lansceControlWeightR_def]
   exact Matrix.PosDef.one.smul (by norm_num)
 
-/-- Positive-semidefiniteness of `Dynamics.lansceControlWeightR`. -/
+/-- Positive-semidefiniteness of `lansceControlWeightR`. -/
 theorem posSemidef_lansceControlWeightR : lansceControlWeightR.PosSemidef :=
   posDef_lansceControlWeightR.posSemidef
 
-/-- One-step deadbeat prediction of `Dynamics.feedforwardCommand` on the LANSCE 805 MHz
+/-- One-step deadbeat prediction of `feedforwardCommand` on the LANSCE 805 MHz
 forward-Euler cavity model for every detuning `Δω` and forward phase-drift estimate `φFwdHat`. -/
 theorem esoPredictedState_feedforwardCommand_lansce (Δω φFwdHat : ℝ)
     (xStarNext xhat dhat : Fin 2 → ℝ) :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Poushali Sengupta, Mayank Raikwar, Sabita
    Maharjan, Frank Eliassen, Yan Zhang, "Adaptive Quantum-Safe Cryptography for 6G Vehicular
-   Networks via Context-Aware Optimization", arXiv:2602.01342, https://arxiv.org/abs/2602.01342,
+   Networks via Context-Aware Optimization", arXiv:2602.01342v1, https://arxiv.org/abs/2602.01342,
    DOI: https://doi.org/10.14722/futureg.2026.240099. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,14 +23,15 @@ import CslibFrontier.Crypto.Game.Order
 import CslibFrontier.Crypto.Negligible.Basic
 import CslibFrontier.Languages.Probabilistic.Oracle.Simulation
 import CslibFrontier.Probability.PMF.Bind
+import CslibFrontier.Tactic.PolyTime
 
 /-!
 # Secure PQC Transition Protocol and Monotonic Upgrade Security
 
 Formalization of Algorithm 2 (**Secure PQC Transition Protocol**, `alg:transition`,
 `main.tex:838-863`), Figure 2 (`fig:pqc-transition`, `main.tex:737-772`), Table II (`tab:failure`,
-`main.tex:900-913`), and Theorem 2 (**Monotonic Upgrade Security**, `main.tex:925-927`, Appendix
-proof `main.tex:1438-1464`) of `arXiv:2602.01342`.
+`main.tex:900-913`), and Theorem 5.2 (**Monotonic Upgrade Security**, `main.tex:925-927`,
+Appendix proof `main.tex:1438-1464`) of `arXiv:2602.01342v1`.
 
 Built directly on canonical `Cslib` / `CslibFrontier` cryptographic carriers
 (`Cslib.Crypto.WordSignatureScheme`, `WordSignatureScheme.EUFCMA`, `Cslib.Crypto.HashFamily`,
@@ -63,16 +64,17 @@ Built directly on canonical `Cslib` / `CslibFrontier` cryptographic carriers
 * `Papers.arxiv_2602_01342.no_forged_ack_negligible`: computational EUF-CMA reduction proving
   that no uniform strict oracle-PPT adversary can forge a peer confirmation acknowledgment except
   with `Negligible` probability.
-* `Papers.arxiv_2602_01342.atomic_monotonic_upgrade_security`: combined Theorem 2 under
+* `Papers.arxiv_2602_01342.atomic_monotonic_upgrade_security`: combined Theorem 5.2 under
   Algorithm 2's atomic two-phase commit semantics (zero desynchronization, unconditional
   monotonicity below `v_t`, negligible PPT downgrade probability below `v_{t+1}`, and negligible
   PPT forged-confirmation probability).
 * `Papers.arxiv_2602_01342.context_hash_collision_negligible`: collision-resistance guarantee
   for context hashes `H(X_t)` under `Cslib.Crypto.HashFamily`.
-* `Papers.arxiv_2602_01342.figure2_ack_drop_desynchronizes` and
-  `two_generals_no_sync_upgrade`: formal counterexample and Two Generals' impossibility theorem
-  showing that under Table I's asynchronous message-dropping attacker without an atomic commit
-  layer, dropping the final `ACK OK` message in Figure 2 causes endpoint desynchronization.
+* `Papers.arxiv_2602_01342.figure2_ack_drop_desynchronizes`,
+  `two_generals_no_sync_upgrade`, `two_generals_nonvacuity`, and `figure2_honest_nonvacuity`:
+  formal counterexample, Two Generals' impossibility theorem, and unconditional non-vacuity
+  witnesses showing that under Table I's asynchronous message-dropping attacker without an atomic
+  commit layer, dropping the final `ACK OK` message in Figure 2 causes endpoint desynchronization.
 -/
 
 public section
@@ -181,6 +183,8 @@ theorem receiverChecks_eq_true_iff (S : WordSignatureScheme) (senderPk : List Bo
         msg.nonce ∉ st.usedNonces ∧
         S.verify senderPk (encodeProposal msg.proposedVersion msg.ctxHash msg.nonce) msg.sig =
           true := by
+  cases st
+  cases msg
   simp [receiverChecks, Bool.and_eq_true]
   tauto
 
@@ -199,6 +203,7 @@ theorem senderAckChecks_eq_true_iff (S : WordSignatureScheme) (receiverPk : List
       st.currentVersion ≤ proposedVersion ∧
         nonce ∉ st.usedNonces ∧
         S.verify receiverPk (encodeAck proposedVersion st.localCtxHash nonce) ackSig = true := by
+  cases st
   simp [senderAckChecks, Bool.and_eq_true]
   tauto
 
@@ -452,7 +457,7 @@ private theorem isOraclePPT_downgradeForger {policy : ℕ → List Bool → Bool
   refine SignatureScheme.isOraclePPT_restrictQueries hpolicy hbound ?_
   exact (hadversary.on.map computableInPolyTime_proposalToForgery).isOraclePPT
 
-/-- **Theorem 2 (Monotonic Upgrade Security — Computational No-Downgrade Reduction,
+/-- **Theorem 5.2 (Monotonic Upgrade Security — Computational No-Downgrade Reduction,
 `main.tex:925-927, 1438-1464`)**:
 suppose `S` is an EUF-CMA-secure `WordSignatureScheme` and the honest sender's polynomial-time
 signing policy `policy` never signs a fresh downgrade proposal `encodeProposal v (ctxHash n) nonce`
@@ -616,7 +621,7 @@ theorem no_forged_ack_negligible {SRecv : WordSignatureScheme} (hEUF : SRecv.EUF
     rw [hwin]
     simp
 
-/-- **Theorem 2 (Monotonic Upgrade Security under Atomic Two-Phase Commit, `main.tex:925-927`,
+/-- **Theorem 5.2 (Monotonic Upgrade Security under Atomic Two-Phase Commit, `main.tex:925-927`,
 Algorithm 2 `main.tex:838-863`)**:
 combines all four guarantees of the atomic two-phase protocol:
 (1) exact endpoint synchronization (`res.1.currentVersion = res.2.currentVersion`),
@@ -1014,5 +1019,81 @@ theorem two_generals_no_sync_upgrade {R : ℕ} {Msg : Type*} (P : TwoPartyProtoc
   have hEq := hInv R le_rfl
   rw [hFull, hAllDeliver] at hEq
   exact hne (Prod.mk.inj hEq).1
+
+/-- Unconditional non-vacuity witness showing that the hypotheses of
+`two_generals_no_sync_upgrade` are jointly inhabited on a concrete 2-round propose/ACK protocol
+`P : TwoPartyProtocol 2 Bool` with `vCur = 1 < vNext = 2`, establishing existence of a
+message-dropping desynchronization schedule under standard Lean axioms. -/
+theorem two_generals_nonvacuity :
+    ∃ (P : TwoPartyProtocol 2 Bool) (vCur vNext : ℕ),
+      vCur < vNext ∧
+      vNext ≠ vCur ∧
+      P.outcome (fun _ => false) = (vCur, vCur) ∧
+      P.outcome (fun _ => true) = (vNext, vNext) ∧
+      ∃ sched : Fin 2 → Bool, (P.outcome sched).1 ≠ (P.outcome sched).2 := by
+  let P : TwoPartyProtocol 2 Bool :=
+    { sendMsg := fun _ _ => true
+      decideSender := fun inbox => if inbox.contains (some true) then 2 else 1
+      decideReceiver := fun inbox => if inbox.contains (some true) then 2 else 1 }
+  have hZeroDrop : P.outcome (fun _ => false) = (1, 1) := by
+    simp [TwoPartyProtocol.outcome, TwoPartyProtocol.runPrefix, P]
+  have hAllDeliver : P.outcome (fun _ => true) = (2, 2) := by
+    simp [TwoPartyProtocol.outcome, TwoPartyProtocol.runPrefix, P]
+  exact ⟨P, 1, 2, by omega, by omega, hZeroDrop, hAllDeliver,
+    two_generals_no_sync_upgrade P (by omega) hZeroDrop hAllDeliver⟩
+
+/-- Concrete equality-checking `WordSignatureScheme` witnessing completeness and polynomial-time
+certificates for honest execution and Figure 2 asynchronous transition probes. -/
+private def checkSigScheme : WordSignatureScheme where
+  keyGen _ := pure ([], [])
+  sign _ msg := pure msg
+  verify _ msg sig := msg == sig
+  keyGen_ppt := (ComputableInPolyTime.const ([], [])).isPPTOn
+  sign_ppt := (ComputableInPolyTime.snd encBits encBits).isPPTOn
+  verify_polyTime := by polytime
+  verify_sign _ _ _ _ _ sig hsig := by
+    simp only [ProbComp.eval_pure, PMF.support_pure, Set.mem_singleton_iff] at hsig
+    subst hsig
+    simp
+
+/-- Unconditional non-vacuity witness showing that `honest_upgrade_succeeds` (atomic two-phase
+commit succeeds and synchronizes both endpoints at `vNext = 2`) and
+`figure2_ack_drop_desynchronizes` (dropping `ACK OK` leaves sender at `v_t = 1` and receiver at
+`v_{t+1} = 2`) are jointly inhabited on a concrete `WordSignatureScheme`. -/
+theorem figure2_honest_nonvacuity :
+    ∃ (S : WordSignatureScheme) (sendSt recvSt : EndpointState) (vNext : ℕ)
+      (nonce propSig ackSig : List Bool),
+      sendSt.currentVersion = recvSt.currentVersion ∧
+      sendSt.localCtxHash = recvSt.localCtxHash ∧
+      recvSt.currentVersion < vNext ∧
+      nonce ∉ sendSt.usedNonces ∧
+      nonce ∉ recvSt.usedNonces ∧
+      (let msg : TransitionMessage := ⟨vNext, recvSt.localCtxHash, nonce, propSig⟩
+       let resAtomic := atomicTransitionStep S S [] [] sendSt recvSt msg ackSig
+       let resAsync := asyncFigure2Step S S [] [] sendSt recvSt msg ackSig true false
+       resAtomic.1.currentVersion = vNext ∧
+       resAtomic.2.currentVersion = vNext ∧
+       resAsync.1.currentVersion = sendSt.currentVersion ∧
+       resAsync.2.currentVersion = vNext ∧
+       resAsync.1.currentVersion ≠ resAsync.2.currentVersion) := by
+  let st : EndpointState := ⟨1, [true, false, true], [[false]]⟩
+  have hKeys : ([], []) ∈ (ProbComp.eval (checkSigScheme.keyGen 0)).support := by
+    simp [checkSigScheme]
+  have hProp : encodeProposal 2 st.localCtxHash [true] ∈
+      (ProbComp.eval (checkSigScheme.sign ([] : List Bool)
+        (encodeProposal 2 st.localCtxHash [true]))).support := by
+    simp [checkSigScheme]
+  have hAck : encodeAck 2 st.localCtxHash [true] ∈
+      (ProbComp.eval (checkSigScheme.sign ([] : List Bool)
+        (encodeAck 2 st.localCtxHash [true]))).support := by
+    simp [checkSigScheme]
+  have hHon := honest_upgrade_succeeds checkSigScheme checkSigScheme 0 hKeys hKeys
+    rfl rfl (show st.currentVersion ≤ 2 by simp [st])
+    (by simp [st]) (by simp [st]) hProp hAck
+  have hDrop := figure2_ack_drop_desynchronizes checkSigScheme checkSigScheme 0 hKeys
+    (recvKeys := ([], [])) rfl (show st.currentVersion < 2 by simp [st]) (by simp [st]) hProp
+    (ackSig := encodeAck 2 st.localCtxHash [true])
+  exact ⟨checkSigScheme, st, st, 2, [true], _, _, rfl, rfl, by simp [st],
+    by simp [st], by simp [st], hHon.2.2.1, hHon.2.2.2, hDrop.1, hDrop.2.1, hDrop.2.2⟩
 
 end Papers.arxiv_2602_01342

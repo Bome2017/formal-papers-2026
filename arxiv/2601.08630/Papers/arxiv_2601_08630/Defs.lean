@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grégoire Nadin, David Nahmani, Nicolas
    Vauchelet, "Optimal Dirac controls for time-periodic bistable ODEs, application to population
-   replacement", arXiv:2601.08630, https://arxiv.org/abs/2601.08630. Original paper copyright
+   replacement", arXiv:2601.08630v1, https://arxiv.org/abs/2601.08630. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,9 +26,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Core Definitions and Hypotheses for Time-Periodic Bistable ODEs and Dirac Controls
 
-Defines the standing hypotheses `(H1)`–`(H7)`, ODE solution predicates, attractivity,
+Defines the standing hypotheses `(H1)`–`(H7)` and `(H12)`, ODE solution predicates, attractivity,
 principal eigenvalue, control antiderivative `G = ∫ 1/g` and its inverse `G⁻¹`, Carathéodory
-control solutions, and asymptotic single- and two-jump impulse problems from `arXiv:2601.08630`.
+control solutions, and asymptotic single- and two-jump impulse problems from `arXiv:2601.08630v1`.
 
 ## Main declarations
 
@@ -43,10 +43,10 @@ control solutions, and asymptotic single- and two-jump impulse problems from `ar
 
 ## Source correspondence
 
-* `main_results.tex`: hypotheses `(H1)`–`(H6)`, `\eqref{ODE}`,
-  attractivity definition, `\eqref{controlsyst_g_wo_K}`, `\eqref{Cauchy_IVP}`,
-  `\eqref{Cauchy_IVP_2lachers}`, `(H6)`.
-* `application_wolbachia.tex`: hypothesis `(H7)` (`hyp_Kreg`).
+* `main_results.tex`: hypotheses `(H1)`–`(H7)`, Eq. (1) (`ODE`),
+  attractivity definition, Eq. (2) (`controlsyst_g_wo_K`), Eq. (4) (`Cauchy_IVP`),
+  Eq. (8) (`Cauchy_IVP_2lachers`).
+* `application_wolbachia.tex`: hypothesis `(H12)` (`hyp_Kreg`).
 
 ## Formalization Notes
 
@@ -289,7 +289,7 @@ theorem hasNegBoundaryMeanDeriv_iff_rescaled {f : ℝ → ℝ → ℝ} {T : ℝ}
     simpa [smul_eq_mul, mul_zero, mul_one, one_div] using hsub
   simp only [hasNegBoundaryMeanDeriv_iff, hchange 0, hchange 1]
 
-/-- Bistable hypothesis `(H\ref{hyp_bistable_fm})` on a 1-periodic mean nonlinearity `f_m`. -/
+/-- Bistable hypothesis `(H7)` (`hyp_bistable_fm`) on a 1-periodic mean nonlinearity `f_m`. -/
 def HasBistableMean (fm : ℝ → ℝ) : Prop :=
   ∃ θbar ∈ Ioo (0 : ℝ) 1,
     fm 0 = 0 ∧ fm θbar = 0 ∧ fm 1 = 0 ∧
@@ -382,7 +382,7 @@ noncomputable def principalEigenvalue (f : ℝ → ℝ → ℝ) (T : ℝ) (pT : 
 theorem principalEigenvalue_def (f : ℝ → ℝ → ℝ) (T : ℝ) (pT : ℝ → ℝ) :
     principalEigenvalue f T pT = -(1 / T) * ∫ t in (0 : ℝ)..T, partialP f t (pT t) := by rfl
 
-/-! ### Hypotheses `(H5)` on `g`, `(H6)`–`(H7)` on `K`, and antiderivative `G` -/
+/-! ### Hypotheses `(H5)` on `g`, `(H6)` and `(H12)` (`hyp_Kreg`) on `K`, and antiderivative `G` -/
 
 /-- Hypothesis `(H5)`: `g` is Lipschitz continuous and strictly decreasing on `[0, 1]` with
 `g(0) = 1` and `g(1) = 0`. -/
@@ -437,7 +437,7 @@ theorem hasCarryingCapacityHyp_iff {K : ℝ → ℝ} {T : ℝ} :
       0 < T ∧ ContinuousOn K (Ici (0 : ℝ)) ∧
       (∀ t ∈ Ici (0 : ℝ), K (t + T) = K t) ∧ (∀ t ∈ Icc (0 : ℝ) T, 0 < K t) := by rfl
 
-/-- Hypothesis `(H7)`: `K` satisfies `(H6)` and is `C²` on `ℝ₊`. -/
+/-- Hypothesis `(H12)` (`hyp_Kreg`): `K` satisfies `(H6)` and is `C²` on `ℝ₊`. -/
 def HasC2CarryingCapacity (K : ℝ → ℝ) (T : ℝ) : Prop :=
   HasCarryingCapacityHyp K T ∧ ContDiffOn ℝ 2 K (Ici (0 : ℝ))
 
@@ -756,7 +756,7 @@ theorem doublePulseControl_apply (C₀ C₁ t₀ t₁ eps t : ℝ) :
     doublePulseControl C₀ C₁ t₀ t₁ eps t =
       singlePulseControl C₀ t₀ eps t + singlePulseControl C₁ t₁ eps t := by rfl
 
-/-- Asymptotic single-impulse ODE problem `\eqref{Cauchy_IVP}` with jump at `t₀ > 0`. -/
+/-- Asymptotic single-impulse ODE problem Eq. (4) with jump at `t₀ > 0`. -/
 def IsAsymptoticJumpSol (f : ℝ → ℝ → ℝ) (g K : ℝ → ℝ) (p₀ C t₀ : ℝ) (p : ℝ → ℝ) : Prop :=
   0 < t₀ ∧
   (∀ t ∈ Ici (0 : ℝ), p t ∈ Ico (0 : ℝ) 1) ∧
@@ -802,7 +802,7 @@ theorem isAsymptoticJumpSol_iff {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {p
         Tendsto p (𝓝[<] t₀) (𝓝 pMinus) ∧
         controlAntideriv g (p t₀) - controlAntideriv g pMinus = C / K t₀ := by rfl
 
-/-- Asymptotic two-impulse ODE problem `\eqref{Cauchy_IVP_2lachers}` with `p(0) = 0`. -/
+/-- Asymptotic two-impulse ODE problem Eq. (8) with `p(0) = 0`. -/
 def IsTwoJumpSol (f : ℝ → ℝ → ℝ) (g K : ℝ → ℝ) (C₀ C₁ t₀ t₁ : ℝ) (p : ℝ → ℝ) : Prop :=
   0 < t₀ ∧ t₀ < t₁ ∧
   (∀ t ∈ Ici (0 : ℝ), p t ∈ Ico (0 : ℝ) 1) ∧

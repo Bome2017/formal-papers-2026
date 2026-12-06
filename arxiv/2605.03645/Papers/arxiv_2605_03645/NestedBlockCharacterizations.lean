@@ -43,19 +43,21 @@ counterexamples to the literal statements and repaired if-and-only-if characteri
 
 ## Source correspondence
 
-* Section 2.1, Theorem 2.4 (`\label{TheoNested}`, `SpectralTechnqsNSGVertxLab.tex`, lines 209–222):
-  `IsRepairedNestedPartition`, `repaired_theoNested_iff`, `nestedCounterexampleGraph`
-* Section 2.1, Theorem 2.5 (`\label{NSGBlockAdjacency}`, `SpectralTechnqsNSGVertxLab.tex`,
-  lines 226–261): `HasPaperLiteralBlockAdj`, `hasPaperLiteralBlockAdj_offDiag_iff`,
+* Section 2.1, Theorem 2.4 (`SpectralTechnqsNSGVertxLab.tex`, lines 209–222):
+  `IsRepairedNestedPartition`, `card_range_degree_of_isRepairedNestedPartition`,
+  `repaired_theoNested_iff`, `nestedCounterexampleGraph`
+* Section 2.1, Theorem 2.5 (`SpectralTechnqsNSGVertxLab.tex`, lines 226–261):
+  `HasPaperLiteralBlockAdj`, `hasPaperLiteralBlockAdj_offDiag_iff`,
   `HasThresholdBlockAdj`, `isThresholdGraph_iff_hasThresholdBlockAdj`, `c212Graph`,
   `blockAdjCounterexample`
 
 ## Formalization Notes
 
-* Theorem 2.4 omits intra-cell twin homogeneity and restricts to odd cell
-  count; `nestedCounterexampleGraph` refutes the literal statement on 12 vertices and
-  `repaired_theoNested_iff` proves the equivalence for arbitrary parity once twin homogeneity is
-  included (see `README.md#formalization-notes`).
+* Theorem 2.4 omits intra-cell twin homogeneity and restricts its formal statement to odd cell
+  count; `nestedCounterexampleGraph` refutes the literal statement on 12 vertices (with 5 distinct
+  degrees) and `repaired_theoNested_iff` proves the equivalence (including cross-cell degree
+  distinctness) for arbitrary parity once twin homogeneity is included (see
+  `README.md#formalization-notes`).
 * Theorem 2.5 states an off-diagonal starting-block rule conflicting
   with its own block-matrix display (`B_{ij} = J` iff cell `j` is a clique for `i < j`);
   `c212Graph` and `blockAdjCounterexample` refute both directions of the literal prose rule and
@@ -63,7 +65,7 @@ counterexamples to the literal statements and repaired if-and-only-if characteri
   `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_03645
 
@@ -75,11 +77,13 @@ section NeighborhoodNesting
 
 /-- Equitable 5-cell partition `π : Fin 12 → Fin 5` with cell sizes `2, 4, 2, 2, 2` for the
 neighborhood-nesting counterexample. -/
+@[expose, nolint defsWithUnderscore]
 def nestedCell (u : Fin 12) : Fin 5 :=
   if Nat.blt u.val 2 then 0 else if Nat.blt u.val 6 then 1
   else if Nat.blt u.val 8 then 2 else if Nat.blt u.val 10 then 3 else 4
 
 /-- Computable adjacency relation for `nestedCounterexampleGraph`. -/
+@[expose, nolint defsWithUnderscore]
 def nestedAdj (u v : Fin 12) : Bool :=
   if u == v then false
   else
@@ -100,17 +104,20 @@ intra-cell twin homogeneity: `nestedCell` is an equitable partition into 5 cells
 `K₂`, `K̄₂`, `K₂`) with 5 distinct vertex degrees `{2, 5, 7, 9, 11}`, strict closed-neighborhood
 nesting on even cells `N[C₀] ⊂ N[C₂] ⊂ N[C₄]`, and strict open-neighborhood nesting on odd cells
 `N(C₃) ⊂ N(C₁)`, yet cell `0` violates twin homogeneity and `{2, 0, 1, 4}` induces a `P₄`. -/
+@[expose, nolint defsWithUnderscore]
 def nestedCounterexampleGraph : SimpleGraph (Fin 12) where
   Adj u v := nestedAdj u v = true
   symm := ⟨fun u v h ↦ nestedAdj_symm u v h⟩
   loopless := ⟨fun u h ↦ nestedAdj_loopless u h⟩
 
 /-- Decidable adjacency instance for `nestedCounterexampleGraph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelNestedCounterexampleGraphAdj :
     DecidableRel nestedCounterexampleGraph.Adj := fun u v ↦
   inferInstanceAs (Decidable (nestedAdj u v = true))
 
 /-- Computable neighbor finset of `u` in `nestedCounterexampleGraph`. -/
+@[expose, nolint defsWithUnderscore]
 def nestedNeighborFinset (u : Fin 12) : Finset (Fin 12) :=
   Finset.univ.filter fun w ↦ nestedAdj u w = true
 
@@ -163,11 +170,13 @@ theorem nestedCounterexampleGraph_degree_eq_iff (u v : Fin 12) :
   exact hinj.eq_iff
 
 /-- Natural-number entries of the quotient matrix of `nestedCounterexampleGraph`. -/
+@[expose, nolint defsWithUnderscore]
 def nestedQuotientNat (a b : Fin 5) : ℕ :=
   ![![1, 2, 2, 0, 2], ![1, 0, 2, 0, 2], ![2, 4, 1, 0, 2], ![0, 0, 0, 0, 2],
     ![2, 4, 2, 2, 1]] a b
 
 /-- Equitable quotient matrix of `nestedCounterexampleGraph` with respect to `nestedCell`. -/
+@[expose, nolint defsWithUnderscore]
 def nestedQuotientMatrix : Matrix (Fin 5) (Fin 5) ℝ :=
   Matrix.of fun a b ↦ (nestedQuotientNat a b : ℝ)
 
@@ -251,7 +260,8 @@ theorem nestedCounterexampleGraph_open_nesting :
   exact ssubset_of_finset_ssubset (h31 v₃ v₁ h3 h1) (hmem v₃) (hmem v₁)
 
 /-- Explicit induced `P₄` embedding `(2, 0, 1, 4)` into `nestedCounterexampleGraph`. -/
-def pathGraphFourEmbedding_nestedCounterexampleGraph :
+@[nolint defsWithUnderscore]
+def pathGraphFourEmbeddingNestedCounterexampleGraph :
     SimpleGraph.pathGraph 4 ↪g nestedCounterexampleGraph where
   toFun := ![2, 0, 1, 4]
   inj' := by decide
@@ -265,17 +275,19 @@ def pathGraphFourEmbedding_nestedCounterexampleGraph :
 theorem not_isThresholdGraph_nestedCounterexampleGraph :
     ¬ nestedCounterexampleGraph.IsThresholdGraph :=
   fun h ↦ h.isEmpty_pathGraph_four_embedding.false
-    pathGraphFourEmbedding_nestedCounterexampleGraph
+    pathGraphFourEmbeddingNestedCounterexampleGraph
 
 /-- Repaired neighborhood-nesting partition condition: `π : V → Fin r` is a surjective equitable
-partition of `G` whose cells alternate between cliques (when
-`SimpleGraph.thresholdBagType firstClique i.val = true`) and cocliques (when
-`SimpleGraph.thresholdBagType firstClique i.val = false`), with intra-cell twin homogeneity and
-strict same-type neighborhood nesting (`N[u] ⊂ N[v]` on clique cells, `N(v) ⊂ N(u)` on coclique
-cells). -/
+partition of `G` induced by its `r` distinct vertex degrees (`G.degree u = G.degree v ↔ π u = π v`),
+whose cells alternate between cliques (when `SimpleGraph.thresholdBagType firstClique i.val = true`)
+and cocliques (when `SimpleGraph.thresholdBagType firstClique i.val = false`), with intra-cell twin
+homogeneity and strict same-type neighborhood nesting (`N[u] ⊂ N[v]` on clique cells,
+`N(v) ⊂ N(u)` on coclique cells). -/
+@[expose, nolint defsWithUnderscore]
 def IsRepairedNestedPartition {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {r : ℕ} (π : V → Fin r) (firstClique : Bool) : Prop :=
   Function.Surjective π ∧
+  (∀ u v : V, G.degree u = G.degree v ↔ π u = π v) ∧
   (∃ M : Matrix (Fin r) (Fin r) ℝ, Matrix.IsEquitablePartition π M (G.adjMatrix ℝ)) ∧
   (∀ i : Fin r,
     (SimpleGraph.thresholdBagType firstClique i.val = true → G.IsClique {u | π u = i}) ∧
@@ -294,11 +306,30 @@ def IsRepairedNestedPartition {V : Type*} [Fintype V]
       SimpleGraph.thresholdBagType firstClique j.val = false →
       π u = i → π v = j → G.neighborSet v ⊂ G.neighborSet u))
 
+/-- Any graph admitting a repaired nested partition `π : V → Fin r` has exactly `r` distinct
+vertex degrees. -/
+theorem card_range_degree_of_isRepairedNestedPartition {V : Type*} [Fintype V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] {r : ℕ} {π : V → Fin r} {firstClique : Bool}
+    (hpart : IsRepairedNestedPartition G π firstClique) :
+    Fintype.card (Set.range fun v ↦ G.degree v) = r := by
+  obtain ⟨hsurj, hdeg, _⟩ := hpart
+  let f : Fin r → Set.range (fun v ↦ G.degree v) := fun i ↦
+    let u := Classical.choose (hsurj i)
+    ⟨G.degree u, ⟨u, rfl⟩⟩
+  have hf : Function.Bijective f := by
+    refine ⟨fun i j hij ↦ ?_, fun ⟨_, u, rfl⟩ ↦ ⟨π u, Subtype.ext ?_⟩⟩
+    · have hdu : G.degree (Classical.choose (hsurj i)) =
+          G.degree (Classical.choose (hsurj j)) := congrArg Subtype.val hij
+      rw [hdeg, Classical.choose_spec (hsurj i), Classical.choose_spec (hsurj j)] at hdu
+      exact hdu
+    · exact (hdeg _ u).mpr (Classical.choose_spec (hsurj (π u)))
+  exact (Fintype.card_of_bijective hf).symm.trans (Fintype.card_fin r)
+
 private lemma isThresholdGraph_of_isRepairedNestedPartition
     {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {r : ℕ} {π : V → Fin r} {firstClique : Bool}
     (hpart : IsRepairedNestedPartition G π firstClique) : G.IsThresholdGraph := by
-  obtain ⟨_, _, hcells, htwin, hcl_nest, hin_nest⟩ := hpart
+  obtain ⟨_, _, _, hcells, htwin, hcl_nest, hin_nest⟩ := hpart
   let K : Set V := {u | SimpleGraph.thresholdBagType firstClique (π u).val = true}
   let I : Set V := {u | SimpleGraph.thresholdBagType firstClique (π u).val = false}
   have hK : G.IsClique K := fun u hu v hv hne ↦ by
@@ -386,35 +417,35 @@ private lemma isThresholdGraph_of_isRepairedNestedPartition
     · exact absurd (hK h1K h3K (f.injective.ne (by decide)))
         (fun h ↦ absurd (f.map_rel_iff.mp h) (by decide))
 
-private lemma isRepairedNestedPartition_thresholdBagGraph {r : ℕ} (initBit : Bool)
-    (a : Fin r → ℕ) (ha : ∀ i, 1 ≤ a i) :
-    IsRepairedNestedPartition (SimpleGraph.thresholdBagGraph initBit a) Sigma.fst initBit := by
-  let G := SimpleGraph.thresholdBagGraph initBit a
-  have hcl_mem : ∀ (i : Fin r) (x : Fin (a i)) (w : Σ k, Fin (a k)),
+private lemma isRepairedNestedPartition_toGraphWith {r : ℕ} (c : CompactCreativeSeq r)
+    (initBit : Bool) :
+    IsRepairedNestedPartition (c.toGraphWith initBit) Sigma.fst initBit := by
+  let G := c.toGraphWith initBit
+  have hcl_mem : ∀ (i : Fin r) (x : Fin (c.sizes i)) (w : Σ k, Fin (c.sizes k)),
       SimpleGraph.thresholdBagType initBit i.val = true →
       (w ∈ G.closedNeighborSet ⟨i, x⟩ ↔
         w.1 ≤ i ∨ SimpleGraph.thresholdBagType initBit w.1.val = true) := fun i x ⟨j, y⟩ hi ↦ by
-    rw [SimpleGraph.mem_closedNeighborSet, SimpleGraph.thresholdBagGraph_adj]
+    rw [SimpleGraph.mem_closedNeighborSet, CompactCreativeSeq.toGraphWith_adj]
     rcases lt_trichotomy j i with hlt | rfl | hgt
-    · have hij : (⟨i, x⟩ : Σ k, Fin (a k)) ≠ ⟨j, y⟩ := fun h ↦ hlt.ne' (congrArg Sigma.fst h)
+    · have hij : (⟨i, x⟩ : Σ k, Fin (c.sizes k)) ≠ ⟨j, y⟩ := fun h ↦ hlt.ne' (congrArg Sigma.fst h)
       simp [hlt.le, hij, hi]
     · by_cases hyx : y = x
       · subst hyx; simp
-      · have hij : (⟨j, x⟩ : Σ k, Fin (a k)) ≠ ⟨j, y⟩ :=
+      · have hij : (⟨j, x⟩ : Σ k, Fin (c.sizes k)) ≠ ⟨j, y⟩ :=
           fun h ↦ hyx (eq_of_heq (Sigma.mk.inj h).2).symm
         simp [hij, hi]
-    · have hij : (⟨i, x⟩ : Σ k, Fin (a k)) ≠ ⟨j, y⟩ := fun h ↦ hgt.ne (congrArg Sigma.fst h)
+    · have hij : (⟨i, x⟩ : Σ k, Fin (c.sizes k)) ≠ ⟨j, y⟩ := fun h ↦ hgt.ne (congrArg Sigma.fst h)
       simp only [not_le_of_gt hgt, hij, max_eq_right hgt.le, ne_eq, not_false_eq_true, true_and,
         false_or]
       exact ⟨fun h ↦ h.elim (fun h ↦ absurd (congrArg Sigma.fst h) hgt.ne') id, Or.inr⟩
-  have hin_mem : ∀ (i : Fin r) (x : Fin (a i)) (w : Σ k, Fin (a k)),
+  have hin_mem : ∀ (i : Fin r) (x : Fin (c.sizes i)) (w : Σ k, Fin (c.sizes k)),
       SimpleGraph.thresholdBagType initBit i.val = false →
       (w ∈ G.neighborSet ⟨i, x⟩ ↔
         i < w.1 ∧ SimpleGraph.thresholdBagType initBit w.1.val = true) := fun i x ⟨j, y⟩ hi ↦ by
-    rw [SimpleGraph.mem_neighborSet, SimpleGraph.thresholdBagGraph_adj]
+    rw [SimpleGraph.mem_neighborSet, CompactCreativeSeq.toGraphWith_adj]
     rcases le_or_gt j i with hle | hgt
     · simp [not_lt_of_ge hle, max_eq_left hle, hi]
-    · have hij : (⟨i, x⟩ : Σ k, Fin (a k)) ≠ ⟨j, y⟩ := fun h ↦ hgt.ne (congrArg Sigma.fst h)
+    · have hij : (⟨i, x⟩ : Σ k, Fin (c.sizes k)) ≠ ⟨j, y⟩ := fun h ↦ hgt.ne (congrArg Sigma.fst h)
       simp [hgt, hij, max_eq_right hgt.le]
   have mid_cell : ∀ {i₁ i₂ : Fin r} (hij : i₁ < i₂) (b : Bool),
       SimpleGraph.thresholdBagType initBit i₁.val = b →
@@ -427,14 +458,17 @@ private lemma isRepairedNestedPartition_thresholdBagGraph {r : ℕ} (initBit : B
       have hlt_succ : i₁.val + 1 < i₂.val := by have : i₁.val < i₂.val := hij; omega
       refine ⟨⟨i₁.val + 1, by omega⟩, Fin.mk_lt_mk.mpr (by omega), Fin.mk_lt_mk.mpr hlt_succ, ?_⟩
       rw [SimpleGraph.thresholdBagType_succ, h1]
-  refine ⟨fun i ↦ ⟨⟨i, ⟨0, ha i⟩⟩, rfl⟩,
-    ⟨_, CompactCreativeSeq.isEquitablePartition_thresholdBagGraph initBit a⟩, ?_, ?_, ?_, ?_⟩
+  refine ⟨fun i ↦ ⟨⟨i, ⟨0, c.pos_sizes i⟩⟩, rfl⟩, fun u v ↦ ?_,
+    ⟨_, CompactCreativeSeq.isEquitablePartition_toGraphWith c initBit⟩, ?_, ?_, ?_, ?_⟩
+  · rw [c.degree_toGraphWith_eq_cellDegree initBit u.1 u.2,
+      c.degree_toGraphWith_eq_cellDegree initBit v.1 v.2,
+      (c.cellDegree_injective initBit).eq_iff]
   · intro i
     refine ⟨fun hi u hu v hv hne ↦ ?_, fun hi u hu v hv hne hadj ↦ ?_⟩
-    · rw [SimpleGraph.thresholdBagGraph_adj]
+    · rw [CompactCreativeSeq.toGraphWith_adj]
       have hmax : max u.1 v.1 = i := by rw [hu, hv, max_self]
       exact ⟨hne, hmax ▸ hi⟩
-    · rw [SimpleGraph.thresholdBagGraph_adj] at hadj
+    · rw [CompactCreativeSeq.toGraphWith_adj] at hadj
       have hmax : max u.1 v.1 = i := by rw [hu, hv, max_self]
       rw [hmax, hi] at hadj; exact Bool.false_ne_true hadj.2
   · rintro i ⟨i₁, x₁⟩ ⟨i₂, x₂⟩ hu hv
@@ -448,8 +482,8 @@ private lemma isRepairedNestedPartition_thresholdBagGraph {r : ℕ} (initBit : B
       · exact .inl (hle.trans hij.le)
       · exact .inr ht
     · obtain ⟨k, h1k, hk2, hkb⟩ := mid_cell hij true hi hj
-      rcases (hcl_mem i x₁ ⟨k, ⟨0, ha k⟩⟩ hi).mp
-          (hsup ((hcl_mem j x₂ ⟨k, ⟨0, ha k⟩⟩ hj).mpr (.inl hk2.le))) with hle | ht
+      rcases (hcl_mem i x₁ ⟨k, ⟨0, c.pos_sizes k⟩⟩ hi).mp
+          (hsup ((hcl_mem j x₂ ⟨k, ⟨0, c.pos_sizes k⟩⟩ hj).mpr (.inl hk2.le))) with hle | ht
       · exact Fin.not_le.mpr h1k hle
       · exact Bool.false_ne_true (hkb.symm.trans ht)
   · rintro i j ⟨i₁, x₁⟩ ⟨i₂, x₂⟩ hij hi hj hu hv
@@ -459,15 +493,15 @@ private lemma isRepairedNestedPartition_thresholdBagGraph {r : ℕ} (initBit : B
       exact ⟨hij.trans hlt, ht⟩
     · obtain ⟨k, h1k, hk2, hkb⟩ := mid_cell hij false hi hj
       exact Fin.not_lt.mpr hk2.le
-        ((hin_mem j x₂ ⟨k, ⟨0, ha k⟩⟩ hj).mp
-          (hsup ((hin_mem i x₁ ⟨k, ⟨0, ha k⟩⟩ hi).mpr ⟨h1k, hkb⟩))).1
+        ((hin_mem j x₂ ⟨k, ⟨0, c.pos_sizes k⟩⟩ hj).mp
+          (hsup ((hin_mem i x₁ ⟨k, ⟨0, c.pos_sizes k⟩⟩ hi).mpr ⟨h1k, hkb⟩))).1
 
 private lemma isRepairedNestedPartition_of_iso {V W : Type*} [Fintype V] [Fintype W]
     {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj]
     (e : G ≃g H) {r : ℕ} {π : W → Fin r} {firstClique : Bool}
     (hpart : IsRepairedNestedPartition H π firstClique) :
     IsRepairedNestedPartition G (π ∘ e) firstClique := by
-  obtain ⟨hsurj, ⟨M, heq⟩, hcells, htwin, hcl_nest, hin_nest⟩ := hpart
+  obtain ⟨hsurj, hdeg, ⟨M, heq⟩, hcells, htwin, hcl_nest, hin_nest⟩ := hpart
   have hcl_eq : ∀ u : V, G.closedNeighborSet u = e.symm '' H.closedNeighborSet (e u) :=
     fun u ↦ by rw [SimpleGraph.Iso.image_closedNeighborSet, e.symm_apply_apply]
   have hop_eq : ∀ u : V, G.neighborSet u = e.symm '' H.neighborSet (e u) := fun u ↦ by
@@ -478,7 +512,8 @@ private lemma isRepairedNestedPartition_of_iso {V W : Type*} [Fintype V] [Fintyp
     ⟨Set.image_mono hsub, fun hsup ↦ hnot fun x hx ↦ by
       obtain ⟨y, hys, hyx⟩ := hsup ⟨x, hx, rfl⟩
       exact e.symm.injective hyx ▸ hys⟩
-  refine ⟨hsurj.comp e.surjective, ⟨M, fun u b ↦ ?_⟩, ?_, ?_, ?_, ?_⟩
+  refine ⟨hsurj.comp e.surjective, fun u v ↦ ?_, ⟨M, fun u b ↦ ?_⟩, ?_, ?_, ?_, ?_⟩
+  · rw [← e.degree_eq u, ← e.degree_eq v, hdeg]; rfl
   · have hsum : (∑ v ∈ Finset.univ.filter (fun v : V ↦ π (e v) = b), G.adjMatrix ℝ u v) =
         ∑ w ∈ Finset.univ.filter (fun w : W ↦ π w = b), H.adjMatrix ℝ (e u) w := by
       refine Finset.sum_bij (fun v _ ↦ e v)
@@ -504,18 +539,6 @@ private lemma isRepairedNestedPartition_of_iso {V W : Type*} [Fintype V] [Fintyp
     rw [hcl_eq u, hcl_eq v]; exact img_ss (hcl_nest hij hi hj hu hv)
   · intro i j u v hij hi hj hu hv
     rw [hop_eq u, hop_eq v]; exact img_ss (hin_nest hij hi hj hu hv)
-
-/-- A finite simple graph `G` is a threshold graph if and only if there exist `r : ℕ`,
-`firstClique : Bool`, and a partition `π : V → Fin r` satisfying
-`IsRepairedNestedPartition G π firstClique`. -/
-theorem repaired_theoNested_iff {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
-    G.IsThresholdGraph ↔
-      ∃ (r : ℕ) (firstClique : Bool) (π : V → Fin r),
-        IsRepairedNestedPartition G π firstClique := by
-  refine ⟨fun hG ↦ ?_, fun ⟨_, _, _, hpart⟩ ↦ isThresholdGraph_of_isRepairedNestedPartition hpart⟩
-  obtain ⟨r, a, ha, ⟨e⟩⟩ := hG.exists_iso_thresholdBagGraph
-  exact ⟨r, false, fun v ↦ (e v).1,
-    isRepairedNestedPartition_of_iso e (isRepairedNestedPartition_thresholdBagGraph false a ha)⟩
 
 private lemma sigma_fin_ext {α : Type*} {f : α → ℕ} {a₁ a₂ : α}
     {x₁ : Fin (f a₁)} {x₂ : Fin (f a₂)} (ha : a₁ = a₂) (hx : x₁.val = x₂.val) :
@@ -600,6 +623,103 @@ private lemma collapseHeadEquiv_fst {r : ℕ} (hr : 2 ≤ r) (a : Fin r → ℕ)
     · rw [dite_eq_right h0, dite_eq_left h1]; exact Fin.ext (by simp [h1])
     · rw [dite_eq_right h0, dite_eq_right h1]
 
+private def collapseHeadIso {r : ℕ} (hr : 2 ≤ r) (initBit : Bool) (a : Fin r → ℕ)
+    (ha0 : a ⟨0, by omega⟩ = 1) :
+    SimpleGraph.thresholdBagGraph initBit a ≃g
+      SimpleGraph.thresholdBagGraph (!initBit) (collapseHeadSizes hr a) where
+  toEquiv := collapseHeadEquiv hr a ha0
+  map_rel_iff' {u v} := by
+    let φ := collapseHeadEquiv hr a ha0
+    have hφ_inj : Function.Injective φ := φ.left_inv.injective
+    rcases u with ⟨i₁, x₁⟩; rcases v with ⟨i₂, x₂⟩
+    rw [SimpleGraph.thresholdBagGraph_adj, SimpleGraph.thresholdBagGraph_adj, hφ_inj.ne_iff,
+      collapseHeadEquiv_fst hr a ha0 ⟨i₁, x₁⟩, collapseHeadEquiv_fst hr a ha0 ⟨i₂, x₂⟩]
+    have htype : ∀ k : ℕ,
+        SimpleGraph.thresholdBagType (!initBit) k =
+          SimpleGraph.thresholdBagType initBit (k + 1) := fun k ↦ by
+      rw [SimpleGraph.thresholdBagType_def, SimpleGraph.thresholdBagType_def]
+      rcases Nat.mod_two_eq_zero_or_one k with h | h <;> cases initBit <;> simp [h, Nat.add_mod]
+    refine and_congr_right fun hne ↦ ?_
+    rcases eq_or_ne (max i₁.val i₂.val) 0 with hm0 | hmpos
+    · have hi1 : i₁ = ⟨0, by omega⟩ :=
+        Fin.ext (Nat.eq_zero_of_le_zero (hm0 ▸ le_max_left i₁.val i₂.val))
+      have hi2 : i₂ = ⟨0, by omega⟩ :=
+        Fin.ext (Nat.eq_zero_of_le_zero (hm0 ▸ le_max_right i₁.val i₂.val))
+      have hx1 : x₁.val = 0 := by
+        have := x₁.isLt; have : a i₁ = 1 := (congrArg a hi1).trans ha0; omega
+      have hx2 : x₂.val = 0 := by
+        have := x₂.isLt; have : a i₂ = 1 := (congrArg a hi2).trans ha0; omega
+      exact absurd (sigma_fin_ext (hi1.trans hi2.symm) (hx1.trans hx2.symm)) hne
+    · dsimp only
+      have hmax : (max (⟨i₁.val - 1, by omega⟩ : Fin (r - 1)) ⟨i₂.val - 1, by omega⟩).val =
+          max i₁.val i₂.val - 1 := by
+        rcases le_total i₁.val i₂.val with hle | hle
+        · have hle' : (⟨i₁.val - 1, by omega⟩ : Fin (r - 1)) ≤ ⟨i₂.val - 1, by omega⟩ :=
+            Fin.mk_le_mk.mpr (by omega)
+          rw [max_eq_right hle', max_eq_right hle]
+        · have hle' : (⟨i₂.val - 1, by omega⟩ : Fin (r - 1)) ≤ ⟨i₁.val - 1, by omega⟩ :=
+            Fin.mk_le_mk.mpr (by omega)
+          rw [max_eq_left hle', max_eq_left hle]
+      rw [hmax, htype, show max i₁.val i₂.val - 1 + 1 = max i₁.val i₂.val by omega,
+        show (max i₁ i₂).val = max i₁.val i₂.val by
+          rcases le_total i₁ i₂ with h | h
+          · rw [max_eq_right h, max_eq_right (Fin.le_def.mp h)]
+          · rw [max_eq_left h, max_eq_left (Fin.le_def.mp h)]]
+
+/-- A finite simple graph `G` is a threshold graph if and only if there exist `r : ℕ`,
+`firstClique : Bool`, and a partition `π : V → Fin r` satisfying
+`IsRepairedNestedPartition G π firstClique`. -/
+theorem repaired_theoNested_iff {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
+    G.IsThresholdGraph ↔
+      ∃ (r : ℕ) (firstClique : Bool) (π : V → Fin r),
+        IsRepairedNestedPartition G π firstClique := by
+  refine ⟨fun hG ↦ ?_, fun ⟨_, _, _, hpart⟩ ↦ isThresholdGraph_of_isRepairedNestedPartition hpart⟩
+  rcases Nat.lt_trichotomy (Fintype.card V) 1 with h0 | h1 | h2
+  · have h0' : Fintype.card V = 0 := by omega
+    have hempty : IsEmpty V := Fintype.card_eq_zero_iff.mp h0'
+    refine ⟨0, false, fun v ↦ (hempty.false v).elim, ?_⟩
+    refine ⟨fun i ↦ Fin.elim0 i, fun u ↦ (hempty.false u).elim,
+      ⟨0, fun u ↦ (hempty.false u).elim⟩, fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i,
+      ⟨fun {i} ↦ Fin.elim0 i, fun {i} ↦ Fin.elim0 i⟩⟩
+  · have hsub : Subsingleton V := Fintype.card_le_one_iff_subsingleton.mp (by omega)
+    obtain ⟨v₀⟩ : Nonempty V := Fintype.card_pos_iff.mp (by omega)
+    refine ⟨1, false, fun _ ↦ 0, ?_⟩
+    refine ⟨fun i ↦ ⟨v₀, Fin.ext (by omega)⟩, fun u v ↦ by simp [Subsingleton.elim u v],
+      ⟨0, fun u b ↦ ?_⟩, fun i ↦ ?_, fun i u v _ _ ↦ ?_,
+      ⟨fun {i j u v} hij _ _ _ _ ↦ absurd (Subsingleton.elim i j) hij.ne,
+       fun {i j u v} hij _ _ _ _ ↦ absurd (Subsingleton.elim i j) hij.ne⟩⟩
+    · simp only [Matrix.zero_apply]
+      exact Finset.sum_eq_zero fun v _ ↦ by
+        rw [Subsingleton.elim v u, SimpleGraph.adjMatrix_apply]; simp
+    · exact ⟨fun _ u _ v _ hne ↦ absurd (Subsingleton.elim u v) hne,
+        fun _ u _ v _ hne _ ↦ absurd (Subsingleton.elim u v) hne⟩
+    · exact ⟨fun _ ↦ by rw [Subsingleton.elim u v], fun _ ↦ by rw [Subsingleton.elim u v]⟩
+  · let _ : Nonempty V := Fintype.card_pos_iff.mp (by omega)
+    obtain ⟨r, hr, a, ha, ⟨e⟩⟩ := hG.exists_pos_iso_thresholdBagGraph
+    by_cases ha0 : 2 ≤ a ⟨0, hr⟩
+    · let c : CompactCreativeSeq r := ⟨a, hr, ha0, ha⟩
+      exact ⟨r, false, fun v ↦ (e v).1,
+        isRepairedNestedPartition_of_iso e (isRepairedNestedPartition_toGraphWith c false)⟩
+    · have ha01 : a ⟨0, hr⟩ = 1 := by have := ha ⟨0, hr⟩; omega
+      have hr2 : 2 ≤ r := by
+        by_contra hlt; have hr1 : r = 1 := by omega
+        subst hr1
+        have hcard : Fintype.card V = 1 := by
+          rw [Fintype.card_congr e.toEquiv, Fintype.card_sigma, Fin.sum_univ_one,
+            Fintype.card_fin]
+          exact ha01
+        omega
+      have hr' : 0 < r - 1 := by omega
+      have ha'0 : 2 ≤ collapseHeadSizes hr2 a ⟨0, hr'⟩ := by
+        have := ha ⟨1, by omega⟩; simp [collapseHeadSizes]; omega
+      have ha' : ∀ j : Fin (r - 1), 1 ≤ collapseHeadSizes hr2 a j := fun j ↦ by
+        have h1 := ha ⟨1, by omega⟩; have h2 := ha ⟨j.val + 1, by omega⟩
+        simp only [collapseHeadSizes]; split_ifs <;> omega
+      let c : CompactCreativeSeq (r - 1) := ⟨collapseHeadSizes hr2 a, hr', ha'0, ha'⟩
+      let e' := e.trans (collapseHeadIso hr2 false a ha01)
+      exact ⟨r - 1, true, fun v ↦ (e' v).1,
+        isRepairedNestedPartition_of_iso e' (isRepairedNestedPartition_toGraphWith c true)⟩
+
 /-- Every connected finite threshold graph `G` on `2 ≤ Fintype.card V` vertices is isomorphic to
 `c.toGraph` for some compact creative sequence `c : CompactCreativeSeq r`, which in particular
 satisfies `IsRepairedNestedPartition c.toGraph Sigma.fst (decide (Odd r))`. -/
@@ -640,41 +760,11 @@ theorem exists_iso_compactCreativeSeq_of_connected {V : Type*} [Fintype V]
       have h1 := ha ⟨1, by omega⟩; have h2 := ha ⟨j.val + 1, by omega⟩
       simp only [collapseHeadSizes]; split_ifs <;> omega
     let c : CompactCreativeSeq (r - 1) := ⟨collapseHeadSizes hr2 a, hr', ha'0, ha'⟩
-    let φ := collapseHeadEquiv hr2 a ha01
-    have hφ_inj : Function.Injective φ := φ.left_inv.injective
-    refine ⟨r - 1, c, ⟨e.trans { toEquiv := φ, map_rel_iff' := fun {u v} ↦ ?_ }⟩⟩
-    rcases u with ⟨i₁, x₁⟩; rcases v with ⟨i₂, x₂⟩
-    rw [CompactCreativeSeq.toGraph_adj, SimpleGraph.thresholdBagGraph_adj, hφ_inj.ne_iff,
-      hodd', collapseHeadEquiv_fst hr2 a ha01 ⟨i₁, x₁⟩, collapseHeadEquiv_fst hr2 a ha01 ⟨i₂, x₂⟩]
-    dsimp only
-    have htype : ∀ k : ℕ,
-        SimpleGraph.thresholdBagType true k = SimpleGraph.thresholdBagType false (k + 1) :=
-      fun k ↦ by
-        rw [SimpleGraph.thresholdBagType_def, SimpleGraph.thresholdBagType_def]
-        rcases Nat.mod_two_eq_zero_or_one k with h | h <;> simp [h, Nat.add_mod]
-    refine and_congr_right fun hne ↦ ?_
-    rcases eq_or_ne (max i₁.val i₂.val) 0 with hm0 | hmpos
-    · have hi1 : i₁ = ⟨0, hr⟩ :=
-        Fin.ext (Nat.eq_zero_of_le_zero (hm0 ▸ le_max_left i₁.val i₂.val))
-      have hi2 : i₂ = ⟨0, hr⟩ :=
-        Fin.ext (Nat.eq_zero_of_le_zero (hm0 ▸ le_max_right i₁.val i₂.val))
-      subst hi1; subst hi2
-      have _ : Subsingleton (Fin (a ⟨0, hr⟩)) := by rw [ha01]; infer_instance
-      exact absurd (congrArg (Sigma.mk (⟨0, hr⟩ : Fin r)) (Subsingleton.elim x₁ x₂)) hne
-    · have hmax : (max (⟨i₁.val - 1, by omega⟩ : Fin (r - 1)) ⟨i₂.val - 1, by omega⟩).val =
-          max i₁.val i₂.val - 1 := by
-        rcases le_total i₁.val i₂.val with hle | hle
-        · have hle' : (⟨i₁.val - 1, by omega⟩ : Fin (r - 1)) ≤ ⟨i₂.val - 1, by omega⟩ :=
-            Fin.mk_le_mk.mpr (by omega)
-          rw [max_eq_right hle', max_eq_right hle]
-        · have hle' : (⟨i₂.val - 1, by omega⟩ : Fin (r - 1)) ≤ ⟨i₁.val - 1, by omega⟩ :=
-            Fin.mk_le_mk.mpr (by omega)
-          rw [max_eq_left hle', max_eq_left hle]
-      rw [hmax, htype, show max i₁.val i₂.val - 1 + 1 = max i₁.val i₂.val by omega,
-        show (max i₁ i₂).val = max i₁.val i₂.val by
-          rcases le_total i₁ i₂ with h | h
-          · rw [max_eq_right h, max_eq_right (Fin.le_def.mp h)]
-          · rw [max_eq_left h, max_eq_left (Fin.le_def.mp h)]]
+    refine ⟨r - 1, c, ⟨e.trans ((collapseHeadIso hr2 false a ha01).trans
+      { toEquiv := Equiv.refl _
+        map_rel_iff' := fun {u v} ↦ by
+          rw [CompactCreativeSeq.toGraph_adj, hodd', SimpleGraph.thresholdBagGraph_adj]
+          rfl })⟩⟩
 
 end NeighborhoodNesting
 
@@ -687,6 +777,7 @@ alternate between cliques and cocliques (`SimpleGraph.thresholdBagType initBit (
 while for `π u ≠ π v` the off-diagonal blocks `B_{i(i+1)}, ..., B_{ir}` alternate between `J`
 and `0` starting with `J` if `B_{ii}` is a clique and `0` if `B_{ii}` is a coclique (which is
 equivalent to `SimpleGraph.thresholdBagType initBit (max (π u) (π v)).val = false`). -/
+@[expose, nolint defsWithUnderscore]
 def HasPaperLiteralBlockAdj {V : Type*} (G : SimpleGraph V) {r : ℕ}
     (π : V → Fin r) (initBit : Bool) : Prop :=
   ∀ u v : V, G.Adj u v ↔
@@ -742,11 +833,13 @@ theorem hasPaperLiteralBlockAdj_offDiag_iff (initBit : Bool) {r : ℕ} {a b : Fi
     exact thresholdBagType_max_eq_false_iff_alternating initBit hgt
 
 /-- Bag sizes `(2, 1, 2)` for the 5-vertex threshold graph `C(2, 1, 2)`. -/
+@[nolint defsWithUnderscore]
 abbrev c212Size : Fin 3 → ℕ | 0 => 2 | 1 => 1 | 2 => 2
 
 /-- The 5-vertex connected threshold graph `C(2, 1, 2)`
 (`SimpleGraph.thresholdBagGraph true ![2, 1, 2]`) consisting of a `K₂` clique cell, a `K₁`
 coclique cell, and a dominating `K₂` clique cell. -/
+@[expose, nolint defsWithUnderscore]
 def c212Graph : SimpleGraph (Σ i : Fin 3, Fin (c212Size i)) :=
   SimpleGraph.thresholdBagGraph true c212Size
 
@@ -754,6 +847,7 @@ def c212Graph : SimpleGraph (Σ i : Fin 3, Fin (c212Size i)) :=
 lemma c212Graph_def : c212Graph = SimpleGraph.thresholdBagGraph true c212Size := rfl
 
 /-- Decidable adjacency instance for `c212Graph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelC212GraphAdj : DecidableRel c212Graph.Adj :=
   inferInstanceAs (DecidableRel (SimpleGraph.thresholdBagGraph true c212Size).Adj)
 
@@ -894,12 +988,14 @@ theorem not_hasPaperLiteralBlockAdj_c212Graph {r : ℕ} (initBit : Bool)
     dsimp [penult, last] at hval; omega
 
 /-- Canonical 3-cell partition `Fin 5 → Fin 3` with cell sizes `2, 1, 2`. -/
+@[expose, nolint defsWithUnderscore]
 def blockAdjCell : Fin 5 → Fin 3 := ![0, 0, 1, 2, 2]
 
 /-- `blockAdjCell` is surjective onto `Fin 3`. -/
 theorem surjective_blockAdjCell : Function.Surjective blockAdjCell := by decide
 
 /-- Computable adjacency relation for `blockAdjCounterexample` (`K₃ ⊔ K₂` on `Fin 5`). -/
+@[expose, nolint defsWithUnderscore]
 def blockAdjBool (u v : Fin 5) : Bool :=
   let cu := (blockAdjCell u).val; let cv := (blockAdjCell v).val
   u != v && if cu == cv then cu % 2 == 0 else (if Nat.ble cu cv then cv else cu) % 2 == 1
@@ -913,12 +1009,14 @@ theorem blockAdjBool_loopless : ∀ u : Fin 5, ¬ (blockAdjBool u u = true) := b
 
 /-- Explicit 5-vertex non-threshold counterexample `K₃ ⊔ K₂` satisfying `HasPaperLiteralBlockAdj`
 with respect to `blockAdjCell` and `initBit = true`. -/
+@[expose, nolint defsWithUnderscore]
 def blockAdjCounterexample : SimpleGraph (Fin 5) where
   Adj u v := blockAdjBool u v = true
   symm := ⟨fun u v h ↦ blockAdjBool_symm u v h⟩
   loopless := ⟨fun u h ↦ blockAdjBool_loopless u h⟩
 
 /-- Decidable adjacency instance for `blockAdjCounterexample`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelBlockAdjCounterexampleAdj :
     DecidableRel blockAdjCounterexample.Adj := fun u v ↦
   inferInstanceAs (Decidable (blockAdjBool u v = true))
@@ -932,7 +1030,8 @@ theorem hasPaperLiteralBlockAdj_blockAdjCounterexample :
 
 /-- Explicit induced `2K₂` embedding `(.inl 0 ↦ 0, .inl 1 ↦ 1, .inr 0 ↦ 3, .inr 1 ↦ 4)` into
 `blockAdjCounterexample`. -/
-def twoK2GraphEmbedding_blockAdjCounterexample :
+@[nolint defsWithUnderscore]
+def twoK2GraphEmbeddingBlockAdjCounterexample :
     SimpleGraph.twoK2Graph ↪g blockAdjCounterexample :=
   SimpleGraph.twoK2GraphEmbedding (v₀ := (0 : Fin 5)) (v₁ := 1) (v₂ := 3) (v₃ := 4)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -941,11 +1040,12 @@ def twoK2GraphEmbedding_blockAdjCounterexample :
 theorem not_isThresholdGraph_blockAdjCounterexample :
     ¬ blockAdjCounterexample.IsThresholdGraph :=
   fun h ↦ h.isEmpty_twoK2Graph_embedding.false
-    twoK2GraphEmbedding_blockAdjCounterexample
+    twoK2GraphEmbeddingBlockAdjCounterexample
 
 /-- Repaired block adjacency characterization: two distinct vertices `u ≠ v` are adjacent in `G`
 iff `SimpleGraph.thresholdBagType initBit (max (π u) (π v)).val = true`, including intra-cell
 edges when `π u = π v` lies in a join cell. -/
+@[expose, nolint defsWithUnderscore]
 def HasThresholdBlockAdj {V : Type*} (G : SimpleGraph V) {r : ℕ}
     (π : V → Fin r) (initBit : Bool) : Prop :=
   ∀ u v : V, G.Adj u v ↔

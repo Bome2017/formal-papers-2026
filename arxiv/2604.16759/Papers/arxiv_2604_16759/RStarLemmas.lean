@@ -428,7 +428,7 @@ theorem lem_Rs_reduce_dist2_single {s : ℤ} {a : ℕ}
       decide
   · have hvlist : [true, false, true, true] ++ emptyBoard (a - 3) =
         [true, false, true] ++ ([true] ++ emptyBoard (a - 3)) := rfl
-    have heq1 := (relabelling_X1X_append ([true] ++ emptyBoard (a - 3))).equiv
+    have heq1 := (relabellingX1XAppend ([true] ++ emptyBoard (a - 3))).equiv
     have heq2 := equiv_XX_emptyBoard (n := a - 3) (by omega)
     rw [show a - 3 - 1 = a - 4 by omega] at heq2
     exact (hvlist ▸ heq1).trans (by simpa [List.append_assoc] using heq2)
@@ -497,7 +497,7 @@ theorem lem_Rs_reduce_dist2_between {s : ℤ} {a : ℕ}
   · have hvlist : [true, false, true, true] ++ emptyBoard (a - 3) ++ [true] =
         [true, false, true] ++ ([true] ++ emptyBoard (a - 3) ++ [true]) := by
       simp
-    have heq1 := (relabelling_X1X_append ([true] ++ emptyBoard (a - 3) ++ [true])).equiv
+    have heq1 := (relabellingX1XAppend ([true] ++ emptyBoard (a - 3) ++ [true])).equiv
     have heq2 := equiv_XX_emptyBoard_X (m := a - 3) (b := 0) (by omega)
     rw [show a - 3 - 1 = a - 4 by omega] at heq2
     exact (hvlist ▸ heq1).trans (by simpa [List.append_assoc] using heq2)

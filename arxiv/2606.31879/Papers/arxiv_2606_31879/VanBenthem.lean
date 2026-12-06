@@ -20,7 +20,7 @@ import Mathlib.Data.Set.Finite.Basic
 /-!
 # Van Benthem-Style Characterization Theorem for Intuitionistic Modal Logic `IK`
 
-This module formalizes Section 7 (`\label{sec:vbtheorem}`, `AiML.tex:1256-1374`) of Jim de Groot,
+This module formalizes Section 7 (`AiML.tex:1256-1374`) of Jim de Groot,
 João Marcos, and Rodrigo Stefanes, *"Intuitionistic K is a Bisimulation-Invariant Fragment of
 Intuitionistic First-Order Logic"* (`arXiv:2606.31879v1`, EPTCS 447, 2026, pp. 464–483), under
 standard Lean axioms:
@@ -63,10 +63,10 @@ standard Lean axioms:
 ## Source correspondence
 
 - `AiML.tex` (`arXiv:2606.31879v1`):
-  - Definition (`AiML.tex:1263-1274`): `IsIKBisimulationInvariant`,
+  - Definition 7.1 (`AiML.tex:1263-1274`): `IsIKBisimulationInvariant`,
     `isIKBisimulationInvariant_iff_forall_bisimulation`,
     `isIKBisimulationInvariant_iff_forall_assign`.
-  - Theorem (`AiML.tex:1276-1373`): `DomainLocalEquivalent`, `modalConsequences`,
+  - Theorem 7.2 (`AiML.tex:1276-1373`): `DomainLocalEquivalent`, `modalConsequences`,
     `locEntails1_modalConsequences`,
     `exists_locEquivalent1_standardTranslation_of_isIKBisimulationInvariant`,
     `van_benthem_ik_locEquivalent1`, `van_benthem_ik`.

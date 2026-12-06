@@ -16,7 +16,7 @@ public import PaperLib.Combinatorics.Grid.Polyomino
 
 This module develops the geometric foundations of row-convex, column-convex, and convex polyominoes
 on $\mathbb{Z} \times \mathbb{Z}$, decidable connectedness, horizontal row projections, row-stacking
-connectivity criteria, and behavior under lattice automorphisms from Sections 2, 3, and 4 of
+connectivity criteria, and behavior under lattice automorphisms from Sections 3, 4, and 5 of
 Vincenzo M. Scarrica, *A Partition-Based Generating Function for Row-Convex Polyominoes*
 (`arXiv:2605.03203v1`, `main.tex`), formalized under standard Lean
 axioms.
@@ -39,12 +39,12 @@ axioms.
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2 (lines 123–173, polyominoes, convexity, and row/column convexity): `IsRowConvex`,
+  - Section 3 (lines 123–173, polyominoes, convexity, and row/column convexity): `IsRowConvex`,
     `IsColConvex`, `IsRowConvexPolyomino`, `IsColConvexPolyomino`, `IsConvexPolyomino`, `rowFst`,
     `IsRowConvex.rowFst_eq_Icc`, `projY_eq_Icc`, `isPolyomino_of_row_stack`.
-  - Section 3, Corollary 3.2 (`\label{cor:rowcol}`, lines 496–508, rotational symmetry):
+  - Section 4, Corollary 4.2 (lines 496–508, rotational symmetry):
     `isRowConvexPolyomino_map_rotate90_iff`, `isColConvexPolyomino_map_rotate90_symm_iff`.
-  - Section 4 (lines 513–515, vertical-axis mirror reflection invariance):
+  - Section 5 (lines 513–515, vertical-axis mirror reflection invariance):
     `isRowConvex_map_reflectX_iff`, `isRowConvexPolyomino_map_reflectX_iff`.
 
 ## Formalization Notes
@@ -65,6 +65,7 @@ section Convexity
 /-- A finite lattice configuration $P \subseteq \mathbb{Z} \times \mathbb{Z}$ is *row-convex* if
 every horizontal slice of $P$ is order-convex: whenever $(x_1, y) \in P$, $(x_2, y) \in P$, and
 $x_1 \le x \le x_2$, we also have $(x, y) \in P$. -/
+@[nolint defsWithUnderscore]
 def IsRowConvex (P : Finset (ℤ × ℤ)) : Prop :=
   ∀ x₁ x₂ x y : ℤ, (x₁, y) ∈ P → (x₂, y) ∈ P → x₁ ≤ x → x ≤ x₂ → (x, y) ∈ P
 
@@ -77,6 +78,7 @@ lemma isRowConvex_def (P : Finset (ℤ × ℤ)) :
       ∀ x₁ x₂ x y : ℤ, (x₁, y) ∈ P → (x₂, y) ∈ P → x₁ ≤ x → x ≤ x₂ → (x, y) ∈ P := by rfl
 
 /-- Decidability of `IsRowConvex` via bounded quantification on `Finset.Icc`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsRowConvex (P : Finset (ℤ × ℤ)) : Decidable (IsRowConvex P) :=
   decidable_of_iff
     (∀ u ∈ P, ∀ v ∈ P, u.2 = v.2 → ∀ x ∈ Finset.Icc u.1 v.1, (x, u.2) ∈ P) (by
@@ -91,6 +93,7 @@ instance instDecidableIsRowConvex (P : Finset (ℤ × ℤ)) : Decidable (IsRowCo
 /-- A finite lattice configuration $P \subseteq \mathbb{Z} \times \mathbb{Z}$ is *column-convex* if
 every vertical slice of $P$ is order-convex: whenever $(x, y_1) \in P$, $(x, y_2) \in P$, and
 $y_1 \le y \le y_2$, we also have $(x, y) \in P$. -/
+@[nolint defsWithUnderscore]
 def IsColConvex (P : Finset (ℤ × ℤ)) : Prop :=
   ∀ x y₁ y₂ y : ℤ, (x, y₁) ∈ P → (x, y₂) ∈ P → y₁ ≤ y → y ≤ y₂ → (x, y) ∈ P
 
@@ -103,6 +106,7 @@ lemma isColConvex_def (P : Finset (ℤ × ℤ)) :
       ∀ x y₁ y₂ y : ℤ, (x, y₁) ∈ P → (x, y₂) ∈ P → y₁ ≤ y → y ≤ y₂ → (x, y) ∈ P := by rfl
 
 /-- Decidability of `IsColConvex` via bounded quantification on `Finset.Icc`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsColConvex (P : Finset (ℤ × ℤ)) : Decidable (IsColConvex P) :=
   decidable_of_iff
     (∀ u ∈ P, ∀ v ∈ P, u.1 = v.1 → ∀ y ∈ Finset.Icc u.2 v.2, (u.1, y) ∈ P) (by
@@ -116,6 +120,7 @@ instance instDecidableIsColConvex (P : Finset (ℤ × ℤ)) : Decidable (IsColCo
 
 /-- Horizontal $x$-coordinates of cells of $P$ lying in row $y$:
 $\{x \in \mathbb{Z} \mid (x, y) \in P\}$. -/
+@[nolint defsWithUnderscore]
 def rowFst (P : Finset (ℤ × ℤ)) (y : ℤ) : Finset ℤ :=
   (P.filter (·.2 = y)).image Prod.fst
 
@@ -144,6 +149,7 @@ lemma card_rowFst (P : Finset (ℤ × ℤ)) (y : ℤ) :
   exact Prod.ext hfst ((Finset.mem_filter.mp hu₁).2.trans (Finset.mem_filter.mp hu₂).2.symm)
 
 /-- Single unit-step flood-fill expansion of a subset $S$ within $P$. -/
+@[nolint defsWithUnderscore]
 def polyominoFloodStep (P S : Finset (ℤ × ℤ)) : Finset (ℤ × ℤ) :=
   S ∪ P.filter fun v ↦ ∃ u ∈ S, gridGraphZ2.Adj u v
 
@@ -192,6 +198,7 @@ private lemma mem_iterate_floodStep_of_walk {P : Finset (ℤ × ℤ)} {p₀ : P}
 
 /-- Canonical anchor cell of $P$: the leftmost cell in the bottom-most row when $P$ is nonempty,
 and $(0, 0)$ when $P = \emptyset$. -/
+@[nolint defsWithUnderscore]
 def anchorCell (P : Finset (ℤ × ℤ)) : ℤ × ℤ :=
   if h : P.Nonempty then
     let y₀ := (projY P).min' (h.image Prod.snd)
@@ -236,6 +243,7 @@ lemma anchorCell_fst_le_of_snd_eq {P : Finset (ℤ × ℤ)} {c : ℤ × ℤ} (hc
 
 /-- Computable decidability of `Combinatorics.Grid.IsPolyomino` via finite flood-fill from
 `anchorCell P` (scoped to `Papers.arxiv_2605_03203`). -/
+@[nolint defsWithUnderscore]
 scoped instance instDecidableIsPolyomino (P : Finset (ℤ × ℤ)) : Decidable (IsPolyomino P) :=
   decidable_of_iff (P.Nonempty ∧ (polyominoFloodStep P)^[P.card] {anchorCell P} = P)
     ⟨fun ⟨hP, hflood⟩ ↦ by
@@ -259,6 +267,7 @@ scoped instance instDecidableIsPolyomino (P : Finset (ℤ × ℤ)) : Decidable (
 
 /-- A finite lattice configuration $P \subseteq \mathbb{Z} \times \mathbb{Z}$ is a *row-convex
 polyomino* if it is a connected polyomino and row-convex. -/
+@[nolint defsWithUnderscore]
 def IsRowConvexPolyomino (P : Finset (ℤ × ℤ)) : Prop := IsPolyomino P ∧ IsRowConvex P
 
 lemma isRowConvexPolyomino_def (P : Finset (ℤ × ℤ)) :
@@ -274,12 +283,14 @@ lemma IsRowConvexPolyomino.isRowConvex {P : Finset (ℤ × ℤ)} (hP : IsRowConv
     IsRowConvex P := hP.2
 
 /-- Decidability of `IsRowConvexPolyomino`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsRowConvexPolyomino (P : Finset (ℤ × ℤ)) :
     Decidable (IsRowConvexPolyomino P) :=
   decidable_of_iff (IsPolyomino P ∧ IsRowConvex P) isRowConvexPolyomino_iff.symm
 
 /-- A finite lattice configuration $P \subseteq \mathbb{Z} \times \mathbb{Z}$ is a *column-convex
 polyomino* if it is a connected polyomino and column-convex. -/
+@[nolint defsWithUnderscore]
 def IsColConvexPolyomino (P : Finset (ℤ × ℤ)) : Prop := IsPolyomino P ∧ IsColConvex P
 
 lemma isColConvexPolyomino_def (P : Finset (ℤ × ℤ)) :
@@ -295,12 +306,14 @@ lemma IsColConvexPolyomino.isColConvex {P : Finset (ℤ × ℤ)} (hP : IsColConv
     IsColConvex P := hP.2
 
 /-- Decidability of `IsColConvexPolyomino`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsColConvexPolyomino (P : Finset (ℤ × ℤ)) :
     Decidable (IsColConvexPolyomino P) :=
   decidable_of_iff (IsPolyomino P ∧ IsColConvex P) isColConvexPolyomino_iff.symm
 
 /-- A finite lattice configuration $P \subseteq \mathbb{Z} \times \mathbb{Z}$ is a *convex
 polyomino* if it is a connected polyomino that is both row-convex and column-convex. -/
+@[nolint defsWithUnderscore]
 def IsConvexPolyomino (P : Finset (ℤ × ℤ)) : Prop :=
   IsPolyomino P ∧ IsRowConvex P ∧ IsColConvex P
 
@@ -326,6 +339,7 @@ lemma IsConvexPolyomino.isColConvexPolyomino {P : Finset (ℤ × ℤ)} (hP : IsC
     IsColConvexPolyomino P := ⟨hP.1, hP.2.2⟩
 
 /-- Decidability of `IsConvexPolyomino`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsConvexPolyomino (P : Finset (ℤ × ℤ)) :
     Decidable (IsConvexPolyomino P) :=
   decidable_of_iff (IsPolyomino P ∧ IsRowConvex P ∧ IsColConvex P) isConvexPolyomino_iff.symm

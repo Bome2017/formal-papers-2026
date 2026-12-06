@@ -60,7 +60,7 @@ See `Papers/arxiv_2606_06796/README.md` (`## Formalization Notes`) for details o
 normal-form coefficients and quadratic center-manifold factors.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter Set
 open scoped Topology
@@ -87,20 +87,20 @@ def shiftCrit (φ₀ : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (p.1 - φ₀, p.2)
 
 /-- Definitional unfolding for `shiftCrit`. -/
-theorem shiftCrit_def (φ₀ : ℝ) (p : ℝ × ℝ) : shiftCrit φ₀ p = (p.1 - φ₀, p.2) := rfl
+theorem shiftCrit_def (φ₀ : ℝ) (p : ℝ × ℝ) : shiftCrit φ₀ p = (p.1 - φ₀, p.2) := by rfl
 
-@[simp] theorem shiftCrit_fst (φ₀ : ℝ) (p : ℝ × ℝ) : (shiftCrit φ₀ p).1 = p.1 - φ₀ := rfl
-@[simp] theorem shiftCrit_snd (φ₀ : ℝ) (p : ℝ × ℝ) : (shiftCrit φ₀ p).2 = p.2 := rfl
+@[simp] theorem shiftCrit_fst (φ₀ : ℝ) (p : ℝ × ℝ) : (shiftCrit φ₀ p).1 = p.1 - φ₀ := by rfl
+@[simp] theorem shiftCrit_snd (φ₀ : ℝ) (p : ℝ × ℝ) : (shiftCrit φ₀ p).2 = p.2 := by rfl
 
 /-- Inverse translation from shifted coordinates back to `(φ, ψ)`: `(u, ψ) ↦ (u + φ₀, ψ)`. -/
 def invShiftCrit (φ₀ : ℝ) (q : ℝ × ℝ) : ℝ × ℝ :=
   (q.1 + φ₀, q.2)
 
 /-- Definitional unfolding for `invShiftCrit`. -/
-theorem invShiftCrit_def (φ₀ : ℝ) (q : ℝ × ℝ) : invShiftCrit φ₀ q = (q.1 + φ₀, q.2) := rfl
+theorem invShiftCrit_def (φ₀ : ℝ) (q : ℝ × ℝ) : invShiftCrit φ₀ q = (q.1 + φ₀, q.2) := by rfl
 
-@[simp] theorem invShiftCrit_fst (φ₀ : ℝ) (q : ℝ × ℝ) : (invShiftCrit φ₀ q).1 = q.1 + φ₀ := rfl
-@[simp] theorem invShiftCrit_snd (φ₀ : ℝ) (q : ℝ × ℝ) : (invShiftCrit φ₀ q).2 = q.2 := rfl
+@[simp] theorem invShiftCrit_fst (φ₀ : ℝ) (q : ℝ × ℝ) : (invShiftCrit φ₀ q).1 = q.1 + φ₀ := by rfl
+@[simp] theorem invShiftCrit_snd (φ₀ : ℝ) (q : ℝ × ℝ) : (invShiftCrit φ₀ q).2 = q.2 := by rfl
 
 @[simp] theorem shiftCrit_invShiftCrit (φ₀ : ℝ) (q : ℝ × ℝ) :
     shiftCrit φ₀ (invShiftCrit φ₀ q) = q := by
@@ -123,7 +123,7 @@ noncomputable def shiftedDesingVecField (m c k b g ε₀ S V φ₀ : ℝ) (q : �
 /-- Definitional unfolding for `shiftedDesingVecField`. -/
 theorem shiftedDesingVecField_def (m c k b g ε₀ S V φ₀ : ℝ) (q : ℝ × ℝ) :
     shiftedDesingVecField m c k b g ε₀ S V φ₀ q =
-      desingVecField m c k b g ε₀ S V (invShiftCrit φ₀ q) := rfl
+      desingVecField m c k b g ε₀ S V (invShiftCrit φ₀ q) := by rfl
 
 /-- Repaired quadratic coefficient `f₁ = -H(φ*)/m` in the shifted Taylor expansion of `ψ'`. -/
 noncomputable def critF1 (b k g m φStar : ℝ) : ℝ :=
@@ -131,7 +131,7 @@ noncomputable def critF1 (b k g m φStar : ℝ) : ℝ :=
 
 /-- Definitional unfolding for `critF1`. -/
 theorem critF1_def (b k g m φStar : ℝ) :
-    critF1 b k g m φStar = -pullbackPolyH b k g φStar / m := rfl
+    critF1 b k g m φStar = -pullbackPolyH b k g φStar / m := by rfl
 
 /-- Expanded formula for `critF1` showing the exact `+18 b g (φ*)^2 / m` term. -/
 theorem critF1_eq_expanded (b k g m φStar : ℝ) :
@@ -161,7 +161,7 @@ def pullbackPolyRemainder (b k g φStar u : ℝ) : ℝ :=
 theorem pullbackPolyRemainder_def (b k g φStar u : ℝ) :
     pullbackPolyRemainder b k g φStar u =
       (10 * b * φStar ^ 2 - 12 * b * g * φStar + k + 3 * b * g ^ 2) +
-        (5 * b * φStar - 3 * b * g) * u + b * u ^ 2 := rfl
+        (5 * b * φStar - 3 * b * g) * u + b * u ^ 2 := by rfl
 
 /-- Continuity of the Taylor remainder polynomial `pullbackPolyRemainder b k g φStar`. -/
 theorem continuous_pullbackPolyRemainder (b k g φStar : ℝ) :
@@ -236,7 +236,7 @@ noncomputable def linearDiagCoord (m c g : ℝ) (q : ℝ × ℝ) : ℝ × ℝ :=
 
 /-- Definitional unfolding for `linearDiagCoord`. -/
 theorem linearDiagCoord_def (m c g : ℝ) (q : ℝ × ℝ) :
-    linearDiagCoord m c g q = (q.1 + (m / c) * q.2, -(9 * m / (4 * c * g ^ 2)) * q.2) := rfl
+    linearDiagCoord m c g q = (q.1 + (m / c) * q.2, -(9 * m / (4 * c * g ^ 2)) * q.2) := by rfl
 
 /-- Inverse linear transformation `(φ̃, ψ̃) ↦ (φ̄, ψ̄) = (φ̃ + (4g²/9)ψ̃, -(4cg²/(9m))ψ̃)`. -/
 noncomputable def linearDiagCoordInv (m c g : ℝ) (r : ℝ × ℝ) : ℝ × ℝ :=
@@ -245,7 +245,7 @@ noncomputable def linearDiagCoordInv (m c g : ℝ) (r : ℝ × ℝ) : ℝ × ℝ
 /-- Definitional unfolding for `linearDiagCoordInv`. -/
 theorem linearDiagCoordInv_def (m c g : ℝ) (r : ℝ × ℝ) :
     linearDiagCoordInv m c g r =
-      (r.1 + (4 * g ^ 2 / 9) * r.2, -(4 * c * g ^ 2 / (9 * m)) * r.2) := rfl
+      (r.1 + (4 * g ^ 2 / 9) * r.2, -(4 * c * g ^ 2 / (9 * m)) * r.2) := by rfl
 
 @[simp]
 theorem linearDiagCoord_inv {m c g : ℝ} (hm : m ≠ 0) (hc : c ≠ 0) (hg : g ≠ 0) (r : ℝ × ℝ) :
@@ -285,7 +285,7 @@ noncomputable def linearDiagVecField (m c k g ε₀ S V : ℝ) (r : ℝ × ℝ) 
 theorem linearDiagVecField_def (m c k g ε₀ S V : ℝ) (r : ℝ × ℝ) :
     linearDiagVecField m c k g ε₀ S V r =
       linearDiagCoord m c g
-        (shiftedDesingVecField m c k 0 g ε₀ S V (2 * g / 3) (linearDiagCoordInv m c g r)) := rfl
+        (shiftedDesingVecField m c k 0 g ε₀ S V (2 * g / 3) (linearDiagCoordInv m c g r)) := by rfl
 
 /-- Repaired exact formula for the diagonalized `b = 0` critical system, giving the exact
 quadratic terms (`-8kg³/(9c)`, `(6kmg - 4c²g)/(3mc)`, and `(12kmg³ - 16c²g³)/(27mc)`) and
@@ -432,7 +432,7 @@ noncomputable def critDiagCoord (m c : ℝ) (q : ℝ × ℝ) : ℝ × ℝ :=
 
 /-- Definitional unfolding for `critDiagCoord`. -/
 theorem critDiagCoord_def (m c : ℝ) (q : ℝ × ℝ) :
-    critDiagCoord m c q = (q.1 + (m / c) * q.2, -(m / c) * q.2) := rfl
+    critDiagCoord m c q = (q.1 + (m / c) * q.2, -(m / c) * q.2) := by rfl
 
 /-- Inverse transformation `(φ̂, ψ̂) ↦ (φ̃, ψ̃) = (φ̂ + ψ̂, -(c/m) ψ̂)`. -/
 noncomputable def critDiagCoordInv (m c : ℝ) (r : ℝ × ℝ) : ℝ × ℝ :=
@@ -440,7 +440,7 @@ noncomputable def critDiagCoordInv (m c : ℝ) (r : ℝ × ℝ) : ℝ × ℝ :=
 
 /-- Definitional unfolding for `critDiagCoordInv`. -/
 theorem critDiagCoordInv_def (m c : ℝ) (r : ℝ × ℝ) :
-    critDiagCoordInv m c r = (r.1 + r.2, -(c / m) * r.2) := rfl
+    critDiagCoordInv m c r = (r.1 + r.2, -(c / m) * r.2) := by rfl
 
 @[simp]
 theorem critDiagCoord_inv {m c : ℝ} (hm : m ≠ 0) (hc : c ≠ 0) (r : ℝ × ℝ) :
@@ -480,7 +480,7 @@ noncomputable def critDiagVecField (m c k b g ε₀ S V φStar : ℝ) (r : ℝ �
 theorem critDiagVecField_def (m c k b g ε₀ S V φStar : ℝ) (r : ℝ × ℝ) :
     critDiagVecField m c k b g ε₀ S V φStar r =
       critDiagCoord m c
-        (shiftedDesingVecField m c k b g ε₀ S V φStar (critDiagCoordInv m c r)) := rfl
+        (shiftedDesingVecField m c k b g ε₀ S V φStar (critDiagCoordInv m c r)) := by rfl
 
 /-- Exact polynomial formula for `critDiagVecField` at any critical root `F(φ*) = G(φ*) = 0`,
 showing zero linear term in `φ̂'` and linear term `-m⁻¹ c (φ*)² ψ̂` in `ψ̂'`. -/
@@ -796,5 +796,11 @@ theorem eq_IKYsh_sp4_sp5_discrepancy_witness :
     have hpos : 0 < pullbackPolyH 1 (9 / 4) 3 (3 / 2) / (2 * 6) * u ^ 2 := by
       positivity [sq_pos_of_ne_zero hu]
     linarith
+
+attribute [nolint defsWithUnderscore] shiftCrit invShiftCrit shiftedDesingVecField
+attribute [nolint defsWithUnderscore] critF1 sourceCritF1 critF2 critF3 pullbackPolyRemainder
+attribute [nolint defsWithUnderscore] linearDiagCoord linearDiagCoordInv linearDiagVecField
+attribute [nolint defsWithUnderscore] linearTildeCMQuad linearCMQuad critDiagCoord critDiagCoordInv
+attribute [nolint defsWithUnderscore] critDiagVecField critHatCMQuad critCMQuad
 
 end Papers.arxiv_2606_06796

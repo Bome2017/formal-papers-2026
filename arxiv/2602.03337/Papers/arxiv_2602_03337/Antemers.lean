@@ -17,9 +17,9 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Finset.Card
 
 /-!
-# General-Case Antemer Recurrence (Section 3.2, Proposition `prop:antemer:general_case`)
+# General-Case Antemer Recurrence (Section 3.2, Proposition 2)
 
-This module formalizes the general-case antemer recurrence (`\label{prop:antemer:general_case}`)
+This module formalizes the general-case antemer recurrence (Proposition 2)
 from Section 3.2 (`antemers.tex`) of Florian Ingels, Antoine Limasset, Camille Marchet, and Mikaël
 Salson, *Vigemers: on the number of $k$-mers sharing the same XOR-based minimizer*
 (`arXiv:2602.03337v1`):
@@ -34,15 +34,15 @@ $$A_i(\alpha) = |\Sigma_A^{=0}(i)| \cdot A(\alpha - (i + 1)) +
 - `Papers.arxiv_2602_03337.take_add_singleton_of_prefixLetterVec_ne_zero`: prefix extension
   identity when $\mathbf{T}_i(a) \neq 0$.
 - `Papers.arxiv_2602_03337.antemerCountPrefix_general`: general recurrence for $A_i(\alpha)$
-  (Proposition `\label{prop:antemer:general_case}`).
+  (Proposition 2).
 
 ## Source correspondence
 
 - `antemers.tex` (Section 3.2, lines 48–58):
-  - `\label{prop:antemer:general_case}`: `antemerCountPrefix_general`.
+  - Proposition 2: `antemerCountPrefix_general`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_03337
 

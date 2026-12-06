@@ -39,8 +39,8 @@ other arcs.
 
 ## Source correspondence
 
-- Section 6 (`main_02.tex`, lines 1259–1339): error-term limits (line 1264), Lemma 6.1
-  (`\label{1118-2}`, lines 1269–1297), and Proposition 6.2 (lines 1299–1338).
+- Section 6 (`main_02.tex:1259–1339`): error-term limits (`main_02.tex:1264`), Lemma 6.1
+  (`main_02.tex:1269–1297`), and Proposition 6.2 (`main_02.tex:1299–1338`).
 
 ## Formalization Notes
 

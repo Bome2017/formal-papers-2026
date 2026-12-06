@@ -56,9 +56,8 @@ Proposition 2, and Corollary 1 under standard Lean axioms.
 ## Source correspondence
 
 - Section 3.2 Example (`gclpr.tex:213-230`)
-- Section 5.1 (`gclpr.tex:331-393`, `\label{ass:data}`–`\label{ass:variance_moment}`)
-- Section 5.2 (`gclpr.tex:425-507`, `\label{prop:bias}`, `\label{prop:variance}`,
-  `\label{cor:mw_consistency}`)
+- Section 5.1 (`gclpr.tex:331-393`, Assumptions 1–5)
+- Section 5.2 (`gclpr.tex:425-507`, Propositions 1–2, Corollary 1)
 
 -/
 
@@ -1167,7 +1166,7 @@ theorem twoCtx_nontriviality :
   · rw [twoCtx_smoothedMean]; simp
   · simp [twoCtxMeanFn]
   · rw [twoCtx_residualFactor]; norm_num
-  · simpa only [hmZ] using isBigO_bias_linearizedEstimator hData hK hCtx hSupp hRes
+  · simpa only [hmZ] using isBigO_bias_linearizedEstimator hData hK hCtx hSupp hRes hPos
   · exact isLittleO_var_linearizedEstimator hData hK hCtx hSupp hRes hPos
   · simpa only [hmZ] using tendsto_mse_linearizedEstimator hData hK hCtx hSupp hRes hPos
   · simpa only [hmZ] using tendstoInMeasure_sampleEstimator hData hK hCtx hSupp hRes hPos

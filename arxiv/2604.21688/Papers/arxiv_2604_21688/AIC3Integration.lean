@@ -27,7 +27,7 @@ an unconditional non-degenerate intended-domain witness on a 3-bit hardware circ
 
 ## Main definitions
 
-- `AIC3State`: coupled IC3 frame sequence `F₀, …, F_N` and 7-dimensional `PALinUCBAgent`.
+- `AIC3State`: coupled IC3 frame sequence `F₀, …, F_N` and 8-dimensional `PALinUCBAgent`.
 - `IsAIC3Sound`: joint soundness invariant combining `IsIC3FrameSeq` and positive definiteness
   of every arm's covariance matrix `Aₐ`.
 - `GeneralizationStep`, `ValidGeneralizationStep`, `aic3Step`, `aic3Run`: single and
@@ -55,14 +55,14 @@ namespace Papers.arxiv_2604_21688
 
 open Cslib.Logic.PL
 
-/-- Coupled state of A-IC3: an IC3 frame sequence `F₀, …, F_N` together with the 7-dimensional
+/-- Coupled state of A-IC3: an IC3 frame sequence `F₀, …, F_N` together with the 8-dimensional
 PA-LinUCB strategy-selection agent (`main.tex:341-362, 449-480`). -/
 @[ext]
 structure AIC3State (V Arm : Type*) (N : ℕ) where
   /-- Current IC3 frame sequence `F₀, …, F_N`. -/
   frames : Fin (N + 1) → Frame V
-  /-- Online PA-LinUCB contextual bandit agent over `ℝ⁷`. -/
-  agent : PALinUCBAgent Arm (Fin 7)
+  /-- Online PA-LinUCB contextual bandit agent over `ℝ⁸`. -/
+  agent : PALinUCBAgent Arm (Fin 8)
 
 /-- Joint soundness invariant of A-IC3: the frames satisfy IC3's frame invariants (Equation (2)
 with `F₀ ≡ I`) and every arm's covariance matrix `Aₐ` is positive definite. -/
@@ -77,7 +77,7 @@ structure IsAIC3Sound {V Arm : Type*} (sys : BoolTransitionSystem V)
 -/
 @[ext]
 structure GeneralizationStep (V : Type*) (N : ℕ) where
-  /-- Proof-aware 7-dimensional context vector `xₜ` extracted before generalization. -/
+  /-- Proof-aware 8-dimensional context vector `xₜ` extracted before generalization. -/
   context : ProofContext
   /-- CTI cube `s` targeted for blocking. -/
   cti : Cube V
@@ -228,8 +228,8 @@ theorem aic3_finite_state_safety {V Arm : Type*} [Fintype V] {sys : BoolTransiti
 initial state `(0, 0, 0)`, register `v₀` toggles each cycle, `v₁` latches its value, and
 error bit `v₂` latches `v₁ ∨ v₂`. -/
 def hardware3BitCircuit : BoolTransitionSystem (Fin 3) where
-  init s := s 0 = false ∧ s 1 = false ∧ s 2 = false
-  trans s s' := s' 0 = !s 0 ∧ s' 1 = s 1 ∧ s' 2 = (s 1 || s 2)
+  initSet := {s | s 0 = false ∧ s 1 = false ∧ s 2 = false}
+  transSet := {p | p.2 0 = !p.1 0 ∧ p.2 1 = p.1 1 ∧ p.2 2 = (p.1 1 || p.1 2)}
 
 /-- Safety property `P(V) = ¬v₂` (error bit never asserted) on `hardware3BitCircuit`. -/
 def hardware3BitSafe (s : Fin 3 → Bool) : Prop :=
@@ -243,7 +243,9 @@ theorem hardware3BitSafe_not_inductive :
   let sCti : Fin 3 → Bool := fun i ↦ i.val == 1
   let sBad : Fin 3 → Bool := fun _ ↦ true
   have hp : hardware3BitSafe sCti := rfl
-  have ht : hardware3BitCircuit.trans sCti sBad := ⟨rfl, rfl, rfl⟩
+  have ht : hardware3BitCircuit.trans sCti sBad := by
+    rw [BoolTransitionSystem.trans_def]
+    exact ⟨rfl, rfl, rfl⟩
   have hbad := hinv.consecution sCti sBad hp ht
   exact Bool.noConfusion hbad
 
@@ -272,7 +274,7 @@ theorem hardware3BitCircuit_witness :
   let st₀ : AIC3State (Fin 3) AIC3Arm 1 :=
     { frames := frames₀
       agent := PALinUCBAgent.init 1 1 }
-  let ctx : ProofContext := ProofContext.ofRaw (3 / 4) 1 1 0 2 4 4
+  let ctx : ProofContext := ProofContext.ofRaw (3 / 4) 1 1 0 (1 / 2) 2 4 4
   let ctiCube : Cube (Fin 3) := [(0, false), (1, true), (2, false)]
   let genClause : Clause (Fin 3) := [(1, false)]
   let rs : ℝ := sizeReductionQuality paperBeta 3 1
@@ -287,7 +289,7 @@ theorem hardware3BitCircuit_witness :
       reward := totalReward paperWeightS paperWeightP rs rp rb }
   have hf0_iff : ∀ s, Frame.holds f0 s ↔ hardware3BitCircuit.init s := by
     intro s
-    rw [frame_holds_iff]
+    rw [frame_holds_iff, BoolTransitionSystem.init_def]
     simp [f0, Clause.eval_cons, Clause.eval_nil, Literal.eval_mk, hardware3BitCircuit]
   have hf1_iff : ∀ s, Frame.holds f1 s ↔ s 2 = false := by
     intro s
@@ -302,18 +304,27 @@ theorem hardware3BitCircuit_witness :
           subst hi0
           simp only [st₀, frames₀, ↓reduceIte] at hs
           simp only [st₀, frames₀, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte]
-          exact (hf1_iff s).mpr ((hf0_iff s).mp hs).2.2
+          have hinit := (hf0_iff s).mp hs
+          rw [BoolTransitionSystem.init_def] at hinit
+          simp only [hardware3BitCircuit, Set.mem_ofPred_eq] at hinit
+          exact (hf1_iff s).mpr hinit.2.2
         step_trans := fun i hi s s' hs ht ↦ by
           have hi0 : i = 0 := by omega
           subst hi0
           simp only [st₀, frames₀, ↓reduceIte] at hs
           simp only [st₀, frames₀, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte]
           have hinit := (hf0_iff s).mp hs
+          rw [BoolTransitionSystem.init_def] at hinit
+          rw [BoolTransitionSystem.trans_def] at ht
+          simp only [hardware3BitCircuit, Set.mem_ofPred_eq] at hinit ht
           exact (hf1_iff s').mpr (by rw [ht.2.2, hinit.2.1, hinit.2.2]; rfl)
         safe := fun i s hs ↦ by
           fin_cases i
           · simp only [st₀, frames₀, ↓reduceIte] at hs
-            exact ((hf0_iff s).mp hs).2.2
+            have hinit := (hf0_iff s).mp hs
+            rw [BoolTransitionSystem.init_def] at hinit
+            simp only [hardware3BitCircuit, Set.mem_ofPred_eq] at hinit
+            exact hinit.2.2
           · simp only [st₀, frames₀, one_ne_zero, ↓reduceIte] at hs
             exact (hf1_iff s).mp hs }
   have hsound₀ : IsAIC3Sound hardware3BitCircuit hardware3BitSafe 1 st₀ :=
@@ -327,8 +338,13 @@ theorem hardware3BitCircuit_witness :
           simp [step, ctiCube, Std.Sat.Literal.negate]
         rel_inductive :=
           { init_imp := fun s hs ↦ by
-              simp [step, genClause, Clause.eval_cons, Clause.eval_nil, Literal.eval_mk, hs.2.1]
+              rw [BoolTransitionSystem.init_def] at hs
+              simp only [hardware3BitCircuit, Set.mem_ofPred_eq] at hs
+              simp [step, genClause, Clause.eval_cons, Clause.eval_nil, Literal.eval_mk,
+                hs.2.1]
             consecution := fun s s' _ hcs ht ↦ by
+              rw [BoolTransitionSystem.trans_def] at ht
+              simp only [hardware3BitCircuit, Set.mem_ofPred_eq] at ht
               simp only [step, genClause, Clause.eval_cons, Clause.eval_nil, Literal.eval_mk,
                 Bool.or_false, beq_iff_eq] at hcs ⊢
               rw [ht.2.1, hcs] }
@@ -350,9 +366,14 @@ theorem hardware3BitCircuit_witness :
     simp [genClause, Clause.eval_cons, Clause.eval_nil, Literal.eval_mk]
   have hinv : IsInductiveInvariant hardware3BitCircuit hardware3BitSafe
       (Frame.holds ((aic3Step st₀ step).frames 1)) :=
-    { init_imp := fun s hs ↦ (hF1_iff s).mpr ⟨hs.2.1, hs.2.2⟩
+    { init_imp := fun s hs ↦ by
+        rw [BoolTransitionSystem.init_def] at hs
+        simp only [hardware3BitCircuit, Set.mem_ofPred_eq] at hs
+        exact (hF1_iff s).mpr ⟨hs.2.1, hs.2.2⟩
       consecution := fun s s' hs ht ↦ by
         have h12 := (hF1_iff s).mp hs
+        rw [BoolTransitionSystem.trans_def] at ht
+        simp only [hardware3BitCircuit, Set.mem_ofPred_eq] at ht
         refine (hF1_iff s').mpr ⟨by rw [ht.2.1, h12.1], ?_⟩
         rw [ht.2.2, h12.1, h12.2]
         rfl

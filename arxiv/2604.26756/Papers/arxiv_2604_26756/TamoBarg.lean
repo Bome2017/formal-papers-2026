@@ -15,7 +15,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Locality and Cardinality Bounds for 6-Modulus Integer Tamo--Barg Codes
 
-Formalizes Theorem 5.1 (`\label{thm:TB_param}`, `main.tex` §5, lines 862–869) of Cavicchioni,
+Formalizes Theorem 5.1 (§5, `main.tex:862–869`) of Cavicchioni,
 Guerrini, and Lavauzelle (*Locality for codes over integers*, `arXiv:2604.26756v1`) in
 `namespace Papers.arxiv_2604_26756` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`): helper sets and locality (`tamoBargHelperSet`, `isHelperSet_tamoBargHelperSet`,

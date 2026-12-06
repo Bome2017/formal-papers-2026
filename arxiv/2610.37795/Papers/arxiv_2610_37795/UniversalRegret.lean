@@ -60,18 +60,18 @@ construction of Section IV-C of `arXiv:2610.37795v1` under standard Lean axioms:
 
 ## Source correspondence
 
-* `paper.tex`, Section IV:
-  - Equations `\label{eq:path-loss}`--`\label{eq:best-schedule}`: `cumulativeLoss`,
+* `paper.tex`, Section IV (lines 209–291):
+  - Eqs. (17)–(19) (`paper.tex:215-236`): `cumulativeLoss`,
     `pathLikelihood`, `bestScheduleLoss`, `hindsightOracleLikelihood`,
     `hindsightOracleLikelihood_eq_exp_neg_mul_bestScheduleLoss`.
-  - Equations `\label{eq:universal-mixture}`--`\label{eq:mixture-domination}`:
+  - Eqs. (20)–(21) (`paper.tex:241-256`):
     `universalMixture`, `mixLoss`, `mixLoss_le_cumulativeLoss_add`.
-  - Equation `\label{eq:dirichlet-integral}`: `dirichletIntegral`,
+  - Eq. (22) (`paper.tex:262-271`): `dirichletIntegral`,
     `dirichletIntegral_eq_dirichletMultinomialWeight`.
-  - Equations `\label{eq:kt-reset}`--`\label{eq:kt-maintain}`: `ktResetProb`, `ktGrowProb`,
+  - Eqs. (23)–(25) (`paper.tex:273-283`): `ktResetProb`, `ktGrowProb`,
     `ktMaintainProb`, `dirichletMultinomialWeight_succ_reset`,
     `dirichletMultinomialWeight_succ_grow`, `dirichletMultinomialWeight_succ_maintain`.
-  - Equation `\label{eq:dirichlet-path-probability}`: `dirichletSchedulePrior`,
+  - Eq. (26) (`paper.tex:285-290`): `dirichletSchedulePrior`,
     `dirichletSchedulePrior_eq_mul_dirichletMultinomialWeight`,
     `dirichletSchedulePrior_eq_mul_dirichletIntegral`, `sum_dirichletSchedulePrior_le_one`.
 
@@ -675,5 +675,10 @@ theorem mixLoss_dirichletSchedulePrior_nonneg {s_max M : ℕ} (hM : 0 < M)
   rw [mixLoss_apply]
   have hinv_nonneg : 0 ≤ β⁻¹ := (inv_pos.mpr hβ).le
   nlinarith
+
+attribute [nolint defsWithUnderscore]
+  cumulativeLoss pathLikelihood bestScheduleLoss hindsightOracleLikelihood universalMixture mixLoss
+  ktResetProb ktGrowProb ktMaintainProb dirichletMultinomialWeight dirichletIntegral
+  dirichletSchedulePrior minInitialPrior
 
 end Papers.arxiv_2610_37795

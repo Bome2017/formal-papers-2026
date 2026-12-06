@@ -33,7 +33,7 @@ Curvature characterization of $\alpha$-catenaries in the dual plane $\mathbb{D}^
 Euler–Lagrange ODE equivalence for dual graph curves, constrained Lagrangian identities, and
 boundary-case counterexamples (`arXiv:2603.02107v1`), proved under standard Lean axioms:
 
-1. **Geometric curvature characterization (Theorem 3.2, Eq. `\eqref{chara}`)**: for $\alpha \neq 0$
+1. **Geometric curvature characterization (Theorem 3.2, Eq. (21))**: for $\alpha \neq 0$
    and any admissible curve $\gamma : [a, b] \to \mathbb{D}^2$ with $\mathrm{Re}(\gamma([a, b]))
    \subset \mathbb{R}^2_+(\mathrm{Re}(\mathbf{u}))$ whose real unit normal is not everywhere
    orthogonal to $\mathrm{Re}(\mathbf{u})$, $\gamma$ is a dual $\alpha$-catenary in direction
@@ -43,10 +43,12 @@ boundary-case counterexamples (`arXiv:2603.02107v1`), proved under standard Lean
    together with the unconditional graph specialization
    `isDualAlphaCatenaryOn_dualGraphCurve_iff_curvature_eq` (where transversality holds
    automatically since $\langle N_\psi, (0, 1) \rangle = (1 + y'^2)^{-1/2} > 0$).
-2. **Constrained Lagrangian & coordinate Euler–Lagrange ODE (Proposition 2.2, Eqs. `\eqref{eq1}`,
-   `\eqref{eleqs}`, `\eqref{el-re-eqs}`)**: definition of `dualConstrainedLagrangian`, its partial
-   derivatives and Lagrange-multiplier reduction identities for $\lambda = 1 / c$, and the exact
-   equivalence (`isDualAlphaCatenaryOn_dualGraphCurve_iff_ode` and
+2. **Constrained Lagrangian & coordinate Euler–Lagrange ODE (Proposition 2.2, Eqs. (11),
+   (12), (13))**: definition of `dualConstrainedLagrangian`, its partial
+   derivatives and Lagrange-multiplier reduction identities for $\lambda = 1 / c$, the
+   unconditional sufficiency `isDualAlphaCatenaryOn_dualGraphCurve_of_ode` for all
+   $\alpha \in \mathbb{R}$, and the exact equivalence
+   (`isDualAlphaCatenaryOn_dualGraphCurve_iff_ode` and
    `isDualAlphaCatenaryOn_dualGraphCurve_iff_coord_ode`) characterizing dual graph
    $\alpha$-catenaries ($\alpha \neq 0$) via the Euclidean catenary ODE together with
    $$z'' + \alpha \frac{y'}{y}(z' + v) + \alpha \frac{z + v x}{y^2} = 0.$$
@@ -67,6 +69,7 @@ boundary-case counterexamples (`arXiv:2603.02107v1`), proved under standard Lean
 - `isDualAlphaCatenaryOn_iff_curvature_eq`
 - `isDualAlphaCatenaryOn_dualGraphCurve_iff_curvature_eq`
 - `dualConstrainedLagrangian`, `dualConstrainedLagrangian_el_y_reduction`
+- `isDualAlphaCatenaryOn_dualGraphCurve_of_ode`
 - `isDualAlphaCatenaryOn_dualGraphCurve_iff_ode`
 - `isDualAlphaCatenaryOn_dualGraphCurve_iff_coord_ode`
 - `zeroCatenaryGraphCounterexample`, `isDualAlphaCatenaryOn_zeroCatenaryGraphCounterexample`,
@@ -76,22 +79,24 @@ boundary-case counterexamples (`arXiv:2603.02107v1`), proved under standard Lean
 
 ## Source correspondence
 
-- `dualstationary.tex`: Section 2 (lines 219–257, Proposition 2.2,
-  Eqs. `\eqref{eq1}`, `\eqref{eleqs}`, `\eqref{el-re-eqs}`) and Section 3 (lines 455–499,
-  Theorem 3.2, Eq. `\eqref{chara}`).
+- `dualstationary.tex`: Section 2 (`dualstationary.tex:219-257`, Proposition 2.2,
+  Eqs. (11), (12), (13)) and Section 3 (`dualstationary.tex:455-499`,
+  Theorem 3.2, Eq. (21)).
 
 ## Formalization Notes
 
-- Proposition 2.2 (Eq. `\eqref{eq1}`), Proposition 2.3 ($\alpha = 0$), and Theorem 3.2
-  (Eq. `\eqref{chara}`) in `arXiv:2603.02107v1` omit the hypothesis $\alpha \neq 0$ already stated
+- Proposition 2.2 (`dualstationary.tex:220-225`, Eq. (11)), Proposition 2.3
+  (`dualstationary.tex:263-274`, $\alpha = 0$), and Theorem 3.2 (`dualstationary.tex:457-464`,
+  Eq. (21)) in `arXiv:2603.02107v1` omit the hypothesis $\alpha \neq 0$ already stated
   in Proposition 2.1 (`zeroCatenaryGraphCounterexample`).
-- Theorem 3.2 in `arXiv:2603.02107v1` assumes in its proof that $\gamma$ can be represented in the
-  graph form $(x, y(x)) + \varepsilon(w(x), z(x))$ relative to $\mathbf{u} = (0, 1) +
-  \varepsilon(v, 0)$, which excludes admissible curves parallel to $\mathrm{Re}(\mathbf{u})$ where
-  $\langle N_\psi, \mathrm{Re}(\mathbf{u}) \rangle \equiv 0$ (`verticalCatenaryCounterexample`).
+- Theorem 3.2 in `arXiv:2603.02107v1` (`dualstationary.tex:457-464`) assumes in its proof that
+  $\gamma$ can be represented in the graph form $(x, y(x)) + \varepsilon(w(x), z(x))$ relative to
+  $\mathbf{u} = (0, 1) + \varepsilon(v, 0)$, which excludes admissible curves parallel to
+  $\mathrm{Re}(\mathbf{u})$ where $\langle N_\psi, \mathrm{Re}(\mathbf{u}) \rangle \equiv 0$
+  (`verticalCatenaryCounterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_02107
 
@@ -203,7 +208,7 @@ theorem isDualAlphaCatenaryOn_iff_curvature_eq {u : DualPlane} {α a b : ℝ} (h
   obtain ⟨t₀, ht₀, hNt₀⟩ := htrans
   have hκ_ne : realSignedCurvature a b ψ t₀ ≠ 0 := by
     rw [hκ_real t₀ ht₀]
-    exact mul_ne_zero hα (div_ne_zero hNt₀ (hpos t₀ ht₀).ne')
+    exact mul_ne_zero hα (div_ne_zero hNt₀ ((mem_openHalfPlane_iff _ _).mp (hpos t₀ ht₀)).ne')
   have hnonconst := exists_nonconst_normal_of_curvature_ne_zero hab hreg ht₀ hκ_ne
   let R : ℝ → DualNumber ℝ := fun t ↦
     TrivSqZeroExt.inl α * (dualInner (dualUnitNormal a b γ t) u * (dualInner (γ t) u)⁻¹) -
@@ -212,7 +217,7 @@ theorem isDualAlphaCatenaryOn_iff_curvature_eq {u : DualPlane} {α a b : ℝ} (h
     intro t ht; rw [hγ.dualUnitNormal_eq hab ht]; simp [ψ]
   have hR_fst : ∀ t ∈ Icc a b, (R t).fst = 0 := fun t ht ↦ by
     have hc : (dualInner (γ t) u).fst ≠ 0 := by
-      rw [fst_dualInner]; exact (hpos t ht).ne'
+      rw [fst_dualInner]; exact ((mem_openHalfPlane_iff _ _).mp (hpos t ht)).ne'
     have hq := dual_mul_inv_eq (a := (dualInner (dualUnitNormal a b γ t) u).fst)
       (b := (dualInner (dualUnitNormal a b γ t) u).snd)
       (c := (dualInner (γ t) u).fst) (d := (dualInner (γ t) u).snd) hc
@@ -250,9 +255,10 @@ theorem isDualAlphaCatenaryOn_iff_curvature_eq {u : DualPlane} {α a b : ℝ} (h
         (hc_sm.pow 2) fun t ht ↦ pow_ne_zero 2 ?_)).sub
           (hμ'_sm.div hspd_sm fun t ht ↦ (hreg.norm_derivWithin_pos ht).ne')
       change (dualInner (γ t) u).fst ≠ 0
-      rw [fst_dualInner]; exact (hpos t ht).ne'
+      rw [fst_dualInner]; exact ((mem_openHalfPlane_iff _ _).mp (hpos t ht)).ne'
     refine hquot_sm.congr fun t ht ↦ ?_
-    have hc : (dualInner (γ t) u).fst ≠ 0 := by rw [fst_dualInner]; exact (hpos t ht).ne'
+    have hc : (dualInner (γ t) u).fst ≠ 0 := by
+      rw [fst_dualInner]; exact ((mem_openHalfPlane_iff _ _).mp (hpos t ht)).ne'
     have hq := dual_mul_inv_eq (a := (dualInner (dualUnitNormal a b γ t) u).fst)
       (b := (dualInner (dualUnitNormal a b γ t) u).snd)
       (c := (dualInner (γ t) u).fst) (d := (dualInner (γ t) u).snd) hc
@@ -260,7 +266,8 @@ theorem isDualAlphaCatenaryOn_iff_curvature_eq {u : DualPlane} {α a b : ℝ} (h
     simp [R, hq, hγ.dualCurvature_eq hab ht, ψ]
   have hpot_sm : ContDiffOn ℝ ∞ (fun t ↦ ⟪realPart u, ψ t⟫_ℝ ^ α) (Icc a b) := fun t ht ↦ by
     change ContDiffWithinAt ℝ ∞ ((fun x : ℝ ↦ x ^ α) ∘ fun s ↦ ⟪realPart u, ψ s⟫_ℝ) (Icc a b) t
-    have hpu : 0 < ⟪realPart u, ψ t⟫_ℝ := by rw [real_inner_comm]; exact hpos t ht
+    have hpu : 0 < ⟪realPart u, ψ t⟫_ℝ := by
+      rw [real_inner_comm]; exact (mem_openHalfPlane_iff _ _).mp (hpos t ht)
     exact (Real.contDiffAt_rpow_const_of_ne hpu.ne').comp_contDiffWithinAt t
       ((contDiffOn_const.inner ℝ hreg.contDiffOn) t ht)
   let f : ℝ → ℝ := fun t ↦ ‖derivWithin ψ (Icc a b) t‖ * ⟪realPart u, ψ t⟫_ℝ ^ α * (R t).snd
@@ -282,8 +289,10 @@ theorem isDualAlphaCatenaryOn_iff_curvature_eq {u : DualPlane} {α a b : ℝ} (h
   have hδ : 0 < δ := div_pos (hreg.norm_derivWithin_pos htm₀) (by positivity)
   let Ψ : ℝ → ℝ → EuclideanSpace ℝ (Fin 2) := fun ρ t ↦ ψ t + ρ • η t
   have hΨ : IsSmoothRealVariationOn a b ψ Ψ := by
+    rw [isSmoothRealVariationOn_iff]
     refine ⟨fun t _ ↦ by simp [Ψ], δ, hδ, ?_, fun ρ hρ ↦ ⟨by simp [Ψ, η, q], by simp [Ψ, η, q],
-      hreg.contDiffOn.add (hη_sm.const_smul ρ), fun t ht ↦ ?_⟩⟩
+      isRealRegularCurveOn_iff.mpr
+        ⟨hreg.contDiffOn.add (hη_sm.const_smul ρ), fun t ht ↦ ?_⟩⟩⟩
     · have hsnd : MapsTo Prod.snd (Ioo (-δ) δ ×ˢ Icc a b) (Icc a b) := fun _ hp ↦ hp.2
       exact (hreg.contDiffOn.comp contDiffOn_snd hsnd).add
         (contDiffOn_fst.smul (hη_sm.comp contDiffOn_snd hsnd))
@@ -303,19 +312,18 @@ theorem isDualAlphaCatenaryOn_iff_curvature_eq {u : DualPlane} {α a b : ℝ} (h
       have hmin' : m ≤ ‖derivWithin ψ (Icc a b) t‖ := hmin ht
       linarith
   obtain ⟨Γ, hΓ, hΓ_real⟩ := exists_admissible_lift_of_nonconstant_normal hab hγ hnonconst hΨ
-  obtain ⟨δ₁, hδ₁, hΓ_sm, _⟩ := hΓ.2
+  obtain ⟨_, δ₁, hδ₁, hΓ_sm, _⟩ := (isSmoothAdmissibleVariationOn_iff _ _ _ _).mp hΓ
   have h0_δ₁ : (0 : ℝ) ∈ Ioo (-δ₁) δ₁ := ⟨neg_lt_zero.mpr hδ₁, hδ₁⟩
   have hreal_deriv : ∀ t ∈ Icc a b, realPart (deriv (fun ρ ↦ Γ ρ t) 0) = η t := fun t ht ↦ by
     have hdΓ := hasDerivAt_param_rho_local hΓ_sm h0_δ₁ ht
     have hd_lhs := ((realPartCLM 2).hasFDerivAt.comp_hasDerivAt 0
       (hdΓ.congr_deriv hdΓ.deriv.symm))
-    change HasDerivAt (fun ρ ↦ realPart (Γ ρ t)) (realPart (deriv (fun ρ ↦ Γ ρ t) 0)) 0 at hd_lhs
-    simp only [hΓ_real] at hd_lhs
+    simp only [Function.comp_def, realPartCLM_apply, hΓ_real] at hd_lhs
     have hd_rhs : HasDerivAt (fun ρ ↦ Ψ ρ t) (η t) 0 := by
       simpa [Ψ] using (((hasDerivAt_id (0 : ℝ)).smul_const (η t)).const_add (ψ t))
     exact hd_lhs.unique hd_rhs
   have hint_zero := (hasDerivAt_dualAlphaEnergy_variation (α := α) hab hu hγ hpos hΓ).unique
-    (hcat.2.2 Γ hΓ)
+    (((isDualAlphaCatenaryOn_iff _ _ _ _ _).mp hcat).2.2 Γ hΓ)
   have hint_sq : (∫ t in a..b, q t * f t ^ 2) = 0 := by
     have hcon : ∀ t ∈ Icc a b,
         TrivSqZeroExt.inl ‖derivWithin ψ (Icc a b) t‖ * dualRpow (dualInner u (γ t)) α * R t *
@@ -354,7 +362,8 @@ theorem isDualAlphaCatenaryOn_iff_curvature_eq {u : DualPlane} {α a b : ℝ} (h
         (Filter.eventually_of_mem self_mem_nhdsWithin fun s hs ↦ (hf_Ioo s hs).symm))
   have hp_pos : 0 < ‖derivWithin ψ (Icc a b) t‖ * ⟪realPart u, ψ t⟫_ℝ ^ α :=
     mul_pos (hreg.norm_derivWithin_pos ht)
-      (Real.rpow_pos_of_pos (by rw [real_inner_comm]; exact hpos t ht) α)
+      (Real.rpow_pos_of_pos
+        (by rw [real_inner_comm]; exact (mem_openHalfPlane_iff _ _).mp (hpos t ht)) α)
   have hR_snd_t : (R t).snd = 0 := (mul_eq_zero.mp hf_t).resolve_left hp_pos.ne'
   have hR_eq : R t = 0 := TrivSqZeroExt.ext (hR_fst t ht) hR_snd_t
   exact (sub_eq_zero.mp hR_eq).symm
@@ -409,7 +418,7 @@ noncomputable def dualConstrainedLagrangian (α v x y y' w' z z' lam : ℝ) : �
 
 theorem dualConstrainedLagrangian_def (α v x y y' w' z z' lam : ℝ) :
     dualConstrainedLagrangian α v x y y' w' z z' lam =
-      α * (z + v * x) * y ^ (α - 1) * √(1 + y' ^ 2) + lam * (w' + y' * z') := rfl
+      α * (z + v * x) * y ^ (α - 1) * √(1 + y' ^ 2) + lam * (w' + y' * z') := by rfl
 
 /-- Partial derivative $\partial L / \partial y = \alpha(\alpha - 1)(z + v x) y^{\alpha - 2}
 \sqrt{1 + y'^2}$ for $y > 0$. -/
@@ -638,7 +647,7 @@ theorem isDualAlphaCatenaryOn_dualGraphCurve_iff_ode {α a b : ℝ} (hab : a < b
   constructor
   · intro hcat
     have hpos : ∀ x ∈ Icc a b, 0 < y x := fun x hx ↦ by
-      have hm := hcat.2.1 x hx
+      have hm := ((isDualAlphaCatenaryOn_iff _ _ _ _ _).mp hcat).2.1 x hx
       rwa [realPart_dualGraphCurve, realPart_canonicalUnitDualVec,
         mem_openHalfPlane_vec2_zero_one] at hm
     have hcurv := (isDualAlphaCatenaryOn_dualGraphCurve_iff_curvature_eq hab hα v hγ hpos).mp hcat
@@ -670,7 +679,8 @@ theorem isDualAlphaCatenaryOn_dualGraphCurve_iff_coord_ode {α a b : ℝ} (hab :
             α * ((z x + v * x) / y x ^ 2) = 0) := by
   constructor
   · intro hcat
-    have hγ : IsAdmissibleCurveOn a b (dualGraphCurve y w z) := hcat.1
+    have hγ : IsAdmissibleCurveOn a b (dualGraphCurve y w z) :=
+      ((isDualAlphaCatenaryOn_iff _ _ _ _ _).mp hcat).1
     obtain ⟨hy, _, _, _⟩ := (isAdmissibleCurveOn_dualGraphCurve_iff hab).mp hγ
     obtain ⟨hψ, hz_ode⟩ := (isDualAlphaCatenaryOn_dualGraphCurve_iff_ode hab hα v hγ).mp hcat
     obtain ⟨hpos, hy_ode⟩ := (isRealAlphaCatenaryOn_vec2_graph_iff hab hy).mp hψ
@@ -679,6 +689,28 @@ theorem isDualAlphaCatenaryOn_dualGraphCurve_iff_coord_ode {α a b : ℝ} (hab :
     obtain ⟨hy, _, _, _⟩ := (isAdmissibleCurveOn_dualGraphCurve_iff hab).mp hγ
     have hψ := (isRealAlphaCatenaryOn_vec2_graph_iff hab hy).mpr ⟨hpos, hy_ode⟩
     exact (isDualAlphaCatenaryOn_dualGraphCurve_iff_ode hab hα v hγ).mpr ⟨hψ, hz_ode⟩
+
+/-- **Unconditional sufficiency of the coordinate Euler–Lagrange ODE for dual graph
+$\alpha$-catenaries**: for every $\alpha \in \mathbb{R}$ (including $\alpha = 0$), if an
+admissible dual graph curve $\gamma(x) = (x, y(x)) + \varepsilon(w(x), z(x))$ on $[a, b]$
+($a < b$) has real part $\psi(x) = (x, y(x))$ a real $\alpha$-catenary in direction $(0, 1)$ and
+satisfies Eq. (11), then $\gamma$ is a dual $\alpha$-catenary in direction
+$\mathbf{u} = (0, 1) + \varepsilon(v, 0)$. -/
+theorem isDualAlphaCatenaryOn_dualGraphCurve_of_ode {α a b : ℝ} (hab : a < b) (v : ℝ)
+    {y w z : ℝ → ℝ} (hγ : IsAdmissibleCurveOn a b (dualGraphCurve y w z))
+    (hψ : IsRealAlphaCatenaryOn (vec2 0 1) α a b (fun x ↦ vec2 x (y x)))
+    (hz_ode : ∀ x ∈ Set.Icc a b,
+      derivWithin (derivWithin z (Set.Icc a b)) (Set.Icc a b) x +
+        α * (derivWithin y (Set.Icc a b) x / y x) *
+          (derivWithin z (Set.Icc a b) x + v) +
+        α * ((z x + v * x) / y x ^ 2) = 0) :
+    IsDualAlphaCatenaryOn (canonicalUnitDualVec v) α a b (dualGraphCurve y w z) := by
+  by_cases hα : α = 0
+  · subst hα
+    refine isDualAlphaCatenaryOn_of_isRealAlphaCatenaryOn hab hγ (by simpa using hψ) fun _ _ ↦ ?_
+    simp only [dualAlphaEnergyPart_zero_alpha]
+    exact hasDerivAt_const 0 (0 : ℝ)
+  · exact (isDualAlphaCatenaryOn_dualGraphCurve_iff_ode hab hα v hγ).mpr ⟨hψ, hz_ode⟩
 
 end CoordinateEulerLagrange
 
@@ -694,7 +726,7 @@ def zeroCatenaryGraphCounterexample (x : ℝ) : DualPlane :=
 
 theorem zeroCatenaryGraphCounterexample_def (x : ℝ) :
     zeroCatenaryGraphCounterexample x =
-      dualGraphCurve (fun t ↦ t + 1) (fun t ↦ -(t ^ 2 + t)) (fun t ↦ t ^ 2 + t) x := rfl
+      dualGraphCurve (fun t ↦ t + 1) (fun t ↦ -(t ^ 2 + t)) (fun t ↦ t ^ 2 + t) x := by rfl
 
 private theorem derivWithin_quad_Icc_zero_one {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
     derivWithin (fun t : ℝ ↦ t ^ 2 + t) (Icc 0 1) x = 2 * x + 1 := by
@@ -789,7 +821,7 @@ noncomputable def verticalCatenaryCounterexample (s : ℝ) : DualPlane :=
 
 theorem verticalCatenaryCounterexample_def (s : ℝ) :
     verticalCatenaryCounterexample s =
-      mkDualVec (vec2 0 s) (vec2 (Real.log (s + 1)) 0) := rfl
+      mkDualVec (vec2 0 s) (vec2 (Real.log (s + 1)) 0) := by rfl
 
 private theorem one_lt_two_real : (1 : ℝ) < 2 := one_lt_two
 
@@ -831,7 +863,7 @@ theorem isAdmissibleCurveOn_verticalCatenaryCounterexample :
       ⟨(contDiffOn_id.add contDiffOn_const).log fun t ht ↦ by
         simp only [id_eq]; linarith [ht.1], contDiffOn_const⟩⟩
   refine ⟨hsm, fun s hs ↦ ?_, fun s hs ↦ ?_⟩
-  · rw [derivWithin_realPart_vertical hs]; simp
+  · rw [derivWithin_realPart_vertical hs]; simp [vec2_eq_zero_iff]
   · rw [derivWithin_realPart_vertical hs, derivWithin_dualPart_vertical hs, inner_vec2]; ring
 
 private theorem frenet_verticalCatenaryCounterexample {s : ℝ} (hs : s ∈ Icc (1 : ℝ) 2) :
@@ -948,7 +980,7 @@ theorem isDualCatenaryOn_verticalCatenaryCounterexample :
   rw [isDualCatenaryOn_iff, isDualAlphaCatenaryOn_iff]
   refine ⟨hγ, hpos, fun Γ hΓ ↦ ?_⟩
   have hfv := hasDerivAt_dualAlphaEnergy_variation (α := 1) one_lt_two_real hu hγ hpos hΓ
-  obtain ⟨δ, hδ, hΓ_sm, hΓ_prop⟩ := hΓ.2
+  obtain ⟨hΓ0, δ, hδ, hΓ_sm, hΓ_prop⟩ := (isSmoothAdmissibleVariationOn_iff _ _ _ _).mp hΓ
   have h0_δ : (0 : ℝ) ∈ Ioo (-δ) δ := ⟨neg_lt_zero.mpr hδ, hδ⟩
   let η : ℝ → DualPlane := fun s ↦ deriv (fun ρ ↦ Γ ρ s) 0
   have hη_sm : ContDiffOn ℝ ∞ η (Icc 1 2) :=
@@ -965,37 +997,43 @@ theorem isDualCatenaryOn_verticalCatenaryCounterexample :
     PiLp.proj (p := 2) (𝕜 := ℝ) (β := fun _ : Fin 2 ↦ ℝ) 1
   let dotX : ℝ → ℝ := fun s ↦ p0 (realPart (η s))
   let dotZ : ℝ → ℝ := fun s ↦ p1 (dualPart (η s))
-  have hdotX_sm : ContDiffOn ℝ ∞ dotX (Icc 1 2) :=
-    p0.contDiff.comp_contDiffOn ((realPartCLM 2).contDiff.comp_contDiffOn hη_sm)
-  have hdotZ_sm : ContDiffOn ℝ ∞ dotZ (Icc 1 2) :=
-    p1.contDiff.comp_contDiffOn ((dualPartCLM 2).contDiff.comp_contDiffOn hη_sm)
+  have hη_real_sm : ContDiffOn ℝ ∞ (fun s ↦ realPart (η s)) (Icc 1 2) := by
+    have h := (realPartCLM 2).contDiff.comp_contDiffOn hη_sm
+    simpa only [Function.comp_def, realPartCLM_apply] using h
+  have hη_dual_sm : ContDiffOn ℝ ∞ (fun s ↦ dualPart (η s)) (Icc 1 2) := by
+    have h := (dualPartCLM 2).contDiff.comp_contDiffOn hη_sm
+    simpa only [Function.comp_def, dualPartCLM_apply] using h
+  have hdotX_sm : ContDiffOn ℝ ∞ dotX (Icc 1 2) := p0.contDiff.comp_contDiffOn hη_real_sm
+  have hdotZ_sm : ContDiffOn ℝ ∞ dotZ (Icc 1 2) := p1.contDiff.comp_contDiffOn hη_dual_sm
   have hort_var : ∀ s ∈ Icc (1 : ℝ) 2,
       derivWithin dotX (Icc 1 2) s * (s + 1)⁻¹ + derivWithin dotZ (Icc 1 2) s = 0 := by
     intro s hs
     let Ψ : ℝ → ℝ → EuclideanSpace ℝ (Fin 2) := fun ρ t ↦ realPart (Γ ρ t)
     let Φ : ℝ → ℝ → EuclideanSpace ℝ (Fin 2) := fun ρ t ↦ dualPart (Γ ρ t)
     have hΨ_sm : ContDiffOn ℝ ∞ (Function.uncurry Ψ) (Ioo (-δ) δ ×ˢ Icc 1 2) :=
-      (realPartCLM 2).contDiff.comp_contDiffOn hΓ_sm
+      ((realPartCLM 2).contDiff.comp_contDiffOn hΓ_sm).congr
+        (fun ⟨_, _⟩ _ ↦ by simp [Ψ, realPartCLM_apply])
     have hΦ_sm : ContDiffOn ℝ ∞ (Function.uncurry Φ) (Ioo (-δ) δ ×ˢ Icc 1 2) :=
-      (dualPartCLM 2).contDiff.comp_contDiffOn hΓ_sm
+      ((dualPartCLM 2).contDiff.comp_contDiffOn hΓ_sm).congr
+        (fun ⟨_, _⟩ _ ↦ by simp [Φ, dualPartCLM_apply])
     have hΨ_eta : ∀ t ∈ Icc (1 : ℝ) 2, deriv (fun ρ ↦ Ψ ρ t) 0 = realPart (η t) := fun t ht ↦ by
       have hd := hasDerivAt_param_rho_local hΓ_sm h0_δ ht
-      exact (((realPartCLM 2).hasFDerivAt.comp_hasDerivAt 0
-        (hd.congr_deriv hd.deriv.symm)).deriv)
+      simpa only [Function.comp_def, realPartCLM_apply] using
+        ((realPartCLM 2).hasFDerivAt.comp_hasDerivAt 0 (hd.congr_deriv hd.deriv.symm)).deriv
     have hΦ_eta : ∀ t ∈ Icc (1 : ℝ) 2, deriv (fun ρ ↦ Φ ρ t) 0 = dualPart (η t) := fun t ht ↦ by
       have hd := hasDerivAt_param_rho_local hΓ_sm h0_δ ht
-      exact (((dualPartCLM 2).hasFDerivAt.comp_hasDerivAt 0
-        (hd.congr_deriv hd.deriv.symm)).deriv)
+      simpa only [Function.comp_def, dualPartCLM_apply] using
+        ((dualPartCLM 2).hasFDerivAt.comp_hasDerivAt 0 (hd.congr_deriv hd.deriv.symm)).deriv
     have hdΨ := (hasDerivAt_param_derivWithin_zero_local one_lt_two_real hδ hΨ_sm hs).congr_deriv
       (derivWithin_congr hΨ_eta (hΨ_eta s hs))
     have hdΦ := (hasDerivAt_param_derivWithin_zero_local one_lt_two_real hδ hΦ_sm hs).congr_deriv
       (derivWithin_congr hΦ_eta (hΦ_eta s hs))
     have hΨ0 : derivWithin (Ψ 0) (Icc 1 2) s = vec2 0 1 :=
-      (derivWithin_congr (fun t ht ↦ congrArg realPart (hΓ.1 t ht))
-        (congrArg realPart (hΓ.1 s hs))).trans (derivWithin_realPart_vertical hs)
+      (derivWithin_congr (fun t ht ↦ congrArg realPart (hΓ0 t ht))
+        (congrArg realPart (hΓ0 s hs))).trans (derivWithin_realPart_vertical hs)
     have hΦ0 : derivWithin (Φ 0) (Icc 1 2) s = vec2 (s + 1)⁻¹ 0 :=
-      (derivWithin_congr (fun t ht ↦ congrArg dualPart (hΓ.1 t ht))
-        (congrArg dualPart (hΓ.1 s hs))).trans (derivWithin_dualPart_vertical hs)
+      (derivWithin_congr (fun t ht ↦ congrArg dualPart (hΓ0 t ht))
+        (congrArg dualPart (hΓ0 s hs))).trans (derivWithin_dualPart_vertical hs)
     have hin := hdΨ.inner ℝ hdΦ
     rw [hΨ0, hΦ0] at hin
     have hzero_ev : HasDerivAt (fun ρ ↦ ⟪derivWithin (Ψ ρ) (Icc 1 2) s,
@@ -1007,14 +1045,12 @@ theorem isDualCatenaryOn_verticalCatenaryCounterexample :
     have hdX : p0 (derivWithin (fun t ↦ realPart (η t)) (Icc 1 2) s) =
         derivWithin dotX (Icc 1 2) s :=
       ((p0.hasFDerivAt.comp_hasDerivWithinAt s
-        ((((realPartCLM 2).contDiff.comp_contDiffOn hη_sm) s hs).differentiableWithinAt
-          infty_ne_zero).hasDerivWithinAt).derivWithin
+        ((hη_real_sm s hs).differentiableWithinAt infty_ne_zero).hasDerivWithinAt).derivWithin
         (uniqueDiffOn_Icc one_lt_two_real s hs)).symm
     have hdZ : p1 (derivWithin (fun t ↦ dualPart (η t)) (Icc 1 2) s) =
         derivWithin dotZ (Icc 1 2) s :=
       ((p1.hasFDerivAt.comp_hasDerivWithinAt s
-        ((((dualPartCLM 2).contDiff.comp_contDiffOn hη_sm) s hs).differentiableWithinAt
-          infty_ne_zero).hasDerivWithinAt).derivWithin
+        ((hη_dual_sm s hs).differentiableWithinAt infty_ne_zero).hasDerivWithinAt).derivWithin
         (uniqueDiffOn_Icc one_lt_two_real s hs)).symm
     rw [← vec2_eta (derivWithin (fun t ↦ realPart (η t)) (Icc 1 2) s),
       ← vec2_eta (derivWithin (fun t ↦ dualPart (η t)) (Icc 1 2) s),

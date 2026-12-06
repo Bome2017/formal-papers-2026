@@ -27,9 +27,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Steady Bagnold Flow, MPM Discretization Conservation, and Von Neumann Stability
 
-Formalizes Section 4.2 (`\label{subsec:bagnold}`, lines 773–801), Section 4.3 static repose
-equilibrium (line 856), Appendix A.1 (`\label{subsec:mp_discretization}`, lines 986–1070), and
-Appendix A.2 (`\label{app:critical_time_step}`, lines 1071–1089) of Chandra, Dunatunga, and Kamrin
+Formalizes Section 4.2 (lines 773–801), Section 4.3 static repose
+equilibrium (line 856), Appendix A.1 (lines 986–1070), and
+Appendix A.2 (lines 1071–1089) of Chandra, Dunatunga, and Kamrin
 (2026), `arXiv:2604.21448v3`:
 
 1. Steady inclined-plane Bagnold velocity profile (`eq:bagnold`) and depth-averaged velocity
@@ -71,19 +71,19 @@ All declarations are proved under standard Lean axioms.
 ## Source correspondence
 
 * `article.tex` (`arXiv:2604.21448v3`):
-  - Section 4.2 (`\label{subsec:bagnold}`, `eq:bagnold`, `eq:bagnold_avg`, lines 773–801) and
+  - Section 4.2 (`eq:bagnold`, `eq:bagnold_avg`, lines 773–801) and
     Section 4.3 (line 856): `inclinedGravity`, `bagnoldStress`, `bagnoldStress_momentum_balance`,
     `bagnoldStress_static_repose_iff`, `bagnoldVelocity`, `bagnoldDepthAvgVelocity`,
     `bagnoldFlow_satisfies_constitutive_and_viscosity_indep`, `bagnoldVelocity_unique`,
     `integral_bagnoldVelocity_eq_depthAvg`.
-  - Appendix A.1 (`\label{subsec:mp_discretization}`, `eq:momentum_balance_weak_residual`,
+  - Appendix A.1 (`eq:momentum_balance_weak_residual`,
     `eq:mpm-mass-matrix`, `eq:velocity_gradient`, `eq:initial_velocity`,
     `eq:initial_nodal_velocity`, `eq:mpm-position-update`, lines 986–1070):
     `mpmConsistentMassMatrix`, `mpmNodalMass`, `mpmNodalVelocity`, `mpmParticleVelocityGradient`,
     `mpmVolumeUpdate`, `mpmDensityUpdate`, `mpmDensityUpdate_satisfies_massODE`,
     `mpmFlipVelocityUpdate`, `mpmFlipPositionUpdate`,
     `frobenius_inner_symm_eq_infinitesimalStrain`.
-  - Appendix A.2 (`\label{app:critical_time_step}`, lines 1071–1089): `meshNondimViscosity`,
+  - Appendix A.2 (lines 1071–1089): `meshNondimViscosity`,
     `criticalTimeStep`, `criticalTimeStep_zero`, `strictAntiOn_criticalTimeStep`,
     `tendsto_criticalTimeStep_viscous_limit`, `vonNeumannAmpMatrix`,
     `vonNeumannAmpMatrix_spectral_stable_iff`.

@@ -30,46 +30,46 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Appendix A and Appendix B of Masanori Nakazato,
 *Affine Angles via Area Cross Ratio and Isoptic Hyperbolas* (`arXiv:2603.22218v1`), together
-with explicit compiling witnesses for the Section 4 and Section 5 formalization notes in
-`Papers/arxiv-2603.22218/README.md` (`## Formalization Notes`).
+with explicit compiling witnesses for items 1–3 of `README.md` (`## Formalization Notes`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.22218».circlePt`, `circleChordIntersection`,
+* `Papers.arxiv_2603_22218.circlePt`, `circleChordIntersection`,
   `circleChordIntersection_on_chords`, `circle_area_invariance`: equal-arc area invariance of
   quadrilateral `BCRQ` on a circle.
-* `Papers.«arxiv-2603.22218».parabolaPt`, `parabolaChordIntersection`,
+* `Papers.arxiv_2603_22218.parabolaPt`, `parabolaChordIntersection`,
   `parabolaChordIntersection_on_chords`, `parabola_area_invariance`: equal-abscissa area
   invariance of quadrilateral `BCRQ` on a parabola `y = κ * x ^ 2`.
-* `Papers.«arxiv-2603.22218».hyperbolaPt`, `hyperbola_chord_eq`,
+* `Papers.arxiv_2603_22218.hyperbolaPt`, `hyperbola_chord_eq`,
   `hyperbolaChordIntersection`, `hyperbola_chord_intersection_eq`,
   `prop_hyperbola_area_invariance`: geometric-progression area invariance on a rectangular
   hyperbola `x * y = κ`.
-* `Papers.«arxiv-2603.22218».dualCrossRatio`, `dualCrossRatio_def`, `dualCrossRatio_eq`,
+* `Papers.arxiv_2603_22218.dualCrossRatio`, `dualCrossRatio_def`, `dualCrossRatio_eq`,
   `log_dualCrossRatio_isBigO`, `tendsto_log_dualCrossRatio_div`: first-order asymptotic
   expansion `O(t^3)` and degenerate limit `m₁ - m₂` of the Cayley--Klein angle.
-* `Papers.«arxiv-2603.22218».erratum_two_branches_example`,
-  `Papers.«arxiv-2603.22218».erratum_parallel_segment_example`,
-  `Papers.«arxiv-2603.22218».erratum_central_inversion_example`:
-  explicit witnesses for items 1–3 of `Papers/arxiv-2603.22218/README.md`
-  (`## Formalization Notes`).
-* `Papers.«arxiv-2603.22218».appendix_nonvacuity`: unconditional non-vacuity witness for the
+* `Papers.arxiv_2603_22218.erratum_two_branches_example`,
+  `Papers.arxiv_2603_22218.erratum_parallel_segment_example`,
+  `Papers.arxiv_2603_22218.erratum_central_inversion_example`:
+  explicit witnesses for items 1–3 of `README.md` (`## Formalization Notes`).
+* `Papers.arxiv_2603_22218.appendix_nonvacuity`: unconditional non-vacuity witness for the
   Appendix A area-invariance and Appendix B asymptotic theorems.
 
 ## Source correspondence
 
 Citing `affine-angles-acr.tex` (`arXiv:2603.22218v1`):
 
-* Appendix A Propositions (lines 1967–2154): `circleChordIntersection_on_chords`,
-  `circle_area_invariance`, `parabolaChordIntersection_on_chords`, `parabola_area_invariance`,
+* Appendix A, Propositions 10–12 (`affine-angles-acr.tex:1967-2154`):
+  `circleChordIntersection_on_chords`, `circle_area_invariance`,
+  `parabolaChordIntersection_on_chords`, `parabola_area_invariance`,
   `hyperbola_chord_eq`, `hyperbola_chord_intersection_eq`, `prop_hyperbola_area_invariance`.
-* Appendix B Lemma & Limit (lines 2180–2242): `dualCrossRatio`, `dualCrossRatio_eq`,
-  `log_dualCrossRatio_isBigO`, `tendsto_log_dualCrossRatio_div`.
+* Appendix B, Lemma 6 & Limit (`affine-angles-acr.tex:2180-2242`):
+  `dualCrossRatio`, `dualCrossRatio_eq`, `log_dualCrossRatio_isBigO`,
+  `tendsto_log_dualCrossRatio_div`.
 
 ## Formalization notes
 
-See `Papers/arxiv-2603.22218/README.md` (`## Formalization Notes`, items 1–3) for the statement
-clarifications corresponding to `erratum_two_branches_example`, `erratum_parallel_segment_example`,
+See `README.md` (`## Formalization Notes`, items 1–3) for the statement clarifications
+corresponding to `erratum_two_branches_example`, `erratum_parallel_segment_example`,
 and `erratum_central_inversion_example`.
 -/
 
@@ -375,7 +375,7 @@ theorem hyperbola_chord_intersection_eq {κ t₁ t₂ t₃ t₄ : ℝ} (ht₁ : 
   field_simp [ht₁, ht₂, ht₃, ht₄, hd]
   ring
 
-/-- Appendix A (`\label{prop:hyperbola-area-invariance}`): for four points `A, B, C, D` in
+/-- Appendix A (Proposition 12, `affine-angles-acr.tex:2017-2032`): for four points `A, B, C, D` in
 geometric progression `a, a * r, a * r ^ 2, a * r ^ 3` (`a > 0`, `r > 0`, `r ≠ 1`) on
 `x * y = κ` (`κ ≠ 0`), and `P = (p, κ / p)` (`p > 0`, `p ≠ a * r`, `p ≠ a * r ^ 2`), the area of
 quadrilateral `BCRQ` is `|κ| * ((r + 1) * |r - 1| ^ 3 / (2 * r ^ 2))`, independent of `p`. -/

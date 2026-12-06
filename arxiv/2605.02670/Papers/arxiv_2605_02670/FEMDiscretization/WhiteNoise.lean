@@ -51,12 +51,12 @@ discrete Gaussian white-noise sampling theorems of Sections 2.4–2.5 and 3.2 of
 ## Source correspondence
 
 * `main.tex`:
-  * Section 2.4 (`\label{eq:spde_approx_fem}`–`\label{eq:wh_def}`),
-    Section 2.5 (Mass Lumping, `M^{\mathrm{lumped}}`),
-    Section 3.2 (Phase 2: Global Setup and Noise Generation).
+  * Section 2.4 (Eqs. (5)–(7), lines 173–200),
+    Section 2.5 (Mass Lumping, `M^{\mathrm{lumped}}`, line 204),
+    Section 3.2 (Phase 2: Global Setup and Noise Generation, line 223).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -603,13 +603,13 @@ variable {V BEdge : Type*} [Fintype V] [Fintype BEdge] [DecidableEq V] [Decidabl
 
 /-- Index equivalence `Fin (Fintype.card (GraphMeshNode V BEdge n)) ≃ GraphMeshNode V BEdge n`
 for invoking `TauCeti.cholesky`. -/
-def graphMeshNodeEquivFin :
+@[expose, nolint defsWithUnderscore] def graphMeshNodeEquivFin :
     Fin (Fintype.card (GraphMeshNode V BEdge n)) ≃ GraphMeshNode V BEdge n :=
   (Fintype.equivFin (GraphMeshNode V BEdge n)).symm
 
 /-- Reindexed consistent mass matrix on `Fin N` where
 `N = Fintype.card (GraphMeshNode V BEdge n)`. -/
-def consistentMassFinMatrix :
+@[expose, nolint defsWithUnderscore] def consistentMassFinMatrix :
     Matrix (Fin (Fintype.card (GraphMeshNode V BEdge n)))
       (Fin (Fintype.card (GraphMeshNode V BEdge n))) ℝ :=
   (consistentMassMatrix G n hn).submatrix (graphMeshNodeEquivFin n)
@@ -621,6 +621,7 @@ theorem posDef_consistentMassFinMatrix (hinc : ∀ v : V, Nonempty (G.IncidHalfE
   (posDef_consistentMassMatrix G n hn hinc).submatrix (graphMeshNodeEquivFin n).injective
 
 /-- Bundled `TauCeti.PosDefMatrix` wrapper for `consistentMassFinMatrix G n hn`. -/
+@[expose, nolint defsWithUnderscore]
 def consistentMassPosDefMatrix (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v)) :
     TauCeti.PosDefMatrix (Fintype.card (GraphMeshNode V BEdge n)) :=
   ⟨⟨consistentMassFinMatrix G n hn,
@@ -628,6 +629,7 @@ def consistentMassPosDefMatrix (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v)) 
     posDef_consistentMassFinMatrix G n hn hinc⟩
 
 /-- Lower-triangular Cholesky factor `L` of the consistent mass matrix via `TauCeti.cholesky`. -/
+@[expose, nolint defsWithUnderscore]
 def consistentMassCholesky (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v)) :
     TauCeti.PosDiagLowerTriangular (Fintype.card (GraphMeshNode V BEdge n)) :=
   TauCeti.cholesky (consistentMassPosDefMatrix G n hn hinc)
@@ -658,7 +660,7 @@ theorem consistentWhiteNoiseLaw (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v))
 
 /-- Explicit $\mathcal{O}(N)$ diagonal square-root matrix `D = diag(√(M^{lumped}_{aa}))` for
 lumped white-noise generation (Section 2.5 / Section 3.2). -/
-def lumpedMassSqrtDiag :
+@[expose, nolint defsWithUnderscore] def lumpedMassSqrtDiag :
     Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ :=
   Matrix.diagonal fun a ↦ Real.sqrt (lumpedMassMatrix G n hn a a)
 

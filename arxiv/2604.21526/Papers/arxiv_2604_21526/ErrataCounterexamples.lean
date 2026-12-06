@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 # Source Discrepancy Counterexamples for Theorem 1 and Corollary 1
 
 Compiling counterexamples on genuine canonical carriers (`ℝ` and `EuclideanSpace ℝ (Fin 2)`)
-demonstrating why the unrestricted statements of Theorem 1 (`\label{UCOth2}`) and Corollary 1
+demonstrating why the unrestricted statements of Theorem 1 (Section 2) and Corollary 1
 (`lines 236–238`) in `arXiv:2604.21526` require additional coercivity, solvability, Jacobian
 nondegeneracy, or isotropy hypotheses:
 
@@ -41,7 +41,7 @@ nondegeneracy, or isotropy hypotheses:
   in dimension `n ≥ 2` without isotropy.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -55,8 +55,8 @@ decrease -/
 /-- Counterexample 1a (`README.md#formalization-notes` #1): `Real.arctan` is `C^∞`, strictly
 monotone on `ℝ`, and
 vanishes at `0`, yet from `x₀ = 10` one `SS1` step strictly increases `|g(x)|`
-(`|Real.arctan 10| < |Real.arctan (ss1Step Real.arctan 10)|`), refuting `\eqref{UNCO-P5}` and
-unrestricted global convergence in Theorem 1 (`\label{UCOth2}`). -/
+(`|Real.arctan 10| < |Real.arctan (ss1Step Real.arctan 10)|`), refuting Eq. (20) and
+unrestricted global convergence in Theorem 1 (Section 2). -/
 theorem arctan_ss1Step_residual_increase :
     ContDiff ℝ ⊤ Real.arctan ∧
       (∀ u v : ℝ, u ≠ v → 0 < ⟪Real.arctan u - Real.arctan v, u - v⟫_ℝ) ∧
@@ -123,7 +123,7 @@ theorem arctan_ss1Step_residual_increase :
 
 /-- Counterexample 1b (`README.md#formalization-notes` #1): `Real.exp` is `C^∞` and strictly
 monotone on `ℝ`, yet
-`Real.exp x ≠ 0` for all `x : ℝ`, showing that Theorem 1 (`\label{UCOth2}`) cannot hold without a
+`Real.exp x ≠ 0` for all `x : ℝ`, showing that Theorem 1 (Section 2) cannot hold without a
 solvability / coercivity hypothesis guaranteeing `∃ x^*, g(x^*) = 0`. -/
 theorem exp_strictMono_no_zero :
     ContDiff ℝ ⊤ Real.exp ∧
@@ -142,7 +142,7 @@ theorem exp_strictMono_no_zero :
 degenerate-Jacobian behavior -/
 
 /-- Smooth 1D quadratic perturbation `g(x) = x + x^2` with `g(0) = 0`, `g'(0) = 1`, `g''(0) = 2`. -/
-def quadPerturb (x : ℝ) : ℝ := x + x ^ 2
+@[expose] def quadPerturb (x : ℝ) : ℝ := x + x ^ 2
 
 /-- Definitional unfolding of `quadPerturb`. -/
 theorem quadPerturb_def (x : ℝ) : quadPerturb x = x + x ^ 2 := rfl
@@ -195,7 +195,7 @@ hypotheses of Theorem 1 (`C^∞`, strictly monotone on `ℝ`, `g(0) = 0`), yet `
 only by a linear factor `(2 + 3x^2 + x^4) / (3 + 3x^2 + x^4) ≥ 2 / 3`, refuting Corollary 1's
 claim that superlinear / fourth-order convergence follows from Theorem 1 without `g'(x^*)`
 nonsingularity. -/
-def cubicDegenerate (x : ℝ) : ℝ := x ^ 3
+@[expose] def cubicDegenerate (x : ℝ) : ℝ := x ^ 3
 
 /-- Definitional unfolding of `cubicDegenerate`. -/
 theorem cubicDegenerate_def (x : ℝ) : cubicDegenerate x = x ^ 3 := rfl
@@ -223,7 +223,7 @@ SPD map -/
 
 /-- Two-dimensional anisotropic SPD linear gradient `g(x₁, x₂) = (x₁, 2 x₂)` on
 `EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def anisoLinear (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def anisoLinear (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![x 0, 2 * x 1]
 
 /-- Definitional unfolding of `anisoLinear`. -/
@@ -246,7 +246,7 @@ theorem anisoLinear_stronglyMono (u v : EuclideanSpace ℝ (Fin 2)) :
   nlinarith [sq_nonneg (u 1 - v 1)]
 
 /-- Diagonal test vector `(t, t)^T` in `EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def diagVec2 (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def diagVec2 (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![t, t]
 
 @[simp]

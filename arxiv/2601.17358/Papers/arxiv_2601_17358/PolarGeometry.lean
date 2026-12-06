@@ -27,16 +27,17 @@ import Mathlib.MeasureTheory.Measure.Prod
 /-!
 # Polar Sector Areas and Derivative-Form Arc Lengths
 
-Geometric justification of the polar area formula (`\eqref{polar_area_formula}`) via 2D Lebesgue
+Geometric justification of the polar area formula (eq. (8)) via 2D Lebesgue
 measure in polar coordinates and literal `deriv`-form sinusoidal spiral arc lengths
-(`\eqref{infinitesimal_arc_length}`–`\eqref{sinusoidal_arc_length}`) for `arXiv:2601.17358v5`.
+(eqs. (4)–(7)) for `arXiv:2601.17358v5`.
 
 ## Main declarations
 
 - `Papers.arxiv_2601_17358.polarSectorSet`: geometric polar sector
   `{polarPoint ρ θ | θ ∈ [θ₁, θ₂], 0 ≤ ρ ≤ r θ}` in `EuclideanSpace ℝ (Fin 2)`.
-- `Papers.arxiv_2601_17358.volume_polarSectorSet_eq`: equality between the 2D Lebesgue measure
-  of `polarSectorSet r θ₁ θ₂` and `ENNReal.ofReal (polarSectorArea r θ₁ θ₂)`.
+- `Papers.arxiv_2601_17358.volume_polarSectorSet_eq`,
+  `Papers.arxiv_2601_17358.volume_polarSectorSet_eq_of_sub_le_two_pi`: equality between the 2D
+  Lebesgue measure of `polarSectorSet r θ₁ θ₂` and `ENNReal.ofReal (polarSectorArea r θ₁ θ₂)`.
 - `Papers.arxiv_2601_17358.lame_polarSectorSet_volume_eq`: instantiation to radial sectors of
   the Lamé curve `|x|^(2n) + |y|^(2n) = 1`.
 - `Papers.arxiv_2601_17358.hasDerivAt_polarPoint_curve`,
@@ -52,11 +53,11 @@ measure in polar coordinates and literal `deriv`-form sinusoidal spiral arc leng
 
 ## Source correspondence
 
-- Section 2 (eqs. (4)–(5), `\eqref{sinusoidal_arc_length}`, `\eqref{polar_area_formula}`):
-  `polarSectorSet`, `volume_polarSectorSet_eq`, `hasDerivAt_polarPoint_curve`,
-  `norm_deriv_polarPoint_curve`, `sinusoidalSpiral_angular_arcLength_deriv_eq`,
-  `sinusoidalSpiralPoint_arcLength_eq`.
-- Section 4 Corollary 2: `lame_polarSectorSet_volume_eq`.
+- Section 2 (eqs. (4)–(8)):
+  `polarSectorSet`, `volume_polarSectorSet_eq`, `volume_polarSectorSet_eq_of_sub_le_two_pi`,
+  `hasDerivAt_polarPoint_curve`, `norm_deriv_polarPoint_curve`,
+  `sinusoidalSpiral_angular_arcLength_deriv_eq`, `sinusoidalSpiralPoint_arcLength_eq`.
+- Section 4, Corollary 6: `lame_polarSectorSet_volume_eq`.
 
 ## Formalization Notes
 
@@ -161,7 +162,7 @@ private lemma volume_polarCoord_symm_ray_zero {θ₀ R : ℝ} (hθ : θ₀ ∈ I
     rw [Set.indicator_of_notMem hnot, mul_zero]
   rw [MeasureTheory.lintegral_congr_ae hae0, lintegral_zero]
 
-/-- Polar area theorem (`\eqref{polar_area_formula}`): for `-π < θ₁ ≤ θ₂ < π`, if `r` is
+/-- Polar area theorem (eq. (8)): for `-π < θ₁ ≤ θ₂ < π`, if `r` is
 continuous on `(θ₁, θ₂)`, nonnegative on `[θ₁, θ₂]`, and `r^2 / 2` is interval integrable on
 `θ₁..θ₂`, then the 2D Lebesgue measure of `polarSectorSet r θ₁ θ₂` equals
 `ENNReal.ofReal (polarSectorArea r θ₁ θ₂)`. -/
@@ -320,6 +321,220 @@ theorem volume_polarSectorSet_eq {r : ℝ → ℝ} {θ₁ θ₂ : ℝ} (hθ₁ :
   rw [← ofReal_integral_eq_lintegral_ofReal hr_int.1 hf_nonneg,
     ← intervalIntegral.integral_of_le hθ₁₂, polarSectorArea_def]
 
+private noncomputable def polarRotationFun (φ : ℝ) (p : EuclideanSpace ℝ (Fin 2)) :
+    EuclideanSpace ℝ (Fin 2) :=
+  WithLp.toLp 2 ![p 0 * Real.cos φ - p 1 * Real.sin φ, p 0 * Real.sin φ + p 1 * Real.cos φ]
+
+private noncomputable def polarRotation (φ : ℝ) :
+    EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2) where
+  toFun := polarRotationFun φ
+  invFun := polarRotationFun (-φ)
+  map_add' x y := by
+    ext i
+    fin_cases i <;> simp [polarRotationFun] <;> ring
+  map_smul' c x := by
+    ext i
+    fin_cases i <;> simp [polarRotationFun] <;> ring
+  left_inv x := by
+    have hpy : Real.cos φ ^ 2 + Real.sin φ ^ 2 = 1 := Real.cos_sq_add_sin_sq φ
+    ext i
+    fin_cases i <;> simp [polarRotationFun, Real.cos_neg, Real.sin_neg]
+    · linear_combination x 0 * hpy
+    · linear_combination x 1 * hpy
+  right_inv x := by
+    have hpy : Real.cos φ ^ 2 + Real.sin φ ^ 2 = 1 := Real.cos_sq_add_sin_sq φ
+    ext i
+    fin_cases i <;> simp [polarRotationFun, Real.cos_neg, Real.sin_neg]
+    · linear_combination x 0 * hpy
+    · linear_combination x 1 * hpy
+  norm_map' x := by
+    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _),
+      PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two, Fin.sum_univ_two]
+    simp only [Real.norm_eq_abs, sq_abs]
+    dsimp [polarRotationFun]
+    have hpy : Real.cos φ ^ 2 + Real.sin φ ^ 2 = 1 := Real.cos_sq_add_sin_sq φ
+    calc (x 0 * Real.cos φ - x 1 * Real.sin φ) ^ 2 +
+          (x 0 * Real.sin φ + x 1 * Real.cos φ) ^ 2
+        = (x 0 ^ 2 + x 1 ^ 2) * (Real.cos φ ^ 2 + Real.sin φ ^ 2) := by ring
+      _ = x 0 ^ 2 + x 1 ^ 2 := by rw [hpy, mul_one]
+
+private lemma polarRotation_polarPoint (φ ρ θ : ℝ) :
+    polarRotation φ (polarPoint ρ θ) = polarPoint ρ (θ + φ) := by
+  ext i
+  fin_cases i <;>
+    simp [polarRotation, polarRotationFun, polarPoint_apply_zero, polarPoint_apply_one,
+      Real.cos_add, Real.sin_add] <;>
+    ring
+
+private lemma volume_polarSectorSet_shift (r : ℝ → ℝ) (φ θ₁ θ₂ : ℝ) :
+    volume (polarSectorSet r θ₁ θ₂) =
+      volume (polarSectorSet (fun t ↦ r (t + φ)) (θ₁ - φ) (θ₂ - φ)) := by
+  have hmp : MeasurePreserving (polarRotation φ).toMeasurableEquiv.symm volume volume :=
+    (polarRotation φ).symm.measurePreserving
+  have hpre : (polarRotation φ).toMeasurableEquiv.symm ⁻¹'
+      polarSectorSet (fun t ↦ r (t + φ)) (θ₁ - φ) (θ₂ - φ) = polarSectorSet r θ₁ θ₂ := by
+    ext p
+    rw [mem_preimage, LinearIsometryEquiv.coe_symm_toMeasurableEquiv,
+      mem_polarSectorSet_iff, mem_polarSectorSet_iff]
+    constructor
+    · rintro ⟨t, ht, ρ, hρ, hp⟩
+      refine ⟨t + φ, ⟨by linarith [ht.1], by linarith [ht.2]⟩, ρ, hρ, ?_⟩
+      have hp' := congrArg (polarRotation φ) hp
+      rw [(polarRotation φ).apply_symm_apply, polarRotation_polarPoint] at hp'
+      exact hp'
+    · rintro ⟨θ, hθ, ρ, hρ, rfl⟩
+      refine ⟨θ - φ, ⟨by linarith [hθ.1], by linarith [hθ.2]⟩, ρ, ?_, ?_⟩
+      · simpa [sub_add_cancel] using hρ
+      · rw [show (polarRotation φ).symm (polarPoint ρ θ) = polarRotation (-φ) (polarPoint ρ θ) by
+          apply (polarRotation φ).injective
+          rw [(polarRotation φ).apply_symm_apply, polarRotation_polarPoint,
+          polarRotation_polarPoint]
+          simp]
+        rw [polarRotation_polarPoint, sub_eq_add_neg]
+  rw [← hpre, hmp.measure_preimage_equiv]
+
+private lemma volume_polarSectorSet_eq_of_sub_lt_two_pi {r : ℝ → ℝ} {θ₁ θ₂ : ℝ}
+    (hθ₁₂ : θ₁ ≤ θ₂) (hlt : θ₂ - θ₁ < 2 * Real.pi) (hr_cont : ContinuousOn r (Ioo θ₁ θ₂))
+    (hr_nonneg : ∀ θ ∈ Icc θ₁ θ₂, 0 ≤ r θ)
+    (hr_int : IntervalIntegrable (fun θ : ℝ ↦ (1 / 2) * r θ ^ 2) volume θ₁ θ₂) :
+    volume (polarSectorSet r θ₁ θ₂) = ENNReal.ofReal (polarSectorArea r θ₁ θ₂) := by
+  let φ : ℝ := (θ₁ + θ₂) / 2
+  have h1 : -Real.pi < θ₁ - φ := by dsimp [φ]; linarith
+  have h12 : θ₁ - φ ≤ θ₂ - φ := by linarith
+  have h2 : θ₂ - φ < Real.pi := by dsimp [φ]; linarith
+  have hcont_s : ContinuousOn (fun t ↦ r (t + φ)) (Ioo (θ₁ - φ) (θ₂ - φ)) := by
+    refine hr_cont.comp (continuous_id.add continuous_const).continuousOn fun t ht ↦ ?_
+    exact ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  have hnonneg_s : ∀ t ∈ Icc (θ₁ - φ) (θ₂ - φ), 0 ≤ r (t + φ) := fun t ht ↦
+    hr_nonneg (t + φ) ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  have hint_s :
+      IntervalIntegrable (fun t : ℝ ↦ (1 / 2) * r (t + φ) ^ 2) volume (θ₁ - φ) (θ₂ - φ) := by
+    have := hr_int.comp_add_right φ
+    simpa [sub_add_cancel] using this
+  have hvol := volume_polarSectorSet_eq h1 h12 h2 hcont_s hnonneg_s hint_s
+  rw [← volume_polarSectorSet_shift r φ θ₁ θ₂] at hvol
+  have harea : polarSectorArea (fun t ↦ r (t + φ)) (θ₁ - φ) (θ₂ - φ) = polarSectorArea r θ₁ θ₂ := by
+    rw [polarSectorArea_def, polarSectorArea_def, intervalIntegral.integral_comp_add_right
+      (fun t : ℝ ↦ (1 / 2) * r t ^ 2) φ]
+    simp [sub_add_cancel]
+  rwa [harea] at hvol
+
+/-- Polar area theorem on any angular interval of length at most `2 π`: for `θ₁ ≤ θ₂` with
+`θ₂ - θ₁ ≤ 2 π`, if `r` is continuous on `(θ₁, θ₂)`, nonnegative on `[θ₁, θ₂]`, and `r^2 / 2` is
+interval integrable on `θ₁..θ₂`, then the 2D Lebesgue measure of `polarSectorSet r θ₁ θ₂` equals
+`ENNReal.ofReal (polarSectorArea r θ₁ θ₂)`. -/
+theorem volume_polarSectorSet_eq_of_sub_le_two_pi {r : ℝ → ℝ} {θ₁ θ₂ : ℝ}
+    (hθ₁₂ : θ₁ ≤ θ₂) (hle : θ₂ - θ₁ ≤ 2 * Real.pi) (hr_cont : ContinuousOn r (Ioo θ₁ θ₂))
+    (hr_nonneg : ∀ θ ∈ Icc θ₁ θ₂, 0 ≤ r θ)
+    (hr_int : IntervalIntegrable (fun θ : ℝ ↦ (1 / 2) * r θ ^ 2) volume θ₁ θ₂) :
+    volume (polarSectorSet r θ₁ θ₂) = ENNReal.ofReal (polarSectorArea r θ₁ θ₂) := by
+  rcases lt_or_eq_of_le hle with hlt | heq
+  · exact volume_polarSectorSet_eq_of_sub_lt_two_pi hθ₁₂ hlt hr_cont hr_nonneg hr_int
+  · let mid : ℝ := (θ₁ + θ₂) / 2
+    have hθ₁_mid : θ₁ ≤ mid := by dsimp [mid]; linarith
+    have hmid_θ₂ : mid ≤ θ₂ := by dsimp [mid]; linarith
+    have hlt1 : mid - θ₁ < 2 * Real.pi := by dsimp [mid]; linarith [Real.pi_pos]
+    have hlt2 : θ₂ - mid < 2 * Real.pi := by dsimp [mid]; linarith [Real.pi_pos]
+    have hvol1 : volume (polarSectorSet r θ₁ mid) = ENNReal.ofReal (polarSectorArea r θ₁ mid) :=
+      volume_polarSectorSet_eq_of_sub_lt_two_pi hθ₁_mid hlt1
+        (hr_cont.mono (Ioo_subset_Ioo le_rfl hmid_θ₂))
+        (fun θ hθ ↦ hr_nonneg θ ⟨hθ.1, hθ.2.trans hmid_θ₂⟩)
+        (hr_int.mono_set (by
+          rw [uIcc_of_le hθ₁_mid, uIcc_of_le hθ₁₂]; exact Icc_subset_Icc_right hmid_θ₂))
+    have hvol2 : volume (polarSectorSet r mid θ₂) = ENNReal.ofReal (polarSectorArea r mid θ₂) :=
+      volume_polarSectorSet_eq_of_sub_lt_two_pi hmid_θ₂ hlt2
+        (hr_cont.mono (Ioo_subset_Ioo hθ₁_mid le_rfl))
+        (fun θ hθ ↦ hr_nonneg θ ⟨hθ₁_mid.trans hθ.1, hθ.2⟩)
+        (hr_int.mono_set (by
+          rw [uIcc_of_le hmid_θ₂, uIcc_of_le hθ₁₂]; exact Icc_subset_Icc_left hθ₁_mid))
+    have harea1 : 0 ≤ polarSectorArea r θ₁ mid := by
+      rw [polarSectorArea_def]
+      exact intervalIntegral.integral_nonneg hθ₁_mid fun _ _ ↦ by positivity
+    have harea2 : 0 ≤ polarSectorArea r mid θ₂ := by
+      rw [polarSectorArea_def]
+      exact intervalIntegral.integral_nonneg hmid_θ₂ fun _ _ ↦ by positivity
+    have harea_add : polarSectorArea r θ₁ mid + polarSectorArea r mid θ₂ =
+        polarSectorArea r θ₁ θ₂ := by
+      rw [polarSectorArea_def, polarSectorArea_def, polarSectorArea_def]
+      exact intervalIntegral.integral_add_adjacent_intervals
+        (hr_int.mono_set (by
+          rw [uIcc_of_le hθ₁_mid, uIcc_of_le hθ₁₂]; exact Icc_subset_Icc_right hmid_θ₂))
+        (hr_int.mono_set (by
+          rw [uIcc_of_le hmid_θ₂, uIcc_of_le hθ₁₂]; exact Icc_subset_Icc_left hθ₁_mid))
+    have h_ub : volume (polarSectorSet r θ₁ θ₂) ≤ ENNReal.ofReal (polarSectorArea r θ₁ θ₂) := by
+      have hunion : polarSectorSet r θ₁ θ₂ =
+          polarSectorSet r θ₁ mid ∪ polarSectorSet r mid θ₂ := by
+        ext p
+        simp only [mem_polarSectorSet_iff, mem_union]
+        constructor
+        · rintro ⟨θ, ⟨h1, h2⟩, ρ, hρ, rfl⟩
+          rcases le_total θ mid with hm | hm
+          · exact Or.inl ⟨θ, ⟨h1, hm⟩, ρ, hρ, rfl⟩
+          · exact Or.inr ⟨θ, ⟨hm, h2⟩, ρ, hρ, rfl⟩
+        · rintro (⟨θ, ⟨h1, h2⟩, ρ, hρ, rfl⟩ | ⟨θ, ⟨h1, h2⟩, ρ, hρ, rfl⟩)
+          · exact ⟨θ, ⟨h1, h2.trans hmid_θ₂⟩, ρ, hρ, rfl⟩
+          · exact ⟨θ, ⟨hθ₁_mid.trans h1, h2⟩, ρ, hρ, rfl⟩
+      calc volume (polarSectorSet r θ₁ θ₂)
+          ≤ volume (polarSectorSet r θ₁ mid) + volume (polarSectorSet r mid θ₂) := by
+            rw [hunion]; exact measure_union_le _ _
+        _ = ENNReal.ofReal (polarSectorArea r θ₁ mid) +
+              ENNReal.ofReal (polarSectorArea r mid θ₂) := by rw [hvol1, hvol2]
+        _ = ENNReal.ofReal (polarSectorArea r θ₁ θ₂) := by
+            rw [← ENNReal.ofReal_add harea1 harea2, harea_add]
+    have h_lb : ENNReal.ofReal (polarSectorArea r θ₁ θ₂) ≤ volume (polarSectorSet r θ₁ θ₂) := by
+      let seq : ℕ → ℝ := fun k : ℕ ↦ θ₂ - 1 / ((k : ℝ) + 1)
+      have hseq_tendsto : Filter.Tendsto seq Filter.atTop (nhds θ₂) := by
+        have h0 : Filter.Tendsto (fun k : ℕ ↦ (1 : ℝ) / ((k : ℝ) + 1)) Filter.atTop (nhds 0) :=
+          tendsto_one_div_add_atTop_nhds_zero_nat
+        simpa [seq] using tendsto_const_nhds.sub h0
+      have hcont_area : ContinuousOn (fun t : ℝ ↦ polarSectorArea r θ₁ t) (Icc θ₁ θ₂) := by
+        have hint_icc :
+            IntegrableOn (fun θ : ℝ ↦ (1 / 2) * r θ ^ 2) (uIcc θ₁ θ₂) volume := by
+          rw [uIcc_of_le hθ₁₂]
+          exact intervalIntegrable_iff_integrableOn_Icc_of_le hθ₁₂ |>.mp hr_int
+        have hprim := intervalIntegral.continuousOn_primitive_interval (a := θ₁) (b := θ₂)
+          hint_icc
+        simpa only [uIcc_of_le hθ₁₂, polarSectorArea_def] using hprim
+      have harea_tendsto :
+          Filter.Tendsto (fun k : ℕ ↦ ENNReal.ofReal (polarSectorArea r θ₁ (seq k)))
+            Filter.atTop (nhds (ENNReal.ofReal (polarSectorArea r θ₁ θ₂))) := by
+        refine ENNReal.continuous_ofReal.continuousAt.tendsto.comp ?_
+        have h_ev : ∀ᶠ k : ℕ in Filter.atTop, seq k ∈ Icc θ₁ θ₂ := by
+          have h_lb_k : ∀ᶠ k : ℕ in Filter.atTop, θ₁ ≤ seq k := by
+            have hlt_θ : θ₁ < θ₂ := by linarith [Real.pi_pos]
+            exact (hseq_tendsto.eventually (Ioi_mem_nhds hlt_θ)).mono fun k hk ↦ hk.le
+          refine h_lb_k.mono fun k hk ↦ ⟨hk, ?_⟩
+          dsimp [seq]
+          have hpos : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
+          linarith
+        exact (hcont_area.continuousWithinAt ⟨hθ₁₂, le_rfl⟩).tendsto.comp
+          (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hseq_tendsto h_ev)
+      refine le_of_tendsto harea_tendsto ?_
+      have h_ge : ∃ N : ℕ, ∀ k ≥ N, θ₁ ≤ seq k := by
+        have hlt_θ : θ₁ < θ₂ := by linarith [Real.pi_pos]
+        exact Filter.eventually_atTop.mp (hseq_tendsto.eventually (Ioi_mem_nhds hlt_θ)) |>.imp
+          fun N hN k hk ↦ (hN k hk).le
+      obtain ⟨N, hN⟩ := h_ge
+      refine Filter.eventually_atTop.mpr ⟨N, fun k hk ↦ ?_⟩
+      have hθ₁_seq : θ₁ ≤ seq k := hN k hk
+      have hseq_lt : seq k < θ₂ := by
+        dsimp [seq]
+        have hpos : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
+        linarith
+      have hsub_lt : seq k - θ₁ < 2 * Real.pi := by linarith
+      have hvol_k : volume (polarSectorSet r θ₁ (seq k)) =
+          ENNReal.ofReal (polarSectorArea r θ₁ (seq k)) :=
+        volume_polarSectorSet_eq_of_sub_lt_two_pi hθ₁_seq hsub_lt
+          (hr_cont.mono (Ioo_subset_Ioo le_rfl hseq_lt.le))
+          (fun θ hθ ↦ hr_nonneg θ ⟨hθ.1, hθ.2.trans hseq_lt.le⟩)
+          (hr_int.mono_set (by
+            rw [uIcc_of_le hθ₁_seq, uIcc_of_le hθ₁₂]; exact Icc_subset_Icc_right hseq_lt.le))
+      rw [← hvol_k]
+      refine measure_mono fun p hp ↦ ?_
+      rcases hp with ⟨θ, ⟨h1, h2⟩, ρ, hρ, rfl⟩
+      exact ⟨θ, ⟨h1, h2.trans hseq_lt.le⟩, ρ, hρ, rfl⟩
+    exact le_antisymm h_ub h_lb
+
 /-- For `n > 0` and `-π < α₁ ≤ α₂ < π`, the 2D Lebesgue measure of the Lamé curve radial
 sector `polarSectorSet (lamePolarRadius n) α₁ α₂` equals
 `ENNReal.ofReal (polarSectorArea (lamePolarRadius n) α₁ α₂)`. -/
@@ -364,7 +579,7 @@ theorem sinusoidalSpiral_deriv_of_neg {n θ : ℝ} (hn : 0 < n)
   ring
 
 /-- Literal `deriv`-form angular arc-length integral of the sinusoidal spiral `r^n = cos(n θ)` on
-`[arccos(R₂^n) / n, arccos(R₁^n) / n]` (`eq. (5)` -> `\eqref{sinusoidal_arc_length}`):
+`[arccos(R₂^n) / n, arccos(R₁^n) / n]` (eq. (7)):
 `∫ θ in Θ₂..Θ₁, √(r(θ)^2 + (deriv r θ)^2) = sinusoidalArcLength n R₁ R₂`. -/
 theorem sinusoidalSpiral_angular_arcLength_deriv_eq {n R₁ R₂ : ℝ} (hn : 0 < n)
     (hR₁ : 0 ≤ R₁) (hR₁₂ : R₁ ≤ R₂) (hR₂ : R₂ ≤ 1) :

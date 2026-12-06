@@ -27,23 +27,23 @@ explicit `dualAlphaEnergyPart` formulation of the splitting principle, specializ
 five-parameter families to reversed catenaries when $d_1 = d_2 = d_3 = 0$, and concrete
 non-degenerate curves verifying joint hypothesis consistency (`arXiv:2603.02107v1`):
 
-1. **Direct `dualAlphaEnergyPart` splitting equivalence (Proposition 2.1, Eq. `\eqref{eqsplit}`)**:
+1. **Direct `dualAlphaEnergyPart` splitting equivalence (Proposition 2.1, Eq. (5))**:
    `isDualAlphaCatenaryOn_iff_dualAlphaEnergyPart_of_ne_zero` characterizes dual $\alpha$-catenaries
    ($\alpha \neq 0$) directly in terms of Euclidean stationarity of $\psi = \mathrm{Re}(\gamma)$ and
    vanishing first variation of `dualAlphaEnergyPart` ($\mathcal{E}_1[\psi, \phi]$).
-2. **Variational classification of dual catenaries ($\alpha = 1$, Proposition 2.4, Eq.
-   `\eqref{s1}`)**: `catenaryProfile`, `isDualCatenaryOn_dualGraphCurve_iff`, and
+2. **Variational classification of dual catenaries ($\alpha = 1$, Proposition 2.4, Eq. (14))**:
+   `catenaryProfile`, `isDualCatenaryOn_dualGraphCurve_iff`, and
    `isDualCatenaryOn_catenaryProfile` establish that a dual graph curve is a dual catenary on
    $[a, b]$ in direction $\mathbf{u} = (0, 1) + \varepsilon (v, 0)$ if and only if its coordinate
    functions belong to the explicit five-parameter hyperbolic family with $c > 0$ and
    $m, d_1, d_2, d_3 \in \mathbb{R}$.
 3. **Variational classification of dual $(-1)$-catenaries and maximal domain ($\alpha = -1$,
-   Proposition 2.5, Eq. `\eqref{s2}`)**: `negOneCatenaryProfile`,
+   Proposition 2.5, Eq. (15))**: `negOneCatenaryProfile`,
    `isDualNegOneCatenaryOn_dualGraphCurve_iff`, and `isDualNegOneCatenaryOn_profile_iff_subset`
    establish the complete variational classification in terms of circular arcs and $\arcsin$, and
    prove that `negOneCatenaryProfile R m v d₁ d₂ d₃` ($R > 0$) is a dual $(-1)$-catenary on $[a, b]$
    ($a < b$) if and only if $[a, b] \subseteq \{x \in \mathbb{R} : |x - m| < R\}$.
-4. **Reversed-catenary specializations (Example 2.6, Eq. `\eqref{reverse}`)**: setting
+4. **Reversed-catenary specializations (Example 2.6, Eq. (16))**: setting
    $d_1 = d_2 = d_3 = 0$ in `catenaryProfile` and `negOneCatenaryProfile` recovers
    `reversedCatenary` on $\frac{1}{c}\cosh(c x + m)$ and $\sqrt{R^2 - (x - m)^2}$, which are
    stationary dual $1$- and $(-1)$-catenaries (`catenaryProfile_zero_constants_eq_reversedCatenary`,
@@ -81,17 +81,16 @@ non-degenerate curves verifying joint hypothesis consistency (`arXiv:2603.02107v
 
 ## Source correspondence
 
-- `dualstationary.tex`: Section 2 (lines 150–179, Proposition 2.1,
-   Eq. `\eqref{eqsplit}`; lines 277–311, Proposition 2.4, Eq. `\eqref{s1}`; lines 315–360,
-   Proposition 2.5, Eq. `\eqref{s2}`; lines 364–367, Example 2.6) and Section 3 (Theorem 3.2 and
-   Corollary 3.3 instantiated on concrete curves).
+- `dualstationary.tex`: Section 2 (lines 150–179, Proposition 2.1, Eq. (5); lines 277–311,
+  Proposition 2.4, Eq. (14); lines 315–360, Proposition 2.5, Eq. (15); lines 364–367, Example 2.6)
+  and Section 3 (Theorem 3.2 and Corollary 3.3 instantiated on concrete curves).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_02107
 
@@ -147,7 +146,7 @@ theorem catenaryProfile_def (c m v d₁ d₂ d₃ x : ℝ) :
         (fun t ↦ (v / c) * Real.cosh (c * t + m) + c * d₁ * t -
           d₁ * Real.tanh (c * t + m) + d₂ * sech (c * t + m) + d₃)
         (fun t ↦ -v * t + d₁ * sech (c * t + m) + d₂ * Real.tanh (c * t + m))
-        x := rfl
+        x := by rfl
 
 @[simp, grind =] theorem realPart_catenaryProfile (c m v d₁ d₂ d₃ x : ℝ) :
     realPart (catenaryProfile c m v d₁ d₂ d₃ x) =
@@ -218,7 +217,7 @@ theorem negOneCatenaryProfile_def (R m v d₁ d₂ d₃ x : ℝ) :
           d₂ * √(R ^ 2 - (t - m) ^ 2) * Real.arcsin ((t - m) / R) + d₃)
         (fun t ↦ -v * t + d₁ * (t - m) +
           d₂ * (√(R ^ 2 - (t - m) ^ 2) + (t - m) * Real.arcsin ((t - m) / R)))
-        x := rfl
+        x := by rfl
 
 @[simp, grind =] theorem realPart_negOneCatenaryProfile (R m v d₁ d₂ d₃ x : ℝ) :
     realPart (negOneCatenaryProfile R m v d₁ d₂ d₃ x) =
@@ -335,7 +334,7 @@ noncomputable def nondegenerateDualCatenaryWitness (x : ℝ) : DualPlane :=
 theorem nondegenerateDualCatenaryWitness_def (x : ℝ) :
     nondegenerateDualCatenaryWitness x =
       dualGraphCurve Real.cosh (fun t ↦ Real.cosh t + t - Real.tanh t)
-        (fun t ↦ -t + sech t) x := rfl
+        (fun t ↦ -t + sech t) x := by rfl
 
 @[simp, grind =] theorem realPart_nondegenerateDualCatenaryWitness (x : ℝ) :
     realPart (nondegenerateDualCatenaryWitness x) = vec2 x (Real.cosh x) := by

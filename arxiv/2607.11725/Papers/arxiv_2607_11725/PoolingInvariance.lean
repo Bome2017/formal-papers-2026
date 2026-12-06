@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziheng Zhang, Dhivya Dharshini Kannan, Wei
    Zhang, "SLAB: Time-Lag-Aware Deep Reinforcement Learning for Flexible Job-Shop Scheduling in
-   PPVC Module Factories", arXiv:2607.11725 (v1), https://arxiv.org/abs/2607.11725. Original
+   PPVC Module Factories", arXiv:2607.11725 (v2), https://arxiv.org/abs/2607.11725. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,15 +22,16 @@ import Mathlib.Tactic.NormNum
 # Anticipatory Lag Features, Pooling-Set Invariance, and Reactive Stability
 
 This module formalizes the feature-observability, liveness-gated pooling invariance, and reactive
-rescheduling stability components of `arXiv:2607.11725v1` under standard Lean axioms:
+rescheduling stability components of `arXiv:2607.11725v2` under standard Lean axioms:
 
-1. **Anticipatory lag features and per-channel `z`-normalization (`Section IV-C`, eqs. (5)–(6))**:
+1. **Anticipatory lag features and per-channel `z`-normalization (`Algorithm 1`, lines 14–16;
+   `Section IV-E`)**:
    the static post-operation lag channel `\eta^{\mathrm{lag}}_{i,j} = \ell_{i,j}` and remaining
    in-flight lag channel `\eta^{\mathrm{rem}}_{i,j}(t)` clipped to `[0, \ell_{i,j}]`, together with
    per-channel `z`-normalization (`channelZNorm`, built on `NeuralNetwork.layerNorm`) and deleted
    row zeroing, proving that appending the two lag channels leaves the normalized values of all
    original channels identically unchanged (`channelZNorm_append_left`).
-2. **Type embeddings with liveness gating (`Section IV-D`, `\label{prop:live}`)**:
+2. **Type embeddings with liveness gating (`Algorithm 1`, lines 16–22; `Section IV-E`; `Fig. 3`)**:
    the node-liveness indicator `\lambda_u = \mathbf{1}[\mathrm{row}_u \neq \mathbf{0}]`, the
    nonzero-averaging pooling operator (`nonzeroPoolSet`, `nonzeroPool`), liveness-gated embedding
    concatenation (`concatGatedEmbedding`) versus unmasked concatenation (`concatUnmaskedEmbedding`),
@@ -40,59 +41,63 @@ rescheduling stability components of `arXiv:2607.11725v1` under standard Lean ax
    blocks (`LocalAttentionLayer.evalStack_eq_zero_of_isolated`), exact post-attention pooling-set
    invariance (`pooling_set_invariance_post_attention`), and a concrete failure witness when the
    liveness gate is omitted (`unmasked_embedding_breaks_pooling_invariance`).
-3. **Reactive rescheduling nervousness and stability-aware objective (`Section VI-F`, `Table
-VIII`)**:
-   the downstream churn predicate `IsOperationChanged`, the `scheduleNervousness` count over
-   remaining operations, the stability-aware objective `C_{\max} + w \cdot \mathrm{nervousness}`,
-   and exact zero-reassignment guarantees for `rightShiftRepair`.
+3. **Reactive rescheduling change counts and stability-aware objective (`Section VI-D`,
+   `Table IX`, note `b`)**:
+   the downstream change predicate `IsOperationChanged`, the additive `scheduleNervousness` count
+   (station reassignments plus start-time shifts exceeding `thresh`, counting an operation with both
+   twice), the stability-aware objective `C_{\max} + w \cdot \mathrm{changes}`, and exact
+   zero-reassignment guarantees for `rightShiftRepair`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2607.11725».clipLag`, `Papers.«arxiv-2607.11725».staticLagChannel`,
-  `Papers.«arxiv-2607.11725».remLagChannel`: anticipatory static and remaining in-flight lag
-  feature channels (`main.tex` equations (5)–(6)) and interval/boundary laws.
-- `Papers.«arxiv-2607.11725».channelZNorm`,
-  `Papers.«arxiv-2607.11725».channelZNorm_append_left`: per-channel `z`-normalization with
+- `Papers.arxiv_2607_11725.clipLag`, `Papers.arxiv_2607_11725.staticLagChannel`,
+  `Papers.arxiv_2607_11725.remLagChannel`: anticipatory static and remaining in-flight lag
+  feature channels (`Algorithm 1`, lines 14–15; `Table I`; `Section IV-E`) and interval/boundary
+  laws.
+- `Papers.arxiv_2607_11725.channelZNorm`,
+  `Papers.arxiv_2607_11725.channelZNorm_append_left`: per-channel `z`-normalization with
   deleted-row zeroing and exact channel-append invariance on the original `d` channels.
-- `Papers.«arxiv-2607.11725».livenessIndicator`, `Papers.«arxiv-2607.11725».nonzeroPoolSet`,
-  `Papers.«arxiv-2607.11725».nonzeroPool`, `Papers.«arxiv-2607.11725».concatGatedEmbedding`,
-  `Papers.«arxiv-2607.11725».concatUnmaskedEmbedding`: node-liveness gate `\lambda`, nonzero-row
+- `Papers.arxiv_2607_11725.livenessIndicator`, `Papers.arxiv_2607_11725.nonzeroPoolSet`,
+  `Papers.arxiv_2607_11725.nonzeroPool`, `Papers.arxiv_2607_11725.concatGatedEmbedding`,
+  `Papers.arxiv_2607_11725.concatUnmaskedEmbedding`: node-liveness gate `\lambda`, nonzero-row
   averaging pool, and gated vs. unmasked type-embedding concatenation.
-- `Papers.«arxiv-2607.11725».nonzeroPoolSet_concatGatedEmbedding`,
-  `Papers.«arxiv-2607.11725».LocalAttentionLayer`,
-  `Papers.«arxiv-2607.11725».LocalAttentionLayer.evalStack_eq_zero_of_isolated`,
-  `Papers.«arxiv-2607.11725».pooling_set_invariance_post_attention`,
-  `Papers.«arxiv-2607.11725».unmasked_embedding_breaks_pooling_invariance`: `Proposition 2`
-  (pre-attention and post-attention pooling-set invariance under liveness gating, plus sharpness
-  when gating is omitted).
-- `Papers.«arxiv-2607.11725».IsOperationChanged`, `Papers.«arxiv-2607.11725».scheduleNervousness`,
-  `Papers.«arxiv-2607.11725».machineReassignmentCount`,
-  `Papers.«arxiv-2607.11725».stabilityObjective`,
-  `Papers.«arxiv-2607.11725».machineReassignmentCount_rightShiftRepair_eq_zero`: reactive
-  rescheduling churn metrics and stability-aware objective (`Section VI-F`, `Table VIII`).
+- `Papers.arxiv_2607_11725.nonzeroPoolSet_concatGatedEmbedding`,
+  `Papers.arxiv_2607_11725.LocalAttentionLayer`,
+  `Papers.arxiv_2607_11725.LocalAttentionLayer.evalStack_eq_zero_of_isolated`,
+  `Papers.arxiv_2607_11725.pooling_set_invariance_post_attention`,
+  `Papers.arxiv_2607_11725.unmasked_embedding_breaks_pooling_invariance`: pre-attention and
+  post-attention pooling-set invariance under liveness gating (`Algorithm 1`, lines 16–22), plus
+  sharpness when gating is omitted.
+- `Papers.arxiv_2607_11725.IsOperationChanged`, `Papers.arxiv_2607_11725.machineReassignmentCount`,
+  `Papers.arxiv_2607_11725.startTimeShiftCount`, `Papers.arxiv_2607_11725.scheduleNervousness`,
+  `Papers.arxiv_2607_11725.stabilityObjective`,
+  `Papers.arxiv_2607_11725.machineReassignmentCount_rightShiftRepair_eq_zero`: reactive
+  rescheduling change metrics and stability-aware objective (`Section VI-D`, `Table IX`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.11725v1`), Section IV-C: equations (5)–(6)
-  (`staticLagChannel`, `remLagChannel`) and channel-normalization independence
-  (`channelZNorm_append_left`).
-- `main.tex`, Section IV-D and `\label{prop:live}` (`Proposition 2`):
-  `livenessIndicator`, `nonzeroPoolSet`, `nonzeroPool`, `concatGatedEmbedding`,
+- `alg_rollout.tex` (`Algorithm 1`, lines 14–16), `notation_table.tex` (`Table I`, lines 23–24),
+  and `main.tex` (`arXiv:2607.11725v2`), `Section IV-E` (`main.tex:571–576`):
+  `staticLagChannel`, `remLagChannel`, and `channelZNorm_append_left`.
+- `alg_rollout.tex` (`Algorithm 1`, lines 16–22), `fig_architecture.tex` (`Figure 3`), and
+  `main.tex`, `Section IV-E` (`main.tex:577–582`; stated as Proposition 2 in the initial preprint
+  version): `livenessIndicator`, `nonzeroPoolSet`, `nonzeroPool`, `concatGatedEmbedding`,
   `nonzeroPoolSet_concatGatedEmbedding`, `LocalAttentionLayer.evalStack_eq_zero_of_isolated`,
   `pooling_set_invariance_post_attention`, and `unmasked_embedding_breaks_pooling_invariance`.
-- `main.tex`, Section VI-F (`\label{sec:reactive}`) and
-  `\label{tab:reactive}` (`Table VIII` notes `\dag`, `\S`): `IsOperationChanged`,
-  `scheduleNervousness`, `machineReassignmentCount`, `stabilityObjective`, and
+- `main.tex`, `Section VI-D` (`main.tex:1080–1092`) and `Table IX`, note `b`
+  (`main.tex:1158–1159`): `IsOperationChanged`, `machineReassignmentCount`, `startTimeShiftCount`,
+  `scheduleNervousness`, `stabilityObjective`, and
   `machineReassignmentCount_rightShiftRepair_eq_zero`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_11725
 
-/-! ### Adaptation 2: Anticipatory Lag Features and Per-Channel Normalization (`Section IV-C`) -/
+/-! ### Anticipatory Lag Features and Per-Channel Normalization (`Algorithm 1`, lines 14–16) -/
 
 /-- Clip a real quantity `x` to `[0, hi]` via `max 0 (min hi x)`. -/
+@[expose]
 def clipLag (x hi : ℝ) : ℝ :=
   max 0 (min hi x)
 
@@ -104,15 +109,17 @@ theorem clipLag_mem_Icc (x : ℝ) {hi : ℝ} (hhi : 0 ≤ hi) :
   rw [clipLag_def]
   exact ⟨le_max_left 0 _, max_le hhi (min_le_left hi x)⟩
 
-/-- Static post-operation lag feature `\eta^{\mathrm{lag}}_{i,j} = \ell_{i,j}` (`main.tex` eq. (5)).
--/
+/-- Static post-operation lag feature `\eta^{\mathrm{lag}}_{i,j} = \ell_{i,j}` (`Algorithm 1`,
+line 14; `Table I`, line 23; `Section IV-E`). -/
+@[expose]
 def staticLagChannel {n m nOpTypes nStationTypes : ℕ}
     (inst : FJSPInstance n m nOpTypes nStationTypes) (i : Fin n) (j : Fin (inst.opCount i)) : ℝ :=
   inst.lag i j
 
-/-- Remaining in-flight lag feature (`main.tex` eq. (6)):
+/-- Remaining in-flight lag feature (`Algorithm 1`, line 15; `Table I`, line 24; `Section IV-E`):
 `\eta^{\mathrm{rem}}_{i,j}(t) = \mathbf{1}[O_{i,j}\text{ scheduled}] \cdot
   \mathrm{clip}(c_{i,j} + \ell_{i,j} - t, 0, \ell_{i,j})`. -/
+@[expose]
 def remLagChannel {n m nOpTypes nStationTypes : ℕ}
     {inst : FJSPInstance n m nOpTypes nStationTypes}
     (ps : PartialSchedule inst) (i : Fin n) (j : Fin (inst.opCount i)) : ℝ :=
@@ -145,7 +152,7 @@ theorem remLagChannel_of_unscheduled {n m nOpTypes nStationTypes : ℕ}
     (ps : PartialSchedule inst) {i : Fin n} {j : Fin (inst.opCount i)}
     (h : ps.isScheduled i j = false) :
     remLagChannel ps i j = 0 := by
-  simp [remLagChannel_def, h]
+  simp [remLagChannel_def ps, h]
 
 /-- Once the post-operation lag has elapsed (`c_{i,j} + \ell_{i,j} ≤ t`), `remLagChannel = 0`. -/
 theorem remLagChannel_eq_zero_of_elapsed {n m nOpTypes nStationTypes : ℕ}
@@ -174,8 +181,7 @@ theorem remLagChannel_at_completion {n m nOpTypes nStationTypes : ℕ}
   have hsub : ps.realizedComp i j + inst.lag i j - ps.realizedComp i j = inst.lag i j := by ring
   rw [hsub, min_self, max_eq_right (inst.lag_nonneg i j)]
 
-/-- When `\ell ≡ 0`, both anticipatory lag channels vanish identically (`main.tex`, Section IV-A).
--/
+/-- When `\ell ≡ 0`, both anticipatory lag channels vanish identically (`Section IV-E`). -/
 theorem lagChannels_eq_zero_of_lag_zero {n m nOpTypes nStationTypes : ℕ}
     {inst : FJSPInstance n m nOpTypes nStationTypes}
     (hlag : ∀ (i : Fin n) (j : Fin (inst.opCount i)), inst.lag i j = 0)
@@ -188,6 +194,7 @@ theorem lagChannels_eq_zero_of_lag_zero {n m nOpTypes nStationTypes : ℕ}
 
 /-- Concatenate two feature matrices `X : Fin N → Fin d₁ → ℝ` and `Y : Fin N → Fin d₂ → ℝ` along
 the channel axis via `Fin.addCases`. -/
+@[expose]
 def appendChannels {N d₁ d₂ : ℕ} (X : Fin N → Fin d₁ → ℝ) (Y : Fin N → Fin d₂ → ℝ) :
     Fin N → Fin (d₁ + d₂) → ℝ :=
   fun u ↦ Fin.addCases (X u) (Y u)
@@ -205,8 +212,9 @@ lemma appendChannels_natAdd {N d₁ d₂ : ℕ} (X : Fin N → Fin d₁ → ℝ)
   simp [appendChannels]
 
 /-- Per-channel `z`-normalization across all `N` nodes followed by zeroing finished (`deleted`)
-rows (`Algorithm 1`, line 31, and `main.tex`, Section IV-B/C), expressed directly via
-`NeuralNetwork.layerNorm eps 1 0` on each channel column `u ↦ X u c`. -/
+rows (`Algorithm 1`, line 16), expressed directly via `NeuralNetwork.layerNorm eps 1 0` on each
+channel column `u ↦ X u c`. -/
+@[expose]
 noncomputable def channelZNorm {N d : ℕ} (eps : ℝ) (deleted : Finset (Fin N))
     (X : Fin N → Fin d → ℝ) : Fin N → Fin d → ℝ :=
   fun u c ↦
@@ -227,9 +235,9 @@ theorem channelZNorm_of_mem_deleted {N d : ℕ} (eps : ℝ) (deleted : Finset (F
   ext c
   simp [channelZNorm_def, hu]
 
-/-- Exact channel-append invariance (`Section IV-C`, `main.tex:505–509`): because per-channel
-`z`-normalization normalizes each channel column independently across nodes and zeroes deleted rows
-entrywise, appending extra feature channels `Y` (such as `\eta^{\mathrm{lag}}` and
+/-- Exact channel-append invariance (`Algorithm 1`, lines 14–16; `Section IV-E`): because
+per-channel `z`-normalization normalizes each channel column independently across nodes and zeroes
+deleted rows entrywise, appending extra feature channels `Y` (such as `\eta^{\mathrm{lag}}` and
 `\eta^{\mathrm{rem}}` widening `10` channels to `12`) leaves the normalized values of all original
 `d₁` channels identically unchanged on every node. -/
 theorem channelZNorm_append_left {N d₁ d₂ : ℕ} (eps : ℝ) (deleted : Finset (Fin N))
@@ -238,10 +246,11 @@ theorem channelZNorm_append_left {N d₁ d₂ : ℕ} (eps : ℝ) (deleted : Fins
       channelZNorm eps deleted X u c := by
   simp [channelZNorm_def]
 
-/-! ### Adaptation 3 & Proposition 2: Type Embeddings With Liveness Masking (`\label{prop:live}`) -/
+/-! ### Type Embeddings With Liveness Masking (`Algorithm 1`, lines 17–22; `Section IV-E`) -/
 
-/-- Node-liveness indicator `\lambda_u = \mathbf{1}[\mathrm{row}_u \neq \mathbf{0}]` (`main.tex`,
-Section IV-D), returning `0` when the entire feature row is `0` and `1` otherwise. -/
+/-- Node-liveness indicator `\lambda_u = \mathbf{1}[\mathrm{row}_u \neq \mathbf{0}]` (`Algorithm 1`,
+lines 19–20), returning `0` when the entire feature row is `0` and `1` otherwise. -/
+@[expose]
 noncomputable def livenessIndicator {d : ℕ} (row : Fin d → ℝ) : ℝ := by
   classical
   exact if row = 0 then 0 else 1
@@ -254,8 +263,9 @@ theorem livenessIndicator_of_ne_zero {d : ℕ} {row : Fin d → ℝ} (h : row �
     livenessIndicator row = 1 := by
   simp [livenessIndicator, h]
 
-/-- Set of nodes selected by DANIEL's nonzero-averaging pool (`main.tex`, Section IV-B/D):
+/-- Set of nodes selected by DANIEL's nonzero-averaging pool (`Fig. 3`, `Section IV-D`):
 precisely those nodes whose feature/activation row is not identically zero. -/
+@[expose]
 noncomputable def nonzeroPoolSet {N d : ℕ} (X : Fin N → Fin d → ℝ) : Finset (Fin N) := by
   classical
   exact Finset.univ.filter (fun u ↦ X u ≠ 0)
@@ -266,30 +276,33 @@ theorem mem_nonzeroPoolSet_iff {N d : ℕ} {X : Fin N → Fin d → ℝ} {u : Fi
   classical
   simp [nonzeroPoolSet]
 
-/-- Nonzero-averaging global pooling operator (`main.tex`, Section IV-B/D): averages node rows over
+/-- Nonzero-averaging global pooling operator (`Fig. 3`, `Section IV-D`): averages node rows over
 `nonzeroPoolSet X` (`0` if all rows vanish). -/
+@[expose]
 noncomputable def nonzeroPool {N d : ℕ} (X : Fin N → Fin d → ℝ) : Fin d → ℝ :=
   let S := nonzeroPoolSet X
   if S.card = 0 then 0 else fun c ↦ (∑ u ∈ S, X u c) / (S.card : ℝ)
 
-/-- Liveness-gated type-embedding concatenation (`Algorithm 1`, lines 32–35, and `main.tex`,
-Section IV-D): appends `\lambda_u \cdot \mathbf{e}_u` to each normalized backbone row `X u`. -/
+/-- Liveness-gated type-embedding concatenation (`Algorithm 1`, lines 17–20; `Section IV-E`):
+appends `\lambda_u \cdot \mathbf{e}_u` to each normalized backbone row `X u`. -/
+@[expose]
 noncomputable def concatGatedEmbedding {N d dEmb : ℕ}
     (X : Fin N → Fin d → ℝ) (E : Fin N → Fin dEmb → ℝ) :
     Fin N → Fin (d + dEmb) → ℝ :=
   appendChannels X (fun u ↦ livenessIndicator (X u) • E u)
 
-/-- Naive unmasked type-embedding concatenation (`main.tex`, Section IV-D): appends `\mathbf{e}_u`
-directly without liveness gating. -/
+/-- Naive unmasked type-embedding concatenation: appends `\mathbf{e}_u` directly without liveness
+gating. -/
+@[expose]
 def concatUnmaskedEmbedding {N d dEmb : ℕ}
     (X : Fin N → Fin d → ℝ) (E : Fin N → Fin dEmb → ℝ) :
     Fin N → Fin (d + dEmb) → ℝ :=
   appendChannels X E
 
-/-- Row-zero equivalence under liveness gating (`Proposition 2` proof, `main.tex:546–550`):
-for *every* type-embedding table `E` and *every* node `u` (including live nodes whose normalized
-feature row happens to be `0`), the liveness-gated row `concatGatedEmbedding X E u` is identically
-zero if and only if the unmodified backbone row `X u` is identically zero. -/
+/-- Row-zero equivalence under liveness gating (`Algorithm 1`, line 19): for *every*
+type-embedding table `E` and *every* node `u` (including live nodes whose normalized feature row
+happens to be `0`), the liveness-gated row `concatGatedEmbedding X E u` is identically zero if and
+only if the unmodified backbone row `X u` is identically zero. -/
 theorem concatGatedEmbedding_eq_zero_iff {N d dEmb : ℕ}
     (X : Fin N → Fin d → ℝ) (E : Fin N → Fin dEmb → ℝ) (u : Fin N) :
     concatGatedEmbedding X E u = 0 ↔ X u = 0 := by
@@ -302,7 +315,7 @@ theorem concatGatedEmbedding_eq_zero_iff {N d dEmb : ℕ}
     · simp [concatGatedEmbedding, h]
     · simp [concatGatedEmbedding, h]
 
-/-- Pre-attention pooling-set invariance (`Proposition 2`, pre-attention form): liveness-gated
+/-- Pre-attention pooling-set invariance (`Algorithm 1`, line 19; `Fig. 3`): liveness-gated
 type-embedding concatenation selects the exact same nonzero-row set as the unmodified backbone `X`,
 in every state and for every embedding matrix `E`. -/
 theorem nonzeroPoolSet_concatGatedEmbedding {N d dEmb : ℕ}
@@ -314,6 +327,7 @@ theorem nonzeroPoolSet_concatGatedEmbedding {N d dEmb : ℕ}
 /-! ### Post-Attention Zero-Row Preservation on Canonical `NeuralNetwork.MultiHeadAttention` -/
 
 /-- An affine layer `L : NeuralNetwork.AffineLayer m n` is linear (zero-bias) if `L.bias = 0`. -/
+@[expose]
 def IsZeroBiasAffine {m n : ℕ} (L : NeuralNetwork.AffineLayer m n) : Prop :=
   L.bias = 0
 
@@ -326,13 +340,15 @@ lemma isZeroBiasAffine_eval_zero {m n : ℕ} {L : NeuralNetwork.AffineLayer m n}
 linear (zero-bias) value and output projections when `(M.heads k).wv.bias = 0` for every head `k`
 and `M.wo.bias = 0`. (Note that query and key projections `wq`, `wk` may have arbitrary weights and
 arbitrary biases!) -/
+@[expose]
 def IsLinearValueOutputMHA {h dModel dK dV : ℕ}
     (M : NeuralNetwork.MultiHeadAttention h dModel dK dV) : Prop :=
   (∀ k : Fin h, IsZeroBiasAffine (M.heads k).wv) ∧ IsZeroBiasAffine M.wo
 
-/-- Mask-isolation condition from the proof of `Proposition 2` (`main.tex:541–544`): every deleted
-node `u ∈ deleted` has its neighbor links masked so that in local attention it can attend at most
-to its own row (`allowed u ⊆ {u}`). -/
+/-- Mask-isolation condition for deleted (finished) nodes (`Algorithm 1`, lines 16–22): every
+deleted node `u ∈ deleted` has its neighbor links masked so that in local attention it can attend
+at most to its own row (`allowed u ⊆ {u}`). -/
+@[expose]
 def IsolatesDeleted {N : ℕ} (deleted : Finset (Fin N))
     (allowed : Fin N → Finset (Fin N)) : Prop :=
   ∀ u ∈ deleted, allowed u ⊆ {u}
@@ -389,6 +405,7 @@ namespace LocalAttentionLayer
 
 /-- Zero-bias / zero-preserving well-formedness of a `LocalAttentionLayer`: linear value/output
 projections in `attn`, linear `ff1`/`ff2` projections, and `act 0 = 0`. -/
+@[expose]
 def PreservesZero {h dModel dK dV dFF : ℕ}
     (L : LocalAttentionLayer h dModel dK dV dFF) : Prop :=
   IsLinearValueOutputMHA L.attn ∧
@@ -398,6 +415,7 @@ def PreservesZero {h dModel dK dV dFF : ℕ}
 
 /-- Evaluate one `LocalAttentionLayer` under attention mask `allowed`:
 `Y_u = X_u + \mathrm{MHA}(X)_u`, followed by `Y_u + W_2 \sigma(W_1 Y_u)`. -/
+@[expose]
 noncomputable def eval {h dModel dK dV dFF N : ℕ}
     (L : LocalAttentionLayer h dModel dK dV dFF)
     (allowed : Fin N → Finset (Fin N))
@@ -406,6 +424,7 @@ noncomputable def eval {h dModel dK dV dFF N : ℕ}
   fun u ↦ Y u + L.ff2.eval (NeuralNetwork.multidimAct L.act (L.ff1.eval (Y u)))
 
 /-- Evaluate a multi-layer stack of `LocalAttentionLayer` blocks sequentially. -/
+@[expose]
 noncomputable def evalStack {h dModel dK dV dFF N : ℕ}
     (layers : List (LocalAttentionLayer h dModel dK dV dFF))
     (allowed : Fin N → Finset (Fin N))
@@ -429,9 +448,9 @@ theorem eval_eq_zero_of_isolated {h dModel dK dV dFF N : ℕ}
     simp [hL.2.2.2]
   rw [hact, isZeroBiasAffine_eval_zero hL.2.2.1, add_zero]
 
-/-- Multi-layer zero preservation (`Proposition 2` proof, `main.tex:541–545`): across any stack of
-zero-preserving `LocalAttentionLayer` blocks under a mask `allowed` that isolates `deleted` nodes,
-every deleted zero row stays *identically zero* at every layer. -/
+/-- Multi-layer zero preservation (`Algorithm 1`, lines 16–22): across any stack of zero-preserving
+`LocalAttentionLayer` blocks under a mask `allowed` that isolates `deleted` nodes, every deleted
+zero row stays *identically zero* at every layer. -/
 theorem evalStack_eq_zero_of_isolated {h dModel dK dV dFF N : ℕ}
     (layers : List (LocalAttentionLayer h dModel dK dV dFF))
     (hlayers : ∀ L ∈ layers, L.PreservesZero)
@@ -454,7 +473,8 @@ theorem evalStack_eq_zero_of_isolated {h dModel dK dV dFF N : ℕ}
 
 end LocalAttentionLayer
 
-/-- Post-attention `Proposition 2` (`\label{prop:live}`, `main.tex:535–556`):
+/-- Post-attention liveness-gated pooling-set invariance (`Algorithm 1`, lines 16–22; `Fig. 3`;
+`Section IV-E`; stated as Proposition 2 in the initial preprint version):
 Let `X : Fin N → Fin d → ℝ` be any normalized backbone feature matrix whose deleted nodes
 `u ∈ deleted` have zero rows (`∀ u ∈ deleted, X u = 0`), and let `allowed` isolate deleted nodes
 (`IsolatesDeleted deleted allowed`). Then for *every* type-embedding table `E`, any unmodified
@@ -467,7 +487,7 @@ attention stack `layersBase`, and any augmented attention stack `layersAug` of z
    either post-attention `nonzeroPoolSet`.
 3. Consequently, whenever all non-deleted (live) nodes have nonzero post-attention representations
    in both networks, both post-attention nonzero-averaging pools select the exact same live node
-   set `Finset.univ \ deleted` (`mask-determined, independent of post-attention values`). -/
+   set `Finset.univ \ deleted` (mask-determined, independent of post-attention values). -/
 theorem pooling_set_invariance_post_attention {h d dEmb dK dV dFF N : ℕ}
     (deleted : Finset (Fin N)) (allowed : Fin N → Finset (Fin N))
     (hiso : IsolatesDeleted deleted allowed)
@@ -517,11 +537,11 @@ theorem pooling_set_invariance_post_attention {h d dEmb dK dV dFF N : ℕ}
       fun ⟨_, hnot⟩ ↦ (hlive u hnot).1⟩
   exact ⟨heq_aug, heq_base, heq_aug.trans heq_base.symm⟩
 
-/-- Sharpness / necessity of liveness gating (`main.tex:527–530`): if a deleted node `u ∈ deleted`
-has zero backbone row `X u = 0` and a nonzero type embedding `E u ≠ 0`, naive unmasked
-concatenation makes row `u` nonzero and re-admits the deleted node `u` into `nonzeroPoolSet`,
-strictly violating pooling-set invariance (`u ∈ nonzeroPoolSet (concatUnmaskedEmbedding X E)` while
-`u ∉ nonzeroPoolSet X`). -/
+/-- Sharpness / necessity of liveness gating (`Algorithm 1`, line 19): if a deleted node
+`u ∈ deleted` has zero backbone row `X u = 0` and a nonzero type embedding `E u ≠ 0`, naive
+unmasked concatenation makes row `u` nonzero and re-admits the deleted node `u` into
+`nonzeroPoolSet`, strictly violating pooling-set invariance
+(`u ∈ nonzeroPoolSet (concatUnmaskedEmbedding X E)` while `u ∉ nonzeroPoolSet X`). -/
 theorem unmasked_embedding_breaks_pooling_invariance {N d dEmb : ℕ}
     {X : Fin N → Fin d → ℝ} {E : Fin N → Fin dEmb → ℝ} {u : Fin N}
     (hu_zero : X u = 0) (hE_ne : E u ≠ 0) :
@@ -543,14 +563,40 @@ theorem unmasked_embedding_breaks_pooling_invariance {N d dEmb : ℕ}
 /-- Concrete non-vacuity witness for `pooling_set_invariance_post_attention` on `N = 2` nodes
 (node `0` deleted with zero row, node `1` live with nonzero row, `d = 2, dEmb = 1, h = 1,
 dK = 1, dV = 1, dFF = 1`) through a genuinely nontrivial `1`-layer `LocalAttentionLayer` stack
-with nonzero weights and `ReLU` activation `fun x ↦ max 0 x`. -/
+with nonzero attention projections (`wq`, `wk`, `wv`, `wo` all nonzero, plus nonzero query/key
+biases), nonzero ReLU MLP weights, asymmetric mask (`allowed 0 = {0}`, `allowed 1 = {0, 1}`),
+and `ReLU` activation `fun x ↦ max 0 x`. -/
 theorem exists_nontrivial_post_attention_pooling_witness :
     ∃ (deleted : Finset (Fin 2)) (allowed : Fin 2 → Finset (Fin 2))
       (X : Fin 2 → Fin 2 → ℝ) (E : Fin 2 → Fin 1 → ℝ)
       (LBase : LocalAttentionLayer 1 2 1 1 1)
       (LAug : LocalAttentionLayer 1 3 1 1 1),
       deleted = {0} ∧
+      allowed 0 = {0} ∧
+      allowed 1 = {0, 1} ∧
       IsolatesDeleted deleted allowed ∧
+      X 0 = 0 ∧
+      X 1 ≠ 0 ∧
+      E 0 ≠ 0 ∧
+      E 1 ≠ 0 ∧
+      (LBase.attn.heads 0).wq.weight ≠ 0 ∧
+      (LBase.attn.heads 0).wq.bias ≠ 0 ∧
+      (LBase.attn.heads 0).wk.weight ≠ 0 ∧
+      (LBase.attn.heads 0).wk.bias ≠ 0 ∧
+      (LBase.attn.heads 0).wv.weight ≠ 0 ∧
+      LBase.attn.wo.weight ≠ 0 ∧
+      LBase.ff1.weight ≠ 0 ∧
+      LBase.ff2.weight ≠ 0 ∧
+      LBase.act = (fun x ↦ max 0 x) ∧
+      (LAug.attn.heads 0).wq.weight ≠ 0 ∧
+      (LAug.attn.heads 0).wq.bias ≠ 0 ∧
+      (LAug.attn.heads 0).wk.weight ≠ 0 ∧
+      (LAug.attn.heads 0).wk.bias ≠ 0 ∧
+      (LAug.attn.heads 0).wv.weight ≠ 0 ∧
+      LAug.attn.wo.weight ≠ 0 ∧
+      LAug.ff1.weight ≠ 0 ∧
+      LAug.ff2.weight ≠ 0 ∧
+      LAug.act = (fun x ↦ max 0 x) ∧
       LBase.PreservesZero ∧
       LAug.PreservesZero ∧
       nonzeroPoolSet (LocalAttentionLayer.evalStack [LAug] allowed (concatGatedEmbedding X E)) =
@@ -558,24 +604,31 @@ theorem exists_nontrivial_post_attention_pooling_witness :
       nonzeroPoolSet (LocalAttentionLayer.evalStack [LBase] allowed X) = {1} ∧
       nonzeroPoolSet (concatUnmaskedEmbedding X E) = {0, 1} := by
   let deleted : Finset (Fin 2) := {0}
-  let allowed : Fin 2 → Finset (Fin 2) := fun u ↦ {u}
+  let allowed : Fin 2 → Finset (Fin 2) := fun u ↦ if u = 0 then {0} else {0, 1}
   let X : Fin 2 → Fin 2 → ℝ := fun u _ ↦ if u = 0 then 0 else 1
   let E : Fin 2 → Fin 1 → ℝ := fun _ _ ↦ 2
-  let zeroHead2 : NeuralNetwork.AttentionHead 2 1 1 :=
-    { wq := ⟨0, 0⟩, wk := ⟨0, 0⟩, wv := ⟨0, 0⟩ }
-  let zeroHead3 : NeuralNetwork.AttentionHead 3 1 1 :=
-    { wq := ⟨0, 0⟩, wk := ⟨0, 0⟩, wv := ⟨0, 0⟩ }
+  let head2 : NeuralNetwork.AttentionHead 2 1 1 :=
+    { wq := ⟨Matrix.of fun _ _ ↦ 1, fun _ ↦ 1⟩
+      wk := ⟨Matrix.of fun _ _ ↦ 1, fun _ ↦ 1⟩
+      wv := ⟨Matrix.of fun _ _ ↦ 1, 0⟩ }
+  let head3 : NeuralNetwork.AttentionHead 3 1 1 :=
+    { wq := ⟨Matrix.of fun _ _ ↦ 1, fun _ ↦ 1⟩
+      wk := ⟨Matrix.of fun _ _ ↦ 1, fun _ ↦ 1⟩
+      wv := ⟨Matrix.of fun _ _ ↦ 1, 0⟩ }
   let LBase : LocalAttentionLayer 1 2 1 1 1 :=
-    { attn := { heads := fun _ ↦ zeroHead2, wo := ⟨0, 0⟩ }
+    { attn := { heads := fun _ ↦ head2, wo := ⟨Matrix.of fun _ _ ↦ 1, 0⟩ }
       ff1 := ⟨Matrix.of fun _ _ ↦ 1, 0⟩
       ff2 := ⟨Matrix.of fun _ _ ↦ 1, 0⟩
       act := fun x ↦ max 0 x }
   let LAug : LocalAttentionLayer 1 3 1 1 1 :=
-    { attn := { heads := fun _ ↦ zeroHead3, wo := ⟨0, 0⟩ }
+    { attn := { heads := fun _ ↦ head3, wo := ⟨Matrix.of fun _ _ ↦ 1, 0⟩ }
       ff1 := ⟨Matrix.of fun _ _ ↦ 1, 0⟩
       ff2 := ⟨Matrix.of fun _ _ ↦ 1, 0⟩
       act := fun x ↦ max 0 x }
-  have hiso : IsolatesDeleted deleted allowed := fun _ _ ↦ Finset.Subset.refl _
+  have hiso : IsolatesDeleted deleted allowed := fun u hu ↦ by
+    have hu0 : u = 0 := Finset.mem_singleton.mp hu
+    subst hu0
+    simp [allowed]
   have hBase0 : LBase.PreservesZero := ⟨⟨fun _ ↦ rfl, rfl⟩, rfl, rfl, max_self 0⟩
   have hAug0 : LAug.PreservesZero := ⟨⟨fun _ ↦ rfl, rfl⟩, rfl, rfl, max_self 0⟩
   have hdel_zero : ∀ u ∈ deleted, X u = 0 := fun u hu ↦ by
@@ -593,86 +646,110 @@ theorem exists_nontrivial_post_attention_pooling_witness :
       · exact (hu (Finset.mem_singleton_self 0)).elim
       · rfl
     subst hu1
+    have hX_nonneg : ∀ j : Fin 2, ∀ c : Fin 2, 0 ≤ X j c := fun j _ ↦ by
+      fin_cases j <;> simp [X]
+    let G := concatGatedEmbedding X E
+    have hlive1 : livenessIndicator (X 1) = 1 := by
+      apply livenessIndicator_of_ne_zero
+      intro hz
+      have hx0 := congr_fun hz 0
+      simp [X] at hx0
+    have hG_nonneg : ∀ j : Fin 2, ∀ c : Fin (2 + 1), 0 ≤ G j c := fun j c ↦ by
+      refine Fin.addCases (fun c₁ ↦ ?_) (fun c₂ ↦ ?_) c
+      · simp [G, concatGatedEmbedding, hX_nonneg j c₁]
+      · fin_cases j
+        · have hx0 : X 0 = 0 := by ext; simp [X]
+          simp [G, concatGatedEmbedding, hx0]
+        · simp [G, concatGatedEmbedding, hlive1, E]
     refine ⟨fun h0 ↦ ?_, fun h0 ↦ ?_⟩
-    · have hattn_vec : LBase.attn.eval allowed X X 1 = 0 := by
-        ext r
-        simp [LBase, NeuralNetwork.MultiHeadAttention.eval_apply,
-          NeuralNetwork.AffineLayer.eval_apply, Matrix.zero_mulVec]
-      have hvec : LocalAttentionLayer.evalStack [LBase] allowed X 1 =
-          X 1 + LBase.ff2.eval (NeuralNetwork.multidimAct LBase.act (LBase.ff1.eval (X 1))) := by
-        change (X 1 + LBase.attn.eval allowed X X 1) +
-            LBase.ff2.eval (NeuralNetwork.multidimAct LBase.act
-              (LBase.ff1.eval (X 1 + LBase.attn.eval allowed X X 1))) = _
-        rw [hattn_vec, add_zero]
-      rw [hvec] at h0
+    · have hhead_nonneg : 0 ≤ head2.eval allowed X X 1 0 := by
+        rw [NeuralNetwork.AttentionHead.eval_apply,
+          NeuralNetwork.scaledDotProductAttention_apply]
+        refine Finset.sum_nonneg fun j _ ↦ mul_nonneg
+          (NeuralNetwork.attentionWeights_nonneg _ _ _ _ _) ?_
+        simp only [head2, NeuralNetwork.AffineLayer.eval_apply, Pi.zero_apply, add_zero,
+          Matrix.mulVec, dotProduct, Matrix.of_apply, one_mul]
+        exact Finset.sum_nonneg fun c _ ↦ hX_nonneg j c
+      have hattn_nonneg : ∀ r : Fin 2, 0 ≤ LBase.attn.eval allowed X X 1 r := fun r ↦ by
+        rw [NeuralNetwork.MultiHeadAttention.eval_apply, NeuralNetwork.AffineLayer.eval_apply]
+        have hbias : LBase.attn.wo.bias r = 0 := rfl
+        rw [hbias, add_zero, Matrix.mulVec, dotProduct, Fin.sum_univ_one]
+        exact mul_nonneg (by simp [LBase]) hhead_nonneg
+      let Y1 := X 1 + LBase.attn.eval allowed X X 1
+      have hff2_nonneg :
+          0 ≤ LBase.ff2.eval (NeuralNetwork.multidimAct LBase.act (LBase.ff1.eval Y1)) 0 := by
+        change 0 ≤ (∑ j : Fin 1, LBase.ff2.weight 0 j * max 0 (LBase.ff1.eval Y1 j)) +
+          LBase.ff2.bias 0
+        rw [Fin.sum_univ_one]
+        have hbias : LBase.ff2.bias 0 = 0 := rfl
+        rw [hbias, add_zero]
+        exact mul_nonneg (by simp [LBase]) (le_max_left 0 _)
+      have hge1 : 1 ≤ LocalAttentionLayer.evalStack [LBase] allowed X 1 0 := by
+        change 1 ≤ (X 1 0 + LBase.attn.eval allowed X X 1 0) + LBase.ff2.eval
+          (NeuralNetwork.multidimAct LBase.act (LBase.ff1.eval Y1)) 0
+        have hx10 : X 1 0 = 1 := by simp [X]
+        linarith [hattn_nonneg 0, hff2_nonneg]
       have hc := congr_fun h0 0
-      change X 1 0 + LBase.ff2.eval
-          (NeuralNetwork.multidimAct LBase.act (LBase.ff1.eval (X 1))) 0 = 0 at hc
-      have hx10 : X 1 0 = 1 := by simp [X]
-      have hx11 : X 1 1 = 1 := by simp [X]
-      have hff1 : LBase.ff1.eval (X 1) 0 = 2 := by
-        simp [LBase, NeuralNetwork.AffineLayer.eval_apply, Matrix.mulVec, dotProduct,
-          Fin.sum_univ_two, hx10, hx11]
-        norm_num
-      have hff2 : LBase.ff2.eval
-          (NeuralNetwork.multidimAct LBase.act (LBase.ff1.eval (X 1))) 0 = 2 := by
-        change (∑ j : Fin 1, LBase.ff2.weight 0 j *
-            max 0 (LBase.ff1.eval (X 1) j)) + LBase.ff2.bias 0 = 2
-        rw [Fin.sum_univ_one, hff1]
-        dsimp [LBase]
-        norm_num
+      simp only [Pi.zero_apply] at hc
       linarith
-    · have hlive1 : livenessIndicator (X 1) = 1 := by
-        apply livenessIndicator_of_ne_zero
-        intro hz
-        have hx0 := congr_fun hz 0
-        simp [X] at hx0
-      let G := concatGatedEmbedding X E
-      have hattn_vec : LAug.attn.eval allowed G G 1 = 0 := by
-        ext r
-        simp [LAug, NeuralNetwork.MultiHeadAttention.eval_apply,
-          NeuralNetwork.AffineLayer.eval_apply, Matrix.zero_mulVec]
-      have hvec : LocalAttentionLayer.evalStack [LAug] allowed G 1 =
-          G 1 + LAug.ff2.eval (NeuralNetwork.multidimAct LAug.act (LAug.ff1.eval (G 1))) := by
-        change (G 1 + LAug.attn.eval allowed G G 1) +
-            LAug.ff2.eval (NeuralNetwork.multidimAct LAug.act
-              (LAug.ff1.eval (G 1 + LAug.attn.eval allowed G G 1))) = _
-        rw [hattn_vec, add_zero]
-      change LocalAttentionLayer.evalStack [LAug] allowed G 1 = 0 at h0
-      rw [hvec] at h0
-      have hc := congr_fun h0 0
-      change G 1 0 + LAug.ff2.eval
-          (NeuralNetwork.multidimAct LAug.act (LAug.ff1.eval (G 1))) 0 = 0 at hc
+    · have hhead_nonneg : 0 ≤ head3.eval allowed G G 1 0 := by
+        rw [NeuralNetwork.AttentionHead.eval_apply,
+          NeuralNetwork.scaledDotProductAttention_apply]
+        refine Finset.sum_nonneg fun j _ ↦ mul_nonneg
+          (NeuralNetwork.attentionWeights_nonneg _ _ _ _ _) ?_
+        simp only [head3, NeuralNetwork.AffineLayer.eval_apply, Pi.zero_apply, add_zero,
+          Matrix.mulVec, dotProduct, Matrix.of_apply, one_mul]
+        exact Finset.sum_nonneg fun c _ ↦ hG_nonneg j c
+      have hattn_nonneg : ∀ r : Fin 3, 0 ≤ LAug.attn.eval allowed G G 1 r := fun r ↦ by
+        rw [NeuralNetwork.MultiHeadAttention.eval_apply, NeuralNetwork.AffineLayer.eval_apply]
+        have hbias : LAug.attn.wo.bias r = 0 := rfl
+        rw [hbias, add_zero, Matrix.mulVec, dotProduct, Fin.sum_univ_one]
+        exact mul_nonneg (by simp [LAug]) hhead_nonneg
+      let Y1 := G 1 + LAug.attn.eval allowed G G 1
+      have hff2_nonneg :
+          0 ≤ LAug.ff2.eval (NeuralNetwork.multidimAct LAug.act (LAug.ff1.eval Y1)) 0 := by
+        change 0 ≤ (∑ j : Fin 1, LAug.ff2.weight 0 j * max 0 (LAug.ff1.eval Y1 j)) +
+          LAug.ff2.bias 0
+        rw [Fin.sum_univ_one]
+        have hbias : LAug.ff2.bias 0 = 0 := rfl
+        rw [hbias, add_zero]
+        exact mul_nonneg (by simp [LAug]) (le_max_left 0 _)
       have hg0 : G 1 0 = 1 := by
         have h := appendChannels_castAdd X (fun u ↦ livenessIndicator (X u) • E u) 1
           (0 : Fin 2)
         simpa [G, concatGatedEmbedding, X] using h
-      have hg1 : G 1 1 = 1 := by
-        have h := appendChannels_castAdd X (fun u ↦ livenessIndicator (X u) • E u) 1
-          (1 : Fin 2)
-        simpa [G, concatGatedEmbedding, X] using h
-      have hg2 : G 1 2 = 2 := by
-        have h := appendChannels_natAdd X (fun u ↦ livenessIndicator (X u) • E u) 1
-          (0 : Fin 1)
-        change G 1 (Fin.natAdd 2 (0 : Fin 1)) = 2
-        rw [show G = appendChannels X (fun u ↦ livenessIndicator (X u) • E u) from rfl, h]
-        simp [hlive1, E]
-      have hff1 : LAug.ff1.eval (G 1) 0 = 4 := by
-        simp [LAug, NeuralNetwork.AffineLayer.eval_apply, Matrix.mulVec, dotProduct,
-          Fin.sum_univ_three, hg0, hg1, hg2]
-        norm_num
-      have hff2 : LAug.ff2.eval
-          (NeuralNetwork.multidimAct LAug.act (LAug.ff1.eval (G 1))) 0 = 4 := by
-        change (∑ j : Fin 1, LAug.ff2.weight 0 j *
-            max 0 (LAug.ff1.eval (G 1) j)) + LAug.ff2.bias 0 = 4
-        rw [Fin.sum_univ_one, hff1]
-        dsimp [LAug]
-        norm_num
+      have hge1 : 1 ≤ LocalAttentionLayer.evalStack [LAug] allowed G 1 0 := by
+        change 1 ≤ (G 1 0 + LAug.attn.eval allowed G G 1 0) + LAug.ff2.eval
+          (NeuralNetwork.multidimAct LAug.act (LAug.ff1.eval Y1)) 0
+        linarith [hattn_nonneg 0, hff2_nonneg]
+      have hc := congr_fun h0 0
+      simp only [Pi.zero_apply] at hc
       linarith
   have hsdiff : (Finset.univ \ deleted : Finset (Fin 2)) = {1} := by decide
   obtain ⟨heq_aug, heq_base, _⟩ := hinv.2.2.2.2 hlive
-  refine ⟨deleted, allowed, X, E, LBase, LAug, rfl, hiso, hBase0, hAug0,
-    heq_aug.trans hsdiff, heq_base.trans hsdiff, ?_⟩
+  refine ⟨deleted, allowed, X, E, LBase, LAug, rfl, by simp [allowed], by simp [allowed],
+    hiso, by ext; simp [X], fun h ↦ by have := congr_fun h 0; simp [X] at this,
+    fun h ↦ by have := congr_fun h 0; simp [E] at this,
+    fun h ↦ by have := congr_fun h 0; simp [E] at this,
+    fun h ↦ by have := congr_fun (congr_fun h 0) 0; simp [LBase, head2] at this,
+    fun h ↦ by have := congr_fun h 0; simp [LBase, head2] at this,
+    fun h ↦ by have := congr_fun (congr_fun h 0) 0; simp [LBase, head2] at this,
+    fun h ↦ by have := congr_fun h 0; simp [LBase, head2] at this,
+    fun h ↦ by have := congr_fun (congr_fun h 0) 0; simp [LBase, head2] at this,
+    fun h ↦ by have := congr_fun (congr_fun h 0) 0; simp [LBase] at this,
+    fun h ↦ by have := congr_fun (congr_fun h 0) 0; simp [LBase] at this,
+    fun h ↦ by have := congr_fun (congr_fun h 0) 0; simp [LBase] at this,
+    rfl,
+    fun h ↦ by have := congr_fun (congr_fun h 0) 0; simp [LAug, head3] at this,
+    fun h ↦ by have := congr_fun h 0; simp [LAug, head3] at this,
+    fun h ↦ by have := congr_fun (congr_fun h 0) 0; simp [LAug, head3] at this,
+    fun h ↦ by have := congr_fun h 0; simp [LAug, head3] at this,
+    fun h ↦ by have := congr_fun (congr_fun h 0) 0; simp [LAug, head3] at this,
+    fun h ↦ by have := congr_fun (congr_fun h 0) 0; simp [LAug] at this,
+    fun h ↦ by have := congr_fun (congr_fun h 0) 0; simp [LAug] at this,
+    fun h ↦ by have := congr_fun (congr_fun h 0) 0; simp [LAug] at this,
+    rfl,
+    hBase0, hAug0, heq_aug.trans hsdiff, heq_base.trans hsdiff, ?_⟩
   ext u
   fin_cases u
   · have hbrk := unmasked_embedding_breaks_pooling_invariance (X := X) (E := E) (u := 0)
@@ -685,36 +762,47 @@ theorem exists_nontrivial_post_attention_pooling_witness :
     rw [concatUnmaskedEmbedding, appendChannels_castAdd] at hc
     simp [X] at hc
 
-/-! ### Reactive Rescheduling Nervousness and Stability-Aware Objective (`Section VI-F`) -/
+/-! ### Reactive Rescheduling Change Count and Stability-Aware Objective (`Section VI-D`) -/
 
-/-- Predicate characterizing whether an uncommitted remaining operation `op` is forced to change
-between the original schedule `orig` and reactive schedule `next` under start-time shift tolerance
-`thresh` (`Table VIII`, note `\dag`, where `thresh = 1` hour): either its assigned station
-changes or
-its start time shifts by strictly more than `thresh`. -/
+/-- Predicate characterizing whether an uncommitted remaining operation `op` changes between the
+original schedule `orig` and reactive schedule `next` under start-time shift tolerance `thresh`:
+either its assigned station changes or its start time shifts by strictly more than `thresh`. -/
+@[expose]
 def IsOperationChanged {n m nOpTypes nStationTypes : ℕ}
     {inst : FJSPInstance n m nOpTypes nStationTypes}
     (orig next : Schedule inst) (thresh : ℝ) (op : Operation inst) : Prop :=
   next.station op.1 op.2 ≠ orig.station op.1 op.2 ∨
     thresh < |next.startTime op.1 op.2 - orig.startTime op.1 op.2|
 
-/-- Schedule nervousness (`Table VIII`, note `\dag`): number of remaining (uncommitted) operations
-whose station assignment changes or whose start time shifts by strictly more than `thresh`. -/
-noncomputable def scheduleNervousness {n m nOpTypes nStationTypes : ℕ}
-    {inst : FJSPInstance n m nOpTypes nStationTypes}
-    (remaining : Finset (Operation inst)) (orig next : Schedule inst) (thresh : ℝ) : ℕ := by
-  classical
-  exact (remaining.filter (IsOperationChanged orig next thresh)).card
-
 /-- Number of remaining operations reassigned to a different station between `orig` and `next`. -/
+@[expose]
 def machineReassignmentCount {n m nOpTypes nStationTypes : ℕ}
     {inst : FJSPInstance n m nOpTypes nStationTypes}
     (remaining : Finset (Operation inst)) (orig next : Schedule inst) : ℕ :=
   (remaining.filter (fun op ↦ next.station op.1 op.2 ≠ orig.station op.1 op.2)).card
 
-/-- Stability-aware reactive rescheduling objective (`Section VI-F` and `Table VIII`, note `\S`,
-where
-`w = 0.5` and `thresh = 1`): `C_{\max} + w \cdot \mathrm{nervousness}`. -/
+/-- Number of remaining operations whose start time moves by strictly more than `thresh` between
+`orig` and `next` (`Table IX`, note `b`, where `thresh = 1` h). -/
+@[expose]
+noncomputable def startTimeShiftCount {n m nOpTypes nStationTypes : ℕ}
+    {inst : FJSPInstance n m nOpTypes nStationTypes}
+    (remaining : Finset (Operation inst)) (orig next : Schedule inst) (thresh : ℝ) : ℕ := by
+  classical
+  exact (remaining.filter
+    (fun op ↦ thresh < |next.startTime op.1 op.2 - orig.startTime op.1 op.2|)).card
+
+/-- Reactive rescheduling change count (`Table IX`, note `b`, `main.tex:1158–1159`): sum of
+station reassignments plus start-time shifts exceeding `thresh` over `remaining` operations (so an
+operation experiencing both counts twice). -/
+@[expose]
+noncomputable def scheduleNervousness {n m nOpTypes nStationTypes : ℕ}
+    {inst : FJSPInstance n m nOpTypes nStationTypes}
+    (remaining : Finset (Operation inst)) (orig next : Schedule inst) (thresh : ℝ) : ℕ :=
+  machineReassignmentCount remaining orig next + startTimeShiftCount remaining orig next thresh
+
+/-- Stability-aware reactive rescheduling objective (`Section VI-D`, `main.tex:1083–1092`, where
+`w = 0.5` and `thresh = 1`): `C_{\max} + w \cdot \mathrm{changes}`. -/
+@[expose]
 noncomputable def stabilityObjective {n m nOpTypes nStationTypes : ℕ}
     {inst : FJSPInstance n m nOpTypes nStationTypes}
     (remaining : Finset (Operation inst)) (orig next : Schedule inst)
@@ -727,15 +815,20 @@ theorem machineReassignmentCount_le_scheduleNervousness {n m nOpTypes nStationTy
     {inst : FJSPInstance n m nOpTypes nStationTypes}
     (remaining : Finset (Operation inst)) (orig next : Schedule inst) (thresh : ℝ) :
     machineReassignmentCount remaining orig next ≤
-      scheduleNervousness remaining orig next thresh := by
-  classical
-  unfold machineReassignmentCount scheduleNervousness
-  refine Finset.card_le_card fun op hop ↦ ?_
-  rw [Finset.mem_filter] at hop ⊢
-  exact ⟨hop.1, Or.inl hop.2⟩
+      scheduleNervousness remaining orig next thresh :=
+  Nat.le_add_right _ _
+
+/-- Every start-time shift exceeding `thresh` contributes to `scheduleNervousness`:
+`startTimeShiftCount ≤ scheduleNervousness`. -/
+theorem startTimeShiftCount_le_scheduleNervousness {n m nOpTypes nStationTypes : ℕ}
+    {inst : FJSPInstance n m nOpTypes nStationTypes}
+    (remaining : Finset (Operation inst)) (orig next : Schedule inst) (thresh : ℝ) :
+    startTimeShiftCount remaining orig next thresh ≤
+      scheduleNervousness remaining orig next thresh :=
+  Nat.le_add_left _ _
 
 /-- When `0 ≤ thresh`, keeping the original schedule unchanged (`next = orig`) incurs zero
-schedule nervousness (`scheduleNervousness = 0`). -/
+changes (`scheduleNervousness = 0`). -/
 @[simp, grind =]
 theorem scheduleNervousness_self {n m nOpTypes nStationTypes : ℕ}
     {inst : FJSPInstance n m nOpTypes nStationTypes}
@@ -743,16 +836,22 @@ theorem scheduleNervousness_self {n m nOpTypes nStationTypes : ℕ}
     (hthresh : 0 ≤ thresh) :
     scheduleNervousness remaining orig orig thresh = 0 := by
   classical
-  unfold scheduleNervousness
-  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-  intro op _
-  rintro (hne | hshift)
-  · exact hne rfl
-  · simp only [sub_self, abs_zero] at hshift
+  unfold scheduleNervousness machineReassignmentCount startTimeShiftCount
+  have hm : (remaining.filter (fun op ↦ orig.station op.1 op.2 ≠ orig.station op.1 op.2)).card =
+      0 := by
+    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro op _ hne
+    exact hne rfl
+  have hs : (remaining.filter
+      (fun op ↦ thresh < |orig.startTime op.1 op.2 - orig.startTime op.1 op.2|)).card = 0 := by
+    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro op _ hshift
+    simp only [sub_self, abs_zero] at hshift
     linarith
+  rw [hm, hs]
 
 /-- At `w = 0`, `stabilityObjective` reduces identically to the makespan-only objective
-`next.makespan` (`Table VIII`, note `\ddag` vs. `\S`). -/
+`next.makespan` (`Section VI-D`). -/
 @[simp, grind =]
 theorem stabilityObjective_zero_weight {n m nOpTypes nStationTypes : ℕ}
     {inst : FJSPInstance n m nOpTypes nStationTypes}
@@ -760,8 +859,9 @@ theorem stabilityObjective_zero_weight {n m nOpTypes nStationTypes : ℕ}
     stabilityObjective remaining orig next thresh 0 = next.makespan := by
   simp [stabilityObjective]
 
-/-- Frozen-assignment right-shift repair (`Section VI-F`) incurs zero machine reassignments on
-every subset `remaining` of operations whenever `order` schedules all operations of `inst`. -/
+/-- Frozen-assignment right-shift repair (`Section V-D`, `main.tex:775–776`; `Section VI-D`,
+`main.tex:1072`) incurs zero machine reassignments on every subset `remaining` of operations
+whenever `order` schedules all operations of `inst`. -/
 theorem machineReassignmentCount_rightShiftRepair_eq_zero {n m nOpTypes nStationTypes : ℕ}
     {inst : FJSPInstance n m nOpTypes nStationTypes}
     (remaining : Finset (Operation inst)) (orig : Schedule inst)

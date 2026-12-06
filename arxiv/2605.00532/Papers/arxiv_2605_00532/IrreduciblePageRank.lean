@@ -29,14 +29,13 @@ Policy Evaluation*.
 
 ## Main declarations
 
-- **Section 3.1 (`\label{thm:value_pagerank}`, `\label{eq:vf_pr}`,
-  `\label{lem:undiscounted_limit}`)**:
+- **Section 3.1 (Theorem 1, Equation (6), Corollary 1)**:
   `valueFunction_eq_pageRankVector` (algebraic proof), `mdpValueFunction_eq_pageRankVector`,
-  `markovChainLaw_dirac_timeRevMatrix_eq` (`\label{eq:telescopic}`),
+  `markovChainLaw_dirac_timeRevMatrix_eq` (Equation (9)),
   `valueFunction_eq_pageRankVector_probabilistic` (probabilistic proof),
   `not_isProbVec_rewardRestartVec_zero`, `tendsto_one_sub_mul_valueFunction_nhdsWithin_Iio_one`,
   `tendsto_one_sub_mul_mdpValueFunction_nhdsWithin_Iio_one`.
-- **Section 3.2 (`\label{thm:resolvent_conjugacy}`)**: `l2Inner`, `canonicalPairing`,
+- **Section 3.2 (Theorem 2)**: `l2Inner`, `canonicalPairing`,
   `phiDensity`, `toLpOfVec`, `l2Inner_stationaryDist_eq_lp_inner`, `toSignedMeasure`,
   `phiSignedMeasure`, `phiSignedMeasure_absolutelyContinuous`,
   `phiSignedMeasure_stationaryPMF_eq`, `canonicalPairing_eq_integral_toSignedMeasure`,
@@ -54,9 +53,8 @@ Policy Evaluation*.
 
 ## Source correspondence
 
-- `conference_final.tex`, Sections 3.1–3.2 (`\label{thm:value_pagerank}`, `\label{eq:vf_pr}`,
-  `\label{lem:undiscounted_limit}`, `\label{eq:telescopic}`, `\label{prop:resolvent_adjointness}`,
-  `\label{thm:resolvent_conjugacy}`).
+- `conference_final.tex`, Sections 3.1–3.2 (Theorem 1, Equation (6), Corollary 1, Equation (9),
+  Proposition 1, Theorem 2).
 -/
 
 public section
@@ -66,17 +64,17 @@ namespace Papers.arxiv_2605_00532
 open Filter Matrix MeasureTheory ProbabilityTheory TauCeti.Probability
 open scoped ENNReal NNReal Topology InnerProductSpace InnerProduct
 
-/-! ### 1. Irreducible discounted PageRank representation (`\label{thm:value_pagerank}`) -/
+/-! ### 1. Irreducible discounted PageRank representation (Theorem 1) -/
 
 section IrreducibleValuePageRank
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
-/-- **Irreducible discounted PageRank representation (`\label{thm:value_pagerank}`, algebraic
-proof)**: for irreducible row-stochastic `P` on nonempty finite `S`, `0 ≤ γ < 1`, and nonzero
-nonnegative `r`, `u = rewardRestartVec r μ` and `w = pageRankVector (timeRevMatrix P μ) γ u` are
-probability vectors satisfying
-`valueFunction P γ r s = ((∑ x, r x * μ x) / (1 - γ)) * (w s / μ s)` (`\label{eq:vf_pr}`). -/
+/-- **Irreducible discounted PageRank representation (Theorem 1, algebraic proof)**: for
+irreducible row-stochastic `P` on nonempty finite `S`, `0 ≤ γ < 1`, and nonzero nonnegative `r`,
+`u = rewardRestartVec r μ` and `w = pageRankVector (timeRevMatrix P μ) γ u` are probability
+vectors satisfying `valueFunction P γ r s = ((∑ x, r x * μ x) / (1 - γ)) * (w s / μ s)`
+(Equation (6)). -/
 theorem valueFunction_eq_pageRankVector [Nonempty S] {P : Matrix S S ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ S) (hirr : P.IsIrreducible)
     {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) {r : S → ℝ}
@@ -121,8 +119,8 @@ theorem valueFunction_eq_pageRankVector [Nonempty S] {P : Matrix S S ℝ}
   change v s = (rmu / (1 - γ)) * (w s / μ s); rw [← hs]
   have hμs : μ s ≠ 0 := (hμ_pos s).ne'; field_simp [h1γ_ne, hrmu_pos.ne', hμs]
 
-/-- Specialization of `valueFunction_eq_pageRankVector` (`\label{thm:value_pagerank}`) to
-`mdpValueFunction M π γ`. -/
+/-- Specialization of `valueFunction_eq_pageRankVector` (Theorem 1) to `mdpValueFunction M π γ`.
+-/
 theorem mdpValueFunction_eq_pageRankVector [Nonempty S] {A : Type*} [Fintype A]
     (M : FiniteMDP S A) (π : S → A) (hirr : (M.inducedTransition π).IsIrreducible)
     {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
@@ -155,7 +153,7 @@ private lemma markovChainLaw_dirac_setOf_eval_eq_real [MeasurableSpace S]
   rw [← hdirac, markovChainLaw_setOf_eval_eq_real hP hδ t s]
   simp [δ, Matrix.vecMul, dotProduct, Pi.single_apply]
 
-/-- **Telescoping conditional probability identity (`\label{eq:telescopic}`)**:
+/-- **Telescoping conditional probability identity (Equation (9))**:
 `P^*(X_t = s ∣ X_0 = x) = (μ s / μ x) * P(X_t = x ∣ X_0 = s)`. -/
 theorem markovChainLaw_dirac_timeRevMatrix_eq [Nonempty S] [MeasurableSpace S]
     [MeasurableSingletonClass S] {P : Matrix S S ℝ} (hP : P ∈ Matrix.rowStochastic ℝ S)
@@ -172,9 +170,9 @@ theorem markovChainLaw_dirac_timeRevMatrix_eq [Nonempty S] [MeasurableSpace S]
     markovChainLaw_dirac_setOf_eval_eq_real hP t s x]
   exact pow_timeRevMatrix_apply P (fun a ↦ (stationaryDist_pos hP hirr a).ne') t x s
 
-/-- **Irreducible discounted PageRank representation (`\label{thm:value_pagerank}`, probabilistic
-proof)**: proves `\label{eq:vf_pr}` via `pageRankVector_eq_tsum_geometricMeasure`,
-`markovChainLaw_dirac_timeRevMatrix_eq`, and `hasSum_valueFunction`. -/
+/-- **Irreducible discounted PageRank representation (Theorem 1, probabilistic proof)**: proves
+Equation (6) via `pageRankVector_eq_tsum_geometricMeasure`, `markovChainLaw_dirac_timeRevMatrix_eq`,
+and `hasSum_valueFunction`. -/
 theorem valueFunction_eq_pageRankVector_probabilistic [Nonempty S] {P : Matrix S S ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ S) (hirr : P.IsIrreducible)
     {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) {r : S → ℝ}
@@ -241,14 +239,14 @@ theorem not_isProbVec_rewardRestartVec_zero (P : Matrix S S ℝ) :
 
 end IrreducibleValuePageRank
 
-/-! ### 2. Undiscounted limit (`\label{lem:undiscounted_limit}`, `main.tex:398–408`) -/
+/-! ### 2. Undiscounted limit (Corollary 1, `conference_final.tex:404–414`) -/
 
 section UndiscountedLimit
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
-/-- **Undiscounted value-function limit (`\label{lem:undiscounted_limit}`)**: for irreducible
-row-stochastic `P` on nonempty finite `S` and arbitrary `r : S → ℝ`,
+/-- **Undiscounted value-function limit (Corollary 1)**: for irreducible row-stochastic `P` on
+nonempty finite `S` and arbitrary `r : S → ℝ`,
 `(1 - γ) * valueFunction P γ r s → ∑ x, r x * stationaryDist P x` as `γ → 1⁻`. -/
 theorem tendsto_one_sub_mul_valueFunction_nhdsWithin_Iio_one [Nonempty S] {P : Matrix S S ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ S) (hirr : P.IsIrreducible) (r : S → ℝ) (s : S) :
@@ -309,8 +307,8 @@ theorem tendsto_one_sub_mul_valueFunction_nhdsWithin_Iio_one [Nonempty S] {P : M
           c / (1 - γ)) := by field_simp [h1γ]
     _ = (1 - γ) * valueFunction P γ r s := by rw [hshift, add_sub_cancel_right]
 
-/-- Specialization of `tendsto_one_sub_mul_valueFunction_nhdsWithin_Iio_one`
-(`\label{lem:undiscounted_limit}`) to `mdpValueFunction M π γ`. -/
+/-- Specialization of `tendsto_one_sub_mul_valueFunction_nhdsWithin_Iio_one` (Corollary 1) to
+`mdpValueFunction M π γ`. -/
 theorem tendsto_one_sub_mul_mdpValueFunction_nhdsWithin_Iio_one [Nonempty S] {A : Type*}
     [Fintype A] (M : FiniteMDP S A) (π : S → A) (hirr : (M.inducedTransition π).IsIrreducible)
     (s : S) :
@@ -322,12 +320,14 @@ theorem tendsto_one_sub_mul_mdpValueFunction_nhdsWithin_Iio_one [Nonempty S] {A 
 
 end UndiscountedLimit
 
-/-! ### 3. $L^2(S, \mu)$ and `SignedMeasure S` duality (`Section 3.2`, `main.tex:475–569`) -/
+/-! ### 3. $L^2(S, \mu)$ and `SignedMeasure S` duality (`Section 3.2`,
+`conference_final.tex:484–606`) -/
 
 section DualityPairings
 
 /-- Riesz density map `(φ f)(s) = f(s) * μ(s)`. -/
-@[expose] def phiDensity {S : Type*} (μ f : S → ℝ) (s : S) : ℝ := f s * μ s
+@[expose, nolint defsWithUnderscore]
+def phiDensity {S : Type*} (μ f : S → ℝ) (s : S) : ℝ := f s * μ s
 
 /-- Definitional formula for `phiDensity`. -/
 theorem phiDensity_def {S : Type*} (μ f : S → ℝ) : phiDensity μ f = fun s ↦ f s * μ s := rfl
@@ -339,7 +339,8 @@ theorem phiDensity_apply {S : Type*} (μ f : S → ℝ) (s : S) : phiDensity μ 
 variable {S : Type*} [Fintype S]
 
 /-- Weighted `L²(S, μ)` inner product `⟨f, g⟩_μ = ∑ s, f s * g s * μ s`. -/
-@[expose] def l2Inner (μ f g : S → ℝ) : ℝ := ∑ s : S, f s * g s * μ s
+@[expose, nolint defsWithUnderscore]
+def l2Inner (μ f g : S → ℝ) : ℝ := ∑ s : S, f s * g s * μ s
 
 /-- Definitional formula for `l2Inner`. -/
 theorem l2Inner_def (μ : S → ℝ) : l2Inner μ = fun f g ↦ ∑ s : S, f s * g s * μ s := rfl
@@ -353,7 +354,8 @@ theorem l2Inner_comm (μ f g : S → ℝ) : l2Inner μ f g = l2Inner μ g f :=
   Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- Canonical unweighted pairing `⟨f, ν⟩ = ∑ s, f s * ν s`. -/
-@[expose] def canonicalPairing (f ν : S → ℝ) : ℝ := ∑ s : S, f s * ν s
+@[expose, nolint defsWithUnderscore]
+def canonicalPairing (f ν : S → ℝ) : ℝ := ∑ s : S, f s * ν s
 
 /-- Definitional formula for `canonicalPairing`. -/
 theorem canonicalPairing_def : canonicalPairing (S := S) = fun f ν ↦ ∑ s : S, f s * ν s := rfl
@@ -379,7 +381,8 @@ section SignedMeasureBridge
 variable {S : Type*} [MeasurableSpace S]
 
 /-- Canonical `SignedMeasure S` associated with a weight function `ν : S → ℝ`. -/
-@[expose] noncomputable def toSignedMeasure (ν : S → ℝ) : SignedMeasure S :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def toSignedMeasure (ν : S → ℝ) : SignedMeasure S :=
   Measure.count.withDensityᵥ ν
 
 /-- Definitional formula for `toSignedMeasure`. -/
@@ -387,7 +390,8 @@ theorem toSignedMeasure_def (ν : S → ℝ) :
     toSignedMeasure ν = Measure.count.withDensityᵥ ν := rfl
 
 /-- Riesz identification `φ(f) = μMeas.withDensityᵥ f : SignedMeasure S`. -/
-@[expose] noncomputable def phiSignedMeasure (μMeas : Measure S) (f : S → ℝ) : SignedMeasure S :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def phiSignedMeasure (μMeas : Measure S) (f : S → ℝ) : SignedMeasure S :=
   μMeas.withDensityᵥ f
 
 /-- Definitional formula for `phiSignedMeasure`. -/
@@ -414,7 +418,8 @@ theorem memLp_two_of_isFiniteMeasure (μMeas : Measure S) [IsFiniteMeasure μMea
       Finset.single_le_sum (fun x _ ↦ norm_nonneg (f x)) (Finset.mem_univ s))
 
 /-- Embedding of `f : S → ℝ` into Mathlib's `Lp ℝ 2 μMeas` (`S →₂[μMeas] ℝ`). -/
-@[expose] noncomputable def toLpOfVec (μMeas : Measure S) [IsFiniteMeasure μMeas] (f : S → ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def toLpOfVec (μMeas : Measure S) [IsFiniteMeasure μMeas] (f : S → ℝ) :
     S →₂[μMeas] ℝ :=
   MemLp.toLp f (memLp_two_of_isFiniteMeasure μMeas f)
 
@@ -561,7 +566,8 @@ section MatrixResolvents
 variable [DecidableEq S]
 
 /-- Forward resolvent `R_γ f = (I - γ P)⁻¹ f`. -/
-@[expose] noncomputable def forwardResolvent (P : Matrix S S ℝ) (γ : ℝ) (f : S → ℝ) : S → ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def forwardResolvent (P : Matrix S S ℝ) (γ : ℝ) (f : S → ℝ) : S → ℝ :=
   ((1 : Matrix S S ℝ) - γ • P)⁻¹ *ᵥ f
 
 /-- Definitional formula for `forwardResolvent`. -/
@@ -578,7 +584,8 @@ theorem forwardResolvent_eq_valueFunction (P : Matrix S S ℝ) (γ : ℝ) (r : S
     forwardResolvent P γ r = valueFunction P γ r := rfl
 
 /-- Backward resolvent acting on measures on the right: `R_γ^* ν = ν (I - γ P^*)⁻¹`. -/
-@[expose] noncomputable def backwardResolventMeas (P : Matrix S S ℝ) (μ : S → ℝ) (γ : ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def backwardResolventMeas (P : Matrix S S ℝ) (μ : S → ℝ) (γ : ℝ)
     (ν : S → ℝ) : S → ℝ :=
   ν ᵥ* ((1 : Matrix S S ℝ) - γ • timeRevMatrix P μ)⁻¹
 
@@ -599,7 +606,8 @@ theorem smul_backwardResolventMeas_eq_pageRankVector (P : Matrix S S ℝ) (μ : 
   rw [backwardResolventMeas_def, pageRankVector_eq_vecMul_inv]
 
 /-- Genuine `L²(S, μ)`-adjoint of `forwardResolvent`: left-multiplication `(I - γ P^*)⁻¹ g`. -/
-@[expose] noncomputable def backwardResolventL2 (P : Matrix S S ℝ) (μ : S → ℝ) (γ : ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def backwardResolventL2 (P : Matrix S S ℝ) (μ : S → ℝ) (γ : ℝ)
     (g : S → ℝ) : S → ℝ :=
   ((1 : Matrix S S ℝ) - γ • timeRevMatrix P μ)⁻¹ *ᵥ g
 
@@ -666,7 +674,7 @@ theorem l2Inner_forwardResolvent_eq (P : Matrix S S ℝ) {μ : S → ℝ} (hμ :
     inv_one_sub_smul_timeRevMatrix P hμ γ hunit]
   exact l2Inner_mulVec_timeRevMatrix (((1 : Matrix S S ℝ) - γ • P)⁻¹) hμ f g
 
-/-- **Resolvent conjugacy (`\label{thm:resolvent_conjugacy}`, general density form)**:
+/-- **Resolvent conjugacy (Theorem 2, general density form)**:
 `R_γ^* (φ f) = φ (R_γ f)` whenever `∀ s, μ s ≠ 0` and `IsUnit (I - γ P)`. -/
 theorem backwardResolventMeas_phiDensity_of_isUnit (P : Matrix S S ℝ) {μ : S → ℝ}
     (hμ : ∀ s, μ s ≠ 0) {γ : ℝ} (hunit : IsUnit ((1 : Matrix S S ℝ) - γ • P)) (f : S → ℝ) :
@@ -683,8 +691,7 @@ theorem backwardResolventMeas_phiDensity_of_isUnit (P : Matrix S S ℝ) {μ : S 
     _ = (∑ x : S, ((1 : Matrix S S ℝ) - γ • P)⁻¹ s x * f x) * μ s :=
         (Finset.sum_mul _ _ _).symm
 
-/-- **Resolvent conjugacy (`\label{thm:resolvent_conjugacy}`)**:
-`R_γ^* (φ f) = φ (R_γ f)` for `μ = stationaryDist P`. -/
+/-- **Resolvent conjugacy (Theorem 2)**: `R_γ^* (φ f) = φ (R_γ f)` for `μ = stationaryDist P`. -/
 theorem backwardResolventMeas_phiDensity [Nonempty S] {P : Matrix S S ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ S) (hirr : P.IsIrreducible)
     {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (f : S → ℝ) :
@@ -701,7 +708,8 @@ section SignedMeasureResolvent
 variable [DecidableEq S] [MeasurableSpace S]
 
 /-- Backward resolvent acting on `SignedMeasure S`. -/
-@[expose] noncomputable def backwardResolventSignedMeasure (P : Matrix S S ℝ) (μ : S → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def backwardResolventSignedMeasure (P : Matrix S S ℝ) (μ : S → ℝ)
     (γ : ℝ) (σ : SignedMeasure S) : SignedMeasure S :=
   toSignedMeasure (backwardResolventMeas P μ γ fun s ↦ σ {s})
 
@@ -738,8 +746,8 @@ theorem backwardResolventSignedMeasure_absolutelyContinuous [Nonempty S] {P : Ma
     rw [hA_empty, VectorMeasure.empty]
   · exact VectorMeasure.not_measurable _ hmeas
 
-/-- **Resolvent conjugacy (`\label{thm:resolvent_conjugacy}`, `SignedMeasure S` commutative
-diagram)**: `R_γ^* (φ f) = φ (R_γ f)` in `SignedMeasure S`. -/
+/-- **Resolvent conjugacy (Theorem 2, `SignedMeasure S` commutative diagram)**:
+`R_γ^* (φ f) = φ (R_γ f)` in `SignedMeasure S`. -/
 theorem backwardResolventSignedMeasure_phiSignedMeasure [Nonempty S]
     {P : Matrix S S ℝ} (hP : P ∈ Matrix.rowStochastic ℝ S) (hirr : P.IsIrreducible)
     {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (f : S → ℝ) :
@@ -765,6 +773,7 @@ private noncomputable def toLpLinearEquiv {μMeas : Measure S} [IsFiniteMeasure 
   map_smul' c f := by simpa only [RingHom.id_apply] using toLpOfVec_smul μMeas c f
 
 /-- Bounded linear operator on `Lp ℝ 2 μMeas` induced by `A : Matrix S S ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lpMatrixCLM {μMeas : Measure S} [IsFiniteMeasure μMeas]
     (hpos : ∀ s, 0 < μMeas {s}) (A : Matrix S S ℝ) :
     (S →₂[μMeas] ℝ) →L[ℝ] (S →₂[μMeas] ℝ) :=
@@ -823,7 +832,8 @@ section CycleThreeCounterexamples
 /-- Pure `3`-cycle transition matrix `0 → 1 → 2 → 0` on `Fin 3`:
 `!![0, 1, 0; 0, 0, 1; 1, 0, 0]`, a periodic non-reversible irreducible Markov chain with
 stationary distribution `![1 / 3, 1 / 3, 1 / 3]`. -/
-@[expose] noncomputable def cycleThreePureMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def cycleThreePureMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![(0 : ℝ), 1, 0], ![0, 0, 1], ![1, 0, 0]]
 
 /-- Definitional formula for `cycleThreePureMatrix`. -/
@@ -877,9 +887,9 @@ theorem timeRevMatrix_cycleThreePureMatrix :
   rw [stationaryDist_cycleThreePureMatrix]; ext i j
   fin_cases i <;> fin_cases j <;> norm_num [timeRevMatrix_apply, cycleThreePureMatrix_apply]
 
-/-- Concrete witness for `valueFunction_eq_pageRankVector` (`\label{thm:value_pagerank}`) and
-`tendsto_one_sub_mul_valueFunction_nhdsWithin_Iio_one` (`\label{lem:undiscounted_limit}`) on the
-periodic `3`-cycle `cycleThreePureMatrix` with `γ = 1 / 2` and reward `![1, 0, 0]`. -/
+/-- Concrete witness for `valueFunction_eq_pageRankVector` (Theorem 1) and
+`tendsto_one_sub_mul_valueFunction_nhdsWithin_Iio_one` (Corollary 1) on the periodic `3`-cycle
+`cycleThreePureMatrix` with `γ = 1 / 2` and reward `![1, 0, 0]`. -/
 theorem valueFunction_cycleThreePureMatrix_witness :
     let P := cycleThreePureMatrix
     let μ := stationaryDist P

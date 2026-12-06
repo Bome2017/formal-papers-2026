@@ -88,31 +88,31 @@ bridges between Fréchet derivatives, gradients, and matrix-vector multiplicatio
 
 ## Source correspondence
 
-- `\label{eq:eq_constrained}`: `Papers.arxiv_2604_09252.EqConstrainedProblem`,
+- Section 1 / Section 3, Eq. (1): `Papers.arxiv_2604_09252.EqConstrainedProblem`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.IsFeasible`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.feasibleSet`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.HasFeasiblePoint`.
-- `\label{eq:condition_stationary_point}`: `EqConstrainedProblem.lagrangian`,
+- Section 3, Eq. (3): `EqConstrainedProblem.lagrangian`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.IsStationaryPoint`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.isStationaryPoint_iff_gradient_lagrangian`.
-- `\label{eq:open_system}`: `Papers.arxiv_2604_09252.EqConstrainedProblem.openLoopPrimalRHS`,
+- Section 3, Eq. (4): `Papers.arxiv_2604_09252.EqConstrainedProblem.openLoopPrimalRHS`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.openLoopOutput`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.IsOpenLoopTrajectory`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.IsOpenLoopEquilibrium`.
-- `\label{lem:stat_points_equilibria}`:
+- Section 3, Lemma 3.1:
   `Papers.arxiv_2604_09252.EqConstrainedProblem.isStationaryPoint_iff_isOpenLoopEquilibrium`.
-- `\label{eq:pid_controller}`: `Papers.arxiv_2604_09252.pidController`.
-- `\label{eq:pid_cmo}`: `Papers.arxiv_2604_09252.EqConstrainedProblem.IsPIDCMOTrajectory`,
+- Section 4.1, Eq. (5): `Papers.arxiv_2604_09252.pidController`.
+- Section 4.1, Eq. (6): `Papers.arxiv_2604_09252.EqConstrainedProblem.IsPIDCMOTrajectory`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.IsPIDCMOEquilibrium`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.isPIDCMOEquilibrium_iff`.
-- `\label{eq:closed_loop_metric}`: `Papers.arxiv_2604_09252.pidMetric`,
+- Section 4.1, Eq. (8): `Papers.arxiv_2604_09252.pidMetric`,
   `Papers.arxiv_2604_09252.posDef_pidMetric`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.augLagrangian`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.pidSPFPrimalForce`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.IsPIDSPFTrajectory`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.IsPIDSPFEquilibrium`,
   `Papers.arxiv_2604_09252.EqConstrainedProblem.isPIDSPFEquilibrium_iff`.
-- `\label{eq:riemannian_saddle_explicit}`:
+- Section 4.1, Eq. (10):
   `Papers.arxiv_2604_09252.EqConstrainedProblem.riemannianSaddleVectorField`.
 -/
 
@@ -284,7 +284,7 @@ def HasFeasiblePoint : Prop := ∃ x, P.IsFeasible x
 /-- Definitional expansion of `EqConstrainedProblem.HasFeasiblePoint`. -/
 lemma hasFeasiblePoint_def : P.HasFeasiblePoint ↔ ∃ x, P.IsFeasible x := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma hasFeasiblePoint_iff : P.HasFeasiblePoint ↔ ∃ x, P.h x = 0 := by rfl
 
 /-- The Lagrangian $L(x, \lambda) = f(x) + \langle \lambda, h(x) \rangle$ associated with `P`. -/
@@ -351,7 +351,7 @@ lemma isStationaryPoint_def (xStar : EuclideanSpace ℝ (Fin n))
       gradient P.f xStar + (jacobian P.h xStar)ᵀ.toEuclideanLin lamStar = 0 ∧
         P.h xStar = 0 := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isStationaryPoint_iff (xStar : EuclideanSpace ℝ (Fin n))
     (lamStar : EuclideanSpace ℝ (Fin m)) :
     P.IsStationaryPoint xStar lamStar ↔
@@ -419,7 +419,7 @@ lemma isOpenLoopTrajectory_def (x : ℝ → EuclideanSpace ℝ (Fin n))
       (∀ t, HasDerivAt x (P.openLoopPrimalRHS (x t) (lam t)) t) ∧
         (∀ t, y t = P.h (x t)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isOpenLoopTrajectory_iff (x : ℝ → EuclideanSpace ℝ (Fin n))
     (lam y : ℝ → EuclideanSpace ℝ (Fin m)) :
     P.IsOpenLoopTrajectory x lam y ↔
@@ -639,7 +639,7 @@ lemma isPIDCMOTrajectory_def (kp ki kd : ℝ)
           (ki • P.h (x t) + kp • (jacobian P.h (x t)).toEuclideanLin (deriv x t) +
             kd • deriv (fun s ↦ (jacobian P.h (x s)).toEuclideanLin (deriv x s)) t) t) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isPIDCMOTrajectory_iff (kp ki kd : ℝ)
     (x : ℝ → EuclideanSpace ℝ (Fin n)) (lam : ℝ → EuclideanSpace ℝ (Fin m)) :
     P.IsPIDCMOTrajectory kp ki kd x lam ↔
@@ -662,7 +662,7 @@ lemma isPIDCMOEquilibrium_def (kp ki kd : ℝ)
 
 /-- Equilibrium characterization for PID-CMO: `(xStar, lamStar)` is an equilibrium of PID-CMO if
 and only if `P.openLoopPrimalRHS xStar lamStar = 0` and `ki • P.h xStar = 0`. -/
-@[simp, grind =]
+@[grind =]
 theorem isPIDCMOEquilibrium_iff (kp ki kd : ℝ)
     (xStar : EuclideanSpace ℝ (Fin n)) (lamStar : EuclideanSpace ℝ (Fin m)) :
     P.IsPIDCMOEquilibrium kp ki kd xStar lamStar ↔
@@ -798,7 +798,7 @@ lemma isPIDSPFTrajectory_def (kp ki kd : ℝ)
           (pidMetric P.h kd (x t)).toEuclideanLin v = P.pidSPFPrimalForce kp (x t) (xi t)) ∧
         (∀ t, HasDerivAt xi (ki • P.h (x t)) t) ∧ (∀ t, y t = P.h (x t)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isPIDSPFTrajectory_iff (kp ki kd : ℝ)
     (x : ℝ → EuclideanSpace ℝ (Fin n)) (xi y : ℝ → EuclideanSpace ℝ (Fin m)) :
     P.IsPIDSPFTrajectory kp ki kd x xi y ↔
@@ -820,7 +820,7 @@ lemma isPIDSPFEquilibrium_def (kp ki kd : ℝ)
 
 /-- Equilibrium characterization for PID-SPF: `(xStar, xiStar)` is an equilibrium of PID-SPF if and
 only if `P.pidSPFPrimalForce kp xStar xiStar = 0` and `ki • P.h xStar = 0`. -/
-@[simp, grind =]
+@[grind =]
 theorem isPIDSPFEquilibrium_iff (kp ki kd : ℝ)
     (xStar : EuclideanSpace ℝ (Fin n)) (xiStar : EuclideanSpace ℝ (Fin m)) :
     P.IsPIDSPFEquilibrium kp ki kd xStar xiStar ↔

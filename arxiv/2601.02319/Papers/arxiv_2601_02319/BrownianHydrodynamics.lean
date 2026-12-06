@@ -26,6 +26,7 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
@@ -39,14 +40,17 @@ Sadhu (`arXiv:2601.02319v1`).
 ## Main declarations
 
 - **Virial pressure & Einstein–Smoluchowski rescaling** (`virialPressure`,
-  `einsteinSmoluchowski_stress_eq_pressure`, `brownianDiffusivity`, `brownianMobility`,
+  `einsteinSmoluchowski_stress_eq_pressure`, `hasDerivAt_virialPressure`,
+  `brownianDiffusivity`, `brownianDiffusivity_virialPressure`, `brownianMobility`,
   `deanKawasakiHydroHamiltonian`, `deanKawasaki_coarseGrained_action`,
   `deanKawasakiHydroHamiltonian_eq`, `brownian_fdr_pressure_compressibility`): coarse-grained
   diffusivity `D(ρ) = β P'(ρ)` and collective mobility `σ(ρ) = 2 ρ`.
 - **Hard-rod (Tonks gas) specialization** (`hardRodPotential`, `tonksBetaPressure`,
   `hasDerivAt_tonksBetaPressure`, `tonksDiffusivity_eq`, `tonksDiffusivity_eq_of_ne_zero`).
 - **WCA virial specialization** (`wcaPotential`, `wcaPotential_zero`, `wcaPotential_eq_coe`,
-  `wcaPotential_even`, `wcaPotential_eq_zero_of_le`, `wcaPotential_nonneg`, `wcaVirialPressure`,
+  `wcaPotential_even`, `wcaPotential_eq_zero_of_le`, `wcaPotential_nonneg`,
+  `wcaPotential_toReal_even`, `differentiableAt_wcaPotential_toReal`,
+  `wca_empirical_microDKHamiltonian_eq_irvingKirkwood`, `wcaVirialPressure`,
   `hasDerivAt_wcaVirialPressure`, `wcaDiffusivity_eq`).
 
 ## Source correspondence (`manuscript.tex`, `arXiv:2601.02319v1`)
@@ -105,35 +109,62 @@ private lemma hasCompactSupport_sq' {f : ℝ → ℝ} (hf_supp : HasCompactSuppo
 
 /-- Equilibrium virial equation of state for the pressure:
 `P(ρ) = β⁻¹ (ρ - (β / 2) ∫ Y V'(Y) ρ^{(2)}[ρ](Y) dY)`. -/
-@[expose] def virialPressure (β : ℝ) (V rho2 : ℝ → ℝ) (ρ : ℝ) : ℝ :=
-  β⁻¹ * (ρ - (β / 2) * ∫ Y : ℝ, Y * deriv V Y * rho2 Y)
+@[expose] def virialPressure (β : ℝ) (V : ℝ → ℝ) (rho2 : ℝ → ℝ → ℝ) (ρ : ℝ) : ℝ :=
+  β⁻¹ * (ρ - (β / 2) * ∫ Y : ℝ, Y * deriv V Y * rho2 ρ Y)
 
 /-- Unapplied definition of `virialPressure`. -/
-theorem virialPressure_def (β : ℝ) (V rho2 : ℝ → ℝ) :
+theorem virialPressure_def (β : ℝ) (V : ℝ → ℝ) (rho2 : ℝ → ℝ → ℝ) :
     virialPressure β V rho2 =
-      fun ρ ↦ β⁻¹ * (ρ - (β / 2) * ∫ Y : ℝ, Y * deriv V Y * rho2 Y) :=
+      fun ρ ↦ β⁻¹ * (ρ - (β / 2) * ∫ Y : ℝ, Y * deriv V Y * rho2 ρ Y) :=
   rfl
 
 /-- Evaluation of `virialPressure`. -/
 @[simp]
-theorem virialPressure_apply (β : ℝ) (V rho2 : ℝ → ℝ) (ρ : ℝ) :
+theorem virialPressure_apply (β : ℝ) (V : ℝ → ℝ) (rho2 : ℝ → ℝ → ℝ) (ρ : ℝ) :
     virialPressure β V rho2 ρ =
-      β⁻¹ * (ρ - (β / 2) * ∫ Y : ℝ, Y * deriv V Y * rho2 Y) :=
+      β⁻¹ * (ρ - (β / 2) * ∫ Y : ℝ, Y * deriv V Y * rho2 ρ Y) :=
   rfl
 
 /-- Under the Einstein–Smoluchowski relation `D_0 = μ / β`, the rescaled homogeneous stress
-potential equals `β P(ρ)`. -/
-theorem einsteinSmoluchowski_stress_eq_pressure {D0 μ β ρ : ℝ} {V rho2 : ℝ → ℝ}
+potential equals `β P(ρ)` for the density-dependent pair correlation `ρ^{(2)}[ρ](Y)`. -/
+theorem einsteinSmoluchowski_stress_eq_pressure {D0 μ β ρ : ℝ} {V : ℝ → ℝ}
+    {rho2 : ℝ → ℝ → ℝ}
     (hES : D0 = μ / β) (hD0 : D0 ≠ 0) (hβ : β ≠ 0) :
-    D0⁻¹ * (D0 * ρ - (μ / 2) * ∫ Y : ℝ, deriv V Y * Y * ∫ _lam in (0 : ℝ)..1, rho2 Y) =
+    D0⁻¹ * (D0 * ρ - (μ / 2) * ∫ Y : ℝ, deriv V Y * Y * ∫ _lam in (0 : ℝ)..1, rho2 ρ Y) =
       β * virialPressure β V rho2 ρ := by
   have hint_eq :
-      (∫ Y : ℝ, deriv V Y * Y * ∫ _lam in (0 : ℝ)..1, rho2 Y) =
-        ∫ Y : ℝ, Y * deriv V Y * rho2 Y := by
+      (∫ Y : ℝ, deriv V Y * Y * ∫ _lam in (0 : ℝ)..1, rho2 ρ Y) =
+        ∫ Y : ℝ, Y * deriv V Y * rho2 ρ Y := by
     refine integral_congr_ae (Filter.Eventually.of_forall fun Y ↦ ?_)
     simp [mul_comm]
   rw [hint_eq, virialPressure_apply, hES]
   field_simp [hD0, hβ, show μ ≠ 0 by intro hμ; rw [hμ, zero_div] at hES; exact hD0 hES]
+
+/-- Differentiability of the density-dependent virial equation of state `P(ρ)` with respect to
+density `ρ`, yielding `P'(ρ) = β⁻¹ (1 - (β / 2) ∫ Y V'(Y) ∂_ρ ρ^{(2)}[ρ](Y) dY)`. -/
+theorem hasDerivAt_virialPressure {β ρ₀ δ : ℝ} {V : ℝ → ℝ}
+    {rho2 drho2 : ℝ → ℝ → ℝ} {bound : ℝ → ℝ} (hδ : 0 < δ)
+    (h_meas : ∀ ρ ∈ Metric.ball ρ₀ δ,
+      AEStronglyMeasurable (fun Y : ℝ ↦ Y * deriv V Y * rho2 ρ Y) volume)
+    (h_int : Integrable (fun Y : ℝ ↦ Y * deriv V Y * rho2 ρ₀ Y))
+    (h_meas' : AEStronglyMeasurable (fun Y : ℝ ↦ Y * deriv V Y * drho2 ρ₀ Y) volume)
+    (h_bound : ∀ᵐ Y : ℝ, ∀ ρ ∈ Metric.ball ρ₀ δ,
+      ‖Y * deriv V Y * drho2 ρ Y‖ ≤ bound Y)
+    (h_int_bound : Integrable bound)
+    (h_deriv : ∀ᵐ Y : ℝ, ∀ ρ ∈ Metric.ball ρ₀ δ,
+      HasDerivAt (fun r ↦ rho2 r Y) (drho2 ρ Y) ρ) :
+    HasDerivAt (virialPressure β V rho2)
+      (β⁻¹ * (1 - (β / 2) * ∫ Y : ℝ, Y * deriv V Y * drho2 ρ₀ Y)) ρ₀ := by
+  have hI : HasDerivAt (fun ρ : ℝ ↦ ∫ Y : ℝ, Y * deriv V Y * rho2 ρ Y)
+      (∫ Y : ℝ, Y * deriv V Y * drho2 ρ₀ Y) ρ₀ := by
+    refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le
+      (Metric.ball_mem_nhds ρ₀ hδ)
+      (Filter.eventually_of_mem (Metric.ball_mem_nhds ρ₀ hδ) h_meas)
+      h_int h_meas' h_bound h_int_bound ?_).2
+    filter_upwards [h_deriv] with Y hY ρ hρ
+    exact (hY ρ hρ).const_mul (Y * deriv V Y)
+  rw [virialPressure_def]
+  exact ((hasDerivAt_id ρ₀).sub (hI.const_mul (β / 2))).const_mul β⁻¹
 
 /-- Macroscopic diffusivity `D(ρ) = β P'(ρ)` for interacting Brownian particles. -/
 @[expose] def brownianDiffusivity (β : ℝ) (P : ℝ → ℝ) (ρ : ℝ) : ℝ :=
@@ -146,6 +177,26 @@ theorem brownianDiffusivity_def (β : ℝ) (P : ℝ → ℝ) :
 /-- Evaluation of `brownianDiffusivity`. -/
 @[simp] theorem brownianDiffusivity_apply (β : ℝ) (P : ℝ → ℝ) (ρ : ℝ) :
     brownianDiffusivity β P ρ = β * deriv P ρ := rfl
+
+/-- Macroscopic diffusivity `D(ρ) = β P'(ρ)` evaluated for the density-dependent virial equation
+of state `virialPressure β V rho2` (`β ≠ 0`). -/
+theorem brownianDiffusivity_virialPressure {β ρ₀ δ : ℝ} (hβ : β ≠ 0) {V : ℝ → ℝ}
+    {rho2 drho2 : ℝ → ℝ → ℝ} {bound : ℝ → ℝ} (hδ : 0 < δ)
+    (h_meas : ∀ ρ ∈ Metric.ball ρ₀ δ,
+      AEStronglyMeasurable (fun Y : ℝ ↦ Y * deriv V Y * rho2 ρ Y) volume)
+    (h_int : Integrable (fun Y : ℝ ↦ Y * deriv V Y * rho2 ρ₀ Y))
+    (h_meas' : AEStronglyMeasurable (fun Y : ℝ ↦ Y * deriv V Y * drho2 ρ₀ Y) volume)
+    (h_bound : ∀ᵐ Y : ℝ, ∀ ρ ∈ Metric.ball ρ₀ δ,
+      ‖Y * deriv V Y * drho2 ρ Y‖ ≤ bound Y)
+    (h_int_bound : Integrable bound)
+    (h_deriv : ∀ᵐ Y : ℝ, ∀ ρ ∈ Metric.ball ρ₀ δ,
+      HasDerivAt (fun r ↦ rho2 r Y) (drho2 ρ Y) ρ) :
+    brownianDiffusivity β (virialPressure β V rho2) ρ₀ =
+      1 - (β / 2) * ∫ Y : ℝ, Y * deriv V Y * drho2 ρ₀ Y := by
+  have hd := (hasDerivAt_virialPressure (β := β) hδ h_meas h_int h_meas'
+    h_bound h_int_bound h_deriv).deriv
+  rw [brownianDiffusivity, hd]
+  field_simp [hβ]
 
 /-- Macroscopic collective mobility `σ(ρ) = 2 ρ` for interacting Brownian particles. -/
 @[expose] def brownianMobility (ρ : ℝ) : ℝ :=
@@ -406,6 +457,126 @@ theorem wcaPotential_nonneg {ε : ℝ} (hε : 0 ≤ ε) (a r : ℝ) :
     rw [hid]
     exact EReal.coe_nonneg.mpr (mul_nonneg hε (sq_nonneg _))
   · exact le_rfl
+
+/-- Symmetry of the real-valued WCA potential `(wcaPotential ε a r).toReal` under reflection
+`r ↦ -r`. -/
+theorem wcaPotential_toReal_even (ε a r : ℝ) :
+    (wcaPotential ε a (-r)).toReal = (wcaPotential ε a r).toReal := by
+  rw [wcaPotential_even]
+
+private lemma wca_hasDerivAt_core (ε a r : ℝ) (hr : r ≠ 0) :
+    HasDerivAt (fun t : ℝ ↦ 4 * ε * ((a / t) ^ 12 - (a / t) ^ 6) + ε)
+      (4 * ε * (12 * (a / r) ^ 11 * (-a / r ^ 2) - 6 * (a / r) ^ 5 * (-a / r ^ 2))) r := by
+  have hinv : HasDerivAt (fun t : ℝ ↦ a / t) (-a / r ^ 2) r := by
+    have hd := (hasDerivAt_inv hr).const_mul a
+    simpa [div_eq_mul_inv, neg_div] using hd
+  have h12 : HasDerivAt (fun t : ℝ ↦ (a / t) ^ 12) (12 * (a / r) ^ 11 * (-a / r ^ 2)) r := by
+    convert hinv.pow 12
+  have h6 : HasDerivAt (fun t : ℝ ↦ (a / t) ^ 6) (6 * (a / r) ^ 5 * (-a / r ^ 2)) r := by
+    convert hinv.pow 6
+  exact (((h12.sub h6).const_mul (4 * ε)).add_const ε)
+
+private lemma differentiableAt_wcaPotential_toReal_pos (ε a : ℝ) {r : ℝ} (hr : 0 < r) :
+    DifferentiableAt ℝ (fun t : ℝ ↦ (wcaPotential ε a t).toReal) r := by
+  by_cases ha : a ≤ 0
+  · have hzero : (fun t : ℝ ↦ (wcaPotential ε a t).toReal) = fun _ ↦ 0 := by
+      ext t
+      have hc : (2 : ℝ) ^ ((1 : ℝ) / 6) * a ≤ |t| :=
+        (mul_nonpos_of_nonneg_of_nonpos (by positivity) ha).trans (abs_nonneg t)
+      rw [wcaPotential_eq_zero_of_le hc, EReal.toReal_zero]
+    rw [hzero]
+    exact differentiableAt_const 0
+  · have ha_pos : 0 < a := lt_of_not_ge ha
+    let c : ℝ := (2 : ℝ) ^ ((1 : ℝ) / 6) * a
+    have hc_pos : 0 < c := by positivity
+    let f : ℝ → ℝ := fun t ↦ 4 * ε * ((a / t) ^ 12 - (a / t) ^ 6) + ε
+    rcases lt_trichotomy r c with hlt | rfl | hgt
+    · have hf_eq : (fun t : ℝ ↦ (wcaPotential ε a t).toReal) =ᶠ[𝓝 r] f := by
+        filter_upwards [Ioo_mem_nhds hr hlt] with t ht
+        rw [wcaPotential_eq_coe ht.1.ne' (by rw [abs_of_pos ht.1]; exact ht.2), EReal.toReal_coe]
+      exact (wca_hasDerivAt_core ε a r hr.ne').differentiableAt.congr_of_eventuallyEq hf_eq
+    · have hpow6 : c ^ 6 = 2 * a ^ 6 := by
+        dsimp [c]
+        rw [mul_pow, ← Real.rpow_natCast ((2 : ℝ) ^ ((1 : ℝ) / 6)) 6,
+          ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+        norm_num
+      have ha6 : (a / c) ^ 6 = 1 / 2 := by
+        rw [div_pow, hpow6]
+        have ha_ne : a ^ 6 ≠ 0 := pow_ne_zero 6 ha_pos.ne'
+        field_simp [ha_ne]
+      have ha11_sub :
+          12 * (a / c) ^ 11 * (-a / c ^ 2) - 6 * (a / c) ^ 5 * (-a / c ^ 2) = 0 := by
+        have hcalc :
+            12 * (a / c) ^ 11 * (-a / c ^ 2) - 6 * (a / c) ^ 5 * (-a / c ^ 2) =
+              6 * (a / c) ^ 5 * (-a / c ^ 2) * (2 * (a / c) ^ 6 - 1) := by ring
+        rw [hcalc, ha6]
+        norm_num
+      have hf_at_c : f c = 0 := by
+        dsimp [f]
+        have h12 : (a / c) ^ 12 = (a / c) ^ 6 * (a / c) ^ 6 := by ring
+        rw [h12, ha6]
+        ring
+      have hdf_c : HasDerivAt f 0 c := by
+        have hd := wca_hasDerivAt_core ε a c hr.ne'
+        rwa [ha11_sub, mul_zero] at hd
+      have hleft :
+          HasDerivWithinAt (fun t : ℝ ↦ (wcaPotential ε a t).toReal) 0 (Set.Iic c) c := by
+        refine hdf_c.hasDerivWithinAt.congr_of_eventuallyEq ?_ ?_
+        · have hmem : Set.Iic c ∩ Set.Ioi (0 : ℝ) ∈ 𝓝[Set.Iic c] c :=
+            inter_mem_nhdsWithin (Set.Iic c) (Ioi_mem_nhds hr)
+          filter_upwards [hmem] with t ht
+          rcases eq_or_lt_of_le ht.1 with rfl | htc
+          · rw [wcaPotential_eq_zero_of_le (by rw [abs_of_pos hr]), EReal.toReal_zero, hf_at_c]
+          · rw [wcaPotential_eq_coe ht.2.ne' (by rw [abs_of_pos ht.2]; exact htc),
+              EReal.toReal_coe]
+        · rw [wcaPotential_eq_zero_of_le (by rw [abs_of_pos hr]), EReal.toReal_zero, hf_at_c]
+      have hright :
+          HasDerivWithinAt (fun t : ℝ ↦ (wcaPotential ε a t).toReal) 0 (Set.Ici c) c := by
+        refine (hasDerivAt_const c (0 : ℝ)).hasDerivWithinAt.congr_of_eventuallyEq ?_ ?_
+        · filter_upwards [self_mem_nhdsWithin] with t ht
+          have hle : c ≤ |t| := ht.trans (le_abs_self t)
+          rw [wcaPotential_eq_zero_of_le hle, EReal.toReal_zero]
+        · rw [wcaPotential_eq_zero_of_le (by rw [abs_of_pos hr]), EReal.toReal_zero]
+      have hunion := hleft.union hright
+      rw [Set.Iic_union_Ici, hasDerivWithinAt_univ] at hunion
+      exact hunion.differentiableAt
+    · have h0_eq : (fun t : ℝ ↦ (wcaPotential ε a t).toReal) =ᶠ[𝓝 r] fun _ ↦ 0 := by
+        filter_upwards [Ioi_mem_nhds hgt] with t ht
+        have hle : c ≤ |t| := ht.le.trans (le_abs_self t)
+        rw [wcaPotential_eq_zero_of_le hle, EReal.toReal_zero]
+      exact (differentiableAt_const (0 : ℝ)).congr_of_eventuallyEq h0_eq
+
+/-- Smoothness off the origin (`r ≠ 0`) of the real-valued WCA pair potential
+`r ↦ (wcaPotential ε a r).toReal`, including `C¹` matching at the cutoff `|r| = 2^{1/6} a`. -/
+theorem differentiableAt_wcaPotential_toReal (ε a : ℝ) {r : ℝ} (hr : r ≠ 0) :
+    DifferentiableAt ℝ (fun t : ℝ ↦ (wcaPotential ε a t).toReal) r := by
+  rcases lt_or_gt_of_ne hr with hlt | hgt
+  · have hpos := differentiableAt_wcaPotential_toReal_pos ε a (neg_pos.mpr hlt)
+    have hcomp : DifferentiableAt ℝ (fun t : ℝ ↦ (wcaPotential ε a (-t)).toReal) r :=
+      hpos.comp r (hasDerivAt_neg r).differentiableAt
+    have heven : (fun t : ℝ ↦ (wcaPotential ε a (-t)).toReal) =
+        fun t : ℝ ↦ (wcaPotential ε a t).toReal := funext (wcaPotential_toReal_even ε a)
+    rwa [heven] at hcomp
+  · exact differentiableAt_wcaPotential_toReal_pos ε a hgt
+
+/-- **Microscopic Dean–Kawasaki Hamiltonian in Irving–Kirkwood Form for the Singular WCA
+Potential**: specialization of `empirical_microDKHamiltonian_eq_irvingKirkwood_potential` to the
+real-valued WCA potential `r ↦ (wcaPotential ε a r).toReal` on any non-overlapping `N`-particle
+configuration (`Function.Injective X`). -/
+theorem wca_empirical_microDKHamiltonian_eq_irvingKirkwood (D0 μ ε a : ℝ)
+    {ϱHat : ℝ → ℝ} (hϱHat : ContDiff ℝ 2 ϱHat)
+    {N : ℕ} {X : Fin N → ℝ} (hX : Function.Injective X) :
+    D0 * ∑ i : Fin N, (deriv ϱHat (X i)) ^ 2 +
+        D0 * ∑ i : Fin N, deriv (deriv ϱHat) (X i) +
+        ∑ i : Fin N, deriv ϱHat (X i) *
+          langevinDetDrift μ (fun r ↦ (wcaPotential ε a r).toReal) X i =
+      D0 * ∑ i : Fin N, (deriv ϱHat (X i)) ^ 2 +
+        weakIrvingKirkwoodStressPairing D0 μ
+          (fun r ↦ if r = 0 then 0 else deriv (fun t ↦ (wcaPotential ε a t).toReal) r)
+          (empiricalMeasure X) (deriv ϱHat) :=
+  empirical_microDKHamiltonian_eq_irvingKirkwood_potential D0 μ
+    (fun _ hr ↦ differentiableAt_wcaPotential_toReal ε a hr)
+    (wcaPotential_toReal_even ε a) hϱHat hX
 
 /-- Three-term virial pressure expansion `P(ρ) = ρ + 1.01561 ρ^2 + 1.02977 ρ^3` for the WCA
 Brownian gas at `β = 1, ε = 1, a = 1`. -/

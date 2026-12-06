@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. S. T. Long, N. M. Nam, "On the Strong
-   Quasiconvexity of Norms and Distance Functions", arXiv:2605.25614,
+   Quasiconvexity of Norms and Distance Functions", arXiv:2605.25614v2,
    https://arxiv.org/abs/2605.25614. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -9,14 +9,16 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2605_25614.Norms
+public import Papers.arxiv_2605_25614.Basic
+
+import Papers.arxiv_2605_25614.Norms
 
 /-!
 # Strong Quasiconvexity of Distance Functions to Half-Planes and Balls
 
-This module formalizes the first part of Section 3 (The `σ`-strong quasiconvexity of distance
+This module formalizes the first part of Section 3 (The `σ`-strongly quasiconvexity of distance
 functions) of V. S. T. Long and N. M. Nam, *On the Strong Quasiconvexity of Norms and Distance
-Functions* (`arXiv:2605.25614`), under standard Lean axioms.
+Functions* (`arXiv:2605.25614v2`), under standard Lean axioms.
 
 It investigates global chord-wise and local neighborhood `σ`-strong quasiconvexity for distance
 functions to closed sets in `EuclideanSpace ℝ (Fin n)`:
@@ -69,14 +71,13 @@ All declarations below are exported in `namespace Papers.arxiv_2605_25614`:
 
 ## Source correspondence
 
-Read against `Nam_Writing.tex` (Section 3,
-lines 495–859):
-* Example 3.1 (`\label{ex1}`, lines 500–531): `leftHalfPlane`, `halfPlaneTestBox`,
+Read against `LN-Strong_quasiconvexity-260828_to_Arxiv.tex` (Section 3, lines 495–859):
+* Example 3.1 (lines 500–531): `leftHalfPlane`, `halfPlaneTestBox`,
   `vec2_one_zero_notMem_leftHalfPlane`, `infDist_leftHalfPlane_eq_max`,
   `halfPlaneTestBox_mem_nhds`, `isBounded_halfPlaneTestBox`, `convex_halfPlaneTestBox`,
   `halfPlaneTestBox_inter_leftHalfPlane_eq_empty`,
   `not_exists_isSigmaStronglyQuasiconvexOn_infDist_leftHalfPlane`.
-* Proposition 3.2 (`\label{pro1.4}`, lines 536–667):
+* Proposition 3.2 (lines 536–667):
   `infDist_closedBall_zero_combo_le_on_sphere`,
   `exists_sigma_infDist_closedBall_zero_combo_le_on_sphere`,
   `exists_isSigmaStronglyQuasiconvexOn_segment_closedBall_zero`,
@@ -86,7 +87,7 @@ lines 495–859):
   `normDist_lpClosedBallZero_top_vec2_two_one`, `normDist_lpClosedBallZero_top_combo_eq`,
   `not_exists_sigma_lpClosedBallZero_top_sphere_finTwo`.
 * Remark 3.5 (lines 703–730): `not_exists_sigma_infDist_closedBall_zero_of_mem`.
-* Theorem 3.6 (`\label{pro1.3}`, lines 737–798):
+* Theorem 3.6 (lines 737–798):
   `exists_bounded_nhds_isSigmaStronglyQuasiconvexOn_normDist_lpClosedBallZero`.
 * Example 3.7 (lines 803–857): `vec2_two_zero_notMem_lpClosedBallZero_one`,
   `normDist_lpClosedBallZero_one_vec2`, `exists_lpClosedBall_one_subset_of_mem_nhds`,
@@ -117,6 +118,7 @@ private lemma eq_vec2 (p : EuclideanSpace ℝ (Fin 2)) : p = vec2 (p 0) (p 1) :=
 
 /-- The closed left half-plane `{p | p 0 ≤ 0}` in the Euclidean plane
 `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 def leftHalfPlane : Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | p 0 ≤ 0}
 
@@ -131,6 +133,7 @@ theorem mem_leftHalfPlane_iff {p : EuclideanSpace ℝ (Fin 2)} :
 /-- The rectangular set `{p | 1 / 2 < p 0 ∧ p 0 ≤ 2 ∧ -2 ≤ p 1 ∧ p 1 ≤ 2}` in
 `EuclideanSpace ℝ (Fin 2)`, forming a bounded convex neighborhood of `(1, 0)` disjoint from
 `leftHalfPlane`. -/
+@[nolint defsWithUnderscore]
 def halfPlaneTestBox : Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | 1 / 2 < p 0 ∧ p 0 ≤ 2 ∧ -2 ≤ p 1 ∧ p 1 ≤ 2}
 

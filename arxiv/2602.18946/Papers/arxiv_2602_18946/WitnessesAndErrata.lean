@@ -47,38 +47,40 @@ in `arXiv:2602.18946v1`.
   `Papers.arxiv_2602_18946.erratum_overshoot_upper_false`,
   `Papers.arxiv_2602_18946.erratum_tau_final_bound_false`: genuine-carrier counterexamples at
   `n = 2, d = 2, \gamma = 1` (`\tau_1 = 0, \tau_2 = 5`) disproving the unguarded upper bounds in
-  `\label{lem:tau1-bound}`, and `\label{eq:tau_final_bound}`.
+  Lemma A.3 (`main.tex:1041-1089`) and Eq. (59) (`main.tex:1309-1310`).
 * `Papers.arxiv_2602_18946.errX2`, `Papers.arxiv_2602_18946.errY2`,
   `Papers.arxiv_2602_18946.erratum_tau_bound_formula_false`,
   `Papers.arxiv_2602_18946.erratum_tau2_strict_upper_false`: genuine-carrier counterexamples
   disproving the `S_t = S_0 b^t` formula (`n = 2, d = 2, \gamma = 1/4`) and the strict `<` upper
-  bound (`\gamma \in [9/10, 1]`, `\tau_2 = 6`) in `\label{lem:tau_bound}`.
+  bound (`\gamma \in [9/10, 1]`, `\tau_2 = 6`) in Lemma A.4 (`main.tex:1139-1158`).
 * `Papers.arxiv_2602_18946.erratum_sgd_tail_at_4n_false`: genuine-carrier counterexample at
   `n = 2, d = 2, \gamma = 1/\sqrt{2}, \varepsilon = 4n = 8, \delta = 1/2` disproving the strict
-  `<` tail bound in `\label{thm:sgd}`.
+  `<` tail bound in Theorem 3.4 (`main.tex:491-506`).
 
 ## Source correspondence
 
 From `main.tex` (`arXiv:2602.18946v1`):
-* `\label{assumption-gd}`: `witness_isLinearlySeparableWith`, `witness_isSeparableMargin`.
-* `\label{thm:GD}`, `\label{thm:block-anytime}`: `witness_all_main_theorems`.
-* `\label{lem:tau1-bound}`,
-  `\label{eq:tau_final_bound}`: `erratum_tau1_upper_false`, `erratum_overshoot_upper_false`,
-  `erratum_tau_final_bound_false`.
-* `\label{lem:tau_bound}`: `erratum_tau_bound_formula_false`, `erratum_tau2_strict_upper_false`.
-* `\label{thm:sgd}` (`\varepsilon = 4n` boundary): `erratum_sgd_tail_at_4n_false`.
+* Assumption 3.1 (`main.tex:302-310`): `witness_isLinearlySeparableWith`,
+  `witness_isSeparableMargin`.
+* Theorem 3.3 (`main.tex:381-397`), Theorem 3.4 (`main.tex:491-506`),
+  Theorem 3.5 (`main.tex:557-593`): `witness_all_main_theorems`.
+* Lemma A.3 (`main.tex:1041-1089`), Eq. (59) (`main.tex:1309-1310`):
+  `erratum_tau1_upper_false`, `erratum_overshoot_upper_false`, `erratum_tau_final_bound_false`.
+* Lemma A.4 (`main.tex:1139-1158`):
+  `erratum_tau_bound_formula_false`, `erratum_tau2_strict_upper_false`.
+* Theorem 3.4 (`\varepsilon = 4n` boundary, `main.tex:499-505`):
+  `erratum_sgd_tail_at_4n_false`.
 
 ## Formalization Notes
 
-* `\label{lem:tau1-bound}` (`main.tex:1041-1089`) and `\label{eq:tau_final_bound}`
-  (`main.tex:1310`): when `w_0 = 0` and `\gamma = 1`, `S_0 = (\ln 2)^{-1} > 1`, so `\tau_1 = 0`,
-  violating the upper bounds in `\label{eq:tau1-bounds}`, and
-  `\label{eq:tau_final_bound}`.
-* `\label{lem:tau_bound}` (`main.tex:1144-1156`): states `S_t = S_0 b^t` instead of
+* Lemma A.3 (`main.tex:1041-1089`) and Eq. (59) (`main.tex:1309-1310`): when `w_0 = 0` and
+  `\gamma = 1`, `S_0 = (\ln 2)^{-1} > 1`, so `\tau_1 = 0`, violating the upper bounds in Eq. (42)
+  (`main.tex:1072-1078`) and Eq. (59).
+* Lemma A.4 (`main.tex:1139-1158`): states `S_t = S_0 b^t` instead of
   `S_t = S_{\tau_1} b^{t - \tau_1}` (failing at `t = 1, \gamma = 1/4`) and writes strict `<` in
   the `\tau_2` upper bound (failing when `\ln S_5 = \sqrt{2}`, `\tau_2 = 6` for
   `\gamma \in [9/10, 1]`).
-* `\label{thm:sgd}` (`main.tex:499-505`): at `\varepsilon = 4n`, `\ln(4n/\varepsilon) = 0`, so
+* Theorem 3.4 (`main.tex:499-505`): at `\varepsilon = 4n`, `\ln(4n/\varepsilon) = 0`, so
   the strict event `\{\tau < 0\}` is empty and violates the `1 - \delta` lower bound.
 -/
 
@@ -121,16 +123,19 @@ private lemma fin2_eq_zero_or_one (i : Fin 2) : i = 0 ∨ i = 1 := by
   · omega
 
 /-- Non-degenerate `n = 2, d = 2` feature vectors `(1, 0)` and `(0, -1)`. -/
+@[nolint defsWithUnderscore]
 def witnessX : Fin 2 → EuclideanSpace ℝ (Fin 2)
   | 0 => vec2 1 0
   | 1 => vec2 0 (-1)
 
 /-- Binary labels `y_0 = 1, y_1 = -1` for `witnessX`. -/
+@[nolint defsWithUnderscore]
 def witnessY : Fin 2 → ℝ
   | 0 => 1
   | 1 => -1
 
 /-- Unit separating direction `w^\star = (1/\sqrt{2}, 1/\sqrt{2})` for `(witnessX, witnessY)`. -/
+@[nolint defsWithUnderscore]
 def witnessWStar : EuclideanSpace ℝ (Fin 2) :=
   vec2 (1 / Real.sqrt 2) (1 / Real.sqrt 2)
 
@@ -168,14 +173,17 @@ theorem witness_isSeparableMargin :
 
 /-- Canonical sample space `\Omega = \mathbb{N} \to \mathrm{Fin}\ 2` for i.i.d. uniform index
 draws. -/
+@[nolint defsWithUnderscore]
 abbrev WitnessOmega : Type := ℕ → Fin 2
 
 /-- Uniform probability mass function on `\mathrm{Fin}\ 2`. -/
+@[nolint defsWithUnderscore]
 def witnessPmf : PMF (Fin 2) :=
   PMF.ofFintype (fun _ : Fin 2 ↦ (2 : ℝ≥0∞)⁻¹)
     (by rw [sum_fin_two, ← two_mul, ENNReal.mul_inv_cancel (by norm_num) (by norm_num)])
 
 /-- Infinite product probability measure of i.i.d. uniform draws on `\mathrm{Fin}\ 2`. -/
+@[nolint defsWithUnderscore]
 def witnessMeasure : Measure WitnessOmega :=
   Measure.infinitePi (fun _ : ℕ ↦ witnessPmf.toMeasure)
 
@@ -187,6 +195,7 @@ theorem witnessMeasure_isProbability : IsProbabilityMeasure witnessMeasure := by
   infer_instance
 
 /-- Coordinate projection `i_t(\omega) = \omega(t) \in \mathrm{Fin}\ 2`. -/
+@[nolint defsWithUnderscore]
 def witnessIdx (t : ℕ) (ω : WitnessOmega) : Fin 2 := ω t
 
 /-- Each coordinate projection `witnessIdx t` is measurable. -/
@@ -289,11 +298,13 @@ theorem witness_all_main_theorems :
 
 /-- Counterexample dataset (`n = 2, d = 2, \gamma = 1`) with `x_0 = (1, 0), y_0 = 1` and
 `x_1 = (-1, 0), y_1 = -1`. -/
+@[nolint defsWithUnderscore]
 def errX1 : Fin 2 → EuclideanSpace ℝ (Fin 2)
   | 0 => vec2 1 0
   | 1 => vec2 (-1) 0
 
 /-- Labels `y_0 = 1, y_1 = -1` for `errX1`. -/
+@[nolint defsWithUnderscore]
 def errY1 : Fin 2 → ℝ
   | 0 => 1
   | 1 => -1
@@ -367,7 +378,7 @@ theorem erratum_tau1_eq_zero : gdTau1 errX1 errY1 0 1 = 0 := by
   have hle := le_of_lt_gdTau1 errX1 errY1 0 1 (Nat.pos_of_ne_zero hne)
   linarith [Real.sqrt_nonneg (2 * expLoss errX1 errY1 0), log_S0_err1_gt_zero]
 
-/-- Disproof of the `\tau_1` upper bound in `\label{lem:tau1-bound}`
+/-- Disproof of the `\tau_1` upper bound in Lemma A.3 (`main.tex:1041-1089`)
 at `n = 2, d = 2, \gamma = 1, w_0 = 0`: `\tau_1 = 0`, whereas the stated RHS is negative. -/
 theorem erratum_tau1_upper_false :
     let S0 := gdSum errX1 errY1 0 1 0
@@ -404,9 +415,8 @@ theorem erratum_tau1_upper_false :
     linarith
   linarith
 
-/-- Disproof of the `\ln(S_{\tau_1})` upper bound in `\label{lem:tau1-bound}` at `n = 2, d = 2,
-\gamma = 1, w_0 = 0`: `\ln(S_0) > 0`, whereas
-`-\sqrt{2 F(0)} + \ln(5/4) < 0`. -/
+/-- Disproof of the `\ln(S_{\tau_1})` upper bound in Lemma A.3 (`main.tex:1041-1089`) at
+`n = 2, d = 2, \gamma = 1, w_0 = 0`: `\ln(S_0) > 0`, whereas `-\sqrt{2 F(0)} + \ln(5/4) < 0`. -/
 theorem erratum_overshoot_upper_false :
     let F0 := expLoss errX1 errY1 0
     let b := 1 + (1 : ℝ) ^ 2 / (4 * F0)
@@ -537,7 +547,7 @@ private lemma gdTau2_err1_eq_five : gdTau2 errX1 errY1 0 1 = 5 := by
       ((gdSum_strictMono two_pos errX1 errY1 0 zero_lt_one).monotone hk4)
     linarith
 
-/-- Disproof of the `\tau_2` upper bound `\label{eq:tau_final_bound}` (`main.tex:1310`) at
+/-- Disproof of the `\tau_2` upper bound Eq. (59) (`main.tex:1309-1310`) at
 `n = 2, d = 2, \gamma = 1, w_0 = 0`: `\tau_2 = 5`, whereas the stated RHS is `< 4`. -/
 theorem erratum_tau_final_bound_false :
     let S0 := gdSum errX1 errY1 0 1 0
@@ -556,11 +566,13 @@ theorem erratum_tau_final_bound_false :
 
 /-- Counterexample dataset (`n = 2, d = 2, \gamma = 1/4`) with `x_0 = (1/4, 0), y_0 = 1` and
 `x_1 = (-1/4, 0), y_1 = -1`. -/
+@[nolint defsWithUnderscore]
 def errX2 : Fin 2 → EuclideanSpace ℝ (Fin 2)
   | 0 => vec2 (1 / 4) 0
   | 1 => vec2 (-1 / 4) 0
 
 /-- Labels `y_0 = 1, y_1 = -1` for `errX2`. -/
+@[nolint defsWithUnderscore]
 def errY2 : Fin 2 → ℝ
   | 0 => 1
   | 1 => -1
@@ -586,7 +598,7 @@ theorem err2_isSeparableMargin : IsSeparableMargin errX2 errY2 (1 / 4) := by
       have hnorm : ‖errX2 1‖ = 1 / 4 := by nlinarith [norm_nonneg (errX2 1)]
       linarith
 
-/-- Disproof of the formula `S_t = S_0 b^t` in `\label{lem:tau_bound}` (`main.tex:1156`) at
+/-- Disproof of the formula `S_t = S_0 b^t` in Lemma A.4 (`main.tex:1156`) at
 `n = 2, d = 2, \gamma = 1/4, w_0 = 0, t = 1` (where `1 \le \tau_2` and `\tau_1 \ge 1`). -/
 theorem erratum_tau_bound_formula_false :
     let S0 := gdSum errX2 errY2 0 (1 / 4) 0
@@ -643,7 +655,7 @@ theorem erratum_tau_bound_formula_false :
   have hmul := (div_eq_div_iff hlog_pos.ne' hF0_pos.ne').1 hden_eq
   linarith
 
-/-- Disproof of the strict `<` tail bound in `\label{thm:sgd}` (`main.tex:499-505`) at the
+/-- Disproof of the strict `<` tail bound in Theorem 3.4 (`main.tex:499-505`) at the
 boundary `\varepsilon = 4n` (`n = 2, d = 2, \gamma = 1/\sqrt{2}, \delta = 1/2`): `\tau = 0`
 everywhere, while `\ln(4n / \varepsilon) = 0`, so the strict event `\{\tau < 0\}` is empty and
 has probability `0 < 1 - \delta = 1/2`. -/
@@ -743,8 +755,8 @@ private lemma gdZeroSum_five_eq_on_Icc {γ : ℝ} (hlo : 9 / 10 ≤ γ) (hhi : �
   rw [hs5, hs4, hs3, hs2, hs1, hs0_eq]
   ring
 
-/-- Disproof of the strict `<` upper bound on `\tau_2` in `\label{lem:tau_bound}`
-(`main.tex:1144-1146`, Eq. (22)): there exists `\gamma \in [9/10, 1]` such that `(errX1, errY1)`
+/-- Disproof of the strict `<` upper bound on `\tau_2` in Lemma A.4
+(`main.tex:1144-1146`, Eq. (44)): there exists `\gamma \in [9/10, 1]` such that `(errX1, errY1)`
 satisfies `IsSeparableMargin errX1 errY1 \gamma`, with `w_0 = 0`,
 `\tau_1 = 0`, `\tau_2 = 6`, and
 `\tau_2 = 1 + \tau_1 + (\sqrt{2 F(0)} - \ln S_{\tau_1}) / \ln b`, falsifying strict `<`. -/

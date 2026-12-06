@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2608_22060.ModifiedNewton
+public import Papers.arxiv_2608_22060.Preliminaries
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -56,7 +57,7 @@ Formalizes Corollary 3.2 from Section 3 of Sanwar Ahmad, Joy Watson, and Mohamma
   `f'(α) ≠ f'(x₀)`; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Metric
 open scoped Topology

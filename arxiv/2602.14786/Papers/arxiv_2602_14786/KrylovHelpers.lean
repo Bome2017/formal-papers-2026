@@ -36,6 +36,7 @@ section MGS
 variable (𝕜 : Type*) [RCLike 𝕜] {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
 
 /-- Sequential Modified Gram–Schmidt residual sequence on an inner product space. -/
+@[nolint defsWithUnderscore]
 def mgsRes {j : ℕ} (q : Fin j → E) (w : E) : Fin (j + 1) → E :=
   Fin.induction w (fun i prev ↦ prev - ⟪q i, prev⟫_𝕜 • q i)
 
@@ -43,6 +44,7 @@ def mgsRes {j : ℕ} (q : Fin j → E) (w : E) : Fin (j + 1) → E :=
 theorem mgsRes_zero {j : ℕ} (q : Fin j → E) (w : E) : mgsRes 𝕜 q w 0 = w := by rfl
 
 /-- Modified Gram–Schmidt orthogonalization coefficient $h_i = \langle q_i, w^{(i)} \rangle$. -/
+@[nolint defsWithUnderscore]
 def mgsCoeff {j : ℕ} (q : Fin j → E) (w : E) (i : Fin j) : 𝕜 :=
   ⟪q i, mgsRes 𝕜 q w i.castSucc⟫_𝕜
 
@@ -55,6 +57,7 @@ theorem mgsRes_succ {j : ℕ} (q : Fin j → E) (w : E) (i : Fin j) :
   simp [mgsRes, mgsCoeff]
 
 /-- Final Modified Gram–Schmidt residual $w^{(j)}$. -/
+@[nolint defsWithUnderscore]
 def mgsFinalRes {j : ℕ} (q : Fin j → E) (w : E) : E :=
   mgsRes 𝕜 q w (Fin.last j)
 

@@ -32,8 +32,13 @@ Section 5 of *A Weak Solution of Inverse Treblecross* (`arXiv:2604.16759v2`):
    Sprague–Grundy evaluations `sgValue_singleX_1_1`, `sgValue_singleX_1_4`, `sgValue_singleX_4_1`,
    `sgValue_singleX_4_4`, and equivalence `conjCover_iff_inclusion`.
 2. **Asymptotic periodicity of single-piece positions (`conj:preperiod`)**: preperiod bound
-   `conjPreperiodBound`, statement `ConjPreperiod`, and periodicity consequence
-   `conjPreperiod_period_ten`.
+   `conjPreperiodBound`, statement `ConjPreperiod`, sharp minimal preperiod bound
+   `conjPreperiodMinBound`, sharp minimal-preperiod conjecture `ConjPreperiodSharp`, explicit
+   counterexample `conjPreperiod_literal_minimality_counterexample` (supported by verified
+   evaluations `sgValue_singleX_1_5`, `sgValue_singleX_1_9`, `sgValue_singleX_1_10`,
+   `sgValue_singleX_6_0`, `sgValue_singleX_6_5`), and periodicity consequences
+   `conjPreperiod_period_ten`, `conjPreperiodSharp_implies_conjPreperiod`, and
+   `conjPreperiodSharp_period_ten`.
 3. **Generalized odd $k$-cross (`conj:k_odd`)**: statement `ConjKOdd`, verification `conjKOdd_one`
    for $m = 1$ ($k = 3$) via `thm_main_SG_chi1`, and the parity base case
    `kCrossSgValue_emptyBoard_lt` ($\mathcal{G}_k([a]) = a \bmod 2$ for $a < k$).
@@ -43,28 +48,38 @@ Section 5 of *A Weak Solution of Inverse Treblecross* (`arXiv:2604.16759v2`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2604.16759».ConjCover`, `Papers.«arxiv-2604.16759».conjCover_iff`,
-  `Papers.«arxiv-2604.16759».ConjCoverGeTwo`, `Papers.«arxiv-2604.16759».conjCoverGeTwo_iff`,
-  `Papers.«arxiv-2604.16759».conjCover_implies_geTwo`,
-  `Papers.«arxiv-2604.16759».inRegular_singleX_1_0`,
-  `Papers.«arxiv-2604.16759».not_isRegular_cover_exceptions`,
-  `Papers.«arxiv-2604.16759».sgValue_singleX_1_1`,
-  `Papers.«arxiv-2604.16759».sgValue_singleX_1_4`,
-  `Papers.«arxiv-2604.16759».sgValue_singleX_4_1`,
-  `Papers.«arxiv-2604.16759».sgValue_singleX_4_4`,
-  `Papers.«arxiv-2604.16759».cover_exceptions_backward`,
-  `Papers.«arxiv-2604.16759».conjCover_iff_inclusion`: cover conjecture and exception analysis.
-- `Papers.«arxiv-2604.16759».conjPreperiodBound`,
-  `Papers.«arxiv-2604.16759».conjPreperiodBound_one`,
-  `Papers.«arxiv-2604.16759».conjPreperiodBound_four`,
-  `Papers.«arxiv-2604.16759».ConjPreperiod`, `Papers.«arxiv-2604.16759».conjPreperiod_iff`,
-  `Papers.«arxiv-2604.16759».conjPreperiod_period_ten`: single-piece asymptotic periodicity
-  conjecture and period-$10$ consequence.
-- `Papers.«arxiv-2604.16759».ConjKOdd`, `Papers.«arxiv-2604.16759».conjKOdd_iff`,
-  `Papers.«arxiv-2604.16759».conjKOdd_one`,
-  `Papers.«arxiv-2604.16759».kCrossSgValue_emptyBoard_lt`: odd $k$-cross conjecture, base
+- `Papers.arxiv_2604_16759.ConjCover`, `Papers.arxiv_2604_16759.conjCover_iff`,
+  `Papers.arxiv_2604_16759.ConjCoverGeTwo`, `Papers.arxiv_2604_16759.conjCoverGeTwo_iff`,
+  `Papers.arxiv_2604_16759.conjCover_implies_geTwo`,
+  `Papers.arxiv_2604_16759.inRegular_singleX_1_0`,
+  `Papers.arxiv_2604_16759.not_isRegular_cover_exceptions`,
+  `Papers.arxiv_2604_16759.sgValue_singleX_1_1`,
+  `Papers.arxiv_2604_16759.sgValue_singleX_1_4`,
+  `Papers.arxiv_2604_16759.sgValue_singleX_4_1`,
+  `Papers.arxiv_2604_16759.sgValue_singleX_4_4`,
+  `Papers.arxiv_2604_16759.cover_exceptions_backward`,
+  `Papers.arxiv_2604_16759.conjCover_iff_inclusion`: cover conjecture and exception analysis.
+- `Papers.arxiv_2604_16759.conjPreperiodBound`,
+  `Papers.arxiv_2604_16759.conjPreperiodBound_one`,
+  `Papers.arxiv_2604_16759.conjPreperiodBound_four`,
+  `Papers.arxiv_2604_16759.ConjPreperiod`, `Papers.arxiv_2604_16759.conjPreperiod_iff`,
+  `Papers.arxiv_2604_16759.conjPreperiod_period_ten`,
+  `Papers.arxiv_2604_16759.sgValue_singleX_1_5`,
+  `Papers.arxiv_2604_16759.sgValue_singleX_1_9`,
+  `Papers.arxiv_2604_16759.sgValue_singleX_1_10`,
+  `Papers.arxiv_2604_16759.sgValue_singleX_6_0`,
+  `Papers.arxiv_2604_16759.sgValue_singleX_6_5`,
+  `Papers.arxiv_2604_16759.conjPreperiod_literal_minimality_counterexample`,
+  `Papers.arxiv_2604_16759.conjPreperiodMinBound`,
+  `Papers.arxiv_2604_16759.ConjPreperiodSharp`,
+  `Papers.arxiv_2604_16759.conjPreperiodSharp_implies_conjPreperiod`,
+  `Papers.arxiv_2604_16759.conjPreperiodSharp_period_ten`: single-piece asymptotic periodicity
+  conjectures, minimal-preperiod counterexample, and period-$10$ consequences.
+- `Papers.arxiv_2604_16759.ConjKOdd`, `Papers.arxiv_2604_16759.conjKOdd_iff`,
+  `Papers.arxiv_2604_16759.conjKOdd_one`,
+  `Papers.arxiv_2604_16759.kCrossSgValue_emptyBoard_lt`: odd $k$-cross conjecture, base
   verification at $m = 1$, and small-board parity theorem.
-- `Papers.«arxiv-2604.16759».circular_chessboards_proposition`: Proposition `prop:circle` on
+- `Papers.arxiv_2604_16759.circular_chessboards_proposition`: Proposition `prop:circle` on
   empty circular boards.
 
 ## Source correspondence
@@ -75,11 +90,28 @@ Section 5 of *A Weak Solution of Inverse Treblecross* (`arXiv:2604.16759v2`):
   `sgValue_singleX_4_1`, `sgValue_singleX_4_4`, `cover_exceptions_backward`,
   `conjCover_iff_inclusion`).
 - `openprob_new.tex` (Section 5.2, lines 63–70): Conjecture `conj:preperiod`
-  (`conjPreperiodBound`, `ConjPreperiod`, `conjPreperiod_period_ten`).
+  (`conjPreperiodBound`, `ConjPreperiod`, `conjPreperiod_period_ten`, `conjPreperiodMinBound`,
+  `ConjPreperiodSharp`, `conjPreperiod_literal_minimality_counterexample`,
+  `conjPreperiodSharp_implies_conjPreperiod`, `conjPreperiodSharp_period_ten`).
 - `openprob_new.tex` (Section 5.3, lines 150–162): Conjecture `conj:k_odd` (`ConjKOdd`,
   `conjKOdd_one`) and small-board parity identity (`kCrossSgValue_emptyBoard_lt`).
 - `openprob_new.tex` (Section 5.4, lines 170–190): Proposition `prop:circle`
   (`circular_chessboards_proposition`).
+
+## Formalization notes
+
+- `conj:preperiod` (`openprob_new.tex:63-70`, `arXiv:2604.16759v2`): states that for each $a$
+  there is a minimal preperiod $b_a$ such that $\mathcal{G}([a X (b + 5)]) =
+  \mathcal{G}([a X b]) \oplus 1$ for all $b > b_a$, and conjectures $b_a = 5$ for $a \in \{1, 4\}$
+  and $b_a = 0$ otherwise. At $a = 1$, $\mathcal{G}([1 X 5]) = 2$ and
+  $\mathcal{G}([1 X 10]) = 3 = 2 \oplus 1$ (`sgValue_singleX_1_5`, `sgValue_singleX_1_10`), so any
+  shift law valid for $b > 5$ already holds for $b > 4$, refuting minimality of `b_1 = 5` under
+  strict `>` (`conjPreperiod_literal_minimality_counterexample`), while
+  $\mathcal{G}([1 X 9]) = 3 \neq 1 \oplus 1$ (`conjPreperiod_four_fails`) gives the sharp lower
+  bound `4 ≤ k` (`conjPreperiod_one_lower_bound`). Moreover, at $a = 6$, $\mathcal{G}([6 X 0]) = 0$
+  and $\mathcal{G}([6 X 5]) = 3 \neq 0 \oplus 1$ (`conjPreperiod_six_zero_fails`), showing strict
+  `b > b_a` is essential for $b_a = 0$. `ConjPreperiodSharp` restores minimality via `IsLeast`
+  at the sharp bound `conjPreperiodMinBound a` (`4` for $a \in \{1, 4\}$, `0` otherwise).
 -/
 
 public section
@@ -497,6 +529,403 @@ theorem conjPreperiod_period_ten (h : ConjPreperiod) {a b : ℕ}
   rw [show b + 10 = (b + 5) + 5 by omega, h1, h2, Nat.xor_assoc]
   simp
 
+private inductive SGTr where
+  | e : SGTr
+  | l (v : ℕ) : SGTr
+  | n (lf rt : SGTr) : SGTr
+
+private abbrev l0 : SGTr := .l 0
+private abbrev l1 : SGTr := .l 1
+private abbrev l2 : SGTr := .l 2
+private abbrev l3 : SGTr := .l 3
+
+private def SGTr.get? : SGTr → Board → Option ℕ
+  | .l v, [] => some v
+  | .n lf _, false :: bs => lf.get? bs
+  | .n _ rt, true :: bs => rt.get? bs
+  | _, _ => none
+
+private def has3Bool : Board → Bool
+  | true :: true :: true :: _ => true
+  | _ :: rest => has3Bool rest
+  | [] => false
+
+private theorem has3Bool_iff (w : Board) : has3Bool w = true ↔ HasThreeInARow w := by
+  induction w with
+  | nil => simp [has3Bool, hasThreeInARow_iff]
+  | cons a rest ih =>
+    rcases rest with _ | ⟨b, rest'⟩
+    · simp [has3Bool, hasThreeInARow_iff]
+    · rcases rest' with _ | ⟨c, rest''⟩
+      · simp [has3Bool, hasThreeInARow_iff]
+      · cases a <;> cases b <;> cases c
+        all_goals
+          first
+          | (simp only [has3Bool, true_iff]; rw [hasThreeInARow_iff]
+             exact ⟨0, by simp, rfl, rfl, rfl⟩)
+          | (change has3Bool (_ :: _ :: rest'') = true ↔
+               HasThreeInARow (_ :: _ :: _ :: rest'')
+             rw [ih, hasThreeInARow_iff, hasThreeInARow_iff]
+             constructor
+             · rintro ⟨i, hi, h0, h1, h2⟩
+               exact ⟨i + 1, by simp only [List.length_cons] at hi ⊢; omega, h0, h1, h2⟩
+             · rintro ⟨i, hi, h0, h1, h2⟩
+               rcases i with _ | i'
+               · simp at h0 h1 h2
+               · exact ⟨i', by simp only [List.length_cons] at hi ⊢; omega, h0, h1, h2⟩)
+
+private def childMoves (w : Board) : List Board :=
+  (List.range w.length).filterMap fun i ↦
+    if w[i]? == some false then
+      let w2 := w.set i true
+      if !has3Bool w2 then some w2 else none
+    else none
+
+private theorem mem_childMoves_iff (w w' : Board) : w' ∈ childMoves w ↔ Step w w' := by
+  simp only [childMoves, List.mem_filterMap, List.mem_range]
+  constructor
+  · rintro ⟨i, hi, h⟩
+    split_ifs at h with hf h3
+    · simp only [beq_iff_eq, List.getElem?_eq_getElem hi, Option.some.injEq] at hf
+      simp only [Bool.not_eq_true'] at h3
+      have h3' : ¬ HasThreeInARow (w.set i true) := by
+        rw [← has3Bool_iff, h3]; decide
+      injection h with hw
+      exact (step_iff w w').mpr ⟨mkLegalMove i hi hf h3', hw⟩
+  · intro hstep
+    obtain ⟨m, hm⟩ := (step_iff w w').mp hstep
+    refine ⟨m.1.1, m.1.2, ?_⟩
+    have h3 : has3Bool (w.set m.1.1 true) = false := by
+      have hn : ¬ HasThreeInARow (w.set m.1.1 true) := m.2.2
+      rw [← has3Bool_iff] at hn
+      cases hb : has3Bool (w.set m.1.1 true)
+      · rfl
+      · exact False.elim (hn hb)
+    have hf : w[m.1.1] = false := m.2.1
+    simp [hf, hm, show has3Bool w' = false from hm ▸ h3]
+
+private def checkNode (root : SGTr) (w : Board) (v : ℕ) : Bool :=
+  let ms := childMoves w
+  let vs := ms.filterMap root.get?
+  vs.length == ms.length &&
+  (List.range v).all (fun k ↦ vs.contains k) &&
+  !vs.contains v
+
+private def SGTr.checkAll (root : SGTr) (revPrefix : Board) : SGTr → Bool
+  | .e => true
+  | .l v => checkNode root revPrefix.reverse v
+  | .n lf rt => root.checkAll (false :: revPrefix) lf && root.checkAll (true :: revPrefix) rt
+
+private theorem checkAll_sound (root t : SGTr) (revPrefix : Board)
+    (h : root.checkAll revPrefix t = true) :
+    ∀ w v, t.get? w = some v → checkNode root (revPrefix.reverse ++ w) v = true := by
+  induction t generalizing revPrefix with
+  | e => intro w v hg; cases hg
+  | l v' =>
+    intro w v hg
+    rcases w with _ | ⟨a, as⟩
+    · simp only [SGTr.get?, Option.some.injEq] at hg; subst hg
+      simpa [SGTr.checkAll] using h
+    · cases hg
+  | n lf rt ihl ihr =>
+    simp only [SGTr.checkAll, Bool.and_eq_true] at h
+    intro w v hg
+    rcases w with _ | ⟨a, as⟩
+    · cases hg
+    · cases a
+      · simpa [List.reverse_cons, List.append_assoc] using ihl (false :: revPrefix) h.1 as v hg
+      · simpa [List.reverse_cons, List.append_assoc] using ihr (true :: revPrefix) h.2 as v hg
+
+private theorem filterMap_all_some {α β : Type*} (f : α → Option β) (xs : List α)
+    (h : (xs.filterMap f).length = xs.length) :
+    ∀ x ∈ xs, ∃ y, f x = some y := by
+  induction xs with
+  | nil => intro x hx; cases hx
+  | cons a as ih =>
+    simp only [List.filterMap_cons] at h
+    cases hfa : f a with
+    | none =>
+      rw [hfa] at h
+      have hle : (as.filterMap f).length ≤ as.length := List.length_filterMap_le f as
+      simp only [List.length_cons] at h; omega
+    | some y =>
+      rw [hfa] at h
+      simp only [List.length_cons, Nat.add_right_cancel_iff] at h
+      intro x hx
+      rcases List.mem_cons.mp hx with rfl | hx'
+      · exact ⟨y, hfa⟩
+      · exact ih h x hx'
+
+private theorem sgValue_eq_k_of_steps {w : Board} {k : ℕ}
+    (hlt : ∀ j < k, ∃ m : LegalMove w, sgValue (w.set m.1 true) = j)
+    (hne : ∀ m : LegalMove w, sgValue (w.set m.1 true) ≠ k) :
+    sgValue w = k := by
+  have hg : (treblecrossGame w).grundy = (k : Ordinal.{0}) := by
+    rw [treblecrossGame_def, PGame.grundy_mk, Ordinal.mex_eq_iff]
+    constructor
+    · rintro ⟨m, hm⟩
+      apply hne m
+      have hm' : (treblecrossGame (w.set m.1 true)).grundy = (k : Ordinal.{0}) := by simpa using hm
+      rw [← natCast_sgValue, Nat.cast_inj] at hm'
+      exact hm'
+    · intro b hb
+      obtain ⟨j, rfl⟩ := Ordinal.lt_omega0.mp (hb.trans (Ordinal.natCast_lt_omega0 k))
+      obtain ⟨m, hm⟩ := hlt j (Nat.cast_lt.mp hb)
+      refine ⟨m, ?_⟩
+      change (treblecrossGame (w.set m.1 true)).grundy = (j : Ordinal.{0})
+      rw [← natCast_sgValue, hm]
+  rw [← natCast_sgValue, Nat.cast_inj] at hg
+  exact hg
+
+private theorem sgValue_eq_of_checkAll {root : SGTr} (hchk : root.checkAll [] root = true)
+    {w : Board} {v : ℕ} (hg : root.get? w = some v) : sgValue w = v := by
+  have hsound : ∀ u z, root.get? u = some z → checkNode root u z = true := fun u z huz ↦ by
+    simpa using checkAll_sound root root [] hchk u z huz
+  have hind : ∀ n : ℕ, ∀ u z, emptyCount u = n → root.get? u = some z → sgValue u = z := by
+    intro n
+    refine Nat.strongRecOn n fun n ih u z hcnt huz ↦ ?_
+    have hnode := hsound u z huz
+    simp only [checkNode, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
+      Bool.not_eq_true', List.contains_eq_mem, decide_eq_true_eq, decide_eq_false_iff_not] at hnode
+    rcases hnode with ⟨⟨hlen, hlt⟩, hne⟩
+    have hsome := filterMap_all_some root.get? (childMoves u) hlen
+    refine sgValue_eq_k_of_steps (fun j hj ↦ ?_) (fun m ↦ ?_)
+    · have hmem : j ∈ (childMoves u).filterMap root.get? := hlt j hj
+      rw [List.mem_filterMap] at hmem
+      rcases hmem with ⟨u', hu'm, hu'g⟩
+      rw [mem_childMoves_iff] at hu'm
+      obtain ⟨m, hm⟩ := (step_iff u u').mp hu'm
+      refine ⟨m, ?_⟩
+      have hlt_ec : emptyCount (u.set m.1 true) < emptyCount u := emptyCount_set_true_lt m.1 m.2.1
+      rw [hm]
+      exact ih (emptyCount u') (by rw [← hm]; omega) u' j rfl hu'g
+    · have hstep : Step u (u.set m.1 true) := (step_iff u _).mpr ⟨m, rfl⟩
+      have hu'm : u.set m.1 true ∈ childMoves u := (mem_childMoves_iff u _).mpr hstep
+      obtain ⟨z', hz'⟩ := hsome (u.set m.1 true) hu'm
+      have hlt_ec : emptyCount (u.set m.1 true) < emptyCount u := emptyCount_set_true_lt m.1 m.2.1
+      have hval : sgValue (u.set m.1 true) = z' :=
+        ih (emptyCount (u.set m.1 true)) (by omega) (u.set m.1 true) z' rfl hz'
+      intro heq
+      apply hne
+      rw [← heq, hval, List.mem_filterMap]
+      exact ⟨u.set m.1 true, hu'm, hz'⟩
+  exact hind (emptyCount w) w v rfl hg
+
+section
+open SGTr
+
+private abbrev z (lf : SGTr) : SGTr := n lf e
+private abbrev o (rt : SGTr) : SGTr := n e rt
+private abbrev p01 : SGTr := n l0 l1
+private abbrev p10 : SGTr := n l1 l0
+private abbrev p23 : SGTr := n l2 l3
+private abbrev p32 : SGTr := n l3 l2
+private abbrev z0 : SGTr := n l0 e
+private abbrev z1 : SGTr := n l1 e
+private abbrev z2 : SGTr := n l2 e
+private abbrev z3 : SGTr := n l3 e
+
+private def cert1_5 : SGTr :=
+  (n (o (n (n (n (n p23 p32) (n p32 z1)) (n (n p10 p01) (z p01))) (z (n (n p01 p10) (n p10 z0)))))
+  (o (z (n (n (n p10 (n l2 l1)) (n (n l2 l1) z0)) (n (n p01 p10) (z p10))))))
+
+private def cert1_9 : SGTr :=
+  (n (o (n (n (n (n (n (n (n (n p32 (n (l 4) l3)) (n p10 z2)) (n (n p10 p01) (z p01))) (n (n (n
+  p01 p10) (n p23 z3)) (z (n p32 p23)))) (n (n (n (n p10 p01) (n p01 z3)) (n (n p01 p10) (z p10)))
+  (z (n (n p23 p32) (n p32 z2))))) (n (n (n (n (n p23 (n l1 l2)) (n p01 z3)) (n (n p01 p23) (z
+  p10))) (n (n (n p10 (n l0 l3)) (n p32 z2)) (z (n p23 p32)))) (z (n (n (n p01 (n l3 l0)) (n (n l3
+  l0) z1)) (n (n p10 p01) (z p01)))))) (n (n (n (n (n (n p10 (n l0 l2)) (n p01 z1)) (n (n p32 p23)
+  (z p10))) (n (n (n p32 p23) (n p10 z0)) (z (n p01 p10)))) (n (n (n (n p01 p10) (n p10 z0)) (n (n
+  p10 p01) (z p01))) (z (n (n p10 p01) (n p01 z1))))) (z (n (n (n (n (n l0 l2) (n l2 l1)) (n p10
+  z0)) (n (n p23 p10) (z p01))) (n (n (n p23 (n l3 l0)) (n p01 z1)) (z (n p10 p01))))))) (z (n (n
+  (n (n (n (n p10 (n l2 l1)) (n p23 z0)) (n (n p01 p10) (z p10))) (n (n (n p23 p32) (n p01 z1)) (z
+  (n p10 p01)))) (n (n (n (n p23 p32) (n p32 z1)) (n (n p10 p01) (z p01))) (z (n (n p01 p10) (n
+  p10 z0))))) (n (n (n (n (n p01 (n l3 l0)) (n p32 z1)) (n (n p10 p01) (z p01))) (n (n (n p32 (n
+  l2 l1)) (n p10 z0)) (z (n p01 p10)))) (z (n (n (n p10 (n l2 l1)) (n (n l2 l1) z0)) (n (n p01
+  p10) (z p10))))))))) (o (z (n (n (n (n (n (n (n p10 (n l3 l1)) (n p01 z1)) (n (n p32 p23) (z
+  p10))) (n (n (n p32 p23) (n p10 z0)) (z (n p01 p10)))) (n (n (n (n p01 p10) (n p10 z2)) (n (n
+  p10 p01) (z p01))) (z (n (n p10 p01) (n p01 z1))))) (n (n (n (n (n (n l3 l1) (n l0 l3)) (n p10
+  z2)) (n (n p23 p32) (z p01))) (n (n (n p23 (n l3 l0)) (n p01 z1)) (z (n p10 p01)))) (z (n (n (n
+  p10 (n l2 l1)) (n (n l2 l1) z0)) (n (n p01 p10) (z p10)))))) (n (n (n (n (n (n p01 (n l1 l3)) (n
+  p10 z0)) (n (n p23 p32) (z p01))) (n (n (n p23 p32) (n p01 z1)) (z (n p10 p01)))) (n (n (n (n
+  p10 p01) (n p01 z1)) (n (n p01 p10) (z p10))) (z (n (n p01 p10) (n p10 z0))))) (z (n (n (n (n (n
+  l1 l3) (n l3 l0)) (n p01 z1)) (n (n p32 p01) (z p10))) (n (n (n p32 (n l2 l1)) (n p10 z0)) (z (n
+  p01 p10))))))))))
+
+private def cert12 : SGTr :=
+  (n (n (n (n (n (n (o (n (n (n (n p32 p23) (n p23 z3)) (n (n p01 p10) (z p10))) (z (n (n p10 p01)
+  (n p01 z1))))) (o (z (n (n (n p01 (n l3 l0)) (n (n l3 l0) z1)) (n (n p10 p01) (z p01)))))) (z (o
+  (n (n (n (n p23 p32) (n p32 z2)) (n (n p32 p23) (z p23))) (z (n (n p32 p23) (n p23 z3))))))) (n
+  (n (o (n (n (n (n p01 p10) (n p10 z2)) (n (n p10 p01) (z p01))) (z (n (n p32 p23) (n p23 z3)))))
+  (o (z (n (n (n p10 (n l2 l1)) (n (n l2 l1) z0)) (n (n p01 p10) (z p10)))))) (z (o (n (n (n (n
+  p10 p01) (n p01 z1)) (n (n p01 p10) (z p10))) (z (n (n p01 p10) (n p10 z0)))))))) (n (n (n (o (n
+  (n (n (n p10 (n l3 l1)) (n (n l3 l1) z1)) (n (n p32 p23) (z p23))) (z (n (n p01 p10) (n p10
+  z0))))) (o (z (n (n (n p32 (n l0 l3)) (n (n l0 l3) z2)) (n (n p23 p32) (z p32)))))) (z (o (n (n
+  (n (n p01 p10) (n p10 z0)) (n (n p10 p01) (z p01))) (z (n (n p10 p01) (n p01 z1))))))) (z (n (o
+  (n (n (n (n p32 p23) (n p23 z0)) (n (n p01 p10) (z p10))) (z (n (n p10 p01) (n p01 z1))))) (o (z
+  (n (n (n p01 (n l3 l0)) (n (n l3 l0) z1)) (n (n p10 p01) (z p01))))))))) (n (n (n (n (n (n (n (n
+  (n p32 (n l0 l3)) (n p23 z3)) (n (n p01 p10) (z p32))) (n (n (n p23 (n l3 l0)) (n p01 z1)) (z (n
+  p10 p01)))) (n (n (n (n p23 p32) (n p32 z0)) (n (n p32 p23) (z p23))) (z (n (n p32 p23) (n p23
+  z3))))) (n (n (n (n (n p23 (n l3 l0)) (n (n l3 l1) z1)) (n (n p10 p01) (z p23))) (n (n (n p32 (n
+  l2 l1)) (n p10 z0)) (z (n p01 p10)))) (z (n (n (n p32 (n l0 l3)) (n (n l0 l3) z2)) (n (n p23
+  p32) (z p32)))))) (n (n (n (n (n (n p23 (n l3 l0)) (n p32 z2)) (n (n p10 p01) (z p23))) (n (n (n
+  p10 p01) (n p23 z3)) (z (n p01 p10)))) (n (n (n (n p32 p23) (n p23 z3)) (n (n p23 p32) (z p32)))
+  (z (n (n p23 p32) (n p32 z2))))) (z (n (n (n (n (n l0 l2) (n l2 l1)) (n p10 z0)) (n (n p23 p10)
+  (z p01))) (n (n (n p23 (n l3 l0)) (n p01 z1)) (z (n p10 p01))))))) (n (n (n (n (n (n (n p01 p10)
+  (n p10 z2)) (n (n p10 p01) (z p01))) (n (n (n p10 p01) (n p23 z3)) (z (n p01 p10)))) (n (n (n (n
+  p10 p01) (n p01 z3)) (n (n p01 p10) (z p10))) (z (n (n p01 p10) (n p10 z0))))) (n (n (n (n (n
+  p10 (n l2 l1)) (n p23 z0)) (n (n p01 p10) (z p10))) (n (n (n p23 (n l3 l0)) (n p01 z1)) (z (n
+  p10 p01)))) (z (n (n (n p01 (n l3 l0)) (n (n l3 l0) z1)) (n (n p10 p01) (z p01)))))) (z (n (n (n
+  (n (n p10 p01) (n p01 z1)) (n (n p01 p10) (z p10))) (n (n (n p01 p10) (n p10 z0)) (z (n p10
+  p01)))) (n (n (n (n p01 p10) (n p10 z0)) (n (n p10 p01) (z p01))) (z (n (n p10 p01) (n p01
+  z1)))))))) (z (n (n (n (n (n (n (n p10 (n l3 l1)) (n p01 z1)) (n (n p32 p23) (z p10))) (n (n (n
+  p32 p23) (n p10 z0)) (z (n p01 p10)))) (n (n (n (n p01 p10) (n p10 z2)) (n (n p10 p01) (z p01)))
+  (z (n (n p10 p01) (n p01 z1))))) (n (n (n (n (n (n l3 l1) (n l0 l3)) (n p10 z2)) (n (n p23 p32)
+  (z p01))) (n (n (n p23 (n l3 l0)) (n p01 z1)) (z (n p10 p01)))) (z (n (n (n p10 (n l2 l1)) (n (n
+  l2 l1) z0)) (n (n p01 p10) (z p10)))))) (n (n (n (n (n (n p01 (n l1 l3)) (n p10 z0)) (n (n p23
+  p32) (z p01))) (n (n (n p23 p32) (n p01 z1)) (z (n p10 p01)))) (n (n (n (n p10 p01) (n p01 z1))
+  (n (n p01 p10) (z p10))) (z (n (n p01 p10) (n p10 z0))))) (z (n (n (n (n (n l1 l3) (n l3 l0)) (n
+  p01 z1)) (n (n p32 p01) (z p10))) (n (n (n p32 (n l2 l1)) (n p10 z0)) (z (n p01 p10)))))))))) (n
+  (n (n (n (n (o (n (n (n (n p01 (n l3 l0)) (n (n l3 l0) z1)) (n (n p10 p01) (z p01))) (z (n (n
+  p32 p23) (n p23 z3))))) (o (z (n (n (n p10 (n l2 l1)) (n (n l2 l1) z0)) (n (n p01 p10) (z
+  p10)))))) (z (o (n (n (n (n p32 p23) (n p23 z3)) (n (n p23 p32) (z p32))) (z (n (n p23 p32) (n
+  p32 z2))))))) (n (n (o (n (n (n (n p10 p01) (n p01 z3)) (n (n p01 p10) (z p10))) (z (n (n p23
+  p32) (n p32 z2))))) (o (z (n (n (n p01 (n l3 l0)) (n (n l3 l0) z1)) (n (n p10 p01) (z p01))))))
+  (z (o (n (n (n (n p01 p10) (n p10 z0)) (n (n p10 p01) (z p01))) (z (n (n p10 p01) (n p01
+  z1)))))))) (n (n (n (o (n (n (n (n p32 (n l1 l3)) (n (n l1 l3) z0)) (n (n p23 p32) (z p32))) (z
+  (n (n p10 p01) (n p01 z1))))) (o (z (n (n (n p01 (n l3 l0)) (n (n l3 l0) z1)) (n (n p10 p01) (z
+  p01)))))) (z (o (n (n (n (n p10 p01) (n p01 z1)) (n (n p01 p10) (z p10))) (z (n (n p01 p10) (n
+  p10 z0))))))) (z (n (o (n (n (n (n p23 p32) (n p32 z1)) (n (n p10 p01) (z p01))) (z (n (n p01
+  p10) (n p10 z0))))) (o (z (n (n (n p10 (n l2 l1)) (n (n l2 l1) z0)) (n (n p01 p10) (z
+  p10))))))))) (z (n (n (n (n (n (n (n (n p01 (n l3 l0)) (n (n l3 l0) z1)) (n (n p10 p01) (z
+  p01))) (n (n (n p10 p01) (n p23 z3)) (z (n p01 p10)))) (n (n (n (n p10 p01) (n p01 z3)) (n (n
+  p01 p10) (z p10))) (z (n (n p01 p10) (n p10 z0))))) (n (n (n (n (n (n l3 l0) (n l2 l1)) (n (n l1
+  l3) z0)) (n (n p01 p10) (z p32))) (n (n (n p23 (n l3 l0)) (n p01 z1)) (z (n p10 p01)))) (z (n (n
+  (n p01 (n l3 l0)) (n (n l3 l0) z1)) (n (n p10 p01) (z p01)))))) (n (n (n (n (n (n (n l3 l0) p01)
+  (n p23 z3)) (n (n p01 p10) (z p32))) (n (n (n p01 p10) (n p32 z2)) (z (n p10 p01)))) (n (n (n (n
+  p01 p10) (n p10 z0)) (n (n p10 p01) (z p01))) (z (n (n p10 p01) (n p01 z1))))) (z (n (n (n (n (n
+  l1 l3) (n l3 l0)) (n p01 z1)) (n (n p32 p01) (z p10))) (n (n (n p32 (n l2 l1)) (n p10 z0)) (z (n
+  p01 p10))))))) (n (n (n (n (n (n (n p10 p01) (n p01 z3)) (n (n p01 p10) (z p10))) (n (n (n p01
+  p10) (n p32 z2)) (z (n p10 p01)))) (n (n (n (n p01 p10) (n p10 z2)) (n (n p10 p01) (z p01))) (z
+  (n (n p10 p01) (n p01 z1))))) (n (n (n (n (n p01 (n l3 l0)) (n p32 z1)) (n (n p10 p01) (z p01)))
+  (n (n (n p32 (n l2 l1)) (n p10 z0)) (z (n p01 p10)))) (z (n (n (n p10 (n l2 l1)) (n (n l2 l1)
+  z0)) (n (n p01 p10) (z p10)))))) (z (n (n (n (n (n p01 p10) (n p10 z0)) (n (n p10 p01) (z p01)))
+  (n (n (n p10 p01) (n p01 z1)) (z (n p01 p10)))) (n (n (n (n p10 p01) (n p01 z1)) (n (n p01 p10)
+  (z p10))) (z (n (n p01 p10) (n p10 z0)))))))))))
+
+end
+
+private theorem cert1_5_ok : cert1_5.checkAll [] cert1_5 = true := by decide
+private theorem cert1_9_ok : cert1_9.checkAll [] cert1_9 = true := by decide
+private theorem cert12_ok : cert12.checkAll [] cert12 = true := by decide
+
+/-- Exact Sprague–Grundy evaluation of `[1 X 5]` (`openprob_new.tex`, Table 3): `sgValue = 2`. -/
+theorem sgValue_singleX_1_5 : sgValue (singleX 1 5) = 2 :=
+  sgValue_eq_of_checkAll cert1_5_ok (by decide)
+
+/-- Exact Sprague–Grundy evaluation of `[1 X 9]` (`openprob_new.tex`, Table 3): `sgValue = 3`. -/
+theorem sgValue_singleX_1_9 : sgValue (singleX 1 9) = 3 :=
+  sgValue_eq_of_checkAll cert1_9_ok (by decide)
+
+/-- Exact Sprague–Grundy evaluation of `[1 X 10]` (`openprob_new.tex`, Table 3): `sgValue = 3`. -/
+theorem sgValue_singleX_1_10 : sgValue (singleX 1 10) = 3 :=
+  sgValue_eq_of_checkAll cert12_ok (by decide)
+
+/-- Exact Sprague–Grundy evaluation of `[6 X 0] = [6 X] ∈ R_1^*` (`openprob_new.tex`, Table 3). -/
+theorem sgValue_singleX_6_0 : sgValue (singleX 6 0) = 0 := by
+  have hstar : InRStar 1 (singleX 6 0) :=
+    (inRStar_iff _ _).mpr (Or.inl ⟨rfl, 6, Or.inl ⟨rfl, Or.inr (singleX_zero_right 6)⟩⟩)
+  have hreg : InRegular 1 (singleX 6 0) := (inRegular_iff _ _).mpr (Or.inr (Or.inr hstar))
+  simpa using thm_main_SG (Or.inl rfl) hreg
+
+/-- Exact Sprague–Grundy evaluation of `[6 X 5]` (`openprob_new.tex`, Table 3): `sgValue = 3`. -/
+theorem sgValue_singleX_6_5 : sgValue (singleX 6 5) = 3 :=
+  sgValue_eq_of_checkAll cert12_ok (by decide)
+
+/-- At `a = 1, b = 4`, the half-period shift law fails: `G([1 X 9]) = 3 ≠ 1 ^^^ 1`. -/
+theorem conjPreperiod_four_fails :
+    sgValue (singleX 1 (4 + 5)) ≠ sgValue (singleX 1 4) ^^^ 1 := by
+  rw [show 4 + 5 = 9 from rfl, sgValue_singleX_1_9, sgValue_singleX_1_4]
+  decide
+
+/-- At `a = 6, b = 0`, the half-period shift law fails: `G([6 X 5]) = 3 ≠ 0 ^^^ 1`. -/
+theorem conjPreperiod_six_zero_fails :
+    sgValue (singleX 6 (0 + 5)) ≠ sgValue (singleX 6 0) ^^^ 1 := by
+  rw [Nat.zero_add, sgValue_singleX_6_5, sgValue_singleX_6_0]
+  decide
+
+/-- Counterexample refuting literal minimality of `b_1 = 5` (`conjPreperiodBound 1`) in
+`conj:preperiod` (`openprob_new.tex:63-70`): since `[1 X 5]` already satisfies
+`G([1 X 10]) = G([1 X 5]) ^^^ 1`, any strict preperiod `k = 5` would also make `4` valid. -/
+theorem conjPreperiod_literal_minimality_counterexample :
+    sgValue (singleX 1 (5 + 5)) = sgValue (singleX 1 5) ^^^ 1 ∧
+    ¬ IsLeast
+        {k : ℕ | ∀ b : ℕ, k < b → sgValue (singleX 1 (b + 5)) = sgValue (singleX 1 b) ^^^ 1}
+        (conjPreperiodBound 1) := by
+  have h5 : sgValue (singleX 1 (5 + 5)) = sgValue (singleX 1 5) ^^^ 1 := by
+    rw [show 5 + 5 = 10 from rfl, sgValue_singleX_1_10, sgValue_singleX_1_5]; decide
+  refine ⟨h5, fun hleast ↦ ?_⟩
+  have h4 : 4 ∈
+      {k : ℕ | ∀ b : ℕ, k < b → sgValue (singleX 1 (b + 5)) = sgValue (singleX 1 b) ^^^ 1} := by
+    intro b hb
+    rcases Nat.eq_or_lt_of_le (Nat.succ_le_of_lt hb) with rfl | hb5
+    · exact h5
+    · exact hleast.1 b hb5
+  have hle : conjPreperiodBound 1 ≤ 4 := hleast.2 h4
+  rw [conjPreperiodBound_one] at hle
+  omega
+
+/-- Any strict preperiod `k` for `a = 1` satisfies `4 ≤ k`, because `b = 4` fails the shift law. -/
+theorem conjPreperiod_one_lower_bound {k : ℕ}
+    (hk : ∀ b : ℕ, k < b → sgValue (singleX 1 (b + 5)) = sgValue (singleX 1 b) ^^^ 1) :
+    4 ≤ k := by
+  by_contra hlt
+  exact conjPreperiod_four_fails (hk 4 (by omega))
+
+/-- Weakening `b > b_a` to `b ≥ b_a` fails at `a = 6, b = 0` (`b_6 = 0`). -/
+theorem conjPreperiod_six_nonStrict_fails :
+    ¬ (∀ b : ℕ, 0 ≤ b → sgValue (singleX 6 (b + 5)) = sgValue (singleX 6 b) ^^^ 1) :=
+  fun h ↦ conjPreperiod_six_zero_fails (h 0 (Nat.zero_le 0))
+
+/-- Sharp minimal strict-inequality preperiod threshold `b_a^*` for `conj:preperiod`
+(`openprob_new.tex:63-70`): `4` when `a = 1` or `a = 4`, and `0` otherwise. -/
+@[expose] def conjPreperiodMinBound (a : ℕ) : ℕ :=
+  if a = 1 ∨ a = 4 then 4 else 0
+
+/-- Sharp minimal-preperiod conjecture for `conj:preperiod` (`openprob_new.tex:63-70`):
+for every fixed `a`, `conjPreperiodMinBound a` is the least `k` such that
+`sgValue (singleX a (b + 5)) = sgValue (singleX a b) ^^^ 1` holds for all `b > k`. -/
+def ConjPreperiodSharp : Prop :=
+  ∀ a : ℕ,
+    IsLeast
+      {k : ℕ | ∀ b : ℕ, k < b → sgValue (singleX a (b + 5)) = sgValue (singleX a b) ^^^ 1}
+      (conjPreperiodMinBound a)
+
+/-- Definitional characterization of `ConjPreperiodSharp`. -/
+theorem conjPreperiodSharp_iff :
+    ConjPreperiodSharp ↔
+      ∀ a : ℕ,
+        IsLeast
+          {k : ℕ | ∀ b : ℕ, k < b → sgValue (singleX a (b + 5)) = sgValue (singleX a b) ^^^ 1}
+          (conjPreperiodMinBound a) :=
+  Iff.rfl
+
+/-- The sharp minimal-preperiod conjecture implies `ConjPreperiod`. -/
+theorem conjPreperiodSharp_implies_conjPreperiod (h : ConjPreperiodSharp) : ConjPreperiod := by
+  intro a b hb
+  refine (h a).1 b ?_
+  dsimp [conjPreperiodBound, conjPreperiodMinBound] at hb ⊢
+  split_ifs at hb ⊢ <;> omega
+
+/-- `ConjPreperiodSharp` yields eventual period `10` for all `b > conjPreperiodMinBound a`. -/
+theorem conjPreperiodSharp_period_ten (h : ConjPreperiodSharp) {a b : ℕ}
+    (hb : conjPreperiodMinBound a < b) :
+    sgValue (singleX a (b + 10)) = sgValue (singleX a b) := by
+  have h1 := (h a).1 (b + 5) (by omega)
+  have h2 := (h a).1 b hb
+  rw [show b + 10 = (b + 5) + 5 by omega, h1, h2, Nat.xor_assoc]
+  simp
+
 /-! ### 3. Generalized Odd $k$-Cross Conjecture (`conj:k_odd`) and Small-Board Parity -/
 
 /-- Generalized odd $k$-cross empty-board conjecture for $k = 2m + 1$ ($m \ge 1$): all empty
@@ -844,7 +1273,7 @@ private theorem circSgValue_emptyBoard_mod_three_seven {l : ℕ} (hl7 : 7 ≤ l)
       (by rw [hset]; exact not_circHasThreeInARow_1XX1_emptyBoard (l - 4))
   have hzero : circSgValue (w.set hm.1 true) = 0 := by
     rw [mkCircLegalMove_val, hset]
-    rw [circSgValue_eq_of_relabelling_linear (circRelabelling_1XX1 (emptyBoard (l - 4)))]
+    rw [circSgValue_eq_of_relabelling_linear (circRelabelling1XX1 (emptyBoard (l - 4)))]
     exact (thm_main_SG_emptyBoard (l - 4)).1.mpr
       (by rcases hmod with h | h <;> [exact Or.inr (Or.inr (Or.inr (Or.inr (by omega))));
         exact Or.inr (Or.inr (Or.inl (by omega)))])
@@ -899,7 +1328,7 @@ private theorem circSgValue_twoX_ne_zero {l d₁ d₂ : ℕ} (hl : l % 10 = 5)
         ← emptyBoard_add, ← emptyBoard_add]
       exact congrArg emptyBoard (by omega)
     rw [← hrot, circSgValue_rotate,
-      circSgValue_eq_of_relabelling_linear (circRelabelling_1XX1 (emptyBoard (l - 4)))]
+      circSgValue_eq_of_relabelling_linear (circRelabelling1XX1 (emptyBoard (l - 4)))]
     have hval : sgValue (emptyBoard (l - 4)) = 1 :=
       (thm_main_SG_emptyBoard (l - 4)).2.mpr (Or.inl (by omega))
     omega
@@ -918,7 +1347,7 @@ private theorem circSgValue_twoX_ne_zero {l d₁ d₂ : ℕ} (hl : l % 10 = 5)
     have hzero : circSgValue
         (([true, false, true, false, false] ++ emptyBoard (l - 5)).set hm.1 true) = 0 := by
       rw [mkCircLegalMove_val, hset,
-        circSgValue_eq_of_relabelling_linear (circRelabelling_X1XX1 (emptyBoard (l - 5))),
+        circSgValue_eq_of_relabelling_linear (circRelabellingX1XX1 (emptyBoard (l - 5))),
         ← singleX_zero_right]
       refine sgValue_singleX_of_sum_mod_ten (by omega) ?_
       rw [chi2_natCast_mod, show (l - 5) % 10 = 0 by omega]
@@ -950,7 +1379,7 @@ private theorem circSgValue_twoX_ne_zero {l d₁ d₂ : ℕ} (hl : l % 10 = 5)
       have hzero : circSgValue (w.set hm.1 true) = 0 := by
         rw [mkCircLegalMove_val, hset, circSgValue_rotate,
           circSgValue_eq_of_relabelling_linear
-            (circRelabelling_1XX1 (singleX (d₁ - 2) (d₂ - 1)))]
+            (circRelabelling1XX1 (singleX (d₁ - 2) (d₂ - 1)))]
         exact sgValue_singleX_of_sum_mod_ten (by omega) hchi
       exact circSgValue_ne_of_step (m := hm) hzero
     · have hchi' : chi2 ((d₁ - 1 : ℕ) : ZMod 10) ≠ 0 := by
@@ -994,7 +1423,7 @@ private theorem circSgValue_twoX_ne_zero {l d₁ d₂ : ℕ} (hl : l % 10 = 5)
       have hzero : circSgValue (w.set hm.1 true) = 0 := by
         rw [mkCircLegalMove_val, hset, circSgValue_rotate,
           circSgValue_eq_of_relabelling_linear
-            (circRelabelling_1XX1 (singleX (d₁ - 1) (d₂ - 2)))]
+            (circRelabelling1XX1 (singleX (d₁ - 1) (d₂ - 2)))]
         exact sgValue_singleX_of_sum_mod_ten (by omega) hchi'
       exact circSgValue_ne_of_step (m := hm) hzero
 

@@ -51,7 +51,7 @@ Dynamic Programming Principle (`thm:dynamics_programming`), `Q^π_τ`-realisabil
 ## Source correspondence
 
 * `arxiv_11_02-3.tex`: Sections 1.3 and 2, Appendix B
-  (`\eqref{eq:value_function}`, `\eqref{eq:Q_func}`, `\eqref{eq:bellman_operator_Def}`, lines
+  (`Eq. (3)`, `Eq. (8)`, `Eq. (10)`, lines
   `L957-994`).
 
 ## Formalization Notes
@@ -612,7 +612,7 @@ theorem policyVValueBB_unique (P : Kernel (S × A) S) [IsMarkovKernel P]
     v = policyVValueBB P c μ γ τ hγ₀ hγ₁ pi :=
   (contractingWith_policyBellmanVOp P c μ hγ₀ hγ₁ τ pi).fixedPoint_unique hv
 
-/-- Relation `Q^π_τ(s, a) = c(s, a) + γ ∫ V^π_τ(s') P(ds'|s, a)` (`\eqref{eq:Q_func}`). -/
+/-- Relation `Q^π_τ(s, a) = c(s, a) + γ ∫ V^π_τ(s') P(ds'|s, a)` (`Eq. (8)`). -/
 theorem policyQValueBB_eq_qFromVFun (P : Kernel (S × A) S) [IsMarkovKernel P]
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
     (γ τ : ℝ) (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1) (pi : AdmissiblePolicy S A μ) (sa : S × A) :
@@ -953,7 +953,7 @@ theorem optPolicy_potential (P : Kernel (S × A) S) [IsMarkovKernel P]
     (optPolicy P c μ γ τ hγ₀ hγ₁ hτ).potential =
       (-1 / τ) • optQValueBB P c μ γ τ hγ₀ hγ₁ hτ := by rfl
 
-/-- Log-density of the optimal Gibbs policy (`\eqref{eq:optimal_policy}`):
+/-- Log-density of the optimal Gibbs policy (Theorem B.1, `L568-571`):
 `log (dπ^*/dμ)(s, a) = -(Q^*_τ(s, a) - V^*_τ(s)) / τ`. -/
 theorem optPolicy_logDensity (P : Kernel (S × A) S) [IsMarkovKernel P]
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
@@ -1434,5 +1434,9 @@ theorem performance_difference_advantage_pointwise_eq (P : Kernel (S × A) S) [I
     integral_dirac' _ s (policyVValueBB P c μ γ τ hγ₀ hγ₁ pi').measurable.stronglyMeasurable] at h
 
 end PerformanceDifference
+
+attribute [nolint defsWithUnderscore]
+  policyBellmanQOp policyQValueBB policyBellmanVOp policyVValueBB
+  optSoftBellmanVOp optValueBB optQValueBB optPolicy IsQRealizable
 
 end Papers.arxiv_2602_10838

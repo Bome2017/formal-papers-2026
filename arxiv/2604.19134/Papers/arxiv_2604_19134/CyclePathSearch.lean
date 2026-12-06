@@ -50,8 +50,8 @@ $P_n$).
 
 ## Source correspondence
 
-- Section 4 (`main_02.tex`, lines 579–653): Proposition 4.1 (lines 584–620) and Proposition 4.2
-  (lines 624–652, `\eqref{0818-1}`).
+- Section 4 (`main_02.tex:579–653`): Proposition 4.1 (`main_02.tex:584–620`) and Proposition 4.2
+  (`main_02.tex:624–652`, Eq. (4.1) at `main_02.tex:639`).
 
 ## Formalization Notes
 
@@ -331,6 +331,7 @@ theorem pathGraph_degree_le_two {n : ℕ} (x : Fin n) :
 /-- Explicit equivalence between the symmetric arcs `(pathGraph (m + 1)).Dart` of the path graph on
 `m + 1` vertices and `Bool × Fin m`, sending each arc `d` to its orientation flag
 `decide (d.fst.val < d.snd.val)` and its smaller endpoint index `min d.fst.val d.snd.val`. -/
+@[nolint defsWithUnderscore]
 def pathGraphDartEquiv (m : ℕ) : (pathGraph (m + 1)).Dart ≃ Bool × Fin m where
   toFun d :=
     (decide (d.fst.val < d.snd.val),

@@ -5,9 +5,10 @@
 The notes below record seven mathematical statement and calculation discrepancies identified while
 formalizing Liang Hong, *"The true detection probability versus the subjective detection probability
 of a uniformly optimal search plan"* (`arXiv:2601.00350v1`, `TrueVsSubjective_optimalsearch_Arvix_v1.tex`,
-lines 1–1080). In each case, the qualitative insight of the paper is preserved, and the Lean 4
-modules formalize both a concrete counterexample satisfying the paper's standing assumptions and
-the corresponding amended statement.
+lines 1–1080), together with the benign measure-theoretic hypotheses and canonical-plan
+distinctions documented in Section 8. In each discrepancy, the qualitative insight of the paper is
+preserved, and the Lean 4 modules formalize both a concrete counterexample satisfying the paper's
+standing assumptions and the corresponding amended statement.
 
 ---
 
@@ -240,6 +241,46 @@ the corresponding amended statement.
     `Papers.arxiv_2601_00350.rem63_inPlanClass_expandingAnnulusPlan`,
     `Papers.arxiv_2601_00350.rem63_kinematic_expandingAnnulusPlan`.
 
+---
+
+### 8. Continuous measurability hypotheses and canonical vs. arbitrary uniformly optimal plans
+
+- **Source locations (`arXiv:2601.00350v1`)**:
+  - Section 2, Theorems 2.1(ii) and 2.2 (`lines 169, 243, 250–275`).
+  - Section 3.1.1, Theorem 3.1 (`lines 289–292`) and Section 3.1.2, Theorem 3.2 (`lines 436–439`).
+  - Section 6, Theorem 6.1 and Remark 1 (`lines 954–968`).
+- **Note**:
+  1. **Benign measurability and dimension hypotheses**: In the continuous Lebesgue setting on
+     `EuclideanSpace ℝ (Fin n)`, `exists_uniformlyOptimalPlan_continuous` (`Defs.lean`) explicitly
+     records ambient dimension positivity `0 < n` (stated in Section 2, line 169),
+     possibility-region measurability `MeasurableSet s`, and `AEStronglyMeasurable (fun x ↦ d x y)
+     (volume.restrict s)`. Likewise, `isUniformlyOptimalPlan_waterFillingPlan_continuous`
+     (`Defs.lean`) and `tendsto_trueDetectionProb_continuous_atTop`
+     (`TrueOptimalityAndAsymptotics.lean`) assume product measurability
+     `AEStronglyMeasurable (fun x ↦ d x y * π x) (volume.restrict s)` needed for Lebesgue
+     integration.
+  2. **Canonical `waterFillingPlan` vs. arbitrary `IsUniformlyOptimalPlan`**:
+     - *Discrete case*: Under counting measure `Measure.count`, every uniformly optimal search plan
+       is uniquely determined on the possibility area (`eq_waterFillingPlan_of_isUniformlyOptimalPlan_count`
+       in `Defs.lean`). Consequently, Theorem 3.1
+       (`subjectiveDetectionProb_eq_trueDetectionProb_discrete_uniform`,
+       `subjectiveMeanTime_eq_trueMeanTime_discrete_uniform` in `DiscreteEquality.lean`) and the
+       discrete asymptotic remark (`rem61_tendsto_trueDetectionProb_discrete_atTop` in
+       `TrueOptimalityAndAsymptotics.lean`) hold for **every** `IsUniformlyOptimalPlan`.
+     - *Continuous case*: In positive dimension `0 < n`, modifying Stone's `waterFillingPlan` to
+       `0` on the Lebesgue-null singleton `{x₀}` preserves `IsUniformlyOptimalPlan`
+       (`isUniformlyOptimalPlan_zero_at_singleton_continuous` in `Defs.lean`) while forcing
+       $P^{\#}[\varphi^\star(\cdot, t)] = 0$ for all $t \ge 0$, refuting pointwise equality at $x_0$
+       in Theorem 3.2 (`exists_isUniformlyOptimalPlan_continuous_uniform_ne_trueDetectionProb` in
+       `ContinuousEquality.lean`) and pointwise convergence to $1$ at $x_0$ in Theorem 6.1
+       (`thm61_exists_isUniformlyOptimalPlan_not_tendsto` in `TrueOptimalityAndAsymptotics.lean`).
+       Pointwise results holding for every $x_0 \in X$ therefore use Stone's canonical
+       `waterFillingPlan` from Theorem 2.2 (matching the paper's proofs on lines 485–506 and line
+       961), while for an **arbitrary** `IsUniformlyOptimalPlan` both results hold
+       `volume.restrict s`-almost everywhere
+       (`subjectiveDetectionProb_eq_trueDetectionProb_continuous_uniform_ae` and
+       `thm61_tendsto_trueDetectionProb_ae_of_isUniformlyOptimalPlan`).
+
 ## Source & Attribution
 
 - **Title**: *The true detection probability versus the subjective detection probability of a uniformly optimal search plan*
@@ -248,7 +289,7 @@ the corresponding amended statement.
 - **Source**: https://arxiv.org/abs/2601.00350 (`arXiv:2601.00350v1`, posted `2026-01-01`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original preprint is licensed "as-is" and without warranties or representations of any kind, as set forth in Section 5 of `CC BY 4.0` (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 formalization (`Papers/arxiv_2601_00350.lean` and `Papers/arxiv_2601_00350/*.lean`) and companion documentation (`README.md`) are an AI-generated adaptation of `arXiv:2601.00350v1` that translates and formalizes the paper's mathematical definitions, theorems, examples, remarks, and statement repairs in Lean 4. No endorsement by or affiliation with the original author is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 formalization (`Papers/arxiv_2601_00350/*.lean`) and companion documentation (`README.md`) are an AI-generated adaptation of `arXiv:2601.00350v1` that translates and formalizes the paper's mathematical definitions, theorems, examples, remarks, and statement repairs in Lean 4. No endorsement by or affiliation with the original author is implied.
 
 ---
 
@@ -267,15 +308,14 @@ This directory provides a complete, unconditional formalization of `arXiv:2601.0
 | Paper Section (`arXiv:2601.00350v1`) | Lean Module | Key Formalized Results |
 |:--- |:--- |:--- |
 | Reusable foundations (Section 2 prerequisites) | `PaperLib/Optimization/OptimalSearch/{Basic,WaterFilling,Asymptotics,DiscreteExistence,Existence}.lean` | `IsTargetDensityOn`, `IsAllocationOn`, `effortCost`, `IsRegularDetectionOn`, `subjectiveDetectionProb`, `InPlanClass`, `IsUniformlyOptimalPlan`, `waterFillingPlan`, `isUniformlyOptimalPlan_waterFillingPlan`, `exists_uniformlyOptimalPlan_count`, `exists_uniformlyOptimalPlan_euclidean` |
-| **Section 2**: Notation, setup, existence & water-filling (Theorems 2.1 and 2.2) | `Papers/arxiv_2601_00350/Defs.lean` | `trueDetectionProb`, `subjectiveMeanTime`, `trueMeanTime`, `exists_uniformlyOptimalPlan_discrete`, `exists_uniformlyOptimalPlan_continuous`, `isUniformlyOptimalPlan_waterFillingPlan_discrete`, `isUniformlyOptimalPlan_waterFillingPlan_continuous`, two-cell exponential and planar radial/Gaussian closed forms |
+| **Section 2**: Notation, setup, existence & water-filling (Theorems 2.1 and 2.2) | `Papers/arxiv_2601_00350/Defs.lean` | `trueDetectionProb`, `subjectiveMeanTime`, `trueMeanTime`, `exists_uniformlyOptimalPlan_discrete`, `exists_uniformlyOptimalPlan_continuous`, `isUniformlyOptimalPlan_waterFillingPlan_discrete`, `isUniformlyOptimalPlan_waterFillingPlan_continuous`, `eq_waterFillingPlan_of_isUniformlyOptimalPlan_count`, `isUniformlyOptimalPlan_zero_at_singleton_continuous`, two-cell exponential and planar radial/Gaussian closed forms |
 | **Section 3.1.1**: Discrete equality $P[\varphi^\star(\cdot, t)] = P^{\#}[\varphi^\star(\cdot, t)]$ (Theorem 3.1, Remark, Example 1) | `Papers/arxiv_2601_00350/DiscreteEquality.lean` | `subjectiveDetectionProb_eq_trueDetectionProb_discrete_uniform`, `subjectiveMeanTime_eq_trueMeanTime_discrete_uniform`, non-homogeneous discrete remark (`rem31_*`), `ex1_*` |
-| **Section 3.1.2**: Continuous equality $P[\varphi^\star(\cdot, t)] = P^{\#}[\varphi^\star(\cdot, t)]$ (Theorem 3.2, Remark, Example 2) | `Papers/arxiv_2601_00350/ContinuousEquality.lean` | `subjectiveDetectionProb_eq_trueDetectionProb_continuous_uniform`, `subjectiveMeanTime_eq_trueMeanTime_continuous_uniform`, non-homogeneous continuous remark (`rem32_*`), `ex2_*` |
+| **Section 3.1.2**: Continuous equality $P[\varphi^\star(\cdot, t)] = P^{\#}[\varphi^\star(\cdot, t)]$ (Theorem 3.2, Remark, Example 2) | `Papers/arxiv_2601_00350/ContinuousEquality.lean` | `subjectiveDetectionProb_eq_trueDetectionProb_continuous_uniform`, `subjectiveMeanTime_eq_trueMeanTime_continuous_uniform`, `subjectiveDetectionProb_eq_trueDetectionProb_continuous_uniform_ae`, `exists_isUniformlyOptimalPlan_continuous_uniform_ne_trueDetectionProb`, non-homogeneous continuous remark (`rem32_*`), `ex2_*` |
 | **Section 3.2**: Strict separation $P[\varphi^\star(\cdot, t)] \ne P^{\#}[\varphi^\star(\cdot, t)]$ for all $t > 0$ (Examples 3 & 4) | `Papers/arxiv_2601_00350/Separation.lean` | `ex3_waterFillingPlan`, `ex3_subjectiveDetectionProb_lt_trueDetectionProb`, `ex3_subjectiveDetectionProb_ne_trueDetectionProb`, `ex4_waterFillingPlan`, `ex4_subjectiveDetectionProb_ne_trueDetectionProb` |
 | **Section 3.3**: Suboptimality of $\varphi^\star$ in $P^{\#}$ (Examples 5 & 6) | `Papers/arxiv_2601_00350/Suboptimality.lean` | `ex5AltPlan`, `ex5AltPlan_inPlanClass_iff`, `ex5AltPlan_not_inPlanClass_linear`, `ex5_subjectiveDetectionProb_lt`, `ex5_trueDetectionProb_lt`, `ex5_trueMeanTime_lt`, `ex6AltPlan`, `ex6AltPlan_inPlanClass`, `ex6_subjectiveDetectionProb_lt`, `ex6_trueDetectionProb_lt`, `ex6_trueMeanTime_lt` |
 | **Section 4**: Inconsistent target distributions & composite plans (Examples 7 & 8) | `Papers/arxiv_2601_00350/Mixtures.lean` | `ex7CompositePlan`, `ex7_unscaled_threshold_counterexample`, `ex7_trueDetectionProb_eq`, `ex7_paperParams_trueDetectionProb_lt`, `ex8MixtureDensity`, `ex8CompositePlan`, `ex8MixtureDensity_ne_planarGaussian`, `ex8_mixture_early_reversal`, `ex8_mixture_large_budget_lt`, `ex8_variancePooled_trueDetectionProb_lt` |
 | **Section 5**: Unsolvability of uniform true-detection maximization (Equation (12)) | `Papers/arxiv_2601_00350/TrueOptimalityAndAsymptotics.lean` | `IsUniformlyTrueOptimalPlan`, `pointMassPlan`, `sec5_isUniformlyTrueOptimalPlan_discrete_iff`, `sec5_not_exists_common_trueOptimalPlan_discrete`, `sec5_not_inPlanClass_pointMassPlan_continuous`, `sec5_not_exists_trueOptimalPlan_continuous` |
-| **Section 6**: Asymptotic convergence $\lim_{t \to \infty} P^{\#}[\varphi^\star(\cdot, t)] = 1$ (Theorem 6.1 & Remarks 1–3) | `Papers/arxiv_2601_00350/TrueOptimalityAndAsymptotics.lean` | `tendsto_trueDetectionProb_waterFillingPlan_atTop`, `tendsto_trueDetectionProb_continuous_atTop`, `rem61_tendsto_trueDetectionProb_discrete_atTop`, `thm61_not_tendsto_vanishingOriginDensity`, `rem62_not_tendsto_scaledExpSensor_prob_one`, `rem63_kinematic_expandingAnnulusPlan` |
-| Paper umbrella | `Papers/arxiv_2601_00350.lean` | Re-exports all seven modules under `Papers.arxiv_2601_00350` |
+| **Section 6**: Asymptotic convergence $\lim_{t \to \infty} P^{\#}[\varphi^\star(\cdot, t)] = 1$ (Theorem 6.1 & Remarks 1–3) | `Papers/arxiv_2601_00350/TrueOptimalityAndAsymptotics.lean` | `tendsto_trueDetectionProb_waterFillingPlan_atTop`, `tendsto_trueDetectionProb_continuous_atTop`, `thm61_tendsto_trueDetectionProb_ae_of_isUniformlyOptimalPlan`, `thm61_exists_isUniformlyOptimalPlan_not_tendsto`, `rem61_tendsto_trueDetectionProb_discrete_atTop`, `thm61_not_tendsto_vanishingOriginDensity`, `rem62_not_tendsto_scaledExpSensor_prob_one`, `rem63_kinematic_expandingAnnulusPlan` |
 
 ---
 
@@ -286,6 +326,6 @@ Build and verify the formalization from the repository root with:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system Papers.arxiv_2601_00350
-lake exe axioms --module Papers.arxiv_2601_00350
+lake exe module-system Papers.arxiv_2601_00350.Defs Papers.arxiv_2601_00350.DiscreteEquality Papers.arxiv_2601_00350.ContinuousEquality Papers.arxiv_2601_00350.Separation Papers.arxiv_2601_00350.Suboptimality Papers.arxiv_2601_00350.Mixtures Papers.arxiv_2601_00350.TrueOptimalityAndAsymptotics
+lake exe axioms --module Papers.arxiv_2601_00350.TrueOptimalityAndAsymptotics
 ```

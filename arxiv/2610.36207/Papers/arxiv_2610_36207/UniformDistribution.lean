@@ -50,9 +50,8 @@ verified under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to Corollary `\label{cor:ud}` (`main.tex` lines 341–345, Section
-`\label{sec:introduction}`) and Theorem `\label{thm:ud}` (`main.tex` lines 497–506, Section
-`\label{sec:applications}`) of `main.tex` (`arXiv:2610.36207`).
+Corresponds to Corollary 4 (`main.tex` lines 341–345, Section 1) and Theorem 2.2
+(`main.tex` lines 497–506, Section 4) of `main.tex` (`arXiv:2610.36207`).
 
 ## Formalization Notes
 

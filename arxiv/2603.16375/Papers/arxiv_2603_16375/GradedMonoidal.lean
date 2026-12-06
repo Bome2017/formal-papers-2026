@@ -21,7 +21,7 @@ public import «Papers».arxiv_2603_16375.EffectfulCategories
 /-!
 # Monoidal Categories Graded by Partial Commutative Monoids
 
-Formalization of the first half of Section 3 (`\label{sec:gradpcm}`) of Matthew Earnshaw,
+Formalization of the first half of Section 3 (`arxivmain.tex` L971–1155) of Matthew Earnshaw,
 Chad Nester, and Mario Román, *Monoidal categories graded by partial commutative monoids*
 (`arXiv:2603.16375v1`), under standard Lean axioms.
 
@@ -46,20 +46,16 @@ Chad Nester, and Mario Román, *Monoidal categories graded by partial commutativ
 
 ## Source correspondence
 
-* `GradedMonCat`: Definition `\label{gradmoncat}` (`arxivmain.tex` L975–1002), with axioms
-  `\label{regfunc}`, `\label{regotimes}`, `\label{otimesunitassoc}`, `\label{otimesid}`, and
-  `\label{inter}`.
+* `GradedMonCat`: Definition 8 (`arxivmain.tex` L975–1002).
 * `GradedMonCat.regrade_eq_tensor_idUnit`, `GradedMonCat.regrade_witness_unique`,
-  `EffectAlgebra.regrade_to_top_eq`: Proposition & corollaries (`arxivmain.tex` L1009–1020).
-* `GradedMonCat.strictMonCatOfIdempotent`: Lemma `\label{idem}` (`arxivmain.tex` L1042–1049).
-* `GradedMonCat.zeroStrictMonCat`: Corollary `\label{zeromon}` (`arxivmain.tex` L1051–1053).
-* `GradedMonCat.fiberStrictPremonCat`: Lemma `\label{toppremon}` (`arxivmain.tex` L1061–1073).
-* Concrete grading characterizations: Examples `\label{ex:2gradeff}`, `\label{ex:powersetgrad}`,
-  `\label{ex:rw}`, `\label{ex:intgrad}`, `\label{devquant}`, `\label{ex:nmax}`,
-  `\label{ex:nplus}`, and join-semilattice example (`arxivmain.tex` L1077–1152).
+  `EffectAlgebra.regrade_to_top_eq`: Proposition 1 & corollaries (`arxivmain.tex` L1009–1020).
+* `GradedMonCat.strictMonCatOfIdempotent`: Lemma 2 (`arxivmain.tex` L1042–1049).
+* `GradedMonCat.zeroStrictMonCat`: Corollary 1 (`arxivmain.tex` L1051–1053).
+* `GradedMonCat.fiberStrictPremonCat`: Lemma 3 (`arxivmain.tex` L1061–1073).
+* Concrete grading characterizations: Examples 5–12 (`arxivmain.tex` L1077–1152).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_16375
 
@@ -220,7 +216,7 @@ abbrev compGrade {a : E} {X Y Z : C.Obj} (f : C.Hom a X Y) (g : C.Hom a Y Z) : C
   (C.fiberCat a).comp f g
 
 /-- The strict monoid `(C_obj, ⊗, I)` of objects of an `E`-graded monoidal category. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def objMonoid : Monoid C.Obj where
   mul := C.tensorObj
   one := C.tensorUnit
@@ -251,6 +247,7 @@ theorem tensorHom_assoc' {a b c : E} (hab : E.Orth a b) (hbc : E.Orth b c)
   C.tensorHom_assoc hab hab_c f g h
 
 /-- Transport a morphism in `C` along an equality of grades `ha : a = a'`. -/
+@[expose]
 def castGrade {a a' : E} (ha : a = a') {X Y : C.Obj} (f : C.Hom a X Y) : C.Hom a' X Y :=
   ha ▸ f
 
@@ -297,6 +294,7 @@ theorem castGrade_regrade {a b b' : E} (h : E.extLE a b) (hb : b = b') {X Y : C.
   subst hb; rfl
 
 /-- Canonical isomorphism arrow `eqToHom` inside the fiber category `C_a`. -/
+@[expose]
 def eqToHomGrade (a : E) {X Y : C.Obj} (h : X = Y) : C.Hom a X Y :=
   @eqToHom C.Obj (C.fiberCat a).toCategoryStruct X Y h
 
@@ -363,7 +361,7 @@ private theorem castGrade_tensorHom_castGrade_right {a b b' s : E} (hb : b = b')
 
 /-- The identity-on-objects regrading functor `(-)_a^b : C_a ⥤ C_b` packaged as a `Functor`
 between `FiberObj C a` and `FiberObj C b`. -/
-@[simps]
+@[expose, simps]
 def regradeFunctor {a b : E} (h : E.extLE a b) : FiberObj C a ⥤ FiberObj C b where
   obj X := ⟨X.obj⟩
   map f := C.regrade h f
@@ -384,7 +382,7 @@ theorem regradeFunctor_comp {a b c : E} (hab : E.extLE a b) (hbc : E.extLE b c) 
 
 /-- The covariant indexed functor `(ExtensionOrder E) ⥤ Cat` packaging the grade fibers `C_a`
 and regrading functors `(-)_a^b` under `(Reg-Act)`. -/
-@[simps]
+@[expose, simps]
 def fiberIndexedFunctor : ExtensionOrder E ⥤ Cat.{v, u} where
   obj a := Cat.of (FiberObj C a.val)
   map h := (C.regradeFunctor (leOfHom h)).toCatHom
@@ -456,6 +454,7 @@ variable {E : PartialCommMonoid.{w}} (C : GradedMonCat.{w, v, u} E)
 
 /-- For any idempotent grade `e : E` (`e ⊕ e = some e`), the fiber category `C_e` is a strict
 monoidal category with monoidal product `⊗_{e, e}` and unit `I`. -/
+@[expose]
 def strictMonCatOfIdempotent (e : E) (he : E.add? e e = some e) : StrictMonCat.{v, u} :=
   let hee : E.Orth e e := (E.orth_iff e e).mpr ⟨e, he⟩
   let hsum : E.add hee = e := E.add_eq_of_add?_eq_some he
@@ -500,11 +499,12 @@ def strictMonCatOfIdempotent (e : E) (he : E.add? e e = some e) : StrictMonCat.{
           (C.castGrade_tensorHom_castGrade_right hsum ha_bc hee hsum f _).symm) }
 
 /-- The grade-`0` fiber `C_0` of any `E`-graded monoidal category is a strict monoidal category. -/
+@[expose]
 def zeroStrictMonCat : StrictMonCat.{v, u} :=
   C.strictMonCatOfIdempotent E.zero (E.add?_zero E.zero)
 
 /-- Canonical `Mathlib.CategoryTheory.MonoidalCategory` structure on the grade-`0` fiber `C_0`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def zeroMonoidalCategory : @MonoidalCategory C.Obj (C.fiberCat E.zero) :=
   C.zeroStrictMonCat.toMonoidalCategory
 
@@ -517,6 +517,7 @@ theorem zeroStrictMonCat_tensorHom {X₁ Y₁ X₂ Y₂ : C.Obj}
 /-- Every fiber `C_a` of an `E`-graded monoidal category `C` carries a strict premonoidal
 structure with left whiskering `(A ⋉ f) := id_A ⊗_{0, a} f` and right whiskering
 `(f ⋊ A) := f ⊗_{a, 0} id_A`. -/
+@[expose]
 def fiberStrictPremonCat (a : E) : StrictPremonCat.{v, u} where
   Obj := C.Obj
   str := C.fiberCat a
@@ -614,6 +615,7 @@ theorem fiberStrictPremonCat_whiskerRight (a : E) {X Y : C.Obj} (f : C.Hom a X Y
 /-- Constant `E`-graded monoidal category induced by a strict monoidal category `V`, in which
 every grade fiber is `V`, regradings are identities, and `⊗_{a, b}` is `V.tensorHom` whenever
 `a ⊥ b`. -/
+@[expose]
 def ofStrictMonCat (E : PartialCommMonoid.{w}) (V : StrictMonCat.{v, u}) :
     GradedMonCat.{w, v, u} E where
   Obj := V.Obj
@@ -655,6 +657,7 @@ theorem powersetPCM_add_eq (D : Type w) {S T : Set D} (h : (powersetPCM D).Orth 
 
 /-- Graded monoidal product in a `powersetPCM D`-graded monoidal category for disjoint device
 sets `S` and `T`, landing at grade `S ∪ T`. -/
+@[expose]
 noncomputable def GradedMonCat.powersetTensorHom {D : Type w}
     (C : GradedMonCat.{w, v, u} (powersetPCM D)) {S T : Set D} (h : Disjoint S T)
     {X Y X' Y' : C.Obj} (f : C.Hom S X Y) (g : C.Hom T X' Y') :
@@ -708,6 +711,7 @@ theorem rwPCM_write_read_not_orth {L : Type w} {W : Set L} (hW : W.Nonempty) :
   exact Set.disjoint_left.mp h1 hx (Or.inl hx)
 
 /-- Parallel composition of race-free morphisms in an `rwPCM L`-graded monoidal category. -/
+@[expose]
 noncomputable def GradedMonCat.rwTensorHom {L : Type w} (C : GradedMonCat.{w, v, u} (rwPCM L))
     {x y : Set L × Set L} (h : Disjoint x.2 (y.1 ∪ y.2) ∧ Disjoint y.2 (x.1 ∪ x.2))
     {X Y X' Y' : C.Obj} (f : C.Hom x X Y) (g : C.Hom y X' Y') :
@@ -741,6 +745,7 @@ theorem intervalPCM_add_val (r : ℝ) (hr : 0 ≤ r) {x y : Set.Icc (0 : ℝ) r}
 
 /-- Resource-bounded monoidal product in an `intervalPCM r hr`-graded monoidal category when
 `x + y ≤ r`. -/
+@[expose]
 noncomputable def GradedMonCat.intervalTensorHom {r : ℝ} {hr : 0 ≤ r}
     (C : GradedMonCat.{0, v, u} (intervalPCM r hr))
     {x y : Set.Icc (0 : ℝ) r} (h : x.1 + y.1 ≤ r) {X Y X' Y' : C.Obj}
@@ -751,7 +756,6 @@ noncomputable def GradedMonCat.intervalTensorHom {r : ℝ} {hr : 0 ≤ r}
   C.castGrade (Subtype.ext (intervalPCM_add_val r hr hOrth)) (C.tensorHom hOrth f g)
 
 /-- Orthogonality in a product PCM `prodPCM A` holds pointwise across all coordinates. -/
-@[simp]
 theorem prodPCM_orth_iff {I : Type v} {A : I → PartialCommMonoid.{w}} (a b : prodPCM A) :
     (prodPCM A).Orth a b ↔ ∀ i : I, (A i).Orth (a i) (b i) := by
   classical
@@ -778,7 +782,6 @@ theorem prodPCM_add_apply {I : Type v} {A : I → PartialCommMonoid.{w}} {a b : 
 
 /-- In `deviceQuantPCM b hb`, two quantitative device profiles `f` and `g` are orthogonal if and
 only if `f(d) + g(d) ≤ b(d)` for every device `d : D`. -/
-@[simp]
 theorem deviceQuantPCM_orth_iff {D : Type w} (b : D → ℝ) (hb : ∀ d, 0 ≤ b d)
     (f g : deviceQuantPCM b hb) :
     (deviceQuantPCM b hb).Orth f g ↔ ∀ d : D, (f d).1 + (g d).1 ≤ b d :=
@@ -795,6 +798,7 @@ theorem deviceQuantPCM_add_val {D : Type w} (b : D → ℝ) (hb : ∀ d, 0 ≤ b
 
 /-- Graded monoidal product in a `deviceQuantPCM b hb`-graded monoidal category when the
 pointwise sum stays within the bound `b` on every device `d`. -/
+@[expose]
 noncomputable def GradedMonCat.deviceQuantTensorHom {D : Type w} {b : D → ℝ}
     {hb : ∀ d, 0 ≤ b d} (C : GradedMonCat.{w, v, u} (deviceQuantPCM b hb))
     {f g : deviceQuantPCM b hb} (h : ∀ d : D, (f d).1 + (g d).1 ≤ b d)
@@ -820,6 +824,7 @@ theorem natMaxPCM_add_eq (m n : ℕ) : natMaxPCM.add (natMaxPCM_orth m n) = (max
 
 /-- Total graded monoidal product in a `natMaxPCM`-graded monoidal category, having grade
 `max m n`. -/
+@[expose]
 def GradedMonCat.natMaxTensorHom (C : GradedMonCat.{0, v, u} natMaxPCM)
     {m n : ℕ} {X Y X' Y' : C.Obj} (f : C.Hom m X Y) (g : C.Hom n X' Y') :
     C.Hom (max m n : ℕ) (C.tensorObj X X') (C.tensorObj Y Y') :=
@@ -848,6 +853,7 @@ theorem natPlusPCM_add_eq (m n : ℕ) : natPlusPCM.add (natPlusPCM_orth m n) = (
 
 /-- Total graded monoidal product in a `natPlusPCM`-graded monoidal category, having grade
 `m + n`. -/
+@[expose]
 def GradedMonCat.natPlusTensorHom (C : GradedMonCat.{0, v, u} natPlusPCM)
     {m n : ℕ} {X Y X' Y' : C.Obj} (f : C.Hom m X Y) (g : C.Hom n X' Y') :
     C.Hom (m + n : ℕ) (C.tensorObj X X') (C.tensorObj Y Y') :=
@@ -867,6 +873,7 @@ theorem joinSemilatticePCM_add_eq (S : Type w) [SemilatticeSup S] [OrderBot S] (
 
 /-- Total graded monoidal product in a `joinSemilatticePCM S`-graded monoidal category, having
 grade `ℓ₁ ⊔ ℓ₂`. -/
+@[expose]
 def GradedMonCat.joinSemilatticeTensorHom {S : Type w} [SemilatticeSup S] [OrderBot S]
     (C : GradedMonCat.{w, v, u} (joinSemilatticePCM S))
     {ℓ₁ ℓ₂ : S} {X Y X' Y' : C.Obj} (f : C.Hom ℓ₁ X Y) (g : C.Hom ℓ₂ X' Y') :

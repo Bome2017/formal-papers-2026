@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joe Fox, Thomas Garrity, "The Natural
    Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal
-   Symmetry from Young Conjugation", arXiv:2606.28014 (v1), https://arxiv.org/abs/2606.28014.
+   Symmetry from Young Conjugation", arXiv:2606.28014 (v2), https://arxiv.org/abs/2606.28014.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,8 +33,8 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 
 Formalization of Subsections 12.1–12.2 of Joe Fox and Thomas Garrity, *The Natural Extension for
 the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal Symmetry from Young
-Conjugation* (`arXiv:2606.28014v1`, `Fox-tree_structure.tex`, lines 2205–2261), proved under
-standard Lean axioms.
+Conjugation* (`arXiv:2606.28014v2`, `Garrity-Fox_Tree_Structure.tex`, lines 2211–2266), proved
+under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,11 +54,11 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Compiled `Fox-tree_structure.tex` (`arXiv:2606.28014v1`, Section 12):
-- Section 12.1 (lines 2205–2231): fiber volume $f(t) = 1 / (m! \prod_{i=1}^m t_i)$, explicit
+Compiled `Garrity-Fox_Tree_Structure.tex` (`arXiv:2606.28014v2`, Section 12):
+- Section 12.1 (lines 2211–2236): fiber volume $f(t) = 1 / (m! \prod_{i=1}^m t_i)$, explicit
   $m = 3, N = 1$ evaluation $1 / (3 \cdot 2 \cdot t_1 t_2 t_3)$, Lebesgue invariance of
   $\tilde{T}^A$, and pushforward invariance of $f(t)\,d\mu$ and $d\mu / \prod_i t_i$ under $T^A$.
-- Section 12.2 (lines 2233–2261): fiber volume
+- Section 12.2 (lines 2239–2266): fiber volume
   $g(t) = 1 / (m! (\prod_{i=1}^{m-1} t_i)(1 + t_m))$, explicit $m = 3, N = 1$ evaluation
   $1 / (3 \cdot 2 \cdot t_1 t_2 (1 + t_3))$, Lebesgue invariance of $\tilde{G}^A$, and
   pushforward invariance of $g(t)\,d\mu$ and $d\mu / (t_1 \cdots t_{m-1}(1 + t_m))$ under $G^A$.
@@ -545,6 +545,9 @@ theorem measurable_affineTriMap (m : ℕ) [NeZero m] (N : ℝ) :
   have hopen : IsOpen {q : (Fin m → ℝ) × (Fin m → ℝ) | 1 < q.1 0 + q.1 (affineIdxLast m)} :=
     isOpen_lt continuous_const (((continuous_apply 0).comp continuous_fst).add
       ((continuous_apply (affineIdxLast m)).comp continuous_fst))
+  rw [show affineTriMap m N = fun q ↦
+      if 1 < q.1 0 + q.1 (affineIdxLast m) then affineStepZero m N q else affineStepOne m N q from
+    funext (affineTriMap_def m N)]
   exact Measurable.ite hopen.measurableSet
     (measurable_affineStepZero m N) (measurable_affineStepOne m N)
 
@@ -979,5 +982,9 @@ theorem measurePreserving_affineBaseFastMap_std (m : ℕ) [NeZero m] :
   exact measurePreserving_affineBaseFastMap m zero_lt_one
 
 end InvariantMeasures
+
+attribute [nolint defsWithUnderscore]
+  triFiber triFiberClosed fiberVolumeTri triInvariantMeasure triStdInvariantMeasure
+  fastFiber fiberVolumeFast fastInvariantMeasure fastStdInvariantMeasure
 
 end Papers.arxiv_2606_28014

@@ -24,7 +24,7 @@ The notes below record three statement-level discrepancies identified while form
   - [`oneMACBCCounterexample₁`](Papers/arxiv_2602_22482/OneMACBC.lean) (`0 → 1 : 1`, `1 → 2 : 10`, `2 → 0 : 10`, `2 → 1 : 10`) satisfies `IsOutOneMACBC` (hence `IsOneMACBC`) with cut-edge `0 → 1` (`isOutOneMACBC_counterexample₁`, `isOneMACBC_counterexample₁`).
   - [`oneMACBCCounterexample₂`](Papers/arxiv_2602_22482/OneMACBC.lean) (`0 → 1 : 1`, `0 → 2 : 10`, `1 → 2 : 10`, `2 → 0 : 10`) satisfies `IsInOneMACBC` (hence `IsOneMACBC`) with cut-edge `0 → 1` (`isInOneMACBC_counterexample₂`, `isOneMACBC_counterexample₂`).
   - With $\lambda_1 = \lambda_2 = 1$, `1 • oneMACBCCounterexample₁ + 1 • oneMACBCCounterexample₂` has `bw 0 2 = 10` and `bw 2 1 = 10`, and `maxComputationRate_counterexampleSum_eq_twelve` proves $R^*(N_1 + N_2) = 12 \neq 2$ (`maxComputationRate_counterexampleSum_ne_two`).
-- **Formalized statement**: Require all $U$ networks to share a common cut `(S, Sᶜ)` crossed uniquely by `i^* → j^*` (`IsCutSetOneMACBC`, proved in `sum_cutSetOneMACBC_rate` and `sum_cutSetOneMACBC_real_rate`), or equivalently share the same cut-edge orientation (`IsOutOneMACBC` in `sum_outOneMACBC_rate` or `IsInOneMACBC` in `sum_inOneMACBC_rate`).
+- **Formalized statement**: Require all $U$ networks to share a common cut `(S, Sᶜ)` crossed uniquely by `i^* → j^*` (`IsCutSetOneMACBC`, proved in `sum_cutSetOneMACBC_rate` and `sum_cutSetOneMACBC_real_rate`), or share the same cut-edge orientation (`IsOutOneMACBC` in `sum_outOneMACBC_rate` / `sum_outOneMACBC_real_rate`, or `IsInOneMACBC` in `sum_inOneMACBC_rate` / `sum_inOneMACBC_real_rate`).
 
 ### 3. Uniform Ring Network at $K = 2$ (Section 3.4.2, Theorem 5)
 
@@ -44,7 +44,7 @@ The notes below record three statement-level discrepancies identified while form
 - **Source**: https://arxiv.org/abs/2602.22482 (`arXiv:2602.22482v1`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
@@ -56,7 +56,7 @@ Every compiled definition, lemma, theorem, corollary, and worked example in `arX
 
 ## Module Structure
 
-All declarations live in `namespace Papers.arxiv_2602_22482`, exported by [`../arxiv_2602_22482.lean`](Papers/arxiv_2602_22482/).
+All declarations live in `namespace Papers.arxiv_2602_22482` across the seven concrete modules under [`Papers/arxiv_2602_22482/`](Papers/arxiv_2602_22482/):
 
 | Module | Source Coverage | Key Declarations |
 |:--- |:--- |:--- |
@@ -64,7 +64,7 @@ All declarations live in `namespace Papers.arxiv_2602_22482`, exported by [`../a
 | [`CutSetBound.lean`](Papers/arxiv_2602_22482/CutSetBound.lean) | Section 3.1 (*Cut-Set Upper Bound*), Eqs. (6)–(14), Theorem 1 | `entropic_cutCapacity_bound`, `entropic_cutSet_bound`, `protocol_cutSet_bound`, `bddAbove_achievableRates`, `maxComputationRate_le_cutSetBound` |
 | [`TreesAndLP.lean`](Papers/arxiv_2602_22482/TreesAndLP.lean) | Section 3.2, Definitions 1–3, Footnote 2, Cayley counts, LP (16), Corollary 2.1, Eq. (17) | `RootedMACTree`, `RootedBCTree`, `RootedMACBC`, `card_rootedMACTree`, `card_rootedBCTree`, `card_rootedMACBC`, `IsLPFeasible`, `lpLowerBound`, `lpLowerBound_le_totalBw_div`, `lpLowerBound_eq_of_tight`, `cyclicOutDegCounterexample` |
 | [`PipelinedAchievability.lean`](Papers/arxiv_2602_22482/PipelinedAchievability.lean) | Section 3.2, pipelined Reduce-and-Broadcast scheme, Theorem 2 | `pipelinedMACBCProtocol`, `rootedMACBC_rate_achievable`, `one_le_maxComputationRate_rootedMACBC`, `AllReduceProtocol.replicate`, `AllReduceProtocol.sumFamily`, `lpObjective_le_maxComputationRate`, `lpLowerBound_le_maxComputationRate` |
-| [`OneMACBC.lean`](Papers/arxiv_2602_22482/OneMACBC.lean) | Section 3.3, Definition 4, Theorem 3, Fig. 4, Fig. 6 | `IsOutCutEdge`, `IsInCutEdge`, `IsCutEdge`, `exists_isCutEdge`, `rootedMACBC_rate_eq_one`, `IsOneMACBC`, `IsOutOneMACBC`, `IsInOneMACBC`, `IsCutSetOneMACBC`, `oneMACBC_rate_eq_one`, `sum_cutSetOneMACBC_rate`, `sum_cutSetOneMACBC_real_rate`, `oneMACBCCounterexample₁`, `oneMACBCCounterexample₂`, `two_lt_maxComputationRate_counterexampleSum`, `IsBidirectedTreeNetwork`, `bidirectedTree_rate_eq_minBw`, `fig4aNetwork`, `fig4bNetwork`, `fig4dNetwork`, `fig6TreeNetwork` |
+| [`OneMACBC.lean`](Papers/arxiv_2602_22482/OneMACBC.lean) | Section 3.3, Definition 4, Theorem 3, Fig. 4, Fig. 6 | `IsOutCutEdge`, `IsInCutEdge`, `IsCutEdge`, `exists_isCutEdge`, `rootedMACBC_rate_eq_one`, `IsOneMACBC`, `IsOutOneMACBC`, `IsInOneMACBC`, `IsCutSetOneMACBC`, `oneMACBC_rate_eq_one`, `sum_cutSetOneMACBC_rate`, `sum_cutSetOneMACBC_real_rate`, `sum_outOneMACBC_rate`, `sum_inOneMACBC_rate`, `sum_outOneMACBC_real_rate`, `sum_inOneMACBC_real_rate`, `oneMACBCCounterexample₁`, `oneMACBCCounterexample₂`, `two_lt_maxComputationRate_counterexampleSum`, `IsBidirectedTreeNetwork`, `bidirectedTree_rate_eq_minBw`, `fig4aNetwork`, `fig4bNetwork`, `fig4dNetwork`, `fig6TreeNetwork` |
 | [`Topologies.lean`](Papers/arxiv_2602_22482/Topologies.lean) | Section 3.4.1 (Theorem 4, Fig. 7), Section 3.4.2 (Theorem 5, Fig. 8, Theorem 6) | `uniformCompleteNetwork_rate_bounds`, `uniformCycleNetwork_rate_bounds`, `summedRingNetwork_rate_bounds`, `uniformRingNetwork_rate_bounds`, `uniformRingNetwork_two_counterexample`, `threeCycleNetwork_rate_eq_of_le`, `threeCycleNetwork_rate_bounds_of_gt` |
 | [`Hypercube.lean`](Papers/arxiv_2602_22482/Hypercube.lean) | Section 3.4.3 (Theorem 7, Example 1, Figs. 9–10) | `flipBit`, `uniformHypercubeNetwork`, `hypercubeMACBC`, `hypercubeMACBC_bw_flipBit`, `hypercubeMACBC_edge_count`, `hypercube_dim3_edge_count`, `lpLowerBound_uniformHypercubeNetwork`, `uniformHypercubeNetwork_rate_bounds` |
 
@@ -79,4 +79,5 @@ Verified on the checked-in commit with:
 
 - `lake build`
 - `lake exe runLinter --no-build`
-- `lake env .lake/build/bin/module-system Papers.arxiv_2602_22482`
+- `lake exe module-system`
+- `lake exe axioms`

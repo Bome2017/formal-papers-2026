@@ -21,7 +21,7 @@ public import PaperLib.CategoryTheory.FiberedCategory.IndexedBundle
 /-!
 # Morphisms and Split Fibration of PCM-Graded Monoidal Categories
 
-Formalization of the second half of Section 3 (`\label{sec:gradpcm}`) of Matthew Earnshaw,
+Formalization of the second half of Section 3 (`arxivmain.tex` L1057–1192) of Matthew Earnshaw,
 Chad Nester, and Mario Román, *Monoidal categories graded by partial commutative monoids*
 (`arXiv:2603.16375v1`), under standard Lean axioms.
 
@@ -39,14 +39,14 @@ Chad Nester, and Mario Román, *Monoidal categories graded by partial commutativ
 
 ## Source correspondence
 
-* `oneGradMonEquivStrictMonCat`: Example `\label{trivmon}` (`arxivmain.tex` L1057–1059).
-* `GradedMonHom`, `EGradMonCat`: Definition (`arxivmain.tex` L1157–1168).
-* `pullbackGradedMonCat`, `gradMonIndexedFunctor`: Proposition (`arxivmain.tex` L1173–1182).
-* `GradMon`, `GradMon.instIsFiberedForget`, `gradMonIsoDirect`: Corollary
-  (`arxivmain.tex` L1185–1187).
+* `oneGradMonEquivStrictMonCat`: Example 4 (`arxivmain.tex` L1057–1059).
+* `GradedMonHom`, `EGradMonCat`: Definition 9 (`arxivmain.tex` L1157–1168).
+* `pullbackGradedMonCat`, `gradMonIndexedFunctor`: Proposition 2 (`arxivmain.tex` L1173–1182).
+* `GradMon`, `GradMon.instIsFiberedForget`, `gradMonIsoDirect`: Definition 10
+  (`arxivmain.tex` L1182–1187).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_16375
 
@@ -125,7 +125,7 @@ def toObjMonoidHom (M : GradedMonHom C D) :
     map_mul' := M.map_tensorObj }
 
 /-- The functor `M_e : C_e ⥤ D_{φ(e)}` at grade `e` packaged on `FiberObj`. -/
-@[simps]
+@[expose, simps]
 def fiberFunctor (M : GradedMonHom C D) (e : E) :
     FiberObj C e ⥤ FiberObj D (M.gradeMap e) where
   obj X := ⟨M.objMap X.obj⟩
@@ -138,9 +138,11 @@ theorem mapHom_heq (N : GradedMonHom D H) {a₁ a₂ : F} {X₁ X₂ Y₁ Y₂ :
     (ha : a₁ = a₂) (hx : X₁ = X₂) (hy : Y₁ = Y₂)
     {u : D.Hom a₁ X₁ Y₁} {v : D.Hom a₂ X₂ Y₂} (huv : HEq u v) :
     HEq (N.mapHom a₁ u) (N.mapHom a₂ v) := by
+  let _ := N.mapHom a₁ u
   subst ha; subst hx; subst hy; cases eq_of_heq huv; rfl
 
 /-- Identity morphism `(id_C, id_E)` of a PCM-graded monoidal category. -/
+@[expose]
 def id (C : GradedMonCat.{w, v, u} E) : GradedMonHom C C where
   objMap x := x
   map_tensorUnit := rfl
@@ -153,6 +155,7 @@ def id (C : GradedMonCat.{w, v, u} E) : GradedMonHom C C where
   map_regrade {_ _} _ {_ _} _ := rfl
 
 /-- Composition of morphisms of PCM-graded monoidal categories. -/
+@[expose]
 def comp (M : GradedMonHom C D) (N : GradedMonHom D H) : GradedMonHom C H :=
   let mapHom' : ∀ (e : E) {X Y : C.Obj},
       C.Hom e X Y → H.Hom ((N.gradeMap.comp M.gradeMap) e) (N.objMap (M.objMap X))
@@ -235,6 +238,7 @@ theorem ext {M N : EGradMonHom C D}
 
 /-- View a fixed-grade morphism `M : EGradMonHom C D` as
 `(M, id_E) : GradedMonHom C.toGradedMonCat D.toGradedMonCat`. -/
+@[expose]
 def toGradedMonHom (M : EGradMonHom C D) :
     GradedMonHom C.toGradedMonCat D.toGradedMonCat where
   objMap := M.objMap
@@ -248,6 +252,7 @@ def toGradedMonHom (M : EGradMonHom C D) :
   map_regrade := M.map_regrade
 
 /-- Identity morphism in `E-GradMon`. -/
+@[expose]
 def id (C : EGradMonCat.{w, v, u} E) : EGradMonHom C C where
   objMap x := x
   map_tensorUnit := rfl
@@ -259,6 +264,7 @@ def id (C : EGradMonCat.{w, v, u} E) : EGradMonHom C C where
   map_regrade {_ _} _ {_ _} _ := rfl
 
 /-- Composition of morphisms in `E-GradMon`. -/
+@[expose]
 def comp (M : EGradMonHom C D) (N : EGradMonHom D H) : EGradMonHom C H where
   objMap x := N.objMap (M.objMap x)
   map_tensorUnit := by rw [M.map_tensorUnit, N.map_tensorUnit]
@@ -274,7 +280,7 @@ def comp (M : EGradMonHom C D) (N : EGradMonHom D H) : EGradMonHom C H where
 
 /-- Canonical bijection identifying `EGradMonHom C D` with morphisms
 `(M, φ) : GradedMonHom C.toGradedMonCat D.toGradedMonCat` having `φ = id_E`. -/
-def equivGradedMonHomId :
+@[expose] def equivGradedMonHomId :
     EGradMonHom C D ≃
       { M : GradedMonHom C.toGradedMonCat D.toGradedMonCat // M.gradeMap = PCMHom.id E } where
   toFun M := ⟨M.toGradedMonHom, rfl⟩
@@ -349,6 +355,7 @@ theorem GradedMonCat.ext_of_heq {E : PartialCommMonoid.{w}} {C D : GradedMonCat.
 
 /-- Functor extracting the underlying `StrictMonCat` at grade `0` from a `pcmOne`-graded monoidal
 category. -/
+@[expose]
 def oneGradMonToStrictMonCat :
     EGradMonCat.{w, v, u} pcmOne.{w} ⥤ StrictMonCat.{v, u} where
   obj C := C.toGradedMonCat.zeroStrictMonCat
@@ -378,6 +385,7 @@ def oneGradMonToStrictMonCat :
       exact eqToHom_comp_eq_of_heq'' rfl rfl HEq.rfl
 
 /-- Inverse functor equipping any `StrictMonCat` with its unique `pcmOne`-grading. -/
+@[expose]
 def strictMonCatToOneGradMon :
     StrictMonCat.{v, u} ⥤ EGradMonCat.{w, v, u} pcmOne.{w} where
   obj V := ⟨GradedMonCat.ofStrictMonCat pcmOne.{w} V⟩
@@ -564,6 +572,7 @@ private theorem localCastGrade_tensorHom_right {E : PartialCommMonoid.{w}}
 
 /-- Pullback `φ^* C` of an `F`-graded monoidal category `C` along a PCM homomorphism
 `φ : E → F`, with fiber `(φ^* C)_e := C_{φ(e)}`. -/
+@[expose]
 def pullbackGradedMonCat {E F : PartialCommMonoid.{w}} (φ : PCMHom E F)
     (C : GradedMonCat.{w, v, u} F) : GradedMonCat.{w, v, u} E where
   Obj := C.Obj
@@ -627,7 +636,7 @@ def pullbackGradedMonCat {E F : PartialCommMonoid.{w}} (φ : PCMHom E F)
 
 /-- Change-of-base functor `φ^* : F-GradMon ⥤ E-GradMon` induced by a PCM homomorphism
 `φ : E → F`. -/
-@[simps!]
+@[expose, simps!]
 def pullbackEGradMonFunctor {E F : PartialCommMonoid.{w}} (φ : PCMHom E F) :
     EGradMonCat.{w, v, u} F ⥤ EGradMonCat.{w, v, u} E where
   obj C := ⟨pullbackGradedMonCat φ C.toGradedMonCat⟩
@@ -713,7 +722,7 @@ theorem pullbackEGradMonFunctor_comp {E F G : PartialCommMonoid.{w}}
 
 /-- Contravariant indexed functor `(-)-GradMon : PCMᵒᵖ ⥤ Cat` sending `op E` to `E-GradMon` and
 `φ.op` to `φ^*`. -/
-@[simps]
+@[expose, simps]
 def gradMonIndexedFunctor.{w', m'} :
     PartialCommMonoid.{w'}ᵒᵖ ⥤ Cat.{max w' m', max w' m' + 1} where
   obj E := Cat.of (EGradMonCat.{w', m', m'} (unop E))
@@ -723,6 +732,7 @@ def gradMonIndexedFunctor.{w', m'} :
 
 /-- Base projection functor `IndexedBundle gradMonIndexedFunctor ⥤ PCM` of the split fibration
 of PCM-graded monoidal categories. -/
+@[expose]
 def gradMonForget.{w', m'} :
     CategoryTheory.IndexedBundle gradMonIndexedFunctor.{w', m'} ⥤ PartialCommMonoid.{w'} :=
   CategoryTheory.IndexedBundle.forget gradMonIndexedFunctor.{w', m'}
@@ -734,7 +744,7 @@ instance instIsFiberedGradMonForget.{w', m'} : (gradMonForget.{w', m'}).IsFibere
 
 /-- Canonical fiber inclusion functor `E-GradMon ⥤ IndexedBundle gradMonIndexedFunctor` sending
 `C` to `⟨E, C⟩` and `(M, id_E)` to its vertical bundle morphism over `𝟙 E`. -/
-@[simps!]
+@[expose, simps!]
 def fiberInclusion.{w', m'} (E : PartialCommMonoid.{w'}) :
     EGradMonCat.{w', m', m'} E ⥤
       CategoryTheory.IndexedBundle gradMonIndexedFunctor.{w', m'} where
@@ -766,6 +776,7 @@ instance instFaithfulFiberInclusion.{w', m'} (E : PartialCommMonoid.{w'}) :
 
 /-- Equivalence between morphisms `X ⟶ Y` in `IndexedBundle gradMonIndexedFunctor` and concrete
 morphisms `GradedMonHom X.fiber.toGradedMonCat Y.fiber.toGradedMonCat`. -/
+@[expose]
 def gradMonHomEquiv.{w', m'}
     {X Y : CategoryTheory.IndexedBundle gradMonIndexedFunctor.{w', m'}} :
     (X ⟶ Y) ≃ GradedMonHom X.fiber.toGradedMonCat Y.fiber.toGradedMonCat where
@@ -820,13 +831,13 @@ instance instCategoryGradMonDirect : Category.{max w u v} GradMonDirect.{w, v, u
     fun e {_ _} f ↦ by dsimp [GradedMonHom.comp]; rfl
 
 /-- Forgetful projection `GradMonDirect ⥤ PartialCommMonoid`. -/
-@[simps]
+@[expose, simps]
 def GradMonDirect.forget : GradMonDirect.{w, v, u} ⥤ PartialCommMonoid.{w} where
   obj X := X.base
   map M := (M : GradedMonHom _ _).gradeMap
 
 /-- Comparison functor from `IndexedBundle gradMonIndexedFunctor` to `GradMonDirect`. -/
-@[simps]
+@[expose, simps]
 def gradMonToDirect.{w', m'} :
     CategoryTheory.IndexedBundle gradMonIndexedFunctor.{w', m'} ⥤ GradMonDirect.{w', m', m'} where
   obj X := ⟨X.base, X.fiber.toGradedMonCat⟩
@@ -843,7 +854,7 @@ def gradMonToDirect.{w', m'} :
       (fun _ ↦ rfl) fun e {_ _} _ ↦ eGradMon_eqToHom_mapHom (EGradMonCat.ext hZ.symm) e _
 
 /-- Inverse comparison functor from `GradMonDirect` to `IndexedBundle gradMonIndexedFunctor`. -/
-@[simps!]
+@[expose, simps!]
 def directToGradMon.{w', m'} :
     GradMonDirect.{w', m', m'} ⥤ CategoryTheory.IndexedBundle gradMonIndexedFunctor.{w', m'} where
   obj X := ⟨X.base, ⟨X.fiber⟩⟩

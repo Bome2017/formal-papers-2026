@@ -32,21 +32,21 @@ together with the global Condition `(D)` and `(D^*)` equivalences.
 ## Source correspondence
 
 `add-motivation-N.tex` (Section 4):
-* `\label{theo:fixz}`: `ConicLP.farkas1_perturbed_iff`.
-* `\label{Farkas1ILP}`: `ConicLP.farkas1_iff`.
-* `\label{theo:fixy}`: `ConicLP.farkas2_perturbed_iff`.
-* `\label{Farkas2ILP}`: `ConicLP.farkas2_iff`.
-* `\label{strongduality1-z}`: `ConicLP.strongDuality1_perturbed_iff`.
-* `\label{strongduality1}`: `ConicLP.strongDuality1_iff`.
-* `\label{strongduality2-y}`: `ConicLP.strongDuality2_perturbed_iff`.
-* `\label{strongduality2}`: `ConicLP.strongDuality2_iff`.
+* Theorem 4.1: `ConicLP.farkas1_perturbed_iff`.
+* Theorem 4.2: `ConicLP.farkas1_iff`.
+* Theorem 4.3: `ConicLP.farkas2_perturbed_iff`.
+* Theorem 4.4: `ConicLP.farkas2_iff`.
+* Theorem 4.5: `ConicLP.strongDuality1_perturbed_iff`.
+* Theorem 4.6: `ConicLP.strongDuality1_iff`.
+* Theorem 4.7: `ConicLP.strongDuality2_perturbed_iff`.
+* Theorem 4.8: `ConicLP.strongDuality2_iff`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Set
 
@@ -63,18 +63,18 @@ variable {X Y Z W : Type*} [AddCommGroup X] [Module ℝ X] [AddCommGroup Y] [Mod
 /-! ### Auxiliary slice predicates -/
 
 /-- The `z`-perturbed primal feasible set `{x ∈ P | A x - b - z ∈ Q}`. -/
-def perturbedPrimalFeasible (z : Z) : Set X :=
+@[expose] def perturbedPrimalFeasible (z : Z) : Set X :=
   {x : X | x ∈ lp.P ∧ lp.A x - lp.b - z ∈ lp.Q}
 
 /-- The `y`-perturbed dual feasible set `{w ∈ Q^* | -A^* w + c - y ∈ P^*}`. -/
-def perturbedDualFeasible (y : Y) : Set W :=
-  {w : W | w ∈ lp.dualConeQ ∧ -lp.A_adj w + lp.c - y ∈ lp.dualConeP}
+@[expose] def perturbedDualFeasible (y : Y) : Set W :=
+  {w : W | w ∈ lp.dualConeQ ∧ -lp.adjoint w + lp.c - y ∈ lp.dualConeP}
 
 @[simp, grind =] lemma mem_perturbedPrimalFeasible_iff {z : Z} {x : X} :
     x ∈ lp.perturbedPrimalFeasible z ↔ x ∈ lp.P ∧ lp.A x - lp.b - z ∈ lp.Q := .rfl
 
 @[simp, grind =] lemma mem_perturbedDualFeasible_iff {y : Y} {w : W} :
-    w ∈ lp.perturbedDualFeasible y ↔ w ∈ lp.dualConeQ ∧ -lp.A_adj w + lp.c - y ∈ lp.dualConeP :=
+    w ∈ lp.perturbedDualFeasible y ↔ w ∈ lp.dualConeQ ∧ -lp.adjoint w + lp.c - y ∈ lp.dualConeP :=
   .rfl
 
 @[simp] lemma perturbedPrimalFeasible_zero : lp.perturbedPrimalFeasible 0 = lp.primalFeasible := by
@@ -86,11 +86,11 @@ def perturbedDualFeasible (y : Y) : Set W :=
   simp only [mem_perturbedDualFeasible_iff, sub_zero, mem_dualFeasible_iff]
 
 /-- Slice equality `\mathcal{H} ∩ ({z} × ℝ) = \mathcal{N} ∩ ({z} × ℝ)`. -/
-def sliceHEqN (z : Z) : Prop :=
+@[expose] def sliceHEqN (z : Z) : Prop :=
   {r : ℝ | (z, r) ∈ lp.primalEpigraphH} = {r : ℝ | (z, r) ∈ lp.epigraphN}
 
 /-- Slice equality `\mathcal{K} ∩ ({y} × ℝ) = \mathcal{M} ∩ ({y} × ℝ)`. -/
-def sliceKEqM (y : Y) : Prop :=
+@[expose] def sliceKEqM (y : Y) : Prop :=
   {r : ℝ | (y, r) ∈ lp.dualHypographK} = {r : ℝ | (y, r) ∈ lp.hypographM}
 
 lemma sliceHEqN_iff_inter_eq {z : Z} :
@@ -183,14 +183,14 @@ theorem farkas2_perturbed_iff (y : Y) :
     lp.sliceKEqM y ↔
       ∀ α : ℝ,
         (∀ x ∈ lp.primalFeasible, α ≤ lp.xy.pairing x (lp.c - y)) ↔
-          ∃ w ∈ lp.dualConeQ, -lp.A_adj w + lp.c - y ∈ lp.dualConeP ∧
+          ∃ w ∈ lp.dualConeQ, -lp.adjoint w + lp.c - y ∈ lp.dualConeP ∧
             α ≤ lp.zw.pairing lp.b w := by
   have hb_imp_a : ∀ α : ℝ,
-      (∃ w ∈ lp.dualConeQ, -lp.A_adj w + lp.c - y ∈ lp.dualConeP ∧ α ≤ lp.zw.pairing lp.b w) →
+      (∃ w ∈ lp.dualConeQ, -lp.adjoint w + lp.c - y ∈ lp.dualConeP ∧ α ≤ lp.zw.pairing lp.b w) →
         ∀ x ∈ lp.primalFeasible, α ≤ lp.xy.pairing x (lp.c - y) := by
     rintro α ⟨w, hw, hp, hbw⟩ x hx
     have hmemK : (y, α) ∈ lp.dualHypographK :=
-      ⟨w, hw, -lp.A_adj w + lp.c - y, hp, sub_sub_cancel _ _, hbw⟩
+      ⟨w, hw, -lp.adjoint w + lp.c - y, hp, sub_sub_cancel _ _, hbw⟩
     exact (lp.mem_hypographM_iff_forall_primalFeasible.mp
       (lp.dualHypographK_subset_hypographM hmemK)) x hx
   constructor
@@ -204,8 +204,9 @@ theorem farkas2_perturbed_iff (y : Y) :
       exact this
     obtain ⟨w, hw, p, hp, hy, hbw⟩ := hmemK
     refine ⟨w, hw, ?_, hbw⟩
-    have hsub : -lp.A_adj w + lp.c - y = p := by
-      calc -lp.A_adj w + lp.c - y = -lp.A_adj w + lp.c - (-lp.A_adj w + lp.c - p) := by rw [hy]
+    have hsub : -lp.adjoint w + lp.c - y = p := by
+      calc -lp.adjoint w + lp.c - y
+          = -lp.adjoint w + lp.c - (-lp.adjoint w + lp.c - p) := by rw [hy]
         _ = p := by abel
     rwa [hsub]
   · intro hfa
@@ -213,7 +214,7 @@ theorem farkas2_perturbed_iff (y : Y) :
     refine ⟨fun hK ↦ lp.dualHypographK_subset_hypographM hK, fun hM ↦ ?_⟩
     have hbd := lp.mem_hypographM_iff_forall_primalFeasible.mp hM
     obtain ⟨w, hw, hp, hbw⟩ := (hfa α).mp hbd
-    exact ⟨w, hw, -lp.A_adj w + lp.c - y, hp, sub_sub_cancel _ _, hbw⟩
+    exact ⟨w, hw, -lp.adjoint w + lp.c - y, hp, sub_sub_cancel _ _, hbw⟩
 
 /-- **Farkas lemma 2** (`y = 0`): `\mathcal{K} ∩ ({0} × ℝ) = \mathcal{M} ∩ ({0} × ℝ)` iff for
 every `α : ℝ`, `∀ x ∈ F(P), α ≤ ⟨x, c⟩` is equivalent to `∃ w ∈ F(D), α ≤ ⟨b, w⟩`. -/
@@ -260,7 +261,7 @@ theorem conditionDStar_iff_forall_farkas2 :
     lp.ConditionDStar ↔
       ∀ (y : Y) (α : ℝ),
         (∀ x ∈ lp.primalFeasible, α ≤ lp.xy.pairing x (lp.c - y)) ↔
-          ∃ w ∈ lp.dualConeQ, -lp.A_adj w + lp.c - y ∈ lp.dualConeP ∧
+          ∃ w ∈ lp.dualConeQ, -lp.adjoint w + lp.c - y ∈ lp.dualConeP ∧
             α ≤ lp.zw.pairing lp.b w := by
   rw [lp.conditionDStar_iff_forall_sliceKEqM]
   exact forall_congr' fun y ↦ lp.farkas2_perturbed_iff y
@@ -270,7 +271,7 @@ theorem conditionDStar_iff_forall_farkas2 :
 /-- Attainment and zero-gap predicate for `z`-perturbed strong duality 1:
 `min_{x ∈ P, Ax - b - z ∈ Q} ⟨x, c⟩ = sup_{w ∈ F(D)} ⟨b + z, w⟩` (with finite common real value
 attained by some `xbar ∈ P` satisfying `Axbar - b - z ∈ Q`). -/
-def PerturbedStrongDuality1 (z : Z) : Prop :=
+@[expose] def PerturbedStrongDuality1 (z : Z) : Prop :=
   ∃ xbar ∈ lp.perturbedPrimalFeasible z,
     (∀ x ∈ lp.perturbedPrimalFeasible z, lp.xy.pairing xbar lp.c ≤ lp.xy.pairing x lp.c) ∧
       (lp.xy.pairing xbar lp.c : EReal) = lp.perturbedDualVal z
@@ -278,7 +279,7 @@ def PerturbedStrongDuality1 (z : Z) : Prop :=
 /-- Dual-attainment and zero-gap predicate for `y`-perturbed strong duality 2:
 `inf_{x ∈ F(P)} ⟨x, c - y⟩ = max_{w ∈ Q^*, -A^* w + c - y ∈ P^*} ⟨b, w⟩` (with finite common real
 value attained by some `wbar ∈ Q^*` satisfying `-A^* wbar + c - y ∈ P^*`). -/
-def PerturbedStrongDuality2 (y : Y) : Prop :=
+@[expose] def PerturbedStrongDuality2 (y : Y) : Prop :=
   ∃ wbar ∈ lp.perturbedDualFeasible y,
     (∀ w ∈ lp.perturbedDualFeasible y, lp.zw.pairing lp.b w ≤ lp.zw.pairing lp.b wbar) ∧
       lp.perturbedPrimalVal y = (lp.zw.pairing lp.b wbar : EReal)
@@ -377,8 +378,9 @@ theorem strongDuality2_perturbed_iff (hP : lp.primalFeasible.Nonempty) (y : Y) :
     have hw₀_ne : (lp.perturbedDualFeasible y).Nonempty := by
       obtain ⟨w, hw, p, hp, hy, _⟩ := hr₀
       refine ⟨w, hw, ?_⟩
-      have hsub : -lp.A_adj w + lp.c - y = p := by
-        calc -lp.A_adj w + lp.c - y = -lp.A_adj w + lp.c - (-lp.A_adj w + lp.c - p) := by rw [hy]
+      have hsub : -lp.adjoint w + lp.c - y = p := by
+        calc -lp.adjoint w + lp.c - y
+            = -lp.adjoint w + lp.c - (-lp.adjoint w + lp.c - p) := by rw [hy]
           _ = p := by abel
       rwa [hsub]
     have hweak : ∀ w ∈ lp.perturbedDualFeasible y,
@@ -388,7 +390,7 @@ theorem strongDuality2_perturbed_iff (hP : lp.primalFeasible.Nonempty) (y : Y) :
       intro x hx
       rw [EReal.coe_le_coe_iff]
       exact (lp.mem_hypographM_iff_forall_primalFeasible.mp
-        (lp.dualHypographK_subset_hypographM ⟨w, hw.1, -lp.A_adj w + lp.c - y, hw.2,
+        (lp.dualHypographK_subset_hypographM ⟨w, hw.1, -lp.adjoint w + lp.c - y, hw.2,
           sub_sub_cancel _ _, le_rfl⟩)) x hx
     have htop : lp.perturbedPrimalVal y < ⊤ := lp.perturbedPrimalVal_lt_top_of_nonempty hP y
     obtain ⟨w₀, hw₀⟩ := hw₀_ne
@@ -407,7 +409,7 @@ theorem strongDuality2_perturbed_iff (hP : lp.primalFeasible.Nonempty) (y : Y) :
     exact EReal.coe_le_coe_iff.mp (hval_eq.symm ▸ hα ▸ hweak w hw)
   · rintro ⟨wbar, hwbar, hmax, heq⟩
     have hne : {r : ℝ | (y, r) ∈ lp.dualHypographK}.Nonempty :=
-      ⟨lp.zw.pairing lp.b wbar, wbar, hwbar.1, -lp.A_adj wbar + lp.c - y, hwbar.2,
+      ⟨lp.zw.pairing lp.b wbar, wbar, hwbar.1, -lp.adjoint wbar + lp.c - y, hwbar.2,
         sub_sub_cancel _ _, le_rfl⟩
     refine ⟨hne, (lp.farkas2_perturbed_iff y).mpr fun α ↦ ⟨fun hbd ↦ ?_, ?_⟩⟩
     · have hle_val : (α : EReal) ≤ lp.perturbedPrimalVal y :=
@@ -417,7 +419,7 @@ theorem strongDuality2_perturbed_iff (hP : lp.primalFeasible.Nonempty) (y : Y) :
       exact ⟨wbar, hwbar.1, hwbar.2, hα_le⟩
     · rintro ⟨w, hw, hp, hbw⟩ x hx
       have hmem : (y, lp.zw.pairing lp.b w) ∈ lp.dualHypographK :=
-        ⟨w, hw, -lp.A_adj w + lp.c - y, hp, sub_sub_cancel _ _, le_rfl⟩
+        ⟨w, hw, -lp.adjoint w + lp.c - y, hp, sub_sub_cancel _ _, le_rfl⟩
       exact hbw.trans ((lp.mem_hypographM_iff_forall_primalFeasible.mp
         (lp.dualHypographK_subset_hypographM hmem)) x hx)
 
@@ -431,7 +433,7 @@ theorem strongDuality2_iff (hP : lp.primalFeasible.Nonempty) (hD : lp.dualFeasib
         lp.primalVal = (lp.zw.pairing lp.b wbar : EReal) := by
   have hne : {r : ℝ | ((0 : Y), r) ∈ lp.dualHypographK}.Nonempty := by
     obtain ⟨w, hw⟩ := hD
-    exact ⟨lp.zw.pairing lp.b w, w, hw.1, -lp.A_adj w + lp.c, hw.2, sub_self _, le_rfl⟩
+    exact ⟨lp.zw.pairing lp.b w, w, hw.1, -lp.adjoint w + lp.c, hw.2, sub_self _, le_rfl⟩
   have h := lp.strongDuality2_perturbed_iff hP 0
   rw [and_iff_right hne] at h
   refine h.trans ⟨?_, ?_⟩

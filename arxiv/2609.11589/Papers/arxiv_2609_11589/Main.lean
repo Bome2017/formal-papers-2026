@@ -45,13 +45,13 @@ corollary for Cartesian products of lattice polytopes.
 ## Source correspondence
 
 * `PLC_Hadamard.tex`:
-  - `\label{thm:main}` -> `hasLogConcaveCoeffs_WPoly_mul`, `hasLogConcaveCoeffs_WPoly_prod`
-  - Remark in Section 4 (internal-zero sharpness example) -> `remark_sharpness_no_internal_zeros`
-  - `\label{cor:cartesian-products}` -> `hasLogConcaveCoeffs_hStarPoly_prodPolytope`,
+  - Theorem 1.2 -> `hasLogConcaveCoeffs_WPoly_mul`, `hasLogConcaveCoeffs_WPoly_prod`
+  - Remark 4.2 (internal-zero sharpness example) -> `remark_sharpness_no_internal_zeros`
+  - Corollary 5.1 -> `hasLogConcaveCoeffs_hStarPoly_prodPolytope`,
     `hasLogConcaveCoeffs_hStarPoly_piPolytope`
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Pointwise Polynomial
 
@@ -354,7 +354,7 @@ theorem remark_sharpness_no_internal_zeros :
       ¬ HasNoInternalZerosFin (fun i : Fin 4 ↦ (WPoly p).coeff i.1) ∧
       (WPoly q).HasLogConcaveCoeffsAt (WPoly q).natDegree ∧
       WPoly (p * q) = 4 • Polynomial.X + 3 • Polynomial.X ^ 3 + Polynomial.X ^ 4 ∧
-      ¬ (WPoly (p * q)).HasLogConcaveCoeffsAt (WPoly (p * q)).natDegree := by
+      ¬ IsLogConcaveFin (fun i : Fin 5 ↦ (WPoly (p * q)).coeff i.1) := by
   let p : ℝ[X] := Polynomial.preHilbertPoly ℝ 3 0 + Polynomial.preHilbertPoly ℝ 3 3
   let q : ℝ[X] := Polynomial.X
   have hp_deg : p.natDegree = 3 := by
@@ -428,19 +428,7 @@ theorem remark_sharpness_no_internal_zeros :
       all_goals first | exact hi | exact hk | exact absurd hij (by decide) |
         exact absurd hjk (by decide)
   · intro hlc
-    have hdeg_Wpq : (WPoly (p * q)).natDegree = 4 := by
-      rw [hWpq]
-      have h4 : (4 • Polynomial.X + 3 • Polynomial.X ^ 3 + Polynomial.X ^ 4 : ℝ[X]).coeff 4 = 1 :=
-        by simp [Polynomial.coeff_X]
-      refine le_antisymm ?_ (Polynomial.le_natDegree_of_ne_zero (by rw [h4]; exact one_ne_zero))
-      refine Polynomial.natDegree_add_le_of_degree_le
-        (Polynomial.natDegree_add_le_of_degree_le
-          ((Polynomial.natDegree_smul_le _ _).trans (Polynomial.natDegree_X_le.trans (by omega)))
-          ((Polynomial.natDegree_smul_le _ _).trans (Polynomial.natDegree_X_pow_le 3 |>.trans
-            (by omega))))
-        (Polynomial.natDegree_X_pow_le 4)
-    rw [hdeg_Wpq] at hlc
-    have hstep := (hasLogConcaveCoeffsAt_iff_isLCNIZFin.mp hlc).2.2.2 1 (by decide)
+    have hstep := hlc 1 (by decide)
     rw [hWpq] at hstep
     simp [Polynomial.coeff_X] at hstep
     norm_num at hstep

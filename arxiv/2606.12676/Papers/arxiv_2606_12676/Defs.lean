@@ -43,7 +43,9 @@ formalization of Alpay and Basaran, *A Calculus of Apartness over Separoids* (`a
   separoid, geometric, and fixed-dimension consequence relations (Definition 3.9, `def:language`).
 * `Scene.Realizes` and `geomDim`: realizability and geometric dimension `gd(Σ)` (Definition 4.1,
   `def:gd`).
-* `simploid`: the `d`-dimensional simploid `σ^d` (Definition 4.14, `def:simploid`).
+* `simploid`: the `d`-dimensional simploid `σ^d` (Definition 4.15, `def:simploid`).
+* `EnumCost` and `AccessModel`: finite apartness-separoid access models and step-cost tracking
+  (Definition 3.6, `def:presentations`).
 -/
 
 public section
@@ -86,7 +88,7 @@ instance [DecidableEq E] : DecidableEq (DisjointPair E) := fun p q ↦
 @[simp] theorem swap_right (p : DisjointPair E) : p.swap.right = p.left := rfl
 
 @[simp] theorem swap_swap (p : DisjointPair E) : p.swap.swap = p := by
-  ext <;> rfl
+  cases p; ext <;> rfl
 
 /-- The vacuous pair `(∅, B)`. -/
 @[expose] def emptyLeft (B : Finset E) : DisjointPair E :=
@@ -202,14 +204,14 @@ theorem mem_support_iff [DecidableEq E] {p : DisjointPair E} {e : E} :
 
 @[simp] theorem support_swap [DecidableEq E] (p : DisjointPair E) :
     p.swap.support = p.support :=
-  Finset.union_comm _ _
+  Finset.union_comm p.right p.left
 
 /-- The unordered pair `{A, B}` associated with `(A, B) ∈ 𝒟(E)`. -/
 @[expose] def toSym2 (p : DisjointPair E) : Sym2 (Finset E) :=
   s(p.left, p.right)
 
 @[simp] theorem toSym2_swap (p : DisjointPair E) : p.swap.toSym2 = p.toSym2 :=
-  Sym2.eq_swap
+  Sym2.eq_swap (a := p.right) (b := p.left)
 
 theorem toSym2_eq_iff {p q : DisjointPair E} :
     p.toSym2 = q.toSym2 ↔ p = q ∨ p = q.swap := by
@@ -227,8 +229,7 @@ def sym2Support [DecidableEq E] : Sym2 (Finset E) → Finset E :=
   Sym2.lift ⟨fun A B ↦ A ∪ B, fun A B ↦ Finset.union_comm A B⟩
 
 @[simp] theorem sym2Support_toSym2 [DecidableEq E] (p : DisjointPair E) :
-    sym2Support p.toSym2 = p.support := by
-  rfl
+    sym2Support p.toSym2 = p.support := by rfl
 
 /-- Map a disjoint pair along an injection `f : E ↪ E'`. -/
 def map {E' : Type*} (f : E ↪ E') (p : DisjointPair E) : DisjointPair E' :=
@@ -310,8 +311,8 @@ variable {E : Type*} {d : ℕ}
 def hull (C : Scene E d) (A : Finset E) : Set (EuclideanSpace ℝ (Fin d)) :=
   convexHull ℝ (⋃ a ∈ A, C.body a)
 
-@[simp] theorem hull_empty (C : Scene E d) : C.hull ∅ = ∅ := by
-  simp [hull]
+@[simp] theorem hull_empty (C : Scene E d) : C.hull ∅ = ∅ :=
+  show C.hull ∅ = ∅ by simp [hull]
 
 theorem subset_hull (C : Scene E d) {A : Finset E} {a : E} (ha : a ∈ A) :
     C.body a ⊆ C.hull A :=
@@ -356,11 +357,11 @@ theorem cross_iff_not_apart (C : Scene E d) (p : DisjointPair E) :
 
 theorem apart_iff_inter_empty (C : Scene E d) (p : DisjointPair E) :
     C.Apart p ↔ C.hull p.left ∩ C.hull p.right = ∅ :=
-  Set.disjoint_iff_inter_eq_empty
+  Set.disjoint_iff_inter_eq_empty (s := C.hull p.left) (t := C.hull p.right)
 
 theorem cross_iff_inter_nonempty (C : Scene E d) (p : DisjointPair E) :
     C.Cross p ↔ (C.hull p.left ∩ C.hull p.right).Nonempty := by
-  rw [Cross, apart_iff_inter_empty, Set.nonempty_iff_ne_empty]
+  rw [Cross, C.apart_iff_inter_empty p, Set.nonempty_iff_ne_empty]
 
 end Scene
 
@@ -409,20 +410,27 @@ theorem Scene.margin_eq {E : Type*} {d : ℕ} (C : Scene E d) (p : DisjointPair 
 
 /-- An apartness separoid `Σ = (E, ‡)` over a site type `E` (Definition 3.1, `def:as`): a relation
 on `𝒟(E)` satisfying symmetry `(A1)`, bilateral subsumption `(A2)`, and vacuity `(A3)`. -/
-@[ext]
 structure ApartnessSeparoid (E : Type*) where
   /-- The apartness relation `‡ ⊆ 𝒟(E)`. -/
-  apart : DisjointPair E → Prop
+  apartSet : Set (DisjointPair E)
   /-- `(A1)` Symmetry: `A ‡ B → B ‡ A`. -/
-  symm : ∀ p, apart p → apart p.swap
+  symm : ∀ p, p ∈ apartSet → p.swap ∈ apartSet
   /-- `(A2)` Bilateral subsumption: `A ‡ B` and `(A', B') ⊑ (A, B)` imply `A' ‡ B'`. -/
-  subsumption : ∀ {p q}, apart q → p.dominates q → apart p
+  subsumption : ∀ {p q}, q ∈ apartSet → p.dominates q → p ∈ apartSet
   /-- `(A3)` Vacuity: `∅ ‡ B` for every `B ⊆ E`. -/
-  vacuous_left : ∀ B : Finset E, apart (DisjointPair.emptyLeft B)
+  vacuous_left : ∀ B : Finset E, DisjointPair.emptyLeft B ∈ apartSet
 
 namespace ApartnessSeparoid
 
 variable {E : Type*}
+
+/-- Membership in the apartness relation `‡_Σ` (written `S.apart p`). -/
+@[expose] def apart (S : ApartnessSeparoid E) (p : DisjointPair E) : Prop :=
+  p ∈ S.apartSet
+
+@[ext] theorem ext {S T : ApartnessSeparoid E}
+    (h : ∀ p : DisjointPair E, S.apart p ↔ T.apart p) : S = T := by
+  cases S; cases T; congr; ext p; exact h p
 
 theorem apart_swap_iff (S : ApartnessSeparoid E) (p : DisjointPair E) :
     S.apart p.swap ↔ S.apart p :=
@@ -517,43 +525,54 @@ theorem mem_maximalSeparations_iff [Fintype E] [DecidableEq E]
     (S : ApartnessSeparoid E) {u : Sym2 (Finset E)} :
     u ∈ S.maximalSeparations ↔ ∃ p : DisjointPair E, S.IsMaximalBilateral p ∧ p.toSym2 = u := by
   classical
-  simp [maximalSeparations]
+  exact show u ∈ S.maximalSeparations ↔ ∃ p : DisjointPair E, S.IsMaximalBilateral p ∧ p.toSym2 = u
+    by simp [maximalSeparations]
 
 theorem mem_minimalRadons_iff [Fintype E] [DecidableEq E]
     (S : ApartnessSeparoid E) {u : Sym2 (Finset E)} :
     u ∈ S.minimalRadons ↔ ∃ p : DisjointPair E, S.IsMinimalRadon p ∧ p.toSym2 = u := by
   classical
-  simp [minimalRadons]
+  exact show u ∈ S.minimalRadons ↔ ∃ p : DisjointPair E, S.IsMinimalRadon p ∧ p.toSym2 = u
+    by simp [minimalRadons]
 
 /-- The `d`-dimensional simploid `σ^d` on `Fin (d + 1)` in which every disjoint pair is apart
-(Definition 4.14, `def:simploid`). -/
+(Definition 4.15, `def:simploid`). -/
 def simploid (d : ℕ) : ApartnessSeparoid (Fin (d + 1)) where
-  apart _ := True
+  apartSet := Set.univ
   symm _ _ := trivial
   subsumption _ _ := trivial
   vacuous_left _ := trivial
 
 @[simp] theorem simploid_apart (d : ℕ) (p : DisjointPair (Fin (d + 1))) :
-    (simploid d).apart p := trivial
+    (simploid d).apart p := by
+  cases p; exact Set.mem_univ _
 
 theorem simploid_not_cross (d : ℕ) (p : DisjointPair (Fin (d + 1))) :
-    ¬ (simploid d).Cross p := fun h ↦ h trivial
+    ¬ (simploid d).Cross p := fun h ↦ h (simploid_apart d p)
 
 end ApartnessSeparoid
 
 /-- An acyclic separoid `(E, †)` in the sense of Strausz (Section 3, `sec:separoids`). -/
-@[ext]
 structure AcyclicSeparoid (E : Type*) [Fintype E] where
   /-- The Radon-partition relation `† ⊆ 2^E × 2^E`. -/
-  rel : Finset E → Finset E → Prop
+  relSet : Set (Finset E × Finset E)
   /-- `(∘)` Symmetry: `A † B → B † A`. -/
-  symm : ∀ A B, rel A B → rel B A
+  symm : ∀ A B, (A, B) ∈ relSet → (B, A) ∈ relSet
   /-- `(∘∘)` Disjointness: `A † B → A ∩ B = ∅`. -/
-  disjoint : ∀ A B, rel A B → Disjoint A B
+  disjoint : ∀ A B, (A, B) ∈ relSet → Disjoint A B
   /-- `(∘∘∘)` Monotonicity: `A † B` and `C ⊆ E \ A` imply `A † (B ∪ C)`. -/
-  mono_right : ∀ A B C [DecidableEq E], rel A B → Disjoint A C → rel A (B ∪ C)
+  mono_right : ∀ A B C [DecidableEq E], (A, B) ∈ relSet → Disjoint A C → (A, B ∪ C) ∈ relSet
   /-- Acyclicity: `¬ (∅ † E)`. -/
-  acyclic : ¬ rel ∅ Finset.univ
+  acyclic : (∅, Finset.univ) ∉ relSet
+
+/-- Membership in the Radon-partition relation `†` (written `T.rel A B`). -/
+@[expose] def AcyclicSeparoid.rel {E : Type*} [Fintype E]
+    (T : AcyclicSeparoid E) (A B : Finset E) : Prop :=
+  (A, B) ∈ T.relSet
+
+@[ext] theorem AcyclicSeparoid.ext {E : Type*} [Fintype E] {S T : AcyclicSeparoid E}
+    (h : ∀ A B : Finset E, S.rel A B ↔ T.rel A B) : S = T := by
+  cases S; cases T; congr; ext ⟨A, B⟩; exact h A B
 
 /-! ### Closure operator `cl(Γ)` (Definition 3.4) -/
 
@@ -564,7 +583,7 @@ def closureRel {E : Type*} (Γ : Set (DisjointPair E)) (p : DisjointPair E) : Pr
 
 /-- The apartness separoid `Σ_Γ` with apartness relation `cl(Γ)` (Definition 3.4 / Lemma 3.5). -/
 def closureSeparoid {E : Type*} (Γ : Set (DisjointPair E)) : ApartnessSeparoid E where
-  apart := closureRel Γ
+  apartSet := {p | closureRel Γ p}
   symm p hp := by
     rcases hp with hv | ⟨q, hq, h | h⟩
     · exact Or.inl (DisjointPair.isVacuous_swap.mpr hv)
@@ -610,19 +629,19 @@ variable {E : Type*}
   | imp φ ψ => φ.eval v → ψ.eval v
 
 theorem eval_atom (v : DisjointPair E → Prop) (p : DisjointPair E) :
-    (atom p).eval v ↔ v p := Iff.rfl
+    (atom p).eval v ↔ v p := by rfl
 
 theorem eval_neg (v : DisjointPair E → Prop) (φ : Formula E) :
-    φ.neg.eval v ↔ ¬ φ.eval v := Iff.rfl
+    φ.neg.eval v ↔ ¬ φ.eval v := by rfl
 
 theorem eval_and (v : DisjointPair E → Prop) (φ ψ : Formula E) :
-    (φ.and ψ).eval v ↔ φ.eval v ∧ ψ.eval v := Iff.rfl
+    (φ.and ψ).eval v ↔ φ.eval v ∧ ψ.eval v := by rfl
 
 theorem eval_or (v : DisjointPair E → Prop) (φ ψ : Formula E) :
-    (φ.or ψ).eval v ↔ φ.eval v ∨ ψ.eval v := Iff.rfl
+    (φ.or ψ).eval v ↔ φ.eval v ∨ ψ.eval v := by rfl
 
 theorem eval_imp (v : DisjointPair E → Prop) (φ ψ : Formula E) :
-    (φ.imp ψ).eval v ↔ (φ.eval v → ψ.eval v) := Iff.rfl
+    (φ.imp ψ).eval v ↔ (φ.eval v → ψ.eval v) := by rfl
 
 /-- Boolean evaluation of a formula under a Boolean atom valuation `v`. -/
 @[expose] def evalBool (v : DisjointPair E → Bool) : Formula E → Bool
@@ -672,7 +691,7 @@ theorem eval_bigOr_of_ne_nil (v : DisjointPair E → Prop) {l : List (Formula E)
   | nil => exact absurd rfl hl
   | cons φ rest ih =>
     cases rest with
-    | nil => simp [bigOr]
+    | nil => exact show (bigOr [φ]).eval v ↔ ∃ ψ ∈ [φ], ψ.eval v by simp [bigOr]
     | cons ψ tail =>
       simp only [bigOr, eval, ih (List.cons_ne_nil ψ tail), List.mem_cons, exists_eq_or_imp]
 
@@ -702,7 +721,7 @@ def map {E' : Type*} (f : E ↪ E') : Formula E → Formula E'
 theorem eval_map {E' : Type*} (f : E ↪ E') (v : DisjointPair E' → Prop) (φ : Formula E) :
     (φ.map f).eval v ↔ φ.eval (fun p ↦ v (p.map f)) := by
   induction φ with
-  | atom p => rfl
+  | atom p => exact show v (p.map f) ↔ v (p.map f) from Iff.rfl
   | neg φ ih => simp [map, eval, ih]
   | and φ ψ ih₁ ih₂ => simp [map, eval, ih₁, ih₂]
   | or φ ψ ih₁ ih₂ => simp [map, eval, ih₁, ih₂]
@@ -767,5 +786,81 @@ theorem le_geomDim_of_forall {E : Type*} {n : ℕ} {S : ApartnessSeparoid E}
     (hex : ∃ d, ∃ C : Scene E d, C.Realizes S)
     (h : ∀ d, (∃ C : Scene E d, C.Realizes S) → n ≤ d) : n ≤ geomDim S :=
   le_csInf hex h
+
+/-! ### Finite access models and cost tracking (Definition 3.6) -/
+
+/-- Resource usage of an enumeration run: number of table-entry reads or oracle queries
+(`queries`) and number of set-comparison bit operations (`bitOps`). -/
+structure EnumCost where
+  /-- Number of table-entry reads or membership-oracle queries. -/
+  queries : ℕ
+  /-- Number of bit-vector set-comparison operations. -/
+  bitOps : ℕ
+  deriving DecidableEq
+
+/-- The four finite access models of Definition 3.6 (`def:presentations`). -/
+inductive AccessModel (E : Type*) where
+  /-- Full truth table on `𝒟(E)`. -/
+  | fullTable (table : DisjointPair E → Bool)
+  /-- Positive generator list `G ⊆ 𝒟(E)` representing `cl(G)`. -/
+  | generators (G : List (DisjointPair E))
+  /-- Minimal-Radon presentation `R₀` of bilateral pairs. -/
+  | minRadon (R₀ : List (DisjointPair E))
+  /-- Membership oracle on `𝒟(E)`. -/
+  | oracle (query : DisjointPair E → Bool)
+
+attribute [nolint defsWithUnderscore]
+  AcyclicSeparoid.rel
+  AcyclicSeparoid.relSet
+  ApartnessSeparoid.Cross
+  ApartnessSeparoid.IsMaximalBilateral
+  ApartnessSeparoid.IsMinimalRadon
+  ApartnessSeparoid.Models
+  ApartnessSeparoid.apart
+  ApartnessSeparoid.apartSet
+  ApartnessSeparoid.maximalSeparations
+  ApartnessSeparoid.minimalRadons
+  ApartnessSeparoid.simploid
+  DisjointPair.IsBilateral
+  DisjointPair.IsVacuous
+  DisjointPair.dominates
+  DisjointPair.emptyLeft
+  DisjointPair.emptyRight
+  DisjointPair.equivFun
+  DisjointPair.instDecidableEq
+  DisjointPair.instDecidablePredIsBilateral
+  DisjointPair.instDecidablePredIsVacuous
+  DisjointPair.instDecidableRelDominatesOfDecidableEq
+  DisjointPair.instFintype
+  DisjointPair.left
+  DisjointPair.map
+  DisjointPair.right
+  DisjointPair.sdominates
+  DisjointPair.support
+  DisjointPair.swap
+  DisjointPair.sym2Support
+  DisjointPair.toSym2
+  EntailsDim
+  EntailsGeo
+  EntailsSep
+  EnumCost.bitOps
+  EnumCost.queries
+  Formula.bigOr
+  Formula.eval
+  Formula.evalBool
+  Formula.map
+  Scene.Apart
+  Scene.Cross
+  Scene.Models
+  Scene.Realizes
+  Scene.body
+  Scene.hull
+  Scene.margin
+  closureRel
+  closureSeparoid
+  geomDim
+  instDecidableEqEnumCost
+  instDecidableEqEnumCost.decEq
+  margin
 
 end Papers.arxiv_2606_12676

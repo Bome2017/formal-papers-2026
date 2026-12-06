@@ -28,20 +28,20 @@ Alev and Uriya A. First, *Hypergraph Samplers: Typical and Worst Case Behavior*
   `hittingBoundThresh`, `epsViewDenom`, `isConfiner_hitting_bound_show`,
   `isSampler_hitting_bound_show`, `isConfiner_edges_ge_show`, `isSampler_edges_ge_show`,
   `isConfiner_edges_ge_show_large`.
-- **One-sided error reduction** (`\label{CR:random_algs}`(ii)): `randomAlgsConst1`,
+- **One-sided error reduction** (Corollary 1.8(ii)): `randomAlgsConst1`,
   `randomAlgsConst2`, `random_algs_complexity_lower_bound`.
 - **Gap phenomenon & infinite-family `f_{k, r}` bounds**: `gapPhenomenonN`,
   `gap_phenomenon_showcase`,
   `family_isConfiner_error_ge_f_kr`, `family_isConfiner_error_ge_f_kr_three`,
   `family_isConfiner_error_ge_dual`.
-- **Functional dispersers & vertex expanders** (`\label{TH:disp-lower-bound-show}`(ii),
+- **Functional dispersers & vertex expanders** (Theorem 1.17(ii),
   Vertex Expander Corollary (ii)): `dispThreshold`, `dispConst`, `funcDisperser_seed_ge`,
   `vertexExpander_edge_touch_le_part2`.
 - **Intended-domain witnesses**: `bipartiteThreeReg3Unif`, `completeTwoGraph`,
   `exists_regular_uniform_worst_case_witness`, `exists_complete_uniform_hypergraph_witness`.
 
-Repairs (see `Papers/arxiv_2601_20039/README.md`): `\label{cor:gap_phenomenon_show}` uses
-`|V| ^ (-β * (1 - α) / 2)`; `\label{TH:disp-lower-bound-show}`(ii) assumes `1 ≤ u ≤ n` and
+Repairs (see `README.md`): Corollary 1.12 uses
+`|V| ^ (-β * (1 - α) / 2)`; Theorem 1.17(ii) assumes `1 ≤ u ≤ n` and
 `m < n + d`; Vertex Expander Corollary (ii) assumes `1 < avgUniformity H`.
 -/
 
@@ -91,7 +91,7 @@ lemma epsViewDenom_pos {k p : ℝ} (hk : 0 < k) (hp : p ∈ Set.Ioo (0 : ℝ) 1)
   rw [epsViewDenom_def]; positivity
 
 private lemma lowerBoundC_kδ_eq_of_two_le {k p : ℝ} (hk2 : 2 ≤ k) :
-    lowerBoundC_kδ k p = p * (1 - p) ^ 2 / (30 * k) := by
+    lowerBoundCkδ k p = p * (1 - p) ^ 2 / (30 * k) := by
   have hk0 : 0 < k := by linarith
   have hmin : min (1 / k) ((k - 1) / 2) = 1 / k := by
     refine min_eq_left ?_; rw [div_le_div_iff₀ hk0 two_pos]; nlinarith
@@ -150,54 +150,52 @@ theorem isSampler_hitting_bound_show [DecidableEq V] {H : MultiHypergraph V E} {
     with ⟨h1, _⟩ | ⟨h1, _⟩ <;> linarith
 
 /-- **Corollary `CR:eps_view_show`** (confiner form, §1.3, `c = 1 / 13`): if `H` is a
-`(p^k + ε, p)`-confiner (`k = avgUniformity H ≥ 2`, `p ∈ (0, 1)`, `ε ∈ (0, 1 - p^k)`) and
-`epsViewDenom k p ≤ |V|`, then
-`|V| * min ((p (1 - p)^2 / (30 k)) * ε⁻¹) (|V|^(1/13) / epsViewDenom k p ^ (1/13)) ≤ |E|`. -/
+`(p^k + ε, p)`-confiner (`k = avgUniformity H ≥ 2`, `p ∈ (0, 1)`, `ε ∈ (0, 1 - p^k)`), then
+`|V| * min ((p (1 - p)^2 / (30 k)) * ε⁻¹)`
+`(|V|^(1/13) / epsViewDenom k p ^ (1 / lowerBoundExpB)) ≤ |E|`. -/
 theorem isConfiner_edges_ge_show [DecidableEq V] {H : MultiHypergraph V E} {ε p : ℝ}
     (hV : H.verts.Nonempty) (hE : H.edges.Nonempty) (hk2 : 2 ≤ avgUniformity H)
     (hp : p ∈ Set.Ioo (0 : ℝ) 1) (hε : ε ∈ Set.Ioo (0 : ℝ) (1 - p ^ avgUniformity H))
-    (hn : epsViewDenom (avgUniformity H) p ≤ (#H.verts : ℝ))
     (hconf : IsConfiner H (p ^ avgUniformity H + ε) p) :
     (#H.verts : ℝ) *
         min ((p * (1 - p) ^ 2 / (30 * avgUniformity H)) * ε⁻¹)
-          ((#H.verts : ℝ) ^ (1 / 13 : ℝ) / epsViewDenom (avgUniformity H) p ^ (1 / 13 : ℝ)) ≤
+          ((#H.verts : ℝ) ^ (1 / 13 : ℝ) /
+            epsViewDenom (avgUniformity H) p ^ (1 / lowerBoundExpB)) ≤
       (#H.edges : ℝ) := by
-  set k : ℝ := avgUniformity H
-  set n : ℝ := (#H.verts : ℝ)
-  set D : ℝ := epsViewDenom k p
+  set k : ℝ := avgUniformity H; set n : ℝ := (#H.verts : ℝ); set D : ℝ := epsViewDenom k p
   have hn_pos : 0 < n := Nat.cast_pos.mpr (Finset.card_pos.mpr hV)
   have hD_pos : 0 < D := epsViewDenom_pos (by linarith) hp
   have hsp := isConfiner_sparsity_ge_min_ge_two hV hE hk2 hp hε hconf
   rw [← epsViewDenom_def k p] at hsp
-  have hb_pos : 0 < lowerBoundExpB := lowerBoundExpB_def.symm ▸ lowerBoundT_pos
-  have hb_le13 : lowerBoundExpB ≤ 13 := by
-    rw [lowerBoundExpB_def]; exact lowerBoundT_le.trans (by norm_num)
-  have hrpow_le : n ^ (1 / 13 : ℝ) / D ^ (1 / 13 : ℝ) ≤ (n / D) ^ (1 / lowerBoundExpB) := by
-    rw [← Real.div_rpow hn_pos.le hD_pos.le]
-    exact Real.rpow_le_rpow_of_exponent_le ((one_le_div hD_pos).mpr hn)
-      (one_div_le_one_div_of_le hb_pos hb_le13)
+  have hrpow_le : n ^ (1 / 13 : ℝ) / D ^ (1 / lowerBoundExpB) ≤
+      (n / D) ^ (1 / lowerBoundExpB) := by
+    rw [Real.div_rpow hn_pos.le hD_pos.le]
+    refine div_le_div_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le
+      (Nat.one_le_cast.mpr (Finset.card_pos.mpr hV)) (one_div_le_one_div_of_le
+        (lowerBoundExpB_def.symm ▸ lowerBoundT_pos)
+        (lowerBoundExpB_def.symm ▸ lowerBoundT_le.trans (by norm_num))))
+      (Real.rpow_nonneg hD_pos.le _)
   have hmul := mul_le_mul_of_nonneg_left ((min_le_min le_rfl hrpow_le).trans hsp) hn_pos.le
   rwa [sparsity_def, mul_div_cancel₀ _ hn_pos.ne'] at hmul
 
 /-- **Corollary `CR:eps_view_show`** (sampler form, §1.3, `c = 1 / 13`): for a `k`-uniform
-`(ε, p)`-sampler with `k ≥ 2`, `(p : ℝ) ∈ (0, 1)`, `ε ∈ (0, 1 - p^k)`, and
-`epsViewDenom k p ≤ |V|`,
-`|V| * min ((p (1 - p)^2 / (30 k)) * ε⁻¹) (|V|^(1/13) / epsViewDenom k p ^ (1/13)) ≤ |E|`. -/
+`(ε, p)`-sampler with `k ≥ 2`, `(p : ℝ) ∈ (0, 1)`, `ε ∈ (0, 1 - p^k)`,
+`|V| * min ((p (1 - p)^2 / (30 k)) * ε⁻¹)`
+`(|V|^(1/13) / epsViewDenom k p ^ (1 / lowerBoundExpB)) ≤ |E|`. -/
 theorem isSampler_edges_ge_show [DecidableEq V] {H : MultiHypergraph V E} {k : ℕ}
     {ε : ℝ} {p : unitInterval} (hV : H.verts.Nonempty) (hE : H.edges.Nonempty)
     (hunif : H.IsUniform k) (hk2 : 2 ≤ k) (hp : (p : ℝ) ∈ Set.Ioo (0 : ℝ) 1)
-    (hε : ε ∈ Set.Ioo (0 : ℝ) (1 - (p : ℝ) ^ k))
-    (hn : epsViewDenom (k : ℝ) (p : ℝ) ≤ (#H.verts : ℝ)) (hsamp : IsSampler H k ε p) :
+    (hε : ε ∈ Set.Ioo (0 : ℝ) (1 - (p : ℝ) ^ k)) (hsamp : IsSampler H k ε p) :
     (#H.verts : ℝ) *
         min (((p : ℝ) * (1 - (p : ℝ)) ^ 2 / (30 * (k : ℝ))) * ε⁻¹)
           ((#H.verts : ℝ) ^ (1 / 13 : ℝ) /
-            epsViewDenom (k : ℝ) (p : ℝ) ^ (1 / 13 : ℝ)) ≤
+            epsViewDenom (k : ℝ) (p : ℝ) ^ (1 / lowerBoundExpB)) ≤
       (#H.edges : ℝ) := by
   have hk_eq : avgUniformity H = (k : ℝ) := avgUniformity_of_isUniform hE hunif
   have hconf : IsConfiner H ((p : ℝ) ^ avgUniformity H + ε) (p : ℝ) := by
     rw [hk_eq, Real.rpow_natCast]; exact hsamp.isConfiner hE hunif
   simpa [hk_eq] using isConfiner_edges_ge_show hV hE (hk_eq ▸ by exact_mod_cast hk2) hp
-    (by simpa [hk_eq, Real.rpow_natCast] using hε) (by rwa [hk_eq]) hconf
+    (by simpa [hk_eq, Real.rpow_natCast] using hε) hconf
 
 /-- **Corollary `CR:eps_view_show`** (large-`|V|` regime, §1.3): when additionally
 `epsViewDenom k p * ((p (1 - p)^2 / (30 k)) * ε⁻¹)^lowerBoundExpB ≤ |V|`,
@@ -233,26 +231,27 @@ end HittingAndEpsView
 
 section RandomAlgsComplexity
 
-/-- First constant `O_p(1) = log₂(30 / (p (1 - p)²))` in `\label{CR:random_algs}`(ii). -/
+/-- First constant `O_p(1) = log₂(30 / (p (1 - p)²))` in Corollary 1.8(ii). -/
 def randomAlgsConst1 (p : ℝ) : ℝ :=
   Real.log (30 / (p * (1 - p) ^ 2)) / Real.log 2
 
 lemma randomAlgsConst1_def (p : ℝ) :
     randomAlgsConst1 p = Real.log (30 / (p * (1 - p) ^ 2)) / Real.log 2 := by rfl
 
-/-- Second `O_p(log₂ k)` term `(1 / 13) * log₂(epsViewDenom k p)` in
-`\label{CR:random_algs}`(ii). -/
+/-- Second `O_p(log₂ k)` term `(1 / lowerBoundExpB) * log₂(epsViewDenom k p)` in
+Corollary 1.8(ii). -/
 def randomAlgsConst2 (p k : ℝ) : ℝ :=
-  (1 / 13 : ℝ) * (Real.log (epsViewDenom k p) / Real.log 2)
+  (1 / lowerBoundExpB) * (Real.log (epsViewDenom k p) / Real.log 2)
 
 lemma randomAlgsConst2_def (p k : ℝ) :
-    randomAlgsConst2 p k = (1 / 13 : ℝ) * (Real.log (epsViewDenom k p) / Real.log 2) := by rfl
+    randomAlgsConst2 p k =
+      (1 / lowerBoundExpB) * (Real.log (epsViewDenom k p) / Real.log 2) := by rfl
 
 /-- Explicit `O_p(log₂ k)` decomposition of `randomAlgsConst2`. -/
 theorem randomAlgsConst2_eq {p k : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) (hk : 0 < k) :
     randomAlgsConst2 p k =
-      (lowerBoundExpA / 13) * (Real.log k / Real.log 2) +
-        (1 / 13 : ℝ) *
+      5 * (Real.log k / Real.log 2) +
+        (1 / lowerBoundExpB) *
           (Real.log (lowerBoundConstC * p ^ (-lowerBoundExpU) * (1 - p) ^ (-lowerBoundExpV)) /
             Real.log 2) := by
   have hC := lowerBoundConstC_pos; have hp0 := hp.1; have h1p := sub_pos.mpr hp.2
@@ -262,18 +261,20 @@ theorem randomAlgsConst2_eq {p k : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) (hk : 0
   have hrew : epsViewDenom k p =
       (lowerBoundConstC * p ^ (-lowerBoundExpU) * (1 - p) ^ (-lowerBoundExpV)) *
         k ^ lowerBoundExpA := by rw [epsViewDenom_def]; ring
-  rw [randomAlgsConst2_def, hrew, Real.log_mul hfac.ne' hka.ne', Real.log_rpow hk, add_div]; ring
+  have ht0 : lowerBoundT ≠ 0 := lowerBoundT_pos.ne'
+  rw [randomAlgsConst2_def, hrew, Real.log_mul hfac.ne' hka.ne', Real.log_rpow hk, add_div,
+    lowerBoundExpA_def, lowerBoundExpB_def]
+  field_simp [ht0]; ring
 
 /-- **Corollary `CR:random_algs` (ii)**: if `𝒜` (`𝒜.avgSeeds ≥ 2`) amplifies every `p`-bounded
 one-sided algorithm `𝒜'` on a nonempty domain `X` to error at most `p ^ 𝒜.avgSeeds + ε`
-(`p ∈ (0, 1)`, `ε ∈ (0, 1 - p ^ 𝒜.avgSeeds)`) and `epsViewDenom 𝒜.avgSeeds p ≤ |V|`, then
+(`p ∈ (0, 1)`, `ε ∈ (0, 1 - p ^ 𝒜.avgSeeds)`), then
 `log₂ |V| + min (log₂(ε⁻¹) - log₂(𝒜.avgSeeds) - randomAlgsConst1 p)`
 `(1 / 13 * log₂ |V| - randomAlgsConst2 p 𝒜.avgSeeds) ≤ 𝒜.randomComplexity`. -/
 theorem random_algs_complexity_lower_bound (X : Type*) [Nonempty X] {V Ω : Type*}
     [Fintype V] [Nonempty V] [Fintype Ω] [Nonempty Ω]
     (𝒜 : SeedSampler V Ω) {p ε : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) (hk2 : 2 ≤ 𝒜.avgSeeds)
     (hε : ε ∈ Set.Ioo (0 : ℝ) (1 - p ^ 𝒜.avgSeeds))
-    (hn : epsViewDenom 𝒜.avgSeeds p ≤ (Fintype.card V : ℝ))
     (hamp : ∀ 𝒜' : OneSidedAlg X V, 𝒜'.HasErrorBound p →
       ∀ x ∈ 𝒜'.lang, (𝒜'.amplify 𝒜).errorProb x ≤ p ^ 𝒜.avgSeeds + ε) :
     Real.log (Fintype.card V : ℝ) / Real.log 2 +
@@ -284,48 +285,44 @@ theorem random_algs_complexity_lower_bound (X : Type*) [Nonempty X] {V Ω : Type
       𝒜.randomComplexity := by
   classical
   set H := 𝒜.toHypergraph; set k : ℝ := 𝒜.avgSeeds; set n : ℝ := (Fintype.card V : ℝ)
-  have hV : H.verts.Nonempty := by rw [SeedSampler.toHypergraph_verts]; exact Finset.univ_nonempty
-  have hE : H.edges.Nonempty := by rw [SeedSampler.toHypergraph_edges]; exact Finset.univ_nonempty
   have hn_pos : 0 < n := Nat.cast_pos.mpr Fintype.card_pos
   have hk_eq : avgUniformity H = k := (SeedSampler.avgSeeds_def 𝒜).symm
   have hk0 : 0 < k := by linarith
   have hp0 : 0 < p := hp.1; have h1p : 0 < 1 - p := sub_pos.mpr hp.2; have hε0 : 0 < ε := hε.1
-  have hlog2_pos : 0 < Real.log 2 := Real.log_pos one_lt_two
-  have hamp' : ∀ 𝒜' : OneSidedAlg X V, 𝒜'.HasErrorBound p →
-      ∀ x ∈ 𝒜'.lang, (𝒜'.amplify 𝒜).errorProb x ≤ p ^ avgUniformity H + ε := by rwa [hk_eq]
-  have hconf := isConfiner_toHypergraph_of_amplify_error_le X 𝒜 hp0.le hamp'
-  have hn_H : epsViewDenom (avgUniformity H) p ≤ (#H.verts : ℝ) := by
-    rw [SeedSampler.card_toHypergraph_verts 𝒜, hk_eq]; exact hn
-  have hE_ge := isConfiner_edges_ge_show hV hE (hk_eq ▸ hk2) hp (hk_eq ▸ hε) hn_H hconf
-  rw [SeedSampler.card_toHypergraph_verts, SeedSampler.card_toHypergraph_edges, hk_eq] at hE_ge
+  have hconf := isConfiner_toHypergraph_of_amplify_error_le X 𝒜 hp0.le hamp
+  have hsp := isConfiner_sparsity_ge_min_ge_two (𝒜.toHypergraph_verts ▸ Finset.univ_nonempty)
+    (𝒜.toHypergraph_edges ▸ Finset.univ_nonempty) (hk_eq ▸ hk2) hp (hk_eq ▸ hε) (hk_eq ▸ hconf)
+  rw [SeedSampler.card_toHypergraph_verts, hk_eq, ← epsViewDenom_def k p] at hsp
+  set D : ℝ := epsViewDenom k p; have hD_pos : 0 < D := epsViewDenom_pos hk0 hp
+  have hrpow_le : n ^ (1 / 13 : ℝ) / D ^ (1 / lowerBoundExpB) ≤
+      (n / D) ^ (1 / lowerBoundExpB) := by
+    rw [Real.div_rpow hn_pos.le hD_pos.le]
+    refine div_le_div_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le
+      (Nat.one_le_cast.mpr Fintype.card_pos) (one_div_le_one_div_of_le
+        (lowerBoundExpB_def.symm ▸ lowerBoundT_pos)
+        (lowerBoundExpB_def.symm ▸ lowerBoundT_le.trans (by norm_num))))
+      (Real.rpow_nonneg hD_pos.le _)
   set A : ℝ := (p * (1 - p) ^ 2 / (30 * k)) * ε⁻¹
-  set B : ℝ := n ^ (1 / 13 : ℝ) / epsViewDenom k p ^ (1 / 13 : ℝ)
-  have hD_pos : 0 < epsViewDenom k p := epsViewDenom_pos hk0 hp
-  have hA_pos : 0 < A := by positivity
-  have hB_pos : 0 < B := by positivity
-  have hmin_le_sp : min A B ≤ sparsity H := by
-    rw [SeedSampler.sparsity_toHypergraph, le_div_iff₀ hn_pos]; linarith [hE_ge]
+  set B : ℝ := n ^ (1 / 13 : ℝ) / D ^ (1 / lowerBoundExpB)
+  have hmin_le_sp : min A B ≤ sparsity H := (min_le_min le_rfl hrpow_le).trans hsp
   have hlogA_eq : Real.log A / Real.log 2 =
       Real.log (ε⁻¹) / Real.log 2 - Real.log k / Real.log 2 - randomAlgsConst1 p := by
-    have hfac_pos : 0 < 30 / (p * (1 - p) ^ 2) := by positivity
     have hA_rew : A = ε⁻¹ / ((30 / (p * (1 - p) ^ 2)) * k) := by
       dsimp only [A]; field_simp [hk0.ne', hp0.ne', h1p.ne', hε0.ne']
     rw [hA_rew, Real.log_div (inv_pos.mpr hε0).ne' (by positivity),
-      Real.log_mul hfac_pos.ne' hk0.ne', randomAlgsConst1_def]; ring
+      Real.log_mul (by positivity) hk0.ne', randomAlgsConst1_def]; ring
   have hlogB_eq : Real.log B / Real.log 2 =
       (1 / 13 : ℝ) * (Real.log n / Real.log 2) - randomAlgsConst2 p k := by
-    rw [show B = n ^ (1 / 13 : ℝ) / epsViewDenom k p ^ (1 / 13 : ℝ) from rfl,
-      Real.log_div (Real.rpow_pos_of_pos hn_pos _).ne' (Real.rpow_pos_of_pos hD_pos _).ne',
+    dsimp only [B]
+    rw [Real.log_div (Real.rpow_pos_of_pos hn_pos _).ne' (Real.rpow_pos_of_pos hD_pos _).ne',
       Real.log_rpow hn_pos, Real.log_rpow hD_pos, randomAlgsConst2_def]; ring
-  have h1 : Real.log (min A B) / Real.log 2 ≤ Real.log (sparsity H) / Real.log 2 :=
-    div_le_div_of_nonneg_right (Real.log_le_log (lt_min hA_pos hB_pos) hmin_le_sp) hlog2_pos.le
-  have hmin_div : min (Real.log A / Real.log 2) (Real.log B / Real.log 2) ≤
-      Real.log (sparsity H) / Real.log 2 := by
-    rcases le_total A B with hAB | hBA
-    · exact (min_le_left _ _).trans (min_eq_left hAB ▸ h1)
-    · exact (min_le_right _ _).trans (min_eq_right hBA ▸ h1)
   rw [𝒜.randomComplexity_eq_add_sparsity, ← hlogA_eq, ← hlogB_eq]
-  exact add_le_add le_rfl hmin_div
+  refine add_le_add le_rfl (min_le_iff.mpr ?_)
+  rcases le_total A B with hAB | hBA
+  · exact Or.inl (div_le_div_of_nonneg_right (Real.log_le_log (by positivity)
+      ((min_eq_left hAB).symm ▸ hmin_le_sp)) (Real.log_pos one_lt_two).le)
+  · exact Or.inr (div_le_div_of_nonneg_right (Real.log_le_log (by positivity)
+      ((min_eq_right hBA).symm ▸ hmin_le_sp)) (Real.log_pos one_lt_two).le)
 
 end RandomAlgsComplexity
 
@@ -336,7 +333,7 @@ section GapAndFamily
 variable {V E : Type*}
 
 /-- Vertex-count polynomial threshold `max(4 k² / (p (1 - p)), hittingBoundThresh k r p)` in
-`\label{cor:gap_phenomenon_show}`. -/
+Corollary 1.12. -/
 def gapPhenomenonN (k r p : ℝ) : ℝ :=
   max (4 * k ^ 2 / (p * (1 - p))) (hittingBoundThresh k r p)
 
@@ -481,7 +478,7 @@ theorem family_isConfiner_error_ge_f_kr {r k p ε : ℝ} (hk : 1 < k)
       (H : MultiHypergraph V E), N₀ ≤ #H.verts ∧ H.edges.Nonempty ∧ avgUniformity H = k ∧
         sparsity H ≤ r ∧ ((∀ v ∈ H.verts, 3 ≤ H.degree v) ∨ (∃ d_reg : ℕ, H.IsRegular d_reg)) ∧
         IsConfiner H ε p) :
-    f_kr k r p ≤ ε := by
+    fKr k r p ≤ ε := by
   by_contra hlt; push Not at hlt
   have hk0 : 0 < k := by linarith
   set thresh : ℝ := (7.6 * 10 ^ 6 : ℝ) * k ^ lowerBoundT * r ^ lowerBoundT *
@@ -511,7 +508,7 @@ theorem family_isConfiner_error_ge_f_kr_three {r k p ε : ℝ} (hk : 1 < k)
     (hfam : ∀ N₀ : ℕ, ∃ (V : Type u) (E : Type v) (_ : DecidableEq V) (_ : DecidableEq E)
       (H : MultiHypergraph V E), N₀ ≤ #H.verts ∧ H.edges.Nonempty ∧ avgUniformity H = k ∧
         sparsity H ≤ r ∧ (∀ v ∈ H.verts, 1 ≤ H.degree v) ∧ IsConfiner H ε p) :
-    f_kr k (3 * r) p ≤ ε := by
+    fKr k (3 * r) p ≤ ε := by
   by_contra hlt; push Not at hlt
   have hk0 : 0 < k := by linarith
   set thresh : ℝ := ((3 : ℝ) ^ lowerBoundT * (7.6 * 10 ^ 6)) * k ^ lowerBoundT *
@@ -529,20 +526,20 @@ theorem family_isConfiner_error_ge_f_kr_three {r k p ε : ℝ} (hk : 1 < k)
   rw [← hkH] at hn_iii
   have hlb := isConfiner_lower_bound_iii hV hE (hkH ▸ hk.le) hdeg1 hp hn_iii hconf
   rw [hkH] at hlb
-  have hanti : f_kr k (3 * r) p ≤ f_kr k (3 * sparsity H) p :=
+  have hanti : fKr k (3 * r) p ≤ fKr k (3 * sparsity H) p :=
     f_kr_antitone_in_r hk.le (by linarith [sparsity_pos hV hE]) (by linarith) ⟨hp.1.le, hp.2.le⟩
   have herr := hN0_err (#H.verts) hNV
   linarith
 
-/-- **Remark after `TH:lower_bound_strong_show`** (dual `f_kr_inv` bound): any infinite family of
+/-- **Remark after `TH:lower_bound_strong_show`** (dual `fKrInv` bound): any infinite family of
 `(ε, p)`-confiners with exact sparsity `r` (`1 ≤ k r`), average uniformity `k`, and minimum
-hyperedge cardinality at least `3` satisfies `1 - f_kr_inv (k * r) (1 / r) (1 - p) ≤ ε`. -/
+hyperedge cardinality at least `3` satisfies `1 - fKrInv (k * r) (1 / r) (1 - p) ≤ ε`. -/
 theorem family_isConfiner_error_ge_dual {r k p ε : ℝ} (hrk : 1 ≤ k * r)
     (hp : p ∈ Set.Ioo (0 : ℝ) 1)
     (hfam : ∀ N₀ : ℕ, ∃ (V : Type u) (E : Type v) (_ : DecidableEq V) (_ : DecidableEq E)
       (H : MultiHypergraph V E), N₀ ≤ #H.verts ∧ H.edges.Nonempty ∧ avgUniformity H = k ∧
         sparsity H = r ∧ (∀ e ∈ H.edges, 3 ≤ #(H.inc e)) ∧ IsConfiner H ε p) :
-    1 - f_kr_inv (k * r) (1 / r) (1 - p) ≤ ε := by
+    1 - fKrInv (k * r) (1 / r) (1 - p) ≤ ε := by
   obtain ⟨_, _, _, _, H₀, _, hE₀, hk₀, _, hmin3₀, _⟩ := hfam 1
   have hk3 : 3 ≤ k := by
     rw [← hk₀, avgUniformity_def, le_div_iff₀ (Nat.cast_pos.mpr (Finset.card_pos.mpr hE₀))]
@@ -687,12 +684,12 @@ private lemma two_pow_neg_two_u_seven_le {u : ℕ} (hu1 : 1 ≤ u) :
   exact (Real.rpow_le_rpow_of_exponent_le one_le_two hexp).trans_eq
     (by rw [Real.rpow_neg zero_le_two, Real.rpow_natCast]; norm_num)
 
-/-- Threshold multiplier `400 + 91 u` in `\label{TH:disp-lower-bound-show}`(ii). -/
+/-- Threshold multiplier `400 + 91 u` in Theorem 1.17(ii). -/
 def dispThreshold (u : ℕ) : ℝ := 400 + 91 * (u : ℝ)
 
 lemma dispThreshold_def (u : ℕ) : dispThreshold u = 400 + 91 * (u : ℝ) := by rfl
 
-/-- Additive constant `2 u + 7` in `\label{TH:disp-lower-bound-show}`(ii). -/
+/-- Additive constant `2 u + 7` in Theorem 1.17(ii). -/
 def dispConst (u : ℕ) : ℝ := 2 * (u : ℝ) + 7
 
 lemma dispConst_def (u : ℕ) : dispConst u = 2 * (u : ℝ) + 7 := by rfl
@@ -794,7 +791,7 @@ private lemma disp_thresh_le_two_pow {u n : ℕ} {U ε_tilde k_H R p : ℝ}
 private lemma two_pow_le_lowerBoundC_kδ_mul {u : ℕ} {U p k_H : ℝ}
     (hU_pos : 0 < U) (hU_eq : U = (2 : ℝ) ^ u) (hp_half : 1 / 2 ≤ p) (h1p_eq : 1 - p = 1 / U)
     (hkH_gt : 7 / 4 < k_H) :
-    (2 : ℝ) ^ (-(2 * (u : ℝ) + 7 : ℝ)) ≤ lowerBoundC_kδ k_H p * k_H := by
+    (2 : ℝ) ^ (-(2 * (u : ℝ) + 7 : ℝ)) ≤ lowerBoundCkδ k_H p * k_H := by
   have hU2 : (2 : ℝ) ^ (-(2 * (u : ℝ) + 7 : ℝ)) = 1 / (128 * U ^ 2) := by
     rw [Real.rpow_neg zero_le_two, show (2 * (u : ℝ) + 7 : ℝ) = ((2 * u + 7 : ℕ) : ℝ) by
       push_cast; ring, Real.rpow_natCast, pow_add, mul_comm 2 u, pow_mul, ← hU_eq, one_div]
@@ -806,7 +803,7 @@ private lemma two_pow_le_lowerBoundC_kδ_mul {u : ℕ} {U p k_H : ℝ}
   rcases lt_or_ge k_H 2 with hkH_lt2 | hkH_ge2
   · have hmin_ge : (3 / 8 : ℝ) ≤ min (1 / k_H) ((k_H - 1) / 2) :=
       le_min (by rw [le_div_iff₀ (by linarith)]; linarith) (by linarith)
-    have hC_ge : 1 / (160 * U ^ 2) ≤ lowerBoundC_kδ k_H p := by
+    have hC_ge : 1 / (160 * U ^ 2) ≤ lowerBoundCkδ k_H p := by
       rw [lowerBoundC_kδ_def]
       calc 1 / (160 * U ^ 2) = (1 / 30 : ℝ) * (1 / (2 * U ^ 2)) * (3 / 8 : ℝ) := by ring
         _ ≤ (1 / 30 : ℝ) * (p * (1 - p) ^ 2) * min (1 / k_H) ((k_H - 1) / 2) :=
@@ -817,8 +814,8 @@ private lemma two_pow_le_lowerBoundC_kδ_mul {u : ℕ} {U p k_H : ℝ}
           rw [show (7 / 4 : ℝ) * (1 / (160 * U ^ 2)) = (7 / 640 : ℝ) / U ^ 2 by ring,
             show 1 / (128 * U ^ 2) = (1 / 128 : ℝ) / U ^ 2 by ring]
           exact div_le_div_of_nonneg_right (by norm_num) (sq_nonneg U)
-      _ ≤ k_H * lowerBoundC_kδ k_H p := mul_le_mul hkH_gt.le hC_ge (by positivity) (by positivity)
-      _ = lowerBoundC_kδ k_H p * k_H := mul_comm _ _
+      _ ≤ k_H * lowerBoundCkδ k_H p := mul_le_mul hkH_gt.le hC_ge (by positivity) (by positivity)
+      _ = lowerBoundCkδ k_H p * k_H := mul_comm _ _
   · rw [lowerBoundC_kδ_eq_of_two_le hkH_ge2,
       show p * (1 - p) ^ 2 / (30 * k_H) * k_H = p * (1 - p) ^ 2 / 30 by
         field_simp [(by linarith : k_H ≠ 0)]]
@@ -1009,15 +1006,15 @@ private lemma funcDisperser_seed_ge_of_hypergraph {V E : Type*} [DecidableEq V]
       obtain ⟨A, hA_sub, hA_card, hA_conf⟩ :=
         exists_subset_card_confinementProb_ge_lower_bound hV hE hkH_gt1 ⟨hp0, hp1⟩ hN_thresh
       have hconfA := hconf A hA_sub hA_card
-      rcases min_cases (p ^ avgUniformity H + lowerBoundC_kδ (avgUniformity H) p / sparsity H) 1
+      rcases min_cases (p ^ avgUniformity H + lowerBoundCkδ (avgUniformity H) p / sparsity H) 1
         with ⟨hmin_eq, _⟩ | ⟨hmin_eq, hge1⟩
       · rw [hmin_eq] at hA_conf
         have hpk_ge : p ^ (L * U) ≤ p ^ avgUniformity H :=
           Real.rpow_le_rpow_of_exponent_ge hp0 hp1.le hkH_le
-        have hεt_ge_div : lowerBoundC_kδ (avgUniformity H) p / sparsity H ≤ ε_tilde := by linarith
-        have hRk_ge : lowerBoundC_kδ (avgUniformity H) p * avgUniformity H * ε_tilde⁻¹ ≤
+        have hεt_ge_div : lowerBoundCkδ (avgUniformity H) p / sparsity H ≤ ε_tilde := by linarith
+        have hRk_ge : lowerBoundCkδ (avgUniformity H) p * avgUniformity H * ε_tilde⁻¹ ≤
             sparsity H * avgUniformity H := by
-          have h1 : lowerBoundC_kδ (avgUniformity H) p * ε_tilde⁻¹ ≤ sparsity H := by
+          have h1 : lowerBoundCkδ (avgUniformity H) p * ε_tilde⁻¹ ≤ sparsity H := by
             rw [mul_comm, ← div_eq_inv_mul, div_le_iff₀ hεt_pos]
             exact (div_le_iff₀ (sparsity_pos hV hE)).mp hεt_ge_div |>.trans_eq (mul_comm _ _)
           exact (le_of_eq (by ring)).trans
@@ -1025,7 +1022,7 @@ private lemma funcDisperser_seed_ge_of_hypergraph {V E : Type*} [DecidableEq V]
         have hconst_prod :=
           two_pow_le_lowerBoundC_kδ_mul hU_pos hU_eq hp_ge_half h1p_eq hkH_big
         calc (2 : ℝ) ^ (-(2 * (u : ℝ) + 7 : ℝ)) * ε_tilde⁻¹ ≤
-              (lowerBoundC_kδ (avgUniformity H) p * avgUniformity H) * ε_tilde⁻¹ :=
+              (lowerBoundCkδ (avgUniformity H) p * avgUniformity H) * ε_tilde⁻¹ :=
             mul_le_mul_of_nonneg_right hconst_prod (inv_pos.mpr hεt_pos).le
           _ ≤ sparsity H * avgUniformity H := hRk_ge
           _ ≤ (2 : ℝ) ^ d := hdeg_le
@@ -1088,7 +1085,7 @@ theorem vertexExpander_edge_touch_le_part2 {V E : Type*} [DecidableEq V] {H : Mu
         (min 1 (avgUniformity H - 1)) ^ (-lowerBoundExpW) ≤ (#H.verts : ℝ))
     (hexp : IsExactVertexExpander H ⌈δ * (#H.verts : ℝ)⌉₊ (⌈ε_touch * (#H.edges : ℝ)⌉₊ : ℝ)) :
     ε_touch ≤ 1 - (1 - δ) ^ avgUniformity H -
-      lowerBoundC_kδ (avgUniformity H) (1 - δ) / sparsity H := by
+      lowerBoundCkδ (avgUniformity H) (1 - δ) / sparsity H := by
   have hconf : IsConfiner H (1 - ε_touch) (1 - δ) := hexp.isConfiner hE hδ
   have hε' : 1 - ε_touch ∈ Set.Ioo (0 : ℝ) 1 := ⟨sub_pos.mpr hε.2, sub_lt_self 1 hε.1⟩
   have hδ' : 1 - δ ∈ Set.Ioo (0 : ℝ) 1 := ⟨sub_pos.mpr hδ.2, sub_lt_self 1 hδ.1⟩

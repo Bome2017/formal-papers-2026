@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Kuilong Yang, Zengfu Wang, Hua Lan, and
-   Jing Fu, "On the Convergence of Belief Propagation for Multipath Data Association in Target
-   Tracking", arXiv:2607.08521 (v1), https://arxiv.org/abs/2607.08521. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   Adapted (AI-generated Lean 4 formalization) from: Kuilong Yang, Zengfu Wang, and Hua Lan,
+   "On the Convergence of Belief Propagation for Multipath Data Association in Target Tracking",
+   arXiv:2607.08521 (v2), https://arxiv.org/abs/2607.08521. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -12,13 +12,13 @@ module
 public import PaperLib.Probability.ProbabilityMassFunction.Basic
 
 /-!
-# MPDA Association Event Space and Factor Graph Factorization (`arXiv:2607.08521v1`)
+# MPDA Association Event Space and Factor Graph Factorization (`arXiv:2607.08521v2`)
 
 Formalization of the multipath data association (MPDA) event space, feasibility constraints,
 exponential-family variational probability mass function (PMF), factor graph decomposition, and
-variable/constraint node cardinalities from Section II.A--B of Kuilong Yang, Zengfu Wang, Hua Lan,
-and Jing Fu, *"On the Convergence of Belief Propagation for Multipath Data Association in Target
-Tracking"* (`arXiv:2607.08521v1`, `autosam_MPDA_V4.tex`).
+variable/constraint node cardinalities from Section II.A--B of Kuilong Yang, Zengfu Wang, and
+Hua Lan, *"On the Convergence of Belief Propagation for Multipath Data Association in Target
+Tracking"* (`arXiv:2607.08521v2`, `MPDA_Kuilong2025.tex`).
 
 ## Main declarations
 
@@ -74,38 +74,37 @@ Tracking"* (`arXiv:2607.08521v1`, `autosam_MPDA_V4.tex`).
 
 ## Source correspondence
 
-`autosam_MPDA_V4.tex` (Section II.A--B, lines 133--320, and Fig. 1
-`Fig/MPDA3.pdf`):
-- **Section II.A (`\label{Sec:problem}`, lines 133--228)**:
+`MPDA_Kuilong2025.tex` (Section II.A--B, lines 167--359, and Fig. 1 `Fig/MPDA3.pdf`):
+- **Section II.A (lines 167--268)**:
   - Three-way target--measurement--path index set $[\mathfrak{X}_k] \times [\mathfrak{Y}_k] \times
     [\mathfrak{M}_k]$: `Papers.arxiv_2607_08521.MPDAIndex`.
   - MPDA event $A_k = (a_k^{i,j,\tau}) \cup (a_k^{0,j})$ with $a_k^{i,j,\tau}, a_k^{0,j} \in
     \{0, 1\}$ (`none` encoding missed detection $j = 0$, `some j` encoding measurement
     $j \in [\mathfrak{Y}_k]$): `Papers.arxiv_2607_08521.MPDAAssocMatrix`.
-  - Row-sum and column-sum feasibility constraints `\eqref{Eq:FrameCon1}`--`\eqref{Eq:FrameCon2}`
+  - Row-sum and column-sum feasibility constraints Eqs. (1)--(2)
     and feasible event set $\mathcal{A}_k$: `Papers.arxiv_2607_08521.IsFeasibleMPDAEvent`,
     `Papers.arxiv_2607_08521.FeasibleMPDAEvent`.
   - Variational parameter vector $\chi_k$, inner product $\chi_k^{\mathsf{T}} A_k$, partition
     function $\mathcal{Z}_k(\chi_k) > 0$, and event PMF $q(A_k; \chi_k)$ in
-    `\eqref{Eq:AssociationPMF}`: `Papers.arxiv_2607_08521.MPDAVariationalParams`,
+    Eq. (3): `Papers.arxiv_2607_08521.MPDAVariationalParams`,
     `Papers.arxiv_2607_08521.mpdaInnerProd`, `Papers.arxiv_2607_08521.mpdaPartitionFn`,
     `Papers.arxiv_2607_08521.mpdaPartitionFn_pos`, `Papers.arxiv_2607_08521.mpdaPMF`,
     `Papers.arxiv_2607_08521.sum_mpdaPMF_eq_one`, `Papers.arxiv_2607_08521.isProbDist_mpdaPMF`.
-- **Section II.B (lines 229--320, Fig. 1 `\label{dataAssociation_Multipath2}`)**:
-  - Constraint factors $f_{\mathcal{T}_k}(i, \tau)$ (`\eqref{Eq:fT}`) and $f_{\mathcal{M}_k}(j)$
-    (`\eqref{Eq:fM}`): `Papers.arxiv_2607_08521.mpdaTargetPathFactor`,
+- **Section II.B (lines 269--359, Fig. 1)**:
+  - Constraint factors $f_{\mathcal{T}_k}(i, \tau)$ (Eq. (5)) and $f_{\mathcal{M}_k}(j)$
+    (Eq. (6)): `Papers.arxiv_2607_08521.mpdaTargetPathFactor`,
     `Papers.arxiv_2607_08521.mpdaMeasFactor`.
-  - Local evidence factors $f_{\mathcal{E}_k}^{i,j,\tau}$ (`\eqref{Eq:fEtarget}`) and
-    $f_{\mathcal{E}_k}^{0,j}$ (`\eqref{Eq:fEclutter}`):
+  - Local evidence factors $f_{\mathcal{E}_k}^{i,j,\tau}$ (Eq. (7)) and
+    $f_{\mathcal{E}_k}^{0,j}$ (Eq. (8)):
     `Papers.arxiv_2607_08521.mpdaTargetEvidenceFactor`,
     `Papers.arxiv_2607_08521.mpdaClutterEvidenceFactor`.
-  - Factorization `\eqref{Eq:AssociationFactorization}` of $q(A_k; \chi_k)$:
+  - Factorization Eq. (4) of $q(A_k; \chi_k)$:
     `Papers.arxiv_2607_08521.prod_mpdaConstraintFactors_eq_indicator`,
     `Papers.arxiv_2607_08521.prod_mpdaEvidenceFactors_eq_exp_innerProd`,
     `Papers.arxiv_2607_08521.mpdaPMF_eq_factorization`.
   - Factor graph variable node count $\mathfrak{X}_k \mathfrak{Y}_k \mathfrak{M}_k +
     \mathfrak{X}_k \mathfrak{M}_k + \mathfrak{Y}_k$ and constraint factor count
-    $\mathfrak{X}_k \mathfrak{M}_k + \mathfrak{Y}_k$ (lines 294--300):
+    $\mathfrak{X}_k \mathfrak{M}_k + \mathfrak{Y}_k$ (lines 334--340):
     `Papers.arxiv_2607_08521.mpdaFactorGraph_variable_card`,
     `Papers.arxiv_2607_08521.mpdaFactorGraph_factor_card`.
 
@@ -114,7 +113,7 @@ Tracking"* (`arXiv:2607.08521v1`, `autosam_MPDA_V4.tex`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -124,6 +123,7 @@ section EventSpace
 
 /-- Index set $[\mathfrak{X}_k] \times [\mathfrak{Y}_k] \times [\mathfrak{M}_k]$ of non-null
 target--measurement--path triplets $(i, j, \tau)$. -/
+@[nolint defsWithUnderscore]
 abbrev MPDAIndex (X Y M : ℕ) : Type :=
   Fin X × Fin Y × Fin M
 
@@ -147,8 +147,11 @@ structure MPDAAssocMatrix (X Y M : ℕ) : Type where
   /-- Clutter binary indicators $a_k^{0,j} \in \{0, 1\}$ for each measurement $j$. -/
   clutter : Fin Y → Fin 2
 
+attribute [nolint defsWithUnderscore] MPDAAssocMatrix.target MPDAAssocMatrix.clutter
+
 /-- Explicit equivalence between `MPDAAssocMatrix X Y M` and the product of flat binary tables
 `(Fin X × Option (Fin Y) × Fin M → Fin 2) × (Fin Y → Fin 2)`. -/
+@[expose, nolint defsWithUnderscore]
 def mpdaAssocMatrixEquiv (X Y M : ℕ) :
     MPDAAssocMatrix X Y M ≃ (Fin X × Option (Fin Y) × Fin M → Fin 2) × (Fin Y → Fin 2) where
   toFun A := (fun ⟨i, j, τ⟩ ↦ A.target i j τ, A.clutter)
@@ -170,10 +173,12 @@ lemma mpdaAssocMatrixEquiv_symm_apply {X Y M : ℕ}
   rfl
 
 /-- `Fintype` instance on `MPDAAssocMatrix X Y M` via `mpdaAssocMatrixEquiv`. -/
+@[nolint defsWithUnderscore]
 instance instFintypeMPDAAssocMatrix (X Y M : ℕ) : Fintype (MPDAAssocMatrix X Y M) :=
   Fintype.ofEquiv _ (mpdaAssocMatrixEquiv X Y M).symm
 
 /-- `DecidableEq` instance on `MPDAAssocMatrix X Y M` via `mpdaAssocMatrixEquiv`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableEqMPDAAssocMatrix (X Y M : ℕ) : DecidableEq (MPDAAssocMatrix X Y M) :=
   Equiv.decidableEq (mpdaAssocMatrixEquiv X Y M)
 
@@ -187,6 +192,7 @@ lemma card_mpdaAssocMatrix (X Y M : ℕ) :
   ring
 
 /-- The identically zero MPDA association matrix $A_k = 0$. -/
+@[expose, nolint defsWithUnderscore]
 def MPDAAssocMatrix.zero (X Y M : ℕ) : MPDAAssocMatrix X Y M where
   target := fun _ _ _ ↦ 0
   clutter := fun _ ↦ 0
@@ -209,6 +215,7 @@ lemma MPDAAssocMatrix.zero_clutter (X Y M : ℕ) (j : Fin Y) :
 2. Every measurement $j$ is either generated by a unique target--path pair $(i, \tau)$ or is
    clutter, i.e., $\sum_{i=1}^{\mathfrak{X}_k} \sum_{\tau=1}^{\mathfrak{M}_k} a_k^{i,j,\tau} +
    a_k^{0,j} = 1$. -/
+@[expose, nolint defsWithUnderscore]
 def IsFeasibleMPDAEvent {X Y M : ℕ} (A : MPDAAssocMatrix X Y M) : Prop :=
   (∀ i τ, (∑ j : Option (Fin Y), (A.target i j τ : ℕ)) = 1) ∧
     (∀ j : Fin Y,
@@ -232,6 +239,7 @@ lemma isFeasibleMPDAEvent_iff {X Y M : ℕ} {A : MPDAAssocMatrix X Y M} :
   Iff.rfl
 
 /-- `DecidablePred` instance for `IsFeasibleMPDAEvent`. -/
+@[nolint defsWithUnderscore]
 instance instDecidablePredIsFeasibleMPDAEvent (X Y M : ℕ) :
     DecidablePred (@IsFeasibleMPDAEvent X Y M) := fun A ↦
   decidable_of_iff
@@ -259,11 +267,13 @@ theorem not_isFeasibleMPDAEvent_zero_of_meas {X Y M : ℕ} (hY : 0 < Y) :
   simp at h0
 
 /-- The set $\mathcal{A}_k$ of all feasible MPDA event matrices at scan $k$. -/
+@[nolint defsWithUnderscore]
 abbrev FeasibleMPDAEvent (X Y M : ℕ) : Type :=
   { A : MPDAAssocMatrix X Y M // IsFeasibleMPDAEvent A }
 
 /-- Canonical feasible MPDA event in which every target--path pair $(i, \tau)$ is a missed
 detection ($a_k^{i,0,\tau} = 1$) and every measurement $j$ is clutter ($a_k^{0,j} = 1$). -/
+@[expose, nolint defsWithUnderscore]
 def FeasibleMPDAEvent.allMissed (X Y M : ℕ) : FeasibleMPDAEvent X Y M where
   val :=
     { target := fun _ j _ ↦ match j with
@@ -303,6 +313,7 @@ instance instNonemptyFeasibleMPDAEvent (X Y M : ℕ) : Nonempty (FeasibleMPDAEve
 /-- Nontrivial feasible MPDA event when $0 < X$, $0 < Y$, and $0 < M$, assigning measurement $0$
 to target $0$ on path $0$, missed detections to all other target--path pairs, and clutter to all
 other measurements. -/
+@[expose, nolint defsWithUnderscore]
 def FeasibleMPDAEvent.singleAssoc {X Y M : ℕ} (hX : 0 < X) (hY : 0 < Y) (hM : 0 < M) :
     FeasibleMPDAEvent X Y M where
   val :=
@@ -369,8 +380,11 @@ structure MPDAVariationalParams (X Y M : ℕ) : Type where
   /-- Clutter variational parameters $\chi_k^{0,j} \in \mathbb{R}$. -/
   clutter : Fin Y → ℝ
 
+attribute [nolint defsWithUnderscore] MPDAVariationalParams.target MPDAVariationalParams.clutter
+
 /-- Inner product $\chi_k^{\mathsf{T}} A_k$ between the variational parameter vector $\chi_k$ and
 the stacked binary association variables of an MPDA event matrix $A_k$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaInnerProd {X Y M : ℕ} (χ : MPDAVariationalParams X Y M)
     (A : MPDAAssocMatrix X Y M) : ℝ :=
   (∑ i : Fin X, ∑ j : Option (Fin Y), ∑ τ : Fin M,
@@ -389,6 +403,7 @@ lemma mpdaInnerProd_def {X Y M : ℕ} (χ : MPDAVariationalParams X Y M)
 /-- Normalizing partition function
 $\mathcal{Z}_k(\chi_k) = \sum_{A_k \in \mathcal{A}_k} \exp(\chi_k^{\mathsf{T}} A_k)$
 over all feasible MPDA events. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaPartitionFn {X Y M : ℕ} (χ : MPDAVariationalParams X Y M) : ℝ :=
   ∑ A : FeasibleMPDAEvent X Y M, Real.exp (mpdaInnerProd χ A.1)
 
@@ -407,6 +422,7 @@ theorem mpdaPartitionFn_pos {X Y M : ℕ} (χ : MPDAVariationalParams X Y M) :
 $q(A_k; \chi_k) = \frac{1}{\mathcal{Z}_k(\chi_k)} \exp(\chi_k^{\mathsf{T}} A_k)
 \mathbf{1}_{\mathcal{A}_k}(A_k)$
 on the space of MPDA event matrices. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaPMF {X Y M : ℕ} (χ : MPDAVariationalParams X Y M)
     (A : MPDAAssocMatrix X Y M) : ℝ :=
   if IsFeasibleMPDAEvent A then Real.exp (mpdaInnerProd χ A) / mpdaPartitionFn χ else 0
@@ -470,6 +486,7 @@ section FactorGraph
 /-- Target--path constraint factor
 $f_{\mathcal{T}_k}(i, \tau) = \mathbf{1}\bigl(\sum_{j=0}^{\mathfrak{Y}_k} a_k^{i,j,\tau} = 1\bigr)$
 for target $i$ and propagation path $\tau$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaTargetPathFactor {X Y M : ℕ} (i : Fin X) (τ : Fin M)
     (A : MPDAAssocMatrix X Y M) : ℝ :=
   if (∑ j : Option (Fin Y), (A.target i j τ : ℕ)) = 1 then 1 else 0
@@ -485,6 +502,7 @@ lemma mpdaTargetPathFactor_def {X Y M : ℕ} (i : Fin X) (τ : Fin M)
 $f_{\mathcal{M}_k}(j) = \mathbf{1}\bigl(\sum_{i=1}^{\mathfrak{X}_k} \sum_{\tau=1}^{\mathfrak{M}_k}
 a_k^{i,j,\tau} + a_k^{0,j} = 1\bigr)$
 for measurement $j$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaMeasFactor {X Y M : ℕ} (j : Fin Y)
     (A : MPDAAssocMatrix X Y M) : ℝ :=
   if (∑ i : Fin X, ∑ τ : Fin M, (A.target i (some j) τ : ℕ)) + (A.clutter j : ℕ) = 1 then 1
@@ -500,6 +518,7 @@ lemma mpdaMeasFactor_def {X Y M : ℕ} (j : Fin Y) (A : MPDAAssocMatrix X Y M) :
 /-- Local target evidence factor
 $f_{\mathcal{E}_k}^{i,j,\tau}(a_k^{i,j,\tau}) = \exp(\chi_k^{i,j,\tau} a_k^{i,j,\tau})$
 for target $i$, measurement option $j$, and path $\tau$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaTargetEvidenceFactor {X Y M : ℕ} (χ : MPDAVariationalParams X Y M)
     (i : Fin X) (j : Option (Fin Y)) (τ : Fin M) (a : Fin 2) : ℝ :=
   Real.exp (χ.target i j τ * ((a : ℕ) : ℝ))
@@ -527,6 +546,7 @@ lemma mpdaTargetEvidenceFactor_one {X Y M : ℕ} (χ : MPDAVariationalParams X Y
 /-- Local clutter evidence factor
 $f_{\mathcal{E}_k}^{0,j}(a_k^{0,j}) = \exp(\chi_k^{0,j} a_k^{0,j})$
 for measurement $j$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaClutterEvidenceFactor {X Y M : ℕ} (χ : MPDAVariationalParams X Y M)
     (j : Fin Y) (a : Fin 2) : ℝ :=
   Real.exp (χ.clutter j * ((a : ℕ) : ℝ))

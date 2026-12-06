@@ -89,23 +89,27 @@ has edges $\{x, y\}$ whenever $x \neq y$ and $x^2 + b x y + y^2 \in V$. We prove
   witness over `GaloisField 3 4` (`q = 3, n = 4, #V = 27`).
 * `QuadraticSubspaceGraph.exists_not_connected_graphParam_galoisField_two_four`: characteristic-$2$
   counterexample over `GaloisField 2 4` (`q = 2, n = 4, #V = 8`).
+* `QuadraticSubspaceGraph.cliqueNum_graphParam_bot_counterexample`: counterexample over
+  `GaloisField 7 2` showing $\omega(Q_1, \bot) = 3 > 2 = 2 \#\bot$ at $V = \bot$.
 
 ## Source correspondence
 
 * `godard-reis.tex` (`arXiv:2605.21866v1`):
-  * Lemma 2.5 (`\label{lem:GS}`, `lines 233–236`):
+  * Section 1 trivial clique bound (`lines 117–118`, $V = \bot$ case for $Q_b$):
+    `QuadraticSubspaceGraph.cliqueNum_graphParam_bot_counterexample`.
+  * Lemma 2.5 (`lines 233–236`):
     `QuadraticSubspaceGraph.norm_sum_addChar_quadParam_apply_le`.
-  * Theorem 1.3(iv) (`\label{thm:main}`, `line 135`, and Section 4.2 `lines 323–326`):
+  * Theorem 1.3(iv) (`line 135`, and Section 4.2 `lines 323–326`):
     `QuadraticSubspaceGraph.cliqueNum_graphParam_le_sqrt_add_two`.
-  * Remark 1.4 (`\label{rem:optimal}`, `lines 150–153`):
+  * Remark 1.4 (`lines 150–153`):
     `QuadraticSubspaceGraph.cliqueNum_graphParam_frobeniusPow_bounds`.
-  * Theorem 1.5 (`\label{thm:diam}`, `lines 157–159`, and Section 4.3 `lines 333–341`, together
+  * Theorem 1.5 (`lines 157–159`, and Section 4.3 `lines 333–341`, together
     with Section 5 `lines 363–368` at `q = 3, n = 4`):
     `QuadraticSubspaceGraph.graphParam_ne_top_of_ne_top`,
     `QuadraticSubspaceGraph.exists_common_neighbor_graphParam_of_not_adj`,
     `QuadraticSubspaceGraph.thm_diam`,
     `QuadraticSubspaceGraph.nonvacuity_thm_diam_galoisField_three_four`.
-  * Remark 1.6 (`\label{rem:disc}`, `lines 163–165`):
+  * Remark 1.6 (`lines 163–165`):
     `QuadraticSubspaceGraph.isSquare_of_mem_frobeniusPow_half`,
     `QuadraticSubspaceGraph.isolated_zero_and_not_connected_graphParam_scale_frobeniusPow`,
     `QuadraticSubspaceGraph.exists_subspace_card_eq_pow_not_connected_graphParam`.
@@ -803,6 +807,83 @@ theorem exists_not_connected_graphParam_galoisField_two_four :
   have hediam_top : (graphParam b V).ediam = ⊤ :=
     SimpleGraph.ediam_eq_top_of_not_connected hnconn
   exact ⟨hV_ne_top, hcardV, hthresh, b, hb0, hiso, hnconn, hediam_top⟩
+
+/-- Sharpness and necessity of $V \neq \bot$ in `cliqueNum_graphParam_le_two_mul_card`: over
+$F = \mathbb{Z}/7\mathbb{Z}$ and $E = \mathrm{GaloisField}\,7\,2 \cong \mathbb{F}_{49}$
+(`ringChar E ≠ 2`, `[E : F] = 2`), at the trivial subspace $V = \bot$ ($\#V = 1$) and $b = 1$,
+the vertices $\{1, 2, 4\}$ form a triangle in $\Gamma(Q_1, \bot)$, so
+$\omega(Q_1, \bot) = 3 > 2 = 2 \# \bot$. -/
+theorem cliqueNum_graphParam_bot_counterexample :
+    let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
+    let E := GaloisField 7 2
+    let V : Submodule (ZMod 7) E := ⊥
+    ringChar E ≠ 2 ∧
+      Module.finrank (ZMod 7) E = 2 ∧
+      V ≠ ⊤ ∧
+      (1 : E) ≠ 0 ∧
+      (graphParam (1 : E) V).cliqueNum = 3 ∧
+      2 * Nat.card V < (graphParam (1 : E) V).cliqueNum := by
+  classical
+  let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
+  let E := GaloisField 7 2
+  let V : Submodule (ZMod 7) E := ⊥
+  let _ : Fintype E := Fintype.ofFinite E
+  let _ : Fintype V := Fintype.ofFinite V
+  have hinj : Function.Injective (algebraMap (ZMod 7) E) := (algebraMap (ZMod 7) E).injective
+  have hchar : ringChar E ≠ 2 := by
+    rw [ringChar.eq E 7]
+    decide
+  have hfinE : Module.finrank (ZMod 7) E = 2 := GaloisField.finrank 7 (by decide)
+  have hV_top : V ≠ ⊤ := fun htop ↦
+    one_ne_zero ((Submodule.mem_bot (ZMod 7)).mp (htop ▸ Submodule.mem_top))
+  have h12 : (1 : E) ≠ 2 := by
+    simpa only [map_one, map_ofNat] using hinj.ne (by decide : (1 : ZMod 7) ≠ 2)
+  have h14 : (1 : E) ≠ 4 := by
+    simpa only [map_one, map_ofNat] using hinj.ne (by decide : (1 : ZMod 7) ≠ 4)
+  have h24 : (2 : E) ≠ 4 := by
+    simpa only [map_ofNat] using hinj.ne (by decide : (2 : ZMod 7) ≠ 4)
+  have h12_adj : (graphParam (1 : E) V).Adj 1 2 := by
+    rw [graphParam_adj]
+    refine ⟨h12, (Submodule.mem_bot (ZMod 7)).mpr ?_⟩
+    simpa only [map_add, map_mul, map_pow, map_one, map_ofNat, map_zero] using
+      congrArg (algebraMap (ZMod 7) E) (by decide : (1 ^ 2 + 1 * 1 * 2 + 2 ^ 2 : ZMod 7) = 0)
+  have h14_adj : (graphParam (1 : E) V).Adj 1 4 := by
+    rw [graphParam_adj]
+    refine ⟨h14, (Submodule.mem_bot (ZMod 7)).mpr ?_⟩
+    simpa only [map_add, map_mul, map_pow, map_one, map_ofNat, map_zero] using
+      congrArg (algebraMap (ZMod 7) E) (by decide : (1 ^ 2 + 1 * 1 * 4 + 4 ^ 2 : ZMod 7) = 0)
+  have h24_adj : (graphParam (1 : E) V).Adj 2 4 := by
+    rw [graphParam_adj]
+    refine ⟨h24, (Submodule.mem_bot (ZMod 7)).mpr ?_⟩
+    simpa only [map_add, map_mul, map_pow, map_one, map_ofNat, map_zero] using
+      congrArg (algebraMap (ZMod 7) E) (by decide : (2 ^ 2 + 1 * 2 * 4 + 4 ^ 2 : ZMod 7) = 0)
+  let S : Finset E := {1, 2, 4}
+  have hS_card : S.card = 3 := by simp [S, h12, h14, h24]
+  have hS_clique : (graphParam (1 : E) V).IsClique (S : Set E) := by
+    intro x hx y hy hxy
+    simp only [S, Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+      Set.mem_singleton_iff] at hx hy
+    rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl
+    · exact absurd rfl hxy
+    · exact h12_adj
+    · exact h14_adj
+    · exact h12_adj.symm
+    · exact absurd rfl hxy
+    · exact h24_adj
+    · exact h14_adj.symm
+    · exact h24_adj.symm
+    · exact absurd rfl hxy
+  have hge3 : 3 ≤ (graphParam (1 : E) V).cliqueNum :=
+    hS_card ▸ hS_clique.card_le_cliqueNum
+  have hcardV : Fintype.card V = 1 := Fintype.card_unique
+  have hle3 : (graphParam (1 : E) V).cliqueNum ≤ 3 := by
+    have h := cliqueNum_graphParam_le_two_mul_card_add_one (1 : E) V
+    omega
+  have hclique : (graphParam (1 : E) V).cliqueNum = 3 := le_antisymm hle3 hge3
+  have hnatCard : Nat.card V = 1 := Nat.card_unique
+  refine ⟨hchar, hfinE, hV_top, one_ne_zero, hclique, ?_⟩
+  rw [hnatCard, hclique]
+  decide
 
 end ConcreteWitnesses
 

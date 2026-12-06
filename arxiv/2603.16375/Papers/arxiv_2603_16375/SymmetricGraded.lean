@@ -44,14 +44,14 @@ monoids* (`arXiv:2603.16375`, v1), under standard Lean axioms.
 
 ## Source correspondence
 
-* `SymGradedMonCat`: Definition (`arxivmain.tex` L1277–1280).
-* `SymGradedMonCat.symStrictMonCatOfIdempotent`, `SymGradedMonCat.ofSymStrictMonCat`: Example
-  `\label{sym1}` (`arxivmain.tex` L1282–1284).
-* `SymGradedMonCat.fiberSymStrictPremonCat`: Lemma `\label{symtop}` (`arxivmain.tex` L1286–1291)
+* `SymGradedMonCat`: Definition 12 (`arxivmain.tex` L1277–1280).
+* `SymGradedMonCat.symStrictMonCatOfIdempotent`, `SymGradedMonCat.ofSymStrictMonCat`: Example 13
+  (`arxivmain.tex` L1282–1284).
+* `SymGradedMonCat.fiberSymStrictPremonCat`: Lemma 5 (`arxivmain.tex` L1286–1291)
   and Appendix B.2 (`arxivmain.tex` L1858–1888).
-* `SymGradedMonCat.toSymStrictEffectfulCat`: Proposition `\label{symeff}` (`arxivmain.tex`
+* `SymGradedMonCat.toSymStrictEffectfulCat`: Proposition 4 (`arxivmain.tex`
   L1293–1298).
-* `SymGradedMonHom`, `SymEGradMonCat`, `SymEGradMonHom`: Definition (`arxivmain.tex` L1300–1302).
+* `SymGradedMonHom`, `SymEGradMonCat`, `SymEGradMonHom`: Definition 13 (`arxivmain.tex` L1300–1302).
 
 ## Formalization notes
 

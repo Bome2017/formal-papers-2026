@@ -14,10 +14,9 @@ public import Papers.arxiv_2601_09640.Defs
 /-!
 # Extremal Conditional Entropies and Section IV-D Quantized Piece-Count Rates
 
-Formalization of the Section III target rate expression (`\label{Achievability Result}`) and
-Section IV-D quantized binning piece-count choices (`\label{Achievable Rates}`,
-`\label{k_t choice}`, `\label{sigma_t choice}`, `\label{Message rate}`) of Miller and Chou,
-"Secret Sharing with Additive Access Structures from Correlated Random Variables"
+Formalization of the Section III target rate expression (Theorem 1) and
+Section IV-D quantized binning piece-count choices (Eq. (26), Eq. (27), and Eq. (28)) of Miller
+and Chou, "Secret Sharing with Additive Access Structures from Correlated Random Variables"
 (arXiv:2601.09640v1):
 
 - Maximum authorized single-letter conditional entropy `maxAuthCondEntropy` and minimum unauthorized
@@ -30,7 +29,7 @@ Section IV-D quantized binning piece-count choices (`\label{Achievable Rates}`,
   `tendsto_quantizedSecretRate`).
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2601_09640
@@ -51,7 +50,7 @@ theorem dmsCondEntropy_nonneg [Fintype Y] [MeasurableSpace Y] [MeasurableSinglet
 
 /-- Maximum authorized single-letter conditional entropy
 $\max_{\mathcal{A} \in \mathbb{A}_t} H(Y \mid X_{\mathcal{A}})$ at time step $t$
-(Section III, Theorem 1, line 172 of Miller–Chou, arXiv:2601.09640). -/
+(Section III, Theorem 1, line 172 of Miller–Chou, arXiv:2601.09640v1). -/
 def maxAuthCondEntropy [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T) (t : Fin T) : ℝ :=
@@ -61,11 +60,12 @@ def maxAuthCondEntropy [Fintype Y] [MeasurableSpace Y]
 lemma maxAuthCondEntropy_def [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T) (t : Fin T) :
-    maxAuthCondEntropy p aas t = (aas.auth t).sup' (aas.auth_nonempty t) (dmsCondEntropy p) := rfl
+    maxAuthCondEntropy p aas t =
+      (aas.auth t).sup' (aas.auth_nonempty t) (dmsCondEntropy p) := by rfl
 
 /-- Minimum unauthorized single-letter conditional entropy
 $\min_{\mathcal{U} \in \mathbb{U}_t} H(Y \mid X_{\mathcal{U}})$ at time step $t$
-(Section III, Theorem 1, line 171 of Miller–Chou, arXiv:2601.09640). -/
+(Section III, Theorem 1, line 171 of Miller–Chou, arXiv:2601.09640v1). -/
 def minUnauthCondEntropy [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
@@ -77,13 +77,12 @@ lemma minUnauthCondEntropy_def [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
     (hU : ∀ t : Fin T, (aas.unauth t).Nonempty) (t : Fin T) :
-    minUnauthCondEntropy p aas hU t = (aas.unauth t).inf' (hU t) (dmsCondEntropy p) := rfl
+    minUnauthCondEntropy p aas hU t = (aas.unauth t).inf' (hU t) (dmsCondEntropy p) := by rfl
 
 /-- **Theorem 1 target secret rate tuple**
 $R_t = \min_{\mathcal{U} \in \mathbb{U}_t} H(Y \mid X_{\mathcal{U}}) -
 \max_{\mathcal{A} \in \mathbb{A}_t} H(Y \mid X_{\mathcal{A}})$
-(Section III, Theorem 1, `\label{Achievability Result}`, lines 168–175 of Miller–Chou,
-arXiv:2601.09640). -/
+(Section III, Theorem 1, lines 168–175 of Miller–Chou, arXiv:2601.09640v1). -/
 def achievableAASRate [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
@@ -96,7 +95,7 @@ lemma achievableAASRate_def [Fintype Y] [MeasurableSpace Y]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
     (hU : ∀ t : Fin T, (aas.unauth t).Nonempty) (t : Fin T) :
     achievableAASRate p aas hU t =
-      minUnauthCondEntropy p aas hU t - maxAuthCondEntropy p aas t := rfl
+      minUnauthCondEntropy p aas hU t - maxAuthCondEntropy p aas t := by rfl
 
 /-- For every $A \in \mathbb{A}_t$,
 $H(Y \mid X_A) \le \mathrm{maxAuthCondEntropy}(p, \mathrm{aas}, t)$. -/
@@ -104,7 +103,9 @@ theorem le_maxAuthCondEntropy [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
     (t : Fin T) {A : Finset L} (hA : A ∈ aas.auth t) :
-    dmsCondEntropy p A ≤ maxAuthCondEntropy p aas t := Finset.le_sup' (dmsCondEntropy p) hA
+    dmsCondEntropy p A ≤ maxAuthCondEntropy p aas t := by
+  rw [maxAuthCondEntropy_def p aas t]
+  exact Finset.le_sup' (dmsCondEntropy p) hA
 
 /-- For every $U \in \mathbb{U}_t$,
 $\mathrm{minUnauthCondEntropy}(p, \mathrm{aas}, h_U, t) \le H(Y \mid X_U)$. -/
@@ -113,7 +114,9 @@ theorem minUnauthCondEntropy_le [Fintype Y] [MeasurableSpace Y]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
     (hU : ∀ t : Fin T, (aas.unauth t).Nonempty) (t : Fin T)
     {U : Finset L} (hUt : U ∈ aas.unauth t) :
-    minUnauthCondEntropy p aas hU t ≤ dmsCondEntropy p U := Finset.inf'_le (dmsCondEntropy p) hUt
+    minUnauthCondEntropy p aas hU t ≤ dmsCondEntropy p U := by
+  rw [minUnauthCondEntropy_def p aas hU t]
+  exact Finset.inf'_le (dmsCondEntropy p) hUt
 
 /-- `maxAuthCondEntropy p aas t` is nonnegative. -/
 theorem maxAuthCondEntropy_nonneg [Fintype Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]
@@ -128,7 +131,9 @@ theorem minUnauthCondEntropy_nonneg [Fintype Y] [MeasurableSpace Y] [MeasurableS
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)] [∀ l, MeasurableSingletonClass (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
     (hU : ∀ t : Fin T, (aas.unauth t).Nonempty) (t : Fin T) :
-    0 ≤ minUnauthCondEntropy p aas hU t := Finset.le_inf' _ _ fun U _ ↦ dmsCondEntropy_nonneg p U
+    0 ≤ minUnauthCondEntropy p aas hU t := by
+  rw [minUnauthCondEntropy_def p aas hU t]
+  exact Finset.le_inf' _ _ fun U _ ↦ dmsCondEntropy_nonneg p U
 
 /-- Because $\mathbb{A}_s \subseteq \mathbb{A}_t$ for $s \le t$, `maxAuthCondEntropy p aas` is
 monotone in $t$. -/
@@ -148,7 +153,7 @@ theorem monotone_minUnauthCondEntropy [Fintype Y] [MeasurableSpace Y]
   fun _ t hst ↦ Finset.inf'_mono (dmsCondEntropy p) (aas.unauth_antitone hst) (hU t)
 
 /-- **Time-locality of `achievableAASRate`** (Section III, lines 180–181 of Miller–Chou,
-arXiv:2601.09640): $R_t$ depends only on $(\mathbb{A}_t, \mathbb{U}_t)$ at time $t$. -/
+arXiv:2601.09640v1): $R_t$ depends only on $(\mathbb{A}_t, \mathbb{U}_t)$ at time $t$. -/
 theorem achievableAASRate_congr_at_time [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas₁ aas₂ : AdditiveAccessStructure L T)
@@ -172,7 +177,7 @@ lemma minUnauthCondEntropyAt_def [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
     (t : Fin T) (hUt : (aas.unauth t).Nonempty) :
-    minUnauthCondEntropyAt p aas t hUt = (aas.unauth t).inf' hUt (dmsCondEntropy p) := rfl
+    minUnauthCondEntropyAt p aas t hUt = (aas.unauth t).inf' hUt (dmsCondEntropy p) := by rfl
 
 /-- Single-step target secret rate
 $R_t = \min_{\mathcal{U} \in \mathbb{U}_t} H(Y \mid X_{\mathcal{U}}) -
@@ -190,7 +195,7 @@ lemma achievableAASRateAt_def [Fintype Y] [MeasurableSpace Y]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
     (t : Fin T) (hUt : (aas.unauth t).Nonempty) :
     achievableAASRateAt p aas t hUt =
-      minUnauthCondEntropyAt p aas t hUt - maxAuthCondEntropy p aas t := rfl
+      minUnauthCondEntropyAt p aas t hUt - maxAuthCondEntropy p aas t := by rfl
 
 /-- For every $U \in \mathbb{U}_t$ and proof `hUt : (aas.unauth t).Nonempty`,
 $\mathrm{minUnauthCondEntropyAt}(p, \mathrm{aas}, t, h_{U_t}) \le H(Y \mid X_U)$. -/
@@ -198,8 +203,9 @@ theorem minUnauthCondEntropyAt_le [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
     (t : Fin T) (hUt : (aas.unauth t).Nonempty) {U : Finset L} (hU : U ∈ aas.unauth t) :
-    minUnauthCondEntropyAt p aas t hUt ≤ dmsCondEntropy p U :=
-  Finset.inf'_le (dmsCondEntropy p) hU
+    minUnauthCondEntropyAt p aas t hUt ≤ dmsCondEntropy p U := by
+  rw [minUnauthCondEntropyAt_def p aas t hUt]
+  exact Finset.inf'_le (dmsCondEntropy p) hU
 
 /-- Nonnegative target secret rate tuple without a global nonemptiness assumption on
 $\mathbb{U}_s$: equals $\max(0, R_t)$ when $\mathbb{U}_t \ne \emptyset$ and $0$ when
@@ -215,9 +221,11 @@ lemma posAchievableAASRate_def [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T) (t : Fin T) :
     posAchievableAASRate p aas t =
-      by classical exact
-        if hUt : (aas.unauth t).Nonempty then max 0 (achievableAASRateAt p aas t hUt) else 0 :=
-  rfl
+      (by
+        classical
+        exact if hUt : (aas.unauth t).Nonempty then
+          max 0 (achievableAASRateAt p aas t hUt)
+        else 0) := by rfl
 
 /-- Evaluation of `posAchievableAASRate` at a step $t$ with `(aas.unauth t).Nonempty`. -/
 theorem posAchievableAASRate_eq_max_zero_of_nonempty [Fintype Y] [MeasurableSpace Y]
@@ -226,7 +234,7 @@ theorem posAchievableAASRate_eq_max_zero_of_nonempty [Fintype Y] [MeasurableSpac
     (t : Fin T) (hUt : (aas.unauth t).Nonempty) :
     posAchievableAASRate p aas t = max 0 (achievableAASRateAt p aas t hUt) := by
   classical
-  rw [posAchievableAASRate_def]
+  rw [posAchievableAASRate_def p aas t]
   exact dite_eq_left hUt
 
 /-- Evaluation of `posAchievableAASRate` at a step $t$ with `¬ (aas.unauth t).Nonempty`. -/
@@ -236,7 +244,7 @@ theorem posAchievableAASRate_eq_zero_of_not_nonempty [Fintype Y] [MeasurableSpac
     (t : Fin T) (hUt : ¬ (aas.unauth t).Nonempty) :
     posAchievableAASRate p aas t = 0 := by
   classical
-  rw [posAchievableAASRate_def]
+  rw [posAchievableAASRate_def p aas t]
   exact dite_eq_right hUt
 
 /-- When `(aas.unauth t).Nonempty` holds for all $t$, `posAchievableAASRate p aas t` equals
@@ -248,7 +256,7 @@ theorem posAchievableAASRate_eq_max_zero [Fintype Y] [MeasurableSpace Y]
     posAchievableAASRate p aas t = max 0 (achievableAASRate p aas hU t) :=
   posAchievableAASRate_eq_max_zero_of_nonempty p aas t (hU t)
 
-/-- **Section IV-D quantized message piece count** $k_t$ (`\label{k_t choice}`, lines 977–980). -/
+/-- **Section IV-D quantized message piece count** $k_t$ (Eq. (26), lines 977–980). -/
 def quantizedMsgPieces [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
@@ -259,10 +267,9 @@ lemma quantizedMsgPieces_def [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
     (δ : ℝ → ℝ) (ε : ℝ) (t : Fin T) :
-    quantizedMsgPieces p aas δ ε t = ⌈(maxAuthCondEntropy p aas t + δ ε) / ε⌉ := rfl
+    quantizedMsgPieces p aas δ ε t = ⌈(maxAuthCondEntropy p aas t + δ ε) / ε⌉ := by rfl
 
-/-- **Section IV-D quantized secret piece count** $\sigma_t$ (`\label{sigma_t choice}`,
-lines 981–984). -/
+/-- **Section IV-D quantized secret piece count** $\sigma_t$ (Eq. (27), lines 981–984). -/
 def quantizedSecretPieces [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
@@ -275,11 +282,11 @@ lemma quantizedSecretPieces_def [Fintype Y] [MeasurableSpace Y]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
     (hU : ∀ t : Fin T, (aas.unauth t).Nonempty) (δ : ℝ → ℝ) (ε : ℝ) (t : Fin T) :
     quantizedSecretPieces p aas hU δ ε t =
-      ⌊(minUnauthCondEntropy p aas hU t - ε * (quantizedMsgPieces p aas δ ε t : ℝ) - δ ε) / ε⌋ :=
-  rfl
+      ⌊(minUnauthCondEntropy p aas hU t -
+        ε * (quantizedMsgPieces p aas δ ε t : ℝ) - δ ε) / ε⌋ := by rfl
 
 /-- For $\epsilon \ge 0$, the quantized message piece count $k_t$ is monotone in $t$
-($k_{t-1} \le k_t$, matching Section IV-A line 234 of Miller–Chou, arXiv:2601.09640). -/
+($k_{t-1} \le k_t$, matching Section IV-A line 234 of Miller–Chou, arXiv:2601.09640v1). -/
 theorem monotone_quantizedMsgPieces [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
@@ -292,7 +299,7 @@ theorem monotone_quantizedMsgPieces [Fintype Y] [MeasurableSpace Y]
 
 /-- **Section IV-D incremental public message rate**
 $R'_t \triangleq (k_t - k_{t-1})\epsilon$ with $k_{-1} \triangleq 0$
-(Section IV-A line 230 and Section IV-D line 987 of Miller–Chou, arXiv:2601.09640). -/
+(Section IV-A line 230 and Section IV-D line 987 of Miller–Chou, arXiv:2601.09640v1). -/
 def quantizedMsgStepRate [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
     (p : PMF (Y × (∀ l : L, X l))) (aas : AdditiveAccessStructure L T)
@@ -309,7 +316,7 @@ lemma quantizedMsgStepRate_def [Fintype Y] [MeasurableSpace Y]
     quantizedMsgStepRate p aas δ ε t =
       if _ : t.val = 0 then (quantizedMsgPieces p aas δ ε t : ℝ) * ε
       else ((quantizedMsgPieces p aas δ ε t : ℝ) -
-        (quantizedMsgPieces p aas δ ε ⟨t.val - 1, by omega⟩ : ℝ)) * ε := rfl
+        (quantizedMsgPieces p aas δ ε ⟨t.val - 1, by omega⟩ : ℝ)) * ε := by rfl
 
 /-- When $\epsilon \ge 0$ and $\delta(\epsilon) \ge 0$, the incremental message rate
 $R'_t = (k_t - k_{t-1})\epsilon$ is nonnegative at every step $t \in \mathrm{Fin}\,T$. -/
@@ -328,7 +335,7 @@ theorem quantizedMsgStepRate_nonneg [Fintype Y] [MeasurableSpace Y] [MeasurableS
     exact Int.cast_le.mpr (monotone_quantizedMsgPieces p aas δ hε
       (Fin.mk_le_mk.mpr (Nat.sub_le t.val 1)))
 
-/-- **Telescoping cumulative message rate identity** (`\label{Message rate}`, line 993):
+/-- **Telescoping cumulative message rate identity** (Eq. (28), line 993):
 $\sum_{i \le t} R'_i = k_t \epsilon$. -/
 theorem sum_quantizedMsgStepRate_eq [Fintype Y] [MeasurableSpace Y]
     [∀ l, Fintype (X l)] [∀ l, MeasurableSpace (X l)]
@@ -377,8 +384,8 @@ theorem sum_quantizedMsgStepRate_eq [Fintype Y] [MeasurableSpace Y]
       simp
   exact hrec t.val t.isLt
 
-/-- **Section IV-D cumulative message rate limit** (`\label{Message rate}`, lines 989–998 of
-Miller–Chou, arXiv:2601.09640): if $\lim_{\epsilon \to 0^+} \delta(\epsilon) = 0$, then
+/-- **Section IV-D cumulative message rate limit** (Eq. (28), lines 989–998 of
+Miller–Chou, arXiv:2601.09640v1): if $\lim_{\epsilon \to 0^+} \delta(\epsilon) = 0$, then
 $$\lim_{\epsilon \to 0^+} k_t \epsilon =
   \max_{\mathcal{A} \in \mathbb{A}_t} H(Y \mid X_{\mathcal{A}}).$$ -/
 theorem tendsto_quantizedMsgRate [Fintype Y] [MeasurableSpace Y]
@@ -403,8 +410,8 @@ theorem tendsto_quantizedMsgRate [Fintype Y] [MeasurableSpace Y]
     rw [add_mul, div_mul_cancel₀ _ hε.ne', one_mul] at h2
     exact h2
 
-/-- **Section IV-D cumulative incremental message rate limit** (`\label{Message rate}`,
-lines 989–998 of Miller–Chou, arXiv:2601.09640):
+/-- **Section IV-D cumulative incremental message rate limit** (Eq. (28),
+lines 989–998 of Miller–Chou, arXiv:2601.09640v1):
 $$\lim_{\epsilon \to 0^+} \sum_{i \le t} R'_i =
   \max_{\mathcal{A} \in \mathbb{A}_t} H(Y \mid X_{\mathcal{A}}).$$ -/
 theorem tendsto_sum_quantizedMsgStepRate [Fintype Y] [MeasurableSpace Y]
@@ -417,7 +424,7 @@ theorem tendsto_sum_quantizedMsgStepRate [Fintype Y] [MeasurableSpace Y]
   simpa [sum_quantizedMsgStepRate_eq] using tendsto_quantizedMsgRate p aas hδ t
 
 /-- **Section IV-D quantized secret rate limit** (lines 1001–1006 of Miller–Chou,
-arXiv:2601.09640): if $\lim_{\epsilon \to 0^+} \delta(\epsilon) = 0$, then
+arXiv:2601.09640v1): if $\lim_{\epsilon \to 0^+} \delta(\epsilon) = 0$, then
 $$\lim_{\epsilon \to 0^+} \sigma_t \epsilon =
   \min_{\mathcal{U} \in \mathbb{U}_t} H(Y \mid X_{\mathcal{U}}) -
   \max_{\mathcal{A} \in \mathbb{A}_t} H(Y \mid X_{\mathcal{A}}).$$ -/

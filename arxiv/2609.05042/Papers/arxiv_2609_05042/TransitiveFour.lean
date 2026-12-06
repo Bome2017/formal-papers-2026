@@ -75,7 +75,7 @@ the regular $5$-vertex tournament $\mathit{Reg}_5$, proved under standard Lean a
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -93,7 +93,7 @@ noncomputable def maxOutDegree {V : Type*} [Fintype V] (D : Digraph V) : ℕ :=
 /-- Definitional unfolding of `maxOutDegree`. -/
 lemma maxOutDegree_def {V : Type*} [Fintype V] (D : Digraph V) :
     maxOutDegree D = Finset.univ.sup D.outDegree :=
-  rfl
+  by rfl
 
 /-- Every vertex in a finite digraph `D` has out-degree at most `maxOutDegree D`. -/
 theorem outDegree_le_maxOutDegree {V : Type*} [Fintype V] (D : Digraph V) (v : V) :
@@ -301,7 +301,7 @@ def threePartSqSum (a b c : ℕ) : ℕ :=
 /-- Definitional unfolding of `threePartSqSum`. -/
 lemma threePartSqSum_def (a b c : ℕ) :
     threePartSqSum a b c = a * (b + c) ^ 2 + b * (a + c) ^ 2 + c * (a + b) ^ 2 :=
-  rfl
+  by rfl
 
 private lemma threePartSqSum_comm_ab (a b c : ℕ) :
     threePartSqSum a b c = threePartSqSum b a c := by
@@ -630,7 +630,7 @@ def RegFiveL2TuranConjecture : Prop :=
 lemma regFiveL2TuranConjecture_def :
     RegFiveL2TuranConjecture =
       ∀ m : ℕ, 1 ≤ m → exL2Out m reg5Tournament = outDegreeSqSum (directedTuran m 4) :=
-  rfl
+  by rfl
 
 /-- Equivalence characterization of `RegFiveL2TuranConjecture`. -/
 @[grind =] theorem regFiveL2TuranConjecture_iff :

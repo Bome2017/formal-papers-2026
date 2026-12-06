@@ -16,8 +16,8 @@ public import PaperLib.Combinatorics.GraphMinor.ObstructionSet
 /-!
 # Minor-Closedness of $k$-Cacti via Cycle Lifting Through Minor Models
 
-This module formalizes Section 3 and Figure 1 of Licheng Zhang and Yuanqiu Huang, *The density of
-$k$-cacti via excluding minors* (`arXiv:2606.06298v1`).
+This module formalizes Section 3.1 and Figure 1 of Yuanqiu Huang and Licheng Zhang, *On the
+maximum number of edges of $k$-cacti* (`arXiv:2606.06298v2`).
 
 ## Main declarations
 
@@ -46,14 +46,14 @@ $k$-cacti via excluding minors* (`arXiv:2606.06298v1`).
 
 ## Source correspondence
 
-Corresponds to Section 3 of
-`arXiv:2606.06298v1`:
-- `\label{fig:lift}` and `\label{lem:lift}`: `repEdge`, `exists_adj_repEdge`, `repEdge_mem_edgeSet`,
-  `repEdge_eq_iff`, `liftCycle`, `repEdge_mem_edges_liftCycle_iff`, `liftCycle_injective`,
-  `liftCycleThroughEdge`, `liftCycleThroughEdge_injective`,
+Corresponds to Section 3.1 of `The_density_of_k-cacti_hz.tex` (`arXiv:2606.06298v2`):
+- Proposition 3.1 (`The_density_of_k-cacti_hz.tex:757-763`) and Figure 1
+  (`The_density_of_k-cacti_hz.tex:789-841`): `repEdge`, `exists_adj_repEdge`,
+  `repEdge_mem_edgeSet`, `repEdge_eq_iff`, `liftCycle`, `repEdge_mem_edges_liftCycle_iff`,
+  `liftCycle_injective`, `liftCycleThroughEdge`, `liftCycleThroughEdge_injective`,
   `exists_edge_edgeCycleCount_le_of_isMinorModel`, `exists_edge_edgeCycleCount_le_of_isMinor`.
-- `\label{cor:closed}`: `IsKCactus.of_isMinor`, `isMinorClosedPred_isKCactus`,
-  `isMinorClosed_isKCactus`.
+- Theorem 3.2 (`The_density_of_k-cacti_hz.tex:856-859`): `IsKCactus.of_isMinor`,
+  `isMinorClosedPred_isKCactus`, `isMinorClosed_isKCactus`.
 
 ## Formalization Notes
 

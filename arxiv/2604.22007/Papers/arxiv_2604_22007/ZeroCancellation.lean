@@ -18,7 +18,7 @@ public import Papers.arxiv_2604_22007.Preliminaries
 Formalization of Section 4 and the Section 2 Zero Cancellation statement of Luka Andrenšek,
 *Zero Cancellation and Equation Structure in Kiselman's Semigroup* (`arXiv:2604.22007v1`), on
 `KiselmanMonoid (Fin n)` and `FreeMonoid (Fin n)`. All declarations in this file live in
-`namespace Papers.«arxiv-2604.22007»`.
+`namespace Papers.arxiv_2604_22007`.
 
 ## Main declarations
 
@@ -83,7 +83,7 @@ Formalization of Section 4 and the Section 2 Zero Cancellation statement of Luka
   $n \ge 2$ (`eq_zeroElem_iff_exists_mul_of_eq`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_22007
 
@@ -97,6 +97,7 @@ section QuasiSubwords
 
 /-- Scattered-subword (**quasi-subword**) relation $\mathbf{v} \le \mathbf{w}$ on `FreeMonoid α`,
 defined via `List.Sublist` on underlying letter lists. -/
+@[expose]
 def IsQuasiSubword {α : Type*} (v w : FreeMonoid α) : Prop :=
   v.toList <+ w.toList
 
@@ -171,15 +172,25 @@ theorem exists_eq_mul_zero_mul_of_can_mul_eq {n : ℕ} [NeZero n]
     (hw : IsCanonicalWord w)
     (hu : u ∈ wordSet (tailFinset n : Set (Fin n)))
     (hv₁ : v₁ ∈ wordSet (tailFinset n : Set (Fin n)))
-    (hv₂ : v₂ ∈ wordSet (tailFinset n : Set (Fin n)))
+    (_hv₂ : v₂ ∈ wordSet (tailFinset n : Set (Fin n)))
     (hcan : can (w * u) = v₁ * FreeMonoid.of 0 * v₂) :
     ∃ v' ∈ wordSet (tailFinset n : Set (Fin n)), w = v₁ * FreeMonoid.of 0 * v' := by
-  let _ : OrderBot (Fin n) := { bot := 0, bot_le := fun i ↦ Fin.le_def.mpr (Nat.zero_le i.1) }
-  rcases exists_eq_mul_bot_mul_of_can_mul_eq hw
-      (mem_wordSet_tailFinset_iff.mp hu)
-      (mem_wordSet_tailFinset_iff.mp hv₁)
-      (mem_wordSet_tailFinset_iff.mp hv₂) hcan with ⟨v', hv', hw_eq⟩
-  exact ⟨v', mem_wordSet_tailFinset_iff.mpr hv', hw_eq⟩
+  have h0_can : (0 : Fin n) ∈ (can (w * u)).toList := by
+    rw [hcan]
+    simp [FreeMonoid.toList_mul, FreeMonoid.toList_of]
+  have h0_wu : (0 : Fin n) ∈ (w * u).toList := mem_toList_of_mem_toList_can h0_can
+  have h0_w : (0 : Fin n) ∈ w.toList := by
+    rw [FreeMonoid.toList_mul, List.mem_append] at h0_wu
+    exact h0_wu.resolve_right (mem_wordSet_tailFinset_iff.mp hu)
+  rcases exists_eq_mul_zero_mul_of_isCanonicalWord_of_mem hw h0_w with
+    ⟨w₁, w₂, hw₁_mem, hw₂_mem, hw₁_can, _, rfl⟩
+  have hw₂u_mem : w₂ * u ∈ wordSet (tailFinset n : Set (Fin n)) :=
+    mul_mem_wordSet_iff.mpr ⟨hw₂_mem, hu⟩
+  rcases exists_isQuasiSubword_can_mul_zero_mul hw₁_mem hw₂u_mem hw₁_can with ⟨u', _, hcan'⟩
+  have heq : w₁ * FreeMonoid.of 0 * u' = v₁ * FreeMonoid.of 0 * v₂ := by
+    simpa only [mul_assoc] using hcan'.symm.trans (by simpa only [mul_assoc] using hcan)
+  have hw₁_eq : w₁ = v₁ := ((mul_zero_mul_eq_iff hw₁_mem hv₁).mp heq).1
+  exact ⟨w₂, hw₂_mem, by rw [hw₁_eq]⟩
 
 /-- Word-level right zero cancellation: if `w : FreeMonoid (Fin n)` is canonical,
 `u ∈ wordSet (tailFinset n)`, and `can (w * u) = zeroWord (Fin n)`, then `w = zeroWord (Fin n)`. -/

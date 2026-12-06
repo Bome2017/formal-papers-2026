@@ -23,27 +23,27 @@ import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 # Preliminary $q$-Series Lemmas and Tauberian Asymptotics
 
 Formalizes the preliminary $q$-series identities and Tauberian/eta asymptotics from Section 2
-(`\label{sec1}`) of `arXiv:2603.13915v1`:
+of `arXiv:2603.13915v1`:
 
 ## Main declarations
 
-- `cauchy_qBinomial` (`\label{Cauchy}`) and `cauchy_literal_false` (disproof of the `(aq; q)_n`
+- `cauchy_qBinomial` (Lemma 2.1) and `cauchy_literal_false` (disproof of the `(aq; q)_n`
   typo in `MexNew6.tex`, line 469).
-- `gauss_square_identity` (`\label{Gauss1}`) and `gauss_triangular_identity` (`\label{Gauss}`).
-- `heine_transform` (`\label{hypg_tran_formula}`).
-- `ingham_tauberian` (`\label{ingham}`), `rademacher_euler_asymp` (`\label{eqn1}`), and
-  `a1_stolz_asymp` (`\label{A1(q)asymp}` in Stolz sectors).
+- `gauss_square_identity` (Eq. (2.1)) and `gauss_triangular_identity` (Eq. (2.2)).
+- `heine_transform` (Lemma 2.3).
+- `ingham_tauberian` (Proposition 2.5), `rademacher_euler_asymp` (Eq. (2.3)), and
+  `a1_stolz_asymp` (Eq. (3.10) in Stolz sectors).
 
 ## Source correspondence
 
-Corresponds to Section 2 (`\label{sec1}`) and equations `\label{Cauchy}`--`\label{A1(q)asymp}`
+Corresponds to Section 2 and Lemma 2.1--Eq. (3.10)
 of `MexNew6.tex` (`arXiv:2603.13915v1`).
 
 ## Formalization notes
 
-- Lemma `\label{Cauchy}` writes `(aq; q)_n` on the left-hand side with `(at; q)_∞` on the
+- Lemma 2.1 writes `(aq; q)_n` on the left-hand side with `(at; q)_∞` on the
   right-hand side; disproved in `cauchy_literal_false`.
-- Proposition `\label{ingham}` omits the Stolz-sector uniformity hypothesis required for Ingham's
+- Proposition 2.5 omits the Stolz-sector uniformity hypothesis required for Ingham's
   Tauberian theorem (witnessed by `Asymptotics.inghamCounterexample`).
 -/
 
@@ -54,9 +54,9 @@ open scoped Topology Asymptotics
 
 namespace Papers.arxiv_2603_13915
 
-/-! ### 1. Section 2 $q$-Series Identities (`\label{Cauchy}`--`\label{hypg_tran_formula}`) -/
+/-! ### 1. Section 2 $q$-Series Identities (Lemma 2.1--Lemma 2.3) -/
 
-/-- **Lemma `\label{Cauchy}` (Cauchy's $q$-binomial theorem)**:
+/-- **Lemma 2.1 (Cauchy's $q$-binomial theorem)**:
 for `‖q‖ < 1` and `‖t‖ < 1`,
 $\sum_{n=0}^{\infty} \frac{(a; q)_n t^n}{(q; q)_n} = \frac{(at; q)_\infty}{(t; q)_\infty}$. -/
 theorem cauchy_qBinomial (a : ℂ) {q t : ℂ} (hq : ‖q‖ < 1) (ht : ‖t‖ < 1) :
@@ -64,7 +64,7 @@ theorem cauchy_qBinomial (a : ℂ) {q t : ℂ} (hq : ‖q‖ < 1) (ht : ‖t‖ 
       TauCeti.qPochhammerInf (a * t) q / TauCeti.qPochhammerInf t q :=
   QCalculus.tsum_qBinomial a hq ht
 
-/-- Disproof of the literal `(aq; q)_n` typo in Lemma `\label{Cauchy}` (`MexNew6.tex`, line 469):
+/-- Disproof of the literal `(aq; q)_n` typo in Lemma 2.1 (`MexNew6.tex`, line 469):
 at `a = 1`, `q = 1 / 2`, `t = 1 / 2`, the stated left-hand side with `(aq; q)_n` equals `2`,
 whereas `(at; q)_∞ / (t; q)_∞ = 1`. -/
 theorem cauchy_literal_false :
@@ -96,7 +96,7 @@ theorem cauchy_literal_false :
   rw [h1, h2]
   norm_num
 
-/-- **Equation `\label{Gauss1}` (Gauss's square theta identity)**:
+/-- **Eq. (2.1) (Gauss's square theta identity)**:
 for `‖q‖ < 1`, $\sum_{n \in \mathbb{Z}} (-1)^n q^{n^2} = \frac{(q; q)_\infty}{(-q; q)_\infty}$. -/
 theorem gauss_square_identity {q : ℂ} (hq : ‖q‖ < 1) :
     (∑' n : ℤ, (-1 : ℂ) ^ n * q ^ (n.natAbs ^ 2)) =
@@ -145,7 +145,7 @@ theorem gauss_square_identity {q : ℂ} (hq : ‖q‖ < 1) :
       _ = TauCeti.qPochhammerInf q q * 1 := by rw [← hsplit, heuler]
       _ = TauCeti.qPochhammerInf q q := mul_one _
 
-/-- **Equation `\label{Gauss}` (Gauss's triangular theta identity)**:
+/-- **Eq. (2.2) (Gauss's triangular theta identity)**:
 for `‖q‖ < 1`, $\sum_{n=0}^{\infty} q^{n(n+1)/2} = \frac{(q^2; q^2)_\infty}{(q; q^2)_\infty}$. -/
 theorem gauss_triangular_identity {q : ℂ} (hq : ‖q‖ < 1) :
     (∑' n : ℕ, q ^ (n * (n + 1) / 2)) =
@@ -234,7 +234,7 @@ theorem gauss_triangular_identity {q : ℂ} (hq : ‖q‖ < 1) :
       _ = TauCeti.qPochhammerInf (q ^ 2) (q ^ 2) * 1 := by rw [← hsq, heuler]
       _ = TauCeti.qPochhammerInf (q ^ 2) (q ^ 2) := mul_one _
 
-/-- **Lemma `\label{hypg_tran_formula}` (Heine's first transformation)**. -/
+/-- **Lemma 2.3 (Heine's first transformation)**. -/
 theorem heine_transform (a : ℂ) {b c q z : ℂ} (hq : ‖q‖ < 1) (hz : ‖z‖ < 1) (hb : ‖b‖ < 1)
     (hb0 : b ≠ 0) (hc : ∀ k : ℕ, c * q ^ k ≠ 1) (haz : ∀ k : ℕ, a * z * q ^ k ≠ 1) :
     QCalculus.phi21 a b c q z =
@@ -243,9 +243,9 @@ theorem heine_transform (a : ℂ) {b c q z : ℂ} (hq : ‖q‖ < 1) (hz : ‖z�
         QCalculus.phi21 (c / b) z (a * z) q b :=
   QCalculus.heine_first_transform a hq hz hb hb0 hc haz
 
-/-! ### 2. Tauberian Theorem (`\label{ingham}`) and Dedekind Eta / $A_1$ Asymptotics -/
+/-! ### 2. Tauberian Theorem (Proposition 2.5) and Dedekind Eta / $A_1$ Asymptotics -/
 
-/-- **Proposition `\label{ingham}` (Ingham's Tauberian Theorem, power-series form)**:
+/-- **Proposition 2.5 (Ingham's Tauberian Theorem, power-series form)**:
 re-exports `Asymptotics.isEquivalent_of_stolz_powerSeries_exp_inv` with the required Stolz-sector
 uniformity hypothesis (the real-axis-only statement in `MexNew6.tex` is disproved by
 `Asymptotics.inghamCounterexample`). -/
@@ -262,14 +262,14 @@ theorem ingham_tauberian
         Real.exp (2 * Real.sqrt (ξ * n)) :=
   Asymptotics.isEquivalent_of_stolz_powerSeries_exp_inv hR_nonneg hR_mono hR_sum hρ hξ hT
 
-/-- **Equation `\label{eqn1}` (Rademacher's asymptotic for Euler's function)**:
+/-- **Eq. (2.3) (Rademacher's asymptotic for Euler's function)**:
 $\frac{1}{(e^{-t}; e^{-t})_\infty} \sim \sqrt{\frac{t}{2\pi}} e^{\pi^2 / (6t)}$ as $t \to 0^+$. -/
 theorem rademacher_euler_asymp :
     (fun t : ℝ ↦ (TauCeti.qPochhammerInf (Real.exp (-t)) (Real.exp (-t)))⁻¹) ~[𝓝[>] (0 : ℝ)]
       (fun t : ℝ ↦ Real.sqrt (t / (2 * Real.pi)) * Real.exp (Real.pi ^ 2 / (6 * t))) :=
   QSeries.isEquivalent_inv_qPochhammerInf_exp_neg
 
-/-- **Equation `\label{A1(q)asymp}` in Stolz sectors**:
+/-- **Eq. (3.10) in Stolz sectors**:
 $A_1(e^{-z}) = \frac{(-e^{-z}; e^{-2z})_\infty}{(e^{-2z}; e^{-2z})_\infty} \sim
 \frac{1}{\sqrt{\pi}} z^{1/2} e^{\pi^2 / (8z)}$ as $z \to 0$ inside any Stolz sector
 $\Sigma_\Delta$ ($\Delta > 0$). -/

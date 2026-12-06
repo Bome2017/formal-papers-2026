@@ -37,6 +37,7 @@ groups* (`arXiv:2608.31088`), under standard Lean axioms:
 2. **Asymptotic density zero ideals**: `HasAsymptoticDensityZero`, `folnerZeroIdeal` /
    `addFolnerZeroIdeal`, Haar-measure independence, and properness (`folnerZeroIdeal_isProper`).
 3. **Compact-group counterexamples**: `isAddFolnerChain_univ_addCircle`,
+   `empty_mem_addFolnerZeroIdeal_addCircle`, `top_notMem_addFolnerZeroIdeal_addCircle`,
    `not_exists_injective_closed_discrete_addCircle`, and
    `not_exists_open_folnerZero_monochromatic_addCircle` on `AddCircle (1 : ℝ)`, together with
    `isNearMaximal_folnerZeroIdeal_punit` on `PUnit`, demonstrating that `¬ CompactSpace G` is
@@ -62,6 +63,8 @@ groups* (`arXiv:2608.31088`), under standard Lean axioms:
   `Papers.arxiv_2608_31088.folnerZeroIdeal`, `Papers.arxiv_2608_31088.addFolnerZeroIdeal`,
   `Papers.arxiv_2608_31088.folnerZeroIdeal_isProper`.
 - `Papers.arxiv_2608_31088.isAddFolnerChain_univ_addCircle`,
+  `Papers.arxiv_2608_31088.empty_mem_addFolnerZeroIdeal_addCircle`,
+  `Papers.arxiv_2608_31088.top_notMem_addFolnerZeroIdeal_addCircle`,
   `Papers.arxiv_2608_31088.not_exists_injective_closed_discrete_addCircle`,
   `Papers.arxiv_2608_31088.isNearMaximal_folnerZeroIdeal_punit`.
 - `Papers.arxiv_2608_31088.not_isNearMaximal_folnerZeroIdeal`,
@@ -74,18 +77,18 @@ groups* (`arXiv:2608.31088`), under standard Lean axioms:
 
 ## Source correspondence
 
-- `main__4_.tex`, Section 4 (`\label{test}`, unnumbered asymptotic
-  density definition on lines 734--737, and unnumbered Euclidean
-  corollary on lines 824--834).
+- `main__4_.tex`, Section 4 (Definition 4.8 on lines 719--729, Definition 4.9 on lines
+  734--737, Lemma 4.10 on lines 739--741, Theorem 4.11 on lines 765--777, and Corollary 4.12 on
+  lines 824--834).
 
 ## Formalization Notes
 
 Line 731 asserts that every topological group admitting a Følner chain is non-compact, and
-`\label{asy}` (line 740) and `\label{AD}` (line 766) omit `¬ CompactSpace G`. On any compact Borel
-topological group, `fun _ ↦ Set.univ` satisfies all six conditions of `\label{test}`
+Lemma 4.10 (line 740) and Theorem 4.11 (line 766) omit `¬ CompactSpace G`. On any compact Borel
+topological group, `fun _ ↦ Set.univ` satisfies all conditions of Definition 4.8
 (`isFolnerChain_const_univ_of_compactSpace`): on `AddCircle (1 : ℝ)` this refutes line 731 and
-`\label{AD}` (`isAddFolnerChain_univ_addCircle`, `not_exists_injective_closed_discrete_addCircle`),
-and on `PUnit` it refutes `\label{asy}` (`isNearMaximal_folnerZeroIdeal_punit`). Adding the sharp
+Theorem 4.11 (`isAddFolnerChain_univ_addCircle`, `not_exists_injective_closed_discrete_addCircle`),
+and on `PUnit` it refutes Lemma 4.10 (`isNearMaximal_folnerZeroIdeal_punit`). Adding the sharp
 hypothesis `¬ CompactSpace G` restores all claims; see `README.md#formalization-notes`.
 -/
 
@@ -666,7 +669,7 @@ theorem not_isNearMaximal_folnerZeroIdeal {G : Type*} [Group G] [TopologicalSpac
 
 end NonNearMaximal
 
-/-! ### 5. Ideal Properties and Repaired Theorem `\label{AD}` -/
+/-! ### 5. Ideal Properties and Repaired Theorem 4.11 -/
 
 section FolnerPartitionTheorem
 

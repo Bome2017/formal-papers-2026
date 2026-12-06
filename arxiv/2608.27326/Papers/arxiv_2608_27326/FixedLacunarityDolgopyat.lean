@@ -55,6 +55,7 @@ namespace Papers.arxiv_2608_27326
 /-! ### 1. Normalized `k`-th derivative word sums and self-similarity -/
 
 /-- Normalized `k`-th derivative sum along a base-`lam` word `a`. -/
+@[nolint defsWithUnderscore]
 def fixedWordSum (φ : ℝ → ℝ) (μ : ℝ) (lam k : ℕ) {n : ℕ} (a : Fin n → Fin lam) (θ : ℝ) : ℝ :=
   ∑ j : Fin n, iteratedDeriv k φ (wordBranch lam (wordPrefix a (j.1 + 1) (by omega)) θ) /
     (μ * (lam : ℝ) ^ k) ^ (j.1 + 1)

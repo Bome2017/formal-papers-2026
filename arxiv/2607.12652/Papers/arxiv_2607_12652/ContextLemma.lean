@@ -64,7 +64,7 @@ Corresponds to `sections/context_lemma.tex` (Section 4):
 - Theorem 4.1 (Context Lemma, `context_lemma.tex` line 103): `PiCalculus.context_lemma`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_12652.PiCalculus
 
@@ -73,7 +73,7 @@ namespace Papers.arxiv_2607_12652.PiCalculus
 /-- Substitution-and-parallel closure `\lesssim'` of strong barbed similarity:
 `P \lesssim' Q` iff for all processes `R` and finite-support substitutions `σ`,
 `Pσ | R \dot{\lesssim} Qσ | R`. -/
-def BarbPre' (P Q : Proc) : Prop :=
+@[expose] def BarbPre' (P Q : Proc) : Prop :=
   ∀ (R : Proc) (σ : Subst), BarbSim (.par (P.subst σ) R) (.par (Q.subst σ) R)
 
 lemma barbPre'_def (P Q : Proc) :
@@ -316,7 +316,7 @@ theorem step_subst_inv_counterexample :
     have hα := (Proc.inp_eq_inp_iff (x₁ := 0) (y₁ := 2) (x₂ := 0) (y₂ := 3)
       (P₁ := .out 4 4 .zero) (P₂ := (Proc.out 4 4 .zero).swap 2 3)).mpr ⟨rfl, Or.inr h3, rfl⟩
     simpa [σ, Proc.swap_out, Equiv.swap_apply_of_ne_of_ne] using hα
-  refine ⟨P, .out 4 4 .zero, σ, .inp 0 3, ?_, by decide, ?_⟩
+  refine ⟨P, .out 4 4 .zero, σ, .inp 0 3, ?_, (fun h ↦ by cases h), ?_⟩
   · rw [hPσ]
     exact Step.inp 0 3 (.out 4 4 .zero) (by decide)
   · rintro ⟨β, P'', hstep, hEq⟩

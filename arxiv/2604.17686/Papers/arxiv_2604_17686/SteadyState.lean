@@ -53,33 +53,36 @@ $\mathcal{Z}$, and the gradient-bound-to-Lipschitz bridge on closed Euclidean ba
 
 ## Source correspondence
 
-* Equations `(eq:dyn)`, `(eq:cumu-cost)`, `(eq:ss_set_OL)`, `(eq:regret-ss-OL)`, and
-  `ass:no-disturbance`: `ltiStep`, `nominalStep`, `ltiRollout`, `nominalRollout`,
-  `ltiStep_zero_disturbance`, `ltiRollout_zero_disturbance`, `cumulativeCost`,
-  `openLoopSteadyStates`, `steadyStateRegret`.
-* `defn:strong_stab_K`: `closedLoop`, `IsStronglyStabilizing`, `stronglyStabilizingSet`,
-  `IsStronglyStabilizing.one_le_kappa`, `IsStronglyStabilizing.norm_closedLoop_pow_le`,
+* Eqs. (1)–(4) and Assumption 1 (`root.tex:160-184, 226-228`): `ltiStep`, `nominalStep`,
+  `ltiRollout`, `nominalRollout`, `ltiStep_zero_disturbance`, `ltiRollout_zero_disturbance`,
+  `cumulativeCost`, `openLoopSteadyStates`, `steadyStateRegret`.
+* Definition 2 (`root.tex:242-256`): `closedLoop`, `IsStronglyStabilizing`,
+  `stronglyStabilizingSet`, `IsStronglyStabilizing.one_le_kappa`,
+  `IsStronglyStabilizing.norm_closedLoop_pow_le`,
   `IsStronglyStabilizing.norm_one_sub_closedLoop_le`,
   `IsStronglyStabilizing.isUnit_one_sub_closedLoop`,
   `IsStronglyStabilizing.norm_one_sub_closedLoop_inv_le`.
-* Equation `(eq:ss_set_fix_K)`, `def:ss-set-cl`, and Equation `(eq:regret_ss_CL)`:
+* Eq. (5), Definition 3, and Eq. (6) (`root.tex:260-279`):
   `affineSteadyStates`, `affineSteadyStates_zero_univ`,
   `IsStronglyStabilizing.mem_affineSteadyStates_iff`, `convex_affineSteadyStates`,
   `closedLoopSteadyStates`, `mem_closedLoopSteadyStates_iff`,
   `closedLoopSteadyStates_nonempty`, `sub_le_steadyStateRegret`,
   `steadyStateRegret_le_sub_of_forall_le`, `steadyStateRegret_eq_sub_of_isMinOn`.
-* `ass:set_bound` and `lem:Z-bounded`: `norm_le_of_mem_closedLoopSteadyStates`,
-  `linfNorm_le_of_mem_closedLoopSteadyStates`, `abs_apply_le_of_mem_closedLoopSteadyStates`,
-  `abs_sub_le_two_mul_of_mem_closedLoopSteadyStates`.
-* `ass:grad_bound` and `sec:apply-non-conx_f`: `abs_sub_le_of_fderiv_bound_closedBall`,
-  `abs_sub_le_of_hasGradientAt_bound_closedBall`, `abs_sub_le_of_gradient_bound_closedBall`.
+* Assumption 4 (`root.tex:285-288`) and Lemma 10 (`root.tex:537-541`):
+  `norm_le_of_mem_closedLoopSteadyStates`, `linfNorm_le_of_mem_closedLoopSteadyStates`,
+  `abs_apply_le_of_mem_closedLoopSteadyStates`, `abs_sub_le_two_mul_of_mem_closedLoopSteadyStates`.
+* Assumption 5 (`root.tex:293-296`) and Remark 2 (`root.tex:367-369`):
+  `abs_sub_le_of_fderiv_bound_closedBall`, `abs_sub_le_of_hasGradientAt_bound_closedBall`,
+  `abs_sub_le_of_gradient_bound_closedBall`.
 
 ## Formalization Notes
 
-None.
+* Note on Assumption 5 (`root.tex:293-296`): literal $\|\nabla f_t(x)\| \le L D$ on $\|x\| \le D$
+  yields Lipschitz constant $L D$ on $\overline{B}(0, D)$, formalized in
+  `abs_sub_le_of_gradient_bound_closedBall`; see `README.md#formalization-notes` §3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_17686
 
@@ -94,7 +97,8 @@ variable {N M : ℕ}
 /-- Single discrete-time transition $x_{t+1} = A x_t + B u_t + w_t$ of a linear time-invariant
 system with state $x \in \mathbb{R}^N$, control input $u \in \mathbb{R}^M$, and additive
 disturbance $w \in \mathbb{R}^N$. -/
-noncomputable def ltiStep (A : Matrix (Fin N) (Fin N) ℝ) (B : Matrix (Fin N) (Fin M) ℝ)
+@[expose] noncomputable def ltiStep (A : Matrix (Fin N) (Fin N) ℝ)
+    (B : Matrix (Fin N) (Fin M) ℝ)
     (x : EuclideanSpace ℝ (Fin N)) (u : EuclideanSpace ℝ (Fin M))
     (w : EuclideanSpace ℝ (Fin N)) : EuclideanSpace ℝ (Fin N) :=
   Matrix.toEuclideanLin A x + Matrix.toEuclideanLin B u + w
@@ -108,7 +112,8 @@ theorem ltiStep_def (A : Matrix (Fin N) (Fin N) ℝ) (B : Matrix (Fin N) (Fin M)
 
 /-- Disturbance-free (nominal) single-step transition $x_{t+1} = A x_t + B u_t$ of a discrete-time
 linear time-invariant system. -/
-noncomputable def nominalStep (A : Matrix (Fin N) (Fin N) ℝ) (B : Matrix (Fin N) (Fin M) ℝ)
+@[expose] noncomputable def nominalStep (A : Matrix (Fin N) (Fin N) ℝ)
+    (B : Matrix (Fin N) (Fin M) ℝ)
     (x : EuclideanSpace ℝ (Fin N)) (u : EuclideanSpace ℝ (Fin M)) :
     EuclideanSpace ℝ (Fin N) :=
   Matrix.toEuclideanLin A x + Matrix.toEuclideanLin B u
@@ -153,7 +158,8 @@ theorem nominalStep_affine_feedback (A : Matrix (Fin N) (Fin N) ℝ) (B : Matrix
 
 /-- State trajectory of the perturbed LTI system starting from initial state `x₀` under input
 sequence `u` and disturbance sequence `w`. -/
-noncomputable def ltiRollout (A : Matrix (Fin N) (Fin N) ℝ) (B : Matrix (Fin N) (Fin M) ℝ)
+@[expose] noncomputable def ltiRollout (A : Matrix (Fin N) (Fin N) ℝ)
+    (B : Matrix (Fin N) (Fin M) ℝ)
     (x₀ : EuclideanSpace ℝ (Fin N)) (u : ℕ → EuclideanSpace ℝ (Fin M))
     (w : ℕ → EuclideanSpace ℝ (Fin N)) : ℕ → EuclideanSpace ℝ (Fin N) :=
   Nat.rec x₀ fun t xt ↦ ltiStep A B xt (u t) (w t)
@@ -174,7 +180,8 @@ theorem ltiRollout_succ (A : Matrix (Fin N) (Fin N) ℝ) (B : Matrix (Fin N) (Fi
 
 /-- State trajectory of the disturbance-free (nominal) LTI system starting from initial state `x₀`
 under input sequence `u`. -/
-noncomputable def nominalRollout (A : Matrix (Fin N) (Fin N) ℝ) (B : Matrix (Fin N) (Fin M) ℝ)
+@[expose] noncomputable def nominalRollout (A : Matrix (Fin N) (Fin N) ℝ)
+    (B : Matrix (Fin N) (Fin M) ℝ)
     (x₀ : EuclideanSpace ℝ (Fin N)) (u : ℕ → EuclideanSpace ℝ (Fin M)) :
     ℕ → EuclideanSpace ℝ (Fin N) :=
   Nat.rec x₀ fun t xt ↦ nominalStep A B xt (u t)
@@ -359,7 +366,7 @@ theorem zero_mem_openLoopSteadyStates (A : Matrix (Fin N) (Fin N) ℝ)
   ⟨0, by simp⟩
 
 /-- Closed-loop state transition matrix $A - B K$ under linear state feedback $u = -K x$. -/
-def closedLoop (A : Matrix (Fin N) (Fin N) ℝ) (B : Matrix (Fin N) (Fin M) ℝ)
+@[expose] def closedLoop (A : Matrix (Fin N) (Fin N) ℝ) (B : Matrix (Fin N) (Fin M) ℝ)
     (K : Matrix (Fin M) (Fin N) ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   A - B * K
 
@@ -378,8 +385,8 @@ theorem closedLoop_zero (A : Matrix (Fin N) (Fin N) ℝ) (B : Matrix (Fin N) (Fi
 $(A, B)$ if $\gamma \in (0, 1]$, $\kappa \ge 0$, and $A - B K = H^{-1} J H$ for some invertible
 $H \in \mathbb{R}^{N \times N}$ and $J \in \mathbb{R}^{N \times N}$ satisfying
 $\|J\| \le 1 - \gamma$ and $\|H\| \|H^{-1}\| \le \kappa$ in the spectral norm. -/
-def IsStronglyStabilizing (A : Matrix (Fin N) (Fin N) ℝ) (B : Matrix (Fin N) (Fin M) ℝ)
-    (γ κ : ℝ) (K : Matrix (Fin M) (Fin N) ℝ) : Prop :=
+@[expose] def IsStronglyStabilizing (A : Matrix (Fin N) (Fin N) ℝ)
+    (B : Matrix (Fin N) (Fin M) ℝ) (γ κ : ℝ) (K : Matrix (Fin M) (Fin N) ℝ) : Prop :=
   0 < γ ∧ γ ≤ 1 ∧ 0 ≤ κ ∧ ∃ H J : Matrix (Fin N) (Fin N) ℝ,
     IsUnit H ∧ A - B * K = H⁻¹ * J * H ∧ ‖J‖ ≤ 1 - γ ∧ ‖H‖ * ‖H⁻¹‖ ≤ κ
 
@@ -400,8 +407,8 @@ theorem isStronglyStabilizing_iff {A : Matrix (Fin N) (Fin N) ℝ} {B : Matrix (
   rfl
 
 /-- Set $\mathcal{K}$ of all $(\gamma, \kappa)$-strongly stabilizing feedback gains for $(A, B)$. -/
-def stronglyStabilizingSet (A : Matrix (Fin N) (Fin N) ℝ) (B : Matrix (Fin N) (Fin M) ℝ)
-    (γ κ : ℝ) : Set (Matrix (Fin M) (Fin N) ℝ) :=
+@[expose] def stronglyStabilizingSet (A : Matrix (Fin N) (Fin N) ℝ)
+    (B : Matrix (Fin N) (Fin M) ℝ) (γ κ : ℝ) : Set (Matrix (Fin M) (Fin N) ℝ) :=
   {K | IsStronglyStabilizing A B γ κ K}
 
 /-- Definitional unfolding of `stronglyStabilizingSet`. -/

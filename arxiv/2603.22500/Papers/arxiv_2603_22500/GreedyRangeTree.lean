@@ -652,6 +652,96 @@ public theorem buildGreedyRangeTree_time_le_one {P : Type*} [Finite P] [Decidabl
   rw [GreedyRangeTree.totalNodes_base, Nat.add_zero]
   exact ⟨@buildNetTree_steps_le P (d 0) _ _ S hS, @buildNetTree_nodeCount P (d 0) _ S hS⟩
 
+private lemma one_le_sup_metricSpread_add_four {P : Type*} [Fintype P] [Nontrivial P]
+    {m : ℕ} (d : Fin (m + 1) → MetricSpace P) :
+    1 ≤ Finset.univ.sup' Finset.univ_nonempty (fun i : Fin (m + 1) ↦ @metricSpread P (d i) _ _) ∧
+    0 ≤ Real.logb 2 (Finset.univ.sup' Finset.univ_nonempty
+      (fun i : Fin (m + 1) ↦ @metricSpread P (d i) _ _)) + 4 := by
+  have hsp : 1 ≤ Finset.univ.sup' Finset.univ_nonempty
+      (fun i : Fin (m + 1) ↦ @metricSpread P (d i) _ _) :=
+    le_trans (@one_le_metricSpread P (d 0) _ _)
+      (Finset.le_sup' (fun i : Fin (m + 1) ↦ @metricSpread P (d i) _ _) (Finset.mem_univ 0))
+  exact ⟨hsp, by linarith [Real.logb_nonneg (by norm_num : (1 : ℝ) < 2) hsp]⟩
+
+/-- **Theorem 3.1 (Space, diameter-doubling form)**:
+Same space bound parameterized by `δ = ∑ i, diamDoublingDim (d i)`. -/
+public theorem buildGreedyRangeTree_space_le_diam {P : Type*} [Fintype P] [Nontrivial P]
+    [DecidableEq P] {m : ℕ} (d : Fin (m + 1) → MetricSpace P) (S : Finset P) (hS : S.Nonempty) :
+    let δ := ∑ i : Fin (m + 1), @diamDoublingDim P (d i)
+    let Δ := Finset.univ.sup' Finset.univ_nonempty (fun i : Fin (m + 1) ↦ @metricSpread P (d i) _ _)
+    ((buildGreedyRangeTree d S hS).1.totalNodes : ℝ) ≤
+      2 * (2 : ℝ) ^ (14 * δ) * (S.card : ℝ) * (Real.logb 2 Δ + 4) ^ m := by
+  dsimp only
+  have hbase := buildGreedyRangeTree_space_le d S hS
+  have hdim : ∑ i : Fin (m + 1), @doublingDim P (d i) ≤
+      2 * ∑ i : Fin (m + 1), @diamDoublingDim P (d i) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun i _ ↦ @doublingDim_le_two_mul_diamDoublingDim P (d i) _ _
+  have hpow := Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2)
+    (show 7 * ∑ i : Fin (m + 1), @doublingDim P (d i) ≤
+      14 * ∑ i : Fin (m + 1), @diamDoublingDim P (d i) by linarith)
+  have hlog := (one_le_sup_metricSpread_add_four d).2
+  have hnonneg : 0 ≤ (S.card : ℝ) * (Real.logb 2 (Finset.univ.sup' Finset.univ_nonempty
+      (fun i : Fin (m + 1) ↦ @metricSpread P (d i) _ _)) + 4) ^ m := by positivity
+  calc ((buildGreedyRangeTree d S hS).1.totalNodes : ℝ)
+      ≤ (2 * (2 : ℝ) ^ (7 * ∑ i : Fin (m + 1), @doublingDim P (d i))) *
+          ((S.card : ℝ) * (Real.logb 2 (Finset.univ.sup' Finset.univ_nonempty
+            (fun i : Fin (m + 1) ↦ @metricSpread P (d i) _ _)) + 4) ^ m) := by
+        linarith [hbase]
+    _ ≤ (2 * (2 : ℝ) ^ (14 * ∑ i : Fin (m + 1), @diamDoublingDim P (d i))) *
+          ((S.card : ℝ) * (Real.logb 2 (Finset.univ.sup' Finset.univ_nonempty
+            (fun i : Fin (m + 1) ↦ @metricSpread P (d i) _ _)) + 4) ^ m) :=
+        mul_le_mul_of_nonneg_right (by linarith) hnonneg
+    _ = 2 * (2 : ℝ) ^ (14 * ∑ i : Fin (m + 1), @diamDoublingDim P (d i)) * (S.card : ℝ) *
+          (Real.logb 2 (Finset.univ.sup' Finset.univ_nonempty
+            (fun i : Fin (m + 1) ↦ @metricSpread P (d i) _ _)) + 4) ^ m := by ring
+
+/-- **Theorem 3.1 (Construction time for `m + 1 ≥ 2` metrics, diameter-doubling form)**:
+Same construction time bound parameterized by `δ = ∑ i, diamDoublingDim (d i)`. -/
+public theorem buildGreedyRangeTree_time_le_diam {P : Type*} [Fintype P] [Nontrivial P]
+    [DecidableEq P] {m : ℕ} (hm : 1 ≤ m) (d : Fin (m + 1) → MetricSpace P)
+    (S : Finset P) (hS : S.Nonempty) :
+    let δ := ∑ i : Fin (m + 1), @diamDoublingDim P (d i)
+    let Δ := Finset.univ.sup' Finset.univ_nonempty (fun i : Fin (m + 1) ↦ @metricSpread P (d i) _ _)
+    ((buildGreedyRangeTree d S hS).2 : ℝ) ≤
+      256 * (2 : ℝ) ^ (26 * δ) * (S.card : ℝ) * (Real.logb 2 Δ + 4) ^ m := by
+  dsimp only
+  have hbase := buildGreedyRangeTree_time_le hm d S hS
+  have hdim : ∑ i : Fin (m + 1), @doublingDim P (d i) ≤
+      2 * ∑ i : Fin (m + 1), @diamDoublingDim P (d i) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun i _ ↦ @doublingDim_le_two_mul_diamDoublingDim P (d i) _ _
+  have hpow := Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2)
+    (show 13 * ∑ i : Fin (m + 1), @doublingDim P (d i) ≤
+      26 * ∑ i : Fin (m + 1), @diamDoublingDim P (d i) by linarith)
+  have hlog := (one_le_sup_metricSpread_add_four d).2
+  have hnonneg : 0 ≤ (S.card : ℝ) * (Real.logb 2 (Finset.univ.sup' Finset.univ_nonempty
+      (fun i : Fin (m + 1) ↦ @metricSpread P (d i) _ _)) + 4) ^ m := by positivity
+  calc ((buildGreedyRangeTree d S hS).2 : ℝ)
+      ≤ (256 * (2 : ℝ) ^ (13 * ∑ i : Fin (m + 1), @doublingDim P (d i))) *
+          ((S.card : ℝ) * (Real.logb 2 (Finset.univ.sup' Finset.univ_nonempty
+            (fun i : Fin (m + 1) ↦ @metricSpread P (d i) _ _)) + 4) ^ m) := by
+        linarith [hbase]
+    _ ≤ (256 * (2 : ℝ) ^ (26 * ∑ i : Fin (m + 1), @diamDoublingDim P (d i))) *
+          ((S.card : ℝ) * (Real.logb 2 (Finset.univ.sup' Finset.univ_nonempty
+            (fun i : Fin (m + 1) ↦ @metricSpread P (d i) _ _)) + 4) ^ m) :=
+        mul_le_mul_of_nonneg_right (by linarith) hnonneg
+    _ = 256 * (2 : ℝ) ^ (26 * ∑ i : Fin (m + 1), @diamDoublingDim P (d i)) * (S.card : ℝ) *
+          (Real.logb 2 (Finset.univ.sup' Finset.univ_nonempty
+            (fun i : Fin (m + 1) ↦ @metricSpread P (d i) _ _)) + 4) ^ m := by ring
+
+/-- **Theorem 3.1 (Single-metric case `m = 0`, diameter-doubling form)**:
+Same bound parameterized by `diamDoublingDim (d 0)`. -/
+public theorem buildGreedyRangeTree_time_le_one_diam {P : Type*} [Finite P] [DecidableEq P]
+    (d : Fin 1 → MetricSpace P) (S : Finset P) (hS : S.Nonempty) :
+    ((buildGreedyRangeTree d S hS).2 : ℝ) ≤
+      64 * (2 : ℝ) ^ (20 * @diamDoublingDim P (d 0)) * (S.card : ℝ) *
+        (2 * Real.logb 2 (S.card : ℝ) + 1) ∧
+    (buildGreedyRangeTree d S hS).1.totalNodes = 2 * S.card - 1 := by
+  dsimp only [buildGreedyRangeTree, buildGreedyRangeTreeFromPrimary]
+  rw [GreedyRangeTree.totalNodes_base, Nat.add_zero]
+  exact ⟨@buildNetTree_steps_le_diam P (d 0) _ _ S hS, @buildNetTree_nodeCount P (d 0) _ S hS⟩
+
 /-! ### Multi-Metric Cascading Query Algorithm and Theorem 3.2 (`main.tex:364-417`) -/
 
 /-- Output and work trace of a multi-level greedy range tree query (`main.tex:364-417`). -/
@@ -678,7 +768,8 @@ public def RangeQueryResult.totalWork {P : Type*} (res : RangeQueryResult P) : �
 public theorem RangeQueryResult.mem_outputPoints {P : Type*} [DecidableEq P]
     (res : RangeQueryResult P) (x : P) :
     x ∈ res.outputPoints ↔ ∃ u ∈ res.outNodes, x ∈ u.pts := by
-  simp only [outputPoints, List.mem_toFinset, List.mem_flatMap, BallTree.mem_pts]
+  change x ∈ (res.outNodes.flatMap BallTree.ptList).toFinset ↔ _
+  simp only [List.mem_toFinset, List.mem_flatMap, BallTree.mem_pts]
 
 /-- **Cascading multi-metric query on a greedy range tree (`main.tex:364-417`)**:
 Queries the primary greedy tree under `d 0` to collect disjoint covering subtrees within
@@ -1089,6 +1180,30 @@ public theorem queryGreedyRangeTree_time_le {P : Type*} [Fintype P] [Nontrivial 
     exact_mod_cast hcorr.2.2.2.symm
   rw [htot, hout]
   linarith
+
+/-- **Theorem 3.2 (diameter-doubling form)**:
+Same query time bound parameterized by `δ = ∑ i, diamDoublingDim (d i)`. -/
+public theorem queryGreedyRangeTree_time_le_diam {P : Type*} [Fintype P] [Nontrivial P]
+    [DecidableEq P] {m : ℕ} {d : Fin (m + 1) → MetricSpace P} {S : Finset P}
+    (grt : GreedyRangeTree P m d S) (q : P) (r : Fin (m + 1) → ℝ)
+    (hr : ∀ i : Fin (m + 1), 0 < r i) {ε : ℝ} (hε : 0 < ε) :
+    let δ := ∑ i : Fin (m + 1), @diamDoublingDim P (d i)
+    let Δ := Finset.univ.sup' Finset.univ_nonempty (fun i : Fin (m + 1) ↦ @metricSpread P (d i) _ _)
+    let res := queryGreedyRangeTree grt q r ε
+    (res.totalWork : ℝ) ≤
+      24 * (288 * (1 + 1 / ε)) ^ (4 * δ) * (Real.logb 2 Δ + 4) + (res.outputPoints.card : ℝ) := by
+  dsimp only
+  have hbase := queryGreedyRangeTree_time_le grt q r hr hε
+  have hdim : ∑ i : Fin (m + 1), @doublingDim P (d i) ≤
+      2 * ∑ i : Fin (m + 1), @diamDoublingDim P (d i) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun i _ ↦ @doublingDim_le_two_mul_diamDoublingDim P (d i) _ _
+  have hB : 1 ≤ 288 * (1 + 1 / ε) := by nlinarith [div_pos (one_pos : (0 : ℝ) < 1) hε]
+  have hpow := Real.rpow_le_rpow_of_exponent_le hB
+    (show 2 * ∑ i : Fin (m + 1), @doublingDim P (d i) ≤
+      4 * ∑ i : Fin (m + 1), @diamDoublingDim P (d i) by linarith)
+  have hlog := (one_le_sup_metricSpread_add_four d).2
+  nlinarith
 
 /-! ### Intended-Domain Joint Non-Vacuity Witness -/
 

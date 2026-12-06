@@ -71,17 +71,16 @@ $$\mathrm{angle}_H(u, v) := \min_{c \in F^\times} d_H(u, c v).$$
 * Section 1 (`Angle.tex`, lines 89–143): `exists_ne_zero_dotProduct_self_eq_zero_zmod_two`,
   `exists_ne_zero_dotProduct_self_eq_zero_zmod_three`, `hammingNorm_units_smul`,
   `hammingDist_units_smul`.
-* Section 2 (`\label{sec:euclidean}`, `Angle.tex`, lines 145–191): `euclideanAngle_smul_pos`,
+* Section 2 (`Angle.tex`, lines 145–191): `euclideanAngle_smul_pos`,
   `euclideanAngle_unit_normalize`, `euclideanAngle_eq_zero_iff_exists_pos_smul`,
   `euclideanAngle_metric_properties`, `norm_sub_sq_eq_two_sub_two_mul_cos_angle`.
-* Section 4.4(A) (`\label{ssec:differences}`, `Angle.tex`, line 373):
-  `euclideanAngle_eq_pi_div_two_iff_inner_eq_zero`.
-* Definition 3.1 (`\label{def:angleH}`, `Angle.tex`, lines 197–205): `hammingAngle`,
-  `hammingAgreement`, `hammingAngle_le_card`, `hammingAngle_eq_card_sub_sup'_hammingAgreement`.
-* Theorem 3.2 (`\label{thm:main}`, `Angle.tex`, lines 209–262): `hammingAngle_eq_zero_iff`,
+* Section 4.4(A) (`Angle.tex`, line 373): `euclideanAngle_eq_pi_div_two_iff_inner_eq_zero`.
+* Definition 3.1 (`Angle.tex`, lines 197–205): `hammingAngle`, `hammingAgreement`,
+  `hammingAngle_le_card`, `hammingAngle_eq_card_sub_sup'_hammingAgreement`.
+* Theorem 3.2 (`Angle.tex`, lines 209–262): `hammingAngle_eq_zero_iff`,
   `hammingAngle_comm`, `hammingAngle_eq_sInf_left`, `hammingAngle_triangle`,
   `hammingAngle_main_theorem`, `hammingAngle_int_main_theorem`.
-* Section 4.1 (`\label{ssec:projective}`, `Angle.tex`, lines 270–272):
+* Section 4.1 (`Angle.tex`, lines 270–272):
   `hammingAngle_units_smul_right`, `hammingAngle_units_smul_left`, `hammingAngle_units_smul`,
   `hammingAngle_smul_of_ne_zero`.
 
@@ -148,7 +147,7 @@ theorem exists_ne_zero_dotProduct_self_eq_zero_zmod_three :
     ∃ u : Fin 3 → ZMod 3, u ≠ 0 ∧ dotProduct u u = 0 :=
   ⟨fun _ ↦ 1, fun h ↦ one_ne_zero (congrFun h 0), by decide⟩
 
-/-! ### Section 2: Angle in the Euclidean setting (`\label{sec:euclidean}`) -/
+/-! ### Section 2: Angle in the Euclidean setting -/
 
 section EuclideanSetting
 
@@ -208,13 +207,14 @@ theorem norm_sub_sq_eq_two_sub_two_mul_cos_angle {u v : V} (hu : ‖u‖ = 1) (h
 
 end EuclideanSetting
 
-/-! ### Section 3: The Hamming angle (`\label{sec:main}`) -/
+/-! ### Section 3: The Hamming angle -/
 
 section HammingAgreement
 
 variable {ι F : Type*} [Fintype ι] [DecidableEq F]
 
 /-- The **agreement count** $\mathrm{agr}(x, y) := |\{i : x_i = y_i\}|$ between two vectors. -/
+@[nolint defsWithUnderscore]
 def hammingAgreement (x y : ι → F) : ℕ :=
   (Finset.univ.filter fun i ↦ x i = y i).card
 
@@ -251,6 +251,7 @@ variable {ι F : Type*} [Field F] [Fintype ι] [DecidableEq F]
 /-- The **Hamming angle** between two vectors $u, v \in F^\iota$ is the minimum Hamming distance
 between $u$ and a nonzero scalar multiple of $v$:
 $$\mathrm{angle}_H(u, v) := \min_{c \in F^\times} d_H(u, c v).$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def hammingAngle (u v : ι → F) : ℕ :=
   sInf (Set.range fun c : Fˣ ↦ hammingDist u ((c : F) • v))
 

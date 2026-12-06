@@ -392,7 +392,8 @@ public def PoppedDegBound {P : Type*} (B : ℕ) (st : MergeState P) : Prop :=
 
 /-- Characterization of `PoppedDegBound`. -/
 public theorem poppedDegBound_iff {P : Type*} (B : ℕ) (st : MergeState P) :
-    PoppedDegBound B st ↔ ∀ u deg, (u, deg) ∈ st.poppedLog → deg ≤ B := by exact Iff.rfl
+    PoppedDegBound B st ↔ ∀ u deg, (u, deg) ∈ st.poppedLog → deg ≤ B :=
+  show ((∀ u deg, (u, deg) ∈ st.poppedLog → deg ≤ B) ↔ _) from Iff.rfl
 
 /-- Fuel-based runner for `mergeStep`: pops `st.readySet.min'` until `readySet` is empty
 or fuel reaches `0`. We prove below that fuel `measure(mergeInit)` always suffices to reach
@@ -1460,18 +1461,18 @@ public theorem mergeStep_cand_place {P : Type*} [MetricSpace P]
 
 /-- When `st.readySet = ∅`, `mergeRunFuel (n + 1) st = st`. -/
 public theorem mergeRunFuel_succ_empty {P : Type*} [MetricSpace P] (n : ℕ) (st : MergeState P)
-    (h : ¬ st.readySet.Nonempty) : mergeRunFuel (n + 1) st = st := by
-  conv_lhs => unfold mergeRunFuel
-  simp only [h, ↓reduceDIte]
+    (h : ¬ st.readySet.Nonempty) : mergeRunFuel (n + 1) st = st :=
+  show mergeRunFuel (n + 1) st = st from by
+    conv_lhs => unfold mergeRunFuel; simp only [h, ↓reduceDIte]
 
 /-- When `h : st.readySet.Nonempty` and `st.nodes (st.readySet.min' h) = some und`,
 `mergeRunFuel (n + 1) st` steps by `st.mergeStep (st.readySet.min' h) und`. -/
 public theorem mergeRunFuel_succ_nonempty {P : Type*} [MetricSpace P] (n : ℕ) (st : MergeState P)
     (h : st.readySet.Nonempty) (und : MergeNode P)
     (hnd : st.nodes (st.readySet.min' h) = some und) :
-    mergeRunFuel (n + 1) st = mergeRunFuel n (st.mergeStep (st.readySet.min' h) und) := by
-  conv_lhs => unfold mergeRunFuel
-  simp only [h, ↓reduceDIte, hnd]
+    mergeRunFuel (n + 1) st = mergeRunFuel n (st.mergeStep (st.readySet.min' h) und) :=
+  show mergeRunFuel (n + 1) st = mergeRunFuel n (st.mergeStep (st.readySet.min' h) und) from by
+    conv_lhs => unfold mergeRunFuel; simp only [h, ↓reduceDIte, hnd]
 
 /-- Characterization of `activeTreeCount` as a `Finset.filter` cardinality. -/
 public theorem activeTreeCount_eq {P : Type*} (st : MergeState P) (side : Bool) :
@@ -1489,6 +1490,7 @@ public theorem placedNonRootCount_eq {P : Type*} [DecidableEq P] (S₁ S₂ : Fi
       (@Finset.filter _ (fun x ↦ x ≠ root₁ ∧ st.placedLvl x ≠ none)
         (fun _ ↦ Classical.propDecidable _) (S₁ ∪ S₂)).card := by
   classical
-  unfold placedNonRootCount; congr 1; ext x; simp only [Finset.mem_filter, Finset.mem_union]
+  exact show placedNonRootCount S₁ S₂ root₁ st = _ from by
+    unfold placedNonRootCount; congr 1; ext x; simp only [Finset.mem_filter, Finset.mem_union]
 
 end Papers.arxiv_2603_22500

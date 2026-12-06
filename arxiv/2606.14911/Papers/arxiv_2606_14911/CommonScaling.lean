@@ -13,9 +13,9 @@ module
 
 public import Papers.arxiv_2606_14911.Defs
 public import Papers.arxiv_2606_14911.LatticeCRT
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Common-Scaling Two-Subarray Recovery Theorems
@@ -49,16 +49,15 @@ tightening of reconstruction error bounds relative to the general formulation.
 
 ## Source correspondence
 
-- `part2.tex`: Section II (`\label{s2}`, equations
-  `\label{eq:s2_g_fj_relation}` through `\label{eq:s2_eta_noise_bound}`) and Section III
-  (`\label{s3}`, Theorems `\ref{thm:common_scaling_noiseless}` and `\ref{thm:common_beta_noisy}`).
+- `part2.tex`: Section II (`part2.tex:190–410`, Eq. (6)–(28)) and Section III
+  (`part2.tex:436–636`, Theorem 1 (`part2.tex:519–527`) and Theorem 2 (`part2.tex:616–625`)).
 
 ## Formalization Notes
 
-- Theorem 2 (`\label{thm:common_beta_noisy}`, lines 616–625) requires an interior non-wraparound
-  guard ($\mathbf{f}^{\mathrm{int}} + \Delta\mathbf{r}_1 \in \mathcal{N}(\mathbf{R}_f)$) to
-  avoid boundary wrap-around modulo $\mathbf{R}_f$; see `README.md#formalization-notes` and
-  `ex5_boundary_wraparound_counterexample`.
+- Theorem 2 (`part2.tex:616–625`) retains $\mathbf{f}^{\mathrm{int}} \in
+  \mathcal{N}(\mathbf{R}_f)$ and adds the sharp non-wraparound guard ($\mathbf{f}^{\mathrm{int}}
+  + \Delta\mathbf{r}_1 \in \mathcal{N}(\mathbf{R}_f)$) to prevent boundary wrap-around modulo
+  $\mathbf{R}_f$; see `README.md#formalization-notes` and `ex5_boundary_wraparound_counterexample`.
 -/
 
 public section
@@ -78,7 +77,7 @@ private theorem abs_round_sub_self_le_half (x : ℝ) : |(round x : ℝ) - x| ≤
   constructor <;> linarith
 
 /-- Componentwise nearest-integer rounding residual satisfies
-$\|[\mathbf{v}] - \mathbf{v}\|_\infty \le \frac{1}{2}$ (equations `\label{eq:s2_ej_bound}`). -/
+$\|[\mathbf{v}] - \mathbf{v}\|_\infty \le \frac{1}{2}$ (`part2.tex:259–262`, Eq. (11)). -/
 theorem norm_quantError_le_half (v : Fin n → ℝ) :
     ‖quantError v‖ ≤ 1 / 2 := by
   rw [pi_norm_le_iff_of_nonneg (by norm_num)]
@@ -87,7 +86,7 @@ theorem norm_quantError_le_half (v : Fin n → ℝ) :
   exact abs_round_sub_self_le_half (v i)
 
 /-- Rounding residual $\boldsymbol{\delta} = [k\mathbf{g}] - k\mathbf{g}$ satisfies
-$\|\boldsymbol{\delta}\|_\infty \le \frac{1}{2}$ (equation `\label{eq:s2_delta_bound}`). -/
+$\|\boldsymbol{\delta}\|_\infty \le \frac{1}{2}$ (`part2.tex:306–308`, Eq. (16)). -/
 theorem norm_targetQuantErr_le_half (k : ℝ) (g : Fin 2 → ℝ) :
     ‖targetQuantErr k g‖ ≤ 1 / 2 := by
   rw [targetQuantErr_def]
@@ -95,7 +94,7 @@ theorem norm_targetQuantErr_le_half (k : ℝ) (g : Fin 2 → ℝ) :
 
 /-- Combined noiseless residual $\boldsymbol{\eta}_j = \boldsymbol{\delta} - k\beta_j\mathbf{e}_j$
 satisfies $\|\boldsymbol{\eta}_j\|_\infty \le \frac{1}{2} + \frac{|k\beta_j|}{2}$ when
-$\|\mathbf{e}_j\|_\infty \le \frac{1}{2}$ (equation `\label{eq:s2_eta_bound}`). -/
+$\|\mathbf{e}_j\|_\infty \le \frac{1}{2}$ (`part2.tex:323–330`, Eq. (19)). -/
 theorem norm_combinedErrNoiseless_le (k beta : ℝ) (g : Fin 2 → ℝ) {e : Fin 2 → ℝ}
     (he : ‖e‖ ≤ 1 / 2) :
     ‖combinedErrNoiseless k beta g e‖ ≤ 1 / 2 + |k * beta| / 2 := by
@@ -110,7 +109,7 @@ theorem norm_combinedErrNoiseless_le (k beta : ℝ) (g : Fin 2 → ℝ) {e : Fin
 /-- Combined noisy residual $\tilde{\boldsymbol{\eta}}_j = \boldsymbol{\delta} -
 k\beta_j\mathbf{e}_j - k\beta_j\Delta\mathbf{r}_j$ satisfies
 $\|\tilde{\boldsymbol{\eta}}_j\|_\infty \le \frac{1}{2} + \frac{|k\beta_j|}{2} +
-|k\beta_j|\|\Delta\mathbf{r}_j\|_\infty$ (equation `\label{eq:s2_eta_noise_bound}`). -/
+|k\beta_j|\|\Delta\mathbf{r}_j\|_\infty$ (`part2.tex:401–410`, Eq. (28)). -/
 theorem norm_combinedErrNoisy_le (k beta : ℝ) (g : Fin 2 → ℝ) {e dr : Fin 2 → ℝ}
     (he : ‖e‖ ≤ 1 / 2) :
     ‖combinedErrNoisy k beta g e dr‖ ≤ 1 / 2 + |k * beta| / 2 + |k * beta| * ‖dr‖ := by
@@ -124,7 +123,7 @@ theorem norm_combinedErrNoisy_le (k beta : ℝ) (g : Fin 2 → ℝ) {e dr : Fin 
 
 /-- Fundamental scaling identity $\mathbf{g} = \beta_j \mathbf{f}_j$ relating the parameter
 vector $\mathbf{g}$ and normalized frequency vector $\mathbf{f}_j$
-(equation `\label{eq:s2_g_fj_relation}`). -/
+(`part2.tex:190–195`, Eq. (6)). -/
 theorem targetParamVec_eq_scalingFactor_smul_freqVec {alpha R lam : ℝ}
     {M : Matrix (Fin 2) (Fin 2) ℝ} (halpha : alpha * M.det ≠ 0) (hR : R * lam ≠ 0)
     (g : Fin 2 → ℝ) :
@@ -140,7 +139,7 @@ section CommonScalingTheorems
 
 /-- Under the common-scaling condition $\beta_1 = \beta_2$, the two
 subarrays share the exact same normalized frequency vector $\mathbf{f}_1 = \mathbf{f}_2$
-(equation `\label{eq:common_f}`). -/
+(`part2.tex:462–464`, Eq. (32)). -/
 theorem common_scaling_freqVec_eq {alpha₁ alpha₂ R lam : ℝ}
     {M₁ M₂ : Matrix (Fin 2) (Fin 2) ℝ}
     (hcs : CommonScalingCondition alpha₁ alpha₂ R lam M₁ M₂)
@@ -155,7 +154,7 @@ theorem common_scaling_freqVec_eq {alpha₁ alpha₂ R lam : ℝ}
 
 /-- Under common scaling, the noiseless estimate
 $\hat{\mathbf{g}} = \beta \mathbf{f}^{\mathrm{int}}$ satisfies
-$\hat{\mathbf{g}} - \mathbf{g} = \beta \mathbf{e}$ (equation `\label{eq:g_hat_error_special}`). -/
+$\hat{\mathbf{g}} - \mathbf{g} = \beta \mathbf{e}$ (`part2.tex:505–509`, Eq. (38)). -/
 theorem common_scaling_g_sub_estimate {alpha R lam : ℝ}
     {M : Matrix (Fin 2) (Fin 2) ℝ} (halpha : alpha * M.det ≠ 0) (hR : R * lam ≠ 0)
     (g : Fin 2 → ℝ) :
@@ -170,7 +169,7 @@ theorem common_scaling_g_sub_estimate {alpha R lam : ℝ}
   rw [← smul_sub, quantError_def]
 
 /-- Noiseless reconstruction error bound $\|\hat{\mathbf{g}} - \mathbf{g}\|_\infty \le
-\frac{|\beta|}{2}$ under common scaling (equation `\label{eq:g_error_bound_special}`). -/
+\frac{|\beta|}{2}$ under common scaling (`part2.tex:511–515`, Eq. (39)). -/
 theorem common_scaling_noiseless_error_bound {alpha R lam : ℝ}
     {M : Matrix (Fin 2) (Fin 2) ℝ} (halpha : alpha * M.det ≠ 0) (hR : R * lam ≠ 0)
     (g : Fin 2 → ℝ) :
@@ -251,9 +250,9 @@ theorem isLcrm_smul_range_preserving {n : ℕ} {beta : ℝ} (hbeta : beta ≠ 0)
     refine ⟨m, ?_⟩
     rw [hv₁, smul_mulVec, ← intVecToReal_mulVec, hm, intVecToReal_mulVec, smul_mulVec]
 
-/-- Strict noiseless error bound improvement (`\label{eq:g_error_bound_special}` vs
-`\label{eq:s2_noiseless_bound}`): for $k > 0$, $\frac{|\beta|}{2} < \frac{\beta_{\max}}{2} +
-\frac{1}{k}$ when $\beta_1 = \beta_2 = \beta$. -/
+/-- Strict noiseless error bound improvement (Eq. (39) vs Eq. (23), `part2.tex:511–515` and
+`part2.tex:360–366`): for $k > 0$, $\frac{|\beta|}{2} < \frac{\beta_{\max}}{2} + \frac{1}{k}$
+when $\beta_1 = \beta_2 = \beta$. -/
 theorem common_scaling_noiseless_bound_lt_general {k : ℝ} (hk : 0 < k) (beta : ℝ) :
     |beta| / 2 < betaMax beta beta / 2 + 1 / k := by
   rw [betaMax_def, max_self]
@@ -289,12 +288,13 @@ theorem common_scaling_noisy_bound_of_est {alpha R lam : ℝ}
     common_scaling_noiseless_error_bound halpha hR g
   linarith
 
-/-- **Theorem 2 (Common-Scaling Noisy Recovery)**:
+/-- **Theorem 2 (Common-Scaling Noisy Recovery)** (`part2.tex:616–625`):
 Under $\beta_1 = \beta_2 = \beta$, $\mathbf{R}_f =
 \mathrm{lcrm}(\mathbf{N}_1, \mathbf{N}_2)$, and $\mathbf{G}_f =
-\mathrm{gcld}(\mathbf{N}_1, \mathbf{N}_2)$, when $\max_{j=1,2}\|\Delta\mathbf{r}_j\|_\infty <
-\frac{\Lambda_f}{4}$ and $\mathbf{f}^{\mathrm{int}} +
-\Delta\mathbf{r}_1 \in \mathcal{N}(\mathbf{R}_f)$, the robust MD-CRT estimate
+\mathrm{gcld}(\mathbf{N}_1, \mathbf{N}_2)$, when $\mathbf{f}^{\mathrm{int}} \in
+\mathcal{N}(\mathbf{R}_f)$, $\max_{j=1,2}\|\Delta\mathbf{r}_j\|_\infty <
+\frac{\Lambda_f}{4}$, and the non-wraparound guard $\mathbf{f}^{\mathrm{int}} +
+\Delta\mathbf{r}_1 \in \mathcal{N}(\mathbf{R}_f)$ holds, the robust MD-CRT estimate
 $\hat{\mathbf{f}}^{\mathrm{int}}$ recovers $\mathbf{f}^{\mathrm{int}}$ within
 $\max_{j=1,2}\|\Delta\mathbf{r}_j\|_\infty$ and $\hat{\mathbf{g}} =
 \beta \hat{\mathbf{f}}^{\mathrm{int}}$ satisfies
@@ -307,6 +307,7 @@ theorem common_scaling_noisy_recovery {alpha₁ alpha₂ R lam : ℝ}
     {N₁ N₂ Rf Gf : Matrix (Fin 2) (Fin 2) ℤ}
     (hRf : IsLcrm N₁ N₂ Rf) (hGf : IsGcld N₁ N₂ Gf)
     (g : Fin 2 → ℝ) {r₁ r₂ dr₁ dr₂ : Fin 2 → ℤ}
+    (hfInt : vecRound (freqVec alpha₁ R lam M₁ g) ∈ fpdIntSet Rf)
     (hcong₁ : MatrixCongruent N₁ (vecRound (freqVec alpha₁ R lam M₁ g)) r₁)
     (hcong₂ : MatrixCongruent N₂ (vecRound (freqVec alpha₂ R lam M₂ g)) r₂)
     (hnoise : max ‖intVecToReal dr₁‖ ‖intVecToReal dr₂‖ < minLatticeLinfDist Gf / 4)
@@ -324,12 +325,12 @@ theorem common_scaling_noisy_recovery {alpha₁ alpha₂ R lam : ℝ}
     common_scaling_freqVec_eq hcs g
   have hcong₂' : MatrixCongruent N₂ (vecRound (freqVec alpha₁ R lam M₁ g)) r₂ := by
     rwa [hfreq]
-  have hest := robust_mdcrt_recovery hRf hGf hcong₁ hcong₂' hnoise hnowrap
+  have hest := robust_mdcrt_recovery hRf hGf hfInt hcong₁ hcong₂' hnoise hnowrap
   exact ⟨hest, common_scaling_noisy_bound_of_est halpha₁ hR g hest⟩
 
-/-- Strict noisy error bound improvement (`\label{eq:g_error_bound_noisy_special}` vs
-`\label{eq:s2_noisy_bound}`): for $k > 0$, removing the intermediate rounding step eliminates
-the extra $\frac{1}{k}$ term. -/
+/-- Strict noisy error bound improvement (Eq. (46) vs Eq. (30), `part2.tex:606–612` and
+`part2.tex:426–434`): for $k > 0$, removing the intermediate rounding step eliminates the extra
+$\frac{1}{k}$ term. -/
 theorem common_scaling_noisy_bound_lt_general {k : ℝ} (hk : 0 < k) (beta : ℝ)
     (dr₁ dr₂ : Fin 2 → ℝ) :
     |beta| * max ‖dr₁‖ ‖dr₂‖ + |beta| / 2 <
@@ -338,9 +339,9 @@ theorem common_scaling_noisy_bound_lt_general {k : ℝ} (hk : 0 < k) (beta : ℝ
   have hkpos : 0 < 1 / k := one_div_pos.mpr hk
   linarith
 
-/-- Strict weakening of the noisy robust recovery condition (`\label{eq:tau_f_condition}` vs
-`\label{eq:s2_noisy_condition}`): when $\Lambda = k|\beta|\Lambda_f$ with $k > 0$ and
-$\beta \ne 0$, the general condition $\frac{1}{2} + \frac{k\beta_{\max}}{2} +
+/-- Strict weakening of the noisy robust recovery condition (Eq. (43) vs Eq. (29),
+`part2.tex:582–584` and `part2.tex:415–423`): when $\Lambda = k|\beta|\Lambda_f$ with $k > 0$
+and $\beta \ne 0$, the general condition $\frac{1}{2} + \frac{k\beta_{\max}}{2} +
 k\max_{j=1,2}(|\beta_j|\|\Delta\mathbf{r}_j\|_\infty) < \frac{\Lambda}{4}$ strictly implies
 $\max_{j=1,2}\|\Delta\mathbf{r}_j\|_\infty < \frac{\Lambda_f}{4}$. -/
 theorem common_scaling_noisy_condition_weaker {k beta Lambda_f : ℝ}

@@ -28,7 +28,7 @@ and linear `k`-cacti from Section 4.2 of `arXiv:2605.14882v1` under standard Lea
 
 - **Maximality predicates & canonical models on `Fin (m * k)`**: `exists_iso_fin_of_isKCactus`,
   `IsMaxKCactus`, `IsMaxLinearKCactus`, `exists_isMaxKCactus`, `exists_isMaxLinearKCactus`.
-- **Lemma 4.4 (`\label{structurallma}`, lines 1440–1492)**: edge partition into cycles and
+- **Lemma 4.4 (lines 1440–1492)**: edge partition into cycles and
   pendant `k`-trees (`isMaxKCactus_edge_in_cycle_or_pendantKTree`,
   `isMaxLinearKCactus_edge_in_cycle_or_pendantKTree`), degree-`1` cycle-vertex property and
   shared-cycle vertex degree `2` (`isMaxKCactus_degree_eq_one_of_cycle_degree_eq_one`,
@@ -38,7 +38,7 @@ and linear `k`-cacti from Section 4.2 of `arXiv:2605.14882v1` under standard Lea
   (`isMaxKCactus_cycle_length_eq_two`, `isMaxLinearKCactus_cycle_length_eq_three`), and pendant
   leaf-bundle / cycle-hub lemmas (`isMaxKCactus_pendantEdge_in_cycle_traceVert`,
   `isMaxLinearKCactus_pendantEdge_in_cycle_traceVert`).
-- **Theorem 4.5 (`\label{MainresutCactus111}`, lines 1513–1578)**: unique maximization of the
+- **Theorem 4.5 (lines 1513–1578)**: unique maximization of the
   largest matching root on `Ca_k(m, t)` (`3 ≤ k`, `4 ≤ m`, `0 ≤ t`) by `extCactus k m t`
   (`extCactus_zero_iso_kStar`, `isMaxKCactus_iso_extCactus`,
   `largestMatchingRoot_le_extCactus_of_four_le`,
@@ -46,8 +46,7 @@ and linear `k`-cacti from Section 4.2 of `arXiv:2605.14882v1` under standard Lea
 
 ## Source correspondence
 
-- `arXiv:2605.14882v1`, Section 4.2 (`\label{structurallma}` and `\label{MainresutCactus111}`,
-  lines 1440–1578).
+- `arXiv:2605.14882v1`, Section 4.2 (Lemma 4.4 and Theorem 4.5, lines 1440–1578).
 -/
 
 public section
@@ -266,6 +265,7 @@ theorem exists_iso_fin_of_isKCactus {k m : ℕ} (hk : 1 ≤ k) (hm : 1 ≤ m) {H
 /-- A hypergraph `H` is *maximizing in `Ca_k(m, t)`* if it is a `k`-cactus of size `m` and cycle
 count `t` whose largest matching root dominates every `k`-cactus on `Fin (m * k)` of size `m` and
 cycle count `t`. -/
+@[nolint defsWithUnderscore]
 def IsMaxKCactus (k m t : ℕ) (H : Hypergraph V) : Prop :=
   IsKCactus k H ∧ H.size = m ∧ cycleCount H = t ∧
     ∀ G : Hypergraph (Fin (m * k)), IsKCactus k G → G.size = m → cycleCount G = t →
@@ -284,6 +284,7 @@ lemma isMaxKCactus_def (k m t : ℕ) (H : Hypergraph V) :
 /-- A hypergraph `H` is *maximizing in `LCa_k(m, t)`* if it is a linear `k`-cactus of size `m` and
 cycle count `t` whose largest matching root dominates every linear `k`-cactus on `Fin (m * k)` of
 size `m` and cycle count `t`. -/
+@[nolint defsWithUnderscore]
 def IsMaxLinearKCactus (k m t : ℕ) (H : Hypergraph V) : Prop :=
   IsLinearKCactus k H ∧ H.size = m ∧ cycleCount H = t ∧
     ∀ G : Hypergraph (Fin (m * k)), IsLinearKCactus k G → G.size = m → cycleCount G = t →
@@ -636,7 +637,7 @@ private lemma pendantEdge_in_cycle_traceVert_aux {k m t : ℕ} (hk : 2 ≤ k) (h
     let S_W := (kStar k T'.size).image iR
     let u_W := iL u'
     let v_W := iL v'
-    let s_W := iR (kStar_center k T'.size)
+    let s_W := iR (kStarCenter k T'.size)
     let φGW : G'.Iso G_W := isoImageOfInjOn G' iL Sum.inl_injective.injOn
     let φTW : T'.Iso T_W := isoImageOfInjOn T' iL Sum.inl_injective.injOn
     let φSW : (kStar k T'.size).Iso S_W := isoImageOfInjOn (kStar k T'.size) iR hiR.injOn

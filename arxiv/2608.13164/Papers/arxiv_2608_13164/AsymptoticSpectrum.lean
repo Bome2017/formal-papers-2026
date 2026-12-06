@@ -83,6 +83,7 @@ private theorem complex_sinc_star (z : ℂ) :
       RCLike.star_def, Complex.sin_conj, map_div₀]
 
 /-- Entire extension of `omegaTranscendental Bi ε` across `ω = 0` via `Complex.sinc`. -/
+@[nolint defsWithUnderscore]
 noncomputable def omegaEntire (Bi ε : ℝ) (ω : ℂ) : ℂ :=
   (1 - (ε : ℂ) * Complex.cos ω) - (Bi : ℂ) * (1 + (ε : ℂ)) * PaperLib.Complex.sinc ω
 
@@ -363,6 +364,7 @@ theorem tendsto_omegaTranscendental_strip_asym (Bi ε : ℝ) {B : ℝ} (hB : 0 <
   exact hbd.trans_lt hdiv
 
 /-- Leading-order asymptotic root function `1 - ε \cos ω` (`mcv-dual.tex`, lines 1860–1870). -/
+@[nolint defsWithUnderscore]
 noncomputable def omegaAsymFn (ε : ℝ) (ω : ℂ) : ℂ :=
   1 - (ε : ℂ) * Complex.cos ω
 
@@ -402,6 +404,7 @@ theorem deriv_omegaAsymFn (ε : ℝ) (ω : ℂ) :
   (hasDerivAt_omegaAsymFn ε ω).deriv
 
 /-- Asymptotic eigenvalue root `ω_k^∞` (`mcv-dual.tex`, eq. `eq:eig-asym`, lines 1872–1879). -/
+@[nolint defsWithUnderscore]
 noncomputable def asymptoticRoot (ε : ℝ) (k : ℤ) (s : ℝ) : ℂ :=
   ((if 0 < ε then 2 * (k : ℝ) * Real.pi else Real.pi + 2 * (k : ℝ) * Real.pi : ℝ) : ℂ) +
     ((s * Real.arcosh (1 / |ε|) : ℝ) : ℂ) * Complex.I
@@ -540,6 +543,7 @@ theorem analyticOrderNatAt_omegaAsymFn_asymptoticRoot {ε : ℝ} (hε0 : ε ≠ 
   rfl
 
 /-- Isolation radius `min (1/2) (arcosh (1 / |ε|) / 2)` around `asymptoticRoot ε k s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def asymptoticRadius (ε : ℝ) : ℝ :=
   min (1 / 2) (Real.arcosh (1 / |ε|) / 2)
 

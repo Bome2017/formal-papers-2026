@@ -18,9 +18,9 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # $\mathbb{Z}_4$-Valued Quadratic Bent Functions and Symmetric Spread Sets over $\mathbb{Z}_2$
 
-Formalization of the $\mathbb{Z}_4$ quadratic bent lemma and Proposition  in
+Formalization of the $\mathbb{Z}_4$ quadratic bent lemma and Section 3 Proposition in
 Section 3 (*Characteristic $2$*) of William M. Kantor's preprint *"MUBs from bent functions"*
-(`arXiv:2605.17594`), proved under standard Lean axioms.
+(`arXiv:2605.17594v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,14 +51,14 @@ Section 3 (*Characteristic $2$*) of William M. Kantor's preprint *"MUBs from ben
 - `MUBs_from_bent_functions,.tex`, Section 3 (`Characteristic 2`):
   - Lift and quadratic bent lemma (lines 666–701): `liftZMod4`, `liftVecZMod4`, `liftMatZMod4`,
     `modTwoRingHom`, `modTwoMat`, `quadBentZ4`, `quadBentZ4_add`, `isCharTwoBent_quadBentZ4`.
-  - Proposition  (lines 703–723): `IsSymmSpreadSetZMod2`,
+  - Section 3 Proposition (lines 703–723): `IsSymmSpreadSetZMod2`,
     `mubentOfSpreadSetZMod2`, `isCharTwoMubentSet_mubentOfSpreadSetZMod2`,
     `isCharTwoMubentSet_mubentOfSpreadSetZMod2_translate`,
     `exists_mubentSet_of_isSymmSpreadSetZMod2`, `not_isCharTwoMubentSet_unshifted_counterexample`.
 
 ## Formalization Notes
 
-- Proposition  (`arXiv:2605.17594v1`, Section 3, lines 703–723): the proposition
+- Section 3 Proposition (`arXiv:2605.17594v1`, Section 3, lines 703–723): the proposition
   states that every spread set $\Sigma$ of symmetric $n \times n$ matrices over $\mathbb{Z}_2$
   produces the mubent set $\{B_{\hat{R}}, 0 \mid R \in \Sigma \setminus \{0\}\}$, whereas the proof
   begins on line 713 by translating $\Sigma$ by an element $B_\bullet \in \Sigma$ so that
@@ -68,6 +68,11 @@ Section 3 (*Characteristic $2$*) of William M. Kantor's preprint *"MUBs from ben
   $5 \ne 4$, and contains the non-bent quadratic function `quadBentZ4 (liftMatZMod4 ceMat0)`
   (`not_isCharTwoMubentSet_unshifted_counterexample`). Both the normalized statement (`0 ∈ U`) and
   the general translated statement for arbitrary symmetric spread sets are proved below.
+- Positive dimension (`hn : 1 ≤ n`, so $N = 2^n \ge 2$) is assumed explicitly in
+  `isCharTwoMubentSet_mubentOfSpreadSetZMod2`,
+  `isCharTwoMubentSet_mubentOfSpreadSetZMod2_translate`, and
+  `exists_mubentSet_of_isSymmSpreadSetZMod2` (implicitly assumed in the preprint so that
+  distinct MUBs do not collapse in $\mathbb{C}^1$).
 -/
 
 public section
@@ -80,6 +85,7 @@ section ZMod4QuadraticBent
 
 /-- The canonical lift $\widehat{\cdot} : \mathbb{Z}_2 \to \mathbb{Z}_4$ sending $0 \mapsto 0$
 and $1 \mapsto 1$. -/
+@[nolint defsWithUnderscore]
 def liftZMod4 (x : ZMod 2) : ZMod 4 :=
   (x.val : ZMod 4)
 
@@ -95,6 +101,7 @@ lemma liftZMod4_zero : liftZMod4 0 = 0 := by rfl
 lemma liftZMod4_one : liftZMod4 1 = 1 := by rfl
 
 /-- Coordinatewise lift $\hat{v} \in \mathbb{Z}_4^n$ of a vector $v \in \mathbb{Z}_2^n$. -/
+@[nolint defsWithUnderscore]
 def liftVecZMod4 {n : ℕ} (v : Fin n → ZMod 2) : Fin n → ZMod 4 :=
   fun i ↦ liftZMod4 (v i)
 
@@ -108,6 +115,7 @@ lemma liftVecZMod4_apply {n : ℕ} (v : Fin n → ZMod 2) (i : Fin n) :
     liftVecZMod4 v i = liftZMod4 (v i) := by rfl
 
 /-- Entrywise lift $\hat{R} \in M_n(\mathbb{Z}_4)$ of a matrix $R \in M_n(\mathbb{Z}_2)$. -/
+@[nolint defsWithUnderscore]
 def liftMatZMod4 {n : ℕ} (R : Matrix (Fin n) (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 4) :=
   R.map liftZMod4
 
@@ -134,6 +142,7 @@ lemma isSymm_liftMatZMod4 {n : ℕ} {R : Matrix (Fin n) (Fin n) (ZMod 2)} (hR : 
   exact congrArg liftZMod4 (congr_fun (congr_fun hR.eq i) j)
 
 /-- Reduction modulo $2$ as a ring homomorphism $\mathbb{Z}_4 \to+* \mathbb{Z}_2$. -/
+@[nolint defsWithUnderscore]
 def modTwoRingHom : ZMod 4 →+* ZMod 2 :=
   ZMod.castHom (by norm_num : 2 ∣ 4) (ZMod 2)
 
@@ -141,6 +150,7 @@ def modTwoRingHom : ZMod 4 →+* ZMod 2 :=
 lemma modTwoRingHom_def : modTwoRingHom = ZMod.castHom (by norm_num : 2 ∣ 4) (ZMod 2) := by rfl
 
 /-- Reduction modulo $2$ on matrices over $\mathbb{Z}_4$. -/
+@[nolint defsWithUnderscore]
 def modTwoMat {n : ℕ} (M : Matrix (Fin n) (Fin n) (ZMod 4)) : Matrix (Fin n) (Fin n) (ZMod 2) :=
   M.map modTwoRingHom
 
@@ -216,6 +226,7 @@ lemma modTwoMat_neg {n : ℕ} (M : Matrix (Fin n) (Fin n) (ZMod 4)) :
 
 /-- The quadratic function $B_M(v) = \hat{v} M \hat{v}^T \in \mathbb{Z}_4$ associated with a
 matrix $M \in M_n(\mathbb{Z}_4)$. -/
+@[nolint defsWithUnderscore]
 def quadBentZ4 {n : ℕ} (M : Matrix (Fin n) (Fin n) (ZMod 4)) (v : Fin n → ZMod 2) : ZMod 4 :=
   dotProduct (liftVecZMod4 v) (M.mulVec (liftVecZMod4 v))
 
@@ -325,11 +336,12 @@ theorem isCharTwoBent_quadBentZ4 {n : ℕ} {M : Matrix (Fin n) (Fin n) (ZMod 4)}
 
 end ZMod4QuadraticBent
 
-section SpreadSetsAndErratum
+section SpreadSets
 
 /-- A *symmetric spread set* of $n \times n$ matrices over $\mathbb{Z}_2$ is a set $U$ of
 $2^n$ symmetric matrices such that every difference of two distinct matrices in $U$ has full
 rank $n$ (equivalently, nonzero determinant). -/
+@[nolint defsWithUnderscore]
 def IsSymmSpreadSetZMod2 (n : ℕ) (U : Set (Matrix (Fin n) (Fin n) (ZMod 2))) : Prop :=
   (∀ R ∈ U, R.IsSymm) ∧ U.ncard = 2 ^ n ∧ RankMetric.IsConstantRankDistDiffSet n U
 
@@ -387,6 +399,7 @@ lemma IsSymmSpreadSetZMod2.sub_const {n : ℕ} {U : Set (Matrix (Fin n) (Fin n) 
 
 /-- The literal set $\{ B_{\hat{R}}, 0 \mid R \in U \setminus \{0\} \}$ attached to a set
 $U$ of $n \times n$ matrices over $\mathbb{Z}_2$. -/
+@[nolint defsWithUnderscore]
 def mubentOfSpreadSetZMod2 (n : ℕ) (U : Set (Matrix (Fin n) (Fin n) (ZMod 2))) :
     Set ((Fin n → ZMod 2) → ZMod 4) :=
   insert 0 ((fun R ↦ quadBentZ4 (liftMatZMod4 R)) '' (U \ {0}))
@@ -491,6 +504,7 @@ theorem exists_mubentSet_of_isSymmSpreadSetZMod2 {n : ℕ} (hn : 1 ≤ n)
 
 /-- First matrix $\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$ of the unshifted $2 \times 2$
 counterexample spread set. -/
+@[nolint defsWithUnderscore]
 def ceMat0 : Matrix (Fin 2) (Fin 2) (ZMod 2) :=
   Matrix.of fun
     | 0, 0 => 1
@@ -498,8 +512,19 @@ def ceMat0 : Matrix (Fin 2) (Fin 2) (ZMod 2) :=
     | 1, 0 => 1
     | 1, 1 => 1
 
+/-- Definitional expansion of `ceMat0`. -/
+lemma ceMat0_def :
+    ceMat0 =
+      Matrix.of (fun
+        | 0, 0 => 1
+        | 0, 1 => 1
+        | 1, 0 => 1
+        | 1, 1 => 1 : Fin 2 → Fin 2 → ZMod 2) := by
+  rfl
+
 /-- Second matrix $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ of the unshifted $2 \times 2$
 counterexample spread set. -/
+@[nolint defsWithUnderscore]
 def ceMat1 : Matrix (Fin 2) (Fin 2) (ZMod 2) :=
   Matrix.of fun
     | 0, 0 => 0
@@ -507,8 +532,19 @@ def ceMat1 : Matrix (Fin 2) (Fin 2) (ZMod 2) :=
     | 1, 0 => 1
     | 1, 1 => 0
 
+/-- Definitional expansion of `ceMat1`. -/
+lemma ceMat1_def :
+    ceMat1 =
+      Matrix.of (fun
+        | 0, 0 => 0
+        | 0, 1 => 1
+        | 1, 0 => 1
+        | 1, 1 => 0 : Fin 2 → Fin 2 → ZMod 2) := by
+  rfl
+
 /-- Third matrix $\begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}$ of the unshifted $2 \times 2$
 counterexample spread set. -/
+@[nolint defsWithUnderscore]
 def ceMat2 : Matrix (Fin 2) (Fin 2) (ZMod 2) :=
   Matrix.of fun
     | 0, 0 => 0
@@ -516,8 +552,19 @@ def ceMat2 : Matrix (Fin 2) (Fin 2) (ZMod 2) :=
     | 1, 0 => 0
     | 1, 1 => 1
 
+/-- Definitional expansion of `ceMat2`. -/
+lemma ceMat2_def :
+    ceMat2 =
+      Matrix.of (fun
+        | 0, 0 => 0
+        | 0, 1 => 0
+        | 1, 0 => 0
+        | 1, 1 => 1 : Fin 2 → Fin 2 → ZMod 2) := by
+  rfl
+
 /-- Fourth matrix $\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$ of the unshifted $2 \times 2$
 counterexample spread set. -/
+@[nolint defsWithUnderscore]
 def ceMat3 : Matrix (Fin 2) (Fin 2) (ZMod 2) :=
   Matrix.of fun
     | 0, 0 => 1
@@ -525,9 +572,25 @@ def ceMat3 : Matrix (Fin 2) (Fin 2) (ZMod 2) :=
     | 1, 0 => 0
     | 1, 1 => 0
 
+/-- Definitional expansion of `ceMat3`. -/
+lemma ceMat3_def :
+    ceMat3 =
+      Matrix.of (fun
+        | 0, 0 => 1
+        | 0, 1 => 0
+        | 1, 0 => 0
+        | 1, 1 => 0 : Fin 2 → Fin 2 → ZMod 2) := by
+  rfl
+
 /-- Explicit $4$-element symmetric spread set in $M_2(\mathbb{Z}_2)$ that does not contain $0$. -/
+@[nolint defsWithUnderscore]
 def charTwoCounterexampleSpreadSet : Set (Matrix (Fin 2) (Fin 2) (ZMod 2)) :=
   {ceMat0, ceMat1, ceMat2, ceMat3}
+
+/-- Definitional expansion of `charTwoCounterexampleSpreadSet`. -/
+lemma charTwoCounterexampleSpreadSet_def :
+    charTwoCounterexampleSpreadSet = {ceMat0, ceMat1, ceMat2, ceMat3} := by
+  rfl
 
 private lemma ceMat0_ne_ceMat1 : ceMat0 ≠ ceMat1 := fun h ↦ by
   have h0 := congr_fun (congr_fun h 0) 0; simp [ceMat0, ceMat1] at h0
@@ -718,6 +781,6 @@ theorem charTwoCounterexampleSpreadSet_shifted_mubent :
     isSymmSpreadSetZMod2_charTwoCounterexampleSpreadSet
     (by simp [charTwoCounterexampleSpreadSet])
 
-end SpreadSetsAndErratum
+end SpreadSets
 
 end Papers.arxiv_2605_17594

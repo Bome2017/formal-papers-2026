@@ -752,4 +752,6 @@ theorem innerTree_rpc_lower_bound {L f : ℕ} (hL : 1 ≤ L) (hf : 1 ≤ f)
     rw [hfe_eq]
     exact Finset.mem_image_of_mem _ hd₂
 
+attribute [nolint defsWithUnderscore] InnerTreeNode innerTreeDigraph
+
 end Papers.arxiv_2604_27966

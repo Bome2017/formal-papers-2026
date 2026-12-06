@@ -39,25 +39,23 @@ directly on `PaperLib.Probability.MarkovChain.ForwardFiltering`:
 ## Source correspondence
 
 * `paper.tex`, Section V-A (lines 353–455):
-  Eqs. `\label{eq:trans-maintain}`–`\label{eq:boundary-transition}` (`trellisMaintainProb`,
-  `trellisGrowProb`, `trellisResetProb`, `trellisTransition`, `trellisKernel`,
-  `isStochasticMatrix_trellisKernel`), Eq. `\label{eq:dyadic-lattice}` (`dyadicLattice`), Eqs.
-  `\label{eq:predictive-likelihood}`–`\label{eq:prior-step}` (`uniformInitialPrior`,
-  `frameLikelihood`, `marginalFrameEvidence`, `filteredPosterior`, `propagatePrior`,
-  `trellisPriorSeq`, `trellisPosteriorSeq`), Theorem 3 (`\label{thm:state-exactness}`, Eq.
-  `\label{eq:state-exactness}`, `markovSchedulePrior`,
+  Eqs. (31)–(34) (`paper.tex:358-381`, `trellisMaintainProb`, `trellisGrowProb`,
+  `trellisResetProb`, `trellisTransition`, `trellisKernel`, `isStochasticMatrix_trellisKernel`),
+  Eq. (35) (`paper.tex:383`, `dyadicLattice`), Eqs. (36)–(40) (`paper.tex:399-436`,
+  `uniformInitialPrior`, `frameLikelihood`, `marginalFrameEvidence`, `filteredPosterior`,
+  `propagatePrior`, `trellisPriorSeq`, `trellisPosteriorSeq`), and Theorem 3
+  (`paper.tex:438-450`, Eq. (41), `markovSchedulePrior`,
   `prod_marginalFrameEvidence_eq_universalMixture`,
   `prod_marginalFrameEvidence_trellisTransition_eq_universalMixture`).
 
 ## Formalization notes
 
-1. **Section V-A, Eqs. `\label{eq:trans-maintain}`–`\label{eq:trans-reset}` and
-   `\label{eq:prior-reset}`–`\label{eq:prior-step}`**: At $s = 0$, both `maintain` ($s \to s$) and
-   `reset` ($s \to 0$) map to $0$ (each with probability $1/3$ when $s_{\max} \ge 1$). Omitting the
-   $0 \to 0$ maintain term loses mass $\mu_m(0) P_{\mathrm{maintain}}(0 \mid 0)$
-   (`sum_literalPaperPriorUpdate_ne_one`); summing all admissible action rates restores
-   row-stochasticity (`isStochasticMatrix_trellisKernel`).
-2. **Section V-A, Theorem 3 (`\label{thm:state-exactness}`, Eq. `\label{eq:state-exactness}`)**:
+1. **Section V-A, Eqs. (31)–(33) (`paper.tex:358-371`) and Eqs. (39)–(40) (`paper.tex:423-436`)**:
+   At $s = 0$, both `maintain` ($s \to s$) and `reset` ($s \to 0$) map to $0$ (each with probability
+   $1/3$ when $s_{\max} \ge 1$). Omitting the $0 \to 0$ maintain term loses mass
+   $\mu_m(0) P_{\mathrm{maintain}}(0 \mid 0)$ (`sum_literalPaperPriorUpdate_ne_one`); summing all
+   admissible action rates restores row-stochasticity (`isStochasticMatrix_trellisKernel`).
+2. **Section V-A, Theorem 3 (`paper.tex:438-450`, Eq. (41))**:
    Conditioning on run depth $(r, g, u) = (0, s, 0)$ yields the Markovian kernel $P_T(s' \mid s)$,
    matching `markovSchedulePrior` rather than `dirichletSchedulePrior`
    (`trellis_prod_ne_dirichlet_universalMixture`).
@@ -229,7 +227,7 @@ theorem isStochasticMatrix_trellisKernel (s_max : ℕ) :
     ProbabilityTheory.IsStochasticMatrix (trellisKernel s_max) :=
   ⟨fun s next ↦ trellisTransition_nonneg s next, fun s ↦ sum_trellisTransition s⟩
 
-instance {s_max : ℕ} :
+instance instDecidablePredDyadicMem {s_max : ℕ} :
     DecidablePred (fun s : Fin (s_max + 1) ↦ s.1 = 0 ∨ ∃ r : ℕ, s.1 = 2 ^ r) := fun s ↦
   decidable_of_iff (s.1 = 0 ∨ ∃ r < s.1 + 1, s.1 = 2 ^ r) <|
     or_congr_right ⟨fun ⟨r, _, hr⟩ ↦ ⟨r, hr⟩,
@@ -775,5 +773,12 @@ theorem trellisRecursion_nonvacuous :
     isProbDist_uniformInitialPrior 2,
     prod_marginalFrameEvidence_trellisTransition_eq_universalMixture
       (isProbDist_uniformInitialPrior 2) 1 d⟩
+
+attribute [nolint defsWithUnderscore]
+  trellisMaintainProb trellisGrowProb trellisResetProb trellisTransition trellisKernel
+  instDecidablePredDyadicMem dyadicLattice uniformInitialPrior frameLikelihood
+  marginalFrameEvidence filteredPosterior propagatePrior trellisPriorSeq trellisPosteriorSeq
+  markovSchedulePrior instDecidablePredForallFinHAddNatOfNatIsAdmissiblePathIsAdmissibleTransition
+  literalPaperPriorUpdate discrepancyCounterexampleLoss
 
 end Papers.arxiv_2610_37795

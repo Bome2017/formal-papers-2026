@@ -283,6 +283,7 @@ theorem morseCoordPsi_schrodinger_boundState {g : ℝ} (hg : 1 / 2 ≤ g) (G_n :
 
 /-- Unitary Fourier transform $\mathcal{F}[f](p) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{\infty}
 e^{-\mathrm{i} p x} f(x)\,\mathrm{d}x$. -/
+@[nolint defsWithUnderscore]
 def morseFourier (f : ℝ → ℂ) (p : ℝ) : ℂ :=
   (Real.sqrt (2 * Real.pi) : ℂ)⁻¹ *
     ∫ x : ℝ, Complex.exp (-Complex.I * (p : ℂ) * (x : ℂ)) * f x
@@ -612,6 +613,80 @@ theorem morseFourier_exp_neg_mul_morseCoordPsi {g : ℝ} (hg : 0 < g) (G_n : ℝ
       shiftOp (j : ℤ) (fun q ↦ morseMomPsiSD (g : ℂ)
         ((G_n : ℂ) * (2 : ℂ) ^ ((g : ℂ) - (n : ℂ) - 1 / 2) / (Real.sqrt (2 * Real.pi) : ℂ))
         n q) (p : ℂ) := (fourier_complex_morseCoordPsi_shift hg G_n hn j p).2
+
+/-- Threshold sharpness for `integrable_exp_mul_morseCoordPsi` and `morseFourier_morseCoordPsi`:
+at the zero-energy threshold $g = n + 1/2$ ($n \le \lfloor g - 1/2 \rfloor$ with
+$\neg(n < g - 1/2)$), for any $G_n \ne 0$ and $p \in \mathbb{R}$, $\psi_n(x) \to G_n$ as
+$x \to +\infty$, so $x \mapsto e^{-\mathrm{i} p x}\psi_n(x)$ is not Lebesgue integrable on
+$\mathbb{R}$. -/
+theorem not_integrable_exp_mul_morseCoordPsi_threshold (n : ℕ) {G_n : ℝ} (hG : G_n ≠ 0)
+    (p : ℝ) :
+    let g : ℝ := (n : ℝ) + 1 / 2
+    n ≤ morseBoundCount g ∧ ¬ ((n : ℝ) < g - 1 / 2) ∧
+      ¬ Integrable (fun x : ℝ ↦
+        Complex.exp (-Complex.I * (p : ℂ) * (x : ℂ)) * (morseCoordPsi g G_n n x : ℂ)) := by
+  intro g
+  have hbc : morseBoundCount g = n := by
+    have hfl : ⌊g - 1 / 2⌋ = (n : ℤ) := by
+      have : g - 1 / 2 = (n : ℝ) := by dsimp [g]; ring
+      rw [this, Int.floor_natCast]
+    rw [morseBoundCount_apply, hfl, Int.toNat_natCast]
+  refine ⟨hbc.symm.le, by dsimp [g]; linarith, fun hint ↦ ?_⟩
+  have hexp0 : Tendsto (fun x : ℝ ↦ Real.exp (-x)) atTop (𝓝 0) :=
+    Real.tendsto_exp_atBot.comp tendsto_neg_atTop_atBot
+  have hk0 : kummerPoly n (2 * g - 2 * (n : ℝ)) 0 = 1 := by
+    rw [kummerPoly, Finset.sum_range_succ']
+    have h0 : kummerPolyCoeff n (2 * g - 2 * (n : ℝ)) 0 * (0 : ℝ) ^ 0 = 1 := by
+      simp [kummerPolyCoeff]
+    have hsum0 : ∑ k ∈ Finset.range n,
+        kummerPolyCoeff n (2 * g - 2 * (n : ℝ)) (k + 1) * (0 : ℝ) ^ (k + 1) = 0 :=
+      Finset.sum_eq_zero fun k _ ↦ by simp [zero_pow (Nat.succ_ne_zero k)]
+    rw [hsum0, h0, zero_add]
+  have hcont_k : Continuous (fun y : ℝ ↦ kummerPoly n (2 * g - 2 * (n : ℝ)) y) := by
+    unfold kummerPoly; fun_prop
+  have hlim_k : Tendsto (fun x : ℝ ↦ kummerPoly n (2 * g - 2 * (n : ℝ)) (2 * g * Real.exp (-x)))
+      atTop (𝓝 1) := by
+    simpa only [Function.comp_def, mul_zero, hk0] using
+      (hcont_k.continuousAt.tendsto).comp (tendsto_const_nhds.mul hexp0)
+  have hlim_exp : Tendsto (fun x : ℝ ↦ Real.exp (-(g * Real.exp (-x)))) atTop (𝓝 1) := by
+    simpa only [Function.comp_def, mul_zero, neg_zero, Real.exp_zero] using
+      (Real.continuous_exp.continuousAt.tendsto).comp ((tendsto_const_nhds.mul hexp0).neg)
+  have hlim_psi : Tendsto (fun x : ℝ ↦ morseCoordPsi g G_n n x) atTop (𝓝 G_n) := by
+    have hfn : (fun x : ℝ ↦ morseCoordPsi g G_n n x) =
+        fun x : ℝ ↦ G_n * Real.exp (-(g * Real.exp (-x))) *
+          kummerPoly n (2 * g - 2 * (n : ℝ)) (2 * g * Real.exp (-x)) := by
+      ext x
+      rw [morseCoordPsi_eq_coordWeight_mul_kummerPoly, coordWeight]
+      have hpow : (2 * g * Real.exp (-x)) ^ (g - (n : ℝ) - 1 / 2) = 1 := by
+        have : g - (n : ℝ) - 1 / 2 = 0 := by dsimp [g]; ring
+        rw [this, Real.rpow_zero]
+      rw [hpow, mul_one]
+    rw [hfn]
+    simpa only [mul_one] using ((tendsto_const_nhds.mul hlim_exp).mul hlim_k)
+  have hlim_norm : Tendsto (fun x : ℝ ↦
+      ‖Complex.exp (-Complex.I * (p : ℂ) * (x : ℂ)) * (morseCoordPsi g G_n n x : ℂ)‖)
+      atTop (𝓝 |G_n|) := by
+    have hnorm : (fun x : ℝ ↦
+        ‖Complex.exp (-Complex.I * (p : ℂ) * (x : ℂ)) * (morseCoordPsi g G_n n x : ℂ)‖) =
+        fun x : ℝ ↦ |morseCoordPsi g G_n n x| := by
+      ext x
+      rw [norm_mul, Complex.norm_exp,
+        show (-Complex.I * (p : ℂ) * (x : ℂ)).re = 0 by simp,
+        Real.exp_zero, one_mul, Complex.norm_real, Real.norm_eq_abs]
+    rw [hnorm]
+    exact hlim_psi.abs
+  obtain ⟨M, hM⟩ := eventually_atTop.mp
+    (hlim_norm.eventually (le_mem_nhds (half_lt_self (abs_pos.mpr hG))))
+  have hconst_int : IntegrableOn (fun _ : ℝ ↦ (|G_n| / 2 : ℝ)) (Set.Ici M) := by
+    refine hint.norm.integrableOn.mono' aestronglyMeasurable_const ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ici] with x hx
+    rw [Real.norm_of_nonneg (by positivity)]
+    exact hM x hx
+  rw [integrableOn_const_iff] at hconst_int
+  rcases hconst_int with hzero | hvol
+  · have hhalf : |G_n| / 2 = 0 := by simpa using hzero
+    exact hG (abs_eq_zero.mp (by linarith))
+  · exact absurd hvol (by simp [Real.volume_Ici])
 
 private lemma integrable_morseCoordPsi_ofReal {g : ℝ} (hg : 0 < g) (G_n : ℝ) {n : ℕ}
     (hn : (n : ℝ) < g - 1 / 2) : Integrable (fun x : ℝ ↦ (morseCoordPsi g G_n n x : ℂ)) := by

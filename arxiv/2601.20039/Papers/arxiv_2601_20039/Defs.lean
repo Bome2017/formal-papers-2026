@@ -39,7 +39,7 @@ Shared definitions and foundational lemmas for Vedat Levi Alev and Uriya A. Firs
 2. Hit-count law `hitsLaw`, confinement probability `confinementProb`, normalized total variation
    distance `distTV`, samplers (`IsSampler`), Chernoff samplers (`IsChernoffSampler`), confiners
    (`IsConfiner`), dispersers (`IsDisperser`, `IsFuncDisperser`), confiner duality, the
-   sampler-to-confiner bridge, and the confinement profile `f_kr`.
+   sampler-to-confiner bridge, and the confinement profile `fKr`.
 3. Finite Bernoulli subset weights and expectations (`bernoulliWeight`, `bernoulliExpectation`)
    bridged directly to Mathlib's `ProbabilityTheory.setBernoulli`.
 4. Elementary real inequalities from §2.3 (`diff_trick`, `rpow_sub_rpow_le_mul`,
@@ -53,7 +53,7 @@ Shared definitions and foundational lemmas for Vedat Levi Alev and Uriya A. Firs
   `card_edges_div_card_verts_eq`, `avgDegree_eq_sparsity_mul_avgUniformity`
 - `hitsLaw`, `confinementProb`, `distTV`, `abs_measureReal_sub_le_distTV`, `IsSampler`,
   `IsChernoffSampler`, `IsConfiner`, `IsDisperser`, `isDisperser_iff_isConfiner`,
-  `IsFuncDisperser`, `IsConfiner.dual`, `IsSampler.isConfiner`, `f_kr`, `f_kr_zero`, `f_kr_one`,
+  `IsFuncDisperser`, `IsConfiner.dual`, `IsSampler.isConfiner`, `fKr`, `f_kr_zero`, `f_kr_one`,
   `f_kr_one_k`
 - `restrictFinset`, `bernoulliWeight`, `bernoulliExpectation`, `sum_bernoulliWeight_eq_one`,
   `sum_bernoulliWeight_filter_subset_disjoint`, `bernoulliExpectation_comp_sdiff`,
@@ -65,16 +65,16 @@ Shared definitions and foundational lemmas for Vedat Levi Alev and Uriya A. Firs
 ## Source correspondence
 
 `main.tex` (`arXiv:2601.20039`):
-- `\label{eq:eps_sampler}`, `\label{eq:eps_confiner}` (§1.2):
+- `(ε, p)`-sampler definition, `(ε, p)`-confiner definition (§1.2):
   `IsSampler`, `IsChernoffSampler`, `IsConfiner`, `IsSampler.isConfiner`.
-- §1.3.3 & `\label{apx:dispersers}`: `IsFuncDisperser`, `IsDisperser`, `isDisperser_iff_isConfiner`.
-- `\label{subsec:hypergraphs}`, `\label{PR:conf_duality}` (§2.2):
+- §1.3.3 & Appendix A: `IsFuncDisperser`, `IsDisperser`, `isDisperser_iff_isConfiner`.
+- Proposition 2.7 (§2.2):
   `confinedEdges`, `coveredVerts`, `avgUniformity`, `maxUniformity`, `avgDegree`, `maxDegree`,
   `sparsity`, `IsPosRegular`, `hitsLaw`, `card_edges_div_card_verts_eq`, `IsConfiner.dual`.
-- `\label{LM:diff_trick}`, `\label{LM:log-vs-poly}` (§2.3): `diff_trick`,
+- Lemma 2.8, Lemma 2.12 (§2.3): `diff_trick`,
   `rpow_sub_rpow_le_mul`, `rpow_sub_rpow_le_mul_of_mem_Icc`, `rpow_sub_rpow_le_div_exp`,
   `mul_lt_one_sub_rpow`, `one_sub_rpow_le_neg_log_mul`, `log_one_sub_gt`, `log_le_rpow_of_ge`.
-- `\label{EQ:f-k-r-delta-dfn}` (§4, §6.1): `f_kr`, `f_kr_zero`, `f_kr_one`, `f_kr_one_k`.
+- Eq. (4.1) (§4, §6.1): `fKr`, `f_kr_zero`, `f_kr_one`, `f_kr_one_k`.
 
 -/
 
@@ -704,30 +704,30 @@ theorem IsSampler.isConfiner [DecidableEq V] {H : MultiHypergraph V E} {k : ℕ}
 
 /-- The confinement lower-bound profile function
 `f_{k, r}(x) = 1 - (1 - x)^(1/(r k)) + (1 - x)^(1/(r k)) (1 - (1 - x)^((r k - 1)/(r k)))^k`. -/
-def f_kr (k r x : ℝ) : ℝ :=
+def fKr (k r x : ℝ) : ℝ :=
   1 - (1 - x) ^ (1 / (r * k)) +
     (1 - x) ^ (1 / (r * k)) * (1 - (1 - x) ^ ((r * k - 1) / (r * k))) ^ k
 
 lemma f_kr_def (k r x : ℝ) :
-    f_kr k r x = 1 - (1 - x) ^ (1 / (r * k)) +
+    fKr k r x = 1 - (1 - x) ^ (1 / (r * k)) +
       (1 - x) ^ (1 / (r * k)) * (1 - (1 - x) ^ ((r * k - 1) / (r * k))) ^ k := by rfl
 
-/-- At `x = 0`, `f_kr k r 0 = 0` for `k ≠ 0`. -/
-theorem f_kr_zero {k r : ℝ} (hk : k ≠ 0) : f_kr k r 0 = 0 := by
-  simp [f_kr, Real.zero_rpow hk]
+/-- At `x = 0`, `fKr k r 0 = 0` for `k ≠ 0`. -/
+theorem f_kr_zero {k r : ℝ} (hk : k ≠ 0) : fKr k r 0 = 0 := by
+  simp [fKr, Real.zero_rpow hk]
 
-/-- At `x = 1`, `f_kr k r 1 = 1` for `k ≠ 0` and `r ≠ 0`. -/
-theorem f_kr_one {k r : ℝ} (hk : k ≠ 0) (hr : r ≠ 0) : f_kr k r 1 = 1 := by
+/-- At `x = 1`, `fKr k r 1 = 1` for `k ≠ 0` and `r ≠ 0`. -/
+theorem f_kr_one {k r : ℝ} (hk : k ≠ 0) (hr : r ≠ 0) : fKr k r 1 = 1 := by
   have hrk : 1 / (r * k) ≠ 0 := one_div_ne_zero (mul_ne_zero hr hk)
-  rw [f_kr]
+  rw [fKr]
   simp only [sub_self, Real.zero_rpow hrk, sub_zero, zero_mul, add_zero]
 
-/-- For `k = 1`, `r > 0`, and `x ∈ [0, 1]`, `f_kr 1 r x = x`. -/
-theorem f_kr_one_k {r x : ℝ} (hr : 0 < r) (hx : x ∈ Set.Icc (0 : ℝ) 1) : f_kr 1 r x = x := by
+/-- For `k = 1`, `r > 0`, and `x ∈ [0, 1]`, `fKr 1 r x = x`. -/
+theorem f_kr_one_k {r x : ℝ} (hr : 0 < r) (hx : x ∈ Set.Icc (0 : ℝ) 1) : fKr 1 r x = x := by
   rcases eq_or_lt_of_le hx.2 with rfl | hx1
   · exact f_kr_one one_ne_zero hr.ne'
   · have hpos : 0 < 1 - x := sub_pos.mpr hx1
-    unfold f_kr
+    unfold fKr
     rw [mul_one, Real.rpow_one, mul_sub, mul_one, ← Real.rpow_add hpos]
     have hexp : 1 / r + (r - 1) / r = 1 := by rw [← add_div, add_sub_cancel, div_self hr.ne']
     rw [hexp, Real.rpow_one]; ring

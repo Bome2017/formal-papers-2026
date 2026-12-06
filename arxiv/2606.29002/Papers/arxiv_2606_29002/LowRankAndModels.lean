@@ -48,8 +48,9 @@ Nested Picard Iteration Schemes for Open Quantum Systems Governed by the Lindbla
      equation (`Section 7.1`), initial condition `|10⟩⟨10|`, density-matrix preservation for all
      `t ≥ 0`, exact ODE verification `hasDerivAt_twoQubitExactDensity`, and instantiation on the
      paper's benchmark parameters (`J₀₁ = 1/5`, `μ = γ₁ = γ₂ = 1/50`).
-   - Multi-subsystem parameter instantiations for the `3 × 20` qudit-resonator system (`Table 2`)
-     and `4 × 4 × 10` two-qudit-resonator CNOT system (`Table 3`).
+   - Multi-subsystem parameter instantiations for the `3 × 20` qudit-resonator system (`Table 3`,
+     `main.tex:1045-1061`) and `4 × 4 × 10` two-qudit-resonator CNOT system (`Table 4`,
+     `main.tex:1123-1138`), in consistent `ns` / `GHz = ns⁻¹` units.
 
 ## Source correspondence
 
@@ -68,10 +69,13 @@ Nested Picard Iteration Schemes for Open Quantum Systems Governed by the Lindbla
 
 ## Formalization Notes
 
-None.
+- `quditResonatorModel` (`Section 7.2`, `Table 3`, `main.tex:1045-1061`) and
+  `twoQuditResonatorModel` (`Section 7.3`, `Table 4`, `main.tex:1123-1138, 1164-1167`) convert
+  all relaxation/dephasing times from `μs` to `ns` (`× 10³`) to match the `GHz` (`ns⁻¹`)
+  Hamiltonian frequencies, and encode `T₂¹ = ∞` in `quditResonatorModel` as `0`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder Matrix
 
@@ -82,6 +86,7 @@ namespace Papers.arxiv_2606_29002
 section LowRankFactor
 
 /-- Low-rank Gram-factor map `V ↦ V * Vᴴ` representing `\rho = V V^\dagger` (Section 6). -/
+@[expose, nolint defsWithUnderscore]
 def gramFactor {ι r : Type*} [Fintype r] (V : Matrix ι r ℂ) : Matrix ι ι ℂ := V * Vᴴ
 
 theorem gramFactor_def {ι r : Type*} [Fintype r] (V : Matrix ι r ℂ) :
@@ -91,11 +96,11 @@ theorem gramFactor_def {ι r : Type*} [Fintype r] (V : Matrix ι r ℂ) :
     (i j : ι) : gramFactor V i j = ∑ k : r, V i k * star (V j k) := rfl
 
 /-- Every Gram factor `V * Vᴴ` is positive semidefinite. -/
-theorem posSemidef_gramFactor {ι r : Type*} [Finite ι] [Fintype r] (V : Matrix ι r ℂ) :
+theorem posSemidef_gramFactor {ι r : Type*} [Fintype r] (V : Matrix ι r ℂ) :
     (gramFactor V).PosSemidef := Matrix.posSemidef_self_mul_conjTranspose V
 
 /-- Every Gram factor `V * Vᴴ` is Hermitian. -/
-theorem isHermitian_gramFactor {ι r : Type*} [Finite ι] [Fintype r] (V : Matrix ι r ℂ) :
+theorem isHermitian_gramFactor {ι r : Type*} [Fintype r] (V : Matrix ι r ℂ) :
     (gramFactor V).IsHermitian := (posSemidef_gramFactor V).isHermitian
 
 /-- `gramFactor V = 0` if and only if `V = 0`. -/
@@ -124,6 +129,7 @@ theorem gramFactor_sqrt_smul {ι r : Type*} [Fintype r] {c : ℝ} (hc : 0 ≤ c)
   rw [gramFactor_smul_real, Real.sq_sqrt hc]
 
 /-- Horizontal concatenation `[A  B]` of two low-rank factor matrices. -/
+@[expose, nolint defsWithUnderscore]
 def horizConcat {ι r₁ r₂ : Type*} (A : Matrix ι r₁ ℂ) (B : Matrix ι r₂ ℂ) :
     Matrix ι (r₁ ⊕ r₂) ℂ := Matrix.fromCols A B
 
@@ -144,6 +150,7 @@ theorem gramFactor_horizConcat {ι r₁ r₂ : Type*} [Fintype r₁] [Fintype r�
   simp [gramFactor_apply, Fintype.sum_sum_type]
 
 /-- Horizontal concatenation of an indexed family of low-rank factor blocks `V k`. -/
+@[expose, nolint defsWithUnderscore]
 def sigmaConcat {ι κ : Type*} {r : κ → Type*} (V : ∀ k, Matrix ι (r k) ℂ) :
     Matrix ι (Σ k, r k) ℂ := Matrix.of fun i ⟨k, j⟩ ↦ V k i j
 
@@ -173,6 +180,7 @@ private theorem gregoryWeight_pos_of_le_nine {p j : ℕ} (hp2 : 2 ≤ p) (hp9 : 
   exact (div_pos_iff_of_pos_right hden).mp hpos
 
 /-- Column index type for the Stage-1 offline low-rank factor `\widetilde{V}^{n+N_q^{(p)}}`. -/
+@[nolint defsWithUnderscore]
 abbrev OfflineFactorCol (α : Type*) (p : ℕ) (hp : 2 ≤ p)
     (r_hist : Fin (gregorySteps p) → Type*) : Type _ :=
   r_hist ⟨0, by rw [gregorySteps_def]; omega⟩ ⊕
@@ -181,6 +189,7 @@ abbrev OfflineFactorCol (α : Type*) (p : ℕ) (hp : 2 ≤ p)
 /-- Stage-1 offline low-rank factor matrix `\widetilde{V}^{n+N_q^{(p)}}` (Section 6, lines
 836–846), concatenating `U 0 * V^n` with `\sqrt{\omega_j^{(p)} \Delta t} U_j L_\alpha V^{n+j}`
 over `j = 0, \dots, N_q^{(p)} - 1` and jump channels `\alpha`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryNpiOfflineFactor {α ι : Type*} [Fintype ι]
     (L : α → Matrix ι ι ℂ) (U : ℕ → Matrix ι ι ℂ) (p : ℕ) (hp : 2 ≤ p) (dt : ℝ)
     {r_hist : Fin (gregorySteps p) → Type*}
@@ -227,6 +236,7 @@ theorem gramFactor_gregoryNpiOfflineFactor {α ι : Type*} [Fintype α] [Fintype
   simp only [Finset.mul_sum, Finset.sum_mul, Matrix.mul_assoc]
 
 /-- Column index type for the Stage-2 inner Picard low-rank factor `V^{n+N_q^{(p)}, k}`. -/
+@[expose, nolint defsWithUnderscore]
 def IterateFactorCol.{u, v} (α : Type v) (p : ℕ) (hp : 2 ≤ p)
     (r_hist : Fin (gregorySteps p) → Type u) : ℕ → Type (max u v)
   | 0 => ULift.{v} (r_hist ⟨gregorySteps p - 1, by rw [gregorySteps_def]; omega⟩)
@@ -234,7 +244,7 @@ def IterateFactorCol.{u, v} (α : Type v) (p : ℕ) (hp : 2 ≤ p)
       OfflineFactorCol α p hp r_hist ⊕ (Σ _ : α, IterateFactorCol α p hp r_hist k)
 
 /-- `Fintype` instance for the recursive Stage-2 column index type `IterateFactorCol`. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def fintypeIterateFactorCol (α : Type*) [Fintype α] (p : ℕ) (hp : 2 ≤ p)
     (r_hist : Fin (gregorySteps p) → Type*) [∀ j, Fintype (r_hist j)] :
     ∀ k, Fintype (IterateFactorCol α p hp r_hist k)
@@ -248,6 +258,7 @@ def fintypeIterateFactorCol (α : Type*) [Fintype α] (p : ℕ) (hp : 2 ≤ p)
 861–869), initialized at `V^{n+N_q^{(p)}-1}` and appending
 `\sqrt{\omega_{N_q^{(p)}}^{(p)} \Delta t} L_\alpha V^{n+N_q^{(p)}, k-1}` to
 `\widetilde{V}^{n+N_q^{(p)}}`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryNpiIterateFactor.{u, v, w} {α : Type v} {ι : Type w} [Fintype ι]
     (L : α → Matrix ι ι ℂ) (U : ℕ → Matrix ι ι ℂ) (p : ℕ) (hp : 2 ≤ p) (dt : ℝ)
     {r_hist : Fin (gregorySteps p) → Type u}
@@ -356,6 +367,7 @@ section TransmonModel
 
 /-- Single-qudit lowering matrix `a^{(n)}` of dimension `n × n` with `(i, j)` entry `\sqrt{j}`
 when `j = i + 1` and `0` otherwise (Section 2.1, lines 249–255). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def singleLowering (n : ℕ) : Matrix (Fin n) (Fin n) ℂ :=
   Matrix.of fun i j : Fin n ↦
     if j.1 = i.1 + 1 then ((Real.sqrt (j.1 : ℝ) : ℝ) : ℂ) else 0
@@ -370,10 +382,12 @@ theorem singleLowering_def (n : ℕ) :
 
 /-- Tensor-product basis index type `Fin (dims 0) × ⋯ × Fin (dims (Q - 1))` for a `Q`-subsystem
 quantum device. -/
+@[nolint defsWithUnderscore]
 abbrev MultiQuditIndex {Q : ℕ} (dims : Fin Q → ℕ) : Type := ∀ q : Fin Q, Fin (dims q)
 
 /-- Multi-subsystem lowering operator `a_k = I_{n_0} ⊗ ⋯ ⊗ a^{(n_k)} ⊗ ⋯ ⊗ I_{n_{Q-1}}` acting
 on subsystem `k` (Section 2.1, lines 240–246). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def subsystemLowering {Q : ℕ} (dims : Fin Q → ℕ) (k : Fin Q) :
     Matrix (MultiQuditIndex dims) (MultiQuditIndex dims) ℂ :=
   Matrix.of fun x y : MultiQuditIndex dims ↦
@@ -482,6 +496,7 @@ private theorem subsystemLowering_conjTranspose_comm_of_ne {Q : ℕ} (dims : Fin
 `∑_k (\omega_k a_k^\dagger a_k - (\xi_k/2) a_k^\dagger a_k^\dagger a_k a_k +`
 `\sum_{l > k} (J_{kl}(a_k^\dagger a_l + a_k a_l^\dagger) -`
 `\xi_{kl} a_k^\dagger a_k a_l^\dagger a_l))`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def transmonDriftHamiltonian {Q : ℕ} (dims : Fin Q → ℕ)
     (ω ξ : Fin Q → ℝ) (J ξ_cross : Fin Q → Fin Q → ℝ) :
     Matrix (MultiQuditIndex dims) (MultiQuditIndex dims) ℂ :=
@@ -510,6 +525,7 @@ theorem transmonDriftHamiltonian_def {Q : ℕ} (dims : Fin Q → ℕ)
 
 /-- Multi-subsystem control Hamiltonian `H_c(t) = \sum_{k=0}^{Q-1} f^k(t)(a_k + a_k^\dagger)`
 (Section 2.1, line 259). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def transmonControlHamiltonian {Q : ℕ} (dims : Fin Q → ℕ)
     (f : Fin Q → ℝ → ℝ) (t : ℝ) :
     Matrix (MultiQuditIndex dims) (MultiQuditIndex dims) ℂ :=
@@ -527,6 +543,7 @@ theorem transmonControlHamiltonian_def {Q : ℕ} (dims : Fin Q → ℕ)
 /-- Multi-subsystem transmon relaxation and pure-dephasing jump operators
 `\mathcal{L}_{1k} = (T_1^k)^{-1/2} a_k` and `\mathcal{L}_{2k} = (T_2^k)^{-1/2} a_k^\dagger a_k`
 (Section 2.1, line 263). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def transmonJumpOperators {Q : ℕ} (dims : Fin Q → ℕ)
     (T₁ T₂ : Fin Q → ℝ) :
     Fin 2 × Fin Q → Matrix (MultiQuditIndex dims) (MultiQuditIndex dims) ℂ
@@ -537,6 +554,7 @@ noncomputable def transmonJumpOperators {Q : ℕ} (dims : Fin Q → ℕ)
 
 /-- Multi-subsystem transmon Lindblad dissipator `\mathcal{L}(\rho)` (Section 2.1, lines
 269–279). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def transmonLindbladian {Q : ℕ} (dims : Fin Q → ℕ)
     (T₁ T₂ : Fin Q → ℝ) :
     Matrix (MultiQuditIndex dims) (MultiQuditIndex dims) ℂ →ₗ[ℂ]
@@ -544,6 +562,7 @@ noncomputable def transmonLindbladian {Q : ℕ} (dims : Fin Q → ℕ)
   QuantumInformation.lindbladian (transmonJumpOperators dims T₁ T₂)
 
 /-- Rotating-frame detuning `\eta_{kl} = \omega_k^r - \omega_l^r` (Section 7, line 922). -/
+@[expose, nolint defsWithUnderscore]
 def rwaDetuning {Q : ℕ} (ωr : Fin Q → ℝ) (k l : Fin Q) : ℝ := ωr k - ωr l
 
 theorem rwaDetuning_def {Q : ℕ} (ωr : Fin Q → ℝ) (k l : Fin Q) :
@@ -551,6 +570,7 @@ theorem rwaDetuning_def {Q : ℕ} (ωr : Fin Q → ℝ) (k l : Fin Q) :
 
 /-- Rotating-wave transformed drift Hamiltonian `\widetilde{H}_d(t)` (Section 7, lines
 897–911). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rwaDriftHamiltonian {Q : ℕ} (dims : Fin Q → ℕ)
     (ω ωr ξ : Fin Q → ℝ) (J ξ_cross : Fin Q → Fin Q → ℝ) (t : ℝ) :
     Matrix (MultiQuditIndex dims) (MultiQuditIndex dims) ℂ :=
@@ -571,6 +591,7 @@ noncomputable def rwaDriftHamiltonian {Q : ℕ} (dims : Fin Q → ℕ)
 
 /-- Rotating-wave transformed control Hamiltonian `\widetilde{H}_c(t)` (Section 7, lines
 912–918). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rwaControlHamiltonian {Q : ℕ} (dims : Fin Q → ℕ)
     (pCtrl qCtrl : Fin Q → ℝ → ℝ) (t : ℝ) :
     Matrix (MultiQuditIndex dims) (MultiQuditIndex dims) ℂ :=
@@ -755,6 +776,7 @@ section TwoQubitAndBenchmarks
 
 /-- Two-qubit dipole-dipole interaction Hamiltonian `H = J_{01}(a_0^\dagger a_1 + a_0 a_1^\dagger)`
 in the computational basis `|00⟩, |01⟩, |10⟩, |11⟩` (Section 7.1, line 940). -/
+@[expose, nolint defsWithUnderscore]
 def twoQubitHamiltonian (J₀₁ : ℝ) : Matrix (Fin 4) (Fin 4) ℂ :=
   Matrix.of fun i j : Fin 4 ↦
     if (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 1) then (J₀₁ : ℂ) else 0
@@ -777,6 +799,7 @@ theorem isHermitian_twoQubitHamiltonian (J₀₁ : ℝ) :
 `\mathcal{L}_{20} = \sqrt{\gamma_1}\,a_0^\dagger a_0`, and
 `\mathcal{L}_{21} = \sqrt{\gamma_2}\,a_1^\dagger a_1` for the two-qubit system (Section 7.1,
 lines 942–946). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def twoQubitJumps (μ γ₁ γ₂ : ℝ) : Fin 4 → Matrix (Fin 4) (Fin 4) ℂ
   | 0 => Matrix.of fun i j : Fin 4 ↦
       if (i = 0 ∧ j = 2) ∨ (i = 1 ∧ j = 3) then ((Real.sqrt μ : ℝ) : ℂ) else 0
@@ -788,14 +811,17 @@ noncomputable def twoQubitJumps (μ γ₁ γ₂ : ℝ) : Fin 4 → Matrix (Fin 4
       if (i = 1 ∧ j = 1) ∨ (i = 3 ∧ j = 3) then ((Real.sqrt γ₂ : ℝ) : ℂ) else 0
 
 /-- Effective coherence decay parameter `a = (\gamma_1 + \gamma_2)/4` (Section 7.1, line 950). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def twoQubitDecayRateA (γ₁ γ₂ : ℝ) : ℝ := (γ₁ + γ₂) / 4
 
 /-- Rabi-type oscillation frequency `b = \sqrt{4 J_{01}^2 - a^2}` (Section 7.1, line 951). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def twoQubitOscFreqB (J₀₁ γ₁ γ₂ : ℝ) : ℝ :=
   Real.sqrt (4 * J₀₁ ^ 2 - (twoQubitDecayRateA γ₁ γ₂) ^ 2)
 
 /-- Exact closed-form density matrix `\rho(t)` of the two-qubit Lindblad master equation from
 initial state `\rho(0) = |10\rangle\langle 10|` (Section 7.1, lines 956–991). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def twoQubitExactDensity (J₀₁ μ γ₁ γ₂ t : ℝ) : Matrix (Fin 4) (Fin 4) ℂ :=
   let a := twoQubitDecayRateA γ₁ γ₂
   let b := twoQubitOscFreqB J₀₁ γ₁ γ₂
@@ -1095,47 +1121,59 @@ structure TransmonDeviceModel (Q : ℕ) where
   /-- Dipole-dipole coupling coefficients `J_{kl} \ge 0`. -/
   J : Fin Q → Fin Q → ℝ
   /-- Cross-Kerr coefficients `\xi_{kl} \ge 0`. -/
-  ξ_cross : Fin Q → Fin Q → ℝ
+  ξCross : Fin Q → Fin Q → ℝ
   /-- Subsystem relaxation times `T_1^k` (`0` encodes `\infty`, i.e., zero relaxation rate). -/
   T₁ : Fin Q → ℝ
   /-- Subsystem pure-dephasing times `T_2^k` (`0` encodes `\infty`, i.e., zero dephasing rate). -/
   T₂ : Fin Q → ℝ
 
+attribute [nolint defsWithUnderscore] TransmonDeviceModel.dims TransmonDeviceModel.ω
+  TransmonDeviceModel.ξ TransmonDeviceModel.J TransmonDeviceModel.ξCross TransmonDeviceModel.T₁
+  TransmonDeviceModel.T₂
+
 /-- Drift Hamiltonian `H_d` associated with a `TransmonDeviceModel`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def TransmonDeviceModel.driftHamiltonian {Q : ℕ} (M : TransmonDeviceModel Q) :
     Matrix (MultiQuditIndex M.dims) (MultiQuditIndex M.dims) ℂ :=
-  transmonDriftHamiltonian M.dims M.ω M.ξ M.J M.ξ_cross
+  transmonDriftHamiltonian M.dims M.ω M.ξ M.J M.ξCross
 
 /-- Lindblad dissipator `\mathcal{L}` associated with a `TransmonDeviceModel`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def TransmonDeviceModel.lindbladian {Q : ℕ} (M : TransmonDeviceModel Q) :
     Matrix (MultiQuditIndex M.dims) (MultiQuditIndex M.dims) ℂ →ₗ[ℂ]
       Matrix (MultiQuditIndex M.dims) (MultiQuditIndex M.dims) ℂ :=
   transmonLindbladian M.dims M.T₁ M.T₂
 
-/-- Qudit-resonator device configuration (`3 × 20` Hilbert space, Section 7.2, Table 2). -/
+/-- Qudit-resonator device configuration (`3 × 20` Hilbert space, Section 7.2, Table 3,
+`main.tex:1045-1061`), in consistent `ns` / `GHz = ns⁻¹` units (`T₁⁰ = 80 μs = 80e3 ns`,
+`T₁¹ = 0.3892 μs = 0.3892e3 ns`, `T₂⁰ = 26 μs = 26e3 ns`, and `T₂¹ = ∞` encoded by `0`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def quditResonatorModel : TransmonDeviceModel 2 where
   dims := ![3, 20]
   ω := ![2 * Real.pi * 4.41666, 2 * Real.pi * 6.84081]
   ξ := ![2 * Real.pi * 0.23056, 0]
   J := fun _ _ ↦ 0
-  ξ_cross := fun k l ↦ if k = 0 ∧ l = 1 then 1.176e-3 else 0
-  T₁ := ![80, 0.3892]
-  T₂ := ![26, 0]
+  ξCross := fun k l ↦ if k = 0 ∧ l = 1 then 1.176e-3 else 0
+  T₁ := ![80e3, 0.3892e3]
+  T₂ := ![26e3, 0]
 
 /-- Two-qudit-resonator CNOT device configuration (`4 × 4 × 10` Hilbert space, Section 7.3,
-Table 3 and lines 1164–1167). -/
+Table 4, `main.tex:1123-1138, 1164-1167`), in consistent `ns` / `GHz = ns⁻¹` units
+(`T₁¹, T₁² = 40 μs = 40e3 ns`, `T₁ᴿ = 200 μs = 200e3 ns`, `T₂¹, T₂² = 20 μs = 20e3 ns`,
+`T₂ᴿ = 500 μs = 500e3 ns`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def twoQuditResonatorModel : TransmonDeviceModel 3 where
   dims := ![4, 4, 10]
   ω := ![2 * Real.pi * 4.11, 2 * Real.pi * 4.82, 2 * Real.pi * 7.84]
   ξ := ![2 * Real.pi * 0.220, 2 * Real.pi * 0.225, 2 * Real.pi * 2.83e-5]
   J := fun _ _ ↦ 0
-  ξ_cross := fun k l ↦
+  ξCross := fun k l ↦
     if k = 0 ∧ l = 1 then 2 * Real.pi * 1.00e-6
     else if k = 0 ∧ l = 2 then 2 * Real.pi * 2.49e-3
     else if k = 1 ∧ l = 2 then 2 * Real.pi * 2.52e-3
     else 0
-  T₁ := ![40, 40, 200]
-  T₂ := ![20, 20, 500]
+  T₁ := ![40e3, 40e3, 200e3]
+  T₂ := ![20e3, 20e3, 500e3]
 
 /-- Non-vacuity witness: both multi-subsystem benchmark models (`3 × 20` qudit-resonator and
 `4 × 4 × 10` two-qudit-resonator) have Hermitian drift Hamiltonians and traceless Lindbladians. -/

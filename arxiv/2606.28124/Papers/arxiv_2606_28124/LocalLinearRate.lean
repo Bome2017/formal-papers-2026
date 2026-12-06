@@ -67,15 +67,15 @@ conditional local logarithmic iteration complexity (`O(log(1/ε))`) from `arXiv:
 
 ## Source correspondence
 
-- `\label{ass:RSC}`: `HasRestrictedStrongConvexity`, `lipschitzOn_restrictedGrad_of_rsc`,
+- Assumption 4: `HasRestrictedStrongConvexity`, `lipschitzOn_restrictedGrad_of_rsc`,
   `restrictedObj_descent_le_of_rsc`, `strongConvexOn_restrictedObj_of_rsc`,
   `restrictedObj_strongConvex_tangent_le_of_rsc`.
-- `\label{ass:pg-nondeg}`, `\label{eq:resprogra}`:
+- Assumption 5, Eq. (44):
   `restrictedProjGradMap`, `restrictedPGTrial`, `HasRestrictedPGErrorBound`,
   `HasLocalCandidateRichness`, `restrictedPGTrial_decrease_ge`,
   `restrictedPGTrial_mem_ball_of_rsc`.
-- `\label{prop:inexact-descent}`: `actualDecrease_ge_of_inexact_descent`.
-- `\label{thm:local-linear}`, `\label{eq:rho-lin}`: `localLinearRateConst`,
+- Proposition 2: `actualDecrease_ge_of_inexact_descent`.
+- Theorem 4, Eq. (45): `localLinearRateConst`,
   `local_linear_rate_under_safeguard`, `local_linear_rate_under_safeguard_ball`,
   `geomDecay_le_eps_of_nat_ceil_log`, `local_log_iteration_complexity`.
 
@@ -84,17 +84,17 @@ conditional local logarithmic iteration complexity (`O(log(1/ε))`) from `arXiv:
 Two local-convergence statements in `RZCW-PSS.tex` require explicit hypotheses or index shifts
 documented in `README.md#formalization-notes` alongside compiling counterexamples in
 `Papers/arxiv_2606_28124/LocalRateCounterexamples.lean`:
-1. `\label{prop:inexact-descent}` (`RZCW-PSS.tex` L2651–2669) assumes only an open neighborhood
+1. Proposition 2 (`RZCW-PSS.tex` L2651–2669) assumes only an open neighborhood
    `N`, whereas the descent lemma requires convexity of `N` (or segment containment
    `[x^k, \tilde{x}^k] \subseteq N`).
-2. `\label{thm:local-linear}` (`RZCW-PSS.tex` L2798–2839) omits convexity/segment containment on
+2. Theorem 4 (`RZCW-PSS.tex` L2798–2839) omits convexity/segment containment on
    `N` and trial-point invariance (`\tilde{x}^k \in N`), and states contraction `∀ k ≥ k₀` where
    `k₀` is the entry time into `N`, whereas its proof shifts `k₀` past safeguard stabilization to
    `∃ K ≥ k₀, ∀ k ≥ K`. (`local_linear_rate_under_safeguard_ball` eliminates both extra
    `N`-hypotheses on Euclidean balls `Metric.ball xStar r`.)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_28124
 
@@ -163,6 +163,7 @@ private lemma opNorm_le_of_symm_bilin_quad_bound {E : Type*} [NormedAddCommGroup
 /-- **Restricted Strong Convexity and Smoothness**:
 `f` is twice continuously differentiable on `ℝ^n`, `0 < μ ≤ L`, and at every `x ∈ N` with
 `activeSupport x ⊆ TStar`, the restricted Hessian satisfies `μ I ⪯ ∇²_{T*} f(x) ⪯ L I`. -/
+@[expose, nolint defsWithUnderscore]
 def HasRestrictedStrongConvexity (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (TStar : Finset (Fin n)) (N : Set (EuclideanSpace ℝ (Fin n))) (μ L : ℝ) : Prop :=
   ContDiff ℝ 2 f ∧ 0 < μ ∧ μ ≤ L ∧
@@ -366,6 +367,7 @@ variable {n : ℕ}
 
 /-- Restricted projected-gradient mapping
 `G_L^{T*}(x) = L (x_{T*} - proj_{C_{T*}}(x_{T*} - L⁻¹ g_{T*}(x)))`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def restrictedProjGradMap (C : Set (EuclideanSpace ℝ (Fin n)))
     (TStar : Finset (Fin n)) (L : ℝ) (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ TStar :=
@@ -401,6 +403,7 @@ theorem norm_restrictedProjGradMap_eq (C : Set (EuclideanSpace ℝ (Fin n)))
   rw [restrictedProjGradMap_def, norm_smul, Real.norm_eq_abs]
 
 /-- Restricted projected-gradient trial point `\tilde x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def restrictedPGTrial (C : Set (EuclideanSpace ℝ (Fin n)))
     (TStar : Finset (Fin n)) (L : ℝ) (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -465,6 +468,7 @@ theorem restrictedPGTrial_mem_liftedFixedSupport {C : Set (EuclideanSpace ℝ (F
 /-- **Restricted projected-gradient error bound**:
 `0 < μ_pg` and `2 * μ_pg * (f x - f xStar) ≤ ‖restrictedProjGradMap C TStar L g x‖ ^ 2` for
 every `x ∈ N` with `activeSupport x ⊆ TStar`. -/
+@[expose, nolint defsWithUnderscore]
 def HasRestrictedPGErrorBound (C : Set (EuclideanSpace ℝ (Fin n)))
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (xStar : EuclideanSpace ℝ (Fin n)) (TStar : Finset (Fin n))
@@ -493,6 +497,7 @@ theorem hasRestrictedPGErrorBound_iff {C : Set (EuclideanSpace ℝ (Fin n))}
 /-- **Local candidate richness**:
 for all `k ≥ k₀`, `Ω k` contains a point `xBar` with
 `f xBar ≤ f (restrictedPGTrial C TStar L g (x k))`. -/
+@[expose, nolint defsWithUnderscore]
 def HasLocalCandidateRichness (C : Set (EuclideanSpace ℝ (Fin n)))
     (Ω : ℕ → Set (EuclideanSpace ℝ (Fin n))) (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
@@ -770,6 +775,7 @@ theorem actualDecrease_ge_of_inexact_descent {C N : Set (EuclideanSpace ℝ (Fin
   linarith [hξ k hk, sufficient_descent_of_accept (xk := x k) (hacc k hk), hmul, hcoeff]
 
 /-- Local linear convergence rate constant `\rho_{lin} = min(1/2, (1 - η) μ_{pg} / L)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def localLinearRateConst (L η μ_pg : ℝ) : ℝ :=
   min (1 / 2 : ℝ) ((1 - η) * μ_pg / L)
 

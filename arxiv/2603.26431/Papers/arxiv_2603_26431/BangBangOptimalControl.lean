@@ -55,7 +55,7 @@ for the continuous-time instantaneous Dirac-quadrature optimal experimental desi
   $z(T) \le K$).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,7 +78,7 @@ def multilinearSamplingCost {d : Type*} [Fintype d] [DecidableEq d]
 theorem multilinearSamplingCost_def {d : Type*} [Fintype d] [DecidableEq d]
     (c : (d → Bool) → ℝ) (a : d → ℝ) (w : d → ℝ) :
     multilinearSamplingCost c a w =
-      (∑ η : d → Bool, c η * configWeight w η) + ∑ j : d, a j * w j := rfl
+      (∑ η : d → Bool, c η * configWeight w η) + ∑ j : d, a j * w j := by rfl
 
 /-- Evaluation of `multilinearSamplingCost` at a binary vertex `fun j ↦ if η j then 1 else 0`. -/
 theorem multilinearSamplingCost_boolIndicator {d : Type*} [Fintype d] [DecidableEq d]

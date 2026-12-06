@@ -38,10 +38,10 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `paper.tex`, Section III:
-  - Eqs. `\label{eq:frame-energy}`–`\label{eq:frequency-pmf}`: `frameEnergy`, `realFrameEnergy`,
+* `paper.tex`, Section III (lines 139–182):
+  - Eqs. (10)–(12) (`paper.tex:145-163`): `frameEnergy`, `realFrameEnergy`,
     `temporalEnergyPMF`, `weightedSpectralEnergy`, `spectralEnergyPMF`.
-  - Eqs. `\label{eq:renyi3}`–`\label{eq:normalized-score}`: `renyiEntropy3`,
+  - Eqs. (13)–(14) (`paper.tex:168-180`): `renyiEntropy3`,
     `renyiEntropy3_nonneg`, `sum_cube_eq_one_iff_isPointMass`,
     `renyiEntropy3_eq_zero_iff_isPointMass`, `renyiEntropy3_le_logb_card`,
     `div_logb_card_mem_Icc`, `normalizedResolutionLoss`, `normalizedResolutionLoss_mem_Icc`.
@@ -683,5 +683,10 @@ theorem normalizedResolutionLoss_mem_Icc {N L : ℕ} (hL : 2 ≤ L) (hLN : L ≤
   obtain ⟨hs0, hs1⟩ := spectralResolutionTerm_mem_Icc hK hα hX
   rw [normalizedResolutionLoss_apply]; exact ⟨by linarith, by linarith⟩
 
+
+attribute [nolint defsWithUnderscore]
+  IsFinPMF renyiEntropy3 IsPointMass frameEnergy realFrameEnergy rightPadComplex rightPadReal
+  activeSliceComplex activeSliceReal temporalEnergyPMF weightedSpectralEnergy spectralEnergyPMF
+  normalizedResolutionLoss
 
 end Papers.arxiv_2610_37795

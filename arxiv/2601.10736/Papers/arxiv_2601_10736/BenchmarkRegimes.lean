@@ -329,7 +329,8 @@ theorem benchmark_early_interval_cylinder_homeomorph :
     norm_num
   refine ⟨closed_invariantTube_homeomorph_cylinder hy_cd hy_pos hclosed, ?_,
     timeVarying_central_tube_confinement hy_cd hy_pos h0_le hclosed⟩
-  exact ⟨⟨le_rfl, h0_le⟩, (mem_invariantTube_iff _ _ _).mpr rfl, hcrit0⟩
+  exact ⟨⟨le_rfl, h0_le⟩,
+    (mem_invariantTube_iff _ _ _).mpr (initialLevelK_apply _ _ _).symm, hcrit0⟩
 
 /-! ### 2. Closure at `t = 330π` and First Bridge Window in `(330π, 330.25π)` -/
 

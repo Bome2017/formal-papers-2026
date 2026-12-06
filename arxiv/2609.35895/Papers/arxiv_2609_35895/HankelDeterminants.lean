@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.Matrix.Block
 /-!
 # Hankel Determinants and Recurrence Coefficient Formulas
 
-Formalization of Section 3 (`\label{sec:hankel-coefficients}`) of Hounkonnou
+Formalization of Section 3 of Hounkonnou
 (`arXiv:2609.35895v1`): the Hankel determinants `\Delta_n(\mu)`, positive definiteness of the
 Hankel matrices `[M_{j+k}(\mu)]_{j,k=0}^{n-1}` for `\mu > 0`, Gram determinant factorization
 `\Delta_n = \prod_{j=0}^{n-1} h_j`, the Hankel expressions for `\gamma_n` and `\beta_n` via the
@@ -53,11 +53,11 @@ from the fully shifted Hankel determinant `\det[M_{j+k+1}]_{j,k=0}^{n-1}` alread
 
 `Arxiv_Hounkonnou1_Sept_27_2026_submitted.tex`
 (`arXiv:2609.35895v1`):
-`\label{sec:hankel-coefficients}`, `\label{eq:hankel-moments}`,
-`\label{eq:hankel-determinants}`, `\label{eq:hankel-positivity}`, `\label{eq:squared-norms}`,
-`\label{eq:gram-determinant-identities}`, `\label{eq:gamma-hankel}`,
-`\label{eq:bordered-hankel-determinant}`, `\label{eq:lambda-initial-values}`,
-`\label{eq:beta-hankel}`, and the Remark (`\det[M_{j+k+1}]_{j,k=0}^{n-1}` at `n = 2`).
+Section 3, Eq. (31),
+Eq. (32), Eq. (33), Eq. (34),
+Eq. (35), Eq. (36),
+Eq. (37), Eq. (38),
+Eq. (39), and the Remark (`\det[M_{j+k+1}]_{j,k=0}^{n-1}` at `n = 2`).
 -/
 
 public section

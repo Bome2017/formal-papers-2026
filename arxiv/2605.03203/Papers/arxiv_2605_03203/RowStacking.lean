@@ -17,11 +17,11 @@ public import Papers.arxiv_2605_03203.TransferSeries
 # Row Shifts, Geometric Row-Stacking Bijection, and Polyomino Generating Function
 
 This module formalizes two-row, three-row, and $r$-row horizontal shift configurations (Definitions
-2.2–2.4), row permutations (Definition 2.5), the explicit bijection between normalized row-convex
+3.2–3.4), row permutations (Definition 3.5), the explicit bijection between normalized row-convex
 polyominoes of area $N \ge 1$ (`RowConvexPolyomino N`) and ordered compositions equipped with valid
-consecutive row offsets, the bridge `rowConvexCount N = compWeightSum N` (Section 5.1), and the
+consecutive row offsets, the bridge `rowConvexCount N = compWeightSum N` (Section 6.1), and the
 exact rational generating function, recurrence, and Table 1 counts directly for `rowConvexCount N`
-(Theorem 5.1) from Vincenzo M. Scarrica, *A Partition-Based Generating Function
+(Theorem 6.1) from Vincenzo M. Scarrica, *A Partition-Based Generating Function
 for Row-Convex Polyominoes* (`arXiv:2605.03203v1`, `main.tex`),
 formalized under standard Lean axioms.
 
@@ -46,20 +46,19 @@ formalized under standard Lean axioms.
   `Papers.arxiv_2605_03203.rowConvexGenFun_eq_mul_inv`,
   `Papers.arxiv_2605_03203.rowConvexCount_recurrence`,
   `Papers.arxiv_2605_03203.rowConvexCount_one` through
-  `rowConvexCount_twelve`: Theorem 5.1 and Table 1 directly on `rowConvexCount`.
+  `rowConvexCount_twelve`: Theorem 6.1 and Table 1 directly on `rowConvexCount`.
 
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2, Definitions 2.2–2.5 (lines 336–444): `twoRowShifts`, `card_twoRowShifts`,
+  - Section 3, Definitions 3.2–3.5 (lines 336–444): `twoRowShifts`, `card_twoRowShifts`,
     `threeRowShifts`, `card_threeRowShifts`, `AdmissibleListShifts`, `card_admissibleListShifts`,
     `permuteComposition`, `fig8_row_permutation_shift_counts`.
-  - Section 3, Theorem 3.1 proof steps (1) & (3) (lines 478–489) and Section 5.1 (lines 548–558):
+  - Section 4, Theorem 4.1 proof steps (1) & (3) (lines 478–489) and Section 6.1 (lines 548–558):
     `rowConvexEquivSigmaShifts`, `rowConvexCount_eq_compWeightSum`.
-  - Section 5.3, Theorem 5.1 (`\label{thm:gf}`, lines 621–627) and Table 1
-    (`\label{tab:comparison}`, lines 637–658): `rowConvexGenFun`, `rowConvexGenFun_eq_compGenFun`,
-    `rowConvexGenFun_eq_mul_inv`, `rowConvexCount_recurrence`, `rowConvexCount_one` through
-    `rowConvexCount_twelve`.
+  - Section 6.3, Theorem 6.1 (lines 621–627) and Table 1 (lines 637–658): `rowConvexGenFun`,
+    `rowConvexGenFun_eq_compGenFun`, `rowConvexGenFun_eq_mul_inv`, `rowConvexCount_recurrence`,
+    `rowConvexCount_one` through `rowConvexCount_twelve`.
 
 ## Formalization Notes
 
@@ -72,12 +71,13 @@ namespace Papers.arxiv_2605_03203
 
 open Combinatorics.Grid
 
-/-! ### Two-Row and Three-Row Horizontal Shifts (Definitions 2.2 and 2.3) -/
+/-! ### Two-Row and Three-Row Horizontal Shifts (Definitions 3.2 and 3.3) -/
 
 section RowShifts
 
 /-- Horizontal row of length $L$ at vertical coordinate $y$ starting at column $s$:
 $[s, s + L) \times \{y\}$. -/
+@[nolint defsWithUnderscore]
 def horizRow (s : ℤ) (L : ℕ) (y : ℤ) : Finset (ℤ × ℤ) :=
   (Finset.Ico s (s + (L : ℤ))).map ⟨fun x ↦ (x, y), fun _ _ h ↦ (Prod.mk.inj h).1⟩
 
@@ -106,6 +106,7 @@ lemma horizRow_def (s : ℤ) (L : ℕ) (y : ℤ) :
 
 /-- The `Finset` of integer offsets $s \in [1 - L_2,\, L_1 - 1]$ for which a top row of length $L_2$
 at $(s, 1)$ shares a vertical side with a fixed bottom row of length $L_1$ at $(0, 0)$. -/
+@[nolint defsWithUnderscore]
 def twoRowShifts (L₁ L₂ : ℕ) : Finset ℤ :=
   Finset.Icc (1 - (L₂ : ℤ)) ((L₁ : ℤ) - 1)
 
@@ -145,6 +146,7 @@ theorem card_twoRowShifts_four_three : (twoRowShifts 4 3).card = 6 :=
 /-- The `Finset` of pairs of horizontal offsets $(s_2, s_3) \in \mathbb{Z}^2$ for three stacked rows
 of lengths $L_1, L_2, L_3$ with $R_1$ fixed at $(0, 0)$, $R_2$ at $(s_2, 1)$ touching $R_1$, and
 $R_3$ at $(s_3, 2)$ touching the effective base $R_1 \cup R_2$. -/
+@[nolint defsWithUnderscore]
 def threeRowShifts (L₁ L₂ L₃ : ℕ) : Finset (ℤ × ℤ) :=
   (twoRowShifts L₁ L₂).biUnion fun s₂ ↦
     (twoRowShifts L₂ L₃).map ⟨fun d ↦ (s₂, s₂ + d), fun _ _ h ↦ add_left_cancel (Prod.mk.inj h).2⟩
@@ -216,6 +218,7 @@ section AdmissibleShifts
 admissible horizontal shift vector for row lengths $L = [L_0, \dots, L_{r-1}]$: row $0$ starts at
 $0$, and consecutive rows $i$ and $i+1$ overlap horizontally
 ($s_{i+1} - s_i \in [1 - L_{i+1}, L_i - 1]$). -/
+@[nolint defsWithUnderscore]
 def IsAdmissibleListShift (L : List ℕ) (s : Fin L.length → ℤ) : Prop :=
   (∀ i : Fin L.length, i.1 = 0 → s i = 0) ∧
     ∀ (i : ℕ) (hi : i + 1 < L.length),
@@ -237,10 +240,12 @@ lemma isAdmissibleListShift_def (L : List ℕ) (s : Fin L.length → ℤ) :
             twoRowShifts (L[i]'(Nat.lt_of_succ_lt hi)) (L[i + 1]'hi) := by rfl
 
 /-- Subtype of admissible normalized row-shift vectors for a row-length list `L`. -/
+@[nolint defsWithUnderscore]
 abbrev AdmissibleListShifts (L : List ℕ) : Type :=
   {s : Fin L.length → ℤ // IsAdmissibleListShift L s}
 
 /-- Equivalence showing that a single row has a unique normalized shift configuration (`0`). -/
+@[nolint defsWithUnderscore]
 def admissibleListShiftsSingletonEquiv (a : ℕ) : AdmissibleListShifts [a] ≃ Unit where
   toFun _ := ()
   invFun _ := ⟨fun _ ↦ 0, isAdmissibleListShift_iff.mpr ⟨fun _ _ ↦ rfl, fun i hi ↦ by simp at hi⟩⟩
@@ -252,6 +257,7 @@ def admissibleListShiftsSingletonEquiv (a : ℕ) : AdmissibleListShifts [a] ≃ 
 
 /-- Recursive decomposition of admissible normalized row shifts on `a :: b :: t` into the first
 relative shift `d ∈ twoRowShifts a b` and normalized row shifts on `b :: t`. -/
+@[nolint defsWithUnderscore]
 def admissibleListShiftsConsEquiv (a b : ℕ) (t : List ℕ) :
     AdmissibleListShifts (a :: b :: t) ≃
       {d : ℤ // d ∈ twoRowShifts a b} × AdmissibleListShifts (b :: t) where
@@ -301,6 +307,7 @@ def admissibleListShiftsConsEquiv (a b : ℕ) (t : List ℕ) :
       rw [h0, add_zero, add_sub_cancel_left]
 
 /-- `Fintype` instance on `AdmissibleListShifts L` for every list `L : List ℕ`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instFintypeAdmissibleListShifts :
     ∀ L : List ℕ, Fintype (AdmissibleListShifts L)
   | [] =>
@@ -334,6 +341,7 @@ theorem card_admissibleListShifts :
       listShiftProd_cons_cons]
 
 /-- Admissible normalized row-shift vectors for an ordered composition `c : Composition N`. -/
+@[nolint defsWithUnderscore]
 abbrev AdmissibleRowShifts {N : ℕ} (c : Composition N) : Type :=
   AdmissibleListShifts c.blocks
 
@@ -355,6 +363,7 @@ section StackingBijection
 /-- Stack the horizontal rows of `c : Composition N` at vertical coordinates $y = 0, \dots,
 \ell(c) - 1$ with horizontal starting columns $s : \mathrm{Fin}\,c.\mathrm{length} \to
 \mathbb{Z}$. -/
+@[nolint defsWithUnderscore]
 def stackRows {N : ℕ} (c : Composition N) (s : Fin c.length → ℤ) : Finset (ℤ × ℤ) :=
   (Finset.univ : Finset (Fin c.length)).biUnion fun i ↦
     horizRow (s i) (c.blocksFun i) (i.1 : ℤ)
@@ -460,6 +469,7 @@ private lemma min_projY_eq_zero_of_isNormalized {P : Finset (ℤ × ℤ)} (hnorm
     exact hnorm.snd_nonneg hx
 
 /-- Number of occupied horizontal rows of $P$: $(\pi_Y(P)).\mathrm{card}$. -/
+@[nolint defsWithUnderscore]
 def polyominoHeight (P : Finset (ℤ × ℤ)) : ℕ := (projY P).card
 
 lemma polyominoHeight_def (P : Finset (ℤ × ℤ)) : polyominoHeight P = (projY P).card := by rfl
@@ -479,6 +489,7 @@ private lemma projY_eq_Ico_polyominoHeight {P : Finset (ℤ × ℤ)} (hpoly : Is
 
 /-- Ordered composition of $N$ induced by the bottom-to-top horizontal row cardinalities of a
 normalized row-convex polyomino `P : RowConvexPolyomino N`. -/
+@[nolint defsWithUnderscore]
 def polyominoComposition {N : ℕ} (P : RowConvexPolyomino N) : Composition N where
   blocks := List.ofFn fun i : Fin (polyominoHeight P.1) ↦ (rowFst P.1 (i.1 : ℤ)).card
   blocks_pos {b} hb := by
@@ -528,6 +539,7 @@ private lemma rowFst_nonempty_of_lt {N : ℕ} (P : RowConvexPolyomino N)
   exact Finset.mem_Ico.mpr ⟨by omega, by exact_mod_cast hk⟩
 
 /-- Left-endpoint horizontal shift vector of the rows of `P : RowConvexPolyomino N`. -/
+@[nolint defsWithUnderscore]
 def polyominoOffsets {N : ℕ} (P : RowConvexPolyomino N) :
     AdmissibleRowShifts (polyominoComposition P) :=
   ⟨fun i ↦ (rowFst P.1 (i.1 : ℤ)).min' (rowFst_nonempty_of_lt P i.2),
@@ -623,6 +635,7 @@ private lemma sigma_admissibleRowShifts_ext {N : ℕ} {c₁ c₂ : Composition N
 
 /-- For $N \ge 1$, normalized row-convex polyominoes of area $N$ are in canonical bijection with
 pairs `(c : Composition N, s : AdmissibleRowShifts c)`. -/
+@[nolint defsWithUnderscore]
 def rowConvexEquivSigmaShifts {N : ℕ} (hN : 1 ≤ N) :
     RowConvexPolyomino N ≃ Σ c : Composition N, AdmissibleRowShifts c where
   toFun P := ⟨polyominoComposition P, polyominoOffsets P⟩
@@ -684,6 +697,7 @@ section RowPermutations
 
 /-- Reorder the horizontal row lengths of `c : Composition N` according to a permutation
 `σ : Equiv.Perm (Fin c.length)`. -/
+@[nolint defsWithUnderscore]
 def permuteComposition {N : ℕ} (c : Composition N) (σ : Equiv.Perm (Fin c.length)) :
     Composition N where
   blocks := List.ofFn fun i : Fin c.length ↦ c.blocksFun (σ i)
@@ -732,6 +746,7 @@ section PolyominoGenFun
 
 /-- Ordinary generating function $G(X) = \sum_{N \ge 1} S_{\mathrm{row}}(N)\, X^N$ of the geometric
 row-convex polyomino counts `rowConvexCount N` in `PowerSeries ℚ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rowConvexGenFun : PowerSeries ℚ :=
   PowerSeries.mk fun N ↦ (rowConvexCount N : ℚ)
 

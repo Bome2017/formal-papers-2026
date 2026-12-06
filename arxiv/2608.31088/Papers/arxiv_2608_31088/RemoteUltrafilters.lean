@@ -68,15 +68,15 @@ general partition theorem, under standard Lean axioms:
 ## Source correspondence
 
 - `main__4_.tex`, Section 1 and Section 2
-  (`\label{RJ}`, and the proof of `\label{main}` on lines 454--477).
+  (Lemma 2.2, and the proof of Theorem 1.7 on lines 454--477).
 
 ## Formalization Notes
 
-- `main__4_.tex`, line 372 & `\label{useful}` (lines 379--381):
+- `main__4_.tex`, line 372 & Corollary 2.5 (lines 379--381):
   line 372 defines an idempotent ultrafilter `u` to be minimal via `(v * u = v ∨ u * v = v) → u = v`
   rather than the conjunctive Rees--Suschkewitsch condition (`v * u = v ∧ u * v = v → v = u`,
-  `Semigroup.IsMinimalIdempotentElem`). Under the literal disjunctive wording, Corollary
-  `\label{useful}` fails on infinite discrete right-zero (and left-zero) semigroups such as
+  `Semigroup.IsMinimalIdempotentElem`). Under the literal disjunctive wording,
+  Corollary 2.5 fails on infinite discrete right-zero (and left-zero) semigroups such as
   `Semigroup.RightZeroSemigroup ℕ`, verified in
   `not_exists_disjMinimalIdempotent_rightZeroSemigroup_mem_jRemoteUltrafilters`.
 -/

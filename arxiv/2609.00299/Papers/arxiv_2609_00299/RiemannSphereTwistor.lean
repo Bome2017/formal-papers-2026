@@ -83,7 +83,7 @@ structure.
 ## Source correspondence
 
 Citing `CC.tex` (`arXiv:2609.00299`):
--  and :
+- Theorem 1.2 (`CC.tex:396-404`) and Theorem 5.1 (`CC.tex:989-1033`):
   `Papers.arxiv_2609_00299.onePointComplexHomeomorphCP1`,
   `Papers.arxiv_2609_00299.onePointComplexHomeomorphCP1_coe`,
   `Papers.arxiv_2609_00299.onePointComplexHomeomorphCP1_infty`,
@@ -115,7 +115,7 @@ Citing `CC.tex` (`arXiv:2609.00299`):
 - Section 6 (Simpson's twisted $\mathbb{C}^\times$-equivariance):
   `Papers.arxiv_2609_00299.complexUnitsMulActionOnePoint`,
   `Papers.arxiv_2609_00299.twistorRealInvolution_units_smul`.
--  and :
+- Section 7.2 (Proposition 7.5, `CC.tex:1151-1195`):
   `Papers.arxiv_2609_00299.oddNatPosSubmonoid`,
   `Papers.arxiv_2609_00299.OddNatPos`,
   `Papers.arxiv_2609_00299.odd_mod_four_eq_one_or_three`,

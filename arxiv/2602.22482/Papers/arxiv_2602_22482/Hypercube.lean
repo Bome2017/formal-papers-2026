@@ -55,8 +55,8 @@ $\underline{R} = \frac{2^{U-1}}{2^U - 1} U$, and Theorem 7
 
 ## Source correspondence
 
-Corresponds to Section 3.4.4 (`Uniform Hypercubes`, equation `eq:cube`, Theorem 7, and Example 1)
-of `arXiv:2602.22482v1`.
+Corresponds to Section 3.4.3 (`Uniform Hypercubes`, Eq. (42) at `main.tex:833`, Theorem 7 at
+`main.tex:839`, and Example 1 at `main.tex:943`) of `arXiv:2602.22482v1`.
 
 ## Formalization Notes
 

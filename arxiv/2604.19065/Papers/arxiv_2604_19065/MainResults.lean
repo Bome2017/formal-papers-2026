@@ -17,12 +17,11 @@ public import Papers.arxiv_2604_19065.Trajectory
 
 This module assembles the three main convergence theorems of Chandak, Tamizholi, and Bambos,
 *Last-Iterate Guarantees for Learning in Co-coercive Games* (arXiv:2604.19065v1), Section IV
-(`\label{sec:results}`, lines 289–325) and Appendix A (lines 413–535), together with Lemma 5
-(`\label{lemma:last-iter-bound-z}`, lines 387–398 and 801–863) and end-to-end instantiations on
-the concrete co-coercive game examples from Section II-A:
+(lines 289–325) and Appendix A (lines 413–535), together with Lemma 5 (lines 387–398 and
+801–863) and end-to-end instantiations on the concrete co-coercive game examples from Section II-A:
 
-1. **Theorem 1 — Almost sure convergence to the Nash equilibrium set** (`\label{thm:as}`,
-   lines 301–303 and Appendix A-A, lines 415–438):
+1. **Theorem 1 — Almost sure convergence to the Nash equilibrium set** (lines 301–303 and
+   Appendix A-A, lines 415–438):
    - `ae_tendsto_infDist_nashEqSet_zero`: under `IsCocoerciveGameOp lam v`,
      `(nashEqSet v).Nonempty`, `IsAdmissibleStepsize lam T₀ b`, and
      `IsMartingaleNoiseModel v (stepsize T₀ b) x₀ M ℱ μ σ` on a finite-dimensional real inner
@@ -36,20 +35,20 @@ the concrete co-coercive game examples from Section II-A:
    - `ae_tendsto_infDist_nashEqSet_zero_of_gameGrad` and
      `ae_exists_mem_nashEqSet_and_tendsto_gameGrad`: continuous-game (`ContinuousGame N d`)
      corollaries.
-2. **Theorem 2 — Time-average mean-square residual bound** (`\label{thm:time-avg}`,
-   lines 305–309 and Appendix A-B, lines 440–461):
+2. **Theorem 2 — Time-average mean-square residual bound** (lines 305–309 and Appendix A-B,
+   lines 440–461):
    `time_avg_integral_norm_v_sgdIter_sq_le` and `exists_pos_time_avg_integral_norm_v_sgdIter_sq_le`
    giving $\frac{1}{t+1}\sum_{i=0}^t \mathbb{E}[\|\mathbf{v}(\mathbf{x}_i)\|^2] \le
    \frac{C_1}{(t+1)^{1-b}}$.
-3. **Lemma 5 — Modified-iterate last-iterate mean-square bounds**
-   (`\label{lemma:last-iter-bound-z}`, lines 387–398 and Appendix B-E, lines 801–863):
+3. **Lemma 5 — Modified-iterate last-iterate mean-square bounds** (lines 387–398 and
+   Appendix B-E, lines 801–863):
    `integral_norm_v_modIter_sq_le_of_lt_two_thirds`,
    `integral_norm_v_modIter_sq_le_of_eq_two_thirds`,
    `integral_norm_v_modIter_sq_le_of_eq_two_thirds_log_add_two`,
    `integral_norm_v_modIter_sq_le_of_two_thirds_lt`, and
    `exists_pos_integral_norm_v_modIter_sq_le_piecewise`.
-4. **Theorem 3 — Last-iterate mean-square residual bounds** (`\label{thm:last-iterate}`,
-   lines 312–324 and Appendix A-C, lines 493–535):
+4. **Theorem 3 — Last-iterate mean-square residual bounds** (lines 312–324 and Appendix A-C,
+   lines 493–535):
    `integral_norm_v_sgdIter_sq_le_of_lt_two_thirds`,
    `integral_norm_v_sgdIter_sq_le_of_eq_two_thirds`,
    `integral_norm_v_sgdIter_sq_le_of_eq_two_thirds_log_add_two`,
@@ -89,19 +88,19 @@ the concrete co-coercive game examples from Section II-A:
 
 ## Source correspondence
 
-- `\label{thm:as}` (Section IV, lines 301–303 & Appendix A-A, lines 415–438):
+- Theorem 1 (Section IV, lines 301–303 & Appendix A-A, lines 415–438):
   `ae_tendsto_infDist_nashEqSet_zero`, `ae_exists_mem_nashEqSet_and_tendsto`,
   `ae_tendsto_infDist_nashEqSet_zero_of_gameGrad`, `ae_exists_mem_nashEqSet_and_tendsto_gameGrad`.
-- `\label{thm:time-avg}` (Section IV, lines 305–309 & Appendix A-B, lines 440–461):
+- Theorem 2 (Section IV, lines 305–309 & Appendix A-B, lines 440–461):
   `time_avg_integral_norm_v_sgdIter_sq_le`, `exists_pos_time_avg_integral_norm_v_sgdIter_sq_le`,
   `exists_pos_time_avg_of_gameGrad`.
-- `\label{lemma:last-iter-bound-z}` (Section V, lines 387–398 & Appendix B-E, lines 801–863):
+- Lemma 5 (Section V, lines 387–398 & Appendix B-E, lines 801–863):
   `integral_norm_v_modIter_sq_le_of_lt_two_thirds`,
   `integral_norm_v_modIter_sq_le_of_eq_two_thirds`,
   `integral_norm_v_modIter_sq_le_of_eq_two_thirds_log_add_two`,
   `integral_norm_v_modIter_sq_le_of_two_thirds_lt`,
   `exists_pos_integral_norm_v_modIter_sq_le_piecewise`.
-- `\label{thm:last-iterate}` (Section IV, lines 312–324 & Appendix A-C, lines 493–535):
+- Theorem 3 (Section IV, lines 312–324 & Appendix A-C, lines 493–535):
   `integral_norm_v_sgdIter_sq_le_of_lt_two_thirds`,
   `integral_norm_v_sgdIter_sq_le_of_eq_two_thirds`,
   `integral_norm_v_sgdIter_sq_le_of_eq_two_thirds_log_add_two`,
@@ -111,9 +110,8 @@ the concrete co-coercive game examples from Section II-A:
 
 ## Formalization Notes
 
-Note on `b = 2/3` at `t = 0`: in Section IV Theorem 3 (`\label{thm:last-iterate}`,
-lines 313–322), Section V Lemma 5 (`\label{lemma:last-iter-bound-z}`, lines 388–397),
-Appendix A-C (lines 530–532), and Appendix B-E (line 859, where $\Gamma_7 =
+Note on `b = 2/3` at `t = 0`: in Section IV Theorem 3 (lines 313–322), Section V Lemma 5
+(lines 388–397), Appendix A-C (lines 530–532), and Appendix B-E (line 859, where $\Gamma_7 =
 \frac{\Gamma_4 T_0^{2/3}}{\log 2} + 6\Gamma_5 T_0^{2/3}$ uses $\log(t + 1) \ge \log 2$,
 requiring $t \ge 1$), the source states $\frac{\Gamma_7 \log(t+1)}{(t+1)^{1/3}}$ and
 $\frac{C_3 \log(t+1)}{(t+1)^{1/3}}$ for "all $t \ge 0$"; at $t = 0$, $\log(0 + 1) = 0$ so the
@@ -127,7 +125,7 @@ restores validity for all $t \ge 0$ (`_of_eq_two_thirds_log_add_two`). See
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_19065
 
@@ -226,7 +224,7 @@ theorem ae_isBounded_and_summable_sgdIter [IsProbabilityMeasure μ]
     field_simp [hlam.ne']
   exact ⟨hVω, hbdd, hvx_sum, hBuω, hVuω⟩
 
-/-- **Theorem 1** (`\label{thm:as}`, Section IV, lines 301–303 & Appendix A-A, lines 415–438):
+/-- **Theorem 1** (Section IV, lines 301–303 & Appendix A-A, lines 415–438):
 in any proper real inner product space $E$ (such as finite-dimensional Euclidean space), under
 `IsCocoerciveGameOp lam v`, `(nashEqSet v).Nonempty`, `IsAdmissibleStepsize lam T₀ b`, and
 `IsMartingaleNoiseModel v (stepsize T₀ b) x₀ M ℱ μ σ` on a probability space, almost every sample
@@ -332,8 +330,8 @@ variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   {lam T₀ b σ : ℝ} {v : E → E} {x₀ : Ω → E} {M : ℕ → Ω → E} {ℱ : Filtration ℕ mΩ}
 
-/-- **Theorem 2, explicit constant** (`\label{thm:time-avg}`, Section IV, lines 305–309 &
-Appendix A-B, lines 440–461): for any $\mathbf{x}^* \in \mathcal{X}^*$ and all $t \ge 0$,
+/-- **Theorem 2, explicit constant** (Section IV, lines 305–309 & Appendix A-B, lines 440–461):
+for any $\mathbf{x}^* \in \mathcal{X}^*$ and all $t \ge 0$,
 $\frac{1}{t+1}\sum_{i=0}^t \mathbb{E}[\|\mathbf{v}(\mathbf{x}_i)\|^2] \le
 \frac{C_1}{(t+1)^{1-b}}$ with $C_1 = \Gamma_2 T_0^b$. -/
 theorem time_avg_integral_norm_v_sgdIter_sq_le [IsProbabilityMeasure μ]
@@ -347,7 +345,7 @@ theorem time_avg_integral_norm_v_sgdIter_sq_le [IsProbabilityMeasure μ]
     (fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _)
     (sum_stepsize_mul_integral_norm_v_sgdIter_sq_le_constΓ₂ hv hβ hM hxStar) t
 
-/-- **Theorem 2, existential form** (`\label{thm:time-avg}`, Section IV, lines 305–309):
+/-- **Theorem 2, existential form** (Section IV, lines 305–309):
 there exists $C_1 > 0$ such that for all $t \ge 0$,
 $\frac{1}{t+1}\sum_{i=0}^t \mathbb{E}[\|\mathbf{v}(\mathbf{x}_i)\|^2] \le
 \frac{C_1}{(t+1)^{1-b}}$. -/
@@ -375,8 +373,10 @@ theorem exists_pos_time_avg_of_gameGrad {N d : ℕ} [IsProbabilityMeasure μ]
     ∃ C₁ > 0, ∀ t : ℕ,
       (1 / ((t : ℝ) + 1)) * (∑ i ∈ Finset.range (t + 1),
           ∫ ω, ‖G.gameGrad (sgdIter G.gameGrad (stepsize T₀ b) x₀ M i ω)‖ ^ 2 ∂μ) ≤
-        C₁ / ((t : ℝ) + 1) ^ (1 - b) :=
-  exists_pos_time_avg_integral_norm_v_sgdIter_sq_le hv hne hβ hM
+        C₁ / ((t : ℝ) + 1) ^ (1 - b) := by
+  have hg : G.gameGrad = gameGrad G.u := funext G.gameGrad_def
+  rw [hg] at hv hne hM ⊢
+  exact exists_pos_time_avg_integral_norm_v_sgdIter_sq_le hv hne hβ hM
 
 end TimeAverageRate
 
@@ -450,8 +450,8 @@ theorem integral_norm_v_modIter_sq_le_of_two_thirds_lt [IsProbabilityMeasure μ]
     (sum_stepsize_mul_integral_norm_v_modIter_sq_le_constΓ₄ hv hβ hM hxStar)
     (fun _ _ hit ↦ integral_norm_v_modIter_sq_ge hv hβ hM hxStar hit) t
 
-/-- **Lemma 5, combined existential form** (`\label{lemma:last-iter-bound-z}`, Section V,
-lines 387–398): there exist $\Gamma_6, \Gamma_7, \Gamma_8 > 0$ such that for all $t \ge 0$
+/-- **Lemma 5, combined existential form** (Section V, lines 387–398): there exist
+$\Gamma_6, \Gamma_7, \Gamma_8 > 0$ such that for all $t \ge 0$
 (with $t \ge 1$ for the $\log(t + 1)$ bound when $b = 2/3$, and all $t \ge 0$ with $\log(t + 2)$),
 $\mathbb{E}[\|\mathbf{v}(\mathbf{z}_t)\|^2]$ satisfies the three-regime bound. -/
 theorem exists_pos_integral_norm_v_modIter_sq_le_piecewise [IsProbabilityMeasure μ]
@@ -574,8 +574,8 @@ theorem integral_norm_v_sgdIter_sq_le_of_two_thirds_lt [IsProbabilityMeasure μ]
     (fun _ _ hit ↦ integral_norm_v_modIter_sq_ge hv hβ hM hxStar hit) (fun k ↦ ?_) t
   exact (integral_norm_v_sgdIter_sq_le hv hβ hM hxStar k).trans_eq (by ring)
 
-/-- **Theorem 3** (`\label{thm:last-iterate}`, Section IV, lines 312–324 & Appendix A-C,
-lines 493–535): there exist $C_2, C_3, C_4 > 0$ such that
+/-- **Theorem 3** (Section IV, lines 312–324 & Appendix A-C, lines 493–535):
+there exist $C_2, C_3, C_4 > 0$ such that
 - for $b \in (1/2, 2/3)$ and all $t \ge 0$, $\mathbb{E}[\|\mathbf{v}(\mathbf{x}_t)\|^2] \le
   \frac{C_2}{(t+1)^{2b-1}}$;
 - for $b = 2/3$ and all $t \ge 1$, $\mathbb{E}[\|\mathbf{v}(\mathbf{x}_t)\|^2] \le
@@ -667,8 +667,10 @@ theorem exists_pos_lastIter_piecewise_of_gameGrad {N d : ℕ} [IsProbabilityMeas
           C₃ * Real.log ((t : ℝ) + 2) / ((t : ℝ) + 1) ^ (1 / 3 : ℝ)) ∧
       (2 / 3 < b → ∀ t : ℕ,
         ∫ ω, ‖G.gameGrad (sgdIter G.gameGrad (stepsize T₀ b) x₀ M t ω)‖ ^ 2 ∂μ ≤
-          C₄ / ((t : ℝ) + 1) ^ (1 - b)) :=
-  exists_pos_integral_norm_v_sgdIter_sq_le_piecewise hv hne hβ hM
+          C₄ / ((t : ℝ) + 1) ^ (1 - b)) := by
+  have hg : G.gameGrad = gameGrad G.u := funext G.gameGrad_def
+  rw [hg] at hv hne hM ⊢
+  exact exists_pos_integral_norm_v_sgdIter_sq_le_piecewise hv hne hβ hM
 
 end LastIterateRate
 

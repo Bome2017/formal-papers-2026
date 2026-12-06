@@ -45,7 +45,7 @@ WT-triples for `arXiv:2610.36207`.
 
 ## Source correspondence
 
-Corresponds to Subsections `\label{subsec:setup}` and `\label{subsec:WT-triples}` of `main.tex`
+Corresponds to Subsections 2.1 and 2.2 of `main.tex`
 (`arXiv:2610.36207`).
 
 ## Formalization Notes
@@ -53,7 +53,7 @@ Corresponds to Subsections `\label{subsec:setup}` and `\label{subsec:WT-triples}
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_36207
 
@@ -337,7 +337,9 @@ section WTTripleDefs
 
 /-- Witness predicate for a WT-triple `(υ, α, β)` with table scale `σ ≥ 2υ`, finite probability
 weights `p : Fin K → ℝ`, window atoms `w : Fin K → ℝ → ℝ`, and table atoms `t : Fin K → ℝ → ℝ`. -/
-def IsWTTripleWitness (υ α β σ : ℝ) {K : ℕ} (p : Fin K → ℝ) (w t : Fin K → ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsWTTripleWitness (υ α β σ : ℝ) {K : ℕ} (p : Fin K → ℝ) (w t : Fin K → ℝ → ℝ) :
+    Prop :=
   0 < K ∧ 0 < υ ∧ 0 < α ∧ 0 < β ∧ 2 * υ ≤ σ ∧
     (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1 ∧
     (∀ i, AEStronglyMeasurable (w i) volume ∧ Integrable (fun x ↦ w i x ^ 2) ∧
@@ -362,6 +364,7 @@ lemma isWTTripleWitness_def (υ α β σ : ℝ) {K : ℕ} (p : Fin K → ℝ) (w
 
 /-- Strong WT-triple witness predicate: a WT-triple witness whose window atoms `w i` and table
 atoms `t i` are pointwise nonnegative on `ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsStrongWTTripleWitness (υ α β σ : ℝ) {K : ℕ} (p : Fin K → ℝ)
     (w t : Fin K → ℝ → ℝ) : Prop :=
   IsWTTripleWitness υ α β σ p w t ∧ (∀ i x, 0 ≤ w i x) ∧ (∀ i x, 0 ≤ t i x)
@@ -373,6 +376,7 @@ lemma isStrongWTTripleWitness_def (υ α β σ : ℝ) {K : ℕ} (p : Fin K → �
       (IsWTTripleWitness υ α β σ p w t ∧ (∀ i x, 0 ≤ w i x) ∧ (∀ i x, 0 ≤ t i x)) := rfl
 
 /-- A triple `(υ, α, β)` is a WT-triple if it admits a finite ensemble witness `(σ; p, w, t)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsWTTriple (υ α β : ℝ) : Prop :=
   ∃ (σ : ℝ) (K : ℕ) (p : Fin K → ℝ) (w t : Fin K → ℝ → ℝ), IsWTTripleWitness υ α β σ p w t
 
@@ -384,6 +388,7 @@ lemma isWTTriple_def (υ α β : ℝ) :
 
 /-- A triple `(υ, α, β)` is a strong WT-triple if it admits a pointwise nonnegative ensemble
 witness `(σ; p, w, t)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsStrongWTTriple (υ α β : ℝ) : Prop :=
   ∃ (σ : ℝ) (K : ℕ) (p : Fin K → ℝ) (w t : Fin K → ℝ → ℝ),
     IsStrongWTTripleWitness υ α β σ p w t

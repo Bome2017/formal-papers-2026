@@ -77,10 +77,10 @@ colorings of topological groups* (`arXiv:2608.31088`), under standard Lean axiom
 ## Source correspondence
 
 - `main__4_.tex`, Section 1 (`ncIdeal` on lines 231--233,
-  `\label{appl}` on lines 240--252, and `\label{NC}` on lines 254--268), Section 3 (`\label{dow}`,
+  Theorem 1.9 on lines 240--252, and Corollary 1.10 on lines 254--268), Section 3 (Theorem 3.1,
   `IsRFilter` / `TopologicalSpace.IsFamilyUltrafilter` /
   `TopologicalSpace.IsClosedOpenZeroCozeroUltrafilter`, and the
-  proof of `\label{appl}` on lines 485--602), and Section 4 (lines 612--640).
+  proof of Theorem 1.9 on lines 485--602), and Section 4 (lines 612--640).
 
 ## Formalization Notes
 

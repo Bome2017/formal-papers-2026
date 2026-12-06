@@ -43,14 +43,18 @@ convolution and $L^2$ bounds used in the main Cauchy--Schwarz--Bunyakovsky argum
 * `Papers.arxiv_2610_36207.card_le_inverse_puiseux_of_isWTTriple`: inverse Puiseux cardinality
   upper bound `#A ≤ √(γ N) + √(α β) (γ N)^(1/4) + α β / 2 + C N^(-1/4)` for $\gamma$-Golomb rulers
   in `[1, N]`.
+* `Papers.arxiv_2610_36207.card_le_sqrt_addDiam_add_sqrt_sub_of_isWTTriple`,
+  `Papers.arxiv_2610_36207.card_le_sqrt_mul_add_sqrt_sub_of_isWTTriple`: sharp optimal-scaling
+  cardinality-diameter inequalities `#A ≤ √(γ (addDiam A + 1)) + √(α β (#A - γ))` and
+  `#A ≤ √(γ N) + √(α β (#A - γ))`.
 
 ## Source correspondence
 
-Corresponds to `\label{thm:motivation}` and its proof in `\label{sec:BIGproof}` (including
-`\label{claim: ||f*g||_2}` and the two subsequent expected-value claims on lines 688--698) of
+Corresponds to Theorem 2.1 and its proof in Section 3 (including
+Claim 1 and Claims 2--3 on lines 688--698) of
 `main.tex` (`arXiv:2610.36207`). Line 462's parenthetical remark
 `N ≥ diam(A) - 1` for `A ⊆ [1, N]` holds trivially whenever nonempty `A ⊆ [1, N]` (indeed
-`addDiam A + 1 ≤ N`, which the proof of `\label{eq:inverse puiseux}` uses).
+`addDiam A + 1 ≤ N`, which the proof of Eq. (3) uses).
 
 ## Formalization Notes
 
@@ -629,6 +633,172 @@ theorem card_le_inverse_puiseux_of_isWTTriple (γ : ℕ) (hγ : 1 ≤ γ)
     have hgoal : k ≤ u ^ 2 + c * u + c ^ 2 / 2 +
         max C_small C_large * (N : ℝ) ^ (-(1 / 4 : ℝ)) := by linarith
     simpa only [hu_sq, hc_sq] using hgoal
+
+/-- Sharp optimal-scaling WT-triple cardinality-diameter inequality: for any `γ ≥ 1`, any
+`γ`-Golomb ruler `A : Finset ℤ` with `γ + 1 ≤ #A`, and any WT-triple `(υ, α, β)` satisfying
+`4 * (1 + υ * √(β / α))^2 ≤ #A`,
+`(#A : ℝ) ≤ √(γ * (addDiam A + 1)) + √(α * β * (#A - γ))`. -/
+theorem card_le_sqrt_addDiam_add_sqrt_sub_of_isWTTriple {γ : ℕ} (hγ : 1 ≤ γ) {A : Finset ℤ}
+    (hG : IsAddGolomb γ (A : Set ℤ)) (hk : γ + 1 ≤ #A) {υ α β : ℝ}
+    (hWT : IsWTTriple υ α β) (hk0 : 4 * (1 + υ * Real.sqrt (β / α)) ^ 2 ≤ (#A : ℝ)) :
+    (#A : ℝ) ≤ Real.sqrt ((γ : ℝ) * ((addDiam A : ℝ) + 1)) +
+      Real.sqrt (α * β * ((#A : ℝ) - (γ : ℝ))) := by
+  have hυ := hWT.pos_upsilon; have hα := hWT.pos_alpha; have hβ := hWT.pos_beta
+  have hγ_pos : (0 : ℝ) < (γ : ℝ) := by exact_mod_cast (Nat.zero_lt_one.trans_le hγ)
+  have hk_gt : γ < #A := by omega
+  have hk_pos_nat : 0 < #A := by omega
+  have hA_ne : A.Nonempty := Finset.card_pos.mp hk_pos_nat
+  obtain ⟨B, hB_ne, hB_card, hB_diam, _, _, hB_Icc, hB_G_all⟩ := exists_min_zero_translate hA_ne
+  set k : ℝ := (#A : ℝ); set g : ℝ := (γ : ℝ); set D1 : ℝ := (addDiam A : ℝ) + 1
+  have hk_real_pos : 0 < k := by dsimp [k]; exact_mod_cast hk_pos_nat
+  have hkg_pos : 0 < k - g := by
+    have : g < k := by dsimp [g, k]; exact_mod_cast hk_gt
+    linarith
+  have hD1_pos : 0 < D1 := by
+    have : (0 : ℝ) ≤ (addDiam A : ℝ) := Nat.cast_nonneg _
+    dsimp [D1]; linarith
+  have hR_pos : 0 < (k - g) * β * D1 := mul_pos (mul_pos hkg_pos hβ) hD1_pos
+  set R : ℝ := (k - g) * β * D1
+  let τ : ℝ := Real.sqrt (g * α / R)
+  have hτ_pos : 0 < τ := Real.sqrt_pos.mpr (div_pos (mul_pos hγ_pos hα) hR_pos)
+  have hτ_sq : τ ^ 2 = g * α / R := Real.sq_sqrt (div_pos (mul_pos hγ_pos hα) hR_pos).le
+  have h2υ_le : 2 * υ ≤ τ * D1 := by
+    set r : ℝ := Real.sqrt k
+    have hr_sq : r ^ 2 = k := Real.sq_sqrt hk_real_pos.le
+    set z : ℝ := υ * Real.sqrt (β / α)
+    have hz_pos : 0 < z := mul_pos hυ (Real.sqrt_pos.mpr (div_pos hβ hα))
+    have hz_sq : z ^ 2 = υ ^ 2 * (β / α) := by
+      dsimp [z]; rw [mul_pow, Real.sq_sqrt (div_pos hβ hα).le]
+    have h2z_le : 2 * (1 + z) ≤ r := by
+      have hr_nn : 0 ≤ r := Real.sqrt_nonneg _
+      have h0 : 0 ≤ 2 * (1 + z) := by linarith
+      have hsq : (2 * (1 + z)) ^ 2 ≤ r ^ 2 := by
+        rw [hr_sq]; linarith [show (2 * (1 + z)) ^ 2 = 4 * (1 + z) ^ 2 by ring]
+      nlinarith
+    have h1z_le : 1 + 2 * z ≤ r - 1 := by linarith
+    have h4z2_lt : 4 * z ^ 2 < k - 2 * r := by
+      have hsq : (1 + 2 * z) ^ 2 ≤ (r - 1) ^ 2 := pow_le_pow_left₀ (by linarith) h1z_le 2
+      have hlin : 1 + 4 * z + 4 * z ^ 2 ≤ k - 2 * r + 1 := by
+        linarith [show (1 + 2 * z) ^ 2 = 1 + 4 * z + 4 * z ^ 2 by ring,
+          show (r - 1) ^ 2 = r ^ 2 - 2 * r + 1 by ring, hr_sq]
+      linarith
+    have het := addDiam_gt_erdosTuran hγ hk_gt hG
+    have hkr_pow : k ^ (3 / 2 : ℝ) = k * r := by
+      rw [rpow_three_halves hk_real_pos.le, pow_succ', hr_sq, mul_comm]
+    have het' : (k ^ 2 - 2 * k * r) / g < D1 := by
+      rw [hkr_pow] at het
+      change (k ^ 2 - 2 * (k * r)) / g < (addDiam A : ℝ) at het
+      dsimp [D1]; linarith [show (k ^ 2 - 2 * k * r) / g = (k ^ 2 - 2 * (k * r)) / g by ring]
+    have hkg_lt_k : k - g < k := by linarith
+    have h4z2_bound : 4 * z ^ 2 * (k - g) / g < D1 := by
+      have h1 : 4 * z ^ 2 * (k - g) ≤ 4 * z ^ 2 * k :=
+        mul_le_mul_of_nonneg_left hkg_lt_k.le (by positivity)
+      have h2 : 4 * z ^ 2 * k < k ^ 2 - 2 * k * r := by
+        have := mul_lt_mul_of_pos_right h4z2_lt hk_real_pos
+        linarith [show (k - 2 * r) * k = k ^ 2 - 2 * k * r by ring]
+      exact (div_lt_div_iff_of_pos_right hγ_pos).mpr (h1.trans_lt h2) |>.trans het'
+    have h4υ_le : (2 * υ) ^ 2 ≤ (τ * D1) ^ 2 := by
+      have hτD_sq : (τ * D1) ^ 2 = g * α * D1 / ((k - g) * β) := by
+        rw [mul_pow, hτ_sq]; dsimp [R]; field_simp [hkg_pos.ne', hβ.ne', hD1_pos.ne']
+      have h4υ_eq : (2 * υ) ^ 2 = 4 * z ^ 2 * (α / β) := by
+        rw [hz_sq]; field_simp [hα.ne', hβ.ne']; ring
+      rw [hτD_sq, h4υ_eq, le_div_iff₀ (mul_pos hkg_pos hβ)]
+      have hmul2 := mul_lt_mul_of_pos_right h4z2_bound (mul_pos hγ_pos hα)
+      have hL2 : 4 * z ^ 2 * (k - g) / g * (g * α) = 4 * z ^ 2 * (α / β) * ((k - g) * β) := by
+        field_simp [hγ_pos.ne', hα.ne', hβ.ne']
+      linarith
+    have h2υ_nn : 0 ≤ 2 * υ := by positivity
+    have hτD_nn : 0 ≤ τ * D1 := by positivity
+    nlinarith
+  have hWT' : IsWTTriple (υ / τ) (α / τ) (β * τ) := hWT.rescale hτ_pos
+  have hσ'_ge : 2 * (υ / τ) ≤ D1 := by
+    rw [mul_div_assoc', div_le_iff₀ hτ_pos]; linarith [h2υ_le]
+  obtain ⟨K, p, w, t, hw⟩ := hWT'.exists_witness_of_two_mul_le hσ'_ge
+  rcases (isWTTripleWitness_def _ _ _ _ _ _ _).mp hw with
+    ⟨_, _, _, _, _, hp_nn, _, hw_all, ht_all, _, _, _, _⟩
+  have ht_sq_le : ∑ i : Fin K, p i * ∫ x : ℝ, t i x ^ 2 ≤ D1 + α / τ := hw.sum_t_sq_le
+  let f : ℝ → ℝ := fatIndicator B 1
+  have hf_int : Integrable f := integrable_fatIndicator B 1
+  have hf2 : Integrable (fun x ↦ f x ^ 2) :=
+    integrable_sq_of_integrable_of_bdd hf_int ⟨1, abs_fatIndicator_le B zero_lt_one⟩
+  have hfw_int (i : Fin K) : Integrable (Real.realConv f (tilde (w i))) :=
+    Real.integrable_realConv hf_int (integrable_tilde (hw.integrable_w i))
+  have hfw2 (i : Fin K) : Integrable (fun x ↦ Real.realConv f (tilde (w i)) x ^ 2) :=
+    integrable_sq_of_integrable_of_bdd (hfw_int i)
+      ⟨√(∫ y : ℝ, f y ^ 2) * √(∫ y : ℝ, w i y ^ 2),
+        abs_realConv_tilde_le_sqrt hf_int.aestronglyMeasurable (hw_all i).1 hf2 (hw_all i).2.1⟩
+  have hcs_i (i : Fin K) :
+      ∫ x : ℝ, Real.realConv f (tilde (w i)) x * t i x ≤
+        √(∫ x : ℝ, Real.realConv f (tilde (w i)) x ^ 2) * √(∫ x : ℝ, t i x ^ 2) := by
+    rw [← Real.sqrt_mul (integral_nonneg fun _ ↦ sq_nonneg _)]
+    exact Real.le_sqrt_of_sq_le (sq_integral_mul_le (hfw_int i).aestronglyMeasurable
+      (ht_all i).1 (hfw2 i) (ht_all i).2.1)
+  have hL2_ub : ∑ i : Fin K, p i * ∫ x : ℝ, Real.realConv f (tilde (w i)) x ^ 2 ≤
+      g * 1 + (k - g) * (β * τ) := by
+    simpa [k, g, hB_card] using expected_sq_realConv_fatIndicator_le hB_ne
+      (hB_card.symm ▸ hk_gt) (hB_G_all γ hG) zero_lt_one hw
+  have hinner_lb :
+      k ≤ ∑ i : Fin K, p i * ∫ x : ℝ, Real.realConv f (tilde (w i)) x * t i x := by
+    simpa [k, hB_card] using card_le_expected_inner_realConv hB_Icc zero_lt_one
+      (by rw [hB_diam, div_one] : D1 = ((addDiam B : ℝ) + 1) / 1) hw
+  have hcs_sum := sq_sum_mul_mul_le Finset.univ
+    (a := fun i ↦ √(∫ x : ℝ, Real.realConv f (tilde (w i)) x ^ 2))
+    (b := fun i ↦ √(∫ x : ℝ, t i x ^ 2)) (fun i _ ↦ hp_nn i)
+  simp_rw [Real.sq_sqrt (integral_nonneg fun _ ↦ sq_nonneg _)] at hcs_sum
+  have hsum_le : k ≤ ∑ i : Fin K, p i *
+      √(∫ x : ℝ, Real.realConv f (tilde (w i)) x ^ 2) * √(∫ x : ℝ, t i x ^ 2) :=
+    hinner_lb.trans (Finset.sum_le_sum fun i _ ↦ by
+      rw [mul_assoc]; exact mul_le_mul_of_nonneg_left (hcs_i i) (hp_nn i))
+  have hprod_ineq : k ^ 2 ≤ (g + (k - g) * (β * τ)) * (D1 + α / τ) := by
+    have h := ((pow_le_pow_left₀ hk_real_pos.le hsum_le 2).trans hcs_sum).trans
+      (mul_le_mul hL2_ub ht_sq_le
+        (Finset.sum_nonneg fun i _ ↦ mul_nonneg (hp_nn i) (integral_nonneg fun _ ↦ sq_nonneg _))
+        (le_trans (Finset.sum_nonneg fun i _ ↦
+          mul_nonneg (hp_nn i) (integral_nonneg fun _ ↦ sq_nonneg _)) hL2_ub))
+    simpa only [mul_one] using h
+  set P : ℝ := g * D1; set Q : ℝ := α * β * (k - g)
+  have hP_nn : 0 ≤ P := mul_nonneg hγ_pos.le hD1_pos.le
+  have hQ_nn : 0 ≤ Q := mul_nonneg (mul_nonneg hα.le hβ.le) hkg_pos.le
+  have hRτ_sq : (R * τ) ^ 2 = P * Q := by
+    rw [mul_pow, hτ_sq]; dsimp [R, P, Q]; field_simp [hR_pos.ne']
+  have hRτ_eq : R * τ = Real.sqrt P * Real.sqrt Q := by
+    rw [← Real.sqrt_mul hP_nn, ← hRτ_sq, Real.sqrt_sq (mul_nonneg hR_pos.le hτ_pos.le)]
+  have hga_div : g * α / τ = R * τ := by
+    have hτ2 : g * α = R * τ ^ 2 := by rw [hτ_sq]; field_simp [hR_pos.ne']
+    rw [hτ2]; field_simp [hτ_pos.ne']
+  have hexp : (g + (k - g) * (β * τ)) * (D1 + α / τ) = (Real.sqrt P + Real.sqrt Q) ^ 2 := by
+    have hid : (g + (k - g) * (β * τ)) * (D1 + α / τ) =
+        P + Q + (g * α / τ + R * τ) := by
+      dsimp [P, Q, R]; field_simp [hτ_pos.ne']; ring
+    rw [hid, hga_div, hRτ_eq]
+    have hP_sq : Real.sqrt P ^ 2 = P := Real.sq_sqrt hP_nn
+    have hQ_sq : Real.sqrt Q ^ 2 = Q := Real.sq_sqrt hQ_nn
+    linarith [show (Real.sqrt P + Real.sqrt Q) ^ 2 =
+      Real.sqrt P ^ 2 + Real.sqrt Q ^ 2 + 2 * (Real.sqrt P * Real.sqrt Q) by ring]
+  rw [hexp] at hprod_ineq
+  have hsum_nn : 0 ≤ Real.sqrt P + Real.sqrt Q :=
+    add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+  have hk_le : k ≤ Real.sqrt P + Real.sqrt Q := by nlinarith
+  simpa only [k, P, Q, g, D1] using hk_le
+
+/-- Sharp optimal-scaling WT-triple interval-cardinality inequality: for any `γ ≥ 1`, any
+`γ`-Golomb ruler `A ⊆ Finset.Icc 1 N` with `γ + 1 ≤ #A`, and any WT-triple `(υ, α, β)` satisfying
+`4 * (1 + υ * √(β / α))^2 ≤ #A`, `(#A : ℝ) ≤ √(γ * N) + √(α * β * (#A - γ))`. -/
+theorem card_le_sqrt_mul_add_sqrt_sub_of_isWTTriple {γ N : ℕ} (hγ : 1 ≤ γ) {A : Finset ℤ}
+    (hA : A ⊆ Finset.Icc (1 : ℤ) (N : ℤ)) (hG : IsAddGolomb γ (A : Set ℤ)) (hk : γ + 1 ≤ #A)
+    {υ α β : ℝ} (hWT : IsWTTriple υ α β)
+    (hk0 : 4 * (1 + υ * Real.sqrt (β / α)) ^ 2 ≤ (#A : ℝ)) :
+    (#A : ℝ) ≤ Real.sqrt ((γ : ℝ) * (N : ℝ)) +
+      Real.sqrt (α * β * ((#A : ℝ) - (γ : ℝ))) := by
+  have hA_ne : A.Nonempty := Finset.card_pos.mp (by omega)
+  have hdiam_le : (addDiam A : ℝ) + 1 ≤ (N : ℝ) := by
+    have hmin : (1 : ℤ) ≤ A.min' hA_ne := (Finset.mem_Icc.mp (hA (A.min'_mem hA_ne))).1
+    have hmax : A.max' hA_ne ≤ (N : ℤ) := (Finset.mem_Icc.mp (hA (A.max'_mem hA_ne))).2
+    exact_mod_cast (by rw [coe_addDiam hA_ne]; omega : (addDiam A : ℤ) + 1 ≤ (N : ℤ))
+  have hbase := card_le_sqrt_addDiam_add_sqrt_sub_of_isWTTriple hγ hG hk hWT hk0
+  have hsqrt_le : Real.sqrt ((γ : ℝ) * ((addDiam A : ℝ) + 1)) ≤ Real.sqrt ((γ : ℝ) * (N : ℝ)) :=
+    Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left hdiam_le (Nat.cast_nonneg γ))
+  linarith
 
 end MainTheorem
 

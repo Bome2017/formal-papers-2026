@@ -76,27 +76,27 @@ open MeasureTheory Set Filter Topology PaperLib
 
 namespace Papers.arxiv_2609_00481
 
-/-! ### 1. Row-zero energy `\eqref{eq:phinorm}`, periodicity, and coprime reindexing -/
+/-! ### 1. Row-zero energy Eq. (15), periodicity, and coprime reindexing -/
 
 /-- Squared norm `‖φ(x, γ)‖² = (1 / p) ∑_{s=0}^{q-1} |Z_{1/b} Q_2 (x - s p / q, γ)|²`
-of the first row (`r = 0`) of the `p × q` Zibulski–Zeevi matrix for `Q_2` (`\eqref{eq:phinorm}`,
+of the first row (`r = 0`) of the `p × q` Zibulski–Zeevi matrix for `Q_2` (Eq. (15),
 `main.tex:553`). -/
 def zakRowNormSq (b : ℝ) (p q : ℕ) (x gamma : ℝ) : ℝ :=
   (1 / (p : ℝ)) *
-    ∑ s : Fin q, ‖zakParam_cardinalBSplineTwo b (x - (s : ℝ) * ((p : ℝ) / q)) gamma‖ ^ 2
+    ∑ s : Fin q, ‖zakParamCardinalBSplineTwo b (x - (s : ℝ) * ((p : ℝ) / q)) gamma‖ ^ 2
 
 /-- Definitional equation for `zakRowNormSq`. -/
 theorem zakRowNormSq_def (b : ℝ) (p q : ℕ) (x gamma : ℝ) :
     zakRowNormSq b p q x gamma =
       (1 / (p : ℝ)) *
-        ∑ s : Fin q, ‖zakParam_cardinalBSplineTwo b (x - (s : ℝ) * ((p : ℝ) / q)) gamma‖ ^ 2 := by
+        ∑ s : Fin q, ‖zakParamCardinalBSplineTwo b (x - (s : ℝ) * ((p : ℝ) / q)) gamma‖ ^ 2 := by
   rfl
 
 /-- Evaluation formula for `zakRowNormSq`. -/
 @[simp, grind =] theorem zakRowNormSq_apply (b : ℝ) (p q : ℕ) (x gamma : ℝ) :
     zakRowNormSq b p q x gamma =
       (1 / (p : ℝ)) *
-        ∑ s : Fin q, ‖zakParam_cardinalBSplineTwo b (x - (s : ℝ) * ((p : ℝ) / q)) gamma‖ ^ 2 := by
+        ∑ s : Fin q, ‖zakParamCardinalBSplineTwo b (x - (s : ℝ) * ((p : ℝ) / q)) gamma‖ ^ 2 := by
   rfl
 
 /-- Nonnegativity of `zakRowNormSq`. -/
@@ -108,7 +108,7 @@ theorem zakRowNormSq_nonneg (b : ℝ) (p q : ℕ) (x gamma : ℝ) :
 
 /-- Joint continuity of `(x, γ) ↦ (Z_{1/b} Q_2)(x, γ)` for `b > 0`. -/
 theorem continuous_zakParam_cardinalBSplineTwo {b : ℝ} (hb : 0 < b) :
-    Continuous (fun u : ℝ × ℝ ↦ zakParam_cardinalBSplineTwo b u.1 u.2) := by
+    Continuous (fun u : ℝ × ℝ ↦ zakParamCardinalBSplineTwo b u.1 u.2) := by
   have hcont : Continuous (fun s ↦ (Gabor.centeredBSpline 2 s : ℂ)) :=
     Complex.continuous_ofReal.comp (Gabor.continuous_centeredBSpline (by omega))
   simpa only [zakParam_cardinalBSplineTwo_apply] using
@@ -118,7 +118,7 @@ theorem continuous_zakParam_cardinalBSplineTwo {b : ℝ} (hb : 0 < b) :
 theorem continuous_zakRowNormSq {b : ℝ} (hb : 0 < b) (p q : ℕ) :
     Continuous (fun u : ℝ × ℝ ↦ zakRowNormSq b p q u.1 u.2) := by
   have hterm : ∀ s : Fin q, Continuous (fun u : ℝ × ℝ ↦
-      ‖zakParam_cardinalBSplineTwo b (u.1 - (s : ℝ) * ((p : ℝ) / q)) u.2‖ ^ 2) := by
+      ‖zakParamCardinalBSplineTwo b (u.1 - (s : ℝ) * ((p : ℝ) / q)) u.2‖ ^ 2) := by
     intro s
     have hshift : Continuous (fun u : ℝ × ℝ ↦ (u.1 - (s : ℝ) * ((p : ℝ) / q), u.2)) :=
       (continuous_fst.sub continuous_const).prodMk continuous_snd
@@ -127,8 +127,8 @@ theorem continuous_zakRowNormSq {b : ℝ} (hb : 0 < b) (p q : ℕ) :
   exact continuous_const.mul (continuous_finsetSum Finset.univ fun s _ ↦ hterm s)
 
 private lemma norm_zakParam_cardinalBSplineTwo_add_int_left (b x gamma : ℝ) (m : ℤ) :
-    ‖zakParam_cardinalBSplineTwo b (x + (m : ℝ)) gamma‖ =
-      ‖zakParam_cardinalBSplineTwo b x gamma‖ := by
+    ‖zakParamCardinalBSplineTwo b (x + (m : ℝ)) gamma‖ =
+      ‖zakParamCardinalBSplineTwo b x gamma‖ := by
   rw [zakParam_cardinalBSplineTwo_apply, zakParam_add_int_left, norm_mul,
     show 2 * (Real.pi : ℂ) * Complex.I * (m : ℂ) * (gamma : ℂ) =
       ((2 * Real.pi * m * gamma : ℝ) : ℂ) * Complex.I by push_cast; ring,
@@ -174,7 +174,7 @@ theorem zakRowNormSq_eq_row_sum (b : ℝ) {p : ℕ} (hp : 0 < p) (q : ℕ) (x ga
 /-- Scalar (`p = 1`) specialization of `zakRowNormSq`. -/
 theorem zakRowNormSq_one_eq_sum (b : ℝ) (q : ℕ) (x gamma : ℝ) :
     zakRowNormSq b 1 q x gamma =
-      ∑ s : Fin q, ‖zakParam_cardinalBSplineTwo b (x - (s : ℝ) / q) gamma‖ ^ 2 := by
+      ∑ s : Fin q, ‖zakParamCardinalBSplineTwo b (x - (s : ℝ) / q) gamma‖ ^ 2 := by
   rw [zakRowNormSq_apply]
   simp only [Nat.cast_one, div_one, one_mul, mul_one_div]
 
@@ -204,7 +204,7 @@ theorem coprime_mul_mod_bijective {p q : ℕ} (hq : 0 < q) (hcop : Nat.Coprime p
 `p * zakRowNormSq b p q x γ = zakRowNormSq b 1 q x γ`. -/
 theorem sum_norm_zakParam_coprime (b : ℝ) {p q : ℕ} (hq : 0 < q) (hcop : Nat.Coprime p q)
     (x gamma : ℝ) :
-    (∑ s : Fin q, ‖zakParam_cardinalBSplineTwo b (x - (s : ℝ) * ((p : ℝ) / q)) gamma‖ ^ 2) =
+    (∑ s : Fin q, ‖zakParamCardinalBSplineTwo b (x - (s : ℝ) * ((p : ℝ) / q)) gamma‖ ^ 2) =
       zakRowNormSq b 1 q x gamma := by
   rw [zakRowNormSq_one_eq_sum]
   let σ : Fin q → Fin q := fun s ↦ ⟨(s.1 * p) % q, Nat.mod_lt _ hq⟩
@@ -282,7 +282,7 @@ theorem not_isGaborFrame_cardinalBSplineTwo_of_abs_fract_le {a b : ℝ} (hb : 3 
   have hy_mem : y ∈ Set.Icc |Gabor.signedFract b| (1 - |Gabor.signedFract b|) := by
     dsimp only [y]
     exact ⟨by linarith, by linarith [div_nonneg (Nat.cast_nonneg j) hq_posR.le]⟩
-  have hzero : zakParam_cardinalBSplineTwo b y gamma₀ = 0 := by
+  have hzero : zakParamCardinalBSplineTwo b y gamma₀ = 0 := by
     simpa only [gamma₀, Int.cast_one] using
       zakParam_cardinalBSplineTwo_eq_zero_of_mem_Icc hb hN_ndvd hy_mem
   rw [hshift, zakParam_cardinalBSplineTwo_apply, zakParam_add_int_left,
@@ -361,12 +361,12 @@ theorem zakRowNormSq_one_pos_of_lt_abs_fract {b : ℝ} (hb : 3 / 2 ≤ b) {q : �
       dsimp only [gamma']; rw [Int.fract]; push_cast; ring
     rw [hx_eq, hγ_eq, zakRowNormSq_add_int_left, zakRowNormSq_add_int_right, h0]
   rw [zakRowNormSq_one_eq_sum] at h0'
-  have hall : ∀ s : Fin q, zakParam_cardinalBSplineTwo b (x' - (s : ℝ) / q) gamma' = 0 := by
+  have hall : ∀ s : Fin q, zakParamCardinalBSplineTwo b (x' - (s : ℝ) / q) gamma' = 0 := by
     intro s
     have hsq := (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ sq_nonneg _).mp h0' s
       (Finset.mem_univ s)
     exact norm_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp hsq)
-  have hbase : zakParam_cardinalBSplineTwo b x' gamma' = 0 := by
+  have hbase : zakParamCardinalBSplineTwo b x' gamma' = 0 := by
     simpa only [Fin.val_zero, Nat.cast_zero, zero_div, sub_zero] using hall ⟨0, hq⟩
   rcases eq_or_lt_of_le hγ'.1 with hγ0 | hγ_pos
   · exact zakParam_cardinalBSplineTwo_zero_ne_zero (by linarith) x' (hγ0 ▸ hbase)
@@ -399,7 +399,7 @@ theorem zakRowNormSq_one_pos_of_lt_abs_fract {b : ℝ} (hb : 3 / 2 ≤ b) {q : �
       let y₀ : ℝ := Int.fract z
       have hy₀_Ico : y₀ ∈ Set.Ico (0 : ℝ) 1 := ⟨Int.fract_nonneg z, Int.fract_lt_one z⟩
       have hz_eq : z = y₀ + (⌊z⌋ : ℝ) := by dsimp only [y₀]; rw [Int.fract]; ring
-      have hy₀_zero : zakParam_cardinalBSplineTwo b y₀ gamma' = 0 := by
+      have hy₀_zero : zakParamCardinalBSplineTwo b y₀ gamma' = 0 := by
         have hzs := hall s₀
         rw [show x' - (s₀ : ℝ) / q = y₀ + (⌊z⌋ : ℤ) by simpa [z] using hz_eq,
           zakParam_cardinalBSplineTwo_apply, zakParam_add_int_left,
@@ -431,7 +431,7 @@ theorem zakRowNormSq_one_pos_of_lt_abs_fract {b : ℝ} (hb : 3 / 2 ≤ b) {q : �
       · have hy₀_eq : y₀ = z + 1 := fract_sub_eq_of_neg_half_lt (by linarith) hz_neg
         linarith [hy₀_Icc.2]
     · let s₁ : Fin q := ⟨1, by omega⟩
-      have hz1 : zakParam_cardinalBSplineTwo b (x' - (s₁ : ℝ) / q) gamma' = 0 := hall s₁
+      have hz1 : zakParamCardinalBSplineTwo b (x' - (s₁ : ℝ) / q) gamma' = 0 := hall s₁
       have hs₁_val : ((s₁ : ℕ) : ℝ) = 1 := by simp [s₁]
       have hq_ge2R : (2 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq_ge2
       let y₁ : ℝ := 1 / 2 - 1 / (q : ℝ)
@@ -441,7 +441,7 @@ theorem zakRowNormSq_one_pos_of_lt_abs_fract {b : ℝ} (hb : 3 / 2 ≤ b) {q : �
           linarith
         have h1q_pos : 0 < 1 / (q : ℝ) := one_div_pos.mpr hq_posR
         exact ⟨by dsimp only [y₁]; linarith, by dsimp only [y₁]; linarith⟩
-      have hy₁_zero : zakParam_cardinalBSplineTwo b y₁ gamma' = 0 := by
+      have hy₁_zero : zakParamCardinalBSplineTwo b y₁ gamma' = 0 := by
         simpa only [hx'_half, hs₁_val] using hz1
       have hy₁_half : y₁ = 1 / 2 :=
         (zakParam_cardinalBSplineTwo_eq_zero_iff_of_isZakCotangentRoot

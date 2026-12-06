@@ -10,7 +10,14 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.lipics_ccc_2026_39.Defs
+public import CslibFrontier.Foundations.Data.BitString.Weight
+public import Mathlib.Algebra.Order.ZeroLEOne
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.OfMap
+public import Mathlib.Order.PiLex
+public import Mathlib.Order.Basic
+public import Mathlib.Order.Hom.Basic
+import Papers.lipics_ccc_2026_39.Defs
 import Mathlib.Data.Fintype.Pi
 
 /-!
@@ -47,7 +54,10 @@ inductive TreeSym : Type
   | one | star | zero
   deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore] instDecidableEqTreeSym instReprTreeSym instReprTreeSym.repr
+
 /-- Ordinal code of `TreeSym` realizing `1 < * < 0`. -/
+@[nolint defsWithUnderscore]
 def TreeSym.toFin : TreeSym → Fin 3
   | .one => 0
   | .star => 1
@@ -56,6 +66,7 @@ def TreeSym.toFin : TreeSym → Fin 3
 lemma TreeSym.toFin_injective : Function.Injective TreeSym.toFin := by
   intro a b h; cases a <;> cases b <;> simp_all [TreeSym.toFin]
 
+@[nolint defsWithUnderscore]
 instance : LinearOrder TreeSym := LinearOrder.lift' TreeSym.toFin TreeSym.toFin_injective
 
 @[simp] lemma TreeSym.one_lt_star : TreeSym.one < TreeSym.star := by
@@ -68,6 +79,7 @@ instance : LinearOrder TreeSym := LinearOrder.lift' TreeSym.toFin TreeSym.toFin_
   TreeSym.one_lt_star.trans TreeSym.star_lt_zero
 
 /-- Convert a boolean (`true` = `1`, `false` = `0`) into `TreeSym`. -/
+@[nolint defsWithUnderscore]
 def TreeSym.ofBool : Bool → TreeSym
   | true => .one
   | false => .zero
@@ -96,15 +108,26 @@ structure TreeLabel (d : ℕ) : Type where
   bits_pad : ∀ i : Fin d, len.1 ≤ i.1 → bits i = false
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] TreeLabel.len TreeLabel.bits
+  instDecidableEqTreeLabel instDecidableEqTreeLabel.decEq
+
 /-- Symbol at coordinate `i : Fin d` of `z ∈ {0,1}^r *^{d-r}`: `bits i` if `i < r`, else `*`. -/
+@[nolint defsWithUnderscore]
 def TreeLabel.symAt {d : ℕ} (z : TreeLabel d) (i : Fin d) : TreeSym :=
   if i.1 < z.len.1 then TreeSym.ofBool (z.bits i) else .star
 
 lemma TreeLabel.symAt_of_lt {d : ℕ} (z : TreeLabel d) {i : Fin d} (h : i.1 < z.len.1) :
-    z.symAt i = TreeSym.ofBool (z.bits i) := by simp [TreeLabel.symAt, h]
+    z.symAt i = TreeSym.ofBool (z.bits i) := by
+  change (if i.1 < z.len.1 then TreeSym.ofBool (z.bits i) else .star) = _
+  split_ifs
+  rfl
 
 lemma TreeLabel.symAt_of_ge {d : ℕ} (z : TreeLabel d) {i : Fin d} (h : z.len.1 ≤ i.1) :
-    z.symAt i = .star := by simp [TreeLabel.symAt, not_lt.mpr h]
+    z.symAt i = .star := by
+  change (if i.1 < z.len.1 then TreeSym.ofBool (z.bits i) else .star) = _
+  split_ifs with hlt
+  · omega
+  · rfl
 
 lemma TreeLabel.symAt_injective {d : ℕ} : Function.Injective (fun z : TreeLabel d => z.symAt) := by
   intro z₁ z₂ h
@@ -123,6 +146,7 @@ lemma TreeLabel.symAt_injective {d : ℕ} : Function.Injective (fun z : TreeLabe
   · rw [z₁.bits_pad i (le_of_not_gt hi), z₂.bits_pad i (hlen ▸ le_of_not_gt hi)]
 
 /-- Equivalence between `TreeLabel d` and `Σ r : Fin (d + 1), Fin r.1 → Bool`. -/
+@[nolint defsWithUnderscore]
 def TreeLabel.equivSigma (d : ℕ) :
     TreeLabel d ≃ Σ r : Fin (d + 1), Fin r.1 → Bool where
   toFun z := ⟨z.len, fun j => z.bits ⟨j.1, lt_of_lt_of_le j.2 (Nat.le_of_lt_succ z.len.2)⟩⟩
@@ -138,6 +162,7 @@ def TreeLabel.equivSigma (d : ℕ) :
       · simp [h, z.bits_pad i (le_of_not_gt h)]
   right_inv p := by refine Sigma.ext rfl (heq_of_eq ?_); funext j; simp [j.2]
 
+@[nolint defsWithUnderscore]
 instance (d : ℕ) : Fintype (TreeLabel d) :=
   Fintype.ofEquiv _ (TreeLabel.equivSigma d).symm
 
@@ -156,6 +181,7 @@ lemma card_treeLabel (d : ℕ) : Fintype.card (TreeLabel d) = 2 ^ (d + 1) - 1 :=
   exact hsum d
 
 /-- Lexicographic linear order on `TreeLabel d` extending `1 < * < 0` on `TreeSym`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance (d : ℕ) : LinearOrder (TreeLabel d) :=
   LinearOrder.lift' (fun z : TreeLabel d => toLex z.symAt)
     (fun _ _ h => TreeLabel.symAt_injective (by simpa using h))
@@ -165,19 +191,21 @@ lemma TreeLabel.lt_iff_lex {d : ℕ} {z₁ z₂ : TreeLabel d} :
       z₁.symAt i < z₂.symAt i := Iff.rfl
 
 /-- Prefix of a tree label `z` of length `k ≤ z.len.1`. -/
+@[nolint defsWithUnderscore]
 def TreeLabel.take {d : ℕ} (z : TreeLabel d) (k : ℕ) (hk : k ≤ z.len.1) : TreeLabel d where
   len := ⟨k, lt_of_le_of_lt hk z.len.2⟩
   bits := fun i => if i.1 < k then z.bits i else false
   bits_pad := fun i hi => by dsimp only at hi; simp [not_lt.mpr hi]
 
 @[simp] lemma TreeLabel.len_take {d : ℕ} (z : TreeLabel d) (k : ℕ) (hk : k ≤ z.len.1) :
-    (z.take k hk).len.1 = k := by unfold TreeLabel.take; rfl
+    (z.take k hk).len.1 = k := by cases z; unfold TreeLabel.take; rfl
 
 @[simp] lemma TreeLabel.bits_take {d : ℕ} (z : TreeLabel d) (k : ℕ) (hk : k ≤ z.len.1)
     (i : Fin d) : (z.take k hk).bits i = if i.1 < k then z.bits i else false := by
-  unfold TreeLabel.take; rfl
+  cases z; unfold TreeLabel.take; rfl
 
 /-- The root vertex `*^{d}` of depth `0`. -/
+@[nolint defsWithUnderscore]
 def TreeLabel.root (d : ℕ) : TreeLabel d where
   len := ⟨0, Nat.zero_lt_succ d⟩
   bits := fun _ => false
@@ -190,12 +218,15 @@ def TreeLabel.root (d : ℕ) : TreeLabel d where
   unfold TreeLabel.root; rfl
 
 /-- Leaves of the depth-`d` tree: vertices at depth `d`. -/
+@[nolint defsWithUnderscore]
 abbrev LeafLabel (d : ℕ) : Type := { z : TreeLabel d // z.len.1 = d }
 
 /-- Internal vertices of the depth-`d` tree: vertices at depth `< d`. -/
+@[nolint defsWithUnderscore]
 abbrev InternalLabel (d : ℕ) : Type := { z : TreeLabel d // z.len.1 < d }
 
 /-- Child of an internal vertex `z` on branch `b` (`true` = left/`1`, `false` = right/`0`). -/
+@[nolint defsWithUnderscore]
 def InternalLabel.child {d : ℕ} (z : InternalLabel d) (b : Bool) : TreeLabel d where
   len := ⟨z.1.len.1 + 1, Nat.succ_lt_succ z.2⟩
   bits := fun i => if i.1 = z.1.len.1 then b else z.1.bits i
@@ -215,6 +246,7 @@ def InternalLabel.child {d : ℕ} (z : InternalLabel d) (b : Bool) : TreeLabel d
 
 /-- Natural-number in-order rank `0, …, 2^(d+1) - 2` of `z ∈ {0,1}^r *^{d-r}`:
 `rankNat(z) = (∑_{j < r, b_j = 0} 2^{d - j}) + (2^{d - r} - 1)`. -/
+@[nolint defsWithUnderscore]
 def TreeLabel.rankNat {d : ℕ} (z : TreeLabel d) : ℕ :=
   (∑ j : Fin d, if j.1 < z.len.1 ∧ z.bits j = false then 2 ^ (d - j.1) else 0) +
     (2 ^ (d - z.len.1) - 1)
@@ -369,6 +401,7 @@ lemma TreeLabel.rankNat_strictMono {d : ℕ} : StrictMono (TreeLabel.rankNat (d 
 
 /-- The in-order rank isomorphism `TreeLabel d ≃o Fin (2 ^ (d + 1) - 1)` induced by the
 lexicographic order extending `1 < * < 0` (Proposition 12). -/
+@[nolint defsWithUnderscore]
 noncomputable def inOrderRank (d : ℕ) : TreeLabel d ≃o Fin (2 ^ (d + 1) - 1) := by
   let f : TreeLabel d → Fin (2 ^ (d + 1) - 1) := fun z => ⟨z.rankNat, z.rankNat_lt⟩
   have hsm : StrictMono f := fun _ _ hab => TreeLabel.rankNat_strictMono hab
@@ -379,7 +412,7 @@ noncomputable def inOrderRank (d : ℕ) : TreeLabel d ≃o Fin (2 ^ (d + 1) - 1)
   exact StrictMono.orderIsoOfSurjective f hsm hsurj
 
 @[simp] lemma inOrderRank_val {d : ℕ} (z : TreeLabel d) : (inOrderRank d z).1 = z.rankNat := by
-  unfold inOrderRank; rfl
+  cases z; unfold inOrderRank; rfl
 
 /-- Parity characterization of `rankNat`: leaves have even rank, internal nodes have odd rank. -/
 lemma TreeLabel.rankNat_mod_two {d : ℕ} (z : TreeLabel d) :
@@ -412,6 +445,7 @@ private lemma two_mul_add_one_lt_pow_succ {d a : ℕ} (h : a < 2 ^ d - 1) :
 
 /-- The `ℓ`-th leaf (0-based, `ℓ : Fin (2 ^ d)`) in the `1 < * < 0` order (`⟨ℓ + 1⟩` in 1-based
 notation): its in-order rank is `2 * ℓ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nthLeaf {d : ℕ} (ℓ : Fin (2 ^ d)) : LeafLabel d :=
   ⟨(inOrderRank d).symm ⟨2 * ℓ.1, two_mul_lt_pow_succ ℓ.2⟩, by
     have hmod := TreeLabel.rankNat_mod_two
@@ -423,6 +457,7 @@ noncomputable def nthLeaf {d : ℕ} (ℓ : Fin (2 ^ d)) : LeafLabel d :=
 
 /-- The `ℓ`-th internal vertex (0-based, `ℓ : Fin (2 ^ d - 1)`) in the `1 < * < 0` order: its
 in-order rank is `2 * ℓ + 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nthInternal {d : ℕ} (ℓ : Fin (2 ^ d - 1)) : InternalLabel d :=
   ⟨(inOrderRank d).symm ⟨2 * ℓ.1 + 1, two_mul_add_one_lt_pow_succ ℓ.2⟩, by
     have hmod := TreeLabel.rankNat_mod_two
@@ -447,6 +482,7 @@ lemma inOrderRank_nthInternal {d : ℕ} (ℓ : Fin (2 ^ d - 1)) :
   unfold nthInternal; dsimp only; rw [(inOrderRank d).apply_symm_apply]
 
 /-- Order isomorphism `Fin (2 ^ d) ≃o LeafLabel d` sending `ℓ` to `nthLeaf ℓ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def leafEquiv (d : ℕ) : Fin (2 ^ d) ≃o LeafLabel d :=
   StrictMono.orderIsoOfSurjective nthLeaf
     (fun a b hab => by
@@ -463,6 +499,7 @@ noncomputable def leafEquiv (d : ℕ) : Fin (2 ^ d) ≃o LeafLabel d :=
       rw [inOrderRank_nthLeaf, inOrderRank_val]; dsimp only; omega)
 
 /-- Order isomorphism `Fin (2 ^ d - 1) ≃o InternalLabel d` sending `ℓ` to `nthInternal ℓ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def internalEquiv (d : ℕ) : Fin (2 ^ d - 1) ≃o InternalLabel d :=
   StrictMono.orderIsoOfSurjective nthInternal
     (fun a b hab => by
@@ -496,6 +533,7 @@ lemma card_internalLabel (d : ℕ) : Fintype.card (InternalLabel d) = 2 ^ d - 1 
   rw [← Fintype.card_fin (2 ^ d - 1)]; exact Fintype.card_congr (internalEquiv d).toEquiv.symm
 
 /-- Equivalence between `LeafLabel d` and `BitString d`. -/
+@[nolint defsWithUnderscore]
 def leafLabelEquivBitString (d : ℕ) : LeafLabel d ≃ BitString d where
   toFun z := z.1.bits
   invFun b := ⟨⟨⟨d, Nat.lt_succ_self d⟩, b, fun i hi => (not_lt_of_ge hi i.2).elim⟩, rfl⟩
@@ -503,7 +541,8 @@ def leafLabelEquivBitString (d : ℕ) : LeafLabel d ≃ BitString d where
   right_inv _ := rfl
 
 /-- The rightmost leaf `0^d = ⟨2^d⟩` (0-based index `2^d - 1`). -/
-@[expose] def rightmostLeaf (d : ℕ) : LeafLabel d :=
+@[expose, nolint defsWithUnderscore]
+def rightmostLeaf (d : ℕ) : LeafLabel d :=
   ⟨⟨⟨d, Nat.lt_succ_self d⟩, fun _ => false, fun _ _ => rfl⟩, rfl⟩
 
 lemma rightmostLeaf_bits (d : ℕ) (i : Fin d) : (rightmostLeaf d).1.bits i = false := rfl

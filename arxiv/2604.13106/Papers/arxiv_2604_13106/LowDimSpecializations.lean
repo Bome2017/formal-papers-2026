@@ -23,69 +23,79 @@ Approach and Sharp Comparisons"*, `arXiv:2604.13106v1`.
 
 * `Papers.arxiv_2604_13106.twoDimBoundA`, `Papers.arxiv_2604_13106.twoDimBoundB`, and
   `Papers.arxiv_2604_13106.prod_twoDim_sin_le_min`: competing upper bounds `A(x, y)` and
-  `B(x, y)` in two variables (`\label{cor:main12}`, `\eqref{eq:main12}`).
+  `B(x, y)` in two variables (Corollary 4.1, eq. (22), `BLWilliams.tex:519-531`).
 * `Papers.arxiv_2604_13106.sin_mul_sin_pow_le_piecewise` and
   `Papers.arxiv_2604_13106.sin_two_pi_mul_sin_sq_le`: one-parameter specialization
-  `x = 1 - k y` (`\label{cor:main121}`, `\eqref{eq:ysinineq}`).
+  `x = 1 - k y` (Corollary 4.2, eqs. (23)–(24), `BLWilliams.tex:535-550`).
 * `Papers.arxiv_2604_13106.twoDimBoundA_ge_twoDimBoundB_iff`,
   `Papers.arxiv_2604_13106.twoDimBoundA_compare_twoDimBoundB`, and
   `Papers.arxiv_2604_13106.compare2D_source_counterexample`: comparison of `A(x, y)` and
-  `B(x, y)` (`\label{cor:compare2D}`, with sign correction and counterexample).
+  `B(x, y)` (Corollary 4.3, `BLWilliams.tex:559-568`, with sign correction and counterexample).
 * `Papers.arxiv_2604_13106.sin_pi_le_sin_two_pi_mul_one_sub` and
   `Papers.arxiv_2604_13106.sin_pi_eq_sin_two_pi_mul_one_sub_iff`: diagonal inequality
-  `sin(π x) ≤ sin(2 π x (1 - x))`.
+  `sin(π x) ≤ sin(2 π x (1 - x))` (Corollary 4.4, eq. (25), `BLWilliams.tex:610-616`).
 * `Papers.arxiv_2604_13106.threeDimBoundS`, `Papers.arxiv_2604_13106.threeDimBoundT`,
   `Papers.arxiv_2604_13106.threeDimDiscriminant`,
   `Papers.arxiv_2604_13106.prod_threeDim_sin_le_min`, and
   `Papers.arxiv_2604_13106.threeDimBoundS_compare_threeDimBoundT`: three-variable cyclic
-  bounds and their comparison.
+  bounds and their comparison (Corollaries 4.5–4.6, `BLWilliams.tex:646-690`).
 * `Papers.arxiv_2604_13106.prod_diagonal_xxz_le_sharp`,
-  `Papers.arxiv_2604_13106.prod_diagonal_xyy_le_sharp`, and
-  `Papers.arxiv_2604_13106.prod_diagonal_xyx_le_sharp` (together with the unswapped upper
-  bounds and branch-selection counterexamples): two-variable diagonal reductions of the
-  three-variable inequality.
+  `Papers.arxiv_2604_13106.prod_diagonal_xyy_le_sharp`,
+  `Papers.arxiv_2604_13106.prod_diagonal_xyx_le_sharp`, their unswapped counterparts,
+  the slice equality characterizations `threeDimBoundS_{xxz,xyy,xyx}_eq_T_iff` and
+  `diagonal_{xxz,xyy,xyx}_rhs_eq_iff`, and branch-selection counterexamples: two-variable
+  diagonal reductions of the three-variable inequality (Corollaries 4.7–4.9,
+  `BLWilliams.tex:794-946`).
 * `Papers.arxiv_2604_13106.sin_pi_le_piecewise_repaired` and
   `Papers.arxiv_2604_13106.cor_3Dto1D_source_counterexample`: one-variable reduction from the
-  three-variable diagonal bounds (`\label{cor:3Dto1D}`, with repaired second branch and
-  counterexample).
+  three-variable diagonal bounds (Corollary 4.10, `BLWilliams.tex:1003-1012`, with repaired
+  second branch and counterexample).
 
 ## Source correspondence
 
-* `arXiv:2604.13106v1` Section 4.3, Corollary 4.1 ->
+* `arXiv:2604.13106v1` Section 4.3, Corollary 4.1 (`BLWilliams.tex:519-531`) ->
   `Papers.arxiv_2604_13106.prod_twoDim_sin_le_min`.
-* `arXiv:2604.13106v1` Section 4.3, Corollary 4.2 (`\label{cor:main121}`, `\eqref{eq:ysinineq}`) ->
+* `arXiv:2604.13106v1` Section 4.3, Corollary 4.2 (`BLWilliams.tex:535-550`) ->
   `Papers.arxiv_2604_13106.sin_mul_sin_pow_le_piecewise`,
   `Papers.arxiv_2604_13106.sin_two_pi_mul_sin_sq_le`.
-* `arXiv:2604.13106v1` Section 4.3, Corollary 4.3 ->
+* `arXiv:2604.13106v1` Section 4.3, Corollary 4.3 (`BLWilliams.tex:559-568`) ->
   `Papers.arxiv_2604_13106.twoDimBoundA_compare_twoDimBoundB`,
   `Papers.arxiv_2604_13106.compare2D_source_counterexample`.
-* `arXiv:2604.13106v1` Section 4.3, Corollary 4.4 ->
+* `arXiv:2604.13106v1` Section 4.3, Corollary 4.4 (`BLWilliams.tex:610-616`) ->
   `Papers.arxiv_2604_13106.sin_pi_le_sin_two_pi_mul_one_sub`,
   `Papers.arxiv_2604_13106.sin_pi_eq_sin_two_pi_mul_one_sub_iff`.
-* `arXiv:2604.13106v1` Section 4.4, Corollaries 4.5–4.6 -> `prod_threeDim_sin_le_min`,
+* `arXiv:2604.13106v1` Section 4.4, Corollaries 4.5–4.6 (`BLWilliams.tex:646-690`) ->
+  `Papers.arxiv_2604_13106.prod_threeDim_sin_le_min`,
   `Papers.arxiv_2604_13106.threeDimBoundS_compare_threeDimBoundT`.
-* `arXiv:2604.13106v1` Section 4.4, Corollaries 4.7–4.9 ->
+* `arXiv:2604.13106v1` Section 4.4, Corollaries 4.7–4.9 (`BLWilliams.tex:794-946`) ->
   `Papers.arxiv_2604_13106.prod_diagonal_xxz_le_sharp`,
+  `Papers.arxiv_2604_13106.threeDimBoundS_xxz_eq_T_iff`,
+  `Papers.arxiv_2604_13106.diagonal_xxz_rhs_eq_iff`,
   `Papers.arxiv_2604_13106.prod_diagonal_xyy_le_sharp`,
-  `Papers.arxiv_2604_13106.prod_diagonal_xyx_le_sharp`.
-* `arXiv:2604.13106v1` Section 4.4, Corollary 4.10 ->
+  `Papers.arxiv_2604_13106.threeDimBoundS_xyy_eq_T_iff`,
+  `Papers.arxiv_2604_13106.diagonal_xyy_rhs_eq_iff`,
+  `Papers.arxiv_2604_13106.prod_diagonal_xyx_le_sharp`,
+  `Papers.arxiv_2604_13106.threeDimBoundS_xyx_eq_T_iff`,
+  `Papers.arxiv_2604_13106.diagonal_xyx_rhs_eq_iff`.
+* `arXiv:2604.13106v1` Section 4.4, Corollary 4.10 (`BLWilliams.tex:1003-1012`) ->
   `Papers.arxiv_2604_13106.sin_pi_le_piecewise_repaired`,
   `Papers.arxiv_2604_13106.cor_3Dto1D_source_counterexample`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for full details on:
-1. `cor:compare2D`: the strict comparison signs between `A(x, y)` and `B(x, y)` are reversed
-   (`A(x, y) < B(x, y)` holds when `(x - 1/2)(y - 1/2) > 0`, as witnessed at `(3/4, 3/4)`).
-2. `cor:diagonal3D`, `cor:diagonal3D2`, and `cor:diagonal3D3`: the piecewise upper bounds hold as
-   stated (since `LHS ≤ min{S, T} ≤ max{S, T}`), but the two branches `S` and `T` are swapped
-   relative to `min{S, T}` (verified at `(3/4, 3/4)`).
-3. `cor:3Dto1D`: the claimed bound `sin(π x) ≤ sin(π (1 + 2 x) / 3)` on `[1/3, 1)` fails at
-   `x = 3/4`; the valid bound from `S(x, x, x)` uses `sin(π (1 + x) / 3)` on `[1/3, 2/3]` and
-   `sin(2 π x (1 - x))` on `(0, 1/3] ∪ [2/3, 1)`.
+1. Corollary 4.3 (`BLWilliams.tex:559-568`): the strict comparison signs between `A(x, y)` and
+   `B(x, y)` are reversed (`A(x, y) < B(x, y)` holds when `(x - 1/2)(y - 1/2) > 0`, as witnessed
+   at `(3/4, 3/4)`).
+2. Corollaries 4.7–4.9 (`BLWilliams.tex:794-946`): the piecewise upper bounds hold as stated
+   (since `LHS ≤ min{S, T} ≤ max{S, T}`), but the two branches `S` and `T` are swapped relative to
+   `min{S, T}` (verified at `(3/4, 3/4)`).
+3. Corollary 4.10 (`BLWilliams.tex:1003-1012`): the claimed bound `sin(π x) ≤ sin(π (1 + 2 x) / 3)`
+   on `[1/3, 1)` fails at `x = 3/4`; the valid bound from `S(x, x, x)` uses `sin(π (1 + x) / 3)` on
+   `[1/3, 2/3]` and `sin(2 π x (1 - x))` on `(0, 1/3] ∪ [2/3, 1)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -97,12 +107,12 @@ open Finset Set
 
 /-- First two-variable upper bound `A(x, y) = (sin(π y / (1 - x + y))) ^ (1 - x + y)` in
 Corollary 4.1. -/
-def twoDimBoundA (x y : ℝ) : ℝ :=
+@[expose] def twoDimBoundA (x y : ℝ) : ℝ :=
   Real.sin (Real.pi * y / (1 - x + y)) ^ (1 - x + y)
 
 /-- Second two-variable upper bound `B(x, y) = (sin(2 π y (1 - x) / (1 - x + y))) ^ (1 - x + y)`
 in Corollary 4.1. -/
-def twoDimBoundB (x y : ℝ) : ℝ :=
+@[expose] def twoDimBoundB (x y : ℝ) : ℝ :=
   Real.sin (2 * Real.pi * y * (1 - x) / (1 - x + y)) ^ (1 - x + y)
 
 @[simp]
@@ -144,8 +154,8 @@ private lemma twoDim_cyclicBoundT {x y : ℝ} :
   congr 2
   ring
 
-/-- Two-variable weighted sine product inequality (`\label{cor:main12}`, `\eqref{eq:main12}`):
-for `x, y ∈ (0, 1)`,
+/-- Two-variable weighted sine product inequality (Corollary 4.1, eq. (22),
+`BLWilliams.tex:519-531`): for `x, y ∈ (0, 1)`,
 `sin(π x) ^ y * sin(π y) ^ (1 - x) ≤ min (twoDimBoundA x y) (twoDimBoundB x y)`. -/
 theorem prod_twoDim_sin_le_min {x y : ℝ} (hx : x ∈ Set.Ioo 0 1) (hy : y ∈ Set.Ioo 0 1) :
     Real.sin (Real.pi * x) ^ y * Real.sin (Real.pi * y) ^ (1 - x) ≤
@@ -244,7 +254,7 @@ theorem compare2D_source_counterexample :
   have hpos : 0 < (x - 1 / 2) * (y - 1 / 2) := by norm_num [x, y]
   exact ⟨hx, hy, hpos, (twoDimBoundA_compare_twoDimBoundB hx hy).2.2 hpos⟩
 
-/-- One-parameter specialization `x = 1 - k y` (`\label{cor:main121}`, `\eqref{eq:cormain121}`):
+/-- One-parameter specialization `x = 1 - k y` (Corollary 4.2, eq. (23), `BLWilliams.tex:535-544`):
 for `k ≥ 1` and `0 < y < 1 / k`,
 `sin(k π y) * sin(π y) ^ k ≤ sin(π / (k + 1)) ^ (k + 1)` if `y ≤ 1 / (2 k)`, and
 `sin(k π y) * sin(π y) ^ k ≤ sin(2 π k y / (k + 1)) ^ (k + 1)` otherwise. -/
@@ -335,7 +345,7 @@ theorem sin_mul_sin_pow_le_piecewise {k : ℕ} (hk : 1 ≤ k) {y : ℝ} (hy0 : 0
   · have hleB := le_trans h2d (min_le_right _ _)
     exact (Real.rpow_le_rpow_iff hlhs_nonneg hB_base_nonneg hy0).mp hleB
 
-/-- Particular case `k = 2` (`\eqref{eq:ysinineq}`): for `0 < y < 1/4`,
+/-- Particular case `k = 2` (eq. (24), `BLWilliams.tex:546-550`): for `0 < y < 1/4`,
 `sin(2 π y) * sin(π y) ^ 2 ≤ 3 * √3 / 8`. -/
 theorem sin_two_pi_mul_sin_sq_le {y : ℝ} (hy0 : 0 < y) (hy4 : y < 1 / 4) :
     Real.sin (2 * Real.pi * y) * Real.sin (Real.pi * y) ^ 2 ≤ 3 * Real.sqrt 3 / 8 := by
@@ -351,7 +361,7 @@ theorem sin_two_pi_mul_sin_sq_le {y : ℝ} (hy0 : 0 < y) (hy4 : y < 1 / 4) :
       _ = 3 * Real.sqrt 3 / 8 := by rw [hsq]
   rwa [hsin] at hinst
 
-/-- Diagonal inequality (`\label{cor:diagonal}`, `\eqref{eq:diagonal}`): for `x ∈ (0, 1)`,
+/-- Diagonal inequality (Corollary 4.4, eq. (25), `BLWilliams.tex:610-616`): for `x ∈ (0, 1)`,
 `sin(π x) ≤ sin(2 π x (1 - x))`. -/
 theorem sin_pi_le_sin_two_pi_mul_one_sub {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
     Real.sin (Real.pi * x) ≤ Real.sin (2 * Real.pi * x * (1 - x)) := by
@@ -381,15 +391,15 @@ theorem sin_pi_eq_sin_two_pi_mul_one_sub_iff {x : ℝ} (hx : x ∈ Set.Ioo 0 1) 
 /-! ### Three-dimensional specialization -/
 
 /-- First three-variable upper bound `S(x, y, z)` in Corollary 4.5. -/
-def threeDimBoundS (x y z : ℝ) : ℝ :=
+@[expose] def threeDimBoundS (x y z : ℝ) : ℝ :=
   Real.sin (Real.pi / (x + y + z) * (y * (1 - x) + z * (1 - y) + x * z)) ^ (x + y + z)
 
 /-- Second three-variable upper bound `T(x, y, z)` in Corollary 4.5. -/
-def threeDimBoundT (x y z : ℝ) : ℝ :=
+@[expose] def threeDimBoundT (x y z : ℝ) : ℝ :=
   Real.sin (Real.pi / (x + y + z) * (x * y + y * z + x * z)) ^ (x + y + z)
 
 /-- Three-variable comparison discriminant `δ = y(1 - 2x) + z(1 - 2y)` in Corollary 4.6. -/
-def threeDimDiscriminant (x y z : ℝ) : ℝ :=
+@[expose] def threeDimDiscriminant (x y z : ℝ) : ℝ :=
   y * (1 - 2 * x) + z * (1 - 2 * y)
 
 @[simp]
@@ -434,8 +444,8 @@ private lemma threeDim_cyclicBoundT {x y z : ℝ} :
   congr 2
   ring
 
-/-- Three-variable cyclic sine product inequality (`\label{cor:main34}`, `\eqref{eq:main34}`):
-for `x, y, z ∈ (0, 1)`,
+/-- Three-variable cyclic sine product inequality (Corollary 4.5, eq. (26),
+`BLWilliams.tex:646-663`): for `x, y, z ∈ (0, 1)`,
 `sin(π x) ^ y * sin(π y) ^ z * sin(π z) ^ x ≤ min (threeDimBoundS x y z) (threeDimBoundT x y z)`. -/
 theorem prod_threeDim_sin_le_min {x y z : ℝ} (hx : x ∈ Set.Ioo 0 1) (hy : y ∈ Set.Ioo 0 1)
     (hz : z ∈ Set.Ioo 0 1) :
@@ -456,8 +466,8 @@ theorem prod_threeDim_sin_le_min {x y z : ℝ} (hx : x ∈ Set.Ioo 0 1) (hy : y 
   rw [hlhs, threeDim_cyclicBoundT] at hT
   exact le_min hS hT
 
-/-- Comparison equivalence in three variables (`\label{cor:compare3D}`, `\eqref{eq:3Dcond2}`):
-for `x, y, z ∈ (0, 1)`, `T(x, y, z) ≤ S(x, y, z) ↔ δ * (2 z - 1) ≤ 0`. -/
+/-- Comparison equivalence in three variables (Corollary 4.6, eq. (27),
+`BLWilliams.tex:668-690`): for `x, y, z ∈ (0, 1)`, `T(x, y, z) ≤ S(x, y, z) ↔ δ * (2 z - 1) ≤ 0`. -/
 theorem threeDimBoundS_ge_threeDimBoundT_iff {x y z : ℝ} (hx : x ∈ Set.Ioo 0 1)
     (hy : y ∈ Set.Ioo 0 1) (hz : z ∈ Set.Ioo 0 1) :
     threeDimBoundT x y z ≤ threeDimBoundS x y z ↔
@@ -482,8 +492,8 @@ theorem threeDimBoundS_eq_threeDimBoundT_iff {x y z : ℝ} (hx : x ∈ Set.Ioo 0
     Fin.succ_one_eq_two, Fin.castSucc_one, threeDimDiscriminant_def, threeDimWeights]
   norm_num
 
-/-- Five-region comparison between `S(x, y, z)` and `T(x, y, z)` (`\label{cor:compare3D}`,
-`\eqref{eq:3Dcond}`). -/
+/-- Five-region comparison between `S(x, y, z)` and `T(x, y, z)` (Corollary 4.6, eq. (28),
+`BLWilliams.tex:668-690`). -/
 theorem threeDimBoundS_compare_threeDimBoundT {x y z : ℝ} (hx : x ∈ Set.Ioo 0 1)
     (hy : y ∈ Set.Ioo 0 1) (hz : z ∈ Set.Ioo 0 1) :
     (z < 1 / 2 ∧ 0 < threeDimDiscriminant x y z → threeDimBoundT x y z < threeDimBoundS x y z) ∧
@@ -560,7 +570,35 @@ theorem threeDimBoundS_xxz_ge_T_iff {x z : ℝ} (hx : x ∈ Set.Ioo 0 1) (hz : z
   · intro h
     nlinarith
 
-/-- Sharp two-variable specialization `y = x` (`\label{cor:diagonal3D}`, `\eqref{eq:diagonal3D}`):
+/-- Equality case of `threeDimBoundS_xxz_ge_T_iff` (Corollary 4.7, `BLWilliams.tex:806, 829`):
+for `x, z ∈ (0, 1)`, `S(x, x, z) = T(x, x, z) ↔ x = 1/2 ∨ z = 1/2`. -/
+theorem threeDimBoundS_xxz_eq_T_iff {x z : ℝ} (hx : x ∈ Set.Ioo 0 1) (hz : z ∈ Set.Ioo 0 1) :
+    threeDimBoundS x x z = threeDimBoundT x x z ↔ x = 1 / 2 ∨ z = 1 / 2 := by
+  rw [threeDimBoundS_eq_threeDimBoundT_iff hx hx hz]
+  have hdisc : threeDimDiscriminant x x z = (x + z) * (1 - 2 * x) := by
+    simp only [threeDimDiscriminant_def]
+    ring
+  have hxz : x + z ≠ 0 := by linarith [hx.1, hz.1]
+  rw [hdisc, mul_eq_zero, or_iff_right hxz]
+  constructor
+  · rintro (h | h)
+    · exact Or.inl (by linarith)
+    · exact Or.inr h
+  · rintro (h | h)
+    · exact Or.inl (by linarith)
+    · exact Or.inr h
+
+/-- Explicit RHS equality characterization for Corollary 4.7 (eq. (29),
+`BLWilliams.tex:796-806`): for `x, z ∈ (0, 1)`, the two piecewise bounds coincide iff
+`x = 1/2 ∨ z = 1/2`. -/
+theorem diagonal_xxz_rhs_eq_iff {x z : ℝ} (hx : x ∈ Set.Ioo 0 1) (hz : z ∈ Set.Ioo 0 1) :
+    Real.sin (Real.pi * (x * (1 - x) + z) / (2 * x + z)) ^ (2 * x + z) =
+      Real.sin (Real.pi * x * (x + 2 * z) / (2 * x + z)) ^ (2 * x + z) ↔
+      x = 1 / 2 ∨ z = 1 / 2 := by
+  rw [← threeDimBoundS_xxz_eq, ← threeDimBoundT_xxz_eq]
+  exact threeDimBoundS_xxz_eq_T_iff hx hz
+
+/-- Sharp two-variable specialization `y = x` (Corollary 4.7, eq. (29), `BLWilliams.tex:794-807`):
 for `x, z ∈ (0, 1)`, `sin(π x) ^ (x + z) * sin(π z) ^ x` is bounded by `T(x, x, z)` when
 `0 ≤ (x - 1/2)(z - 1/2)` and by `S(x, x, z)` when `(x - 1/2)(z - 1/2) ≤ 0`. -/
 theorem prod_diagonal_xxz_le_sharp {x z : ℝ} (hx : x ∈ Set.Ioo 0 1) (hz : z ∈ Set.Ioo 0 1) :
@@ -581,8 +619,8 @@ theorem prod_diagonal_xxz_le_sharp {x z : ℝ} (hx : x ∈ Set.Ioo 0 1) (hz : z 
   · exact le_trans h3d (min_le_right _ _)
   · exact le_trans h3d (min_le_left _ _)
 
-/-- Source upper-bound inequality in Corollary 4.7 (`\label{cor:diagonal3D}`,
-`\eqref{eq:diagonal3D}`): holds on `(0, 1)^2` since the product is bounded by `min{S, T}`. -/
+/-- Source upper-bound inequality in Corollary 4.7 (eq. (29), `BLWilliams.tex:794-807`):
+holds on `(0, 1)^2` since the product is bounded by `min{S, T}`. -/
 theorem prod_diagonal_xxz_le_source {x z : ℝ} (hx : x ∈ Set.Ioo 0 1) (hz : z ∈ Set.Ioo 0 1) :
     Real.sin (Real.pi * x) ^ (x + z) * Real.sin (Real.pi * z) ^ x ≤
       if 0 ≤ (x - 1 / 2) * (z - 1 / 2) then
@@ -655,7 +693,35 @@ theorem threeDimBoundS_xyy_ge_T_iff {x y : ℝ} (hx : x ∈ Set.Ioo 0 1) (hy : y
   · intro h
     nlinarith
 
-/-- Sharp two-variable specialization `z = y` (`\label{cor:diagonal3D2}`, `\eqref{eq:diagonal3D2}`):
+/-- Equality case of `threeDimBoundS_xyy_ge_T_iff` (Corollary 4.8, `BLWilliams.tex:875, 899`):
+for `x, y ∈ (0, 1)`, `S(x, y, y) = T(x, y, y) ↔ y = 1/2 ∨ x + y = 1`. -/
+theorem threeDimBoundS_xyy_eq_T_iff {x y : ℝ} (hx : x ∈ Set.Ioo 0 1) (hy : y ∈ Set.Ioo 0 1) :
+    threeDimBoundS x y y = threeDimBoundT x y y ↔ y = 1 / 2 ∨ x + y = 1 := by
+  rw [threeDimBoundS_eq_threeDimBoundT_iff hx hy hy]
+  have hdisc : threeDimDiscriminant x y y = 2 * y * (1 - x - y) := by
+    simp only [threeDimDiscriminant_def]
+    ring
+  have hy2 : 2 * y ≠ 0 := by linarith [hy.1]
+  rw [hdisc, mul_eq_zero, or_iff_right hy2]
+  constructor
+  · rintro (h | h)
+    · exact Or.inr (by linarith)
+    · exact Or.inl h
+  · rintro (h | h)
+    · exact Or.inr h
+    · exact Or.inl (by linarith)
+
+/-- Explicit RHS equality characterization for Corollary 4.8 (eq. (30),
+`BLWilliams.tex:865-875`): for `x, y ∈ (0, 1)`, the two piecewise bounds coincide iff
+`y = 1/2 ∨ x + y = 1`. -/
+theorem diagonal_xyy_rhs_eq_iff {x y : ℝ} (hx : x ∈ Set.Ioo 0 1) (hy : y ∈ Set.Ioo 0 1) :
+    Real.sin (Real.pi * y * (2 - y) / (x + 2 * y)) ^ (x + 2 * y) =
+      Real.sin (Real.pi * y * (2 * x + y) / (x + 2 * y)) ^ (x + 2 * y) ↔
+      y = 1 / 2 ∨ x + y = 1 := by
+  rw [← threeDimBoundS_xyy_eq, ← threeDimBoundT_xyy_eq]
+  exact threeDimBoundS_xyy_eq_T_iff hx hy
+
+/-- Sharp two-variable specialization `z = y` (Corollary 4.8, eq. (30), `BLWilliams.tex:863-876`):
 for `x, y ∈ (0, 1)`, `sin(π x) ^ y * sin(π y) ^ (x + y)` is bounded by `T(x, y, y)` when
 `0 ≤ (x + y - 1)(2 y - 1)` and by `S(x, y, y)` when `(x + y - 1)(2 y - 1) ≤ 0`. -/
 theorem prod_diagonal_xyy_le_sharp {x y : ℝ} (hx : x ∈ Set.Ioo 0 1) (hy : y ∈ Set.Ioo 0 1) :
@@ -676,8 +742,8 @@ theorem prod_diagonal_xyy_le_sharp {x y : ℝ} (hx : x ∈ Set.Ioo 0 1) (hy : y 
   · exact le_trans h3d (min_le_right _ _)
   · exact le_trans h3d (min_le_left _ _)
 
-/-- Source upper-bound inequality in Corollary 4.8 (`\label{cor:diagonal3D2}`,
-`\eqref{eq:diagonal3D2}`): holds on `(0, 1)^2` since the product is bounded by `min{S, T}`. -/
+/-- Source upper-bound inequality in Corollary 4.8 (eq. (30), `BLWilliams.tex:863-876`):
+holds on `(0, 1)^2` since the product is bounded by `min{S, T}`. -/
 theorem prod_diagonal_xyy_le_source {x y : ℝ} (hx : x ∈ Set.Ioo 0 1) (hy : y ∈ Set.Ioo 0 1) :
     Real.sin (Real.pi * x) ^ y * Real.sin (Real.pi * y) ^ (x + y) ≤
       if 0 ≤ (x + y - 1) * (2 * y - 1) then
@@ -745,7 +811,34 @@ theorem threeDimBoundS_xyx_ge_T_iff {x y : ℝ} (hx : x ∈ Set.Ioo 0 1) (hy : y
     ring
   rw [hfac, neg_nonpos]
 
-/-- Sharp two-variable specialization `z = x` (`\label{cor:diagonal3D3}`, `\eqref{eq:diagonal3D3}`):
+/-- Equality case of `threeDimBoundS_xyx_ge_T_iff` (Corollary 4.9, `BLWilliams.tex:945, 968`):
+for `x, y ∈ (0, 1)`, `S(x, y, x) = T(x, y, x) ↔ x = 1/2 ∨ 4 * x * y = x + y`. -/
+theorem threeDimBoundS_xyx_eq_T_iff {x y : ℝ} (hx : x ∈ Set.Ioo 0 1) (hy : y ∈ Set.Ioo 0 1) :
+    threeDimBoundS x y x = threeDimBoundT x y x ↔ x = 1 / 2 ∨ 4 * x * y = x + y := by
+  rw [threeDimBoundS_eq_threeDimBoundT_iff hx hy hx]
+  have hdisc : threeDimDiscriminant x y x = -(4 * x * y - x - y) := by
+    simp only [threeDimDiscriminant_def]
+    ring
+  rw [hdisc, neg_eq_zero]
+  constructor
+  · rintro (h | h)
+    · exact Or.inr (by linarith)
+    · exact Or.inl h
+  · rintro (h | h)
+    · exact Or.inr h
+    · exact Or.inl (by linarith)
+
+/-- Explicit RHS equality characterization for Corollary 4.9 (eq. (31),
+`BLWilliams.tex:935-945`): for `x, y ∈ (0, 1)`, the two piecewise bounds coincide iff
+`x = 1/2 ∨ 4 * x * y = x + y`. -/
+theorem diagonal_xyx_rhs_eq_iff {x y : ℝ} (hx : x ∈ Set.Ioo 0 1) (hy : y ∈ Set.Ioo 0 1) :
+    Real.sin (Real.pi * (x * (1 + x) + y * (1 - 2 * x)) / (2 * x + y)) ^ (2 * x + y) =
+      Real.sin (Real.pi * x * (x + 2 * y) / (2 * x + y)) ^ (2 * x + y) ↔
+      x = 1 / 2 ∨ 4 * x * y = x + y := by
+  rw [← threeDimBoundS_xyx_eq, ← threeDimBoundT_xyx_eq]
+  exact threeDimBoundS_xyx_eq_T_iff hx hy
+
+/-- Sharp two-variable specialization `z = x` (Corollary 4.9, eq. (31), `BLWilliams.tex:933-946`):
 for `x, y ∈ (0, 1)`, `sin(π x) ^ (x + y) * sin(π y) ^ x` is bounded by `T(x, y, x)` when
 `0 ≤ (4 x y - x - y)(2 x - 1)` and by `S(x, y, x)` when `(4 x y - x - y)(2 x - 1) ≤ 0`. -/
 theorem prod_diagonal_xyx_le_sharp {x y : ℝ} (hx : x ∈ Set.Ioo 0 1) (hy : y ∈ Set.Ioo 0 1) :
@@ -771,8 +864,8 @@ theorem prod_diagonal_xyx_le_sharp {x y : ℝ} (hx : x ∈ Set.Ioo 0 1) (hy : y 
   · exact le_trans h3d (min_le_right _ _)
   · exact le_trans h3d (min_le_left _ _)
 
-/-- Source upper-bound inequality in Corollary 4.9 (`\label{cor:diagonal3D3}`,
-`\eqref{eq:diagonal3D3}`): holds on `(0, 1)^2` since the product is bounded by `min{S, T}`. -/
+/-- Source upper-bound inequality in Corollary 4.9 (eq. (31), `BLWilliams.tex:933-946`):
+holds on `(0, 1)^2` since the product is bounded by `min{S, T}`. -/
 theorem prod_diagonal_xyx_le_source {x y : ℝ} (hx : x ∈ Set.Ioo 0 1) (hy : y ∈ Set.Ioo 0 1) :
     Real.sin (Real.pi * x) ^ (x + y) * Real.sin (Real.pi * y) ^ x ≤
       if 0 ≤ (4 * x * y - x - y) * (2 * x - 1) then

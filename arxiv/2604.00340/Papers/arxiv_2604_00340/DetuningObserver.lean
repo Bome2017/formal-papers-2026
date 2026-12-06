@@ -27,69 +27,64 @@ observer from Section III-C and Table II of Luke S. Baker et al., *Extended Stat
 Localized Fault Awareness in RF Accelerating Structures*, `arXiv:2604.00340v1`:
 
 1. **Linear coupler port model and steady-state cavity resolvent**: reflected-wave model
-   `Dynamics.reflectedWaveModel`, normalized detuning resolvent matrix
-   `Dynamics.detuningResolvMat` (`I - (Δω / ωHalf) J`), nonsingularity and closed-form inverse for
-   all real detunings, steady-state equivalence `Dynamics.steadyState_cavityStateMat_iff`,
-   reflected-phasor estimator `Dynamics.reflectedWaveEstimate`, steady-state port substitution
-   `Dynamics.reflectedWaveEstimate_eq_reflectedWaveModel_of_steadyState`, and global detuning
-   identifiability `Dynamics.reflectedWaveEstimate_inj_detuning`.
+   `reflectedWaveModel`, normalized detuning resolvent matrix `detuningResolvMat`
+   (`I - (Δω / ωHalf) J`), nonsingularity and closed-form inverse for `ωHalf ≠ 0`, steady-state
+   equivalence `steadyState_cavityStateMat_iff`, reflected-phasor estimator `reflectedWaveEstimate`,
+   steady-state port substitution `reflectedWaveEstimate_eq_reflectedWaveModel_of_steadyState`, and
+   global detuning identifiability `reflectedWaveEstimate_inj_detuning`.
 2. **Reflected innovation, squared-norm objective, and sensitivity calculus**: reflected innovation
-   `Dynamics.reflectedInnovation`, squared Euclidean innovation norm `Dynamics.reflectedObjSq`,
-   closed-form rational landscape `Dynamics.reflectedObjSq_reflectedWaveEstimate_eq`, exact
-   derivatives `Dynamics.hasDerivAt_reflectedWaveEstimate` and `Dynamics.hasDerivAt_reflectedObjSq`
-   at arbitrary detuning, on-resonance gradient formula `Dynamics.hasDerivAt_reflectedObjSq_zero` /
-   `Dynamics.deriv_reflectedObjSq_zero` with positive sensitivity factor `2 * κ / ωHalf`, and exact
-   orthogonal-projection identity `Dynamics.dotProduct_reflectedInnovation_iqRotJ_mulVec`.
+   `reflectedInnovation`, squared Euclidean innovation norm `reflectedObjSq`, closed-form rational
+   landscape `reflectedObjSq_reflectedWaveEstimate_eq`, exact derivatives
+   `hasDerivAt_reflectedWaveEstimate` and `hasDerivAt_reflectedObjSq` at arbitrary detuning,
+   on-resonance gradient formula `hasDerivAt_reflectedObjSq_zero` / `deriv_reflectedObjSq_zero` with
+   positive sensitivity factor `2 * κ / ωHalf`, and exact orthogonal-projection identity
+   `dotProduct_reflectedInnovation_iqRotJ_mulVec`.
 3. **Printed vs repaired gradient-descent detuning observer and global sub-bandwidth convergence**:
-   LANSCE Table II parameters `Dynamics.lansceAlphaOmega` and `Dynamics.lanscePortCoupling`,
-   printed update `Dynamics.detuningUpdatePrinted` with strict sub-bandwidth error expansion
-   `Dynamics.detuningUpdatePrinted_strict_error_expansion` and concrete LANSCE counterexample
-   `Dynamics.detuningUpdatePrinted_lansce_counterexample`, and repaired gradient-descent update
-   `Dynamics.detuningUpdate` and trajectory `Dynamics.detuningTrajectory` with first-order descent
-   `Dynamics.detuningUpdate_firstOrder_descent`, convex-combination sub-bandwidth invariance
-   `Dynamics.abs_detuningUpdate_le_max`, strict contraction `Dynamics.abs_detuningUpdate_sub_lt`,
-   and global geometric convergence `Dynamics.tendsto_detuningTrajectory` across the open cavity
-   bandwidth `(-ωHalf, ωHalf)` (specialized to LANSCE parameters in
-   `Dynamics.detuningTrajectory_lansce_converges`).
+   LANSCE Table II parameters `lansceAlphaOmega` and `lanscePortCoupling`, printed update
+   `detuningUpdatePrinted` (Eq. (16)) with strict sub-bandwidth error expansion
+   `detuningUpdatePrinted_strict_error_expansion` and concrete LANSCE counterexample
+   `detuningUpdatePrinted_lansce_counterexample`, and repaired gradient-descent update
+   `detuningUpdate` and trajectory `detuningTrajectory` with first-order descent
+   `detuningUpdate_firstOrder_descent`, convex-combination sub-bandwidth invariance
+   `abs_detuningUpdate_le_max`, strict contraction `abs_detuningUpdate_sub_lt`, and global
+   geometric convergence `tendsto_detuningTrajectory` across the open cavity bandwidth
+   `(-ωHalf, ωHalf)` (specialized to LANSCE parameters in `detuningTrajectory_lansce_converges`).
 
 ## Main declarations
 
-- `Dynamics.reflectedWaveModel`, `Dynamics.detuningResolvMat`, `Dynamics.inv_detuningResolvMat`,
-  `Dynamics.steadyState_cavityStateMat_iff`, `Dynamics.reflectedWaveEstimate`,
-  `Dynamics.reflectedWaveEstimate_eq_reflectedWaveModel_of_steadyState`,
-  `Dynamics.reflectedWaveEstimate_inj_detuning`.
-- `Dynamics.reflectedInnovation`, `Dynamics.reflectedObjSq`,
-  `Dynamics.reflectedObjSq_reflectedWaveEstimate_eq`, `Dynamics.hasDerivAt_reflectedWaveEstimate`,
-  `Dynamics.hasDerivAt_reflectedObjSq`, `Dynamics.hasDerivAt_reflectedObjSq_zero`,
-  `Dynamics.deriv_reflectedObjSq_zero`, `Dynamics.dotProduct_reflectedInnovation_iqRotJ_mulVec`.
-- `Dynamics.lansceAlphaOmega`, `Dynamics.lanscePortCoupling`, `Dynamics.detuningUpdatePrinted`,
-  `Dynamics.detuningUpdatePrinted_strict_error_expansion`,
-  `Dynamics.detuningUpdatePrinted_lansce_counterexample`, `Dynamics.detuningUpdate`,
-  `Dynamics.detuningTrajectory`, `Dynamics.detuningUpdate_firstOrder_descent`,
-  `Dynamics.abs_detuningUpdate_sub_lt`, `Dynamics.tendsto_detuningTrajectory`,
-  `Dynamics.detuningTrajectory_lansce_converges`.
+- `reflectedWaveModel`, `detuningResolvMat`, `inv_detuningResolvMat`,
+  `steadyState_cavityStateMat_iff`, `reflectedWaveEstimate`,
+  `reflectedWaveEstimate_eq_reflectedWaveModel_of_steadyState`,
+  `reflectedWaveEstimate_inj_detuning`.
+- `reflectedInnovation`, `reflectedObjSq`, `reflectedObjSq_reflectedWaveEstimate_eq`,
+  `hasDerivAt_reflectedWaveEstimate`, `hasDerivAt_reflectedObjSq`,
+  `hasDerivAt_reflectedObjSq_zero`, `deriv_reflectedObjSq_zero`,
+  `dotProduct_reflectedInnovation_iqRotJ_mulVec`.
+- `lansceAlphaOmega`, `lanscePortCoupling`, `detuningUpdatePrinted`,
+  `detuningUpdatePrinted_strict_error_expansion`, `detuningUpdatePrinted_lansce_counterexample`,
+  `detuningUpdate`, `detuningTrajectory`, `detuningUpdate_firstOrder_descent`,
+  `abs_detuningUpdate_sub_lt`, `tendsto_detuningTrajectory`, `detuningTrajectory_lansce_converges`.
 
 ## Source correspondence
 
-- `\label{subsec:detuning-observer}` (`IEEE.tex`, lines 478–504):
-  - Input-coupler reflected-wave port relation and steady-state cavity substitution
-    (`\label{eq:port_proxy_int}`, lines 482–493): `reflectedWaveModel`, `detuningResolvMat`,
-    `steadyState_cavityStateMat_iff`, `reflectedWaveEstimate`,
-    `reflectedWaveEstimate_eq_reflectedWaveModel_of_steadyState`,
+- Section III-C (`IEEE.tex`, lines 478–504):
+  - Input-coupler reflected-wave port relation and steady-state cavity substitution (Eq. (15),
+    lines 482–493): `reflectedWaveModel`, `detuningResolvMat`, `steadyState_cavityStateMat_iff`,
+    `reflectedWaveEstimate`, `reflectedWaveEstimate_eq_reflectedWaveModel_of_steadyState`,
     `reflectedWaveEstimate_inj_detuning`.
   - Reflected-wave innovation, squared-norm objective, first-order detuning gradient, and
-    discrete-time detuning integrator (`\label{eq:gd_update}`, lines 494–503):
-    `reflectedInnovation`, `reflectedObjSq`, `hasDerivAt_reflectedWaveEstimate`,
-    `hasDerivAt_reflectedObjSq`, `hasDerivAt_reflectedObjSq_zero`, `deriv_reflectedObjSq_zero`,
+    discrete-time detuning integrator (Eq. (16), lines 494–503): `reflectedInnovation`,
+    `reflectedObjSq`, `hasDerivAt_reflectedWaveEstimate`, `hasDerivAt_reflectedObjSq`,
+    `hasDerivAt_reflectedObjSq_zero`, `deriv_reflectedObjSq_zero`,
     `dotProduct_reflectedInnovation_iqRotJ_mulVec`, `detuningUpdatePrinted`, `detuningUpdate`,
     `detuningTrajectory`, `detuningUpdate_firstOrder_descent`, `abs_detuningUpdate_sub_lt`,
     `tendsto_detuningTrajectory`.
-- `\label{tab:observer_param}` (`IEEE.tex`, lines 604–614):
+- Table II (`IEEE.tex`, lines 604–614):
   `lansceAlphaOmega`, `lanscePortCoupling`, `detuningUpdatePrinted_lansce_counterexample`,
   `detuningTrajectory_lansce_converges`.
 -/
 
-@[expose] public section
+public section
 
 open Filter PaperLib
 open scoped Matrix Topology
@@ -130,50 +125,50 @@ incident forward wave `uFwd` and radiation from the stored cavity field `x` with
 coefficient `κ`. -/
 def reflectedWaveModel (κ : ℝ) (uFwd x : Fin 2 → ℝ) : Fin 2 → ℝ := uFwd - κ • x
 
-/-- Definitional unfolding of `Dynamics.reflectedWaveModel`. -/
+/-- Definitional unfolding of `reflectedWaveModel`. -/
 theorem reflectedWaveModel_def (κ : ℝ) (uFwd x : Fin 2 → ℝ) :
-    reflectedWaveModel κ uFwd x = uFwd - κ • x := rfl
+    reflectedWaveModel κ uFwd x = uFwd - κ • x := by rfl
 
-/-- Coordinatewise evaluation of `Dynamics.reflectedWaveModel`. -/
+/-- Coordinatewise evaluation of `reflectedWaveModel`. -/
 @[simp, grind =]
 theorem reflectedWaveModel_apply (κ : ℝ) (uFwd x : Fin 2 → ℝ) (i : Fin 2) :
-    reflectedWaveModel κ uFwd x i = uFwd i - κ * x i := rfl
+    reflectedWaveModel κ uFwd x i = uFwd i - κ * x i := by rfl
 
 /-- Normalized steady-state cavity detuning resolvent matrix `I - (Δω / ωHalf) J` mapping the
 steady-state cavity baseband state `x` to the incident forward drive `uFwd`. -/
 noncomputable def detuningResolvMat (ωHalf Δω : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   1 - (Δω / ωHalf) • iqRotJ
 
-/-- Definitional unfolding of `Dynamics.detuningResolvMat`. -/
+/-- Definitional unfolding of `detuningResolvMat`. -/
 theorem detuningResolvMat_def (ωHalf Δω : ℝ) :
-    detuningResolvMat ωHalf Δω = 1 - (Δω / ωHalf) • iqRotJ := rfl
+    detuningResolvMat ωHalf Δω = 1 - (Δω / ωHalf) • iqRotJ := by rfl
 
-/-- Representation of `Dynamics.detuningResolvMat` as the small-angle rotation matrix
+/-- Representation of `detuningResolvMat` as the small-angle rotation matrix
 `iqSmallAngleRot (-(Δω / ωHalf))`. -/
 theorem detuningResolvMat_eq_iqSmallAngleRot (ωHalf Δω : ℝ) :
     detuningResolvMat ωHalf Δω = iqSmallAngleRot (-(Δω / ωHalf)) := by
   rw [detuningResolvMat_def, iqSmallAngleRot_def, neg_smul, sub_eq_add_neg]
 
-/-- On resonance (`Δω = 0`), `detuningResolvMat ωHalf 0` equals the identity matrix. -/
-@[simp]
-theorem detuningResolvMat_zero_detuning (ωHalf : ℝ) :
+/-- On resonance (`Δω = 0`) and for nonzero half-bandwidth `ωHalf ≠ 0`, `detuningResolvMat ωHalf 0`
+equals the identity matrix. -/
+theorem detuningResolvMat_zero_detuning {ωHalf : ℝ} (_hω : ωHalf ≠ 0) :
     detuningResolvMat ωHalf 0 = 1 := by
   rw [detuningResolvMat_eq_iqSmallAngleRot, zero_div, neg_zero, iqSmallAngleRot_zero]
 
-/-- Determinant `(detuningResolvMat ωHalf Δω).det = 1 + (Δω / ωHalf) ^ 2`. -/
-@[simp]
-theorem det_detuningResolvMat (ωHalf Δω : ℝ) :
+/-- Determinant `(detuningResolvMat ωHalf Δω).det = 1 + (Δω / ωHalf) ^ 2` for `ωHalf ≠ 0`. -/
+theorem det_detuningResolvMat {ωHalf : ℝ} (_hω : ωHalf ≠ 0) (Δω : ℝ) :
     (detuningResolvMat ωHalf Δω).det = 1 + (Δω / ωHalf) ^ 2 := by
   rw [detuningResolvMat_eq_iqSmallAngleRot, det_iqSmallAngleRot, neg_sq]
 
-/-- Nonsingularity of `detuningResolvMat ωHalf Δω` for all real `ωHalf` and `Δω`. -/
-theorem isUnit_detuningResolvMat (ωHalf Δω : ℝ) : IsUnit (detuningResolvMat ωHalf Δω) := by
+/-- Nonsingularity of `detuningResolvMat ωHalf Δω` for `ωHalf ≠ 0` and any real `Δω`. -/
+theorem isUnit_detuningResolvMat {ωHalf : ℝ} (_hω : ωHalf ≠ 0) (Δω : ℝ) :
+    IsUnit (detuningResolvMat ωHalf Δω) := by
   rw [detuningResolvMat_eq_iqSmallAngleRot]
   exact isUnit_iqSmallAngleRot _
 
 /-- Closed-form inverse `(detuningResolvMat ωHalf Δω)⁻¹ = (1 + (Δω / ωHalf) ^ 2)⁻¹ •
-iqSmallAngleRot (Δω / ωHalf)`. -/
-theorem inv_detuningResolvMat (ωHalf Δω : ℝ) :
+iqSmallAngleRot (Δω / ωHalf)` for `ωHalf ≠ 0`. -/
+theorem inv_detuningResolvMat {ωHalf : ℝ} (_hω : ωHalf ≠ 0) (Δω : ℝ) :
     (detuningResolvMat ωHalf Δω)⁻¹ =
       (1 + (Δω / ωHalf) ^ 2)⁻¹ • iqSmallAngleRot (Δω / ωHalf) := by
   rw [detuningResolvMat_eq_iqSmallAngleRot, inv_iqSmallAngleRot, neg_sq, neg_neg]
@@ -193,7 +188,7 @@ theorem steadyState_cavityStateMat_iff {ωHalf : ℝ} (hω : ωHalf ≠ 0) (Δω
       x = (detuningResolvMat ωHalf Δω)⁻¹ *ᵥ uFwd := by
   rw [cavityStateMat_eq_neg_smul_detuningResolvMat hω, Matrix.neg_mulVec, Matrix.smul_mulVec]
   have hunit : IsUnit (detuningResolvMat ωHalf Δω).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp (isUnit_detuningResolvMat ωHalf Δω)
+    (Matrix.isUnit_iff_isUnit_det _).mp (isUnit_detuningResolvMat hω Δω)
   have hlin : -(ωHalf • (detuningResolvMat ωHalf Δω *ᵥ x)) + ωHalf • uFwd = 0 ↔
       detuningResolvMat ωHalf Δω *ᵥ x = uFwd := by
     rw [neg_add_eq_zero]
@@ -208,34 +203,38 @@ theorem steadyState_cavityStateMat_iff {ωHalf : ℝ} (hω : ωHalf ≠ 0) (Δω
 noncomputable def reflectedWaveEstimate (κ ωHalf ΔωHat : ℝ) (uFwd : Fin 2 → ℝ) : Fin 2 → ℝ :=
   uFwd - κ • ((1 - (ΔωHat / ωHalf) • iqRotJ)⁻¹ *ᵥ uFwd)
 
-/-- Definitional unfolding of `Dynamics.reflectedWaveEstimate`. -/
+/-- Definitional unfolding of `reflectedWaveEstimate`. -/
 theorem reflectedWaveEstimate_def (κ ωHalf ΔωHat : ℝ) (uFwd : Fin 2 → ℝ) :
     reflectedWaveEstimate κ ωHalf ΔωHat uFwd =
-      uFwd - κ • ((1 - (ΔωHat / ωHalf) • iqRotJ)⁻¹ *ᵥ uFwd) := rfl
+      uFwd - κ • ((1 - (ΔωHat / ωHalf) • iqRotJ)⁻¹ *ᵥ uFwd) := by rfl
 
-/-- Representation of `Dynamics.reflectedWaveEstimate` via `Dynamics.reflectedWaveModel` and
-`Dynamics.detuningResolvMat`. -/
+/-- Representation of `reflectedWaveEstimate` via `reflectedWaveModel` and
+`detuningResolvMat`. -/
 theorem reflectedWaveEstimate_eq_detuningResolvMat (κ ωHalf ΔωHat : ℝ) (uFwd : Fin 2 → ℝ) :
     reflectedWaveEstimate κ ωHalf ΔωHat uFwd =
-      reflectedWaveModel κ uFwd ((detuningResolvMat ωHalf ΔωHat)⁻¹ *ᵥ uFwd) := rfl
+      reflectedWaveModel κ uFwd ((detuningResolvMat ωHalf ΔωHat)⁻¹ *ᵥ uFwd) := by rfl
 
-/-- Closed-form planar rotation-pencil representation of `Dynamics.reflectedWaveEstimate`. -/
-theorem reflectedWaveEstimate_eq_iqPencil (κ ωHalf ΔωHat : ℝ) (uFwd : Fin 2 → ℝ) :
+/-- Closed-form planar rotation-pencil representation of `reflectedWaveEstimate` for
+`ωHalf ≠ 0`. -/
+theorem reflectedWaveEstimate_eq_iqPencil {ωHalf : ℝ} (hω : ωHalf ≠ 0) (κ ΔωHat : ℝ)
+    (uFwd : Fin 2 → ℝ) :
     reflectedWaveEstimate κ ωHalf ΔωHat uFwd =
       iqPencil
         (1 - κ * (1 + (ΔωHat / ωHalf) ^ 2)⁻¹)
         (-(κ * ((1 + (ΔωHat / ωHalf) ^ 2)⁻¹ * (ΔωHat / ωHalf)))) *ᵥ uFwd := by
-  rw [reflectedWaveEstimate_eq_detuningResolvMat, reflectedWaveModel_def, inv_detuningResolvMat,
+  rw [reflectedWaveEstimate_eq_detuningResolvMat, reflectedWaveModel_def, inv_detuningResolvMat hω,
     iqSmallAngleRot_eq_iqPencil, smul_iqPencil, mul_one, ← Matrix.smul_mulVec, smul_iqPencil]
   conv_lhs =>
     arg 1
     rw [← Matrix.one_mulVec uFwd, ← iqPencil_one_zero]
   rw [← Matrix.sub_mulVec, iqPencil_sub, zero_sub]
 
-/-- On resonance (`ΔωHat = 0`), the reflected-wave estimate reduces to `(1 - κ) • uFwd`. -/
-theorem reflectedWaveEstimate_zero_detuning (κ ωHalf : ℝ) (uFwd : Fin 2 → ℝ) :
+/-- On resonance (`ΔωHat = 0`) and for `ωHalf ≠ 0`, the reflected-wave estimate reduces to
+`(1 - κ) • uFwd`. -/
+theorem reflectedWaveEstimate_zero_detuning {ωHalf : ℝ} (hω : ωHalf ≠ 0) (κ : ℝ)
+    (uFwd : Fin 2 → ℝ) :
     reflectedWaveEstimate κ ωHalf 0 uFwd = (1 - κ) • uFwd := by
-  rw [reflectedWaveEstimate_eq_iqPencil]
+  rw [reflectedWaveEstimate_eq_iqPencil hω]
   simp [iqPencil_def, Matrix.smul_mulVec]
 
 /-- **Steady-state port substitution**: if `x` is the disturbance-free steady-state cavity field
@@ -256,7 +255,7 @@ theorem reflectedWaveEstimate_inj_detuning {κ ωHalf : ℝ} (hκ : κ ≠ 0) (h
     reflectedWaveEstimate κ ωHalf Δω₁ uFwd = reflectedWaveEstimate κ ωHalf Δω₂ uFwd ↔
       Δω₁ = Δω₂ := by
   refine ⟨fun heq ↦ ?_, fun h ↦ by rw [h]⟩
-  rw [reflectedWaveEstimate_eq_iqPencil, reflectedWaveEstimate_eq_iqPencil,
+  rw [reflectedWaveEstimate_eq_iqPencil hω, reflectedWaveEstimate_eq_iqPencil hω,
     iqPencil_eq_iff_of_mulVec_ne_zero hu] at heq
   rcases heq with ⟨ha, hb⟩
   have hinv_eq : (1 + (Δω₁ / ωHalf) ^ 2)⁻¹ = (1 + (Δω₂ / ωHalf) ^ 2)⁻¹ :=
@@ -276,14 +275,14 @@ theorem reflectedWaveEstimate_inj_detuning {κ ωHalf : ℝ} (hκ : κ ≠ 0) (h
 against estimated reflected phasor `uReflHat`. -/
 def reflectedInnovation (uRefl uReflHat : Fin 2 → ℝ) : Fin 2 → ℝ := uRefl - uReflHat
 
-/-- Definitional unfolding of `Dynamics.reflectedInnovation`. -/
+/-- Definitional unfolding of `reflectedInnovation`. -/
 theorem reflectedInnovation_def (uRefl uReflHat : Fin 2 → ℝ) :
-    reflectedInnovation uRefl uReflHat = uRefl - uReflHat := rfl
+    reflectedInnovation uRefl uReflHat = uRefl - uReflHat := by rfl
 
-/-- Coordinatewise evaluation of `Dynamics.reflectedInnovation`. -/
+/-- Coordinatewise evaluation of `reflectedInnovation`. -/
 @[simp, grind =]
 theorem reflectedInnovation_apply (uRefl uReflHat : Fin 2 → ℝ) (i : Fin 2) :
-    reflectedInnovation uRefl uReflHat i = uRefl i - uReflHat i := rfl
+    reflectedInnovation uRefl uReflHat i = uRefl i - uReflHat i := by rfl
 
 /-- Zero innovation when measured and estimated reflected phasors agree. -/
 @[simp]
@@ -296,13 +295,13 @@ noncomputable def reflectedObjSq (κ ωHalf : ℝ) (uRefl uFwd : Fin 2 → ℝ) 
   reflectedInnovation uRefl (reflectedWaveEstimate κ ωHalf δ uFwd) ⬝ᵥ
     reflectedInnovation uRefl (reflectedWaveEstimate κ ωHalf δ uFwd)
 
-/-- Definitional unfolding of `Dynamics.reflectedObjSq`. -/
+/-- Definitional unfolding of `reflectedObjSq`. -/
 theorem reflectedObjSq_def (κ ωHalf : ℝ) (uRefl uFwd : Fin 2 → ℝ) (δ : ℝ) :
     reflectedObjSq κ ωHalf uRefl uFwd δ =
       reflectedInnovation uRefl (reflectedWaveEstimate κ ωHalf δ uFwd) ⬝ᵥ
-        reflectedInnovation uRefl (reflectedWaveEstimate κ ωHalf δ uFwd) := rfl
+        reflectedInnovation uRefl (reflectedWaveEstimate κ ωHalf δ uFwd) := by rfl
 
-/-- Nonnegativity of the squared reflected-innovation objective `Dynamics.reflectedObjSq`. -/
+/-- Nonnegativity of the squared reflected-innovation objective `reflectedObjSq`. -/
 theorem reflectedObjSq_nonneg (κ ωHalf : ℝ) (uRefl uFwd : Fin 2 → ℝ) (δ : ℝ) :
     0 ≤ reflectedObjSq κ ωHalf uRefl uFwd δ :=
   dotProduct_self_nonneg _
@@ -315,8 +314,8 @@ theorem reflectedObjSq_eq_zero_iff {κ ωHalf : ℝ} {uRefl uFwd : Fin 2 → ℝ
   rw [reflectedObjSq_def, dotProduct_self_eq_zero_iff, reflectedInnovation_def, sub_eq_zero,
     eq_comm]
 
-private lemma reflectedInnovation_reflectedWaveEstimate_eq_iqPencil (κ ωHalf Δω ΔωHat : ℝ)
-    (uFwd : Fin 2 → ℝ) :
+private lemma reflectedInnovation_reflectedWaveEstimate_eq_iqPencil {ωHalf : ℝ} (hω : ωHalf ≠ 0)
+    (κ Δω ΔωHat : ℝ) (uFwd : Fin 2 → ℝ) :
     reflectedInnovation
         (reflectedWaveEstimate κ ωHalf Δω uFwd)
         (reflectedWaveEstimate κ ωHalf ΔωHat uFwd) =
@@ -328,18 +327,20 @@ private lemma reflectedInnovation_reflectedWaveEstimate_eq_iqPencil (κ ωHalf �
   set shat := ΔωHat / ωHalf
   have hs : 1 + s ^ 2 ≠ 0 := by positivity
   have hshat : 1 + shat ^ 2 ≠ 0 := by positivity
-  rw [reflectedInnovation_def, reflectedWaveEstimate_eq_iqPencil,
-    reflectedWaveEstimate_eq_iqPencil, ← Matrix.sub_mulVec, iqPencil_sub]
+  rw [reflectedInnovation_def, reflectedWaveEstimate_eq_iqPencil hω,
+    reflectedWaveEstimate_eq_iqPencil hω, ← Matrix.sub_mulVec, iqPencil_sub]
   congr 2
   · ring
-  · field_simp
+  · dsimp only [s, shat] at hs hshat ⊢
+    field_simp
     ring
 
-/-- **Exact closed-form rational landscape of `Dynamics.reflectedObjSq`**: when the reflected wave
-matches the steady-state model at true detuning `Δω`, the squared innovation norm at candidate
-detuning `δ` equals `κ ^ 2 * ((s - t) ^ 2 / ((1 + s ^ 2) * (1 + t ^ 2))) * (uFwd ⬝ᵥ uFwd)` where
-`s = Δω / ωHalf` and `t = δ / ωHalf`. -/
-theorem reflectedObjSq_reflectedWaveEstimate_eq (κ ωHalf Δω δ : ℝ) (uFwd : Fin 2 → ℝ) :
+/-- **Exact closed-form rational landscape of `reflectedObjSq`**: for `ωHalf ≠ 0`, when the
+reflected wave matches the steady-state model at true detuning `Δω`, the squared innovation norm at
+candidate detuning `δ` equals `κ ^ 2 * ((s - t) ^ 2 / ((1 + s ^ 2) * (1 + t ^ 2))) *
+(uFwd ⬝ᵥ uFwd)` where `s = Δω / ωHalf` and `t = δ / ωHalf`. -/
+theorem reflectedObjSq_reflectedWaveEstimate_eq {ωHalf : ℝ} (hω : ωHalf ≠ 0)
+    (κ Δω δ : ℝ) (uFwd : Fin 2 → ℝ) :
     reflectedObjSq κ ωHalf (reflectedWaveEstimate κ ωHalf Δω uFwd) uFwd δ =
       κ ^ 2 * (((Δω / ωHalf - δ / ωHalf) ^ 2) /
         ((1 + (Δω / ωHalf) ^ 2) * (1 + (δ / ωHalf) ^ 2))) * (uFwd ⬝ᵥ uFwd) := by
@@ -347,9 +348,10 @@ theorem reflectedObjSq_reflectedWaveEstimate_eq (κ ωHalf Δω δ : ℝ) (uFwd 
   set t := δ / ωHalf
   have hs : 1 + s ^ 2 ≠ 0 := by positivity
   have ht : 1 + t ^ 2 ≠ 0 := by positivity
-  rw [reflectedObjSq_def, reflectedInnovation_reflectedWaveEstimate_eq_iqPencil,
+  rw [reflectedObjSq_def, reflectedInnovation_reflectedWaveEstimate_eq_iqPencil hω,
     dotProduct_iqPencil_mulVec]
   congr 1
+  dsimp only [s, t] at hs ht ⊢
   field_simp
   ring
 
@@ -360,13 +362,14 @@ theorem reflectedObjSq_eq_zero_iff_detuning {κ ωHalf : ℝ} (hκ : κ ≠ 0) (
     reflectedObjSq κ ωHalf (reflectedWaveEstimate κ ωHalf Δω uFwd) uFwd δ = 0 ↔ δ = Δω := by
   rw [reflectedObjSq_eq_zero_iff, reflectedWaveEstimate_inj_detuning hκ hω hu]
 
-private lemma inv_detuningResolvMat_mul_iqRotJ_mul_inv_eq_iqPencil (ωHalf δ : ℝ) :
+private lemma inv_detuningResolvMat_mul_iqRotJ_mul_inv_eq_iqPencil {ωHalf : ℝ} (hω : ωHalf ≠ 0)
+    (δ : ℝ) :
     (detuningResolvMat ωHalf δ)⁻¹ * iqRotJ * (detuningResolvMat ωHalf δ)⁻¹ =
       ((1 + (δ / ωHalf) ^ 2)⁻¹ ^ 2) •
         iqPencil (-2 * (δ / ωHalf)) (1 - (δ / ωHalf) ^ 2) := by
   have hJ : iqRotJ = iqPencil 0 1 := by
     rw [iqPencil_def, zero_smul, one_smul, zero_add]
-  rw [inv_detuningResolvMat, iqSmallAngleRot_eq_iqPencil, hJ, Matrix.mul_smul, Matrix.smul_mul,
+  rw [inv_detuningResolvMat hω, iqSmallAngleRot_eq_iqPencil, hJ, Matrix.mul_smul, Matrix.smul_mul,
     Matrix.smul_mul, smul_smul, ← sq, iqPencil_mul_iqPencil, iqPencil_mul_iqPencil]
   congr 2 <;> ring
 
@@ -379,11 +382,11 @@ private lemma reflectedWaveEstimate_eq_unnormalized {ωHalf : ℝ} (hω : ωHalf
   have hden : ωHalf ^ 2 + s ^ 2 ≠ 0 := by
     have hω2 : 0 < ωHalf ^ 2 := sq_pos_of_ne_zero hω
     positivity
-  rw [reflectedWaveEstimate_eq_iqPencil]
+  rw [reflectedWaveEstimate_eq_iqPencil hω]
   congr 2 <;> field_simp
 
-/-- **Exact detuning derivative of `Dynamics.reflectedWaveEstimate`**: for `ωHalf ≠ 0` and any
-`δ : ℝ`, differentiating `s ↦ reflectedWaveEstimate κ ωHalf s uFwd` at `δ` yields
+/-- **Exact detuning derivative of `reflectedWaveEstimate`**: for `ωHalf ≠ 0` and any `δ : ℝ`,
+differentiating `s ↦ reflectedWaveEstimate κ ωHalf s uFwd` at `δ` yields
 `-(κ / ωHalf) • (((detuningResolvMat ωHalf δ)⁻¹ * iqRotJ * (detuningResolvMat ωHalf δ)⁻¹)
 *ᵥ uFwd)`. -/
 theorem hasDerivAt_reflectedWaveEstimate {ωHalf : ℝ} (hω : ωHalf ≠ 0) (κ : ℝ)
@@ -423,7 +426,7 @@ theorem hasDerivAt_reflectedWaveEstimate {ωHalf : ℝ} (hω : ωHalf ≠ 0) (κ
         (iqPencil
           (2 * κ * ωHalf ^ 2 * δ / (ωHalf ^ 2 + δ ^ 2) ^ 2)
           (-(κ * ωHalf * (ωHalf ^ 2 - δ ^ 2)) / (ωHalf ^ 2 + δ ^ 2) ^ 2) *ᵥ uFwd) i := by
-    rw [inv_detuningResolvMat_mul_iqRotJ_mul_inv_eq_iqPencil, ← Matrix.smul_mulVec, smul_smul,
+    rw [inv_detuningResolvMat_mul_iqRotJ_mul_inv_eq_iqPencil hω, ← Matrix.smul_mulVec, smul_smul,
       smul_iqPencil]
     have h1 : 1 + (δ / ωHalf) ^ 2 ≠ 0 := by positivity
     fin_cases i
@@ -446,10 +449,9 @@ theorem hasDerivAt_reflectedWaveEstimate {ωHalf : ℝ} (hω : ωHalf ≠ 0) (κ
     simp only [mulVec_iqPencil_one]
     exact (ha.mul_const (uFwd 1)).fun_add (hb.mul_const (uFwd 0))
 
-/-- **Exact detuning derivative of `Dynamics.reflectedObjSq`**: for `ωHalf ≠ 0` and any `δ : ℝ`,
-the derivative of `reflectedObjSq κ ωHalf uRefl uFwd` at `δ` equals
-`(2 * κ / ωHalf) * (rRefl(δ) ⬝ᵥ (((detuningResolvMat ωHalf δ)⁻¹ * iqRotJ *
-(detuningResolvMat ωHalf δ)⁻¹) *ᵥ uFwd))`. -/
+/-- **Exact detuning derivative of `reflectedObjSq`**: for `ωHalf ≠ 0` and any `δ : ℝ`, the
+derivative of `reflectedObjSq κ ωHalf uRefl uFwd` at `δ` equals `(2 * κ / ωHalf) * (rRefl(δ) ⬝ᵥ
+(((detuningResolvMat ωHalf δ)⁻¹ * iqRotJ * (detuningResolvMat ωHalf δ)⁻¹) *ᵥ uFwd))`. -/
 theorem hasDerivAt_reflectedObjSq {ωHalf : ℝ} (hω : ωHalf ≠ 0) (κ : ℝ)
     (uRefl uFwd : Fin 2 → ℝ) (δ : ℝ) :
     HasDerivAt (reflectedObjSq κ ωHalf uRefl uFwd)
@@ -477,7 +479,7 @@ theorem hasDerivAt_reflectedObjSq {ωHalf : ℝ} (hω : ωHalf ≠ 0) (κ : ℝ)
   exact hsum.congr_of_eventuallyEq
     (Eventually.of_forall fun s ↦ by simp [reflectedObjSq_def, r, dotProduct, Fin.sum_univ_two])
 
-/-- **On-resonance / first-order gradient formula for `Dynamics.reflectedObjSq`**: at `δ = 0` for
+/-- **On-resonance / first-order gradient formula for `reflectedObjSq`**: at `δ = 0` for
 `ωHalf ≠ 0`, `reflectedObjSq κ ωHalf uRefl uFwd` has derivative `(2 * κ / ωHalf) *
 (reflectedInnovation uRefl (reflectedWaveEstimate κ ωHalf 0 uFwd) ⬝ᵥ (iqRotJ *ᵥ uFwd))`, with a
 positive prefactor `+2 * κ / ωHalf` when `0 < κ` and `0 < ωHalf`. -/
@@ -487,7 +489,7 @@ theorem hasDerivAt_reflectedObjSq_zero {ωHalf : ℝ} (hω : ωHalf ≠ 0) (κ :
       ((2 * κ / ωHalf) *
         (reflectedInnovation uRefl (reflectedWaveEstimate κ ωHalf 0 uFwd) ⬝ᵥ
           (iqRotJ *ᵥ uFwd))) 0 := by
-  simpa [detuningResolvMat_zero_detuning] using hasDerivAt_reflectedObjSq hω κ uRefl uFwd 0
+  simpa [detuningResolvMat_zero_detuning hω] using hasDerivAt_reflectedObjSq hω κ uRefl uFwd 0
 
 /-- Evaluation of `deriv (reflectedObjSq κ ωHalf uRefl uFwd) 0` for `ωHalf ≠ 0`. -/
 theorem deriv_reflectedObjSq_zero {ωHalf : ℝ} (hω : ωHalf ≠ 0) (κ : ℝ)
@@ -528,10 +530,10 @@ theorem dotProduct_reflectedInnovation_iqRotJ_mulVec {ωHalf : ℝ} (hω : ωHal
 /-- Detuning observer adaptation gain `α_ω = 1.0` from Table II for the LANSCE 805 MHz observer. -/
 noncomputable def lansceAlphaOmega : ℝ := 1.0
 
-/-- Definitional unfolding of `Dynamics.lansceAlphaOmega`. -/
-theorem lansceAlphaOmega_def : lansceAlphaOmega = 1.0 := rfl
+/-- Definitional unfolding of `lansceAlphaOmega`. -/
+theorem lansceAlphaOmega_def : lansceAlphaOmega = 1.0 := by rfl
 
-/-- Strict positivity of `Dynamics.lansceAlphaOmega`. -/
+/-- Strict positivity of `lansceAlphaOmega`. -/
 theorem lansceAlphaOmega_pos : 0 < lansceAlphaOmega := by rw [lansceAlphaOmega_def]; norm_num
 
 private lemma lansceAlphaOmega_eq_one : lansceAlphaOmega = 1 := by
@@ -541,21 +543,21 @@ private lemma lansceAlphaOmega_eq_one : lansceAlphaOmega = 1 := by
 805 MHz observer. -/
 noncomputable def lanscePortCoupling : ℝ := 200
 
-/-- Definitional unfolding of `Dynamics.lanscePortCoupling`. -/
-theorem lanscePortCoupling_def : lanscePortCoupling = 200 := rfl
+/-- Definitional unfolding of `lanscePortCoupling`. -/
+theorem lanscePortCoupling_def : lanscePortCoupling = 200 := by rfl
 
-/-- Strict positivity of `Dynamics.lanscePortCoupling`. -/
+/-- Strict positivity of `lanscePortCoupling`. -/
 theorem lanscePortCoupling_pos : 0 < lanscePortCoupling := by rw [lanscePortCoupling_def]; norm_num
 
 /-- Printed detuning update `ΔωHat + αω * (rRefl ⬝ᵥ (iqRotJ *ᵥ uFwd))` with a `+` sign, which
-steps in the positive gradient (ascent) direction of `Dynamics.reflectedObjSq` when `αω > 0`. -/
+steps in the positive gradient (ascent) direction of `reflectedObjSq` when `αω > 0`. -/
 def detuningUpdatePrinted (αω ΔωHat : ℝ) (rRefl uFwd : Fin 2 → ℝ) : ℝ :=
   ΔωHat + αω * (rRefl ⬝ᵥ (iqRotJ *ᵥ uFwd))
 
-/-- Definitional unfolding of `Dynamics.detuningUpdatePrinted`. -/
+/-- Definitional unfolding of `detuningUpdatePrinted`. -/
 theorem detuningUpdatePrinted_def (αω ΔωHat : ℝ) (rRefl uFwd : Fin 2 → ℝ) :
     detuningUpdatePrinted αω ΔωHat rRefl uFwd =
-      ΔωHat + αω * (rRefl ⬝ᵥ (iqRotJ *ᵥ uFwd)) := rfl
+      ΔωHat + αω * (rRefl ⬝ᵥ (iqRotJ *ᵥ uFwd)) := by rfl
 
 private lemma one_sub_mul_div_pos_of_abs_lt {ωHalf Δω ΔωHat : ℝ} (hω : 0 < ωHalf)
     (hΔω : |Δω| < ωHalf) (hΔωHat : |ΔωHat| < ωHalf) :
@@ -575,7 +577,7 @@ private lemma one_sub_mul_div_le_one (s shat : ℝ) :
   rw [div_le_one (by positivity)]
   linarith [show 0 ≤ (s + shat / 2) ^ 2 + 3 / 4 * shat ^ 2 + (s * shat) ^ 2 by positivity]
 
-/-- **Strict sub-bandwidth error expansion of `Dynamics.detuningUpdatePrinted`**: for any positive
+/-- **Strict sub-bandwidth error expansion of `detuningUpdatePrinted`**: for any positive
 half-bandwidth `0 < ωHalf`, positive coupling `0 < κ`, positive gain `0 < αω`, nonzero forward
 drive `uFwd ≠ 0`, and distinct sub-bandwidth detunings `|Δω| < ωHalf`, `|ΔωHat| < ωHalf` with
 `ΔωHat ≠ Δω`, the printed `+αω` update strictly increases the estimation error `|ΔωHat - Δω|`. -/
@@ -656,7 +658,8 @@ private lemma detuningUpdatePrinted_lansce_aux {uFwd : Fin 2 → ℝ} (hu_dot : 
       reflectedObjSq lanscePortCoupling lansceHalfBandwidth uRefl uFwd 0 <
         reflectedObjSq lanscePortCoupling lansceHalfBandwidth uRefl uFwd δ₁ := by
     dsimp only [uRefl]
-    rw [reflectedObjSq_reflectedWaveEstimate_eq, reflectedObjSq_reflectedWaveEstimate_eq, hu_dot]
+    rw [reflectedObjSq_reflectedWaveEstimate_eq hω_pos.ne',
+      reflectedObjSq_reflectedWaveEstimate_eq hω_pos.ne', hu_dot]
     simp only [zero_div, sub_zero, zero_pow two_ne_zero, add_zero, mul_one]
     set t₁ := δ₁ / lansceHalfBandwidth
     have ht₁_neg : t₁ < 0 := div_neg_of_neg_of_pos hδ₁_neg hω_pos
@@ -668,7 +671,7 @@ private lemma detuningUpdatePrinted_lansce_aux {uFwd : Fin 2 → ℝ} (hu_dot : 
       mul_pos hs_den (by nlinarith : 0 < -2 * s * t₁)]
   exact ⟨hδ₁_neg, herr_lt, hascent, hobj_lt⟩
 
-/-- **Concrete LANSCE Table I–II gradient-ascent witness for `Dynamics.detuningUpdatePrinted`**:
+/-- **Concrete LANSCE Table I–II gradient-ascent witness for `detuningUpdatePrinted`**:
 at the LANSCE 805 MHz parameters (`lansceHalfBandwidth`, `lanscePortCoupling`, `lansceAlphaOmega`),
 forward drive `uFwd = ![1, 0]`, sub-bandwidth true detuning `Δω = 1000` rad/s, and initial estimate
 `ΔωHat = 0`, one step `δ₁` of `detuningUpdatePrinted` simultaneously (1) moves to `δ₁ < 0`
@@ -691,14 +694,14 @@ theorem detuningUpdatePrinted_lansce_counterexample :
   detuningUpdatePrinted_lansce_aux (by simp [dotProduct, Fin.sum_univ_two])
 
 /-- Repaired gradient-descent detuning observer update `ΔωHat - αω * (rRefl ⬝ᵥ (iqRotJ *ᵥ uFwd))`
-stepping in the negative first-order gradient direction of `Dynamics.reflectedObjSq`. -/
+stepping in the negative first-order gradient direction of `reflectedObjSq`. -/
 def detuningUpdate (αω ΔωHat : ℝ) (rRefl uFwd : Fin 2 → ℝ) : ℝ :=
   ΔωHat - αω * (rRefl ⬝ᵥ (iqRotJ *ᵥ uFwd))
 
-/-- Definitional unfolding of `Dynamics.detuningUpdate`. -/
+/-- Definitional unfolding of `detuningUpdate`. -/
 theorem detuningUpdate_def (αω ΔωHat : ℝ) (rRefl uFwd : Fin 2 → ℝ) :
     detuningUpdate αω ΔωHat rRefl uFwd =
-      ΔωHat - αω * (rRefl ⬝ᵥ (iqRotJ *ᵥ uFwd)) := rfl
+      ΔωHat - αω * (rRefl ⬝ᵥ (iqRotJ *ᵥ uFwd)) := by rfl
 
 /-- Multi-step discrete-time trajectory of the repaired detuning observer rolled out from initial
 detuning estimate `ΔωHat₀` under constant true detuning `Δω` and forward drive `uFwd`. -/
@@ -713,7 +716,7 @@ noncomputable def detuningTrajectory (κ ωHalf αω Δω : ℝ) (uFwd : Fin 2 �
         uFwd)
     ΔωHat₀ (fun _ ↦ ())
 
-/-- Definitional unfolding of `Dynamics.detuningTrajectory` via `Dynamics.stateRollout`. -/
+/-- Definitional unfolding of `detuningTrajectory` via `PaperLib.Dynamics.stateRollout`. -/
 theorem detuningTrajectory_def (κ ωHalf αω Δω : ℝ) (uFwd : Fin 2 → ℝ) (ΔωHat₀ : ℝ) :
     detuningTrajectory κ ωHalf αω Δω uFwd ΔωHat₀ =
       Dynamics.stateRollout
@@ -723,14 +726,14 @@ theorem detuningTrajectory_def (κ ωHalf αω Δω : ℝ) (uFwd : Fin 2 → ℝ
               (reflectedWaveEstimate κ ωHalf Δω uFwd)
               (reflectedWaveEstimate κ ωHalf δ uFwd))
             uFwd)
-        ΔωHat₀ (fun _ ↦ ()) := rfl
+        ΔωHat₀ (fun _ ↦ ()) := by rfl
 
 /-- Initial detuning estimate `detuningTrajectory κ ωHalf αω Δω uFwd ΔωHat₀ 0 = ΔωHat₀`. -/
 @[simp, grind =]
 theorem detuningTrajectory_zero (κ ωHalf αω Δω : ℝ) (uFwd : Fin 2 → ℝ) (ΔωHat₀ : ℝ) :
-    detuningTrajectory κ ωHalf αω Δω uFwd ΔωHat₀ 0 = ΔωHat₀ := rfl
+    detuningTrajectory κ ωHalf αω Δω uFwd ΔωHat₀ 0 = ΔωHat₀ := by rfl
 
-/-- One-step recurrence of `Dynamics.detuningTrajectory`. -/
+/-- One-step recurrence of `detuningTrajectory`. -/
 @[simp, grind =]
 theorem detuningTrajectory_succ (κ ωHalf αω Δω : ℝ) (uFwd : Fin 2 → ℝ) (ΔωHat₀ : ℝ) (k : ℕ) :
     detuningTrajectory κ ωHalf αω Δω uFwd ΔωHat₀ (k + 1) =
@@ -738,12 +741,12 @@ theorem detuningTrajectory_succ (κ ωHalf αω Δω : ℝ) (uFwd : Fin 2 → �
         (reflectedInnovation
           (reflectedWaveEstimate κ ωHalf Δω uFwd)
           (reflectedWaveEstimate κ ωHalf (detuningTrajectory κ ωHalf αω Δω uFwd ΔωHat₀ k) uFwd))
-        uFwd := rfl
+        uFwd := by rfl
 
-/-- **Strict first-order gradient descent of `Dynamics.detuningUpdate`**: for `0 < ωHalf`,
+/-- **Strict first-order gradient descent of `detuningUpdate`**: for `0 < ωHalf`,
 `0 < κ`, `0 < αω`, and nonzero projected innovation `r₀ ⬝ᵥ (iqRotJ *ᵥ uFwd) ≠ 0` at `ΔωHat = 0`,
 the repaired update increment has strictly negative directional derivative along
-`Dynamics.reflectedObjSq`. -/
+`reflectedObjSq`. -/
 theorem detuningUpdate_firstOrder_descent {ωHalf κ αω : ℝ} {uRefl uFwd : Fin 2 → ℝ}
     (hω : 0 < ωHalf) (hκ : 0 < κ) (hα : 0 < αω)
     (hr : reflectedInnovation uRefl (reflectedWaveEstimate κ ωHalf 0 uFwd) ⬝ᵥ
@@ -772,7 +775,7 @@ private lemma detuningUpdate_sub_eq_one_sub_mul {ωHalf : ℝ} (hω : ωHalf ≠
   field_simp
   ring
 
-/-- **Convex-combination sub-bandwidth invariance of `Dynamics.detuningUpdate`**: whenever
+/-- **Convex-combination sub-bandwidth invariance of `detuningUpdate`**: whenever
 `0 < ωHalf`, `0 ≤ κ`, `0 ≤ αω`, `αω * κ * (uFwd ⬝ᵥ uFwd) ≤ ωHalf`, `|Δω| < ωHalf`, and
 `|ΔωHat| < ωHalf`, the updated detuning estimate is a convex combination of `ΔωHat` and `Δω` and
 therefore satisfies `|detuningUpdate ...| ≤ max |ΔωHat| |Δω|`. -/
@@ -828,7 +831,7 @@ theorem abs_detuningUpdate_lt {ωHalf κ αω Δω ΔωHat : ℝ} {uFwd : Fin 2 
         (reflectedWaveEstimate κ ωHalf ΔωHat uFwd)) uFwd| < ωHalf :=
   (abs_detuningUpdate_le_max hω hκ hα hstep hΔω hΔωHat).trans_lt (max_lt hΔωHat hΔω)
 
-/-- **Strict sub-bandwidth error contraction of `Dynamics.detuningUpdate`**: whenever `0 < ωHalf`,
+/-- **Strict sub-bandwidth error contraction of `detuningUpdate`**: whenever `0 < ωHalf`,
 `0 < κ`, `0 < αω`, `uFwd ≠ 0`, `αω * κ * (uFwd ⬝ᵥ uFwd) ≤ ωHalf`, `|Δω| < ωHalf`,
 `|ΔωHat| < ωHalf`, and `ΔωHat ≠ Δω`, the repaired gradient-descent update strictly reduces the
 detuning estimation error `|ΔωHat - Δω|`. -/
@@ -910,7 +913,7 @@ private lemma abs_detuningUpdate_sub_le_contraction
     abs_of_nonneg (by linarith : 0 ≤ 1 - γ)]
   exact mul_le_mul_of_nonneg_right (by dsimp only [q]; linarith) (abs_nonneg _)
 
-/-- **Global sub-bandwidth geometric convergence of `Dynamics.detuningTrajectory`**: for any
+/-- **Global sub-bandwidth geometric convergence of `detuningTrajectory`**: for any
 `0 < ωHalf`, `0 < κ`, `0 < αω`, nonzero forward drive `uFwd ≠ 0` satisfying step-size bound
 `αω * κ * (uFwd ⬝ᵥ uFwd) ≤ ωHalf`, and any true detuning `|Δω| < ωHalf` and initial estimate
 `|ΔωHat₀| < ωHalf` inside the open cavity half-bandwidth, `detuningTrajectory` converges to `Δω`

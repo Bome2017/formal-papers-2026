@@ -69,17 +69,17 @@ coarsenings `ℒ^m_a(τ)` on a metrizable space `(X, τ)`:
 
 ## Source correspondence
 
-* Theorem 1.2, `\label{eq:main-order}`
+* Theorem 1.2, Equations (1.3)–(1.4)
   (Section 1): `Papers.arxiv_2609_13827.gauge_representation_main`,
   `Papers.arxiv_2609_13827.gaugeMetric_dist`, `Papers.arxiv_2609_13827.gaugeTop_le_iff`.
 * Bounded metric normalization remark (Section 3): `Papers.arxiv_2609_13827.unitBoundMetric`,
   `Papers.arxiv_2609_13827.unitBoundMetric_uniformSpace_eq`,
   `Papers.arxiv_2609_13827.unitBoundMetric_completeSpace`.
-* Lemma 3.1 and `\label{eq:cone}` (Section 3.1):
+* Lemma 3.1 and Equation (3.1) (Section 3.1):
   `Papers.arxiv_2609_13827.MetricCone`, `Papers.arxiv_2609_13827.coneDist`,
   `Papers.arxiv_2609_13827.coneMetricSpace`.
 * Proposition 3.2,
-  `\label{eq:cone-local-lower}` (Section 3.1): `Papers.arxiv_2609_13827.gaugeMetric_ball_self`,
+  Equations (3.2)–(3.3) (Section 3.1): `Papers.arxiv_2609_13827.gaugeMetric_ball_self`,
   `Papers.arxiv_2609_13827.gaugeMetric_local_lower`,
   `Papers.arxiv_2609_13827.gaugeTop_isLocalized`, `Papers.arxiv_2609_13827.gaugeTop_isOpen_iff`,
   `Papers.arxiv_2609_13827.gaugeTop_indep_metric`.
@@ -89,10 +89,10 @@ coarsenings `ℒ^m_a(τ)` on a metrizable space `(X, τ)`:
   `Papers.arxiv_2609_13827.gaugeOfMetric`,
   `Papers.arxiv_2609_13827.gaugeTop_gaugeOfMetric_eq`,
   `Papers.arxiv_2609_13827.gaugeCoarsening_gaugeOfMetric_eq`.
-* `\label{eq:preorder}` and Theorem 3.5 (Section 3.2):
+* Equation (3.4) and Theorem 3.5 (Section 3.2):
   `Papers.arxiv_2609_13827.gaugePreorder`, `Papers.arxiv_2609_13827.gaugeTop_le_iff`,
   `Papers.arxiv_2609_13827.gaugeQuotientOrderIso`.
-* Corollary 3.6 and `\label{eq:lattice}` (Section 3.2):
+* Corollary 3.6 and Equation (3.5) (Section 3.2):
   `Papers.arxiv_2609_13827.gaugeCoarsening_maxGauge`,
   `Papers.arxiv_2609_13827.gaugeCoarsening_minGauge`,
   `Papers.arxiv_2609_13827.gaugeCoarsening_distGauge_eq_top`.
@@ -108,7 +108,7 @@ coarsenings `ℒ^m_a(τ)` on a metrizable space `(X, τ)`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_13827
 
@@ -118,6 +118,7 @@ open Filter Set Topology TopologicalSpace
 
 /-- Unbundled predicate expressing that `s : X → ℝ` is a continuous gauge for `(X, τ)` at `a`:
 `s` is `τ`-continuous, takes values in `[0, ∞)`, and satisfies `s⁻¹' {0} = {a}`. -/
+@[expose, nolint defsWithUnderscore]
 def IsContinuousGauge {X : Type*} (τ : TopologicalSpace X) (a : X) (s : X → ℝ) : Prop :=
   @Continuous X ℝ τ _ s ∧ (∀ x, 0 ≤ s x) ∧ s ⁻¹' {0} = {a}
 
@@ -131,8 +132,7 @@ theorem isContinuousGauge_iff {X : Type*} {τ : TopologicalSpace X} {a : X} {s :
       @Continuous X ℝ τ _ s ∧ (∀ x, 0 ≤ s x) ∧ s ⁻¹' {0} = {a} := Iff.rfl
 
 /-- Bundled continuous gauge `s ∈ 𝒢_a(τ)` on `(X, τ)` at the distinguished point `a : X`. -/
-@[ext]
-structure ContinuousGauge {X : Type*} (τ : TopologicalSpace X) (a : X) where
+@[ext] structure ContinuousGauge {X : Type*} (τ : TopologicalSpace X) (a : X) where
   /-- The underlying real-valued function. -/
   toFun : X → ℝ
   /-- Continuity with respect to `τ`. -/
@@ -142,17 +142,18 @@ structure ContinuousGauge {X : Type*} (τ : TopologicalSpace X) (a : X) where
   /-- Vanishing locus is the singleton `{a}`. -/
   zero_set : toFun ⁻¹' {0} = {a}
 
+attribute [nolint defsWithUnderscore] ContinuousGauge.toFun
+
 namespace ContinuousGauge
 
+@[nolint defsWithUnderscore]
 instance {X : Type*} {τ : TopologicalSpace X} {a : X} : FunLike (ContinuousGauge τ a) X ℝ where
   coe s := s.toFun; coe_injective _ _ h := ContinuousGauge.ext h
 
-@[simp, grind =]
-theorem toFun_eq_coe {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[simp, grind =] theorem toFun_eq_coe {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s : ContinuousGauge τ a) (x : X) : s.toFun x = s x := rfl
 
-@[simp]
-theorem coe_mk {X : Type*} {τ : TopologicalSpace X} {a : X} (f : X → ℝ)
+@[simp] theorem coe_mk {X : Type*} {τ : TopologicalSpace X} {a : X} (f : X → ℝ)
     (hcont : @Continuous X ℝ τ _ f) (hnonneg : ∀ x, 0 ≤ f x) (hzero : f ⁻¹' {0} = {a}) (x : X) :
     (⟨f, hcont, hnonneg, hzero⟩ : ContinuousGauge τ a) x = f x := rfl
 
@@ -163,28 +164,25 @@ theorem isContinuousGauge {X : Type*} {τ : TopologicalSpace X} {a : X}
 theorem continuous {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s : ContinuousGauge τ a) : @Continuous X ℝ τ _ s := s.continuous_toFun
 
-@[simp, grind =]
-theorem zero_iff {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[simp, grind =] theorem zero_iff {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s : ContinuousGauge τ a) (x : X) : s x = 0 ↔ x = a := by
   change x ∈ s.toFun ⁻¹' {0} ↔ x = a; rw [s.zero_set]; exact mem_singleton_iff
 
-@[simp, grind =]
-theorem at_self {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[simp, grind =] theorem at_self {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s : ContinuousGauge τ a) : s a = 0 := (s.zero_iff a).mpr rfl
 
 theorem pos_of_ne {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s : ContinuousGauge τ a) {x : X} (hx : x ≠ a) : 0 < s x :=
   lt_of_le_of_ne (s.nonneg x) (fun h ↦ hx ((s.zero_iff x).mp h.symm))
 
-@[simp, grind =]
-theorem pos_iff_ne {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[simp, grind =] theorem pos_iff_ne {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s : ContinuousGauge τ a) (x : X) : 0 < s x ↔ x ≠ a :=
   ⟨fun h hxa ↦ by subst hxa; simp at h, s.pos_of_ne⟩
 
 end ContinuousGauge
 
 /-- Pointwise maximum of two continuous gauges in `𝒢_a(τ)`. -/
-def maxGauge {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[expose, nolint defsWithUnderscore] def maxGauge {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s t : ContinuousGauge τ a) : ContinuousGauge τ a where
   toFun x := max (s x) (t x)
   continuous_toFun := by let : TopologicalSpace X := τ; exact s.continuous.max t.continuous
@@ -197,12 +195,11 @@ def maxGauge {X : Type*} {τ : TopologicalSpace X} {a : X}
 lemma maxGauge_def {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s t : ContinuousGauge τ a) : (maxGauge s t : X → ℝ) = fun x ↦ max (s x) (t x) := rfl
 
-@[simp, grind =]
-theorem maxGauge_apply {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[simp, grind =] theorem maxGauge_apply {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s t : ContinuousGauge τ a) (x : X) : maxGauge s t x = max (s x) (t x) := rfl
 
 /-- Pointwise minimum of two continuous gauges in `𝒢_a(τ)`. -/
-def minGauge {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[expose, nolint defsWithUnderscore] def minGauge {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s t : ContinuousGauge τ a) : ContinuousGauge τ a where
   toFun x := min (s x) (t x)
   continuous_toFun := by let : TopologicalSpace X := τ; exact s.continuous.min t.continuous
@@ -217,21 +214,20 @@ def minGauge {X : Type*} {τ : TopologicalSpace X} {a : X}
 lemma minGauge_def {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s t : ContinuousGauge τ a) : (minGauge s t : X → ℝ) = fun x ↦ min (s x) (t x) := rfl
 
-@[simp, grind =]
-theorem minGauge_apply {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[simp, grind =] theorem minGauge_apply {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s t : ContinuousGauge τ a) (x : X) : minGauge s t x = min (s x) (t x) := rfl
 
+@[nolint defsWithUnderscore]
 instance {X : Type*} {τ : TopologicalSpace X} {a : X} : Max (ContinuousGauge τ a) where
   max := maxGauge
+@[nolint defsWithUnderscore]
 instance {X : Type*} {τ : TopologicalSpace X} {a : X} : Min (ContinuousGauge τ a) where
   min := minGauge
 
-@[simp, grind =]
-theorem ContinuousGauge.max_apply {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[simp, grind =] theorem ContinuousGauge.max_apply {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s t : ContinuousGauge τ a) (x : X) : (max s t) x = max (s x) (t x) := rfl
 
-@[simp, grind =]
-theorem ContinuousGauge.min_apply {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[simp, grind =] theorem ContinuousGauge.min_apply {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s t : ContinuousGauge τ a) (x : X) : (min s t) x = min (s x) (t x) := rfl
 
 private lemma sublevel_max_eq {X : Type*} {τ : TopologicalSpace X} {a : X}
@@ -248,7 +244,7 @@ private lemma sublevel_min_eq {X : Type*} {τ : TopologicalSpace X} {a : X}
 
 /-- Normalization `d₀ / (1 + d₀)` of any metric `d₀` on `X`, yielding a metric bounded by `1`
 with the exact same uniformity (and hence the same topology and completeness). -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def unitBoundMetric {X : Type*} (d₀ : MetricSpace X) : MetricSpace X where
   dist x y := @dist X d₀.toDist x y / (1 + @dist X d₀.toDist x y)
   dist_self x := by let : MetricSpace X := d₀; simp
@@ -274,8 +270,7 @@ noncomputable def unitBoundMetric {X : Type*} (d₀ : MetricSpace X) : MetricSpa
     rw [ENNReal.ofReal_eq_coe_nnreal
       (div_nonneg dist_nonneg (by linarith [dist_nonneg (x := x) (y := y)]))]
 
-@[simp, grind =]
-theorem unitBoundMetric_dist {X : Type*} (d₀ : MetricSpace X) (x y : X) :
+@[simp, grind =] theorem unitBoundMetric_dist {X : Type*} (d₀ : MetricSpace X) (x y : X) :
     @dist X (unitBoundMetric d₀).toDist x y =
       @dist X d₀.toDist x y / (1 + @dist X d₀.toDist x y) := rfl
 
@@ -329,10 +324,11 @@ theorem exists_complete_compatible_metric_le_one {X : Type*} {τ : TopologicalSp
 /-! ### Standard Cone Metric (`Lemma 3.1`) -/
 
 /-- Equivalence relation on `X × [0, ∞)` collapsing `X × {0}` to a single cone vertex. -/
-def coneRel (X : Type*) (p q : X × {r : ℝ // 0 ≤ r}) : Prop :=
+@[expose, nolint defsWithUnderscore] def coneRel (X : Type*) (p q : X × {r : ℝ // 0 ≤ r}) : Prop :=
   (p.2.1 = 0 ∧ q.2.1 = 0) ∨ (p.1 = q.1 ∧ p.2 = q.2)
 
 /-- Setoid on `X × [0, ∞)` defining the metric cone `C(X) = (X × [0, ∞)) / (X × {0})`. -/
+@[expose, nolint defsWithUnderscore]
 def coneSetoid (X : Type*) : Setoid (X × {r : ℝ // 0 ≤ r}) where
   r := coneRel X
   iseqv :=
@@ -347,13 +343,16 @@ def coneSetoid (X : Type*) : Setoid (X × {r : ℝ // 0 ≤ r}) where
         · exact Or.inr ⟨hpq1.trans hqr1, hpq2.trans hqr2⟩ }
 
 /-- The metric cone `C(X) = (X × [0, ∞)) / (X × {0})`. -/
+@[nolint defsWithUnderscore]
 abbrev MetricCone (X : Type*) : Type _ := @Quotient (X × {r : ℝ // 0 ≤ r}) (coneSetoid X)
 
 /-- Class `[x, r]` in `MetricCone X` for `x : X` and `r : {r : ℝ // 0 ≤ r}`. -/
+@[expose, nolint defsWithUnderscore]
 def MetricCone.mk {X : Type*} (x : X) (r : {r : ℝ // 0 ≤ r}) : MetricCone X :=
   Quotient.mk (coneSetoid X) (x, r)
 
 /-- Raw cone distance `|r - t| + min r t * d(x, y)` on representatives in `X × [0, ∞)`. -/
+@[expose, nolint defsWithUnderscore]
 def coneDistRaw {X : Type*} [MetricSpace X] (p q : X × {r : ℝ // 0 ≤ r}) : ℝ :=
   |p.2.1 - q.2.1| + min p.2.1 q.2.1 * dist p.1 q.1
 
@@ -417,19 +416,19 @@ lemma coneDistRaw_triangle {X : Type*} [MetricSpace X]
 
 /-- Standard cone distance `δ([x, r], [y, t]) = |r - t| + min r t * d(x, y)` on `MetricCone X`
 when `d ≤ 1` (`Lemma 3.1`). -/
+@[expose, nolint defsWithUnderscore]
 def coneDist {X : Type*} [MetricSpace X] (_hd1 : ∀ x y : X, dist x y ≤ 1) :
     MetricCone X → MetricCone X → ℝ :=
   Quotient.lift₂ coneDistRaw fun _ _ _ _ (hp : coneRel _ _ _) (hq : coneRel _ _ _) ↦
     coneDistRaw_congr hp hq
 
-@[simp, grind =]
-theorem coneDist_mk {X : Type*} [MetricSpace X] (hd1 : ∀ x y : X, dist x y ≤ 1)
+@[simp, grind =] theorem coneDist_mk {X : Type*} [MetricSpace X] (hd1 : ∀ x y : X, dist x y ≤ 1)
     (x y : X) (r t : {r : ℝ // 0 ≤ r}) :
     coneDist hd1 (MetricCone.mk x r) (MetricCone.mk y t) = |r.1 - t.1| + min r.1 t.1 * dist x y :=
   rfl
 
 /-- Standard cone metric structure on `MetricCone X` for a metric `d ≤ 1` (`Lemma 3.1`). -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def coneMetricSpace {X : Type*} [MetricSpace X] (hd1 : ∀ x y : X, dist x y ≤ 1) :
     MetricSpace (MetricCone X) where
   dist := coneDist hd1
@@ -461,7 +460,7 @@ def coneMetricSpace {X : Type*} [MetricSpace X] (hd1 : ∀ x y : X, dist x y ≤
 /-! ### Pullback Gauge Metric and Gauge Localization (`Proposition 3.2`) -/
 
 /-- Canonical embedding `x ↦ [x, s x]` of `X` into `MetricCone X` induced by a gauge `s`. -/
-def coneEmbed {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[expose, nolint defsWithUnderscore] def coneEmbed {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s : ContinuousGauge τ a) (x : X) : MetricCone X :=
   MetricCone.mk x ⟨s x, s.nonneg x⟩
 
@@ -474,7 +473,7 @@ theorem coneEmbed_injective {X : Type*} {τ : TopologicalSpace X} {a : X}
 
 /-- The pullback metric `ρ_s(x, y) = |s x - s y| + min (s x) (s y) * d(x, y)` on `X` induced by a
 continuous gauge `s ∈ 𝒢_a(τ)` and a compatible metric `d ≤ 1`. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def gaugeMetric {X : Type*} {τ : TopologicalSpace X} {a : X} {d : MetricSpace X}
     (_hd : d.toUniformSpace.toTopologicalSpace = τ)
     (hd1 : ∀ x y : X, @dist X d.toDist x y ≤ 1) (s : ContinuousGauge τ a) : MetricSpace X :=
@@ -488,7 +487,7 @@ theorem gaugeMetric_dist {X : Type*} {τ : TopologicalSpace X} {a : X} {d : Metr
       |s x - s y| + min (s x) (s y) * @dist X d.toDist x y := rfl
 
 /-- The topology `τ_s` induced by the pullback gauge metric `ρ_s`. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def gaugeTop {X : Type*} {τ : TopologicalSpace X} {a : X} {d : MetricSpace X}
     (hd : d.toUniformSpace.toTopologicalSpace = τ)
     (hd1 : ∀ x y : X, @dist X d.toDist x y ≤ 1) (s : ContinuousGauge τ a) : TopologicalSpace X :=
@@ -633,6 +632,7 @@ theorem gaugeTop_isLocalized {X : Type*} {τ : TopologicalSpace X} {a : X} {d : 
   exact ⟨hmet, gaugeTop_le hd hd1 s, gaugeTop_induced_compl_eq hd hd1 s⟩
 
 /-- Bundled one-point localized metrizable coarsening `τ_s ∈ ℒ^m_a(τ)` induced by `s ∈ 𝒢_a(τ)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gaugeCoarsening {X : Type*} {τ : TopologicalSpace X} {a : X} {d : MetricSpace X}
     (hd : d.toUniformSpace.toTopologicalSpace = τ)
     (hd1 : ∀ x y : X, @dist X d.toDist x y ≤ 1)
@@ -702,7 +702,7 @@ theorem gaugeCoarsening_indep_metric {X : Type*} {τ : TopologicalSpace X} {a : 
   LocalizedMetrizableCoarsening.ext (gaugeTop_indep_metric hd₁ hd1₁ hd₂ hd1₂ s)
 
 /-- The canonical distance gauge `x ↦ d(x, a)` associated with a compatible metric `d`. -/
-def distGauge {X : Type*} {τ : TopologicalSpace X} (a : X)
+@[expose, nolint defsWithUnderscore] def distGauge {X : Type*} {τ : TopologicalSpace X} (a : X)
     {d : MetricSpace X} (hd : d.toUniformSpace.toTopologicalSpace = τ) :
     ContinuousGauge τ a where
   toFun x := @dist X d.toDist x a
@@ -717,8 +717,7 @@ def distGauge {X : Type*} {τ : TopologicalSpace X} (a : X)
   nonneg x := @dist_nonneg X d.toPseudoMetricSpace x a
   zero_set := by ext x; simp [@dist_eq_zero X d x a]
 
-@[simp, grind =]
-theorem distGauge_apply {X : Type*} {τ : TopologicalSpace X} (a : X)
+@[simp, grind =] theorem distGauge_apply {X : Type*} {τ : TopologicalSpace X} (a : X)
     {d : MetricSpace X} (hd : d.toUniformSpace.toTopologicalSpace = τ) (x : X) :
     distGauge a hd x = @dist X d.toDist x a := rfl
 
@@ -791,7 +790,7 @@ theorem gaugeMetric_completeSpace {X : Type*} {τ : TopologicalSpace X} {a : X}
 
 /-- Distance-to-`a` continuous gauge `x ↦ q(x, a)` associated with any compatible metric `q`
 for a localized metrizable coarsening `σ ∈ ℒ^m_a(τ)` (`Proposition 3.4`). -/
-def gaugeOfMetric {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[expose, nolint defsWithUnderscore] def gaugeOfMetric {X : Type*} {τ : TopologicalSpace X} {a : X}
     (σ : LocalizedMetrizableCoarsening τ a) (q : MetricSpace X)
     (hq : q.toUniformSpace.toTopologicalSpace = σ.top) : ContinuousGauge τ a where
   toFun x := @dist X q.toDist x a
@@ -808,8 +807,7 @@ def gaugeOfMetric {X : Type*} {τ : TopologicalSpace X} {a : X}
   nonneg x := @dist_nonneg X q.toPseudoMetricSpace x a
   zero_set := by ext x; simp [@dist_eq_zero X q x a]
 
-@[simp, grind =]
-theorem gaugeOfMetric_apply {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[simp, grind =] theorem gaugeOfMetric_apply {X : Type*} {τ : TopologicalSpace X} {a : X}
     (σ : LocalizedMetrizableCoarsening τ a) (q : MetricSpace X)
     (hq : q.toUniformSpace.toTopologicalSpace = σ.top) (x : X) :
     gaugeOfMetric σ q hq x = @dist X q.toDist x a := rfl
@@ -861,7 +859,7 @@ theorem exists_gauge_eq {X : Type*} {τ : TopologicalSpace X} {a : X}
 /-! ### Cofinal Preorder, Order Isomorphism, and Distributive Lattice -/
 
 /-- Cofinal sublevel preorder `s ≼ t` on `𝒢_a(τ)`. -/
-def gaugePreorder {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[expose, nolint defsWithUnderscore] def gaugePreorder {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s t : ContinuousGauge τ a) : Prop :=
   ∀ ε > 0, ∃ δ > 0, {x | t x < δ} ⊆ {x | s x < ε}
 
@@ -878,15 +876,17 @@ lemma gaugePreorder_trans {X : Type*} {τ : TopologicalSpace X} {a : X}
   obtain ⟨δ₁, hδ₁, hsub₁⟩ := hst ε hε; obtain ⟨δ₂, hδ₂, hsub₂⟩ := htu δ₁ hδ₁
   exact ⟨δ₂, hδ₂, hsub₂.trans hsub₁⟩
 
+@[nolint defsWithUnderscore]
 instance {X : Type*} {τ : TopologicalSpace X} {a : X} : Preorder (ContinuousGauge τ a) where
   le := gaugePreorder; le_refl := gaugePreorder_refl; le_trans _ _ _ := gaugePreorder_trans
 
 /-- Mutual cofinality equivalence `s ≍ t` on `ContinuousGauge τ a`. -/
-def gaugeEquiv {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[expose, nolint defsWithUnderscore] def gaugeEquiv {X : Type*} {τ : TopologicalSpace X} {a : X}
     (s t : ContinuousGauge τ a) : Prop :=
   gaugePreorder s t ∧ gaugePreorder t s
 
 /-- Setoid on `ContinuousGauge τ a` induced by mutual cofinality `s ≍ t`. -/
+@[expose, nolint defsWithUnderscore]
 def gaugeSetoid {X : Type*} (τ : TopologicalSpace X) (a : X) : Setoid (ContinuousGauge τ a) where
   r := gaugeEquiv
   iseqv :=
@@ -894,7 +894,7 @@ def gaugeSetoid {X : Type*} (τ : TopologicalSpace X) (a : X) : Setoid (Continuo
       symm := fun h ↦ ⟨h.2, h.1⟩
       trans := fun h₁₂ h₂₃ ↦ ⟨gaugePreorder_trans h₁₂.1 h₂₃.1, gaugePreorder_trans h₂₃.2 h₁₂.2⟩ }
 
-/-- Order characterization (`\label{eq:main-order}`, `Theorem 3.5`): `τ_s ⊆ τ_t` if and only if
+/-- Order characterization (Equation (1.4), `Theorem 3.5`): `τ_s ⊆ τ_t` if and only if
 `s ≼ t`. -/
 theorem gaugeTop_le_iff {X : Type*} {τ : TopologicalSpace X} {a : X}
     {d : MetricSpace X} (hd : d.toUniformSpace.toTopologicalSpace = τ)
@@ -926,14 +926,14 @@ theorem gaugeCoarsening_eq_iff {X : Type*} {τ : TopologicalSpace X} {a : X}
   rw [le_antisymm_iff, gaugeCoarsening_le_iff, gaugeCoarsening_le_iff]; rfl
 
 /-- Induced partial order on the quotient `𝒢_a(τ) / ≍`. -/
-@[reducible]
+@[expose, reducible, nolint defsWithUnderscore]
 def gaugeQuotientLE {X : Type*} {τ : TopologicalSpace X} {a : X} :
     Quotient (gaugeSetoid τ a) → Quotient (gaugeSetoid τ a) → Prop :=
   Quotient.lift₂ gaugePreorder fun _ _ _ _ (h₁ : gaugeEquiv _ _) (h₂ : gaugeEquiv _ _) ↦
     propext ⟨fun h ↦ gaugePreorder_trans h₁.2 (gaugePreorder_trans h h₂.1),
       fun h ↦ gaugePreorder_trans h₁.1 (gaugePreorder_trans h h₂.2)⟩
 
-instance {X : Type*} (τ : TopologicalSpace X) (a : X) :
+@[nolint defsWithUnderscore] instance {X : Type*} (τ : TopologicalSpace X) (a : X) :
     PartialOrder (Quotient (gaugeSetoid τ a)) where
   le := gaugeQuotientLE
   le_refl u := Quotient.inductionOn (s := gaugeSetoid τ a) u gaugePreorder_refl
@@ -965,7 +965,7 @@ theorem le_minGauge_iff {X : Type*} {τ : TopologicalSpace X} {a : X}
   · intro x hx; rw [mem_ofPred_eq] at hx; exact hsub₂ (lt_of_lt_of_le hx (min_le_right _ _))
 
 /-- Join operation on `𝒢_a(τ) / ≍` induced by pointwise maximum of gauges. -/
-@[reducible]
+@[expose, reducible, nolint defsWithUnderscore]
 def gaugeQuotientSup {X : Type*} {τ : TopologicalSpace X} {a : X} :
     Quotient (gaugeSetoid τ a) → Quotient (gaugeSetoid τ a) → Quotient (gaugeSetoid τ a) :=
   Quotient.lift₂ (fun s t ↦ Quotient.mk (gaugeSetoid τ a) (maxGauge s t))
@@ -978,7 +978,7 @@ def gaugeQuotientSup {X : Type*} {τ : TopologicalSpace X} {a : X} :
          (maxGauge_le_iff _ _ _).mpr ⟨gaugePreorder_trans hs.2 h₁.1, gaugePreorder_trans ht.2 h₁.2⟩⟩
 
 /-- Meet operation on `𝒢_a(τ) / ≍` induced by pointwise minimum of gauges. -/
-@[reducible]
+@[expose, reducible, nolint defsWithUnderscore]
 def gaugeQuotientInf {X : Type*} {τ : TopologicalSpace X} {a : X} :
     Quotient (gaugeSetoid τ a) → Quotient (gaugeSetoid τ a) → Quotient (gaugeSetoid τ a) :=
   Quotient.lift₂ (fun s t ↦ Quotient.mk (gaugeSetoid τ a) (minGauge s t))
@@ -990,7 +990,7 @@ def gaugeQuotientInf {X : Type*} {τ : TopologicalSpace X} {a : X} :
         ⟨(le_minGauge_iff _ _ _).mpr ⟨gaugePreorder_trans h₁.1 hs.1, gaugePreorder_trans h₁.2 ht.1⟩,
          (le_minGauge_iff _ _ _).mpr ⟨gaugePreorder_trans h₂.1 hs.2, gaugePreorder_trans h₂.2 ht.2⟩⟩
 
-instance {X : Type*} (τ : TopologicalSpace X) (a : X) :
+@[nolint defsWithUnderscore] instance {X : Type*} (τ : TopologicalSpace X) (a : X) :
     DistribLattice (Quotient (gaugeSetoid τ a)) where
   toPartialOrder := inferInstance; sup := gaugeQuotientSup; inf := gaugeQuotientInf
   le_sup_left u v := Quotient.inductionOn₂ (s₁ := gaugeSetoid τ a) (s₂ := gaugeSetoid τ a)
@@ -1013,6 +1013,7 @@ instance {X : Type*} (τ : TopologicalSpace X) (a : X) :
       rw [heq]; exact gaugePreorder_refl _
 
 /-- Order isomorphism `[s] ↦ τ_s` from `𝒢_a(τ) / ≍` onto `ℒ^m_a(τ)` (`Theorem 3.5`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gaugeQuotientOrderIso {X : Type*} {τ : TopologicalSpace X} {a : X}
     {d : MetricSpace X} (hd : d.toUniformSpace.toTopologicalSpace = τ)
     (hd1 : ∀ x y : X, @dist X d.toDist x y ≤ 1) :
@@ -1027,13 +1028,13 @@ noncomputable def gaugeQuotientOrderIso {X : Type*} {τ : TopologicalSpace X} {a
   map_rel_iff' {u v} := Quotient.inductionOn₂ (s₁ := gaugeSetoid τ a) (s₂ := gaugeSetoid τ a)
     u v fun s t ↦ gaugeCoarsening_le_iff hd hd1 s t
 
-@[simp, grind =]
-theorem gaugeQuotientOrderIso_mk {X : Type*} {τ : TopologicalSpace X} {a : X}
+@[simp, grind =] theorem gaugeQuotientOrderIso_mk {X : Type*} {τ : TopologicalSpace X} {a : X}
     {d : MetricSpace X} (hd : d.toUniformSpace.toTopologicalSpace = τ)
     (hd1 : ∀ x y : X, @dist X d.toDist x y ≤ 1) (s : ContinuousGauge τ a) :
     gaugeQuotientOrderIso hd hd1 (Quotient.mk (gaugeSetoid τ a) s) = gaugeCoarsening hd hd1 s := rfl
 
 /-- Canonical order isomorphism `𝒢_a(τ) / ≍ ≃o ℒ^m_a(τ)` via a bounded compatible metric. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def localizedOrderIso {X : Type*} {τ : TopologicalSpace X} [@MetrizableSpace X τ]
     {a : X} : Quotient (gaugeSetoid τ a) ≃o LocalizedMetrizableCoarsening τ a :=
   let h := exists_compatible_metric_le_one (τ := τ)
@@ -1047,7 +1048,7 @@ private lemma localized_symm_le_symm {X : Type*} {τ : TopologicalSpace X} [@Met
   refine e.map_rel_iff.mp ?_; rwa [e.apply_symm_apply, e.apply_symm_apply]
 
 /-- Lattice structure on `LocalizedMetrizableCoarsening τ a` (`Corollary 3.6`). -/
-noncomputable instance instLatticeLocalizedMetrizableCoarsening
+@[nolint defsWithUnderscore] noncomputable instance instLatticeLocalizedMetrizableCoarsening
     {X : Type*} {τ : TopologicalSpace X} [@MetrizableSpace X τ] {a : X} :
     Lattice (LocalizedMetrizableCoarsening τ a) where
   toPartialOrder := inferInstance
@@ -1095,6 +1096,7 @@ private lemma localized_inf_def {X : Type*} {τ : TopologicalSpace X} [@Metrizab
         (localizedOrderIso (X := X) (τ := τ) (a := a)).symm σ₂) := rfl
 
 /-- Distributive lattice structure on `LocalizedMetrizableCoarsening τ a` (`Corollary 3.6`). -/
+@[nolint defsWithUnderscore]
 noncomputable instance {X : Type*} {τ : TopologicalSpace X} [@MetrizableSpace X τ] {a : X} :
     DistribLattice (LocalizedMetrizableCoarsening τ a) where
   toLattice := instLatticeLocalizedMetrizableCoarsening
@@ -1223,17 +1225,17 @@ theorem gauge_representation_main {X : Type*} {τ : TopologicalSpace X} {a : X}
 
 /-- Underlying space `X = {a} ∪ {u_n : n ∈ ℕ} ∪ {v_n : n ∈ ℕ}` of `Example 3.7` equipped with its
 canonical discrete topology. -/
-abbrev TwoSeqSpace : Type := Unit ⊕ (ℕ ⊕ ℕ)
+@[nolint defsWithUnderscore] abbrev TwoSeqSpace : Type := Unit ⊕ (ℕ ⊕ ℕ)
 
 /-- Distinguished basepoint `a` of `TwoSeqSpace`. -/
-def twoSeqBase : TwoSeqSpace := Sum.inl ()
+@[expose, nolint defsWithUnderscore] def twoSeqBase : TwoSeqSpace := Sum.inl ()
 /-- First sequence `u_n` in `TwoSeqSpace`. -/
-def twoSeqU (n : ℕ) : TwoSeqSpace := Sum.inr (Sum.inl n)
+@[expose, nolint defsWithUnderscore] def twoSeqU (n : ℕ) : TwoSeqSpace := Sum.inr (Sum.inl n)
 /-- Second sequence `v_n` in `TwoSeqSpace`. -/
-def twoSeqV (n : ℕ) : TwoSeqSpace := Sum.inr (Sum.inr n)
+@[expose, nolint defsWithUnderscore] def twoSeqV (n : ℕ) : TwoSeqSpace := Sum.inr (Sum.inr n)
 
 /-- Standard `{0, 1}`-valued discrete metric on `TwoSeqSpace`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def twoSeqMetric : MetricSpace TwoSeqSpace where
   dist x y := if x = y then 0 else 1
   dist_self x := by simp
@@ -1259,15 +1261,15 @@ theorem twoSeqMetric_top :
     rw [ite_eq_right_iff.mpr fun h ↦ absurd h hxy] at hy; linarith
 
 /-- Underlying real-valued function for gauge `s` in `Example 3.7`. -/
-noncomputable def twoSeqFunS : TwoSeqSpace → ℝ
+@[expose, nolint defsWithUnderscore] noncomputable def twoSeqFunS : TwoSeqSpace → ℝ
   | Sum.inl () => 0 | Sum.inr (Sum.inl n) => 1 / ((n : ℝ) + 1) | Sum.inr (Sum.inr _) => 1
 
 /-- Underlying real-valued function for gauge `t` in `Example 3.7`. -/
-noncomputable def twoSeqFunT : TwoSeqSpace → ℝ
+@[expose, nolint defsWithUnderscore] noncomputable def twoSeqFunT : TwoSeqSpace → ℝ
   | Sum.inl () => 0 | Sum.inr (Sum.inl _) => 1 | Sum.inr (Sum.inr n) => 1 / ((n : ℝ) + 1)
 
 /-- Gauge `s` in `Example 3.7`: `s(a) = 0`, `s(u_n) = 1 / (n + 1)`, `s(v_n) = 1`. -/
-noncomputable def twoSeqGaugeS :
+@[expose, nolint defsWithUnderscore] noncomputable def twoSeqGaugeS :
     ContinuousGauge (inferInstance : TopologicalSpace TwoSeqSpace) twoSeqBase where
   toFun := twoSeqFunS
   continuous_toFun := continuous_of_discreteTopology
@@ -1281,7 +1283,7 @@ noncomputable def twoSeqGaugeS :
     · simp [twoSeqFunS, twoSeqBase]
 
 /-- Gauge `t` in `Example 3.7`: `t(a) = 0`, `t(u_n) = 1`, `t(v_n) = 1 / (n + 1)`. -/
-noncomputable def twoSeqGaugeT :
+@[expose, nolint defsWithUnderscore] noncomputable def twoSeqGaugeT :
     ContinuousGauge (inferInstance : TopologicalSpace TwoSeqSpace) twoSeqBase where
   toFun := twoSeqFunT
   continuous_toFun := continuous_of_discreteTopology
@@ -1304,12 +1306,12 @@ theorem twoSeqGaugeS_u (n : ℕ) : twoSeqGaugeS (twoSeqU n) = 1 / ((n : ℝ) + 1
 theorem twoSeqGaugeT_v (n : ℕ) : twoSeqGaugeT (twoSeqV n) = 1 / ((n : ℝ) + 1) := rfl
 
 /-- Localized coarsening `τ_s` in `Example 3.7`. -/
-noncomputable def twoSeqCoarseningS :
+@[nolint defsWithUnderscore] noncomputable def twoSeqCoarseningS :
     LocalizedMetrizableCoarsening (inferInstance : TopologicalSpace TwoSeqSpace) twoSeqBase :=
   gaugeCoarsening twoSeqMetric_top twoSeqMetric_le_one twoSeqGaugeS
 
 /-- Localized coarsening `τ_t` in `Example 3.7`. -/
-noncomputable def twoSeqCoarseningT :
+@[nolint defsWithUnderscore] noncomputable def twoSeqCoarseningT :
     LocalizedMetrizableCoarsening (inferInstance : TopologicalSpace TwoSeqSpace) twoSeqBase :=
   gaugeCoarsening twoSeqMetric_top twoSeqMetric_le_one twoSeqGaugeT
 
@@ -1442,7 +1444,7 @@ theorem twoSeq_inf_mem_nhds_iff (U : Set TwoSeqSpace) :
 /-- In `Example 3.7`, `(TwoSeqSpace, τ_s ∧ τ_t)` is homeomorphic to the one-point
 compactification `OnePoint (ℕ ⊕ ℕ)` of the countable discrete space `ℕ ⊕ ℕ`, identifying `a`
 with `∞`. -/
-noncomputable def twoSeq_inf_homeomorph_onePoint :
+@[nolint defsWithUnderscore] noncomputable def twoSeq_inf_homeomorph_onePoint :
     @Homeomorph TwoSeqSpace (OnePoint (ℕ ⊕ ℕ))
       (twoSeqCoarseningS ⊓ twoSeqCoarseningT).top OnePoint.instTopologicalSpace :=
   @Homeomorph.mk TwoSeqSpace (OnePoint (ℕ ⊕ ℕ))

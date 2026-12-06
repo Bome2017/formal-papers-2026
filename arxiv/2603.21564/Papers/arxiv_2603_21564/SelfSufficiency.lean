@@ -16,6 +16,7 @@ public import PaperLib.InformationTheory.Entropy.Shannon
 public import PaperLib.InformationTheory.KullbackLeibler.MutualInformation
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
 /-!
 # Self-Sufficiency Spectrum and Query-Information Bounds
@@ -31,8 +32,10 @@ $\mathrm{SS}_Q(\rho, G_j, Q)$:
    information loss $I_P(Q; G_j) - I_P(Q; \rho(G_j)) \le H_P(G_j \mid \rho(G_j)) =
    (1 - \mathrm{SS}(\rho, G_j)) H_P(G_j)$.
 2. **Computable model proxy $\mathrm{SS}_\theta$**: $1 - (-\log P_\theta(G_j \mid \rho(G_j))) /
-   (-\log P_\theta(G_j))$, lying in $[0, 1]$ when conditioning improves likelihood and turning
-   strictly negative when hallucination degrades conditional likelihood below marginal likelihood.
+   (-\log P_\theta(G_j))$ for a parameterized language-model likelihood pair
+   $(P_\theta(\cdot), P_\theta(\cdot \mid y))$, lying in $[0, 1]$ when conditioning improves
+   likelihood and turning strictly negative when hallucination degrades conditional likelihood below
+   marginal likelihood.
 3. **Query-dependent self-sufficiency $\mathrm{SS}_Q$**: $I_P(Q; \rho(G_j)) / I_P(Q; G_j) \in
    [0, 1]$, satisfying $\mathrm{SS}_Q \ge 1 - (1 - \mathrm{SS}) / r_Q$ where $r_Q =
    I_P(Q; G_j) / H_P(G_j)$ is query relevance.
@@ -45,8 +48,8 @@ $\mathrm{SS}_Q(\rho, G_j, Q)$:
 - `selfSufficiency_mem_Icc`: bounds $0 \le \mathrm{SS}(\rho, G_j) \le 1$.
 - `query_mutualInfo_sub_le_condEntropy` and `query_mutualInfo_sub_le_selfSufficiency`: query
   information-loss bounds via conditional entropy and self-sufficiency.
-- `modelSelfSufficiencyProxy`: LLM likelihood proxy $\mathrm{SS}_\theta$ and its valid vs.
-  hallucination regimes.
+- `modelSelfSufficiencyProxy`: LLM likelihood proxy $\mathrm{SS}_\theta$ for parameterized
+  marginal/conditional `PMF` models and its valid vs. hallucination regimes.
 - `querySelfSufficiency` and `queryRelevance`: $\mathrm{SS}_Q$ and $r_Q$.
 - `querySelfSufficiency_mem_Icc` and `querySelfSufficiency_ge_one_sub_div`: Data Processing
   Inequality range $[0, 1]$ and relevance lower bound $\mathrm{SS}_Q \ge 1 - (1 - \mathrm{SS}) /
@@ -54,16 +57,16 @@ $\mathrm{SS}_Q(\rho, G_j, Q)$:
 
 ## Source correspondence
 
-- `workshop_paper.tex` Section 2.3 (`\label{sec:ct_coupling}`, lines 87–98, eq. 1)
-- `workshop_paper.tex` Appendix A (`\label{app:ss_theta}`, lines 146–175,
-  eqs. 2–4)
+- `workshop_paper.tex` Section 2.3 (Self-Sufficiency and the C--T Coupling, lines 87–98, eq. 1)
+- `workshop_paper.tex` Appendix A (Alternate Self-Sufficiency Measures, lines 146–175, eqs. 2–4)
 
 ## Formalization Notes
 
-- None in this module.
+- `modelSelfSufficiencyProxy` guards the degenerate $-\log P_\theta(G_j) = 0$ case
+  ($P_\theta(G_j) = 1$) to `1`, matching the zero-entropy convention of `selfSufficiency`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_21564
 
@@ -77,7 +80,7 @@ variable {Ω X Y Q : Type*} [MeasurableSpace Ω]
 /-- Construction-time self-sufficiency $\mathrm{SS}(\rho, G_j)$ of representative function
 $\rho : X \to Y$ on group variable $G_j : \Omega \to X$, defined as
 $I_P(G_j; \rho(G_j)) / H_P(G_j)$ when $H_P(G_j) \neq 0$ and $1$ when $H_P(G_j) = 0$. -/
-noncomputable def selfSufficiency (ρ : X → Y) (G : Ω → X) (P : Measure Ω) : ℝ :=
+@[expose] noncomputable def selfSufficiency (ρ : X → Y) (G : Ω → X) (P : Measure Ω) : ℝ :=
   if shannonEntropyRVReal G P = 0 then 1
   else (mutualInfoRV G (ρ ∘ G) P).toReal / shannonEntropyRVReal G P
 
@@ -228,45 +231,67 @@ end ConstructionSelfSufficiency
 section ModelProxyAndQueryRefinement
 
 /-- Computable LLM likelihood proxy $\mathrm{SS}_\theta(\rho, G_j) =
-1 - (-\log P_\theta(G_j \mid \rho(G_j))) / (-\log P_\theta(G_j))$ (Eq. 2), guarded to $1$ when
-$-\log P_\theta(G_j) = 0$. -/
-noncomputable def modelSelfSufficiencyProxy (pMarginal pCond : ℝ) : ℝ :=
-  if -Real.log pMarginal = 0 then 1
-  else 1 - (-Real.log pCond) / (-Real.log pMarginal)
+1 - (-\log P_\theta(G_j \mid \rho(G_j))) / (-\log P_\theta(G_j))$ (Eq. 2) for a parameterized
+model family with marginal distribution `pMarg θ : PMF X` and prompt-conditioned distribution
+`pCond θ (ρ g) : PMF X`, guarded to $1$ when $-\log P_\theta(G_j) = 0$. -/
+@[expose] noncomputable def modelSelfSufficiencyProxy {Θ X Y : Type*}
+    (pMarg : Θ → PMF X) (pCond : Θ → Y → PMF X)
+    (θ : Θ) (ρ : X → Y) (g : X) : ℝ :=
+  if -Real.log (pMarg θ g).toReal = 0 then 1
+  else 1 - (-Real.log (pCond θ (ρ g) g).toReal) / (-Real.log (pMarg θ g).toReal)
 
 /-- Definitional unfolding of `modelSelfSufficiencyProxy`. -/
-lemma modelSelfSufficiencyProxy_def (pMarginal pCond : ℝ) :
-    modelSelfSufficiencyProxy pMarginal pCond =
-      if -Real.log pMarginal = 0 then 1
-      else 1 - (-Real.log pCond) / (-Real.log pMarginal) := rfl
+lemma modelSelfSufficiencyProxy_def {Θ X Y : Type*}
+    (pMarg : Θ → PMF X) (pCond : Θ → Y → PMF X)
+    (θ : Θ) (ρ : X → Y) (g : X) :
+    modelSelfSufficiencyProxy pMarg pCond θ ρ g =
+      if -Real.log (pMarg θ g).toReal = 0 then 1
+      else 1 - (-Real.log (pCond θ (ρ g) g).toReal) / (-Real.log (pMarg θ g).toReal) := rfl
 
 /-- When conditioning on $\rho(G_j)$ increases or preserves model likelihood
-($0 < p_{\mathrm{marg}} \le p_{\mathrm{cond}} \le 1$, $p_{\mathrm{marg}} < 1$),
-$\mathrm{SS}_\theta \in [0, 1]$. -/
-theorem modelSelfSufficiencyProxy_mem_Icc {pMarginal pCond : ℝ}
-    (hm0 : 0 < pMarginal) (hm1 : pMarginal < 1) (hle : pMarginal ≤ pCond) (hc1 : pCond ≤ 1) :
-    modelSelfSufficiencyProxy pMarginal pCond ∈ Set.Icc (0 : ℝ) 1 := by
-  have hden_pos : 0 < -Real.log pMarginal := neg_pos.2 (Real.log_neg hm0 hm1)
-  have hnum_nn : 0 ≤ -Real.log pCond :=
+($0 < P_\theta(G_j) \le P_\theta(G_j \mid \rho(G_j))$ and $P_\theta(G_j) < 1$),
+$\mathrm{SS}_\theta(\rho, G_j) \in [0, 1]$ (with $P_\theta(G_j \mid \rho(G_j)) \le 1$ guaranteed
+by `PMF`). -/
+theorem modelSelfSufficiencyProxy_mem_Icc {Θ X Y : Type*}
+    (pMarg : Θ → PMF X) (pCond : Θ → Y → PMF X)
+    {θ : Θ} {ρ : X → Y} {g : X}
+    (hm0 : 0 < (pMarg θ g).toReal) (hm1 : (pMarg θ g).toReal < 1)
+    (hle : (pMarg θ g).toReal ≤ (pCond θ (ρ g) g).toReal) :
+    modelSelfSufficiencyProxy pMarg pCond θ ρ g ∈ Set.Icc (0 : ℝ) 1 := by
+  have hc1 : (pCond θ (ρ g) g).toReal ≤ 1 :=
+    (ENNReal.toReal_mono ENNReal.one_ne_top (PMF.coe_le_one (pCond θ (ρ g)) g)).trans_eq
+      ENNReal.toReal_one
+  have hden_pos : 0 < -Real.log (pMarg θ g).toReal := neg_pos.2 (Real.log_neg hm0 hm1)
+  have hnum_nn : 0 ≤ -Real.log (pCond θ (ρ g) g).toReal :=
     neg_nonneg.2 (Real.log_nonpos (hm0.trans_le hle).le hc1)
-  have hnum_le : -Real.log pCond ≤ -Real.log pMarginal :=
+  have hnum_le : -Real.log (pCond θ (ρ g) g).toReal ≤ -Real.log (pMarg θ g).toReal :=
     neg_le_neg (Real.log_le_log hm0 hle)
   rw [modelSelfSufficiencyProxy_def, ite_eq_right (fun h0 ↦ absurd h0 hden_pos.ne')]
   refine ⟨?_, ?_⟩
-  · have : -Real.log pCond / -Real.log pMarginal ≤ 1 := (div_le_one hden_pos).2 hnum_le
+  · have : -Real.log (pCond θ (ρ g) g).toReal / -Real.log (pMarg θ g).toReal ≤ 1 :=
+      (div_le_one hden_pos).2 hnum_le
     linarith
-  · have : 0 ≤ -Real.log pCond / -Real.log pMarginal := div_nonneg hnum_nn hden_pos.le
+  · have : 0 ≤ -Real.log (pCond θ (ρ g) g).toReal / -Real.log (pMarg θ g).toReal :=
+      div_nonneg hnum_nn hden_pos.le
     linarith
 
 /-- **Hallucination / degradation regime** (Appendix A): when $\rho(G_j)$ misleads the model so
-that $0 < p_{\mathrm{cond}} < p_{\mathrm{marg}} < 1$, $\mathrm{SS}_\theta < 0$. -/
-theorem modelSelfSufficiencyProxy_neg_of_hallucination {pMarginal pCond : ℝ}
-    (hc0 : 0 < pCond) (hlt : pCond < pMarginal) (hm1 : pMarginal < 1) :
-    modelSelfSufficiencyProxy pMarginal pCond < 0 := by
-  have hden_pos : 0 < -Real.log pMarginal := neg_pos.2 (Real.log_neg (hc0.trans hlt) hm1)
-  have hnum_gt : -Real.log pMarginal < -Real.log pCond := neg_lt_neg (Real.log_lt_log hc0 hlt)
+that $0 < P_\theta(G_j \mid \rho(G_j)) < P_\theta(G_j) < 1$,
+$\mathrm{SS}_\theta(\rho, G_j) < 0$. -/
+theorem modelSelfSufficiencyProxy_neg_of_hallucination {Θ X Y : Type*}
+    (pMarg : Θ → PMF X) (pCond : Θ → Y → PMF X)
+    {θ : Θ} {ρ : X → Y} {g : X}
+    (hc0 : 0 < (pCond θ (ρ g) g).toReal)
+    (hlt : (pCond θ (ρ g) g).toReal < (pMarg θ g).toReal)
+    (hm1 : (pMarg θ g).toReal < 1) :
+    modelSelfSufficiencyProxy pMarg pCond θ ρ g < 0 := by
+  have hden_pos : 0 < -Real.log (pMarg θ g).toReal :=
+    neg_pos.2 (Real.log_neg (hc0.trans hlt) hm1)
+  have hnum_gt : -Real.log (pMarg θ g).toReal < -Real.log (pCond θ (ρ g) g).toReal :=
+    neg_lt_neg (Real.log_lt_log hc0 hlt)
   rw [modelSelfSufficiencyProxy_def, ite_eq_right (fun h0 ↦ absurd h0 hden_pos.ne')]
-  have : 1 < -Real.log pCond / -Real.log pMarginal := (one_lt_div hden_pos).2 hnum_gt
+  have : 1 < -Real.log (pCond θ (ρ g) g).toReal / -Real.log (pMarg θ g).toReal :=
+    (one_lt_div hden_pos).2 hnum_gt
   linarith
 
 variable {Ω X Y Q : Type*} [MeasurableSpace Ω]
@@ -275,7 +300,7 @@ variable {Ω X Y Q : Type*} [MeasurableSpace Ω]
 /-- **Query-dependent self-sufficiency** $\mathrm{SS}_Q(\rho, G_j, Q) =
 I_P(Q; \rho(G_j)) / I_P(Q; G_j)$ when $I_P(Q; G_j) > 0$, and $1$ when $I_P(Q; G_j) = 0$
 (Eq. 3). -/
-noncomputable def querySelfSufficiency (ρ : X → Y) (G : Ω → X) (Qrv : Ω → Q)
+@[expose] noncomputable def querySelfSufficiency (ρ : X → Y) (G : Ω → X) (Qrv : Ω → Q)
     (P : Measure Ω) : ℝ :=
   if (mutualInfoRV Qrv G P).toReal = 0 then 1
   else (mutualInfoRV Qrv (ρ ∘ G) P).toReal / (mutualInfoRV Qrv G P).toReal
@@ -287,7 +312,8 @@ lemma querySelfSufficiency_def (ρ : X → Y) (G : Ω → X) (Qrv : Ω → Q) (P
       else (mutualInfoRV Qrv (ρ ∘ G) P).toReal / (mutualInfoRV Qrv G P).toReal := rfl
 
 /-- Query relevance $r_Q = I_P(Q; G_j) / H_P(G_j)$, guarded to $0$ when $H_P(G_j) = 0$. -/
-noncomputable def queryRelevance [Fintype X] (G : Ω → X) (Qrv : Ω → Q) (P : Measure Ω) : ℝ :=
+@[expose] noncomputable def queryRelevance [Fintype X] (G : Ω → X) (Qrv : Ω → Q)
+    (P : Measure Ω) : ℝ :=
   if shannonEntropyRVReal G P = 0 then 0
   else (mutualInfoRV Qrv G P).toReal / shannonEntropyRVReal G P
 
@@ -473,6 +499,42 @@ theorem exists_low_selfSufficiency_high_querySelfSufficiency :
   · rw [querySelfSufficiency_def,
       ite_eq_right (fun h0 ↦ absurd h0 (by rw [hMI_fst_id]; exact hlog2.ne')),
       hMI_fst_fst, hMI_fst_id, div_self hlog2.ne']
+
+/-- Non-degenerate parameterized `PMF` witness for `modelSelfSufficiencyProxy`: on `Fin 4` with
+uniform prior $P_\theta(G_j) = 1/4$, an informative summary ($\theta = \mathrm{true}$,
+$P_\theta(G_j \mid \rho(G_j)) = 1/2$) gives $\mathrm{SS}_\theta \in [0, 1]$, while a hallucinating
+summary ($\theta = \mathrm{false}$, $P_\theta(G_j \mid \rho(G_j)) = 1/8$) gives
+$\mathrm{SS}_\theta < 0$. -/
+theorem exists_modelSelfSufficiencyProxy_valid_and_hallucination :
+    ∃ (pMarg : Bool → PMF (Fin 4)) (pCond : Bool → Fin 2 → PMF (Fin 4))
+      (ρ : Fin 4 → Fin 2) (g : Fin 4),
+      modelSelfSufficiencyProxy pMarg pCond true ρ g ∈ Set.Icc (0 : ℝ) 1 ∧
+      modelSelfSufficiencyProxy pMarg pCond false ρ g < 0 := by
+  let pMarg : Bool → PMF (Fin 4) := fun _ ↦ PMF.uniformFintype (Fin 4)
+  let pGood : PMF (Fin 4) := PMF.ofFintype (fun i : Fin 4 ↦ if i.val < 2 then (2 : ℝ≥0∞)⁻¹ else 0)
+    (by simp [Fin.sum_univ_four, ENNReal.inv_two_add_inv_two])
+  let pBad : PMF (Fin 4) := PMF.ofFintype
+    (fun i : Fin 4 ↦ if i.val = 0 then (8 : ℝ≥0∞)⁻¹ else if i.val = 1 then 7 * (8 : ℝ≥0∞)⁻¹ else 0)
+    (by
+      simp only [Fin.sum_univ_four, Fin.val_zero, Fin.val_one, Fin.val_two,
+        show (3 : Fin 4).val = 3 from rfl]
+      norm_num
+      rw [← one_add_mul (7 : ℝ≥0∞), show (1 : ℝ≥0∞) + 7 = 8 by norm_num]
+      exact ENNReal.mul_inv_cancel (by norm_num) (by norm_num))
+  let pCond : Bool → Fin 2 → PMF (Fin 4) := fun θ _ ↦ if θ then pGood else pBad
+  let ρ : Fin 4 → Fin 2 := fun i ↦ if i.val < 2 then 0 else 1
+  have hm : (pMarg true 0).toReal = (4 : ℝ)⁻¹ := by
+    simp [pMarg, PMF.uniformFintype_apply, Fintype.card_fin]
+  have hm_false : (pMarg false 0).toReal = (4 : ℝ)⁻¹ := hm
+  have hc_good : (pCond true (ρ 0) 0).toReal = (2 : ℝ)⁻¹ := by
+    simp [pCond, pGood]
+  have hc_bad : (pCond false (ρ 0) 0).toReal = (8 : ℝ)⁻¹ := by
+    simp [pCond, pBad]
+  refine ⟨pMarg, pCond, ρ, 0, ?_, ?_⟩
+  · exact modelSelfSufficiencyProxy_mem_Icc pMarg pCond
+      (by rw [hm]; norm_num) (by rw [hm]; norm_num) (by rw [hm, hc_good]; norm_num)
+  · exact modelSelfSufficiencyProxy_neg_of_hallucination pMarg pCond
+      (by rw [hc_bad]; norm_num) (by rw [hc_bad, hm_false]; norm_num) (by rw [hm_false]; norm_num)
 
 end ConcreteSelfSufficiencyWitnesses
 

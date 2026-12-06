@@ -32,19 +32,25 @@ piecewise-linear cost linearizations, and Dantzig-Wolfe decomposition.
 - `Papers.arxiv_2602_10866.dantzigWolfe_setPartitioning_equiv`,
   `Papers.arxiv_2602_10866.stochCompactMIP_min_equiv`,
   `Papers.arxiv_2602_10866.exists_compactMIP_all_activities_sum_discrepancy`
-## Source correspondence & errata
+## Source correspondence
 - `main.tex`, Appendix A.1–A.3.1, eqs. (28)–(40) and Remark 7.
+
+## Formalization Notes
 - Eqs. (33) (`main.tex:968`) and (35a) (`main.tex:987`) sum delay cost over `v ∈ V` instead of legs
   `ℓ ∈ L` (`exists_compactMIP_all_activities_sum_discrepancy`); leg-summed `stochCompactMIPObj`
   restores equivalence (`stochCompactMIP_min_equiv`).
 -/
 public section
-namespace Optimization
+open Finset
+namespace Papers.arxiv_2602_10866
+
+/-- McCormick envelope inequalities for a bilinear product `w = z * u` with `u ∈ [uLo, uHi]`. -/
 def IsBilinearMcCormick (z u w uLo uHi : ℝ) : Prop :=
   uLo * z ≤ w ∧ w ≤ uHi * z ∧ u - uHi * (1 - z) ≤ w ∧ w ≤ u - uLo * (1 - z)
 
+/-- Exactness of `IsBilinearMcCormick` when `z` is binary and `u ∈ [uLo, uHi]`. -/
 theorem IsBilinearMcCormick.eq_mul_of_isBinary {z u w uLo uHi : ℝ}
-    (hz : IsBinary z) (huLo : uLo ≤ u) (huHi : u ≤ uHi) :
+    (hz : Optimization.IsBinary z) (huLo : uLo ≤ u) (huHi : u ≤ uHi) :
     IsBilinearMcCormick z u w uLo uHi ↔ w = z * u := by
   rcases hz with rfl | rfl
   · simp only [IsBilinearMcCormick, mul_zero, sub_zero, mul_one, zero_mul]
@@ -53,10 +59,7 @@ theorem IsBilinearMcCormick.eq_mul_of_isBinary {z u w uLo uHi : ℝ}
   · simp only [IsBilinearMcCormick, mul_one, sub_self, mul_zero, sub_zero, one_mul]
     exact ⟨fun ⟨_, _, h3, h4⟩ ↦ by linarith,
       fun hw ↦ ⟨by linarith, by linarith, by linarith, by linarith⟩⟩
-end Optimization
 
-open Finset
-namespace Papers.arxiv_2602_10866
 variable {I V K Scen : Type*}
 
 /-! ### 1. Block Route Flows and Deterministic MILP -/
@@ -419,7 +422,7 @@ theorem epigraphDelayProp_lower_bound_and_tight {D : I → Digraph (ConnVertex V
 def SatisfiesMcCormickDelayProp (uLo uHi : V → V → Scen → ℝ)
     (y : I → ConnVertex V → ConnVertex V → ℝ) (w : I → V → V → Scen → ℝ)
     (ξ : V → Scen → ℝ) : Prop :=
-  (∀ i u v s, Optimization.IsBilinearMcCormick (y i (.act u) (.act v)) (ξ u s - S.slack u v)
+  (∀ i u v s, IsBilinearMcCormick (y i (.act u) (.act v)) (ξ u s - S.slack u v)
     (w i u v s) (uLo u v s) (uHi u v s)) ∧
   (∀ v s, ε v s + ∑ i : I, ∑ u : V, w i u v s ≤ ξ v s) ∧ ∀ v s, ε v s ≤ ξ v s
 /-- Exactness of McCormick delay propagation for binary routing variables `y` and valid bounds. -/
@@ -430,10 +433,10 @@ theorem mcCormickDelayProp_iff_epigraphDelayProp (uLo uHi : V → V → Scen →
     (∃ w, SatisfiesMcCormickDelayProp S ε uLo uHi y w ξ) ↔ SatisfiesEpigraphDelayProp S ε y ξ := by
   refine ⟨fun ⟨w, hmc, he1, he2⟩ ↦ ⟨fun v s ↦ ?_, he2⟩, fun ⟨he1, he2⟩ ↦
     ⟨fun i u v s ↦ y i (.act u) (.act v) * (ξ u s - S.slack u v), fun i u v s ↦
-      (Optimization.IsBilinearMcCormick.eq_mul_of_isBinary (hy i u v) (hbds u v s).1
+      (IsBilinearMcCormick.eq_mul_of_isBinary (hy i u v) (hbds u v s).1
         (hbds u v s).2).mpr rfl, he1, he2⟩⟩
   have hw (i u) : w i u v s = y i (.act u) (.act v) * (ξ u s - S.slack u v) :=
-    (Optimization.IsBilinearMcCormick.eq_mul_of_isBinary (hy i u v) (hbds u v s).1
+    (IsBilinearMcCormick.eq_mul_of_isBinary (hy i u v) (hbds u v s).1
       (hbds u v s).2).mp (hmc i u v s); simp_rw [← hw]; exact he1 v s
 end DelayProp
 

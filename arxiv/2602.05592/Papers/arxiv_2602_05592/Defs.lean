@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angelo Garate, Felipe Osorio, Federico
-   Crudu, "An invariant modification of the bilinear form test", arXiv:2602.05592,
+   Crudu, "An invariant modification of the bilinear form test", arXiv:2602.05592v1,
    https://arxiv.org/abs/2602.05592. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.Algebra.Order.Star.Real
 
 This module formalizes the mathematical objects introduced in Section 2 (`sec:BF`) and
 Section 3 (`sec:invariance`, Definition 3.2) of Gárate, Osorio, and Crudu,
-*An invariant modification of the bilinear form test* (`arXiv:2602.05592`):
+*An invariant modification of the bilinear form test* (`arXiv:2602.05592v1`):
 
 - Genuine Fréchet-derivative Jacobian (`jacobian`), gradient (`grad`), and Hessian (`hessian`)
   on `Fin p → ℝ`, together with their chain rules (`jacobian_comp`, `grad_comp`).
@@ -49,6 +49,7 @@ section Calculus
 
 /-- The `q × p` Jacobian matrix `∂g(θ)/∂θᵀ` of a map `g : (Fin p → ℝ) → (Fin q → ℝ)` at `θ`,
 defined via the Fréchet derivative `fderiv ℝ g θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jacobian {p q : ℕ} (g : (Fin p → ℝ) → (Fin q → ℝ)) (θ : Fin p → ℝ) :
     Matrix (Fin q) (Fin p) ℝ :=
   Matrix.of fun i j ↦ fderiv ℝ g θ (Pi.single j 1) i
@@ -65,6 +66,7 @@ theorem jacobian_apply {p q : ℕ} (g : (Fin p → ℝ) → (Fin q → ℝ)) (θ
 
 /-- The gradient vector `∂Q(θ)/∂θ` of a scalar objective `Q : (Fin p → ℝ) → ℝ` at `θ`, defined via
 the Fréchet derivative `fderiv ℝ Q θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def grad {p : ℕ} (Q : (Fin p → ℝ) → ℝ) (θ : Fin p → ℝ) : Fin p → ℝ :=
   fun j ↦ fderiv ℝ Q θ (Pi.single j 1)
 
@@ -79,6 +81,7 @@ theorem grad_apply {p : ℕ} (Q : (Fin p → ℝ) → ℝ) (θ : Fin p → ℝ) 
 
 /-- The `p × p` Hessian matrix `∂²Q(θ)/∂θ∂θᵀ` of a scalar objective `Q : (Fin p → ℝ) → ℝ` at `θ`,
 defined as the Jacobian of `grad Q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hessian {p : ℕ} (Q : (Fin p → ℝ) → ℝ) (θ : Fin p → ℝ) :
     Matrix (Fin p) (Fin p) ℝ :=
   jacobian (grad Q) θ
@@ -171,6 +174,7 @@ end FullRowRank
 section BFStatistic
 
 /-- Auxiliary matrix `S = G (-A)⁻¹ Gᵀ` in Section 2 (`BF_invariance.tex:196`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bfMatrixS {p q : ℕ} (G : Matrix (Fin q) (Fin p) ℝ)
     (A : Matrix (Fin p) (Fin p) ℝ) : Matrix (Fin q) (Fin q) ℝ :=
   G * (-A)⁻¹ * Gᵀ
@@ -180,6 +184,7 @@ theorem bfMatrixS_def {p q : ℕ} (G : Matrix (Fin q) (Fin p) ℝ) (A : Matrix (
     bfMatrixS G A = G * (-A)⁻¹ * Gᵀ := by rfl
 
 /-- Auxiliary matrix `Ω = G A⁻¹ B A⁻¹ Gᵀ` in Section 2 (`BF_invariance.tex:196-197`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bfMatrixOmega {p q : ℕ} (G : Matrix (Fin q) (Fin p) ℝ)
     (A B : Matrix (Fin p) (Fin p) ℝ) : Matrix (Fin q) (Fin q) ℝ :=
   G * A⁻¹ * B * A⁻¹ * Gᵀ
@@ -211,6 +216,7 @@ theorem bfMatrixOmega_eq_bfMatrixS_of_eq_neg {p q : ℕ} (G : Matrix (Fin q) (Fi
 
 /-- The bilinear form test statistic `BF_n(g)` of Equation (2.2) (`BF_invariance.tex:192-195`):
 `BF_n(g) = n * gradQᵀ G⁺ S Ω⁻¹ gVal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bfStat {p q : ℕ} (n : ℕ) (gradQ : Fin p → ℝ) (G : Matrix (Fin q) (Fin p) ℝ)
     (A B : Matrix (Fin p) (Fin p) ℝ) (gVal : Fin q → ℝ) : ℝ :=
   (n : ℝ) * (gradQ ⬝ᵥ ((G.pinv * bfMatrixS G A * (bfMatrixOmega G A B)⁻¹) *ᵥ gVal))
@@ -224,6 +230,7 @@ theorem bfStat_def {p q : ℕ} (n : ℕ) (gradQ : Fin p → ℝ) (G : Matrix (Fi
 
 /-- Simplified quasi-score form of the bilinear form test statistic when `B = -A` and `S` is
 nonsingular (`BF_invariance.tex:291-297, 406-409`): `n * gradQᵀ G⁺ gVal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bfStatQuasiScore {p q : ℕ} (n : ℕ) (gradQ : Fin p → ℝ)
     (G : Matrix (Fin q) (Fin p) ℝ) (gVal : Fin q → ℝ) : ℝ :=
   (n : ℝ) * (gradQ ⬝ᵥ (G.pinv *ᵥ gVal))
@@ -236,6 +243,7 @@ theorem bfStatQuasiScore_def {p q : ℕ} (n : ℕ) (gradQ : Fin p → ℝ)
 /-- Function-level bilinear form test statistic `BF_n(g)` evaluated on an objective function `Q`,
 hypothesis map `g`, evaluation point `θ` for `G = ∂g(θ)/∂θᵀ`, constrained estimator `θTilde`,
 unrestricted estimator `θHat`, and asymptotic Hessian/covariance matrices `A`, `B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bfStatFun {p q : ℕ} (n : ℕ) (Q : (Fin p → ℝ) → ℝ)
     (g : (Fin p → ℝ) → (Fin q → ℝ)) (θ θTilde θHat : Fin p → ℝ)
     (A B : Matrix (Fin p) (Fin p) ℝ) : ℝ :=
@@ -251,6 +259,7 @@ theorem bfStatFun_def {p q : ℕ} (n : ℕ) (Q : (Fin p → ℝ) → ℝ)
 /-- Feasible bilinear form test statistic of the Remark in Section 2 (`BF_invariance.tex:211-216`),
 evaluating `G⁺`, `S`, and `Ω` at the constrained estimator `θTilde` using consistent matrix
 estimators `Ahat` and `Bhat`. -/
+@[nolint defsWithUnderscore]
 noncomputable def feasibleBfStat {p q : ℕ} (n : ℕ) (Q : (Fin p → ℝ) → ℝ)
     (g : (Fin p → ℝ) → (Fin q → ℝ)) (θTilde θHat : Fin p → ℝ)
     (Ahat Bhat : Matrix (Fin p) (Fin p) ℝ) : ℝ :=
@@ -266,6 +275,7 @@ theorem feasibleBfStat_def {p q : ℕ} (n : ℕ) (Q : (Fin p → ℝ) → ℝ)
 /-- Corrected bilinear form test statistic `BF_n^c` of Definition 3.2, Equation (3.3)
 (`BF_invariance.tex:318-327`), defined on the reparameterized model `(Qstar, gstar)` with
 transformed matrices `Astar`, `Bstar`. -/
+@[nolint defsWithUnderscore]
 noncomputable def correctedBfStat {p q : ℕ} (n : ℕ) (Qstar : (Fin p → ℝ) → ℝ)
     (gstar : (Fin p → ℝ) → (Fin q → ℝ)) (θstar θTildeStar θHatStar : Fin p → ℝ)
     (Astar Bstar : Matrix (Fin p) (Fin p) ℝ) : ℝ :=
@@ -286,6 +296,7 @@ section ExtremumEstimators
 
 /-- `θHat` is an unrestricted extremum estimator maximizing `Q` over `Θ`
 (`BF_invariance.tex:198`). -/
+@[nolint defsWithUnderscore]
 def IsUnrestrictedExtremumEstimator {p : ℕ} (Q : (Fin p → ℝ) → ℝ) (Θ : Set (Fin p → ℝ))
     (θHat : Fin p → ℝ) : Prop :=
   θHat ∈ Θ ∧ ∀ θ ∈ Θ, Q θ ≤ Q θHat
@@ -297,6 +308,7 @@ theorem isUnrestrictedExtremumEstimator_def {p : ℕ} (Q : (Fin p → ℝ) → �
 
 /-- `θTilde` is a constrained extremum estimator maximizing `Q` over `Θ` subject to `g θ = 0`
 (`BF_invariance.tex:199-203`). -/
+@[nolint defsWithUnderscore]
 def IsConstrainedExtremumEstimator {p q : ℕ} (Q : (Fin p → ℝ) → ℝ)
     (g : (Fin p → ℝ) → (Fin q → ℝ)) (Θ : Set (Fin p → ℝ)) (θTilde : Fin p → ℝ) : Prop :=
   θTilde ∈ Θ ∧ g θTilde = 0 ∧ ∀ θ ∈ Θ, g θ = 0 → Q θ ≤ Q θTilde

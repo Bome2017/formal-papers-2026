@@ -17,7 +17,7 @@ All citations below refer to the compiled LaTeX source `watermarking_arxiv.tex` 
 
 ### 2. Proof of Theorem 2: Unprojected Simplex Containment (Eq. (8))
 
-- **Source location**: Section 3.1 (`watermarking_arxiv.tex`, lines 222–228, Eq. (8) `\label{eq:watermark-ub-conditions}`) and Appendix B.2 (lines 444–445).
+- **Source location**: Section 3.1 (`watermarking_arxiv.tex`, lines 222–228, Eq. (8)) and Appendix B.2 (lines 444–445).
 - **Note**: Line 228 explains that the right-hand sample-size upper bound $n_t \le \frac{1}{\alpha_t}\sum_{i=0}^t n_i \alpha_i^2$ in Eq. (8) ensures that the recursive linear combination lies in the probability simplex $\Delta_k$ with probability $1$. However, even when both inequalities of Eq. (8) hold strictly, the inverse-variance linear combination of $\hat{P}_{t-1}^{(\mathrm{w})}$ with the stage-$t$ debiased intermediate estimate can take strictly negative coordinates (both on the high-concentration event $E_t$ using realized weights $S_N$, and on the fallback event $E_t^c$ using weights $d_t/3$ or $d_t$).
 - **Lean counterexample**: `Papers.arxiv_2608_31091.watermark_eq8_unprojected_simplex_counterexample` in [WatermarkErrata.lean](Papers/arxiv_2608_31091/WatermarkErrata.lean) exhibits $k = 2$, $k_W = 2$, $n_0 = 9$, $n_1 = 100$, $\alpha_0 = 1$, $\alpha_1 = 1/10$, $Q_0 = (9/10, 1/10)$, $Q_1 = (1/10, 9/10)$ satisfying both Eq. (8) inequalities at stage $t = 1$, yet producing negative coordinate $0$ (equal to $-8/17$ on $W_1 \equiv 1 \in E_1$, and strictly negative on $W_1 \equiv 0 \in E_1^c$) on $X_0 \equiv 0$, $X_1 \equiv 1$.
 - **Amended construction & theorem**: `watermarkDetEst` in [WatermarkEstimator.lean](Papers/arxiv_2608_31091/WatermarkEstimator.lean) projects each recursive combine onto $\Delta_k$ via the 1-Lipschitz Euclidean simplex projection `simplexProj` (`LinearEstimators.lean`), preserving the $\ell_2^2$ distance inequality `l2Sq_simplexProj_le`. Theorem 2 holds both under the left-hand condition alone (`watermark_minimaxRisk_upper_bound_of_lower`) and under both Eq. (8) conditions (`watermark_minimaxRisk_upper_bound`) in [WatermarkUpperBound.lean](Papers/arxiv_2608_31091/WatermarkUpperBound.lean).
@@ -53,7 +53,7 @@ All citations below refer to the compiled LaTeX source `watermarking_arxiv.tex` 
 - **Source**: https://arxiv.org/abs/2608.31091 (`arXiv:2608.31091v1`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -61,16 +61,20 @@ All compiled mathematical results in `watermarking_arxiv.tex` (`arXiv:2608.31091
 
 Mathematical constructions and bounds are stated on canonical `ProbabilityTheory.IsProbDist` simplices (`Simplex k`), `ProbabilityTheory.Kernel` recursive joint sampling kernels (`unassistedKernel`, `watermarkKernel`, `oracleKernel`), `InformationTheory.chiSqDiv` / `InformationTheory.klDiv`, and `ProbabilityTheory.minimaxRisk`. Every main theorem is paired with a concrete intended-domain non-vacuity witness (`exists_nontrivial_watermarkKernel_witness`, `exists_watermark_minimaxRisk_lower_bound_witness`, `exists_watermark_upper_bound_witness`, `exists_masking_upper_bound_witness`).
 
+Minor domain conventions and totalization guards made explicit in the Lean statements:
+
+- `watermarkStage0Measure` uses the deterministic stage-0 sentinel `W_0 ≡ 0` (analogous to the paper's constant stage-0 sentinel convention, as stage-0 estimation depends only on $X_0^{n_0}$), and Theorems 1–2 use constant $(Q_0, Q_1)$ matching Eqs. (6)–(8) (`watermarking_arxiv.tex`, lines 161 and 208–226);
+- Theorems 1–3 state explicitly the paper's implicit domain and totalization hypotheses: `2 ≤ k` in Theorem 1 (nontrivial Paninski coordinate pairs), `(α 0 : ℝ) = 1` in Theorems 1–2 (pure real stage-0 sampling $X_0^{n_0} \sim p^{n_0}$), `0 < n 0` in Theorems 2–3 (guarding division by zero), and `∀ w, 0 < (watermarkMarginal (α i) Q₀ Q₁).1 w` whenever `0 < (α i : ℝ)` in Theorem 2 (guarding the denominator $\min_w \bar{Q}_{\alpha_t}[w]$ in Eq. (8)).
+
 Five statement and proof discrepancies identified in `arXiv:2608.31091v1`—in Claim 1 (BEC), two steps in the proof of Theorem 2 (unprojected simplex containment and conditional unbiasedness/uncorrelatedness of the fallback estimator defined at lines 435–439), the unprojected pre-release recursion in Appendix B.3 for Theorem 3, and Eq. (12) in Section 4.2—are documented with compiling Lean counterexamples and amended statements in `## Formalization Notes`. In particular:
 
 - `watermarkDetEst` uses Euclidean simplex projection (`simplexProj`) onto `Simplex k` and conditions directly on watermark realizations $W_t$, establishing Theorem 2 both under only the left-hand sample-size condition of Eq. (8) (`watermark_minimaxRisk_upper_bound_of_lower`) and under the full two-sided Eq. (8) conditions (`watermark_minimaxRisk_upper_bound`);
-- `maskingPreEst` applies `simplexProj` onto `Simplex k` to keep intermediate iterates in $\Delta_k$ while preserving the $\ell_2^2$ risk recursion via the 1-Lipschitz / Pythagorean property `l2Sq_simplexProj_le`.
+- `maskingPreEst` applies `simplexProj` onto `Simplex k` to keep intermediate iterates in $\Delta_k$ while preserving the $\ell_2^2$ risk recursion via the 1-Lipschitz / Pythagorean property `l2Sq_simplexProj_le`, and `maskingEst` draws masking spikes $S_t$ from the unbiased stage-0 empirical distribution `empiricalDist hn0 (stage0X i h)`.
 
 ## Module Map
 
 | Module | Source section / labels (`arXiv:2608.31091v1`) | Key Lean declarations (`Papers.arxiv_2608_31091`) |
 |:--- |:--- |:--- |
-| [Papers/arxiv_2608_31091.lean](Papers/arxiv_2608_31091/) | Paper root exports | Public re-export of all 10 paper modules |
 | [Setup.lean](Papers/arxiv_2608_31091/Setup.lean) | Section 2, Defs. 1–2 (`def:minimax-loss`, `def:error-term-lb`, Eqs. (1)–(5)), Eq. (17) | `Simplex`, `l2Sq`, `l2Loss`, `watermarkMarginal`, `tildeAlpha`, `chiSqSimplex`, `unassistedKernel`, `watermarkKernel`, `oracleKernel`, `unassistedMinimaxRisk`, `watermarkMinimaxRisk`, `oracleMinimaxRisk`, `memTermG`, `memTermH`, `watermarkMemTermG`, `watermarkMemTermH`, `exists_nontrivial_watermarkKernel_witness` |
 | [Discussion.lean](Papers/arxiv_2608_31091/Discussion.lean) | Section 4.1 (Prop. 1 Eq. (11), Claim 1 BEC, Claim 2 BSC), Section 4.2 (Eq. (13)) | `minRatioQ0Q1`, `one_add_chiSq_watermarkMarginal_le`, `chiSq_watermarkMarginal_le_of_minRatio`, `mul_one_add_chiSq_watermarkMarginal_le_one`, `becDist₀`, `becDist₁`, `bec_chiSqSimplex_eq`, `bec_claim_counterexample`, `bscDist₀`, `bscDist₁`, `bsc_chiSqSimplex_eq`, `bsc_chiSqSimplex_le`, `unassisted_memTermG_le_chebyshev`, `masked_coord_empirical_variance_eq` |
 | [LinearEstimators.lean](Papers/arxiv_2608_31091/LinearEstimators.lean) | Appendix B.1 (`lem:upper-bound-uncombined`, `lem:linear-combinations`), simplex projection | `indicatorVec`, `empiricalDist`, `intermediateEst`, `lemma_upper_bound_uncombined`, `lemma_upper_bound_uncombined_le`, `linearCombine`, `lemma_linear_combinations`, `l2Sq_convexCombine_integral_le`, `l2Sq_inverseVarCombine_integral_le`, `simplexProj`, `l2Sq_simplexProj_le`, `l2Sq_simplexProj_sub_simplexProj_le` |

@@ -14,7 +14,7 @@ public import Papers.arxiv_2610_32240.AdaptiveAndTradeoff
 /-!
 # Quadratic $b$-Metric Interval Model and Interior Optimal Threshold
 
-This module formalizes Example `\label{ex:interval}` and Table `\label{tab:convergence}` in
+This module formalizes Example 3.14 and Table 2 in
 Beg and Javed (`arXiv:2610.32240`):
 
 - $K = [0, 4/5] \subseteq \mathbb{R}$ equipped with the quadratic $b$-metric
@@ -40,7 +40,7 @@ Beg and Javed (`arXiv:2610.32240`):
 ## Source correspondence
 
 - `Beg.tex`:
-  - `\label{ex:interval}`, `\label{tab:convergence}`: `intervalEx_isGradedContraction`,
+  - Example 3.14, Table 2: `intervalEx_isGradedContraction`,
     `intervalEx_hyp_iff`, `intervalEx_admissibleInitSet_eq`, `intervalEx_optimalThreshold`,
     `intervalEx_orbit_adaptive`.
 
@@ -60,7 +60,7 @@ namespace Papers.arxiv_2610_32240
 
 section ExampleInterval
 
-/-- Compact interval $K = [0, 4/5] \subseteq \mathbb{R}$ in Example `\label{ex:interval}`. -/
+/-- Compact interval $K = [0, 4/5] \subseteq \mathbb{R}$ in Example 3.14. -/
 noncomputable def intervalSet : Set ℝ := Set.Icc 0 (4 / 5)
 
 private noncomputable def intervalGrade (x y : ℝ) : ℝ := by
@@ -74,7 +74,7 @@ private lemma intervalGrade_mem_Ioc (x y : ℝ) : intervalGrade x y ∈ Set.Ioc 
   · exact ⟨zero_lt_one, le_rfl⟩
 
 /-- Complete weighted digraph on $\mathbb{R}$ with edge grade $w(x, y) = 1 - (x + y)/2$ on
-$K = [0, 4/5]$ in Example `\label{ex:interval}`. -/
+$K = [0, 4/5]$ in Example 3.14. -/
 noncomputable def intervalDigraph : WeightedDigraph ℝ :=
   WeightedDigraph.ofGrade ⊤ Digraph.isReflexive_top intervalGrade
     (fun x y _ ↦ intervalGrade_mem_Ioc x y)
@@ -89,7 +89,7 @@ private lemma intervalDigraph_grade_of_mem {x y : ℝ} (hx : x ∈ intervalSet) 
   · exact absurd ⟨hx, hy⟩ h
 
 /-- Set-valued mapping $F(x) = [x^2/4, x^2/2]$ on $K = [0, 4/5]$ in
-Example `\label{ex:interval}`. -/
+Example 3.14. -/
 noncomputable def intervalMap (x : ℝ) : Set ℝ := by
   classical
   exact if x ∈ intervalSet then Set.Icc (x ^ 2 / 4) (x ^ 2 / 2) else ({0} : Set ℝ)
@@ -100,7 +100,7 @@ private lemma intervalMap_of_mem {x : ℝ} (hx : x ∈ intervalSet) :
   split_ifs
   rfl
 
-/-- Rate profile $\lambda_\alpha = (1 - \alpha)^2$ on $(0, 1]$ in Example `\label{ex:interval}`. -/
+/-- Rate profile $\lambda_\alpha = (1 - \alpha)^2$ on $(0, 1]$ in Example 3.14. -/
 noncomputable def intervalRate (α : ℝ) : ℝ := by
   classical
   exact if α ≤ 0 then 1 else if α ≤ 1 then (1 - α) ^ 2 else 0
@@ -167,7 +167,7 @@ private lemma intervalDigraph_hasPropertyA (α : ℝ) :
   rw [intervalDigraph_grade_of_mem (hxK (φ k)) hx_star]
   linarith [hφ_le k]
 
-/-- **Example `\label{ex:interval}` graded contraction verification**: $F(x) = [x^2/4, x^2/2]$ on
+/-- **Example 3.14 graded contraction verification**: $F(x) = [x^2/4, x^2/2]$ on
 $K = [0, 4/5]$ with $d(x, y) = |x - y|^2$ ($M = 2$), $w(x, y) = 1 - (x + y)/2$, and
 $\lambda_\alpha = (1 - \alpha)^2$ is a graded set-valued contraction. -/
 theorem intervalEx_isGradedContraction :
@@ -244,7 +244,7 @@ theorem intervalEx_isGradedContraction :
           _ = ((x + y) / 2) ^ 2 * (x - y) ^ 2 := by rw [mul_pow, sq_abs]
 
 /-- **Contractive regime $2(1 - \alpha)^2 < 1 \iff \alpha > 1 - 1/\sqrt{2}$** in
-Example `\label{ex:interval}`. -/
+Example 3.14. -/
 theorem intervalEx_hyp_iff {α : ℝ} (hα : α ∈ Set.Ioc 0 1) :
     2 * intervalRate α < 1 ↔ 1 - 1 / Real.sqrt 2 < α := by
   rw [intervalRate_of_mem_Ioc hα]
@@ -264,7 +264,7 @@ theorem intervalEx_hyp_iff {α : ℝ} (hα : α ∈ Set.Ioc 0 1) :
     rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)] at hsq
     linarith
 
-/-- **Closed-form admissible initial set $X_F^\alpha$** in Example `\label{ex:interval}`:
+/-- **Closed-form admissible initial set $X_F^\alpha$** in Example 3.14:
 $X_F^\alpha = [0, \min(4/5, 2\sqrt{3 - 2\alpha} - 2)]$ for $\alpha \in (0, 1]$. -/
 theorem intervalEx_admissibleInitSet_eq {α : ℝ} (hα : α ∈ Set.Ioc 0 1) :
     admissibleInitSet intervalDigraph intervalSet intervalMap α =
@@ -301,7 +301,7 @@ theorem intervalEx_admissibleInitSet_eq {α : ℝ} (hα : α ∈ Set.Ioc 0 1) :
       rw [mul_pow, Real.sq_sqrt h3α] at hsq
       linarith
 
-/-- **Interior optimal threshold $\alpha^\ast(0.4) = 0.78$** in Example `\label{ex:interval}`:
+/-- **Interior optimal threshold $\alpha^\ast(0.4) = 0.78$** in Example 3.14:
 at $x_0 = 2/5 = 0.4$, $\alpha^\ast(x_0) = 39/50 = 0.78$ lies in the interior of the admissible
 interval $(1 - 1/\sqrt{2}, 1]$ and attains the supremum of $\mathcal{A}(x_0)$. -/
 theorem intervalEx_optimalThreshold :
@@ -338,12 +338,12 @@ theorem intervalEx_optimalThreshold :
     ⟨1, fun _ hα ↦ by rw [mem_admissibleThresholds_iff] at hα; exact hα.1.2⟩
   refine ⟨le_antisymm (csSup_le ⟨39 / 50, hmem78⟩ hub) (le_csSup hbdd hmem78), hmem78⟩
 
-/-- Left-endpoint orbit $x_0 = 2/5$, $x_{n+1} = x_n^2 / 4$ in Example `\label{ex:interval}`. -/
+/-- Left-endpoint orbit $x_0 = 2/5$, $x_{n+1} = x_n^2 / 4$ in Example 3.14. -/
 noncomputable def intervalOrbit : ℕ → ℝ
   | 0 => 2 / 5
   | n + 1 => (intervalOrbit n) ^ 2 / 4
 
-/-- **Grade-adaptive acceleration in Example `\label{ex:interval}`**: along the left-endpoint
+/-- **Grade-adaptive acceleration in Example 3.14**: along the left-endpoint
 selection orbit $x_0 = 0.4$, $x_{n+1} = x_n^2 / 4$, the realized grades ascend from
 $g_1 = 0.78$ to $g_2 = 0.9798$, making the grade-adaptive envelope strictly sharper than the
 single-threshold envelope at $\alpha^\ast = 0.78$. -/

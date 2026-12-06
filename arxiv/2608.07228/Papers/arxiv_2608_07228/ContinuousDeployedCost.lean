@@ -23,10 +23,9 @@ import TauCeti.MeasureTheory.Integral.Bochner.CauchySchwarz
 /-!
 # Continuous-Time Disturbance Processes, Intra-Interval Cost, and Witnesses (`arXiv:2608.07228v1`)
 
-This module continues the formalization of Section 5 (`\label{sec:cost}`), Theorem 3
-(`\label{thm:cost}`), and Appendix B (`\label{app:cost}`, Step 4 and Appendix B.1) of Idil Gözel,
-*"Learning Suffers More Than the Policy Class Under Partial Observability: A Closed-Form
-Analysis"* (`arXiv:2608.07228v1`), under standard Lean axioms.
+This module continues the formalization of Section 5, Theorem 3, and Appendix B (Step 4 and
+Appendix B.1) of Idil Gözel, *"Learning Suffers More Than the Policy Class Under Partial
+Observability: A Closed-Form Analysis"* (`arXiv:2608.07228v1`), under standard Lean axioms.
 
 It constructs the genuine continuous-time stationary mean-square-continuous disturbance interface
 `IsMSContinuousProcess`, its interval-averaged `Lp ℝ 2 P` representation `intervalAvgProcess`
@@ -34,7 +33,7 @@ It constructs the genuine continuous-time stationary mean-square-continuous dist
 intervalAvgAutocov C h (m - n)` via Fubini), the intra-interval state trajectory
 `deployedContinuousState`, continuous-time Theorem 3 (`tendsto_deployedContinuousCost`), the exact
 `O(h²)` cross-term remainder bound comparing the continuous-time integral cost with
-`\eqref{eq:m2closed}` (`abs_deployedContinuousCost_sub_deployedCost_le`), an unconditional
+`Eq. (18)` (`abs_deployedContinuousCost_sub_deployedCost_le`), an unconditional
 continuous-time spectral Ornstein–Uhlenbeck witness `ouSpectralProcess` on `ouSpectralMeasure`
 via `cauchyMeasure` and `gaussianReal`, and a harmonic `IsGaussianProcess` witness
 `harmonicGaussianProcess`.
@@ -56,17 +55,17 @@ via `cauchyMeasure` and `gaussianReal`, and a harmonic `IsGaussianProcess` witne
 
 ## Source correspondence
 
-* `\label{sec:cost}`, `\label{thm:cost}`, `\label{app:cost}` (Steps 1–4):
+* `Section 5`, `Theorem 3`, `Appendix B` (Steps 1–4):
   `IsMSContinuousProcess`, `intervalAvgProcess`, `inner_intervalAvgProcess_eq_intervalAvgAutocov`,
   `deployedContinuousState`, `continuousStateCostAvg`, `deployedContinuousCost`,
   `tendsto_deployedContinuousCost`.
-* `\eqref{eq:m2closed}`, `\eqref{eq:Jcorrection}` (Appendix B.1):
+* `Eq. (18)`, `Eq. (15)` (Appendix B.1):
   `deployedClosedFormCrossRemainder`, `abs_deployedContinuousCost_sub_deployedCost_le`.
 
 ## Formalization Notes
 
 See `## Formalization Notes` in `Papers/arxiv-2608.07228/README.md` for the `O(h²)` intra-interval
-cross-term remainder between the continuous-time integral cost and `\eqref{eq:m2closed}`
+cross-term remainder between the continuous-time integral cost and `Eq. (18)`
 (`abs_deployedContinuousCost_sub_deployedCost_le`).
 -/
 
@@ -589,7 +588,7 @@ private lemma abs_continuousStateCostAvg_le {Ω : Type*} [MeasurableSpace Ω]
     _ = 2 * deployedSecondMoment C κ h * (1 - κ + κ ^ 2 / 3) + 2 * C 0 * h ^ 2 / 3 := by
         field_simp [hh.ne']
 
-/-- **Continuous-time Theorem 3 (`\label{thm:cost}`, Appendix B Step 4)**: for any genuine
+/-- **Continuous-time Theorem 3 (Appendix B Step 4)**: for any genuine
 stationary mean-square-continuous disturbance process `ζ` on `(Ω, P)` with autocovariance `C`,
 every fixed `κ ∈ (0, 2)`, and any weights `q, r : ℝ`, the continuous-time deployed cost
 `deployedContinuousCost ζ P q r κ h n` converges to `r * C 0` as `h → 0⁺`. -/
@@ -634,14 +633,14 @@ theorem tendsto_deployedContinuousCost {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Exact intra-interval cross-term and `C 0 h² / 3` vs `∫₀^h E[(∫₀^t ζ_s ds)²] dt / h` remainder
 separating `deployedContinuousCost` from the simplified closed-form expression `deployedCost`
-(`\eqref{eq:m2closed}`). -/
+(`Eq. (18)`). -/
 noncomputable def deployedClosedFormCrossRemainder {Ω : Type*} [MeasurableSpace Ω]
     (ζ : ℝ → Ω → ℝ) (P : Measure Ω) (C : ℝ → ℝ) (κ h : ℝ) (n : ℤ) : ℝ :=
   h⁻¹ * ∫ t in (0 : ℝ)..h, ‖deployedContinuousState ζ P κ h n t‖ ^ 2 -
     (deployedSecondMoment C κ h * (1 - κ + κ ^ 2 / 3) + C 0 * h ^ 2 / 3)
 
 /-- Exact `O(h²)` remainder bound between the genuine continuous-time deployed cost
-`deployedContinuousCost` and the closed-form proxy `deployedCost` (`\eqref{eq:m2closed}`). -/
+`deployedContinuousCost` and the closed-form proxy `deployedCost` (`Eq. (18)`). -/
 theorem abs_deployedContinuousCost_sub_deployedCost_le {Ω : Type*} [MeasurableSpace Ω]
     {ζ : ℝ → Ω → ℝ} {P : Measure Ω} {C : ℝ → ℝ} (hζ : IsMSContinuousProcess ζ P C)
     (q r : ℝ) {κ : ℝ} (hκ : κ ∈ Set.Ioo 0 2) (n : ℤ) :

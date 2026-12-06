@@ -15,7 +15,6 @@ public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Order.Filter.AtTopBot.Defs
-public import Papers.arxiv_2606_06796.CenterManifoldNormalForm
 public import Papers.arxiv_2606_06796.Equilibria
 public import Papers.arxiv_2606_06796.Model
 public import TauCeti.Analysis.ODE.CenterEquation
@@ -38,6 +37,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2606_06796.CenterManifoldNormalForm
 import TauCeti.Analysis.Calculus.Deriv.Growth
 
 /-!
@@ -75,7 +75,7 @@ in `Papers.arxiv_2606_06796.CenterManifoldNormalForm`.
   specializations.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter Set
 open scoped NNReal Topology
@@ -259,6 +259,12 @@ theorem pullbackPolyF_nonneg_of_unique_root {b k g ε₀ S V φStar : ℝ}
 /-- Backward ODE uniqueness at a critical equilibrium `(g - φ*, 0)`: if a global solution
 satisfies `x t₀ = g - φ*` and `deriv x t₀ = 0` for some `t₀ > 0`, it would have to stay
 constant on `[0, t₀]`, contradicting `x 0 = 0` and `φ* < g`. -/
+private lemma globPhase {m c k b g ε₀ S V : ℝ} {x : ℝ → ℝ}
+    (hsol : IsGlobalMemsSolution m c k b g ε₀ S V x) {T : ℝ} (hT : 0 < T) :
+    IsMemsPhaseSolution m c k b g ε₀ S V T x (derivWithin x (Ici 0)) :=
+  (isMemsSolution_def m c k b g ε₀ S V T x).mp
+    ((isGlobalMemsSolution_def m c k b g ε₀ S V x).mp hsol T hT)
+
 theorem IsGlobalMemsSolution.ne_crit_state {m c k b g ε₀ S V φStar : ℝ}
     (hm : m ≠ 0) (hφ_pos : 0 < φStar) (hφ_lt : φStar < g)
     (hF : pullbackPolyF b k g ε₀ S V φStar = 0)
@@ -267,14 +273,16 @@ theorem IsGlobalMemsSolution.ne_crit_state {m c k b g ε₀ S V φStar : ℝ}
     x t₀ ≠ g - φStar ∨ deriv x t₀ ≠ 0 := by
   by_contra hboth; push Not at hboth
   rcases hboth with ⟨hx_eq, hv_eq⟩
-  let hT := hsol (t₀ + 1) (by linarith)
+  let hsolFn := (isGlobalMemsSolution_def m c k b g ε₀ S V x).mp hsol
+  let hT := hsolFn (t₀ + 1) (by linarith)
+  let hTp := globPhase hsol (by linarith : 0 < t₀ + 1)
   let v : ℝ → ℝ := derivWithin x (Ici 0)
   let γ₁ : ℝ → ℝ × ℝ := fun s ↦ (x (t₀ - s), v (t₀ - s))
   let γ₂ : ℝ → ℝ × ℝ := fun _ ↦ (g - φStar, 0)
   have hv_cont : ContinuousOn v (Icc 0 t₀) :=
-    hT.continuousOn_vel.mono fun s hs ↦ ⟨hs.1, hs.2.trans_lt (lt_add_one t₀)⟩
+    hTp.continuousOn_vel.mono fun s hs ↦ ⟨hs.1, hs.2.trans_lt (lt_add_one t₀)⟩
   have hx_cont : ContinuousOn x (Icc 0 t₀) :=
-    hT.continuousOn_pos.mono fun s hs ↦ ⟨hs.1, hs.2.trans_lt (lt_add_one t₀)⟩
+    hTp.continuousOn_pos.mono fun s hs ↦ ⟨hs.1, hs.2.trans_lt (lt_add_one t₀)⟩
   have hrev_maps : MapsTo (fun s ↦ t₀ - s) (Icc 0 t₀) (Icc 0 t₀) :=
     fun s hs ↦ ⟨sub_nonneg.mpr hs.2, sub_le_self t₀ hs.1⟩
   have hγ₁_cont : ContinuousOn γ₁ (Icc 0 t₀) :=
@@ -282,7 +290,7 @@ theorem IsGlobalMemsSolution.ne_crit_state {m c k b g ε₀ S V φStar : ℝ}
       (hv_cont.comp (continuous_const.sub continuous_id).continuousOn hrev_maps)
   have hγ₂_cont : ContinuousOn γ₂ (Icc 0 t₀) := continuousOn_const
   have hγ₁_lt : ∀ s ∈ Icc 0 t₀, (γ₁ s).1 < g := fun s hs ↦
-    hT.lt_gap ⟨(hrev_maps hs).1, (hrev_maps hs).2.trans_lt (lt_add_one t₀)⟩
+    hTp.lt_gap ⟨(hrev_maps hs).1, (hrev_maps hs).2.trans_lt (lt_add_one t₀)⟩
   have hγ₂_lt : ∀ s ∈ Icc 0 t₀, (γ₂ s).1 < g := fun _ _ ↦ by dsimp only [γ₂]; linarith
   have hmems_eq0 : memsVecField m c k b g ε₀ S V (g - φStar, 0) = (0, 0) := by
     rw [memsVecField_def]
@@ -300,7 +308,7 @@ theorem IsGlobalMemsSolution.ne_crit_state {m c k b g ε₀ S V φStar : ℝ}
     have hode := hsol.secondOrderODE ht_pos
     have hev_v : v =ᶠ[𝓝 (t₀ - s)] deriv x :=
       Filter.eventuallyEq_of_mem (Ioo_mem_nhds ht_pos (lt_add_one (t₀ - s)))
-        fun τ hτ ↦ (hsol (t₀ - s + 1) (by linarith)).derivWithin_eq_deriv hτ
+        fun τ hτ ↦ (hsolFn (t₀ - s + 1) (by linarith)).derivWithin_eq_deriv hτ
     have hv_at : HasDerivAt v (memsAccel m c k b g ε₀ S V (x (t₀ - s)) (v (t₀ - s))) (t₀ - s) := by
       rw [hev_v.eq_of_nhds]
       exact hode.2.congr_of_eventuallyEq hev_v
@@ -362,7 +370,7 @@ theorem IsGlobalMemsSolution.lt_crit_of_le {m c k b g ε₀ S V φStar : ℝ}
     ∀ t ≥ 0, x t < g - φStar := by
   intro t ht
   rcases eq_or_lt_of_le ht with rfl | ht_pos
-  · rw [(hsol 1 zero_lt_one).zero]; linarith
+  · rw [((isGlobalMemsSolution_def m c k b g ε₀ S V x).mp hsol 1 zero_lt_one).zero]; linarith
   · refine lt_of_le_of_ne (hle t ht) fun heq ↦ ?_
     have hmax : IsLocalMax x t :=
       Filter.eventually_of_mem (Ioi_mem_nhds ht_pos) fun s (hs : 0 < s) ↦ by
@@ -386,9 +394,10 @@ theorem tendsto_deriv_zero_of_isGlobalMemsSolution_tendsto {m c k b g ε₀ S V 
     (1 / 2) * ε₀ * S * V ^ 2 / (g - r) ^ 2) / m) 1
   have hA_pos : 0 < A := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
   have hv_bound : ∀ t > 0, |deriv x t| ≤ M := fun t ht ↦ by
-    have hT := hsol (t + 1) (by linarith)
+    have hT := (isGlobalMemsSolution_def m c k b g ε₀ S V x).mp hsol (t + 1) (by linarith)
     rw [← hT.derivWithin_eq_deriv ⟨ht, lt_add_one t⟩]
-    exact hT.norm_vel_le_of_le hm hc hg hε₀ hS hV ⟨ht.le, lt_add_one t⟩ hrg (hbound t ht.le)
+    exact (globPhase hsol (by linarith : 0 < t + 1)).norm_vel_le_of_le hm hc hg hε₀ hS hV
+      ⟨ht.le, lt_add_one t⟩ hrg (hbound t ht.le)
   have ha_bound : ∀ t > 0, |memsAccel m c k b g ε₀ S V (x t) (deriv x t)| ≤ A := fun t ht ↦
     le_trans (IsMemsPhaseSolution.accel_abs_le_of_le hm hε₀.le hS.le hrg
       (hsol.nonneg hm hc hg hε₀ hS hV ht.le) (hbound t ht.le) (hv_bound t ht)) (le_max_left _ _)
@@ -458,12 +467,12 @@ private theorem global_upper_bound_of_tendsto {m c k b g ε₀ S V φStar : ℝ}
   let Tpos := max T₀ 1
   have hTpos : 0 < Tpos := lt_of_lt_of_le zero_lt_one (le_max_right T₀ 1)
   have hcont : ContinuousOn x (Icc 0 Tpos) :=
-    (hsol (Tpos + 1) (by linarith)).continuousOn_pos.mono
+    (globPhase hsol (by linarith : 0 < Tpos + 1)).continuousOn_pos.mono
       fun s hs ↦ ⟨hs.1, hs.2.trans_lt (lt_add_one Tpos)⟩
   obtain ⟨tm, htm_mem, htm_max⟩ :=
     isCompact_Icc.exists_isMaxOn ⟨0, left_mem_Icc.mpr hTpos.le⟩ hcont
   let r := max (x tm) (g - φStar / 2)
-  have hr_lt : r < g := max_lt ((hsol (Tpos + 1) (by linarith)).lt_gap
+  have hr_lt : r < g := max_lt ((globPhase hsol (by linarith : 0 < Tpos + 1)).lt_gap
     ⟨htm_mem.1, htm_mem.2.trans_lt (lt_add_one Tpos)⟩) (by linarith)
   refine ⟨r, hr_lt, fun t ht ↦ ?_⟩
   by_cases hle : t ≤ Tpos
@@ -477,7 +486,8 @@ private theorem hasDerivAt_centerProxy {m c k b g ε₀ S V φStar : ℝ}
     HasDerivAt (fun τ ↦ (g - φStar - x τ) - (m / c) * deriv x τ)
       (-pullbackPolyF b k g ε₀ S V (g - x t) / (c * (g - x t) ^ 2)) t := by
   have hode := hsol.secondOrderODE ht
-  have hx_lt : x t < g := (hsol (t + 1) (by linarith)).lt_gap ⟨ht.le, lt_add_one t⟩
+  have hx_lt : x t < g :=
+    (globPhase hsol (by linarith : 0 < t + 1)).lt_gap ⟨ht.le, lt_add_one t⟩
   have h1 : HasDerivAt (fun τ ↦ g - φStar - x τ) (-deriv x t) t := by
     simpa using (hasDerivAt_const t (g - φStar)).fun_sub hode.1
   have h2 : HasDerivAt (fun τ ↦ (m / c) * deriv x τ)
@@ -523,7 +533,8 @@ private theorem crit_inv_bounds {m c k b g ε₀ S V φStar : ℝ}
     hasDerivAt_centerProxy hm.ne' hc.ne' hsol ht
   have hy'_nonpos : ∀ t > 0, y' t ≤ 0 := fun t ht ↦ by
     have hx_nonneg : 0 ≤ x t := hsol.nonneg hm hc.le hg hε₀ hS hV ht.le
-    have hx_lt : x t < g := (hsol (t + 1) (by linarith)).lt_gap ⟨ht.le, lt_add_one t⟩
+    have hx_lt : x t < g :=
+      (globPhase hsol (by linarith : 0 < t + 1)).lt_gap ⟨ht.le, lt_add_one t⟩
     have hF_nonneg := pullbackPolyF_nonneg_of_unique_root hε₀ hS hV hF huniq
       (φ := g - x t) ⟨by linarith, by linarith⟩
     exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hF_nonneg)
@@ -605,7 +616,7 @@ private theorem crit_inv_bounds {m c k b g ε₀ S V φStar : ℝ}
       dsimp only [y]; linarith
     have hy_sq : y t ^ 2 ≤ u t ^ 2 := by nlinarith [hy_nonneg t ht]
     have hgx_pos : 0 < g - x t :=
-      sub_pos.mpr ((hsol (t + 1) (by linarith)).lt_gap ⟨ht.le, lt_add_one t⟩)
+      sub_pos.mpr ((globPhase hsol (by linarith : 0 < t + 1)).lt_gap ⟨ht.le, lt_add_one t⟩)
     have hden_le : c * (g - x t) ^ 2 ≤ 4 * c * φStar ^ 2 := by
       have hsq : (g - x t) ^ 2 ≤ (2 * φStar) ^ 2 := by nlinarith
       nlinarith
@@ -887,7 +898,8 @@ theorem isCenterEquationSolution_of_crit_wedge {m c k b g ε₀ S V φStar θ : 
         rw [inv_mul_eq_div, le_div_iff₀' hδ_pos]; exact (hT₅ t ht).1.2.1.1
       have hgx : g - x t = φStar + u t := by dsimp only [u]; ring
       have hgx_pos : 0 < g - x t :=
-        sub_pos.mpr ((hsol (t + 1) (by linarith)).lt_gap ⟨(hT₅_pos.trans_le ht).le, lt_add_one t⟩)
+        sub_pos.mpr ((globPhase hsol (by linarith : 0 < t + 1)).lt_gap
+          ⟨(hT₅_pos.trans_le ht).le, lt_add_one t⟩)
       have hid : y' t + κ * u t ^ 2 = u t ^ 3 * Ψ (u t) := by
         dsimp only [y', κ, Ψ]
         rw [hgx, pullbackPolyF_taylor_at_crit hF hG]
@@ -1001,7 +1013,7 @@ theorem exists_global_desingSolution_of_tendsto_crit {m c k b g ε₀ S V φStar
   have hgr_pos : 0 < g - r := sub_pos.mpr hrg
   have hφ_cont : ContinuousOn φ (Ici 0) := fun τ hτ ↦
     ((hasDerivWithinAt_const τ (Ici 0) g).fun_sub
-      ((hsol (τ + 1) (by linarith [mem_Ici.mp hτ])).hasDerivWithinAt_pos
+      ((globPhase hsol (by linarith [mem_Ici.mp hτ] : 0 < τ + 1)).hasDerivWithinAt_pos
         ⟨hτ, lt_add_one τ⟩)).continuousWithinAt
   have hinvSq_cont : ContinuousOn invSq (Ici 0) :=
     (hφ_cont.pow 2).inv₀ fun τ hτ ↦ pow_ne_zero 2 (hgr_pos.trans_le (hφ_bounds τ hτ).1).ne'
@@ -1113,7 +1125,8 @@ theorem exists_global_desingSolution_of_tendsto_crit {m c k b g ε₀ S V φStar
   have hdes : ∀ S_len > 0, IsDesingSolution m c k b g ε₀ S V S_len (φ ∘ t) (ψ ∘ t) :=
     fun S_len hS_len ↦
       isDesingSolution_comp_of_isGapSolution
-        ((hsol (t S_len + 1) (by linarith [(ht_spec S_len hS_len.le).1])).isGapSolution)
+        (globPhase hsol (T := t S_len + 1)
+          (by linarith [(ht_spec S_len hS_len.le).1])).isGapSolution
         hS_len ht0 fun s hs ↦
           ⟨⟨(ht_spec s hs.1).1, by linarith [ht_mono hs.1 hS_len.le hs.2]⟩, ht_deriv s hs.1⟩
   have ht_asymp : Tendsto (fun s ↦ t s / s) atTop (𝓝 (φStar ^ 2)) := by

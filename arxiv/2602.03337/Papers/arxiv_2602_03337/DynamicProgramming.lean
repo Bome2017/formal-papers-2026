@@ -25,13 +25,14 @@ Appendix A.2 (`appendix.tex`) of Florian Ingels, Antoine Limasset, Camille March
 Salson, *Vigemers: on the number of $k$-mers sharing the same XOR-based minimizer*
 (`arXiv:2602.03337v1`):
 
-1. **Bottom-up postmer dynamic programming (`\label{lemma:postmers_computation}`)**:
+1. **Bottom-up postmer dynamic programming (Lemma 11)**:
    `buildPostmerTableWithCost` (`buildPostmerTable`, `postmerDPSteps`, `postmerDPCells`) fills rows
    `0 .. βmax` iteratively from `prep : PreprocessTables α m` and previously computed rows
-   `0 .. β' - 1`, allocating working alphabet buffers for $\widetilde{\mathbf{T}}_i(\cdot, \beta')$
-   and $\Sigma_P(i, \beta')$ only when $m < \beta_{\max}$, proving `buildPostmerTable_correct` and
-   `postmerDPSteps_le_succ`.
-2. **Combined vigemin counting DP (`\label{th:complexity}`)**:
+   `0 .. β' - 1`, detecting any active $\mathbf{R}_{i,j}^< = 1$ ($m - 1 + j \le \beta'$) in the
+   $2..i$ pass and allocating working alphabet buffers for $\widetilde{\mathbf{T}}_i(\cdot, \beta')$
+   and $\Sigma_P(i, \beta')$ only when $m < \beta_{\max}$, proving unconditional
+   `buildPostmerTable_correct` and `postmerDPSteps_le_succ`.
+2. **Combined vigemin counting DP (Theorem 5.1)**:
    `dpPiCountWithCost` (`dpPiCount`, `dpPiCountSteps`, `dpPiCountCells`) computes
    `computePreprocessTablesWithCost w γ k` once, passes `prep` to both `buildAntemerTableWithCost`
    and `buildPostmerTableWithCost`, and sums over `0 .. prep.betamax`, proving unconditional
@@ -60,10 +61,10 @@ Salson, *Vigemers: on the number of $k$-mers sharing the same XOR-based minimize
 
 - `computation.tex` (Section 5, lines 1–10) and
   `appendix.tex` (Appendix A.2, lines 19–27 and 36–43):
-  - `\label{lemma:postmers_computation}`: `PostmerDPTable`, `buildPostmerTableWithCost`,
+  - Lemma 11: `PostmerDPTable`, `buildPostmerTableWithCost`,
     `buildPostmerTable`, `postmerDPSteps`, `postmerDPCells`, `buildPostmerTable_correct`,
     `postmerDPSteps_le_succ`.
-  - `\label{th:complexity}`: `dpPiCountWithCost`, `dpPiCount`, `dpPiCountSteps`, `dpPiCountCells`,
+  - Theorem 5.1: `dpPiCountWithCost`, `dpPiCount`, `dpPiCountSteps`, `dpPiCountCells`,
     `dpPiCount_eq_piCount`.
 
 ## Formalization notes
@@ -85,52 +86,134 @@ private theorem array_getD_eq_getElem {β : Type*} (arr : Array β) (i : ℕ) (d
     (hi : i < arr.size) : arr.getD i d = arr[i]'hi := by
   simp [Array.getD, hi]
 
-/-! ### 1. Bottom-Up Postmer Dynamic Programming (`\label{lemma:postmers_computation}`) -/
+/-! ### 1. Bottom-Up Postmer Dynamic Programming (Lemma 11) -/
 
 private def intersectPostmerAux (rRow : Array Ordering) (specMasks : Array (Array Bool))
-    (wIdx : Array ℕ) (m i β' : ℕ) : ℕ → Array Bool → ℕ → Array Bool × ℕ
-  | 0, mask, steps => (mask, steps)
-  | len + 1, mask, steps =>
-    let res := intersectPostmerAux rRow specMasks wIdx m i β' len mask steps
+    (wIdx : Array ℕ) (m i β' : ℕ) : ℕ → Array Bool → Bool → ℕ → Array Bool × Bool × ℕ
+  | 0, mask, hasLt, steps => (mask, hasLt, steps)
+  | len + 1, mask, hasLt, steps =>
+    let res := intersectPostmerAux rRow specMasks wIdx m i β' len mask hasLt steps
     let j := len + 2
-    if decide (m - 1 + j ≤ β') && (rRow.getD j Ordering.gt == Ordering.eq) then
-      (intersectMaskWithInsert res.1
-        (specMasks.getD (i + 2 - j) #[]) (wIdx.getD (i + 1 - j) 0),
-       res.2 + res.1.size)
+    if decide (m - 1 + j ≤ β') then
+      let entry := rRow.getD j Ordering.gt
+      if entry == Ordering.lt then
+        (res.1, true, res.2.2 + 1)
+      else if entry == Ordering.eq then
+        (intersectMaskWithInsert res.1
+          (specMasks.getD (i + 2 - j) #[]) (wIdx.getD (i + 1 - j) 0),
+         res.2.1, res.2.2 + res.1.size)
+      else
+        (res.1, res.2.1, res.2.2 + 1)
     else
-      (res.1, res.2 + 1)
+      (res.1, res.2.1, res.2.2 + 1)
 
 private theorem intersectPostmerAux_size (rRow : Array Ordering)
     (specMasks : Array (Array Bool)) (wIdx : Array ℕ) (m i β' : ℕ) :
-    ∀ len (mask : Array Bool) (steps : ℕ),
-      (intersectPostmerAux rRow specMasks wIdx m i β' len mask steps).1.size = mask.size
-  | 0, _, _ => rfl
-  | len + 1, mask, steps => by
+    ∀ len (mask : Array Bool) (hasLt : Bool) (steps : ℕ),
+      (intersectPostmerAux rRow specMasks wIdx m i β' len mask hasLt steps).1.size = mask.size
+  | 0, _, _, _ => rfl
+  | len + 1, mask, hasLt, steps => by
     simp only [intersectPostmerAux]
-    split_ifs <;> simp [intersectPostmerAux_size rRow specMasks wIdx m i β' len mask steps]
+    split_ifs <;> simp [intersectPostmerAux_size rRow specMasks wIdx m i β' len mask hasLt steps]
 
 private theorem intersectPostmerAux_steps_le (rRow : Array Ordering)
     (specMasks : Array (Array Bool)) (wIdx : Array ℕ) (m i β' : ℕ) :
-    ∀ len (mask : Array Bool) (steps : ℕ), 1 ≤ mask.size →
-      (intersectPostmerAux rRow specMasks wIdx m i β' len mask steps).2 ≤
+    ∀ len (mask : Array Bool) (hasLt : Bool) (steps : ℕ), 1 ≤ mask.size →
+      (intersectPostmerAux rRow specMasks wIdx m i β' len mask hasLt steps).2.2 ≤
         steps + len * mask.size
-  | 0, _, steps, _ => by simp [intersectPostmerAux]
-  | len + 1, mask, steps, hsz => by
-    have ih := intersectPostmerAux_steps_le rRow specMasks wIdx m i β' len mask steps hsz
-    have hprev_sz := intersectPostmerAux_size rRow specMasks wIdx m i β' len mask steps
+  | 0, _, _, steps, _ => by simp [intersectPostmerAux]
+  | len + 1, mask, hasLt, steps, hsz => by
+    have ih := intersectPostmerAux_steps_le rRow specMasks wIdx m i β' len mask hasLt steps hsz
+    have hprev_sz := intersectPostmerAux_size rRow specMasks wIdx m i β' len mask hasLt steps
     simp only [intersectPostmerAux, Nat.succ_mul]
     split_ifs
+    · dsimp only; omega
     · dsimp only; rw [hprev_sz]; omega
     · dsimp only; omega
+    · dsimp only; omega
+
+private theorem intersectPostmerAux_hasLt [AddCommGroup α] [LinearOrder α] [Fintype α]
+    (w γ : List.Vector α m) (k : ℕ) {i β' : ℕ} (_hi1 : 1 ≤ i) (him : i ≤ m) :
+    ∀ len (_hlen : len + 1 ≤ i) (mask : Array Bool) (hasLt : Bool) (steps : ℕ),
+      (intersectPostmerAux
+          ((computePreprocessTables w γ k).autocorrMat[i]'(by simp; omega))
+          (computePreprocessTables w γ k).specMasks
+          (computePreprocessTables w γ k).wIdx m i β' len mask hasLt steps).2.1 = true ↔
+        hasLt = true ∨ ∃ j ∈ Finset.Icc 2 (len + 1), m - 1 + j ≤ β' ∧ autocorrLt w γ i j = 1 := by
+  intro len
+  induction len with
+  | zero =>
+    intro _ mask hasLt steps
+    simp [intersectPostmerAux]
+  | succ len ih =>
+    intro hlen mask hasLt steps
+    set j := len + 2
+    have hj2 : 2 ≤ j := by omega
+    have hji : j ≤ i := by omega
+    have ih' := ih (by omega) mask hasLt steps
+    have hr_sz : ((computePreprocessTables w γ k).autocorrMat[i]'(by simp; omega)).size =
+        m + 1 :=
+      computePreprocessTables_autocorrMat_row_size w γ k (by omega)
+    have hr_get : ((computePreprocessTables w γ k).autocorrMat[i]'(by simp; omega)).getD
+        (len + 2) Ordering.gt = autocorr w γ i j := by
+      rw [array_getD_eq_getElem _ _ _ (by omega)]
+      exact computePreprocessTables_autocorrMat_get w γ k (by omega) hji him
+    have hlt_eq : (((computePreprocessTables w γ k).autocorrMat[i]'(by simp; omega)).getD
+        (len + 2) Ordering.gt == Ordering.lt) = decide (autocorrLt w γ i j = 1) := by
+      rw [hr_get, autocorrLt_def]
+      cases autocorr w γ i j <;> simp
+    rw [intersectPostmerAux]
+    dsimp only
+    rw [hlt_eq]
+    split_ifs with hmβ hlt
+    · exact iff_of_true rfl
+        (Or.inr ⟨j, Finset.mem_Icc.mpr ⟨hj2, le_rfl⟩, of_decide_eq_true hmβ,
+          of_decide_eq_true hlt⟩)
+    · dsimp only; rw [ih']
+      constructor
+      · rintro (h | ⟨j', hj', h1, h2⟩)
+        · exact Or.inl h
+        · rw [Finset.mem_Icc] at hj'
+          exact Or.inr ⟨j', Finset.mem_Icc.mpr ⟨hj'.1, by omega⟩, h1, h2⟩
+      · rintro (h | ⟨j', hj', h1, h2⟩)
+        · exact Or.inl h
+        · rw [Finset.mem_Icc] at hj'
+          by_cases hj_eq : j' = j
+          · subst hj_eq; exact absurd (decide_eq_true h2) hlt
+          · exact Or.inr ⟨j', Finset.mem_Icc.mpr ⟨hj'.1, by omega⟩, h1, h2⟩
+    · dsimp only; rw [ih']
+      constructor
+      · rintro (h | ⟨j', hj', h1, h2⟩)
+        · exact Or.inl h
+        · rw [Finset.mem_Icc] at hj'
+          exact Or.inr ⟨j', Finset.mem_Icc.mpr ⟨hj'.1, by omega⟩, h1, h2⟩
+      · rintro (h | ⟨j', hj', h1, h2⟩)
+        · exact Or.inl h
+        · rw [Finset.mem_Icc] at hj'
+          by_cases hj_eq : j' = j
+          · subst hj_eq; exact absurd (decide_eq_true h2) hlt
+          · exact Or.inr ⟨j', Finset.mem_Icc.mpr ⟨hj'.1, by omega⟩, h1, h2⟩
+    · dsimp only; rw [ih']
+      constructor
+      · rintro (h | ⟨j', hj', h1, h2⟩)
+        · exact Or.inl h
+        · rw [Finset.mem_Icc] at hj'
+          exact Or.inr ⟨j', Finset.mem_Icc.mpr ⟨hj'.1, by omega⟩, h1, h2⟩
+      · rintro (h | ⟨j', hj', h1, h2⟩)
+        · exact Or.inl h
+        · rw [Finset.mem_Icc] at hj'
+          by_cases hj_eq : j' = j
+          · subst hj_eq; exact absurd (decide_eq_true h1) hmβ
+          · exact Or.inr ⟨j', Finset.mem_Icc.mpr ⟨hj'.1, by omega⟩, h1, h2⟩
 
 private theorem intersectPostmerAux_getElem [AddCommGroup α] [LinearOrder α] [Fintype α]
     (w γ : List.Vector α m) (k : ℕ) {i β' : ℕ} (_hi1 : 1 ≤ i) (him : i ≤ m)
     (mask₀ : Array Bool) (hmask₀_sz : mask₀.size = Fintype.card α) :
-    ∀ len (_hlen : len + 1 ≤ i) (steps : ℕ) idx (hidx : idx < Fintype.card α),
+    ∀ len (_hlen : len + 1 ≤ i) (hasLt : Bool) (steps : ℕ) idx (hidx : idx < Fintype.card α),
       (intersectPostmerAux
           ((computePreprocessTables w γ k).autocorrMat[i]'(by simp; omega))
           (computePreprocessTables w γ k).specMasks
-          (computePreprocessTables w γ k).wIdx m i β' len mask₀ steps).1[idx]'(by
+          (computePreprocessTables w γ k).wIdx m i β' len mask₀ hasLt steps).1[idx]'(by
         rw [intersectPostmerAux_size, hmask₀_sz]; exact hidx) =
         (mask₀[idx]'(by omega) &&
           decide (∀ j ∈ Finset.Icc 2 (len + 1),
@@ -144,16 +227,16 @@ private theorem intersectPostmerAux_getElem [AddCommGroup α] [LinearOrder α] [
   intro len
   induction len with
   | zero =>
-    intro _ steps idx hidx
+    intro _ hasLt steps idx hidx
     simp [intersectPostmerAux]
   | succ len ih =>
-    intro hlen steps idx hidx
+    intro hlen hasLt steps idx hidx
     set j := len + 2
     have hj2 : 2 ≤ j := by omega
     have hji : j ≤ i := by omega
-    have ih' := ih (by omega) steps idx hidx
+    have ih' := ih (by omega) hasLt steps idx hidx
     set prev := (intersectPostmerAux (prep.autocorrMat[i]'(by simp [prep]; omega))
-      prep.specMasks prep.wIdx m i β' len mask₀ steps).1
+      prep.specMasks prep.wIdx m i β' len mask₀ hasLt steps).1
     have hprev_sz : prev.size = Fintype.card α := by rw [intersectPostmerAux_size, hmask₀_sz]
     have hIcc : Finset.Icc 2 (len + 1 + 1) = insert j (Finset.Icc 2 (len + 1)) := by
       ext x; simp [Finset.mem_Icc, j]; omega
@@ -164,14 +247,22 @@ private theorem intersectPostmerAux_getElem [AddCommGroup α] [LinearOrder α] [
       rw [array_getD_eq_getElem _ _ _ (by omega),
         computePreprocessTables_autocorrMat_get w γ k (by omega) hji him, autocorrEq_def]
       cases autocorr w γ i j <;> rfl
+    have hr_lt_eq_false_of_eq : autocorrEq w γ i j = 1 →
+        ((prep.autocorrMat[i]'(by simp [prep]; omega)).getD j Ordering.gt ==
+          Ordering.lt) = false := by
+      intro heq
+      rw [array_getD_eq_getElem _ _ _ (by omega),
+        computePreprocessTables_autocorrMat_get w γ k (by omega) hji him]
+      rw [autocorrEq_def] at heq
+      cases h : autocorr w γ i j <;> simp [h] at heq ⊢
     rw [hIcc]
     by_cases hcond : m - 1 + j ≤ β' ∧ autocorrEq w γ i j = 1
-    · have hb_true : (decide (m - 1 + (len + 2) ≤ β') &&
-          ((prep.autocorrMat[i]'(by simp [prep]; omega)).getD (len + 2) Ordering.gt ==
-            Ordering.eq)) = true := by
-        dsimp only [j] at hr_get hcond
-        rw [hr_get, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq]
-        exact hcond
+    · have hmβ_t : decide (m - 1 + (len + 2) ≤ β') = true := decide_eq_true hcond.1
+      have hlt_f : ((prep.autocorrMat[i]'(by simp [prep]; omega)).getD (len + 2) Ordering.gt ==
+          Ordering.lt) = false := hr_lt_eq_false_of_eq hcond.2
+      have heq_t : ((prep.autocorrMat[i]'(by simp [prep]; omega)).getD (len + 2) Ordering.gt ==
+          Ordering.eq) = true := by
+        dsimp only [j] at hr_get; rw [hr_get]; exact decide_eq_true hcond.2
       have hs_lt : i + 2 - j < m + 2 := by omega
       have hsm_get : prep.specMasks.getD (i + 2 - j) #[] =
           prep.specMasks[i + 2 - j]'(by simp [prep, hs_lt]) :=
@@ -181,13 +272,14 @@ private theorem intersectPostmerAux_getElem [AddCommGroup α] [LinearOrder α] [
         rw [array_getD_eq_getElem _ _ _ (by simp [prep]; omega)]
         exact computePreprocessTables_wIdx_get w γ k (by omega)
       have hstep : (intersectPostmerAux (prep.autocorrMat[i]'(by simp [prep]; omega))
-          prep.specMasks prep.wIdx m i β' (len + 1) mask₀ steps).1 =
+          prep.specMasks prep.wIdx m i β' (len + 1) mask₀ hasLt steps).1 =
           intersectMaskWithInsert prev (prep.specMasks[i + 2 - j]'(by simp [prep, hs_lt]))
             (alphRank (w.toList[i + 1 - j]'(by rw [vec_len w]; omega))) := by
-        rw [intersectPostmerAux]; dsimp only [prev]; simp only [hb_true, ↓reduceIte]
+        rw [intersectPostmerAux]; dsimp only [prev]
+        simp only [hmβ_t, ↓reduceIte, hlt_f, Bool.false_eq_true, heq_t]
         dsimp only [j] at hsm_get hw_get ⊢; rw [hsm_get, hw_get]
       have hlhs : (intersectPostmerAux (prep.autocorrMat[i]'(by simp [prep]; omega))
-            prep.specMasks prep.wIdx m i β' (len + 1) mask₀ steps).1[idx]'(by
+            prep.specMasks prep.wIdx m i β' (len + 1) mask₀ hasLt steps).1[idx]'(by
               rw [intersectPostmerAux_size, hmask₀_sz]; exact hidx) =
           (intersectMaskWithInsert prev (prep.specMasks[i + 2 - j]'(by simp [prep, hs_lt]))
             (alphRank (w.toList[i + 1 - j]'(by rw [vec_len w]; omega))))[idx]'(by
@@ -207,20 +299,18 @@ private theorem intersectPostmerAux_getElem [AddCommGroup α] [LinearOrder α] [
       rw [Finset.forall_mem_insert]
       simp only [hj2, hji, and_self, ↓reduceDIte, hcond.1, hcond.2, forall_const, Finset.mem_insert]
       tauto
-    · have hb_false : (decide (m - 1 + (len + 2) ≤ β') &&
-          ((prep.autocorrMat[i]'(by simp [prep]; omega)).getD (len + 2) Ordering.gt ==
-            Ordering.eq)) = false := by
-        apply Bool.eq_false_iff.mpr
-        dsimp only [j] at hr_get hcond
-        rw [hr_get]
-        intro h
-        rw [Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq] at h
-        exact hcond h
-      have hstep : (intersectPostmerAux (prep.autocorrMat[i]'(by simp [prep]; omega))
-          prep.specMasks prep.wIdx m i β' (len + 1) mask₀ steps).1 = prev := by
-        rw [intersectPostmerAux]; dsimp only [prev]; rw [hb_false]; rfl
+    · have hstep : (intersectPostmerAux (prep.autocorrMat[i]'(by simp [prep]; omega))
+          prep.specMasks prep.wIdx m i β' (len + 1) mask₀ hasLt steps).1 = prev := by
+        rw [intersectPostmerAux]; dsimp only [prev]
+        dsimp only [j] at hcond hr_get
+        split_ifs with hmβ_b _ heq_b
+        · rfl
+        · rw [hr_get, decide_eq_true_eq] at heq_b
+          exact absurd ⟨decide_eq_true_eq.mp hmβ_b, heq_b⟩ hcond
+        · rfl
+        · rfl
       have hlhs : (intersectPostmerAux (prep.autocorrMat[i]'(by simp [prep]; omega))
-            prep.specMasks prep.wIdx m i β' (len + 1) mask₀ steps).1[idx]'(by
+            prep.specMasks prep.wIdx m i β' (len + 1) mask₀ hasLt steps).1[idx]'(by
               rw [intersectPostmerAux_size, hmask₀_sz]; exact hidx) =
           prev[idx]'(by omega) := by congr 1
       rw [hlhs, ih']
@@ -228,7 +318,11 @@ private theorem intersectPostmerAux_getElem [AddCommGroup α] [LinearOrder α] [
       simp only [Bool.and_eq_true, decide_eq_true_eq]
       rw [Finset.forall_mem_insert]
       simp only [hj2, hji, and_self, ↓reduceDIte]
-      tauto
+      refine ⟨?_, ?_⟩
+      · rintro ⟨hm0, hall⟩
+        exact ⟨hm0, fun hmβ heq ↦ absurd ⟨hmβ, heq⟩ hcond, hall⟩
+      · rintro ⟨hm0, _, hall⟩
+        exact ⟨hm0, hall⟩
 
 /-- Explicit bottom-up dynamic programming table of dimensions `(βmax + 1) × (m + 1)` storing
 `P_i(β')` and `P(β')` for all `0 ≤ β' ≤ βmax`. -/
@@ -253,12 +347,15 @@ private def stepPostmerGeneralCell (prep : PreprocessTables α m)
        2 * sigma)
     else (maskInit, sigma)
   let maskRes := intersectPostmerAux (prep.autocorrMat.getD i #[]) prep.specMasks
-    prep.wIdx m i β' (i - 1) mask₀Pair.1 mask₀Pair.2
-  let part := partitionMaskByVec maskRes.1 tildeT
-  let zPart := part.1 * prevTotals.getD (β' - (i + 1)) 0
-  let tr := sumTransitions part.2 fun t ↦
-    sumRowRange (prevRows.getD (β' + 1 - t) #[]) (i + 2 - t) m
-  (zPart + tr.1, sigma + maskRes.2 + sigma + 2 + tr.2)
+    prep.wIdx m i β' (i - 1) mask₀Pair.1 false mask₀Pair.2
+  if maskRes.2.1 then
+    (0, sigma + maskRes.2.2 + 1)
+  else
+    let part := partitionMaskByVec maskRes.1 tildeT
+    let zPart := part.1 * prevTotals.getD (β' - (i + 1)) 0
+    let tr := sumTransitions part.2 fun t ↦
+      sumRowRange (prevRows.getD (β' + 1 - t) #[]) (i + 2 - t) m
+    (zPart + tr.1, sigma + maskRes.2.2 + sigma + 2 + tr.2)
 
 private def stepPostmerCell (prep : PreprocessTables α m)
     (prevRows : Array (Array ℕ)) (prevTotals : Array ℕ) (β' i : ℕ) : ℕ × ℕ :=
@@ -320,8 +417,7 @@ def buildPostmerTableWithCost (prep : PreprocessTables α m) (βmax : ℕ) :
 @[simp]
 theorem postmerDPCells_eq (prep : PreprocessTables α m) (βmax : ℕ) :
     postmerDPCells prep βmax =
-      (m + 2) * (βmax + 1) + (if m < βmax then 3 * prep.alph.size else 0) := by
-  rfl
+      (m + 2) * (βmax + 1) + (if m < βmax then 3 * prep.alph.size else 0) := by rfl
 
 private theorem buildPostmerRowsAux_fst_size (prep : PreprocessTables α m) :
     ∀ βmax : ℕ, (buildPostmerRowsAux prep βmax).1.size = βmax + 1
@@ -379,12 +475,14 @@ private theorem postmer_general_partition_spec [AddCommGroup α] [LinearOrder α
       else maskInit
     let steps₀ := if m + i ≤ β' then 2 * sigma else sigma
     let maskRes := intersectPostmerAux (prep.autocorrMat.getD i #[]) prep.specMasks
-      prep.wIdx m i β' (i - 1) mask₀ steps₀
+      prep.wIdx m i β' (i - 1) mask₀ false steps₀
     let part := partitionMaskByVec maskRes.1 tildeT
     part.1 = (postmerAlphabetZero w γ i β').card ∧
     part.2.size = (postmerAlphabetNonzero w γ i β').card ∧
     (∀ g : ℕ → ℕ, sumArrayMap part.2 g =
-      ∑ a ∈ postmerAlphabetNonzero w γ i β', g (postmerNextLetterVec w γ i a β')) := by
+      ∑ a ∈ postmerAlphabetNonzero w γ i β', g (postmerNextLetterVec w γ i a β')) ∧
+    (maskRes.2.1 = true ↔
+      ∃ j ∈ Finset.Icc 2 i, m - 1 + j ≤ β' ∧ autocorrLt w γ i j = 1) := by
   set prep := computePreprocessTables w γ k
   have hsigma : prep.alph.size = Fintype.card α := computePreprocessTables_alph_size w γ k
   have hi1_lt : i + 1 < m + 2 := by omega
@@ -466,7 +564,7 @@ private theorem postmer_general_partition_spec [AddCommGroup α] [LinearOrder α
       tauto
   set steps₀ := if m + i ≤ β' then 2 * prep.alph.size else prep.alph.size
   set maskF := (intersectPostmerAux (prep.autocorrMat.getD i #[]) prep.specMasks
-    prep.wIdx m i β' (i - 1) mask₀ steps₀).1
+    prep.wIdx m i β' (i - 1) mask₀ false steps₀).1
   have hmaskF_sz : maskF.size = Fintype.card α := by
     rw [intersectPostmerAux_size, hmask₀_sz]
   have hmaskF_get : ∀ idx (hidx : idx < Fintype.card α),
@@ -475,13 +573,13 @@ private theorem postmer_general_partition_spec [AddCommGroup α] [LinearOrder α
     intro idx hidx
     have hlhs : maskF[idx]'(by omega) =
         (intersectPostmerAux (prep.autocorrMat[i]'(by simp [prep]; omega)) prep.specMasks
-          prep.wIdx m i β' (i - 1) mask₀ steps₀).1[idx]'(by
+          prep.wIdx m i β' (i - 1) mask₀ false steps₀).1[idx]'(by
             rw [intersectPostmerAux_size, hmask₀_sz]; exact hidx) := by
       congr 1
       exact congrArg (fun r ↦ (intersectPostmerAux r prep.specMasks prep.wIdx m i β' (i - 1)
-        mask₀ steps₀).1) hrRow
+        mask₀ false steps₀).1) hrRow
     rw [hlhs, intersectPostmerAux_getElem w γ k hi1 him mask₀ hmask₀_sz (i - 1) (by omega)
-        steps₀ idx hidx, hmask₀_get idx hidx]
+        false steps₀ idx hidx, hmask₀_get idx hidx]
     have hlen : i - 1 + 1 = i := by omega
     simp_rw [hlen]
     apply Bool.eq_iff_iff.mpr
@@ -497,16 +595,27 @@ private theorem postmer_general_partition_spec [AddCommGroup α] [LinearOrder α
       refine ⟨⟨h1, h2⟩, fun j ⟨hj2, hji⟩ ↦ ?_⟩
       simp only [hj2, hji, and_self, ↓reduceDIte]
       exact h3 j hj2 hji
+  have hhasLt : (intersectPostmerAux (prep.autocorrMat.getD i #[]) prep.specMasks
+      prep.wIdx m i β' (i - 1) mask₀ false steps₀).2.1 = true ↔
+      ∃ j ∈ Finset.Icc 2 i, m - 1 + j ≤ β' ∧ autocorrLt w γ i j = 1 := by
+    have hlhs : (intersectPostmerAux (prep.autocorrMat.getD i #[]) prep.specMasks
+        prep.wIdx m i β' (i - 1) mask₀ false steps₀).2.1 =
+        (intersectPostmerAux (prep.autocorrMat[i]'(by simp [prep]; omega)) prep.specMasks
+          prep.wIdx m i β' (i - 1) mask₀ false steps₀).2.1 :=
+      congrArg (fun r ↦ (intersectPostmerAux r prep.specMasks prep.wIdx m i β' (i - 1)
+        mask₀ false steps₀).2.1) hrRow
+    rw [hlhs, intersectPostmerAux_hasLt w γ k hi1 him (i - 1) (by omega) mask₀ false steps₀,
+      show i - 1 + 1 = i by omega]
+    simp
   obtain ⟨hp1, hp2, hp3, _⟩ := partitionMaskByVec_spec maskF tildeT
     (postmerAlphabet w γ i β') (fun a ↦ postmerNextLetterVec w γ i a β')
     hmaskF_sz htildeT_sz hmaskF_get htildeT_get
-  exact ⟨hp1, hp2, hp3⟩
+  exact ⟨hp1, hp2, hp3, hhasLt⟩
 
-/-- Every entry of `buildPostmerTable (computePreprocessTables w γ k) βmax`
-(`βmax ≤ m + betaMax w γ k`) equals the combinatorial counts `P_i(β')` and `P(β')`. -/
+/-- Every entry of `buildPostmerTable (computePreprocessTables w γ k) βmax` unconditionally
+equals the combinatorial counts `P_i(β')` and `P(β')` for all `βmax : ℕ`. -/
 theorem buildPostmerTable_correct [AddCommGroup α] [Module (ZMod 2) α] [LinearOrder α]
-    [Fintype α] (w γ : List.Vector α m) (k βmax : ℕ)
-    (hβmax : βmax ≤ m + betaMax w γ k) :
+    [Fintype α] (w γ : List.Vector α m) (k βmax : ℕ) :
     let prep := computePreprocessTables w γ k
     let tbl := buildPostmerTable prep βmax
     tbl.prefixRows.size = βmax + 1 ∧
@@ -519,17 +628,17 @@ theorem buildPostmerTable_correct [AddCommGroup α] [Module (ZMod 2) α] [Linear
           postmerCountPrefix w γ i β') := by
   set prep := computePreprocessTables w γ k
   have hsigma : prep.alph.size = Fintype.card α := computePreprocessTables_alph_size w γ k
-  suffices hmain : ∀ n ≤ m + betaMax w γ k, ∀ β' (hβ : β' ≤ n),
+  suffices hmain : ∀ n : ℕ, ∀ β' (hβ : β' ≤ n),
       (buildPostmerTable prep n).totals[β']'(by simp; omega) = postmerCount w γ β' ∧
       ∀ i (hi : i ≤ m),
         ((buildPostmerTable prep n).prefixRows[β']'(by simp; omega))[i]'(by simp; omega) =
           postmerCountPrefix w γ i β' by
-    refine ⟨by simp, by simp, fun β' hβ ↦ ⟨by simp, (hmain βmax hβmax β' hβ).1,
-      (hmain βmax hβmax β' hβ).2⟩⟩
+    refine ⟨by simp, by simp, fun β' hβ ↦ ⟨by simp, (hmain βmax β' hβ).1,
+      (hmain βmax β' hβ).2⟩⟩
   intro n
   induction n with
   | zero =>
-    intro _ β' hβ
+    intro β' hβ
     have hβ0 : β' = 0 := by omega
     subst hβ0
     refine ⟨by simp [buildPostmerTable, buildPostmerTableWithCost, buildPostmerRowsAux],
@@ -542,8 +651,7 @@ theorem buildPostmerTable_correct [AddCommGroup α] [Module (ZMod 2) α] [Linear
       simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte]
       exact (postmerCountPrefix_eq_zero_of_lt w γ (Nat.succ_pos i')).symm
   | succ n ih =>
-    intro hn_max β' hβ
-    have ih_n := ih (by omega)
+    intro β' hβ
     have hs1 := buildPostmerRowsAux_fst_size prep n
     have hs2 := buildPostmerRowsAux_snd_size prep n
     by_cases hlt : β' ≤ n
@@ -555,12 +663,12 @@ theorem buildPostmerTable_correct [AddCommGroup α] [Module (ZMod 2) α] [Linear
           (buildPostmerTable prep n).prefixRows[β']'(by simp; omega) := by
         simp only [buildPostmerTable, buildPostmerTableWithCost, buildPostmerRowsAux]
         exact Array.getElem_push_lt (by rw [hs1]; omega)
-      refine ⟨hpush_tot.trans (ih_n β' hlt).1, fun i hi ↦ ?_⟩
+      refine ⟨hpush_tot.trans (ih β' hlt).1, fun i hi ↦ ?_⟩
       have hcell : ((buildPostmerTable prep (n + 1)).prefixRows[β']'(by simp; omega))[i]'(by
             simp; omega) =
           ((buildPostmerTable prep n).prefixRows[β']'(by simp; omega))[i]'(by simp; omega) := by
         congr 1
-      exact hcell.trans ((ih_n β' hlt).2 i hi)
+      exact hcell.trans ((ih β' hlt).2 i hi)
     · have heq : β' = n + 1 := by omega
       subst heq
       set prev := buildPostmerRowsAux prep n
@@ -577,7 +685,7 @@ theorem buildPostmerTable_correct [AddCommGroup α] [Module (ZMod 2) α] [Linear
         · subst hi0
           have htot : prev.2.1.getD n 0 = postmerCount w γ n := by
             rw [array_getD_eq_getElem _ _ _ (by dsimp only [prev]; rw [hs2]; omega)]
-            exact (ih_n n le_rfl).1
+            exact (ih n le_rfl).1
           simp only [Nat.add_sub_cancel]
           rw [hsigma, htot]
           exact (postmerCountPrefix_small_zero w γ (Nat.succ_pos n) hsm1).symm
@@ -587,7 +695,7 @@ theorem buildPostmerTable_correct [AddCommGroup α] [Module (ZMod 2) α] [Linear
             exact computePreprocessTables_specCards_get w γ k (by omega)
           have htot : prev.2.1.getD n 0 = postmerCount w γ n := by
             rw [array_getD_eq_getElem _ _ _ (by dsimp only [prev]; rw [hs2]; omega)]
-            exact (ih_n n le_rfl).1
+            exact (ih n le_rfl).1
           simp only [Nat.add_sub_cancel]
           rw [hsc, htot]
           rcases eq_or_lt_of_le (by omega : m ≤ n + 1) with hm_eq' | hmβ'
@@ -612,7 +720,7 @@ theorem buildPostmerTable_correct [AddCommGroup α] [Module (ZMod 2) α] [Linear
             rw [array_getD_eq_getElem _ _ _ (by simp [prep, him_lt])]; exact hz_eq
           have hztot : prev.2.1.getD (n + 1 - (i + 1)) 0 = postmerCount w γ (n + 1 - (i + 1)) := by
             rw [array_getD_eq_getElem _ _ _ (by dsimp only [prev]; rw [hs2]; omega)]
-            exact (ih_n (n + 1 - (i + 1)) (by omega)).1
+            exact (ih (n + 1 - (i + 1)) (by omega)).1
           have hnz_get : prep.postDisjointNonzeroVecs.getD i #[] =
               prep.postDisjointNonzeroVecs[i]'(by simp [prep, him_lt]) :=
             array_getD_eq_getElem _ _ _ (by simp [prep, him_lt])
@@ -637,7 +745,7 @@ theorem buildPostmerTable_correct [AddCommGroup α] [Module (ZMod 2) α] [Linear
           have hprev_r_sz : (prev.1[rIdx]'(by dsimp only [prev]; rw [hs1]; omega)).size = m + 1 :=
             buildPostmerRowsAux_row_size prep n rIdx _
           rw [array_getD_eq_getElem _ _ _ (by omega)]
-          exact (ih_n rIdx hrIdx_le).2 i' (by omega)
+          exact (ih rIdx hrIdx_le).2 i' (by omega)
         · subst hm_eq heq2
           exact (postmerCountPrefix_m_self w γ).symm
         · have him_lt : i < m := by omega
@@ -651,7 +759,8 @@ theorem buildPostmerTable_correct [AddCommGroup α] [Module (ZMod 2) α] [Linear
           exact (postmerCountPrefix_m w γ him_lt).symm
         · have hi1 : 1 ≤ i := Nat.pos_of_ne_zero hi0
           have hmβ : m < n + 1 := by omega
-          obtain ⟨hpz, _, hpnz_sum⟩ := postmer_general_partition_spec w γ k hi1 hi (β' := n + 1)
+          obtain ⟨hpz, _, hpnz_sum, hlt_iff⟩ :=
+            postmer_general_partition_spec w γ k hi1 hi (β' := n + 1)
           simp only [stepPostmerGeneralCell]
           have hmask₀_fst : (if m + i ≤ n + 1 then
               (intersectMaskWithInsert (prep.specMasks.getD (i + 1) #[])
@@ -666,30 +775,56 @@ theorem buildPostmerTable_correct [AddCommGroup α] [Module (ZMod 2) α] [Linear
                 (prep.specMasks.getD 1 #[]) (prep.wIdx.getD 0 0), 2 * prep.alph.size)
             else (prep.specMasks.getD (i + 1) #[], prep.alph.size)).2 =
             if m + i ≤ n + 1 then 2 * prep.alph.size else prep.alph.size := by split_ifs <;> rfl
-          dsimp only at hpz hpnz_sum ⊢
-          rw [hmask₀_fst, hmask₀_snd, hpz, (sumTransitions_eq _ _).1, hpnz_sum]
-          have hztot : prev.2.1.getD (n + 1 - (i + 1)) 0 = postmerCount w γ (n + 1 - (i + 1)) := by
-            rw [array_getD_eq_getElem _ _ _ (by dsimp only [prev]; rw [hs2]; omega)]
-            exact (ih_n (n + 1 - (i + 1)) (by omega)).1
-          rw [hztot, postmerCountPrefix_general w γ hi1 hi hmβ hn_max]
-          congr 1
-          refine Finset.sum_congr rfl fun a ha ↦ ?_
-          have hTne : postmerNextLetterVec w γ i a (n + 1) ≠ 0 := (Finset.mem_filter.mp ha).2
-          have hspec := postmerNextLetterVec_ne_zero_spec w γ hi1 hi a (n + 1) hTne
-          have h2 : 2 ≤ postmerNextLetterVec w γ i a (n + 1) := hspec.2.1
-          have hle_T : m + postmerNextLetterVec w γ i a (n + 1) ≤ n + 1 + 1 := hspec.2.2.2
-          have hrIdx_le : n + 1 + 1 - postmerNextLetterVec w γ i a (n + 1) ≤ n := by omega
-          set rIdx := n + 1 + 1 - postmerNextLetterVec w γ i a (n + 1)
-          have hrow_prev : prev.1.getD rIdx #[] =
-              prev.1[rIdx]'(by dsimp only [prev]; rw [hs1]; omega) :=
-            array_getD_eq_getElem _ _ _ (by dsimp only [prev]; rw [hs1]; omega)
-          rw [hrow_prev, sumRowRange_fst]
-          refine Finset.sum_congr rfl fun i' hi' ↦ ?_
-          rw [Finset.mem_Icc] at hi'
-          have hprev_r_sz : (prev.1[rIdx]'(by dsimp only [prev]; rw [hs1]; omega)).size = m + 1 :=
-            buildPostmerRowsAux_row_size prep n rIdx _
-          rw [array_getD_eq_getElem _ _ _ (by omega)]
-          exact (ih_n rIdx hrIdx_le).2 i' hi'.2
+          dsimp only at hpz hpnz_sum hlt_iff ⊢
+          rw [hmask₀_fst, hmask₀_snd]
+          by_cases hlt_act : (intersectPostmerAux (prep.autocorrMat.getD i #[]) prep.specMasks
+              prep.wIdx m i (n + 1) (i - 1)
+              (if m + i ≤ n + 1 then
+                intersectMaskWithInsert (prep.specMasks.getD (i + 1) #[])
+                  (prep.specMasks.getD 1 #[]) (prep.wIdx.getD 0 0)
+               else prep.specMasks.getD (i + 1) #[]) false
+              (if m + i ≤ n + 1 then 2 * prep.alph.size else prep.alph.size)).2.1 = true
+          · simp only [hlt_act, ↓reduceIte]
+            obtain ⟨j, hj_mem, hmβ_j, hlt_j⟩ := hlt_iff.mp hlt_act
+            rw [Finset.mem_Icc] at hj_mem
+            exact (postmerCountPrefix_eq_zero_of_autocorrLt w γ hj_mem.1 hj_mem.2 hi hlt_j
+              (by omega)).symm
+          · have hlt_false : (intersectPostmerAux (prep.autocorrMat.getD i #[]) prep.specMasks
+                prep.wIdx m i (n + 1) (i - 1)
+                (if m + i ≤ n + 1 then
+                  intersectMaskWithInsert (prep.specMasks.getD (i + 1) #[])
+                    (prep.specMasks.getD 1 #[]) (prep.wIdx.getD 0 0)
+                 else prep.specMasks.getD (i + 1) #[]) false
+                (if m + i ≤ n + 1 then 2 * prep.alph.size else prep.alph.size)).2.1 = false :=
+              Bool.eq_false_iff.mpr hlt_act
+            have hno_lt : ∀ j : ℕ, 2 ≤ j → j ≤ i → m - 1 + j ≤ n + 1 →
+                autocorrLt w γ i j ≠ 1 := fun j hj2 hji hmβ_j hlt_j ↦
+              hlt_act (hlt_iff.mpr ⟨j, Finset.mem_Icc.mpr ⟨hj2, hji⟩, hmβ_j, hlt_j⟩)
+            simp only [hlt_false, Bool.false_eq_true, ↓reduceIte]
+            rw [hpz, (sumTransitions_eq _ _).1, hpnz_sum]
+            have hztot : prev.2.1.getD (n + 1 - (i + 1)) 0 =
+                postmerCount w γ (n + 1 - (i + 1)) := by
+              rw [array_getD_eq_getElem _ _ _ (by dsimp only [prev]; rw [hs2]; omega)]
+              exact (ih (n + 1 - (i + 1)) (by omega)).1
+            rw [hztot, postmerCountPrefix_general_of_no_autocorrLt w γ hi1 hi hmβ hno_lt]
+            congr 1
+            refine Finset.sum_congr rfl fun a ha ↦ ?_
+            have hTne : postmerNextLetterVec w γ i a (n + 1) ≠ 0 := (Finset.mem_filter.mp ha).2
+            have hspec := postmerNextLetterVec_ne_zero_spec w γ hi1 hi a (n + 1) hTne
+            have h2 : 2 ≤ postmerNextLetterVec w γ i a (n + 1) := hspec.2.1
+            have hle_T : m + postmerNextLetterVec w γ i a (n + 1) ≤ n + 1 + 1 := hspec.2.2.2
+            have hrIdx_le : n + 1 + 1 - postmerNextLetterVec w γ i a (n + 1) ≤ n := by omega
+            set rIdx := n + 1 + 1 - postmerNextLetterVec w γ i a (n + 1)
+            have hrow_prev : prev.1.getD rIdx #[] =
+                prev.1[rIdx]'(by dsimp only [prev]; rw [hs1]; omega) :=
+              array_getD_eq_getElem _ _ _ (by dsimp only [prev]; rw [hs1]; omega)
+            rw [hrow_prev, sumRowRange_fst]
+            refine Finset.sum_congr rfl fun i' hi' ↦ ?_
+            rw [Finset.mem_Icc] at hi'
+            have hprev_r_sz : (prev.1[rIdx]'(by dsimp only [prev]; rw [hs1]; omega)).size = m + 1 :=
+              buildPostmerRowsAux_row_size prep n rIdx _
+            rw [array_getD_eq_getElem _ _ _ (by omega)]
+            exact (ih rIdx hrIdx_le).2 i' hi'.2
       have htot_eq : (buildPostmerTable prep (n + 1)).totals[n + 1]'(by simp) =
           postmerCount w γ (n + 1) := by
         have hidx : (prev.2.1.push (sumRowRange rowPair.1 0 m).1)[n + 1]'(by simp [prev, hs2]) =
@@ -800,95 +935,85 @@ theorem postmerDPSteps_le_succ [AddCommGroup α] [LinearOrder α] [Fintype α]
       · have hi1 : 1 ≤ i := Nat.pos_of_ne_zero hi0
         have him : i ≤ m := by omega
         simp only [stepPostmerGeneralCell, hsigma]
+        set mask₀ := if m + i ≤ n + 1 then
+            intersectMaskWithInsert (prep.specMasks.getD (i + 1) #[])
+              (prep.specMasks.getD 1 #[]) (prep.wIdx.getD 0 0)
+          else prep.specMasks.getD (i + 1) #[]
+        set steps₀ := if m + i ≤ n + 1 then 2 * Fintype.card α else Fintype.card α
         have hmask₀_fst : (if m + i ≤ n + 1 then
             (intersectMaskWithInsert (prep.specMasks.getD (i + 1) #[])
               (prep.specMasks.getD 1 #[]) (prep.wIdx.getD 0 0), 2 * Fintype.card α)
-          else (prep.specMasks.getD (i + 1) #[], Fintype.card α)).1 =
-          if m + i ≤ n + 1 then
-            intersectMaskWithInsert (prep.specMasks.getD (i + 1) #[])
-              (prep.specMasks.getD 1 #[]) (prep.wIdx.getD 0 0)
-          else prep.specMasks.getD (i + 1) #[] := by split_ifs <;> rfl
+          else (prep.specMasks.getD (i + 1) #[], Fintype.card α)).1 = mask₀ := by
+          dsimp only [mask₀]; split_ifs <;> rfl
         have hmask₀_snd : (if m + i ≤ n + 1 then
             (intersectMaskWithInsert (prep.specMasks.getD (i + 1) #[])
               (prep.specMasks.getD 1 #[]) (prep.wIdx.getD 0 0), 2 * Fintype.card α)
-          else (prep.specMasks.getD (i + 1) #[], Fintype.card α)).2 =
-          if m + i ≤ n + 1 then 2 * Fintype.card α else Fintype.card α := by split_ifs <;> rfl
-        rw [hmask₀_fst, hmask₀_snd, (sumTransitions_eq _ _).2]
+          else (prep.specMasks.getD (i + 1) #[], Fintype.card α)).2 = steps₀ := by
+          dsimp only [steps₀]; split_ifs <;> rfl
+        rw [hmask₀_fst, hmask₀_snd]
         have hi1_lt : i + 1 < m + 2 := by omega
         have hsm_i1_sz : (prep.specMasks[i + 1]'(by simp [prep, hi1_lt])).size =
             Fintype.card α := computePreprocessTables_specMasks_row_size w γ k hi1_lt
-        have hm₀_sz : (if m + i ≤ n + 1 then
-            intersectMaskWithInsert (prep.specMasks.getD (i + 1) #[])
-              (prep.specMasks.getD 1 #[]) (prep.wIdx.getD 0 0)
-          else prep.specMasks.getD (i + 1) #[]).size = Fintype.card α := by
-          split_ifs <;>
+        have hm₀_sz : mask₀.size = Fintype.card α := by
+          dsimp only [mask₀]; split_ifs <;>
             simp [array_getD_eq_getElem prep.specMasks (i + 1) #[] (by simp [prep, hi1_lt]),
               hsm_i1_sz]
-        have hst0 : (if m + i ≤ n + 1 then 2 * Fintype.card α else Fintype.card α) ≤
-            2 * Fintype.card α := by split_ifs <;> omega
+        have hst0 : steps₀ ≤ 2 * Fintype.card α := by dsimp only [steps₀]; split_ifs <;> omega
         have hmask_st := intersectPostmerAux_steps_le
           (prep.autocorrMat.getD i #[]) prep.specMasks prep.wIdx m i (n + 1) (i - 1)
-          (if m + i ≤ n + 1 then
-            intersectMaskWithInsert (prep.specMasks.getD (i + 1) #[])
-              (prep.specMasks.getD 1 #[]) (prep.wIdx.getD 0 0)
-          else prep.specMasks.getD (i + 1) #[])
-          (if m + i ≤ n + 1 then 2 * Fintype.card α else Fintype.card α)
-          (by rw [hm₀_sz]; exact hs)
+          mask₀ false steps₀ (by rw [hm₀_sz]; exact hs)
         rw [hm₀_sz] at hmask_st
         have hmask_le : (intersectPostmerAux (prep.autocorrMat.getD i #[]) prep.specMasks
-            prep.wIdx m i (n + 1) (i - 1)
-            (if m + i ≤ n + 1 then
-              intersectMaskWithInsert (prep.specMasks.getD (i + 1) #[])
-                (prep.specMasks.getD 1 #[]) (prep.wIdx.getD 0 0)
-            else prep.specMasks.getD (i + 1) #[])
-            (if m + i ≤ n + 1 then 2 * Fintype.card α else Fintype.card α)).2 ≤
+            prep.wIdx m i (n + 1) (i - 1) mask₀ false steps₀).2.2 ≤
             2 * (Fintype.card α * m) := by
           have hi_mul : (i - 1) * Fintype.card α ≤ (m - 1) * Fintype.card α :=
             Nat.mul_le_mul_right _ (by omega)
           have h1 : 2 + (m - 1) = m + 1 := by omega
           calc
-            _ ≤ (if m + i ≤ n + 1 then 2 * Fintype.card α else Fintype.card α) +
-                  (i - 1) * Fintype.card α := hmask_st
+            _ ≤ steps₀ + (i - 1) * Fintype.card α := hmask_st
             _ ≤ 2 * Fintype.card α + (m - 1) * Fintype.card α := Nat.add_le_add hst0 hi_mul
             _ = (2 + (m - 1)) * Fintype.card α := by ring
             _ = (m + 1) * Fintype.card α := by rw [h1]
             _ = Fintype.card α * m + Fintype.card α := by ring
             _ ≤ 2 * (Fintype.card α * m) := by omega
-        obtain ⟨_, hp_sz, _⟩ := postmer_general_partition_spec w γ k hi1 him (β' := n + 1)
-        dsimp only at hp_sz ⊢
-        rw [hsigma] at hp_sz
-        set nzArr := (partitionMaskByVec
-          (intersectPostmerAux (prep.autocorrMat.getD i #[]) prep.specMasks prep.wIdx m i
-            (n + 1) (i - 1)
-            (if m + i ≤ n + 1 then
-              intersectMaskWithInsert (prep.specMasks.getD (i + 1) #[])
-                (prep.specMasks.getD 1 #[]) (prep.wIdx.getD 0 0)
-             else prep.specMasks.getD (i + 1) #[])
-            (if m + i ≤ n + 1 then 2 * Fintype.card α else Fintype.card α)).1
-          ((Array.range (Fintype.card α)).map fun idx ↦
-            if m + (prep.prefixVecs.getD i #[]).getD idx 0 ≤ n + 1 + 1 then
-              (prep.prefixVecs.getD i #[]).getD idx 0
-            else 0)).2
-        have hnz_le : nzArr.size ≤ Fintype.card α := by
-          rw [show nzArr.size = (postmerAlphabetNonzero w γ i (n + 1)).card from hp_sz]
-          exact Finset.card_le_univ _
-        have htr : sumArrayMap nzArr
-            (fun t ↦ (sumRowRange
-              ((buildPostmerRowsAux prep n).1.getD (n + 1 + 1 - t) #[]) (i + 2 - t) m).2) ≤
-            3 * (Fintype.card α * m) := by
-          have htr0 : sumArrayMap nzArr
+        by_cases hlt_act : (intersectPostmerAux (prep.autocorrMat.getD i #[]) prep.specMasks
+            prep.wIdx m i (n + 1) (i - 1) mask₀ false steps₀).2.1 = true
+        · simp only [hlt_act, ↓reduceIte]; omega
+        · have hlt_false : (intersectPostmerAux (prep.autocorrMat.getD i #[]) prep.specMasks
+              prep.wIdx m i (n + 1) (i - 1) mask₀ false steps₀).2.1 = false :=
+            Bool.eq_false_iff.mpr hlt_act
+          simp only [hlt_false, Bool.false_eq_true, ↓reduceIte]
+          rw [(sumTransitions_eq _ _).2]
+          obtain ⟨_, hp_sz, _, _⟩ := postmer_general_partition_spec w γ k hi1 him (β' := n + 1)
+          dsimp only at hp_sz ⊢
+          rw [hsigma] at hp_sz
+          set nzArr := (partitionMaskByVec
+            (intersectPostmerAux (prep.autocorrMat.getD i #[]) prep.specMasks prep.wIdx m i
+              (n + 1) (i - 1) mask₀ false steps₀).1
+            ((Array.range (Fintype.card α)).map fun idx ↦
+              if m + (prep.prefixVecs.getD i #[]).getD idx 0 ≤ n + 1 + 1 then
+                (prep.prefixVecs.getD i #[]).getD idx 0
+              else 0)).2
+          have hnz_le : nzArr.size ≤ Fintype.card α := by
+            rw [show nzArr.size = (postmerAlphabetNonzero w γ i (n + 1)).card from hp_sz]
+            exact Finset.card_le_univ _
+          have htr : sumArrayMap nzArr
               (fun t ↦ (sumRowRange
                 ((buildPostmerRowsAux prep n).1.getD (n + 1 + 1 - t) #[]) (i + 2 - t) m).2) ≤
-              Fintype.card α * (3 * m) := by
-            refine le_trans (sumArrayMap_le_mul nzArr _ (3 * m) fun pos _ ↦ ?_)
-              (Nat.mul_le_mul_right _ hnz_le)
-            have hsnd := sumRowRange_snd_le
-              ((buildPostmerRowsAux prep n).1.getD (n + 1 + 1 - nzArr[pos]) #[])
-              (i + 2 - nzArr[pos]) m
+              3 * (Fintype.card α * m) := by
+            have htr0 : sumArrayMap nzArr
+                (fun t ↦ (sumRowRange
+                  ((buildPostmerRowsAux prep n).1.getD (n + 1 + 1 - t) #[]) (i + 2 - t) m).2) ≤
+                Fintype.card α * (3 * m) := by
+              refine le_trans (sumArrayMap_le_mul nzArr _ (3 * m) fun pos _ ↦ ?_)
+                (Nat.mul_le_mul_right _ hnz_le)
+              have hsnd := sumRowRange_snd_le
+                ((buildPostmerRowsAux prep n).1.getD (n + 1 + 1 - nzArr[pos]) #[])
+                (i + 2 - nzArr[pos]) m
+              omega
+            have hmul_eq : Fintype.card α * (3 * m) = 3 * (Fintype.card α * m) := by ring
             omega
-          have hmul_eq : Fintype.card α * (3 * m) = 3 * (Fintype.card α * m) := by ring
           omega
-        omega
     have hrow_st := buildRowWithSteps_steps_le (m + 1) (9 * (Fintype.card α * m))
       (stepPostmerCell prep (buildPostmerRowsAux prep n).1
         (buildPostmerRowsAux prep n).2.1 (n + 1)) hcell_le
@@ -902,7 +1027,7 @@ theorem postmerDPSteps_le_succ [AddCommGroup α] [LinearOrder α] [Fintype α]
     rw [hmul]
     omega
 
-/-! ### 2. Combined Vigemin Counting DP (`\label{th:complexity}`) -/
+/-! ### 2. Combined Vigemin Counting DP (Theorem 5.1) -/
 
 /-- Complete bottom-up dynamic programming computation of $\pi_k^\gamma(w)$, returning
 `(count, totalSteps, totalCells)`. Computes `computePreprocessTablesWithCost w γ k` once and passes
@@ -995,7 +1120,7 @@ theorem dpPiCount_eq_piCount [AddCommGroup α] [Module (ZMod 2) α] [LinearOrder
           antemerCount w γ (k - m - β) := by
         rw [array_getD_eq_getElem _ _ _ (by simp)]
         exact buildAntemerTable_totals_eq w γ k (k - m) (k - m - β) (by omega)
-      have hpost_corr := buildPostmerTable_correct w γ k (m + betaMax w γ k) le_rfl
+      have hpost_corr := buildPostmerTable_correct w γ k (m + betaMax w γ k)
       have hpr1 : (buildPostmerTable prep (m + betaMax w γ k)).prefixRows.getD (β + m) #[] =
           (buildPostmerTable prep (m + betaMax w γ k)).prefixRows[β + m]'(by simp; omega) :=
         array_getD_eq_getElem _ _ _ (by simp; omega)

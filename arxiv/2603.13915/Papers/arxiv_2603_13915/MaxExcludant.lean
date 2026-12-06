@@ -15,26 +15,26 @@ public import Papers.arxiv_2603_13915.MaxExcludantHelpers
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 /-!
-# Maximal Excludant Parity Generating Functions (Section 4, Theorem `\label{thm_abarod}`)
+# Maximal Excludant Parity Generating Functions (Section 5, Theorem 1.9)
 
-Formalizes the first half of Section 4 (`\label{sec4}`) of `arXiv:2603.13915v1`: the exact
+Formalizes the first half of Section 5 of `arXiv:2603.13915v1`: the exact
 generating functions of $\overline{a}^o_{od}(n)$ and $\overline{a}^e_{od}(n)$, the valid
-Cauchy $q$-binomial transformation steps in `\eqref{eqn2}` and `\eqref{thm_abarod2}`, and
-rigorous counterexamples disproving the stated closed forms in Theorem `\label{thm_abarod}`.
+Cauchy $q$-binomial transformation steps in Eq. (5.1) and Eq. (1.13), and
+rigorous counterexamples disproving the stated closed forms in Theorem 1.9.
 
 ## Main declarations
 
 - `hasSum_aBarOddOd`: exact generating function of $\overline{a}^o_{od}(n)$ on $\|q\| < 1$.
 - `hasSum_aBarEvenOd`: exact generating function of $\overline{a}^e_{od}(n)$ on $\|q\| < 1$.
-- `eqn2_cauchy_identity`: exact Cauchy $q$-binomial step in `\eqref{eqn2}`.
-- `abarod2_cauchy_identity`: exact Cauchy $q$-binomial step in `\eqref{thm_abarod2}`.
-- `aBarOddOd_thm_abarod1_false`: disproof of `\eqref{thm_abarod1}` (disagrees at $q^6$).
-- `aBarEvenOd_thm_abarod2_false`: disproof of `\eqref{thm_abarod2}` (disagrees at $q^2$).
+- `eqn2_cauchy_identity`: exact Cauchy $q$-binomial step in Eq. (5.1).
+- `abarod2_cauchy_identity`: exact Cauchy $q$-binomial step in Eq. (1.13).
+- `aBarOddOd_thm_abarod1_false`: disproof of Eq. (1.12) (disagrees at $q^6$).
+- `aBarEvenOd_thm_abarod2_false`: disproof of Eq. (1.13) (disagrees at $q^2$).
 
 ## Source correspondence
 
-Corresponds to Theorem `\label{thm_abarod}` (`\eqref{thm_abarod1}`, `\eqref{thm_abarod2}`) and
-Section 4 (`MexNew6.tex`, lines 349–395 and 1035–1079) of `arXiv:2603.13915v1`. All results are
+Corresponds to Theorem 1.9 (Eq. (1.12), Eq. (1.13)) and
+Section 5 (`MexNew6.tex`, lines 349–395 and 1035–1079) of `arXiv:2603.13915v1`. All results are
 proved under standard Lean axioms.
 -/
 
@@ -48,7 +48,7 @@ namespace Papers.arxiv_2603_13915
 /-! ### 1. Exact Generating Functions of $\overline{a}^o_{od}(n)$ and $\overline{a}^e_{od}(n)$ -/
 
 /-- Exact generating function of $\overline{a}^o_{od}(n)$ on $\|q\| < 1$ (repaired form of
-`\eqref{thm_abarod1}` in Theorem `\label{thm_abarod}`). -/
+Eq. (1.12) in Theorem 1.9). -/
 theorem hasSum_aBarOddOd {q : ℂ} (hq : ‖q‖ < 1) :
     HasSum (fun n : ℕ ↦ (aBarOddOd n : ℂ) * q ^ n)
       (∑' k : ℕ, TauCeti.qPochhammer (-q) (q ^ 2) k *
@@ -235,7 +235,7 @@ theorem hasSum_aBarOddOd {q : ℂ} (hq : ‖q‖ < 1) :
   rwa [htsum_eq] at hmain
 
 /-- Exact generating function of $\overline{a}^e_{od}(n)$ on $\|q\| < 1$ (repaired form of
-`\eqref{thm_abarod2}` in Theorem `\label{thm_abarod}`). -/
+Eq. (1.13) in Theorem 1.9). -/
 theorem hasSum_aBarEvenOd {q : ℂ} (hq : ‖q‖ < 1) :
     HasSum (fun n : ℕ ↦ (aBarEvenOd n : ℂ) * q ^ n)
       ((∑' r : ℕ,
@@ -504,7 +504,7 @@ theorem hasSum_aBarEvenOd {q : ℂ} (hq : ‖q‖ < 1) :
       mul_zero, zero_add]
   rwa [htsum_eq] at hmain
 
-/-! ### 2. Cauchy $q$-Binomial Transformation Steps of Section 4 -/
+/-! ### 2. Cauchy $q$-Binomial Transformation Steps of Section 5 -/
 
 private lemma qPochhammerInf_shift_ratio {q : ℂ} (hq : ‖q‖ < 1) (j : ℕ) :
     TauCeti.qPochhammerInf (-q * q ^ (2 * (j + 1))) (q ^ 2) /
@@ -532,7 +532,7 @@ private lemma qPochhammerInf_shift_ratio {q : ℂ} (hq : ‖q‖ < 1) (j : ℕ) 
   have hne4 := maxEx_qPochhammer_ne_zero hq2 hq2 j
   rw [hfac1, hfac2]; field_simp [hne1, hne2, hne3, hne4]
 
-/-- Exact Cauchy $q$-binomial identity in `\eqref{eqn2}` (`MexNew6.tex`, lines 1041–1042). -/
+/-- Exact Cauchy $q$-binomial identity in Eq. (5.1) (`MexNew6.tex`, lines 1041–1042). -/
 theorem eqn2_cauchy_identity {q : ℂ} (hq : ‖q‖ < 1) :
     (∑' k : ℕ, TauCeti.qPochhammer (-q) (q ^ 2) k / TauCeti.qPochhammer (q ^ 2) (q ^ 2) k *
       ∑' m : ℕ, TauCeti.qPochhammer (-q) q m * q ^ (2 * (k + 1) * (m + 1))) =
@@ -586,7 +586,7 @@ theorem eqn2_cauchy_identity {q : ℂ} (hq : ‖q‖ < 1) :
     ring
   rw [hinner, qPochhammerInf_shift_ratio hq m]; ring
 
-/-- Exact Cauchy $q$-binomial identity in `\eqref{thm_abarod2}` (`MexNew6.tex`, lines 1072–1076). -/
+/-- Exact Cauchy $q$-binomial identity in Eq. (1.13) (`MexNew6.tex`, lines 1072–1076). -/
 theorem abarod2_cauchy_identity {q : ℂ} (hq : ‖q‖ < 1) :
     (∑' k : ℕ, TauCeti.qPochhammer (-q) (q ^ 2) (k + 1) / TauCeti.qPochhammer (q ^ 2) (q ^ 2) k *
       ∑' m : ℕ, TauCeti.qPochhammer (-q) q m * q ^ ((2 * (k + 1) + 1) * (m + 1))) =
@@ -705,7 +705,7 @@ theorem abarod2_cauchy_identity {q : ℂ} (hq : ‖q‖ < 1) :
     ((summable_geometric_of_lt_one (norm_nonneg (q ^ 3)) hq3).mul_left (C3 * C4 / c5 * ‖q‖ ^ 4)))
   rw [tsum_congr hrow, tsum_mul_left, Summable.tsum_add hAsum hBsum, mul_add]
 
-/-! ### 3. Small-Value Evaluations and Disproofs of Theorem `\label{thm_abarod}` -/
+/-! ### 3. Small-Value Evaluations and Disproofs of Theorem 1.9 -/
 
 private lemma listFoldrMax_eq_sup (l : List ℕ) :
     l.foldr max 0 = l.toFinset.sup id := by
@@ -763,7 +763,7 @@ private lemma aBarEvenOd_small :
   simp only [aBarEvenOd_eq_enum]
   decide
 
-/-- **Disproof of `\eqref{thm_abarod1}` in Theorem `\label{thm_abarod}`**:
+/-- **Disproof of Eq. (1.12) in Theorem 1.9**:
 the mock-theta right-hand side has $q^6$-coefficient $4$, whereas $\overline{a}^o_{od}(6) = 3$. -/
 theorem aBarOddOd_thm_abarod1_false :
     ¬ ∀ q : ℂ, ‖q‖ < 1 →
@@ -1029,7 +1029,7 @@ theorem aBarOddOd_thm_abarod1_false :
   have heq : ((3 : ℕ) : ℂ) = 4 := tendsto_nhds_unique hlim_lhs hlim_rhs
   norm_num at heq
 
-/-- **Disproof of `\eqref{thm_abarod2}` in Theorem `\label{thm_abarod}`**:
+/-- **Disproof of Eq. (1.13) in Theorem 1.9**:
 the right-hand side has $q^2$-coefficient $1$, whereas $\overline{a}^e_{od}(2) = 0$. -/
 theorem aBarEvenOd_thm_abarod2_false :
     ¬ ∀ q : ℂ, ‖q‖ < 1 →

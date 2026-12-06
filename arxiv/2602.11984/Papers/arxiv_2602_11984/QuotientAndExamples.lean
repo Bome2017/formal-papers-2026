@@ -116,7 +116,7 @@ supporting the radical and semisimplicity decomposition of primitive axial algeb
   quotient (witnessed on `Ryba2D` by `Papers.arxiv_2602_11984.Ryba2D.frobeniusForm`).
 -/
 
-@[expose] public section
+public section
 
 open scoped NonUnitalAlgEquiv
 
@@ -293,7 +293,7 @@ end IdealAxesAndMiyamoto
 section RestrictBilinForm
 variable {K A : Type*} [CommRing K] [NonUnitalNonAssocCommRing A] [Module K A]
 /-- Restriction of an ambient `K`-bilinear form `B` on `A` to a two-sided ideal `I`. -/
-def restrictBilinForm (I : NonAssocAlgebra.Ideal K A) (B : LinearMap.BilinForm K A) :
+@[expose] def restrictBilinForm (I : NonAssocAlgebra.Ideal K A) (B : LinearMap.BilinForm K A) :
     LinearMap.BilinForm K ↥I :=
   B.compl₁₂ (NonAssocAlgebra.Ideal.homToLinearMap I.subtype)
     (NonAssocAlgebra.Ideal.homToLinearMap I.subtype)
@@ -353,7 +353,7 @@ end IdealSimpleOfIsCompl
 section QuotientAxesDef
 variable {K A : Type*} [CommRing K] [NonUnitalNonAssocRing A] [Module K A]
 /-- Image in `A ⧸ I` of the generating axes in `X` lying outside the two-sided ideal `I`. -/
-def quotientAxes (I : NonAssocAlgebra.Ideal K A) (X : Set A) : Set (A ⧸ I) :=
+@[expose] def quotientAxes (I : NonAssocAlgebra.Ideal K A) (X : Set A) : Set (A ⧸ I) :=
   I.mkQ '' (X \ (I : Set A))
 /-- Unfolding characterization of `Papers.arxiv_2602_11984.quotientAxes`. -/
 theorem quotientAxes_def (I : NonAssocAlgebra.Ideal K A) (X : Set A) :
@@ -479,7 +479,7 @@ section FrobeniusQuotientForm
 variable {K A : Type*} [CommRing K] [NonUnitalNonAssocCommRing A] [Module K A]
 /-- Induced `K`-bilinear form on `A ⧸ I` descended from a Frobenius form `B` on `A` whose radical
 contains `I`. -/
-def frobeniusQuotientForm (I : NonAssocAlgebra.Ideal K A) {B : LinearMap.BilinForm K A}
+@[expose] def frobeniusQuotientForm (I : NonAssocAlgebra.Ideal K A) {B : LinearMap.BilinForm K A}
     (hB : AxialAlgebra.IsFrobeniusForm B)
     (hI : I.toSubmodule ≤ AxialAlgebra.frobeniusRadical B) :
     LinearMap.BilinForm K (A ⧸ I) :=
@@ -543,7 +543,7 @@ end FrobeniusQuotientForm
 section RybaFusionLaw
 /-- Group-type fusion law on `{1, -1} ⊆ ℚ` with `1 ⋆ 1 = (-1) ⋆ (-1) = {1}` and
 `1 ⋆ (-1) = (-1) ⋆ 1 = {-1}`. -/
-def rybaFusionLaw : AxialAlgebra.FusionLaw ℚ where
+@[expose] def rybaFusionLaw : AxialAlgebra.FusionLaw ℚ where
   carrier := {1, -1}
   star μ ν :=
     {ω | ((μ = 1 ∧ ν = 1) ∨ (μ = -1 ∧ ν = -1)) ∧ ω = 1 ∨
@@ -580,7 +580,7 @@ structure Ryba2D where
 
 namespace Ryba2D
 /-- Coordinate injection `Ryba2D → (ℚ × ℚ)`. -/
-def toProd (u : Ryba2D) : ℚ × ℚ := (u.x, u.y)
+@[expose] def toProd (u : Ryba2D) : ℚ × ℚ := (u.x, u.y)
 /-- `Ryba2D.toProd` is injective. -/
 theorem toProd_injective : Function.Injective toProd :=
   fun _ _ h ↦ Ryba2D.ext (congrArg Prod.fst h) (congrArg Prod.snd h)
@@ -593,7 +593,8 @@ instance instNeg : Neg Ryba2D := ⟨fun u ↦ ⟨-u.x, -u.y⟩⟩
 /-- Componentwise subtraction on `Ryba2D`. -/
 instance instSub : Sub Ryba2D := ⟨fun u w ↦ ⟨u.x - w.x, u.y - w.y⟩⟩
 /-- Componentwise scalar multiplication on `Ryba2D`. -/
-instance instSMul {S : Type*} [SMul S ℚ] : SMul S Ryba2D := ⟨fun s u ↦ ⟨s • u.x, s • u.y⟩⟩
+instance instSMul {S : Type*} [SMul S ℚ] : SMul S Ryba2D :=
+  ⟨fun s u ↦ ⟨s • u.x, s • u.y⟩⟩
 /-- Para-Hurwitz commutative nonassociative multiplication on `Ryba2D`. -/
 instance instMul : Mul Ryba2D :=
   ⟨fun u w ↦ ⟨u.x * w.x - (3 / 4 : ℚ) * u.y * w.y, -(u.x * w.y + u.y * w.x)⟩⟩
@@ -628,19 +629,19 @@ instance instNonUnitalNonAssocCommRing : NonUnitalNonAssocCommRing Ryba2D where
 instance instModule : Module ℚ Ryba2D :=
   Function.Injective.module ℚ ⟨⟨toProd, rfl⟩, fun _ _ ↦ rfl⟩ toProd_injective fun _ _ ↦ rfl
 /-- Right scalar commutativity on `Ryba2D`. -/
-instance instSMulCommClass : SMulCommClass ℚ Ryba2D Ryba2D where
+@[expose] instance instSMulCommClass : SMulCommClass ℚ Ryba2D Ryba2D where
   smul_comm _ _ _ := by ext <;> simp <;> ring
 /-- Left scalar associativity on `Ryba2D`. -/
-instance instIsScalarTower : IsScalarTower ℚ Ryba2D Ryba2D where
+@[expose] instance instIsScalarTower : IsScalarTower ℚ Ryba2D Ryba2D where
   smul_assoc _ _ _ := by ext <;> simp <;> ring
 /-- First generating primitive axis `a0 = (1, 0)` of `Ryba2D`. -/
-def a0 : Ryba2D := ⟨1, 0⟩
+@[expose] def a0 : Ryba2D := ⟨1, 0⟩
 /-- Basis `-1`-eigenvector `v0 = (0, 1)` of `a0` in `Ryba2D`. -/
-def v0 : Ryba2D := ⟨0, 1⟩
+@[expose] def v0 : Ryba2D := ⟨0, 1⟩
 /-- Second generating primitive axis `a1 = (-1/2, 1)` of `Ryba2D`. -/
-def a1 : Ryba2D := ⟨-1 / 2, 1⟩
+@[expose] def a1 : Ryba2D := ⟨-1 / 2, 1⟩
 /-- Two-element generating set `{a0, a1}` of primitive axes in `Ryba2D`. -/
-def axes : Set Ryba2D := {a0, a1}
+@[expose] def axes : Set Ryba2D := {a0, a1}
 /-- Unfolding characterization of `Ryba2D.axes`. -/
 theorem axes_def : axes = ({a0, a1} : Set Ryba2D) := rfl
 @[simp, grind =] theorem a0_x : a0.x = 1 := rfl
@@ -650,13 +651,13 @@ theorem axes_def : axes = ({a0, a1} : Set Ryba2D) := rfl
 @[simp, grind =] theorem a1_x : a1.x = -1 / 2 := rfl
 @[simp, grind =] theorem a1_y : a1.y = 1 := rfl
 /-- `Ryba2D` is nontrivial (`0 ≠ a0`). -/
-instance instNontrivial : Nontrivial Ryba2D :=
+@[expose] instance instNontrivial : Nontrivial Ryba2D :=
   ⟨⟨0, a0, fun h ↦ zero_ne_one (congrArg x h)⟩⟩
 @[simp, grind =] theorem a0_mul_a0 : a0 * a0 = a0 := by ext <;> norm_num
 @[simp, grind =] theorem a0_mul_v0 : a0 * v0 = -v0 := by ext <;> norm_num
 @[simp, grind =] theorem v0_mul_v0 : v0 * v0 = (-3 / 4 : ℚ) • a0 := by ext <;> norm_num
 /-- Involutive `ℚ`-algebra automorphism of `Ryba2D` exchanging `a0` and `a1`. -/
-def swapEquiv : Ryba2D ≃ₙₐ[ℚ] Ryba2D where
+@[expose] def swapEquiv : Ryba2D ≃ₙₐ[ℚ] Ryba2D where
   toFun u := ⟨-(1 / 2 : ℚ) * u.x + (3 / 4 : ℚ) * u.y, u.x + (1 / 2 : ℚ) * u.y⟩
   invFun u := ⟨-(1 / 2 : ℚ) * u.x + (3 / 4 : ℚ) * u.y, u.x + (1 / 2 : ℚ) * u.y⟩
   left_inv u := by ext <;> simp <;> ring
@@ -768,7 +769,7 @@ theorem isSimple : NonAssocAlgebra.IsSimple ℚ Ryba2D := by
   rw [eq_top_iff]; intro w _; rw [eq_smul_a0_add_smul_v0 w]
   exact I.add_mem (I.smul_mem w.x ha0v0.1) (I.smul_mem w.y ha0v0.2)
 /-- Positive-definite Frobenius form `B(u, w) = u.x * w.x + (3/4) * u.y * w.y` on `Ryba2D`. -/
-def frobeniusForm : LinearMap.BilinForm ℚ Ryba2D :=
+@[expose] def frobeniusForm : LinearMap.BilinForm ℚ Ryba2D :=
   LinearMap.mk₂ ℚ (fun u w ↦ u.x * w.x + (3 / 4 : ℚ) * u.y * w.y)
     (fun _ _ _ ↦ by simp only [add_x, add_y]; ring)
     (fun _ _ _ ↦ by simp only [smul_x, smul_y, smul_eq_mul]; ring)

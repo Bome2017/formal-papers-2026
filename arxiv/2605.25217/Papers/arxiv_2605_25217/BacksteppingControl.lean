@@ -43,7 +43,7 @@ $U(z, t) = \int_{C(z)} \mathcal{K}(z, y) v(y, t)\,d\ell(y)$ (Theorem 2 is formal
   `Papers.arxiv_2605_25217.rescaledG`,
   `Papers.arxiv_2605_25217.rescaledF`,
   `Papers.arxiv_2605_25217.rescaledCharState_pde_and_bc`: spatial-temporal rescaling from
-  $[0, T(\rho)]$ to $[0, 1]$ (`\eqref{barv-def}`--`\eqref{c_9_pre}`).
+  $[0, T(\rho)]$ to $[0, 1]$ (Eqs. (30)–(32)).
 * `Papers.arxiv_2605_25217.reactionExponent`,
   `Papers.arxiv_2605_25217.absorbedCharState`,
   `Papers.arxiv_2605_25217.unabsorbedCharState`,
@@ -51,8 +51,8 @@ $U(z, t) = \int_{C(z)} \mathcal{K}(z, y) v(y, t)\,d\ell(y)$ (Theorem 2 is formal
   `Papers.arxiv_2605_25217.absorbedF`,
   `Papers.arxiv_2605_25217.isNormalizedHyperbolicSol_absorbedCharState`,
   `Papers.arxiv_2605_25217.satisfiesReducedSystem_of_normalizedHyperbolicSol`: exponential
-  absorption of the reaction term (`\eqref{Lambda-def}`--`\eqref{c_9}`) and equivalence with
-  the reduced 1D continuum system `\eqref{c_1}`--`\eqref{c_2}`.
+  absorption of the reaction term (Eqs. (33)–(36)) and equivalence with
+  the reduced 1D continuum system Eqs. (15)–(16).
 * `Papers.arxiv_2605_25217.C1CoefficientsAlongCharacteristics`,
   `Papers.arxiv_2605_25217.leafBacksteppingKernel`,
   `Papers.arxiv_2605_25217.contDiffOn_leafBacksteppingKernel`,
@@ -65,21 +65,21 @@ $U(z, t) = \int_{C(z)} \mathcal{K}(z, y) v(y, t)\,d\ell(y)$ (Theorem 2 is formal
   `Papers.arxiv_2605_25217.backsteppingFeedbackLaw_eq_arcLength`,
   `Papers.arxiv_2605_25217.backsteppingFeedbackLaw_congr`,
   `Papers.arxiv_2605_25217.backsteppingFeedbackLaw_iff_normalizedFeedback`: leafwise
-  backstepping kernel (`\eqref{kernel_1}`--`\eqref{kernel_2}`), feedback gain kernels
-  (`\eqref{gain_K}`), arc-length representation (`\eqref{control_law_u}`--`\eqref{control_law_x}`),
-  and boundary feedback equivalence (`\eqref{control_tilde}`--`\eqref{control_barv}`).
+  backstepping kernel (Eqs. (40)–(41)), feedback gain kernels
+  (Eq. (47)), arc-length representation (Eqs. (44)–(46)),
+  and boundary feedback equivalence (Eqs. (42)–(43)).
 
 ## Source correspondence
 
 * `Paper_1.tex` (`arXiv:2605.25217v1`):
-  - Section 4, Equations `\eqref{barv-def}`--`\eqref{c_9_pre}` (lines 635–685):
+  - Section 4, Equations Eqs. (30)–(32) (lines 635–685):
     `normalizedCharState`, `rescaledLambda`, `rescaledG`, `rescaledF`,
     `rescaledCharState_pde_and_bc`.
-  - Section 4, Equations `\eqref{Lambda-def}`--`\eqref{c_9}` (lines 686–749):
+  - Section 4, Equations Eqs. (33)–(36) (lines 686–749):
     `reactionExponent`, `absorbedCharState`, `unabsorbedCharState`, `absorbedG`, `absorbedF`,
     `isNormalizedHyperbolicSol_absorbedCharState`,
     `satisfiesReducedSystem_of_normalizedHyperbolicSol`.
-  - Section 4, Equations `\eqref{target_1}`--`\eqref{gain_K}` (lines 750–844):
+  - Section 4, Equations Eqs. (37)–(47) (lines 750–844):
     `leafBacksteppingKernel`, `contDiffOn_leafBacksteppingKernel`,
     `leafBacksteppingKernel_goursat_pde`, `leafBacksteppingKernel_zero_snd`, `leafTargetState`,
     `charFeedbackGain`, `physicalFeedbackKernel`, `backsteppingFeedbackLaw`,
@@ -230,7 +230,7 @@ private lemma contDiffOn_norm_of_ne_zero {E : Type*} [NormedAddCommGroup E] [Inn
 
 end Helpers
 
-/-! ### 1. Interval Normalization `[0, T(ρ)] → [0, 1]` (`\eqref{barv-def}`--`\eqref{c_9_pre}`) -/
+/-! ### 1. Interval Normalization `[0, T(ρ)] → [0, 1]` (Eqs. (30)–(32)) -/
 
 section IntervalNormalization
 
@@ -238,7 +238,8 @@ variable {n : ℕ}
 
 /-- The **normalized characteristic state** $\bar{v}(\bar{\sigma}, \rho, \bar{t}) =
 u(T(\rho)\bar{\sigma}, \rho, T(\rho)\bar{t})$ on $[0, 1] \times [0, +\infty)$
-(`\eqref{barv-def}`). -/
+(Eq. (30)). -/
+@[nolint defsWithUnderscore]
 def normalizedCharState (D : NonTrappingDomain n)
     (u : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ)
     (σbar : ℝ) (ρ : EuclideanSpace ℝ (Fin n)) (tbar : ℝ) : ℝ :=
@@ -254,6 +255,7 @@ theorem normalizedCharState_def (D : NonTrappingDomain n)
 
 /-- Rescaled reaction coefficient $\bar{\lambda}(\bar{\sigma}, \rho) =
 T(\rho)\,\hat{\lambda}(T(\rho)\bar{\sigma}, \rho)$. -/
+@[nolint defsWithUnderscore]
 def rescaledLambda (D : NonTrappingDomain n) (lam : EuclideanSpace ℝ (Fin n) → ℝ)
     (σbar : ℝ) (ρ : EuclideanSpace ℝ (Fin n)) : ℝ :=
   transitTime D.Ω D.a ρ * transformedLambda D lam (transitTime D.Ω D.a ρ * σbar) ρ
@@ -267,6 +269,7 @@ theorem rescaledLambda_def (D : NonTrappingDomain n) (lam : EuclideanSpace ℝ (
 
 /-- Rescaled recirculation coefficient $\bar{g}(\bar{\sigma}, \rho) =
 T(\rho)\,\hat{g}(T(\rho)\bar{\sigma}, \rho)$. -/
+@[nolint defsWithUnderscore]
 def rescaledG (D : NonTrappingDomain n) (g : EuclideanSpace ℝ (Fin n) → ℝ)
     (σbar : ℝ) (ρ : EuclideanSpace ℝ (Fin n)) : ℝ :=
   transitTime D.Ω D.a ρ * transformedG D g (transitTime D.Ω D.a ρ * σbar) ρ
@@ -280,6 +283,7 @@ theorem rescaledG_def (D : NonTrappingDomain n) (g : EuclideanSpace ℝ (Fin n) 
 
 /-- Rescaled nonlocal kernel $\bar{f}(\bar{\sigma}, \rho, \bar{y}) =
 T(\rho)^2\,\hat{f}(T(\rho)\bar{\sigma}, \rho, T(\rho)\bar{y})$. -/
+@[nolint defsWithUnderscore]
 def rescaledF (D : NonTrappingDomain n)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
     (σbar : ℝ) (ρ : EuclideanSpace ℝ (Fin n)) (ybar : ℝ) : ℝ :=
@@ -295,7 +299,7 @@ theorem rescaledF_def (D : NonTrappingDomain n)
         transformedF D f (transitTime D.Ω D.a ρ * σbar) ρ (transitTime D.Ω D.a ρ * ybar) := by
   rw [rescaledF]
 
-/-- Under Assumption `\ref{ass5}`, the rescaled coefficients $\bar{\lambda}(\cdot, \rho)$,
+/-- Under Assumption 4, the rescaled coefficients $\bar{\lambda}(\cdot, \rho)$,
 $\bar{g}(\cdot, \rho)$, and $\bar{f}(\cdot, \rho, \cdot)$ are continuous on $[0, 1]$ and
 $[0, 1]^2$, respectively, for every $\rho \in \Gamma^-$. -/
 theorem continuousOn_rescaledCoeffs {D : NonTrappingDomain n}
@@ -321,12 +325,12 @@ theorem continuousOn_rescaledCoeffs {D : NonTrappingDomain n}
       (hg.comp (continuous_const.mul continuous_id).continuousOn hscale)).congr fun _ _ ↦ rfl,
     (continuousOn_const.mul (hf.comp hcont_pair.continuousOn hpair)).congr fun _ _ ↦ rfl⟩
 
-/-- **Interval normalization (`\eqref{c_8_pre}`--`\eqref{c_9_pre}`)**: if $u$ solves the reduced
-1D system `\eqref{c_1}`--`\eqref{c_2}`, then on every leaf $\rho \in \Gamma^-$ the normalized
+/-- **Interval normalization (Eqs. (31)–(32))**: if $u$ solves the reduced
+1D system Eqs. (15)–(16), then on every leaf $\rho \in \Gamma^-$ the normalized
 state $\bar{v}(\bar{\sigma}, \rho, \bar{t}) = u(T(\rho)\bar{\sigma}, \rho, T(\rho)\bar{t})$
 belongs to $C([0, 1] \times [0, +\infty)) \cap C^1((0, 1) \times (0, +\infty))$ and solves the
-rescaled PDE `\eqref{c_8_pre}` on $(0, 1) \times (0, +\infty)$ with boundary condition
-`\eqref{c_9_pre}` at $\bar{\sigma} = 1$. -/
+rescaled PDE Eq. (31) on $(0, 1) \times (0, +\infty)$ with boundary condition
+Eq. (32) at $\bar{\sigma} = 1$. -/
 theorem rescaledCharState_pde_and_bc {D : NonTrappingDomain n}
     {lam g : EuclideanSpace ℝ (Fin n) → ℝ}
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ}
@@ -408,7 +412,7 @@ theorem rescaledCharState_pde_and_bc {D : NonTrappingDomain n}
 
 end IntervalNormalization
 
-/-! ### 2. Reaction Absorption (`\eqref{Lambda-def}`--`\eqref{c_9}`) -/
+/-! ### 2. Reaction Absorption (Eqs. (33)–(36)) -/
 
 section ReactionAbsorption
 
@@ -416,7 +420,8 @@ variable {n : ℕ}
 
 /-- The exponential integrating-factor exponent
 $\Lambda(\bar{\sigma}, \rho) = \int_0^{\bar{\sigma}} \bar{\lambda}(\xi, \rho)\,d\xi$
-(`\eqref{Lambda-def}`). -/
+(Eq. (33)). -/
+@[nolint defsWithUnderscore]
 def reactionExponent (D : NonTrappingDomain n) (lam : EuclideanSpace ℝ (Fin n) → ℝ)
     (σbar : ℝ) (ρ : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∫ ξ in (0 : ℝ)..σbar, rescaledLambda D lam ξ ρ
@@ -436,7 +441,8 @@ theorem reactionExponent_zero (D : NonTrappingDomain n)
 
 /-- The reaction-absorbed normalized state
 $w(\bar{\sigma}, \rho, \bar{t}) = e^{\Lambda(\bar{\sigma}, \rho)}\,
-\bar{v}(\bar{\sigma}, \rho, \bar{t})$ (`\eqref{tilde_v_def_final}`). -/
+\bar{v}(\bar{\sigma}, \rho, \bar{t})$ (Eq. (34)). -/
+@[nolint defsWithUnderscore]
 def absorbedCharState (D : NonTrappingDomain n) (lam : EuclideanSpace ℝ (Fin n) → ℝ)
     (u : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ)
     (σbar : ℝ) (ρ : EuclideanSpace ℝ (Fin n)) (tbar : ℝ) : ℝ :=
@@ -454,6 +460,7 @@ theorem absorbedCharState_def (D : NonTrappingDomain n) (lam : EuclideanSpace �
 back to physical characteristic coordinates
 $u(\sigma, \rho, t) = e^{-\Lambda(\sigma / T(\rho), \rho)}\,
 w(\sigma / T(\rho), \rho, t / T(\rho))$. -/
+@[nolint defsWithUnderscore]
 def unabsorbedCharState (D : NonTrappingDomain n) (lam : EuclideanSpace ℝ (Fin n) → ℝ)
     (w : EuclideanSpace ℝ (Fin n) → ℝ → ℝ → ℝ)
     (σ : ℝ) (ρ : EuclideanSpace ℝ (Fin n)) (t : ℝ) : ℝ :=
@@ -471,6 +478,7 @@ theorem unabsorbedCharState_def (D : NonTrappingDomain n) (lam : EuclideanSpace 
 
 /-- Absorbed recirculation coefficient
 $G(\bar{\sigma}, \rho) = \bar{g}(\bar{\sigma}, \rho)\,e^{\Lambda(\bar{\sigma}, \rho)}$. -/
+@[nolint defsWithUnderscore]
 def absorbedG (D : NonTrappingDomain n) (lam g : EuclideanSpace ℝ (Fin n) → ℝ)
     (σbar : ℝ) (ρ : EuclideanSpace ℝ (Fin n)) : ℝ :=
   rescaledG D g σbar ρ * Real.exp (reactionExponent D lam σbar ρ)
@@ -485,6 +493,7 @@ theorem absorbedG_def (D : NonTrappingDomain n) (lam g : EuclideanSpace ℝ (Fin
 /-- Absorbed nonlocal kernel
 $F(\bar{\sigma}, \rho, \bar{y}) = \bar{f}(\bar{\sigma}, \rho, \bar{y})\,
 e^{\Lambda(\bar{\sigma}, \rho) - \Lambda(\bar{y}, \rho)}$. -/
+@[nolint defsWithUnderscore]
 def absorbedF (D : NonTrappingDomain n) (lam : EuclideanSpace ℝ (Fin n) → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
     (σbar : ℝ) (ρ : EuclideanSpace ℝ (Fin n)) (ybar : ℝ) : ℝ :=
@@ -500,7 +509,7 @@ theorem absorbedF_def (D : NonTrappingDomain n) (lam : EuclideanSpace ℝ (Fin n
         Real.exp (reactionExponent D lam σbar ρ - reactionExponent D lam ybar ρ) := by
   rw [absorbedF]
 
-/-- Under Assumption `\ref{ass5}`, the absorbed coefficients $G(\cdot, \rho)$ and
+/-- Under Assumption 4, the absorbed coefficients $G(\cdot, \rho)$ and
 $F(\cdot, \rho, \cdot)$ are continuous on $[0, 1]$ and $\mathcal{T}$, respectively, for every
 $\rho \in \Gamma^-$. -/
 theorem continuousOn_absorbedCoeffs {D : NonTrappingDomain n}
@@ -522,11 +531,11 @@ theorem continuousOn_absorbedCoeffs {D : NonTrappingDomain n}
   exact ((hf.mul (Real.continuous_exp.comp_continuousOn (hΛ1.sub hΛ2))).congr
     fun _ _ ↦ rfl).mono BacksteppingKernel.backsteppingTriangle_subset_unitSquare
 
-/-- **Reaction absorption (`\eqref{c_8}`--`\eqref{c_9}`)**: under Assumption `\ref{ass5}`, if $u$
-solves `\eqref{c_1}`--`\eqref{c_2}`, then on every leaf $\rho \in \Gamma^-$ the absorbed state
+/-- **Reaction absorption (Eqs. (35)–(36))**: under Assumption 4, if $u$
+solves Eqs. (15)–(16), then on every leaf $\rho \in \Gamma^-$ the absorbed state
 $w(\bar{\sigma}, \rho, \bar{t}) = e^{\Lambda(\bar{\sigma}, \rho)}\bar{v}(\bar{\sigma}, \rho,
 \bar{t})$ satisfies `BacksteppingKernel.IsNormalizedHyperbolicSol` for the reaction-free
-normalized PDE `\eqref{c_8}`--`\eqref{c_9}`. -/
+normalized PDE Eqs. (35)–(36). -/
 theorem isNormalizedHyperbolicSol_absorbedCharState {D : NonTrappingDomain n}
     {lam g : EuclideanSpace ℝ (Fin n) → ℝ}
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ}
@@ -614,9 +623,9 @@ theorem isNormalizedHyperbolicSol_absorbedCharState {D : NonTrappingDomain n}
       (hu.ic ρ hρ (T * σbar) (mapsTo_mul_Icc hT hσbar))
 
 /-- **Converse reduction from normalized hyperbolic solutions**: if $w(\rho, \cdot, \cdot)$ solves
-the reaction-free normalized system `\eqref{c_8}`--`\eqref{c_9}` on every leaf $\rho \in \Gamma^-$,
+the reaction-free normalized system Eqs. (35)–(36) on every leaf $\rho \in \Gamma^-$,
 then $u = \mathrm{unabsorbedCharState}(w)$ solves the reduced 1D continuum system
-`\eqref{c_1}`--`\eqref{c_2}` (`SatisfiesReducedSystem`). -/
+Eqs. (15)–(16) (`SatisfiesReducedSystem`). -/
 theorem satisfiesReducedSystem_of_normalizedHyperbolicSol {D : NonTrappingDomain n}
     {lam g : EuclideanSpace ℝ (Fin n) → ℝ}
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ}
@@ -806,7 +815,7 @@ theorem satisfiesReducedSystem_of_normalizedHyperbolicSol {D : NonTrappingDomain
 end ReactionAbsorption
 
 /-! ### 3. Leafwise Backstepping Kernel, Target System, and Feedback Law
-(`\eqref{target_1}`--`\eqref{gain_K}`) -/
+(Eqs. (37)–(47)) -/
 
 section BacksteppingKernelAndFeedback
 
@@ -815,6 +824,7 @@ variable {n : ℕ}
 /-- Leafwise $C^1$ regularity of the PDE coefficients $\lambda$, $g$, $f$, and velocity $a$ along
 every characteristic curve $\sigma \mapsto \phi(\sigma; \rho)$ ($\rho \in \Gamma^-$,
 $\sigma \in [0, \tau^+(\rho)]$). -/
+@[nolint defsWithUnderscore]
 def C1CoefficientsAlongCharacteristics (D : NonTrappingDomain n)
     (lam g : EuclideanSpace ℝ (Fin n) → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
@@ -839,7 +849,7 @@ theorem c1CoefficientsAlongCharacteristics_def (D : NonTrappingDomain n)
           (Set.Icc 0 (entryTime D.Ω D.a ρ))) := by
   rw [C1CoefficientsAlongCharacteristics]
 
-/-- Leafwise $C^1$ regularity along characteristics implies Assumption `\ref{ass5}`. -/
+/-- Leafwise $C^1$ regularity along characteristics implies Assumption 4. -/
 theorem C1CoefficientsAlongCharacteristics.continuityAlongCharacteristics
     {D : NonTrappingDomain n}
     {lam g : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -947,7 +957,8 @@ theorem contDiffOn_absorbedCoeffs {D : NonTrappingDomain n}
 /-- The **leafwise backstepping kernel** $k(\bar{\sigma}, \bar{y}; \rho)$ on
 $\mathcal{T} = \{(\bar{\sigma}, \bar{y}) : 0 \le \bar{y} \le \bar{\sigma} \le 1\}$ associated to
 the normalized absorbed coefficients $(G(\cdot, \rho), F(\cdot, \rho, \cdot))$
-(`\eqref{kernel_1}`--`\eqref{kernel_2}`). -/
+(Eqs. (40)–(41)). -/
+@[nolint defsWithUnderscore]
 def leafBacksteppingKernel (D : NonTrappingDomain n)
     (lam g : EuclideanSpace ℝ (Fin n) → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -979,7 +990,7 @@ theorem contDiffOn_leafBacksteppingKernel {D : NonTrappingDomain n}
   obtain ⟨hG, hF⟩ := contDiffOn_absorbedCoeffs hcoeff hρ
   exact BacksteppingKernel.contDiffOn_backsteppingKernel hG hF
 
-/-- **Goursat kernel PDE (`\eqref{kernel_1}`)**: on $\mathrm{int}(\mathcal{T})$,
+/-- **Goursat kernel PDE (Eq. (40))**: on $\mathrm{int}(\mathcal{T})$,
 $\partial_{\bar{\sigma}} k + \partial_{\bar{y}} k =
 \int_{\bar{y}}^{\bar{\sigma}} k(\bar{\sigma}, \xi; \rho) F(\xi, \rho, \bar{y})\,d\xi -
 F(\bar{\sigma}, \rho, \bar{y})$. -/
@@ -997,7 +1008,7 @@ theorem leafBacksteppingKernel_goursat_pde {D : NonTrappingDomain n}
   obtain ⟨hG, hF⟩ := contDiffOn_absorbedCoeffs hcoeff hρ
   exact BacksteppingKernel.backsteppingKernel_goursat_pde hG hF hp
 
-/-- **Kernel boundary condition (`\eqref{kernel_2}`)**: along $\bar{y} = 0$,
+/-- **Kernel boundary condition (Eq. (41))**: along $\bar{y} = 0$,
 $k(\bar{\sigma}, 0; \rho) = \int_0^{\bar{\sigma}} k(\bar{\sigma}, \bar{y}; \rho)
 G(\bar{y}, \rho)\,d\bar{y} - G(\bar{\sigma}, \rho)$. -/
 theorem leafBacksteppingKernel_zero_snd {D : NonTrappingDomain n}
@@ -1016,7 +1027,8 @@ theorem leafBacksteppingKernel_zero_snd {D : NonTrappingDomain n}
 /-- The **leafwise backstepping target state**
 $\bar{w}(\bar{\sigma}, \rho, \bar{t}) = w(\bar{\sigma}, \rho, \bar{t}) -
 \int_0^{\bar{\sigma}} k(\bar{\sigma}, \bar{y}; \rho)\,w(\bar{y}, \rho, \bar{t})\,d\bar{y}$
-(`\eqref{target_1}`--`\eqref{target_2}`). -/
+(Eqs. (37)–(38)). -/
+@[nolint defsWithUnderscore]
 def leafTargetState (D : NonTrappingDomain n)
     (lam g : EuclideanSpace ℝ (Fin n) → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -1039,6 +1051,7 @@ theorem leafTargetState_def (D : NonTrappingDomain n)
 /-- **Characteristic feedback gain** along each leaf $\rho \in \Gamma^-$:
 $K(\sigma; \rho) := \frac{1}{T(\rho)}\,k(1, \sigma/T(\rho); \rho)\,
 e^{\Lambda(\sigma / T(\rho), \rho) - \Lambda(1, \rho)}$. -/
+@[nolint defsWithUnderscore]
 def charFeedbackGain (D : NonTrappingDomain n)
     (lam g : EuclideanSpace ℝ (Fin n) → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -1060,8 +1073,9 @@ theorem charFeedbackGain_def (D : NonTrappingDomain n)
           reactionExponent D lam 1 ρ) := by
   rw [charFeedbackGain]
 
-/-- **Physical-space backstepping feedback kernel** (`\eqref{gain_K}`):
+/-- **Physical-space backstepping feedback kernel** (Eq. (47)):
 $\mathcal{K}(z, y) = K(\sigma(y); \rho(z)) / |a(y)|$. -/
+@[nolint defsWithUnderscore]
 def physicalFeedbackKernel (D : NonTrappingDomain n)
     (lam g : EuclideanSpace ℝ (Fin n) → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -1079,8 +1093,9 @@ theorem physicalFeedbackKernel_def (D : NonTrappingDomain n)
         ‖D.a y‖ := by
   rw [physicalFeedbackKernel]
 
-/-- **Backstepping boundary feedback law** (`\eqref{control_law_u}`--`\eqref{control_law_x}`):
+/-- **Backstepping boundary feedback law** (Eqs. (44)–(46)):
 $U(v, z) = \int_0^{T(\rho(z))} K(\sigma; \rho(z))\,v(\phi(\sigma; \rho(z)))\,d\sigma$. -/
+@[nolint defsWithUnderscore]
 def backsteppingFeedbackLaw (D : NonTrappingDomain n)
     (lam g : EuclideanSpace ℝ (Fin n) → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -1102,8 +1117,8 @@ theorem backsteppingFeedbackLaw_def (D : NonTrappingDomain n)
           v (charFlow D.a σ (recirculationPoint D.Ω D.a z)) := by
   rw [backsteppingFeedbackLaw]
 
-/-- **Arc-length representation of the feedback law (`\eqref{control_law_u}` ↔
-`\eqref{control_law_x}`)**: for every inflow point $z \in \Gamma^+$,
+/-- **Arc-length representation of the feedback law (Eq. (44) ↔
+Eq. (46))**: for every inflow point $z \in \Gamma^+$,
 $U(v, z) = \int_{\tau^-(z)}^0 \mathcal{K}(z, \phi(s; z))\,v(\phi(s; z))\,|a(\phi(s; z))|\,ds$. -/
 theorem backsteppingFeedbackLaw_eq_arcLength (D : NonTrappingDomain n)
     (lam g : EuclideanSpace ℝ (Fin n) → ℝ)
@@ -1218,8 +1233,8 @@ private lemma backsteppingFeedbackLaw_leaf_eq_exp_mul (D : NonTrappingDomain n)
             (Real.exp (reactionExponent D lam ybar ρ) * v (charFlow D.a (T * ybar) ρ))) := by
         rw [hTT]; ring
 
-/-- **Boundary feedback equivalence (`\eqref{control_tilde}` ↔ `\eqref{control_barv}` ↔
-`\eqref{control_law_u}`)**: along any characteristic leaf $\rho \in \Gamma^-$, the physical
+/-- **Boundary feedback equivalence (Eq. (42) ↔ Eq. (43) ↔
+Eq. (44))**: along any characteristic leaf $\rho \in \Gamma^-$, the physical
 boundary condition $u(T(\rho), \rho, t) = U(u \circ \Psi(\cdot, t), \phi(T(\rho); \rho))$ is
 equivalent to the normalized backstepping boundary feedback condition
 $w(1, \rho, t / T(\rho)) = \mathcal{B}_{k(\cdot,\cdot;\rho)}(w(\cdot, \rho, \cdot))(t / T(\rho))$.

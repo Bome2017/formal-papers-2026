@@ -56,7 +56,11 @@ counterparts:
 - `Papers.arxiv_2601_00350.exists_uniformlyOptimalPlan_discrete`,
   `Papers.arxiv_2601_00350.exists_uniformlyOptimalPlan_continuous`,
   `Papers.arxiv_2601_00350.isUniformlyOptimalPlan_waterFillingPlan_discrete`,
-  `Papers.arxiv_2601_00350.isUniformlyOptimalPlan_waterFillingPlan_continuous`.
+  `Papers.arxiv_2601_00350.isUniformlyOptimalPlan_waterFillingPlan_continuous`,
+  `Papers.arxiv_2601_00350.ae_eq_waterFillingPlan_of_isUniformlyOptimalPlan`,
+  `Papers.arxiv_2601_00350.ae_forall_nat_eq_waterFillingPlan_of_isUniformlyOptimalPlan`,
+  `Papers.arxiv_2601_00350.eq_waterFillingPlan_of_isUniformlyOptimalPlan_count`,
+  `Papers.arxiv_2601_00350.isUniformlyOptimalPlan_zero_at_singleton_continuous`.
 - `Papers.arxiv_2601_00350.twoCellFinset`,
   `Papers.arxiv_2601_00350.twoCellSet`,
   `Papers.arxiv_2601_00350.twoCellDensity`,
@@ -85,14 +89,14 @@ Source paper: Liang Hong, *The true detection probability versus the subjective 
 probability of a uniformly optimal search plan*, `arXiv:2601.00350v1`
 (`TrueVsSubjective_optimalsearch_Arvix_v1.tex`):
 
-- Equations `\label{eq:trueprob}` and `\label{eq:truemean}`: `trueDetectionProb`,
+- Section 2, Equations (2) and (3) (lines 189, 216): `trueDetectionProb`,
   `subjectiveMeanTime`, `trueMeanTime`, `subjectiveMeanTime_eq_trueMeanTime_of_eq`,
   `subjectiveMeanTime_le_trueMeanTime`, `subjectiveMeanTime_lt_trueMeanTime`,
   `subjectiveMeanTime_lt_trueMeanTime_iff`, `trueMeanTime_le_trueMeanTime`,
   `trueMeanTime_lt_trueMeanTime`, `aemeasurable_restrict_Ici_of_isEffortSchedule`.
-- Uniformly optimal search plan existence `\label{thm:unifexistence}`:
+- Section 2, Theorem 2.1 (lines 238–245):
   `exists_uniformlyOptimalPlan_discrete`, `exists_uniformlyOptimalPlan_continuous`.
-- Uniformly optimal water-filling representation `\label{thm:unifopt}`:
+- Section 2, Theorem 2.2 (lines 250–275):
   `isUniformlyOptimalPlan_waterFillingPlan_discrete`,
   `isUniformlyOptimalPlan_waterFillingPlan_continuous`.
 - Discrete two-cell exponential setup: `twoCellFinset`, `twoCellSet`,
@@ -104,10 +108,15 @@ probability of a uniformly optimal search plan*, `arXiv:2601.00350v1`
 
 ## Formalization Notes
 
-None.
+1. **Continuous measurability and dimension hypotheses (Section 2, Theorems 2.1(ii) and 2.2,
+   lines 169, 243, 250–275)**: `exists_uniformlyOptimalPlan_continuous` makes explicit the ambient
+   dimension positivity `0 < n` (stated in Section 2, line 169), possibility-region measurability
+   `MeasurableSet s`, and `AEStronglyMeasurable (fun x ↦ d x y) (volume.restrict s)` for Lebesgue
+   integration; `isUniformlyOptimalPlan_waterFillingPlan_continuous` likewise assumes product
+   measurability `AEStronglyMeasurable (fun x ↦ d x y * π x) (volume.restrict s)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Optimization.OptimalSearch
 open scoped ENNReal Topology
@@ -120,6 +129,7 @@ section TrueDetectionAndMeanTime
 
 /-- True (objective) probability of detection `d x₀ (f x₀)` under allocation `f` when the target
 is located at `x₀`. -/
+@[expose]
 def trueDetectionProb {X : Type*} (d : X → ℝ → ℝ) (x₀ : X) (f : X → ℝ) : ℝ := d x₀ (f x₀)
 
 /-- Definitional unfolding of `trueDetectionProb`. -/
@@ -153,6 +163,7 @@ theorem trueDetectionProb_zero {X : Type*} {s : Set X} {d : X → ℝ → ℝ} {
 
 /-- Expected time to detection `∫⁻ t in [0, ∞), ENNReal.ofReal (1 - P[φ(·, t)])` under the
 subjective detection probability. -/
+@[expose]
 noncomputable def subjectiveMeanTime {X : Type*} [MeasurableSpace X] (μ : Measure X) (s : Set X)
     (π : X → ℝ) (d : X → ℝ → ℝ) (φ : X → ℝ → ℝ) : ℝ≥0∞ :=
   ∫⁻ t in Ici (0 : ℝ), ENNReal.ofReal (1 - subjectiveDetectionProb μ s π d (fun x ↦ φ x t))
@@ -166,6 +177,7 @@ theorem subjectiveMeanTime_def {X : Type*} [MeasurableSpace X] (μ : Measure X) 
 
 /-- Expected time to detection `∫⁻ t in [0, ∞), ENNReal.ofReal (1 - P#[φ(·, t)])` under the true
 detection probability at true target location `x₀`. -/
+@[expose]
 noncomputable def trueMeanTime {X : Type*} (d : X → ℝ → ℝ) (x₀ : X) (φ : X → ℝ → ℝ) : ℝ≥0∞ :=
   ∫⁻ t in Ici (0 : ℝ), ENNReal.ofReal (1 - trueDetectionProb d x₀ (fun x ↦ φ x t))
 
@@ -392,6 +404,109 @@ theorem isUniformlyOptimalPlan_waterFillingPlan_continuous {n : ℕ}
   isUniformlyOptimalPlan_waterFillingPlan hπ hd hd_meas
     (isEffortSchedule_iff.mp hE).1 (isEffortSchedule_iff.mp hE).2.1
 
+/-- Any uniformly optimal search plan for a target density `π`, regular detection function `d`, and
+effort schedule `E` agrees `μ.restrict s`-almost everywhere with Stone's canonical
+`waterFillingPlan` at every horizon `t ≥ 0`. -/
+theorem ae_eq_waterFillingPlan_of_isUniformlyOptimalPlan {X : Type*} [MeasurableSpace X]
+    {μ : Measure X} {s : Set X} {π : X → ℝ} {d : X → ℝ → ℝ} {E : ℝ → ℝ} {φStar : X → ℝ → ℝ}
+    (hπ : IsTargetDensityOn μ s π) (hd : IsRegularDetectionOn s d)
+    (hd_meas : ∀ y ≥ 0, AEStronglyMeasurable (fun x ↦ d x y * π x) (μ.restrict s))
+    (hE : IsEffortSchedule E) (hφStar : IsUniformlyOptimalPlan μ s π d E φStar) :
+    ∀ t ≥ 0,
+      (fun x ↦ φStar x t) =ᵐ[μ.restrict s] fun x ↦ waterFillingPlan μ s π d E x t := by
+  have hwf_in : InPlanClass μ s E (waterFillingPlan μ s π d E) :=
+    inPlanClass_waterFillingPlan hπ hd hd_meas hE.1 hE.2.1
+  intro t ht
+  have hf : IsAllocationOn μ s (fun x ↦ φStar x t) := hφStar.1.1.1 t ht
+  have hcost : effortCost μ s (fun x ↦ φStar x t) = E t := hφStar.1.2 t ht
+  have hle₁ : subjectiveDetectionProb μ s π d (fun x ↦ φStar x t) ≤
+      subjectiveDetectionProb μ s π d (fun x ↦ waterFillingPlan μ s π d E x t) :=
+    subjectiveDetectionProb_le_waterFillingPlan hπ hd hd_meas (hE.1 t ht) hf hcost.le
+  have hle₂ : subjectiveDetectionProb μ s π d (fun x ↦ waterFillingPlan μ s π d E x t) ≤
+      subjectiveDetectionProb μ s π d (fun x ↦ φStar x t) :=
+    hφStar.2 _ hwf_in t ht
+  exact (subjectiveDetectionProb_eq_waterFillingPlan_iff hπ hd hd_meas (hE.1 t ht) hf
+    hcost.le).mp (le_antisymm hle₁ hle₂)
+
+/-- Along the countable sequence of nonnegative integer times `k : ℕ`, any uniformly optimal
+search plan agrees with Stone's `waterFillingPlan` simultaneously for `μ.restrict s`-almost every
+`x`. -/
+theorem ae_forall_nat_eq_waterFillingPlan_of_isUniformlyOptimalPlan {X : Type*} [MeasurableSpace X]
+    {μ : Measure X} {s : Set X} {π : X → ℝ} {d : X → ℝ → ℝ} {E : ℝ → ℝ} {φStar : X → ℝ → ℝ}
+    (hπ : IsTargetDensityOn μ s π) (hd : IsRegularDetectionOn s d)
+    (hd_meas : ∀ y ≥ 0, AEStronglyMeasurable (fun x ↦ d x y * π x) (μ.restrict s))
+    (hE : IsEffortSchedule E) (hφStar : IsUniformlyOptimalPlan μ s π d E φStar) :
+    ∀ᵐ x ∂(μ.restrict s), ∀ k : ℕ, φStar x (k : ℝ) = waterFillingPlan μ s π d E x (k : ℝ) :=
+  ae_all_iff.mpr fun k ↦
+    ae_eq_waterFillingPlan_of_isUniformlyOptimalPlan hπ hd hd_meas hE hφStar (k : ℝ) k.cast_nonneg
+
+/-- Pointwise uniqueness in the discrete case: on a countable space with measurable singletons
+under `Measure.count`, every uniformly optimal search plan agrees with Stone's `waterFillingPlan`
+at every `x ∈ s` and every `t ≥ 0`. -/
+theorem eq_waterFillingPlan_of_isUniformlyOptimalPlan_count {X : Type*} [MeasurableSpace X]
+    [MeasurableSingletonClass X] [Countable X] {s : Set X} {π : X → ℝ} {d : X → ℝ → ℝ}
+    {E : ℝ → ℝ} {φStar : X → ℝ → ℝ} (hπ : IsTargetDensityOn Measure.count s π)
+    (hd : IsRegularDetectionOn s d) (hE : IsEffortSchedule E)
+    (hφStar : IsUniformlyOptimalPlan Measure.count s π d E φStar) :
+    ∀ x ∈ s, ∀ t ≥ 0, φStar x t = waterFillingPlan Measure.count s π d E x t := by
+  intro x hx t ht
+  have hae := ae_eq_waterFillingPlan_of_isUniformlyOptimalPlan hπ hd
+    (aestronglyMeasurable_detection_mul_count s π d) hE hφStar t ht
+  by_contra hne
+  have hsub : ({x} : Set X) ⊆ {y | φStar y t ≠ waterFillingPlan Measure.count s π d E y t} :=
+    fun y hy ↦ (mem_singleton_iff.mp hy) ▸ hne
+  have hzero : (Measure.count.restrict s) {x} = 0 :=
+    measure_mono_null hsub (ae_iff.mp hae)
+  rw [Measure.restrict_apply (measurableSet_singleton x), singleton_inter_of_mem hx,
+    Measure.count_singleton] at hzero
+  exact one_ne_zero hzero
+
+/-- Modifying Stone's continuous `waterFillingPlan` to `0` on a single point `x₀` in positive
+dimension `0 < n` preserves `IsUniformlyOptimalPlan` under Lebesgue `volume`, since `{x₀}` is
+Lebesgue-null and `0` is monotone in `t`. -/
+theorem isUniformlyOptimalPlan_zero_at_singleton_continuous {n : ℕ} (hn : 0 < n)
+    {s : Set (EuclideanSpace ℝ (Fin n))} {π : EuclideanSpace ℝ (Fin n) → ℝ}
+    {d : EuclideanSpace ℝ (Fin n) → ℝ → ℝ} {E : ℝ → ℝ}
+    (hπ : IsTargetDensityOn volume s π) (hd : IsRegularDetectionOn s d)
+    (hd_meas : ∀ y ≥ 0, AEStronglyMeasurable (fun x ↦ d x y * π x) (volume.restrict s))
+    (hE : IsEffortSchedule E) (x₀ : EuclideanSpace ℝ (Fin n)) :
+    IsUniformlyOptimalPlan volume s π d E
+      (fun x t ↦ if x = x₀ then 0 else waterFillingPlan volume s π d E x t) := by
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  have : Nontrivial (EuclideanSpace ℝ (Fin n)) := by
+    refine ⟨⟨0, EuclideanSpace.single ⟨0, hn⟩ 1, fun h ↦ ?_⟩⟩
+    have := congr_arg (fun z : EuclideanSpace ℝ (Fin n) ↦ z ⟨0, hn⟩) h
+    simp at this
+  have hwf := isUniformlyOptimalPlan_waterFillingPlan_continuous hπ hd hd_meas hE
+  let φ' : EuclideanSpace ℝ (Fin n) → ℝ → ℝ :=
+    fun x t ↦ if x = x₀ then 0 else waterFillingPlan volume s π d E x t
+  have hnull : (volume.restrict s) {x₀} = 0 :=
+    le_antisymm ((Measure.restrict_apply_le s {x₀}).trans_eq (measure_singleton x₀)) bot_le
+  have hae : ∀ t : ℝ, (fun x ↦ φ' x t) =ᵐ[volume.restrict s]
+      fun x ↦ waterFillingPlan volume s π d E x t := by
+    intro t
+    refine ae_iff.mpr (measure_mono_null (fun x hx ↦ ?_) hnull)
+    by_contra hne
+    exact hx (ite_eq_right_iff.mpr fun h ↦ absurd h hne)
+  refine ⟨⟨⟨fun t ht ↦ ?_, fun x hx ↦ ?_⟩, fun t ht ↦ ?_⟩, fun φ hφ t ht ↦ ?_⟩
+  · have halloc := hwf.1.1.1 t ht
+    refine ⟨fun x hx ↦ ?_, fun x hx ↦ ?_, ?_⟩
+    · by_cases hxx : x = x₀ <;> simp [hxx, halloc.1 x hx]
+    · by_cases hxx : x = x₀ <;> simp [hxx, halloc.2.1 x hx]
+    · exact halloc.2.2.congr (hae t).symm
+  · by_cases hxx : x = x₀
+    · simp only [hxx, ↓reduceIte]
+      exact monotoneOn_const
+    · simpa [hxx] using hwf.1.1.2 x hx
+  · rw [effortCost_def, integral_congr_ae (hae t), ← effortCost_def]
+    exact hwf.1.2 t ht
+  · have hprob : subjectiveDetectionProb volume s π d (fun x ↦ φ' x t) =
+        subjectiveDetectionProb volume s π d (fun x ↦ waterFillingPlan volume s π d E x t) := by
+      rw [subjectiveDetectionProb_def, subjectiveDetectionProb_def]
+      exact integral_congr_ae ((hae t).mono fun x hx ↦ by dsimp at hx ⊢; rw [hx])
+    rw [hprob]
+    exact hwf.2 φ hφ t ht
+
 end WaterFillingSpecializations
 
 /-! ### Two-cell discrete search infrastructure and exponential water-filling closed forms -/
@@ -399,6 +514,7 @@ end WaterFillingSpecializations
 section TwoCellDiscrete
 
 /-- Finite two-cell set `{1, 2} : Finset ℕ`. -/
+@[expose]
 def twoCellFinset : Finset ℕ := {1, 2}
 
 /-- Definitional unfolding of `twoCellFinset`. -/
@@ -434,6 +550,7 @@ theorem totalInvMarginal_twoCellSet (π : ℕ → ℝ) (d : ℕ → ℝ → ℝ)
 
 /-- Two-cell probability mass function on `{1, 2}` assigning `p` to cell `1`, `1 - p` to cell `2`,
 and `0` elsewhere. -/
+@[expose]
 def twoCellDensity (p : ℝ) (x : ℕ) : ℝ := if x = 1 then p else if x = 2 then 1 - p else 0
 
 /-- Definitional unfolding of `twoCellDensity`. -/
@@ -461,6 +578,7 @@ theorem isTargetDensityOn_twoCellDensity {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) 
   · rw [twoCellFinset_def, Finset.sum_pair (by decide)]; simp
 
 /-- Spatially homogeneous Koopman exponential sensor `(x, y) ↦ 1 - exp (-c * y)` with rate `c`. -/
+@[expose]
 noncomputable def expSensor {X : Type*} (c : ℝ) (_ : X) (y : ℝ) : ℝ := 1 - Real.exp (-c * y)
 
 /-- Definitional unfolding of `expSensor`. -/
@@ -737,6 +855,7 @@ theorem integral_radial_sq_fin_two (g : ℝ → ℝ) :
 
 /-- Isotropic centered bivariate Gaussian density
 `(1 / (2 * π * σ ^ 2)) * exp (- ‖x‖ ^ 2 / (2 * σ ^ 2))` on `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose]
 noncomputable def planarGaussian (σ : ℝ) (x : Plane) : ℝ :=
   (1 / (2 * Real.pi * σ ^ 2)) * Real.exp (-‖x‖ ^ 2 / (2 * σ ^ 2))
 

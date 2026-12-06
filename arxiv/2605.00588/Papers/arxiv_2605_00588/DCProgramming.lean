@@ -18,7 +18,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!
 # Difference-of-Convex Reformulation, DCA Descent, and Data-Consistent Polyhedra
 
-Formalization of Section III-C and the data-consistent outer approximation of Section IV of
+Formalization of Section III-C and the data-consistent inner approximation of Section IV of
 `arXiv:2605.00588` under standard Lean axioms:
 
 1. **Repaired DC decomposition and Proposition 1 (`main.tex:296–302`)**: `DCVar`,
@@ -33,7 +33,7 @@ Formalization of Section III-C and the data-consistent outer approximation of Se
 3. **Algorithm 2 (DCA) and monotone descent (`main.tex:304–313`)**: `dcInner`, `dcPack`,
    `dcPGrad`, `hasFDerivAt_dcP`, `hasGradientAt_dcP`, `IsDCAStep`,
    `dca_step_monotone_descent`, and `dca_iterates_antitone`.
-4. **Trust-region stopping criterion (`main.tex:315–322`) and data-consistent outer approximation
+4. **Trust-region stopping criterion (`main.tex:315–322`) and data-consistent inner approximation
    (`main.tex:380–381`)**: `satisfiesDCAStoppingCrit`,
    `reducedLeaderObj_le_of_satisfiesDCAStoppingCrit`,
    `reducedLeaderObj_lt_of_satisfiesDCAStoppingCrit`, `dataConsistentRHS`,
@@ -53,7 +53,7 @@ Formalization of Section III-C and the data-consistent outer approximation of Se
   linear feasible set `dcFeasibleSet` (`proposition1_penalized_trustRegion_bound`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology Matrix
 open scoped NNReal RealInnerProductSpace Gradient
@@ -61,7 +61,7 @@ open scoped NNReal RealInnerProductSpace Gradient
 namespace Papers.arxiv_2605_00588
 
 /-- Joint primal-tariff-multiplier decision space $(x, y, \theta)$ for the DC reformulation. -/
-abbrev DCVar (ι : Type*) (T q : ℕ) : Type _ :=
+@[nolint defsWithUnderscore] abbrev DCVar (ι : Type*) (T q : ℕ) : Type _ :=
   EuclideanSpace ℝ ι × TariffSpace T × EuclideanSpace ℝ (Fin q)
 
 /-! ### Part 1: Repaired DC Decomposition and KKT-Projection Equivalence -/
@@ -72,7 +72,7 @@ variable {q T : ℕ} {ι : Type*} [Fintype ι]
 /-- Linear KKT-constraint set
 $\mathcal{Z}_0 = \{(x, y, \theta) \mid \Theta_A y - \Theta_b - x = G^\top \theta,\, G x \le h,\,
 \theta \ge 0\}$. -/
-def dcFeasibleSet (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
+@[nolint defsWithUnderscore] def dcFeasibleSet (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι) : Set (DCVar ι T q) :=
   {z | eucLin Θ_A z.2.1 - Θ_b - z.1 = eucLin Gᵀ z.2.2 ∧
     z.1 ∈ polyhedron G h ∧ ∀ r : Fin q, 0 ≤ z.2.2 r}
@@ -82,14 +82,14 @@ theorem dcFeasibleSet_def (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι) :
     dcFeasibleSet G h Θ_A Θ_b =
       {z | eucLin Θ_A z.2.1 - Θ_b - z.1 = eucLin Gᵀ z.2.2 ∧
-        z.1 ∈ polyhedron G h ∧ ∀ r : Fin q, 0 ≤ z.2.2 r} := rfl
+        z.1 ∈ polyhedron G h ∧ ∀ r : Fin q, 0 ≤ z.2.2 r} := by rfl
 
 /-- Membership characterization for `dcFeasibleSet`. -/
 @[simp, grind =] theorem mem_dcFeasibleSet_iff {G : Matrix (Fin q) ι ℝ} {h : Fin q → ℝ}
     {Θ_A : Matrix ι (Fin T) ℝ} {Θ_b : EuclideanSpace ℝ ι} {z : DCVar ι T q} :
     z ∈ dcFeasibleSet G h Θ_A Θ_b ↔
       eucLin Θ_A z.2.1 - Θ_b - z.1 = eucLin Gᵀ z.2.2 ∧
-        z.1 ∈ polyhedron G h ∧ ∀ r : Fin q, 0 ≤ z.2.2 r := Iff.rfl
+        z.1 ∈ polyhedron G h ∧ ∀ r : Fin q, 0 ≤ z.2.2 r := by rfl
 
 /-- `dcFeasibleSet` is convex over `ℝ`. -/
 theorem convex_dcFeasibleSet (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
@@ -111,6 +111,7 @@ theorem convex_dcFeasibleSet (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     exact add_nonneg (mul_nonneg ha (hθ₁ r)) (mul_nonneg hb (hθ₂ r))
 
 /-- Repaired first convex component $g_\zeta(x, y, \theta)$ with fixed penalty $\zeta > 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dcG (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ)
     (μ lam yBar : ℝ) (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) (ζ : ℝ)
     (z : DCVar ι T q) : ℝ :=
@@ -127,9 +128,10 @@ theorem dcG_def (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ)
       μ * (⟪onesVec T, z.2.1⟫ - yBar) ^ 2 + lam * ‖z.2.1‖ ^ 2 +
         ζ * ⟪z.2.2, WithLp.toLp 2 h⟫ +
         (1 / 4 : ℝ) * ‖-eucLin (Aᵀ * Λᵀ) z.2.1 + z.1‖ ^ 2 +
-        (ζ / 4 : ℝ) * ‖eucLin Gᵀ z.2.2 - z.1‖ ^ 2 := rfl
+        (ζ / 4 : ℝ) * ‖eucLin Gᵀ z.2.2 - z.1‖ ^ 2 := by rfl
 
 /-- Repaired second convex component $p_\zeta(x, y, \theta)$ with fixed penalty $\zeta > 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dcP (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ)
     (G : Matrix (Fin q) ι ℝ) (ζ : ℝ) (z : DCVar ι T q) : ℝ :=
   (1 / 4 : ℝ) * ‖-eucLin (Aᵀ * Λᵀ) z.2.1 - z.1‖ ^ 2 +
@@ -140,7 +142,7 @@ theorem dcP_def (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ)
     (G : Matrix (Fin q) ι ℝ) (ζ : ℝ) (z : DCVar ι T q) :
     dcP A Λ G ζ z =
       (1 / 4 : ℝ) * ‖-eucLin (Aᵀ * Λᵀ) z.2.1 - z.1‖ ^ 2 +
-        (ζ / 4 : ℝ) * ‖eucLin Gᵀ z.2.2 + z.1‖ ^ 2 := rfl
+        (ζ / 4 : ℝ) * ‖eucLin Gᵀ z.2.2 + z.1‖ ^ 2 := by rfl
 
 private lemma norm_sq_convex_secant {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (u v : E) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
@@ -253,7 +255,7 @@ variable {q T : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Complementary KKT set $\mathcal{Z}_{\mathrm{KKT}} = \{(x, y, \theta) \in \mathcal{Z}_0 \mid
 \langle \theta, h - G x \rangle = 0\}$. -/
-def dcKKTSet (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
+@[nolint defsWithUnderscore] def dcKKTSet (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι) : Set (DCVar ι T q) :=
   {z | z ∈ dcFeasibleSet G h Θ_A Θ_b ∧ ⟪z.2.2, WithLp.toLp 2 h - eucLin G z.1⟫ = 0}
 
@@ -261,13 +263,13 @@ def dcKKTSet (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
 theorem dcKKTSet_def (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι) :
     dcKKTSet G h Θ_A Θ_b =
-      {z | z ∈ dcFeasibleSet G h Θ_A Θ_b ∧ ⟪z.2.2, WithLp.toLp 2 h - eucLin G z.1⟫ = 0} := rfl
+      {z | z ∈ dcFeasibleSet G h Θ_A Θ_b ∧ ⟪z.2.2, WithLp.toLp 2 h - eucLin G z.1⟫ = 0} := by rfl
 
 /-- Membership characterization for `dcKKTSet`. -/
 @[simp, grind =] theorem mem_dcKKTSet_iff {G : Matrix (Fin q) ι ℝ} {h : Fin q → ℝ}
     {Θ_A : Matrix ι (Fin T) ℝ} {Θ_b : EuclideanSpace ℝ ι} {z : DCVar ι T q} :
     z ∈ dcKKTSet G h Θ_A Θ_b ↔
-      z ∈ dcFeasibleSet G h Θ_A Θ_b ∧ ⟪z.2.2, WithLp.toLp 2 h - eucLin G z.1⟫ = 0 := Iff.rfl
+      z ∈ dcFeasibleSet G h Θ_A Θ_b ∧ ⟪z.2.2, WithLp.toLp 2 h - eucLin G z.1⟫ = 0 := by rfl
 
 /-- Every point in `dcFeasibleSet` satisfies $\langle \theta, h - G x \rangle \ge 0$. -/
 theorem inner_multiplier_slack_nonneg_of_mem_dcFeasibleSet {G : Matrix (Fin q) ι ℝ}
@@ -276,7 +278,7 @@ theorem inner_multiplier_slack_nonneg_of_mem_dcFeasibleSet {G : Matrix (Fin q) �
     0 ≤ ⟪z.2.2, WithLp.toLp 2 h - eucLin G z.1⟫ := by
   rw [PiLp.inner_apply]; refine Finset.sum_nonneg fun r _ ↦ ?_
   simp only [PiLp.sub_apply, RCLike.inner_apply, conj_trivial]
-  exact mul_nonneg (sub_nonneg.mpr (hz.2.1 r)) (hz.2.2 r)
+  exact mul_nonneg (sub_nonneg.mpr (mem_polyhedron_iff_eucLin.mp hz.2.1 r)) (hz.2.2 r)
 
 /-- Coordinatewise complementary slackness equivalence on `dcFeasibleSet`. -/
 theorem mem_dcKKTSet_iff_forall_mul_eq_zero {G : Matrix (Fin q) ι ℝ} {h : Fin q → ℝ}
@@ -288,7 +290,7 @@ theorem mem_dcKKTSet_iff_forall_mul_eq_zero {G : Matrix (Fin q) ι ℝ} {h : Fin
   · simp only [Finset.mem_univ, forall_true_left, PiLp.sub_apply, RCLike.inner_apply,
       conj_trivial, mul_comm]
   · intro r _; simp only [PiLp.sub_apply, RCLike.inner_apply, conj_trivial]
-    exact mul_nonneg (sub_nonneg.mpr (hz.2.1 r)) (hz.2.2 r)
+    exact mul_nonneg (sub_nonneg.mpr (mem_polyhedron_iff_eucLin.mp hz.2.1 r)) (hz.2.2 r)
 
 private lemma quarter_norm_add_sq_sub_norm_sub_sq {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (u v : E) :
@@ -354,7 +356,8 @@ theorem mem_dcKKTSet_iff_eq_paramResponse {G : Matrix (Fin q) ι ℝ} {h : Fin q
     rw [hadj, hcomp, add_zero, PiLp.inner_apply]
     refine Finset.sum_nonpos fun r _ ↦ ?_
     simp only [PiLp.sub_apply, RCLike.inner_apply, conj_trivial]
-    exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (hz r)) (hθ_nonneg r)
+    exact mul_nonpos_of_nonpos_of_nonneg
+      (sub_nonpos.mpr (mem_polyhedron_iff_eucLin.mp hz r)) (hθ_nonneg r)
   · rintro ⟨hx_mem, hvi⟩
     let κ := {r : Fin q // eucLin G x r = h r}
     let f : κ → StrongDual ℝ (EuclideanSpace ℝ ι) := fun k ↦
@@ -374,7 +377,9 @@ theorem mem_dcKKTSet_iff_eq_paramResponse {G : Matrix (Fin q) ι ℝ} {h : Fin q
       have hs_pos (r : Fin q) : 0 < s r := by
         dsimp only [s]; split_ifs with hact
         · exact zero_lt_one
-        · exact div_pos (sub_pos.mpr (lt_of_le_of_ne (hx_mem r) hact)) (by positivity)
+        · exact div_pos
+            (sub_pos.mpr (lt_of_le_of_ne (mem_polyhedron_iff_eucLin.mp hx_mem r) hact))
+            (by positivity)
       let t : ℝ := 1 / (1 + ∑ r : Fin q, 1 / s r)
       have hdenom_pos : 0 < 1 + ∑ r : Fin q, 1 / s r := by
         linarith [Finset.sum_nonneg (s := Finset.univ)
@@ -476,15 +481,16 @@ theorem proposition1_kkt_dc_equivalence {G : Matrix (Fin q) ι ℝ} {h : Fin q �
     have hx := (mem_dcKKTSet_iff_eq_paramResponse hne Θ_A Θ_b x y).mp ⟨θ, hz⟩
     rw [dcG_sub_dcP_eq_leaderObj_of_mem_dcKKTSet A Λ μ lam yBar ζ hmemStar,
       dcG_sub_dcP_eq_leaderObj_of_mem_dcKKTSet A Λ μ lam yBar ζ hz, hx]
-    exact hse y
-  · rintro ⟨xStar, θStar, hmemStar, hmin⟩ y
+    simpa only [reducedLeaderObj_def] using isStackelbergEq_iff.mp hse y
+  · rintro ⟨xStar, θStar, hmemStar, hmin⟩
+    rw [isStackelbergEq_iff]; intro y
     have hxStar := (mem_dcKKTSet_iff_eq_paramResponse hne Θ_A Θ_b xStar yStar).mp ⟨θStar, hmemStar⟩
     obtain ⟨θ, hmem⟩ := (mem_dcKKTSet_iff_eq_paramResponse hne Θ_A Θ_b
       (paramResponse G h hne Θ_A Θ_b y) y).mpr rfl
     have hle := hmin (paramResponse G h hne Θ_A Θ_b y, y, θ) hmem
     rw [dcG_sub_dcP_eq_leaderObj_of_mem_dcKKTSet A Λ μ lam yBar ζ hmemStar,
       dcG_sub_dcP_eq_leaderObj_of_mem_dcKKTSet A Λ μ lam yBar ζ hmem, hxStar] at hle
-    exact hle
+    simpa only [← reducedLeaderObj_def] using hle
 
 /-- Quadratic projection residual bound $\|x - x^*(y)\|^2 \le \langle \theta, h - G x \rangle$ on
 `dcFeasibleSet`. -/
@@ -494,7 +500,9 @@ theorem norm_sub_paramResponse_sq_le_inner {G : Matrix (Fin q) ι ℝ} {h : Fin 
     ‖z.1 - paramResponse G h hne Θ_A Θ_b z.2.1‖ ^ 2 ≤
       ⟪z.2.2, WithLp.toLp 2 h - eucLin G z.1⟫ := by
   set w := eucLin Θ_A z.2.1 - Θ_b; set xStar := paramResponse G h hne Θ_A Θ_b z.2.1
-  have hvi : ⟪w - xStar, z.1 - xStar⟫ ≤ 0 := inner_projPolyhedron_le_zero hne w hz.2.1
+  have hvi : ⟪w - xStar, z.1 - xStar⟫ ≤ 0 := by
+    dsimp only [xStar]; rw [paramResponse_def]
+    exact inner_projPolyhedron_le_zero hne w hz.2.1
   have hsq : ‖z.1 - xStar‖ ^ 2 ≤ ⟪w - z.1, xStar - z.1⟫ := by
     rw [← real_inner_self_eq_norm_sq]
     have hsplit : ⟪z.1 - xStar, z.1 - xStar⟫ =
@@ -513,7 +521,8 @@ theorem norm_sub_paramResponse_sq_le_inner {G : Matrix (Fin q) ι ℝ} {h : Fin 
     rw [PiLp.inner_apply]; refine Finset.sum_nonpos fun r _ ↦ ?_
     simp only [PiLp.sub_apply, RCLike.inner_apply, conj_trivial]
     exact mul_nonpos_of_nonpos_of_nonneg
-      (sub_nonpos.mpr (paramResponse_mem G h hne Θ_A Θ_b z.2.1 r)) (hz.2.2 r)
+      (sub_nonpos.mpr (mem_polyhedron_iff_eucLin.mp (paramResponse_mem G h hne Θ_A Θ_b z.2.1) r))
+      (hz.2.2 r)
   linarith
 
 /-- **Repaired Proposition 1 (Quantitative $O(1/\zeta)$ penalized trust-region bound)**: for
@@ -565,11 +574,12 @@ variable {q T : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Literal feasible set $\mathcal{Z}$ in Proposition 1 (`main.tex`, line 301) with free
 $\zeta \in \mathbb{R}$. -/
-def dcFeasibleSetLiteral (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
+@[nolint defsWithUnderscore] def dcFeasibleSetLiteral (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι) : Set (DCVar ι T q × ℝ) :=
   {w | w.1 ∈ dcFeasibleSet G h Θ_A Θ_b}
 
 /-- Literal first function $g(x, y, \theta, \zeta)$ from Proposition 1 (`main.tex`, line 301). -/
+@[nolint defsWithUnderscore]
 noncomputable def dcGLiteral (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ)
     (μ lam yBar : ℝ) (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) (w : DCVar ι T q × ℝ) : ℝ :=
   μ * (⟪onesVec T, w.1.2.1⟫ - yBar) ^ 2 + lam * ‖w.1.2.1‖ ^ 2 +
@@ -578,6 +588,7 @@ noncomputable def dcGLiteral (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (F
     (w.2 / 4 : ℝ) * ‖eucLin Gᵀ w.1.2.2 - w.1.1‖ ^ 2
 
 /-- Literal second function $p(x, y, \theta, \zeta)$ from Proposition 1 (`main.tex`, line 301). -/
+@[nolint defsWithUnderscore]
 noncomputable def dcPLiteral (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ)
     (G : Matrix (Fin q) ι ℝ) (w : DCVar ι T q × ℝ) : ℝ :=
   (1 / 4 : ℝ) * ‖-eucLin (Aᵀ * Λᵀ) w.1.2.1 + w.1.1‖ +
@@ -779,12 +790,12 @@ section DCInnerBasic
 variable {q T : ℕ} {ι : Type*} [Fintype ι]
 
 /-- Canonical Euclidean product inner product on $(x, y, \theta)$. -/
-noncomputable def dcInner (z₁ z₂ : DCVar ι T q) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def dcInner (z₁ z₂ : DCVar ι T q) : ℝ :=
   ⟪z₁.1, z₂.1⟫ + ⟪z₁.2.1, z₂.2.1⟫ + ⟪z₁.2.2, z₂.2.2⟫
 
 /-- Definitional unfolding of `dcInner`. -/
 theorem dcInner_def (z₁ z₂ : DCVar ι T q) :
-    dcInner z₁ z₂ = ⟪z₁.1, z₂.1⟫ + ⟪z₁.2.1, z₂.2.1⟫ + ⟪z₁.2.2, z₂.2.2⟫ := rfl
+    dcInner z₁ z₂ = ⟪z₁.1, z₂.1⟫ + ⟪z₁.2.1, z₂.2.1⟫ + ⟪z₁.2.2, z₂.2.2⟫ := by rfl
 
 /-- Linearity of `dcInner` in its right argument. -/
 theorem dcInner_sub_right (z z₁ z₂ : DCVar ι T q) :
@@ -792,6 +803,7 @@ theorem dcInner_sub_right (z z₁ z₂ : DCVar ι T q) :
   simp only [dcInner_def, Prod.fst_sub, Prod.snd_sub, inner_sub_right]; ring
 
 /-- Linear isometric packing of `(x, y, θ)` into `EuclideanSpace ℝ (ι ⊕ Fin T ⊕ Fin q)`. -/
+@[nolint defsWithUnderscore]
 def dcPack : DCVar ι T q ≃ₗ[ℝ] EuclideanSpace ℝ (ι ⊕ Fin T ⊕ Fin q) where
   toFun z := WithLp.toLp 2 (Sum.elim z.1.ofLp (Sum.elim z.2.1.ofLp z.2.2.ofLp))
   invFun w := (WithLp.toLp 2 (fun i ↦ w (Sum.inl i)),
@@ -815,6 +827,7 @@ section DCAAlgorithm
 variable {q T : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Gradient $\nabla p_\zeta(z)$ of `dcP` with respect to `dcInner`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dcPGrad (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ)
     (G : Matrix (Fin q) ι ℝ) (ζ : ℝ) (z : DCVar ι T q) : DCVar ι T q :=
   (-(1 / 2 : ℝ) • (-eucLin (Aᵀ * Λᵀ) z.2.1 - z.1) +
@@ -829,7 +842,7 @@ theorem dcPGrad_def (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ
       (-(1 / 2 : ℝ) • (-eucLin (Aᵀ * Λᵀ) z.2.1 - z.1) +
           (ζ / 2 : ℝ) • (eucLin Gᵀ z.2.2 + z.1),
         -(1 / 2 : ℝ) • eucLin (Λ * A) (-eucLin (Aᵀ * Λᵀ) z.2.1 - z.1),
-        (ζ / 2 : ℝ) • eucLin G (eucLin Gᵀ z.2.2 + z.1)) := rfl
+        (ζ / 2 : ℝ) • eucLin G (eucLin Gᵀ z.2.2 + z.1)) := by rfl
 
 private lemma dcP_linearized_parts (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ)
     (G : Matrix (Fin q) ι ℝ) (ζ : ℝ) (z d : DCVar ι T q) :
@@ -888,6 +901,7 @@ theorem dcP_subgradient_ineq (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (F
       (sq_nonneg ‖eucLin Gᵀ (z.2.2 - z_t.2.2) + (z.1 - z_t.1)‖)]
 
 /-- Continuous linear functional dual to `dcPGrad A Λ G ζ z` under `dcInner`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dcPDual (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ)
     (G : Matrix (Fin q) ι ℝ) (ζ : ℝ) (z : DCVar ι T q) : StrongDual ℝ (DCVar ι T q) :=
   let g := dcPGrad A Λ G ζ z
@@ -943,10 +957,11 @@ theorem hasGradientAt_dcP (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin 
   rw [dcPack.apply_symm_apply] at h1; rw [h1]
   simp [dcPDual, dcInner_def, innerSL_apply_apply]
 
-/-- Linearized convex subproblem optimality condition for Algorithm 2 (DCA, `\label{alg:DCP}`):
+/-- Linearized convex subproblem optimality condition for Algorithm 2 (DCA, `main.tex`,
+lines 304–313):
 $z_{t+1} \in \arg\min_{z \in \mathcal{Z}_0}
 \{g_\zeta(z) - \langle \nabla p_\zeta(z_t), z \rangle\}$. -/
-def IsDCAStep (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
+@[nolint defsWithUnderscore] def IsDCAStep (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι)
     (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ)
     (μ lam yBar ζ : ℝ) (z_t z_next : DCVar ι T q) : Prop :=
@@ -1005,7 +1020,7 @@ variable {q T : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Trust-region stopping criterion (Eq. (15)): strict decrease
 $J_0(y_t, x^*(y_t)) < J_0(y_{t-1}, x^*(y_{t-1}))$ for all $t \in \{1, \dots, t_{\max}\}$. -/
-def satisfiesDCAStoppingCrit (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
+@[nolint defsWithUnderscore] def satisfiesDCAStoppingCrit (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (hne : (polyhedron G h).Nonempty)
     (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι)
     (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ)
@@ -1023,7 +1038,7 @@ theorem satisfiesDCAStoppingCrit_def (G : Matrix (Fin q) ι ℝ) (h : Fin q → 
     satisfiesDCAStoppingCrit G h hne Θ_A Θ_b A Λ μ lam yBar y t_max =
       (∀ t : ℕ, 1 ≤ t → t ≤ t_max →
         reducedLeaderObj G h hne Θ_A Θ_b A Λ μ lam yBar (y t) <
-          reducedLeaderObj G h hne Θ_A Θ_b A Λ μ lam yBar (y (t - 1))) := rfl
+          reducedLeaderObj G h hne Θ_A Θ_b A Λ μ lam yBar (y (t - 1))) := by rfl
 
 /-- Logical characterization of `satisfiesDCAStoppingCrit`. -/
 @[simp, grind =] theorem satisfiesDCAStoppingCrit_iff {G : Matrix (Fin q) ι ℝ} {h : Fin q → ℝ}
@@ -1034,7 +1049,7 @@ theorem satisfiesDCAStoppingCrit_def (G : Matrix (Fin q) ι ℝ) (h : Fin q → 
     satisfiesDCAStoppingCrit G h hne Θ_A Θ_b A Λ μ lam yBar y t_max ↔
       ∀ t : ℕ, 1 ≤ t → t ≤ t_max →
         reducedLeaderObj G h hne Θ_A Θ_b A Λ μ lam yBar (y t) <
-          reducedLeaderObj G h hne Θ_A Θ_b A Λ μ lam yBar (y (t - 1)) := Iff.rfl
+          reducedLeaderObj G h hne Θ_A Θ_b A Λ μ lam yBar (y (t - 1)) := by rfl
 
 /-- Under `satisfiesDCAStoppingCrit`, the true reduced objective at every step $t \le t_{\max}$
 does not exceed $J_0(y_0, x^*(y_0))$. -/
@@ -1076,7 +1091,7 @@ variable {q T : ℕ} {ι : Type*} [Fintype ι]
 
 /-- Data-consistent right-hand side vector $\hat{h}_r = \max_{k \in [M]} (G x_k)_r$ learned from
 a nonempty finite dataset $\mathcal{D} = \{(y_k, x_k)\}_{k=1}^M$ (`main.tex`, lines 380–381). -/
-def dataConsistentRHS {M : ℕ} (G : Matrix (Fin q) ι ℝ)
+@[nolint defsWithUnderscore] def dataConsistentRHS {M : ℕ} (G : Matrix (Fin q) ι ℝ)
     (D : Fin M → TariffSpace T × EuclideanSpace ℝ ι) (hM : 0 < M) : Fin q → ℝ :=
   fun r ↦ Finset.univ.sup' ⟨⟨0, hM⟩, Finset.mem_univ _⟩ fun k : Fin M ↦
     (G *ᵥ (D k).2.ofLp) r
@@ -1100,7 +1115,7 @@ theorem dataConsistentRHS_le {M : ℕ} {G : Matrix (Fin q) ι ℝ} {h : Fin q �
     {D : Fin M → TariffSpace T × EuclideanSpace ℝ ι} (hM : 0 < M)
     (hD : ∀ k : Fin M, (D k).2 ∈ polyhedron G h) (r : Fin q) :
     dataConsistentRHS G D hM r ≤ h r :=
-  Finset.sup'_le _ _ fun k _ ↦ hD k r
+  Finset.sup'_le _ _ fun k _ ↦ mem_polyhedron_iff.mp (hD k) r
 
 /-- Whenever all dataset samples satisfy $G x_k \le h$, the data-consistent polyhedron
 $\{x \mid G x \le \hat{h}\}$ is contained in $\{x \mid G x \le h\}$. -/
@@ -1108,7 +1123,8 @@ theorem polyhedron_dataConsistentRHS_subset {M : ℕ} {G : Matrix (Fin q) ι ℝ
     {D : Fin M → TariffSpace T × EuclideanSpace ℝ ι} (hM : 0 < M)
     (hD : ∀ k : Fin M, (D k).2 ∈ polyhedron G h) :
     polyhedron G (dataConsistentRHS G D hM) ⊆ polyhedron G h :=
-  fun _ hx r ↦ (hx r).trans (dataConsistentRHS_le hM hD r)
+  fun _ hx ↦ mem_polyhedron_iff.mpr fun r ↦
+    (mem_polyhedron_iff.mp hx r).trans (dataConsistentRHS_le hM hD r)
 
 end DataConsistentPolyhedron
 

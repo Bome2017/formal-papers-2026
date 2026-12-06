@@ -33,11 +33,13 @@ Formalization of Sections 3.1–3.3 and Appendix B.1–B.3 of Singh et al.,
   `sfaoMomentumParamStep`, `sfaoLayerDirection`, `sfaoLayerSgdStep`: single-layer and per-layer
   similarity-gated update rules, orthonormal-basis projector representation `I - Q Qᵀ`, and
   SGD/momentum parameter updates.
-* `Papers.arxiv_2603_26671.sfaoDirection_sgd_of_gt_neg_one`,
+* `Papers.arxiv_2603_26671.sfaoDirection_empty_buffer`,
+  `sfaoDirection_sgd_of_gt_neg_one`, `sfaoDirection_sgd`,
   `exists_sfaoDirection_sgd_ne_of_all_antiAligned`,
-  `sfaoDirection_alwaysProject_of_gt_neg_one`, `sfaoDirection_hardReject`: special-case
-  recoveries (SGD, always-project OGD, hard reject) together with the anti-aligned boundary
-  counterexample at `s_t = -1`.
+  `sfaoDirection_alwaysProject`, `sfaoDirection_alwaysProject_of_gt_neg_one`,
+  `sfaoDirection_hardReject`: special-case recoveries
+  (empty-buffer SGD, SGD at `lamAccept = -1`, always-project OGD, hard reject) together with
+  the anti-aligned boundary counterexample at `s_t = -1`.
 * `Papers.arxiv_2603_26671.interferenceRisk_sfaoDirection_project_eq_zero`,
   `interferenceRisk_sfaoDirection_discard_eq_zero`,
   `exists_sfaoDirection_accept_positive_interferenceRisk`,
@@ -67,10 +69,10 @@ Formalization of Sections 3.1–3.3 and Appendix B.1–B.3 of Singh et al.,
 
 ## Formalization Notes
 
-* Section 3.1 (`acl_latex.tex:478-479`): `λ_accept = -1` (SGD recovery) and
-  `λ_proj = -1, λ_accept = 1` (always-project recovery) require `-1 < s_t`; when every sampled
-  gradient is strictly anti-aligned with `g_t ≠ 0` so `s_t = -1`, strict inequality `-1 < s_t`
-  fails and `λ_proj = λ_accept = -1` discards (`u_t = 0 ≠ g_t`); see
+* Section 3.1 (`acl_latex.tex:478`): on a nonempty buffer `B` with nonempty subsample `C`,
+  `λ_accept = -1` (SGD recovery) requires `-1 < s_t`; when every sampled gradient is strictly
+  anti-aligned with `g_t ≠ 0` so `s_t = -1`, strict inequality `-1 < s_t` fails and
+  `λ_proj = λ_accept = -1` discards (`u_t = 0 ≠ g_t`); see
   `exists_sfaoDirection_sgd_ne_of_all_antiAligned` and `README.md#formalization-notes`.
 * Section 3.3 (`acl_latex.tex:578-584`): `ŝ_t > λ_accept ≥ 0` bounds the *maximum* cosine
   alignment over `C`, not the minimum; while the maximizing element `g* ∈ C` satisfies
@@ -247,33 +249,47 @@ section GatedUpdate
 
 variable {d : ℕ}
 
-/-- SFAO similarity-gated direction `u_t` (Eq. (6) in `acl_latex.tex:460-468` and Algorithm 1):
-accepts `g_t` if `lamAccept < s_t`, projects `g_t` onto `(span B)ᗮ` if
+/-- SFAO similarity-gated direction `u_t` (`acl_latex.tex:460-468`, `478`, and Algorithm 1):
+returns `g_t` unconditionally when the buffer `B` is empty (recovering SGD); when `B` is
+nonempty, accepts `g_t` if `lamAccept < s_t`, projects `g_t` onto `(span B)ᗮ` if
 `lamProj < s_t ≤ lamAccept`, and discards (`0`) otherwise. -/
 noncomputable def sfaoDirection (B C : Finset (EuclideanSpace ℝ (Fin d)))
     (lamProj lamAccept : ℝ) (g_t : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
-  let s := sampledMaxCosine g_t C
-  if lamAccept < s then g_t
-  else if lamProj < s then
-    orthComplProj (Submodule.span ℝ (B : Set (EuclideanSpace ℝ (Fin d)))) g_t
-  else 0
+  if B.Nonempty then
+    let s := sampledMaxCosine g_t C
+    if lamAccept < s then g_t
+    else if lamProj < s then
+      orthComplProj (Submodule.span ℝ (B : Set (EuclideanSpace ℝ (Fin d)))) g_t
+    else 0
+  else g_t
 
 /-- Definitional expansion of `sfaoDirection`. -/
 theorem sfaoDirection_def (B C : Finset (EuclideanSpace ℝ (Fin d)))
     (lamProj lamAccept : ℝ) (g_t : EuclideanSpace ℝ (Fin d)) :
     sfaoDirection B C lamProj lamAccept g_t =
-      if lamAccept < sampledMaxCosine g_t C then g_t
-      else if lamProj < sampledMaxCosine g_t C then
-        orthComplProj (Submodule.span ℝ (B : Set (EuclideanSpace ℝ (Fin d)))) g_t
-      else 0 := by rfl
+      if B.Nonempty then
+        if lamAccept < sampledMaxCosine g_t C then g_t
+        else if lamProj < sampledMaxCosine g_t C then
+          orthComplProj (Submodule.span ℝ (B : Set (EuclideanSpace ℝ (Fin d)))) g_t
+        else 0
+      else g_t := by rfl
+
+/-- When the buffer `B` is empty (`acl_latex.tex:478`), `sfaoDirection` unconditionally recovers
+the unprojected SGD direction `g_t`. -/
+@[simp, grind =]
+theorem sfaoDirection_empty_buffer (C : Finset (EuclideanSpace ℝ (Fin d)))
+    (lamProj lamAccept : ℝ) (g_t : EuclideanSpace ℝ (Fin d)) :
+    sfaoDirection ∅ C lamProj lamAccept g_t = g_t := by
+  simp [sfaoDirection_def]
 
 /-- In the accept region `lamAccept < sampledMaxCosine g_t C`, `sfaoDirection` returns `g_t`. -/
 theorem sfaoDirection_of_accept {B C : Finset (EuclideanSpace ℝ (Fin d))}
     {lamProj lamAccept : ℝ} {g_t : EuclideanSpace ℝ (Fin d)}
     (hacc : lamAccept < sampledMaxCosine g_t C) :
     sfaoDirection B C lamProj lamAccept g_t = g_t := by
-  rw [sfaoDirection_def, ite_eq_left_iff.mpr (fun h ↦ False.elim (h hacc))]
+  rw [sfaoDirection_def]
+  by_cases hB : B.Nonempty <;> simp [hB, hacc]
 
 /-- In the project region `lamProj < sampledMaxCosine g_t C ≤ lamAccept`, `sfaoDirection`
 returns the orthogonal complement projection `(I - P_S) g_t` with `S = span B`. -/
@@ -283,20 +299,23 @@ theorem sfaoDirection_of_project {B C : Finset (EuclideanSpace ℝ (Fin d))}
     (hacc : sampledMaxCosine g_t C ≤ lamAccept) :
     sfaoDirection B C lamProj lamAccept g_t =
       orthComplProj (Submodule.span ℝ (B : Set (EuclideanSpace ℝ (Fin d)))) g_t := by
-  have hnot_acc : ¬ lamAccept < sampledMaxCosine g_t C := not_lt.mpr hacc
-  rw [sfaoDirection_def, ite_eq_right_iff.mpr (fun h ↦ False.elim (hnot_acc h)),
-    ite_eq_left_iff.mpr (fun h ↦ False.elim (h hproj))]
+  rw [sfaoDirection_def]
+  by_cases hB : B.Nonempty
+  · have hnot_acc : ¬ lamAccept < sampledMaxCosine g_t C := not_lt.mpr hacc
+    simp [hB, hnot_acc, hproj]
+  · simp only [Finset.not_nonempty_iff_eq_empty] at hB
+    subst hB
+    simp [orthComplProj_apply]
 
-/-- In the discard region `sampledMaxCosine g_t C ≤ lamProj` with ordered thresholds
-`lamProj ≤ lamAccept`, `sfaoDirection` returns `0`. -/
+/-- In the discard region `sampledMaxCosine g_t C ≤ lamProj` with nonempty buffer `B` and ordered
+thresholds `lamProj ≤ lamAccept`, `sfaoDirection` returns `0`. -/
 theorem sfaoDirection_of_discard {B C : Finset (EuclideanSpace ℝ (Fin d))}
-    {lamProj lamAccept : ℝ} {g_t : EuclideanSpace ℝ (Fin d)}
+    {lamProj lamAccept : ℝ} {g_t : EuclideanSpace ℝ (Fin d)} (hB : B.Nonempty)
     (hlam : lamProj ≤ lamAccept) (hdisc : sampledMaxCosine g_t C ≤ lamProj) :
     sfaoDirection B C lamProj lamAccept g_t = 0 := by
   have hnot_acc : ¬ lamAccept < sampledMaxCosine g_t C := not_lt.mpr (le_trans hdisc hlam)
   have hnot_proj : ¬ lamProj < sampledMaxCosine g_t C := not_lt.mpr hdisc
-  rw [sfaoDirection_def, ite_eq_right_iff.mpr (fun h ↦ False.elim (hnot_acc h)),
-    ite_eq_right_iff.mpr (fun h ↦ False.elim (hnot_proj h))]
+  simp [sfaoDirection_def, hB, hnot_acc, hnot_proj]
 
 /-- Orthonormal basis representation `orthComplProj S g_t = (1 - Q * Qᵀ) g_t`
 (`acl_latex.tex:434`): when `Q : Matrix (Fin d) (Fin r) ℝ` has orthonormal columns (`Qᵀ * Q = 1`)
@@ -395,13 +414,19 @@ theorem sfaoMomentumUpdate_mem_orthogonal_of_le_accept
   intro u
   let S := Submodule.span ℝ (B : Set (EuclideanSpace ℝ (Fin d)))
   have hu_mem : u ∈ Sᗮ := by
-    by_cases hproj : lamProj < sampledMaxCosine g_t C
-    · have hu_eq : u = orthComplProj S g_t := sfaoDirection_of_project hproj hle
-      rw [hu_eq]
-      exact orthComplProj_mem_orthogonal S g_t
-    · have hu_eq : u = 0 := sfaoDirection_of_discard hlam (not_lt.mp hproj)
-      rw [hu_eq]
-      exact Sᗮ.zero_mem
+    by_cases hB : B.Nonempty
+    · by_cases hproj : lamProj < sampledMaxCosine g_t C
+      · have hu_eq : u = orthComplProj S g_t := sfaoDirection_of_project hproj hle
+        rw [hu_eq]
+        exact orthComplProj_mem_orthogonal S g_t
+      · have hu_eq : u = 0 := sfaoDirection_of_discard hB hlam (not_lt.mp hproj)
+        rw [hu_eq]
+        exact Sᗮ.zero_mem
+    · simp only [Finset.not_nonempty_iff_eq_empty] at hB
+      have hu_eq : u = g_t := by simp [u, hB]
+      have hS_bot : S = ⊥ := by simp [S, hB]
+      rw [hu_eq, hS_bot]
+      simp
   have hm_new : sfaoMomentumUpdate m u β ∈ Sᗮ := by
     rw [sfaoMomentumUpdate_def]
     exact Sᗮ.add_mem (Sᗮ.smul_mem β hm) (Sᗮ.smul_mem (1 - β) hu_mem)
@@ -469,10 +494,16 @@ theorem sfaoLayerDirection_project_or_discard_safety {L : ℕ} {dims : Fin L →
     intro g hg
     dsimp only [u_l]
     rw [sfaoLayerDirection_apply]
-    by_cases hproj : lamProj l < sampledMaxCosine (g_t l) (C l)
-    · rw [sfaoDirection_of_project hproj hle]
-      exact inner_orthComplProj_eq_zero hg (g_t l)
-    · rw [sfaoDirection_of_discard hlam (not_lt.mp hproj), inner_zero_right]
+    by_cases hB : (B l).Nonempty
+    · by_cases hproj : lamProj l < sampledMaxCosine (g_t l) (C l)
+      · rw [sfaoDirection_of_project hproj hle]
+        exact inner_orthComplProj_eq_zero hg (g_t l)
+      · rw [sfaoDirection_of_discard hB hlam (not_lt.mp hproj), inner_zero_right]
+    · simp only [Finset.not_nonempty_iff_eq_empty] at hB
+      have hS_bot : S_l = ⊥ := by simp [S_l, hB]
+      rw [hS_bot] at hg
+      simp only [Submodule.mem_bot] at hg
+      simp [hg]
   have hB : interferenceRisk u_l (B l) = 0 :=
     interferenceRisk_eq_zero_iff.mpr fun g hg ↦ le_of_eq (horth g (Submodule.subset_span hg)).symm
   have hC : interferenceRisk u_l (C l) = 0 :=
@@ -495,20 +526,26 @@ theorem sfaoDirection_sgd_of_gt_neg_one (B C : Finset (EuclideanSpace ℝ (Fin d
     sfaoDirection B C lamProj (-1) g_t = g_t :=
   sfaoDirection_of_accept hs
 
-/-- When the buffer `B` is empty and `lamProj < sampledMaxCosine g_t C`, `sfaoDirection` also
-recovers `g_t` regardless of whether `s_t` falls in the accept or project region, since
-`orthComplProj ⊥ g_t = g_t`. -/
+/-- Full SGD recovery (`acl_latex.tex:478`): when the buffer `B` is empty or
+`-1 < sampledMaxCosine g_t C`, setting `lamAccept = -1` recovers `u_t = g_t`. -/
+theorem sfaoDirection_sgd (B C : Finset (EuclideanSpace ℝ (Fin d)))
+    (lamProj : ℝ) {g_t : EuclideanSpace ℝ (Fin d)}
+    (h : B = ∅ ∨ -1 < sampledMaxCosine g_t C) :
+    sfaoDirection B C lamProj (-1) g_t = g_t := by
+  rcases h with rfl | hs
+  · exact sfaoDirection_empty_buffer C lamProj (-1) g_t
+  · exact sfaoDirection_of_accept hs
+
+/-- Legacy corollary of `sfaoDirection_empty_buffer`: when `B` is empty and
+`lamProj < sampledMaxCosine g_t C`, `sfaoDirection` recovers `g_t`. -/
 theorem sfaoDirection_empty_buffer_of_gt_proj (C : Finset (EuclideanSpace ℝ (Fin d)))
     {lamProj lamAccept : ℝ} {g_t : EuclideanSpace ℝ (Fin d)}
-    (hproj : lamProj < sampledMaxCosine g_t C) :
-    sfaoDirection ∅ C lamProj lamAccept g_t = g_t := by
-  by_cases hacc : lamAccept < sampledMaxCosine g_t C
-  · exact sfaoDirection_of_accept hacc
-  · rw [sfaoDirection_of_project hproj (not_lt.mp hacc)]
-    simp [orthComplProj_apply]
+    (_ : lamProj < sampledMaxCosine g_t C) :
+    sfaoDirection ∅ C lamProj lamAccept g_t = g_t :=
+  sfaoDirection_empty_buffer C lamProj lamAccept g_t
 
-/-- Counterexample in `ℝ^2` to unconditional SGD recovery at `lamAccept = -1`
-(`acl_latex.tex:478`): taking `g_t = e_0 ≠ 0` and `B = C = {-e_0}` yields
+/-- Counterexample in `ℝ^2` to unconditional SGD recovery at `lamAccept = -1` on a nonempty
+buffer (`acl_latex.tex:478`): taking `g_t = e_0 ≠ 0` and `B = C = {-e_0}` yields
 `sampledMaxCosine g_t C = -1`, so at `lamProj = lamAccept = -1`,
 `sfaoDirection B C (-1) (-1) g_t = 0 ≠ g_t`. -/
 theorem exists_sfaoDirection_sgd_ne_of_all_antiAligned :
@@ -524,37 +561,92 @@ theorem exists_sfaoDirection_sgd_ne_of_all_antiAligned :
     simp [e0] at h0
   refine ⟨{-e0}, {-e0}, e0, Finset.singleton_nonempty _, Finset.Subset.refl _, he0_ne, ?_, ?_, ?_⟩
   · rw [sampledMaxCosine_singleton, cosineSim_neg_self he0_ne]
-  · refine sfaoDirection_of_discard le_rfl ?_
+  · refine sfaoDirection_of_discard (Finset.singleton_nonempty _) le_rfl ?_
     rw [sampledMaxCosine_singleton, cosineSim_neg_self he0_ne]
-  · rw [sfaoDirection_of_discard le_rfl (by
+  · rw [sfaoDirection_of_discard (Finset.singleton_nonempty _) le_rfl (by
       rw [sampledMaxCosine_singleton, cosineSim_neg_self he0_ne])]
     exact he0_ne.symm
 
-/-- Always-project / OGD recovery (`acl_latex.tex:479`): when `lamProj = -1`, `lamAccept = 1`,
-and `-1 < sampledMaxCosine g_t C`, `sfaoDirection` orthogonally projects `g_t` onto `(span B)ᗮ`. -/
+/-- Always-project / OGD recovery when `-1 < sampledMaxCosine g_t C` (`acl_latex.tex:479`):
+without assuming `C ⊆ B`, `-1 < sampledMaxCosine g_t C` suffices for `sfaoDirection B C (-1) 1`
+to equal `orthComplProj (span B) g_t`. -/
 theorem sfaoDirection_alwaysProject_of_gt_neg_one (B C : Finset (EuclideanSpace ℝ (Fin d)))
     {g_t : EuclideanSpace ℝ (Fin d)} (hs : -1 < sampledMaxCosine g_t C) :
     sfaoDirection B C (-1) 1 g_t =
       orthComplProj (Submodule.span ℝ (B : Set (EuclideanSpace ℝ (Fin d)))) g_t :=
   sfaoDirection_of_project hs (sampledMaxCosine_mem_Icc g_t C).2
 
-/-- Hard-reject recovery (`acl_latex.tex:480`): whenever `1 ≤ lamProj` and `1 ≤ lamAccept` (in
-particular at `lamProj = lamAccept = 1`), `sfaoDirection` discards all updates (`u_t = 0`). -/
-theorem sfaoDirection_hardReject (B C : Finset (EuclideanSpace ℝ (Fin d)))
+/-- Always-project / OGD recovery (`acl_latex.tex:479`): when `lamProj = -1`, `lamAccept = 1`,
+`C ⊆ B`, and `C` is nonempty whenever `B` is nonempty, `sfaoDirection` equals
+`orthComplProj (span B) g_t` unconditionally (even when `sampledMaxCosine g_t C = -1`, since
+anti-alignment forces `g_t ∈ span C ⊆ span B`, making both sides `0`). -/
+theorem sfaoDirection_alwaysProject (B C : Finset (EuclideanSpace ℝ (Fin d)))
+    (hCB : C ⊆ B) (hC : B.Nonempty → C.Nonempty) (g_t : EuclideanSpace ℝ (Fin d)) :
+    sfaoDirection B C (-1) 1 g_t =
+      orthComplProj (Submodule.span ℝ (B : Set (EuclideanSpace ℝ (Fin d)))) g_t := by
+  by_cases hB : B.Nonempty
+  · by_cases hs : -1 < sampledMaxCosine g_t C
+    · exact sfaoDirection_alwaysProject_of_gt_neg_one B C hs
+    · have hs_eq : sampledMaxCosine g_t C = -1 :=
+        le_antisymm (not_lt.mp hs) (sampledMaxCosine_mem_Icc g_t C).1
+      have hdisc : sfaoDirection B C (-1) 1 g_t = 0 :=
+        sfaoDirection_of_discard hB (by norm_num) (le_of_eq hs_eq)
+      obtain ⟨gStar, hgStar, hcos⟩ := exists_eq_sampledMaxCosine g_t (hC hB)
+      have hcos_eq : cosineSim g_t gStar = -1 := hcos.trans hs_eq
+      have hgt_ne : g_t ≠ 0 := by
+        intro h0
+        rw [h0, cosineSim_zero_left] at hcos_eq
+        norm_num at hcos_eq
+      have hgStar_ne : gStar ≠ 0 := by
+        intro h0
+        rw [h0, cosineSim_zero_right] at hcos_eq
+        norm_num at hcos_eq
+      have hnorm_gStar : ‖gStar‖ ≠ 0 := norm_ne_zero_iff.mpr hgStar_ne
+      have hinner : ⟪g_t, gStar⟫_ℝ = -(‖g_t‖ * ‖gStar‖) := by
+        rw [inner_eq_cosineSim_mul_norms hgt_ne hgStar_ne, hcos_eq]
+        ring
+      have hinner' : ⟪gStar, g_t⟫_ℝ = -(‖g_t‖ * ‖gStar‖) := by
+        rw [real_inner_comm, hinner]
+      let c : ℝ := ‖g_t‖ / ‖gStar‖
+      have hcomb : ‖g_t + c • gStar‖ ^ 2 = 0 := by
+        rw [← real_inner_self_eq_norm_sq, inner_add_left, inner_add_right, inner_add_right,
+          inner_smul_left, inner_smul_right, inner_smul_left, inner_smul_right,
+          RCLike.conj_to_real, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq,
+          hinner, hinner']
+        have hc : c * ‖gStar‖ = ‖g_t‖ := div_mul_cancel₀ _ hnorm_gStar
+        nlinarith [sq_nonneg ‖g_t‖, hc]
+      have hzero_vec : g_t + c • gStar = 0 := norm_eq_zero.mp (sq_eq_zero_iff.mp hcomb)
+      have hgt_eq : g_t = (-c) • gStar := by
+        rw [neg_smul, eq_neg_iff_add_eq_zero]
+        exact hzero_vec
+      have hgt_mem : g_t ∈ Submodule.span ℝ (B : Set (EuclideanSpace ℝ (Fin d))) := by
+        rw [hgt_eq]
+        exact Submodule.smul_mem _ (-c) (Submodule.subset_span (hCB hgStar))
+      have hproj_eq :
+          (Submodule.span ℝ (B : Set (EuclideanSpace ℝ (Fin d)))).starProjection g_t = g_t :=
+        Submodule.starProjection_eq_self_iff.mpr hgt_mem
+      rw [hdisc, orthComplProj_apply, hproj_eq, sub_self]
+  · simp only [Finset.not_nonempty_iff_eq_empty] at hB
+    subst hB
+    simp [orthComplProj_apply]
+
+/-- Hard-reject recovery (`acl_latex.tex:480`): on a nonempty buffer `B`, whenever `1 ≤ lamProj`
+and `1 ≤ lamAccept` (in particular at `lamProj = lamAccept = 1`), `sfaoDirection` discards all
+updates (`u_t = 0`). -/
+theorem sfaoDirection_hardReject (B C : Finset (EuclideanSpace ℝ (Fin d))) (hB : B.Nonempty)
     {lamProj lamAccept : ℝ} (hproj : 1 ≤ lamProj) (hacc : 1 ≤ lamAccept)
     (g_t : EuclideanSpace ℝ (Fin d)) :
     sfaoDirection B C lamProj lamAccept g_t = 0 := by
   have hs1 : sampledMaxCosine g_t C ≤ 1 := (sampledMaxCosine_mem_Icc g_t C).2
   have hnot_acc : ¬ lamAccept < sampledMaxCosine g_t C := not_lt.mpr (le_trans hs1 hacc)
   have hnot_proj : ¬ lamProj < sampledMaxCosine g_t C := not_lt.mpr (le_trans hs1 hproj)
-  rw [sfaoDirection_def, ite_eq_right_iff.mpr (fun h ↦ False.elim (hnot_acc h)),
-    ite_eq_right_iff.mpr (fun h ↦ False.elim (hnot_proj h))]
+  simp [sfaoDirection_def, hB, hnot_acc, hnot_proj]
 
 @[simp, grind =]
-theorem sfaoDirection_one_one (B C : Finset (EuclideanSpace ℝ (Fin d)))
+theorem sfaoDirection_one_one (B C : Finset (EuclideanSpace ℝ (Fin d))) (hB : B.Nonempty)
     (g_t : EuclideanSpace ℝ (Fin d)) :
     sfaoDirection B C 1 1 g_t = 0 :=
-  sfaoDirection_hardReject B C le_rfl le_rfl g_t
+  sfaoDirection_hardReject B C hB le_rfl le_rfl g_t
 
 end SpecialCases
 
@@ -601,17 +693,17 @@ theorem first_order_safety_sfaoDirection_project
   simp only [sfaoSgdStep_def, hdir]
   exact ((first_order_safety_orthComplProj g_t).2 hL hgrad hg_mem).1
 
-/-- Discard-region guarantee (`acl_latex.tex:586-587`): when `lamProj ≤ lamAccept` and
-`sampledMaxCosine g_t C ≤ lamProj`, `sfaoDirection` equals `0` and has zero interference risk
-on both `B` and `C`. -/
+/-- Discard-region guarantee (`acl_latex.tex:586-587`): on a nonempty buffer `B`, when
+`lamProj ≤ lamAccept` and `sampledMaxCosine g_t C ≤ lamProj`, `sfaoDirection` equals `0` and has
+zero interference risk on both `B` and `C`. -/
 theorem interferenceRisk_sfaoDirection_discard_eq_zero
     {B C : Finset (EuclideanSpace ℝ (Fin d))} {lamProj lamAccept : ℝ}
-    {g_t : EuclideanSpace ℝ (Fin d)} (hlam : lamProj ≤ lamAccept)
+    {g_t : EuclideanSpace ℝ (Fin d)} (hB : B.Nonempty) (hlam : lamProj ≤ lamAccept)
     (hdisc : sampledMaxCosine g_t C ≤ lamProj) :
     sfaoDirection B C lamProj lamAccept g_t = 0 ∧
       interferenceRisk (sfaoDirection B C lamProj lamAccept g_t) B = 0 ∧
       interferenceRisk (sfaoDirection B C lamProj lamAccept g_t) C = 0 := by
-  have hdir := sfaoDirection_of_discard (B := B) hlam hdisc
+  have hdir := sfaoDirection_of_discard hB hlam hdisc
   refine ⟨hdir, ?_, ?_⟩ <;> simp [hdir]
 
 /-- Counterexample in `ℝ^2` to zero sampled interference risk in the accept region
@@ -768,20 +860,24 @@ theorem sfaoDirection_project_or_discard_of_full_project_or_discard
   have hsub : sampledMaxCosine g_t C ≤ lamAccept :=
     le_trans (sampledMaxCosine_le_of_subset g_t hCB) hfull
   refine ⟨hsub, ?_⟩
-  by_cases hproj : lamProj < sampledMaxCosine g_t C
-  · exact (interferenceRisk_sfaoDirection_project_eq_zero hCB hproj hsub).2.1
-  · exact (interferenceRisk_sfaoDirection_discard_eq_zero hlam (not_lt.mp hproj)).2.1
+  by_cases hB : B.Nonempty
+  · by_cases hproj : lamProj < sampledMaxCosine g_t C
+    · exact (interferenceRisk_sfaoDirection_project_eq_zero hCB hproj hsub).2.1
+    · exact (interferenceRisk_sfaoDirection_discard_eq_zero hB hlam (not_lt.mp hproj)).2.1
+  · simp only [Finset.not_nonempty_iff_eq_empty] at hB
+    subst hB
+    simp
 
-/-- Whenever the full buffer `B` discards (`sampledMaxCosine g_t B ≤ lamProj`) and
+/-- Whenever the nonempty full buffer `B` discards (`sampledMaxCosine g_t B ≤ lamProj`) and
 `lamProj ≤ lamAccept`, every subsample `C ⊆ B` also discards (`sfaoDirection = 0`). -/
 theorem sfaoDirection_discard_of_full_discard
     {B C : Finset (EuclideanSpace ℝ (Fin d))} {lamProj lamAccept : ℝ}
-    {g_t : EuclideanSpace ℝ (Fin d)} (hCB : C ⊆ B) (hlam : lamProj ≤ lamAccept)
+    {g_t : EuclideanSpace ℝ (Fin d)} (hB : B.Nonempty) (hCB : C ⊆ B) (hlam : lamProj ≤ lamAccept)
     (hfull : sampledMaxCosine g_t B ≤ lamProj) :
     sampledMaxCosine g_t C ≤ lamProj ∧ sfaoDirection B C lamProj lamAccept g_t = 0 := by
   have hsub : sampledMaxCosine g_t C ≤ lamProj :=
     le_trans (sampledMaxCosine_le_of_subset g_t hCB) hfull
-  exact ⟨hsub, sfaoDirection_of_discard hlam hsub⟩
+  exact ⟨hsub, sfaoDirection_of_discard hB hlam hsub⟩
 
 /-- Expected sampled maximum cosine alignment under uniform without-replacement sampling of
 `k`-element subsets of `B` (Algorithm 1, `acl_latex.tex:1070`, and Section 3.2). -/

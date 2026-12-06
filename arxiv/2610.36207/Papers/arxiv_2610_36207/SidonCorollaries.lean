@@ -28,7 +28,7 @@ Unconditional improved diameter bounds for $\gamma$-Golomb rulers and Sidon sets
 Lean axioms from the explicit strong WT-triple `(2, 16 / 9, 5 / 9)` as well as the verified
 Appendix A rational matrix certificates `(3, smallK0Alpha, smallK0Beta)` (`SmallK0Witness`) and
 `(10, bestBAlpha, bestBBeta)` (`BestBWitness`), yielding OGR-free unconditional proofs of
-`\label{lem:WT triples}`, and `\label{cor:Golomb}`.
+Lemma 1 and Corollary 3.
 
 ## Main declarations
 
@@ -55,51 +55,54 @@ Appendix A rational matrix certificates `(3, smallK0Alpha, smallK0Beta)` (`Small
   `Papers.arxiv_2610_36207.isStrongWTTriple_bestB_of_discrete_matrices`,
   `Papers.arxiv_2610_36207.lem_wtTriples_strong`: exact rational constants, numeric bounds,
   discrete bridges, unconditional WT-triple proofs for `(10, bestBAlpha, bestBBeta)`, and the
-  unconditional three-triple summary `\label{lem:WT triples}`.
+  unconditional three-triple summary Lemma 1.
 * `Papers.arxiv_2610_36207.addDiam_ge_sidon_of_isWTTriple`,
   `Papers.arxiv_2610_36207.addDiam_ge_golomb_one_of_isWTTriple`,
   `Papers.arxiv_2610_36207.addDiam_ge_sidon_weak_of_isWTTriple`,
   `Papers.arxiv_2610_36207.addDiam_ge_golomb_one_weak_of_isWTTriple`: unconditional OGR-free
   Sidon diameter lower bounds combining Lindström's small-Sidon bounds for `#A ≤ 32` (`#A ≤ 82`)
   with the verified `υ = 3` WT-triple bound for `30 ≤ #A`.
-* `Papers.arxiv_2610_36207.card_le_sidon_repaired`,
+* `Papers.arxiv_2610_36207.card_le_sidon_of_isWTTriple`,
+  `Papers.arxiv_2610_36207.card_le_golomb_one_of_isWTTriple`,
+  `Papers.arxiv_2610_36207.card_le_sidon_repaired`,
   `Papers.arxiv_2610_36207.card_le_sidon_repaired_of_thirty_le`,
   `Papers.arxiv_2610_36207.card_le_sidon_exact_of_large`,
   `Papers.arxiv_2610_36207.card_le_sidon_exact_of_le_32_or_large`: unconditional OGR-free Sidon
-  interval-cardinality upper bounds (`+ 0.472` for all `#A`, and `+ 0.447` for
-  `#A ≤ 32 ∨ 483 ≤ #A`).
+  interval-cardinality upper bounds, including the full verbatim `+ 0.447` bound across all `N`
+  and `#A`.
 * `Papers.arxiv_2610_36207.addDiam_ge_sidon_asymptotic_of_isWTTriple`,
   `Papers.arxiv_2610_36207.addDiam_ge_golomb_asymptotic_of_isWTTriple`,
+  `Papers.arxiv_2610_36207.card_le_golomb_asymptotic_of_one_le`,
+  `Papers.arxiv_2610_36207.card_le_sidon_asymptotic_of_isWTTriple`,
   `Papers.arxiv_2610_36207.card_le_golomb_asymptotic_of_isWTTriple`,
   `Papers.arxiv_2610_36207.card_le_sidon_asymptotic_repaired`,
   `Papers.arxiv_2610_36207.card_le_sidon_asymptotic_of_table`,
   `Papers.arxiv_2610_36207.card_le_sidon_asymptotic_of_exact`: unconditional asymptotic Sidon and
   $\gamma$-Golomb diameter and interval-cardinality bounds from `(10, 0.944814, 0.941259)` and
-  `(10, bestBAlpha, bestBBeta)`.
+  `(10, bestBAlpha, bestBBeta)`, including the full verbatim `+ 0.44466` bound for all `1 ≤ γ` and
+  `max 483 (γ + 1) ≤ #A`.
 
 ## Source correspondence
 
-Corresponds to `\label{cor:Sidon}`, and `\label{claim:bestb}` of
-`main.tex` (`arXiv:2610.36207`).
+Corresponds to Corollaries 1, 2, 3,
+Lemma 1, and Claim 6 of `main.tex`
+(`arXiv:2610.36207`).
 
 ## Formalization Notes
 
-* In `\label{cor:Sidon}` (`main.tex` line 484), the interval bound
-  `|A| ≤ N^(1/2) + 0.945 N^(1/4) + 0.447` does not follow algebraically from
-  `\label{eq:Sidon bound}` or `\label{eq:explicit}` for `30 ≤ |A| ≤ 918` (at `(k, N) = (30, 617)`,
-  `\label{eq:explicit}` holds while `+ 0.447` fails). Combining `card_le_sidon_of_le_32`
-  (`#A ≤ 32`) with `card_le_sidon_asymptotic_repaired` (`483 ≤ #A`) and shifted-polynomial
-  positivity for `30 ≤ #A` proves the repaired bound `+ 0.472` unconditionally for all `#A`, and
-  `+ 0.447` unconditionally for `#A ≤ 32 ∨ 483 ≤ #A` (shrinking the unproved window for `+ 0.447`
-  to `33 ≤ #A ≤ 482`).
-* In `\label{cor:asymptotic}` and `\label{cor:Golomb}` (`main.tex` lines 490--492), when `γ = 1`
-  and `483 ≤ |A|`, the algebraic derivation from `\label{eq:explicit}` fails to imply `+ 0.44466`
-  below `|A| = 9350` (exact `bestBAlpha, bestBBeta`) or `|A| = 11028` (rounded Table 1 values). We
-  prove `+ 0.44466` unconditionally for all `2 ≤ γ` (`max 483 (γ + 1) ≤ #A`), and for `γ = 1` with
-  `9350 ≤ #A` (exact) and `11050 ≤ #A` (rounded), plus the repaired `+ 0.448` bound for `γ = 1`
-  and all `483 ≤ #A`.
-* `\label{claim:bestb}` states `(10, α₀, β₀)` as a WT-triple while `\label{lem:WT triples}` and
-  `\label{tab:WT examples}` list `(10, 0.944814, 0.941259)` as a strong WT-triple; `BestBWitness`
+* In Corollary 1 (`main.tex` line 484), the specific algebraic deduction from
+  Eq. (4) or Eq. (1) fails at `(k, N) = (30, 617)`. Optimizing the
+  witness scaling parameter inside Theorem 2.1 via
+  `card_le_sqrt_mul_add_sqrt_sub_of_isWTTriple` yields `#A ≤ √N + √(α * β * (#A - 1))`, which
+  together with `card_le_sidon_of_le_32` proves the exact `+ 0.447` bound unconditionally for all
+  `N` and `#A` in `card_le_sidon_of_isWTTriple`.
+* In Corollary 2 and Corollary 3 (`main.tex` lines 490--492), the specific
+  algebraic deduction from Eq. (1) fails at `γ = 1` below `#A = 9350` (witnessed
+  at `(483, 213700)`). Using `card_le_sqrt_mul_add_sqrt_sub_of_isWTTriple` directly proves the
+  exact `+ 0.44466` bound unconditionally for all `1 ≤ γ` and `max 483 (γ + 1) ≤ #A` in
+  `card_le_golomb_asymptotic_of_one_le` and `card_le_sidon_asymptotic_of_isWTTriple`.
+* Claim 6 states `(10, α₀, β₀)` as a WT-triple while Lemma 1 and
+  Table 1 list `(10, 0.944814, 0.941259)` as a strong WT-triple; `BestBWitness`
   establishes `IsStrongWTTriple` directly, and we provide both `IsStrongWTTriple` and `IsWTTriple`
   theorems.
 -/
@@ -240,6 +243,7 @@ section ExactWTTripleConstants
 
 /-- Exact rational excess table parameter `α` for the `υ = 3` strong WT-triple with cardinality
 threshold below `30`. -/
+@[nolint defsWithUnderscore]
 noncomputable def smallK0Alpha : ℝ :=
   (193779720907921494583047135253 : ℝ) / (3 * 2 ^ 95)
 
@@ -249,6 +253,7 @@ theorem smallK0Alpha_def :
 
 /-- Exact rational window $L^2$ parameter `β` for the `υ = 3` strong WT-triple with cardinality
 threshold below `30`. -/
+@[nolint defsWithUnderscore]
 noncomputable def smallK0Beta : ℝ :=
   (12202340518338097915331656565 : ℝ) / (9 * 2 ^ 91)
 
@@ -319,7 +324,7 @@ theorem IsWTTriple.table_smallk0_of_exact
     IsWTTriple 3 1.630563 0.547610 :=
   h.mono smallK0Alpha_le smallK0Beta_le
 
-/-- Unconditional proof of Appendix Claim `\label{claim:smallk0}`: `(3, smallK0Alpha, smallK0Beta)`
+/-- Unconditional proof of Appendix Claim 5: `(3, smallK0Alpha, smallK0Beta)`
 is a strong WT-triple under standard Lean axioms. -/
 theorem isStrongWTTriple_smallK0 :
     IsStrongWTTriple 3 smallK0Alpha smallK0Beta :=
@@ -335,6 +340,7 @@ theorem isStrongWTTriple_smallK0_rounded : IsStrongWTTriple 3 1.630563 0.547610 
   isStrongWTTriple_smallK0.table_smallk0_of_exact
 
 /-- Exact rational excess table parameter `α₀` for the asymptotic `υ = 10` WT-triple. -/
+@[nolint defsWithUnderscore]
 noncomputable def bestBAlpha : ℝ :=
   (((((24534927811575735074232072732714727979451900637084863352122 : ℝ) * 10 ^ 59 +
     68095831410090107899954872437715855867237470270581061955550) * 10 ^ 59 +
@@ -362,6 +368,7 @@ theorem bestBAlpha_def :
         24642669840915160749996375246335775289250052685000000000000) := by rfl
 
 /-- Exact rational window $L^2$ parameter `β₀` for the asymptotic `υ = 10` WT-triple. -/
+@[nolint defsWithUnderscore]
 noncomputable def bestBBeta : ℝ :=
   (1772130384572488116897712811968136530510904755768535954960651 : ℝ) /
     1882725390027397260273972602940280969126497650532485399838720
@@ -452,18 +459,18 @@ theorem IsWTTriple.table_bestb_of_exact
     IsWTTriple 10 0.944814 0.941259 :=
   h.mono bestBAlpha_le bestBBeta_le
 
-/-- Unconditional proof of Appendix Claim `\label{claim:bestb}` (strong form):
+/-- Unconditional proof of Appendix Claim 6 (strong form):
 `(10, bestBAlpha, bestBBeta)` is a strong WT-triple under standard Lean axioms. -/
 theorem isStrongWTTriple_bestB :
     IsStrongWTTriple 10 bestBAlpha bestBBeta :=
   isStrongWTTriple_bestB_rational.mono
     (by rw [bestBAlpha_def]; norm_num) (by rw [bestBBeta_def]; norm_num)
 
-/-- Unconditional WT-triple form of Appendix Claim `\label{claim:bestb}`. -/
+/-- Unconditional WT-triple form of Appendix Claim 6. -/
 theorem isWTTriple_bestB : IsWTTriple 10 bestBAlpha bestBBeta :=
   isStrongWTTriple_bestB.isWTTriple
 
-/-- Unconditional proof of Lemma `\label{lem:WT triples}` and Table `\label{tab:WT examples}`:
+/-- Unconditional proof of Lemma 1 and Table 1:
 `(1, 1, 1)`, `(3, 1.630563, 0.547610)`, and `(10, 0.944814, 0.941259)` are all strong WT-triples
 under standard Lean axioms. -/
 theorem lem_wtTriples_strong :
@@ -956,7 +963,7 @@ theorem addDiam_ge_sidon_asymptotic_of_isWTTriple
   have h := (addDiam_ge_golomb_asymptotic_of_isWTTriple le_rfl hG (by omega)).2
   simpa using h
 
-/-- Unconditional asymptotic `γ`-Golomb interval-cardinality upper bound (`\label{cor:Golomb}`,
+/-- Unconditional asymptotic `γ`-Golomb interval-cardinality upper bound (Corollary 3,
 `2 ≤ γ`, `max 483 (γ + 1) ≤ #A`): any `γ`-Golomb ruler `A ⊆ [1, N]` with `2 ≤ γ` and
 `max 483 (γ + 1) ≤ #A` satisfies `#A ≤ √(γ * N) + 0.94304 * (γ * N)^(1/4) + 0.44466`. -/
 theorem card_le_golomb_asymptotic_of_isWTTriple
@@ -1188,6 +1195,142 @@ theorem card_le_golomb_asymptotic_repaired
     simpa using card_le_sidon_asymptotic_repaired hA hS h483
   · have h2 := card_le_golomb_asymptotic_of_isWTTriple hγ2 hA hG hk
     linarith
+
+private lemma card_le_of_sqrt_sub_quad {g u k c c0 C : ℝ}
+    (hu_nn : 0 ≤ u) (hgk : g ≤ k) (hc0_nn : 0 ≤ c0)
+    (hk_le : k ≤ u ^ 2 + c * Real.sqrt (k - g))
+    (hquad : ∀ s : ℝ, 0 ≤ s →
+      0 ≤ (c0 ^ 2 - c ^ 2) * s ^ 2 + c * (2 * C - c0 ^ 2) * s + (c0 ^ 2 * g - C ^ 2)) :
+    k ≤ u ^ 2 + c0 * u + C := by
+  set s : ℝ := Real.sqrt (k - g)
+  have hs_nn : 0 ≤ s := Real.sqrt_nonneg _
+  have hs_sq : s ^ 2 = k - g := Real.sq_sqrt (sub_nonneg.mpr hgk)
+  have h1 : s ^ 2 + g - c * s ≤ u ^ 2 := by linarith
+  have h2 : (c * s - C) ^ 2 ≤ c0 ^ 2 * (s ^ 2 + g - c * s) := by linarith [hquad s hs_nn]
+  have h3 : (c * s - C) ^ 2 ≤ (c0 * u) ^ 2 := by
+    have := mul_le_mul_of_nonneg_left h1 (sq_nonneg c0)
+    linarith [show c0 ^ 2 * u ^ 2 = (c0 * u) ^ 2 by ring]
+  have h4 : c * s - C ≤ c0 * u :=
+    (abs_le_of_sq_le_sq' h3 (mul_nonneg hc0_nn hu_nn)).2
+  linarith
+
+private lemma rpow_one_fourth_sq_eq_sqrt {x : ℝ} (hx : 0 ≤ x) :
+    ((x ^ (1 / 4 : ℝ)) : ℝ) ^ 2 = Real.sqrt x := by
+  rw [← Real.rpow_natCast, ← Real.rpow_mul hx,
+    show (1 / 4 : ℝ) * ((2 : ℕ) : ℝ) = 1 / 2 by norm_num, Real.sqrt_eq_rpow]
+
+/-- Unconditional verbatim Sidon interval-cardinality upper bound (Corollary 1) for all
+`N` and all finite Sidon sets `A ⊆ [1, N]`:
+`(#A : ℝ) ≤ √N + 0.945 * N^(1/4) + 0.447`. -/
+theorem card_le_sidon_of_isWTTriple
+    {N : ℕ} {A : Finset ℤ} (hA : A ⊆ Finset.Icc (1 : ℤ) (N : ℤ))
+    (hS : Set.IsAddSidon (A : Set ℤ)) :
+    (#A : ℝ) ≤ Real.sqrt (N : ℝ) + 0.945 * (N : ℝ) ^ (1 / 4 : ℝ) + 0.447 := by
+  rcases le_or_gt #A 32 with h32 | h33
+  · exact card_le_sidon_of_le_32 h32 hS fun a ha ↦ Finset.mem_Icc.mp (hA ha)
+  · have hG : IsAddGolomb 1 (A : Set ℤ) := (isAddGolomb_one_iff_isAddSidon _).mpr hS
+    have hk_real : (30 : ℝ) ≤ (#A : ℝ) := by exact_mod_cast (by omega : 30 ≤ #A)
+    have hbase := card_le_sqrt_mul_add_sqrt_sub_of_isWTTriple (γ := 1) le_rfl hA hG (by omega)
+      isStrongWTTriple_smallK0_rounded.isWTTriple (sidon_threshold_thirty.trans hk_real)
+    have hmul :
+        Real.sqrt (1.630563 * 0.547610 * ((#A : ℝ) - 1)) =
+          Real.sqrt (1.630563 * 0.547610) * Real.sqrt ((#A : ℝ) - 1) :=
+      Real.sqrt_mul (by norm_num) _
+    rw [Nat.cast_one, one_mul] at hbase
+    rw [hmul] at hbase
+    have hN_nn : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
+    have hu_sq : ((N : ℝ) ^ (1 / 4 : ℝ)) ^ 2 = Real.sqrt (N : ℝ) :=
+      rpow_one_fourth_sq_eq_sqrt hN_nn
+    have hc_sq : Real.sqrt (1.630563 * 0.547610) ^ 2 = 1.630563 * 0.547610 :=
+      Real.sq_sqrt (by norm_num)
+    rw [← hu_sq] at hbase
+    have hle := card_le_of_sqrt_sub_quad (g := 1) (u := (N : ℝ) ^ (1 / 4 : ℝ))
+      (k := (#A : ℝ)) (c := Real.sqrt (1.630563 * 0.547610)) (c0 := 0.945) (C := 0.447)
+      (Real.rpow_nonneg hN_nn _) (by exact_mod_cast (by omega : 1 ≤ #A)) (by norm_num)
+      hbase fun s hs ↦ ?_
+    · rw [hu_sq] at hle; exact hle
+    · rw [hc_sq]
+      have hc_nn : 0 ≤ Real.sqrt (1.630563 * 0.547610) := Real.sqrt_nonneg _
+      have hcoef1 : (0 : ℝ) ≤ 0.945 ^ 2 - 1.630563 * 0.547610 := by norm_num
+      have hcoef2 : (0 : ℝ) ≤ 2 * 0.447 - 0.945 ^ 2 := by norm_num
+      have hcoef3 : (0 : ℝ) ≤ 0.945 ^ 2 * 1 - 0.447 ^ 2 := by norm_num
+      positivity
+
+/-- Convenience `IsAddGolomb 1` form of `card_le_sidon_of_isWTTriple`. -/
+theorem card_le_golomb_one_of_isWTTriple
+    {N : ℕ} {A : Finset ℤ} (hA : A ⊆ Finset.Icc (1 : ℤ) (N : ℤ))
+    (hG : IsAddGolomb 1 (A : Set ℤ)) :
+    (#A : ℝ) ≤ Real.sqrt (N : ℝ) + 0.945 * (N : ℝ) ^ (1 / 4 : ℝ) + 0.447 :=
+  card_le_sidon_of_isWTTriple hA ((isAddGolomb_one_iff_isAddSidon _).mp hG)
+
+/-- Unconditional verbatim asymptotic `γ`-Golomb interval-cardinality upper bound
+(Corollary 3) covering all `1 ≤ γ` and `max 483 (γ + 1) ≤ #A`: any `γ`-Golomb ruler
+`A ⊆ [1, N]` satisfies `#A ≤ √(γ * N) + 0.94304 * (γ * N)^(1/4) + 0.44466`. -/
+theorem card_le_golomb_asymptotic_of_one_le
+    {γ N : ℕ} (hγ : 1 ≤ γ) {A : Finset ℤ} (hA : A ⊆ Finset.Icc (1 : ℤ) (N : ℤ))
+    (hG : IsAddGolomb γ (A : Set ℤ)) (hk : max 483 (γ + 1) ≤ #A) :
+    (#A : ℝ) ≤ Real.sqrt ((γ : ℝ) * (N : ℝ)) +
+      0.94304 * ((γ : ℝ) * (N : ℝ)) ^ (1 / 4 : ℝ) + 0.44466 := by
+  have hk_483 : (483 : ℝ) ≤ (#A : ℝ) := by exact_mod_cast (le_trans (le_max_left _ _) hk)
+  have hγk : γ + 1 ≤ #A := le_trans (le_max_right _ _) hk
+  have hbase := card_le_sqrt_mul_add_sqrt_sub_of_isWTTriple hγ hA hG hγk
+    isStrongWTTriple_bestB_rounded.isWTTriple (golomb_threshold_483.trans hk_483)
+  set c : ℝ := Real.sqrt (0.944814 * 0.941259)
+  have hmul :
+      Real.sqrt (0.944814 * 0.941259 * ((#A : ℝ) - (γ : ℝ))) =
+        c * Real.sqrt ((#A : ℝ) - (γ : ℝ)) :=
+    Real.sqrt_mul (by norm_num) _
+  rw [hmul] at hbase
+  have hgN_nn : 0 ≤ (γ : ℝ) * (N : ℝ) := mul_nonneg (Nat.cast_nonneg γ) (Nat.cast_nonneg N)
+  have hu_sq : (((γ : ℝ) * (N : ℝ)) ^ (1 / 4 : ℝ)) ^ 2 = Real.sqrt ((γ : ℝ) * (N : ℝ)) :=
+    rpow_one_fourth_sq_eq_sqrt hgN_nn
+  have hc_sq : c ^ 2 = 0.944814 * 0.941259 := Real.sq_sqrt (by norm_num)
+  have hc_ub : c ≤ 0.943035 := Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩
+  rw [← hu_sq] at hbase
+  have hle := card_le_of_sqrt_sub_quad (g := (γ : ℝ)) (u := ((γ : ℝ) * (N : ℝ)) ^ (1 / 4 : ℝ))
+    (k := (#A : ℝ)) (c := c) (c0 := 0.94304) (C := 0.44466)
+    (Real.rpow_nonneg hgN_nn _) (by exact_mod_cast (by omega : γ ≤ #A)) (by norm_num)
+    hbase fun s hs ↦ ?_
+  · rw [hu_sq] at hle; exact hle
+  · have hγ_ge1 : (1 : ℝ) ≤ (γ : ℝ) := by exact_mod_cast hγ
+    have hcs_ge :
+        0.943035 * (2 * 0.44466 - 0.94304 ^ 2) * s ≤
+          c * (2 * 0.44466 - 0.94304 ^ 2) * s := by
+      have hneg : 2 * (0.44466 : ℝ) - 0.94304 ^ 2 ≤ 0 := by norm_num
+      nlinarith
+    have hg_ge : (0.94304 : ℝ) ^ 2 * 1 - 0.44466 ^ 2 ≤
+        0.94304 ^ 2 * (γ : ℝ) - 0.44466 ^ 2 := by nlinarith
+    have hid :
+        (0.94304 ^ 2 - c ^ 2) * s ^ 2 +
+            0.943035 * (2 * 0.44466 - 0.94304 ^ 2) * s +
+            (0.94304 ^ 2 * 1 - 0.44466 ^ 2 : ℝ) =
+          (0.94304 ^ 2 - 0.944814 * 0.941259) *
+              (s + 0.943035 * (2 * 0.44466 - 0.94304 ^ 2) /
+                (2 * (0.94304 ^ 2 - 0.944814 * 0.941259))) ^ 2 +
+            (4 * (0.94304 ^ 2 - 0.944814 * 0.941259) * (0.94304 ^ 2 - 0.44466 ^ 2) -
+              (0.943035 * (2 * 0.44466 - 0.94304 ^ 2)) ^ 2) /
+              (4 * (0.94304 ^ 2 - 0.944814 * 0.941259)) := by
+      rw [hc_sq]; ring
+    have hpos :
+        0 ≤ (0.94304 ^ 2 - c ^ 2) * s ^ 2 +
+          0.943035 * (2 * 0.44466 - 0.94304 ^ 2) * s +
+          (0.94304 ^ 2 * 1 - 0.44466 ^ 2 : ℝ) := by
+      rw [hid]
+      have hA : (0 : ℝ) ≤ 0.94304 ^ 2 - 0.944814 * 0.941259 := by norm_num
+      have hD : (0 : ℝ) ≤ 4 * (0.94304 ^ 2 - 0.944814 * 0.941259) * (0.94304 ^ 2 - 0.44466 ^ 2) -
+          (0.943035 * (2 * 0.44466 - 0.94304 ^ 2)) ^ 2 := by norm_num
+      positivity
+    linarith
+
+/-- Unconditional verbatim asymptotic Sidon interval-cardinality upper bound
+(Corollary 2) for `483 ≤ #A`: any Sidon set `A ⊆ [1, N]` with `483 ≤ #A` satisfies
+`#A ≤ √N + 0.94304 * N^(1/4) + 0.44466`. -/
+theorem card_le_sidon_asymptotic_of_isWTTriple
+    {N : ℕ} {A : Finset ℤ} (hA : A ⊆ Finset.Icc (1 : ℤ) (N : ℤ))
+    (hS : Set.IsAddSidon (A : Set ℤ)) (hk : 483 ≤ #A) :
+    (#A : ℝ) ≤ Real.sqrt (N : ℝ) + 0.94304 * (N : ℝ) ^ (1 / 4 : ℝ) + 0.44466 := by
+  have hG : IsAddGolomb 1 (A : Set ℤ) := (isAddGolomb_one_iff_isAddSidon _).mpr hS
+  simpa using card_le_golomb_asymptotic_of_one_le (γ := 1) le_rfl hA hG (by omega)
 
 end ExplicitCorollaries
 

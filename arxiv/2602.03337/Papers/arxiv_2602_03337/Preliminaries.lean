@@ -55,7 +55,7 @@ sharing the same XOR-based minimizer* (`arXiv:2602.03337v1`):
 - `vigemer.tex` (Section 2.1, lines 6–31).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_03337
 
@@ -146,7 +146,7 @@ variable {α : Type*}
 
 /-- Componentwise XOR of two words `x, y : List α`, truncating to the shorter length (in
 particular, `wordXor [] y = []` and `wordXor x [] = []`). -/
-def wordXor [Add α] (x y : List α) : List α :=
+@[expose] def wordXor [Add α] (x y : List α) : List α :=
   List.zipWith (· + ·) x y
 
 /-- Definitional unfolding of `wordXor`. -/
@@ -362,7 +362,7 @@ theorem list_append_lt_of_lt {α : Type*} [LT α] :
     | cons htl => exact List.Lex.cons (list_append_lt_of_lt r₁ r₂ (Nat.succ.inj hlen) htl)
 
 /-- Length of the longest common prefix of two lists. -/
-def lcp {α : Type*} [DecidableEq α] : List α → List α → ℕ
+@[expose] def lcp {α : Type*} [DecidableEq α] : List α → List α → ℕ
   | [], _ => 0
   | _, [] => 0
   | a :: xs, b :: ys => if a = b then lcp xs ys + 1 else 0
@@ -548,7 +548,7 @@ theorem card_vector {α : Type*} [Fintype α] (n : ℕ) :
   simp
 
 /-- Contiguous length-`m` factor of `x` starting at 0-based index `j`. -/
-def factorAt {α : Type*} (x : List α) (j m : ℕ) : List α :=
+@[expose] def factorAt {α : Type*} (x : List α) (j m : ℕ) : List α :=
   (x.drop j).take m
 
 /-- Definitional unfolding of `factorAt`. -/

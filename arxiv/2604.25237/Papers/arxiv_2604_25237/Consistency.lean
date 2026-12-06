@@ -20,7 +20,7 @@ import Mathlib.Topology.Instances.ENNReal.Lemmas
 /-!
 # Generalized Context-Aware LPR: Consistency and Classical/RSKLPR Specializations
 
-This module formalizes Corollary 1 (`\label{cor:mw_consistency}`) in both its `L²` MSE/consistency
+This module formalizes Corollary 1 in both its `L²` MSE/consistency
 form for the linearized estimator `L_n(x★)` and its `O_P`/convergence-in-probability form for the
 unmodified empirical estimator `m̂_n(x★)`, together with the Section 2.1 classical LPR and
 Section 2.2 RSKLPR specializations under standard Lean axioms for `arXiv:2604.25237v1`.
@@ -49,9 +49,9 @@ Section 2.2 RSKLPR specializations under standard Lean axioms for `arXiv:2604.25
 
 ## Source correspondence
 
-- Section 2.1 (`gclpr.tex:102-112`, `\label{eq:lpr_pop}`)
-- Section 2.2 (`gclpr.tex:137-143`, `\label{eq:rsk_pop}`)
-- Section 5.2 Corollary 1 (`gclpr.tex:490-507`, `\label{cor:mw_consistency}`)
+- Section 2.1 (`gclpr.tex:102-112`, Eq. (2))
+- Section 2.2 (`gclpr.tex:137-143`, Eq. (6))
+- Section 5.2 Corollary 1 (`gclpr.tex:490-507`)
 
 ## Formalization notes
 
@@ -127,18 +127,19 @@ variable {Ω 𝒳 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳] {d p J : 
   {H : ℕ → Matrix (Fin d) (Fin d) ℝ}
 
 /-- MSE bias-variance decomposition for `linearizedEstimator` around `m_W(z; x★)`
-(Section 5.2 Corollary 1, `\label{cor:mw_consistency}`). -/
+(Section 5.2 Corollary 1). -/
 theorem mse_linearizedEstimator_eq_var_add_bias_sq
     (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
     (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
-    (hSupp : HasCompactSupport 𝒟.baseKernel) (hRes : IsResidualMomentRegularAt 𝒟 κ xStar) :
+    (hSupp : HasCompactSupport 𝒟.baseKernel) (hRes : IsResidualMomentRegularAt 𝒟 κ xStar)
+    (hPos : IsContextWeightPositiveAt 𝒟 κ xStar) :
     ∀ᶠ n in atTop,
       ∫ ω, (linearizedEstimator p 𝒟 κ fZ H X Y xStar n ω -
           𝒟.smoothedMean κ xStar (𝒟.chart xStar)) ^ 2 ∂P =
         Var[linearizedEstimator p 𝒟 κ fZ H X Y xStar n; P] +
           ((∫ ω, linearizedEstimator p 𝒟 κ fZ H X Y xStar n ω ∂P) -
             𝒟.smoothedMean κ xStar (𝒟.chart xStar)) ^ 2 := by
-  refine (eventually_memLp_linearizedEstimator hData hK hCtx hSupp hRes).mono fun n hMem ↦ ?_
+  refine (eventually_memLp_linearizedEstimator hData hK hCtx hSupp hRes hPos).mono fun n hMem ↦ ?_
   let L := linearizedEstimator p 𝒟 κ fZ H X Y xStar n
   let mW := 𝒟.smoothedMean κ xStar (𝒟.chart xStar)
   have hL1 : Integrable L P := hMem.integrable one_le_two
@@ -158,7 +159,7 @@ theorem mse_linearizedEstimator_eq_var_add_bias_sq
 
 /-- Additive MSE decomposition `𝔼[(L_n(x★) - m_W)^2] = O(‖H_n‖^{2(p+1)}) + O((n |det H_n|)⁻¹)`
 with explicit polynomial-bias and variance summands
-(Section 5.2 Corollary 1, `\label{cor:mw_consistency}`). -/
+(Section 5.2 Corollary 1). -/
 theorem exists_mse_linearizedEstimator_add_isBigO
     (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
     (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
@@ -175,9 +176,9 @@ theorem exists_mse_linearizedEstimator_add_isBigO
       𝒟.smoothedMean κ xStar (𝒟.chart xStar)) ^ 2
   let b₂ : ℕ → ℝ := fun n ↦ Var[linearizedEstimator p 𝒟 κ fZ H X Y xStar n; P]
   refine ⟨b₁, b₂, ?_, ?_, ?_⟩
-  · exact (mse_linearizedEstimator_eq_var_add_bias_sq hData hK hCtx hSupp hRes).mono
+  · exact (mse_linearizedEstimator_eq_var_add_bias_sq hData hK hCtx hSupp hRes hPos).mono
       fun n hn ↦ by simpa only [b₁, b₂, add_comm] using hn
-  · have hBias := (isBigO_bias_linearizedEstimator hData hK hCtx hSupp hRes).pow 2
+  · have hBias := (isBigO_bias_linearizedEstimator hData hK hCtx hSupp hRes hPos).pow 2
     simpa only [b₁, ← pow_mul, mul_comm (p + 1) 2] using hBias
   · have hVar := (isLittleO_var_linearizedEstimator hData hK hCtx hSupp hRes hPos).isBigO
     have hLead : (fun n : ℕ ↦ ((n : ℝ) * |(H n).det|)⁻¹ *
@@ -190,7 +191,7 @@ theorem exists_mse_linearizedEstimator_add_isBigO
       EventuallyEq.rfl
 
 /-- Combined MSE rate `𝔼[(L_n(x★) - m_W(z; x★))^2] = O(‖H_n‖^{2(p+1)} + (n |det H_n|)⁻¹)`
-(Section 5.2 Corollary 1, `\label{cor:mw_consistency}`). -/
+(Section 5.2 Corollary 1). -/
 theorem isBigO_mse_linearizedEstimator
     (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
     (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
@@ -206,7 +207,7 @@ theorem isBigO_mse_linearizedEstimator
     (fun n ↦ inv_nonneg.mpr (mul_nonneg (Nat.cast_nonneg n) (abs_nonneg _))) hb₁ hb₂
 
 /-- Mean-squared error convergence `𝔼[(L_n(x★) - m_W(z; x★))^2] → 0`
-(Section 5.2 Corollary 1, `\label{cor:mw_consistency}`). -/
+(Section 5.2 Corollary 1). -/
 theorem tendsto_mse_linearizedEstimator
     (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
     (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
@@ -223,7 +224,7 @@ theorem tendsto_mse_linearizedEstimator
     (by simpa using hPow.add hInv)
 
 /-- `L²(P)` norm consistency `‖L_n(x★) - m_W(z; x★)‖_{L²(P)} → 0`
-(Section 5.2 Corollary 1, `\label{cor:mw_consistency}`). -/
+(Section 5.2 Corollary 1). -/
 theorem tendsto_eLpNorm_linearizedEstimator
     (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
     (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
@@ -236,7 +237,7 @@ theorem tendsto_eLpNorm_linearizedEstimator
       eLpNorm (fun ω ↦ linearizedEstimator p 𝒟 κ fZ H X Y xStar n ω - mW) 2 P =
         ENNReal.ofReal ((∫ ω, (linearizedEstimator p 𝒟 κ fZ H X Y xStar n ω - mW) ^ 2 ∂P) ^
           (2 : ℝ)⁻¹) := by
-    refine (eventually_memLp_linearizedEstimator hData hK hCtx hSupp hRes).mono fun n hMem ↦ ?_
+    refine (eventually_memLp_linearizedEstimator hData hK hCtx hSupp hRes hPos).mono fun n hMem ↦ ?_
     have hDiffMem : MemLp (fun ω ↦ linearizedEstimator p 𝒟 κ fZ H X Y xStar n ω - mW) 2 P :=
       hMem.sub (memLp_const mW)
     have hLp := hDiffMem.eLpNorm_eq_integral_rpow_norm two_ne_zero (by norm_num)
@@ -254,7 +255,7 @@ theorem tendsto_eLpNorm_linearizedEstimator
   exact hOfReal.congr' (hEv.mono fun _ h ↦ h.symm)
 
 /-- Convergence in probability `L_n(x★) →^P m_W(z; x★)`
-(Section 5.2 Corollary 1, `\label{cor:mw_consistency}`). -/
+(Section 5.2 Corollary 1). -/
 theorem tendstoInMeasure_linearizedEstimator
     (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
     (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
@@ -267,7 +268,7 @@ theorem tendstoInMeasure_linearizedEstimator
 
 /-- Stochastic boundedness `m̂_n(x★) - m_W(z; x★) = O_P(‖H_n‖^{p+1} + (n |det H_n|)^{-1/2})`
 for the unmodified empirical GC-LPR estimator
-(Section 5.2 Corollary 1, `\label{cor:mw_consistency}`). -/
+(Section 5.2 Corollary 1). -/
 theorem boundedInProb_sampleEstimator_sub_div_rate
     (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
     (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
@@ -305,7 +306,7 @@ theorem boundedInProb_sampleEstimator_sub_div_rate
         ENNReal.ofReal (δ / 2) :=
     (ENNReal.tendsto_nhds_zero.mp hSlutsky) (ENNReal.ofReal (δ / 2))
       (ENNReal.ofReal_pos.mpr (half_pos hδ))
-  have hMemL := eventually_memLp_linearizedEstimator hData hK hCtx hSupp hRes
+  have hMemL := eventually_memLp_linearizedEstimator hData hK hCtx hSupp hRes hPos
   filter_upwards [hM₀, hMemL, hSlutskyEv, hK.tendsto_nh_top.eventually_gt_atTop 0] with
     n hnM hMem hSlut LePos
   have hRate1 : ((n : ℝ) * |(H n).det|) ^ (-(1 / 2 : ℝ)) ≤ rate n :=
@@ -424,7 +425,7 @@ theorem boundedInProb_sampleEstimator_sub_div_rate
         rw [← ENNReal.ofReal_add (half_pos hδ).le (half_pos hδ).le, add_halves]
 
 /-- Convergence in probability `m̂_n(x★) →^P m_W(z; x★)` for the unmodified empirical GC-LPR
-estimator (Section 5.2 Corollary 1, `\label{cor:mw_consistency}`). -/
+estimator (Section 5.2 Corollary 1). -/
 theorem tendstoInMeasure_sampleEstimator
     (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
     (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
@@ -533,7 +534,7 @@ lemma standardLprKernel_smoothedMean {d : ℕ} (K₀ : EuclideanSpace ℝ (Fin d
 
 /-- Classical LPR population reduction: for `𝒟 = standardLprKernel d K₀` and any Markov kernel
 `κ`, `γ_z(u) = 1` and `𝒟.effectivePopLoss` equals the standard LPR population objective
-`\int (m(u) - g_z(u; β))^2 K_{0,H}(u - z) f_Z(u) du` (Section 2.1, `\label{eq:lpr_pop}`). -/
+`\int (m(u) - g_z(u; β))^2 K_{0,H}(u - z) f_Z(u) du` (Section 2.1, Eq. (2)). -/
 theorem standardLprKernel_effectivePopLoss_eq {d p : ℕ}
     (K₀ : EuclideanSpace ℝ (Fin d) → ℝ)
     (κ : Kernel (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d) × ℝ))
@@ -603,7 +604,7 @@ theorem standardLpr_localLinear_bias_var {Ω : Type*} [MeasurableSpace Ω] {d : 
   have hBias : (fun n ↦
       (∫ ω, linearizedEstimator 1 (standardLprKernel.{u₁, u₂} d K₀) κ fZ H X Y z n ω ∂P) -
         ∫ xy, xy.2 ∂(κ z)) =O[atTop] (fun n ↦ (bandwidthOpNorm (H n)) ^ 2) := by
-    have hB := isBigO_bias_linearizedEstimator hData hK' hCtx hSupp' hRes
+    have hB := isBigO_bias_linearizedEstimator hData hK' hCtx hSupp' hRes hPos
     simpa only [standardLprKernel_chart.{u₁, u₂}, id_eq,
       standardLprKernel_smoothedMean.{u₁, u₂}] using hB
   have hVarExp := isLittleO_var_linearizedEstimator hData hK' hCtx hSupp' hRes hPos

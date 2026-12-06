@@ -1,9 +1,21 @@
 # Expand More, Shrink Less: Shaping Effective-Rank Dynamics (`arXiv:2605.23191v1`)
 
-Lean 4 (`v4.36.0`, `module` system) formalization of the mathematical definitions, proofs,
-and statement analyses in *Expand More, Shrink Less: Shaping Effective-Rank Dynamics for Dense
-Scaling in Recommendation* (`arXiv:2605.23191v1`), built on canonical `Mathlib`, `TauCeti`, and
-`PaperLib` carriers inside `namespace Papers.arxiv_2605_23191`.
+Lean 4 (`v4.36.0`, `module` system) formalization of the mathematical definitions, sound
+theorems, local statement repairs, and formal refutations in *Expand More, Shrink Less: Shaping
+Effective-Rank Dynamics for Dense Scaling in Recommendation* (`arXiv:2605.23191v1`), built on
+canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers inside `namespace Papers.arxiv_2605_23191`
+under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All valid theorems
+(`Theorem 2.1`, `Theorem 2.2` Part 1 upper bounds, `Theorem 3.1`, `Theorem C.1` Parts (i)/(iii),
+and parameter complexity bounds) and sharp local repairs (`Theorem C.1` Part (ii), `Theorem B.1`
+equality) are proved, while two key probabilistic claims (`Theorem 2.2` Part 2 and `Theorem 3.2`)
+are false as stated under their stated hypotheses and are formally refuted below.
+
+## Refuted Key Results
+
+- **`Theorem 2.2` Part 2 (`thm:ffn_failure`, `sections/preliminaries.tex:203-209`, `sections/appendix.tex:188-215,259-351`, `arXiv:2605.23191v1`)**: disproved by `Papers.arxiv_2605_23191.not_hasResponseGap_of_symmetric_isPosHomog`, `Papers.arxiv_2605_23191.not_hasResponseGap_of_neg_identDistrib_isPosHomog`, `Papers.arxiv_2605_23191.ffn_prob_contraction_counterexample_leakyRelu`, and `Papers.arxiv_2605_23191.ffn_prob_contraction_counterexample_relu`.
+  - Downstream results not formalized (depend on refuted `Theorem 2.2` Part 2): None — all remaining theorems in `arXiv:2605.23191v1` are logically independent and formalized.
+- **`Theorem 3.2` (`thm:geglu_recovery`, `sections/method.tex:76-98`, `sections/appendix.tex:416-580`, `arXiv:2605.23191v1`)**: disproved by `Papers.arxiv_2605_23191.geglu_repeated_rows_det_refutation`, `Papers.arxiv_2605_23191.geglu_repeated_rows_prob_refutation`, `Papers.arxiv_2605_23191.geglu_width_threshold_refutation`, and `Papers.arxiv_2605_23191.geglu_scale_invariance_refutation`.
+  - Downstream results not formalized (depend on refuted `Theorem 3.2`): None — all remaining theorems in `arXiv:2605.23191v1` are logically independent and formalized.
 
 ## Formalization Notes
 
@@ -11,7 +23,7 @@ All references below cite the compiled LaTeX source of *Expand More, Shrink Less
 
 ---
 
-### 1. `thm:expressivity` Part (ii): Missing Proper-Block-Span Hypothesis (`sections/appendix.tex:390`)
+### 1. `Theorem C.1` (`thm:expressivity`) Part (ii): Missing Proper-Block-Span Hypothesis (`sections/appendix.tex:390`)
 
 - **Compiled statement**: Assumes only $X \neq 0$ and claims that for every $d^{\ast} > 1$, $\mathcal{R}_{d^{\ast}}(X) \subsetneq \mathcal{R}_1(X)$.
 - **Note**: In the appendix proof (`sections/appendix.tex:403`), strict containment is established only under $V_{\mathrm{blocks}} = \operatorname{span}\{\mathbf{b}_1, \dots, \mathbf{b}_K\} \neq \mathbb{R}^{d^{\ast}}$ (which is forced automatically when $K < d^{\ast}$, since $\dim(V_{\mathrm{blocks}}) \le K$). When $K \ge d^{\ast}$, the $K$ contiguous blocks of $X$ can span all of $\mathbb{R}^{d^{\ast}}$, making every target matrix reachable at granularity $d^{\ast} > 1$.
@@ -23,7 +35,7 @@ All references below cite the compiled LaTeX source of *Expand More, Shrink Less
 
 ---
 
-### 2. `thm:ffn_failure` Item 1 & `thm:homogeneity_signed_app`: Zero-Output Degeneracy at Uniform Sign (`sections/preliminaries.tex:202`, `sections/appendix.tex:228`)
+### 2. `Theorem 2.2` (`thm:ffn_failure`) Item 1 & `Theorem B.1` (`thm:homogeneity_signed_app`): Zero-Output Degeneracy at Uniform Sign (`sections/preliminaries.tex:202`, `sections/appendix.tex:228`)
 
 - **Compiled statement**: For a rank-$1$ matrix $X = \mathbf{c}\mathbf{v}^\top$ and a positively homogeneous activation $\phi$, states $\operatorname{rank}(\mathcal{F}(X)) \le 2$ and $\operatorname{erank}(\mathcal{F}(X)) \le 2$, and asserts equality $\operatorname{rank}(\mathcal{F}(X)) = 1$ whenever all entries of $\mathbf{c}$ share the same sign (for arbitrary $A, B$).
 - **Note**: Positive homogeneity yields $\mathcal{F}(X) = \mathbf{c}^+ w_+^\top + \mathbf{c}^- w_-^\top$, which collapses to a single outer product $\mathbf{c}^+ w_+^\top$ (or $\mathbf{c}^- w_-^\top$) under uniform row sign, proving $\operatorname{rank}(\mathcal{F}(X)) \le 1$. Exact equality $= 1$ requires $\mathcal{F}(X) \neq 0$ (e.g., for ReLU with negative pre-activation or when the activated vector lies in $\ker(B^\top)$, the output is $0$ of rank $0$).
@@ -35,7 +47,7 @@ All references below cite the compiled LaTeX source of *Expand More, Shrink Less
 
 ---
 
-### 3. `thm:ffn_failure` Item 2 & `app:thm:ffn_failure`: Response-Gap Impossibility and Missing Hypotheses for Probabilistic Contraction (`sections/preliminaries.tex:203-209`, `sections/appendix.tex:188-215,259-351`)
+### 3. `Theorem 2.2` (`thm:ffn_failure`) Item 2 & `app:thm:ffn_failure`: Response-Gap Impossibility and Missing Hypotheses for Probabilistic Contraction (`sections/preliminaries.tex:203-209`, `sections/appendix.tex:188-215,259-351`)
 
 - **Compiled statement**: Assumes $X \in \mathbb{R}^{T \times D}$ with $\operatorname{erank}(X) = k$ and $k / D \le \gamma \in (0, 1)$, i.i.d. sub-Gaussian matrices $A \in \mathbb{R}^{D \times m}, B \in \mathbb{R}^{m \times D}$ with variance $1/D$, positively homogeneous $\phi$, Spectral Concentration (`sections/appendix.tex:201-205`), and Response-Gap (`sections/appendix.tex:206-214`), and claims that $\operatorname{erank}(\mathcal{F}(X)) \le \alpha\,\operatorname{erank}(X)$ holds with probability at least $1 - \exp(-c k)$ for some $\alpha \in (0, 1)$ depending only on $\gamma$ and $\phi$.
 - **Discrepancies**:
@@ -46,7 +58,7 @@ All references below cite the compiled LaTeX source of *Expand More, Shrink Less
 
 ---
 
-### 4. `thm:geglu_recovery` & `app:thm:geglu_recovery`: Counterexamples to Unconditional Algebraic Lifting and Effective-Rank Increase (`sections/method.tex:76-98`, `sections/appendix.tex:416-580`)
+### 4. `Theorem 3.2` (`thm:geglu_recovery`) & `app:thm:geglu_recovery`: Counterexamples to Unconditional Algebraic Lifting and Effective-Rank Increase (`sections/method.tex:76-98`, `sections/appendix.tex:416-580`)
 
 - **Compiled statement**: Assumes $X \in \mathbb{R}^{T \times D}$ satisfies $\operatorname{erank}(X) = k$ and $k / D \le \gamma \in (0, 1)$, $A, C \in \mathbb{R}^{D \times m}, B \in \mathbb{R}^{m \times D}$ have i.i.d. sub-Gaussian entries with variance $1/D$, and $m \ge C k \log D$, and claims that with probability at least $1 - \exp(-c k)$: (1) $\operatorname{rank}(\phi(X A) \odot (X C)) \ge \min(D, k(k+1)/2)$ and (2) $\operatorname{erank}(\mathcal{G}(X)) \ge \operatorname{erank}(X) + \delta$ for some $\delta > 0$ depending only on $\gamma$ and initialization constants.
 - **Discrepancies**: Three independent hypotheses are omitted from the stated theorem:
@@ -70,42 +82,42 @@ All references below cite the compiled LaTeX source of *Expand More, Shrink Less
 
 ## Scope
 
-- **Formalized scope**: Covers 100% of the compiled mathematical definitions (`eq:norm-erank`, `eq:rankmixer-mixing`, `eq:full-mixing`, `eq:geglu-ffn`, `sec:method:complexity`), theorems (`thm:erank-bound-blocktranspose`, `thm:ffn_failure`, `thm:homogeneity_signed_app`, `thm:parameterized-block-mixing`, `thm:expressivity`, `thm:geglu_recovery`), and appendix justifications (`app:thm:erank-bound-blocktranspose`, `app:thm:ffn_failure`, `app:thm:parameterized-block-mixing`, `app:thm:geglu_recovery`). Experimental tables and benchmark evaluations (`sec:exps`) are empirical measurements outside the formal theorem inventory.
-- **Statement discrepancies & repairs**: Four compiled claims do not hold in full generality under their stated hypotheses: `thm:expressivity` Part (ii) (repaired by `blockSpan hN X ≠ ⊤`, implied by `K < d*`), `thm:ffn_failure` Part 1 / `thm:homogeneity_signed_app` single-sign equality `= 1` (repaired by `standardFFN φ X A B ≠ 0`), `thm:ffn_failure` Part 2 probabilistic contraction (refuted via symmetric-law Response-Gap impossibility and joint asymmetric finite-probability counterexamples for `Real.leakyRelu (1 / 2)` and `Real.relu`), and `thm:geglu_recovery` Parts 1 and 2 (refuted via repeated-rows, `C k log D` width-threshold, and `ε • X₀` scale-invariance counterexamples). See `## Formalization Notes` for full details and Lean theorem links.
+- **Formalized scope**: Covers the compiled mathematical definitions (`Eq. (1)` / `eq:norm-erank`, `Eq. (2)` / `eq:rankmixer-mixing`, `Eq. (3)` / `eq:full-mixing`, `Eq. (4)` / `eq:geglu-ffn`, `sec:method:complexity`), theorems (`Theorem 2.1` / `thm:erank-bound-blocktranspose`, `Theorem 2.2` / `thm:ffn_failure`, `Theorem B.1` / `thm:homogeneity_signed_app`, `Theorem 3.1` / `thm:parameterized-block-mixing`, `Theorem C.1` / `thm:expressivity`, `Theorem 3.2` / `thm:geglu_recovery`), and appendix justifications (`app:thm:erank-bound-blocktranspose`, `app:thm:ffn_failure`, `app:thm:parameterized-block-mixing`, `app:thm:geglu_recovery`). Experimental tables and benchmark evaluations (`sec:exps`) are empirical measurements outside the formal theorem inventory.
+- **Statement discrepancies & repairs**: Four compiled claims do not hold in full generality under their stated hypotheses: `Theorem C.1` (`thm:expressivity`) Part (ii) (repaired by `blockSpan hN X ≠ ⊤`, implied by `K < d*`), `Theorem 2.2` (`thm:ffn_failure`) Part 1 / `Theorem B.1` (`thm:homogeneity_signed_app`) single-sign equality `= 1` (repaired by `standardFFN φ X A B ≠ 0`), `Theorem 2.2` (`thm:ffn_failure`) Part 2 probabilistic contraction (refuted via symmetric-law Response-Gap impossibility and joint asymmetric finite-probability counterexamples for `Real.leakyRelu (1 / 2)` and `Real.relu`), and `Theorem 3.2` (`thm:geglu_recovery`) Parts 1 and 2 (refuted via repeated-rows, `C k log D` width-threshold, and `ε • X₀` scale-invariance counterexamples). See `## Refuted Key Results` and `## Formalization Notes` for full details and Lean theorem links.
 
 ## Module Map
 
 | Module | Contents |
 |:--- |:--- |
 | `PaperLib.Analysis.Matrix.StableRank` | Paper-independent `Matrix.stableRank` API, singular-value/trace identities, rank and two-matrix sum bounds |
-| [`Defs.lean`](Papers/arxiv_2605_23191/Defs.lean) | Effective rank (`Matrix.stableRank`), `blockTranspose`, Kronecker commutation identity, `rankMixerTokenMix`, `paramBlockMix`, `rankElastorFullMix`, `reachableSet`, `blockSpan`, `standardFFN`, `gluFFN`, `HasResponseGap`, `HasSpectralConcentration`, parameter counts |
-| [`BlockTranspose.lean`](Papers/arxiv_2605_23191/BlockTranspose.lean) | `thm:erank-bound-blocktranspose` rank and effective-rank bounds (exact, orthogonal, `(ε, δ)`-approximate), negative inner-product sharpness counterexample, non-vacuity witness |
-| [`ParameterizedMixing.lean`](Papers/arxiv_2605_23191/ParameterizedMixing.lean) | `thm:parameterized-block-mixing`, `thm:expressivity` Parts (i) & (iii), `X = I₂` counterexample & `blockSpan hN X ≠ ⊤` repair for Part (ii), `sec:method:complexity` bounds, witnesses |
-| [`FfnHomogeneityAndRefutation.lean`](Papers/arxiv_2605_23191/FfnHomogeneityAndRefutation.lean) | `thm:ffn_failure` Part 1 & `thm:homogeneity_signed_app` bounds, `≠ 0` repair & zero-output counterexample; Part 2 `HasResponseGap` impossibility for symmetric laws and joint asymmetric counterexamples |
-| [`GluRecoveryRefutation.lean`](Papers/arxiv_2605_23191/GluRecoveryRefutation.lean) | Deterministic `gluFFN` rank barriers, repeated-rows, width-threshold, and scale-invariance refutations of `thm:geglu_recovery`, plus positive `gluFFN` rank-increase witness |
+| [`Defs.lean`](Papers/arxiv_2605_23191/Defs.lean) | Effective rank (`Matrix.stableRank`), `blockTranspose`, Kronecker commutation identity, `rankMixerTokenMix`, `paramBlockMix`, row-major `rankElastorFullMix` (`Eq. (3)`) and permutation-conjugation equivalence `rankElastorFullMix_eq_layerNorm_paramBlockMix`, `reachableSet`, `blockSpan`, `standardFFN`, `gluFFN`, `HasResponseGap`, `HasSpectralConcentration`, parameter counts |
+| [`BlockTranspose.lean`](Papers/arxiv_2605_23191/BlockTranspose.lean) | `Theorem 2.1` (`thm:erank-bound-blocktranspose`) rank and effective-rank bounds (exact, orthogonal, `(ε, δ)`-approximate), negative inner-product sharpness counterexample, non-vacuity witness |
+| [`ParameterizedMixing.lean`](Papers/arxiv_2605_23191/ParameterizedMixing.lean) | `Theorem 3.1` (`thm:parameterized-block-mixing`), `Theorem C.1` (`thm:expressivity`) Parts (i) & (iii), `X = I₂` counterexample & `blockSpan hN X ≠ ⊤` repair for Part (ii), `sec:method:complexity` bounds, witnesses |
+| [`FfnHomogeneityAndRefutation.lean`](Papers/arxiv_2605_23191/FfnHomogeneityAndRefutation.lean) | `Theorem 2.2` (`thm:ffn_failure`) Part 1 & `Theorem B.1` (`thm:homogeneity_signed_app`) bounds, `≠ 0` repair & zero-output counterexample; Part 2 `HasResponseGap` impossibility for symmetric laws and joint asymmetric counterexamples |
+| [`GluRecoveryRefutation.lean`](Papers/arxiv_2605_23191/GluRecoveryRefutation.lean) | Deterministic `gluFFN` rank barriers, repeated-rows, width-threshold, and scale-invariance refutations of `Theorem 3.2` (`thm:geglu_recovery`), plus positive `gluFFN` rank-increase witness |
 
 ## Source-to-Lean Mapping
 
 | Compiled TeX Item | Status | Principal Lean Declarations |
 |:--- |:--- |:--- |
-| `eq:norm-erank` (`preliminaries.tex:20-23`) | Formalized | `effectiveRank`, `effectiveRank_def`, `effectiveRank_eq_stableRank` (`Matrix.stableRank`) |
-| `eq:rankmixer-mixing` (`method.tex:23-26`) | Formalized | `blockTranspose`, `commutationBlockMatrix`, `vec_transpose_blockTranspose`, `rankMixerTokenMix`, `rankMixerTokenMix_eq_commutation` |
-| `eq:full-mixing` (`method.tex:33-37`) | Formalized | `blockPackEquiv`, `blockMixOperator`, `paramBlockMix`, `rankElastorFullMix` |
-| `eq:geglu-ffn` (`method.tex:65-69`) | Formalized | `gluFFN`, `gluFFN_def`, `gluFFN_apply` |
+| `Eq. (1)` / `eq:norm-erank` (`preliminaries.tex:20-23`) | Formalized | `effectiveRank`, `effectiveRank_def`, `effectiveRank_eq_stableRank` (`Matrix.stableRank`) |
+| `Eq. (2)` / `eq:rankmixer-mixing` (`method.tex:23-26`) | Formalized | `blockTranspose`, `commutationBlockMatrix`, `vec_transpose_blockTranspose`, `rankMixerTokenMix`, `rankMixerTokenMix_eq_commutation` |
+| `Eq. (3)` / `eq:full-mixing` (`method.tex:33-37`) | Formalized | `rankElastorFullMix`, `vec_transpose_rankElastorFullMix_pre`, `rowColVecEquiv`, `rankElastorFullMix_eq_layerNorm_paramBlockMix`, `blockPackEquiv`, `blockMixOperator`, `paramBlockMix` |
+| `Eq. (4)` / `eq:geglu-ffn` (`method.tex:65-69`) | Formalized | `gluFFN`, `gluFFN_def`, `gluFFN_apply` |
 | `sec:method:complexity` (`method.tex:110-122`) | Formalized | `rankMixerTokenMixParams_lt_fullMixParams`, `rankMixerFfnParams_le_gluFfnParams`, `gluFfnParams_le_two_mul_rankMixerFfnParams` |
-| `thm:erank-bound-blocktranspose` (`preliminaries.tex:165-176`, `appendix.tex:5-178`) | Formalized | `rank_blockTranspose_vecMulVec_le`, `rank_blockTranspose_le_mul`, `effectiveRank_blockTranspose_le_rank`, `erank_add_blockTranspose_exact`, `erank_add_blockTranspose_orth_half`, `erank_add_blockTranspose_approx_le_two_mul` |
-| `thm:parameterized-block-mixing` (`method.tex:45-48`) | Formalized | `realizableLinearMaps_subset_full`, `realizableLinearMaps_full_eq_univ`, `realizableLinearMaps_ssubset_full` |
-| `thm:expressivity` (`appendix.tex:379-406`) | Formalized (Parts (i), (iii)); Formalization note & Repair (Part (ii)) | `reachableSet_subset_full`, `reachableSet_full_eq_univ`, `vecBlock_sub_mem_blockSpan`, `mem_reachableSet_iff_forall_vecBlock_sub_mem`, `finrank_blockSpan_le`, `thm_expressivity_part_ii_counterexample`, `reachableSet_ssubset_full_of_blockSpan_ne_top`, `reachableSet_ssubset_full_of_lt` |
-| `thm:ffn_failure` Part 1 & `thm:homogeneity_signed_app` (`preliminaries.tex:194-202`, `appendix.tex:217-257`) | Formalized (`rank ≤ 2`, `erank ≤ 2`); Formalization note & Repair (`= 1`) | `standardFFN_vecMulVec_decomp`, `standardFFN_rank_le_two`, `standardFFN_erank_le_two`, `standardFFN_rank_le_one_of_same_sign`, `standardFFN_rank_eq_one_of_same_sign_ne_zero`, `homogeneity_same_sign_zero_counterexample` |
-| `thm:ffn_failure` Part 2 (`preliminaries.tex:203-209`, `appendix.tex:188-215,259-351`) | Refuted (with counterexamples) | `not_hasResponseGap_of_symmetric_isPosHomog`, `not_hasResponseGap_of_neg_identDistrib_isPosHomog`, `ffn_prob_contraction_counterexample_leakyRelu`, `ffn_prob_contraction_counterexample_relu` |
-| `thm:geglu_recovery` (`method.tex:76-98`, `appendix.tex:416-580`) | Refuted (with 3 counterexamples & positive witness) | `rank_distinct_rows_le`, `geglu_repeated_rows_det_refutation`, `geglu_repeated_rows_prob_refutation`, `geglu_width_threshold_refutation`, `geglu_scale_invariance_refutation`, `geglu_erank_increase_witness` |
+| `Theorem 2.1` / `thm:erank-bound-blocktranspose` (`preliminaries.tex:165-176`, `appendix.tex:5-178`) | Formalized | `rank_blockTranspose_vecMulVec_le`, `rank_blockTranspose_le_mul`, `effectiveRank_blockTranspose_le_rank`, `erank_add_blockTranspose_exact`, `erank_add_blockTranspose_orth_half`, `erank_add_blockTranspose_approx_le_two_mul` |
+| `Theorem 3.1` / `thm:parameterized-block-mixing` (`method.tex:45-48`) | Formalized | `realizableLinearMaps_subset_full`, `realizableLinearMaps_full_eq_univ`, `realizableLinearMaps_ssubset_full` |
+| `Theorem C.1` / `thm:expressivity` (`appendix.tex:379-406`) | Formalized (Parts (i), (iii)); Formalization note & Repair (Part (ii)) | `reachableSet_subset_full`, `reachableSet_full_eq_univ`, `vecBlock_sub_mem_blockSpan`, `mem_reachableSet_iff_forall_vecBlock_sub_mem`, `finrank_blockSpan_le`, `thm_expressivity_part_ii_counterexample`, `reachableSet_ssubset_full_of_blockSpan_ne_top`, `reachableSet_ssubset_full_of_lt` |
+| `Theorem 2.2` Part 1 & `Theorem B.1` (`preliminaries.tex:194-202`, `appendix.tex:217-257`) | Formalized (`rank ≤ 2`, `erank ≤ 2`); Formalization note & Repair (`= 1`) | `standardFFN_vecMulVec_decomp`, `standardFFN_rank_le_two`, `standardFFN_erank_le_two`, `standardFFN_rank_le_one_of_same_sign`, `standardFFN_rank_eq_one_of_same_sign_ne_zero`, `homogeneity_same_sign_zero_counterexample` |
+| `Theorem 2.2` Part 2 / `thm:ffn_failure` (`preliminaries.tex:203-209`, `appendix.tex:188-215,259-351`) | Refuted (with counterexamples) | `not_hasResponseGap_of_symmetric_isPosHomog`, `not_hasResponseGap_of_neg_identDistrib_isPosHomog`, `ffn_prob_contraction_counterexample_leakyRelu`, `ffn_prob_contraction_counterexample_relu` |
+| `Theorem 3.2` / `thm:geglu_recovery` (`method.tex:76-98`, `appendix.tex:416-580`) | Refuted (with 3 counterexamples & positive witness) | `rank_distinct_rows_le`, `geglu_repeated_rows_det_refutation`, `geglu_repeated_rows_prob_refutation`, `geglu_width_threshold_refutation`, `geglu_scale_invariance_refutation`, `geglu_erank_increase_witness` |
 
 ## Verification
 
 On a clean repository checkout with Lean `v4.36.0`:
 
 ```bash
-lake build PaperLib.Analysis.Matrix.StableRank
-lake exe axioms --module Papers.arxiv_2605_23191
-lake exe runLinter --no-build PaperLib.Analysis.Matrix.StableRank
+lake build --no-ansi -q
+lake exe runLinter --no-build Papers.arxiv_2605_23191.Defs Papers.arxiv_2605_23191.BlockTranspose Papers.arxiv_2605_23191.ParameterizedMixing Papers.arxiv_2605_23191.FfnHomogeneityAndRefutation Papers.arxiv_2605_23191.GluRecoveryRefutation
+lake exe axioms --module Papers.arxiv_2605_23191.Defs --module Papers.arxiv_2605_23191.BlockTranspose --module Papers.arxiv_2605_23191.ParameterizedMixing --module Papers.arxiv_2605_23191.FfnHomogeneityAndRefutation --module Papers.arxiv_2605_23191.GluRecoveryRefutation
 ```

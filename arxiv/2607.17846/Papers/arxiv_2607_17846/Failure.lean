@@ -50,7 +50,7 @@ Space"*.
   little matricial Bloch space $\mathcal{B}_{0,c}(D, \ell_2)$ (`rem:littlebloch`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_17846
 
@@ -347,7 +347,7 @@ end Helpers
 section Warmup
 
 /-- Main-diagonal counterexample $A$ with $a_0^{\,l} = 1/l$ ($l \ge 1$). -/
-noncomputable def warmupA : UpperTriMatrix where
+@[expose] noncomputable def warmupA : UpperTriMatrix where
   toFun j m := if j = m then ((j : ℂ)⁻¹) else 0
   upper_tri' := fun _ _ h ↦ ite_eq_right (ne_of_gt h)
 
@@ -366,7 +366,7 @@ lemma diagEntry_warmupA (k : ℕ) (l : ℕ+) :
     simp [hne, hk.ne']
 
 /-- The identity upper-triangular matrix $B = I$. -/
-def warmupB : UpperTriMatrix where
+@[expose] def warmupB : UpperTriMatrix where
   toFun j m := if j = m then 1 else 0
   upper_tri' := fun _ _ h ↦ ite_eq_right (ne_of_gt h)
 
@@ -469,7 +469,7 @@ end Warmup
 section Dichotomy
 
 /-- Matrix $A^{(1)}$ carrying $1/k$ at position $(k, 2k)$ for $k \ge 1$ and $0$ elsewhere. -/
-noncomputable def dichotomyA1 : UpperTriMatrix where
+@[expose] noncomputable def dichotomyA1 : UpperTriMatrix where
   toFun j m := if m = 2 * j then ((j : ℂ)⁻¹) else 0
   upper_tri' j m h := ite_eq_right (fun hm ↦ by
     have hm' : (m : ℕ) = 2 * (j : ℕ) := by
@@ -482,7 +482,7 @@ lemma dichotomyA1_apply (j m : ℕ+) :
     dichotomyA1 j m = if m = 2 * j then ((j : ℂ)⁻¹) else 0 := rfl
 
 /-- Matrix $A^{(2)}$ carrying $1/k$ at position $(1, 1 + k)$ for $k \ge 1$ and $0$ elsewhere. -/
-noncomputable def dichotomyA2 : UpperTriMatrix where
+@[expose] noncomputable def dichotomyA2 : UpperTriMatrix where
   toFun j m := if (j : ℕ) = 1 ∧ 2 ≤ (m : ℕ) then (((((m : ℕ) - 1 : ℕ) : ℂ)⁻¹)) else 0
   upper_tri' j m h := ite_eq_right (fun ⟨hj, _⟩ ↦ by
     have : (m : ℕ) < 1 := hj ▸ (by exact_mod_cast h)
@@ -494,7 +494,7 @@ lemma dichotomyA2_apply (j m : ℕ+) :
   rfl
 
 /-- Witness $B = \sum_{k \ge 1} E_{k, 2k}$ having $1$ at $(k, 2k)$ for $k \ge 1$. -/
-def dichotomyB : UpperTriMatrix where
+@[expose] def dichotomyB : UpperTriMatrix where
   toFun j m := if m = 2 * j then 1 else 0
   upper_tri' j m h := ite_eq_right (fun hm ↦ by
     have hm' : (m : ℕ) = 2 * (j : ℕ) := by
@@ -522,32 +522,37 @@ lemma diagEntry_dichotomyA2 (k : ℕ) (l : ℕ+) :
       rw [ite_eq_left ⟨hl, hm⟩, ite_eq_left ⟨hl, hk⟩, shiftIndex_coe, hl, Nat.add_sub_cancel_left]
     · simp [hl]
 
-/-- Bijection between the $k$-th diagonals of $A^{(1)}$ and $A^{(2)}$. -/
-lemma diagEntry_dichotomyA1_perm_dichotomyA2 (k : ℕ) :
-    ∃ σ : ℕ+ ≃ ℕ+, ∀ l : ℕ+, diagEntry dichotomyA1 k (σ l) = diagEntry dichotomyA2 k l := by
+private lemma diagEntry_perm_row1 {A₁ A₂ : UpperTriMatrix} (f : ℕ → ℂ)
+    (h1 : ∀ k l, diagEntry A₁ k l = if (l : ℕ) = k then f l else 0)
+    (h2 : ∀ k l, diagEntry A₂ k l = if (l : ℕ) = 1 ∧ 1 ≤ k then f k else 0) (k : ℕ) :
+    ∃ σ : ℕ+ ≃ ℕ+, ∀ l : ℕ+, diagEntry A₁ k (σ l) = diagEntry A₂ k l := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · refine ⟨Equiv.refl ℕ+, fun l ↦ ?_⟩
-    have hl0 : (l : ℕ) ≠ 0 := l.pos.ne'
-    simp [diagEntry_dichotomyA1, diagEntry_dichotomyA2, hl0]
+    simp [h1, h2, l.pos.ne']
   · let kp : ℕ+ := ⟨k, hk⟩
     refine ⟨Equiv.swap (1 : ℕ+) kp, fun l ↦ ?_⟩
     by_cases hl1 : l = 1
     · subst hl1
-      simp only [Equiv.swap_apply_left, diagEntry_dichotomyA1, diagEntry_dichotomyA2]
+      simp only [Equiv.swap_apply_left, h1, h2]
       have hkp : (kp : ℕ) = k := rfl
       rw [ite_eq_left hkp, ite_eq_left ⟨rfl, hk⟩, hkp]
     · by_cases hlk : l = kp
       · subst hlk
-        simp only [Equiv.swap_apply_right, diagEntry_dichotomyA1, diagEntry_dichotomyA2]
+        simp only [Equiv.swap_apply_right, h1, h2]
         have h1ne : ((1 : ℕ+) : ℕ) ≠ k := fun heq ↦ hl1 (PNat.coe_inj.mp (by
           change (kp : ℕ) = 1; exact heq.symm))
         have hkpne : (kp : ℕ) ≠ 1 := fun heq ↦ hl1 (PNat.coe_inj.mp heq)
         rw [ite_eq_right h1ne, ite_eq_right (fun h ↦ hkpne h.1)]
-      · have hfix : Equiv.swap (1 : ℕ+) kp l = l := Equiv.swap_apply_of_ne_of_ne hl1 hlk
-        rw [hfix, diagEntry_dichotomyA1, diagEntry_dichotomyA2]
+      · rw [Equiv.swap_apply_of_ne_of_ne hl1 hlk, h1, h2]
         have hl1' : (l : ℕ) ≠ 1 := fun h ↦ hl1 (PNat.coe_inj.mp h)
         have hlk' : (l : ℕ) ≠ k := fun h ↦ hlk (PNat.coe_inj.mp h)
         simp [hl1', hlk']
+
+/-- Bijection between the $k$-th diagonals of $A^{(1)}$ and $A^{(2)}$. -/
+lemma diagEntry_dichotomyA1_perm_dichotomyA2 (k : ℕ) :
+    ∃ σ : ℕ+ ≃ ℕ+, ∀ l : ℕ+, diagEntry dichotomyA1 k (σ l) = diagEntry dichotomyA2 k l :=
+  diagEntry_perm_row1 (fun n ↦ ((n : ℂ)⁻¹))
+    diagEntry_dichotomyA1 diagEntry_dichotomyA2 k
 
 lemma diagTraceENorm_dichotomyA1 (k : ℕ) :
     diagTraceENorm dichotomyA1 k = if k = 0 then 0 else ‖((k : ℂ)⁻¹)‖ₑ := by
@@ -688,89 +693,67 @@ theorem dichotomy_part_ii :
   rw [mem_MOne_iff, mOneENorm_schurMul_dichotomyA1_dichotomyB] at hm1
   exact lt_irrefl ⊤ hm1
 
+private lemma mOneENorm_schurMul_row1_le {A B : UpperTriMatrix} (hB : B ∈ MatricialBloch)
+    (c : ℕ → ℂ)
+    (hA : ∀ j m : ℕ+, A j m = if (j : ℕ) = 1 ∧ 2 ≤ (m : ℕ) then c ((m : ℕ) - 1) else 0) :
+    mOneENorm (schurMul A B) ≤
+      ENNReal.ofReal 16 * ell21ENorm (fun k ↦ if k = 0 then 0 else ‖c k‖ₑ) * blochENorm B := by
+  rw [mOneENorm_def]
+  let x : ℕ → ℝ≥0∞ := fun k ↦ if k = 0 then 0 else ‖c k‖ₑ
+  have htsum : (∑' p : ℕ+ × ℕ+, ‖(schurMul A B) p.1 p.2‖ₑ) =
+      ∑' k : ℕ, x k * ‖rowSeq B 1 k‖ₑ := by
+    let φ : ℕ+ → ℕ+ × ℕ+ := fun k ↦ (1, shiftIndex 1 k)
+    have hinj : Function.Injective φ := fun a b h ↦ PNat.coe_inj.mp (by
+      have h2 := congrArg (fun z : ℕ+ ↦ (z : ℕ)) (Prod.ext_iff.mp h).2
+      rw [shiftIndex_coe, shiftIndex_coe] at h2; omega)
+    have hzero : ∀ p : ℕ+ × ℕ+, p ∉ Set.range φ → ‖(schurMul A B) p.1 p.2‖ₑ = 0 :=
+      fun ⟨j, m⟩ hp ↦ by
+        by_cases h1 : (j : ℕ) = 1 ∧ 2 ≤ (m : ℕ)
+        · exfalso; refine hp ⟨⟨(m : ℕ) - 1, by omega⟩, Prod.ext (PNat.coe_inj.mp ?_)
+            (PNat.coe_inj.mp ?_)⟩
+          · simp [φ, h1.1]
+          · simp only [φ, shiftIndex_coe, PNat.mk_coe, PNat.val_ofNat]; omega
+        · rw [schurMul_apply, hA, ite_eq_right h1, zero_mul, eNorm_zero]
+    let ψ : ℕ+ → ℕ := fun k ↦ (k : ℕ)
+    have hψ_inj : Function.Injective ψ := fun _ _ h ↦ PNat.coe_inj.mp h
+    rw [← Function.Injective.tsum_eq hinj (fun p hp ↦ by_contra fun hnot ↦ hp (hzero p hnot)),
+      ← Function.Injective.tsum_eq hψ_inj (fun k hk ↦ by_contra fun hnot ↦ hk (by
+        rcases Nat.eq_zero_or_pos k with rfl | hpos
+        · simp [x]
+        · exact absurd ⟨⟨k, hpos⟩, rfl⟩ hnot))]
+    refine tsum_congr fun k ↦ ?_
+    dsimp [φ, ψ, x]
+    rw [ite_eq_right k.pos.ne']
+    have hcond : ((1 : ℕ+) : ℕ) = 1 ∧ 2 ≤ (shiftIndex 1 k : ℕ) := by
+      have hk : 1 ≤ (k : ℕ) := k.pos
+      simp [shiftIndex_coe]; omega
+    change ‖A 1 (shiftIndex 1 k) * B 1 (shiftIndex 1 k)‖ₑ =
+      ‖c (k : ℕ)‖ₑ * ‖B 1 (shiftIndex 1 k)‖ₑ
+    rw [hA, ite_eq_left hcond, shiftIndex_coe, PNat.val_ofNat, Nat.add_sub_cancel_left, eNorm_mul]
+  rw [htsum, ennreal_tsum_eq_tsum_dyadicBlock]
+  have hblk (n : ℕ) : (∑ k ∈ dyadicBlock n, x k * ‖rowSeq B 1 k‖ₑ) ≤
+      (∑ k ∈ dyadicBlock n, x k ^ 2) ^ (1 / 2 : ℝ) * (ENNReal.ofReal 16 * blochENorm B) :=
+    (ennreal_cauchy_schwarz (dyadicBlock n) x (fun k ↦ ‖rowSeq B 1 k‖ₑ)).trans
+      (mul_le_mul_of_nonneg_left (ell2_dyadicBlock_rowSeq_le hB n 1) zero_le)
+  calc ∑' n : ℕ, ∑ k ∈ dyadicBlock n, x k * ‖rowSeq B 1 k‖ₑ
+      ≤ ∑' n : ℕ, (∑ k ∈ dyadicBlock n, x k ^ 2) ^ (1 / 2 : ℝ) *
+          (ENNReal.ofReal 16 * blochENorm B) :=
+        CompleteLattice.summable.tsum_le_tsum hblk CompleteLattice.summable
+    _ = ell21ENorm x * (ENNReal.ofReal 16 * blochENorm B) := by
+        rw [ENNReal.tsum_mul_right, ell21ENorm_def]
+    _ = ENNReal.ofReal 16 * ell21ENorm x * blochENorm B := by ring
+
 /-- Quantitative pairing bound for $A^{(2)}$ against every $B \in \mathcal{B}(D, \ell_2)$. -/
 lemma mOneENorm_schurMul_dichotomyA2_le {B : UpperTriMatrix} (hB : B ∈ MatricialBloch) :
     mOneENorm (schurMul dichotomyA2 B) ≤
       ENNReal.ofReal 16 * ell21ENorm (fun k ↦ if k = 0 then 0 else (k : ℝ≥0∞)⁻¹) *
         blochENorm B := by
-  rw [mOneENorm_def]
-  have htsum : (∑' p : ℕ+ × ℕ+, ‖(schurMul dichotomyA2 B) p.1 p.2‖ₑ) =
-      ∑' k : ℕ, if k = 0 then 0 else (k : ℝ≥0∞)⁻¹ * ‖rowSeq B 1 k‖ₑ := by
-    let φ : ℕ+ → ℕ+ × ℕ+ := fun k ↦ (1, shiftIndex 1 k)
-    have hinj : Function.Injective φ := fun a b h ↦ by
-      have h2 := congrArg (fun z : ℕ+ ↦ (z : ℕ)) (Prod.ext_iff.mp h).2
-      rw [shiftIndex_coe, shiftIndex_coe] at h2
-      exact PNat.coe_inj.mp (by omega)
-    have hzero : ∀ p : ℕ+ × ℕ+, p ∉ Set.range φ →
-        ‖(schurMul dichotomyA2 B) p.1 p.2‖ₑ = 0 := fun ⟨j, m⟩ hp ↦ by
-      by_cases h1 : (j : ℕ) = 1 ∧ 2 ≤ (m : ℕ)
-      · exfalso; apply hp
-        refine ⟨⟨(m : ℕ) - 1, by omega⟩, ?_⟩
-        ext
-        · exact PNat.coe_inj.mp (by simp [φ, h1.1])
-        · exact PNat.coe_inj.mp (by
-            have hm2 := h1.2; simp only [φ, shiftIndex_coe, PNat.mk_coe]
-            change 1 + ((m : ℕ) - 1) = _; omega)
-      · rw [schurMul_apply, dichotomyA2_apply, ite_eq_right h1, zero_mul, eNorm_zero]
-    rw [← Function.Injective.tsum_eq hinj (fun p hp ↦ by_contra fun hnot ↦ hp (hzero p hnot))]
-    have hnat : (∑' k : ℕ+, ‖(schurMul dichotomyA2 B) (φ k).1 (φ k).2‖ₑ) =
-        ∑' k : ℕ, if k = 0 then 0 else (k : ℝ≥0∞)⁻¹ * ‖rowSeq B 1 k‖ₑ := by
-      have hsub : (∑' k : ℕ+, ‖(schurMul dichotomyA2 B) (φ k).1 (φ k).2‖ₑ) =
-          ∑' k : ℕ, if hk : k = 0 then (0 : ℝ≥0∞) else
-            ‖(schurMul dichotomyA2 B) 1 (⟨1 + k, by omega⟩ : ℕ+)‖ₑ := by
-        let ψ : ℕ+ → ℕ := fun k ↦ (k : ℕ)
-        have hψ_inj : Function.Injective ψ := fun a b h ↦ PNat.coe_inj.mp h
-        have hψ_zero : ∀ k : ℕ, k ∉ Set.range ψ →
-            (if hk : k = 0 then (0 : ℝ≥0∞) else
-              ‖(schurMul dichotomyA2 B) 1 (⟨1 + k, by omega⟩ : ℕ+)‖ₑ) = 0 := fun k hk ↦ by
-          rcases Nat.eq_zero_or_pos k with rfl | hpos
-          · simp
-          · exfalso; exact hk ⟨⟨k, hpos⟩, rfl⟩
-        rw [← Function.Injective.tsum_eq hψ_inj
-          (fun k hk ↦ by_contra fun hnot ↦ hk (hψ_zero k hnot))]
-        refine tsum_congr fun k ↦ ?_
-        have hk0 : (k : ℕ) ≠ 0 := k.pos.ne'
-        rw [dite_eq_right hk0]
-        have hm_eq : (φ k).2 = (⟨1 + (k : ℕ), by omega⟩ : ℕ+) :=
-          PNat.coe_inj.mp (by simp [φ, shiftIndex_coe])
-        rw [show (φ k).1 = 1 from rfl, hm_eq]
-      rw [hsub]
-      refine tsum_congr fun k ↦ ?_
-      rcases Nat.eq_zero_or_pos k with rfl | hk
-      · simp
-      · let mk : ℕ+ := ⟨1 + k, by omega⟩
-        rw [dite_eq_right hk.ne', ite_eq_right hk.ne']
-        change ‖(schurMul dichotomyA2 B) 1 mk‖ₑ = (k : ℝ≥0∞)⁻¹ * ‖rowSeq B 1 k‖ₑ
-        rw [schurMul_apply, dichotomyA2_apply]
-        have hcond : ((1 : ℕ+) : ℕ) = 1 ∧ 2 ≤ (mk : ℕ) := by simp [mk]; omega
-        rw [ite_eq_left hcond]
-        have hsub1 : (mk : ℕ) - 1 = k := by simp [mk]
-        rw [hsub1, eNorm_mul, ← ofReal_norm, norm_inv, Complex.norm_natCast,
-          ENNReal.ofReal_inv_of_pos (by positivity), ENNReal.ofReal_natCast, rowSeq_apply]
-        have hs1 : shiftIndex 1 k = mk := PNat.coe_inj.mp (by simp [mk, shiftIndex_coe])
-        rw [hs1]
-    exact hnat
-  rw [htsum, ennreal_tsum_eq_tsum_dyadicBlock]
-  have hblk (n : ℕ) :
-      (∑ k ∈ dyadicBlock n, if k = 0 then 0 else (k : ℝ≥0∞)⁻¹ * ‖rowSeq B 1 k‖ₑ) ≤
-        (∑ k ∈ dyadicBlock n, (if k = 0 then (0 : ℝ≥0∞) else (k : ℝ≥0∞)⁻¹) ^ 2) ^ (1 / 2 : ℝ) *
-          (ENNReal.ofReal 16 * blochENorm B) := by
-    have hsplit : ∑ k ∈ dyadicBlock n, (if k = 0 then 0 else (k : ℝ≥0∞)⁻¹ * ‖rowSeq B 1 k‖ₑ) =
-        ∑ k ∈ dyadicBlock n, (if k = 0 then (0 : ℝ≥0∞) else (k : ℝ≥0∞)⁻¹) * ‖rowSeq B 1 k‖ₑ := by
-      refine Finset.sum_congr rfl fun k _ ↦ by split_ifs <;> simp
-    rw [hsplit]
-    exact (ennreal_cauchy_schwarz (dyadicBlock n)
-      (fun k ↦ if k = 0 then 0 else (k : ℝ≥0∞)⁻¹) (fun k ↦ ‖rowSeq B 1 k‖ₑ)).trans
-      (mul_le_mul_of_nonneg_left (ell2_dyadicBlock_rowSeq_le hB n 1) zero_le)
-  calc ∑' n : ℕ, ∑ k ∈ dyadicBlock n, (if k = 0 then 0 else (k : ℝ≥0∞)⁻¹ * ‖rowSeq B 1 k‖ₑ)
-      ≤ ∑' n : ℕ, (∑ k ∈ dyadicBlock n, (if k = 0 then (0 : ℝ≥0∞) else (k : ℝ≥0∞)⁻¹) ^ 2) ^
-          (1 / 2 : ℝ) * (ENNReal.ofReal 16 * blochENorm B) :=
-        CompleteLattice.summable.tsum_le_tsum hblk CompleteLattice.summable
-    _ = ell21ENorm (fun k ↦ if k = 0 then 0 else (k : ℝ≥0∞)⁻¹) *
-          (ENNReal.ofReal 16 * blochENorm B) := by
-        rw [ENNReal.tsum_mul_right, ell21ENorm_def]
-    _ = ENNReal.ofReal 16 * ell21ENorm (fun k ↦ if k = 0 then 0 else (k : ℝ≥0∞)⁻¹) *
-          blochENorm B := by ring
+  have h := mOneENorm_schurMul_row1_le hB (fun k ↦ ((k : ℂ)⁻¹)) dichotomyA2_apply
+  convert h using 4
+  ext k; split_ifs with hk
+  · rfl
+  · rw [← ofReal_norm, norm_inv, Complex.norm_natCast, ENNReal.ofReal_inv_of_pos (by positivity),
+      ENNReal.ofReal_natCast]
 
 /-- Membership $A^{(2)} \in \mathcal{B}(D, \ell_2)^K$ with quantitative bound
 $\sum_{j, m} |A^{(2)}_{j,m} b_{j,m}| \lesssim \|B\|_{\mathcal{B}(D, \ell_2)}$ for every
@@ -1067,7 +1050,7 @@ end NoDiagonalDescription
 section LittleBloch
 
 /-- Matrix $\widetilde{B}$ carrying $1/\ln(k + 2)$ at position $(k, 2k)$ for $k \ge 1$. -/
-noncomputable def littleBlochB : UpperTriMatrix where
+@[expose] noncomputable def littleBlochB : UpperTriMatrix where
   toFun j m := if m = 2 * j then (((Real.log ((j : ℝ) + 2))⁻¹ : ℝ) : ℂ) else 0
   upper_tri' j m h := ite_eq_right (fun hm ↦ by
     have hm' : (m : ℕ) = 2 * (j : ℕ) := by
@@ -1080,7 +1063,7 @@ lemma littleBlochB_apply (j m : ℕ+) :
     littleBlochB j m = if m = 2 * j then (((Real.log ((j : ℝ) + 2))⁻¹ : ℝ) : ℂ) else 0 := rfl
 
 /-- Matrix $\widetilde{A}$ carrying $\ln(k + 2) / k$ at position $(k, 2k)$ for $k \ge 1$. -/
-noncomputable def littleBlochA : UpperTriMatrix where
+@[expose] noncomputable def littleBlochA : UpperTriMatrix where
   toFun j m := if m = 2 * j then ((Real.log ((j : ℝ) + 2) / (j : ℝ) : ℝ) : ℂ) else 0
   upper_tri' j m h := ite_eq_right (fun hm ↦ by
     have hm' : (m : ℕ) = 2 * (j : ℕ) := by
@@ -1094,7 +1077,7 @@ lemma littleBlochA_apply (j m : ℕ+) :
       if m = 2 * j then ((Real.log ((j : ℝ) + 2) / (j : ℝ) : ℝ) : ℂ) else 0 := rfl
 
 /-- Row-1 companion $\widetilde{A}^{(2)}$ carrying $\ln(k + 2) / k$ at position $(1, 1 + k)$. -/
-noncomputable def littleBlochA2 : UpperTriMatrix where
+@[expose] noncomputable def littleBlochA2 : UpperTriMatrix where
   toFun j m := if (j : ℕ) = 1 ∧ 2 ≤ (m : ℕ) then
       ((Real.log ((((m : ℕ) - 1 : ℕ) : ℝ) + 2) / (((m : ℕ) - 1 : ℕ) : ℝ) : ℝ) : ℂ) else 0
   upper_tri' j m h := ite_eq_right (fun ⟨hj, _⟩ ↦ by
@@ -1400,81 +1383,95 @@ theorem ms1_not_subset_kotheDual_littleMatricialBloch :
   rw [mem_MOne_iff, mOneENorm_schurMul_littleBlochA_littleBlochB] at hm1
   exact lt_irrefl ⊤ hm1
 
-/-- Verbatim transfer of the placement dichotomy to $\mathcal{B}_{0,c}(D, \ell_2)$:
-$A^{(1)}, A^{(2)} \in \mathcal{M}_{S_1}(2, 1)$ have permuted diagonals,
-$A^{(2)} \in \mathcal{B}_{0,c}(D, \ell_2)^K$, while $\widetilde{A} \in \mathcal{M}_{S_1}(2,1)
-\setminus \mathcal{B}_{0,c}(D, \ell_2)^K$ paired with $\widetilde{B} \in \mathcal{B}_{0,c}(D,
-\ell_2)$. -/
-theorem littleBloch_dichotomy :
-    littleBlochB ∈ LittleMatricialBloch ∧ littleBlochA ∈ MS1 ∧
-      littleBlochA ∉ kotheDual (LittleMatricialBloch : Set UpperTriMatrix) ∧
-      dichotomyA2 ∈ kotheDual (LittleMatricialBloch : Set UpperTriMatrix) := by
-  refine ⟨littleBlochB_mem_littleMatricialBloch, littleBlochA_mem_mS1, fun hmem ↦ ?_, ?_⟩
-  · have hmem' := (mem_kotheDual_iff).mp hmem
-    have hm1 := hmem' littleBlochB littleBlochB_mem_littleMatricialBloch
-    rw [mem_MOne_iff, mOneENorm_schurMul_littleBlochA_littleBlochB] at hm1
-    exact lt_irrefl ⊤ hm1
-  · refine mem_kotheDual_iff.mpr fun B hB ↦ ?_
-    exact (mem_kotheDual_iff.mp dichotomy_part_iii.1) B (mem_littleMatricialBloch_iff.mp hB).1
+lemma diagEntry_littleBlochA (k : ℕ) (l : ℕ+) :
+    diagEntry littleBlochA k l =
+      if (l : ℕ) = k then ((Real.log ((l : ℝ) + 2) / (l : ℝ) : ℝ) : ℂ) else 0 :=
+  diagEntry_doubleIdx (fun j ↦ ((Real.log ((j : ℝ) + 2) / (j : ℝ) : ℝ) : ℂ))
+    littleBlochA_apply k l
+
+lemma diagEntry_littleBlochA2 (k : ℕ) (l : ℕ+) :
+    diagEntry littleBlochA2 k l =
+      if (l : ℕ) = 1 ∧ 1 ≤ k then ((Real.log ((k : ℝ) + 2) / (k : ℝ) : ℝ) : ℂ) else 0 := by
+  rw [diagEntry_def, littleBlochA2_apply]
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · have hlt : ¬ ((l : ℕ) = 1 ∧ 2 ≤ (shiftIndex l 0 : ℕ)) := fun ⟨hl, hm⟩ ↦ by
+      rw [shiftIndex_coe] at hm; omega
+    rw [ite_eq_right hlt]; simp
+  · by_cases hl : (l : ℕ) = 1
+    · have hm : 2 ≤ (shiftIndex l k : ℕ) := by rw [shiftIndex_coe]; omega
+      rw [ite_eq_left ⟨hl, hm⟩, ite_eq_left ⟨hl, hk⟩, shiftIndex_coe, hl, Nat.add_sub_cancel_left]
+    · simp [hl]
+
+/-- Bijection between the $k$-th diagonals of $\widetilde{A}$ and $\widetilde{A}^{(2)}$. -/
+lemma diagEntry_littleBlochA_perm_littleBlochA2 (k : ℕ) :
+    ∃ σ : ℕ+ ≃ ℕ+, ∀ l : ℕ+, diagEntry littleBlochA k (σ l) = diagEntry littleBlochA2 k l :=
+  diagEntry_perm_row1 (fun n ↦ ((Real.log ((n : ℝ) + 2) / (n : ℝ) : ℝ) : ℂ))
+    diagEntry_littleBlochA diagEntry_littleBlochA2 k
+
+lemma diagTraceENorm_littleBlochA2 (k : ℕ) :
+    diagTraceENorm littleBlochA2 k =
+      if k = 0 then 0 else ENNReal.ofReal (Real.log ((k : ℝ) + 2) / (k : ℝ)) := by
+  rw [diagTraceENorm_eq_tsum_enorm]
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · simp [diagEntry_littleBlochA2]
+  · rw [ite_eq_right hk.ne', tsum_eq_single (1 : ℕ+)]
+    · have hnn : 0 ≤ Real.log ((k : ℝ) + 2) / (k : ℝ) :=
+        div_nonneg (Real.log_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) k])) (Nat.cast_nonneg k)
+      rw [diagEntry_littleBlochA2, ite_eq_left ⟨rfl, hk⟩, ← ofReal_norm, Complex.norm_real,
+        Real.norm_of_nonneg hnn]
+    · intro l hl
+      rw [diagEntry_littleBlochA2, ite_eq_right (fun h ↦ hl (PNat.coe_inj.mp h.1)), eNorm_zero]
+
+lemma littleBlochA2_mem_mS1 : littleBlochA2 ∈ MS1 := by
+  rw [mem_MS1_iff, ms1ENorm_def]
+  change ell21ENorm (fun k : ℕ ↦ diagTraceENorm littleBlochA2 k) < ⊤
+  simp_rw [diagTraceENorm_littleBlochA2]
+  exact littleBlochA_ell21ENorm_lt_top
 
 lemma littleBlochA2_mem_kotheDual_matricialBloch :
     littleBlochA2 ∈ kotheDual (MatricialBloch : Set UpperTriMatrix) := by
   refine mem_kotheDual_iff.mpr fun B hB ↦ ?_
-  rw [mem_MOne_iff, mOneENorm_def]
-  let φ : ℕ+ → ℕ+ × ℕ+ := fun k ↦ (1, shiftIndex 1 k)
-  have hinj : Function.Injective φ := fun a b h ↦ by
-    have h2 := congrArg (fun z : ℕ+ ↦ (z : ℕ)) (Prod.ext_iff.mp h).2
-    rw [shiftIndex_coe, shiftIndex_coe] at h2
-    exact PNat.coe_inj.mp (by omega)
-  have hzero : ∀ p : ℕ+ × ℕ+, p ∉ Set.range φ →
-      ‖(schurMul littleBlochA2 B) p.1 p.2‖ₑ = 0 := fun ⟨j, m⟩ hp ↦ by
-    by_cases h1 : (j : ℕ) = 1 ∧ 2 ≤ (m : ℕ)
-    · exfalso; apply hp
-      refine ⟨⟨(m : ℕ) - 1, by omega⟩, ?_⟩
-      ext
-      · exact PNat.coe_inj.mp (by simp [φ, h1.1])
-      · exact PNat.coe_inj.mp (by
-          have hm2 := h1.2; simp only [φ, shiftIndex_coe, PNat.mk_coe]
-          change 1 + ((m : ℕ) - 1) = _; omega)
-    · rw [schurMul_apply, littleBlochA2_apply, ite_eq_right h1, zero_mul, eNorm_zero]
-  rw [← Function.Injective.tsum_eq hinj (fun p hp ↦ by_contra fun hnot ↦ hp (hzero p hnot))]
-  let x : ℕ → ℝ≥0∞ := fun k ↦
-    if k = 0 then 0 else ENNReal.ofReal (Real.log ((k : ℝ) + 2) / (k : ℝ))
-  have hsub : (∑' k : ℕ+, ‖(schurMul littleBlochA2 B) (φ k).1 (φ k).2‖ₑ) =
-      ∑' k : ℕ, x k * ‖rowSeq B 1 k‖ₑ := by
-    let ψ : ℕ+ → ℕ := fun k ↦ (k : ℕ)
-    have hψ_inj : Function.Injective ψ := fun a b h ↦ PNat.coe_inj.mp h
-    have hψ_zero : ∀ k : ℕ, k ∉ Set.range ψ → x k * ‖rowSeq B 1 k‖ₑ = 0 := fun k hk ↦ by
-      rcases Nat.eq_zero_or_pos k with rfl | hpos
-      · simp [x]
-      · exact absurd ⟨⟨k, hpos⟩, rfl⟩ hk
-    rw [← Function.Injective.tsum_eq hψ_inj (fun k hk ↦ by_contra fun hnot ↦ hk (hψ_zero k hnot))]
-    refine tsum_congr fun k ↦ ?_
-    have hk0 : (k : ℕ) ≠ 0 := k.pos.ne'
-    dsimp [ψ, x]
-    rw [ite_eq_right hk0]
-    change ‖(schurMul littleBlochA2 B) 1 (shiftIndex 1 k)‖ₑ =
-      ENNReal.ofReal (Real.log ((k : ℝ) + 2) / (k : ℝ)) * ‖rowSeq B 1 k‖ₑ
-    rw [schurMul_apply, littleBlochA2_apply]
-    have hcond : ((1 : ℕ+) : ℕ) = 1 ∧ 2 ≤ (shiftIndex 1 k : ℕ) := by
-      simp [shiftIndex_coe]; omega
-    have h1 : ((1 : ℕ+) : ℕ) = 1 := rfl
-    rw [ite_eq_left hcond, shiftIndex_coe, h1, Nat.add_sub_cancel_left, eNorm_mul, ← ofReal_norm,
-      Complex.norm_real, Real.norm_of_nonneg (div_nonneg (log_add_two_pos k).le (by positivity)),
-      rowSeq_apply]
-  rw [hsub, ennreal_tsum_eq_tsum_dyadicBlock]
-  have hblk (n : ℕ) : (∑ k ∈ dyadicBlock n, x k * ‖rowSeq B 1 k‖ₑ) ≤
-      (∑ k ∈ dyadicBlock n, x k ^ 2) ^ (1 / 2 : ℝ) * (ENNReal.ofReal 16 * blochENorm B) :=
-    (ennreal_cauchy_schwarz (dyadicBlock n) x (fun k ↦ ‖rowSeq B 1 k‖ₑ)).trans
-      (mul_le_mul_of_nonneg_left (ell2_dyadicBlock_rowSeq_le hB n 1) zero_le)
-  calc ∑' n : ℕ, ∑ k ∈ dyadicBlock n, x k * ‖rowSeq B 1 k‖ₑ
-      ≤ ∑' n : ℕ, (∑ k ∈ dyadicBlock n, x k ^ 2) ^ (1 / 2 : ℝ) *
-          (ENNReal.ofReal 16 * blochENorm B) :=
-        CompleteLattice.summable.tsum_le_tsum hblk CompleteLattice.summable
-    _ = ell21ENorm x * (ENNReal.ofReal 16 * blochENorm B) := by
-        rw [ENNReal.tsum_mul_right, ell21ENorm_def]
-    _ < ⊤ := ENNReal.mul_lt_top littleBlochA_ell21ENorm_lt_top
-        (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (mem_matricialBloch_iff.mp hB))
+  rw [mem_MOne_iff]
+  have h := mOneENorm_schurMul_row1_le hB
+    (fun k ↦ ((Real.log ((k : ℝ) + 2) / (k : ℝ) : ℝ) : ℂ)) littleBlochA2_apply
+  have heq : (fun k : ℕ ↦ if k = 0 then 0 else ‖((Real.log ((k : ℝ) + 2) / (k : ℝ) : ℝ) : ℂ)‖ₑ) =
+      fun k : ℕ ↦ if k = 0 then 0 else ENNReal.ofReal (Real.log ((k : ℝ) + 2) / (k : ℝ)) := by
+    ext k; split_ifs with hk
+    · rfl
+    · have hnn : 0 ≤ Real.log ((k : ℝ) + 2) / (k : ℝ) :=
+        div_nonneg (Real.log_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) k])) (Nat.cast_nonneg k)
+      rw [← ofReal_norm, Complex.norm_real, Real.norm_of_nonneg hnn]
+  rw [heq] at h
+  exact h.trans_lt (ENNReal.mul_lt_top
+    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top littleBlochA_ell21ENorm_lt_top)
+    (mem_matricialBloch_iff.mp hB))
+
+lemma littleBlochA2_mem_kotheDual_littleMatricialBloch :
+    littleBlochA2 ∈ kotheDual (LittleMatricialBloch : Set UpperTriMatrix) :=
+  mem_kotheDual_iff.mpr fun B hB ↦
+    (mem_kotheDual_iff.mp littleBlochA2_mem_kotheDual_matricialBloch) B
+      (mem_littleMatricialBloch_iff.mp hB).1
+
+/-- Verbatim transfer of the placement dichotomy to $\mathcal{B}_{0,c}(D, \ell_2)$:
+$\widetilde{A}, \widetilde{A}^{(2)} \in \mathcal{M}_{S_1}(2, 1)$ have permuted diagonals,
+$\widetilde{A} \notin \mathcal{B}_{0,c}(D, \ell_2)^K$ (witnessed by $\widetilde{B} \in
+\mathcal{B}_{0,c}(D, \ell_2)$), while $\widetilde{A}^{(2)} \in \mathcal{B}_{0,c}(D, \ell_2)^K$.
+-/
+theorem littleBloch_dichotomy :
+    (∀ k : ℕ, ∃ σ : ℕ+ ≃ ℕ+, ∀ l : ℕ+,
+        diagEntry littleBlochA k (σ l) = diagEntry littleBlochA2 k l) ∧
+      littleBlochA ∈ MS1 ∧ littleBlochA2 ∈ MS1 ∧
+      littleBlochB ∈ LittleMatricialBloch ∧
+      mOneENorm (schurMul littleBlochA littleBlochB) = ⊤ ∧
+      littleBlochA ∉ kotheDual (LittleMatricialBloch : Set UpperTriMatrix) ∧
+      littleBlochA2 ∈ kotheDual (LittleMatricialBloch : Set UpperTriMatrix) := by
+  refine ⟨diagEntry_littleBlochA_perm_littleBlochA2, littleBlochA_mem_mS1,
+    littleBlochA2_mem_mS1, littleBlochB_mem_littleMatricialBloch,
+    mOneENorm_schurMul_littleBlochA_littleBlochB, fun hmem ↦ ?_,
+    littleBlochA2_mem_kotheDual_littleMatricialBloch⟩
+  have hm1 := (mem_kotheDual_iff).mp hmem littleBlochB littleBlochB_mem_littleMatricialBloch
+  rw [mem_MOne_iff, mOneENorm_schurMul_littleBlochA_littleBlochB] at hm1
+  exact lt_irrefl ⊤ hm1
 
 end LittleBloch
 

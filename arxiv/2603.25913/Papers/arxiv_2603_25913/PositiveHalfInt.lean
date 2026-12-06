@@ -21,14 +21,14 @@ import Mathlib.Tactic.Ring
 # Positive Half-Integer Binomial Moments
 
 This module formalizes Section 5 of Marta Na Chen and Wenchang Chu, *Summation Formulae for
-Binomial Moments* (`arXiv:2603.25913`), under standard Lean axioms.
+Binomial Moments* (`arXiv:2603.25913v1`), under standard Lean axioms.
 
 For nonnegative integers $m, n \in \mathbb{N}$, the positive half-integer binomial moment is
 defined by
 $$D_m(n) := \sum_{k=1}^n \begin{bmatrix} 2n \\ n - k \end{bmatrix} k^m,$$
 where $\left[\begin{smallmatrix} 2n \\ n - k \end{smallmatrix}\right]$ denotes the half-integer
 binomial coefficient `halfBinom (2 * n) (n - k)`. Combining the algebraic connection relation at
-$y = n - \tfrac{1}{2}$ from `Papers.«arxiv-2603.25913».ConnectionCoeff` with one-step telescoping
+$y = n - \tfrac{1}{2}$ from `Papers.arxiv_2603_25913.ConnectionCoeff` with one-step telescoping
 and negative-lower-index inversion yields the warm-up formula for $D_1(n)$, the general odd-power
 summation formula for $D_{1+2m}(n)$ valid for all $m, n \in \mathbb{N}$, and the five explicit
 closed forms for $D_1(n), D_3(n), D_5(n), D_7(n), D_9(n)$ valid for all $n \in \mathbb{N}$. Note
@@ -37,33 +37,33 @@ uniformly without excluding $n = 1$ or $n = \ell + 1$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.25913».D`: the positive half-integer binomial moment $D_m(n) \in \mathbb{Q}$,
+* `Papers.arxiv_2603_25913.D`: the positive half-integer binomial moment $D_m(n) \in \mathbb{Q}$,
   with `D_def`, `D_zero_right`, and `D_one_right`.
-* `Papers.«arxiv-2603.25913».D_one_eq`: closed-form warm-up evaluation of $D_1(n)$ for all
+* `Papers.arxiv_2603_25913.D_one_eq`: closed-form warm-up evaluation of $D_1(n)$ for all
   $n \in \mathbb{N}$.
-* `Papers.«arxiv-2603.25913».sum_Icc_mul_halfBinom`: exact one-step telescoping evaluation of the
+* `Papers.arxiv_2603_25913.sum_Icc_mul_halfBinom`: exact one-step telescoping evaluation of the
   shifted inner sum $\sum_{k=1}^n k \left[\begin{smallmatrix} 2n - 2\ell \\ n - \ell - k
   \end{smallmatrix}\right]$ for all $n, \ell \in \mathbb{N}$.
-* `Papers.«arxiv-2603.25913».D_one_add_two_mul_eq_neg_lower`,
-  `Papers.«arxiv-2603.25913».D_one_add_two_mul_eq`: general odd-power formulas for $D_{1+2m}(n)$
+* `Papers.arxiv_2603_25913.D_one_add_two_mul_eq_neg_lower`,
+  `Papers.arxiv_2603_25913.D_one_add_two_mul_eq`: general odd-power formulas for $D_{1+2m}(n)$
   valid for all $m, n \in \mathbb{N}$.
-* `Papers.«arxiv-2603.25913».D_one_formula`, `Papers.«arxiv-2603.25913».D_three_formula`,
-  `Papers.«arxiv-2603.25913».D_five_formula`, `Papers.«arxiv-2603.25913».D_seven_formula`,
-  `Papers.«arxiv-2603.25913».D_nine_formula`: explicit formulas for $D_1(n), D_3(n), D_5(n),
+* `Papers.arxiv_2603_25913.D_one_formula`, `Papers.arxiv_2603_25913.D_three_formula`,
+  `Papers.arxiv_2603_25913.D_five_formula`, `Papers.arxiv_2603_25913.D_seven_formula`,
+  `Papers.arxiv_2603_25913.D_nine_formula`: explicit formulas for $D_1(n), D_3(n), D_5(n),
   D_7(n), D_9(n)$ valid for all $n \in \mathbb{N}$.
 
 ## Source correspondence
 
-* Section 5, line 916: `D`, `D_def`, `D_zero_right`, `D_one_right`.
-* Section 5, lines 919–932: `D_one_eq`.
-* Section 5, lines 945–959: `sum_Icc_mul_halfBinom`.
-* Section 5, lines 936–943 and 958–959: `D_one_add_two_mul_eq_neg_lower`.
-* Section 5, Theorem `\label{thm=Dh}` (lines 962–968): `D_one_add_two_mul_eq`.
-* Section 5, Corollary `\label{Dh}` (lines 978–989): `D_one_formula`, `D_three_formula`,
-  `D_five_formula`, `D_seven_formula`, `D_nine_formula`.
+* Section 5 (`Binomial_2n,n-k_=TG.tex`, line 916): `D`, `D_def`, `D_zero_right`, `D_one_right`.
+* Section 5 (`Binomial_2n,n-k_=TG.tex`, lines 919–932): `D_one_eq`.
+* Section 5 (`Binomial_2n,n-k_=TG.tex`, lines 945–959): `sum_Icc_mul_halfBinom`.
+* Section 5 (`Binomial_2n,n-k_=TG.tex`, lines 936–943, 958–959): `D_one_add_two_mul_eq_neg_lower`.
+* Section 5, Theorem 14 (`Binomial_2n,n-k_=TG.tex`, lines 962–968): `D_one_add_two_mul_eq`.
+* Section 5, Corollary 15 (`Binomial_2n,n-k_=TG.tex`, lines 978–989): `D_one_formula`,
+  `D_three_formula`, `D_five_formula`, `D_seven_formula`, `D_nine_formula`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_25913
 
@@ -75,7 +75,7 @@ open Finset Polynomial
 
 /-- The positive half-integer binomial moment
 $$D_m(n) := \sum_{k=1}^n \begin{bmatrix} 2n \\ n - k \end{bmatrix} k^m.$$ -/
-def D (m n : ℕ) : ℚ :=
+@[expose] def D (m n : ℕ) : ℚ :=
   ∑ k ∈ Finset.Icc 1 n, halfBinom (2 * n) (n - k) * (k : ℚ) ^ m
 
 /-- Defining formula for `D`. -/

@@ -59,8 +59,7 @@ polynomial remainder bounds for bandwidth-rescaled integrals, probability disint
 ## Source correspondence
 
 - Section 3.2 (`gclpr.tex:196`, nonsingularity with probability tending to one)
-- Section 5.1 (`gclpr.tex:331-378`, `\label{ass:data}`, `\label{ass:k0}`, `\label{ass:context}`,
-  `\label{ass:positivity}`)
+- Section 5.1 (`gclpr.tex:331-378`, Assumptions 1–4)
 - Appendix A.4 (`gclpr.tex:975-978`, `S_n \xrightarrow{P} q_{x^\star}(z) M_0`)
 
 -/

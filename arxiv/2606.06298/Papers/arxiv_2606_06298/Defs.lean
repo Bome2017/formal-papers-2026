@@ -21,8 +21,8 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Basic Definitions and Minor-Model Characterization for $k$-Cacti
 
 This module formalizes the foundational definitions and preliminary equivalences for finite
-$k$-cactus graphs from Licheng Zhang and Yuanqiu Huang, *The density of $k$-cacti via excluding
-minors* (`arXiv:2606.06298v1`).
+$k$-cactus graphs from Yuanqiu Huang and Licheng Zhang, *On the maximum number of edges of
+$k$-cacti* (`arXiv:2606.06298v2`).
 
 ## Main declarations
 
@@ -38,17 +38,18 @@ minors* (`arXiv:2606.06298v1`).
 
 ## Source correspondence
 
-Corresponds to Section 1 and Section 1.1 of `arXiv:2606.06298v1`:
-- Section 1 (`k`-cactus definition, $k = 0$ forest equivalence, $k = 1$ cactus equivalence, and
-  threshold $R(k)$): `IsKCactus`, `isKCactus_zero_iff_isAcyclic`, `isKCactus_one_iff_isCactus`,
-  `minorThreshold`, `three_le_minorThreshold`, `lt_floor_exp_mul_factorial_sub_one`,
-  `minorThreshold_le_of_lt`.
-- Section 1.1: `isStepMinor_iff_isMinor`.
+Corresponds to Section 1 and Section 1.1 of `The_density_of_k-cacti_hz.tex` (`arXiv:2606.06298v2`):
+- Section 1 (`The_density_of_k-cacti_hz.tex:81-87, 144-149`: `k`-cactus definition, $k = 0$ forest
+  equivalence, $k = 1$ cactus equivalence, and threshold $R(k)$): `IsKCactus`,
+  `isKCactus_zero_iff_isAcyclic`, `isKCactus_one_iff_isCactus`, `minorThreshold`,
+  `three_le_minorThreshold`, `lt_floor_exp_mul_factorial_sub_one`, `minorThreshold_le_of_lt`.
+- Section 1.1, Lemma 1.3 (`The_density_of_k-cacti_hz.tex:312-314`): `isStepMinor_iff_isMinor`.
 
 ## Formalization Notes
 
-None in this module (see `README.md#formalization-notes` for `r \ge 3` in
-`\label{lem:minor-cycle}` and `\label{lem:no-minor}`).
+None in this module (see `README.md#formalization-notes` for `3 ≤ r` in Lemma 3.3 at
+`The_density_of_k-cacti_hz.tex:875-881` and Lemma 3.4 at `The_density_of_k-cacti_hz.tex:895-901`,
+and `[Nonempty V]` in Proposition 2.2 at `The_density_of_k-cacti_hz.tex:561-568`).
 
 All results hold under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -336,7 +337,7 @@ private lemma edges_simpleCycle_cycleGraph {i : ℕ} (hi : 3 ≤ i)
     rw [← hinc_eq x (hall_inc x), Finset.mem_filter] at hmem_filt
     exact hmem_filt.1
 
-private lemma support_cycle_subset_block_of_mem_edges {W : Type*} [Finite W] {H : SimpleGraph W}
+private lemma support_cycle_subset_block_of_mem_edges {W : Type*} {H : SimpleGraph W}
     {B : Set W} (hB : H.IsBlock B) {u v : W} (hadj : H.Adj u v) (huB : u ∈ B) (hvB : v ∈ B)
     {w : W} (c : H.Walk w w) (hc : c.IsCycle) (huv_c : s(u, v) ∈ c.edges) :
     ∀ x ∈ c.support, x ∈ B := by

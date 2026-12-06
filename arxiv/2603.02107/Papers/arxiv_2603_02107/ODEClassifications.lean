@@ -56,7 +56,8 @@ $\alpha \in \mathbb{R}$:
 
 - `Papers.arxiv_2603_02107.no_real_slope_of_c_lt_one`,
   `Papers.arxiv_2603_02107.isDualZeroCatenaryOn_dualGraphCurve_iff`,
-  `Papers.arxiv_2603_02107.zeroCatenary_ode_dualGraphCurve_iff`.
+  `Papers.arxiv_2603_02107.zeroCatenary_ode_dualGraphCurve_iff`,
+  `Papers.arxiv_2603_02107.isDualZeroCatenaryOn_of_affine`.
 - `Papers.arxiv_2603_02107.catenary_ode_dualGraphCurve_iff`.
 - `Papers.arxiv_2603_02107.maximalDomain_negOneCatenary`,
   `Papers.arxiv_2603_02107.negOneCatenary_ode_dualGraphCurve_iff`.
@@ -68,21 +69,23 @@ $\alpha \in \mathbb{R}$:
 
 ## Source correspondence
 
-- `dualstationary.tex`: Section 2 (lines 259–391, Propositions 2.3,
-  2.4, and 2.5, Example 2.6, Theorem 2.7, Definition 2.8, Eqs. `\eqref{s1}`, `\eqref{s2}`,
-  `\eqref{reverse}`) and Section 3 (lines 500–509, Corollary 3.3).
+- `dualstationary.tex`: Section 2 (`dualstationary.tex:259-391`, Propositions 2.3,
+  2.4, and 2.5, Example 2.6, Theorem 2.7, Definition 2.8, Eqs. (14), (15), (16)) and Section 3
+  (`dualstationary.tex:500-509`, Corollary 3.3).
 
 ## Formalization Notes
 
-- In Proposition 2.3 (`arXiv:2603.02107v1`, lines 263–274), the dual energy component vanishes
-  identically at $\alpha = 0$, so variational stationarity leaves $z$ as an arbitrary smooth
-  function (`isDualZeroCatenaryOn_dualGraphCurve_iff`), whereas imposing $z'' = 0$ from the reduced
-  $\alpha \neq 0$ ODE system yields affine $z$ and $w$ (`zeroCatenary_ode_dualGraphCurve_iff`); in
-  addition, real-valuedness of $\sqrt{c^2 - 1}$ in $1 + y'^2 = c^2$ requires $c \ge 1$ rather than
-  merely $c > 0$ (`no_real_slope_of_c_lt_one`). See `README.md#formalization-notes`.
+- In Proposition 2.3 (`arXiv:2603.02107v1`, `dualstationary.tex:263-274`), the dual energy
+  component vanishes identically at $\alpha = 0$, so variational stationarity leaves $z$ as an
+  arbitrary smooth function (`isDualZeroCatenaryOn_dualGraphCurve_iff`), whereas imposing $z'' = 0$
+  from the reduced $\alpha \neq 0$ ODE system yields affine $z$ and $w$
+  (`zeroCatenary_ode_dualGraphCurve_iff`), which are always dual $0$-catenaries
+  (`isDualZeroCatenaryOn_of_affine`); in addition, real-valuedness of $\sqrt{c^2 - 1}$ in
+  $1 + y'^2 = c^2$ requires $c \ge 1$ rather than merely $c > 0$ (`no_real_slope_of_c_lt_one`). See
+  `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_02107
 
@@ -571,6 +574,30 @@ theorem zeroCatenary_ode_dualGraphCurve_iff {a b : ℝ} (hab : a < b) (y w z : �
     · exact hbuild (√(c ^ 2 - 1)) hpos_br
     · exact hbuild (-√(c ^ 2 - 1)) fun x hx ↦
         ⟨(hneg_br x hx).1, by linarith [(hneg_br x hx).2.1], (hneg_br x hx).2.2⟩
+
+/-- Sufficiency of the affine family of Proposition 2.3 for dual $0$-catenaries: every dual graph
+curve of the form $y(x) = \pm \sqrt{c^2 - 1}\,x + m$, $w(x) = \mp \sqrt{c^2 - 1}\,d_1 x + d_3$,
+$z(x) = d_1 x + d_2$ with $c \ge 1$ and $y > 0$ on $[a, b]$ ($a < b$) is a dual $0$-catenary on
+$[a, b]$ in direction $\mathbf{u} = (0, 1) + \varepsilon(v, 0)$. -/
+theorem isDualZeroCatenaryOn_of_affine {a b : ℝ} (hab : a < b) (v : ℝ) {y w z : ℝ → ℝ}
+    (hc : ∃ c ≥ 1, ∃ m d₁ d₂ d₃ : ℝ, (∀ x ∈ Set.Icc a b, 0 < y x) ∧
+      ((∀ x ∈ Set.Icc a b,
+          y x = √(c ^ 2 - 1) * x + m ∧
+            w x = -√(c ^ 2 - 1) * d₁ * x + d₃ ∧
+            z x = d₁ * x + d₂) ∨
+        (∀ x ∈ Set.Icc a b,
+          y x = -√(c ^ 2 - 1) * x + m ∧
+            w x = √(c ^ 2 - 1) * d₁ * x + d₃ ∧
+            z x = d₁ * x + d₂))) :
+    IsDualAlphaCatenaryOn (canonicalUnitDualVec v) 0 a b (dualGraphCurve y w z) := by
+  obtain ⟨hγ, hpos, hy_ode, -⟩ := (zeroCatenary_ode_dualGraphCurve_iff hab y w z).mpr hc
+  obtain ⟨hy, -, -, -⟩ := (isAdmissibleCurveOn_dualGraphCurve_iff hab).mp hγ
+  have hψ : IsRealAlphaCatenaryOn (vec2 0 1) 0 a b (fun x ↦ vec2 x (y x)) :=
+    (isRealAlphaCatenaryOn_vec2_graph_iff hab hy).mpr
+      ⟨hpos, fun x hx ↦ (hy_ode x hx).trans (zero_div (y x)).symm⟩
+  refine isDualAlphaCatenaryOn_of_isRealAlphaCatenaryOn hab hγ (by simpa using hψ) fun _ _ ↦ ?_
+  simp only [dualAlphaEnergyPart_zero_alpha]
+  exact hasDerivAt_const 0 (0 : ℝ)
 
 /-! ### 3. Standard Dual Catenaries ($\alpha = 1$) -/
 
@@ -1239,7 +1266,7 @@ def reversedCatenary (v : ℝ) (y : ℝ → ℝ) (x : ℝ) : DualPlane :=
   dualGraphCurve y (fun t ↦ v * y t) (fun t ↦ -v * t) x
 
 theorem reversedCatenary_def (v : ℝ) (y : ℝ → ℝ) (x : ℝ) :
-    reversedCatenary v y x = dualGraphCurve y (fun t ↦ v * y t) (fun t ↦ -v * t) x := rfl
+    reversedCatenary v y x = dualGraphCurve y (fun t ↦ v * y t) (fun t ↦ -v * t) x := by rfl
 
 @[simp, grind =] theorem realPart_reversedCatenary (v : ℝ) (y : ℝ → ℝ) (x : ℝ) :
     realPart (reversedCatenary v y x) = vec2 x (y x) := by simp [reversedCatenary_def]
@@ -1290,13 +1317,14 @@ direction $\mathbf{u} = (0, 1) + \varepsilon (v, 0)$. -/
 theorem isDualAlphaCatenaryOn_reversedCatenary {α a b : ℝ} (hab : a < b) (v : ℝ) {y : ℝ → ℝ}
     (hψ : IsRealAlphaCatenaryOn (vec2 0 1) α a b (fun x ↦ vec2 x (y x))) :
     IsDualAlphaCatenaryOn (canonicalUnitDualVec v) α a b (reversedCatenary v y) := by
-  have hy : ContDiffOn ℝ ∞ y (Icc a b) := (contDiffOn_vec2_iff.mp hψ.1.contDiffOn).2
+  obtain ⟨hψ_reg, hψ_pos, _⟩ := (isRealAlphaCatenaryOn_iff _ _ _ _ _).mp hψ
+  have hy : ContDiffOn ℝ ∞ y (Icc a b) := (contDiffOn_vec2_iff.mp hψ_reg.contDiffOn).2
   have hadm := isAdmissibleCurveOn_reversedCatenary hab v hy
   have hpos : ∀ t ∈ Icc a b,
       realPart (reversedCatenary v y t) ∈ openHalfPlane (realPart (canonicalUnitDualVec v)) :=
-    fun t ht ↦ by simpa using hψ.2.1 t ht
+    fun t ht ↦ by simpa using hψ_pos t ht
   have hκψ := (isRealAlphaCatenaryOn_iff_curvature hab (by simp : ‖vec2 0 1‖ = 1)
-    hψ.1 hψ.2.1).mp hψ
+    hψ_reg hψ_pos).mp hψ
   refine isDualAlphaCatenaryOn_of_curvature_eq hab (isUnitDualVec_canonicalUnitDualVec v)
     hadm hpos fun x hx ↦ ?_
   rw [dualCurvature_reversedCatenary hab v hy hx, hκψ x hx]

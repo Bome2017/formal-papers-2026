@@ -125,7 +125,7 @@ universal largest-element bound $b_m \ge (c - o(1)) 2^m / \sqrt{m}$
 yields the sharp quantitative and asymptotic bounds proved above.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 
@@ -453,6 +453,7 @@ end IsPosSumDistinctSeq
 
 /-- Sum $\sum_{0 \le j < i < N} \lfloor (i - j) / d \rfloor^2$ of squared floor quotients over all
 strictly ordered index pairs in `Fin N`. -/
+@[expose]
 def pairFloorSqSum (N d : ℕ) : ℕ :=
   ∑ p ∈ Finset.univ.filter (fun p : Fin N × Fin N ↦ p.2 < p.1), ((p.1.1 - p.2.1) / d) ^ 2
 

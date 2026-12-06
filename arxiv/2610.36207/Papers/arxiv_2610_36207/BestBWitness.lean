@@ -23,7 +23,7 @@ public import Papers.arxiv_2610_36207.MatrixVerifier
 Explicit `K = 6`, `N = 192` rational step-function strong WT-triple certificate witnessing
 `IsStrongWTTriple 10 (944800 / 1000000) (941250 / 1000000)` (and hence `(10, 0.944814, 0.941259)`)
 unconditionally under standard Lean axioms via `isStrongWTTriple_of_natVec_checks`, proving
-Appendix Claim `\label{claim:bestb}` without external computational axioms.
+Appendix Claim 6 without external computational axioms.
 
 ## Main declarations
 
@@ -34,8 +34,8 @@ Appendix Claim `\label{claim:bestb}` without external computational axioms.
 
 ## Source correspondence
 
-Formalizes the witness construction for Appendix Claim `\label{claim:bestb}` and Table
-`\label{tab:WT examples}` of `main.tex` (`arXiv:2610.36207`).
+Formalizes the witness construction for Appendix Claim 6 and Table 1
+of `main.tex` (`arXiv:2610.36207`).
 
 ## Formalization Notes
 

@@ -28,10 +28,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Lower Bound Graph Constructions and Theorem 2 (`arXiv:2604.27966`, Section 5.1)
+# Lower Bound Graph Constructions and Theorem 3 (`arXiv:2604.27966`, Section 5.1)
 
 This module proves the combinatorial lower bound on the covering value of any `(L, f)`-replacement
-path covering (Theorem 2, `thm:lower-bound`, `main.tex:331-336`) and formalizes the binary
+path covering (Theorem 3, `thm:lower-bound`, `main.tex:331-336`) and formalizes the binary
 inner-tree hierarchy of Section 5.1 (`subsec:lower_construction`, `main.tex:1243-1432`).
 
 ## Main definitions
@@ -48,7 +48,7 @@ inner-tree hierarchy of Section 5.1 (`subsec:lower_construction`, `main.tex:1243
 
 * `Papers.arxiv_2604_27966.rpc_coveringValue_ge_of_skew_system`: general skew-Bollobás lower
   bound for any family of uniquely shortest replacement paths.
-* `Papers.arxiv_2604_27966.theorem_lower_bound`: Theorem 2 (`thm:lower-bound`,
+* `Papers.arxiv_2604_27966.theorem_lower_bound`: Theorem 3 (`thm:lower-bound`,
   `main.tex:331-336`) for all positive integers `n, f, L` with `L ≥ 2`.
 -/
 
@@ -1383,9 +1383,9 @@ theorem gridDigraph_rpc_lower_bound {m r L f : ℕ} (hmL : m + 1 ≤ L) (hrf : r
     · exact congrArg Option.some (Prod.ext (Fin.ext hlay.symm) rfl)
 
 
-/-! ### Theorem 2 (`thm:lower-bound`, `main.tex:331-336`) -/
+/-! ### Theorem 3 (`thm:lower-bound`, `main.tex:331-336`) -/
 
-/-- **Theorem 2** (`thm:lower-bound`, `main.tex:331-336`):
+/-- **Theorem 3** (`thm:lower-bound`, `main.tex:331-336`):
 For all positive integers `n, f, L` with `L ≥ 2`, there exists an `n`-vertex positively
 edge-weighted directed graph `W` on `Fin n` such that every `(L, f)`-replacement path covering
 for `W` has covering value at least `min (∑ i ∈ Finset.range f, (L - 2).choose i) n`. -/
@@ -1450,5 +1450,8 @@ theorem theorem_lower_bound {n f L : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) (hL : 2 
           exact Nat.choose_eq_zero_of_lt (by omega)
       rw [hsum_eq]
       exact (Nat.min_le_left _ n).trans (hlb.trans hC₀)
+
+attribute [nolint defsWithUnderscore]
+  WeightedDigraph.embed cycleDigraph GridVertex gridLayer gridDigraph
 
 end Papers.arxiv_2604_27966

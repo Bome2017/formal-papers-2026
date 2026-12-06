@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Truncated Boundary Factorization and Lemma 4.4 (`lm:partitions PsiAB`)
 
-Formalization of Lemma 4.4 (`FQHS_as_MPS_Arxiv.tex`, lines 1777--1854) and its companion
+Formalization of Lemma 4.4 (`FQHS_as_MPS_CMP.tex`, lines 1777--1854) and its companion
 truncation-boundary identities:
 - `cylTruncWavefn_eq_cylOdot_of_forall_hasBoundaryAt`: exact `⊙` factorization of any truncated
   cylinder wavefunction across a common renewal boundary `k ≤ N`.
@@ -198,7 +198,7 @@ theorem inner_cylOdot_obs_right (q : ℕ) (γ : ℝ) [Fact (0 < γ)] {N₁ N₂ 
             (cylOrbitalShift q γ (q * N₁ + b₁.lastVal) N₂ v) : CylFockSpace q γ))
           (congrArg Subtype.val (LinearMap.congr_fun (LocalObs.toEnd_def q γ B).symm _)))))
 
-/-- Long elementary block covariance vanishing (`FQHS_as_MPS_Arxiv.tex`, Lemma 4.4(2)): if there
+/-- Long elementary block covariance vanishing (`FQHS_as_MPS_CMP.tex`, Lemma 4.4(2)): if there
 exists `1 ≤ k < N` with `k ∈ truncIntervalAB q b A B`, `A.maxSupp < elemBound q b k ≤ B.minSupp`,
 and `l ≤ elemBound q b (k + 1) - elemBound q b k` (`l = obsDist A B / 3`, `1 ≤ l`), then the
 unnormalized truncated covariance vanishes identically:
@@ -507,7 +507,7 @@ private lemma tail_count_and_sum_balance {q N : ℕ} (γ : ℝ) [Fact (0 < γ)]
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← hmu_s, ← hlam_s, hBX_s, hBY_s] at hs2
     exact hs2
 
-/-- Lemma 4.4 core selection rule (`FQHS_as_MPS_Arxiv.tex`, lines 1796--1844): whenever
+/-- Lemma 4.4 core selection rule (`FQHS_as_MPS_CMP.tex`, lines 1796--1844): whenever
 `lam, mu ⪯ rootPart q N b` (`1 ≤ q`), `lam` has renewals `n_lam` and `m_lam` in `(k_A, k_B]`,
 `mu` has renewals `n_mu` and `m_mu` in `(k_A, k_B]`, with `n_lam ≤ m_mu` and `n_mu ≤ m_lam`, and
 `⟪Φ_mu, (A B) Φ_lam⟫ ≠ 0` (`A.maxSupp < B.minSupp < elemBound q b N`), both `A` and `B` conserve

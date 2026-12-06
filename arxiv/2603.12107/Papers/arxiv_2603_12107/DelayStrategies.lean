@@ -51,22 +51,22 @@ under standard Lean axioms.
 ## Source correspondence
 
 `arXiv:2603.12107v3`:
-- Appendix B (`\label{secA3}`): `restrictedSurvivalDerivX`, `restrictedSurvivalDerivXbar`,
+- Appendix B (`main.tex:1508-1607`): `restrictedSurvivalDerivX`, `restrictedSurvivalDerivXbar`,
   `hasDerivAt_restrictedSurvival_x`, `hasDerivAt_restrictedSurvival_xbar`,
   `continuous_restrictedSurvivalDerivX`, `continuous_restrictedSurvivalDerivXbar`,
   `hasFDerivAt_restrictedSurvival`, `contDiff_restrictedSurvival`,
   `hasFDerivAt_restrictedDisutility`, `contDiff_restrictedDisutility`,
   `appendixB_eqB4b_erratum_witness`.
-- Appendix A (`\label{secA1}`, `\label{lemma:firstmin}`, `\label{lemma:secondmin}`):
+- Appendix A (Lemma 8 and Lemma 9, `main.tex:1440-1505`):
   `first_special_global_min`, `second_special_global_min`.
-- Appendix C (`\label{secA2}`, `\label{eq:Imx}`, `\label{thm:ESS}`, `\label{eq:NashCondition}`,
-  `\label{eq:InvCond}`): `restrictedDisutility_local_best_response_critical_iff`,
+- Appendix C (Eq. (58), Theorem 12, Eqs. (59a)–(59b) at `main.tex:1611-1699`):
+  `restrictedDisutility_local_best_response_critical_iff`,
   `restrictedDisutility_diagonal_critical_iff`, `delay_interior_ess`, boundary-regime helpers
-  `delay_zero_ess` and `delay_full_ess` for Section 4.1 (`\label{eq:DSISDG:nash}`), and
+  `delay_zero_ess` and `delay_full_ess` for Section 4.1 (Eq. (12), `main.tex:631-641`), and
   `appendixC_deriv_sign_erratum_witness`, `appendixC_firstmin_invasion_erratum_witness`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped Topology
@@ -129,7 +129,8 @@ theorem restrictedSurvivalDerivX_def (t_f I₀ : ℝ) : restrictedSurvivalDerivX
     fun x xbar ↦ @ite ℝ (x ≤ xbar) (Classical.propDecidable _)
       ((logisticPrevalence I₀ (t_f - xbar) * (1 - logisticPrevalence I₀ (t_f - xbar)) / (1 - I₀)) *
         Real.exp (-logisticPrevalence I₀ (t_f - xbar) * (xbar - x)))
-      (logisticPrevalence I₀ (t_f - x) * (1 - logisticPrevalence I₀ (t_f - x)) / (1 - I₀)) := rfl
+      (logisticPrevalence I₀ (t_f - x) * (1 - logisticPrevalence I₀ (t_f - x)) / (1 - I₀)) := by
+  rfl
 
 /-- Pointwise evaluation of `restrictedSurvivalDerivX`. -/
 @[simp, grind =] theorem restrictedSurvivalDerivX_apply (t_f I₀ x xbar : ℝ) :
@@ -137,7 +138,8 @@ theorem restrictedSurvivalDerivX_def (t_f I₀ : ℝ) : restrictedSurvivalDerivX
       @ite ℝ (x ≤ xbar) (Classical.propDecidable _)
         ((logisticPrevalence I₀ (t_f - xbar) * (1 - logisticPrevalence I₀ (t_f - xbar)) /
           (1 - I₀)) * Real.exp (-logisticPrevalence I₀ (t_f - xbar) * (xbar - x)))
-        (logisticPrevalence I₀ (t_f - x) * (1 - logisticPrevalence I₀ (t_f - x)) / (1 - I₀)) := rfl
+        (logisticPrevalence I₀ (t_f - x) * (1 - logisticPrevalence I₀ (t_f - x)) / (1 - I₀)) := by
+  rfl
 
 /-- Evaluation of `restrictedSurvivalDerivX` for `x ≤ xbar`. -/
 theorem restrictedSurvivalDerivX_of_le {t_f I₀ x xbar : ℝ} (h : x ≤ xbar) :
@@ -191,7 +193,7 @@ theorem restrictedSurvivalDerivXbar_def (t_f I₀ : ℝ) : restrictedSurvivalDer
     fun x xbar ↦ @ite ℝ (x < xbar) (Classical.propDecidable _)
       ((logisticPrevalence I₀ (t_f - xbar) * (1 - logisticPrevalence I₀ (t_f - xbar)) ^ 2 *
         (xbar - x) / (1 - I₀)) * Real.exp (-logisticPrevalence I₀ (t_f - xbar) * (xbar - x)))
-      0 := rfl
+      0 := by rfl
 
 /-- Pointwise evaluation of `restrictedSurvivalDerivXbar`. -/
 @[simp, grind =] theorem restrictedSurvivalDerivXbar_apply (t_f I₀ x xbar : ℝ) :
@@ -199,7 +201,7 @@ theorem restrictedSurvivalDerivXbar_def (t_f I₀ : ℝ) : restrictedSurvivalDer
       @ite ℝ (x < xbar) (Classical.propDecidable _)
         ((logisticPrevalence I₀ (t_f - xbar) * (1 - logisticPrevalence I₀ (t_f - xbar)) ^ 2 *
           (xbar - x) / (1 - I₀)) * Real.exp (-logisticPrevalence I₀ (t_f - xbar) * (xbar - x)))
-        0 := rfl
+        0 := by rfl
 
 /-- Evaluation of `restrictedSurvivalDerivXbar` for `x < xbar`. -/
 theorem restrictedSurvivalDerivXbar_of_lt {t_f I₀ x xbar : ℝ} (h : x < xbar) :
@@ -424,7 +426,7 @@ theorem restrictedDisutilityDerivX_def (m t_f I₀ : ℝ) : restrictedDisutility
     fun x xbar ↦ @ite ℝ (I₀ = 1) (Classical.propDecidable _)
       (Real.exp (x - t_f) * (1 / m - (1 - x / m)))
       (restrictedSurvival t_f I₀ x xbar / m -
-        restrictedSurvivalDerivX t_f I₀ x xbar * (1 - x / m)) := rfl
+        restrictedSurvivalDerivX t_f I₀ x xbar * (1 - x / m)) := by rfl
 
 /-- Pointwise evaluation of `restrictedDisutilityDerivX`. -/
 @[simp, grind =] theorem restrictedDisutilityDerivX_apply (m t_f I₀ x xbar : ℝ) :
@@ -432,7 +434,7 @@ theorem restrictedDisutilityDerivX_def (m t_f I₀ : ℝ) : restrictedDisutility
       @ite ℝ (I₀ = 1) (Classical.propDecidable _)
         (Real.exp (x - t_f) * (1 / m - (1 - x / m)))
         (restrictedSurvival t_f I₀ x xbar / m -
-          restrictedSurvivalDerivX t_f I₀ x xbar * (1 - x / m)) := rfl
+          restrictedSurvivalDerivX t_f I₀ x xbar * (1 - x / m)) := by rfl
 
 /-- Evaluation of `restrictedDisutilityDerivX` at `I₀ = 1`. -/
 theorem restrictedDisutilityDerivX_of_one (m t_f x xbar : ℝ) :
@@ -470,13 +472,13 @@ noncomputable def restrictedDisutilityDerivXbar (m t_f I₀ x xbar : ℝ) : ℝ 
 /-- Definitional equality for `restrictedDisutilityDerivXbar`. -/
 theorem restrictedDisutilityDerivXbar_def (m t_f I₀ : ℝ) : restrictedDisutilityDerivXbar m t_f I₀ =
     fun x xbar ↦ @ite ℝ (I₀ = 1) (Classical.propDecidable _)
-      0 (-restrictedSurvivalDerivXbar t_f I₀ x xbar * (1 - x / m)) := rfl
+      0 (-restrictedSurvivalDerivXbar t_f I₀ x xbar * (1 - x / m)) := by rfl
 
 /-- Pointwise evaluation of `restrictedDisutilityDerivXbar`. -/
 @[simp, grind =] theorem restrictedDisutilityDerivXbar_apply (m t_f I₀ x xbar : ℝ) :
     restrictedDisutilityDerivXbar m t_f I₀ x xbar =
       @ite ℝ (I₀ = 1) (Classical.propDecidable _)
-        0 (-restrictedSurvivalDerivXbar t_f I₀ x xbar * (1 - x / m)) := rfl
+        0 (-restrictedSurvivalDerivXbar t_f I₀ x xbar * (1 - x / m)) := by rfl
 
 /-- Evaluation of `restrictedDisutilityDerivXbar` at `I₀ = 1`. -/
 theorem restrictedDisutilityDerivXbar_of_one (m t_f x xbar : ℝ) :
@@ -1142,6 +1144,7 @@ theorem delay_interior_ess {m t_f I₀ x_star : ℝ} (hm : 0 < m) (hI₀ : I₀ 
     (h_eq : logisticPrevalence I₀ (t_f - x_star) = 1 / (m - x_star)) :
     IsDSISDGESS m t_f I₀ x_star := by
   have hx_cc : x_star ∈ Icc 0 t_f := Ioo_subset_Icc_self hx_star
+  rw [isDSISDGESS_iff, isDSISDGStrictNash_iff, isDSISDGInvasionStable_iff]
   exact ⟨⟨hx_cc, fun _ _ hyx ↦ delay_interior_nash hm hI₀ hx_ne h_eq hyx⟩,
     ⟨hx_cc, fun _ _ hyx ↦ delay_interior_invasion hm hI₀ hx_ne h_eq hyx⟩⟩
 
@@ -1189,6 +1192,7 @@ theorem delay_zero_ess {m t_f I₀ : ℝ} (hm : 0 < m) (htf : 0 < t_f) (hI₀ : 
   have h0_cc : (0 : ℝ) ∈ Icc 0 t_f := ⟨le_rfl, htf.le⟩
   have hIm_le : logisticPrevalence I₀ t_f * m ≤ 1 :=
     (logisticPrevalence_mul_le_one_iff hI₀).mpr h_low
+  rw [isDSISDGESS_iff, isDSISDGStrictNash_iff, isDSISDGInvasionStable_iff]
   rcases hI₀.1.eq_or_lt with h0 | hI₀_pos
   · subst h0
     have hval : ∀ y xbar : ℝ, restrictedDisutility m t_f 0 y xbar = y / m := fun y xbar ↦ by
@@ -1286,6 +1290,7 @@ theorem delay_full_ess {m t_f I₀ : ℝ} (hm : 0 < m) (htf : 0 < t_f) (hI₀ : 
     linarith [mul_nonpos_of_nonneg_of_nonpos hI₀_pos.le hle]
   have htf_lt_m : t_f < m := sub_pos.mp hmtf_pos
   have h_inv_le : 1 / (m - t_f) ≤ I₀ := (div_le_iff₀ hmtf_pos).mpr (by linarith)
+  rw [isDSISDGESS_iff, isDSISDGStrictNash_iff, isDSISDGInvasionStable_iff]
   by_cases h1 : I₀ = 1
   · subst h1
     have hstrict : ∀ y xbar : ℝ, y < t_f →
@@ -1331,10 +1336,10 @@ theorem delay_full_ess {m t_f I₀ : ℝ} (hm : 0 < m) (htf : 0 < t_f) (hI₀ : 
       rw [restrictedSurvival_diag, hp_tf] at hdiff
       linarith [survival_div_lt (sub_pos.mpr hI₀_oo.2) hmono]
 
-/-- **Appendix B (Eq. B4b) Erratum Witness**: at `t_f = 2`, `I₀ = 1 / 2`, `x = 1 / 2`,
-`xbar = 1` (with `0 < x < xbar < t_f`), the true `xbar`-derivative of `restrictedSurvival` has
-a squared `(1 - I(t_f - xbar)) ^ 2` factor and is strictly smaller than the linear expression
-printed in `arXiv:2603.12107v1`. -/
+/-- **Appendix B (Eq. (53b), `main.tex:1551`) Discrepancy Witness**: at `t_f = 2`, `I₀ = 1 / 2`,
+`x = 1 / 2`, `xbar = 1` (with `0 < x < xbar < t_f`), the true `xbar`-derivative of
+`restrictedSurvival` has a squared `(1 - I(t_f - xbar)) ^ 2` factor and is strictly smaller than
+the linear expression printed in `arXiv:2603.12107v3`. -/
 theorem appendixB_eqB4b_erratum_witness :
     let t_f : ℝ := 2
     let I₀ : ℝ := 1 / 2
@@ -1366,9 +1371,9 @@ theorem appendixB_eqB4b_erratum_witness :
         mul_lt_mul_of_pos_right hsq hfac
     _ = (J * (1 - J) * (1 - 1 / 2) / (1 - 1 / 2)) * Real.exp (-J * (1 - 1 / 2)) := by ring
 
-/-- **Appendix C (Eqs. C2 and C4) Erratum Witness**: at `m = 1`, `t_f = 2`, `I₀ = 1 / 2`,
-`x = 1`, both the horizontal best-response derivative `d/dz D(z, x)|_{z=x}` and diagonal
-derivative `d/dx D(x, x)` are strictly positive, whereas the negated sign in Eqs. C2 and C4
+/-- **Appendix C (Eq. (57), `main.tex:1622`) Discrepancy Witness**: at `m = 1`, `t_f = 2`,
+`I₀ = 1 / 2`, `x = 1`, both the horizontal best-response derivative `d/dz D(z, x)|_{z=x}` and
+diagonal derivative `d/dx D(x, x)` are strictly positive, whereas the negated sign in Eq. (57)
 yields a strictly negative value. -/
 theorem appendixC_deriv_sign_erratum_witness :
     let m : ℝ := 1
@@ -1398,8 +1403,8 @@ theorem appendixC_deriv_sign_erratum_witness :
     change ((1 - J) / (1 * (1 - 1 / 2))) * (J * (1 - 1) - 1) < 0
     norm_num; linarith
 
-/-- **Appendix C (Proof of Theorem `thm:ESS`, Eq. `eq:InvCond` for `x* < y`) Erratum Witness**:
-at `m = 3`, `t_f = 2`, `I₀ = 1 / (1 + exp 1)`, `x_star = 1`, `y = 2`, `x_star` satisfies
+/-- **Appendix C (Proof of Theorem 12, Eq. (59b) for `x* < y`, `main.tex:1686`) Discrepancy
+Witness**: at `m = 3`, `t_f = 2`, `I₀ = 1 / (1 + exp 1)`, `x_star = 1`, `y = 2`, `x_star` satisfies
 `I(t_f - x_star) = 1 / (m - x_star)`, yet for `C = I(t_f - y)` we have `C ≠ 1 / (m - x_star)` and
 `z = 0 ∈ [0, t_f]` attains a strictly smaller value of `w ↦ exp(C * w) * (w / m - 1)` than
 `x_star`. -/

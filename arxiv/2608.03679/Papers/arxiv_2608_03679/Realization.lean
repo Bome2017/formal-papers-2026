@@ -55,8 +55,8 @@ inside `namespace Papers.«arxiv-2608.03679»`:
 
 ## Source correspondence
 
-Formalizes Section 4.1 (Theorem 4.2 `\label{algebraic realization}` and Theorem 4.3
-`\label{relational isomorphism}`) and the pairwise De Morgan Stone realization underlying
+Formalizes Section 4.1 (Theorem 4.2 and Theorem 4.3)
+and the pairwise De Morgan Stone realization underlying
 Section 4.2 Theorem 4.16 of `main.tex` (`arXiv:2608.03679v1`).
 -/
 
@@ -216,8 +216,7 @@ def ps4dEval (hX : PS4DSpace B g R) (x : X) : Spectrum (DualS4Algebra B g R hX) 
 /-- Membership characterization for `ps4dEval`: $U \in \psi_X(x) \iff x \in U$. -/
 @[simp, grind =]
 lemma mem_ps4dEval_iff (hX : PS4DSpace B g R) {x : X} {U : DualS4Algebra B g R hX} :
-    U ∈ ps4dEval hX x ↔ x ∈ U :=
-  Iff.rfl
+    U ∈ ps4dEval hX x ↔ x ∈ U := by rfl
 
 /-- The evaluation map `ps4dEval hX` on any $\mathbf{PS4D}$-space is injective. -/
 theorem ps4dEval_injective (hX : PS4DSpace B g R) : Function.Injective (ps4dEval hX) := by
@@ -274,14 +273,14 @@ theorem ps4dEval_bijective (hX : PS4DSpace B g R) : Function.Bijective (ps4dEval
 theorem preimage_ps4dEval_phiPlus (hX : PS4DSpace B g R) (U : DualS4Algebra B g R hX) :
     ps4dEval hX ⁻¹' phiPlus U = (U : Set X) := by
   ext x
-  simp
+  exact mem_ps4dEval_iff hX
 
 /-- Preimage of `phiMinus U` under `ps4dEval hX` equals `Uᶜ`. -/
 @[simp]
 theorem preimage_ps4dEval_phiMinus (hX : PS4DSpace B g R) (U : DualS4Algebra B g R hX) :
     ps4dEval hX ⁻¹' phiMinus U = (U : Set X)ᶜ := by
   ext x
-  simp
+  simp [mem_ps4dEval_iff hX]
 
 /-- `ps4dEval hX` is bicontinuous from `B` to `spectrumBitop (DualS4Algebra B g R hX)`. -/
 theorem ps4dEval_bicontinuous (hX : PS4DSpace B g R) :
@@ -303,7 +302,7 @@ $X \simeq_{\mathrm{bitop}} \mathcal{S}_0(\mathcal{A}_0(X))$ for any $\mathbf{PS4
 $(X; g, R, \tau_1, \tau_2)$. -/
 noncomputable def ps4dRealizationHomeomorph (hX : PS4DSpace B g R) :
     BitopHomeomorph B (spectrumBitop (DualS4Algebra B g R hX)) :=
-  bihomeomorph_of_bicontinuous_bijective_of_biclopen_image
+  bihomeomorphOfBiclopenImage
     hX.isPairwiseStone.pairwiseZeroDimensional
     (Equiv.ofBijective (ps4dEval hX) (ps4dEval_bijective hX))
     (ps4dEval_bicontinuous hX)
@@ -344,7 +343,7 @@ $\psi_X(g(x)) = g_{\mathcal{A}_0(X)}(\psi_X(x))$ for all $x \in X$. -/
 theorem ps4dEval_map_g (hX : PS4DSpace B g R) (x : X) :
     ps4dEval hX (g x) = spectrumInv (ps4dEval hX x) := by
   ext U
-  simp [DualS4Algebra.mem_inv_iff]
+  simp [DualS4Algebra.mem_inv_iff, mem_ps4dEval_iff hX]
 
 /-- Bundled $\mathbf{PS4D}$ frame morphism $\psi_X : X \to \mathcal{S}_0(\mathcal{A}_0(X))$. -/
 def ps4dEvalFrameHom (hX : PS4DSpace B g R) :
@@ -363,9 +362,7 @@ def ps4dEvalFrameHom (hX : PS4DSpace B g R) :
 /-- Pointwise evaluation of `ps4dEvalFrameHom` agrees with `ps4dEval`. -/
 @[simp, grind =]
 lemma ps4dEvalFrameHom_apply (hX : PS4DSpace B g R) (x : X) :
-    ps4dEvalFrameHom hX x = ps4dEval hX x := by
-  rw [← PS4DFrameHom.coe_toPairwiseDMFrameHom, ← PairwiseDMFrameHom.toFun_eq_coe]
-  rfl
+    ps4dEvalFrameHom hX x = ps4dEval hX x := by rfl
 
 /-- Inverse bundled $\mathbf{PS4D}$ frame morphism
 $\psi_X^{-1} : \mathcal{S}_0(\mathcal{A}_0(X)) \to X$. -/
@@ -395,16 +392,15 @@ noncomputable def ps4dEvalSymmFrameHom (hX : PS4DSpace B g R) :
 @[simp, grind =]
 lemma ps4dEvalSymmFrameHom_apply (hX : PS4DSpace B g R)
     (F : Spectrum (DualS4Algebra B g R hX)) :
-    ps4dEvalSymmFrameHom hX F = (ps4dRealizationHomeomorph hX).symm F := by
-  rw [← PS4DFrameHom.coe_toPairwiseDMFrameHom, ← PairwiseDMFrameHom.toFun_eq_coe]
-  rfl
+    ps4dEvalSymmFrameHom hX F = (ps4dRealizationHomeomorph hX).symm F := by rfl
 
 /-- Left inverse identity $\psi_X^{-1} \circ \psi_X = \mathrm{id}_X$ in `PS4DFrameHom`. -/
 @[simp]
 theorem ps4dEvalSymmFrameHom_comp_ps4dEvalFrameHom (hX : PS4DSpace B g R) :
     (ps4dEvalSymmFrameHom hX).comp (ps4dEvalFrameHom hX) = PS4DFrameHom.id B g R := by
   ext x
-  simp [← ps4dRealizationHomeomorph_apply]
+  simp only [PS4DFrameHom.comp_apply, ps4dEvalFrameHom_apply hX, ps4dEvalSymmFrameHom_apply hX,
+    ← ps4dRealizationHomeomorph_apply, BitopHomeomorph.symm_apply_apply, PS4DFrameHom.id_apply]
 
 /-- Right inverse identity
 $\psi_X \circ \psi_X^{-1} = \mathrm{id}_{\mathcal{S}_0(\mathcal{A}_0(X))}$ in `PS4DFrameHom`. -/
@@ -413,7 +409,8 @@ theorem ps4dEvalFrameHom_comp_ps4dEvalSymmFrameHom (hX : PS4DSpace B g R) :
     (ps4dEvalFrameHom hX).comp (ps4dEvalSymmFrameHom hX) =
       PS4DFrameHom.id (spectrumBitop (DualS4Algebra B g R hX)) spectrumInv spectrumRel := by
   ext F
-  simp [← ps4dRealizationHomeomorph_apply]
+  simp only [PS4DFrameHom.comp_apply, ps4dEvalSymmFrameHom_apply hX, ps4dEvalFrameHom_apply hX,
+    ← ps4dRealizationHomeomorph_apply, BitopHomeomorph.apply_symm_apply, PS4DFrameHom.id_apply]
 
 end PS4DRealization
 
@@ -442,8 +439,7 @@ def dmEval (hX : PairwiseDeMorganStoneSpace B g) (x : X) : Spectrum (DualDMAlgeb
 /-- Membership characterization for `dmEval`: $U \in \psi_X(x) \iff x \in U$. -/
 @[simp, grind =]
 lemma mem_dmEval_iff (hX : PairwiseDeMorganStoneSpace B g) {x : X} {U : DualDMAlgebra B g hX} :
-    U ∈ dmEval hX x ↔ x ∈ U :=
-  Iff.rfl
+    U ∈ dmEval hX x ↔ x ∈ U := by rfl
 
 /-- The evaluation map `dmEval hX` on any pairwise De Morgan Stone space is injective. -/
 theorem dmEval_injective (hX : PairwiseDeMorganStoneSpace B g) :
@@ -488,14 +484,14 @@ theorem dmEval_bijective (hX : PairwiseDeMorganStoneSpace B g) :
 theorem preimage_dmEval_phiPlus (hX : PairwiseDeMorganStoneSpace B g) (U : DualDMAlgebra B g hX) :
     dmEval hX ⁻¹' phiPlus U = (U : Set X) := by
   ext x
-  simp
+  exact mem_dmEval_iff hX
 
 /-- Preimage of `phiMinus U` under `dmEval hX` equals `Uᶜ`. -/
 @[simp]
 theorem preimage_dmEval_phiMinus (hX : PairwiseDeMorganStoneSpace B g)
     (U : DualDMAlgebra B g hX) : dmEval hX ⁻¹' phiMinus U = (U : Set X)ᶜ := by
   ext x
-  simp
+  simp [mem_dmEval_iff hX]
 
 /-- `dmEval hX` is bicontinuous from `B` to `spectrumBitop (DualDMAlgebra B g hX)`. -/
 theorem dmEval_bicontinuous (hX : PairwiseDeMorganStoneSpace B g) :
@@ -517,7 +513,7 @@ $X \simeq_{\mathrm{bitop}} \mathcal{S}_0(\mathcal{A}_0(X))$ for any pairwise De 
 $(X; g, \tau_1, \tau_2)$. -/
 noncomputable def dmRealizationHomeomorph (hX : PairwiseDeMorganStoneSpace B g) :
     BitopHomeomorph B (spectrumBitop (DualDMAlgebra B g hX)) :=
-  bihomeomorph_of_bicontinuous_bijective_of_biclopen_image
+  bihomeomorphOfBiclopenImage
     hX.isPairwiseStone.pairwiseZeroDimensional
     (Equiv.ofBijective (dmEval hX) (dmEval_bijective hX))
     (dmEval_bicontinuous hX)
@@ -548,7 +544,7 @@ $x \in X$. -/
 theorem dmEval_map_g (hX : PairwiseDeMorganStoneSpace B g) (x : X) :
     dmEval hX (g x) = spectrumInv (dmEval hX x) := by
   ext U
-  simp [DualDMAlgebra.mem_inv_iff]
+  simp [DualDMAlgebra.mem_inv_iff, mem_dmEval_iff hX]
 
 /-- Bundled pairwise De Morgan frame morphism $\psi_X : X \to \mathcal{S}_0(\mathcal{A}_0(X))$. -/
 def dmEvalFrameHom (hX : PairwiseDeMorganStoneSpace B g) :
@@ -560,9 +556,7 @@ def dmEvalFrameHom (hX : PairwiseDeMorganStoneSpace B g) :
 /-- Pointwise evaluation of `dmEvalFrameHom` agrees with `dmEval`. -/
 @[simp, grind =]
 lemma dmEvalFrameHom_apply (hX : PairwiseDeMorganStoneSpace B g) (x : X) :
-    dmEvalFrameHom hX x = dmEval hX x := by
-  rw [← PairwiseDMFrameHom.toFun_eq_coe]
-  rfl
+    dmEvalFrameHom hX x = dmEval hX x := by rfl
 
 /-- Inverse bundled pairwise De Morgan frame morphism
 $\psi_X^{-1} : \mathcal{S}_0(\mathcal{A}_0(X)) \to X$. -/
@@ -579,16 +573,15 @@ noncomputable def dmEvalSymmFrameHom (hX : PairwiseDeMorganStoneSpace B g) :
 @[simp, grind =]
 lemma dmEvalSymmFrameHom_apply (hX : PairwiseDeMorganStoneSpace B g)
     (F : Spectrum (DualDMAlgebra B g hX)) :
-    dmEvalSymmFrameHom hX F = (dmRealizationHomeomorph hX).symm F := by
-  rw [← PairwiseDMFrameHom.toFun_eq_coe]
-  rfl
+    dmEvalSymmFrameHom hX F = (dmRealizationHomeomorph hX).symm F := by rfl
 
 /-- Left inverse identity $\psi_X^{-1} \circ \psi_X = \mathrm{id}_X$ in `PairwiseDMFrameHom`. -/
 @[simp]
 theorem dmEvalSymmFrameHom_comp_dmEvalFrameHom (hX : PairwiseDeMorganStoneSpace B g) :
     (dmEvalSymmFrameHom hX).comp (dmEvalFrameHom hX) = PairwiseDMFrameHom.id B g := by
   ext x
-  simp [← dmRealizationHomeomorph_apply]
+  simp only [PairwiseDMFrameHom.comp_apply, dmEvalFrameHom_apply hX, dmEvalSymmFrameHom_apply hX,
+    ← dmRealizationHomeomorph_apply, BitopHomeomorph.symm_apply_apply, PairwiseDMFrameHom.id_apply]
 
 /-- Right inverse identity
 $\psi_X \circ \psi_X^{-1} = \mathrm{id}_{\mathcal{S}_0(\mathcal{A}_0(X))}$ in
@@ -598,7 +591,8 @@ theorem dmEvalFrameHom_comp_dmEvalSymmFrameHom (hX : PairwiseDeMorganStoneSpace 
     (dmEvalFrameHom hX).comp (dmEvalSymmFrameHom hX) =
       PairwiseDMFrameHom.id (spectrumBitop (DualDMAlgebra B g hX)) spectrumInv := by
   ext F
-  simp [← dmRealizationHomeomorph_apply]
+  simp only [PairwiseDMFrameHom.comp_apply, dmEvalSymmFrameHom_apply hX, dmEvalFrameHom_apply hX,
+    ← dmRealizationHomeomorph_apply, BitopHomeomorph.apply_symm_apply, PairwiseDMFrameHom.id_apply]
 
 end DeMorganRealization
 

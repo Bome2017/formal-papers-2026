@@ -84,10 +84,10 @@ the Szegő extremum inequality:
 ## Source correspondence
 
 * `SzegoConj.tex`:
-  - `\label{prop:quadratic-boundary}`:
+  - Proposition 3.1:
     `Polynomial.normalizedJacobiPoly_comp_two_mul_sq_sub_one` through
     `Polynomial.abs_eval_normalizedJacobiPoly_neg_half_jacobiExtremum_eq`.
-  - `\label{cor:spherical-theta}`:
+  - Corollary 3.1:
     `Polynomial.sphericalLegendrePoly_eq_normalizedJacobiPoly` through
     `Polynomial.exists_mem_Icc_jacobiExtremum_sub_one`.
 

@@ -40,8 +40,8 @@ upper-triangular Toeplitz matrices $T(f)$, and proves the Toeplitz embeddings (`
 
 ## Source correspondence
 
-* `main-v3__2_.tex` (`\section{Preliminaries}`):
-  * `\label{lem:toeplitz}`: `opENorm_toeplitzOfFun_eq_hInftyENorm`,
+* `main-v3__2_.tex` (Section 2, Preliminaries):
+  * Lemma 2.6: `opENorm_toeplitzOfFun_eq_hInftyENorm`,
     `toeplitzOfFun_representsOp_of_isHInfty`, `blochENorm_toeplitzOfFun_eq_scalarBlochENorm`,
     `toeplitzOfFun_mem_matricialBloch_iff`.
 -/

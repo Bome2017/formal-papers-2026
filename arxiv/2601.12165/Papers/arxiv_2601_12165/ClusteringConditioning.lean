@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Renewal Conditioning Orthogonality and Shifted Sub-Wavefunction Word Bounds
 
 Conditioning infrastructure for Proposition 4.6 (`prop:exponential clustering truncated`,
-`FQHS_as_MPS_Arxiv.tex`, lines 1983--2020):
+`FQHS_as_MPS_CMP.tex`, lines 1983--2020):
 - `canonicalSeg_hasBoundaryAt_iff_hasRenewalAt`: renewal boundaries of `canonicalSeg` coincide
   with partition renewal points `hasRenewalAt`.
 - `hasRenewalAt_iff_of_inner_A_ne_zero`, `hasRenewalAt_iff_of_inner_B_ne_zero`: single-observable

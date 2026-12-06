@@ -101,6 +101,7 @@ section GridIndexing
 
 /-- Zero-indexed flattened trajectory index `step * (L + 1) + layer` for a diffusion pass `step`
 and block/boundary index `layer` in an `L`-block denoising architecture. -/
+@[nolint defsWithUnderscore]
 def flattenStepLayer (L step layer : ℕ) : ℕ :=
   step * (L + 1) + layer
 
@@ -112,6 +113,7 @@ lemma flattenStepLayer_apply (L step layer : ℕ) :
     flattenStepLayer L step layer = step * (L + 1) + layer := by rfl
 
 /-- Diffusion pass index `s / (L + 1)` recovered from flattened trajectory index `s`. -/
+@[nolint defsWithUnderscore]
 def unflattenStep (L s : ℕ) : ℕ :=
   s / (L + 1)
 
@@ -121,6 +123,7 @@ lemma unflattenStep_def (L : ℕ) : unflattenStep L = fun s ↦ s / (L + 1) := b
 lemma unflattenStep_apply (L s : ℕ) : unflattenStep L s = s / (L + 1) := by rfl
 
 /-- Within-pass block/boundary index `s % (L + 1)` recovered from flattened trajectory index `s`. -/
+@[nolint defsWithUnderscore]
 def unflattenLayer (L s : ℕ) : ℕ :=
   s % (L + 1)
 
@@ -156,6 +159,7 @@ theorem unflattenLayer_flattenStepLayer (L step : ℕ) {layer : ℕ} (hl : layer
 
 /-- One-indexed flattened grid formula `(t - 1) * (L + 1) + l` for pass `t ≥ 1` and layer `l ≥ 1`,
 shifted by `1` relative to zero-indexed `(t - 1, l - 1)`. -/
+@[nolint defsWithUnderscore]
 def flattenOneIndexed (L t l : ℕ) : ℕ :=
   (t - 1) * (L + 1) + l
 
@@ -174,6 +178,7 @@ theorem flattenOneIndexed_eq_succ_flattenStepLayer (L t : ℕ) {l : ℕ} (hl : 1
 
 /-- Canonical equivalence between the two-dimensional denoising pass-layer grid
 `Fin T × Fin (L + 1)` and the flattened horizon `Fin (T * (L + 1))`. -/
+@[nolint defsWithUnderscore]
 def stepLayerEquiv (T L : ℕ) : Fin T × Fin (L + 1) ≃ Fin (T * (L + 1)) :=
   finProdFinEquiv
 
@@ -198,6 +203,7 @@ end GridIndexing
 
 /-- A projection matrix `P : Matrix dLat dAct ℝ` is row-orthonormal (`P Pᵀ = I`), i.e. `P = Vᵀ`
 for a matrix `V` with orthonormal columns (`Vᵀ V = I`). -/
+@[nolint defsWithUnderscore]
 def IsRowOrthonormal {dLat dAct : Type*} [Fintype dAct] [DecidableEq dLat]
     (P : Matrix dLat dAct ℝ) : Prop :=
   P * Pᵀ = 1
@@ -210,6 +216,7 @@ lemma isRowOrthonormal_iff {dLat dAct : Type*} [Fintype dAct] [DecidableEq dLat]
     (P : Matrix dLat dAct ℝ) : IsRowOrthonormal P ↔ P * Pᵀ = 1 := by rfl
 
 /-- Orthogonal projector `Π = Pᵀ P` onto the row space of `P` in raw activation space. -/
+@[nolint defsWithUnderscore]
 def retainedProjector {dLat dAct : Type*} [Fintype dLat]
     (P : Matrix dLat dAct ℝ) : Matrix dAct dAct ℝ :=
   Pᵀ * P
@@ -224,6 +231,7 @@ lemma retainedProjector_mulVec {dLat dAct : Type*} [Fintype dLat] [Fintype dAct]
   rw [retainedProjector_def, Matrix.mulVec_mulVec]
 
 /-- Complementary null-space projector `I - Π = I - Pᵀ P` in raw activation space. -/
+@[nolint defsWithUnderscore]
 def nullProjector {dLat dAct : Type*} [Fintype dLat] [DecidableEq dAct]
     (P : Matrix dLat dAct ℝ) : Matrix dAct dAct ℝ :=
   1 - retainedProjector P
@@ -238,6 +246,7 @@ lemma nullProjector_mulVec {dLat dAct : Type*} [Fintype dLat] [Fintype dAct] [De
   rw [nullProjector_def, Matrix.sub_mulVec, Matrix.one_mulVec, retainedProjector_mulVec]
 
 /-- Reduced-order latent activation `z = P x`. -/
+@[nolint defsWithUnderscore]
 def latentActivation {dLat dAct : Type*} [Fintype dAct]
     (P : Matrix dLat dAct ℝ) (x : dAct → ℝ) : dLat → ℝ :=
   P *ᵥ x
@@ -255,6 +264,7 @@ lemma latentActivation_eq_mulVec {dLat dAct : Type*} [Fintype dAct]
     latentActivation P x = P *ᵥ x := by rfl
 
 /-- Retained raw-space component `Pᵀ z = Pᵀ (P x) = Π x` lying in the row space of `P`. -/
+@[nolint defsWithUnderscore]
 def retainedComponent {dLat dAct : Type*} [Fintype dLat] [Fintype dAct]
     (P : Matrix dLat dAct ℝ) (x : dAct → ℝ) : dAct → ℝ :=
   Pᵀ *ᵥ (P *ᵥ x)
@@ -273,6 +283,7 @@ lemma retainedComponent_eq_mulVec {dLat dAct : Type*} [Fintype dLat] [Fintype dA
   (retainedProjector_mulVec P x).symm
 
 /-- Orthogonal null-space component `x^⊥ = (I - Π) x = x - Pᵀ (P x)` discarded by `P`. -/
+@[nolint defsWithUnderscore]
 def nullComponent {dLat dAct : Type*} [Fintype dLat] [Fintype dAct] [DecidableEq dAct]
     (P : Matrix dLat dAct ℝ) (x : dAct → ℝ) : dAct → ℝ :=
   nullProjector P *ᵥ x
@@ -293,6 +304,7 @@ lemma nullComponent_eq_sub {dLat dAct : Type*} [Fintype dLat] [Fintype dAct] [De
   nullProjector_mulVec P x
 
 /-- Contrastive activation matrix `C ∈ ℝ^{N × D_act}` whose `n`-th row is `xPos n - xNeg n`. -/
+@[nolint defsWithUnderscore]
 def contrastiveMatrix {dAct : Type*} {N : ℕ} (xPos xNeg : Fin N → dAct → ℝ) :
     Matrix (Fin N) dAct ℝ :=
   Matrix.of fun n j ↦ xPos n j - xNeg n j
@@ -306,6 +318,7 @@ lemma contrastiveMatrix_apply {dAct : Type*} {N : ℕ} (xPos xNeg : Fin N → dA
     contrastiveMatrix xPos xNeg n j = xPos n j - xNeg n j := by rfl
 
 /-- Mean raw contrastive activation vector `μ = (1 / N) ∑_{n=1}^N (xPos n - xNeg n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def meanContrastiveVector {dAct : Type*} {N : ℕ}
     (xPos xNeg : Fin N → dAct → ℝ) : dAct → ℝ :=
   (N : ℝ)⁻¹ • ∑ n : Fin N, (xPos n - xNeg n)
@@ -321,6 +334,7 @@ lemma meanContrastiveVector_apply {dAct : Type*} {N : ℕ} (xPos xNeg : Fin N �
   simp [meanContrastiveVector_def, Finset.sum_apply]
 
 /-- Euclidean unit-direction normalization `v / ‖v‖₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def unitDirection {α : Type*} [Fintype α] (v : α → ℝ) : α → ℝ :=
   (‖WithLp.toLp 2 v‖)⁻¹ • v
 
@@ -332,6 +346,7 @@ lemma unitDirection_apply {α : Type*} [Fintype α] (v : α → ℝ) (i : α) :
     unitDirection v i = (‖WithLp.toLp 2 v‖)⁻¹ * v i := by rfl
 
 /-- Captured mean-contrast energy fraction `ρ = ‖P μ‖₂² / ‖μ‖₂²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def capturedMeanEnergy {dLat dAct : Type*} [Fintype dLat] [Fintype dAct]
     (P : Matrix dLat dAct ℝ) (μ : dAct → ℝ) : ℝ :=
   ‖WithLp.toLp 2 (P *ᵥ μ)‖ ^ 2 / ‖WithLp.toLp 2 μ‖ ^ 2
@@ -345,6 +360,7 @@ open scoped Matrix.Norms.Frobenius
 
 /-- Proportion of Frobenius energy of a contrastive matrix `C` captured in the right subspace
 spanned by columns of `V` (`‖C * V‖ ^ 2 / ‖C‖ ^ 2` under `Matrix.Norms.Frobenius`). -/
+@[nolint defsWithUnderscore]
 noncomputable def capturedMatrixEnergy {r dAct dLat : Type*} [Fintype r] [Fintype dAct]
     [Fintype dLat] (C : Matrix r dAct ℝ) (V : Matrix dAct dLat ℝ) : ℝ :=
   ‖C * V‖ ^ 2 / ‖C‖ ^ 2
@@ -355,6 +371,7 @@ lemma capturedMatrixEnergy_def {r dAct dLat : Type*} [Fintype r] [Fintype dAct] 
 
 /-- Normalized pairwise Frobenius distance between Jacobians `A i` and `A j` across a family of
 `M` prompts: `‖A i - A j‖ / ((1 / M) ∑_k ‖A k‖)` under `Matrix.Norms.Frobenius`. -/
+@[nolint defsWithUnderscore]
 noncomputable def normalizedFrobeniusDist {m n : Type*} [Fintype m] [Fintype n] {M : ℕ}
     (A : Fin M → Matrix m n ℝ) (i j : Fin M) : ℝ :=
   ‖A i - A j‖ / ((M : ℝ)⁻¹ * ∑ k : Fin M, ‖A k‖)
@@ -370,6 +387,7 @@ end MatrixFrobenius
 
 /-- Lifted latent transition map `g_s(z, u) = P_{s+1} f_s(P_sᵀ z + n̄_s, u)` using a nominal
 null-space component `nBar`. -/
+@[nolint defsWithUnderscore]
 def projectedStepMap {dAct dLat dCtrl : Type*} [Fintype dAct] [Fintype dLat]
     (PNext PCurr : Matrix dLat dAct ℝ)
     (f : (dAct → ℝ) → (dCtrl → ℝ) → (dAct → ℝ)) (nBar : dAct → ℝ)
@@ -391,6 +409,7 @@ lemma projectedStepMap_apply {dAct dLat dCtrl : Type*} [Fintype dAct] [Fintype d
 
 /-- Unmodeled null-space discrepancy `ω_s(x, u) = P_{s+1} f_s(x, u) - g_s(P_s x, u)` between the
 projected raw transition and the nominal-null-space lifted latent model. -/
+@[nolint defsWithUnderscore]
 def projectedNullDiscrepancy {dAct dLat dCtrl : Type*} [Fintype dAct] [Fintype dLat]
     (PNext PCurr : Matrix dLat dAct ℝ)
     (f : (dAct → ℝ) → (dCtrl → ℝ) → (dAct → ℝ)) (nBar : dAct → ℝ)
@@ -412,6 +431,7 @@ lemma projectedNullDiscrepancy_apply {dAct dLat dCtrl : Type*} [Fintype dAct] [F
       (PNext *ᵥ f x u) i - projectedStepMap PNext PCurr f nBar (PCurr *ᵥ x) u i := by rfl
 
 /-- Reduced-order latent state Jacobian `Ã_s = P_{s+1} A_s P_sᵀ ∈ ℝ^{D_lat × D_lat}`. -/
+@[nolint defsWithUnderscore]
 def projectedStateJacobian {dAct dLat : Type*} [Fintype dAct]
     (PNext PCurr : Matrix dLat dAct ℝ) (A : Matrix dAct dAct ℝ) : Matrix dLat dLat ℝ :=
   PNext * A * PCurrᵀ
@@ -427,6 +447,7 @@ lemma projectedStateJacobian_mulVec {dAct dLat : Type*} [Fintype dAct] [Fintype 
   rw [projectedStateJacobian_def, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
 
 /-- Reduced-order latent control Jacobian `B̃_s = P_{s+1} B_s ∈ ℝ^{D_lat × D_ctrl}`. -/
+@[nolint defsWithUnderscore]
 def projectedInputJacobian {dAct dLat dCtrl : Type*} [Fintype dAct]
     (PNext : Matrix dLat dAct ℝ) (B : Matrix dAct dCtrl ℝ) : Matrix dLat dCtrl ℝ :=
   PNext * B
@@ -444,6 +465,7 @@ lemma projectedInputJacobian_mulVec {dAct dLat dCtrl : Type*} [Fintype dAct] [Fi
 /-! ### Latent Linear Feature Setpoints (LLFS) and LA-LQR Feedback -/
 
 /-- Latent contrastive mean vector `e_s^z = (1 / N) ∑_{n=1}^N P_s (xPos n - xNeg n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def latentContrastiveMean {dAct dLat : Type*} [Fintype dAct] {N : ℕ}
     (P : Matrix dLat dAct ℝ) (xPos xNeg : Fin N → dAct → ℝ) : dLat → ℝ :=
   (N : ℝ)⁻¹ • ∑ n : Fin N, P *ᵥ (xPos n - xNeg n)
@@ -461,6 +483,7 @@ lemma latentContrastiveMean_apply {dAct dLat : Type*} [Fintype dAct] {N : ℕ}
   simp [latentContrastiveMean_def, Finset.sum_apply]
 
 /-- Linear feature strength `β = vᵀ w = v ⬝ᵥ w` along a feature direction `v`. -/
+@[nolint defsWithUnderscore]
 def featureStrength {α : Type*} [Fintype α] (v w : α → ℝ) : ℝ :=
   v ⬝ᵥ w
 
@@ -472,6 +495,7 @@ lemma featureStrength_apply {α : Type*} [Fintype α] (v w : α → ℝ) :
     featureStrength v w = v ⬝ᵥ w := by rfl
 
 /-- Latent linear feature setpoint `β_s^{z,*} = λ ‖e_s^z‖₂` scaled by strength `lam`. -/
+@[nolint defsWithUnderscore]
 noncomputable def llfsSetpoint {dLat : Type*} [Fintype dLat] (lam : ℝ) (ez : dLat → ℝ) : ℝ :=
   lam * ‖WithLp.toLp 2 ez‖
 
@@ -479,6 +503,7 @@ lemma llfsSetpoint_def {dLat : Type*} [Fintype dLat] (lam : ℝ) (ez : dLat → 
     llfsSetpoint lam ez = lam * ‖WithLp.toLp 2 ez‖ := by rfl
 
 /-- Online LLFS scalar tracking error `α_s = β_s^{z,*} - (v_s^z)ᵀ z_s`. -/
+@[nolint defsWithUnderscore]
 def llfsTrackingError {dLat : Type*} [Fintype dLat] (betaStar : ℝ) (vz z : dLat → ℝ) : ℝ :=
   betaStar - vz ⬝ᵥ z
 
@@ -490,6 +515,7 @@ lemma llfsTrackingError_eq {dLat : Type*} [Fintype dLat] (betaStar : ℝ) (vz z 
     llfsTrackingError betaStar vz z = betaStar - vz ⬝ᵥ z := by rfl
 
 /-- Minimum-norm latent setpoint target `z'_s = z_s + α_s v_s^z` for tracking error `α_s`. -/
+@[nolint defsWithUnderscore]
 def llfsTargetState {dLat : Type*} [Fintype dLat] (betaStar : ℝ) (vz z : dLat → ℝ) : dLat → ℝ :=
   z + llfsTrackingError betaStar vz z • vz
 
@@ -502,6 +528,7 @@ lemma llfsTargetState_apply {dLat : Type*} [Fintype dLat] (betaStar : ℝ) (vz z
     llfsTargetState betaStar vz z i = z i + (betaStar - vz ⬝ᵥ z) * vz i := by rfl
 
 /-- Latent state tracking deviation `δz_s = z_s - z'_s`. -/
+@[nolint defsWithUnderscore]
 def llfsStateDeviation {dLat : Type*} [Fintype dLat] (betaStar : ℝ) (vz z : dLat → ℝ) :
     dLat → ℝ :=
   z - llfsTargetState betaStar vz z
@@ -517,6 +544,7 @@ lemma llfsStateDeviation_apply {dLat : Type*} [Fintype dLat] (betaStar : ℝ) (v
   ring
 
 /-- Online Latent Activation LQR (LA-LQR) feedback intervention `u_s^* = ū_s - K_s δz_s`. -/
+@[nolint defsWithUnderscore]
 def laLqrControl {dLat dCtrl : Type*} [Fintype dLat] (uBar : dCtrl → ℝ)
     (K : Matrix dCtrl dLat ℝ) (betaStar : ℝ) (vz z : dLat → ℝ) : dCtrl → ℝ :=
   uBar - K *ᵥ llfsStateDeviation betaStar vz z
@@ -532,6 +560,7 @@ lemma laLqrControl_apply {dLat dCtrl : Type*} [Fintype dLat] (uBar : dCtrl → �
       uBar j - (K *ᵥ llfsStateDeviation betaStar vz z) j := by rfl
 
 /-- Projection retention factor `γ_s = ‖P_s v_s^x‖₂` of a raw feature direction `vx`. -/
+@[nolint defsWithUnderscore]
 noncomputable def projectionRetentionFactor {dLat dAct : Type*} [Fintype dLat] [Fintype dAct]
     (P : Matrix dLat dAct ℝ) (vx : dAct → ℝ) : ℝ :=
   ‖WithLp.toLp 2 (P *ᵥ vx)‖
@@ -541,6 +570,7 @@ lemma projectionRetentionFactor_def {dLat dAct : Type*} [Fintype dLat] [Fintype 
     projectionRetentionFactor P vx = ‖WithLp.toLp 2 (P *ᵥ vx)‖ := by rfl
 
 /-- Normalized projected feature direction `v_s^z = P_s v_s^x / γ_s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def projectedFeatureDirection {dLat dAct : Type*} [Fintype dLat] [Fintype dAct]
     (P : Matrix dLat dAct ℝ) (vx : dAct → ℝ) : dLat → ℝ :=
   (projectionRetentionFactor P vx)⁻¹ • (P *ᵥ vx)
@@ -557,6 +587,7 @@ lemma projectedFeatureDirection_apply {dLat dAct : Type*} [Fintype dLat] [Fintyp
       (projectionRetentionFactor P vx)⁻¹ * (P *ᵥ vx) i := by rfl
 
 /-- Feature component discarded by the projection: `η_s(x_s) = ((I - Π_s) v_s^x)ᵀ x_s`. -/
+@[nolint defsWithUnderscore]
 def nullFeatureLoss {dLat dAct : Type*} [Fintype dLat] [Fintype dAct] [DecidableEq dAct]
     (P : Matrix dLat dAct ℝ) (vx x : dAct → ℝ) : ℝ :=
   (nullProjector P *ᵥ vx) ⬝ᵥ x
@@ -572,6 +603,7 @@ lemma nullFeatureLoss_apply {dLat dAct : Type*} [Fintype dLat] [Fintype dAct] [D
   rw [nullFeatureLoss_def, nullProjector_mulVec]
 
 /-- Projection-calibrated latent setpoint `β_s^{z,⋆} = (β_s^{x,⋆} - η̄_s) / γ_s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def calibratedLatentSetpoint (betaXStar etaBar gamma : ℝ) : ℝ :=
   (betaXStar - etaBar) / gamma
 
@@ -584,6 +616,7 @@ lemma calibratedLatentSetpoint_eq (betaXStar etaBar gamma : ℝ) :
 
 /-- Empirical null-space calibration average `η̄_s = (1 / M) ∑_{p=1}^M η_s(x_s(p))` over a
 calibration dataset of size `M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalNullCalibration {dLat dAct : Type*} [Fintype dLat] [Fintype dAct]
     [DecidableEq dAct] {M : ℕ} (P : Matrix dLat dAct ℝ) (vx : dAct → ℝ)
     (xCal : Fin M → dAct → ℝ) : ℝ :=
@@ -596,6 +629,7 @@ lemma empiricalNullCalibration_def {dLat dAct : Type*} [Fintype dLat] [Fintype d
       (M : ℝ)⁻¹ * ∑ p : Fin M, nullFeatureLoss P vx (xCal p) := by rfl
 
 /-- Raw-space linear feature tracking error `ε_s^x = (v_s^x)ᵀ x_s - β_s^{x,⋆}`. -/
+@[nolint defsWithUnderscore]
 def rawTrackingError {dAct : Type*} [Fintype dAct] (vx x : dAct → ℝ) (betaXStar : ℝ) : ℝ :=
   vx ⬝ᵥ x - betaXStar
 

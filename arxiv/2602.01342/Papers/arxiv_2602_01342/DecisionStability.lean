@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Poushali Sengupta, Mayank Raikwar, Sabita
    Maharjan, Frank Eliassen, Yan Zhang, "Adaptive Quantum-Safe Cryptography for 6G Vehicular
-   Networks via Context-Aware Optimization", arXiv:2602.01342, https://arxiv.org/abs/2602.01342,
+   Networks via Context-Aware Optimization", arXiv:2602.01342v1, https://arxiv.org/abs/2602.01342,
    DOI: https://doi.org/10.14722/futureg.2026.240099. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,22 +18,22 @@ import Mathlib.Tactic.NormNum
 /-!
 # Decision Stability and Robustness Under Small Prediction Error
 
-Formalization of Theorem 1 (**Decision Stability**, `main.tex:889-892`, proof `main.tex:1406-1435`)
-and Lemma 1 (**Robustness Under Small Prediction Error**, `main.tex:1489-1492`, proof
-`main.tex:1495-1510`) of `arXiv:2602.01342`.
+Formalization of Theorem 5.1 (**Decision Stability**, `main.tex:889-892`, proof
+`main.tex:1406-1435`) and Lemma A.1 (**Robustness Under Small Prediction Error**,
+`main.tex:1489-1492`, proof `main.tex:1495-1510`) of `arXiv:2602.01342v1`.
 
 ## Main results
 
 * `Papers.arxiv_2602_01342.loss_lt_of_two_mul_lt_gap`: strict order preservation of candidate
   losses under the sharp condition `2 * K * ε < Δ_min`.
 * `Papers.arxiv_2602_01342.robustness_under_small_prediction_error` and
-  `robustness_under_small_prediction_error_minLossGap`: sharp repaired form of Lemma 1 under
+  `robustness_under_small_prediction_error_minLossGap`: sharp repaired form of Lemma A.1 under
   `2 * K * ε < Δ_min` (showing `a_t = a⋆`).
 * `Papers.arxiv_2602_01342.robustness_under_pairwise_lipschitz`: factor-of-1 variant when
   pairwise loss differences `x ↦ L(a, x) - L(b, x)` are `K_diff`-Lipschitz.
 * `Papers.arxiv_2602_01342.decision_stability_on_interval`,
   `decision_stability_of_drift_ball`, and `decision_stability_one_step`: sharp repaired forms of
-  Theorem 1 (**Decision Stability**) across context-stable intervals.
+  Theorem 5.1 (**Decision Stability**) across context-stable intervals.
 * `Papers.arxiv_2602_01342.counterexample_literal_robustness`,
   `counterexample_literal_decision_stability`, and `counterexample_boundary_equality`:
   counterexamples on a strictly positive `CostModel` satisfying (A1)–(A4) refuting the literal
@@ -98,7 +98,7 @@ theorem loss_lt_of_two_mul_lt_gap {M : CostModel α E} {w : ObjectiveWeights} {A
     linarith [(abs_le.mp hbErr).1]
   linarith
 
-/-- **Lemma 1 (Robustness Under Small Prediction Error, repaired)** (`main.tex:1489-1492`):
+/-- **Lemma A.1 (Robustness Under Small Prediction Error, repaired)** (`main.tex:1489-1492`):
 under Assumptions (A1), (A3), and (A4) with the sharp condition `2 * K * ε < Δ`, the unique
 oracle-optimal candidate `a⋆ = argmin_{a ∈ A} L(a, X_{t+1})` is also the unique minimizer of the
 predicted loss `L(·, X̂_{t+1})`, so every APMOEA minimizer `a_t` equals `a⋆`. -/
@@ -138,7 +138,7 @@ theorem robustness_under_small_prediction_error_minLossGap
   robustness_under_small_prediction_error hLip hErr (hasLossGap_minLossGap A hA _) hCond
     hOracle hApmoea
 
-/-- Pairwise-difference Lipschitz refinement of Lemma 1: if every pairwise loss difference
+/-- Pairwise-difference Lipschitz refinement of Lemma A.1: if every pairwise loss difference
 `x ↦ L(b, x) - L(a, x)` is `K_diff`-Lipschitz, then the factor-of-1 inequality `K_diff * ε < Δ`
 suffices directly (note `K_diff ≤ 2 * K` in general). -/
 theorem robustness_under_pairwise_lipschitz {M : CostModel α E} {w : ObjectiveWeights}
@@ -176,7 +176,8 @@ theorem robustness_under_pairwise_lipschitz {M : CostModel α E} {w : ObjectiveW
     linarith
   exact ⟨hUniqueHat, hUniqueHat.eq_of_isMinimizer hApmoea⟩
 
-/-- **Theorem 1 (Decision Stability on a context-stable interval, repaired)** (`main.tex:889-892`):
+/-- **Theorem 5.1 (Decision Stability on a context-stable interval, repaired)**
+(`main.tex:889-892`):
 if over an interval `I` the true oracle minimizer `a⋆` is invariant, each step has prediction
 error `dist (xHat t) (xTrue t) ≤ ε`, and the loss gap satisfies `2 * K * ε < Δ`, then APMOEA
 selects the same algorithm `a_t = a⋆` for every `t ∈ I`. -/
@@ -194,7 +195,7 @@ theorem decision_stability_on_interval {ι : Type*} {M : CostModel α E} {w : Ob
       (hOracle t ht) (hApmoea t ht)).2
   exact ⟨hEq, fun t₁ ht₁ t₂ ht₂ => (hEq t₁ ht₁).trans (hEq t₂ ht₂).symm⟩
 
-/-- **Theorem 1 (Decision Stability via metric drift ball, repaired)** (`main.tex:889-892`):
+/-- **Theorem 5.1 (Decision Stability via metric drift ball, repaired)** (`main.tex:889-892`):
 if over an interval `I` the true context stays within distance `ρ` of a reference context `x₀`,
 prediction error is at most `ε`, and `2 * K * (ρ + ε) < Δ₀` where `Δ₀` is the loss gap at `x₀`,
 then both the oracle minimizer and APMOEA's predicted selection stay constant and equal to the
@@ -370,7 +371,7 @@ private theorem cexModel_hasLossGap_zero :
   · linarith
   · exact absurd rfl hab
 
-/-- **Counterexample to literal Lemma 1** (`main.tex:1489-1492`): under all standing assumptions
+/-- **Counterexample to literal Lemma A.1** (`main.tex:1489-1492`): under all standing assumptions
 (A1)–(A4) (strictly positive weights and positive costs, uniform component Lipschitz constant `1`,
 combined loss Lipschitz constant `K = 1`, exact gap `Δ_min = 1 > 0`, prediction error
 `ε = 3/4` satisfying the literal condition `K * ε < Δ_min`), the unique oracle minimizer is `0`
@@ -410,10 +411,10 @@ theorem counterexample_literal_robustness :
       norm_num
     · exact absurd rfl hne
 
-/-- **Counterexample to literal Theorem 1** (`main.tex:889-892`): on a constant-context (zero-drift,
-`δ = 0`) interval `t ∈ {0, 1}` with `K = 1`, `Δ_min = 1`, and prediction error `ε = 3/4`
-satisfying `K * ε < Δ_min`, APMOEA's unique predicted minimizer switches from `0` at `t = 0` to
-`1` at `t = 1`. -/
+/-- **Counterexample to literal Theorem 5.1** (`main.tex:889-892`): on a constant-context
+(zero-drift, `δ = 0`) interval `t ∈ {0, 1}` with `K = 1`, `Δ_min = 1`, and prediction error
+`ε = 3/4` satisfying `K * ε < Δ_min`, APMOEA's unique predicted minimizer switches from `0` at
+`t = 0` to `1` at `t = 1`. -/
 theorem counterexample_literal_decision_stability :
     ∃ (M : CostModel (Fin 2) ℝ) (w : ObjectiveWeights) (A : Finset (Fin 2))
       (K : ℝ≥0) (xTrue xHat : Fin 2 → ℝ) (ε Δ : ℝ) (aSel : Fin 2 → Fin 2),
@@ -538,10 +539,10 @@ private theorem lipschitzWith_coord_half (i : Fin 2) (c : ℝ) :
   push_cast
   linarith
 
-/-- Unconditional non-degenerate joint-hypothesis witness for Theorem 1
-(`decision_stability_of_drift_ball`) and Lemma 1 (`robustness_under_small_prediction_error`) on 4
-PQC profiles over `EuclideanSpace ℝ (Fin 2)` with genuinely varying contexts and nonzero prediction
-errors. -/
+/-- Unconditional non-degenerate joint-hypothesis witness for Theorem 5.1
+(`decision_stability_of_drift_ball`) and Lemma A.1
+(`robustness_under_small_prediction_error`) on 4 PQC profiles over
+`EuclideanSpace ℝ (Fin 2)` with genuinely varying contexts and nonzero prediction errors. -/
 theorem decision_stability_nonvacuity :
     ∃ (M : CostModel (Fin 4) (EuclideanSpace ℝ (Fin 2))) (w : ObjectiveWeights)
       (A : Finset (Fin 4)) (hA : A.offDiag.Nonempty) (K : ℝ≥0)

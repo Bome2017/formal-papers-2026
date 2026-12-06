@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,12 +21,12 @@ import Mathlib.Tactic.Ring
 # First/Last Renewal Slice Decompositions and Universal Word Constants
 
 Renewal-slice `⊙` factorization lemmas and universal word-norm constants supporting Proposition 4.6
-(`TruncatedClustering.lean`) and Theorem 1.6 (`ExponentialClustering.lean`):
+(`TruncatedClustering.lean`) and Theorem 1.8 (`ExponentialClustering.lean`):
 - `one_le_norm_cylWavefn`: uniform norm lower bound `1 ≤ ‖Ψ_{b,N}‖`.
 - `wordNormConst_mono`, `obsWordConst`: symmetric `(q, γ)`-independent word-norm constant.
 - `firstRen_spec`, `lastRen_spec`, `firstRen_slice_eq_odot`, `lastRen_slice_eq_odot`,
   `bothRen_slice_eq_odot`, `fA_eq_zero_of_desert`: first/last renewal conditioning slices on
-  `Ψ_{b,N}^{(AB)}` (`FQHS_as_MPS_Arxiv.tex`, lines 1860--1895 and 1997--2007).
+  `Ψ_{b,N}^{(AB)}` (`FQHS_as_MPS_CMP.tex`, lines 1860--1895 and 1997--2007).
 
 ## Formalization Notes
 

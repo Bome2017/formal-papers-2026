@@ -24,7 +24,7 @@ public import Mathlib.CategoryTheory.Monoidal.NaturalTransformation
 /-!
 # Lax Convolution Profunctors and Monoidal Composition
 
-Formalization of Proposition `\label{circl}` (`arxivmain.tex` L1556–1567, citing Heunen and
+Formalization of Proposition 16 (`arxivmain.tex` L1556–1567, citing Heunen and
 Sigal, §5 Propositions 3, 4, and 5) of Matthew Earnshaw, Chad Nester, and Mario Román,
 *Monoidal categories graded by partial commutative monoids* (`arXiv:2603.16375v1`), under
 standard Lean axioms.
@@ -38,7 +38,7 @@ standard Lean axioms.
   the profunctor composition monoidal structure `(∘, L)`.
 * `compProf`, `unitProf`: profunctor composition `(P ∘ Q)(X; Z) := ∐ Y, Q(X; Y) × P(Y; Z)` and
   the identity profunctor `L(X; Y)`, together with diagonal/off-diagonal characterizations
-  `unitProf_diag_iso` and `unitProf_off_diag_isEmpty`.
+  `unitProfDiagIso` and `unitProf_off_diag_isEmpty`.
 * `compProfHom`, `compProfAssoc`, `compProfLeftUnitor`, `compProfRightUnitor`,
   `instMonoidalCategoryLaxConvProf`: functoriality, associator, unitors, and the
   `MonoidalCategory (LaxConvProf E M)` instance lifting the pointwise cartesian structure
@@ -47,7 +47,7 @@ standard Lean axioms.
 ## Source correspondence
 
 * `LaxConvProf`, `compProf`, `unitProf`, `instMonoidalCategoryLaxConvProf`:
-  Section 6, Proposition `\label{circl}` (`arxivmain.tex` L1556–1567).
+  Section 6, Proposition 16 (`arxivmain.tex` L1556–1567).
 
 ## Formalization notes
 
@@ -791,7 +791,7 @@ theorem unitProf_μ_app_convMk (E : PartialCommMonoid.{w}) (M : Type u) [Monoid 
       ULift.up (PLift.up (congrArg₂ (· * ·) h₁.down.down h₂.down.down)) := rfl
 
 /-- On the diagonal `X = X`, `(unitProf E M).objAt X X` is isomorphic to `pointwiseUnit E`. -/
-noncomputable def unitProf_diag_iso (E : PartialCommMonoid.{w}) (M : Type u) [Monoid M] (X : M) :
+noncomputable def unitProfDiagIso (E : PartialCommMonoid.{w}) (M : Type u) [Monoid M] (X : M) :
     (unitProf.{v, w, u} E M).objAt X X ≅ pointwiseUnit.{max u v, w} E where
   hom := ConvCopresheaf.homMk (fun _ _ ↦ PUnit.unit) (fun _ _ ↦ rfl)
   inv := ConvCopresheaf.homMk (fun _ _ ↦ ULift.up (PLift.up rfl)) (fun _ _ ↦ rfl)
@@ -1095,7 +1095,7 @@ theorem laxConvProf_rightUnitor_inv (P : LaxConvProf.{v, w, u} E M) :
     (ρ_ P).inv = (compProfRightUnitor P).inv := rfl
 
 /-- The monoidal category `(LaxConvProf E M, ∘, L)` lifting the pointwise cartesian structure
-`(×, K)` on `ConvCopresheaf E` (Proposition `\label{circl}`, citing Heunen and Sigal, §5
+`(×, K)` on `ConvCopresheaf E` (Proposition 16, citing Heunen and Sigal, §5
 Propositions 3, 4, and 5). -/
 noncomputable instance instMonoidalCategoryLaxConvProf :
     MonoidalCategory (LaxConvProf.{v, w, u} E M) :=

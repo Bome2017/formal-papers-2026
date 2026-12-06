@@ -113,7 +113,7 @@ characterizations and counterexamples
 `Papers.arxiv_2604_05010.realBaseTwo_metallicFour_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05010
 
@@ -134,6 +134,7 @@ theorem norm_sq_sub_one_sq (lam : ℂ) :
 /-- Target digit anisotropy $\kappa_m^*(\lambda) = \frac{m\,\|\lambda^2 - 1\|}{\sqrt{m^2 + 4}\,
 (\|\lambda\|^2 - 1)}$ required for a trivial-rotation orientation-preserving IFS with contraction
 $a = \lambda^{-1}$ to have geometric aspect ratio $\mu_m^{-1}$. -/
+@[expose]
 noncomputable def metallicTargetAnisotropy (lam : ℂ) (m : ℕ) : ℝ :=
   (m : ℝ) * ‖lam ^ 2 - 1‖ / (√((m : ℝ) ^ 2 + 4) * (‖lam‖ ^ 2 - 1))
 
@@ -782,6 +783,7 @@ private lemma isDiscreteSubringCRS_gaussSubring_primitive_dvd {p q : ℤ} {N : �
     (by rw [gaussianInt_norm_eq_sq_add_sq]; exact hpq) D hdvd_inj
 
 /-- The 5-element CRS $\{0, 1, -i, i, 1 + i\}$ over $\mathbb{Z}[i]$ modulo $\lambda = 2 + i$. -/
+@[expose]
 def fiveMapTwoAddIDigits : Fin 5 → GaussianInt := ![⟨0, 0⟩, ⟨1, 0⟩, ⟨0, -1⟩, ⟨0, 1⟩, ⟨1, 1⟩]
 
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.fiveMapTwoAddIDigits`. -/
@@ -855,6 +857,7 @@ theorem fiveMapTwoAddI_tile_aspectRatio :
   simpa only [Real.metallicRatio_one, one_div] using h
 
 /-- The 5-element CRS $\{-1 - 2i, -1, i, 1, 1 + i\}$ modulo $\lambda = 1 + 2i$. -/
+@[expose]
 def tableTwoOneAddTwoIDigits : Fin 5 → GaussianInt := ![⟨-1, -2⟩, ⟨-1, 0⟩, ⟨0, 1⟩, ⟨1, 0⟩, ⟨1, 1⟩]
 
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.tableTwoOneAddTwoIDigits`. -/
@@ -899,6 +902,7 @@ theorem tableTwoOneAddTwoI_tile_aspectRatio :
 
 /-- The 10-element CRS $\{-2, -2 + 2i, -1 - i, -1, -1 + i, -i, 0, i, 1 - 2i, 1\}$ modulo
 $\lambda = 1 + 3i$. -/
+@[expose]
 def tableTwoOneAddThreeIDigits : Fin 10 → GaussianInt :=
   ![⟨-2, 0⟩, ⟨-2, 2⟩, ⟨-1, -1⟩, ⟨-1, 0⟩, ⟨-1, 1⟩, ⟨0, -1⟩, ⟨0, 0⟩, ⟨0, 1⟩, ⟨1, -2⟩, ⟨1, 0⟩]
 
@@ -953,6 +957,7 @@ theorem tableTwoOneAddThreeI_tile_aspectRatio :
 
 /-- The 13-element CRS $\{-2 - 3i, -2, -1 \pm i, -1, \pm 2i, \pm i, 1, 1 + i, 2, 3 + 2i\}$ modulo
 $\lambda = 2 + 3i$. -/
+@[expose]
 def tableTwoTwoAddThreeIDigits : Fin 13 → GaussianInt :=
   ![⟨-2, -3⟩, ⟨-2, 0⟩, ⟨-1, 1⟩, ⟨-1, -1⟩, ⟨-1, 0⟩, ⟨0, 2⟩, ⟨0, -2⟩, ⟨0, 1⟩, ⟨0, -1⟩,
     ⟨1, 0⟩, ⟨1, 1⟩, ⟨2, 0⟩, ⟨3, 2⟩]
@@ -996,6 +1001,7 @@ theorem tableTwoTwoAddThreeI_tile_aspectRatio :
     by simpa only [Real.metallicRatio_one, one_div] using hAR⟩
 
 /-- An explicit 17-element CRS modulo $\lambda = 1 + 4i$ achieving $\kappa = 1/2$ (Remark 18). -/
+@[expose]
 def tableTwoOneAddFourIDigits : Fin 17 → GaussianInt :=
   ![⟨8, -2⟩, ⟨0, -4⟩, ⟨0, 9⟩, ⟨0, 5⟩, ⟨-8, 3⟩, ⟨5, 0⟩, ⟨-2, 2⟩, ⟨-4, 7⟩, ⟨-4, 3⟩,
     ⟨-7, 4⟩, ⟨-3, -1⟩, ⟨-4, -9⟩, ⟨-1, -1⟩, ⟨-7, 5⟩, ⟨-7, 1⟩, ⟨-15, 16⟩, ⟨0, 4⟩]
@@ -1215,6 +1221,7 @@ theorem ceil_sqrt_sq_add_one_le_card_of_gaussSubring_crs {ι : Type*} [Fintype �
     (digitVariance_pos_iff.mp hvar) (fun _ ↦ rfl) hm (hAR_eq.symm.trans hAR)
 
 /-- The 4-element CRS $\{0, 1, 3i, 1 - i\}$ over $\mathbb{Z}[i]$ modulo $\lambda = 2$. -/
+@[expose]
 def realBaseTwoDigits : Fin 4 → GaussianInt := ![⟨0, 0⟩, ⟨1, 0⟩, ⟨0, 3⟩, ⟨1, -1⟩]
 
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.realBaseTwoDigits`. -/

@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Appendix B: Pairing Superblocks — Literal Discrepancies & Sharp Repaired Construction
 
-Formalization of Appendix B (`\label{pairing-math}`, `main.tex:920-953`) of R. Groot Koerkamp,
+Formalization of Appendix B (`main.tex:920-953`) of R. Groot Koerkamp,
 *"QuadRank: Engineering a High Throughput Rank"* (`arXiv:2602.04103`):
 
 1. **Compiled-source discrepancies verified by concrete counterexamples under standard Lean

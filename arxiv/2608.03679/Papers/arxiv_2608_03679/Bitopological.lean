@@ -36,10 +36,10 @@ Joseph McDonald and Filip Jankovec, *The pairwise Stone space of an S4 De Morgan
   - Specialization order `specLe`, duality $x \le_{\tau_1} y \iff y \le_{\tau_2} x$
     (`specLe₁_iff_specLe₂_swap`), order-inversion of twist continuous maps
     (`twistContinuous_antitone_specLe`), and topological homeomorphism for twist continuous
-    involutions (`homeomorph₁₂_of_twistContinuous_involutive`).
+    involutions (`homeomorph₁₂OfTwistContinuous`).
 - **Compact-to-Hausdorff and bitopological bihomeomorphisms (Section 4.1)**:
-  - `topology_lemma`, `bihomeomorph_of_bicontinuous_bijective_of_biclopen_image`,
-    `bihomeomorph_of_bicontinuous_bijective_of_strong`, and a concrete two-point `PS4DSpace`
+  - `topologyLemma`, `bihomeomorphOfBiclopenImage`,
+    `bihomeomorphOfStrongPairwiseHausdorff`, and a concrete two-point `PS4DSpace`
     witness `discreteBool_to_sierpinskiBitop_not_bihomeomorph` showing that an arbitrary
     bicontinuous bijection between `PS4DSpace`s need not have a bicontinuous inverse without
     order/biclopen preservation.
@@ -53,21 +53,19 @@ Joseph McDonald and Filip Jankovec, *The pairwise Stone space of an S4 De Morgan
 - `Papers.«arxiv-2608.03679».exists_disjoint_biclopen_of_ne`,
   `isPairwiseHausdorff_iff_t0`: biclopen separation and $T_0$ characterization.
 - `Papers.«arxiv-2608.03679».specLe₁_iff_specLe₂_swap`,
-  `twistContinuous_antitone_specLe`, `homeomorph₁₂_of_twistContinuous_involutive`: specialization
+  `twistContinuous_antitone_specLe`, `homeomorph₁₂OfTwistContinuous`: specialization
   orders and twist continuous involutions.
-- `Papers.«arxiv-2608.03679».topology_lemma`,
-  `bihomeomorph_of_bicontinuous_bijective_of_biclopen_image`: homeomorphism and bihomeomorphism
+- `Papers.«arxiv-2608.03679».topologyLemma`,
+  `bihomeomorphOfBiclopenImage`: homeomorphism and bihomeomorphism
   criteria.
 - `Papers.«arxiv-2608.03679».prime_filter_theorem`, `pfilterSpan`, `idealSpan`: Prime Filter
   Theorem and generated filters and ideals.
 
 ## Source correspondence
 
-Formalizes Section 3.1 (Remark 3.2, Proposition 3.3 `\label{p:compact}`, Lemma 3.5
-`\label{l:injectivity}`), Section 3.2 (Definition 3.6, `main.tex:223`, Lemmas 3.7 and 3.8,
-Remark 3.10, Theorem 3.11 `\label{prime filter theorem}`), and Section 4.1 (Lemma 4.1
-`\label{topology lemma}` and `main.tex:483`) of `main.tex`
-(`arXiv:2608.03679v1`).
+Formalizes Section 3.1 (Remark 3.2, Proposition 3.3, Lemma 3.5), Section 3.2 (Definition 3.6,
+`main.tex:223`, Lemmas 3.7 and 3.8, Remark 3.10, Theorem 3.11), and Section 4.1 (Lemma 4.1
+and `main.tex:483`) of `main.tex` (`arXiv:2608.03679v1`).
 -/
 
 public section
@@ -416,7 +414,7 @@ theorem twistContinuous_antitone_specLe {B : BitopologicalSpace X}
 
 /-- Every twist continuous involution $g : X \to X$ on $(X; \tau_1, \tau_2)$ defines a topological
 homeomorphism between $(X, \tau_1)$ and $(X, \tau_2)$. -/
-@[expose] def homeomorph₁₂_of_twistContinuous_involutive {B : BitopologicalSpace X} {g : X → X}
+@[expose] def homeomorph₁₂OfTwistContinuous {B : BitopologicalSpace X} {g : X → X}
     (hg : B.TwistContinuous g) (hinv : Function.Involutive g) :
     @Homeomorph X X B.top₁ B.top₂ :=
   @Homeomorph.mk X X B.top₁ B.top₂ ⟨g, g, hinv, hinv⟩ hg.2 hg.1
@@ -429,14 +427,14 @@ section Homeomorphisms
 
 /-- Any continuous bijection from a compact space (in particular a compact Hausdorff space) to a
 Hausdorff space is a homeomorphism. -/
-@[expose] noncomputable def topology_lemma {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+@[expose] noncomputable def topologyLemma {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     [CompactSpace X] [T2Space Y] (f : X ≃ Y) (hf : Continuous f) : X ≃ₜ Y :=
   hf.homeoOfEquivCompactToT2
 
 /-- Any bicontinuous bijection $f : X \simeq Y$ whose domain is pairwise zero-dimensional and that
 maps $(\tau_1, \delta_2)$-biclopen sets into $\tau'_1$-open sets and $(\delta_1, \tau_2)$-biclopen
 sets into $\tau'_2$-open sets is a bihomeomorphism. -/
-@[expose] def bihomeomorph_of_bicontinuous_bijective_of_biclopen_image {X Y : Type*}
+@[expose] def bihomeomorphOfBiclopenImage {X Y : Type*}
     {B₁ : BitopologicalSpace X} {B₂ : BitopologicalSpace Y}
     (hzd : B₁.IsPairwiseZeroDimensional) (f : X ≃ Y) (hf : B₁.Bicontinuous B₂ f)
     (himg₁ : ∀ ⦃U : Set X⦄, B₁.IsBiclopen₁₂ U → B₂.IsOpen₁ (f '' U))
@@ -502,7 +500,7 @@ private lemma isClosed₂_of_isCompact₁_of_strong {X : Type*} {B : Bitopologic
 
 /-- Any bicontinuous bijection from a pairwise compact space to a strongly pairwise Hausdorff space
 is a bihomeomorphism. -/
-@[expose] def bihomeomorph_of_bicontinuous_bijective_of_strong {X Y : Type*}
+@[expose] def bihomeomorphOfStrongPairwiseHausdorff {X Y : Type*}
     {B₁ : BitopologicalSpace X} {B₂ : BitopologicalSpace Y}
     (hc : B₁.IsPairwiseCompact) (hh : B₂.IsStrongPairwiseHausdorff)
     (f : X ≃ Y) (hf : B₁.Bicontinuous B₂ f) : BitopHomeomorph B₁ B₂ where

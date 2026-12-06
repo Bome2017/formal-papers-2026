@@ -11,11 +11,10 @@ infinite spaces ($\mathbb{Q}$, $\mathbb{N}^{\mathbb{N}}$, $2^{\mathbb{N}}$, $\ma
 permutation-group statements in Section 5 regarding finite-set boundary cases of the tuple-wise
 definition of multiple transitivity.
 
-### 1. Implicit Cardinality Bounds in Section 5 (`Moieties.tex`, lines 669–686,  and )
+### 1. Implicit Cardinality Bounds in Section 5 (`Moieties.tex`, lines 669–704)
 
 - **Source location**: `arXiv:2608.28211v1`, Section 5 (`Moieties.tex`, unnumbered
-  definition at lines 669–671, Theorem 5.3  at lines 674–676, and Lemma 5.4
-   at lines 684–686).
+  definition at lines 669–671, Theorem 5.3 at lines 674–682, and Lemma 5.4 at lines 684–704).
 - **Note**: Lines 669–671 define a subgroup $G \le \mathrm{Sym}(X)$ to be
   *$n$-transitive* if every pair of $n$-tuples of pairwise distinct elements of $X$ is related by
   an element of $G$, and *highly transitive* if $G$ is $n$-transitive for every $n \in \mathbb{N}$,
@@ -34,20 +33,22 @@ definition of multiple transitivity.
      $G = \mathrm{Sym}(\mathrm{Fin}\,1)$, the distinct-pair quantifier for $2$-transitivity holds
      vacuously while the point stabilizer $G_x = G$ is not a proper subgroup.
 - **Lean counterexamples**:
-  - `Equiv.Perm.card_open_maximalSubgroups_top_fin_three`
+  - `Papers.arxiv_2608_28211.Equiv.Perm.card_open_maximalSubgroups_top_fin_three`
     (`Papers/arxiv_2608_28211/HighlyTransitive.lean`): proves that
-    `(⊤ : Subgroup (Equiv.Perm (Fin 3)))` satisfies `Equiv.Perm.IsHighlyTransitive`, whereas its set
-    of open maximal subgroups has cardinality `4 ≠ #(Fin 3)`.
-  - `Equiv.Perm.not_isCoatom_stabilizer_top_fin_one`
+    `(⊤ : Subgroup (Equiv.Perm (Fin 3)))` satisfies
+    `Papers.arxiv_2608_28211.Equiv.Perm.IsHighlyTransitive`, whereas its set of open maximal
+    subgroups has cardinality `4 ≠ #(Fin 3)`.
+  - `Papers.arxiv_2608_28211.Equiv.Perm.not_isCoatom_stabilizer_top_fin_one`
     (`Papers/arxiv_2608_28211/HighlyTransitive.lean`): proves that
-    `(⊤ : Subgroup (Equiv.Perm (Fin 1)))` satisfies `Equiv.Perm.IsNTransitive ... 2`, whereas the
-    point stabilizer at `0 : Fin 1` is not maximal (`¬ IsCoatom ...`).
+    `(⊤ : Subgroup (Equiv.Perm (Fin 1)))` satisfies
+    `Papers.arxiv_2608_28211.Equiv.Perm.IsNTransitive ... 2`, whereas the point stabilizer at
+    `0 : Fin 1` is not maximal (`¬ IsCoatom ...`).
 - **Amended statements**:
-  - `Equiv.Perm.isCoatom_stabilizer_of_isNTransitive_two` makes `[Nontrivial X]` ($|X| \ge 2$)
-    explicit on Theorem 5.3.
-  - `Equiv.Perm.card_open_maximalSubgroups_eq_of_isHighlyTransitive` makes `[Infinite X]` explicit
-    on Lemma 5.4 (which holds automatically in its applications to $\mathbb{Q}$ and
-    $\mathbb{N}^{\mathbb{N}}$).
+  - `Papers.arxiv_2608_28211.Equiv.Perm.isCoatom_stabilizer_of_isNTransitive_two` makes
+    `[Nontrivial X]` ($|X| \ge 2$) explicit on Theorem 5.3.
+  - `Papers.arxiv_2608_28211.Equiv.Perm.card_open_maximalSubgroups_eq_of_isHighlyTransitive` makes
+    `[Infinite X]` explicit on Lemma 5.4 (which holds automatically in its applications to
+    $\mathbb{Q}$ and $\mathbb{N}^{\mathbb{N}}$).
 
 ## Source & Attribution
 
@@ -61,9 +62,8 @@ definition of multiple transitivity.
   https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of warranties**: Provided subject to the disclaimer of warranties and limitation of
   liability in Section 5 of CC BY 4.0 (without warranties of any kind).
-- **Adaptation notice**: The Lean 4 modules in `Papers/arxiv_2608_28211/`, the top-level module
-  `Papers/arxiv_2608_28211.lean`, and this `README.md` constitute an AI-generated
-  formalization adapted from the `arXiv:2608.28211v1` preprint.
+- **Adaptation notice**: The Lean 4 modules in `Papers/arxiv_2608_28211/` and this `README.md`
+  constitute an AI-generated formalization adapted from the `arXiv:2608.28211v1` preprint.
 - **Non-endorsement**: Attribution of the source work does not imply any endorsement of this
   adaptation by the original authors or licensor.
 
@@ -71,7 +71,8 @@ definition of multiple transitivity.
 
 Every definition, concrete example, lemma, proposition, theorem, and corollary in
 `arXiv:2608.28211v1` is formalized unconditionally under standard Lean axioms (`propext`,
-`Classical.choice`, and `Quot.sound`), with zero `sorry`s and zero external axioms:
+`Classical.choice`, and `Quot.sound`), with zero `sorry`s and zero external axioms (all work
+declarations live in `namespace Papers.arxiv_2608_28211`):
 
 1. **Topological moieties, homeoclastic spaces, and TM ultrafilters**:
    - Topological moieties (`TopologicalSpace.IsTopologicalMoiety`), homeoclastic spaces
@@ -124,6 +125,8 @@ Every definition, concrete example, lemma, proposition, theorem, and corollary i
      continuous (Theorem 2.13).
 
 ## Section-to-Module Mapping
+
+All declarations listed below are in `namespace Papers.arxiv_2608_28211`.
 
 | Paper section (`Moieties.tex`) | Lean module | Main declarations |
 |:--- |:--- |:--- |

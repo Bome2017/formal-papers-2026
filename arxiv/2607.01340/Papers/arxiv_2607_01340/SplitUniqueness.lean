@@ -66,6 +66,7 @@ namespace Papers.arxiv_2607_01340
 /-! ### Power-Basis Coordinates and Fully-Split CRT Evaluation -/
 
 /-- The monic fully-split polynomial $\prod_{i=1}^N (x - \alpha_i)$ with roots `α : Fin N → R`. -/
+@[nolint defsWithUnderscore]
 public noncomputable def splitPoly {R : Type*} [CommRing R] {N : ℕ} (α : Fin N → R) : R[X] :=
   ∏ i : Fin N, (Polynomial.X - Polynomial.C (α i))
 
@@ -101,6 +102,7 @@ public theorem splitPoly_comp_equiv {R : Type*} [CommRing R] {N : ℕ}
 /-- The polynomial-basis coordinate linear equivalence
 $F[x]/(f(x)) \simeq_F F^N$ sending $\sum_{k=0}^{N-1} a_k \bar{x}^k$ to $(a_0, \dotsc, a_{N-1})$,
 for a monic polynomial `f` of degree `N`. -/
+@[nolint defsWithUnderscore]
 public noncomputable def polyQuotCoeffEquiv {F : Type*} [Field F] {N : ℕ}
     (f : F[X]) (hf_monic : f.Monic) (hf_deg : f.natDegree = N) :
     (F[X] ⧸ Ideal.span ({f} : Set F[X])) ≃ₗ[F] (Fin N → F) :=
@@ -212,6 +214,7 @@ private theorem splitPoly_span_eq_iInf {F : Type*} [Field F] {N : ℕ}
 /-- The CRT evaluation ring isomorphism
 $\phi_1 \colon F[x]/(\prod_{i=1}^N (x - \alpha_i)) \simeq F^N$ sending
 $\bar{p} \mapsto (p(\alpha_1), \dotsc, p(\alpha_N))$ (`main.tex:931-934`, `947`). -/
+@[nolint defsWithUnderscore]
 public noncomputable def splitEvalTupleEquiv {F : Type*} [Field F] {N : ℕ}
     (α : Fin N → F) (hα : Function.Injective α) :
     (F[X] ⧸ Ideal.span ({splitPoly α} : Set F[X])) ≃+* (Fin N → F) :=
@@ -260,6 +263,7 @@ public theorem splitEvalTupleEquiv_eq_vandermonde_mulVec {F : Type*} [Field F] {
 /-- The explicit Vandermonde ring isomorphism
 $\phi := \phi_2^{-1} \circ \phi_1 \colon F[x]/(\prod (x - \alpha_i)) \simeq
 F[x]/(\prod (x - \beta_i))$ (`main.tex:928-970`). -/
+@[nolint defsWithUnderscore]
 public noncomputable def explicitSplitIso {F : Type*} [Field F] {N : ℕ}
     (α β : Fin N → F) (hα : Function.Injective α) (hβ : Function.Injective β) :
     (F[X] ⧸ Ideal.span ({splitPoly α} : Set F[X])) ≃+*

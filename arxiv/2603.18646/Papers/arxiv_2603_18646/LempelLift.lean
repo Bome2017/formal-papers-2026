@@ -25,7 +25,7 @@ This module formalizes the sequence-extraction bridge from Eulerian de Bruijn su
 negative orientable, and orientable sequences, the elementary upper bounds on `\ell(n, k)` and
 `\lambda(n, k)`, and the structural and connectivity lifting properties of the Lempel homomorphism
 `D` from Section 5 of Chris J. Mitchell and Peter R. Wild, *"Constructing orientable and negative
-orientable sequences with asymptotically optimal period"* (`arXiv:2603.18646v1`), under standard
+orientable sequences with asymptotically optimal period"* (`arXiv:2603.18646v2`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -48,17 +48,17 @@ Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `Adding_tuples_260319_w_bbl.tex`
-(`arXiv:2603.18646v1`):
-- Lines 1261–1266, 1392–1395 — `exists_windowSequence_of_isEulerianDigraph`,
+Corresponds to `Adding_tuples_260814_w_bbl.tex`
+(`arXiv:2603.18646v2`):
+- Lines 1259–1265, 1391–1394 — `exists_windowSequence_of_isEulerianDigraph`,
   `exists_nos_of_isEulerianDigraph`, `exists_os_of_isEulerianDigraph`.
-- Lines 1278–1288 — `maxNOSPeriod_le_simple_bound`.
-- Lines 1357–1363 —
+- Lines 1277–1287 (Lemma 5.1) — `maxNOSPeriod_le_simple_bound`.
+- Lines 1356–1362 (Lemma 5.3) —
   `lempelPreimage_antisymmetric_and_degrees`.
-- Lines 1375–1390 —
+- Lines 1374–1389 (Lemma 5.5) —
   `active_reachable_lempelPreimage_lowerPseudoweightEdges`,
   `isEulerianDigraph_lempelPreimage_of_superset_lower`.
-- Lines 1441–1450 — `card_symmetricTuples`,
+- Lines 1440–1449 (Lemma 5.7) — `card_symmetricTuples`,
   `maxOSPeriod_le_simple_bound`.
 
 ## Formalization Notes

@@ -10,6 +10,7 @@ module
    original authors is implied. See README.md. -/
 
 public import Papers.arxiv_2601_17325.B4Bound
+import Papers.arxiv_2601_17325.Defs
 
 /-!
 # Extremal Characterization and Exact Linear Turán Number for `B_4^r` (`arXiv:2601.17325v4`)
@@ -67,7 +68,7 @@ axioms:
       `closedStarVerts_restrict_eq_univ_of_mem_components`.
     - Connected Steiner deduction (`lines 382–395`):
       `isBIBD_sq_of_connected_bFour_extremal`.
-  - Section 2, Theorem `\label{b4thm}` (`lines 225–227`) and Section 4.2 (`lines 305–396`):
+  - Section 2, Theorem 3 (`lines 225–227`) and Section 4.2 (`lines 305–396`):
     `isLinear_not_embeds_bFour_and_mul_card_edges_eq_iff`,
     `isLinear_not_embeds_bFour_and_card_edges_real_eq_iff`,
     `linearExtremalNumber_bFourHypergraph_eq_of_isBIBD`,

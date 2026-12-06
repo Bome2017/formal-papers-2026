@@ -24,14 +24,11 @@ Formalization of Section 3 and Section 1.3 of `arXiv:2605.14882v1` under standar
 ## Source correspondence
 
 - `arXiv:2605.14882v1`, Section 1.3 (lines 670–743, 808–835) and Section 3 (lines 1112–1339):
-  Theorem 1.2 (`\label{KelmTransgraph}`), Theorem 1.4 (`\label{KelmTranshypergraph}`),
-  Remark 1.5(a), Corollary 1.6 (`\label{KelmTransHGCor}`), Lemma 3.2 (`\label{succrelation}`),
-  Lemma 3.4 (`\label{spanningsucclemma}`), Corollary 3.5 (`\label{spanningsucclemma22}`),
-  Lemma 3.6 (`\label{Kelmanstprelma}`), and Theorem 3.7 (`\label{Kelmansttheorem11}`).
+  Theorem 1.2, Theorem 1.4, Remark 1.5(a), Corollary 1.6, Lemma 3.2, Lemma 3.4, Corollary 3.5,
+  Lemma 3.6, and Theorem 3.7.
 - Strict shifting theorems (`matchingLt_shiftHypergraph`, `largestMatchingRoot_lt_shiftHypergraph`,
   `largestMatchingRoot_lt_shiftHypergraph_of_disjoint_edges`) carry the sharp partner-edge guard
-  `(e \ {u}) ∪ {v} ∉ E(H)` needed for `𝕊_{uv}(H \ e) = 𝕊_{uv}(H) \ e`; see
-  `Papers/arxiv-2605.14882/README.md`.
+  `(e \ {u}) ∪ {v} ∉ E(H)` needed for `𝕊_{uv}(H \ e) = 𝕊_{uv}(H) \ e`; see `README.md`.
 -/
 
 public section
@@ -195,12 +192,13 @@ theorem largestMatchingRoot_le_of_isSubhypergraph {k : ℕ} (hk : 2 ≤ k) {G H 
 
 end ComponentHelpers
 
-/-! ### Section 3.1: Matching polynomial order and Lemma 3.2 (`\label{succrelation}`) -/
+/-! ### Section 3.1: Matching polynomial order and Lemma 3.2 -/
 
 section MatchingOrder
 
 /-- The non-strict matching polynomial order `G ≼ H`:
 `μ(H, x) ≤ μ(G, x)` for every `x ≥ λ(H)`. -/
+@[nolint defsWithUnderscore]
 def matchingLe (k : ℕ) (G H : Hypergraph V) : Prop :=
   ∀ x : ℝ, largestMatchingRoot k H ≤ x → (matchingPoly k H).eval x ≤ (matchingPoly k G).eval x
 
@@ -214,6 +212,7 @@ lemma matchingLe_def (k : ℕ) (G H : Hypergraph V) :
 
 /-- The strict matching polynomial order `G ≺ H`:
 `μ(H, x) < μ(G, x)` for every `x ≥ λ(H)`. -/
+@[nolint defsWithUnderscore]
 def matchingLt (k : ℕ) (G H : Hypergraph V) : Prop :=
   ∀ x : ℝ, largestMatchingRoot k H ≤ x → (matchingPoly k H).eval x < (matchingPoly k G).eval x
 

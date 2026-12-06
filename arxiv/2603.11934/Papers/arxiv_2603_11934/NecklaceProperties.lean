@@ -15,20 +15,20 @@ public import Papers.arxiv_2603_11934.Defs
 /-!
 # Structural Properties of Necklaces and Bounded-Weight Necklace Lists
 
-Formalizes Section 2.2 (Properties 1–5) and boundary counterexamples from Gabric, Imam,
+Formalizes Section 2.2 (Properties 2.1–2.5) and boundary counterexamples from Gabric, Imam,
 Janik-Jones, and Sawada (`arXiv:2603.11934v1`) under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.arxiv_2603_11934.isNecklace_increment_last_non_k` (`prop:lastnon`),
+- `Papers.arxiv_2603_11934.isNecklace_increment_last_non_k` (Property 2.1),
   `Papers.arxiv_2603_11934.isNecklace_replace_suffix_replicate`.
 - `Papers.arxiv_2603_11934.firstNecklace`,
-  `Papers.arxiv_2603_11934.firstNecklace_spec` (`prop:first`).
+  `Papers.arxiv_2603_11934.firstNecklace_spec` (Property 2.2).
 - `Papers.arxiv_2603_11934.secondLastNecklace`, `Papers.arxiv_2603_11934.lastNecklace`,
-  `Papers.arxiv_2603_11934.last_two_lowerWeightNecklaces` (`prop:last`).
-- `Papers.arxiv_2603_11934.periodic_consecutive_prefix_and_aperiodic` (`prop:periodic`).
+  `Papers.arxiv_2603_11934.last_two_lowerWeightNecklaces` (Property 2.3).
+- `Papers.arxiv_2603_11934.periodic_consecutive_prefix_and_aperiodic` (Property 2.4).
 - `Papers.arxiv_2603_11934.necklace_lt_subword_cons_of_lt`,
-  `Papers.arxiv_2603_11934.necklace_lt_subword_append_of_lt` (`prop:suffix`).
+  `Papers.arxiv_2603_11934.necklace_lt_subword_append_of_lt` (Property 2.5).
 - `Papers.arxiv_2603_11934.isPrefix_head_boundedGranddaddy`,
   `Papers.arxiv_2603_11934.isSuffix_replicate_boundedGranddaddy`.
 - Boundary counterexamples:
@@ -41,24 +41,24 @@ Janik-Jones, and Sawada (`arXiv:2603.11934v1`) under standard Lean axioms.
 
 - `subset.tex` (`arXiv:2603.11934v1`), Section 2.2 (lines 256–293)
   and Section 4 (lines 360, 395–398):
-  - `\label{prop:lastnon}` (line 260): `isNecklace_increment_last_non_k`.
-  - `\label{prop:first}` (line 265): `firstNecklace`, `firstNecklace_spec`.
-  - `\label{prop:last}` (line 270): `secondLastNecklace`, `lastNecklace`,
+  - Property 2.1 (line 260): `isNecklace_increment_last_non_k`.
+  - Property 2.2 (line 265): `firstNecklace`, `firstNecklace_spec`.
+  - Property 2.3 (line 270): `secondLastNecklace`, `lastNecklace`,
     `last_two_lowerWeightNecklaces`.
-  - `\label{prop:periodic}` (line 279): `periodic_consecutive_prefix_and_aperiodic`.
-  - `\label{prop:suffix}` (line 289): `necklace_lt_subword_append_of_lt`.
+  - Property 2.4 (line 279): `periodic_consecutive_prefix_and_aperiodic`.
+  - Property 2.5 (line 289): `necklace_lt_subword_append_of_lt`.
 
 ## Formalization Notes
 
-- Property 1 (`\label{prop:lastnon}`, line 261) prints
+- Property 2.1 (`subset.tex:261`) prints
   $\mathtt{a}_1 \cdots \mathtt{a}_j (\mathtt{x}+1) \mathtt{k}^{n-j}$ (length $n + 1$, refuted on
   $\alpha = \mathtt{1313}$ at $j = 3$ by `not_isNecklace_literal_aj_witness`); the intended
   length-$n$ word is $\mathtt{a}_1 \cdots \mathtt{a}_{j-1} (\mathtt{x}+1) \mathtt{k}^{n-j}$
   (`isNecklace_increment_last_non_k`).
-- Property 2 (`\label{prop:first}`, line 266) states $k < w < kn$. When $k < w \le n$, the first
+- Property 2.2 (`subset.tex:266`) states $k < w < kn$. When $k < w \le n$, the first
   necklace in $\mathbf{N}_k(n, w^\uparrow)$ is $\mathtt{1}^n$, which is periodic
   (`not_isAperiodic_first_lowerWeightNecklaces_four`) and has weight $n \ne w$ for $w < n$
-  (`weight_first_lowerWeightNecklaces_three_ne`). Requiring $n < w < kn$ repairs Property 2
+  (`weight_first_lowerWeightNecklaces_three_ne`). Requiring $n < w < kn$ repairs Property 2.2
   (`firstNecklace_spec`).
 - Section 4 (line 360) states $\mathcal{G}_k(n, w^\uparrow) = \mathcal{G}_k(n)$ for $w = k$,
   which holds when $w \le n$ (`boundedGranddaddy_eq_granddaddy_of_le`) and fails when $n < k$

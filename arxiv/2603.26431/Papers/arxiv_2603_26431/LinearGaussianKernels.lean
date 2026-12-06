@@ -119,7 +119,7 @@ theorem isHermitian_stageFIMIncrement {d ι_y ι_θ : Type*} [Fintype d] [Fintyp
 /-- Positive semidefiniteness of `stageFIMIncrement` under nonnegative sampling weights
 $0 \le w_j$ and positive-definite noise covariances $R_j$. -/
 theorem posSemidef_stageFIMIncrement {d ι_y ι_θ : Type*} [Fintype d] [Fintype ι_y]
-    [DecidableEq ι_y] [Finite ι_θ] {w : d → ℝ} (H : d → Matrix ι_y ι_θ ℝ)
+    [DecidableEq ι_y] {w : d → ℝ} (H : d → Matrix ι_y ι_θ ℝ)
     {R : d → Matrix ι_y ι_y ℝ} (hw : ∀ j : d, 0 ≤ w j) (hR : ∀ j : d, (R j).PosDef) :
     (stageFIMIncrement w H R).PosSemidef := by
   refine Matrix.posSemidef_sum Finset.univ fun j _ ↦ Matrix.PosSemidef.smul ?_ (hw j)
@@ -208,7 +208,7 @@ theorem isSymm_accumulatedFIM {M : ℕ} {d ι_y ι_θ : Type*} [Fintype d] [Fint
 /-- Positive semidefiniteness of `accumulatedFIM` at every stage under nonnegative weights and
 positive-definite noise covariances. -/
 theorem posSemidef_accumulatedFIM {M : ℕ} {d ι_y ι_θ : Type*} [Fintype d] [Fintype ι_y]
-    [DecidableEq ι_y] [Finite ι_θ] {w : Fin M → d → ℝ} (H : Fin M → d → Matrix ι_y ι_θ ℝ)
+    [DecidableEq ι_y] {w : Fin M → d → ℝ} (H : Fin M → d → Matrix ι_y ι_θ ℝ)
     {R : Fin M → d → Matrix ι_y ι_y ℝ} (hw : ∀ i j, 0 ≤ w i j) (hR : ∀ i j, (R i j).PosDef)
     (k : Fin (M + 1)) : (accumulatedFIM w H R k).PosSemidef := by
   rw [accumulatedFIM_eq_sum]

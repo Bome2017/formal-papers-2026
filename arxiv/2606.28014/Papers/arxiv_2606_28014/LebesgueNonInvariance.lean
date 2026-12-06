@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joe Fox, Thomas Garrity, "The Natural
    Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal
-   Symmetry from Young Conjugation", arXiv:2606.28014 (v1), https://arxiv.org/abs/2606.28014.
+   Symmetry from Young Conjugation", arXiv:2606.28014 (v2), https://arxiv.org/abs/2606.28014.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,8 +27,8 @@ import Mathlib.MeasureTheory.Measure.Prod
 
 Formalization of the null-measure hyperplane boundary lemmas and Corollary 12.2 of Joe Fox and
 Thomas Garrity, *The Natural Extension for the Triangle Map (a Multi-dimensional Continued
-Fraction) with An Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v1`,
-`Fox-tree_structure.tex`, lines 2181–2186), proved under standard Lean axioms.
+Fraction) with An Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v2`,
+`Garrity-Fox_Tree_Structure.tex`, lines 2187–2192), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,8 +44,8 @@ Fraction) with An Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v1
 
 ## Source correspondence
 
-Compiled `Fox-tree_structure.tex` (`arXiv:2606.28014v1`, Section 12):
-- Corollary 12.2 (lines 2181–2186): Lebesgue measure on $\triangle_m^A$ is not invariant under
+Compiled `Garrity-Fox_Tree_Structure.tex` (`arXiv:2606.28014v2`, Section 12):
+- Corollary 12.2 (lines 2187–2192): Lebesgue measure on $\triangle_m^A$ is not invariant under
   $T$ or $G$.
 -/
 
@@ -449,6 +449,9 @@ theorem measurable_affineBaseTriMap (m : ℕ) [NeZero m] :
     Measurable (affineBaseTriMap m) := by
   have hopen : IsOpen {t : Fin m → ℝ | 1 < t 0 + t (affineIdxLast m)} :=
     isOpen_lt continuous_const ((continuous_apply 0).add (continuous_apply (affineIdxLast m)))
+  rw [show affineBaseTriMap m = fun t ↦
+      if 1 < t 0 + t (affineIdxLast m) then affineBaseStepZero m t else affineBaseStepOne m t from
+    funext (affineBaseTriMap_def m)]
   exact Measurable.ite hopen.measurableSet
     (measurable_affineBaseStepZero m) (measurable_affineBaseStepOne m)
 

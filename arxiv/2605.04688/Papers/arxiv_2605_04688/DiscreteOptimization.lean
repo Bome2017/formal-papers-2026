@@ -23,7 +23,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Section 4.2 quadrature counterexample for the unscaled polyline length (`eq:polyline_length`)
 together with the step-scaled repair and sharp $O(1/N_p)$ quadrature error bound, closed-ball
 projection (`eq:projection`) with variational and non-expansiveness properties, Polak–Ribière
-conjugate-gradient descent directions, and projected Armijo line-search existence (`alg:optimize`).
+conjugate-gradient descent directions, and projected Armijo line-search existence and boundary
+analysis (`alg:optimize`).
 
 ## Main declarations
 
@@ -37,8 +38,9 @@ conjugate-gradient descent directions, and projected Armijo line-search existenc
   `Papers.arxiv_2605_04688.scaledPolylineLength_eq_polylineLength_div`,
   `Papers.arxiv_2605_04688.abs_scaledPolylineLength_sub_integral_le`,
   `Papers.arxiv_2605_04688.abs_scaledPolylineLength_sub_integral_deriv_le`,
-  `Papers.arxiv_2605_04688.abs_scaledPolylineLength_sub_integral_of_isW2InfCurve`: repaired
-  step-scaled polyline length and sharp $O(1/N_p)$ quadrature bound.
+  `Papers.arxiv_2605_04688.abs_scaledPolylineLength_sub_integral_of_isW2InfCurve`,
+  `Papers.arxiv_2605_04688.hasFDerivAt_scaledDiscreteCost_midpointTrajectory`: repaired
+  step-scaled polyline length, sharp $O(1/N_p)$ quadrature bound, and exact discrete gradient.
 * `Papers.arxiv_2605_04688.ballProjection`, `Papers.arxiv_2605_04688.norm_ballProjection_le`,
   `Papers.arxiv_2605_04688.ballProjection_eq_self`,
   `Papers.arxiv_2605_04688.inner_sub_ballProjection_nonpos`,
@@ -49,27 +51,47 @@ conjugate-gradient descent directions, and projected Armijo line-search existenc
   `Papers.arxiv_2605_04688.inner_prSearchDir_neg`,
   `Papers.arxiv_2605_04688.exists_projected_armijo_step`,
   `Papers.arxiv_2605_04688.exists_projected_armijo_backtracking`,
-  `Papers.arxiv_2605_04688.exists_projected_armijo_step_prSearchDir`: Polak–Ribière parameter,
-  strictly descending reset search direction, and existence of projected Armijo step sizes.
+  `Papers.arxiv_2605_04688.exists_projected_armijo_step_prSearchDir`,
+  `Papers.arxiv_2605_04688.not_projected_armijo_step_on_boundary`,
+  `Papers.arxiv_2605_04688.not_projected_armijo_step_nonstationary_boundary`,
+  `Papers.arxiv_2605_04688.projectedTangentDir`,
+  `Papers.arxiv_2605_04688.exists_projected_armijo_step_of_inner_nonpos`,
+  `Papers.arxiv_2605_04688.exists_bertsekas_projected_armijo_step`,
+  `Papers.arxiv_2605_04688.exists_bertsekas_projected_armijo_backtracking`: Polak–Ribière
+  search direction, boundary counterexamples for the unmodified Armijo test, and sharp Bertsekas
+  projected Armijo line-search existence across all $\|u\| \le R$.
 
 ## Source correspondence
 
 * `arXiv:2605.04688`, `main.tex`:
-  - Section 4.2 (`\label{eq:polyline_length}` and quadrature display):
+  - Section 4.2 (`eq:polyline_length` and quadrature display, lines 666–681):
     `polylineLength_unscaled_diverges_on_segment`, `not_polylineLength_quadrature_bound`,
     `scaledPolylineLength`, `abs_scaledPolylineLength_sub_integral_deriv_le`.
-  - Section 4.4: `ballProjection`,
+  - Section 4.4 (`eq:projection`, Algorithm `alg:optimize`, lines 765–803): `ballProjection`,
     `norm_ballProjection_sub_le`, `prBeta`, `prSearchDir`, `inner_prSearchDir_neg`,
-    `exists_projected_armijo_step`, `exists_projected_armijo_backtracking`.
+    `exists_projected_armijo_step`, `exists_projected_armijo_backtracking`,
+    `not_projected_armijo_step_on_boundary`, `exists_bertsekas_projected_armijo_step`.
 
 ## Formalization Notes
 
-* Section 4.2 (`arXiv:2605.04688`, lines 668–679): the displayed quadrature estimate and
+* Section 4.2 (`arXiv:2605.04688`, lines 666–680): the displayed quadrature estimate and
   convergence claim for the unscaled polyline length $\mathcal{L}_{h,\varepsilon}(X_M) =
   \sum_{j=1}^{N_p-1} \ell_\varepsilon(X_M^{j+1} - X_M^j)$ with fixed $\varepsilon > 0$ fails on
   the straight segment $\gamma(s) = (s, 0)$ (`not_polylineLength_quadrature_bound`). Replacing
   $\varepsilon$ by $\varepsilon / (N_p - 1)$ (`scaledPolylineLength`) restores the sharp
-  $O(1/N_p)$ quadrature error bound (`abs_scaledPolylineLength_sub_integral_deriv_le`).
+  $O(1/N_p)$ quadrature error bound (`abs_scaledPolylineLength_sub_integral_deriv_le`) while
+  preserving exact discrete adjoint differentiation
+  (`hasFDerivAt_scaledDiscreteCost_midpointTrajectory`).
+* Section 4.4 (`alg:optimize`, Step (1), lines 784–788): testing the projected trial point
+  against the unprojected directional derivative $c_1 \eta \langle g, d \rangle$ can fail for all
+  $\eta > 0$ at active boundary points $\|u\| = R$ with $\langle u, d \rangle > 0$
+  (`not_projected_armijo_step_on_boundary`, `not_projected_armijo_step_nonstationary_boundary`).
+  The unmodified Armijo inequality holds whenever $\|u\| < R$ or $\langle u, d \rangle \le 0$
+  (`exists_projected_armijo_step`, `exists_projected_armijo_step_of_inner_nonpos`), while the
+  Bertsekas projected test against $\langle g, \Pi_{B_R}(u + \eta d) - u \rangle$ holds on the
+  entire closed ball $\|u\| \le R$ whenever
+  $\langle g, \mathrm{projectedTangentDir}\;R\;u\;d\rangle < 0$
+  (`exists_bertsekas_projected_armijo_step`, `exists_bertsekas_projected_armijo_backtracking`).
 -/
 
 public section
@@ -79,11 +101,12 @@ open scoped InnerProductSpace Topology
 
 namespace Papers.arxiv_2605_04688
 
-/-! ### Section 4.2 polyline quadrature erratum and step-scaled repair -/
+/-! ### Section 4.2 polyline quadrature discrepancy and step-scaled repair -/
 
 section PolylineQuadrature
 
 /-- The unit horizontal line segment $\gamma(s) = (s, 0)$ in $\mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def straightSegment (s : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   s • EuclideanSpace.single 0 1
 
@@ -175,7 +198,7 @@ theorem le_polylineLength_straightSegment {m : ℕ} (hm : 1 ≤ m) {ε : ℝ} (h
     _ ≤ Real.sqrt ((1 / (m : ℝ)) ^ 2 + ε ^ 2) :=
       Real.sqrt_le_sqrt (le_add_of_nonneg_left (sq_nonneg _))
 
-/-- Erratum witness (Section 4.2): at fixed $\varepsilon > 0$, the unscaled polyline length
+/-- Counterexample witness (Section 4.2): at fixed $\varepsilon > 0$, the unscaled polyline length
 `polylineLength` diverges linearly in $m = N_p - 1$ on `straightSegment`, violating convergence
 to $\int_0^1 \ell_\varepsilon(\gamma'(s))\,ds$. -/
 theorem polylineLength_unscaled_diverges_on_segment {ε : ℝ} (hε : 0 < ε) (B : ℝ) :
@@ -214,6 +237,7 @@ theorem not_polylineLength_quadrature_bound {ε : ℝ} (hε : 0 < ε) (C : ℝ) 
 $\widetilde{\mathcal{L}}_{h,\varepsilon}(X) = \frac{1}{m} \sum_{j=0}^{m-1}
 \ell_\varepsilon(m (X^{j+1} - X^j))$, corresponding to scaling $\varepsilon \mapsto \varepsilon / m$
 in `polylineLength`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaledPolylineLength {m : ℕ} (ε : ℝ)
     (X : Fin (m + 1) → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∑ j : Fin m, (1 / (m : ℝ)) * regNorm ε ((m : ℝ) • (X j.succ - X j.castSucc))
@@ -417,6 +441,33 @@ theorem abs_scaledPolylineLength_sub_integral_of_isW2InfCurve
   push_cast
   linarith
 
+/-- Exact discrete gradient formula (Remark `rem:discrete_exact`) for the step-scaled objective
+with `scaledPolylineLength ε X = polylineLength (ε / m) X` ($m = N_p - 1 \ge 1$). -/
+theorem hasFDerivAt_scaledDiscreteCost_midpointTrajectory {N M m : ℕ} (hm : 1 ≤ m)
+    {h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ} {L : Fin N → ℝ} {Δt ε : ℝ} {γ : Fin N → ℝ}
+    (hε : 0 < ε) (hh : ∀ k : Fin N, ContDiff ℝ 2 (h k)) (hL0 : ∀ k : Fin N, 0 ≤ L k)
+    (hLip : ∀ k : Fin N, ∀ x y : EuclideanSpace ℝ (Fin 2),
+      ‖streamVelocity (h k) x - streamVelocity (h k) y‖ ≤ L k * ‖x - y‖)
+    (X₀ : Fin (m + 1) → EuclideanSpace ℝ (Fin 2)) {u : Fin M → Fin N → ℝ}
+    (hsmall : ∀ n : Fin M, |Δt| / 2 * (∑ k : Fin N, |u n k| * L k) < 1) :
+    let X := midpointMarkerTrajectory h Δt u X₀
+    let p := discreteAdjoint h Δt (ε / m) X u
+    HasFDerivAt
+      (fun u' ↦ -scaledPolylineLength ε (midpointMarkerTrajectory h Δt u' X₀ (Fin.last M)) +
+        (Δt / 2) * ∑ n : Fin M, ∑ k : Fin N, γ k * (u' n k) ^ 2)
+      (∑ n : Fin M, ∑ k : Fin N, discreteGrad h Δt γ X p u k n • controlCoordProj n k) u := by
+  have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr (by omega)
+  have hεm : 0 < ε / m := div_pos hε hm_pos
+  have hfun :
+      (fun u' ↦ -scaledPolylineLength ε (midpointMarkerTrajectory h Δt u' X₀ (Fin.last M)) +
+          (Δt / 2) * ∑ n : Fin M, ∑ k : Fin N, γ k * (u' n k) ^ 2) =
+        fun u' ↦ discreteCost Δt (ε / m) γ
+          (midpointMarkerTrajectory h Δt u' X₀ (Fin.last M)) u' := by
+    ext u'
+    rw [discreteCost_def, scaledPolylineLength_eq_polylineLength_div hm]
+  rw [hfun]
+  exact hasFDerivAt_discreteCost_midpointTrajectory hεm hh hL0 hLip X₀ hsmall
+
 end PolylineQuadrature
 
 /-! ### Closed-ball projection (`eq:projection`) -/
@@ -427,6 +478,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Closed-form projection onto the closed ball of radius $R$ (`eq:projection`):
 $\Pi_{B_R}(u) = \min(1, R / \|u\|) \cdot u$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ballProjection (R : ℝ) (u : H) : H :=
   min 1 (R / ‖u‖) • u
 
@@ -538,6 +590,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- Clamped Polak–Ribière conjugate-gradient parameter (`alg:optimize`, Step 5(ii)):
 $\beta^{(\ell)} = \max(0, \langle g_{\text{curr}}, g_{\text{curr}} - g_{\text{prev}} \rangle /
 \|g_{\text{prev}}\|^2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def prBeta (g_prev g_curr : H) : ℝ :=
   max 0 (⟪g_curr, g_curr - g_prev⟫_ℝ / ‖g_prev‖ ^ 2)
 
@@ -559,6 +612,7 @@ lemma prBeta_zero_left (g_curr : H) : prBeta 0 g_curr = 0 := by
 /-- Polak–Ribière search direction with automatic steepest-descent reset (`alg:optimize`,
 Steps 5(iii)–(iv)): sets $d = -g_{\text{curr}} + \beta d_{\text{prev}}$ and resets to
 $-g_{\text{curr}}$ whenever $\langle g_{\text{curr}}, d \rangle \ge 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def prSearchDir (g_prev g_curr d_prev : H) : H :=
   let d := -g_curr + prBeta g_prev g_curr • d_prev
   if 0 ≤ ⟪g_curr, d⟫_ℝ then -g_curr else d
@@ -667,6 +721,490 @@ theorem exists_projected_armijo_step_prSearchDir {J : H → ℝ} {u g_prev g_cur
       J (ballProjection R (u + η • prSearchDir g_prev g_curr d_prev)) ≤
         J u + c₁ * η * ⟪g_curr, prSearchDir g_prev g_curr d_prev⟫_ℝ :=
   exists_projected_armijo_step hJ hu hc₁_lt (inner_prSearchDir_neg hg)
+
+/-- Counterexample showing that at an active boundary point $\|u\| = R$ (`alg:optimize`, Step (1)),
+the unmodified Armijo test against the unprojected slope $c_1 \eta \langle g, d \rangle$ can fail
+for every $\eta > 0$ even along the steepest-descent direction $d = -g \ne 0$ and for every
+$c_1 > 0$. -/
+theorem not_projected_armijo_step_on_boundary {c₁ : ℝ} (hc₁ : 0 < c₁) :
+    let R : ℝ := 1
+    let J : EuclideanSpace ℝ (Fin 2) → ℝ := fun x ↦ -x 0
+    let u : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 1
+    let g : EuclideanSpace ℝ (Fin 2) := -EuclideanSpace.single 0 1
+    let d : EuclideanSpace ℝ (Fin 2) := -g
+    HasFDerivAt J (innerSL ℝ g) u ∧ ‖u‖ = R ∧ ⟪g, d⟫_ℝ < 0 ∧
+      ∀ η : ℝ, 0 < η →
+        J u + c₁ * η * ⟪g, d⟫_ℝ < J (ballProjection R (u + η • d)) := by
+  intro R J u g d
+  have hJ : HasFDerivAt J (innerSL ℝ g) u := by
+    have hp : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) ↦ -(x 0))
+        (-(EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2))) u :=
+      (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).hasFDerivAt.neg
+    refine hp.congr_fderiv ?_
+    ext v
+    simp [g, innerSL_apply_apply, EuclideanSpace.inner_single_left]
+  have hu : ‖u‖ = R := by
+    dsimp only [u, R]
+    rw [PiLp.norm_single, norm_one]
+  have hd : d = EuclideanSpace.single 0 1 := by simp [d, g]
+  have hinner00 : ⟪EuclideanSpace.single (0 : Fin 2) (1 : ℝ),
+      EuclideanSpace.single (0 : Fin 2) (1 : ℝ)⟫_ℝ = 1 := by
+    rw [EuclideanSpace.inner_single_left]; simp [EuclideanSpace.single]
+  have hgd_val : ⟪g, d⟫_ℝ = -1 := by
+    dsimp only [g]
+    rw [hd, inner_neg_left, hinner00]
+  have hgd : ⟪g, d⟫_ℝ < 0 := by linarith
+  refine ⟨hJ, hu, hgd, fun η hη ↦ ?_⟩
+  have hsum : u + η • d = (1 + η) • EuclideanSpace.single (0 : Fin 2) 1 := by
+    rw [hd]; dsimp only [u]; rw [add_smul, one_smul]
+  have hnorm : ‖u + η • d‖ = 1 + η := by
+    rw [hsum, norm_smul, Real.norm_eq_abs, abs_of_pos (by linarith), PiLp.norm_single, norm_one,
+      mul_one]
+  have hle : R / ‖u + η • d‖ ≤ 1 := by
+    rw [hnorm]
+    exact (div_le_one (by linarith)).mpr (by linarith)
+  have hproj : ballProjection R (u + η • d) = u := by
+    rw [ballProjection_def, min_eq_right hle, hnorm, hsum, smul_smul]
+    have h1 : R / (1 + η) * (1 + η) = 1 := by
+      dsimp only [R]; field_simp [(by linarith : (1 + η) ≠ 0)]
+    rw [h1, one_smul]
+  rw [hproj, hgd_val]
+  nlinarith
+
+/-- Non-stationary active-boundary counterexample (`alg:optimize`, Step (1)): even when $u$ is not
+a constrained stationary point ($\langle g, d_{\mathrm{tan}} \rangle < 0$ for the projected
+tangent direction), the unmodified Armijo test against $c_1 \eta \langle g, d \rangle$ can still
+fail for every $\eta > 0$ when $\langle u, d \rangle > 0$ (here with $c_1 = 1 / 2$ and $d = -g$). -/
+theorem not_projected_armijo_step_nonstationary_boundary :
+    let R : ℝ := 1
+    let J : EuclideanSpace ℝ (Fin 2) → ℝ := fun x ↦ -10 * x 0 - x 1
+    let u : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 1
+    let g : EuclideanSpace ℝ (Fin 2) :=
+      -(10 : ℝ) • EuclideanSpace.single 0 1 - EuclideanSpace.single 1 1
+    let d : EuclideanSpace ℝ (Fin 2) := -g
+    let c₁ : ℝ := 1 / 2
+    HasFDerivAt J (innerSL ℝ g) u ∧ ‖u‖ = R ∧ 0 < c₁ ∧ c₁ < 1 ∧ ⟪g, d⟫_ℝ < 0 ∧
+      ⟪g, d - (⟪u, d⟫_ℝ / R ^ 2) • u⟫_ℝ < 0 ∧
+      ∀ η : ℝ, 0 < η →
+        J u + c₁ * η * ⟪g, d⟫_ℝ < J (ballProjection R (u + η • d)) := by
+  intro R J u g d c₁
+  have hinner00 : ⟪EuclideanSpace.single (0 : Fin 2) (1 : ℝ),
+      EuclideanSpace.single (0 : Fin 2) (1 : ℝ)⟫_ℝ = 1 := by
+    rw [EuclideanSpace.inner_single_left]; simp [EuclideanSpace.single]
+  have hinner11 : ⟪EuclideanSpace.single (1 : Fin 2) (1 : ℝ),
+      EuclideanSpace.single (1 : Fin 2) (1 : ℝ)⟫_ℝ = 1 := by
+    rw [EuclideanSpace.inner_single_left]; simp [EuclideanSpace.single]
+  have hinner01 : ⟪EuclideanSpace.single (0 : Fin 2) (1 : ℝ),
+      EuclideanSpace.single (1 : Fin 2) (1 : ℝ)⟫_ℝ = 0 := by
+    rw [EuclideanSpace.inner_single_left]; simp [EuclideanSpace.single]
+  have hinner10 : ⟪EuclideanSpace.single (1 : Fin 2) (1 : ℝ),
+      EuclideanSpace.single (0 : Fin 2) (1 : ℝ)⟫_ℝ = 0 := by
+    rw [real_inner_comm]; exact hinner01
+  have hJ : HasFDerivAt J (innerSL ℝ g) u := by
+    have h0 : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) ↦ -10 * x 0)
+        ((-10 : ℝ) • EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)) u :=
+      ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).hasFDerivAt).const_mul (-10 : ℝ)
+    have h1 : HasFDerivAt (fun x : EuclideanSpace ℝ (Fin 2) ↦ x 1)
+        (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)) u :=
+      (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).hasFDerivAt
+    refine (h0.sub h1).congr_fderiv ?_
+    ext v
+    simp only [sub_apply, smul_apply, smul_eq_mul, EuclideanSpace.coe_proj, innerSL_apply_apply,
+      g, inner_sub_left, inner_smul_left, EuclideanSpace.inner_single_left, starRingEnd_apply,
+      star_trivial, one_mul]
+  have hu : ‖u‖ = R := by
+    dsimp only [u, R]
+    rw [PiLp.norm_single, norm_one]
+  have hgd_val : ⟪g, d⟫_ℝ = -101 := by
+    simp only [d, g, inner_neg_right, inner_sub_left, inner_sub_right,
+      inner_smul_left, inner_smul_right, RCLike.conj_to_real, hinner00, hinner11, hinner01,
+      hinner10]
+    norm_num
+  have hud_val : ⟪u, d⟫_ℝ = 10 := by
+    simp only [d, g, u, inner_neg_right, inner_sub_right, inner_smul_right, hinner00, hinner01]
+    norm_num
+  have hdtan_val : ⟪g, d - (⟪u, d⟫_ℝ / R ^ 2) • u⟫_ℝ = -1 := by
+    rw [inner_sub_right, hgd_val, hud_val]
+    have hgu : ⟪g, u⟫_ℝ = -10 := by
+      simp only [g, u, inner_sub_left, inner_smul_left, RCLike.conj_to_real,
+        hinner00, hinner10]
+      norm_num
+    rw [inner_smul_right, hgu]
+    dsimp only [R]
+    norm_num
+  refine ⟨hJ, hu, by norm_num, by norm_num, by linarith, by linarith, fun η hη ↦ ?_⟩
+  have hnorm_ge : 1 + 10 * η ≤ ‖u + η • d‖ := by
+    have h0 : (u + η • d) 0 = 1 + 10 * η := by
+      simp [u, d, g, EuclideanSpace.single]
+      ring
+    have hle : ‖(u + η • d) 0‖ ≤ ‖u + η • d‖ := PiLp.norm_apply_le (u + η • d) 0
+    rw [h0, Real.norm_eq_abs, abs_of_pos (by linarith)] at hle
+    exact hle
+  have hnorm_gt : R < ‖u + η • d‖ := by dsimp only [R]; linarith
+  have hα_pos : 0 < R / ‖u + η • d‖ := div_pos zero_lt_one (lt_trans zero_lt_one hnorm_gt)
+  have hα_le : R / ‖u + η • d‖ ≤ 1 := (div_le_one (lt_trans zero_lt_one hnorm_gt)).mpr hnorm_gt.le
+  have hproj : ballProjection R (u + η • d) = (R / ‖u + η • d‖) • (u + η • d) := by
+    rw [ballProjection_def, min_eq_right hα_le]
+  have hx0_le : ballProjection R (u + η • d) 0 ≤ 1 := by
+    have hle : ‖ballProjection R (u + η • d) 0‖ ≤ ‖ballProjection R (u + η • d)‖ :=
+      PiLp.norm_apply_le _ 0
+    rw [Real.norm_eq_abs] at hle
+    exact (le_abs_self _).trans (hle.trans (norm_ballProjection_le zero_le_one _))
+  have hx1_le : ballProjection R (u + η • d) 1 ≤ η := by
+    rw [hproj, PiLp.smul_apply, smul_eq_mul]
+    have h1 : (u + η • d) 1 = η := by
+      simp [u, d, g, EuclideanSpace.single]
+    rw [h1]
+    exact mul_le_of_le_one_left hη.le hα_le
+  have hJ_ge : -10 - η ≤ J (ballProjection R (u + η • d)) := by
+    dsimp only [J]
+    linarith
+  have hJu : J u = -10 := by simp [J, u, EuclideanSpace.single]
+  rw [hJu, hgd_val]
+  dsimp only [c₁]
+  linarith
+
+/-- Projected tangent-cone direction at `u` along `d` with respect to the closed ball of radius
+$R$: equals `d` on the interior $\|u\| < R$ or when $\langle u, d \rangle \le 0$, and projects out
+the outward radial component when $\|u\| = R$ and $\langle u, d \rangle > 0$. -/
+@[nolint defsWithUnderscore]
+noncomputable def projectedTangentDir (R : ℝ) (u d : H) : H :=
+  if ‖u‖ = R ∧ 0 < ⟪u, d⟫_ℝ then d - (⟪u, d⟫_ℝ / R ^ 2) • u else d
+
+/-- Definitional unfolding of `projectedTangentDir`. -/
+lemma projectedTangentDir_def (R : ℝ) (u d : H) :
+    projectedTangentDir R u d =
+      if ‖u‖ = R ∧ 0 < ⟪u, d⟫_ℝ then d - (⟪u, d⟫_ℝ / R ^ 2) • u else d := by
+  rw [projectedTangentDir]
+
+/-- Right-hand directional derivative of $\eta \mapsto \Pi_{B_R}(u + \eta d)$ at $\eta = 0^+$
+for any point $u$ in the closed ball $\|u\| \le R$ ($R > 0$). -/
+theorem tendsto_slope_ballProjection {R : ℝ} (hR : 0 < R) {u : H} (hu : ‖u‖ ≤ R) (d : H) :
+    Tendsto (fun η : ℝ ↦ η⁻¹ • (ballProjection R (u + η • d) - u))
+      (𝓝[>] (0 : ℝ)) (𝓝 (projectedTangentDir R u d)) := by
+  by_cases h_inact : ‖u‖ < R ∨ ⟪u, d⟫_ℝ < 0
+  · have htan : projectedTangentDir R u d = d := by
+      rw [projectedTangentDir_def]
+      rcases h_inact with hlt | hneg
+      · simp [hlt.ne]
+      · simp [not_lt.mpr hneg.le]
+    rw [htan]
+    have hev : ∀ᶠ η : ℝ in 𝓝[>] (0 : ℝ),
+        η⁻¹ • (ballProjection R (u + η • d) - u) = d := by
+      rcases h_inact with hlt | hneg
+      · set η₁ : ℝ := (R - ‖u‖) / (‖d‖ + 1)
+        have hη₁ : 0 < η₁ := div_pos (sub_pos.mpr hlt) (by positivity)
+        filter_upwards [Ioo_mem_nhdsGT hη₁] with η hη
+        have hnorm_le : ‖u + η • d‖ ≤ R := by
+          have h1 : η * (‖d‖ + 1) < R - ‖u‖ := (lt_div_iff₀ (by positivity)).mp hη.2
+          have hmul : η * ‖d‖ ≤ R - ‖u‖ := by nlinarith [hη.1]
+          calc ‖u + η • d‖ ≤ ‖u‖ + ‖η • d‖ := norm_add_le _ _
+            _ = ‖u‖ + η * ‖d‖ := by rw [norm_smul, Real.norm_eq_abs, abs_of_pos hη.1]
+            _ ≤ R := by linarith
+        rw [ballProjection_eq_self hnorm_le, add_sub_cancel_left, smul_smul,
+          inv_mul_cancel₀ hη.1.ne', one_smul]
+      · have hd0 : d ≠ 0 := by
+          intro h0
+          rw [h0, inner_zero_right] at hneg
+          exact lt_irrefl 0 hneg
+        have hd_pos : 0 < ‖d‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hd0)
+        set η₁ : ℝ := (-2 * ⟪u, d⟫_ℝ) / ‖d‖ ^ 2
+        have hη₁ : 0 < η₁ := div_pos (by linarith) hd_pos
+        filter_upwards [Ioo_mem_nhdsGT hη₁] with η hη
+        have hmul : η * ‖d‖ ^ 2 < -2 * ⟪u, d⟫_ℝ := (lt_div_iff₀ hd_pos).mp hη.2
+        have hsq : ‖u + η • d‖ ^ 2 ≤ R ^ 2 := by
+          rw [norm_add_sq_real, inner_smul_right, norm_smul, Real.norm_eq_abs, abs_of_pos hη.1]
+          have hu_sq : ‖u‖ ^ 2 ≤ R ^ 2 := sq_le_sq' (by linarith [norm_nonneg u]) hu
+          nlinarith [hη.1]
+        have hnorm_le : ‖u + η • d‖ ≤ R := by
+          nlinarith [norm_nonneg (u + η • d), hR]
+        rw [ballProjection_eq_self hnorm_le, add_sub_cancel_left, smul_smul,
+          inv_mul_cancel₀ hη.1.ne', one_smul]
+    exact tendsto_const_nhds.congr' (hev.mono fun _ h ↦ h.symm)
+  · push Not at h_inact
+    have hu_eq : ‖u‖ = R := le_antisymm hu h_inact.1
+    have hud : 0 ≤ ⟪u, d⟫_ℝ := h_inact.2
+    by_cases hd0 : d = 0
+    · subst hd0
+      simp only [projectedTangentDir_def, inner_zero_right, lt_irrefl, and_false, ↓reduceIte,
+        smul_zero, add_zero, ballProjection_eq_self hu, sub_self]
+      exact tendsto_const_nhds
+    · have htan : projectedTangentDir R u d = d - (⟪u, d⟫_ℝ / R ^ 2) • u := by
+        rw [projectedTangentDir_def]
+        rcases eq_or_lt_of_le hud with h0 | hpos
+        · simp [← h0]
+        · simp [hu_eq, hpos]
+      rw [htan]
+      let q : ℝ → ℝ := fun η ↦ R ^ 2 + 2 * η * ⟪u, d⟫_ℝ + η ^ 2 * ‖d‖ ^ 2
+      have hq0 : q 0 = R ^ 2 := by simp [q]
+      have hq_deriv : HasDerivAt q (2 * ⟪u, d⟫_ℝ) 0 := by
+        have h1 : HasDerivAt (fun η : ℝ ↦ R ^ 2 + 2 * η * ⟪u, d⟫_ℝ) (2 * ⟪u, d⟫_ℝ) 0 := by
+          simpa using ((hasDerivAt_id (0 : ℝ)).const_mul 2 |>.mul_const ⟪u, d⟫_ℝ).const_add (R ^ 2)
+        have h2 : HasDerivAt (fun η : ℝ ↦ η ^ 2 * ‖d‖ ^ 2) 0 0 := by
+          simpa using ((hasDerivAt_pow 2 (0 : ℝ)).mul_const (‖d‖ ^ 2))
+        simpa [q] using h1.fun_add h2
+      let φ : ℝ → ℝ := fun η ↦ R / Real.sqrt (q η)
+      have hsqrt_deriv : HasDerivAt (fun η ↦ Real.sqrt (q η)) (⟪u, d⟫_ℝ / R) 0 := by
+        have hs := (Real.hasDerivAt_sqrt (hq0 ▸ (sq_pos_of_pos hR).ne')).comp 0 hq_deriv
+        rw [hq0, Real.sqrt_sq hR.le] at hs
+        refine hs.congr_deriv ?_
+        field_simp [hR.ne']
+      have hφ_deriv : HasDerivAt φ (-(⟪u, d⟫_ℝ / R ^ 2)) 0 := by
+        have hs0 : Real.sqrt (q 0) = R := by rw [hq0, Real.sqrt_sq hR.le]
+        have hdiv := (hasDerivAt_const (0 : ℝ) R).div hsqrt_deriv (by rw [hs0]; exact hR.ne')
+        rw [hs0] at hdiv
+        refine hdiv.congr_deriv ?_
+        field_simp [hR.ne']
+        ring
+      let ψ : ℝ → H := fun η ↦ φ η • (u + η • d)
+      have hline : HasDerivAt (fun η : ℝ ↦ u + η • d) d 0 := by
+        simpa using ((hasDerivAt_id (0 : ℝ)).smul_const d).const_add u
+      have hψ_deriv : HasDerivAt ψ (d - (⟪u, d⟫_ℝ / R ^ 2) • u) 0 := by
+        have hφ0 : φ 0 = 1 := by simp [φ, hq0, Real.sqrt_sq hR.le, div_self hR.ne']
+        have hsmul := hφ_deriv.fun_smul hline
+        rw [zero_smul, add_zero, hφ0] at hsmul
+        refine hsmul.congr_deriv ?_
+        rw [one_smul, sub_eq_add_neg, neg_smul]
+      have hψ_slope : Tendsto (fun η : ℝ ↦ η⁻¹ • (ψ η - ψ 0))
+          (𝓝[≠] (0 : ℝ)) (𝓝 (d - (⟪u, d⟫_ℝ / R ^ 2) • u)) := by
+        have hs := hψ_deriv.tendsto_slope_zero
+        refine hs.congr' ?_
+        filter_upwards [self_mem_nhdsWithin] with η _
+        rw [zero_add]
+      have hψ_gt : Tendsto (fun η : ℝ ↦ η⁻¹ • (ψ η - ψ 0))
+          (𝓝[>] (0 : ℝ)) (𝓝 (d - (⟪u, d⟫_ℝ / R ^ 2) • u)) :=
+        hψ_slope.mono_left (nhdsWithin_mono 0 (fun _ h ↦ ne_of_gt h))
+      have hev_eq : ∀ᶠ η : ℝ in 𝓝[>] (0 : ℝ),
+          η⁻¹ • (ballProjection R (u + η • d) - u) = η⁻¹ • (ψ η - ψ 0) := by
+        filter_upwards [self_mem_nhdsWithin] with η (hη : 0 < η)
+        have hnorm_sq : ‖u + η • d‖ ^ 2 = q η := by
+          dsimp only [q]
+          rw [norm_add_sq_real, inner_smul_right, norm_smul, Real.norm_eq_abs, abs_of_pos hη, hu_eq]
+          ring
+        have hnorm_eq : ‖u + η • d‖ = Real.sqrt (q η) := by
+          rw [← hnorm_sq, Real.sqrt_sq (norm_nonneg _)]
+        have hgt : R < ‖u + η • d‖ := by
+          have hd_pos : 0 < ‖d‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hd0)
+          have hsq_gt : R ^ 2 < ‖u + η • d‖ ^ 2 := by
+            rw [hnorm_sq]
+            dsimp only [q]
+            nlinarith [sq_pos_of_pos hη]
+          nlinarith [norm_nonneg (u + η • d), hR]
+        have hproj : ballProjection R (u + η • d) = ψ η := by
+          rw [ballProjection_def, min_eq_right ((div_le_one (lt_trans hR hgt)).mpr hgt.le),
+            hnorm_eq]
+        have hψ0 : ψ 0 = u := by
+          simp [ψ, φ, hq0, Real.sqrt_sq hR.le, div_self hR.ne']
+        rw [hproj, hψ0]
+      exact hψ_gt.congr' (hev_eq.mono fun _ h ↦ h.symm)
+
+/-- Extension of `exists_projected_armijo_step` to boundary points $\|u\| = R$ ($R > 0$) whenever
+the search direction is non-outward ($\langle u, d \rangle \le 0$): even on the boundary, the
+unmodified Armijo inequality holds for all sufficiently small $\eta > 0$. -/
+theorem exists_projected_armijo_step_of_inner_nonpos {J : H → ℝ} {u g d : H} {R c₁ : ℝ}
+    (hJ : HasFDerivAt J (innerSL ℝ g) u) (hR : 0 < R) (hu : ‖u‖ ≤ R)
+    (hud : ⟪u, d⟫_ℝ ≤ 0) (hc₁_lt : c₁ < 1) (hdesc : ⟪g, d⟫_ℝ < 0) :
+    ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η ∈ Ioo (0 : ℝ) η₀,
+      J (ballProjection R (u + η • d)) ≤ J u + c₁ * η * ⟪g, d⟫_ℝ := by
+  have htan : projectedTangentDir R u d = d := by
+    rw [projectedTangentDir_def]
+    simp [not_lt.mpr hud]
+  have hslope := tendsto_slope_ballProjection hR hu d
+  rw [htan] at hslope
+  have hx_tend : Tendsto (fun η : ℝ ↦ ballProjection R (u + η • d)) (𝓝[>] (0 : ℝ)) (𝓝 u) := by
+    have h0 : Tendsto (fun η : ℝ ↦ η • (η⁻¹ • (ballProjection R (u + η • d) - u)) + u)
+        (𝓝[>] (0 : ℝ)) (𝓝 ((0 : ℝ) • d + u)) :=
+      ((continuousWithinAt_id.tendsto).smul hslope).add tendsto_const_nhds
+    rw [zero_smul, zero_add] at h0
+    refine h0.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with η (hη : 0 < η)
+    rw [smul_smul, mul_inv_cancel₀ hη.ne', one_smul, sub_add_cancel]
+  have hJ_slope :
+      Tendsto (fun η : ℝ ↦ (J (ballProjection R (u + η • d)) - J u) / η)
+        (𝓝[>] (0 : ℝ)) (𝓝 ⟪g, d⟫_ℝ) := by
+    have hrem : Tendsto (fun η : ℝ ↦
+        (J (ballProjection R (u + η • d)) - J u -
+          ⟪g, ballProjection R (u + η • d) - u⟫_ℝ) / η)
+        (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+      have ho := hJ.isLittleO
+      rw [Asymptotics.isLittleO_iff] at ho
+      rw [Metric.tendsto_nhds]
+      intro ε hε
+      have hnorm_lim : Tendsto (fun η : ℝ ↦ η⁻¹ * ‖ballProjection R (u + η • d) - u‖)
+          (𝓝[>] (0 : ℝ)) (𝓝 ‖d‖) := by
+        have := hslope.norm
+        refine this.congr' ?_
+        filter_upwards [self_mem_nhdsWithin] with η (hη : 0 < η)
+        rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hη)]
+      have hnorm_bd : ∀ᶠ η : ℝ in 𝓝[>] (0 : ℝ),
+          η⁻¹ * ‖ballProjection R (u + η • d) - u‖ ≤ ‖d‖ + 1 :=
+        hnorm_lim.eventually (ge_mem_nhds (by linarith))
+      set δ : ℝ := ε / (2 * (‖d‖ + 1))
+      have hδ : 0 < δ := div_pos hε (by positivity)
+      have ho_ev : ∀ᶠ η : ℝ in 𝓝[>] (0 : ℝ),
+          ‖J (ballProjection R (u + η • d)) - J u -
+            innerSL ℝ g (ballProjection R (u + η • d) - u)‖ ≤
+          δ * ‖ballProjection R (u + η • d) - u‖ :=
+        hx_tend.eventually (ho hδ)
+      filter_upwards [self_mem_nhdsWithin, hnorm_bd, ho_ev] with η (hη : 0 < η) hbd hrem_le
+      rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos hη]
+      rw [innerSL_apply_apply, Real.norm_eq_abs] at hrem_le
+      calc |J (ballProjection R (u + η • d)) - J u -
+              ⟪g, ballProjection R (u + η • d) - u⟫_ℝ| / η
+        _ ≤ (δ * ‖ballProjection R (u + η • d) - u‖) / η :=
+            div_le_div_of_nonneg_right hrem_le hη.le
+        _ = δ * (η⁻¹ * ‖ballProjection R (u + η • d) - u‖) := by ring
+        _ ≤ δ * (‖d‖ + 1) := mul_le_mul_of_nonneg_left hbd hδ.le
+        _ = ε / 2 := by dsimp only [δ]; field_simp [(by positivity : ‖d‖ + 1 ≠ 0)]
+        _ < ε := half_lt_self hε
+    have hlin : Tendsto (fun η : ℝ ↦ ⟪g, ballProjection R (u + η • d) - u⟫_ℝ / η)
+        (𝓝[>] (0 : ℝ)) (𝓝 ⟪g, d⟫_ℝ) := by
+      have hlin' := (innerSL ℝ g).continuous.continuousAt.tendsto.comp hslope
+      simpa [Function.comp_def, innerSL_apply_apply, inner_smul_right, div_eq_inv_mul] using hlin'
+    have hsum := hrem.add hlin
+    rw [zero_add] at hsum
+    refine hsum.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with η _
+    ring
+  have hev : ∀ᶠ η : ℝ in 𝓝[>] (0 : ℝ),
+      (J (ballProjection R (u + η • d)) - J u) / η < c₁ * ⟪g, d⟫_ℝ :=
+    hJ_slope.eventually (gt_mem_nhds (by nlinarith))
+  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
+  obtain ⟨η₀, hη₀_pos, hη₀⟩ := hev
+  refine ⟨η₀, hη₀_pos, fun η hη ↦ ?_⟩
+  have hdist : dist η 0 < η₀ := by
+    rw [Real.dist_eq, sub_zero, abs_of_pos hη.1]
+    exact hη.2
+  have hquot := hη₀ hdist hη.1
+  have hmul := (div_lt_iff₀ hη.1).mp hquot
+  linarith
+
+/-- Sharp Bertsekas projected Armijo step-size existence valid across the entire closed ball
+$\|u\| \le R$ ($R > 0$), including active boundary points $\|u\| = R$ with
+$\langle u, d \rangle > 0$: whenever $d_{\mathrm{tan}} = \mathrm{projectedTangentDir}\;R\;u\;d$
+satisfies $\langle g, d_{\mathrm{tan}} \rangle < 0$, every sufficiently small $\eta > 0$ satisfies
+both the Bertsekas projected Armijo inequality against
+$\langle g, \Pi_{B_R}(u + \eta d) - u \rangle$ and the tangent-cone Armijo inequality against
+$\eta \langle g, d_{\mathrm{tan}} \rangle$. -/
+theorem exists_bertsekas_projected_armijo_step {J : H → ℝ} {u g d : H} {R c₁ : ℝ}
+    (hJ : HasFDerivAt J (innerSL ℝ g) u) (hR : 0 < R) (hu : ‖u‖ ≤ R)
+    (hc₁_lt : c₁ < 1) (hdesc : ⟪g, projectedTangentDir R u d⟫_ℝ < 0) :
+    ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ η ∈ Ioo (0 : ℝ) η₀,
+      J (ballProjection R (u + η • d)) ≤
+        J u + c₁ * ⟪g, ballProjection R (u + η • d) - u⟫_ℝ ∧
+      J (ballProjection R (u + η • d)) ≤
+        J u + c₁ * η * ⟪g, projectedTangentDir R u d⟫_ℝ := by
+  set d_tan : H := projectedTangentDir R u d
+  have hslope := tendsto_slope_ballProjection hR hu d
+  have hx_tend : Tendsto (fun η : ℝ ↦ ballProjection R (u + η • d)) (𝓝[>] (0 : ℝ)) (𝓝 u) := by
+    have h0 : Tendsto (fun η : ℝ ↦ η • (η⁻¹ • (ballProjection R (u + η • d) - u)) + u)
+        (𝓝[>] (0 : ℝ)) (𝓝 ((0 : ℝ) • d_tan + u)) :=
+      ((continuousWithinAt_id.tendsto).smul hslope).add tendsto_const_nhds
+    rw [zero_smul, zero_add] at h0
+    refine h0.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with η (hη : 0 < η)
+    rw [smul_smul, mul_inv_cancel₀ hη.ne', one_smul, sub_add_cancel]
+  have hlin : Tendsto (fun η : ℝ ↦ ⟪g, ballProjection R (u + η • d) - u⟫_ℝ / η)
+      (𝓝[>] (0 : ℝ)) (𝓝 ⟪g, d_tan⟫_ℝ) := by
+    have hlin' := (innerSL ℝ g).continuous.continuousAt.tendsto.comp hslope
+    simpa [Function.comp_def, innerSL_apply_apply, inner_smul_right, div_eq_inv_mul] using hlin'
+  have hJ_slope :
+      Tendsto (fun η : ℝ ↦ (J (ballProjection R (u + η • d)) - J u) / η)
+        (𝓝[>] (0 : ℝ)) (𝓝 ⟪g, d_tan⟫_ℝ) := by
+    have hrem : Tendsto (fun η : ℝ ↦
+        (J (ballProjection R (u + η • d)) - J u -
+          ⟪g, ballProjection R (u + η • d) - u⟫_ℝ) / η)
+        (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+      have ho := hJ.isLittleO
+      rw [Asymptotics.isLittleO_iff] at ho
+      rw [Metric.tendsto_nhds]
+      intro ε hε
+      have hnorm_lim : Tendsto (fun η : ℝ ↦ η⁻¹ * ‖ballProjection R (u + η • d) - u‖)
+          (𝓝[>] (0 : ℝ)) (𝓝 ‖d_tan‖) := by
+        have := hslope.norm
+        refine this.congr' ?_
+        filter_upwards [self_mem_nhdsWithin] with η (hη : 0 < η)
+        rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hη)]
+      have hnorm_bd : ∀ᶠ η : ℝ in 𝓝[>] (0 : ℝ),
+          η⁻¹ * ‖ballProjection R (u + η • d) - u‖ ≤ ‖d_tan‖ + 1 :=
+        hnorm_lim.eventually (ge_mem_nhds (by linarith))
+      set δ : ℝ := ε / (2 * (‖d_tan‖ + 1))
+      have hδ : 0 < δ := div_pos hε (by positivity)
+      have ho_ev : ∀ᶠ η : ℝ in 𝓝[>] (0 : ℝ),
+          ‖J (ballProjection R (u + η • d)) - J u -
+            innerSL ℝ g (ballProjection R (u + η • d) - u)‖ ≤
+          δ * ‖ballProjection R (u + η • d) - u‖ :=
+        hx_tend.eventually (ho hδ)
+      filter_upwards [self_mem_nhdsWithin, hnorm_bd, ho_ev] with η (hη : 0 < η) hbd hrem_le
+      rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos hη]
+      rw [innerSL_apply_apply, Real.norm_eq_abs] at hrem_le
+      calc |J (ballProjection R (u + η • d)) - J u -
+              ⟪g, ballProjection R (u + η • d) - u⟫_ℝ| / η
+        _ ≤ (δ * ‖ballProjection R (u + η • d) - u‖) / η :=
+            div_le_div_of_nonneg_right hrem_le hη.le
+        _ = δ * (η⁻¹ * ‖ballProjection R (u + η • d) - u‖) := by ring
+        _ ≤ δ * (‖d_tan‖ + 1) := mul_le_mul_of_nonneg_left hbd hδ.le
+        _ = ε / 2 := by dsimp only [δ]; field_simp [(by positivity : ‖d_tan‖ + 1 ≠ 0)]
+        _ < ε := half_lt_self hε
+    have hsum := hrem.add hlin
+    rw [zero_add] at hsum
+    refine hsum.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with η _
+    ring
+  have hdiff_tend : Tendsto (fun η : ℝ ↦
+      (J (ballProjection R (u + η • d)) - J u) / η -
+        c₁ * (⟪g, ballProjection R (u + η • d) - u⟫_ℝ / η))
+      (𝓝[>] (0 : ℝ)) (𝓝 (⟪g, d_tan⟫_ℝ - c₁ * ⟪g, d_tan⟫_ℝ)) :=
+    hJ_slope.sub (hlin.const_mul c₁)
+  have hev1 : ∀ᶠ η : ℝ in 𝓝[>] (0 : ℝ),
+      (J (ballProjection R (u + η • d)) - J u) / η -
+        c₁ * (⟪g, ballProjection R (u + η • d) - u⟫_ℝ / η) < 0 :=
+    hdiff_tend.eventually (gt_mem_nhds (by nlinarith))
+  have hev2 : ∀ᶠ η : ℝ in 𝓝[>] (0 : ℝ),
+      (J (ballProjection R (u + η • d)) - J u) / η < c₁ * ⟪g, d_tan⟫_ℝ :=
+    hJ_slope.eventually (gt_mem_nhds (by nlinarith))
+  have hev := hev1.and hev2
+  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
+  obtain ⟨η₀, hη₀_pos, hη₀⟩ := hev
+  refine ⟨η₀, hη₀_pos, fun η hη ↦ ?_⟩
+  have hdist : dist η 0 < η₀ := by
+    rw [Real.dist_eq, sub_zero, abs_of_pos hη.1]
+    exact hη.2
+  obtain ⟨h1, h2⟩ := hη₀ hdist hη.1
+  have h1' : (J (ballProjection R (u + η • d)) - J u) / η <
+      c₁ * (⟪g, ballProjection R (u + η • d) - u⟫_ℝ / η) := by linarith
+  have hmul1 : J (ballProjection R (u + η • d)) - J u <
+      c₁ * ⟪g, ballProjection R (u + η • d) - u⟫_ℝ := by
+    have := (mul_lt_mul_iff_left₀ hη.1).mpr h1'
+    have hl : η * ((J (ballProjection R (u + η • d)) - J u) / η) =
+        J (ballProjection R (u + η • d)) - J u := by field_simp [hη.1.ne']
+    have hr : η * (c₁ * (⟪g, ballProjection R (u + η • d) - u⟫_ℝ / η)) =
+        c₁ * ⟪g, ballProjection R (u + η • d) - u⟫_ℝ := by field_simp [hη.1.ne']
+    linarith
+  have hmul2 : J (ballProjection R (u + η • d)) - J u < c₁ * ⟪g, d_tan⟫_ℝ * η :=
+    (div_lt_iff₀ hη.1).mp h2
+  exact ⟨by linarith, by linarith⟩
+
+/-- Finite termination of halving backtracking for the Bertsekas projected Armijo line search
+across the entire closed ball $\|u\| \le R$ ($R > 0$). -/
+theorem exists_bertsekas_projected_armijo_backtracking {J : H → ℝ} {u g d : H}
+    {R c₁ η_init : ℝ} (hJ : HasFDerivAt J (innerSL ℝ g) u) (hR : 0 < R) (hu : ‖u‖ ≤ R)
+    (hc₁_lt : c₁ < 1) (hdesc : ⟪g, projectedTangentDir R u d⟫_ℝ < 0) (hη_init : 0 < η_init) :
+    ∃ k : ℕ,
+      let η := (1 / 2 : ℝ) ^ k * η_init
+      0 < η ∧
+        J (ballProjection R (u + η • d)) ≤
+          J u + c₁ * ⟪g, ballProjection R (u + η • d) - u⟫_ℝ ∧
+        J (ballProjection R (u + η • d)) ≤
+          J u + c₁ * η * ⟪g, projectedTangentDir R u d⟫_ℝ := by
+  obtain ⟨η₀, hη₀_pos, hη₀⟩ :=
+    exists_bertsekas_projected_armijo_step hJ hR hu hc₁_lt hdesc
+  have htend : Tendsto (fun k : ℕ ↦ (1 / 2 : ℝ) ^ k * η_init) atTop (𝓝 (0 * η_init)) :=
+    (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)).mul_const η_init
+  rw [zero_mul] at htend
+  obtain ⟨k, hk⟩ := (htend.eventually (gt_mem_nhds hη₀_pos)).exists
+  have hpos : 0 < (1 / 2 : ℝ) ^ k * η_init := by positivity
+  exact ⟨k, hpos, hη₀ _ ⟨hpos, hk⟩⟩
 
 end PolakRibiereCG
 

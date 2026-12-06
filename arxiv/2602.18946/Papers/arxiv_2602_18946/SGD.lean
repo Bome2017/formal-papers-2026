@@ -49,23 +49,24 @@ high-probability stopping-time bounds.
 ## Source correspondence
 
 From `main.tex` (`arXiv:2602.18946v1`):
-* `\label{eq:sgd-update}`, `\label{eq-app:sgd-update}`: `sgdIterate`.
-* `\label{eq:lr-sgd}`: `sgdEta`.
-* `\label{eq:tau-def}`: `sgdTau`, `isStoppingTime_sgdTau`.
-* `\label{lem:drift}`, `\label{eq:drift-final}`:
+* Eq. (11) (`main.tex:449-453`), Eq. (69) (`main.tex:1402-1406`): `sgdIterate`.
+* Eq. (12) (`main.tex:460-463`): `sgdEta`.
+* Eq. (13) (`main.tex:470-472`): `sgdTau`, `isStoppingTime_sgdTau`.
+* Lemma A.8 (`main.tex:1510-1526`), Eq. (72) (`main.tex:1521-1525`):
   `sgd_onestep_sq_dist_le`, `sgd_onestep_condExp_le`, `sgd_drift_on_pre_stop`,
   `sgd_stopped_drift_le`.
-* `\label{thm:sgd}`: `sgd_stoppingTime_ae_lt_top`, `sgd_stoppingTime_expectation_le`,
+* Theorem 3.4 (`main.tex:491-506`): `sgd_stoppingTime_ae_lt_top`, `sgd_stoppingTime_expectation_le`,
   `sgd_stoppingTime_tail_prob`, `sgd_stoppingTime_tail_prob_le`.
 
 ## Formalization Notes
 
-* In `\label{thm:sgd}`, the strict tail inequality `\mathbb{P}(\tau < \dots) \ge 1 - \delta`
-  fails when `\varepsilon = 4n` (since `\ln(4n/\varepsilon) = 0` makes the RHS equal to `0`,
-  whereas `\tau = 0` cannot be strictly negative). `sgd_stoppingTime_tail_prob` assumes
-  `\varepsilon \ne 4n` (covering the main tolerance regime `0 < \varepsilon < 4n`), while
-  `sgd_stoppingTime_tail_prob_le` proves the non-strict `\le` tail bound for all
-  `\varepsilon > 0`.
+* Explicit domain guard `0 < n` makes explicit the paper's implicit `n \ge 1` dataset convention.
+* In Theorem 3.4 (`main.tex:491-506`), the strict tail inequality
+  `\mathbb{P}(\tau < \dots) \ge 1 - \delta` fails when `\varepsilon = 4n` (since
+  `\ln(4n/\varepsilon) = 0` makes the RHS equal to `0`, whereas `\tau = 0` cannot be strictly
+  negative). `sgd_stoppingTime_tail_prob` assumes `\varepsilon \ne 4n` (covering the main
+  tolerance regime `0 < \varepsilon < 4n`), while `sgd_stoppingTime_tail_prob_le` proves the
+  non-strict `\le` tail bound for all `\varepsilon > 0`.
 -/
 
 public section
@@ -80,6 +81,7 @@ namespace Papers.arxiv_2602_18946
 /-! ### Adaptive SGD Definitions, Bounds, Measurability, and Stopping Time -/
 
 /-- Adaptive step-size `\eta_t = \min(\varepsilon^{-1}, \mathcal{L}_{i_t}(w_t)^{-1})`. -/
+@[nolint defsWithUnderscore]
 def sgdEta {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (ε : ℝ) (i : Fin n) (w : EuclideanSpace ℝ (Fin d)) : ℝ :=
   min ε⁻¹ (sampleLoss (x i) (y i) w)⁻¹
@@ -112,6 +114,7 @@ theorem sgdEta_le_inv_loss {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)
     sgdEta x y ε i w ≤ (sampleLoss (x i) (y i) w)⁻¹ := by rw [sgdEta_def]; exact min_le_right _ _
 
 /-- Adaptive SGD iterate sequence `\w_{t+1} = \w_t - \eta_t \nabla \mathcal{L}_{i_t}(\w_t)`. -/
+@[nolint defsWithUnderscore]
 def sgdIterate {Ω : Type*} {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (ε : ℝ) (idx : ℕ → Ω → Fin n) (w₀ : EuclideanSpace ℝ (Fin d)) :
     ℕ → Ω → EuclideanSpace ℝ (Fin d)
@@ -239,6 +242,7 @@ theorem measurable_sgdIterate {Ω : Type*} {mΩ : MeasurableSpace Ω} {n d : ℕ
   (adapted_sgdIterate x y ε hidx w₀ t).mono ((shiftedFiltration idx hidx).le t) le_rfl
 
 /-- Hitting time `\tau = \inf \{t \ge 0 : \mathcal{L}(w_t) \le \varepsilon\}`. -/
+@[nolint defsWithUnderscore]
 def sgdTau {Ω : Type*} {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (ε : ℝ) (idx : ℕ → Ω → Fin n) (w₀ : EuclideanSpace ℝ (Fin d)) : Ω → WithTop ℕ :=
   MeasureTheory.hittingAfter (sgdIterate x y ε idx w₀) {v | logisticLoss x y v ≤ ε} 0

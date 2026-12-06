@@ -13,12 +13,12 @@ module
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import PaperLib.InformationTheory.KullbackLeibler.MutualInformation
-public import Papers.arxiv_2610_16233.CondMutualInfo
 public import Papers.arxiv_2610_16233.Preliminaries
 public import Papers.arxiv_2610_16233.RandomFactBase
 public import Papers.arxiv_2610_16233.WeightedJS
 
 import PaperLib.InformationTheory.Entropy.Conditional
+import Papers.arxiv_2610_16233.CondMutualInfo
 import TauCeti.InformationTheory.KullbackLeibler.Finite
 
 /-!
@@ -55,7 +55,7 @@ Information-Theoretic View of Hallucination* (`arXiv:2610.16233v1`) under standa
 
 * `CMI_framework.tex`: sparse
   random-fact hallucination lower bound (Theorem 3.3).
-* `Appendix.tex` (`\label{sec:appendix-calibration}`, Lines 354–441): sparse-limit
+* `Appendix.tex` (Appendix B & Appendix D, Lines 354–441): sparse-limit
   KL/exponential lower-bound proof and
   calibrated ROC bounds (Corollary B.1).
 
@@ -467,6 +467,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Perfect binary calibration of a $[0, 1]$-valued score $T$ with respect to binary truth $U$:
 $T \in [0, 1]$ a.s. and $\mathbb E[\mathbf{1}\{U = \mathrm{true}\} \mid \sigma(T)] = T$ a.s. -/
+@[nolint defsWithUnderscore]
 def IsPerfectlyCalibrated (U : Ω → Bool) (T : Ω → ℝ) (P : Measure Ω) : Prop :=
   (∀ᵐ ω ∂P, T ω ∈ Set.Icc (0 : ℝ) 1) ∧
     P[fun ω ↦ if U ω then (1 : ℝ) else 0 | MeasurableSpace.comap T inferInstance] =ᵐ[P] T

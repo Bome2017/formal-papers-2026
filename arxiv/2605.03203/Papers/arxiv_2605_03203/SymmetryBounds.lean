@@ -22,7 +22,7 @@ bound and the exact displayed partition-based bounds
     \sum_{\boldsymbol{\lambda} \in \mathcal{P}(N)} \Phi(\boldsymbol{\lambda})
       \prod_{i=1}^{\ell(\boldsymbol{\lambda})-1} (\lambda_i + \lambda_{i+1})
 \]
-together with exact small-area values of $S_{\mathrm{distinct}}(N)$ from Section 4 of
+together with exact small-area values of $S_{\mathrm{distinct}}(N)$ from Section 5 of
 Vincenzo M. Scarrica, *A Partition-Based Generating Function for Row-Convex Polyominoes*
 (`arXiv:2605.03203v1`, `main.tex`), formalized under standard Lean
 axioms.
@@ -44,7 +44,7 @@ axioms.
 ## Source correspondence
 
 - `main.tex`:
-  - Section 4, displayed inequality (lines 528–540, lower and upper bounds on
+  - Section 5, displayed inequality (lines 528–540, lower and upper bounds on
     $S_{\mathrm{distinct}}(N)$): `listSumProd`, `compSumUpperBound`, `sortedUpperBound`,
     `distinctRowConvexCount_le_compSumUpperBound`, `rowConvexCount_le_sortedUpperBound`,
     `distinctRowConvexCount_le_sortedUpperBound`, `distinctRowConvexCount_bounds`,
@@ -52,7 +52,7 @@ axioms.
 
 ## Formalization Notes
 
-None for the displayed inequality in Section 4 (lines 531–536), which holds unconditionally for all
+None for the displayed inequality in Section 5 (lines 531–536), which holds unconditionally for all
 $N \in \mathbb{N}$ (`distinctRowConvexCount_bounds`). Note that while replacing
 $\pi_i + \pi_{i+1} - 1$ by $\pi_i + \pi_{i+1}$ bounds each ordered composition termwise
 (`distinctRowConvexCount_le_compSumUpperBound`), establishing `rowConvexCount_le_sortedUpperBound`
@@ -68,6 +68,7 @@ namespace Papers.arxiv_2605_03203
 
 /-- Product of consecutive part sums $\prod_{i=1}^{k-1} (a_i + a_{i+1})$ along a list of natural
 numbers, equal to $1$ on lists of length at most $1$. -/
+@[nolint defsWithUnderscore]
 def listSumProd : List ℕ → ℕ
   | [] => 1
   | [_] => 1
@@ -90,6 +91,7 @@ theorem listShiftProd_le_listSumProd : ∀ l : List ℕ, listShiftProd l ≤ lis
 
 /-- Ordered-composition upper bound $\sum_{c \in \mathrm{Composition}(N)} \prod_{i=1}^{\ell(c)-1}
 (c_i + c_{i+1})$. -/
+@[nolint defsWithUnderscore]
 def compSumUpperBound (N : ℕ) : ℕ :=
   ∑ c : Composition N, listSumProd c.blocks
 
@@ -98,6 +100,7 @@ lemma compSumUpperBound_def (N : ℕ) :
 
 /-- Partition-based upper bound $\sum_{\mu \in \mathcal{P}(N)} \Phi(\mu) \prod_{i=1}^{\ell(\mu)-1}
 (\lambda_i + \lambda_{i+1})$ evaluated on the nonincreasing part sequence of each partition. -/
+@[nolint defsWithUnderscore]
 def sortedUpperBound (N : ℕ) : ℕ :=
   ∑ μ : Nat.Partition N, permFactor μ * listSumProd (μ.parts.sort (· ≥ ·))
 

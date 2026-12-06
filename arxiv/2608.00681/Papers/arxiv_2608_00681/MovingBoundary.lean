@@ -17,6 +17,7 @@ public import Papers.arxiv_2608_00681.SymmetryReduction
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.ODE.ExistUnique
+import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Moving Boundary Problems of Stefan Type and Ermakov–Painlevé II Reduction
@@ -57,7 +58,7 @@ boundary exponents and parameters, and concrete non-vacuity verification.
     `movingBoundary_exponents_and_params_unique`, `movingBoundary_consistent_parameter_witness`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -67,7 +68,7 @@ namespace Papers.arxiv_2608_00681
 /-! ### 1. Moving Boundary Curve and Initial Condition -/
 
 /-- The moving boundary curve `S(t) = γ * (t + a) ^ (1 / 3)` of Section 3. -/
-noncomputable def movingBoundaryCurve (gamma a t : ℝ) : ℝ :=
+@[expose] noncomputable def movingBoundaryCurve (gamma a t : ℝ) : ℝ :=
   gamma * Real.rpow (t + a) (1 / 3 : ℝ)
 
 /-- Definitional unfolding of `movingBoundaryCurve`. -/
@@ -80,7 +81,7 @@ theorem movingBoundaryCurve_apply (gamma a t : ℝ) :
     movingBoundaryCurve gamma a t = gamma * Real.rpow (t + a) (1 / 3 : ℝ) := rfl
 
 /-- The initial moving boundary position `S_0 = γ * a ^ (1 / 3)`. -/
-noncomputable def movingBoundaryInit (gamma a : ℝ) : ℝ :=
+@[expose] noncomputable def movingBoundaryInit (gamma a : ℝ) : ℝ :=
   gamma * Real.rpow a (1 / 3 : ℝ)
 
 /-- Definitional unfolding of `movingBoundaryInit`. -/
@@ -145,7 +146,7 @@ theorem movingBoundaryCurve_inv_mul_deriv {gamma a t : ℝ} (hgamma : gamma ≠ 
 
 /-- Stefan-type boundary differential operator in physical coordinates `(y, t)`:
 `x_yy - 2 * x ^ 3 - (λ / 3) * (t + a) ^ (-2) * x ^ (-3)`. -/
-noncomputable def stefanBoundaryOperator (lam a : ℝ) (x : ℝ → ℝ → ℝ) (y t : ℝ) : ℝ :=
+@[expose] noncomputable def stefanBoundaryOperator (lam a : ℝ) (x : ℝ → ℝ → ℝ) (y t : ℝ) : ℝ :=
   dyy x y t - 2 * (x y t) ^ 3 - (lam / 3 : ℝ) * (t + a) ^ (-2 : ℤ) * (x y t) ^ (-3 : ℤ)
 
 /-- Definitional unfolding of `stefanBoundaryOperator`. -/
@@ -163,7 +164,7 @@ theorem stefanBoundaryOperator_apply (lam a : ℝ) (x : ℝ → ℝ → ℝ) (y 
 
 /-- Stefan-type boundary differential operator in reciprocal coordinates `(ξ, t)`:
 `Φ⁻¹ * (Φ⁻¹)_ξ - 2 * x ^ 3 - (λ / 3) * (t + a) ^ (-2) * x ^ (-3)`. -/
-noncomputable def reciprocalStefanOperator (lam a : ℝ) (Φ x : ℝ → ℝ → ℝ) (ξ t : ℝ) : ℝ :=
+@[expose] noncomputable def reciprocalStefanOperator (lam a : ℝ) (Φ x : ℝ → ℝ → ℝ) (ξ t : ℝ) : ℝ :=
   (Φ ξ t)⁻¹ * dx (fun u τ ↦ (Φ u τ)⁻¹) ξ t - 2 * (x ξ t) ^ 3 -
     (lam / 3 : ℝ) * (t + a) ^ (-2 : ℤ) * (x ξ t) ^ (-3 : ℤ)
 
@@ -182,7 +183,7 @@ theorem reciprocalStefanOperator_apply (lam a : ℝ) (Φ x : ℝ → ℝ → ℝ
 
 /-- Classical solution predicate for the extended mKdV Stefan-type moving boundary problem
 `(3.1)` on `0 < y < S(t)`, `t > 0`. -/
-def IsExtendedMKdVMovingBoundarySol (lam a gamma S0 L_m P_m H_0 j k : ℝ)
+@[expose] def IsExtendedMKdVMovingBoundarySol (lam a gamma S0 L_m P_m H_0 j k : ℝ)
     (x : ℝ → ℝ → ℝ) : Prop :=
   IsSpecializedExtendedMKdVSolOn lam a x
     {p : ℝ × ℝ | 0 < p.2 ∧ 0 < p.1 ∧ p.1 < movingBoundaryCurve gamma a p.2} ∧
@@ -226,7 +227,7 @@ theorem isExtendedMKdVMovingBoundarySol_iff {lam a gamma S0 L_m P_m H_0 j k : �
 
 /-- Classical solution predicate for the reciprocal extended mKdV moving boundary problem
 `(3.2)`–`(3.3)` on `x|_{y=0} < ξ < x|_{y=S(t)}`, `t > 0`. -/
-def IsReciprocalMovingBoundarySol (lam a gamma S0 L_m P_m H_0 j k : ℝ)
+@[expose] def IsReciprocalMovingBoundarySol (lam a gamma S0 L_m P_m H_0 j k : ℝ)
     (Φ x : ℝ → ℝ → ℝ) : Prop :=
   IsReciprocalExtendedMKdVSolOn (-12) lam (-2) a Φ
     {p : ℝ × ℝ | 0 < p.2 ∧ x 0 p.2 < p.1 ∧ p.1 < x (movingBoundaryCurve gamma a p.2) p.2} ∧
@@ -880,6 +881,187 @@ theorem ermakovPainleveII_solves_reciprocalMovingBoundary {lam a gamma : ℝ} {�
       ring
     · rw [hrec_0, hbc_0]
 
+/-- Exact solution to the reciprocal moving boundary problem `(3.2)`–`(3.3)` when `0 < Ψ'` on a
+convex open interval `I ⊇ [0, γ]`: constructs the global continuous spatial inverse `Y` directly
+and proves that the reciprocal spatial domain `x(0, t) < ξ < x(S(t), t)` is nonempty for all
+`t > 0`. -/
+theorem ermakovPainleveII_solves_reciprocalMovingBoundary_of_deriv_pos
+    {lam a gamma : ℝ} {Ψ : ℝ → ℝ} {I : Set ℝ}
+    (ha : 0 < a) (hgamma : 0 < gamma) (hI_open : IsOpen I) (hI_conv : Convex ℝ I)
+    (hI_sub : Set.Icc 0 gamma ⊆ I) (hΨ_ode : IsErmakovPainleveIIProfileOn lam 0 Ψ I)
+    (hΨ_deriv_pos : ∀ ξ ∈ I, 0 < deriv Ψ ξ) :
+    ∃ Y : ℝ → ℝ → ℝ,
+      IsReciprocalMovingBoundarySol lam a gamma (movingBoundaryInit gamma a)
+        (gamma * Ψ gamma) (gamma * Ψ gamma) 0 (-1) (-1)
+        (reciprocalSimilarityProfile a Ψ Y)
+        (similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ) ∧
+      ∀ t : ℝ, 0 < t →
+        similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ 0 t <
+          similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ (movingBoundaryCurve gamma a t) t := by
+  have hΨ_cont : ContinuousOn Ψ I := fun ξ hξ ↦ (hΨ_ode ξ hξ).2.1.continuousAt.continuousWithinAt
+  have hΨ_mono : StrictMonoOn Ψ I :=
+    strictMonoOn_of_deriv_pos hI_conv hΨ_cont fun ξ hξ ↦ hΨ_deriv_pos ξ (interior_subset hξ)
+  have h0_mem : (0 : ℝ) ∈ I := hI_sub ⟨le_rfl, hgamma.le⟩
+  have hg_mem : gamma ∈ I := hI_sub ⟨hgamma.le, le_rfl⟩
+  obtain ⟨r0, hr0_pos, hr0_sub⟩ := Metric.isOpen_iff.mp hI_open 0 h0_mem
+  obtain ⟨rg, hrg_pos, hrg_sub⟩ := Metric.isOpen_iff.mp hI_open gamma hg_mem
+  let a0 : ℝ := -(r0 / 2)
+  let b0 : ℝ := gamma + rg / 2
+  have ha0_lt : a0 < 0 := by dsimp [a0]; linarith
+  have hb0_gt : gamma < b0 := by dsimp [b0]; linarith
+  have hab : a0 ≤ b0 := by linarith
+  have ha0_mem : a0 ∈ I := hr0_sub (by
+    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_neg ha0_lt]
+    dsimp [a0]; linarith)
+  have hb0_mem : b0 ∈ I := hrg_sub (by
+    rw [Metric.mem_ball, Real.dist_eq]
+    have hsub : b0 - gamma = rg / 2 := by dsimp [b0]; ring
+    rw [hsub, abs_of_pos (by linarith)]
+    linarith)
+  have hI_ab : Set.Icc a0 b0 ⊆ I := hI_conv.ordConnected.out ha0_mem hb0_mem
+  have hΨ_ab_mono : StrictMonoOn Ψ (Set.Icc a0 b0) := hΨ_mono.mono hI_ab
+  have hΨ_ab_cont : ContinuousOn Ψ (Set.Icc a0 b0) := hΨ_cont.mono hI_ab
+  have himg : Ψ '' Set.Icc a0 b0 = Set.Icc (Ψ a0) (Ψ b0) := by
+    refine Set.Subset.antisymm ?_ (intermediate_value_Icc hab hΨ_ab_cont)
+    rintro _ ⟨x, hx, rfl⟩
+    exact ⟨hΨ_ab_mono.monotoneOn (Set.left_mem_Icc.mpr hab) hx hx.1,
+      hΨ_ab_mono.monotoneOn hx (Set.right_mem_Icc.mpr hab) hx.2⟩
+  have hΨab_lt : Ψ a0 < Ψ b0 :=
+    hΨ_ab_mono (Set.left_mem_Icc.mpr hab) (Set.right_mem_Icc.mpr hab) (by linarith)
+  let f : Set.Icc a0 b0 → Set.Icc (Ψ a0) (Ψ b0) :=
+    fun x ↦ ⟨Ψ x.1, himg ▸ Set.mem_image_of_mem Ψ x.2⟩
+  have hf_cont : Continuous f :=
+    Continuous.subtype_mk
+      (hΨ_ab_cont.comp_continuous continuous_subtype_val fun x ↦ x.2) _
+  have hf_inj : Function.Injective f := fun x y hxy ↦
+    Subtype.ext (hΨ_ab_mono.injOn x.2 y.2 (congrArg Subtype.val hxy))
+  have hf_surj : Function.Surjective f := fun y ↦ by
+    have hy : y.1 ∈ Ψ '' Set.Icc a0 b0 := himg.symm ▸ y.2
+    obtain ⟨x, hx, hfx⟩ := hy
+    exact ⟨⟨x, hx⟩, Subtype.ext hfx⟩
+  let e : Set.Icc a0 b0 ≃ Set.Icc (Ψ a0) (Ψ b0) := Equiv.ofBijective f ⟨hf_inj, hf_surj⟩
+  have he_cont : Continuous e := hf_cont
+  have hinv_cont : Continuous e.symm := he_cont.continuous_symm_of_equiv_compact_to_t2
+  let Ψ_inv : ℝ → ℝ := fun u ↦ (e.symm (Set.projIcc (Ψ a0) (Ψ b0) hΨab_lt.le u)).1
+  have hΨ_inv_cont : Continuous Ψ_inv :=
+    continuous_subtype_val.comp (hinv_cont.comp continuous_projIcc)
+  have hΨ_inv_mem : ∀ u : ℝ, Ψ_inv u ∈ Set.Icc a0 b0 := fun u ↦ (e.symm _).2
+  have hΨ_inv_right : ∀ u ∈ Set.Icc (Ψ a0) (Ψ b0), Ψ (Ψ_inv u) = u := by
+    intro u hu
+    have hproj : Set.projIcc (Ψ a0) (Ψ b0) hΨab_lt.le u = ⟨u, hu⟩ :=
+      Set.projIcc_of_mem hΨab_lt.le hu
+    have hval := congrArg Subtype.val (e.apply_symm_apply ⟨u, hu⟩)
+    dsimp [Ψ_inv]
+    rw [hproj]
+    exact hval
+  have hΨ_inv_left : ∀ ξ ∈ Set.Icc a0 b0, Ψ_inv (Ψ ξ) = ξ := by
+    intro ξ hξ
+    have hu : Ψ ξ ∈ Set.Icc (Ψ a0) (Ψ b0) := himg ▸ Set.mem_image_of_mem Ψ hξ
+    have hproj : Set.projIcc (Ψ a0) (Ψ b0) hΨab_lt.le (Ψ ξ) = f ⟨ξ, hξ⟩ := by
+      ext
+      exact congrArg Subtype.val (Set.projIcc_of_mem hΨab_lt.le hu)
+    have hval := congrArg Subtype.val (e.symm_apply_apply ⟨ξ, hξ⟩)
+    dsimp [Ψ_inv]
+    rw [hproj]
+    exact hval
+  let Y : ℝ → ℝ → ℝ := fun u t ↦
+    Real.rpow (t + a) (1 / 3 : ℝ) * Ψ_inv (Real.rpow (t + a) (1 / 3 : ℝ) * u)
+  have h0_ab : (0 : ℝ) ∈ Set.Icc a0 b0 := ⟨ha0_lt.le, by linarith⟩
+  have hg_ab : gamma ∈ Set.Icc a0 b0 := ⟨by linarith, hb0_gt.le⟩
+  have hΨ0g : Ψ 0 < Ψ gamma := hΨ_ab_mono h0_ab hg_ab hgamma
+  have hΨa0_0 : Ψ a0 < Ψ 0 := hΨ_ab_mono (Set.left_mem_Icc.mpr hab) h0_ab ha0_lt
+  have hΨg_b0 : Ψ gamma < Ψ b0 := hΨ_ab_mono hg_ab (Set.right_mem_Icc.mpr hab) hb0_gt
+  have hscale_inv : ∀ {t : ℝ}, 0 < t + a →
+      Real.rpow (t + a) (1 / 3 : ℝ) * Real.rpow (t + a) (-1 / 3 : ℝ) = 1 := by
+    intro t hta
+    rw [rpow_mul_rpow_eq' hta (by norm_num : (1 / 3 : ℝ) + (-1 / 3 : ℝ) = 0)]
+    simp only [Real.rpow_eq_pow, Real.rpow_zero]
+  refine ⟨Y, ermakovPainleveII_solves_reciprocalMovingBoundary ha hgamma hI_open hI_sub hΨ_ode
+    (fun ξ hξ ↦ (hΨ_deriv_pos ξ hξ).ne') ?_ ?_ ?_ ?_ ?_, ?_⟩
+  · intro t ht
+    have hta : 0 < t + a := by linarith
+    have hs : Real.rpow (t + a) (1 / 3 : ℝ) *
+        similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ 0 t = Ψ 0 := by
+      rw [similarityAnsatz_apply, similarityVar_apply, zero_mul, ← mul_assoc,
+        hscale_inv hta, one_mul]
+    simp only [Y, hs, hΨ_inv_left 0 h0_ab, mul_zero]
+  · intro t ht
+    have hta : 0 < t + a := by linarith
+    have hs : Real.rpow (t + a) (1 / 3 : ℝ) *
+        similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ (movingBoundaryCurve gamma a t) t =
+        Ψ gamma := by
+      rw [simProfile_at_boundary Ψ hta, ← mul_assoc, hscale_inv hta, one_mul]
+    dsimp only [Y]
+    rw [hs, hΨ_inv_left gamma hg_ab, movingBoundaryCurve_apply, mul_comm]
+  · intro t ht ξ hξ
+    have hta : 0 < t + a := by linarith
+    have hx0_eq : similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ 0 t =
+        Real.rpow (t + a) (-1 / 3 : ℝ) * Ψ 0 := by
+      rw [similarityAnsatz_apply, similarityVar_apply, zero_mul]
+    have hxS_eq : similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ (movingBoundaryCurve gamma a t) t =
+        Real.rpow (t + a) (-1 / 3 : ℝ) * Ψ gamma := simProfile_at_boundary Ψ hta
+    have hle_x : similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ 0 t ≤
+        similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ (movingBoundaryCurve gamma a t) t := by
+      rw [hx0_eq, hxS_eq]
+      exact mul_le_mul_of_nonneg_left hΨ0g.le (Real.rpow_pos_of_pos hta _).le
+    rw [Set.uIcc_of_le hle_x] at hξ
+    have hprod_pos : 0 ≤ Real.rpow (t + a) (1 / 3 : ℝ) := (Real.rpow_pos_of_pos hta _).le
+    have hscaled_mem : Real.rpow (t + a) (1 / 3 : ℝ) * ξ ∈ Set.Ioo (Ψ a0) (Ψ b0) := by
+      have hlo : Ψ 0 ≤ Real.rpow (t + a) (1 / 3 : ℝ) * ξ := by
+        calc Ψ 0 = Real.rpow (t + a) (1 / 3 : ℝ) * (Real.rpow (t + a) (-1 / 3 : ℝ) * Ψ 0) := by
+              rw [← mul_assoc, hscale_inv hta, one_mul]
+          _ ≤ Real.rpow (t + a) (1 / 3 : ℝ) * ξ :=
+              mul_le_mul_of_nonneg_left (hx0_eq ▸ hξ.1) hprod_pos
+      have hhi : Real.rpow (t + a) (1 / 3 : ℝ) * ξ ≤ Ψ gamma := by
+        calc Real.rpow (t + a) (1 / 3 : ℝ) * ξ
+            ≤ Real.rpow (t + a) (1 / 3 : ℝ) * (Real.rpow (t + a) (-1 / 3 : ℝ) * Ψ gamma) :=
+              mul_le_mul_of_nonneg_left (hxS_eq ▸ hξ.2) hprod_pos
+          _ = Ψ gamma := by rw [← mul_assoc, hscale_inv hta, one_mul]
+      exact ⟨lt_of_lt_of_le hΨa0_0 hlo, lt_of_le_of_lt hhi hΨg_b0⟩
+    refine ⟨?_, ?_⟩
+    · have hr2 : ContinuousAt (fun p : ℝ × ℝ ↦ p.2 + a) (ξ, t) :=
+        continuousAt_snd.add continuousAt_const
+      have hr_cont : ContinuousAt (fun p : ℝ × ℝ ↦ Real.rpow (p.2 + a) (1 / 3 : ℝ)) (ξ, t) :=
+        hr2.rpow continuousAt_const (Or.inl hta.ne')
+      have hcont_g : ContinuousAt (fun p : ℝ × ℝ ↦ Real.rpow (p.2 + a) (1 / 3 : ℝ) * p.1) (ξ, t) :=
+        hr_cont.mul continuousAt_fst
+      have hnhds1 : ∀ᶠ p : ℝ × ℝ in 𝓝 (ξ, t),
+          Real.rpow (p.2 + a) (1 / 3 : ℝ) * p.1 ∈ Set.Ioo (Ψ a0) (Ψ b0) :=
+        hcont_g.preimage_mem_nhds (isOpen_Ioo.mem_nhds hscaled_mem)
+      have hnhds2 : ∀ᶠ p : ℝ × ℝ in 𝓝 (ξ, t), 0 < p.2 + a :=
+        hr2.preimage_mem_nhds (isOpen_Ioi.mem_nhds hta)
+      filter_upwards [hnhds1, hnhds2] with p hp1 hp2
+      have hvar : similarityVar a (1 / 3 : ℝ) (Y p.1 p.2) p.2 =
+          Ψ_inv (Real.rpow (p.2 + a) (1 / 3 : ℝ) * p.1) := by
+        dsimp only [Y]
+        rw [similarityVar_apply, mul_comm (Real.rpow (p.2 + a) (1 / 3 : ℝ)) _, mul_assoc,
+          rpow_mul_rpow_eq' hp2 (by norm_num : (1 / 3 : ℝ) + -(1 / 3 : ℝ) = 0)]
+        simp only [Real.rpow_eq_pow, Real.rpow_zero, mul_one]
+      rw [similarityAnsatz_apply, hvar, hΨ_inv_right _ (Set.Ioo_subset_Icc_self hp1),
+        ← mul_assoc, rpow_mul_rpow_eq' hp2 (by norm_num : (-1 / 3 : ℝ) + 1 / 3 = 0)]
+      simp only [Real.rpow_eq_pow, Real.rpow_zero, one_mul]
+    · have hvar : similarityVar a (1 / 3 : ℝ) (Y ξ t) t =
+          Ψ_inv (Real.rpow (t + a) (1 / 3 : ℝ) * ξ) := by
+        dsimp only [Y]
+        rw [similarityVar_apply, mul_comm (Real.rpow (t + a) (1 / 3 : ℝ)) _, mul_assoc,
+          rpow_mul_rpow_eq' hta (by norm_num : (1 / 3 : ℝ) + -(1 / 3 : ℝ) = 0)]
+        simp only [Real.rpow_eq_pow, Real.rpow_zero, mul_one]
+      rw [hvar]
+      exact hI_ab (hΨ_inv_mem _)
+  · intro t _
+    exact continuous_const.mul (hΨ_inv_cont.comp (continuous_const.mul continuous_id))
+  · intro ξ t ht
+    have hta : 0 < t + a := by linarith
+    have hr2 : ContinuousAt (fun τ : ℝ ↦ τ + a) t :=
+      continuousAt_id.add continuousAt_const
+    have hr_cont : ContinuousAt (fun τ ↦ Real.rpow (τ + a) (1 / 3 : ℝ)) t :=
+      hr2.rpow continuousAt_const (Or.inl hta.ne')
+    exact hr_cont.mul (hΨ_inv_cont.continuousAt.comp (hr_cont.mul continuousAt_const))
+  · intro t ht
+    have hta : 0 < t + a := by linarith
+    rw [similarityAnsatz_apply, similarityVar_apply, zero_mul, simProfile_at_boundary Ψ hta]
+    exact mul_lt_mul_of_pos_left hΨ0g (Real.rpow_pos_of_pos hta _)
+
 /-! ### 4. Uniqueness of Exponents and Boundary Parameters, and Non-Vacuity Witness -/
 
 /-- Uniqueness of the boundary exponent `j = -1` and boundary parameters
@@ -975,6 +1157,117 @@ theorem movingBoundary_exponents_and_params_unique {lam a gamma S0 L_m P_m H_0 j
     exact (mul_eq_zero.mp hbc01.symm).resolve_right (Real.rpow_pos_of_pos hta1 _).ne'
   exact ⟨hj, hLm, hPm, hH0⟩
 
+/-- Uniqueness of an independent flux exponent `i = -1` and coefficient `L_m = γ Ψ(γ)` in
+Equation `(3.6)` for an Ermakov–Painlevé II similarity profile `(3.5)` with `L_m ≠ 0` and
+`Ψ(γ) ≠ 0`. -/
+theorem movingBoundary_flux_exponent_unique {lam a gamma L_m i : ℝ}
+    {Ψ : ℝ → ℝ} {I : Set ℝ} (ha : 0 < a) (hgamma : 0 < gamma)
+    (hg_mem : gamma ∈ I) (hΨ_ode : IsErmakovPainleveIIProfileOn lam 0 Ψ I)
+    (hLm_ne : L_m ≠ 0) (hΨg_ne : Ψ gamma ≠ 0)
+    (hflux : ∀ t : ℝ, 0 < t →
+      stefanBoundaryOperator lam a (similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ)
+          (movingBoundaryCurve gamma a t) t =
+        L_m * Real.rpow (movingBoundaryCurve gamma a t) i *
+          deriv (movingBoundaryCurve gamma a) t) :
+    i = -1 ∧ L_m = gamma * Ψ gamma := by
+  have hode_g : deriv (deriv Ψ) gamma - 2 * (Ψ gamma) ^ 3 -
+      (lam / 3 : ℝ) * (Ψ gamma) ^ (-3 : ℤ) = (1 / 3 : ℝ) * gamma * Ψ gamma := by
+    linarith [(hΨ_ode gamma hg_mem).2.2.2]
+  have hrewrite : ∀ {t : ℝ}, 0 < t →
+      ((1 / 3 : ℝ) * gamma * Ψ gamma) * (t + a)⁻¹ =
+        L_m * ((1 / 3 : ℝ) * (t + a)⁻¹) *
+          Real.rpow (movingBoundaryCurve gamma a t) (i + 1) := by
+    intro t ht
+    have hta : 0 < t + a := by linarith
+    have hS_pos : 0 < movingBoundaryCurve gamma a t := movingBoundaryCurve_pos hgamma hta
+    have hft := hflux t ht
+    rw [stefanBoundaryOperator_similarity hta, simProfile_arg_at_boundary hta, hode_g] at hft
+    have hder : deriv (movingBoundaryCurve gamma a) t =
+        (movingBoundaryCurve gamma a t) * ((1 / 3 : ℝ) * (t + a)⁻¹) := by
+      have hinv := movingBoundaryCurve_inv_mul_deriv hgamma.ne' hta
+      field_simp [hS_pos.ne'] at hinv ⊢
+      linarith
+    rw [hder] at hft
+    have hpow : Real.rpow (movingBoundaryCurve gamma a t) i *
+        movingBoundaryCurve gamma a t =
+        Real.rpow (movingBoundaryCurve gamma a t) (i + 1) := by
+      conv_lhs => rhs; rw [← Real.rpow_one (movingBoundaryCurve gamma a t)]
+      exact rpow_mul_rpow_eq' hS_pos rfl
+    calc ((1 / 3 : ℝ) * gamma * Ψ gamma) * (t + a)⁻¹
+        = (t + a)⁻¹ * ((1 / 3 : ℝ) * gamma * Ψ gamma) := by ring
+      _ = L_m * Real.rpow (movingBoundaryCurve gamma a t) i *
+            (movingBoundaryCurve gamma a t * ((1 / 3 : ℝ) * (t + a)⁻¹)) := hft
+      _ = L_m * ((1 / 3 : ℝ) * (t + a)⁻¹) *
+            (Real.rpow (movingBoundaryCurve gamma a t) i * movingBoundaryCurve gamma a t) := by
+          ring
+      _ = L_m * ((1 / 3 : ℝ) * (t + a)⁻¹) *
+            Real.rpow (movingBoundaryCurve gamma a t) (i + 1) := by rw [hpow]
+  have hta1 : 0 < (1 : ℝ) + a := by linarith
+  have hta2 : 0 < (2 : ℝ) + a := by linarith
+  have hS1_pos : 0 < movingBoundaryCurve gamma a 1 := movingBoundaryCurve_pos hgamma hta1
+  have hS2_pos : 0 < movingBoundaryCurve gamma a 2 := movingBoundaryCurve_pos hgamma hta2
+  have h1 := hrewrite zero_lt_one
+  have h2 := hrewrite (by norm_num : (0 : ℝ) < 2)
+  have heq_rpow :
+      Real.rpow (movingBoundaryCurve gamma a 1) (i + 1) =
+        Real.rpow (movingBoundaryCurve gamma a 2) (i + 1) := by
+    have hf1 : L_m * ((1 / 3 : ℝ) * ((1 : ℝ) + a)⁻¹) *
+        Real.rpow (movingBoundaryCurve gamma a 1) (i + 1) * (1 + a) =
+        (1 / 3 : ℝ) * gamma * Ψ gamma := by
+      rw [← h1]
+      field_simp [hta1.ne']
+    have hf2 : L_m * ((1 / 3 : ℝ) * ((2 : ℝ) + a)⁻¹) *
+        Real.rpow (movingBoundaryCurve gamma a 2) (i + 1) * (2 + a) =
+        (1 / 3 : ℝ) * gamma * Ψ gamma := by
+      rw [← h2]
+      field_simp [hta2.ne']
+    have hclean1 : ((1 / 3 : ℝ) * L_m) *
+        Real.rpow (movingBoundaryCurve gamma a 1) (i + 1) =
+        (1 / 3 : ℝ) * gamma * Ψ gamma := by
+      calc ((1 / 3 : ℝ) * L_m) * Real.rpow (movingBoundaryCurve gamma a 1) (i + 1)
+          = L_m * ((1 / 3 : ℝ) * ((1 : ℝ) + a)⁻¹) *
+              Real.rpow (movingBoundaryCurve gamma a 1) (i + 1) * (1 + a) := by
+              field_simp [hta1.ne']
+        _ = (1 / 3 : ℝ) * gamma * Ψ gamma := hf1
+    have hclean2 : ((1 / 3 : ℝ) * L_m) *
+        Real.rpow (movingBoundaryCurve gamma a 2) (i + 1) =
+        (1 / 3 : ℝ) * gamma * Ψ gamma := by
+      calc ((1 / 3 : ℝ) * L_m) * Real.rpow (movingBoundaryCurve gamma a 2) (i + 1)
+          = L_m * ((1 / 3 : ℝ) * ((2 : ℝ) + a)⁻¹) *
+              Real.rpow (movingBoundaryCurve gamma a 2) (i + 1) * (2 + a) := by
+              field_simp [hta2.ne']
+        _ = (1 / 3 : ℝ) * gamma * Ψ gamma := hf2
+    have hne : (1 / 3 : ℝ) * L_m ≠ 0 := mul_ne_zero (by norm_num) hLm_ne
+    exact mul_left_cancel₀ hne (hclean1.trans hclean2.symm)
+  have hi1 : i + 1 = 0 := by
+    have hratio_pos : 0 < movingBoundaryCurve gamma a 1 / movingBoundaryCurve gamma a 2 :=
+      div_pos hS1_pos hS2_pos
+    have hratio_ne_one : movingBoundaryCurve gamma a 1 / movingBoundaryCurve gamma a 2 ≠ 1 := by
+      rw [ne_eq, div_eq_one_iff_eq hS2_pos.ne']
+      intro heq
+      rw [movingBoundaryCurve_apply, movingBoundaryCurve_apply,
+        mul_right_inj' hgamma.ne'] at heq
+      have hlt : Real.rpow (1 + a) (1 / 3 : ℝ) < Real.rpow (2 + a) (1 / 3 : ℝ) :=
+        Real.rpow_lt_rpow hta1.le (by linarith) (by norm_num)
+      linarith
+    have hpow1 : Real.rpow (movingBoundaryCurve gamma a 1 / movingBoundaryCurve gamma a 2) (i + 1) =
+        Real.rpow (movingBoundaryCurve gamma a 1 / movingBoundaryCurve gamma a 2) 0 := by
+      simp only [Real.rpow_eq_pow] at heq_rpow ⊢
+      rw [Real.div_rpow hS1_pos.le hS2_pos.le, heq_rpow,
+        div_self (Real.rpow_pos_of_pos hS2_pos _).ne', Real.rpow_zero]
+    exact (Real.rpow_right_inj hratio_pos hratio_ne_one).mp hpow1
+  have hi : i = -1 := by linarith
+  have hLm : L_m = gamma * Ψ gamma := by
+    rw [hi1] at h1
+    simp only [Real.rpow_eq_pow, Real.rpow_zero, mul_one] at h1
+    have hfac : (1 / 3 : ℝ) * ((1 : ℝ) + a)⁻¹ ≠ 0 :=
+      mul_ne_zero (by norm_num) (inv_ne_zero hta1.ne')
+    have heq : ((1 / 3 : ℝ) * ((1 : ℝ) + a)⁻¹) * (gamma * Ψ gamma) =
+        ((1 / 3 : ℝ) * ((1 : ℝ) + a)⁻¹) * L_m := by
+      linarith
+    exact (mul_left_cancel₀ hfac heq).symm
+  exact ⟨hi, hLm⟩
+
 /-- Non-vacuity witness: there exist positive `a, γ`, parameters `λ, S_0, L_m, P_m, H_0, j, k`,
 and a smooth profile `Ψ` strictly positive on `[0, γ]` with `Ψ'(0) ≠ 0` and `Ψ'(γ) ≠ 0` such
 that all algebraic moving-boundary relations `(3.7)`–`(3.9)` hold jointly without degeneracy. -/
@@ -1041,5 +1334,130 @@ theorem movingBoundary_consistent_parameter_witness :
   · rw [(hd2 0).deriv]
     dsimp [Ψ, Ψ'']
     norm_num
+
+/-- **ODE-level non-vacuity of the moving boundary reductions `(3.1)` and `(3.2)`–`(3.3)`**:
+for every `λ ∈ ℝ` and `a > 0`, Picard–Lindelöf yields `γ > 0`, a convex open interval
+`I ⊇ [0, γ]`, a solution `Ψ` of `(2.9)` (`ζ = 0`) with `Ψ > 0` and `Ψ' > 0` on `I`, and a
+spatial inverse `Y` solving both the extended mKdV moving boundary problem `(3.1)` and the
+reciprocal moving boundary problem `(3.2)`–`(3.3)` on a nonempty reciprocal spatial wedge. -/
+theorem ermakovPainleveII_movingBoundary_nonvacuous (lam a : ℝ) (ha : 0 < a) :
+    ∃ (gamma : ℝ) (I : Set ℝ) (Ψ : ℝ → ℝ) (Y : ℝ → ℝ → ℝ),
+      0 < gamma ∧ IsOpen I ∧ Convex ℝ I ∧ Set.Icc 0 gamma ⊆ I ∧
+      IsErmakovPainleveIIProfileOn lam 0 Ψ I ∧
+      (∀ ξ ∈ I, 0 < Ψ ξ ∧ 0 < deriv Ψ ξ) ∧
+      IsExtendedMKdVMovingBoundarySol lam a gamma (movingBoundaryInit gamma a)
+        (gamma * Ψ gamma) (gamma * Ψ gamma) 0 (-1) (-1)
+        (similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ) ∧
+      IsReciprocalMovingBoundarySol lam a gamma (movingBoundaryInit gamma a)
+        (gamma * Ψ gamma) (gamma * Ψ gamma) 0 (-1) (-1)
+        (reciprocalSimilarityProfile a Ψ Y)
+        (similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ) ∧
+      (∀ t : ℝ, 0 < t →
+        similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ 0 t <
+          similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ (movingBoundaryCurve gamma a t) t) := by
+  let F : ℝ × ℝ × ℝ → ℝ × ℝ × ℝ := fun q ↦
+    ((1 : ℝ), q.2.2, 2 * q.2.1 ^ 3 + (1 / 3 : ℝ) * q.1 * q.2.1 +
+      (lam / 3 : ℝ) * (q.2.1 ^ 3)⁻¹)
+  have hF_c1 : ContDiffAt ℝ 1 F ((0 : ℝ), (1 : ℝ), (1 : ℝ)) := by
+    have h1 : ContDiffAt ℝ 1 (fun _ : ℝ × ℝ × ℝ ↦ (1 : ℝ)) ((0 : ℝ), (1 : ℝ), (1 : ℝ)) :=
+      contDiffAt_const
+    have h2 : ContDiffAt ℝ 1 (fun q : ℝ × ℝ × ℝ ↦ q.2.2) ((0 : ℝ), (1 : ℝ), (1 : ℝ)) :=
+      contDiffAt_snd.snd
+    have hq1 : ContDiffAt ℝ 1 (fun q : ℝ × ℝ × ℝ ↦ q.1) ((0 : ℝ), (1 : ℝ), (1 : ℝ)) :=
+      contDiffAt_fst
+    have hqu : ContDiffAt ℝ 1 (fun q : ℝ × ℝ × ℝ ↦ q.2.1) ((0 : ℝ), (1 : ℝ), (1 : ℝ)) :=
+      contDiffAt_snd.fst
+    have h3 : ContDiffAt ℝ 1
+        (fun q : ℝ × ℝ × ℝ ↦ 2 * q.2.1 ^ 3 + (1 / 3 : ℝ) * q.1 * q.2.1 +
+          (lam / 3 : ℝ) * (q.2.1 ^ 3)⁻¹)
+        ((0 : ℝ), (1 : ℝ), (1 : ℝ)) :=
+      ((contDiffAt_const.mul (hqu.pow 3)).add
+        ((contDiffAt_const.mul hq1).mul hqu)).add
+        (contDiffAt_const.mul ((hqu.pow 3).inv (by norm_num)))
+    exact h1.prodMk (h2.prodMk h3)
+  obtain ⟨α, hα0, ε, hε_pos, hα_ode⟩ :=
+    hF_c1.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt₀ (0 : ℝ)
+  have hα_at0 : HasDerivAt α (F (α 0)) 0 :=
+    hα_ode 0 (by simpa [sub_zero, zero_add] using hε_pos)
+  have hα_cont0 : ContinuousAt α 0 := hα_at0.continuousAt
+  have hpos_nhds : ∀ᶠ s in 𝓝 (0 : ℝ), 0 < (α s).2.1 ∧ 0 < (α s).2.2 := by
+    have hu_nhds : ∀ᶠ s in 𝓝 (0 : ℝ), 0 < (α s).2.1 :=
+      continuousAt_const.eventually_lt (continuous_snd.fst.continuousAt.comp hα_cont0)
+        (by rw [hα0]; norm_num)
+    have hv_nhds : ∀ᶠ s in 𝓝 (0 : ℝ), 0 < (α s).2.2 :=
+      continuousAt_const.eventually_lt (continuous_snd.snd.continuousAt.comp hα_cont0)
+        (by rw [hα0]; norm_num)
+    exact hu_nhds.and hv_nhds
+  obtain ⟨δ', hδ'_pos, hδ'_sub⟩ := Metric.eventually_nhds_iff.mp hpos_nhds
+  let δ : ℝ := min ε δ'
+  have hδ_pos : 0 < δ := lt_min hε_pos hδ'_pos
+  let I : Set ℝ := Set.Ioo (-δ) δ
+  let gamma : ℝ := δ / 2
+  have hgamma_pos : 0 < gamma := by dsimp [gamma]; linarith
+  have hI_open : IsOpen I := isOpen_Ioo
+  have hI_conv : Convex ℝ I := convex_Ioo (-δ) δ
+  have hI_sub : Set.Icc 0 gamma ⊆ I := by
+    intro ξ hξ
+    refine ⟨by linarith [hξ.1], by dsimp [gamma] at hξ; linarith [hξ.2]⟩
+  have hI_sub_eps : I ⊆ Set.Ioo (0 - ε) (0 + ε) := by
+    intro ξ hξ
+    refine ⟨by linarith [hξ.1, min_le_left ε δ'], by linarith [hξ.2, min_le_left ε δ']⟩
+  have hα1_eq : ∀ ξ ∈ I, (α ξ).1 = ξ := by
+    have hdiff_sub : ∀ s ∈ I, HasDerivAt (fun τ ↦ (α τ).1 - τ) 0 s := by
+      intro s hs
+      have h1 : HasDerivAt (fun τ ↦ (α τ).1) 1 s :=
+        (hα_ode s (hI_sub_eps hs)).fst
+      have hsub : HasDerivAt (fun τ ↦ (α τ).1 - τ) (1 - 1) s :=
+        h1.sub (hasDerivAt_id s)
+      simpa using hsub
+    intro ξ hξ
+    have h0_mem : (0 : ℝ) ∈ I := ⟨by linarith, hδ_pos⟩
+    have hconst : (α ξ).1 - ξ = (α 0).1 - 0 :=
+      hI_conv.is_const_of_fderivWithin_eq_zero
+        (fun s hs ↦ (hdiff_sub s hs).differentiableAt.differentiableWithinAt)
+        (fun s hs ↦ by
+          simp [(hdiff_sub s hs).hasFDerivAt.hasFDerivWithinAt.fderivWithin
+            (hI_open.uniqueDiffWithinAt hs)])
+        hξ h0_mem
+    rw [hα0] at hconst
+    linarith
+  let Ψ : ℝ → ℝ := fun ξ ↦ (α ξ).2.1
+  have hpos_I : ∀ ξ ∈ I, 0 < Ψ ξ ∧ 0 < (α ξ).2.2 := by
+    intro ξ hξ
+    refine hδ'_sub (y := ξ) ?_
+    rw [Real.dist_eq, sub_zero, abs_lt]
+    exact ⟨by linarith [hξ.1, min_le_right ε δ'], by linarith [hξ.2, min_le_right ε δ']⟩
+  have hΨ_deriv : ∀ ξ ∈ I, HasDerivAt Ψ (α ξ).2.2 ξ :=
+    fun ξ hξ ↦ (hα_ode ξ (hI_sub_eps hξ)).snd.fst
+  have hΨ_deriv_pos : ∀ ξ ∈ I, 0 < deriv Ψ ξ := by
+    intro ξ hξ
+    rw [(hΨ_deriv ξ hξ).deriv]
+    exact (hpos_I ξ hξ).2
+  have hΨ_ode : IsErmakovPainleveIIProfileOn lam 0 Ψ I := by
+    intro ξ hξ
+    have hΨ0 : 0 < Ψ ξ := (hpos_I ξ hξ).1
+    have h1 : DifferentiableAt ℝ Ψ ξ := (hΨ_deriv ξ hξ).differentiableAt
+    have hev : deriv Ψ =ᶠ[𝓝 ξ] fun τ ↦ (α τ).2.2 := by
+      filter_upwards [hI_open.mem_nhds hξ] with τ hτ
+      exact (hΨ_deriv τ hτ).deriv
+    have h2_raw : HasDerivAt (fun τ ↦ (α τ).2.2)
+        (2 * Ψ ξ ^ 3 + (1 / 3 : ℝ) * ξ * Ψ ξ + (lam / 3 : ℝ) * (Ψ ξ) ^ (-3 : ℤ)) ξ := by
+      have hraw := (hα_ode ξ (hI_sub_eps hξ)).snd.snd
+      dsimp [F] at hraw
+      rw [hα1_eq ξ hξ, show (Ψ ξ ^ 3)⁻¹ = (Ψ ξ) ^ (-3 : ℤ) from by
+        rw [show (-3 : ℤ) = -(3 : ℕ) from rfl, zpow_neg, zpow_natCast]] at hraw
+      exact hraw
+    have h2 : HasDerivAt (deriv Ψ)
+        (2 * Ψ ξ ^ 3 + (1 / 3 : ℝ) * ξ * Ψ ξ + (lam / 3 : ℝ) * (Ψ ξ) ^ (-3 : ℤ)) ξ :=
+      h2_raw.congr_of_eventuallyEq hev
+    refine ⟨hΨ0.ne', h1, h2.differentiableAt, ?_⟩
+    rw [h2.deriv]
+    ring
+  obtain ⟨Y, hRec, hWedge⟩ := ermakovPainleveII_solves_reciprocalMovingBoundary_of_deriv_pos
+    ha hgamma_pos hI_open hI_conv hI_sub hΨ_ode hΨ_deriv_pos
+  have hExt := ermakovPainleveII_solves_extendedMKdVMovingBoundary
+    ha hgamma_pos hI_open hI_sub hΨ_ode
+  exact ⟨gamma, I, Ψ, Y, hgamma_pos, hI_open, hI_conv, hI_sub, hΨ_ode,
+    fun ξ hξ ↦ ⟨(hpos_I ξ hξ).1, hΨ_deriv_pos ξ hξ⟩, hExt, hRec, hWedge⟩
 
 end Papers.arxiv_2608_00681

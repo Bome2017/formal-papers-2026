@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joe Fox, Thomas Garrity, "The Natural
    Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal
-   Symmetry from Young Conjugation", arXiv:2606.28014 (v1), https://arxiv.org/abs/2606.28014.
+   Symmetry from Young Conjugation", arXiv:2606.28014 (v2), https://arxiv.org/abs/2606.28014.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,8 +19,8 @@ public import Papers.arxiv_2606_28014.YoungConjugation
 
 Formalization of Sections 8.2–8.3 of Joe Fox and Thomas Garrity,
 *The Natural Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An
-Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v1`, `Fox-tree_structure.tex`,
-lines 1279–1628).
+Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v2`,
+`Garrity-Fox_Tree_Structure.tex`, lines 1279–1627).
 
 ## Main declarations
 
@@ -50,7 +50,8 @@ lines 1279–1628).
 
 ## Source correspondence
 
-Compiled `Fox-tree_structure.tex` (`arXiv:2606.28014v1`, Sections 8.2–8.3, lines 1279–1628):
+Compiled `Garrity-Fox_Tree_Structure.tex` (`arXiv:2606.28014v2`, Sections 8.2–8.3, lines
+1279–1627):
 - Section 8.2 (lines 1279–1591): subdomain duality, commuting
   branch diagrams (`youngConj_extTriStepZero`, `youngConj_extTriStepOne`,
   `extTriStepZero_youngConj_extTriStepZero`, `extTriStepOne_youngConj_extTriStepOne`), refined
@@ -60,19 +61,18 @@ Compiled `Fox-tree_structure.tex` (`arXiv:2606.28014v1`, Sections 8.2–8.3, lin
 
 ## Formalization notes
 
-- Line 1408 (`Fox-tree_structure.tex`): inside the proof of `\label{internal symmetry}`, the
-  second case writes $\tilde{\triangle}_0 \cap \tilde{\nabla}_0$ where the displayed condition
+- Line 1408 (`Garrity-Fox_Tree_Structure.tex`): inside the proof of Proposition 8.6,
+  the second case writes $\tilde{\triangle}_0 \cap \tilde{\nabla}_0$ where the displayed condition
   $k_0 < k_m$ corresponds to $\tilde{\triangle}_0 \cap \tilde{\nabla}_1$; the proposition
   statement itself (lines 1370–1376) is accurate.
-- Line 1624 (`Fox-tree_structure.tex`): in the $m = 1$ specialization of $\mathcal{Y}_A$, the
-  multiplicity coordinate prints `[(N-tu + u (t_{m-1}- t_m) (1- t)]` with a missing closing
-  parenthesis and a stray factor $(t_{m-1} - t_m)$ from the $m \ge 2$ display on line 1615. The
-  repaired formula $[(N - tu + u)(1 - t)]$ is proved in `affineYoungConj_one`, checked on a
-  concrete involution witness in `affineYoungConj_one_witness`, and contrasted with the printed
-  formula in `affineYoungConj_one_sourceFormula_counterexample`.
+- Line 1624 (`Garrity-Fox_Tree_Structure.tex`): in `arXiv:2606.28014v2`, Section 8.3 already
+  prints the corrected $m = 1$ formula `[(N - tu + u)(1 - t)]` (fixing an earlier draft typo that
+  printed `[(N - tu + u (t_{m-1} - t_m)(1 - t)]`). `affineYoungConj_one` formalizes the `v2`
+  formula directly, `affineYoungConj_one_witness` checks it on a concrete point, and
+  `affineYoungConj_one_sourceFormula_counterexample` is retained as a historical witness.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_28014
 
@@ -114,7 +114,8 @@ theorem youngConj_mem_extNablaZero_iff {m : ℕ} [NeZero m] {N : ℝ}
     youngConj m p ∈ extNablaZero m N ↔ p ∈ extTriZero m N := by
   simp only [mem_extNablaZero_iff, mem_extTriZero_iff, mem_triConeZero_iff,
     youngConj_mem_partSpace_iff, youngConj_snd_last, youngConj_snd_zero]
-  exact and_congr_right fun hp ↦ ⟨fun h ↦ ⟨hp.1, by linarith⟩, fun h ↦ by linarith [h.2]⟩
+  exact and_congr_right fun hp ↦
+    ⟨fun h ↦ ⟨(mem_partSpace_iff.mp hp).1, by linarith⟩, fun h ↦ by linarith [h.2]⟩
 
 /-- Dual characterization of $\tilde{\nabla}_1(N)$ under $\mathcal{Y}$:
 $\mathcal{Y}(p) \in \tilde{\nabla}_1(N) \iff p \in \tilde{\triangle}_1(N)$. -/
@@ -123,7 +124,8 @@ theorem youngConj_mem_extNablaOne_iff {m : ℕ} [NeZero m] {N : ℝ}
     youngConj m p ∈ extNablaOne m N ↔ p ∈ extTriOne m N := by
   simp only [mem_extNablaOne_iff, mem_extTriOne_iff, mem_triConeOne_iff,
     youngConj_mem_partSpace_iff, youngConj_snd_last, youngConj_snd_zero]
-  exact and_congr_right fun hp ↦ ⟨fun h ↦ ⟨hp.1, by linarith⟩, fun h ↦ by linarith [h.2]⟩
+  exact and_congr_right fun hp ↦
+    ⟨fun h ↦ ⟨(mem_partSpace_iff.mp hp).1, by linarith⟩, fun h ↦ by linarith [h.2]⟩
 
 /-- Dual characterization of $\tilde{\nabla}_D(N)$ under $\mathcal{Y}$:
 $\mathcal{Y}(p) \in \tilde{\nabla}_D(N) \iff p \in \tilde{\triangle}_D(N)$. -/
@@ -132,7 +134,8 @@ theorem youngConj_mem_extNablaDiag_iff {m : ℕ} [NeZero m] {N : ℝ}
     youngConj m p ∈ extNablaDiag m N ↔ p ∈ extTriDiag m N := by
   simp only [mem_extNablaDiag_iff, mem_extTriDiag_iff, mem_triConeDiag_iff,
     youngConj_mem_partSpace_iff, youngConj_snd_last, youngConj_snd_zero]
-  exact and_congr_right fun hp ↦ ⟨fun h ↦ ⟨hp.1, by linarith⟩, fun h ↦ by linarith [h.2]⟩
+  exact and_congr_right fun hp ↦
+    ⟨fun h ↦ ⟨(mem_partSpace_iff.mp hp).1, by linarith⟩, fun h ↦ by linarith [h.2]⟩
 
 /-- Dual characterization of $\tilde{\triangle}_0(N)$ under $\mathcal{Y}$:
 $\mathcal{Y}(p) \in \tilde{\triangle}_0(N) \iff p \in \tilde{\nabla}_0(N)$. -/
@@ -143,7 +146,8 @@ theorem youngConj_mem_extTriZero_iff {m : ℕ} [NeZero m] {N : ℝ}
   simp only [mem_extTriZero_iff, mem_triConeZero_iff, mem_extNablaZero_iff,
     youngConj_mem_partSpace_iff]
   exact and_congr_right fun hp ↦
-    ⟨fun h ↦ by linarith [h.2], fun h ↦ ⟨(youngConj_mem_partSpace hp).1, by linarith⟩⟩
+    ⟨fun h ↦ by linarith [h.2],
+      fun h ↦ ⟨(mem_partSpace_iff.mp (youngConj_mem_partSpace hp)).1, by linarith⟩⟩
 
 /-- Dual characterization of $\tilde{\triangle}_1(N)$ under $\mathcal{Y}$:
 $\mathcal{Y}(p) \in \tilde{\triangle}_1(N) \iff p \in \tilde{\nabla}_1(N)$. -/
@@ -154,7 +158,8 @@ theorem youngConj_mem_extTriOne_iff {m : ℕ} [NeZero m] {N : ℝ}
   simp only [mem_extTriOne_iff, mem_triConeOne_iff, mem_extNablaOne_iff,
     youngConj_mem_partSpace_iff]
   exact and_congr_right fun hp ↦
-    ⟨fun h ↦ by linarith [h.2], fun h ↦ ⟨(youngConj_mem_partSpace hp).1, by linarith⟩⟩
+    ⟨fun h ↦ by linarith [h.2],
+      fun h ↦ ⟨(mem_partSpace_iff.mp (youngConj_mem_partSpace hp)).1, by linarith⟩⟩
 
 /-- Dual characterization of $\tilde{\triangle}_D(N)$ under $\mathcal{Y}$:
 $\mathcal{Y}(p) \in \tilde{\triangle}_D(N) \iff p \in \tilde{\nabla}_D(N)$. -/
@@ -165,7 +170,8 @@ theorem youngConj_mem_extTriDiag_iff {m : ℕ} [NeZero m] {N : ℝ}
   simp only [mem_extTriDiag_iff, mem_triConeDiag_iff, mem_extNablaDiag_iff,
     youngConj_mem_partSpace_iff]
   exact and_congr_right fun hp ↦
-    ⟨fun h ↦ by linarith [h.2], fun h ↦ ⟨(youngConj_mem_partSpace hp).1, by linarith⟩⟩
+    ⟨fun h ↦ by linarith [h.2],
+      fun h ↦ ⟨(mem_partSpace_iff.mp (youngConj_mem_partSpace hp)).1, by linarith⟩⟩
 
 /-- Bijection $\mathcal{Y} : \tilde{\triangle}_0(N) \to \tilde{\nabla}_0(N)$. -/
 theorem bijOn_youngConj_extTriZero_extNablaZero {m : ℕ} [NeZero m] (N : ℝ) :
@@ -246,9 +252,9 @@ theorem youngConj_extTriStepZero {m : ℕ} [NeZero m]
       have hm : 0 < m := NeZero.pos m
       by_cases hr : r = 0
       · subst hr; simp only [Fin.val_zero, Nat.sub_zero, ite_true]
-        have hlast : (⟨m, Nat.lt_succ_self m⟩ : Fin (m + 1)) = Fin.last m := rfl
+        have hlast : (⟨m, Nat.lt_succ_self m⟩ : Fin (m + 1)) = Fin.last m := by rfl
         have hcast : (⟨m - 1, by omega⟩ : Fin (m + 1)) =
-            (⟨m - 1, Nat.sub_lt hm Nat.one_pos⟩ : Fin m).castSucc := rfl
+            (⟨m - 1, Nat.sub_lt hm Nat.one_pos⟩ : Fin m).castSucc := by rfl
         rw [hlast, hcast, triStepZero_last, triStepZero_castSucc, Fin.succ_mk,
           show (⟨m - 1 + 1, by omega⟩ : Fin (m + 1)) = Fin.last m from Fin.ext (by simp; omega),
           youngConj_snd_zero, youngConj_snd_last]
@@ -355,48 +361,48 @@ def regionI (m : ℕ) [NeZero m] (N : ℝ) : Set ((Fin (m + 1) → ℝ) × (Fin 
   extTriZero m N ∩ extNablaOne m N
 
 lemma regionI_def (m : ℕ) [NeZero m] (N : ℝ) :
-    regionI m N = extTriZero m N ∩ extNablaOne m N := rfl
+    regionI m N = extTriZero m N ∩ extNablaOne m N := by rfl
 
 @[simp, grind =]
 lemma mem_regionI_iff {m : ℕ} [NeZero m] {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} :
-    p ∈ regionI m N ↔ p ∈ extTriZero m N ∧ p ∈ extNablaOne m N := .rfl
+    p ∈ regionI m N ↔ p ∈ extTriZero m N ∧ p ∈ extNablaOne m N := by rfl
 
 /-- Region II of $\mathcal{P}_m(N)$: $\tilde{\triangle}_1(N) \cap \tilde{\nabla}_1(N)$. -/
 def regionII (m : ℕ) [NeZero m] (N : ℝ) : Set ((Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :=
   extTriOne m N ∩ extNablaOne m N
 
 lemma regionII_def (m : ℕ) [NeZero m] (N : ℝ) :
-    regionII m N = extTriOne m N ∩ extNablaOne m N := rfl
+    regionII m N = extTriOne m N ∩ extNablaOne m N := by rfl
 
 @[simp, grind =]
 lemma mem_regionII_iff {m : ℕ} [NeZero m] {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} :
-    p ∈ regionII m N ↔ p ∈ extTriOne m N ∧ p ∈ extNablaOne m N := .rfl
+    p ∈ regionII m N ↔ p ∈ extTriOne m N ∧ p ∈ extNablaOne m N := by rfl
 
 /-- Region III of $\mathcal{P}_m(N)$: $\tilde{\triangle}_1(N) \cap \tilde{\nabla}_0(N)$. -/
 def regionIII (m : ℕ) [NeZero m] (N : ℝ) : Set ((Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :=
   extTriOne m N ∩ extNablaZero m N
 
 lemma regionIII_def (m : ℕ) [NeZero m] (N : ℝ) :
-    regionIII m N = extTriOne m N ∩ extNablaZero m N := rfl
+    regionIII m N = extTriOne m N ∩ extNablaZero m N := by rfl
 
 @[simp, grind =]
 lemma mem_regionIII_iff {m : ℕ} [NeZero m] {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} :
-    p ∈ regionIII m N ↔ p ∈ extTriOne m N ∧ p ∈ extNablaZero m N := .rfl
+    p ∈ regionIII m N ↔ p ∈ extTriOne m N ∧ p ∈ extNablaZero m N := by rfl
 
 /-- Region IV of $\mathcal{P}_m(N)$: $\tilde{\triangle}_0(N) \cap \tilde{\nabla}_0(N)$. -/
 def regionIV (m : ℕ) [NeZero m] (N : ℝ) : Set ((Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :=
   extTriZero m N ∩ extNablaZero m N
 
 lemma regionIV_def (m : ℕ) [NeZero m] (N : ℝ) :
-    regionIV m N = extTriZero m N ∩ extNablaZero m N := rfl
+    regionIV m N = extTriZero m N ∩ extNablaZero m N := by rfl
 
 @[simp, grind =]
 lemma mem_regionIV_iff {m : ℕ} [NeZero m] {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} :
-    p ∈ regionIV m N ↔ p ∈ extTriZero m N ∧ p ∈ extNablaZero m N := .rfl
+    p ∈ regionIV m N ↔ p ∈ extTriZero m N ∧ p ∈ extNablaZero m N := by rfl
 
 /-- Characterization of $\mathcal{Y}(p) \in \mathrm{Region\ I}$. -/
 @[grind =]
@@ -457,7 +463,8 @@ private lemma scale_mem_partSpace_of_pos {m : ℕ} {N : ℝ} (hN : 0 < N)
   intro c
   have hD : 0 < ∑ i : Fin (m + 1), lam i * k i :=
     Finset.sum_pos (fun i _ ↦ mul_pos (triCone_pos hlam i) (hk i)) Finset.univ_nonempty
-  refine ⟨⟨hlam, fun i ↦ mul_pos (div_pos hN hD) (hk i), ?_⟩, div_pos hN hD⟩
+  refine ⟨mem_partSpace_iff.mpr ⟨hlam, fun i ↦ mul_pos (div_pos hN hD) (hk i), ?_⟩,
+    div_pos hN hD⟩
   have hmul : ∀ i : Fin (m + 1), lam i * (c * k i) = c * (lam i * k i) := fun _ ↦ by ring
   simp_rw [hmul, ← Finset.mul_sum]
   exact div_mul_cancel₀ N hD.ne'
@@ -473,7 +480,7 @@ theorem nonempty_regions_I_to_IV {m : ℕ} [NeZero m] {N : ℝ} (hN : 0 < N) :
     rw [mem_triConeZero_iff, mem_triCone_iff_succ]
     refine ⟨⟨fun i ↦ ?_, by dsimp [lam0]; linarith⟩, ?_⟩
     · dsimp [lam0]; simp only [Nat.cast_add, Nat.cast_one]; linarith
-    · dsimp [lam0]; simp only [Nat.cast_one]; linarith
+    · dsimp [lam0]; simp only [val_idx1, Nat.cast_one]; linarith
   let lam1 : Fin (m + 1) → ℝ := fun i ↦ if i = 0 then 3 * m + 1 else m + 1 - i.val
   have hlam1 : lam1 ∈ triConeOne m := by
     rw [mem_triConeOne_iff, mem_triCone_iff_succ]
@@ -494,14 +501,18 @@ theorem nonempty_regions_I_to_IV {m : ℕ} [NeZero m] {N : ℝ} (hN : 0 < N) :
   let k1 : Fin (m + 1) → ℝ := fun i ↦ i.val + 1
   have hk1 : ∀ i, 0 < k1 i := fun i ↦ by dsimp [k1]; positivity
   have hk1_lt : k1 0 < k1 (Fin.last m) := by dsimp [k1]; simp only [Nat.cast_zero]; linarith
-  obtain ⟨hp01, hc01⟩ := scale_mem_partSpace_of_pos hN hlam0.1 hk1
-  obtain ⟨hp11, hc11⟩ := scale_mem_partSpace_of_pos hN hlam1.1 hk1
-  obtain ⟨hp10, hc10⟩ := scale_mem_partSpace_of_pos hN hlam1.1 hk0
-  obtain ⟨hp00, hc00⟩ := scale_mem_partSpace_of_pos hN hlam0.1 hk0
-  exact ⟨⟨_, ⟨hp01, hlam0⟩, ⟨hp01, mul_lt_mul_of_pos_left hk1_lt hc01⟩⟩,
-    ⟨_, ⟨hp11, hlam1⟩, ⟨hp11, mul_lt_mul_of_pos_left hk1_lt hc11⟩⟩,
-    ⟨_, ⟨hp10, hlam1⟩, ⟨hp10, mul_lt_mul_of_pos_left hk0_lt hc10⟩⟩,
-    ⟨_, ⟨hp00, hlam0⟩, ⟨hp00, mul_lt_mul_of_pos_left hk0_lt hc00⟩⟩⟩
+  obtain ⟨hp01, hc01⟩ := scale_mem_partSpace_of_pos hN (mem_triConeZero_iff.mp hlam0).1 hk1
+  obtain ⟨hp11, hc11⟩ := scale_mem_partSpace_of_pos hN (mem_triConeOne_iff.mp hlam1).1 hk1
+  obtain ⟨hp10, hc10⟩ := scale_mem_partSpace_of_pos hN (mem_triConeOne_iff.mp hlam1).1 hk0
+  obtain ⟨hp00, hc00⟩ := scale_mem_partSpace_of_pos hN (mem_triConeZero_iff.mp hlam0).1 hk0
+  exact ⟨⟨_, mem_extTriZero_iff.mpr ⟨hp01, hlam0⟩,
+      mem_extNablaOne_iff.mpr ⟨hp01, mul_lt_mul_of_pos_left hk1_lt hc01⟩⟩,
+    ⟨_, mem_extTriOne_iff.mpr ⟨hp11, hlam1⟩,
+      mem_extNablaOne_iff.mpr ⟨hp11, mul_lt_mul_of_pos_left hk1_lt hc11⟩⟩,
+    ⟨_, mem_extTriOne_iff.mpr ⟨hp10, hlam1⟩,
+      mem_extNablaZero_iff.mpr ⟨hp10, mul_lt_mul_of_pos_left hk0_lt hc10⟩⟩,
+    ⟨_, mem_extTriZero_iff.mpr ⟨hp00, hlam0⟩,
+      mem_extNablaZero_iff.mpr ⟨hp00, mul_lt_mul_of_pos_left hk0_lt hc00⟩⟩⟩
 
 end InternalSymmetry
 
@@ -526,21 +537,21 @@ lemma affineYoungConj_def (m : ℕ) (N : ℝ) (q : (Fin m → ℝ) × (Fin m →
        (fun i : Fin m ↦ (u₀ + ∑ j : Fin m, if j.val + i.val + 1 < m then q.2 j else 0) / S,
         fun i : Fin m ↦
           S * ((Fin.cases 1 q.1 : Fin (m + 1) → ℝ) ⟨m - 1 - i.val, by omega⟩ -
-            (Fin.cases 1 q.1 : Fin (m + 1) → ℝ) ⟨m - i.val, by omega⟩))) := rfl
+            (Fin.cases 1 q.1 : Fin (m + 1) → ℝ) ⟨m - i.val, by omega⟩))) := by rfl
 
 @[simp, grind =]
 lemma affineYoungConj_fst_apply (m : ℕ) (N : ℝ) (q : (Fin m → ℝ) × (Fin m → ℝ)) (i : Fin m) :
     (affineYoungConj m N q).1 i =
       (N - ∑ j : Fin m, q.1 j * q.2 j +
           ∑ j : Fin m, if j.val + i.val + 1 < m then q.2 j else 0) /
-        (N - ∑ j : Fin m, q.1 j * q.2 j + ∑ j : Fin m, q.2 j) := rfl
+        (N - ∑ j : Fin m, q.1 j * q.2 j + ∑ j : Fin m, q.2 j) := by rfl
 
 @[simp, grind =]
 lemma affineYoungConj_snd_apply (m : ℕ) (N : ℝ) (q : (Fin m → ℝ) × (Fin m → ℝ)) (i : Fin m) :
     (affineYoungConj m N q).2 i =
       (N - ∑ j : Fin m, q.1 j * q.2 j + ∑ j : Fin m, q.2 j) *
         ((Fin.cases 1 q.1 : Fin (m + 1) → ℝ) ⟨m - 1 - i.val, by omega⟩ -
-          (Fin.cases 1 q.1 : Fin (m + 1) → ℝ) ⟨m - i.val, by omega⟩) := rfl
+          (Fin.cases 1 q.1 : Fin (m + 1) → ℝ) ⟨m - i.val, by omega⟩) := by rfl
 
 /-- Specialization of `affineYoungConj` to dimension $m = 1$:
 $(t, u) \mapsto ((N - tu) / (N - tu + u),\; (N - tu + u)(1 - t))$. -/
@@ -611,7 +622,7 @@ $\pi(\mathcal{Y}(p)) = \mathcal{Y}_A(\pi(p))$ on $\mathcal{P}_m(N)$. -/
 theorem affineProj_youngConj {m : ℕ} {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} (hp : p ∈ partSpace m N) :
     affineProj m (youngConj m p) = affineYoungConj m N (affineProj m p) := by
-  have hp0 : p.1 0 ≠ 0 := triCone_ne_zero hp.1 0
+  have hp0 : p.1 0 ≠ 0 := triCone_ne_zero (mem_partSpace_iff.mp hp).1 0
   rw [affineYoungConj_eq_affineProj_youngConj, affineSection_affineProj hp, teichNorm_def,
     youngConj_teichSmul, affineProj_teichSmul m hp0]
 
@@ -701,25 +712,28 @@ theorem affineYoungConj_mem_domain {m : ℕ} {N : ℝ} {q : (Fin m → ℝ) × (
         simpa using ht_anti (Fin.succ_lt_succ_iff.mp hab)
     · simpa using ht_pos r
   have hy_part : youngConj m (affineSection m N q) ∈ partSpace m N := youngConj_mem_partSpace
-    ⟨hlift_cone, Fin.cases (by simpa using hu0_pos) (fun r ↦ by simpa using hu_pos r),
-      sum_mul_affineSection_local m N q⟩
+    (mem_partSpace_iff.mpr
+      ⟨hlift_cone, Fin.cases (by simpa using hu0_pos) (fun r ↦ by simpa using hu_pos r),
+        sum_mul_affineSection_local m N q⟩)
+  have hy_part' := mem_partSpace_iff.mp hy_part
+  have hy_cone' := mem_triCone_iff.mp hy_part'.1
   let p := youngConj m (affineSection m N q)
-  have hp0 : 0 < p.1 0 := triCone_pos hy_part.1 0
+  have hp0 : 0 < p.1 0 := triCone_pos hy_part'.1 0
   have hu0' : N - ∑ j : Fin m, (affineYoungConj m N q).1 j * (affineYoungConj m N q).2 j =
       p.1 0 * p.2 0 := by
     have hterm : ∀ j : Fin m, (affineYoungConj m N q).1 j * (affineYoungConj m N q).2 j =
         p.1 j.succ * p.2 j.succ := fun j ↦ sum_mul_affineYoungConj_eq hp0.ne' j
-    simp_rw [hterm]; rw [← hy_part.2.2, Fin.sum_univ_succ]; ring
+    simp_rw [hterm]; rw [← hy_part'.2.2, Fin.sum_univ_succ]; ring
   refine ⟨hS, fun i ↦ ?_, fun a b hab ↦ ?_, fun i ↦ ?_, fun i ↦ ?_, ?_⟩
   · rw [affineYoungConj_eq_affineProj_youngConj, affineProj_fst]
-    exact (div_lt_one hp0).mpr (hy_part.1.1 (Fin.succ_pos i))
+    exact (div_lt_one hp0).mpr (hy_cone'.1 (Fin.succ_pos i))
   · rw [affineYoungConj_eq_affineProj_youngConj, affineProj_fst]
-    exact div_lt_div_of_pos_right (hy_part.1.1 (Fin.succ_lt_succ_iff.mpr hab)) hp0
+    exact div_lt_div_of_pos_right (hy_cone'.1 (Fin.succ_lt_succ_iff.mpr hab)) hp0
   · rw [affineYoungConj_eq_affineProj_youngConj, affineProj_fst]
-    exact div_pos (triCone_pos hy_part.1 i.succ) hp0
+    exact div_pos (triCone_pos hy_part'.1 i.succ) hp0
   · rw [affineYoungConj_eq_affineProj_youngConj, affineProj_snd]
-    exact mul_pos hp0 (hy_part.2.1 i.succ)
-  · rw [hu0']; exact mul_pos hp0 (hy_part.2.1 0)
+    exact mul_pos hp0 (hy_part'.2.1 i.succ)
+  · rw [hu0']; exact mul_pos hp0 (hy_part'.2.1 0)
 
 /-- `affineYoungConj` preserves `affinePartSpace m N`. -/
 theorem affineYoungConj_mem_affinePartSpace {m : ℕ} [NeZero m] {N : ℝ}
@@ -736,7 +750,7 @@ theorem affineYoungConj_mem_affinePartSpace_iff {m : ℕ} [NeZero m] {N : ℝ}
   refine ⟨fun hy ↦ ?_, affineYoungConj_mem_affinePartSpace⟩
   have hS : N - ∑ j : Fin m, q.1 j * q.2 j + ∑ j : Fin m, q.2 j ≠ 0 := by
     intro h0
-    have hpos := affineSimplex_pos hy.1 (affineIdxLast m)
+    have hpos := affineSimplex_pos (mem_affinePartSpace_iff.mp hy).1 (affineIdxLast m)
     rw [affineYoungConj_fst_apply, h0, div_zero] at hpos
     exact lt_irrefl 0 hpos
   have hq := affineYoungConj_mem_affinePartSpace hy
@@ -747,8 +761,9 @@ theorem bijOn_affineYoungConj_affinePartSpace {m : ℕ} [NeZero m] (N : ℝ) :
     Set.BijOn (affineYoungConj m N) (affinePartSpace m N) (affinePartSpace m N) := by
   have hS : ∀ q ∈ affinePartSpace m N,
       N - ∑ j : Fin m, q.1 j * q.2 j + ∑ j : Fin m, q.2 j ≠ 0 := fun q hq ↦ by
-    have hsum : 0 ≤ ∑ j : Fin m, q.2 j := Finset.sum_nonneg fun j _ ↦ (hq.2.1 j).le
-    linarith [hq.2.2]
+    have hq' := mem_affinePartSpace_iff.mp hq
+    have hsum : 0 ≤ ∑ j : Fin m, q.2 j := Finset.sum_nonneg fun j _ ↦ (hq'.2.1 j).le
+    linarith [hq'.2.2]
   refine ⟨fun _ hq ↦ affineYoungConj_mem_affinePartSpace hq,
     fun q₁ hq₁ q₂ hq₂ h ↦ ?_,
     fun q hq ↦ ⟨affineYoungConj m N q, affineYoungConj_mem_affinePartSpace hq,
@@ -784,11 +799,13 @@ theorem affineYoungConj_mem_affineNablaDiag_iff {m : ℕ} [NeZero m] {N : ℝ}
     {q : (Fin m → ℝ) × (Fin m → ℝ)} (hq : q ∈ affinePartSpace m N) :
     affineYoungConj m N q ∈ affineNablaDiag m N ↔ q ∈ affineTriDiag m N := by
   have hy := affineYoungConj_mem_affinePartSpace hq
+  have hq' := mem_affinePartSpace_iff.mp hq
+  have hy' := mem_affinePartSpace_iff.mp hy
   have hq_diag : q ∈ affineTriDiag m N ↔
       q ∉ affineTriZero m N ∧ q ∉ affineTriOne m N := by
     simp only [mem_affineTriDiag_iff, mem_affineSimplexDiag_iff, mem_affineTriZero_iff,
       mem_affineSimplexZero_iff, mem_affineTriOne_iff, mem_affineSimplexOne_iff,
-      hq, hq.1, true_and, not_lt]
+      hq, hq'.1, true_and, not_lt]
     exact ⟨fun h ↦ ⟨h.ge, h.le⟩, fun h ↦ le_antisymm h.2 h.1⟩
   have hy_diag : affineYoungConj m N q ∈ affineNablaDiag m N ↔
       affineYoungConj m N q ∉ affineNablaZero m N ∧
@@ -827,6 +844,7 @@ theorem affineYoungConj_mem_affineTriDiag_iff {m : ℕ} [NeZero m] {N : ℝ}
     {q : (Fin m → ℝ) × (Fin m → ℝ)} (hq : q ∈ affinePartSpace m N) :
     affineYoungConj m N q ∈ affineTriDiag m N ↔ q ∈ affineNablaDiag m N := by
   have hy := affineYoungConj_mem_affinePartSpace hq
+  have hy' := mem_affinePartSpace_iff.mp hy
   have hq_diag : q ∈ affineNablaDiag m N ↔
       q ∉ affineNablaZero m N ∧ q ∉ affineNablaOne m N := by
     simp only [mem_affineNablaDiag_iff, mem_affineNablaZero_iff, mem_affineNablaOne_iff,
@@ -837,7 +855,7 @@ theorem affineYoungConj_mem_affineTriDiag_iff {m : ℕ} [NeZero m] {N : ℝ}
         affineYoungConj m N q ∉ affineTriOne m N := by
     simp only [mem_affineTriDiag_iff, mem_affineSimplexDiag_iff, mem_affineTriZero_iff,
       mem_affineSimplexZero_iff, mem_affineTriOne_iff, mem_affineSimplexOne_iff,
-      hy, hy.1, true_and, not_lt]
+      hy, hy'.1, true_and, not_lt]
     exact ⟨fun h ↦ ⟨h.ge, h.le⟩, fun h ↦ le_antisymm h.2 h.1⟩
   rw [hy_diag, hq_diag, affineYoungConj_mem_affineTriZero_iff hq,
     affineYoungConj_mem_affineTriOne_iff hq]
@@ -849,8 +867,9 @@ private lemma bijOn_affineYoungConj_sub_of_iff {m : ℕ} [NeZero m] {N : ℝ}
     Set.BijOn (affineYoungConj m N) A B := by
   have hinv : ∀ q ∈ affinePartSpace m N, affineYoungConj m N (affineYoungConj m N q) = q :=
     fun q hq ↦ affineYoungConj_involutive (by
-      have hsum : 0 ≤ ∑ j : Fin m, q.2 j := Finset.sum_nonneg fun j _ ↦ (hq.2.1 j).le
-      linarith [hq.2.2])
+      have hq' := mem_affinePartSpace_iff.mp hq
+      have hsum : 0 ≤ ∑ j : Fin m, q.2 j := Finset.sum_nonneg fun j _ ↦ (hq'.2.1 j).le
+      linarith [hq'.2.2])
   refine ⟨fun q hq ↦ (hAB q (hA hq)).mpr hq,
     fun q₁ hq₁ q₂ hq₂ h ↦ ?_,
     fun q hq ↦ ⟨affineYoungConj m N q,
@@ -863,37 +882,43 @@ private lemma bijOn_affineYoungConj_sub_of_iff {m : ℕ} [NeZero m] {N : ℝ}
 /-- Bijection $\mathcal{Y}_A : \tilde{\triangle}_0^A(N) \to \tilde{\nabla}_0^A(N)$. -/
 theorem bijOn_affineYoungConj_affineTriZero_affineNablaZero {m : ℕ} [NeZero m] (N : ℝ) :
     Set.BijOn (affineYoungConj m N) (affineTriZero m N) (affineNablaZero m N) :=
-  bijOn_affineYoungConj_sub_of_iff (fun _ h ↦ h.1) (fun _ h ↦ h.1)
+  bijOn_affineYoungConj_sub_of_iff
+    (fun _ h ↦ (mem_affineTriZero_iff.mp h).1) (fun _ h ↦ (mem_affineNablaZero_iff.mp h).1)
     fun _ hq ↦ affineYoungConj_mem_affineNablaZero_iff hq
 
 /-- Bijection $\mathcal{Y}_A : \tilde{\nabla}_0^A(N) \to \tilde{\triangle}_0^A(N)$. -/
 theorem bijOn_affineYoungConj_affineNablaZero_affineTriZero {m : ℕ} [NeZero m] (N : ℝ) :
     Set.BijOn (affineYoungConj m N) (affineNablaZero m N) (affineTriZero m N) :=
-  bijOn_affineYoungConj_sub_of_iff (fun _ h ↦ h.1) (fun _ h ↦ h.1)
+  bijOn_affineYoungConj_sub_of_iff
+    (fun _ h ↦ (mem_affineNablaZero_iff.mp h).1) (fun _ h ↦ (mem_affineTriZero_iff.mp h).1)
     fun _ hq ↦ affineYoungConj_mem_affineTriZero_iff hq
 
 /-- Bijection $\mathcal{Y}_A : \tilde{\triangle}_1^A(N) \to \tilde{\nabla}_1^A(N)$. -/
 theorem bijOn_affineYoungConj_affineTriOne_affineNablaOne {m : ℕ} [NeZero m] (N : ℝ) :
     Set.BijOn (affineYoungConj m N) (affineTriOne m N) (affineNablaOne m N) :=
-  bijOn_affineYoungConj_sub_of_iff (fun _ h ↦ h.1) (fun _ h ↦ h.1)
+  bijOn_affineYoungConj_sub_of_iff
+    (fun _ h ↦ (mem_affineTriOne_iff.mp h).1) (fun _ h ↦ (mem_affineNablaOne_iff.mp h).1)
     fun _ hq ↦ affineYoungConj_mem_affineNablaOne_iff hq
 
 /-- Bijection $\mathcal{Y}_A : \tilde{\nabla}_1^A(N) \to \tilde{\triangle}_1^A(N)$. -/
 theorem bijOn_affineYoungConj_affineNablaOne_affineTriOne {m : ℕ} [NeZero m] (N : ℝ) :
     Set.BijOn (affineYoungConj m N) (affineNablaOne m N) (affineTriOne m N) :=
-  bijOn_affineYoungConj_sub_of_iff (fun _ h ↦ h.1) (fun _ h ↦ h.1)
+  bijOn_affineYoungConj_sub_of_iff
+    (fun _ h ↦ (mem_affineNablaOne_iff.mp h).1) (fun _ h ↦ (mem_affineTriOne_iff.mp h).1)
     fun _ hq ↦ affineYoungConj_mem_affineTriOne_iff hq
 
 /-- Bijection $\mathcal{Y}_A : \tilde{\triangle}_D^A(N) \to \tilde{\nabla}_D^A(N)$. -/
 theorem bijOn_affineYoungConj_affineTriDiag_affineNablaDiag {m : ℕ} [NeZero m] (N : ℝ) :
     Set.BijOn (affineYoungConj m N) (affineTriDiag m N) (affineNablaDiag m N) :=
-  bijOn_affineYoungConj_sub_of_iff (fun _ h ↦ h.1) (fun _ h ↦ h.1)
+  bijOn_affineYoungConj_sub_of_iff
+    (fun _ h ↦ (mem_affineTriDiag_iff.mp h).1) (fun _ h ↦ (mem_affineNablaDiag_iff.mp h).1)
     fun _ hq ↦ affineYoungConj_mem_affineNablaDiag_iff hq
 
 /-- Bijection $\mathcal{Y}_A : \tilde{\nabla}_D^A(N) \to \tilde{\triangle}_D^A(N)$. -/
 theorem bijOn_affineYoungConj_affineNablaDiag_affineTriDiag {m : ℕ} [NeZero m] (N : ℝ) :
     Set.BijOn (affineYoungConj m N) (affineNablaDiag m N) (affineTriDiag m N) :=
-  bijOn_affineYoungConj_sub_of_iff (fun _ h ↦ h.1) (fun _ h ↦ h.1)
+  bijOn_affineYoungConj_sub_of_iff
+    (fun _ h ↦ (mem_affineNablaDiag_iff.mp h).1) (fun _ h ↦ (mem_affineTriDiag_iff.mp h).1)
     fun _ hq ↦ affineYoungConj_mem_affineTriDiag_iff hq
 
 /-- Affine commutation relation for the zero branch on $\tilde{\triangle}_0^A(N)$:
@@ -902,7 +927,8 @@ theorem affineStepZero_affineYoungConj_affineStepZero {m : ℕ} [NeZero m] {N : 
     {q : (Fin m → ℝ) × (Fin m → ℝ)} (hq : q ∈ affineTriZero m N) :
     affineStepZero m N (affineYoungConj m N (affineStepZero m N q)) = affineYoungConj m N q := by
   have hs : affineSection m N q ∈ extTriZero m N := by
-    rw [← affineProj_mem_affineTriZero_iff (affineSection_mem_partSpace hq.1),
+    rw [← affineProj_mem_affineTriZero_iff
+        (affineSection_mem_partSpace (mem_affineTriZero_iff.mp hq).1),
       affineProj_affineSection]
     exact hq
   have hstep : extTriStepZero m (affineSection m N q) ∈ extNablaZero m N :=
@@ -911,7 +937,8 @@ theorem affineStepZero_affineYoungConj_affineStepZero {m : ℕ} [NeZero m] {N : 
     youngConj_mem_extTriZero_iff.mpr hstep
   have h1 : affineStepZero m N q = affineProj m (extTriStepZero m (affineSection m N q)) :=
     affineStepZero_eq_affineProj_extTriStepZero_affineSection N q
-  rw [h1, ← affineProj_youngConj hstep.1, ← affineProj_extTriStepZero hy.1,
+  rw [h1, ← affineProj_youngConj (mem_extNablaZero_iff.mp hstep).1,
+    ← affineProj_extTriStepZero (mem_extTriZero_iff.mp hy).1,
     extTriStepZero_youngConj_extTriStepZero, affineYoungConj_eq_affineProj_youngConj]
 
 /-- Affine commutation relation for the one branch on $\tilde{\triangle}_1^A(N)$:
@@ -920,7 +947,8 @@ theorem affineStepOne_affineYoungConj_affineStepOne {m : ℕ} [NeZero m] {N : �
     {q : (Fin m → ℝ) × (Fin m → ℝ)} (hq : q ∈ affineTriOne m N) :
     affineStepOne m N (affineYoungConj m N (affineStepOne m N q)) = affineYoungConj m N q := by
   have hs : affineSection m N q ∈ extTriOne m N := by
-    rw [← affineProj_mem_affineTriOne_iff (affineSection_mem_partSpace hq.1),
+    rw [← affineProj_mem_affineTriOne_iff
+        (affineSection_mem_partSpace (mem_affineTriOne_iff.mp hq).1),
       affineProj_affineSection]
     exact hq
   have hstep : extTriStepOne m (affineSection m N q) ∈ extNablaOne m N :=
@@ -929,7 +957,8 @@ theorem affineStepOne_affineYoungConj_affineStepOne {m : ℕ} [NeZero m] {N : �
     youngConj_mem_extTriOne_iff.mpr hstep
   have h1 : affineStepOne m N q = affineProj m (extTriStepOne m (affineSection m N q)) :=
     affineStepOne_eq_affineProj_extTriStepOne_affineSection N q
-  rw [h1, ← affineProj_youngConj hstep.1, ← affineProj_extTriStepOne hy.1,
+  rw [h1, ← affineProj_youngConj (mem_extNablaOne_iff.mp hstep).1,
+    ← affineProj_extTriStepOne (mem_extTriOne_iff.mp hy).1,
     extTriStepOne_youngConj_extTriStepOne, affineYoungConj_eq_affineProj_youngConj]
 
 /-- Global affine Young intertwining on $\tilde{\triangle}_0^A(N) \cup \tilde{\triangle}_1^A(N)$:
@@ -939,22 +968,25 @@ theorem affineYoungConj_affineTriMap {m : ℕ} [NeZero m] {N : ℝ}
     affineYoungConj m N (affineTriMap m N q) = affineTriMapInv m N (affineYoungConj m N q) := by
   rcases hq with h0 | h1
   · have hstep := affineStepZero_mem_affineNablaZero h0
-    have hy := (affineYoungConj_mem_affineTriZero_iff hstep.1).mpr hstep
-    have hy0 := (affineYoungConj_mem_affineNablaZero_iff h0.1).mpr h0
+    have hy := (affineYoungConj_mem_affineTriZero_iff (mem_affineNablaZero_iff.mp hstep).1).mpr
+      hstep
+    have hy0 := (affineYoungConj_mem_affineNablaZero_iff (mem_affineTriZero_iff.mp h0).1).mpr h0
     rw [affineTriMap_eq_affineStepZero_of_mem h0,
       affineTriMapInv_eq_affineStepZeroInv_of_mem hy0]
     have hcomm := congrArg (affineStepZeroInv m N)
       (affineStepZero_affineYoungConj_affineStepZero h0)
-    rwa [affineStepZeroInv_affineStepZero (affineSimplex_pos hy.1.1 0).ne'] at hcomm
+    have hys := (mem_affineSimplexZero_iff.mp (mem_affineTriZero_iff.mp hy).2).1
+    rwa [affineStepZeroInv_affineStepZero (affineSimplex_pos hys 0).ne'] at hcomm
   · have hstep := affineStepOne_mem_affineNablaOne h1
-    have hy := (affineYoungConj_mem_affineTriOne_iff hstep.1).mpr hstep
-    have hy1 := (affineYoungConj_mem_affineNablaOne_iff h1.1).mpr h1
+    have hy := (affineYoungConj_mem_affineTriOne_iff (mem_affineNablaOne_iff.mp hstep).1).mpr hstep
+    have hy1 := (affineYoungConj_mem_affineNablaOne_iff (mem_affineTriOne_iff.mp h1).1).mpr h1
     rw [affineTriMap_eq_affineStepOne_of_mem h1,
       affineTriMapInv_eq_affineStepOneInv_of_mem hy1]
     have hcomm := congrArg (affineStepOneInv m N)
       (affineStepOne_affineYoungConj_affineStepOne h1)
+    have hys := (mem_affineSimplexOne_iff.mp (mem_affineTriOne_iff.mp hy).2).1
     have hne : 1 - (affineYoungConj m N (affineStepOne m N q)).1 (affineIdxLast m) ≠ 0 := by
-      linarith [affineSimplex_lt_one hy.1.1 (affineIdxLast m)]
+      linarith [affineSimplex_lt_one hys (affineIdxLast m)]
     rwa [affineStepOneInv_affineStepOne hne] at hcomm
 
 /-- Global affine Young commutation on $\tilde{\triangle}_0^A(N) \cup \tilde{\triangle}_1^A(N)$:
@@ -964,16 +996,17 @@ theorem affineTriMap_affineYoungConj_affineTriMap {m : ℕ} [NeZero m] {N : ℝ}
     affineTriMap m N (affineYoungConj m N (affineTriMap m N q)) = affineYoungConj m N q := by
   rcases hq with h0 | h1
   · have hstep := affineStepZero_mem_affineNablaZero h0
-    have hy := (affineYoungConj_mem_affineTriZero_iff hstep.1).mpr hstep
+    have hy := (affineYoungConj_mem_affineTriZero_iff (mem_affineNablaZero_iff.mp hstep).1).mpr
+      hstep
     rw [affineTriMap_eq_affineStepZero_of_mem h0, affineTriMap_eq_affineStepZero_of_mem hy,
       affineStepZero_affineYoungConj_affineStepZero h0]
   · have hstep := affineStepOne_mem_affineNablaOne h1
-    have hy := (affineYoungConj_mem_affineTriOne_iff hstep.1).mpr hstep
+    have hy := (affineYoungConj_mem_affineTriOne_iff (mem_affineNablaOne_iff.mp hstep).1).mpr hstep
     rw [affineTriMap_eq_affineStepOne_of_mem h1, affineTriMap_eq_affineStepOne_of_mem hy,
       affineStepOne_affineYoungConj_affineStepOne h1]
 
-/-- Concrete witness for the repaired $m = 1$ affine Young conjugation formula (line 1624 of
-`Fox-tree_structure.tex`): at $N = 5$, $(1/2) \times [2] \mapsto (2/3) \times [3]$ is an
+/-- Concrete witness for the $m = 1$ affine Young conjugation formula (line 1624 of
+`Garrity-Fox_Tree_Structure.tex`): at $N = 5$, $(1/2) \times [2] \mapsto (2/3) \times [3]$ is an
 involution. -/
 theorem affineYoungConj_one_witness :
     let q : (Fin 1 → ℝ) × (Fin 1 → ℝ) := (fun _ ↦ 1 / 2, fun _ ↦ 2)
@@ -987,8 +1020,8 @@ theorem affineYoungConj_one_witness :
     dsimp [q]; norm_num
   exact ⟨h1, affineYoungConj_involutive hS⟩
 
-/-- Counterexample to the printed $m = 1$ affine Young conjugation formula (Section 8.3,
-`Fox-tree_structure.tex:1624`): at $N = 1$ and
+/-- Counterexample to the historical $m = 1$ draft typo in affine Young conjugation (Section 8.3,
+corrected in `Garrity-Fox_Tree_Structure.tex:1624`): at $N = 1$ and
 $q = (1/3) \times [1/2] \in \tilde{\triangle}_1^A(1)$, $\mathcal{Y}_A(q) = (5/8) \times [8/9]$,
 whereas the misprinted multiplicity coordinate `[(N - tu + u (t_{m-1} - t_m)(1 - t)]` (with
 $t_0 = 1, t_1 = t = 1/3$) evaluates to $16/27$ with the missing parenthesis restored around
@@ -1025,5 +1058,8 @@ theorem affineYoungConj_one_sourceFormula_counterexample :
     norm_num at h2
 
 end AffineYoung
+
+attribute [nolint defsWithUnderscore]
+  regionI regionII regionIII regionIV affineYoungConj
 
 end Papers.arxiv_2606_28014

@@ -30,7 +30,7 @@ counterexamples showing the necessity of `Q^{**} = Q` for general inequality con
 ## Main declarations
 
 * `Papers.arxiv_2601_10390.algebraicConicLP`: conic LP over `(X, Module.Dual ℝ X)` and
-  `(Z, Module.Dual ℝ Z)` with `A_adj := A.dualMap`.
+  `(Z, Module.Dual ℝ Z)` with `adjoint := A.dualMap`.
 * `Papers.arxiv_2601_10390.ConicLP.perturbedDualHypographK` (`\mathcal{K}_z`),
   `perturbedDualHypographK_nonempty_convex_and_core`, `zero_perturbedDualVal_notMem_algebraicCore`,
   `zero_perturbedDualVal_sub_mem`, `exists_abs_le_smul_mem_perturbedDualHypographK`.
@@ -48,38 +48,36 @@ counterexamples showing the necessity of `Q^{**} = Q` for general inequality con
 
 ## Source correspondence
 
-`add-motivation-N.tex`:
-* `\label{lem:core}`: `Set.algebraicCore_prod` (`PaperLib.Analysis.Convex.AlgebraicCore`).
-* `\label{theo:sepacore}`: `Convex.exists_ne_zero_separating_symm_iff_disjoint_algebraicCore`,
+`add-motivation-N.tex` (Section 5):
+* Lemma 5.1: `Set.algebraicCore_prod` (`PaperLib.Analysis.Convex.AlgebraicCore`).
+* Theorem 5.1: `Convex.exists_ne_zero_separating_symm_iff_disjoint_algebraicCore`,
   `Convex.exists_ne_zero_separating_iff_disjoint_algebraicCore`.
-* `\label{set-T}`,
-  `\label{condition-core-Pstar}`: `ConicLP.perturbedDualHypographK`,
+* Eqs. (5.2), (5.4), and Proposition 5.1: `ConicLP.perturbedDualHypographK`,
   `ConicLP.perturbedDualHypographK_eq_iUnion`,
   `ConicLP.perturbedDualHypographK_nonempty_convex_and_core`,
   `ConicLP.zero_perturbedDualVal_notMem_algebraicCore`, `ConicLP.zero_perturbedDualVal_sub_mem`,
   `ConicLP.exists_abs_le_smul_mem_perturbedDualHypographK`.
-* `\label{theo:main-algebra}`: `algebraicConicLP_conditionD_of_core_dualConeP`,
+* Theorem 5.2: `algebraicConicLP_conditionD_of_core_dualConeP`,
   `algebraicConicLP_conditionD_of_core_dualConeP_bot`.
-* `\label{U}`,
-  `\label{condition-core-P}`: `ConicLP.perturbedPrimalEpigraphH`,
+* Eqs. (5.10), (5.13), and Proposition 5.2: `ConicLP.perturbedPrimalEpigraphH`,
   `ConicLP.perturbedPrimalEpigraphH_eq_iUnion`,
   `ConicLP.perturbedPrimalEpigraphH_nonempty_convex_and_core`,
   `ConicLP.zero_perturbedPrimalVal_notMem_algebraicCore`, `ConicLP.zero_perturbedPrimalVal_add_mem`,
   `ConicLP.exists_abs_le_smul_mem_perturbedPrimalEpigraphH`.
-* `\label{theo:main-algebra*}`: `algebraicConicLP_conditionDStar_of_core_coneQ`.
+* Theorem 5.3: `algebraicConicLP_conditionDStar_of_core_coneQ`.
 
 ## Formalization Notes
 
-In `\label{theo:main-algebra}` (`add-motivation-N.tex`, lines 848–890), passing from
+In Theorem 5.2 (`add-motivation-N.tex`, lines 848–890), passing from
 `∀ w ∈ Q^*, ⟨A x̃ - b - z, w⟩ ≥ 0` on line 886 to `A x̃ - b - z ∈ Q` requires biduality of the
 constraint cone `Q^{**} = Q` for general inequality-constrained problems (just as in
-`\label{contra-KM}`); when `Q = ⊥`, `Q^{**} = Q` holds automatically in every separated dual pair
+Theorem 3.2); when `Q = ⊥`, `Q^{**} = Q` holds automatically in every separated dual pair
 (`algebraicConicLP_conditionD_of_core_dualConeP_bot`). Concrete counterexamples with `Q^{**} ≠ Q`
 are proved in `contraKM_counterexample_without_bidualConeQ` and
 `mainAlgebra_counterexample_without_bidualConeQ`; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped Pointwise
@@ -97,17 +95,17 @@ variable {X Z : Type*} [AddCommGroup X] [Module ℝ X] [AddCommGroup Z] [Module 
     (algebraicSeparatedDualPair X).pairing x f = f x := rfl
 
 /-- Conic linear program over the canonical algebraic dual pairs `(X, Module.Dual ℝ X)` and
-`(Z, Module.Dual ℝ Z)` with algebraic adjoint `A_adj := A.dualMap`. -/
-noncomputable def algebraicConicLP : ConicLP X (Module.Dual ℝ X) Z (Module.Dual ℝ Z) :=
+`(Z, Module.Dual ℝ Z)` with algebraic adjoint `adjoint := A.dualMap`. -/
+@[expose] noncomputable def algebraicConicLP : ConicLP X (Module.Dual ℝ X) Z (Module.Dual ℝ Z) :=
   { xy := algebraicSeparatedDualPair X, zw := algebraicSeparatedDualPair Z,
-    A := A, A_adj := A.dualMap, adjoint_spec := fun _ _ ↦ rfl, P := P, Q := Q, b := b, c := c }
+    A := A, adjoint := A.dualMap, adjoint_spec := fun _ _ ↦ rfl, P := P, Q := Q, b := b, c := c }
 
 @[simp] lemma algebraicConicLP_xy :
     (algebraicConicLP A P Q b c).xy = algebraicSeparatedDualPair X := rfl
 @[simp] lemma algebraicConicLP_zw :
     (algebraicConicLP A P Q b c).zw = algebraicSeparatedDualPair Z := rfl
 @[simp] lemma algebraicConicLP_A : (algebraicConicLP A P Q b c).A = A := rfl
-@[simp] lemma algebraicConicLP_A_adj : (algebraicConicLP A P Q b c).A_adj = A.dualMap := rfl
+@[simp] lemma algebraicConicLP_A_adj : (algebraicConicLP A P Q b c).adjoint = A.dualMap := rfl
 @[simp] lemma algebraicConicLP_P : (algebraicConicLP A P Q b c).P = P := rfl
 @[simp] lemma algebraicConicLP_Q : (algebraicConicLP A P Q b c).Q = Q := rfl
 @[simp] lemma algebraicConicLP_b : (algebraicConicLP A P Q b c).b = b := rfl
@@ -123,13 +121,13 @@ variable {X Y Z W : Type*} [AddCommGroup X] [Module ℝ X] [AddCommGroup Y] [Mod
   [AddCommGroup Z] [Module ℝ Z] [AddCommGroup W] [Module ℝ W] (lp : ConicLP X Y Z W)
 
 /-- The `z`-perturbed dual hypograph `\mathcal{K}_z ⊆ Y × ℝ`. -/
-def perturbedDualHypographK (z : Z) : Set (Y × ℝ) :=
+@[expose] def perturbedDualHypographK (z : Z) : Set (Y × ℝ) :=
   {p : Y × ℝ | ∃ w ∈ lp.dualConeQ, ∃ y ∈ lp.dualConeP,
-    -lp.A_adj w + lp.c - y = p.1 ∧ p.2 ≤ lp.zw.pairing (lp.b + z) w}
+    -lp.adjoint w + lp.c - y = p.1 ∧ p.2 ≤ lp.zw.pairing (lp.b + z) w}
 
 @[simp, grind =] lemma mem_perturbedDualHypographK_iff {z : Z} {p : Y × ℝ} :
     p ∈ lp.perturbedDualHypographK z ↔ ∃ w ∈ lp.dualConeQ, ∃ y ∈ lp.dualConeP,
-      -lp.A_adj w + lp.c - y = p.1 ∧ p.2 ≤ lp.zw.pairing (lp.b + z) w := .rfl
+      -lp.adjoint w + lp.c - y = p.1 ∧ p.2 ≤ lp.zw.pairing (lp.b + z) w := .rfl
 
 @[simp] lemma perturbedDualHypographK_zero : lp.perturbedDualHypographK 0 = lp.dualHypographK := by
   ext ⟨y, r⟩; simp [mem_perturbedDualHypographK_iff, mem_dualHypographK_iff]
@@ -137,7 +135,7 @@ def perturbedDualHypographK (z : Z) : Set (Y × ℝ) :=
 /-- Union-of-products representation of `\mathcal{K}_z`. -/
 theorem perturbedDualHypographK_eq_iUnion (z : Z) :
     lp.perturbedDualHypographK z =
-      ⋃ w ∈ lp.dualConeQ, ((fun y ↦ -lp.A_adj w + lp.c - y) '' (lp.dualConeP : Set Y)) ×ˢ
+      ⋃ w ∈ lp.dualConeQ, ((fun y ↦ -lp.adjoint w + lp.c - y) '' (lp.dualConeP : Set Y)) ×ˢ
         Set.Iic (lp.zw.pairing (lp.b + z) w) :=
   ({ lp with b := lp.b + z }).dualHypographK_eq_iUnion
 
@@ -150,8 +148,8 @@ theorem neg_dualConeP_prod_Iic_subset_perturbedDualHypographK {wbar : W}
     (hwbar : wbar ∈ lp.dualFeasible) (z : Z) :
     (-(lp.dualConeP : Set Y)) ×ˢ Set.Iic (lp.zw.pairing (lp.b + z) wbar) ⊆
       lp.perturbedDualHypographK z := fun ⟨y, _⟩ ⟨hy, hα⟩ ↦
-  ⟨wbar, hwbar.1, (-lp.A_adj wbar + lp.c) + (-y), lp.dualConeP.add_mem hwbar.2 hy,
-    by change -lp.A_adj wbar + lp.c - (-lp.A_adj wbar + lp.c + -y) = y; abel, hα⟩
+  ⟨wbar, hwbar.1, (-lp.adjoint wbar + lp.c) + (-y), lp.dualConeP.add_mem hwbar.2 hy,
+    by change -lp.adjoint wbar + lp.c - (-lp.adjoint wbar + lp.c + -y) = y; abel, hα⟩
 
 /-- For any dual-feasible `wbar`, `(-core P^*) × (-∞, ⟨b + z, wbar⟩) ⊆ core \mathcal{K}_z`. -/
 theorem neg_algebraicCore_dualConeP_prod_Iio_subset {wbar : W}
@@ -170,7 +168,7 @@ theorem perturbedDualHypographK_nonempty_convex_and_core (hD : lp.dualFeasible.N
         (-Set.algebraicCore (lp.dualConeP : Set Y)) ×ˢ Set.Iio (lp.zw.pairing (lp.b + z) wbar) ⊆
           Set.algebraicCore (lp.perturbedDualHypographK z) :=
   let ⟨wbar, hwbar⟩ := hD
-  ⟨⟨(0, lp.zw.pairing (lp.b + z) wbar), wbar, hwbar.1, -lp.A_adj wbar + lp.c, hwbar.2,
+  ⟨⟨(0, lp.zw.pairing (lp.b + z) wbar), wbar, hwbar.1, -lp.adjoint wbar + lp.c, hwbar.2,
     sub_self _, le_rfl⟩, lp.convex_perturbedDualHypographK z,
     wbar, hwbar.1, lp.neg_algebraicCore_dualConeP_prod_Iio_subset hwbar z⟩
 
@@ -204,22 +202,22 @@ theorem zero_perturbedDualVal_sub_mem (hD : lp.dualFeasible.Nonempty)
     rw [hv_eq, EReal.coe_le_coe_iff]; linarith
   rw [lp.perturbedDualVal_le_iff] at hnot_le; push Not at hnot_le
   obtain ⟨w, hw_feas, hlt⟩ := hnot_le
-  exact ⟨w, hw_feas.1, -lp.A_adj w + lp.c, hw_feas.2, sub_self _,
+  exact ⟨w, hw_feas.1, -lp.adjoint w + lp.c, hw_feas.2, sub_self _,
     (EReal.coe_lt_coe_iff.mp hlt).le⟩
 
 /-- If `wbar ∈ Q^*` satisfies `-A^* wbar + c ∈ Set.algebraicCore P^*`, then along every direction
 `y ∈ Y` the segment `(δ • y, ⟨b + z, wbar⟩)` lies in `\mathcal{K}_z` for small `|δ|`. -/
 theorem exists_abs_le_smul_mem_perturbedDualHypographK {wbar : W} (hwbar : wbar ∈ lp.dualConeQ)
-    (hcore : -lp.A_adj wbar + lp.c ∈ Set.algebraicCore (lp.dualConeP : Set Y)) (z : Z) (y : Y) :
+    (hcore : -lp.adjoint wbar + lp.c ∈ Set.algebraicCore (lp.dualConeP : Set Y)) (z : Z) (y : Y) :
     ∃ δ₀ > (0 : ℝ), ∀ δ : ℝ, |δ| ≤ δ₀ →
       (δ • y, lp.zw.pairing (lp.b + z) wbar) ∈ lp.perturbedDualHypographK z := by
   obtain ⟨δ₀, hδ₀, hmem⟩ := (Set.mem_algebraicCore_iff_abs.mp hcore) (-y)
-  refine ⟨δ₀, hδ₀, fun δ hδ ↦ ⟨wbar, hwbar, -lp.A_adj wbar + lp.c + δ • (-y), hmem δ hδ, ?_,
+  refine ⟨δ₀, hδ₀, fun δ hδ ↦ ⟨wbar, hwbar, -lp.adjoint wbar + lp.c + δ • (-y), hmem δ hδ, ?_,
     le_rfl⟩⟩
-  change -lp.A_adj wbar + lp.c - (-lp.A_adj wbar + lp.c + δ • (-y)) = δ • y; simp [smul_neg]
+  change -lp.adjoint wbar + lp.c - (-lp.adjoint wbar + lp.c + δ • (-y)) = δ • y; simp [smul_neg]
 
 /-- The `y`-perturbed primal epigraph `\mathcal{H}_y ⊆ Z × ℝ`. -/
-def perturbedPrimalEpigraphH (y : Y) : Set (Z × ℝ) :=
+@[expose] def perturbedPrimalEpigraphH (y : Y) : Set (Z × ℝ) :=
   {p : Z × ℝ | ∃ x ∈ lp.P, ∃ q ∈ lp.Q,
     lp.A x - lp.b - q = p.1 ∧ lp.xy.pairing x (lp.c - y) ≤ p.2}
 
@@ -364,7 +362,7 @@ for `lp := algebraicConicLP A P Q b c`, if `∃ wbar ∈ Q^*, -A^* wbar + c ∈ 
 theorem algebraicConicLP_conditionD_of_core_dualConeP (A : X →ₗ[ℝ] Z) (P : PointedCone ℝ X)
     (Q : PointedCone ℝ Z) (b : Z) (c : Module.Dual ℝ X)
     (hcore : ∃ wbar ∈ (algebraicConicLP A P Q b c).dualConeQ,
-      -(algebraicConicLP A P Q b c).A_adj wbar + c ∈
+      -(algebraicConicLP A P Q b c).adjoint wbar + c ∈
         Set.algebraicCore ((algebraicConicLP A P Q b c).dualConeP : Set (Module.Dual ℝ X)))
     (hbidualP :
       (PointedCone.dual (Module.Dual.eval ℝ (Module.Dual ℝ X))
@@ -385,7 +383,7 @@ theorem algebraicConicLP_conditionD_of_core_dualConeP (A : X →ₗ[ℝ] Z) (P :
   have hv_eq : lp.perturbedDualVal z = (v : EReal) := (EReal.coe_toReal hz.ne hbot.ne').symm
   have hvr : v ≤ r := EReal.coe_le_coe_iff.mp (hv_eq ▸ hr_ge)
   have hcore_ne : (Set.algebraicCore (lp.perturbedDualHypographK z)).Nonempty :=
-    ⟨(-(-lp.A_adj wbar + c), lp.zw.pairing (lp.b + z) wbar - 1),
+    ⟨(-(-lp.adjoint wbar + c), lp.zw.pairing (lp.b + z) wbar - 1),
       lp.neg_algebraicCore_dualConeP_prod_Iio_subset hwbar_feas z
         ⟨Set.mem_neg.mpr (by rw [neg_neg]; exact hwbar_core), sub_one_lt _⟩⟩
   obtain ⟨xbar, αbar, hne_zero, hsep⟩ := exists_separating_prod_point
@@ -451,7 +449,7 @@ any separate hypothesis on `Q`. -/
 theorem algebraicConicLP_conditionD_of_core_dualConeP_bot (A : X →ₗ[ℝ] Z) (P : PointedCone ℝ X)
     (b : Z) (c : Module.Dual ℝ X)
     (hcore : ∃ wbar ∈ (algebraicConicLP A P ⊥ b c).dualConeQ,
-      -(algebraicConicLP A P ⊥ b c).A_adj wbar + c ∈
+      -(algebraicConicLP A P ⊥ b c).adjoint wbar + c ∈
         Set.algebraicCore ((algebraicConicLP A P ⊥ b c).dualConeP : Set (Module.Dual ℝ X)))
     (hbidualP : (PointedCone.dual (Module.Dual.eval ℝ (Module.Dual ℝ X))
       ((algebraicConicLP A P ⊥ b c).dualConeP : Set (Module.Dual ℝ X)) :
@@ -519,7 +517,7 @@ theorem algebraicConicLP_conditionDStar_of_core_coneQ (A : X →ₗ[ℝ] Z) (P :
     have h := hsep1 (-(eta • z)) _ hmem
     simp only [map_neg, map_smul, smul_eq_mul, neg_neg] at h
     change v ≤ eta * what z + (c - y) xbar at h; linarith
-  have hwhatP : -lp.A_adj what + c - y ∈ lp.dualConeP := by
+  have hwhatP : -lp.adjoint what + c - y ∈ lp.dualConeP := by
     rw [lp.mem_dualConeP_iff]; intro x hxP; change 0 ≤ (-A.dualMap what + c - y) x
     refine nonneg_of_forall_pos_sub_mul_le (b := v) (d := what b) fun lam hlam ↦ ?_
     have h := hsep1 (A (lam • x) - b) ((c - y) (lam • x))
@@ -532,11 +530,11 @@ theorem algebraicConicLP_conditionDStar_of_core_coneQ (A : X →ₗ[ℝ] Z) (P :
     linarith
   have hv_le_b : v ≤ what b := by
     simpa [lp] using hsep1 (-b) 0 ⟨0, P.zero_mem, 0, Q.zero_mem, by simp [lp], by simp [lp]⟩
-  exact ⟨what, hwhatQ, -lp.A_adj what + c - y, hwhatP, sub_sub_cancel _ _, hrv.trans hv_le_b⟩
+  exact ⟨what, hwhatQ, -lp.adjoint what + c - y, hwhatP, sub_sub_cancel _ _, hrv.trans hv_le_b⟩
 
 end MainAlgebraicTheorems
 
-/-! ### Errata counterexamples without `Q^{**} = Q` and non-vacuity witnesses -/
+/-! ### Counterexamples without `Q^{**} = Q` and non-vacuity witnesses -/
 
 section CounterexamplesAndWitnesses
 
@@ -573,7 +571,7 @@ private lemma dual_r2_apply (g : Module.Dual ℝ (ℝ × ℝ)) (x : ℝ × ℝ) 
 `Q = rightOpenHalfspaceCone` (`Q^{**} ≠ Q`). -/
 def contraKMCounterexampleLP : ConicLP ℝ ℝ (ℝ × ℝ) (ℝ × ℝ) :=
   { xy := realSeparatedDualPair, zw := realSeparatedDualPair.prod realSeparatedDualPair,
-    A := LinearMap.inr ℝ ℝ ℝ, A_adj := LinearMap.snd ℝ ℝ ℝ, adjoint_spec := fun _ _ ↦ by simp,
+    A := LinearMap.inr ℝ ℝ ℝ, adjoint := LinearMap.snd ℝ ℝ ℝ, adjoint_spec := fun _ _ ↦ by simp,
     P := PointedCone.positive ℝ ℝ, Q := PointedCone.rightOpenHalfspaceCone, b := (0, 1), c := 1 }
 
 /-- Without `Q^{**} = Q`, strict hyperplane separation of `(y, r)` from `\mathcal{K}` does not
@@ -627,7 +625,7 @@ theorem mainAlgebra_counterexample_without_bidualConeQ :
     mainAlgebraCounterexampleLP.primalFeasible.Nonempty ∧
       mainAlgebraCounterexampleLP.dualFeasible.Nonempty ∧
       (∃ wbar ∈ mainAlgebraCounterexampleLP.dualConeQ,
-        -mainAlgebraCounterexampleLP.A_adj wbar + LinearMap.id ∈
+        -mainAlgebraCounterexampleLP.adjoint wbar + LinearMap.id ∈
           Set.algebraicCore (mainAlgebraCounterexampleLP.dualConeP : Set (Module.Dual ℝ ℝ))) ∧
       (PointedCone.dual (Module.Dual.eval ℝ (Module.Dual ℝ ℝ))
         (mainAlgebraCounterexampleLP.dualConeP : Set (Module.Dual ℝ ℝ)) :
@@ -695,7 +693,7 @@ hypotheses of both algebraic-core theorems and therefore satisfies both `Conditi
 `ConditionDStar`. -/
 theorem coupled2DAlgebraicLP_conditions_hold :
     (∃ wbar ∈ coupled2DAlgebraicLP.dualConeQ,
-      -coupled2DAlgebraicLP.A_adj wbar + coupled2DAlgebraicLP.c ∈
+      -coupled2DAlgebraicLP.adjoint wbar + coupled2DAlgebraicLP.c ∈
         Set.algebraicCore (coupled2DAlgebraicLP.dualConeP : Set (Module.Dual ℝ (ℝ × ℝ)))) ∧
       (PointedCone.dual (Module.Dual.eval ℝ (Module.Dual ℝ (ℝ × ℝ)))
         (coupled2DAlgebraicLP.dualConeP : Set (Module.Dual ℝ (ℝ × ℝ))) :
@@ -712,7 +710,7 @@ theorem coupled2DAlgebraicLP_conditions_hold :
   have hfstQ : LinearMap.fst ℝ ℝ ℝ ∈ coupled2DAlgebraicLP.dualConeQ := fun z hz ↦ hz.1
   have hsndQ : LinearMap.snd ℝ ℝ ℝ ∈ coupled2DAlgebraicLP.dualConeQ := fun z hz ↦ hz.2
   have hcoreP : ∃ wbar ∈ coupled2DAlgebraicLP.dualConeQ,
-      -coupled2DAlgebraicLP.A_adj wbar + coupled2DAlgebraicLP.c ∈
+      -coupled2DAlgebraicLP.adjoint wbar + coupled2DAlgebraicLP.c ∈
         Set.algebraicCore (coupled2DAlgebraicLP.dualConeP : Set (Module.Dual ℝ (ℝ × ℝ))) := by
     refine ⟨LinearMap.fst ℝ ℝ ℝ, hfstQ, Set.mem_algebraicCore_iff.mpr fun g ↦ ?_⟩
     let d : ℝ := |g (1, 0)| + |g (0, 1)| + 1
@@ -728,7 +726,7 @@ theorem coupled2DAlgebraicLP_conditions_hold :
     have hc2 : 0 ≤ 3 + t * g (0, 1) := by
       linarith [hbd (g (0, 1)) (by dsimp [d]; linarith [abs_nonneg (g (1, 0))])]
     have hval : coupled2DAlgebraicLP.xy.pairing (x₁, x₂)
-        (-coupled2DAlgebraicLP.A_adj (LinearMap.fst ℝ ℝ ℝ) + coupled2DAlgebraicLP.c + t • g) =
+        (-coupled2DAlgebraicLP.adjoint (LinearMap.fst ℝ ℝ ℝ) + coupled2DAlgebraicLP.c + t • g) =
         x₁ * (2 + t * g (1, 0)) + x₂ * (3 + t * g (0, 1)) := by
       simp [coupled2DAlgebraicLP, coupled2DOp, dual_r2_apply g (x₁, x₂)]; ring
     rw [hval]; exact add_nonneg (mul_nonneg hx₁ hc1) (mul_nonneg hx₂ hc2)

@@ -71,13 +71,13 @@ superlevel-set interval decompositions and connected-component topology for `P.a
 
 ## Source correspondence
 
-Formalizes Section 3.1 (lines 457–526, Eqs. (19)–(21), , and Remark 3.1)
+Formalizes Section 3.1 (lines 457–526, Eqs. (20)–(24), and Remark 3.1)
 of Johannes Hagel, *Algebraic Detection of Tube Rupture via a Cubic Discriminant Criterion*,
 `arXiv:2601.10736v1`:
 
-- Remark 3.1, Eq. (21): `Papers.arxiv_2601_10736.Cubic.discr_eq_remark_formula`,
+- Remark 3.1, Eq. (24): `Papers.arxiv_2601_10736.Cubic.discr_eq_remark_formula`,
   `Papers.arxiv_2601_10736.Cubic.toPoly_discr_eq_discr`.
-- Algebraic characterization of bridge windows and Eq. (20):
+- Algebraic characterization of bridge windows and Eq. (23):
   `Papers.arxiv_2601_10736.Cubic.discr_lt_zero_iff_existsUnique_simple_root`,
   `Papers.arxiv_2601_10736.Cubic.discr_lt_zero_iff_existsUnique_root_and_discr_ne_zero`,
   `Papers.arxiv_2601_10736.Cubic.discr_lt_zero_iff_ncard_rootSet_eq_one_and_discr_ne_zero`,
@@ -101,7 +101,7 @@ of Johannes Hagel, *Algebraic Detection of Tube Rupture via a Cubic Discriminant
 ## Source notes
 
 In `arXiv:2601.10736v1`, Section 3.1 defines a bridge window as a time `t` at which the cubic
-equation `Disc(z, t) = 0` possesses *exactly one real root*, and in Eq. (20) equates this
+equation `Disc(z, t) = 0` possesses *exactly one real root*, and in Eq. (23) equates this
 condition to `Δ_z[Disc(z, t)] < 0`. However, in the
 triple-root boundary case `P.discr = 0 ∧ P.b ^ 2 - 3 * P.a * P.c = 0` (witnessed by
 `Papers.arxiv_2601_10736.Cubic.triple_root_unique_real_root_not_discr_lt_zero`), a real cubic with

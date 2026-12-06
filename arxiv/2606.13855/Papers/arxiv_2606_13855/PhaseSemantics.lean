@@ -16,8 +16,8 @@ public import Mathlib.Algebra.Group.Nat.Defs
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.Algebra.Group.Submonoid.Defs
 public import Mathlib.Algebra.Group.TypeTags.Basic
-public import Mathlib.Data.Set.Lattice.Indexed
-public import Mathlib.Data.Set.Lattice.Order
+import Mathlib.Data.Set.Lattice.Indexed
+import Mathlib.Data.Set.Lattice.Order
 
 /-!
 # Classical Linear Logic Syntax and Phase Semantics
@@ -64,19 +64,19 @@ This module formalizes Section 2.1 and Section 2.2 of Ekaterina Piotrovskaya,
 ## Source correspondence
 
 - `arxiv_main.tex`:
-  - Equation `\label{eq:gram}` (lines 150–198): `Formula`
-  - Definition (Phase space, lines 202–221): `PhaseSpace`, `PhaseSpace.orth`, `PhaseSpace.Fact`,
+  - Formula grammar (lines 150–198): `Formula`
+  - Definition 2.1 (Phase space, lines 202–221): `PhaseSpace`, `PhaseSpace.orth`, `PhaseSpace.Fact`,
     `PhaseSpace.Fact.tensor`, `PhaseSpace.Fact.parr`, `PhaseSpace.Fact.one`,
     `PhaseSpace.Fact.oplus`, `PhaseSpace.Fact.withOp`, `PhaseSpace.Fact.top`,
     `PhaseSpace.Fact.zero`, `PhaseSpace.Fact.bang`, `PhaseSpace.Fact.quest`
-  - Example (lines 223–225): `natExamplePhaseSpace`, `biorth_natExample_zero`,
+  - Example 2.2 (lines 223–225): `natExamplePhaseSpace`, `biorth_natExample_zero`,
     `biorth_natExample_three`, `isFact_natExample_iff`
-  - Proposition (`\label{prop:psproperties}`, lines 228–238):
+  - Proposition 2.3 (lines 228–238):
     `PhaseSpace.mul_orth_subset_botSet`, `PhaseSpace.orth_anti`,
     `PhaseSpace.subset_orth_iff_mul_subset_botSet`, `PhaseSpace.orth_union`
-  - Definition (`\label{def:interpretation}`, lines 241–250): `PhaseModel`, `PhaseModel.interp`
-  - Definition (Validity, lines 252–254): `PhaseModel.IsValid`, `PhaseModel.isValid_iff_one_le`
-  - Definition (`\label{def:definablefact}`, lines 258–263): `PhaseModel.definableFacts`,
+  - Definition 2.4 (Interpretation, lines 241–250): `PhaseModel`, `PhaseModel.interp`
+  - Definition 2.5 (Validity, lines 252–254): `PhaseModel.IsValid`, `PhaseModel.isValid_iff_one_le`
+  - Definition 2.6 (Definable facts, lines 258–263): `PhaseModel.definableFacts`,
     `PhaseModel.DefinableFact`
 
 ## Formalization Notes
@@ -84,7 +84,7 @@ This module formalizes Section 2.1 and Section 2.2 of Ekaterina Piotrovskaya,
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -127,6 +127,7 @@ namespace Formula
 variable {At₁ : Type u} {At₂ : Type v} {At₃ : Type w}
 
 /-- Action of an atom valuation or renaming map `f : At₁ → At₂` on linear logic formulas. -/
+@[expose]
 def map (f : At₁ → At₂) : Formula At₁ → Formula At₂
   | .atom a => .atom (f a)
   | .perp φ => .perp (φ.map f)
@@ -190,6 +191,7 @@ theorem map_comp (g : At₂ → At₃) (f : At₁ → At₂) (φ : Formula At₁
   induction φ <;> simp_all
 
 /-- Linear implication `φ ⊸ ψ` encoded in classical linear logic as `φ^\bot ⅋ ψ`. -/
+@[expose]
 def lolli (φ ψ : Formula At₁) : Formula At₁ :=
   .parr (.perp φ) ψ
 
@@ -202,6 +204,7 @@ end Formula
 
 /-- Orthogonal complement `X^\bot = {m ∈ M | ∀ x ∈ X, m * x ∈ botSet}` of a subset `X ⊆ M` with
 respect to a pole `botSet ⊆ M`. -/
+@[expose]
 def phaseOrth {M : Type u} [CommMonoid M] (botSet : Set M) (X : Set M) : Set M :=
   {m : M | ∀ x ∈ X, m * x ∈ botSet}
 
@@ -238,6 +241,7 @@ namespace PhaseSpace
 variable {M : Type u} [CommMonoid M] (P : PhaseSpace M)
 
 /-- The orthogonal `X^\bot = {m ∈ M | ∀ x ∈ X, m * x ∈ P.botSet}` of a subset `X ⊆ M`. -/
+@[expose]
 def orth (X : Set M) : Set M :=
   phaseOrth P.botSet X
 
@@ -252,6 +256,7 @@ theorem orth_eq_setLolli (X : Set M) : P.orth X = LinearLogic.setLolli X P.botSe
 theorem mem_orth {X : Set M} {m : M} : m ∈ P.orth X ↔ ∀ x ∈ X, m * x ∈ P.botSet := Iff.rfl
 
 /-- The biorthogonal closure `X^{\bot\bot}` of a subset `X ⊆ M`. -/
+@[expose]
 def biorth (X : Set M) : Set M :=
   P.orth (P.orth X)
 
@@ -392,6 +397,7 @@ theorem orth_union_biorth (X Y : Set M) : P.orth (X ∪ P.biorth Y) = P.orth (X 
   rw [P.orth_union, P.orth_biorth, ← P.orth_union]
 
 /-- A subset `X ⊆ M` is a *fact* in `P` if `X^{\bot\bot} = X`. -/
+@[expose]
 def IsFact (X : Set M) : Prop :=
   P.biorth X = X
 
@@ -502,6 +508,7 @@ theorem isFact (X : P.Fact) : P.IsFact (X : Set M) :=
   X.isFact'
 
 /-- Biorthogonal closure of an arbitrary subset `S ⊆ M` as a fact. -/
+@[expose]
 def ofBiorth (P : PhaseSpace M) (S : Set M) : P.Fact :=
   ⟨P.biorth S, P.isFact_biorth S⟩
 
@@ -509,6 +516,7 @@ def ofBiorth (P : PhaseSpace M) (S : Set M) : P.Fact :=
 theorem coe_ofBiorth (S : Set M) : (ofBiorth P S : Set M) = P.biorth S := rfl
 
 /-- Orthogonal complement `X^\bot` of a fact `X`. -/
+@[expose]
 def perp (X : P.Fact) : P.Fact :=
   ⟨P.orth X, P.isFact_orth X⟩
 
@@ -522,6 +530,7 @@ theorem perp_perp (X : P.Fact) : X.perp.perp = X := by
   rw [coe_perp, coe_perp, ← biorth_def, X.biorth_coe]
 
 /-- Multiplicative falsity fact `⊥`. -/
+@[expose]
 def bot (P : PhaseSpace M) : P.Fact :=
   ⟨P.botSet, P.isFact_botSet⟩
 
@@ -529,6 +538,7 @@ def bot (P : PhaseSpace M) : P.Fact :=
 theorem coe_bot : (Fact.bot P : Set M) = P.botSet := rfl
 
 /-- Multiplicative unit fact `1 = {1_M}^{\bot\bot} = ⊥^\bot`. -/
+@[expose]
 def one (P : PhaseSpace M) : P.Fact :=
   ⟨P.orth P.botSet, P.isFact_orth P.botSet⟩
 
@@ -547,6 +557,7 @@ theorem one_perp : (Fact.one P).perp = Fact.bot P := by
   rw [coe_perp, coe_one, coe_bot, ← biorth_def, P.biorth_botSet]
 
 /-- Additive truth fact `⊤ = M`. -/
+@[expose]
 def top (P : PhaseSpace M) : P.Fact :=
   ⟨Set.univ, P.isFact_univ⟩
 
@@ -554,6 +565,7 @@ def top (P : PhaseSpace M) : P.Fact :=
 theorem coe_top : (Fact.top P : Set M) = Set.univ := rfl
 
 /-- Additive falsity fact `0 = ∅^{\bot\bot} = ⊤^\bot`. -/
+@[expose]
 def zero (P : PhaseSpace M) : P.Fact :=
   ⟨P.orth Set.univ, P.isFact_orth Set.univ⟩
 
@@ -573,6 +585,7 @@ theorem zero_perp : (Fact.zero P).perp = Fact.top P := by
   exact P.orth_biorth ∅
 
 /-- Multiplicative conjunction (tensor) on facts: `X ⊗ Y = (X * Y)^{\bot\bot}`. -/
+@[expose]
 def tensor (X Y : P.Fact) : P.Fact :=
   ⟨P.biorth ((X : Set M) * Y), P.isFact_biorth ((X : Set M) * Y)⟩
 
@@ -580,6 +593,7 @@ def tensor (X Y : P.Fact) : P.Fact :=
 theorem coe_tensor (X Y : P.Fact) : (X.tensor Y : Set M) = P.biorth ((X : Set M) * Y) := rfl
 
 /-- Multiplicative disjunction (par) on facts: `X ⅋ Y = (X^\bot * Y^\bot)^\bot`. -/
+@[expose]
 def parr (X Y : P.Fact) : P.Fact :=
   ⟨P.orth (P.orth X * P.orth Y), P.isFact_orth (P.orth X * P.orth Y)⟩
 
@@ -588,6 +602,7 @@ theorem coe_parr (X Y : P.Fact) :
     (X.parr Y : Set M) = P.orth (P.orth X * P.orth Y) := rfl
 
 /-- Additive disjunction (plus) on facts: `X ⊕ Y = (X ∪ Y)^{\bot\bot}`. -/
+@[expose]
 def oplus (X Y : P.Fact) : P.Fact :=
   ⟨P.biorth ((X : Set M) ∪ Y), P.isFact_biorth ((X : Set M) ∪ Y)⟩
 
@@ -595,6 +610,7 @@ def oplus (X Y : P.Fact) : P.Fact :=
 theorem coe_oplus (X Y : P.Fact) : (X.oplus Y : Set M) = P.biorth ((X : Set M) ∪ Y) := rfl
 
 /-- Additive conjunction (with) on facts: `X & Y = X ∩ Y`. -/
+@[expose]
 def withOp (X Y : P.Fact) : P.Fact :=
   ⟨(X : Set M) ∩ Y, P.isFact_inter X.isFact Y.isFact⟩
 
@@ -604,6 +620,7 @@ theorem coe_withOp (X Y : P.Fact) : (X.withOp Y : Set M) = (X : Set M) ∩ Y := 
 end Fact
 
 /-- The submonoid subset `I = 1 ∩ J` governing the exponentials `!` and `?`. -/
+@[expose]
 def I : Set M :=
   (Fact.one P : Set M) ∩ P.J
 
@@ -640,6 +657,7 @@ namespace Fact
 variable {P}
 
 /-- Exponential bang on facts: `!X = (X ∩ I)^{\bot\bot}`. -/
+@[expose]
 def bang (X : P.Fact) : P.Fact :=
   ⟨P.biorth ((X : Set M) ∩ P.I), P.isFact_biorth ((X : Set M) ∩ P.I)⟩
 
@@ -647,6 +665,7 @@ def bang (X : P.Fact) : P.Fact :=
 theorem coe_bang (X : P.Fact) : (X.bang : Set M) = P.biorth ((X : Set M) ∩ P.I) := rfl
 
 /-- Exponential quest on facts: `?X = (X^\bot ∩ I)^\bot`. -/
+@[expose]
 def quest (X : P.Fact) : P.Fact :=
   ⟨P.orth (P.orth X ∩ P.I), P.isFact_orth (P.orth X ∩ P.I)⟩
 
@@ -1047,6 +1066,7 @@ namespace PhaseModel
 variable {At : Type u} {M : Type v} [CommMonoid M] (P : PhaseModel At M)
 
 /-- Recursive interpretation `(-)^v` of linear logic formulas in a phase model `P`. -/
+@[expose]
 def interp (P : PhaseModel At M) : Formula At → P.toPhaseSpace.Fact
   | .atom a => P.val a
   | .perp A => (interp P A).perp
@@ -1112,6 +1132,7 @@ theorem one_mem_fact_iff_one_le (X : P.toPhaseSpace.Fact) :
     exact hsub P.toPhaseSpace.one_mem_orth_botSet
 
 /-- Validity of a formula in a phase model `P`: `A` is valid if `1_M ∈ A^v`. -/
+@[expose]
 def IsValid (A : Formula At) : Prop :=
   (1 : M) ∈ P.interp A
 
@@ -1124,6 +1145,7 @@ theorem isValid_iff_one_le (A : Formula At) :
   P.one_mem_fact_iff_one_le (P.interp A)
 
 /-- The set `D_M = range(P.interp)` of definable facts of a phase model `P`. -/
+@[expose]
 def definableFacts : Set P.toPhaseSpace.Fact :=
   Set.range P.interp
 
@@ -1206,54 +1228,67 @@ theorem coe_val (X : P.DefinableFact) : ((X.1 : P.toPhaseSpace.Fact) : Set M) = 
   rfl
 
 /-- Valuation of an atom `a : At` as a definable fact. -/
+@[expose]
 def ofAtom (P : PhaseModel At M) (a : At) : P.DefinableFact :=
   ⟨P.val a, P.val_mem_definableFacts a⟩
 
 /-- Interpretation of a formula `A : Formula At` as a definable fact. -/
+@[expose]
 def ofFormula (P : PhaseModel At M) (A : Formula At) : P.DefinableFact :=
   ⟨P.interp A, ⟨A, rfl⟩⟩
 
 /-- Multiplicative falsity `⊥` as a definable fact. -/
+@[expose]
 def bot (P : PhaseModel At M) : P.DefinableFact :=
   ⟨PhaseSpace.Fact.bot P.toPhaseSpace, P.bot_mem_definableFacts⟩
 
 /-- Multiplicative unit `1` as a definable fact. -/
+@[expose]
 def one (P : PhaseModel At M) : P.DefinableFact :=
   ⟨PhaseSpace.Fact.one P.toPhaseSpace, P.one_mem_definableFacts⟩
 
 /-- Additive truth `⊤` as a definable fact. -/
+@[expose]
 def top (P : PhaseModel At M) : P.DefinableFact :=
   ⟨PhaseSpace.Fact.top P.toPhaseSpace, P.top_mem_definableFacts⟩
 
 /-- Additive falsity `0` as a definable fact. -/
+@[expose]
 def zero (P : PhaseModel At M) : P.DefinableFact :=
   ⟨PhaseSpace.Fact.zero P.toPhaseSpace, P.zero_mem_definableFacts⟩
 
 /-- Orthogonal complement on definable facts. -/
+@[expose]
 def perp (X : P.DefinableFact) : P.DefinableFact :=
   ⟨X.1.perp, P.perp_mem_definableFacts X.2⟩
 
 /-- Multiplicative tensor on definable facts. -/
+@[expose]
 def tensor (X Y : P.DefinableFact) : P.DefinableFact :=
   ⟨X.1.tensor Y.1, P.tensor_mem_definableFacts X.2 Y.2⟩
 
 /-- Multiplicative par on definable facts. -/
+@[expose]
 def parr (X Y : P.DefinableFact) : P.DefinableFact :=
   ⟨X.1.parr Y.1, P.parr_mem_definableFacts X.2 Y.2⟩
 
 /-- Additive plus on definable facts. -/
+@[expose]
 def oplus (X Y : P.DefinableFact) : P.DefinableFact :=
   ⟨X.1.oplus Y.1, P.oplus_mem_definableFacts X.2 Y.2⟩
 
 /-- Additive with on definable facts. -/
+@[expose]
 def withOp (X Y : P.DefinableFact) : P.DefinableFact :=
   ⟨X.1.withOp Y.1, P.withOp_mem_definableFacts X.2 Y.2⟩
 
 /-- Exponential bang on definable facts. -/
+@[expose]
 def bang (X : P.DefinableFact) : P.DefinableFact :=
   ⟨X.1.bang, P.bang_mem_definableFacts X.2⟩
 
 /-- Exponential quest on definable facts. -/
+@[expose]
 def quest (X : P.DefinableFact) : P.DefinableFact :=
   ⟨X.1.quest, P.quest_mem_definableFacts X.2⟩
 

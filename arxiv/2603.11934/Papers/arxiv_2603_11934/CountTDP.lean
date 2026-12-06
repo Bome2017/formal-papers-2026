@@ -17,8 +17,8 @@ public import Papers.arxiv_2603_11934.RankPartition
 
 Formalizes the bottom-up dynamic programming algorithm computing $T_k(n, w, \alpha)$ and proves
 its correctness and $\mathcal{O}(n^3 k)$ space and $\mathcal{O}(n^3 k^2)$ running-time bounds
-(Section 4 Lemma `\label{lem:T}` and Section 7.3 `\label{sec:rank}`) from Gabric, Imam,
-Janik-Jones, and Sawada (`arXiv:2603.11934v1`) under standard Lean axioms.
+(Section 4 Lemma 4.4 and Section 7.3) from Gabric, Imam, Janik-Jones, and Sawada
+(`arXiv:2603.11934v1`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -26,13 +26,15 @@ Janik-Jones, and Sawada (`arXiv:2603.11934v1`) under standard Lean axioms.
 - `Papers.arxiv_2603_11934.dpMatch`, `Papers.arxiv_2603_11934.dpMatch_getD_iff_of_length`,
   `Papers.arxiv_2603_11934.dpLongestPrefixSuffixLen`,
   `Papers.arxiv_2603_11934.dpLongestPrefixSuffixLen_eq`.
-- `Papers.arxiv_2603_11934.dpTableB`, `Papers.arxiv_2603_11934.dpTableP`,
+- `Papers.arxiv_2603_11934.dpTableBWithPrefW`, `Papers.arxiv_2603_11934.dpTablePWithPrefW`,
+  `Papers.arxiv_2603_11934.dpTableB`, `Papers.arxiv_2603_11934.dpTableP`,
   `Papers.arxiv_2603_11934.dpSpaceBP`, `Papers.arxiv_2603_11934.dpTableB_getD_eq`,
   `Papers.arxiv_2603_11934.dpTableP_getD_eq`.
 - `Papers.arxiv_2603_11934.dpCountA`, `Papers.arxiv_2603_11934.dpCountT`,
-  `Papers.arxiv_2603_11934.dpCountT_eq_countT` (`lem:T`).
+  `Papers.arxiv_2603_11934.dpCountT_eq_countT` (Lemma 4.4).
 - `Papers.arxiv_2603_11934.dpSpaceT`, `Papers.arxiv_2603_11934.dpSpaceT_le`,
   `Papers.arxiv_2603_11934.dpCountTCells_eq_dpSpaceT`,
+  `Papers.arxiv_2603_11934.dpStepsAlphaArr`,
   `Papers.arxiv_2603_11934.dpStepsT`, `Papers.arxiv_2603_11934.dpStepsT_le`,
   `Papers.arxiv_2603_11934.dpCountTSteps`,
   `Papers.arxiv_2603_11934.dpCountTSteps_le_dpStepsT`,
@@ -42,17 +44,15 @@ Janik-Jones, and Sawada (`arXiv:2603.11934v1`) under standard Lean axioms.
 ## Source correspondence
 
 - `subset.tex` (`arXiv:2603.11934v1`):
-  - Section 4, Lemma `\label{lem:T}` (lines 486–488): `dpCountT`, `dpCountT_eq_countT`,
-    `dpSpaceT`, `dpSpaceT_le`, `dpCountTCells_eq_dpSpaceT`, `dpStepsT`, `dpStepsT_le`,
-    `dpCountTSteps_le`.
-  - Section 7.3 (`\label{sec:rank}`, lines 994–1006): bottom-up evaluation of $B(t, j, w)$,
-    $P(t, j, w)$, $A(t, j)$, and $T_k(n, w, \alpha)$ via `dpTableB`, `dpTableP`, `dpPrefW`,
-    `dpMatch`, `dpLongestPrefixSuffixLen`, and `dpCountA`.
+  - Section 4, Lemma 4.4 (lines 486–488): `dpCountT`, `dpCountT_eq_countT`, `dpSpaceT`,
+    `dpSpaceT_le`, `dpCountTCells_eq_dpSpaceT`, `dpStepsT`, `dpStepsT_le`, `dpCountTSteps_le`.
+  - Section 7.3 (lines 994–1006): bottom-up evaluation of $B(t, j, w)$, $P(t, j, w)$, $A(t, j)$,
+    and $T_k(n, w, \alpha)$ via `dpTableBWithPrefW`, `dpTablePWithPrefW`, `dpPrefW`, `dpMatch`,
+    `dpLongestPrefixSuffixLen`, and `dpCountA`.
 
 ## Formalization Notes
 
-None in this module; see `Papers/arxiv_2603_11934/README.md` (`## Formalization Notes`) for compiled
-statement notes.
+None in this module; see `README.md` (`## Formalization Notes`) for compiled statement notes.
 -/
 
 public section
@@ -184,76 +184,116 @@ theorem dpPrefW_getD_eq {α : List ℕ} {n m : ℕ} (hm : m ≤ n) :
   have h := (dpPrefWGo_spec n α 0 #[]).2.2 m hm
   simpa using h
 
-/-! ### Substring-equality table `dpMatch` and `dpLongestPrefixSuffixLen` -/
+/-! ### Array-backed word indexing `dpAlphaArr`, `dpMatch`, and `dpLongestPrefixSuffixLen` -/
 
-private def dpMatchRowZero (α : List ℕ) (n : ℕ) : Array Bool :=
-  Array.ofFn (n := n + 1) fun i ↦ decide (i.1 ≤ α.length)
+/-- Array of the first $2n$ symbols of $\alpha$ enabling $O(1)$ word indexing inside the DP. -/
+def dpAlphaArr (α : List ℕ) (n : ℕ) : Array ℕ :=
+  (α.take (2 * n)).toArray
 
-private def dpMatchStepRow (α : List ℕ) (n len : ℕ) (prev : Array Bool) : Array Bool :=
+private theorem size_dpAlphaArr (α : List ℕ) (n : ℕ) :
+    (dpAlphaArr α n).size = min α.length (2 * n) := by
+  simp [dpAlphaArr, min_comm]
+
+private theorem dpAlphaArr_getD_eq {α : List ℕ} {n i : ℕ} (hi : i < 2 * n) :
+    (dpAlphaArr α n).getD i 0 = α.getD i 0 := by
+  by_cases hil : i < α.length
+  · have hi_arr : i < (dpAlphaArr α n).size := by
+      rw [size_dpAlphaArr]; exact lt_min hil hi
+    rw [array_getD_of_lt _ hi_arr, list_getD_of_lt α hil]
+    simp [dpAlphaArr, List.getElem_take]
+  · have hi_ge : (dpAlphaArr α n).size ≤ i := by
+      rw [size_dpAlphaArr]; exact le_trans (min_le_left _ _) (Nat.le_of_not_lt hil)
+    simp [Array.getD, hi_ge, List.getD_eq_getElem?_getD,
+      List.getElem?_eq_none (Nat.le_of_not_lt hil)]
+
+private theorem dpAlphaArr_le_iff {α : List ℕ} {n m : ℕ} (hm : m ≤ 2 * n) :
+    m ≤ (dpAlphaArr α n).size ↔ m ≤ α.length := by
+  rw [size_dpAlphaArr]; omega
+
+private theorem dpAlphaArr_lt_iff {α : List ℕ} {n m : ℕ} (hm : m < 2 * n) :
+    m < (dpAlphaArr α n).size ↔ m < α.length := by
+  rw [size_dpAlphaArr]; omega
+
+private def dpMatchRowZero (αArr : Array ℕ) (n : ℕ) : Array Bool :=
+  Array.ofFn (n := n + 1) fun i ↦ decide (i.1 ≤ αArr.size)
+
+private def dpMatchStepRow (αArr : Array ℕ) (n len : ℕ) (prev : Array Bool) : Array Bool :=
   Array.ofFn (n := n + 1) fun i ↦
-    prev.getD i.1 false && decide (i.1 + len < α.length) &&
-      (α.getD (i.1 + len) 0 == α.getD len 0)
+    prev.getD i.1 false && decide (i.1 + len < αArr.size) &&
+      (αArr.getD (i.1 + len) 0 == αArr.getD len 0)
 
-private def dpMatchBuild (α : List ℕ) (n : ℕ) : ℕ → Array (Array Bool)
-  | 0 => #[dpMatchRowZero α n]
+private def dpMatchBuild (αArr : Array ℕ) (n : ℕ) : ℕ → Array (Array Bool)
+  | 0 => #[dpMatchRowZero αArr n]
   | m + 1 =>
-    let tbl := dpMatchBuild α n m
-    tbl.push (dpMatchStepRow α n m (tbl.getD m #[]))
+    let tbl := dpMatchBuild αArr n m
+    tbl.push (dpMatchStepRow αArr n m (tbl.getD m #[]))
+
+private def dpMatchArr (αArr : Array ℕ) (n : ℕ) : Array (Array Bool) :=
+  dpMatchBuild αArr n n
 
 /-- Bottom-up $(n + 1) \times (n + 1)$ boolean table where cell `(len, i)` records whether
 $i + \mathrm{len} \le |\alpha|$ and $(\alpha.\mathrm{drop}\; i).\mathrm{take}\; \mathrm{len} =
 \alpha.\mathrm{take}\; \mathrm{len}$. -/
 def dpMatch (α : List ℕ) (n : ℕ) : Array (Array Bool) :=
-  dpMatchBuild α n n
+  dpMatchArr (dpAlphaArr α n) n
 
-private theorem dpMatch_def (α : List ℕ) (n : ℕ) : dpMatch α n = dpMatchBuild α n n := by rfl
+private theorem dpMatch_def (α : List ℕ) (n : ℕ) :
+    dpMatch α n = dpMatchBuild (dpAlphaArr α n) n n := by rfl
 
-private theorem size_dpMatchBuild (α : List ℕ) (n m : ℕ) :
-    (dpMatchBuild α n m).size = m + 1 := by
+private theorem size_dpMatchBuild (αArr : Array ℕ) (n m : ℕ) :
+    (dpMatchBuild αArr n m).size = m + 1 := by
   induction m with
   | zero => rfl
   | succ m ih => simp [dpMatchBuild, ih]
 
-private theorem dpMatchBuild_spec (α : List ℕ) (n m : ℕ) :
+private theorem dpMatchBuild_spec (α : List ℕ) (n m : ℕ) (hm : m ≤ n) :
     ∀ len ≤ m,
-      ((dpMatchBuild α n m).getD len #[]).size = n + 1 ∧
-      ∀ i ≤ n, (((dpMatchBuild α n m).getD len #[]).getD i false = true ↔
+      ((dpMatchBuild (dpAlphaArr α n) n m).getD len #[]).size = n + 1 ∧
+      ∀ i ≤ n, (((dpMatchBuild (dpAlphaArr α n) n m).getD len #[]).getD i false = true ↔
         i + len ≤ α.length ∧ (α.drop i).take len = α.take len) := by
   induction m with
   | zero =>
     intro len hlen
     have h0 : len = 0 := by omega
     subst h0
-    have hrow : (dpMatchBuild α n 0).getD 0 #[] = dpMatchRowZero α n :=
-      array_getD_of_lt #[dpMatchRowZero α n] (by simp) #[]
+    have hrow : (dpMatchBuild (dpAlphaArr α n) n 0).getD 0 #[] =
+        dpMatchRowZero (dpAlphaArr α n) n :=
+      array_getD_of_lt #[dpMatchRowZero (dpAlphaArr α n) n] (by simp) #[]
     rw [hrow]
     refine ⟨by simp [dpMatchRowZero], fun i hi ↦ ?_⟩
-    rw [array_getD_of_lt (dpMatchRowZero α n) (by simp [dpMatchRowZero]; omega)]
-    simp [dpMatchRowZero]
+    rw [array_getD_of_lt (dpMatchRowZero (dpAlphaArr α n) n) (by simp [dpMatchRowZero]; omega)]
+    simp [dpMatchRowZero, dpAlphaArr_le_iff (show i ≤ 2 * n by omega)]
   | succ m ih =>
     intro len hlen
     rcases lt_or_eq_of_le hlen with hlt | rfl
-    · have hlt_sz : len < (dpMatchBuild α n m).size := by rw [size_dpMatchBuild]; omega
-      have hpush : (dpMatchBuild α n (m + 1)).getD len #[] =
-          (dpMatchBuild α n m).getD len #[] := by
+    · have hlt_sz : len < (dpMatchBuild (dpAlphaArr α n) n m).size := by
+        rw [size_dpMatchBuild]; omega
+      have hpush : (dpMatchBuild (dpAlphaArr α n) n (m + 1)).getD len #[] =
+          (dpMatchBuild (dpAlphaArr α n) n m).getD len #[] := by
         simp only [dpMatchBuild]
         rw [array_getD_of_lt _ (by simp [size_dpMatchBuild]; omega),
           array_getD_of_lt _ hlt_sz, Array.getElem_push_lt hlt_sz]
       rw [hpush]
-      exact ih len (by omega)
-    · have hm_sz : (dpMatchBuild α n m).size = m + 1 := size_dpMatchBuild α n m
-      have hpush : (dpMatchBuild α n (m + 1)).getD (m + 1) #[] =
-          dpMatchStepRow α n m ((dpMatchBuild α n m).getD m #[]) := by
+      exact ih (by omega) len (by omega)
+    · have hm_sz : (dpMatchBuild (dpAlphaArr α n) n m).size = m + 1 :=
+        size_dpMatchBuild (dpAlphaArr α n) n m
+      have hpush : (dpMatchBuild (dpAlphaArr α n) n (m + 1)).getD (m + 1) #[] =
+          dpMatchStepRow (dpAlphaArr α n) n m ((dpMatchBuild (dpAlphaArr α n) n m).getD m #[]) := by
         simp only [dpMatchBuild]
         rw [array_getD_of_lt _ (by simp [hm_sz])]
-        simpa [hm_sz] using Array.getElem_push_eq (xs := dpMatchBuild α n m)
-          (x := dpMatchStepRow α n m ((dpMatchBuild α n m).getD m #[]))
+        simpa [hm_sz] using Array.getElem_push_eq (xs := dpMatchBuild (dpAlphaArr α n) n m)
+          (x := dpMatchStepRow (dpAlphaArr α n) n m
+            ((dpMatchBuild (dpAlphaArr α n) n m).getD m #[]))
       rw [hpush]
       refine ⟨by simp [dpMatchStepRow], fun i hi ↦ ?_⟩
-      rw [array_getD_of_lt (dpMatchStepRow α n m _) (by simp [dpMatchStepRow]; omega)]
+      rw [array_getD_of_lt (dpMatchStepRow (dpAlphaArr α n) n m _)
+        (by simp [dpMatchStepRow]; omega)]
       simp only [dpMatchStepRow, Array.getElem_ofFn, Bool.and_eq_true, decide_eq_true_eq,
         beq_iff_eq]
-      have hprev := (ih m le_rfl).2 i hi
+      have hprev := (ih (by omega) m le_rfl).2 i hi
+      have him_lt : i + m < 2 * n := by omega
+      have hm_lt : m < 2 * n := by omega
+      rw [dpAlphaArr_lt_iff him_lt, dpAlphaArr_getD_eq him_lt, dpAlphaArr_getD_eq hm_lt]
       constructor
       · rintro ⟨⟨hp, hlt_len⟩, hget⟩
         have htake := (hprev.mp hp).2
@@ -273,7 +313,7 @@ private theorem dpMatchBuild_spec (α : List ℕ) (n m : ℕ) :
         have htake : (α.drop i).take m = α.take m := by
           have h := congrArg (List.take m) htake1
           simpa [List.take_take, min_eq_left (Nat.le_succ m)] using h
-        have hp : ((dpMatchBuild α n m).getD m #[]).getD i false = true :=
+        have hp : ((dpMatchBuild (dpAlphaArr α n) n m).getD m #[]).getD i false = true :=
           hprev.mpr ⟨by omega, htake⟩
         have hget_m := congrArg (fun l : List ℕ ↦ l[m]?) htake1
         rw [List.getElem?_take_of_lt (Nat.lt_succ_self m),
@@ -286,7 +326,7 @@ private theorem dpMatchBuild_spec (α : List ℕ) (n m : ℕ) :
 
 /-- The outer dimension of `dpMatch α n` is $n + 1$. -/
 theorem size_dpMatch (α : List ℕ) (n : ℕ) : (dpMatch α n).size = n + 1 :=
-  size_dpMatchBuild α n n
+  size_dpMatchBuild (dpAlphaArr α n) n n
 
 /-- Correctness of `dpMatch`: for $\mathrm{len} \le n$ and $i \le n$, cell `(len, i)` is `true`
 iff $i + \mathrm{len} \le |\alpha|$ and $(\alpha.\mathrm{drop}\; i).\mathrm{take}\; \mathrm{len} =
@@ -294,7 +334,7 @@ iff $i + \mathrm{len} \le |\alpha|$ and $(\alpha.\mathrm{drop}\; i).\mathrm{take
 theorem dpMatch_getD_iff {α : List ℕ} {n len i : ℕ} (hlen : len ≤ n) (hi : i ≤ n) :
     ((dpMatch α n).getD len #[]).getD i false = true ↔
       i + len ≤ α.length ∧ (α.drop i).take len = α.take len :=
-  (dpMatchBuild_spec α n n len hlen).2 i hi
+  (dpMatchBuild_spec α n n le_rfl len hlen).2 i hi
 
 /-- Specialization of `dpMatch_getD_iff` when $|\alpha| = n$ and $i + \mathrm{len} \le n$. -/
 theorem dpMatch_getD_iff_of_length {α : List ℕ} {n len i : ℕ} (hα : α.length = n)
@@ -389,45 +429,61 @@ private def dpStepColBP (isP : Bool) (k W aj pj : ℕ) (prevRow0 nextCol : Array
           if isP && wt.1 < pj + x then 0
           else prevRow0.getD (wt.1 - (pj + x)) 0).sum
 
-private def dpBuildRowColsBP (isP : Bool) (k W t : ℕ) (α : List ℕ) (prefW : Array ℕ)
+private def dpBuildRowColsBP (isP : Bool) (k W t : ℕ) (αArr prefW : Array ℕ)
     (tbl : Array (Array (Array ℕ))) (zeroCol : Array ℕ) :
     ℕ → ℕ → Array ℕ × List (Array ℕ)
   | 0, _ => (zeroCol, [zeroCol])
   | rem + 1, j =>
-    let (nextCol, tail) := dpBuildRowColsBP isP k W t α prefW tbl zeroCol rem (j + 1)
+    let (nextCol, tail) := dpBuildRowColsBP isP k W t αArr prefW tbl zeroCol rem (j + 1)
     let curCol :=
       if t ≤ j then zeroCol
       else
-        let aj := α.getD j 0
+        let aj := αArr.getD j 0
         let pj := prefW.getD j 0
         let prevRow0 := (tbl.getD (t - j - 1) #[]).getD 0 #[]
         dpStepColBP isP k W aj pj prevRow0 nextCol
     (curCol, curCol :: tail)
 
-private def dpBuildBP (isP : Bool) (k n : ℕ) (α : List ℕ) (prefW : Array ℕ) :
+private def dpBuildBP (isP : Bool) (k n : ℕ) (αArr prefW : Array ℕ) :
     ℕ → Array (Array (Array ℕ))
   | 0 => #[dpRowZeroBP n (k * n)]
   | m + 1 =>
-    let tbl := dpBuildBP isP k n α prefW m
+    let tbl := dpBuildBP isP k n αArr prefW m
     let zeroCol := Array.replicate (k * n + 1) 0
-    let row := (dpBuildRowColsBP isP k (k * n) (m + 1) α prefW tbl zeroCol n 0).2.toArray
+    let row := (dpBuildRowColsBP isP k (k * n) (m + 1) αArr prefW tbl zeroCol n 0).2.toArray
     tbl.push row
+
+/-- Bottom-up 3D dynamic programming table for $B(t, j, w)$ reusing a precomputed word array
+`αArr` and prefix-weight table `prefW`. -/
+def dpTableBWithPrefW (k n : ℕ) (αArr prefW : Array ℕ) : Array (Array (Array ℕ)) :=
+  dpBuildBP false k n αArr prefW n
+
+private theorem dpTableBWithPrefW_def (k n : ℕ) (αArr prefW : Array ℕ) :
+    dpTableBWithPrefW k n αArr prefW = dpBuildBP false k n αArr prefW n := by rfl
+
+/-- Bottom-up 3D dynamic programming table for $P(t, j, w)$ reusing a precomputed word array
+`αArr` and prefix-weight table `prefW`. -/
+def dpTablePWithPrefW (k n : ℕ) (αArr prefW : Array ℕ) : Array (Array (Array ℕ)) :=
+  dpBuildBP true k n αArr prefW n
+
+private theorem dpTablePWithPrefW_def (k n : ℕ) (αArr prefW : Array ℕ) :
+    dpTablePWithPrefW k n αArr prefW = dpBuildBP true k n αArr prefW n := by rfl
 
 /-- Bottom-up 3D dynamic programming table of dimensions $(n + 1) \times (n + 1) \times
 (kn + 1)$ storing $B(t, j, w)$ for $0 \le j \le t \le n$ and $0 \le w \le kn$. -/
 def dpTableB (k n : ℕ) (α : List ℕ) : Array (Array (Array ℕ)) :=
-  dpBuildBP false k n α (dpPrefW α n) n
+  dpTableBWithPrefW k n (dpAlphaArr α n) (dpPrefW α n)
 
 private theorem dpTableB_def (k n : ℕ) (α : List ℕ) :
-    dpTableB k n α = dpBuildBP false k n α (dpPrefW α n) n := by rfl
+    dpTableB k n α = dpBuildBP false k n (dpAlphaArr α n) (dpPrefW α n) n := by rfl
 
 /-- Bottom-up 3D dynamic programming table of dimensions $(n + 1) \times (n + 1) \times
 (kn + 1)$ storing $P(t, j, w)$ for $0 \le j \le t \le n$ and $0 \le w \le kn$. -/
 def dpTableP (k n : ℕ) (α : List ℕ) : Array (Array (Array ℕ)) :=
-  dpBuildBP true k n α (dpPrefW α n) n
+  dpTablePWithPrefW k n (dpAlphaArr α n) (dpPrefW α n)
 
 private theorem dpTableP_def (k n : ℕ) (α : List ℕ) :
-    dpTableP k n α = dpBuildBP true k n α (dpPrefW α n) n := by rfl
+    dpTableP k n α = dpBuildBP true k n (dpAlphaArr α n) (dpPrefW α n) n := by rfl
 
 /-- Exact number of cells $(n + 1)^2 (kn + 1)$ allocated by each of `dpTableB` and
 `dpTableP`. -/
@@ -437,8 +493,8 @@ def dpSpaceBP (k n : ℕ) : ℕ :=
 theorem dpSpaceBP_def (k n : ℕ) :
     dpSpaceBP k n = (n + 1) * (n + 1) * (k * n + 1) := by rfl
 
-private theorem size_dpBuildBP (isP : Bool) (k n : ℕ) (α : List ℕ) (prefW : Array ℕ) (m : ℕ) :
-    (dpBuildBP isP k n α prefW m).size = m + 1 := by
+private theorem size_dpBuildBP (isP : Bool) (k n : ℕ) (αArr prefW : Array ℕ) (m : ℕ) :
+    (dpBuildBP isP k n αArr prefW m).size = m + 1 := by
   induction m with
   | zero => rfl
   | succ m ih => simp [dpBuildBP, ih]
@@ -447,13 +503,14 @@ private def targetBP (isP : Bool) (k : ℕ) (α : List ℕ) (t j wt : ℕ) : ℕ
   if isP then countP k α t j (wt : ℤ) else countB k α t j (wt : ℤ)
 
 private theorem dpBuildRowColsBP_spec (isP : Bool) {k n : ℕ} {α : List ℕ}
-    (hα : α ∈ necklaces k n) (prefW : Array ℕ)
+    (hα : α ∈ necklaces k n) (αArr prefW : Array ℕ)
+    (harr : ∀ m < n, αArr.getD m 0 = α.getD m 0)
     (hpref : ∀ m ≤ n, prefW.getD m 0 = weight (α.take m))
     (tbl : Array (Array (Array ℕ))) {t : ℕ} (ht1 : 1 ≤ t) (htn : t ≤ n)
     (htbl : ∀ r < t, ((tbl.getD r #[]).getD 0 #[]).size = k * n + 1 ∧
       ∀ wt ≤ k * n, ((tbl.getD r #[]).getD 0 #[]).getD wt 0 = targetBP isP k α r 0 wt)
     (rem j : ℕ) (hrem : j + rem = n) :
-    let res := dpBuildRowColsBP isP k (k * n) t α prefW tbl (Array.replicate (k * n + 1) 0) rem j
+    let res := dpBuildRowColsBP isP k (k * n) t αArr prefW tbl (Array.replicate (k * n + 1) 0) rem j
     res.2.length = rem + 1 ∧
       res.1.size = k * n + 1 ∧
       (j ≤ t → ∀ wt ≤ k * n, res.1.getD wt 0 = targetBP isP k α t j wt) ∧
@@ -488,11 +545,11 @@ private theorem dpBuildRowColsBP_spec (isP : Bool) {k n : ℕ} {α : List ℕ}
   | succ rem ih =>
     rcases ih (j + 1) (by omega) with ⟨hlen_t, hsz_n, hval_n, hlist_n⟩
     dsimp only [dpBuildRowColsBP]
-    set nextRes := dpBuildRowColsBP isP k (k * n) t α prefW tbl
+    set nextRes := dpBuildRowColsBP isP k (k * n) t αArr prefW tbl
       (Array.replicate (k * n + 1) 0) rem (j + 1)
     set curCol :=
       if t ≤ j then Array.replicate (k * n + 1) 0
-      else dpStepColBP isP k (k * n) (α.getD j 0) (prefW.getD j 0)
+      else dpStepColBP isP k (k * n) (αArr.getD j 0) (prefW.getD j 0)
         ((tbl.getD (t - j - 1) #[]).getD 0 #[]) nextRes.1
     have hcur_sz : curCol.size = k * n + 1 := by
       dsimp only [curCol]
@@ -510,7 +567,8 @@ private theorem dpBuildRowColsBP_spec (isP : Bool) {k n : ℕ} {α : List ℕ}
         · exact (countB_diag ht1 (by omega) _).symm
       · have hjlt : j < t := by omega
         have hjα : j < α.length := by omega
-        have haj : α.getD j 0 = α[j]'hjα := list_getD_of_lt α hjα 0
+        have haj : αArr.getD j 0 = α[j]'hjα := by
+          rw [harr j (by omega), list_getD_of_lt α hjα 0]
         have hpj : prefW.getD j 0 = weight (α.take j) := hpref j (by omega)
         have hprev := htbl (t - j - 1) (by omega)
         rw [array_getD_of_lt (dpStepColBP _ _ _ _ _ _ _) (by simp [dpStepColBP]; omega)]
@@ -590,14 +648,16 @@ private theorem dpBuildRowColsBP_spec (isP : Bool) {k n : ℕ} {α : List ℕ}
       exact hres
 
 private theorem dpBuildBP_spec (isP : Bool) {k n : ℕ} {α : List ℕ} (hα : α ∈ necklaces k n)
-    (prefW : Array ℕ) (hpref : ∀ m ≤ n, prefW.getD m 0 = weight (α.take m)) (m : ℕ)
+    (αArr prefW : Array ℕ)
+    (harr : ∀ m < n, αArr.getD m 0 = α.getD m 0)
+    (hpref : ∀ m ≤ n, prefW.getD m 0 = weight (α.take m)) (m : ℕ)
     (hm : m ≤ n) :
     ∀ t ≤ m,
-      ((dpBuildBP isP k n α prefW m).getD t #[]).size = n + 1 ∧
+      ((dpBuildBP isP k n αArr prefW m).getD t #[]).size = n + 1 ∧
       ∀ j ≤ n,
-        (((dpBuildBP isP k n α prefW m).getD t #[]).getD j #[]).size = k * n + 1 ∧
+        (((dpBuildBP isP k n αArr prefW m).getD t #[]).getD j #[]).size = k * n + 1 ∧
         (j ≤ t → ∀ wt ≤ k * n,
-          (((dpBuildBP isP k n α prefW m).getD t #[]).getD j #[]).getD wt 0 =
+          (((dpBuildBP isP k n αArr prefW m).getD t #[]).getD j #[]).getD wt 0 =
             targetBP isP k α t j wt) := by
   have hαlen : α.length = n := (mem_karyStrings_iff.mp (mem_necklaces_iff.mp hα).1).1
   induction m with
@@ -605,7 +665,7 @@ private theorem dpBuildBP_spec (isP : Bool) {k n : ℕ} {α : List ℕ} (hα : �
     intro t ht
     have ht0 : t = 0 := by omega
     subst ht0
-    have hrow : (dpBuildBP isP k n α prefW 0).getD 0 #[] = dpRowZeroBP n (k * n) :=
+    have hrow : (dpBuildBP isP k n αArr prefW 0).getD 0 #[] = dpRowZeroBP n (k * n) :=
       array_getD_of_lt #[dpRowZeroBP n (k * n)] (by simp) #[]
     rw [hrow]
     refine ⟨by simp [dpRowZeroBP], fun j hj ↦ ?_⟩
@@ -626,30 +686,30 @@ private theorem dpBuildBP_spec (isP : Bool) {k n : ℕ} {α : List ℕ} (hα : �
   | succ m ih =>
     intro t ht
     rcases lt_or_eq_of_le ht with hlt | rfl
-    · have ht_sz : t < (dpBuildBP isP k n α prefW m).size := by
+    · have ht_sz : t < (dpBuildBP isP k n αArr prefW m).size := by
         rw [size_dpBuildBP]; omega
-      have hpush : (dpBuildBP isP k n α prefW (m + 1)).getD t #[] =
-          (dpBuildBP isP k n α prefW m).getD t #[] := by
+      have hpush : (dpBuildBP isP k n αArr prefW (m + 1)).getD t #[] =
+          (dpBuildBP isP k n αArr prefW m).getD t #[] := by
         simp only [dpBuildBP]
         rw [array_getD_of_lt _ (by simp [size_dpBuildBP]; omega),
           array_getD_of_lt _ ht_sz, Array.getElem_push_lt ht_sz]
       rw [hpush]
       exact ih (by omega) t (by omega)
-    · have hm_sz : (dpBuildBP isP k n α prefW m).size = m + 1 :=
-        size_dpBuildBP isP k n α prefW m
-      set tbl := dpBuildBP isP k n α prefW m
-      set res := dpBuildRowColsBP isP k (k * n) (m + 1) α prefW tbl
+    · have hm_sz : (dpBuildBP isP k n αArr prefW m).size = m + 1 :=
+        size_dpBuildBP isP k n αArr prefW m
+      set tbl := dpBuildBP isP k n αArr prefW m
+      set res := dpBuildRowColsBP isP k (k * n) (m + 1) αArr prefW tbl
         (Array.replicate (k * n + 1) 0) n 0
       have htbl : ∀ r < m + 1, ((tbl.getD r #[]).getD 0 #[]).size = k * n + 1 ∧
           ∀ wt ≤ k * n, ((tbl.getD r #[]).getD 0 #[]).getD wt 0 = targetBP isP k α r 0 wt := by
         intro r hr
         have hih := (ih (by omega) r (by omega)).2 0 (Nat.zero_le n)
         exact ⟨hih.1, hih.2 (Nat.zero_le r)⟩
-      have hrow_spec := dpBuildRowColsBP_spec isP hα prefW hpref tbl (by omega) hm htbl n 0
-        (Nat.zero_add n)
+      have hrow_spec := dpBuildRowColsBP_spec isP hα αArr prefW harr hpref tbl (by omega) hm htbl
+        n 0 (Nat.zero_add n)
       dsimp only at hrow_spec
       have hres_len : res.2.length = n + 1 := hrow_spec.1
-      have hpush : (dpBuildBP isP k n α prefW (m + 1)).getD (m + 1) #[] = res.2.toArray := by
+      have hpush : (dpBuildBP isP k n αArr prefW (m + 1)).getD (m + 1) #[] = res.2.toArray := by
         simp only [dpBuildBP]
         rw [array_getD_of_lt _ (by rw [Array.size_push, hm_sz]; omega)]
         simpa [hm_sz] using Array.getElem_push_eq (xs := tbl) (x := res.2.toArray)
@@ -663,25 +723,26 @@ private theorem dpBuildBP_spec (isP : Bool) {k n : ℕ} {α : List ℕ} (hα : �
       have hjd := hrow_spec.2.2.2 j hj
       simpa using hjd
 
-private theorem dpBuildBP_cells_eq (isP : Bool) (k n : ℕ) (α : List ℕ) (prefW : Array ℕ) :
-    ((dpBuildBP isP k n α prefW n).toList.map
+private theorem dpBuildBP_cells_eq (isP : Bool) (k n : ℕ) (αArr prefW : Array ℕ) :
+    ((dpBuildBP isP k n αArr prefW n).toList.map
         fun row ↦ (row.toList.map Array.size).sum).sum =
       dpSpaceBP k n := by
-  have hrow_sz : ∀ row ∈ (dpBuildBP isP k n α prefW n).toList,
+  have hrow_sz : ∀ row ∈ (dpBuildBP isP k n αArr prefW n).toList,
       (row.toList.map Array.size).sum = (n + 1) * (k * n + 1) := by
     have hshape : ∀ t ≤ n,
-        ((dpBuildBP isP k n α prefW n).getD t #[]).size = n + 1 ∧
-        ∀ j ≤ n, (((dpBuildBP isP k n α prefW n).getD t #[]).getD j #[]).size = k * n + 1 := by
+        ((dpBuildBP isP k n αArr prefW n).getD t #[]).size = n + 1 ∧
+        ∀ j ≤ n, (((dpBuildBP isP k n αArr prefW n).getD t #[]).getD j #[]).size = k * n + 1 := by
       have aux : ∀ m, ∀ t ≤ m,
-          ((dpBuildBP isP k n α prefW m).getD t #[]).size = n + 1 ∧
-          ∀ j ≤ n, (((dpBuildBP isP k n α prefW m).getD t #[]).getD j #[]).size = k * n + 1 := by
+          ((dpBuildBP isP k n αArr prefW m).getD t #[]).size = n + 1 ∧
+          ∀ j ≤ n, (((dpBuildBP isP k n αArr prefW m).getD t #[]).getD j #[]).size =
+            k * n + 1 := by
         intro m
         induction m with
         | zero =>
           intro t ht
           have ht0 : t = 0 := by omega
           subst ht0
-          have hrow : (dpBuildBP isP k n α prefW 0).getD 0 #[] = dpRowZeroBP n (k * n) :=
+          have hrow : (dpBuildBP isP k n αArr prefW 0).getD 0 #[] = dpRowZeroBP n (k * n) :=
             array_getD_of_lt #[dpRowZeroBP n (k * n)] (by simp) #[]
           rw [hrow]
           refine ⟨by simp [dpRowZeroBP], fun j hj ↦ ?_⟩
@@ -691,22 +752,22 @@ private theorem dpBuildBP_cells_eq (isP : Bool) (k n : ℕ) (α : List ℕ) (pre
         | succ m ih =>
           intro t ht
           rcases lt_or_eq_of_le ht with hlt | rfl
-          · have ht_sz : t < (dpBuildBP isP k n α prefW m).size := by
+          · have ht_sz : t < (dpBuildBP isP k n αArr prefW m).size := by
               rw [size_dpBuildBP]; omega
-            have hpush : (dpBuildBP isP k n α prefW (m + 1)).getD t #[] =
-                (dpBuildBP isP k n α prefW m).getD t #[] := by
+            have hpush : (dpBuildBP isP k n αArr prefW (m + 1)).getD t #[] =
+                (dpBuildBP isP k n αArr prefW m).getD t #[] := by
               simp only [dpBuildBP]
               rw [array_getD_of_lt _ (by simp [size_dpBuildBP]; omega),
                 array_getD_of_lt _ ht_sz, Array.getElem_push_lt ht_sz]
             rw [hpush]
             exact ih t (by omega)
-          · have hm_sz : (dpBuildBP isP k n α prefW m).size = m + 1 :=
-              size_dpBuildBP isP k n α prefW m
-            set res := dpBuildRowColsBP isP k (k * n) (m + 1) α prefW
-              (dpBuildBP isP k n α prefW m) (Array.replicate (k * n + 1) 0) n 0
+          · have hm_sz : (dpBuildBP isP k n αArr prefW m).size = m + 1 :=
+              size_dpBuildBP isP k n αArr prefW m
+            set res := dpBuildRowColsBP isP k (k * n) (m + 1) αArr prefW
+              (dpBuildBP isP k n αArr prefW m) (Array.replicate (k * n + 1) 0) n 0
             have hcols_sz : ∀ rem j,
-                let r := dpBuildRowColsBP isP k (k * n) (m + 1) α prefW
-                  (dpBuildBP isP k n α prefW m) (Array.replicate (k * n + 1) 0) rem j
+                let r := dpBuildRowColsBP isP k (k * n) (m + 1) αArr prefW
+                  (dpBuildBP isP k n αArr prefW m) (Array.replicate (k * n + 1) 0) rem j
                 r.2.length = rem + 1 ∧ ∀ col ∈ r.2, col.size = k * n + 1 := by
               intro rem
               induction rem with
@@ -725,11 +786,11 @@ private theorem dpBuildBP_cells_eq (isP : Bool) (k n : ℕ) (α : List ℕ) (pre
             have hres := hcols_sz n 0
             dsimp only at hres
             have hres_len : res.2.length = n + 1 := hres.1
-            have hpush : (dpBuildBP isP k n α prefW (m + 1)).getD (m + 1) #[] =
+            have hpush : (dpBuildBP isP k n αArr prefW (m + 1)).getD (m + 1) #[] =
                 res.2.toArray := by
               simp only [dpBuildBP]
               rw [array_getD_of_lt _ (by rw [Array.size_push, hm_sz]; omega)]
-              simpa [hm_sz] using Array.getElem_push_eq (xs := dpBuildBP isP k n α prefW m)
+              simpa [hm_sz] using Array.getElem_push_eq (xs := dpBuildBP isP k n αArr prefW m)
                 (x := res.2.toArray)
             rw [hpush]
             refine ⟨by simp [hres_len], fun j hj ↦ ?_⟩
@@ -742,7 +803,7 @@ private theorem dpBuildBP_cells_eq (isP : Bool) (k n : ℕ) (α : List ℕ) (pre
     have htn : t ≤ n := by rw [size_dpBuildBP] at ht; omega
     have hrow_eq := hshape t htn
     rw [← array_getD_of_lt _ ht #[]]
-    have hcols : ∀ col ∈ ((dpBuildBP isP k n α prefW n).getD t #[]).toList,
+    have hcols : ∀ col ∈ ((dpBuildBP isP k n αArr prefW n).getD t #[]).toList,
         col.size = k * n + 1 := by
       intro col hcol
       rcases Array.mem_iff_getElem.mp (Array.mem_def.mpr hcol) with ⟨j, hj, rfl⟩
@@ -757,30 +818,31 @@ private theorem dpBuildBP_cells_eq (isP : Bool) (k n : ℕ) (α : List ℕ) (pre
 
 /-- The outer dimension of `dpTableB k n α` is $n + 1$. -/
 theorem size_dpTableB (k n : ℕ) (α : List ℕ) : (dpTableB k n α).size = n + 1 :=
-  size_dpBuildBP false k n α (dpPrefW α n) n
+  size_dpBuildBP false k n (dpAlphaArr α n) (dpPrefW α n) n
 
 /-- The outer dimension of `dpTableP k n α` is $n + 1$. -/
 theorem size_dpTableP (k n : ℕ) (α : List ℕ) : (dpTableP k n α).size = n + 1 :=
-  size_dpBuildBP true k n α (dpPrefW α n) n
+  size_dpBuildBP true k n (dpAlphaArr α n) (dpPrefW α n) n
 
 /-- Total number of scalar cells in `dpTableB k n α` equals `dpSpaceBP k n`. -/
 theorem dpTableB_cells_eq_dpSpaceBP (k n : ℕ) (α : List ℕ) :
     ((dpTableB k n α).toList.map fun row ↦ (row.toList.map Array.size).sum).sum =
       dpSpaceBP k n :=
-  dpBuildBP_cells_eq false k n α (dpPrefW α n)
+  dpBuildBP_cells_eq false k n (dpAlphaArr α n) (dpPrefW α n)
 
 /-- Total number of scalar cells in `dpTableP k n α` equals `dpSpaceBP k n`. -/
 theorem dpTableP_cells_eq_dpSpaceBP (k n : ℕ) (α : List ℕ) :
     ((dpTableP k n α).toList.map fun row ↦ (row.toList.map Array.size).sum).sum =
       dpSpaceBP k n :=
-  dpBuildBP_cells_eq true k n α (dpPrefW α n)
+  dpBuildBP_cells_eq true k n (dpAlphaArr α n) (dpPrefW α n)
 
 /-- Correctness of `dpTableB`: for $\alpha \in \mathbf{N}_k(n)$, $0 \le j \le t \le n$, and
 $0 \le w \le kn$, cell `(t, j, w)` equals $B(t, j, w)$. -/
 theorem dpTableB_getD_eq {k n : ℕ} {α : List ℕ} (hα : α ∈ necklaces k n) {t j wt : ℕ}
     (hjt : j ≤ t) (htn : t ≤ n) (hwt : wt ≤ k * n) :
     (((dpTableB k n α).getD t #[]).getD j #[]).getD wt 0 = countB k α t j (wt : ℤ) := by
-  have h := (dpBuildBP_spec false hα (dpPrefW α n)
+  have h := (dpBuildBP_spec false hα (dpAlphaArr α n) (dpPrefW α n)
+    (fun _ hm ↦ dpAlphaArr_getD_eq (by omega))
     (fun _ hm ↦ dpPrefW_getD_eq hm) n le_rfl t htn).2 j (hjt.trans htn)
   simpa [dpTableB_def, targetBP] using h.2 hjt wt hwt
 
@@ -789,17 +851,16 @@ $0 \le w \le kn$, cell `(t, j, w)` equals $P(t, j, w)$. -/
 theorem dpTableP_getD_eq {k n : ℕ} {α : List ℕ} (hα : α ∈ necklaces k n) {t j wt : ℕ}
     (hjt : j ≤ t) (htn : t ≤ n) (hwt : wt ≤ k * n) :
     (((dpTableP k n α).getD t #[]).getD j #[]).getD wt 0 = countP k α t j (wt : ℤ) := by
-  have h := (dpBuildBP_spec true hα (dpPrefW α n)
+  have h := (dpBuildBP_spec true hα (dpAlphaArr α n) (dpPrefW α n)
+    (fun _ hm ↦ dpAlphaArr_getD_eq (by omega))
     (fun _ hm ↦ dpPrefW_getD_eq hm) n le_rfl t htn).2 j (hjt.trans htn)
   simpa [dpTableP_def, targetBP] using h.2 hjt wt hwt
 
-/-! ### Full DP evaluator `dpCountT` and complexity bounds (Lemma `\label{lem:T}`) -/
+/-! ### Full DP evaluator `dpCountT` and complexity bounds (Lemma 4.4) -/
 
-/-- Evaluates $A(t, j)$ from precomputed DP tables `tblS`, `prefW`, `matchTbl`, `tblB`, and
-`tblP` for $1 \le t \le n$ and $0 \le j < n$. -/
-def dpCountA (k n w : ℕ) (α : List ℕ) (tblS : Array (Array ℕ)) (prefW : Array ℕ)
+private def dpCountAArr (k n w : ℕ) (αArr : Array ℕ) (tblS : Array (Array ℕ)) (prefW : Array ℕ)
     (matchTbl : Array (Array Bool)) (tblB tblP : Array (Array (Array ℕ))) (t j : ℕ) : ℕ :=
-  let aj := α.getD j 0
+  let aj := αArr.getD j 0
   if t + j ≤ n then
     ((List.range (aj - 1)).map fun d ↦
       let x := d + 1
@@ -808,8 +869,8 @@ def dpCountA (k n w : ℕ) (α : List ℕ) (tblS : Array (Array ℕ)) (prefW : A
         ((tblP.getD (t - 1) #[]).getD 0 #[]).getD w' 0 *
           (tblS.getD (n - t - j) #[]).getD (w - w' - (prefW.getD j 0 + x)) 0).sum).sum
   else
-    let z := dpLongestPrefixSuffixLen α n t j matchTbl
-    let az := α.getD z 0
+    let z := dpLongestPrefixSuffixLen [] n t j matchTbl
+    let az := αArr.getD z 0
     if az < aj then
       ((tblB.getD (n - j + z) #[]).getD (z + 1) #[]).getD (w - prefW.getD (j - z) 0) 0 +
         ((List.range (aj - (az + 1))).map fun d ↦
@@ -817,10 +878,16 @@ def dpCountA (k n w : ℕ) (α : List ℕ) (tblS : Array (Array ℕ)) (prefW : A
           ((tblB.getD (n - j - 1) #[]).getD 0 #[]).getD (w - (prefW.getD j 0 + x)) 0).sum
     else 0
 
+/-- Evaluates $A(t, j)$ from precomputed DP tables `tblS`, `prefW`, `matchTbl`, `tblB`, and
+`tblP` for $1 \le t \le n$ and $0 \le j < n$. -/
+def dpCountA (k n w : ℕ) (α : List ℕ) (tblS : Array (Array ℕ)) (prefW : Array ℕ)
+    (matchTbl : Array (Array Bool)) (tblB tblP : Array (Array (Array ℕ))) (t j : ℕ) : ℕ :=
+  dpCountAArr k n w (dpAlphaArr α n) tblS prefW matchTbl tblB tblP t j
+
 theorem dpCountA_def (k n w : ℕ) (α : List ℕ) (tblS : Array (Array ℕ)) (prefW : Array ℕ)
     (matchTbl : Array (Array Bool)) (tblB tblP : Array (Array (Array ℕ))) (t j : ℕ) :
     dpCountA k n w α tblS prefW matchTbl tblB tblP t j =
-      let aj := α.getD j 0
+      let aj := (dpAlphaArr α n).getD j 0
       if t + j ≤ n then
         ((List.range (aj - 1)).map fun d ↦
           let x := d + 1
@@ -830,7 +897,7 @@ theorem dpCountA_def (k n w : ℕ) (α : List ℕ) (tblS : Array (Array ℕ)) (p
               (tblS.getD (n - t - j) #[]).getD (w - w' - (prefW.getD j 0 + x)) 0).sum).sum
       else
         let z := dpLongestPrefixSuffixLen α n t j matchTbl
-        let az := α.getD z 0
+        let az := (dpAlphaArr α n).getD z 0
         if az < aj then
           ((tblB.getD (n - j + z) #[]).getD (z + 1) #[]).getD
               (w - prefW.getD (j - z) 0) 0 +
@@ -844,15 +911,16 @@ theorem dpCountA_def (k n w : ℕ) (α : List ℕ) (tblS : Array (Array ℕ)) (p
 def dpCountT (k n w : ℕ) (α : List ℕ) : ℕ :=
   if k * n < w then 0
   else
+    let αArr := dpAlphaArr α n
     let tblS := dpTableS k n
     let prefW := dpPrefW α n
-    let matchTbl := dpMatch α n
-    let tblB := dpTableB k n α
-    let tblP := dpTableP k n α
+    let matchTbl := dpMatchArr αArr n
+    let tblB := dpTableBWithPrefW k n αArr prefW
+    let tblP := dpTablePWithPrefW k n αArr prefW
     ((List.range n).map fun dt ↦
       let t := dt + 1
       ((List.range n).map fun j ↦
-        dpCountA k n w α tblS prefW matchTbl tblB tblP t j).sum).sum
+        dpCountAArr k n w αArr tblS prefW matchTbl tblB tblP t j).sum).sum
 
 theorem dpCountT_def (k n w : ℕ) (α : List ℕ) :
     dpCountT k n w α =
@@ -875,7 +943,8 @@ private theorem dpCountA_eq_countA {k n w : ℕ} {α : List ℕ}
       (dpTableB k n α) (dpTableP k n α) t j = countA k n w α t j := by
   have hαlen : α.length = n := (mem_karyStrings_iff.mp (mem_necklaces_iff.mp hα).1).1
   have hjα : j < α.length := by omega
-  have haj : α.getD j 0 = α[j]'hjα := list_getD_of_lt α hjα 0
+  have haj : (dpAlphaArr α n).getD j 0 = α[j]'hjα := by
+    rw [dpAlphaArr_getD_eq (by omega : j < 2 * n), list_getD_of_lt α hjα 0]
   rw [dpCountA_def]
   dsimp only
   by_cases htj : t + j ≤ n
@@ -927,9 +996,9 @@ private theorem dpCountA_eq_countA {k n w : ℕ} {α : List ℕ}
       dpLongestPrefixSuffixLen_eq hαlen hjn.le
     have hz_lt_j : longestPrefixSuffixLen α n t j < j := longestPrefixSuffixLen_lt htn htj_lt
     have hzα : longestPrefixSuffixLen α n t j < α.length := by omega
-    have haz : α.getD (dpLongestPrefixSuffixLen α n t j (dpMatch α n)) 0 =
+    have haz : (dpAlphaArr α n).getD (dpLongestPrefixSuffixLen α n t j (dpMatch α n)) 0 =
         α[longestPrefixSuffixLen α n t j]'hzα := by
-      rw [hz_eq]
+      rw [hz_eq, dpAlphaArr_getD_eq (by omega : longestPrefixSuffixLen α n t j < 2 * n)]
       exact list_getD_of_lt α hzα 0
     rw [countA_case2 hα ht1 htn hjn htj_lt]
     simp only [haz, haj]
@@ -956,7 +1025,7 @@ private theorem dpCountA_eq_countA {k n w : ℕ} {α : List ℕ}
         (fun x ↦ countB k α (n - j - 1) 0 ((w : ℤ) - (weight (α.take j ++ [x]) : ℤ)))
     · rfl
 
-/-- Full correctness of the DP evaluator (Lemma `\label{lem:T}`): for $1 \le n$ and
+/-- Full correctness of the DP evaluator (Lemma 4.4): for $1 \le n$ and
 $\alpha \in \mathbf{N}_k(n)$, `dpCountT k n w α = countT k n w α`. -/
 theorem dpCountT_eq_countT {k n w : ℕ} (hn : 1 ≤ n) {α : List ℕ}
     (hα : α ∈ necklaces k n) : dpCountT k n w α = countT k n w α := by
@@ -1022,21 +1091,19 @@ theorem dpMatch_cells_eq_dpSpaceMatch (α : List ℕ) (n : ℕ) :
     rcases Array.mem_iff_getElem.mp hmem with ⟨i, hi, rfl⟩
     have hi_le : i ≤ n := by rw [size_dpMatch] at hi; omega
     rw [← array_getD_of_lt (dpMatch α n) hi #[]]
-    exact (dpMatchBuild_spec α n n i hi_le).1
+    exact (dpMatchBuild_spec α n n le_rfl i hi_le).1
   rw [List.map_congr_left (g := fun _ ↦ n + 1) (fun r hr ↦ hall r hr),
     List.map_const', List.sum_replicate, Array.length_toList, size_dpMatch, smul_eq_mul]
   rfl
 
 /-- Total allocated cells across all five DP tables constructed in `dpCountT k n w α`. -/
 def dpCountTCells (k n : ℕ) (α : List ℕ) : ℕ :=
-  ((dpTableS k n).toList.map Array.size).sum +
-    (dpPrefW α n).size +
+  ((dpTableS k n).toList.map Array.size).sum + (dpPrefW α n).size +
     ((dpMatch α n).toList.map Array.size).sum +
     ((dpTableB k n α).toList.map fun row ↦ (row.toList.map Array.size).sum).sum +
     ((dpTableP k n α).toList.map fun row ↦ (row.toList.map Array.size).sum).sum
 
-/-- Exact cell-count coupling for `dpCountT`: total allocated cells across all five tables equal
-`dpSpaceT k n`. -/
+/-- Exact cell-count coupling for `dpCountT`: total allocated cells equal `dpSpaceT k n`. -/
 theorem dpCountTCells_eq_dpSpaceT (k n : ℕ) (α : List ℕ) :
     dpCountTCells k n α = dpSpaceT k n := by
   rw [dpCountTCells, dpTableS_cells_eq_dpSpaceS, size_dpPrefW,
@@ -1044,12 +1111,23 @@ theorem dpCountTCells_eq_dpSpaceT (k n : ℕ) (α : List ℕ) :
     dpSpaceT_def, dpSpacePrefW_def]
   ring
 
+/-- Upper bound on the operation count $2n + 1$ to materialize `dpAlphaArr α n`. -/
+def dpStepsAlphaArr (n : ℕ) : ℕ := 2 * n + 1
+
+theorem dpStepsAlphaArr_def (n : ℕ) : dpStepsAlphaArr n = 2 * n + 1 := by rfl
+
+private theorem dpAlphaArr_getD_le {α : List ℕ} {k n : ℕ} (hα : ∀ x ∈ α, x ≤ k) (i : ℕ) :
+    (dpAlphaArr α n).getD i 0 ≤ k := by
+  by_cases hi : i < (dpAlphaArr α n).size
+  · rw [array_getD_of_lt _ hi]
+    exact hα _ (List.mem_of_mem_take (by simpa [dpAlphaArr] using Array.getElem_mem hi))
+  · simp [Array.getD, hi]
+
 /-- Number of steps $n + 1$ to build `dpPrefW α n`. -/
 def dpStepsPrefW (n : ℕ) : ℕ := n + 1
 
 theorem dpStepsPrefW_def (n : ℕ) : dpStepsPrefW n = n + 1 := by rfl
 
-/-- Exact step counter mirroring `dpPrefWGo`. -/
 private def dpPrefWGoSteps : ℕ → List ℕ → ℕ
   | 0, _ => 1
   | m + 1, [] => 1 + dpPrefWGoSteps m []
@@ -1061,12 +1139,10 @@ def dpPrefWSteps (α : List ℕ) (n : ℕ) : ℕ := dpPrefWGoSteps n α
 theorem dpPrefWSteps_eq_dpStepsPrefW (α : List ℕ) (n : ℕ) :
     dpPrefWSteps α n = dpStepsPrefW n := by
   have hgo : ∀ m l, dpPrefWGoSteps m l = m + 1 := by
-    intro m
-    induction m with
+    intro m; induction m with
     | zero => intro l; rfl
     | succ m ih =>
-      intro l
-      cases l with
+      intro l; cases l with
       | nil => simp [dpPrefWGoSteps, ih]; omega
       | cons a t => simp [dpPrefWGoSteps, ih]; omega
   exact hgo n α
@@ -1085,8 +1161,7 @@ def dpMatchSteps (n : ℕ) : ℕ := dpMatchBuildSteps n n
 
 theorem dpMatchSteps_eq_dpStepsMatch (n : ℕ) : dpMatchSteps n = dpStepsMatch n := by
   have hgo : ∀ m, dpMatchBuildSteps n m = (m + 1) * (n + 1) := by
-    intro m
-    induction m with
+    intro m; induction m with
     | zero => simp [dpMatchBuildSteps]
     | succ m ih => simp [dpMatchBuildSteps, ih]; ring
   exact hgo n
@@ -1103,18 +1178,18 @@ def dpStepColBPSteps (isP : Bool) (k W aj : ℕ) : ℕ :=
   ((List.range (W + 1)).map fun wt ↦
     if isP && wt = 0 then 1 else 1 + (List.range (k - aj)).length).sum
 
-/-- Exact recursive step counter mirroring `dpBuildRowColsBP`. -/
-def dpBuildRowColsBPSteps (isP : Bool) (k W t : ℕ) (α : List ℕ) : ℕ → ℕ → ℕ
+/-- Exact recursive step counter mirroring `dpBuildRowColsBP` with $O(1)$ array indexing. -/
+def dpBuildRowColsBPSteps (isP : Bool) (k W t : ℕ) (αArr : Array ℕ) : ℕ → ℕ → ℕ
   | 0, _ => W + 1
   | rem + 1, j =>
-    dpBuildRowColsBPSteps isP k W t α rem (j + 1) +
-      if t ≤ j then W + 1 else dpStepColBPSteps isP k W (α.getD j 0)
+    dpBuildRowColsBPSteps isP k W t αArr rem (j + 1) +
+      if t ≤ j then W + 1 else dpStepColBPSteps isP k W (αArr.getD j 0)
 
-/-- Exact recursive step counter mirroring `dpBuildBP`. -/
-def dpBuildBPSteps (isP : Bool) (k n : ℕ) (α : List ℕ) : ℕ → ℕ
+/-- Exact recursive step counter mirroring `dpBuildBP` with $O(1)$ array indexing. -/
+def dpBuildBPSteps (isP : Bool) (k n : ℕ) (αArr : Array ℕ) : ℕ → ℕ
   | 0 => (n + 1) * (k * n + 1)
   | m + 1 =>
-    dpBuildBPSteps isP k n α m + dpBuildRowColsBPSteps isP k (k * n) (m + 1) α n 0
+    dpBuildBPSteps isP k n αArr m + dpBuildRowColsBPSteps isP k (k * n) (m + 1) αArr n 0
 
 private theorem list_sum_map_le {α : Type*} (l : List α) (f g : α → ℕ)
     (h : ∀ x ∈ l, f x ≤ g x) : (l.map f).sum ≤ (l.map g).sum := by
@@ -1128,52 +1203,45 @@ private theorem dpStepColBPSteps_le (isP : Bool) (k W aj : ℕ) :
     dpStepColBPSteps isP k W aj ≤ (W + 1) * (k + 1) := by
   have hcell : ∀ wt ∈ List.range (W + 1),
       (if isP && wt = 0 then 1 else 1 + (List.range (k - aj)).length) ≤ k + 1 := by
-    intro wt _
-    split_ifs
+    intro wt _; split_ifs
     · omega
     · rw [List.length_range]; omega
   calc dpStepColBPSteps isP k W aj
       ≤ ((List.range (W + 1)).map fun _ ↦ k + 1).sum := by
-        unfold dpStepColBPSteps
-        exact list_sum_map_le _ _ _ hcell
-    _ = (W + 1) * (k + 1) := by
-        simp [List.map_const', List.sum_replicate, smul_eq_mul]
+        unfold dpStepColBPSteps; exact list_sum_map_le _ _ _ hcell
+    _ = (W + 1) * (k + 1) := by simp [List.map_const', List.sum_replicate, smul_eq_mul]
 
-private theorem dpBuildRowColsBPSteps_le (isP : Bool) (k W t : ℕ) (α : List ℕ) :
-    ∀ rem j, dpBuildRowColsBPSteps isP k W t α rem j ≤ (rem + 1) * (W + 1) * (k + 1) := by
-  intro rem
-  induction rem with
+private theorem dpBuildRowColsBPSteps_le (isP : Bool) (k W t : ℕ) (αArr : Array ℕ) :
+    ∀ rem j, dpBuildRowColsBPSteps isP k W t αArr rem j ≤ (rem + 1) * (W + 1) * (k + 1) := by
+  intro rem; induction rem with
   | zero =>
-    intro j
-    rw [dpBuildRowColsBPSteps]
+    intro j; rw [dpBuildRowColsBPSteps]
     calc W + 1 = 1 * (W + 1) * 1 := by ring
       _ ≤ 1 * (W + 1) * (k + 1) := by gcongr; omega
   | succ rem ih =>
-    intro j
-    rw [dpBuildRowColsBPSteps]
-    have hcur : (if t ≤ j then W + 1 else dpStepColBPSteps isP k W (α.getD j 0)) ≤
+    intro j; rw [dpBuildRowColsBPSteps]
+    have hcur : (if t ≤ j then W + 1 else dpStepColBPSteps isP k W (αArr.getD j 0)) ≤
         (W + 1) * (k + 1) := by
       split_ifs
       · calc W + 1 = (W + 1) * 1 := (Nat.mul_one _).symm
           _ ≤ (W + 1) * (k + 1) := by gcongr; omega
       · exact dpStepColBPSteps_le isP k W _
     have hrec := ih (j + 1)
-    calc dpBuildRowColsBPSteps isP k W t α rem (j + 1) +
-            (if t ≤ j then W + 1 else dpStepColBPSteps isP k W (α.getD j 0))
+    calc dpBuildRowColsBPSteps isP k W t αArr rem (j + 1) +
+            (if t ≤ j then W + 1 else dpStepColBPSteps isP k W (αArr.getD j 0))
         ≤ (rem + 1) * (W + 1) * (k + 1) + (W + 1) * (k + 1) := Nat.add_le_add hrec hcur
       _ = (rem + 1 + 1) * (W + 1) * (k + 1) := by ring
 
-theorem dpBuildBPSteps_le_dpStepsBP (isP : Bool) (k n : ℕ) (α : List ℕ) :
-    dpBuildBPSteps isP k n α n ≤ dpStepsBP k n := by
-  have aux : ∀ m, dpBuildBPSteps isP k n α m ≤
+theorem dpBuildBPSteps_le_dpStepsBP (isP : Bool) (k n : ℕ) (αArr : Array ℕ) :
+    dpBuildBPSteps isP k n αArr n ≤ dpStepsBP k n := by
+  have aux : ∀ m, dpBuildBPSteps isP k n αArr m ≤
       (n + 1) * (k * n + 1) + m * (n + 1) * (k * n + 1) * (k + 1) := by
-    intro m
-    induction m with
+    intro m; induction m with
     | zero => simp [dpBuildBPSteps]
     | succ m ih =>
       rw [dpBuildBPSteps]
-      have hrow := dpBuildRowColsBPSteps_le isP k (k * n) (m + 1) α n 0
-      calc dpBuildBPSteps isP k n α m + dpBuildRowColsBPSteps isP k (k * n) (m + 1) α n 0
+      have hrow := dpBuildRowColsBPSteps_le isP k (k * n) (m + 1) αArr n 0
+      calc dpBuildBPSteps isP k n αArr m + dpBuildRowColsBPSteps isP k (k * n) (m + 1) αArr n 0
           ≤ ((n + 1) * (k * n + 1) + m * (n + 1) * (k * n + 1) * (k + 1)) +
               (n + 1) * (k * n + 1) * (k + 1) := Nat.add_le_add ih hrow
         _ = (n + 1) * (k * n + 1) + (m + 1) * (n + 1) * (k * n + 1) * (k + 1) := by ring
@@ -1194,9 +1262,7 @@ private theorem scanLongestMatchSteps_le (j : ℕ) (matchTbl : Array (Array Bool
     scanLongestMatchSteps j matchTbl m ≤ m + 1 := by
   induction m with
   | zero => simp [scanLongestMatchSteps]
-  | succ m ih =>
-    rw [scanLongestMatchSteps]
-    split_ifs <;> omega
+  | succ m ih => rw [scanLongestMatchSteps]; split_ifs <;> omega
 
 private theorem dpLongestPrefixSuffixLenSteps_le {n t j : ℕ} (hjn : j < n)
     (matchTbl : Array (Array Bool)) :
@@ -1204,45 +1270,39 @@ private theorem dpLongestPrefixSuffixLenSteps_le {n t j : ℕ} (hjn : j < n)
   unfold dpLongestPrefixSuffixLenSteps
   exact (scanLongestMatchSteps_le j matchTbl _).trans (by omega)
 
-/-- Exact step count executed by `dpCountA` at cell `(t, j)`. -/
-def dpCountASteps (k n : ℕ) (α : List ℕ) (matchTbl : Array (Array Bool)) (t j : ℕ) : ℕ :=
-  let aj := α.getD j 0
+/-- Exact step count executed by `dpCountAArr` at cell `(t, j)` with $O(1)$ array indexing. -/
+def dpCountASteps (k n : ℕ) (αArr : Array ℕ) (matchTbl : Array (Array Bool)) (t j : ℕ) : ℕ :=
+  let aj := αArr.getD j 0
   if t + j ≤ n then
     ((List.range (aj - 1)).map fun _ ↦
       (List.range (k * (t - 1) + 1 - (t - 1))).length).sum + 1
   else
-    let z := dpLongestPrefixSuffixLen α n t j matchTbl
-    let az := α.getD z 0
+    let z := dpLongestPrefixSuffixLen [] n t j matchTbl
+    let az := αArr.getD z 0
     dpLongestPrefixSuffixLenSteps n t j matchTbl +
       if az < aj then 1 + (List.range (aj - (az + 1))).length else 1
 
-private theorem dpCountASteps_le {k n : ℕ} {α : List ℕ} (hα : ∀ x ∈ α, x ≤ k)
+private theorem dpCountASteps_le {k n : ℕ} {αArr : Array ℕ} (hα : ∀ i, αArr.getD i 0 ≤ k)
     (matchTbl : Array (Array Bool)) {t j : ℕ} (htn : t ≤ n) (hjn : j < n) :
-    dpCountASteps k n α matchTbl t j ≤ k * (k * n + 1) + (n + k + 1) := by
-  have haj : α.getD j 0 ≤ k := by
-    by_cases hj : j < α.length
-    · rw [list_getD_of_lt α hj 0]
-      exact hα _ (List.getElem_mem hj)
-    · simp [List.getD_eq_getElem?_getD, List.getElem?_eq_none (Nat.le_of_not_lt hj)]
-  unfold dpCountASteps
-  dsimp only
+    dpCountASteps k n αArr matchTbl t j ≤ k * (k * n + 1) + (n + k + 1) := by
+  have haj : αArr.getD j 0 ≤ k := hα j
+  unfold dpCountASteps; dsimp only
   by_cases htj : t + j ≤ n
   · simp only [htj, ↓reduceIte]
     have hinner : (List.range (k * (t - 1) + 1 - (t - 1))).length ≤ k * n + 1 := by
       rw [List.length_range]
       have hk_mul : k * (t - 1) ≤ k * n := Nat.mul_le_mul_left k (by omega)
       omega
-    have hsum : ((List.range (α.getD j 0 - 1)).map fun _ ↦
+    have hsum : ((List.range (αArr.getD j 0 - 1)).map fun _ ↦
           (List.range (k * (t - 1) + 1 - (t - 1))).length).sum =
-        (α.getD j 0 - 1) * (List.range (k * (t - 1) + 1 - (t - 1))).length := by
+        (αArr.getD j 0 - 1) * (List.range (k * (t - 1) + 1 - (t - 1))).length := by
       simp [List.map_const', List.sum_replicate, smul_eq_mul]
     rw [hsum]
     by_cases hk0 : k = 0
-    · subst hk0
-      have haj0 : α.getD j 0 = 0 := Nat.eq_zero_of_le_zero haj
+    · subst hk0; have haj0 : αArr.getD j 0 = 0 := Nat.eq_zero_of_le_zero haj
       rw [haj0]; simp
     · have hk1 : 1 ≤ k := Nat.pos_of_ne_zero hk0
-      calc (α.getD j 0 - 1) * (List.range (k * (t - 1) + 1 - (t - 1))).length + 1
+      calc (αArr.getD j 0 - 1) * (List.range (k * (t - 1) + 1 - (t - 1))).length + 1
           ≤ (k - 1) * (k * n + 1) + 1 :=
             Nat.add_le_add_right (Nat.mul_le_mul (by omega) hinner) 1
         _ ≤ k * (k * n + 1) + (n + k + 1) := by
@@ -1250,119 +1310,105 @@ private theorem dpCountASteps_le {k n : ℕ} {α : List ℕ} (hα : ∀ x ∈ α
             nlinarith
   · simp only [htj, ↓reduceIte]
     have h1 := dpLongestPrefixSuffixLenSteps_le (t := t) hjn matchTbl
-    have h2 : (if α.getD (dpLongestPrefixSuffixLen α n t j matchTbl) 0 < α.getD j 0 then
-        1 + (List.range (α.getD j 0 - (α.getD (dpLongestPrefixSuffixLen α n t j matchTbl) 0 +
-          1))).length
+    have h2 : (if αArr.getD (dpLongestPrefixSuffixLen [] n t j matchTbl) 0 < αArr.getD j 0 then
+        1 + (List.range (αArr.getD j 0 -
+          (αArr.getD (dpLongestPrefixSuffixLen [] n t j matchTbl) 0 + 1))).length
       else 1) ≤ k + 1 := by
-      by_cases hlt : α.getD (dpLongestPrefixSuffixLen α n t j matchTbl) 0 < α.getD j 0
-      · simp only [hlt, ↓reduceIte, List.length_range]; omega
-      · simp only [hlt, ↓reduceIte]; exact Nat.le_add_left 1 k
-    calc dpLongestPrefixSuffixLenSteps n t j matchTbl +
-          (if α.getD (dpLongestPrefixSuffixLen α n t j matchTbl) 0 < α.getD j 0 then
-            1 + (List.range (α.getD j 0 - (α.getD (dpLongestPrefixSuffixLen α n t j matchTbl) 0 +
-              1))).length
-          else 1)
+      split_ifs
+      · simp only [List.length_range]; omega
+      · exact Nat.le_add_left 1 k
+    calc dpLongestPrefixSuffixLenSteps n t j matchTbl + _
         ≤ n + (k + 1) := Nat.add_le_add h1 h2
       _ ≤ k * (k * n + 1) + (n + k + 1) := Nat.le_add_left _ _
 
-/-- Upper bound on the operation count across all $n^2$ calls to `dpCountA` and
-`dpLongestPrefixSuffixLen`. -/
+/-- Upper bound on the operation count across all $n^2$ calls to `dpCountAArr`. -/
 def dpStepsEval (k n : ℕ) : ℕ :=
   n * n * (k * (k * n + 1) + (n + k + 1))
 
 theorem dpStepsEval_def (k n : ℕ) :
     dpStepsEval k n = n * n * (k * (k * n + 1) + (n + k + 1)) := by rfl
 
-/-- Exact instrumented operation count executed by `dpCountT k n w α`. -/
+/-- Exact instrumented operation count executed by `dpCountT k n w α`, matching its single
+materialization of `αArr` and single shared computation of `prefW` and `matchTbl`. -/
 def dpCountTSteps (k n w : ℕ) (α : List ℕ) : ℕ :=
   if k * n < w then 1
   else
-    let matchTbl := dpMatch α n
-    dpBuildSSteps k (k * n) n + dpPrefWSteps α n + dpMatchSteps n +
-      dpBuildBPSteps false k n α n + dpBuildBPSteps true k n α n +
+    let αArr := dpAlphaArr α n
+    let matchTbl := dpMatchArr αArr n
+    (αArr.size + 1) + dpBuildSSteps k (k * n) n + dpPrefWSteps α n + dpMatchSteps n +
+      dpBuildBPSteps false k n αArr n + dpBuildBPSteps true k n αArr n +
       ((List.range n).map fun dt ↦
-        ((List.range n).map fun j ↦ dpCountASteps k n α matchTbl (dt + 1) j).sum).sum
+        ((List.range n).map fun j ↦ dpCountASteps k n αArr matchTbl (dt + 1) j).sum).sum
 
 /-- Total operation count bound for `dpCountT k n w α`. -/
 def dpStepsT (k n : ℕ) : ℕ :=
-  dpStepsS k n + dpStepsPrefW n + dpStepsMatch n + 2 * dpStepsBP k n + dpStepsEval k n
+  dpStepsAlphaArr n + dpStepsS k n + dpStepsPrefW n + dpStepsMatch n + 2 * dpStepsBP k n +
+    dpStepsEval k n
 
 theorem dpStepsT_def (k n : ℕ) :
-    dpStepsT k n =
-      dpStepsS k n + dpStepsPrefW n + dpStepsMatch n + 2 * dpStepsBP k n + dpStepsEval k n := by
-  rfl
+    dpStepsT k n = dpStepsAlphaArr n + dpStepsS k n + dpStepsPrefW n + dpStepsMatch n +
+      2 * dpStepsBP k n + dpStepsEval k n := by rfl
 
 /-- Exact operation-count coupling for `dpCountT`: whenever all symbols of $\alpha$ are at most
 $k$, `dpCountTSteps k n w α ≤ dpStepsT k n`. -/
 theorem dpCountTSteps_le_dpStepsT {k n w : ℕ} {α : List ℕ} (hα : ∀ x ∈ α, x ≤ k) :
     dpCountTSteps k n w α ≤ dpStepsT k n := by
-  unfold dpCountTSteps
-  dsimp only
+  unfold dpCountTSteps; dsimp only
   split_ifs with hgt
-  · rw [dpStepsT_def, dpStepsPrefW_def]
-    omega
-  · have hEval :
+  · rw [dpStepsT_def, dpStepsAlphaArr_def, dpStepsPrefW_def]; omega
+  · have hαArr : ∀ i, (dpAlphaArr α n).getD i 0 ≤ k := dpAlphaArr_getD_le hα
+    have hArrSz : (dpAlphaArr α n).size + 1 ≤ dpStepsAlphaArr n := by
+      rw [size_dpAlphaArr, dpStepsAlphaArr_def]; omega
+    have hEval :
         ((List.range n).map fun dt ↦
           ((List.range n).map fun j ↦
-            dpCountASteps k n α (dpMatch α n) (dt + 1) j).sum).sum ≤
-          dpStepsEval k n := by
+            dpCountASteps k n (dpAlphaArr α n) (dpMatchArr (dpAlphaArr α n) n)
+              (dt + 1) j).sum).sum ≤ dpStepsEval k n := by
       have hrow : ∀ dt ∈ List.range n,
           ((List.range n).map fun j ↦
-            dpCountASteps k n α (dpMatch α n) (dt + 1) j).sum ≤
-          n * (k * (k * n + 1) + (n + k + 1)) := by
-        intro dt hdt
-        rw [List.mem_range] at hdt
+            dpCountASteps k n (dpAlphaArr α n) (dpMatchArr (dpAlphaArr α n) n)
+              (dt + 1) j).sum ≤ n * (k * (k * n + 1) + (n + k + 1)) := by
+        intro dt hdt; rw [List.mem_range] at hdt
         calc ((List.range n).map fun j ↦
-                dpCountASteps k n α (dpMatch α n) (dt + 1) j).sum
+                dpCountASteps k n (dpAlphaArr α n) (dpMatchArr (dpAlphaArr α n) n)
+                  (dt + 1) j).sum
             ≤ ((List.range n).map fun _ ↦ k * (k * n + 1) + (n + k + 1)).sum :=
               list_sum_map_le _ _ _ fun j hj ↦
-                dpCountASteps_le hα (dpMatch α n) (by omega) (List.mem_range.mp hj)
+                dpCountASteps_le hαArr _ (by omega) (List.mem_range.mp hj)
           _ = n * (k * (k * n + 1) + (n + k + 1)) := by
               simp [List.map_const', List.sum_replicate, smul_eq_mul]
-      calc ((List.range n).map fun dt ↦
-              ((List.range n).map fun j ↦
-                dpCountASteps k n α (dpMatch α n) (dt + 1) j).sum).sum
+      calc ((List.range n).map fun dt ↦ _).sum
           ≤ ((List.range n).map fun _ ↦ n * (k * (k * n + 1) + (n + k + 1))).sum :=
             list_sum_map_le _ _ _ hrow
         _ = dpStepsEval k n := by
-            simp [dpStepsEval_def, List.map_const', List.sum_replicate, smul_eq_mul,
-              Nat.mul_assoc]
+            simp [dpStepsEval_def, List.map_const', List.sum_replicate, smul_eq_mul, Nat.mul_assoc]
     have hS := dpBuildSSteps_eq_dpStepsS k n
     have hP := dpPrefWSteps_eq_dpStepsPrefW α n
     have hM := dpMatchSteps_eq_dpStepsMatch n
-    have hB := dpBuildBPSteps_le_dpStepsBP false k n α
-    have hP3 := dpBuildBPSteps_le_dpStepsBP true k n α
-    rw [dpStepsT_def]
-    omega
+    have hB := dpBuildBPSteps_le_dpStepsBP false k n (dpAlphaArr α n)
+    have hP3 := dpBuildBPSteps_le_dpStepsBP true k n (dpAlphaArr α n)
+    rw [dpStepsT_def]; omega
 
-/-- Space complexity bound (Lemma `\label{lem:T}`): for $1 < k$ and $1 < n$,
+/-- Space complexity bound (Lemma 4.4): for $1 < k$ and $1 < n$,
 `dpSpaceT k n ≤ 12 * n ^ 3 * k`, establishing $\mathcal{O}(n^3 k)$ space. -/
 theorem dpSpaceT_le {k n : ℕ} (hk : 1 < k) (hn : 1 < n) :
     dpSpaceT k n ≤ 12 * n ^ 3 * k := by
   rw [dpSpaceT_def, dpSpacePrefW_def, dpSpaceMatch_def, dpSpaceBP_def]
   set B := n ^ 3 * k
-  have h4nk : 4 ≤ n * k := by
-    calc 4 = 2 * 2 := by norm_num
-      _ ≤ n * k := by gcongr <;> omega
-  have hS : dpSpaceS k n ≤ 2 * B := by
-    calc dpSpaceS k n ≤ 4 * n ^ 2 * k := dpSpaceS_le (by omega) (by omega)
-      _ = 2 * (2 * n ^ 2 * k) := by ring
-      _ ≤ 2 * (n * n ^ 2 * k) := by gcongr; omega
-      _ = 2 * B := by simp only [B]; ring
-  have hP : n + 1 ≤ B := by
-    calc n + 1 ≤ 2 * n := by omega
-      _ = n * 2 * 1 := by ring
-      _ ≤ n * n * (n * k) := by gcongr <;> omega
-      _ = B := by simp only [B]; ring
-  have hM : (n + 1) * (n + 1) ≤ B := by
-    calc (n + 1) * (n + 1) ≤ (2 * n) * (2 * n) := by gcongr <;> omega
-      _ = n ^ 2 * 4 := by ring
-      _ ≤ n ^ 2 * (n * k) := by gcongr
-      _ = B := by simp only [B]; ring
+  have h4nk : 4 ≤ n * k := by nlinarith
+  have hS : dpSpaceS k n ≤ 2 * B := calc
+    dpSpaceS k n ≤ 4 * n ^ 2 * k := dpSpaceS_le (by omega) (by omega)
+    _ ≤ (2 * n) * n ^ 2 * k := by gcongr; omega
+    _ = 2 * B := by simp only [B]; ring
+  have hM : (n + 1) * (n + 1) ≤ B := calc
+    (n + 1) * (n + 1) ≤ 4 * n ^ 2 := by nlinarith
+    _ ≤ (n * k) * n ^ 2 := Nat.mul_le_mul_right _ h4nk
+    _ = B := by simp only [B]; ring
+  have hP : n + 1 ≤ B := le_trans (by nlinarith) hM
   have hBP16 : 16 * ((n + 1) * (n + 1) * (k * n + 1)) ≤ 45 * B := by
     have h1 : 2 * (n + 1) ≤ 3 * n := by omega
     have h2 : 4 * (k * n + 1) ≤ 5 * (k * n) := by
-      have hkn4 : 4 ≤ k * n := by rw [Nat.mul_comm]; exact h4nk
+      have : 4 ≤ k * n := by rw [Nat.mul_comm]; exact h4nk
       omega
     calc 16 * ((n + 1) * (n + 1) * (k * n + 1))
         = (2 * (n + 1)) * (2 * (n + 1)) * (4 * (k * n + 1)) := by ring
@@ -1373,46 +1419,35 @@ theorem dpSpaceT_le {k n : ℕ} (hk : 1 < k) (hn : 1 < n) :
       2 * ((n + 1) * (n + 1) * (k * n + 1)) ≤ 12 * B := by omega
   simpa only [B, Nat.mul_assoc] using hgoal
 
-/-- Time complexity bound (Lemma `\label{lem:T}`): for $1 < k$ and $1 < n$,
+/-- Time complexity bound (Lemma 4.4): for $1 < k$ and $1 < n$,
 `dpStepsT k n ≤ 40 * n ^ 3 * k ^ 2`, establishing $\mathcal{O}(n^3 k^2)$ running time. -/
 theorem dpStepsT_le {k n : ℕ} (hk : 1 < k) (hn : 1 < n) :
     dpStepsT k n ≤ 40 * n ^ 3 * k ^ 2 := by
-  rw [dpStepsT_def, dpStepsPrefW_def, dpStepsMatch_def, dpStepsBP_def, dpStepsEval_def]
+  rw [dpStepsT_def, dpStepsAlphaArr_def, dpStepsPrefW_def, dpStepsMatch_def, dpStepsBP_def,
+    dpStepsEval_def]
   set B := n ^ 3 * k ^ 2
-  have h4nk : 4 ≤ n * k := by
-    calc 4 = 2 * 2 := by norm_num
-      _ ≤ n * k := by gcongr <;> omega
-  have hkn4 : 4 ≤ k * n := by rw [Nat.mul_comm]; exact h4nk
-  have h2nk2 : 2 ≤ n * k ^ 2 := by
-    calc 2 ≤ n := by omega
-      _ ≤ n * k := Nat.le_mul_of_pos_right _ (by omega)
-      _ ≤ n * k * k := Nat.le_mul_of_pos_right _ (by omega)
-      _ = n * k ^ 2 := by ring
-  have hS : dpStepsS k n ≤ 2 * B := by
-    calc dpStepsS k n ≤ 4 * n ^ 2 * k ^ 2 := dpStepsS_le (by omega) (by omega)
-      _ = 2 * (2 * n ^ 2 * k ^ 2) := by ring
-      _ ≤ 2 * (n * n ^ 2 * k ^ 2) := by gcongr; omega
-      _ = 2 * B := by simp only [B]; ring
-  have hP : n + 1 ≤ B := by
-    calc n + 1 ≤ 2 * n := by omega
-      _ = n * 2 := by ring
-      _ ≤ n * (n * k ^ 2) := by gcongr
-      _ ≤ n * (n * k ^ 2) * n := Nat.le_mul_of_pos_right _ (by omega)
-      _ = B := by simp only [B]; ring
-  have hM : (n + 1) * (n + 1) ≤ B := by
-    calc (n + 1) * (n + 1) ≤ (2 * n) * (2 * n) := by gcongr <;> omega
-      _ = n ^ 2 * 4 := by ring
-      _ ≤ n ^ 2 * (n * k) := by gcongr
-      _ ≤ n ^ 2 * (n * k) * k := Nat.le_mul_of_pos_right _ (by omega)
-      _ = B := by simp only [B]; ring
-  have hBP_base : (n + 1) * (k * n + 1) ≤ B := by
-    calc (n + 1) * (k * n + 1) ≤ (2 * n) * (2 * (k * n)) := by gcongr <;> omega
-      _ = n ^ 2 * k * 4 := by ring
-      _ ≤ n ^ 2 * k * (n * k) := by gcongr
-      _ = B := by simp only [B]; ring
+  have h4nk : 4 ≤ n * k := by nlinarith
+  have hS : dpStepsS k n ≤ 2 * B := calc
+    dpStepsS k n ≤ 4 * n ^ 2 * k ^ 2 := dpStepsS_le (by omega) (by omega)
+    _ ≤ (2 * n) * n ^ 2 * k ^ 2 := by gcongr; omega
+    _ = 2 * B := by simp only [B]; ring
+  have hM : (n + 1) * (n + 1) ≤ B := calc
+    (n + 1) * (n + 1) ≤ 4 * n ^ 2 := by nlinarith
+    _ ≤ (n * k) * n ^ 2 * k := by calc 4 * n ^ 2 ≤ (n * k) * n ^ 2 := Nat.mul_le_mul_right _ h4nk
+      _ ≤ (n * k) * n ^ 2 * k := Nat.le_mul_of_pos_right _ (by omega)
+    _ = B := by simp only [B]; ring
+  have hA : 2 * n + 1 ≤ B := le_trans (by nlinarith) hM
+  have hP : n + 1 ≤ B := by omega
+  have hBP_base : (n + 1) * (k * n + 1) ≤ B := calc
+    (n + 1) * (k * n + 1) ≤ (2 * n) * (2 * (k * n)) := by gcongr <;> nlinarith
+    _ = 4 * (n ^ 2 * k) := by ring
+    _ ≤ (n * k) * (n ^ 2 * k) := Nat.mul_le_mul_right _ h4nk
+    _ = B := by simp only [B]; ring
   have hBP_loop : 16 * (n * (n + 1) * (k * n + 1) * (k + 1)) ≤ 45 * B := by
     have h1 : 2 * (n + 1) ≤ 3 * n := by omega
-    have h2 : 4 * (k * n + 1) ≤ 5 * (k * n) := by omega
+    have h2 : 4 * (k * n + 1) ≤ 5 * (k * n) := by
+      have : 4 ≤ k * n := by rw [Nat.mul_comm]; exact h4nk
+      omega
     have h3 : 2 * (k + 1) ≤ 3 * k := by omega
     calc 16 * (n * (n + 1) * (k * n + 1) * (k + 1))
         = n * (2 * (n + 1)) * (4 * (k * n + 1)) * (2 * (k + 1)) := by ring
@@ -1421,32 +1456,18 @@ theorem dpStepsT_le {k n : ℕ} (hk : 1 < k) (hn : 1 < n) :
   have hBP2 : 2 * ((n + 1) * (k * n + 1) + n * (n + 1) * (k * n + 1) * (k + 1)) ≤ 8 * B := by
     omega
   have hEval : n * n * (k * (k * n + 1) + (n + k + 1)) ≤ 4 * B := by
-    have h1 : k * (k * n + 1) ≤ 2 * n * k ^ 2 := by
-      calc k * (k * n + 1) ≤ k * (2 * (k * n)) := by gcongr; omega
-        _ = 2 * n * k ^ 2 := by ring
-    have h2 : n + k + 1 ≤ 2 * n * k ^ 2 := by
-      have hn1 : n ≤ n * k ^ 2 := by
-        calc n = n * 1 * 1 := by ring
-          _ ≤ n * k * k := by gcongr
-          _ = n * k ^ 2 := by ring
-      have hk1 : k + 1 ≤ n * k ^ 2 := by
-        calc k + 1 ≤ 2 * k := by omega
-          _ ≤ n * k := by gcongr; omega
-          _ ≤ n * k * k := Nat.le_mul_of_pos_right _ (by omega)
-          _ = n * k ^ 2 := by ring
-      calc n + k + 1 = n + (k + 1) := by ring
-        _ ≤ n * k ^ 2 + n * k ^ 2 := Nat.add_le_add hn1 hk1
-        _ = 2 * n * k ^ 2 := by ring
+    have hsum : k * (k * n + 1) + (n + k + 1) ≤ 4 * (n * k ^ 2) := by
+      rw [Nat.pow_two]; nlinarith
     calc n * n * (k * (k * n + 1) + (n + k + 1))
-        ≤ n * n * (2 * n * k ^ 2 + 2 * n * k ^ 2) := by gcongr
+        ≤ n * n * (4 * (n * k ^ 2)) := Nat.mul_le_mul_left _ hsum
       _ = 4 * B := by simp only [B]; ring
-  have hgoal : dpStepsS k n + (n + 1) + (n + 1) * (n + 1) +
+  have hgoal : (2 * n + 1) + dpStepsS k n + (n + 1) + (n + 1) * (n + 1) +
       2 * ((n + 1) * (k * n + 1) + n * (n + 1) * (k * n + 1) * (k + 1)) +
       n * n * (k * (k * n + 1) + (n + k + 1)) ≤ 40 * B := by omega
   simpa only [B, Nat.mul_assoc] using hgoal
 
-/-- Coupled running-time bound (Lemma `\label{lem:T}`): for $1 < k$, $1 < n$, and any
-$\alpha$ with all symbols $\le k$ (in particular $\alpha \in \mathbf{N}_k(n)$),
+/-- Coupled running-time bound (Lemma 4.4): for $1 < k$, $1 < n$, and any $\alpha$ with all
+symbols $\le k$ (in particular $\alpha \in \mathbf{N}_k(n)$),
 `dpCountTSteps k n w α ≤ 40 * n ^ 3 * k ^ 2`. -/
 theorem dpCountTSteps_le {k n : ℕ} (hk : 1 < k) (hn : 1 < n) (w : ℕ) {α : List ℕ}
     (hα : ∀ x ∈ α, x ≤ k) : dpCountTSteps k n w α ≤ 40 * n ^ 3 * k ^ 2 :=

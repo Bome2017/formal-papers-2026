@@ -62,7 +62,7 @@ $[-1, 1] \times_{\mathbb{C}} [-\sqrt{2}, \sqrt{2}]$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05010
 

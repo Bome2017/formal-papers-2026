@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Kuilong Yang, Zengfu Wang, Hua Lan, and
-   Jing Fu, "On the Convergence of Belief Propagation for Multipath Data Association in Target
-   Tracking", arXiv:2607.08521 (v1), https://arxiv.org/abs/2607.08521. Original paper copyright
-   (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   Adapted (AI-generated Lean 4 formalization) from: Kuilong Yang, Zengfu Wang, and Hua Lan,
+   "On the Convergence of Belief Propagation for Multipath Data Association in Target Tracking",
+   arXiv:2607.08521 (v2), https://arxiv.org/abs/2607.08521. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -12,12 +12,11 @@ module
 public import Papers.arxiv_2607_08521.BeliefPropagation
 
 /-!
-# Contraction Properties of MPDA Message Updates (`arXiv:2607.08521v1`)
+# Contraction Properties of MPDA Message Updates (`arXiv:2607.08521v2`)
 
-Formalization of Section III.C (Proposition 1) of Kuilong Yang,
-Zengfu Wang, Hua Lan, and Jing Fu, *"On the Convergence of Belief Propagation for Multipath Data
-Association in Target Tracking"* (`arXiv:2607.08521v1`,
-`autosam_MPDA_V4.tex`):
+Formalization of Section III.C (Proposition 1) of Kuilong Yang, Zengfu Wang, and Hua Lan,
+*"On the Convergence of Belief Propagation for Multipath Data Association in Target Tracking"*
+(`arXiv:2607.08521v2`, `MPDA_Kuilong2025.tex`):
 
 1. The Williams--Lau logarithmic contraction factor $\alpha(L, c) = \frac{\log((1 + cL)/(1 + c))}
    {\log L}$, its nonnegativity, strict positivity, sub-unit bound $\alpha(L, c) < 1$, and strict
@@ -30,10 +29,9 @@ Association in Target Tracking"* (`arXiv:2607.08521v1`,
 3. Compact coordinate boxes $\Omega_{\mathcal{M}} = [L_{\mathcal{M}}, U_{\mathcal{M}}]^t$ and
    $\Omega_{\mathcal{T}} = [L_{\mathcal{T}}, U_{\mathcal{T}}]^t$, logarithmic diameter bounds
    $d(\boldsymbol{\mu}, \tilde{\boldsymbol{\mu}}) \le \log(U / L)$, and supremal coefficients
-   $C_{\mathcal{M}}^*$ (`\eqref{Eq:CM}`) and $C_{\mathcal{T}}^*$ (`\eqref{Eq:CT}`).
-4. **Proposition 1** (`\label{prop:contraction}`, `\eqref{Eq:g_contraction}`,
-   `\eqref{Eq:h_contraction}`): contraction of $\boldsymbol{g}$ on $\Omega_{\mathcal{M}}$ with
-   factor $\alpha(U_{\mathcal{M}} / L_{\mathcal{M}}, C_{\mathcal{M}}^*) \in [0, 1)$ and of
+   $C_{\mathcal{M}}^*$ (Eq. (15)) and $C_{\mathcal{T}}^*$ (Eq. (16)).
+4. **Proposition 1** (Eqs. (13)--(14)): contraction of $\boldsymbol{g}$ on $\Omega_{\mathcal{M}}$
+   with factor $\alpha(U_{\mathcal{M}} / L_{\mathcal{M}}, C_{\mathcal{M}}^*) \in [0, 1)$ and of
    $\boldsymbol{h}$ on $\Omega_{\mathcal{T}}$ with factor
    $\alpha(U_{\mathcal{T}} / L_{\mathcal{T}}, C_{\mathcal{T}}^*) \in [0, 1)$ under standard Lean
    axioms.
@@ -57,7 +55,7 @@ Association in Target Tracking"* (`arXiv:2607.08521v1`,
   `Papers.arxiv_2607_08521.mpdaMeasFracCoeff_def`,
   `Papers.arxiv_2607_08521.mpdaMeasFracCoeff_nonneg`,
   `Papers.arxiv_2607_08521.mpdaMeasUpdate_eq_canonical_frac`.
-- **Compact boxes and supremal coefficients (`\eqref{Eq:CM}`, `\eqref{Eq:CT}`)**:
+- **Compact boxes and supremal coefficients (Eqs. (15)--(16))**:
   `Papers.arxiv_2607_08521.mpdaMessageBox`,
   `Papers.arxiv_2607_08521.mpdaLogDist_le_log_div_of_mem_box`,
   `Papers.arxiv_2607_08521.mpdaSupCoeffM`,
@@ -75,24 +73,23 @@ Association in Target Tracking"* (`arXiv:2607.08521v1`,
 
 ## Source correspondence
 
-`autosam_MPDA_V4.tex` (Section III.C, lines 654--764):
-- Contraction factor $\alpha(L, c) = \frac{\log((1 + cL)/(1 + c))}{\log L}$ (lines 667--672,
-  line 762): `Papers.arxiv_2607_08521.mpdaContractionFactor` and monotonicity/bound lemmas.
+`MPDA_Kuilong2025.tex` (Section III.C, lines 746--856):
+- Contraction factor $\alpha(L, c) = \frac{\log((1 + cL)/(1 + c))}{\log L}$ (lines 759--764,
+  line 854): `Papers.arxiv_2607_08521.mpdaContractionFactor` and monotonicity/bound lemmas.
 - Canonical fractional form coefficients
   $c_{i,j,\tau}^{\mathcal{M}}(\boldsymbol{\mu}^{\mathcal{M}})$ and
-  $c_{i,j,\tau}^{\mathcal{T}}(\boldsymbol{\mu}^{\mathcal{T}})$ (lines 717--727) and fractional
-  identities (lines 740--755): `Papers.arxiv_2607_08521.mpdaTargetFracCoeff`,
+  $c_{i,j,\tau}^{\mathcal{T}}(\boldsymbol{\mu}^{\mathcal{T}})$ (lines 809--819) and fractional
+  identities (lines 837--847): `Papers.arxiv_2607_08521.mpdaTargetFracCoeff`,
   `Papers.arxiv_2607_08521.mpdaMeasFracCoeff`,
   `Papers.arxiv_2607_08521.mpdaTargetUpdate_eq_canonical_frac`,
   `Papers.arxiv_2607_08521.mpdaMeasUpdate_eq_canonical_frac`.
 - Compact boxes $\Omega_{\mathcal{M}} = [L_{\mathcal{M}}, U_{\mathcal{M}}]^t$,
-  $\Omega_{\mathcal{T}} = [L_{\mathcal{T}}, U_{\mathcal{T}}]^t$, diameter bounds (lines 672--680,
-  lines 758--759), and supremal coefficients $C_{\mathcal{M}}^*$ (`\eqref{Eq:CM}`) and
-  $C_{\mathcal{T}}^*$ (`\eqref{Eq:CT}`): `Papers.arxiv_2607_08521.mpdaMessageBox`,
+  $\Omega_{\mathcal{T}} = [L_{\mathcal{T}}, U_{\mathcal{T}}]^t$, diameter bounds (lines 764--772,
+  lines 850--851), and supremal coefficients $C_{\mathcal{M}}^*$ (Eq. (15)) and
+  $C_{\mathcal{T}}^*$ (Eq. (16)): `Papers.arxiv_2607_08521.mpdaMessageBox`,
   `Papers.arxiv_2607_08521.mpdaLogDist_le_log_div_of_mem_box`,
   `Papers.arxiv_2607_08521.mpdaSupCoeffM`, `Papers.arxiv_2607_08521.mpdaSupCoeffT`.
-- Proposition 1 (`\label{prop:contraction}`, `\eqref{Eq:g_contraction}`,
-  `\eqref{Eq:h_contraction}`, lines 664--728):
+- Proposition 1 (Eqs. (13)--(14), lines 756--820):
   `Papers.arxiv_2607_08521.mpdaTargetUpdate_contraction`,
   `Papers.arxiv_2607_08521.mpdaMeasUpdate_contraction`,
   `Papers.arxiv_2607_08521.mpda_message_contraction`.
@@ -102,7 +99,7 @@ Association in Target Tracking"* (`arXiv:2607.08521v1`,
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -112,7 +109,8 @@ section ContractionFactor
 
 /-- The Williams--Lau logarithmic contraction factor
 $$\alpha(L, c) = \frac{\log\frac{1 + cL}{1 + c}}{\log L}$$
-from Section III.C (line 667). -/
+from Section III.C (line 759). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaContractionFactor (L c : ℝ) : ℝ :=
   Real.mobiusLogFactor L c
 
@@ -142,19 +140,19 @@ theorem mpdaContractionFactor_pos {L c : ℝ} (hL : 1 < L) (hc : 0 < c) :
   Real.mobiusLogFactor_pos hL hc
 
 /-- Sub-unit bound `mpdaContractionFactor L c < 1` for $L > 1$ and $c \ge 0$
-(Proposition 1, lines 670--671, line 762). -/
+(Proposition 1, lines 763, 854). -/
 theorem mpdaContractionFactor_lt_one {L c : ℝ} (hL : 1 < L) (hc : 0 ≤ c) :
     mpdaContractionFactor L c < 1 :=
   Real.mobiusLogFactor_lt_one hL hc
 
 /-- For fixed $c > 0$, $L \mapsto \alpha(L, c)$ is strictly increasing on $(1, \infty)$
-(Proposition 1, lines 671--672). -/
+(Proposition 1, lines 763--764). -/
 theorem strictMonoOn_mpdaContractionFactor_left {c : ℝ} (hc : 0 < c) :
     StrictMonoOn (fun L ↦ mpdaContractionFactor L c) (Set.Ioi 1) :=
   Real.strictMonoOn_mobiusLogFactor_left hc
 
 /-- For fixed $L > 1$, $c \mapsto \alpha(L, c)$ is strictly increasing on $[0, \infty)$
-(line 762). -/
+(lines 854--855). -/
 theorem strictMonoOn_mpdaContractionFactor_right {L : ℝ} (hL : 1 < L) :
     StrictMonoOn (mpdaContractionFactor L) (Set.Ici 0) :=
   Real.strictMonoOn_mobiusLogFactor_right hL
@@ -164,11 +162,12 @@ end ContractionFactor
 section CanonicalFractionalForm
 
 /-- Canonical fractional form coefficient
-$c_{i,j,\tau}^{\mathcal{M}}(\boldsymbol{\mu}^{\mathcal{M}})$ from lines 717--721:
+$c_{i,j,\tau}^{\mathcal{M}}(\boldsymbol{\mu}^{\mathcal{M}})$ from lines 809--813:
 $$c_{i,j,\tau}^{\mathcal{M}}(\boldsymbol{\mu}^{\mathcal{M}}) =
 \frac{1}{\overline{\mu}_{\mathcal{E}}^{i,0,\tau}}
 \sum_{j_1 \neq j} \overline{\mu}_{\mathcal{E}}^{i,j_1,\tau}\,
 \overline{\mu}_{\mathcal{M}}^{i,j_1,\tau}.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaTargetFracCoeff {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M)
     (μM : MPDAMessageVec X Y M) (idx : MPDAIndex X Y M) : ℝ :=
   (1 / μE.missed idx.1 idx.2.2) *
@@ -210,7 +209,7 @@ theorem mpdaTargetFracCoeff_mono {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M
     mul_le_mul_of_nonneg_left (hμ (idx.1, j₁, idx.2.2)) (μE.targetPos idx.1 j₁ idx.2.2).le
 
 /-- Canonical fractional form identity for $g_{i,j,\tau}(\boldsymbol{\mu}^{\mathcal{M}})$
-(lines 745--749):
+(lines 838--841):
 $$g_{i,j,\tau}(\boldsymbol{\mu}^{\mathcal{M}}) =
 \frac{1 / \overline{\mu}_{\mathcal{E}}^{i,0,\tau}}
 {1 + c_{i,j,\tau}^{\mathcal{M}}(\boldsymbol{\mu}^{\mathcal{M}})}.$$ -/
@@ -223,11 +222,12 @@ theorem mpdaTargetUpdate_eq_canonical_frac {X Y M : ℕ} (μE : MPDAEvidenceMess
   rw [one_div_mul_eq_div, one_add_div hm, div_div_div_cancel_right₀ hm]
 
 /-- Canonical fractional form coefficient
-$c_{i,j,\tau}^{\mathcal{T}}(\boldsymbol{\mu}^{\mathcal{T}})$ from lines 723--727:
+$c_{i,j,\tau}^{\mathcal{T}}(\boldsymbol{\mu}^{\mathcal{T}})$ from lines 815--819:
 $$c_{i,j,\tau}^{\mathcal{T}}(\boldsymbol{\mu}^{\mathcal{T}}) =
 \frac{1}{\overline{\mu}_{\mathcal{E}}^{0,j}}
 \sum_{(i_1, \tau_1) \neq (i, \tau)} \overline{\mu}_{\mathcal{E}}^{i_1,j,\tau_1}\,
 \overline{\mu}_{\mathcal{T}}^{i_1,j,\tau_1}.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaMeasFracCoeff {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M)
     (μT : MPDAMessageVec X Y M) (idx : MPDAIndex X Y M) : ℝ :=
   (1 / μE.clutter idx.2.1) *
@@ -271,7 +271,7 @@ theorem mpdaMeasFracCoeff_mono {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M)
     mul_le_mul_of_nonneg_left (hμ (p.1, idx.2.1, p.2)) (μE.targetPos p.1 idx.2.1 p.2).le
 
 /-- Canonical fractional form identity for $h_{i,j,\tau}(\boldsymbol{\mu}^{\mathcal{T}})$
-(lines 750--754):
+(lines 842--845):
 $$h_{i,j,\tau}(\boldsymbol{\mu}^{\mathcal{T}}) =
 \frac{1 / \overline{\mu}_{\mathcal{E}}^{0,j}}
 {1 + c_{i,j,\tau}^{\mathcal{T}}(\boldsymbol{\mu}^{\mathcal{T}})}.$$ -/
@@ -289,12 +289,13 @@ section CompactBoxesAndSupCoeffs
 
 /-- Closed coordinate box $[L, U]^{\mathfrak{X}_k \mathfrak{Y}_k \mathfrak{M}_k}$
 representing $\Omega_{\mathcal{M}}$ and $\Omega_{\mathcal{T}}$ in Proposition 1
-(lines 672--676). -/
+(lines 764--768). -/
+@[nolint defsWithUnderscore]
 abbrev mpdaMessageBox (X Y M : ℕ) (L U : ℝ) : Set (MPDAMessageVec X Y M) :=
   Metric.piIccBox (MPDAIndex X Y M) L U
 
 /-- Logarithmic diameter bound $d(\boldsymbol{\mu}, \tilde{\boldsymbol{\mu}}) \le \log(U / L)$
-for any two vectors in `mpdaMessageBox X Y M L U` with $0 < L \le U$ (lines 758--759). -/
+for any two vectors in `mpdaMessageBox X Y M L U` with $0 < L \le U$ (lines 850--851). -/
 theorem mpdaLogDist_le_log_div_of_mem_box {X Y M : ℕ} {L U : ℝ} (hL : 0 < L) (hLU : L ≤ U)
     {μ μ' : MPDAMessageVec X Y M}
     (hμ : μ ∈ mpdaMessageBox X Y M L U) (hμ' : μ' ∈ mpdaMessageBox X Y M L U) :
@@ -302,9 +303,10 @@ theorem mpdaLogDist_le_log_div_of_mem_box {X Y M : ℕ} {L U : ℝ} (hL : 0 < L)
   Metric.thompsonDist_le_log_div_of_mem_piIccBox hL hLU hμ hμ'
 
 /-- Supremal target-update fractional coefficient $C_{\mathcal{M}}^*$ over the box
-$\Omega_{\mathcal{M}} = [L_{\mathcal{M}}, U_{\mathcal{M}}]^t$ (`\eqref{Eq:CM}`), evaluated at the
+$\Omega_{\mathcal{M}} = [L_{\mathcal{M}}, U_{\mathcal{M}}]^t$ (Eq. (15)), evaluated at the
 upper corner $\boldsymbol{\mu}^{\mathcal{M}} \equiv U_{\mathcal{M}}$ by coordinatewise
 monotonicity. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaSupCoeffM {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) (U : ℝ) : ℝ :=
   ⨆ idx : MPDAIndex X Y M, mpdaTargetFracCoeff μE (fun _ ↦ U) idx
 
@@ -314,9 +316,10 @@ lemma mpdaSupCoeffM_def {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) (U : �
   rfl
 
 /-- Supremal measurement-update fractional coefficient $C_{\mathcal{T}}^*$ over the box
-$\Omega_{\mathcal{T}} = [L_{\mathcal{T}}, U_{\mathcal{T}}]^t$ (`\eqref{Eq:CT}`), evaluated at the
+$\Omega_{\mathcal{T}} = [L_{\mathcal{T}}, U_{\mathcal{T}}]^t$ (Eq. (16)), evaluated at the
 upper corner $\boldsymbol{\mu}^{\mathcal{T}} \equiv U_{\mathcal{T}}$ by coordinatewise
 monotonicity. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaSupCoeffT {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) (U : ℝ) : ℝ :=
   ⨆ idx : MPDAIndex X Y M, mpdaMeasFracCoeff μE (fun _ ↦ U) idx
 
@@ -369,9 +372,9 @@ theorem mpdaMeasFracCoeff_le_mpdaSupCoeffT {X Y M : ℕ} (μE : MPDAEvidenceMess
     mpdaMeasFracCoeff_mono μE (fun k ↦ ((Metric.mem_piIccBox_iff.mp hμT) k).2) idx
   exact hle.trans (le_ciSup (Finite.bddAbove_range _) idx)
 
-/-- Attainment of the double maximum $C_{\mathcal{M}}^*$ (`\eqref{Eq:CM}`) at the upper corner
+/-- Attainment of the double maximum $C_{\mathcal{M}}^*$ (Eq. (15)) at the upper corner
 $\boldsymbol{\mu}^{\mathcal{M}} \equiv U \in \Omega_{\mathcal{M}}$ when $0 < X, Y, M$ and
-$L \le U$ (lines 760--761). -/
+$L \le U$ (lines 852--853). -/
 theorem exists_mpdaTargetFracCoeff_eq_mpdaSupCoeffM {X Y M : ℕ}
     (hX : 0 < X) (hY : 0 < Y) (hM : 0 < M) {L U : ℝ} (hLU : L ≤ U)
     (μE : MPDAEvidenceMessages X Y M) :
@@ -384,9 +387,9 @@ theorem exists_mpdaTargetFracCoeff_eq_mpdaSupCoeffM {X Y M : ℕ}
   rw [mpdaSupCoeffM_def]
   exact le_antisymm (le_ciSup (Finite.bddAbove_range _) idx_max) (ciSup_le hmax)
 
-/-- Attainment of the double maximum $C_{\mathcal{T}}^*$ (`\eqref{Eq:CT}`) at the upper corner
+/-- Attainment of the double maximum $C_{\mathcal{T}}^*$ (Eq. (16)) at the upper corner
 $\boldsymbol{\mu}^{\mathcal{T}} \equiv U \in \Omega_{\mathcal{T}}$ when $0 < X, Y, M$ and
-$L \le U$ (lines 760--761). -/
+$L \le U$ (lines 852--853). -/
 theorem exists_mpdaMeasFracCoeff_eq_mpdaSupCoeffT {X Y M : ℕ}
     (hX : 0 < X) (hY : 0 < Y) (hM : 0 < M) {L U : ℝ} (hLU : L ≤ U)
     (μE : MPDAEvidenceMessages X Y M) :
@@ -449,7 +452,7 @@ private lemma measLinearRatio_eq_mpdaMeasFracCoeff {X Y M : ℕ}
     linarith
   rw [hsum_eq, mpdaMeasFracCoeff_apply, one_div, inv_mul_eq_div]
 
-/-- **Proposition 1, Part 1** (`\label{prop:contraction}`, `\eqref{Eq:g_contraction}`):
+/-- **Proposition 1, Part 1** (Eq. (13)):
 on any compact coordinate box $\Omega_{\mathcal{M}} = [L_{\mathcal{M}}, U_{\mathcal{M}}]^t
 \subset (0, +\infty)^t$ with $0 < L_{\mathcal{M}} < U_{\mathcal{M}}$, the target-to-measurement
 message update $\boldsymbol{g}$ is a contraction in the logarithmic metric with factor
@@ -475,7 +478,7 @@ theorem mpdaTargetUpdate_contraction {X Y M : ℕ} (μE : MPDAEvidenceMessages X
   · rw [targetLinearRatio_eq_mpdaTargetFracCoeff μE x idx]
     exact mpdaTargetFracCoeff_le_mpdaSupCoeffM μE hx idx
 
-/-- **Proposition 1, Part 2** (`\label{prop:contraction}`, `\eqref{Eq:h_contraction}`):
+/-- **Proposition 1, Part 2** (Eq. (14)):
 on any compact coordinate box $\Omega_{\mathcal{T}} = [L_{\mathcal{T}}, U_{\mathcal{T}}]^t
 \subset (0, +\infty)^t$ with $0 < L_{\mathcal{T}} < U_{\mathcal{T}}$, the measurement-to-target
 message update $\boldsymbol{h}$ is a contraction in the logarithmic metric with factor

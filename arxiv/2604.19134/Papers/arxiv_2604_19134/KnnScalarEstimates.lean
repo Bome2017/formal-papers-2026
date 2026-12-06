@@ -25,7 +25,7 @@ Formalizes the scalar bounds and asymptotic limits used in Propositions 5.7, 5.8
   `knnBetaPlusMarkedVal_apply`, `abs_knnBetaPlusMarkedVal_gt`,
   `eventually_abs_knnBetaPlusMarkedVal_gt`, `abs_knnBetaPlusMarkedVal_lt`,
   `tendsto_abs_knnBetaPlusMarkedVal`, `tendsto_sq_knnBetaPlusMarkedVal`.
-- **Second error term scalar bounds (`\eqref{0909-4}`, Proposition 5.8)**:
+- **Second error term scalar bounds (Eq. (5.8) at `main_02.tex:956`, Proposition 5.8)**:
   `norm_sq_I_mul_exp_I_add_one`, `norm_sq_I_mul_exp_knnMeasurementTime_le`,
   `sqrt_knn_one_sub_lambda_lt`, `tendsto_sqrt_knn_one_sub_lambda`.
 - **Third error term scalar bounds (Proposition 5.9)**: `knn_third_term_inner_gt`,
@@ -66,6 +66,7 @@ private lemma sq_sub_sub_two_mul_add_sub_two_mul_sqrt {n : ℕ} (hn : 2 ≤ n) :
 equal to
 $\frac{(n - \sqrt{\Delta(n)})(3n - 2 + \sqrt{\Delta(n)})}
 {2\sqrt{2n}\sqrt{\Delta(n) - n\sqrt{\Delta(n)}}\sqrt{n^2 - (n - 2)\sqrt{\Delta(n)}}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnBetaPlusMarkedVal (n : ℕ) : ℝ :=
   ((n : ℝ) - Real.sqrt (knnDiscriminant n)) * (3 * (n : ℝ) - 2 + Real.sqrt (knnDiscriminant n)) /
     (2 * Real.sqrt (2 * (n : ℝ)) *

@@ -45,18 +45,18 @@ machinery of §3 (`cl:tent`, `lem:hypg`, `cor:event-bd`) from Vedat Levi Alev an
 ## Source correspondence
 
 `main.tex` (`arXiv:2601.20039`):
-- `\label{eq:eps_sampler}`, `\label{eq:chernoff_show}` (§1.2): `IsSampler.isChernoffSampler`.
-- `\label{fac:andrei}`, `\label{thm:binhyp}` (§2.1):
+- `(ε, p)`-sampler definition, Eq. (1.1) (§1.2): `IsSampler.isChernoffSampler`.
+- Fact 2.1, Theorem 2.5 (§2.1):
   `discrete_markov_ineq`, `discrete_chebyshev_ineq`, `binomial_chernoff_gt_le`,
   `hypergeometric_chernoff_gt_le`, `distTV_hypergeometric_binomial_le`.
-- `\label{cl:tent}` (§3.3): `variance_edgesWithHits_div_le_tent`.
-- `\label{lem:hypg}` (§3, §3.3): `hypgC`, `hypgC'`, `expectation_edgesWithHits_div`,
+- Claim 3.8 (§3.3): `variance_edgesWithHits_div_le_tent`.
+- Lemma 3.4 (§3, §3.3): `hypgC`, `hypgC'`, `expectation_edgesWithHits_div`,
   `expectation_edgesWithHits_div_eq_choose`, `variance_edgesWithHits_div_le`.
-- `\label{cor:event-bd}` (§3): `prob_abs_hitsLaw_sub_ge_le`.
+- Corollary 3.5 (§3): `prob_abs_hitsLaw_sub_ge_le`.
 
 ## Formalization notes
 
-In `\label{cl:tent}`, and `\label{cor:event-bd}` of `arXiv:2601.20039`, the
+In Claim 3.8, and Corollary 3.5 of `arXiv:2601.20039`, the
 count of hyperedges intersecting a fixed `k`-edge `e` includes `f = e` (`≤ k * D`), so
 `(D - 1) / |E|` is repaired to `D / |E|`. See `Papers/arxiv_2601_20039/README.md`.
 -/

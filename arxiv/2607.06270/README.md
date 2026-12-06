@@ -12,22 +12,35 @@ The notes below record mathematical discrepancies encountered while formalizing 
 
 ---
 
+### Theorem 1: Finite Alphabet and Distinctness Guard (`P ≠ Q`)
+
+#### Location in Source Paper
+
+- **Theorem 1** (`main.tex:87-94`, Eq. (7) at `main.tex:90-93`) and binary hypothesis testing setup (`main.tex:59-73`, Eqs. (3)–(5)).
+
+#### Mathematical Details
+
+- **Finite discrete alphabet (`[Fintype X]`)**: The formalization models the discrete alphabet $\mathcal{X}$ with `[Fintype X]`, matching the paper's finite sums in Eqs. (1), (4), (9), (11), and (13) (`main.tex:42`, `main.tex:65`, `main.tex:105`, `main.tex:117`, `main.tex:127`).
+- **Distinctness guard (`P ≠ Q`)**: In `Papers.arxiv_2607_06270.bayesError_llrClassifier_le_of_sample_complexity`, Theorem 1 includes `P ≠ Q` (equivalently $d = D_{\mathrm{JS}}(P, Q) > 0$) to guard the denominator $d \log(2)$ in Eq. (7) (`main.tex:91`). When $P = Q$, $d = 0$ and the Bayes error of $\mathcal{C}_{\mathrm{LLR}}$ is $\frac{1}{2}$, whereas Lean's totalized division `/ 0 = 0` would otherwise allow `N = 1` for $\epsilon = \frac{1}{4}$. The same `P ≠ Q` guard appears in the positive Theorem 2 counterparts in `MajorityVote.lean`.
+
+---
+
 ### Theorem 2: Conditional vs. Marginal Single-Sample Error Rates in Fixed-Source Majority-Vote Detection
 
 #### Location in Source Paper
 
-- **Theorem 2** (eq. (25), `main.tex` lines 244–251).
-- **Proof of Theorem 2**, equations (26)–(28) (`main.tex` lines 253–268).
+- **Theorem 2** (Eq. (25), `main.tex:244-251`).
+- **Proof of Theorem 2**, equations (26)–(28) (`main.tex:253-268`).
 
 #### Mathematical Issue
 
-In the binary hypothesis testing formulation (`main.tex` lines 59–73, equations (3)–(5)), all $N$ observations $X_{1:N} = (x_1, \dots, x_N) \in X^N$ are drawn i.i.d. from a single true source distribution — either $P^{\otimes N}$ under $H_0$ or $Q^{\otimes N}$ under $H_1$. For a fixed single-sample classifier $\mathcal{C}_{\mathrm{single}} : X \to \{0, 1\}$, let
+In the binary hypothesis testing formulation (`main.tex:59-73`, equations (3)–(5)), all $N$ observations $X_{1:N} = (x_1, \dots, x_N) \in X^N$ are drawn i.i.d. from a single true source distribution — either $P^{\otimes N}$ under $H_0$ or $Q^{\otimes N}$ under $H_1$. For a fixed single-sample classifier $\mathcal{C}_{\mathrm{single}} : X \to \{0, 1\}$, let
 
 $$\alpha = \sum_{x : \mathcal{C}_{\mathrm{single}}(x) = 1} P(x), \qquad \beta = \sum_{x : \mathcal{C}_{\mathrm{single}}(x) = 0} Q(x), \qquad p_e = \frac{1}{2}\alpha + \frac{1}{2}\beta$$
 
 denote its single-sample Type-I error rate, Type-II error rate, and uniform-prior Bayes error rate.
 
-In the proof of Theorem 2 (`main.tex` lines 254–268), $E_i \in \{0, 1\}$ denotes the indicator that the $i$-th sample was misclassified by $\mathcal{C}_{\mathrm{single}}$, and lines 259–267 set $\mathbb{E}[E_i] = p_e$ and apply Hoeffding's binomial tail inequality (eq. (28)) directly with i.i.d. parameter $p_e$:
+In the proof of Theorem 2 (`main.tex:254-268`), $E_i \in \{0, 1\}$ denotes the indicator that the $i$-th sample was misclassified by $\mathcal{C}_{\mathrm{single}}$, and lines 259–267 set $\mathbb{E}[E_i] = p_e$ and apply Hoeffding's binomial tail inequality (eq. (28)) directly with i.i.d. parameter $p_e$:
 
 $$\Pr\left[\frac{1}{N}\sum_{i=1}^N E_i - \mathbb{E}[E_i] \ge \frac{1}{2} - p_e\right] \le \left(2\sqrt{p_e(1 - p_e)}\right)^N.$$
 
@@ -76,11 +89,11 @@ Downstream results not formalized (depend on refuted Theorem 2): None (Theorem 2
 - **Source**: [https://arxiv.org/abs/2607.06270](https://arxiv.org/abs/2607.06270) (`arXiv:2607.06270v1`, submitted 2026-07-07, updated 2026-07-08; arXiv cs.IT)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), canonical URL [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), legal code [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of `CC BY 4.0`; see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2607_06270.lean`, `Divergences.lean`, `DivergenceInequalities.lean`, `HypothesisTesting.lean`, `MajorityVote.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint `arXiv:2607.06270v1`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Divergences.lean`, `DivergenceInequalities.lean`, `HypothesisTesting.lean`, `MajorityVote.lean` under `Papers/arxiv_2607_06270/`) and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint `arXiv:2607.06270v1`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Refuted Key Results
 
-- **Theorem 2 (eq. (25), `main.tex:244`, `arXiv:2607.06270v1`)**: refuted in the fixed-source binary hypothesis testing setup (eqs. (3)–(5), `main.tex:59-77`) by the standard-Lean-axioms disproof theorem `Papers.arxiv_2607_06270.not_sample_complexity_multi` and the concrete counterexample theorem `Papers.arxiv_2607_06270.exists_counterexample_majorityVote_asymmetric` in [`MajorityVote.lean`](Papers/arxiv_2607_06270/MajorityVote.lean). Even on $\mathrm{Fin}\,2$ with full-support distinct distributions $P = (\frac{1}{2}, \frac{1}{2})$ and $Q = (\frac{1}{4}, \frac{3}{4})$ (built via `ProbabilityTheory.IsProbDist.toPMF` and `ProbabilityTheory.binaryPrior`), the single-sample LLR classifier $c$ is the *unique* Bayes-optimal single-sample classifier, $\alpha(c) = \frac{1}{2}$, and $p_e^{(M)}(\mathcal{C}_{\mathrm{multi}}) \ge \frac{1}{4}$ for every odd $M \in \mathbb{N}$ (violating $\epsilon = \frac{1}{8}$ for odd $N \ge \frac{2\log(1/\epsilon)}{D_{\mathrm{JS}}(P, Q)^2}$).
+- **Theorem 2 (Eq. (25), `main.tex:244`, `arXiv:2607.06270v1`)**: refuted in the fixed-source binary hypothesis testing setup (Eqs. (3)–(5), `main.tex:59-77`) by the standard-Lean-axioms disproof theorem `Papers.arxiv_2607_06270.not_sample_complexity_multi` and the concrete counterexample theorem `Papers.arxiv_2607_06270.exists_counterexample_majorityVote_asymmetric` in [`MajorityVote.lean`](Papers/arxiv_2607_06270/MajorityVote.lean). Even on $\mathrm{Fin}\,2$ with full-support distinct distributions $P = (\frac{1}{2}, \frac{1}{2})$ and $Q = (\frac{1}{4}, \frac{3}{4})$ (built via `ProbabilityTheory.IsProbDist.toPMF` and `ProbabilityTheory.binaryPrior`), the single-sample LLR classifier $c$ is the *unique* Bayes-optimal single-sample classifier, $\alpha(c) = \frac{1}{2}$, and $p_e^{(M)}(\mathcal{C}_{\mathrm{multi}}) \ge \frac{1}{4}$ for every odd $M \in \mathbb{N}$ (violating $\epsilon = \frac{1}{8}$ for odd $N \ge \frac{2\log(1/\epsilon)}{D_{\mathrm{JS}}(P, Q)^2}$).
 
 All standing and local hypotheses of both Theorems 1 and 2 (including symmetric conditional error rates) are verified jointly realizable by `Papers.arxiv_2607_06270.exists_intended_domain_joint_witness_fin2` ($P = (\frac{1}{3}, \frac{2}{3})$, $Q = (\frac{2}{3}, \frac{1}{3})$ on $\mathrm{Fin}\,2$). As documented in `## Formalization Notes`, the paper's proof (`main.tex:254-268`) treats the per-sample error indicators $E_1, \dots, E_N$ as i.i.d. $\mathrm{Bernoulli}(p_e)$ rather than the mixture $\frac{1}{2}\mathrm{Bernoulli}(\alpha)^{\otimes N} + \frac{1}{2}\mathrm{Bernoulli}(\beta)^{\otimes N}$ induced by fixed-source sampling. Both the i.i.d. $\mathrm{Bernoulli}(p_e)$ calculation (`Papers.arxiv_2607_06270.iidBernoulliMajorityError_le_of_sample_complexity`) and the valid fixed-source restrictions (`Papers.arxiv_2607_06270.bayesError_majorityVoteClassifier_le_of_sample_complexity` under $\alpha, \beta \le \frac{1}{2}(1 - D_{\mathrm{JS}}(P, Q))$, and `Papers.arxiv_2607_06270.bayesError_majorityVoteClassifier_le_of_symmetric_errors` under $\alpha = \beta$) are formalized in `MajorityVote.lean`.
 
@@ -110,7 +123,7 @@ All declarations live strictly in `namespace Papers.arxiv_2607_06270`, built on 
 | Paper Item | Lean 4 Declarations (`Papers.arxiv_2607_06270.*`) |
 |:--- |:--- |
 | Base-$2$ KL & weighted/midpoint JSD (eq. (1), eq. (2)) | `pmfKLDivBase2_eq_klDivBase`, `weightedJsDiv2`, `weightedJsDiv2_eq_sum_pmfKLDivBase2`, `jsDiv2`, `jsDiv2_eq_toReal_jensenShannonDiv`, `jsDiv2_eq_weightedJsDiv2_half`, `jsDiv2_eq_half_pmfKLDivBase2_add` |
-| JSD bounds, coarse-graining, metric (`lines 50–51`) | `jsDiv2_comm`, `jsDiv2_self`, `jsDiv2_nonneg`, `jsDiv2_eq_zero_iff`, `jsDiv2_pos_iff`, `jsDiv2_le_one`, `jsDiv2_eq_one_iff_disjoint`, `jsDiv2_lt_one_of_not_disjoint`, `jsDiv2_lt_one_of_support_eq_univ`, `jsDiv2_map_le`, `sqrt_jsDiv2_triangle` |
+| JSD bounds, coarse-graining, metric (`main.tex:50-51`) | `jsDiv2_comm`, `jsDiv2_self`, `jsDiv2_nonneg`, `jsDiv2_eq_zero_iff`, `jsDiv2_pos_iff`, `jsDiv2_le_one`, `jsDiv2_eq_one_iff_disjoint`, `jsDiv2_lt_one_of_not_disjoint`, `jsDiv2_lt_one_of_support_eq_univ`, `jsDiv2_map_le`, `sqrt_jsDiv2_triangle` |
 | Bhattacharyya & Hellinger (eqs. (11)–(13)) | `pmfSkewedBhattacharyyaCoeff_half_eq_sum_sqrt`, `pmfSkewedBhattacharyyaCoeff_half_eq_hellingerAffinity`, `pmfSkewedBhattacharyyaDiv_half_eq_toReal_bhattacharyyaDist`, `hellingerDistSq`, `hellingerDistSq_eq_one_sub_bhattacharyyaCoeff`, `hellingerDistSq_eq_half_sum_sq_sub_sqrt`, `hellingerDistSq_lt_one_of_support_eq_univ` |
 | Chernoff information (eq. (9)) | `chernoffInfo`, `continuousOn_pmfSkewedBhattacharyyaDiv`, `exists_isGreatest_pmfSkewedBhattacharyyaDiv`, `le_chernoffInfo_of_mem_Icc`, `chernoffInfo_comm`, `chernoffInfo_self`, `chernoffInfo_nonneg` |
 
@@ -128,8 +141,8 @@ All declarations live strictly in `namespace Papers.arxiv_2607_06270`, built on 
 
 | Paper Item | Lean 4 Declarations (`Papers.arxiv_2607_06270.*`) |
 |:--- |:--- |
-| Binary hypothesis testing (eqs. (3)–(5), line 77) | `rejectRegionQ`, `rejectRegionP`, `disjoint_rejectRegionQ_rejectRegionP`, `typeIError`, `typeIIError`, `bayesError`, `half_sum_min_le_bayesError`, `IsBayesOptimalClassifier` |
-| Neyman–Pearson bridges & LLR (eq. (6), line 83) | `typeIError_eq_testPower`, `typeIIError_eq_one_sub_testPower`, `llrSum`, `llrClassifier`, `llrSum_eq_log_div_prodPMF`, `npTest_one_zero_prodPMF_eq_llrClassifier`, `isMostPowerfulTest_llrClassifier`, `bayesError_llrClassifier_eq_half_sum_min`, `isBayesOptimalClassifier_llrClassifier`, `bayesError_llrClassifier_le_half` |
+| Binary hypothesis testing (eqs. (3)–(5), `main.tex:77`) | `rejectRegionQ`, `rejectRegionP`, `disjoint_rejectRegionQ_rejectRegionP`, `typeIError`, `typeIIError`, `bayesError`, `half_sum_min_le_bayesError`, `IsBayesOptimalClassifier` |
+| Neyman–Pearson bridges & LLR (eq. (6), `main.tex:83`) | `typeIError_eq_testPower`, `typeIIError_eq_one_sub_testPower`, `llrSum`, `llrClassifier`, `llrSum_eq_log_div_prodPMF`, `npTest_one_zero_prodPMF_eq_llrClassifier`, `isMostPowerfulTest_llrClassifier`, `bayesError_llrClassifier_eq_half_sum_min`, `isBayesOptimalClassifier_llrClassifier`, `bayesError_llrClassifier_le_half` |
 | Chernoff bound, Corollary 1 & Theorem 1 (eqs. (7)–(8), (22)–(23)) | `bayesError_llrClassifier_le_exp_neg_chernoffDiv`, `bayesError_llrClassifier_le_exp_neg_chernoffInfo`, `bayesError_llrClassifier_le_exp_neg_jsDiv2`, `exp_neg_mul_jsDiv2_le_iff`, `bayesError_llrClassifier_le_of_sample_complexity` |
 | Single-sample Bayes error & Lin's bound (eq. (29)) | `singleLlrClassifier`, `singleTypeIError`, `singleTypeIIError`, `singleBayesError`, `IsBayesOptimalSingleClassifier`, `singleBayesError_singleLlrClassifier_eq_half_sum_min`, `isBayesOptimalSingleClassifier_singleLlrClassifier`, `singleBayesError_le_half_one_sub_jsDiv2`, `singleBayesError_le_half_of_isBayesOptimalSingleClassifier` |
 

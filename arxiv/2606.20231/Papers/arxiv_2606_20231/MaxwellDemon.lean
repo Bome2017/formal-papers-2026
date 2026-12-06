@@ -17,6 +17,7 @@ public import PaperLib.Analysis.SpecialFunctions.UpperIncompleteGamma
 
 import TauCeti.Probability.Distributions.Gamma.Basic
 import TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Basic
+import Mathlib.Probability.Distributions.Bernoulli
 
 /-!
 # Thermodynamic Intelligence of Maxwell's Demons
@@ -27,20 +28,23 @@ axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2606.20231».fluctuation_demon_passive_prob`,
-  `Papers.«arxiv-2606.20231».fluctuation_demon_amplification`, and
-  `Papers.«arxiv-2606.20231».fluctuation_demon_logLiftScale`: fluctuation-theorem passive
-  exponential suppression and deterministic demon log-lift scaling.
-* `Papers.«arxiv-2606.20231».maxwellBoltzmann_gammaPDFReal`,
-  `Papers.«arxiv-2606.20231».demonTailProb`,
-  `Papers.«arxiv-2606.20231».demonTailProb_eq_upperIncompleteGamma`,
-  `Papers.«arxiv-2606.20231».demonTailProb_eq_erfc_add`, and
-  `Papers.«arxiv-2606.20231».demonExcessEnergy`: three-dimensional Maxwell–Boltzmann kinetic
+* `Papers.arxiv_2606_20231.fluctuation_demon_passive_prob`,
+  `Papers.arxiv_2606_20231.fluctuation_demon_amplification`,
+  `Papers.arxiv_2606_20231.fluctuation_demon_logLiftScale`,
+  `Papers.arxiv_2606_20231.fluctuation_demon_partition_amplification`, and
+  `Papers.arxiv_2606_20231.exists_fluctuation_demon_nonvacuity_witness`: fluctuation-theorem passive
+  exponential suppression, order-one probability-measure demon amplification and log-lift scaling,
+  partitioned two-event specialization, and constructive non-vacuity witness on disjoint events.
+* `Papers.arxiv_2606_20231.maxwellBoltzmann_gammaPDFReal`,
+  `Papers.arxiv_2606_20231.demonTailProb`,
+  `Papers.arxiv_2606_20231.demonTailProb_eq_upperIncompleteGamma`,
+  `Papers.arxiv_2606_20231.demonTailProb_eq_erfc_add`, and
+  `Papers.arxiv_2606_20231.demonExcessEnergy`: three-dimensional Maxwell–Boltzmann kinetic
   energy density on `ProbabilityTheory.gammaMeasure (3 / 2) 1`, exact upper-incomplete-Gamma and
   `\mathrm{erfc}` tail probability formulas, conditional mean energy, and excess kinetic energy.
-* `Papers.«arxiv-2606.20231».demonEntropyReductionProxy`,
-  `Papers.«arxiv-2606.20231».demonLogLiftProxy`, `Papers.«arxiv-2606.20231».demonCutoffSpeed`,
-  and `Papers.«arxiv-2606.20231».demonExcessHeat`: one-shot half-chamber entropy-reduction proxy,
+* `Papers.arxiv_2606_20231.demonEntropyReductionProxy`,
+  `Papers.arxiv_2606_20231.demonLogLiftProxy`, `Papers.arxiv_2606_20231.demonCutoffSpeed`,
+  and `Papers.arxiv_2606_20231.demonExcessHeat`: one-shot half-chamber entropy-reduction proxy,
   cutoff speed inversion, excess sorted heat, and linear particle-count scaling.
 
 ## Source correspondence
@@ -75,27 +79,118 @@ theorem fluctuation_demon_passive_prob (P₀ : Measure Ω) {A_pos A_neg : Set Ω
   rw [hpos_eq, Real.exp_neg, mul_comm (Real.exp (ΔS / kB)), mul_assoc,
     mul_inv_cancel₀ (Real.exp_ne_zero _), mul_one]
 
-/-- Multiplicative amplification of a deterministic fluctuation-theorem demon under unit
-coarse-grained forward normalization `P₀(A_pos) = 1` and deterministic realization
-`P(A_neg) = 1`. -/
-theorem fluctuation_demon_amplification {P P₀ : Measure Ω} {A_pos A_neg : Set Ω} {ΔS kB : ℝ}
-    (h_pos : P₀.real A_pos = 1) (h_neg : 0 < P₀.real A_neg)
+/-- Multiplicative amplification of a fluctuation-theorem demon under probability measures `P, P₀`
+with positive coarse-grained forward passive mass `0 < P₀(A_pos)` and positive demon reverse mass
+`0 < P(A_neg)`:
+`I + 1 = (P(A_neg) / P₀(A_pos)) * exp (ΔS / kB)`, sandwiched between
+`P(A_neg) * exp (ΔS / kB)` and `P₀(A_pos)⁻¹ * exp (ΔS / kB)`. -/
+theorem fluctuation_demon_amplification {P P₀ : Measure Ω}
+    [IsProbabilityMeasure P] [IsProbabilityMeasure P₀]
+    {A_pos A_neg : Set Ω} {ΔS kB : ℝ}
+    (h_pos : 0 < P₀.real A_pos) (h_neg : 0 < P₀.real A_neg)
     (h_ft : P₀.real A_pos / P₀.real A_neg = Real.exp (ΔS / kB))
-    (h_det : P.real A_neg = 1) :
-    rareValidLift P P₀ A_neg + 1 = Real.exp (ΔS / kB) := by
-  have hP₀ : P₀.real A_neg = Real.exp (-(ΔS / kB)) := by
-    rw [fluctuation_demon_passive_prob P₀ h_neg h_ft, h_pos, one_mul]
-  rw [rareValidLift_add_one P P₀ h_neg.ne', h_det, hP₀, one_div, ← Real.exp_neg, neg_neg]
+    (h_det : 0 < P.real A_neg) :
+    rareValidLift P P₀ A_neg + 1 = (P.real A_neg / P₀.real A_pos) * Real.exp (ΔS / kB) ∧
+      P.real A_neg * Real.exp (ΔS / kB) ≤ rareValidLift P P₀ A_neg + 1 ∧
+      rareValidLift P P₀ A_neg + 1 ≤ (P₀.real A_pos)⁻¹ * Real.exp (ΔS / kB) := by
+  have hP₀_le_one : P₀.real A_pos ≤ 1 := measureReal_le_one
+  have hP_le_one : P.real A_neg ≤ 1 := measureReal_le_one
+  have hP₀_neg : P₀.real A_neg = P₀.real A_pos * Real.exp (-(ΔS / kB)) :=
+    fluctuation_demon_passive_prob P₀ h_neg h_ft
+  have h_eq :
+      rareValidLift P P₀ A_neg + 1 = (P.real A_neg / P₀.real A_pos) * Real.exp (ΔS / kB) := by
+    rw [rareValidLift_add_one P P₀ h_neg.ne', hP₀_neg, Real.exp_neg]
+    field_simp [h_pos.ne', Real.exp_ne_zero (ΔS / kB)]
+  have hexp_pos : 0 < Real.exp (ΔS / kB) := Real.exp_pos _
+  have hlo : P.real A_neg ≤ P.real A_neg / P₀.real A_pos := by
+    calc
+      P.real A_neg = P.real A_neg / 1 := (div_one _).symm
+      _ ≤ P.real A_neg / P₀.real A_pos :=
+        div_le_div_of_nonneg_left h_det.le h_pos hP₀_le_one
+  have hhi : P.real A_neg / P₀.real A_pos ≤ (P₀.real A_pos)⁻¹ := by
+    calc
+      P.real A_neg / P₀.real A_pos ≤ 1 / P₀.real A_pos :=
+        div_le_div_of_nonneg_right hP_le_one h_pos.le
+      _ = (P₀.real A_pos)⁻¹ := one_div _
+  refine ⟨h_eq, ?_, ?_⟩
+  · rw [h_eq]
+    exact mul_le_mul_of_nonneg_right hlo hexp_pos.le
+  · rw [h_eq]
+    exact mul_le_mul_of_nonneg_right hhi hexp_pos.le
 
-/-- Single-logarithmic thermodynamic intelligence scale `L = (ΔS / kB) / log 10` of a
-deterministic fluctuation-theorem demon. -/
-theorem fluctuation_demon_logLiftScale {P P₀ : Measure Ω} {A_pos A_neg : Set Ω} {ΔS kB : ℝ}
-    (h_pos : P₀.real A_pos = 1) (h_neg : 0 < P₀.real A_neg)
+/-- Single-logarithmic thermodynamic intelligence scale `L = (ΔS / kB) / log 10 + O(1)` of a
+fluctuation-theorem demon under probability measures `P, P₀` with `0 < P₀(A_pos)` and
+`0 < P(A_neg)`. -/
+theorem fluctuation_demon_logLiftScale {P P₀ : Measure Ω}
+    [IsProbabilityMeasure P] [IsProbabilityMeasure P₀]
+    {A_pos A_neg : Set Ω} {ΔS kB : ℝ}
+    (h_pos : 0 < P₀.real A_pos) (h_neg : 0 < P₀.real A_neg)
     (h_ft : P₀.real A_pos / P₀.real A_neg = Real.exp (ΔS / kB))
-    (h_det : P.real A_neg = 1) :
-    logLiftScale (rareValidLift P P₀ A_neg) = (ΔS / kB) / Real.log 10 := by
-  rw [logLiftScale_def, fluctuation_demon_amplification h_pos h_neg h_ft h_det,
-    Real.logb, Real.log_exp]
+    (h_det : 0 < P.real A_neg) :
+    logLiftScale (rareValidLift P P₀ A_neg) =
+        (ΔS / kB) / Real.log 10 + Real.logb 10 (P.real A_neg / P₀.real A_pos) ∧
+      (ΔS / kB) / Real.log 10 + Real.logb 10 (P.real A_neg) ≤
+        logLiftScale (rareValidLift P P₀ A_neg) ∧
+      logLiftScale (rareValidLift P P₀ A_neg) ≤
+        (ΔS / kB) / Real.log 10 - Real.logb 10 (P₀.real A_pos) := by
+  have hamp := fluctuation_demon_amplification h_pos h_neg h_ft h_det
+  have hratio_pos : 0 < P.real A_neg / P₀.real A_pos := div_pos h_det h_pos
+  have hexp_pos : 0 < Real.exp (ΔS / kB) := Real.exp_pos _
+  have hlog_exp : Real.logb 10 (Real.exp (ΔS / kB)) = (ΔS / kB) / Real.log 10 := by
+    rw [Real.logb, Real.log_exp]
+  have h10 : (1 : ℝ) < 10 := by norm_num
+  have h_eq :
+      logLiftScale (rareValidLift P P₀ A_neg) =
+        (ΔS / kB) / Real.log 10 + Real.logb 10 (P.real A_neg / P₀.real A_pos) := by
+    rw [logLiftScale_def, hamp.1, Real.logb_mul hratio_pos.ne' hexp_pos.ne', hlog_exp, add_comm]
+  refine ⟨h_eq, ?_, ?_⟩
+  · rw [logLiftScale_def]
+    have hmul_pos : 0 < P.real A_neg * Real.exp (ΔS / kB) := mul_pos h_det hexp_pos
+    have hmono := Real.logb_le_logb_of_le h10 hmul_pos hamp.2.1
+    rw [Real.logb_mul h_det.ne' hexp_pos.ne', hlog_exp, add_comm] at hmono
+    exact hmono
+  · rw [logLiftScale_def]
+    have hlift_pos : 0 < rareValidLift P P₀ A_neg + 1 := by
+      rw [hamp.1]
+      exact mul_pos hratio_pos hexp_pos
+    have hmono := Real.logb_le_logb_of_le h10 hlift_pos hamp.2.2
+    rw [Real.logb_mul (inv_ne_zero h_pos.ne') hexp_pos.ne', Real.logb_inv, hlog_exp] at hmono
+    linarith
+
+/-- Two-event partition specialization of fluctuation-theorem demon scaling: if
+`P₀(A_pos) + P₀(A_neg) = 1`, `P₀(A_pos) / P₀(A_neg) = exp (ΔS / kB)`,
+`P(A_neg) = 1`, and `0 ≤ ΔS / kB`, then `P₀(A_pos) ≥ 1 / 2` and
+`exp (ΔS / kB) ≤ I + 1 = exp (ΔS / kB) + 1 ≤ 2 * exp (ΔS / kB)`. -/
+theorem fluctuation_demon_partition_amplification {P P₀ : Measure Ω}
+    {A_pos A_neg : Set Ω} {ΔS kB : ℝ}
+    (h_part : P₀.real A_pos + P₀.real A_neg = 1) (h_neg : 0 < P₀.real A_neg)
+    (h_ft : P₀.real A_pos / P₀.real A_neg = Real.exp (ΔS / kB))
+    (h_det : P.real A_neg = 1) (hΔS : 0 ≤ ΔS / kB) :
+    P₀.real A_pos = 1 / (1 + Real.exp (-(ΔS / kB))) ∧
+      1 / 2 ≤ P₀.real A_pos ∧
+      P₀.real A_neg = Real.exp (-(ΔS / kB)) / (1 + Real.exp (-(ΔS / kB))) ∧
+      rareValidLift P P₀ A_neg + 1 = Real.exp (ΔS / kB) + 1 ∧
+      Real.exp (ΔS / kB) ≤ rareValidLift P P₀ A_neg + 1 ∧
+      rareValidLift P P₀ A_neg + 1 ≤ 2 * Real.exp (ΔS / kB) := by
+  have hP₀_neg_eq : P₀.real A_neg = P₀.real A_pos * Real.exp (-(ΔS / kB)) :=
+    fluctuation_demon_passive_prob P₀ h_neg h_ft
+  have hden_pos : 0 < 1 + Real.exp (-(ΔS / kB)) := by positivity
+  have hpos_eq : P₀.real A_pos = 1 / (1 + Real.exp (-(ΔS / kB))) := by
+    have hmul : P₀.real A_pos * (1 + Real.exp (-(ΔS / kB))) = 1 := by
+      linarith [h_part, hP₀_neg_eq]
+    exact eq_div_of_mul_eq hden_pos.ne' hmul
+  have hexp_neg_le : Real.exp (-(ΔS / kB)) ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 hΔS)
+  have hpos_ge : 1 / 2 ≤ P₀.real A_pos := by
+    rw [hpos_eq]
+    exact div_le_div_of_nonneg_left zero_le_one hden_pos (by linarith)
+  have hneg_eq : P₀.real A_neg = Real.exp (-(ΔS / kB)) / (1 + Real.exp (-(ΔS / kB))) := by
+    rw [hP₀_neg_eq, hpos_eq]
+    ring
+  have hamp_eq : rareValidLift P P₀ A_neg + 1 = Real.exp (ΔS / kB) + 1 := by
+    rw [rareValidLift_add_one P P₀ h_neg.ne', h_det, hneg_eq, Real.exp_neg]
+    field_simp [Real.exp_ne_zero (ΔS / kB)]
+  have hexp_ge_one : 1 ≤ Real.exp (ΔS / kB) := Real.one_le_exp hΔS
+  refine ⟨hpos_eq, hpos_ge, hneg_eq, hamp_eq, ?_, ?_⟩ <;> linarith
 
 /-- Direct fluctuation-theorem demon calibration when `P₀.real A_neg = exp (-ΔS / kB)` and
 `P.real A_neg = 1`. -/
@@ -110,6 +205,84 @@ theorem fluctuation_demon_scale_of_passive_exp {P P₀ : Measure Ω} {A_neg : Se
     rw [rareValidLift_add_one P P₀ h_neg, hP, hP₀, one_div, ← Real.exp_neg, neg_neg]
   refine ⟨hamp, ?_⟩
   rw [logLiftScale_def, hamp, Real.logb, Real.log_exp]
+
+/-- Constructive non-vacuity witness on `Bool` for any `0 < ΔS` and `0 < kB`: there exist
+probability measures `P, P₀ : Measure Bool` and disjoint measurable events `A_pos, A_neg`
+partitioning `Bool` that satisfy the exact fluctuation-theorem ratio `exp (ΔS / kB)` together with
+order-one forward passive mass `1 / 2 ≤ P₀(A_pos)` and deterministic demon realization
+`P(A_neg) = 1`. -/
+theorem exists_fluctuation_demon_nonvacuity_witness {ΔS kB : ℝ} (hΔS : 0 < ΔS) (hkB : 0 < kB) :
+    ∃ (P P₀ : Measure Bool) (A_pos A_neg : Set Bool),
+      IsProbabilityMeasure P ∧
+      IsProbabilityMeasure P₀ ∧
+      MeasurableSet A_pos ∧
+      MeasurableSet A_neg ∧
+      Disjoint A_pos A_neg ∧
+      A_pos ∪ A_neg = Set.univ ∧
+      0 < P₀.real A_neg ∧
+      1 / 2 ≤ P₀.real A_pos ∧
+      P₀.real A_pos / P₀.real A_neg = Real.exp (ΔS / kB) ∧
+      P.real A_neg = 1 ∧
+      rareValidLift P P₀ A_neg + 1 = Real.exp (ΔS / kB) + 1 := by
+  let e : ℝ := Real.exp (-(ΔS / kB))
+  have he_pos : 0 < e := Real.exp_pos _
+  have hden_pos : 0 < 1 + e := by positivity
+  let p_val : ℝ := 1 / (1 + e)
+  have hp_mem : p_val ∈ unitInterval := by
+    constructor
+    · exact div_nonneg zero_le_one hden_pos.le
+    · exact div_le_one_of_le₀ (by linarith) hden_pos.le
+  let p₀ : unitInterval := ⟨p_val, hp_mem⟩
+  let P₀ : Measure Bool := ProbabilityTheory.bernoulliMeasure true false p₀
+  let P : Measure Bool := Measure.dirac false
+  let A_pos : Set Bool := {true}
+  let A_neg : Set Bool := {false}
+  refine ⟨P, P₀, A_pos, A_neg, inferInstance, inferInstance,
+    MeasurableSet.of_discrete, MeasurableSet.of_discrete,
+    Set.disjoint_singleton.2 (by decide), ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · ext b
+    cases b <;> simp [A_pos, A_neg]
+  · have hneg : P₀.real A_neg = 1 - p_val := by
+      simp [P₀, A_neg, p₀]
+    rw [hneg]
+    have hdiff : 1 - p_val = e / (1 + e) := by
+      dsimp [p_val]
+      field_simp [hden_pos.ne']
+      ring
+    rw [hdiff]
+    exact div_pos he_pos hden_pos
+  · have hpos : P₀.real A_pos = p_val := by
+      simp [P₀, A_pos, p₀]
+    rw [hpos]
+    have hΔS_div : 0 ≤ ΔS / kB := (div_pos hΔS hkB).le
+    have he_le : e ≤ 1 := Real.exp_le_one_iff.2 (neg_nonpos.2 hΔS_div)
+    exact div_le_div_of_nonneg_left zero_le_one hden_pos (by linarith)
+  · have hpos : P₀.real A_pos = p_val := by
+      simp [P₀, A_pos, p₀]
+    have hneg : P₀.real A_neg = 1 - p_val := by
+      simp [P₀, A_neg, p₀]
+    rw [hpos, hneg]
+    dsimp [p_val, e]
+    rw [Real.exp_neg]
+    field_simp [hden_pos.ne', Real.exp_ne_zero (ΔS / kB)]
+    ring
+  · simp [P, A_neg]
+  · have hneg_val : P₀.real A_neg = 1 - p_val := by
+      simp [P₀, A_neg, p₀]
+    have hneg_pos : 0 < P₀.real A_neg := by
+      rw [hneg_val]
+      have hdiff : 1 - p_val = e / (1 + e) := by
+        dsimp [p_val]
+        field_simp [hden_pos.ne']
+        ring
+      rw [hdiff]
+      exact div_pos he_pos hden_pos
+    have hP_det : P.real A_neg = 1 := by simp [P, A_neg]
+    rw [rareValidLift_add_one P P₀ hneg_pos.ne', hP_det, hneg_val]
+    dsimp [p_val, e]
+    rw [Real.exp_neg]
+    field_simp [hden_pos.ne', Real.exp_ne_zero (ΔS / kB)]
+    ring
 
 end FluctuationDemon
 
@@ -139,6 +312,7 @@ theorem maxwellBoltzmann_gammaPDFReal {x : ℝ} (hx : 0 ≤ x) :
 
 /-- Tail probability `q(ε) = P(x > ε)` of dimensionless kinetic energy exceeding `ε` under the
 three-dimensional Maxwell–Boltzmann distribution `gammaMeasure (3 / 2) 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def demonTailProb (ε : ℝ) : ℝ :=
   (gammaMeasure (3 / 2) 1).real (Ioi ε)
 
@@ -261,6 +435,7 @@ theorem demonConditionalMeanEnergy_zero :
 
 /-- Excess dimensionless kinetic energy `φ(ε) = E[x | x > ε] - 3/2` of selected particles above
 the three-dimensional thermal mean `3 / 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def demonExcessEnergy (ε : ℝ) : ℝ :=
   (∫ x in Ioi ε, x ∂gammaMeasure (3 / 2) 1) / demonTailProb ε - 3 / 2
 
@@ -310,6 +485,7 @@ theorem demonTailProb_mul_demonExcessEnergy {ε : ℝ} (hε : 0 ≤ ε) :
 
 /-- Dimensionless local entropy-reduction proxy `(N / 2) * q(ε) * φ(ε)` for the one-shot
 half-chamber velocity-selection demon. -/
+@[nolint defsWithUnderscore]
 noncomputable def demonEntropyReductionProxy (N ε : ℝ) : ℝ :=
   (N / 2) * demonTailProb ε * demonExcessEnergy ε
 
@@ -318,6 +494,7 @@ theorem demonEntropyReductionProxy_def (N ε : ℝ) :
 
 /-- Single-logarithmic amplification proxy `(N / (2 log 10)) * q(ε) * φ(ε)` for the one-shot
 half-chamber velocity-selection demon. -/
+@[nolint defsWithUnderscore]
 noncomputable def demonLogLiftProxy (N ε : ℝ) : ℝ :=
   (N / (2 * Real.log 10)) * demonTailProb ε * demonExcessEnergy ε
 
@@ -332,6 +509,7 @@ theorem demonLogLiftProxy_eq_div_log_ten (N ε : ℝ) :
 
 /-- Cutoff speed `v_c(ε) = √(2 kB T ε / m)` corresponding to dimensionless kinetic-energy
 threshold `ε`. -/
+@[nolint defsWithUnderscore]
 noncomputable def demonCutoffSpeed (kB T m ε : ℝ) : ℝ :=
   Real.sqrt (2 * kB * T * ε / m)
 
@@ -346,6 +524,7 @@ theorem demonCutoffSpeed_kinetic_energy_ratio {kB T m ε : ℝ}
   field_simp [hkB.ne', hT.ne', hm.ne']
 
 /-- Sorted excess kinetic-energy heat scale `Q_excess = (N / 2) * q(ε) * φ(ε) * kB * T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def demonExcessHeat (kB T N ε : ℝ) : ℝ :=
   (N / 2) * demonTailProb ε * demonExcessEnergy ε * kB * T
 

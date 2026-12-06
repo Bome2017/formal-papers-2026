@@ -44,8 +44,8 @@ minimality of $(\mathbb{N}, \le)$ and $(\mathbb{N}, <)$ under standard Lean axio
 
 ## Source correspondence
 
-- `\label{sec:omega}` (`minimal2.tex:408-414`):
-  - Quantifier elimination for $(\omega, \le, \mathrm{succ}, 0)$ (`minimal2.tex:411-413`):
+- Section 4 (`minimal2.tex:408-414`):
+  - Quantifier elimination for $(\omega, \le, \mathrm{succ}, 0)$ (Fact 4.1, `minimal2.tex:411-413`):
     `omegaOrderSuccZero`, `omegaOrderSuccZeroStructure`,
     `hasQuantifierElimination_omegaOrderSuccZero`,
     `hasQuantifierElimination_completeTheory_omegaOrderSuccZero`.
@@ -60,7 +60,7 @@ minimality of $(\mathbb{N}, \le)$ and $(\mathbb{N}, <)$ under standard Lean axio
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_36313
 
@@ -80,6 +80,7 @@ inductive OmegaOrderSuccZeroFunc : ℕ → Type
 
 /-- The first-order language $(\le, \mathrm{succ}, 0)$ with binary relation `orderRel.le`, unary
 function `succ`, and constant `zero`. -/
+@[expose]
 def omegaOrderSuccZero : Language :=
   ⟨OmegaOrderSuccZeroFunc, orderRel⟩
 
@@ -98,6 +99,7 @@ theorem omegaOrderSuccZero_rel_eq_leSymb :
   | 2, .le => ⟨rfl, HEq.rfl⟩
 
 /-- The constant term `0` in `omegaOrderSuccZero`. -/
+@[expose]
 def omegaZeroTerm {β : Type w} : omegaOrderSuccZero.Term β :=
   Term.func OmegaOrderSuccZeroFunc.zero Fin.elim0
 
@@ -107,6 +109,7 @@ lemma omegaZeroTerm_def {β : Type w} :
       Term.func OmegaOrderSuccZeroFunc.zero Fin.elim0 := rfl
 
 /-- Applies the unary function symbol `succ` to a term in `omegaOrderSuccZero`. -/
+@[expose]
 def omegaSuccTerm {β : Type w} (t : omegaOrderSuccZero.Term β) :
     omegaOrderSuccZero.Term β :=
   Term.func OmegaOrderSuccZeroFunc.succ ![t]
@@ -116,6 +119,7 @@ lemma omegaSuccTerm_def {β : Type w} (t : omegaOrderSuccZero.Term β) :
     omegaSuccTerm t = Term.func OmegaOrderSuccZeroFunc.succ ![t] := rfl
 
 /-- Iterates `omegaSuccTerm` `k` times on a term `t` in `omegaOrderSuccZero`. -/
+@[expose]
 def omegaAddConstTerm {β : Type w} (t : omegaOrderSuccZero.Term β) :
     ℕ → omegaOrderSuccZero.Term β
   | 0 => t
@@ -132,6 +136,7 @@ lemma omegaAddConstTerm_succ {β : Type w} (t : omegaOrderSuccZero.Term β) (k :
     omegaAddConstTerm t (k + 1) = omegaSuccTerm (omegaAddConstTerm t k) := rfl
 
 /-- The numeral term $\mathrm{succ}^k(0)$ in `omegaOrderSuccZero`. -/
+@[expose]
 def omegaNumeralTerm {β : Type w} (k : ℕ) : omegaOrderSuccZero.Term β :=
   omegaAddConstTerm omegaZeroTerm k
 
@@ -141,7 +146,7 @@ lemma omegaNumeralTerm_def {β : Type w} (k : ℕ) :
 
 /-- Canonical `omegaOrderSuccZero`-structure on `ℕ` interpreting `zero` as `0`, `succ` as
 `Nat.succ`, and `le` as `(· ≤ ·)`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def omegaOrderSuccZeroStructure : omegaOrderSuccZero.Structure ℕ where
   funMap
     | .zero, _ => 0

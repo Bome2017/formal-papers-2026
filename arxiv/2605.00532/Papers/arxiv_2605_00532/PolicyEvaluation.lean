@@ -42,8 +42,8 @@ discounted reward remark from Konstantin Avrachenkov, Lorenzo Gregoris, and Nell
 
 ## Source correspondence
 
-`conference_final.tex`: Section 2.2 (`\label{eq:vf_def}`,
-`\label{eq:bellman}`, `\label{eq:poisson}`) and Section 3.1 Remark 1.
+`conference_final.tex`: Section 2.2 (Equation (2), Equation (3), Equation (4)) and Section 3.1
+Remark 1.
 -/
 
 public section
@@ -69,6 +69,8 @@ transition probabilities `trans s a s'`, and immediate reward function `reward s
   /-- Immediate reward received in state `s` when selecting action `a`. -/
   reward : S → A → ℝ
 
+attribute [nolint defsWithUnderscore] FiniteMDP.trans FiniteMDP.reward
+
 namespace FiniteMDP
 
 variable {S A : Type*} [Fintype S] [Fintype A]
@@ -79,7 +81,8 @@ theorem trans_le_one (M : FiniteMDP S A) (s : S) (a : A) (s' : S) : M.trans s a 
   exact Finset.single_le_sum (fun x _ ↦ M.trans_nonneg s a x) (Finset.mem_univ s')
 
 /-- Transition matrix `P_π(s, s') = p(s' ∣ s, π(s))` induced by a policy `π : S → A`. -/
-@[expose] def inducedTransition (M : FiniteMDP S A) (π : S → A) : Matrix S S ℝ :=
+@[expose, nolint defsWithUnderscore]
+def inducedTransition (M : FiniteMDP S A) (π : S → A) : Matrix S S ℝ :=
   Matrix.of fun s s' ↦ M.trans s (π s) s'
 
 /-- Definitional formula for `FiniteMDP.inducedTransition`. -/
@@ -98,7 +101,8 @@ theorem inducedTransition_mem_rowStochastic [DecidableEq S] (M : FiniteMDP S A) 
     ⟨fun s s' ↦ M.trans_nonneg s (π s) s', fun s ↦ M.trans_sum_eq_one s (π s)⟩
 
 /-- Reward vector `r_π(s) = r(s, π(s))` induced by a policy `π : S → A`. -/
-@[expose] def inducedReward (M : FiniteMDP S A) (π : S → A) (s : S) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def inducedReward (M : FiniteMDP S A) (π : S → A) (s : S) : ℝ :=
   M.reward s (π s)
 
 /-- Definitional formula for `FiniteMDP.inducedReward`. -/
@@ -120,9 +124,10 @@ section BellmanDef
 
 variable {S : Type*} [Fintype S]
 
-/-- A vector `v : S → ℝ` satisfies the Bellman equation (`\label{eq:bellman}`) for transition
-matrix `P`, discount factor `γ`, and reward vector `r` if `v = γ • (P *ᵥ v) + r`. -/
-@[expose] def IsBellmanSolution (P : Matrix S S ℝ) (γ : ℝ) (r v : S → ℝ) : Prop :=
+/-- A vector `v : S → ℝ` satisfies the Bellman equation (Equation (3)) for transition matrix `P`,
+discount factor `γ`, and reward vector `r` if `v = γ • (P *ᵥ v) + r`. -/
+@[expose, nolint defsWithUnderscore]
+def IsBellmanSolution (P : Matrix S S ℝ) (γ : ℝ) (r v : S → ℝ) : Prop :=
   v = γ • (P *ᵥ v) + r
 
 /-- Definitional unfolding of `IsBellmanSolution`. -/
@@ -134,9 +139,9 @@ theorem isBellmanSolution_def (P : Matrix S S ℝ) (γ : ℝ) (r v : S → ℝ) 
 theorem isBellmanSolution_iff {P : Matrix S S ℝ} {γ : ℝ} {r v : S → ℝ} :
     IsBellmanSolution P γ r v ↔ v = γ • (P *ᵥ v) + r := Iff.rfl
 
-/-- Equivalence between the Bellman equation (`\label{eq:bellman}`) and the discounted Poisson
-equation (`\label{eq:poisson}`): `((1 : Matrix S S ℝ) - γ • P) *ᵥ v = r`. Holds for all
-`γ : ℝ`, including the undiscounted case `γ = 1`. -/
+/-- Equivalence between the Bellman equation (Equation (3)) and the discounted Poisson equation
+(Equation (4)): `((1 : Matrix S S ℝ) - γ • P) *ᵥ v = r`. Holds for all `γ : ℝ`, including the
+undiscounted case `γ = 1`. -/
 theorem isBellmanSolution_iff_poisson [DecidableEq S] (P : Matrix S S ℝ) (γ : ℝ)
     (r v : S → ℝ) :
     IsBellmanSolution P γ r v ↔ ((1 : Matrix S S ℝ) - γ • P) *ᵥ v = r := by
@@ -154,7 +159,8 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Discounted value function `v = (1 - γ • P)⁻¹ *ᵥ r` solving the discounted Poisson equation
 for transition matrix `P`, discount factor `γ`, and reward vector `r`. -/
-@[expose] noncomputable def valueFunction (P : Matrix S S ℝ) (γ : ℝ) (r : S → ℝ) : S → ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def valueFunction (P : Matrix S S ℝ) (γ : ℝ) (r : S → ℝ) : S → ℝ :=
   ((1 : Matrix S S ℝ) - γ • P)⁻¹ *ᵥ r
 
 /-- Definitional formula for `valueFunction`. -/
@@ -254,7 +260,8 @@ theorem valueFunction_eq_tsum {P : Matrix S S ℝ} (hP : P ∈ Matrix.rowStochas
   (hasSum_valueFunction hP hγ0 hγ1 r).tsum_eq.symm
 
 /-- Value function `v_π` of a deterministic policy `π : S → A` in a finite MDP `M`. -/
-@[expose] noncomputable def mdpValueFunction {A : Type*} [Fintype A]
+@[expose, nolint defsWithUnderscore]
+noncomputable def mdpValueFunction {A : Type*} [Fintype A]
     (M : FiniteMDP S A) (π : S → A) (γ : ℝ) : S → ℝ :=
   valueFunction (M.inducedTransition π) γ (M.inducedReward π)
 
@@ -296,7 +303,8 @@ end ValueFunctionTheory
 section PathExpectation
 
 /-- Discounted cumulative reward `∑' t : ℕ, γ ^ t * r (ω t)` along `ω : ℕ → S`. -/
-@[expose] noncomputable def discountedTrajectoryReward {S : Type*} (γ : ℝ) (r : S → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def discountedTrajectoryReward {S : Type*} (γ : ℝ) (r : S → ℝ)
     (ω : ℕ → S) : ℝ :=
   ∑' t : ℕ, γ ^ t * r (ω t)
 
@@ -413,7 +421,7 @@ theorem integral_discountedTrajectoryReward_probVecPMF [MeasurableSpace S]
   simpa only [L, Function.comp_def, AddMonoidHom.coe_mk, ZeroHom.coe_mk, dotProduct] using
     hsum.tsum_eq
 
-/-- **Pathwise discounted trajectory expectation (`\label{eq:vf_def}`)**: starting from state
+/-- **Pathwise discounted trajectory expectation (Equation (2))**: starting from state
 `s : S`, the expectation of `discountedTrajectoryReward γ r` under
 `markovChainLaw (Measure.dirac s) κ` equals `valueFunction P γ r s`. -/
 theorem integral_discountedTrajectoryReward_dirac [MeasurableSpace S] [MeasurableSingletonClass S]
@@ -482,7 +490,8 @@ section Witness
 
 /-- Concrete two-action `Fin 3` MDP: `true` induces `cycleThreeBiasMatrix` with reward
 `![1, 0, 0]`; `false` transitions deterministically to state `0` with reward `![0, 1, 1]`. -/
-@[expose] noncomputable def finThreeMDP : FiniteMDP (Fin 3) Bool where
+@[expose, nolint defsWithUnderscore]
+noncomputable def finThreeMDP : FiniteMDP (Fin 3) Bool where
   trans s a s' := cond a (cycleThreeBiasMatrix s s') (if s' = 0 then 1 else 0)
   trans_nonneg s a s' := by
     cases a

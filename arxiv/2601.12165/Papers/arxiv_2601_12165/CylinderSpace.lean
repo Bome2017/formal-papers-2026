@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ import TauCeti.Analysis.Complex.HolomorphicFunctions.Lp.Convergence
 
 Formalization of Section 1.2.2 (`Cylinder geometry`) of Schraven and Warzel,
 *"Fractional Quantum Hall States: Infinite Matrix Product Representation and its Implications"*
-(`arXiv:2601.12165v1`): cylinder measure `cylMeasure γ`, Hilbert space `CylinderBargmannSpace γ`,
+(`arXiv:2601.12165v3`): cylinder measure `cylMeasure γ`, Hilbert space `CylinderBargmannSpace γ`,
 orthonormal orbitals `cylOrbital γ` (`k : ℤ`), completeness, and half-cylinder `cylHalfSpace γ`.
 
 ## Main declarations
@@ -58,7 +58,7 @@ orthonormal orbitals `cylOrbital γ` (`k : ℤ`), completeness, and half-cylinde
 None.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace Papers.arxiv_2601_12165
 
@@ -82,7 +82,7 @@ private lemma isFiniteMeasure_cylGaussMeasure : IsFiniteMeasure cylGaussMeasure 
 
 /-- Cylinder measure `exp(-x^2) dx dy` on `ℝ × [0, 2π/γ)`, realized as a product measure on
 `ℝ × ℝ`. -/
-def cylMeasure (γ : ℝ) : Measure (ℝ × ℝ) :=
+@[expose] def cylMeasure (γ : ℝ) : Measure (ℝ × ℝ) :=
   ((volume : Measure ℝ).withDensity fun x ↦ ENNReal.ofReal (Real.exp (-x ^ 2))).prod
     ((volume : Measure ℝ).restrict (Set.Ico 0 (2 * Real.pi / γ)))
 
@@ -152,7 +152,7 @@ theorem integral_cylMeasure_mul {γ : ℝ} (hγ : 0 ≤ γ) (f g : ℝ → ℂ) 
 
 /-- The complex linear submodule of `Lp ℂ 2 (cylMeasure γ)` consisting of equivalence classes
 admitting a `(2πi/γ)`-periodic entire representative `f : ℂ → ℂ`. -/
-def cylBargmannSubmodule (γ : ℝ) : Submodule ℂ (Lp ℂ 2 (cylMeasure γ)) where
+@[expose] def cylBargmannSubmodule (γ : ℝ) : Submodule ℂ (Lp ℂ 2 (cylMeasure γ)) where
   carrier := {u | ∃ f : ℂ → ℂ, Differentiable ℂ f ∧
     (∀ z : ℂ, f (z + ((2 * Real.pi / γ : ℝ) : ℂ) * Complex.I) = f z) ∧
     u =ᵐ[cylMeasure γ] fun p : ℝ × ℝ ↦ f ((p.1 : ℂ) + (p.2 : ℂ) * Complex.I)}
@@ -342,7 +342,7 @@ theorem isClosed_cylBargmannSubmodule {γ : ℝ} (hγ : 0 < γ) :
 
 /-- The cylinder Bargmann Hilbert space of `(2πi/γ)`-periodic entire functions square-integrable
 against `cylMeasure γ`. -/
-def CylinderBargmannSpace (γ : ℝ) : Type := ↥(cylBargmannSubmodule γ)
+@[expose] def CylinderBargmannSpace (γ : ℝ) : Type := ↥(cylBargmannSubmodule γ)
 
 namespace CylinderBargmannSpace
 
@@ -357,7 +357,7 @@ instance instCompleteSpace (γ : ℝ) [hγ : Fact (0 < γ)] : CompleteSpace (Cyl
   (isClosed_cylBargmannSubmodule hγ.out).completeSpace_coe
 
 /-- Embedding of `CylinderBargmannSpace γ` into `Lp ℂ 2 (cylMeasure γ)`. -/
-def toLp {γ : ℝ} (f : CylinderBargmannSpace γ) : Lp ℂ 2 (cylMeasure γ) :=
+@[expose] def toLp {γ : ℝ} (f : CylinderBargmannSpace γ) : Lp ℂ 2 (cylMeasure γ) :=
   (f : ↥(cylBargmannSubmodule γ)).1
 
 /-- Injectivity of `CylinderBargmannSpace.toLp`. -/
@@ -376,7 +376,7 @@ theorem toLp_injective {γ : ℝ} : Function.Injective (toLp (γ := γ)) := fun 
     ⟪f.toLp, g.toLp⟫_ℂ = ⟪f, g⟫_ℂ := rfl
 
 /-- Construct an element of `CylinderBargmannSpace γ` from a periodic entire `L²` function. -/
-def ofEntire {γ : ℝ} {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+@[expose] def ofEntire {γ : ℝ} {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hper : ∀ z : ℂ, f (z + ((2 * Real.pi / γ : ℝ) : ℂ) * Complex.I) = f z)
     (hm : MemLp (fun p : ℝ × ℝ ↦ f ((p.1 : ℂ) + (p.2 : ℂ) * Complex.I)) 2 (cylMeasure γ)) :
     CylinderBargmannSpace γ :=
@@ -817,7 +817,7 @@ def cylOrbitalBasis (γ : ℝ) [Fact (0 < γ)] : HilbertBasis ℤ ℂ (CylinderB
 
 /-- The closed half-cylinder Bargmann subspace `ℬ = closedSpan {φ_k | k ∈ ℕ}` inside
 `CylinderBargmannSpace γ`. -/
-def cylHalfSpace (γ : ℝ) [Fact (0 < γ)] : Submodule ℂ (CylinderBargmannSpace γ) :=
+@[expose] def cylHalfSpace (γ : ℝ) [Fact (0 < γ)] : Submodule ℂ (CylinderBargmannSpace γ) :=
   (Submodule.span ℂ (Set.range fun k : ℕ ↦ cylOrbital γ (k : ℤ))).topologicalClosure
 
 /-- `cylHalfSpace γ` is closed in `CylinderBargmannSpace γ`. -/
@@ -830,7 +830,7 @@ instance completeSpace_cylHalfSpace (γ : ℝ) [Fact (0 < γ)] : CompleteSpace (
   (isClosed_cylHalfSpace γ).completeSpace_coe
 
 /-- The `k`-th orbital `φ_k` (`k : ℕ`) viewed inside `cylHalfSpace γ`. -/
-def cylHalfOrbital (γ : ℝ) [Fact (0 < γ)] (k : ℕ) : cylHalfSpace γ :=
+@[expose] def cylHalfOrbital (γ : ℝ) [Fact (0 < γ)] (k : ℕ) : cylHalfSpace γ :=
   ⟨cylOrbital γ (k : ℤ), Submodule.le_topologicalClosure _ (Submodule.subset_span ⟨k, rfl⟩)⟩
 
 @[simp] theorem coe_cylHalfOrbital {γ : ℝ} [Fact (0 < γ)] (k : ℕ) :

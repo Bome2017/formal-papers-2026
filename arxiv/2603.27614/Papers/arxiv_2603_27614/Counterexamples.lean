@@ -43,7 +43,7 @@ namespace Papers.arxiv_2603_27614
 open CategoryTheory _root_.Opposite Bicategory
 open scoped DaggerCategory
 
-universe v u
+universe v v₁ v₂ u u₁ u₂
 
 /-! ### 1. Counterexamples and repairs for Lemma 2.6, Remark 2.7(1), and Proposition 2.8 -/
 
@@ -363,14 +363,343 @@ theorem erratum_prop3_8_no_unitary_equivalence_twoGroupoid :
   rw [hb₁] at hc₁
   exact Bool.false_ne_true (hc₀.symm.trans hc₁)
 
-/-- **Repaired Proposition 3.8** (`ACT2026-main.tex:L399-L403`):
-(1) hom-categories satisfy the strict 2-adjunction equivalence `UNITARY(U, Unitary(X)) ≌
-    aChiral(ℐ(U), X)`,
-(2) in `InvolutiveCat`, `ℐ(unitApp U)` is unconditionally an internal equivalence,
-(3) in `UnitaryCat`, `unitApp U` is an internal equivalence iff every pre-unitary structure lies in
-    the unitary congruence orbit of `unitaryIso`, and
-(4) every thin unitary category unconditionally satisfies `Unitary(ℐ(U)) ≃ U` in `UnitaryCat`. -/
-noncomputable def repaired_prop3_8_adjunction_and_coreflection_criteria
+private theorem prop3_8_adjunction_left_inv {U : UnitaryCat.{v₁, u₁}} {X : InvolutiveCat.{v₂, u₂}}
+    (G : UnitaryFunctor U.carrier (PreUnitaryObj X.carrier)) :
+    (PreUnitaryObj.ofUnitaryFunctor U.carrier).comp
+        (UnitaryFunctor.mapPreUnitary
+          (G.toInvolutiveFunctor.comp (PreUnitaryObj.forgetFunctor X.carrier))) = G := by
+  let L : UnitaryFunctor U.carrier (PreUnitaryObj X.carrier) :=
+    (PreUnitaryObj.ofUnitaryFunctor U.carrier).comp
+      (UnitaryFunctor.mapPreUnitary
+        (G.toInvolutiveFunctor.comp (PreUnitaryObj.forgetFunctor X.carrier)))
+  have h_obj : ∀ A : U.carrier,
+      L.toInvolutiveFunctor.toFunctor.obj A = G.toInvolutiveFunctor.toFunctor.obj A :=
+    fun A ↦ PreUnitaryObj.ext_hom (by rfl) (by
+      let P := G.toInvolutiveFunctor.toFunctor.obj A
+      let f₁ : P.obj ⟶ (G.toInvolutiveFunctor.toFunctor.obj (daggerObj A)).obj :=
+        G.toInvolutiveFunctor.toFunctor.map (unitaryIso A).hom
+      let f₂ : (G.toInvolutiveFunctor.toFunctor.obj (daggerObj A)).obj ⟶ daggerObj P.obj :=
+        (G.toInvolutiveFunctor.preservatorIso A).hom
+      have hG : f₁ ≫ f₂ = P.iso.hom := G.isUnitary A
+      exact ((Category.assoc f₁ f₂ (𝟙 (daggerObj P.obj))).symm.trans
+        (congrArg (fun m ↦ m ≫ 𝟙 (daggerObj P.obj)) hG)).trans
+        (Category.id_comp (P.iso.hom ≫ 𝟙 (daggerObj P.obj))).symm)
+  exact UnitaryFunctor.ext_toFunctor (CategoryTheory.Functor.ext h_obj (fun A B f ↦
+    ((Category.comp_id (G.toInvolutiveFunctor.toFunctor.map f :
+        (G.toInvolutiveFunctor.toFunctor.obj A).obj ⟶
+          (G.toInvolutiveFunctor.toFunctor.obj B).obj)).symm.trans
+      (Category.id_comp _).symm).trans
+      (congrArg₂ CategoryStruct.comp (PreUnitaryObj.eqToHom_eq (h_obj A) (by rfl)).symm
+        (congrArg (CategoryStruct.comp (G.toInvolutiveFunctor.toFunctor.map f :
+            (G.toInvolutiveFunctor.toFunctor.obj A).obj ⟶
+              (G.toInvolutiveFunctor.toFunctor.obj B).obj))
+          (PreUnitaryObj.eqToHom_eq (h_obj B).symm (by rfl)).symm))))
+
+private theorem prop3_8_adjunction_right_inv {U : UnitaryCat.{v₁, u₁}} {X : InvolutiveCat.{v₂, u₂}}
+    (F : InvolutiveFunctor U.carrier X.carrier) :
+    ((PreUnitaryObj.ofUnitaryFunctor U.carrier).comp
+        (UnitaryFunctor.mapPreUnitary F)).toInvolutiveFunctor.comp
+      (PreUnitaryObj.forgetFunctor X.carrier) = F :=
+  InvolutiveFunctor.ext rfl (heq_of_eq (Iso.ext (NatTrans.ext (funext fun ⟨A⟩ ↦ by
+    change (F.toFunctor.map (𝟙 _) ≫ (F.preservatorIso A).hom) ≫ 𝟙 _ = (F.preservatorIso A).hom
+    rw [F.toFunctor.map_id, Category.id_comp, Category.comp_id]))))
+
+private def prop3_8_adjunctionHomCatEquiv (U : UnitaryCat.{v₁, u₁})
+    (X : InvolutiveCat.{v₂, u₂}) :
+    UnitaryFunctor U.carrier (PreUnitaryObj X.carrier) ≌
+      InvolutiveFunctor U.carrier X.carrier where
+  functor :=
+    { obj := fun G ↦ G.toInvolutiveFunctor.comp (PreUnitaryObj.forgetFunctor X.carrier)
+      map := fun α ↦ AchiralTrans.whiskerRight α (PreUnitaryObj.forgetFunctor X.carrier)
+      map_id := fun _ ↦ AchiralTrans.ext (NatTrans.ext (funext fun _ ↦ rfl))
+      map_comp := fun _ _ ↦ AchiralTrans.ext (NatTrans.ext (funext fun _ ↦ rfl)) }
+  inverse :=
+    { obj := fun F ↦
+        (PreUnitaryObj.ofUnitaryFunctor U.carrier).comp (UnitaryFunctor.mapPreUnitary F)
+      map := fun {F₁ F₂} β ↦
+        AchiralTrans.whiskerLeft (PreUnitaryObj.ofUnitaryFunctor U.carrier).toInvolutiveFunctor
+          (AchiralTrans.ofTether
+            { app := fun P ↦ β.toNatTrans.app P.obj
+              naturality := fun {_ _} f ↦ β.toNatTrans.naturality f }
+            (fun P ↦ β.tether P.obj) :
+            (UnitaryFunctor.mapPreUnitary F₁).toInvolutiveFunctor ⟶
+              (UnitaryFunctor.mapPreUnitary F₂).toInvolutiveFunctor)
+      map_id := fun _ ↦ AchiralTrans.ext (NatTrans.ext (funext fun _ ↦ rfl))
+      map_comp := fun _ _ ↦ AchiralTrans.ext (NatTrans.ext (funext fun _ ↦ rfl)) }
+  unitIso := NatIso.ofComponents
+    (fun G ↦ eqToIso (prop3_8_adjunction_left_inv G).symm)
+    (fun {G₁ G₂} α ↦ AchiralTrans.ext (NatTrans.ext (funext fun A ↦ by
+      let e₁ : G₁ = (PreUnitaryObj.ofUnitaryFunctor U.carrier).comp
+          (UnitaryFunctor.mapPreUnitary
+            (G₁.toInvolutiveFunctor.comp (PreUnitaryObj.forgetFunctor X.carrier))) :=
+        (prop3_8_adjunction_left_inv G₁).symm
+      let e₂ : G₂ = (PreUnitaryObj.ofUnitaryFunctor U.carrier).comp
+          (UnitaryFunctor.mapPreUnitary
+            (G₂.toInvolutiveFunctor.comp (PreUnitaryObj.forgetFunctor X.carrier))) :=
+        (prop3_8_adjunction_left_inv G₂).symm
+      have he₁ : ((eqToHom e₁ : G₁ ⟶ _).toNatTrans.app A :
+          (G₁.toInvolutiveFunctor.toFunctor.obj A).obj ⟶ _) = 𝟙 _ :=
+        (UnitaryFunctor.eqToHom_toNatTrans_app_of_eq e₁ A
+          (Functor.congr_obj (congrArg (fun H ↦ H.toInvolutiveFunctor.toFunctor) e₁) A)).trans
+          (PreUnitaryObj.eqToHom_eq _ (by rfl))
+      have he₂ : ((eqToHom e₂ : G₂ ⟶ _).toNatTrans.app A :
+          (G₂.toInvolutiveFunctor.toFunctor.obj A).obj ⟶ _) = 𝟙 _ :=
+        (UnitaryFunctor.eqToHom_toNatTrans_app_of_eq e₂ A
+          (Functor.congr_obj (congrArg (fun H ↦ H.toInvolutiveFunctor.toFunctor) e₂) A)).trans
+          (PreUnitaryObj.eqToHom_eq _ (by rfl))
+      exact ((congrArg (CategoryStruct.comp (α.toNatTrans.app A :
+          (G₁.toInvolutiveFunctor.toFunctor.obj A).obj ⟶
+            (G₂.toInvolutiveFunctor.toFunctor.obj A).obj)) he₂).trans
+        (Category.comp_id _)).trans
+        (((congrArg (fun m ↦ m ≫ (α.toNatTrans.app A :
+            (G₁.toInvolutiveFunctor.toFunctor.obj A).obj ⟶
+              (G₂.toInvolutiveFunctor.toFunctor.obj A).obj)) he₁).trans
+          (Category.id_comp _)).symm))))
+  counitIso := NatIso.ofComponents
+    (fun F ↦ eqToIso (prop3_8_adjunction_right_inv F))
+    (fun {F₁ F₂} β ↦ AchiralTrans.ext (NatTrans.ext (funext fun A ↦ by
+      let e₁ := prop3_8_adjunction_right_inv F₁
+      let e₂ := prop3_8_adjunction_right_inv F₂
+      have he₁ : (eqToHom e₁ : _ ⟶ F₁).toNatTrans.app A = 𝟙 _ :=
+        InvolutiveFunctor.eqToHom_toNatTrans_app_of_eq e₁ A (by rfl)
+      have he₂ : (eqToHom e₂ : _ ⟶ F₂).toNatTrans.app A = 𝟙 _ :=
+        InvolutiveFunctor.eqToHom_toNatTrans_app_of_eq e₂ A (by rfl)
+      exact ((congrArg (CategoryStruct.comp (β.toNatTrans.app A)) he₂).trans
+        (Category.comp_id _)).trans
+        (((congrArg (fun m ↦ m ≫ β.toNatTrans.app A) he₁).trans (Category.id_comp _)).symm))))
+  functor_unitIso_comp G := AchiralTrans.ext (NatTrans.ext (funext fun A ↦ by
+    let e₁ : G = (PreUnitaryObj.ofUnitaryFunctor U.carrier).comp
+        (UnitaryFunctor.mapPreUnitary
+          (G.toInvolutiveFunctor.comp (PreUnitaryObj.forgetFunctor X.carrier))) :=
+      (prop3_8_adjunction_left_inv G).symm
+    let e₂ := prop3_8_adjunction_right_inv
+      (G.toInvolutiveFunctor.comp (PreUnitaryObj.forgetFunctor X.carrier))
+    have he₁ : ((eqToHom e₁ : G ⟶ _).toNatTrans.app A :
+        (G.toInvolutiveFunctor.toFunctor.obj A).obj ⟶ _) = 𝟙 _ :=
+      (UnitaryFunctor.eqToHom_toNatTrans_app_of_eq e₁ A
+        (Functor.congr_obj (congrArg (fun H ↦ H.toInvolutiveFunctor.toFunctor) e₁) A)).trans
+        (PreUnitaryObj.eqToHom_eq _ (by rfl))
+    have he₂ : (eqToHom e₂ : _ ⟶
+        G.toInvolutiveFunctor.comp (PreUnitaryObj.forgetFunctor X.carrier)).toNatTrans.app A =
+        𝟙 _ :=
+      InvolutiveFunctor.eqToHom_toNatTrans_app_of_eq e₂ A (by rfl)
+    exact (congrArg₂ CategoryStruct.comp he₁ he₂).trans (Category.comp_id _)))
+
+private theorem prop3_8_forgetUnitEquivalence (U : UnitaryCat.{v₁, u₁}) :
+    (PreUnitaryObj.ofUnitaryFunctor U.carrier).toInvolutiveFunctor.comp
+        (PreUnitaryObj.forgetFunctor U.carrier) =
+      InvolutiveFunctor.id U.carrier ∧
+    Nonempty
+      ((PreUnitaryObj.forgetFunctor U.carrier).comp
+          (PreUnitaryObj.ofUnitaryFunctor U.carrier).toInvolutiveFunctor ≅
+        InvolutiveFunctor.id (PreUnitaryObj U.carrier)) :=
+  ⟨InvolutiveFunctor.ext rfl (heq_of_eq (Iso.ext (NatTrans.ext (funext fun ⟨X⟩ ↦
+      Category.id_comp (𝟙 (daggerObj X)))))),
+    ⟨(InvertibleAchiralTrans.mk
+      (F := (PreUnitaryObj.forgetFunctor U.carrier).comp
+        (PreUnitaryObj.ofUnitaryFunctor U.carrier).toInvolutiveFunctor)
+      (G := InvolutiveFunctor.id (PreUnitaryObj U.carrier))
+      { hom :=
+          { app := fun P ↦ (𝟙 P.obj : P.obj ⟶ P.obj)
+            naturality := fun {_ _} f ↦ by
+              change f ≫ 𝟙 _ = 𝟙 _ ≫ f
+              rw [Category.comp_id, Category.id_comp] }
+        inv :=
+          { app := fun P ↦ (𝟙 P.obj : P.obj ⟶ P.obj)
+            naturality := fun {_ _} f ↦ by
+              change f ≫ 𝟙 _ = 𝟙 _ ≫ f
+              rw [Category.comp_id, Category.id_comp] }
+        hom_inv_id := NatTrans.ext (funext fun P ↦ Category.comp_id (𝟙 P.obj))
+        inv_hom_id := NatTrans.ext (funext fun P ↦ Category.comp_id (𝟙 P.obj)) }
+      (fun P ↦
+        (congrArg (fun m ↦ 𝟙 (daggerObj P.obj) ≫ 𝟙 (daggerObj P.obj) ≫ m)
+          (daggerMap_id P.obj)).trans
+          (congrArg (CategoryStruct.comp (𝟙 (daggerObj P.obj)))
+            (Category.comp_id (𝟙 (daggerObj P.obj)))))).toIso⟩⟩
+
+private theorem prop3_8_nonempty_unitEquivalence_iff (U : UnitaryCat.{v₁, u₁}) :
+    (∃ G : UnitaryFunctor (PreUnitaryObj U.carrier) U.carrier,
+      Nonempty (UnitaryFunctor.id U.carrier ≅
+        (PreUnitaryObj.ofUnitaryFunctor U.carrier).comp G) ∧
+        Nonempty (G.comp (PreUnitaryObj.ofUnitaryFunctor U.carrier) ≅
+          UnitaryFunctor.id (PreUnitaryObj U.carrier))) ↔
+      ∀ P : PreUnitaryObj U.carrier,
+        ∃ (Y : U.carrier) (u : P.obj ≅ Y),
+          u.hom ≫ (unitaryIso Y).hom ≫ daggerMap u.hom = P.iso.hom := by
+  constructor
+  · rintro ⟨G, _, ⟨ε⟩⟩ P
+    let ηU : UnitaryFunctor U.carrier (PreUnitaryObj U.carrier) :=
+      PreUnitaryObj.ofUnitaryFunctor U.carrier
+    let ε' : G.comp ηU ≅ UnitaryFunctor.id (PreUnitaryObj U.carrier) := ε
+    let α : UnitaryFunctor.id (PreUnitaryObj U.carrier) ⟶ G.comp ηU := ε'.inv
+    let u : P.obj ≅ G.toInvolutiveFunctor.toFunctor.obj P :=
+      { hom := ε'.inv.toNatTrans.app P
+        inv := ε'.hom.toNatTrans.app P
+        hom_inv_id := congrFun (congrArg NatTrans.app (congrArg AchiralTrans.toNatTrans
+          ε'.inv_hom_id)) P
+        inv_hom_id := congrFun (congrArg NatTrans.app (congrArg AchiralTrans.toNatTrans
+          ε'.hom_inv_id)) P }
+    refine ⟨G.toInvolutiveFunctor.toFunctor.obj P, u, ?_⟩
+    exact AchiralTrans.unitary_conj (UnitaryFunctor.id _).isUnitary
+      (G.comp ηU).isUnitary α P
+  · intro horb
+    choose Y u hu using horb
+    let G₀ : PreUnitaryObj U.carrier ⥤ U.carrier :=
+      { obj := Y
+        map := fun {P Q} f ↦ (u P).inv ≫ f ≫ (u Q).hom
+        map_id := fun P ↦ by
+          change (u P).inv ≫ 𝟙 P.obj ≫ (u P).hom = 𝟙 (Y P)
+          rw [Category.id_comp, (u P).inv_hom_id]
+        map_comp := fun {P Q R} f g ↦ by
+          change (u P).inv ≫ (f ≫ g) ≫ (u R).hom =
+            ((u P).inv ≫ f ≫ (u Q).hom) ≫ ((u Q).inv ≫ g ≫ (u R).hom)
+          simp only [Category.assoc]
+          rw [← Category.assoc (u Q).hom, (u Q).hom_inv_id, Category.id_comp] }
+    have hconj_nat : ∀ {A₁ A₂ B₁ B₂ C₁ C₂ : U.carrier}
+        (v₁ : A₁ ≅ B₁) (v₂ : A₂ ≅ B₂) (c₁ : A₁ ⟶ C₁) (d₁ : C₁ ⟶ A₁) (c₂ : A₂ ⟶ C₂)
+        (g : A₁ ⟶ A₂) (rhs : C₁ ⟶ C₂),
+        c₁ ≫ d₁ = 𝟙 A₁ → rhs = d₁ ≫ g ≫ c₂ →
+        (v₁.inv ≫ g ≫ v₂.hom) ≫ (v₂.inv ≫ c₂) = (v₁.inv ≫ c₁) ≫ rhs := by
+      intro A₁ A₂ B₁ B₂ C₁ C₂ v₁ v₂ c₁ d₁ c₂ g rhs hcd hrhs
+      subst hrhs
+      simp only [Category.assoc]
+      rw [← Category.assoc v₂.hom, v₂.hom_inv_id, Category.id_comp,
+        ← Category.assoc c₁, hcd, Category.id_comp]
+    let γ : (InvolutiveCategory.dagger (C := PreUnitaryObj U.carrier)) ⋙ G₀ ≅
+        G₀.op ⋙ (InvolutiveCategory.dagger (C := U.carrier)) :=
+      NatIso.ofComponents
+        (fun P ↦ (u (PreUnitaryObj.dual P.unop)).symm ≪≫ (daggerMapIso (u P.unop)).symm)
+        (fun {P Q} f ↦
+          hconj_nat (u (PreUnitaryObj.dual P.unop)) (u (PreUnitaryObj.dual Q.unop))
+            (daggerMap (u P.unop).inv) (daggerMap (u P.unop).hom)
+            (daggerMap (u Q.unop).inv) (daggerMap f.unop)
+            (daggerMap ((u Q.unop).inv ≫ f.unop ≫ (u P.unop).hom))
+            (daggerMapIso (u P.unop)).symm.hom_inv_id
+            ((daggerMap_comp _ _).trans (by rw [daggerMap_comp, Category.assoc])))
+    let Ginv : InvolutiveFunctor (PreUnitaryObj U.carrier) U.carrier :=
+      { toFunctor := G₀
+        preservator := γ
+        coherence := fun P ↦ by
+          change ((u P).inv ≫ (involutorIso P.obj).hom ≫
+              (u (PreUnitaryObj.dual (PreUnitaryObj.dual P))).hom) ≫
+              ((u (PreUnitaryObj.dual (PreUnitaryObj.dual P))).inv ≫
+                daggerMap (u (PreUnitaryObj.dual P)).inv) =
+            (involutorIso (Y P)).hom ≫
+              daggerMap ((u (PreUnitaryObj.dual P)).inv ≫ daggerMap (u P).inv)
+          simp only [daggerMap_comp, Category.assoc]
+          rw [← Category.assoc (u (PreUnitaryObj.dual (PreUnitaryObj.dual P))).hom,
+            Iso.hom_inv_id, Category.id_comp, involutorIso_hom_naturality_assoc (u P).inv] }
+    have hGu : Ginv.IsUnitary := by
+      intro P
+      change ((u P).inv ≫ P.iso.hom ≫ (u (PreUnitaryObj.dual P)).hom) ≫
+          ((u (PreUnitaryObj.dual P)).inv ≫ daggerMap (u P).inv) =
+        (unitaryIso (Y P)).hom
+      simp only [Category.assoc]
+      rw [← Category.assoc (u (PreUnitaryObj.dual P)).hom, Iso.hom_inv_id, Category.id_comp,
+        ← hu P]
+      simp only [Category.assoc]
+      rw [← Category.assoc (u P).inv, (u P).inv_hom_id, Category.id_comp,
+        ← daggerMap_comp, (u P).inv_hom_id, daggerMap_id, Category.comp_id]
+    let G : UnitaryFunctor (PreUnitaryObj U.carrier) U.carrier := ⟨Ginv, hGu⟩
+    let ηU : UnitaryFunctor U.carrier (PreUnitaryObj U.carrier) :=
+      PreUnitaryObj.ofUnitaryFunctor U.carrier
+    have hUnit : Nonempty (UnitaryFunctor.id U.carrier ≅ ηU.comp G) := by
+      refine ⟨UnitaryFunctor.isoOfInvertible (InvertibleAchiralTrans.mk
+        (F := (UnitaryFunctor.id U.carrier).toInvolutiveFunctor)
+        (G := (ηU.comp G).toInvolutiveFunctor)
+        (@NatIso.ofComponents U.carrier _ U.carrier _ (𝟭 U.carrier)
+          (ηU.toInvolutiveFunctor.toFunctor ⋙ G₀)
+          (fun X ↦ u (ηU.toInvolutiveFunctor.toFunctor.obj X))
+          (fun {X₁ X₂} f ↦ by
+            let Q₁ := ηU.toInvolutiveFunctor.toFunctor.obj X₁
+            let Q₂ := ηU.toInvolutiveFunctor.toFunctor.obj X₂
+            change f ≫ (u Q₂).hom = (u Q₁).hom ≫ (u Q₁).inv ≫ f ≫ (u Q₂).hom
+            rw [← Category.assoc (u Q₁).hom, (u Q₁).hom_inv_id, Category.id_comp]))
+        (fun X ↦ by
+          let P₀ := ηU.toInvolutiveFunctor.toFunctor.obj (daggerObj X)
+          let P₁ := PreUnitaryObj.dual (ηU.toInvolutiveFunctor.toFunctor.obj X)
+          have hid : (𝟙 (daggerObj X) : daggerObj X ⟶ daggerObj X) ≫ (u P₁).hom = (u P₁).hom :=
+            Category.id_comp (u P₁).hom
+          change (u P₀).hom ≫ (((u P₀).inv ≫ 𝟙 (daggerObj X) ≫ (u P₁).hom) ≫
+              ((u P₁).inv ≫ daggerMap (u _).inv)) ≫ daggerMap (u _).hom = 𝟙 (daggerObj X)
+          rw [hid]
+          simp only [Category.assoc]
+          rw [← Category.assoc (u P₁).hom, Iso.hom_inv_id, Category.id_comp,
+            ← Category.assoc (u P₀).hom, Iso.hom_inv_id, Category.id_comp,
+            ← daggerMap_comp, Iso.hom_inv_id, daggerMap_id]
+          rfl))⟩
+    have hCounit : Nonempty (G.comp ηU ≅ UnitaryFunctor.id (PreUnitaryObj U.carrier)) := by
+      refine ⟨UnitaryFunctor.isoOfInvertible (InvertibleAchiralTrans.mk
+        (F := (G.comp ηU).toInvolutiveFunctor)
+        (G := (UnitaryFunctor.id (PreUnitaryObj U.carrier)).toInvolutiveFunctor)
+        (NatIso.ofComponents
+          (fun P ↦
+            { hom := (u P).inv
+              inv := (u P).hom
+              hom_inv_id := (u P).inv_hom_id
+              inv_hom_id := (u P).hom_inv_id })
+          (fun {P₁ P₂} f ↦ by
+            change ((u P₁).inv ≫ f ≫ (u P₂).hom) ≫ (u P₂).inv = (u P₁).inv ≫ f
+            rw [Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]))
+        (fun P ↦ by
+          have hid : (𝟙 (daggerObj P.obj) : daggerObj P.obj ⟶ daggerObj P.obj) ≫
+              daggerMap (u P).inv = daggerMap (u P).inv :=
+            Category.id_comp (daggerMap (u P).inv)
+          change (u (PreUnitaryObj.dual P)).inv ≫ 𝟙 (daggerObj P.obj) ≫
+              daggerMap (u P).inv =
+            ((u (PreUnitaryObj.dual P)).inv ≫ daggerMap (u P).inv) ≫ 𝟙 _
+          rw [hid, Category.comp_id]))⟩
+    exact ⟨G, hUnit, hCounit⟩
+
+/-- **Repaired Proposition 3.8 (general object/morphism universes)** (`ACT2026-main.tex:L399-L403`):
+for arbitrary universes `v₁, u₁, v₂, u₂`, `(U : UnitaryCat.{v₁, u₁})`, and
+`(X : InvolutiveCat.{v₂, u₂})`:
+(1) hom-categories satisfy the strict 2-adjunction equivalence
+    `UnitaryFunctor U (PreUnitaryObj X) ≌ InvolutiveFunctor U X`,
+(2) on underlying involutive categories, `ℐ(η_U)` has strict left inverse `ε_{ℐ U}` and
+    achiral natural isomorphism `ε_{ℐ U} ∘ ℐ(η_U) ≅ Id`,
+(3) in unitary functors, `η_U = PreUnitaryObj.ofUnitaryFunctor U` admits a quasi-inverse iff every
+    pre-unitary structure lies in the unitary congruence orbit of `unitaryIso`, and
+(4) every thin unitary category `[Quiver.IsThin U.carrier]` unconditionally admits such a
+    quasi-inverse equivalence. -/
+noncomputable def repairedProp38AdjunctionAndCoreflectionCriteria
+    (U : UnitaryCat.{v₁, u₁}) (X : InvolutiveCat.{v₂, u₂}) :
+    (UnitaryFunctor U.carrier (PreUnitaryObj X.carrier) ≌
+        InvolutiveFunctor U.carrier X.carrier) ×
+      PLift
+        ((PreUnitaryObj.ofUnitaryFunctor U.carrier).toInvolutiveFunctor.comp
+            (PreUnitaryObj.forgetFunctor U.carrier) = InvolutiveFunctor.id U.carrier ∧
+          Nonempty
+            ((PreUnitaryObj.forgetFunctor U.carrier).comp
+                (PreUnitaryObj.ofUnitaryFunctor U.carrier).toInvolutiveFunctor ≅
+              InvolutiveFunctor.id (PreUnitaryObj U.carrier))) ×
+      PLift
+        ((∃ G : UnitaryFunctor (PreUnitaryObj U.carrier) U.carrier,
+          Nonempty (UnitaryFunctor.id U.carrier ≅
+            (PreUnitaryObj.ofUnitaryFunctor U.carrier).comp G) ∧
+            Nonempty (G.comp (PreUnitaryObj.ofUnitaryFunctor U.carrier) ≅
+              UnitaryFunctor.id (PreUnitaryObj U.carrier))) ↔
+          ∀ P : PreUnitaryObj U.carrier,
+            ∃ (Y : U.carrier) (u : P.obj ≅ Y),
+              u.hom ≫ (unitaryIso Y).hom ≫ daggerMap u.hom = P.iso.hom) ×
+      PLift
+        (Quiver.IsThin U.carrier →
+          ∃ G : UnitaryFunctor (PreUnitaryObj U.carrier) U.carrier,
+            Nonempty (UnitaryFunctor.id U.carrier ≅
+              (PreUnitaryObj.ofUnitaryFunctor U.carrier).comp G) ∧
+              Nonempty (G.comp (PreUnitaryObj.ofUnitaryFunctor U.carrier) ≅
+                UnitaryFunctor.id (PreUnitaryObj U.carrier))) :=
+  (prop3_8_adjunctionHomCatEquiv U X,
+    ⟨prop3_8_forgetUnitEquivalence U⟩,
+    ⟨prop3_8_nonempty_unitEquivalence_iff U⟩,
+    ⟨fun _ ↦ (prop3_8_nonempty_unitEquivalence_iff U).mpr
+      (fun P ↦ ⟨P.obj, Iso.refl P.obj, Subsingleton.elim _ _⟩)⟩)
+
+/-- **Repaired Proposition 3.8 in `UnitaryCat.{u, u}`** (`ACT2026-main.tex:L399-L403`):
+uniform-universe specialization bundling `UnitaryCat.adjunctionHomCatEquiv`,
+`UnitaryCat.forgetUnitEquivalence`, `UnitaryCat.nonempty_unitEquivalence_iff`, and
+`UnitaryCat.unitEquivalenceOfThin`. -/
+noncomputable def repairedProp38UnitaryCat
     (U : UnitaryCat.{u, u}) (X : InvolutiveCat.{u, u}) :
     ((U ⟶ UnitaryCat.coreflector.obj X) ≌ (UnitaryCat.forgetToInvolutiveCat.obj U ⟶ X)) ×
       Bicategory.Equivalence (UnitaryCat.forgetToInvolutiveCat.obj U)
@@ -383,10 +712,14 @@ noncomputable def repaired_prop3_8_adjunction_and_coreflection_criteria
               𝟙 (UnitaryCat.coreflector.obj (UnitaryCat.forgetToInvolutiveCat.obj U)))) ↔
           ∀ P : PreUnitaryObj U.carrier,
             ∃ (Y : U.carrier) (u : P.obj ≅ Y),
-              u.hom ≫ (unitaryIso Y).hom ≫ daggerMap u.hom = P.iso.hom) :=
+              u.hom ≫ (unitaryIso Y).hom ≫ daggerMap u.hom = P.iso.hom) ×
+      (∀ [Quiver.IsThin U.carrier],
+        Bicategory.Equivalence U
+          (UnitaryCat.coreflector.obj (UnitaryCat.forgetToInvolutiveCat.obj U))) :=
   (UnitaryCat.adjunctionHomCatEquiv U X,
     UnitaryCat.forgetUnitEquivalence U,
-    ⟨UnitaryCat.nonempty_unitEquivalence_iff U⟩)
+    ⟨UnitaryCat.nonempty_unitEquivalence_iff U⟩,
+    fun {_} ↦ UnitaryCat.unitEquivalenceOfThin U)
 
 /-! ### 3. Counterexamples and repairs for `[IP.2](b)` in Definition 4.1 and Definition B.1 -/
 

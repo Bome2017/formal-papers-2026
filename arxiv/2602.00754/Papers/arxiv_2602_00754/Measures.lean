@@ -1,14 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Chandrima Kayal, Rajat Mittal, Sai Soumya
-   Nalli, Manaswi Paraashar, Karthikeya Polisetty, Jayalal Sarma, Nitin Saurabh, "Bounds for
-   Hardness Condensation in the Query Model", arXiv:2602.00754,
-   https://arxiv.org/abs/2602.00754. Original paper copyright (c) 2026 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Chandrima Kayal, Rajat Mittal, Manaswi
+   Paraashar, and Nitin Saurabh, "Hardness Condensation for Decision Tree Measures by Restrictions",
+   arXiv:2602.00754v1, https://arxiv.org/abs/2602.00754v1. Original paper copyright (c) 2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
 -/
 
 public import Cslib.Computability.QueryComplexity.Measures
@@ -39,8 +38,8 @@ import Mathlib.Tactic.Ring
 # Query Complexity Measures, Relations, and Restriction Monotonicity
 
 This module formalizes the core query-complexity definitions and preliminary inequalities from
-Section 2 (`sec:prelims`) of arXiv:2602.00754 ("Bounds for Hardness Condensation in the Query
-Model"), building directly on the canonical carriers in `Cslib` and `CslibFrontier`.
+Section 2 (`sec:prelims`) of arXiv:2602.00754v1 ("Hardness Condensation for Decision Tree Measures
+by Restrictions"), building directly on the canonical carriers in `Cslib` and `CslibFrontier`.
 
 ## Main definitions
 

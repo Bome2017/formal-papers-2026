@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Bosonic Observable Norm Bounds, Tailored Truncation, and Long-Block Erratum
 
-Formalization of Lemma 4.2 (`lm:norms observables`, `FQHS_as_MPS_Arxiv.tex`, lines 1683--1723),
+Formalization of Lemma 4.2 (`lm:norms observables`, `FQHS_as_MPS_CMP.tex`, lines 1683--1723),
 Corollary 4.3 (`cor:difference norm truncation`, lines 1732--1754), active-orbital decomposition of
 `cylOdot`, and the explicit counterexample to the literal two-sided three-factor formula
 `eq:longblockfactor` (`L1858`).
@@ -41,7 +41,7 @@ Corollary 4.3 (`cor:difference norm truncation`, lines 1732--1754), active-orbit
 
 ## Formalization Notes
 
-- **`eq:longblockfactor` & Lemma 4.4(2) (`FQHS_as_MPS_Arxiv.tex`, lines 1786, 1846, 1851, 1858)**:
+- **`eq:longblockfactor` & Lemma 4.4(2) (`FQHS_as_MPS_CMP.tex`, lines 1786, 1846, 1851, 1858)**:
   Because `D_{b(u+1,v), v-u} = P_v - P_{u+1}` omits the leading elementary block `e_{u+1}`, a long
   elementary block `k` (`P_{k+1} - P_k ≥ l`, `k ≥ 1`) forces a renewal boundary at `k` (before the
   long block), NOT at `k + 1` (after the long block): monomer `k` can merge rightward with `k + 1`
@@ -105,7 +105,7 @@ theorem inner_pow_numOp_cylSegWavefn_of_ne {q N : ℕ} (hq : 1 ≤ q) (γ : ℝ)
         mul_zero, mul_zero]
 
 /-- Monotonicity `‖n_z^s Ψ_{b,N}^{(I, l)}‖ ≤ ‖n_z^s Ψ_{b,N}‖`
-(`FQHS_as_MPS_Arxiv.tex`, line 1720). -/
+(`FQHS_as_MPS_CMP.tex`, line 1720). -/
 theorem norm_pow_numOp_cylTruncWavefn_le {q N : ℕ} (hq : 1 ≤ q) (γ : ℝ) [Fact (0 < γ)]
     (b : OrdPartition N) (I : Finset ℕ) (l z s : ℕ) :
     ‖(cylSectorNumOp q γ N z ^ s) (cylTruncWavefn q γ b I l)‖ ≤
@@ -379,7 +379,7 @@ private lemma sum_range_succ_pow_mul_exp_le {m : ℕ} (hm : 1 ≤ m) {c : ℝ} (
     _ = 9 * (2 * (m : ℝ)) ^ m / c0 ^ (m + 1) := by
         rw [div_pow, pow_succ]; field_simp [hc0_pos.ne']
 
-/-- Universal `(q, γ)`-independent bound on `‖n_z^s Ψ_{b,N}‖²` (`FQHS_as_MPS_Arxiv.tex`, line
+/-- Universal `(q, γ)`-independent bound on `‖n_z^s Ψ_{b,N}‖²` (`FQHS_as_MPS_CMP.tex`, line
 1715) valid for all `2 ≤ q` and `0 < C_q(γ)` using the `-(3/2)(N_2 - 1)` irreducible decay slack
 (`norm_sq_cylIrredWavefn_slack_le_of_pos`). -/
 theorem norm_sq_pow_numOp_cylWavefn_le_of_two_le {q N : ℕ} (hq : 2 ≤ q) {γ : ℝ} [Fact (0 < γ)]
@@ -666,7 +666,7 @@ theorem one_le_wordNormConst (kx ky : ℕ) : 1 ≤ wordNormConst kx ky := by
   rw [Real.le_sqrt zero_le_one (by positivity), one_pow]
   exact le_add_of_nonneg_right (by positivity)
 
-/-- Lemma 4.2 (`lm:norms observables`, `FQHS_as_MPS_Arxiv.tex`, lines 1688--1692), untruncated
+/-- Lemma 4.2 (`lm:norms observables`, `FQHS_as_MPS_CMP.tex`, lines 1688--1692), untruncated
 state: for `1 ≤ q` and `0 < C_q(γ)`, `‖c_X^* c_Y Ψ_{b,N}‖ ≤ wordNormConst |X| |Y| * ‖Ψ_{b,N}‖`. -/
 theorem norm_word_cylWavefn_le {q N : ℕ} (hq : 1 ≤ q) {γ : ℝ} [Fact (0 < γ)]
     (hγ : 0 < cylDecayRate q γ) (b : OrdPartition N) (X Y : List ℕ) :
@@ -722,7 +722,7 @@ theorem norm_word_cylWavefn_le {q N : ℕ} (hq : 1 ≤ q) {γ : ℝ} [Fact (0 < 
       (coreOfSector q γ N v) : CylFockSpace q γ),
       mul_nonneg (wordNormConst_pos X.length Y.length).le (norm_nonneg v)]
 
-/-- Lemma 4.2 (`lm:norms observables`, `FQHS_as_MPS_Arxiv.tex`, lines 1689--1692), truncated state:
+/-- Lemma 4.2 (`lm:norms observables`, `FQHS_as_MPS_CMP.tex`, lines 1689--1692), truncated state:
 for `1 ≤ q` and `0 < C_q(γ)`,
 `‖c_X^* c_Y Ψ_{b,N}^{(I, l)}‖ ≤ wordNormConst |X| |Y| * ‖Ψ_{b,N}‖`. -/
 theorem norm_word_cylTruncWavefn_le {q N : ℕ} (hq : 1 ≤ q) {γ : ℝ} [Fact (0 < γ)]
@@ -866,7 +866,7 @@ theorem elemBlockIdx_sub_le {q N : ℕ} (hq : 1 ≤ q) (b : OrdPartition N) {z�
       omega
     · omega
 
-/-- Tailored monomer truncation interval `I_{AB}` (`FQHS_as_MPS_Arxiv.tex`, line 1741). -/
+/-- Tailored monomer truncation interval `I_{AB}` (`FQHS_as_MPS_CMP.tex`, line 1741). -/
 @[expose] def truncIntervalAB (q : ℕ) {N : ℕ} (b : OrdPartition N) (A B : LocalObs) : Finset ℕ :=
   (Finset.Icc (elemBlockIdx q b A.maxSupp - obsDist A B)
     (elemBlockIdx q b B.minSupp + obsDist A B)).filter (· < N)
@@ -901,7 +901,7 @@ theorem cylWavefnABWith_def (q : ℕ) (γ : ℝ) [Fact (0 < γ)] {N : ℕ} (b : 
 
 /-- Canonical `(A, B)`-tailored truncated cylinder wavefunction `Ψ_{b,N}^{(AB)}`
 (`l_{AB} = d_{AB}/3`,
-`FQHS_as_MPS_Arxiv.tex`, line 1742). -/
+`FQHS_as_MPS_CMP.tex`, line 1742). -/
 @[expose] def cylWavefnAB (q : ℕ) (γ : ℝ) [Fact (0 < γ)] {N : ℕ} (b : OrdPartition N)
     (A B : LocalObs) : CylSectorSpace q γ N :=
   cylWavefnABWith q γ b A B (obsDist A B / 3)
@@ -911,7 +911,7 @@ theorem cylWavefnAB_def (q : ℕ) (γ : ℝ) [Fact (0 < γ)] {N : ℕ} (b : OrdP
     (A B : LocalObs) :
     cylWavefnAB q γ b A B = cylWavefnABWith q γ b A B (obsDist A B / 3) := rfl
 
-/-- Corollary 4.3 (`cor:difference norm truncation`, `FQHS_as_MPS_Arxiv.tex`, lines 1746--1751):
+/-- Corollary 4.3 (`cor:difference norm truncation`, `FQHS_as_MPS_CMP.tex`, lines 1746--1751):
 for `1 ≤ q` and `0 < C_q(γ)`, there exists `C > 0` depending only on `q` and `γ` such that for all
 `A, B ∈ 𝓞_loc` with `A.maxSupp < B.minSupp` and all roots `(N, b)`,
 `‖Ψ_{b,N} - Ψ_{b,N}^{(AB)}‖ ≤ C * d_{AB}^{3/2} * exp(-C_q(γ) d_{AB} / 6) * ‖Ψ_{b,N}‖`. -/
@@ -1130,7 +1130,7 @@ private lemma wCoeff_two_zero_pair_ones :
   simp [LocalObs.maxSupp_def]
 
 /-- Explicit counterexample to the literal two-sided three-factor formula `eq:longblockfactor`
-(`FQHS_as_MPS_Arxiv.tex`, line 1858): at `q = 2, N = 3, b = (0, 100, 100)` with
+(`FQHS_as_MPS_CMP.tex`, line 1858): at `q = 2, N = 3, b = (0, 100, 100)` with
 `A = c_0^* c_0`, `B = c_{105}^* c_{105}` (`d_{AB} = 105`, `l_{AB} = 35`), elementary block `1`
 (`[2, 104)`, 1-indexed `M = 2`) has length `102 ≥ 35`, yet `Ψ_{b, 3}^{(AB)}` has nonzero overlap
 with `Φ_{(0, 103, 103)}` (`canonicalSeg = [1, 2]`), whereas any three-factor state

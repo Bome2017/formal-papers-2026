@@ -67,7 +67,7 @@ Equation `(2.8)` in `arXiv:2608.00681v1` omits the nonlinear source contribution
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter
 open scoped Topology ContDiff
@@ -77,7 +77,7 @@ namespace Papers.arxiv_2608_00681
 /-! ### 1. Similarity Variable and Ansatz (Equation (2.7)) -/
 
 /-- The similarity variable `ξ = y * (t + a) ^ (-n)` from Equation `(2.7)`. -/
-noncomputable def similarityVar (a n y t : ℝ) : ℝ :=
+@[expose] noncomputable def similarityVar (a n y t : ℝ) : ℝ :=
   y * Real.rpow (t + a) (-n)
 
 /-- Definitional unfolding of `similarityVar`. -/
@@ -91,7 +91,7 @@ theorem similarityVar_apply (a n y t : ℝ) :
 
 /-- The similarity reduction ansatz `x(y, t) = (t + a) ^ m * Ψ(y * (t + a) ^ (-n))` from
 Equation `(2.7)`. -/
-noncomputable def similarityAnsatz (a m n : ℝ) (Ψ : ℝ → ℝ) (y t : ℝ) : ℝ :=
+@[expose] noncomputable def similarityAnsatz (a m n : ℝ) (Ψ : ℝ → ℝ) (y t : ℝ) : ℝ :=
   Real.rpow (t + a) m * Ψ (similarityVar a n y t)
 
 /-- Definitional unfolding of `similarityAnsatz`. -/
@@ -655,11 +655,64 @@ theorem eq2_8_printed_form_counterexample :
     norm_num [Ψ]
   exact ⟨hpde, hprinted⟩
 
+/-- Any non-constant (`Ψ'(ξ) ≠ 0`) solution `Ψ` of the Ermakov–Painlevé II equation `(2.9)`
+induces via `(2.7)` a classical solution of `(2.6)` (`ν = -12, μ = -2`) that fails the source
+paper's un-augmented Equation `(2.8)` whenever `λ ≠ 0`. -/
+theorem ermakovPainleveII_disproves_printed_eq2_8
+    {lam zeta a : ℝ} {Ψ : ℝ → ℝ} {I : Set ℝ} {y t : ℝ}
+    (hI : IsOpen I) (hΨ : IsErmakovPainleveIIProfileOn lam zeta Ψ I)
+    (ht : 0 < t + a) (hlam : lam ≠ 0)
+    (hξ : similarityVar a (1 / 3 : ℝ) y t ∈ I)
+    (hΨ' : deriv Ψ (similarityVar a (1 / 3 : ℝ) y t) ≠ 0) :
+    let x := similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ
+    dt x y t + dyyy x y t - 6 * (x y t) ^ 2 * dy x y t +
+        lam * (t + a) ^ (-2 : ℤ) * (x y t) ^ (-4 : ℤ) * dy x y t = 0 ∧
+      Real.rpow (t + a) (-3 * (1 / 3 : ℝ) + 1) *
+          deriv (deriv (deriv Ψ)) (similarityVar a (1 / 3 : ℝ) y t) -
+        6 * Real.rpow (t + a) (2 * (-1 / 3 : ℝ) - (1 / 3 : ℝ) + 1) *
+          (Ψ (similarityVar a (1 / 3 : ℝ) y t)) ^ 2 *
+          deriv Ψ (similarityVar a (1 / 3 : ℝ) y t) +
+        (-1 / 3 : ℝ) * Ψ (similarityVar a (1 / 3 : ℝ) y t) -
+        (1 / 3 : ℝ) * similarityVar a (1 / 3 : ℝ) y t *
+          deriv Ψ (similarityVar a (1 / 3 : ℝ) y t) ≠ 0 := by
+  intro x
+  set ξ := similarityVar a (1 / 3 : ℝ) y t
+  have hode := third_order_ode_of_ermakovPainleveII hI hΨ hξ
+  have hΨ0 : Ψ ξ ≠ 0 := (hΨ ξ hξ).1
+  have hΨ1 : DifferentiableAt ℝ Ψ ξ := (hΨ ξ hξ).2.1
+  have hpde : dt x y t + dyyy x y t - 6 * (x y t) ^ 2 * dy x y t +
+      lam * (t + a) ^ (-2 : ℤ) * (x y t) ^ (-4 : ℤ) * dy x y t = 0 := by
+    change dt (similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ) y t +
+        dyyy (similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ) y t -
+        6 * (similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ y t) ^ 2 *
+          dy (similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ) y t +
+        lam * (t + a) ^ (-2 : ℤ) *
+          (similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ y t) ^ (-4 : ℤ) *
+          dy (similarityAnsatz a (-1 / 3 : ℝ) (1 / 3 : ℝ) Ψ) y t = 0
+    rw [third_order_similarity_ode lam a Ψ y t ht hΨ1]
+    change Real.rpow (t + a) (-4 / 3 : ℝ) *
+        (deriv (deriv (deriv Ψ)) ξ - 6 * (Ψ ξ) ^ 2 * deriv Ψ ξ -
+          (1 / 3 : ℝ) * Ψ ξ - (1 / 3 : ℝ) * ξ * deriv Ψ ξ +
+          lam * (Ψ ξ) ^ (-4 : ℤ) * deriv Ψ ξ) = 0
+    rw [hode, mul_zero]
+  have e1 : -3 * (1 / 3 : ℝ) + 1 = 0 := by norm_num
+  have e2 : 2 * (-1 / 3 : ℝ) - (1 / 3 : ℝ) + 1 = 0 := by norm_num
+  have hz : Real.rpow (t + a) 0 = 1 := Real.rpow_zero (t + a)
+  refine ⟨hpde, ?_⟩
+  rw [e1, e2, hz]
+  have heq :
+      1 * deriv (deriv (deriv Ψ)) ξ - 6 * 1 * (Ψ ξ) ^ 2 * deriv Ψ ξ +
+          (-1 / 3 : ℝ) * Ψ ξ - (1 / 3 : ℝ) * ξ * deriv Ψ ξ =
+        -(lam * (Ψ ξ) ^ (-4 : ℤ) * deriv Ψ ξ) := by
+    linarith
+  rw [heq]
+  exact neg_ne_zero.mpr (mul_ne_zero (mul_ne_zero hlam (zpow_ne_zero _ hΨ0)) hΨ')
+
 /-! ### 6. Induced Reciprocal Similarity Reduction (Equations (3.4)–(3.5)) -/
 
 /-- The induced reciprocal similarity profile
 `Φ(x, t) = (t + a) ^ (2/3) / Ψ'(Y(x, t) * (t + a) ^ (-1/3))` from Equations `(3.4)`–`(3.5)`. -/
-noncomputable def reciprocalSimilarityProfile (a : ℝ) (Ψ : ℝ → ℝ) (Y : ℝ → ℝ → ℝ)
+@[expose] noncomputable def reciprocalSimilarityProfile (a : ℝ) (Ψ : ℝ → ℝ) (Y : ℝ → ℝ → ℝ)
     (x t : ℝ) : ℝ :=
   Real.rpow (t + a) (2 / 3 : ℝ) / deriv Ψ (similarityVar a (1 / 3 : ℝ) (Y x t) t)
 

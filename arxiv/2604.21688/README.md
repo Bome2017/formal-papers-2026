@@ -33,13 +33,12 @@ runtime measurements in §4.3 are outside the scope of formal proof.
 
 ## Architecture & Source Correspondence
 
-All declarations live in `namespace Papers.arxiv_2604_21688` and are re-exported from
-`Papers/arxiv_2604_21688.lean`.
+All declarations live in `namespace Papers.arxiv_2604_21688` across the four modules below.
 
 | Module | Source reference (`main.tex`) | Main definitions & proved results |
 | :--- | :--- | :--- |
 | `Papers/arxiv_2604_21688/TransitionSystem.lean` | §2.1–§2.2 (`L204–L308`), Eqs. (1)–(2) (`eq:inv`, `eq:frames`) | `BoolTransitionSystem`, `Cube`, `Frame`, `clause_eval_negate_cube`, `IsInductiveInvariant`, `isInductiveInvariant_sound`, `exists_inductiveInvariant_iff_isSafe`, `IsIC3FrameSeq`, `ic3FrameSeq_overapprox_reachableWithin`, `ic3FrameSeq_inductiveInvariant_of_equiv`, `literalEq2_not_sound`, `IsGeneralization`, `generalization_excludes_cti`, `addClauseUpTo_preserves_ic3FrameSeq`, `pushClauseAt_preserves_ic3FrameSeq`, `ic3FrameSeq_exists_adjacent_equiv` |
-| `Papers/arxiv_2604_21688/PALinUCB.lean` | §3.2–§3.3 (`L363–L480`), Eqs. (3)–(7) (`eq:pa_linucb`) | `ProofContext`, `ProofContext.toVec`, `ArmState`, `PALinUCBAgent`, `ArmState.init_posDef`, `ArmState.update_posDef`, `ArmState.quadForm_nonneg`, `ArmState.sherman_morrison_update_inv`, `ArmState.update_quadForm_eq`, `ArmState.update_quadForm_le`, `ArmState.update_quadForm_self`, `ArmState.det_update_eq`, `ArmState.ellipticalPotential_eq_log_det_ratio`, `ArmState.ridgeLoss_min`, `ArmState.ucbScore_ge_true_of_ellipsoid`, `PALinUCBAgent.selectArm_spec` |
+| `Papers/arxiv_2604_21688/PALinUCB.lean` | §3.2–§3.3 (`L363–L480`), Eqs. (3)–(7) (`eq:pa_linucb`) | `ProofContext`, `ProofContext.toVec`, `ProofContext.ofRaw`, `ArmState`, `PALinUCBAgent`, `ArmState.init_posDef`, `ArmState.update_posDef`, `ArmState.quadForm_nonneg`, `ArmState.sherman_morrison_update_inv`, `ArmState.update_quadForm_eq`, `ArmState.update_quadForm_le`, `ArmState.update_quadForm_self`, `ArmState.det_update_eq`, `ArmState.ellipticalPotential_eq_log_det_ratio`, `ArmState.ridgeLoss_min`, `ArmState.ucbScore_ge_true_of_ellipsoid`, `PALinUCBAgent.selectArm_spec` |
 | `Papers/arxiv_2604_21688/RewardAndArms.lean` | §3.4 (`L482–L533`), Eqs. (8)–(9) (`eq:Rb`, `eq:reward`), Table 1 (`tab:bonus`); §4.1–§4.2 (`L561–L686`), Table 2 (`tab:arms-both`), Eqs. (10)–(12) (`eq:dyn-balanced`, `eq:dyn-aggr`, `eq:dyn-cons`) | `BonusEvent`, `BonusWeights`, `paperBonusWeights`, `bonusReward`, `Table1Event`, `table1Event_ideal_over_disjoint`, `table1Event_front_implies_high`, `bonusReward_bounds`, `bonusReward_bounds_sharp`, `paperBonusWeights_bounds`, `bonusReward_ideal_vs_over_gap`, `sizeReductionQuality_strictAnti`, `pushQuality_mem_Ioc`, `totalReward`, `CTGParams`, `AIC3Arm`, `dynConservative_mono`, `dynBalanced_mono`, `dynAggressive_mono`, `dynConservative_le_dynBalanced`, `dynBalanced_le_dynAggressive` |
 | `Papers/arxiv_2604_21688/AIC3Integration.lean` | §3.1–§3.4 (`L341–L533`), integrated blocking / `PushClause` / PA-LinUCB loop | `AIC3State`, `IsAIC3Sound`, `GeneralizationStep`, `ValidGeneralizationStep`, `aic3Step`, `aic3Run`, `aic3Step_preserves_soundness`, `aic3Step_blocks_cti`, `aic3Run_preserves_soundness`, `aic3_certifies_safety_of_equiv`, `aic3_finite_state_safety`, `hardware3BitCircuit`, `hardware3BitSafe_not_inductive`, `hardware3BitCircuit_witness` |
 
@@ -70,14 +69,19 @@ All declarations live in `namespace Papers.arxiv_2604_21688` and are re-exported
    `Papers.arxiv_2604_21688.literalEq2_not_sound` verifies on a concrete 2-bit system that
    reading Equation (2) with $F_0(V) \to I(V)$ alone (without $I(V) \to F_0(V)$) does not
    certify safety even when $F_0 \equiv F_1$.
-2. **Proof-aware context vector coordinates and normalizations (`main.tex:379, 387, 395, 397`):**
-   Line 379 introduces the normalized activity score $\hat{x}_a$, while the summary vector
-   definition at line 397 writes the 7-tuple
-   $\mathbf{x}_t = [\hat{x}_d, \hat{x}_c, \hat{x}_q, \hat{x}_{cf}, \hat{x}_s, \hat{x}_{qr}, b]$
-   with $b = 1.0$, and lines 387 and 395 describe the local normalizations in prose.
-   `ProofContext` matches the 7-dimensional vector of line 397 verbatim and provides
-   `ProofContext.ofRaw` for the explicit global normalizations ($\hat{x}_{cf} = \text{frame}/\text{frontier}$
-   and $\hat{x}_s = \text{clauses}/100$).
+2. **Proof-aware context vector coordinates and normalizations (`main.tex:378-397`):**
+   Lines 378–395 define four local features ($\hat{x}_d, \hat{x}_c, \hat{x}_a, \hat{x}_q$) and
+   three global features ($\hat{x}_{cf}, \hat{x}_s, \hat{x}_{qr}$), together with the bias term
+   $b = 1.0$ (`main.tex:397, 408`). Although the earlier staged `main.tex:397` summary line
+   writes $\mathbf{x}_t \in \mathbb{R}^7$ omitting $\hat{x}_a$ from the tuple, the complete
+   proof-aware context vector is the 8-dimensional vector
+   $\mathbf{x}_t = [\hat{x}_d, \hat{x}_c, \hat{x}_q, \hat{x}_{cf}, \hat{x}_s, \hat{x}_{qr}, \hat{x}_a, b] \in \mathbb{R}^8$
+   (incorporating $\hat{x}_a$ from `main.tex:378-379` as reflected in the full 8-feature
+   specification). `ProofContext` includes all 8 coordinates (with `normActivity` for
+   $\hat{x}_a$), `ProofContext.toVec` maps `ProofContext` to `Fin 8 → ℝ` in that exact
+   coordinate order, `AIC3State.agent` uses `PALinUCBAgent Arm (Fin 8)`, and
+   `ProofContext.ofRaw` applies the explicit global normalizations
+   ($\hat{x}_{cf} = \text{frame}/\text{frontier}$ and $\hat{x}_s = \text{clauses}/100$).
 3. **Reward prose formulas (`main.tex:489-490, 563`):**
    Size reduction quality $R_s$ (`main.tex:489`) and push quality $R_p$ (`main.tex:490`) are
    described in prose without display equations; moreover, line 490 describes the unpushed
@@ -86,9 +90,9 @@ All declarations live in `namespace Papers.arxiv_2604_21688` and are re-exported
    and `pushQuality` is parameterized by `pFail : ℝ` so both the literal constant
    `paperPushPenalty = 0.1` and negated-penalty conventions are cleanly represented.
 4. **PA-LinUCB initialization and omitted pseudocode (`main.tex:206, 257, 456-479`):**
-   The staged TeX source comments out `\input{algorithm/alg_ic3_simple}` and omits the
-   `alg:mab_ic3` pseudocode block, and §3.3 does not explicitly write the initial regularization
-   matrix $\mathbf{A}_a = \lambda I_d$, $\mathbf{b}_a = 0$. `ArmState.init` and
+   The staged TeX source (`main.tex`) comments out `\input{algorithm/alg_ic3_simple}` and omits
+   the `alg:mab_ic3` pseudocode display block, and §3.3 does not explicitly write the initial
+   regularization matrix $\mathbf{A}_a = \lambda I_d$, $\mathbf{b}_a = 0$. `ArmState.init` and
    `PALinUCBAgent.init` parameterize by any ridge regularization $\lambda > 0$, and `aic3Step` /
    `aic3Run` formalize the abstract blocking, intermediate `PushClause`, argmax arm selection,
    and rank-1 bandit update loop described in §§2.1, 3.1, and 3.3.

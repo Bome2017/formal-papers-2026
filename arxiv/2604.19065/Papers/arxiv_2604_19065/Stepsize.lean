@@ -55,16 +55,16 @@ time-average and last-iterate convergence analysis of stochastic gradient play i
 
 ## Source correspondence
 
-* `\label{assu:stepsize}` in `main_arXiv.tex`:
+* Assumption 3 (Section IV, lines 294–297) in `main_arXiv.tex`:
   `stepsize`, `IsAdmissibleStepsize`, `stepsize_le_one`, `stepsize_le_lam`, `antitone_stepsize`,
   `not_summable_stepsize`, `summable_sq_stepsize`, `isRobbinsMonroStepSize_stepsize`,
   `stepsize_sub_succ_le_half_sq`.
-* `\label{app:proof:time-avg}` in `main_arXiv.tex`:
+* Appendix A-B (lines 440–491) in `main_arXiv.tex`:
   `add_T₀_le_mul_succ`, `div_mul_stepsize_le`.
-* `\label{lemma:noise-avg}` in `main_arXiv.tex`:
+* Lemma 4 (Section V, lines 373–383; Appendix B-D, lines 686–799) in `main_arXiv.tex`:
   `auxNoiseWeightSum`, `auxNoiseWeightSum_eq_sum_prod`, `auxNoiseWeightSum_le_two_mul`,
   `auxNoiseWeightSum_le_two_mul_stepsize`, `le_two_mul_of_rec_sq`.
-* `\label{lemma:last-iter-bound-z}` in `main_arXiv.tex`:
+* Lemma 5 (Section V, lines 387–398; Appendix B-E, lines 801–863) in `main_arXiv.tex`:
   `le_sum_stepsize`, `div_sum_stepsize_le`, `sum_stepsize_le`, `sum_mul_sum_Ico_sq_eq`,
   `sum_stepsize_mul_sum_Ico_sq_le`, `sum_rpow_one_sub_three_mul_le_of_lt_two_thirds`,
   `sum_rpow_neg_one_le_two_mul_log`, `summable_rpow_one_sub_three_mul`,
@@ -77,7 +77,7 @@ time-average and last-iterate convergence analysis of stochastic gradient play i
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_19065
 
@@ -87,6 +87,7 @@ open Finset
 
 /-- Polynomial stepsize schedule `β_t = 1 / (t + T₀) ^ b` with shift `T₀ : ℝ` and decay exponent
 `b : ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stepsize (T₀ b : ℝ) (t : ℕ) : ℝ :=
   1 / ((t : ℝ) + T₀) ^ b
 
@@ -116,6 +117,7 @@ lemma stepsize_eq_rpow_neg {T₀ : ℝ} (hT₀ : 0 ≤ T₀) (b : ℝ) (t : ℕ)
 stepsize exponent `b`:
 `0 < lam`, `1 / 2 < b < 1`, and
 `max 1 (max (lam ^ (-(1 / b))) ((2 * b) ^ (1 / (1 - b)))) ≤ T₀`. -/
+@[nolint defsWithUnderscore]
 def IsAdmissibleStepsize (lam T₀ b : ℝ) : Prop :=
   0 < lam ∧ 1 / 2 < b ∧ b < 1 ∧
     max 1 (max (lam ^ (-(1 / b))) ((2 * b) ^ (1 / (1 - b)))) ≤ T₀
@@ -433,6 +435,7 @@ theorem stepsize_sub_succ_le_half_sq {lam T₀ b : ℝ} (h : IsAdmissibleStepsiz
 
 /-- Auxiliary noise-weight sum `S_t` defined recursively by `S_0 = 0` and
 `S_{t+1} = (1 - β_t) S_t + β_t^2`. -/
+@[expose, nolint defsWithUnderscore]
 def auxNoiseWeightSum (β : ℕ → ℝ) : ℕ → ℝ
   | 0 => 0
   | t + 1 => (1 - β t) * auxNoiseWeightSum β t + (β t) ^ 2

@@ -130,7 +130,7 @@ its `n = 2, 3` equality cases (`two_mul_choose_eq_last_one_two`,
 `two_mul_choose_eq_last_two_three_four`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset symmDiff
 
@@ -140,6 +140,7 @@ namespace Papers.arxiv_2610_32580
 
 /-- Family $\mathcal{F} = \{I \subseteq [n - 1] : \sum_{j \in I} a_j < T / 2\}$ of prefix subsets
 whose subset sum is strictly less than half of `initSum a`. -/
+@[expose]
 def lowerHalfSubsets {n : ℕ} (a : Fin n → ℕ) : Finset (Finset (Fin (n - 1))) :=
   Finset.univ.filter fun I ↦ 2 * initSubsetSum a I < initSum a
 
@@ -164,6 +165,7 @@ theorem mem_lowerHalfSubsets_iff_lt_half {n : ℕ} {a : Fin n → ℕ} {I : Fins
     omega
 
 /-- Finite set $\{t_i : t_i < T / 2\}$ of prefix subset sums strictly below `initSum a / 2`. -/
+@[expose]
 def lowerHalfSums {n : ℕ} (a : Fin n → ℕ) : Finset ℕ :=
   (initSubsetSumFinset a).filter fun t ↦ 2 * t < initSum a
 

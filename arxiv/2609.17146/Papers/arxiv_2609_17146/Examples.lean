@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Giacomo Como, Fabio Fagnani, Stephane
-   Durand, "Intervention problems in the Linear Threshold Model: a general formulation and new
-   results", arXiv:2609.17146, https://arxiv.org/abs/2609.17146. Original paper copyright (c)
+   Adapted (AI-generated Lean 4 formalization) from: Giacomo Como, Stephane Durand, Fabio
+   Fagnani, "Intervention problems in the Linear Threshold Model: a general formulation and new
+   results", arXiv:2609.17146v1, https://arxiv.org/abs/2609.17146. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -80,8 +80,7 @@ unit-linear Least Cost Influence Problem (LCIS) on line, ring, and tree graphs:
 ## Source correspondence
 
 - `Mitter-arxiv.tex`:
-  - Subsection 5.1, Example 5.4 (`\label{ex:ring0}`,
-    Figure `\ref{fig:line}`, lines 547–595):
+  - Subsection 5.1, Example 5.4 (Figure 1, lines 547–595):
     `lcisPermCost_pathGraph_one`, `lcisPermCost_pathGraph_one_of_bounds`,
     `lcisPermCost_cycleGraph_one`, `lcisPermCost_cycleGraph_one_of_bounds`,
     `lcisPermCost_pathGraph_one_const_of_le_half`,
@@ -115,7 +114,7 @@ unit-linear Least Cost Influence Problem (LCIS) on line, ring, and tree graphs:
   most `2` (such as `L_n` and `R_n`), greedy permutations are optimal if and only if their initial
   agent minimizes `\theta_i w_i` (`mem_lcisOptimalPerms_pathGraph_iff_of_le_half_of_isGreedy`,
   `mem_lcisOptimalPerms_cycleGraph_iff_of_le_half_of_isGreedy`).
-- **Endpoint degree factor in Example 5.4 (`\label{ex:ring0}`, lines 583–584)**:
+- **Endpoint degree factor in Example 5.4 (lines 583–584)**:
   Lines 583–584 express the optimal cost for `\theta_i \ge 1 / 2` jointly for `L_n` and `R_n` as
   `\min_i (1 - \theta_i) w_i + \sum_i (2 \theta_i - 1)`, substituting `w_i = 2` inside the sum.
   While exact on `R_n` (`lcisOptimalCost_cycleGraph_of_half_le`), on `L_n` the two endpoints have

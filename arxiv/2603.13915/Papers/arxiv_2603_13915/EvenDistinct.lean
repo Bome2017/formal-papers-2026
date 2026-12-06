@@ -19,23 +19,23 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 /-!
 # Excludant Generating Functions for Partitions into Distinct Even Parts
 
-Formalizes Section 5 (`\label{sec5}`) of `arXiv:2603.13915v1` (Theorems `\label{evthm1}` and
-`\label{evthm2}`), covering minimal excludants (`mex`, `moex`, `meex`) on partitions without
-repeated even parts ($\mathcal{P}_{ed}(n)$).
+Formalizes Section 6 of `arXiv:2603.13915v1` (Theorems 1.11 and 1.12), covering minimal
+excludants (`mex`, `moex`, `meex`) on partitions without repeated even parts
+($\mathcal{P}_{ed}(n)$).
 
 ## Main declarations
 
 - `hasSum_aOddEd`, `hasSum_aEvenEd`, `aEvenEd_stated_zero_index_false`: generating functions for
-  $a^o_{ed}(n)$ and $a^e_{ed}(n)$ (`\label{evthm1}`), plus disproof of the literal `n = 0` index.
+  $a^o_{ed}(n)$ and $a^e_{ed}(n)$ (Theorem 1.11), plus disproof of the literal `n = 0` index.
 - `hasSum_sigmaEdMoex_product`, `hasSum_sigmaEdMoex`, `sigmaEdMoex_stated_simplification_false`:
-  generating functions for $\sigma_{ed}\mathrm{moex}(n)$ (`\label{evthm2}`), plus disproof of the
+  generating functions for $\sigma_{ed}\mathrm{moex}(n)$ (Theorem 1.12), plus disproof of the
   mis-simplified product formula.
-- `hasSum_sigmaEdMeex`: generating function for $\sigma_{ed}\mathrm{meex}(n)$ (`\label{evthm2}`).
+- `hasSum_sigmaEdMeex`: generating function for $\sigma_{ed}\mathrm{meex}(n)$ (Theorem 1.12).
 
 ## Source correspondence
 
-Equations `\label{evneq1}`--`\label{eveqn2}`, Theorems `\label{evthm1}` and `\label{evthm2}`,
-and Section 5 (`\label{sec5}`) of `MexNew6.tex`.
+Eqs. (1.17)–(1.18), Theorems 1.11 and 1.12,
+and Section 6 of `MexNew6.tex`.
 -/
 
 public section
@@ -416,9 +416,9 @@ private lemma sum_partition_by_nat {n : ℕ} (S : Finset n.Partition) (g : n.Par
   rw [Finset.sum_congr rfl fun p hp ↦ congrArg val (Finset.mem_filter.mp hp).2, Finset.sum_const,
     smul_eq_mul, mul_comm]
 
-/-! ### 3. Theorem `\label{evthm1}`: Generating Functions for $a^o_{ed}(n)$ and $a^e_{ed}(n)$ -/
+/-! ### 3. Theorem 1.11: Generating Functions for $a^o_{ed}(n)$ and $a^e_{ed}(n)$ -/
 
-/-- **Theorem `\label{evthm1}` (first identity)**: for `‖q‖ < 1`,
+/-- **Theorem 1.11 (first identity)**: for `‖q‖ < 1`,
 $\sum_{n=0}^{\infty} a^o_{ed}(n) q^n = \frac{(-q^2; q^2)_\infty}{(q; q^2)_\infty}
 \left(\sum_{k=0}^{\infty} \frac{q^{2k^2 + k}}{(-q^2; q^2)_k} -
 \sum_{k=0}^{\infty} \frac{q^{(2k+1)(k+1)}}{(-q^2; q^2)_k}\right)$. -/
@@ -462,7 +462,7 @@ theorem hasSum_aOddEd {q : ℂ} (hq : ‖q‖ < 1) :
   rw [mul_sub, mul_one, ← pow_add,
     show 2 * k ^ 2 + k + (2 * k + 1) = (2 * k + 1) * (k + 1) by ring, sub_div]
 
-/-- **Theorem `\label{evthm1}` (second identity, repaired lower limit `k ≥ 1`)**: for `‖q‖ < 1`,
+/-- **Theorem 1.11 (second identity, repaired lower limit `k ≥ 1`)**: for `‖q‖ < 1`,
 $\sum_{n=0}^{\infty} a^e_{ed}(n) q^n = \frac{(-q^2; q^2)_\infty}{(q; q^2)_\infty}
 \sum_{k=1}^{\infty} \frac{q^{2k^2 - k}}{(-q^2; q^2)_k}$. -/
 theorem hasSum_aEvenEd {q : ℂ} (hq : ‖q‖ < 1) :
@@ -505,7 +505,7 @@ theorem hasSum_aEvenEd {q : ℂ} (hq : ‖q‖ < 1) :
     hrow
   simpa only [tsum_mul_left] using hres
 
-/-- Disproof of the literal `n = 0` lower limit in the second identity of Theorem `\label{evthm1}`
+/-- Disproof of the literal `n = 0` lower limit in the second identity of Theorem 1.11
 (`MexNew6.tex`, lines 441 and 1128): at `q = 0`, the left-hand side equals `aEvenEd 0 = 0`, whereas
 the `k = 0` term of the stated right-hand side contributes `1`. -/
 theorem aEvenEd_stated_zero_index_false :
@@ -535,7 +535,7 @@ theorem aEvenEd_stated_zero_index_false :
     mul_one]
   exact zero_ne_one
 
-/-! ### 4. Theorem `\label{evthm2}`: Generating Functions for $\sigma_{ed}\mathrm{moex}(n)$ and
+/-! ### 4. Theorem 1.12: Generating Functions for $\sigma_{ed}\mathrm{moex}(n)$ and
 $\sigma_{ed}\mathrm{meex}(n)$ -/
 
 private lemma tsum_odd_mul_sq_sub {q : ℂ} (hq : ‖q‖ < 1) :
@@ -591,7 +591,7 @@ private lemma tsum_odd_mul_sq_sub {q : ℂ} (hq : ‖q‖ < 1) :
         rw [hexp, zpow_natCast]
     rw [hlhs, show -(q ^ 2) / q = -q by field_simp [hq0]] at hjtp; rw [hjtp]; ring
 
-/-- **Theorem `\label{evthm2}` (first identity, unsimplified product from proof line 1137)**:
+/-- **Theorem 1.12 (first identity, unsimplified product from proof line 1137)**:
 for `‖q‖ < 1`,
 $\sum_{n=0}^{\infty} \sigma_{ed}\mathrm{moex}(n) q^n =
 \frac{(-q^2; q^2)_\infty (q^2; q^2)_\infty (-q; q^2)_\infty^2}{(q; q^2)_\infty}$. -/
@@ -635,7 +635,7 @@ theorem hasSum_sigmaEdMoex_product {q : ℂ} (hq : ‖q‖ < 1) :
       C * (((2 * k + 1 : ℕ) : ℂ) * (q ^ (k ^ 2) * (1 - q ^ (2 * k + 1)))) by ring,
     tsum_mul_left, tsum_odd_mul_sq_sub hq]; dsimp only [C]; ring
 
-/-- **Theorem `\label{evthm2}` (first identity, repaired simplified form of line 453)**:
+/-- **Theorem 1.12 (first identity, repaired simplified form of line 453)**:
 for `‖q‖ < 1`,
 $\sum_{n=0}^{\infty} \sigma_{ed}\mathrm{moex}(n) q^n =
 \frac{(q^2; q^2)_\infty^5}{(q^4; q^4)_\infty (q; q)_\infty^3}$. -/
@@ -674,7 +674,7 @@ theorem hasSum_sigmaEdMoex {q : ℂ} (hq : ‖q‖ < 1) :
     _ = TauCeti.qPochhammerInf (q ^ 2) (q ^ 2) ^ 4 * TauCeti.qPochhammerInf q (q ^ 2) := by
           field_simp [hne2, hne_n2]
 
-/-- Disproof of the mis-simplified product stated in Theorem `\label{evthm2}` (`MexNew6.tex`,
+/-- Disproof of the mis-simplified product stated in Theorem 1.12 (`MexNew6.tex`,
 line 453): at `q = 1 / 2`, equating the true generating function from `hasSum_sigmaEdMoex` to
 `(q^2; q^2)_∞^2 (q; q)_∞^3 / (q^4; q^4)_∞` forces `(q; q^2)_∞^6 (q^2; q^2)_∞^3 = 1`, contradicting
 `‖(1/2; 1/4)_∞‖ ≤ 1/2` and `‖(1/4; 1/4)_∞‖ ≤ 3/4`. -/
@@ -722,7 +722,7 @@ theorem sigmaEdMoex_stated_simplification_false :
       (pow_le_pow_left₀ (norm_nonneg _) h2 3) (by positivity) (by positivity)
   norm_num at hle; linarith
 
-/-- **Theorem `\label{evthm2}` (second identity)**: for `‖q‖ < 1`,
+/-- **Theorem 1.12 (second identity)**: for `‖q‖ < 1`,
 $\sum_{n=0}^{\infty} \sigma_{ed}\mathrm{meex}(n) q^n =
 2 \frac{(-q^2; q^2)_\infty}{(q; q^2)_\infty} \sigma(q^2)$. -/
 theorem hasSum_sigmaEdMeex {q : ℂ} (hq : ‖q‖ < 1) :

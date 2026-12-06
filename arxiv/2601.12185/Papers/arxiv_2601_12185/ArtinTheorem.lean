@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark L. Lewis, "On a theorem of Artin and
    the dimension of the space spanned by the rational valued characters of a group",
-   arXiv:2601.12185, https://arxiv.org/abs/2601.12185. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2601.12185 (v3), https://arxiv.org/abs/2601.12185. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -21,8 +21,8 @@ import TauCeti.RepresentationTheory.Induction.Spanning
 # Artin's Theorem (Isaacs' and Serre's Versions)
 
 This module formalizes the Möbius-inversion proof of Isaacs' version of Artin's theorem
-(Theorem 1 / `\label{artin}` of `arXiv:2601.12185v3`) as well as Serre's covering version of
-Artin's theorem from Section 1 of the paper.
+(Theorem 1, `artinandncc_2026_Oct_2026.tex:94-98` of `arXiv:2601.12185v3`) as well as Serre's
+covering version of Artin's theorem from Section 1 of the paper.
 
 ## Main declarations
 
@@ -34,23 +34,26 @@ Artin's theorem from Section 1 of the paper.
   `Papers.arxiv_2601_12185.mem_rationalCharacterSpan_of_mem_virtualCharacters`: the indicator
   functions $\Phi_o$ and all rational-valued virtual characters lie in `rationalCharacterSpan G`.
 - `Papers.arxiv_2601_12185.isaacs_artin_theorem` and
-  `Papers.arxiv_2601_12185.isaacs_artin_theorem_virtual`: **Theorem 1 (`\label{artin}`)**,
-  expressing every rational-valued character (and virtual character) as
-  $\sum_{H \text{ cyclic}} \frac{a_H}{|N_G(H) : H|} (1_H)^G$ with $a_H \in \mathbb{Z}$.
-- `Papers.arxiv_2601_12185.serre_artin_theorem`: **Theorem 4** (Serre's version of Artin's
-  theorem), characterizing subgroups $H_1, \dots, H_n$ covering $G$ up to conjugacy by every
-  character of $G$ being a $\mathbb{Q}$-linear combination of characters induced from the $H_i$.
+  `Papers.arxiv_2601_12185.isaacs_artin_theorem_virtual`: **Theorem 1**
+  (`artinandncc_2026_Oct_2026.tex:94-98`), expressing every rational-valued character (and virtual
+  character) as $\sum_{H \text{ cyclic}} \frac{a_H}{|N_G(H) : H|} (1_H)^G$ with
+  $a_H \in \mathbb{Z}$.
+- `Papers.arxiv_2601_12185.serre_artin_theorem`: **Theorem 4**
+  (`artinandncc_2026_Oct_2026.tex:123-125`, Serre's version of Artin's theorem), characterizing
+  subgroups $H_1, \dots, H_n$ covering $G$ up to conjugacy by every character of $G$ being a
+  $\mathbb{Q}$-linear combination of characters induced from the $H_i$.
 
 ## Source correspondence
 
 - `artinandncc_2026_Oct_2026.tex` (`arXiv:2601.12185v3`):
-  - Section 1, Theorem 1 (`\label{artin}`): `isaacs_artin_theorem`.
-  - Section 1, Theorem 4 (`Serre's version of Artin's theorem`): `serre_artin_theorem`.
-  - Section 2: `natCard_normalizer_nsmul_conjZPowersIndicator`,
+  - Section 1, Theorem 1 (`artinandncc_2026_Oct_2026.tex:94-98`): `isaacs_artin_theorem`.
+  - Section 1, Theorem 4 (`artinandncc_2026_Oct_2026.tex:123-125`): `serre_artin_theorem`.
+  - Section 2 (`artinandncc_2026_Oct_2026.tex:148-154`):
+    `natCard_normalizer_nsmul_conjZPowersIndicator`,
     `conjZPowersIndicator_mem_rationalCharacterSpan`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ArithmeticFunction.Moebius Pointwise
 

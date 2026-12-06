@@ -79,19 +79,19 @@ weighted sum over tokens, incurring zero Jensen amplification.
 
 Corresponds to `kvcache_compression_benchmark.tex`
 (`arXiv:2607.09683v1`):
-- Section 2 (`\label{sec:background}`, lines 188–192) and Section 4 (`\label{sec:ablation}`,
+- Section 2 (Background, lines 188–192) and Section 4 (Results I: TQ Ablation,
   lines 367–374): linearity of $T_j = \sum_i a_i V_{ij}$ in $V$ versus score-domain perturbations
   on the K-path.
-- Section 5 (`\label{sec:validation}`, paragraph "Jensen's inequality", lines 435–444):
+- Section 5 (Results II: Statistical Validation, paragraph "Jensen's inequality", lines 435–444):
   $\mathbb{E}[\exp(s + \varepsilon)] = \exp(s) \cdot \exp(\sigma^2 / 2)$ for
   $\varepsilon \sim \mathcal{N}(0, \sigma^2)$ with $\sigma^2 \propto \|e\|^2 / m$, strict
   amplification through $\exp$, and zero Jensen amplification on V-path corrections.
-- Section 5 (`\label{sec:validation}`, paragraph "$m$ controls the SQ gap", lines 446–450):
+- Section 5 (paragraph "$m$ controls the SQ gap", lines 446–450):
   $1/m$ variance scaling comparison as the projection count $m$ increases.
 
 ## Formalization Notes
 
-- Section 5 (`\label{sec:validation}`, line 435 of `arXiv:2607.09683v1`) states: *"The softmax
+- Section 5 (line 435 of `arXiv:2607.09683v1`) states: *"The softmax
   is convex in its argument: $\mathbb{E}[\exp(s + \varepsilon)] = \exp(s) \cdot
   \exp(\sigma^2/2)$."* While the unnormalized exponential numerator $\exp(\cdot)$ is strictly
   convex on $\mathbb{R}$ and the log-normalizer $\mathrm{logSumExp}$ is convex on $\mathbb{R}^S$,
@@ -103,7 +103,7 @@ Corresponds to `kvcache_compression_benchmark.tex`
   `![0, 0]`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal

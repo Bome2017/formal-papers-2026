@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Pratik Shastri, Sophus Valentin
-   Willumsgaard, "A Quadratic Lower Bound for Noncommutative Circuits", arXiv:2604.20575,
-   https://arxiv.org/abs/2604.20575. Original paper copyright (c) 2026 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Pratik Shastri,
+   "A Quadratic Lower Bound for Noncommutative Circuits", arXiv:2604.20575v1,
+   https://arxiv.org/abs/2604.20575. Original paper copyright (c) 2026 Pratik Shastri,
+   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
+   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by
+   the original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2604_20575.SpanningSet
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Main Quadratic Lower Bound for Noncommutative Circuits
 
-This module formalizes Section 5 and the Introduction theorems of `arXiv:2604.20575`:
+This module formalizes Section 5 and the Introduction theorems of `arXiv:2604.20575v1`:
 * the master inequality (equation (5.1)): $n^n \le (s + n + 1)\sum_{r=0}^n s^r / r!$;
 * the explicit lower bound $s > n^2 / (2e)$ for every $n \ge 1$ (and $s \ge n^2 / (2e)$ for all
   $n \in \mathbb{N}$);

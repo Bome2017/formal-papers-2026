@@ -24,8 +24,10 @@ Formalization of Sections 2, 3, and 5 of Ting-Wu Chang, Liang-Ting Chen, and Shi
 
 ## Main results
 
+* `Papers.arxiv_2603_27302.eq_foldN_iff`: universal property of `foldN` (`main.tex:584-620`).
 * `Papers.arxiv_2603_27302.dragonU_eq_foldN`,
-  `Papers.arxiv_2603_27302.dragonF_eq_foldN`: `foldN` representations (`main.tex:599-603`).
+  `Papers.arxiv_2603_27302.dragonF_eq_foldN`,
+  `Papers.arxiv_2603_27302.dragonF_eq_unfold_foldN`: `foldN` representations (`main.tex:599-620`).
 * `Papers.arxiv_2603_27302.exists_interleave_lr_ne_unfold`: counterexample showing the pointwise
   step identity fails for arbitrary turn lists (`main.tex:606-608`).
 * `Papers.arxiv_2603_27302.length_dragonF`, `Papers.arxiv_2603_27302.odd_length_dragonF`:
@@ -44,20 +46,27 @@ public section
 
 namespace Papers.arxiv_2603_27302
 
+/-- Universal property of `foldN`: a function `h : ℕ → α` equals `foldN f e` if and only if
+`h 0 = e` and `∀ n, h (n + 1) = f (h n)` (`main.tex:584-620`). -/
+theorem eq_foldN_iff {α : Type*} (h : ℕ → α) (f : α → α) (e : α) :
+    h = foldN f e ↔ h 0 = e ∧ ∀ n : ℕ, h (n + 1) = f (h n) := by
+  constructor
+  · rintro rfl
+    exact ⟨foldN_zero f e, foldN_succ f e⟩
+  · rintro ⟨h0, hs⟩
+    funext n
+    induction n with
+    | zero => rw [foldN_zero, h0]
+    | succ n ih => rw [hs, ih, foldN_succ]
+
 /-- `dragonU` expressed as a natural-number fold `foldN` (`main.tex:599-600`). -/
 theorem dragonU_eq_foldN :
-    dragonU = foldN (fun ts ↦ ts ++ [.L] ++ ts.reverse.map inv) [] := by
-  funext n
-  induction n with
-  | zero => simp
-  | succ n ih => simp [ih]
+    dragonU = foldN (fun ts ↦ ts ++ [.L] ++ ts.reverse.map inv) [] :=
+  (eq_foldN_iff dragonU _ []).mpr ⟨dragonU_zero, dragonU_succ⟩
 
 /-- `dragonF` expressed as a natural-number fold `foldN` (`main.tex:602-603`). -/
-theorem dragonF_eq_foldN : dragonF = foldN (interleave lr) [] := by
-  funext n
-  induction n with
-  | zero => simp
-  | succ n ih => simp [ih]
+theorem dragonF_eq_foldN : dragonF = foldN (interleave lr) [] :=
+  (eq_foldN_iff dragonF _ []).mpr ⟨dragonF_zero, dragonF_succ⟩
 
 /-- The fold-step identity `lr ▷ ts = ts ++ [L] ++ ts.reverse.map inv` does not hold for all
 lists `ts : Curve` (`main.tex:606-608`). -/
@@ -111,20 +120,20 @@ theorem dragonF_succ_eq_unfold (n : ℕ) :
         _ = dragonF (m + 2) ++ [.L] ++ (dragonF (m + 2)).reverse.map inv := by
               rw [← dragonF_succ]
 
-/-- Pointwise equivalence of the unfolding and folding constructions (`main.tex:612-645`). -/
-theorem dragonU_eq_dragonF_apply (n : ℕ) : dragonU n = dragonF n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc
-      dragonU (n + 1)
-          = dragonU n ++ [.L] ++ (dragonU n).reverse.map inv := dragonU_succ n
-      _ = dragonF n ++ [.L] ++ (dragonF n).reverse.map inv := by rw [ih]
-      _ = dragonF (n + 1) := (dragonF_succ_eq_unfold n).symm
+/-- `dragonF` expressed via the unfolding step of `dragonU`, using `eq_foldN_iff` and
+`eq:dragonF-rec` (`main.tex:611-620`). -/
+theorem dragonF_eq_unfold_foldN :
+    dragonF = foldN (fun ts ↦ ts ++ [.L] ++ ts.reverse.map inv) [] :=
+  (eq_foldN_iff dragonF _ []).mpr ⟨dragonF_zero, dragonF_succ_eq_unfold⟩
 
-/-- Functional equivalence of the unfolding and folding constructions (`main.tex:572`). -/
+/-- Functional equivalence of the unfolding and folding constructions (`main.tex:572`), deduced
+from the universal property of `foldN` and `eq:dragonF-rec` (`main.tex:611-620`). -/
 theorem dragonU_eq_dragonF : dragonU = dragonF :=
-  funext dragonU_eq_dragonF_apply
+  dragonU_eq_foldN.trans dragonF_eq_unfold_foldN.symm
+
+/-- Pointwise equivalence of the unfolding and folding constructions (`main.tex:612-645`). -/
+theorem dragonU_eq_dragonF_apply (n : ℕ) : dragonU n = dragonF n :=
+  congrFun dragonU_eq_dragonF n
 
 /-- Length of the order-`n` unfolded dragon curve is `2 ^ n - 1`. -/
 @[simp]

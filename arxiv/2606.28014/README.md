@@ -12,7 +12,7 @@
 
 ## Overview & Scope
 
-This directory contains a complete Lean 4 formalization of every mathematical definition, proposition, theorem, and corollary in the compiled source `Garrity-Fox_Tree_Structure.tex` (`arXiv:2606.28014v2`, Sections 2–12; Section 1 is introductory and Section 13 is a brief concluding comparison with Siukaev's work containing no new formal claims). General measurable and measure-preserving natural extension theory (including Rohlin's inverse-limit model, universal property, and factor/finite-measure ergodicity equivalence) is formalized in [`PaperLib/Dynamics/Ergodic/NaturalExtension.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Dynamics/Ergodic/NaturalExtension.lean) and instantiated across the paper's four dynamical systems. All paper declarations reside inside `namespace Papers.arxiv_2606_28014` and are re-exported by [`Papers/arxiv_2606_28014.lean`](Papers/arxiv_2606_28014/).
+This directory contains a complete Lean 4 formalization of every mathematical definition, proposition, theorem, and corollary in the compiled source `Garrity-Fox_Tree_Structure.tex` (`arXiv:2606.28014v2`, Sections 2–12; Section 1 is introductory and Section 13 is a brief concluding comparison with Siukaev's work containing no new formal claims). General measurable and measure-preserving natural extension theory (including Rohlin's inverse-limit model, universal property, and factor/finite-measure ergodicity equivalence) is formalized in [`PaperLib/Dynamics/Ergodic/NaturalExtension.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Dynamics/Ergodic/NaturalExtension.lean) and instantiated across the paper's four dynamical systems. All paper declarations reside inside `namespace Papers.arxiv_2606_28014`.
 
 Minor typographical, indexing, sign, and domain-bound discrepancies in compiled displays of `Garrity-Fox_Tree_Structure.tex` are documented collegially under `## Formalization Notes` below, alongside verified counterexample theorems to the printed formulas, proved sharp repairs, and full downstream proofs (no compiled results are refuted or omitted).
 
@@ -52,7 +52,7 @@ All compiled results in `Garrity-Fox_Tree_Structure.tex` (`arXiv:2606.28014v2`) 
 
 8. **Sign convention in base map Jacobians (Section 12, Proposition 12.1, `Garrity-Fox_Tree_Structure.tex`, `arXiv:2606.28014v2`)**:
    - *Printed statement*: Proposition 12.1 writes $\mathrm{Jacobian}(T_0) = 1 / t_1^{m+1}$, $\mathrm{Jacobian}(T_1) = 1 / (1 - t_m)^{m+1}$, and $\mathrm{Jacobian}(G) = 1 / t_1^{m+1}$ without absolute value bars (note that `Garrity-Fox_Tree_Structure.tex`, `arXiv:2606.28014v2`, already fixed an earlier `v1` missing subscript on $t_m$ in $\mathrm{Jacobian}(T_1)$).
-   - *Resolution*: Clarifying the paper's convention as $|\det Df|$ on the open branch domains: because $T_0^A$ and $G_n^A$ perform a cyclic coordinate shift on $\mathbb{R}^m$ of sign $(-1)^m$, their signed Jacobian determinants are $(-1)^m / t_1^{m+1}$ (negative for odd $m$, witnessed at $m = 1, t = 3/4$ in `affineBaseStepZero_jacobian_sign_counterexample` in [`JacobianDeterminants.lean`](Papers/arxiv_2606_28014/JacobianDeterminants.lean)), while $\det DT_1^A = 1 / (1 - t_m)^{m+1}$. Both the exact signed determinants (`det_fderiv_affineBaseStepZero`, `det_fderiv_affineBaseStepOne`, `det_fderiv_affineBaseFastStep`) and the unsigned Jacobian determinants (`abs_det_fderiv_affineBaseStepZero`, `abs_det_fderiv_affineBaseStepOne`, `abs_det_fderiv_affineBaseFastStep`) are proved in [`JacobianDeterminants.lean`](Papers/arxiv_2606_28014/JacobianDeterminants.lean).
+   - *Resolution*: Clarifying the paper's convention as $|\det Df|$ on the open branch domains: because $T_0^A$ and $G_n^A$ perform a cyclic coordinate shift on $\mathbb{R}^m$ of sign $(-1)^m$, their signed Jacobian determinants are $(-1)^m / t_1^{m+1}$ (negative for odd $m$, witnessed at $m = 1, t = 3/4$ in `affineBaseStepZero_jacobian_sign_counterexample` in [`JacobianDeterminants.lean`](Papers/arxiv_2606_28014/JacobianDeterminants.lean)), while $\det DT_1^A = 1 / (1 - t_m)^{m+1}$. Both the exact signed determinants (`det_fderiv_affineBaseStepZero`, `det_fderiv_affineBaseStepOne`, `det_fderiv_affineBaseFastStep`, `det_fderiv_affineBaseTriMap_zero`, `det_fderiv_affineBaseTriMap_one`, `det_fderiv_affineBaseFastMap`) and the unsigned Jacobian determinants (`abs_det_fderiv_affineBaseStepZero`, `abs_det_fderiv_affineBaseStepOne`, `abs_det_fderiv_affineBaseFastStep`) are proved in [`JacobianDeterminants.lean`](Papers/arxiv_2606_28014/JacobianDeterminants.lean).
 
 ## Module Map
 
@@ -105,5 +105,5 @@ Build the full paper target and check axioms:
 
 ```bash
 lake build
-lake exe axioms --module Papers.arxiv_2606_28014
+lake exe axioms --module Papers.arxiv_2606_28014.ErgodicNaturalExtension --module Papers.arxiv_2606_28014.NaturalExtension
 ```

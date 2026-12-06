@@ -56,18 +56,17 @@ and a concrete non-convex quadratic knapsack benchmark instance from Sections 2.
 
 ## Source correspondence
 
-- `\label{sec:BC}` (`arxiv.tex` lines 556–576): `branchLeaderLeCut`, `branchLeaderGeCut`,
+- §2.5 (`arxiv.tex` lines 556–576): `branchLeaderLeCut`, `branchLeaderGeCut`,
   `branchFollowerLeCut`, `branchFollowerGeCut`,
   `NodeRelaxation.carrier_inter_intProd_subset_branchLeader`,
   `NodeRelaxation.carrier_inter_intProd_subset_branchFollower`, `boxWidth`, `BCSubproblem`,
   `BCSubproblem.root`, `ILPQILP.bilevelBranchAndCut`.
-- `\label{thm:convergence}` (`arxiv.tex` lines 563–574, Theorem 7): `ILPQILP.thm_convergence`.
-- `\label{section:redundantDisjunctions}` and `\label{sec:implCGLP}` (`arxiv.tex` lines 666–668,
-  797–804, and 836–841): `ILPQILP.bilevelBranchAndCutRedundant`,
-  `ILPQILP.thm_convergence_with_redundancy`, `closedFormActiveDisjuncts`,
-  `NodeRelaxation.isRedundantDisjunct_of_notMem_closedForm`,
+- Theorem 7 (`arxiv.tex` lines 563–574): `ILPQILP.thm_convergence`.
+- §3.1 and §4.3 (`arxiv.tex` lines 666–668, 797–804, and 836–841):
+  `ILPQILP.bilevelBranchAndCutRedundant`, `ILPQILP.thm_convergence_with_redundancy`,
+  `closedFormActiveDisjuncts`, `NodeRelaxation.isRedundantDisjunct_of_notMem_closedForm`,
   `ILPQILP.thm_convergence_closedForm_redundancy`.
-- `\label{sec:instances}` (`arxiv.tex` lines 907–916, `BNQKP`): `bnqkpBenchmark`,
+- §5.1 (`arxiv.tex` lines 907–916, `BNQKP`): `bnqkpBenchmark`,
   `bnqkpBenchmark_isBoundedSLR`, `bnqkpBenchmark_joint_nonvacuity`.
 
 ## Formalization Notes
@@ -860,9 +859,9 @@ in finitely many steps and solves `P` to global optimality. -/
 theorem ILPQILP.thm_convergence_with_redundancy (P : ILPQILP n₁ n₂ m₁ m₂) (hbdd : P.IsBoundedSLR)
     (activeSel : ∀ {mCut : ℕ}, NodeRelaxation n₁ n₂ m₁ m₂ mCut → WithTop ℝ → (Fin n₂ → ℤ) →
       Finset (DisjunctIdx m₂ n₂))
-    (hSel : ∀ {mCut : ℕ} (Rnode : NodeRelaxation n₁ n₂ m₁ m₂ mCut) (UB : WithTop ℝ)
-      (Δŷ : Fin n₂ → ℤ), Rnode.prob = P →
-        ∀ k, k ∉ activeSel Rnode UB Δŷ → Rnode.IsRedundantDisjunct UB Δŷ k) :
+    (hSel : ∀ {mCut : ℕ} (_Rnode : NodeRelaxation n₁ n₂ m₁ m₂ mCut) (UB : WithTop ℝ)
+      (Δŷ : Fin n₂ → ℤ), _Rnode.prob = P →
+        ∀ k, k ∉ activeSel _Rnode UB Δŷ → _Rnode.IsRedundantDisjunct UB Δŷ k) :
     1 ≤ (P.bilevelBranchAndCutRedundant hbdd activeSel hSel).2 ∧
       (∀ z, (P.bilevelBranchAndCutRedundant hbdd activeSel hSel).1 = some z →
         ¬ P.IsBilevelInfeasible z) ∧

@@ -54,7 +54,7 @@ sums, and continuity of `Real.realConv` for bounded integrable kernels.
 
 ## Source correspondence
 
-Corresponds to Subsection `\label{subsec:setup}` and the convolution/CSB steps of
+Corresponds to Subsection 2.1 and the convolution/CSB steps of
 `main.tex` (`arXiv:2610.36207`).
 
 ## Formalization Notes
@@ -62,7 +62,7 @@ Corresponds to Subsection `\label{subsec:setup}` and the convolution/CSB steps o
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_36207
 
@@ -72,6 +72,7 @@ open scoped Topology
 section Tilde
 
 /-- The spatial reversal `tilde f x = f (-x)` of `f : ℝ → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def tilde (f : ℝ → ℝ) (x : ℝ) : ℝ := f (-x)
 
 /-- Definitional unfolding of `tilde`. -/
@@ -119,6 +120,7 @@ end Tilde
 section StepIndicatorAndTent
 
 /-- The half-open interval indicator `1_{[a, b)}` on `ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stepIndicator (a b : ℝ) : ℝ → ℝ :=
   Set.indicator (Set.Ico a b) (1 : ℝ → ℝ)
 
@@ -191,6 +193,7 @@ theorem integral_stepIndicator_sq (a b : ℝ) :
   simp_rw [stepIndicator_sq]; exact integral_stepIndicator a b
 
 /-- The unit tent function `tent x = max 0 (1 - |x|)`. -/
+@[expose, nolint defsWithUnderscore]
 def tent (x : ℝ) : ℝ := max 0 (1 - |x|)
 
 /-- Definitional unfolding of `tent`. -/
@@ -477,6 +480,7 @@ end ConvolutionAndInnerProduct
 section BoxMollifier
 
 /-- Normalized symmetric box mollifier `(2η)⁻¹ · 1_{(-η, η)}`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def boxMollifier (η : ℝ) : ℝ → ℝ :=
   fun x ↦ (2 * η)⁻¹ * Set.indicator (Set.Ioo (-η) η) 1 x
 

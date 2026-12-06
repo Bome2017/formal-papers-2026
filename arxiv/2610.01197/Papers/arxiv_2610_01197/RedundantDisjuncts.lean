@@ -45,21 +45,19 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{section:redundantDisjunctions}` and `\label{lemma:generalRedundancy}` (`arxiv.tex`
-  lines 587–603, Lemma 8): `NodeRelaxation.IsRedundantDisjunct`,
+- §3.1 and Lemma 8 (`arxiv.tex` lines 587–603): `NodeRelaxation.IsRedundantDisjunct`,
   `NodeRelaxation.isRedundantDisjunct_top_iff`, `NodeRelaxation.IsRedundantDisjunct.mono_ub`,
   `NodeRelaxation.lemma_generalRedundancy`.
-- `\label{lemma:Fischetti17redundant}` (`arxiv.tex` lines 607–612, Lemma 9):
+- Lemma 9 (`arxiv.tex` lines 607–612):
   `ILPQILP.disjunct_follower_inter_halfspace_eq_empty`,
   `ILPQILP.disjunct_follower_inter_slrRel_eq_empty`, `NodeRelaxation.lemma_Fischetti17redundant`.
-- `\label{lemma:unifiedRedundancy}` and `\label{sec:redundancy_check}` (`arxiv.tex` lines 617–649
-  and 797–804, Lemma 10): `NodeRelaxation.HasBoxBounds`,
+- Lemma 10 and §4.2 (`arxiv.tex` lines 617–649 and 797–804): `NodeRelaxation.HasBoxBounds`,
   `NodeRelaxation.lemma_unifiedRedundancy_gen`, `NodeRelaxation.lemma_unifiedRedundancy_lo`,
   `NodeRelaxation.lemma_unifiedRedundancy_hi`, `NodeRelaxation.lemma_unifiedRedundancy_linking`.
-- `\label{lemma:RO}` (`arxiv.tex` lines 653–668, Lemma 11): `NodeRelaxation.disjunctIPSet`,
+- Lemma 11 (`arxiv.tex` lines 653–668): `NodeRelaxation.disjunctIPSet`,
   `NodeRelaxation.exists_min_disjunctIPSet`, `NodeRelaxation.lemma_RO`,
   `NodeRelaxation.lemma_RO_incumbent`.
-- `\label{sec:implCGLP}` (`arxiv.tex` lines 666–668, 816–818, and 836–842):
+- §4.3 (`arxiv.tex` lines 666–668, 816–818, and 836–842):
   `NodeRelaxation.IsCGLPDualFeasibleOn.valid_on_improving_feasible`, `dummyPruneCut`,
   `NodeRelaxation.prune_of_all_redundant`, `ILPQILP.objDisjunctCut`,
   `NodeRelaxation.objDisjunctCut_valid_on_improving_feasible`,

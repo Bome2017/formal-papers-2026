@@ -63,24 +63,26 @@ limits, and deterministic support stabilization under the safeguard of `arXiv:26
   `Papers.arxiv_2606_28124.sufficient_descent_of_accept`,
   `Papers.arxiv_2606_28124.antitone_obj_of_relError`,
   `Papers.arxiv_2606_28124.tendsto_obj_and_deltas_of_subproblemAccuracy`,
+  `Papers.arxiv_2606_28124.activeSupportPGTrial`,
+  `Papers.arxiv_2606_28124.activeSupportPGTrial_def`,
   `Papers.arxiv_2606_28124.isBasicFeasible_of_pg_candidate_cluster`,
+  `Papers.arxiv_2606_28124.exists_backtracking_activeSupportPGTrial_of_lipschitzGradOnBounded`,
   `Papers.arxiv_2606_28124.isBasicFeasible_of_pg_candidate_cluster_of_lipschitzGradOnBounded`.
 - `Papers.arxiv_2606_28124.safeguardAdmissible_nonempty_of_init`,
   `Papers.arxiv_2606_28124.eventual_fullSupport_stabilization_of_safeguard`.
 
 ## Source correspondence
 
-- `\label{sec:res-cw}`, `\label{eq:projected-subspace-candidate}`: `prelimDir`, `reducedObj`,
-  `hasFDerivAt_reducedObj`, `IsProjectedSubspaceCandidate` (`\label{eq:Udef}` Gram-Schmidt/QR
+- Section 3.1, Eq. (9): `prelimDir`, `reducedObj`,
+  `hasFDerivAt_reducedObj`, `IsProjectedSubspaceCandidate` (Eq. (8) Gram-Schmidt/QR
   construction is abstracted via a general `LinearIsometry` `U`).
-- `\label{eq:active-coordinate-value}`,
-  `\label{eq:simple-cw-update}`: `activeCoordMinVal`, `IsActiveCoordRefinementIndex`,
+- Eq. (10), Eq. (19): `activeCoordMinVal`, `IsActiveCoordRefinementIndex`,
   `activeCoordBestVal`, `simpleCWPlus`, `simpleCWMinus`, `simpleCWCandidates`, `simpleCWBestVal`,
   `IsActiveCoordStepsize`, `IsActiveCoordOrSimpleCWStep`, `zcwWarmStart`.
-- `\label{ass:bounded-sublevel}`, `\label{eq:Omega-hat-safeguard}`:
+- Assumption 1, Eq. (28):
   `feasibleSublevel`, `LipschitzGradOnBounded`, `candMin`, `candGap`, `safeguardAdmissible`,
   `sufficient_descent_of_accept`, `tendsto_obj_and_deltas_of_subproblemAccuracy`.
-- `\label{lem:eventual-full-support-stabilization}`, `\label{eq:full-support-alpha-init}`:
+- Lemma 6, Eq. (30):
   `safeguardAdmissible_nonempty_of_init`, `eventual_fullSupport_stabilization_of_safeguard`.
 
 ## Formalization Notes
@@ -88,7 +90,7 @@ limits, and deterministic support stabilization under the safeguard of `arXiv:26
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Gradient InnerProductSpace Topology
@@ -107,6 +109,7 @@ variable {n m : ℕ}
 
 /-- Preliminary reservoir direction `d_ℓ` retaining coordinates in `activeSupport x ∪ {j}` of
 `r - x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def prelimDir (x r : EuclideanSpace ℝ (Fin n)) (j : Fin n) :
     EuclideanSpace ℝ (Fin n) := embedSupport (activeSupport x ∪ {j}) (restrictSupport _ (r - x))
 /-- Definitional unfolding of `prelimDir`. -/
@@ -131,6 +134,7 @@ theorem l0Norm_prelimDir_le (x r : EuclideanSpace ℝ (Fin n)) (j : Fin n) :
   (l0Norm_embedSupport_le _ _).trans <| by simpa using Finset.card_union_le (activeSupport x) {j}
 
 /-- Reduced subspace objective $\phi(\alpha) = f(x + U\alpha)$ over an orthonormal basis `U`. -/
+@[expose, nolint defsWithUnderscore]
 def reducedObj (f : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n))
     (U : EuclideanSpace ℝ (Fin m) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n))
     (α : EuclideanSpace ℝ (Fin m)) : ℝ := f (x + U α)
@@ -168,6 +172,7 @@ theorem hasGradientAt_reducedObj {f : EuclideanSpace ℝ (Fin n) → ℝ}
   rw [hasGradientAt_iff_hasFDerivAt, toDual_eq_innerSL]; exact hasFDerivAt_reducedObj U hf
 
 /-- Projected subspace candidate predicate. -/
+@[expose, nolint defsWithUnderscore]
 def IsProjectedSubspaceCandidate (C : Set (EuclideanSpace ℝ (Fin n))) (s : ℕ)
     (x : EuclideanSpace ℝ (Fin n)) (U : EuclideanSpace ℝ (Fin m) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n))
     (αStar : EuclideanSpace ℝ (Fin m)) (xPlus : EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -201,6 +206,7 @@ section SimpleCWAndWarmStart
 variable {n : ℕ}
 
 /-- Simple-CW $+$-swap candidate $x_+^{q \to j} = x - x_q e_q + x_q e_j$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def simpleCWPlus (x : EuclideanSpace ℝ (Fin n)) (q j : Fin n) :
     EuclideanSpace ℝ (Fin n) :=
   x - x q • EuclideanSpace.single q 1 + x q • EuclideanSpace.single j 1
@@ -215,6 +221,7 @@ theorem simpleCWPlus_apply (x : EuclideanSpace ℝ (Fin n)) (q j i : Fin n) :
   simp [simpleCWPlus_def, PiLp.single_apply]
 
 /-- Simple-CW $-$-swap candidate $x_-^{q \to j} = x - x_q e_q - x_q e_j$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def simpleCWMinus (x : EuclideanSpace ℝ (Fin n)) (q j : Fin n) :
     EuclideanSpace ℝ (Fin n) :=
   x - x q • EuclideanSpace.single q 1 - x q • EuclideanSpace.single j 1
@@ -229,6 +236,7 @@ theorem simpleCWMinus_apply (x : EuclideanSpace ℝ (Fin n)) (q j i : Fin n) :
   simp [simpleCWMinus_def, PiLp.single_apply]
 
 /-- Simple-CW candidate set $\mathcal{S}_{\mathrm{CW}}(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def simpleCWCandidates (kind : SymmetryKind) (x : EuclideanSpace ℝ (Fin n))
     (q j : Fin n) : Set (EuclideanSpace ℝ (Fin n)) :=
   match kind with
@@ -345,6 +353,7 @@ theorem simpleCWCandidates_subset_feasible {s : ℕ} {kind : SymmetryKind}
         hminus_supp, hminus_l0⟩
 
 /-- ZCW restricted subproblem warm start $\tilde{x}^k$ transferring `x q` onto coordinate `j`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def zcwWarmStart (x : EuclideanSpace ℝ (Fin n)) (q j : Fin n) :
     EuclideanSpace ℝ (Fin n) := simpleCWPlus x q j
 /-- Definitional unfolding of `zcwWarmStart`. -/
@@ -381,6 +390,7 @@ theorem zcwWarmStart_mem_liftedFixedSupport {kind : SymmetryKind}
 
 /-- Minimum objective value $f_i^k = \inf_{t \in \mathbb{R}} f(x + t e_i)$ attainable along
 coordinate `i`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def activeCoordMinVal (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) : ℝ :=
   sInf (Set.range fun t : ℝ ↦ f (x + t • EuclideanSpace.single i 1))
@@ -403,6 +413,7 @@ theorem activeCoordMinVal_le_self {f : EuclideanSpace ℝ (Fin n) → ℝ} {x : 
 
 /-- Active-coordinate refinement index predicate: `i₁`
 minimizes `activeCoordMinVal f x i` over `i ∈ activeSupport x`. -/
+@[expose, nolint defsWithUnderscore]
 def IsActiveCoordRefinementIndex (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (i₁ : Fin n) : Prop :=
   i₁ ∈ activeSupport x ∧
@@ -426,6 +437,7 @@ theorem exists_isActiveCoordRefinementIndex (f : EuclideanSpace ℝ (Fin n) → 
 
 /-- Optimal active-coordinate refinement value
 $D_1^k = \min_{i \in I_1(x)} f_i^k$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def activeCoordBestVal (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   sInf ((fun i ↦ activeCoordMinVal f x i) '' (activeSupport x : Set (Fin n)))
@@ -446,6 +458,7 @@ theorem activeCoordBestVal_eq_of_isActiveCoordRefinementIndex
   exact hi₁.2 i hi
 
 /-- Simple-CW swap value $D_2^k = \min \{f(y) : y \in \mathcal{S}_{\mathrm{CW}}(x)\}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def simpleCWBestVal (kind : SymmetryKind) (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (q j : Fin n) : ℝ :=
   sInf (f '' simpleCWCandidates kind x q j)
@@ -477,6 +490,7 @@ theorem simpleCWBestVal_type2 (f : EuclideanSpace ℝ (Fin n) → ℝ)
 
 /-- Optimal 1D active-coordinate stepsize predicate:
 `t₁` minimizes `t ↦ f (x + t • e_i)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsActiveCoordStepsize (f : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n))
     (i : Fin n) (t₁ : ℝ) : Prop :=
   ∀ t : ℝ, f (x + t₁ • EuclideanSpace.single i 1) ≤ f (x + t • EuclideanSpace.single i 1)
@@ -503,10 +517,11 @@ theorem activeCoordMinVal_eq_of_isActiveCoordStepsize {f : EuclideanSpace ℝ (F
     (le_csInf ⟨_, t₁, rfl⟩ fun _ ⟨t, ht⟩ ↦ ht ▸ ht₁ t)
 
 /-- Step **S1c** active-coordinate vs. simple-CW update relation
-(`\label{eq:active-coordinate-update}`--`\label{eq:simple-cw-update}`): when
+(Eqs. (17)–(19)): when
 `activeCoordBestVal f x < simpleCWBestVal kind f x q j`, `xNext` takes a minimizing 1D step along
 an optimal active coordinate `i₁`; otherwise `xNext` minimizes `f` over
 `simpleCWCandidates kind x q j`. -/
+@[expose, nolint defsWithUnderscore]
 def IsActiveCoordOrSimpleCWStep (kind : SymmetryKind) (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (q j : Fin n) (xNext : EuclideanSpace ℝ (Fin n)) : Prop :=
   (activeCoordBestVal f x < simpleCWBestVal kind f x q j →
@@ -551,6 +566,7 @@ section AssumptionsAndDescent
 variable {n : ℕ}
 
 /-- Feasible initial sublevel set $\mathcal L(x^0) = \{x \in C \cap C_s : f(x) \le f(x^0)\}$. -/
+@[expose, nolint defsWithUnderscore]
 def feasibleSublevel (C : Set (EuclideanSpace ℝ (Fin n))) (s : ℕ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (x0 : EuclideanSpace ℝ (Fin n)) :
     Set (EuclideanSpace ℝ (Fin n)) := {x ∈ C ∩ sparseSet n s | f x ≤ f x0}
@@ -590,6 +606,7 @@ theorem bddBelow_feasibleSublevel {C : Set (EuclideanSpace ℝ (Fin n))} (hC : I
   ((isCompact_feasibleSublevel hC s hf hbdd).image hf).bddBelow
 
 /-- Differentiability of `f` with gradient `g` Lipschitz on bounded subsets of `C`. -/
+@[expose, nolint defsWithUnderscore]
 def LipschitzGradOnBounded (C : Set (EuclideanSpace ℝ (Fin n))) (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) : Prop :=
   (∀ x, HasFDerivAt f (innerSL ℝ (g x)) x) ∧
@@ -618,6 +635,7 @@ theorem LipschitzGradOnBounded.continuous {C : Set (EuclideanSpace ℝ (Fin n))}
   continuous_iff_continuousAt.mpr fun x ↦ (hlip.1 x).continuousAt
 
 /-- Minimum objective value $\min_{z \in \Omega^k} f(z)$ over a candidate set `Ωk`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def candMin (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (Ωk : Set (EuclideanSpace ℝ (Fin n))) : ℝ := sInf (f '' Ωk)
 /-- Definitional unfolding of `candMin`. -/
@@ -628,6 +646,7 @@ theorem candMin_le (f : EuclideanSpace ℝ (Fin n) → ℝ) {Ωk : Set (Euclidea
     (hfin : Ωk.Finite) {z : EuclideanSpace ℝ (Fin n)} (hz : z ∈ Ωk) : candMin f Ωk ≤ f z :=
   csInf_le (hfin.image f).bddBelow ⟨z, hz, rfl⟩
 /-- Candidate optimality gap $\delta^k = f(x^k) - \min_{z \in \Omega^k} f(z)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def candGap (f : EuclideanSpace ℝ (Fin n) → ℝ) (xk : EuclideanSpace ℝ (Fin n))
     (Ωk : Set (EuclideanSpace ℝ (Fin n))) : ℝ := f xk - candMin f Ωk
 /-- Definitional unfolding of `candGap`. -/
@@ -639,6 +658,7 @@ theorem candGap_nonneg (f : EuclideanSpace ℝ (Fin n) → ℝ) {xk : EuclideanS
     0 ≤ candGap f xk Ωk := sub_nonneg.mpr (candMin_le f hfin hx)
 
 /-- Safeguarded admissible candidate set $\widehat{\Omega}^k$. -/
+@[expose, nolint defsWithUnderscore]
 def safeguardAdmissible (s : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (xk : EuclideanSpace ℝ (Fin n)) (Ωk : Set (EuclideanSpace ℝ (Fin n))) (α δ_supp : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
@@ -663,7 +683,7 @@ theorem nonneg_inexactness_of_accept {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {Ωk : Set (EuclideanSpace ℝ (Fin n))} {xNext : EuclideanSpace ℝ (Fin n)} {ξ : ℝ}
     (hxNext : xNext ∈ Ωk) (hfin : Ωk.Finite) (hacc : f xNext ≤ candMin f Ωk + ξ) : 0 ≤ ξ := by
   have hmin := candMin_le f hfin hxNext; linarith
-/-- Sufficient descent inequality `\label{eq:actdec}`: `candGap f xk Ωk - ξ ≤ f xk - f xNext`. -/
+/-- Sufficient descent inequality (Eq. (34)): `candGap f xk Ωk - ξ ≤ f xk - f xNext`. -/
 theorem sufficient_descent_of_accept {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {xk xNext : EuclideanSpace ℝ (Fin n)} {Ωk : Set (EuclideanSpace ℝ (Fin n))} {ξ : ℝ}
     (hacc : f xNext ≤ candMin f Ωk + ξ) : candGap f xk Ωk - ξ ≤ f xk - f xNext := by
@@ -827,32 +847,222 @@ theorem isBasicFeasible_of_pg_candidate_cluster {C B : Set (EuclideanSpace ℝ (
     ⟨hxStar_feas, fun L' hL' ↦ ?_⟩
   obtain rfl := (isSuperSupport_iff_eq_activeSupport hfull).mp hL'; exact hfix
 
+/-- Restricted projected-gradient trial point on `activeSupport x` with step size `1 / L`. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def activeSupportPGTrial (C : Set (EuclideanSpace ℝ (Fin n))) (L : ℝ)
+    (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
+    EuclideanSpace ℝ (Fin n) :=
+  embedSupport (activeSupport x)
+    (Optimization.metricProj (restrictedSet C (activeSupport x))
+      (restrictSupport (activeSupport x) x -
+        (1 / L) • restrictSupport (activeSupport x) (g x)))
+
+/-- Definitional unfolding of `activeSupportPGTrial`. -/
+theorem activeSupportPGTrial_def (C : Set (EuclideanSpace ℝ (Fin n))) (L : ℝ)
+    (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
+    activeSupportPGTrial C L g x =
+      embedSupport (activeSupport x)
+        (Optimization.metricProj (restrictedSet C (activeSupport x))
+          (restrictSupport (activeSupport x) x -
+            (1 / L) • restrictSupport (activeSupport x) (g x))) := rfl
+
+private lemma activeSupportPGTrial_mem_closedBall_inter
+    {C : Set (EuclideanSpace ℝ (Fin n))} (hC_closed : IsClosed C) (hC_conv : Convex ℝ C)
+    {g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {x : EuclideanSpace ℝ (Fin n)}
+    (hxC : x ∈ C) {L₀ L Rx Rg : ℝ}
+    (hL₀ : 0 < L₀) (hL_ge : L₀ ≤ L) (hx_norm : ‖x‖ ≤ Rx) (hg_norm : ‖g x‖ ≤ Rg) :
+    activeSupportPGTrial C L g x ∈ Metric.closedBall 0 (Rx + Rg / L₀) ∩ C := by
+  have hL_pos : 0 < L := lt_of_lt_of_le hL₀ hL_ge
+  set T : Finset (Fin n) := activeSupport x
+  set w : EuclideanSpace ℝ T := restrictSupport T x
+  set v : EuclideanSpace ℝ T := w - (1 / L) • restrictSupport T (g x)
+  set wTilde : EuclideanSpace ℝ T := Optimization.metricProj (restrictedSet C T) v
+  have hw_mem := restrictSupport_mem_restrictedSet hxC Finset.Subset.rfl
+  have hwTilde_mem := Optimization.metricProj_mem ⟨w, hw_mem⟩
+    (isClosed_restrictedSet hC_closed T) (convex_restrictedSet hC_conv T) v
+  have hlip_proj : ‖wTilde - w‖ ≤ (1 / L) * ‖g x‖ := by
+    have h1 := (Optimization.lipschitzWith_one_metricProj
+      (restrictedSet C T)).dist_le_mul v w
+    rw [NNReal.coe_one, one_mul, Optimization.metricProj_eq_self hw_mem, dist_eq_norm,
+      dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul,
+      Real.norm_of_nonneg (one_div_pos.mpr hL_pos).le] at h1
+    exact h1.trans (mul_le_mul_of_nonneg_left (norm_restrictSupport_le T _)
+      (one_div_pos.mpr hL_pos).le)
+  refine ⟨?_, mem_restrictedSet_iff.mp hwTilde_mem⟩
+  rw [activeSupportPGTrial_def, Metric.mem_closedBall, dist_zero_right, LinearIsometry.norm_map]
+  have hdiv : (1 / L) * ‖g x‖ ≤ Rg / L₀ := by
+    rw [one_div_mul_eq_div]
+    exact (div_le_div_of_nonneg_right hg_norm hL_pos.le).trans
+      (div_le_div_of_nonneg_left (by linarith [norm_nonneg (g x)]) hL₀ hL_ge)
+  linarith [norm_le_norm_add_norm_sub' wTilde w, norm_restrictSupport_le T x]
+
+/-- **Existence of backtracking projected-gradient steps under `LipschitzGradOnBounded`**: on any
+bounded subset `S ⊆ C`, doubling from `L₀ > 0` terminates at a step-size parameter `L ≥ L₀`
+satisfying the quadratic majorization bound at `activeSupportPGTrial C L g x` and the
+backtracking-minimality condition (`L₀ < L →` majorization fails at `L / 2`), with a uniform
+upper bound `L ≤ L_max` across `S`. -/
+theorem exists_backtracking_activeSupportPGTrial_of_lipschitzGradOnBounded
+    {C S : Set (EuclideanSpace ℝ (Fin n))} {f : EuclideanSpace ℝ (Fin n) → ℝ}
+    {g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {L₀ : ℝ}
+    (hC_closed : IsClosed C) (hC_conv : Convex ℝ C)
+    (hlip_bdd : LipschitzGradOnBounded C f g) (hS_sub : S ⊆ C) (hS_bdd : Bornology.IsBounded S)
+    (hL₀ : 0 < L₀) :
+    ∃ L_max ≥ L₀, ∀ x ∈ S, ∃ L ≥ L₀, L ≤ L_max ∧
+      (let pg := activeSupportPGTrial C L g x
+       f pg ≤ f x + ⟪g x, pg - x⟫_ℝ + (L / 2) * ‖pg - x‖ ^ 2) ∧
+      (L₀ < L →
+        L₀ ≤ L / 2 ∧ L ≤ 2 * (L / 2) ∧
+          let pg' := activeSupportPGTrial C (L / 2) g x
+          f x + ⟪g x, pg' - x⟫_ℝ + ((L / 2) / 2) * ‖pg' - x‖ ^ 2 < f pg') := by
+  classical
+  by_cases hS_emp : S = ∅
+  · exact ⟨L₀, le_rfl, fun x hx ↦ absurd (hS_emp ▸ hx) (Set.notMem_empty x)⟩
+  obtain ⟨x₀, hx₀⟩ := Set.nonempty_iff_ne_empty.mpr hS_emp
+  obtain ⟨R, hR_pos, hS_ball⟩ := hS_bdd.subset_closedBall_lt 0 0
+  obtain ⟨L_S, hL_S_nn, hlip_S⟩ := hlip_bdd.2 S hS_sub hS_bdd
+  let Rg : ℝ := ‖g x₀‖ + L_S * (2 * R)
+  let B₀ : Set (EuclideanSpace ℝ (Fin n)) := Metric.closedBall 0 (R + Rg / L₀) ∩ C
+  obtain ⟨L_B, hL_B_nn, hlip_B₀⟩ := hlip_bdd.2 B₀ Set.inter_subset_right
+    (Metric.isBounded_closedBall.subset Set.inter_subset_left)
+  have hgrad_eq : ∀ z, ∇ f z = g z := fun z ↦
+    (hasGradientAt_iff_hasFDerivAt.mpr (by rw [toDual_eq_innerSL]; exact hlip_bdd.1 z)).gradient
+  refine ⟨max L₀ (2 * L_B), le_max_left _ _, fun x hx ↦ ?_⟩
+  have hx_norm : ‖x‖ ≤ R := by
+    have := hS_ball hx; rwa [Metric.mem_closedBall, dist_zero_right] at this
+  have hx₀_norm : ‖x₀‖ ≤ R := by
+    have := hS_ball hx₀; rwa [Metric.mem_closedBall, dist_zero_right] at this
+  have hg_norm : ‖g x‖ ≤ Rg := by
+    have hdiff : ‖x - x₀‖ ≤ 2 * R := by
+      calc ‖x - x₀‖ ≤ ‖x‖ + ‖x₀‖ := norm_sub_le x x₀
+        _ ≤ R + R := add_le_add hx_norm hx₀_norm
+        _ = 2 * R := by ring
+    calc ‖g x‖ ≤ ‖g x₀‖ + ‖g x - g x₀‖ := norm_le_norm_add_norm_sub' (g x) (g x₀)
+      _ ≤ ‖g x₀‖ + L_S * ‖x - x₀‖ := add_le_add le_rfl (hlip_S x hx x₀ hx₀)
+      _ ≤ ‖g x₀‖ + L_S * (2 * R) := add_le_add le_rfl (mul_le_mul_of_nonneg_left hdiff hL_S_nn)
+  have hB₀_conv : Convex ℝ B₀ := (convex_closedBall 0 (R + Rg / L₀)).inter hC_conv
+  have hx_B₀ : x ∈ B₀ := ⟨by
+    rw [Metric.mem_closedBall, dist_zero_right]
+    have hRg_nn : 0 ≤ Rg := le_trans (norm_nonneg _) hg_norm
+    linarith [div_nonneg hRg_nn hL₀.le], hS_sub hx⟩
+  have hmaj_of_ge : ∀ L' ≥ L₀, L_B ≤ L' →
+      let pg := activeSupportPGTrial C L' g x
+      f pg ≤ f x + ⟪g x, pg - x⟫_ℝ + (L' / 2) * ‖pg - x‖ ^ 2 := by
+    intro L' hL'₀ hL'_B pg
+    have hpg_B₀ : pg ∈ B₀ := activeSupportPGTrial_mem_closedBall_inter hC_closed hC_conv
+      (hS_sub hx) hL₀ hL'₀ hx_norm hg_norm
+    have htaylor := Optimization.sub_le_inner_add_half_mul_norm_sq_of_lipschitzOn
+      (f := f) (Ω := B₀) (L := L_B) hB₀_conv (fun z _ ↦ (hlip_bdd.1 z).differentiableAt)
+      (fun u hu v hv ↦ by simpa only [hgrad_eq] using hlip_B₀ u hu v hv) hx_B₀ hpg_B₀
+    rw [hgrad_eq] at htaylor
+    have hsq : (L_B / 2) * ‖pg - x‖ ^ 2 ≤ (L' / 2) * ‖pg - x‖ ^ 2 :=
+      mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
+    linarith
+  have hex : ∃ m : ℕ,
+      let L' := L₀ * (2 : ℝ) ^ m
+      let pg := activeSupportPGTrial C L' g x
+      f pg ≤ f x + ⟪g x, pg - x⟫_ℝ + (L' / 2) * ‖pg - x‖ ^ 2 := by
+    obtain ⟨m, hm⟩ := pow_unbounded_of_one_lt (L_B / L₀) one_lt_two
+    refine ⟨m, ?_⟩
+    have hge₀ : L₀ ≤ L₀ * (2 : ℝ) ^ m := le_mul_of_one_le_right hL₀.le (one_le_pow₀ (by norm_num))
+    have hge_B : L_B ≤ L₀ * (2 : ℝ) ^ m := by
+      have := (div_lt_iff₀ hL₀).mp hm
+      linarith
+    exact hmaj_of_ge _ hge₀ hge_B
+  let m : ℕ := Nat.find hex
+  let L : ℝ := L₀ * (2 : ℝ) ^ m
+  have hL_ge : L₀ ≤ L := le_mul_of_one_le_right hL₀.le (one_le_pow₀ (by norm_num))
+  have hmaj_L : let pg := activeSupportPGTrial C L g x
+      f pg ≤ f x + ⟪g x, pg - x⟫_ℝ + (L / 2) * ‖pg - x‖ ^ 2 := Nat.find_spec hex
+  have hm_eq : m = 0 ∨ 1 ≤ m := by omega
+  have hL_le : L ≤ max L₀ (2 * L_B) := by
+    rcases hm_eq with hm0 | hm1
+    · have : L = L₀ := by simp [L, hm0]
+      rw [this]; exact le_max_left _ _
+    · have hm_lt : m - 1 < m := Nat.sub_lt hm1 Nat.zero_lt_one
+      have hfail := Nat.find_min hex hm_lt
+      dsimp only at hfail
+      push Not at hfail
+      have hhalf_lt : L / 2 < L_B := by
+        have hhalf_eq : L / 2 = L₀ * (2 : ℝ) ^ (m - 1) := by
+          dsimp only [L]
+          conv_lhs => rw [show m = (m - 1) + 1 from (Nat.sub_add_cancel hm1).symm, pow_succ]
+          ring
+        rw [← hhalf_eq] at hfail
+        by_contra hge
+        push Not at hge
+        have hhalf_ge₀ : L₀ ≤ L / 2 := by
+          rw [hhalf_eq]; exact le_mul_of_one_le_right hL₀.le (one_le_pow₀ (by norm_num))
+        exact not_lt_of_ge (hmaj_of_ge (L / 2) hhalf_ge₀ hge) hfail
+      exact (show L ≤ 2 * L_B by linarith).trans (le_max_right _ _)
+  refine ⟨L, hL_ge, hL_le, hmaj_L, fun hlt ↦ ?_⟩
+  have hm_ne : m ≠ 0 := by
+    intro hm0; simp [L, hm0] at hlt
+  have hm1 : 1 ≤ m := Nat.one_le_iff_ne_zero.mpr hm_ne
+  have hhalf_eq : L / 2 = L₀ * (2 : ℝ) ^ (m - 1) := by
+    dsimp only [L]
+    conv_lhs => rw [show m = (m - 1) + 1 from (Nat.sub_add_cancel hm1).symm, pow_succ]
+    ring
+  have hfail := Nat.find_min hex (Nat.sub_lt hm1 Nat.zero_lt_one)
+  dsimp only at hfail
+  push Not at hfail
+  rw [← hhalf_eq] at hfail
+  exact ⟨by rw [hhalf_eq]; exact le_mul_of_one_le_right hL₀.le (one_le_pow₀ (by norm_num)),
+    by linarith, hfail⟩
+
+private lemma activeSupportPGTrial_eq_of_activeSupport_eq
+    {C : Set (EuclideanSpace ℝ (Fin n))} {L : ℝ}
+    {g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)} {x : EuclideanSpace ℝ (Fin n)}
+    {T : Finset (Fin n)} (hT : activeSupport x = T) :
+    activeSupportPGTrial C L g x =
+      embedSupport T (Optimization.metricProj (restrictedSet C T)
+        (restrictSupport T x - (1 / L) • restrictSupport T (g x))) := by
+  subst hT; rfl
+
 /-- Corollary using `LipschitzGradOnBounded C f g` directly when the candidate set eventually
-contains the restricted projected-gradient step for all sufficiently large `L ≥ L₀`. -/
+dominates (or contains) a single adaptive restricted projected-gradient step
+`activeSupportPGTrial C (L k) g (x k)` chosen with `L₀ ≤ L k` by backtracking majorization:
+`activeSupportPGTrial C (L k) g (x k)` satisfies the quadratic upper bound at rate `L k`, and
+whenever `L₀ < L k`, some trial parameter `L' ≥ L₀` with `L k ≤ 2 * L'` failed that quadratic
+upper bound. Under `LipschitzGradOnBounded C f g`, `L (φ ℓ)` stays bounded above, yielding
+`IsBasicFeasible C s g xStar`. -/
 theorem isBasicFeasible_of_pg_candidate_cluster_of_lipschitzGradOnBounded
     {C : Set (EuclideanSpace ℝ (Fin n))} {s : ℕ} {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     {x : ℕ → EuclideanSpace ℝ (Fin n)} {Ω : ℕ → Set (EuclideanSpace ℝ (Fin n))} {φ : ℕ → ℕ}
-    {xStar : EuclideanSpace ℝ (Fin n)} {L₀ : ℝ}
+    {xStar : EuclideanSpace ℝ (Fin n)} {L : ℕ → ℝ} {L₀ : ℝ}
     (hC_closed : IsClosed C) (hC_conv : Convex ℝ C)
     (hlip_bdd : LipschitzGradOnBounded C f g) (hg_cont : ContinuousAt g xStar)
     (hx_feas : ∀ k, x k ∈ C ∩ sparseSet n s) (hfull : IsFullSupport s xStar)
     (htend_x : Tendsto (fun ℓ ↦ x (φ ℓ)) atTop (𝓝 xStar))
     (hΩ_fin : ∀ᶠ ℓ in atTop, (Ω (φ ℓ)).Finite)
     (hgap : Tendsto (fun ℓ ↦ candGap f (x (φ ℓ)) (Ω (φ ℓ))) atTop (𝓝 0)) (hL₀ : 0 < L₀)
-    (htrial_Ω : ∀ L ≥ L₀, ∀ᶠ ℓ in atTop, embedSupport (activeSupport (x (φ ℓ)))
-      (Optimization.metricProj (restrictedSet C (activeSupport (x (φ ℓ))))
-        (restrictSupport (activeSupport (x (φ ℓ))) (x (φ ℓ)) -
-          (1 / L) • restrictSupport (activeSupport (x (φ ℓ))) (g (x (φ ℓ))))) ∈ Ω (φ ℓ)) :
+    (hL_ge : ∀ᶠ ℓ in atTop, L₀ ≤ L (φ ℓ))
+    (htrial_Ω : ∀ᶠ ℓ in atTop, ∃ z ∈ Ω (φ ℓ),
+      f z ≤ f (activeSupportPGTrial C (L (φ ℓ)) g (x (φ ℓ))))
+    (hmaj : ∀ᶠ ℓ in atTop,
+      let pg := activeSupportPGTrial C (L (φ ℓ)) g (x (φ ℓ))
+      f pg ≤ f (x (φ ℓ)) + ⟪g (x (φ ℓ)), pg - x (φ ℓ)⟫_ℝ +
+        (L (φ ℓ) / 2) * ‖pg - x (φ ℓ)‖ ^ 2)
+    (hbacktrack : ∀ᶠ ℓ in atTop, L₀ < L (φ ℓ) →
+      ∃ L' ≥ L₀, L (φ ℓ) ≤ 2 * L' ∧
+        let pg' := activeSupportPGTrial C L' g (x (φ ℓ))
+        f (x (φ ℓ)) + ⟪g (x (φ ℓ)), pg' - x (φ ℓ)⟫_ℝ + (L' / 2) * ‖pg' - x (φ ℓ)‖ ^ 2 <
+          f pg') :
     IsBasicFeasible C s g xStar := by
+  have hxStar_feas : xStar ∈ C ∩ sparseSet n s :=
+    (hC_closed.inter (isClosed_sparseSet n s)).mem_of_tendsto htend_x
+      (Eventually.of_forall fun ℓ ↦ hx_feas (φ ℓ))
+  set T : Finset (Fin n) := activeSupport xStar
+  let projStep : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ T := fun L' z ↦
+    Optimization.metricProj (restrictedSet C T)
+      (restrictSupport T z - (1 / L') • restrictSupport T (g z))
+  have hgrad_eq : ∀ z, ∇ f z = g z := fun z ↦
+    (hasGradientAt_iff_hasFDerivAt.mpr (by rw [toDual_eq_innerSL]; exact hlip_bdd.1 z)).gradient
   let R₀ : ℝ := ‖xStar‖ + 1 + (‖g xStar‖ + 1) / L₀
   let B₀ : Set (EuclideanSpace ℝ (Fin n)) := Metric.closedBall 0 R₀ ∩ C
+  have hB₀_conv : Convex ℝ B₀ := (convex_closedBall 0 R₀).inter hC_conv
   obtain ⟨L_B, _, hlip_B₀⟩ := hlip_bdd.2 B₀ Set.inter_subset_right
     (Metric.isBounded_closedBall.subset Set.inter_subset_left)
-  let L : ℝ := max L₀ (L_B + 1)
-  have hL_ge₀ : L₀ ≤ L := le_max_left _ _
-  have hL_pos : 0 < L := lt_of_lt_of_le hL₀ hL_ge₀
-  have hL_B_lt : L_B < 2 * L := by linarith [le_max_right L₀ (L_B + 1)]
   have hx_norm_ev : ∀ᶠ ℓ in atTop, ‖x (φ ℓ)‖ ≤ ‖xStar‖ + 1 := by
     filter_upwards [(Metric.tendsto_nhds.mp htend_x) 1 zero_lt_one] with ℓ hℓ
     rw [dist_eq_norm] at hℓ; linarith [norm_le_norm_add_norm_sub' (x (φ ℓ)) xStar]
@@ -861,39 +1071,98 @@ theorem isBasicFeasible_of_pg_candidate_cluster_of_lipschitzGradOnBounded
       with ℓ hℓ
     dsimp only [Function.comp_def] at hℓ; rw [dist_eq_norm] at hℓ
     linarith [norm_le_norm_add_norm_sub' (g (x (φ ℓ))) (g xStar)]
-  have hx_B : ∀ᶠ ℓ in atTop, x (φ ℓ) ∈ B₀ := by
+  have hx_B₀ : ∀ᶠ ℓ in atTop, x (φ ℓ) ∈ B₀ := by
     filter_upwards [hx_norm_ev] with ℓ hℓ
     have hnn : 0 ≤ (‖g xStar‖ + 1) / L₀ := by positivity
     exact ⟨by rw [Metric.mem_closedBall, dist_zero_right]; linarith, (hx_feas (φ ℓ)).1⟩
-  have htrial_B : ∀ᶠ ℓ in atTop, embedSupport (activeSupport (x (φ ℓ)))
-      (Optimization.metricProj (restrictedSet C (activeSupport (x (φ ℓ))))
-        (restrictSupport (activeSupport (x (φ ℓ))) (x (φ ℓ)) -
-          (1 / L) • restrictSupport (activeSupport (x (φ ℓ))) (g (x (φ ℓ))))) ∈ B₀ := by
-    filter_upwards [hx_norm_ev, hg_norm_ev] with ℓ hxn hgn
-    set T_ℓ := activeSupport (x (φ ℓ)); set w_ℓ := restrictSupport T_ℓ (x (φ ℓ))
-    set v_ℓ := w_ℓ - (1 / L) • restrictSupport T_ℓ (g (x (φ ℓ)))
-    set wTilde_ℓ := Optimization.metricProj (restrictedSet C T_ℓ) v_ℓ
-    have hw_mem := restrictSupport_mem_restrictedSet (hx_feas (φ ℓ)).1 Finset.Subset.rfl
-    have hwTilde_mem := Optimization.metricProj_mem ⟨w_ℓ, hw_mem⟩
-      (isClosed_restrictedSet hC_closed T_ℓ) (convex_restrictedSet hC_conv T_ℓ) v_ℓ
-    have hlip_proj : ‖wTilde_ℓ - w_ℓ‖ ≤ (1 / L) * ‖g (x (φ ℓ))‖ := by
-      have h1 := (Optimization.lipschitzWith_one_metricProj
-        (restrictedSet C T_ℓ)).dist_le_mul v_ℓ w_ℓ
-      rw [NNReal.coe_one, one_mul, Optimization.metricProj_eq_self hw_mem, dist_eq_norm,
-        dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul,
-        Real.norm_of_nonneg (one_div_pos.mpr hL_pos).le] at h1
-      exact h1.trans (mul_le_mul_of_nonneg_left (norm_restrictSupport_le T_ℓ _)
-        (one_div_pos.mpr hL_pos).le)
-    refine ⟨?_, mem_restrictedSet_iff.mp hwTilde_mem⟩
-    rw [Metric.mem_closedBall, dist_zero_right, LinearIsometry.norm_map]
-    have hdiv : (1 / L) * ‖g (x (φ ℓ))‖ ≤ (‖g xStar‖ + 1) / L₀ := by
-      rw [one_div_mul_eq_div]
-      exact (div_le_div_of_nonneg_right hgn hL_pos.le).trans
-        (div_le_div_of_nonneg_left (by positivity) hL₀ hL_ge₀)
-    linarith [norm_le_norm_add_norm_sub' wTilde_ℓ w_ℓ, norm_restrictSupport_le T_ℓ (x (φ ℓ))]
-  exact isBasicFeasible_of_pg_candidate_cluster hC_closed hC_conv
-    ((convex_closedBall 0 R₀).inter hC_conv) hlip_bdd.1 hg_cont hx_feas hfull htend_x hΩ_fin
-    hgap hL_pos hL_B_lt hlip_B₀ hx_B htrial_B (htrial_Ω L hL_ge₀)
+  have hL_bdd : ∀ᶠ ℓ in atTop, L (φ ℓ) ∈ Icc L₀ (max L₀ (2 * L_B)) := by
+    filter_upwards [hL_ge, hbacktrack, hx_norm_ev, hg_norm_ev, hx_B₀] with
+      ℓ hL_geℓ hbt hxn hgn hxB
+    refine ⟨hL_geℓ, ?_⟩
+    rcases eq_or_lt_of_le hL_geℓ with h_eq | h_lt
+    · exact h_eq ▸ le_max_left _ _
+    · obtain ⟨L', hL'₀, hL_le, hfail⟩ := hbt h_lt
+      have hpg'_B₀ : activeSupportPGTrial C L' g (x (φ ℓ)) ∈ B₀ :=
+        activeSupportPGTrial_mem_closedBall_inter hC_closed hC_conv (hx_feas (φ ℓ)).1 hL₀ hL'₀
+          hxn hgn
+      have htaylor := Optimization.sub_le_inner_add_half_mul_norm_sq_of_lipschitzOn
+        (f := f) (Ω := B₀) (L := L_B) hB₀_conv (fun z _ ↦ (hlip_bdd.1 z).differentiableAt)
+        (fun u hu v hv ↦ by simpa only [hgrad_eq] using hlip_B₀ u hu v hv) hxB hpg'_B₀
+      rw [hgrad_eq] at htaylor
+      have hsq_lt : (L' / 2) * ‖activeSupportPGTrial C L' g (x (φ ℓ)) - x (φ ℓ)‖ ^ 2 <
+          (L_B / 2) * ‖activeSupportPGTrial C L' g (x (φ ℓ)) - x (φ ℓ)‖ ^ 2 := by linarith
+      have hsq_nn : 0 ≤ ‖activeSupportPGTrial C L' g (x (φ ℓ)) - x (φ ℓ)‖ ^ 2 := sq_nonneg _
+      have hL'_lt_B : L' < L_B := by
+        by_contra hge
+        push Not at hge
+        exact not_lt_of_ge (mul_le_mul_of_nonneg_right (by linarith) hsq_nn) hsq_lt
+      exact (show L (φ ℓ) ≤ 2 * L_B by linarith).trans (le_max_right _ _)
+  have hev_supp := eventually_activeSupport_eq_of_isFullSupport_tendsto
+    (fun k ↦ (hx_feas k).2) hfull htend_x
+  have hbound : ∀ᶠ ℓ in atTop,
+      (L₀ / 2) * ‖projStep (L (φ ℓ)) (x (φ ℓ)) - restrictSupport T (x (φ ℓ))‖ ^ 2 ≤
+        candGap f (x (φ ℓ)) (Ω (φ ℓ)) := by
+    filter_upwards [hev_supp, hΩ_fin, hL_ge, htrial_Ω, hmaj] with
+      ℓ hsupp hfin hL_geℓ ⟨z, hzΩ, hz_le⟩ hmajℓ
+    set w := restrictSupport T (x (φ ℓ))
+    set wTilde := projStep (L (φ ℓ)) (x (φ ℓ))
+    have hL_pos : 0 < L (φ ℓ) := lt_of_lt_of_le hL₀ hL_geℓ
+    have hpg_eq : activeSupportPGTrial C (L (φ ℓ)) g (x (φ ℓ)) = embedSupport T wTilde :=
+      activeSupportPGTrial_eq_of_activeSupport_eq hsupp
+    have hdiff_eq : embedSupport T wTilde - x (φ ℓ) = embedSupport T (wTilde - w) := by
+      rw [← embedSupport_restrictSupport_of_subset hsupp.le, ← map_sub]
+    dsimp only at hmajℓ
+    rw [hpg_eq, hdiff_eq, LinearIsometry.norm_map, inner_eq_inner_restrictSupport] at hmajℓ
+    have hvi := Optimization.inner_neg_smul_metricProj_le (isClosed_restrictedSet hC_closed T)
+      (convex_restrictedSet hC_conv T)
+      (restrictSupport_mem_restrictedSet (hx_feas (φ ℓ)).1 hsupp.le)
+      (restrictSupport T (g (x (φ ℓ)))) (one_div_pos.mpr hL_pos)
+    simp only [one_div_one_div] at hvi
+    have hcand := (candMin_le f hfin hzΩ).trans hz_le
+    rw [hpg_eq] at hcand
+    have hL_sq : (L₀ / 2) * ‖wTilde - w‖ ^ 2 ≤ (L (φ ℓ) / 2) * ‖wTilde - w‖ ^ 2 :=
+      mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
+    rw [candGap_def]
+    linarith
+  have hc_pos : 0 < L₀ / 2 := half_pos hL₀
+  have htend_scaled := tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hgap
+    (Eventually.of_forall fun ℓ ↦ mul_nonneg hc_pos.le (sq_nonneg _)) hbound
+  have htend_norm_sq : Tendsto
+      (fun ℓ ↦ ‖projStep (L (φ ℓ)) (x (φ ℓ)) - restrictSupport T (x (φ ℓ))‖ ^ 2)
+      atTop (𝓝 0) := by
+    simpa only [zero_div] using (htend_scaled.div_const (L₀ / 2)).congr
+      fun ℓ ↦ mul_div_cancel_left₀ _ hc_pos.ne'
+  obtain ⟨ℓ₀, hℓ₀⟩ := Filter.eventually_atTop.mp hL_bdd
+  let φ' : ℕ → ℕ := fun ℓ ↦ φ (ℓ + ℓ₀)
+  have hshift_tend : Tendsto (fun ℓ ↦ ℓ + ℓ₀) atTop atTop := tendsto_add_atTop_nat ℓ₀
+  obtain ⟨LStar, hLStar_mem, ψ, hψ_mono, hψ_tend⟩ :=
+    isCompact_Icc.tendsto_subseq (fun ℓ ↦ hℓ₀ (ℓ + ℓ₀) (Nat.le_add_left ℓ₀ ℓ))
+  have hLStar_pos : 0 < LStar := lt_of_lt_of_le hL₀ hLStar_mem.1
+  let θ : ℕ → ℕ := fun ℓ ↦ φ' (ψ ℓ)
+  have hθ_tend_atTop : Tendsto (fun ℓ ↦ ψ ℓ + ℓ₀) atTop atTop :=
+    hshift_tend.comp hψ_mono.tendsto_atTop
+  have htend_xθ : Tendsto (fun ℓ ↦ x (θ ℓ)) atTop (𝓝 xStar) := htend_x.comp hθ_tend_atTop
+  have htend_Lθ : Tendsto (fun ℓ ↦ L (θ ℓ)) atTop (𝓝 LStar) := hψ_tend
+  have htend_invL : Tendsto (fun ℓ ↦ 1 / L (θ ℓ)) atTop (𝓝 (1 / LStar)) :=
+    tendsto_const_nhds.div htend_Lθ hLStar_pos.ne'
+  have htend_proj : Tendsto (fun ℓ ↦ projStep (L (θ ℓ)) (x (θ ℓ)))
+      atTop (𝓝 (projStep LStar xStar)) :=
+    ((Optimization.continuous_metricProj (restrictedSet C T)).continuousAt.tendsto).comp
+      ((((restrictSupport T).continuous.continuousAt.tendsto).comp htend_xθ).sub
+        (htend_invL.smul
+          (((restrictSupport T).continuous.continuousAt.tendsto).comp
+            (hg_cont.tendsto.comp htend_xθ))))
+  have htend_lim :=
+    (htend_proj.sub (((restrictSupport T).continuous.continuousAt.tendsto).comp htend_xθ)).norm.pow
+      2
+  have htend_norm_sqθ : Tendsto
+      (fun ℓ ↦ ‖projStep (L (θ ℓ)) (x (θ ℓ)) - restrictSupport T (x (θ ℓ))‖ ^ 2)
+      atTop (𝓝 0) := htend_norm_sq.comp hθ_tend_atTop
+  have hfix : projStep LStar xStar = restrictSupport T xStar := sub_eq_zero.mp
+    (norm_eq_zero.mp (sq_eq_zero_iff.mp (tendsto_nhds_unique htend_lim htend_norm_sqθ)))
+  refine (isBasicFeasible_iff_metricProj_eq hC_closed hC_conv (one_div_pos.mpr hLStar_pos)).mpr
+    ⟨hxStar_feas, fun L' hL' ↦ ?_⟩
+  obtain rfl := (isSuperSupport_iff_eq_activeSupport hfull).mp hL'; exact hfix
 
 end AssumptionsAndDescent
 

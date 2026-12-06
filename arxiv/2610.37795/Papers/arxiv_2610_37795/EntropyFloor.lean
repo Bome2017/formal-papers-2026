@@ -46,8 +46,8 @@ axioms.
 
 ## Source correspondence
 
-* `paper.tex`, Section III, Section V, and Appendix A:
-  - Theorem 1 and Appendix A:
+* `paper.tex`, Section III, Section VI, and Appendix A:
+  - Theorem 1 (`paper.tex:185-194`, Eq. (15)) and Appendix A (`paper.tex:676-740`, Eqs. (61)–(62)):
     `analysisOp`, `RetainsUniqueRealBins`, `standardRealUniqueBins`,
     `analysisOp_ne_zero_of_univ`, `analysisOp_realToComplexFrame_ne_zero_of_retainsUniqueRealBins`,
     `spectralEnergyPMF_single_of_norm_eq_one`, `normalizedResolutionLoss_rightPadComplex_pos`,
@@ -55,9 +55,9 @@ axioms.
     `exists_pos_entropy_floor_single_complex`, `exists_pos_entropy_floor_single_real`,
     `exists_pos_entropy_floor_complex`, `exists_pos_entropy_floor_real`,
     `exists_pos_entropy_floor_windowedFrame`.
-  - Eq. `\label{eq:standardized-loss}`: `candidateMean`, `candidateStd`, `standardizedLoss`,
+  - Eq. (16) (`paper.tex:197-206`): `candidateMean`, `candidateStd`, `standardizedLoss`,
     `standardizedLoss_nonneg`, `standardizedLoss_eq_zero_of_isMinOn`.
-  - Eq. `\label{eq:global-renyi}`: `globalSpectrogramPMF`, `globalSpectrogramRenyi3`,
+  - Eq. (55) (`paper.tex:602-609`): `globalSpectrogramPMF`, `globalSpectrogramRenyi3`,
     `isFinPMF_globalSpectrogramPMF`, `globalSpectrogramRenyi3_nonneg`.
 
 ## Formalization notes
@@ -846,5 +846,9 @@ theorem entropyFloor_nonvacuous :
     simp [w, x, L, windowedFrame_apply, uniformTaper_apply] at h3
   obtain ⟨c, hc_pos, hc⟩ := exists_pos_entropy_floor_windowedFrame hS hL hLN hKcard hK hα
   exact ⟨hKcard, hK, hw, hwx, c, hc_pos, fun s hs hLs w' hw' y hwy ↦ hc s hs w' hw' y hwy⟩
+
+attribute [nolint defsWithUnderscore]
+  analysisOp RetainsUniqueRealBins standardRealUniqueBins complexUnitSphere realUnitSphere
+  candidateMean candidateStd standardizedLoss globalSpectrogramPMF globalSpectrogramRenyi3
 
 end Papers.arxiv_2610_37795

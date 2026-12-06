@@ -12,8 +12,8 @@ See README.md. -/
 public import PaperLib.Topology.MetricSpace.TameMetric.GrowthExponent
 public import PaperLib.Topology.MetricSpace.TameMetric.ProductSpanning
 public import Papers.arxiv_2607_21376.Defs
-public import Papers.arxiv_2607_21376.ScaleChange
 
+import Papers.arxiv_2607_21376.ScaleChange
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
@@ -26,7 +26,7 @@ sofic $p$-metric mean dimensions ($1 \le p \le \infty$) for compatible metrics w
 covering numbers (Proposition 3.5), proves the quantitative endpoint comparison with factor
 $1 + \beta(X, \rho)$ for metrics of finite covering-growth exponent (Proposition 3.8), and
 instantiates the quantitative bound on the Cantor cube $\mathbb{N} \to \mathrm{Bool}$ equipped with
-metrics realizing every prescribed positive exponent $b > 0$ (Example 3.9).
+metrics realizing every prescribed positive exponent $b > 0$ (Example 3.10).
 
 ## Main declarations
 
@@ -45,11 +45,11 @@ metrics realizing every prescribed positive exponent $b > 0$ (Example 3.9).
   (Proposition 3.8).
 - `Papers.arxiv_2607_21376.cantor_prescribed_beta_quantitative_comparison`: instantiation of the
   quantitative comparison on $(\mathbb{N} \to \mathrm{Bool}, \rho_b)$ with factor $1 + b$ for
-  every $b > 0$ (Example 3.9).
+  every $b > 0$ (Example 3.10).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (Section 3, Equation (3.8), Propositions 3.5 and 3.8, and Example 3.9).
+Corresponds to `main.tex` (Section 3, Equation (3.8), Propositions 3.5 and 3.8, and Example 3.10).
 -/
 
 public section
@@ -838,11 +838,11 @@ theorem upperSoficMetricMeanDim_quantitative_comparison
 
 end EndpointComparison
 
-/-! ### Prescribed Covering-Growth Exponent on the Cantor Cube (Example 3.9) -/
+/-! ### Prescribed Covering-Growth Exponent on the Cantor Cube (Example 3.10) -/
 
 section CantorExample
 
-/-- **Example 3.9 (Quantitative comparison on the Cantor cube with prescribed exponent $b > 0$)**:
+/-- **Example 3.10 (Quantitative comparison on the Cantor cube with prescribed exponent $b > 0$)**:
 equipping $\mathbb{N} \to \mathrm{Bool}$ with the compatible ultrametric $\rho_b$
 (`Metric.cantorGrowthMetricSpace b hb`) of covering-growth exponent $b > 0$, both the lower and
 upper sofic $p$-metric mean dimensions satisfy the quantitative comparison with endpoint factor

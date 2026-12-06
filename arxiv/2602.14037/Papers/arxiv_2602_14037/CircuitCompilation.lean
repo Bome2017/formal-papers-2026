@@ -18,6 +18,7 @@ public import Papers.arxiv_2602_14037.RankPrimitives
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Ring
 
 /-!
@@ -945,5 +946,10 @@ theorem soundness_rank3 (C : ArithCircuit) :
 theorem arm_correct (C : ArithCircuit) :
     C.Satisfiable ↔ (compileCircuit C).Feasible 3 :=
   circuit_iff_arm3 C
+
+attribute [nolint defsWithUnderscore]
+  GadgetSpec.rowSupport GadgetSpec.colSupport GadgetSpec.constraints circuitDim inputCarrierIdx
+  gateCarrierIdx mulAuxIdx1 mulAuxIdx2 singleEntryRows diffEntryRows addEntryRows negEntryRows
+  gaugeConstraints gateConstraints compileCircuitConstraints compileCircuit
 
 end Papers.arxiv_2602_14037

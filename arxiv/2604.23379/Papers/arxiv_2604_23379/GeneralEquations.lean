@@ -75,6 +75,7 @@ variable {V : Type*} [Fintype V]
 
 /-- **Subset mean ASUA** `t_μ(S) = |S|⁻¹ ∑_{v ∈ S} t(G, v, u)` for a finite vertex subset `S`.
 Returns `0` when `S = ∅`. -/
+@[nolint defsWithUnderscore]
 noncomputable def setMeanASUA (G : SimpleGraph V) (S : Finset V) (u : V) : ℝ :=
   (S.card : ℝ)⁻¹ * ∑ v ∈ S, asua G v u
 

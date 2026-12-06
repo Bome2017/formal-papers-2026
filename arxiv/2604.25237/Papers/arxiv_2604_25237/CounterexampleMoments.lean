@@ -55,9 +55,8 @@ without compact support) and `README.md#formalization-notes` for mathematical di
 
 ## Source correspondence
 
-- Section 5.1 (`gclpr.tex:331-393`, `\label{ass:data}`–`\label{ass:variance_moment}`)
-- Section 5.2 (`gclpr.tex:432, 463, 494`, `\label{prop:bias}`, `\label{prop:variance}`,
-  `\label{cor:mw_consistency}`)
+- Section 5.1 (`gclpr.tex:331-393`, Assumptions 1–5)
+- Section 5.2 (`gclpr.tex:432, 463, 494`, Propositions 1–2, Corollary 1)
 - Appendix A.1, A.3–A.4 (`gclpr.tex:850, 928, 986`)
 -/
 

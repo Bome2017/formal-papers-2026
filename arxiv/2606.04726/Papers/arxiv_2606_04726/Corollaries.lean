@@ -55,7 +55,7 @@ and trivial square-zero extensions `TrivSqZeroExt R M`.
   `(I = ⊥ ∨ annIdealMod M I ≠ ⊥) ∧ IsEssential (annModIdeal M I)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_04726
 
@@ -196,27 +196,78 @@ end DomainCorollaries
 section FieldCorollary
 
 variable {R M : Type*} [Field R] [AddCommGroup M] [Nontrivial M]
-  [Module R M] [Module Rᵐᵒᵖ M] [SMulCommClass R Rᵐᵒᵖ M] [IsCentralScalar R M]
+  [Module R M] [Module Rᵐᵒᵖ M] [SMulCommClass R Rᵐᵒᵖ M]
 
 /-- Corollary 1.5: If `R` is a field and `K = K(R, M, I)` is centrally essential, then `K` is
-commutative. -/
+commutative (without needing any prior central-scalar hypothesis on `M`). -/
 theorem commRing_triangularIdealSubring_of_field (I : TwoSidedIdeal R)
     (hK : IsCentrallyEssential (triangularIdealSubring R M I)) :
     ∀ x y : triangularIdealSubring R M I, x * y = y * x := by
   have hI : I = ⊥ := by
     by_contra hIne
-    have hann_ne :=
-      ((isCentrallyEssential_triangularIdealSubring_domain_iff_of_ne_bot hIne).mp hK).1
-    obtain ⟨x, hx_ann, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hann_ne
-    have hx_val0 : (x : R) ≠ 0 := fun h0 ↦ hx0 (Subtype.ext h0)
-    obtain ⟨m₀, hm₀⟩ := exists_ne (0 : M)
-    have hxm₀ : (x : R) • m₀ = 0 := (mem_annIdealMod_iff M).mp hx_ann m₀
-    apply hm₀
-    calc
-      m₀ = ((x : R)⁻¹ * (x : R)) • m₀ := by rw [inv_mul_cancel₀ hx_val0, one_smul]
-      _ = (x : R)⁻¹ • ((x : R) • m₀) := mul_smul _ _ _
-      _ = 0 := by rw [hxm₀, smul_zero]
+    have hI_top : I = ⊤ := by
+      rw [eq_top_iff]
+      intro r _
+      have hex : ∃ x ∈ I, x ≠ (0 : R) := by
+        by_contra hall
+        push Not at hall
+        apply hIne
+        ext x
+        simp only [TwoSidedIdeal.mem_bot]
+        exact ⟨hall x, fun h0 ↦ h0 ▸ I.zero_mem⟩
+      obtain ⟨x, hxI, hx0⟩ := hex
+      have h1I : (1 : R) ∈ I := by
+        simpa [inv_mul_cancel₀ hx0] using I.mul_mem_left x⁻¹ x hxI
+      simpa using I.mul_mem_left r 1 h1I
+    subst hI_top
+    have htop : triangularIdealSubring R M ⊤ = ⊤ := by
+      ext x
+      simp
+    rw [htop] at hK
+    have hUT : IsCentrallyEssential (UpperTriangular2 R M) :=
+      (isCentrallyEssential_congr (Subring.topEquiv (R := UpperTriangular2 R M))).mp hK
+    exact not_isCentrallyEssential_upperTriangular2 hUT
   subst hI
+  have hop_eq : ∀ r : R, ∀ m : M, MulOpposite.op r • m = r • m := by
+    intro r m
+    by_cases hm0 : m = 0
+    · subst hm0
+      rw [smul_zero, smul_zero]
+    · let K := triangularIdealSubring R M ⊥
+      let A : K := ⟨⟨0, m, 0⟩, by
+        rw [mem_triangularIdealSubring_iff, sub_self]
+        exact TwoSidedIdeal.zero_mem _⟩
+      have hA : A ≠ 0 := fun h0 ↦ hm0 (congrArg (fun u : K ↦ u.1.snd) h0)
+      obtain ⟨B, -, -, hAB_cent, hAB_ne⟩ := hK.exists_center_mul_mem_center hA
+      have hAB_val : (A * B).1 = ⟨0, MulOpposite.op B.1.thd • m, 0⟩ := by
+        ext <;> simp [A]
+      have hb_ne : B.1.thd ≠ 0 := by
+        intro hb0
+        apply hAB_ne
+        ext
+        · simp [hAB_val]
+        · simp [hAB_val, hb0]
+        · simp [hAB_val]
+      let Dr : K := ⟨⟨r, 0, r⟩, by
+        rw [mem_triangularIdealSubring_iff, sub_self]
+        exact TwoSidedIdeal.zero_mem _⟩
+      have hcomm := Subring.mem_center_iff.mp hAB_cent Dr
+      have hcomm_snd := congrArg (fun u : K ↦ u.1.snd) hcomm
+      have hr_comm : MulOpposite.op r • (MulOpposite.op B.1.thd • m) =
+          r • (MulOpposite.op B.1.thd • m) := by
+        have h' : r • (MulOpposite.op B.1.thd • m) =
+            MulOpposite.op r • (MulOpposite.op B.1.thd • m) := by
+          simpa [Dr, hAB_val] using hcomm_snd
+        exact h'.symm
+      have hleft : MulOpposite.op B.1.thd⁻¹ •
+          MulOpposite.op r • (MulOpposite.op B.1.thd • m) = MulOpposite.op r • m := by
+        rw [← mul_smul, ← mul_smul, ← MulOpposite.op_mul, ← MulOpposite.op_mul,
+          mul_left_comm B.1.thd r B.1.thd⁻¹, mul_inv_cancel₀ hb_ne, mul_one]
+      have hright : MulOpposite.op B.1.thd⁻¹ •
+          (r • (MulOpposite.op B.1.thd • m)) = r • m := by
+        rw [← smul_comm r (MulOpposite.op B.1.thd⁻¹), ← mul_smul, ← MulOpposite.op_mul,
+          mul_inv_cancel₀ hb_ne, MulOpposite.op_one, one_smul]
+      exact hleft.symm.trans ((congrArg (MulOpposite.op B.1.thd⁻¹ • ·) hr_comm).trans hright)
   intro x y
   ext
   · exact mul_comm x.1.fst y.1.fst
@@ -224,8 +275,7 @@ theorem commRing_triangularIdealSubring_of_field (I : TwoSidedIdeal R)
     have hy_eq : y.1.fst = y.1.thd := sub_eq_zero.mp y.2
     change x.1.fst • y.1.snd + MulOpposite.op y.1.thd • x.1.snd =
       y.1.fst • x.1.snd + MulOpposite.op x.1.thd • y.1.snd
-    rw [← hx_eq, ← hy_eq, op_smul_eq_smul y.1.fst x.1.snd, op_smul_eq_smul x.1.fst y.1.snd,
-      add_comm]
+    rw [← hx_eq, ← hy_eq, hop_eq y.1.fst x.1.snd, hop_eq x.1.fst y.1.snd, add_comm]
   · exact mul_comm x.1.thd y.1.thd
 
 end FieldCorollary

@@ -12,12 +12,18 @@ amended statements for Subsections 4.3–4.4 are formalized in
 
 ### Domain clarification for Lemma 2.1 and Theorem 3.1
 
-- **Source statement**: In Lemma 2.1 (Section 2) and Theorem 3.1 (Section 3), the source writes
-  $a_1, \ldots, a_n \in [0, 1]$ while defining Euler's Gamma function $\Gamma(x)$ for $x > 0$.
-- **Note**: To ensure that every Gamma evaluation lies in $(0, \infty)$, the formalization states
-  Lemma 2.1 (`gamma_weighted_le_prod_rpow`) on the domain $a_i \in (0, \infty)$ and Theorem 3.1
-  (`gamma_reflection_weighted_le_prod_rpow`) on the open interval $a_i \in (0, 1)$ (where both
-  $a_i$ and $1 - a_i$ are strictly positive).
+- **Source statement**: In Lemma 2.1 (Section 2, `BLWilliams.tex:133-142`) and Theorem 3.1
+  (Section 3, `BLWilliams.tex:154-165`), the source writes $a_1, \ldots, a_n \in [0, 1]$ while
+  defining Euler's Gamma function $\Gamma(x)$ only for $x > 0$ (`BLWilliams.tex:115-118`) and
+  stating log-convexity on $(0, \infty)$ (`BLWilliams.tex:128-131`).
+- **Note**: At $a_i = 0$ (and $a_i = 1$ in Theorem 3.1), $\Gamma(0)$ is a pole outside the domain
+  $(0, \infty)$ of $\Gamma$. Under Mathlib's totalization `Real.Gamma 0 = 0`, the unguarded
+  $[0, 1]$ statements fail (verified by `gamma_weighted_boundary_zero_counterexample` and
+  `gamma_reflection_boundary_zero_counterexample`). To ensure every Gamma evaluation lies in
+  $(0, \infty)$, the formalization states Lemma 2.1 (`gamma_weighted_le_prod_rpow`, together with
+  its $(0, 1]$ specialization `gamma_weighted_le_prod_rpow_Ioc`) on $a_i \in (0, \infty)$ and
+  Theorem 3.1 (`gamma_reflection_weighted_le_prod_rpow`) on the open interval $a_i \in (0, 1)$
+  (where both $a_i$ and $1 - a_i$ are strictly positive).
 
 ### 1. Strict comparison signs in Corollary 4.3 (Section 4.3)
 
@@ -41,9 +47,11 @@ amended statements for Subsections 4.3–4.4 are formalized in
   $(\sin(\pi x))^{x+z}(\sin(\pi z))^x$ by $S(x,x,z)$ when
   $(x - \tfrac{1}{2})(z - \tfrac{1}{2}) \ge 0$ and by $T(x,x,z)$ when
   $(x - \tfrac{1}{2})(z - \tfrac{1}{2}) \le 0$, stating in the proof that $\min\{S, T\} = S$ in
-  the former region.
+  the former region (and equality holds when $x = \tfrac{1}{2}$ or $z = \tfrac{1}{2}$).
 - **Note**: Setting $y = x$ gives $\delta = (x + z)(1 - 2x)$, so by Corollary 4.6,
-  $$S(x,x,z) \ge T(x,x,z) \iff (x + z)(1 - 2x)(2z - 1) \le 0 \iff (x - \tfrac{1}{2})(z - \tfrac{1}{2}) \ge 0.$$
+  $$S(x,x,z) \ge T(x,x,z) \iff (x + z)(1 - 2x)(2z - 1) \le 0 \iff (x - \tfrac{1}{2})(z - \tfrac{1}{2}) \ge 0,$$
+  with equality $S(x,x,z) = T(x,x,z) \iff x = \tfrac{1}{2} \lor z = \tfrac{1}{2}$
+  (`threeDimBoundS_xxz_eq_T_iff`, `diagonal_xxz_rhs_eq_iff`).
   Hence $\min\{S(x,x,z), T(x,x,z)\} = T(x,x,z)$ when $(x - \tfrac{1}{2})(z - \tfrac{1}{2}) \ge 0$
   and $S(x,x,z)$ when $(x - \tfrac{1}{2})(z - \tfrac{1}{2}) \le 0$. Because the product is bounded
   by $\min\{S, T\} \le \max\{S, T\}$, the stated inequality itself still holds (`prod_diagonal_xxz_le_source`),
@@ -57,9 +65,11 @@ amended statements for Subsections 4.3–4.4 are formalized in
 
 - **Source statement**: For $0 < x, y < 1$, the source bounds
   $(\sin(\pi x))^y(\sin(\pi y))^{x+y}$ by $S(x,y,y)$ when $(x + y - 1)(2y - 1) \ge 0$ and by
-  $T(x,y,y)$ when $(x + y - 1)(2y - 1) \le 0$.
+  $T(x,y,y)$ when $(x + y - 1)(2y - 1) \le 0$, with equality when $y = \tfrac{1}{2}$ or $x + y = 1$.
 - **Note**: Setting $z = y$ gives $\delta = 2y(1 - x - y)$, so
-  $$S(x,y,y) \ge T(x,y,y) \iff 2y(1 - x - y)(2y - 1) \le 0 \iff (x + y - 1)(2y - 1) \ge 0.$$
+  $$S(x,y,y) \ge T(x,y,y) \iff 2y(1 - x - y)(2y - 1) \le 0 \iff (x + y - 1)(2y - 1) \ge 0,$$
+  with equality $S(x,y,y) = T(x,y,y) \iff y = \tfrac{1}{2} \lor x + y = 1$
+  (`threeDimBoundS_xyy_eq_T_iff`, `diagonal_xyy_rhs_eq_iff`).
   Thus $\min\{S(x,y,y), T(x,y,y)\}$ equals $T(x,y,y)$ when $(x + y - 1)(2y - 1) \ge 0$ and
   $S(x,y,y)$ when $(x + y - 1)(2y - 1) \le 0$ (`prod_diagonal_xyy_le_sharp`), while the unswapped
   upper bound also remains valid (`prod_diagonal_xyy_le_source`).
@@ -72,9 +82,11 @@ amended statements for Subsections 4.3–4.4 are formalized in
 
 - **Source statement**: For $0 < x, y < 1$, the source bounds
   $(\sin(\pi x))^{x+y}(\sin(\pi y))^x$ by $S(x,y,x)$ when $(4xy - x - y)(2x - 1) \ge 0$ and by
-  $T(x,y,x)$ when $(4xy - x - y)(2x - 1) \le 0$.
+  $T(x,y,x)$ when $(4xy - x - y)(2x - 1) \le 0$, with equality when $x = \tfrac{1}{2}$ or $4xy = x + y$.
 - **Note**: Setting $z = x$ gives $\delta = x + y - 4xy$, so
-  $$S(x,y,x) \ge T(x,y,x) \iff (x + y - 4xy)(2x - 1) \le 0 \iff (4xy - x - y)(2x - 1) \ge 0.$$
+  $$S(x,y,x) \ge T(x,y,x) \iff (x + y - 4xy)(2x - 1) \le 0 \iff (4xy - x - y)(2x - 1) \ge 0,$$
+  with equality $S(x,y,x) = T(x,y,x) \iff x = \tfrac{1}{2} \lor 4xy = x + y$
+  (`threeDimBoundS_xyx_eq_T_iff`, `diagonal_xyx_rhs_eq_iff`).
   Thus $\min\{S(x,y,x), T(x,y,x)\}$ equals $T(x,y,x)$ when $(4xy - x - y)(2x - 1) \ge 0$ and
   $S(x,y,x)$ when $(4xy - x - y)(2x - 1) \le 0$ (`prod_diagonal_xyx_le_sharp`), while the unswapped
   upper bound also remains valid (`prod_diagonal_xyx_le_source`).
@@ -118,13 +130,13 @@ preprint, are documented with verified counterexamples and repaired theorems in
 
 ## Module Overview
 
-- [`Papers/arxiv_2604_13106.lean`](Papers/arxiv_2604_13106/): umbrella export module re-exporting all
-  formalized declarations inside `namespace Papers.arxiv_2604_13106`.
 - [`GammaSineInequalities.lean`](Papers/arxiv_2604_13106/GammaSineInequalities.lean) (Sections 2–3):
-  - `gamma_weighted_le_prod_rpow` (Lemma 2.1): weighted geometric-mean convexity
-    inequality for `Real.Gamma`.
-  - `gamma_reflection_weighted_le_prod_rpow` (Theorem 3.1): symmetric paired Gamma
-    inequality.
+  - `gamma_weighted_le_prod_rpow`, `gamma_weighted_le_prod_rpow_Ioc`, and
+    `gamma_weighted_boundary_zero_counterexample` (Lemma 2.1): weighted geometric-mean convexity
+    inequality for `Real.Gamma` and boundary-zero witness.
+  - `gamma_reflection_weighted_le_prod_rpow` and
+    `gamma_reflection_boundary_zero_counterexample` (Theorem 3.1): symmetric paired Gamma
+    inequality and boundary-zero witness.
   - `prod_sin_pi_rpow_le` and `prod_sin_rpow_le_of_pos` (Corollary 3.1, eq. (3)):
     weighted sine product inequality via Euler's reflection formula.
   - `evenBoundP`, `evenBoundQ`, `prod_even_sin_le_evenBoundP`, and
@@ -133,7 +145,7 @@ preprint, are documented with verified counterexamples and repaired theorems in
   - `cyclicBoundS`, `cyclicBoundT`, `prod_cyclic_sin_le_cyclicBoundS`,
     `prod_cyclic_sin_le_cyclicBoundT`, `prod_cyclic_repeatLast_le_S`, and
     `prod_cyclic_repeatLast_le_T` (Propositions 3.3–3.4, Corollary 3.2):
-    competing upper bounds for general `n`-angle cyclic sine products and repeated-endpoint
+    competing upper bounds for general `n`-angle cyclic products and repeated-endpoint
     variations.
 - [`GeneralComparisons.lean`](Papers/arxiv_2604_13106/GeneralComparisons.lean) (Subsections 4.1–4.2):
   - `sin_pi_div_ge_iff`, `sin_pi_div_eq_iff`, and `sin_pi_div_gt_iff` (Lemma 4.1):
@@ -159,7 +171,8 @@ preprint, are documented with verified counterexamples and repaired theorems in
     `threeDimBoundS_compare_threeDimBoundT` (Corollaries 4.5–4.6):
     three-variable cyclic bounds and their five-region comparison.
   - `prod_diagonal_xxz_le_sharp`, `prod_diagonal_xyy_le_sharp`, `prod_diagonal_xyx_le_sharp`,
+    `threeDimBoundS_{xxz,xyy,xyx}_eq_T_iff`, `diagonal_{xxz,xyy,xyx}_rhs_eq_iff`,
     and their unswapped counterparts (Corollaries 4.7–4.9):
-    two-variable diagonal reductions of the three-variable inequality.
+    two-variable diagonal reductions of the three-variable inequality and their equality criteria.
   - `sin_pi_le_piecewise_repaired` and `cor_3Dto1D_source_counterexample` (Corollary 4.10):
     one-variable piecewise reduction from the three-variable diagonal bounds.

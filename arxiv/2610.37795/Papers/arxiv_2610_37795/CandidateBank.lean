@@ -55,15 +55,16 @@ Building on the causal geometry, resolution states, and `IsCandidateTaper` speci
 
 ## Source correspondence
 
-* `paper.tex`, Section II-A and Appendix A:
-  - Eqs. `\label{eq:window-normalization}`: `card_activeSupport`, `uniformTaper`,
+* `paper.tex`, Section II-A (lines 97–125) and Appendix A (lines 676–740):
+  - Eq. (5) (`paper.tex:102`): `card_activeSupport`, `uniformTaper`,
     `isCandidateTaper_uniformTaper`, `gaussianTaper`, `isCandidateTaper_gaussianTaper`.
-  - Eq. `\label{eq:windowed-frame}`: `windowedFrame`, `windowedFrame_eq_zero_of_lt`,
+  - Eq. (6) (`paper.tex:109`): `windowedFrame`, `windowedFrame_eq_zero_of_lt`,
     `realToComplexFrame`.
-  - Section II-A & Appendix A: `unitaryDFT`, `invUnitaryDFT`, `unitaryDFT_eq_zmodUnitaryDFT`,
-    `invUnitaryDFT_eq_zmodUnitaryDFT_symm`, `invUnitaryDFT_unitaryDFT`,
-    `unitaryDFT_invUnitaryDFT`, `sum_norm_unitaryDFT_sq`, `norm_unitaryDFT_single_sq`,
-    `conjFreqBin`, `unitaryDFT_realToComplexFrame_conjFreqBin`, `candidateSpectrum`.
+  - Eqs. (7)–(8) (`paper.tex:114-125`) & Appendix A (`paper.tex:676-740`): `unitaryDFT`,
+    `invUnitaryDFT`, `unitaryDFT_eq_zmodUnitaryDFT`, `invUnitaryDFT_eq_zmodUnitaryDFT_symm`,
+    `invUnitaryDFT_unitaryDFT`, `unitaryDFT_invUnitaryDFT`, `sum_norm_unitaryDFT_sq`,
+    `norm_unitaryDFT_single_sq`, `conjFreqBin`, `unitaryDFT_realToComplexFrame_conjFreqBin`,
+    `candidateSpectrum`.
 
 ## Formalization notes
 None.
@@ -665,5 +666,9 @@ theorem candidateSpectrum_eq_zero_iff {N : ℕ} (hN : 0 < N) (w x : Fin N → �
 theorem candidateSpectrum_conjFreqBin {N : ℕ} (w x : Fin N → ℝ) (k : Fin N) :
     candidateSpectrum w x (conjFreqBin k) = star (candidateSpectrum w x k) :=
   unitaryDFT_realToComplexFrame_conjFreqBin (windowedFrame w x) k
+
+attribute [nolint defsWithUnderscore]
+  uniformTaper gaussianTaperProfile gaussianTaper windowedFrame realToComplexFrame
+  unitaryDFT invUnitaryDFT finEquivZMod conjFreqBin candidateSpectrum
 
 end Papers.arxiv_2610_37795

@@ -46,17 +46,15 @@ LA-LQR tracking theory (`arXiv:2606.04775v1`), proved under standard Lean axioms
 ## Source correspondence
 
 Compiled `arxiv.tex` (`arXiv:2606.04775v1`):
-- Theorem 4.2 (`\label{thm:latent_tracking_projection_loss}`, L602--642), Theorem A.2
-  (`\label{thm:app_latent_tracking_projection_loss}`, L934--1034), Corollary 4.3
-  (`\label{cor:raw_lfs_tracking_latent_lqr}`, L645--689), and Corollary A.3
-  (`\label{cor:app_raw_lfs_tracking_latent_lqr}`, L1036--1103):
+- Theorem 4.1 (L602--642), Theorem A.1 (L934--1034), Corollary 4.1 (L645--689), and
+  Corollary A.1 (L1036--1103):
   `exists_neighborhood_exit_counterexample`, `exists_joint_multidim_la_lqr_tracking_witness`.
 
 ## Formalization Notes
 
 Accompanies `README.md#formalization-notes` by providing the compiling genuine-carrier
 counterexample `exists_neighborhood_exit_counterexample` when closed-loop neighborhood containment
-is omitted from Theorem 4.2 and Corollary 4.3.
+is omitted from Theorem 4.1 and Corollary 4.1.
 -/
 
 public section

@@ -24,7 +24,7 @@ Policy Evaluation* (`arXiv:2605.00532v2`, `conference_final.tex`).
 
 ## Main declarations
 
-- **Section 2.3 — PageRank (`\label{eq:pagerank}`)**:
+- **Section 2.3 — PageRank (Equation (5))**:
   - `Papers.«arxiv-2605.00532».IsPageRankVector`,
     `Papers.«arxiv-2605.00532».isPageRankVector_def`,
     `Papers.«arxiv-2605.00532».isPageRankVector_iff`,
@@ -62,7 +62,7 @@ Policy Evaluation* (`arXiv:2605.00532v2`, `conference_final.tex`).
 ## Source correspondence
 
 - `conference_final.tex`:
-  - Section 2.3 (`\label{eq:pagerank}`): `IsPageRankVector`, `pageRankVector`, resolvent inverse,
+  - Section 2.3 (Equation (5)): `IsPageRankVector`, `pageRankVector`, resolvent inverse,
     Neumann series, and the `c → 1⁻` limit to `stationaryDist`.
   - Section 3.1: geometric-stopping pathwise formula for PageRank.
 -/
@@ -74,16 +74,16 @@ namespace Papers.arxiv_2605_00532
 open Filter Matrix MeasureTheory ProbabilityTheory TauCeti.Probability
 open scoped ENNReal NNReal Topology
 
-/-! ### 1. PageRank fixed-point equation and resolvent formula (`\label{eq:pagerank}`) -/
+/-! ### 1. PageRank fixed-point equation and resolvent formula (Equation (5)) -/
 
 section PageRankDef
 
 variable {S : Type*} [Fintype S]
 
-/-- A vector `w : S → ℝ` satisfies the PageRank equation (`\label{eq:pagerank}`) with transition
-matrix `P`, teleportation parameter `c`, and restart vector `u` if `w = c • (w ᵥ* P) + (1 - c) • u`.
--/
-@[expose] def IsPageRankVector (P : Matrix S S ℝ) (c : ℝ) (u w : S → ℝ) : Prop :=
+/-- A vector `w : S → ℝ` satisfies the PageRank equation (Equation (5)) with transition matrix `P`,
+teleportation parameter `c`, and restart vector `u` if `w = c • (w ᵥ* P) + (1 - c) • u`. -/
+@[expose, nolint defsWithUnderscore]
+def IsPageRankVector (P : Matrix S S ℝ) (c : ℝ) (u w : S → ℝ) : Prop :=
   w = c • (w ᵥ* P) + (1 - c) • u
 
 /-- Definitional unfolding of `IsPageRankVector`. -/
@@ -110,7 +110,8 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- The PageRank vector of a row-stochastic matrix `P`, teleportation parameter `c`, and restart
 vector `u`, defined via `Matrix.dampedStationaryDist (1 - c) u Pᵀ`. -/
-@[expose] noncomputable def pageRankVector (P : Matrix S S ℝ) (c : ℝ) (u : S → ℝ) : S → ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def pageRankVector (P : Matrix S S ℝ) (c : ℝ) (u : S → ℝ) : S → ℝ :=
   Matrix.dampedStationaryDist (1 - c) u Pᵀ
 
 /-- Definitional formula for `pageRankVector`. -/
@@ -287,7 +288,8 @@ variable {S : Type*} [Fintype S]
 
 /-- Normalized restart vector `u(s) = r(s) μ(s) / ∑ x, r(x) μ(x)` induced by a reward vector `r`
 and a weight vector `μ`. -/
-@[expose] noncomputable def rewardRestartVec (r μ : S → ℝ) (s : S) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rewardRestartVec (r μ : S → ℝ) (s : S) : ℝ :=
   (r s * μ s) / (∑ x : S, r x * μ x)
 
 /-- Definitional formula for `rewardRestartVec`. -/
@@ -321,7 +323,8 @@ theorem isProbVec_rewardRestartVec {r μ : S → ℝ}
   exact div_self hden.ne'
 
 /-- Bundled `PMF S` associated with any probability vector `u : S → ℝ`. -/
-@[expose] noncomputable def probVecPMF {u : S → ℝ} (hu : Matrix.IsProbVec u) : PMF S :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def probVecPMF {u : S → ℝ} (hu : Matrix.IsProbVec u) : PMF S :=
   PMF.ofFintype (fun s ↦ ENNReal.ofReal (u s)) (by
     rw [← ENNReal.ofReal_sum_of_nonneg (fun s _ ↦ hu.nonneg s), hu.sum_eq_one, ENNReal.ofReal_one])
 

@@ -28,12 +28,11 @@ and prove the sharp repaired statement, using only standard Lean axioms.
 
 ## Mathematical overview
 
-1. **Finite-`h` kernel-averaging remainder in Lemma 2 (`\label{lem:unitroot}`,
-   `\eqref{eq:unitroot}`, `report.tex:316–320` vs. Appendix A.1 `report.tex:1166–1170` and
-   Appendix B.1 `report.tex:1352, 1369`)**:
-   In Lemma 2, `\eqref{eq:unitroot}` states that the stationary observed mean reversion
-   `m₂ - x = (ν h / 2) (1 - κ / 2)⁻¹` holds for the coupled 2D SDE `\eqref{eq:sde}` at every
-   sampling step `h > 0`. Directly on the coupled 2D ZOH discretization `\eqref{eq:sde}` at
+1. **Finite-`h` kernel-averaging remainder in Lemma 2 (`Eq. (5)`, `report.tex:316–320` vs.
+   Appendix A.1 `report.tex:1166–1170` and Appendix B.1 `report.tex:1352, 1369`)**:
+   In Lemma 2, `Eq. (5)` states that the stationary observed mean reversion
+   `m₂ - x = (ν h / 2) (1 - κ / 2)⁻¹` holds for the coupled 2D SDE `Eq. (1)` at every
+   sampling step `h > 0`. Directly on the coupled 2D ZOH discretization `Eq. (1)` at
    feedback gain `k = 0` and deployment (`s_e = 0`, where `κ = 0`, `ν = 0`, and
    `meanReversionRHS 0 p.h 0 = 0`), the positive-semidefinite equilibrium covariance
    `S = !![p.Θ, 0; 0, p.Θ * p.c]` solves the exact discrete-time ZOH Lyapunov equation
@@ -44,9 +43,9 @@ and prove the sharp repaired statement, using only standard Lean axioms.
    `coupledZOH_unitroot_finite_step_counterexample`). Independently, for the exact sampled
    recursion `v' = (1 - κ) v + h z̄ + h η`, the stationary second-moment balance
    (`stationary_recursion_mean_reversion_decomp`) yields an additional finite-step
-   kernel-averaging term `(h / (2 - κ)) (h cov_zz - κ cov_vz)`. We prove that `\eqref{eq:unitroot}`
+   kernel-averaging term `(h / (2 - κ)) (h cov_zz - κ cov_vz)`. We prove that `Eq. (5)`
    holds if and only if `κ cov_vz = h cov_zz` (`meanReversion_eq_unitroot_iff_cov_balance`), which
-   is satisfied in the continuous-time scaling limit `h → 0⁺` (`\eqref{eq:MX}`). At finite `h > 0`
+   is satisfied in the continuous-time scaling limit `h → 0⁺` (`Eq. (8)`). At finite `h > 0`
    for the exogenous exponentially correlated OU disturbance `C(τ) = C₀ e^{-γ |τ|}`, we prove the
    strict inequality `expIntervalCovPos C₀ γ h 1 < expIntervalVarZero C₀ γ h` for all `C₀, γ, h > 0`
    (`expIntervalVarZero_gt_expIntervalCovPos_one`), showing that at `κ = 1 ∈ (0, 2)` on the default
@@ -54,8 +53,8 @@ and prove the sharp repaired statement, using only standard Lean axioms.
    `m₂ - x` strictly exceeds `meanReversionRHS (explorationIntensity p.h p.se) p.h 1`
    (`unitroot_finite_step_counterexample`).
 
-2. **Discount-rate threshold for continuous-time roots in Proposition 2 (`\label{prop:update}`,
-   `report.tex:399–404, 1214–1218`)**:
+2. **Discount-rate threshold for continuous-time roots in Proposition 2
+   (`report.tex:399–404, 1214–1218`)**:
    In Proposition 2, passing to `h → 0⁺` at fixed feedback gain `k` reduces the stationarity
    condition `\hat{g} = 0` to `r k = (q + r k²) m₂ / (ν + ρ m₂)` (and to `r k = (q + r k²) / ρ`
    when `ν = h s_e → 0`), which is stated to have no solution for any `k > 0` without a bound on
@@ -69,12 +68,12 @@ and prove the sharp repaired statement, using only standard Lean axioms.
    no positive root `k > 0` if and only if `ρ + ν / m₂ < 2 √(q / r)`
    (`continuousTime_stationarity_no_pos_solution_iff`).
 
-3. **Prefactor `κ / (2 - κ)` on the `-γ h / 3` term in `\eqref{eq:Jcorrection}`
-   (`report.tex:613–617` vs. `\eqref{eq:m2closed}`, `report.tex:1352–1366`)**:
-   The first-order `γ h` expansion `\eqref{eq:Jcorrection}` of the closed-form exponential-kernel
-   deployed cost `\eqref{eq:m2closed}` is printed with slope
+3. **Prefactor `κ / (2 - κ)` on the `-γ h / 3` term in `Eq. (15)`
+   (`report.tex:613–617` vs. `Eq. (18)`, `report.tex:1352–1366`)**:
+   The first-order `γ h` expansion `Eq. (15)` of the closed-form exponential-kernel
+   deployed cost `Eq. (18)` is printed with slope
    `paperPrintedCostSlope κ = -2(1 - κ) / (κ(2 - κ)) - 1 / 3`, whereas the exact first-order slope
-   of `\eqref{eq:m2closed}` is `exactExpCostSlope κ = -2(1 - κ) / (κ(2 - κ)) - κ / (3(2 - κ))`.
+   of `Eq. (18)` is `exactExpCostSlope κ = -2(1 - κ) / (κ(2 - κ)) - κ / (3(2 - κ))`.
    We prove that the two slopes coincide on `(0, 2)` if and only if `κ = 1`
    (`exactExpCostSlope_eq_paperPrintedCostSlope_iff`), and that at the paper's benchmark
    `κ = 6 / 5` (`1.2 ∈ (0, 2)`, `report.tex:1365`) on `defaultModel`,
@@ -83,8 +82,7 @@ and prove the sharp repaired statement, using only standard Lean axioms.
    cost satisfies `J < r C(0)` for all sufficiently small `h > 0`
    (`jCorrection_slope_counterexample_at_benchmark`).
 
-4. **Lipschitz regularity at `0` for the `O(h)` rate in Corollary 2 (`\label{cor:cost-at-fp}`,
-   `report.tex:601–605`)**:
+4. **Lipschitz regularity at `0` for the `O(h)` rate in Corollary 2 (`report.tex:601–605`)**:
    Under `IsMSContinuousAutocov` alone, `J(k_eq h) → r C(0)` holds unconditionally
    (`tendsto_deployedCost_at_fixedPoint`), whereas the quantitative `O(h)` rate requires Lipschitz
    regularity of `C` at `0` (`exists_abs_deployedCost_at_fixedPoint_sub_le_mul`). For the
@@ -97,15 +95,15 @@ and prove the sharp repaired statement, using only standard Lean axioms.
 ## Main declarations
 
 - `Papers.«arxiv-2608.07228».meanReversion_eq_unitroot_iff_cov_balance`: necessary and sufficient
-  covariance-balance condition `κ cov_vz = h cov_zz` for `\eqref{eq:unitroot}` at finite `h ≠ 0`.
+  covariance-balance condition `κ cov_vz = h cov_zz` for `Eq. (5)` at finite `h ≠ 0`.
 - `Papers.«arxiv-2608.07228».expIntervalVarZero_gt_expIntervalCovPos_one`: strict inequality
   `\bar{R}(1) < \bar{R}(0)` for the exponential autocovariance at every `C₀, γ, h > 0`.
 - `Papers.«arxiv-2608.07228».unitroot_finite_step_counterexample_of_isPositive` and
   `Papers.«arxiv-2608.07228».unitroot_finite_step_counterexample`: finite-step counterexample to
-  `\eqref{eq:unitroot}` on the exogenous-OU variant at `κ = 1` under `IsPositiveModel`.
+  `Eq. (5)` on the exogenous-OU variant at `κ = 1` under `IsPositiveModel`.
 - `Papers.«arxiv-2608.07228».coupledZOH_unitroot_finite_step_counterexample_of_isPositive` and
   `Papers.«arxiv-2608.07228».coupledZOH_unitroot_finite_step_counterexample`: direct finite-step
-  counterexample to `\eqref{eq:unitroot}` on the coupled 2D ZOH SDE `\eqref{eq:sde}` at `k = 0`,
+  counterexample to `Eq. (5)` on the coupled 2D ZOH SDE `Eq. (1)` at `k = 0`,
   `s_e = 0` for every `IsPositiveModel` and on `deployedDefaultModel`.
 - `Papers.«arxiv-2608.07228».largeDiscountModel`,
   `Papers.«arxiv-2608.07228».prop_update_continuousTime_counterexample`,
@@ -131,9 +129,9 @@ namespace Papers.arxiv_2608_07228
 open Filter Set
 open scoped Topology
 
-/-! ### 1. Finite-`h` Kernel-Averaging Remainder in Lemma 2 (`\eqref{eq:unitroot}`) -/
+/-! ### 1. Finite-`h` Kernel-Averaging Remainder in Lemma 2 (`Eq. (5)`) -/
 
-/-- **Repaired necessary and sufficient condition for `\eqref{eq:unitroot}` at finite `h`**:
+/-- **Repaired necessary and sufficient condition for `Eq. (5)` at finite `h`**:
 Under the stationary second-moment balance of the exact sampled recursion
 `v' = (1 - κ) v + h z̄ + h η` with `h ≠ 0` and `κ ≠ 2`, the observed mean-reversion formula
 `m₂ - x = (ν h / 2) (1 - κ / 2)⁻¹` holds if and only if the `(v, z̄)` covariance balance
@@ -247,7 +245,7 @@ theorem expClosedSecondMoment_loopGain_one (C₀ γ h : ℝ) :
   rw [expClosedSecondMoment_def]
   ring
 
-/-- **Concrete finite-step counterexample to `\eqref{eq:unitroot}` on the exogenous-OU disturbance
+/-- **Concrete finite-step counterexample to `Eq. (5)` on the exogenous-OU disturbance
 variant under `IsPositiveModel`**:
 For any model `p : LinearQuadraticModel` satisfying `IsPositiveModel p` (including both
 `defaultModel` with `se = 9 / 100 > 0` and `deployedDefaultModel` with `se = 0`) and loop
@@ -255,9 +253,9 @@ gain `κ = 1 ∈ (0, 2)` (where `v_{n+1} = h z̄_n + h η_n`), the exact station
 exogenous exponentially correlated OU disturbance (matching the double-integral interval averages
 `intervalAvgAutocov_expAutocov_eq`) satisfy the second-moment recursion hypotheses of
 `stationary_recursion_mean_reversion_decomp`, yet
-`meanReversionRHS (explorationIntensity p.h p.se) p.h 1 < m₂ - x`, so `\eqref{eq:unitroot}` does
+`meanReversionRHS (explorationIntensity p.h p.se) p.h 1 < m₂ - x`, so `Eq. (5)` does
 not hold at finite sampling step `p.h > 0`. For a direct finite-step counterexample on the coupled
-2D ZOH SDE `\eqref{eq:sde}` itself, see
+2D ZOH SDE `Eq. (1)` itself, see
 `coupledZOH_unitroot_finite_step_counterexample_of_isPositive`. -/
 theorem unitroot_finite_step_counterexample_of_isPositive {p : LinearQuadraticModel}
     (hp : IsPositiveModel p) :
@@ -302,8 +300,8 @@ theorem unitroot_finite_step_counterexample_of_isPositive {p : LinearQuadraticMo
   refine ⟨by norm_num, hx_rec, hm₂_rec, h_lt, ne_of_gt h_lt⟩
 
 /-- Concrete instantiation of the exogenous-OU finite-step Lemma 2 counterexample at `κ = 1` on the
-deployment benchmark model `{ defaultModel with se := 0 }` (`se = 0`, where `\eqref{eq:unitroot}`
-predicts `m₂ - x = 0` while `m₂ - x > 0`). For the direct coupled 2D ZOH SDE `\eqref{eq:sde}`
+deployment benchmark model `{ defaultModel with se := 0 }` (`se = 0`, where `Eq. (5)`
+predicts `m₂ - x = 0` while `m₂ - x > 0`). For the direct coupled 2D ZOH SDE `Eq. (1)`
 counterexample on `deployedDefaultModel`, see `coupledZOH_unitroot_finite_step_counterexample`. -/
 theorem unitroot_finite_step_counterexample :
     ∃ p : LinearQuadraticModel, IsPositiveModel p ∧ p.se = 0 ∧
@@ -446,10 +444,10 @@ private lemma zohLyapunovResidual_openLoop_stationary {Θ γ c h : ℝ}
       _ = S - NormedSpace.exp (h • A) * S * NormedSpace.exp (h • Aᵀ) := neg_sub _ _
   rw [hSigma_eq, sub_self]
 
-/-- **Direct finite-step counterexample to `\eqref{eq:unitroot}` on the coupled 2D ZOH SDE
-`\eqref{eq:sde}` under `IsPositiveModel`**:
+/-- **Direct finite-step counterexample to `Eq. (5)` on the coupled 2D ZOH SDE
+`Eq. (1)` under `IsPositiveModel`**:
 For any model `p : LinearQuadraticModel` satisfying `IsPositiveModel p`, evaluated directly on the
-coupled 2D ZOH discretization `\eqref{eq:sde}` at feedback gain `k = 0` and deployment (`s_e = 0`,
+coupled 2D ZOH discretization `Eq. (1)` at feedback gain `k = 0` and deployment (`s_e = 0`,
 so `κ = loopGain 0 p.h = 0`, `ν = explorationIntensity p.h 0 = 0`, and
 `meanReversionRHS ν p.h κ = 0`), the equilibrium covariance `S = !![p.Θ, 0; 0, p.Θ * p.c]` is
 positive semidefinite and solves the exact discrete-time coupled ZOH Lyapunov equation
@@ -509,8 +507,8 @@ theorem coupledZOH_unitroot_finite_step_counterexample_of_isPositive
     nlinarith [hp.Θ_pos]
   exact ⟨hS_psd, hlyap, hSigma00, hrhs0, hgap_pos, by linarith⟩
 
-/-- Concrete instantiation of the direct coupled 2D ZOH SDE `\eqref{eq:sde}` finite-step Lemma 2
-counterexample at `k = 0`, `s_e = 0` on `deployedDefaultModel` (where `\eqref{eq:unitroot}`
+/-- Concrete instantiation of the direct coupled 2D ZOH SDE `Eq. (1)` finite-step Lemma 2
+counterexample at `k = 0`, `s_e = 0` on `deployedDefaultModel` (where `Eq. (5)`
 predicts `m₂ - x = 0` while `S 0 0 - (F * S) 0 0 > 0`). -/
 theorem coupledZOH_unitroot_finite_step_counterexample :
     let p : LinearQuadraticModel := deployedDefaultModel
@@ -572,7 +570,7 @@ theorem largeDiscountModel_se_pos : 0 < largeDiscountModel.se := by
   norm_num
 
 /-- **Concrete counterexample to unconditional non-existence of positive continuous-time roots in
-Proposition 2 (`\label{prop:update}`, `report.tex:399–404`)**:
+Proposition 2 (`report.tex:399–404`)**:
 On `p = largeDiscountModel` (satisfying `IsPositiveModel p` and `0 < p.se`), the continuous-time
 stationarity equation `p.r * k = effectiveCostWeight p.q p.r k / p.ρ` has two distinct strictly
 positive roots `k₁ = (3 - √5) / 2` and `k₂ = (3 + √5) / 2`, and the continuous-time drift residual
@@ -623,7 +621,7 @@ theorem prop_update_continuousTime_counterexample :
     hk₁_pos, hk₂_pos, hk₁_lt_k₂, hk₁_root, hk₂_root, ?_, ?_, ?_⟩ <;>
     norm_num [p, effectiveCostWeight_def]
 
-/-- **Repaired necessary and sufficient condition for Proposition 2 (`\label{prop:update}`)**:
+/-- **Repaired necessary and sufficient condition for Proposition 2**:
 For `0 < q`, `0 < r`, `0 < m₂`, `0 ≤ ν`, and `0 < ρ`, the continuous-time stationarity equation
 `r * k = (q + r * k²) * m₂ / (ν + ρ * m₂)` has no positive solution `k > 0` if and only if the
 effective discount rate satisfies `ρ + ν / m₂ < 2 * √(q / r)`. -/
@@ -758,10 +756,10 @@ theorem prop_update_continuousTime_posNu_counterexample :
     exact ⟨k, hk_pos, by simpa [effectiveCostWeight_def] using hk_eq⟩
   exact ⟨hp, hse_pos, hν_pos, hm₂_pos, h_gt, h_ex⟩
 
-/-! ### 3. Prefactor `κ / (2 - κ)` on the `-γ h / 3` Term in `\eqref{eq:Jcorrection}` -/
+/-! ### 3. Prefactor `κ / (2 - κ)` on the `-γ h / 3` Term in `Eq. (15)` -/
 
 /-- The first-order `γ h` cost-correction slope
-`-(2 * (1 - κ) / (κ * (2 - κ))) - 1 / 3` as printed in `\eqref{eq:Jcorrection}`
+`-(2 * (1 - κ) / (κ * (2 - κ))) - 1 / 3` as printed in `Eq. (15)`
 (`report.tex:613–617`). -/
 noncomputable def paperPrintedCostSlope (κ : ℝ) : ℝ :=
   -(2 * (1 - κ) / (κ * (2 - κ))) - 1 / 3
@@ -772,7 +770,7 @@ theorem paperPrintedCostSlope_def (κ : ℝ) :
 
 /-- The exact first-order `γ h` cost-correction slope
 `-(2 * (1 - κ) / (κ * (2 - κ))) - κ / (3 * (2 - κ))` of the closed-form exponential-autocovariance
-deployed cost `\eqref{eq:m2closed}` (`report.tex:1352–1366`), retaining the prefactor
+deployed cost `Eq. (18)` (`report.tex:1352–1366`), retaining the prefactor
 `κ² / (1 - (1 - κ)²) = κ / (2 - κ)` on the zero-lag variance expansion
 `\bar{R}(0) = C(0)(1 - γ h / 3 + O((γ h)²))`. -/
 noncomputable def exactExpCostSlope (κ : ℝ) : ℝ :=
@@ -807,7 +805,7 @@ theorem exactExpCostSlope_sub_paperPrintedCostSlope {κ : ℝ} (hκ : κ ≠ 2) 
 
 /-- On the stability interval `κ ∈ (0, 2)`, the exact first-order `γ h` cost slope
 `exactExpCostSlope κ` coincides with the printed slope `paperPrintedCostSlope κ` in
-`\eqref{eq:Jcorrection}` if and only if `κ = 1`. -/
+`Eq. (15)` if and only if `κ = 1`. -/
 theorem exactExpCostSlope_eq_paperPrintedCostSlope_iff {κ : ℝ} (hκ : κ ∈ Set.Ioo 0 2) :
     exactExpCostSlope κ = paperPrintedCostSlope κ ↔ κ = 1 := by
   rw [exactExpCostSlope_def, paperPrintedCostSlope_def]
@@ -816,8 +814,8 @@ theorem exactExpCostSlope_eq_paperPrintedCostSlope_iff {κ : ℝ} (hκ : κ ∈ 
 /-- **Concrete counterexample at the paper's benchmark `κ = 6 / 5` (`1.2 ∈ (0, 2)`,
 Appendix B.1 `report.tex:1365`) on `defaultModel`**:
 At `κ = 6 / 5` on `p = defaultModel` (satisfying `IsPositiveModel p`), the exact first-order
-`γ h` slope of `\eqref{eq:m2closed}` is `exactExpCostSlope (6 / 5) = -1 / 12 < 0` whereas the
-formula printed in `\eqref{eq:Jcorrection}` evaluates to
+`γ h` slope of `Eq. (18)` is `exactExpCostSlope (6 / 5) = -1 / 12 < 0` whereas the
+formula printed in `Eq. (15)` evaluates to
 `paperPrintedCostSlope (6 / 5) = 1 / 12 > 0` (opposite sign). Consequently, for all sufficiently
 small sampling steps `h > 0`, the exact closed-form deployed cost satisfies
 `expClosedCost C₀ p.γ p.q p.r (6 / 5) h < p.r * C₀`, consistent with the author's numerical report

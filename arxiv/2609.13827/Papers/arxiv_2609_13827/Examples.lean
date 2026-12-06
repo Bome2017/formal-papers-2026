@@ -10,11 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.Topology.MetricSpace.Polish
 public import Papers.arxiv_2609_13827.Basic
 public import Papers.arxiv_2609_13827.Gauges
 public import Papers.arxiv_2609_13827.HausdorffMetric
-public import Papers.arxiv_2609_13827.Preservation
-public import Papers.arxiv_2609_13827.TracesAndStrictness
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
 public import Mathlib.Topology.Algebra.Module.Spaces.WeakDual
@@ -28,6 +28,8 @@ public import TauCeti.NumberTheory.LocalField.Padic
 
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Metrizable.Basic
+import Papers.arxiv_2609_13827.Preservation
+import Papers.arxiv_2609_13827.TracesAndStrictness
 
 /-!
 # Bounded Continuous Function Algebras and Non-Archimedean Local Field Examples
@@ -76,7 +78,7 @@ Note: Group-topology rigidity (`Remark 5.3`) is formalized in
 
 ## Source correspondence
 
-* Proposition 5.1 and `\label{eq:functions}` (Section 5.1):
+* Proposition 5.1 and Equation (5.1) (Section 5.1):
   `Papers.arxiv_2609_13827.bcfCoarseningAlgHom`,
   `Papers.arxiv_2609_13827.bcfCoarseningAlgHom_isometry`,
   `Papers.arxiv_2609_13827.isClosed_range_bcfCoarseningAlgHom`,
@@ -113,7 +115,7 @@ open scoped NNReal
 
 /-- Pointwise evaluation `f x` of `f : @BoundedContinuousFunction X ℝ ν _` in a specified
 topology `ν` on `X`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def bcfApply {X : Type*} (ν : TopologicalSpace X)
     (f : @BoundedContinuousFunction X ℝ ν _) (x : X) : ℝ :=
   let : TopologicalSpace X := ν
@@ -171,7 +173,7 @@ private theorem continuous_div_dist_aux {X : Type*} (q : MetricSpace X) (a y : X
 /-- Pullback unital `ℝ`-algebra homomorphism `C_b(X, σ) →ₐ[ℝ] C_b(X, τ)` induced by the
 continuous identity `(X, τ) → (X, σ)` when `σ` is coarser than `τ` (`τ ≤ σ` in Mathlib's
 reverse-inclusion order on `TopologicalSpace X`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def bcfCoarseningAlgHom {X : Type*} {τ σ : TopologicalSpace X} (hσ : τ ≤ σ) :
     (@BoundedContinuousFunction X ℝ σ _) →ₐ[ℝ] (@BoundedContinuousFunction X ℝ τ _) where
   toFun f :=
@@ -218,6 +220,7 @@ theorem bcfCoarseningAlgHom_coe_apply {X : Type*} [τ : TopologicalSpace X]
 
 /-- Unital `ℝ`-subalgebra of `@BoundedContinuousFunction X ℝ τ _` consisting of functions
 continuous with respect to a coarser topology `σ` (`τ ≤ σ`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bcfCoarseningSubalgebra {X : Type*} {τ σ : TopologicalSpace X} (hσ : τ ≤ σ) :
     Subalgebra ℝ (@BoundedContinuousFunction X ℝ τ _) :=
   (bcfCoarseningAlgHom hσ).range
@@ -381,7 +384,7 @@ theorem range_bcfCoarseningAlgHom_ne_univ {X : Type*} [τ : TopologicalSpace X]
   exact hr_notMem hmem
 
 /-- Continuous linear point-evaluation functional `ev_y(f) = f(y)` in `StrongDual ℝ C_b(X, ν)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def bcfEval {X : Type*} {ν : TopologicalSpace X} (y : X) :
     StrongDual ℝ (@BoundedContinuousFunction X ℝ ν _) :=
   let : TopologicalSpace X := ν
@@ -541,7 +544,7 @@ theorem boundedContinuousFunction_coarsening_summary {X : Type*} [τ : Topologic
 /-! ### Non-Archimedean Local Field (`Example 5.2`) -/
 
 /-- Residue field cardinality `q = #𝓀[K]` of a non-Archimedean local field `K`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def localFieldResCard (K : Type*) [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] : ℕ :=
   Nat.card 𝓀[K]
@@ -567,6 +570,7 @@ theorem one_lt_localFieldResCard_real (K : Type*) [Field K] [ValuativeRel K]
 
 /-- Normalized integer-valued discrete valuation `v : K → ℤ` (with `v(0) = 0` and `v(π) = 1` for
 any uniformizer `π`). -/
+@[nolint defsWithUnderscore]
 noncomputable def localFieldIntVal {K : Type*} [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] (x : K) : ℤ :=
   let := Classical.decEq K
@@ -614,6 +618,7 @@ theorem localFieldIntVal_zpow_uniformizer {K : Type*} [Field K] [ValuativeRel K]
 
 /-- Normalized non-Archimedean absolute value `|x| = q^{-v(x)}` (`|0| = 0`) on a non-Archimedean
 local field `K`. -/
+@[nolint defsWithUnderscore]
 noncomputable def localFieldNorm {K : Type*} [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] (x : K) : ℝ :=
   let := Classical.decEq K
@@ -732,7 +737,7 @@ theorem localFieldNorm_zpow_uniformizer {K : Type*} [Field K] [ValuativeRel K]
   rw [localFieldNorm_of_ne_zero hne, localFieldIntVal_zpow_uniformizer ϖ hϖ k]
 
 /-- Complete ultrametric `d(x, y) = |x - y|` on a non-Archimedean local field `K`. -/
-@[expose, instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def localFieldMetric (K : Type*) [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] : MetricSpace K where
   dist x y := localFieldNorm (x - y)
@@ -917,10 +922,12 @@ theorem localField_polishSpace (K : Type*) [Field K] [ValuativeRel K]
   infer_instance
 
 /-- The sequence `x_n = π^{-(n + 1)}` in a non-Archimedean local field `K` (`Example 5.2`). -/
+@[nolint defsWithUnderscore]
 def localFieldSeq {K : Type*} [Field K] (ϖ : Kˣ) (n : ℕ) : K :=
   (ϖ : K) ^ (-(n + 1 : ℤ))
 
 /-- The weight sequence `λ_n = q^{-(n + 1)}` in `Example 5.2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def localFieldWeight (K : Type*) [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] (n : ℕ) : ℝ :=
   (localFieldResCard K : ℝ) ^ (-(n + 1 : ℤ))
@@ -1068,7 +1075,7 @@ theorem localFieldWeight_tendsto_zero {K : Type*} [Field K] [ValuativeRel K]
   rw [heq]
   exact (tendsto_pow_atTop_nhds_zero_of_lt_one hinv_nn hinv_lt).comp (tendsto_add_atTop_nat 1)
 
-/-- Exact evaluation `h(x_n) = q^{-(n + 1)}` in `\label{eq:main-formula}` (`Example 5.2`). -/
+/-- Exact evaluation `h(x_n) = q^{-(n + 1)}` in Equation (1.2) (`Example 5.2`). -/
 theorem localField_existenceInfFn_apply {K : Type*} [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] (ϖ : Kˣ)
     (hϖ : TauCeti.IsUniformizer (K := K) ϖ) (n : ℕ) :
@@ -1088,7 +1095,7 @@ theorem localField_existenceInfFn_apply {K : Type*} [Field K] [ValuativeRel K]
       have hdist := localFieldResCard_le_dist_localFieldSeq ϖ hϖ (Ne.symm hmn)
       linarith [(localFieldWeight_pos (K := K) m).le]
 
-/-- Exact evaluation `g(x_n) = q^{-(n + 1)}` in `\label{eq:main-formula}` (`Example 5.2`). -/
+/-- Exact evaluation `g(x_n) = q^{-(n + 1)}` in Equation (1.2) (`Example 5.2`). -/
 theorem localField_existenceGauge_apply {K : Type*} [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] (ϖ : Kˣ)
     (hϖ : TauCeti.IsUniformizer (K := K) ϖ) (n : ℕ) :
@@ -1121,7 +1128,7 @@ theorem localFieldSeq_discrete_metric {K : Type*} [Field K] [ValuativeRel K]
 
 /-- The localized Hausdorff metric `p` constructed from `x_n = π^{-(n + 1)}` and
 `λ_n = q^{-(n + 1)}` on a non-Archimedean local field `K` (`Example 5.2`). -/
-@[expose, instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def localFieldCoarseningMetric (K : Type*) [Field K] [ValuativeRel K]
     [TopologicalSpace K] [IsNonarchimedeanLocalField K] (ϖ : Kˣ)
     (hϖ : TauCeti.IsUniformizer (K := K) ϖ) : MetricSpace K :=
@@ -1145,7 +1152,7 @@ theorem localField_existenceMetric_dist_zero {K : Type*} [Field K] [ValuativeRel
 
 /-- Bundled strict one-point localized metrizable coarsening `σ` of `τ_K` at `0` induced by
 `localFieldCoarseningMetric` (`Example 5.2`). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def localFieldCoarsening (K : Type*) [Field K] [ValuativeRel K]
     [τ : TopologicalSpace K] [IsNonarchimedeanLocalField K] (ϖ : Kˣ)
     (hϖ : TauCeti.IsUniformizer (K := K) ϖ) : LocalizedMetrizableCoarsening τ 0 where

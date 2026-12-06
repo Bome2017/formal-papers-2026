@@ -46,16 +46,16 @@ theorems from Sections 2.4 and 2.5 of Tanınmış, Gaar, Lee, Ljubić, and Sinnl
 
 ## Source correspondence
 
-- `\label{primalcglp}` (`arxiv.tex` lines 464–499):
+- Primal CGLP `(6)` (`arxiv.tex` lines 464–499):
   `NodeRelaxation.mem_convexHull_disjunct_imp_exists_primal_on`,
   `NodeRelaxation.exists_primal_iff_mem_convexHull_on`,
   `NodeRelaxation.exists_primal_iff_mem_convexHull`.
-- `\label{eq:CGLP}` (`arxiv.tex` lines 485–506, 550–551):
+- `(CGLP)` (`arxiv.tex` lines 485–506, 550–551):
   `NodeRelaxation.cglp_farkas_on`, `NodeRelaxation.cglp_farkas`,
   `NodeRelaxation.cglp_unbounded_of_infeasible_on`, `NodeRelaxation.cglp_unbounded_of_infeasible`,
   `NodeRelaxation.cglp_norm_attains_pos_max_of_infeasible_on`,
   `NodeRelaxation.cglp_norm_attains_pos_max_of_infeasible`.
-- `\label{thm:separation}` (`arxiv.tex` lines 536–558, Theorem 6):
+- Theorem 6 (`arxiv.tex` lines 536–558):
   `NodeRelaxation.not_exists_primal_of_extremePoint_on`,
   `NodeRelaxation.not_exists_primal_of_extremePoint`,
   `NodeRelaxation.thm_separation_on`, `NodeRelaxation.thm_separation`,

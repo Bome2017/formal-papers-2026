@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grégoire Nadin, David Nahmani, Nicolas
    Vauchelet, "Optimal Dirac controls for time-periodic bistable ODEs, application to population
-   replacement", arXiv:2601.08630, https://arxiv.org/abs/2601.08630. Original paper copyright
+   replacement", arXiv:2601.08630v1, https://arxiv.org/abs/2601.08630. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,9 +21,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Proves $L^1$-integrability and nonnegativity of single- and two-pulse scaled indicator controls,
 establishes the derivative of `controlAntiderivInv` and the autonomous jump-rescaling ODE engine
 `jumpProfile`, and proves pointwise convergence as `ε → 0⁺` of Carathéodory solutions of
-`\eqref{controlsyst_g_wo_K_eps}` and `\eqref{controlsyst_g_wo_K_eps_2lachers}` to the unique
-solutions of the asymptotic impulse problems `\eqref{Cauchy_IVP}` and `\eqref{Cauchy_IVP_2lachers}`
-(Proposition `convergencep` and its two-release counterpart in `arXiv:2601.08630`) under standard
+Eq. (3) and Eq. (7) to the unique
+solutions of the asymptotic impulse problems Eq. (4) and Eq. (8)
+(Proposition `convergencep` and its two-release counterpart in `arXiv:2601.08630v1`) under standard
 Lean axioms.
 
 ## Main declarations
@@ -46,8 +46,7 @@ Lean axioms.
 ## Source correspondence
 
 * `main_results.tex`: Proposition `convergencep`
-  (`\eqref{Cauchy_IVP}`), two-release convergence
-  (`\eqref{controlsyst_g_wo_K_eps_2lachers}`, `\eqref{Cauchy_IVP_2lachers}`).
+  (Eq. (4)), two-release convergence (Eq. (7), Eq. (8)).
 * `proofs_ocp.tex`: Proof of Proposition `convergencep`.
 
 ## Formalization Notes
@@ -535,7 +534,7 @@ private lemma isCaratheodoryControlSol_pulse_window_int {f : ℝ → ℝ → ℝ
     rw [uIcc_of_le ht.1] at hs
     rw [hu_eq s ⟨hs.1, hs.2.trans ht.2⟩, div_div]
 
-/-! ### Proposition `convergencep` (single-pulse convergence to `\eqref{Cauchy_IVP}`) -/
+/-! ### Proposition `convergencep` (single-pulse convergence to Eq. (4)) -/
 
 /-- **Proposition `convergencep` (pointwise convergence)**: Carathéodory solutions `pEps ε` for
 single scaled indicator pulses `u^ε = (C / ε) 1_{[t₀ - ε, t₀]}` converge pointwise on `ℝ₊` as
@@ -627,7 +626,7 @@ theorem tendsto_of_isCaratheodoryControlSol_singlePulse {f : ℝ → ℝ → ℝ
     exact tendsto_iff_norm_sub_tendsto_zero.mpr (by simpa only [Real.norm_eq_abs] using habs)
 
 /-- Pointwise convergence of single-pulse Carathéodory solutions toward any solution `p` of
-`\eqref{Cauchy_IVP}`. -/
+Eq. (4). -/
 theorem tendsto_of_isCaratheodoryControlSol_singlePulse_of_isAsymptoticJumpSol
     {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T p₀ C t₀ : ℝ} {pEps : ℝ → ℝ → ℝ} {p : ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
@@ -640,7 +639,7 @@ theorem tendsto_of_isCaratheodoryControlSol_singlePulse_of_isAsymptoticJumpSol
   exact tendsto_of_isCaratheodoryControlSol_singlePulse hf hg hK hp₀ hC ht₀ hpEps t ht
 
 /-- **Proposition `convergencep`**: `(pEps ε)_{ε > 0}` converges pointwise on `ℝ₊` as `ε → 0⁺`
-to the unique solution `p` of `\eqref{Cauchy_IVP}` on `ℝ₊`. -/
+to the unique solution `p` of Eq. (4) on `ℝ₊`. -/
 theorem proposition_convergencep {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T p₀ C t₀ : ℝ}
     {pEps : ℝ → ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
@@ -655,7 +654,7 @@ theorem proposition_convergencep {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {
     fun _ hq ↦ isAsymptoticJumpSol_eq_asymptoticJumpSol hf hg hq,
     tendsto_of_isCaratheodoryControlSol_singlePulse hf hg hK hp₀ hC ht₀ hpEps⟩
 
-/-- Invariance of the jump condition in `\eqref{Cauchy_IVP}` under any choice of antiderivative `G`
+/-- Invariance of the jump condition in Eq. (4) under any choice of antiderivative `G`
 of `1 / g` on `[0, 1)`. -/
 theorem isAsymptoticJumpSol_jump_eq_of_antideriv {f : ℝ → ℝ → ℝ} {g G K : ℝ → ℝ}
     {p₀ C t₀ : ℝ} {p : ℝ → ℝ} (hg : HasControlWeightHyp g)
@@ -692,10 +691,10 @@ theorem tendsto_controlSol_singlePulse_atTop {f : ℝ → ℝ → ℝ} {g K : �
     simpa only [one_div] using tendsto_inv_atTop_nhdsGT_zero
   exact (tendsto_controlSol_singlePulse hf hg hK hp₀ hC ht₀ t ht).comp hinv
 
-/-! ### Two-pulse convergence to `\eqref{Cauchy_IVP_2lachers}` -/
+/-! ### Two-pulse convergence to Eq. (8) -/
 
 /-- Pointwise convergence of Carathéodory solutions `pEps ε` of
-`\eqref{controlsyst_g_wo_K_eps_2lachers}` for two scaled indicator pulses at `0 < t₀ < t₁` to
+Eq. (7) for two scaled indicator pulses at `0 < t₀ < t₁` to
 `twoJumpSol f g K C₀ C₁ t₀ t₁`. -/
 theorem tendsto_of_isCaratheodoryControlSol_doublePulse {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ}
     {T C₀ C₁ t₀ t₁ : ℝ} {pEps : ℝ → ℝ → ℝ}
@@ -900,7 +899,7 @@ theorem tendsto_of_isCaratheodoryControlSol_doublePulse {f : ℝ → ℝ → ℝ
     exact tendsto_iff_norm_sub_tendsto_zero.mpr (by simpa only [Real.norm_eq_abs] using habs)
 
 /-- Pointwise convergence of two-pulse Carathéodory solutions toward any solution `p` of
-`\eqref{Cauchy_IVP_2lachers}`. -/
+Eq. (8). -/
 theorem tendsto_of_isCaratheodoryControlSol_doublePulse_of_isTwoJumpSol
     {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T C₀ C₁ t₀ t₁ : ℝ} {pEps : ℝ → ℝ → ℝ} {p : ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
@@ -914,7 +913,7 @@ theorem tendsto_of_isCaratheodoryControlSol_doublePulse_of_isTwoJumpSol
   exact tendsto_of_isCaratheodoryControlSol_doublePulse hf hg hK hC₀ hC₁ ht₀ ht₀₁ hpEps t ht
 
 /-- Combined existence, uniqueness on `ℝ₊`, and pointwise convergence for two scaled indicator
-pulses (`\eqref{controlsyst_g_wo_K_eps_2lachers}` to `\eqref{Cauchy_IVP_2lachers}`). -/
+pulses (Eq. (7) to Eq. (8)). -/
 theorem twoPulse_convergence {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T C₀ C₁ t₀ t₁ : ℝ}
     {pEps : ℝ → ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
@@ -943,7 +942,7 @@ theorem tendsto_controlSol_doublePulse {f : ℝ → ℝ → ℝ} {g K : ℝ → 
     controlSol_spec hf hg hK (left_mem_Icc.mpr zero_le_one)
       (fun _ _ ↦ integrableOn_doublePulseControl) (ae_nonneg_doublePulseControl hC₀ hC₁ hε.1)
 
-/-- Invariance of both jump conditions in `\eqref{Cauchy_IVP_2lachers}` under any choice of
+/-- Invariance of both jump conditions in Eq. (8) under any choice of
 antiderivative `G` of `1 / g` on `[0, 1)`. -/
 theorem isTwoJumpSol_jumps_eq_of_antideriv {f : ℝ → ℝ → ℝ} {g G K : ℝ → ℝ}
     {C₀ C₁ t₀ t₁ : ℝ} {p : ℝ → ℝ} (hg : HasControlWeightHyp g)

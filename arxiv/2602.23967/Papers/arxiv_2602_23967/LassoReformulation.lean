@@ -45,10 +45,10 @@ of PDHCG for Large-Scale Convex QP* (`arXiv:2602.23967v1`).
 
 Anchored to `text/exp.tex` (`arXiv:2602.23967v1`, Section 6):
 
-- Section 6.2 Evaluation Metrics, eq. (15) (lines 23–28): `shiftedGeomMean10`,
+- Section 6.2 Evaluation Metrics, Eq. (20) (lines 23–28): `shiftedGeomMean10`,
   `shiftedGeomMean10_def`, `shiftedGeomMean10_nonneg`, `shiftedGeomMean10_const`,
   `shiftedGeomMean10_mono`, `shiftedGeomMean10_le_mean`.
-- `\label{sec:realworldqp}` Section 6.4 Real-world Large-scale QP Problems, eqs. (19)–(20)
+- Section 6.4 Real-world Large-scale QP Problems, Eqs. (21)–(22)
   (lines 105–122): `lassoObj`, `lassoEpigraphObj`, `IsLassoEpigraphFeasible`,
   `lassoObj_le_lassoEpigraphObj`, `isLassoOpt_iff_exists_lassoEpigraphOpt`,
   `sInf_lassoObj_eq_sInf_lassoEpigraphObj`, `lassoQPMatrix`, `posSemidef_lassoQPMatrix`,
@@ -58,10 +58,11 @@ Anchored to `text/exp.tex` (`arXiv:2602.23967v1`, Section 6):
 
 ## Formalization Notes
 
-None.
+- In `text/exp.tex:114` (Section 6.4), the prose refers to Eq. (22) as arising "when considering
+  its dual form", whereas Eq. (22) is the epigraph QP reformulation of Eq. (21).
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped InnerProductSpace Topology
@@ -74,12 +75,12 @@ section ShiftedGeometricMean
 variable {ι : Type*} [Fintype ι]
 
 /-- Shifted geometric mean `\text{SGM}_{10}(t) = \exp((1 / |ι|) \sum_i \ln(t_i + 10)) - 10`
-(`arXiv:2602.23967v1`, Section 6.2, eq. (15)). -/
+(`arXiv:2602.23967v1`, Section 6.2, Eq. (20)). -/
 noncomputable def shiftedGeomMean10 (t : ι → ℝ) : ℝ :=
   Real.exp ((∑ i : ι, Real.log (t i + 10)) / (Fintype.card ι : ℝ)) - 10
 theorem shiftedGeomMean10_def (t : ι → ℝ) :
     shiftedGeomMean10 t = Real.exp ((∑ i : ι, Real.log (t i + 10)) / (Fintype.card ι : ℝ)) - 10 :=
-  rfl
+  by rfl
 
 /-- Constant invariance `shiftedGeomMean10 (fun _ ↦ c) = c` for `-10 < c` and `[Nonempty ι]`. -/
 theorem shiftedGeomMean10_const [Nonempty ι] {c : ℝ} (hc : -10 < c) :
@@ -147,21 +148,21 @@ section LassoEquivalence
 variable {m n : Type*} [Fintype m] [Fintype n]
 
 /-- Unconstrained $\ell_1$-regularized Lasso objective `‖A x - b‖₂² + lam * ∑ j, |x j|`
-(`arXiv:2602.23967v1`, Section 6.4, eq. (19)). -/
+(`arXiv:2602.23967v1`, Section 6.4, Eq. (21)). -/
 noncomputable def lassoObj (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ)
     (x : EuclideanSpace ℝ n) : ℝ :=
   ‖eucMulVec A x - b‖ ^ 2 + lam * ∑ j : n, |x j|
 theorem lassoObj_def (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ)
     (x : EuclideanSpace ℝ n) :
-    lassoObj A b lam x = ‖eucMulVec A x - b‖ ^ 2 + lam * ∑ j : n, |x j| := rfl
+    lassoObj A b lam x = ‖eucMulVec A x - b‖ ^ 2 + lam * ∑ j : n, |x j| := by rfl
 
-/-- Epigraph QP objective `‖y‖₂² + lam * ∑ j, t j` (`arXiv:2602.23967v1`, Section 6.4, eq. (20)).
+/-- Epigraph QP objective `‖y‖₂² + lam * ∑ j, t j` (`arXiv:2602.23967v1`, Section 6.4, Eq. (22)).
 -/
 noncomputable def lassoEpigraphObj (lam : ℝ) (y : EuclideanSpace ℝ m) (t : EuclideanSpace ℝ n) :
     ℝ :=
   ‖y‖ ^ 2 + lam * ∑ j : n, t j
 theorem lassoEpigraphObj_def (lam : ℝ) (y : EuclideanSpace ℝ m) (t : EuclideanSpace ℝ n) :
-    lassoEpigraphObj lam y t = ‖y‖ ^ 2 + lam * ∑ j : n, t j := rfl
+    lassoEpigraphObj lam y t = ‖y‖ ^ 2 + lam * ∑ j : n, t j := by rfl
 
 /-- Epigraph QP feasibility `y = A x - b ∧ ∀ j, -t j ≤ x j ∧ x j ≤ t j`. -/
 def IsLassoEpigraphFeasible (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m)
@@ -171,7 +172,7 @@ omit [Fintype m] in
 theorem isLassoEpigraphFeasible_def (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m)
     (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) (t : EuclideanSpace ℝ n) :
     IsLassoEpigraphFeasible A b x y t =
-      (y = eucMulVec A x - b ∧ ∀ j : n, -t j ≤ x j ∧ x j ≤ t j) := rfl
+      (y = eucMulVec A x - b ∧ ∀ j : n, -t j ≤ x j ∧ x j ≤ t j) := by rfl
 
 omit [Fintype m] in
 /-- Canonical epigraph lift `(x, A x - b, |x|)` is always `IsLassoEpigraphFeasible`. -/
@@ -184,7 +185,7 @@ theorem isLassoEpigraphFeasible_abs (A : Matrix m n ℝ) (b : EuclideanSpace ℝ
 theorem lassoEpigraphObj_abs_eq (A : Matrix m n ℝ) (b : EuclideanSpace ℝ m) (lam : ℝ)
     (x : EuclideanSpace ℝ n) :
     lassoEpigraphObj lam (eucMulVec A x - b) (WithLp.toLp 2 fun j ↦ |x j|) =
-      lassoObj A b lam x := rfl
+      lassoObj A b lam x := by rfl
 
 /-- Lower-bound domination `lassoObj A b lam x ≤ lassoEpigraphObj lam y t` on epigraph-feasible
 triples whenever `0 ≤ lam`. -/

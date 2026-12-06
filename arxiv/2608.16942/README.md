@@ -1,10 +1,10 @@
-# Formalization of *On the Cauchy-Hamel Continuity of Real Functions* (`arXiv:2608.16942`)
+# Formalization of *On the Cauchy-Hamel Continuity of Real Functions* (`arXiv:2608.16942v2`)
 
-This directory contains a complete Lean 4 formalization of Gabriel Istrate's paper *"On the Cauchy-Hamel Continuity of Real Functions"* (`arXiv:2608.16942`), inside `namespace Papers.arxiv_2608_16942` and exported through [`Papers/arxiv-2608.16942.lean`](Papers/arxiv_2608_16942/).
+This directory contains a complete Lean 4 formalization of Gabriel Istrate's paper *"On the Cauchy-Hamel Continuity of Real Functions"* (`arXiv:2608.16942v2`), inside `namespace Papers.arxiv_2608_16942` under [`Papers/arxiv_2608_16942/`](Papers/arxiv_2608_16942/).
 
 ## Formalization Notes
 
-Source: Gabriel Istrate, *"On the Cauchy-Hamel Continuity of Real Functions"* (`arXiv:2608.16942`, `main.tex` through `\end{document}`).
+Source: Gabriel Istrate, *"On the Cauchy-Hamel Continuity of Real Functions"* (`arXiv:2608.16942v2`, `main.tex` through `\end{document}`).
 
 1. **Omitted nondegeneracy hypothesis on Euclidean intervals in Lemmas 7.17–7.18 inside Theorem 7.15 (`s11_pathological.tex`, lines 264–276)**
    - **Original text**: The embedded sub-lemmas (Lemmas 7.17–7.18) inside the proof of Theorem 7.15 state that $(\mathbb{R} \setminus \mathbb{Q}) \cap I$ is comeagre in $I$ *"for every nonempty Euclidean interval $I$"* (line 265), that $(\mathbb{R} \setminus \mathbb{Q}) \cap I \neq I$ (line 272), and in the proof (line 275) that *"every nonempty interval $I$ contains a rational number"*. Unlike `s02_preliminaries.tex` (line 131) and `s04_constructions.tex` (lines 51, 63, 132, 142, 232), which explicitly write *"nondegenerate"*, these sub-lemmas omit the nondegeneracy qualification.
@@ -27,7 +27,7 @@ Source: Gabriel Istrate, *"On the Cauchy-Hamel Continuity of Real Functions"* (`
 
 ## Scope
 
-All formalizable definitions, propositions, lemmas, theorems, and corollaries in the compiled TeX of `arXiv:2608.16942` (`main.tex` through `\end{document}`) are formalized and proved in Lean 4 strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external pillar axioms.
+All formalizable definitions, propositions, lemmas, theorems, and corollaries in the compiled TeX of `arXiv:2608.16942v2` (`main.tex` through `\end{document}`) are formalized and proved in Lean 4 strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and no external axioms.
 
 - **Set-theoretic assumptions**: Results in the paper requiring Choice / Hamel bases hold unconditionally in Lean's classical type theory; the Continuum Hypothesis (`Cardinal.ContinuumHypothesis`) is passed as an explicit binder `(hCH : Cardinal.ContinuumHypothesis)` in `isQSpace_*` and `isSigmaDiscreteSubspace_univ_*` (`PathologicalTopologies.lean`, corresponding to Theorem 7.11).
 - **Formalization notes & conventions**: The embedded sub-lemmas (Lemmas 7.17–7.18 inside Theorem 7.15, `s11_pathological.tex` lines 265, 272, 275) omit the word *nondegenerate* and literally fail on singleton intervals `{0}` and `{\sqrt{2}}`; see `## Formalization Notes` and the amended theorems plus formal counterexamples in `PathologicalTopologies.lean`. The figure file `q_continuity_inclusion_diagram.pdf` referenced in Figure 1 is not present in the source distribution; all inclusions, strict separations, and incomparabilities described in `s01_introduction.tex` (lines 150–156) are formalized directly in `Separations.lean`.

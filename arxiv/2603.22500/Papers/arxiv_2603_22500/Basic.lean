@@ -52,7 +52,12 @@ lines 200–238, `arXiv:2603.22500`) of Chubet, Kukkapalli, Kudaraya, and Sheehy
 - `doublingDim_prodMetricTwo_le`, `doublingDim_prodMetric_le`: sharp factor-of-$2$ bound
   $\mathrm{ddim}(P, d) \le 2 \sum_i \mathrm{ddim}(P, d_i)$ on the same set $P$.
 - `doublingDim_prod_le`: exact subadditivity on the Cartesian product $(P_1 \times P_2, d_\infty)$.
-- `diamDoublingDim_prodMetricTwo_le`: exact subadditivity for diameter-doubling dimension on $P$.
+- `diamDoublingDim_prodMetricTwo_le`, `diamDoublingDim_prodMetric_le`: exact subadditivity for
+  diameter-doubling dimension on `P` (`2` and `m ≥ 1` metrics).
+- `diamDoublingDim_subtype_le`, `doublingDim_subtype_le`: monotonicity of doubling dimension on
+  subsets `S : Set P` (exact for `diamDoublingDim`; factor `2` for ball-covering `doublingDim`).
+- `doublingDim_le_two_mul_diamDoublingDim`, `diamDoublingDim_le_two_mul_doublingDim`: factor-of-$2$
+  equivalence between ball-covering `doublingDim` and diameter-based `diamDoublingDim`.
 - `standard_packing_lemma`, `standard_packing_lemma_of_two_le`, `standard_packing_lemma_max_one`,
   and `standard_packing_lemma_singleton_counterexample`: Standard Packing Lemma (`lem:packing`,
   `main.tex:234-237`) and its $4R < r$ singleton edge case.
@@ -1079,29 +1084,260 @@ public theorem diamDoublingDim_prodMetricTwo_le {P : Type*} [Finite P] [Nonempty
   exact Real.logb_le_logb_of_le (by norm_num) hposd
     (by exact_mod_cast diamDoublingConst_prodMetricTwo_le d₁ d₂)
 
+/-- `diamDoublingConst P` satisfies `HasDiamDoublingConst` on any finite metric space. -/
+public theorem hasDiamDoublingConst_diamDoublingConst (P : Type*) [MetricSpace P] [Finite P] :
+    HasDiamDoublingConst P (diamDoublingConst P) :=
+  have := Fintype.ofFinite P
+  Nat.sInf_mem (s := {ρ : ℕ | HasDiamDoublingConst P ρ})
+    ⟨Fintype.card P, hasDiamDoublingConst_card P⟩
+
+/-- `diamDoublingConst P ≤ ρ` whenever `HasDiamDoublingConst P ρ`. -/
+public theorem diamDoublingConst_le {P : Type*} [MetricSpace P] {ρ : ℕ}
+    (h : HasDiamDoublingConst P ρ) : diamDoublingConst P ≤ ρ := Nat.sInf_le h
+
+/-- On any nonempty finite metric space, `0 ≤ diamDoublingDim P`. -/
+public theorem diamDoublingDim_nonneg (P : Type*) [MetricSpace P] [Finite P] [Nonempty P] :
+    0 ≤ diamDoublingDim P :=
+  Real.logb_nonneg (by norm_num) (by exact_mod_cast one_le_diamDoublingConst P)
+
+/-- On any nontrivial finite metric space (`|P| ≥ 2`), `2 ≤ diamDoublingConst P`. -/
+public theorem two_le_diamDoublingConst (P : Type*) [MetricSpace P] [Finite P] [Nontrivial P] :
+    2 ≤ diamDoublingConst P := by
+  have := Fintype.ofFinite P
+  refine le_csInf ⟨Fintype.card P, hasDiamDoublingConst_card P⟩ fun ρ hρ ↦ ?_
+  obtain ⟨x, y, hxy⟩ := ‹Nontrivial P›
+  obtain ⟨k, A, hk, hcov, hdiam⟩ := hρ {x, y} (dist x y) dist_nonneg fun a ha b hb ↦ by
+    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp [dist_comm]
+  obtain ⟨ix, hix⟩ := Set.mem_iUnion.1 (hcov (Set.mem_insert x {y}))
+  obtain ⟨iy, hiy⟩ := Set.mem_iUnion.1 (hcov (Set.mem_insert_of_mem x rfl))
+  have hne : ix ≠ iy := fun heq ↦ by have := hdiam ix x hix y (heq ▸ hiy); linarith [dist_pos.2 hxy]
+  have h2le : 2 ≤ k := by
+    simpa [Finset.card_pair hne] using
+      Finset.card_le_card (Finset.subset_univ ({ix, iy} : Finset (Fin k)))
+  exact h2le.trans hk
+
+/-- On any nontrivial finite metric space, `1 ≤ diamDoublingDim P`. -/
+public theorem one_le_diamDoublingDim (P : Type*) [MetricSpace P] [Finite P] [Nontrivial P] :
+    1 ≤ diamDoublingDim P := by
+  have h2 : (2 : ℝ) ≤ (diamDoublingConst P : ℝ) := by exact_mod_cast two_le_diamDoublingConst P
+  rw [diamDoublingDim, ← Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2)]
+  exact Real.logb_le_logb_of_le (by norm_num) (by norm_num) h2
+
+/-- **Diameter-doubling subadditivity for `m ≥ 1` metrics on `P`**:
+`diamDoublingConst(P, d) ≤ ∏ i, diamDoublingConst(P, d_i)`. -/
+public theorem diamDoublingConst_prodMetric_le {P : Type*} [Finite P] {m : ℕ} [NeZero m]
+    (d : Fin m → MetricSpace P) :
+    @diamDoublingConst P (prodMetric d) ≤ ∏ i : Fin m, @diamDoublingConst P (d i) := by
+  classical
+  apply @diamDoublingConst_le P (prodMetric d)
+  intro S D hD hdiam
+  have hi : ∀ i : Fin m, ∃ (k : ℕ) (A : Fin k → Set P),
+      k ≤ @diamDoublingConst P (d i) ∧ S ⊆ ⋃ j, A j ∧
+      ∀ j, ∀ x ∈ A j, ∀ y ∈ A j, @dist P (d i).toDist x y ≤ D / 2 := fun i ↦
+    (@hasDiamDoublingConst_diamDoublingConst P (d i) _) S D hD fun x hx y hy ↦
+      (dist_le_dist_prodMetric d i x y).trans (hdiam x hx y hy)
+  choose k A hk hcov hAdiam using hi
+  let e : ((i : Fin m) → Fin (k i)) ≃ Fin (Fintype.card ((i : Fin m) → Fin (k i))) :=
+    Fintype.equivFin _
+  refine ⟨_, fun idx ↦ ⋂ i : Fin m, A i (e.symm idx i), ?_, ?_, ?_⟩
+  · rw [Fintype.card_pi]; simp only [Fintype.card_fin]
+    exact Finset.prod_le_prod fun i _ ↦ hk i
+  · intro x hx
+    choose f hf using fun i ↦ Set.mem_iUnion.1 (hcov i hx)
+    exact Set.mem_iUnion.2 ⟨e f, Set.mem_iInter.2 fun i ↦ by simpa [e] using hf i⟩
+  · exact fun idx x hx y hy ↦ (dist_prodMetric_le_iff d x y _).2 fun i ↦
+      hAdiam i _ x (Set.mem_iInter.1 hx i) y (Set.mem_iInter.1 hy i)
+
+/-- **Diameter-doubling subadditivity for `m ≥ 1` metrics in logarithmic form**:
+`diamDoublingDim(P, d) ≤ ∑ i, diamDoublingDim(P, d_i)`. -/
+public theorem diamDoublingDim_prodMetric_le {P : Type*} [Finite P] [Nonempty P] {m : ℕ} [NeZero m]
+    (d : Fin m → MetricSpace P) :
+    @diamDoublingDim P (prodMetric d) ≤ ∑ i : Fin m, @diamDoublingDim P (d i) := by
+  have hpos_i : ∀ i : Fin m, (0 : ℝ) < (@diamDoublingConst P (d i) : ℝ) := fun i ↦ by
+    exact_mod_cast (Nat.lt_of_lt_of_le Nat.zero_lt_one (@one_le_diamDoublingConst P (d i) _ _))
+  have hpos_prod : (0 : ℝ) < (@diamDoublingConst P (prodMetric d) : ℝ) := by
+    exact_mod_cast
+      (Nat.lt_of_lt_of_le Nat.zero_lt_one (@one_le_diamDoublingConst P (prodMetric d) _ _))
+  have hterm : ∀ i : Fin m,
+      (2 : ℝ) ^ Real.logb 2 (@diamDoublingConst P (d i) : ℝ) = (@diamDoublingConst P (d i) : ℝ) :=
+    fun i ↦ Real.rpow_logb (by norm_num) (by norm_num) (hpos_i i)
+  have hle : (2 : ℝ) ^ (@diamDoublingDim P (prodMetric d)) ≤
+      (2 : ℝ) ^ (∑ i : Fin m, @diamDoublingDim P (d i)) := by
+    unfold diamDoublingDim
+    rw [Real.rpow_logb (by norm_num) (by norm_num) hpos_prod, Real.rpow_sum_of_pos (by norm_num)]
+    simp_rw [hterm]
+    exact_mod_cast diamDoublingConst_prodMetric_le d
+  by_contra hlt; push Not at hlt
+  linarith [Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1 : ℝ) < 2) hlt]
+
+/-! ### Monotonicity of Dimension and Ball/Diameter Equivalence -/
+
+/-- **Monotonicity of diameter-doubling constant**: if `(P, d)` has diameter-doubling constant `ρ`,
+then every subset `S : Set P` also has diameter-doubling constant at most `ρ`. -/
+public theorem HasDiamDoublingConst.subtype {P : Type*} [MetricSpace P] {ρ : ℕ}
+    (h : HasDiamDoublingConst P ρ) (S : Set P) : HasDiamDoublingConst S ρ := by
+  intro A D hD hdiam
+  obtain ⟨k, B, hk, hcov, hBdiam⟩ := h (Subtype.val '' A) D hD
+    (by rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩; exact hdiam x hx y hy)
+  refine ⟨k, fun i ↦ Subtype.val ⁻¹' B i, hk, fun x hx ↦ ?_,
+    fun i x hx y hy ↦ hBdiam i x.1 hx y.1 hy⟩
+  obtain ⟨i, hi⟩ := Set.mem_iUnion.1 (hcov (Set.mem_image_of_mem Subtype.val hx))
+  exact Set.mem_iUnion.2 ⟨i, hi⟩
+
+/-- **Monotonicity of diameter-doubling constant on finite spaces**:
+`diamDoublingConst S ≤ diamDoublingConst P` for any subset `S : Set P`. -/
+public theorem diamDoublingConst_subtype_le {P : Type*} [MetricSpace P] [Finite P] (S : Set P) :
+    diamDoublingConst S ≤ diamDoublingConst P :=
+  diamDoublingConst_le ((hasDiamDoublingConst_diamDoublingConst P).subtype S)
+
+/-- **Monotonicity of diameter-doubling dimension (Lemma 2.1)**:
+`diamDoublingDim S ≤ diamDoublingDim P` for any nonempty subset `S : Set P` of a finite metric
+space `P`. -/
+public theorem diamDoublingDim_subtype_le {P : Type*} [MetricSpace P] [Finite P] (S : Set P)
+    [Nonempty S] : diamDoublingDim S ≤ diamDoublingDim P :=
+  have hpos : (0 : ℝ) < (diamDoublingConst S : ℝ) := by
+    exact_mod_cast (Nat.lt_of_lt_of_le Nat.zero_lt_one (one_le_diamDoublingConst S))
+  Real.logb_le_logb_of_le (by norm_num) hpos (by exact_mod_cast diamDoublingConst_subtype_le S)
+
+/-- Ball-covering doubling constant on `S : Set P` satisfies `HasDoublingConst S (ρ ^ 2)`
+whenever `HasDoublingConst P ρ`. -/
+public theorem HasDoublingConst.subtype_sq {P : Type*} [MetricSpace P] {ρ : ℕ}
+    (h : HasDoublingConst P ρ) (S : Set P) : HasDoublingConst S (ρ ^ 2) := by
+  classical
+  intro x r hr
+  obtain ⟨C, hC, hcov⟩ := cover_closedBall_div_two_pow h x.1 r hr 2
+  let C_hit := C.filter fun y ↦ (Metric.closedBall y (r / (2 : ℝ) ^ 2) ∩ S).Nonempty
+  have hrep : ∀ y ∈ C_hit, ∃ z : S, z.1 ∈ Metric.closedBall y (r / (2 : ℝ) ^ 2) := fun y hy ↦
+    let ⟨z, hzB, hzS⟩ := (Finset.mem_filter.1 hy).2; ⟨⟨z, hzS⟩, hzB⟩
+  choose rep hrep_mem using hrep
+  have hhit_le : C_hit.card ≤ ρ ^ 2 := (Finset.card_filter_le C _).trans hC
+  refine ⟨C_hit.attach.image (fun ⟨y, hy⟩ ↦ rep y hy),
+    (Finset.card_image_le.trans (by simp)).trans hhit_le,
+    fun z hz ↦ ?_⟩
+  obtain ⟨y, hyC, hzy⟩ :=
+    Set.mem_iUnion₂.1 (hcov (Metric.mem_closedBall.2 (Metric.mem_closedBall.1 hz)))
+  have hy_hit : y ∈ C_hit := Finset.mem_filter.2 ⟨hyC, ⟨z.1, hzy, z.2⟩⟩
+  refine Set.mem_biUnion (Finset.mem_image.2 ⟨⟨y, hy_hit⟩, Finset.mem_attach _ _, rfl⟩) ?_
+  have d1 : dist z.1 y ≤ r / 4 := by simpa using (by norm_num at hzy; exact hzy)
+  have d2 : dist y (rep y hy_hit).1 ≤ r / 4 := by
+    have := Metric.mem_closedBall.1 (hrep_mem y hy_hit)
+    rw [dist_comm]; norm_num at this; exact this
+  exact Metric.mem_closedBall.2 (by
+    change dist z.1 (rep y hy_hit).1 ≤ r / 2
+    linarith [dist_triangle z.1 y (rep y hy_hit).1])
+
+/-- Ball-covering doubling constant on `S : Set P` is at most `(doublingConst P) ^ 2`. -/
+public theorem doublingConst_subtype_le {P : Type*} [MetricSpace P] [Finite P] (S : Set P) :
+    doublingConst S ≤ (doublingConst P) ^ 2 :=
+  doublingConst_le ((hasDoublingConst_doublingConst P).subtype_sq S)
+
+/-- Ball-covering doubling dimension on a nonempty subset `S : Set P` is at most
+`2 * doublingDim P`. -/
+public theorem doublingDim_subtype_le {P : Type*} [MetricSpace P] [Finite P] (S : Set P)
+    [Nonempty S] : doublingDim S ≤ 2 * doublingDim P := by
+  have hposS : (0 : ℝ) < (doublingConst S : ℝ) := by
+    exact_mod_cast (Nat.lt_of_lt_of_le Nat.zero_lt_one (one_le_doublingConst S))
+  unfold doublingDim
+  rw [show 2 * Real.logb 2 (doublingConst P : ℝ) = Real.logb 2 ((doublingConst P : ℝ) ^ 2) by
+    rw [Real.logb_pow]; norm_num]
+  exact Real.logb_le_logb_of_le (by norm_num) hposS (by exact_mod_cast doublingConst_subtype_le S)
+
+/-- Any space with diameter-doubling constant `ρ` has ball-covering constant `≤ ρ ^ 2`. -/
+public theorem HasDiamDoublingConst.hasDoublingConst_sq {P : Type*} [MetricSpace P] {ρ : ℕ}
+    (h : HasDiamDoublingConst P ρ) : HasDoublingConst P (ρ ^ 2) := by
+  classical
+  intro x r hr
+  obtain ⟨k₁, A, hk₁, hcov₁, hAdiam⟩ :=
+    h (Metric.closedBall x r) (2 * r) (by linarith) fun a ha b hb ↦ by
+      have ha' := Metric.mem_closedBall.1 ha; have hb' := Metric.mem_closedBall.1 hb
+      rw [dist_comm] at hb'; linarith [dist_triangle a x b]
+  choose k₂ B hk₂ hcov₂ hBdiam using fun i : Fin k₁ ↦
+    h (A i) r hr fun a ha b hb ↦ by simpa [show (2 * r) / 2 = r by ring] using hAdiam i a ha b hb
+  let pairs : Finset ((i : Fin k₁) × Fin (k₂ i)) := Finset.univ.filter fun p ↦ (B p.1 p.2).Nonempty
+  choose rep hrep_mem using fun p (hp : p ∈ pairs) ↦ (Finset.mem_filter.1 hp).2
+  refine ⟨pairs.attach.image (fun ⟨p, hp⟩ ↦ rep p hp), ?_, fun z hz ↦ ?_⟩
+  · calc (pairs.attach.image (fun ⟨p, hp⟩ ↦ rep p hp)).card ≤ pairs.card :=
+          Finset.card_image_le.trans (by simp)
+      _ ≤ ∑ i : Fin k₁, k₂ i := (Finset.card_filter_le _ _).trans (by simp [Fintype.card_sigma])
+      _ ≤ ∑ _i : Fin k₁, ρ := Finset.sum_le_sum fun i _ ↦ hk₂ i
+      _ = k₁ * ρ := by simp
+      _ ≤ ρ ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right ρ hk₁
+  · obtain ⟨i, hi⟩ := Set.mem_iUnion.1 (hcov₁ hz)
+    obtain ⟨j, hj⟩ := Set.mem_iUnion.1 (hcov₂ i hi)
+    have hp : (⟨i, j⟩ : (i : Fin k₁) × Fin (k₂ i)) ∈ pairs :=
+      Finset.mem_filter.2 ⟨Finset.mem_univ _, ⟨z, hj⟩⟩
+    exact Set.mem_biUnion (Finset.mem_image.2 ⟨⟨⟨i, j⟩, hp⟩, Finset.mem_attach _ _, rfl⟩)
+      (Metric.mem_closedBall.2 (hBdiam i j z hj (rep ⟨i, j⟩ hp) (hrep_mem ⟨i, j⟩ hp)))
+
+/-- `doublingConst P ≤ (diamDoublingConst P) ^ 2` on any finite metric space. -/
+public theorem doublingConst_le_diamDoublingConst_sq (P : Type*) [MetricSpace P] [Finite P] :
+    doublingConst P ≤ (diamDoublingConst P) ^ 2 :=
+  doublingConst_le (hasDiamDoublingConst_diamDoublingConst P).hasDoublingConst_sq
+
+/-- **Ball-to-diameter equivalence (1/2)**: `doublingDim P ≤ 2 * diamDoublingDim P` on any
+nonempty finite metric space. -/
+public theorem doublingDim_le_two_mul_diamDoublingDim (P : Type*) [MetricSpace P] [Finite P]
+    [Nonempty P] : doublingDim P ≤ 2 * diamDoublingDim P := by
+  have hpos : (0 : ℝ) < (doublingConst P : ℝ) := by
+    exact_mod_cast (Nat.lt_of_lt_of_le Nat.zero_lt_one (one_le_doublingConst P))
+  unfold doublingDim diamDoublingDim
+  rw [show 2 * Real.logb 2 (diamDoublingConst P : ℝ) =
+      Real.logb 2 ((diamDoublingConst P : ℝ) ^ 2) by rw [Real.logb_pow]; norm_num]
+  exact Real.logb_le_logb_of_le (by norm_num) hpos
+    (by exact_mod_cast doublingConst_le_diamDoublingConst_sq P)
+
+/-- Any space with ball-covering doubling constant `ρ` has diameter-doubling constant `≤ ρ ^ 2`. -/
+public theorem HasDoublingConst.hasDiamDoublingConst_sq {P : Type*} [MetricSpace P] {ρ : ℕ}
+    (h : HasDoublingConst P ρ) : HasDiamDoublingConst P (ρ ^ 2) := by
+  classical
+  intro S D hD hdiam
+  rcases Set.eq_empty_or_nonempty S with rfl | ⟨x₀, hx₀⟩
+  · exact ⟨0, Fin.elim0, Nat.zero_le _, by simp, fun i ↦ i.elim0⟩
+  · obtain ⟨C, hC, hcov⟩ := cover_closedBall_div_two_pow h x₀ D hD 2
+    let e := C.equivFin
+    refine ⟨C.card, fun i ↦ Metric.closedBall (e.symm i).1 (D / 4), hC, fun x hx ↦ ?_,
+      fun i a ha b hb ↦ ?_⟩
+    · obtain ⟨y, hyC, hxy⟩ := Set.mem_iUnion₂.1 (hcov (Metric.mem_closedBall.2 (hdiam x hx x₀ hx₀)))
+      exact Set.mem_iUnion.2 ⟨e ⟨y, hyC⟩, Metric.mem_closedBall.2 (by
+        simpa [e] using (by norm_num at hxy; exact hxy))⟩
+    · have ha' := Metric.mem_closedBall.1 ha; have hb' := Metric.mem_closedBall.1 hb
+      rw [dist_comm] at hb'; linarith [dist_triangle a (e.symm i).1 b]
+
+/-- `diamDoublingConst P ≤ (doublingConst P) ^ 2` on any finite metric space. -/
+public theorem diamDoublingConst_le_doublingConst_sq (P : Type*) [MetricSpace P] [Finite P] :
+    diamDoublingConst P ≤ (doublingConst P) ^ 2 :=
+  diamDoublingConst_le (hasDoublingConst_doublingConst P).hasDiamDoublingConst_sq
+
+/-- **Ball-to-diameter equivalence (2/2)**: `diamDoublingDim P ≤ 2 * doublingDim P` on any
+nonempty finite metric space. -/
+public theorem diamDoublingDim_le_two_mul_doublingDim (P : Type*) [MetricSpace P] [Finite P]
+    [Nonempty P] : diamDoublingDim P ≤ 2 * doublingDim P := by
+  have hpos : (0 : ℝ) < (diamDoublingConst P : ℝ) := by
+    exact_mod_cast (Nat.lt_of_lt_of_le Nat.zero_lt_one (one_le_diamDoublingConst P))
+  unfold diamDoublingDim doublingDim
+  rw [show 2 * Real.logb 2 (doublingConst P : ℝ) = Real.logb 2 ((doublingConst P : ℝ) ^ 2) by
+    rw [Real.logb_pow]; norm_num]
+  exact Real.logb_le_logb_of_le (by norm_num) hpos
+    (by exact_mod_cast diamDoublingConst_le_doublingConst_sq P)
+
 /-! ### Lemma 2.2: Standard Packing Lemma (`lem:packing`, `main.tex:234-237`) -/
 
 private lemma card_le_of_cover_small_balls {P : Type*} [MetricSpace P] {Z C : Finset P}
     {r s : ℝ} (hpack : IsRPacked r Z) (hs : 2 * s < r)
     (hcov : (Z : Set P) ⊆ ⋃ y ∈ C, Metric.closedBall y s) : Z.card ≤ C.card := by
-  have hchoose : ∀ z ∈ Z, ∃ y ∈ C, dist z y ≤ s := by
-    intro z hz
-    obtain ⟨y, hyC, hzy⟩ := Set.mem_iUnion₂.1 (hcov hz)
-    exact ⟨y, hyC, Metric.mem_closedBall.1 hzy⟩
+  have hchoose : ∀ z ∈ Z, ∃ y ∈ C, dist z y ≤ s := fun z hz ↦
+    let ⟨y, hyC, hzy⟩ := Set.mem_iUnion₂.1 (hcov hz); ⟨y, hyC, Metric.mem_closedBall.1 hzy⟩
   classical
   let f : P → P := fun z ↦ if h : z ∈ Z then (hchoose z h).choose else z
-  have hf_mem : ∀ z ∈ Z, f z ∈ C := fun z hz ↦ by
-    simpa [f, hz] using (hchoose z hz).choose_spec.1
+  have hf_mem : ∀ z ∈ Z, f z ∈ C := fun z hz ↦ by simpa [f, hz] using (hchoose z hz).choose_spec.1
   have hf_dist : ∀ z ∈ Z, dist z (f z) ≤ s := fun z hz ↦ by
     simpa [f, hz] using (hchoose z hz).choose_spec.2
-  have hf_inj : Set.InjOn f (Z : Set P) := by
-    intro a ha b hb hab
-    by_contra hne
-    have h1 : r ≤ dist a b := hpack a ha b hb hne
-    have h2 : dist a b ≤ dist a (f a) + dist (f a) b := dist_triangle a (f a) b
-    have h3 : dist (f a) b = dist b (f b) := by rw [hab, dist_comm]
-    linarith [hf_dist a ha, hf_dist b hb]
-  exact Finset.card_le_card_of_injOn f hf_mem hf_inj
+  refine Finset.card_le_card_of_injOn f hf_mem fun a ha b hb hab ↦ ?_
+  by_contra hne
+  have h1 : r ≤ dist a b := hpack a ha b hb hne
+  have h2 : dist a b ≤ dist a (f a) + dist (f a) b := dist_triangle a (f a) b
+  have h3 : dist (f a) b = dist b (f b) := by rw [hab, dist_comm]
+  linarith [hf_dist a ha, hf_dist b hb]
 
 /-- **Lemma 2.2 (Standard Packing Lemma, `lem:packing`, `main.tex:234-237`)**:
 If `Z` is `r`-packed (`r > 0`) and covered by a ball of radius `R` with `r ≤ 4 * R`, then
@@ -1114,32 +1350,24 @@ public theorem standard_packing_lemma {P : Type*} [MetricSpace P] [Finite P] [No
   have hR_nonneg : 0 ≤ R := by linarith
   have hratio_ge : (1 : ℝ) ≤ 4 * R / r := (one_le_div hr).2 hR
   by_cases hlt : 2 * R < r
-  · have hZ_le_one : Z.card ≤ 1 := by
-      have hcov : (Z : Set P) ⊆ ⋃ y ∈ ({x} : Finset P), Metric.closedBall y R := by
-        simpa using hball
-      simpa using card_le_of_cover_small_balls hpack hlt hcov
-    calc (Z.card : ℝ) ≤ 1 := by exact_mod_cast hZ_le_one
-      _ ≤ (4 * R / r) ^ doublingDim P :=
-        Real.one_le_rpow hratio_ge (doublingDim_nonneg P)
+  · have hcov : (Z : Set P) ⊆ ⋃ y ∈ ({x} : Finset P), Metric.closedBall y R := by simpa using hball
+    have hZ_le_one : Z.card ≤ 1 := by simpa using card_le_of_cover_small_balls hpack hlt hcov
+    exact (by exact_mod_cast hZ_le_one : (Z.card : ℝ) ≤ 1).trans
+      (Real.one_le_rpow hratio_ge (doublingDim_nonneg P))
   · push Not at hlt
     have hx_ge : (1 : ℝ) ≤ 2 * R / r := (one_le_div hr).2 hlt
     let k : ℕ := Nat.floor (Real.logb 2 (2 * R / r)) + 1
-    have hlog_nonneg : 0 ≤ Real.logb 2 (2 * R / r) :=
-      Real.logb_nonneg (by norm_num) hx_ge
+    have hlog_nonneg : 0 ≤ Real.logb 2 (2 * R / r) := Real.logb_nonneg (by norm_num) hx_ge
     have hk_gt : Real.logb 2 (2 * R / r) < (k : ℝ) := by
       dsimp [k]; push_cast; exact Nat.lt_floor_add_one _
     have hk_le : ((k - 1 : ℕ) : ℝ) ≤ Real.logb 2 (2 * R / r) := by
-      have : k - 1 = Nat.floor (Real.logb 2 (2 * R / r)) := Nat.add_sub_cancel _ 1
-      rw [this]
+      rw [show k - 1 = Nat.floor (Real.logb 2 (2 * R / r)) from Nat.add_sub_cancel _ 1]
       exact Nat.floor_le hlog_nonneg
     have h2k_gt : 2 * R / r < (2 : ℝ) ^ k := by
-      have h1 : (2 : ℝ) ^ Real.logb 2 (2 * R / r) < (2 : ℝ) ^ (k : ℝ) :=
-        Real.rpow_lt_rpow_of_exponent_lt (by norm_num) hk_gt
-      rw [Real.rpow_logb (by norm_num) (by norm_num) (by linarith), Real.rpow_natCast] at h1
-      exact h1
+      have h1 := Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1 : ℝ) < 2) hk_gt
+      rwa [Real.rpow_logb (by norm_num) (by norm_num) (by linarith), Real.rpow_natCast] at h1
     have h2k_le : (2 : ℝ) ^ k ≤ 4 * R / r := by
-      have h1 : (2 : ℝ) ^ ((k - 1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ Real.logb 2 (2 * R / r) :=
-        Real.rpow_le_rpow_of_exponent_le (by norm_num) hk_le
+      have h1 := Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2) hk_le
       rw [Real.rpow_logb (by norm_num) (by norm_num) (by linarith), Real.rpow_natCast] at h1
       have hpow : (2 : ℝ) ^ k = 2 * (2 : ℝ) ^ (k - 1) := by
         have hkpos : 1 ≤ k := Nat.succ_le_succ (Nat.zero_le _)
@@ -1149,16 +1377,10 @@ public theorem standard_packing_lemma {P : Type*} [MetricSpace P] [Finite P] [No
     obtain ⟨C, hC_card, hC_cov⟩ :=
       cover_closedBall_div_two_pow (hasDoublingConst_doublingConst P) x R hR_nonneg k
     have hsmall : 2 * (R / (2 : ℝ) ^ k) < r := by
-      have h2k_pos : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
-      have hmul : 2 * R < r * (2 : ℝ) ^ k := by
-        have := (div_lt_iff₀ hr).1 h2k_gt
-        linarith
-      rw [mul_div_assoc', div_lt_iff₀ h2k_pos]
-      exact hmul
-    have hZ_le_C : Z.card ≤ C.card :=
-      card_le_of_cover_small_balls hpack hsmall (hball.trans hC_cov)
+      rw [mul_div_assoc', div_lt_iff₀ (by positivity : (0 : ℝ) < (2 : ℝ) ^ k)]
+      linarith [(div_lt_iff₀ hr).1 h2k_gt]
     have hZ_le_pow : (Z.card : ℝ) ≤ (doublingConst P : ℝ) ^ k := by
-      exact_mod_cast hZ_le_C.trans hC_card
+      exact_mod_cast (card_le_of_cover_small_balls hpack hsmall (hball.trans hC_cov)).trans hC_card
     calc (Z.card : ℝ) ≤ (doublingConst P : ℝ) ^ k := hZ_le_pow
       _ = ((2 : ℝ) ^ doublingDim P) ^ k := by rw [two_rpow_doublingDim]
       _ = ((2 : ℝ) ^ k) ^ doublingDim P := by
@@ -1192,9 +1414,8 @@ public theorem standard_packing_lemma_max_one {P : Type*} [MetricSpace P] [Finit
   by_cases h : r ≤ 4 * R
   · exact (standard_packing_lemma hr h hpack hball).trans (le_max_right _ _)
   · push Not at h
+    have hcov : (Z : Set P) ⊆ ⋃ y ∈ ({x} : Finset P), Metric.closedBall y R := by simpa using hball
     have hZ_le_one : Z.card ≤ 1 := by
-      have hcov : (Z : Set P) ⊆ ⋃ y ∈ ({x} : Finset P), Metric.closedBall y R := by
-        simpa using hball
       simpa using card_le_of_cover_small_balls hpack (by linarith) hcov
     exact (by exact_mod_cast hZ_le_one : (Z.card : ℝ) ≤ 1).trans (le_max_left _ _)
 
@@ -1214,19 +1435,16 @@ public theorem standard_packing_lemma_singleton_counterexample :
         exact_mod_cast h'))
       inferInstance
   let _ : MetricSpace (Fin 2) := d
-  refine ⟨d, {0}, 0, 10, 1, by norm_num, by norm_num, ?_, ?_, ?_⟩
-  · intro a ha b hb hab
-    simp_all
-  · intro z hz
-    simp only [Finset.coe_singleton, Set.mem_singleton_iff] at hz
+  refine ⟨d, {0}, 0, 10, 1, by norm_num, by norm_num, ?_, fun z hz ↦ ?_, ?_⟩
+  · intro a ha b hb hab; simp_all
+  · simp only [Finset.coe_singleton, Set.mem_singleton_iff] at hz
     rw [hz, @Metric.mem_closedBall (Fin 2) d.toPseudoMetricSpace,
       @dist_self _ d.toPseudoMetricSpace]
     norm_num
   · have hdim : 1 ≤ @doublingDim (Fin 2) d := @one_le_doublingDim (Fin 2) d _ _
     have hpow : ((4 * (1 : ℝ) / 10) ^ @doublingDim (Fin 2) d) ≤ (4 * (1 : ℝ) / 10) ^ (1 : ℝ) :=
       Real.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num) hdim
-    simp only [Finset.card_singleton, Nat.cast_one, Real.rpow_one] at hpow ⊢
-    linarith
+    simp only [Finset.card_singleton, Nat.cast_one, Real.rpow_one] at hpow ⊢; linarith
 
 /-- Characterization of `HasDoublingConst`. -/
 public theorem hasDoublingConst_iff {P : Type*} [MetricSpace P] {ρ : ℕ} :
@@ -1256,14 +1474,11 @@ public theorem card_le_pow_spread (P : Type*) [MetricSpace P] [Fintype P] [Nontr
     (Fintype.card P : ℝ) ≤ (4 * metricSpread P) ^ doublingDim P := by
   obtain ⟨x⟩ := ‹Nontrivial P›.to_nonempty
   have hmin_pos : 0 < minPairwiseDist P := minPairwiseDist_pos P
-  have hpack : IsRPacked (minPairwiseDist P) Finset.univ :=
-    fun _ _ _ _ hne ↦ minPairwiseDist_le_dist hne
-  have hball : ((Finset.univ : Finset P) : Set P) ⊆ Metric.closedBall x (metricDiam P) :=
-    fun y _ ↦ Metric.mem_closedBall.2 (dist_le_metricDiam y x)
   have hle : minPairwiseDist P ≤ 4 * metricDiam P := by
-    have := minPairwiseDist_le_metricDiam P
-    linarith
-  have h := standard_packing_lemma hmin_pos hle hpack hball
+    have := minPairwiseDist_le_metricDiam P; linarith
+  have h := standard_packing_lemma (Z := Finset.univ) hmin_pos hle
+    (fun _ _ _ _ hne ↦ minPairwiseDist_le_dist hne)
+    (fun y _ ↦ Metric.mem_closedBall.2 (dist_le_metricDiam y x))
   have hratio : 4 * metricDiam P / minPairwiseDist P = 4 * metricSpread P := by
     unfold metricSpread; ring
   simpa [hratio] using h

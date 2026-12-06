@@ -34,13 +34,13 @@ approximation of feasible linear program weights, and Theorem 2 ($\underline{R} 
   `Papers.arxiv_2602_22482.AllReduceProtocol.sumFamily`: parallel replication and finite-family
   superposition of All-Reduce protocols.
 - `Papers.arxiv_2602_22482.lpObjective_le_maxComputationRate`,
-  `Papers.arxiv_2602_22482.lpLowerBound_le_maxComputationRate`: Theorem 2 (`thm:lp`),
+  `Papers.arxiv_2602_22482.lpLowerBound_le_maxComputationRate`: Theorem 2 (`main.tex:355`),
   establishing $\underline{R} \le R^*$ for every network with $K \ge 2$ nodes.
 
 ## Source correspondence
 
 Corresponds to Section 3.2 (streamlined pipelined Reduce-and-Broadcast construction and
-Theorem `thm:lp`) of `arXiv:2602.22482v1`.
+Theorem 2, `main.tex:355–366`) of `arXiv:2602.22482v1`.
 
 ## Formalization Notes
 

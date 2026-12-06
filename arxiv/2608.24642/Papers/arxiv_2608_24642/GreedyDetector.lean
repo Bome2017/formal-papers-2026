@@ -90,8 +90,7 @@ theorem isGDGroupDecision_def (H : ℝ) (G : ℕ) (𝒜 : Finset ℝ) {P : ℕ}
     (z : Fin P → ℂ) (u : CgimGroupState P) :
     IsGDGroupDecision H G 𝒜 z u ↔
       IsGDBranchDecision H G 𝒜 (fun p ↦ (z p).re) u.pI u.aI ∧
-        IsGDBranchDecision H G 𝒜 (fun p ↦ (z p).im) u.pQ u.aQ :=
-  Iff.rfl
+        IsGDBranchDecision H G 𝒜 (fun p ↦ (z p).im) u.pQ u.aQ := by rfl
 
 /-- Canonical active code-index selector choosing an index maximizing `|y p|`. -/
 def gdActiveIndex {P : ℕ} [NeZero P] (y : Fin P → ℝ) : Fin P :=
@@ -439,8 +438,7 @@ theorem cgimGroupCandidateSet_def (P : ℕ) (𝒜 : Finset ℝ) :
 /-- Membership characterization for `cgimGroupCandidateSet`. -/
 @[simp]
 theorem mem_cgimGroupCandidateSet_iff {P : ℕ} {𝒜 : Finset ℝ} (u : CgimGroupState P) :
-    u ∈ cgimGroupCandidateSet P 𝒜 ↔ u.aI ∈ 𝒜 ∧ u.aQ ∈ 𝒜 :=
-  Iff.rfl
+    u ∈ cgimGroupCandidateSet P 𝒜 ↔ u.aI ∈ 𝒜 ∧ u.aQ ∈ 𝒜 := by rfl
 
 /-- Single-branch GD decisions coincide with single-branch ML minimizers for `0 < H`, `0 < G`,
 and any symmetric zero-free PAM alphabet `𝒜`. -/
@@ -1245,3 +1243,17 @@ theorem gdTotalRMs_lt_groupMLTotalRMs {G Nr P L M : ℕ}
   Nat.add_lt_add_left (gdAdditionalRMs_lt_groupMLAdditionalRMs hG hP hM) _
 
 end Papers.arxiv_2608_24642
+
+attribute [nolint defsWithUnderscore]
+  Papers.arxiv_2608_24642.IsNearestPamSlicer Papers.arxiv_2608_24642.IsGDActiveIndex
+  Papers.arxiv_2608_24642.IsGDBranchDecision Papers.arxiv_2608_24642.IsGDGroupDecision
+  Papers.arxiv_2608_24642.nearestPamSlice Papers.arxiv_2608_24642.gdActiveIndex
+  Papers.arxiv_2608_24642.gdBranchDecision Papers.arxiv_2608_24642.gdGroupDecision
+  Papers.arxiv_2608_24642.branchScore Papers.arxiv_2608_24642.cgimGroupCandidateSet
+  Papers.arxiv_2608_24642.IsBranchMLMinimizer Papers.arxiv_2608_24642.IsUniqueBranchMLMinimizer
+  Papers.arxiv_2608_24642.NoBranchTies Papers.arxiv_2608_24642.NoGroupTies
+  Papers.arxiv_2608_24642.despreadRMs Papers.arxiv_2608_24642.candidateSearchRMs
+  Papers.arxiv_2608_24642.groupMLAdditionalRMs Papers.arxiv_2608_24642.groupMLTotalRMs
+  Papers.arxiv_2608_24642.matchedFilterRMs Papers.arxiv_2608_24642.channelNormRMs
+  Papers.arxiv_2608_24642.gdScalingRMs Papers.arxiv_2608_24642.gdAdditionalRMs
+  Papers.arxiv_2608_24642.gdTotalRMs

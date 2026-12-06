@@ -52,17 +52,17 @@ space, and KV-cache storage formulas from D'Alberto, Siarasao, Delaye, and Patwa
 
 From `kvcache_compression_benchmark.tex` (`arXiv:2607.09683v1`):
 
-- Section 2 (`\label{sec:background}`, Eq. (1)): `kvAttention`, `kvAttentionMatrix`.
-- Section 2 (`\label{eq:d2}` and surrounding paragraph): `relMSE`, `cosineSim`, `normFactor`,
+- Section 2 (Background, Eq. (1), lines 170–175): `kvAttention`, `kvAttentionMatrix`.
+- Section 2 (Background, Eq. (2), lines 224–243): `relMSE`, `cosineSim`, `normFactor`,
   `d2Metric`, `relMSEK`, `relMSEV`, `perTokenCosine`.
-- Section 3 (Storage complexity): `tqBitsPerCache`, `sqBitsPerCache`, and the $d = 128$,
-  $d_{\mathrm{eff}} = 8$, $b_{\mathrm{tail}} = 2$ comparisons.
-- Section 8.1–8.2: `snrErr`, `dirErr`, `errorPoint6D`,
-  `storageByteDiff`, and the $S \in \{64, 4096\}$ byte-gap identities.
+- Section 3.2 (Storage complexity, lines 315–326): `tqBitsPerCache`, `sqBitsPerCache`, and the
+  $d = 128$, $d_{\mathrm{eff}} = 8$, $b_{\mathrm{tail}} = 2$ comparisons.
+- Section 8.1–8.2 (lines 726–867): `snrErr`, `dirErr`, `errorPoint6D`, `storageByteDiff`, and
+  the $S \in \{64, 4096\}$ byte-gap identities.
 
 ## Formalization Notes
 
-- **Section 2 (`\label{eq:d2}`, line 234 of `arXiv:2607.09683v1`)**: The paper states
+- **Section 2 (Eq. (2), line 234 of `arXiv:2607.09683v1`)**: The paper states
   $d_2 \in [0, \sqrt{2}]$. While $d_2(T, \hat{T}) < \sqrt{2}$ whenever
   $\mathrm{cosine}(T, \hat{T}) \ge 0$ (`d2Metric_lt_sqrt_two_of_cosineSim_nonneg`), negative
   cosine similarity yields $1 - \mathrm{cosine}(T, \hat{T}) \in (1, 2]$, so the sharp range over
@@ -71,9 +71,15 @@ From `kvcache_compression_benchmark.tex` (`arXiv:2607.09683v1`):
   and `exists_attention_d2Metric_gt_sqrt_two` (as well as the key-only witness
   `exists_attention_d2Metric_gt_sqrt_two_of_K`) exhibits non-degenerate attention outputs with
   $\sqrt{2} < d_2(T, \hat{T})$.
+- **Section 2 (lines 244–250) and Section 8.1 (lines 753–794 of `arXiv:2607.09683v1`) —
+  `snr_err` formula**: The paper references $\mathrm{snr\_err}_K, \mathrm{snr\_err}_V,
+  \mathrm{snr\_err}_T$ in the 6D error space without printing an explicit algebraic formula;
+  `snrErr snr snrRef := 1 - snr / snrRef` models the linear-scale relative SNR drop (lying in
+  $[0, 1]$ when $0 \le \mathrm{snr} \le \mathrm{snrRef}$ and $\mathrm{snrRef} > 0$, matching
+  Section 8.1).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_09683
 
@@ -85,11 +91,12 @@ section Attention
 
 /-- Unmasked scaled dot-product attention mapping query batch `Q : Fin nq → Fin d → ℝ` and
 key/value caches `K, V : Fin s → Fin d → ℝ` to the attention output `Fin nq → Fin d → ℝ`. -/
-noncomputable def kvAttention {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
+@[nolint defsWithUnderscore] noncomputable def kvAttention {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
     (K V : Fin s → Fin d → ℝ) : Fin nq → Fin d → ℝ :=
   NeuralNetwork.scaledDotProductAttention (NeuralNetwork.fullMask nq s) Q K V
 
 /-- Matrix-valued unmasked scaled dot-product attention output in `Matrix (Fin nq) (Fin d) ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kvAttentionMatrix {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
     (K V : Fin s → Fin d → ℝ) : Matrix (Fin nq) (Fin d) ℝ :=
   Matrix.of (kvAttention Q K V)
@@ -99,24 +106,24 @@ noncomputable def kvAttentionMatrix {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ
 lemma kvAttention_def {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
     (K V : Fin s → Fin d → ℝ) :
     kvAttention Q K V =
-      NeuralNetwork.scaledDotProductAttention (NeuralNetwork.fullMask nq s) Q K V := rfl
+      NeuralNetwork.scaledDotProductAttention (NeuralNetwork.fullMask nq s) Q K V := by rfl
 
 /-- Definitional expansion of `kvAttentionMatrix`. -/
 lemma kvAttentionMatrix_def {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
     (K V : Fin s → Fin d → ℝ) :
-    kvAttentionMatrix Q K V = Matrix.of (kvAttention Q K V) := rfl
+    kvAttentionMatrix Q K V = Matrix.of (kvAttention Q K V) := by rfl
 
 @[simp, grind =]
 lemma kvAttention_apply {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
     (K V : Fin s → Fin d → ℝ) (i : Fin nq) (a : Fin d) :
     kvAttention Q K V i a =
       ∑ j : Fin s,
-        NeuralNetwork.attentionWeights (NeuralNetwork.fullMask nq s) Q K i j * V j a := rfl
+        NeuralNetwork.attentionWeights (NeuralNetwork.fullMask nq s) Q K i j * V j a := by rfl
 
 @[simp, grind =]
 lemma kvAttentionMatrix_apply {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
     (K V : Fin s → Fin d → ℝ) (i : Fin nq) (a : Fin d) :
-    kvAttentionMatrix Q K V i a = kvAttention Q K V i a := rfl
+    kvAttentionMatrix Q K V i a = kvAttention Q K V i a := by rfl
 
 /-- Express each entry of `kvAttention Q K V` directly in terms of `Finset.softmax` over all
 key indices `Fin s` and `NeuralNetwork.attentionScore`. -/
@@ -230,12 +237,13 @@ private lemma abs_inner_div_norm_mul_norm_le_one {E : Type*} [SeminormedAddCommG
 /-- Relative Frobenius mean-squared error `‖T - That‖² / ‖T‖²` between reference output `T`
 and reconstructed output `That`. Under totalized division, `relMSE 0 That = 0`; zero-iff
 characterization is guarded by `T ≠ 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def relMSE {nq d : ℕ} (T That : Matrix (Fin nq) (Fin d) ℝ) : ℝ :=
   ‖T - That‖ ^ 2 / ‖T‖ ^ 2
 
 /-- Definitional expansion of `relMSE`. -/
 lemma relMSE_def {nq d : ℕ} (T That : Matrix (Fin nq) (Fin d) ℝ) :
-    relMSE T That = ‖T - That‖ ^ 2 / ‖T‖ ^ 2 := rfl
+    relMSE T That = ‖T - That‖ ^ 2 / ‖T‖ ^ 2 := by rfl
 
 /-- `relMSE` is always nonnegative. -/
 theorem relMSE_nonneg {nq d : ℕ} (T That : Matrix (Fin nq) (Fin d) ℝ) :
@@ -267,12 +275,13 @@ theorem relMSE_smul {nq d : ℕ} {c : ℝ} (hc : c ≠ 0)
 
 /-- Frobenius cosine similarity `⟪T, That⟫_ℝ / (‖T‖ * ‖That‖)` between two matrices. Evaluates to
 `0` when either matrix is zero; normalization identities are guarded by nonzero hypotheses. -/
+@[nolint defsWithUnderscore]
 noncomputable def cosineSim {nq d : ℕ} (T That : Matrix (Fin nq) (Fin d) ℝ) : ℝ :=
   ⟪T, That⟫_ℝ / (‖T‖ * ‖That‖)
 
 /-- Definitional expansion of `cosineSim`. -/
 lemma cosineSim_def {nq d : ℕ} (T That : Matrix (Fin nq) (Fin d) ℝ) :
-    cosineSim T That = ⟪T, That⟫_ℝ / (‖T‖ * ‖That‖) := rfl
+    cosineSim T That = ⟪T, That⟫_ℝ / (‖T‖ * ‖That‖) := by rfl
 
 @[simp, grind =]
 lemma cosineSim_zero_left {nq d : ℕ} (That : Matrix (Fin nq) (Fin d) ℝ) :
@@ -341,6 +350,7 @@ theorem cosineSim_smul_right_pos {nq d : ℕ} {c : ℝ} (hc : 0 < c)
     mul_left_comm, mul_div_mul_left _ _ hc.ne']
 
 /-- Mean per-token Euclidean cosine similarity across `s` cached token vectors in `ℝ^d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def perTokenCosine {s d : ℕ} (K Khat : Fin s → Fin d → ℝ) : ℝ :=
   (∑ i : Fin s,
     ⟪WithLp.toLp 2 (K i), WithLp.toLp 2 (Khat i)⟫_ℝ /
@@ -351,7 +361,7 @@ lemma perTokenCosine_def {s d : ℕ} (K Khat : Fin s → Fin d → ℝ) :
     perTokenCosine K Khat =
       (∑ i : Fin s,
         ⟪WithLp.toLp 2 (K i), WithLp.toLp 2 (Khat i)⟫_ℝ /
-          (‖WithLp.toLp 2 (K i)‖ * ‖WithLp.toLp 2 (Khat i)‖)) / (s : ℝ) := rfl
+          (‖WithLp.toLp 2 (K i)‖ * ‖WithLp.toLp 2 (Khat i)‖)) / (s : ℝ) := by rfl
 
 @[simp, grind =]
 lemma perTokenCosine_zero_rows {d : ℕ} (K Khat : Fin 0 → Fin d → ℝ) :
@@ -383,7 +393,7 @@ theorem perTokenCosine_neg_right {s d : ℕ} (K Khat : Fin s → Fin d → ℝ) 
   congr 1
   rw [← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  have hneg : WithLp.toLp 2 ((-Khat) i) = -WithLp.toLp 2 (Khat i) := rfl
+  have hneg : WithLp.toLp 2 ((-Khat) i) = -WithLp.toLp 2 (Khat i) := by rfl
   rw [hneg, inner_neg_right, norm_neg, neg_div]
 
 /-- Positive scalar invariance of `perTokenCosine` in the right cache argument. -/
@@ -393,7 +403,7 @@ theorem perTokenCosine_smul_right_pos {s d : ℕ} {c : ℝ} (hc : 0 < c)
   rw [perTokenCosine_def, perTokenCosine_def]
   congr 1
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  have hsmul : WithLp.toLp 2 ((c • Khat) i) = c • WithLp.toLp 2 (Khat i) := rfl
+  have hsmul : WithLp.toLp 2 ((c • Khat) i) = c • WithLp.toLp 2 (Khat i) := by rfl
   rw [hsmul, real_inner_smul_right, norm_smul, Real.norm_of_nonneg hc.le,
     mul_left_comm, mul_div_mul_left _ _ hc.ne']
 
@@ -441,11 +451,11 @@ theorem perTokenCosine_self {s d : ℕ} (hs : 0 < s) {K : Fin s → Fin d → �
   rw [hsum, div_self hsne]
 
 /-- Normalization factor `r / (1 + r)` compressing `[0, ∞)` into `[0, 1)`. -/
-noncomputable def normFactor (r : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def normFactor (r : ℝ) : ℝ :=
   r / (1 + r)
 
 /-- Definitional expansion of `normFactor`. -/
-lemma normFactor_def (r : ℝ) : normFactor r = r / (1 + r) := rfl
+lemma normFactor_def (r : ℝ) : normFactor r = r / (1 + r) := by rfl
 
 @[simp, grind =]
 lemma normFactor_zero : normFactor 0 = 0 := by
@@ -493,12 +503,13 @@ theorem tendsto_normFactor_atTop :
 
 /-- Budget-independent 2D error metric
 `√((1 - cosineSim T That) ^ 2 + normFactor (relMSE T That) ^ 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def d2Metric {nq d : ℕ} (T That : Matrix (Fin nq) (Fin d) ℝ) : ℝ :=
   √((1 - cosineSim T That) ^ 2 + normFactor (relMSE T That) ^ 2)
 
 /-- Definitional expansion of `d2Metric`. -/
 lemma d2Metric_def {nq d : ℕ} (T That : Matrix (Fin nq) (Fin d) ℝ) :
-    d2Metric T That = √((1 - cosineSim T That) ^ 2 + normFactor (relMSE T That) ^ 2) := rfl
+    d2Metric T That = √((1 - cosineSim T That) ^ 2 + normFactor (relMSE T That) ^ 2) := by rfl
 
 /-- `d2Metric` is always nonnegative. -/
 theorem d2Metric_nonneg {nq d : ℕ} (T That : Matrix (Fin nq) (Fin d) ℝ) :
@@ -804,25 +815,25 @@ section ErrorGeometry
 
 /-- Key-cache isolation relative MSE: output error `relMSE` when only `K` is replaced by `Khat`
 while `V` remains exact. -/
-noncomputable def relMSEK {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
+@[nolint defsWithUnderscore] noncomputable def relMSEK {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
     (K Khat V : Fin s → Fin d → ℝ) : ℝ :=
   relMSE (kvAttentionMatrix Q K V) (kvAttentionMatrix Q Khat V)
 
 /-- Value-cache isolation relative MSE: output error `relMSE` when only `V` is replaced by `Vhat`
 while `K` remains exact. -/
-noncomputable def relMSEV {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
+@[nolint defsWithUnderscore] noncomputable def relMSEV {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
     (K V Vhat : Fin s → Fin d → ℝ) : ℝ :=
   relMSE (kvAttentionMatrix Q K V) (kvAttentionMatrix Q K Vhat)
 
 /-- Definitional expansion of `relMSEK`. -/
 lemma relMSEK_def {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
     (K Khat V : Fin s → Fin d → ℝ) :
-    relMSEK Q K Khat V = relMSE (kvAttentionMatrix Q K V) (kvAttentionMatrix Q Khat V) := rfl
+    relMSEK Q K Khat V = relMSE (kvAttentionMatrix Q K V) (kvAttentionMatrix Q Khat V) := by rfl
 
 /-- Definitional expansion of `relMSEV`. -/
 lemma relMSEV_def {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
     (K V Vhat : Fin s → Fin d → ℝ) :
-    relMSEV Q K V Vhat = relMSE (kvAttentionMatrix Q K V) (kvAttentionMatrix Q K Vhat) := rfl
+    relMSEV Q K V Vhat = relMSE (kvAttentionMatrix Q K V) (kvAttentionMatrix Q K Vhat) := by rfl
 
 /-- `relMSEK` is always nonnegative. -/
 theorem relMSEK_nonneg {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
@@ -845,11 +856,11 @@ lemma relMSEV_self {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ) (K V : Fin s �
   relMSE_self _
 
 /-- Scale-error coordinate `1 - snr / snrRef` relative to a baseline SNR `snrRef`. -/
-noncomputable def snrErr (snr snrRef : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def snrErr (snr snrRef : ℝ) : ℝ :=
   1 - snr / snrRef
 
 /-- Definitional expansion of `snrErr`. -/
-lemma snrErr_def (snr snrRef : ℝ) : snrErr snr snrRef = 1 - snr / snrRef := rfl
+lemma snrErr_def (snr snrRef : ℝ) : snrErr snr snrRef = 1 - snr / snrRef := by rfl
 
 /-- When `snrRef ≠ 0`, achieving the reference SNR gives zero `snrErr`. -/
 theorem snrErr_self {snrRef : ℝ} (h : snrRef ≠ 0) : snrErr snrRef snrRef = 0 := by
@@ -868,12 +879,13 @@ theorem snrErr_le_one {snr snrRef : ℝ} (href : 0 < snrRef) (hsnr : 0 ≤ snr) 
   exact div_nonneg hsnr href.le
 
 /-- Direction error `1 - cosineSim T That`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dirErr {nq d : ℕ} (T That : Matrix (Fin nq) (Fin d) ℝ) : ℝ :=
   1 - cosineSim T That
 
 /-- Definitional expansion of `dirErr`. -/
 lemma dirErr_def {nq d : ℕ} (T That : Matrix (Fin nq) (Fin d) ℝ) :
-    dirErr T That = 1 - cosineSim T That := rfl
+    dirErr T That = 1 - cosineSim T That := by rfl
 
 @[simp, grind =]
 lemma dirErr_zero_left {nq d : ℕ} (That : Matrix (Fin nq) (Fin d) ℝ) :
@@ -918,42 +930,42 @@ theorem dirErr_le_one_of_cosineSim_nonneg {nq d : ℕ}
 /-- Express `d2Metric` in terms of `dirErr` and `normFactor (relMSE T That)`. -/
 theorem d2Metric_eq_sqrt_dirErr_sq_add_normFactor_sq {nq d : ℕ}
     (T That : Matrix (Fin nq) (Fin d) ℝ) :
-    d2Metric T That = √(dirErr T That ^ 2 + normFactor (relMSE T That) ^ 2) := rfl
+    d2Metric T That = √(dirErr T That ^ 2 + normFactor (relMSE T That) ^ 2) := by rfl
 
 /-- Six-dimensional error point `(snrK, dirK, snrV, dirV, snrT, dirT)` embedded in
 `EuclideanSpace ℝ (Fin 6)`. -/
-noncomputable def errorPoint6D (snrK dirK snrV dirV snrT dirT : ℝ) :
+@[nolint defsWithUnderscore] noncomputable def errorPoint6D (snrK dirK snrV dirV snrT dirT : ℝ) :
     EuclideanSpace ℝ (Fin 6) :=
   WithLp.toLp 2 ![snrK, dirK, snrV, dirV, snrT, dirT]
 
 /-- Definitional expansion of `errorPoint6D`. -/
 lemma errorPoint6D_def (snrK dirK snrV dirV snrT dirT : ℝ) :
     errorPoint6D snrK dirK snrV dirV snrT dirT =
-      WithLp.toLp 2 ![snrK, dirK, snrV, dirV, snrT, dirT] := rfl
+      WithLp.toLp 2 ![snrK, dirK, snrV, dirV, snrT, dirT] := by rfl
 
 @[simp, grind =]
 lemma errorPoint6D_apply_zero (snrK dirK snrV dirV snrT dirT : ℝ) :
-    errorPoint6D snrK dirK snrV dirV snrT dirT 0 = snrK := rfl
+    errorPoint6D snrK dirK snrV dirV snrT dirT 0 = snrK := by rfl
 
 @[simp, grind =]
 lemma errorPoint6D_apply_one (snrK dirK snrV dirV snrT dirT : ℝ) :
-    errorPoint6D snrK dirK snrV dirV snrT dirT 1 = dirK := rfl
+    errorPoint6D snrK dirK snrV dirV snrT dirT 1 = dirK := by rfl
 
 @[simp, grind =]
 lemma errorPoint6D_apply_two (snrK dirK snrV dirV snrT dirT : ℝ) :
-    errorPoint6D snrK dirK snrV dirV snrT dirT 2 = snrV := rfl
+    errorPoint6D snrK dirK snrV dirV snrT dirT 2 = snrV := by rfl
 
 @[simp, grind =]
 lemma errorPoint6D_apply_three (snrK dirK snrV dirV snrT dirT : ℝ) :
-    errorPoint6D snrK dirK snrV dirV snrT dirT 3 = dirV := rfl
+    errorPoint6D snrK dirK snrV dirV snrT dirT 3 = dirV := by rfl
 
 @[simp, grind =]
 lemma errorPoint6D_apply_four (snrK dirK snrV dirV snrT dirT : ℝ) :
-    errorPoint6D snrK dirK snrV dirV snrT dirT 4 = snrT := rfl
+    errorPoint6D snrK dirK snrV dirV snrT dirT 4 = snrT := by rfl
 
 @[simp, grind =]
 lemma errorPoint6D_apply_five (snrK dirK snrV dirV snrT dirT : ℝ) :
-    errorPoint6D snrK dirK snrV dirV snrT dirT 5 = dirT := rfl
+    errorPoint6D snrK dirK snrV dirV snrT dirT 5 = dirT := by rfl
 
 /-- Squared Euclidean norm of `errorPoint6D`. -/
 theorem norm_sq_errorPoint6D (snrK dirK snrV dirV snrT dirT : ℝ) :
@@ -977,30 +989,30 @@ end ErrorGeometry
 section Storage
 
 /-- Per-cache bit storage for uniform `b`-bit quantization (such as TQ-KV): `b * d * S`. -/
-def tqBitsPerCache (b d S : ℕ) : ℕ :=
+@[nolint defsWithUnderscore] def tqBitsPerCache (b d S : ℕ) : ℕ :=
   b * d * S
 
 /-- Per-cache bit storage for split semantic/tail quantization (such as SQU-KV):
 `(bSem * dEff + bTail * (d - dEff)) * S`. -/
-def sqBitsPerCache (bSem bTail dEff d S : ℕ) : ℕ :=
+@[nolint defsWithUnderscore] def sqBitsPerCache (bSem bTail dEff d S : ℕ) : ℕ :=
   (bSem * dEff + bTail * (d - dEff)) * S
 
 /-- Signed per-cache byte difference `((SQ bits) - (TQ bits)) / 8` between SpectralQuant and
 TurboQuant (negative values indicate SQ uses fewer bytes). -/
-def storageByteDiff (bSem bTQ bTail dEff d S : ℕ) : ℤ :=
+@[nolint defsWithUnderscore] def storageByteDiff (bSem bTQ bTail dEff d S : ℕ) : ℤ :=
   ((sqBitsPerCache bSem bTail dEff d S : ℤ) - (tqBitsPerCache bTQ d S : ℤ)) / 8
 
 /-- Definitional expansion of `tqBitsPerCache`. -/
-lemma tqBitsPerCache_def (b d S : ℕ) : tqBitsPerCache b d S = b * d * S := rfl
+lemma tqBitsPerCache_def (b d S : ℕ) : tqBitsPerCache b d S = b * d * S := by rfl
 
 /-- Definitional expansion of `sqBitsPerCache`. -/
 lemma sqBitsPerCache_def (bSem bTail dEff d S : ℕ) :
-    sqBitsPerCache bSem bTail dEff d S = (bSem * dEff + bTail * (d - dEff)) * S := rfl
+    sqBitsPerCache bSem bTail dEff d S = (bSem * dEff + bTail * (d - dEff)) * S := by rfl
 
 /-- Definitional expansion of `storageByteDiff`. -/
 lemma storageByteDiff_def (bSem bTQ bTail dEff d S : ℕ) :
     storageByteDiff bSem bTQ bTail dEff d S =
-      ((sqBitsPerCache bSem bTail dEff d S : ℤ) - (tqBitsPerCache bTQ d S : ℤ)) / 8 := rfl
+      ((sqBitsPerCache bSem bTail dEff d S : ℤ) - (tqBitsPerCache bTQ d S : ℤ)) / 8 := by rfl
 
 @[simp, grind =]
 lemma tqBitsPerCache_zero_S (b d : ℕ) : tqBitsPerCache b d 0 = 0 := by

@@ -49,7 +49,7 @@ All declarations live in `namespace Papers.«arxiv-2605.14882»`:
 
 ## Source correspondence
 
-- `arXiv:2605.14882v1`, Theorem 1.1 (`\label{MainresutCactus}`, lines 492–508) and its small-size
+- `arXiv:2605.14882v1`, Theorem 1.1 (lines 492–508) and its small-size
   proof analysis in Section 4 (lines 1698–1714).
 
 ## Formalization notes
@@ -204,23 +204,27 @@ section PendantTwoCycleModel
 /-- Canonical vertex type of the non-extremal `(3, 1)` `k`-cactus `pendantTwoCycle k` (`𝒢`):
 `2` cycle trace vertices (`Bool`), `1` attachment vertex (`Unit`), `k - 3` leaves on `e₀`,
 `k - 2` leaves on `e₁`, and `k - 1` leaves on the pendant edge `e₂`. -/
+@[nolint defsWithUnderscore]
 abbrev PendantTwoCycleVert (k : ℕ) : Type :=
   Bool ⊕ Unit ⊕ Fin (k - 3) ⊕ Fin (k - 2) ⊕ Fin (k - 1)
 
 /-- Cycle hyperedge `e₀` of `pendantTwoCycle k` containing both trace vertices and the
 attachment vertex `Sum.inr (Sum.inl ())`. -/
+@[nolint defsWithUnderscore]
 def pendantTwoCycleEdge0 (k : ℕ) : Set (PendantTwoCycleVert k) :=
   {Sum.inl false, Sum.inl true, Sum.inr (Sum.inl ())} ∪
     {p | ∃ j : Fin (k - 3), p = Sum.inr (Sum.inr (Sum.inl j))}
 
 /-- Cycle hyperedge `e₁` of `pendantTwoCycle k` containing both trace vertices and `k - 2`
 private leaves. -/
+@[nolint defsWithUnderscore]
 def pendantTwoCycleEdge1 (k : ℕ) : Set (PendantTwoCycleVert k) :=
   {Sum.inl false, Sum.inl true} ∪
     {p | ∃ j : Fin (k - 2), p = Sum.inr (Sum.inr (Sum.inr (Sum.inl j)))}
 
 /-- Pendant hyperedge `e₂` of `pendantTwoCycle k` attached at `Sum.inr (Sum.inl ())` with
 `k - 1` private leaves. -/
+@[nolint defsWithUnderscore]
 def pendantTwoCycleEdge2 (k : ℕ) : Set (PendantTwoCycleVert k) :=
   insert (Sum.inr (Sum.inl ()))
     {p | ∃ j : Fin (k - 1), p = Sum.inr (Sum.inr (Sum.inr (Sum.inr j)))}
@@ -257,6 +261,7 @@ lemma pendantTwoCycleEdge2_def (k : ℕ) :
 
 /-- The non-extremal `(3, 1)` `k`-cactus `𝒢` consisting of a `2`-cycle `{e₀, e₁}` with one
 pendant edge `e₂` attached at a degree-`1` vertex of the cycle. -/
+@[nolint defsWithUnderscore]
 def pendantTwoCycle (k : ℕ) : Hypergraph (PendantTwoCycleVert k) where
   vertexSet := Set.univ
   edgeSet := {pendantTwoCycleEdge0 k, pendantTwoCycleEdge1 k, pendantTwoCycleEdge2 k}

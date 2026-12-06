@@ -104,7 +104,7 @@ reduction, and the general definition and non-degenerate witnesses of tube integ
 
 From `paper4.tex` (`arXiv:2601.10736v1`, Section 2,
 lines 135--273):
-- Equation  (Eq. (1), lines 140--143) and condition `(S1)` (line 148):
+- Equation (1) (lines 140--143) and condition `(S1)` (line 148):
   `Papers.arxiv_2601_10736.Dynamics.bouquetHagelAccel`,
   `Papers.arxiv_2601_10736.Dynamics.isSecondOrderSol_cos`.
 - Condition `(S2)` (line 149): `Papers.arxiv_2601_10736.Dynamics.bouquetHagelCoupling`.
@@ -161,7 +161,7 @@ lines 135--273):
    `Papers.arxiv_2601_10736.Dynamics.isFirstIntegral_bouquetHagelInvariant`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_10736.Dynamics
 
@@ -177,15 +177,15 @@ def IsSecondOrderSol (F : ℝ × ℝ × ℝ → ℝ) (z : ℝ → ℝ) (U : Set 
 theorem isSecondOrderSol_def (F : ℝ × ℝ × ℝ → ℝ) (z : ℝ → ℝ) (U : Set ℝ) :
     IsSecondOrderSol F z U =
       (DifferentiableOn ℝ z U ∧ DifferentiableOn ℝ (deriv z) U ∧
-        ∀ t ∈ U, deriv (deriv z) t = F (z t, deriv z t, t)) :=
+        ∀ t ∈ U, deriv (deriv z) t = F (z t, deriv z t, t)) := by
   rfl
 
 @[simp, grind =]
 theorem isSecondOrderSol_iff (F : ℝ × ℝ × ℝ → ℝ) (z : ℝ → ℝ) (U : Set ℝ) :
     IsSecondOrderSol F z U ↔
       DifferentiableOn ℝ z U ∧ DifferentiableOn ℝ (deriv z) U ∧
-        ∀ t ∈ U, deriv (deriv z) t = F (z t, deriv z t, t) :=
-  Iff.rfl
+        ∀ t ∈ U, deriv (deriv z) t = F (z t, deriv z t, t) := by
+  rfl
 
 /-- A function `z : ℝ → ℝ` solves the nonautonomous second-order ODE `z'' = F(z, z', t)` globally
 on `ℝ`. -/
@@ -197,15 +197,15 @@ def IsGlobalSecondOrderSol (F : ℝ × ℝ × ℝ → ℝ) (z : ℝ → ℝ) : P
 theorem isGlobalSecondOrderSol_def (F : ℝ × ℝ × ℝ → ℝ) (z : ℝ → ℝ) :
     IsGlobalSecondOrderSol F z =
       (Differentiable ℝ z ∧ Differentiable ℝ (deriv z) ∧
-        ∀ t, deriv (deriv z) t = F (z t, deriv z t, t)) :=
+        ∀ t, deriv (deriv z) t = F (z t, deriv z t, t)) := by
   rfl
 
 @[simp, grind =]
 theorem isGlobalSecondOrderSol_iff (F : ℝ × ℝ × ℝ → ℝ) (z : ℝ → ℝ) :
     IsGlobalSecondOrderSol F z ↔
       Differentiable ℝ z ∧ Differentiable ℝ (deriv z) ∧
-        ∀ t, deriv (deriv z) t = F (z t, deriv z t, t) :=
-  Iff.rfl
+        ∀ t, deriv (deriv z) t = F (z t, deriv z t, t) := by
+  rfl
 
 /-- Solving `z'' = F(z, z', t)` on `Set.univ` is equivalent to being a global solution on `ℝ`. -/
 theorem isSecondOrderSol_univ_iff_isGlobalSecondOrderSol (F : ℝ × ℝ × ℝ → ℝ) (z : ℝ → ℝ) :
@@ -218,13 +218,13 @@ def invariantTube (I : ℝ × ℝ × ℝ → ℝ) (K : ℝ) : Set (ℝ × ℝ ×
 
 /-- Explicit defining formula for `Dynamics.invariantTube`. -/
 theorem invariantTube_def (I : ℝ × ℝ × ℝ → ℝ) (K : ℝ) :
-    invariantTube I K = {q | I q = K} :=
+    invariantTube I K = {q | I q = K} := by
   rfl
 
 @[simp, grind =]
 theorem mem_invariantTube_iff (I : ℝ × ℝ × ℝ → ℝ) (K : ℝ) (q : ℝ × ℝ × ℝ) :
-    q ∈ invariantTube I K ↔ I q = K :=
-  Iff.rfl
+    q ∈ invariantTube I K ↔ I q = K := by
+  rfl
 
 /-- A smooth function `I(z, p, t)` is a non-degenerate first integral for `z'' = F(z, p, t)` if
 `I` depends non-trivially on the momentum variable `p` and remains constant along every solution
@@ -241,7 +241,7 @@ theorem isFirstIntegral_def (F I : ℝ × ℝ × ℝ → ℝ) :
       (ContDiff ℝ ⊤ I ∧ (∃ z p₁ p₂ t, I (z, p₁, t) ≠ I (z, p₂, t)) ∧
         ∀ (U : Set ℝ), IsOpen U → IsPreconnected U → ∀ z : ℝ → ℝ,
           IsSecondOrderSol F z U → ∀ t₀ ∈ U, ∀ t₁ ∈ U,
-            I (z t₁, deriv z t₁, t₁) = I (z t₀, deriv z t₀, t₀)) :=
+            I (z t₁, deriv z t₁, t₁) = I (z t₀, deriv z t₀, t₀)) := by
   rfl
 
 @[simp, grind =]
@@ -250,8 +250,8 @@ theorem isFirstIntegral_iff (F I : ℝ × ℝ × ℝ → ℝ) :
       ContDiff ℝ ⊤ I ∧ (∃ z p₁ p₂ t, I (z, p₁, t) ≠ I (z, p₂, t)) ∧
         ∀ (U : Set ℝ), IsOpen U → IsPreconnected U → ∀ z : ℝ → ℝ,
           IsSecondOrderSol F z U → ∀ t₀ ∈ U, ∀ t₁ ∈ U,
-            I (z t₁, deriv z t₁, t₁) = I (z t₀, deriv z t₀, t₀) :=
-  Iff.rfl
+            I (z t₁, deriv z t₁, t₁) = I (z t₀, deriv z t₀, t₀) := by
+  rfl
 
 /-- Every solution on an open preconnected time domain remains in the invariant level set
 determined by its state at any point `t₀ ∈ U`. -/
@@ -278,13 +278,13 @@ def IsTimePeriodic (H : ℝ × ℝ × ℝ → ℝ) : Prop :=
 
 /-- Explicit defining formula for `Dynamics.IsTimePeriodic`. -/
 theorem isTimePeriodic_def (H : ℝ × ℝ × ℝ → ℝ) :
-    IsTimePeriodic H = (∃ T > 0, ∀ z p t, H (z, p, t + T) = H (z, p, t)) :=
+    IsTimePeriodic H = (∃ T > 0, ∀ z p t, H (z, p, t + T) = H (z, p, t)) := by
   rfl
 
 @[simp, grind =]
 theorem isTimePeriodic_iff (H : ℝ × ℝ × ℝ → ℝ) :
-    IsTimePeriodic H ↔ ∃ T > 0, ∀ z p t, H (z, p, t + T) = H (z, p, t) :=
-  Iff.rfl
+    IsTimePeriodic H ↔ ∃ T > 0, ∀ z p t, H (z, p, t + T) = H (z, p, t) := by
+  rfl
 
 /-- If `I` is `T`-periodic in time, then its level set `invariantTube I K` is closed under time
 translation by `T`. -/
@@ -355,13 +355,13 @@ def IsTubeIntegrable (F I : ℝ × ℝ × ℝ → ℝ) : Prop :=
 
 /-- Explicit defining formula for `Dynamics.IsTubeIntegrable`. -/
 theorem isTubeIntegrable_def (F I : ℝ × ℝ × ℝ → ℝ) :
-    IsTubeIntegrable F I = (IsFirstIntegral F I ∧ ¬ IsTimePeriodic F ∧ ¬ IsTimePeriodic I) :=
+    IsTubeIntegrable F I = (IsFirstIntegral F I ∧ ¬ IsTimePeriodic F ∧ ¬ IsTimePeriodic I) := by
   rfl
 
 @[simp, grind =]
 theorem isTubeIntegrable_iff (F I : ℝ × ℝ × ℝ → ℝ) :
-    IsTubeIntegrable F I ↔ IsFirstIntegral F I ∧ ¬ IsTimePeriodic F ∧ ¬ IsTimePeriodic I :=
-  Iff.rfl
+    IsTubeIntegrable F I ↔ IsFirstIntegral F I ∧ ¬ IsTimePeriodic F ∧ ¬ IsTimePeriodic I := by
+  rfl
 
 /-! ### 2. The Bouquet--Hagel System and Master Derivative Identity -/
 
@@ -372,12 +372,12 @@ def bouquetHagelAccel (ω : ℝ) (g : ℝ → ℝ) : ℝ × ℝ × ℝ → ℝ :
 
 /-- Explicit defining formula for `Dynamics.bouquetHagelAccel`. -/
 theorem bouquetHagelAccel_def (ω : ℝ) (g : ℝ → ℝ) :
-    bouquetHagelAccel ω g = fun q ↦ -(ω ^ 2 * q.1 + g q.2.2 * q.1 ^ 2) :=
+    bouquetHagelAccel ω g = fun q ↦ -(ω ^ 2 * q.1 + g q.2.2 * q.1 ^ 2) := by
   rfl
 
 @[simp, grind =]
 theorem bouquetHagelAccel_apply (ω : ℝ) (g : ℝ → ℝ) (z p t : ℝ) :
-    bouquetHagelAccel ω g (z, p, t) = -(ω ^ 2 * z + g t * z ^ 2) :=
+    bouquetHagelAccel ω g (z, p, t) = -(ω ^ 2 * z + g t * z ^ 2) := by
   rfl
 
 /-- Coupling coefficient `g(t) = α₂(t)^(-5/2)` in the Bouquet--Hagel system. -/
@@ -386,12 +386,12 @@ noncomputable def bouquetHagelCoupling (α₂ : ℝ → ℝ) (t : ℝ) : ℝ :=
 
 /-- Explicit defining formula for `Dynamics.bouquetHagelCoupling`. -/
 theorem bouquetHagelCoupling_def (α₂ : ℝ → ℝ) (t : ℝ) :
-    bouquetHagelCoupling α₂ t = (α₂ t) ^ (-(5 / 2 : ℝ)) :=
+    bouquetHagelCoupling α₂ t = (α₂ t) ^ (-(5 / 2 : ℝ)) := by
   rfl
 
 @[simp, grind =]
 theorem bouquetHagelCoupling_apply (α₂ : ℝ → ℝ) (t : ℝ) :
-    bouquetHagelCoupling α₂ t = (α₂ t) ^ (-(5 / 2 : ℝ)) :=
+    bouquetHagelCoupling α₂ t = (α₂ t) ^ (-(5 / 2 : ℝ)) := by
   rfl
 
 /-- Derivative identity `(2 / 3 * α₂(s) * α₂(s)^(-5/2))' = -α₂'(t) * α₂(t)^(-5/2)` wherever
@@ -436,14 +436,14 @@ noncomputable def bouquetHagelAuxResidual (ω C₁ C₂ : ℝ) (α₂ : ℝ → 
 theorem bouquetHagelAuxResidual_def (ω C₁ C₂ : ℝ) (α₂ : ℝ → ℝ) (t : ℝ) :
     bouquetHagelAuxResidual ω C₁ C₂ α₂ t =
       deriv^[3] α₂ t + 4 * ω ^ 2 * deriv α₂ t -
-        (C₁ * Real.cos (ω * t) + C₂ * Real.sin (ω * t)) * (α₂ t) ^ (-(5 / 2 : ℝ)) :=
+        (C₁ * Real.cos (ω * t) + C₂ * Real.sin (ω * t)) * (α₂ t) ^ (-(5 / 2 : ℝ)) := by
   rfl
 
 @[simp, grind =]
 theorem bouquetHagelAuxResidual_apply (ω C₁ C₂ : ℝ) (α₂ : ℝ → ℝ) (t : ℝ) :
     bouquetHagelAuxResidual ω C₁ C₂ α₂ t =
       deriv^[3] α₂ t + 4 * ω ^ 2 * deriv α₂ t -
-        (C₁ * Real.cos (ω * t) + C₂ * Real.sin (ω * t)) * (α₂ t) ^ (-(5 / 2 : ℝ)) :=
+        (C₁ * Real.cos (ω * t) + C₂ * Real.sin (ω * t)) * (α₂ t) ^ (-(5 / 2 : ℝ)) := by
   rfl
 
 /-- Canonical linear-term coefficient `α₁(t) = (C₁ cos(ω t) + C₂ sin(ω t)) / 2` completing the
@@ -453,12 +453,12 @@ noncomputable def bouquetHagelAlpha1 (ω C₁ C₂ : ℝ) (t : ℝ) : ℝ :=
 
 /-- Explicit defining formula for `Dynamics.bouquetHagelAlpha1`. -/
 theorem bouquetHagelAlpha1_def (ω C₁ C₂ t : ℝ) :
-    bouquetHagelAlpha1 ω C₁ C₂ t = (C₁ * Real.cos (ω * t) + C₂ * Real.sin (ω * t)) / 2 :=
+    bouquetHagelAlpha1 ω C₁ C₂ t = (C₁ * Real.cos (ω * t) + C₂ * Real.sin (ω * t)) / 2 := by
   rfl
 
 @[simp, grind =]
 theorem bouquetHagelAlpha1_apply (ω C₁ C₂ t : ℝ) :
-    bouquetHagelAlpha1 ω C₁ C₂ t = (C₁ * Real.cos (ω * t) + C₂ * Real.sin (ω * t)) / 2 :=
+    bouquetHagelAlpha1 ω C₁ C₂ t = (C₁ * Real.cos (ω * t) + C₂ * Real.sin (ω * t)) / 2 := by
   rfl
 
 private theorem hasDerivAt_bouquetHagelAlpha1 (ω C₁ C₂ t : ℝ) :
@@ -533,7 +533,7 @@ theorem bouquetHagelInvariant_def (ω : ℝ) (α₁ α₂ g : ℝ → ℝ) :
     bouquetHagelInvariant ω α₁ α₂ g = fun q ↦
       α₂ q.2.2 * q.2.1 ^ 2 - deriv α₂ q.2.2 * q.1 * q.2.1 + α₁ q.2.2 * q.2.1 +
         (ω ^ 2 * α₂ q.2.2 + (1 / 2 : ℝ) * deriv^[2] α₂ q.2.2) * q.1 ^ 2 -
-        deriv α₁ q.2.2 * q.1 + (2 / 3 : ℝ) * α₂ q.2.2 * g q.2.2 * q.1 ^ 3 :=
+        deriv α₁ q.2.2 * q.1 + (2 / 3 : ℝ) * α₂ q.2.2 * g q.2.2 * q.1 ^ 3 := by
   rfl
 
 @[simp, grind =]
@@ -541,7 +541,7 @@ theorem bouquetHagelInvariant_apply (ω : ℝ) (α₁ α₂ g : ℝ → ℝ) (z 
     bouquetHagelInvariant ω α₁ α₂ g (z, p, t) =
       α₂ t * p ^ 2 - deriv α₂ t * z * p + α₁ t * p +
         (ω ^ 2 * α₂ t + (1 / 2 : ℝ) * deriv^[2] α₂ t) * z ^ 2 -
-        deriv α₁ t * z + (2 / 3 : ℝ) * α₂ t * g t * z ^ 3 :=
+        deriv α₁ t * z + (2 / 3 : ℝ) * α₂ t * g t * z ^ 3 := by
   rfl
 
 /-- Master derivative identity along any local solution point `t` of `z'' + ω² z + g(t) z² = 0`
@@ -1288,7 +1288,7 @@ theorem bouquetHagelMomentumDisc_def :
       (α₁ t - deriv α₂ t * z) ^ 2 -
         4 * α₂ t *
           ((ω ^ 2 * α₂ t + (1 / 2 : ℝ) * deriv^[2] α₂ t) * z ^ 2 -
-            deriv α₁ t * z + (2 / 3 : ℝ) * α₂ t * g t * z ^ 3 - K) :=
+            deriv α₁ t * z + (2 / 3 : ℝ) * α₂ t * g t * z ^ 3 - K) := by
   rfl
 
 @[simp, grind =]
@@ -1297,7 +1297,7 @@ theorem bouquetHagelMomentumDisc_apply (ω : ℝ) (α₁ α₂ g : ℝ → ℝ) 
       (α₁ t - deriv α₂ t * z) ^ 2 -
         4 * α₂ t *
           ((ω ^ 2 * α₂ t + (1 / 2 : ℝ) * deriv^[2] α₂ t) * z ^ 2 -
-            deriv α₁ t * z + (2 / 3 : ℝ) * α₂ t * g t * z ^ 3 - K) :=
+            deriv α₁ t * z + (2 / 3 : ℝ) * α₂ t * g t * z ^ 3 - K) := by
   rfl
 
 private theorem four_mul_alpha2_mul_bouquetHagelInvariant_sub (ω : ℝ) (α₁ α₂ g : ℝ → ℝ)
@@ -1317,14 +1317,14 @@ noncomputable def bouquetHagelMomentumBranchPos (ω : ℝ) (α₁ α₂ g : ℝ 
 theorem bouquetHagelMomentumBranchPos_def :
     bouquetHagelMomentumBranchPos = fun ω α₁ α₂ g K z t ↦
       (deriv α₂ t * z - α₁ t + Real.sqrt (bouquetHagelMomentumDisc ω α₁ α₂ g K z t)) /
-        (2 * α₂ t) :=
+        (2 * α₂ t) := by
   rfl
 
 @[simp, grind =]
 theorem bouquetHagelMomentumBranchPos_apply (ω : ℝ) (α₁ α₂ g : ℝ → ℝ) (K z t : ℝ) :
     bouquetHagelMomentumBranchPos ω α₁ α₂ g K z t =
       (deriv α₂ t * z - α₁ t + Real.sqrt (bouquetHagelMomentumDisc ω α₁ α₂ g K z t)) /
-        (2 * α₂ t) :=
+        (2 * α₂ t) := by
   rfl
 
 /-- Lower momentum branch `p₋(z, t)` obtained by solving `bouquetHagelInvariant = K` for `p`
@@ -1336,14 +1336,14 @@ noncomputable def bouquetHagelMomentumBranchNeg (ω : ℝ) (α₁ α₂ g : ℝ 
 theorem bouquetHagelMomentumBranchNeg_def :
     bouquetHagelMomentumBranchNeg = fun ω α₁ α₂ g K z t ↦
       (deriv α₂ t * z - α₁ t - Real.sqrt (bouquetHagelMomentumDisc ω α₁ α₂ g K z t)) /
-        (2 * α₂ t) :=
+        (2 * α₂ t) := by
   rfl
 
 @[simp, grind =]
 theorem bouquetHagelMomentumBranchNeg_apply (ω : ℝ) (α₁ α₂ g : ℝ → ℝ) (K z t : ℝ) :
     bouquetHagelMomentumBranchNeg ω α₁ α₂ g K z t =
       (deriv α₂ t * z - α₁ t - Real.sqrt (bouquetHagelMomentumDisc ω α₁ α₂ g K z t)) /
-        (2 * α₂ t) :=
+        (2 * α₂ t) := by
   rfl
 
 /-- Two-branched momentum equivalence for the general Bouquet--Hagel invariant (`Remark 2.5`):

@@ -22,7 +22,7 @@ Formalization of Theorems 4.1 and 4.2 and Corollary 4.5 from
 Vedat Levi Alev and Uriya A. First, *Hypergraph Samplers: Typical and Worst Case Behavior*
 (`arXiv:2601.20039`):
 
-1. Explicit §4 worst-case lower-bound constants (`lowerBoundC_kδ`, `lowerBoundT`,
+1. Explicit §4 worst-case lower-bound constants (`lowerBoundCkδ`, `lowerBoundT`,
    `lowerBoundExpA`, `lowerBoundExpB`, `lowerBoundExpU`, `lowerBoundExpV`, `lowerBoundExpW`,
    `lowerBoundConstC`) and their numerical bounds (`t = 7 + √33 ≤ 12.75`, `5 t ≤ 63.73`,
    `2 t ≤ 25.49`).
@@ -39,7 +39,7 @@ Vedat Levi Alev and Uriya A. First, *Hypergraph Samplers: Typical and Worst Case
 
 ## Main declarations
 
-- `lowerBoundC_kδ`, `lowerBoundC_kδ_def`, `lowerBoundT`, `lowerBoundT_def`, `lowerBoundExpA`,
+- `lowerBoundCkδ`, `lowerBoundC_kδ_def`, `lowerBoundT`, `lowerBoundT_def`, `lowerBoundExpA`,
   `lowerBoundExpA_def`, `lowerBoundExpB`, `lowerBoundExpB_def`, `lowerBoundExpU`,
   `lowerBoundExpU_def`, `lowerBoundExpV`, `lowerBoundExpV_def`, `lowerBoundExpW`,
   `lowerBoundExpW_def`, `lowerBoundConstC`, `lowerBoundConstC_def`
@@ -55,22 +55,22 @@ Vedat Levi Alev and Uriya A. First, *Hypergraph Samplers: Typical and Worst Case
 ## Source correspondence
 
 `main.tex` (`arXiv:2601.20039`):
-- `\label{TH:lower-bound}` (§4 & §4.1): `lowerBoundC_kδ`, `lowerBoundT`, `lowerBoundExpA`,
+- Theorem 4.1 (§4 & §4.1): `lowerBoundCkδ`, `lowerBoundT`, `lowerBoundExpA`,
   `lowerBoundExpB`, `lowerBoundExpU`, `lowerBoundExpV`, `lowerBoundExpW`, `lowerBoundConstC`,
   `exists_subset_card_confinementProb_ge_lower_bound`.
-- `\label{TH:lower-bound-epsilon-view}` (§4): `isConfiner_sparsity_ge_min_ge_two`,
+- Theorem 4.2 (§4): `isConfiner_sparsity_ge_min_ge_two`,
   `isConfiner_sparsity_ge_min_lt_two`, `isConfiner_sparsity_ge_min`.
-- `\label{CR:all_lower_bounds}` (§4.2): `isConfiner_lower_bound_i`,
+- Corollary 4.4 (§4.2): `isConfiner_lower_bound_i`,
   `isConfiner_lower_bound_ii`, `isConfiner_lower_bound_iii`, `isConfiner_lower_bound_iv`,
   `isConfiner_lower_bound_chain`.
 
 ## Formalization notes
 
-1. In `\label{CR:all_lower_bounds}`(i) (`main.tex:4142`), the vertex-count threshold printed as
+1. In Corollary 4.4(i) (`main.tex:4142`), the vertex-count threshold printed as
    `1 / (δ (1 - p))` is a symbol typo for `1 / (p (1 - p))` (propagated from
-   `\label{cor:conf_lowerbound_main}` and formalized in `isConfiner_lower_bound_i`).
-2. In `\label{CR:all_lower_bounds}`(iv) (`main.tex:4155`), `\poly(k, 1/(k-1), 1/p, 1/(1-p))`
-   requires no `1 / (k - 1)` dependence because `\label{TH:lower-bound-strong}`(ii) gives the
+   Corollary 3.7 and formalized in `isConfiner_lower_bound_i`).
+2. In Corollary 4.4(iv) (`main.tex:4155`), `\poly(k, 1/(k-1), 1/p, 1/(1-p))`
+   requires no `1 / (k - 1)` dependence because Theorem 4.3(ii) gives the
    threshold `(7.6 * 10^6) k^t r^t p^(-t) (1 - p)^(-t/2)` uniformly for all `k ≥ 1`.
 -/
 
@@ -87,20 +87,20 @@ noncomputable section
 section Constants
 
 /-- Coefficient `c_{TH:lower-bound}(k, δ) = (1 / 30) δ (1 - δ)² min{1 / k, (k - 1) / 2}`. -/
-def lowerBoundC_kδ (k δ : ℝ) : ℝ :=
+def lowerBoundCkδ (k δ : ℝ) : ℝ :=
   (1 / 30 : ℝ) * δ * (1 - δ) ^ 2 * min (1 / k) ((k - 1) / 2)
 
 lemma lowerBoundC_kδ_def (k δ : ℝ) :
-    lowerBoundC_kδ k δ = (1 / 30 : ℝ) * δ * (1 - δ) ^ 2 * min (1 / k) ((k - 1) / 2) := by rfl
+    lowerBoundCkδ k δ = (1 / 30 : ℝ) * δ * (1 - δ) ^ 2 * min (1 / k) ((k - 1) / 2) := by rfl
 
-/-- Relation between `lowerBoundC_kδ` and `distToPowerConst`. -/
+/-- Relation between `lowerBoundCkδ` and `distToPowerConst`. -/
 theorem lowerBoundC_kδ_eq_distToPowerConst (k δ : ℝ) :
-    lowerBoundC_kδ k δ = (1 / 30 : ℝ) * δ * (1 - δ) ^ 2 * distToPowerConst k := by
+    lowerBoundCkδ k δ = (1 / 30 : ℝ) * δ * (1 - δ) ^ 2 * distToPowerConst k := by
   rw [lowerBoundC_kδ_def, distToPowerConst_def]
 
-/-- Positivity of `lowerBoundC_kδ k δ` for `k > 1` and `δ ∈ (0, 1)`. -/
+/-- Positivity of `lowerBoundCkδ k δ` for `k > 1` and `δ ∈ (0, 1)`. -/
 theorem lowerBoundC_kδ_pos {k δ : ℝ} (hk : 1 < k) (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) :
-    0 < lowerBoundC_kδ k δ := by
+    0 < lowerBoundCkδ k δ := by
   rw [lowerBoundC_kδ_eq_distToPowerConst]
   have h1 : 0 < (1 - δ) ^ 2 := sq_pos_of_pos (sub_pos.mpr hδ.2)
   exact mul_pos (mul_pos (mul_pos (by positivity) hδ.1) h1) (distToPowerConst_pos hk)
@@ -288,7 +288,7 @@ private lemma min_one_sub_le_two_mul_distToPowerConst {k : ℝ} (hk : 1 < k) :
 `δ ∈ (0, 1)`, and
 `lowerBoundConstC * k^a * r^b * δ^(-u) * (1 - δ)^(-v) * min{1, k - 1}^(-w) ≤ |V|`,
 there exists a subset `A ⊆ H.verts` of size `⌊δ |V|⌋` with
-`confinementProb H A ≥ min (δ^k + lowerBoundC_kδ k δ / r) 1`. -/
+`confinementProb H A ≥ min (δ^k + lowerBoundCkδ k δ / r) 1`. -/
 theorem exists_subset_card_confinementProb_ge_lower_bound [DecidableEq V]
     {H : MultiHypergraph V E} {δ : ℝ}
     (hV : H.verts.Nonempty) (hE : H.edges.Nonempty) (hk1 : 1 < avgUniformity H)
@@ -297,7 +297,7 @@ theorem exists_subset_card_confinementProb_ge_lower_bound [DecidableEq V]
         δ ^ (-lowerBoundExpU) * (1 - δ) ^ (-lowerBoundExpV) *
         (min 1 (avgUniformity H - 1)) ^ (-lowerBoundExpW) ≤ (#H.verts : ℝ)) :
     ∃ A ⊆ H.verts, #A = Nat.floor (δ * (#H.verts : ℝ)) ∧
-      min (δ ^ avgUniformity H + lowerBoundC_kδ (avgUniformity H) δ / sparsity H) 1 ≤
+      min (δ ^ avgUniformity H + lowerBoundCkδ (avgUniformity H) δ / sparsity H) 1 ≤
         confinementProb H A := by
   set n : ℝ := (#H.verts : ℝ)
   set k : ℝ := avgUniformity H
@@ -541,7 +541,7 @@ theorem exists_subset_card_confinementProb_ge_lower_bound [DecidableEq V]
               _ = 6 * r * α := by ring
           linarith
         have hmain_ge :
-            δ ^ k + distToPowerConst k * (δ * (1 - δ) ^ 2 / (24 * r)) ≤ f_kr k (3 * r₁) δ :=
+            δ ^ k + distToPowerConst k * (δ * (1 - δ) ^ 2 / (24 * r)) ≤ fKr k (3 * r₁) δ :=
           (add_le_add le_rfl
             (mul_le_mul_of_nonneg_left hdiv_ge (distToPowerConst_pos hk1).le)).trans hf
         have hsub := sub_le_sub hmain_ge (herr_of_ge δ le_rfl)
@@ -598,13 +598,13 @@ theorem exists_subset_card_confinementProb_ge_lower_bound [DecidableEq V]
           exact h3.trans (h4 ▸ h5)
         have hmain_ge :
             δ ^ k + distToPowerConst k * (δ * (1 - δ) ^ 2 / (24 * r)) ≤
-              f_kr k (3 * r₁) δ₁ :=
+              fKr k (3 * r₁) δ₁ :=
           (add_le_add hpow_ge
             (mul_le_mul_of_nonneg_left hdiv_ge (distToPowerConst_pos hk1).le)).trans hf
         have hsub := sub_le_sub hmain_ge (herr_of_ge δ₁ hδ_le_δ₁)
         rw [hk₁] at hsub hA₀_conf; exact hsub.trans hA₀_conf
   obtain ⟨A₀, hA₀_sub, hA₀_card, hA₀_conf⟩ := hcase_core
-  have hcombined : δ ^ k + lowerBoundC_kδ k δ / r ≤ confinementProb H A₀ := by
+  have hcombined : δ ^ k + lowerBoundCkδ k δ / r ≤ confinementProb H A₀ := by
     rw [← hconf₁ A₀, lowerBoundC_kδ_eq_distToPowerConst]
     have hcoeff :
         (1 / 30 : ℝ) * δ * (1 - δ) ^ 2 * distToPowerConst k / r =
@@ -625,12 +625,12 @@ variable {V E : Type*}
 
 /-- **Theorem `TH:lower-bound-epsilon-view`** (unified form, `1 < k`): every
 `(δ^k + ε, δ)`-confiner `H` with `k = avgUniformity H > 1`, `δ ∈ (0, 1)`, and `ε ∈ (0, 1 - δ^k)`
-satisfies `sparsity H ≥ min (lowerBoundC_kδ k δ * ε⁻¹) (n / D)^(1 / b)`. -/
+satisfies `sparsity H ≥ min (lowerBoundCkδ k δ * ε⁻¹) (n / D)^(1 / b)`. -/
 theorem isConfiner_sparsity_ge_min [DecidableEq V] {H : MultiHypergraph V E} {δ ε : ℝ}
     (hV : H.verts.Nonempty) (hE : H.edges.Nonempty) (hk1 : 1 < avgUniformity H)
     (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) (hε : ε ∈ Set.Ioo (0 : ℝ) (1 - δ ^ avgUniformity H))
     (hconf : IsConfiner H (δ ^ avgUniformity H + ε) δ) :
-    min (lowerBoundC_kδ (avgUniformity H) δ * ε⁻¹)
+    min (lowerBoundCkδ (avgUniformity H) δ * ε⁻¹)
         (((#H.verts : ℝ) / (lowerBoundConstC * avgUniformity H ^ lowerBoundExpA *
           δ ^ (-lowerBoundExpU) * (1 - δ) ^ (-lowerBoundExpV) *
           (min 1 (avgUniformity H - 1)) ^ (-lowerBoundExpW))) ^ (1 / lowerBoundExpB)) ≤
@@ -669,15 +669,15 @@ theorem isConfiner_sparsity_ge_min [DecidableEq V] {H : MultiHypergraph V E} {δ
       exists_subset_card_confinementProb_ge_lower_bound hV hE hk1 hδ hn_thresh
     have hconfA : confinementProb H A ≤ δ ^ k + ε := hconf A hA_sub hA_card
     have hlt1 : δ ^ k + ε < 1 := by linarith [hε.2]
-    have hmin_lt1 : min (δ ^ k + lowerBoundC_kδ k δ / r) 1 < 1 :=
+    have hmin_lt1 : min (δ ^ k + lowerBoundCkδ k δ / r) 1 < 1 :=
       hA_conf.trans_lt (hconfA.trans_lt hlt1)
-    have hmin_eq : min (δ ^ k + lowerBoundC_kδ k δ / r) 1 = δ ^ k + lowerBoundC_kδ k δ / r := by
+    have hmin_eq : min (δ ^ k + lowerBoundCkδ k δ / r) 1 = δ ^ k + lowerBoundCkδ k δ / r := by
       by_contra hne
       rw [min_eq_right (le_of_not_gt fun hlt ↦ hne (min_eq_left hlt.le))] at hmin_lt1
       exact lt_irrefl _ hmin_lt1
     rw [hmin_eq] at hA_conf
-    have hdiv_le : lowerBoundC_kδ k δ / r ≤ ε := by linarith
-    have hr_ge : lowerBoundC_kδ k δ * ε⁻¹ ≤ r := by
+    have hdiv_le : lowerBoundCkδ k δ / r ≤ ε := by linarith
+    have hr_ge : lowerBoundCkδ k δ * ε⁻¹ ≤ r := by
       rw [mul_comm, ← div_eq_inv_mul, div_le_iff₀ hε.1]
       exact (div_le_iff₀ hr0).mp hdiv_le |>.trans_eq (mul_comm _ _)
     exact (min_le_left _ _).trans hr_ge
@@ -698,7 +698,7 @@ theorem isConfiner_sparsity_ge_min_ge_two [DecidableEq V] {H : MultiHypergraph V
     refine min_eq_left ?_
     rw [div_le_div_iff₀ (by linarith) two_pos]
     nlinarith
-  have hC : lowerBoundC_kδ k δ = δ * (1 - δ) ^ 2 / (30 * k) := by
+  have hC : lowerBoundCkδ k δ = δ * (1 - δ) ^ 2 / (30 * k) := by
     rw [lowerBoundC_kδ_def, hmin2]; ring
   have hpow : (min 1 (k - 1)) ^ (-lowerBoundExpW) = 1 := by rw [hmin1, Real.one_rpow]
   have hbase := isConfiner_sparsity_ge_min hV hE hk1 hδ hε hconf
@@ -721,7 +721,7 @@ theorem isConfiner_sparsity_ge_min_lt_two [DecidableEq V] {H : MultiHypergraph V
     refine min_eq_right ?_
     rw [div_le_div_iff₀ two_pos (by linarith)]
     nlinarith
-  have hC : lowerBoundC_kδ k δ = δ * (1 - δ) ^ 2 * (k - 1) / 60 := by
+  have hC : lowerBoundCkδ k δ = δ * (1 - δ) ^ 2 * (k - 1) / 60 := by
     rw [lowerBoundC_kδ_def, hmin2]; ring
   have hbase := isConfiner_sparsity_ge_min hV hE hk1 hδ hε hconf
   rwa [hC, hmin1] at hbase
@@ -753,16 +753,16 @@ theorem isConfiner_lower_bound_ii [DecidableEq V] {H : MultiHypergraph V E} {ε 
         p ^ (-lowerBoundExpU) * (1 - p) ^ (-lowerBoundExpV) *
         (min 1 (avgUniformity H - 1)) ^ (-lowerBoundExpW) ≤ (#H.verts : ℝ))
     (hconf : IsConfiner H ε p) :
-    p ^ avgUniformity H + lowerBoundC_kδ (avgUniformity H) p / sparsity H ≤ ε := by
+    p ^ avgUniformity H + lowerBoundCkδ (avgUniformity H) p / sparsity H ≤ ε := by
   obtain ⟨A, hA_sub, hA_card, hA_conf⟩ :=
     exists_subset_card_confinementProb_ge_lower_bound hV hE hk1 hp hn
   have hle_lt1 : confinementProb H A < 1 := (hconf A hA_sub hA_card).trans_lt hε.2
   have hmin_lt1 :
-      min (p ^ avgUniformity H + lowerBoundC_kδ (avgUniformity H) p / sparsity H) 1 < 1 :=
+      min (p ^ avgUniformity H + lowerBoundCkδ (avgUniformity H) p / sparsity H) 1 < 1 :=
     hA_conf.trans_lt hle_lt1
   have hmin_eq :
-      min (p ^ avgUniformity H + lowerBoundC_kδ (avgUniformity H) p / sparsity H) 1 =
-        p ^ avgUniformity H + lowerBoundC_kδ (avgUniformity H) p / sparsity H := by
+      min (p ^ avgUniformity H + lowerBoundCkδ (avgUniformity H) p / sparsity H) 1 =
+        p ^ avgUniformity H + lowerBoundCkδ (avgUniformity H) p / sparsity H := by
     by_contra hne
     rw [min_eq_right (le_of_not_gt fun hlt ↦ hne (min_eq_left hlt.le))] at hmin_lt1
     exact lt_irrefl _ hmin_lt1
@@ -780,7 +780,7 @@ theorem isConfiner_lower_bound_iii [DecidableEq V] {H : MultiHypergraph V E} {ε
         sparsity H ^ lowerBoundT * p ^ (-lowerBoundT) *
         (1 - p) ^ (-(lowerBoundT / 2)) ≤ (#H.verts : ℝ))
     (hconf : IsConfiner H ε p) :
-    f_kr (avgUniformity H) (3 * sparsity H) p -
+    fKr (avgUniformity H) (3 * sparsity H) p -
         63200 * avgUniformity H ^ 4 * p ^ (-3 : ℤ) * (#H.verts : ℝ) ^ (-(39 / 500 : ℝ)) ≤
       ε := by
   rw [lowerBoundT_eq_strongSigmaSpecial_inv] at hn
@@ -812,7 +812,7 @@ theorem isConfiner_lower_bound_iv [DecidableEq V] {H : MultiHypergraph V E} {ε 
         sparsity H ^ lowerBoundT * p ^ (-lowerBoundT) *
         (1 - p) ^ (-(lowerBoundT / 2)) ≤ (#H.verts : ℝ))
     (hconf : IsConfiner H ε p) :
-    f_kr (avgUniformity H) (sparsity H) p -
+    fKr (avgUniformity H) (sparsity H) p -
         63200 * avgUniformity H ^ 4 * p ^ (-3 : ℤ) * (#H.verts : ℝ) ^ (-(39 / 500 : ℝ)) ≤
       ε := by
   rw [lowerBoundT_eq_strongSigmaSpecial_inv] at hn
@@ -836,20 +836,20 @@ theorem isConfiner_lower_bound_iv [DecidableEq V] {H : MultiHypergraph V E} {ε 
 `p^k ≤ p^k + c(k, p) / r ≤ f_{k, 3r}(p) ≤ f_{k, r}(p)` for `k > 1`, `r ≥ 1 / k`, `p ∈ [0, 1]`. -/
 theorem isConfiner_lower_bound_chain {k r p : ℝ} (hk : 1 < k) (hr : 1 / k ≤ r)
     (hp : p ∈ Set.Icc (0 : ℝ) 1) :
-    p ^ k ≤ p ^ k + lowerBoundC_kδ k p / r ∧
-      p ^ k + lowerBoundC_kδ k p / r ≤ f_kr k (3 * r) p ∧
-      f_kr k (3 * r) p ≤ f_kr k r p := by
+    p ^ k ≤ p ^ k + lowerBoundCkδ k p / r ∧
+      p ^ k + lowerBoundCkδ k p / r ≤ fKr k (3 * r) p ∧
+      fKr k (3 * r) p ≤ fKr k r p := by
   have hk0 : 0 < k := zero_lt_one.trans hk
   have hr_pos : 0 < r := lt_of_lt_of_le (by positivity) hr
-  have hc_nn : 0 ≤ lowerBoundC_kδ k p := by
+  have hc_nn : 0 ≤ lowerBoundCkδ k p := by
     rw [lowerBoundC_kδ_eq_distToPowerConst]
     exact mul_nonneg (mul_nonneg (mul_nonneg (by positivity) hp.1) (sq_nonneg _))
       (distToPowerConst_pos hk).le
-  have h1 : p ^ k ≤ p ^ k + lowerBoundC_kδ k p / r :=
+  have h1 : p ^ k ≤ p ^ k + lowerBoundCkδ k p / r :=
     le_add_of_nonneg_right (div_nonneg hc_nn hr_pos.le)
-  have h2 : p ^ k + lowerBoundC_kδ k p / r ≤ f_kr k (3 * r) p := by
+  have h2 : p ^ k + lowerBoundCkδ k p / r ≤ fKr k (3 * r) p := by
     have hf := f_kr_ge_rpow_add hp hk (hr.trans (by linarith : r ≤ 3 * r))
-    have hcmp : lowerBoundC_kδ k p / r ≤ distToPowerConst k * (p * (1 - p) ^ 2 / (3 * r)) := by
+    have hcmp : lowerBoundCkδ k p / r ≤ distToPowerConst k * (p * (1 - p) ^ 2 / (3 * r)) := by
       rw [lowerBoundC_kδ_eq_distToPowerConst]
       have hd_nn : 0 ≤ distToPowerConst k * (p * (1 - p) ^ 2 / r) :=
         mul_nonneg (distToPowerConst_pos hk).le
@@ -860,7 +860,7 @@ theorem isConfiner_lower_bound_chain {k r p : ℝ} (hk : 1 < k) (hr : 1 / k ≤ 
           mul_le_mul_of_nonneg_right (by norm_num) hd_nn
         _ = distToPowerConst k * (p * (1 - p) ^ 2 / (3 * r)) := by ring
     linarith
-  have h3 : f_kr k (3 * r) p ≤ f_kr k r p :=
+  have h3 : fKr k (3 * r) p ≤ fKr k r p :=
     f_kr_antitone_in_r hk.le hr (by linarith : r ≤ 3 * r) hp
   exact ⟨h1, h2, h3⟩
 

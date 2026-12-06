@@ -54,8 +54,7 @@ and the standing assumptions (`as:e_value`, `as:bounded_phi`).
 ## Source correspondence
 
 * `arxiv_11_02-3.tex`: Sections 1.3 and 2, Appendix B
-  (`\label{def:admissible_policies}`,
-  `\eqref{eq:value_function}`, `\eqref{eq:bellman_operator_Def}`, `\eqref{eq:occupancy_s}`).
+  (Definition 1.1, `Eq. (3)`, `Eq. (10)`, `Eq. (33)`).
 
 ## Formalization Notes
 
@@ -791,5 +790,17 @@ theorem gammaConst_def (γ : ℝ) (φ : S × A → EuclideanSpace ℝ (Fin N))
     gammaConst γ φ β = (1 - γ) * (1 - Real.sqrt γ) * lambdaBeta φ β := by rfl
 
 end LinearFAAndAssumptions
+
+attribute [nolint defsWithUnderscore]
+  stateActionKernel stateStepKernel jointStepKernel geomKernelSeries
+  stateOccupancyKernel jointOccupancyKernel stateOccupancyMeasure jointOccupancyMeasure
+  jTransitionOp policyPartition tiltedKernel IsAdmissibleKernel
+  AdmissiblePolicy.potential AdmissiblePolicy.toKernel AdmissiblePolicy.logDensity
+  AdmissiblePolicy.logDensityBB AdmissiblePolicy.normalizedLogDensity
+  AdmissiblePolicy.normalizedLogDensityBB expectedCost policyValueEReal
+  expectedPolicyValueEReal policyBellmanQFun policyBellmanVFun optSoftBellmanVFun
+  qFromVFun softAdvantage linearQApprox approxAdvantage HasBoundedFeatures
+  linearQApproxBB msbe semiGradient featureCovMatrix lambdaBeta
+  HasPositiveFeatureCov gammaConst
 
 end Papers.arxiv_2602_10838

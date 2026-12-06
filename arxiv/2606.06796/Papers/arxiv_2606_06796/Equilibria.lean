@@ -71,33 +71,33 @@ Section 3 of `arXiv:2606.06796` under standard Lean axioms.
 
 ## Source correspondence
 
-- Equations `\eqref{eq:IKYsh-f3}`, `\eqref{eq:IKYsh-f5}`--`\eqref{eq:IKYsh-f8}`,
-  `\eqref{eq:IKYsh-bf1}`--`\eqref{eq:IKYsh-bf6}`, `\eqref{eq:IKYsh-sp3}`, and
-  `\eqref{eq:IKYsh-sp6}`: `pullbackPolyF`, `pullbackPolyG`, `pullbackPolyGTilde`,
-  `pullbackPolyH`, and algebraic/derivative identities.
-- Subsection `\label{sub:IKYsh-f0}`: `linearEquil_*` theorems.
-- Propositions `\label{prop:IKYsh-f1}` and `\label{prop:IKYsh-f2}`: `hardCriticalPhi`,
+- Equations `(3.3)`, `(3.12)`–`(3.14)`, `(3.15)`–`(3.20)`, `(3.26)`, and `(3.29)`
+  (`IchidaKakunoYamane-arxiv.tex:411-1099`): `pullbackPolyF`, `pullbackPolyG`,
+  `pullbackPolyGTilde`, `pullbackPolyH`, and algebraic/derivative identities.
+- Subsection 3.1 (`IchidaKakunoYamane-arxiv.tex:422`): `linearEquil_*` theorems.
+- Propositions 3.1 and 3.2 (`IchidaKakunoYamane-arxiv.tex:605, 653`): `hardCriticalPhi`,
   `existsUnique_root_pullbackPolyG`, and `hardEquil_*` theorems.
-- Propositions `\label{prop:IKYsh-bf1}` and `\label{prop:IKYsh-bf2}`: `softCriticalPhi`,
+- Propositions 3.3 and 3.4 (`IchidaKakunoYamane-arxiv.tex:744, 794`): `softCriticalPhi`,
   `existsUnique_root_pullbackPolyGTilde_Ioo_two_thirds`, and `softEquil_*` theorems.
-- Propositions `\label{prop:IKYsh-sp1}` and `\label{prop:IKYsh-sp2}`: `hardEquil_*_spectrum`,
+- Propositions 3.5 and 3.6 (`IchidaKakunoYamane-arxiv.tex:885, 1081`): `hardEquil_*_spectrum`,
   `hardEquil_*`, `softEquil_*`, and `pullbackPolyH_*_pos` theorems.
 
 ## Formalization Notes
 
-In `arXiv:2606.06796`, Proposition `\label{prop:IKYsh-bf2}`(ii) (and Proposition
-`\label{prop:IKYsh-bf1}`(ii)) claims that for $\beta > 0$ ($b = -\beta$), $\tilde{G}(\phi) = 0$
-has a unique real root in $(0, g)$. Whenever $0 < k < \beta g^2$, however, $\tilde{G}(0) < 0$,
-$\tilde{G}(2g/3) > 0$, and $\tilde{G}(g) < 0$, so $\tilde{G}$ has two distinct roots in $(0, g)$
-(formalized in `pullbackPolyGTilde_two_roots_of_lt` and `pullbackPolyGTilde_counterexample`).
-The statement is repaired by restricting uniqueness to $(2g/3, g)$ (or imposing $\beta g^2 \le k$
-on $(0, g)$), which preserves the equilibrium classification of $F$ because $F$ is strictly
-increasing on $[0, p_1]$ and stays strictly positive there.
+In `arXiv:2606.06796`, Proposition 3.4(ii) (`IchidaKakunoYamane-arxiv.tex:801`) and
+Proposition 3.3(ii) (`IchidaKakunoYamane-arxiv.tex:751-755`) claim that for $\beta > 0$
+($b = -\beta$), $\tilde{G}(\phi) = 0$ has a unique real root in $(0, g)$. Whenever
+$0 < k < \beta g^2$, however, $\tilde{G}(0) < 0$, $\tilde{G}(2g/3) > 0$, and $\tilde{G}(g) < 0$, so
+$\tilde{G}$ has two distinct roots in $(0, g)$ (formalized in
+`pullbackPolyGTilde_two_roots_of_lt` and `pullbackPolyGTilde_counterexample`). The statement is
+repaired by restricting uniqueness to $(2g/3, g)$ (or imposing $\beta g^2 \le k$ on $(0, g)$),
+which preserves the equilibrium classification of $F$ because $F$ is strictly increasing on
+$[0, p_1]$ and stays strictly positive there.
 -/
 
 namespace Papers.arxiv_2606_06796
 
-@[expose] public section
+public section
 
 /-! ### 1. Canonical polynomials and algebraic/derivative identities -/
 
@@ -111,7 +111,7 @@ noncomputable def pullbackPolyF (b k g ε₀ S V φ : ℝ) : ℝ :=
 /-- Definition unfolding lemma for `pullbackPolyF`. -/
 lemma pullbackPolyF_def (b k g ε₀ S V φ : ℝ) :
     pullbackPolyF b k g ε₀ S V φ = b * φ ^ 5 - 3 * b * g * φ ^ 4 + (k + 3 * b * g ^ 2) * φ ^ 3 -
-      (k * g + b * g ^ 3) * φ ^ 2 + (1 / 2) * ε₀ * S * V ^ 2 := rfl
+      (k * g + b * g ^ 3) * φ ^ 2 + (1 / 2) * ε₀ * S * V ^ 2 := by rfl
 
 /-- Cubic derivative factor $G(\phi)$ satisfying $F'(\phi) = \phi G(\phi)$:
 $G(\phi) = 5b\phi^3 - 12bg\phi^2 + 3(k + 3bg^2)\phi - 2(kg + bg^3)$. -/
@@ -121,7 +121,7 @@ def pullbackPolyG (b k g φ : ℝ) : ℝ :=
 /-- Definition unfolding lemma for `pullbackPolyG`. -/
 lemma pullbackPolyG_def (b k g φ : ℝ) :
     pullbackPolyG b k g φ = 5 * b * φ ^ 3 - 12 * b * g * φ ^ 2 + 3 * (k + 3 * b * g ^ 2) * φ -
-      2 * (k * g + b * g ^ 3) := rfl
+      2 * (k * g + b * g ^ 3) := by rfl
 
 /-- Soft-spring cubic factor $\tilde{G}(\phi) = -G(-\beta, k, g, \phi)$ for $\beta = -b > 0$:
 $\tilde{G}(\phi) = 5\beta\phi^3 - 12\beta g\phi^2 - 3(k - 3\beta g^2)\phi + 2(kg - \beta g^3)$. -/
@@ -131,7 +131,7 @@ def pullbackPolyGTilde (β k g φ : ℝ) : ℝ :=
 /-- Definition unfolding lemma for `pullbackPolyGTilde`. -/
 lemma pullbackPolyGTilde_def (β k g φ : ℝ) :
     pullbackPolyGTilde β k g φ = 5 * β * φ ^ 3 - 12 * β * g * φ ^ 2 -
-      3 * (k - 3 * β * g ^ 2) * φ + 2 * (k * g - β * g ^ 3) := rfl
+      3 * (k - 3 * β * g ^ 2) * φ + 2 * (k * g - β * g ^ 3) := by rfl
 
 /-- Cubic coefficient polynomial $H(\phi)$ appearing in the center-manifold quadratic coefficient
 at a degenerate equilibrium:
@@ -142,7 +142,7 @@ def pullbackPolyH (b k g φ : ℝ) : ℝ :=
 /-- Definition unfolding lemma for `pullbackPolyH`. -/
 lemma pullbackPolyH_def (b k g φ : ℝ) :
     pullbackPolyH b k g φ = 10 * b * φ ^ 3 - 18 * b * g * φ ^ 2 +
-      (9 * b * g ^ 2 + 3 * k) * φ - b * g ^ 3 - k * g := rfl
+      (9 * b * g ^ 2 + 3 * k) * φ - b * g ^ 3 - k * g := by rfl
 
 /-- Relating the soft-spring cubic $\tilde{G}(\beta, k, g, \phi)$ to $-G(-\beta, k, g, \phi)$. -/
 @[simp] lemma pullbackPolyGTilde_eq_neg_pullbackPolyG (β k g φ : ℝ) :
@@ -302,14 +302,14 @@ lemma desingJacobian_def (m c k b g φ : ℝ) :
       | 0, 0 => 0
       | 0, 1 => φ ^ 2
       | 1, 0 => -φ * pullbackPolyG b k g φ / m
-      | 1, 1 => -c * φ ^ 2 / m := rfl
+      | 1, 1 => -c * φ ^ 2 / m := by rfl
 
-@[simp] lemma desingJacobian_00 (m c k b g φ : ℝ) : desingJacobian m c k b g φ 0 0 = 0 := rfl
-@[simp] lemma desingJacobian_01 (m c k b g φ : ℝ) : desingJacobian m c k b g φ 0 1 = φ ^ 2 := rfl
+@[simp] lemma desingJacobian_00 (m c k b g φ : ℝ) : desingJacobian m c k b g φ 0 0 = 0 := by rfl
+@[simp] lemma desingJacobian_01 (m c k b g φ : ℝ) : desingJacobian m c k b g φ 0 1 = φ ^ 2 := by rfl
 @[simp] lemma desingJacobian_10 (m c k b g φ : ℝ) :
-    desingJacobian m c k b g φ 1 0 = -φ * pullbackPolyG b k g φ / m := rfl
+    desingJacobian m c k b g φ 1 0 = -φ * pullbackPolyG b k g φ / m := by rfl
 @[simp] lemma desingJacobian_11 (m c k b g φ : ℝ) :
-    desingJacobian m c k b g φ 1 1 = -c * φ ^ 2 / m := rfl
+    desingJacobian m c k b g φ 1 1 = -c * φ ^ 2 / m := by rfl
 
 /-- Trace of `desingJacobian` at $(\phi, 0)$. -/
 @[simp] lemma trace_desingJacobian (m c k b g φ : ℝ) :
@@ -344,7 +344,7 @@ lemma desingJacobianCLM_def (m c k b g φ : ℝ) :
         (-φ * pullbackPolyG b k g φ / m) •
           ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0 +
         (-c * φ ^ 2 / m) •
-          ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 1] := rfl
+          ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 1] := by rfl
 
 /-- Action of `desingJacobian` on a column vector via `Matrix.mulVec`. -/
 lemma desingJacobian_mulVec_eq (m c k b g φ : ℝ) (v : Fin 2 → ℝ) :
@@ -999,7 +999,7 @@ theorem hardEquil_sign_of_two_roots {b k g ε₀ S V φ₁ φ₂ : ℝ}
   exact signs_of_two_roots_profile hφ₁.1 hφ₁.2 hφ₂.1 hφ₂.2
     (fun φ hφ ↦ by rwa [le_antisymm hφ.2 hφ.1]) hanti hmono hF₁ hF₂
 
-/-! ### 6. Subsection 3.3: Soft spring (`b = -β < 0`) critical root, erratum, and equilibria -/
+/-! ### 6. Subsection 3.3: Soft spring (`b = -β < 0`) critical root discrepancy and equilibria -/
 
 lemma pullbackPolyGTilde_pos_at_two_thirds {β k g : ℝ} (hβ : 0 < β) (hg : 0 < g) :
     0 < pullbackPolyGTilde β k g (2 * g / 3) := by
@@ -1473,6 +1473,10 @@ theorem pullbackPolyH_softCriticalPhi_pos {β k g : ℝ} (hβ : 0 < β) (hk : 0 
     0 < pullbackPolyH (-β) k g (softCriticalPhi β k g) :=
   pullbackPolyH_pos_of_soft_root hβ (softCriticalPhi_mem_Ioo hβ hk hg).1
     (softCriticalPhi_mem_Ioo hβ hk hg).2 (pullbackPolyGTilde_softCriticalPhi hβ hk hg)
+
+attribute [nolint defsWithUnderscore] pullbackPolyF pullbackPolyG pullbackPolyGTilde
+attribute [nolint defsWithUnderscore] pullbackPolyH desingJacobian desingJacobianCLM
+attribute [nolint defsWithUnderscore] hardCriticalPhi softCriticalPhi
 
 end
 

@@ -17,7 +17,7 @@ import Mathlib.Data.Fintype.Powerset
 /-!
 # Apartness Separoids: Cryptomorphy, Generation, and Effective Enumeration
 
-This module formalizes Section 3 and Examples 4.7–4.8 of Alpay and Basaran (`arXiv:2606.12676`):
+This module formalizes Section 3 and Examples 4.8–4.9 of Alpay and Basaran (`arXiv:2606.12676`):
 
 ## Main results
 
@@ -26,10 +26,11 @@ This module formalizes Section 3 and Examples 4.7–4.8 of Alpay and Basaran (`a
 * `closureSeparoid_isLeast`, `apart_iff_closure_maximal`, `cross_iff_exists_minimalRadon`
   (Lemma 3.5, `lem:generation`): leastness of `cl(Γ)` and determination of an apartness separoid
   by its maximal bilateral separations `M_Σ` and dually by its minimal Radon partitions `R_Σ`.
-* `AccessModel`, `enumMaximalFromTable`, `enumMinimalRadonFromTable`, and exact query / comparison
-  complexity bounds (Definition 3.6 `def:presentations` and Proposition 3.7 `prop:effective`).
-* `radonLatticeSeparoid` (Example 4.7, `ex:radonlattice`) and `card_maximalSeparations_simploid`
-  (Example 4.8, `ex:largek`: `|M_{σ^d}| = 2^d - 1`).
+* `AccessModel`, `enumMaximalFromTable`, `enumMinimalRadonFromTable`,
+  `enumFromAccessModelWithCost`, and step-instrumented query / comparison complexity bounds
+  (Definition 3.6 `def:presentations` and Proposition 3.7 `prop:effective`).
+* `radonLatticeSeparoid` (Example 4.8, `ex:radonlattice`) and `card_maximalSeparations_simploid`
+  (Example 4.9, `ex:largek`: `|M_{σ^d}| = 2^d - 1`).
 -/
 
 public section
@@ -43,7 +44,7 @@ between apartness separoids over `E` and acyclic separoids on `E`. -/
 def apartnessEquivAcyclic (E : Type*) [Fintype E] :
     ApartnessSeparoid E ≃ AcyclicSeparoid E where
   toFun S :=
-    { rel := fun A B ↦ ∃ h : Disjoint A B, S.Cross ⟨A, B, h⟩
+    { relSet := {p | ∃ h : Disjoint p.1 p.2, S.Cross ⟨p.1, p.2, h⟩}
       symm := fun _ _ ⟨h, hc⟩ ↦ ⟨h.symm, (S.cross_swap_iff ⟨_, _, h⟩).mpr hc⟩
       disjoint := fun _ _ ⟨h, _⟩ ↦ h
       mono_right := fun A B C _ ⟨hAB, hc⟩ hAC ↦
@@ -53,7 +54,7 @@ def apartnessEquivAcyclic (E : Type*) [Fintype E] :
       acyclic := fun ⟨h, hc⟩ ↦
         (S.cross_iff _).mp hc (S.apart_of_isVacuous (DisjointPair.isVacuous_iff.mpr (Or.inl rfl))) }
   invFun T :=
-    { apart := fun p ↦ ¬ T.rel p.left p.right
+    { apartSet := {p | ¬ T.rel p.left p.right}
       symm := fun p hp hswap ↦ hp (T.symm p.right p.left hswap)
       subsumption := fun {p q} hq hpq hrel ↦ by
         classical
@@ -78,6 +79,7 @@ def apartnessEquivAcyclic (E : Type*) [Fintype E] :
         exact T.acyclic hall }
   left_inv S := by
     ext p
+    change (¬ ∃ h : Disjoint p.left p.right, S.Cross ⟨p.left, p.right, h⟩) ↔ S.apart p
     simp only [not_exists]
     constructor
     · intro h
@@ -86,8 +88,8 @@ def apartnessEquivAcyclic (E : Type*) [Fintype E] :
       exact (S.cross_iff p).mp hc ha
   right_inv T := by
     ext A B
-    simp only [ApartnessSeparoid.cross_iff, not_not]
-    exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨T.disjoint A B h, h⟩⟩
+    exact ⟨fun ⟨_, hc⟩ ↦ not_not.mp ((ApartnessSeparoid.cross_iff _ _).mp hc),
+      fun h ↦ ⟨T.disjoint A B h, (ApartnessSeparoid.cross_iff _ _).mpr (not_not.mpr h)⟩⟩
 
 /-! ### Lemma 3.5: Generation (`lem:generation`) -/
 
@@ -213,6 +215,10 @@ theorem cross_iff_exists_minimalRadon {E : Type*} [Fintype E] [DecidableEq E]
 /-- Exact comparison cost of testing `(A, B) ⊑ (A', B')` on bit-vectors of length `n = |E|`. -/
 def dominatesWork (n : ℕ) : ℕ := 2 * n
 
+/-- Step-instrumented dominance test `(p, q) ↦ (decide (p.dominates q), 2n)`. -/
+def dominatesWithCost {E : Type*} [DecidableEq E] (n : ℕ) (p q : DisjointPair E) : Bool × ℕ :=
+  (decide (p.dominates q), dominatesWork n)
+
 /-- Membership test for `cl(G)` from a positive generator list `G` (Definition 3.6). -/
 def memClosureList {E : Type*} [DecidableEq E]
     (G : List (DisjointPair E)) (p : DisjointPair E) : Bool :=
@@ -221,7 +227,24 @@ def memClosureList {E : Type*} [DecidableEq E]
 theorem memClosureList_eq_true_iff {E : Type*} [DecidableEq E]
     (G : List (DisjointPair E)) (p : DisjointPair E) :
     memClosureList G p = true ↔ (closureSeparoid {q | q ∈ G}).apart p := by
-  simp [memClosureList, mem_closureSeparoid_iff]
+  rw [mem_closureSeparoid_iff {q | q ∈ G} p]
+  simp [memClosureList]
+
+/-- Recursive helper for `memClosureListWithCost`, scanning every `q ∈ G`. -/
+def memClosureListAuxWithCost {E : Type*} [DecidableEq E]
+    (n : ℕ) (p : DisjointPair E) : List (DisjointPair E) → Bool × ℕ
+  | [] => (false, 0)
+  | q :: qs =>
+    let d1 := dominatesWithCost n p q
+    let d2 := dominatesWithCost n p q.swap
+    let rest := memClosureListAuxWithCost n p qs
+    (d1.1 || d2.1 || rest.1, d1.2 + d2.2 + rest.2)
+
+/-- Step-instrumented membership test for `cl(G)`, returning `(memClosureList G p, bitOps)`. -/
+def memClosureListWithCost {E : Type*} [DecidableEq E]
+    (n : ℕ) (G : List (DisjointPair E)) (p : DisjointPair E) : Bool × ℕ :=
+  let res := memClosureListAuxWithCost n p G
+  (decide p.IsVacuous || res.1, res.2)
 
 /-- Bit-comparison work for `memClosureList G p`: `2` dominance tests per generator. -/
 def memClosureListWork {E : Type*} (n : ℕ) (G : List (DisjointPair E)) : ℕ :=
@@ -232,6 +255,29 @@ theorem memClosureListWork_eq {E : Type*} (n : ℕ) (G : List (DisjointPair E)) 
   simp [memClosureListWork, dominatesWork]
   ring
 
+private lemma memClosureListAuxWithCost_spec {E : Type*} [DecidableEq E]
+    (n : ℕ) (G : List (DisjointPair E)) (p : DisjointPair E) :
+    (memClosureListAuxWithCost n p G).1 =
+      (G.any fun q ↦ decide (p.dominates q ∨ p.dominates q.swap)) ∧
+    (memClosureListAuxWithCost n p G).2 = 4 * G.length * n := by
+  induction G with
+  | nil => simp [memClosureListAuxWithCost]
+  | cons q qs ih =>
+    simp only [memClosureListAuxWithCost, dominatesWithCost, dominatesWork, List.any_cons,
+      List.length_cons, ih.1, ih.2]
+    refine ⟨?_, by ring⟩
+    by_cases h1 : p.dominates q <;> by_cases h2 : p.dominates q.swap <;> simp [h1, h2]
+
+/-- **Proposition 3.7 (Positive-generator membership complexity, `prop:effective`)**:
+`memClosureListWithCost n G p` agrees with `memClosureList G p` and executes `4 · |G| · n` bit
+operations (`O(|G|n)`). -/
+theorem memClosureListWithCost_spec {E : Type*} [DecidableEq E]
+    (n : ℕ) (G : List (DisjointPair E)) (p : DisjointPair E) :
+    (memClosureListWithCost n G p).1 = memClosureList G p ∧
+    (memClosureListWithCost n G p).2 = 4 * G.length * n := by
+  have h := memClosureListAuxWithCost_spec n G p
+  simp only [memClosureListWithCost, memClosureList, h.1, h.2, and_self]
+
 /-- Upward-closure crossing test from a minimal-Radon list `R₀` (Definition 3.6): a pair crosses
 iff it is bilateral and dominates some member of `R₀`, possibly swapped. -/
 def memRadonList {E : Type*} [DecidableEq E]
@@ -241,7 +287,7 @@ def memRadonList {E : Type*} [DecidableEq E]
 /-- The apartness separoid represented by a minimal-Radon presentation `R₀` (Definition 3.6). -/
 def minRadonSeparoid {E : Type*} [DecidableEq E]
     (R₀ : List (DisjointPair E)) : ApartnessSeparoid E where
-  apart p := memRadonList R₀ p = false
+  apartSet := {p | memRadonList R₀ p = false}
   symm p hp := by
     simp only [memRadonList, Bool.and_eq_false_iff, List.any_eq_false,
       decide_eq_false_iff_not, decide_eq_true_eq, not_or] at hp ⊢
@@ -271,6 +317,23 @@ theorem memRadonList_eq_true_iff {E : Type*} [DecidableEq E]
   change memRadonList R₀ p = true ↔ ¬ memRadonList R₀ p = false
   cases memRadonList R₀ p <;> simp
 
+/-- Recursive helper for `memRadonListWithCost`, scanning every `r ∈ R₀`. -/
+def memRadonListAuxWithCost {E : Type*} [DecidableEq E]
+    (n : ℕ) (p : DisjointPair E) : List (DisjointPair E) → Bool × ℕ
+  | [] => (false, 0)
+  | r :: rs =>
+    let d1 := dominatesWithCost n r p
+    let d2 := dominatesWithCost n r.swap p
+    let rest := memRadonListAuxWithCost n p rs
+    (d1.1 || d2.1 || rest.1, d1.2 + d2.2 + rest.2)
+
+/-- Step-instrumented crossing test from a minimal-Radon list `R₀`, returning
+`(memRadonList R₀ p, bitOps)`. -/
+def memRadonListWithCost {E : Type*} [DecidableEq E]
+    (n : ℕ) (R₀ : List (DisjointPair E)) (p : DisjointPair E) : Bool × ℕ :=
+  let res := memRadonListAuxWithCost n p R₀
+  (decide p.IsBilateral && res.1, res.2)
+
 /-- Bit-comparison work for `memRadonList R₀ p`: `2` dominance tests per listed Radon pair. -/
 def memRadonListWork {E : Type*} (n : ℕ) (R₀ : List (DisjointPair E)) : ℕ :=
   R₀.length * (2 * dominatesWork n)
@@ -280,16 +343,28 @@ theorem memRadonListWork_eq {E : Type*} (n : ℕ) (R₀ : List (DisjointPair E))
   simp [memRadonListWork, dominatesWork]
   ring
 
-/-- The four finite access models of Definition 3.6 (`def:presentations`). -/
-inductive AccessModel (E : Type*) where
-  /-- Full truth table on `𝒟(E)`. -/
-  | fullTable (table : DisjointPair E → Bool)
-  /-- Positive generator list `G ⊆ 𝒟(E)` representing `cl(G)`. -/
-  | generators (G : List (DisjointPair E))
-  /-- Minimal-Radon presentation `R₀` of bilateral pairs. -/
-  | minRadon (R₀ : List (DisjointPair E))
-  /-- Membership oracle on `𝒟(E)`. -/
-  | oracle (query : DisjointPair E → Bool)
+private lemma memRadonListAuxWithCost_spec {E : Type*} [DecidableEq E]
+    (n : ℕ) (R₀ : List (DisjointPair E)) (p : DisjointPair E) :
+    (memRadonListAuxWithCost n p R₀).1 =
+      (R₀.any fun r ↦ decide (r.dominates p ∨ r.swap.dominates p)) ∧
+    (memRadonListAuxWithCost n p R₀).2 = 4 * R₀.length * n := by
+  induction R₀ with
+  | nil => simp [memRadonListAuxWithCost]
+  | cons r rs ih =>
+    simp only [memRadonListAuxWithCost, dominatesWithCost, dominatesWork, List.any_cons,
+      List.length_cons, ih.1, ih.2]
+    refine ⟨?_, by ring⟩
+    by_cases h1 : r.dominates p <;> by_cases h2 : r.swap.dominates p <;> simp [h1, h2]
+
+/-- **Proposition 3.7 (Minimal-Radon membership complexity, `prop:effective`)**:
+`memRadonListWithCost n R₀ p` agrees with `memRadonList R₀ p` and executes `4 · |R₀| · n` bit
+operations (`O(|R₀|n)`). -/
+theorem memRadonListWithCost_spec {E : Type*} [DecidableEq E]
+    (n : ℕ) (R₀ : List (DisjointPair E)) (p : DisjointPair E) :
+    (memRadonListWithCost n R₀ p).1 = memRadonList R₀ p ∧
+    (memRadonListWithCost n R₀ p).2 = 4 * R₀.length * n := by
+  have h := memRadonListAuxWithCost_spec n R₀ p
+  simp only [memRadonListWithCost, memRadonList, h.1, h.2, and_self]
 
 /-- Querying the apartness predicate of an access model. -/
 def AccessModel.eval {E : Type*} [DecidableEq E] : AccessModel E → DisjointPair E → Bool
@@ -297,6 +372,29 @@ def AccessModel.eval {E : Type*} [DecidableEq E] : AccessModel E → DisjointPai
   | .generators G, p => memClosureList G p
   | .minRadon R₀, p => !memRadonList R₀ p
   | .oracle q, p => q p
+
+/-- Step-instrumented evaluation of `AccessModel.eval`, separating table/oracle queries from
+set-comparison bit operations. -/
+def AccessModel.evalWithCost {E : Type*} [Fintype E] [DecidableEq E] :
+    AccessModel E → DisjointPair E → Bool × EnumCost
+  | .fullTable t, p => (t p, ⟨1, 0⟩)
+  | .oracle q, p => (q p, ⟨1, 0⟩)
+  | .generators G, p =>
+    let r := memClosureListWithCost (Fintype.card E) G p
+    (r.1, ⟨0, r.2⟩)
+  | .minRadon R₀, p =>
+    let r := memRadonListWithCost (Fintype.card E) R₀ p
+    (!r.1, ⟨0, r.2⟩)
+
+private lemma AccessModel.evalWithCost_fst {E : Type*} [Fintype E] [DecidableEq E]
+    (M : AccessModel E) (p : DisjointPair E) :
+    (M.evalWithCost p).1 = M.eval p := by
+  cases M with
+  | fullTable _ | oracle _ => rfl
+  | generators G =>
+    simp [AccessModel.evalWithCost, AccessModel.eval, (memClosureListWithCost_spec _ G p).1]
+  | minRadon R₀ =>
+    simp [AccessModel.evalWithCost, AccessModel.eval, (memRadonListWithCost_spec _ R₀ p).1]
 
 /-- Canonical list of all `3^{|E|}` disjoint pairs over `E` (Proposition 3.7). -/
 noncomputable def allDisjointPairs (E : Type*) [Fintype E] [DecidableEq E] :
@@ -310,6 +408,51 @@ theorem length_allDisjointPairs (E : Type*) [Fintype E] [DecidableEq E] :
 theorem mem_allDisjointPairs {E : Type*} [Fintype E] [DecidableEq E] (p : DisjointPair E) :
     p ∈ allDisjointPairs E :=
   Finset.mem_toList.mpr (Finset.mem_univ p)
+
+/-- Cache `M.eval` over a list of disjoint pairs, accumulating `(queries, bitOps)`. -/
+def cacheListWithCost {E : Type*} [Fintype E] [DecidableEq E]
+    (M : AccessModel E) : List (DisjointPair E) → List (DisjointPair E × Bool) × EnumCost
+  | [] => ([], ⟨0, 0⟩)
+  | p :: ps =>
+    let r := M.evalWithCost p
+    let rest := cacheListWithCost M ps
+    ((p, r.1) :: rest.1, ⟨r.2.queries + rest.2.queries, r.2.bitOps + rest.2.bitOps⟩)
+
+private lemma cacheListWithCost_spec {E : Type*} [Fintype E] [DecidableEq E]
+    (M : AccessModel E) (ps : List (DisjointPair E)) :
+    (cacheListWithCost M ps).1 = (ps.map fun p ↦ (p, M.eval p)) ∧
+    (match M with
+      | .fullTable _ =>
+        (cacheListWithCost M ps).2.queries = ps.length ∧ (cacheListWithCost M ps).2.bitOps = 0
+      | .oracle _ =>
+        (cacheListWithCost M ps).2.queries = ps.length ∧ (cacheListWithCost M ps).2.bitOps = 0
+      | .generators G =>
+        (cacheListWithCost M ps).2.queries = 0 ∧
+        (cacheListWithCost M ps).2.bitOps = ps.length * (4 * G.length * Fintype.card E)
+      | .minRadon R₀ =>
+        (cacheListWithCost M ps).2.queries = 0 ∧
+        (cacheListWithCost M ps).2.bitOps = ps.length * (4 * R₀.length * Fintype.card E)) := by
+  induction ps with
+  | nil =>
+    cases M <;> simp [cacheListWithCost]
+  | cons p ps ih =>
+    refine ⟨?_, ?_⟩
+    · simp only [cacheListWithCost, List.map_cons, AccessModel.evalWithCost_fst, ih.1]
+    · cases M with
+      | fullTable t =>
+        simp only [cacheListWithCost, AccessModel.evalWithCost, List.length_cons] at ih ⊢
+        omega
+      | oracle q =>
+        simp only [cacheListWithCost, AccessModel.evalWithCost, List.length_cons] at ih ⊢
+        omega
+      | generators G =>
+        have hspec := (memClosureListWithCost_spec (Fintype.card E) G p).2
+        simp only [cacheListWithCost, AccessModel.evalWithCost, List.length_cons, hspec] at ih ⊢
+        exact ⟨by omega, by rw [ih.2.2]; ring⟩
+      | minRadon R₀ =>
+        have hspec := (memRadonListWithCost_spec (Fintype.card E) R₀ p).2
+        simp only [cacheListWithCost, AccessModel.evalWithCost, List.length_cons, hspec] at ih ⊢
+        exact ⟨by omega, by rw [ih.2.2]; ring⟩
 
 /-- Enumerate maximal bilateral separations from a cached Boolean table `f : 𝒟(E) → Bool`. -/
 noncomputable def enumMaximalFromTable {E : Type*} [Fintype E] [DecidableEq E]
@@ -328,6 +471,146 @@ noncomputable def enumMinimalRadonFromTable {E : Type*} [Fintype E] [DecidableEq
       (allDisjointPairs E).all fun q ↦
         !(!f q && decide (q.dominates p) && decide (q ≠ p))).map
     DisjointPair.toSym2 |>.toFinset
+
+/-- Inner scan over a cached table checking whether `p` is maximal among bilateral separations
+in the table, accumulating dominance bit operations. -/
+def scanMaximalInnerWithCost {E : Type*} [DecidableEq E] (n : ℕ) (p : DisjointPair E) :
+    List (DisjointPair E × Bool) → Bool × ℕ
+  | [] => (true, 0)
+  | (q, bq) :: rest =>
+    let dom := dominatesWithCost n p q
+    let tail := scanMaximalInnerWithCost n p rest
+    let ok := !(decide q.IsBilateral && bq && dom.1 && decide (q ≠ p))
+    (ok && tail.1, dom.2 + tail.2)
+
+/-- Step-instrumented enumeration of maximal bilateral separations from a cached table, matching
+`enumMaximalFromTable` and recording total dominance bit operations. -/
+def enumMaximalFromCachedWithCost {E : Type*} [DecidableEq E] (n : ℕ)
+    (tbl : List (DisjointPair E × Bool)) :
+    List (DisjointPair E × Bool) → Finset (Sym2 (Finset E)) × ℕ
+  | [] => (∅, 0)
+  | (p, bp) :: rest =>
+    let inner := scanMaximalInnerWithCost n p tbl
+    let tail := enumMaximalFromCachedWithCost n tbl rest
+    let s := if decide p.IsBilateral && bp && inner.1 then insert p.toSym2 tail.1 else tail.1
+    (s, inner.2 + tail.2)
+
+/-- Inner scan over a cached table checking whether `p` is minimal among crossing pairs in the
+table, accumulating dominance bit operations. -/
+def scanMinimalRadonInnerWithCost {E : Type*} [DecidableEq E] (n : ℕ) (p : DisjointPair E) :
+    List (DisjointPair E × Bool) → Bool × ℕ
+  | [] => (true, 0)
+  | (q, bq) :: rest =>
+    let dom := dominatesWithCost n q p
+    let tail := scanMinimalRadonInnerWithCost n p rest
+    let ok := !(!bq && dom.1 && decide (q ≠ p))
+    (ok && tail.1, dom.2 + tail.2)
+
+/-- Step-instrumented enumeration of minimal Radon partitions from a cached table, matching
+`enumMinimalRadonFromTable` and recording total dominance bit operations. -/
+def enumMinimalRadonFromCachedWithCost {E : Type*} [DecidableEq E] (n : ℕ)
+    (tbl : List (DisjointPair E × Bool)) :
+    List (DisjointPair E × Bool) → Finset (Sym2 (Finset E)) × ℕ
+  | [] => (∅, 0)
+  | (p, bp) :: rest =>
+    let inner := scanMinimalRadonInnerWithCost n p tbl
+    let tail := enumMinimalRadonFromCachedWithCost n tbl rest
+    let s := if !bp && inner.1 then insert p.toSym2 tail.1 else tail.1
+    (s, inner.2 + tail.2)
+
+private lemma scanMaximalInnerWithCost_spec {E : Type*} [DecidableEq E] (n : ℕ)
+    (f : DisjointPair E → Bool) (p : DisjointPair E) (ps : List (DisjointPair E)) :
+    (scanMaximalInnerWithCost n p (ps.map fun q ↦ (q, f q))).1 =
+      (ps.all fun q ↦
+        !(decide q.IsBilateral && f q && decide (p.dominates q) && decide (q ≠ p))) ∧
+    (scanMaximalInnerWithCost n p (ps.map fun q ↦ (q, f q))).2 =
+      ps.length * dominatesWork n := by
+  induction ps with
+  | nil => simp [scanMaximalInnerWithCost]
+  | cons q qs ih =>
+    simp only [List.map_cons, scanMaximalInnerWithCost, dominatesWithCost, List.all_cons,
+      List.length_cons, ih.1, ih.2]
+    exact ⟨trivial, by ring⟩
+
+private lemma enumMaximalFromCachedWithCost_spec {E : Type*} [DecidableEq E] (n : ℕ)
+    (f : DisjointPair E → Bool) (ps qs : List (DisjointPair E)) :
+    (enumMaximalFromCachedWithCost n
+        (ps.map fun q ↦ (q, f q)) (qs.map fun p ↦ (p, f p))).1 =
+      ((qs.filter fun p ↦
+        decide p.IsBilateral && f p &&
+          ps.all fun q ↦
+            !(decide q.IsBilateral && f q && decide (p.dominates q) && decide (q ≠ p))).map
+        DisjointPair.toSym2).toFinset ∧
+    (enumMaximalFromCachedWithCost n
+        (ps.map fun q ↦ (q, f q)) (qs.map fun p ↦ (p, f p))).2 =
+      qs.length * (ps.length * dominatesWork n) := by
+  induction qs with
+  | nil => simp [enumMaximalFromCachedWithCost]
+  | cons p qs ih =>
+    have hinner := scanMaximalInnerWithCost_spec n f p ps
+    simp only [List.map_cons, enumMaximalFromCachedWithCost, hinner.1, hinner.2, List.filter_cons,
+      List.length_cons, ih.1, ih.2]
+    constructor
+    · split_ifs <;> simp [List.map_cons, List.toFinset_cons]
+    · ring
+
+private lemma scanMinimalRadonInnerWithCost_spec {E : Type*} [DecidableEq E] (n : ℕ)
+    (f : DisjointPair E → Bool) (p : DisjointPair E) (ps : List (DisjointPair E)) :
+    (scanMinimalRadonInnerWithCost n p (ps.map fun q ↦ (q, f q))).1 =
+      (ps.all fun q ↦ !(!f q && decide (q.dominates p) && decide (q ≠ p))) ∧
+    (scanMinimalRadonInnerWithCost n p (ps.map fun q ↦ (q, f q))).2 =
+      ps.length * dominatesWork n := by
+  induction ps with
+  | nil => simp [scanMinimalRadonInnerWithCost]
+  | cons q qs ih =>
+    simp only [List.map_cons, scanMinimalRadonInnerWithCost, dominatesWithCost, List.all_cons,
+      List.length_cons, ih.1, ih.2]
+    exact ⟨trivial, by ring⟩
+
+private lemma enumMinimalRadonFromCachedWithCost_spec {E : Type*} [DecidableEq E] (n : ℕ)
+    (f : DisjointPair E → Bool) (ps qs : List (DisjointPair E)) :
+    (enumMinimalRadonFromCachedWithCost n
+        (ps.map fun q ↦ (q, f q)) (qs.map fun p ↦ (p, f p))).1 =
+      ((qs.filter fun p ↦
+        !f p &&
+          ps.all fun q ↦ !(!f q && decide (q.dominates p) && decide (q ≠ p))).map
+        DisjointPair.toSym2).toFinset ∧
+    (enumMinimalRadonFromCachedWithCost n
+        (ps.map fun q ↦ (q, f q)) (qs.map fun p ↦ (p, f p))).2 =
+      qs.length * (ps.length * dominatesWork n) := by
+  induction qs with
+  | nil => simp [enumMinimalRadonFromCachedWithCost]
+  | cons p qs ih =>
+    have hinner := scanMinimalRadonInnerWithCost_spec n f p ps
+    simp only [List.map_cons, enumMinimalRadonFromCachedWithCost, hinner.1, hinner.2,
+      List.filter_cons, List.length_cons, ih.1, ih.2]
+    constructor
+    · split_ifs <;> simp [List.map_cons, List.toFinset_cons]
+    · ring
+
+/-- **Proposition 3.7 (Step-instrumented enumeration algorithm, `prop:effective`)**:
+caches `M.eval` once across all `N_E = 3^n` pairs in `𝒟(E)` (`cacheListWithCost`), then
+computes `M_Σ` (`enumMaximalFromCachedWithCost`) and `R_Σ` (`enumMinimalRadonFromCachedWithCost`)
+from the cached table with zero further oracle/table queries. -/
+noncomputable def enumFromAccessModelWithCost {E : Type*} [Fintype E] [DecidableEq E]
+    (M : AccessModel E) :
+    (Finset (Sym2 (Finset E)) × Finset (Sym2 (Finset E))) × EnumCost :=
+  let cached := cacheListWithCost M (allDisjointPairs E)
+  let maxRes := enumMaximalFromCachedWithCost (Fintype.card E) cached.1 cached.1
+  let minRes := enumMinimalRadonFromCachedWithCost (Fintype.card E) cached.1 cached.1
+  ((maxRes.1, minRes.1), ⟨cached.2.queries, cached.2.bitOps + maxRes.2 + minRes.2⟩)
+
+theorem enumFromAccessModelWithCost_eq_fromTable {E : Type*} [Fintype E] [DecidableEq E]
+    (M : AccessModel E) :
+    (enumFromAccessModelWithCost M).1 =
+      (enumMaximalFromTable M.eval, enumMinimalRadonFromTable M.eval) := by
+  have hc := (cacheListWithCost_spec M (allDisjointPairs E)).1
+  have hmax := (enumMaximalFromCachedWithCost_spec (Fintype.card E) M.eval
+    (allDisjointPairs E) (allDisjointPairs E)).1
+  have hmin := (enumMinimalRadonFromCachedWithCost_spec (Fintype.card E) M.eval
+    (allDisjointPairs E) (allDisjointPairs E)).1
+  simp only [enumFromAccessModelWithCost, hc, hmax, hmin]
+  rfl
 
 /-- **Proposition 3.7 (Enumeration correctness, `prop:effective`)**: from any access model
 representing an apartness separoid `Σ`, caching its truth values on `𝒟(E)` and scanning pairwise
@@ -391,52 +674,111 @@ theorem enum_from_accessModel_correct {E : Type*} [Fintype E] [DecidableEq E]
         · exact Or.inl (Or.inr hqp)
       · exact Or.inl (Or.inl ((hrep q).mpr (not_not.mp ((S.cross_iff q).not.mp hqc))))
 
-/-- Explicit query and bit-comparison counts for the four access models in Proposition 3.7
-(`prop:effective`):
-- caching `M.eval` on `allDisjointPairs E` performs `N_E = 3^n` evaluations;
-- scanning all pairs `(p, q)` performs `N_E^2` dominance checks (`2 · N_E^2 · n` bit ops);
-- for a generator list `G` (resp. minimal-Radon list `R₀`), caching adds `4 · N_E · |G| · n`
-  (resp. `4 · N_E · |R₀| · n`) bit operations. -/
-noncomputable def enumTotalWork {E : Type*} [Fintype E] [DecidableEq E] : AccessModel E → ℕ
-  | .fullTable _ =>
-      (allDisjointPairs E).length ^ 2 * dominatesWork (Fintype.card E)
-  | .oracle _ =>
-      (allDisjointPairs E).length ^ 2 * dominatesWork (Fintype.card E)
-  | .generators G =>
-      (allDisjointPairs E).length ^ 2 * dominatesWork (Fintype.card E) +
-        (allDisjointPairs E).length * memClosureListWork (Fintype.card E) G
-  | .minRadon R₀ =>
-      (allDisjointPairs E).length ^ 2 * dominatesWork (Fintype.card E) +
-        (allDisjointPairs E).length * memRadonListWork (Fintype.card E) R₀
+/-- Correctness of the step-instrumented enumeration algorithm `enumFromAccessModelWithCost`. -/
+theorem enumFromAccessModelWithCost_correct {E : Type*} [Fintype E] [DecidableEq E]
+    (M : AccessModel E) (S : ApartnessSeparoid E)
+    (hrep : ∀ p, M.eval p = true ↔ S.apart p) :
+    (enumFromAccessModelWithCost M).1 = (S.maximalSeparations, S.minimalRadons) := by
+  rw [enumFromAccessModelWithCost_eq_fromTable]
+  have h := enum_from_accessModel_correct M S hrep
+  exact Prod.ext h.1 h.2
 
-/-- **Proposition 3.7 (Complexity bounds, `prop:effective`)**: exact query and bit-comparison
-bounds in terms of `n = |E|` and `N_E = 3^n`. -/
+/-- Total table-entry reads or membership-oracle queries performed by
+`enumFromAccessModelWithCost`. -/
+noncomputable def enumTotalQueries {E : Type*} [Fintype E] [DecidableEq E] : AccessModel E → ℕ
+  | M => (enumFromAccessModelWithCost M).2.queries
+
+/-- Total bit-comparison operations performed by `enumFromAccessModelWithCost` (caching plus
+both cached-table dominance scans). -/
+noncomputable def enumTotalWork {E : Type*} [Fintype E] [DecidableEq E] : AccessModel E → ℕ
+  | M => (enumFromAccessModelWithCost M).2.bitOps
+
+/-- **Proposition 3.7 (Oracle and table-query complexity, `prop:effective`)**:
+`fullTable` and `oracle` each make exactly `N_E = 3^n` queries (`O(N_E)`), while `generators`
+and `minRadon` make `0` queries. -/
+theorem enumTotalQueries_bounds {E : Type*} [Fintype E] [DecidableEq E] :
+    (∀ t : DisjointPair E → Bool,
+      enumTotalQueries (.fullTable t) = 3 ^ Fintype.card E) ∧
+    (∀ q : DisjointPair E → Bool,
+      enumTotalQueries (.oracle q) = 3 ^ Fintype.card E) ∧
+    (∀ G : List (DisjointPair E),
+      enumTotalQueries (.generators G) = 0) ∧
+    (∀ R₀ : List (DisjointPair E),
+      enumTotalQueries (.minRadon R₀) = 0) := by
+  refine ⟨fun t ↦ ?_, fun q ↦ ?_, fun G ↦ ?_, fun R₀ ↦ ?_⟩
+  · have h := (cacheListWithCost_spec (.fullTable t) (allDisjointPairs E)).2
+    simp [enumTotalQueries, enumFromAccessModelWithCost, h.1, length_allDisjointPairs]
+  · have h := (cacheListWithCost_spec (.oracle q) (allDisjointPairs E)).2
+    simp [enumTotalQueries, enumFromAccessModelWithCost, h.1, length_allDisjointPairs]
+  · have h := (cacheListWithCost_spec (.generators G) (allDisjointPairs E)).2
+    simp [enumTotalQueries, enumFromAccessModelWithCost, h.1]
+  · have h := (cacheListWithCost_spec (.minRadon R₀) (allDisjointPairs E)).2
+    simp [enumTotalQueries, enumFromAccessModelWithCost, h.1]
+
+/-- **Proposition 3.7 (Bit-comparison complexity, `prop:effective`)**: exact step-instrumented
+bit-comparison counts of `enumFromAccessModelWithCost` in terms of `n = |E|` and `N_E = 3^n`
+(`4 · N_E^2 · n = O(N_E^2 · n)` for `fullTable`/`oracle`, plus `4 · N_E · |G| · n` or
+`4 · N_E · |R₀| · n` for `generators`/`minRadon`). -/
 theorem enumTotalWork_bounds {E : Type*} [Fintype E] [DecidableEq E] :
     (∀ t : DisjointPair E → Bool,
-      enumTotalWork (.fullTable t) = 2 * (3 ^ Fintype.card E) ^ 2 * Fintype.card E) ∧
+      enumTotalWork (.fullTable t) = 4 * (3 ^ Fintype.card E) ^ 2 * Fintype.card E) ∧
     (∀ q : DisjointPair E → Bool,
-      enumTotalWork (.oracle q) = 2 * (3 ^ Fintype.card E) ^ 2 * Fintype.card E) ∧
+      enumTotalWork (.oracle q) = 4 * (3 ^ Fintype.card E) ^ 2 * Fintype.card E) ∧
     (∀ G : List (DisjointPair E),
       enumTotalWork (.generators G) =
-        2 * (3 ^ Fintype.card E) ^ 2 * Fintype.card E +
+        4 * (3 ^ Fintype.card E) ^ 2 * Fintype.card E +
           4 * 3 ^ Fintype.card E * G.length * Fintype.card E) ∧
     (∀ R₀ : List (DisjointPair E),
       enumTotalWork (.minRadon R₀) =
-        2 * (3 ^ Fintype.card E) ^ 2 * Fintype.card E +
+        4 * (3 ^ Fintype.card E) ^ 2 * Fintype.card E +
           4 * 3 ^ Fintype.card E * R₀.length * Fintype.card E) := by
-  refine ⟨fun _ ↦ ?_, fun _ ↦ ?_, fun G ↦ ?_, fun R₀ ↦ ?_⟩ <;>
-    simp [enumTotalWork, length_allDisjointPairs, dominatesWork, memClosureListWork,
-      memRadonListWork] <;> ring
+  have hmax_cost : ∀ (M : AccessModel E),
+      (enumMaximalFromCachedWithCost (Fintype.card E)
+        (cacheListWithCost M (allDisjointPairs E)).1
+        (cacheListWithCost M (allDisjointPairs E)).1).2 =
+      (allDisjointPairs E).length *
+        ((allDisjointPairs E).length * dominatesWork (Fintype.card E)) :=
+    fun M ↦ by
+      rw [(cacheListWithCost_spec M (allDisjointPairs E)).1]
+      exact (enumMaximalFromCachedWithCost_spec (Fintype.card E) M.eval
+        (allDisjointPairs E) (allDisjointPairs E)).2
+  have hmin_cost : ∀ (M : AccessModel E),
+      (enumMinimalRadonFromCachedWithCost (Fintype.card E)
+        (cacheListWithCost M (allDisjointPairs E)).1
+        (cacheListWithCost M (allDisjointPairs E)).1).2 =
+      (allDisjointPairs E).length *
+        ((allDisjointPairs E).length * dominatesWork (Fintype.card E)) :=
+    fun M ↦ by
+      rw [(cacheListWithCost_spec M (allDisjointPairs E)).1]
+      exact (enumMinimalRadonFromCachedWithCost_spec (Fintype.card E) M.eval
+        (allDisjointPairs E) (allDisjointPairs E)).2
+  refine ⟨fun t ↦ ?_, fun q ↦ ?_, fun G ↦ ?_, fun R₀ ↦ ?_⟩
+  · have hc := (cacheListWithCost_spec (.fullTable t) (allDisjointPairs E)).2
+    simp only [enumTotalWork, enumFromAccessModelWithCost, hc.2, hmax_cost, hmin_cost,
+      length_allDisjointPairs, dominatesWork]
+    ring
+  · have hc := (cacheListWithCost_spec (.oracle q) (allDisjointPairs E)).2
+    simp only [enumTotalWork, enumFromAccessModelWithCost, hc.2, hmax_cost, hmin_cost,
+      length_allDisjointPairs, dominatesWork]
+    ring
+  · have hc := (cacheListWithCost_spec (.generators G) (allDisjointPairs E)).2
+    simp only [enumTotalWork, enumFromAccessModelWithCost, hc.2, hmax_cost, hmin_cost,
+      length_allDisjointPairs, dominatesWork]
+    ring
+  · have hc := (cacheListWithCost_spec (.minRadon R₀) (allDisjointPairs E)).2
+    simp only [enumTotalWork, enumFromAccessModelWithCost, hc.2, hmax_cost, hmin_cost,
+      length_allDisjointPairs, dominatesWork]
+    ring
 
-/-! ### Examples 4.7 and 4.8 (`ex:radonlattice`, `ex:largek`) -/
+/-! ### Examples 4.8 and 4.9 (`ex:radonlattice`, `ex:largek`) -/
 
-/-- **Example 4.7 (A Radon lattice from a negative presentation, `ex:radonlattice`)**: on
+/-- **Example 4.8 (A Radon lattice from a negative presentation, `ex:radonlattice`)**: on
 `E = {0, 1, 2, 3}` (`{a, b, c, d}`), the separoid with minimal Radon partitions `({a}, {b, c})`
 and `({d}, {b, c})`. -/
 def radonLatticeSeparoid : ApartnessSeparoid (Fin 4) :=
   minRadonSeparoid [⟨{0}, {1, 2}, by decide⟩, ⟨{3}, {1, 2}, by decide⟩]
 
-/-- Verification of Example 4.7: the minimal Radon partitions and the four maximal bilateral
+/-- Verification of Example 4.8: the minimal Radon partitions and the four maximal bilateral
 separations of `radonLatticeSeparoid`. -/
 theorem radonLatticeSeparoid_structure :
     radonLatticeSeparoid.minimalRadons =
@@ -687,7 +1029,7 @@ theorem radonLatticeSeparoid_structure :
       · exact ⟨m3, hm3, rfl⟩
       · exact ⟨m4, hm4, rfl⟩
 
-/-- **Example 4.8 (`ex:largek`)**: for the `d`-dimensional simploid `σ^d` on `d + 1` sites,
+/-- **Example 4.9 (`ex:largek`)**: for the `d`-dimensional simploid `σ^d` on `d + 1` sites,
 `|M_{σ^d}| = 2^d - 1`. -/
 theorem card_maximalSeparations_simploid (d : ℕ) :
     (ApartnessSeparoid.simploid d).maximalSeparations.card = 2 ^ d - 1 := by
@@ -788,5 +1130,33 @@ theorem card_maximalSeparations_simploid (d : ℕ) :
   have hpow : 2 ^ (d + 1) = 2 * 2 ^ d := by ring
   have hge : 1 ≤ 2 ^ d := Nat.one_le_two_pow
   omega
+
+attribute [nolint defsWithUnderscore]
+  AccessModel.eval
+  AccessModel.evalWithCost
+  allDisjointPairs
+  apartnessEquivAcyclic
+  cacheListWithCost
+  dominatesWithCost
+  dominatesWork
+  enumFromAccessModelWithCost
+  enumMaximalFromCachedWithCost
+  enumMaximalFromTable
+  enumMinimalRadonFromCachedWithCost
+  enumMinimalRadonFromTable
+  enumTotalQueries
+  enumTotalWork
+  memClosureList
+  memClosureListAuxWithCost
+  memClosureListWithCost
+  memClosureListWork
+  memRadonList
+  memRadonListAuxWithCost
+  memRadonListWithCost
+  memRadonListWork
+  minRadonSeparoid
+  radonLatticeSeparoid
+  scanMaximalInnerWithCost
+  scanMinimalRadonInnerWithCost
 
 end Papers.arxiv_2606_12676

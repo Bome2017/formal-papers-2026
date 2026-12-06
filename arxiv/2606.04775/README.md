@@ -23,9 +23,12 @@ of Video Generation Models via Reduced-Order Linear Optimal Control"*, `arXiv:26
   statements of Theorem 4.1 and Corollary 4.1 do not include a hypothesis ensuring that the
   realized closed-loop state-control perturbations $(\delta z_i, -K_i \delta z_i)$ for
   $1 \le i \le s - 1$ remain within that neighborhood (or smallness conditions on $\|\delta z_1\|_2$
-  and $\xi_i$ implying neighborhood invariance), whereas step L1011–1030 of the proof in
-  Appendix A applies the local quadratic remainder bound at every realized iterate
-  $(\delta z_i, -K_i \delta z_i)$.
+  and $\xi_i$ implying neighborhood invariance), whereas step L1011–1030 of the proof in Appendix A
+  applies the local quadratic remainder bound at every realized iterate $(\delta z_i, -K_i \delta z_i)$.
+  In addition, the paper uses 1-based trajectory indexing ($s \ge 1$, starting from $\delta z_1$
+  with transition matrix $\widehat\Phi_{s,1}$ and sum $\sum_{i=1}^{s-1}$), which is guarded
+  explicitly by `1 ≤ s` in the Lean theorem statements (at $s = 0$, the transition $\widehat\Phi_{0,1}
+  = I$ would otherwise compare $\|\delta z_0\|_2 \le \|\delta z_1\|_2$).
 - **Genuine-carrier counterexample**: `Papers.arxiv_2606_04775.exists_neighborhood_exit_counterexample`
   (`Papers/arxiv_2606_04775/TrackingExamples.lean`) constructs a smooth raw dynamical system on
   $\mathbb{R}^2$ ($f_s(x, u) = (x_0^3 + x_1^2, 0)^\top$) projected via the row-orthonormal matrix
@@ -107,4 +110,3 @@ no external `megatheorem` axioms and no unproved conjecture or preprint hypothes
 | `Papers/arxiv_2606_04775/LatentReduction.lean` | Orthogonal decomposition, contrastive/Frobenius energy bounds, Fréchet chain-rule reduced Jacobians, JVP/VJP, minimum-norm LLFS projection, and LTV LQR Riccati optimality |
 | `Papers/arxiv_2606_04775/TrackingBounds.lean` | Lemma 4.1 / A.1, Theorem 4.1 / A.1, Corollary 4.1 / A.1 (trajectory-in-neighborhood and inductive closed-ball invariance forms), and exact-subspace specialization |
 | `Papers/arxiv_2606_04775/TrackingExamples.lean` | Genuine-carrier neighborhood-exit counterexample (`## Formalization Notes`) and joint `Fin 4 → Fin 2` nonlinear LTV LQR tracking realization |
-| `Papers/arxiv_2606_04775.lean` | Top-level paper import umbrella |

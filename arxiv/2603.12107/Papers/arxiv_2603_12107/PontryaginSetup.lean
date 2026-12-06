@@ -9,10 +9,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import PaperLib.Optimization.Control.MaximumPrinciple.Basic
 public import Papers.arxiv_2603_12107.DelayStrategies
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FunProp
@@ -53,14 +54,14 @@ and Timothy C. Reluga, *"Social Distancing Equilibria in Games under Conventiona
 ## Source correspondence
 
 `arXiv:2603.12107v3`:
-- Section 5: Hamiltonian, adjoint ODE, `\label{eq:DV}`, `\label{eq:bestresponse}`,
-  `\label{eq:OldSystem}`, Lemma `lemma:divergence`, decision potential `\Phi = I(V + 1)`,
-  Necessary Conditions `\label{nc:ch2}` (`\label{eq:IPhiopt}`), and `\label{eq:Phisol}`
-  (stated at zero discounting `h = 0` as in `\label{eq:IPhioptb}`, with explicit ODE regularity
-  hypotheses on `[0, t_f]`).
+- Section 5 (`main.tex:860-1063`): Hamiltonian, adjoint ODE, Eq. (31), Eq. (32), Eqs. (33a)–(33c),
+  Lemma 1 (`main.tex:945-949`), decision potential `Φ = I(V + 1)` (Eq. (35)), Necessary
+  Conditions 1 / Eqs. (37a)–(37c) (`main.tex:1018-1038`), and Lemma 2 / Eq. (38)
+  (`main.tex:1043-1050`, stated at zero discounting `h = 0` as in Eq. (37c), with explicit ODE
+  regularity hypotheses on `[0, t_f]`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped Topology
@@ -107,12 +108,12 @@ def sisdgHamiltonian (m p_state I V k c cbar : ℝ) : ℝ :=
 theorem sisdgHamiltonian_def (m p_state I V k : ℝ) :
     sisdgHamiltonian m p_state I V k = fun c cbar ↦
       -(c + thresholdRisk m c * I) * p_state - thresholdRisk m c * I * p_state * V +
-        k * thresholdRisk m cbar * I * (1 - I) := rfl
+        k * thresholdRisk m cbar * I * (1 - I) := by rfl
 /-- Pointwise evaluation of `sisdgHamiltonian`. -/
 @[simp, grind =] theorem sisdgHamiltonian_apply (m p_state I V k c cbar : ℝ) :
     sisdgHamiltonian m p_state I V k c cbar =
       -(c + thresholdRisk m c * I) * p_state - thresholdRisk m c * I * p_state * V +
-        k * thresholdRisk m cbar * I * (1 - I) := rfl
+        k * thresholdRisk m cbar * I * (1 - I) := by rfl
 
 /-- Identification of `-sisdgHamiltonian` with the canonical Pontryagin control Hamiltonian
 `Dynamics.pontryaginHamiltonian` on `WithLp 2 (ℝ × ℝ)` for state `(p_state, I)` and costate
@@ -142,13 +143,13 @@ theorem isSISDGAdjoint_def (m t_f : ℝ) (c I V : ℝ → ℝ) :
     IsSISDGAdjoint m t_f c I V = (V t_f = 0 ∧ ContinuousOn V (Icc 0 t_f) ∧
       IntervalIntegrable (fun t ↦ thresholdRisk m (c t) * I t * (V t + 1) + c t) volume 0 t_f ∧
       ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ),
-        HasDerivAt V (thresholdRisk m (c t) * I t * (V t + 1) + c t) t) := rfl
+        HasDerivAt V (thresholdRisk m (c t) * I t * (V t + 1) + c t) t) := by rfl
 /-- Logical characterization of `IsSISDGAdjoint`. -/
-@[simp, grind =] theorem isSISDGAdjoint_iff {m t_f : ℝ} {c I V : ℝ → ℝ} :
+theorem isSISDGAdjoint_iff {m t_f : ℝ} {c I V : ℝ → ℝ} :
     IsSISDGAdjoint m t_f c I V ↔ V t_f = 0 ∧ ContinuousOn V (Icc 0 t_f) ∧
       IntervalIntegrable (fun t ↦ thresholdRisk m (c t) * I t * (V t + 1) + c t) volume 0 t_f ∧
       ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ),
-        HasDerivAt V (thresholdRisk m (c t) * I t * (V t + 1) + c t) t := Iff.rfl
+        HasDerivAt V (thresholdRisk m (c t) * I t * (V t + 1) + c t) t := by exact Iff.rfl
 
 /-- Closed-form personal-state adjoint `V(t)` along `(c, cbar)`. -/
 noncomputable def sisdgAdjoint (m t_f I₀ : ℝ) (c cbar : ℝ → ℝ) (t : ℝ) : ℝ :=
@@ -160,13 +161,13 @@ theorem sisdgAdjoint_def (m t_f I₀ : ℝ) (c cbar : ℝ → ℝ) :
     sisdgAdjoint m t_f I₀ c cbar = fun t ↦
       -(sisdgSurvival m c (sisdgPrevalence m I₀ cbar) t)⁻¹ *
         ∫ s in t..t_f, (c s + thresholdRisk m (c s) * sisdgPrevalence m I₀ cbar s) *
-          sisdgSurvival m c (sisdgPrevalence m I₀ cbar) s := rfl
+          sisdgSurvival m c (sisdgPrevalence m I₀ cbar) s := by rfl
 /-- Pointwise evaluation of `sisdgAdjoint`. -/
 @[simp, grind =] theorem sisdgAdjoint_apply (m t_f I₀ : ℝ) (c cbar : ℝ → ℝ) (t : ℝ) :
     sisdgAdjoint m t_f I₀ c cbar t =
       -(sisdgSurvival m c (sisdgPrevalence m I₀ cbar) t)⁻¹ *
         ∫ s in t..t_f, (c s + thresholdRisk m (c s) * sisdgPrevalence m I₀ cbar s) *
-          sisdgSurvival m c (sisdgPrevalence m I₀ cbar) s := rfl
+          sisdgSurvival m c (sisdgPrevalence m I₀ cbar) s := by rfl
 
 /-- At the terminal horizon `t_f`, `sisdgAdjoint` vanishes. -/
 theorem sisdgAdjoint_end (m t_f I₀ : ℝ) (c cbar : ℝ → ℝ) :
@@ -187,7 +188,8 @@ theorem isSISDGAdjoint_sisdgAdjoint {m t_f I₀ : ℝ} {c cbar : ℝ → ℝ} (h
   let p : ℝ → ℝ := sisdgSurvival m c I
   let g : ℝ → ℝ := fun s ↦ (c s + thresholdRisk m (c s) * I s) * p s
   have hI_cont : ContinuousOn I (Icc 0 t_f) := continuousOn_sisdgPrevalence (m := m) htf hI₀ hcbar
-  obtain ⟨_, hp_cont, -, F₁, hp_deriv⟩ := isSISDGSurvival_sisdgSurvival (m := m) htf hc hI_cont
+  obtain ⟨_, hp_cont, -, F₁, hp_deriv⟩ :=
+    isSISDGSurvival_iff.mp (isSISDGSurvival_sisdgSurvival (m := m) htf hc hI_cont)
   have hg_pw : IsPiecewiseContinuousOn g 0 t_f :=
     hc.comp₃ (by fun_prop : Continuous fun q : ℝ × ℝ × ℝ ↦ (q.1 + thresholdRisk m q.1 * q.2.1) *
       q.2.2) hI_cont hp_cont
@@ -230,7 +232,8 @@ private lemma eq_sisdgAdjoint_of_continuousOn {m t_f : ℝ} {c I V₁ V₂ : ℝ
     ∀ t ∈ Icc 0 t_f, V₁ t = V₂ t := by
   classical
   let p : ℝ → ℝ := sisdgSurvival m c I
-  obtain ⟨_, hp_cont, -, F_p, hp_deriv⟩ := isSISDGSurvival_sisdgSurvival (m := m) htf hc hI
+  obtain ⟨_, hp_cont, -, F_p, hp_deriv⟩ :=
+    isSISDGSurvival_iff.mp (isSISDGSurvival_sisdgSurvival (m := m) htf hc hI)
   obtain ⟨hV₁_end, hV₁_cont, -, F₁, hV₁_deriv⟩ := hV₁
   obtain ⟨hV₂_end, hV₂_cont, -, F₂, hV₂_deriv⟩ := hV₂
   have hconst := eq_of_hasDerivAt_zero_off_finset (F := F_p ∪ F₁ ∪ F₂) htf
@@ -272,7 +275,8 @@ theorem sisdgDisutility_sub_eq_integral_adjoint {m t_f I₀ : ℝ} {c c_star cba
   intro I p_c
   let V_star : ℝ → ℝ := sisdgAdjoint m t_f I₀ c_star cbar
   have hI_cont : ContinuousOn I (Icc 0 t_f) := continuousOn_sisdgPrevalence (m := m) htf hI₀ hcbar
-  obtain ⟨hp₀, hp_cont, -, F_p, hp_deriv⟩ := isSISDGSurvival_sisdgSurvival (m := m) htf hc hI_cont
+  obtain ⟨hp₀, hp_cont, -, F_p, hp_deriv⟩ :=
+    isSISDGSurvival_iff.mp (isSISDGSurvival_sisdgSurvival (m := m) htf hc hI_cont)
   obtain ⟨hV_end, hV_cont, -, F_V, hV_deriv⟩ := isSISDGAdjoint_sisdgAdjoint htf hI₀ hc_star hcbar
   let Φ_star : ℝ → ℝ := fun t ↦ I t * (V_star t + 1)
   have hΦ_cont : ContinuousOn Φ_star (Icc 0 t_f) := hI_cont.mul (hV_cont.add continuousOn_const)
@@ -358,11 +362,12 @@ def InBestResponseControlSet (m Φ u : ℝ) : Prop :=
 /-- Definitional equality for `InBestResponseControlSet`. -/
 theorem inBestResponseControlSet_def (m Φ u : ℝ) :
     InBestResponseControlSet m Φ u =
-      ((Φ < 1 / m ∧ u = 0) ∨ (Φ = 1 / m ∧ u ∈ Icc 0 (1 / m)) ∨ (1 / m < Φ ∧ u = 1 / m)) := rfl
+      ((Φ < 1 / m ∧ u = 0) ∨ (Φ = 1 / m ∧ u ∈ Icc 0 (1 / m)) ∨ (1 / m < Φ ∧ u = 1 / m)) := by rfl
 /-- Logical characterization of `InBestResponseControlSet`. -/
-@[simp, grind =] theorem inBestResponseControlSet_iff {m Φ u : ℝ} :
+theorem inBestResponseControlSet_iff {m Φ u : ℝ} :
     InBestResponseControlSet m Φ u ↔
-      (Φ < 1 / m ∧ u = 0) ∨ (Φ = 1 / m ∧ u ∈ Icc 0 (1 / m)) ∨ (1 / m < Φ ∧ u = 1 / m) := Iff.rfl
+      (Φ < 1 / m ∧ u = 0) ∨ (Φ = 1 / m ∧ u ∈ Icc 0 (1 / m)) ∨ (1 / m < Φ ∧ u = 1 / m) := by
+  exact Iff.rfl
 
 /-- Characterization of `InBestResponseControlSet` as global minimization of
 `v ↦ v + thresholdRisk m v * Φ` over `v ≥ 0` for `m > 0`. -/
@@ -441,9 +446,13 @@ theorem pontryagin_sufficiency_nash {m t_f I₀ : ℝ} {c_star : ℝ → ℝ} (h
         (c_star t)) :
     IsSISDGNashEquilibrium m t_f I₀ c_star := by
   obtain ⟨F, hF⟩ := hbr
-  refine ⟨hc_star, fun c hc ↦ pontryagin_sufficiency htf hI₀ hc.1 hc_star.1 hc_star.1 ?_⟩
-  exact ⟨F, fun t ht ↦ ((inBestResponseControlSet_iff_isMinOn hm).mp (hF t ht)).2
-    (c t) (hc.2 t (Ioo_subset_Icc_self ht.1))⟩
+  have hc_star' := isAdmissibleSISDGStrategy_iff.mp hc_star
+  rw [isSISDGNashEquilibrium_iff]
+  refine ⟨hc_star, fun c hc ↦ ?_⟩
+  have hc' := isAdmissibleSISDGStrategy_iff.mp hc
+  exact pontryagin_sufficiency htf hI₀ hc'.1 hc_star'.1 hc_star'.1
+    ⟨F, fun t ht ↦ ((inBestResponseControlSet_iff_isMinOn hm).mp (hF t ht)).2
+      (c t) (hc'.2 t (Ioo_subset_Icc_self ht.1))⟩
 
 /-- **Pontryagin Needle-Perturbation Necessity** at continuity points: along any Nash equilibrium
 `c_star` (`0 < t_f`, `I₀ ∈ [0, 1]`), at every continuity point `t₀ ∈ (0, t_f)` of `c_star`,
@@ -455,6 +464,8 @@ theorem pontryagin_necessity_at_continuousAt {m t_f I₀ t₀ v : ℝ} {c_star :
     c_star t₀ + thresholdRisk m (c_star t₀) * Φ ≤ v + thresholdRisk m v * Φ := by
   classical
   intro Φ
+  obtain ⟨hc_star_adm, hnash_min⟩ := isSISDGNashEquilibrium_iff.mp hnash
+  obtain ⟨hc_star_pw, hc_star_nn⟩ := isAdmissibleSISDGStrategy_iff.mp hc_star_adm
   by_contra hlt; push Not at hlt
   let I : ℝ → ℝ := sisdgPrevalence m I₀ c_star
   let V_star : ℝ → ℝ := sisdgAdjoint m t_f I₀ c_star c_star
@@ -462,9 +473,9 @@ theorem pontryagin_necessity_at_continuousAt {m t_f I₀ t₀ v : ℝ} {c_star :
   let Δ : ℝ → ℝ := fun t ↦
     (v + thresholdRisk m v * Φ_fn t) - (c_star t + thresholdRisk m (c_star t) * Φ_fn t)
   have hI_cont : ContinuousOn I (Icc 0 t_f) :=
-    continuousOn_sisdgPrevalence (m := m) htf.le hI₀ hnash.1.1
+    continuousOn_sisdgPrevalence (m := m) htf.le hI₀ hc_star_pw
   have hV_cont : ContinuousOn V_star (Icc 0 t_f) :=
-    (isSISDGAdjoint_sisdgAdjoint htf.le hI₀ hnash.1.1 hnash.1.1).2.1
+    (isSISDGAdjoint_sisdgAdjoint htf.le hI₀ hc_star_pw hc_star_pw).2.1
   have hΦ_contAt : ContinuousAt Φ_fn t₀ :=
     ((hI_cont.continuousWithinAt (Ioo_subset_Icc_self ht₀)).continuousAt
       (Icc_mem_nhds ht₀.1 ht₀.2)).mul
@@ -488,23 +499,26 @@ theorem pontryagin_necessity_at_continuousAt {m t_f I₀ t₀ v : ℝ} {c_star :
     have : ε ≤ (t_f - t₀) / 2 := (min_le_right _ _).trans (by linarith [min_le_right t₀ (t_f - t₀)])
     dsimp only [b]; linarith [ht₀.2]
   let c_ε : ℝ → ℝ := fun t ↦ if t ∈ Icc a b then v else c_star t
+  have hc_ε_pw : IsPiecewiseContinuousOn c_ε 0 t_f :=
+    (IsPiecewiseContinuousOn.const v 0 t_f).if_mem_Icc hc_star_pw
   have hc_ε_adm : IsAdmissibleSISDGStrategy t_f c_ε := by
-    refine ⟨(IsPiecewiseContinuousOn.const v 0 t_f).if_mem_Icc hnash.1.1, fun t ht ↦ ?_⟩
-    dsimp only [c_ε]; split_ifs; exacts [hv, hnash.1.2 t ht]
+    rw [isAdmissibleSISDGStrategy_iff]
+    refine ⟨hc_ε_pw, fun t ht ↦ ?_⟩
+    dsimp only [c_ε]; split_ifs; exacts [hv, hc_star_nn t ht]
   have hnash_le : 0 ≤ sisdgDisutility m t_f I₀ c_ε c_star -
-      sisdgDisutility m t_f I₀ c_star c_star := sub_nonneg.mpr (hnash.2 c_ε hc_ε_adm)
+      sisdgDisutility m t_f I₀ c_star c_star := sub_nonneg.mpr (hnash_min c_ε hc_ε_adm)
   have hpert :=
-    sisdgDisutility_sub_eq_integral_adjoint (m := m) htf.le hI₀ hc_ε_adm.1 hnash.1.1 hnash.1.1
+    sisdgDisutility_sub_eq_integral_adjoint (m := m) htf.le hI₀ hc_ε_pw hc_star_pw hc_star_pw
   let p_ε : ℝ → ℝ := sisdgSurvival m c_ε I
   let Δ_ε : ℝ → ℝ := fun t ↦
     (c_ε t + thresholdRisk m (c_ε t) * I t * (V_star t + 1)) -
       (c_star t + thresholdRisk m (c_star t) * I t * (V_star t + 1))
   have hint_full : IntervalIntegrable (fun t ↦ p_ε t * Δ_ε t) volume 0 t_f := by
-    have hp_cont := continuousOn_sisdgSurvival (m := m) htf.le hc_ε_adm.1 hI_cont
+    have hp_cont := continuousOn_sisdgSurvival (m := m) htf.le hc_ε_pw hI_cont
     have hΦ_cont_on : ContinuousOn Φ_fn (Icc 0 t_f) := hI_cont.mul (hV_cont.add continuousOn_const)
-    exact ((hc_ε_adm.1.intervalIntegrable_comp₃
+    exact ((hc_ε_pw.intervalIntegrable_comp₃
       (fun q ↦ (q.1 + thresholdRisk m q.1 * q.2.1) * q.2.2) htf.le hΦ_cont_on hp_cont).sub
-      (hnash.1.1.intervalIntegrable_comp₃
+      (hc_star_pw.intervalIntegrable_comp₃
         (fun q ↦ (q.1 + thresholdRisk m q.1 * q.2.1) * q.2.2) htf.le hΦ_cont_on hp_cont)).congr
       (fun t _ ↦ by dsimp only [Δ_ε, Φ_fn]; ring)
   have h0a := intervalIntegrable_mono_Icc htf.le ha_pos.le
@@ -534,7 +548,7 @@ theorem pontryagin_necessity_at_continuousAt {m t_f I₀ t₀ v : ℝ} {c_star :
       filter_upwards with t ht_ioc
       dsimp only [Δ_ε, c_ε]; rw [ite_eq_right fun h ↦ not_lt_of_ge h.2 ht_ioc.1]; simp
     rw [integral_congr_ae hae]; simp
-  obtain ⟨_, M, _, hbdd_ε⟩ := hc_ε_adm.1
+  obtain ⟨_, M, _, hbdd_ε⟩ := isPiecewiseContinuousOn_iff.mp hc_ε_pw
   have hM_nn : 0 ≤ M := (abs_nonneg _).trans (hbdd_ε 0 ⟨le_rfl, htf.le⟩)
   let B : ℝ := 1 + |m| * M
   have hB_nn : 0 ≤ B := by dsimp only [B]; positivity
@@ -544,7 +558,7 @@ theorem pontryagin_necessity_at_continuousAt {m t_f I₀ t₀ v : ℝ} {c_star :
     dsimp only [p_ε, c_min]; rw [sisdgSurvival_apply]
     refine Real.exp_le_exp.mpr ?_
     have hint_risk : IntervalIntegrable (fun s ↦ thresholdRisk m (c_ε s) * I s) volume 0 t_f :=
-      (hc_ε_adm.1.comp (continuous_thresholdRisk m)).mul_continuousOn hI_cont
+      (hc_ε_pw.comp (continuous_thresholdRisk m)).mul_continuousOn hI_cont
         |>.intervalIntegrable htf.le
     have ht_cc : t ∈ Icc 0 t_f := ⟨ha_pos.le.trans ht.1, ht.2.trans hb_lt.le⟩
     have hle : (∫ s in (0 : ℝ)..t, thresholdRisk m (c_ε s) * I s) ≤ t * B := by
@@ -596,9 +610,11 @@ theorem pontryagin_necessity_inBestResponse {m t_f I₀ : ℝ} {c_star : ℝ →
         (c_star t) := by
   rcases htf.eq_or_lt with rfl | htf_pos
   · refine ⟨∅, fun t ht ↦ ?_⟩; exfalso; linarith [ht.1.1, ht.1.2]
-  · obtain ⟨F, hF⟩ := hnash.1.1.exists_finset_continuousAt
+  · obtain ⟨hc_pw, hc_nn⟩ :=
+      isAdmissibleSISDGStrategy_iff.mp (isSISDGNashEquilibrium_iff.mp hnash).1
+    obtain ⟨F, hF⟩ := hc_pw.exists_finset_continuousAt
     refine ⟨F, fun t ht ↦ (inBestResponseControlSet_iff_isMinOn hm).mpr
-      ⟨hnash.1.2 t (Ioo_subset_Icc_self ht.1), fun v hv ↦ ?_⟩⟩
+      ⟨hc_nn t (Ioo_subset_Icc_self ht.1), fun v hv ↦ ?_⟩⟩
     have hnec := pontryagin_necessity_at_continuousAt htf_pos hI₀ hnash ht.1 (hF t ht) hv
     dsimp only at hnec
     linarith [show thresholdRisk m (c_star t) * sisdgPrevalence m I₀ c_star t *
@@ -636,9 +652,9 @@ theorem isFilippovIVSolution_def (m t_f I₀ V₀ : ℝ) (I V c : ℝ → ℝ) :
         ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ),
           InBestResponseControlSet m (I t * (V t + 1)) (c t) ∧
             HasDerivAt I (thresholdRisk m (c t) * I t * (1 - I t)) t ∧
-            HasDerivAt V (thresholdRisk m (c t) * I t * (V t + 1) + c t) t) := rfl
+            HasDerivAt V (thresholdRisk m (c t) * I t * (V t + 1) + c t) t) := by rfl
 /-- Logical characterization of `IsFilippovIVSolution`. -/
-@[simp, grind =] theorem isFilippovIVSolution_iff {m t_f I₀ V₀ : ℝ} {I V c : ℝ → ℝ} :
+theorem isFilippovIVSolution_iff {m t_f I₀ V₀ : ℝ} {I V c : ℝ → ℝ} :
     IsFilippovIVSolution m t_f I₀ V₀ I V c ↔
       I 0 = I₀ ∧ V 0 = V₀ ∧ IsPiecewiseContinuousOn c 0 t_f ∧
         ContinuousOn I (Icc 0 t_f) ∧ ContinuousOn V (Icc 0 t_f) ∧
@@ -647,7 +663,7 @@ theorem isFilippovIVSolution_def (m t_f I₀ V₀ : ℝ) (I V c : ℝ → ℝ) :
         ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ),
           InBestResponseControlSet m (I t * (V t + 1)) (c t) ∧
             HasDerivAt I (thresholdRisk m (c t) * I t * (1 - I t)) t ∧
-            HasDerivAt V (thresholdRisk m (c t) * I t * (V t + 1) + c t) t := Iff.rfl
+            HasDerivAt V (thresholdRisk m (c t) * I t * (V t + 1) + c t) t := by exact Iff.rfl
 
 /-- Solution predicate for the decision-potential Filippov initial-value problem in `(I, Φ, c)`. -/
 def IsDecisionPotentialSolution (m t_f I₀ Φ₀ : ℝ) (I Φ c : ℝ → ℝ) : Prop :=
@@ -669,9 +685,9 @@ theorem isDecisionPotentialSolution_def (m t_f I₀ Φ₀ : ℝ) (I Φ c : ℝ �
         ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ),
           InBestResponseControlSet m (Φ t) (c t) ∧
             HasDerivAt I (thresholdRisk m (c t) * I t * (1 - I t)) t ∧
-            HasDerivAt Φ (thresholdRisk m (c t) * Φ t + c t * I t) t) := rfl
+            HasDerivAt Φ (thresholdRisk m (c t) * Φ t + c t * I t) t) := by rfl
 /-- Logical characterization of `IsDecisionPotentialSolution`. -/
-@[simp, grind =] theorem isDecisionPotentialSolution_iff {m t_f I₀ Φ₀ : ℝ} {I Φ c : ℝ → ℝ} :
+theorem isDecisionPotentialSolution_iff {m t_f I₀ Φ₀ : ℝ} {I Φ c : ℝ → ℝ} :
     IsDecisionPotentialSolution m t_f I₀ Φ₀ I Φ c ↔
       I 0 = I₀ ∧ Φ 0 = Φ₀ ∧ IsPiecewiseContinuousOn c 0 t_f ∧
         ContinuousOn I (Icc 0 t_f) ∧ ContinuousOn Φ (Icc 0 t_f) ∧
@@ -680,7 +696,7 @@ theorem isDecisionPotentialSolution_def (m t_f I₀ Φ₀ : ℝ) (I Φ c : ℝ �
         ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ),
           InBestResponseControlSet m (Φ t) (c t) ∧
             HasDerivAt I (thresholdRisk m (c t) * I t * (1 - I t)) t ∧
-            HasDerivAt Φ (thresholdRisk m (c t) * Φ t + c t * I t) t := Iff.rfl
+            HasDerivAt Φ (thresholdRisk m (c t) * Φ t + c t * I t) t := by exact Iff.rfl
 
 /-- Boundary-value problem predicate in decision-potential coordinates: a decision-potential
 solution satisfying `Φ(t_f) = I(t_f)`. -/
@@ -689,11 +705,11 @@ def IsDecisionPotentialBVP (m t_f I₀ : ℝ) (I Φ c : ℝ → ℝ) : Prop :=
 /-- Definitional equality for `IsDecisionPotentialBVP`. -/
 theorem isDecisionPotentialBVP_def (m t_f I₀ : ℝ) (I Φ c : ℝ → ℝ) :
     IsDecisionPotentialBVP m t_f I₀ I Φ c =
-      (IsDecisionPotentialSolution m t_f I₀ (Φ 0) I Φ c ∧ Φ t_f = I t_f) := rfl
+      (IsDecisionPotentialSolution m t_f I₀ (Φ 0) I Φ c ∧ Φ t_f = I t_f) := by rfl
 /-- Logical characterization of `IsDecisionPotentialBVP`. -/
-@[simp, grind =] theorem isDecisionPotentialBVP_iff {m t_f I₀ : ℝ} {I Φ c : ℝ → ℝ} :
+theorem isDecisionPotentialBVP_iff {m t_f I₀ : ℝ} {I Φ c : ℝ → ℝ} :
     IsDecisionPotentialBVP m t_f I₀ I Φ c ↔
-      IsDecisionPotentialSolution m t_f I₀ (Φ 0) I Φ c ∧ Φ t_f = I t_f := Iff.rfl
+      IsDecisionPotentialSolution m t_f I₀ (Φ 0) I Φ c ∧ Φ t_f = I t_f := by exact Iff.rfl
 
 private lemma hitting_time_lt_of_continuousOn {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hcont : ContinuousOn f (Icc a b)) (hfa : f a < 0) (hfb : 0 ≤ f b) :
@@ -729,7 +745,8 @@ private lemma prevalence_mem_Icc_of_ode {m t_f I₀ : ℝ} {I c : ℝ → ℝ} (
     (hI_deriv : ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ),
       HasDerivAt I (thresholdRisk m (c t) * I t * (1 - I t)) t) :
     ∀ t ∈ Icc 0 t_f, I t ∈ Icc I₀ 1 := by
-  have hI_eq := eq_sisdgPrevalence htf hI₀ hc_pw ⟨hI_init, hI_cont, hint_I, hI_deriv⟩
+  have hI_eq := eq_sisdgPrevalence htf hI₀ hc_pw
+    (isSISDGPrevalence_iff.mpr ⟨hI_init, hI_cont, hint_I, hI_deriv⟩)
   exact fun t ht ↦ hI_eq t ht ▸ sisdgPrevalence_mem_Icc hI₀ ht.1 c
 
 /-- **Adjoint Divergence Lemma** (trajectory form): if `m > 0`, `I₀ ∈ (0, 1]`, `(I, V, c)` solves
@@ -875,14 +892,15 @@ theorem isSISDGNashEquilibrium_implies_decisionPotentialBVP {m t_f I₀ : ℝ} {
     IsDecisionPotentialBVP m t_f I₀ I Φ c_star := by
   intro I Φ
   have hI₀_cc : I₀ ∈ Icc 0 1 := ⟨hI₀.1.le, hI₀.2⟩
+  have hc_star_pw := (isAdmissibleSISDGStrategy_iff.mp (isSISDGNashEquilibrium_iff.mp hnash).1).1
   obtain ⟨hI_init, hI_cont, hint_I, F₁, hI_deriv⟩ :=
-    isSISDGPrevalence_sisdgPrevalence (m := m) htf hI₀_cc hnash.1.1
+    isSISDGPrevalence_iff.mp (isSISDGPrevalence_sisdgPrevalence (m := m) htf hI₀_cc hc_star_pw)
   obtain ⟨hV_end, hV_cont, _, F₂, hV_deriv⟩ :=
-    isSISDGAdjoint_sisdgAdjoint (m := m) htf hI₀_cc hnash.1.1 hnash.1.1
+    isSISDGAdjoint_sisdgAdjoint (m := m) htf hI₀_cc hc_star_pw hc_star_pw
   obtain ⟨F₃, hbr⟩ := pontryagin_necessity_inBestResponse hm htf hI₀_cc hnash
   have hΦ_cont : ContinuousOn Φ (Icc 0 t_f) := hI_cont.mul (hV_cont.add continuousOn_const)
-  refine ⟨⟨hI_init, rfl, hnash.1.1, hI_cont, hΦ_cont, hint_I,
-    hnash.1.1.intervalIntegrable_comp₃ (fun q ↦ thresholdRisk m q.1 * q.2.1 + q.1 * q.2.2)
+  refine ⟨⟨hI_init, rfl, hc_star_pw, hI_cont, hΦ_cont, hint_I,
+    hc_star_pw.intervalIntegrable_comp₃ (fun q ↦ thresholdRisk m q.1 * q.2.1 + q.1 * q.2.2)
       htf hΦ_cont hI_cont, F₁ ∪ F₂ ∪ F₃, fun t ht ↦ ?_⟩,
     by dsimp only [Φ]; rw [hV_end]; ring⟩
   have ht₁ : t ∉ (F₁ : Set ℝ) := fun h ↦ ht.2 (by simp [Finset.mem_coe.mp h])
@@ -896,7 +914,8 @@ theorem isSISDGNashEquilibrium_implies_decisionPotentialBVP {m t_f I₀ : ℝ} {
 theorem IsSubgamePerfectSISDGNash.isSISDGNashEquilibrium {m t_f I₀ : ℝ} {c_star : ℝ → ℝ}
     (htf : 0 ≤ t_f) (hsp : IsSubgamePerfectSISDGNash m t_f I₀ c_star) :
     IsSISDGNashEquilibrium m t_f I₀ c_star := by
-  simpa only [sub_zero, sisdgPrevalence_zero, zero_add] using hsp.2 0 ⟨le_rfl, htf⟩
+  simpa only [sub_zero, sisdgPrevalence_zero, zero_add] using
+    (isSubgamePerfectSISDGNash_iff.mp hsp).2 0 ⟨le_rfl, htf⟩
 
 /-- Every subgame-perfect Nash equilibrium (`m > 0`, `t_f ≥ 0`, `I₀ ∈ (0, 1]`) induces a solution
 to `IsDecisionPotentialBVP`. -/
@@ -1157,7 +1176,7 @@ theorem exists_decisionPotentialSolution {m t_f I₀ Φ₀ : ℝ} (hm : 0 < m) (
         rw [hτ_log, Real.exp_neg, Real.exp_log (mul_pos hm hΦ₀)]
         exact le_of_eq (by field_simp [hm.ne', hΦ₀.ne'])
     have hIτ_pos : 0 < logisticPrevalence I₀ τ :=
-      div_pos hI₀.1 (logistic_den_pos hI₀_cc τ)
+      logisticPrevalence_pos hI₀ τ
     have hΦt_eq : Φ t = Φ₀ * Real.exp τ + (logisticPrevalence I₀ τ / m) * (t - τ) :=
       ite_eq_right (not_le_of_gt hgt)
     have hΦt_gt : 1 / m < Φ t := by
@@ -1202,7 +1221,7 @@ theorem eq_decisionPotentialSolution {m t_f I₀ Φ₀ : ℝ} {I₁ Φ₁ c₁ I
     obtain ⟨_, hΦ_pos, hΦ_mono, _⟩ := hsol.pos_and_strictMonoOn hm htf hI₀ hΦ₀
     have ⟨hI_init, hΦ_init, hc_pw, hI_cont, hΦ_cont, hint_I, _, F, hF⟩ := hsol
     have hI_eq_prev := eq_sisdgPrevalence htf ⟨hI₀.1.le, hI₀.2⟩ hc_pw
-      ⟨hI_init, hI_cont, hint_I, F, fun t ht ↦ (hF t ht).2.1⟩
+      (isSISDGPrevalence_iff.mpr ⟨hI_init, hI_cont, hint_I, F, fun t ht ↦ (hF t ht).2.1⟩)
     have hc_zero_on : ∀ t ∈ Ioo 0 τ \ (F : Set ℝ), c t = 0 := fun t ht ↦ by
       have hτ_pos : 0 < τ := ht.1.1.trans ht.1.2
       have hΦ₀_lt : Φ₀ < 1 / m := by
@@ -1380,7 +1399,7 @@ theorem exists_unique_decisionPotentialSolution {m t_f I₀ Φ₀ : ℝ} (hm : 0
         have hΦt_lt := hΦ_lt t (Ioo_subset_Icc_self ht.1)
         rcases (hF t ht).1 with ⟨_, h0⟩ | ⟨heq, _⟩ | ⟨hgt, _⟩ <;> [exact h0; linarith; linarith]
       have hI_eq_prev := eq_sisdgPrevalence htf hI₀_cc hc_pw
-        ⟨hI_init, hI_cont', hint_I, F, fun t ht ↦ (hF t ht).2.1⟩
+        (isSISDGPrevalence_iff.mpr ⟨hI_init, hI_cont', hint_I, F, fun t ht ↦ (hF t ht).2.1⟩)
       refine ⟨fun t ht ↦ ⟨?_, ?_⟩, F ∪ {0, t_f}, fun t ht ↦ ?_⟩
       · rw [hI_eq_prev t ht, sisdgPrevalence_apply, logisticPrevalence_def]
         have hint_risk : IntervalIntegrable (fun s ↦ thresholdRisk m (c s)) volume 0 t :=

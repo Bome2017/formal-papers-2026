@@ -112,6 +112,7 @@ private noncomputable def discreteMeanHittingTime {V : Type*} [Fintype V]
 /-- **Average Steps until Absorption (ASUA)** `t(G, v, u)`: the expected number of steps for a
 simple random walk on a finite graph `G` started at `v` to hit absorbing vertex `u` (`0` if `u` is
 unreachable from `v`). -/
+@[nolint defsWithUnderscore]
 noncomputable def asua {V : Type*} [Fintype V] (G : SimpleGraph V) (v u : V) : ℝ :=
   (discreteMeanHittingTime G v u).toReal
 
@@ -138,6 +139,7 @@ theorem asua_eq_toReal_meanHittingTime {V : Type*} [Fintype V] [m : MeasurableSp
   exact (asua_def G v u).symm
 
 /-- **Sum total of ASUAs** `t_σ(G, u) = ∑ v, t(G, v, u)` over all starting vertices `v : V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def totalASUA {V : Type*} [Fintype V] (G : SimpleGraph V) (u : V) : ℝ :=
   ∑ v : V, asua G v u
 
@@ -148,6 +150,7 @@ theorem totalASUA_def {V : Type*} [Fintype V] (G : SimpleGraph V) (u : V) :
 
 /-- **Round-trip commute ASUA** `t'(G, v, u) = t(G, v, u) + t(G, u, v)`, the expected number of
 steps to walk from `v` to `u` and back to `v`. -/
+@[nolint defsWithUnderscore]
 noncomputable def commuteASUA {V : Type*} [Fintype V] (G : SimpleGraph V) (v u : V) : ℝ :=
   asua G v u + asua G u v
 
@@ -474,6 +477,7 @@ variable {V : Type*}
 
 /-- The **transient transition matrix** `Q(G, u)` of the random walk on `G` absorbed at `u`,
 indexed by the transient vertices `{v : V // v ≠ u}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def transientMatrix (G : SimpleGraph V) (u : V) :
     Matrix {v : V // v ≠ u} {v : V // v ≠ u} ℝ := by
   classical
@@ -517,6 +521,7 @@ private lemma transientMatrix_nonneg (G : SimpleGraph V) (u : V)
 
 /-- The **absorption transition column** `R(G, u)` from transient states `{v : V // v ≠ u}`
 directly into the absorbing vertex `u`. -/
+@[nolint defsWithUnderscore]
 noncomputable def absorptionVector (G : SimpleGraph V) (u : V) : {v : V // v ≠ u} → ℝ := by
   classical
   exact fun x ↦ if G.Adj x.1 u then ((G.neighborSet x.1).ncard : ℝ)⁻¹ else 0
@@ -537,6 +542,7 @@ theorem absorptionVector_apply (G : SimpleGraph V) (u : V) (x : {v : V // v ≠ 
 
 /-- The **canonical absorbing Markov transition matrix** `T(G, u) = [[Q, R], [0, I]]` on
 `{v : V // v ≠ u} ⊕ Unit`. -/
+@[nolint defsWithUnderscore]
 noncomputable def absorbingTransitionMatrix (G : SimpleGraph V) (u : V) :
     Matrix ({v : V // v ≠ u} ⊕ Unit) ({v : V // v ≠ u} ⊕ Unit) ℝ := by
   classical
@@ -572,6 +578,7 @@ theorem absorbingTransitionMatrix_inr_inr (G : SimpleGraph V) (u : V) (z₁ z₂
 /-- The **inverse-degree diagonal matrix** `D(G, u)` for the absorbing chain on
 `{v : V // v ≠ u} ⊕ Unit`, with `((G.neighborSet x.1).ncard : ℝ)⁻¹` on transient states and `1`
 at the absorbing state. -/
+@[nolint defsWithUnderscore]
 noncomputable def degreeInvMatrix (G : SimpleGraph V) (u : V) :
     Matrix ({v : V // v ≠ u} ⊕ Unit) ({v : V // v ≠ u} ⊕ Unit) ℝ := by
   classical
@@ -580,6 +587,7 @@ noncomputable def degreeInvMatrix (G : SimpleGraph V) (u : V) :
 
 /-- The **absorbing adjacency matrix** `A(G, u)` on `{v : V // v ≠ u} ⊕ Unit`, matching `G`'s
 adjacency from transient states and having a single self-loop `1` at the absorbing state. -/
+@[nolint defsWithUnderscore]
 noncomputable def absorbingAdjMatrix (G : SimpleGraph V) (u : V) :
     Matrix ({v : V // v ≠ u} ⊕ Unit) ({v : V // v ≠ u} ⊕ Unit) ℝ := by
   classical
@@ -679,6 +687,7 @@ private lemma finset_univ_eq_insert_subtype (u : V) :
   exact (eq_or_ne w u).imp_right fun h ↦ ⟨⟨w, h⟩, trivial, rfl⟩
 
 /-- The **fundamental matrix** `N = (I - Q)⁻¹` of the random walk on `G` absorbed at `u`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fundamentalMatrix (G : SimpleGraph V) (u : V) :
     Matrix {v : V // v ≠ u} {v : V // v ≠ u} ℝ :=
   (1 - transientMatrix G u)⁻¹

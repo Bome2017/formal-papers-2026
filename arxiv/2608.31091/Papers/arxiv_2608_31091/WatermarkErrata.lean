@@ -39,7 +39,7 @@ two discrepancies in the source proof of Eq. (8).
 ## Source correspondence
 
 * `watermarking_arxiv.tex` (`arXiv:2608.31091v1`):
-  Eq. (8) (`\label{eq:watermark-ub-conditions}`, lines 222–228) and Appendix B.2 (lines 434–445).
+  Eq. (8) (lines 222–228) and Appendix B.2 (lines 434–445).
 
 ## Formalization Notes
 
@@ -167,8 +167,9 @@ theorem exists_watermark_upper_bound_witness :
     let α : ℕ → unitInterval := fun i ↦ if i = 0 then 1 else ⟨1 / 10, by norm_num, by norm_num⟩
     let n : ℕ → ℕ := fun i ↦ if i = 0 then 9 else 100
     let hn0 : 0 < n 0 := by simp [n]
-    let μU : Measure (∀ _ : ℕ, Unit) := Measure.dirac (fun _ ↦ ())
-    let est : ∀ i, ((j : Fin (i + 1)) → Unit) → WDataHist n 2 2 i → Simplex 2 :=
+    let μU : Measure (∀ _ : ℕ, Bool) :=
+      Measure.infinitePi fun _ ↦ bernoulliMeasure true false ⟨1 / 2, by norm_num, by norm_num⟩
+    let est : ∀ i, ((j : Fin (i + 1)) → Bool) → WDataHist n 2 2 i → Simplex 2 :=
       fun i _ h ↦ watermarkDetEst n α Q₀ Q₁ hn0 i h
     let hest : ∀ i h, Measurable (fun u ↦ est i u h) := fun _ _ ↦ measurable_const
     (∀ i ∈ Finset.Icc 1 1, 0 < (α i : ℝ) →
@@ -199,7 +200,9 @@ theorem exists_watermark_upper_bound_witness :
     have hi1 : i = 1 := by have hm := Finset.mem_Icc.mp hi; omega
     subst hi1; obtain ⟨h1, h2, h3, h4⟩ := ceEq8Conditions; exact ⟨h1, le_trans h2.le h3, h4⟩
   have hα0 : (ceAlpha 0 : ℝ) = 1 := by simp [ceAlpha]
-  have hub := watermark_minimaxRisk_upper_bound (k := 2) ceN ceAlpha ceQ₀ ceQ₁ hn0 hα0 1 hcond
+  have hμU : IsProbabilityMeasure μU := by dsimp [μU]; infer_instance
+  have hub := watermarkDetEst_minimaxRisk_le_of_prob (k := 2) μU ceN ceAlpha ceQ₀ ceQ₁ hn0 hα0 1
+    fun i hi hαi ↦ ⟨(hcond i hi hαi).1, (hcond i hi hαi).2.1⟩
   have hcw_pos : 0 < watermarkCumWeight ceN ceAlpha ceQ₀ ceQ₁ 1 :=
     lt_of_lt_of_le zero_lt_one (one_le_watermarkCumWeight ceN ceAlpha ceQ₀ ceQ₁ hn0 hα0 1)
   exact ⟨hcond, div_pos (by norm_num) hcw_pos, hub.1, hub.2⟩

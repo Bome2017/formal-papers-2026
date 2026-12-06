@@ -41,7 +41,7 @@ cell partitions of threshold bag graphs from Borg, Sciriha, and Sherman (`arXiv:
 * Section 2.1, Definition 2.1 (BCS, `SpectralTechnqsNSGVertxLab.tex`, lines 143–148):
   `IsBinaryCreativeSeq`, `thresholdSeqGraph_eq_iff_of_bcs`, `connected_thresholdSeqGraph_iff`,
   `IsThresholdGraph.exists_iso_bcs`
-* Section 2.1, Definition 2.2 (`\label{DegNSG}`, CCS, lines 150–164, 191–201):
+* Section 2.1, Definition 2.2 (CCS, `SpectralTechnqsNSGVertxLab.tex`, lines 150–164, 191–201):
   `CompactCreativeSeq`, `CompactCreativeSeq.toGraphWith`, `CompactCreativeSeq.toGraph`,
   `CompactCreativeSeq.toBCS`, `CompactCreativeSeq.cellDegree`,
   `CompactCreativeSeq.isEquitablePartition_toGraphWith`, `ccs234567`, `ccs2115131`
@@ -51,7 +51,7 @@ cell partitions of threshold bag graphs from Borg, Sciriha, and Sherman (`arXiv:
 * None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2605_03645
 
@@ -63,6 +63,7 @@ section BinaryCreativeSeq
 
 /-- A binary sequence `b : Fin n → Bool` is a *binary creative sequence* (BCS) if `b 0 = b 1`
 whenever `1 < n`. -/
+@[expose, nolint defsWithUnderscore]
 def IsBinaryCreativeSeq {n : ℕ} (b : Fin n → Bool) : Prop :=
   ∀ (h0 : 0 < n) (h1 : 1 < n), b ⟨0, h0⟩ = b ⟨1, h1⟩
 
@@ -223,11 +224,14 @@ structure CompactCreativeSeq (r : ℕ) where
   /-- Every cell is nonempty (`1 ≤ sizes i`). -/
   pos_sizes : ∀ i : Fin r, 1 ≤ sizes i
 
+attribute [nolint defsWithUnderscore] CompactCreativeSeq.sizes
+
 namespace CompactCreativeSeq
 
 variable {r : ℕ}
 
 /-- Total number of vertices `∑ i : Fin r, c.sizes i` of a compact creative sequence `c`. -/
+@[expose, nolint defsWithUnderscore]
 def order (c : CompactCreativeSeq r) : ℕ := ∑ i : Fin r, c.sizes i
 
 /-- Definitional expansion of `CompactCreativeSeq.order`. -/
@@ -244,11 +248,13 @@ theorem pos_order (c : CompactCreativeSeq r) : 0 < c.order :=
 
 /-- Threshold graph realized by a compact creative sequence `c` with initial cell flag `initBit`.
 -/
+@[expose, nolint defsWithUnderscore]
 def toGraphWith (c : CompactCreativeSeq r) (initBit : Bool) :
     SimpleGraph (Σ i : Fin r, Fin (c.sizes i)) :=
   SimpleGraph.thresholdBagGraph initBit c.sizes
 
 /-- Decidable adjacency instance for `CompactCreativeSeq.toGraphWith`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelToGraphWithAdj (c : CompactCreativeSeq r) (initBit : Bool) :
     DecidableRel (c.toGraphWith initBit).Adj := fun u v ↦
   inferInstanceAs
@@ -264,15 +270,18 @@ theorem toGraphWith_adj (c : CompactCreativeSeq r) (initBit : Bool)
     {u v : Σ i : Fin r, Fin (c.sizes i)} :
     (c.toGraphWith initBit).Adj u v ↔
       u ≠ v ∧ SimpleGraph.thresholdBagType initBit (max u.1 v.1).val = true := by
-  rw [toGraphWith_def, SimpleGraph.thresholdBagGraph_adj]
+  rw [toGraphWith_def c initBit, SimpleGraph.thresholdBagGraph_adj]
 
 /-- Canonical connected threshold graph `C(a₁, ..., aᵣ)` associated to a compact creative
 sequence `c`, choosing `initBit = decide (Odd r)` so that the final cell is always a join cell.
 -/
-def toGraph (c : CompactCreativeSeq r) : SimpleGraph (Σ i : Fin r, Fin (c.sizes i)) :=
+@[expose, nolint defsWithUnderscore]
+def toGraph (c : CompactCreativeSeq r) :
+    SimpleGraph (Σ i : Fin r, Fin (c.sizes i)) :=
   c.toGraphWith (decide (Odd r))
 
 /-- Decidable adjacency instance for `CompactCreativeSeq.toGraph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelToGraphAdj (c : CompactCreativeSeq r) : DecidableRel c.toGraph.Adj :=
   fun u v ↦ inferInstanceAs
     (Decidable (u ≠ v ∧ SimpleGraph.thresholdBagType (decide (Odd r)) (max u.1 v.1).val = true))
@@ -285,10 +294,12 @@ lemma toGraph_def (c : CompactCreativeSeq r) : c.toGraph = c.toGraphWith (decide
 theorem toGraph_adj (c : CompactCreativeSeq r) {u v : Σ i : Fin r, Fin (c.sizes i)} :
     c.toGraph.Adj u v ↔
       u ≠ v ∧ SimpleGraph.thresholdBagType (decide (Odd r)) (max u.1 v.1).val = true := by
-  rw [toGraph_def, toGraphWith_adj]
+  rw [toGraph_def c, toGraphWith_adj c]
 
 /-- Canonical bijection `(Σ i : Fin r, Fin (c.sizes i)) ≃ Fin c.order`. -/
-def cellEquiv (c : CompactCreativeSeq r) : (Σ i : Fin r, Fin (c.sizes i)) ≃ Fin c.order :=
+@[expose, nolint defsWithUnderscore]
+def cellEquiv (c : CompactCreativeSeq r) :
+    (Σ i : Fin r, Fin (c.sizes i)) ≃ Fin c.order :=
   finSigmaFinEquiv.trans (finCongr c.order_def.symm)
 
 /-- Definitional expansion of `CompactCreativeSeq.cellEquiv`. -/
@@ -301,6 +312,7 @@ theorem cellEquiv_apply_val (c : CompactCreativeSeq r) (u : Σ i : Fin r, Fin (c
 
 /-- Binary creative sequence on `Fin c.order` obtained by repeating `thresholdBagType initBit i`
 for `c.sizes i` entries in cell `i`. -/
+@[expose, nolint defsWithUnderscore]
 def toBCS (c : CompactCreativeSeq r) (initBit : Bool) : Fin c.order → Bool :=
   fun k ↦ SimpleGraph.thresholdBagType initBit (c.cellEquiv.symm k).1.val
 
@@ -318,7 +330,7 @@ theorem toBCS_apply (c : CompactCreativeSeq r) (initBit : Bool) (k : Fin c.order
 theorem toBCS_cellEquiv (c : CompactCreativeSeq r) (initBit : Bool)
     (u : Σ i : Fin r, Fin (c.sizes i)) :
     c.toBCS initBit (c.cellEquiv u) = SimpleGraph.thresholdBagType initBit u.1.val := by
-  rw [toBCS_apply, Equiv.symm_apply_apply]
+  rw [toBCS_apply c initBit, Equiv.symm_apply_apply]
 
 private lemma prefixSum_mono {m : ℕ} (a : Fin m → ℕ) {p q : ℕ} (hpq : p ≤ q) (hq : q ≤ m) :
     (∑ i : Fin p, a ⟨i.val, by omega⟩) ≤ ∑ i : Fin q, a ⟨i.val, by omega⟩ := by
@@ -368,6 +380,7 @@ theorem isBinaryCreativeSeq_toBCS (c : CompactCreativeSeq r) (initBit : Bool) :
 
 /-- Explicit graph isomorphism between `c.toGraphWith initBit` and
 `SimpleGraph.thresholdSeqGraph (c.toBCS initBit)`. -/
+@[expose, nolint defsWithUnderscore]
 def toGraphWithIsoSeq (c : CompactCreativeSeq r) (initBit : Bool) :
     c.toGraphWith initBit ≃g SimpleGraph.thresholdSeqGraph (c.toBCS initBit) where
   toEquiv := c.cellEquiv
@@ -385,6 +398,7 @@ theorem toGraphWithIsoSeq_symm_apply (c : CompactCreativeSeq r) (initBit : Bool)
 
 /-- Explicit graph isomorphism between `c.toGraph` and
 `SimpleGraph.thresholdSeqGraph (c.toBCS (decide (Odd r)))`. -/
+@[expose, nolint defsWithUnderscore]
 def toGraphIsoSeq (c : CompactCreativeSeq r) :
     c.toGraph ≃g SimpleGraph.thresholdSeqGraph (c.toBCS (decide (Odd r))) :=
   c.toGraphWithIsoSeq (decide (Odd r))
@@ -426,6 +440,7 @@ private def bagTerm (initBit : Bool) (a : Fin r → ℕ) (i j : Fin r) : ℕ :=
   else (if SimpleGraph.thresholdBagType initBit j.val then a j else 0)
 
 /-- Common vertex degree in cell `i` of `c.toGraphWith initBit`. -/
+@[expose, nolint defsWithUnderscore]
 def cellDegree (c : CompactCreativeSeq r) (initBit : Bool) (i : Fin r) : ℕ :=
   ∑ j : Fin r,
     if j < i then (if SimpleGraph.thresholdBagType initBit i.val then c.sizes j else 0)
@@ -600,7 +615,9 @@ theorem card_range_degree_toGraphWith (c : CompactCreativeSeq r) (initBit : Bool
 
 /-- Equitable quotient matrix of `c.toGraphWith initBit` with respect to the cell projection
 `Sigma.fst`. -/
-def quotientMatrix (c : CompactCreativeSeq r) (initBit : Bool) : Matrix (Fin r) (Fin r) ℝ :=
+@[expose, nolint defsWithUnderscore]
+def quotientMatrix (c : CompactCreativeSeq r) (initBit : Bool) :
+    Matrix (Fin r) (Fin r) ℝ :=
   Matrix.of fun i j ↦
     if i = j then
       if SimpleGraph.thresholdBagType initBit i.val then ((c.sizes i - 1 : ℕ) : ℝ) else 0
@@ -671,6 +688,7 @@ theorem isEquitablePartition_toGraphWith (c : CompactCreativeSeq r) (initBit : B
 end CompactCreativeSeq
 
 /-- Benchmark compact creative sequence `C(2, 3, 4, 5, 6, 7)` on `27` vertices. -/
+@[nolint defsWithUnderscore]
 def ccs234567 : CompactCreativeSeq 6 :=
   ⟨![2, 3, 4, 5, 6, 7], by decide, by decide, fun i ↦ by fin_cases i <;> decide⟩
 
@@ -678,6 +696,7 @@ def ccs234567 : CompactCreativeSeq 6 :=
 theorem ccs234567_order : ccs234567.order = 27 := by rw [CompactCreativeSeq.order_def]; decide
 
 /-- Benchmark compact creative sequence `C(2, 1, 1, 5, 1, 3, 1)` on `14` vertices. -/
+@[nolint defsWithUnderscore]
 def ccs2115131 : CompactCreativeSeq 7 :=
   ⟨![2, 1, 1, 5, 1, 3, 1], by decide, by decide, fun i ↦ by fin_cases i <;> decide⟩
 
@@ -685,6 +704,7 @@ def ccs2115131 : CompactCreativeSeq 7 :=
 theorem ccs2115131_order : ccs2115131.order = 14 := by rw [CompactCreativeSeq.order_def]; decide
 
 /-- Benchmark compact creative sequence `C(2, 3, 4, 5)` on `14` vertices. -/
+@[nolint defsWithUnderscore]
 def ccs2345 : CompactCreativeSeq 4 :=
   ⟨![2, 3, 4, 5], by decide, by decide, fun i ↦ by fin_cases i <;> decide⟩
 

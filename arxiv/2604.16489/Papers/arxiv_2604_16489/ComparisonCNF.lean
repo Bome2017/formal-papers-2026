@@ -56,8 +56,8 @@ canonical `Cslib.Logic.PL.CNF`, `Cslib.Logic.PL.CNF.unitPropagate`, and
 - `Papers.arxiv_2604_16489.compareGtCNF_unitPropagate_eq_nil_of_pos_prefix` and
   `compareGtCNF_nil_mem_unitPropagate_of_neg_prefix`: full unit-propagation collapse and conflict
   detection (`main.tex:474, 495`).
-- `Papers.arxiv_2604_16489.tseitinCompare2CNF_unitPropagate_nonempty`: active residual clauses
-  under unit propagation in the 2-bit Tseitin encoding (`main.tex:472-474`).
+- `Papers.arxiv_2604_16489.tseitinCompare2CNF_unitPropagate_vs_compareGtCNF`: active residual
+  clauses under unit propagation in the 2-bit Tseitin encoding (`main.tex:472-474`).
 - `Papers.arxiv_2604_16489.not_equiv_paperLiteralAndIffClauses` and
   `not_satisfiable_paperLiteralTseitinCompare2CNF`: disproof of the literal 4-clause `∧`-iff rule
   at `main.tex:469`.
@@ -242,17 +242,17 @@ def canonT {L : ℕ} (x y : Fin L → Bool) (i : Fin L) : Bool :=
 (1-based `i = 1`). -/
 def compareGtBaseClauses (L : ℕ) (h0 : 0 < L) : CNF (CompVar L) :=
   let i0 : Fin L := ⟨0, h0⟩
-  [ -- (31) (x_1 ∧ ¬y_1) → T_1
+  [ -- (35) (x_1 ∧ ¬y_1) → T_1
     [(.x i0, false), (.y i0, true), (.t i0, true)],
-    -- (32) (x_1 ∧ y_1) → E_1
+    -- (36) (x_1 ∧ y_1) → E_1
     [(.x i0, false), (.y i0, false), (.e i0, true)],
-    -- (33) (¬x_1 ∧ ¬y_1) → E_1
+    -- (37) (¬x_1 ∧ ¬y_1) → E_1
     [(.x i0, true), (.y i0, true), (.e i0, true)],
-    -- (34) (¬x_1 ∧ y_1) → ¬E_1
+    -- (38) (¬x_1 ∧ y_1) → ¬E_1
     [(.x i0, true), (.y i0, false), (.e i0, false)],
-    -- (35) (¬x_1 ∧ y_1) → ¬T_1
+    -- (39) (¬x_1 ∧ y_1) → ¬T_1
     [(.x i0, true), (.y i0, false), (.t i0, false)],
-    -- (36) ¬(T_1 ∧ E_1)
+    -- (40) ¬(T_1 ∧ E_1)
     [(.t i0, false), (.e i0, false)] ]
 
 /-- Inductive step clauses `eq:compare-opt-7`–`eq:compare-opt-14` (`main.tex:484-491`) for bit
@@ -260,21 +260,21 @@ def compareGtBaseClauses (L : ℕ) (h0 : 0 < L) : CNF (CompVar L) :=
 def compareGtStepClauses (L : ℕ) (k : ℕ) (hk : k + 1 < L) : CNF (CompVar L) :=
   let ip : Fin L := ⟨k, Nat.lt_of_succ_lt hk⟩
   let ic : Fin L := ⟨k + 1, hk⟩
-  [ -- (37) ¬E_{i-1} → ¬E_i
+  [ -- (41) ¬E_{i-1} → ¬E_i
     [(.e ip, true), (.e ic, false)],
-    -- (38) ¬E_{i-1} → ¬T_i
+    -- (42) ¬E_{i-1} → ¬T_i
     [(.e ip, true), (.t ic, false)],
-    -- (39) (E_{i-1} ∧ x_i ∧ ¬y_i) → T_i
+    -- (43) (E_{i-1} ∧ x_i ∧ ¬y_i) → T_i
     [(.e ip, false), (.x ic, false), (.y ic, true), (.t ic, true)],
-    -- (40) (E_{i-1} ∧ x_i ∧ y_i) → E_i
+    -- (44) (E_{i-1} ∧ x_i ∧ y_i) → E_i
     [(.e ip, false), (.x ic, false), (.y ic, false), (.e ic, true)],
-    -- (41) (E_{i-1} ∧ ¬x_i ∧ ¬y_i) → E_i
+    -- (45) (E_{i-1} ∧ ¬x_i ∧ ¬y_i) → E_i
     [(.e ip, false), (.x ic, true), (.y ic, true), (.e ic, true)],
-    -- (42) (E_{i-1} ∧ ¬x_i ∧ y_i) → ¬E_i
+    -- (46) (E_{i-1} ∧ ¬x_i ∧ y_i) → ¬E_i
     [(.e ip, false), (.x ic, true), (.y ic, false), (.e ic, false)],
-    -- (43) (E_{i-1} ∧ ¬x_i ∧ y_i) → ¬T_i
+    -- (47) (E_{i-1} ∧ ¬x_i ∧ y_i) → ¬T_i
     [(.e ip, false), (.x ic, true), (.y ic, false), (.t ic, false)],
-    -- (44) ¬(E_{i-1} ∧ T_i ∧ E_i)
+    -- (48) ¬(E_{i-1} ∧ T_i ∧ E_i)
     [(.e ip, false), (.t ic, false), (.e ic, false)] ]
 
 /-- Defining clauses `eq:compare-opt-1`–`eq:compare-opt-14` (`main.tex:478-491`) across all bit

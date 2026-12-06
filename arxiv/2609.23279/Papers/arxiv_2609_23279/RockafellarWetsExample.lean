@@ -67,7 +67,7 @@ Anchored to Equation `(1)` and Section 3 of
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped NNReal ENNReal
@@ -415,14 +415,14 @@ theorem continuous_rockafellarWetsFun : Continuous rockafellarWetsFun := by
         (continuousAt_const.div continuousAt_id hx)))
 
 /-- The sequence `ℓ_n = 2 / (π (4n + 3))` where `rockafellarWetsFun` vanishes (Lemma 3.3). -/
-noncomputable def ellSeq (n : ℕ) : ℝ :=
+@[expose] noncomputable def ellSeq (n : ℕ) : ℝ :=
   2 / (Real.pi * (4 * (n : ℝ) + 3))
 
 /-- Definitional unfolding of `ellSeq`. -/
 theorem ellSeq_def (n : ℕ) : ellSeq n = 2 / (Real.pi * (4 * (n : ℝ) + 3)) := rfl
 
 /-- The sequence `m_n = 2 / (π (4n + 1))` of local maxima of `rockafellarWetsFun` (Lemma 3.3). -/
-noncomputable def mSeq (n : ℕ) : ℝ :=
+@[expose] noncomputable def mSeq (n : ℕ) : ℝ :=
   2 / (Real.pi * (4 * (n : ℝ) + 1))
 
 /-- Definitional unfolding of `mSeq`. -/

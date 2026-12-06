@@ -1,14 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Chandrima Kayal, Rajat Mittal, Sai Soumya
-   Nalli, Manaswi Paraashar, Karthikeya Polisetty, Jayalal Sarma, Nitin Saurabh, "Bounds for
-   Hardness Condensation in the Query Model", arXiv:2602.00754,
-   https://arxiv.org/abs/2602.00754. Original paper copyright (c) 2026 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Chandrima Kayal, Rajat Mittal, Manaswi
+   Paraashar, and Nitin Saurabh, "Hardness Condensation for Decision Tree Measures by Restrictions",
+   arXiv:2602.00754v1, https://arxiv.org/abs/2602.00754v1. Original paper copyright (c) 2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
 -/
 
 public import CslibFrontier.Computability.QueryComplexity.Midrijanis
@@ -16,8 +15,8 @@ public import CslibFrontier.Computability.QueryComplexity.Randomized.Nisan
 public import CslibFrontier.Computability.QueryComplexity.SensitivityBounds
 public import Papers.arxiv_2602_00754.Measures
 public import Papers.arxiv_2602_00754.UnambiguousCert
-public import Papers.arxiv_2602_00754.SpectralBounds
 public import Papers.arxiv_2602_00754.QuantumQuery
+import Papers.arxiv_2602_00754.SpectralBounds
 import CslibFrontier.Foundations.BooleanAnalysis.Mobius
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.Linarith
@@ -28,10 +27,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Positive Results for Hardness Condensation
 
-This module formalizes Section 5 (`sec:positive-results`) of arXiv:2602.00754 ("Bounds for
-Hardness Condensation in the Query Model"), establishing stronger lossless hardness condensation
-for sensitivity and degree and deducing polynomial hardness condensation lower bounds for all 13
-complexity measures considered in Theorem `thm:exponent-lb`.
+This module formalizes Section 5 (`sec:positive-results`) of arXiv:2602.00754v1 ("Hardness
+Condensation for Decision Tree Measures by Restrictions"), establishing stronger lossless hardness
+condensation for sensitivity and degree and deducing polynomial hardness condensation lower bounds
+for all 13 complexity measures considered in Theorem `thm:exponent-lb`.
 
 ## Main results
 

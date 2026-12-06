@@ -61,17 +61,17 @@ Continuity of Real Functions"* (`arXiv:2608.16942`):
 ## Source correspondence
 
 * `s12_characterizing.tex`:
-  - `\label{thm:qcont-char}`: `isTauQContinuous_tfae`,
+  - Theorem 8.1: `isTauQContinuous_tfae`,
     `isTauQContinuous_iff_forall_continuous_ratLine`,
     `isTauQContinuous_iff_forall_continuous_ratSeg`,
     `isTauQContinuous_iff_forall_continuousOn_ratLine`,
     `isTauQContinuous_iff_forall_continuousOn_ratSeg`.
-  - `\label{character-qcont}` parts (1) & (2):
+  - Theorem 8.2 parts (1) & (2):
     `bilateralQWitness`, `isBilaterallyQContinuous_iff_forall_exists_continuous_ratLine`.
-  - `\label{character-qcont}` parts (3) & (4):
+  - Theorem 8.2 parts (3) & (4):
     `qWitness`, `qWitnessDiscontinuitySet`,
-    `\label{lem:Gab-continuous-on-line}` (`qWitness_eq_and_continuousAt_of_mem_ratLine`),
-    `\label{lem:D-no-left-accumulation}` (`disjoint_qWitnessDiscontinuitySet_Ioo_left` and right
+    Lemma 8.3 (`qWitness_eq_and_continuousAt_of_mem_ratLine`),
+    Lemma 8.4 (`disjoint_qWitnessDiscontinuitySet_Ioo_left` and right
     analog `disjoint_qWitnessDiscontinuitySet_Ioo_right`),
     `isBilaterallyQContinuousAt_of_not_mem_discontinuitySet`,
     `isQContinuousAt_of_isolated_discontinuitySet`,
@@ -79,7 +79,7 @@ Continuity of Real Functions"* (`arXiv:2608.16942`):
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_16942
 
@@ -186,7 +186,7 @@ theorem isClosed_and_isDiscrete_iff_forall_exists_Ioo (D : Set ℝ) :
 
 end Helpers
 
-/-! ### 2. Characterization of $\tau_{\mathbb{Q}}$-Continuity (`\label{thm:qcont-char}`) -/
+/-! ### 2. Characterization of $\tau_{\mathbb{Q}}$-Continuity (Theorem 8.1) -/
 
 section TauQCharacterization
 
@@ -323,6 +323,7 @@ section BilateralCharacterization
 
 /-- The limit `lim_{z → t, z ∈ ratLine a b} f z` used to extend `f|_{ratLine a b}` to a globally
 continuous witness when `f` is bilaterally $\mathbb{Q}$-continuous. -/
+@[expose]
 noncomputable def bilateralQWitness (f : ℝ → ℝ) (a b t : ℝ) : ℝ :=
   limUnder (𝓝[ratLine a b] t) f
 
@@ -407,6 +408,7 @@ noncomputable def qWitness (f : ℝ → ℝ) (a b z : ℝ) : ℝ := by
 
 /-- The joint discontinuity set `{z : ℝ | ∃ x y : ℝ, x < y ∧ ¬ ContinuousAt (G x y) z}` of a
 chordwise family `G : ℝ → ℝ → ℝ → ℝ`. -/
+@[expose]
 def qWitnessDiscontinuitySet (G : ℝ → ℝ → ℝ → ℝ) : Set ℝ :=
   {z : ℝ | ∃ x y : ℝ, x < y ∧ ¬ ContinuousAt (G x y) z}
 

@@ -27,7 +27,7 @@ across all reduction and strategy proofs in *A Weak Solution of Inverse Treblecr
 2. **Option matching and terminal positions**: `IsOptionSymmetric`, `equiv_of_option_matching`,
    `equiv_zero_of_isEmpty`, `sgValue_eq_zero_of_isEmpty`, `isEmpty_legalMove_of_hasThreeInARow`,
    and structural `PGame.Relabelling` builders `treblecrossSumRelabellingMk`,
-   `relabelling_of_moveEquiv`, `relabelling_add_of_moveEquiv_valid`.
+   `relabellingOfMoveEquiv`, `relabellingAddOfMoveEquivValid`.
 3. **List-slice and `HasThreeInARow` separation lemmas**: index/slice helpers and
    three-in-a-row separation equivalences for all reduction patterns (`X1X`, `XX1`, `1XX1`, `X1XX`,
    `X2X`, `X4X`).
@@ -41,8 +41,8 @@ across all reduction and strategy proofs in *A Weak Solution of Inverse Treblecr
 - `Papers.«arxiv-2604.16759».sumGame`: disjunctive sum of a list of boards.
 - `Papers.«arxiv-2604.16759».IsOptionSymmetric`,
   `Papers.«arxiv-2604.16759».equiv_of_option_matching`,
-  `Papers.«arxiv-2604.16759».relabelling_of_moveEquiv`,
-  `Papers.«arxiv-2604.16759».relabelling_add_of_moveEquiv_valid`: equivalence and relabelling tools.
+  `Papers.«arxiv-2604.16759».relabellingOfMoveEquiv`,
+  `Papers.«arxiv-2604.16759».relabellingAddOfMoveEquivValid`: equivalence and relabelling tools.
 - `Papers.«arxiv-2604.16759».hasThreeInARow_X1X_append`,
   `Papers.«arxiv-2604.16759».hasThreeInARow_append_X1X_append`,
   `Papers.«arxiv-2604.16759».hasThreeInARow_XX1_append`,
@@ -424,7 +424,7 @@ noncomputable def treblecrossSumRelabellingMk {w u v : Board}
       exact hR _ m₂ (e.apply_symm_apply _)
 
 /-- General structural `Relabelling` builder for unary board reductions `f w ≃ᵣ g w`. -/
-noncomputable def relabelling_of_moveEquiv (f g : Board → Board)
+noncomputable def relabellingOfMoveEquiv (f g : Board → Board)
     (e : ∀ w, LegalMove (f w) ≃ LegalMove (g w))
     (hstep : ∀ w (m : LegalMove (f w)),
       ∃ w', emptyCount (f w') < emptyCount (f w) ∧
@@ -452,7 +452,7 @@ noncomputable def relabelling_of_moveEquiv (f g : Board → Board)
 
 /-- General structural `Relabelling` builder for binary splitting reductions on valid boards
 `f w v ≃ᵣ g₁ w + g₂ v`. -/
-noncomputable def relabelling_add_of_moveEquiv_valid
+noncomputable def relabellingAddOfMoveEquivValid
     (f : Board → Board → Board) (g₁ g₂ : Board → Board)
     (e : ∀ w v, IsValidBoard (f w v) → LegalMove (f w v) ≃ LegalMove (g₁ w) ⊕ LegalMove (g₂ v))
     (hstepL : ∀ w v (hv : IsValidBoard (f w v)) (m : LegalMove (f w v)) (m₁ : LegalMove (g₁ w)),

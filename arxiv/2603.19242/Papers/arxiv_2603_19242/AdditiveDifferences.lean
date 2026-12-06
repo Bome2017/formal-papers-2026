@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eszter Gselmann, Tomasz Małolepszy, Janusz
-   Matkowski, "Perturbations of Cauchy differences", arXiv:2603.19242,
+   Matkowski, "Perturbations of Cauchy differences", arXiv:2603.19242 (v1),
    https://arxiv.org/abs/2603.19242. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,63 +15,69 @@ public import Papers.arxiv_2603_19242.Defs
 /-!
 # Additive Cauchy Differences with Biadditive and Functional Perturbations
 
-Formalization of `Propositions 1–3`, `Corollaries 1–5`, and `Remark 2` from Section 2.1 of Eszter
-Gselmann, Tomasz Małolepszy, and Janusz Matkowski, *Perturbations of Cauchy differences*
-(`arXiv:2603.19242`), characterizing solutions to additive Cauchy difference equations on
-semigroups, subsemigroups, subgroups, and fields.
+Formalization of `Propositions 1–3`, `Corollaries 1–5`, and the remark after `Proposition 3` from
+Section 2.1 (`Cauchy_differences.tex:284-631`) of Eszter Gselmann, Tomasz Małolepszy, and Janusz
+Matkowski, *Perturbations of Cauchy differences* (`arXiv:2603.19242v1`), characterizing solutions
+to additive Cauchy difference equations on semigroups, subsemigroups, subgroups, and fields.
 
 ## Main declarations
 
-- `Papers.«arxiv-2603.19242».exists_additive_of_cauchyDiff_eq_biadditive` (`Proposition 1`):
+- `Papers.arxiv_2603_19242.exists_additive_of_cauchyDiff_eq_biadditive` (`Proposition 1`):
   solutions of `f (x + y) - f x - f y = B x y` on a semigroup into a field (`2 ≠ 0`) have the
   form `f x = (1 / 2) * B x x + a x` with `a` additive.
-- `Papers.«arxiv-2603.19242».exists_additive_of_subsemigroup_cauchyDiff_eq_mul` (`Corollary 1`):
+- `Papers.arxiv_2603_19242.exists_additive_of_subsemigroup_cauchyDiff_eq_mul` (`Corollary 1`):
   specialization to `B(x, y) = α * x * y` on an additive subsemigroup of a field.
-- `Papers.«arxiv-2603.19242».eq_zero_and_isMulAdditive_of_subsemigroup_cauchyDiff_eq_mul`
+- `Papers.arxiv_2603_19242.eq_zero_and_isMulAdditive_of_subsemigroup_cauchyDiff_eq_mul`
   (`Corollary 2`): `f (x * y) - f x - f y = α * x * y` on a nontrivial multiplicative
   subsemigroup forces `α = 0` and multiplicative additivity of `f`.
-- `Papers.«arxiv-2603.19242».exists_additive_and_unique_extension_of_Ioi_add_cauchyDiff_eq_mul` and
-  `Papers.«arxiv-2603.19242».eq_zero_and_unique_mul_extension_of_Ioi_mul_cauchyDiff_eq_mul`
+- `Papers.arxiv_2603_19242.exists_additive_and_unique_extension_of_Ioi_add_cauchyDiff_eq_mul` and
+  `Papers.arxiv_2603_19242.eq_zero_and_unique_mul_extension_of_Ioi_mul_cauchyDiff_eq_mul`
   (Remark after `Corollary 2`): specialization to `(0, +∞)` under addition and multiplication
-  and unique extension of solutions to `ℝ`.
-- `Papers.«arxiv-2603.19242».exists_additive_of_real_cauchyDiff_eq_mul` (`Corollary 3`),
-  `Papers.«arxiv-2603.19242».eq_zero_and_log_of_mulDomain_cauchyDiff_eq_mul` (`Corollary 4`),
-  `Papers.«arxiv-2603.19242».eq_zero_of_real_mul_cauchyDiff_eq_mul` (`Corollary 5`): real-line
+  and unique extension to `ℝ` (for addition) or `ℝ \ {0}` with `ft 0 = 0` (for multiplication).
+- `Papers.arxiv_2603_19242.exists_additive_of_real_cauchyDiff_eq_mul` (`Corollary 3`),
+  `Papers.arxiv_2603_19242.eq_zero_and_log_of_mulDomain_cauchyDiff_eq_mul` (`Corollary 4`),
+  `Papers.arxiv_2603_19242.eq_zero_of_real_mul_cauchyDiff_eq_mul` (`Corollary 5`): real-line
   and multiplicative-domain specializations.
-- `Papers.«arxiv-2603.19242».exists_isMulAdditive_of_subgroup_cauchyDiff_eq_apply_mul`
+- `Papers.arxiv_2603_19242.exists_isMulAdditive_of_subgroup_cauchyDiff_eq_apply_mul`
   (`Proposition 2`): solutions of `f (x * y) - f x - f y = α (x * y)` on a subgroup of `𝔽ˣ`.
-- `Papers.«arxiv-2603.19242».exists_additive_of_field_cauchyDiff_eq_apply_mul` (`Proposition 3`):
+- `Papers.arxiv_2603_19242.exists_additive_of_field_cauchyDiff_eq_apply_mul` (`Proposition 3`):
   solutions of `f (x + y) - f x - f y = α (x * y)` on a field (`2 ≠ 0`, repaired `- γ` sign;
   see `README.md` Formalization Notes Item 1), paired with
-  `Papers.«arxiv-2603.19242».counterexample_prop3_unamended`.
-- `Papers.«arxiv-2603.19242».eq_zero_or_const_of_field_cauchyDiff_eq_mul_self` (`Remark 2`):
-  cocycle dichotomy `α 0 = 0` or `α` constant for `f (x + y) - f x - f y = α x * α y`.
+  `Papers.arxiv_2603_19242.counterexample_prop3_unamended`.
+- `Papers.arxiv_2603_19242.eq_zero_or_const_of_field_cauchyDiff_eq_mul_self` (Remark after
+  `Proposition 3`): cocycle dichotomy `α 0 = 0` or `α` constant for
+  `f (x + y) - f x - f y = α x * α y`.
 
 ## Source correspondence
 
-- `Cauchy_differences.tex` (`arXiv:2603.19242`, Section 2.1):
-  - `\label{prop_biadditive}`: `exists_additive_of_cauchyDiff_eq_biadditive`.
-  - `\label{cor1}`: `exists_additive_of_subsemigroup_cauchyDiff_eq_mul`.
-  - `\label{lem_exp_difference}`:
+- `Cauchy_differences.tex` (`arXiv:2603.19242v1`, Section 2.1):
+  - Proposition 1 (`Cauchy_differences.tex:284-298`):
+    `exists_additive_of_cauchyDiff_eq_biadditive`.
+  - Corollary 1 (`Cauchy_differences.tex:334-345`):
+    `exists_additive_of_subsemigroup_cauchyDiff_eq_mul`.
+  - Corollary 2 (`Cauchy_differences.tex:348-359`):
     `eq_zero_and_isMulAdditive_of_subsemigroup_cauchyDiff_eq_mul`.
-  - Remark after `\label{lem_exp_difference}`:
+  - Remark after Corollary 2 (`Cauchy_differences.tex:392-395`):
     `exists_additive_and_unique_extension_of_Ioi_add_cauchyDiff_eq_mul`,
     `eq_zero_and_unique_mul_extension_of_Ioi_mul_cauchyDiff_eq_mul`.
-  - `\label{cor_add}`: `exists_additive_of_real_cauchyDiff_eq_mul`.
-  - `\label{cor_exp_positive}`: `eq_zero_and_log_of_mulDomain_cauchyDiff_eq_mul`.
-  - `\label{cor_exp_real}`: `eq_zero_of_real_mul_cauchyDiff_eq_mul`.
-  - `\label{prop2}`: `exists_isMulAdditive_of_subgroup_cauchyDiff_eq_apply_mul`.
-  - `\label{prop3}`: `exists_additive_of_field_cauchyDiff_eq_apply_mul`,
-    `counterexample_prop3_unamended`.
-  - Remark after `\label{prop3}`: `eq_zero_or_const_of_field_cauchyDiff_eq_mul_self`.
+  - Corollary 3 (`Cauchy_differences.tex:401-417`): `exists_additive_of_real_cauchyDiff_eq_mul`.
+  - Corollary 4 (`Cauchy_differences.tex:426-438`):
+    `eq_zero_and_log_of_mulDomain_cauchyDiff_eq_mul`.
+  - Corollary 5 (`Cauchy_differences.tex:447-455`): `eq_zero_of_real_mul_cauchyDiff_eq_mul`.
+  - Proposition 2 (`Cauchy_differences.tex:464-483`):
+    `exists_isMulAdditive_of_subgroup_cauchyDiff_eq_apply_mul`.
+  - Proposition 3 (`Cauchy_differences.tex:520-544`):
+    `exists_additive_of_field_cauchyDiff_eq_apply_mul`, `counterexample_prop3_unamended`.
+  - Remark after Proposition 3 (`Cauchy_differences.tex:616-631`):
+    `eq_zero_or_const_of_field_cauchyDiff_eq_mul_self`.
 
 ## Formalization Notes
 
-See `Papers/arxiv-2603.19242/README.md` (`## Formalization Notes`, Item 1: `\label{prop3}` sign
-of `γ`).
+See `README.md` (`## Formalization Notes`, Item 1: Proposition 3 sign of `γ`; Items 5, 7–8:
+structural guards and `(0, +∞)` multiplicative extension).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_19242
 
@@ -79,10 +85,10 @@ namespace Papers.arxiv_2603_19242
 
 section BiadditiveAndQuadratic
 
-/-- **Proposition 1 (`\label{prop_biadditive}`)**: Let `(S, +)` be a semigroup, `(𝔽, +, ·)` a
-field (`2 ≠ 0`), and `B : S → S → 𝔽` a symmetric biadditive function. If `f : S → 𝔽` satisfies
-`f (x + y) - f x - f y = B x y` for all `x, y : S`, then there exists an additive function
-`a : S → 𝔽` such that `f x = (2 : 𝔽)⁻¹ * B x x + a x` for all `x : S`. -/
+/-- **Proposition 1 (`Cauchy_differences.tex:284-298`)**: Let `(S, +)` be a semigroup,
+`(𝔽, +, ·)` a field (`2 ≠ 0`), and `B : S → S → 𝔽` a symmetric biadditive function. If `f : S → 𝔽`
+satisfies `f (x + y) - f x - f y = B x y` for all `x, y : S`, then there exists an additive
+function `a : S → 𝔽` such that `f x = (2 : 𝔽)⁻¹ * B x x + a x` for all `x : S`. -/
 theorem exists_additive_of_cauchyDiff_eq_biadditive {S 𝔽 : Type*} [AddSemigroup S] [Field 𝔽]
     (h2 : (2 : 𝔽) ≠ 0) {B : S → S → 𝔽} (hbi : Function.IsBiadditive B)
     (hsym : ∀ x y : S, B x y = B y x) {f : S → 𝔽}
@@ -100,8 +106,8 @@ theorem exists_additive_of_cauchyDiff_eq_biadditive {S 𝔽 : Type*} [AddSemigro
   rw [hpol x y] at hxy
   linear_combination hxy
 
-/-- **Corollary 1 (`\label{cor1}`)**: Let `(𝔽, +, ·)` be a field (`2 ≠ 0`), `(S, +)` a
-subsemigroup of `(𝔽, +)`, and `α : 𝔽`. If `f : S → 𝔽` satisfies
+/-- **Corollary 1 (`Cauchy_differences.tex:334-345`)**: Let `(𝔽, +, ·)` be a field (`2 ≠ 0`),
+`(S, +)` a subsemigroup of `(𝔽, +)`, and `α : 𝔽`. If `f : S → 𝔽` satisfies
 `f (x + y) - f x - f y = α * x * y` for all `x, y : S`, then there exists an additive function
 `a : S → 𝔽` such that `f x = (α / 2) * x ^ 2 + a x` for all `x : S`. -/
 theorem exists_additive_of_subsemigroup_cauchyDiff_eq_mul {𝔽 : Type*} [Field 𝔽]
@@ -120,7 +126,7 @@ theorem exists_additive_of_subsemigroup_cauchyDiff_eq_mul {𝔽 : Type*} [Field 
   dsimp [B]
   ring
 
-/-- **Corollary 2 (`\label{lem_exp_difference}`)**: Let `(𝔽, +, ·)` be a field, `(S, ·)` a
+/-- **Corollary 2 (`Cauchy_differences.tex:348-359`)**: Let `(𝔽, +, ·)` be a field, `(S, ·)` a
 nontrivial subsemigroup of `(𝔽, ·)`, and `α : 𝔽`. If `f : S → 𝔽` satisfies
 `f (x * y) - f x - f y = α * x * y` for all `x, y : S`, then `α = 0` and `f` is additive on
 `(S, ·)`. -/
@@ -161,10 +167,10 @@ theorem eq_zero_and_isMulAdditive_of_subsemigroup_cauchyDiff_eq_mul {𝔽 : Type
   rw [hα, zero_mul, zero_mul] at huv
   linear_combination huv
 
-/-- **Remark after Corollary 2 (`\label{lem_exp_difference}`, additive `(0, +∞)`)**: If `f : ℝ → ℝ`
-satisfies `f (x + y) - f x - f y = α * x * y` for all `x, y ∈ (0, +∞)`, then there exists an
-additive function `a : ℝ → ℝ` on `(0, +∞)` such that `f x = (α / 2) * x ^ 2 + a x` for all
-`x ∈ (0, +∞)`, and `f` extends uniquely to a solution `ft : ℝ → ℝ` on all of `ℝ`. -/
+/-- **Remark after Corollary 2 (`Cauchy_differences.tex:392-395`, additive `(0, +∞)`)**: If
+`f : ℝ → ℝ` satisfies `f (x + y) - f x - f y = α * x * y` for all `x, y ∈ (0, +∞)`, then there
+exists an additive function `a : ℝ → ℝ` on `(0, +∞)` such that `f x = (α / 2) * x ^ 2 + a x`
+for all `x ∈ (0, +∞)`, and `f` extends uniquely to a solution `ft : ℝ → ℝ` on all of `ℝ`. -/
 theorem exists_additive_and_unique_extension_of_Ioi_add_cauchyDiff_eq_mul (α : ℝ) {f : ℝ → ℝ}
     (hf : ∀ x ∈ Set.Ioi (0 : ℝ), ∀ y ∈ Set.Ioi (0 : ℝ), f (x + y) - f x - f y = α * x * y) :
     (∃ a : ℝ → ℝ, (∀ x ∈ Set.Ioi (0 : ℝ), ∀ y ∈ Set.Ioi (0 : ℝ), a (x + y) = a x + a y) ∧
@@ -276,11 +282,11 @@ theorem exists_additive_and_unique_extension_of_Ioi_add_cauchyDiff_eq_mul (α : 
   · exact hg0.trans hft0.symm
   · exact (hg_pos x hx).trans (hft_pos x hx).symm
 
-/-- **Remark after Corollary 2 (`\label{lem_exp_difference}`, multiplicative `(0, +∞)`)**: If
+/-- **Remark after Corollary 2 (`Cauchy_differences.tex:392-395`, multiplicative `(0, +∞)`)**: If
 `f : ℝ → ℝ` satisfies `f (x * y) - f x - f y = α * x * y` for all `x, y ∈ (0, +∞)`, then `α = 0`,
 `f (x * y) = f x + f y` for all `x, y ∈ (0, +∞)`, and `f` extends uniquely to a function
 `ft : ℝ → ℝ` with `ft 0 = 0` satisfying `ft (x * y) - ft x - ft y = α * x * y` for all nonzero
-`x, y : ℝ`. -/
+`x, y : ℝ` (see `README.md` Formalization Notes Item 8). -/
 theorem eq_zero_and_unique_mul_extension_of_Ioi_mul_cauchyDiff_eq_mul (α : ℝ) {f : ℝ → ℝ}
     (hf : ∀ x ∈ Set.Ioi (0 : ℝ), ∀ y ∈ Set.Ioi (0 : ℝ), f (x * y) - f x - f y = α * x * y) :
     α = 0 ∧ (∀ x ∈ Set.Ioi (0 : ℝ), ∀ y ∈ Set.Ioi (0 : ℝ), f (x * y) = f x + f y) ∧
@@ -331,7 +337,7 @@ theorem eq_zero_and_unique_mul_extension_of_Ioi_mul_cauchyDiff_eq_mul (α : ℝ)
   · exact hg0.trans hft0.symm
   · exact (hg_pos x hx).trans (hft_pos x hx).symm
 
-/-- **Corollary 3 (`\label{cor_add}`)**: If `f : ℝ → ℝ` satisfies
+/-- **Corollary 3 (`Cauchy_differences.tex:401-417`)**: If `f : ℝ → ℝ` satisfies
 `f (x + y) - f x - f y = α * x * y` for all `x, y : ℝ`, then there exists an additive function
 `a : ℝ → ℝ` such that `f x = (α / 2) * x ^ 2 + a x` for all `x : ℝ`. -/
 theorem exists_additive_of_real_cauchyDiff_eq_mul (α : ℝ) {f : ℝ → ℝ}
@@ -344,7 +350,7 @@ theorem exists_additive_of_real_cauchyDiff_eq_mul (α : ℝ) {f : ℝ → ℝ}
   exact ⟨fun x ↦ a ⟨x, trivial⟩, fun x y ↦ ha ⟨x, trivial⟩ ⟨y, trivial⟩,
     fun x ↦ hrep ⟨x, trivial⟩⟩
 
-/-- **Corollary 4 (`\label{cor_exp_positive}`)**: For `D ∈ {ℝˣ, (0, +∞)}` and `α : ℝ`, if
+/-- **Corollary 4 (`Cauchy_differences.tex:426-438`)**: For `D ∈ {ℝˣ, (0, +∞)}` and `α : ℝ`, if
 `f : ℝ → ℝ` satisfies `f (x * y) - f x - f y = α * x * y` for all `x, y ∈ D`, then `α = 0` and
 `f (x * y) = f x + f y` for all `x, y ∈ D`. -/
 theorem eq_zero_and_log_of_mulDomain_cauchyDiff_eq_mul {D : Set ℝ}
@@ -367,7 +373,7 @@ theorem eq_zero_and_log_of_mulDomain_cauchyDiff_eq_mul {D : Set ℝ}
     (f := fun x : S ↦ f x) (fun x y ↦ hf x x.2 y y.2)
   exact ⟨hα, fun x hx y hy ↦ hadd ⟨x, hx⟩ ⟨y, hy⟩⟩
 
-/-- **Corollary 5 (`\label{cor_exp_real}`)**: If `f : ℝ → ℝ` satisfies
+/-- **Corollary 5 (`Cauchy_differences.tex:447-455`)**: If `f : ℝ → ℝ` satisfies
 `f (x * y) - f x - f y = α * x * y` for all `x, y : ℝ`, then `α = 0` and `f x = 0` for all
 `x : ℝ`. -/
 theorem eq_zero_of_real_mul_cauchyDiff_eq_mul (α : ℝ) {f : ℝ → ℝ}
@@ -394,10 +400,10 @@ end BiadditiveAndQuadratic
 
 section FunctionalInhomogeneities
 
-/-- **Proposition 2 (`\label{prop2}`)**: Let `𝔽` be a field and `(S, ·)` a subgroup of `𝔽ˣ`. If
-`f, α : S → 𝔽` satisfy `f (x * y) - f x - f y = α (x * y)` for all `x, y : S`, then there exists
-an additive function `a : S → 𝔽` (`IsMulAdditive a`) such that `α x = -f 1` and
-`f x = a x + f 1` for all `x : S`. -/
+/-- **Proposition 2 (`Cauchy_differences.tex:464-483`)**: Let `𝔽` be a field and `(S, ·)` a
+subgroup of `𝔽ˣ`. If `f, α : S → 𝔽` satisfy `f (x * y) - f x - f y = α (x * y)` for all
+`x, y : S`, then there exists an additive function `a : S → 𝔽` (`IsMulAdditive a`) such that
+`α x = -f 1` and `f x = a x + f 1` for all `x : S`. -/
 theorem exists_isMulAdditive_of_subgroup_cauchyDiff_eq_apply_mul {𝔽 : Type*} [Field 𝔽]
     (S : Subgroup 𝔽ˣ) {f α : S → 𝔽}
     (h : ∀ x y : S, f (x * y) - f x - f y = α (x * y)) :
@@ -1068,10 +1074,11 @@ private lemma eq_zero_of_isAddTwoCocycle_of_mul_left {𝔽 : Type*} [Field 𝔽]
   rw [hneg_y x y] at hg_neg
   exact neg_eq_zero.mp hg_neg
 
-/-- **Proposition 3 (`\label{prop3}`, repaired sign; see `README.md` Formalization Notes Item 1)**:
-Let `𝔽` be a field (`2 ≠ 0`). If `f, α : 𝔽 → 𝔽` satisfy `f (x + y) - f x - f y = α (x * y)` for
-all `x, y : 𝔽`, then there exist a constant `γ : 𝔽` and additive functions `a, A : 𝔽 → 𝔽` such that
-`α x = a x + γ` and `f x = (2 : 𝔽)⁻¹ * a (x ^ 2) + A x - γ` for all `x : 𝔽`. -/
+/-- **Proposition 3 (`Cauchy_differences.tex:520-544`, repaired sign; see `README.md` Formalization
+Notes Item 1)**: Let `𝔽` be a field (`2 ≠ 0`). If `f, α : 𝔽 → 𝔽` satisfy
+`f (x + y) - f x - f y = α (x * y)` for all `x, y : 𝔽`, then there exist a constant `γ : 𝔽` and
+additive functions `a, A : 𝔽 → 𝔽` such that `α x = a x + γ` and
+`f x = (2 : 𝔽)⁻¹ * a (x ^ 2) + A x - γ` for all `x : 𝔽`. -/
 theorem exists_additive_of_field_cauchyDiff_eq_apply_mul {𝔽 : Type*} [Field 𝔽]
     (h2 : (2 : 𝔽) ≠ 0) {f α : 𝔽 → 𝔽}
     (h : ∀ x y : 𝔽, f (x + y) - f x - f y = α (x * y)) :

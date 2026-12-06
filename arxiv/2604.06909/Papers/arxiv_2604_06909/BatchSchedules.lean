@@ -71,10 +71,10 @@ Nonexpansive Fixed Point Problems* (`arXiv:2604.06909v1`).
 
 Read against `iiduka2026_v1.tex` (`arXiv:2604.06909v1`):
 
-- `\label{increasing}` and `\label{B_value}` (lines 818–837):
+- Increasing batch-size schedule and bound `B` (Section 3.1, lines 818–837):
   `polyBatchReal`, `polyBatchNat`, `expBatchReal`, `expBatchNat`,
   `not_summable_const_inv_sqrt`, counterexamples, and repaired upper bounds.
-- `\label{rate}` and Section 3.2.1 concrete convergence rates (lines 908–947):
+- Concrete convergence-rate bound and Section 3.2.1 rates (lines 908–947):
   `constStepSize_rate_bound_le`, `isBigO_constStepSize_rate`,
   `isBigO_diminishingStepSize_rate_of_lt_half_sharp`,
   `isBigO_diminishingStepSize_rate_of_lt_half`,
@@ -83,8 +83,7 @@ Read against `iiduka2026_v1.tex` (`arXiv:2604.06909v1`):
 
 ## Formalization Notes
 
-In `arXiv:2604.06909v1`, Section 3.1 (`\label{increasing}` and `\label{B_value}`, lines 826–835) and
-Section 3.2.1 (line 925):
+In `arXiv:2604.06909v1`, Section 3.1 (lines 826–835) and Section 3.2.1 (line 925):
 
 1. For polynomial batch sizes `b_k = (a k + b_0)^c`, summability of `1 / √b_k = (a k + b_0)^{-c/2}`
    requires `c > 2` rather than `c > 1`. At `a = 1, b_0 = 1, c = 2`, the positive integer batch
@@ -101,14 +100,14 @@ Section 3.2.1 (line 925):
    (`sum_inv_sqrt_expBatchNat_gt_paper_bound`). The exact series value and universal partial-sum
    upper bound is `√δ / ((√δ - 1) √b_0)` (`tsum_inv_sqrt_expBatchReal`,
    `sum_inv_sqrt_expBatchReal_le`).
-3. In Section 3.2.1 (line 925), for `a ∈ (0, 1 / 2)` the lower bound in `\label{diminishing}` has
-   dominant term `((K + 1)^{1 - a} - 1) / (1 - a)` since `1 - a > 1 - 2a`, yielding the sharper
-   asymptotic rate `O(1 / √(K^{1 - a}))` (`isBigO_diminishingStepSize_rate_of_lt_half_sharp`) in
-   addition to the valid stated upper bound `O(1 / √(K^{1 - 2a}))`
-   (`isBigO_diminishingStepSize_rate_of_lt_half`).
+3. In Section 3.2.1 (line 925), for `a ∈ (0, 1 / 2)` the lower bound for the diminishing
+   step-size partial sum (lines 803–816) has dominant term `((K + 1)^{1 - a} - 1) / (1 - a)` since
+   `1 - a > 1 - 2a`, yielding the sharper asymptotic rate `O(1 / √(K^{1 - a}))`
+   (`isBigO_diminishingStepSize_rate_of_lt_half_sharp`) in addition to the valid stated upper bound
+   `O(1 / √(K^{1 - 2a}))` (`isBigO_diminishingStepSize_rate_of_lt_half`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_06909
 
@@ -118,46 +117,42 @@ open scoped BigOperators
 /-! ### 1. Batch-Size Schedule Definitions and Positivity -/
 
 /-- Real-valued polynomial batch-size profile `(a k + b₀)^c`. -/
-noncomputable def polyBatchReal (a b₀ c : ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def polyBatchReal (a b₀ c : ℝ) (k : ℕ) : ℝ :=
   (a * (k : ℝ) + b₀) ^ c
 
 theorem polyBatchReal_def (a b₀ c : ℝ) :
     polyBatchReal a b₀ c = fun k : ℕ ↦ (a * (k : ℝ) + b₀) ^ c := rfl
 
-@[simp, grind =]
 theorem polyBatchReal_apply (a b₀ c : ℝ) (k : ℕ) :
     polyBatchReal a b₀ c k = (a * (k : ℝ) + b₀) ^ c := rfl
 
 /-- Integer-valued polynomial batch-size schedule `(a k + b₀)^c`. -/
-def polyBatchNat (a b₀ c : ℕ) (k : ℕ) : ℕ :=
+@[expose] def polyBatchNat (a b₀ c : ℕ) (k : ℕ) : ℕ :=
   (a * k + b₀) ^ c
 
 theorem polyBatchNat_def (a b₀ c : ℕ) :
     polyBatchNat a b₀ c = fun k ↦ (a * k + b₀) ^ c := rfl
 
-@[simp, grind =]
 theorem polyBatchNat_apply (a b₀ c : ℕ) (k : ℕ) :
     polyBatchNat a b₀ c k = (a * k + b₀) ^ c := rfl
 
 /-- Real-valued exponential batch-size profile `b₀ δ^k`. -/
-noncomputable def expBatchReal (b₀ δ : ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def expBatchReal (b₀ δ : ℝ) (k : ℕ) : ℝ :=
   b₀ * δ ^ k
 
 theorem expBatchReal_def (b₀ δ : ℝ) :
     expBatchReal b₀ δ = fun k ↦ b₀ * δ ^ k := rfl
 
-@[simp, grind =]
 theorem expBatchReal_apply (b₀ δ : ℝ) (k : ℕ) :
     expBatchReal b₀ δ k = b₀ * δ ^ k := rfl
 
 /-- Integer-valued exponential batch-size schedule `b₀ δ^k`. -/
-def expBatchNat (b₀ δ : ℕ) (k : ℕ) : ℕ :=
+@[expose] def expBatchNat (b₀ δ : ℕ) (k : ℕ) : ℕ :=
   b₀ * δ ^ k
 
 theorem expBatchNat_def (b₀ δ : ℕ) :
     expBatchNat b₀ δ = fun k ↦ b₀ * δ ^ k := rfl
 
-@[simp, grind =]
 theorem expBatchNat_apply (b₀ δ : ℕ) (k : ℕ) :
     expBatchNat b₀ δ k = b₀ * δ ^ k := rfl
 
@@ -656,7 +651,7 @@ theorem constStepSize_rate_bound_le {α D σ B : ℝ} {b : ℕ → ℕ} {K : ℕ
     exact one_div_le_one_div_of_le hsqrt_pos hsqrt_le
   have htsum_eq : ∑' k, constStepSize α k / (b k : ℝ) = α * ∑' k, 1 / (b k : ℝ) := by
     have hfun : (fun k ↦ constStepSize α k / (b k : ℝ)) = fun k ↦ α * (1 / (b k : ℝ)) := by
-      ext k; simp [div_eq_mul_inv]
+      ext k; simp [constStepSize_apply, div_eq_mul_inv]
     rw [hfun, tsum_mul_left]
   have hnum_le : D + σ ^ 2 * ∑' k, constStepSize α k / (b k : ℝ) ≤ D + σ ^ 2 * α * B := by
     rw [htsum_eq]

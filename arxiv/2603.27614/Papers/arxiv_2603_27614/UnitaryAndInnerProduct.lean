@@ -26,23 +26,26 @@ category-theoretic models in `Papers.arxiv_2603_27614.BasicExamples`.
 - **Section 3 (Unitary categories and pre-unitary objects)**:
   - `lemma3_1_unitary_identities`: Lemma 3.1.
   - `example3_2_1_dagger_unitaryIso_eq_refl`, `FGModuleCat.basisPreUnitaryObj`,
-    `example3_2_2_fgModuleCat_preUnitary_equiv`, `example3_2_2_fgModuleCat_basis_dependence`,
-    `example3_2_3_int_isEmpty_unitaryCategory`: Example 3.2(1)–(3).
+    `BasedFGModuleCat`, `example322BasedFGModuleCatUnitaryCategory`,
+    `FGModuleCat.unitaryCategoryOfAcyclic`, `example322FGModuleCatPreUnitaryEquiv`,
+    `example3_2_2_fgModuleCat_basis_dependence`, `example3_2_3_int_isEmpty_unitaryCategory`:
+    Example 3.2(1)–(3).
   - `remark3_4_1_preservator_eq_of_isUnitary`, `remark3_4_2_dagger_preservator_eq_id`,
-    `lemma3_5_daggerFunctor_equiv_unitaryFunctor`, `lemma3_5_unitaryFunctor_properties`,
+    `lemma35DaggerFunctorEquivUnitaryFunctor`, `lemma3_5_unitaryFunctor_properties`,
     `lemma3_6_unitaryCat_strictTwoCategory`: Definition 3.3, Remark 3.4, Lemma 3.5, and Lemma 3.6.
-  - `example3_7_1_dagger_preUnitary_iff_hermitian`, `example3_7_1_dagger_full_embedding`,
-    `example3_7_2_srGraph_preUnitary_iff_subsingleton`, `example3_7_3_int_preUnitary_unique`,
-    `NonZeroInt`, `example3_7_3_nonZeroInt_preUnitary_isEmpty`: Example 3.7(1)–(3).
+  - `example3_7_1_dagger_preUnitary_iff_hermitian`, `example371DaggerEmbedding`,
+    `example3_7_1_dagger_full_embedding`, `example3_7_2_srGraph_preUnitary_iff_subsingleton`,
+    `example373IntPreUnitaryUnique`, `NonZeroInt`,
+    `example3_7_3_nonZeroInt_preUnitary_isEmpty`: Example 3.7(1)–(3).
 - **Section 4 & Appendix B (Inner product categories, inner adjoints, and special maps)**:
   - `def4_1_innerProduct_axioms`, `lemma4_2_double_dagger_inner_product_iff`,
     `lemma4_3_inner_identities`, `lemma4_5_unitary_to_innerProduct`,
-    `prop4_6_innerProduct_to_unitary`, `prop4_6_ip2b_redundant_of_ip2a`,
-    `thm4_7_unitary_equiv_innerProduct`, `lemma4_8_innerProductPreserving_iff_isUnitary`:
+    `prop4_6_innerProduct_to_unitary`, `prop46IP2bRedundantOfIP2a`,
+    `thm47UnitaryEquivInnerProduct`, `lemma4_8_innerProductPreserving_iff_isUnitary`:
     Definitions 4.1, 4.4, B.1, Lemmas 4.2, 4.3, 4.5, 4.8, B.2, B.3, B.4, Proposition 4.6, and
     Theorem 4.7.
   - `lemma4_10_innerAdjoint_existsUnique_and_laws`, `prop4_11_adjointDagger_category`,
-    `prop4_12_unitary_biequivalence_daggerTwoCat`: Definition 4.9, Lemma 4.10, Proposition 4.11,
+    `prop412UnitaryBiequivalenceDaggerTwoCat`: Definition 4.9, Lemma 4.10, Proposition 4.11,
     and Proposition 4.12.
   - `lemma4_14_isometry_tfae`, `lemma4_15_unitary_iso_tfae`, `lemma4_17_unitary_map_properties`,
     `lemma4_19_hermitian_tfae`, `remark4_21_positive_in_daggerCategory`,
@@ -76,7 +79,7 @@ theorem sec3_unitaryCategory_axioms {C : Type u} [Category.{v} C] [InvolutiveCat
   ⟨UnitaryCategory.unitaryIso_daggerObj_hom X,
     UnitaryCategory.unitaryIso_hom_comp_daggerObj_hom X⟩
 
-/-- **Lemma 3.1** (`\label{unitary-identities}`, `ACT2026-main.tex:L319-L323`): in any unitary
+/-- **Lemma 3.1** (`ACT2026-main.tex:L319-L323`): in any unitary
 category, the unitary structure maps satisfy
 (i) `φ_X† = φ_{X†}⁻¹`,
 (ii) `φ_X = ι_X ≫ φ_X†`,
@@ -169,10 +172,399 @@ noncomputable def FGModuleCat.basisPreUnitaryObj {K : Type u} [Field K] (V : FGM
         rw [hsymm, LinearEquiv.apply_symm_apply]
       exact hgoal.trans (congrArg Iso.hom (compactClosedInvolutiveCategory_involutorIso V)).symm)
 
+/-- Every finite basis `b` of `V : FGModuleCat K` satisfies
+`(FGModuleCat.basisDualIso b.dualBasis).hom = ((FGModuleCat.basisDualIso b).inv)†` with respect to
+`FGModuleCat.involutiveCategory K` (`ACT2026-main.tex:L328`). -/
+theorem FGModuleCat.basisDualIso_dualBasis {K : Type u} [Field K] {V : FGModuleCat.{u} K}
+    {ι : Type*} [Finite ι] [DecidableEq ι] (b : Module.Basis ι K V) :
+    let V' : FGModuleCat.{u} K := _root_.FGModuleCat.FGModuleCatDual K V
+    let bd : Module.Basis ι K V' := b.dualBasis
+    (FGModuleCat.basisDualIso bd).hom =
+      @daggerMap (FGModuleCat.{u} K) _ (FGModuleCat.involutiveCategory K) _ _
+        (FGModuleCat.basisDualIso b).inv := by
+  intro V' bd
+  apply InducedCategory.hom_ext
+  apply ModuleCat.hom_ext
+  change bd.toDualEquiv.toLinearMap =
+    (((@daggerMap (FGModuleCat.{u} K) _ (FGModuleCat.involutiveCategory K) _ _
+      (FGModuleCat.basisDualIso b).inv) : _ ⟶ _).hom.hom)
+  have hdag : ((@daggerMap (FGModuleCat.{u} K) _ (FGModuleCat.involutiveCategory K) _ _
+      (FGModuleCat.basisDualIso b).inv) : _ ⟶ _).hom.hom =
+      (FGModuleCat.basisDualIso b).inv.hom.hom.dualMap :=
+    FGModuleCat.daggerMap_hom (FGModuleCat.basisDualIso b).inv
+  rw [hdag]
+  apply bd.ext
+  intro i
+  apply LinearMap.ext
+  intro (ξ : Module.Dual K V)
+  change b.dualBasis.toDual (b.dualBasis i) ξ =
+    (b.toDualEquiv.symm.toLinearMap.dualMap (b.dualBasis i)) ξ
+  rw [b.dualBasis.toDual_apply_right, b.dualBasis_repr, LinearMap.dualMap_apply,
+    LinearEquiv.coe_coe, b.coe_dualBasis]
+  have hξ : b.toDual (b.toDualEquiv.symm ξ) (b i) = ξ (b i) := by
+    change (b.toDualEquiv (b.toDualEquiv.symm ξ)) (b i) = ξ (b i)
+    rw [LinearEquiv.apply_symm_apply]
+  rw [← hξ, FGModuleCat.basis_toDual_symm, b.toDual_apply_right, b.coord_apply]
+
+/-- Finite-dimensional `K`-vector spaces equipped with a chosen `Fin`-indexed basis, modeling
+`ACT2026-main.tex:L328` directly with dual bases on `daggerObj`. -/
+structure BasedFGModuleCat (K : Type u) [Field K] : Type (u + 1) where
+  /-- The underlying finite-dimensional vector space. -/
+  obj : FGModuleCat.{u} K
+  /-- Dimension of the chosen basis. -/
+  dim : ℕ
+  /-- Chosen basis of `obj`. -/
+  basis : Module.Basis (Fin dim) K obj
+
+namespace BasedFGModuleCat
+
+/-- Category structure on `BasedFGModuleCat K` with linear maps from `FGModuleCat K`. -/
+instance instCategory (K : Type u) [Field K] : Category.{u} (BasedFGModuleCat.{u} K) where
+  Hom X Y := X.obj ⟶ Y.obj
+  id X := 𝟙 X.obj
+  comp f g := f ≫ g
+  id_comp f := Category.id_comp f
+  comp_id f := Category.comp_id f
+  assoc f g h := Category.assoc f g h
+
+/-- Dual object `(V, n, b)† := (V*, n, b*)` equipping `BasedFGModuleCat K` with an achiral
+involutive category structure inherited from `FGModuleCat.involutiveCategory K`. -/
+noncomputable instance instInvolutiveCategory (K : Type u) [Field K] :
+    InvolutiveCategory (BasedFGModuleCat.{u} K) where
+  dagger :=
+    { obj := fun X ↦
+        ⟨_root_.FGModuleCat.FGModuleCatDual K X.unop.obj, X.unop.dim, X.unop.basis.dualBasis⟩
+      map := fun {X Y} f ↦
+        let f' : (unop Y).obj ⟶ (unop X).obj := f.unop
+        @daggerMap (FGModuleCat.{u} K) _ (FGModuleCat.involutiveCategory K)
+          (unop Y).obj (unop X).obj f'
+      map_id := fun X ↦
+        @daggerMap_id (FGModuleCat.{u} K) _ (FGModuleCat.involutiveCategory K) X.unop.obj
+      map_comp := fun {X Y Z} f g ↦
+        let f' : (unop Y).obj ⟶ (unop X).obj := f.unop
+        let g' : (unop Z).obj ⟶ (unop Y).obj := g.unop
+        @daggerMap_comp (FGModuleCat.{u} K) _ (FGModuleCat.involutiveCategory K)
+          (unop Z).obj (unop Y).obj (unop X).obj g' f' }
+  involutor :=
+    { hom :=
+        { app := fun X ↦
+            (@involutorIso (FGModuleCat.{u} K) _ (FGModuleCat.involutiveCategory K) X.obj).hom
+          naturality := fun {X Y} f ↦
+            @involutorIso_hom_naturality (FGModuleCat.{u} K) _
+              (FGModuleCat.involutiveCategory K) X.obj Y.obj f }
+      inv :=
+        { app := fun X ↦
+            (@involutorIso (FGModuleCat.{u} K) _ (FGModuleCat.involutiveCategory K) X.obj).inv
+          naturality := fun {X Y} f ↦
+            @involutorIso_inv_naturality (FGModuleCat.{u} K) _
+              (FGModuleCat.involutiveCategory K) X.obj Y.obj f }
+      hom_inv_id := NatTrans.ext (funext fun X ↦
+        (@involutorIso (FGModuleCat.{u} K) _ (FGModuleCat.involutiveCategory K) X.obj).hom_inv_id)
+      inv_hom_id := NatTrans.ext (funext fun X ↦
+        (@involutorIso (FGModuleCat.{u} K) _ (FGModuleCat.involutiveCategory K) X.obj).inv_hom_id) }
+  triangle X :=
+    @InvolutiveCategory.triangle (FGModuleCat.{u} K) _ (FGModuleCat.involutiveCategory K) X.obj
+
+/-- Direct unconditional unitary category structure on `BasedFGModuleCat K` via the basis-induced
+dual isomorphism `V ≅ V*` (`Example 3.2(2)`, `ACT2026-main.tex:L328`). -/
+noncomputable instance instUnitaryCategory (K : Type u) [Field K] :
+    UnitaryCategory (BasedFGModuleCat.{u} K) where
+  unitaryIso X :=
+    { hom := (FGModuleCat.basisDualIso X.basis).hom
+      inv := (FGModuleCat.basisDualIso X.basis).inv
+      hom_inv_id := (FGModuleCat.basisDualIso X.basis).hom_inv_id
+      inv_hom_id := (FGModuleCat.basisDualIso X.basis).inv_hom_id }
+  unitaryIso_daggerObj X := FGModuleCat.basisDualIso_dualBasis X.basis
+  unitaryIso_comp_daggerObj X := by
+    let _ : InvolutiveCategory (FGModuleCat.{u} K) := FGModuleCat.involutiveCategory K
+    change (FGModuleCat.basisDualIso X.basis).hom ≫
+        (FGModuleCat.basisDualIso
+          (V := _root_.FGModuleCat.FGModuleCatDual K X.obj) X.basis.dualBasis).hom =
+      (involutorIso X.obj).hom
+    rw [FGModuleCat.basisDualIso_dualBasis X.basis]
+    exact (FGModuleCat.basisPreUnitaryObj X.obj X.basis).preUnitary
+
+/-- Forgetful involutive functor `BasedFGModuleCat K → FGModuleCat K`. -/
+noncomputable def forgetInvolutiveFunctor (K : Type u) [Field K] :
+    @InvolutiveFunctor (BasedFGModuleCat.{u} K) _ (instInvolutiveCategory K)
+      (FGModuleCat.{u} K) _ (FGModuleCat.involutiveCategory K) :=
+  let _ : InvolutiveCategory (FGModuleCat.{u} K) := FGModuleCat.involutiveCategory K
+  { toFunctor :=
+      { obj := fun X ↦ X.obj
+        map := fun f ↦ f }
+    preservator := NatIso.ofComponents (fun X ↦ Iso.refl (daggerObj X.unop.obj))
+      (fun {X Y} f ↦ by
+        let f' : (unop Y).obj ⟶ (unop X).obj := f.unop
+        change daggerMap f' ≫ 𝟙 _ = 𝟙 _ ≫ daggerMap f'
+        rw [Category.comp_id, Category.id_comp])
+    coherence := fun X ↦ by
+      change (involutorIso X.obj).hom ≫ 𝟙 _ = (involutorIso X.obj).hom ≫ daggerMap (𝟙 _)
+      rw [daggerMap_id] }
+
+/-- Category equivalence `BasedFGModuleCat K ≌ FGModuleCat K`. -/
+noncomputable def equivFGModuleCat (K : Type u) [Field K] :
+    BasedFGModuleCat.{u} K ≌ FGModuleCat.{u} K where
+  functor :=
+    { obj := fun X ↦ X.obj
+      map := fun f ↦ f }
+  inverse :=
+    { obj := fun V ↦ ⟨V, Module.finrank K V, Module.finBasis K V⟩
+      map := fun f ↦ f }
+  unitIso := NatIso.ofComponents (fun X ↦
+    { hom := (𝟙 X.obj : X ⟶ ⟨X.obj, _, _⟩)
+      inv := (𝟙 X.obj : ⟨X.obj, _, _⟩ ⟶ X)
+      hom_inv_id := Category.comp_id (𝟙 X.obj)
+      inv_hom_id := Category.comp_id (𝟙 X.obj) }) (fun _ ↦ rfl)
+  counitIso := NatIso.ofComponents (fun V ↦ Iso.refl V) (fun _ ↦ rfl)
+  functor_unitIso_comp _ := Category.comp_id _
+
+end BasedFGModuleCat
+
+/-- **Example 3.2(2) direct unitary instance** (`ACT2026-main.tex:L328`): finite-dimensional
+`K`-vector spaces with chosen finite bases form a `UnitaryCategory` directly via
+`FGModuleCat.basisDualIso`. -/
+@[instance_reducible]
+noncomputable def example322BasedFGModuleCatUnitaryCategory (K : Type u) [Field K] :
+    UnitaryCategory (BasedFGModuleCat.{u} K) :=
+  inferInstance
+
+private noncomputable def pullbackPreUnitaryIso {C : Type u} [Category.{v} C]
+    [InvolutiveCategory C] (X : C) (h : daggerObj X ≅ daggerObj (daggerObj X))
+    (hh : h.hom ≫ daggerMap h.inv = (involutorIso (daggerObj X)).hom) :
+    { p : X ≅ daggerObj X //
+      daggerMap p.inv = h.hom ∧ p.hom ≫ daggerMap p.inv = (involutorIso X).hom } := by
+  let p : X ≅ daggerObj X :=
+    { hom := (involutorIso X).hom ≫ daggerMap h.inv ≫ (involutorIso (daggerObj X)).inv
+      inv := (involutorIso (daggerObj X)).hom ≫ daggerMap h.hom ≫ (involutorIso X).inv
+      hom_inv_id := by
+        simp only [Category.assoc]
+        rw [← Category.assoc (involutorIso (daggerObj X)).inv, Iso.inv_hom_id, Category.id_comp,
+          ← Category.assoc (daggerMap h.inv), ← daggerMap_comp, h.hom_inv_id, daggerMap_id,
+          Category.id_comp, Iso.hom_inv_id]
+      inv_hom_id := by
+        simp only [Category.assoc]
+        rw [← Category.assoc (involutorIso X).inv, Iso.inv_hom_id, Category.id_comp,
+          ← Category.assoc (daggerMap h.hom), ← daggerMap_comp, h.inv_hom_id, daggerMap_id,
+          Category.id_comp, Iso.hom_inv_id] }
+  have hdag : daggerMap p.inv = h.hom := by
+    change daggerMap ((involutorIso (daggerObj X)).hom ≫ daggerMap h.hom ≫
+        (involutorIso X).inv) = h.hom
+    simp only [daggerMap_comp, daggerMap_involutorIso_inv, daggerMap_involutorIso_hom,
+      Category.assoc]
+    have hnat : (involutorIso (daggerObj X)).hom ≫ daggerMap (daggerMap h.hom) =
+        h.hom ≫ (involutorIso (daggerObj (daggerObj X))).hom :=
+      (involutorIso_hom_naturality h.hom).symm
+    rw [← Category.assoc, hnat, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  have hpre : p.hom ≫ daggerMap p.inv = (involutorIso X).hom := by
+    rw [hdag]
+    change ((involutorIso X).hom ≫ daggerMap h.inv ≫ (involutorIso (daggerObj X)).inv) ≫
+        h.hom = (involutorIso X).hom
+    have h1 : daggerMap h.inv = h.inv ≫ (involutorIso (daggerObj X)).hom := by
+      rw [← hh, Iso.inv_hom_id_assoc]
+    have hmid : daggerMap h.inv ≫ (involutorIso (daggerObj X)).inv ≫ h.hom =
+        𝟙 (daggerObj (daggerObj X)) := by
+      rw [h1, Category.assoc, Iso.hom_inv_id_assoc, h.inv_hom_id]
+    rw [Category.assoc, Category.assoc, hmid, Category.comp_id]
+  exact ⟨p, hdag, hpre⟩
+
+@[instance_reducible]
+private noncomputable def unitaryCategoryOfPreUnitaryOfAcyclic {C : Type u} [Category.{v} C]
+    [InvolutiveCategory C]
+    (base : ∀ X : C, { p : X ≅ daggerObj X // p.hom ≫ daggerMap p.inv = (involutorIso X).hom })
+    (hAcyclic : ∀ (n : ℕ) (X : C), 0 < n → (daggerObj^[n] X) ≠ X) :
+    UnitaryCategory C := by
+  let f : C → C := daggerObj
+  let sameComp : C → C → Prop := fun X Y ↦ ∃ a b : ℕ, f^[a] X = f^[b] Y
+  let S : Setoid C :=
+    { r := sameComp
+      iseqv :=
+        { refl := fun X ↦ ⟨0, 0, rfl⟩
+          symm := fun ⟨a, b, h⟩ ↦ ⟨b, a, h.symm⟩
+          trans := fun {X Y Z} ⟨a, b, hab⟩ ⟨c, d, hcd⟩ ↦
+            ⟨a + c, b + d, by
+              rw [Nat.add_comm a c, Function.iterate_add_apply, hab,
+                ← Function.iterate_add_apply, Nat.add_comm c b, Function.iterate_add_apply, hcd,
+                ← Function.iterate_add_apply]⟩ } }
+  let rep : C → C := fun X ↦ Quotient.out (Quotient.mk S X)
+  have hrep_eq : ∀ X : C, rep (f X) = rep X := fun X ↦ by
+    have hs : S.r (f X) X := ⟨0, 1, rfl⟩
+    exact congrArg Quotient.out (Quotient.sound hs)
+  have hreach : ∀ X : C, ∃ a b : ℕ, f^[a] X = f^[b] (rep X) := fun X ↦
+    Quotient.exact (Quotient.out_eq (Quotient.mk S X)).symm
+  classical
+  let dist : C → ℕ := fun X ↦ Nat.find (hreach X)
+  have hdist_spec : ∀ X : C, ∃ b : ℕ, f^[dist X] X = f^[b] (rep X) := fun X ↦
+    Nat.find_spec (hreach X)
+  have hdist_min : ∀ (X : C) (a : ℕ), (∃ b : ℕ, f^[a] X = f^[b] (rep X)) → dist X ≤ a :=
+    fun X a h ↦ Nat.find_min' (hreach X) h
+  have hinj_iter : ∀ (r : C) {b₁ b₂ : ℕ}, f^[b₁] r = f^[b₂] r → b₁ = b₂ := by
+    intro r b₁ b₂ heq
+    rcases Nat.lt_trichotomy b₁ b₂ with hlt | heqb | hgt
+    · exfalso
+      have hpos : 0 < b₂ - b₁ := Nat.sub_pos_of_lt hlt
+      have hcyc : f^[b₂ - b₁] (f^[b₁] r) = f^[b₁] r := by
+        rw [← Function.iterate_add_apply, Nat.sub_add_cancel hlt.le, heq]
+      exact hAcyclic (b₂ - b₁) (f^[b₁] r) hpos hcyc
+    · exact heqb
+    · exfalso
+      have hpos : 0 < b₁ - b₂ := Nat.sub_pos_of_lt hgt
+      have hcyc : f^[b₁ - b₂] (f^[b₂] r) = f^[b₂] r := by
+        rw [← Function.iterate_add_apply, Nat.sub_add_cancel hgt.le, heq]
+      exact hAcyclic (b₁ - b₂) (f^[b₂] r) hpos hcyc
+  have hdist_zero_succ : ∀ X : C, dist X = 0 → dist (f X) = 0 := by
+    intro X h0
+    rcases hdist_spec X with ⟨b, hb⟩
+    rw [h0] at hb
+    change X = f^[b] (rep X) at hb
+    have h1 : f^[0] (f X) = f^[b + 1] (rep (f X)) := by
+      rw [hrep_eq, Function.iterate_succ_apply', ← hb]
+      rfl
+    exact Nat.eq_zero_of_le_zero (hdist_min (f X) 0 ⟨b + 1, h1⟩)
+  have hdist_succ : ∀ (X : C) (a : ℕ), dist X = a + 1 → dist (f X) = a := by
+    intro X a ha
+    rcases hdist_spec X with ⟨b, hb⟩
+    rw [ha] at hb
+    have h1 : f^[a] (f X) = f^[b] (rep (f X)) := by
+      rw [hrep_eq, ← Function.iterate_succ_apply, hb]
+    have hle : dist (f X) ≤ a := hdist_min (f X) a ⟨b, h1⟩
+    refine le_antisymm hle ?_
+    by_contra hlt
+    have hlt' : dist (f X) < a := Nat.lt_of_not_le hlt
+    rcases hdist_spec (f X) with ⟨b', hb'⟩
+    have h2 : f^[dist (f X) + 1] X = f^[b'] (rep X) := by
+      rw [← hrep_eq, Function.iterate_succ_apply, hb']
+    have hge : a + 1 ≤ dist (f X) + 1 := ha ▸ hdist_min X (dist (f X) + 1) ⟨b', h2⟩
+    omega
+  let dualPre : ∀ {X : C},
+      { p : X ≅ daggerObj X // p.hom ≫ daggerMap p.inv = (involutorIso X).hom } →
+      { q : daggerObj X ≅ daggerObj (daggerObj X) //
+        q.hom ≫ daggerMap q.inv = (involutorIso (daggerObj X)).hom } :=
+    fun {X} hp ↦
+      let P : PreUnitaryObj C := ⟨X, hp.1, hp.2⟩
+      ⟨(PreUnitaryObj.dual P).iso, (PreUnitaryObj.dual P).preUnitary⟩
+  let transportIso : ∀ {A B : C}, A = B →
+      { p : A ≅ daggerObj A // p.hom ≫ daggerMap p.inv = (involutorIso A).hom } →
+      { p : B ≅ daggerObj B // p.hom ≫ daggerMap p.inv = (involutorIso B).hom } := by
+    intro A B hAB hp
+    subst hAB
+    exact hp
+  let dualIter (r : C) : ∀ (b : ℕ),
+      { p : f^[b] r ≅ daggerObj (f^[b] r) //
+        p.hom ≫ daggerMap p.inv = (involutorIso (f^[b] r)).hom } :=
+    Nat.rec (base r) (fun k prev ↦
+      transportIso (Function.iterate_succ_apply' f k r).symm (dualPre prev))
+  let buildIso : ℕ → ∀ (X : C),
+      { p : X ≅ daggerObj X // p.hom ≫ daggerMap p.inv = (involutorIso X).hom } :=
+    Nat.rec
+      (fun X ↦
+        if h : ∃ b : ℕ, X = f^[b] (rep X) then
+          let b := Nat.find h
+          let hb : f^[b] (rep X) = X := (Nat.find_spec h).symm
+          transportIso hb (dualIter (rep X) b)
+        else
+          base X)
+      (fun _ prevFn X ↦
+        let prev := prevFn (f X)
+        let pb := pullbackPreUnitaryIso X prev.1 prev.2
+        ⟨pb.1, pb.2.2⟩)
+  let isoAt : ∀ X : C, X ≅ daggerObj X := fun X ↦ (buildIso (dist X) X).1
+  have hiso_dag : ∀ X : C, (isoAt (daggerObj X)).hom = daggerMap (isoAt X).inv := by
+    intro X
+    cases hdist : dist X with
+    | zero =>
+      have h0' : dist (f X) = 0 := hdist_zero_succ X hdist
+      have hex₁ : ∃ b : ℕ, X = f^[b] (rep X) := by
+        rcases hdist_spec X with ⟨b, hb⟩
+        rw [hdist] at hb
+        exact ⟨b, hb⟩
+      have hex₂ : ∃ b : ℕ, f X = f^[b] (rep (f X)) := by
+        rcases hdist_spec (f X) with ⟨b, hb⟩
+        rw [h0'] at hb
+        exact ⟨b, hb⟩
+      let b₁ := Nat.find hex₁
+      let b₂ := Nat.find hex₂
+      have hb₁ : X = f^[b₁] (rep X) := Nat.find_spec hex₁
+      have hb₂ : f X = f^[b₂] (rep (f X)) := Nat.find_spec hex₂
+      have hrep : rep (f X) = rep X := hrep_eq X
+      have hb_eq : b₂ = b₁ + 1 := by
+        apply hinj_iter (rep X)
+        calc f^[b₂] (rep X) = f^[b₂] (rep (f X)) := congrArg (fun z ↦ f^[b₂] z) hrep.symm
+          _ = f X := hb₂.symm
+          _ = f (f^[b₁] (rep X)) := congrArg f hb₁
+          _ = f^[b₁ + 1] (rep X) := (Function.iterate_succ_apply' f b₁ (rep X)).symm
+      have h1 : buildIso (dist X) X = transportIso hb₁.symm (dualIter (rep X) b₁) := by
+        rw [hdist]
+        change (if h : ∃ b : ℕ, X = f^[b] (rep X) then
+          transportIso (Nat.find_spec h).symm (dualIter (rep X) (Nat.find h)) else base X) = _
+        split_ifs
+        rfl
+      have h2 : buildIso (dist (f X)) (f X) =
+          transportIso hb₂.symm (dualIter (rep (f X)) b₂) := by
+        rw [h0']
+        change (if h : ∃ b : ℕ, f X = f^[b] (rep (f X)) then
+          transportIso (Nat.find_spec h).symm (dualIter (rep (f X)) (Nat.find h)) else
+          base (f X)) = _
+        split_ifs
+        rfl
+      have htr : ∀ {A B : C} (h₁ : B = A) (h₂ : A = B)
+          (p : { q : A ≅ daggerObj A // q.hom ≫ daggerMap q.inv = (involutorIso A).hom }),
+          (transportIso h₁ (transportIso h₂ p)).1.hom = p.1.hom := by
+        intro A B h₁ h₂ p
+        subst h₁
+        cases h₂
+        rfl
+      have hdual_eq : ∀ (r : C) (k : ℕ) (hY₂ : f^[k + 1] r = daggerObj (f^[k] r)),
+          (transportIso hY₂ (dualIter r (k + 1))).1.hom =
+            daggerMap (dualIter r k).1.inv := fun r k hY₂ ↦
+        htr hY₂ (Function.iterate_succ_apply' f k r).symm (dualPre (dualIter r k))
+      have hgen : ∀ (r₁ r₂ : C) (hr : r₁ = r₂) (k₁ k₂ : ℕ) (hk : k₂ = k₁ + 1)
+          (Y₁ : C) (hY₁ : f^[k₁] r₁ = Y₁) (hY₂ : f^[k₂] r₂ = daggerObj Y₁),
+          (transportIso hY₂ (dualIter r₂ k₂)).1.hom =
+            daggerMap (transportIso hY₁ (dualIter r₁ k₁)).1.inv := by
+        intro r₁ r₂ hr k₁ k₂ hk Y₁ hY₁ hY₂
+        subst hr hk hY₁
+        exact hdual_eq r₁ k₁ hY₂
+      dsimp only [isoAt]
+      change (buildIso (dist (f X)) (f X)).1.hom = daggerMap (buildIso (dist X) X).1.inv
+      rw [h1, h2]
+      exact hgen (rep X) (rep (f X)) hrep.symm b₁ b₂ hb_eq X hb₁.symm hb₂.symm
+    | succ k =>
+      have hk' : dist (f X) = k := hdist_succ X k hdist
+      dsimp only [isoAt]
+      change (buildIso (dist (f X)) (f X)).1.hom = daggerMap (buildIso (dist X) X).1.inv
+      rw [hdist, hk']
+      exact (pullbackPreUnitaryIso X (buildIso k (f X)).1 (buildIso k (f X)).2).2.1.symm
+  exact
+    { unitaryIso := isoAt
+      unitaryIso_daggerObj := hiso_dag
+      unitaryIso_comp_daggerObj := fun X ↦ by
+        rw [hiso_dag X]
+        exact (buildIso (dist X) X).2 }
+
+/-- **Example 3.2(2) on `FGModuleCat K` under ZFC acyclicity** (`ACT2026-main.tex:L328`): under
+the set-theoretic foundation property that iterating `daggerObj` (`V ↦ V*`) has no finite cycles,
+`(FGModuleCat.{u} K, FGModuleCat.involutiveCategory K)` itself admits a direct `UnitaryCategory`
+instance constructed from basis-induced dual isomorphisms `FGModuleCat.basisDualIso`. (In Lean's
+type theory without set-theoretic foundation on `Type u`, `V = FGModuleCatDual K V` is
+unprovable, and in non-well-founded models with `V = V*` and non-square `ι_V` no `UnitaryCategory`
+instance exists on `FGModuleCat K`.) -/
+@[instance_reducible]
+noncomputable def FGModuleCat.unitaryCategoryOfAcyclic (K : Type u) [Field K]
+    (hAcyclic : ∀ (n : ℕ) (V : FGModuleCat.{u} K), 0 < n →
+      ((@daggerObj (FGModuleCat.{u} K) _ (FGModuleCat.involutiveCategory K))^[n] V) ≠ V) :
+    @UnitaryCategory (FGModuleCat.{u} K) _ (FGModuleCat.involutiveCategory K) :=
+  let _ : InvolutiveCategory (FGModuleCat.{u} K) := FGModuleCat.involutiveCategory K
+  unitaryCategoryOfPreUnitaryOfAcyclic
+    (fun V ↦
+      let P := @FGModuleCat.basisPreUnitaryObj K _ V (Module.Basis.ofVectorSpaceIndex K V)
+        inferInstance (Classical.decEq _) (Module.Basis.ofVectorSpace K V)
+      ⟨P.iso, P.preUnitary⟩)
+    hAcyclic
+
 /-- **Example 3.2(2)** (`ACT2026-main.tex:L328`): choosing a vector-space basis for every
 `V : FGModuleCat K` makes the forgetful functor from the unitary category
 `PreUnitaryObj (FGModuleCat K)` to `FGModuleCat K` an equivalence of categories. -/
-noncomputable def example3_2_2_fgModuleCat_preUnitary_equiv (K : Type u) [Field K] :
+noncomputable def example322FGModuleCatPreUnitaryEquiv (K : Type u) [Field K] :
     @PreUnitaryObj (FGModuleCat.{u} K) _ (FGModuleCat.involutiveCategory K) ≌
       FGModuleCat.{u} K := by
   let _ : InvolutiveCategory (FGModuleCat.{u} K) := FGModuleCat.involutiveCategory K
@@ -267,12 +659,12 @@ theorem remark3_4_2_dagger_preservator_eq_id {C : Type u₁} [DaggerCategory.{v�
 
 /-- Canonical equivalence between strict dagger functors and unitary functors between strict
 dagger categories (**Lemma 3.5(i)**, `UnitaryFunctor.equivDaggerFunctor`). -/
-abbrev lemma3_5_daggerFunctor_equiv_unitaryFunctor (C : Type u₁) [DaggerCategory.{v₁} C]
+abbrev lemma35DaggerFunctorEquivUnitaryFunctor (C : Type u₁) [DaggerCategory.{v₁} C]
     (D : Type u₂) [DaggerCategory.{v₂} D] :
     DaggerFunctor C D ≃ UnitaryFunctor C D :=
   UnitaryFunctor.equivDaggerFunctor C D
 
-/-- **Lemma 3.5** (`\label{Lemma 5.6}`, `ACT2026-main.tex:L349-L357`):
+/-- **Lemma 3.5** (`ACT2026-main.tex:L349-L357`):
 (i) every unitary functor `F : UnitaryFunctor C D` between strict dagger categories is a strict
 involutive functor (its preservator components are identities `(preservatorIso X).hom = 𝟙 _`)
 whose underlying functor preserves the dagger on morphisms
@@ -316,14 +708,14 @@ theorem example3_7_1_dagger_preUnitary_iff_hermitian {C : Type u} [DaggerCategor
 
 /-- Full and faithful embedding `X ↦ (X, Iso.refl X)` of a strict dagger category `C` into
 `PreUnitaryObj C` (`Example 3.7(1)`, `ACT2026-main.tex:L384`). -/
-def example3_7_1_dagger_embedding (C : Type u) [DaggerCategory.{v} C] :
+def example371DaggerEmbedding (C : Type u) [DaggerCategory.{v} C] :
     C ⥤ PreUnitaryObj C :=
   (PreUnitaryObj.ofUnitaryFunctor C).toInvolutiveFunctor.toFunctor
 
-/-- **Example 3.7(1b)** (`ACT2026-main.tex:L384`): `example3_7_1_dagger_embedding C` is full and
+/-- **Example 3.7(1b)** (`ACT2026-main.tex:L384`): `example371DaggerEmbedding C` is full and
 faithful, while `PreUnitaryObj (MatObj ℚ)` is not strictly involutive (`(⟨1⟩, 2)† = (⟨1⟩, 1/2)`). -/
 theorem example3_7_1_dagger_full_embedding (C : Type u) [DaggerCategory.{v} C] :
-    Nonempty (example3_7_1_dagger_embedding C).FullyFaithful ∧
+    Nonempty (example371DaggerEmbedding C).FullyFaithful ∧
       ¬ IsStrictInvolutive (PreUnitaryObj (MatObj ℚ)) := by
   refine ⟨⟨{ preimage := fun {_ _} f ↦ f }⟩, fun _ ↦ ?_⟩
   let _ : DaggerCategory (MatObj ℚ) := MatObj.commDaggerCategory ℚ
@@ -417,7 +809,7 @@ theorem example3_7_2_srGraph_preUnitary_iff_subsingleton (G : SRGraph.{u}) :
 /-- **Example 3.7(3a)** (`ACT2026-main.tex:L386`): on `(ℤ, ≤)` with negation, `PreUnitaryObj ℤ` is
 the one-object discrete category at `0` (`Unique (PreUnitaryObj ℤ)` and `Unique (X ⟶ Y)`). -/
 @[instance_reducible]
-noncomputable def example3_7_3_int_preUnitary_unique : Unique (PreUnitaryObj ℤ) where
+noncomputable def example373IntPreUnitaryUnique : Unique (PreUnitaryObj ℤ) where
   default :=
     { obj := (0 : ℤ)
       iso := Iso.refl (0 : ℤ)
@@ -478,8 +870,8 @@ theorem example3_7_3_nonZeroInt_preUnitary_isEmpty : IsEmpty (PreUnitaryObj NonZ
 
 /-! ### 4. Section 4 & Appendix B: Inner product categories (`L406-L536, L836-L1011`) -/
 
-/-- **Definition 4.1 & Definition B.1** (`\label{Defn: App inner product}`,
-`ACT2026-main.tex:L410-L432, L839-L917`): `[IP.1]`, `[IP.2](a)`, swapped `[IP.2](b)`, `[IP.3]`,
+/-- **Definition 4.1 & Definition B.1** (`ACT2026-main.tex:L410-L432, L839-L917`):
+`[IP.1]`, `[IP.2](a)`, swapped `[IP.2](b)`, `[IP.3]`,
 `[IP.4]`, and `[dual-IP]` hold in every `InnerProductCategory`. -/
 theorem def4_1_innerProduct_axioms {C : Type u} [Category.{v} C] [InvolutiveCategory C]
     [InnerProductCategory C] :
@@ -499,9 +891,9 @@ theorem def4_1_innerProduct_axioms {C : Type u} [Category.{v} C] [InvolutiveCate
     fun f g h k hhg ↦ innerProd_comp_dualInnerProd f g h k hhg,
     fun f g h k hgh ↦ dualInnerProd_comp_innerProd f g h k hgh⟩
 
-/-- **Lemma 4.2 & Lemma B.3** (`\label{Lem:double-dagger-inner-product}`,
-`ACT2026-main.tex:L435-L442, L951-L987`): equivalence between `((IP.2a ∨ IP.2b) ∧ IP.2c)` and
-`(IP.2a ∧ IP.2b)` for any cospan combinator on an achiral involutive category. -/
+/-- **Lemma 4.2 & Lemma B.3** (`ACT2026-main.tex:L435-L442, L951-L987`): equivalence between
+`((IP.2a ∨ IP.2b) ∧ IP.2c)` and `(IP.2a ∧ IP.2b)` for any cospan combinator on an achiral
+involutive category. -/
 theorem lemma4_2_double_dagger_inner_product_iff {C : Type u} [Category.{v} C]
     [InvolutiveCategory C] (ip : ∀ {A B X : C}, (A ⟶ X) → (B ⟶ X) → (A ⟶ daggerObj B)) :
     (((∀ {A B X : C} (f : A ⟶ X) (g : B ⟶ X),
@@ -517,8 +909,7 @@ theorem lemma4_2_double_dagger_inner_product_iff {C : Type u} [Category.{v} C]
         (involutorIso B).hom ≫ daggerMap (ip f g) = ip g f)) :=
   ip2_equiv_double_dagger ip
 
-/-- **Lemma 4.3 & Lemma B.2** (`\label{inner_identities}`,
-`ACT2026-main.tex:L446-L453, L919-L948`):
+/-- **Lemma 4.3 & Lemma B.2** (`ACT2026-main.tex:L446-L453, L919-L948`):
 (i) `⟨h ≫ f | k ≫ g⟩^ι = f† ≫ ⟨h | k⟩^ι ≫ g`,
 (ii) `⟨g† | f†⟩ = (⟨f | g⟩^ι)†`, and
 (iii) `⟨f | g⟩† = ⟨g† | f†⟩^ι`. -/
@@ -534,9 +925,8 @@ theorem lemma4_3_inner_identities {C : Type u} [Category.{v} C] [InvolutiveCateg
     fun f g ↦ innerProd_dagger_dagger f g,
     fun f g ↦ daggerMap_innerProd f g⟩
 
-/-- **Lemma 4.5** (`\label{inner-to-unitary}`, `ACT2026-main.tex:L464-L491`): every unitary
-category carries a canonical inner product `⟨f | g⟩ := f ≫ φ_X ≫ g†` whose dual inner product is
-`⟨h | k⟩^ι = h† ≫ φ_X⁻¹ ≫ k`. -/
+/-- **Lemma 4.5** (`ACT2026-main.tex:L464-L491`): every unitary category carries a canonical inner
+product `⟨f | g⟩ := f ≫ φ_X ≫ g†` whose dual inner product is `⟨h | k⟩^ι = h† ≫ φ_X⁻¹ ≫ k`. -/
 theorem lemma4_5_unitary_to_innerProduct {C : Type u} [Category.{v} C] [InvolutiveCategory C]
     [UnitaryCategory C] {A B X : C} (f : A ⟶ X) (g : B ⟶ X) (h : X ⟶ A) (k : X ⟶ B) :
     let _ : InnerProductCategory C := UnitaryCategory.toInnerProductCategory C
@@ -545,9 +935,9 @@ theorem lemma4_5_unitary_to_innerProduct {C : Type u} [Category.{v} C] [Involuti
   let _ : InnerProductCategory C := UnitaryCategory.toInnerProductCategory C
   ⟨rfl, UnitaryCategory.dualInnerProd_eq C h k⟩
 
-/-- **Proposition 4.6** (`\label{inner_2_unitary}`, `ACT2026-main.tex:L495-L513`): every inner
-product category carries a canonical unitary structure `φ_A := ⟨𝟙 A | 𝟙 A⟩` with inverse
-`φ_A⁻¹ = ⟨𝟙 A | 𝟙 A⟩^ι`, reconstructing `⟨f | g⟩ = f ≫ φ_X ≫ g†`. -/
+/-- **Proposition 4.6** (`ACT2026-main.tex:L495-L513`): every inner product category carries a
+canonical unitary structure `φ_A := ⟨𝟙 A | 𝟙 A⟩` with inverse `φ_A⁻¹ = ⟨𝟙 A | 𝟙 A⟩^ι`,
+reconstructing `⟨f | g⟩ = f ≫ φ_X ≫ g†`. -/
 theorem prop4_6_innerProduct_to_unitary {C : Type u} [Category.{v} C] [InvolutiveCategory C]
     [InnerProductCategory C] {A B X : C} (f : A ⟶ X) (g : B ⟶ X) :
     let _ : UnitaryCategory C := InnerProductCategory.toUnitaryCategory C
@@ -560,7 +950,7 @@ theorem prop4_6_innerProduct_to_unitary {C : Type u} [Category.{v} C] [Involutiv
 /-- **Redundancy of `[IP.2](b)`** (`ACT2026-main.tex:L515-L517`): `[IP.1]`, `[IP.2](a)`, `[IP.3]`,
 and `[IP.4]` alone construct a full `InnerProductCategory` (deriving swapped `[IP.2](b)`). -/
 @[instance_reducible]
-def prop4_6_ip2b_redundant_of_ip2a {C : Type u} [Category.{v} C] [InvolutiveCategory C]
+def prop46IP2bRedundantOfIP2a {C : Type u} [Category.{v} C] [InvolutiveCategory C]
     (ip : ∀ {A B X : C}, (A ⟶ X) → (B ⟶ X) → (A ⟶ daggerObj B))
     (precomp : ∀ {Y Z A B X : C} (h : Y ⟶ A) (f : A ⟶ X) (k : Z ⟶ B) (g : B ⟶ X),
       ip (h ≫ f) (k ≫ g) = h ≫ ip f g ≫ daggerMap k)
@@ -576,14 +966,13 @@ def prop4_6_ip2b_redundant_of_ip2a {C : Type u} [Category.{v} C] [InvolutiveCate
 /-- **Theorem 4.7** (`ACT2026-main.tex:L519-L525`): unitary structures and inner product structures
 on an achiral involutive category `C` stand in canonical bijection
 (`UnitaryCategory C ≃ InnerProductCategory C`). -/
-def thm4_7_unitary_equiv_innerProduct (C : Type u) [Category.{v} C] [InvolutiveCategory C] :
+def thm47UnitaryEquivInnerProduct (C : Type u) [Category.{v} C] [InvolutiveCategory C] :
     UnitaryCategory C ≃ InnerProductCategory C :=
   unitaryEquivInnerProduct C
 
-/-- **Definition 4.4, Lemma 4.8 & Lemma B.4** (`\label{Defn: inner-product-functor}`,
-`ACT2026-main.tex:L455-L458, L528-L530, L989-L1010`): for an involutive
-functor `(F, γ) : C → D` between inner product categories, general cospan inner-product
-preservation, parallel-map inner-product preservation (`f, g : A ⟶ X`), and unitarity
+/-- **Definition 4.4, Lemma 4.8 & Lemma B.4** (`ACT2026-main.tex:L455-L458, L528-L530, L989-L1010`):
+for an involutive functor `(F, γ) : C → D` between inner product categories, general cospan
+inner-product preservation, parallel-map inner-product preservation (`f, g : A ⟶ X`), and unitarity
 `F.IsUnitary` are all equivalent. -/
 theorem lemma4_8_innerProductPreserving_iff_isUnitary {C : Type u₁} [Category.{v₁} C]
     [InvolutiveCategory C] [InnerProductCategory C] {D : Type u₂} [Category.{v₂} D]
@@ -624,12 +1013,15 @@ theorem sec4_relCat_innerProd_eq_comp_dagger {X Y Z : RelCat.{u}} (R : X ⟶ Z) 
 
 /-! ### 5. Section 4.1: Inner adjoints and strictification (`ACT2026-main.tex:L538-L630`) -/
 
-/-- **Definition 4.9 & Lemma 4.10** (`\label{Lem:Adjoint-dagger}`,
-`ACT2026-main.tex:L541-L594`): every morphism `f : A ⟶ B` in an inner product category admits a
-unique inner adjoint `f* := φ_B ≫ f† ≫ φ_A⁻¹`, satisfying (i)–(iv). -/
+/-- **Definition 4.9 & Lemma 4.10** (`ACT2026-main.tex:L541-L594`): every morphism `f : A ⟶ B` in an
+inner product category admits a unique inner adjoint `f* := φ_B ≫ f† ≫ φ_A⁻¹`, satisfying (i)–(iv).
+-/
 theorem lemma4_10_innerAdjoint_existsUnique_and_laws {C : Type u} [Category.{v} C]
     [InvolutiveCategory C] [InnerProductCategory C] {A B : C} (f : A ⟶ B) :
     (∃! g : B ⟶ A, IsInnerAdjoint f g) ∧
+      innerAdjoint f =
+        (InnerProductCategory.ipUnitaryIso B).hom ≫ daggerMap f ≫
+          (InnerProductCategory.ipUnitaryIso A).inv ∧
       (∀ {X Y : C} (x : X ⟶ A) (y : Y ⟶ B),
         innerProd (x ≫ f) y = innerProd x (y ≫ innerAdjoint f)) ∧
       (∀ {X Y : C} (x : X ⟶ B) (y : Y ⟶ A),
@@ -638,15 +1030,16 @@ theorem lemma4_10_innerAdjoint_existsUnique_and_laws {C : Type u} [Category.{v} 
       innerAdjoint (𝟙 A) = 𝟙 A ∧
       ∀ {D : C} (g : B ⟶ D), innerAdjoint (f ≫ g) = innerAdjoint g ≫ innerAdjoint f :=
   ⟨existsUnique_isInnerAdjoint f,
+    innerAdjoint_def f,
     fun x y ↦ isInnerAdjoint_innerAdjoint f x y,
     fun x y ↦ innerProd_comp_innerAdjoint_left f x y,
     innerAdjoint_innerAdjoint f,
     innerAdjoint_id A,
     fun g ↦ innerAdjoint_comp f g⟩
 
-/-- **Proposition 4.11** (`\label{induced dagger category}`, `ACT2026-main.tex:L601-L622`): the
-adjoint-involution `(AdjointDagger C, (-)^*)` is a strict `DaggerCategory` isomorphic as an inner
-product category to `C` via `V_C = (Id, φ⁻¹)` and `V_C⁻¹ = (Id, φ)`. -/
+/-- **Proposition 4.11** (`ACT2026-main.tex:L601-L622`): the adjoint-involution
+`(AdjointDagger C, (-)^*)` is a strict `DaggerCategory` isomorphic as an inner product category to
+`C` via `V_C = (Id, φ⁻¹)` and `V_C⁻¹ = (Id, φ)`. -/
 theorem prop4_11_adjointDagger_category (C : Type u) [Category.{v} C] [InvolutiveCategory C]
     [InnerProductCategory C] :
     (InnerProductCategory.toAdjointDagger C).comp (InnerProductCategory.fromAdjointDagger C) =
@@ -659,15 +1052,15 @@ theorem prop4_11_adjointDagger_category (C : Type u) [Category.{v} C] [Involutiv
 /-- **Proposition 4.12** (`ACT2026-main.tex:L625-L630`): strictification induces both an
 equivalence of 1-categories `UnitaryCat ≌ DaggerTwoCat` and a biequivalence of 2-categories
 `TauCeti.Biequivalence UnitaryCat DaggerTwoCat`. -/
-noncomputable def prop4_12_unitary_biequivalence_daggerTwoCat :
+noncomputable def prop412UnitaryBiequivalenceDaggerTwoCat :
     (UnitaryCat.{v, u} ≌ DaggerTwoCat.{v, u}) ×
       TauCeti.Biequivalence UnitaryCat.{v, u} DaggerTwoCat.{v, u} :=
   (UnitaryCat.catEquivDaggerTwoCat, UnitaryCat.biequivalenceDaggerTwoCat)
 
 /-! ### 6. Section 4.2 & Appendix B.5: Special maps and strict-separation witnesses (`L634-L785`) -/
 
-/-- **Definition 4.13 & Lemma 4.14** (`\label{isometry}`, `ACT2026-main.tex:L638-L661`):
-equivalent characterizations of an isometry `h : X ⟶ Y` in an inner product category. -/
+/-- **Definition 4.13 & Lemma 4.14** (`ACT2026-main.tex:L638-L661`): equivalent characterizations of
+an isometry `h : X ⟶ Y` in an inner product category. -/
 theorem lemma4_14_isometry_tfae {C : Type u} [Category.{v} C] [InvolutiveCategory C]
     [InnerProductCategory C] {X Y : C} (h : X ⟶ Y) :
     List.TFAE
@@ -679,8 +1072,8 @@ theorem lemma4_14_isometry_tfae {C : Type u} [Category.{v} C] [InvolutiveCategor
   tfae_have 1 ↔ 3 := isInnerIsometry_iff_comp_innerAdjoint h
   tfae_finish
 
-/-- **Lemma 4.15 & Definition 4.16** (`\label{Lemma7.3}`, `ACT2026-main.tex:L665-L693`):
-equivalent characterizations of unitarity for an isomorphism `h : X ≅ Y`. -/
+/-- **Lemma 4.15 & Definition 4.16** (`ACT2026-main.tex:L665-L693`): equivalent characterizations of
+unitarity for an isomorphism `h : X ≅ Y`. -/
 theorem lemma4_15_unitary_iso_tfae {C : Type u} [Category.{v} C] [InvolutiveCategory C]
     [InnerProductCategory C] {X Y : C} (h : X ≅ Y) :
     List.TFAE
@@ -695,7 +1088,7 @@ theorem lemma4_15_unitary_iso_tfae {C : Type u} [Category.{v} C] [InvolutiveCate
        h.inv = innerAdjoint h.hom] :=
   isInnerIsometry_iso_tfae h
 
-/-- **Lemma 4.17** (`\label{Lemma 7.5}`, `ACT2026-main.tex:L695-L728`):
+/-- **Lemma 4.17** (`ACT2026-main.tex:L695-L728`):
 (i) `f` is unitary iff `f†` is unitary,
 (ii) `φ_A` is an isometry (hence unitary), and
 (iii) `ι_A` is an isometry (hence unitary). -/
@@ -712,8 +1105,8 @@ theorem lemma4_17_unitary_map_properties {C : Type u} [Category.{v} C] [Involuti
     isInnerUnitary_ipUnitaryIso A,
     isInnerUnitary_involutorIso A⟩
 
-/-- **Definition 4.18 & Lemma 4.19** (`\label{Hermitian}`, `ACT2026-main.tex:L731-L749`):
-equivalent characterizations of a Hermitian endomorphism `a : X ⟶ X`. -/
+/-- **Definition 4.18 & Lemma 4.19** (`ACT2026-main.tex:L731-L749`): equivalent characterizations
+of a Hermitian endomorphism `a : X ⟶ X`. -/
 theorem lemma4_19_hermitian_tfae {C : Type u} [Category.{v} C] [InvolutiveCategory C]
     [InnerProductCategory C] {X : C} (a : X ⟶ X) :
     List.TFAE

@@ -88,7 +88,7 @@ During formalization of Mátyás Szücs and Tamás Fülöp, *Exact analytical so
 - **Source**: https://arxiv.org/abs/2608.13164 (`arXiv:2608.13164v1`); arXiv math-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -98,15 +98,16 @@ During formalization of Mátyás Szücs and Tamás Fülöp, *Exact analytical so
   - **Eigenproblem, Biorthogonality & Completeness Kernel** (Subsections II.A–II.E): Full ODE classification of generic and special ($\hat{\tau}\,\mathrm{Bi} = 1$, $\mu = -1/\hat{\tau}$) eigenpairs, nondegeneracy, Green integration-by-parts identity, strict dissipativity $\operatorname{Re}\,\mu < 0$, Kronecker-delta biorthonormality, the $2 \times 2$ reproducing kernel, and uniqueness of modal coefficients for convergent Hilbert-space expansions.
   - **Spectral Analysis** (Section III, Appendix A): Complete five-regime classification and global at-most-two bound for purely imaginary roots (`ImaginaryRootsRegimes.lean`), real-root localization via extrema/sign changes, fixed-parameter bounds and near-Fourier root proliferation (`RealSpectrum.lean`), entire extension, $\varepsilon = 0$ vertical divergence, and Rouché existence/simplicity/$O(1/k)$ asymptotics of complex conjugate root pairs (`AsymptoticSpectrum.lean`).
   - **Time Evolution, Applications & Limits** (Subsections II.D, III.A–III.B, IV): Single-mode, finite-sum, and infinite-series `mcvModalSeries` PDE solutions (via termwise differentiation), homogeneous cooling and flash-penetration expansion coefficients, real-valuedness of real and purely imaginary homogeneous modes, the $\hat{\tau} \to 0$ Carslaw--Jaeger Fourier limit, adiabatic self-adjoint limit, thermal wave speed $\hat{v} = 1/\sqrt{\hat{\tau}}$, and a joint non-vacuity benchmark realization at $\mathrm{Bi} = 0.2, \hat{\tau} = 1$.
-  - **Pulse Initial Conditions & Staggered Finite Differences** (Appendices B–C): Short-pulse ($t_p \ll t_{\mathrm{diff}}$) asymptotic derivations for Fourier and MCV heat conduction, Dirac/short-pulse flash limits, staggered grid, second-order ghost-node elimination, $(2N-1) \times (2N-1)$ matrix formulation, weighted energy dissipativity, and implicit Euler / Crank--Nicolson energy decay.
-- **Boundary of Formalized Claims**:
+  - **Pulse Initial Conditions & Staggered Finite Differences** (Appendices B–C): Short-pulse ($t_p \ll t_{\mathrm{diff}}$) asymptotic derivations for Fourier and MCV heat conduction, Dirac/short-pulse flash limits (including distributional spatial pairing of the Heaviside step function), staggered grid, second-order ghost-node elimination, $(2N-1) \times (2N-1)$ matrix formulation, weighted energy dissipativity, and implicit Euler / Crank--Nicolson energy decay.
+- **Scope Details**:
   - In `mcv-dual.tex` (`sec:adjoint`, `sec:num-ex`, `Conclusions`), eigenfunction completeness in `MCVHilbert` is stated as a numerical observation (Fig. `fig:num-dirac`) rather than an analytic theorem. Accordingly, the formalization proves the exact finite-mode kernel reproducing identity (`completenessKernel_reproducing`) and proves that *whenever* a modal series converges in `MCVHilbert` to an initial state, its coefficients are uniquely given by `initialCoeff` (`coeff_eq_initialCoeff_of_tsum_MCVHilbert`, `mcvModalSeries_coeff_eq_initialCoeff`).
-  - Purely descriptive commentary, numerical floating-point tables, MATLAB/plotting descriptions, and prose conclusions are omitted as theorem obligations, while their underlying analytical equations and stability conditions are formalized directly and witnessed by `benchmark_table1_joint_nonvacuity` and `benchmark_special_mode_nonempty`.
+  - In `mcv-dual.tex:642–646`, termwise temporal and spatial differentiation of the infinite modal series is carried out *"assuming that the involved formal steps are mathematically allowed."* Accordingly, `mcvModalSeries_solvesDimensionlessMCV` and `mcvModalSeries_coeff_eq_initialCoeff` explicitly assume a standard Weierstrass M-test summability bound `hM` to justify termwise differentiation and `MCVHilbert` convergence rigorously, and `benchmark_mcvModalSeries_nonvacuity` exhibits an explicit infinite nonzero-coefficient spectral sequence satisfying all hypotheses at $\mathrm{Bi} = 1/5, \hat{\tau} = 1$.
+  - Purely descriptive commentary, numerical floating-point tables, MATLAB/plotting descriptions, and prose conclusions are omitted as theorem obligations, while their underlying analytical equations and stability conditions are formalized directly and witnessed by `benchmark_table1_joint_nonvacuity`, `benchmark_special_mode_nonempty`, and `benchmark_mcvModalSeries_nonvacuity`.
   - Twelve local statement discrepancies in `arXiv:2608.13164v1` are formally shown not to hold as stated via counterexample under standard Lean axioms and repaired in `## Formalization Notes`.
 
 ## Module Map
 
-All declarations reside in `namespace Papers.arxiv_2608_13164` and are re-exported by `Papers/arxiv_2608_13164.lean`:
+All declarations reside in `namespace Papers.arxiv_2608_13164` across the modules under `Papers/arxiv_2608_13164/`:
 
 | Module | Scope & Key Declarations | Source Correspondence |
 |:--- |:--- |:--- |
@@ -119,10 +120,10 @@ All declarations reside in `namespace Papers.arxiv_2608_13164` and are re-export
 | `ImaginaryRootsRegimes.lean` | `imagRoot_regime1`–`5`, `imagRoot_inRootHalfPlane_card_le_two`, six Appendix A.1 discrepancy theorems | Appendix A.1 |
 | `RealSpectrum.lean` | `realRootFn`, `exists_deriv_eq_zero_of_sign_change`, `exists_realRoot_of_sign_change`, `realRoot_abs_le`, `exists_many_realRoots_near_fourier` | Section III item 2, Appendix A.2 |
 | `AsymptoticSpectrum.lean` | `omegaEntire`, `finite_realRoots`, `tendsto_abs_im_of_injective_omegaTranscendental_zero`, `asymptotic_spectrum_rouche`, `asymptoticRoot_conj_pair` | Section III, Appendices A.2–A.3 |
-| `PulseInitial.lean` | `fourierPulseTheta`, `fourierPulseFlux`, `mcvPulseFluxDouble`, `mcvPulseFlux`, `mcvPulseFlux_iff_ode_Ici`, `flash_pulse_theta_dirac`, `mcvPulseFlux_short_pulse_tendsto_zero` | Subsection III.B, Appendix B |
+| `PulseInitial.lean` | `fourierPulseTheta`, `fourierPulseFlux`, `mcvPulseFluxDouble`, `mcvPulseFlux`, `mcvPulseFlux_iff_ode_Ici`, `flash_pulse_theta_dirac`, `flash_pulse_flux_dirac`, `mcvPulseFlux_short_pulse_tendsto_zero` | Subsection III.B, Appendix B |
 | `FiniteDifference.lean` | `StaggeredEnergyStep`, `StaggeredFluxStep`, `ghostFluxValue`, `fdMatrix`, `staggeredStep_iff_matrixEq`, `fdWeightedEnergy_implicitEuler_sub`, `fdSystemDim_ne_two_mul`, `fdMatrix_ctau_mismatch_counterexample` | Appendix C (`sec:num-meth`) |
 | `ModeEvolution.lean` | `modeTimeCoeff_iff_ode`, `singleModeField_solvesDimensionlessMCV`, `mcvModalSeries_solvesDimensionlessMCV`, `mcvModalSeries_coeff_eq_initialCoeff`, `initialCoeff_hom`, `singleModeField_hom_im_eq_zero`, `initialCoeff_flash` | Subsections II.D, III.A, III.B |
-| `FourierLimit.lean` | `fourierTranscendental`, `tendsto_transcendentalEq_zero`, `line1355_rightNormFactor_ne_limit`, `initialCoeff_hom_fourier_limit`, `fourier_carslaw_jaeger_mode_eq`, `fourierSolMode_solves_heat_eq`, `mcvWaveSpeed_mul_arrivalTime`, `benchmark_table1_joint_nonvacuity`, `benchmark_special_mode_nonempty` | Subsections III.A.1–3, Section IV |
+| `FourierLimit.lean` | `fourierTranscendental`, `tendsto_transcendentalEq_zero`, `line1355_rightNormFactor_ne_limit`, `initialCoeff_hom_fourier_limit`, `fourier_carslaw_jaeger_mode_eq`, `fourierSolMode_solves_heat_eq`, `mcvWaveSpeed_mul_arrivalTime`, `benchmark_table1_joint_nonvacuity`, `benchmark_special_mode_nonempty`, `benchmark_mcvModalSeries_nonvacuity` | Subsections III.A.1–3, Section IV |
 
 ## Verification
 
@@ -130,7 +131,8 @@ Verified on a clean frozen commit under standard Lean axioms (`propext`, `Classi
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe module-system 'Papers.arxiv_2608_13164'
-lake exe axioms --module 'Papers.arxiv_2608_13164'
+lake env lean --run .lake/packages/PaperLib/scripts/runLinter.lean --no-build Papers.arxiv_2608_13164.FourierLimit
+lake exe module-system Papers.arxiv_2608_13164.FourierLimit
+lake exe axioms --module Papers.arxiv_2608_13164.FourierLimit
+python3 .lake/packages/PaperLib/scripts/pre_commit.py
 ```

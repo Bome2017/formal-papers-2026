@@ -80,17 +80,18 @@ standard Lean axioms:
   `Papers.arxiv_2609_05042.exists_const_palette_stability_of_inv_sq_le`,
   `Papers.arxiv_2609_05042.exists_const_palette_stability_uniform`,
   `Papers.arxiv_2609_05042.digonChainPalette_three_leftAuxDigraph_editDistIso_eq_two`,
-  `Papers.arxiv_2609_05042.not_exists_uniform_rpow_half_bound_leftAuxDigraph`
+  `Papers.arxiv_2609_05042.not_exists_uniform_rpow_half_bound_leftAuxDigraph`,
+  `Papers.arxiv_2609_05042.not_exists_uniform_rpow_half_bound_leftAuxDigraph_pos`
 
 ## Source correspondence
 
 * `main__5_.tex`:
-  * Section 3.2, Theorem 3.4 (, lines 216–220) and Section 6 (lines
+  * Section 3.2, Theorem 3.4 (lines 216–220) and Section 6 (lines
     475–603): `two_mul_arcCount_le_sq_of_isFree_directedCycle_three`, `arcCount_le_sq_div_two_real`,
     `outDegreeSqSum_eq_cubic_sub_prefixDeficit`,
     `editDistIso_orderedDigonChain_le_of_outDegreeSqSum_ge`,
     `exists_const_editDistIso_orderedDigonChain_le`.
-  * Section 3.2, Corollary 3.5 (, lines 224–227) and Section 6 (lines
+  * Section 3.2, Corollary 3.5 (lines 224–227) and Section 6 (lines
     605–614): `three_mul_outDegreeSqSum_le_cube_sub_of_isFree_directedCycle_three`,
     `exL2Out_directedCycle_three`, `density_le_of_avoids_trianglePalettes`,
     `exists_const_palette_stability_asymptotic`, `exists_const_palette_stability_of_inv_sq_le`,
@@ -98,7 +99,7 @@ standard Lean axioms:
 
 ## Formalization Notes
 
-In `arXiv:2609.05042`, Corollary 3.5 (, lines 224–227) and its proof
+In `arXiv:2609.05042`, Corollary 3.5 (lines 224–227) and its proof
 (Section 6, lines 605–614) bound the edit distance of both auxiliary digraphs $G_L(P)$ and $G_R(P)$
 to $\vec{F}_{m,2}$ by $O(\delta^{1/2}) m^2$. Because the degree-product bound controls the
 in-degree sequence of $G_L(P)$, Theorem 3.4 applies directly to the converse $G_L(P)^{\mathrm{rev}}$
@@ -114,7 +115,7 @@ $O(\delta^{1/2}) m^2$ (`exists_const_palette_stability_asymptotic`,
 sharp bound is $O(\delta^{1/2} m^2 + m)$ (`exists_const_palette_stability_uniform`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -318,7 +319,7 @@ def degreePrefixSum {n : ℕ} (x : Fin n → ℕ) (k : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `degreePrefixSum`. -/
 lemma degreePrefixSum_def {n : ℕ} (x : Fin n → ℕ) (k : ℕ) :
-    degreePrefixSum x k = ∑ i ∈ Finset.univ.filter (fun i : Fin n ↦ i.val < k), x i := rfl
+    degreePrefixSum x k = ∑ i ∈ Finset.univ.filter (fun i : Fin n ↦ i.val < k), x i := by rfl
 
 @[simp] theorem degreePrefixSum_zero {n : ℕ} (x : Fin n → ℕ) :
     degreePrefixSum x 0 = 0 := by simp [degreePrefixSum_def]
@@ -334,7 +335,7 @@ noncomputable def prefixDeficit {n : ℕ} (x : Fin n → ℕ) (k : ℕ) : ℝ :=
 /-- Definitional unfolding of `prefixDeficit`. -/
 lemma prefixDeficit_def {n : ℕ} (x : Fin n → ℕ) (k : ℕ) :
     prefixDeficit x k =
-      (k : ℝ) * (n : ℝ) - (k : ℝ) ^ 2 / 2 - (degreePrefixSum x k : ℝ) := rfl
+      (k : ℝ) * (n : ℝ) - (k : ℝ) ^ 2 / 2 - (degreePrefixSum x k : ℝ) := by rfl
 
 @[simp] theorem prefixDeficit_zero {n : ℕ} (x : Fin n → ℕ) :
     prefixDeficit x 0 = 0 := by simp [prefixDeficit_def]
@@ -685,7 +686,9 @@ theorem three_mul_outDegreeSqSum_le_cube_sub_of_isFree_directedCycle_three
   have hGloop : G.IsLoopless := (isLoopless_comapEquiv_iff σ D).mpr hloop
   have hGfree : (Digraph.directedCycle 3).IsFree G := by
     rw [Digraph.isFree_iff] at hfree ⊢; rwa [φ.containsCopy_iff_right]
-  have houtG : ∀ i : Fin n, G.outDegree i = D.outDegree (σ i) := fun i ↦ (φ.outDegree_eq i).symm
+  have houtG : ∀ i : Fin n, G.outDegree i = D.outDegree (σ i) := fun i ↦ by
+    rw [← isoComapEquiv_apply σ D i]
+    exact (φ.outDegree_eq i).symm
   have hanti : Antitone G.outDegree := fun i j hij ↦ by rw [houtG i, houtG j]; exact hanti_D hij
   have hsqG : outDegreeSqSum D = outDegreeSqSum G := (outDegreeSqSum_iso_eq φ).symm
   have hdef_le := deficit_linear_comb_le_of_antitone hn hGloop hGfree hanti
@@ -990,7 +993,10 @@ theorem editDistIso_orderedDigonChain_le_of_outDegreeSqSum_ge_sqrt
     have hGfree : (Digraph.directedCycle 3).IsFree G := by
       rw [Digraph.isFree_iff] at hfree ⊢; rwa [φ.containsCopy_iff_right]
     have hanti : Antitone G.outDegree := fun i j hij ↦ by
-      rw [(φ.outDegree_eq i).symm, (φ.outDegree_eq j).symm]; exact hanti_D hij
+      rw [(φ.outDegree_eq i).symm, (φ.outDegree_eq j).symm]
+      change D.outDegree (isoComapEquiv σ D j) ≤ D.outDegree (isoComapEquiv σ D i)
+      rw [isoComapEquiv_apply, isoComapEquiv_apply]
+      exact hanti_D hij
     have hdef_le := deficit_linear_comb_le_of_antitone hn1 hGloop hGfree hanti
     have hDn_nn : 0 ≤ prefixDeficit G.outDegree n := prefixDeficit_nonneg hGloop hGfree le_rfl
     have hsum_D : (∑ k ∈ Finset.Ico 1 n, prefixDeficit G.outDegree k) ≤ δ * (n : ℝ) ^ 3 := by
@@ -1317,6 +1323,39 @@ theorem not_exists_uniform_rpow_half_bound_leftAuxDigraph :
   have h := hC 3 h1 0 le_rfl (digonChainPalette 3) hl hr (by rw [hdens]; linarith)
   rw [hedit, Real.zero_rpow (by norm_num)] at h
   norm_num at h
+
+/-- **Impossibility of a uniform pure `C * δ ^ (1 / 2) * m ^ 2` bound even for `0 < δ`**: no
+constant `C : ℝ` can bound `editDistIso P.leftAuxDigraph (orderedDigonChain m)` by
+`C * δ ^ (1 / 2) * m ^ 2` uniformly over all `1 ≤ m` and `0 < δ` (without requiring `m` large
+relative to `δ⁻¹`), witnessed by `m = 3`, `P = digonChainPalette 3`, and small `δ > 0`. -/
+theorem not_exists_uniform_rpow_half_bound_leftAuxDigraph_pos :
+    ¬ ∃ C : ℝ, ∀ (m : ℕ), 1 ≤ m → ∀ (δ : ℝ), 0 < δ →
+      ∀ (P : Palette (Fin m)),
+        P.Avoids leftTrianglePalette →
+        P.Avoids rightTrianglePalette →
+        1 / 3 - 1 / (3 * (m : ℝ) ^ 2) - δ ≤ P.density →
+        (editDistIso P.leftAuxDigraph (orderedDigonChain m) : ℝ) ≤
+          C * δ ^ ((1 : ℝ) / 2) * (m : ℝ) ^ 2 := by
+  rintro ⟨C, hC⟩
+  obtain ⟨h1, hl, hr, hdens, hedit⟩ := digonChainPalette_three_leftAuxDigraph_editDistIso_eq_two
+  let M : ℝ := max C 1
+  have hM : 1 ≤ M := le_max_right C 1
+  let δ : ℝ := 1 / (81 * M ^ 2)
+  have hδ : 0 < δ := by positivity
+  have h := hC 3 h1 δ hδ (digonChainPalette 3) hl hr (by rw [hdens]; linarith)
+  rw [hedit, ← Real.sqrt_eq_rpow] at h
+  have hsqrt : Real.sqrt δ = 1 / (9 * M) := by
+    rw [show δ = (1 / (9 * M)) ^ 2 by dsimp [δ]; ring, Real.sqrt_sq (by positivity)]
+  rw [hsqrt] at h
+  have h1' : C * (1 / (9 * M)) * ((3 : ℕ) : ℝ) ^ 2 = C / M := by
+    push_cast
+    have hM0 : M ≠ 0 := by linarith
+    field_simp
+    norm_num
+  have h2 : C / M ≤ 1 := (div_le_one (by linarith)).mpr (le_max_left C 1)
+  rw [h1'] at h
+  norm_num at h
+  linarith
 
 end PaletteStability
 

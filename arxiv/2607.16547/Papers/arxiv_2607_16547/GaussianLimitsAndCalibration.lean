@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hideitsu Hino, "Projective Maximum Entropy:
-   Universality and Acceptance-Region Calibration", arXiv:2607.16547,
+   Universality and Acceptance-Region Calibration", arXiv:2607.16547v1,
    https://arxiv.org/abs/2607.16547. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.Affine
 
 Formalization of Corollary 4, Section 6 (Theorem 4, Corollary 5, Remarks 4–5), Section 8, and
 Appendix A.4 of Hideitsu Hino, *"Projective Maximum Entropy: Universality and Acceptance-Region
-Calibration"*, `arXiv:2607.16547` under standard Lean axioms:
+Calibration"*, `arXiv:2607.16547v1` under standard Lean axioms:
 
 1. **Gaussian limits** (Corollary 4): pointwise convergence as `γ → 0±`
    (`tendsto_meanCovMaxEntPDF_nhdsNE_zero`) and weak convergence in `ProbabilityMeasure`
@@ -41,19 +41,22 @@ Calibration"*, `arXiv:2607.16547` under standard Lean axioms:
 
 ## Source correspondence
 
-* Section 5 (`\label{cor:gaussian-limit}`): `tendsto_qGaussianPDF_nhdsGT_zero`,
-  `tendsto_studentMaxEntPDF_nhdsLT_zero`, `tendsto_meanCovMaxEntPDF_nhdsNE_zero`,
-  `tendsto_qGaussianProbMeasure_nhdsGT_zero`, `tendsto_meanCovMaxEntProbMeasure_nhdsNE_zero`.
-* Section 6 (`\label{sec:calibration}`): `calibratedRefPDF_isUniqueMaximizer_and_support`
-  (`\label{thm:calibration}`), `calibratedRefPDF_affine_apply`,
-  `map_affine_calibratedRefMeasure` (`\label{cor:affine-equivariance}`), limiting regimes
-  (`\label{rem:limits}`), and threshold necessity (`\label{rem:chi-square}`).
-* Section 8 (`\label{sec:illustrations}`): `boundaryProfile`,
+* Section 5, Corollary 4 (`projective_MaxEnt_arXiv.tex:518-520`):
+  `tendsto_qGaussianPDF_nhdsGT_zero`, `tendsto_studentMaxEntPDF_nhdsLT_zero`,
+  `tendsto_meanCovMaxEntPDF_nhdsNE_zero`, `tendsto_qGaussianProbMeasure_nhdsGT_zero`,
+  `tendsto_meanCovMaxEntProbMeasure_nhdsNE_zero`.
+* Section 6 (`projective_MaxEnt_arXiv.tex:522-584`):
+  `calibratedRefPDF_isUniqueMaximizer_and_support`
+  (Theorem 4, `projective_MaxEnt_arXiv.tex:526-560`), `calibratedRefPDF_affine_apply`,
+  `map_affine_calibratedRefMeasure` (Corollary 5, `projective_MaxEnt_arXiv.tex:570-572`), limiting
+  regimes (Remark 4, `projective_MaxEnt_arXiv.tex:578-580`), and threshold necessity (Remark 5,
+  `projective_MaxEnt_arXiv.tex:582-584`).
+* Section 8, Eq. (24) (`projective_MaxEnt_arXiv.tex:669-676`): `boundaryProfile`,
   `neg_log_calibratedRefPDF_div_center`, `tendsto_boundaryProfile_nhdsLT_atTop`,
-  `tendsto_boundaryProfile_atTop` (`\label{eq:boundary-profile}`).
+  `tendsto_boundaryProfile_atTop`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -466,7 +469,7 @@ theorem integrable_meanCovMaxEntPDF {d : ℕ} {γ : ℝ} (μ : EuclideanSpace �
 
 /-- The `ProbabilityMeasure (EuclideanSpace ℝ (Fin d))` associated with `meanCovMaxEntPDF γ μ V`
 for `V.PosDef` and `-2 / (d + 2) < γ`, `γ ≠ 0`. -/
-def meanCovMaxEntProbMeasure {d : ℕ} (γ : ℝ) (μ : EuclideanSpace ℝ (Fin d))
+@[expose] def meanCovMaxEntProbMeasure {d : ℕ} (γ : ℝ) (μ : EuclideanSpace ℝ (Fin d))
     {V : Matrix (Fin d) (Fin d) ℝ} (hV : V.PosDef)
     (hγ : -2 / ((d : ℝ) + 2) < γ ∧ γ ≠ 0) :
     ProbabilityMeasure (EuclideanSpace ℝ (Fin d)) :=
@@ -573,7 +576,7 @@ theorem calibratedRefPDF_isUniqueMaximizer_and_support {d : ℕ} {R : ℝ}
   · rw [hfun]; exact mem_argmaxSet_meanCov_iff_ae_eq_qGaussianPDF hγ μ hV hF
 
 /-- Measure associated with the calibrated reference density `calibratedRefPDF R μ V`. -/
-def calibratedRefMeasure {d : ℕ} (R : ℝ) (μ : EuclideanSpace ℝ (Fin d))
+@[expose] def calibratedRefMeasure {d : ℕ} (R : ℝ) (μ : EuclideanSpace ℝ (Fin d))
     (V : Matrix (Fin d) (Fin d) ℝ) : Measure (EuclideanSpace ℝ (Fin d)) :=
   volume.withDensity fun x ↦ ENNReal.ofReal (calibratedRefPDF R μ V x)
 
@@ -928,7 +931,8 @@ theorem radiusSq_gt_dim_add_two_of_betaEllipsoid_cov {d : ℕ} (hd : 1 ≤ d)
 
 /-- Relative negative log-density boundary profile
 `\ell_R(Q) = -calibratedAlpha d R * Real.log (1 - Q / R ^ 2)`. -/
-def boundaryProfile (d : ℕ) (R Q : ℝ) : ℝ := -calibratedAlpha d R * Real.log (1 - Q / R ^ 2)
+@[expose] def boundaryProfile (d : ℕ) (R Q : ℝ) : ℝ :=
+  -calibratedAlpha d R * Real.log (1 - Q / R ^ 2)
 
 /-- Unfolding lemma for `boundaryProfile`. -/
 theorem boundaryProfile_def (d : ℕ) (R Q : ℝ) :

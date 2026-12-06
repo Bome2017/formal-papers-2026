@@ -45,11 +45,10 @@ $\ell_2$ risk definitions of Section II-A in Haricharan Balasundaram and Andrew 
 
 ## Source correspondence
 
-* `main.tex`, Section II-A (`\label{sec:notation_and_preliminaries}`,
-  eqs. (1)–(2), lines 61–66).
+* `main.tex`, Section II-A (eqs. (1)–(2), lines 61–66).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal
 open Convex ProbabilityTheory MeasureTheory
@@ -65,11 +64,11 @@ def sampleProb {d n : ℕ} (π : EuclideanSpace ℝ (Fin d)) (x : Fin n → Fin 
 
 /-- Unfolding formula for `sampleProb`. -/
 lemma sampleProb_def {d n : ℕ} (π : EuclideanSpace ℝ (Fin d)) (x : Fin n → Fin d) :
-    sampleProb π x = prodTypeDist (fun _ : Fin n ↦ π.ofLp) x := rfl
+    sampleProb π x = prodTypeDist (fun _ : Fin n ↦ π.ofLp) x := by rfl
 
 /-- Product expression `sampleProb π x = ∏ k : Fin n, π (x k)`. -/
 lemma sampleProb_eq_prod {d n : ℕ} (π : EuclideanSpace ℝ (Fin d)) (x : Fin n → Fin d) :
-    sampleProb π x = ∏ k : Fin n, π (x k) := rfl
+    sampleProb π x = ∏ k : Fin n, π (x k) := by rfl
 
 /-- If `π ∈ probSimplex (Fin d)`, `0 ≤ sampleProb π x`. -/
 lemma sampleProb_nonneg {d n : ℕ} {π : EuclideanSpace ℝ (Fin d)}
@@ -104,7 +103,7 @@ def iidExpect {d n : ℕ} (π : EuclideanSpace ℝ (Fin d)) (f : (Fin n → Fin 
 
 /-- Unfolding formula for `iidExpect`. -/
 lemma iidExpect_def {d n : ℕ} (π : EuclideanSpace ℝ (Fin d)) (f : (Fin n → Fin d) → ℝ) :
-    iidExpect π f = ∑ x : Fin n → Fin d, sampleProb π x * f x := rfl
+    iidExpect π f = ∑ x : Fin n → Fin d, sampleProb π x * f x := by rfl
 
 /-- `iidExpect π (fun _ ↦ 0) = 0`. -/
 @[simp, grind =]
@@ -317,7 +316,7 @@ noncomputable def estimatorL2Risk {d n : ℕ} (π : EuclideanSpace ℝ (Fin d))
 /-- Unfolding formula for `estimatorL2Risk`. -/
 lemma estimatorL2Risk_def {d n : ℕ} (π : EuclideanSpace ℝ (Fin d))
     (πhat : (Fin n → Fin d) → EuclideanSpace ℝ (Fin d)) :
-    estimatorL2Risk π πhat = iidExpect π (fun x ↦ dist π (πhat x) ^ 2) := rfl
+    estimatorL2Risk π πhat = iidExpect π (fun x ↦ dist π (πhat x) ^ 2) := by rfl
 
 /-- Pointwise squared $\ell_2$ risk is nonnegative on `probSimplex (Fin d)`. -/
 lemma estimatorL2Risk_nonneg {d n : ℕ} {π : EuclideanSpace ℝ (Fin d)}
@@ -334,7 +333,7 @@ noncomputable def worstCaseL2Risk {d n : ℕ} (S : Set (EuclideanSpace ℝ (Fin 
 /-- Unfolding formula for `worstCaseL2Risk`. -/
 lemma worstCaseL2Risk_def {d n : ℕ} (S : Set (EuclideanSpace ℝ (Fin d)))
     (πhat : (Fin n → Fin d) → EuclideanSpace ℝ (Fin d)) :
-    worstCaseL2Risk S πhat = sSup ((fun π ↦ estimatorL2Risk π πhat) '' S) := rfl
+    worstCaseL2Risk S πhat = sSup ((fun π ↦ estimatorL2Risk π πhat) '' S) := by rfl
 
 /-- Boundedness above of the risk image on any `S ⊆ probSimplex (Fin d)`. -/
 lemma bddAbove_estimatorL2Risk_image {d n : ℕ} {S : Set (EuclideanSpace ℝ (Fin d))}
@@ -398,7 +397,7 @@ noncomputable def minimaxL2Risk {d n : ℕ} (S : Set (EuclideanSpace ℝ (Fin d)
 
 /-- Unfolding formula for `minimaxL2Risk`. -/
 lemma minimaxL2Risk_def {d n : ℕ} (S : Set (EuclideanSpace ℝ (Fin d))) :
-    minimaxL2Risk (n := n) S = sInf (Set.range (worstCaseL2Risk (n := n) S)) := rfl
+    minimaxL2Risk (n := n) S = sInf (Set.range (worstCaseL2Risk (n := n) S)) := by rfl
 
 /-- Lower boundedness of `Set.range (worstCaseL2Risk S)`. -/
 lemma bddBelow_range_worstCaseL2Risk {d n : ℕ} {S : Set (EuclideanSpace ℝ (Fin d))}
@@ -616,7 +615,7 @@ noncomputable def sampleKernel {d n : ℕ} {S : Set (EuclideanSpace ℝ (Fin d))
     · simp only [hx, ↓reduceIte]; exact measurable_const
 
 /-- `sampleKernel hS` is a Markov kernel. -/
-instance isMarkovKernel_sampleKernel {d n : ℕ} {S : Set (EuclideanSpace ℝ (Fin d))}
+scoped instance isMarkovKernel_sampleKernel {d n : ℕ} {S : Set (EuclideanSpace ℝ (Fin d))}
     (hS : S ⊆ probSimplex (Fin d)) : IsMarkovKernel (sampleKernel (n := n) hS) :=
   ⟨fun π ↦ by
     change IsProbabilityMeasure ((isProbDist_sampleProb (n := n) (hS π.2)).toPMF.toMeasure)

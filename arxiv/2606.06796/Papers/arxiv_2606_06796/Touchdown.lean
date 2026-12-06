@@ -36,8 +36,8 @@ import Mathlib.Tactic.Ring
 
 This file proves finite-time touchdown (quench), strict positivity of the velocity on `(0, t_+)`,
 uniform upper bounds on existence times, velocity blow-up, and the exact `(t_+ - t)^(2/3)`
-asymptotic near touchdown for the parallel-plate electrostatic MEMS actuator model in Lean with
-standard axioms.
+asymptotic near touchdown for the parallel-plate electrostatic MEMS actuator model under
+standard Lean axioms.
 
 ## Main declarations
 
@@ -79,7 +79,7 @@ standard axioms.
 
 namespace Papers.arxiv_2606_06796
 
-@[expose] public section
+public section
 
 open Filter Set Asymptotics
 open scoped Topology
@@ -88,12 +88,13 @@ open scoped Topology
 
 /-- Explicit leading coefficient `A = (9 ε₀ S V^2 / (4 m))^(1/3)` in the asymptotic
 `g - x(t) ~ A (t_+ - t)^(2/3)` as `t → t_+^-`. -/
+@[nolint defsWithUnderscore]
 noncomputable def touchdownLeadingCoeff (m ε₀ S V : ℝ) : ℝ :=
   (9 * ε₀ * S * V ^ 2 / (4 * m)) ^ (1 / 3 : ℝ)
 
 /-- Definitional unfolding for `touchdownLeadingCoeff`. -/
 theorem touchdownLeadingCoeff_def (m ε₀ S V : ℝ) :
-    touchdownLeadingCoeff m ε₀ S V = (9 * ε₀ * S * V ^ 2 / (4 * m)) ^ (1 / 3 : ℝ) := rfl
+    touchdownLeadingCoeff m ε₀ S V = (9 * ε₀ * S * V ^ 2 / (4 * m)) ^ (1 / 3 : ℝ) := by rfl
 
 /-- Positivity of `touchdownLeadingCoeff` under positive parameters. -/
 theorem touchdownLeadingCoeff_pos {m ε₀ S V : ℝ}
@@ -124,6 +125,7 @@ theorem touchdownLeadingCoeff_eq_rpow_two_thirds {m ε₀ S V : ℝ}
 
 /-- Unified critical gap value `φ*`: `2g/3` for `b = 0`, `hardCriticalPhi` for `b > 0`, and
 `softCriticalPhi` for `b < 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def criticalPhi (b k g : ℝ) : ℝ :=
   if b = 0 then 2 * g / 3
   else if 0 < b then hardCriticalPhi b k g
@@ -134,7 +136,7 @@ theorem criticalPhi_def (b k g : ℝ) :
     criticalPhi b k g =
       if b = 0 then 2 * g / 3
       else if 0 < b then hardCriticalPhi b k g
-      else softCriticalPhi (-b) k g := rfl
+      else softCriticalPhi (-b) k g := by rfl
 
 @[simp]
 theorem criticalPhi_zero (k g : ℝ) : criticalPhi 0 k g = 2 * g / 3 := by
@@ -457,7 +459,8 @@ theorem IsMemsSolution.le_of_tendsto_gap {m c k b g ε₀ S V tPlus T : ℝ} {x 
   have hle : T ≤ tPlus := by
     by_contra hlt
     push Not at hlt
-    have htPlus_mem : tPlus ∈ Ioo 0 T := ⟨hx.pos, hlt⟩
+    have hx' := (isMemsSolution_def m c k b g ε₀ S V tPlus x).mp hx
+    have htPlus_mem : tPlus ∈ Ioo 0 T := ⟨hx'.pos, hlt⟩
     have hcont : ContinuousWithinAt y (Iio tPlus) tPlus :=
       ((isMemsSolution_def m c k b g ε₀ S V T y).mp hy).hasDerivAt_pos
         htPlus_mem |>.continuousAt.continuousWithinAt
@@ -465,14 +468,14 @@ theorem IsMemsSolution.le_of_tendsto_gap {m c k b g ε₀ S V tPlus T : ℝ} {x 
       hy.eqOn hx ⟨ht.1, lt_min (ht.2.trans hlt) ht.2⟩
     have hIco : Ico 0 tPlus ∈ 𝓝[<] tPlus := by
       rw [← Ici_inter_Iio]
-      exact Filter.inter_mem (eventually_nhdsWithin_of_eventually_nhds (Ici_mem_nhds hx.pos))
+      exact Filter.inter_mem (eventually_nhdsWithin_of_eventually_nhds (Ici_mem_nhds hx'.pos))
         self_mem_nhdsWithin
     have hy_lim : Tendsto y (𝓝[<] tPlus) (𝓝 g) :=
       hlim.congr' (eventually_nhdsWithin_iff.mpr
         (eventually_nhdsWithin_iff.mp (eventually_mem_set.mpr hIco) |>.mono fun _ ht hlt ↦
           (heq (ht hlt)).symm))
     have heq_g : y tPlus = g := tendsto_nhds_unique hcont.tendsto hy_lim
-    have hlt_g := ((isMemsSolution_def m c k b g ε₀ S V T y).mp hy).lt_gap ⟨hx.pos.le, hlt⟩
+    have hlt_g := ((isMemsSolution_def m c k b g ε₀ S V T y).mp hy).lt_gap ⟨hx'.pos.le, hlt⟩
     linarith
   exact ⟨hle, fun t ht ↦ hy.eqOn hx ⟨ht.1, lt_min ht.2 (ht.2.trans_le hle)⟩⟩
 

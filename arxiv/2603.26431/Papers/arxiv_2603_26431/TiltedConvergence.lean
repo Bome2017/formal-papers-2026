@@ -59,7 +59,7 @@ standard Lean axioms.
 - `sections/appendix.tex` (convergence of tilted expectations under $W_2$).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -82,7 +82,7 @@ def quadTiltExponent (θ_ref : EuclideanSpace ℝ ι) (F : Matrix ι ι ℝ)
 /-- Definitional equation for `quadTiltExponent`. -/
 theorem quadTiltExponent_def (θ_ref : EuclideanSpace ℝ ι) (F : Matrix ι ι ℝ)
     (θ : EuclideanSpace ℝ ι) :
-    quadTiltExponent θ_ref F θ = -(2⁻¹ : ℝ) * ⟪θ - θ_ref, F.toEuclideanLin (θ - θ_ref)⟫ :=
+    quadTiltExponent θ_ref F θ = -(2⁻¹ : ℝ) * ⟪θ - θ_ref, F.toEuclideanLin (θ - θ_ref)⟫ := by
   rfl
 
 /-- Unnormalized Gaussian information factor `φ(θ) = exp (-(1/2) ⟨θ - θ_ref, F (θ - θ_ref)⟩)`. -/
@@ -93,7 +93,7 @@ def gaussianTiltFactor (θ_ref : EuclideanSpace ℝ ι) (F : Matrix ι ι ℝ)
 /-- Definitional equation for `gaussianTiltFactor`. -/
 theorem gaussianTiltFactor_def (θ_ref : EuclideanSpace ℝ ι) (F : Matrix ι ι ℝ)
     (θ : EuclideanSpace ℝ ι) :
-    gaussianTiltFactor θ_ref F θ = Real.exp (quadTiltExponent θ_ref F θ) :=
+    gaussianTiltFactor θ_ref F θ = Real.exp (quadTiltExponent θ_ref F θ) := by
   rfl
 
 /-- Partition function `Z = ∫ φ(θ) dp₀(θ)` normalizing the Gaussian-tilted surrogate. -/
@@ -104,7 +104,7 @@ def tiltPartitionZ (p₀ : Measure (EuclideanSpace ℝ ι)) (θ_ref : EuclideanS
 /-- Definitional equation for `tiltPartitionZ`. -/
 theorem tiltPartitionZ_def (p₀ : Measure (EuclideanSpace ℝ ι)) (θ_ref : EuclideanSpace ℝ ι)
     (F : Matrix ι ι ℝ) :
-    tiltPartitionZ p₀ θ_ref F = ∫ θ, gaussianTiltFactor θ_ref F θ ∂p₀ :=
+    tiltPartitionZ p₀ θ_ref F = ∫ θ, gaussianTiltFactor θ_ref F θ ∂p₀ := by
   rfl
 
 /-- Surrogate posterior obtained by exponentially tilting `p₀` by the quadratic information
@@ -116,7 +116,7 @@ def tiltedMeasure (p₀ : Measure (EuclideanSpace ℝ ι)) (θ_ref : EuclideanSp
 /-- Definitional equation for `tiltedMeasure`. -/
 theorem tiltedMeasure_def (p₀ : Measure (EuclideanSpace ℝ ι)) (θ_ref : EuclideanSpace ℝ ι)
     (F : Matrix ι ι ℝ) :
-    tiltedMeasure p₀ θ_ref F = p₀.tilted (quadTiltExponent θ_ref F) :=
+    tiltedMeasure p₀ θ_ref F = p₀.tilted (quadTiltExponent θ_ref F) := by
   rfl
 
 /-- Unfolding of `tiltedMeasure` as a `withDensity` measure in terms of `gaussianTiltFactor` and
@@ -125,7 +125,7 @@ theorem tiltedMeasure_eq_withDensity (p₀ : Measure (EuclideanSpace ℝ ι))
     (θ_ref : EuclideanSpace ℝ ι) (F : Matrix ι ι ℝ) :
     tiltedMeasure p₀ θ_ref F =
       p₀.withDensity (fun θ ↦
-        ENNReal.ofReal (gaussianTiltFactor θ_ref F θ / tiltPartitionZ p₀ θ_ref F)) :=
+        ENNReal.ofReal (gaussianTiltFactor θ_ref F θ / tiltPartitionZ p₀ θ_ref F)) := by
   rfl
 
 @[fun_prop]

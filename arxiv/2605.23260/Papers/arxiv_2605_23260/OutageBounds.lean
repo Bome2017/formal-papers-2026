@@ -28,34 +28,34 @@ axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.23260».famaEffectiveSIR` and
-  `Papers.«arxiv-2605.23260».famaOutageProb`:
+* `Papers.arxiv_2605_23260.famaEffectiveSIR` and
+  `Papers.arxiv_2605_23260.famaOutageProb`:
   effective FAMA SIR $\Gamma_u = \max_{1 \le k \le N} X_{u,k}$ and outage probability
   $P_{\mathrm{out}}(\gamma) = \Pr\{\Gamma_u < \gamma\}$.
-* `Papers.«arxiv-2605.23260».famaOutageProb_le_inf`,
-  `Papers.«arxiv-2605.23260».famaOutageProb_le_of_eq_marginal`:
+* `Papers.arxiv_2605_23260.famaOutageProb_le_inf`,
+  `Papers.arxiv_2605_23260.famaOutageProb_le_of_eq_marginal`:
   general intersection upper bound $P_{\mathrm{out}}(\gamma) \le \min_k \Pr\{X_{u,k} < \gamma\}$
   and identical-marginal specialization $P_{\mathrm{out}}(\gamma) \le F_X(\gamma)$.
-* `Papers.«arxiv-2605.23260».famaOutageProb_ge_sub_sum`,
-  `Papers.«arxiv-2605.23260».famaOutageProb_ge_of_eq_marginal`:
+* `Papers.arxiv_2605_23260.famaOutageProb_ge_sub_sum`,
+  `Papers.arxiv_2605_23260.famaOutageProb_ge_of_eq_marginal`:
   union-bound lower bound
   $P_{\mathrm{out}}(\gamma) \ge 1 - \sum_{k=1}^N (1 - \Pr\{X_{u,k} < \gamma\})$ and
   identical-marginal specialization $P_{\mathrm{out}}(\gamma) \ge 1 - N (1 - F_X(\gamma))$.
-* `Papers.«arxiv-2605.23260».famaOutageProb_bounds_betaPrime`,
-  `Papers.«arxiv-2605.23260».famaOutageProb_bounds_scheme`:
+* `Papers.arxiv_2605_23260.famaOutageProb_bounds_betaPrime`,
+  `Papers.arxiv_2605_23260.famaOutageProb_bounds_scheme`:
   two-sided outage bounds for Beta-prime per-port SIR under MRT and ZF.
-* `Papers.«arxiv-2605.23260».famaOutageProb_finOne`,
-  `Papers.«arxiv-2605.23260».famaOutageProb_eq_of_ae_eq`,
-  `Papers.«arxiv-2605.23260».famaOutageProb_eq_pow_of_iIndepFun`:
+* `Papers.arxiv_2605_23260.famaOutageProb_finOne`,
+  `Papers.arxiv_2605_23260.famaOutageProb_eq_of_ae_eq`,
+  `Papers.arxiv_2605_23260.famaOutageProb_eq_pow_of_iIndepFun`:
   limiting benchmarks (single-port $N=1$, fully correlated ports attaining $F_X(\gamma)$, and
   independent ports yielding $F_X(\gamma)^N$).
-* `Papers.«arxiv-2605.23260».famaLargeNExpApprox`,
-  `Papers.«arxiv-2605.23260».mrtLargeNExpApprox`,
-  `Papers.«arxiv-2605.23260».zfLargeNExpApprox`,
-  `Papers.«arxiv-2605.23260».one_sub_mul_one_sub_le_famaLargeNExpApprox`,
-  `Papers.«arxiv-2605.23260».famaLargeNExpApprox_sub_linear_le`,
-  `Papers.«arxiv-2605.23260».pow_le_famaLargeNExpApprox`,
-  `Papers.«arxiv-2605.23260».mrtLargeNExpApprox_lt_zfLargeNExpApprox`:
+* `Papers.arxiv_2605_23260.famaLargeNExpApprox`,
+  `Papers.arxiv_2605_23260.mrtLargeNExpApprox`,
+  `Papers.arxiv_2605_23260.zfLargeNExpApprox`,
+  `Papers.arxiv_2605_23260.one_sub_mul_one_sub_le_famaLargeNExpApprox`,
+  `Papers.arxiv_2605_23260.famaLargeNExpApprox_sub_linear_le`,
+  `Papers.arxiv_2605_23260.pow_le_famaLargeNExpApprox`,
+  `Papers.arxiv_2605_23260.mrtLargeNExpApprox_lt_zfLargeNExpApprox`:
   large-$N$ exponential approximation and regime comparisons.
 
 ## Source correspondence
@@ -91,7 +91,7 @@ namespace Papers.arxiv_2605_23260
 
 /-- Effective FAMA SIR $\Gamma_u = \max_{1 \le k \le N} X_{u,k}$ obtained by selecting the port
 with the strongest instantaneous SIR across $N \ge 1$ ports. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def famaEffectiveSIR {Ω : Type*} {N : ℕ} [NeZero N] (X : Fin N → Ω → ℝ) (ω : Ω) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun k ↦ X k ω)
 
@@ -152,7 +152,7 @@ theorem nullMeasurable_famaEffectiveSIR {Ω : Type*} [MeasurableSpace Ω] {P : M
 
 /-- FAMA outage probability $P_{\mathrm{out}}(\gamma) = \Pr\{\Gamma_u < \gamma\}$ over $N \ge 1$
 fluid-antenna ports. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def famaOutageProb {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {N : ℕ} [NeZero N]
     (X : Fin N → Ω → ℝ) (gamma : ℝ) : ℝ :=
   P.real {ω | famaEffectiveSIR X ω < gamma}
@@ -395,7 +395,7 @@ theorem counterexample_indep_gt_lower_bound :
 /-! ### 4. Large-$N$ Exponential Approximation (Section IV.E.1 & Appendix F) -/
 
 /-- Large-$N$ exponential FAMA outage approximation $\exp(-N (1 - F_X(\gamma)))$. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def famaLargeNExpApprox (N : ℕ) (F_X : ℝ) : ℝ :=
   Real.exp (-(N : ℝ) * (1 - F_X))
 
@@ -415,7 +415,7 @@ theorem famaLargeNExpApprox_le_one (N : ℕ) {F_X : ℝ} (hF : F_X ≤ 1) :
 
 /-- Large-$N$ FAMA outage approximation under MRT precoding:
 $\exp(-N (1 - I_{\gamma/(1+\gamma)}(M, L)))$. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def mrtLargeNExpApprox (M L N : ℕ) (gamma : ℝ) : ℝ :=
   famaLargeNExpApprox N (mrtSirCdf M L gamma)
 
@@ -425,7 +425,7 @@ theorem mrtLargeNExpApprox_def (M L N : ℕ) (gamma : ℝ) :
 
 /-- Large-$N$ FAMA outage approximation under ZF precoding:
 $\exp(-N (1 - I_{\gamma/(1+\gamma)}(M - U + 1, L)))$. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def zfLargeNExpApprox (M U L N : ℕ) (gamma : ℝ) : ℝ :=
   famaLargeNExpApprox N (zfSirCdf M U L gamma)
 

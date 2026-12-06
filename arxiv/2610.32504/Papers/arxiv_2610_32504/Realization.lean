@@ -68,7 +68,7 @@ Theorem 2.19, and Corollary 2.20) together with Section 1's Theorem 1.1 of
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_32504
 
@@ -147,7 +147,7 @@ private lemma isBounded_of_totallyBounded_cm {Ω : Type*} [TopologicalSpace Ω] 
 
 /-- For a bounded subset `K ⊆ C(Ω, ℂ)` with radius bound `R ≥ 0` and point `s : Ω`, the
 diagonal point-mass multiplication operator `h ↦ (g ↦ g.1 s * h g)` on `ℓ²(K)`. -/
-noncomputable def realizationDiracMulOp {Ω : Type*} [TopologicalSpace Ω] [CompactSpace Ω]
+@[expose] noncomputable def realizationDiracMulOp {Ω : Type*} [TopologicalSpace Ω] [CompactSpace Ω]
     {K : Set C(Ω, ℂ)} {R : ℝ} (hR0 : 0 ≤ R) (hKR : ∀ g ∈ K, ‖g‖ ≤ R) (s : Ω) :
     realizationHilbertSpace Ω K →L[ℂ] realizationHilbertSpace Ω K :=
   have hsum : ∀ h : realizationHilbertSpace Ω K,
@@ -185,7 +185,7 @@ lemma realizationDiracMulOp_apply_apply {Ω : Type*} [TopologicalSpace Ω] [Comp
 
 /-- For a totally bounded subset `K ⊆ C(Ω, ℂ)`, the continuous operator-valued function
 `F : C(Ω, ℓ²(K) →L[ℂ] ℓ²(K))` defined by `F s h g = g.1 s * h g`. -/
-noncomputable def realizationDiracMul {Ω : Type*} [TopologicalSpace Ω] [CompactSpace Ω]
+@[expose] noncomputable def realizationDiracMul {Ω : Type*} [TopologicalSpace Ω] [CompactSpace Ω]
     {K : Set C(Ω, ℂ)} (hK : TotallyBounded K) {R : ℝ} (hR0 : 0 ≤ R) (hKR : ∀ g ∈ K, ‖g‖ ≤ R) :
     C(Ω, realizationHilbertSpace Ω K →L[ℂ] realizationHilbertSpace Ω K) :=
   ⟨fun s ↦ realizationDiracMulOp hR0 hKR s, by

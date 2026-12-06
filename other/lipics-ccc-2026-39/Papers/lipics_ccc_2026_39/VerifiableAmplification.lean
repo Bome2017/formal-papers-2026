@@ -424,6 +424,7 @@ theorem lemma_23_exists_tuple {n : ℕ} {O : Type*} (S : SearchRel n O)
 
 /-- Uniform distribution over a finite tuple of deterministic decision trees `Ts : Fin m → DTree`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformTupleDist {n m : ℕ} [NeZero m] {O : Type*}
     (Ts : Fin m → DTree (Fin n) Bool O) : RandDTree (Fin n) Bool O where
   dist := PMF.map Ts (uniformPMF (Fin m))
@@ -504,6 +505,7 @@ theorem lemma_23 : ∃ c : ℕ, 0 < c ∧
 /-! ### Part 2: Decision-tree composition and general classical/quantum reductions -/
 
 /-- Monadic bind (sequential composition) for decision trees over the same oracle alphabet. -/
+@[nolint defsWithUnderscore]
 def bindDTree {I A O₁ O₂ : Type*} (T₁ : DTree I A O₁) (k : O₁ → DTree I A O₂) :
     DTree I A O₂ :=
   match T₁ with
@@ -532,6 +534,7 @@ lemma depth_bindDTree_le {I A O₁ O₂ : Type*} [Fintype A] (T₁ : DTree I A O
 
 /-- Composes a `FIND1_m` decision tree `T₀` with a tuple of trees
 `Ts : Fin m → DTree (Fin n) Bool O` and a verifier family `Vs : O → DTree (Fin n) Bool Bool`. -/
+@[nolint defsWithUnderscore]
 def composeTree {n m : ℕ} {O : Type*} (Ts : Fin m → DTree (Fin n) Bool O)
     (Vs : O → DTree (Fin n) Bool Bool) : DTree (Fin m) Bool (Fin m) → DTree (Fin n) Bool O
   | .leaf i => Ts i
@@ -587,6 +590,7 @@ lemma eval_composeTree {n m : ℕ} {O : Type*} (S : SearchRel n O)
     rw [hb, ih]
 
 /-- Pushforward distribution `𝒯₀.map (composeTree Ts Vs)` for bounded-depth `Ts` and `Vs`. -/
+@[nolint defsWithUnderscore]
 noncomputable def composeRandTree {n m r v : ℕ} {O : Type*}
     (Ts : Fin m → DTree (Fin n) Bool O) (Vs : O → DTree (Fin n) Bool Bool)
     (hTs : ∀ i, (Ts i).depth ≤ r) (hVs : ∀ y, (Vs y).depth ≤ v)
@@ -617,6 +621,7 @@ lemma maxDepth_composeRandTree_le {n m r v : ℕ} {O : Type*}
 
 /-- Maps a classical adversary `A` on `S` to a classical adversary on `findOneRel m` using
 `z x i = decide (S x ((Ts i).eval x))`. -/
+@[nolint defsWithUnderscore]
 def reduceClassicalAdv {n m : ℕ} {O : Type*} (Ts : Fin m → DTree (Fin n) Bool O)
     (z : BitString n → BitString m) :
     DTree (BitString n) O (BitString n) → DTree (BitString m) (Fin m) (BitString m)
@@ -724,6 +729,7 @@ theorem theorem_22_classical {n m r v : ℕ} [NeZero m] {O : Type*} (S : SearchR
 /-! ### Quantum adversary reduction (Theorem 22, quantum part) -/
 
 /-- One-hot encoding of `i : Fin m` into `XorReg m` (`ZMod 2`-valued answer register). -/
+@[nolint defsWithUnderscore]
 def encIdx (m : ℕ) (i : Fin m) : XorReg m := fun j => if i = j then 1 else 0
 
 private lemma encIdx_injective (m : ℕ) : Function.Injective (encIdx m) := by

@@ -30,24 +30,22 @@ extensions, and hence `NExt(K^ω)` has `2 ^ ℵ₀` coatoms.
 
 ## Source correspondence
 
-* `\label{Subsection:Post completeness in multimodal logic}`, `\label{Rule:RE}`: `FmOmega`,
-  `ClosedMultiMP`, `ClosedMultiUS`,
+* Appendix A.2 (`main.tex:959-1050`), rule `(RE)`: `FmOmega`, `ClosedMultiMP`, `ClosedMultiUS`,
   `IsMultiLogic`, `IsMultiConsistent`, `IsMultiPostComplete`, `exists_multiPostComplete_extension`,
   `multiAxiomNEC`, `multiAxiomDIST`, `ClosedMultiRE`, `IsNormalMultiLogic`, `normalMultiClosure`,
   `logicKOmega`, `isNormalMultiLogic_iff_isNormalLogic`, `normalMultiClosure_eq`,
   `logicKOmega_eq_logicK`, `NExtOmega`, `NExtOmega.isCoatom_iff`.
-* `\label{Definition:MultiKripkeFrame}`, `\label{Definition:MultiKripkeModel}`:
-  `MultiModal.KripkeFrame`, `SetRel.succ`, `MultiModal.Formula.KripkeSatisfies`,
-  `MultiModal.Formula.kripkeTruthSet`, `MultiModal.KripkeFrame.logic`,
-  `kripkeSatisfies_box_iff_succ_subset`, `isNormalMultiLogic_frameLogic`,
-  `isMultiConsistent_frameLogic`.
-* `\label{Definition:MuliRecursiveFrames}`: `multiGamma`, `multiRecFrame`,
+* Definitions 15–16 (`main.tex:972-991`): `MultiModal.KripkeFrame`, `SetRel.succ`,
+  `MultiModal.Formula.KripkeSatisfies`, `MultiModal.Formula.kripkeTruthSet`,
+  `MultiModal.KripkeFrame.logic`, `kripkeSatisfies_box_iff_succ_subset`,
+  `isNormalMultiLogic_frameLogic`, `isMultiConsistent_frameLogic`.
+* Definition 17 (`main.tex:993-1007`): `multiGamma`, `multiRecFrame`,
   `multiRecFrame_succ_of_mem_diff`, `multiRecFrame_succ_of_not_mem_diff`,
   `multiRecFrame_succ_eq_ite`.
-* `\label{Lemma}`: `multiRecFrame_logic_normal_and_consistent`, `multiRecFrame_subset_logic`,
-  `multiRecFrame_neg_compl_subset_logic`, `multiRecFrame_box_congr_mem_logic`,
-  `multiRecFrame_spec`.
-* `\label{Theorem:MultiNormalExtensions}`: `card_normal_postComplete_extensions_logicKOmega`,
+* Lemma 16 (`main.tex:1009-1025`): `multiRecFrame_logic_normal_and_consistent`,
+  `multiRecFrame_subset_logic`, `multiRecFrame_neg_compl_subset_logic`,
+  `multiRecFrame_box_congr_mem_logic`, `multiRecFrame_spec`.
+* Theorem 6 (`main.tex:1027-1050`): `card_normal_postComplete_extensions_logicKOmega`,
   `card_normal_postComplete_extensions_logicK`, `card_coatoms_nExtOmega_logicKOmega`.
 
 ## Formalization Notes

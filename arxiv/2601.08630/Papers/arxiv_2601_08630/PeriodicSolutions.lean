@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grégoire Nadin, David Nahmani, Nicolas
    Vauchelet, "Optimal Dirac controls for time-periodic bistable ODEs, application to population
-   replacement", arXiv:2601.08630, https://arxiv.org/abs/2601.08630. Original paper copyright
+   replacement", arXiv:2601.08630v1, https://arxiv.org/abs/2601.08630. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -161,7 +161,7 @@ private lemma exists_poincareDisp_neg_pos_bounds {f : ℝ → ℝ → ℝ} {T : 
   · exact fun x hx ↦ hc_pos x ⟨(le_max_left _ _).trans hx.1, hx.2⟩
 
 /-- **Proposition `existence_periodic` (Contri Lemma 5.1)**: under `(H1')`–`(H4)`, the ODE
-`\eqref{ODE}` admits at least one `T`-periodic solution taking values strictly in `(0, 1)`. -/
+Eq. (1) admits at least one `T`-periodic solution taking values strictly in `(0, 1)`. -/
 theorem exists_isPeriodicOdefSol_Ioo {f : ℝ → ℝ → ℝ} {T : ℝ} (hf : HasBistableODEHyps f T) :
     ∃ pT : ℝ → ℝ, IsPeriodicOdefSol f T pT ∧ ∀ t ∈ Ici (0 : ℝ), pT t ∈ Ioo (0 : ℝ) 1 := by
   obtain ⟨b, c, hb_pos, hbc, hc_lt, hb_neg, hc_pos⟩ := exists_poincareDisp_neg_pos_bounds hf
@@ -223,14 +223,14 @@ private lemma periodicFixedSet_nonempty_compact {f : ℝ → ℝ → ℝ} {T : �
     rw [poincareDisp_def, hpT.poincareMap_fixed hf, sub_self]
   exact ⟨⟨pT 0, hp0⟩, hcompact⟩
 
-/-- Maximal `T`-periodic solution `p^T_M` of `\eqref{ODE}` taking values in `(0, 1)`. -/
+/-- Maximal `T`-periodic solution `p^T_M` of Eq. (1) taking values in `(0, 1)`. -/
 noncomputable def maximalPeriodicSol (f : ℝ → ℝ → ℝ) (T : ℝ) : ℝ → ℝ :=
   odefFlow f 0 (sSup (periodicFixedSet f T))
 
 theorem maximalPeriodicSol_def (f : ℝ → ℝ → ℝ) (T : ℝ) :
     maximalPeriodicSol f T = odefFlow f 0 (sSup (periodicFixedSet f T)) := by rfl
 
-/-- Minimal `T`-periodic solution `p^T_m` of `\eqref{ODE}` taking values in `(0, 1)`. -/
+/-- Minimal `T`-periodic solution `p^T_m` of Eq. (1) taking values in `(0, 1)`. -/
 noncomputable def minimalPeriodicSol (f : ℝ → ℝ → ℝ) (T : ℝ) : ℝ → ℝ :=
   odefFlow f 0 (sInf (periodicFixedSet f T))
 
@@ -350,7 +350,7 @@ theorem exists_maximalPeriodicSol_le_lt_one {f : ℝ → ℝ → ℝ} {T : ℝ}
   exact hmax ⟨hr0, hrT.le⟩
 
 /-- **Proposition `solutions_maximale_minimale`**: there exist a maximal `T`-periodic solution
-`p^T_M` and a minimal `T`-periodic solution `p^T_m` of `\eqref{ODE}` in `(0, 1)`. -/
+`p^T_M` and a minimal `T`-periodic solution `p^T_m` of Eq. (1) in `(0, 1)`. -/
 theorem proposition_solutions_maximale_minimale {f : ℝ → ℝ → ℝ} {T : ℝ}
     (hf : HasBistableODEHyps f T) :
     ∃ pM pm : ℝ → ℝ,
@@ -363,7 +363,7 @@ theorem proposition_solutions_maximale_minimale {f : ℝ → ℝ → ℝ} {T : �
   exact ⟨maximalPeriodicSol f T, minimalPeriodicSol f T, hM_per, hM_Ioo, hm_per, hm_Ioo,
     fun p hp hpI t ht ↦ ⟨hm_min p hp hpI t ht, hM_max p hp hpI t ht⟩⟩
 
-/-- Every solution of `\eqref{ODE}` starting in `[p^T_m(t̄), p^T_M(t̄)]` remains trapped in
+/-- Every solution of Eq. (1) starting in `[p^T_m(t̄), p^T_M(t̄)]` remains trapped in
 `[p^T_m(t), p^T_M(t)]` for all `t ≥ t̄` (Remark after Proposition `basins_attraction`). -/
 theorem odefFlow_mem_periodic_band {f : ℝ → ℝ → ℝ} {T tbar : ℝ} {p : ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (htbar : 0 ≤ tbar) (hp : IsOdefSol f tbar p)
@@ -627,7 +627,7 @@ private lemma tendsto_stroboscopic_zero_of_lt_minimal {f : ℝ → ℝ → ℝ} 
     rw [hinf_eq] at ha_tend
     exact ha_tend.congr fun n ↦ (ha_eq n).symm
 
-/-- **Proposition `basins_attraction` (i)**: if `p` solves `\eqref{ODE}` on `[t̄, +∞)` with
+/-- **Proposition `basins_attraction` (i)**: if `p` solves Eq. (1) on `[t̄, +∞)` with
 `p(t̄) > p^T_M(t̄)`, then `p(t) → 1` as `t → +∞`. -/
 theorem tendsto_one_of_gt_maximalPeriodicSol {f : ℝ → ℝ → ℝ} {T tbar : ℝ} {p : ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (htbar : 0 ≤ tbar) (hp : IsOdefSol f tbar p)
@@ -729,7 +729,7 @@ theorem tendsto_one_of_gt_maximalPeriodicSol {f : ℝ → ℝ → ℝ} {T tbar :
   rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr hp_le1), neg_sub]
   linarith [(neg_lt.mp (abs_lt.mp hdiff).1)]
 
-/-- **Proposition `basins_attraction` (ii)**: if `p` solves `\eqref{ODE}` on `[t̄, +∞)` with
+/-- **Proposition `basins_attraction` (ii)**: if `p` solves Eq. (1) on `[t̄, +∞)` with
 `p(t̄) < p^T_m(t̄)`, then `p(t) → 0` as `t → +∞`. -/
 theorem tendsto_zero_of_lt_minimalPeriodicSol {f : ℝ → ℝ → ℝ} {T tbar : ℝ} {p : ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (htbar : 0 ≤ tbar) (hp : IsOdefSol f tbar p)
@@ -830,7 +830,7 @@ theorem tendsto_zero_of_lt_minimalPeriodicSol {f : ℝ → ℝ → ℝ} {T tbar 
   rw [Real.dist_eq, sub_zero, abs_of_nonneg hp_ge0]
   linarith [(abs_lt.mp hdiff).2]
 
-/-- **Proposition `basins_attraction`**: full basin-of-attraction dichotomy for `\eqref{ODE}`
+/-- **Proposition `basins_attraction`**: full basin-of-attraction dichotomy for Eq. (1)
 starting from `p(t̄) = p₀`. -/
 theorem proposition_basins_attraction {f : ℝ → ℝ → ℝ} {T tbar p₀ : ℝ} {p : ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (htbar : 0 ≤ tbar) (hp : IsOdefSolFrom f tbar p₀ p) :
@@ -840,7 +840,7 @@ theorem proposition_basins_attraction {f : ℝ → ℝ → ℝ} {T tbar p₀ : �
   refine ⟨fun hgt ↦ tendsto_one_of_gt_maximalPeriodicSol hf htbar hsol (hinit.symm ▸ hgt),
     fun hlt ↦ tendsto_zero_of_lt_minimalPeriodicSol hf htbar hsol (hinit.symm ▸ hlt)⟩
 
-/-- Exact threshold characterization of convergence to `1` for `\eqref{ODE}` on `[t̄, +∞)`. -/
+/-- Exact threshold characterization of convergence to `1` for Eq. (1) on `[t̄, +∞)`. -/
 theorem tendsto_one_iff_gt_maximalPeriodicSol {f : ℝ → ℝ → ℝ} {T tbar : ℝ} {p : ℝ → ℝ}
     (hf : HasBistableODEHyps f T) (htbar : 0 ≤ tbar) (hp : IsOdefSol f tbar p) :
     Tendsto p atTop (𝓝 1) ↔ maximalPeriodicSol f T tbar < p tbar := by

@@ -10,7 +10,7 @@ similarity, up-to technique, strong barbed precongruence, and Context Lemma from
 The notes below record minor statement discrepancies noted while formalizing Lea Trogni, Gabriele
 Cecilia, and Alberto Momigliano, *Barbed Similarity for the $\pi$-Calculus in Beluga: A Case
 Study in Coinductive Reasoning*, `arXiv:2607.12652v1` (EPTCS 448, 2026, pp. 1–17, DOI:
-`10.4204/EPTCS.448.1`). All three items arise when translating invariants that are enforced
+`10.4204/EPTCS.448.1`). All four items arise when translating invariants that are enforced
 implicitly by Beluga's contextual LF variable scoping into explicit named $\pi$-calculus
 statements; none affects the validity of the main theorems (Harmony Lemma, properties of barbed
 similarity and precongruence, or the Context Lemma).
@@ -89,6 +89,27 @@ similarity and precongruence, or the Context Lemma).
     $\alpha = \beta\sigma$ under the freshness condition
     $\mathrm{bn}(\alpha) \cap \mathrm{fn}(P) = \emptyset$.
 
+### 4. Figure 2, rule `S-In` (`sections/pi.tex`, line 156, `arXiv:2607.12652v1`)
+
+- **Compiled rule**:
+  $$x(z).P \xrightarrow{x(z)} P$$
+  with no explicit side condition on $z$ and $x$, relying on Sangiorgi and Walker's standing
+  bound-name freshness convention (`sections/pi.tex`, line 16) and Beluga's weak HOAS `bstep`
+  encoding (`sections/pi.tex`, lines 198–199), where the bound name $z$ is an LF variable distinct
+  from ambient free names.
+- **Note**: Under the named $\pi$-calculus LTS of Figure 2, rules `S-Par-L` and `S-Par-R` require
+  $\mathrm{bn}(\alpha) \cap \mathrm{fn}(Q) = \emptyset$ (`sections/pi.tex`, lines 158–159), while
+  `S-Rep` has no freshness guard (`sections/pi.tex`, line 169). Without $z \neq x$ in `S-In`,
+  $P = 0(0).\mathbf{0}$ could perform $0(0)$ via `S-In` and hence $!P \xrightarrow{0(0)}
+  \mathbf{0} \mid !P$ via `S-Rep`, whereas $P \mid !P$ (which is structurally congruent to $!P$ by
+  `Rep-Unfold`) cannot perform $0(0)$ because $\mathrm{bn}(0(0)) \cap \mathrm{fn}(P) = \{0\} \neq
+  \emptyset$, breaking the Harmony Lemma (Lemma 2.1.4).
+- **Formalization**: `PiCalculus.Step.inp` (`LTS.lean`) includes the standard Sangiorgi–Walker
+  proviso $z \neq x$. Modulo $\alpha$-equivalence on `Proc`, every input prefix still performs its
+  input transitions (`PiCalculus.Step.inp_alpha_step`, `PiCalculus.Step.exists_inp`), and
+  $\mathrm{bn}(\alpha) \cap \mathrm{fn}(P) = \emptyset$ holds inductively across all 13 rules
+  (`PiCalculus.Step.disjoint_boundNames_freeNames`).
+
 ## Source & Attribution
 
 - **Title**: *Barbed Similarity for the $\pi$-Calculus in Beluga: A Case Study in Coinductive
@@ -103,10 +124,9 @@ similarity and precongruence, or the Context Lemma).
   https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The source work is provided without warranties, as stated in
   Section 5 (*Disclaimer of Warranties and Limitation of Liability*) of CC BY 4.0.
-- **Modifications / Adaptation Notice**: This directory (`Papers/arxiv-2607.12652/`) and its
-  umbrella module (`Papers/arxiv-2607.12652.lean`), including `README.md`, are an
-  AI-generated Lean 4 formalization adapted from the source preprint. No endorsement by or
-  affiliation with the original authors or licensors is implied.
+- **Modifications / Adaptation Notice**: This package (`Papers/arxiv_2607_12652/`), including
+  `README.md`, is an AI-generated Lean 4 formalization adapted from the source preprint. No
+  endorsement by or affiliation with the original authors or licensors is implied.
 
 ## Scope & Foundations
 
@@ -124,9 +144,9 @@ finite-support simultaneous substitutions (`PiCalculus.Subst`), explicit variabl
 one-hole process contexts (`PiCalculus.ProcCtx`), and the full 13-rule late labelled transition
 system (`PiCalculus.Step`, with `Step.inp` incorporating Sangiorgi and Walker's standard bound-name
 freshness convention $z \neq x$ so $\mathrm{bn}(\alpha) \cap \mathrm{fn}(P) = \emptyset$ holds
-across all transitions as in Beluga's `bstep`). Three minor named-calculus statement side
-conditions that were implicit in Beluga's LF context scoping (Lemmas 2.1.1, 2.1.3, and 4.1) are
-documented with formal counterexamples and amended theorems in `## Formalization Notes`.
+across all transitions as in Beluga's `bstep`). Four minor named-calculus statement side
+conditions that were implicit in Beluga's LF context scoping (Figure 2 `S-In`, plus Lemmas 2.1.1,
+2.1.3, and 4.1) are documented in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
@@ -140,7 +160,6 @@ documented with formal counterexamples and amended theorems in `## Formalization
 | §2.4 Replication unfolding & Harmony Lemma (Lemmas 2.1.2 and 2.1.4) | [`Harmony.lean`](Papers/arxiv_2607_12652/Harmony.lean) | `step_par_rep_tau`, `structCong_step_left`, `structCong_step_right` |
 | §3 Barbs, strong barbed similarity, up-to technique, precongruence (Lemmas 3.1–3.4) | [`BarbedSim.lean`](Papers/arxiv_2607_12652/BarbedSim.lean) | `StructBarbIn`/`Out`, `BarbIn`/`Out`, `structBarbIn_iff_barbIn`, `barbIn_ctx`, `BarbSim`, `barbSim_eq_gfp`, `BarbSim.res`, `BarbSim.of_structCong`, `barbSimUpTo_iff_barbSim`, `barbSim_not_contextual`, `BarbPrecong`, `barbPrecong_iff_largestPrecong` |
 | §4 Context Lemma (Lemmas 4.1–4.5, Theorem 4.1) | [`ContextLemma.lean`](Papers/arxiv_2607_12652/ContextLemma.lean) | `BarbPre'`, `step_subst_inv_out`/`inp`/`bout`, `step_subst_inv`, `BarbPre'.to_barbSim`, `barbSim_inp`/`out`/`rep_subst_par`, `BarbPre'.isPrecongruence`, `BarbPre'.to_largestPrecong`, `context_lemma` |
-| Umbrella re-export | [`../arxiv-2607.12652.lean`](Papers/arxiv_2607_12652/) | Re-exports all modules above |
 
 ## Building and Checking
 
@@ -148,5 +167,5 @@ From the repository root:
 
 ```bash
 lake build
-lake exe axioms --module 'Papers.arxiv_2607_12652'
+lake exe axioms --module 'Papers.arxiv_2607_12652.ContextLemma'
 ```

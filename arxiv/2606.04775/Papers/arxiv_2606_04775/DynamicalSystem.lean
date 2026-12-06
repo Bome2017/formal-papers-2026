@@ -57,14 +57,12 @@ under standard Lean axioms:
 ## Source correspondence
 
 Compiled `arxiv.tex` (`arXiv:2606.04775v1`):
-- `\label{eq:transformer}`,
-  `\label{eq:transformer_z}` (L170--195): `patchifyTensor`, `unpatchifyTensor`,
+- Section 3, Eqs. (1)--(3c) (L170--195): `patchifyTensor`, `unpatchifyTensor`,
   `patchifyLinearEquiv`, `ditDenoisingPass`, `reverseDiffusionLatent`, `reverseDiffusionRollout`.
-- `\label{sec:methods_dynamics}`,
-  `\label{eq:steered_transformer_z}` (L296--346, L426): `cumulativeTextStream`,
+- Section 4.1, Eqs. (11a)--(11c) (L296--346, L426): `cumulativeTextStream`,
   `broadcastTextControl`, `maskSeqControl`, `steeredDitDenoisingPass`,
   `t2vControlledRollout_flattenStepLayer_le`, `t2vControlledRollout_next_pass`.
-- `\label{eq:dynamics_transformer}`, `\label{eq:controlled_dynamics}` (L258--295, L347--352):
+- Section 4.1, Eqs. (8)--(10), (12) (L258--295, L347--352):
   `t2vUnsteeredStep`, `t2vControlledStep`, `t2vUnsteeredRollout`, `t2vControlledRollout`,
   `contDiff_t2vControlledStep`, `exists_t2v_multiStep_smooth_and_steering_sensitive`.
 
@@ -83,6 +81,7 @@ section PatchifyAndDenoising
 variable {h d_model d_text d_k d_v d_ff F Q C d P_len d_prompt F_out Q_out d_out : ℕ}
 
 /-- Reshape video tensor `V : Fin F → Fin Q → Fin d → ℝ` into `Fin (F * Q) → Fin d → ℝ`. -/
+@[nolint defsWithUnderscore]
 def patchifyTensor (V : Fin F → Fin Q → Fin d → ℝ) : Fin (F * Q) → Fin d → ℝ :=
   fun k ↦ V (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2
 lemma patchifyTensor_def (V : Fin F → Fin Q → Fin d → ℝ) :
@@ -91,6 +90,7 @@ lemma patchifyTensor_def (V : Fin F → Fin Q → Fin d → ℝ) :
     patchifyTensor V k = V (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2 := by rfl
 
 /-- Reshape token sequence `X : Fin (F * Q) → Fin d → ℝ` into `Fin F → Fin Q → Fin d → ℝ`. -/
+@[nolint defsWithUnderscore]
 def unpatchifyTensor (X : Fin (F * Q) → Fin d → ℝ) : Fin F → Fin Q → Fin d → ℝ :=
   fun f q ↦ X (finProdFinEquiv (f, q))
 lemma unpatchifyTensor_def (X : Fin (F * Q) → Fin d → ℝ) :
@@ -112,6 +112,7 @@ lemma patchifyTensor_smul (c : ℝ) (V : Fin F → Fin Q → Fin d → ℝ) :
     patchifyTensor (c • V) = c • patchifyTensor V := by ext k a; simp
 
 /-- Linear equivalence between `Fin F → Fin Q → Fin d → ℝ` and `Fin (F * Q) → Fin d → ℝ`. -/
+@[nolint defsWithUnderscore]
 def patchifyLinearEquiv (F Q d : ℕ) :
     (Fin F → Fin Q → Fin d → ℝ) ≃ₗ[ℝ] (Fin (F * Q) → Fin d → ℝ) where
   toFun := patchifyTensor; invFun := unpatchifyTensor; map_add' _ _ := (by ext; simp)
@@ -140,6 +141,7 @@ variable (blocks : List (NeuralNetwork.DiTBlock h d_model d_text d_k d_v d_ff))
 
 /-- Unsteered Pre-LN DiT denoising pass composing `patchifyTensor`, `DiTBlock.evalStack`, and
 `unpatchifyTensor`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ditDenoisingPass (act : ℝ → ℝ) (eps : ℝ) (H : Fin C → Fin d_text → ℝ)
     (xHat : Fin F → Fin Q → Fin d_model → ℝ) : Fin F → Fin Q → Fin d_model → ℝ :=
   unpatchifyTensor (NeuralNetwork.DiTBlock.evalStack blocks act eps H (patchifyTensor xHat))
@@ -178,6 +180,7 @@ variable
     (Fin F → Fin Q → Fin d_model → ℝ))
 
 /-- Iterative reverse-diffusion latent trajectory `xHat (τ + 1) = scheduler τ xHat μ`. -/
+@[nolint defsWithUnderscore]
 def reverseDiffusionLatent (prompt : Fin P_len → Fin d_prompt → ℝ)
     (xHat₀ : Fin F → Fin Q → Fin d_model → ℝ) : ℕ → Fin F → Fin Q → Fin d_model → ℝ
   | 0 => xHat₀
@@ -195,6 +198,7 @@ def reverseDiffusionLatent (prompt : Fin P_len → Fin d_prompt → ℝ)
           (embed prompt)) := by rfl
 
 /-- Full `T`-step reverse diffusion rollout followed by latent-to-video decoding `dec`. -/
+@[nolint defsWithUnderscore]
 def reverseDiffusionRollout
     (dec : (Fin F → Fin Q → Fin d_model → ℝ) → (Fin F_out → Fin Q_out → Fin d_out → ℝ))
     (prompt : Fin P_len → Fin d_prompt → ℝ) (xHat₀ : Fin F → Fin Q → Fin d_model → ℝ) (T : ℕ) :
@@ -220,6 +224,7 @@ section SteeredControls
 variable {h d_model d_text d_k d_v d_ff F Q C m d : ℕ}
 
 /-- Cumulative text-embedding stream `h 0 = h₀`, `h (s + 1) = h s + u_h s`. -/
+@[nolint defsWithUnderscore]
 def cumulativeTextStream (h₀ : Fin C → Fin d_text → ℝ) (u_h : ℕ → Fin C → Fin d_text → ℝ) :
     ℕ → Fin C → Fin d_text → ℝ
   | 0 => h₀
@@ -249,6 +254,7 @@ theorem cumulativeTextStream_add_step (h₀ : Fin C → Fin d_text → ℝ)
     cumulativeTextStream h₀ 0 s = h₀ := by rw [cumulativeTextStream_eq_add_sum]; simp
 
 /-- Token-uniform text broadcast adding `u ∈ ℝ^{d_text}` to every token position `Fin C`. -/
+@[nolint defsWithUnderscore]
 def broadcastTextControl (C : ℕ) (u : Fin d_text → ℝ) : Fin C → Fin d_text → ℝ := fun _ ↦ u
 lemma broadcastTextControl_def (C : ℕ) (u : Fin d_text → ℝ) :
     broadcastTextControl C u = fun _ ↦ u := by rfl
@@ -258,6 +264,7 @@ lemma broadcastTextControl_def (C : ℕ) (u : Fin d_text → ℝ) :
     broadcastTextControl C (0 : Fin d_text → ℝ) = 0 := by ext j a; simp
 
 /-- Bundled `ℝ`-linear map for token-uniform text broadcast `broadcastTextControl`. -/
+@[nolint defsWithUnderscore]
 def broadcastTextLinearMap (C d_text : ℕ) : (Fin d_text → ℝ) →ₗ[ℝ] (Fin C → Fin d_text → ℝ) where
   toFun := broadcastTextControl C; map_add' _ _ := (by ext; simp); map_smul' _ _ := (by ext; simp)
 @[simp, grind =] lemma broadcastTextLinearMap_apply (C d_text : ℕ) (u : Fin d_text → ℝ) :
@@ -269,6 +276,7 @@ theorem contDiff_broadcastTextControl (C d_text : ℕ) {r : WithTop ℕ∞} :
   contDiff_pi.mpr fun _ ↦ contDiff_id
 
 /-- Selective sequence-masking operator zeroing rows where `mask i = false`. -/
+@[nolint defsWithUnderscore]
 def maskSeqControl (mask : Fin m → Bool) (u : Fin m → Fin d → ℝ) : Fin m → Fin d → ℝ :=
   fun i ↦ if mask i then u i else 0
 lemma maskSeqControl_def (mask : Fin m → Bool) (u : Fin m → Fin d → ℝ) :
@@ -282,6 +290,7 @@ lemma maskSeqControl_def (mask : Fin m → Bool) (u : Fin m → Fin d → ℝ) :
   ext i a; simp only [maskSeqControl_apply]; cases mask i <;> simp
 
 /-- Bundled `ℝ`-linear map for selective token/patch masking `maskSeqControl`. -/
+@[nolint defsWithUnderscore]
 def maskSeqLinearMap (mask : Fin m → Bool) : (Fin m → Fin d → ℝ) →ₗ[ℝ] (Fin m → Fin d → ℝ) where
   toFun := maskSeqControl mask
   map_add' _ _ := by
@@ -307,6 +316,7 @@ variable (blocks : List (NeuralNetwork.DiTBlock h d_model d_text d_k d_v d_ff))
 `DiTBlock.evalSteeredStack` under cumulative per-layer text perturbations
 `fun l ↦ ∑ j ∈ Finset.Iic l, u_h j` (`h_s + u_s^h` with `h_s = h_{s-1} + u_{s-1}^h`), and
 `unpatchifyTensor`. -/
+@[nolint defsWithUnderscore]
 noncomputable def steeredDitDenoisingPass (act : ℝ → ℝ) (eps : ℝ) (H : Fin C → Fin d_text → ℝ)
     (xHat : Fin F → Fin Q → Fin d_model → ℝ) (u_h : Fin blocks.length → Fin C → Fin d_text → ℝ)
     (u_v : Fin blocks.length → Fin (F * Q) → Fin d_model → ℝ) : Fin F → Fin Q → Fin d_model → ℝ :=
@@ -376,6 +386,7 @@ variable (act : ℝ → ℝ) (eps : ℝ)
 
 /-- Unsteered flattened step map: `DiTBlock.eval` when `unflattenLayer L s < L`, and
 scheduler transition at `unflattenLayer L s = L`. -/
+@[nolint defsWithUnderscore]
 noncomputable def t2vUnsteeredStep (H : Fin C → Fin d_text → ℝ) (s : ℕ)
     (x : Fin (F * Q) → Fin d_model → ℝ) : Fin (F * Q) → Fin d_model → ℝ :=
   if hl : unflattenLayer L s < L then
@@ -411,6 +422,7 @@ theorem t2vUnsteeredStep_flatten_boundary (H : Fin C → Fin d_text → ℝ) (st
 
 /-- Controlled flattened step map: `DiTBlock.evalSteered` when `unflattenLayer L s < L`, and
 scheduler transition at `unflattenLayer L s = L`. -/
+@[nolint defsWithUnderscore]
 noncomputable def t2vControlledStep (H_s : Fin C → Fin d_text → ℝ) (s : ℕ)
     (x : Fin (F * Q) → Fin d_model → ℝ) (u_h_s : Fin C → Fin d_text → ℝ)
     (u_v_s : Fin (F * Q) → Fin d_model → ℝ) : Fin (F * Q) → Fin d_model → ℝ :=
@@ -451,6 +463,7 @@ theorem t2vControlledStep_flatten_boundary (H_s : Fin C → Fin d_text → ℝ) 
   rw [t2vControlledStep_def]; split_ifs; rw [unflattenStep_flattenStepLayer L step hl']
 
 /-- Unsteered flattened T2V state rollout starting from initial patchified state `x₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def t2vUnsteeredRollout (H : Fin C → Fin d_text → ℝ)
     (x₀ : Fin (F * Q) → Fin d_model → ℝ) : ℕ → Fin (F * Q) → Fin d_model → ℝ
   | 0 => x₀
@@ -465,6 +478,7 @@ noncomputable def t2vUnsteeredRollout (H : Fin C → Fin d_text → ℝ)
         (t2vUnsteeredRollout blocks act eps stepScheduler H x₀ s) := by rfl
 
 /-- Controlled flattened T2V rollout under cumulative stream `cumulativeTextStream h₀ u_h`. -/
+@[nolint defsWithUnderscore]
 noncomputable def t2vControlledRollout (h₀ : Fin C → Fin d_text → ℝ)
     (x₀ : Fin (F * Q) → Fin d_model → ℝ) (u_h : ℕ → Fin C → Fin d_text → ℝ)
     (u_v : ℕ → Fin (F * Q) → Fin d_model → ℝ) : ℕ → Fin (F * Q) → Fin d_model → ℝ
@@ -668,7 +682,7 @@ theorem t2vControlledRollout_flattenStepLayer_end (h₀ : Fin C → Fin d_text �
     (fun m ↦ u_v (flattenStepLayer L step m))
 
 /-- Across pass boundaries, pass `step + 1` layer `0` of `t2vControlledRollout` equals the
-patchified scheduler update applied to `steeredDitDenoisingPass` (`M_steer`, Eq. 7) of pass
+patchified scheduler update applied to `steeredDitDenoisingPass` (`M_steer`, Eq. (11a)) of pass
 `step`. -/
 theorem t2vControlledRollout_next_pass (h₀ : Fin C → Fin d_text → ℝ)
     (x₀ : Fin (F * Q) → Fin d_model → ℝ) (u_h : ℕ → Fin C → Fin d_text → ℝ)

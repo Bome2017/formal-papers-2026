@@ -28,7 +28,7 @@ and `Ring.IsZDRing R` expresses that every `I.zeroDivisorsMod` is a finite union
 $R$. We establish canonical `Ring.IsZDRing` instances for Noetherian commutative rings,
 (pre-)valuation rings, and binary products of ZD-rings.
 
-We then formalize the unconditional forward implication of the Cohen-type theorem (`\label{z3}`),
+We then formalize the unconditional forward implication of Theorem 2.12 (Cohen-type criterion),
 construct the product ring $V \times \mathbb{Q}$ (`Ring.CohenZDCounterexample`, where $V$ is the
 valuation subring `Ring.LexValSubringRat` of the lexicographic monomial valuation on
 $\mathbb{Q}(X, Y)$) showing that the converse requires a zero-divisor closure hypothesis on
@@ -71,14 +71,14 @@ local ring `ZMod 4` (where the maximal ideal coincides with $Z(R)$), and the pro
 
 ## Source correspondence
 
-* Section 2 Definition (`Z-Noetherian_Ring.tex`, lines 191–193): `Ideal.zeroDivisorsMod`,
+* Definition 2.11 (`Z-Noetherian_Ring.tex`, lines 191–193): `Ideal.zeroDivisorsMod`,
   `Ideal.zeroDivisorsMod_def`, `Ideal.mem_zeroDivisorsMod_iff`, `Ideal.zeroDivisorsMod_top`,
   `Ideal.zeroDivisorsMod_bot`, `Ideal.subset_zeroDivisorsMod_of_ne_top`,
   `Ideal.mem_zeroDivisorsMod_iff_quotient`, `Ideal.zeroDivisorsMod_prod`, `Ring.IsZDRing`,
   `Ring.isZDRing_def`, `Ring.isZDRing_iff`, `RingEquiv.isZDRing`, `RingEquiv.isZDRing_iff`,
   `Ring.IsZDRing.of_isNoetherianRing`, `Ring.IsZDRing.of_preValuationRing`,
   `Ring.IsZDRing.of_valuationRing`, `Ring.IsZDRing.prod`.
-* `\label{z3}` (`Z-Noetherian_Ring.tex`, lines 197–206):
+* Theorem 2.12 (`Z-Noetherian_Ring.tex`, lines 197–206):
   `Ring.IsZNoetherian.fg_of_isPrime_of_subset_zeroDivisors`, `Ring.LexValSubringRat`,
   `Ring.CohenZDCounterexample`, `Ring.not_isNoetherianRing_lexValSubringRat`,
   `Ring.isZDRing_cohenZDCounterexample`, `Ring.forall_isPrime_fg_cohenZDCounterexample`,
@@ -91,32 +91,34 @@ local ring `ZMod 4` (where the maximal ideal coincides with $Z(R)$), and the pro
 
 ## Formalization notes
 
-* Statement discrepancy in `\label{z3}` (`arXiv:2610.16178v1`, lines 197–206): the converse
-  direction of `\label{z3}` asserts that any ZD-ring $R$ in which every prime ideal $P \subseteq
-  Z(R)$ is finitely generated must be $Z$-Noetherian. In line 205 of the proof, a maximal
-  non-finitely-generated ideal $I \subseteq Z(R)$ is embedded by prime avoidance into one of the
-  prime ideals $P_i$ covering $Z_R(R/I)$; however, $Z_R(R/I)$ need not be contained in $Z(R)$ even
-  when $I \subseteq Z(R)$. For $R = V \times \mathbb{Q}$ (`Ring.CohenZDCounterexample`), where $V$
-  is the non-Noetherian rank-$2$ valuation subring `Ring.LexValSubringRat` of $\mathbb{Q}(X, Y)$,
-  $R$ is a ZD-ring whose only prime ideals contained in $Z(R)$ are the principal ideals
-  $V \times \{0\} = \langle (1, 0) \rangle$ and $\{0\} \times \mathbb{Q} = \langle (0, 1) \rangle$,
-  yet $J \times \{0\} \subseteq Z(R)$ is not finitely generated for any non-finitely-generated ideal
-  $J$ of $V$. Imposing the natural closure condition $I \subseteq Z(R) \implies Z_R(R/I) \subseteq
-  Z(R)$ (`Ring.isZNoetherian_iff_forall_isPrime_fg_of_isZDRing`) ensures $P_i \subseteq Z(R)$ and
+* Statement discrepancy in Theorem 2.12 (`Z-Noetherian_Ring.tex`, lines 197–206,
+  `arXiv:2610.16178v1`): the converse direction of Theorem 2.12 asserts that any ZD-ring $R$ in
+  which every prime ideal $P \subseteq Z(R)$ is finitely generated must be $Z$-Noetherian. In line
+  205 of the proof, a maximal non-finitely-generated ideal $I \subseteq Z(R)$ is embedded by prime
+  avoidance into one of the prime ideals $P_i$ covering $Z_R(R/I)$; however, $Z_R(R/I)$ need not be
+  contained in $Z(R)$ even when $I \subseteq Z(R)$. For $R = V \times \mathbb{Q}$
+  (`Ring.CohenZDCounterexample`), where $V$ is the non-Noetherian rank-$2$ valuation subring
+  `Ring.LexValSubringRat` of $\mathbb{Q}(X, Y)$, $R$ is a ZD-ring whose only prime ideals contained
+  in $Z(R)$ are the principal ideals $V \times \{0\} = \langle (1, 0) \rangle$ and
+  $\{0\} \times \mathbb{Q} = \langle (0, 1) \rangle$, yet $J \times \{0\} \subseteq Z(R)$ is not
+  finitely generated for any non-finitely-generated ideal $J$ of $V$. Imposing the sufficient
+  closure condition $I \subseteq Z(R) \implies Z_R(R/I) \subseteq Z(R)$
+  (`Ring.isZNoetherian_iff_forall_isPrime_fg_of_isZDRing`) ensures $P_i \subseteq Z(R)$ and
   $(I :_R a) \subseteq Z_R(R/I) \subseteq Z(R)$ for $a \in P_i \setminus I$, yielding the full
   equivalence via Oka's lemma.
-* Proof-step note in `\label{z3}` (`arXiv:2610.16178v1`, line 204): to verify the intermediate
-  inclusion $P \subseteq Z_R(R/P)$ for a proper ideal $P \subseteq Z(R)$ and $p \in P$, line 204
-  selects $r \in R \setminus \{0\}$ with $p r = 0$ and treats both $r \in P$ ($r + P = 0$) and
-  $r \notin P$ as witnessing $p \in Z_R(R/P)$. Because the definition of $Z_R(R/P)$ requires a
-  witness $a \in R \setminus P$, the case $r \in P$ does not directly witness membership, and on
-  $R = \mathbb{Z}/4\mathbb{Z}$ with $P = \langle \overline{2} \rangle$ and $p = \overline{2}$
-  (`Ring.zdring_proof_step_annihilator_mem_ideal_witness`), every nonzero $r$ satisfying $p r = 0$
-  belongs to $P$. The inclusion $P \subseteq Z_R(R/P)$ holds unconditionally for every proper ideal
-  $P \neq R$ via the unit coset witness $a = 1 \notin P$ (`Ideal.subset_zeroDivisorsMod_of_ne_top`).
+* Proof-step note in Theorem 2.12 (`Z-Noetherian_Ring.tex`, line 204, `arXiv:2610.16178v1`): to
+  verify the intermediate inclusion $P \subseteq Z_R(R/P)$ for a proper ideal $P \subseteq Z(R)$
+  and $p \in P$, line 204 selects $r \in R \setminus \{0\}$ with $p r = 0$ and treats both
+  $r \in P$ ($r + P = 0$) and $r \notin P$ as witnessing $p \in Z_R(R/P)$. Because the definition
+  of $Z_R(R/P)$ requires a witness $a \in R \setminus P$, the case $r \in P$ does not directly
+  witness membership, and on $R = \mathbb{Z}/4\mathbb{Z}$ with $P = \langle \overline{2} \rangle$
+  and $p = \overline{2}$ (`Ring.zdring_proof_step_annihilator_mem_ideal_witness`), every nonzero $r$
+  satisfying $p r = 0$ belongs to $P$. The inclusion $P \subseteq Z_R(R/P)$ holds unconditionally
+  for every proper ideal $P \neq R$ via the unit coset witness $a = 1 \notin P$
+  (`Ideal.subset_zeroDivisorsMod_of_ne_top`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.«arxiv_2610_16178»
 
@@ -130,7 +132,7 @@ variable {R : Type*} [CommSemiring R]
 
 /-- For an ideal $I$ of a commutative semiring $R$, the set of zero divisors modulo $I$,
 $Z_R(R/I) = \{r \in R \mid \exists a \in R \setminus I,\; r a \in I\}$. -/
-def zeroDivisorsMod (I : Ideal R) : Set R :=
+@[expose] def zeroDivisorsMod (I : Ideal R) : Set R :=
   {r : R | ∃ a : R, a ∉ I ∧ r * a ∈ I}
 
 /-- Definitional unfolding of `Ideal.zeroDivisorsMod`. -/
@@ -221,7 +223,7 @@ class IsZDRing (R : Type*) [CommSemiring R] : Prop where
       (∀ P ∈ s, P.IsPrime) ∧ Ideal.zeroDivisorsMod I = ⋃ P ∈ s, (P : Set R)
 
 /-- Unfolding equivalence characterizing `Ring.IsZDRing R`. -/
-@[simp, grind =]
+@[grind =]
 theorem isZDRing_iff {R : Type*} [CommSemiring R] :
     Ring.IsZDRing R ↔
       ∀ I : Ideal R, ∃ s : Finset (Ideal R),

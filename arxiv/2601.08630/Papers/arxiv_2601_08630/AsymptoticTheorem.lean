@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grégoire Nadin, David Nahmani, Nicolas
    Vauchelet, "Optimal Dirac controls for time-periodic bistable ODEs, application to population
-   replacement", arXiv:2601.08630, https://arxiv.org/abs/2601.08630. Original paper copyright
+   replacement", arXiv:2601.08630v1, https://arxiv.org/abs/2601.08630. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -598,7 +598,7 @@ for `S` sufficiently large:
    `[t₀^{S*}, +∞)`;
 3. for any sequence `S_n → +∞` and any choice of normalized optimal release times
    `t₀_n ∈ [1/S_n, 1/S_n + T]` with `p_{S_n}^*(t₀_n) = p^T_M(t₀_n)`, there is a subsequence
-   converging to a global minimizer `t₀^* ∈ [0, T]` of `\eqref{P_eq}`. -/
+   converging to a global minimizer `t₀^* ∈ [0, T]` of Problem `(𝒫_eq)` (`main_results.tex:230`). -/
 theorem theorem_OCP_asymptotic {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T : ℝ}
     (hf : HasBistableODEHyps f T) (hg : HasControlWeightHyp g)
     (hK : HasCarryingCapacityHyp K T) :
@@ -654,7 +654,7 @@ theorem theorem_OCP_asymptotic {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T 
     hφ_mono ht_tend
   exact ⟨t₀Inf, ht₀Inf_mem, hmin, φ, hφ_mono, ht_tend⟩
 
-/-- **Unique-minimizer remark** (`main_results.tex:259`): if `\eqref{P_eq}` has a unique global
+/-- **Unique-minimizer remark** (`main_results.tex:259`): if Problem `(𝒫_eq)` has a unique global
 minimizer `t₀^*` on `[0, T]`, then `t₀^* ∈ (0, T)` and any sequence of normalized optimal release
 times converges to `t₀^*` as a whole sequence. -/
 theorem tendsto_optimalReleaseTime_of_unique_minimizer {f : ℝ → ℝ → ℝ} {g K : ℝ → ℝ} {T t₀Star : ℝ}

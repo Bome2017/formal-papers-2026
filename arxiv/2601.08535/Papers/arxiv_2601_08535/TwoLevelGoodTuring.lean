@@ -15,9 +15,9 @@ public import Papers.arxiv_2601_08535.TwoLevelConditional
 # Section III-B & Section VI-F: Two-Level Good–Turing Error Bound and Expected Gain
 
 This module formalizes the binomial inverse-moment and lower-tail bounds of Section VI-F
-(lines 608–616), Theorem III.6 (`\label{thm:estimation_error}`, eq. (24), lines 234–241), and
+(lines 608–616), Theorem III.6 (eq. (24), lines 234–241), and
 the two-level expected regret lower bound and expected oracle gain of Section III-B (eqs.
-(25)–(26), `\label{eqn:gain_two_level}`, lines 247–257) of Haricharan Balasundaram and Andrew
+(25)–(26), lines 247–257) of Haricharan Balasundaram and Andrew
 Thangaraj, *"Distribution Estimation with Side Information"* (`arXiv:2601.08535v1`), on the
 canonical `EuclideanSpace ℝ (Fin d)` / `Convex.probSimplex (Fin d)` carriers.
 
@@ -45,21 +45,20 @@ canonical `EuclideanSpace ℝ (Fin d)` / `Convex.probSimplex (Fin d)` carriers.
 ## Source correspondence
 
 * `main.tex`, Section III-B (lines 234–241): Theorem III.6
-  (`\label{thm:estimation_error}`, eq. (24)).
-* `main.tex`, Section III-B (lines 247–257): eqs. (25)–(26)
-  (`\label{eqn:gain_two_level}`).
+  (eq. (24)).
+* `main.tex`, Section III-B (lines 247–257): eqs. (25)–(26).
 * `main.tex`, Section VI-F (lines 608–616): binomial
   inverse-moment identity and lower-tail bound.
 
 ## Formalization notes
 
-* **Section VI-F eq. (51) (`\label{eqn:cases_N_A}`) vs. verbatim Theorem III.6**: Conditioned on
+* **Section VI-F eq. (51) vs. verbatim Theorem III.6**: Conditioned on
   $N_A = n_A$, samples in $A$ are drawn i.i.d. from $\pi|_A = (\pi_i / \pi_A)_{i \in A}$, so
   $\hat M_l^A$ estimates $M_l^A / \pi_A$ rather than $M_l^A$ (shown by the samplewise
   counterexample `exists_counterexample_unscaled_subGoodTuring` on $\pi = (1/8, 1/8, 3/4)$ at
   $n = 1$, $A = \{0, 1\}$, $x = (0)$, and the conditional MSE counterexamples in
-  `TwoLevelSynthetic.lean`). Nevertheless, **Theorem III.6 itself (`\label{thm:estimation_error}`,
-  eq. (24)) and eq. (25) hold verbatim** for the unscaled eqs. (22)–(23) estimator
+  `TwoLevelSynthetic.lean`). Nevertheless, **Theorem III.6 itself (eq. (24))
+  and eq. (25) hold verbatim** for the unscaled eqs. (22)–(23) estimator
   $\hat\pi_l^A, \hat\pi_l^B$ (`subGoodTuringFreqMass`): we prove
   `iidExpect_twoLevel_goodTuring_error_le` and `iidExpect_naturalFreqLoss_sub_twoLevelFreqLoss_ge`
   with $c_l = 60(l+1)^3$ and $c'_l = 8l + 2 c_l$ by decomposing
@@ -68,7 +67,7 @@ canonical `EuclideanSpace ℝ (Fin d)` / `Convex.probSimplex (Fin d)` carriers.
   (`sub_mul_pi_mul_iidExpect_symbolCount_eq`), alongside the $\pi_A$-scaled and conditional forms.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open Convex
@@ -85,7 +84,7 @@ def setCountExcept {d n : ℕ} (k : Fin n) (A : Finset (Fin d)) (x : Fin n → F
 
 /-- Unfolding formula for `setCountExcept`. -/
 lemma setCountExcept_def {d n : ℕ} (k : Fin n) (A : Finset (Fin d)) (x : Fin n → Fin d) :
-    setCountExcept k A x = ((Finset.univ.erase k).filter fun m : Fin n ↦ x m ∈ A).card := rfl
+    setCountExcept k A x = ((Finset.univ.erase k).filter fun m : Fin n ↦ x m ∈ A).card := by rfl
 
 /-- `setCountExcept k A` does not depend on coordinate `k`. -/
 lemma setCountExcept_update_self {d n : ℕ} (k : Fin n) (A : Finset (Fin d)) (x : Fin n → Fin d)
@@ -520,7 +519,7 @@ theorem iidExpect_subProfileCount_mul_sq_subOracleFreqMass_sub_subGoodTuringFreq
         ((n : ℝ) * subsetMass π A) by ring]
   exact div_le_div_of_nonneg_right hnum hden.le
 
-/-- Literal Theorem III.6 (`\label{thm:estimation_error}`, eq. (24), lines 234–241): for `0 < n`,
+/-- Literal Theorem III.6 (eq. (24), lines 234–241): for `0 < n`,
 `0 < subsetMass π A`, `0 < subsetMass π Aᶜ`, and
 $l \le \frac{n}{2} \min(\pi_A, \pi_{A^{\mathrm{c}}})$, the unscaled eqs. (22)–(23) two-level
 Good–Turing estimators (`subGoodTuringFreqMass`) satisfy
@@ -669,7 +668,7 @@ lemma twoLevelExpectedGain_def {d n : ℕ} (A : Finset (Fin d)) (l : ℕ)
       iidExpect (n := n) π (fun x ↦
         if 0 < subProfileCount A l x ∧ 0 < subProfileCount Aᶜ l x then
           ((subProfileCount A l x : ℝ) * (subProfileCount Aᶜ l x : ℝ) / (profileCount l x : ℝ)) *
-            (subOracleFreqMass A l π x - subOracleFreqMass Aᶜ l π x) ^ 2 else 0) := rfl
+            (subOracleFreqMass A l π x - subOracleFreqMass Aᶜ l π x) ^ 2 else 0) := by rfl
 
 /-- For `π ∈ probSimplex (Fin d)`, `0 ≤ twoLevelExpectedGain A l π`. -/
 lemma twoLevelExpectedGain_nonneg {d n : ℕ} {π : EuclideanSpace ℝ (Fin d)}

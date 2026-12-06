@@ -22,17 +22,17 @@ import Papers.arxiv_2605_14882.GraphPowerCycles
 
 Formalization of Theorems 4.6, 4.9, and 1.1 of `arXiv:2605.14882v1` under standard Lean axioms:
 
-- **Theorem 4.6 (`\label{MainresutCactus222}`, lines 1592–1599)**: unique maximization of the
+- **Theorem 4.6 (lines 1592–1599)**: unique maximization of the
   largest matching root on `LCa_2(m, t)` (`4 ≤ m`, `0 ≤ t`) by `extLinearCactus 2 m t`
   (`isMaxLinearKCactus_two_iso_extLinearCactus`,
   `largestMatchingRoot_le_extLinearCactus_two_of_four_le`,
   `largestMatchingRoot_eq_extLinearCactus_two_iff_of_four_le`).
-- **Theorem 4.9 (`\label{MainresutCactus333}`, lines 1654–1689)**: unique maximization of the
+- **Theorem 4.9 (lines 1654–1689)**: unique maximization of the
   largest matching root on `LCa_k(m, t)` (`2 ≤ k`, `4 ≤ m`, `0 ≤ t`) by `extLinearCactus k m t`
   (`isMaxLinearKCactus_iso_extLinearCactus`,
   `largestMatchingRoot_le_extLinearCactus_of_four_le`,
   `largestMatchingRoot_eq_extLinearCactus_iff_of_four_le`).
-- **Theorem 1.1 (`\label{MainresutCactus}`, lines 492–508 & 1695–1714)**: complete extremal
+- **Theorem 1.1 (lines 492–508 & 1695–1714)**: complete extremal
   characterization across all `m ≥ 1`, `t ≥ 0` for `Ca_k(m, t)` (`3 ≤ k`, parts (a)–(b)) and
   `LCa_k(m, t)` (`2 ≤ k`, part (c)): `largestMatchingRoot_le_extCactus`,
   `largestMatchingRoot_eq_extCactus_iff`, `isMaxKCactus_iff_iso_extCactus`,
@@ -44,9 +44,8 @@ Formalization of Theorems 4.6, 4.9, and 1.1 of `arXiv:2605.14882v1` under standa
 
 ## Source correspondence
 
-- `arXiv:2605.14882v1`, Theorem 1.1 (`\label{MainresutCactus}`, lines 492–508, proof lines
-  1695–1714), Theorem 4.6 (`\label{MainresutCactus222}`, lines 1592–1599), and Theorem 4.9
-  (`\label{MainresutCactus333}`, lines 1654–1689).
+- `arXiv:2605.14882v1`, Theorem 1.1 (lines 492–508, proof lines 1695–1714), Theorem 4.6
+  (lines 1592–1599), and Theorem 4.9 (lines 1654–1689).
 -/
 
 public section
@@ -214,7 +213,7 @@ theorem isMaxLinearKCactus_two_iso_extLinearCactus {m t : ℕ} (hm : 4 ≤ m) {H
   obtain ⟨hL, hsz, hcyc, _⟩ := isMaxLinearKCactus_iff.mp hmax
   rcases Nat.eq_zero_or_pos t with rfl | ht
   · have hT := isKTree_of_isKCactus_cycleCount_zero (by omega) hL.isKCactus hcyc
-    let ψ := iso_kStar_extLinearCactus_zero 2 m
+    let ψ := isoKStarExtLinearCactusZero 2 m
     have hle1 : largestMatchingRoot 2 (kStar 2 m) ≤ largestMatchingRoot 2 H := by
       rw [Iso.largestMatchingRoot_eq ψ]
       exact hmax.le_of_isLinearKCactus (by omega) (by omega)
@@ -377,7 +376,7 @@ theorem isMaxLinearKCactus_iso_extLinearCactus {k m t : ℕ} (hk : 2 ≤ k) (hm 
   obtain ⟨hL, hsz, hcyc, _⟩ := isMaxLinearKCactus_iff.mp hmax
   rcases Nat.eq_zero_or_pos t with rfl | ht
   · have hT := isKTree_of_isKCactus_cycleCount_zero (by omega) hL.isKCactus hcyc
-    let ψ := iso_kStar_extLinearCactus_zero k m
+    let ψ := isoKStarExtLinearCactusZero k m
     have hle1 : largestMatchingRoot k (kStar k m) ≤ largestMatchingRoot k H := by
       rw [Iso.largestMatchingRoot_eq ψ]
       exact hmax.le_of_isLinearKCactus (by omega) (by omega)
@@ -466,7 +465,7 @@ theorem isMaxLinearKCactus_iso_extLinearCactus {k m t : ℕ} (hk : 2 ≤ k) (hm 
         (Iso.largestMatchingRoot_eq φ).trans (largestMatchingRoot_graphPower hk hG)
       have hlamL : largestMatchingRoot k (extLinearCactus k m t) =
           (largestMatchingRoot 2 (extLinearCactus 2 m t)) ^ ((2 : ℝ) / (k : ℝ)) :=
-        (Iso.largestMatchingRoot_eq (graphPower_extLinearCactus_two_iso hk m t).symm).trans
+        (Iso.largestMatchingRoot_eq (graphPowerExtLinearCactusTwoIso hk m t).symm).trans
           (largestMatchingRoot_graphPower hk (isKGraph_extLinearCactus_two m t))
       have hleG : largestMatchingRoot 2 G ≤ largestMatchingRoot 2 (extLinearCactus 2 m t) :=
         largestMatchingRoot_le_extLinearCactus_two_of_four_le hm hGL hGsz' hGcyc
@@ -481,7 +480,7 @@ theorem isMaxLinearKCactus_iso_extLinearCactus {k m t : ℕ} (hk : 2 ≤ k) (hm 
         exact Real.rpow_lt_rpow (largestMatchingRoot_nonneg 2 G) hlt (by positivity)
       obtain ⟨ψ⟩ :=
         (largestMatchingRoot_eq_extLinearCactus_two_iff_of_four_le hm hGL hGsz' hGcyc).mp hEq
-      exact ⟨φ.trans ((Iso.graphPower_iso ψ).trans (graphPower_extLinearCactus_two_iso hk m t))⟩
+      exact ⟨φ.trans ((Iso.graphPowerIso ψ).trans (graphPowerExtLinearCactusTwoIso hk m t))⟩
 
 /-- Every linear `k`-cactus `H` in `LCa_k(m, t)` (`2 ≤ k`, `4 ≤ m`, `0 ≤ t`) satisfies
 `λ(H) ≤ λ(extLinearCactus k m t)`. -/
@@ -653,13 +652,13 @@ theorem largestMatchingRoot_le_extLinearCactus {k m t : ℕ} (hk : 2 ≤ k) (hm 
   rcases (by omega : m = 1 ∨ m = 2 ∨ m = 3 ∨ 4 ≤ m) with rfl | rfl | rfl | hm4
   · obtain ⟨h0, ⟨φ⟩⟩ := iso_kStar_of_isKCactus_size_one hk hL.isKCactus hsz
     obtain rfl : t = 0 := hcyc.symm.trans h0
-    exact (Iso.largestMatchingRoot_eq (φ.trans (iso_kStar_extLinearCactus_zero k 1))).le
+    exact (Iso.largestMatchingRoot_eq (φ.trans (isoKStarExtLinearCactusZero k 1))).le
   · obtain rfl : t = 0 := by omega
     obtain ⟨φ⟩ := iso_kStar_of_size_two hk
       (isKTree_of_isKCactus_cycleCount_zero (by omega) hL.isKCactus hcyc) hsz
-    exact (Iso.largestMatchingRoot_eq (φ.trans (iso_kStar_extLinearCactus_zero k 2))).le
+    exact (Iso.largestMatchingRoot_eq (φ.trans (isoKStarExtLinearCactusZero k 2))).le
   · rcases (by omega : t = 0 ∨ t = 1) with rfl | rfl
-    · rw [← Iso.largestMatchingRoot_eq (iso_kStar_extLinearCactus_zero k 3)]
+    · rw [← Iso.largestMatchingRoot_eq (isoKStarExtLinearCactusZero k 3)]
       exact largestMatchingRoot_kTree_le_kStar hk
         (isKTree_of_isKCactus_cycleCount_zero (by omega) hL.isKCactus hcyc) hsz
     · obtain ⟨φ⟩ := iso_extLinearCactus_of_size_three_cycle_one hk hL hsz hcyc
@@ -676,15 +675,15 @@ theorem largestMatchingRoot_eq_extLinearCactus_iff {k m t : ℕ} (hk : 2 ≤ k) 
   rcases (by omega : m = 1 ∨ m = 2 ∨ m = 3 ∨ 4 ≤ m) with rfl | rfl | rfl | hm4
   · obtain ⟨h0, ⟨φ⟩⟩ := iso_kStar_of_isKCactus_size_one hk hL.isKCactus hsz
     obtain rfl : t = 0 := hcyc.symm.trans h0
-    exact ⟨fun _ ↦ ⟨φ.trans (iso_kStar_extLinearCactus_zero k 1)⟩,
+    exact ⟨fun _ ↦ ⟨φ.trans (isoKStarExtLinearCactusZero k 1)⟩,
       fun ⟨χ⟩ ↦ Iso.largestMatchingRoot_eq χ⟩
   · obtain rfl : t = 0 := by omega
     obtain ⟨φ⟩ := iso_kStar_of_size_two hk
       (isKTree_of_isKCactus_cycleCount_zero (by omega) hL.isKCactus hcyc) hsz
-    exact ⟨fun _ ↦ ⟨φ.trans (iso_kStar_extLinearCactus_zero k 2)⟩,
+    exact ⟨fun _ ↦ ⟨φ.trans (isoKStarExtLinearCactusZero k 2)⟩,
       fun ⟨χ⟩ ↦ Iso.largestMatchingRoot_eq χ⟩
   · rcases (by omega : t = 0 ∨ t = 1) with rfl | rfl
-    · let ψ := iso_kStar_extLinearCactus_zero k 3
+    · let ψ := isoKStarExtLinearCactusZero k 3
       rw [← Iso.largestMatchingRoot_eq ψ, largestMatchingRoot_kTree_eq_kStar_iff hk
         (isKTree_of_isKCactus_cycleCount_zero (by omega) hL.isKCactus hcyc) hsz]
       exact ⟨fun ⟨φ⟩ ↦ ⟨φ.trans ψ⟩, fun ⟨φ⟩ ↦ ⟨φ.trans ψ.symm⟩⟩

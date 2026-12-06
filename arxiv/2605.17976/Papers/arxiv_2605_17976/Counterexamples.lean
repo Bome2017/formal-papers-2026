@@ -40,12 +40,13 @@ non-degenerate stochastic joint non-vacuity witness on `ℕ → ℝ`, under stan
 * `not_iff_exists_expectedLift_zero_multivariateGaussian`: non-Dirac 2D Gaussian at $\Delta = 0$.
 * `exists_liftedGPUCB_joint_nonvacuity_witness`: non-degenerate stochastic witness on `Bool`.
 
-## Source correspondence & errata
+## Source correspondence
 
 Corresponds to `iclr2026_conference.tex` (`arXiv:2605.17976v1`:
-`\label{thm:concise}` L341--376; `\label{app:the2}` L618, `\label{lem:rkhs_ucb}` L673--684,
-`\label{lem:width_sum}` L696--705, `\label{thm:tilted_ucb}` L717--776) and
-`README.md#formalization-notes`.
+Section 3.4 Theorem 1 at `iclr2026_conference.tex:340--376`; Appendix A, Theorem 2 at
+`iclr2026_conference.tex:618`; Lemma 1 at `iclr2026_conference.tex:673--684`;
+Lemma 2 at `iclr2026_conference.tex:696--705`; Theorem 3 at `iclr2026_conference.tex:717--776`)
+and `README.md#formalization-notes`.
 -/
 
 public section
@@ -246,6 +247,7 @@ theorem exists_small_sigma_rkhs_ucb_counterexample :
 
 /-! ### 2. Counterexamples for capped variance and cumulative predictive width bounds -/
 
+/-- Scaled squared-exponential (Gaussian RBF) kernel $\sigma \exp(-\|x - y\|^2 / \ell^2)$. -/
 noncomputable def squaredExpKernel {V : Type*} [NormedAddCommGroup V] (σ ℓ : ℝ) (x y : V) : ℝ :=
   σ * RKHS.gaussianKernel ℓ x y
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hideitsu Hino, "Projective Maximum Entropy:
-   Universality and Acceptance-Region Calibration", arXiv:2607.16547,
+   Universality and Acceptance-Region Calibration", arXiv:2607.16547v1,
    https://arxiv.org/abs/2607.16547. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ import Mathlib.Topology.Instances.RealVectorSpace
 This file formalizes the universal `$q$-exponential` maximum-entropy representation under linear
 moment constraints, the regular two-integral composite-score characterization, and radial scale
 invariance of Hölder composite scores from Hideitsu Hino, *"Projective Maximum Entropy:
-Universality and Acceptance-Region Calibration"*, `arXiv:2607.16547`, under standard Lean axioms.
+Universality and Acceptance-Region Calibration"*, `arXiv:2607.16547v1`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -60,17 +60,18 @@ Universality and Acceptance-Region Calibration"*, `arXiv:2607.16547`, under stan
 
 ## Source correspondence
 
-* `\label{sec:qexp}`, `\label{thm:qexp}`, `\label{eq:qexp-general}` — `qExpDensity`,
+* Section 4, Theorem 2, Eq. (13) (`projective_MaxEnt_arXiv.tex:412-442`) — `qExpDensity`,
   `qExpDensity_mem_argmaxSet_of_pos`, `mem_argmaxSet_iff_ae_eq_qExpDensity_of_pos`,
   `qExpDensity_mem_argmaxSet_of_neg`, `mem_argmaxSet_iff_ae_eq_qExpDensity_of_neg`,
   `exists_qExpDensity_ae_of_mem_argmaxSet`, `slater_interior_witness_unitInterval`.
-* `\label{cor:shannon-limit}` — `tendsto_qExpDensity_shannon_limit`.
-* `\label{cor:composite-characterization}` — `twoIntegralScore`,
+* Section 4, Corollary 3 (`projective_MaxEnt_arXiv.tex:444-449`) —
+  `tendsto_qExpDensity_shannon_limit`.
+* Section 3.3, Corollary 2 (`projective_MaxEnt_arXiv.tex:384-406`) — `twoIntegralScore`,
   `scale_equivariant_generator_dichotomy`, `argmaxSet_twoIntegralScore_power_branch`,
   `expFamilyDensity`, `shannonFeasibleSection`,
   `expFamilyDensity_mem_argmaxSet_twoIntegralScore_log_branch`,
   `mem_argmaxSet_twoIntegralScore_log_branch_iff_ae_eq`.
-* `\label{sec:shape-scale}`, `\label{eq:radial-holder}`, `\label{lem:radial}` —
+* Section 7, Eq. (23), Lemma 1 (`projective_MaxEnt_arXiv.tex:586-633`) —
   `holderCompositeScore_smul_right`, `holderCompositeScore_radial_invariant_pos`,
   `holderCompositeScore_radial_invariant_iff`,
   `holderCompositeScore_radial_invariant_iff_of_disjoint`,
@@ -79,7 +80,7 @@ Universality and Acceptance-Region Calibration"*, `arXiv:2607.16547`, under stan
   `not_radial_invariant_densityPowerGenerator`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_16547
 
@@ -144,8 +145,8 @@ variable {X : Type*}
 
 /-- Deformed `$q$-exponential` density family `[a + ∑ j, λ_j T_j(x)]_+^{1/γ}` (`0 < γ`) and
 `(a + ∑ j, λ_j T_j(x))^{1/γ}` (`γ ≤ 0`). -/
-noncomputable def qExpDensity (γ : ℝ) {m : ℕ} (T : X → (Fin m → ℝ)) (a : ℝ) (lam : Fin m → ℝ)
-    (x : X) : ℝ :=
+@[expose] noncomputable def qExpDensity (γ : ℝ) {m : ℕ} (T : X → (Fin m → ℝ)) (a : ℝ)
+    (lam : Fin m → ℝ) (x : X) : ℝ :=
   if 0 < γ then (max (a + ∑ j, lam j * T x j) 0) ^ (1 / γ) else (a + ∑ j, lam j * T x j) ^ (1 / γ)
 theorem qExpDensity_def (γ : ℝ) {m : ℕ} (T : X → (Fin m → ℝ)) (a : ℝ) (lam : Fin m → ℝ) (x : X) :
     qExpDensity γ T a lam x = if 0 < γ then (max (a + ∑ j, lam j * T x j) 0) ^ (1 / γ)
@@ -991,7 +992,7 @@ section TwoIntegralScores
 variable {X : Type*} [MeasurableSpace X]
 
 /-- Regular two-integral composite scoring functional `ψ(∫ f U(g) dμ₀, ∫ V(g) dμ₀)`. -/
-noncomputable def twoIntegralScore (μ₀ : Measure X) (ψ : ℝ → ℝ → ℝ) (U V : ℝ → ℝ)
+@[expose] noncomputable def twoIntegralScore (μ₀ : Measure X) (ψ : ℝ → ℝ → ℝ) (U V : ℝ → ℝ)
     (f g : X → ℝ) : ℝ := ψ (∫ x, f x * U (g x) ∂μ₀) (∫ x, V (g x) ∂μ₀)
 theorem twoIntegralScore_def (μ₀ : Measure X) (ψ : ℝ → ℝ → ℝ) (U V : ℝ → ℝ) (f g : X → ℝ) :
     twoIntegralScore μ₀ ψ U V f g = ψ (∫ x, f x * U (g x) ∂μ₀) (∫ x, V (g x) ∂μ₀) := rfl
@@ -1120,7 +1121,7 @@ theorem argmaxSet_twoIntegralScore_power_branch {μ₀ : Measure X} {γ c : ℝ}
       twoIntegralScore_diag_power_branch hγ_gt hU hV hp]
 
 /-- Ordinary exponential-family density `p(x) = exp(a + ∑ j, λ_j T_j(x))`. -/
-noncomputable def expFamilyDensity {Y : Type*} {m : ℕ} (T : Y → (Fin m → ℝ)) (a : ℝ)
+@[expose] noncomputable def expFamilyDensity {Y : Type*} {m : ℕ} (T : Y → (Fin m → ℝ)) (a : ℝ)
     (lam : Fin m → ℝ) (x : Y) : ℝ := Real.exp (a + ∑ j, lam j * T x j)
 theorem expFamilyDensity_def {Y : Type*} {m : ℕ} (T : Y → (Fin m → ℝ)) (a : ℝ) (lam : Fin m → ℝ)
     (x : Y) : expFamilyDensity T a lam x = Real.exp (a + ∑ j, lam j * T x j) := rfl
@@ -1134,8 +1135,8 @@ theorem expFamilyDensity_pos {Y : Type*} {m : ℕ} (T : Y → (Fin m → ℝ)) (
 
 /-- Moment-constrained Shannon feasible section of nonnegative unit-mass densities `p` with
 integrable `p log p`, integrable `|T_j| p`, and moment vector `τ`. -/
-def shannonFeasibleSection (μ₀ : Measure X) {m : ℕ} (T : X → (Fin m → ℝ)) (τ : Fin m → ℝ) :
-    Set (X → ℝ) :=
+@[expose] def shannonFeasibleSection (μ₀ : Measure X) {m : ℕ} (T : X → (Fin m → ℝ))
+    (τ : Fin m → ℝ) : Set (X → ℝ) :=
   { p : X → ℝ | (∀ x, 0 ≤ p x) ∧ Integrable p μ₀ ∧ (∫ x, p x ∂μ₀ = 1) ∧
       Integrable (fun x ↦ p x * Real.log (p x)) μ₀ ∧
       (∀ j, Integrable (fun x ↦ |T x j| * p x) μ₀) ∧ (fun j ↦ ∫ x, T x j * p x ∂μ₀) = τ }
@@ -1145,7 +1146,7 @@ theorem shannonFeasibleSection_def (μ₀ : Measure X) {m : ℕ} (T : X → (Fin
           Integrable (fun x ↦ p x * Real.log (p x)) μ₀ ∧
           (∀ j, Integrable (fun x ↦ |T x j| * p x) μ₀) ∧
           (fun j ↦ ∫ x, T x j * p x ∂μ₀) = τ } := rfl
-@[simp, grind =]
+@[grind =]
 theorem mem_shannonFeasibleSection_iff {μ₀ : Measure X} {m : ℕ} {T : X → (Fin m → ℝ)}
     {τ : Fin m → ℝ} {p : X → ℝ} : p ∈ shannonFeasibleSection μ₀ T τ ↔
       (∀ x, 0 ≤ p x) ∧ Integrable p μ₀ ∧ (∫ x, p x ∂μ₀ = 1) ∧
@@ -1438,7 +1439,7 @@ theorem holderCompositeScore_eq_neg_rpow_pseudoSphericalScore {μ₀ : Measure X
   field_simp [hI₂_pos.ne', (Real.rpow_pos_of_pos hI₂_pos γ).ne']
 
 /-- Basu–Harris–Hjort–Jones density-power generating function `φ_{dp}(z) = -(1 + γ) * z + γ`. -/
-def densityPowerGenerator (γ z : ℝ) : ℝ := -(1 + γ) * z + γ
+@[expose] def densityPowerGenerator (γ z : ℝ) : ℝ := -(1 + γ) * z + γ
 theorem densityPowerGenerator_def (γ z : ℝ) : densityPowerGenerator γ z = -(1 + γ) * z + γ := rfl
 @[simp, grind =]
 theorem densityPowerGenerator_apply (γ z : ℝ) : densityPowerGenerator γ z = -(1 + γ) * z + γ := rfl

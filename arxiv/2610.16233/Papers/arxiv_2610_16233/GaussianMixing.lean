@@ -45,7 +45,7 @@ explicit intended-domain Borel probability-space witness, under standard Lean ax
 
 Source files: `rules-and-facts.tex` and `Appendix.tex`.
 
-* `\label{thm:gaussian-recall}` (`rules-and-facts.tex:173-203`, `Appendix.tex:764-928`):
+* `Theorem 4.2` (`rules-and-facts.tex:173-203`, `Appendix.tex:764-928`):
   `gaussianRecallLimit`, `exists_gaussianRecallLimit_witness`.
 
 ## Formalization Notes
@@ -53,7 +53,7 @@ Source files: `rules-and-facts.tex` and `Appendix.tex`.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

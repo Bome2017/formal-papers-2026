@@ -43,7 +43,7 @@ order on finite fibers to obtain a $1$-dimensional definable strict order on `M`
 
 ## Source correspondence
 
-- `\label{prop:n_to_one}` (`minimal2.tex:445-458`):
+- Section 5, Proposition 5.2 (`minimal2.tex:445-458`):
   `toColex_lt_toColex_iff_sdiff`, `dim_pos_of_infinite`, `extCoord`, `surjective_extCoord`,
   `definable_extCoord_lt`, `definable_extCoord_lt_of_order`,
   `exists_definable₂_strictOrder_of_surjective_fin`,
@@ -54,7 +54,7 @@ order on finite fibers to obtain a $1$-dimensional definable strict order on `M`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_36313
 
@@ -98,6 +98,7 @@ theorem dim_pos_of_infinite [Infinite A]
 
 /-- Extends the coordinate map `I.coord` from the definable domain subtype of `I` to the full
 Cartesian power `Fin I.dim → M`, sending any tuple outside `I.domain` to `I.coord d₀`. -/
+@[expose]
 noncomputable def extCoord (I : Interpretation L₁ A L M P)
     (d₀ : {x : Fin I.dim → M // I.domainFormula.Realize x}) (x : Fin I.dim → M) : A := by
   classical

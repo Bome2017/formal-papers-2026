@@ -58,12 +58,12 @@ and the unit-circle evaluations at `z = exp (I * t)`.
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2605.03200): Section 3 (`\label{lem2}`,
-  repaired `\label{eq11}`, Section 3.1 examples and Tables 1–2, and `\label{cor4}`).
+- `main.tex` (arXiv:2605.03200): Section 3 (Lemma 3.1,
+  repaired Eq. (11), Section 3.1 examples and Tables 1–2, and Corollary 3.7).
 
 ## Formalization Notes
 
-Equation (11) (`\label{eq11}`, `main.tex:281`) prints the radicand `z / (1 - z)` instead of
+Equation (11) (`main.tex:281`) prints the radicand `z / (1 - z)` instead of
 `z / (z - 1)`. This module proves the repaired formula with radicand `z / (z - 1)`; see
 `README.md#formalization-notes` and `Papers/arxiv_2605_03200/ErrataCounterexamples.lean`.
 -/

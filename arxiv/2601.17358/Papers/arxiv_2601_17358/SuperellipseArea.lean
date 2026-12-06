@@ -26,8 +26,8 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 /-!
 # Sinusoidal Spiral Leaf Lengths, Lamé Areas, and Superellipse Areas
 
-Formalization of Section 1 perimeter/area summary, Section 3 Remark 2 and Corollary 1, and
-Section 4 area-fraction identities of Fiedorowicz and Ramalingam (`arXiv:2601.17358v5`):
+Formalization of Section 1 perimeter/area summary, Section 3, Remark 3 and Corollary 4, and
+Section 4, Remark 8 area-fraction identities of Fiedorowicz and Ramalingam (`arXiv:2601.17358v5`):
 arc lengths of principal and translated leaves of sinusoidal spirals (both in polar-derivative
 form and as Euclidean arc lengths of `sinusoidalSpiralPoint`), 2D Lebesgue areas of Lamé curves
 and general superellipses, the spiral-perimeter to Lamé-area ratio, and the first-quadrant /
@@ -45,7 +45,7 @@ first-octant area identifications.
   `Papers.arxiv_2601_17358.lameRegionSet_volume_eq`,
   `Papers.arxiv_2601_17358.sinusoidalSpiral_perimeter_eq_mul_lame_area`,
   `Papers.arxiv_2601_17358.sinusoidalSpiralPoint_perimeter_eq_mul_lame_area`: 2D Lebesgue areas
-  of superellipses (Corollary 1) and Lamé curves, and the spiral-perimeter to Lamé-area ratio in
+  of superellipses (Corollary 4) and Lamé curves, and the spiral-perimeter to Lamé-area ratio in
   both polar-derivative and Euclidean curve-velocity form.
 - `Papers.arxiv_2601_17358.lame_quadrant_polarSectorArea_eq`,
   `Papers.arxiv_2601_17358.lame_octant_area_eq_one_eighth`: first-quadrant and first-octant
@@ -54,13 +54,13 @@ first-octant area identifications.
 
 ## Source correspondence
 
-- Section 1 (`2^(1/n - 1) n` perimeter-to-area factor) & Section 3, Remark 2:
+- Section 1 (`2^(1/n - 1) n` perimeter-to-area factor) & Section 3, Remark 3:
   `lameRegionSet_volume_eq`, `sinusoidalSpiral_perimeter_eq_mul_lame_area`,
   `sinusoidalSpiralPoint_perimeter_eq_mul_lame_area`.
-- Section 3, Corollary 1: `sinusoidalSpiral_principalLeaf_arcLength_eq`,
+- Section 3, Corollary 4: `sinusoidalSpiral_principalLeaf_arcLength_eq`,
   `sinusoidalSpiral_principalLeaf_arcLength_deriv_eq`,
   `sinusoidalSpiralPoint_principalLeaf_arcLength_eq`, `superellipse_area_eq`.
-- Section 4, Remark (`1/4` and `1/8` area fractions): `lame_quadrant_polarSectorArea_eq`,
+- Section 4, Remark 8 (`1/4` and `1/8` area fractions): `lame_quadrant_polarSectorArea_eq`,
   `lame_octant_area_eq_one_eighth`.
 
 ## Formalization Notes
@@ -114,7 +114,7 @@ private lemma intervalIntegrable_sin_rpow_sa {n : ℝ} (hn : 0 < n) :
 
 /-- Arc length of the principal leaf of the sinusoidal spiral `r^(α/2) = cos(α θ / 2)` over
 `-π / α ≤ θ ≤ π / α` equals `sinusoidalPeriod α = 2 ∫ r in 0..1, (√(1 - r^α))⁻¹`
-(Section 3 Corollary 1 of `arXiv:2601.17358v5`). -/
+(Section 3, Corollary 4 of `arXiv:2601.17358v5`). -/
 theorem sinusoidalSpiral_principalLeaf_arcLength_eq {α : ℝ} (hα : 0 < α) :
     (∫ θ in (-Real.pi / α)..(Real.pi / α),
       (Real.cos ((α / 2) * θ)) ^ (1 / (α / 2) - 1)) = sinusoidalPeriod α := by
@@ -413,7 +413,7 @@ private lemma superellipse_integral_area_eq {α a b : ℝ} (hα : 0 < α) (ha : 
   rw [hcongr]
   ring
 
-/-- Corollary 1 (Section 3 of `arXiv:2601.17358v5`): for `α > 0` and semi-axes `a, b > 0`,
+/-- Corollary 4 (Section 3 of `arXiv:2601.17358v5`): for `α > 0` and semi-axes `a, b > 0`,
 the 2D Lebesgue area enclosed by the superellipse `|x / a|^α + |y / b|^α ≤ 1` is
 `2^(1 - 2 / α) * sinusoidalPeriod α * a * b`. -/
 theorem superellipse_area_eq {α a b : ℝ} (hα : 0 < α) (ha : 0 < a) (hb : 0 < b) :
@@ -434,7 +434,7 @@ theorem superellipse_area_eq {α a b : ℝ} (hα : 0 < α) (ha : 0 < a) (hb : 0 
           ∫ u in (0 : ℝ)..1, (1 - u ^ α) ^ (1 / α))) * a * b := by ring
 
 /-- Total 2D Lebesgue area enclosed by the Lamé curve `|x|^(2n) + |y|^(2n) ≤ 1`
-(Section 3 Remark 2 of `arXiv:2601.17358v5`):
+(Section 3, Remark 3 of `arXiv:2601.17358v5`):
 `volume (lameRegionSet n) = ENNReal.ofReal (2 ^ (1 - 1 / n) * sinusoidalPeriod (2 * n))`. -/
 theorem lameRegionSet_volume_eq {n : ℝ} (hn : 0 < n) :
     volume (lameRegionSet n) =
@@ -448,7 +448,7 @@ theorem lameRegionSet_volume_eq {n : ℝ} (hn : 0 < n) :
   rw [hexp]
   ring
 
-/-- Section 1 and Section 3 Remark 2 perimeter-to-area relation: for a positive integer `n`, the
+/-- Section 1 and Section 3, Remark 3 perimeter-to-area relation: for a positive integer `n`, the
 sum of the arc lengths of the `n` congruent leaves of `r^n = cos(n θ)` equals
 `2^(1/n - 1) * n` times the 2D Lebesgue area enclosed by `x^(2n) + y^(2n) = 1`. -/
 theorem sinusoidalSpiral_perimeter_eq_mul_lame_area {n : ℕ} (hn : 0 < n) :
@@ -735,7 +735,7 @@ private lemma lameRegionSet_firstQuadrant_volume_eq {n : ℝ} (hn : 0 < n) :
   exact (ENNReal.mul_right_inj hne4 htop4).mp h4_eq
 
 /-- First-quadrant and first-octant area identities for the Lamé curve `|x|^(2n) + |y|^(2n) = 1`
-(Section 4 Remark of `arXiv:2601.17358v5`):
+(Section 4, Remark 8 of `arXiv:2601.17358v5`):
 `polarSectorArea (lamePolarRadius n) 0 (π / 2) = ∫ x in 0..1, (1 - x^(2n))^(1/(2n))` and
 `2 * polarSectorArea (lamePolarRadius n) 0 (π / 4) = ∫ x in 0..1, (1 - x^(2n))^(1/(2n))`. -/
 theorem lame_quadrant_polarSectorArea_eq {n : ℝ} (hn : 0 < n) :
@@ -787,7 +787,7 @@ theorem lame_quadrant_polarSectorArea_eq {n : ℝ} (hn : 0 < n) :
   rw [hsymm, ← two_mul] at hadd
   exact ⟨hquad, hadd.trans hquad⟩
 
-/-- Exact `1/8` and `1/4` fractions of the Lamé curve area (Section 4 Remark of
+/-- Exact `1/8` and `1/4` fractions of the Lamé curve area (Section 4, Remark 8 of
 `arXiv:2601.17358v5`):
 `polarSectorArea (lamePolarRadius n) 0 (π / 4) = (1 / 8) * (volume (lameRegionSet n)).toReal` and
 `∫ x in 0..1, (1 - x^(2n))^(1/(2n)) = (1 / 4) * (volume (lameRegionSet n)).toReal`. -/

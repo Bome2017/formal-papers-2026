@@ -44,7 +44,7 @@ including the exact `eq:Map` constant $M_a'$.
 * `arXiv:2605.04688`, `main.tex`:
   - Section 2:
     `hasDerivWithinAt_statePos_space`, `statePos_eVariationOn_eq`.
-  - Section 3.1 (Theorem `\label{prop:H3}`(i) Step 3, Theorem `\label{prop:H3}`(ii) Step 3):
+  - Section 3.1 (Theorem 3.3 (`prop:H3`)(i) Step 3, Theorem 3.3 (`prop:H3`)(ii) Step 3):
     `norm_statePos_sub_time_le`, `norm_stateTan_sub_time_le`,
     `norm_statePos_sub_space_le`, `norm_stateTan_sub_space_le`, `continuousOn_statePos`,
     `continuousOn_stateTan`.
@@ -485,6 +485,7 @@ theorem statePos_eVariationOn_eq {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : 
     ⟨lt_of_le_of_ne hs.1 hs0.symm, lt_of_le_of_ne hs.2 hs1⟩
 
 /-- Sharp $u$-dependent spatial Lipschitz bound on $a$ (matching `eq:Map` with $\int_0^T |u|$). -/
+@[nolint defsWithUnderscore]
 noncomputable def tangentDerivBoundU (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ} {T : ℝ}
     (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ) (γ₀ : ℝ → EuclideanSpace ℝ (Fin 2))
     (u : ControlSpace N T) : ℝ :=
@@ -495,6 +496,7 @@ noncomputable def tangentDerivBoundU (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N 
 /-- Uniform admissible spatial Lipschitz bound on $a$ (`eq:Map`):
 $M_a' = \bigl(\|\gamma_0''\|_{L^\infty} + \sqrt{N}\,B^{(3)}\,M_a^2\,\sqrt{T}\,R_u\bigr)\,
 \exp(\sqrt{N}\,B^{(2)}\,\sqrt{T}\,R_u)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def tangentDerivBound (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ}
     (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ) (γ₀ : ℝ → EuclideanSpace ℝ (Fin 2))
     (T R_u : ℝ) : ℝ :=

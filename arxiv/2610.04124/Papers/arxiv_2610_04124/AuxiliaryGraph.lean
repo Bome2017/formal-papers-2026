@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ioannis Kakatelis, "An upper bound on the
-   proper hat guessing number of graphs", arXiv:2610.04124, https://arxiv.org/abs/2610.04124.
+   proper hat guessing number of graphs", arXiv:2610.04124v1, https://arxiv.org/abs/2610.04124.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,35 +23,35 @@ import Mathlib.Tactic.Linarith
 Formalizes the expectation bound, the auxiliary bipartite graph `H`, and its degree and
 edge-count bounds from Ioannis Kakatelis,
 *An upper bound on the proper hat guessing number of graphs*
-(`arXiv:2610.04124`, 2026-10-06), `main.tex`:
+(`arXiv:2610.04124v1`, 2026-10-06), `main.tex`:
 
-- Expectation bound `ProperHatGuessing.exp_correctCount_le`.
-- Auxiliary bipartite graph `ProperHatGuessing.auxGraph` (`H`), partition `X`, `Y`,
-  `ProperHatGuessing.sum_card_X_add_card_Y_eq`, and weighted average ratio bound
-  `ProperHatGuessing.weightedXSum_div_sumX_le`.
-- Edge double-counting `ProperHatGuessing.card_edgeFinset_auxGraph_eq_sum_X1`,
-  `ProperHatGuessing.card_edgeFinset_auxGraph_eq_sum_not_X1`, and
-  `ProperHatGuessing.card_edgeFinset_auxGraph_eq_sum_X`,
-  right-side degree upper bound `ProperHatGuessing.degree_auxGraph_le_of_mem_X`, left-side
+- Expectation bound `Papers.arxiv_2610_04124.exp_correctCount_le`.
+- Auxiliary bipartite graph `Papers.arxiv_2610_04124.auxGraph` (`H`), partition `X`, `Y`,
+  `Papers.arxiv_2610_04124.sum_card_X_add_card_Y_eq`, and weighted average ratio bound
+  `Papers.arxiv_2610_04124.weightedXSum_div_sumX_le`.
+- Edge double-counting `Papers.arxiv_2610_04124.card_edgeFinset_auxGraph_eq_sum_X1`,
+  `Papers.arxiv_2610_04124.card_edgeFinset_auxGraph_eq_sum_not_X1`, and
+  `Papers.arxiv_2610_04124.card_edgeFinset_auxGraph_eq_sum_X`,
+  right-side degree upper bound `Papers.arxiv_2610_04124.degree_auxGraph_le_of_mem_X`, left-side
   degree lower bound
-  `ProperHatGuessing.card_sub_one_sub_maxDegree_le_degree_auxGraph`, and
-  edge-count sandwich `ProperHatGuessing.edgeFinset_auxGraph_bounds`.
+  `Papers.arxiv_2610_04124.card_sub_one_sub_maxDegree_le_degree_auxGraph`, and
+  edge-count sandwich `Papers.arxiv_2610_04124.edgeFinset_auxGraph_bounds`.
 
 ## Formalization Notes
 
-In `main.tex` Sections 2–3, `\label{clm:2.4clm}` and `\label{lem:upper_lower}` omit the
-neighbor-avoiding normalization condition `SimpleGraph.HatStrategy.AvoidsNeighbors` (available
-without loss via `SimpleGraph.HatStrategy.IsProperWinning.exists_avoidsNeighbors`), and
-`\label{clm:clm_upper}` omits either `2 < k` or `SimpleGraph.HatStrategy.AvoidsNeighbors`.
+In `main.tex` Sections 2–3, Claim 3.4 (`main.tex:218–221`) and Lemma 3.2 (`main.tex:196–198`) omit
+the neighbor-avoiding normalization condition `SimpleGraph.HatStrategy.AvoidsNeighbors` (available
+without loss via `SimpleGraph.HatStrategy.IsProperWinning.exists_avoidsNeighbors`), and Claim 3.3
+(`main.tex:203–206`) omits either `2 < k` or `SimpleGraph.HatStrategy.AvoidsNeighbors`.
 The explicit normalized forms are proved here, and the corresponding counterexamples appear in
 `Papers.arxiv_2610_04124.Errata`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 
-namespace ProperHatGuessing
+namespace Papers.arxiv_2610_04124
 
 section CorrectCountAndExpectation
 
@@ -62,9 +62,9 @@ variable {V : Type*} [Fintype V] {G : SimpleGraph V} {k : ℕ}
 def correctCount (S : G.HatStrategy (Fin k)) (c : G.Coloring (Fin k)) : ℕ :=
   #{u : V | S.eval c u = c u}
 
-/-- Definitional expansion of `ProperHatGuessing.correctCount`. -/
+/-- Definitional expansion of `Papers.arxiv_2610_04124.correctCount`. -/
 theorem correctCount_def (S : G.HatStrategy (Fin k)) (c : G.Coloring (Fin k)) :
-    correctCount S c = #{u : V | S.eval c u = c u} := rfl
+    correctCount S c = #{u : V | S.eval c u = c u} := by rfl
 
 @[simp, grind <=]
 theorem correctCount_le_card (S : G.HatStrategy (Fin k)) (c : G.Coloring (Fin k)) :
@@ -83,10 +83,10 @@ theorem one_le_correctCount_of_isProperWinning {S : G.HatStrategy (Fin k)}
 noncomputable def expectedCorrectGuesses (G : SimpleGraph V) (S : G.HatStrategy (Fin k)) : ℝ :=
   (∑ c : G.Coloring (Fin k), (correctCount S c : ℝ)) / Fintype.card (G.Coloring (Fin k))
 
-/-- Definitional expansion of `ProperHatGuessing.expectedCorrectGuesses`. -/
+/-- Definitional expansion of `Papers.arxiv_2610_04124.expectedCorrectGuesses`. -/
 theorem expectedCorrectGuesses_def (G : SimpleGraph V) (S : G.HatStrategy (Fin k)) :
     expectedCorrectGuesses G S =
-      (∑ c : G.Coloring (Fin k), (correctCount S c : ℝ)) / Fintype.card (G.Coloring (Fin k)) :=
+      (∑ c : G.Coloring (Fin k), (correctCount S c : ℝ)) / Fintype.card (G.Coloring (Fin k)) := by
   rfl
 
 /-- **Expectation upper bound**: whenever `G.maxDegree < k`,
@@ -121,9 +121,9 @@ noncomputable def X1 (G : SimpleGraph V) {k : ℕ} (S : G.HatStrategy (Fin k)) :
     Finset (G.Coloring (Fin k)) :=
   Finset.univ.filter fun c ↦ correctCount S c = 1
 
-/-- Definitional expansion of `ProperHatGuessing.X1`. -/
+/-- Definitional expansion of `Papers.arxiv_2610_04124.X1`. -/
 theorem X1_def (G : SimpleGraph V) {k : ℕ} (S : G.HatStrategy (Fin k)) :
-    X1 G S = Finset.univ.filter fun c ↦ correctCount S c = 1 := rfl
+    X1 G S = Finset.univ.filter fun c ↦ correctCount S c = 1 := by rfl
 
 @[simp, grind =]
 theorem mem_X1_iff {G : SimpleGraph V} {k : ℕ} {S : G.HatStrategy (Fin k)}
@@ -138,12 +138,12 @@ def auxDirAdj (G : SimpleGraph V) {k : ℕ} (S : G.HatStrategy (Fin k))
     ∃ u : V, (∀ v : V, S.eval c v = c v → u ≠ v ∧ ¬ G.Adj u v) ∧
       (∀ w : V, w ≠ u → c w = c' w) ∧ S.eval c' u = c' u
 
-/-- Definitional expansion of `ProperHatGuessing.auxDirAdj`. -/
+/-- Definitional expansion of `Papers.arxiv_2610_04124.auxDirAdj`. -/
 theorem auxDirAdj_def (G : SimpleGraph V) {k : ℕ} (S : G.HatStrategy (Fin k))
     (c c' : G.Coloring (Fin k)) :
     auxDirAdj G S c c' = (c ∈ X1 G S ∧ c' ∉ X1 G S ∧
       ∃ u : V, (∀ v : V, S.eval c v = c v → u ≠ v ∧ ¬ G.Adj u v) ∧
-        (∀ w : V, w ≠ u → c w = c' w) ∧ S.eval c' u = c' u) := rfl
+        (∀ w : V, w ≠ u → c w = c' w) ∧ S.eval c' u = c' u) := by rfl
 
 /-- The auxiliary bipartite simple graph `H` on the vertex set `G.Coloring (Fin k)`. -/
 def auxGraph (G : SimpleGraph V) {k : ℕ} (S : G.HatStrategy (Fin k)) :
@@ -155,19 +155,19 @@ def auxGraph (G : SimpleGraph V) {k : ℕ} (S : G.HatStrategy (Fin k)) :
 @[simp, grind =]
 theorem auxGraph_adj_iff {G : SimpleGraph V} {k : ℕ} {S : G.HatStrategy (Fin k)}
     {c₁ c₂ : G.Coloring (Fin k)} :
-    (auxGraph G S).Adj c₁ c₂ ↔ auxDirAdj G S c₁ c₂ ∨ auxDirAdj G S c₂ c₁ := Iff.rfl
+    (auxGraph G S).Adj c₁ c₂ ↔ auxDirAdj G S c₁ c₂ ∨ auxDirAdj G S c₂ c₁ := by exact Iff.rfl
 
 /-- Characterization of edges between `c ∈ X₁` and `c' ∉ X₁` in `H`. -/
 theorem auxGraph_adj_of_mem_X1 {G : SimpleGraph V} {k : ℕ} {S : G.HatStrategy (Fin k)}
     {c c' : G.Coloring (Fin k)} (hc : c ∈ X1 G S) :
-    (auxGraph G S).Adj c c' ↔ auxDirAdj G S c c' :=
-  ⟨fun h ↦ h.elim id fun h' ↦ absurd hc h'.2.1, Or.inl⟩
+    (auxGraph G S).Adj c c' ↔ auxDirAdj G S c c' := by
+  exact ⟨fun h ↦ h.elim id fun h' ↦ absurd hc h'.2.1, Or.inl⟩
 
 /-- Every edge of `auxGraph G S` crosses between `X1 G S` and its complement. -/
 theorem mem_X1_xor_of_auxGraph_adj {G : SimpleGraph V} {k : ℕ} {S : G.HatStrategy (Fin k)}
     {c₁ c₂ : G.Coloring (Fin k)} (hadj : (auxGraph G S).Adj c₁ c₂) :
-    (c₁ ∈ X1 G S ∧ c₂ ∉ X1 G S) ∨ (c₂ ∈ X1 G S ∧ c₁ ∉ X1 G S) :=
-  hadj.elim (fun h ↦ Or.inl ⟨h.1, h.2.1⟩) (fun h ↦ Or.inr ⟨h.1, h.2.1⟩)
+    (c₁ ∈ X1 G S ∧ c₂ ∉ X1 G S) ∨ (c₂ ∈ X1 G S ∧ c₁ ∉ X1 G S) := by
+  exact hadj.elim (fun h ↦ Or.inl ⟨h.1, h.2.1⟩) (fun h ↦ Or.inr ⟨h.1, h.2.1⟩)
 
 /-- No two colorings in `X₁` are adjacent in `H`. -/
 theorem not_auxGraph_adj_of_mem_X1 {G : SimpleGraph V} {k : ℕ} {S : G.HatStrategy (Fin k)}
@@ -188,15 +188,15 @@ noncomputable def X (G : SimpleGraph V) {k : ℕ} (S : G.HatStrategy (Fin k))
   if i = 1 then X1 G S
   else Finset.univ.filter fun c ↦ correctCount S c = i ∧ (auxGraph G S).degree c ≠ 0
 
-/-- Definitional expansion of `ProperHatGuessing.X`. -/
+/-- Definitional expansion of `Papers.arxiv_2610_04124.X`. -/
 theorem X_def (G : SimpleGraph V) {k : ℕ} (S : G.HatStrategy (Fin k))
     [DecidableRel (auxGraph G S).Adj] (i : ℕ) :
     X G S i = if i = 1 then X1 G S
-      else Finset.univ.filter fun c ↦ correctCount S c = i ∧ (auxGraph G S).degree c ≠ 0 := rfl
+      else Finset.univ.filter fun c ↦ correctCount S c = i ∧ (auxGraph G S).degree c ≠ 0 := by rfl
 
 @[simp]
 theorem X_one (G : SimpleGraph V) {k : ℕ} (S : G.HatStrategy (Fin k))
-    [DecidableRel (auxGraph G S).Adj] : X G S 1 = X1 G S := rfl
+    [DecidableRel (auxGraph G S).Adj] : X G S 1 = X1 G S := by rfl
 
 @[simp]
 theorem mem_X_of_two_le {G : SimpleGraph V} {k : ℕ} {S : G.HatStrategy (Fin k)}
@@ -211,11 +211,11 @@ noncomputable def Y (G : SimpleGraph V) {k : ℕ} (S : G.HatStrategy (Fin k))
   Finset.univ.filter fun c ↦
     correctCount S c ≠ 1 ∧ (correctCount S c < 2 ∨ (auxGraph G S).degree c = 0)
 
-/-- Definitional expansion of `ProperHatGuessing.Y`. -/
+/-- Definitional expansion of `Papers.arxiv_2610_04124.Y`. -/
 theorem Y_def (G : SimpleGraph V) {k : ℕ} (S : G.HatStrategy (Fin k))
     [DecidableRel (auxGraph G S).Adj] :
     Y G S = Finset.univ.filter fun c ↦
-      correctCount S c ≠ 1 ∧ (correctCount S c < 2 ∨ (auxGraph G S).degree c = 0) := rfl
+      correctCount S c ≠ 1 ∧ (correctCount S c < 2 ∨ (auxGraph G S).degree c = 0) := by rfl
 
 /-- Characterization of membership in `Y` as avoiding every `Xᵢ` for `1 ≤ i ≤ |V|`. -/
 theorem mem_Y_iff_notMem_X {G : SimpleGraph V} {k : ℕ} {S : G.HatStrategy (Fin k)}
@@ -1100,4 +1100,4 @@ theorem edgeFinset_auxGraph_bounds {G : SimpleGraph V} [DecidableRel G.Adj] {k :
 
 end BipartiteDoubleCounting
 
-end ProperHatGuessing
+end Papers.arxiv_2610_04124

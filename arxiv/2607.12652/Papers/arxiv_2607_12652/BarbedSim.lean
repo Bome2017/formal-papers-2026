@@ -71,14 +71,14 @@ Corresponds to `sections/barbsim.tex` (Section 3):
   `BarbPrecong.of_structCong`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_12652.PiCalculus
 
 /-! ### Structural and LTS Barbs (Definitions i and ii) -/
 
 /-- Nested restriction telescope `(\nu z_1)...(\nu z_n) P`. -/
-def resList (zs : List Name) (P : Proc) : Proc :=
+@[expose] def resList (zs : List Name) (P : Proc) : Proc :=
   zs.foldr Proc.res P
 
 @[simp]
@@ -103,7 +103,7 @@ lemma StructCong.resList {P Q : Proc} (zs : List Name) (h : StructCong P Q) :
 
 /-- Structural input barb:
 `P ≡ (\nu z_1)...(\nu z_n)(x(y).Q | R)` with `x ∉ {z_1, ..., z_n}`. -/
-def StructBarbIn (P : Proc) (x : Name) : Prop :=
+@[expose] def StructBarbIn (P : Proc) (x : Name) : Prop :=
   ∃ (zs : List Name) (y : Name) (Q R : Proc),
     x ∉ zs ∧ StructCong P (resList zs (.par (.inp x y Q) R))
 
@@ -114,7 +114,7 @@ lemma structBarbIn_def (P : Proc) (x : Name) :
 
 /-- Structural output barb:
 `P ≡ (\nu z_1)...(\nu z_n)(\bar{x}y.Q | R)` with `x ∉ {z_1, ..., z_n}`. -/
-def StructBarbOut (P : Proc) (x : Name) : Prop :=
+@[expose] def StructBarbOut (P : Proc) (x : Name) : Prop :=
   ∃ (zs : List Name) (y : Name) (Q R : Proc),
     x ∉ zs ∧ StructCong P (resList zs (.par (.out x y Q) R))
 
@@ -124,7 +124,7 @@ lemma structBarbOut_def (P : Proc) (x : Name) :
         x ∉ zs ∧ StructCong P (resList zs (.par (.out x y Q) R)) := rfl
 
 /-- LTS input barb: `P --[x(z)]--> P'` for some `z, P'`. -/
-def BarbIn (P : Proc) (x : Name) : Prop :=
+@[expose] def BarbIn (P : Proc) (x : Name) : Prop :=
   ∃ z P', Step P (.inp x z) P'
 
 lemma barbIn_def (P : Proc) (x : Name) :
@@ -132,7 +132,7 @@ lemma barbIn_def (P : Proc) (x : Name) :
 
 /-- LTS output barb:
 `P --[\bar{x}y]--> P'` or `P --[\bar{x}(z)]--> P'` for some `y, z, P'`. -/
-def BarbOut (P : Proc) (x : Name) : Prop :=
+@[expose] def BarbOut (P : Proc) (x : Name) : Prop :=
   (∃ y P', Step P (.out x y) P') ∨ (∃ z P', Step P (.bout x z) P')
 
 lemma barbOut_def (P : Proc) (x : Name) :
@@ -597,7 +597,7 @@ theorem barbOut_ctx {P Q C_P C_Q : Proc} {x : Name}
 
 /-- Monotone functional whose post-fixed points are strong barbed simulations and whose greatest
 fixed point is strong barbed similarity. -/
-def barbSimOp : (Proc → Proc → Prop) →o (Proc → Proc → Prop) where
+@[expose] def barbSimOp : (Proc → Proc → Prop) →o (Proc → Proc → Prop) where
   toFun R P Q :=
     (∀ x, BarbIn P x → BarbIn Q x) ∧
     (∀ x, BarbOut P x → BarbOut Q x) ∧
@@ -609,7 +609,7 @@ def barbSimOp : (Proc → Proc → Prop) →o (Proc → Proc → Prop) where
 
 /-- A binary relation `R` on processes is a *strong barbed simulation*
 if it preserves input/output barbs and simulates internal (`τ`) transitions. -/
-def IsBarbSim (R : Proc → Proc → Prop) : Prop :=
+@[expose] def IsBarbSim (R : Proc → Proc → Prop) : Prop :=
   R ≤ barbSimOp R
 
 lemma isBarbSim_iff (R : Proc → Proc → Prop) :
@@ -621,7 +621,7 @@ lemma isBarbSim_iff (R : Proc → Proc → Prop) :
 
 /-- *Strong barbed similarity* `P \dot{\lesssim} Q`:
 the union of all strong barbed simulations (equivalently `OrderHom.gfp barbSimOp`). -/
-def BarbSim (P Q : Proc) : Prop :=
+@[expose] def BarbSim (P Q : Proc) : Prop :=
   ∃ R : Proc → Proc → Prop, IsBarbSim R ∧ R P Q
 
 lemma barbSim_def (P Q : Proc) :
@@ -726,7 +726,7 @@ end BarbSim
 /-! ### Strong Barbed Simulation Up To `BarbSim` -/
 
 /-- A binary relation `R` is a *strong barbed simulation up to* `\dot{\lesssim}`. -/
-def IsBarbSimUpTo (R : Proc → Proc → Prop) : Prop :=
+@[expose] def IsBarbSimUpTo (R : Proc → Proc → Prop) : Prop :=
   ∀ P Q, R P Q →
     (∀ x, BarbIn P x → BarbIn Q x) ∧
     (∀ x, BarbOut P x → BarbOut Q x) ∧
@@ -743,7 +743,7 @@ lemma isBarbSimUpTo_def (R : Proc → Proc → Prop) :
 
 /-- Strong barbed similarity up to `\dot{\lesssim}`: the union of all strong barbed simulations
 up to `\dot{\lesssim}`. -/
-def BarbSimUpTo (P Q : Proc) : Prop :=
+@[expose] def BarbSimUpTo (P Q : Proc) : Prop :=
   ∃ R : Proc → Proc → Prop, IsBarbSimUpTo R ∧ R P Q
 
 lemma barbSimUpTo_def (P Q : Proc) :
@@ -821,7 +821,7 @@ theorem barbSim_not_contextual :
 
 /-- *Strong barbed precongruence* `P \lesssim Q`:
 for every context `C`, `C[P] \dot{\lesssim} C[Q]`. -/
-def BarbPrecong (P Q : Proc) : Prop :=
+@[expose] def BarbPrecong (P Q : Proc) : Prop :=
   ∀ C_P C_Q, PCtx P C_P Q C_Q → BarbSim C_P C_Q
 
 lemma barbPrecong_def (P Q : Proc) :
@@ -837,7 +837,7 @@ lemma barbPrecong_iff_forall_ctx (P Q : Proc) :
     exact h C
 
 /-- Union of all precongruences included in strong barbed similarity. -/
-def LargestPrecongInBarbSim (P Q : Proc) : Prop :=
+@[expose] def LargestPrecongInBarbSim (P Q : Proc) : Prop :=
   ∃ R : Proc → Proc → Prop, IsPrecongruence R ∧ (∀ A B, R A B → BarbSim A B) ∧ R P Q
 
 lemma largestPrecongInBarbSim_def (P Q : Proc) :

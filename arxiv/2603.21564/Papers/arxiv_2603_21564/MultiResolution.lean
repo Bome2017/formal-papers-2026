@@ -57,7 +57,7 @@ coarsening chains $V_0 \to V_1 \to \cdots \to V_L$:
 
 ## Source correspondence
 
-- `workshop_paper.tex` Section 2.2 (`\label{sec:multires}`, lines 79–86)
+- `workshop_paper.tex` Section 2.2 (Multi-Resolution Representation, lines 79–86)
 
 ## Formalization Notes
 
@@ -69,6 +69,7 @@ public section
 namespace Papers.arxiv_2603_21564
 
 open MeasureTheory InformationTheory
+open scoped Papers.arxiv_2603_21564
 
 section InformationLosingDef
 

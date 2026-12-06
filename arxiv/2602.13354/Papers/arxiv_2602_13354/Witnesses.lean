@@ -18,7 +18,8 @@ import Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 This module instantiates the main results of `arXiv:2602.13354v1` on concrete non-abelian finite
 $p$-groups and provides compiling counterexamples documenting the omitted `IsPGroup p G`
-hypothesis in Theorems 2.1 (`\label{3}`) and 2.2 (`\label{4}`):
+hypothesis in Theorems 2.1 (`An_affirmative_answer.tex:272-274`) and 2.2
+(`An_affirmative_answer.tex:297-299`):
 
 * **Connected non-abelian witness (`DihedralGroup 4`, $p = 2, e = 0$)**:
   `intersectionOrderSucc_dihedral4_two_zero_eq_bot` and `posetIsConnected_dihedral4_two_zero`
@@ -44,14 +45,14 @@ hypothesis in Theorems 2.1 (`\label{3}`) and 2.2 (`\label{4}`):
 
 ## Source correspondence
 
-* Lemma 2.1 (`\label{2125u}`), Theorems 2.1 (`\label{3}`), 2.2 (`\label{4}`), and 2.3
-  (`\label{2113c}`) in `An_affirmative_answer.tex`
+* Lemma 2.1, Theorems 2.1, 2.2, and 2.3 in `An_affirmative_answer.tex`
   (Section 2, lines 263–407).
 
 ## Formalization notes
 
-* Demonstrates on `DihedralGroup 3` why `IsPGroup p G` is required in Theorems 2.1 (`\label{3}`)
-  and 2.2 (`\label{4}`); see `README.md#formalization-notes`.
+* Demonstrates on `DihedralGroup 3` why `IsPGroup p G` is required in Theorems 2.1
+  (`An_affirmative_answer.tex:273`) and 2.2 (`An_affirmative_answer.tex:298`); see
+  `README.md#formalization-notes`.
 -/
 
 public section
@@ -427,8 +428,9 @@ In $G = D_3$ ($|D_3| = 6$, a finite group satisfying Section 1 lines 225–228 t
 $2$-group), the subgroups $H = \langle sr_0 \rangle$ and $K = \langle sr_1 \rangle$ both belong to
 $\mathcal{S}_{2,0}(D_3)$ and carry trivial irreducible characters $\alpha, \beta$ with
 $[\alpha_{H \cap K}, \beta_{H \cap K}] \ne 0$, yet $(H, \alpha)$ and $(K, \beta)$ are **not**
-connected in $\Gamma_{2,0}(D_3)$. This demonstrates that Theorem 2.1 (`\label{3}`, line 273) in
-`arXiv:2602.13354v1` requires the omitted local hypothesis `IsPGroup p G`. -/
+connected in $\Gamma_{2,0}(D_3)$. This demonstrates that Theorem 2.1
+(`An_affirmative_answer.tex:273`) in `arXiv:2602.13354v1` requires the omitted local hypothesis
+`IsPGroup p G`. -/
 theorem dihedral3_counterexample_theorems_2_1_and_2_2 :
     ∃ (H K : Subgroup (DihedralGroup 3))
       (hH : H ∈ subgroupsAbove 2 0 (DihedralGroup 3))
@@ -457,8 +459,8 @@ $L_0, L_1, L_2 \in \mathcal{S}_{2,0}(D_3)$) with $K_2 = \bigcap_{i=0}^2 L_i$ (`�
 irreducible characters $\alpha_0 \in \mathrm{Irr}(L_0)$, $\alpha_2 \in \mathrm{Irr}(L_2)$
 satisfying $[(\alpha_0)_{K_2}, (\alpha_2)_{K_2}] \ne 0$, yet $(L_0, \alpha_0)$ and
 $(L_2, \alpha_2)$ are **not** connected in $\Gamma_{2,0}(D_3)$. This demonstrates that Theorem 2.2
-(`\label{4}`, line 298) in `arXiv:2602.13354v1` likewise requires the omitted local hypothesis
-`IsPGroup p G`. -/
+(`An_affirmative_answer.tex:298`) in `arXiv:2602.13354v1` likewise requires the omitted local
+hypothesis `IsPGroup p G`. -/
 theorem dihedral3_counterexample_theorem_2_2_chain :
     ∃ (L : Fin (1 + 2) → Subgroup (DihedralGroup 3))
       (hL : ∀ j : Fin (1 + 2), L j ∈ subgroupsAbove 2 0 (DihedralGroup 3))

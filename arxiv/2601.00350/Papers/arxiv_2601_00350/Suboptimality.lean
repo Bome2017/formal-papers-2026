@@ -60,15 +60,15 @@ Source paper: Liang Hong, *The true detection probability versus the subjective 
 probability of a uniformly optimal search plan*, `arXiv:2601.00350v1`
 (`TrueVsSubjective_optimalsearch_Arvix_v1.tex`):
 
-- Section 3.3, Example `\label{ex:discrete3}` (lines 709–750): `ex5_*`, `ex5AltPlan*`.
-- Section 3.3, Example `\label{ex:continuous3}` (lines 754–805): `ex6_*`, `ex6AltPlan*`.
+- Section 3.3, Example 5 (lines 709–750): `ex5_*`, `ex5AltPlan*`.
+- Section 3.3, Example 6 (lines 754–805): `ex6_*`, `ex6AltPlan*`.
 
 ## Formalization Notes
 
 One boundary discrepancy in Section 3.3 of `arXiv:2601.00350v1` is resolved with a counterexample
 and sharp characterization:
 
-1. **Example 5 (`\label{ex:discrete3}`, lines 709–727)**: under the standing definition of a
+1. **Example 5 (lines 709–727)**: under the standing definition of a
    cumulative effort schedule (`E ≥ 0` monotone on `[0, ∞)` with `E(t) > 0` for `t > 0`, which
    permits `0 < E(0) ≤ ln 4`) together with `E(t) > ln 4` for all `t > 0`, the piecewise plan `φ`
    assigns `E(0) / 2` to cell `2` at `t = 0` and `(E(t) - ln 4) / 2` for `t > 0`. On continuous
@@ -79,7 +79,7 @@ and sharp characterization:
    (`ex5AltPlan_inPlanClass_iff`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Optimization.OptimalSearch
 open scoped ENNReal Topology
@@ -92,6 +92,7 @@ section Example5
 
 /-- Alternative piecewise two-cell search plan extended by `0` at `E t ≤ 0`, splitting `E t`
 equally for `0 < E t ≤ log 4` and allocating `(E t ± log 4) / 2` for `log 4 < E t`. -/
+@[expose]
 noncomputable def ex5AltPlan (E : ℝ → ℝ) (x : ℕ) (t : ℝ) : ℝ :=
   if E t ≤ 0 then 0
   else if E t ≤ Real.log 4 then
@@ -487,6 +488,7 @@ end Example5
 section Example6
 
 /-- Alternative continuous planar quadratic-cap search plan extended by `0` for `t < 0`. -/
+@[expose]
 noncomputable def ex6AltPlan (x : Plane) (t : ℝ) : ℝ :=
   if 0 ≤ t then max (Real.sqrt (t / Real.pi) - ‖x‖ ^ 2 / 2) 0 else 0
 

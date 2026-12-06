@@ -84,11 +84,11 @@ arbitrary field:
       `Papers.arxiv_2602_11984.MulClosure`,
       `Papers.arxiv_2602_11984.mulClosure_subset_adjoin`,
       `Papers.arxiv_2602_11984.adjoin_toSubmodule_eq_span_mulClosure`.
-    - `\label{orthogonal to ideal}`:
+    - Lemma 5.1 (lines 483--485):
       `Papers.arxiv_2602_11984.frobenius_eq_zero_of_mem_mulClosure_diff`.
-    - `\label{product zero}`: `Papers.arxiv_2602_11984.mul_eq_zero_of_mem_mulClosure`,
+    - Lemma 5.2 (lines 496--498): `Papers.arxiv_2602_11984.mul_eq_zero_of_mem_mulClosure`,
       `Papers.arxiv_2602_11984.mul_eq_zero_of_mem_adjoin_inter_diff`.
-    - `\label{decomposition}`: `Papers.arxiv_2602_11984.idealSubalgebraIn`,
+    - Proposition 5.3 (lines 509--511): `Papers.arxiv_2602_11984.idealSubalgebraIn`,
       `Papers.arxiv_2602_11984.idealSubalgebraOut`,
       `Papers.arxiv_2602_11984.toNonUnitalSubalgebra_idealSubalgebraIn`,
       `Papers.arxiv_2602_11984.toNonUnitalSubalgebra_idealSubalgebraOut`,
@@ -97,12 +97,12 @@ arbitrary field:
       `Papers.arxiv_2602_11984.isCompl_idealSubalgebraOut`,
       `Papers.arxiv_2602_11984.ideal_complement_decomposition`.
   - Section 6:
-    - `\label{equal}` and symmetry of domination (lines 538--553):
+    - Lemma 6.1 and symmetry of domination (lines 538--553):
       `Papers.arxiv_2602_11984.axialBlock_eq_of_mem`,
       `Papers.arxiv_2602_11984.axisDominates_symm_of_frobeniusRadical_eq_bot`,
       `Papers.arxiv_2602_11984.axisDominates_iff_axisEquivalent_of_frobeniusRadical_eq_bot`,
       `Papers.arxiv_2602_11984.mem_blockOfClass_iff_mk_eq_of_frobeniusRadical_eq_bot`.
-    - `\label{semisimple}`:
+    - Proposition 6.2 (lines 555--562):
       `Papers.arxiv_2602_11984.mul_eq_zero_of_mem_blockOfClass_of_frobeniusRadical_eq_bot`,
       `Papers.arxiv_2602_11984.setOf_mem_blockOfClass_eq_of_frobeniusRadical_eq_bot`,
       `Papers.arxiv_2602_11984.isPrimitiveAxialAlgebra_blockOfClass_of_frobeniusRadical_eq_bot`,
@@ -110,7 +110,7 @@ arbitrary field:
       `Papers.arxiv_2602_11984.iSupIndep_blockOfClass_of_frobeniusRadical_eq_bot`,
       `Papers.arxiv_2602_11984.isInternal_blockOfClass_of_frobeniusRadical_eq_bot`,
       `Papers.arxiv_2602_11984.semisimple_of_frobeniusRadical_eq_bot`.
-    - Maximal ideals $J_c$ (lines 583--586) & `\label{trivial Jacobson}`:
+    - Maximal ideals $J_c$ (lines 583--586) & Corollary 6.3 (lines 588--590):
       `Papers.arxiv_2602_11984.complementBlock`,
       `Papers.arxiv_2602_11984.isCompl_blockOfClass_complementBlock_of_frobeniusRadical_eq_bot`,
       `Papers.arxiv_2602_11984.isMaximal_complementBlock_of_frobeniusRadical_eq_bot`,

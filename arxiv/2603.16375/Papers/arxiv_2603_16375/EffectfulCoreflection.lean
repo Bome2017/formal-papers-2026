@@ -46,16 +46,14 @@ Nester, and Mario Román, *Monoidal categories graded by partial commutative mon
 
 ## Source correspondence
 
-* `GradedMonCat.interchange_zero_left`..`GradedMonCat.regrade_zero_isCentral`: Lemma
-  `\label{lem:interchange}` (`arxivmain.tex` L1197–1202) and Appendix B.1 (`L1838–1855`).
-* `twoGradMonToEff`..`twoGradMonIsoEff`: Proposition `\label{eff-2grad}` (`arxivmain.tex`
-  L1204–1248).
-* `HasTopGrade`, `GradMonTop`, `GradMonTopHom`: Definition (`arxivmain.tex` L1250–1255).
-* `twoGradMonInclusion`..`instCoreflectiveEffToGradMonTop`: Theorem `\label{coreflective}`
-  (`arxivmain.tex` L1258–1264).
+* `GradedMonCat.interchange_zero_left`..`GradedMonCat.regrade_zero_isCentral`: Lemma 4
+  (`arxivmain.tex` L1197–1202) and Appendix B.1 (`L1838–1855`).
+* `twoGradMonToEff`..`twoGradMonIsoEff`: Proposition 3 (`arxivmain.tex` L1204–1248).
+* `HasTopGrade`, `GradMonTop`, `GradMonTopHom`: Definition 11 (`arxivmain.tex` L1250–1255).
+* `twoGradMonInclusion`..`instCoreflectiveEffToGradMonTop`: Theorem 1 (`arxivmain.tex` L1258–1264).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_16375
 
@@ -211,7 +209,7 @@ theorem regrade_zero_isCentral (a : E) {X Y : C.Obj} (f : C.Hom E.zero X Y) :
 
 /-- For any grade `a : E`, the regrading functor `(-)_0^a : C_0 → C_a` exhibits
 `(C_0, C_a, (-)_0^a)` as a strict effectful category. -/
-def toStrictEffectfulCat (a : E) : StrictEffectfulCat.{v, u} where
+@[expose] def toStrictEffectfulCat (a : E) : StrictEffectfulCat.{v, u} where
   Obj := C.Obj
   pureStr := C.fiberCat E.zero
   effStr := C.fiberCat a
@@ -331,7 +329,7 @@ private theorem strictEffectfulFunctor_eq_eqToHom_comp
 
 /-- Functor `2-GradMon ⥤ Eff` sending a `2`-graded monoidal category `C` to
 `(C_0, C_1, (-)_0^1)`. -/
-noncomputable def twoGradMonToEff.{w', v', u'} :
+@[expose] noncomputable def twoGradMonToEff.{w', v', u'} :
     EGradMonCat.{w', v', u'} pcmTwo.{w'} ⥤ StrictEffectfulCat.{v', u'} where
   obj C := C.toGradedMonCat.toStrictEffectfulCat pcmTwoOne.{w'}
   map {C D} M :=
@@ -392,7 +390,7 @@ theorem twoGradMonToEff_map_effMap {C D : EGradMonCat.{w, v, u} pcmTwo.{w}}
 
 /-- The grade-indexed fiber category (`0 ↦ E.pureStr`, `1 ↦ E.effStr`) of a strict effectful
 category `E`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def twoFiberCat.{w', v', u'} (E : StrictEffectfulCat.{v', u'}) :
     pcmTwo.{w'} → Category.{v'} E.Obj
   | ⟨false⟩ => E.pureStr
@@ -400,7 +398,7 @@ def twoFiberCat.{w', v', u'} (E : StrictEffectfulCat.{v', u'}) :
 
 /-- Regrading map `(-)_a^b` for `effToTwoGradedMonCat E`, given by `E.eta` for `0 ≤ 1` and the
 identity for `0 ≤ 0` and `1 ≤ 1`. -/
-def twoRegrade.{w', v', u'} (E : StrictEffectfulCat.{v', u'}) :
+@[expose] def twoRegrade.{w', v', u'} (E : StrictEffectfulCat.{v', u'}) :
     ∀ {a b : pcmTwo.{w'}} (_ : pcmTwo.extLE a b) {X Y : E.Obj},
       (twoFiberCat.{w', v', u'} E a).Hom X Y → (twoFiberCat.{w', v', u'} E b).Hom X Y
   | ⟨false⟩, ⟨false⟩, _, _, _, f => f
@@ -410,7 +408,7 @@ def twoRegrade.{w', v', u'} (E : StrictEffectfulCat.{v', u'}) :
 
 /-- Partial graded monoidal product `⊗_{a, b}` on morphisms for `effToTwoGradedMonCat E`,
 defined on `(0, 0)`, `(0, 1)`, and `(1, 0)`. -/
-def twoTensorHom.{w', v', u'} (E : StrictEffectfulCat.{v', u'}) :
+@[expose] def twoTensorHom.{w', v', u'} (E : StrictEffectfulCat.{v', u'}) :
     ∀ {a b : pcmTwo.{w'}} (hab : pcmTwo.{w'}.Orth a b) {X Y X' Y' : E.Obj},
       (twoFiberCat.{w', v', u'} E a).Hom X Y →
         (twoFiberCat.{w', v', u'} E b).Hom X' Y' →
@@ -455,7 +453,7 @@ private theorem effPremon_heq_of_eqToHom {E : StrictEffectfulCat.{v, u}}
 
 /-- Underlying `pcmTwo`-graded monoidal category constructed from a strict effectful category
 `(V, C, η)`. -/
-noncomputable def effToTwoGradedMonCat.{w', v', u'} (E : StrictEffectfulCat.{v', u'}) :
+@[expose] noncomputable def effToTwoGradedMonCat.{w', v', u'} (E : StrictEffectfulCat.{v', u'}) :
     GradedMonCat.{w', v', u'} pcmTwo.{w'} where
   Obj := E.Obj
   tensorObj := E.tensorObj
@@ -625,7 +623,7 @@ noncomputable def effToTwoGradedMonCat.{w', v', u'} (E : StrictEffectfulCat.{v',
 
 /-- Inverse functor `Eff ⥤ 2-GradMon` constructing a `pcmTwo`-graded monoidal category from
 a strict effectful category `(V, C, η)`. -/
-noncomputable def effToTwoGradMon.{w', v', u'} :
+@[expose] noncomputable def effToTwoGradMon.{w', v', u'} :
     StrictEffectfulCat.{v', u'} ⥤ EGradMonCat.{w', v', u'} pcmTwo.{w'} where
   obj E := ⟨effToTwoGradedMonCat.{w', v', u'} E⟩
   map {E E'} F :=
@@ -800,7 +798,7 @@ theorem twoGradMon_right_map_comp_eq {E E' : StrictEffectfulCat.{v, u}} (F : E �
     (fun _ _ hX hY hf ↦ by cases eq_of_heq hX; cases eq_of_heq hY; cases eq_of_heq hf; rfl)
 
 /-- Equivalence of categories `2-GradMon ≌ Eff` (Proposition `eff-2grad`). -/
-noncomputable def twoGradMonEquivEff.{w', v', u'} :
+@[expose] noncomputable def twoGradMonEquivEff.{w', v', u'} :
     EGradMonCat.{w', v', u'} pcmTwo.{w'} ≌ StrictEffectfulCat.{v', u'} where
   functor := twoGradMonToEff.{w', v', u'}
   inverse := effToTwoGradMon.{w', v', u'}
@@ -855,7 +853,7 @@ noncomputable def twoGradMonEquivEff.{w', v', u'} :
       exact (h2e _ _).trans (h1e _ f)
 
 /-- Object-level bijection `2-GradMon ≃ Eff`. -/
-noncomputable def twoGradMonObjEquivEff.{w', v', u'} :
+@[expose] noncomputable def twoGradMonObjEquivEff.{w', v', u'} :
     EGradMonCat.{w', v', u'} pcmTwo.{w'} ≃ StrictEffectfulCat.{v', u'} where
   toFun := twoGradMonToEff.{w', v', u'}.obj
   invFun := effToTwoGradMon.{w', v', u'}.obj
@@ -864,7 +862,7 @@ noncomputable def twoGradMonObjEquivEff.{w', v', u'} :
 
 /-- Strict isomorphism of categories in `Cat` between `2-GradMon` and `Eff`
 (Proposition `eff-2grad`). -/
-noncomputable def twoGradMonIsoEff :
+@[expose] noncomputable def twoGradMonIsoEff :
     Cat.of (EGradMonCat.{0, v, u} pcmTwo.{0}) ≅ Cat.of StrictEffectfulCat.{v, u} where
   hom := twoGradMonToEff.{0, v, u}.toCatHom
   inv := effToTwoGradMon.{0, v, u}.toCatHom
@@ -891,7 +889,7 @@ structure HasTopGrade (E : PartialCommMonoid.{w}) : Type w where
 namespace HasTopGrade
 
 /-- Construct `HasTopGrade E` from an `OrderTop (ExtensionOrder E)` instance. -/
-def ofOrderTop (E : PartialCommMonoid.{w}) [OrderTop (ExtensionOrder E)] :
+@[expose] def ofOrderTop (E : PartialCommMonoid.{w}) [OrderTop (ExtensionOrder E)] :
     HasTopGrade E where
   top := (⊤ : ExtensionOrder E).val
   le_top a := (ExtensionOrder.le_iff ⟨a⟩ (⊤ : ExtensionOrder E)).mp _root_.le_top
@@ -904,13 +902,13 @@ theorem subsingleton_of_antisymm {E : PartialCommMonoid.{w}}
 end HasTopGrade
 
 /-- Every effect algebra `ea` on `E` supplies a canonical `HasTopGrade E` with `top := ea.top`. -/
-def EffectAlgebra.toHasTopGrade {E : PartialCommMonoid.{w}} (ea : EffectAlgebra E) :
+@[expose] def EffectAlgebra.toHasTopGrade {E : PartialCommMonoid.{w}} (ea : EffectAlgebra E) :
     HasTopGrade E where
   top := ea.top
   le_top := ea.le_top
 
 /-- Canonical top grade `pcmTwoOne` on `pcmTwo`. -/
-def pcmTwoHasTopGrade : HasTopGrade pcmTwo.{w} where
+@[expose] def pcmTwoHasTopGrade : HasTopGrade pcmTwo.{w} where
   top := pcmTwoOne
   le_top a := by
     rw [pcmTwo_extLE_iff]
@@ -937,7 +935,7 @@ instance instOrderTopExtensionOrderPcmTwo : OrderTop (ExtensionOrder pcmTwo.{w})
   le_top a := (ExtensionOrder.le_iff a ⟨pcmTwoOne⟩).mpr (pcmTwoHasTopGrade.le_top a.val)
 
 /-- The canonical PCM homomorphism `pcmTwo → E` sending `0 ↦ 0_E` and `1 ↦ t`. -/
-def pcmTwoToTop (E : PartialCommMonoid.{w}) (t : E) : PCMHom pcmTwo.{w} E where
+@[expose] def pcmTwoToTop (E : PartialCommMonoid.{w}) (t : E) : PCMHom pcmTwo.{w} E where
   toFun := fun a ↦ if a.down then t else E.zero
   map_zero' := rfl
   map_add?' {a b c} h := by
@@ -1011,12 +1009,12 @@ theorem ext_fields {X Y : GradMonTop.{w, v, u}} {M N : GradMonTopHom X Y}
   ext (GradedMonHom.ext hobj hgrade hmap)
 
 /-- Identity morphism in `GradMonTop`. -/
-def id (X : GradMonTop.{w, v, u}) : GradMonTopHom X X where
+@[expose] def id (X : GradMonTop.{w, v, u}) : GradMonTopHom X X where
   toGradedMonHom := GradedMonHom.id X.fiber
   map_top := rfl
 
 /-- Composition of morphisms in `GradMonTop`. -/
-def comp {X Y Z : GradMonTop.{w, v, u}}
+@[expose] def comp {X Y Z : GradMonTop.{w, v, u}}
     (M : GradMonTopHom X Y) (N : GradMonTopHom Y Z) : GradMonTopHom X Z where
   toGradedMonHom := GradedMonHom.comp M.toGradedMonHom N.toGradedMonHom
   map_top := by
@@ -1048,7 +1046,7 @@ theorem gradMonTopHom_comp_toGradedMonHom {X Y Z : GradMonTop.{w, v, u}}
 
 /-- Forgetful inclusion `GradMonTop ⥤ GradMonDirect` exhibiting `GradMonTop` as a
 subcategory of `GradMon`. -/
-@[simps]
+@[expose, simps]
 def gradMonTopForget : GradMonTop.{w, v, u} ⥤ GradMonDirect.{w, v, u} where
   obj X := ⟨X.base, X.fiber⟩
   map M := M.toGradedMonHom
@@ -1058,7 +1056,7 @@ instance instFaithfulGradMonTopForget : gradMonTopForget.{w, v, u}.Faithful wher
 
 /-- Embedding of `GradMonTop` into the split Grothendieck bundle `IndexedBundle
 gradMonIndexedFunctor` when hom and object universes coincide. -/
-def gradMonTopToBundle.{w', m'} :
+@[expose] def gradMonTopToBundle.{w', m'} :
     GradMonTop.{w', m', m'} ⥤ CategoryTheory.IndexedBundle gradMonIndexedFunctor.{w', m'} :=
   gradMonTopForget.{w', m', m'} ⋙ directToGradMon.{w', m'}
 
@@ -1071,7 +1069,7 @@ instance instFaithfulGradMonTopToBundle.{w', m'} :
 /-! ### Coreflection `2-GradMon ↪ GradMonTop` (Theorem `coreflective`) -/
 
 /-- Full subcategory inclusion `i : 2-GradMon ⥤ GradMonTop`. -/
-@[simps]
+@[expose, simps]
 def twoGradMonInclusion : EGradMonCat.{w, v, u} pcmTwo.{w} ⥤ GradMonTop.{w, v, u} where
   obj C := ⟨pcmTwo.{w}, pcmTwoHasTopGrade.{w}, C.toGradedMonCat⟩
   map M := ⟨M.toGradedMonHom, rfl⟩
@@ -1112,7 +1110,7 @@ theorem gradeMap_pcmTwoToTop_apply {X Y : GradMonTop.{w, v, u}}
 
 /-- Squashing functor (coreflector) `R : GradMonTop ⥤ 2-GradMon` sending `(E, ⊤, C)` to
 the pullback along `pcmTwoToTop E ⊤ : 2 → E`, with `(RC)_0 = C_0` and `(RC)_1 = C_⊤`. -/
-noncomputable def squashToTwoGradMon.{w', v', u'} :
+@[expose] noncomputable def squashToTwoGradMon.{w', v', u'} :
     GradMonTop.{w', v', u'} ⥤ EGradMonCat.{w', v', u'} pcmTwo.{w'} where
   obj X := ⟨pullbackGradedMonCat (pcmTwoToTop X.base X.topGrade.top) X.fiber⟩
   map {X Y} F :=
@@ -1170,7 +1168,7 @@ theorem squashToTwoGradMon_obj_one_hom (X : GradMonTop.{w, v, u}) (A B : X.fiber
       X.fiber.Hom X.topGrade.top A B := rfl
 
 /-- Component `ε_X : i(R X) ⟶ X` of the counit of `twoGradMonInclusion ⊣ squashToTwoGradMon`. -/
-noncomputable def squashCounitApp (X : GradMonTop.{w, v, u}) :
+@[expose] noncomputable def squashCounitApp (X : GradMonTop.{w, v, u}) :
     twoGradMonInclusion.obj (squashToTwoGradMon.obj X) ⟶ X where
   toGradedMonHom :=
     { objMap := id
@@ -1191,7 +1189,7 @@ theorem pcmTwoToTop_pcmTwoOne_apply (e : pcmTwo.{w}) :
   DFunLike.congr_fun pcmTwoToTop_self e
 
 /-- Component `η_D : D ⟶ R(i D)` of the unit of `twoGradMonInclusion ⊣ squashToTwoGradMon`. -/
-noncomputable def squashUnitApp (D : EGradMonCat.{w, v, u} pcmTwo.{w}) :
+@[expose] noncomputable def squashUnitApp (D : EGradMonCat.{w, v, u} pcmTwo.{w}) :
     D ⟶ squashToTwoGradMon.obj (twoGradMonInclusion.obj D) where
   objMap := id
   map_tensorUnit := rfl
@@ -1220,7 +1218,7 @@ noncomputable def squashUnitApp (D : EGradMonCat.{w, v, u} pcmTwo.{w}) :
       (D.toGradedMonCat.castGrade_heq (pcmTwoToTop_pcmTwoOne_apply a).symm g).symm)
 
 /-- Inverse morphism `R(i D) ⟶ D` witnessing that `squashUnitApp D` is an isomorphism. -/
-noncomputable def squashUnitInvApp (D : EGradMonCat.{w, v, u} pcmTwo.{w}) :
+@[expose] noncomputable def squashUnitInvApp (D : EGradMonCat.{w, v, u} pcmTwo.{w}) :
     squashToTwoGradMon.obj (twoGradMonInclusion.obj D) ⟶ D where
   objMap := id
   map_tensorUnit := rfl
@@ -1259,6 +1257,7 @@ instance instIsIsoSquashUnitApp (D : EGradMonCat.{w, v, u} pcmTwo.{w}) :
       exact D.toGradedMonCat.castGrade_heq (pcmTwoToTop_pcmTwoOne_apply e) f⟩⟩
 
 /-- Canonical lift `M̂ : D ⟶ R X` of a morphism `M : i D ⟶ X` in `GradMonTop`. -/
+@[expose]
 noncomputable def squashLift {D : EGradMonCat.{w, v, u} pcmTwo.{w}} {X : GradMonTop.{w, v, u}}
     (M : twoGradMonInclusion.obj D ⟶ X) : D ⟶ squashToTwoGradMon.obj X where
   objMap := M.toGradedMonHom.objMap
@@ -1340,7 +1339,7 @@ theorem counit_universal {D : EGradMonCat.{w, v, u} pcmTwo.{w}} {X : GradMonTop.
 
 /-- Coreflection adjunction `twoGradMonInclusion ⊣ squashToTwoGradMon` (Theorem
 `coreflective`). -/
-noncomputable def twoGradMonCoreflection.{w', v', u'} :
+@[expose] noncomputable def twoGradMonCoreflection.{w', v', u'} :
     twoGradMonInclusion.{w', v', u'} ⊣ squashToTwoGradMon.{w', v', u'} where
   unit :=
     { app := squashUnitApp
@@ -1370,19 +1369,19 @@ noncomputable instance instCoreflectiveTwoGradMonInclusion.{w', v', u'} :
   adj := twoGradMonCoreflection.{w', v', u'}
 
 /-- Full and faithful inclusion `Eff ⥤ GradMonTop` via `Eff ≌ 2-GradMon ↪ GradMonTop`. -/
-noncomputable def effToGradMonTop.{w', v', u'} :
+@[expose] noncomputable def effToGradMonTop.{w', v', u'} :
     StrictEffectfulCat.{v', u'} ⥤ GradMonTop.{w', v', u'} :=
   effToTwoGradMon.{w', v', u'} ⋙ twoGradMonInclusion.{w', v', u'}
 
 /-- Coreflector `GradMonTop ⥤ Eff` squashing any top-graded monoidal category `(E, ⊤, C)` to
 the strict effectful category `(C_0, C_⊤, (-)_0^⊤)`. -/
-noncomputable def squashToEff.{w', v', u'} :
+@[expose] noncomputable def squashToEff.{w', v', u'} :
     GradMonTop.{w', v', u'} ⥤ StrictEffectfulCat.{v', u'} :=
   squashToTwoGradMon.{w', v', u'} ⋙ twoGradMonToEff.{w', v', u'}
 
 /-- Composite coreflection adjunction `effToGradMonTop ⊣ squashToEff` (Theorem
 `coreflective`). -/
-noncomputable def effToGradMonTopCoreflection.{w', v', u'} :
+@[expose] noncomputable def effToGradMonTopCoreflection.{w', v', u'} :
     effToGradMonTop.{w', v', u'} ⊣ squashToEff.{w', v', u'} :=
   (twoGradMonEquivEff.{w', v', u'}.symm.toAdjunction).comp twoGradMonCoreflection.{w', v', u'}
 

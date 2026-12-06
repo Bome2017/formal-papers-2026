@@ -48,18 +48,18 @@ axioms.
 
 ## Source correspondence
 
-- `\label{fact:order_preorder}` (`minimal2.tex`, lines 318–320):
+- Section 3.2, Fact 3.7 (`minimal2.tex`, lines 318–320):
   `preorderOfStrictOrder`, `equivalence_relIncomp_relStrictPart_of_total`,
   `interpretsLinearOrder_iff_exists_linear_preorder`,
   `interpretsOmega_iff_exists_linear_preorder`.
-- `\label{lem:preoder_by_maximal}` (`minimal2.tex`, lines 322–340):
+- Section 3.2, Lemma 3.8 (`minimal2.tex`, lines 322–340):
   `preorderPlus`, `incompMax`, `preorderPlus_iff_or_incompMax`,
   `relStrictPart_le_relStrictPart_preorderPlus`.
-- `\label{lem:preorder_stab}` (`minimal2.tex`, lines 344–352, 375):
+- Section 3.2, Lemma 3.9 (`minimal2.tex`, lines 344–352, 375):
   `finite_relBicomparable_of_infinite_chain`, `incompPart_preorderPlus_subset`,
   `mem_upperPart_preorderPlus_of_maximal_incompPart`, `preorderIter`,
   `total_of_eq_preorderPlus`.
-- `\label{lem:not_minimal}` (`minimal2.tex`, lines 355–363):
+- Section 3.2, Lemma 3.10 (`minimal2.tex`, lines 355–363):
   `NatOrderFunFunc`, `natOrderFunLang`, `natOrderFunStructure`,
   `isMinimal_natOrderFun_iff_eventually_const_sub`,
   `isMinimal_natOrderFun_iff_eventually_add_const`.
@@ -69,7 +69,7 @@ axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_36313
 
@@ -85,6 +85,7 @@ section PurePreorderOfStrictOrder
 variable {M : Type w}
 
 /-- The total binary relation `R x y ∨ RelIncomp R x y` associated to a binary relation `R`. -/
+@[expose]
 def preorderOfStrictOrder (R : M → M → Prop) (x y : M) : Prop := R x y ∨ RelIncomp R x y
 /-- Definitional unfolding of `preorderOfStrictOrder`. -/
 theorem preorderOfStrictOrder_def (R : M → M → Prop) (x y : M) :
@@ -254,6 +255,7 @@ variable {M : Type w}
 
 /-- The one-step upper-cone extension `P⁺` of a binary relation `P`:
 `preorderPlus P x y` holds iff `upperCone (RelStrictPart P) y ⊆ upperCone (RelStrictPart P) x`. -/
+@[expose]
 def preorderPlus (P : M → M → Prop) (x y : M) : Prop :=
   upperCone (RelStrictPart P) y ⊆ upperCone (RelStrictPart P) x
 /-- Definitional unfolding of `preorderPlus`. -/
@@ -275,6 +277,7 @@ theorem le_preorderPlus {P : M → M → Prop} [IsPreorder M P] {x y : M} (h : P
 
 /-- Relation `A_P(x, y)` asserting that `y` is a `RelStrictPart P`-maximal element of the
 `P`-incomparable set of `x`. -/
+@[expose]
 def incompMax (P : M → M → Prop) (x y : M) : Prop :=
   RelIncomp P x y ∧ ¬ ∃ z : M, RelIncomp P x z ∧ RelStrictPart P y z
 /-- Definitional unfolding of `incompMax`. -/
@@ -318,6 +321,7 @@ theorem incompPart_preorderPlus_subset {P : M → M → Prop} [IsPreorder M P] :
     (h.imp relStrictPart_le_relStrictPart_preorderPlus relStrictPart_le_relStrictPart_preorderPlus)
 
 /-- Iterated upper-cone extension of a binary relation `P`: `P_0 = P` and `P_{i+1} = (P_i)⁺`. -/
+@[expose]
 def preorderIter (P : M → M → Prop) : ℕ → M → M → Prop
   | 0 => P
   | i + 1 => preorderPlus (preorderIter P i)
@@ -554,6 +558,7 @@ inductive NatOrderFunFunc : ℕ → Type
 
 /-- The expansion language `(<, f)` consisting of `StrictOrderRel.lt` and one unary function
 symbol `NatOrderFunFunc.f`. -/
+@[expose]
 def natOrderFunLang : Language := ⟨NatOrderFunFunc, StrictOrderRel⟩
 /-- Definitional unfolding of `natOrderFunLang`. -/
 theorem natOrderFunLang_def : natOrderFunLang = ⟨NatOrderFunFunc, StrictOrderRel⟩ := rfl
@@ -562,7 +567,7 @@ instance instIsStrictOrderedNatOrderFunLang : Language.IsStrictOrdered natOrderF
 
 /-- The canonical `natOrderFunLang`-structure on `ℕ` interpreting `<` as the usual strict order
 and `NatOrderFunFunc.f` as `f : ℕ → ℕ`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def natOrderFunStructure (f : ℕ → ℕ) : natOrderFunLang.Structure ℕ where
   funMap | .f, xs => f (xs 0)
   RelMap | .lt, xs => xs 0 < xs 1

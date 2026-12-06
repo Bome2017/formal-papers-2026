@@ -37,7 +37,7 @@ All declarations live in `namespace Papers.«arxiv-2605.14882»`:
 
 - `arXiv:2605.14882v1`, Section 5 (lines 1732–1769): definitions of `\mathcal{K}_n^{(k)}` and
   `\mathcal{K}_{n,p}^{(k)} = \mathcal{K}_n^{(k)}(u) \ast \mathcal{S}_p^{(k)}(v)`, uniqueness up
-  to isomorphism, and Theorem 5.1 (`\label{thmmaxpendentedges}`).
+  to isomorphism, and Theorem 5.1.
 -/
 
 public section
@@ -139,6 +139,7 @@ section CompleteKGraphAndModel
 
 /-- The complete `k`-graph `𝒦_n^{(k)}` of order `n`, with vertex set `Fin n` and edge set
 consisting of all `k`-element subsets of `Fin n`. -/
+@[nolint defsWithUnderscore]
 def completeKGraph (k n : ℕ) : Hypergraph (Fin n) where
   vertexSet := Set.univ
   edgeSet := {e : Set (Fin n) | e.ncard = k}
@@ -179,6 +180,7 @@ theorem completeKGraph_isConnected {k n : ℕ} (hk : 2 ≤ k) (hn : k ≤ n) :
 
 /-- The `i`-th pendant hyperedge of `completeKGraphStar k n p` (for `0 < n`), attaching `k - 1`
 leaves `Sum.inr (i, j)` to the root vertex `Sum.inl ⟨0, hn⟩`. -/
+@[nolint defsWithUnderscore]
 def completeKGraphStarEdge (k n p : ℕ) (hn : 0 < n) (i : Fin p) :
     Set (Fin n ⊕ (Fin p × Fin (k - 1))) :=
   insert (Sum.inl ⟨0, hn⟩) {q | ∃ j : Fin (k - 1), q = Sum.inr (i, j)}
@@ -203,6 +205,7 @@ theorem completeKGraphStarEdge_injective {k : ℕ} (hk : 2 ≤ k) (n p : ℕ) (h
 
 /-- The extremal `k`-graph `𝒦_{n,p}^{(k)} = 𝒦_n^{(k)}(u) * 𝒮_p^{(k)}(v)`, formed from a complete
 `k`-graph on `Fin n` and `p` pendant hyperedges attached at `Sum.inl ⟨0, _⟩`. -/
+@[nolint defsWithUnderscore]
 def completeKGraphStar (k n p : ℕ) : Hypergraph (Fin n ⊕ (Fin p × Fin (k - 1))) where
   vertexSet := Set.univ
   edgeSet := {e | ∃ s : Set (Fin n), s.ncard = k ∧ e = Sum.inl '' s} ∪
@@ -280,7 +283,7 @@ center of `kStar k p`, the coalescence `G(u) * S(v)` is isomorphic to `completeK
 theorem completeKGraphStar_iso_of_coalesce {k n p : ℕ} {G S : Hypergraph V}
     (hd : Disjoint V(G) V(S)) {u v : V} (hu : u ∈ V(G)) (hv : v ∈ V(S))
     (φG : G.Iso (completeKGraph k n)) (φS : S.Iso (kStar k p))
-    (hcenter : (φS.toEquiv ⟨v, hv⟩).1 = kStar_center k p) :
+    (hcenter : (φS.toEquiv ⟨v, hv⟩).1 = kStarCenter k p) :
     Nonempty ((coalesce G u S v).Iso (completeKGraphStar k n p)) := by
   classical
   let u₀ : Fin n := (φG.toEquiv ⟨u, hu⟩).1
@@ -412,7 +415,7 @@ theorem completeKGraphStar_iso_of_coalesce {k n p : ℕ} {G S : Hypergraph V}
 theorem completeKGraphStar_iso_coalesce (k n p : ℕ) (u : Fin n) :
     Nonempty ((completeKGraphStar k n p).Iso
       (coalesce ((completeKGraph k n).image Sum.inl) (Sum.inl u)
-        ((kStar k p).image Sum.inr) (Sum.inr (kStar_center k p)))) := by
+        ((kStar k p).image Sum.inr) (Sum.inr (kStarCenter k p)))) := by
   let fL : Fin n → Fin n ⊕ (Unit ⊕ (Fin p × Fin (k - 1))) := Sum.inl
   let fR : Unit ⊕ (Fin p × Fin (k - 1)) → Fin n ⊕ (Unit ⊕ (Fin p × Fin (k - 1))) := Sum.inr
   let φG := (isoImageOfInjOn' (completeKGraph k n) fL Sum.inl_injective.injOn).symm
@@ -420,11 +423,11 @@ theorem completeKGraphStar_iso_coalesce (k n p : ℕ) (u : Fin n) :
   have hd : Disjoint V((completeKGraph k n).image fL) V((kStar k p).image fR) :=
     Set.disjoint_left.mpr fun _ ⟨_, _, h1⟩ ⟨_, _, h2⟩ ↦ by cases h1.trans h2.symm
   have hu : fL u ∈ V((completeKGraph k n).image fL) := ⟨u, Set.mem_univ _, rfl⟩
-  have hv : fR (kStar_center k p) ∈ V((kStar k p).image fR) :=
-    ⟨kStar_center k p, kStar_center_mem_vertexSet k p, rfl⟩
-  have hcenter : (φS.toEquiv ⟨fR (kStar_center k p), hv⟩).1 = kStar_center k p :=
+  have hv : fR (kStarCenter k p) ∈ V((kStar k p).image fR) :=
+    ⟨kStarCenter k p, kStar_center_mem_vertexSet k p, rfl⟩
+  have hcenter : (φS.toEquiv ⟨fR (kStarCenter k p), hv⟩).1 = kStarCenter k p :=
     congrArg Subtype.val
-      (φS.symm.toEquiv.symm_apply_apply ⟨kStar_center k p, kStar_center_mem_vertexSet k p⟩)
+      (φS.symm.toEquiv.symm_apply_apply ⟨kStarCenter k p, kStar_center_mem_vertexSet k p⟩)
   exact (completeKGraphStar_iso_of_coalesce hd hu hv φG φS hcenter).map Iso.symm
 
 end CompleteKGraphAndModel
@@ -434,6 +437,7 @@ end CompleteKGraphAndModel
 section PendantEdgesAndExtremal
 
 /-- The set of pendant edges of a `k`-graph `H`. -/
+@[nolint defsWithUnderscore]
 def pendantEdges (k : ℕ) (H : Hypergraph V) : Set (Set V) :=
   {e ∈ E(H) | IsPendantEdge k H e}
 

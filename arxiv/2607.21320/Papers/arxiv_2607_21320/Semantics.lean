@@ -14,36 +14,32 @@ public import Papers.arxiv_2607_21320.Syntax
 /-!
 # Conditional Logic Semantics: Neighborhood, Formula Selection, and Proposition Selection
 
-This module formalizes Section 2.2 (`\label{Subsection:Semantics}`, `main.tex` lines 181–258) of
-Giuliano Rosella and Yale Weiss, *Post Completeness in Conditional Logic* (`arXiv:2607.21320v1`),
-developing the three semantic frameworks for conditional logics used throughout the paper —
-neighborhood frames/models, formula selection frames/models, and proposition selection
-frames/models — together with frame/class validity, substitution pullbacks, soundness of `CR`,
-`Ck`, and `CK`, and unconditional consistency of `logicV`, `logicCK`, `logicCR`, `logicCk`, and
-`logicCr`.
+This module formalizes Section 2.2 (`main.tex:181-258`) of Giuliano Rosella and Yale Weiss,
+*Post Completeness in Conditional Logic* (`arXiv:2607.21320v1`), developing the three semantic
+frameworks for conditional logics used throughout the paper — neighborhood frames/models, formula
+selection frames/models, and proposition selection frames/models — together with frame/class
+validity, substitution pullbacks, soundness of `CR`, `Ck`, and `CK`, and unconditional
+consistency of `logicV`, `logicCK`, `logicCR`, `logicCk`, and `logicCr`.
 
 ## Source correspondence
 
-* `\label{Definition:NeighborhoodFrame}` (`main.tex` lines 188–215): `CondNeighborhoodFrame`,
-  `CondNeighborhoodFrame.SatisfiesCM`, `CondNeighborhoodFrame.SatisfiesCC`,
-  `CondNeighborhoodFrame.IsRegular`, `CondNeighborhoodFrame.SatisfiesCN`,
-  `CondNeighborhoodFrame.IsNormal`.
-* `\label{Definition:NeighborhoodModel}` (`main.tex` lines 217–231): `CondNeighborhoodModel`,
-  `CondNeighborhoodModel.satisfies`, `CondNeighborhoodModel.truthSet`,
-  `CondNeighborhoodModel.substModel`.
-* `\label{Definition:Validity}` (`main.tex` lines 232–238): `CondNeighborhoodModel.Validates`,
+* Definition 2 (`main.tex:188-215`): `CondNeighborhoodFrame`, `CondNeighborhoodFrame.SatisfiesCM`,
+  `CondNeighborhoodFrame.SatisfiesCC`, `CondNeighborhoodFrame.IsRegular`,
+  `CondNeighborhoodFrame.SatisfiesCN`, `CondNeighborhoodFrame.IsNormal`.
+* Definition 3 (`main.tex:217-231`): `CondNeighborhoodModel`, `CondNeighborhoodModel.satisfies`,
+  `CondNeighborhoodModel.truthSet`, `CondNeighborhoodModel.substModel`.
+* Definition 4 (`main.tex:232-238`): `CondNeighborhoodModel.Validates`,
   `CondNeighborhoodFrame.Validates`, `CondNeighborhoodFrame.logic`, `nbhdClassValidates`,
   `nbhdClassLogic`, `regularNeighborhoodClass`, soundness of `logicCR`.
-* `\label{Definition:FormulaSelectionFrame}` (`main.tex` lines 241–258):
-  `FormulaSelectionFrame`, `FormulaSelectionModel`, `FormulaSelectionFrame.pullbackSubst`,
-  `FormulaSelectionModel.pullbackSubst`, `formulaClassValidates`, `formulaClassLogic`,
-  `formulaSelectionClass`, soundness of `logicCk`.
-* `\label{Definition:PropositionSelectionFrame}` (`main.tex` lines 246–258):
-  `PropSelectionFrame`, `PropSelectionModel`, `PropSelectionFrame.toNeighborhoodFrame`,
-  `propClassValidates`, `propClassLogic`, `propSelectionClass`, soundness of `logicCK`, and
-  consistency of `logicV`, `logicCK`, `logicCR`, `logicCk`, `logicCr`.
+* Definition 5 (`main.tex:241-258`): `FormulaSelectionFrame`, `FormulaSelectionModel`,
+  `FormulaSelectionFrame.pullbackSubst`, `FormulaSelectionModel.pullbackSubst`,
+  `formulaClassValidates`, `formulaClassLogic`, `formulaSelectionClass`, soundness of `logicCk`.
+* Definition 6 (`main.tex:246-258`): `PropSelectionFrame`, `PropSelectionModel`,
+  `PropSelectionFrame.toNeighborhoodFrame`, `propClassValidates`, `propClassLogic`,
+  `propSelectionClass`, soundness of `logicCK`, and consistency of `logicV`, `logicCK`, `logicCR`,
+  `logicCk`, `logicCr`.
 
-## Axioms and errata
+## Axioms and Formalization Notes
 
 Source discrepancies: None. All statements and proofs rely solely on standard Lean axioms.
 -/
@@ -419,7 +415,7 @@ theorem CondNeighborhoodFrame.isCondLogic_logic (F : CondNeighborhoodFrame.{u}) 
 theorem CondNeighborhoodFrame.closedRCEA_logic (F : CondNeighborhoodFrame.{u}) :
     ClosedRCEA F.logic := by
   rw [closedRCEA_iff]
-  intro φ ψ θ hiff M w
+  intro φ ψ θ hiff (M : CondNeighborhoodModel F) w
   have hset : M.truthSet φ = M.truthSet ψ := by
     ext x
     simpa using hiff M x
@@ -429,7 +425,7 @@ theorem CondNeighborhoodFrame.closedRCEA_logic (F : CondNeighborhoodFrame.{u}) :
 theorem CondNeighborhoodFrame.closedRCEC_logic (F : CondNeighborhoodFrame.{u}) :
     ClosedRCEC F.logic := by
   rw [closedRCEC_iff]
-  intro φ ψ θ hiff M w
+  intro φ ψ θ hiff (M : CondNeighborhoodModel F) w
   have hset : M.truthSet φ = M.truthSet ψ := by
     ext x
     simpa using hiff M x
@@ -739,33 +735,33 @@ theorem formulaSelectionClass_def :
 /-- Every formula selection frame validates all classical tautologies. -/
 theorem FormulaSelectionFrame.tautology_mem_logic (F : FormulaSelectionFrame.{u})
     {φ : Fm} (hφ : φ.IsTautology) : φ ∈ F.logic :=
-  fun _ w ↦ FormulaSelectionModel.satisfies_of_isTautology w hφ
+  fun (_ : FormulaSelectionModel F) w ↦ FormulaSelectionModel.satisfies_of_isTautology w hφ
 
 /-- `L(F)` is closed under modus ponens for every formula selection frame `F`. -/
 theorem FormulaSelectionFrame.mp_logic (F : FormulaSelectionFrame.{u})
     {φ ψ : Fm} (hφ : φ ∈ F.logic) (himp : φ.imp ψ ∈ F.logic) : ψ ∈ F.logic :=
-  fun M w ↦ (M.satisfies_imp w φ ψ).mp (himp M w) (hφ M w)
+  fun (M : FormulaSelectionModel F) w ↦ (M.satisfies_imp w φ ψ).mp (himp M w) (hφ M w)
 
 /-- Every formula selection frame validates `axiomCM`. -/
 theorem FormulaSelectionFrame.axiomCM_mem_logic (F : FormulaSelectionFrame.{u})
     (φ ψ θ : Fm) : axiomCM φ ψ θ ∈ F.logic := by
-  intro M w; rw [axiomCM_def]; simp [Set.subset_inter_iff]
+  intro (M : FormulaSelectionModel F) w; rw [axiomCM_def]; simp [Set.subset_inter_iff]
 
 /-- Every formula selection frame validates `axiomCC`. -/
 theorem FormulaSelectionFrame.axiomCC_mem_logic (F : FormulaSelectionFrame.{u})
     (φ ψ θ : Fm) : axiomCC φ ψ θ ∈ F.logic := by
-  intro M w; rw [axiomCC_def]; simp [Set.subset_inter_iff]
+  intro (M : FormulaSelectionModel F) w; rw [axiomCC_def]; simp [Set.subset_inter_iff]
 
 /-- Every formula selection frame validates `axiomCN`. -/
 theorem FormulaSelectionFrame.axiomCN_mem_logic (F : FormulaSelectionFrame.{u})
     (φ : Fm) : axiomCN φ ∈ F.logic := by
-  intro M w; rw [axiomCN_def]; simp
+  intro (M : FormulaSelectionModel F) w; rw [axiomCN_def]; simp
 
 /-- `L(F)` is closed under `RCEC` for every formula selection frame `F`. -/
 theorem FormulaSelectionFrame.closedRCEC_logic (F : FormulaSelectionFrame.{u}) :
     ClosedRCEC F.logic := by
   rw [closedRCEC_iff]
-  intro φ ψ θ hiff M w
+  intro φ ψ θ hiff (M : FormulaSelectionModel F) w
   have hset : M.truthSet φ = M.truthSet ψ := by
     ext x; simpa using hiff M x
   simp [hset]
@@ -1152,7 +1148,7 @@ def PropSelectionFrame.toNeighborhoodFrame (F : PropSelectionFrame.{u}) :
 /-- Membership in `F.toNeighborhoodFrame.nbhd w Z` reduces to `F.select w Z ⊆ X`. -/
 theorem PropSelectionFrame.mem_toNeighborhoodFrame_nbhd (F : PropSelectionFrame.{u})
     (w : F.World) (Z X : Set F.World) :
-    X ∈ F.toNeighborhoodFrame.nbhd w Z ↔ F.select w Z ⊆ X := Iff.rfl
+    X ∈ F.toNeighborhoodFrame.nbhd w Z ↔ F.select w Z ⊆ X := by rfl
 
 /-- Every proposition selection frame induces a normal neighborhood frame. -/
 theorem PropSelectionFrame.isNormal_toNeighborhoodFrame (F : PropSelectionFrame.{u}) :

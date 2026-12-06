@@ -20,9 +20,9 @@ public import «Papers».arxiv_2603_16375.SymmetricGraded
 /-!
 # Symmetric Effectful Categories as Symmetric 2-Graded Monoidal Categories
 
-Formalization of the second half of Section 4.1 (`\label{symeff-sym2grad}` and
-`\label{coreflective2}`) of Matthew Earnshaw, Chad Nester, and Mario Román, *Monoidal categories
-graded by partial commutative monoids* (`arXiv:2603.16375`, v1), under standard Lean axioms.
+Formalization of the second half of Section 4.1 (Propositions 5 and 6) of Matthew Earnshaw,
+Chad Nester, and Mario Román, *Monoidal categories graded by partial commutative monoids*
+(`arXiv:2603.16375`, v1), under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,10 +43,10 @@ graded by partial commutative monoids* (`arXiv:2603.16375`, v1), under standard 
 
 ## Source correspondence
 
-* `symTwoGradMonToSymEff`..`symTwoGradMonIsoSymEff`: Proposition `\label{symeff-sym2grad}`
+* `symTwoGradMonToSymEff`..`symTwoGradMonIsoSymEff`: Proposition 5
   (`arxivmain.tex` L1304–1321).
-* `symTwoGradMonInclusion`..`instCoreflectiveSymEffToGradMonTop`: Proposition
-  `\label{coreflective2}` (`arxivmain.tex` L1323–1328).
+* `symTwoGradMonInclusion`..`instCoreflectiveSymEffToGradMonTop`: Proposition 6
+  (`arxivmain.tex` L1323–1328).
 
 ## Formalization notes
 

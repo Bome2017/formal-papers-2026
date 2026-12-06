@@ -26,8 +26,7 @@ Formalization of Section 3.1 of `arXiv:2602.14786v3` (`main.tex`):
 3. Frobenius inner-product preservation on matrices whose columns lie in an embedded subspace.
 4. Equivalence between vector subspace embeddings of $\mathrm{range}(V)$ and matrix subspace
    embeddings of $\mathcal{U} = \{V X : X \in \mathbb{R}^{d \times s}\}$ (Definition 3.2,
-   Proposition 3.1 `\label{prop:mat_from_vec}`), and singular value bounds for matrix subspace
-   embeddings (Proposition 3.2 `\label{eq3.5}`).
+   Proposition 3.1), and singular value bounds for matrix subspace embeddings (Proposition 3.2).
 
 ## Main results
 
@@ -66,6 +65,7 @@ section Columns
 
 /-- The $j$-th column of $X \in \mathbb{R}^{n \times s}$ viewed as a vector in
 `EuclideanSpace ℝ n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def colVec {n s : Type*} (X : Matrix n s ℝ) (j : s) : EuclideanSpace ℝ n :=
   WithLp.toLp 2 fun i ↦ X i j
 
@@ -109,6 +109,7 @@ theorem frobeniusInner_eq_sum_colVec {n s : Type*} [Fintype n] [Fintype s]
 
 /-- Rank-one matrix in $\mathbb{R}^{d \times s}$ with column $j_0$ equal to $u$ and all other
 columns zero. -/
+@[nolint defsWithUnderscore]
 noncomputable def singleColMat {d s : Type*} [DecidableEq s] (j₀ : s) (u : EuclideanSpace ℝ d) :
     Matrix d s ℝ :=
   Matrix.of fun i j ↦ if j = j₀ then u.ofLp i else 0

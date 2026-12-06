@@ -712,6 +712,21 @@ theorem MachineState.WF.perm_le_one {σ : MachineState} (hσ : σ.WF) (p : Point
   · exact h1
   · exact le_trans h1 zero_le_one
 
+/-- In any well-formed state, the canonical fractional heap satisfies `Valid` (`≤ 1` on every
+chunk). -/
+theorem MachineState.WF.toFractionalHeap_valid {σ : MachineState} (hσ : σ.WF) :
+    σ.toFractionalHeap.Valid := by
+  intro c
+  cases c with
+  | pointsTo p v =>
+    rw [MachineState.toFractionalHeap_pointsTo]
+    split_ifs
+    · exact hσ.perm_le_one p
+    · exact zero_le_one
+  | refEnd p' p =>
+    rw [MachineState.toFractionalHeap_refEnd]
+    exact le_trans (borrow_le_outBorrow σ p' p) (hσ.outBorrow_le_one p')
+
 /-- Whenever a pointer `p` holds full permission `1`, every other pointer at the same address
 holds permission `0`. -/
 theorem MachineState.WF.perm_one_others_zero {σ : MachineState} (hσ : σ.WF) {p : Pointer}

@@ -32,18 +32,16 @@ diminishing `η_k` for Bomze, Faccio, Rinaldi, and Spisso (`arXiv:2601.05644`, `
   `thm_final_convergence`, `exists_fin2_armijoFW_witness`.
 
 ## Source correspondence
-`template.tex` Section 3.2 (`\label{subsec:alg_scheme}`, Algorithm
-`\ref{Alg. FW}`, `\eqref{eq:LMO}`, Definition `\ref{def:eta_gap}`, `\eqref{eq:Armijo_stepsize}`,
-lines 967–1044) and Section 3.3 (`\label{sec:Convergence Results}`, Theorems `\ref{thm:alg_conv}`
-and `\ref{thm:final_convergence}`, Definition `\ref{def:first_order_stat}`, lines 1045–1316).
+`template.tex` Section 3.2 (Algorithm 1, eq. (27), Definition 6, eq. (28), lines 967–1044) and
+Section 3.3 (Theorems 3 and 4, Definition 9, lines 1045–1316).
 
 ## Formalization Notes
-- Theorems `\ref{thm:alg_conv}` and `\ref{thm:final_convergence}` set `D := diam(Δ^V_ε)^2 = n + 1`;
-  `domainDiamBound V = n + 2` validly bounds both `‖d_k‖` and `‖d_k‖^2` on `feasibleDomain`.
-- Theorem `\ref{thm:alg_conv}` uses `L` (`\eqref{eq:L}`) for `L_∇`, omits `1 / √n` in Case 2, and
-  drops `ω` and `2 / L_∇` in `\eqref{eq:alpha_k_bound}`; `effStepRadius` restores these factors.
-- Theorem `\ref{thm:final_convergence}` (`\eqref{eq:thm4_ck*}`) inverts a lower bound on `S_k` for
-  its branch threshold and omits the minus sign in `O(k^{-(1 - τ) / 2})`.
+- Theorems 3 and 4 set `D := diam(Δ^V_ε)^2 = n + 1`; `domainDiamBound V = n + 2` validly bounds
+  both `‖d_k‖` and `‖d_k‖^2` on `feasibleDomain`.
+- Theorem 3 uses `L` (eq. (25)) for `L_∇`, omits `1 / √(2n)` from system (26) in Case 2, and
+  drops `ω` and `2 / L_∇` in eq. (38); `effStepRadius` restores these factors.
+- Theorem 4 (eq. (40)) inverts a lower bound on `S_k` for its branch threshold and omits the
+  minus sign in `O(k^{-(1 - τ) / 2})`.
 -/
 
 public section
@@ -347,26 +345,30 @@ theorem one_le_gradLipschitzConst [Nonempty V] : 1 ≤ gradLipschitzConst 𝒰 h
 /-- Strict positivity `0 < gradLipschitzConst 𝒰 h𝒰 β γ` whenever `V` is nonempty. -/
 theorem gradLipschitzConst_pos [Nonempty V] : 0 < gradLipschitzConst 𝒰 h𝒰 β γ :=
   lt_of_lt_of_le zero_lt_one (one_le_gradLipschitzConst 𝒰 h𝒰 β γ)
-/-- Effective step-scaling radius `min D (min (ω * η / √n) (2 * ω / L_∇))` for Armijo steps. -/
+/-- Effective step-scaling radius `min D (min (ω * η / √(2n)) (2 * ω / L_∇))` for Armijo steps. -/
 noncomputable def effStepRadius (ω η : ℝ) : ℝ := min (domainDiamBound V)
-  (min (ω * η / Real.sqrt (Fintype.card V)) (2 * ω / gradLipschitzConst 𝒰 h𝒰 β γ))
+  (min (ω * η / Real.sqrt (2 * Fintype.card V)) (2 * ω / gradLipschitzConst 𝒰 h𝒰 β γ))
 /-- Definitional unfolding of `effStepRadius`. -/
 theorem effStepRadius_def (ω η : ℝ) : effStepRadius 𝒰 h𝒰 β γ ω η = min (domainDiamBound V)
-    (min (ω * η / Real.sqrt (Fintype.card V)) (2 * ω / gradLipschitzConst 𝒰 h𝒰 β γ)) := by
+    (min (ω * η / Real.sqrt (2 * Fintype.card V)) (2 * ω / gradLipschitzConst 𝒰 h𝒰 β γ)) := by
   unfold effStepRadius; rfl
 /-- Strict positivity of `effStepRadius` when `V` is nonempty, `0 < ω`, and `0 < η`. -/
 theorem effStepRadius_pos [Nonempty V] {ω η : ℝ} (hω : 0 < ω) (hη : 0 < η) :
     0 < effStepRadius 𝒰 h𝒰 β γ ω η := by
-  rw [effStepRadius_def]; exact lt_min (zero_lt_one.trans (one_lt_domainDiamBound V))
-    (lt_min (div_pos (mul_pos hω hη) (Real.sqrt_pos.2 (Nat.cast_pos.2 Fintype.card_pos)))
+  rw [effStepRadius_def]
+  have hsqrt : 0 < Real.sqrt (2 * Fintype.card V) :=
+    Real.sqrt_pos.2 (mul_pos zero_lt_two (Nat.cast_pos.2 (Fintype.card_pos (α := V))))
+  exact lt_min (zero_lt_one.trans (one_lt_domainDiamBound V))
+    (lt_min (div_pos (mul_pos hω hη) hsqrt)
       (div_pos (by positivity) (gradLipschitzConst_pos 𝒰 h𝒰 β γ)))
-/-- Small-radius identity `effStepRadius 𝒰 h𝒰 β γ ω η = ω * η / √n` for sufficiently small `η`. -/
+/-- Small-radius identity `effStepRadius 𝒰 h𝒰 β γ ω η = ω * η / √(2n)` for small `η`. -/
 theorem effStepRadius_eq [Nonempty V] {ω η : ℝ} (hω : 0 < ω)
-    (hη : η ≤ min (2 * Real.sqrt (Fintype.card V) / gradLipschitzConst 𝒰 h𝒰 β γ)
-      (Real.sqrt (Fintype.card V) * domainDiamBound V / ω)) :
-    effStepRadius 𝒰 h𝒰 β γ ω η = ω * η / Real.sqrt (Fintype.card V) := by
+    (hη : η ≤ min (2 * Real.sqrt (2 * Fintype.card V) / gradLipschitzConst 𝒰 h𝒰 β γ)
+      (Real.sqrt (2 * Fintype.card V) * domainDiamBound V / ω)) :
+    effStepRadius 𝒰 h𝒰 β γ ω η = ω * η / Real.sqrt (2 * Fintype.card V) := by
   rw [effStepRadius_def]; have hL := gradLipschitzConst_pos 𝒰 h𝒰 β γ
-  have hsqrt : 0 < Real.sqrt (Fintype.card V) := Real.sqrt_pos.2 (Nat.cast_pos.2 Fintype.card_pos)
+  have hsqrt : 0 < Real.sqrt (2 * Fintype.card V) :=
+    Real.sqrt_pos.2 (mul_pos zero_lt_two (Nat.cast_pos.2 (Fintype.card_pos (α := V))))
   rw [min_eq_left ((div_le_div_iff₀ hsqrt hL).2
       (by nlinarith [(le_div_iff₀ hL).1 (hη.trans (min_le_left _ _))])),
     min_eq_right ((div_le_iff₀ hsqrt).2
@@ -389,20 +391,19 @@ private lemma lt_mul_of_not_satisfiesArmijoStep [Nonempty V] {ε δ η ω σ α 
   have hgt := lt_of_not_ge (by simpa only [satisfiesArmijoStep_iff] using hrej)
   rcases (activeMatrices 𝒰 h𝒰 β γ z' ∩ approxLocalActiveSet 𝒰 h𝒰 β γ ε δ η z).eq_empty_or_nonempty
     with hemp | ⟨G, hG⟩
-  · have h2 : η / Real.sqrt (Fintype.card V) < α * ‖d‖ := by
+  · have h2 : η / Real.sqrt (2 * Fintype.card V) < α * ‖d‖ := by
       by_contra hle; push Not at hle
       have hnorm : ‖z' - z‖ = α * ‖d‖ := by
         change ‖(z + α • d) - z‖ = _; simp [norm_smul, abs_of_pos hα.1]
-      have hdist : ‖z' - z‖ ≤ η := hnorm ▸ hle.trans
-        (div_le_self hη.le (Real.one_le_sqrt.2 (by exact_mod_cast Fintype.card_pos (α := V))))
       obtain ⟨Gbar, hGbar⟩ := activeMatrices_nonempty 𝒰 h𝒰 β γ z'
       exact Finset.notMem_empty Gbar (hemp ▸ Finset.mem_inter.2 ⟨hGbar,
-        mem_approxLocalActiveSet_of_mem_activeMatrices h𝒰 β γ hz hz' hδ.le hdist
+        mem_approxLocalActiveSet_of_mem_activeMatrices h𝒰 β γ hz hz' hδ.le
           (fun i ↦ by simpa only [WithLp.sub_fst, PiLp.sub_apply] using
             (abs_coord_le_norm (z' - z) i).1.trans (hnorm ▸ hle))
           (fun i ↦ by simpa only [WithLp.sub_snd, PiLp.sub_apply] using
             (abs_coord_le_norm (z' - z) i).2.trans (hnorm ▸ hle)) hη_le hGbar⟩)
-    have hsqrt : 0 < Real.sqrt (Fintype.card V) := Real.sqrt_pos.2 (Nat.cast_pos.2 Fintype.card_pos)
+    have hsqrt : 0 < Real.sqrt (2 * Fintype.card V) :=
+      Real.sqrt_pos.2 (mul_pos zero_lt_two (Nat.cast_pos.2 (Fintype.card_pos (α := V))))
     have h2' := ((div_lt_iff₀ hsqrt).1 h2).trans_le
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hd_bd.1 hα.1.le) hsqrt.le)
     exact (min_le_left _ _).trans_lt ((div_lt_iff₀ hD).2 (((min_le_right _ _).trans

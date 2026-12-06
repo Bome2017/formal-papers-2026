@@ -19,10 +19,10 @@ import Mathlib.Tactic
 /-!
 # The Aliased Critic and Its Consequence for the Actor
 
-This module formalizes Sections 3.2–3.3 (`\label{sec:mechanism}`) and Appendices A.2–A.3
-(`\label{app:proofs}`) of Idil Gözel, *"Learning Suffers More Than the Policy Class Under Partial
-Observability: A Closed-Form Analysis"* (`arXiv:2608.07228v1`), using genuine measure-theoretic
-Isserlis moment computations on centered jointly Gaussian random triples under standard Lean axioms.
+This module formalizes Sections 3.2–3.3 and Appendices A.2–A.3 of Idil Gözel, *"Learning Suffers
+More Than the Policy Class Under Partial Observability: A Closed-Form Analysis"*
+(`arXiv:2608.07228v1`), using genuine measure-theoretic Isserlis moment computations on centered
+jointly Gaussian random triples under standard Lean axioms.
 
 ## Mathematical overview
 
@@ -33,7 +33,7 @@ Isserlis moment computations on centered jointly Gaussian random triples under s
    `c(v, η) = h (q v² + r (-k v + η)²) = h (q̃ v² - 2 r k v η + r η²)` with effective cost weight
    `q̃ = q + r k²` (`oneStepCost`, `oneStepCost_eq_expanded`), and the one-step TD(0) error is
    `δ = c(v, η) + β V_θ(v') - V_θ(v)` (`tdError`).
-2. **Proposition 1 — Aliased critic fixed point (`\label{prop:critic}`, `\eqref{eq:theta2}`)**:
+2. **Proposition 1 — Aliased critic fixed point (`Eq. (6)`)**:
    For a centered jointly Gaussian triple `X : Fin 3 → Ω → ℝ` (`X 0 = v`, `X 1 = v'`, `X 2 = η`)
    with positive semidefinite covariance matrix `S` (`S 1 1 = S 0 0` and `S 0 2 = 0`), Isserlis'
    theorem directly evaluates all three LSTD(0) normal equations as Bochner integrals:
@@ -48,8 +48,7 @@ Isserlis moment computations on centered jointly Gaussian random triples under s
    `tendsto_criticCurvature_of_tendsto_delta`, `tendsto_criticCurvature_zero`), which strictly
    exceeds the true conditional curvature `q̃ / (2 k + ρ)` (`trueConditionalCurvature`) whenever
    `ν < 2 k m₂` (`trueConditionalCurvature_lt_limitCriticCurvature`).
-3. **Proposition 2 — Expected actor policy-gradient update (`\label{prop:update}`,
-   `\eqref{eq:ghat}`)**:
+3. **Proposition 2 — Expected actor policy-gradient update (`Eq. (7)`)**:
    For the Gaussian behaviour policy `u ~ N(-k v, s_e)` with score function
    `∂_k log π_k(u | v) = -(u + k v) v / s_e = -η v / s_e` (`policyScore`,
    `policyScore_linearPolicy`), Isserlis' theorem directly computes the Bochner integral
@@ -93,9 +92,9 @@ Isserlis moment computations on centered jointly Gaussian random triples under s
 
 ## Source correspondence
 
-- `\label{sec:algo}`: `quadraticFeatures`, `quadraticValue`, `oneStepCost`,
+- `Section 2.2`: `quadraticFeatures`, `quadraticValue`, `oneStepCost`,
   `oneStepCost_eq_expanded`, `tdError`.
-- `\label{sec:mechanism}`, `\label{prop:critic}`, `\eqref{eq:theta2}`, `\label{app:proofs}`:
+- `Section 3`, `Proposition 1`, `Eq. (6)`, `Appendix A`:
   `lstd_zeroOrder_integral_eq`, `lstd_zeroOrder_integral_eq_zero_iff`,
   `lstd_firstOrder_integral_eq`, `lstd_firstOrder_integral_eq_zero_iff`,
   `lstd_centered_secondOrder_integral_eq`, `lstd_centered_secondOrder_integral_eq_zero_iff`,
@@ -106,7 +105,7 @@ Isserlis moment computations on centered jointly Gaussian random triples under s
   `tendsto_criticCurvature_fixedExploration_zero`,
   `trueConditionalCurvature_lt_limitCriticCurvature`,
   `defaultModel_trueConditionalCurvature_bounds`.
-- `\label{prop:update}`, `\eqref{eq:ghat}`, `\label{app:proofs}`: `policyScore`,
+- `Proposition 2`, `Eq. (7)`, `Appendix A`: `policyScore`,
   `policyScore_linearPolicy`, `expectedActorUpdate`, `coupledExpectedActorUpdate`,
   `expectedActorUpdate_integral_eq`, `controlResponse_sub_id_bound`,
   `exists_controlResponse_sub_id_bound`, `tendsto_controlResponse_div_zero`,
@@ -116,7 +115,7 @@ Isserlis moment computations on centered jointly Gaussian random triples under s
 
 ## Formalization notes
 
-- **Proposition 2 (`\label{prop:update}`) continuous-time root condition**: The absence of
+- **Proposition 2 continuous-time root condition**: The absence of
   positive continuous-time roots `r k = θ₂_lim(k)` holds if and only if
   `ρ + ν / m₂ < 2 √(q / r)` (equivalently `(ρ + ν / m₂)² < 4 q / r`), as proved here in
   `continuousTime_update_neg_of_discount_lt` and

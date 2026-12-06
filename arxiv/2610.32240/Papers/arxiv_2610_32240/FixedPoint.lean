@@ -42,20 +42,19 @@ finite subsets $K$ (including $|K| \le 1$), and the complete-graph set-valued co
 
 ## Source correspondence
 
-- `Beg.tex`, Section `\label{sec:main}` and
-  Section `\label{sec:applications}`:
-  - `\label{def:compatible}`: `IsGradeCompatible`, `isGradeCompatible_def`,
+- `Beg.tex`, Section 3 and Section 4:
+  - Definition 3.1: `IsGradeCompatible`, `isGradeCompatible_def`,
     `isGradeCompatible_iff`, `IsGradeCompatible.isClosedBoundedMapOn`,
     `IsGradeCompatible.adj_and_grade_le`, `isGradeCompatible_complete`.
-  - `\label{def:contraction}`, `\eqref{eq:contraction}`: `IsRateProfile`, `isRateProfile_def`,
+  - Definition 3.2, Equation (5): `IsRateProfile`, `isRateProfile_def`,
     `isRateProfile_iff`, `IsRateProfile.mem_Ico`, `IsRateProfile.nonneg`, `IsRateProfile.lt_one`,
     `IsRateProfile.antitoneOn`, `isRateProfile_const`, `IsGradedContraction`,
     `isGradedContraction_def`, `isGradedContraction_iff`, `IsGradedContraction.isGradeCompatible`,
     `IsGradedContraction.isClosedBoundedMapOn`, `IsGradedContraction.isRateProfile`,
     `IsGradedContraction.excess_le`, `excess_le_of_levelCut`.
-  - `\label{def:propertyA}`: `HasPropertyA`, `hasPropertyA_def`, `hasPropertyA_iff`,
+  - Definition 3.4: `HasPropertyA`, `hasPropertyA_def`, `hasPropertyA_iff`,
     `hasPropertyA_complete`, `eventually_eq_of_tendsto_of_finite`, `hasPropertyA_of_finite`.
-  - `\label{thm:main}`, `\eqref{eq:hyp}`, `\eqref{eq:rate}`:
+  - Theorem 3.5, Equations (6)–(7):
     `mem_image_of_tendsto_levelCut_orbit`, `dist_le_mul_div_sub_of_succ_bound`,
     `cauchySeq_of_succ_bound`, `approxOrbit`, `approxOrbit_zero`, `approxOrbit_one`,
     `approxOrbit_mem`, `approxOrbit_succ_mem_image`, `approxOrbit_levelCut_adj`,
@@ -63,8 +62,8 @@ finite subsets $K$ (including $|K| \le 1$), and the complete-graph set-valued co
     `dist_approxOrbit_le_rateConst`, `bddAbove_dist_approxOrbit`,
     `sSup_dist_approxOrbit_le_rateConst`, `approxLimit`, `tendsto_approxOrbit`, `approxLimit_mem`,
     `approxLimit_mem_image`, `exists_fixedPt_and_rate_of_isGradedContraction`.
-  - `\label{cor:finite}`: `eventually_eq_approxOrbit_of_finite`.
-  - `\label{prop:complete}`: `exists_fixedPt_of_excess_le_mul`.
+  - Corollary 3.8: `eventually_eq_approxOrbit_of_finite`.
+  - Proposition 4.1: `exists_fixedPt_of_excess_le_mul`.
 
 ## Formalization Notes
 

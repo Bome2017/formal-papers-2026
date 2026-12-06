@@ -211,6 +211,7 @@ theorem odd_of_isSymmetricNumerical {S : AddSubmonoid ℕ} (hSym : S.IsSymmetric
 
 /-- A numerical semigroup `S` is *pseudo-symmetric* if it has an even natural Frobenius number `F`
 and every gap `i ≠ F / 2` satisfies `F - i ∈ S`. -/
+@[nolint defsWithUnderscore]
 def IsPseudoSymmetric (S : AddSubmonoid ℕ) : Prop :=
   S.IsNumericalSemigroup ∧ ∃ F : ℕ, S.numericalFrobenius = (F : ℤ) ∧ Even F ∧
     ∀ i ∈ S.numericalGaps, i ≠ F / 2 → F - i ∈ S
@@ -304,6 +305,7 @@ theorem zero_mem_and_half_frobenius_add_zero_notMem {S : AddSubmonoid ℕ}
 /-- A polynomial `P` over a semiring `K` is a *gap polynomial* of a numerical semigroup `S` with
 natural Frobenius number `F` if every nonzero term of `P` is supported on `S.numericalGaps` and
 `P.coeff F ≠ 0`. -/
+@[nolint defsWithUnderscore]
 def IsGapPolynomial {K : Type*} [Semiring K] (S : AddSubmonoid ℕ) (P : Polynomial K) : Prop :=
   S.IsNumericalSemigroup ∧ ∃ F : ℕ, S.numericalFrobenius = (F : ℤ) ∧
     (∀ n : ℕ, P.coeff n ≠ 0 → n ∈ S.numericalGaps) ∧ P.coeff F ≠ 0
@@ -414,6 +416,7 @@ theorem IsGapPolynomial.odd_of_isSymmetricNumerical {K : Type*} [Semiring K] {S 
 /-- A polynomial `P` over a semiring `K` is a *pseudo-gap polynomial* of `S` if `S` has an even
 natural Frobenius number `F`, every nonzero term of `P` is supported on
 `S.numericalGaps \ {F / 2}`, and `P.coeff F ≠ 0`. -/
+@[nolint defsWithUnderscore]
 def IsPseudoGapPolynomial {K : Type*} [Semiring K] (S : AddSubmonoid ℕ) (P : Polynomial K) : Prop :=
   S.IsNumericalSemigroup ∧ ∃ F : ℕ, S.numericalFrobenius = (F : ℤ) ∧ Even F ∧
     (∀ n : ℕ, P.coeff n ≠ 0 → n ∈ S.numericalGaps ∧ n ≠ F / 2) ∧ P.coeff F ≠ 0

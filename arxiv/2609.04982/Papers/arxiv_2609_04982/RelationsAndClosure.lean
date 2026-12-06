@@ -270,8 +270,8 @@ private theorem pairToLin_ind2sub {n m : ℕ} (p : Fin (n * m)) :
 def relMask (R : RelIdxObj) : Fin (R.n * R.m) → Bool :=
   fun p ↦ R.mat (idxMkFun (ind2subLeft R.n R.m) p) (idxMkFun (ind2subRight R.n R.m) p)
 theorem relMask_def (R : RelIdxObj) (p : Fin (R.n * R.m)) :
-    relMask R p = R.mat (idxMkFun (ind2subLeft R.n R.m) p) (idxMkFun (ind2subRight R.n R.m) p) := by
-  rfl
+    relMask R p =
+      R.mat (idxMkFun (ind2subLeft R.n R.m) p) (idxMkFun (ind2subRight R.n R.m) p) := by rfl
 private theorem relMask_pairToLin (R : RelIdxObj) (i : Fin R.n) (j : Fin R.m) :
     relMask R (pairToLin i j) = R.mat i j := by
   rw [relMask_def, ind2subLeft_pairToLin, ind2subRight_pairToLin]

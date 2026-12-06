@@ -68,14 +68,14 @@ topological groups* (`arXiv:2608.31088`), under standard Lean axioms:
 
 ## Source correspondence
 
-- `main__4_.tex`, Section 1 (`\label{Hindman}`,
+- `main__4_.tex`, Section 1 (Theorem 1.1,
   and unlabelled definitions on lines 109--199) and Section 2 (`jRemoteUltrafilters`, lines
   307--311).
 
 ## Formalization Notes
 
 Under the standing convention on line 108 that sequences are injective unless stated otherwise,
-`\label{Hindman}` (lines 113--115) does not hold for arbitrary infinite semigroups: on the
+Theorem 1.1 (lines 113--115) does not hold for arbitrary infinite semigroups: on the
 infinite null semigroup `ZeroMulSemigroup ℕ` (`x * y = 0`), the 2-coloring distinguishing `0`
 from nonzero elements admits no injective monochromatic sequence
 (`not_exists_injective_monochromatic_zeroMulSemigroup`). Both the general non-injective statement

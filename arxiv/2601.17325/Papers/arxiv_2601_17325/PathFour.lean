@@ -9,7 +9,8 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2601_17325.B4Extremal
+public import Papers.arxiv_2601_17325.Defs
+import Papers.arxiv_2601_17325.B4Bound
 
 /-!
 # Linear Turán Lower Bound and Conjectural Sharpness for `P_4^r` (`arXiv:2601.17325v4`)
@@ -66,7 +67,7 @@ from Rajat Adak and Pragya Verma, *Bounds on Linear Turán Number for Trees*
 ## Source correspondence
 
 - `main.tex` (`arXiv:2601.17325v4`):
-  - Section 2, Theorem `\label{P4thm}` (`lines 238–240`) and Section 6 (`lines 618–634`):
+  - Section 2, Theorem 5 (`lines 238–240`) and Section 6 (`lines 618–634`):
     `not_embeds_pathHypergraph_four_of_isBIBD_sq`,
     `le_linearExtremalNumber_pathHypergraph_four`,
     `le_linearExtremalNumber_pathHypergraph_four_real`,

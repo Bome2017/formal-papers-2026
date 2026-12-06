@@ -33,40 +33,43 @@ Appendix A).
   convex set $\mathcal{X}(K_j)$.
 * `simA`, `simB`, `isStronglyStabilizing_simA_simB_zero`, `sim_intended_domain_nonvacuous`,
   `not_convex_closedLoopSteadyStates_witness`: concrete $3 \times 3$ / $3 \times 2$ LTI system
-  from Section V, joint intended-domain inhabitation check for Theorem 6, non-convexity witness
-  for $\mathcal{Z}$ (`rem:non-convex`), and sharp constant witnesses.
+  from Section V, joint intended-domain inhabitation check for Theorem 8, non-convexity witness
+  for $\mathcal{Z}$ (Remark 1), and sharp constant/discrepancy witnesses
+  (`integral_inner_sub_expVecMeasure_eq_two_mul_witness`, `batchCost_lipschitz_requires_H_witness`,
+  `batched_ftpl_stability_requires_H_witness`, `gradient_bound_lipschitz_requires_barD_witness`).
 
 ## Source correspondence
 
-* `\label{app:ext-non-zero-costs}` and `\eqref{eq:decoupled-inputs}` (`arXiv:2604.17686v1`,
-  Appendix A): `decoupledAffineInput`, `disturbanceTrajectory`, `ltiRollout_decoupled_eq_add`,
-  `norm_disturbanceTrajectory_le`, `translatedCost`, `cost_eq_translatedCost`,
-  `translatedCost_lipschitz_of_gradient_bound`.
-* `\label{rem:non-convex}` (`arXiv:2604.17686v1`, Section II, Remark 1):
+* Appendix A, Eq. (9) (`root.tex:508-522`, `arXiv:2604.17686v1`): `decoupledAffineInput`,
+  `disturbanceTrajectory`, `ltiRollout_decoupled_eq_add`, `norm_disturbanceTrajectory_le`,
+  `translatedCost`, `cost_eq_translatedCost`, `translatedCost_lipschitz_of_gradient_bound`.
+* Section II, Remark 1 (`root.tex:272-274`, `arXiv:2604.17686v1`):
   `not_convex_closedLoopSteadyStates_witness`.
-* `\label{sec:simulations}` (`arXiv:2604.17686v1`, Section V):
+* Section V (`root.tex:443-496`, `arXiv:2604.17686v1`):
   `isApproxMinOn_biUnion_of_finiteBank`, `simA`, `simB`, `isStronglyStabilizing_simA_simB_zero`,
   `sim_intended_domain_nonvacuous`.
 
 ## Formalization Notes
 
-None.
+* Includes compiling counterexample witnesses for Lemma 11, Eq. (10) (`root.tex:545-558`),
+  Appendix C Term $(A)$ (`root.tex:625, 637-639`), and Assumption 5 vs. Appendix C Lipschitz
+  scaling (`root.tex:293-296, 644-647`); see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_17686
 
 open scoped Matrix.Norms.L2Operator
 
-/-! ### Non-zero disturbance superposition and translated stage costs (`app:ext-non-zero-costs`) -/
+/-! ### Non-zero disturbance superposition and translated stage costs (Appendix A) -/
 
 section Disturbances
 
 variable {N M : ℕ}
 
 /-- Decoupled affine control law $u_t = -K^{\lfloor t / H \rfloor} \bar x_t - K_0 x^d_t +
-v^{\lfloor t / H \rfloor}$ (`\eqref{eq:decoupled-inputs}`) combining a batched nominal feedback
+v^{\lfloor t / H \rfloor}$ (Appendix A, Eq. (9)) combining a batched nominal feedback
 gain $K^{n_t}$ with a fixed strongly stabilizing disturbance-rejection gain $K_0$. -/
 noncomputable def decoupledAffineInput (H : ℕ) (Kseq : ℕ → Matrix (Fin M) (Fin N) ℝ)
     (vseq : ℕ → EuclideanSpace ℝ (Fin M)) (K₀ : Matrix (Fin M) (Fin N) ℝ)
@@ -76,7 +79,7 @@ noncomputable def decoupledAffineInput (H : ℕ) (Kseq : ℕ → Matrix (Fin M) 
 
 /-- Disturbance-driven state component $x^d_{t+1} = (A - B K_0) x^d_t + w_t$ evolving under the
 fixed closed-loop matrix $A - B K_0$. -/
-noncomputable def disturbanceTrajectory (A : Matrix (Fin N) (Fin N) ℝ)
+@[expose] noncomputable def disturbanceTrajectory (A : Matrix (Fin N) (Fin N) ℝ)
     (B : Matrix (Fin N) (Fin M) ℝ) (K₀ : Matrix (Fin M) (Fin N) ℝ)
     (xDist₀ : EuclideanSpace ℝ (Fin N)) (w : ℕ → EuclideanSpace ℝ (Fin N)) :
     ℕ → EuclideanSpace ℝ (Fin N) :=
@@ -98,7 +101,7 @@ lemma disturbanceTrajectory_succ (A : Matrix (Fin N) (Fin N) ℝ) (B : Matrix (F
         (-Matrix.toEuclideanLin K₀ (disturbanceTrajectory A B K₀ xDist₀ w t)) (w t) :=
   rfl
 
-/-- Exact state superposition (`app:ext-non-zero-costs`): under the decoupled affine input
+/-- Exact state superposition (Appendix A): under the decoupled affine input
 $u_t = -K^{n_t} \bar x_t - K_0 x^d_t + v^{n_t}$, the perturbed LTI rollout from
 $x_0 = \bar x_0 + x^d_0$ splits identically as $x_t = \bar x_t + x^d_t$. -/
 theorem ltiRollout_decoupled_eq_add (A : Matrix (Fin N) (Fin N) ℝ) (B : Matrix (Fin N) (Fin M) ℝ)
@@ -162,7 +165,7 @@ theorem disturbanceTrajectory_eq (A : Matrix (Fin N) (Fin N) ℝ) (B : Matrix (F
     have hexp : t + 1 - 1 - s = (t - 1 - s) + 1 := by omega
     rw [← toEuclideanLin_mul_apply_dist, ← pow_succ', hexp]
 
-/-- Uniform boundedness of the disturbance-driven state component (`app:ext-non-zero-costs`):
+/-- Uniform boundedness of the disturbance-driven state component (Appendix A):
 when $K_0$ is $(\gamma, \kappa)$-strongly stabilizing and $\|w_t\| \le W$ for all $t$,
 $\|x^d_t\| \le \kappa (1 - \gamma)^t \|x^d_0\| + (\kappa / \gamma) W$ for all $t \in \mathbb{N}$. -/
 theorem norm_disturbanceTrajectory_le {A : Matrix (Fin N) (Fin N) ℝ}
@@ -210,8 +213,8 @@ theorem norm_disturbanceTrajectory_le {A : Matrix (Fin N) (Fin N) ℝ}
           gcongr
     _ = κ * (1 - γ) ^ t * ‖xDist₀‖ + (κ / γ) * W := by ring
 
-/-- Translated stage cost $g_t(\bar x) = f_t(\bar x + x^d_t)$ (`app:ext-non-zero-costs`). -/
-def translatedCost (f : ℕ → EuclideanSpace ℝ (Fin N) → ℝ)
+/-- Translated stage cost $g_t(\bar x) = f_t(\bar x + x^d_t)$ (Appendix A). -/
+@[expose] def translatedCost (f : ℕ → EuclideanSpace ℝ (Fin N) → ℝ)
     (xDist : ℕ → EuclideanSpace ℝ (Fin N)) (t : ℕ) (xBar : EuclideanSpace ℝ (Fin N)) : ℝ :=
   f t (xBar + xDist t)
 
@@ -222,7 +225,7 @@ lemma translatedCost_apply (f : ℕ → EuclideanSpace ℝ (Fin N) → ℝ)
   rfl
 
 /-- Stage-cost invariance $f_t(\bar x_t + x^d_t) = g_t(\bar x_t)$ under the state decomposition
-(`app:ext-non-zero-costs`). -/
+(Appendix A). -/
 theorem cost_eq_translatedCost (f : ℕ → EuclideanSpace ℝ (Fin N) → ℝ)
     (xBar xDist : ℕ → EuclideanSpace ℝ (Fin N)) (t : ℕ) :
     f t (xBar t + xDist t) = translatedCost f xDist t (xBar t) :=
@@ -257,11 +260,11 @@ theorem translatedCost_lipschitz_of_gradient_bound {L D D_d D' : ℝ} (hsum : D 
 
 end Disturbances
 
-/-! ### Finite-bank approximate minimization oracle (`sec:simulations`) -/
+/-! ### Finite-bank approximate minimization oracle (Section V) -/
 
 section FiniteBankOracle
 
-/-- Finite-bank approximate minimization reduction (`sec:simulations`): given a finite index set
+/-- Finite-bank approximate minimization reduction (Section V): given a finite index set
 `bank : Finset ι`, if for each `j ∈ bank` the point `cand j` is an $\varepsilon$-approximate
 minimizer of `g` on `S j`, and `jStar ∈ bank` minimizes `g (cand j)` over `bank`, then `cand jStar`
 is an $\varepsilon$-approximate minimizer of `g` on $\bigcup_{j \in \mathrm{bank}} S_j$. -/
@@ -279,19 +282,19 @@ theorem isApproxMinOn_biUnion_of_finiteBank {α ι : Type*} {g : α → ℝ} {ε
 
 end FiniteBankOracle
 
-/-! ### Concrete $3 \times 3$ / $3 \times 2$ simulation system (`sec:simulations`) -/
+/-! ### Concrete $3 \times 3$ / $3 \times 2$ simulation system (Section V) -/
 
 section SimulationSystem
 
 /-- Concrete $3 \times 3$ state transition matrix
 $A = \frac{1}{3.6} \begin{bmatrix} 1 & 0.2 & 0 \\ 0 & 1 & 0.2 \\ 0.2 & 0 & 1 \end{bmatrix}$
-from Section V (`sec:simulations`, `arXiv:2604.17686v1`). -/
+from Section V (`root.tex:445-449`, `arXiv:2604.17686v1`). -/
 noncomputable def simA : Matrix (Fin 3) (Fin 3) ℝ :=
   (1 / 3.6 : ℝ) • Matrix.of ![![1, 0.2, 0], ![0, 1, 0.2], ![0.2, 0, 1]]
 
 /-- Concrete $3 \times 2$ input matrix
 $B = \begin{bmatrix} 0 & 1 \\ 0 & 0 \\ 1 & 0 \end{bmatrix}$
-from Section V (`sec:simulations`, `arXiv:2604.17686v1`). -/
+from Section V (`root.tex:449-453`, `arXiv:2604.17686v1`). -/
 def simB : Matrix (Fin 3) (Fin 2) ℝ :=
   Matrix.of ![![0, 1], ![0, 0], ![1, 0]]
 
@@ -336,7 +339,7 @@ theorem sim_intended_domain_nonvacuous (L : ℝ) (hL : 0 < L) (T : ℕ) (hT : 0 
   rw [stateBoundOf_def]
   positivity
 
-/-- Non-convexity witness for Remark 1 (`rem:non-convex`): even when the input offset set
+/-- Non-convexity witness for Remark 1 (`root.tex:272-274`): even when the input offset set
 $\mathcal{U}$ is convex, the closed-loop steady-state manifold
 $\mathcal{Z} = \bigcup_{K \in \mathcal{K}} \mathcal{X}(K)$ can fail to be convex. -/
 theorem not_convex_closedLoopSteadyStates_witness :
@@ -452,11 +455,10 @@ theorem integral_inner_sub_expVecMeasure_eq_two_mul_witness {N : ℕ} {η barD :
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   ring
 
-/-- Counterexample witness for the omitted factor $H$ in Lemma 11 (`\eqref{eq:stab_bound}`,
+/-- Counterexample witness for the omitted factor $H$ in Lemma 11, Eq. (10) (`root.tex:545-558`,
 `README.md#formalization-notes` §1): for $H \ge 2$, $L > 0$, and $L$-Lipschitz stage costs
-$f_t(x) = L x_0$ on
-$\mathbb{R}^1$, the single-batch perturbation $F_0(x) = \sum_{r < H} f_r(x)$ satisfies
-$|F_0(e_0) - F_0(0)| = H L > L = 1 \cdot L \cdot \|e_0 - 0\|_1$. -/
+$f_t(x) = L x_0$ on $\mathbb{R}^1$, the single-batch perturbation $F_0(x) = \sum_{r < H} f_r(x)$
+satisfies $|F_0(e_0) - F_0(0)| = H L > L = 1 \cdot L \cdot \|e_0 - 0\|_1$. -/
 theorem batchCost_lipschitz_requires_H_witness {H : ℕ} (hH : 2 ≤ H) {L : ℝ} (hL : 0 < L) :
     let f : ℕ → EuclideanSpace ℝ (Fin 1) → ℝ := fun _ x ↦ L * x 0
     let e₀ : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 (1 : ℝ)
@@ -479,6 +481,242 @@ theorem batchCost_lipschitz_requires_H_witness {H : ℕ} (hH : 2 ≤ H) {L : ℝ
     rw [hl1, hb0, hbe, sub_zero, abs_of_pos (by positivity)]
     have hH2 : (2 : ℝ) ≤ (H : ℝ) := Nat.cast_le.mpr hH
     nlinarith
+
+/-- Direct counterexample to the literal inequality in Lemma 11, Eq. (10) (`root.tex:545-558`)
+when the factor $H$ is omitted from the first term: on the genuine $1$-D closed-loop steady-state
+manifold $\mathcal{Z} = \overline{B}(0, 1)$ ($A = 0, B = 1, \gamma = \kappa = 1,
+\mathcal{U} = \overline{B}(0, 1)$, $\bar D = 1$) with $1$-Lipschitz stage costs $f_t(x) = -x_0$,
+$H = 100$, $h = 1$, $\eta = 1 / 100$, $\varepsilon = 0$, and exact measurable FTPL minimizers
+$z^0, z^1$, the expected iterate displacement $\mathbb{E}[\|z^1(\sigma) - z^0(\sigma)\|_1] =
+2 (1 - e^{-1}) > 1$ strictly exceeds $50 \eta h L N^2 \bar D + 6 \varepsilon / (h L H) = 1 / 2$. -/
+theorem batched_ftpl_stability_requires_H_witness :
+    let A : Matrix (Fin 1) (Fin 1) ℝ := 0
+    let B : Matrix (Fin 1) (Fin 1) ℝ := 1
+    let Uset : Set (EuclideanSpace ℝ (Fin 1)) := Metric.closedBall 0 1
+    let Z : Set (EuclideanSpace ℝ (Fin 1)) := closedLoopSteadyStates A B 1 1 Uset
+    let H : ℕ := 100
+    let h : ℕ := 1
+    let η : ℝ := 1 / 100
+    let L : ℝ := 1
+    let ε : ℝ := 0
+    let barD : ℝ := 1
+    let f : ℕ → EuclideanSpace ℝ (Fin 1) → ℝ := fun _ x ↦ -x 0
+    let e₀ : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 (1 : ℝ)
+    let z : ℕ → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
+      fun n σ ↦ if n = 0 then -e₀ else if σ 0 < (H : ℝ) then e₀ else -e₀
+    Z.Nonempty ∧
+      (∀ x ∈ Z, ∀ i, |x i| ≤ barD) ∧
+      (∀ t, ∀ x ∈ Z, ∀ y ∈ Z, |f t x - f t y| ≤ L * ‖x - y‖) ∧
+      Measurable (z 0) ∧
+      Measurable (z (0 + h)) ∧
+      (∀ σ, z 0 σ ∈ Z ∧ z (0 + h) σ ∈ Z) ∧
+      (∀ σ, (∀ i, 0 ≤ σ i) →
+        IsApproxMinOn (fun x ↦ inner ℝ σ x + ∑ m ∈ Finset.range 0, batchCost H f m x)
+          Z ε (z 0 σ)) ∧
+      (∀ σ, (∀ i, 0 ≤ σ i) →
+        IsApproxMinOn (fun x ↦ inner ℝ σ x + ∑ m ∈ Finset.range (0 + h), batchCost H f m x)
+          Z ε (z (0 + h) σ)) ∧
+      50 * η * (h : ℝ) * L * ((1 : ℕ) : ℝ) ^ 2 * barD +
+          6 * ε / ((h : ℝ) * L * (H : ℝ)) <
+        ∫ σ, l1Norm (z (0 + h) σ - z 0 σ) ∂(expVecMeasure 1 η) := by
+  intro A B Uset Z H h η L ε barD f e₀ z
+  have h1 : ‖(1 : Matrix (Fin 1) (Fin 1) ℝ)‖ = 1 := by
+    rw [← Matrix.diagonal_one, Matrix.l2_opNorm_diagonal]
+    simp
+  have hK0 : IsStronglyStabilizing A B 1 1 0 :=
+    ⟨zero_lt_one, le_rfl, zero_le_one, 1, 0, isUnit_one, by simp [A], by simp, by simp [h1]⟩
+  have he₀_0 : e₀ 0 = 1 := by simp [e₀]
+  have hne₀_0 : (-e₀) 0 = -1 := by simp [e₀]
+  have hZ_eq : Z = Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1 := by
+    ext x
+    constructor
+    · intro hx
+      rw [Metric.mem_closedBall, dist_zero_right]
+      have hx_le := norm_le_of_mem_closedLoopSteadyStates (U := 1) hx
+        (fun v hv ↦ by simpa [Uset, Metric.mem_closedBall, dist_zero_right] using hv)
+      simpa [B, h1] using hx_le
+    · intro hx
+      refine mem_closedLoopSteadyStates_iff.mpr ⟨0, hK0, x, hx, ?_⟩
+      simp [A, B]
+  have he_mem : e₀ ∈ Z := by
+    rw [hZ_eq, Metric.mem_closedBall, dist_zero_right]
+    simp [e₀]
+  have hne_mem : -e₀ ∈ Z := by
+    rw [hZ_eq, Metric.mem_closedBall, dist_zero_right, norm_neg]
+    simp [e₀]
+  have hZ_bound : ∀ x ∈ Z, ∀ i : Fin 1, |x i| ≤ barD := by
+    intro x hx i
+    rw [hZ_eq, Metric.mem_closedBall, dist_zero_right] at hx
+    exact (Real.norm_eq_abs (x i) ▸ PiLp.norm_apply_le x i).trans hx
+  refine ⟨⟨e₀, he_mem⟩, hZ_bound, ?_, measurable_const, ?_, ?_, ?_, ?_, ?_⟩
+  · intro t x _ y _
+    have hcoord : |x 0 - y 0| ≤ ‖x - y‖ :=
+      Real.norm_eq_abs ((x - y) 0) ▸ PiLp.norm_apply_le (x - y) 0
+    have heq : |f t x - f t y| = |x 0 - y 0| := by
+      dsimp [f]
+      rw [show -x 0 - -y 0 = -(x 0 - y 0) by ring, abs_neg]
+    simpa [L, heq] using hcoord
+  · have hmeas_coord : Measurable fun σ : EuclideanSpace ℝ (Fin 1) ↦ σ 0 :=
+      (PiLp.continuous_apply 2 (fun _ : Fin 1 ↦ ℝ) 0).measurable
+    change Measurable (fun σ : EuclideanSpace ℝ (Fin 1) ↦ if σ 0 < (H : ℝ) then e₀ else -e₀)
+    exact Measurable.ite (measurableSet_lt hmeas_coord measurable_const)
+      measurable_const measurable_const
+  · intro σ
+    refine ⟨hne_mem, ?_⟩
+    dsimp [z, h]
+    split_ifs <;> assumption
+  · intro σ hσ
+    refine ⟨hne_mem, fun x hx ↦ ?_⟩
+    have hx0 : -1 ≤ x 0 := (abs_le.mp (hZ_bound x hx 0)).1
+    have hσ0 : 0 ≤ σ 0 := hσ 0
+    simp only [Finset.range_zero, Finset.sum_empty, add_zero, ε, z, ↓reduceIte,
+      PiLp.inner_apply, Fin.sum_univ_one, RCLike.inner_apply, conj_trivial]
+    rw [hne₀_0]
+    nlinarith
+  · intro σ hσ
+    refine ⟨?_, fun x hx ↦ ?_⟩
+    · dsimp [z, h]
+      split_ifs <;> assumption
+    · have hx_b := abs_le.mp (hZ_bound x hx 0)
+      have hbc : ∀ y : EuclideanSpace ℝ (Fin 1),
+          batchCost H f 0 y = -((H : ℝ) * y 0) := fun y ↦ by
+        simp [batchCost_def, f]
+      simp only [h, zero_add, Finset.range_one, Finset.sum_singleton, hbc, ε, z, Nat.one_ne_zero,
+        ↓reduceIte, PiLp.inner_apply, Fin.sum_univ_one, RCLike.inner_apply, conj_trivial]
+      split_ifs with hlt
+      · have hx_le : x 0 ≤ 1 := hx_b.2
+        rw [he₀_0]
+        nlinarith
+      · have hx_ge : -1 ≤ x 0 := hx_b.1
+        rw [hne₀_0]
+        nlinarith
+  · have hη_pos : 0 < η := by norm_num [η]
+    have : MeasureTheory.IsProbabilityMeasure (ProbabilityTheory.expMeasure η) :=
+      ProbabilityTheory.isProbabilityMeasure_expMeasure hη_pos
+    have hmp : MeasureTheory.MeasurePreserving
+        (fun σ : EuclideanSpace ℝ (Fin 1) ↦ σ 0)
+        (expVecMeasure 1 η) (ProbabilityTheory.expMeasure η) :=
+      (MeasureTheory.measurePreserving_eval (μ := fun _ : Fin 1 ↦ ProbabilityTheory.expMeasure η)
+        0).comp (measurePreserving_ofLp_expVecMeasure 1 η)
+    have h_eq_ind : (fun σ : EuclideanSpace ℝ (Fin 1) ↦ l1Norm (z (0 + h) σ - z 0 σ)) =
+        fun σ ↦ (Set.Iio (H : ℝ)).indicator (fun _ ↦ (2 : ℝ)) (σ 0) := by
+      ext σ
+      dsimp [z, h]
+      split_ifs with hlt
+      · simp only [sub_neg_eq_add, l1Norm_def, Fin.sum_univ_one, PiLp.add_apply, he₀_0,
+          Set.indicator_of_mem (Set.mem_Iio.mpr hlt)]
+        norm_num
+      · simp [Set.indicator_of_notMem (Set.mem_Iio.not.mpr hlt)]
+    have hmap : ∫ σ, l1Norm (z (0 + h) σ - z 0 σ) ∂(expVecMeasure 1 η) =
+        ∫ s, (Set.Iio (H : ℝ)).indicator (fun _ ↦ (2 : ℝ)) s ∂(ProbabilityTheory.expMeasure η) := by
+      rw [h_eq_ind]
+      have hmeas_ind : Measurable ((Set.Iio (H : ℝ)).indicator (fun _ ↦ (2 : ℝ))) :=
+        measurable_const.indicator measurableSet_Iio
+      have h1' := MeasureTheory.integral_map (μ := expVecMeasure 1 η)
+        hmp.measurable.aemeasurable hmeas_ind.aestronglyMeasurable
+      rw [hmp.map_eq] at h1'
+      exact h1'.symm
+    have hpdf_meas : Measurable (ProbabilityTheory.exponentialPDF η) :=
+      (ProbabilityTheory.measurable_exponentialPDFReal η).ennreal_ofReal
+    have hdens : ∫ s, (Set.Iio (H : ℝ)).indicator (fun _ ↦ (2 : ℝ)) s
+          ∂(ProbabilityTheory.expMeasure η) =
+        ∫ s, (Set.Ico (0 : ℝ) (H : ℝ)).indicator (fun s ↦ 2 * (η * Real.exp (-(η * s)))) s := by
+      rw [ProbabilityTheory.expMeasure, ProbabilityTheory.gammaMeasure,
+        show ProbabilityTheory.gammaPDF 1 η = ProbabilityTheory.exponentialPDF η from rfl,
+        integral_withDensity_eq_integral_toReal_smul hpdf_meas
+          (MeasureTheory.ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+      congr 1
+      ext s
+      rw [smul_eq_mul, toReal_exponentialPDF_eq hη_pos]
+      by_cases hs0 : 0 ≤ s <;> by_cases hsH : s < (H : ℝ)
+      · simp [Set.indicator, hs0, hsH]
+        ring
+      · simp [Set.indicator, hs0, hsH]
+      · simp [Set.indicator, hs0, hsH]
+      · simp [Set.indicator, hs0, hsH]
+    have hval : ∫ s, (Set.Ico (0 : ℝ) (H : ℝ)).indicator
+          (fun s ↦ 2 * (η * Real.exp (-(η * s)))) s =
+        2 * (1 - Real.exp (-1)) := by
+      rw [MeasureTheory.integral_indicator measurableSet_Ico,
+        MeasureTheory.integral_Ico_eq_integral_Ioc,
+        ← intervalIntegral.integral_of_le (by norm_num [H])]
+      have hderiv : ∀ s ∈ Set.uIcc (0 : ℝ) (H : ℝ),
+          HasDerivAt (fun t ↦ -2 * Real.exp (-(η * t))) (2 * (η * Real.exp (-(η * s)))) s := by
+        intro s _
+        have hd := ((hasDerivAt_id s).const_mul η).neg.exp.const_mul (-2 : ℝ)
+        rw [show 2 * (η * Real.exp (-(η * s))) = -2 * (Real.exp (-(η * s)) * -(η * 1)) by ring]
+        exact hd
+      have hint : IntervalIntegrable (fun s ↦ 2 * (η * Real.exp (-(η * s))))
+          MeasureTheory.volume 0 (H : ℝ) :=
+        ((Real.continuous_exp.comp (continuous_const.mul continuous_id).neg).const_mul
+          η |>.const_mul 2).intervalIntegrable 0 (H : ℝ)
+      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
+      norm_num [η, H]
+      ring_nf
+    have hexp_lt : Real.exp (-1 : ℝ) < 1 / 2 := by
+      have h2_lt : (2 : ℝ) < Real.exp 1 := by
+        linarith [Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)]
+      rw [Real.exp_neg, ← one_div]
+      exact one_div_lt_one_div_of_lt (by norm_num) h2_lt
+    rw [hmap, hdens, hval]
+    norm_num [η, h, L, barD, ε, H]
+    linarith
+
+/-- Counterexample witness for Assumption 5 (`root.tex:293-296`) vs. Appendix C
+(`root.tex:639, 644-647`, `README.md#formalization-notes` §3): the quadratic stage cost
+$f(x) = \frac{1}{2} L x_0^2$ on $\mathbb{R}^1$ satisfies literal Assumption 5
+($\|\nabla f(x)\| \le L D$ for all $D \ge 0$ and $\|x\| \le D$), yet for $\bar D > 2$ it fails to
+be $L$-Lipschitz on $\overline{B}(0, \bar D)$ and instead has Lipschitz constant $L \bar D$. -/
+theorem gradient_bound_lipschitz_requires_barD_witness {L barD : ℝ} (hL : 0 < L)
+    (hbarD : 2 < barD) :
+    let f : EuclideanSpace ℝ (Fin 1) → ℝ := fun x ↦ (1 / 2 : ℝ) * L * (x 0) ^ 2
+    let e₀ : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 (1 : ℝ)
+    (∀ D : ℝ, 0 ≤ D → ∀ x ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) D,
+      DifferentiableAt ℝ f x ∧ ‖gradient f x‖ ≤ L * D) ∧
+      (barD • e₀) ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) barD ∧
+      (0 : EuclideanSpace ℝ (Fin 1)) ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) barD ∧
+      L * ‖barD • e₀ - 0‖ < |f (barD • e₀) - f 0| := by
+  intro f e₀
+  let proj0 : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ := PiLp.proj 2 (fun _ : Fin 1 ↦ ℝ) 0
+  have hgrad : ∀ x : EuclideanSpace ℝ (Fin 1),
+      HasGradientAt f ((L * x 0) • e₀) x := fun x ↦ by
+    have hcoord : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 1) ↦ y 0) proj0 x :=
+      proj0.hasFDerivAt
+    have hsq : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 1) ↦ (y 0) ^ 2)
+        ((2 * x 0) • proj0) x := by
+      convert hcoord.mul hcoord using 1
+      · ext y; simp [pow_two]
+      · ext y; simp; ring
+    have hf : HasFDerivAt f (((1 / 2 : ℝ) * L) • ((2 * x 0) • proj0)) x :=
+      hsq.const_smul ((1 / 2 : ℝ) * L)
+    rw [hasGradientAt_iff_hasFDerivAt]
+    convert hf using 1
+    ext y
+    simp [proj0, e₀, PiLp.inner_apply]
+    ring
+  refine ⟨fun D _ x hx ↦ ?_, ?_, Metric.mem_closedBall_self (by linarith), ?_⟩
+  · have hg := hgrad x
+    refine ⟨hg.differentiableAt, ?_⟩
+    rw [hg.gradient]
+    have hx_norm : ‖x‖ ≤ D := by simpa [Metric.mem_closedBall, dist_zero_right] using hx
+    have hx0 : |x 0| ≤ D := (Real.norm_eq_abs (x 0) ▸ PiLp.norm_apply_le x 0).trans hx_norm
+    have he₀ : ‖e₀‖ = 1 := by simp [e₀]
+    rw [norm_smul, he₀, mul_one, Real.norm_eq_abs, abs_mul, abs_of_pos hL]
+    exact mul_le_mul_of_nonneg_left hx0 hL.le
+  · rw [Metric.mem_closedBall, dist_zero_right, norm_smul]
+    simp [e₀, abs_of_pos (by linarith : 0 < barD)]
+  · have he₀ : ‖e₀‖ = 1 := by simp [e₀]
+    have hnorm : ‖barD • e₀ - 0‖ = barD := by
+      rw [sub_zero, norm_smul, he₀, mul_one, Real.norm_eq_abs, abs_of_pos (by linarith)]
+    have hval : |f (barD • e₀) - f 0| = (1 / 2 : ℝ) * L * barD ^ 2 := by
+      have he₀_0 : e₀ 0 = 1 := by simp [e₀]
+      have hpos : 0 ≤ (1 / 2 : ℝ) * L * barD ^ 2 := by positivity
+      have hsub : f (barD • e₀) - f 0 = (1 / 2 : ℝ) * L * barD ^ 2 := by
+        dsimp [f]
+        simp [he₀_0]
+      rw [hsub, abs_of_nonneg hpos]
+    rw [hnorm, hval]
+    nlinarith [mul_pos hL (by linarith : 0 < barD - 2)]
 
 end SimulationSystem
 

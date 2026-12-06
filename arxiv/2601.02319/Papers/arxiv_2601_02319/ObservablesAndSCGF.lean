@@ -15,13 +15,13 @@ public import Papers.arxiv_2601_02319.CoarseGraining
 public import Papers.arxiv_2601_02319.LatticeExclusion
 public import Papers.arxiv_2601_02319.MultipleExclusionEquilibrium
 public import Papers.arxiv_2601_02319.PartialExclusionAndTable1
-public import Papers.arxiv_2601_02319.DeanKawasaki
 public import Papers.arxiv_2601_02319.BrownianHydrodynamics
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
+import Papers.arxiv_2601_02319.DeanKawasaki
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul

@@ -171,7 +171,7 @@ theorem proved in this formalization.
 - **Source**: https://arxiv.org/abs/2608.03737 (`arXiv:2608.03737v1`); arXiv cs.CR (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -201,13 +201,15 @@ counterexample on strictly positive discrete Markov kernels and a sharp amended 
 | [`SparseCharacterization.lean`](Papers/arxiv_2608_03737/SparseCharacterization.lean) | Sec. 4.2.2 (Theorem 4.3), App. E (Corollary E.1), App. A (Algorithm 3, HCC) | `fixedSubsetUpperFn_le_fixedSubsetOptVal`, `fixedSubsetOptVal_mono_deltas`, `pairwiseCPL_le_alphaGammaDeltaCPL`, `pairwiseCPL_le_sparse_alphaGammaDeltaCPL`, `exists_probDist_eq_alphaGammaDeltaCPL`, `cplObjective_thresholdSubset_eq_maxCplObjective` |
 | [`CalibrationAndTriad.lean`](Papers/arxiv_2608_03737/CalibrationAndTriad.lean) | Sec. 4.2.4 (Theorem 4.4), App. F (Proposition F.1, Lemma F.2, Proposition F.3) | `calibratedBeta`, `calibratedGPrime`, `optGPrime_calibratedBeta_eq_calibratedGPrime`, `calibratedAltObj_mono_of_nonneg`, `calibratedGPrime_ge_of_le`, `alphaGammaDeltaCPL_calibratedBeta_pairwiseCPL_at_eps0`, `alphaGammaDeltaCPL_calibratedBeta_optimalCPL_at_eps0`, `pairwiseCPL_le_calibrated_alphaGammaDeltaCPL`, `optimalCPL_le_calibrated_alphaGammaDeltaCPL` |
 | [`DependencyTriad.lean`](Papers/arxiv_2608_03737/DependencyTriad.lean) | Sec. 4.2.4 (Corollary 4.5, Corollary 4.6, Corollary 4.7), Algorithm 2, App. G, App. H, App. I, App. J (Corollary J.1) | `limitCalibratedBeta`, `limitCalibratedBeta_posExcess_nonneg`, `tendsto_calibratedBeta_nhdsWithin_zero`, `limitCalibratedBeta_posExcess_le_sparseGammaParam`, `dependencyTriadCPL`, `pairwiseCPL_le_limit_dependencyTriadCPL`, `dependencyTriadCPL_mono_beta`, `dependencyTriadCPL_sup_bounds` |
-| [`DistributionalUncertainty.lean`](Papers/arxiv_2608_03737/DistributionalUncertainty.lean) | Sec. 2.3, Sec. 3.1 (bilinear-fractional CPL optimization), Sec. 4.3 (Theorem 4.8), Sec. 5.1 (Definition 5.1), App. J | `uncertaintyAlpha`, `uncertaintyDelta`, `uncertaintyPhi`, `uncertaintyBeta`, `uncertaintyPhi_eq_sSup`, `uncertainty_limitCalibratedBeta_denom_neg`, `optimalCPL_le_uncertainty_dependencyTriadCPL`, `cplObjective_le_exp_uncertainty_dependencyTriadCPL`, `optimalCPL_le_eps_of_uncertaintyDelta_eq_one` |
-| [`UncertaintyAlgorithms.lean`](Papers/arxiv_2608_03737/UncertaintyAlgorithms.lean) | Sec. 5.2 & App. J (Algorithm 1, McCormick LP relaxation), Sec. 5.4 (range and standard-deviation uncertainty estimators), App. K (calibration loss), and `## Formalization Notes` counterexamples | `max_zero_sub_le_mccormickEnvelope`, `uncertaintyPairPhi_le_of_mccormick_ub`, `optimalCPL_le_algorithm1_dependencyTriadCPL`, `isMatrixWithinUncertainty_rangeUncertainty`, `isMatrixWithinUncertainty_mean_rangeUncertainty`, `splBudget_isCalibrationFeasible`, `counterexample_corJ1_neg_beta` |
+| [`DistributionalUncertainty.lean`](Papers/arxiv_2608_03737/DistributionalUncertainty.lean) | Sec. 2.3, Sec. 3.1 (bilinear-fractional CPL optimization), Sec. 4.3 (Theorem 4.8), Sec. 5.1 (Definition 5.1), App. J | `uncertaintyAlpha`, `uncertaintyDelta`, `uncertaintyPhi`, `uncertaintyBeta`, `uncertaintyPhi_eq_sSup`, `uncertainty_limitCalibratedBeta_denom_neg`, `optimalCPL_le_uncertainty_dependencyTriadCPL`, `cplObjective_le_exp_uncertainty_dependencyTriadCPL`, `optimalCPL_le_eps_of_uncertaintyDelta_eq_one`, `uncertaintyAlpha_zero` |
+| [`UncertaintyAlgorithms.lean`](Papers/arxiv_2608_03737/UncertaintyAlgorithms.lean) | Sec. 5.2 & App. J (Algorithm 1, McCormick LP relaxation), Sec. 5.4 (range and standard-deviation uncertainty estimators), App. K (calibration loss), and `## Formalization Notes` counterexamples | `max_zero_sub_le_mccormickEnvelope`, `uncertaintyPairPhi_le_of_mccormick_ub`, `optimalCPL_le_algorithm1_dependencyTriadCPL`, `exists_nondegenerate_algorithm1_witness`, `isMatrixWithinUncertainty_rangeUncertainty`, `isMatrixWithinUncertainty_mean_rangeUncertainty`, `splBudget_isCalibrationFeasible`, `counterexample_corJ1_neg_beta` |
 
-## Entry Point
+## Importing the Modules
 
-Import the full formalization via [`Papers/arxiv_2608_03737.lean`](Papers/arxiv_2608_03737/):
+Import concrete leaf modules directly (no umbrella module is used):
 
 ```lean
-import Papers.arxiv_2608_03737
+import Papers.arxiv_2608_03737.RatioApproximation
+import Papers.arxiv_2608_03737.SparseCharacterization
+import Papers.arxiv_2608_03737.UncertaintyAlgorithms
 ```

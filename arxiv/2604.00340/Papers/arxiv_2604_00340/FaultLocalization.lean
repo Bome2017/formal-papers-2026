@@ -27,86 +27,76 @@ aliasing, and LANSCE 805 MHz joint observer benchmark from Section V and Tables 
 Baker et al., *Extended State Observer for Localized Fault Awareness in RF Accelerating Structures*,
 `arXiv:2604.00340v1`:
 
-1. **Cavity amplitude and phase regulation error metrics (`Dynamics.cavityAmplitude`,
-   `Dynamics.amplitudeError`, `Dynamics.phaseError`)**: Euclidean cavity field amplitude
-   `√(x 0 ^ 2 + x 1 ^ 2)` (rotation-invariant under `Dynamics.iqExactRot` and equal to `‖z‖` on
-   `Dynamics.iqEquiv z`), amplitude regulation error, phase regulation error, and the exact
-   analytical contrast at equilibrium:
+1. **Cavity amplitude and phase regulation error metrics (`cavityAmplitude`, `amplitudeError`,
+   `phaseError`)**: Euclidean cavity field amplitude `√(x 0 ^ 2 + x 1 ^ 2)` (rotation-invariant
+   under `iqExactRot` and equal to `‖z‖` on `iqEquiv z`), amplitude regulation error, phase
+   regulation error, and the exact analytical contrast at equilibrium:
    - under exact receiver phase rotation `iqExactRot φRec`, the standard uncompensated ESO
      achieves zero amplitude error but incurs exact phase error `-φRec`
-     (`Dynamics.standardEso_eq_of_iqExactRot_equilibrium`,
-     `Dynamics.standardEso_amplitudeError_eq_zero`,
-     `Dynamics.standardEso_phaseError_eq_neg_drift`);
+     (`standardEso_eq_of_iqExactRot_equilibrium`, `standardEso_amplitudeError_eq_zero`,
+     `standardEso_phaseError_eq_neg_drift`);
    - under linearized receiver matrix `cavityMeasMat φRec`, standard ESO equilibrium equals the
-     true setpoint `xStar ≠ 0` if and only if `φRec = 0`
-     (`Dynamics.standardEso_eq_inv_cavityMeasMat`,
-     `Dynamics.standardEso_eq_setpoint_iff_zero_drift`);
+     true setpoint `xStar ≠ 0` if and only if `φRec = 0` (`standardEso_eq_inv_cavityMeasMat`,
+     `standardEso_eq_setpoint_iff_zero_drift`);
    - the proposed receiver-aligned ESO achieves exact setpoint tracking with zero amplitude and
-     phase errors (`Dynamics.alignedEso_zero_amplitude_and_phase_error`,
-     `Dynamics.alignedEso_zero_amplitude_and_phase_error_of_drifted`).
-2. **Time-averaged drift error and false-localization likelihood (`Dynamics.timeAvgAbsError`,
-   `Dynamics.IsFalseLocalizationEvent`, `Dynamics.falseLocalizationProb`)**: guarded finite-horizon
-   time-averaged estimation error over `Fin K` (`[NeZero K]`), threshold exceedance predicate, and
-   empirical Monte Carlo exceedance fraction over `Fin M` (`[NeZero M]`), with nonnegativity,
-   unit upper bound, threshold antitonicity, and exact zero value on identical trajectories.
+     phase errors (`alignedEso_zero_amplitude_and_phase_error`,
+     `alignedEso_zero_amplitude_and_phase_error_of_drifted`).
+2. **Time-averaged drift error and false-localization likelihood (`timeAvgAbsError`,
+   `IsFalseLocalizationEvent`, `falseLocalizationProb`)**: guarded finite-horizon time-averaged
+   estimation error over `Fin K` (`[NeZero K]`), threshold exceedance predicate, and empirical Monte
+   Carlo exceedance fraction over `Fin M` (`[NeZero M]`), with nonnegativity, unit upper bound,
+   threshold antitonicity, and exact zero value on identical trajectories.
 3. **Multi-channel steady-state fault separability vs single-pickup aliasing
-   (`Dynamics.multiChannelSteadyObs`, `Dynamics.multiChannelExactRotObs`)**: global injectivity
-   of the three-channel observation map `(uFwd, uRefl, y)` across all `(φFwd, Δω, φRec) ∈ ℝ³`
-   for linearized rotations (`Dynamics.multiChannelSteadyObs_injective`) and across
-   `(-π / 2, π / 2) × ℝ × (-π / 2, π / 2)` for exact rotations
-   (`Dynamics.multiChannelExactRotObs_injective_on`), contrasted with three pairwise-distinct
+   (`multiChannelSteadyObs`, `multiChannelExactRotObs`)**: global injectivity of the three-channel
+   observation map `(uFwd, uRefl, y)` across all `(φFwd, Δω, φRec) ∈ ℝ³` for linearized rotations
+   (`multiChannelSteadyObs_injective`) and across `(-π / 2, π / 2) × ℝ × (-π / 2, π / 2)` for
+   exact rotations (`multiChannelExactRotObs_injective_on`), contrasted with three pairwise-distinct
    constant single-pickup fault configurations producing identical state and pickup trajectories
-   (`Dynamics.exists_aliased_fault_channels_single_pickup`,
-   `Dynamics.singlePickupEstimator_falseLocalization_of_aliased`).
+   (`exists_aliased_fault_channels_single_pickup`,
+   `singlePickupEstimator_falseLocalization_of_aliased`).
 4. **LANSCE 805 MHz joint observer and fault-awareness benchmark
-   (`Dynamics.lansce805MHz_observer_fault_benchmark`)**: simultaneous verification of positive
+   (`lansce805MHz_observer_fault_benchmark`)**: simultaneous verification of positive
    half-bandwidth, discrete Euler stability, proposed and standard `4 × 4` ESO Schur stability,
    multi-channel fault separability, sub-bandwidth detuning convergence, and receiver-drift phase
    error contrast on the Table I–II LANSCE parameters.
 
 ## Main declarations
 
-- `Dynamics.cavityAmplitude`, `Dynamics.cavityAmplitude_zero`, `Dynamics.cavityAmplitude_nonneg`,
-  `Dynamics.cavityAmplitude_sq`, `Dynamics.cavityAmplitude_eq_zero_iff`,
-  `Dynamics.cavityAmplitude_iqExactRot`, `Dynamics.cavityAmplitude_iqEquiv`.
-- `Dynamics.amplitudeError`, `Dynamics.amplitudeError_self`, `Dynamics.phaseError`,
-  `Dynamics.phaseError_self`.
-- `Dynamics.standardEso_eq_of_iqExactRot_equilibrium`,
-  `Dynamics.standardEso_amplitudeError_eq_zero`, `Dynamics.standardEso_phaseError_eq_neg_drift`,
-  `Dynamics.standardEso_eq_inv_cavityMeasMat`, `Dynamics.standardEso_eq_setpoint_iff_zero_drift`,
-  `Dynamics.alignedEso_zero_amplitude_and_phase_error`,
-  `Dynamics.alignedEso_zero_amplitude_and_phase_error_of_drifted`.
-- `Dynamics.timeAvgAbsError`, `Dynamics.timeAvgAbsError_nonneg`, `Dynamics.timeAvgAbsError_symm`,
-  `Dynamics.timeAvgAbsError_eq_zero_iff`, `Dynamics.timeAvgAbsError_triangle`,
-  `Dynamics.timeAvgAbsError_const`, `Dynamics.IsFalseLocalizationEvent`,
-  `Dynamics.falseLocalizationProb`, `Dynamics.falseLocalizationProb_nonneg`,
-  `Dynamics.falseLocalizationProb_le_one`, `Dynamics.falseLocalizationProb_antitone`,
-  `Dynamics.falseLocalizationProb_self_eq_zero`.
-- `Dynamics.multiChannelSteadyObs`, `Dynamics.multiChannelSteadyObs_injective`,
-  `Dynamics.multiChannelExactRotObs`, `Dynamics.multiChannelExactRotObs_injective_on`,
-  `Dynamics.exists_aliased_fault_channels_single_pickup`,
-  `Dynamics.singlePickupEstimator_falseLocalization_of_aliased`.
-- `Dynamics.lansce805MHz_observer_fault_benchmark`.
+- `cavityAmplitude`, `cavityAmplitude_zero`, `cavityAmplitude_nonneg`, `cavityAmplitude_sq`,
+  `cavityAmplitude_eq_zero_iff`, `cavityAmplitude_iqExactRot`, `cavityAmplitude_iqEquiv`.
+- `amplitudeError`, `amplitudeError_self`, `phaseError`, `phaseError_self`.
+- `standardEso_eq_of_iqExactRot_equilibrium`, `standardEso_amplitudeError_eq_zero`,
+  `standardEso_phaseError_eq_neg_drift`, `standardEso_eq_inv_cavityMeasMat`,
+  `standardEso_eq_setpoint_iff_zero_drift`, `alignedEso_zero_amplitude_and_phase_error`,
+  `alignedEso_zero_amplitude_and_phase_error_of_drifted`.
+- `timeAvgAbsError`, `timeAvgAbsError_nonneg`, `timeAvgAbsError_symm`,
+  `timeAvgAbsError_eq_zero_iff`, `timeAvgAbsError_triangle`, `timeAvgAbsError_const`,
+  `IsFalseLocalizationEvent`, `falseLocalizationProb`, `falseLocalizationProb_nonneg`,
+  `falseLocalizationProb_le_one`, `falseLocalizationProb_antitone`,
+  `falseLocalizationProb_self_eq_zero`.
+- `multiChannelSteadyObs`, `multiChannelSteadyObs_injective`, `multiChannelExactRotObs`,
+  `multiChannelExactRotObs_injective_on`, `exists_aliased_fault_channels_single_pickup`,
+  `singlePickupEstimator_falseLocalization_of_aliased`.
+- `lansce805MHz_observer_fault_benchmark`.
 
 ## Source correspondence
 
-- `\label{sec:mc_fault_awareness}` (`IEEE.tex`, lines 575–645):
-  - `\label{tab:system_param}`, `\label{tab:observer_param}` (lines 592–614):
-    `lansce805MHz_observer_fault_benchmark`.
-  - `\label{subsec:mc_metrics}` (lines 617–631): `cavityAmplitude`, `amplitudeError`,
+- Section V (`IEEE.tex`, lines 575–647):
+  - Tables I–II (`IEEE.tex`, lines 592–614): `lansce805MHz_observer_fault_benchmark`.
+  - Section V-B, Eq. (23) (`IEEE.tex`, lines 617–631): `cavityAmplitude`, `amplitudeError`,
     `phaseError`, `standardEso_eq_of_iqExactRot_equilibrium`,
     `standardEso_amplitudeError_eq_zero`, `standardEso_phaseError_eq_neg_drift`,
     `standardEso_eq_inv_cavityMeasMat`, `standardEso_eq_setpoint_iff_zero_drift`,
     `alignedEso_zero_amplitude_and_phase_error`,
     `alignedEso_zero_amplitude_and_phase_error_of_drifted`.
-  - `\label{subsec:mc_results}` (lines 633–645): `timeAvgAbsError`,
-    `IsFalseLocalizationEvent`, `falseLocalizationProb`, `multiChannelSteadyObs`,
-    `multiChannelSteadyObs_injective`, `multiChannelExactRotObs`,
-    `multiChannelExactRotObs_injective_on`, `exists_aliased_fault_channels_single_pickup`,
+  - Section V-C (`IEEE.tex`, lines 633–647): `timeAvgAbsError`, `IsFalseLocalizationEvent`,
+    `falseLocalizationProb`, `multiChannelSteadyObs`, `multiChannelSteadyObs_injective`,
+    `multiChannelExactRotObs`, `multiChannelExactRotObs_injective_on`,
+    `exists_aliased_fault_channels_single_pickup`,
     `singlePickupEstimator_falseLocalization_of_aliased`.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped Matrix Topology
@@ -119,16 +109,16 @@ namespace Papers.arxiv_2604_00340
 noncomputable def cavityAmplitude (x : Fin 2 → ℝ) : ℝ :=
   Real.sqrt (x 0 ^ 2 + x 1 ^ 2)
 
-/-- Definitional unfolding of `Dynamics.cavityAmplitude`. -/
+/-- Definitional unfolding of `cavityAmplitude`. -/
 theorem cavityAmplitude_def (x : Fin 2 → ℝ) :
-    cavityAmplitude x = Real.sqrt (x 0 ^ 2 + x 1 ^ 2) := rfl
+    cavityAmplitude x = Real.sqrt (x 0 ^ 2 + x 1 ^ 2) := by rfl
 
 /-- Zero IQ vector has zero cavity amplitude. -/
 @[simp]
 theorem cavityAmplitude_zero : cavityAmplitude 0 = 0 := by
   rw [cavityAmplitude_def]; simp
 
-/-- Nonnegativity of `Dynamics.cavityAmplitude`. -/
+/-- Nonnegativity of `cavityAmplitude`. -/
 theorem cavityAmplitude_nonneg (x : Fin 2 → ℝ) : 0 ≤ cavityAmplitude x :=
   Real.sqrt_nonneg _
 
@@ -146,7 +136,7 @@ theorem cavityAmplitude_eq_zero_iff {x : Fin 2 → ℝ} : cavityAmplitude x = 0 
   ext i
   fin_cases i <;> simp [h0, h1]
 
-/-- Exact planar rotation `iqExactRot θ` preserves `Dynamics.cavityAmplitude`. -/
+/-- Exact planar rotation `iqExactRot θ` preserves `cavityAmplitude`. -/
 @[simp]
 theorem cavityAmplitude_iqExactRot (θ : ℝ) (x : Fin 2 → ℝ) :
     cavityAmplitude (iqExactRot θ *ᵥ x) = cavityAmplitude x := by
@@ -154,7 +144,7 @@ theorem cavityAmplitude_iqExactRot (θ : ℝ) (x : Fin 2 → ℝ) :
     rw [cavityAmplitude_sq, cavityAmplitude_sq, dotProduct_iqExactRot_mulVec]
   nlinarith [cavityAmplitude_nonneg (iqExactRot θ *ᵥ x), cavityAmplitude_nonneg x]
 
-/-- Under `Dynamics.iqEquiv`, `cavityAmplitude (iqEquiv z)` equals the complex norm `‖z‖`. -/
+/-- Under `iqEquiv`, `cavityAmplitude (iqEquiv z)` equals the complex norm `‖z‖`. -/
 theorem cavityAmplitude_iqEquiv (z : ℂ) : cavityAmplitude (iqEquiv z) = ‖z‖ := by
   have hsq : cavityAmplitude (iqEquiv z) ^ 2 = ‖z‖ ^ 2 := by
     rw [cavityAmplitude_sq, iqEquiv_dotProduct_self, Complex.sq_norm]
@@ -164,9 +154,9 @@ theorem cavityAmplitude_iqEquiv (z : ℂ) : cavityAmplitude (iqEquiv z) = ‖z�
 noncomputable def amplitudeError (x xStar : Fin 2 → ℝ) : ℝ :=
   cavityAmplitude x - cavityAmplitude xStar
 
-/-- Definitional unfolding of `Dynamics.amplitudeError`. -/
+/-- Definitional unfolding of `amplitudeError`. -/
 theorem amplitudeError_def (x xStar : Fin 2 → ℝ) :
-    amplitudeError x xStar = cavityAmplitude x - cavityAmplitude xStar := rfl
+    amplitudeError x xStar = cavityAmplitude x - cavityAmplitude xStar := by rfl
 
 /-- Zero amplitude error when `x = xStar`. -/
 @[simp]
@@ -176,9 +166,9 @@ theorem amplitudeError_self (x : Fin 2 → ℝ) : amplitudeError x x = 0 := sub_
 noncomputable def phaseError (x xStar : Fin 2 → ℝ) : ℝ :=
   planarAngle x - planarAngle xStar
 
-/-- Definitional unfolding of `Dynamics.phaseError`. -/
+/-- Definitional unfolding of `phaseError`. -/
 theorem phaseError_def (x xStar : Fin 2 → ℝ) :
-    phaseError x xStar = planarAngle x - planarAngle xStar := rfl
+    phaseError x xStar = planarAngle x - planarAngle xStar := by rfl
 
 /-- Zero phase error when `x = xStar`. -/
 @[simp]
@@ -281,8 +271,8 @@ theorem alignedEso_zero_amplitude_and_phase_error
   rw [Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec, sub_eq_zero] at hr
   exact ⟨hr, by rw [hr, amplitudeError_self], by rw [hr, phaseError_self]⟩
 
-/-- Drifted-frame companion to `Dynamics.alignedEso_zero_amplitude_and_phase_error` using
-`Dynamics.alignedInnovationDrifted`. -/
+/-- Drifted-frame companion to `alignedEso_zero_amplitude_and_phase_error` using
+`alignedInnovationDrifted`. -/
 theorem alignedEso_zero_amplitude_and_phase_error_of_drifted
     {φRec φRecHat : ℝ} {x y xhatPred xStar : Fin 2 → ℝ}
     (hy : y = discreteBasebandOutput (cavityMeasMat φRec) x 0)
@@ -301,9 +291,9 @@ theorem alignedEso_zero_amplitude_and_phase_error_of_drifted
 noncomputable def timeAvgAbsError {K : ℕ} [NeZero K] (θHat θTrue : Fin K → ℝ) : ℝ :=
   (∑ k : Fin K, |θHat k - θTrue k|) / K
 
-/-- Definitional unfolding of `Dynamics.timeAvgAbsError`. -/
+/-- Definitional unfolding of `timeAvgAbsError`. -/
 theorem timeAvgAbsError_def {K : ℕ} [NeZero K] (θHat θTrue : Fin K → ℝ) :
-    timeAvgAbsError θHat θTrue = (∑ k : Fin K, |θHat k - θTrue k|) / K := rfl
+    timeAvgAbsError θHat θTrue = (∑ k : Fin K, |θHat k - θTrue k|) / K := by rfl
 
 /-- Zero time-averaged estimation error for identical sequences. -/
 @[simp]
@@ -311,13 +301,13 @@ theorem timeAvgAbsError_self {K : ℕ} [NeZero K] (θ : Fin K → ℝ) :
     timeAvgAbsError θ θ = 0 := by
   simp [timeAvgAbsError_def]
 
-/-- Nonnegativity of `Dynamics.timeAvgAbsError`. -/
+/-- Nonnegativity of `timeAvgAbsError`. -/
 theorem timeAvgAbsError_nonneg {K : ℕ} [NeZero K] (θHat θTrue : Fin K → ℝ) :
     0 ≤ timeAvgAbsError θHat θTrue := by
   rw [timeAvgAbsError_def]
   exact div_nonneg (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (Nat.cast_nonneg K)
 
-/-- Symmetry of `Dynamics.timeAvgAbsError`. -/
+/-- Symmetry of `timeAvgAbsError`. -/
 theorem timeAvgAbsError_symm {K : ℕ} [NeZero K] (θHat θTrue : Fin K → ℝ) :
     timeAvgAbsError θHat θTrue = timeAvgAbsError θTrue θHat := by
   rw [timeAvgAbsError_def, timeAvgAbsError_def]
@@ -333,7 +323,7 @@ theorem timeAvgAbsError_eq_zero_iff {K : ℕ} [NeZero K] {θHat θTrue : Fin K �
   refine ⟨fun h ↦ funext fun k ↦ sub_eq_zero.mp (abs_eq_zero.mp (h k (Finset.mem_univ k))),
     fun h k _ ↦ by simp [h]⟩
 
-/-- Triangle inequality for `Dynamics.timeAvgAbsError`. -/
+/-- Triangle inequality for `timeAvgAbsError`. -/
 theorem timeAvgAbsError_triangle {K : ℕ} [NeZero K] (θ₁ θ₂ θ₃ : Fin K → ℝ) :
     timeAvgAbsError θ₁ θ₃ ≤ timeAvgAbsError θ₁ θ₂ + timeAvgAbsError θ₂ θ₃ := by
   rw [timeAvgAbsError_def, timeAvgAbsError_def, timeAvgAbsError_def, ← add_div]
@@ -341,7 +331,7 @@ theorem timeAvgAbsError_triangle {K : ℕ} [NeZero K] (θ₁ θ₂ θ₃ : Fin K
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun k _ ↦ abs_sub_le (θ₁ k) (θ₂ k) (θ₃ k)
 
-/-- Evaluation of `Dynamics.timeAvgAbsError` on constant sequences over `Fin K`. -/
+/-- Evaluation of `timeAvgAbsError` on constant sequences over `Fin K`. -/
 theorem timeAvgAbsError_const {K : ℕ} [NeZero K] (c₁ c₂ : ℝ) :
     timeAvgAbsError (K := K) (fun _ ↦ c₁) (fun _ ↦ c₂) = |c₁ - c₂| := by
   have hK : (K : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne K)
@@ -353,11 +343,11 @@ threshold `τ : ℝ`. -/
 def IsFalseLocalizationEvent {K : ℕ} [NeZero K] (τ : ℝ) (θHat θTrue : Fin K → ℝ) : Prop :=
   τ < timeAvgAbsError θHat θTrue
 
-/-- Definitional unfolding of `Dynamics.IsFalseLocalizationEvent`. -/
+/-- Definitional unfolding of `IsFalseLocalizationEvent`. -/
 theorem isFalseLocalizationEvent_def {K : ℕ} [NeZero K] (τ : ℝ) (θHat θTrue : Fin K → ℝ) :
-    IsFalseLocalizationEvent τ θHat θTrue = (τ < timeAvgAbsError θHat θTrue) := rfl
+    IsFalseLocalizationEvent τ θHat θTrue = (τ < timeAvgAbsError θHat θTrue) := by rfl
 
-/-- Threshold characterization of `Dynamics.IsFalseLocalizationEvent`. -/
+/-- Threshold characterization of `IsFalseLocalizationEvent`. -/
 @[simp, grind =]
 theorem isFalseLocalizationEvent_iff {K : ℕ} [NeZero K] {τ : ℝ} {θHat θTrue : Fin K → ℝ} :
     IsFalseLocalizationEvent τ θHat θTrue ↔ τ < timeAvgAbsError θHat θTrue := Iff.rfl
@@ -370,13 +360,13 @@ noncomputable def falseLocalizationProb {M K : ℕ} [NeZero M] [NeZero K] (τ : 
     (θHat θTrue : Fin M → Fin K → ℝ) : ℝ :=
   ({m : Fin M | IsFalseLocalizationEvent τ (θHat m) (θTrue m)}.ncard : ℝ) / M
 
-/-- Definitional unfolding of `Dynamics.falseLocalizationProb`. -/
+/-- Definitional unfolding of `falseLocalizationProb`. -/
 theorem falseLocalizationProb_def {M K : ℕ} [NeZero M] [NeZero K] (τ : ℝ)
     (θHat θTrue : Fin M → Fin K → ℝ) :
     falseLocalizationProb τ θHat θTrue =
-      ({m : Fin M | IsFalseLocalizationEvent τ (θHat m) (θTrue m)}.ncard : ℝ) / M := rfl
+      ({m : Fin M | IsFalseLocalizationEvent τ (θHat m) (θTrue m)}.ncard : ℝ) / M := by rfl
 
-/-- Nonnegativity of `Dynamics.falseLocalizationProb`. -/
+/-- Nonnegativity of `falseLocalizationProb`. -/
 theorem falseLocalizationProb_nonneg {M K : ℕ} [NeZero M] [NeZero K] (τ : ℝ)
     (θHat θTrue : Fin M → Fin K → ℝ) :
     0 ≤ falseLocalizationProb τ θHat θTrue := by
@@ -394,7 +384,7 @@ theorem falseLocalizationProb_le_one {M K : ℕ} [NeZero M] [NeZero K] (τ : ℝ
     exact_mod_cast Set.ncard_le_ncard (Set.subset_univ _)
   simpa [Set.ncard_univ] using hcard
 
-/-- Antitonicity of `Dynamics.falseLocalizationProb` in the threshold `τ`. -/
+/-- Antitonicity of `falseLocalizationProb` in the threshold `τ`. -/
 theorem falseLocalizationProb_antitone {M K : ℕ} [NeZero M] [NeZero K] {τ₁ τ₂ : ℝ}
     (hτ : τ₁ ≤ τ₂) (θHat θTrue : Fin M → Fin K → ℝ) :
     falseLocalizationProb τ₂ θHat θTrue ≤ falseLocalizationProb τ₁ θHat θTrue := by
@@ -434,11 +424,12 @@ private lemma mulVec_iqExactRot_ne_zero {θ : ℝ} {v : Fin 2 → ℝ} (hv : v �
     Matrix.mulVec_zero] at hmul
   exact hv hmul
 
-private lemma mulVec_inv_detuningResolvMat_ne_zero (ωHalf Δω : ℝ) {v : Fin 2 → ℝ} (hv : v ≠ 0) :
+private lemma mulVec_inv_detuningResolvMat_ne_zero {ωHalf : ℝ} (hω : ωHalf ≠ 0) (Δω : ℝ)
+    {v : Fin 2 → ℝ} (hv : v ≠ 0) :
     (detuningResolvMat ωHalf Δω)⁻¹ *ᵥ v ≠ 0 := by
   intro h0
   have hdet : IsUnit (detuningResolvMat ωHalf Δω).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp (isUnit_detuningResolvMat ωHalf Δω)
+    (Matrix.isUnit_iff_isUnit_det _).mp (isUnit_detuningResolvMat hω Δω)
   have hmul := congr_arg (detuningResolvMat ωHalf Δω *ᵥ ·) h0
   rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec,
     Matrix.mulVec_zero] at hmul
@@ -456,16 +447,16 @@ noncomputable def multiChannelSteadyObs (κ ωHalf : ℝ) (u : Fin 2 → ℝ)
   let y := cavityMeasMat p.2.2 *ᵥ x
   (uFwd, uRefl, y)
 
-/-- Definitional unfolding of `Dynamics.multiChannelSteadyObs`. -/
+/-- Definitional unfolding of `multiChannelSteadyObs`. -/
 theorem multiChannelSteadyObs_def (κ ωHalf : ℝ) (u : Fin 2 → ℝ) (p : ℝ × ℝ × ℝ) :
     multiChannelSteadyObs κ ωHalf u p =
       (iqSmallAngleRot p.1 *ᵥ u,
         reflectedWaveModel κ (iqSmallAngleRot p.1 *ᵥ u)
           ((detuningResolvMat ωHalf p.2.1)⁻¹ *ᵥ (iqSmallAngleRot p.1 *ᵥ u)),
         cavityMeasMat p.2.2 *ᵥ
-          ((detuningResolvMat ωHalf p.2.1)⁻¹ *ᵥ (iqSmallAngleRot p.1 *ᵥ u))) := rfl
+          ((detuningResolvMat ωHalf p.2.1)⁻¹ *ᵥ (iqSmallAngleRot p.1 *ᵥ u))) := by rfl
 
-/-- Componentwise evaluation of `Dynamics.multiChannelSteadyObs` on `(φFwd, Δω, φRec)`. -/
+/-- Componentwise evaluation of `multiChannelSteadyObs` on `(φFwd, Δω, φRec)`. -/
 @[simp, grind =]
 theorem multiChannelSteadyObs_apply (κ ωHalf : ℝ) (u : Fin 2 → ℝ)
     (φFwd Δω φRec : ℝ) :
@@ -474,7 +465,7 @@ theorem multiChannelSteadyObs_apply (κ ωHalf : ℝ) (u : Fin 2 → ℝ)
         reflectedWaveModel κ (iqSmallAngleRot φFwd *ᵥ u)
           ((detuningResolvMat ωHalf Δω)⁻¹ *ᵥ (iqSmallAngleRot φFwd *ᵥ u)),
         cavityMeasMat φRec *ᵥ
-          ((detuningResolvMat ωHalf Δω)⁻¹ *ᵥ (iqSmallAngleRot φFwd *ᵥ u))) := rfl
+          ((detuningResolvMat ωHalf Δω)⁻¹ *ᵥ (iqSmallAngleRot φFwd *ᵥ u))) := by rfl
 
 /-- **Global multi-channel subsystem separability**: for nonzero coupler coupling `κ ≠ 0`,
 nonzero cavity half-bandwidth `ωHalf ≠ 0`, and nonzero drive `u ≠ 0`, the three-channel
@@ -500,7 +491,7 @@ theorem multiChannelSteadyObs_injective {κ ωHalf : ℝ} (hκ : κ ≠ 0) (hω 
     exact hrefl
   subst hΔω
   set x : Fin 2 → ℝ := (detuningResolvMat ωHalf Δω₁)⁻¹ *ᵥ uFwd
-  have hx : x ≠ 0 := mulVec_inv_detuningResolvMat_ne_zero ωHalf Δω₁ huFwd
+  have hx : x ≠ 0 := mulVec_inv_detuningResolvMat_ne_zero hω Δω₁ huFwd
   have hφRec : φRec₁ = φRec₂ := by
     rw [cavityMeasMat_def, cavityMeasMat_def, iqSmallAngleRot_eq_iqPencil,
       iqSmallAngleRot_eq_iqPencil, iqPencil_eq_iff_of_mulVec_ne_zero hx] at hy
@@ -518,16 +509,16 @@ noncomputable def multiChannelExactRotObs (κ ωHalf : ℝ) (u : Fin 2 → ℝ)
   let y := iqExactRot p.2.2 *ᵥ x
   (uFwd, uRefl, y)
 
-/-- Definitional unfolding of `Dynamics.multiChannelExactRotObs`. -/
+/-- Definitional unfolding of `multiChannelExactRotObs`. -/
 theorem multiChannelExactRotObs_def (κ ωHalf : ℝ) (u : Fin 2 → ℝ) (p : ℝ × ℝ × ℝ) :
     multiChannelExactRotObs κ ωHalf u p =
       (iqExactRot p.1 *ᵥ u,
         reflectedWaveModel κ (iqExactRot p.1 *ᵥ u)
           ((detuningResolvMat ωHalf p.2.1)⁻¹ *ᵥ (iqExactRot p.1 *ᵥ u)),
         iqExactRot p.2.2 *ᵥ
-          ((detuningResolvMat ωHalf p.2.1)⁻¹ *ᵥ (iqExactRot p.1 *ᵥ u))) := rfl
+          ((detuningResolvMat ωHalf p.2.1)⁻¹ *ᵥ (iqExactRot p.1 *ᵥ u))) := by rfl
 
-/-- Componentwise evaluation of `Dynamics.multiChannelExactRotObs` on `(φFwd, Δω, φRec)`. -/
+/-- Componentwise evaluation of `multiChannelExactRotObs` on `(φFwd, Δω, φRec)`. -/
 @[simp, grind =]
 theorem multiChannelExactRotObs_apply (κ ωHalf : ℝ) (u : Fin 2 → ℝ)
     (φFwd Δω φRec : ℝ) :
@@ -536,7 +527,7 @@ theorem multiChannelExactRotObs_apply (κ ωHalf : ℝ) (u : Fin 2 → ℝ)
         reflectedWaveModel κ (iqExactRot φFwd *ᵥ u)
           ((detuningResolvMat ωHalf Δω)⁻¹ *ᵥ (iqExactRot φFwd *ᵥ u)),
         iqExactRot φRec *ᵥ
-          ((detuningResolvMat ωHalf Δω)⁻¹ *ᵥ (iqExactRot φFwd *ᵥ u))) := rfl
+          ((detuningResolvMat ωHalf Δω)⁻¹ *ᵥ (iqExactRot φFwd *ᵥ u))) := by rfl
 
 private lemma iqExactRot_injOn_Ioo {θ₁ θ₂ : ℝ} {v : Fin 2 → ℝ} (hv : v ≠ 0)
     (h₁ : θ₁ ∈ Set.Ioo (-Real.pi / 2) (Real.pi / 2))
@@ -571,7 +562,7 @@ theorem multiChannelExactRotObs_injective_on {κ ωHalf : ℝ} (hκ : κ ≠ 0) 
     exact hrefl
   subst hΔω
   set x : Fin 2 → ℝ := (detuningResolvMat ωHalf Δω₁)⁻¹ *ᵥ uFwd
-  have hx : x ≠ 0 := mulVec_inv_detuningResolvMat_ne_zero ωHalf Δω₁ huFwd
+  have hx : x ≠ 0 := mulVec_inv_detuningResolvMat_ne_zero hω Δω₁ huFwd
   have hφRec : φRec₁ = φRec₂ := iqExactRot_injOn_Ioo hx hp₁.2 hp₂.2 hy
   subst hφRec
   rfl
@@ -708,8 +699,8 @@ private lemma falseLocalizationProb_two_ge_half {K : ℕ} [NeZero K] {τ : ℝ}
 
 /-- **Unavoidable false localization for single-pickup estimators**: any estimator observing solely
 the commanded drive `u` and pickup output `y` receives identical observations across the three
-aliased channels of `Dynamics.exists_aliased_fault_channels_single_pickup`, and therefore
-necessarily triggers `Dynamics.IsFalseLocalizationEvent` (and `1 / 2 ≤ falseLocalizationProb`) on
+aliased channels of `exists_aliased_fault_channels_single_pickup`, and therefore
+necessarily triggers `IsFalseLocalizationEvent` (and `1 / 2 ≤ falseLocalizationProb`) on
 at least one of the aliased forward-drift vs nominal-drive or detuned vs on-resonance configurations
 for every threshold `τ < |φFwd| / 2` (respectively `τ < |Δω| / 2`). -/
 theorem singlePickupEstimator_falseLocalization_of_aliased

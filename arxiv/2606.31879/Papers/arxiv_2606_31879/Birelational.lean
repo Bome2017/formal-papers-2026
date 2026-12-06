@@ -69,8 +69,8 @@ from `Mathlib.Order.UpperLower.CompleteLattice`.
     `BirelationalStructure.SeparableIn`, `BirelationalStructure.FinitelySeparableIn`,
     `BirelationalStructure.SatisfiesSet`, `BirelationalStructure.RefutesSet`,
     `BirelationalStructure.SatisfiableIn`, `BirelationalStructure.FinitelySatisfiableIn`.
-  - `\label{lem:persistence}` (`AiML.tex:419-422`): `BirelationalStructure.Forces.mono`.
-  - `\label{def:mod-sat}` (`AiML.tex:660-678`):
+  - Lemma 3.4 (`AiML.tex:419-422`): `BirelationalStructure.Forces.mono`.
+  - Definition 4.5 (`AiML.tex:660-678`):
     `BirelationalStructure.IsPositivelySaturatedSet`, `BirelationalStructure.IsSaturatedSet`,
     `BirelationalStructure.IsModallySaturated`, `BirelationalStructure.IsSaturatedSet.of_finite`,
     `BirelationalStructure.IsModallySaturated.of_finite`.
@@ -285,13 +285,14 @@ lemma forces_def (B : BirelationalStructure W K) (w : W) (φ : IntModalFormula K
       | .imp ψ χ => ∀ ⦃v : W⦄, w ≤ v → B.Forces v ψ → B.Forces v χ
       | .box ψ => ∀ ⦃v u : W⦄, w ≤ v → (v, u) ∈ B.rel → B.Forces u ψ
       | .dia ψ => ∃ v : W, (w, v) ∈ B.rel ∧ B.Forces v ψ := by
-  cases φ <;> rfl
+  let _ := B.val; cases φ <;> rfl
 
 @[simp, grind =] theorem forces_var {B : BirelationalStructure W K} {w : W} {k : K} :
     B.Forces w (.var k) ↔ w ∈ B.val k := Iff.rfl
-@[simp] theorem forces_bot (B : BirelationalStructure W K) (w : W) : ¬ B.Forces w .bot := id
+@[simp] theorem forces_bot (B : BirelationalStructure W K) (w : W) : ¬ B.Forces w .bot :=
+  fun (h : B.Forces w .bot) ↦ h
 @[simp] theorem forces_top (B : BirelationalStructure W K) (w : W) : B.Forces w .top :=
-  fun _ _ h ↦ h
+  fun _ _ (h : B.Forces _ .bot) ↦ h
 @[simp, grind =] theorem forces_and {B : BirelationalStructure W K} {w : W}
     {φ ψ : IntModalFormula K} : B.Forces w (φ.and ψ) ↔ B.Forces w φ ∧ B.Forces w ψ := Iff.rfl
 @[simp, grind =] theorem forces_or {B : BirelationalStructure W K} {w : W}
@@ -327,7 +328,7 @@ theorem forces_box_iff_relUpSucc {B : BirelationalStructure W K} {w : W}
     B.Forces w φ.box ↔ ∀ u ∈ B.relUpSucc w, B.Forces u φ :=
   ⟨fun h _ ⟨_, hwv, hvu⟩ ↦ h hwv hvu, fun h _ u hwv hvu ↦ h u ⟨_, hwv, hvu⟩⟩
 
-/-- Persistence (`\label{lem:persistence}`, `AiML.tex:419-422`): if `w ≤ v` and `B.Forces w φ`,
+/-- Persistence (Lemma 3.4, `AiML.tex:419-422`): if `w ≤ v` and `B.Forces w φ`,
 then `B.Forces v φ`. -/
 theorem Forces.mono {B : BirelationalStructure W K} {w v : W} (hwv : w ≤ v)
     {φ : IntModalFormula K} (h : B.Forces w φ) : B.Forces v φ := by
@@ -373,7 +374,7 @@ theorem modalEquiv_iff {B₁ : BirelationalStructure W₁ K} {w₁ : W₁}
 
 /-- Modal equivalence is reflexive. -/
 theorem ModalEquiv.refl (B : BirelationalStructure W K) (w : W) : ModalEquiv B w B w :=
-  fun _ ↦ Iff.rfl
+  fun φ ↦ by rw [B.forces_def]
 
 /-- Modal equivalence is symmetric. -/
 theorem ModalEquiv.symm {B₁ : BirelationalStructure W₁ K} {w₁ : W₁}
@@ -447,8 +448,7 @@ lemma finitelySeparableIn_def (B : BirelationalStructure W K) (U : Set W)
     B.FinitelySeparableIn U Γ Δ =
       (∀ (Γ' Δ' : Finset (IntModalFormula K)),
         (Γ' : Set (IntModalFormula K)) ⊆ Γ → (Δ' : Set (IntModalFormula K)) ⊆ Δ →
-          B.SeparableIn U (Γ' : Set (IntModalFormula K)) (Δ' : Set (IntModalFormula K))) := by
-  rfl
+          B.SeparableIn U (Γ' : Set (IntModalFormula K)) (Δ' : Set (IntModalFormula K))) := by rfl
 
 @[simp, grind =]
 theorem finitelySeparableIn_iff {B : BirelationalStructure W K} {U : Set W}
@@ -559,7 +559,7 @@ theorem SatisfiableIn.finitelySatisfiableIn {B : BirelationalStructure W K} {U :
     B.FinitelySatisfiableIn U Ω :=
   SeparableIn.finitelySeparableIn h
 
-/-- A subset `X : Set W` is *positively saturated* in `B` (`\label{def:mod-sat}`,
+/-- A subset `X : Set W` is *positively saturated* in `B` (Definition 4.5,
 `AiML.tex:666-668`) if every formula set finitely satisfiable in `X` is satisfiable in `X`. -/
 def IsPositivelySaturatedSet (B : BirelationalStructure W K) (X : Set W) : Prop :=
   ∀ Φ : Set (IntModalFormula K), B.FinitelySatisfiableIn X Φ → B.SatisfiableIn X Φ
@@ -567,15 +567,14 @@ def IsPositivelySaturatedSet (B : BirelationalStructure W K) (X : Set W) : Prop 
 /-- Definitional expansion of `BirelationalStructure.IsPositivelySaturatedSet`. -/
 lemma isPositivelySaturatedSet_def (B : BirelationalStructure W K) (X : Set W) :
     B.IsPositivelySaturatedSet X =
-      (∀ Φ : Set (IntModalFormula K), B.FinitelySatisfiableIn X Φ → B.SatisfiableIn X Φ) := by
-  rfl
+      (∀ Φ : Set (IntModalFormula K), B.FinitelySatisfiableIn X Φ → B.SatisfiableIn X Φ) := by rfl
 
 @[simp, grind =]
 theorem isPositivelySaturatedSet_iff {B : BirelationalStructure W K} {X : Set W} :
     B.IsPositivelySaturatedSet X ↔
       ∀ Φ : Set (IntModalFormula K), B.FinitelySatisfiableIn X Φ → B.SatisfiableIn X Φ := Iff.rfl
 
-/-- A subset `X : Set W` is *saturated* in `B` (`\label{def:mod-sat}`, `AiML.tex:669-670`) if
+/-- A subset `X : Set W` is *saturated* in `B` (Definition 4.5, `AiML.tex:669-670`) if
 every consecution finitely separable in `X` is separable in `X`. -/
 def IsSaturatedSet (B : BirelationalStructure W K) (X : Set W) : Prop :=
   ∀ Φ Ψ : Set (IntModalFormula K), B.FinitelySeparableIn X Φ Ψ → B.SeparableIn X Φ Ψ
@@ -583,8 +582,7 @@ def IsSaturatedSet (B : BirelationalStructure W K) (X : Set W) : Prop :=
 /-- Definitional expansion of `BirelationalStructure.IsSaturatedSet`. -/
 lemma isSaturatedSet_def (B : BirelationalStructure W K) (X : Set W) :
     B.IsSaturatedSet X =
-      (∀ Φ Ψ : Set (IntModalFormula K), B.FinitelySeparableIn X Φ Ψ → B.SeparableIn X Φ Ψ) := by
-  rfl
+      (∀ Φ Ψ : Set (IntModalFormula K), B.FinitelySeparableIn X Φ Ψ → B.SeparableIn X Φ Ψ) := by rfl
 
 @[simp, grind =]
 theorem isSaturatedSet_iff {B : BirelationalStructure W K} {X : Set W} :
@@ -632,7 +630,7 @@ theorem IsPositivelySaturatedSet.of_finite {B : BirelationalStructure W K} {X : 
     (hX : X.Finite) : B.IsPositivelySaturatedSet X :=
   (IsSaturatedSet.of_finite hX).isPositivelySaturatedSet
 
-/-- A birelational model `B` is *modally saturated* (`\label{def:mod-sat}`, `AiML.tex:672-678`)
+/-- A birelational model `B` is *modally saturated* (Definition 4.5, `AiML.tex:672-678`)
 if for every world `w : W`, `B.relSucc w` is positively saturated while `Set.Ici w` and
 `B.relUpSucc w` are both saturated. -/
 def IsModallySaturated (B : BirelationalStructure W K) : Prop :=
@@ -684,8 +682,8 @@ theorem IsModallySaturated.of_finite_sets {B : BirelationalStructure W K}
 /-- Every birelational model over a finite world poset `W` is modally saturated. -/
 theorem IsModallySaturated.of_finite [Finite W] (B : BirelationalStructure W K) :
     B.IsModallySaturated :=
-  IsModallySaturated.of_finite_sets (fun _ ↦ Set.toFinite _) (fun _ ↦ Set.toFinite _)
-    (fun _ ↦ Set.toFinite _)
+  IsModallySaturated.of_finite_sets (B := B)
+    (fun _ ↦ Set.toFinite _) (fun _ ↦ Set.toFinite _) (fun _ ↦ Set.toFinite _)
 
 end ConsecutionsAndSaturation
 

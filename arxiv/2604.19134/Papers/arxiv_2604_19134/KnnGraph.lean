@@ -64,6 +64,7 @@ section KnnGraph
 
 /-- The complete bipartite graph $K_{n,n}$ on vertex set `Fin n ⊕ Fin n` with equal partite sets of
 size `n`. -/
+@[nolint defsWithUnderscore]
 def knnGraph (n : ℕ) : SimpleGraph (Fin n ⊕ Fin n) :=
   completeBipartiteGraph (Fin n) (Fin n)
 
@@ -75,6 +76,7 @@ theorem knnGraph_adj (n : ℕ) (x y : Fin n ⊕ Fin n) :
     (knnGraph n).Adj x y ↔ (x.isLeft ∧ y.isRight) ∨ (x.isRight ∧ y.isLeft) := by rfl
 
 /-- Decidable adjacency instance for `knnGraph n`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelKnnGraphAdj (n : ℕ) : DecidableRel (knnGraph n).Adj :=
   fun x y ↦ inferInstanceAs (Decidable ((x.isLeft ∧ y.isRight) ∨ (x.isRight ∧ y.isLeft)))
 
@@ -173,6 +175,7 @@ theorem isTheta_knnMeasurementTime_sqrt_card_dart :
 
 /-- Automorphism of $K_{n,n}$ induced by independent permutations `π₁, π₂ : Equiv.Perm (Fin n)` of
 the two partite sets. -/
+@[nolint defsWithUnderscore]
 def knnCongrIso {n : ℕ} (π₁ π₂ : Equiv.Perm (Fin n)) : knnGraph n ≃g knnGraph n where
   toEquiv := Equiv.sumCongr π₁ π₂
   map_rel_iff' := by
@@ -180,6 +183,7 @@ def knnCongrIso {n : ℕ} (π₁ π₂ : Equiv.Perm (Fin n)) : knnGraph n ≃g k
     cases x <;> cases y <;> simp [knnGraph_adj]
 
 /-- Automorphism of $K_{n,n}$ swapping the two partite sets via `Equiv.sumComm`. -/
+@[nolint defsWithUnderscore]
 def knnCommIso (n : ℕ) : knnGraph n ≃g knnGraph n where
   toEquiv := Equiv.sumComm (Fin n) (Fin n)
   map_rel_iff' := by
@@ -258,6 +262,7 @@ section KnnDiscriminantEntries
 
 /-- The unique left-part vertex index `i₀ : Fin n` incident to an arc `a : (knnGraph n).Dart`
 (so `Sum.inl i₀ ∈ {a.fst, a.snd}`). -/
+@[nolint defsWithUnderscore]
 def knnDartLeft {n : ℕ} (a : (knnGraph n).Dart) : Fin n :=
   match a with
   | ⟨(Sum.inl i, _), _⟩ => i
@@ -266,6 +271,7 @@ def knnDartLeft {n : ℕ} (a : (knnGraph n).Dart) : Fin n :=
 
 /-- The unique right-part vertex index `j₀ : Fin n` incident to an arc `a : (knnGraph n).Dart`
 (so `Sum.inr j₀ ∈ {a.fst, a.snd}`). -/
+@[nolint defsWithUnderscore]
 def knnDartRight {n : ℕ} (a : (knnGraph n).Dart) : Fin n :=
   match a with
   | ⟨(_, Sum.inr j), _⟩ => j

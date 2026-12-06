@@ -34,9 +34,9 @@ and Flexibility"* (`arXiv:2601.13883v1`), under standard Lean axioms (`propext`,
   `tnNtn_theorem1_optimality_preservation_all_policies`,
   `tnNtn_theorem1_optimality_preservation_bsFactored`,
   `tnNtn_stepwise_isFeasibleP1_of_avgCost_le_zero`.
-- **Action-dependent kernel erratum counterexamples**: `erratumKernel`, `erratumGroupReward`,
-  `erratumGlobalReward`, `genRL2Objective`, `pairSeqPolicy`,
-  `erratum_satisfiesRewardDecomposition`, `counterexample_lemma2_action_dependent_kernel`,
+- **Action-dependent kernel counterexamples**: `erratumKernel`, `erratumGroupReward`,
+  `erratumGlobalReward`, `genRL2Objective`, `pairSeqPolicy`, `erratum_satisfiesRewardDecomposition`,
+  `counterexample_lemma2_action_dependent_kernel`,
   `counterexample_theorem1_action_dependent_kernel`.
 - **Coexisting TN-NTN benchmark system and joint non-vacuity witness**: `benchmarkTNNTNSystem`,
   `benchmarkSRBDecomposition`, `benchmarkChannelState`, `benchmarkDecomposedAction`,
@@ -47,8 +47,8 @@ and Flexibility"* (`arXiv:2601.13883v1`), under standard Lean axioms (`propext`,
 - `Mainfile.tex`:
   - Section III-C1 (`Mainfile.tex:237`): `isOptimalRL1All_pure_of_forall_max`,
     `forall_reward_le_of_isOptimalRL1All`.
-  - Section III-B & III-C2 (`\label{lemma:obj_decomposition}`, Theorem 1, Claim 1) and
-    Section III-D (`\label{proposition:discounted_to_avg}`, Eqs. (11)–(14)):
+  - Section III-B & III-C2 (Lemma 1, Theorem 1, Claim 1) and
+    Section III-D (Proposition 1, Eqs. (11)–(14)):
     `tnNtn_lemma1_obj_decomposition`, `tnNtn_theorem1_optimality_preservation`,
     `tnNtn_theorem1_optimality_preservation_all_policies`,
     `tnNtn_theorem1_optimality_preservation_bsFactored`,
@@ -59,14 +59,18 @@ and Flexibility"* (`arXiv:2601.13883v1`), under standard Lean axioms (`propext`,
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` (`Mainfile.tex:121, 159, 203–210, 237`): Lemma 2 and Theorem
-1 (Optimality Preservation) do not hold under a
-general action-dependent transition kernel `P(s' | s, a)` even when Assumptions 1 and 2 and zero
-constraint costs hold. Both failures (including both directions of Theorem 1) are formally proved
-in `counterexample_lemma2_action_dependent_kernel` and
-`counterexample_theorem1_action_dependent_kernel`; the sharp repair under exogenous state
-transitions `P(s, a) = P_env(s)` (`Mainfile.tex:237`) is established in
-`OptimalityPreservation.lean` and specialized here.
+See `README.md#formalization-notes` (`Mainfile.tex:121, 159, 189, 203–210, 235, 237`):
+- Lemma 2 and Theorem 1 (Optimality Preservation) do not hold under a general action-dependent
+  transition kernel `P(s' | s, a)` even when Assumptions 1 and 2 and zero constraint costs
+  hold. Both failures (including both directions of Theorem 1) are formally proved in
+  `counterexample_lemma2_action_dependent_kernel` and
+  `counterexample_theorem1_action_dependent_kernel`; the sharp repair under exogenous state
+  transitions `P(s, a) = P_env(s)` (`Mainfile.tex:237`) is established in
+  `OptimalityPreservation.lean` (and extended to arbitrary measurable state spaces including
+  `ChannelState` in `ContinuousStateMDP.lean`) and specialized here.
+- Coupled QoS constraints (Eq. (8)) break both Lemma 2 and Theorem 1 even under exogenous
+  transitions and Assumptions 1 and 2 (formalized in `ContinuousChannelWitness.lean`), consistent
+  with `Mainfile.tex:235`.
 -/
 
 public section
@@ -193,7 +197,7 @@ theorem forall_reward_le_of_isOptimalRL1All (P_env : S → PMF S) (μ : PMF S)
       (Finset.mem_univ a)
   have hsub_le : r s a_max - r s a ≤ 0 := by
     by_contra hpos; push Not at hpos
-    have : 0 < (π s a).toReal * (r s a_max - r s a) := mul_pos ha hpos
+    have hmul_pos : 0 < (π s a).toReal * (r s a_max - r s a) := mul_pos ha hpos
     linarith
   exact fun a' ↦ by linarith [hle_max a']
 
@@ -236,7 +240,7 @@ theorem tnNtn_theorem1_optimality_preservation (decomp : SRBDecomposition sys (F
           (fun s a_m ↦ onlyGroupReward decomp m (stateMap s) a_m)
           (prefixJointPMF πBar m.1 m.2.le) (πBar m)) ↔
       IsOptimalRL1Seq P_env μ γ (fun s a ↦ globalReward decomp (stateMap s) a) πBar := by
-  have : ∀ m : Fin M, Nonempty (GroupSRBAction decomp m) := nonempty_groupSRBAction decomp
+  have hne : ∀ m : Fin M, Nonempty (GroupSRBAction decomp m) := nonempty_groupSRBAction decomp
   exact theorem1_optimality_preservation P_env μ hγ₀ hγ₁
     (fun s a ↦ globalReward decomp (stateMap s) a)
     (fun m s a_m ↦ onlyGroupReward decomp m (stateMap s) a_m)
@@ -255,7 +259,7 @@ theorem tnNtn_theorem1_optimality_preservation_all_policies (decomp : SRBDecompo
           (prefixJointPMF πBar m.1 m.2.le) (πBar m)) ↔
       IsOptimalRL1All P_env μ γ (fun s a ↦ globalReward decomp (stateMap s) a)
         (composedJointPolicy πBar) := by
-  have : ∀ m : Fin M, Nonempty (GroupSRBAction decomp m) := nonempty_groupSRBAction decomp
+  have hne : ∀ m : Fin M, Nonempty (GroupSRBAction decomp m) := nonempty_groupSRBAction decomp
   exact theorem1_optimality_preservation_all_policies P_env μ hγ₀ hγ₁
     (fun s a ↦ globalReward decomp (stateMap s) a)
     (fun m s a_m ↦ onlyGroupReward decomp m (stateMap s) a_m)
@@ -275,7 +279,7 @@ theorem tnNtn_theorem1_optimality_preservation_bsFactored (decomp : SRBDecomposi
           (factoredGroupPolicy (fun n ↦ π_agent n m))) ↔
       IsOptimalRL1BSFactored P_env μ γ (fun s a ↦ globalReward decomp (stateMap s) a)
         (fun n ↦ composedJointPolicy (π_agent n)) := by
-  have : ∀ (n : BS) (m : Fin M), Nonempty (LocalSRBAction decomp n m) :=
+  have hne : ∀ (n : BS) (m : Fin M), Nonempty (LocalSRBAction decomp n m) :=
     nonempty_localSRBAction decomp
   exact theorem1_optimality_preservation_bsFactored P_env μ hγ₀ hγ₁
     (fun s a ↦ globalReward decomp (stateMap s) a)
@@ -306,7 +310,7 @@ theorem tnNtn_stepwise_isFeasibleP1_of_avgCost_le_zero {Group : Type*} [Fintype 
 
 end TNNTNSpecializations
 
-/-! ### 3. Action-Dependent Kernel Erratum Counterexamples -/
+/-! ### 3. Action-Dependent Kernel Counterexamples -/
 
 section ErratumCounterexamples
 
@@ -327,7 +331,7 @@ theorem erratumKernel_false (a : FullAction (fun _ : Fin 2 ↦ Bool)) :
 theorem erratumKernel_true (a : FullAction (fun _ : Fin 2 ↦ Bool)) :
     erratumKernel true a = PMF.pure true := by rfl
 
-/-- Decoupled per-group rewards for the two-state erratum counterexample: group `0` receives `1`
+/-- Decoupled per-group rewards for the two-state counterexample: group `0` receives `1`
 for playing `false` and `0` for `true`; group `1` receives `10` for playing `true` in absorbing
 state `true`, and `0` otherwise. -/
 def erratumGroupReward : Fin 2 → Bool → Bool → ℝ
@@ -344,8 +348,7 @@ theorem erratumGroupReward_zero (s a₀ : Bool) :
 theorem erratumGroupReward_one (s a₁ : Bool) :
     erratumGroupReward 1 s a₁ = if s then (if a₁ then 10 else 0) else 0 := by rfl
 
-/-- Additive global reward for the erratum counterexample, satisfying Assumption 2 by
-construction. -/
+/-- Additive global reward for the counterexample, satisfying Assumption 2 by construction. -/
 def erratumGlobalReward (s : Bool) (a : FullAction (fun _ : Fin 2 ↦ Bool)) : ℝ :=
   ∑ m : Fin 2, erratumGroupReward m s (a m)
 
@@ -650,11 +653,12 @@ private lemma erratum_genRL2_zero_pair_move_hi :
         simpa [πBar] using erratum_stay_prob_of_pure_zero true _ s, mul_zero]
   rw [hstage, mul_zero]
 
-/-- **Case-1 source erratum counterexample for Lemma 2** (`\label{lemma:invariant_V^*_m}`,
-`Mainfile.tex:121, 159, 203–210`): under the action-dependent kernel `erratumKernel`,
-`μ = PMF.pure false`, `γ = 1 / 2`, Assumptions 1 & 2, and identically zero constraint cost,
-there exist group-`0` policies `π₀_stay` and `π₀_move` and corresponding group-`1`-optimal
-responses `π₁_opt₁` and `π₁_opt₂` whose optimal subproblem-`1` values differ (`0 ≠ 10`). -/
+/-- **Counterexample for literal Lemma 2 under action-dependent kernels**
+(`Mainfile.tex:121, 159, 203–210`): under the action-dependent
+kernel `erratumKernel`, `μ = PMF.pure false`, `γ = 1 / 2`, Assumptions 1 & 2, and identically zero
+constraint cost, there exist group-`0` policies `π₀_stay` and `π₀_move` and corresponding
+group-`1`-optimal responses `π₁_opt₁` and `π₁_opt₂` whose optimal subproblem-`1` values differ
+(`0 ≠ 10`). -/
 theorem counterexample_lemma2_action_dependent_kernel :
     SatisfiesRewardDecomposition erratumGlobalReward erratumGroupReward ∧
     ∃ (π₀_stay π₀_move : SeqGroupPolicy Bool (fun _ : Fin 2 ↦ Bool) 0)
@@ -698,9 +702,9 @@ theorem counterexample_lemma2_action_dependent_kernel :
   · simp [occupancyExpect_apply]
   · simp [occupancyExpect_apply]
 
-/-- **Case-1 source erratum counterexample for Theorem 1** (Optimality Preservation,
-`Mainfile.tex:121, 159, 203–210`): under the action-dependent kernel `erratumKernel`,
-`μ = PMF.pure false`, and `γ = 1 / 2`:
+/-- **Counterexample for literal Theorem 1 under action-dependent kernels**
+(Optimality Preservation, `Mainfile.tex:121, 159, 203–210`): under the action-dependent kernel
+`erratumKernel`, `μ = PMF.pure false`, and `γ = 1 / 2`:
 1. **Forward direction fails**: there exists a sequential policy profile `πBar` that is optimal
    for subproblem `0` (against all sequential profiles `πBar'`) and optimal for subproblem `1`
    (against all `π₁'` with `πBar 0` fixed), yet strictly suboptimal for RL1 (`2 < 10`).
@@ -854,6 +858,49 @@ def benchmarkChannelState (s : Fin 2) : ChannelState (Fin 2) (Fin 2) (Fin 2) whe
 def benchmarkDecomposedAction : DecomposedSRBAction benchmarkSRBDecomposition :=
   fun m n _ ↦ if h : n = m then some ⟨m, by simp [benchmarkTNNTNSystem, h]⟩ else none
 
+/-- Users served by BS `n` in `benchmarkTNNTNSystem`. -/
+theorem benchmarkTNNTNSystem_users (n : Fin 2) : benchmarkTNNTNSystem.users n = {n} := by rfl
+
+/-- Subchannels available at BS `n` in `benchmarkTNNTNSystem`. -/
+theorem benchmarkTNNTNSystem_subchannels (n : Fin 2) :
+    benchmarkTNNTNSystem.subchannels n = Finset.univ := by rfl
+
+/-- Maximum transmit power of `benchmarkTNNTNSystem`. -/
+theorem benchmarkTNNTNSystem_maxPower : benchmarkTNNTNSystem.maxPower = 2 := by rfl
+
+/-- QoS rate threshold of `benchmarkTNNTNSystem`. -/
+theorem benchmarkTNNTNSystem_qosThreshold (k : Fin 2) :
+    benchmarkTNNTNSystem.qosThreshold k = 1 / 2 := by rfl
+
+/-- Subchannel bandwidth of `benchmarkTNNTNSystem`. -/
+theorem benchmarkTNNTNSystem_bandwidth : benchmarkTNNTNSystem.bandwidth = 1 := by rfl
+
+/-- Total user cardinality of `benchmarkTNNTNSystem`. -/
+theorem benchmarkTNNTNSystem_allUsers_card : benchmarkTNNTNSystem.allUsers.card = 2 := by
+  rw [DownlinkSystem.card_allUsers_eq_sum, Fin.sum_univ_two]
+  simp [benchmarkTNNTNSystem]
+
+/-- Noise power `W * N₀` of `benchmarkTNNTNSystem`. -/
+theorem benchmarkTNNTNSystem_noisePower : benchmarkTNNTNSystem.noisePower = 1 := by
+  rw [DownlinkSystem.noisePower_def]; change (1 : ℝ) * 1 = 1; norm_num
+
+/-- SRB partition of `benchmarkSRBDecomposition`. -/
+theorem benchmarkSRBDecomposition_srb (n m : Fin 2) :
+    benchmarkSRBDecomposition.srb n m = {m} := by rfl
+
+/-- Self-BS assignment of `benchmarkDecomposedAction`. -/
+theorem benchmarkDecomposedAction_self (m : Fin 2)
+    (hf : m ∈ benchmarkSRBDecomposition.srb m m) :
+    benchmarkDecomposedAction m m ⟨m, hf⟩ =
+      some ⟨m, by rw [benchmarkTNNTNSystem_users]; exact Finset.mem_singleton_self m⟩ := by
+  simp [benchmarkDecomposedAction]
+
+/-- Cross-BS deactivation of `benchmarkDecomposedAction`. -/
+theorem benchmarkDecomposedAction_ne {m n : Fin 2} (hne : n ≠ m)
+    (hf : m ∈ benchmarkSRBDecomposition.srb n m) :
+    benchmarkDecomposedAction m n ⟨m, hf⟩ = none := by
+  simp [benchmarkDecomposedAction, hne]
+
 /-- Non-trivial two-state exogenous CSI Markov transition kernel (uniform mixing over `Fin 2`). -/
 def benchmarkEnvKernel : Fin 2 → PMF (Fin 2) :=
   fun _ ↦ PMF.ofFintype (fun _ : Fin 2 ↦ (2 : ℝ≥0∞)⁻¹) (by
@@ -889,9 +936,8 @@ private lemma composedJointPolicy_pure {S : Type*} {M : ℕ} {A : Fin M → Type
   rw [composedJointPolicy_apply, prefixJointPMF_pure]
   congr 1; funext i; exact takePrefix_apply le_rfl (d s) i
 
-private lemma benchmark_allUsers_card : benchmarkTNNTNSystem.allUsers.card = 2 := by
-  rw [DownlinkSystem.card_allUsers_eq_sum, Fin.sum_univ_two]
-  simp [benchmarkTNNTNSystem]
+private lemma benchmark_allUsers_card : benchmarkTNNTNSystem.allUsers.card = 2 :=
+  benchmarkTNNTNSystem_allUsers_card
 
 private lemma benchmark_gain (s : Fin 2) (k n f : Fin 2) :
     (benchmarkChannelState s).gain k n f = if s = 0 then (1 : ℝ) else 4 := by
@@ -899,8 +945,8 @@ private lemma benchmark_gain (s : Fin 2) (k n f : Fin 2) :
   change ‖(if s = 0 then (1 : ℂ) else (2 : ℂ))‖ ^ 2 = _
   split_ifs <;> norm_num
 
-private lemma benchmark_noisePower : benchmarkTNNTNSystem.noisePower = 1 := by
-  rw [DownlinkSystem.noisePower_def]; change (1 : ℝ) * 1 = 1; norm_num
+private lemma benchmark_noisePower : benchmarkTNNTNSystem.noisePower = 1 :=
+  benchmarkTNNTNSystem_noisePower
 
 private lemma benchmark_srbPower_eval {m : Fin 2}
     (a_m : GroupSRBAction benchmarkSRBDecomposition m) (n : Fin 2) :

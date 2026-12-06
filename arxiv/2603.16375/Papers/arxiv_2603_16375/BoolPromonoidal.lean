@@ -23,10 +23,9 @@ public import Mathlib.CategoryTheory.Types.Basic
 /-!
 # `Bool`-Promonoidal Categories over Partial Commutative Monoids
 
-Formalization of Definitions `\label{def:boolprof}` and `\label{def:boolprom}` and Proposition
-`\label{pcmprom}` (with Appendix `\label{app:pcmprom}`) of Matthew Earnshaw, Chad Nester, and
-Mario Román, *Monoidal categories graded by partial commutative monoids* (`arXiv:2603.16375v1`),
-under standard Lean axioms.
+Formalization of Definitions 16 and 17 and Proposition 14 (with Appendix D.1) of Matthew
+Earnshaw, Chad Nester, and Mario Román, *Monoidal categories graded by partial commutative
+monoids* (`arXiv:2603.16375v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,15 +39,14 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `BoolProfunctor`, `BoolProfunctor.comp`: Section 6, Definition `\label{def:boolprof}`
-  (`arxivmain.tex` L1504–1509).
-* `BoolPromonoidalCat`, `setToBool`, `boolProfId`: Section 6, Definition `\label{def:boolprom}`
+* `BoolProfunctor`, `BoolProfunctor.comp`: Section 6, Definition 16 (`arxivmain.tex` L1504–1509).
+* `BoolPromonoidalCat`, `setToBool`, `boolProfId`: Section 6, Definition 17
   (`arxivmain.tex` L1511–1519).
-* `pcmAddExtLE`, `pcmBoolPromonoidal`: Section 6, Proposition `\label{pcmprom}` and Appendix
-  `\label{app:pcmprom}` (`arxivmain.tex` L1523–1538, L1960–1976).
+* `pcmAddExtLE`, `pcmBoolPromonoidal`: Section 6, Proposition 14 and Appendix D.1
+  (`arxivmain.tex` L1523–1538, L1960–1976).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_16375
 
@@ -71,6 +69,7 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   {B : Type u₃} [Category.{v₃} B] {A : Type u₄} [Category.{v₄} A]
 
 /-- The underlying relation `P(c; d) = true` of a `Bool`-profunctor `P : C ⇸ D`. -/
+@[expose]
 def rel (P : BoolProfunctor C D) (c : C) (d : D) : Prop :=
   P.obj (op c, d) = true
 
@@ -246,6 +245,7 @@ namespace BoolPromonoidalCat
 variable {C : Type u} [Category.{v} C]
 
 /-- Construct a `BoolPromonoidalCat` from relational associativity and unitality equivalences. -/
+@[expose]
 def mkOfRelLaws (P : BoolProfunctor (C × C) C) (I : BoolProfunctor (Discrete PUnit.{1}) C)
     (hassoc : ∀ a b c d : C,
       (∃ x : C, P.rel (a, b) x ∧ P.rel (x, c) d) ↔
@@ -328,11 +328,14 @@ end BoolPromonoidalCat
 
 /-- The ternary relation `a ⊕ b ≤ c` on a partial commutative monoid `E`: `a ⊕ b` is defined
 and extends to `c` in the extension preorder. -/
+@[expose]
 def pcmAddExtLE (E : PartialCommMonoid.{u}) (a b c : E) : Prop :=
   ∃ h : E.Orth a b, E.extLE (E.add h) c
 
 theorem pcmAddExtLE_iff (E : PartialCommMonoid.{u}) (a b c : E) :
-    pcmAddExtLE E a b c ↔ ∃ h : E.Orth a b, E.extLE (E.add h) c := Iff.rfl
+    pcmAddExtLE E a b c ↔ ∃ h : E.Orth a b, E.extLE (E.add h) c := by
+  let _ := E.carrier
+  exact Iff.rfl
 
 /-- Equivalent `Option`-level characterization of `a ⊕ b ≤ c`. -/
 theorem pcmAddExtLE_iff_add? (E : PartialCommMonoid.{u}) (a b c : E) :
@@ -451,6 +454,7 @@ theorem pcmAddExtLE_exists_left_iff (E : PartialCommMonoid.{u}) (a b : E) :
 
 /-- The promonoidal multiplication `Bool`-profunctor `P` on `ExtensionOrder E` sending
 `((a, b), c)` to `true` iff `a ⊕ b ≤ c`. -/
+@[expose]
 noncomputable def pcmBoolP (E : PartialCommMonoid.{u}) :
     BoolProfunctor (ExtensionOrder E × ExtensionOrder E) (ExtensionOrder E) :=
   BoolProfunctor.mkOfRel (fun ab c ↦ pcmAddExtLE E ab.1.val ab.2.val c.val)
@@ -460,10 +464,13 @@ noncomputable def pcmBoolP (E : PartialCommMonoid.{u}) :
 theorem pcmBoolP_rel (E : PartialCommMonoid.{u})
     (ab : ExtensionOrder E × ExtensionOrder E) (c : ExtensionOrder E) :
     (pcmBoolP E).rel ab c ↔ pcmAddExtLE E ab.1.val ab.2.val c.val := by
-  classical exact decide_eq_true_iff
+  classical
+  let _ : E.carrier := ab.1.val
+  exact decide_eq_true_iff
 
 /-- The promonoidal unit `Bool`-profunctor `I` on `ExtensionOrder E`, constantly `true`
 (reflecting `0 ≤ c` for all `c ∈ E`). -/
+@[expose]
 def pcmBoolI (E : PartialCommMonoid.{u}) :
     BoolProfunctor (Discrete PUnit.{1}) (ExtensionOrder E) :=
   (CategoryTheory.Functor.const _).obj true
@@ -474,6 +481,7 @@ theorem pcmBoolI_rel (E : PartialCommMonoid.{u})
 
 /-- Every partial commutative monoid `E` induces a thin `Bool`-promonoidal category structure
 on its extension preorder `ExtensionOrder E`. -/
+@[expose]
 noncomputable def pcmBoolPromonoidal (E : PartialCommMonoid.{u}) :
     BoolPromonoidalCat (ExtensionOrder E) :=
   BoolPromonoidalCat.mkOfRelLaws (pcmBoolP E) (pcmBoolI E)

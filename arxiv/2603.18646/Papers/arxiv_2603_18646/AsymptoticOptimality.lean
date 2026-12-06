@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Constructing Orientable and Negative Orientable Sequences with Asymptotically Optimal Period
 
 This module formalizes Section 5 of Chris J. Mitchell and Peter R. Wild, *"Constructing orientable
-and negative orientable sequences with asymptotically optimal period"* (`arXiv:2603.18646v1`), under
+and negative orientable sequences with asymptotically optimal period"* (`arXiv:2603.18646v2`), under
 standard Lean axioms: existence and lower bounds for negative orientable sequences from
 `X_k(n - 1)`, Lempel-lift construction and lower bounds for orientable sequences from
 `D^{-1}(X_k(n - 1))`, prime tightness and strict-inequality witnesses, and asymptotic optimality
@@ -41,8 +41,7 @@ of both constructions with respect to both order `n` and alphabet size `k`.
   `tendsto_enlargedEdgeSet_div_maxNOSPeriod_nhds_one_k`:
   asymptotic optimality of `s_k(n - 1) / \ell(n, k) → 1` and `|X_k(n - 1)| / \ell(n, k) → 1`.
 - `lempelPreimage_enlargedEdgeSet_props`, `isEulerianDigraph_lempelPreimage_enlargedEdgeSet`:
-  Corollary `\label{corollary:D-1Xkn-1_is_nearly_Eulerian}` and Lemma
-  `\label{lemma:D-1Xkn-1_is_connected}` for `D^{-1}(X_k(n - 1))`.
+  Corollary 5.4 and Lemma 5.5 for `D^{-1}(X_k(n - 1))`.
 - `exists_os_of_isEnlargedEdgeSet`, `exists_os_enlargedEdgeSet`,
   `exists_os_prime_tightness`:
   `\mathcal{OS}_k(n + 1)` sequences of period `k |X_k(n - 1)| ≥ k s_k(n - 1)`, with equality
@@ -58,25 +57,25 @@ of both constructions with respect to both order `n` and alphabet size `k`.
 
 ## Source correspondence
 
-Corresponds to `Adding_tuples_260319_w_bbl.tex`
-(`arXiv:2603.18646v1`):
-- Lines 1261–1266 — `exists_nos_of_isEnlargedEdgeSet`, `exists_nos_enlargedEdgeSet`.
-- Lines 1295–1336 (Theorem 5.2) — `tendsto_sBound_div_maxNOSPeriod_nhds_one_n`,
+Corresponds to `Adding_tuples_260814_w_bbl.tex`
+(`arXiv:2603.18646v2`):
+- Lines 1259–1265 — `exists_nos_of_isEnlargedEdgeSet`, `exists_nos_enlargedEdgeSet`.
+- Lines 1294–1335 (Theorem 5.2) — `tendsto_sBound_div_maxNOSPeriod_nhds_one_n`,
   `tendsto_sBound_div_maxNOSPeriod_nhds_one_k`.
-- Lines 1368–1371 —
+- Lines 1367–1370 (Corollary 5.4) —
   `lempelPreimage_enlargedEdgeSet_props`.
-- Lines 1375–1390 —
+- Lines 1374–1389 (Lemma 5.5) —
   `isEulerianDigraph_lempelPreimage_enlargedEdgeSet`.
-- Lines 1396–1399, 1427–1429 —
+- Lines 1395–1398, 1426–1431 (Theorem 5.6) —
   `exists_os_of_isEnlargedEdgeSet`, `exists_os_enlargedEdgeSet`, `exists_os_prime_tightness`.
-- Lines 1457–1497 (Theorem 5.8) — `tendsto_mul_sBound_div_maxOSPeriod_nhds_one_n`,
+- Lines 1456–1496 (Theorem 5.8) — `tendsto_mul_sBound_div_maxOSPeriod_nhds_one_n`,
   `tendsto_mul_sBound_div_maxOSPeriod_nhds_one_k`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for line 1184 (sign typo `- 1` vs `+ 1`, inherited in
-lines 1310–1312 and 1471–1473) and line 1397 (omitted "at least" in
-`\label{theorem:new_OS_lower_bounds}`).
+See `README.md#formalization-notes` for `Adding_tuples_260814_w_bbl.tex:1182` (sign typo `- 1`
+vs `+ 1`, inherited in lines 1309–1311 and 1470–1472) and `Adding_tuples_260814_w_bbl.tex:1395–1398`
+(omitted "at least" in Theorem 5.6).
 -/
 
 public section
@@ -379,7 +378,7 @@ end QuantitativeBounds
 section NegativeOrientableSequences
 
 /-- Constructing a negative orientable sequence `\mathcal{NOS}_k(n)` of period `|X|` from any
-valid enlarged edge set `X` (`arXiv:2603.18646v1`, lines 1261–1266). -/
+valid enlarged edge set `X` (`arXiv:2603.18646v2`, `Adding_tuples_260814_w_bbl.tex:1259–1265`). -/
 theorem exists_nos_of_isEnlargedEdgeSet {k n : ℕ} (hk : 3 ≤ k) (hn : 3 ≤ n)
     {X : Set (Fin n → ZMod k)} (hX : IsEnlargedEdgeSet k n X) :
     (∃ S : ℕ → ZMod k, IsNegativeOrientableSequence k n S ∧ Dynamics.seqMinimalPeriod S = X.ncard) ∧
@@ -524,7 +523,7 @@ private lemma one_sub_sBound_div_maxNOS_le {k n : ℕ} (hk : 3 ≤ k) (hn : 3 �
           field_simp [hkn2_ne]
 
 /-- Asymptotic optimality of `s_k(n - 1) / \ell(n, k) → 1` as `n → ∞` for fixed `k ≥ 3`
-(`arXiv:2603.18646v1`, lines 1295–1301). -/
+(Theorem 5.2, `Adding_tuples_260814_w_bbl.tex:1294–1300`). -/
 theorem tendsto_sBound_div_maxNOSPeriod_nhds_one_n {k : ℕ} (hk : 3 ≤ k) :
     Tendsto (fun n : ℕ ↦ (sBound k n : ℝ) / (maxNOSPeriod n k : ℝ)) atTop (𝓝 1) := by
   have hlim_err : Tendsto (fun n : ℕ ↦ 4 * (n : ℝ) / (k : ℝ) ^ ((n + 1) / 2)) atTop (𝓝 0) := by
@@ -558,7 +557,7 @@ theorem tendsto_sBound_div_maxNOSPeriod_nhds_one_n {k : ℕ} (hk : 3 ≤ k) :
   simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hdiff
 
 /-- Asymptotic optimality of `s_k(n - 1) / \ell(n, k) → 1` as `k → ∞` for fixed `n ≥ 3`
-(`arXiv:2603.18646v1`, lines 1295–1301). -/
+(Theorem 5.2, `Adding_tuples_260814_w_bbl.tex:1294–1300`). -/
 theorem tendsto_sBound_div_maxNOSPeriod_nhds_one_k {n : ℕ} (hn : 3 ≤ n) :
     Tendsto (fun k : ℕ ↦ (sBound k n : ℝ) / (maxNOSPeriod n k : ℝ)) atTop (𝓝 1) := by
   have hlim_err : Tendsto (fun k : ℕ ↦ 4 * (n : ℝ) / (k : ℝ)) atTop (𝓝 0) :=
@@ -627,7 +626,7 @@ private lemma lowerPseudoweightEdges_subset_of_isEnlargedEdgeSet {k n : ℕ}
   obtain ⟨T, _, _, rfl⟩ := hX
   exact Set.subset_union_left
 
-/-- Corollary `\label{corollary:D-1Xkn-1_is_nearly_Eulerian}`: for `n ≥ 3`, `k ≥ 3`, and any
+/-- Corollary 5.4 (`Adding_tuples_260814_w_bbl.tex:1367–1370`): for `n ≥ 3`, `k ≥ 3`, and any
 enlarged edge set `X`, `D^{-1}(X)` has cardinality `k |X|`, is antisymmetric in `B_k(n)`, and
 induces a balanced subdigraph. -/
 theorem lempelPreimage_enlargedEdgeSet_props {k n : ℕ} [NeZero k] (hk : 3 ≤ k) (hn : 3 ≤ n)
@@ -642,8 +641,8 @@ theorem lempelPreimage_enlargedEdgeSet_props {k n : ℕ} [NeZero k] (hk : 3 ≤ 
   exact ⟨h1.1, h1.2.1, h1.2.2.1,
     isBalanced_subdigraphOfEdges_preimage_lempelD (by omega) ((isEulerianDigraph_iff.mp heul).1)⟩
 
-/-- Lemma `\label{lemma:D-1Xkn-1_is_connected}`: for `n ≥ 3`, `k ≥ 3`, and any enlarged edge set
-`X`, every active vertex of `D^{-1}(X)` is reachable from `lempelBaseVertex k n`, and
+/-- Lemma 5.5 (`Adding_tuples_260814_w_bbl.tex:1374–1377`): for `n ≥ 3`, `k ≥ 3`, and any enlarged
+edge set `X`, every active vertex of `D^{-1}(X)` is reachable from `lempelBaseVertex k n`, and
 `subdigraphOfEdges (lempelD ⁻¹' X)` is Eulerian. -/
 theorem isEulerianDigraph_lempelPreimage_enlargedEdgeSet {k n : ℕ} [NeZero k] (hk : 3 ≤ k)
     (hn : 3 ≤ n) {X : Set (Fin n → ZMod k)} (hX : IsEnlargedEdgeSet k n X) :
@@ -688,8 +687,8 @@ theorem exists_os_enlargedEdgeSet {k n : ℕ} (hk : 3 ≤ k) (hn : 3 ≤ n) :
       (k : ℤ) * sBound k n ≤ (maxOSPeriod (n + 1) k : ℤ) :=
   exists_os_of_isEnlargedEdgeSet hk hn (isEnlargedEdgeSet_enlargedEdgeSet (by omega))
 
-/-- Tightness of Theorem `\label{theorem:new_OS_lower_bounds}` when `n ≥ 3` (which is `order - 1`
-for `\mathcal{OS}_k(n + 1)`) is prime (lines 1427–1429). -/
+/-- Tightness of Theorem 5.6 when `n ≥ 3` (which is `order - 1` for `\mathcal{OS}_k(n + 1)`) is
+prime (`Adding_tuples_260814_w_bbl.tex:1426–1431`). -/
 theorem exists_os_prime_tightness {k n : ℕ} (hk : 3 ≤ k) (hn : 3 ≤ n) (hprime : n.Prime)
     {X : Set (Fin n → ZMod k)} (hX : IsEnlargedEdgeSet k n X) :
     ∃ S : ℕ → ZMod k, IsOrientableSequence k (n + 1) S ∧
@@ -700,10 +699,10 @@ theorem exists_os_prime_tightness {k n : ℕ} (hk : 3 ≤ k) (hn : 3 ≤ n) (hpr
   push_cast
   rw [ncard_eq_sBound_of_prime (by omega : 2 ≤ k) hprime hX]
 
-/-- Counterexample refuting equality with the printed odd-`n` formula of
-`\label{theorem:new_OS_lower_bounds}` (`arXiv:2603.18646v1`, line 1397) at `(n, k) = (3, 3)`
+/-- Counterexample refuting equality with the printed odd-`n` formula of Theorem 5.6
+(`arXiv:2603.18646v2`, `Adding_tuples_260814_w_bbl.tex:1395–1398`) at `(n, k) = (3, 3)`
 (`maxOSPeriod 4 3 = 30 < 3 * 11 = 33`), together with strict-inequality witnesses at `(4, 3)`,
-`(6, 3)`, and `(4, 4)` (`\label{table:OS_Xkn-1_periods}` / lines 1401, 1427–1432). -/
+`(6, 3)`, and `(4, 4)` (Table 3, `Adding_tuples_260814_w_bbl.tex:1405–1431`). -/
 theorem erratum_theorem_new_OS_lower_bounds_literal_and_strictness :
     maxOSPeriod 4 3 = 30 ∧
       3 * (((3 : ℤ) ^ 3 - 1 * (3 * (3 ^ ((3 - 1) / 2) - 1) - 1)) / 2) = 33 ∧
@@ -899,7 +898,7 @@ private lemma one_sub_mul_sBound_div_maxOS_le {k n : ℕ} (hk : 3 ≤ k) (hn : 3
           field_simp [hkn2_ne]
 
 /-- Asymptotic optimality of `k s_k(n - 1) / \lambda(n + 1, k) → 1` as `n → ∞` for fixed
-`k ≥ 3` (`arXiv:2603.18646v1`, lines 1457–1464). -/
+`k ≥ 3` (Theorem 5.8, `Adding_tuples_260814_w_bbl.tex:1456–1463`). -/
 theorem tendsto_mul_sBound_div_maxOSPeriod_nhds_one_n {k : ℕ} (hk : 3 ≤ k) :
     Tendsto (fun n : ℕ ↦ (k : ℝ) * (sBound k n : ℝ) / (maxOSPeriod (n + 1) k : ℝ))
       atTop (𝓝 1) := by
@@ -935,7 +934,7 @@ theorem tendsto_mul_sBound_div_maxOSPeriod_nhds_one_n {k : ℕ} (hk : 3 ≤ k) :
   simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hdiff
 
 /-- Asymptotic optimality of `k s_k(n - 1) / \lambda(n + 1, k) → 1` as `k → ∞` for fixed
-`n ≥ 3` (`arXiv:2603.18646v1`, lines 1457–1464). -/
+`n ≥ 3` (Theorem 5.8, `Adding_tuples_260814_w_bbl.tex:1456–1463`). -/
 theorem tendsto_mul_sBound_div_maxOSPeriod_nhds_one_k {n : ℕ} (hn : 3 ≤ n) :
     Tendsto (fun k : ℕ ↦ (k : ℝ) * (sBound k n : ℝ) / (maxOSPeriod (n + 1) k : ℝ))
       atTop (𝓝 1) := by

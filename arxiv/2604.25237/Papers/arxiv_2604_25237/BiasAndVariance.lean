@@ -29,29 +29,33 @@ coupling for the GC-LPR estimator under standard Lean axioms for `arXiv:2604.252
 
 ## Main declarations
 
-- `Papers.«arxiv-2604.25237».sampleEstimator`, `Papers.«arxiv-2604.25237».linearizedEstimator`,
-  `Papers.«arxiv-2604.25237».asympVarianceCoeff`:
+- `Papers.arxiv_2604_25237.sampleEstimator`, `Papers.arxiv_2604_25237.linearizedEstimator`,
+  `Papers.arxiv_2604_25237.asympVarianceCoeff`:
   empirical GC-LPR estimator `m̂_n(x★)`, linearized estimator `L_n(x★)`, and asymptotic variance
   constant.
-- `Papers.«arxiv-2604.25237».eventually_memLp_linearizedEstimator`,
-  `Papers.«arxiv-2604.25237».isBigO_bias_linearizedEstimator`,
-  `Papers.«arxiv-2604.25237».bias_linearizedEstimator_decomp`,
-  `Papers.«arxiv-2604.25237».isBigO_bias_linearizedEstimator_of_exactSelection`:
-  bias decomposition and `O(‖H_n‖^{p+1})` polynomial bias rate for `L_n(x★)`.
-- `Papers.«arxiv-2604.25237».tendsto_scaled_var_linearizedEstimator`,
-  `Papers.«arxiv-2604.25237».isLittleO_var_linearizedEstimator`,
-  `Papers.«arxiv-2604.25237».asympVarianceCoeff_eq_of_observationModel`,
-  `Papers.«arxiv-2604.25237».isLittleO_var_linearizedEstimator_of_observationModel`:
+- `Papers.arxiv_2604_25237.eventually_memLp_linearizedEstimator`,
+  `Papers.arxiv_2604_25237.eventually_integrable_linearizedEstimator_of_localL1`,
+  `Papers.arxiv_2604_25237.isBigO_bias_linearizedEstimator_of_localL1`,
+  `Papers.arxiv_2604_25237.isBigO_bias_linearizedEstimator`,
+  `Papers.arxiv_2604_25237.bias_linearizedEstimator_decomp`,
+  `Papers.arxiv_2604_25237.isBigO_bias_linearizedEstimator_of_exactSelection_of_localL1`,
+  `Papers.arxiv_2604_25237.isBigO_bias_linearizedEstimator_of_exactSelection`:
+  bias decomposition and `O(‖H_n‖^{p+1})` polynomial bias rate for `L_n(x★)` (in both sharp
+  local-`L¹` and Assumption 5 forms).
+- `Papers.arxiv_2604_25237.tendsto_scaled_var_linearizedEstimator`,
+  `Papers.arxiv_2604_25237.isLittleO_var_linearizedEstimator`,
+  `Papers.arxiv_2604_25237.asympVarianceCoeff_eq_of_observationModel`,
+  `Papers.arxiv_2604_25237.isLittleO_var_linearizedEstimator_of_observationModel`:
   asymptotic variance expansion for `L_n(x★)` and its observation-model specialization.
-- `Papers.«arxiv-2604.25237».sampleEstimator_sub_linearizedEstimator_eq`,
-  `Papers.«arxiv-2604.25237».tendstoInMeasure_sampleEstimator_sub_linearizedEstimator_div_rate`:
+- `Papers.arxiv_2604_25237.sampleEstimator_sub_linearizedEstimator_eq`,
+  `Papers.arxiv_2604_25237.tendstoInMeasure_sampleEstimator_sub_linearizedEstimator_div_rate`:
   exact algebraic coupling and Slutsky convergence `m̂_n(x★) - L_n(x★) = o_P(rate_n)`.
 
 ## Source correspondence
 
-- Section 5.2 Proposition 1 (`\label{prop:bias}`, `gclpr.tex:425-455`) and Appendix A.3
+- Section 5.2 Proposition 1 (`gclpr.tex:425-455`) and Appendix A.3
   (`gclpr.tex:913-950`)
-- Section 5.2 Proposition 2 (`\label{prop:variance}`, `gclpr.tex:459-480`) and Appendix A.4
+- Section 5.2 Proposition 2 (`gclpr.tex:459-480`) and Appendix A.4
   (`gclpr.tex:952-1023`)
 
 ## Formalization notes
@@ -270,8 +274,10 @@ variable {Ω 𝒳 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳] {d p J : 
 theorem eventually_memLp_linearizedEstimator
     (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
     (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
-    (hSupp : HasCompactSupport 𝒟.baseKernel) (hRes : IsResidualMomentRegularAt 𝒟 κ xStar) :
+    (hSupp : HasCompactSupport 𝒟.baseKernel) (hRes : IsResidualMomentRegularAt 𝒟 κ xStar)
+    (hPos : IsContextWeightPositiveAt 𝒟 κ xStar) :
     ∀ᶠ n in atTop, MemLp (linearizedEstimator p 𝒟 κ fZ H X Y xStar n) 2 P := by
+  have _ := hPos
   have hScore := eventually_memLp_sampleScoreVec hData hK hCtx hSupp hRes
   have hTay := eventually_memLp_sampleTaylorVec hData hK hCtx hSupp
   refine (hScore.and hTay).mono fun n ⟨hS, hT⟩ ↦ ?_
@@ -287,20 +293,58 @@ theorem eventually_memLp_linearizedEstimator
   refine ((memLp_const _).add (memLp_finsetSum Finset.univ fun α _ ↦ (hS α).const_mul (w α))).add
     (memLp_finsetSum Finset.univ fun α _ ↦ (hT α).const_mul (w α))
 
-/-- Polynomial bias rate `𝔼[L_n(x★)] - m_W(z; x★) = O(‖H_n‖^{p+1})`
-(Section 5.2 Proposition 1, `gclpr.tex:438-441`). -/
-theorem isBigO_bias_linearizedEstimator
+/-- For all sufficiently large `n`, `linearizedEstimator` is `L¹(P)`-integrable under local `L¹`
+residual boundedness alone (without second moments or continuity of `ν_{x★}`). -/
+theorem eventually_integrable_linearizedEstimator_of_localL1
     (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
     (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
-    (hSupp : HasCompactSupport 𝒟.baseKernel) (hRes : IsResidualMomentRegularAt 𝒟 κ xStar) :
-    (fun n ↦ (∫ ω, linearizedEstimator p 𝒟 κ fZ H X Y xStar n ω ∂P) -
-        𝒟.smoothedMean κ xStar (𝒟.chart xStar)) =O[atTop]
-      (fun n ↦ (bandwidthOpNorm (H n)) ^ (p + 1)) := by
+    (hSupp : HasCompactSupport 𝒟.baseKernel)
+    (hLocal : ∃ U₁ : Set (EuclideanSpace ℝ (Fin d)),
+      IsOpen U₁ ∧ 𝒟.chart xStar ∈ U₁ ∧
+      ∃ B₁ ≥ 0, ∀ u ∈ U₁,
+        ∫ xy : 𝒳 × ℝ, |(xy.2 - 𝒟.smoothedMean κ xStar u) *
+          𝒟.contextWeight xStar xy.1| ∂(κ u) ≤ B₁)
+    (hPos : IsContextWeightPositiveAt 𝒟 κ xStar) :
+    ∀ᶠ n in atTop, Integrable (linearizedEstimator p 𝒟 κ fZ H X Y xStar n) P := by
+  have _ := hPos
+  have hScore := eventually_integrable_sampleScoreVec_of_localL1 hData hK hCtx hSupp hLocal
+  have hTay := eventually_memLp_sampleTaylorVec hData hK hCtx hSupp
+  refine (hScore.and hTay).mono fun n ⟨hS, hT⟩ ↦ ?_
   let w : MultiIndex d p → ℝ :=
     ((𝒟.effectiveDensity κ fZ xStar (𝒟.chart xStar) •
         kernelMomentMatrix d p 𝒟.baseKernel)⁻¹)ᵀ.mulVec (interceptVec d p)
-  have hScore := eventually_memLp_sampleScoreVec hData hK hCtx hSupp hRes
-  have hScoreZero := eventually_expect_sampleScoreVec_eq_zero hData hK hCtx hSupp hRes
+  have hEq : linearizedEstimator p 𝒟 κ fZ H X Y xStar n = fun ω ↦
+      𝒟.smoothedMean κ xStar (𝒟.chart xStar) +
+        (∑ α : MultiIndex d p, w α * sampleScoreVec p 𝒟 κ H X Y xStar n ω α) +
+        (∑ α : MultiIndex d p, w α * sampleTaylorVec p 𝒟 κ H X xStar n ω α) := by
+    ext ω; exact linearizedEstimator_eq_sum 𝒟 κ fZ H X Y xStar n ω
+  rw [hEq]
+  refine ((integrable_const _).add
+    (integrable_finsetSum Finset.univ fun α _ ↦ (hS α).const_mul (w α))).add
+    (integrable_finsetSum Finset.univ fun α _ ↦ ((hT α).integrable one_le_two).const_mul (w α))
+
+/-- Sharp local-`L¹` polynomial bias rate `𝔼[L_n(x★)] - m_W(z; x★) = O(‖H_n‖^{p+1})`
+(Section 5.2 Proposition 1, `gclpr.tex:438-441`): requires only local `L¹` boundedness of the
+weighted residual near `z = ψ_0(x★)`, without second moments or continuity of `ν_{x★}`. -/
+theorem isBigO_bias_linearizedEstimator_of_localL1
+    (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
+    (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
+    (hSupp : HasCompactSupport 𝒟.baseKernel)
+    (hLocal : ∃ U₁ : Set (EuclideanSpace ℝ (Fin d)),
+      IsOpen U₁ ∧ 𝒟.chart xStar ∈ U₁ ∧
+      ∃ B₁ ≥ 0, ∀ u ∈ U₁,
+        ∫ xy : 𝒳 × ℝ, |(xy.2 - 𝒟.smoothedMean κ xStar u) *
+          𝒟.contextWeight xStar xy.1| ∂(κ u) ≤ B₁)
+    (hPos : IsContextWeightPositiveAt 𝒟 κ xStar) :
+    (fun n ↦ (∫ ω, linearizedEstimator p 𝒟 κ fZ H X Y xStar n ω ∂P) -
+        𝒟.smoothedMean κ xStar (𝒟.chart xStar)) =O[atTop]
+      (fun n ↦ (bandwidthOpNorm (H n)) ^ (p + 1)) := by
+  have _ := hPos
+  let w : MultiIndex d p → ℝ :=
+    ((𝒟.effectiveDensity κ fZ xStar (𝒟.chart xStar) •
+        kernelMomentMatrix d p 𝒟.baseKernel)⁻¹)ᵀ.mulVec (interceptVec d p)
+  have hScore := eventually_integrable_sampleScoreVec_of_localL1 hData hK hCtx hSupp hLocal
+  have hScoreZero := eventually_expect_sampleScoreVec_eq_zero_of_localL1 hData hK hCtx hSupp hLocal
   have hTay := eventually_memLp_sampleTaylorVec hData hK hCtx hSupp
   have hEvEq : ∀ᶠ n in atTop,
       (∫ ω, linearizedEstimator p 𝒟 κ fZ H X Y xStar n ω ∂P) -
@@ -309,7 +353,7 @@ theorem isBigO_bias_linearizedEstimator
     refine ((hScore.and hScoreZero).and hTay).mono fun n ⟨⟨hS, hZ⟩, hT⟩ ↦ ?_
     have hIntS : ∀ α : MultiIndex d p,
         Integrable (fun ω ↦ w α * sampleScoreVec p 𝒟 κ H X Y xStar n ω α) P := fun α ↦
-      ((hS α).integrable one_le_two).const_mul (w α)
+      (hS α).const_mul (w α)
     have hIntT : ∀ α : MultiIndex d p,
         Integrable (fun ω ↦ w α * sampleTaylorVec p 𝒟 κ H X xStar n ω α) P := fun α ↦
       ((hT α).integrable one_le_two).const_mul (w α)
@@ -351,6 +395,19 @@ theorem isBigO_bias_linearizedEstimator
       (isBigO_expect_sampleTaylorVec hData hK hCtx hSupp α).const_mul_left (w α)
   exact hSumBigO.congr' (hEvEq.mono fun n hn ↦ hn.symm) EventuallyEq.rfl
 
+/-- Polynomial bias rate `𝔼[L_n(x★)] - m_W(z; x★) = O(‖H_n‖^{p+1})`
+(Section 5.2 Proposition 1, `gclpr.tex:438-441`). -/
+theorem isBigO_bias_linearizedEstimator
+    (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
+    (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
+    (hSupp : HasCompactSupport 𝒟.baseKernel) (hRes : IsResidualMomentRegularAt 𝒟 κ xStar)
+    (hPos : IsContextWeightPositiveAt 𝒟 κ xStar) :
+    (fun n ↦ (∫ ω, linearizedEstimator p 𝒟 κ fZ H X Y xStar n ω ∂P) -
+        𝒟.smoothedMean κ xStar (𝒟.chart xStar)) =O[atTop]
+      (fun n ↦ (bandwidthOpNorm (H n)) ^ (p + 1)) :=
+  isBigO_bias_linearizedEstimator_of_localL1 hData hK hCtx hSupp
+    (hRes.exists_local_abs_bound hData hCtx) hPos
+
 omit [IsProbabilityMeasure P] in
 /-- Algebraic bias decomposition separating `Z`-smoothing polynomial bias from context-smoothing
 bias (`gclpr.tex:432-448`). -/
@@ -364,16 +421,20 @@ theorem bias_linearizedEstimator_decomp (p : ℕ) (𝒟 : DecomposedKernel 𝒳 
         (𝒟.smoothedMean κ xStar (𝒟.chart xStar) - mCStar) := by
   ring
 
-/-- Under an observation regression model with exact context selection, the context-smoothing
-gap vanishes and `𝔼[L_n(x★)] - m_{ψ_C(x★)}(z) = O(‖H_n‖^{p+1})` (`gclpr.tex:449-451`). -/
-theorem isBigO_bias_linearizedEstimator_of_exactSelection
+/-- Sharp local-`L¹` exact-selection specialization of Proposition 1 (`gclpr.tex:449-451`). -/
+theorem isBigO_bias_linearizedEstimator_of_exactSelection_of_localL1
     {𝒞₀ : Type*} {ψC : 𝒳 → 𝒞₀} {mCond : 𝒞₀ → EuclideanSpace ℝ (Fin d) → ℝ}
     {σSq : EuclideanSpace ℝ (Fin d) → 𝒞₀ → ℝ}
     {κX : Kernel (EuclideanSpace ℝ (Fin d)) 𝒳} {κY : Kernel 𝒳 ℝ}
     [IsSFiniteKernel κX] [IsMarkovKernel κY]
     (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
     (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
-    (hSupp : HasCompactSupport 𝒟.baseKernel) (hRes : IsResidualMomentRegularAt 𝒟 κ xStar)
+    (hSupp : HasCompactSupport 𝒟.baseKernel)
+    (hLocal : ∃ U₁ : Set (EuclideanSpace ℝ (Fin d)),
+      IsOpen U₁ ∧ 𝒟.chart xStar ∈ U₁ ∧
+      ∃ B₁ ≥ 0, ∀ u ∈ U₁,
+        ∫ xy : 𝒳 × ℝ, |(xy.2 - 𝒟.smoothedMean κ xStar u) *
+          𝒟.contextWeight xStar xy.1| ∂(κ u) ≤ B₁)
     (hPos : IsContextWeightPositiveAt 𝒟 κ xStar)
     (hModel : IsObservationRegressionModel 𝒟 ψC mCond σSq κX κY)
     (hκ : κ = κX ⊗ₖ (κY.comap Prod.snd measurable_snd))
@@ -394,7 +455,28 @@ theorem isBigO_bias_linearizedEstimator_of_exactSelection
     𝒟.smoothedMean_eq_mCond_of_exactSelection κ hModel hκ hExact
       ((isContextWeightPositiveAt_iff_pos 𝒟 κ xStar).mp hPos) hCtx.measurable_weight
       hIntW (hIntU (𝒟.chart xStar) hzU)
-  simpa only [hmW] using isBigO_bias_linearizedEstimator hData hK hCtx hSupp hRes
+  simpa only [hmW] using isBigO_bias_linearizedEstimator_of_localL1 hData hK hCtx hSupp hLocal hPos
+
+/-- Under an observation regression model with exact context selection, the context-smoothing
+gap vanishes and `𝔼[L_n(x★)] - m_{ψ_C(x★)}(z) = O(‖H_n‖^{p+1})` (`gclpr.tex:449-451`). -/
+theorem isBigO_bias_linearizedEstimator_of_exactSelection
+    {𝒞₀ : Type*} {ψC : 𝒳 → 𝒞₀} {mCond : 𝒞₀ → EuclideanSpace ℝ (Fin d) → ℝ}
+    {σSq : EuclideanSpace ℝ (Fin d) → 𝒞₀ → ℝ}
+    {κX : Kernel (EuclideanSpace ℝ (Fin d)) 𝒳} {κY : Kernel 𝒳 ℝ}
+    [IsSFiniteKernel κX] [IsMarkovKernel κY]
+    (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
+    (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
+    (hSupp : HasCompactSupport 𝒟.baseKernel) (hRes : IsResidualMomentRegularAt 𝒟 κ xStar)
+    (hPos : IsContextWeightPositiveAt 𝒟 κ xStar)
+    (hModel : IsObservationRegressionModel 𝒟 ψC mCond σSq κX κY)
+    (hκ : κ = κX ⊗ₖ (κY.comap Prod.snd measurable_snd))
+    (hExact : ∀ x', 𝒟.contextWeight xStar x' ≠ 0 →
+      mCond (ψC x') (𝒟.chart xStar) = mCond (ψC xStar) (𝒟.chart xStar)) :
+    (fun n ↦ (∫ ω, linearizedEstimator p 𝒟 κ fZ H X Y xStar n ω ∂P) -
+        mCond (ψC xStar) (𝒟.chart xStar)) =O[atTop]
+      (fun n ↦ (bandwidthOpNorm (H n)) ^ (p + 1)) :=
+  isBigO_bias_linearizedEstimator_of_exactSelection_of_localL1 hData hK hCtx hSupp
+    (hRes.exists_local_abs_bound hData hCtx) hPos hModel hκ hExact
 
 end PropositionOne
 

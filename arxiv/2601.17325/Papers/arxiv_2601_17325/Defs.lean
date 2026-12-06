@@ -61,7 +61,7 @@ $S(2, 3, 9)$ witness for Rajat Adak and Pragya Verma, *Bounds on Linear Turán N
 ## Source correspondence
 
 - `main.tex` (`arXiv:2601.17325v4`):
-  - Section 1 (`\label{th:Turan}`, lines 88–90): `turan_extremalNumber_eq`,
+  - Section 1 (Theorem 1, lines 88–90): `turan_extremalNumber_eq`,
     `turan_extremalNumber_le`, `turan_card_edgeFinset_le`, `turan_card_edgeFinset_eq_iff`,
     `turan_free_card_edgeFinset_eq_iff`.
   - Section 1.2 (lines 101 and 111, $S_k^r$, $P_k^r$, $ex_r^{\mathrm{lin}}(n, P_2^r) =
@@ -69,7 +69,7 @@ $S(2, 3, 9)$ witness for Rajat Adak and Pragya Verma, *Bounds on Linear Turán N
     `embeds_pathHypergraph_two_iff`, `linearExtremalNumber_pathHypergraph_two`,
     `linearExtremalNumber_pathHypergraph_two_eq_floor`,
     `exists_edges_of_embeds_pathHypergraph_four`.
-  - Section 1.3 (Lemma `\label{steinercount}`, lines 180–198): `steiner_card_edges_eq`,
+  - Section 1.3 (Lemma 1, lines 180–198): `steiner_card_edges_eq`,
     `steiner_card_edges_real_eq`, `steiner_degree_eq`, `steiner_degree_real_eq`.
 -/
 

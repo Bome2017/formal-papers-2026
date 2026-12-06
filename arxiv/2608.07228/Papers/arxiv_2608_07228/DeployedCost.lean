@@ -29,10 +29,9 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Deployed Cost Under High-Gain Feedback
 
-This module formalizes Section 5 (`\label{sec:cost}`), Theorem 3 (`\label{thm:cost}`), Corollary 2
-(`\label{cor:cost-at-fp}`), and Appendix B (`\label{app:cost}`, Steps 1–4 and Appendix B.1) of
-Idil Gözel, *"Learning Suffers More Than the Policy Class Under Partial Observability: A
-Closed-Form Analysis"* (`arXiv:2608.07228v1`), under standard Lean axioms.
+This module formalizes Section 5, Theorem 3, Corollary 2, and Appendix B (Steps 1–4 and
+Appendix B.1) of Idil Gözel, *"Learning Suffers More Than the Policy Class Under Partial
+Observability: A Closed-Form Analysis"* (`arXiv:2608.07228v1`), under standard Lean axioms.
 
 At deployment (`s_e = 0`), a zero-order-hold static output-feedback policy with gain `k = κ / h`
 (`κ ∈ (0, 2)`) acting on `dv / dt = ζ_t + u` reduces on the sampling grid to the exact linear
@@ -42,7 +41,7 @@ disturbance with autocovariance `C : ℝ → ℝ`, the unique stationary `L²` f
 `m₂(h) = ‖v_n‖² = h^2 ∑_{m ∈ ℤ} w_m(κ) \bar{R}_h(m)` with `w_m = (1 - κ)^{|m|} / (1 - (1 - κ)^2)`.
 
 Continuous-time disturbance processes, the intra-interval state trajectory, and the unconditional
-Ornstein–Uhlenbeck witness live in `Papers.«arxiv-2608.07228».ContinuousDeployedCost`.
+Ornstein–Uhlenbeck witness live in `Papers.arxiv_2608_07228.ContinuousDeployedCost`.
 
 ## Main declarations
 
@@ -67,16 +66,16 @@ Ornstein–Uhlenbeck witness live in `Papers.«arxiv-2608.07228».ContinuousDepl
 
 ## Source correspondence
 
-* `\label{sec:cost}`, `\label{thm:cost}`, `\label{app:cost}` (Steps 1–4):
+* `Section 5`, `Theorem 3`, `Appendix B` (Steps 1–4):
   `intervalAvgAutocov`, `abs_intervalAvgAutocov_le`, `tendsto_intervalAvgAutocov_zero`,
   `latticeWeight`, `tsum_latticeWeight`, `deployedFilterState`, `deployedFilterState_recurrence`,
   `deployedFilterState_norm_sq_eq`, `deployedFilterState_trackingResidual_sq_eq`,
   `tendsto_latticeCovSum`, `tendsto_deployedControlPower`, `tendsto_deployedDiscreteStateCost`,
   `tendsto_deployedCost`, `tendsto_deployedTrackingResidual`.
-* `\label{cor:cost-at-fp}`: `tendsto_deployedCost_at_fixedPoint`,
+* `Corollary 2`: `tendsto_deployedCost_at_fixedPoint`,
   `abs_intervalAvgAutocov_sub_zero_le_of_lipschitz`,
   `exists_abs_deployedCost_at_fixedPoint_sub_le_mul`.
-* `\eqref{eq:m2closed}`, `\eqref{eq:Jcorrection}` (Appendix B.1):
+* `Eq. (18)`, `Eq. (15)` (Appendix B.1):
   `intervalAvgAutocov_expAutocov_eq`, `expClosedSecondMoment`, `expClosedCost`,
   `tsum_expIntervalCov_eq_expClosedSecondMoment`, `latticeCovSum_expAutocov_eq`,
   `deployedSecondMoment_expAutocov_eq`, `deployedCost_expAutocov_eq`,
@@ -84,12 +83,13 @@ Ornstein–Uhlenbeck witness live in `Papers.«arxiv-2608.07228».ContinuousDepl
 
 ## Formalization Notes
 
-See `## Formalization Notes` in `Papers/arxiv-2608.07228/README.md` for the first-order
-coefficient in `\eqref{eq:Jcorrection}` (`tendsto_expClosedCost_firstOrder_correction`,
-`expClosedCost_firstOrder_coeff_eq_paper_iff`).
+See `## Formalization Notes` in `README.md` for the first-order coefficient in
+`Eq. (15)` (`tendsto_expClosedCost_firstOrder_correction`,
+`expClosedCost_firstOrder_coeff_eq_paper_iff`) and the Lipschitz hypothesis in
+`Corollary 2` (`exists_abs_deployedCost_at_fixedPoint_sub_le_mul`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_07228
 
@@ -136,7 +136,7 @@ noncomputable def intervalAvgAutocov (C : ℝ → ℝ) (h : ℝ) (m : ℤ) : ℝ
 
 theorem intervalAvgAutocov_def (C : ℝ → ℝ) (h : ℝ) (m : ℤ) :
     intervalAvgAutocov C h m =
-      h⁻¹ ^ 2 * ∫ s in (0 : ℝ)..h, ∫ s' in (0 : ℝ)..h, C ((m : ℝ) * h + s - s') := rfl
+      h⁻¹ ^ 2 * ∫ s in (0 : ℝ)..h, ∫ s' in (0 : ℝ)..h, C ((m : ℝ) * h + s - s') := by rfl
 
 @[simp]
 theorem intervalAvgAutocov_zero_step (C : ℝ → ℝ) (m : ℤ) :
@@ -266,7 +266,7 @@ noncomputable def latticeWeight (κ : ℝ) (m : ℤ) : ℝ :=
   (1 - κ) ^ m.natAbs / (1 - (1 - κ) ^ 2)
 
 theorem latticeWeight_def (κ : ℝ) (m : ℤ) :
-    latticeWeight κ m = (1 - κ) ^ m.natAbs / (1 - (1 - κ) ^ 2) := rfl
+    latticeWeight κ m = (1 - κ) ^ m.natAbs / (1 - (1 - κ) ^ 2) := by rfl
 
 @[simp]
 theorem latticeWeight_zero (κ : ℝ) : latticeWeight κ 0 = 1 / (1 - (1 - κ) ^ 2) := by
@@ -322,14 +322,14 @@ noncomputable def latticeCovSum (C : ℝ → ℝ) (κ h : ℝ) : ℝ :=
   ∑' m : ℤ, latticeWeight κ m * intervalAvgAutocov C h m
 
 theorem latticeCovSum_def (C : ℝ → ℝ) (κ h : ℝ) :
-    latticeCovSum C κ h = ∑' m : ℤ, latticeWeight κ m * intervalAvgAutocov C h m := rfl
+    latticeCovSum C κ h = ∑' m : ℤ, latticeWeight κ m * intervalAvgAutocov C h m := by rfl
 
 /-- Stationary second moment `m₂(h) = h^2 \sum_{m ∈ ℤ} w_m(κ) \bar{R}_h(m)`. -/
 noncomputable def deployedSecondMoment (C : ℝ → ℝ) (κ h : ℝ) : ℝ :=
   h ^ 2 * latticeCovSum C κ h
 
 theorem deployedSecondMoment_def (C : ℝ → ℝ) (κ h : ℝ) :
-    deployedSecondMoment C κ h = h ^ 2 * latticeCovSum C κ h := rfl
+    deployedSecondMoment C κ h = h ^ 2 * latticeCovSum C κ h := by rfl
 
 private lemma eventually_abs_latticeWeight_le {κ_fn : ℝ → ℝ} {χ : ℝ} (hχ : χ ∈ Set.Ioo 0 2)
     (hκ : Tendsto κ_fn (𝓝[>] 0) (𝓝 χ)) :
@@ -408,18 +408,18 @@ noncomputable def deployedControlPower (C : ℝ → ℝ) (κ h : ℝ) : ℝ :=
   (κ / h) ^ 2 * deployedSecondMoment C κ h
 
 theorem deployedControlPower_def (C : ℝ → ℝ) (κ h : ℝ) :
-    deployedControlPower C κ h = (κ / h) ^ 2 * deployedSecondMoment C κ h := rfl
+    deployedControlPower C κ h = (κ / h) ^ 2 * deployedSecondMoment C κ h := by rfl
 
 /-- Discrete-time state penalty `q E[v_n^2] = q m₂(h)` at gain `k = κ / h`. -/
 noncomputable def deployedDiscreteStateCost (C : ℝ → ℝ) (q κ h : ℝ) : ℝ :=
   q * deployedSecondMoment C κ h
 
 theorem deployedDiscreteStateCost_def (C : ℝ → ℝ) (q κ h : ℝ) :
-    deployedDiscreteStateCost C q κ h = q * deployedSecondMoment C κ h := rfl
+    deployedDiscreteStateCost C q κ h = q * deployedSecondMoment C κ h := by rfl
 
 /-- Closed-form deployed quadratic cost proxy
-`J(κ / h; h) = q (m₂(h) (1 - κ + κ^2 / 3) + C 0 h^2 / 3) + r E[u_n^2]` (cf. `\eqref{eq:m2closed}`,
-ignoring the `O(h²)` intra-interval cross term quantified in Section 6). -/
+`J(κ / h; h) = q (m₂(h) (1 - κ + κ^2 / 3) + C 0 h^2 / 3) + r E[u_n^2]` (cf. `Eq. (18)`,
+ignoring the `O(h²)` intra-interval cross term quantified in Section 5 / Appendix B). -/
 noncomputable def deployedCost (C : ℝ → ℝ) (q r κ h : ℝ) : ℝ :=
   q * (deployedSecondMoment C κ h * (1 - κ + κ ^ 2 / 3) + C 0 * h ^ 2 / 3) +
     r * deployedControlPower C κ h
@@ -427,7 +427,7 @@ noncomputable def deployedCost (C : ℝ → ℝ) (q r κ h : ℝ) : ℝ :=
 theorem deployedCost_def (C : ℝ → ℝ) (q r κ h : ℝ) :
     deployedCost C q r κ h =
       q * (deployedSecondMoment C κ h * (1 - κ + κ ^ 2 / 3) + C 0 * h ^ 2 / 3) +
-        r * deployedControlPower C κ h := rfl
+        r * deployedControlPower C κ h := by rfl
 
 /-- Mean-square disturbance-rejection tracking residual `E[(u_n + \bar{ζ}_n)^2]`. -/
 noncomputable def deployedTrackingResidual (C : ℝ → ℝ) (κ h : ℝ) : ℝ :=
@@ -439,7 +439,7 @@ theorem deployedTrackingResidual_def (C : ℝ → ℝ) (κ h : ℝ) :
     deployedTrackingResidual C κ h =
       deployedControlPower C κ h -
         2 * κ * (∑' j : ℕ, (1 - κ) ^ j * intervalAvgAutocov C h (j + 1)) +
-        intervalAvgAutocov C h 0 := rfl
+        intervalAvgAutocov C h 0 := by rfl
 
 private lemma tendsto_sq_zero_right :
     Tendsto (fun h : ℝ ↦ h ^ 2) (𝓝[>] 0) (𝓝 0) := by
@@ -689,7 +689,7 @@ noncomputable def deployedFilterState {Ω : Type*} [MeasurableSpace Ω] {P : Mea
 
 theorem deployedFilterState_def {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (ζbar : ℤ → Lp ℝ 2 P) (κ h : ℝ) (n : ℤ) :
-    deployedFilterState ζbar κ h n = h • ∑' j : ℕ, (1 - κ) ^ j • ζbar (n - 1 - j) := rfl
+    deployedFilterState ζbar κ h n = h • ∑' j : ℕ, (1 - κ) ^ j • ζbar (n - 1 - j) := by rfl
 
 /-- Absolute summability in `Lp ℝ 2 P` of the causal filter series for `κ ∈ (0, 2)` and `h > 0`. -/
 theorem summable_deployedFilterTerm {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -879,20 +879,20 @@ noncomputable def expIntervalVarZero (C₀ γ h : ℝ) : ℝ :=
   C₀ * (2 * (γ * h - 1 + Real.exp (-γ * h))) / (γ * h) ^ 2
 
 theorem expIntervalVarZero_def (C₀ γ h : ℝ) :
-    expIntervalVarZero C₀ γ h = C₀ * (2 * (γ * h - 1 + Real.exp (-γ * h))) / (γ * h) ^ 2 := rfl
+    expIntervalVarZero C₀ γ h = C₀ * (2 * (γ * h - 1 + Real.exp (-γ * h))) / (γ * h) ^ 2 := by rfl
 
 /-- Shape factor `φ(γh) = (2 cosh(γh) - 2) / (γh)^2`. -/
 noncomputable def expPhiFactor (γ h : ℝ) : ℝ := (2 * Real.cosh (γ * h) - 2) / (γ * h) ^ 2
 
 theorem expPhiFactor_def (γ h : ℝ) :
-    expPhiFactor γ h = (2 * Real.cosh (γ * h) - 2) / (γ * h) ^ 2 := rfl
+    expPhiFactor γ h = (2 * Real.cosh (γ * h) - 2) / (γ * h) ^ 2 := by rfl
 
 /-- Positive-lag interval-average covariance `\bar{R}(m) = C₀ φ(γh) e^{-m γh}` (`m ≥ 1`). -/
 noncomputable def expIntervalCovPos (C₀ γ h : ℝ) (m : ℕ) : ℝ :=
   C₀ * expPhiFactor γ h * (Real.exp (-γ * h)) ^ m
 
 theorem expIntervalCovPos_def (C₀ γ h : ℝ) (m : ℕ) :
-    expIntervalCovPos C₀ γ h m = C₀ * expPhiFactor γ h * (Real.exp (-γ * h)) ^ m := rfl
+    expIntervalCovPos C₀ γ h m = C₀ * expPhiFactor γ h * (Real.exp (-γ * h)) ^ m := by rfl
 
 /-- Two-sided interval-average covariance sequence `\bar{R}(m)` (`m : ℤ`) for `expAutocov`. -/
 noncomputable def expIntervalCov (C₀ γ h : ℝ) (m : ℤ) : ℝ :=
@@ -900,7 +900,7 @@ noncomputable def expIntervalCov (C₀ γ h : ℝ) (m : ℤ) : ℝ :=
 
 theorem expIntervalCov_def (C₀ γ h : ℝ) (m : ℤ) :
     expIntervalCov C₀ γ h m =
-      if m = 0 then expIntervalVarZero C₀ γ h else expIntervalCovPos C₀ γ h m.natAbs := rfl
+      if m = 0 then expIntervalVarZero C₀ γ h else expIntervalCovPos C₀ γ h m.natAbs := by rfl
 
 @[simp]
 theorem expIntervalCov_zero (C₀ γ h : ℝ) :
@@ -1042,7 +1042,7 @@ theorem intervalAvgAutocov_expAutocov_eq (C₀ : ℝ) {γ h : ℝ} (hγ : 0 < γ
       rw [expIntervalCov_def, ite_eq_right_iff.mpr (by omega), Int.natAbs_natCast]
       exact intervalAvgAutocov_expAutocov_succ C₀ hγ hh k
 
-/-- Closed-form stationary second moment `m₂(h)` for `expAutocov` (`\eqref{eq:m2closed}`). -/
+/-- Closed-form stationary second moment `m₂(h)` for `expAutocov` (`Eq. (18)`). -/
 noncomputable def expClosedSecondMoment (C₀ γ κ h : ℝ) : ℝ :=
   h ^ 2 *
     (expIntervalVarZero C₀ γ h / (1 - (1 - κ) ^ 2) +
@@ -1054,9 +1054,9 @@ theorem expClosedSecondMoment_def (C₀ γ κ h : ℝ) :
       h ^ 2 *
         (expIntervalVarZero C₀ γ h / (1 - (1 - κ) ^ 2) +
           2 * expPhiFactor γ h * C₀ * (1 - κ) * Real.exp (-γ * h) /
-            ((1 - (1 - κ) ^ 2) * (1 - (1 - κ) * Real.exp (-γ * h)))) := rfl
+            ((1 - (1 - κ) ^ 2) * (1 - (1 - κ) * Real.exp (-γ * h)))) := by rfl
 
-/-- Closed-form deployed cost `J(κ / h; h)` for `expAutocov` (`\eqref{eq:m2closed}`). -/
+/-- Closed-form deployed cost `J(κ / h; h)` for `expAutocov` (`Eq. (18)`). -/
 noncomputable def expClosedCost (C₀ γ q r κ h : ℝ) : ℝ :=
   q * (expClosedSecondMoment C₀ γ κ h * (1 - κ + κ ^ 2 / 3) + C₀ * h ^ 2 / 3) +
     r * (κ / h) ^ 2 * expClosedSecondMoment C₀ γ κ h
@@ -1064,7 +1064,7 @@ noncomputable def expClosedCost (C₀ γ q r κ h : ℝ) : ℝ :=
 theorem expClosedCost_def (C₀ γ q r κ h : ℝ) :
     expClosedCost C₀ γ q r κ h =
       q * (expClosedSecondMoment C₀ γ κ h * (1 - κ + κ ^ 2 / 3) + C₀ * h ^ 2 / 3) +
-        r * (κ / h) ^ 2 * expClosedSecondMoment C₀ γ κ h := rfl
+        r * (κ / h) ^ 2 * expClosedSecondMoment C₀ γ κ h := by rfl
 
 /-- Exact summation `\sum_{m ∈ ℤ} w_m(κ) expIntervalCov C₀ γ h m = expClosedSecondMoment / h^2`. -/
 theorem tsum_expIntervalCov_eq_expClosedSecondMoment (C₀ : ℝ) {γ κ h : ℝ} (hγ : 0 < γ)
@@ -1112,13 +1112,13 @@ theorem latticeCovSum_expAutocov_eq (C₀ : ℝ) {γ κ h : ℝ} (hγ : 0 < γ)
   exact tsum_expIntervalCov_eq_expClosedSecondMoment C₀ hγ hκ hh
 
 /-- Exact closed-form evaluation of `deployedSecondMoment` for `expAutocov`
-(`\eqref{eq:m2closed}`). -/
+(`Eq. (18)`). -/
 theorem deployedSecondMoment_expAutocov_eq (C₀ : ℝ) {γ κ h : ℝ} (hγ : 0 < γ)
     (hκ : κ ∈ Set.Ioo 0 2) (hh : 0 < h) :
     deployedSecondMoment (expAutocov C₀ γ) κ h = expClosedSecondMoment C₀ γ κ h := by
   rw [deployedSecondMoment_def, latticeCovSum_expAutocov_eq C₀ hγ hκ hh]; field_simp [hh.ne']
 
-/-- Exact closed-form evaluation of `deployedCost` for `expAutocov` (`\eqref{eq:m2closed}`). -/
+/-- Exact closed-form evaluation of `deployedCost` for `expAutocov` (`Eq. (18)`). -/
 theorem deployedCost_expAutocov_eq (C₀ : ℝ) {γ : ℝ} (q r : ℝ) {κ h : ℝ} (hγ : 0 < γ)
     (hκ : κ ∈ Set.Ioo 0 2) (hh : 0 < h) :
     deployedCost (expAutocov C₀ γ) q r κ h = expClosedCost C₀ γ q r κ h := by
@@ -1261,7 +1261,7 @@ private lemma tendsto_exp_ctrl_slope_unit {κ : ℝ} (hκ : κ ∈ Set.Ioo 0 2) 
   exact (exp_ctrl_slope_decomp hu.ne' hκ_pos.ne' h2κ_pos.ne' hden).symm
 
 /-- Exact first-order `γ h` expansion of `expClosedCost`
-(`\eqref{eq:m2closed}`, `\eqref{eq:Jcorrection}`). -/
+(`Eq. (18)`, `Eq. (15)`). -/
 theorem tendsto_expClosedCost_firstOrder_correction {C₀ γ r : ℝ} (hC₀ : 0 < C₀) (hγ : 0 < γ)
     (hr : 0 < r) (q : ℝ) {κ : ℝ} (hκ : κ ∈ Set.Ioo 0 2) :
     Tendsto (fun h ↦ (expClosedCost C₀ γ q r κ h / (r * C₀) - 1) / (γ * h)) (𝓝[>] 0)
@@ -1297,7 +1297,7 @@ theorem tendsto_expClosedCost_firstOrder_correction {C₀ γ r : ℝ} (hC₀ : 0
     show -γ * h = -(γ * h) by ring]
   field_simp [hh.ne', hγ.ne', hr.ne', hC₀.ne']; ring
 
-/-- The exact first-order `γ h` coefficient agrees with `\eqref{eq:Jcorrection}` iff `κ = 1`. -/
+/-- The exact first-order `γ h` coefficient agrees with `Eq. (15)` iff `κ = 1`. -/
 theorem expClosedCost_firstOrder_coeff_eq_paper_iff {κ : ℝ} (hκ : κ ∈ Set.Ioo 0 2) :
     -(2 * (1 - κ) / (κ * (2 - κ))) - κ / (3 * (2 - κ)) =
         -(2 * (1 - κ) / (κ * (2 - κ))) - 1 / 3 ↔ κ = 1 := by

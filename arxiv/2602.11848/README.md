@@ -12,8 +12,8 @@
 - **Disclaimer of Warranties**: The original preprint is licensed without warranties of any kind
   (see Section 5 of the CC BY 4.0 legal code,
   https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2602_11848.lean` and
-  `Papers/arxiv_2602_11848/*.lean`) and companion documentation (`README.md`) are an AI-generated
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2602_11848/*.lean`)
+  and companion documentation (`README.md`) are an AI-generated
   formalization adapted from `arXiv:2602.11848v1`; mathematical definitions, theorems, and proofs
   have been translated and formalized in Lean 4, with statement and table discrepancies documented
   under `## Formalization Notes` below. No endorsement by or affiliation with the original author or
@@ -43,10 +43,10 @@ imported megatheorems, no conditional open-conjecture hypotheses, and no unforma
    coefficients, unit-square minterm and subset-sum polynomial bases, functional completeness of
    `{f, ¬}` iff `f` is a `(3-1)` or `(1-3)` operator (Theorem 3.1), uniqueness of the Sheffer
    stroke `↑` and Peirce arrow `↓` as single binary generators (Theorem 3.2), the diagonal locus
-   `p ↑ q = p ↓ q ↔ p = q` (Example 3.3), cardinality separation between unary and binary operator
-   spaces alongside PBNF polynomial identification of `p ↑ p` with embedded `¬p` (Remark 3.4,
-   Theorem 3.5, Proposition 3.6), and completeness of Church's self-dual basis `{⇒, ⇍}` contrasted
-   with affine closure of `{⇔, ⇎}` (Proposition 3.7, Remark 3.8).
+   `p ↑ q = p ↓ q ↔ p = q` (Example 3.3), cardinality and Venn-region separation between unary and
+   binary operator spaces alongside PBNF polynomial identification of `p ↑ p` with embedded `¬p`
+   (Remark 3.4, Theorem 3.5, Proposition 3.6), and completeness of Church's self-dual basis `{⇒, ⇍}`
+   contrasted with affine closure of `{⇔, ⇎}` (Proposition 3.7, Remark 3.8).
 3. **Singular Operators, Klein Four-Group Actions, and Demi-Negation Cycles (Section 4)**:
    The four singular Boolean operators `{=, -, ¬, +}` on `(Fin 1 → ZMod 2) → ZMod 2`, unique linear
    PBNF normal forms in $\mathcal{B}_1$, the four pairwise distinct dual unary PBNF spaces
@@ -69,7 +69,6 @@ shift roots of complementation live in `PaperLib/Logic/Propositional/` (`Clone.l
 
 | Paper Section (`arXiv:2602.11848v1`) | Lean Module | Key Declarations (`Papers.arxiv_2602_11848.*`) |
 | :--- | :--- | :--- |
-| Umbrella export | `Papers/arxiv_2602_11848.lean` | Re-exports all seven paper modules |
 | §§1–4: Shared definitions & evaluation lemmas | `Papers/arxiv_2602_11848/Defs.lean` | `pbnfNormal`, `pbnfCompl`, `pbnfPullback`, `pbnfPullbackCompl`, `singularActUnary`, `singularActP`, `singularActQ` |
 | §§1–2: Binary PBNF families, truth matrices, Lemma 2.1, Example 2.2 | `Papers/arxiv_2602_11848/Families.lean` | `existsUnique_quadratic_pbnfNormal`, `binaryTruthVecEquiv`, `binaryTruthMatrixEquiv`, `pbnfNormal_boolOrOp` |
 | §2: Complement, pullback & Church-dual families (Theorems 2.3 & 2.5, Example 2.4) | `Papers/arxiv_2602_11848/DualFamilies.lean` | `pbnfCompl_boolAndOp`, `pbnfPullback_boolImpOp`, `pbnfPullbackCompl_boolOrOp`, `boolChurchDual_boolOrOp` |
@@ -145,7 +144,30 @@ corresponding sharp repaired theorem (together with all downstream results):
        `Papers.arxiv_2602_11848.boolPoly_contraOp_normal_eq_zero`, and
        `Papers.arxiv_2602_11848.boolPoly_contraOp_pullback_eq_zero`.
 
-4. **Section 4 Pullback-Complement Unary Display (`document.tex`, line 216, `arXiv:2602.11848v1`)**:
+4. **Remark 3.4, Theorem 3.5, and Eq. (3.2) (`document.tex`, line 211, `arXiv:2602.11848v1`)**:
+   - **Source text**: Theorem 3.5 states informally that $(p \uparrow p) = \neg p$ is
+     *"undecidable"* in operator space or Boolean normal forms, while its proof describes the
+     arity/Venn-region mismatch between 4-entry binary $p'(0011)$ (areas 3 and 4) and 2-entry
+     unary $\neg p(01)$ (area 2) resolved by polynomial equality in PBNF. Preceding it, Remark 3.4
+     prints the symbol set $y = (0, p, p+1, 0)$ (repeating $0$ instead of $1$), and Eq. (3.2)
+     writes $0 \mid 0 = 0 \downarrow 0 = 1$ using $\mid$ for the Sheffer stroke $\uparrow$.
+   - **Formalization** (`Papers/arxiv_2602_11848/ShefferAndSelfDual.lean`):
+     - The operator-space and CBNF/Venn-region mismatch is formalized via cardinality and arity
+       separation (`Papers.arxiv_2602_11848.not_nonempty_equiv_unary_binary_ops`,
+       `Papers.arxiv_2602_11848.card_venn_regions_unary_ne_binary`,
+       `Papers.arxiv_2602_11848.cbnf_true_regions_boolNotOp_vs_nand`, and
+       `Papers.arxiv_2602_11848.leibniz_weight_separation_boolNotOp_nandDiag`), while the
+       polynomial-space equality is proved via the injective embedding
+       `Papers.arxiv_2602_11848.embedUnaryPolyToBinary` in
+       `Papers.arxiv_2602_11848.pbnfNormal_nand_diag_eq_embedUnary_boolNotOp` and
+       `Papers.arxiv_2602_11848.quine_ext_set_nand_diag_eq_boolNotOp`.
+     - The Remark 3.4 symbol-set typo `y = (0, p, p+1, 0)` is refuted by
+       `Papers.arxiv_2602_11848.remark_3_4_symbol_set_typo_ne` alongside
+       `Papers.arxiv_2602_11848.range_embedUnary_anfPoly` (`{0, polyP, polyP + 1, 1}`), and
+       `0 ↑ 0 = 1` vs. `0 ⇎ 0 = 0 ≠ 1` is recorded in `Papers.arxiv_2602_11848.boolNandOp_zero_zero`
+       and `Papers.arxiv_2602_11848.boolXorOp_zero_zero_ne_one`.
+
+5. **Section 4 Pullback-Complement Unary Display (`document.tex`, line 216, `arXiv:2602.11848v1`)**:
    - **Source text**: The inline display $op_{x_1, x_2}^{**} = \{=(0,1), -(1,1), +(0,0), \neg(1,0)\}$
      repeats $op_{x_1, x_2}^*$.
    - **Formalization** (`Papers/arxiv_2602_11848/SingularOperators.lean`): Combining input reversal
@@ -155,7 +177,7 @@ corresponding sharp repaired theorem (together with all downstream results):
      `Papers.arxiv_2602_11848.unaryTruthPair_boolChurchDual_ops`, and
      `Papers.arxiv_2602_11848.nodup_unaryPbnfFamilies`).
 
-5. **Theorem 4.6 Proof Display (`document.tex`, line 250, `arXiv:2602.11848v1`)**:
+6. **Theorem 4.6 Proof Display (`document.tex`, line 250, `arXiv:2602.11848v1`)**:
    - **Source text**: The theorem statement $\langle p_-, p_+ \rangle \circ \langle p_+, p_- \rangle = 0$
      holds over $\mathbb{Z}_2^2$, whereas the final line of the proof writes
      $(1, 1) + (1, 1) + 1 = (1, 1) = p_+$ with an extraneous $+ 1$.
@@ -165,32 +187,36 @@ corresponding sharp repaired theorem (together with all downstream results):
      refuted in `Papers.arxiv_2602_11848.annihil_add_create_self_cancel_add_one_ne_zero` and
      `Papers.arxiv_2602_11848.truthPair_annihil_create_self_cancel_add_one_ne_zero`.
 
-6. **Remark 4.8 Modular-4 Arithmetic (`document.tex`, lines 285–286, `arXiv:2602.11848v1`)**:
+7. **Remark 4.8 Modular-4 Arithmetic (`document.tex`, lines 285–286, `arXiv:2602.11848v1`)**:
    - **Source text**: In the modular-$4$ cyclic table for four-valued demi-negation, the prose
      remark states that both $2$ and $3$ square to $2$ (with $2$ its own inverse) and writes
-     $-(\neg) p = -\neg(1, 0) = -(0, 1) = (1, 1) = +p$.
+     $-(\neg) p = -\neg(1, 0) = -(0, 1) = (1, 1) = +p$ and
+     $+\neg(p) = +\neg(1, 0) = +(0, 1) = (1, 1) = +p$.
    - **Formalization** (`Papers/arxiv_2602_11848/DemiNegationAndActions.lean`): In $\mathbb{Z}_4$,
      generators $1$ and $3$ satisfy $1 + 1 = 2$ and $3 + 3 \equiv 2 \pmod{4}$ (so $1$ and $3$
      square to negation $2$, whereas $2 + 2 \equiv 0 \pmod{4}$ makes $2$ an involution rather than
-     a square root of negation), and composing step $3$ after step $2$ gives
-     $3 + 2 \equiv 1 \pmod{4}$ (`(0, 0)`) rather than `3` (`(1, 1)`). Refuted in
-     `Papers.arxiv_2602_11848.two_add_two_ne_two_zmod4`,
+     a square root of negation); moreover `-(¬p)` (`1 + 2 = 3`) indeed equals `+p` (`(1, 1)`),
+     whereas `+(¬p)` (`3 + 2 ≡ 1` mod 4) yields `-p` (`(0, 0)`) rather than `+p` (`(1, 1)`).
+     Refuted in `Papers.arxiv_2602_11848.two_add_two_ne_two_zmod4`,
      `Papers.arxiv_2602_11848.iterate_two_sq_demiNegFour_ne_neg`, and
      `Papers.arxiv_2602_11848.demiNegFour_create_not_eq_annihil`, with the sharp cyclic theorems
-     proved in `Papers.arxiv_2602_11848.iterate_two_demiNegFour`,
+     proved in `Papers.arxiv_2602_11848.demiNegFour_annihil_not_eq_create`,
+     `Papers.arxiv_2602_11848.iterate_two_demiNegFour`,
      `Papers.arxiv_2602_11848.iterate_two_iterate_three_demiNegFour`, and
      `Papers.arxiv_2602_11848.iterate_zmod4_add_demiNegFour`.
 
-7. **Proposition 4.9 Triad Step Count (`document.tex`, line 290, `arXiv:2602.11848v1`)**:
-   - **Source text**: The proposition statement writes four applications
-     $g'(g'(g'(g(p, q, 1)))) = g(p', q', 1')$.
-   - **Formalization** (`Papers/arxiv_2602_11848/DemiNegationAndActions.lean`): As shown in the
-     accompanying six-step negacyclic diagram (`document.tex`, lines 291–294), $g(p', q', 1')$ is
-     reached at step $3$ (`Papers.arxiv_2602_11848.pbnfTriadEval_iterate_three`), whereas step
+8. **Proposition 4.9 Triad Step Count (`document.tex`, line 290, `arXiv:2602.11848v1`)**:
+   - **Source text**: The proposition writes $g'(g'(g(p, q, 1))) = g(p', q', 1)$ and
+     $g'((g'(g'(g(p, q, 1)))) = g(p', q', 1')$ (with three $g'$ applications and an extraneous
+     opening parenthesis).
+   - **Formalization** (`Papers/arxiv_2602_11848/DemiNegationAndActions.lean`): In the
+     accompanying six-step negacyclic diagram (`document.tex`, lines 291–294), $g(p', q', 1)$ is
+     reached at step $2$ (`Papers.arxiv_2602_11848.pbnfTriadEval_iterate_two`) and $g(p', q', 1')$
+     is reached at step $3$ (`Papers.arxiv_2602_11848.pbnfTriadEval_iterate_three`), whereas step
      $4$ yields $g(p, q', 1')$ (`Papers.arxiv_2602_11848.pbnfTriadEval_iterate_one_and_four`,
      `Papers.arxiv_2602_11848.pbnfTriadEval_iterate_four_ne_pullbackCompl`).
 
-8. **Definition 4.11 (`document.tex`, lines 300–305, `arXiv:2602.11848v1`)**:
+9. **Definition 4.11 (`document.tex`, lines 300–305, `arXiv:2602.11848v1`)**:
    - **Source text**: Immediately following Lemma 4.10 (`-(p ∨ q) = ¬p ∧ q = p ⇍ q` and
      `-(p ∧ q) = p ∧ ¬q = p ⇏ q`), Definition 4.11 writes
      `i) -(p ∨ q) := ¬(¬p ∨ q) = p ∧ ¬q` and `ii) -(p ∧ q) := ¬(p ∨ ¬q) = ¬p ∧ q`.
@@ -203,7 +229,7 @@ corresponding sharp repaired theorem (together with all downstream results):
      `Papers.arxiv_2602_11848.singularActP_annihil_boolAndOp_ne_not_or_not_right`, and repaired
      in `Papers.arxiv_2602_11848.singularActP_annihil_deMorgan_repaired`.
 
-9. **Theorem 4.12 Action Table (`document.tex`, lines 306–334, `arXiv:2602.11848v1`)**:
+10. **Theorem 4.12 Action Table (`document.tex`, lines 306–334, `arXiv:2602.11848v1`)**:
    - **Source text**: The $4 \times 16$ table of singular operators $\{=, -, \neg, +\}$ acting on
      all 16 binary operators (via the `p`-selector shifts `+ 0`, `+ p`, `+ 1`, `+ (p + 1)`, or the
      corresponding `q`-selector shifts on the standalone `q` and `¬q` columns as noted in

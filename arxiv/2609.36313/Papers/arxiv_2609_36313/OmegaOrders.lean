@@ -36,12 +36,12 @@ $H \le (\mathbb{N}, +)$.
 
 ## Source correspondence
 
-- `\label{sec:omega}` (`minimal2.tex:414-430`):
-  - Difference orders and `\label{fact:submonoid}` (`minimal2.tex:414-423`):
+- Section 4 (`minimal2.tex:414-430`):
+  - Difference orders and Fact 4.2 (`minimal2.tex:414-423`):
     `natSubmonoidLe`, `definable₂_empty_natSubmonoidLe_of_cofinite`,
     `definable₂_natSubmonoidLe_of_cofinite`, `isPartialOrder_natSubmonoidLe_iff`,
     `isPartialOrder_natSubmonoidLe_iff_exists_addSubmonoid`.
-  - Classification of definable orders on $(\omega, \le)$ (`minimal2.tex:425-430`):
+  - Classification of definable orders on $(\omega, \le)$ (Lemma 4.3, `minimal2.tex:425-430`):
     `exists_cofinite_addSubmonoid_of_definable_order`,
     `exists_cofinite_set_addSubmonoid_of_definable_order`.
 
@@ -50,7 +50,7 @@ $H \le (\mathbb{N}, +)$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_36313
 
@@ -61,6 +61,7 @@ open FirstOrder.Language.BoundedFormula
 
 /-- For a subset `H : Set ℕ`, `natSubmonoidLe H` is the binary relation $x \le_H y$ defined by
 $x \le y \wedge y - x \in H$. -/
+@[expose]
 def natSubmonoidLe (H : Set ℕ) (x y : ℕ) : Prop :=
   x ≤ y ∧ y - x ∈ H
 

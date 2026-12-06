@@ -40,8 +40,8 @@ and constituent-decomposition bridges over `TauCeti.irreducibleCharacters ℂ G`
 
 * Background character inner product and constituent properties used in
   `An_affirmative_answer.tex`
-  (Section 1; Section 2, Lemma 2.1 `\label{2125u}` and Theorems 2.1 `\label{3}`,
-  2.2 `\label{4}`, 2.3 `\label{2113c}`).
+  (Section 1, lines 225–244; Section 2, Lemma 2.1 at lines 263–268 and Theorems 2.1 at lines
+  272–289, 2.2 at lines 297–341, 2.3 at lines 349–407).
 -/
 
 public section

@@ -69,7 +69,7 @@ Prüfer amplitude and phase lift `(r_n, φ_n)`.
   - Section 1 (normalization, Chebyshev corner, and relative maxima enumeration):
     `Polynomial.normalizedJacobiPoly` through
     `Polynomial.abs_eval_normalizedJacobiPoly_neg_half_jacobiExtremum`.
-  - `\label{rem:outside-range}`: `Polynomial.abs_eval_normalizedJacobiPoly_one_jacobiExtremum_one`,
+  - Remark 2.1: `Polynomial.abs_eval_normalizedJacobiPoly_one_jacobiExtremum_one`,
     `Polynomial.abs_eval_normalizedJacobiPoly_two_jacobiExtremum_one`,
     `Polynomial.normalizedJacobiPoly_extremum_reversed_zero_neg_three_quarters`.
   - Section 2, *The angular equation*: `Polynomial.jacobiAngularY` through

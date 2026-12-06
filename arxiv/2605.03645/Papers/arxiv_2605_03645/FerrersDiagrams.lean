@@ -32,7 +32,9 @@ and Sherman (`arXiv:2605.03645v1`).
 * `Papers.arxiv_2605_03645.degOrderEquiv`, `Papers.arxiv_2605_03645.degSeq`,
   `Papers.arxiv_2605_03645.degreeDiagram`, `Papers.arxiv_2605_03645.degreeDiagram_unique`,
   `Papers.arxiv_2605_03645.iso_degreeDiagram_eq`, `Papers.arxiv_2605_03645.conjDegSeq`,
-  `Papers.arxiv_2605_03645.conjDegSeq_eq_colLen_degreeDiagram`
+  `Papers.arxiv_2605_03645.conjDegSeq_eq_colLen_degreeDiagram`,
+  `Papers.arxiv_2605_03645.durfee_le_rowLen_zero`,
+  `Papers.arxiv_2605_03645.mem_durfeeSquare_of_lt`
 * `Papers.arxiv_2605_03645.HasThresholdDurfeeCond`,
   `Papers.arxiv_2605_03645.HasThresholdFYDShape`,
   `Papers.arxiv_2605_03645.mem_degreeDiagram_iff_of_hasThresholdFYDShape`,
@@ -44,10 +46,9 @@ and Sherman (`arXiv:2605.03645v1`).
 ## Source correspondence
 
 * Section 2.1, Ferrers–Young diagrams, conjugate degree sequence, Durfee square, and Figure 3(a)
-  (`\label{fig:fydshape}`, `SpectralTechnqsNSGVertxLab.tex`, lines 278–300): `degreeDiagram`,
-  `conjDegSeq`, `HasThresholdDurfeeCond`, `HasThresholdFYDShape`,
-  `mem_degreeDiagram_iff_of_hasThresholdFYDShape`
-* Section 2.1, Theorem 2.6 parts (i)–(iii) (`\label{Theo:chznNSG0}`, lines 301–311):
+  (`SpectralTechnqsNSGVertxLab.tex`, lines 278–300): `degreeDiagram`, `conjDegSeq`,
+  `HasThresholdDurfeeCond`, `HasThresholdFYDShape`, `mem_degreeDiagram_iff_of_hasThresholdFYDShape`
+* Section 2.1, Theorem 2.6 parts (i)–(iii) (`SpectralTechnqsNSGVertxLab.tex`, lines 301–311):
   `hasThresholdDurfeeCond_iff_hasThresholdFYDShape`, `isThresholdGraph_of_hasThresholdDurfeeCond`,
   `forbidden_of_hasThresholdDurfeeCond`
 
@@ -56,7 +57,7 @@ and Sherman (`arXiv:2605.03645v1`).
 * None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Polynomial
 
@@ -69,6 +70,7 @@ section DegreeDiagram
 variable {V : Type*} [Fintype V]
 
 /-- A bijection `Fin (Fintype.card V) ≃ V` ordering vertices of `G` by non-increasing degree. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def degOrderEquiv (G : SimpleGraph V) [DecidableRel G.Adj] :
     Fin (Fintype.card V) ≃ V :=
   let e : Fin (Fintype.card V) ≃ V := (Fintype.equivFin V).symm
@@ -80,7 +82,9 @@ theorem degOrderEquiv_def (G : SimpleGraph V) [DecidableRel G.Adj] : degOrderEqu
       (Tuple.sort (fun i ↦ OrderDual.toDual (G.degree (e i)))).trans e := rfl
 
 /-- The non-increasing degree sequence `degSeq G : Fin (Fintype.card V) → ℕ` of `G`. -/
-noncomputable def degSeq (G : SimpleGraph V) [DecidableRel G.Adj] (i : Fin (Fintype.card V)) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def degSeq (G : SimpleGraph V) [DecidableRel G.Adj]
+    (i : Fin (Fintype.card V)) : ℕ :=
   G.degree (degOrderEquiv G i)
 
 /-- Definitional expansion of `degSeq`. -/
@@ -100,6 +104,7 @@ theorem antitone_degSeq (G : SimpleGraph V) [DecidableRel G.Adj] : Antitone (deg
 
 /-- The Ferrers–Young diagram of `G`, whose `i`-th row length is the `i`-th largest vertex
 degree of `G`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def degreeDiagram (G : SimpleGraph V) [DecidableRel G.Adj] : YoungDiagram :=
   YoungDiagram.ofRowLensFin (degSeq G) (antitone_degSeq G)
 
@@ -185,6 +190,7 @@ theorem iso_degreeDiagram_eq {W : Type*} [Fintype W] {G : SimpleGraph V} {H : Si
 
 /-- The `k`-th conjugate degree `conjDegSeq G k` (in `0`-based indexing, corresponding to
 `ρ*_{k+1}`), defined as the number of vertices of `G` of degree at least `k + 1`. -/
+@[expose, nolint defsWithUnderscore]
 def conjDegSeq (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) : ℕ :=
   (Finset.univ.filter fun v : V ↦ k + 1 ≤ G.degree v).card
 
@@ -221,6 +227,7 @@ variable {V : Type*} [Fintype V]
 
 /-- Characterization (i) of threshold graphs via conjugate degrees over the Durfee square:
 for every `0`-indexed column `i < (degreeDiagram G).durfee`, `conjDegSeq G i = rowLen i + 1`. -/
+@[expose, nolint defsWithUnderscore]
 def HasThresholdDurfeeCond (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∀ i : ℕ, i < (degreeDiagram G).durfee → conjDegSeq G i = (degreeDiagram G).rowLen i + 1
 
@@ -238,6 +245,7 @@ theorem hasThresholdDurfeeCond_iff (G : SimpleGraph V) [DecidableRel G.Adj] :
 /-- Characterization (ii) of threshold graphs via the $P$-$Q$-$R^t$ Ferrers–Young diagram shape:
 the bottom leg below the $s \times s$ Durfee square $P$ is obtained by prepending a row $Q$ of
 length $s$ to the transposed right arm $R^t$. -/
+@[expose, nolint defsWithUnderscore]
 def HasThresholdFYDShape (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   (degreeDiagram G).durfeeBottomLeg =
     YoungDiagram.consRow (degreeDiagram G).durfee (degreeDiagram G).durfeeRightArm

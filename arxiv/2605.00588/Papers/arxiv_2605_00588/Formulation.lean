@@ -7,8 +7,7 @@ module
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
+   authors is implied. See README.md. -/
 
 public import PaperLib.Optimization.GameTheory.VariationalInequality
 public import PaperLib.Optimization.NonsmoothOptimization.WeakConvexity
@@ -70,10 +69,9 @@ Anchored to `main.tex` (Section II, lines 138–193):
   `A_i^⊤ Π_i^⊤ p` relative to `∇_{x_i} J_i(x_i; y) = 2 (x_i - r_i) + A_i^⊤ Π_i^⊤ (p + y)`. Since
   `Θ_{A_i} = -(1/2) A_i^⊤ Π_i^⊤`, the identity `F(x; y) = 2 (x - (Θ_A y - Θ_b))` requires
   `Θ_{b_i} = (1/2) A_i^⊤ Π_i^⊤ p - r_i` (`thetaBVec`), as witnessed on a compact nonempty-interior
-  Section II instance by `erratum1_lemma1_thetaB_counterexample`.
--/
+  Section II instance by `erratum1_lemma1_thetaB_counterexample`. -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology Matrix
 open scoped NNReal RealInnerProductSpace Gradient
@@ -83,15 +81,16 @@ namespace Papers.arxiv_2605_00588
 /-! ### Part 1: Euclidean Carriers, Stacking, Matrix Action, and Polyhedra -/
 
 /-- Network tariff space $\mathbb{R}^T$ over $T$ daily time slots with Euclidean $\ell^2$ norm. -/
-abbrev TariffSpace (T : ℕ) : Type := EuclideanSpace ℝ (Fin T)
+@[nolint defsWithUnderscore] abbrev TariffSpace (T : ℕ) : Type := EuclideanSpace ℝ (Fin T)
 /-- All-ones vector $\mathbf{1}_T \in \mathbb{R}^T$ in the Euclidean tariff space. -/
+@[nolint defsWithUnderscore]
 def onesVec (T : ℕ) : TariffSpace T := WithLp.toLp 2 (fun _ : Fin T ↦ (1 : ℝ))
 /-- Definitional unfolding of `onesVec`. -/
-theorem onesVec_def (T : ℕ) : onesVec T = WithLp.toLp 2 (fun _ : Fin T ↦ (1 : ℝ)) := rfl
+theorem onesVec_def (T : ℕ) : onesVec T = WithLp.toLp 2 (fun _ : Fin T ↦ (1 : ℝ)) := by rfl
 /-- Coordinate evaluation of `onesVec`. -/
-@[simp, grind =] theorem onesVec_apply (T : ℕ) (t : Fin T) : onesVec T t = 1 := rfl
+@[simp, grind =] theorem onesVec_apply (T : ℕ) (t : Fin T) : onesVec T t = 1 := by rfl
 /-- Underlying function of `onesVec`. -/
-@[simp] theorem ofLp_onesVec (T : ℕ) : (onesVec T).ofLp = fun _ : Fin T ↦ (1 : ℝ) := rfl
+@[simp] theorem ofLp_onesVec (T : ℕ) : (onesVec T).ofLp = fun _ : Fin T ↦ (1 : ℝ) := by rfl
 /-- Inner product with `onesVec` on the left sums the coordinates of `y`. -/
 @[simp] theorem inner_onesVec_left {T : ℕ} (y : TariffSpace T) :
     ⟪onesVec T, y⟫ = ∑ t : Fin T, y t := by simp [PiLp.inner_apply]
@@ -106,15 +105,18 @@ theorem norm_onesVec (T : ℕ) : ‖onesVec T‖ = Real.sqrt T := by
   rw [← Real.sqrt_sq (norm_nonneg _), norm_onesVec_sq]
 
 /-- Consumption decision space $\mathbb{R}^{m_i T}$ of an agent with $m_i$ assets over $T$ slots. -/
+@[nolint defsWithUnderscore]
 abbrev AgentSpace (mi T : ℕ) : Type := EuclideanSpace ℝ (Fin mi × Fin T)
 /-- Joint index type $\bigsqcup_{i=1}^N (\{1,\dots,m_i\} \times \{1,\dots,T\})$ across agents. -/
+@[nolint defsWithUnderscore]
 abbrev JointIdx (N : ℕ) (m : Fin N → ℕ) (T : ℕ) : Type := Σ i : Fin N, Fin (m i) × Fin T
 /-- Stacked community consumption profile space $\mathbb{R}^d$ with $d = \sum_{i=1}^N m_i T$. -/
+@[nolint defsWithUnderscore]
 abbrev ProfileSpace (N : ℕ) (m : Fin N → ℕ) (T : ℕ) : Type := EuclideanSpace ℝ (JointIdx N m T)
 
 /-- Linear isometric column-stacking equivalence $\mathrm{col}((x_{i,t})_{t=1,\dots,T})$ identifying
 a $T$-tuple of $m_i$-asset slot vectors with `AgentSpace mi T`. -/
-def stackTimeSlots (mi T : ℕ) :
+@[nolint defsWithUnderscore] def stackTimeSlots (mi T : ℕ) :
     PiLp 2 (fun _ : Fin T ↦ EuclideanSpace ℝ (Fin mi)) ≃ₗᵢ[ℝ] AgentSpace mi T where
   toFun u := WithLp.toLp 2 (fun p : Fin mi × Fin T ↦ u p.2 p.1)
   invFun x := WithLp.toLp 2 (fun t : Fin T ↦ WithLp.toLp 2 (fun a : Fin mi ↦ x (a, t)))
@@ -130,15 +132,15 @@ def stackTimeSlots (mi T : ℕ) :
 /-- Coordinate evaluation of `stackTimeSlots`. -/
 @[simp, grind =] theorem stackTimeSlots_apply {mi T : ℕ}
     (u : PiLp 2 (fun _ : Fin T ↦ EuclideanSpace ℝ (Fin mi))) (p : Fin mi × Fin T) :
-    stackTimeSlots mi T u p = u p.2 p.1 := rfl
+    stackTimeSlots mi T u p = u p.2 p.1 := by rfl
 /-- Coordinate evaluation of `stackTimeSlots.symm`. -/
 @[simp, grind =] theorem stackTimeSlots_symm_apply {mi T : ℕ}
     (x : AgentSpace mi T) (t : Fin T) (a : Fin mi) :
-    (stackTimeSlots mi T).symm x t a = x (a, t) := rfl
+    (stackTimeSlots mi T).symm x t a = x (a, t) := by rfl
 
 /-- Linear isometric column-stacking equivalence $\mathrm{col}((x_i)_{i=1,\dots,N})$ identifying
 the $\ell^2$ product of agent spaces with `ProfileSpace N m T`. -/
-def stackAgents (N : ℕ) (m : Fin N → ℕ) (T : ℕ) :
+@[nolint defsWithUnderscore] def stackAgents (N : ℕ) (m : Fin N → ℕ) (T : ℕ) :
     PiLp 2 (fun i : Fin N ↦ AgentSpace (m i) T) ≃ₗᵢ[ℝ] ProfileSpace N m T where
   toFun u := WithLp.toLp 2 (fun idx : JointIdx N m T ↦ u idx.1 idx.2)
   invFun x := WithLp.toLp 2 (fun i : Fin N ↦ WithLp.toLp 2 (fun p ↦ x ⟨i, p⟩))
@@ -154,9 +156,10 @@ def stackAgents (N : ℕ) (m : Fin N → ℕ) (T : ℕ) :
 section ProductGameHelpers
 variable {ι : Type*} [DecidableEq ι] {E : ι → Type*}
 /-- Unilateral replacement of player `i`'s component in a `PiLp 2` product profile. -/
-def playerUpdate (u : PiLp 2 E) (i : ι) (vi : E i) : PiLp 2 E :=
+@[nolint defsWithUnderscore] def playerUpdate (u : PiLp 2 E) (i : ι) (vi : E i) : PiLp 2 E :=
   WithLp.toLp 2 (Function.update u.ofLp i vi)
 /-- Profile of all players other than `i` in a `PiLp 2` product profile. -/
+@[nolint defsWithUnderscore]
 def playerExcept (u : PiLp 2 E) (i : ι) : ∀ j : {j : ι // j ≠ i}, E j.1 := fun j ↦ u j.1
 @[simp] private lemma playerUpdate_self (u : PiLp 2 E) (i : ι) (vi : E i) :
     playerUpdate u i vi i = vi := by simp [playerUpdate]
@@ -174,7 +177,7 @@ def playerExcept (u : PiLp 2 E) (i : ι) : ∀ j : {j : ι // j ≠ i}, E j.1 :=
   · simp [h]
 omit [DecidableEq ι] in
 @[simp] private lemma playerExcept_apply (u : PiLp 2 E) (i : ι) (j : {j : ι // j ≠ i}) :
-    playerExcept u i j = u j.1 := rfl
+    playerExcept u i j = u j.1 := by rfl
 private lemma norm_playerUpdate_sub_self [Fintype ι] [∀ i, NormedAddCommGroup (E i)]
     (u : PiLp 2 E) (i : ι) (vi : E i) : ‖playerUpdate u i vi - u‖ = ‖vi - u i‖ := by
   refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
@@ -191,6 +194,7 @@ private lemma inner_playerUpdate_sub_self [Fintype ι] [∀ i, NormedAddCommGrou
   · intro hi; exact absurd (Finset.mem_univ i) hi
 /-- Generalized Nash equilibrium on a `PiLp 2` product space with rival-dependent constraint maps
 `K` and player objectives `J`. -/
+@[nolint defsWithUnderscore]
 def IsGenNashEquilibriumOn (K : ∀ i : ι, (∀ j : {j : ι // j ≠ i}, E j.1) → Set (E i))
     (J : ι → PiLp 2 E → ℝ) (u : PiLp 2 E) : Prop :=
   (∀ i : ι, u i ∈ K i (playerExcept u i)) ∧
@@ -199,29 +203,30 @@ private lemma isGenNashEquilibriumOn_iff
     {K : ∀ i : ι, (∀ j : {j : ι // j ≠ i}, E j.1) → Set (E i)}
     {J : ι → PiLp 2 E → ℝ} {u : PiLp 2 E} :
     IsGenNashEquilibriumOn K J u ↔ (∀ i : ι, u i ∈ K i (playerExcept u i)) ∧
-      ∀ i : ι, ∀ vi ∈ K i (playerExcept u i), J i u ≤ J i (playerUpdate u i vi) := Iff.rfl
+      ∀ i : ι, ∀ vi ∈ K i (playerExcept u i), J i u ≤ J i (playerUpdate u i vi) := by rfl
 end ProductGameHelpers
 
 section ProfileOps
 variable {N T : ℕ} {m : Fin N → ℕ}
 /-- Coordinate evaluation of `stackAgents`. -/
 @[simp, grind =] theorem stackAgents_apply (u : PiLp 2 (fun i : Fin N ↦ AgentSpace (m i) T))
-    (idx : JointIdx N m T) : stackAgents N m T u idx = u idx.1 idx.2 := rfl
+    (idx : JointIdx N m T) : stackAgents N m T u idx = u idx.1 idx.2 := by rfl
 /-- Extraction of agent $i$'s vector $x_i \in \mathbb{R}^{m_i T}$ from a joint profile $x$. -/
+@[nolint defsWithUnderscore]
 def agentSlice (x : ProfileSpace N m T) (i : Fin N) : AgentSpace (m i) T :=
   WithLp.toLp 2 (fun p : Fin (m i) × Fin T ↦ x ⟨i, p⟩)
 /-- Definitional unfolding of `agentSlice`. -/
 theorem agentSlice_def (x : ProfileSpace N m T) (i : Fin N) :
-    agentSlice x i = WithLp.toLp 2 (fun p : Fin (m i) × Fin T ↦ x ⟨i, p⟩) := rfl
+    agentSlice x i = WithLp.toLp 2 (fun p : Fin (m i) × Fin T ↦ x ⟨i, p⟩) := by rfl
 /-- Coordinate evaluation of `agentSlice`. -/
 @[simp, grind =] theorem agentSlice_apply (x : ProfileSpace N m T) (i : Fin N)
-    (p : Fin (m i) × Fin T) : agentSlice x i p = x ⟨i, p⟩ := rfl
+    (p : Fin (m i) × Fin T) : agentSlice x i p = x ⟨i, p⟩ := by rfl
 /-- `stackAgents.symm` evaluates at agent `i` to `agentSlice x i`. -/
 @[simp] theorem stackAgents_symm_apply (x : ProfileSpace N m T) (i : Fin N) :
-    (stackAgents N m T).symm x i = agentSlice x i := rfl
+    (stackAgents N m T).symm x i = agentSlice x i := by rfl
 /-- Slicing a stacked profile recovers the $i$-th component vector. -/
 @[simp] theorem agentSlice_stackAgents (u : PiLp 2 (fun i : Fin N ↦ AgentSpace (m i) T))
-    (i : Fin N) : agentSlice (stackAgents N m T u) i = u i := rfl
+    (i : Fin N) : agentSlice (stackAgents N m T u) i = u i := by rfl
 /-- Restacking the agent slices of a joint profile `x` recovers `x`. -/
 @[simp] theorem stackAgents_agentSlice (x : ProfileSpace N m T) :
     stackAgents N m T (WithLp.toLp 2 (fun i ↦ agentSlice x i)) = x :=
@@ -229,15 +234,15 @@ theorem agentSlice_def (x : ProfileSpace N m T) (i : Fin N) :
 /-- Extensionality of joint profiles via their per-agent slices. -/
 theorem ext_agentSlice {x z : ProfileSpace N m T} (h : ∀ i : Fin N, agentSlice x i = agentSlice z i)
     : x = z := by ext ⟨i, p⟩; exact congrFun (congrArg WithLp.ofLp (h i)) p
-@[simp] theorem agentSlice_zero (i : Fin N) : agentSlice (0 : ProfileSpace N m T) i = 0 := rfl
+@[simp] theorem agentSlice_zero (i : Fin N) : agentSlice (0 : ProfileSpace N m T) i = 0 := by rfl
 @[simp] theorem agentSlice_add (x z : ProfileSpace N m T) (i : Fin N) :
-    agentSlice (x + z) i = agentSlice x i + agentSlice z i := rfl
+    agentSlice (x + z) i = agentSlice x i + agentSlice z i := by rfl
 @[simp] theorem agentSlice_sub (x z : ProfileSpace N m T) (i : Fin N) :
-    agentSlice (x - z) i = agentSlice x i - agentSlice z i := rfl
+    agentSlice (x - z) i = agentSlice x i - agentSlice z i := by rfl
 @[simp] theorem agentSlice_neg (x : ProfileSpace N m T) (i : Fin N) :
-    agentSlice (-x) i = -agentSlice x i := rfl
+    agentSlice (-x) i = -agentSlice x i := by rfl
 @[simp] theorem agentSlice_smul (c : ℝ) (x : ProfileSpace N m T) (i : Fin N) :
-    agentSlice (c • x) i = c • agentSlice x i := rfl
+    agentSlice (c • x) i = c • agentSlice x i := by rfl
 /-- Squared Euclidean norm decomposition $\|x\|^2 = \sum_{i=1}^N \|x_i\|^2$ over agent slices. -/
 theorem norm_profileSpace_sq (x : ProfileSpace N m T) :
     ‖x‖ ^ 2 = ∑ i : Fin N, ‖agentSlice x i‖ ^ 2 := by
@@ -247,13 +252,14 @@ theorem inner_profileSpace (x z : ProfileSpace N m T) :
     ⟪x, z⟫ = ∑ i : Fin N, ⟪agentSlice x i, agentSlice z i⟫ := by
   rw [← (stackAgents N m T).symm.inner_map_map x z, PiLp.inner_apply]; rfl
 /-- Unilateral replacement $(x_i', x_{-i}) \in \mathbb{R}^d$ updating agent $i$'s slice by `xi`. -/
+@[nolint defsWithUnderscore]
 noncomputable def updateAgent (x : ProfileSpace N m T) (i : Fin N) (xi : AgentSpace (m i) T) :
     ProfileSpace N m T :=
   stackAgents N m T (playerUpdate ((stackAgents N m T).symm x) i xi)
 /-- Definitional unfolding of `updateAgent` via `stackAgents` and `playerUpdate`. -/
 theorem updateAgent_def (x : ProfileSpace N m T) (i : Fin N) (xi : AgentSpace (m i) T) :
     updateAgent x i xi =
-      stackAgents N m T (playerUpdate ((stackAgents N m T).symm x) i xi) := rfl
+      stackAgents N m T (playerUpdate ((stackAgents N m T).symm x) i xi) := by rfl
 /-- Applying `stackAgents.symm` to `updateAgent` yields `playerUpdate`. -/
 @[simp] theorem stackAgents_symm_updateAgent (x : ProfileSpace N m T) (i : Fin N)
     (xi : AgentSpace (m i) T) : (stackAgents N m T).symm (updateAgent x i xi) =
@@ -306,17 +312,18 @@ section MatrixAction
 variable {R C : Type*} [Fintype R] [Fintype C] [DecidableEq C]
 /-- Continuous linear operator `EuclideanSpace ℝ C →L[ℝ] EuclideanSpace ℝ R` induced by a real
 matrix `M : Matrix R C ℝ` via `Matrix.toEuclideanLin`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eucLin (M : Matrix R C ℝ) : EuclideanSpace ℝ C →L[ℝ] EuclideanSpace ℝ R :=
   LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin M)
 /-- Definitional unfolding of `eucLin`. -/
 theorem eucLin_def (M : Matrix R C ℝ) :
-    eucLin M = LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin M) := rfl
+    eucLin M = LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin M) := by rfl
 /-- Coordinate representation of `eucLin M x` as matrix-vector multiplication `M *ᵥ x.ofLp`. -/
 @[simp] theorem ofLp_eucLin (M : Matrix R C ℝ) (x : EuclideanSpace ℝ C) :
-    (eucLin M x).ofLp = M *ᵥ x.ofLp := rfl
+    (eucLin M x).ofLp = M *ᵥ x.ofLp := by rfl
 /-- Pointwise coordinate evaluation of `eucLin M x` at row `r`. -/
 theorem eucLin_apply (M : Matrix R C ℝ) (x : EuclideanSpace ℝ C) (r : R) :
-    eucLin M x r = (M *ᵥ x.ofLp) r := rfl
+    eucLin M x r = (M *ᵥ x.ofLp) r := by rfl
 @[simp] theorem eucLin_zero : eucLin (0 : Matrix R C ℝ) = 0 := by ext x r; simp [eucLin_apply]
 theorem eucLin_add (M N : Matrix R C ℝ) : eucLin (M + N) = eucLin M + eucLin N := by
   ext x r; simp [eucLin_apply, add_mulVec]
@@ -352,8 +359,7 @@ theorem inner_eucLin_left {R C : Type*} [Fintype R] [DecidableEq R] [Fintype C] 
     transpose_apply, Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-/-- Symmetric adjoint inner-product law $\langle x, M y \rangle = \langle M^\top x, y \rangle$.
--/
+/-- Symmetric adjoint inner-product law $\langle x, M y \rangle = \langle M^\top x, y \rangle$. -/
 theorem inner_eucLin_right {R C : Type*} [Fintype R] [DecidableEq R] [Fintype C] [DecidableEq C]
     (M : Matrix R C ℝ) (x : EuclideanSpace ℝ R) (y : EuclideanSpace ℝ C) :
     ⟪x, eucLin M y⟫ = ⟪eucLin Mᵀ x, y⟫ :=
@@ -368,17 +374,18 @@ private lemma inner_rowVec_left (G : Matrix (Fin q) ι ℝ) (r : Fin q) (x : Euc
   exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
 
 /-- Convex polyhedron $\{x \in \mathbb{R}^\iota \mid G x \le h\}$ in `EuclideanSpace ℝ ι`. -/
+@[nolint defsWithUnderscore]
 def polyhedron (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) : Set (EuclideanSpace ℝ ι) :=
   {x | ∀ r : Fin q, (G *ᵥ x.ofLp) r ≤ h r}
 /-- Definitional unfolding of `polyhedron`. -/
 theorem polyhedron_def (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) :
-    polyhedron G h = {x | ∀ r : Fin q, (G *ᵥ x.ofLp) r ≤ h r} := rfl
+    polyhedron G h = {x | ∀ r : Fin q, (G *ᵥ x.ofLp) r ≤ h r} := by rfl
 /-- Membership characterization for `polyhedron G h`. -/
 @[simp, grind =] theorem mem_polyhedron_iff {G : Matrix (Fin q) ι ℝ} {h : Fin q → ℝ}
-    {x : EuclideanSpace ℝ ι} : x ∈ polyhedron G h ↔ ∀ r : Fin q, (G *ᵥ x.ofLp) r ≤ h r := Iff.rfl
+    {x : EuclideanSpace ℝ ι} : x ∈ polyhedron G h ↔ ∀ r : Fin q, (G *ᵥ x.ofLp) r ≤ h r := by rfl
 /-- Operator characterization of membership in `polyhedron G h` via `eucLin G`. -/
 theorem mem_polyhedron_iff_eucLin [DecidableEq ι] {G : Matrix (Fin q) ι ℝ} {h : Fin q → ℝ}
-    {x : EuclideanSpace ℝ ι} : x ∈ polyhedron G h ↔ ∀ r : Fin q, eucLin G x r ≤ h r := Iff.rfl
+    {x : EuclideanSpace ℝ ι} : x ∈ polyhedron G h ↔ ∀ r : Fin q, eucLin G x r ≤ h r := by rfl
 /-- Every matrix-inequality set `polyhedron G h` satisfies `TauCeti.IsConvexPolyhedron`. -/
 theorem isConvexPolyhedron_polyhedron (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) :
     TauCeti.IsConvexPolyhedron (polyhedron G h) := by
@@ -395,6 +402,7 @@ theorem convex_polyhedron (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) : Conv
 
 /-- Euclidean metric projection $\mathrm{proj}_C(w)$ onto a nonempty polyhedron $C = \{G x \le h\}$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def projPolyhedron (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (hne : (polyhedron G h).Nonempty) (w : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   GameTheory.hilbertProjection (polyhedron G h) hne (isClosed_polyhedron G h).isComplete
@@ -403,7 +411,7 @@ noncomputable def projPolyhedron (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
 theorem projPolyhedron_def (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (hne : (polyhedron G h).Nonempty) (w : EuclideanSpace ℝ ι) : projPolyhedron G h hne w =
       GameTheory.hilbertProjection (polyhedron G h) hne (isClosed_polyhedron G h).isComplete
-        (convex_polyhedron G h) w := rfl
+        (convex_polyhedron G h) w := by rfl
 /-- The polyhedral projection `projPolyhedron G h hne w` lies in `polyhedron G h`. -/
 theorem projPolyhedron_mem (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (hne : (polyhedron G h).Nonempty) (w : EuclideanSpace ℝ ι) :
@@ -460,6 +468,7 @@ section SingleFollower
 variable {mi T : ℕ}
 /-- Individual follower objective
 $J_i(x_i; y) = \|x_i - r_i\|^2 + \langle p + y, W_i A_i x_i \rangle$. -/
+@[nolint defsWithUnderscore]
 noncomputable def followerObj (r_i : AgentSpace mi T) (p y : TariffSpace T)
     (W_i : Matrix (Fin T) (Fin T) ℝ) (A_i : Matrix (Fin T) (Fin mi × Fin T) ℝ)
     (x_i : AgentSpace mi T) : ℝ := ‖x_i - r_i‖ ^ 2 + ⟪p + y, eucLin (W_i * A_i) x_i⟫
@@ -467,8 +476,9 @@ noncomputable def followerObj (r_i : AgentSpace mi T) (p y : TariffSpace T)
 theorem followerObj_def (r_i : AgentSpace mi T) (p y : TariffSpace T)
     (W_i : Matrix (Fin T) (Fin T) ℝ) (A_i : Matrix (Fin T) (Fin mi × Fin T) ℝ)
     (x_i : AgentSpace mi T) :
-    followerObj r_i p y W_i A_i x_i = ‖x_i - r_i‖ ^ 2 + ⟪p + y, eucLin (W_i * A_i) x_i⟫ := rfl
+    followerObj r_i p y W_i A_i x_i = ‖x_i - r_i‖ ^ 2 + ⟪p + y, eucLin (W_i * A_i) x_i⟫ := by rfl
 /-- Gradient $\nabla_{x_i} J_i(x_i; y) = 2(x_i - r_i) + A_i^\top W_i^\top (p + y)$ in `x_i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def followerGrad (r_i : AgentSpace mi T) (p y : TariffSpace T)
     (W_i : Matrix (Fin T) (Fin T) ℝ) (A_i : Matrix (Fin T) (Fin mi × Fin T) ℝ)
     (x_i : AgentSpace mi T) : AgentSpace mi T :=
@@ -477,7 +487,8 @@ noncomputable def followerGrad (r_i : AgentSpace mi T) (p y : TariffSpace T)
 theorem followerGrad_def (r_i : AgentSpace mi T) (p y : TariffSpace T)
     (W_i : Matrix (Fin T) (Fin T) ℝ) (A_i : Matrix (Fin T) (Fin mi × Fin T) ℝ)
     (x_i : AgentSpace mi T) :
-    followerGrad r_i p y W_i A_i x_i = (2 : ℝ) • (x_i - r_i) + eucLin (A_iᵀ * W_iᵀ) (p + y) := rfl
+    followerGrad r_i p y W_i A_i x_i = (2 : ℝ) • (x_i - r_i) + eucLin (A_iᵀ * W_iᵀ) (p + y) :=
+  by rfl
 /-- Exact second-order Taylor expansion witnessing `2`-strong convexity of `followerObj`. -/
 theorem followerObj_sub_eq (r_i : AgentSpace mi T) (p y : TariffSpace T)
     (W_i : Matrix (Fin T) (Fin T) ℝ) (A_i : Matrix (Fin T) (Fin mi × Fin T) ℝ)
@@ -519,15 +530,16 @@ end SingleFollower
 section CoupledGame
 variable {N T : ℕ} {m : Fin N → ℕ}
 /-- Horizontal block-concatenated offtake matrix $A = [A_1, \dots, A_N]$. -/
+@[nolint defsWithUnderscore]
 def stackedOfftakeMatrix (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) :
     Matrix (Fin T) (JointIdx N m T) ℝ := fun t idx ↦ A idx.1 t idx.2
 /-- Definitional unfolding of `stackedOfftakeMatrix`. -/
 theorem stackedOfftakeMatrix_def (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) :
-    stackedOfftakeMatrix A = fun t idx ↦ A idx.1 t idx.2 := rfl
+    stackedOfftakeMatrix A = fun t idx ↦ A idx.1 t idx.2 := by rfl
 /-- Entrywise evaluation of `stackedOfftakeMatrix`. -/
 @[simp, grind =] theorem stackedOfftakeMatrix_apply
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) (t : Fin T) (idx : JointIdx N m T) :
-    stackedOfftakeMatrix A t idx = A idx.1 t idx.2 := rfl
+    stackedOfftakeMatrix A t idx = A idx.1 t idx.2 := by rfl
 /-- Applying `eucLin (stackedOfftakeMatrix A)` sums individual agent offtakes. -/
 theorem eucLin_stackedOfftakeMatrix (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ)
     (x : ProfileSpace N m T) :
@@ -547,6 +559,7 @@ theorem eucLin_stackedOfftakeMatrix_updateAgent
 
 /-- Coupled community feasible set $\Omega = \{x \in \prod_{i=1}^N \mathcal{X}_i \mid
 \sum_{i=1}^N A_i x_i \le b\}$. -/
+@[nolint defsWithUnderscore]
 def coupledFeasibleSet (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) (b : TariffSpace T) :
     Set (ProfileSpace N m T) := {x | (∀ i : Fin N, agentSlice x i ∈ localSets i) ∧
@@ -555,14 +568,14 @@ def coupledFeasibleSet (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
 theorem coupledFeasibleSet_def (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) (b : TariffSpace T) :
     coupledFeasibleSet localSets A b = {x | (∀ i : Fin N, agentSlice x i ∈ localSets i) ∧
-      ∀ t : Fin T, (eucLin (stackedOfftakeMatrix A) x) t ≤ b t} := rfl
+      ∀ t : Fin T, (eucLin (stackedOfftakeMatrix A) x) t ≤ b t} := by rfl
 /-- Membership characterization for `coupledFeasibleSet`. -/
 @[simp, grind =] theorem mem_coupledFeasibleSet_iff
     {localSets : ∀ i : Fin N, Set (AgentSpace (m i) T)}
     {A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ} {b : TariffSpace T}
     {x : ProfileSpace N m T} : x ∈ coupledFeasibleSet localSets A b ↔
       (∀ i : Fin N, agentSlice x i ∈ localSets i) ∧
-        ∀ t : Fin T, (eucLin (stackedOfftakeMatrix A) x) t ≤ b t := Iff.rfl
+        ∀ t : Fin T, (eucLin (stackedOfftakeMatrix A) x) t ≤ b t := by rfl
 /-- Convexity of all local sets `localSets i` implies convexity of `coupledFeasibleSet`. -/
 theorem convex_coupledFeasibleSet {localSets : ∀ i : Fin N, Set (AgentSpace (m i) T)}
     (hconv : ∀ i : Fin N, Convex ℝ (localSets i))
@@ -577,7 +590,7 @@ theorem convex_coupledFeasibleSet {localSets : ∀ i : Fin N, Set (AgentSpace (m
 
 /-- Agent $i$'s unilateral feasible slice $\{x_i \in \mathcal{X}_i \mid A_i x_i +
 \sum_{j \ne i} A_j x_j \le b\}$. -/
-def followerSlice (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
+@[nolint defsWithUnderscore] def followerSlice (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) (b : TariffSpace T)
     (x : ProfileSpace N m T) (i : Fin N) : Set (AgentSpace (m i) T) :=
   {xi ∈ localSets i | ∀ t : Fin T,
@@ -587,7 +600,8 @@ theorem followerSlice_def (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) (b : TariffSpace T)
     (x : ProfileSpace N m T) (i : Fin N) :
     followerSlice localSets A b x i = {xi ∈ localSets i | ∀ t : Fin T,
-      (eucLin (A i) xi + ∑ j ∈ Finset.univ.erase i, eucLin (A j) (agentSlice x j)) t ≤ b t} := rfl
+      (eucLin (A i) xi + ∑ j ∈ Finset.univ.erase i, eucLin (A j) (agentSlice x j)) t ≤ b t} :=
+  by rfl
 /-- Membership characterization for `followerSlice`. -/
 @[simp, grind =] theorem mem_followerSlice_iff {localSets : ∀ i : Fin N, Set (AgentSpace (m i) T)}
     {A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ} {b : TariffSpace T}
@@ -617,6 +631,7 @@ theorem self_mem_followerSlice_of_mem_coupledFeasibleSet
     updateAgent_eq_self]
 
 /-- Rival-indexed constraint map on `PiLp 2` corresponding to `followerSlice`. -/
+@[nolint defsWithUnderscore]
 noncomputable def followerConstraintMap (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) (b : TariffSpace T) (i : Fin N)
     (xMinus : ∀ j : {j : Fin N // j ≠ i}, AgentSpace (m j.1) T) : Set (AgentSpace (m i) T) :=
@@ -636,7 +651,7 @@ private lemma followerConstraintMap_playerExcept (localSets : ∀ i : Fin N, Set
       (fun j hj ↦ ⟨⟨j, (Finset.mem_erase.mp hj).1⟩, Finset.mem_univ _, rfl⟩) (fun _ _ ↦ rfl)]
 
 /-- Generalized Nash equilibrium (`IsFollowerGNE`) of the coupled followers' game given `y`. -/
-def IsFollowerGNE (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
+@[nolint defsWithUnderscore] def IsFollowerGNE (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
     (r : ∀ i : Fin N, AgentSpace (m i) T) (p : TariffSpace T)
     (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ)
@@ -654,10 +669,11 @@ theorem isFollowerGNE_def (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
       ((∀ i : Fin N, agentSlice xStar i ∈ followerSlice localSets A b xStar i) ∧
         ∀ i : Fin N, ∀ xi ∈ followerSlice localSets A b xStar i,
           followerObj (r i) p y (W i) (A i) (agentSlice xStar i) ≤
-            followerObj (r i) p y (W i) (A i) xi) := rfl
+            followerObj (r i) p y (W i) (A i) xi) := by rfl
 
 /-- Stacked game pseudogradient $F(x; y) = \mathrm{col}((\nabla_{x_i} J_i(x_i; y))_{i=1,\dots,N})$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def followerPseudogradient (r : ∀ i : Fin N, AgentSpace (m i) T) (p y : TariffSpace T)
     (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ)
@@ -669,14 +685,14 @@ theorem followerPseudogradient_def (r : ∀ i : Fin N, AgentSpace (m i) T) (p y 
     (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) (x : ProfileSpace N m T) :
     followerPseudogradient r p y W A x = stackAgents N m T (WithLp.toLp 2 fun i : Fin N ↦
-      followerGrad (r i) p y (W i) (A i) (agentSlice x i)) := rfl
+      followerGrad (r i) p y (W i) (A i) (agentSlice x i)) := by rfl
 /-- Agent $i$'s slice of `followerPseudogradient` is `followerGrad` at `agentSlice x i`. -/
 @[simp, grind =] theorem agentSlice_followerPseudogradient
     (r : ∀ i : Fin N, AgentSpace (m i) T) (p y : TariffSpace T)
     (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) (x : ProfileSpace N m T) (i : Fin N) :
     agentSlice (followerPseudogradient r p y W A x) i =
-      followerGrad (r i) p y (W i) (A i) (agentSlice x i) := rfl
+      followerGrad (r i) p y (W i) (A i) (agentSlice x i) := by rfl
 /-- Exact difference identity $F(x; y) - F(z; y) = 2(x - z)$ for `followerPseudogradient`. -/
 theorem followerPseudogradient_sub (r : ∀ i : Fin N, AgentSpace (m i) T) (p y : TariffSpace T)
     (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
@@ -696,7 +712,7 @@ theorem isStronglyMonotoneOperatorOn_followerPseudogradient (K : Set (ProfileSpa
 
 /-- Variational generalized Nash equilibrium (`v`-GNE) solving $\mathrm{VI}(\Omega, F(\cdot; y))$.
 -/
-def IsFollowerVGNE (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
+@[nolint defsWithUnderscore] def IsFollowerVGNE (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
     (r : ∀ i : Fin N, AgentSpace (m i) T) (p : TariffSpace T)
     (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ)
@@ -711,9 +727,9 @@ theorem isFollowerVGNE_def (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
     (b y : TariffSpace T) (xStar : ProfileSpace N m T) :
     IsFollowerVGNE localSets r p W A b y xStar =
       GameTheory.IsVariationalInequalitySol (coupledFeasibleSet localSets A b)
-        (followerPseudogradient r p y W A) xStar := rfl
+        (followerPseudogradient r p y W A) xStar := by rfl
 /-- Solution set $\mathcal{E}(y) = \mathrm{SOL}(F(\cdot; y), \Omega)$ of `v`-GNEs given `y`. -/
-def vGNESet (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
+@[nolint defsWithUnderscore] def vGNESet (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
     (r : ∀ i : Fin N, AgentSpace (m i) T) (p : TariffSpace T)
     (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ)
@@ -724,7 +740,7 @@ theorem vGNESet_def (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
     (r : ∀ i : Fin N, AgentSpace (m i) T) (p : TariffSpace T)
     (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) (b y : TariffSpace T) :
-    vGNESet localSets r p W A b y = {xStar | IsFollowerVGNE localSets r p W A b y xStar} := rfl
+    vGNESet localSets r p W A b y = {xStar | IsFollowerVGNE localSets r p W A b y xStar} := by rfl
 
 section EquilibriumAPI
 variable {localSets : ∀ i : Fin N, Set (AgentSpace (m i) T)}
@@ -737,7 +753,7 @@ variable {localSets : ∀ i : Fin N, Set (AgentSpace (m i) T)}
     (∀ i : Fin N, agentSlice xStar i ∈ followerSlice localSets A b xStar i) ∧
       ∀ i : Fin N, ∀ xi ∈ followerSlice localSets A b xStar i,
         followerObj (r i) p y (W i) (A i) (agentSlice xStar i) ≤
-          followerObj (r i) p y (W i) (A i) xi := Iff.rfl
+          followerObj (r i) p y (W i) (A i) xi := by rfl
 /-- Exact bridge between `IsFollowerGNE` and `IsGenNashEquilibriumOn` via `stackAgents`. -/
 theorem isFollowerGNE_iff_isGenNashEquilibriumOn : IsFollowerGNE localSets r p W A b y xStar ↔
     IsGenNashEquilibriumOn (followerConstraintMap localSets A b)
@@ -764,7 +780,7 @@ theorem isFollowerGNE_iff_mem_coupledFeasibleSet_and_isMinOn (hN : 0 < N) :
   GameTheory.isVariationalInequalitySol_iff
 /-- Membership characterization for `vGNESet`. -/
 @[simp, grind =] theorem mem_vGNESet_iff :
-    xStar ∈ vGNESet localSets r p W A b y ↔ IsFollowerVGNE localSets r p W A b y xStar := Iff.rfl
+    xStar ∈ vGNESet localSets r p W A b y ↔ IsFollowerVGNE localSets r p W A b y xStar := by rfl
 /-- Quadratic unilateral optimality growth of any `v`-GNE on `followerSlice`. -/
 theorem IsFollowerVGNE.followerObj_add_norm_sq_le
     (hvgne : IsFollowerVGNE localSets r p W A b y xStar) {i : Fin N} {xi : AgentSpace (m i) T}
@@ -795,14 +811,14 @@ section ParametricResponse
 variable {N T : ℕ} {m : Fin N → ℕ}
 /-- Stacked tariff-sensitivity matrix $\Theta_A = \mathrm{col}((-\frac{1}{2} A_i^\top W_i^\top))$.
 -/
-noncomputable def thetaAMatrix (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
+@[nolint defsWithUnderscore] noncomputable def thetaAMatrix (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) :
     Matrix (JointIdx N m T) (Fin T) ℝ :=
   fun idx t ↦ (-(1 / 2 : ℝ) • ((A idx.1)ᵀ * (W idx.1)ᵀ)) idx.2 t
 /-- Definitional unfolding of `thetaAMatrix`. -/
 theorem thetaAMatrix_def (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) :
-    thetaAMatrix W A = fun idx t ↦ (-(1 / 2 : ℝ) • ((A idx.1)ᵀ * (W idx.1)ᵀ)) idx.2 t := rfl
+    thetaAMatrix W A = fun idx t ↦ (-(1 / 2 : ℝ) • ((A idx.1)ᵀ * (W idx.1)ᵀ)) idx.2 t := by rfl
 /-- Agent $i$'s slice of `eucLin (thetaAMatrix W A) y` equals $-(1 / 2) A_i^\top W_i^\top y$. -/
 @[simp] theorem agentSlice_eucLin_thetaAMatrix (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) (y : TariffSpace T) (i : Fin N) :
@@ -812,6 +828,7 @@ theorem thetaAMatrix_def (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
   exact Finset.sum_congr rfl fun _ _ ↦ by simp [Matrix.smul_apply]; ring
 /-- Stacked baseline shift $\Theta_b = \mathrm{col}((\frac{1}{2} A_i^\top W_i^\top p - r_i))$
 satisfying $F(x; y) = 2 (x - (\Theta_A y - \Theta_b))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def thetaBVec (r : ∀ i : Fin N, AgentSpace (m i) T) (p : TariffSpace T)
     (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) : ProfileSpace N m T :=
@@ -822,14 +839,15 @@ theorem thetaBVec_def (r : ∀ i : Fin N, AgentSpace (m i) T) (p : TariffSpace T
     (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) : thetaBVec r p W A =
       stackAgents N m T (WithLp.toLp 2 fun i : Fin N ↦
-        (1 / 2 : ℝ) • eucLin ((A i)ᵀ * (W i)ᵀ) p - r i) := rfl
+        (1 / 2 : ℝ) • eucLin ((A i)ᵀ * (W i)ᵀ) p - r i) := by rfl
 /-- Agent $i$'s slice of `thetaBVec` equals $(1 / 2) A_i^\top W_i^\top p - r_i$. -/
 @[simp, grind =] theorem agentSlice_thetaBVec (r : ∀ i : Fin N, AgentSpace (m i) T)
     (p : TariffSpace T) (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) (i : Fin N) :
-    agentSlice (thetaBVec r p W A) i = (1 / 2 : ℝ) • eucLin ((A i)ᵀ * (W i)ᵀ) p - r i := rfl
+    agentSlice (thetaBVec r p W A) i = (1 / 2 : ℝ) • eucLin ((A i)ᵀ * (W i)ᵀ) p - r i := by rfl
 /-- Unscaled shift vector $\mathrm{col}((A_i^\top W_i^\top p - r_i))$ omitting the factor `1 / 2`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def thetaBVecPaper (r : ∀ i : Fin N, AgentSpace (m i) T) (p : TariffSpace T)
     (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) : ProfileSpace N m T :=
@@ -838,12 +856,12 @@ noncomputable def thetaBVecPaper (r : ∀ i : Fin N, AgentSpace (m i) T) (p : Ta
 theorem thetaBVecPaper_def (r : ∀ i : Fin N, AgentSpace (m i) T) (p : TariffSpace T)
     (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) : thetaBVecPaper r p W A =
-      stackAgents N m T (WithLp.toLp 2 fun i : Fin N ↦ eucLin ((A i)ᵀ * (W i)ᵀ) p - r i) := rfl
+      stackAgents N m T (WithLp.toLp 2 fun i : Fin N ↦ eucLin ((A i)ᵀ * (W i)ᵀ) p - r i) := by rfl
 /-- Agent $i$'s slice of `thetaBVecPaper` equals $A_i^\top W_i^\top p - r_i$. -/
 @[simp, grind =] theorem agentSlice_thetaBVecPaper (r : ∀ i : Fin N, AgentSpace (m i) T)
     (p : TariffSpace T) (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) (i : Fin N) :
-    agentSlice (thetaBVecPaper r p W A) i = eucLin ((A i)ᵀ * (W i)ᵀ) p - r i := rfl
+    agentSlice (thetaBVecPaper r p W A) i = eucLin ((A i)ᵀ * (W i)ᵀ) p - r i := by rfl
 /-- Exact affine-identity representation $F(x; y) = 2 (x - (\Theta_A y - \Theta_b))$. -/
 theorem followerPseudogradient_eq_two_smul (r : ∀ i : Fin N, AgentSpace (m i) T)
     (p y : TariffSpace T) (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
@@ -860,6 +878,7 @@ section GeneralParamResponse
 variable {q T : ℕ} {ι : Type*} [Fintype ι]
 /-- Parametric lower-level response $x^*(y; \Theta_A, \Theta_b) =
 \mathrm{proj}_C(\Theta_A y - \Theta_b)$ onto $C = \{G x \le h\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def paramResponse (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (hne : (polyhedron G h).Nonempty) (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι)
     (y : TariffSpace T) : EuclideanSpace ℝ ι := projPolyhedron G h hne (eucLin Θ_A y - Θ_b)
@@ -867,7 +886,7 @@ noncomputable def paramResponse (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
 theorem paramResponse_def (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (hne : (polyhedron G h).Nonempty) (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι)
     (y : TariffSpace T) : paramResponse G h hne Θ_A Θ_b y =
-      projPolyhedron G h hne (eucLin Θ_A y - Θ_b) := rfl
+      projPolyhedron G h hne (eucLin Θ_A y - Θ_b) := by rfl
 /-- `paramResponse` always lies in `polyhedron G h`. -/
 theorem paramResponse_mem (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (hne : (polyhedron G h).Nonempty) (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι)
@@ -891,10 +910,12 @@ theorem continuous_paramResponse (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
 end GeneralParamResponse
 
 /-- Canonical equivalence indexing combined local and coupling inequality rows. -/
+@[nolint defsWithUnderscore]
 noncomputable def combinedRowEquiv (N : ℕ) (q_loc : Fin N → ℕ) (T : ℕ) :
     ((Σ i : Fin N, Fin (q_loc i)) ⊕ Fin T) ≃ Fin ((∑ i : Fin N, q_loc i) + T) :=
   Fintype.equivOfCardEq (by simp)
 /-- Block-stacked constraint matrix $G$ combining local matrices `G_loc i` and `A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def combinedConstraintMatrix {N T : ℕ} {m q_loc : Fin N → ℕ}
     (G_loc : ∀ i : Fin N, Matrix (Fin (q_loc i)) (Fin (m i) × Fin T) ℝ)
     (A : ∀ i : Fin N, Matrix (Fin T) (Fin (m i) × Fin T) ℝ) :
@@ -903,7 +924,7 @@ noncomputable def combinedConstraintMatrix {N T : ℕ} {m q_loc : Fin N → ℕ}
     | Sum.inl p => if h : idx.1 = p.1 then G_loc p.1 p.2 (h ▸ idx.2) else 0
     | Sum.inr t => stackedOfftakeMatrix A t idx
 /-- Block-stacked right-hand side vector $h$ combining `h_loc i` and shared grid capacity `b`. -/
-noncomputable def combinedConstraintRHS {N T : ℕ} {q_loc : Fin N → ℕ}
+@[nolint defsWithUnderscore] noncomputable def combinedConstraintRHS {N T : ℕ} {q_loc : Fin N → ℕ}
     (h_loc : ∀ i : Fin N, Fin (q_loc i) → ℝ) (b : TariffSpace T) :
     Fin ((∑ i : Fin N, q_loc i) + T) → ℝ :=
   fun r ↦ match (combinedRowEquiv N q_loc T).symm r with
@@ -1104,13 +1125,14 @@ variable {T : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Upper-level DSO objective
 $J_0(y, x) = -\langle y, \Lambda A x \rangle + \mu (\langle \mathbf{1}_T, y \rangle - \bar{y})^2
 + \lambda \|y\|^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def leaderObj (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ)
     (μ lam yBar : ℝ) (y : TariffSpace T) (x : EuclideanSpace ℝ ι) : ℝ :=
   -⟪y, eucLin (Λ * A) x⟫ + μ * (⟪onesVec T, y⟫ - yBar) ^ 2 + lam * ‖y‖ ^ 2
 /-- Definitional unfolding of `leaderObj`. -/
 theorem leaderObj_def (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ) (μ lam yBar : ℝ)
     (y : TariffSpace T) (x : EuclideanSpace ℝ ι) : leaderObj A Λ μ lam yBar y x =
-      -⟪y, eucLin (Λ * A) x⟫ + μ * (⟪onesVec T, y⟫ - yBar) ^ 2 + lam * ‖y‖ ^ 2 := rfl
+      -⟪y, eucLin (Λ * A) x⟫ + μ * (⟪onesVec T, y⟫ - yBar) ^ 2 + lam * ‖y‖ ^ 2 := by rfl
 /-- Exact linearity of differences of `leaderObj` in `x` for fixed tariff `y`. -/
 theorem leaderObj_sub_right (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ)
     (μ lam yBar : ℝ) (y : TariffSpace T) (x₁ x₂ : EuclideanSpace ℝ ι) :
@@ -1132,6 +1154,7 @@ theorem lipschitzWith_leaderObj_right (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (
 end LeaderObjectives
 
 /-- Single-level nonsmooth Stackelberg objective $J_0(y) = J_0(y, x^*(y; \Theta_A, \Theta_b))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def reducedLeaderObj {q T : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) (hne : (polyhedron G h).Nonempty)
     (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι)
@@ -1143,11 +1166,12 @@ theorem reducedLeaderObj_def {q T : ℕ} {ι : Type*} [Fintype ι] [DecidableEq 
     (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι)
     (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ) (μ lam yBar : ℝ) (y : TariffSpace T) :
     reducedLeaderObj G h hne Θ_A Θ_b A Λ μ lam yBar y =
-      leaderObj A Λ μ lam yBar y (paramResponse G h hne Θ_A Θ_b y) := rfl
+      leaderObj A Λ μ lam yBar y (paramResponse G h hne Θ_A Θ_b y) := by rfl
 
 section BilevelEquivalence
 variable {N T : ℕ} {m : Fin N → ℕ}
 /-- Bilevel Stackelberg equilibrium `(yStar, xStar)` minimizing `leaderObj` over `x ∈ vGNESet`. -/
+@[nolint defsWithUnderscore]
 def IsBilevelStackelbergEq (localSets : ∀ i : Fin N, Set (AgentSpace (m i) T))
     (r : ∀ i : Fin N, AgentSpace (m i) T) (p : TariffSpace T)
     (W : Fin N → Matrix (Fin T) (Fin T) ℝ)
@@ -1169,7 +1193,7 @@ theorem isBilevelStackelbergEq_def (localSets : ∀ i : Fin N, Set (AgentSpace (
       (xStar ∈ vGNESet localSets r p W A b yStar ∧
         ∀ (y : TariffSpace T), ∀ x ∈ vGNESet localSets r p W A b y,
           leaderObj (stackedOfftakeMatrix A) Λ μ lam yBar yStar xStar ≤
-            leaderObj (stackedOfftakeMatrix A) Λ μ lam yBar y x) := rfl
+            leaderObj (stackedOfftakeMatrix A) Λ μ lam yBar y x) := by rfl
 /-- Logical characterization of `IsBilevelStackelbergEq`. -/
 @[simp, grind =] theorem isBilevelStackelbergEq_iff
     {localSets : ∀ i : Fin N, Set (AgentSpace (m i) T)}
@@ -1182,11 +1206,11 @@ theorem isBilevelStackelbergEq_def (localSets : ∀ i : Fin N, Set (AgentSpace (
       xStar ∈ vGNESet localSets r p W A b yStar ∧
         ∀ (y : TariffSpace T), ∀ x ∈ vGNESet localSets r p W A b y,
           leaderObj (stackedOfftakeMatrix A) Λ μ lam yBar yStar xStar ≤
-            leaderObj (stackedOfftakeMatrix A) Λ μ lam yBar y x := Iff.rfl
+            leaderObj (stackedOfftakeMatrix A) Λ μ lam yBar y x := by rfl
 end BilevelEquivalence
 
 /-- Global Stackelberg equilibrium tariff `yStar` minimizing `reducedLeaderObj`. -/
-def IsStackelbergEq {q T : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
+@[nolint defsWithUnderscore] def IsStackelbergEq {q T : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) (hne : (polyhedron G h).Nonempty)
     (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι)
     (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ) (μ lam yBar : ℝ)
@@ -1200,7 +1224,7 @@ theorem isStackelbergEq_def {q T : ℕ} {ι : Type*} [Fintype ι] [DecidableEq �
     (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ) (μ lam yBar : ℝ)
     (yStar : TariffSpace T) : IsStackelbergEq G h hne Θ_A Θ_b A Λ μ lam yBar yStar =
       (∀ y : TariffSpace T, reducedLeaderObj G h hne Θ_A Θ_b A Λ μ lam yBar yStar ≤
-        reducedLeaderObj G h hne Θ_A Θ_b A Λ μ lam yBar y) := rfl
+        reducedLeaderObj G h hne Θ_A Θ_b A Λ μ lam yBar y) := by rfl
 /-- Logical characterization of `IsStackelbergEq`. -/
 @[simp, grind =] theorem isStackelbergEq_iff {q T : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     {G : Matrix (Fin q) ι ℝ} {h : Fin q → ℝ} {hne : (polyhedron G h).Nonempty}
@@ -1208,7 +1232,7 @@ theorem isStackelbergEq_def {q T : ℕ} {ι : Type*} [Fintype ι] [DecidableEq �
     {A : Matrix (Fin T) ι ℝ} {Λ : Matrix (Fin T) (Fin T) ℝ} {μ lam yBar : ℝ}
     {yStar : TariffSpace T} : IsStackelbergEq G h hne Θ_A Θ_b A Λ μ lam yBar yStar ↔
       ∀ y : TariffSpace T, reducedLeaderObj G h hne Θ_A Θ_b A Λ μ lam yBar yStar ≤
-        reducedLeaderObj G h hne Θ_A Θ_b A Λ μ lam yBar y := Iff.rfl
+        reducedLeaderObj G h hne Θ_A Θ_b A Λ μ lam yBar y := by rfl
 
 /-- Exact equivalence between bilevel Stackelberg equilibria `(yStar, xStar)` and reduced
 nonsmooth Stackelberg equilibria `yStar` on a nonempty polyhedral coupled feasible set. -/
@@ -1231,11 +1255,13 @@ theorem isBilevelStackelbergEq_iff_isStackelbergEq {N T q : ℕ} {m : Fin N → 
   exact ⟨fun ⟨hx, hle⟩ ↦ ⟨hx, fun y ↦ hx ▸ hle y⟩, fun ⟨hx, hle⟩ ↦ ⟨hx, fun y ↦ hx.symm ▸ hle y⟩⟩
 
 /-- Clarke stationarity $0 \in \partial_C f(y)$ of a tariff objective `f : TariffSpace T → ℝ`. -/
+@[nolint defsWithUnderscore]
 def IsClarkeStationary {T : ℕ} (f : TariffSpace T → ℝ) (y : TariffSpace T) : Prop :=
   (0 : TariffSpace T) ∈ NonsmoothOptimization.clarkeGradSet f y
 /-- Definitional unfolding of `IsClarkeStationary`. -/
 theorem isClarkeStationary_def {T : ℕ} (f : TariffSpace T → ℝ) (y : TariffSpace T) :
-    IsClarkeStationary f y = ((0 : TariffSpace T) ∈ NonsmoothOptimization.clarkeGradSet f y) := rfl
+    IsClarkeStationary f y = ((0 : TariffSpace T) ∈ NonsmoothOptimization.clarkeGradSet f y) :=
+  by rfl
 /-- Logical characterization of `IsClarkeStationary`. -/
 @[simp, grind =] theorem isClarkeStationary_iff {T : ℕ} {f : TariffSpace T → ℝ}
     {y : TariffSpace T} :
@@ -1255,6 +1281,7 @@ theorem isClarkeStationary_of_isLocalMin {T : ℕ} {f : TariffSpace T → ℝ} {
 section ReducedAnalysis
 variable {q T : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Explicit Lipschitz modulus of `reducedLeaderObj` on `Metric.closedBall 0 R`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reducedLeaderLipConst (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (hne : (polyhedron G h).Nonempty) (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι)
     (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ) (μ lam yBar R : ℝ) : ℝ≥0 :=

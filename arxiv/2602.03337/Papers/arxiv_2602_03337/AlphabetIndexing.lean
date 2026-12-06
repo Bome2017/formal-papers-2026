@@ -50,7 +50,7 @@ $k$-mers sharing the same XOR-based minimizer* (`arXiv:2602.03337v1`):
 ## Source correspondence
 
 - `appendix.tex` (Appendix A, lines 5–10 and 28–42):
-  - `\label{lemma:preprocess}`, `\label{lemma:postmers_computation}`: `fastSuffixInd`,
+  - Lemma 9, Lemma 11: `fastSuffixInd`,
     `fastSuffixInd_eq`, `alphArray`, `alphRank`, `intersectMaskWithInsert`, `partitionMaskByVec`.
 -/
 

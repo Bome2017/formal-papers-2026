@@ -51,7 +51,7 @@ for Large-Scale Convex QP* (`arXiv:2602.23967v1`).
 
 Anchored to `text/algo.tex` (`arXiv:2602.23967v1`, Section 2):
 
-- `\label{algo}`, `\eqref{eq:QP}` (lines 4–11): `eucMulVec`, `eucMulVecCLM`,
+- Section 2, Eq. (1) (`text/algo.tex:4-11`): `eucMulVec`, `eucMulVecCLM`,
   `IsTwoSidedQPFeasible`, `twoSidedQPFeasibleSet`, `twoSidedQPObj`, `IsTwoSidedQPPrimalOpt`,
   `isTwoSidedQPPrimalOpt_iff_inner_nonneg`, `IsTwoSidedQPUnbounded`,
   `isTwoSidedQPUnbounded_iff_nonempty_and_not_bddBelow`.
@@ -66,7 +66,7 @@ Anchored to `text/algo.tex` (`arXiv:2602.23967v1`, Section 2):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped InnerProductSpace Topology
@@ -82,11 +82,11 @@ variable {m n : Type*} [Fintype n]
 noncomputable def eucMulVec (A : Matrix m n ℝ) (x : EuclideanSpace ℝ n) : EuclideanSpace ℝ m :=
   WithLp.toLp 2 (A *ᵥ x.ofLp)
 theorem eucMulVec_def (A : Matrix m n ℝ) (x : EuclideanSpace ℝ n) :
-    eucMulVec A x = WithLp.toLp 2 (A *ᵥ x.ofLp) := rfl
+    eucMulVec A x = WithLp.toLp 2 (A *ᵥ x.ofLp) := by rfl
 @[simp, grind =] theorem eucMulVec_apply (A : Matrix m n ℝ) (x : EuclideanSpace ℝ n) (i : m) :
-    eucMulVec A x i = (A *ᵥ x.ofLp) i := rfl
+    eucMulVec A x i = (A *ᵥ x.ofLp) i := by rfl
 @[simp] theorem ofLp_eucMulVec (A : Matrix m n ℝ) (x : EuclideanSpace ℝ n) :
-    (eucMulVec A x).ofLp = A *ᵥ x.ofLp := rfl
+    (eucMulVec A x).ofLp = A *ᵥ x.ofLp := by rfl
 @[simp] theorem eucMulVec_zero (A : Matrix m n ℝ) : eucMulVec A 0 = 0 := by ext i; simp
 @[simp] theorem eucMulVec_zero_left (x : EuclideanSpace ℝ n) :
     eucMulVec (0 : Matrix m n ℝ) x = 0 := by ext i; simp
@@ -135,9 +135,9 @@ noncomputable def eucMulVecCLM (A : Matrix m n ℝ) : EuclideanSpace ℝ n →L[
   LinearMap.toContinuousLinearMap
     { toFun := eucMulVec A, map_add' := eucMulVec_add A, map_smul' := eucMulVec_smul A }
 theorem eucMulVecCLM_def (A : Matrix m n ℝ) : eucMulVecCLM A = LinearMap.toContinuousLinearMap
-    { toFun := eucMulVec A, map_add' := eucMulVec_add A, map_smul' := eucMulVec_smul A } := rfl
+    { toFun := eucMulVec A, map_add' := eucMulVec_add A, map_smul' := eucMulVec_smul A } := by rfl
 @[simp] theorem eucMulVecCLM_apply (A : Matrix m n ℝ) (x : EuclideanSpace ℝ n) :
-    eucMulVecCLM A x = eucMulVec A x := rfl
+    eucMulVecCLM A x = eucMulVec A x := by rfl
 end AdjointAndCLM
 
 /-- Continuity of `eucMulVec A : EuclideanSpace ℝ n → EuclideanSpace ℝ m`. -/
@@ -193,12 +193,13 @@ def IsTwoSidedQPFeasible (A : Matrix m n ℝ) (lv uv : n → EReal) (lc uc : m �
   x ∈ BoxProjection.extendedBox lv uv ∧ eucMulVec A x ∈ BoxProjection.extendedBox lc uc
 theorem isTwoSidedQPFeasible_def (A : Matrix m n ℝ) (lv uv : n → EReal) (lc uc : m → EReal)
     (x : EuclideanSpace ℝ n) : IsTwoSidedQPFeasible A lv uv lc uc x =
-      (x ∈ BoxProjection.extendedBox lv uv ∧ eucMulVec A x ∈ BoxProjection.extendedBox lc uc) := rfl
+      (x ∈ BoxProjection.extendedBox lv uv ∧ eucMulVec A x ∈ BoxProjection.extendedBox lc uc) :=
+  by rfl
 /-- Feasible region `{x | IsTwoSidedQPFeasible A lv uv lc uc x}` of the two-sided convex QP. -/
 def twoSidedQPFeasibleSet (A : Matrix m n ℝ) (lv uv : n → EReal) (lc uc : m → EReal) :
     Set (EuclideanSpace ℝ n) := {x | IsTwoSidedQPFeasible A lv uv lc uc x}
 theorem twoSidedQPFeasibleSet_def (A : Matrix m n ℝ) (lv uv : n → EReal) (lc uc : m → EReal) :
-    twoSidedQPFeasibleSet A lv uv lc uc = {x | IsTwoSidedQPFeasible A lv uv lc uc x} := rfl
+    twoSidedQPFeasibleSet A lv uv lc uc = {x | IsTwoSidedQPFeasible A lv uv lc uc x} := by rfl
 
 section FeasibleProj
 variable {A : Matrix m n ℝ} {lv uv : n → EReal} {lc uc : m → EReal} {x : EuclideanSpace ℝ n}
@@ -235,7 +236,7 @@ variable {m n : Type*} [Fintype n]
 noncomputable def twoSidedQPObj (Q : Matrix n n ℝ) (c x : EuclideanSpace ℝ n) : ℝ :=
   (1 / 2 : ℝ) * ⟪x, eucMulVec Q x⟫_ℝ + ⟪c, x⟫_ℝ
 theorem twoSidedQPObj_def (Q : Matrix n n ℝ) (c x : EuclideanSpace ℝ n) :
-    twoSidedQPObj Q c x = (1 / 2 : ℝ) * ⟪x, eucMulVec Q x⟫_ℝ + ⟪c, x⟫_ℝ := rfl
+    twoSidedQPObj Q c x = (1 / 2 : ℝ) * ⟪x, eucMulVec Q x⟫_ℝ + ⟪c, x⟫_ℝ := by rfl
 @[simp] theorem twoSidedQPObj_zero (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) :
     twoSidedQPObj Q c 0 = 0 := by simp [twoSidedQPObj_def]
 /-- Scaling expansion of `twoSidedQPObj Q c (α • x)`. -/
@@ -298,7 +299,7 @@ theorem isTwoSidedQPPrimalOpt_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n
     (lv uv : n → EReal) (lc uc : m → EReal) (x : EuclideanSpace ℝ n) :
     IsTwoSidedQPPrimalOpt Q c A lv uv lc uc x = (IsTwoSidedQPFeasible A lv uv lc uc x ∧
       ∀ x', IsTwoSidedQPFeasible A lv uv lc uc x' → twoSidedQPObj Q c x ≤ twoSidedQPObj Q c x') :=
-  rfl
+  by rfl
 /-- Sequential primal unboundedness: existence of feasible `xSeq` with `twoSidedQPObj → -∞`. -/
 def IsTwoSidedQPUnbounded (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
     (lv uv : n → EReal) (lc uc : m → EReal) : Prop :=
@@ -307,7 +308,7 @@ def IsTwoSidedQPUnbounded (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : M
 theorem isTwoSidedQPUnbounded_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
     (lv uv : n → EReal) (lc uc : m → EReal) : IsTwoSidedQPUnbounded Q c A lv uv lc uc =
       ∃ xSeq : ℕ → EuclideanSpace ℝ n, (∀ k, IsTwoSidedQPFeasible A lv uv lc uc (xSeq k)) ∧
-        Tendsto (fun k ↦ twoSidedQPObj Q c (xSeq k)) atTop atBot := rfl
+        Tendsto (fun k ↦ twoSidedQPObj Q c (xSeq k)) atTop atBot := by rfl
 
 section PrimalOptAPI
 variable {Q : Matrix n n ℝ} {c : EuclideanSpace ℝ n} {A : Matrix m n ℝ}
@@ -382,13 +383,13 @@ section SignCones
 /-- Scalar dual-multiplier sign-restriction cone `𝒴_i` induced by constraint bounds `a, b`. -/
 def scalarDualBoundCone (a b : EReal) : Set ℝ := {t : ℝ | (b = ⊤ → t ≤ 0) ∧ (a = ⊥ → 0 ≤ t)}
 theorem scalarDualBoundCone_def (a b : EReal) :
-    scalarDualBoundCone a b = {t : ℝ | (b = ⊤ → t ≤ 0) ∧ (a = ⊥ → 0 ≤ t)} := rfl
+    scalarDualBoundCone a b = {t : ℝ | (b = ⊤ → t ≤ 0) ∧ (a = ⊥ → 0 ≤ t)} := by rfl
 @[simp, grind =] theorem mem_scalarDualBoundCone_iff {a b : EReal} {t : ℝ} :
     t ∈ scalarDualBoundCone a b ↔ (b = ⊤ → t ≤ 0) ∧ (a = ⊥ → 0 ≤ t) := Iff.rfl
 /-- Scalar reduced-cost sign-restriction cone `ℛ_i` induced by variable bounds `a, b`. -/
 def scalarReducedCostCone (a b : EReal) : Set ℝ := {t : ℝ | (b = ⊤ → 0 ≤ t) ∧ (a = ⊥ → t ≤ 0)}
 theorem scalarReducedCostCone_def (a b : EReal) :
-    scalarReducedCostCone a b = {t : ℝ | (b = ⊤ → 0 ≤ t) ∧ (a = ⊥ → t ≤ 0)} := rfl
+    scalarReducedCostCone a b = {t : ℝ | (b = ⊤ → 0 ≤ t) ∧ (a = ⊥ → t ≤ 0)} := by rfl
 @[simp, grind =] theorem mem_scalarReducedCostCone_iff {a b : EReal} {t : ℝ} :
     t ∈ scalarReducedCostCone a b ↔ (b = ⊤ → 0 ≤ t) ∧ (a = ⊥ → t ≤ 0) := Iff.rfl
 
@@ -434,14 +435,14 @@ variable {ι : Type*}
 def dualBoundCone (l u : ι → EReal) : Set (EuclideanSpace ℝ ι) :=
   {y | ∀ i, y i ∈ scalarDualBoundCone (l i) (u i)}
 theorem dualBoundCone_def (l u : ι → EReal) :
-    dualBoundCone l u = {y | ∀ i, y i ∈ scalarDualBoundCone (l i) (u i)} := rfl
+    dualBoundCone l u = {y | ∀ i, y i ∈ scalarDualBoundCone (l i) (u i)} := by rfl
 @[simp, grind =] theorem mem_dualBoundCone_iff {l u : ι → EReal} {y : EuclideanSpace ℝ ι} :
     y ∈ dualBoundCone l u ↔ ∀ i, y i ∈ scalarDualBoundCone (l i) (u i) := Iff.rfl
 /-- Coordinatewise reduced-cost sign-restriction cone `ℛ ⊆ EuclideanSpace ℝ ι`. -/
 def reducedCostCone (l u : ι → EReal) : Set (EuclideanSpace ℝ ι) :=
   {r | ∀ i, r i ∈ scalarReducedCostCone (l i) (u i)}
 theorem reducedCostCone_def (l u : ι → EReal) :
-    reducedCostCone l u = {r | ∀ i, r i ∈ scalarReducedCostCone (l i) (u i)} := rfl
+    reducedCostCone l u = {r | ∀ i, r i ∈ scalarReducedCostCone (l i) (u i)} := by rfl
 @[simp, grind =] theorem mem_reducedCostCone_iff {l u : ι → EReal} {r : EuclideanSpace ℝ ι} :
     r ∈ reducedCostCone l u ↔ ∀ i, r i ∈ scalarReducedCostCone (l i) (u i) := Iff.rfl
 
@@ -508,10 +509,10 @@ noncomputable def dualBoundConeProj (l u : ι → EReal) (y : EuclideanSpace ℝ
 theorem dualBoundConeProj_def (l u : ι → EReal) (y : EuclideanSpace ℝ ι) :
     dualBoundConeProj l u y = BoxProjection.extendedEuclideanBoxProj
       (fun i ↦ if l i = ⊥ then (0 : EReal) else ⊥)
-      (fun i ↦ if u i = ⊤ then (0 : EReal) else ⊤) y := rfl
+      (fun i ↦ if u i = ⊤ then (0 : EReal) else ⊤) y := by rfl
 @[simp, grind =] theorem dualBoundConeProj_apply (l u : ι → EReal) (y : EuclideanSpace ℝ ι)
     (i : ι) : dualBoundConeProj l u y i = BoxProjection.extendedScalarBoxProj
-      (if l i = ⊥ then (0 : EReal) else ⊥) (if u i = ⊤ then (0 : EReal) else ⊤) (y i) := rfl
+      (if l i = ⊥ then (0 : EReal) else ⊥) (if u i = ⊤ then (0 : EReal) else ⊤) (y i) := by rfl
 /-- Euclidean metric projection onto `reducedCostCone l u` via `extendedEuclideanBoxProj`. -/
 noncomputable def reducedCostConeProj (l u : ι → EReal) (r : EuclideanSpace ℝ ι) :
     EuclideanSpace ℝ ι :=
@@ -520,10 +521,10 @@ noncomputable def reducedCostConeProj (l u : ι → EReal) (r : EuclideanSpace �
 theorem reducedCostConeProj_def (l u : ι → EReal) (r : EuclideanSpace ℝ ι) :
     reducedCostConeProj l u r = BoxProjection.extendedEuclideanBoxProj
       (fun i ↦ if u i = ⊤ then (0 : EReal) else ⊥)
-      (fun i ↦ if l i = ⊥ then (0 : EReal) else ⊤) r := rfl
+      (fun i ↦ if l i = ⊥ then (0 : EReal) else ⊤) r := by rfl
 @[simp, grind =] theorem reducedCostConeProj_apply (l u : ι → EReal) (r : EuclideanSpace ℝ ι)
     (i : ι) : reducedCostConeProj l u r i = BoxProjection.extendedScalarBoxProj
-      (if u i = ⊤ then (0 : EReal) else ⊥) (if l i = ⊥ then (0 : EReal) else ⊤) (r i) := rfl
+      (if u i = ⊤ then (0 : EReal) else ⊥) (if l i = ⊥ then (0 : EReal) else ⊤) (r i) := by rfl
 
 private lemma isExtendedBox_if_cone (p q : ι → Prop) [∀ i, Decidable (p i)] [∀ i, Decidable (q i)] :
     BoxProjection.IsExtendedBox (fun i ↦ if p i then (0 : EReal) else ⊥)

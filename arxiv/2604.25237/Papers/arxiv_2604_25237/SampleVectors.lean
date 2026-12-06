@@ -28,25 +28,28 @@ covariance, and variance asymptotics under standard Lean axioms for `arXiv:2604.
 
 ## Main declarations
 
-- `Papers.«arxiv-2604.25237».sampleScoreVec`, `Papers.«arxiv-2604.25237».sampleTaylorVec`:
+- `Papers.arxiv_2604_25237.sampleScoreVec`, `Papers.arxiv_2604_25237.sampleTaylorVec`:
   sample-indexed score vector `T_n^ξ` and Taylor remainder vector `T_n^R`.
-- `Papers.«arxiv-2604.25237».eventually_memLp_sampleScoreVec`,
-  `Papers.«arxiv-2604.25237».eventually_expect_sampleScoreVec_eq_zero`,
-  `Papers.«arxiv-2604.25237».tendsto_cov_sampleScoreVec`,
-  `Papers.«arxiv-2604.25237».isLittleO_cov_sampleScoreVec`:
-  zero expectation and `(n |det H_n|)⁻¹` covariance asymptotics of `T_n^ξ`.
-- `Papers.«arxiv-2604.25237».eventually_memLp_sampleTaylorVec`,
-  `Papers.«arxiv-2604.25237».isBigO_expect_sampleTaylorVec`,
-  `Papers.«arxiv-2604.25237».isBigO_expect_sq_sampleTaylorVec`,
-  `Papers.«arxiv-2604.25237».isLittleO_var_sampleTaylorVec`:
+- `Papers.arxiv_2604_25237.eventually_integrable_sampleScoreVec_of_localL1`,
+  `Papers.arxiv_2604_25237.eventually_expect_sampleScoreVec_eq_zero_of_localL1`,
+  `Papers.arxiv_2604_25237.eventually_memLp_sampleScoreVec`,
+  `Papers.arxiv_2604_25237.eventually_expect_sampleScoreVec_eq_zero`,
+  `Papers.arxiv_2604_25237.tendsto_cov_sampleScoreVec`,
+  `Papers.arxiv_2604_25237.isLittleO_cov_sampleScoreVec`:
+  sharp local-`L¹` and `L²` integrability, zero expectation, and `(n |det H_n|)⁻¹` covariance
+  asymptotics of `T_n^ξ`.
+- `Papers.arxiv_2604_25237.eventually_memLp_sampleTaylorVec`,
+  `Papers.arxiv_2604_25237.isBigO_expect_sampleTaylorVec`,
+  `Papers.arxiv_2604_25237.isBigO_expect_sq_sampleTaylorVec`,
+  `Papers.arxiv_2604_25237.isLittleO_var_sampleTaylorVec`:
   `O(‖H_n‖^{p+1})` expectation bound, `O(‖H_n‖^{2(p+1)})` second-moment bound, and
   `o((n |det H_n|)⁻¹)` variance decay of `T_n^R`.
 
 ## Source correspondence
 
-- Section 5.2 Proposition 1 (`\label{prop:bias}`, `gclpr.tex:425-455`) and Appendix A.3
+- Section 5.2 Proposition 1 (`gclpr.tex:425-455`) and Appendix A.3
   (`gclpr.tex:913-950`)
-- Section 5.2 Proposition 2 (`\label{prop:variance}`, `gclpr.tex:459-480`) and Appendix A.4
+- Section 5.2 Proposition 2 (`gclpr.tex:459-480`) and Appendix A.4
   (`gclpr.tex:952-1023`)
 
 -/
@@ -449,19 +452,70 @@ variable {Ω 𝒳 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳] {d p J : 
   [IsMarkovKernel κ] {fZ : EuclideanSpace ℝ (Fin d) → ℝ} {xStar : 𝒳}
   {H : ℕ → Matrix (Fin d) (Fin d) ℝ}
 
-private lemma eventually_memLp_scoreTerm
+omit [IsProbabilityMeasure P] in
+private lemma integrable_contextWeight_of_ctx
+    (hCtx : IsContextKernelRegularAt 𝒟 κ xStar) (u : EuclideanSpace ℝ (Fin d)) :
+    Integrable (fun xy : 𝒳 × ℝ ↦ 𝒟.contextWeight xStar xy.1) (κ u) := by
+  rcases hCtx.exists_weight_bound with ⟨Wbar, _, hW_bdd⟩
+  exact (integrable_const Wbar).mono'
+    (hCtx.measurable_weight.comp measurable_fst).aestronglyMeasurable
+    (Eventually.of_forall fun xy ↦ by
+      rw [Real.norm_of_nonneg (hW_bdd xStar xy.1).1]; exact (hW_bdd xStar xy.1).2)
+
+omit [IsProbabilityMeasure P] in
+lemma IsResidualMomentRegularAt.exists_local_abs_bound
+    (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
+    (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
+    (hRes : IsResidualMomentRegularAt 𝒟 κ xStar) :
+    ∃ U₁ : Set (EuclideanSpace ℝ (Fin d)),
+      IsOpen U₁ ∧ 𝒟.chart xStar ∈ U₁ ∧
+      ∃ B₁ ≥ 0, ∀ u ∈ U₁,
+        ∫ xy : 𝒳 × ℝ, |(xy.2 - 𝒟.smoothedMean κ xStar u) *
+          𝒟.contextWeight xStar xy.1| ∂(κ u) ≤ B₁ := by
+  rcases hData.exists_local_smooth with ⟨U₀, hU₀_open, hzU₀, _, hIntU, _⟩
+  rcases hRes.exists_local_bound with ⟨U₂, hU₂_open, hzU₂, hResInt, Bν, hBν, hResBdd⟩
+  refine ⟨U₀ ∩ U₂, hU₀_open.inter hU₂_open, ⟨hzU₀, hzU₂⟩, (Bν + 1) / 2, by positivity, ?_⟩
+  intro u ⟨hu₀, hu₂⟩
+  have hW_int : Integrable (fun xy : 𝒳 × ℝ ↦ 𝒟.contextWeight xStar xy.1) (κ u) :=
+    integrable_contextWeight_of_ctx hCtx u
+  have hg₁_int : Integrable
+      (fun xy : 𝒳 × ℝ ↦ (xy.2 - 𝒟.smoothedMean κ xStar u) * 𝒟.contextWeight xStar xy.1)
+      (κ u) := by
+    have hEq : (fun xy : 𝒳 × ℝ ↦
+        (xy.2 - 𝒟.smoothedMean κ xStar u) * 𝒟.contextWeight xStar xy.1) =
+        fun xy : 𝒳 × ℝ ↦
+          xy.2 * 𝒟.contextWeight xStar xy.1 -
+            𝒟.smoothedMean κ xStar u * 𝒟.contextWeight xStar xy.1 := by ext xy; ring
+    rw [hEq]; exact (hIntU u hu₀).sub (hW_int.const_mul _)
+  have hDom : Integrable (fun xy : 𝒳 × ℝ ↦
+      ((𝒟.contextWeight xStar xy.1) ^ 2 * (xy.2 - 𝒟.smoothedMean κ xStar u) ^ 2 + 1) / 2)
+      (κ u) := ((hResInt u hu₂).add (integrable_const 1)).div_const 2
+  have hLe := integral_mono hg₁_int.abs hDom fun xy ↦ by
+    have hsq : 0 ≤ (|(xy.2 - 𝒟.smoothedMean κ xStar u) * 𝒟.contextWeight xStar xy.1| - 1) ^ 2 :=
+      sq_nonneg _
+    rw [sub_sq, sq_abs] at hsq
+    have hring : ((xy.2 - 𝒟.smoothedMean κ xStar u) * 𝒟.contextWeight xStar xy.1) ^ 2 =
+        (𝒟.contextWeight xStar xy.1) ^ 2 * (xy.2 - 𝒟.smoothedMean κ xStar u) ^ 2 := by ring
+    linarith
+  rw [integral_div, integral_add (hResInt u hu₂) (integrable_const 1),
+    ← DecomposedKernel.residualMoment_apply, integral_const, probReal_univ, one_smul] at hLe
+  linarith [hResBdd u hu₂]
+
+private lemma eventually_integrable_scoreTerm_of_localL1
     (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
     (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
-    (hSupp : HasCompactSupport 𝒟.baseKernel) (hRes : IsResidualMomentRegularAt 𝒟 κ xStar)
+    (hSupp : HasCompactSupport 𝒟.baseKernel)
+    (hLocal : ∃ U₁ : Set (EuclideanSpace ℝ (Fin d)),
+      IsOpen U₁ ∧ 𝒟.chart xStar ∈ U₁ ∧
+      ∃ B₁ ≥ 0, ∀ u ∈ U₁,
+        ∫ xy : 𝒳 × ℝ, |(xy.2 - 𝒟.smoothedMean κ xStar u) *
+          𝒟.contextWeight xStar xy.1| ∂(κ u) ≤ B₁)
     (α : MultiIndex d p) :
-    ∀ᶠ n in atTop,
-      Integrable (fun ω ↦ scoreTerm p 𝒟 κ (H n) xStar α (X₀ ω, Y₀ ω)) P ∧
-      MemLp (fun ω ↦ scoreTerm p 𝒟 κ (H n) xStar α (X₀ ω, Y₀ ω)) 2 P := by
+    ∀ᶠ n in atTop, Integrable (fun ω ↦ scoreTerm p 𝒟 κ (H n) xStar α (X₀ ω, Y₀ ω)) P := by
   rcases exists_local_fZ_bound' hData with
     ⟨r₁, hr₁, B₁, hB₁, U, hU_open, hzU, _, hIntU, _, hSub₁, hfZ_bdd⟩
-  rcases hRes.exists_local_bound with ⟨U₁, hU₁_open, hzU₁, hResInt, Bν, hBν, hResBdd⟩
+  rcases hLocal with ⟨U₁, hU₁_open, hzU₁, Bν, hBν, hAbsBdd⟩
   rcases Metric.isOpen_iff.mp hU₁_open (𝒟.chart xStar) hzU₁ with ⟨r₂, hr₂, hBall₂⟩
-  rcases hCtx.exists_weight_bound with ⟨Wbar, _, hW_bdd⟩
   let r : ℝ := min r₁ (r₂ / 2)
   have hr : 0 < r := lt_min hr₁ (half_pos hr₂)
   have hr_sub₁ : Metric.closedBall (𝒟.chart xStar) r ⊆ U :=
@@ -481,37 +535,45 @@ private lemma eventually_memLp_scoreTerm
   have hg₁_int : ∀ u ∈ Metric.closedBall (𝒟.chart xStar) r, Integrable (g₁ u) (κ u) := by
     intro u hu
     have hW_int : Integrable (fun xy : 𝒳 × ℝ ↦ 𝒟.contextWeight xStar xy.1) (κ u) :=
-      (integrable_const Wbar).mono'
-        (hCtx.measurable_weight.comp measurable_fst).aestronglyMeasurable
-        (Eventually.of_forall fun xy ↦ by
-          rw [Real.norm_of_nonneg (hW_bdd xStar xy.1).1]; exact (hW_bdd xStar xy.1).2)
+      integrable_contextWeight_of_ctx hCtx u
     have hEq : g₁ u = fun xy : 𝒳 × ℝ ↦
         xy.2 * 𝒟.contextWeight xStar xy.1 -
           𝒟.smoothedMean κ xStar u * 𝒟.contextWeight xStar xy.1 := by ext xy; ring
     rw [hEq]; exact (hIntU u (hr_sub₁ hu)).sub (hW_int.const_mul _)
-  have hg₁_bdd : ∀ u ∈ Metric.closedBall (𝒟.chart xStar) r,
-      ∫ xy, |g₁ u xy| ∂(κ u) ≤ (Bν + 1) / 2 := by
-    intro u hu
-    have hu₁ := hr_sub₂ hu
-    have hDom : Integrable (fun xy : 𝒳 × ℝ ↦
-        ((𝒟.contextWeight xStar xy.1) ^ 2 * (xy.2 - 𝒟.smoothedMean κ xStar u) ^ 2 + 1) / 2)
-        (κ u) := ((hResInt u hu₁).add (integrable_const 1)).div_const 2
-    have hLe := integral_mono (hg₁_int u hu).abs hDom fun xy ↦ by
-      dsimp only [g₁]
-      have hsq : 0 ≤ (|(xy.2 - 𝒟.smoothedMean κ xStar u) * 𝒟.contextWeight xStar xy.1| - 1) ^ 2 :=
-        sq_nonneg _
-      rw [sub_sq, sq_abs] at hsq
-      have hring : ((xy.2 - 𝒟.smoothedMean κ xStar u) * 𝒟.contextWeight xStar xy.1) ^ 2 =
-          (𝒟.contextWeight xStar xy.1) ^ 2 * (xy.2 - 𝒟.smoothedMean κ xStar u) ^ 2 := by ring
-      linarith
-    rw [integral_div, integral_add (hResInt u hu₁) (integrable_const 1),
-      ← DecomposedKernel.residualMoment_apply, integral_const, probReal_univ, one_smul] at hLe
-    linarith [hResBdd u hu₁]
   have hEv1 := eventually_integrable_rescaled_dep hData hK hSupp hΨ₁_meas
     (integrable_monomial_baseKernel hK hSupp α).1
-    (fun t ht ↦ by simp only [Ψ₁, ht, mul_zero]) hg₁_meas hr hB₁ (by positivity)
+    (fun t ht ↦ by simp only [Ψ₁, ht, mul_zero]) hg₁_meas hr hB₁ hBν
     (fun u hu ↦ hfZ_bdd u (Metric.closedBall_subset_closedBall (min_le_left _ _) hu))
-    hg₁_int hg₁_bdd
+    hg₁_int (fun u hu ↦ hAbsBdd u (hr_sub₂ hu))
+  refine hEv1.mono fun n h1 ↦ ?_
+  have hEq1 : (fun ω ↦ scoreTerm p 𝒟 κ (H n) xStar α (X₀ ω, Y₀ ω)) =
+      fun ω ↦ Ψ₁ (applyMatrix (H n)⁻¹ (𝒟.chart (X₀ ω) - 𝒟.chart xStar)) *
+        g₁ (𝒟.chart (X₀ ω)) (X₀ ω, Y₀ ω) := by
+    ext ω; simp only [scoreTerm, Ψ₁, g₁]; ring
+  exact hEq1 ▸ h1
+
+private lemma eventually_memLp_scoreTerm
+    (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
+    (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
+    (hSupp : HasCompactSupport 𝒟.baseKernel) (hRes : IsResidualMomentRegularAt 𝒟 κ xStar)
+    (α : MultiIndex d p) :
+    ∀ᶠ n in atTop,
+      Integrable (fun ω ↦ scoreTerm p 𝒟 κ (H n) xStar α (X₀ ω, Y₀ ω)) P ∧
+      MemLp (fun ω ↦ scoreTerm p 𝒟 κ (H n) xStar α (X₀ ω, Y₀ ω)) 2 P := by
+  have hEv1 := eventually_integrable_scoreTerm_of_localL1 hData hK hCtx hSupp
+    (hRes.exists_local_abs_bound hData hCtx) α
+  rcases exists_local_fZ_bound' hData with
+    ⟨r₁, hr₁, B₁, hB₁, U, hU_open, hzU, _, _, _, hSub₁, hfZ_bdd⟩
+  rcases hRes.exists_local_bound with ⟨U₁, hU₁_open, hzU₁, hResInt, Bν, hBν, hResBdd⟩
+  rcases Metric.isOpen_iff.mp hU₁_open (𝒟.chart xStar) hzU₁ with ⟨r₂, hr₂, hBall₂⟩
+  let r : ℝ := min r₁ (r₂ / 2)
+  have hr : 0 < r := lt_min hr₁ (half_pos hr₂)
+  have hr_sub₂ : Metric.closedBall (𝒟.chart xStar) r ⊆ U₁ :=
+    (Metric.closedBall_subset_closedBall (min_le_right _ _)).trans
+      ((Metric.closedBall_subset_ball (half_lt_self hr₂)).trans hBall₂)
+  let Ψ₁ : EuclideanSpace ℝ (Fin d) → ℝ := fun t ↦ monomialBasis d p t α * 𝒟.baseKernel t
+  have hΨ₁_meas : Measurable Ψ₁ :=
+    (continuous_monomialBasis α).measurable.mul hK.measurable_K₀
   let Ψ₂ : EuclideanSpace ℝ (Fin d) → ℝ := fun t ↦ (monomialBasis d p t α * 𝒟.baseKernel t) ^ 2
   have hΨ₂_meas : Measurable Ψ₂ := hΨ₁_meas.pow_const 2
   let g₂ : EuclideanSpace ℝ (Fin d) → 𝒳 × ℝ → ℝ := fun u xy ↦
@@ -532,16 +594,40 @@ private lemma eventually_memLp_scoreTerm
       rw [hEq, ← DecomposedKernel.residualMoment_apply]
       exact hResBdd u (hr_sub₂ hu))
   refine (hEv1.and hEv2).mono fun n ⟨h1, h2⟩ ↦ ?_
-  have hEq1 : (fun ω ↦ scoreTerm p 𝒟 κ (H n) xStar α (X₀ ω, Y₀ ω)) =
-      fun ω ↦ Ψ₁ (applyMatrix (H n)⁻¹ (𝒟.chart (X₀ ω) - 𝒟.chart xStar)) *
-        g₁ (𝒟.chart (X₀ ω)) (X₀ ω, Y₀ ω) := by
-    ext ω; simp only [scoreTerm, Ψ₁, g₁]; ring
   have hMeasT : Measurable fun ω ↦ scoreTerm p 𝒟 κ (H n) xStar α (X₀ ω, Y₀ ω) :=
     (measurable_scoreTerm κ hData.measurable_chart hK.measurable_K₀ hCtx.measurable_weight
       (H n) α).comp (hData.measurable_X₀.prodMk hData.measurable_Y₀)
-  refine ⟨hEq1 ▸ h1, ?_⟩
+  refine ⟨h1, ?_⟩
   rw [memLp_two_iff_integrable_sq hMeasT.aestronglyMeasurable]
   exact h2.congr (Eventually.of_forall fun ω ↦ by simp only [scoreTerm, Ψ₂, g₂]; ring)
+
+/-- For all sufficiently large `n`, every coordinate of `sampleScoreVec` is `L¹(P)`-integrable
+under local `L¹` residual boundedness alone (without second moments or continuity of `ν`). -/
+theorem eventually_integrable_sampleScoreVec_of_localL1
+    (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
+    (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
+    (hSupp : HasCompactSupport 𝒟.baseKernel)
+    (hLocal : ∃ U₁ : Set (EuclideanSpace ℝ (Fin d)),
+      IsOpen U₁ ∧ 𝒟.chart xStar ∈ U₁ ∧
+      ∃ B₁ ≥ 0, ∀ u ∈ U₁,
+        ∫ xy : 𝒳 × ℝ, |(xy.2 - 𝒟.smoothedMean κ xStar u) *
+          𝒟.contextWeight xStar xy.1| ∂(κ u) ≤ B₁) :
+    ∀ᶠ n in atTop, ∀ α, Integrable (fun ω ↦ sampleScoreVec p 𝒟 κ H X Y xStar n ω α) P := by
+  rw [eventually_all]
+  intro α
+  refine (eventually_integrable_scoreTerm_of_localL1 hData hK hCtx hSupp hLocal α).mono
+    fun n hInt₀ ↦ ?_
+  have hφ_meas := measurable_scoreTerm κ hData.measurable_chart hK.measurable_K₀
+    hCtx.measurable_weight (H n) α
+  have hTerm : ∀ i : Fin n,
+      Integrable (fun ω ↦ scoreTerm p 𝒟 κ (H n) xStar α (X i ω, Y i ω)) P := fun i ↦
+    ((hData.iid_ident i).comp hφ_meas).integrable_iff.mpr hInt₀
+  have hEq : (fun ω ↦ sampleScoreVec p 𝒟 κ H X Y xStar n ω α) =
+      fun ω ↦ ((n : ℝ) * |(H n).det|)⁻¹ *
+        ∑ i : Fin n, scoreTerm p 𝒟 κ (H n) xStar α (X i ω, Y i ω) := by
+    ext ω; simp only [sampleScoreVec_apply, scoreTerm]
+  rw [hEq]
+  exact (integrable_finsetSum Finset.univ fun i _ ↦ hTerm i).const_mul _
 
 /-- For all sufficiently large `n`, every coordinate of `sampleScoreVec` belongs to `L²(P)`. -/
 theorem eventually_memLp_sampleScoreVec
@@ -568,11 +654,17 @@ theorem eventually_memLp_sampleScoreVec
   rw [hEq]
   exact (memLp_finsetSum Finset.univ fun i _ ↦ hTerm i).const_mul _
 
-/-- For all sufficiently large `n`, `𝔼[T_n^ξ(x★)] = 0` identically. -/
-theorem eventually_expect_sampleScoreVec_eq_zero
+/-- For all sufficiently large `n`, `𝔼[T_n^ξ(x★)] = 0` under local `L¹` residual boundedness
+alone (without second moments or continuity of `ν`). -/
+theorem eventually_expect_sampleScoreVec_eq_zero_of_localL1
     (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
     (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
-    (hSupp : HasCompactSupport 𝒟.baseKernel) (hRes : IsResidualMomentRegularAt 𝒟 κ xStar) :
+    (hSupp : HasCompactSupport 𝒟.baseKernel)
+    (hLocal : ∃ U₁ : Set (EuclideanSpace ℝ (Fin d)),
+      IsOpen U₁ ∧ 𝒟.chart xStar ∈ U₁ ∧
+      ∃ B₁ ≥ 0, ∀ u ∈ U₁,
+        ∫ xy : 𝒳 × ℝ, |(xy.2 - 𝒟.smoothedMean κ xStar u) *
+          𝒟.contextWeight xStar xy.1| ∂(κ u) ≤ B₁) :
     ∀ᶠ n in atTop, ∀ α, ∫ ω, sampleScoreVec p 𝒟 κ H X Y xStar n ω α ∂P = 0 := by
   rw [eventually_all]
   intro α
@@ -582,9 +674,9 @@ theorem eventually_expect_sampleScoreVec_eq_zero
   let Ψ : EuclideanSpace ℝ (Fin d) → ℝ := fun t ↦ monomialBasis d p t α * 𝒟.baseKernel t
   have hEvSupp := eventually_rescaled_support_subset' (R := R) (𝒟.chart xStar) Ψ hK.isUnit_det_H
     hK.tendsto_opNorm_zero (fun t ht ↦ by simp only [Ψ, hZero t ht, mul_zero]) hr
-  have hEvMem := eventually_memLp_scoreTerm hData hK hCtx hSupp hRes α
-  refine ((hEvSupp.and hEvMem).and (eventually_ge_atTop 1)).mono
-    fun n ⟨⟨hSupp_u, hInt₀, _⟩, hn1⟩ ↦ ?_
+  have hEvInt := eventually_integrable_scoreTerm_of_localL1 hData hK hCtx hSupp hLocal α
+  refine ((hEvSupp.and hEvInt).and (eventually_ge_atTop 1)).mono
+    fun n ⟨⟨hSupp_u, hInt₀⟩, hn1⟩ ↦ ?_
   let Φ : EuclideanSpace ℝ (Fin d) → 𝒳 × ℝ → ℝ := fun u xy ↦
     Ψ (applyMatrix (H n)⁻¹ (u - 𝒟.chart xStar)) *
       ((xy.2 - 𝒟.smoothedMean κ xStar u) * 𝒟.contextWeight xStar xy.1)
@@ -610,15 +702,21 @@ theorem eventually_expect_sampleScoreVec_eq_zero
             ((xy.2 - 𝒟.smoothedMean κ xStar u) * 𝒟.contextWeight xStar xy.1) := rfl
       rw [hEq, integral_const_mul]
       have hW_int : Integrable (fun xy : 𝒳 × ℝ ↦ 𝒟.contextWeight xStar xy.1) (κ u) :=
-        (integrable_const Wbar).mono'
-          (hCtx.measurable_weight.comp measurable_fst).aestronglyMeasurable
-          (Eventually.of_forall fun xy ↦ by
-            rw [Real.norm_of_nonneg (hW_bdd xStar xy.1).1]; exact (hW_bdd xStar xy.1).2)
+        integrable_contextWeight_of_ctx hCtx u
       rw [𝒟.condWeightedResidual_integral_eq_zero_of_nonneg κ
         (fun x' ↦ (hW_bdd xStar x').1) hW_int (hIntU u (hSubU hu)), mul_zero]
     · simp [Φ, hSupp_u u hu]
   simp_rw [fun i ↦ (hSample i).2.2, hInnerZero, zero_mul, integral_zero,
     Finset.sum_const_zero, mul_zero]
+
+/-- For all sufficiently large `n`, `𝔼[T_n^ξ(x★)] = 0` identically. -/
+theorem eventually_expect_sampleScoreVec_eq_zero
+    (hData : IsDesignSmoothAt (p := p) P X Y X₀ Y₀ 𝒟 κ fZ xStar)
+    (hK : IsEuclideanKernelRegular p 𝒟.baseKernel H) (hCtx : IsContextKernelRegularAt 𝒟 κ xStar)
+    (hSupp : HasCompactSupport 𝒟.baseKernel) (hRes : IsResidualMomentRegularAt 𝒟 κ xStar) :
+    ∀ᶠ n in atTop, ∀ α, ∫ ω, sampleScoreVec p 𝒟 κ H X Y xStar n ω α ∂P = 0 :=
+  eventually_expect_sampleScoreVec_eq_zero_of_localL1 hData hK hCtx hSupp
+    (hRes.exists_local_abs_bound hData hCtx)
 
 /-- Asymptotic covariance limit of `sampleScoreVec`:
 `(n |det H_n|) cov(T_n^ξ(α), T_n^ξ(γ)) → f_Z(z) ν_{x★}(z) Ω_0(α, γ)`. -/

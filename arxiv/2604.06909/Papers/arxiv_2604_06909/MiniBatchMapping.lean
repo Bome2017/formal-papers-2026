@@ -44,15 +44,15 @@ conditional-expectation disintegration bridge for finite-range `ℱ_k`-measurabl
 
 Read against `iiduka2026_v1.tex` (`arXiv:2604.06909v1`):
 
-- Mini-batch stochastic mapping `\label{mini_batch}` (lines 364–367):
+- Mini-batch stochastic mapping (Section 2.2, lines 364–367):
   `miniBatchMap`.
-- Proposition 1(i) (`\label{prop:1}`(i), line 373):
+- Proposition 2.1(i) (line 373):
   `integral_miniBatchMap`.
-- Proposition 1(ii) (`\label{prop:1}`(ii), line 374):
+- Proposition 2.1(ii) (line 374):
   `integral_norm_miniBatchMap_sub_expectedMap_sq_le`.
-- Approximate nonexpansivity `\label{app_nonexp}` (lines 378–382):
+- Approximate nonexpansivity (lines 378–382):
   `integral_norm_miniBatchMap_sub_expectedMap_of_ne_sq_le`.
-- Residual second-moment sandwich `\label{app_nonexp_1}` (lines 384–388):
+- Residual second-moment sandwich (lines 384–388):
   `norm_sub_expectedMap_sq_le_integral_miniBatchMap`,
   `integral_norm_sub_miniBatchMap_sq_le`.
 
@@ -61,7 +61,7 @@ Read against `iiduka2026_v1.tex` (`arXiv:2604.06909v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_06909
 
@@ -71,7 +71,7 @@ open scoped BigOperators InnerProductSpace ENNReal
 /-! ### 1. Mini-Batch Stochastic Mapping Definition -/
 
 /-- Mini-batch stochastic mapping `T_ξ(x) = (1 / b) ∑_{j=0}^{b-1} T_{ξ_j}(x)`. -/
-noncomputable def miniBatchMap {ι H : Type*} [AddCommGroup H] [Module ℝ H]
+@[expose] noncomputable def miniBatchMap {ι H : Type*} [AddCommGroup H] [Module ℝ H]
     (T : ι → H → H) (b : ℕ) (ξ : Fin b → ι) (x : H) : H :=
   (1 / (b : ℝ)) • ∑ j : Fin b, T (ξ j) x
 
@@ -79,7 +79,6 @@ theorem miniBatchMap_def {ι H : Type*} [AddCommGroup H] [Module ℝ H]
     (T : ι → H → H) (b : ℕ) (ξ : Fin b → ι) (x : H) :
     miniBatchMap T b ξ x = (1 / (b : ℝ)) • ∑ j : Fin b, T (ξ j) x := rfl
 
-@[simp, grind =]
 theorem miniBatchMap_apply {ι H : Type*} [AddCommGroup H] [Module ℝ H]
     (T : ι → H → H) (b : ℕ) (ξ : Fin b → ι) (x : H) :
     miniBatchMap T b ξ x = (1 / (b : ℝ)) • ∑ j : Fin b, T (ξ j) x := rfl
@@ -87,7 +86,7 @@ theorem miniBatchMap_apply {ι H : Type*} [AddCommGroup H] [Module ℝ H]
 /-- A tuple of `b` random variables `ξ : Fin b → Ω → ι` is i.i.d. with probability weight
 function `p : ι → ℝ` if the coordinates are mutually independent, measurable, and each has law
 `P.real {ω | ξ j ω = i} = p i`. -/
-def IsIIDWithWeights {Ω ι : Type*} [MeasurableSpace Ω] [MeasurableSpace ι]
+@[expose] def IsIIDWithWeights {Ω ι : Type*} [MeasurableSpace Ω] [MeasurableSpace ι]
     (P : Measure Ω) (p : ι → ℝ) {b : ℕ} (ξ : Fin b → Ω → ι) : Prop :=
   iIndepFun ξ P ∧ (∀ j, Measurable (ξ j)) ∧ ∀ j i, P.real {ω | ξ j ω = i} = p i
 
@@ -195,7 +194,7 @@ variable {Ω ι H : Type*} [MeasurableSpace Ω] [Fintype ι]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
   [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H]
 
-/-- **Proposition 1(i)** (`\label{prop:1}`(i)): for `b > 0` and i.i.d. samples `ξ_1, ..., ξ_b`
+/-- **Proposition 2.1(i)** (Section 2.2, line 373): for `b > 0` and i.i.d. samples `ξ_1, ..., ξ_b`
 with weights `p`, `𝔼_ξ[T_ξ(x)] = T(x)`. -/
 theorem integral_miniBatchMap {P : Measure Ω} [IsProbabilityMeasure P]
     {p : ι → ℝ} {T : ι → H → H}
@@ -214,7 +213,7 @@ theorem integral_miniBatchMap {P : Measure Ω} [IsProbabilityMeasure P]
   have h1 : (1 / (b : ℝ)) * (b : ℝ) = 1 := by field_simp [hb_ne]
   rw [h1, one_smul]
 
-/-- **Proposition 1(ii)** (`\label{prop:1}`(ii)): for `b > 0`, i.i.d. samples `ξ_1, ..., ξ_b`
+/-- **Proposition 2.1(ii)** (Section 2.2, line 374): for `b > 0`, i.i.d. samples `ξ_1, ..., ξ_b`
 with weights `p`, and variance bound `𝕍_ξ[T_ξ(x)] ≤ σ^2`,
 `𝔼_ξ[‖T_ξ(x) - T(x)‖^2] ≤ σ^2 / b`. -/
 theorem integral_norm_miniBatchMap_sub_expectedMap_sq_le {P : Measure Ω} [IsProbabilityMeasure P]
@@ -297,7 +296,7 @@ theorem integral_norm_miniBatchMap_sub_expectedMap_sq_le {P : Measure Ω} [IsPro
       gcongr
     _ = σ ^ 2 / (b : ℝ) := by field_simp [hb_ne]
 
-/-- **Approximate nonexpansivity** (`\label{app_nonexp}`, lines 378–382):
+/-- **Approximate nonexpansivity** (Section 2.2, lines 378–382):
 `𝔼_ξ[‖T_ξ(x) - T(y)‖^2] ≤ ‖x - y‖^2 + σ^2 / b`. -/
 theorem integral_norm_miniBatchMap_sub_expectedMap_of_ne_sq_le
     {P : Measure Ω} [IsProbabilityMeasure P]
@@ -412,7 +411,8 @@ theorem integral_norm_sub_miniBatchMap_sq_eq
     _ = ‖x - expectedMap p T x‖ ^ 2 + ∫ ω, ‖M ω - expectedMap p T x‖ ^ 2 ∂P := by
           rw [hcross_zero, mul_zero, add_zero, hnorm_symm]
 
-/-- Lower bound in `\label{app_nonexp_1}`: `‖x - T(x)‖^2 ≤ 𝔼_ξ[‖x - T_ξ(x)‖^2]`. -/
+/-- Lower bound in residual second-moment sandwich (Section 2.2, lines 384–388):
+`‖x - T(x)‖^2 ≤ 𝔼_ξ[‖x - T_ξ(x)‖^2]`. -/
 theorem norm_sub_expectedMap_sq_le_integral_miniBatchMap
     {P : Measure Ω} [IsProbabilityMeasure P]
     {p : ι → ℝ} {T : ι → H → H}
@@ -422,7 +422,7 @@ theorem norm_sub_expectedMap_sq_le_integral_miniBatchMap
   rw [integral_norm_sub_miniBatchMap_sq_eq hb hξ x]
   exact le_add_of_nonneg_right (integral_nonneg fun _ ↦ sq_nonneg _)
 
-/-- Upper bound in `\label{app_nonexp_1}`:
+/-- Upper bound in residual second-moment sandwich (Section 2.2, lines 384–388):
 `𝔼_ξ[‖x - T_ξ(x)‖^2] ≤ ‖x - T(x)‖^2 + σ^2 / b`. -/
 theorem integral_norm_sub_miniBatchMap_sq_le
     {P : Measure Ω} [IsProbabilityMeasure P]

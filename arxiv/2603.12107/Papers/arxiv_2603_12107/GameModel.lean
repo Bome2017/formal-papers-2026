@@ -9,7 +9,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.Control.MaximumPrinciple.Basic
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -18,6 +17,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FunProp
+import PaperLib.Optimization.Control.MaximumPrinciple.Basic
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
@@ -44,12 +44,12 @@ Timothy C. Reluga, *"Social Distancing Equilibria in Games under Conventional SI
 
 ## Source correspondence
 
-`arXiv:2603.12107v3`: Section 2 (`\label{eq:PopEpi}`, `\label{eq:ps1}`, `\label{eq:D1}`,
-`\label{eq:maxsigma}`, `\label{eq:SISDG}`), Section 3 (`\label{eq:nashcondition}`,
-`\label{eq:invasion}`), and Section 5 (`\label{eq:NashCond}`).
+`arXiv:2603.12107v3`: Section 2 (Eqs. (1a)–(1b), Eq. (4), Eq. (5), Eq. (6),
+Eqs. (SI·DG-a)–(SI·DG-c) at `main.tex:288-415`), Section 3 (Eq. (8), Eq. (9) at
+`main.tex:485-493`), and Section 5 (Eq. (28) at `main.tex:864-867`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped Topology
@@ -66,11 +66,11 @@ def IsPiecewiseContinuousOn (c : ℝ → ℝ) (a b : ℝ) : Prop :=
 /-- Definitional equality for `IsPiecewiseContinuousOn`. -/
 theorem isPiecewiseContinuousOn_def (c : ℝ → ℝ) (a b : ℝ) : IsPiecewiseContinuousOn c a b =
     (∃ (F : Finset ℝ) (M : ℝ), ContinuousOn c (Icc a b \ (F : Set ℝ)) ∧
-      ∀ t ∈ Icc a b, |c t| ≤ M) := rfl
+      ∀ t ∈ Icc a b, |c t| ≤ M) := by rfl
 /-- Logical characterization of `IsPiecewiseContinuousOn`. -/
-@[simp, grind =] theorem isPiecewiseContinuousOn_iff {c : ℝ → ℝ} {a b : ℝ} :
+theorem isPiecewiseContinuousOn_iff {c : ℝ → ℝ} {a b : ℝ} :
     IsPiecewiseContinuousOn c a b ↔ ∃ (F : Finset ℝ) (M : ℝ),
-      ContinuousOn c (Icc a b \ (F : Set ℝ)) ∧ ∀ t ∈ Icc a b, |c t| ≤ M := Iff.rfl
+      ContinuousOn c (Icc a b \ (F : Set ℝ)) ∧ ∀ t ∈ Icc a b, |c t| ≤ M := by exact Iff.rfl
 
 /-- Every function continuous on `[a, b]` is piecewise continuous on `[a, b]`. -/
 theorem IsPiecewiseContinuousOn.of_continuousOn {c : ℝ → ℝ} {a b : ℝ}
@@ -410,15 +410,15 @@ theorem isUnnormSISolution_def (β N I₀ t_f : ℝ) (osigma S I : ℝ → ℝ) 
       IntervalIntegrable (fun t ↦ osigma t * β * S t * I t) volume 0 t_f ∧
       ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ),
         HasDerivAt S (-osigma t * β * S t * I t) t ∧
-          HasDerivAt I (osigma t * β * S t * I t) t) := rfl
+          HasDerivAt I (osigma t * β * S t * I t) t) := by rfl
 /-- Logical characterization of `IsUnnormSISolution`. -/
-@[simp, grind =] theorem isUnnormSISolution_iff {β N I₀ t_f : ℝ} {osigma S I : ℝ → ℝ} :
+theorem isUnnormSISolution_iff {β N I₀ t_f : ℝ} {osigma S I : ℝ → ℝ} :
     IsUnnormSISolution β N I₀ t_f osigma S I ↔ S 0 = N - I₀ ∧ I 0 = I₀ ∧
       ContinuousOn S (Icc 0 t_f) ∧ ContinuousOn I (Icc 0 t_f) ∧
       IntervalIntegrable (fun t ↦ osigma t * β * S t * I t) volume 0 t_f ∧
       ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ),
         HasDerivAt S (-osigma t * β * S t * I t) t ∧
-          HasDerivAt I (osigma t * β * S t * I t) t := Iff.rfl
+          HasDerivAt I (osigma t * β * S t * I t) t := by exact Iff.rfl
 
 /-- Total population conservation `S t + I t = N` along any unnormalized SI solution. -/
 theorem isUnnormSISolution_sum_eq_const {β N I₀ t_f : ℝ} {osigma S I : ℝ → ℝ}
@@ -440,13 +440,13 @@ theorem isUnnormSurvivalProb_def (β t_f : ℝ) (σ : ℝ → ℝ) (cs I ps : �
     IsUnnormSurvivalProb β t_f σ cs I ps = (ps 0 = 1 ∧ ContinuousOn ps (Icc 0 t_f) ∧
       IntervalIntegrable (fun t ↦ σ (cs t) * β * I t * ps t) volume 0 t_f ∧
       ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ),
-        HasDerivAt ps (-σ (cs t) * β * I t * ps t) t) := rfl
+        HasDerivAt ps (-σ (cs t) * β * I t * ps t) t) := by rfl
 /-- Logical characterization of `IsUnnormSurvivalProb`. -/
-@[simp, grind =] theorem isUnnormSurvivalProb_iff {β t_f : ℝ} {σ : ℝ → ℝ} {cs I ps : ℝ → ℝ} :
+theorem isUnnormSurvivalProb_iff {β t_f : ℝ} {σ : ℝ → ℝ} {cs I ps : ℝ → ℝ} :
     IsUnnormSurvivalProb β t_f σ cs I ps ↔ ps 0 = 1 ∧ ContinuousOn ps (Icc 0 t_f) ∧
       IntervalIntegrable (fun t ↦ σ (cs t) * β * I t * ps t) volume 0 t_f ∧
       ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ),
-        HasDerivAt ps (-σ (cs t) * β * I t * ps t) t := Iff.rfl
+        HasDerivAt ps (-σ (cs t) * β * I t * ps t) t := by exact Iff.rfl
 
 /-- Exponential hazard formula for the unnormalized survival probability `ps` on `[0, t_f]`. -/
 theorem isUnnormSurvivalProb_eq_exp {β t_f : ℝ} {σ cs I ps : ℝ → ℝ} (htf : 0 ≤ t_f)
@@ -475,25 +475,25 @@ theorem rawExpectedDisutility_def (h t_f β : ℝ) : rawExpectedDisutility h t_f
     (∫ t in (0 : ℝ)..t_f,
       ((∫ τ in (0 : ℝ)..t, Real.exp (-h * τ) * cs τ) + Ci t * Real.exp (-h * t)) *
         (σ (cs t) * β * I t * ps t)) +
-      ps t_f * ∫ t in (0 : ℝ)..t_f, Real.exp (-h * t) * cs t := rfl
+      ps t_f * ∫ t in (0 : ℝ)..t_f, Real.exp (-h * t) * cs t := by rfl
 /-- Pointwise evaluation of `rawExpectedDisutility`. -/
 @[simp, grind =] theorem rawExpectedDisutility_apply (h t_f β : ℝ) (σ Ci cs I ps : ℝ → ℝ) :
     rawExpectedDisutility h t_f β σ Ci cs I ps =
       (∫ t in (0 : ℝ)..t_f,
         ((∫ τ in (0 : ℝ)..t, Real.exp (-h * τ) * cs τ) + Ci t * Real.exp (-h * t)) *
           (σ (cs t) * β * I t * ps t)) +
-        ps t_f * ∫ t in (0 : ℝ)..t_f, Real.exp (-h * t) * cs t := rfl
+        ps t_f * ∫ t in (0 : ℝ)..t_f, Real.exp (-h * t) * cs t := by rfl
 
 /-- Single-integral discounted expected disutility after integration by parts. -/
 noncomputable def discountedDisutility (h t_f β : ℝ) (σ Ci cs I ps : ℝ → ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..t_f, Real.exp (-h * t) * (cs t + σ (cs t) * β * I t * Ci t) * ps t
 /-- Definitional equality for `discountedDisutility`. -/
 theorem discountedDisutility_def (h t_f β : ℝ) : discountedDisutility h t_f β = fun σ Ci cs I ps ↦
-    ∫ t in (0 : ℝ)..t_f, Real.exp (-h * t) * (cs t + σ (cs t) * β * I t * Ci t) * ps t := rfl
+    ∫ t in (0 : ℝ)..t_f, Real.exp (-h * t) * (cs t + σ (cs t) * β * I t * Ci t) * ps t := by rfl
 /-- Pointwise evaluation of `discountedDisutility`. -/
 @[simp, grind =] theorem discountedDisutility_apply (h t_f β : ℝ) (σ Ci cs I ps : ℝ → ℝ) :
     discountedDisutility h t_f β σ Ci cs I ps =
-      ∫ t in (0 : ℝ)..t_f, Real.exp (-h * t) * (cs t + σ (cs t) * β * I t * Ci t) * ps t := rfl
+      ∫ t in (0 : ℝ)..t_f, Real.exp (-h * t) * (cs t + σ (cs t) * β * I t * Ci t) * ps t := by rfl
 
 /-- Integration-by-parts identity equating raw and discounted expected disutilities. -/
 theorem rawExpectedDisutility_eq_discountedDisutility {h t_f β : ℝ} {σ Ci cs I ps : ℝ → ℝ}
@@ -547,10 +547,10 @@ theorem rawExpectedDisutility_eq_discountedDisutility {h t_f β : ℝ} {σ Ci cs
 /-- Threshold-linear relative infection risk `σ(z) = max 0 (1 - m * z)`. -/
 def thresholdRisk (m z : ℝ) : ℝ := max 0 (1 - m * z)
 /-- Definitional equality for `thresholdRisk`. -/
-theorem thresholdRisk_def (m : ℝ) : thresholdRisk m = fun z ↦ max 0 (1 - m * z) := rfl
+theorem thresholdRisk_def (m : ℝ) : thresholdRisk m = fun z ↦ max 0 (1 - m * z) := by rfl
 /-- Pointwise evaluation of `thresholdRisk`. -/
 @[simp, grind =]
-theorem thresholdRisk_apply (m z : ℝ) : thresholdRisk m z = max 0 (1 - m * z) := rfl
+theorem thresholdRisk_apply (m z : ℝ) : thresholdRisk m z = max 0 (1 - m * z) := by rfl
 /-- At zero spending `z = 0`, the relative infection risk equals `1`. -/
 theorem thresholdRisk_zero (m : ℝ) : thresholdRisk m 0 = 1 := by simp [thresholdRisk_apply]
 /-- The threshold-linear infection risk is always nonnegative. -/
@@ -589,13 +589,13 @@ theorem isSISDGPrevalence_def (m t_f I₀ : ℝ) (cbar I : ℝ → ℝ) :
     IsSISDGPrevalence m t_f I₀ cbar I = (I 0 = I₀ ∧ ContinuousOn I (Icc 0 t_f) ∧
       IntervalIntegrable (fun t ↦ thresholdRisk m (cbar t) * I t * (1 - I t)) volume 0 t_f ∧
       ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ),
-        HasDerivAt I (thresholdRisk m (cbar t) * I t * (1 - I t)) t) := rfl
+        HasDerivAt I (thresholdRisk m (cbar t) * I t * (1 - I t)) t) := by rfl
 /-- Logical characterization of `IsSISDGPrevalence`. -/
-@[simp, grind =] theorem isSISDGPrevalence_iff {m t_f I₀ : ℝ} {cbar I : ℝ → ℝ} :
+theorem isSISDGPrevalence_iff {m t_f I₀ : ℝ} {cbar I : ℝ → ℝ} :
     IsSISDGPrevalence m t_f I₀ cbar I ↔ I 0 = I₀ ∧ ContinuousOn I (Icc 0 t_f) ∧
       IntervalIntegrable (fun t ↦ thresholdRisk m (cbar t) * I t * (1 - I t)) volume 0 t_f ∧
       ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ),
-        HasDerivAt I (thresholdRisk m (cbar t) * I t * (1 - I t)) t := Iff.rfl
+        HasDerivAt I (thresholdRisk m (cbar t) * I t * (1 - I t)) t := by exact Iff.rfl
 
 /-- Solution predicate for the normalized SISDG survival probability ODE on `[0, t_f]`. -/
 def IsSISDGSurvival (m t_f : ℝ) (c I p : ℝ → ℝ) : Prop :=
@@ -608,24 +608,24 @@ theorem isSISDGSurvival_def (m t_f : ℝ) (c I p : ℝ → ℝ) :
     IsSISDGSurvival m t_f c I p = (p 0 = 1 ∧ ContinuousOn p (Icc 0 t_f) ∧
       IntervalIntegrable (fun t ↦ thresholdRisk m (c t) * I t * p t) volume 0 t_f ∧
       ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ),
-        HasDerivAt p (-thresholdRisk m (c t) * I t * p t) t) := rfl
+        HasDerivAt p (-thresholdRisk m (c t) * I t * p t) t) := by rfl
 /-- Logical characterization of `IsSISDGSurvival`. -/
-@[simp, grind =] theorem isSISDGSurvival_iff {m t_f : ℝ} {c I p : ℝ → ℝ} :
+theorem isSISDGSurvival_iff {m t_f : ℝ} {c I p : ℝ → ℝ} :
     IsSISDGSurvival m t_f c I p ↔ p 0 = 1 ∧ ContinuousOn p (Icc 0 t_f) ∧
       IntervalIntegrable (fun t ↦ thresholdRisk m (c t) * I t * p t) volume 0 t_f ∧
       ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ),
-        HasDerivAt p (-thresholdRisk m (c t) * I t * p t) t := Iff.rfl
+        HasDerivAt p (-thresholdRisk m (c t) * I t * p t) t := by exact Iff.rfl
 
 /-- Closed-form population infected fraction `I(t)` under population strategy `cbar`. -/
 noncomputable def sisdgPrevalence (m I₀ : ℝ) (cbar : ℝ → ℝ) (t : ℝ) : ℝ :=
   I₀ / (I₀ + (1 - I₀) * Real.exp (-∫ s in (0 : ℝ)..t, thresholdRisk m (cbar s)))
 /-- Definitional equality for `sisdgPrevalence`. -/
 theorem sisdgPrevalence_def (m I₀ : ℝ) (cbar : ℝ → ℝ) : sisdgPrevalence m I₀ cbar = fun t ↦
-    I₀ / (I₀ + (1 - I₀) * Real.exp (-∫ s in (0 : ℝ)..t, thresholdRisk m (cbar s))) := rfl
+    I₀ / (I₀ + (1 - I₀) * Real.exp (-∫ s in (0 : ℝ)..t, thresholdRisk m (cbar s))) := by rfl
 /-- Pointwise evaluation of `sisdgPrevalence`. -/
 @[simp, grind =] theorem sisdgPrevalence_apply (m I₀ : ℝ) (cbar : ℝ → ℝ) (t : ℝ) :
     sisdgPrevalence m I₀ cbar t =
-      I₀ / (I₀ + (1 - I₀) * Real.exp (-∫ s in (0 : ℝ)..t, thresholdRisk m (cbar s))) := rfl
+      I₀ / (I₀ + (1 - I₀) * Real.exp (-∫ s in (0 : ℝ)..t, thresholdRisk m (cbar s))) := by rfl
 /-- At `t = 0`, `sisdgPrevalence` equals `I₀`. -/
 theorem sisdgPrevalence_zero (m I₀ : ℝ) (cbar : ℝ → ℝ) :
     sisdgPrevalence m I₀ cbar 0 = I₀ := by simp [sisdgPrevalence_apply]
@@ -635,10 +635,11 @@ noncomputable def sisdgSurvival (m : ℝ) (c I : ℝ → ℝ) (t : ℝ) : ℝ :=
   Real.exp (-∫ s in (0 : ℝ)..t, thresholdRisk m (c s) * I s)
 /-- Definitional equality for `sisdgSurvival`. -/
 theorem sisdgSurvival_def (m : ℝ) (c I : ℝ → ℝ) :
-    sisdgSurvival m c I = fun t ↦ Real.exp (-∫ s in (0 : ℝ)..t, thresholdRisk m (c s) * I s) := rfl
+    sisdgSurvival m c I = fun t ↦ Real.exp (-∫ s in (0 : ℝ)..t, thresholdRisk m (c s) * I s) := by
+  rfl
 /-- Pointwise evaluation of `sisdgSurvival`. -/
 @[simp, grind =] theorem sisdgSurvival_apply (m : ℝ) (c I : ℝ → ℝ) (t : ℝ) :
-    sisdgSurvival m c I t = Real.exp (-∫ s in (0 : ℝ)..t, thresholdRisk m (c s) * I s) := rfl
+    sisdgSurvival m c I t = Real.exp (-∫ s in (0 : ℝ)..t, thresholdRisk m (c s) * I s) := by rfl
 /-- At `t = 0`, `sisdgSurvival` equals `1`. -/
 theorem sisdgSurvival_zero (m : ℝ) (c I : ℝ → ℝ) : sisdgSurvival m c I 0 = 1 := by
   simp [sisdgSurvival_apply]
@@ -756,13 +757,13 @@ noncomputable def sisdgDisutility (m t_f I₀ : ℝ) (c cbar : ℝ → ℝ) : �
 theorem sisdgDisutility_def (m t_f I₀ : ℝ) : sisdgDisutility m t_f I₀ = fun c cbar ↦
     ∫ t in (0 : ℝ)..t_f,
       (c t + thresholdRisk m (c t) * sisdgPrevalence m I₀ cbar t) *
-        sisdgSurvival m c (sisdgPrevalence m I₀ cbar) t := rfl
+        sisdgSurvival m c (sisdgPrevalence m I₀ cbar) t := by rfl
 /-- Pointwise evaluation of `sisdgDisutility`. -/
 @[simp, grind =] theorem sisdgDisutility_apply (m t_f I₀ : ℝ) (c cbar : ℝ → ℝ) :
     sisdgDisutility m t_f I₀ c cbar =
       ∫ t in (0 : ℝ)..t_f,
         (c t + thresholdRisk m (c t) * sisdgPrevalence m I₀ cbar t) *
-          sisdgSurvival m c (sisdgPrevalence m I₀ cbar) t := rfl
+          sisdgSurvival m c (sisdgPrevalence m I₀ cbar) t := by rfl
 
 /-- Evaluation of `sisdgDisutility` along any solution pair `(I, p)`. -/
 theorem sisdgDisutility_eq_of_isSISDG {m t_f I₀ : ℝ} {c cbar I p : ℝ → ℝ} (htf : 0 ≤ t_f)
@@ -906,11 +907,11 @@ def IsAdmissibleSISDGStrategy (t_f : ℝ) (c : ℝ → ℝ) : Prop :=
 /-- Definitional equality for `IsAdmissibleSISDGStrategy`. -/
 theorem isAdmissibleSISDGStrategy_def (t_f : ℝ) (c : ℝ → ℝ) :
     IsAdmissibleSISDGStrategy t_f c =
-      (IsPiecewiseContinuousOn c 0 t_f ∧ ∀ t ∈ Icc 0 t_f, 0 ≤ c t) := rfl
+      (IsPiecewiseContinuousOn c 0 t_f ∧ ∀ t ∈ Icc 0 t_f, 0 ≤ c t) := by rfl
 /-- Logical characterization of `IsAdmissibleSISDGStrategy`. -/
-@[simp, grind =] theorem isAdmissibleSISDGStrategy_iff {t_f : ℝ} {c : ℝ → ℝ} :
+theorem isAdmissibleSISDGStrategy_iff {t_f : ℝ} {c : ℝ → ℝ} :
     IsAdmissibleSISDGStrategy t_f c ↔
-      IsPiecewiseContinuousOn c 0 t_f ∧ ∀ t ∈ Icc 0 t_f, 0 ≤ c t := Iff.rfl
+      IsPiecewiseContinuousOn c 0 t_f ∧ ∀ t ∈ Icc 0 t_f, 0 ≤ c t := by exact Iff.rfl
 
 /-- Nash equilibrium predicate in the full normalized SISDG over `[0, t_f]`. -/
 def IsSISDGNashEquilibrium (m t_f I₀ : ℝ) (c_star : ℝ → ℝ) : Prop :=
@@ -922,13 +923,14 @@ theorem isSISDGNashEquilibrium_def (m t_f I₀ : ℝ) (c_star : ℝ → ℝ) :
     IsSISDGNashEquilibrium m t_f I₀ c_star =
       (IsAdmissibleSISDGStrategy t_f c_star ∧
         ∀ c, IsAdmissibleSISDGStrategy t_f c →
-          sisdgDisutility m t_f I₀ c_star c_star ≤ sisdgDisutility m t_f I₀ c c_star) := rfl
+          sisdgDisutility m t_f I₀ c_star c_star ≤ sisdgDisutility m t_f I₀ c c_star) := by rfl
 /-- Logical characterization of `IsSISDGNashEquilibrium`. -/
-@[simp, grind =] theorem isSISDGNashEquilibrium_iff {m t_f I₀ : ℝ} {c_star : ℝ → ℝ} :
+theorem isSISDGNashEquilibrium_iff {m t_f I₀ : ℝ} {c_star : ℝ → ℝ} :
     IsSISDGNashEquilibrium m t_f I₀ c_star ↔
       IsAdmissibleSISDGStrategy t_f c_star ∧
         ∀ c, IsAdmissibleSISDGStrategy t_f c →
-          sisdgDisutility m t_f I₀ c_star c_star ≤ sisdgDisutility m t_f I₀ c c_star := Iff.rfl
+          sisdgDisutility m t_f I₀ c_star c_star ≤ sisdgDisutility m t_f I₀ c c_star := by
+  exact Iff.rfl
 
 /-- Invasion stability predicate in the full normalized SISDG over `[0, t_f]`. -/
 def IsSISDGInvasionStable (m t_f I₀ : ℝ) (c_star : ℝ → ℝ) : Prop :=
@@ -940,13 +942,14 @@ theorem isSISDGInvasionStable_def (m t_f I₀ : ℝ) (c_star : ℝ → ℝ) :
     IsSISDGInvasionStable m t_f I₀ c_star =
       (IsAdmissibleSISDGStrategy t_f c_star ∧
         ∀ cbar, IsAdmissibleSISDGStrategy t_f cbar →
-          sisdgDisutility m t_f I₀ c_star cbar ≤ sisdgDisutility m t_f I₀ cbar cbar) := rfl
+          sisdgDisutility m t_f I₀ c_star cbar ≤ sisdgDisutility m t_f I₀ cbar cbar) := by rfl
 /-- Logical characterization of `IsSISDGInvasionStable`. -/
-@[simp, grind =] theorem isSISDGInvasionStable_iff {m t_f I₀ : ℝ} {c_star : ℝ → ℝ} :
+theorem isSISDGInvasionStable_iff {m t_f I₀ : ℝ} {c_star : ℝ → ℝ} :
     IsSISDGInvasionStable m t_f I₀ c_star ↔
       IsAdmissibleSISDGStrategy t_f c_star ∧
         ∀ cbar, IsAdmissibleSISDGStrategy t_f cbar →
-          sisdgDisutility m t_f I₀ c_star cbar ≤ sisdgDisutility m t_f I₀ cbar cbar := Iff.rfl
+          sisdgDisutility m t_f I₀ c_star cbar ≤ sisdgDisutility m t_f I₀ cbar cbar := by
+  exact Iff.rfl
 
 /-- Evolutionarily stable strategy (ESS) predicate in the full normalized SISDG. -/
 def IsSISDGESS (m t_f I₀ : ℝ) (c_star : ℝ → ℝ) : Prop :=
@@ -954,11 +957,12 @@ def IsSISDGESS (m t_f I₀ : ℝ) (c_star : ℝ → ℝ) : Prop :=
 /-- Definitional equality for `IsSISDGESS`. -/
 theorem isSISDGESS_def (m t_f I₀ : ℝ) (c_star : ℝ → ℝ) :
     IsSISDGESS m t_f I₀ c_star =
-      (IsSISDGNashEquilibrium m t_f I₀ c_star ∧ IsSISDGInvasionStable m t_f I₀ c_star) := rfl
+      (IsSISDGNashEquilibrium m t_f I₀ c_star ∧ IsSISDGInvasionStable m t_f I₀ c_star) := by rfl
 /-- Logical characterization of `IsSISDGESS`. -/
-@[simp, grind =] theorem isSISDGESS_iff {m t_f I₀ : ℝ} {c_star : ℝ → ℝ} :
+theorem isSISDGESS_iff {m t_f I₀ : ℝ} {c_star : ℝ → ℝ} :
     IsSISDGESS m t_f I₀ c_star ↔
-      IsSISDGNashEquilibrium m t_f I₀ c_star ∧ IsSISDGInvasionStable m t_f I₀ c_star := Iff.rfl
+      IsSISDGNashEquilibrium m t_f I₀ c_star ∧ IsSISDGInvasionStable m t_f I₀ c_star := by
+  exact Iff.rfl
 
 /-- Subgame-perfect Nash equilibrium predicate in the full normalized SISDG: `c_star` is
 admissible on `[0, t_f]` and its time-shifted restriction `s ↦ c_star (t₀ + s)` is a Nash
@@ -972,13 +976,13 @@ theorem isSubgamePerfectSISDGNash_def (m t_f I₀ : ℝ) (c_star : ℝ → ℝ) 
     IsSubgamePerfectSISDGNash m t_f I₀ c_star =
       (IsAdmissibleSISDGStrategy t_f c_star ∧
         ∀ t₀ ∈ Icc 0 t_f, IsSISDGNashEquilibrium m (t_f - t₀) (sisdgPrevalence m I₀ c_star t₀)
-          (fun s ↦ c_star (t₀ + s))) := rfl
+          (fun s ↦ c_star (t₀ + s))) := by rfl
 /-- Logical characterization of `IsSubgamePerfectSISDGNash`. -/
-@[simp, grind =] theorem isSubgamePerfectSISDGNash_iff {m t_f I₀ : ℝ} {c_star : ℝ → ℝ} :
+theorem isSubgamePerfectSISDGNash_iff {m t_f I₀ : ℝ} {c_star : ℝ → ℝ} :
     IsSubgamePerfectSISDGNash m t_f I₀ c_star ↔
       IsAdmissibleSISDGStrategy t_f c_star ∧
         ∀ t₀ ∈ Icc 0 t_f, IsSISDGNashEquilibrium m (t_f - t₀) (sisdgPrevalence m I₀ c_star t₀)
-          (fun s ↦ c_star (t₀ + s)) := Iff.rfl
+          (fun s ↦ c_star (t₀ + s)) := by exact Iff.rfl
 
 end GameDefinitions
 

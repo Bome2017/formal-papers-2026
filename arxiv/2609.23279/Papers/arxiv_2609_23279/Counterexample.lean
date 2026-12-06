@@ -23,12 +23,12 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Locally Lipschitz Proximal Mappings Without Prox-Regularity
 
-Sufficient conditions under which a continuous-at-zero function `f : ℝ → ℝ` bounded below by
+Sufficient conditions under which a right-continuous-at-zero function `f : ℝ → ℝ` bounded below by
 `C |x|` with derivative oscillating between `-∞` and `+∞` as `x → 0⁺` has a locally Lipschitz
 proximal mapping (`P_λ f(x) = {0}` and `e_λ f(x) = x^2 / (2λ)` for `|x| < Cλ`) and full limiting
 subdifferential `∂ f(0) = ℝ`, yet fails to be prox-regular at `0` for `0`; together with the
 explicit family `f_{m,n}(x) = |x|(m + sin(1/(nx)))` (`m > 1`, `n ≠ 0`) and a counterexample
-demonstrating that continuity at `0` is necessary in Theorem 4.1.
+demonstrating that right-continuity at `0` is necessary in Theorem 4.1.
 
 ## Main declarations
 
@@ -59,14 +59,14 @@ Anchored to Section 4 of `main.tex`
 
 ## Formalization Notes
 
-In Theorem 4.1, hypotheses `(i)`–`(iii)` omit continuity of `f`
-at `0`, which is used in the proof (`x^ν \xrightarrow[f]{} 0` and `f(x^ν) < ε`). Without
-continuity at `0`, `discontinuousOscillatingFun` satisfies `(i)`–`(iii)` yet is prox-regular at
-`0` for `0` (`discontinuousOscillatingFun_isProxRegularAtFor`). Adding `ContinuousAt f 0` restores
-Theorem 4.1(b)–(c).
+In Theorem 4.1, hypotheses `(i)`–`(iii)` omit right-continuity of `f`
+at `0`, which is used in the proof (`x^ν \xrightarrow[f]{} 0` and `f(x^ν) < ε` along
+`x^ν → 0⁺`). Without right-continuity at `0`, `discontinuousOscillatingFun` satisfies `(i)`–`(iii)`
+yet is prox-regular at `0` for `0` (`discontinuousOscillatingFun_isProxRegularAtFor`). Adding
+minimal right-continuity `ContinuousWithinAt f (Set.Ioi 0) 0` restores Theorem 4.1(b)–(c).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped NNReal ENNReal
@@ -251,11 +251,11 @@ private lemma exists_seq_Ioo_deriv_eq_of_limsup_top_liminf_bot {f : ℝ → ℝ}
   exact ⟨u, fun k ↦ ⟨hu_mem k, hu_lt k, hu_deriv k⟩⟩
 
 /-- **Limiting subdifferential at `0` is all of `ℝ`** (Theorem 4.1(b), second part): if
-`f : ℝ → ℝ` is continuous at `0` with `f 0 = 0`, differentiable on `(0, a)` (`a > 0`), and has
-`limsup_{x → 0⁺} deriv f x = ⊤` and `liminf_{x → 0⁺} deriv f x = ⊥`, then
+`f : ℝ → ℝ` is right-continuous at `0` with `f 0 = 0`, differentiable on `(0, a)` (`a > 0`), and
+has `limsup_{x → 0⁺} deriv f x = ⊤` and `liminf_{x → 0⁺} deriv f x = ⊥`, then
 `VariationalAnalysis.innerLimitingSubdiff (fun z ↦ (f z : EReal)) 0 = Set.univ`. -/
 theorem innerLimitingSubdiff_zero_eq_univ {f : ℝ → ℝ} (hf0 : f 0 = 0)
-    (hf_cont : ContinuousAt f 0) {a : ℝ} (ha : 0 < a)
+    (hf_cont : ContinuousWithinAt f (Set.Ioi 0) 0) {a : ℝ} (ha : 0 < a)
     (hdiff : DifferentiableOn ℝ f (Set.Ioo 0 a))
     (hlimsup : Filter.limsup (fun x : ℝ ↦ ((deriv f x : ℝ) : EReal)) (𝓝[>] (0 : ℝ)) = ⊤)
     (hliminf : Filter.liminf (fun x : ℝ ↦ ((deriv f x : ℝ) : EReal)) (𝓝[>] (0 : ℝ)) = ⊥) :
@@ -264,26 +264,29 @@ theorem innerLimitingSubdiff_zero_eq_univ {f : ℝ → ℝ} (hf0 : f 0 = 0)
   simp only [Set.mem_univ, iff_true]
   rw [VariationalAnalysis.mem_innerLimitingSubdiff_iff_exists_seq]
   obtain ⟨u, hu⟩ := exists_seq_Ioo_deriv_eq_of_limsup_top_liminf_bot ha hdiff hlimsup hliminf v
-  refine ⟨EReal.coe_ne_bot _, EReal.coe_ne_top _, u, fun _ ↦ v, fun k ↦ ?_, ?_, ?_,
+  have hu_tendsto : Tendsto u atTop (𝓝 0) :=
+    squeeze_zero (fun k ↦ (hu k).1.1.le) (fun k ↦ (hu k).2.1.le)
+      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+  have hu_within : Tendsto u atTop (𝓝[Set.Ioi 0] 0) :=
+    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within u hu_tendsto
+      (Eventually.of_forall fun k ↦ (hu k).1.1)
+  refine ⟨EReal.coe_ne_bot _, EReal.coe_ne_top _, u, fun _ ↦ v, fun k ↦ ?_, hu_tendsto, ?_,
     tendsto_const_nhds⟩
   · have hder : HasDerivAt f v (u k) := by
       rw [← (hu k).2.2]
       exact ((hdiff (u k) (hu k).1).differentiableAt (isOpen_Ioo.mem_nhds (hu k).1)).hasDerivAt
     rw [hasDerivAt_innerFrechetSubdiff_coe_eq_singleton hder]
     exact Set.mem_singleton v
-  · exact squeeze_zero (fun k ↦ (hu k).1.1.le) (fun k ↦ (hu k).2.1.le)
-      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  · have hfu : Tendsto (fun n ↦ f (u n)) atTop (𝓝 (f 0)) :=
-      hf_cont.tendsto.comp (squeeze_zero (fun k ↦ (hu k).1.1.le) (fun k ↦ (hu k).2.1.le)
-        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)))
+  · have hfu : Tendsto (fun n ↦ f (u n)) atTop (𝓝 (f 0)) := hf_cont.tendsto.comp hu_within
     simpa [hf0] using hfu
 
 /-- **Failure of prox-regularity at `0` for `0`** (Theorem 4.1(c)): under the hypotheses of
 `innerLimitingSubdiff_zero_eq_univ` together with `C * |x| ≤ f x` (`C > 0`), `f` is not
 prox-regular at `0` for `0`. -/
 theorem not_isProxRegularAtFor_zero_zero {f : ℝ → ℝ} (hf0 : f 0 = 0)
-    (hf_cont : ContinuousAt f 0) {C : ℝ} (hC : 0 < C) (hbound : ∀ x : ℝ, C * |x| ≤ f x)
-    {a : ℝ} (ha : 0 < a) (hdiff : DifferentiableOn ℝ f (Set.Ioo 0 a))
+    (hf_cont : ContinuousWithinAt f (Set.Ioi 0) 0) {C : ℝ} (hC : 0 < C)
+    (hbound : ∀ x : ℝ, C * |x| ≤ f x) {a : ℝ} (ha : 0 < a)
+    (hdiff : DifferentiableOn ℝ f (Set.Ioo 0 a))
     (hlimsup : Filter.limsup (fun x : ℝ ↦ ((deriv f x : ℝ) : EReal)) (𝓝[>] (0 : ℝ)) = ⊤)
     (hliminf : Filter.liminf (fun x : ℝ ↦ ((deriv f x : ℝ) : EReal)) (𝓝[>] (0 : ℝ)) = ⊥) :
     ¬ VariationalAnalysis.IsProxRegularAtFor (fun z ↦ (f z : EReal)) 0 0 := by
@@ -293,8 +296,11 @@ theorem not_isProxRegularAtFor_zero_zero {f : ℝ → ℝ} (hf0 : f 0 = 0)
   have hu_tendsto : Tendsto u atTop (𝓝 0) :=
     squeeze_zero (fun k ↦ (hu k).1.1.le) (fun k ↦ (hu k).2.1.le)
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+  have hu_within : Tendsto u atTop (𝓝[Set.Ioi 0] 0) :=
+    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within u hu_tendsto
+      (Eventually.of_forall fun k ↦ (hu k).1.1)
   have hfu_tendsto : Tendsto (f ∘ u) atTop (𝓝 0) := by
-    simpa [hf0] using hf_cont.tendsto.comp hu_tendsto
+    simpa [hf0] using hf_cont.tendsto.comp hu_within
   let B : ℝ := min ε (2 * C / (r + 1))
   have hB : 0 < B := lt_min hε (by positivity)
   obtain ⟨k, hk_u, hk_fu⟩ :=
@@ -651,10 +657,10 @@ theorem jasperWangFun_example {m n : ℝ} (hm : 1 < m) (hn : n ≠ 0) :
   · exact Icc_subset_innerFrechetSubdiff_zero (jasperWangFun_zero m n)
       (sub_one_mul_abs_le_jasperWangFun m n)
   · exact innerLimitingSubdiff_zero_eq_univ (jasperWangFun_zero m n)
-      (continuousAt_jasperWangFun_zero m n) zero_lt_one hdiff hlimsup hliminf
+      (continuousAt_jasperWangFun_zero m n).continuousWithinAt zero_lt_one hdiff hlimsup hliminf
   · exact not_isProxRegularAtFor_zero_zero (jasperWangFun_zero m n)
-      (continuousAt_jasperWangFun_zero m n) hC (sub_one_mul_abs_le_jasperWangFun m n)
-      zero_lt_one hdiff hlimsup hliminf
+      (continuousAt_jasperWangFun_zero m n).continuousWithinAt hC
+      (sub_one_mul_abs_le_jasperWangFun m n) zero_lt_one hdiff hlimsup hliminf
 
 end ExplicitExample
 

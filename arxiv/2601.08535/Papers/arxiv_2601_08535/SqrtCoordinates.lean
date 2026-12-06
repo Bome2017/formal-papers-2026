@@ -20,15 +20,14 @@ Estimation with Side Information"* (`arXiv:2601.08535v1`, lines 466–517):
 
 * Square-root coordinates $\theta^{(0)} = \sqrt{\pi^{(0)}}$, shifted vector
   $\theta^{(g)} = \theta^{(0)} + \tau g$ (Lemma VI.4, eq. (41)), normalized simplex perturbation
-  $\pi^{(g)} = (\theta^{(g)})^2 / (1 + \tau^2)$, difference expansion
-  (`\label{eqn:diff_expansion}`), and squared $\ell_2$-ball distance bounds
-  (`\label{eqn:squared_l2_norm_proof}`, eqs. (41)–(43), lines 466–495) on
+  $\pi^{(g)} = (\theta^{(g)})^2 / (1 + \tau^2)$, difference expansion, and squared
+  $\ell_2$-ball distance bounds (eqs. (41)–(43), lines 466–495) on
   `EuclideanSpace ℝ (Fin d)` and `Convex.probSimplex (Fin d)`.
 * Diagonal-weighted quadratic form $g^T W g = \sum_{i=1}^d \pi^{(0)}_i g_i^2$, trace identity
-  $\sum_{k=1}^{d-1} g_k^T W g_k = 1 - \|\pi^{(0)}\|^2$ (Lemma VI.5, `\label{lem:eigenvalue}`,
+  $\sum_{k=1}^{d-1} g_k^T W g_k = 1 - \|\pi^{(0)}\|^2$ (Lemma VI.5,
   eq. (44), lines 498–511), explicit Householder orthonormal basis of $(\theta^{(0)})^\perp$,
   and existence of a maximizing unit orthogonal perturbation direction $g_{\max}$ (eq. (45),
-  `\label{eqn:max_g}`, lines 513–517).
+  lines 513–517).
 
 ## Main declarations
 
@@ -53,12 +52,12 @@ Estimation with Side Information"* (`arXiv:2601.08535v1`, lines 466–517):
 
 ## Source correspondence
 
-* `main.tex`, Section VI-D (Lemma VI.4, `\label{eqn:diff_expansion}`,
-  `\label{eqn:squared_l2_norm_proof}`, eqs. (41)–(43), lines 466–495; Lemma VI.5
-  `\label{lem:eigenvalue}`, `\label{eqn:max_g}`, eqs. (44)–(45), lines 498–517).
+* `main.tex`, Section VI-D (Lemma VI.4,
+  eqs. (41)–(43), lines 466–495; Lemma VI.5
+  eqs. (44)–(45), lines 498–517).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open Convex
@@ -77,11 +76,11 @@ noncomputable def sqrtCoord {d : ℕ} (π₀ : EuclideanSpace ℝ (Fin d)) :
 
 /-- Unfolding formula for `sqrtCoord`. -/
 lemma sqrtCoord_def {d : ℕ} (π₀ : EuclideanSpace ℝ (Fin d)) :
-    sqrtCoord π₀ = WithLp.toLp 2 (fun i : Fin d ↦ √(π₀ i)) := rfl
+    sqrtCoord π₀ = WithLp.toLp 2 (fun i : Fin d ↦ √(π₀ i)) := by rfl
 
 /-- Evaluating `sqrtCoord π₀` at coordinate `i` gives `√(π₀ i)`. -/
 @[simp, grind =] lemma sqrtCoord_apply {d : ℕ} (π₀ : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
-    sqrtCoord π₀ i = √(π₀ i) := rfl
+    sqrtCoord π₀ i = √(π₀ i) := by rfl
 
 /-- Every coordinate of `sqrtCoord π₀` is nonnegative. -/
 lemma sqrtCoord_nonneg {d : ℕ} (π₀ : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
@@ -108,11 +107,11 @@ noncomputable def shiftedSqrtCoord {d : ℕ} (π₀ g : EuclideanSpace ℝ (Fin 
 
 /-- Unfolding formula for `shiftedSqrtCoord`. -/
 lemma shiftedSqrtCoord_def {d : ℕ} (π₀ g : EuclideanSpace ℝ (Fin d)) (τ : ℝ) :
-    shiftedSqrtCoord π₀ g τ = WithLp.toLp 2 (fun i : Fin d ↦ sqrtCoord π₀ i + τ * g i) := rfl
+    shiftedSqrtCoord π₀ g τ = WithLp.toLp 2 (fun i : Fin d ↦ sqrtCoord π₀ i + τ * g i) := by rfl
 
 /-- Evaluating `shiftedSqrtCoord π₀ g τ` at coordinate `i`. -/
 @[simp, grind =] lemma shiftedSqrtCoord_apply {d : ℕ} (π₀ g : EuclideanSpace ℝ (Fin d))
-    (τ : ℝ) (i : Fin d) : shiftedSqrtCoord π₀ g τ i = √(π₀ i) + τ * g i := rfl
+    (τ : ℝ) (i : Fin d) : shiftedSqrtCoord π₀ g τ i = √(π₀ i) + τ * g i := by rfl
 
 /-- For `π₀ ∈ probSimplex (Fin d)` and a unit vector `g` orthogonal to `sqrtCoord π₀`,
 `‖shiftedSqrtCoord π₀ g τ‖ ^ 2 = 1 + τ ^ 2`. -/
@@ -137,11 +136,11 @@ noncomputable def sqCoordPerturb {d : ℕ} (π₀ g : EuclideanSpace ℝ (Fin d)
 /-- Unfolding formula for `sqCoordPerturb`. -/
 lemma sqCoordPerturb_def {d : ℕ} (π₀ g : EuclideanSpace ℝ (Fin d)) (τ : ℝ) :
     sqCoordPerturb π₀ g τ =
-      WithLp.toLp 2 (fun i : Fin d ↦ shiftedSqrtCoord π₀ g τ i ^ 2 / (1 + τ ^ 2)) := rfl
+      WithLp.toLp 2 (fun i : Fin d ↦ shiftedSqrtCoord π₀ g τ i ^ 2 / (1 + τ ^ 2)) := by rfl
 
 /-- Evaluating `sqCoordPerturb π₀ g τ` at coordinate `i`. -/
 @[simp, grind =] lemma sqCoordPerturb_apply {d : ℕ} (π₀ g : EuclideanSpace ℝ (Fin d))
-    (τ : ℝ) (i : Fin d) : sqCoordPerturb π₀ g τ i = (√(π₀ i) + τ * g i) ^ 2 / (1 + τ ^ 2) := rfl
+    (τ : ℝ) (i : Fin d) : sqCoordPerturb π₀ g τ i = (√(π₀ i) + τ * g i) ^ 2 / (1 + τ ^ 2) := by rfl
 
 /-- For `π₀ ∈ probSimplex (Fin d)` and unit `g` orthogonal to `sqrtCoord π₀`,
 `sqCoordPerturb π₀ g τ ∈ probSimplex (Fin d)`. -/
@@ -258,7 +257,7 @@ def diagWeightedQuad {d : ℕ} (π₀ g : EuclideanSpace ℝ (Fin d)) : ℝ :=
 
 /-- Unfolding formula for `diagWeightedQuad`. -/
 lemma diagWeightedQuad_def {d : ℕ} (π₀ g : EuclideanSpace ℝ (Fin d)) :
-    diagWeightedQuad π₀ g = ∑ i : Fin d, π₀ i * g i ^ 2 := rfl
+    diagWeightedQuad π₀ g = ∑ i : Fin d, π₀ i * g i ^ 2 := by rfl
 
 /-- For `π₀ ∈ probSimplex (Fin d)`, `0 ≤ diagWeightedQuad π₀ g`. -/
 lemma diagWeightedQuad_nonneg {d : ℕ} {π₀ : EuclideanSpace ℝ (Fin d)}
@@ -378,7 +377,7 @@ lemma householderOrthBasis_def {d : ℕ} (π₀ : EuclideanSpace ℝ (Fin d)) (k
           (sqrtCoord π₀ ⟨k.val + 1, by have := k.isLt; omega⟩ /
             (1 + sqrtCoord π₀ ⟨0, by have := k.isLt; omega⟩)) *
             (sqrtCoord π₀ i +
-              if i = (⟨0, by have := k.isLt; omega⟩ : Fin d) then 1 else 0)) := rfl
+              if i = (⟨0, by have := k.isLt; omega⟩ : Fin d) then 1 else 0)) := by rfl
 
 /-- Evaluating `householderOrthBasis π₀ k` at coordinate `i`. -/
 @[simp, grind =] lemma householderOrthBasis_apply {d : ℕ} (π₀ : EuclideanSpace ℝ (Fin d))
@@ -387,7 +386,7 @@ lemma householderOrthBasis_def {d : ℕ} (π₀ : EuclideanSpace ℝ (Fin d)) (k
       (if i = (⟨k.val + 1, by have := k.isLt; omega⟩ : Fin d) then (1 : ℝ) else 0) -
         (√(π₀ ⟨k.val + 1, by have := k.isLt; omega⟩) /
           (1 + √(π₀ ⟨0, by have := k.isLt; omega⟩))) *
-          (√(π₀ i) + if i = (⟨0, by have := k.isLt; omega⟩ : Fin d) then 1 else 0) := rfl
+          (√(π₀ i) + if i = (⟨0, by have := k.isLt; omega⟩ : Fin d) then 1 else 0) := by rfl
 
 /-- Each Householder basis vector `householderOrthBasis π₀ k` is orthogonal to `sqrtCoord π₀`. -/
 theorem sum_householderOrthBasis_mul_sqrtCoord {d : ℕ} {π₀ : EuclideanSpace ℝ (Fin d)}

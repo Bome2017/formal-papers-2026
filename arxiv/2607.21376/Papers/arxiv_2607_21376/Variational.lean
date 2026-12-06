@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Xianqiang Li and Zhuowei Liu, "Equivalence of Sofic p-Metric Mean Dimensions and a Tame-Metric
-Variational Formula", arXiv:2607.21376 (2026-07-23), https://arxiv.org/abs/2607.21376.
+Variational Formula", arXiv:2607.21376v1 (2026-07-23), https://arxiv.org/abs/2607.21376v1.
 Original paper copyright (c) 2026 Xianqiang Li and Zhuowei Liu, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -55,6 +55,12 @@ This module establishes the main results of Li--Liu (`arXiv:2607.21376`):
   `Papers.arxiv_2607_21376.exists_simultaneous_bot_hilbertCube`: Theorem 5.2 and Corollary 5.3.
 - `Papers.arxiv_2607_21376.fullShiftHilbertCubeMetricSpace`,
   `Papers.arxiv_2607_21376.fullShift_soficMetricMeanDim_eq`: Example 5.4.
+- `Papers.arxiv_2607_21376.empty_hilbertCube_not_hasTameCoveringGrowth`,
+  `Papers.arxiv_2607_21376.empty_not_exists_isTameCompatibleMetric`,
+  `Papers.arxiv_2607_21376.empty_soficMetricMeanDim_ne_tameMetric_iInf`: empty-space
+  counterexamples witnessing why `[Nonempty X]` is genuinely required on
+  `IsHilbertCubeMetric.hasTameCoveringGrowth`, `exists_isTameCompatibleMetric_le`, and
+  `tameMetric_variational_formula`.
 
 ## Source correspondence
 
@@ -65,7 +71,13 @@ Corresponds to `main.tex`:
 
 ## Formalization Notes
 
-None.
+- `[Nonempty X]` is made explicit on `IsHilbertCubeMetric.hasTameCoveringGrowth` (Lemma 5.1),
+  `exists_isTameCompatibleMetric_le` (Lemma 3.3), and `tameMetric_variational_formula`
+  (Theorem 1.1, eq. (1.2)), as the paper's proofs select a dense sequence in $X$ and its
+  convention $\mathrm{S}_\varepsilon(\varnothing, \rho) = 0, \log 0 = -\infty$ makes
+  $\mathcal{T}(\varnothing) = \varnothing$ (witnessed by the `empty_*` counterexamples).
+  `hilbertCube_variational_formula` (Theorem 5.2) and
+  `exists_simultaneous_near_minimizer_hilbertCube` (Corollary 5.3) require no `[Nonempty X]`.
 -/
 
 public section
@@ -125,10 +137,9 @@ theorem isHilbertCubeMetric_iff {X : Type*} [TopologicalSpace X] (m : MetricSpac
           ∀ x y : X, @dist X m.toDist x y = Metric.hilbertCubeInducedDist f x y := by
   rfl
 
-/-- Every Hilbert-cube metric on a compact Hausdorff space `X` is compatible with the topology of
-`X`. -/
+/-- Every Hilbert-cube metric on a compact space `X` is compatible with the topology of `X`. -/
 theorem IsHilbertCubeMetric.topology_eq {X : Type*} [tX : TopologicalSpace X] [CompactSpace X]
-    [T2Space X] {m : MetricSpace X} (hm : IsHilbertCubeMetric m) :
+    {m : MetricSpace X} (hm : IsHilbertCubeMetric m) :
     m.toUniformSpace.toTopologicalSpace = tX := by
   obtain ⟨f, hf_sep, hf_dist⟩ := hm
   let m₀ := Metric.hilbertCubeInducedMetricSpace f hf_sep
@@ -153,10 +164,10 @@ theorem IsHilbertCubeMetric.hasTameCoveringGrowth {X : Type*} [TopologicalSpace 
     (fun x y ↦ (hf_dist x y).le)
     (Metric.hilbertCubeInducedMetricSpace_hasTameCoveringGrowth f hf_sep)
 
-/-- Every Hilbert-cube metric on a compact Hausdorff nonempty space belongs to the tame compatible
+/-- Every Hilbert-cube metric on a compact nonempty space belongs to the tame compatible
 metric class $\mathcal{T}(X)$. -/
 theorem IsHilbertCubeMetric.isTameCompatibleMetric {X : Type*} [TopologicalSpace X]
-    [CompactSpace X] [T2Space X] [Nonempty X] {m : MetricSpace X} (hm : IsHilbertCubeMetric m) :
+    [CompactSpace X] [Nonempty X] {m : MetricSpace X} (hm : IsHilbertCubeMetric m) :
     IsTameCompatibleMetric m :=
   ⟨hm.topology_eq, hm.hasTameCoveringGrowth⟩
 
@@ -169,7 +180,6 @@ theorem exists_isHilbertCubeMetric_le {X : Type*} [tX : TopologicalSpace X] [Com
       IsHilbertCubeMetric τ ∧
       τ.toUniformSpace.toTopologicalSpace = tX ∧
       ∀ x y : X, @dist X τ.toDist x y ≤ @dist X ρ.toDist x y := by
-  have ht2 : T2Space X := inferInstance
   rcases isEmpty_or_nonempty X with hemp | hne
   · let f : ℕ → C(X, Set.Icc (0 : ℝ) 1) :=
       fun _ ↦ ⟨fun x ↦ hemp.elim x, continuous_of_discreteTopology⟩
@@ -199,6 +209,16 @@ end MetricClasses
 /-! ### Theorem 1.1, Corollary 4.1, and Theorem 5.2 -/
 
 section MainTheorems
+
+private lemma hasEmptySoficModels_of_isEmpty
+    {Γ : Type*} [Group Γ] {X : Type*} [IsEmpty X] [MulAction Γ X]
+    (S : Group.SoficApproxSeq Γ) (ρ : PseudoMetricSpace X) :
+    HasEmptySoficModels S ρ := by
+  refine ⟨{1}, 1, Finset.singleton_nonempty 1, zero_lt_one, ?_⟩
+  filter_upwards [S.eventually_deg_pos] with i hdeg
+  ext φ
+  simp only [mem_empty_iff_false, iff_false]
+  exact False.elim (IsEmpty.false (φ ⟨0, hdeg⟩))
 
 private lemma le_of_forall_add_pos_le {x y : EReal} (hx : (0 : EReal) ≤ x) (hx_top : x ≠ ⊤)
     (h : ∀ κ : ℝ, 0 < κ → y ≤ x + (κ : EReal)) : y ≤ x := by
@@ -248,12 +268,7 @@ theorem soficMetricMeanDim_eq_top
   have hne : Nonempty X := by
     by_contra hemp
     rw [not_nonempty_iff] at hemp
-    apply hempty
-    refine ⟨{1}, 1, Finset.singleton_nonempty 1, zero_lt_one, ?_⟩
-    filter_upwards [S.eventually_deg_pos] with i hdeg
-    ext φ
-    simp only [mem_empty_iff_false, iff_false]
-    exact False.elim (hemp.false (φ ⟨0, hdeg⟩))
+    exact hempty (hasEmptySoficModels_of_isEmpty S m₀.toPseudoMetricSpace)
   refine le_of_forall_add_pos_le hnonneg hne_top fun κ hκ ↦ ?_
   have hlt_inf :
       ⨅ (ρ : MetricSpace X) (_ : ρ.toUniformSpace.toTopologicalSpace = tX),
@@ -329,38 +344,53 @@ theorem tameMetric_variational_formula
       (lowerSoficMetricMeanDim_le_of_dist_le S hρ'_dg hρ_dg hρ'_le ⊤ le_top)
 
 /-- **Theorem 5.2 (Hilbert-cube variational formula)**: for every countable discrete sofic group
-$\Gamma$ acting by homeomorphisms on a compact nonempty metrizable space $X$, every sofic
-approximation sequence $\Sigma$, and every $1 \le q \le \infty$,
+$\Gamma$ acting by homeomorphisms on a compact metrizable space $X$, every sofic approximation
+sequence $\Sigma$, and every $1 \le q \le \infty$,
 $D_\Sigma(X, \Gamma) = \inf_{\rho \in \mathcal{H}(X)}
 \underline{\mathrm{mdim}}_{\Sigma, q}(X, \rho)$. -/
 theorem hilbertCube_variational_formula
     {Γ : Type*} [Group Γ] {X : Type*} [tX : TopologicalSpace X] [CompactSpace X]
-    [TopologicalSpace.MetrizableSpace X] [Nonempty X] [MulAction Γ X] [ContinuousConstSMul Γ X]
+    [TopologicalSpace.MetrizableSpace X] [MulAction Γ X] [ContinuousConstSMul Γ X]
     (S : Group.SoficApproxSeq Γ) {q : ℝ≥0∞} (hq : 1 ≤ q) :
     soficMetricMeanDim X S ⊤ le_top =
       ⨅ (ρ : MetricSpace X) (_ : IsHilbertCubeMetric ρ),
         lowerSoficMetricMeanDim S ρ.toPseudoMetricSpace q hq := by
-  have ht2 : T2Space X := inferInstance
-  have hhc_eq :
-      (⨅ (ρ : MetricSpace X) (_ : IsHilbertCubeMetric ρ),
-        lowerSoficMetricMeanDim S ρ.toPseudoMetricSpace q hq) =
-      ⨅ (ρ : MetricSpace X) (_ : IsHilbertCubeMetric ρ),
-        lowerSoficMetricMeanDim S ρ.toPseudoMetricSpace ⊤ le_top := by
-    refine iInf_congr fun ρ ↦ iInf_congr fun hρ ↦ ?_
-    exact (lowerSoficMetricMeanDim_eq_of_hasTameCoveringGrowth S ρ
-      hρ.topology_eq hρ.hasTameCoveringGrowth hq).2
-  rw [hhc_eq]
-  refine le_antisymm ?_ ?_
-  · refine le_iInf₂ fun ρ hρ ↦ ?_
-    exact soficMetricMeanDim_le S
-      (isDynamicallyGenerating_of_compatible_metric Γ ρ hρ.topology_eq) ⊤ le_top
-  · rw [soficMetricMeanDim_eq_iInf_compatible_metric X S ⊤ le_top]
-    refine le_iInf₂ fun ρ hρ ↦ ?_
-    obtain ⟨τ, hτ_hc, hτ_top, hτ_le⟩ := exists_isHilbertCubeMetric_le ρ hρ
-    have hτ_dg := isDynamicallyGenerating_of_compatible_metric Γ τ hτ_top
-    have hρ_dg := isDynamicallyGenerating_of_compatible_metric Γ ρ hρ
-    exact (iInf₂_le τ hτ_hc).trans
-      (lowerSoficMetricMeanDim_le_of_dist_le S hτ_dg hρ_dg hτ_le ⊤ le_top)
+  rcases isEmpty_or_nonempty X with hemp | hne
+  · let m₀ : MetricSpace X := TopologicalSpace.metrizableSpaceMetric X
+    have hm₀ : m₀.toUniformSpace.toTopologicalSpace = tX := rfl
+    have hρ₀ : IsDynamicallyGenerating Γ m₀.toPseudoMetricSpace :=
+      isDynamicallyGenerating_of_compatible_metric Γ m₀ hm₀
+    have hbot_lhs : soficMetricMeanDim X S ⊤ le_top = ⊥ :=
+      soficMetricMeanDim_eq_bot_of_hasEmptySoficModels S hρ₀ ⊤ le_top
+        (hasEmptySoficModels_of_isEmpty S m₀.toPseudoMetricSpace)
+    obtain ⟨τ, hτ_hc, _, _⟩ := exists_isHilbertCubeMetric_le m₀ hm₀
+    have hbot_rhs :
+        (⨅ (ρ : MetricSpace X) (_ : IsHilbertCubeMetric ρ),
+          lowerSoficMetricMeanDim S ρ.toPseudoMetricSpace q hq) = ⊥ :=
+      le_antisymm ((iInf₂_le τ hτ_hc).trans_eq
+        (lowerSoficMetricMeanDim_eq_bot_of_hasEmptySoficModels S τ.toPseudoMetricSpace q hq
+          (hasEmptySoficModels_of_isEmpty S τ.toPseudoMetricSpace))) bot_le
+    rw [hbot_lhs, hbot_rhs]
+  · have hhc_eq :
+        (⨅ (ρ : MetricSpace X) (_ : IsHilbertCubeMetric ρ),
+          lowerSoficMetricMeanDim S ρ.toPseudoMetricSpace q hq) =
+        ⨅ (ρ : MetricSpace X) (_ : IsHilbertCubeMetric ρ),
+          lowerSoficMetricMeanDim S ρ.toPseudoMetricSpace ⊤ le_top := by
+      refine iInf_congr fun ρ ↦ iInf_congr fun hρ ↦ ?_
+      exact (lowerSoficMetricMeanDim_eq_of_hasTameCoveringGrowth S ρ
+        hρ.topology_eq hρ.hasTameCoveringGrowth hq).2
+    rw [hhc_eq]
+    refine le_antisymm ?_ ?_
+    · refine le_iInf₂ fun ρ hρ ↦ ?_
+      exact soficMetricMeanDim_le S
+        (isDynamicallyGenerating_of_compatible_metric Γ ρ hρ.topology_eq) ⊤ le_top
+    · rw [soficMetricMeanDim_eq_iInf_compatible_metric X S ⊤ le_top]
+      refine le_iInf₂ fun ρ hρ ↦ ?_
+      obtain ⟨τ, hτ_hc, hτ_top, hτ_le⟩ := exists_isHilbertCubeMetric_le ρ hρ
+      have hτ_dg := isDynamicallyGenerating_of_compatible_metric Γ τ hτ_top
+      have hρ_dg := isDynamicallyGenerating_of_compatible_metric Γ ρ hρ
+      exact (iInf₂_le τ hτ_hc).trans
+        (lowerSoficMetricMeanDim_le_of_dist_le S hτ_dg hρ_dg hτ_le ⊤ le_top)
 
 /-- **Corollary 5.3 (Part 1, Simultaneous near-minimizers in $\mathcal{H}(X)$)**: when
 $D_\Sigma(X, \Gamma) \in [0, +\infty)$, for every $\kappa > 0$ there exists a single metric
@@ -369,7 +399,7 @@ $D_\Sigma(X, \Gamma) \le \underline{\mathrm{mdim}}_{\Sigma, q}(X, \rho_\kappa) <
 D_\Sigma(X, \Gamma) + \kappa$. -/
 theorem exists_simultaneous_near_minimizer_hilbertCube
     {Γ : Type*} [Group Γ] {X : Type*} [tX : TopologicalSpace X] [CompactSpace X]
-    [TopologicalSpace.MetrizableSpace X] [Nonempty X] [MulAction Γ X] [ContinuousConstSMul Γ X]
+    [TopologicalSpace.MetrizableSpace X] [MulAction Γ X] [ContinuousConstSMul Γ X]
     (S : Group.SoficApproxSeq Γ)
     (hbot : soficMetricMeanDim X S ⊤ le_top ≠ ⊥)
     (htop : soficMetricMeanDim X S ⊤ le_top ≠ ⊤)
@@ -379,7 +409,14 @@ theorem exists_simultaneous_near_minimizer_hilbertCube
         soficMetricMeanDim X S ⊤ le_top ≤ lowerSoficMetricMeanDim S ρ.toPseudoMetricSpace q hq ∧
         lowerSoficMetricMeanDim S ρ.toPseudoMetricSpace q hq <
           soficMetricMeanDim X S ⊤ le_top + (κ : EReal) := by
-  have ht2 : T2Space X := inferInstance
+  have : Nonempty X := by
+    by_contra hemp
+    rw [not_nonempty_iff] at hemp
+    let m₀ : MetricSpace X := TopologicalSpace.metrizableSpaceMetric X
+    have hρ₀ : IsDynamicallyGenerating Γ m₀.toPseudoMetricSpace :=
+      isDynamicallyGenerating_of_compatible_metric Γ m₀ rfl
+    exact hbot (soficMetricMeanDim_eq_bot_of_hasEmptySoficModels S hρ₀ ⊤ le_top
+      (hasEmptySoficModels_of_isEmpty S m₀.toPseudoMetricSpace))
   have hlt :
       ⨅ (ρ : MetricSpace X) (_ : IsHilbertCubeMetric ρ),
         lowerSoficMetricMeanDim S ρ.toPseudoMetricSpace ⊤ le_top <
@@ -425,6 +462,55 @@ theorem exists_simultaneous_bot_hilbertCube
     exact not_le_of_gt EReal.bot_lt_zero hnonneg
   exact ⟨ρ, hρ_hc, fun q hq ↦
     lowerSoficMetricMeanDim_eq_bot_of_hasEmptySoficModels S ρ.toPseudoMetricSpace q hq hempty⟩
+
+/-- Empty-space counterexample to unguarded Lemma 5.1 (first part): `Empty` admits a compatible
+Hilbert-cube metric `m` that does not satisfy `Metric.HasTameCoveringGrowth` (under the paper's
+convention $\mathrm{S}_\varepsilon(\varnothing, \rho) = 0$ and $\log 0 = -\infty$). -/
+theorem empty_hilbertCube_not_hasTameCoveringGrowth :
+    ∃ m : MetricSpace Empty,
+      IsHilbertCubeMetric m ∧
+      m.toUniformSpace.toTopologicalSpace = (inferInstance : TopologicalSpace Empty) ∧
+      ¬ @Metric.HasTameCoveringGrowth Empty m.toPseudoMetricSpace := by
+  let m₀ : MetricSpace Empty := TopologicalSpace.metrizableSpaceMetric Empty
+  obtain ⟨m, hm_hc, hm_top, _⟩ := exists_isHilbertCubeMetric_le m₀ rfl
+  exact ⟨m, hm_hc, hm_top, fun h ↦ not_nonempty_empty h.nonempty⟩
+
+/-- Empty-space counterexample to unguarded Lemma 3.3: `Empty` is compact metrizable yet admits no
+tame compatible metric (`IsTameCompatibleMetric`), so $\mathcal{T}(\varnothing) = \varnothing$. -/
+theorem empty_not_exists_isTameCompatibleMetric :
+    ¬ ∃ m : MetricSpace Empty, IsTameCompatibleMetric m := by
+  rintro ⟨m, -, htame⟩
+  exact not_nonempty_empty htame.nonempty
+
+/-- Empty-space counterexample to unguarded Theorem 1.1 (equation (1.2)): for `Empty` with
+`Multiplicative ℤ` acting trivially and `Group.intSoficApproxSeq`, `soficMetricMeanDim` equals
+`⊥`, whereas the infimum over $\mathcal{T}(\varnothing) = \varnothing$ equals `⊤`. -/
+theorem empty_soficMetricMeanDim_ne_tameMetric_iInf
+    {q : ℝ≥0∞} (hq : 1 ≤ q) :
+    let _ : MulAction (Multiplicative ℤ) Empty :=
+      { smul := fun _ x ↦ x, one_smul := fun _ ↦ rfl, mul_smul := fun _ _ _ ↦ rfl }
+    let _ : ContinuousConstSMul (Multiplicative ℤ) Empty :=
+      ⟨fun _ ↦ continuous_of_discreteTopology⟩
+    soficMetricMeanDim Empty Group.intSoficApproxSeq ⊤ le_top ≠
+      ⨅ (ρ : MetricSpace Empty) (_ : IsTameCompatibleMetric ρ),
+        lowerSoficMetricMeanDim Group.intSoficApproxSeq ρ.toPseudoMetricSpace q hq := by
+  dsimp only
+  let _ : MulAction (Multiplicative ℤ) Empty :=
+    { smul := fun _ x ↦ x, one_smul := fun _ ↦ rfl, mul_smul := fun _ _ _ ↦ rfl }
+  let _ : ContinuousConstSMul (Multiplicative ℤ) Empty :=
+    ⟨fun _ ↦ continuous_of_discreteTopology⟩
+  let m₀ : MetricSpace Empty := TopologicalSpace.metrizableSpaceMetric Empty
+  have hρ₀ : IsDynamicallyGenerating (Multiplicative ℤ) m₀.toPseudoMetricSpace :=
+    isDynamicallyGenerating_of_compatible_metric (Multiplicative ℤ) m₀ rfl
+  have hlhs : soficMetricMeanDim Empty Group.intSoficApproxSeq ⊤ le_top = ⊥ :=
+    soficMetricMeanDim_eq_bot_of_hasEmptySoficModels Group.intSoficApproxSeq hρ₀ ⊤ le_top
+      (hasEmptySoficModels_of_isEmpty Group.intSoficApproxSeq m₀.toPseudoMetricSpace)
+  have hrhs :
+      (⨅ (ρ : MetricSpace Empty) (_ : IsTameCompatibleMetric ρ),
+        lowerSoficMetricMeanDim Group.intSoficApproxSeq ρ.toPseudoMetricSpace q hq) = ⊤ := by
+    refine le_antisymm le_top (le_iInf₂ fun ρ hρ ↦ ?_)
+    exact False.elim (empty_not_exists_isTameCompatibleMetric ⟨ρ, hρ⟩)
+  exact ne_of_eq_of_ne hlhs (ne_of_ne_of_eq bot_ne_top hrhs.symm)
 
 end MainTheorems
 

@@ -24,7 +24,9 @@ minimal orders* (`arXiv:2609.36313v1`), under standard Lean axioms.
 - `TrianglePair`, `trianglePairEquivSubtype`, `instLTTrianglePair`, `trianglePair_lt_iff`,
   `instIsStrictOrderTrianglePair`, `instInfiniteTrianglePair`: the carrier
   `{(i, n) : n ∈ ℕ ∧ i < n}` equipped with `(i, n) < (i', n') ↔ n < n'`.
-- `not_total_trianglePair`: non-linearity (`¬ Std.Total (· < ·)`) of `TrianglePair`.
+- `exists_incomparable_trianglePair`, `not_trichotomous_trianglePair`, `not_total_trianglePair`:
+  non-linearity (`∃ x y, x ≠ y ∧ ¬ x < y ∧ ¬ y < x`, `¬ Std.Trichotomous (· < ·)`, and
+  `¬ IsStrictTotalOrder TrianglePair (· < ·)`) of `TrianglePair`.
 - `incompSet_trianglePair`, `trianglePairLevelEquivFin`, `incompSetEquivFin`,
   `finite_incompSet_trianglePair`: characterization and finiteness of the incomparable fibers
   `Inc_<((i, n)) = {(j, n) : j < n} ≃ Fin n`.
@@ -37,9 +39,10 @@ minimal orders* (`arXiv:2609.36313v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 2 (`minimal2.tex:230`): `TrianglePair`, `not_total_trianglePair`,
-  `incompSet_trianglePair`, `incompSetEquivFin`, `orderInterprets_nat_trianglePair`,
-  `isTypeOm_trianglePair`, `isMinimal_trianglePair`.
+- Section 2 (`minimal2.tex:230`): `TrianglePair`, `exists_incomparable_trianglePair`,
+  `not_trichotomous_trianglePair`, `not_total_trianglePair`, `incompSet_trianglePair`,
+  `incompSetEquivFin`, `orderInterprets_nat_trianglePair`, `isTypeOm_trianglePair`,
+  `isMinimal_trianglePair`.
 
 ## Formalization Notes
 
@@ -67,6 +70,7 @@ structure TrianglePair where
   fst_lt_snd : fst < snd
 
 /-- Canonical equivalence between `TrianglePair` and `{p : ℕ × ℕ // p.1 < p.2}`. -/
+@[expose]
 def trianglePairEquivSubtype : TrianglePair ≃ {p : ℕ × ℕ // p.1 < p.2} where
   toFun x := ⟨(x.fst, x.snd), x.fst_lt_snd⟩
   invFun p := ⟨p.1.1, p.1.2, p.2⟩
@@ -83,14 +87,12 @@ theorem trianglePairEquivSubtype_def :
 /-- Forward application of `trianglePairEquivSubtype`. -/
 @[simp]
 theorem trianglePairEquivSubtype_apply (x : TrianglePair) :
-    trianglePairEquivSubtype x = ⟨(x.fst, x.snd), x.fst_lt_snd⟩ := by
-  rfl
+    trianglePairEquivSubtype x = ⟨(x.fst, x.snd), x.fst_lt_snd⟩ := rfl
 
 /-- Inverse application of `trianglePairEquivSubtype`. -/
 @[simp]
 theorem trianglePairEquivSubtype_symm_apply (p : {p : ℕ × ℕ // p.1 < p.2}) :
-    trianglePairEquivSubtype.symm p = ⟨p.1.1, p.1.2, p.2⟩ := by
-  rfl
+    trianglePairEquivSubtype.symm p = ⟨p.1.1, p.1.2, p.2⟩ := rfl
 
 /-- The strict order on `TrianglePair` comparing second coordinates: `(i, n) < (i', n') ↔ n < n'`.
 -/
@@ -111,13 +113,26 @@ instance instInfiniteTrianglePair : Infinite TrianglePair :=
   Infinite.of_injective (fun n : ℕ ↦ ⟨0, n + 1, Nat.zero_lt_succ n⟩) fun _ _ h ↦
     Nat.succ.inj (congrArg TrianglePair.snd h)
 
-/-- `(TrianglePair, <)` is not a linear (total) order: `(0, 2)` and `(1, 2)` are incomparable. -/
-theorem not_total_trianglePair : ¬ Std.Total ((· < ·) : TrianglePair → TrianglePair → Prop) := by
+/-- `(TrianglePair, <)` has distinct incomparable elements `(0, 2)` and `(1, 2)`. -/
+theorem exists_incomparable_trianglePair :
+    ∃ x y : TrianglePair, x ≠ y ∧ ¬ x < y ∧ ¬ y < x :=
+  ⟨⟨0, 2, by omega⟩, ⟨1, 2, by omega⟩,
+    ⟨fun h ↦ Nat.zero_ne_one (congrArg TrianglePair.fst h),
+     Nat.lt_irrefl 2, Nat.lt_irrefl 2⟩⟩
+
+/-- `(TrianglePair, <)` is not trichotomous: `(0, 2)` and `(1, 2)` are distinct and
+`<`-incomparable. -/
+theorem not_trichotomous_trianglePair :
+    ¬ Std.Trichotomous ((· < ·) : TrianglePair → TrianglePair → Prop) := by
   intro h
-  have h01 := total_of ((· < ·) : TrianglePair → TrianglePair → Prop)
-    ⟨0, 2, by omega⟩ ⟨1, 2, by omega⟩
-  simp only [trianglePair_lt_iff] at h01
-  omega
+  obtain ⟨x, y, hne, hxy, hyx⟩ := exists_incomparable_trianglePair
+  exact hne (h.trichotomous x y hxy hyx)
+
+/-- `(TrianglePair, <)` is not a strict total (linear) order: `(0, 2)` and `(1, 2)` are
+distinct and `<`-incomparable. -/
+theorem not_total_trianglePair : ¬ IsStrictTotalOrder TrianglePair (· < ·) := by
+  intro h
+  exact not_trichotomous_trianglePair h.toTrichotomous
 
 /-- The incomparable set of `a = (i, n)` consists of all pairs with second coordinate `n`:
 `Inc_<((i, n)) = {(j, n) : j < n}`. -/
@@ -126,9 +141,11 @@ theorem incompSet_trianglePair (a : TrianglePair) :
       {b : TrianglePair | b.snd = a.snd} := by
   ext b
   simp only [mem_incompSet_iff, relIncomp_iff, trianglePair_lt_iff, mem_ofPred_eq]
-  omega
+  exact ⟨fun ⟨h₁, h₂⟩ ↦ Nat.le_antisymm (Nat.not_lt.mp h₂) (Nat.not_lt.mp h₁),
+    fun h ↦ h.symm ▸ ⟨Nat.lt_irrefl a.snd, Nat.lt_irrefl a.snd⟩⟩
 
 /-- Explicit bijection between the level set `{b : TrianglePair | b.snd = n}` and `Fin n`. -/
+@[expose]
 def trianglePairLevelEquivFin (n : ℕ) : ↥({b : TrianglePair | b.snd = n}) ≃ Fin n where
   toFun b := ⟨b.1.fst, lt_of_lt_of_eq b.1.fst_lt_snd (mem_ofPred_eq.mp b.2)⟩
   invFun i := ⟨⟨i.1, n, i.2⟩, rfl⟩
@@ -157,6 +174,7 @@ theorem trianglePairLevelEquivFin_symm_apply (n : ℕ) (i : Fin n) :
   rfl
 
 /-- Explicit bijection between `incompSet (· < ·) a` and `Fin a.snd`. -/
+@[expose]
 def incompSetEquivFin (a : TrianglePair) :
     ↥(incompSet ((· < ·) : TrianglePair → TrianglePair → Prop) a) ≃ Fin a.snd where
   toFun b := ⟨b.1.fst, lt_of_lt_of_eq b.1.fst_lt_snd
@@ -183,14 +201,12 @@ theorem incompSetEquivFin_def (a : TrianglePair) :
 @[simp]
 theorem incompSetEquivFin_apply (a : TrianglePair)
     (b : ↥(incompSet ((· < ·) : TrianglePair → TrianglePair → Prop) a)) :
-    (incompSetEquivFin a b).1 = b.1.fst := by
-  rfl
+    (incompSetEquivFin a b).1 = b.1.fst := rfl
 
 /-- Inverse application of `incompSetEquivFin`. -/
 @[simp]
 theorem incompSetEquivFin_symm_apply (a : TrianglePair) (i : Fin a.snd) :
-    ((incompSetEquivFin a).symm i).1 = ⟨i.1, a.snd, i.2⟩ := by
-  rfl
+    ((incompSetEquivFin a).symm i).1 = ⟨i.1, a.snd, i.2⟩ := rfl
 
 /-- Every incomparable fiber `incompSet (· < ·) a` is finite. -/
 theorem finite_incompSet_trianglePair (a : TrianglePair) :

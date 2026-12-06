@@ -65,9 +65,9 @@ lines 836–1343):
 
 - Rotational invariance (lines 880–883): `thirdHankelDet_rotateNormalized`,
   `norm_thirdHankelDet_rotateNormalized`.
-- `\label{eq:3.18}`–`\label{eq:3.20}` (lines 845–879): `taylorCoeffZero_of_quadMaMinda_schwarz`,
+- Eqs. (3.18)–(3.20) (lines 845–879): `taylorCoeffZero_of_quadMaMinda_schwarz`,
   `mul_thirdHankelDet_eq_of_schwarz`.
-- `\label{eq:3.22}`–`\label{eq:3.24}` (lines 884–974): `thirdHankelUpperH`, `thirdHankelUpperH1`,
+- Eqs. (3.22)–(3.24) (lines 884–974): `thirdHankelUpperH`, `thirdHankelUpperH1`,
   `thirdHankelG1`, `thirdHankelG2`, `thirdHankelF`, `mul_thirdHankelDet_eq_schur_poly`,
   `mul_norm_thirdHankelDet_le_thirdHankelUpperH`, `thirdHankelUpperH_le_H1`,
   `thirdHankelUpperH1_eq_convex_comb`, `thirdHankelUpperH1_le_max`.

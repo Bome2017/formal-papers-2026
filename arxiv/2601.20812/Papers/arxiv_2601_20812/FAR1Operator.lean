@@ -59,7 +59,7 @@ Section 3 (`sec:results`, Subsection 3.3) of:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_20812
 
@@ -139,7 +139,7 @@ theorem far1Operator_apply (φ : HilbertBasis ℕ ℝ FunctionalSpace) (lam : �
     (f : FunctionalSpace) :
     far1Operator φ lam hlam_nn hlam_le f =
       φ.repr.symm ((lpDiagCLM lam ((hlam_nn 0).trans (hlam_le 0)) fun j ↦
-        (abs_of_nonneg (hlam_nn j)).symm ▸ hlam_le j) (φ.repr f)) := rfl
+        (abs_of_nonneg (hlam_nn j)).symm ▸ hlam_le j) (φ.repr f)) := by rfl
 
 /-- Eigenvalue action of `far1Operator` on the orthonormal eigenbasis:
 $\Psi(\varphi_k) = \lambda_k \varphi_k$. -/
@@ -266,7 +266,7 @@ theorem mercerKernel_apply (φC : ℕ → C(Set.Icc (0 : ℝ) 1, ℝ)) (lam : �
     (hlam_nn : ∀ k, 0 ≤ lam k) (hlam_sum : Summable lam)
     (t s : Set.Icc (0 : ℝ) 1) :
     mercerKernel φC lam hB hφ_bd hlam_nn hlam_sum (t, s) =
-      ∑' k : ℕ, lam k * φC k t * φC k s := rfl
+      ∑' k : ℕ, lam k * φC k t * φC k s := by rfl
 
 /-- Symmetry $\psi(t, s) = \psi(s, t)$ of `mercerKernel`. -/
 theorem mercerKernel_symm (φC : ℕ → C(Set.Icc (0 : ℝ) 1, ℝ)) (lam : ℕ → ℝ)

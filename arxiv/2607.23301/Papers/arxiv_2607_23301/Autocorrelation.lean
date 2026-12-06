@@ -66,15 +66,15 @@ establishing its invariance under reduced finitary power monoid isomorphisms:
 ## Source correspondence
 
 - Source file: `sec_02.tex` (Section 2.2, lines 207–286)
-  - `\label{def:h-adic-valuation}` (Definition 2.5): `autocorrelation`, `addAutocorrelation`,
+  - Definition 2.5 (`sec_02.tex:212-219`): `autocorrelation`, `addAutocorrelation`,
     `autocorrelation_def`, `addAutocorrelation_def`, `autocorrelation_toFinPowerSemigroup`,
     `addAutocorrelation_toFinAddPowerSemigroup`, `autocorrelation_one`,
     `addAutocorrelation_zero`.
-  - `\label{lem:formula-for-correlation}` (Lemma 2.6): `autocorrelation_eq_ncard_inter`,
+  - Lemma 2.6 (`sec_02.tex:232-240`): `autocorrelation_eq_ncard_inter`,
     `addAutocorrelation_eq_ncard_inter`.
-  - `\label{prop:h-valuation-is-preserved}` (Proposition 2.7): `autocorrelation_pullback_apply`,
+  - Proposition 2.7 (`sec_02.tex:249-258`): `autocorrelation_pullback_apply`,
     `addAutocorrelation_addPullback_apply`.
-  - `\label{nu-preserves}` (Corollary 2.8): `autocorrelation_apply_of_pullback_eq_id`,
+  - Corollary 2.8 (`sec_02.tex:283-286`): `autocorrelation_apply_of_pullback_eq_id`,
     `addAutocorrelation_apply_of_addPullback_eq_id`.
 
 ## Formalization Notes
@@ -93,7 +93,7 @@ establishing its invariance under reduced finitary power monoid isomorphisms:
   happens to be preserved on $V_4$ itself).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_23301
 
@@ -106,7 +106,7 @@ section Autocorrelation
 $H$ and an element $h \in H$, the (left) *$h$-autocorrelation* on $\mathcal{P}_{\mathrm{fin}}(H)$
 is the function $\nu_h : \mathcal{P}_{\mathrm{fin}}(H) \to \mathbb{N}$ defined by
 $\nu_h(A) = |\{a \in A : ha \in A\}|$. -/
-@[to_additive addAutocorrelation
+@[expose, to_additive addAutocorrelation
 /-- Additive counterpart of `autocorrelation`: given an additive
 magma $H$ and $h \in H$, the (left) *$h$-autocorrelation* on $\mathcal{P}_{\mathrm{fin}}(H)$ is
 $\nu_h(A) = |\{a \in A : h + a \in A\}|$. -/]
@@ -208,7 +208,7 @@ theorem autocorrelation_pullback_apply {H K : Type*} [CancelMonoid H] [CancelMon
   rw [hprod, ncard_apply_eq hinf f (pair h * A), ncard_apply_eq hinf f A] at hK
   omega
 
-/-- **Corollary 2.8** (`\label{nu-preserves}`, repaired statement): If $H$ is a cancellative
+/-- **Corollary 2.8** (`sec_02.tex:283-286`, repaired statement): If $H$ is a cancellative
 monoid containing an element of infinite order and
 $f \in \mathrm{Aut}(\mathcal{P}_{\mathrm{fin}, 1}(H))$ has trivial pullback
 $\mathrm{pullback}(f) = \mathrm{id}_H$, then $\nu_h(f(A)) = \nu_h(A)$ for all $h \in H$ and

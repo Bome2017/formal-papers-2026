@@ -11,8 +11,8 @@ The notes below record statement discrepancies identified while formalizing Giul
 ### 1. Regular Closure `L ⊕ (x)` vs. Deductive Closure `L + (x)` in Theorem 2 and Corollary 3, and Coatom Cardinalities of `NExt(CK)` and `RExt(CR)`
 
 - **Compiled source locations (`arXiv:2607.21320v1`, `main.tex`)**:
-  - Section 3.2, Theorem 2 (`\label{Theorem:RegularSublogics}`, lines 473–508) and Corollary 3 (`\label{Corollary:NormalSublogics}`, lines 518–524).
-  - Section 3.1, line 300 (*"there are $4$ coatoms in $\mathsf{NExt}(\mathsf{CK})$, $9$ in $\mathsf{RExt}(\mathsf{CR})$"*) and Appendix A.2, line 1032 (*"the lattice of normal conditional logics ... contains exactly four coatoms"*).
+  - Section 3.2, Theorem 2 (`main.tex:473-508`) and Corollary 3 (`main.tex:518-524`).
+  - Section 3.1, `main.tex:300` (*"there are $4$ coatoms in $\mathsf{NExt}(\mathsf{CK})$, $9$ in $\mathsf{RExt}(\mathsf{CR})$"*) and Appendix A.2, `main.tex:1032` (*"the lattice of normal conditional logics ... contains exactly four coatoms"*).
 - **Note**:
   In the proof of Theorem 2 (`main.tex` lines 478–505), the propositional case analysis on the four closed conditionals between $\top$ and $\bot$ uses syntactic $\mathsf{L}$-derivability $\Gamma \vdash_{\mathsf{L}} \bot$, showing that for every consistent regular conditional logic $\mathsf{L}$ at least one of the nine four-formula closed sets $(x)$ is $\mathsf{L}$-consistent—that is, the deductive conditional-logic join $\mathsf{L} + (x)$ (closed under modus ponens and uniform substitution) is consistent. Line 507 then passes to the regular join $\mathsf{L} \oplus (x)$ (which additionally closes under `RCEC` and `RCEA`). Unlike `RCEC` on closed formulas, closing under replacement of equivalent antecedents (`RCEA`) can identify a formula $\top \boxright \bot$ (whose truth set in a multi-world frame is neither $\emptyset$ nor $W$) with $\top$ or $\bot$ inside nested conditional antecedents and thereby collapse consistency.
 
@@ -30,7 +30,7 @@ The notes below record statement discrepancies identified while formalizing Giul
 ### 2. Frame Existence in Corollaries 4 and 5 vs. Frame-Free Consistent Normal and Regular Logics
 
 - **Compiled source locations (`arXiv:2607.21320v1`, `main.tex`)**:
-  - Section 3.2, Corollary 4 (`\label{Corollary:RegularFrames}`, lines 532–563) and Corollary 5 (`\label{Corollary:NormalFrames}`, lines 565–587; cited again in Appendix A.1, line 823).
+  - Section 3.2, Corollary 4 (`main.tex:532-563`) and Corollary 5 (`main.tex:565-587`; cited again in Appendix A.1, `main.tex:823`).
 - **Note**:
   Corollary 4 states that every consistent regular conditional logic $\mathsf{L}$ has a neighborhood frame $\mathfrak{F}^{\mathcal{N}}$ with $\mathsf{L} \subseteq \mathsf{L}(\mathfrak{F}^{\mathcal{N}})$, and Corollary 5 states that every consistent normal conditional logic $\mathsf{L}$ has a proposition selection frame $\mathfrak{F}^{\pi}$ with $\mathsf{L} \subseteq \mathsf{L}(\mathfrak{F}^{\pi})$. Both proofs construct exact single-point frames for the Post complete logics $\mathsf{CR} \oplus X$ / $\mathsf{CK} \oplus X$ and then invoke Theorem 2 and Corollary 3. Because Theorem 2 and Corollary 3 do not hold for arbitrary consistent regular or normal conditional logics, the global frame-existence claims also fail: adapting the paper's own Thomason tense construction from Appendix A.1 to the normal closure `CK ⊕ {T1, T2, LIN, CD, LÖB, McK}` yields a consistent normal (and regular) conditional logic that is validated by no neighborhood frame and no proposition selection frame.
 - **Counterexamples in Lean (`Papers/arxiv_2607_21320/SeminormalIncompleteness.lean`)**:
@@ -46,10 +46,10 @@ The notes below record statement discrepancies identified while formalizing Giul
 - **Title**: *Post Completeness in Conditional Logic*
 - **Author(s)**: Giuliano Rosella, Yale Weiss
 - **Copyright**: Copyright © 2026 Giuliano Rosella, Yale Weiss (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.21320 (`arXiv:2607.21320v1`, `arXiv:2607.21320v1`); arXiv math.LO (2026)
+- **Source**: https://arxiv.org/abs/2607.21320 (`arXiv:2607.21320v1`); arXiv math.LO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 

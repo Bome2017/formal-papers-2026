@@ -49,8 +49,8 @@ total conservation under standard Lean axioms (`arXiv:2603.15112v1`).
 ## Source correspondence
 
 - `shortened_sections/discrete.tex`: Sections 3.1-3.3.
-- `shortened_sections/fluxes.tex`: discrete product rule `\label{eq:discprod}`.
-- `shortened_appendix/dual_entropy_cons_proof.tex`: `\label{app:ddual}`.
+- `shortened_sections/fluxes.tex`: discrete product rule, Eq. (38) (line 52).
+- `shortened_appendix/dual_entropy_cons_proof.tex`: Appendix A.
 - `shortened_sections/experiments.tex`: Section 5.2 periodic total entropy and kinetic energy
   conservation.
 

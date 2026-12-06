@@ -1,16 +1,16 @@
-# On growth rates of infinite and finite sumsets (`arXiv:2606.07310`)
+# On growth rates of infinite and finite sumsets (`arXiv:2606.07310v2`)
 
 Lean 4 formalization of **Felipe Hernández** and **Luke Hetzel**, *On growth rates of infinite and
-finite sumsets* (`arXiv:2606.07310`, `main.tex`), verified under standard
+finite sumsets* (`arXiv:2606.07310v2`, `main.tex`), verified under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 ### 1. Strict density relaxation in Theorem B (and Theorem 4.1)
 
-- **Source location**: `main.tex` (arXiv:2606.07310),
+- **Source location**: `main.tex` (`arXiv:2606.07310v2`),
   Section 1 (Theorem B, lines 300–303) and Section 4.1
-  (restatement and proof, lines 552–586).
+  (restatement as Theorem 4.1 and proof, lines 552–586).
 - **Note**: The 1-dimensional finitistic intersectivity lemma is stated with the
   same density parameter `δ ∈ (0, 1)` in both the hypothesis `|A_m| ≥ δ N` and the lower-bound
   exponent `N ^ (1 - σ log(δ⁻¹))`, for `0 < σ < 1 / log(δ⁻¹)`, `α > 0`, `M = ω(N^α)`, and
@@ -35,12 +35,40 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   `Papers/arxiv_2606_07310/FinitisticIntersectivity.lean`, derived directly from the `k = 1`
   specialization of `Papers.arxiv_2606_07310.finitisticIntersectivityLemma_gen`.
 
+### 2. Continuous convex threshold in the binomial extension `Ψ`
+
+- **Source location**: `main.tex` (`arXiv:2606.07310v2`),
+  Section 4.1 (lines 570–576) and Section 4.2 (lines 658–665).
+- **Note**: The manuscript defines the piecewise extension `Ψ(x)` as `0` for `x < y` and
+  `binom(x, y)` for `x ≥ y`. For integers `y ≥ 2`, this formula has a jump discontinuity at `x = y`
+  (where `(∏_{j < y} (x - j)) / y!` is positive on `(y - 1, y)`) and is not globally convex on `ℝ`.
+- **Formalized statement**: In `Papers/arxiv_2606_07310/BinomialJensen.lean`, `fallingBinomPsi u x`
+  sets `1` for `u = 0`, `0` for `u ≠ 0` and `x < u - 1`, and `(∏_{j < u} (x - j)) / u!` for
+  `u - 1 ≤ x`, which agrees with `Nat.choose n u` for every `n : ℕ` and is continuous and
+  globally convex on `ℝ` (`continuous_fallingBinomPsi`, `convexOn_fallingBinomPsi`).
+
+### 3. Implicit domain and asymptotic guards
+
+- **Stirling binomial asymptotic (`main.tex`, Section 4.2, lines 592–597)**:
+  `Papers.arxiv_2606_07310.choose_isEquivalent_stirling` in
+  `Papers/arxiv_2606_07310/BinomialJensen.lean` includes the implicit `u → ∞` hypothesis
+  required for Stirling's factorial approximation `u! ~ √(2 π u) (u / e)^u`, whereas Eq. (7)
+  (`choose_ratio_isEquivalent`) holds for arbitrary `u : ℕ → ℕ` with `n₁, n₂ = ω(u²)`.
+- **Lower asymptotics for `ϕ_k(δ, N)` (Theorem 4.3, `main.tex`, lines 696–704)**:
+  `Papers.arxiv_2606_07310.theoremB_general_form` in
+  `Papers/arxiv_2606_07310/FiniteSumsets.lean` explicitly states the domain guards `2 ≤ k`
+  (needed for `(k - 1)⁻¹` and the `(k - 1)`-dimensional intersectivity reduction) and `0 < δ < 1`
+  (needed for `log(1 / δ) > 0` and a nonempty feasible family `{A ⊆ [N] | |A| ≥ δ N}`). Its
+  `liminf` inequality is proved unconditionally in `EReal` (with `ℝ` counterparts
+  `theoremB_general_form_real` and `finiteSumsetsGrowthRate_real` under upper coboundedness, as
+  the finiteness of the corresponding `limsup` in Conjecture 1.3 Eq. (2) remains open).
+
 ## Source & Attribution
 
 - **Title**: *On growth rates of infinite and finite sumsets*
 - **Author(s)**: Felipe Hernández, Luke Hetzel
 - **Copyright**: Copyright © 2026 Felipe Hernández, Luke Hetzel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2606.07310 (`arXiv:2606.07310`)
+- **Source**: https://arxiv.org/abs/2606.07310 (`arXiv:2606.07310v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -77,7 +105,7 @@ questions/conjectures from `main.tex`:
     `Papers.arxiv_2606_07310.no_growth_rate_infinite_sumsets`, and
     `Papers.arxiv_2606_07310.not_infiniteDensityQuestion`.
 - **Section 4 (Asymptotics for Finite Sumsets)**:
-  - **Stirling/binomial estimates and convexity (Eq. 4, Jensen step)**:
+  - **Stirling/binomial estimates and convexity (Eq. (7), Jensen step)**:
     `Papers.arxiv_2606_07310.choose_isEquivalent_stirling`,
     `Papers.arxiv_2606_07310.choose_ratio_isEquivalent`,
     `Papers.arxiv_2606_07310.fallingBinomPsi`, and
@@ -88,7 +116,7 @@ questions/conjectures from `main.tex`:
     `Papers.arxiv_2606_07310.not_finitisticIntersectivityLemma_unmodified` disproves the unmodified
     `δ' = δ` formulation, and `Papers.arxiv_2606_07310.finitisticIntersectivityLemma_repaired` proves
     the sharp repaired form using any `δ' < δ` (see `## Formalization Notes`).
-  - **Lower asymptotics for `k`-fold sumsets (Theorem 4.3, Corollary C, Conjecture 1.3 Eq. (2))**:
+  - **Lower asymptotics for `k`-fold sumsets (Theorem 4.3, Corollary C, Conjecture 1.3 Eq. (1))**:
     `Papers.arxiv_2606_07310.theoremB_general_form`,
     `Papers.arxiv_2606_07310.finiteSumsetsGrowthRate`, and
     `Papers.arxiv_2606_07310.finiteGrowthRateConjLower_of_mem_Ioo`.
@@ -99,10 +127,6 @@ questions/conjectures from `main.tex`:
   `Papers.arxiv_2606_07310.StrongInfiniteColoringQuestion`) are formalized as `Prop` definitions.
 - The unproved literature remark in Remark 1.4 (Eq. (3), citing Theorem 2 of
   Konyagin–Shkredov 2018) is not formalized.
-- Theorem 4.3 (`Papers.arxiv_2606_07310.theoremB_general_form`) includes the standard domain guards
-  `2 ≤ k` and `0 < δ < 1` so `(k - 1)⁻¹` and `log(1 / δ)⁻¹` are well-defined and the feasible
-  family `{A ⊆ [N] | |A| ≥ δ N}` is nonempty; its `liminf` statement is established unconditionally
-  in `EReal` (with `ℝ` counterparts under upper coboundedness).
 
 ## Module Map
 
@@ -116,4 +140,3 @@ questions/conjectures from `main.tex`:
 | §4.1–4.2 (Analytic prep) | `Papers/arxiv_2606_07310/BinomialJensen.lean` | `fallingBinomPsi`, `fallingBinomPsi_avg_le_avg_choose`, `choose_isEquivalent_stirling`, `choose_ratio_isEquivalent` |
 | §4.2 (Intersectivity) | `Papers/arxiv_2606_07310/FinitisticIntersectivity.lean` | `finitisticIntersectivityLemma_gen`, `not_finitisticIntersectivityLemma_unmodified`, `finitisticIntersectivityLemma_repaired` |
 | §4.3 (Sumset growth) | `Papers/arxiv_2606_07310/FiniteSumsets.lean` | `eventually_le_phiK_div_rpow_log`, `theoremB_general_form`, `finiteSumsetsGrowthRate`, `finiteGrowthRateConjLower_of_mem_Ioo` |
-| Root umbrella | `Papers/arxiv_2606_07310.lean` | Re-exports all modules above |

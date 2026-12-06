@@ -36,33 +36,32 @@ Term $(A)$).
 
 ## Source correspondence
 
-* `\label{eq:batched-costs}` (`arXiv:2604.17686v1`, Section IV): `batchCost`,
+* Section IV, Eq. (7) (`root.tex:392-397`, `arXiv:2604.17686v1`): `batchCost`,
   `sum_batchCost_eq_sum_range`.
-* `\label{lem:generalized-stability-bd}` and `\label{eq:stab_bound}` (`arXiv:2604.17686v1`,
-  Appendix B, Lemma 11): `expected_l1Norm_sub_approxMin_le`,
-  `expected_batched_ftpl_stability_le`, `expected_batched_ftpl_stability_le_fifty`,
-  `expected_batched_ftpl_norm_stability_le`, `expected_batched_ftpl_norm_stability_le_fifty`.
-* Appendix C, Term $(A)$ bound (`arXiv:2604.17686v1`, Section C):
+* Appendix B, Lemma 11, Eq. (10) (`root.tex:545-558`, `arXiv:2604.17686v1`):
+  `expected_l1Norm_sub_approxMin_le`, `expected_batched_ftpl_stability_le`,
+  `expected_batched_ftpl_stability_le_fifty`, `expected_batched_ftpl_norm_stability_le`,
+  `expected_batched_ftpl_norm_stability_le_fifty`.
+* Appendix C, Term $(A)$ bound (`root.tex:625, 637-639`, `arXiv:2604.17686v1`):
   `expected_batched_ftpl_regret_le`, `expected_batched_ftpl_regret_le_fifty`.
 
 ## Formalization Notes
 
-* Statement discrepancy in `\label{lem:generalized-stability-bd}` (`\eqref{eq:stab_bound}`,
-  `arXiv:2604.17686v1`): each batch objective $F_n$ sums $H$ stage costs of Lipschitz constant $L$,
-  so the perturbation across $h$ batches has Lipschitz constant $h H L$ rather than $h L$. The
-  first term on the right-hand side of `\eqref{eq:stab_bound}` omits the factor $H$ (which is
-  restored when the bound is invoked later in Appendix C); the repaired bounds include $H$
-  explicitly in `expected_batched_ftpl_stability_le` and
-  `expected_batched_ftpl_stability_le_fifty`.
-* Statement discrepancy in Appendix C, Term $(A)$ display (`arXiv:2604.17686v1`): when the feasible
-  set satisfies the $\ell_\infty$ radius bound $\|z\|_\infty \le \bar D$, the coordinatewise
-  diameter is $2 \bar D$, so $\mathbb{E}[\langle \sigma, z^\star - z^1 \rangle]$ is bounded by
-  $2 \bar D N / \eta$ rather than $\bar D N / \eta$; accordingly, the middle term in
-  `expected_batched_ftpl_regret_le` and `expected_batched_ftpl_regret_le_fifty` is
-  $2 \bar D N / \eta$.
+* Statement discrepancy in Lemma 11, Eq. (10) (`root.tex:545-558`, `arXiv:2604.17686v1`): each
+  batch objective $F_n$ sums $H$ stage costs of Lipschitz constant $L$, so the perturbation across
+  $h$ batches has Lipschitz constant $h H L$ rather than $h L$. The first term on the right-hand
+  side of Eq. (10) omits the factor $H$ (which is restored when the bound is invoked later in
+  Appendix C, `root.tex:749`); the repaired bounds include $H$ explicitly in
+  `expected_batched_ftpl_stability_le` and `expected_batched_ftpl_stability_le_fifty`.
+* Statement discrepancy in Appendix C, Term $(A)$ display (`root.tex:625, 637-639`,
+  `arXiv:2604.17686v1`): when the feasible set satisfies the $\ell_\infty$ radius bound
+  $\|z\|_\infty \le \bar D$, the coordinatewise diameter is $2 \bar D$, so
+  $\mathbb{E}[\langle \sigma, z^\star - z^1 \rangle]$ is bounded by $2 \bar D N / \eta$ rather
+  than $\bar D N / \eta$; accordingly, the middle term in `expected_batched_ftpl_regret_le` and
+  `expected_batched_ftpl_regret_le_fifty` is $2 \bar D N / \eta$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_17686
 
@@ -623,7 +622,7 @@ section BatchedFTPL
 
 /-- Cumulative stage cost over the $n$-th batch of length $H$:
 $F_n(z) = \sum_{r=0}^{H-1} f_{n H + r}(z)$. -/
-def batchCost {N : ℕ} (H : ℕ) (f : ℕ → EuclideanSpace ℝ (Fin N) → ℝ) (n : ℕ)
+@[expose] def batchCost {N : ℕ} (H : ℕ) (f : ℕ → EuclideanSpace ℝ (Fin N) → ℝ) (n : ℕ)
     (z : EuclideanSpace ℝ (Fin N)) : ℝ :=
   ∑ r ∈ Finset.range H, f (n * H + r) z
 

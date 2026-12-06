@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vivek Bhabani Lama, Suhas B N,
    "Invertibility of Anticommutator and Commutators of Higher Degree of n-potent Elements",
-   arXiv:2607.08139 (2026-07-09), https://arxiv.org/abs/2607.08139. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   arXiv:2607.08139v1 (2026-07-09), https://arxiv.org/abs/2607.08139. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -92,29 +92,25 @@ and word sums, rings with only trivial idempotents, genuine tripotents, and Prop
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.08139`):
-  - Section 1 (`n`-potent elements): `Papers.arxiv_2607_08139.IsNPotent`.
-  - `\label{DEF: Anticommutator of Higher degree}`:
-    `Papers.arxiv_2607_08139.higherAnticommutator`.
-  - `\label{remark on anti-commutator}`: `Papers.arxiv_2607_08139.wordSumAnticomm` (with
+- `main.tex` (`arXiv:2607.08139v1`):
+  - Section 1 (`main.tex:267`, `n`-potent elements): `Papers.arxiv_2607_08139.IsNPotent`.
+  - Definition 2.1 (`main.tex:305–308`): `Papers.arxiv_2607_08139.higherAnticommutator`.
+  - Remark 2.2 (`main.tex:309–323`): `Papers.arxiv_2607_08139.wordSumAnticomm` (with
     `Papers.arxiv_2607_08139.wordProd`), `Papers.arxiv_2607_08139.higherAnticommutator_two`,
     `Papers.arxiv_2607_08139.higherAnticommutator_eq_of_isNPotent`,
     `Papers.arxiv_2607_08139.higherAnticommutator_eq_factor_geomSum`.
-  - `\label{DEF: commutators of higher degree}`:
-    `Papers.arxiv_2607_08139.higherLeftCommutator`,
+  - Definition 2.3 (`main.tex:327–337`): `Papers.arxiv_2607_08139.higherLeftCommutator`,
     `Papers.arxiv_2607_08139.higherRightCommutator`.
-  - `\label{REM: Remark on commutators of higher degree}`:
-    `Papers.arxiv_2607_08139.wordSumLeftCommA`, `Papers.arxiv_2607_08139.wordSumLeftCommB`,
-    `Papers.arxiv_2607_08139.wordSumRightCommA`, `Papers.arxiv_2607_08139.wordSumRightCommB`,
-    `Papers.arxiv_2607_08139.higherLeftCommutator_two`,
+  - Remark 2.4 (`main.tex:339–350`): `Papers.arxiv_2607_08139.wordSumLeftCommA`,
+    `Papers.arxiv_2607_08139.wordSumLeftCommB`, `Papers.arxiv_2607_08139.wordSumRightCommA`,
+    `Papers.arxiv_2607_08139.wordSumRightCommB`, `Papers.arxiv_2607_08139.higherLeftCommutator_two`,
     `Papers.arxiv_2607_08139.higherRightCommutator_two`,
     `Papers.arxiv_2607_08139.higherRightCommutator_two_eq_neg_higherLeftCommutator_two`.
-  - `\label{DEF: Ring with only trivial Idempotents}`:
-    `Papers.arxiv_2607_08139.OnlyTrivialIdempotents`.
-  - `\label{DEF: Genuine Tripotents}`: `Papers.arxiv_2607_08139.IsGenuineTripotent`,
+  - Definition 2.11 (`main.tex:468–470`): `Papers.arxiv_2607_08139.OnlyTrivialIdempotents`.
+  - Definition 2.13 (`main.tex:481–488`): `Papers.arxiv_2607_08139.IsGenuineTripotent`,
     `Papers.arxiv_2607_08139.HasNoGenuineTripotents`.
-  - `\label{DEF: Property Kn}`: `Papers.arxiv_2607_08139.PropertyK`.
-  - `\label{DEF: Property Kn bar}`: `Papers.arxiv_2607_08139.PropertyKBar`.
+  - Definition 3.1 (`main.tex:590–592`): `Papers.arxiv_2607_08139.PropertyK`.
+  - Definition 3.2 (`main.tex:593–595`): `Papers.arxiv_2607_08139.PropertyKBar`.
 -/
 
 public section
@@ -127,12 +123,12 @@ namespace Papers.arxiv_2607_08139
 def IsNPotent {S : Type*} [Monoid S] (x : S) (n : ℕ) : Prop :=
   x ^ n = x
 
-/-- Unfolding lemma for `Ring.HigherCommutator.IsNPotent`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.IsNPotent`. -/
 theorem isNPotent_def {S : Type*} [Monoid S] (x : S) (n : ℕ) :
     IsNPotent x n ↔ x ^ n = x := by
   rfl
 
-/-- Characterization of `Ring.HigherCommutator.IsNPotent` as `x ^ n = x`. -/
+/-- Characterization of `Papers.arxiv_2607_08139.IsNPotent` as `x ^ n = x`. -/
 @[simp, grind =]
 theorem isNPotent_iff {S : Type*} [Monoid S] (x : S) (n : ℕ) :
     IsNPotent x n ↔ x ^ n = x := by
@@ -223,7 +219,7 @@ theorem commute_sub_one_sum_range {S : Type*} [Ring S] (x : S) (m : ℕ) :
 def higherAnticommutator {S : Type*} [Ring S] (a b : S) (n : ℕ) : S :=
   (a + b) ^ n - a ^ n - b ^ n
 
-/-- Unfolding lemma for `Ring.HigherCommutator.higherAnticommutator`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.higherAnticommutator`. -/
 theorem higherAnticommutator_def {S : Type*} [Ring S] (a b : S) (n : ℕ) :
     higherAnticommutator a b n = (a + b) ^ n - a ^ n - b ^ n := by
   rfl
@@ -285,12 +281,12 @@ def higherLeftCommutator {S : Type*} [Ring S] (a b : S) (n : ℕ) : S :=
 def higherRightCommutator {S : Type*} [Ring S] (a b : S) (n : ℕ) : S :=
   (a + b) ^ (n - 1) * (a - b) - (a ^ n - b ^ n)
 
-/-- Unfolding lemma for `Ring.HigherCommutator.higherLeftCommutator`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.higherLeftCommutator`. -/
 theorem higherLeftCommutator_def {S : Type*} [Ring S] (a b : S) (n : ℕ) :
     higherLeftCommutator a b n = (a - b) * (a + b) ^ (n - 1) - (a ^ n - b ^ n) := by
   rfl
 
-/-- Unfolding lemma for `Ring.HigherCommutator.higherRightCommutator`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.higherRightCommutator`. -/
 theorem higherRightCommutator_def {S : Type*} [Ring S] (a b : S) (n : ℕ) :
     higherRightCommutator a b n = (a + b) ^ (n - 1) * (a - b) - (a ^ n - b ^ n) := by
   rfl
@@ -365,7 +361,7 @@ theorem higherRightCommutator_eq_factor_geomSum {S : Type*} [Ring S] {a b : S} {
 def wordProd {S : Type*} [Monoid S] (a b : S) {n : ℕ} (w : Fin n → Bool) : S :=
   (List.ofFn fun i ↦ if w i then a else b).prod
 
-/-- Unfolding lemma for `Ring.HigherCommutator.wordProd`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.wordProd`. -/
 theorem wordProd_def {S : Type*} [Monoid S] (a b : S) {n : ℕ} (w : Fin n → Bool) :
     wordProd a b w = (List.ofFn fun i ↦ if w i then a else b).prod := by
   rfl
@@ -478,7 +474,7 @@ def wordSumAnticomm {S : Type*} [Semiring S] (a b : S) (n k : ℕ) : S :=
   ∑ w ∈ Finset.univ.filter (fun w : Fin n → Bool ↦
     (Finset.univ.filter fun i ↦ w i = true).card = k), wordProd a b w
 
-/-- Unfolding lemma for `Ring.HigherCommutator.wordSumAnticomm`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.wordSumAnticomm`. -/
 theorem wordSumAnticomm_def {S : Type*} [Semiring S] (a b : S) (n k : ℕ) :
     wordSumAnticomm a b n k =
       ∑ w ∈ Finset.univ.filter (fun w : Fin n → Bool ↦
@@ -492,7 +488,7 @@ def wordSumLeftCommA {S : Type*} [Semiring S] (a b : S) (n k : ℕ) : S :=
     (∃ h : 0 < n, w ⟨0, h⟩ = true) ∧
       (Finset.univ.filter fun i ↦ w i = true).card = k), wordProd a b w
 
-/-- Unfolding lemma for `Ring.HigherCommutator.wordSumLeftCommA`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.wordSumLeftCommA`. -/
 theorem wordSumLeftCommA_def {S : Type*} [Semiring S] (a b : S) (n k : ℕ) :
     wordSumLeftCommA a b n k =
       ∑ w ∈ Finset.univ.filter (fun w : Fin n → Bool ↦
@@ -507,7 +503,7 @@ def wordSumLeftCommB {S : Type*} [Semiring S] (a b : S) (n k : ℕ) : S :=
     (∃ h : 0 < n, w ⟨0, h⟩ = false) ∧
       (Finset.univ.filter fun i ↦ w i = false).card = k), wordProd a b w
 
-/-- Unfolding lemma for `Ring.HigherCommutator.wordSumLeftCommB`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.wordSumLeftCommB`. -/
 theorem wordSumLeftCommB_def {S : Type*} [Semiring S] (a b : S) (n k : ℕ) :
     wordSumLeftCommB a b n k =
       ∑ w ∈ Finset.univ.filter (fun w : Fin n → Bool ↦
@@ -522,7 +518,7 @@ def wordSumRightCommA {S : Type*} [Semiring S] (a b : S) (n k : ℕ) : S :=
     (∃ h : 0 < n, w ⟨n - 1, Nat.sub_lt h zero_lt_one⟩ = true) ∧
       (Finset.univ.filter fun i ↦ w i = true).card = k), wordProd a b w
 
-/-- Unfolding lemma for `Ring.HigherCommutator.wordSumRightCommA`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.wordSumRightCommA`. -/
 theorem wordSumRightCommA_def {S : Type*} [Semiring S] (a b : S) (n k : ℕ) :
     wordSumRightCommA a b n k =
       ∑ w ∈ Finset.univ.filter (fun w : Fin n → Bool ↦
@@ -537,7 +533,7 @@ def wordSumRightCommB {S : Type*} [Semiring S] (a b : S) (n k : ℕ) : S :=
     (∃ h : 0 < n, w ⟨n - 1, Nat.sub_lt h zero_lt_one⟩ = false) ∧
       (Finset.univ.filter fun i ↦ w i = false).card = k), wordProd a b w
 
-/-- Unfolding lemma for `Ring.HigherCommutator.wordSumRightCommB`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.wordSumRightCommB`. -/
 theorem wordSumRightCommB_def {S : Type*} [Semiring S] (a b : S) (n k : ℕ) :
     wordSumRightCommB a b n k =
       ∑ w ∈ Finset.univ.filter (fun w : Fin n → Bool ↦
@@ -552,12 +548,12 @@ or `1`. -/
 def OnlyTrivialIdempotents (S : Type*) [Semiring S] : Prop :=
   ∀ e : S, IsIdempotentElem e → e = 0 ∨ e = 1
 
-/-- Unfolding lemma for `Ring.HigherCommutator.OnlyTrivialIdempotents`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.OnlyTrivialIdempotents`. -/
 theorem onlyTrivialIdempotents_def (S : Type*) [Semiring S] :
     OnlyTrivialIdempotents S ↔ ∀ e : S, IsIdempotentElem e → e = 0 ∨ e = 1 := by
   rfl
 
-/-- Characterization of `Ring.HigherCommutator.OnlyTrivialIdempotents`. -/
+/-- Characterization of `Papers.arxiv_2607_08139.OnlyTrivialIdempotents`. -/
 @[simp, grind =]
 theorem onlyTrivialIdempotents_iff (S : Type*) [Semiring S] :
     OnlyTrivialIdempotents S ↔ ∀ e : S, IsIdempotentElem e → e = 0 ∨ e = 1 := by
@@ -606,13 +602,13 @@ idempotent, and `r ^ 2 ≠ 1`. -/
 def IsGenuineTripotent {S : Type*} [Ring S] (r : S) : Prop :=
   r ^ 3 = r ∧ ¬ IsIdempotentElem r ∧ ¬ IsIdempotentElem (-r) ∧ r ^ 2 ≠ 1
 
-/-- Unfolding lemma for `Ring.HigherCommutator.IsGenuineTripotent`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.IsGenuineTripotent`. -/
 theorem isGenuineTripotent_def {S : Type*} [Ring S] (r : S) :
     IsGenuineTripotent r ↔
       r ^ 3 = r ∧ ¬ IsIdempotentElem r ∧ ¬ IsIdempotentElem (-r) ∧ r ^ 2 ≠ 1 := by
   rfl
 
-/-- Characterization of `Ring.HigherCommutator.IsGenuineTripotent`. -/
+/-- Characterization of `Papers.arxiv_2607_08139.IsGenuineTripotent`. -/
 @[simp, grind =]
 theorem isGenuineTripotent_iff {S : Type*} [Ring S] (r : S) :
     IsGenuineTripotent r ↔
@@ -620,16 +616,16 @@ theorem isGenuineTripotent_iff {S : Type*} [Ring S] (r : S) :
   rfl
 
 /-- A ring `S` has no genuine tripotents if no element of `S` satisfies
-`Ring.HigherCommutator.IsGenuineTripotent`. -/
+`Papers.arxiv_2607_08139.IsGenuineTripotent`. -/
 def HasNoGenuineTripotents (S : Type*) [Ring S] : Prop :=
   ∀ r : S, ¬ IsGenuineTripotent r
 
-/-- Unfolding lemma for `Ring.HigherCommutator.HasNoGenuineTripotents`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.HasNoGenuineTripotents`. -/
 theorem hasNoGenuineTripotents_def (S : Type*) [Ring S] :
     HasNoGenuineTripotents S ↔ ∀ r : S, ¬ IsGenuineTripotent r := by
   rfl
 
-/-- Characterization of `Ring.HigherCommutator.HasNoGenuineTripotents`. -/
+/-- Characterization of `Papers.arxiv_2607_08139.HasNoGenuineTripotents`. -/
 @[simp, grind =]
 theorem hasNoGenuineTripotents_iff (S : Type*) [Ring S] :
     HasNoGenuineTripotents S ↔ ∀ r : S, ¬ IsGenuineTripotent r := by
@@ -643,20 +639,20 @@ def PropertyK (S : Type*) [Ring S] (n : ℕ) : Prop :=
   ∃ a b : S, IsNPotent a n ∧ IsNPotent b n ∧
     IsUnit (higherLeftCommutator a b n) ∧ IsUnit (higherRightCommutator a b n)
 
-/-- Unfolding lemma for `Ring.HigherCommutator.PropertyK`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.PropertyK`. -/
 theorem propertyK_def (S : Type*) [Ring S] (n : ℕ) :
     PropertyK S n ↔ ∃ a b : S, IsNPotent a n ∧ IsNPotent b n ∧
       IsUnit (higherLeftCommutator a b n) ∧ IsUnit (higherRightCommutator a b n) := by
   rfl
 
-/-- Characterization of `Ring.HigherCommutator.PropertyK`. -/
+/-- Characterization of `Papers.arxiv_2607_08139.PropertyK`. -/
 @[simp, grind =]
 theorem propertyK_iff (S : Type*) [Ring S] (n : ℕ) :
     PropertyK S n ↔ ∃ a b : S, IsNPotent a n ∧ IsNPotent b n ∧
       IsUnit (higherLeftCommutator a b n) ∧ IsUnit (higherRightCommutator a b n) := by
   rfl
 
-/-- Ring homomorphisms push forward `Ring.HigherCommutator.PropertyK`. -/
+/-- Ring homomorphisms push forward `Papers.arxiv_2607_08139.PropertyK`. -/
 theorem PropertyK.map {R S F : Type*} [Ring R] [Ring S] [FunLike F R S] [RingHomClass F R S]
     {n : ℕ} (h : PropertyK R n) (f : F) : PropertyK S n := by
   obtain ⟨a, b, ha, hb, hL, hR⟩ := h
@@ -669,20 +665,20 @@ such that `higherAnticommutator a b n` is a unit in `S`. -/
 def PropertyKBar (S : Type*) [Ring S] (n : ℕ) : Prop :=
   ∃ a b : S, IsNPotent a n ∧ IsNPotent b n ∧ IsUnit (higherAnticommutator a b n)
 
-/-- Unfolding lemma for `Ring.HigherCommutator.PropertyKBar`. -/
+/-- Unfolding lemma for `Papers.arxiv_2607_08139.PropertyKBar`. -/
 theorem propertyKBar_def (S : Type*) [Ring S] (n : ℕ) :
     PropertyKBar S n ↔
       ∃ a b : S, IsNPotent a n ∧ IsNPotent b n ∧ IsUnit (higherAnticommutator a b n) := by
   rfl
 
-/-- Characterization of `Ring.HigherCommutator.PropertyKBar`. -/
+/-- Characterization of `Papers.arxiv_2607_08139.PropertyKBar`. -/
 @[simp, grind =]
 theorem propertyKBar_iff (S : Type*) [Ring S] (n : ℕ) :
     PropertyKBar S n ↔
       ∃ a b : S, IsNPotent a n ∧ IsNPotent b n ∧ IsUnit (higherAnticommutator a b n) := by
   rfl
 
-/-- Ring homomorphisms push forward `Ring.HigherCommutator.PropertyKBar`. -/
+/-- Ring homomorphisms push forward `Papers.arxiv_2607_08139.PropertyKBar`. -/
 theorem PropertyKBar.map {R S F : Type*} [Ring R] [Ring S] [FunLike F R S] [RingHomClass F R S]
     {n : ℕ} (h : PropertyKBar R n) (f : F) : PropertyKBar S n := by
   obtain ⟨a, b, ha, hb, hA⟩ := h

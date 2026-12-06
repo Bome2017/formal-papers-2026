@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joe Fox, Thomas Garrity, "The Natural
    Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal
-   Symmetry from Young Conjugation", arXiv:2606.28014 (v1), https://arxiv.org/abs/2606.28014.
+   Symmetry from Young Conjugation", arXiv:2606.28014 (v2), https://arxiv.org/abs/2606.28014.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,8 +32,8 @@ import TauCeti.LinearAlgebra.Matrix.Triangular
 
 Formalization of Section 12, Proposition 12.1 and Theorem 12.3 of Joe Fox and Thomas Garrity,
 *The Natural Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An
-Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v1`, `Fox-tree_structure.tex`, lines
-2171–2201), proved under standard Lean axioms.
+Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v2`,
+`Garrity-Fox_Tree_Structure.tex`, lines 2177–2207), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,8 +46,9 @@ Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v1`, `Fox-tree_struc
   `hasFDerivAt_affineBaseStepOne`, `det_fderiv_affineBaseStepOne`,
   `abs_det_fderiv_affineBaseStepOne`, `hasFDerivAt_affineBaseFastStep`,
   `det_fderiv_affineBaseFastStep`, `abs_det_fderiv_affineBaseFastStep`,
-  `abs_det_fderiv_affineBaseTriMap_zero`, `abs_det_fderiv_affineBaseTriMap_one`,
-  `abs_det_fderiv_affineBaseFastMap`.
+  `det_fderiv_affineBaseTriMap_zero`, `abs_det_fderiv_affineBaseTriMap_zero`,
+  `det_fderiv_affineBaseTriMap_one`, `abs_det_fderiv_affineBaseTriMap_one`,
+  `det_fderiv_affineBaseFastMap`, `abs_det_fderiv_affineBaseFastMap`.
 - **Natural extension Jacobians (Theorem 12.3)**: `hasFDerivAt_affineStepZero`,
   `det_fderiv_affineStepZero`, `abs_det_fderiv_affineStepZero`, `hasFDerivAt_affineStepOne`,
   `det_fderiv_affineStepOne`, `abs_det_fderiv_affineStepOne`, `hasFDerivAt_affineFastStep`,
@@ -58,17 +59,17 @@ Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v1`, `Fox-tree_struc
 
 ## Source correspondence & formalization notes
 
-Compiled `Fox-tree_structure.tex` (`arXiv:2606.28014v1`, Section 12):
-- Proposition 12.1 (lines 2171–2180): Jacobian determinants of $T_0^A$, $T_1^A$, and $G_n^A$
+Compiled `Garrity-Fox_Tree_Structure.tex` (`arXiv:2606.28014v2`, Section 12):
+- Proposition 12.1 (lines 2177–2183): Jacobian determinants of $T_0^A$, $T_1^A$, and $G_n^A$
   on $\triangle_m^A$.
-- Theorem 12.3 (lines 2196–2201): unit Jacobian determinants $|\det D \tilde{T}_0^A| =
+- Theorem 12.3 (lines 2202–2205): unit Jacobian determinants $|\det D \tilde{T}_0^A| =
   |\det D \tilde{T}_1^A| = |\det D \tilde{G}_n^A| = 1$ (in fact all signed determinants equal
   $+1$).
-- Discrepancies (lines 2172–2176): Proposition 12.1 omits absolute value bars (for odd $m$, e.g.
-  $m = 1$,
-  the signed Jacobian determinant of $T_0^A$ and $G_n^A$ is $-1/t_1^2 < 0$, not $+1/t_1^2$; see
-  `affineBaseStepZero_jacobian_sign_counterexample`), and prints $1/(1 - t)^{m+1}$ instead of
-  $1/(1 - t_m)^{m+1}$.
+- Discrepancies (lines 2177–2183): Proposition 12.1 omits absolute value bars (for odd $m$, e.g.
+  $m = 1$, the signed Jacobian determinant of $T_0^A$ and $G_n^A$ is $-1/t_1^2 < 0$, not
+  $+1/t_1^2$; see `affineBaseStepZero_jacobian_sign_counterexample`). Both exact signed
+  determinants (`det_fderiv_*`) and unsigned Jacobian determinants (`abs_det_fderiv_*`) are
+  provided. (In `v2`, line 2182 already prints $1/(1 - t_m)^{m+1}$ with the subscript $m$.)
 -/
 
 public section
@@ -561,6 +562,14 @@ theorem hasFDerivAt_affineBaseTriMap_zero {m : ℕ} [NeZero m] {t : Fin m → �
   hasFDerivAt_congr_of_nhds (affineBaseTriMap_eventuallyEq_zero ht)
     (hasFDerivAt_affineBaseStepZero (affineSimplex_pos ht.1 0).ne')
 
+/-- Signed Jacobian determinant of $T^A$ on $\triangle_0^A$:
+$\det D T^A(t) = (-1)^m / t_1^{m+1}$. -/
+theorem det_fderiv_affineBaseTriMap_zero {m : ℕ} [NeZero m] {t : Fin m → ℝ}
+    (ht : t ∈ affineSimplexZero m) :
+    (fderiv ℝ (affineBaseTriMap m) t).det = (-1 : ℝ) ^ m / (t 0) ^ (m + 1) := by
+  rw [(affineBaseTriMap_eventuallyEq_zero ht).fderiv_eq,
+    det_fderiv_affineBaseStepZero (affineSimplex_pos ht.1 0).ne']
+
 /-- Proposition 12.1 ($T^A$ on $\triangle_0^A$): $|\det D T^A(t)| = 1 / t_1^{m+1}$. -/
 theorem abs_det_fderiv_affineBaseTriMap_zero {m : ℕ} [NeZero m] {t : Fin m → ℝ}
     (ht : t ∈ affineSimplexZero m) :
@@ -574,6 +583,14 @@ theorem hasFDerivAt_affineBaseTriMap_one {m : ℕ} [NeZero m] {t : Fin m → ℝ
     HasFDerivAt (affineBaseTriMap m) (fderiv ℝ (affineBaseTriMap m) t) t :=
   hasFDerivAt_congr_of_nhds (affineBaseTriMap_eventuallyEq_one ht)
     (hasFDerivAt_affineBaseStepOne (sub_pos.mpr (affineSimplex_lt_one ht.1 _)).ne')
+
+/-- Signed Jacobian determinant of $T^A$ on $\triangle_1^A$:
+$\det D T^A(t) = 1 / (1 - t_m)^{m+1}$. -/
+theorem det_fderiv_affineBaseTriMap_one {m : ℕ} [NeZero m] {t : Fin m → ℝ}
+    (ht : t ∈ affineSimplexOne m) :
+    (fderiv ℝ (affineBaseTriMap m) t).det = 1 / (1 - t (affineIdxLast m)) ^ (m + 1) := by
+  rw [(affineBaseTriMap_eventuallyEq_one ht).fderiv_eq,
+    det_fderiv_affineBaseStepOne (sub_pos.mpr (affineSimplex_lt_one ht.1 _)).ne']
 
 /-- Proposition 12.1 ($T^A$ on $\triangle_1^A$): $|\det D T^A(t)| = 1 / (1 - t_m)^{m+1}$. -/
 theorem abs_det_fderiv_affineBaseTriMap_one {m : ℕ} [NeZero m] {t : Fin m → ℝ}
@@ -589,6 +606,15 @@ theorem hasFDerivAt_affineBaseFastMap {m : ℕ} [NeZero m] {n : ℕ} {t : Fin m 
   hasFDerivAt_congr_of_nhds (affineBaseFastMap_eventuallyEq ht)
     (hasFDerivAt_affineBaseFastStep n
       (affineSimplex_pos (mem_affineBaseFastDomain_iff.mp ht).1 0).ne')
+
+/-- Signed Jacobian determinant of $G^A$ on $\mathrm{Domain}(G_n^A)$:
+$\det D G^A(t) = (-1)^m / t_1^{m+1}$. -/
+theorem det_fderiv_affineBaseFastMap {m : ℕ} [NeZero m] {n : ℕ} {t : Fin m → ℝ}
+    (ht : t ∈ affineBaseFastDomain m n) :
+    (fderiv ℝ (affineBaseFastMap m) t).det = (-1 : ℝ) ^ m / (t 0) ^ (m + 1) := by
+  rw [(affineBaseFastMap_eventuallyEq ht).fderiv_eq,
+    det_fderiv_affineBaseFastStep n
+      (affineSimplex_pos (mem_affineBaseFastDomain_iff.mp ht).1 0).ne']
 
 /-- Proposition 12.1 ($G^A$ on $\mathrm{Domain}(G_n^A)$): $|\det D G^A(t)| = 1 / t_1^{m+1}$. -/
 theorem abs_det_fderiv_affineBaseFastMap {m : ℕ} [NeZero m] {n : ℕ} {t : Fin m → ℝ}

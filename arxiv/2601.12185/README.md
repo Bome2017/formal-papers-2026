@@ -6,12 +6,12 @@ Lean 4 formalization of Mark L. Lewis, *"On a theorem of Artin and the dimension
 
 All statements checked here come from `artinandncc_2026_Oct_2026.tex` (`arXiv:2601.12185v3`).
 
-### Theorem 5 (Restatement of Isaacs' version of Artin's Theorem, Section 1; proof in Section 2)
+### Theorem 5 (`artinandncc_2026_Oct_2026.tex:129-131`, proof `168-170`)
 
-- **Compiled statement**:
+- **Compiled statement** (`artinandncc_2026_Oct_2026.tex:129-131`):
   > Let $G$ be a (finite) group. Then every cyclic subgroup of $G$ is conjugate to one of $C_1, \dots, C_n$ if and only if every rational-valued character of $G$ is a $\mathbb{Q}$-linear combination of the induced characters from the principal characters of the $C_i$'s.
 - **Implicit convention**:
-  - **Cyclicity of the subgroups $C_i$**: Unlike Theorem 3, Theorem 5 omits an explicit binder stating that $C_1, \dots, C_n$ are cyclic subgroups of $G$, carrying this convention over implicitly from Theorem 3. Without cyclicity of the $C_i$, requiring every rational-valued character to lie in the $\mathbb{Q}$-span of $(1_{C_1})^G, \dots, (1_{C_n})^G$ does not force every cyclic subgroup of $G$ to be conjugate to one of the $C_i$.
+  - **Cyclicity of the subgroups $C_i$**: Unlike Theorem 3 (`artinandncc_2026_Oct_2026.tex:113-119`), Theorem 5 (`artinandncc_2026_Oct_2026.tex:129-131`) omits an explicit binder stating that $C_1, \dots, C_n$ are cyclic subgroups of $G$, carrying this convention over implicitly from Theorem 3 and applying Theorem 3 in its proof (`artinandncc_2026_Oct_2026.tex:169`). Without cyclicity of the $C_i$, requiring every rational-valued character to lie in the $\mathbb{Q}$-span of $(1_{C_1})^G, \dots, (1_{C_n})^G$ does not force every cyclic subgroup of $G$ to be conjugate to one of the $C_i$.
 - **Compiling Lean witness**:
   - `Papers.arxiv_2601_12185.restatement_noncyclic_counterexample` (`Papers/arxiv_2601_12185/DimensionAndBasis.lean`): takes $G = \mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$ (`Multiplicative (ZMod 2 × ZMod 2)`) with $C_1, C_2, C_3$ the three subgroups of order $2$ and $C_4 = G$ (not cyclic). Every rational-valued character of $G$ is a $\mathbb{Q}$-linear combination of $(1_{C_1})^G, \dots, (1_{C_4})^G$, yet the cyclic subgroup $\{1\} \le G$ is not conjugate to any $C_i$.
 - **Formalized statement**:

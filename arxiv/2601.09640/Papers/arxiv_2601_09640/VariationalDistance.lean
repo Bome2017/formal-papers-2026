@@ -9,11 +9,12 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
 no endorsement by the original authors is implied. See README.md. -/
 
-public import PaperLib.InformationTheory.Entropy.Conditional
-public import PaperLib.InformationTheory.Entropy.SourceCoding
+public import PaperLib.InformationTheory.Entropy.Shannon
+public import PaperLib.InformationTheory.KullbackLeibler.MutualInformation
 
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Probability.ProbabilityMassFunction.Constructions
+import PaperLib.InformationTheory.Entropy.Conditional
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
@@ -21,7 +22,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Foundational $L^1$ variational distance, independent product coupling, marginal contraction, and
 Csiszár–Körner Shannon entropy and mutual information continuity bounds used in Section II and
-Section IV-C (`\label{variational distance bound}`) of Miller and Chou (arXiv:2601.09640v1).
+Section IV-C (Eq. (25)) of Miller and Chou (arXiv:2601.09640v1).
 
 ## Main declarations
 
@@ -42,14 +43,14 @@ Section IV-C (`\label{variational distance bound}`) of Miller and Chou (arXiv:26
 
 In `main.tex`:
 - Section II notation (line 118): `pmfVariationalDist`.
-- Section IV-C (`\label{variational distance bound}`, lines 917–965):
+- Section IV-C (Eq. (25), lines 917–965):
   `pmfVariationalDist_marginal_fst_snd_le`, `pmfVariationalDist_marginal_snd_fst_le`,
   `pmfVariationalDist_reordered_le_three_mul`, `abs_negMulLog_sub_le`,
   `abs_pmfShannonEntropyReal_sub_le`, `log_card_sub_pmfShannonEntropyReal_le`,
   `toReal_mutualInfoRV_le_of_pmfVariationalDist`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2601_09640
 open scoped BigOperators ENNReal NNReal
@@ -65,7 +66,7 @@ def pmfVariationalDist [Fintype α] (p q : PMF α) : ℝ :=
 
 /-- Definitional unfolding of `pmfVariationalDist`. -/
 lemma pmfVariationalDist_def [Fintype α] (p q : PMF α) :
-    pmfVariationalDist p q = ∑ x : α, |(p x).toReal - (q x).toReal| := rfl
+    pmfVariationalDist p q = ∑ x : α, |(p x).toReal - (q x).toReal| := by rfl
 
 /-- The variational distance from any `p : PMF α` to itself is zero. -/
 @[simp, grind =] theorem pmfVariationalDist_self [Fintype α] (p : PMF α) :
@@ -265,7 +266,7 @@ theorem pmfVariationalDist_marginal_snd_fst_le {M S U : Type*}
     ((PMF.uniformFintype (M × S)).prod (p.map Prod.snd))
 
 /-- **Section IV-C variational distance triangle-inequality bound**
-(`\label{variational distance bound}` in Miller–Chou, arXiv:2601.09640):
+(Eq. (25) in Miller–Chou, arXiv:2601.09640v1):
 for any joint distribution $p \in \mathrm{PMF}((M \times S) \times U)$, the variational distance
 between the reordered joint distribution $p_{S, M U}$ and the product of its marginals
 $p_S \otimes p_{M U}$ satisfies
@@ -422,7 +423,7 @@ theorem abs_shannonEntropyReal_toMeasure_sub_le [Fintype α] [Nonempty α]
   (pmfShannonEntropyReal_eq_log_card_iff _).2 rfl
 
 /-- **Secret uniformity deficit bound from variational distance to uniform**
-(Section IV-C, line 964 of Miller–Chou, arXiv:2601.09640):
+(Section IV-C, line 964 of Miller–Chou, arXiv:2601.09640v1):
 for any finite nonempty alphabet $\alpha$ and $p \in \mathrm{PMF}(\alpha)$,
 $\log |\alpha| - H_{\mathbb{R}}(p) \le
 \mathbb{V}(p, p^{\mathrm{unif}}) \log |\alpha| +
@@ -465,7 +466,7 @@ theorem shannonEntropyReal_toMeasure_prod [Fintype α] [Fintype β]
     shannonEntropyReal_toMeasure, pmfShannonEntropyReal_prod]
 
 /-- **Mutual information upper bound via variational distance to product of marginals**
-(Section IV-C, lines 962–963 of Miller–Chou, arXiv:2601.09640):
+(Section IV-C, lines 962–963 of Miller–Chou, arXiv:2601.09640v1):
 for measurable random variables $U : \Omega \to \alpha$ and $V : \Omega \to \beta$ under
 $P = r.\mathrm{toMeasure}$,
 $(I_P(U; V))_{\mathbb{R}} \le \mathbb{V}(p_{U V}, p_U \otimes p_V) \log |\alpha \times \beta| +
@@ -482,7 +483,7 @@ theorem toReal_mutualInfoRV_le_of_pmfVariationalDist {Ω : Type*} [MeasurableSpa
           (pmfVariationalDist (r.map fun ω ↦ (U ω, V ω)) ((r.map U).prod (r.map V))) +
         pmfVariationalDist (r.map fun ω ↦ (U ω, V ω)) ((r.map U).prod (r.map V)) := by
   obtain ⟨ω₀, _⟩ := r.support_nonempty
-  have _ : Nonempty (α × β) := ⟨(U ω₀, V ω₀)⟩
+  have hne : Nonempty (α × β) := ⟨(U ω₀, V ω₀)⟩
   have hU_ent : shannonEntropyRVReal U r.toMeasure = pmfShannonEntropyReal (r.map U) := by
     rw [shannonEntropyRVReal_def, PMF.toMeasure_map U r hU, shannonEntropyReal_toMeasure]
   have hV_ent : shannonEntropyRVReal V r.toMeasure = pmfShannonEntropyReal (r.map V) := by

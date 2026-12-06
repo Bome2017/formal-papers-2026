@@ -10,26 +10,26 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2603_13915.Defs
+public import PaperLib.Analysis.MacdonaldPolynomialsAt.QPochhammer
 
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 /-!
-# Andrews' Partial Theta Identity (`\label{APT}`)
+# Andrews' Partial Theta Identity (Theorem 2.4)
 
-Proves Theorem `\label{APT}` (Andrews 1981, Theorem 1) under standard Lean axioms via an exact
+Proves Theorem 2.4 (Andrews 1981, Theorem 1) under standard Lean axioms via an exact
 telescoping difference equation in $a \mapsto a / q$ iterated along $a_M = a q^{-M}$.
 
 ## Main declarations
 
 - `qPochhammer_norm_le`, `qPochhammer_norm_ge_half`, `qPochhammer_norm_ge_of_ne`: uniform upper
   and lower norm bounds on finite $q$-Pochhammer products on `‖q‖ < 1`.
-- `andrews_partial_theta`: Theorem `\label{APT}` (`MexNew6.tex`, lines 501–506).
+- `andrews_partial_theta`: Theorem 2.4 (`MexNew6.tex`, lines 501–506).
 
 ## Source correspondence
 
-Corresponds to Theorem `\label{APT}` in Section 2 (`\label{sec1}`, lines 501–506) of
+Corresponds to Theorem 2.4 in Section 2 (lines 501–506) of
 `MexNew6.tex` (`arXiv:2603.13915v1`).
 -/
 
@@ -301,7 +301,7 @@ private lemma qPochhammer_shift_uniform_lower {a q : ℂ} (hq : ‖q‖ < 1) (hq
         (∏ j ∈ (Finset.range n).filter (fun j ↦ (K1 : ℤ) ≤ idx j), ‖1 + a * q ^ (idx j)‖) := by
         gcongr
 
-/-! ### 2. Telescoping Proof of Theorem `\label{APT}` (Andrews 1981, Theorem 1) -/
+/-! ### 2. Telescoping Proof of Theorem 2.4 (Andrews 1981, Theorem 1) -/
 
 private noncomputable def aptLHS (A B a b q : ℂ) : ℂ :=
   ∑' n : ℕ, TauCeti.qPochhammer B q n * TauCeti.qPochhammer (-A * b * q) q n /
@@ -805,7 +805,7 @@ private lemma apt_step_equation {A B a b q : ℂ}
     exact tendsto_nhds_unique htend1 htend2
   linear_combination hLHS - hT1 - hT2
 
-/-- **Theorem `\label{APT}` (Andrews 1981, Theorem 1)**:
+/-- **Theorem 2.4 (Andrews 1981, Theorem 1)**:
 for `‖q‖ < 1`, `‖b‖ < 1`, `‖A b q / a‖ < 1`, `A ≠ 0`, `a ≠ 0`, and non-vanishing denominators,
 $$\sum_{n=0}^{\infty}\frac{(B;q)_n (-Abq;q)_n q^n}{(-aq;q)_n (-bq;q)_n}
 = -\frac{a^{-1}(B;q)_\infty (-Abq;q)_\infty}{(-aq;q)_\infty (-bq;q)_\infty}

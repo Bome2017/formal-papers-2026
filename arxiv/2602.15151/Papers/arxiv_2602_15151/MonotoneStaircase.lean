@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan Nickel, Justo Puerto, Simon Ramoser,
    Alberto Torrejon, "Revisiting transportation problems under Monge costs with applications to
-   the Discrete Ordered Median Problem", arXiv:2602.15151 (v1), https://arxiv.org/abs/2602.15151.
+   the Discrete Ordered Median Problem", arXiv:2602.15151 (v3), https://arxiv.org/abs/2602.15151.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module formalizes the compact monotone staircase formulation `(mDOMP_s)`, i
 for non-increasing weight vectors `λ_1 ≥ λ_2 ≥ ⋯ ≥ λ_n`, and the balanced Monge transportation
 subproblem and Benders optimality cuts from Section 3 of Stefan Nickel, Justo Puerto,
 Simon Ramoser, and Alberto Torrejon, *Revisiting transportation problems under Monge costs with
-applications to the Discrete Ordered Median Problem* (`arXiv:2602.15151` (`v1`)).
+applications to the Discrete Ordered Median Problem* (`arXiv:2602.15151` (`v3`)).
 
 ## Main declarations
 
@@ -50,19 +50,19 @@ applications to the Discrete Ordered Median Problem* (`arXiv:2602.15151` (`v1`))
   `Papers.arxiv_2602_15151.staircaseBendersCut`,
   `Papers.arxiv_2602_15151.isBendersCut_staircaseBendersCut`,
   `Papers.arxiv_2602_15151.staircaseBendersCut_eq_of_isTransportDualOptimal`: the Benders
-  recourse subproblem value, dual Benders optimality cuts bridged to `Optimization.IsBendersCut`,
-  and strong-duality tightness at dual-optimal potentials.
+  recourse subproblem value, dual Benders optimality cuts bridged to
+  `PaperLib.Optimization.IsBendersCut`, and strong-duality tightness at dual-optimal potentials.
 - `Papers.arxiv_2602_15151.exists_not_antitone_sInf_mDompS_lt_dompOptVal`,
   `Papers.arxiv_2602_15151.exists_monotone_staircase_witness`: sharpness counterexample when
   `lam` is not antitone and non-vacuity witness on a non-degenerate mixed-sign instance.
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 3 (`lines 414–465`):
-Lemma 3.2 (`\label{lemma_monotone_staircase_model}`, `\eqref{mDOMP_s}`, `lines 416–436`),
-Benders transportation subproblem `\eqref{staircase_sub}` (`lines 438–449`), dual LP
-`\eqref{staircase_dual}` (`lines 451–457`), Benders cut `\eqref{benders_optimality_cuts}`
-(`lines 458–461`), and Monge property of `(λ_l c_{(h)})` (`lines 463–465`). All proofs rely solely
+Corresponds to `main.tex`, Section 3 (`lines 410–461`):
+Lemma 3.2 (`lemma_monotone_staircase_model`, `(mDOMP_s)`, `lines 413–433`),
+Benders transportation subproblem (`staircase_sub`, `lines 437–444`), dual LP
+(`staircase_dual`, `lines 448–454`), Benders cut (Eq. (9),
+`lines 456–458`), and Monge property of `(λ_l c_{(h)})` (`line 460`). All proofs rely solely
 on standard Lean axioms.
 -/
 
@@ -539,7 +539,7 @@ theorem staircaseSubproblemVal_eq_dompCombObj {n p : ℕ} {c x : Matrix (Fin n) 
       ← transportCost_staircaseCostMatrix_eq_dompSObj]
     exact hopt.transportCost_le hw
   rw [staircaseSubproblemVal_apply,
-    Optimization.sInf_eq_value_of_isMinOn hmin hopt.mem_transportPolytope]
+    PaperLib.Optimization.sInf_eq_value_of_isMinOn hmin hopt.mem_transportPolytope]
   exact dompSObj_canonicalStaircaseWeight hc lam (openedFacilities_nonempty hxy hp)
 
 /-- Benders optimality cut affine functional `(∑_l u_l) + ∑_h v_h ∑_{c_{ij} = c_{(h)}} x_{ij}`
@@ -587,15 +587,15 @@ theorem staircaseBendersCut_le_dompSObj {n : ℕ} {c : Matrix (Fin n) (Fin n) �
   exact Matrix.transport_weak_duality hw huv
 
 /-- Every dual-feasible pair `(u, v)` of `staircaseCostMatrix c lam` defines a valid Benders
-optimality cut (`Optimization.IsBendersCut`) for `staircaseSubproblemVal c lam ∘ Prod.fst` on
-`pMedianIntSet p c` whenever `c ≥ 0`. -/
+optimality cut (`PaperLib.Optimization.IsBendersCut`) for
+`staircaseSubproblemVal c lam ∘ Prod.fst` on `pMedianIntSet p c` whenever `c ≥ 0`. -/
 theorem isBendersCut_staircaseBendersCut {n p : ℕ} {c : Matrix (Fin n) (Fin n) ℝ}
     {lam u : Fin n → ℝ} {v : Fin (numPosCosts c + 1) → ℝ}
     (hc : ∀ i j, 0 ≤ c i j)
     (huv : (staircaseCostMatrix c lam).IsTransportDualFeasible u v) :
-    Optimization.IsBendersCut (pMedianIntSet p c)
+    PaperLib.Optimization.IsBendersCut (pMedianIntSet p c)
       (staircaseSubproblemVal c lam ∘ Prod.fst) (staircaseBendersCut c u v) := by
-  rw [Optimization.isBendersCut_iff]
+  rw [PaperLib.Optimization.isBendersCut_iff]
   rintro ⟨x, y⟩ hxy
   dsimp only [Function.comp_apply]
   rw [staircaseSubproblemVal_apply]
@@ -775,7 +775,7 @@ theorem exists_monotone_staircase_witness :
         dompSObj c lam w = dompOptVal c lam 1 ∧
         (staircaseCostMatrix c lam).IsTransportDualOptimal
           (fun _ : Fin 2 ↦ (1 : ℝ)) (costLevelDemand c x) u v ∧
-        Optimization.IsBendersCut (pMedianIntSet 1 c)
+        PaperLib.Optimization.IsBendersCut (pMedianIntSet 1 c)
           (staircaseSubproblemVal c lam ∘ Prod.fst) (staircaseBendersCut c u v) ∧
         staircaseBendersCut c u v (x, y) = dompCombObj c lam (openedFacilities y) hY := by
   let c : Matrix (Fin 2) (Fin 2) ℝ := !![0, 2; 1, 0]

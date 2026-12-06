@@ -10,7 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2606_13855.Soundness
+public import Mathlib.Algebra.Order.Group.Multiset
+public import Papers.arxiv_2606_13855.BaseExtension
+import Papers.arxiv_2606_13855.Soundness
 
 /-!
 # From Base-Extension Semantics to Phase Semantics
@@ -69,19 +71,19 @@ standard Lean axioms:
 ## Source correspondence
 
 - `arxiv_main.tex`:
-  - Definition (`\label{def:basetophase}`, lines 708–716): `BasePhaseCarrier`, `bangSubmonoid`,
+  - Definition 3.9 (Base to Phase, lines 708–716): `BasePhaseCarrier`, `bangSubmonoid`,
     `Base.toPhaseSpace`, `Base.toPhaseModel`
   - Remark on `I = J` and facts of the form `{Γ | Γ ⊩ φ}` (lines 718–720):
     `Base.toPhaseSpace_J_subset_one`, `Base.toPhaseSpace_I_eq_J`, `Base.isFact_supportSet`,
     `Base.supportFact`
-  - Example over `{p, q, ⊥}` (lines 722–736): `BaseToPhaseAtom`, `baseToPhaseExampleBase`,
+  - Example 3.10 (over `{p, q, ⊥}`, lines 722–736): `BaseToPhaseAtom`, `baseToPhaseExampleBase`,
     `zero_mem_baseToPhaseExample_p`–`zero_notMem_baseToPhaseExample_q`
-  - Star interpretation and valuation-compatibility lemma (lines 738–762):
+  - Lemma 3.11 (star interpretation and valuation compatibility, lines 738–762):
     `Base.starInterp`, `Base.toPhaseModel_interp_eq_starInterp`
-  - Lemma (`\label{lmm:validphasespace}`, lines 766–782 and Appendix B, lines 1286–1331):
+  - Lemma 3.12 (lines 766–782 and Appendix B, lines 1286–1331):
     `Base.starInterp_eq_supportFact`
-  - Corollary (lines 786–788): `Base.toPhaseModel_interp_eq_supportFact`
-  - Remark on `J = {∅}` (lines 790–792): `Base.toPhaseSpaceTrivialJ`,
+  - Corollary 3.13 (lines 786–788): `Base.toPhaseModel_interp_eq_supportFact`
+  - Remark 3.14 (on `J = {∅}`, lines 790–792): `Base.toPhaseSpaceTrivialJ`,
     `Base.toPhaseSpaceTrivialJ_bang_eq_zero`,
     `baseToPhaseExample_supportSet_bang_q_ne_zero`,
     `baseToPhaseExample_toPhaseSpaceTrivialJ_bang_ne_supportFact`
@@ -91,7 +93,7 @@ standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -108,6 +110,7 @@ abbrev BasePhaseCarrier (Atom : Type v) :=
 
 /-- The exponential submonoid `J = {!Γ | Γ is a multiset of formulas}` of `BasePhaseCarrier Atom`,
 consisting of all formula multisets every member of which is a `!`-formula. -/
+@[expose]
 def bangSubmonoid (Atom : Type v) : Submonoid (BasePhaseCarrier Atom) where
   carrier := {Γ | ∀ φ ∈ Multiplicative.toAdd Γ, ∃ ψ, φ = Formula.bang ψ}
   one_mem' := by
@@ -142,6 +145,7 @@ variable {At : Type u} {Atom : Type v}
 /-- The classical phase space `B_P` induced by an atomic base `B`: carrier
 `BasePhaseCarrier Atom`, pole `⊥ = {Γ | Γ ⊩_B^∅ ⊥}`, and exponential submonoid
 `J = bangSubmonoid Atom`. -/
+@[expose]
 def toPhaseSpace (B : Base At Atom) : PhaseSpace (BasePhaseCarrier Atom) where
   botSet := {Γ | B.ContextSupports (Multiplicative.toAdd Γ) 0 .bot}
   J := bangSubmonoid Atom
@@ -169,8 +173,8 @@ theorem toPhaseSpace_botSet (B : Base At Atom) :
 /-- Membership in the pole of `B.toPhaseSpace` is equivalent to `Γ ⊩_B^∅ ⊥`. -/
 @[simp, grind =]
 theorem mem_toPhaseSpace_botSet_iff (B : Base At Atom) (Γ : BasePhaseCarrier Atom) :
-    Γ ∈ B.toPhaseSpace.botSet ↔ B.ContextSupports (Multiplicative.toAdd Γ) 0 .bot :=
-  Iff.rfl
+    Γ ∈ B.toPhaseSpace.botSet ↔ B.ContextSupports (Multiplicative.toAdd Γ) 0 .bot
+    := by rfl
 
 /-- The exponential submonoid of `B.toPhaseSpace` is `bangSubmonoid Atom`. -/
 @[simp, grind =]
@@ -202,6 +206,7 @@ theorem mem_toPhaseSpace_I_iff (B : Base At Atom) (Γ : BasePhaseCarrier Atom) :
   exact Iff.rfl
 
 /-- The support subset `{Γ | Γ ⊩_B^∅ φ}` of `BasePhaseCarrier Atom` determined by `φ`. -/
+@[expose]
 def supportSet (B : Base At Atom) (φ : Formula Atom) : Set (BasePhaseCarrier Atom) :=
   {Γ | B.ContextSupports (Multiplicative.toAdd Γ) 0 φ}
 
@@ -213,8 +218,7 @@ theorem supportSet_def (B : Base At Atom) (φ : Formula Atom) :
 /-- Membership in `B.supportSet φ` is equivalent to `Γ ⊩_B^∅ φ`. -/
 @[simp, grind =]
 theorem mem_supportSet_iff (B : Base At Atom) (φ : Formula Atom) (Γ : BasePhaseCarrier Atom) :
-    Γ ∈ B.supportSet φ ↔ B.ContextSupports (Multiplicative.toAdd Γ) 0 φ :=
-  Iff.rfl
+    Γ ∈ B.supportSet φ ↔ B.ContextSupports (Multiplicative.toAdd Γ) 0 φ := by rfl
 
 private theorem contextSupports_cons_of_mul_singleton {B : Base At Atom}
     {Γ : BasePhaseCarrier Atom} {φ : Formula Atom}
@@ -241,6 +245,7 @@ theorem isFact_supportSet (B : Base At Atom) (φ : Formula Atom) :
   exact ContextSupports.raa (contextSupports_cons_of_mul_singleton (hS _ hΔ))
 
 /-- The support subset `{Γ | Γ ⊩_B^∅ φ}` packaged as a fact in `B.toPhaseSpace`. -/
+@[expose]
 def supportFact (B : Base At Atom) (φ : Formula Atom) : B.toPhaseSpace.Fact :=
   ⟨B.supportSet φ, B.isFact_supportSet φ⟩
 
@@ -253,8 +258,7 @@ theorem coe_supportFact (B : Base At Atom) (φ : Formula Atom) :
 /-- Membership in `B.supportFact φ` is equivalent to `Γ ⊩_B^∅ φ`. -/
 @[simp, grind =]
 theorem mem_supportFact_iff (B : Base At Atom) (φ : Formula Atom) (Γ : BasePhaseCarrier Atom) :
-    Γ ∈ B.supportFact φ ↔ B.ContextSupports (Multiplicative.toAdd Γ) 0 φ :=
-  Iff.rfl
+    Γ ∈ B.supportFact φ ↔ B.ContextSupports (Multiplicative.toAdd Γ) 0 φ := by rfl
 
 private theorem ofAdd_singleton_mem_supportFact (B : Base At Atom) (φ : Formula Atom) :
     Multiplicative.ofAdd ({φ} : Multiset (Formula Atom)) ∈
@@ -310,6 +314,7 @@ theorem supportFact_perp (B : Base At Atom) (α : Formula Atom) :
 
 /-- The phase model `B_P` induced by an atomic base `B`, with valuation
 `v(a) = {Γ | Γ ⊩_B^∅ ♭(a)}`. -/
+@[expose]
 def toPhaseModel (B : Base At Atom) : PhaseModel At (BasePhaseCarrier Atom) where
   toPhaseSpace := B.toPhaseSpace
   val a := B.supportFact (.atom (B.val a))
@@ -330,6 +335,7 @@ theorem toPhaseModel_val (B : Base At Atom) (a : At) :
 
 /-- The recursive star interpretation `(-)^* : Form_B → Fact_{B_P}` interpreting formulas over `B`
 inside the induced phase space `B.toPhaseSpace`. -/
+@[expose]
 def starInterp (B : Base At Atom) : Formula Atom → B.toPhaseSpace.Fact
   | .atom p => B.supportFact (.atom p)
   | .perp φ => (B.starInterp φ).perp
@@ -697,6 +703,7 @@ inductive BaseToPhaseAtom : Type
   deriving DecidableEq
 
 /-- The custom rules `{ ⊢ p } ∪ { (L ⊢ q) / (L ⊢ p) }_L` of the base-to-phase example. -/
+@[expose]
 def baseToPhaseExampleCustomRules : Set (Rule BaseToPhaseAtom) :=
   {r | r = ⟨[], 0, BaseToPhaseAtom.p⟩ ∨
     ∃ L : Multiset BaseToPhaseAtom,
@@ -704,6 +711,7 @@ def baseToPhaseExampleCustomRules : Set (Rule BaseToPhaseAtom) :=
 
 /-- The concrete atomic base over `{p, q, ⊥}` with identity valuation and custom rules
 `⊢ p` and `(L ⊢ q) / (L ⊢ p)` for all atomic multisets `L`. -/
+@[expose]
 def baseToPhaseExampleBase : Base BaseToPhaseAtom BaseToPhaseAtom where
   rules :=
     baseToPhaseExampleCustomRules ∪
@@ -956,6 +964,7 @@ variable {At : Type u} {Atom : Type v}
 
 /-- Variant of `B.toPhaseSpace` with the same pole `⊥ = {Γ | Γ ⊩_B^∅ ⊥}` but trivial
 exponential submonoid `J = {∅}` (`⊥ : Submonoid (BasePhaseCarrier Atom)`). -/
+@[expose]
 def toPhaseSpaceTrivialJ (B : Base At Atom) : PhaseSpace (BasePhaseCarrier Atom) where
   botSet := B.toPhaseSpace.botSet
   J := ⊥

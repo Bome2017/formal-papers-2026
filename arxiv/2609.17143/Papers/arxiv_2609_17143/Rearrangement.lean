@@ -49,7 +49,7 @@ Formalizes Section 2 of Hanuš Kameník, *On certain fine properties of sequence
 
 * Section 2 (`body.tex:23-64`): `MeasurableSeq`, `distFn`, `rearrFn`, `rearrSeq`, `maxSeq`,
   `rearrFn_eq_iInf_distFn`, `rearrSeq_add_le`, `maxSeq_add_le`.
-* `\label{P:Properties-of-rearrangement}` (`body.tex:67-76`):
+* Proposition 2.1 (`body.tex:67-76`):
   `rearrSeq_of_antitone`,
   `rearrSeq_eq_iSup_iInf`,
   `rearrSeq_mono_of_nonneg`,

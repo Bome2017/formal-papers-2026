@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2607_09254.AlternatingProjections
+public import Papers.arxiv_2607_09254.PolyhedralSpectralSets
 public import Papers.arxiv_2607_09254.SpectralProjection
 
 /-!
@@ -21,9 +22,11 @@ constraint metrics, and the four matrix feasibility applications from Shravan Mo
 *"On feasibility problems with spectral constraints"* (`arXiv:2607.09254`), inside
 `namespace Papers.arxiv_2607_09254` under standard Lean axioms:
 
-1. **Structural convex matrix set families (Subsection 5.1)**:
+1. **Structural convex matrix set families (Subsection 5.1 & Appendix A.2)**:
    - `affineBoxMatrixSet` and `stdAffineBoxMatrixSet` (`{X | A_lin * X = B_lin ∧ ∀ i j,
-     -β ≤ X i j ∧ X i j ≤ β}`), with closedness, convexity, and nonemptiness results.
+     -β ≤ X i j ∧ X i j ≤ β}`), together with the general linear-measurement set
+     `linearBoxMatrixSet` (`{X | 𝒜 X = b ∧ ∀ i j, |X i j| ≤ β}`), with closedness, convexity,
+     and nonemptiness results.
    - `frobeniusEllipsoidMatrixSet` (`{X | ∑ i, ∑ j, (w i j) ^ 2 * (X i j - X_c i j) ^ 2 ≤
      rad ^ 2}`), with closedness, convexity, and center membership.
 2. **Seven spectral constraint metrics `φ(A)` (Subsection 5.2)**:
@@ -34,18 +37,19 @@ constraint metrics, and the four matrix feasibility applications from Shravan Mo
 3. **Four spectral feasibility applications (Appendix A)**:
    - **Preconditioning**: `preconditioningFeasible` and its intersection characterization
      `preconditioningFeasible_iff_mem_inter`.
-   - **Weighted nuclear-norm low-rank recovery**: `wnnmFeasible` and
-     `wnnmFeasible_iff_mem_inter`.
+   - **Weighted nuclear-norm low-rank recovery**: `wnnmFeasible` (for a general linear
+     measurement operator `𝒜`) and `wnnmFeasible_iff_mem_inter`.
    - **Gain shaping and contraction stability**: `gainShapingFeasible`,
-     `opNorm_toEuclideanLin_eq_sigmaVec_zero`, `gain_band_submultiplicative_bound`, and
-     `gain_band_tendsto_zero_of_lt_one`.
+     `gainShapingFeasible_iff_mem_inter`, `opNorm_toEuclideanLin_eq_sigmaVec_zero`,
+     `gain_band_submultiplicative_bound`, and `gain_band_tendsto_zero_of_lt_one`.
    - **Spectrum shaping and whitening**: `whitening_equal_singularValues_iff`,
      `whitening_of_lipschitzSpectrumMetric_eq_zero`, and `whitening_scaled_orthogonal_of_equal_pos`.
 
 ## Main declarations
 
 * `affineBoxMatrixSet`, `stdAffineBoxMatrixSet`, `isClosed_affineBoxMatrixSet`,
-  `convex_affineBoxMatrixSet`, `affineBoxMatrixSet_nonempty_of_zero`.
+  `convex_affineBoxMatrixSet`, `affineBoxMatrixSet_nonempty_of_zero`, `linearBoxMatrixSet`,
+  `isClosed_linearBoxMatrixSet`, `convex_linearBoxMatrixSet`, `linearBoxMatrixSet_nonempty_of_zero`.
 * `frobeniusEllipsoidMatrixSet`, `isClosed_frobeniusEllipsoidMatrixSet`,
   `convex_frobeniusEllipsoidMatrixSet`, `center_mem_frobeniusEllipsoidMatrixSet`.
 * `condNumMetric`, `condNumMetric_le_iff`, `spreadMetric`, `spreadMetric_le_iff`,
@@ -53,10 +57,10 @@ constraint metrics, and the four matrix feasibility applications from Shravan Mo
   `polyhedralMetric`, `polyhedralMetric_le_iff`, `lipschitzSpectrumMetric`,
   `lipschitzSpectrumMetric_le_iff`, `simplexMetric`, `simplexEarlyStopCond_simplexMetric_iff`.
 * `preconditioningFeasible`, `preconditioningFeasible_iff_mem_inter`, `wnnmFeasible`,
-  `wnnmFeasible_iff_mem_inter`, `gainShapingFeasible`, `opNorm_toEuclideanLin_eq_sigmaVec_zero`,
-  `gain_band_submultiplicative_bound`, `gain_band_tendsto_zero_of_lt_one`,
-  `whitening_equal_singularValues_iff`, `whitening_of_lipschitzSpectrumMetric_eq_zero`,
-  `whitening_scaled_orthogonal_of_equal_pos`.
+  `wnnmFeasible_iff_mem_inter`, `gainShapingFeasible`, `gainShapingFeasible_iff_mem_inter`,
+  `opNorm_toEuclideanLin_eq_sigmaVec_zero`, `gain_band_submultiplicative_bound`,
+  `gain_band_tendsto_zero_of_lt_one`, `whitening_equal_singularValues_iff`,
+  `whitening_of_lipschitzSpectrumMetric_eq_zero`, `whitening_scaled_orthogonal_of_equal_pos`.
 
 ## Source correspondence
 
@@ -69,14 +73,15 @@ Anchored to `paper.tex`:
 * Subsection 5.2: `condNumMetric`, `spreadMetric`, `boxViolationMetric`, `weightedCapMetric`,
   `polyhedralMetric`, `lipschitzSpectrumMetric`, `simplexMetric`,
   `simplexEarlyStopCond_simplexMetric_iff`.
-* Appendix A: `preconditioningFeasible`,
+* Appendix A: `linearBoxMatrixSet`, `preconditioningFeasible`,
   `preconditioningFeasible_iff_mem_inter`, `wnnmFeasible`, `wnnmFeasible_iff_mem_inter`,
-  `gainShapingFeasible`, `opNorm_toEuclideanLin_eq_sigmaVec_zero`,
-  `gain_band_submultiplicative_bound`, `gain_band_tendsto_zero_of_lt_one`,
-  `whitening_equal_singularValues_iff`, `whitening_scaled_orthogonal_of_equal_pos`.
+  `gainShapingFeasible`, `gainShapingFeasible_iff_mem_inter`,
+  `opNorm_toEuclideanLin_eq_sigmaVec_zero`, `gain_band_submultiplicative_bound`,
+  `gain_band_tendsto_zero_of_lt_one`, `whitening_equal_singularValues_iff`,
+  `whitening_scaled_orthogonal_of_equal_pos`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Matrix.Norms.Frobenius Topology
 
@@ -88,6 +93,7 @@ section StructuralMatrixSets
 
 /-- The affine-plus-box structural matrix constraint set
 `{X : Matrix (Fin m) (Fin n) ℝ | A_lin * X = B_lin ∧ ∀ i j, -β ≤ X i j ∧ X i j ≤ β}`. -/
+@[nolint defsWithUnderscore]
 def affineBoxMatrixSet {p m n : ℕ} (A_lin : Matrix (Fin p) (Fin m) ℝ)
     (B_lin : Matrix (Fin p) (Fin n) ℝ) (β : ℝ) : Set (Matrix (Fin m) (Fin n) ℝ) :=
   {X | A_lin * X = B_lin ∧ ∀ i j, -β ≤ X i j ∧ X i j ≤ β}
@@ -96,7 +102,7 @@ def affineBoxMatrixSet {p m n : ℕ} (A_lin : Matrix (Fin p) (Fin m) ℝ)
 theorem affineBoxMatrixSet_def {p m n : ℕ} (A_lin : Matrix (Fin p) (Fin m) ℝ)
     (B_lin : Matrix (Fin p) (Fin n) ℝ) (β : ℝ) :
     affineBoxMatrixSet A_lin B_lin β =
-      {X : Matrix (Fin m) (Fin n) ℝ | A_lin * X = B_lin ∧ ∀ i j, -β ≤ X i j ∧ X i j ≤ β} :=
+      {X : Matrix (Fin m) (Fin n) ℝ | A_lin * X = B_lin ∧ ∀ i j, -β ≤ X i j ∧ X i j ≤ β} := by
   rfl
 
 /-- Membership characterization for `affineBoxMatrixSet`. -/
@@ -109,6 +115,7 @@ theorem mem_affineBoxMatrixSet_iff {p m n : ℕ} {A_lin : Matrix (Fin p) (Fin m)
 
 /-- The standard unit-box affine structural set (`β = 1`):
 `{X : Matrix (Fin m) (Fin n) ℝ | A_lin * X = B_lin ∧ ∀ i j, -1 ≤ X i j ∧ X i j ≤ 1}`. -/
+@[nolint defsWithUnderscore]
 def stdAffineBoxMatrixSet {p m n : ℕ} (A_lin : Matrix (Fin p) (Fin m) ℝ)
     (B_lin : Matrix (Fin p) (Fin n) ℝ) : Set (Matrix (Fin m) (Fin n) ℝ) :=
   affineBoxMatrixSet A_lin B_lin 1
@@ -116,7 +123,7 @@ def stdAffineBoxMatrixSet {p m n : ℕ} (A_lin : Matrix (Fin p) (Fin m) ℝ)
 /-- Definitional expansion of `stdAffineBoxMatrixSet`. -/
 theorem stdAffineBoxMatrixSet_def {p m n : ℕ} (A_lin : Matrix (Fin p) (Fin m) ℝ)
     (B_lin : Matrix (Fin p) (Fin n) ℝ) :
-    stdAffineBoxMatrixSet A_lin B_lin = affineBoxMatrixSet A_lin B_lin 1 :=
+    stdAffineBoxMatrixSet A_lin B_lin = affineBoxMatrixSet A_lin B_lin 1 := by
   rfl
 
 /-- Membership characterization for `stdAffineBoxMatrixSet`. -/
@@ -190,8 +197,89 @@ theorem stdAffineBoxMatrixSet_nonempty_of_zero {p m n : ℕ} (A_lin : Matrix (Fi
     (stdAffineBoxMatrixSet (n := n) A_lin 0).Nonempty :=
   affineBoxMatrixSet_nonempty_of_zero A_lin zero_le_one
 
+/-- The general linear-measurement-plus-box structural matrix constraint set
+`{X : Matrix (Fin m) (Fin n) ℝ | 𝒜 X = b ∧ ∀ i j, |X i j| ≤ β}` (Appendix A.2). -/
+@[nolint defsWithUnderscore]
+def linearBoxMatrixSet {m n : ℕ} {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (𝒜 : Matrix (Fin m) (Fin n) ℝ →ₗ[ℝ] V) (b : V) (β : ℝ) :
+    Set (Matrix (Fin m) (Fin n) ℝ) :=
+  {X | 𝒜 X = b ∧ ∀ i j, |X i j| ≤ β}
+
+/-- Definitional expansion of `linearBoxMatrixSet`. -/
+theorem linearBoxMatrixSet_def {m n : ℕ} {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (𝒜 : Matrix (Fin m) (Fin n) ℝ →ₗ[ℝ] V) (b : V) (β : ℝ) :
+    linearBoxMatrixSet 𝒜 b β =
+      {X : Matrix (Fin m) (Fin n) ℝ | 𝒜 X = b ∧ ∀ i j, |X i j| ≤ β} := by
+  rfl
+
+/-- Membership characterization for `linearBoxMatrixSet`. -/
+@[grind =]
+theorem mem_linearBoxMatrixSet_iff {m n : ℕ} {V : Type*} [AddCommGroup V] [Module ℝ V]
+    {𝒜 : Matrix (Fin m) (Fin n) ℝ →ₗ[ℝ] V} {b : V} {β : ℝ} {X : Matrix (Fin m) (Fin n) ℝ} :
+    X ∈ linearBoxMatrixSet 𝒜 b β ↔ 𝒜 X = b ∧ ∀ i j, |X i j| ≤ β :=
+  Iff.rfl
+
+/-- `affineBoxMatrixSet A_lin B_lin β` is the specialization of `linearBoxMatrixSet` to the
+left-multiplication operator `X ↦ A_lin * X`. -/
+theorem affineBoxMatrixSet_eq_linearBoxMatrixSet {p m n : ℕ}
+    (A_lin : Matrix (Fin p) (Fin m) ℝ) (B_lin : Matrix (Fin p) (Fin n) ℝ) (β : ℝ) :
+    affineBoxMatrixSet A_lin B_lin β =
+      linearBoxMatrixSet
+        { toFun := (A_lin * ·)
+          map_add' := Matrix.mul_add A_lin
+          map_smul' := fun c X ↦ Matrix.mul_smul A_lin c X } B_lin β := by
+  ext X
+  simp [mem_linearBoxMatrixSet_iff, abs_le]
+
+/-- `linearBoxMatrixSet 𝒜 b β` is closed in `Matrix (Fin m) (Fin n) ℝ`. -/
+theorem isClosed_linearBoxMatrixSet {m n : ℕ} {V : Type*} [AddCommGroup V] [Module ℝ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V]
+    (𝒜 : Matrix (Fin m) (Fin n) ℝ →ₗ[ℝ] V) (b : V) (β : ℝ) :
+    IsClosed (linearBoxMatrixSet 𝒜 b β) := by
+  have hset : linearBoxMatrixSet 𝒜 b β =
+      {X : Matrix (Fin m) (Fin n) ℝ | 𝒜 X = b} ∩
+        ⋂ i : Fin m, ⋂ j : Fin n,
+          {X : Matrix (Fin m) (Fin n) ℝ | -β ≤ X i j} ∩
+            {X : Matrix (Fin m) (Fin n) ℝ | X i j ≤ β} := by
+    ext X
+    simp only [mem_linearBoxMatrixSet_iff, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_iInter,
+      abs_le]
+  rw [hset]
+  refine IsClosed.inter
+    (isClosed_eq (LinearMap.continuous_of_finiteDimensional 𝒜) continuous_const)
+    (isClosed_iInter fun i ↦ isClosed_iInter fun j ↦ ?_)
+  exact IsClosed.inter (isClosed_Ici.preimage (continuous_apply_apply i j))
+    (isClosed_Iic.preimage (continuous_apply_apply i j))
+
+/-- `linearBoxMatrixSet 𝒜 b β` is convex. -/
+theorem convex_linearBoxMatrixSet {m n : ℕ} {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (𝒜 : Matrix (Fin m) (Fin n) ℝ →ₗ[ℝ] V) (b : V) (β : ℝ) :
+    Convex ℝ (linearBoxMatrixSet 𝒜 b β) := by
+  intro X hX Y hY a c ha hc hac
+  rw [mem_linearBoxMatrixSet_iff] at hX hY ⊢
+  refine ⟨?_, fun i j ↦ ?_⟩
+  · rw [map_add, map_smul, map_smul, hX.1, hY.1, ← add_smul, hac, one_smul]
+  · simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+    calc |a * X i j + c * Y i j|
+        ≤ |a * X i j| + |c * Y i j| := abs_add_le _ _
+      _ = a * |X i j| + c * |Y i j| := by
+            rw [abs_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hc]
+      _ ≤ a * β + c * β :=
+            add_le_add (mul_le_mul_of_nonneg_left (hX.2 i j) ha)
+              (mul_le_mul_of_nonneg_left (hY.2 i j) hc)
+      _ = (a + c) * β := (add_mul a c β).symm
+      _ = β := by rw [hac, one_mul]
+
+/-- When `b = 0` and `0 ≤ β`, the zero matrix belongs to `linearBoxMatrixSet 𝒜 0 β`,
+so the set is nonempty. -/
+theorem linearBoxMatrixSet_nonempty_of_zero {m n : ℕ} {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (𝒜 : Matrix (Fin m) (Fin n) ℝ →ₗ[ℝ] V) {β : ℝ} (hβ : 0 ≤ β) :
+    (linearBoxMatrixSet 𝒜 0 β).Nonempty :=
+  ⟨0, map_zero 𝒜, fun _ _ ↦ by simpa using hβ⟩
+
 /-- The anisotropic Frobenius ellipsoid matrix constraint set
 `{X : Matrix (Fin m) (Fin n) ℝ | ∑ i, ∑ j, (w i j) ^ 2 * (X i j - X_c i j) ^ 2 ≤ rad ^ 2}`. -/
+@[nolint defsWithUnderscore]
 def frobeniusEllipsoidMatrixSet {m n : ℕ} (w : Matrix (Fin m) (Fin n) ℝ)
     (X_c : Matrix (Fin m) (Fin n) ℝ) (rad : ℝ) : Set (Matrix (Fin m) (Fin n) ℝ) :=
   {X | ∑ i, ∑ j, (w i j) ^ 2 * (X i j - X_c i j) ^ 2 ≤ rad ^ 2}
@@ -201,7 +289,7 @@ theorem frobeniusEllipsoidMatrixSet_def {m n : ℕ} (w : Matrix (Fin m) (Fin n) 
     (X_c : Matrix (Fin m) (Fin n) ℝ) (rad : ℝ) :
     frobeniusEllipsoidMatrixSet w X_c rad =
       {X : Matrix (Fin m) (Fin n) ℝ |
-        ∑ i, ∑ j, (w i j) ^ 2 * (X i j - X_c i j) ^ 2 ≤ rad ^ 2} :=
+        ∑ i, ∑ j, (w i j) ^ 2 * (X i j - X_c i j) ^ 2 ≤ rad ^ 2} := by
   rfl
 
 /-- Membership characterization for `frobeniusEllipsoidMatrixSet`. -/
@@ -283,6 +371,7 @@ end StructuralMatrixSets
 section ConstraintMetrics
 
 /-- Condition-number early-stopping metric `φ(A) = σ₀(A) / σ_{r-1}(A)` (zero when `min m n = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def condNumMetric {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   if h0 : 0 < min m n then
     sigmaVec A ⟨0, h0⟩ / sigmaVec A ⟨min m n - 1, Nat.sub_lt h0 zero_lt_one⟩
@@ -293,7 +382,7 @@ theorem condNumMetric_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     condNumMetric A =
       if h0 : 0 < min m n then
         sigmaVec A ⟨0, h0⟩ / sigmaVec A ⟨min m n - 1, Nat.sub_lt h0 zero_lt_one⟩
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- Evaluation of `condNumMetric` when `0 < min m n`. -/
@@ -320,6 +409,7 @@ theorem condNumMetric_le_iff {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (h0 : 
   rw [condNumMetric_of_pos A h0, div_le_iff₀ hsig]
 
 /-- Spectral spread metric `φ(A) = σ₀(A) - σ_{r-1}(A)` (zero when `min m n = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def spreadMetric {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   if h0 : 0 < min m n then
     sigmaVec A ⟨0, h0⟩ - sigmaVec A ⟨min m n - 1, Nat.sub_lt h0 zero_lt_one⟩
@@ -330,7 +420,7 @@ theorem spreadMetric_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     spreadMetric A =
       if h0 : 0 < min m n then
         sigmaVec A ⟨0, h0⟩ - sigmaVec A ⟨min m n - 1, Nat.sub_lt h0 zero_lt_one⟩
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- Evaluation of `spreadMetric` when `0 < min m n`. -/
@@ -373,6 +463,7 @@ theorem spreadMetric_le_iff_forall {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) 
     · exact hδ
 
 /-- Two-sided spectral box violation metric `φ(A) = max (σ₀(A) - u) (max (ℓ - σ_{r-1}(A)) 0)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def boxViolationMetric {m n : ℕ} (ℓ u : ℝ) (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   if h0 : 0 < min m n then
     max (sigmaVec A ⟨0, h0⟩ - u)
@@ -385,7 +476,7 @@ theorem boxViolationMetric_def {m n : ℕ} (ℓ u : ℝ) (A : Matrix (Fin m) (Fi
       if h0 : 0 < min m n then
         max (sigmaVec A ⟨0, h0⟩ - u)
           (max (ℓ - sigmaVec A ⟨min m n - 1, Nat.sub_lt h0 zero_lt_one⟩) 0)
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- Evaluation of `boxViolationMetric` when `0 < min m n`. -/
@@ -429,22 +520,24 @@ theorem boxViolationMetric_eq_zero_iff {m n : ℕ} (ℓ u : ℝ) (A : Matrix (Fi
       rfl
 
 /-- Weighted singular-value cap metric `φ(A) = ∑ i, w i * σ_i(A)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedCapMetric {m n : ℕ} (w : Fin (min m n) → ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   ∑ i, w i * sigmaVec A i
 
 /-- Definitional expansion of `weightedCapMetric`. -/
 theorem weightedCapMetric_def {m n : ℕ} (w : Fin (min m n) → ℝ) (A : Matrix (Fin m) (Fin n) ℝ) :
-    weightedCapMetric w A = ∑ i, w i * sigmaVec A i :=
+    weightedCapMetric w A = ∑ i, w i * sigmaVec A i := by
   rfl
 
 /-- Evaluation of `weightedCapMetric`. -/
 @[simp, grind =]
 theorem weightedCapMetric_apply {m n : ℕ} (w : Fin (min m n) → ℝ) (A : Matrix (Fin m) (Fin n) ℝ) :
-    weightedCapMetric w A = ∑ i, w i * sigmaVec A i :=
+    weightedCapMetric w A = ∑ i, w i * sigmaVec A i := by
   rfl
 
 /-- Polyhedral normalized-row metric `φ(A) = max_j (L *ᵥ σ(A))_j / b₀_j` (zero when `p = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def polyhedralMetric {p m n : ℕ} (L : Matrix (Fin p) (Fin (min m n)) ℝ)
     (b₀ : Fin p → ℝ) (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   if hp : 0 < p then
@@ -459,7 +552,7 @@ theorem polyhedralMetric_def {p m n : ℕ} (L : Matrix (Fin p) (Fin (min m n)) �
       if hp : 0 < p then
         Finset.sup' Finset.univ ⟨⟨0, hp⟩, Finset.mem_univ _⟩ fun j ↦
           (L *ᵥ (sigmaVec A).ofLp) j / b₀ j
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- Evaluation of `polyhedralMetric` when `0 < p`. -/
@@ -482,6 +575,7 @@ theorem polyhedralMetric_le_iff {p m n : ℕ} (L : Matrix (Fin p) (Fin (min m n)
     fun h ↦ Finset.sup'_le _ _ fun j _ ↦ (div_le_iff₀ (hb j)).mpr (h j)⟩
 
 /-- Lipschitz spectrum metric `φ(A) = max_i (σ_i(A) - σ_{i+1}(A))` (zero when `min m n ≤ 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def lipschitzSpectrumMetric {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   if h1 : 1 < min m n then
     Finset.sup' Finset.univ ⟨⟨0, Nat.sub_pos_of_lt h1⟩, Finset.mem_univ _⟩
@@ -498,7 +592,7 @@ theorem lipschitzSpectrumMetric_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
           fun i : Fin (min m n - 1) ↦
             sigmaVec A ⟨i.1, Nat.lt_of_lt_pred i.2⟩ -
               sigmaVec A ⟨i.1 + 1, Nat.add_lt_of_lt_sub i.2⟩
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- `lipschitzSpectrumMetric A` is nonnegative. -/
@@ -536,18 +630,19 @@ theorem lipschitzSpectrumMetric_le_iff {m n : ℕ} (A : Matrix (Fin m) (Fin n) �
       exact hδ
 
 /-- Spectral simplex metric `φ(A) = ∑ i, σ_i(A)` (nuclear norm). -/
+@[nolint defsWithUnderscore]
 noncomputable def simplexMetric {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   ∑ i, sigmaVec A i
 
 /-- Definitional expansion of `simplexMetric`. -/
 theorem simplexMetric_def {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
-    simplexMetric A = ∑ i, sigmaVec A i :=
+    simplexMetric A = ∑ i, sigmaVec A i := by
   rfl
 
 /-- Evaluation of `simplexMetric`. -/
 @[simp, grind =]
 theorem simplexMetric_apply {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
-    simplexMetric A = ∑ i, sigmaVec A i :=
+    simplexMetric A = ∑ i, sigmaVec A i := by
   rfl
 
 /-- `simplexMetric A` is nonnegative. -/
@@ -559,8 +654,8 @@ theorem simplexMetric_nonneg {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
 `|∑ i, σ_i(A) - z| ≤ tol * z`. -/
 theorem simplexEarlyStopCond_simplexMetric_iff {m n : ℕ} {z tol : ℝ}
     {A : Matrix (Fin m) (Fin n) ℝ} :
-    simplexEarlyStopCond simplexMetric z tol A ↔ |(∑ i, sigmaVec A i) - z| ≤ tol * z :=
-  Iff.rfl
+    simplexEarlyStopCond simplexMetric z tol A ↔ |(∑ i, sigmaVec A i) - z| ≤ tol * z := by
+  rw [simplexEarlyStopCond_iff, simplexMetric_apply]
 
 end ConstraintMetrics
 
@@ -570,6 +665,7 @@ section Applications
 
 /-- Feasibility predicate for preconditioning to a target condition number `κ_max`
 (Appendix A.1): `X ∈ K_struct` and `σ₀(X) ≤ κ_max * σ_{r-1}(X)`. -/
+@[nolint defsWithUnderscore]
 def preconditioningFeasible {m n : ℕ} (K_struct : Set (Matrix (Fin m) (Fin n) ℝ))
     (κ_max : ℝ) (X : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   X ∈ K_struct ∧ ∀ (h0 : 0 < min m n),
@@ -580,11 +676,11 @@ theorem preconditioningFeasible_def {m n : ℕ} (K_struct : Set (Matrix (Fin m) 
     (κ_max : ℝ) (X : Matrix (Fin m) (Fin n) ℝ) :
     preconditioningFeasible K_struct κ_max X =
       (X ∈ K_struct ∧ ∀ (h0 : 0 < min m n),
-        sigmaVec X ⟨0, h0⟩ ≤ κ_max * sigmaVec X ⟨min m n - 1, Nat.sub_lt h0 zero_lt_one⟩) :=
+        sigmaVec X ⟨0, h0⟩ ≤ κ_max * sigmaVec X ⟨min m n - 1, Nat.sub_lt h0 zero_lt_one⟩) := by
   rfl
 
 /-- Membership characterization for `preconditioningFeasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem preconditioningFeasible_iff {m n : ℕ} {K_struct : Set (Matrix (Fin m) (Fin n) ℝ)}
     {κ_max : ℝ} {X : Matrix (Fin m) (Fin n) ℝ} :
     preconditioningFeasible K_struct κ_max X ↔
@@ -593,54 +689,71 @@ theorem preconditioningFeasible_iff {m n : ℕ} {K_struct : Set (Matrix (Fin m) 
   Iff.rfl
 
 /-- Identification of `preconditioningFeasible` as intersection membership
-`X ∈ K_struct ∩ spectralMatrixSet m n S_κ` (Appendix A.1). -/
+`X ∈ K_struct ∩ spectralMatrixSet m n (condNumSpectralSet (min m n) κ_max)` (Appendix A.1). -/
 theorem preconditioningFeasible_iff_mem_inter {m n : ℕ}
     (K_struct : Set (Matrix (Fin m) (Fin n) ℝ)) (κ_max : ℝ) (X : Matrix (Fin m) (Fin n) ℝ) :
     preconditioningFeasible K_struct κ_max X ↔
-      X ∈ K_struct ∩
-        spectralMatrixSet m n
-          {s | ∀ (h0 : 0 < min m n),
-            s ⟨0, h0⟩ ≤ κ_max * s ⟨min m n - 1, Nat.sub_lt h0 zero_lt_one⟩} :=
-  Iff.rfl
+      X ∈ K_struct ∩ spectralMatrixSet m n (condNumSpectralSet (min m n) κ_max) := by
+  simp only [preconditioningFeasible_iff, Set.mem_inter_iff, mem_spectralMatrixSet_iff,
+    mem_condNumSpectralSet_iff]
+  exact ⟨fun ⟨hK, hκ⟩ ↦ ⟨hK, sigmaVec_mem_orderedNonnegCone X, hκ⟩,
+    fun ⟨hK, _, hκ⟩ ↦ ⟨hK, hκ⟩⟩
 
 /-- Feasibility predicate for weighted nuclear-norm low-rank recovery (Appendix A.2):
-`A_lin * X = b`, `|X i j| ≤ β` entrywise, and `∑ i, w i * σ_i(X) ≤ τ`. -/
-def wnnmFeasible {p m n : ℕ} (A_lin : Matrix (Fin p) (Fin m) ℝ)
-    (b : Matrix (Fin p) (Fin n) ℝ) (β : ℝ) (w : Fin (min m n) → ℝ) (τ : ℝ)
-    (X : Matrix (Fin m) (Fin n) ℝ) : Prop :=
-  A_lin * X = b ∧ (∀ i j, |X i j| ≤ β) ∧ ∑ i, w i * sigmaVec X i ≤ τ
+`𝒜 X = b`, `|X i j| ≤ β` entrywise, and `∑ i, w i * σ_i(X) ≤ τ`. -/
+@[nolint defsWithUnderscore]
+def wnnmFeasible {m n : ℕ} {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (𝒜 : Matrix (Fin m) (Fin n) ℝ →ₗ[ℝ] V) (b : V) (β : ℝ)
+    (w : Fin (min m n) → ℝ) (τ : ℝ) (X : Matrix (Fin m) (Fin n) ℝ) : Prop :=
+  𝒜 X = b ∧ (∀ i j, |X i j| ≤ β) ∧ ∑ i, w i * sigmaVec X i ≤ τ
 
 /-- Definitional expansion of `wnnmFeasible`. -/
-theorem wnnmFeasible_def {p m n : ℕ} (A_lin : Matrix (Fin p) (Fin m) ℝ)
-    (b : Matrix (Fin p) (Fin n) ℝ) (β : ℝ) (w : Fin (min m n) → ℝ) (τ : ℝ)
-    (X : Matrix (Fin m) (Fin n) ℝ) :
-    wnnmFeasible A_lin b β w τ X =
-      (A_lin * X = b ∧ (∀ i j, |X i j| ≤ β) ∧ ∑ i, w i * sigmaVec X i ≤ τ) :=
+theorem wnnmFeasible_def {m n : ℕ} {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (𝒜 : Matrix (Fin m) (Fin n) ℝ →ₗ[ℝ] V) (b : V) (β : ℝ)
+    (w : Fin (min m n) → ℝ) (τ : ℝ) (X : Matrix (Fin m) (Fin n) ℝ) :
+    wnnmFeasible 𝒜 b β w τ X =
+      (𝒜 X = b ∧ (∀ i j, |X i j| ≤ β) ∧ ∑ i, w i * sigmaVec X i ≤ τ) := by
   rfl
 
 /-- Membership characterization for `wnnmFeasible`. -/
-@[simp, grind =]
-theorem wnnmFeasible_iff {p m n : ℕ} {A_lin : Matrix (Fin p) (Fin m) ℝ}
-    {b : Matrix (Fin p) (Fin n) ℝ} {β : ℝ} {w : Fin (min m n) → ℝ} {τ : ℝ}
-    {X : Matrix (Fin m) (Fin n) ℝ} :
-    wnnmFeasible A_lin b β w τ X ↔
-      A_lin * X = b ∧ (∀ i j, |X i j| ≤ β) ∧ ∑ i, w i * sigmaVec X i ≤ τ :=
+@[grind =]
+theorem wnnmFeasible_iff {m n : ℕ} {V : Type*} [AddCommGroup V] [Module ℝ V]
+    {𝒜 : Matrix (Fin m) (Fin n) ℝ →ₗ[ℝ] V} {b : V} {β : ℝ}
+    {w : Fin (min m n) → ℝ} {τ : ℝ} {X : Matrix (Fin m) (Fin n) ℝ} :
+    wnnmFeasible 𝒜 b β w τ X ↔
+      𝒜 X = b ∧ (∀ i j, |X i j| ≤ β) ∧ ∑ i, w i * sigmaVec X i ≤ τ :=
   Iff.rfl
 
 /-- Identification of `wnnmFeasible` as intersection membership
-`X ∈ affineBoxMatrixSet A_lin b β ∩ spectralMatrixSet m n {s | ∑ i, w i * s i ≤ τ}`
+`X ∈ linearBoxMatrixSet 𝒜 b β ∩ spectralMatrixSet m n (weightedCapSpectralSet w τ)`
 (Appendix A.2). -/
-theorem wnnmFeasible_iff_mem_inter {p m n : ℕ} (A_lin : Matrix (Fin p) (Fin m) ℝ)
-    (b : Matrix (Fin p) (Fin n) ℝ) (β : ℝ) (w : Fin (min m n) → ℝ) (τ : ℝ)
-    (X : Matrix (Fin m) (Fin n) ℝ) :
-    wnnmFeasible A_lin b β w τ X ↔
+theorem wnnmFeasible_iff_mem_inter {m n : ℕ} {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (𝒜 : Matrix (Fin m) (Fin n) ℝ →ₗ[ℝ] V) (b : V) (β : ℝ)
+    (w : Fin (min m n) → ℝ) (τ : ℝ) (X : Matrix (Fin m) (Fin n) ℝ) :
+    wnnmFeasible 𝒜 b β w τ X ↔
+      X ∈ linearBoxMatrixSet 𝒜 b β ∩
+        spectralMatrixSet m n (weightedCapSpectralSet w τ) := by
+  simp only [wnnmFeasible_iff, Set.mem_inter_iff, mem_linearBoxMatrixSet_iff,
+    mem_spectralMatrixSet_iff, mem_weightedCapSpectralSet_iff]
+  exact ⟨fun ⟨hA, hbox, hτ⟩ ↦ ⟨⟨hA, hbox⟩, sigmaVec_mem_orderedNonnegCone X, hτ⟩,
+    fun ⟨⟨hA, hbox⟩, _, hτ⟩ ↦ ⟨hA, hbox, hτ⟩⟩
+
+/-- Specialization of `wnnmFeasible` to left matrix multiplication `X ↦ A_lin * X`. -/
+theorem wnnmFeasible_mulLeft_iff_mem_inter {p m n : ℕ}
+    (A_lin : Matrix (Fin p) (Fin m) ℝ) (b : Matrix (Fin p) (Fin n) ℝ) (β : ℝ)
+    (w : Fin (min m n) → ℝ) (τ : ℝ) (X : Matrix (Fin m) (Fin n) ℝ) :
+    wnnmFeasible
+        { toFun := (A_lin * ·)
+          map_add' := Matrix.mul_add A_lin
+          map_smul' := fun c Y ↦ Matrix.mul_smul A_lin c Y }
+        b β w τ X ↔
       X ∈ affineBoxMatrixSet A_lin b β ∩
-        spectralMatrixSet m n {s | ∑ i, w i * s i ≤ τ} := by
-  simp only [wnnmFeasible_iff, Set.mem_inter_iff, mem_affineBoxMatrixSet_iff,
-    mem_spectralMatrixSet_iff, Set.mem_ofPred_eq, abs_le, and_assoc]
+        spectralMatrixSet m n (weightedCapSpectralSet w τ) := by
+  rw [wnnmFeasible_iff_mem_inter, affineBoxMatrixSet_eq_linearBoxMatrixSet]
 
 /-- Feasibility predicate for gain shaping of system matrices (Appendix A.3):
 `X ∈ K_patt` and `ℓ ≤ σ_i(X) ≤ u` for all `i`. -/
+@[nolint defsWithUnderscore]
 def gainShapingFeasible {m n : ℕ} (K_patt : Set (Matrix (Fin m) (Fin n) ℝ))
     (ℓ u : ℝ) (X : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   X ∈ K_patt ∧ ∀ i : Fin (min m n), ℓ ≤ sigmaVec X i ∧ sigmaVec X i ≤ u
@@ -649,11 +762,11 @@ def gainShapingFeasible {m n : ℕ} (K_patt : Set (Matrix (Fin m) (Fin n) ℝ))
 theorem gainShapingFeasible_def {m n : ℕ} (K_patt : Set (Matrix (Fin m) (Fin n) ℝ))
     (ℓ u : ℝ) (X : Matrix (Fin m) (Fin n) ℝ) :
     gainShapingFeasible K_patt ℓ u X =
-      (X ∈ K_patt ∧ ∀ i : Fin (min m n), ℓ ≤ sigmaVec X i ∧ sigmaVec X i ≤ u) :=
+      (X ∈ K_patt ∧ ∀ i : Fin (min m n), ℓ ≤ sigmaVec X i ∧ sigmaVec X i ≤ u) := by
   rfl
 
 /-- Membership characterization for `gainShapingFeasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem gainShapingFeasible_iff {m n : ℕ} {K_patt : Set (Matrix (Fin m) (Fin n) ℝ)}
     {ℓ u : ℝ} {X : Matrix (Fin m) (Fin n) ℝ} :
     gainShapingFeasible K_patt ℓ u X ↔
@@ -661,12 +774,15 @@ theorem gainShapingFeasible_iff {m n : ℕ} {K_patt : Set (Matrix (Fin m) (Fin n
   Iff.rfl
 
 /-- Identification of `gainShapingFeasible` as intersection membership
-`X ∈ K_patt ∩ spectralMatrixSet m n {s | ∀ i, ℓ ≤ s i ∧ s i ≤ u}` (Appendix A.3). -/
+`X ∈ K_patt ∩ spectralMatrixSet m n (uniformBoxSpectralSet (min m n) ℓ u)` (Appendix A.3). -/
 theorem gainShapingFeasible_iff_mem_inter {m n : ℕ}
     (K_patt : Set (Matrix (Fin m) (Fin n) ℝ)) (ℓ u : ℝ) (X : Matrix (Fin m) (Fin n) ℝ) :
     gainShapingFeasible K_patt ℓ u X ↔
-      X ∈ K_patt ∩ spectralMatrixSet m n {s | ∀ i, ℓ ≤ s i ∧ s i ≤ u} :=
-  Iff.rfl
+      X ∈ K_patt ∩ spectralMatrixSet m n (uniformBoxSpectralSet (min m n) ℓ u) := by
+  simp only [gainShapingFeasible_iff, Set.mem_inter_iff, mem_spectralMatrixSet_iff,
+    mem_uniformBoxSpectralSet_iff]
+  exact ⟨fun ⟨hK, hband⟩ ↦ ⟨hK, sigmaVec_mem_orderedNonnegCone X, hband⟩,
+    fun ⟨hK, _, hband⟩ ↦ ⟨hK, hband⟩⟩
 
 /-- The Euclidean operator norm of `X` equals its leading singular value `σ₀(X)` whenever
 `0 < min m n`. -/

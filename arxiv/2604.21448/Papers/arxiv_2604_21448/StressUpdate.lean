@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Three-Regime Viscoelastic–Viscoplastic Stress-Update Algorithm (`arxiv-2604.21448`)
 
-Formalizes Section 3.2 (`\label{sec:modeling}`, lines 622–695) of Chandra, Dunatunga, and Kamrin
+Formalizes Section 3.2 (lines 622–695) of Chandra, Dunatunga, and Kamrin
 (2026), `arXiv:2604.21448v3`:
 
 1. Incremental deformation kinematics, semi-implicit Jaumann elastic predictor, and rotationally
@@ -62,7 +62,7 @@ All declarations are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `article.tex` (`\label{sec:modeling}`, Section 3.2, lines
+* `article.tex` (Section 3.2, lines
   622–695):
   - Semi-implicit stress integration and trial predictor (lines 624–642): `incrementalDefGrad`,
     `updatedDefGrad`, `semiImplicitStressStep`, `jaumannElasticPredictor`,

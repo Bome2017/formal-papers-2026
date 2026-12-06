@@ -59,33 +59,33 @@ Generating Function for Row-Convex Polyominoes* (`arXiv:2605.03203v1`,
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2, Definition 2.1 & Remark 2.1 (lines 277–290): `partitionCount`, `partitionCount_one`,
+  - Section 3, Definition 3.1 & Remark 3.1 (lines 277–290): `partitionCount`, `partitionCount_one`,
     `NonincreasingPartSeq`, `partitionEquivNonincreasingSeq`.
-  - Section 2, Proposition 2.1 (lines 292–297): `partitionCount_two_ne_conv_sum`,
+  - Section 3, Proposition 3.1 (lines 292–297): `partitionCount_two_ne_conv_sum`,
     `not_forall_partitionCount_conv_recurrence`, `eq_catalan_sub_one_of_conv_recurrence`,
     `restrictedPartitions`, `restrictedPartitionCount`, `restrictedPartitionCount_recurrence`.
-  - Section 3, Definition 3.1 (lines 448–466): `AllPartsEqual`, `permFactor`,
+  - Section 4, Definition 4.1 (lines 448–466): `AllPartsEqual`, `permFactor`,
     `permFactor_eq_multinomial`, `prod_count_factorial_dvd_card_factorial`,
     `card_list_of_multiset_eq`, `card_composition_fiber_eq_permFactor`.
-  - Section 3, Theorem 3.1 (`\label{teo:teorema}`, lines 468–494) and Section 5.1 (lines
-    548–558): `factoredPartitionSum`, `factoredPartitionSum_four`,
+  - Section 4, Theorem 4.1 (lines 468–494) and Section 6.1 (lines 548–558):
+    `factoredPartitionSum`, `factoredPartitionSum_four`,
     `factoredPartitionSum_four_ne_rowConvexCount`,
     `compShiftProd_eq_of_card_le_two_or_allPartsEqual`, `factoredPartitionSum_one`,
     `factoredPartitionSum_two`, `factoredPartitionSum_three`,
     `rowConvexCount_eq_sum_partition_permutations`.
-  - Section 5.4, Algorithm 1 (`\label{alg:row_convex}`, lines 715–753): `algPartitionsAux`,
+  - Section 6.4, Algorithm 1 (lines 715–753): `algPartitionsAux`,
     `algPartitions`, `algDistinctPermutations`, `algRowConvex`, `algRowConvex_eq_rowConvexCount`.
 
 ## Formalization Notes
 
-- **Section 2, Proposition 2.1 (lines 292–297)**: The stated quadratic convolution recurrence
+- **Section 3, Proposition 3.1 (lines 292–297)**: The stated quadratic convolution recurrence
   $P(N) = \sum_{K=1}^{N-1} P(K) P(N - K)$ for $N \ge 2$ fails at $N = 2$, where
   $P(2) = 2 \ne 1 = P(1) P(1)$ (`partitionCount_two_ne_conv_sum`,
   `not_forall_partitionCount_conv_recurrence`); with $f(1) = 1$, this recurrence instead defines
   shifted Catalan numbers $f(N) = C_{N-1}$ (`eq_catalan_sub_one_of_conv_recurrence`). The genuine
   partition recurrence conditions on the maximum part (`restrictedPartitionCount_recurrence`),
   matching the recursive generator in Algorithm 1.
-- **Section 3, Theorem 3.1 (`\label{teo:teorema}`, lines 468–476)**: Because the consecutive row
+- **Section 4, Theorem 4.1 (lines 468–476)**: Because the consecutive row
   shift product $\prod_{i=1}^{\ell - 1} (\pi_i + \pi_{i+1} - 1)$ depends on the ordering of parts
   when $\ell \ge 3$ and parts are not all equal (for instance, for $(2, 1, 1)$ at $N = 4$, the
   permutations $(2, 1, 1)$ and $(1, 1, 2)$ have shift product $2$ whereas $(1, 2, 1)$ has shift
@@ -93,7 +93,7 @@ Generating Function for Row-Convex Polyominoes* (`arXiv:2605.03203v1`,
   yields $17 \ne 19 = S_{\mathrm{row}}(4)$ (`factoredPartitionSum_four_ne_rowConvexCount`).
   Summing the shift product over all distinct permutations of each partition yields the exact
   count `rowConvexCount N` (`rowConvexCount_eq_sum_partition_permutations`), which is what
-  Section 5.1 and Algorithm 1 actually compute (`algRowConvex_eq_rowConvexCount`).
+  Section 6.1 and Algorithm 1 actually compute (`algRowConvex_eq_rowConvexCount`).
 -/
 
 public section
@@ -103,6 +103,7 @@ namespace Papers.arxiv_2605_03203
 /-! ### Integer Partitions and Nonincreasing Tuple Representation -/
 
 /-- Total number $P(N)$ of integer partitions of $N$. -/
+@[nolint defsWithUnderscore]
 def partitionCount (N : ℕ) : ℕ :=
   Fintype.card (Nat.Partition N)
 
@@ -117,11 +118,13 @@ lemma partitionCount_def (N : ℕ) : partitionCount N = Fintype.card (Nat.Partit
   rw [partitionCount_def, Fintype.card_unique]
 
 /-- Subtype of nonincreasing lists of positive integers summing to $N$. -/
+@[nolint defsWithUnderscore]
 abbrev NonincreasingPartSeq (N : ℕ) : Type :=
   {l : List ℕ // l.Pairwise (· ≥ ·) ∧ (∀ x ∈ l, 1 ≤ x) ∧ l.sum = N}
 
 /-- Canonical equivalence between integer partitions `Nat.Partition N` and nonincreasing lists of
 positive integers summing to $N$ (`NonincreasingPartSeq N`). -/
+@[nolint defsWithUnderscore]
 def partitionEquivNonincreasingSeq (N : ℕ) : Nat.Partition N ≃ NonincreasingPartSeq N where
   toFun μ :=
     ⟨μ.parts.sort (· ≥ ·), Multiset.pairwise_sort μ.parts (· ≥ ·),
@@ -144,6 +147,7 @@ def partitionEquivNonincreasingSeq (N : ℕ) : Nat.Partition N ≃ Nonincreasing
 
 /-- Scoped `Fintype` instance on `NonincreasingPartSeq N` transferred along
 `partitionEquivNonincreasingSeq N`. -/
+@[nolint defsWithUnderscore]
 scoped instance instFintypeNonincreasingPartSeq (N : ℕ) : Fintype (NonincreasingPartSeq N) :=
   Fintype.ofEquiv (Nat.Partition N) (partitionEquivNonincreasingSeq N)
 
@@ -157,6 +161,7 @@ private lemma symm_partitionEquiv_parts {N : ℕ} (x : NonincreasingPartSeq N) :
 /-! ### Restricted Partitions, Maximum-Part Recurrence, and Convolution Analysis -/
 
 /-- `Finset` of integer partitions of $n$ whose parts are all at most $m$. -/
+@[nolint defsWithUnderscore]
 def restrictedPartitions (n m : ℕ) : Finset (Nat.Partition n) :=
   Finset.univ.filter fun μ ↦ ∀ x ∈ μ.parts, x ≤ m
 
@@ -168,6 +173,7 @@ lemma restrictedPartitions_def (n m : ℕ) :
   rw [restrictedPartitions_def, Finset.mem_filter, and_iff_right (Finset.mem_univ μ)]
 
 /-- Number of integer partitions of $n$ whose parts are all at most $m$. -/
+@[nolint defsWithUnderscore]
 def restrictedPartitionCount (n m : ℕ) : ℕ :=
   (restrictedPartitions n m).card
 
@@ -301,6 +307,7 @@ theorem eq_catalan_sub_one_of_conv_recurrence {f : ℕ → ℕ} (h1 : f 1 = 1)
 /-! ### Permutation Factor and Exact Composition Fiber Cardinality -/
 
 /-- Predicate asserting that all parts of an integer partition `μ : Nat.Partition N` are equal. -/
+@[nolint defsWithUnderscore]
 def AllPartsEqual {N : ℕ} (μ : Nat.Partition N) : Prop :=
   ∀ a ∈ μ.parts, ∀ b ∈ μ.parts, a = b
 
@@ -311,12 +318,14 @@ lemma allPartsEqual_def {N : ℕ} (μ : Nat.Partition N) :
     AllPartsEqual μ ↔ ∀ a ∈ μ.parts, ∀ b ∈ μ.parts, a = b := by rfl
 
 /-- Computable `Decidable` instance on `AllPartsEqual μ`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableAllPartsEqual {N : ℕ} (μ : Nat.Partition N) : Decidable (AllPartsEqual μ) :=
   decidable_of_iff (∀ a ∈ μ.parts.toFinset, ∀ b ∈ μ.parts.toFinset, a = b)
     (by simp only [allPartsEqual_iff, Multiset.mem_toFinset])
 
 /-- Permutation factor $\Phi(\mu)$ of an integer partition `μ : Nat.Partition N`, equal to $1$ when
 all parts of `μ` are equal and $\ell(\mu)! / \prod_{v} m_v!$ otherwise. -/
+@[nolint defsWithUnderscore]
 def permFactor {N : ℕ} (μ : Nat.Partition N) : ℕ :=
   if AllPartsEqual μ then 1
   else μ.parts.card.factorial / (∏ v ∈ μ.parts.toFinset, (μ.parts.count v).factorial)
@@ -353,6 +362,7 @@ theorem permFactor_eq_multinomial {N : ℕ} (μ : Nat.Partition N) :
 
 /-- Scoped finite subtype instance on lists whose underlying multiset equals `m`, enumerated via
 `(m.sort (· ≤ ·)).permutations.toFinset`. -/
+@[nolint defsWithUnderscore]
 scoped instance instFintypeListOfMultisetEq (m : Multiset ℕ) :
     Fintype {l : List ℕ // Multiset.ofList l = m} :=
   Fintype.subtype ((m.sort (· ≤ ·)).permutations.toFinset) fun l ↦ by
@@ -457,6 +467,7 @@ theorem card_list_of_multiset_eq (m : Multiset ℕ) :
 
 /-- Bijection between the composition fiber over `μ : Nat.Partition N` and lists whose underlying
 multiset equals `μ.parts`. -/
+@[nolint defsWithUnderscore]
 def compositionFiberEquivList {N : ℕ} (μ : Nat.Partition N) :
     {c : Composition N // Nat.Partition.ofComposition N c = μ} ≃
       {l : List ℕ // Multiset.ofList l = μ.parts} where
@@ -483,6 +494,7 @@ theorem card_composition_fiber_eq_permFactor {N : ℕ} (μ : Nat.Partition N) :
 
 /-- Factored partition sum $\sum_{\mu \in \mathcal{P}(N)} \Phi(\mu) \prod_{i=1}^{\ell(\mu)-1}
 (\lambda_i + \lambda_{i+1} - 1)$ evaluated on the nonincreasing part sequence of each partition. -/
+@[nolint defsWithUnderscore]
 def factoredPartitionSum (N : ℕ) : ℕ :=
   ∑ μ : Nat.Partition N, permFactor μ * listShiftProd (μ.parts.sort (· ≥ ·))
 
@@ -609,21 +621,25 @@ private def algPartitionsFuel : ℕ → ℕ → ℕ → List (List ℕ)
 
 /-- Auxiliary top-down generator of nonincreasing positive integer sequences summing to $n$ with
 all parts at most `maxPart`. -/
+@[nolint defsWithUnderscore]
 def algPartitionsAux (n maxPart : ℕ) : List (List ℕ) :=
   algPartitionsFuel n n maxPart
 
 /-- Executable top-down partition generator returning all nonincreasing positive integer tuples
 summing to $N$. -/
+@[nolint defsWithUnderscore]
 def algPartitions (N : ℕ) : List (List ℕ) :=
   algPartitionsAux N N
 
 /-- Executable distinct-permutation generator on lists of natural numbers. -/
+@[nolint defsWithUnderscore]
 def algDistinctPermutations (seq : List ℕ) : List (List ℕ) :=
   seq.permutations.dedup
 
 /-- Executable row-convex polyomino enumeration algorithm summing `listShiftProd` over `[p]` when
 all parts of `p` are equal and over `algDistinctPermutations p` otherwise, for each
 `p ∈ algPartitions N`. -/
+@[nolint defsWithUnderscore]
 def algRowConvex (N : ℕ) : ℕ :=
   ((algPartitions N).map fun p ↦
     let sequences := if ∀ x ∈ p, ∀ y ∈ p, x = y then [p] else algDistinctPermutations p

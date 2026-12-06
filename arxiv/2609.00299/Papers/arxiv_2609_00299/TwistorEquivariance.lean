@@ -18,29 +18,29 @@ import Mathlib.Tactic.Ring
 /-!
 # Twistor Real Structure, Complex Conjugation, and Hopf Equivariance on $\mathscr{C}_\infty$
 
-This module formalizes Sections 4.4, 5,
+This module formalizes Sections 4, 5,
 and 6 (Frobenius convolution, spatial core $\Omega_{\mathrm{spatial}}(K) \cong K^\times$, Hopf
 coactions, and Simpson's twisted equivariance) of Alain Connes and Caterina Consani, *The Absolute
 Twistor Line and the Geometry of $\overline{\mathrm{Spec}\,\mathbf{Z}}$*.
 
 ## Main declarations
 
-- Section 4.4: `weylOnePoint`, `alphaXF12Points`, `cInftySetoid`,
+- Section 4 (`CC.tex:861-900`): `weylOnePoint`, `alphaXF12Points`, `cInftySetoid`,
   `CInftyPoints`, `cInftyPointsEquivOnePoint`, `cInftyComplexEquiv`, `cInftyComplexEquivCP1`.
-- Section 5: `emMap`, `emOverF12Map`, `ringHomXF12Points`,
+- Section 5 (Theorem 5.1, `CC.tex:904-1035`): `emMap`, `emOverF12Map`, `ringHomXF12Points`,
   `conjXF12Points`, `conjCInftyPoints`, `cInftyComplexEquiv_conjCInftyPoints`,
   `cInftyComplexEquivCP1_conjCInftyPoints`, `conjCInftyPoints_ne_self`,
   `cInftyComplexEquiv_conj_symm_eq`, `contMDiff_conjCInftyPoints_via_equiv`,
   `mfderiv_conjCInftyPoints_via_equiv_smul`, `not_mdifferentiableAt_conjCInftyPoints_via_equiv`,
   `mdifferentiable_conj_comp_conjCInftyPoints_via_equiv`.
-- Section 6: `f12Frobenius_comp_point`, `omegaSpatialEquiv`, `omegaSpatialComplexEquiv`,
-  `xPlusCoaction`, `xMinusCoaction`, `xGenericCoaction`, `omegaSmulXF12Points`,
-  `instMulActionOmegaXF12Points`, `cInftySheet1Section`, `omegaSmulCInftyPoints`,
-  `cInftyComplexEquiv_omegaSmul`, `simpson_twisted_equivariance`.
+- Section 6 (`CC.tex:1037-1052`): `f12Frobenius_comp_point`, `omegaSpatialEquiv`,
+  `omegaSpatialComplexEquiv`, `xPlusCoaction`, `xMinusCoaction`, `xGenericCoaction`,
+  `omegaSmulXF12Points`, `instMulActionOmegaXF12Points`, `cInftySheet1Section`,
+  `omegaSmulCInftyPoints`, `cInftyComplexEquiv_omegaSmul`, `simpson_twisted_equivariance`.
 
 ## Source correspondence
 
-Citing `CC.tex` (`arXiv:2609.00299`): Sections 4.4, 5, and 6.
+Citing `CC.tex` (`arXiv:2609.00299`): Sections 4, 5 (Theorem 5.1), and 6.
 
 ## Formalization notes
 
@@ -152,8 +152,8 @@ private def mkXF12Endo {K : Type u} [Field K] (f2 : OnePoint K → OnePoint K)
   let _ := Classical.propDecidable
   if hsqrt : ∃ iK : K, iK ^ 2 = -1 then
     if hchar : ringChar K = 2 then
-      (xF12PointsEquivOnePoint_of_charTwo hchar).symm
-        (f2 (xF12PointsEquivOnePoint_of_charTwo hchar p))
+      (xF12PointsEquivOnePointOfCharTwo hchar).symm
+        (f2 (xF12PointsEquivOnePointOfCharTwo hchar p))
     else
       let e := xF12PointsEquivSumOnePoint hchar hsqrt.choose hsqrt.choose_spec
       e.symm (fSum hsqrt.choose (e p))
@@ -162,8 +162,8 @@ private def mkXF12Endo {K : Type u} [Field K] (f2 : OnePoint K → OnePoint K)
 private lemma mkXF12Endo_charTwo {K : Type u} [Field K] (hchar : ringChar K = 2)
     (f2 : OnePoint K → OnePoint K)
     (fSum : K → OnePoint K ⊕ OnePoint K → OnePoint K ⊕ OnePoint K) (p : XF12Points K) :
-    xF12PointsEquivOnePoint_of_charTwo hchar (mkXF12Endo f2 fSum p) =
-      f2 (xF12PointsEquivOnePoint_of_charTwo hchar p) := by
+    xF12PointsEquivOnePointOfCharTwo hchar (mkXF12Endo f2 fSum p) =
+      f2 (xF12PointsEquivOnePointOfCharTwo hchar p) := by
   dsimp only [mkXF12Endo]
   rw [dite_eq_left_of_eq_true (eq_true (exists_sqrt_neg_one_of_charTwo hchar)),
     dite_eq_left_of_eq_true (eq_true hchar), Equiv.apply_symm_apply]
@@ -187,14 +187,14 @@ private lemma mkXF12Endo_sumOnePoint {K : Type u} [Field K] (hchar : ringChar K 
 
 private lemma xF12Points_eq_of_charts {K : Type u} [Field K] {p q : XF12Points K}
     (h2 : ∀ hchar : ringChar K = 2,
-      xF12PointsEquivOnePoint_of_charTwo hchar p = xF12PointsEquivOnePoint_of_charTwo hchar q)
+      xF12PointsEquivOnePointOfCharTwo hchar p = xF12PointsEquivOnePointOfCharTwo hchar q)
     (hsum : ∀ (hchar : ringChar K ≠ 2) (iK : K) (hiK : iK ^ 2 = -1),
       xF12PointsEquivSumOnePoint hchar iK hiK p = xF12PointsEquivSumOnePoint hchar iK hiK q) :
     p = q := by
   classical
   by_cases hsqrt : ∃ iK : K, iK ^ 2 = -1
   · by_cases hchar : ringChar K = 2
-    · exact (xF12PointsEquivOnePoint_of_charTwo hchar).injective (h2 hchar)
+    · exact (xF12PointsEquivOnePointOfCharTwo hchar).injective (h2 hchar)
     · exact (xF12PointsEquivSumOnePoint hchar hsqrt.choose hsqrt.choose_spec).injective
         (hsum hchar hsqrt.choose hsqrt.choose_spec)
   · exact (isEmpty_xF12Points_of_no_sqrt_neg_one hsqrt).elim p
@@ -241,12 +241,12 @@ theorem alphaXF12Points_eq_weyl_of {K : Type u} [Field K] (hchar : ringChar K �
       Sum.inl (weylOnePoint z) := by
   rw [alphaXF12Points_eq_weyl_of hchar iK hiK, Equiv.apply_symm_apply]; rfl
 
-/-- In characteristic $2$, `alphaXF12Points` acts on `xF12PointsEquivOnePoint_of_charTwo` via
+/-- In characteristic $2$, `alphaXF12Points` acts on `xF12PointsEquivOnePointOfCharTwo` via
 `weylOnePoint` ($z \mapsto z^{-1}$). -/
 theorem alphaXF12Points_charTwo {K : Type u} [Field K] (hchar : ringChar K = 2)
     (p : XF12Points K) :
-    xF12PointsEquivOnePoint_of_charTwo hchar (alphaXF12Points p) =
-      weylOnePoint (xF12PointsEquivOnePoint_of_charTwo hchar p) :=
+    xF12PointsEquivOnePointOfCharTwo hchar (alphaXF12Points p) =
+      weylOnePoint (xF12PointsEquivOnePointOfCharTwo hchar p) :=
   mkXF12Endo_charTwo hchar weylOnePoint (fun _ ↦ alphaSumOnePoint) p
 
 @[simp, grind =] theorem alphaXF12Points_alphaXF12Points {K : Type u} [Field K]
@@ -584,12 +584,12 @@ theorem ringHomXF12Points_eq_sumOnePoint_of_neg {K : Type u} [Field K] (hchar : 
   rw [ringHomXF12Points_eq_sumOnePoint hchar iK hiK, ite_eq_right_iff.mpr fun h ↦
     absurd (hf.symm.trans h) (neg_ne_self_of_ringChar_ne_two_sq hchar hiK)]
 
-/-- In characteristic $2$, `ringHomXF12Points f` acts on `xF12PointsEquivOnePoint_of_charTwo` via
+/-- In characteristic $2$, `ringHomXF12Points f` acts on `xF12PointsEquivOnePointOfCharTwo` via
 `OnePoint.map f`. -/
 theorem ringHomXF12Points_charTwo {K : Type u} [Field K] (hchar : ringChar K = 2)
     (f : K →+* K) (p : XF12Points K) :
-    xF12PointsEquivOnePoint_of_charTwo hchar (ringHomXF12Points f p) =
-      OnePoint.map f (xF12PointsEquivOnePoint_of_charTwo hchar p) :=
+    xF12PointsEquivOnePointOfCharTwo hchar (ringHomXF12Points f p) =
+      OnePoint.map f (xF12PointsEquivOnePointOfCharTwo hchar p) :=
   mkXF12Endo_charTwo hchar (OnePoint.map f) (ringHomSumOnePoint f) p
 
 /-- Galois action commutes with $\alpha$ on $\mathcal{X}(K)$ (`CC.tex:982-984`). -/
@@ -609,7 +609,7 @@ theorem ringHomXF12Points_alpha_comm {K : Type u} [Field K] (f : K →+* K) (p :
     ringHomXF12Points (RingHom.id K) p = p :=
   xF12Points_eq_of_charts
     (fun hchar ↦ by rw [ringHomXF12Points_charTwo hchar]
-                    induction xF12PointsEquivOnePoint_of_charTwo hchar p using OnePoint.rec <;> rfl)
+                    induction xF12PointsEquivOnePointOfCharTwo hchar p using OnePoint.rec <;> rfl)
     (fun hchar iK hiK ↦ by
       rw [ringHomXF12Points_eq_sumOnePoint_of_fix hchar hiK rfl]
       rcases xF12PointsEquivSumOnePoint hchar iK hiK p with z | z <;>
@@ -636,7 +636,7 @@ theorem ringHomXF12Points_inl {K : Type u} [Field K] (f : K →+* K)
     ringHomXF12Points f (xF12PointsInl φ) = xF12PointsInl (φ ≫ emOverF12Map f) := by
   classical
   by_cases hchar : ringChar K = 2
-  · apply (xF12PointsEquivOnePoint_of_charTwo hchar).injective
+  · apply (xF12PointsEquivOnePointOfCharTwo hchar).injective
     rw [ringHomXF12Points_charTwo hchar, xF12PointsEquivOnePoint_of_charTwo_inl,
       xF12PointsEquivOnePoint_of_charTwo_inl, OnePoint.map_some, xPlusPointsEquiv_comp_emOverF12Map]
   · let iK := (xPlusPointsEquiv K φ).2.1; have hiK : iK ^ 2 = -1 := (xPlusPointsEquiv K φ).2.2
@@ -745,7 +745,7 @@ def conjCInftyPoints : CInftyPoints ℂ → CInftyPoints ℂ :=
 theorem conjCInftyPoints_involutive : Function.Involutive conjCInftyPoints :=
   conjCInftyPoints_conjCInftyPoints
 
-/-- Theorem  (`CC.tex:989-1033`): under
+/-- Theorem 5.1 (`CC.tex:989-1033`): under
 $\mathscr{C}_\infty(\mathbb{C}) \simeq \widehat{\mathbb{C}}$, descended complex conjugation acts
 strictly as $z \mapsto -1 / \bar{z}$ ($0 \leftrightarrow \infty$). -/
 theorem cInftyComplexEquiv_conjCInftyPoints (q : CInftyPoints ℂ) :
@@ -773,7 +773,7 @@ theorem cInftyComplexEquivCP1_conjCInftyPoints (q : CInftyPoints ℂ) :
     cInftyComplexEquiv_conjCInftyPoints, twistorRealInvolution_def]
   exact onePointComplexHomeomorphCP1.apply_symm_apply _
 
-/-- Theorem  (`CC.tex:997-1035`): descended complex conjugation
+/-- Theorem 5.1 (`CC.tex:997-1035`): descended complex conjugation
 on $\mathscr{C}_\infty(\mathbb{C})$ has no fixed points. -/
 theorem conjCInftyPoints_ne_self (q : CInftyPoints ℂ) : conjCInftyPoints q ≠ q := by
   intro h; have h1 := congrArg cInftyComplexEquiv h; rw [cInftyComplexEquiv_conjCInftyPoints] at h1
@@ -1256,9 +1256,9 @@ theorem omegaSmulXF12Points_eq_sumOnePoint {K : Type u} [Field K] (hchar : ringC
 /-- In char $2$, `omegaSmulXF12Points l` scales finite coordinates by `omegaSpatialEquiv K l`. -/
 theorem omegaSmulXF12Points_charTwo {K : Type u} [Field K] (hchar : ringChar K = 2)
     (l : p1AlgGeneric.{u} ⟶ emOverF12 K) (p : XF12Points K) :
-    xF12PointsEquivOnePoint_of_charTwo hchar (omegaSmulXF12Points l p) =
+    xF12PointsEquivOnePointOfCharTwo hchar (omegaSmulXF12Points l p) =
       OnePoint.map (fun t : K ↦ ((omegaSpatialEquiv K l : Kˣ) : K) * t)
-        (xF12PointsEquivOnePoint_of_charTwo hchar p) :=
+        (xF12PointsEquivOnePointOfCharTwo hchar p) :=
   mkXF12Endo_charTwo hchar _ _ p
 
 /-- Chart action of `omegaSmulXF12Points l` on $\Omega_+(K)$ via `xPlusCoaction`. -/
@@ -1272,7 +1272,7 @@ theorem omegaSmulXF12Points_inl {K : Type u} [Field K]
   have hc := xPlusPointsEquiv_coaction_apply φ l
   have hfst := congrArg Prod.fst hc; have hsnd := congrArg (fun p ↦ p.2.1) hc
   by_cases hchar : ringChar K = 2
-  · apply (xF12PointsEquivOnePoint_of_charTwo hchar).injective
+  · apply (xF12PointsEquivOnePointOfCharTwo hchar).injective
     rw [omegaSmulXF12Points_charTwo hchar, xF12PointsEquivOnePoint_of_charTwo_inl,
       xF12PointsEquivOnePoint_of_charTwo_inl, OnePoint.map_some, hfst, mul_comm]
   · let iK := (xPlusPointsEquiv K φ).2.1; have hiK : iK ^ 2 = -1 := (xPlusPointsEquiv K φ).2.2
@@ -1308,7 +1308,7 @@ scoped instance instMulActionOmegaXF12Points (K : Type u) [Field K] :
   smul := omegaSmulXF12Points
   one_smul p := by
     exact xF12Points_eq_of_charts
-      (fun hchar ↦ by change xF12PointsEquivOnePoint_of_charTwo hchar (omegaSmulXF12Points 1 p) = _
+      (fun hchar ↦ by change xF12PointsEquivOnePointOfCharTwo hchar (omegaSmulXF12Points 1 p) = _
                       rw [omegaSmulXF12Points_charTwo hchar, map_one, unitsSmul_one])
       (fun hchar iK hiK ↦ by
         change xF12PointsEquivSumOnePoint hchar iK hiK (omegaSmulXF12Points 1 p) = _
@@ -1318,8 +1318,8 @@ scoped instance instMulActionOmegaXF12Points (K : Type u) [Field K] :
   mul_smul l₁ l₂ p := by
     exact xF12Points_eq_of_charts
       (fun hchar ↦ by
-        change xF12PointsEquivOnePoint_of_charTwo hchar (omegaSmulXF12Points (l₁ * l₂) p) =
-          xF12PointsEquivOnePoint_of_charTwo hchar
+        change xF12PointsEquivOnePointOfCharTwo hchar (omegaSmulXF12Points (l₁ * l₂) p) =
+          xF12PointsEquivOnePointOfCharTwo hchar
             (omegaSmulXF12Points l₁ (omegaSmulXF12Points l₂ p))
         simp only [omegaSmulXF12Points_charTwo hchar, map_mul, unitsSmul_mul])
       (fun hchar iK hiK ↦ by
@@ -1422,31 +1422,31 @@ def omegaSmulCInftyPoints {K : Type u} [Field K] (hchar : ringChar K ≠ 2)
   cInftyPointsMk (l • cInftySheet1Section hchar iK hiK q)
 
 /-- Specialization of `omegaSmulCInftyPoints` to $\mathbb{C}$. -/
-def omegaSmulCInftyPoints_complex (l : p1AlgGeneric.{0} ⟶ emOverF12 ℂ)
+def omegaSmulCInftyPointsComplex (l : p1AlgGeneric.{0} ⟶ emOverF12 ℂ)
     (q : CInftyPoints ℂ) : CInftyPoints ℂ :=
   omegaSmulCInftyPoints (by rw [ringChar.eq_zero]; decide) Complex.I Complex.I_sq l q
 
-/-- Under `cInftyComplexEquiv`, `omegaSmulCInftyPoints_complex` agrees strictly with
+/-- Under `cInftyComplexEquiv`, `omegaSmulCInftyPointsComplex` agrees strictly with
 `complexUnitsMulActionOnePoint`. -/
 theorem cInftyComplexEquiv_omegaSmul (l : p1AlgGeneric.{0} ⟶ emOverF12 ℂ) (q : CInftyPoints ℂ) :
-    cInftyComplexEquiv (omegaSmulCInftyPoints_complex l q) =
+    cInftyComplexEquiv (omegaSmulCInftyPointsComplex l q) =
       (omegaSpatialComplexEquiv l) • cInftyComplexEquiv q := by
   have hchar : ringChar ℂ ≠ 2 := by rw [ringChar.eq_zero]; decide
-  dsimp only [omegaSmulCInftyPoints_complex, omegaSmulCInftyPoints]
+  dsimp only [omegaSmulCInftyPointsComplex, omegaSmulCInftyPoints]
   rw [cInftyComplexEquiv_def, omegaSpatialComplexEquiv_def, cInftySheet1Section_apply,
     omega_smul_def, ← (xF12PointsEquivSumOnePoint hchar Complex.I Complex.I_sq).symm_apply_apply
       (omegaSmulXF12Points l _), omegaSmulXF12Points_eq_sumOnePoint hchar Complex.I Complex.I_sq,
     Equiv.apply_symm_apply, Sum.map_inl, cInftyPointsEquivOnePoint_mk_inl]; rfl
 
 @[simp, grind =] theorem omegaSmulCInftyPoints_complex_one (q : CInftyPoints ℂ) :
-    omegaSmulCInftyPoints_complex 1 q = q :=
+    omegaSmulCInftyPointsComplex 1 q = q :=
   cInftyComplexEquiv.injective (by rw [cInftyComplexEquiv_omegaSmul, map_one, one_smul])
 
-/-- Multiplicativity of `omegaSmulCInftyPoints_complex`. -/
+/-- Multiplicativity of `omegaSmulCInftyPointsComplex`. -/
 theorem omegaSmulCInftyPoints_complex_mul (l₁ l₂ : p1AlgGeneric.{0} ⟶ emOverF12 ℂ)
     (q : CInftyPoints ℂ) :
-    omegaSmulCInftyPoints_complex (l₁ * l₂) q =
-      omegaSmulCInftyPoints_complex l₁ (omegaSmulCInftyPoints_complex l₂ q) :=
+    omegaSmulCInftyPointsComplex (l₁ * l₂) q =
+      omegaSmulCInftyPointsComplex l₁ (omegaSmulCInftyPointsComplex l₂ q) :=
   cInftyComplexEquiv.injective (by
     rw [cInftyComplexEquiv_omegaSmul, cInftyComplexEquiv_omegaSmul,
       cInftyComplexEquiv_omegaSmul, map_mul, mul_smul])
@@ -1454,8 +1454,8 @@ theorem omegaSmulCInftyPoints_complex_mul (l₁ l₂ : p1AlgGeneric.{0} ⟶ emOv
 /-- Simpson's twisted $\mathbb{C}^\times$-equivariance on $\mathscr{C}_\infty(\mathbb{C})$
 (`CC.tex:1046-1051`): $c(\lambda \cdot q) = \bar{\lambda}^{-1} \cdot c(q)$. -/
 theorem simpson_twisted_equivariance (l : p1AlgGeneric.{0} ⟶ emOverF12 ℂ) (q : CInftyPoints ℂ) :
-    conjCInftyPoints (omegaSmulCInftyPoints_complex l q) =
-      omegaSmulCInftyPoints_complex (conjOmega l)⁻¹ (conjCInftyPoints q) := by
+    conjCInftyPoints (omegaSmulCInftyPointsComplex l q) =
+      omegaSmulCInftyPointsComplex (conjOmega l)⁻¹ (conjCInftyPoints q) := by
   have hchar : ringChar ℂ ≠ 2 := by rw [ringChar.eq_zero]; decide
   let p := cInftySheet1Section hchar Complex.I Complex.I_sq q
   have hac : alphaXF12Points (conjXF12Points p) =
@@ -1468,7 +1468,7 @@ theorem simpson_twisted_equivariance (l : p1AlgGeneric.{0} ⟶ emOverF12 ℂ) (q
       cInftyComplexEquiv_conjCInftyPoints]
     simp only [Sum.map_inl, Sum.swap_inl, Sum.elim_inr, weylOnePoint_complex_eq,
       twistorRealInvolution_eq_weyl_conj]
-  rw [show omegaSmulCInftyPoints_complex l q = cInftyPointsMk (l • p) from rfl,
+  rw [show omegaSmulCInftyPointsComplex l q = cInftyPointsMk (l • p) from rfl,
     conjCInftyPoints_mk, conjXF12Points_omegaSmul, ← cInftyPointsMk_alpha,
     alphaXF12Points_omegaSmul, hac]; rfl
 

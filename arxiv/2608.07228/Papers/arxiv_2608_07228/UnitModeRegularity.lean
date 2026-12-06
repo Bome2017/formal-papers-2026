@@ -20,9 +20,9 @@ import Mathlib.Tactic
 
 This module collects the single-mode regularity, global quadratic remainder bounds, uniform
 Bernstein moment remainder bounds, and local monotonicity and quadratic expansion of the exact
-finite-sampling-period equilibrium condition `Φ_h(κ)` (`\eqref{eq:Phih}`, Appendix C
-`\label{app:remainders}`) for Idil Gözel, *"Learning Suffers More Than the Policy Class Under
-Partial Observability: A Closed-Form Analysis"* (`arXiv:2608.07228v1`), under standard Lean axioms.
+finite-sampling-period equilibrium condition `Φ_h(κ)` (`Eq. (19)`, Appendix C) for Idil Gözel,
+*"Learning Suffers More Than the Policy Class Under Partial Observability: A Closed-Form
+Analysis"* (`arXiv:2608.07228v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Partial Observability: A Closed-Form Analysis"* (`arXiv:2608.07228v1`), under st
 
 ## Source correspondence
 
-* `\eqref{eq:Phih}`, `\label{app:remainders}` (`report.tex:1388–1460`):
+* `Eq. (19)`, `Appendix C` (`report.tex:1388–1460`):
   `bernsteinEquilibriumPhi`, `bernsteinEquilibriumPhi_def`,
   `exists_global_unitModeM_quadratic_rem`, `exists_global_unitModeX_quadratic_rem`,
   `exists_uniform_bernsteinMhat_quadratic_rem`, `exists_uniform_bernsteinXhat_quadratic_rem`,
@@ -60,7 +60,7 @@ open scoped BigOperators NNReal ENNReal
 
 /-! ### Exact Equilibrium Condition `Φ_h` and Shared Single-Mode Regularity -/
 
-/-- Exact finite-sampling-period equilibrium function `Φ_h(κ)` (`\eqref{eq:Phih}`) for a completely
+/-- Exact finite-sampling-period equilibrium function `Φ_h(κ)` (`Eq. (19)`) for a completely
 monotone autocovariance represented by a finite Bernstein measure `μ : Measure ℝ≥0` (Appendix C). -/
 noncomputable def bernsteinEquilibriumPhi (ρ q r : ℝ) (μ : Measure ℝ≥0) (s_e h κ : ℝ) : ℝ :=
   exactEquilibriumPhi ρ q r h κ (bernsteinMhat μ s_e κ h) (bernsteinXhat μ s_e κ h)

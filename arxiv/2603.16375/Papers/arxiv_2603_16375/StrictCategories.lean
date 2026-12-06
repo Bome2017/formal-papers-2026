@@ -49,7 +49,7 @@ Formalization of Appendices A.1 and A.2 of Matthew Earnshaw, Chad Nester, and Ma
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_16375
 
@@ -140,7 +140,7 @@ scoped[Papers.arxiv_2603_16375] attribute [instance] StrictMonCat.str
 instance : CoeSort StrictMonCat.{v, u} (Type u) := ⟨StrictMonCat.Obj⟩
 
 /-- The strict monoid of objects `(C_obj, ⊗, I)` of a strict monoidal category. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def objMonoid (C : StrictMonCat.{v, u}) : Monoid C.Obj where
   mul := C.tensorObj
   one := C.tensorUnit
@@ -149,11 +149,13 @@ def objMonoid (C : StrictMonCat.{v, u}) : Monoid C.Obj where
   mul_one := C.tensor_unit
 
 /-- Left whiskering `X ◁ f := id_X ⊗ f` in a strict monoidal category. -/
+@[expose]
 def whiskerLeft (C : StrictMonCat.{v, u}) (X : C.Obj) {Y₁ Y₂ : C.Obj} (f : Y₁ ⟶ Y₂) :
     C.tensorObj X Y₁ ⟶ C.tensorObj X Y₂ :=
   C.tensorHom (𝟙 X) f
 
 /-- Right whiskering `f ▷ Y := f ⊗ id_Y` in a strict monoidal category. -/
+@[expose]
 def whiskerRight (C : StrictMonCat.{v, u}) {X₁ X₂ : C.Obj} (f : X₁ ⟶ X₂) (Y : C.Obj) :
     C.tensorObj X₁ Y ⟶ C.tensorObj X₂ Y :=
   C.tensorHom f (𝟙 Y)
@@ -178,7 +180,7 @@ theorem whiskerRight_eqToHom (C : StrictMonCat.{v, u}) {X₁ X₂ : C.Obj}
   exact C.tensorHom_id_id X₁ Y
 
 /-- Canonical `MonoidalCategoryStruct` on a strict monoidal category. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def toMonoidalCategoryStruct (C : StrictMonCat.{v, u}) :
     @MonoidalCategoryStruct C.Obj C.str where
   tensorObj := C.tensorObj
@@ -192,7 +194,7 @@ def toMonoidalCategoryStruct (C : StrictMonCat.{v, u}) :
 
 /-- Canonical `Mathlib.CategoryTheory.MonoidalCategory` structure on a strict monoidal category
 with strict `eqToIso` associators and unitors. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def toMonoidalCategory (C : StrictMonCat.{v, u}) : @MonoidalCategory C.Obj C.str :=
   let _ := C.str
   let _ := C.toMonoidalCategoryStruct
@@ -254,6 +256,7 @@ structure StrictMonFunctor (C D : StrictMonCat.{v, u}) where
 namespace StrictMonFunctor
 
 /-- Identity strict monoidal functor. -/
+@[expose]
 def id (C : StrictMonCat.{v, u}) : StrictMonFunctor C C where
   toFunctor := 𝟭 C.Obj
   map_tensorUnit := rfl
@@ -261,6 +264,7 @@ def id (C : StrictMonCat.{v, u}) : StrictMonFunctor C C where
   map_tensorHom _ _ := HEq.rfl
 
 /-- Composition of strict monoidal functors. -/
+@[expose]
 def comp {C D E : StrictMonCat.{v, u}}
     (F : StrictMonFunctor C D) (G : StrictMonFunctor D E) : StrictMonFunctor C E where
   toFunctor := F.toFunctor ⋙ G.toFunctor
@@ -279,7 +283,7 @@ def comp {C D E : StrictMonCat.{v, u}}
     simp [Functor.map_comp, eqToHom_map]
 
 /-- Bridge to Mathlib's `Functor.Monoidal` on `F.toFunctor`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def toFunctorMonoidal {C D : StrictMonCat.{v, u}} (F : StrictMonFunctor C D) :
     @Functor.Monoidal C.Obj C.str C.toMonoidalCategory D.Obj D.str D.toMonoidalCategory
       F.toFunctor :=
@@ -362,7 +366,7 @@ structure SymStrictMonCat : Type (max u v + 1) extends StrictMonCat.{v, u} where
 namespace SymStrictMonCat
 
 /-- Canonical `Mathlib.CategoryTheory.SymmetricCategory` structure on `SymStrictMonCat`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def toSymmetricCategory (C : SymStrictMonCat.{v, u}) :
     @SymmetricCategory C.Obj C.str C.toStrictMonCat.toMonoidalCategory :=
   let _ := C.toStrictMonCat.toMonoidalCategory
@@ -466,11 +470,13 @@ structure SymStrictMonFunctor (C D : SymStrictMonCat.{v, u}) extends
 namespace SymStrictMonFunctor
 
 /-- Identity symmetric strict monoidal functor. -/
+@[expose]
 def id (C : SymStrictMonCat.{v, u}) : SymStrictMonFunctor C C where
   toStrictMonFunctor := StrictMonFunctor.id C.toStrictMonCat
   map_braiding _ _ := HEq.rfl
 
 /-- Composition of symmetric strict monoidal functors. -/
+@[expose]
 def comp {C D E : SymStrictMonCat.{v, u}}
     (F : SymStrictMonFunctor C D) (G : SymStrictMonFunctor D E) :
     SymStrictMonFunctor C E where
@@ -521,7 +527,7 @@ structure CartStrictMonCat : Type (max u v + 1) extends StrictMonCat.{v, u} wher
 namespace CartStrictMonCat
 
 /-- Canonical `Mathlib.CategoryTheory.CartesianMonoidalCategory` structure on `CartStrictMonCat`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def toCartesianMonoidalCategory (C : CartStrictMonCat.{v, u}) :
     @CartesianMonoidalCategory C.Obj C.str :=
   let _ := C.str
@@ -535,6 +541,7 @@ def toCartesianMonoidalCategory (C : CartStrictMonCat.{v, u}) :
     tensorProductIsBinaryProduct := C.isBinaryProduct }
 
 /-- Universal pairing map `⟨f, g⟩ : T ⟶ X ⊗ Y` in a cartesian strict monoidal category. -/
+@[expose]
 def lift {C : CartStrictMonCat.{v, u}} {T X Y : C.Obj}
     (f : T ⟶ X) (g : T ⟶ Y) : T ⟶ C.tensorObj X Y :=
   (C.isBinaryProduct X Y).lift (Limits.BinaryFan.mk f g)
@@ -582,6 +589,7 @@ private theorem lift_snd_fst_eq_braiding (C : CartStrictMonCat.{v, u}) (A B : C.
 open MonoidalCategory BraidedCategory in
 /-- The canonical symmetric strict monoidal structure induced by binary products, with braiding
 `⟨π₂, π₁⟩`. -/
+@[expose]
 def toSymStrictMonCat (C : CartStrictMonCat.{v, u}) : SymStrictMonCat.{v, u} where
   toStrictMonCat := C.toStrictMonCat
   braiding X Y := C.lift (C.snd X Y) (C.fst X Y)
@@ -935,7 +943,7 @@ theorem isCentral_whiskerRight (C : StrictPremonCat.{v, u}) {B D : C.Obj}
           rw [h1]; simp [Category.assoc]
 
 /-- Category structure on the central morphisms of a strict premonoidal category. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def centerCategory (C : StrictPremonCat.{v, u}) : Category.{v} C.Obj where
   Hom X Y := { f : C.str.Hom X Y // C.IsCentral f }
   id X := ⟨𝟙 X, C.isCentral_id X⟩
@@ -946,7 +954,8 @@ def centerCategory (C : StrictPremonCat.{v, u}) : Category.{v} C.Obj where
 
 theorem centerCategory_eqToHom (C : StrictPremonCat.{v, u}) {X Y : C.Obj} (h : X = Y) :
     (@eqToHom C.Obj C.centerCategory.toCategoryStruct X Y h).1 = eqToHom h := by
-  subst h; rfl
+  subst h
+  exact (rfl : (@eqToHom C.Obj C.centerCategory.toCategoryStruct X X rfl).1 = eqToHom rfl)
 
 private theorem center_heq_of_eqToHom_comp_eq (C : StrictPremonCat.{v, u})
     {X₁ X₂ Y₁ Y₂ : C.Obj} (hx : X₁ = X₂) (hy : Y₁ = Y₂)
@@ -1010,6 +1019,7 @@ def center (C : StrictPremonCat.{v, u}) : StrictMonCat.{v, u} where
 
 /-- Every strict monoidal category gives a strict premonoidal category in which all
 morphisms are central. -/
+@[expose]
 def ofStrictMonCat (C : StrictMonCat.{v, u}) : StrictPremonCat.{v, u} where
   Obj := C.Obj
   str := C.str
@@ -1091,6 +1101,7 @@ theorem ext {C D : StrictPremonCat.{v, u}} {F G : StrictPremonFunctor C D}
   cases F; cases G; dsimp only at h; subst h; rfl
 
 /-- Identity strict premonoidal functor. -/
+@[expose]
 def id (C : StrictPremonCat.{v, u}) : StrictPremonFunctor C C where
   toFunctor := 𝟭 C.Obj
   map_tensorUnit := rfl
@@ -1099,6 +1110,7 @@ def id (C : StrictPremonCat.{v, u}) : StrictPremonFunctor C C where
   map_whiskerRight := fun {_ _} _ _ ↦ HEq.rfl
 
 /-- Composition of strict premonoidal functors. -/
+@[expose]
 def comp {C D E : StrictPremonCat.{v, u}}
     (F : StrictPremonFunctor C D) (G : StrictPremonFunctor D E) :
     StrictPremonFunctor C E where
@@ -1181,11 +1193,13 @@ theorem ext {C D : SymStrictPremonCat.{v, u}} {F G : SymStrictPremonFunctor C D}
   cases F; cases G; dsimp only at h; subst h; rfl
 
 /-- Identity symmetric strict premonoidal functor. -/
+@[expose]
 def id (C : SymStrictPremonCat.{v, u}) : SymStrictPremonFunctor C C where
   toStrictPremonFunctor := StrictPremonFunctor.id C.toStrictPremonCat
   map_braiding _ _ := HEq.rfl
 
 /-- Composition of symmetric strict premonoidal functors. -/
+@[expose]
 def comp {C D E : SymStrictPremonCat.{v, u}}
     (F : SymStrictPremonFunctor C D) (G : SymStrictPremonFunctor D E) :
     SymStrictPremonFunctor C E where

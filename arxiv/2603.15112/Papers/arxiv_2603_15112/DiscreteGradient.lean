@@ -44,10 +44,10 @@ gradients, together with planar non-uniqueness and the practical SIADG switching
 
 ## Source correspondence
 
-- `shortened_sections/discrete.tex`: `\label{def:discgrad}`, non-uniqueness remark (line 185),
-  symmetric discrete gradient definition (line 216).
-- `shortened_appendix/Discrete_gradient_examples.tex`: `\label{app:dgs}`, MVDG, GDG, and
-  `\label{eq:siadgswitch}`.
+- `shortened_sections/discrete.tex`: Definition 5 (lines 171–178), non-uniqueness remark (line
+  185), symmetric discrete gradient definition (line 216).
+- `shortened_appendix/Discrete_gradient_examples.tex`: Appendix B, MVDG, GDG, and Eq. (61)
+  (line 30).
 
 ## Formalization Notes
 
@@ -143,14 +143,9 @@ theorem isDiscreteGradientOn_univ_iff_isDiscreteGradient {m : ℕ}
     intro x; ext i
     rw [PaperLib.Dynamics.grad_apply, PaperLib.Dynamics.partialDeriv_apply]
     change gradient g (e.symm x) i = fderiv ℝ (g ∘ e.symm) x (Pi.single i 1)
-    rw [gradient_apply_eq_partialSpace, partialSpace_apply]
-    by_cases hdiff : DifferentiableAt ℝ g (e.symm x)
-    · rw [(hdiff.hasFDerivAt.comp x e.symm.hasFDerivAt).fderiv]; rfl
-    · have hnd : ¬DifferentiableAt ℝ (g ∘ e.symm) x := fun hc ↦ hdiff <| by
-        have hcomp := (by simpa [e.apply_symm_apply] using hc :
-          DifferentiableAt ℝ (g ∘ e.symm) (e (e.symm x))).comp (e.symm x) e.differentiableAt
-        rwa [show (g ∘ e.symm) ∘ e = g from funext fun _ ↦ by simp] at hcomp
-      rw [fderiv_zero_of_not_differentiableAt hdiff, fderiv_zero_of_not_differentiableAt hnd]; simp
+    rw [gradient_apply_eq_partialSpace, partialSpace_apply,
+      e.symm.comp_right_fderiv (f := g) (x := x)]
+    rfl
   have hi : ∀ u v : EuclideanSpace ℝ (Fin m), ⟪u, v⟫_ℝ = dotProduct (e u) (e v) := fun u v ↦ by
     rw [EuclideanSpace.inner_eq_star_dotProduct]; simp [dotProduct, mul_comm, e]
   rw [isDiscreteGradientOn_iff, NumericalAnalysis.isDiscreteGradient_iff, Set.univ_prod_univ,

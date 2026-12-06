@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Giacomo Como, Fabio Fagnani, Stephane
-   Durand, "Intervention problems in the Linear Threshold Model: a general formulation and new
-   results", arXiv:2609.17146, https://arxiv.org/abs/2609.17146. Original paper copyright (c)
+   Adapted (AI-generated Lean 4 formalization) from: Giacomo Como, Stephane Durand, Fabio
+   Fagnani, "Intervention problems in the Linear Threshold Model: a general formulation and new
+   results", arXiv:2609.17146v1, https://arxiv.org/abs/2609.17146. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -69,14 +69,14 @@ Weighted interaction networks on `Fin n` are represented directly by square matr
 ## Source correspondence
 
 - `Mitter-arxiv.tex`:
-  - Section 2 (`\label{sec:model}`, lines 218–233): `undirectedCompletion`,
+  - Section 2 (lines 218–233): `undirectedCompletion`,
     `IsUnweightedMatrix`, `isUnweightedMatrix_adjMatrix`,
     `outWeight_adjMatrix`, `supportDigraph_adjMatrix`,
     `IsBinaryConfig`, `thresholdMap`,
     `ltmUnperturbedStep`,
     `IsEquilibrium`.
   - Section 2 (lines 238–257): `ltmStep`,
-    `successfulInterventions`, and Proposition 2.1 (`\label{prop:reprH}`:
+    `successfulInterventions`, and Proposition 2.1:
     `monotone_trajectory_from_zero`,
     `iterate_ltmStep_zero_eq_of_ge`,
     `tendsto_iterate_ltmStep_zero`,
@@ -85,7 +85,7 @@ Weighted interaction networks on `Fin n` are represented directly by square matr
     `isClosed_successfulInterventions`,
     `not_isCompact_successfulInterventions`,
     `exists_completeGraph_two_not_continuous_iterate_ltmStep_zero`,
-    `successfulInterventions_nonempty`).
+    `successfulInterventions_nonempty`.
   - Section 2 (lines 259–273): `interventionCost`,
     `leastActivationCost`,
     `targetSetCost`, `monotoneOn_targetSetCost`,
@@ -94,12 +94,12 @@ Weighted interaction networks on `Fin n` are represented directly by square matr
   - Section 3 (lines 311–350): `activatedWeight`,
     `minInterventionVec`,
     `posInterventionVec`, `permCost`,
-    `optimalPerms`, and Proposition 3.1 (`\label{prop:optimal-cost}`, `\label{monotone}`:
+    `optimalPerms`, and Proposition 3.1 (including Eq. `(3.4)`):
     `posInterventionVec_mem_successfulInterventions`,
     `exists_perm_posInterventionVec_le_of_mem_successfulInterventions`,
     `isLeast_successfulInterventions_cost`,
     `leastActivationCost_eq_inf_permCost`,
-    `mem_optimalPerms_iff_permCost_eq_leastActivationCost`).
+    `mem_optimalPerms_iff_permCost_eq_leastActivationCost`.
   - Section 4 opening (lines 369–378):
     `rowScaleMatrix`, `permCost_linear_eq_rowScaleMatrix`,
     `leastActivationCost_linear_eq_rowScaleMatrix`,
@@ -125,7 +125,7 @@ Weighted interaction networks on `Fin n` are represented directly by square matr
   restriction is `h_i ∈ {0, θ_i w_i}` (`leastActivationCost_targetSetCost_eq`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17146
 
@@ -135,7 +135,7 @@ section GraphAndBinary
 
 /-- The undirected completion `D ⊔ D.reverse` of a directed graph `D`, placing an arc `(i, j)`
 whenever `(i, j)` or `(j, i)` is an arc of `D`. -/
-def undirectedCompletion {V : Type*} (D : Digraph V) : Digraph V := D ⊔ D.reverse
+@[expose] def undirectedCompletion {V : Type*} (D : Digraph V) : Digraph V := D ⊔ D.reverse
 
 /-- Definitional unfolding of `undirectedCompletion`. -/
 theorem undirectedCompletion_def {V : Type*} (D : Digraph V) :
@@ -154,6 +154,7 @@ theorem undirectedCompletion_reverse {V : Type*} (D : Digraph V) :
   simp [or_comm]
 
 /-- A real weight matrix `W` is unweighted if every entry belongs to `{0, 1}`. -/
+@[expose]
 def IsUnweightedMatrix {V : Type*} (W : Matrix V V ℝ) : Prop :=
   ∀ i j, W i j = 0 ∨ W i j = 1
 
@@ -195,6 +196,7 @@ theorem supportDigraph_adjMatrix {V : Type*} (G : SimpleGraph V) [DecidableRel G
   by_cases hij : G.Adj i j <;> simp [hij]
 
 /-- A vector `x : Fin n → ℝ` is a binary configuration if every coordinate is `0` or `1`. -/
+@[expose]
 def IsBinaryConfig {n : ℕ} (x : Fin n → ℝ) : Prop :=
   ∀ i, x i = 0 ∨ x i = 1
 
@@ -252,7 +254,7 @@ end GraphAndBinary
 section Dynamics
 
 /-- The scalar threshold step map `f_α(x)`, equal to `1` if `α ≤ x` and `0` if `x < α`. -/
-noncomputable def thresholdMap (α x : ℝ) : ℝ :=
+@[expose] noncomputable def thresholdMap (α x : ℝ) : ℝ :=
   if α ≤ x then 1 else 0
 
 /-- Definitional unfolding of `thresholdMap`. -/
@@ -305,6 +307,7 @@ theorem antitone_thresholdMap_left {α₁ α₂ : ℝ} (h : α₁ ≤ α₂) (x 
 
 /-- One synchronous update step `F(x)` of the unperturbed Linear Threshold Model with weight
 matrix `W` and threshold vector `θ`. -/
+@[expose]
 noncomputable def ltmUnperturbedStep {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ thresholdMap (θ i * W.outWeight i) (∑ j, W i j * x j)
@@ -322,6 +325,7 @@ theorem ltmUnperturbedStep_apply {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ 
 
 /-- A vector `z` is an equilibrium point of the unperturbed LTM if `z` is a binary configuration
 and a fixed point of `ltmUnperturbedStep W θ`. -/
+@[expose]
 def IsEquilibrium {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (z : Fin n → ℝ) : Prop :=
   IsBinaryConfig z ∧ Function.IsFixedPt (ltmUnperturbedStep W θ) z
@@ -339,6 +343,7 @@ theorem isEquilibrium_iff {n : ℕ} {W : Matrix (Fin n) (Fin n) ℝ} {θ z : Fin
 
 /-- One synchronous update step `F_h(x)` of the Linear Threshold Model under external
 threshold-lowering intervention `h`. -/
+@[expose]
 noncomputable def ltmStep {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ h : Fin n → ℝ)
     (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ thresholdMap (θ i * W.outWeight i - h i) (∑ j, W i j * x j)
@@ -419,6 +424,7 @@ theorem iterate_ltmStep_mono_intervention {n : ℕ} {W : Matrix (Fin n) (Fin n) 
 
 /-- The set `ℋ` of successful nonnegative interventions `h` under which every binary initial
 configuration converges asymptotically to the all-one state `1`. -/
+@[expose]
 def successfulInterventions {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ) :
     Set (Fin n → ℝ) :=
   {h | 0 ≤ h ∧ ∀ x₀ : Fin n → ℝ, IsBinaryConfig x₀ →
@@ -773,6 +779,7 @@ section OptimizationAndPermutations
 
 /-- Aggregate intervention cost `∑ i, C i (h i)` incurred by an intervention vector `h` under
 agent cost functions `C`. -/
+@[expose]
 def interventionCost {n : ℕ} (C : Fin n → ℝ → ℝ) (h : Fin n → ℝ) : ℝ :=
   ∑ i, C i (h i)
 
@@ -790,6 +797,7 @@ theorem interventionCost_mono_of_monotoneOn {n : ℕ} {C : Fin n → ℝ → ℝ
 
 /-- The least activation cost `C*(G, θ, C) = inf {∑ i, C i (h i) | h ∈ ℋ}` required to drive
 every binary initial configuration to `1`. -/
+@[expose]
 noncomputable def leastActivationCost {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (C : Fin n → ℝ → ℝ) : ℝ :=
   sInf (interventionCost C '' successfulInterventions W θ)
@@ -811,6 +819,7 @@ theorem bddBelow_image_interventionCost_successfulInterventions {n : ℕ}
 
 /-- Weighted target-set-selection cost `c i · 1_{x > 0}` assigning fixed cost `c i` to any
 strictly positive threshold reduction on agent `i` and `0` otherwise. -/
+@[expose]
 noncomputable def targetSetCost {n : ℕ} (c : Fin n → ℝ) (i : Fin n) (x : ℝ) : ℝ :=
   if 0 < x then c i else 0
 
@@ -951,6 +960,7 @@ theorem exists_completeGraph_three_targetSetCost_unit_missing_outWeight :
 
 /-- Total weight `w_i(σ) = ∑_{s < σ⁻¹(i)} W_{i, σ(s)}` connecting agent `i` to agents activated
 strictly before `i` in the activation permutation `σ`. -/
+@[expose]
 def activatedWeight {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (σ : Equiv.Perm (Fin n))
     (i : Fin n) : ℝ :=
   ∑ s ∈ Finset.univ.filter (· < σ.symm i), W i (σ s)
@@ -994,6 +1004,7 @@ theorem activatedWeight_le_outWeight {n : ℕ} {W : Matrix (Fin n) (Fin n) ℝ}
 
 /-- Signed minimum threshold shift `h_i(σ) = θ_i w_i - w_i(σ)` needed for agent `i` to activate
 at its turn under permutation `σ`. -/
+@[expose]
 def minInterventionVec {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (σ : Equiv.Perm (Fin n)) (i : Fin n) : ℝ :=
   θ i * W.outWeight i - activatedWeight W σ i
@@ -1011,6 +1022,7 @@ theorem minInterventionVec_apply {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ 
 
 /-- Nonnegative intervention vector `[h(σ)]⁺` associated with activation permutation `σ`,
 defined coordinatewise as `max 0 (minInterventionVec W θ σ i)`. -/
+@[expose]
 def posInterventionVec {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (σ : Equiv.Perm (Fin n)) (i : Fin n) : ℝ :=
   max 0 (minInterventionVec W θ σ i)
@@ -1134,6 +1146,7 @@ theorem exists_perm_posInterventionVec_le_of_mem_successfulInterventions {n : �
   linarith
 
 /-- Total activation cost `C(σ) = ∑ i, C i (max 0 (h_i(σ)))` associated with permutation `σ`. -/
+@[expose]
 def permCost {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ) (C : Fin n → ℝ → ℝ)
     (σ : Equiv.Perm (Fin n)) : ℝ :=
   ∑ i, C i (max 0 (minInterventionVec W θ σ i))
@@ -1150,6 +1163,7 @@ theorem permCost_eq_interventionCost_posInterventionVec {n : ℕ} (W : Matrix (F
 
 /-- The set `𝒮*` of optimal activation permutations achieving the minimum of `permCost W θ C`
 over `Equiv.Perm (Fin n)`. -/
+@[expose]
 def optimalPerms {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (C : Fin n → ℝ → ℝ) : Set (Equiv.Perm (Fin n)) :=
   {σ | ∀ τ : Equiv.Perm (Fin n), permCost W θ C σ ≤ permCost W θ C τ}
@@ -1243,6 +1257,7 @@ section LinearCostScaling
 
 /-- Row-scaled weight matrix `([c] W)_{ij} = c_i W_{ij}` reducing weighted linear agent costs
 `C_i(x) = c_i x` to unit linear costs `C_i(x) = x`. -/
+@[expose]
 def rowScaleMatrix {n : ℕ} (c : Fin n → ℝ) (W : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ c i * W i j
@@ -1329,6 +1344,7 @@ section UnitLinearLCIS
 
 /-- The unit-linear LCIS cost `∑ i, max 0 (θ i * W.outWeight i - activatedWeight W σ i)` of an
 activation permutation `σ`. -/
+@[expose]
 def lcisPermCost {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (σ : Equiv.Perm (Fin n)) : ℝ :=
   permCost W θ (fun _ x ↦ x) σ
@@ -1346,6 +1362,7 @@ theorem lcisPermCost_eq_sum {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin
   simp [lcisPermCost_def, permCost_def]
 
 /-- The least activation cost `C*(𝒢, θ)` of the unit-linear LCIS problem. -/
+@[expose]
 noncomputable def lcisOptimalCost {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ) : ℝ :=
   leastActivationCost W θ (fun _ x ↦ x)
 
@@ -1373,6 +1390,7 @@ theorem le_lcisOptimalCost_iff_forall_lcisPermCost {n : ℕ} {W : Matrix (Fin n)
   le_leastActivationCost_iff_forall_permCost hW θ (fun _ ↦ monotone_id.monotoneOn _)
 
 /-- The set `𝒮*_{(𝒢, θ)}` of optimal activation permutations for the unit-linear LCIS problem. -/
+@[expose]
 def lcisOptimalPerms {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ) :
     Set (Equiv.Perm (Fin n)) :=
   optimalPerms W θ (fun _ x ↦ x)
@@ -1402,6 +1420,7 @@ theorem lcisOptimalPerms_nonempty {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (θ
 
 /-- The maximum aggregate endogenous activation weight
 `W* = max_{σ ∈ 𝒮_n} ∑ i, activatedWeight W σ i` across all permutations. -/
+@[expose]
 noncomputable def maxActivatedWeight {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun σ : Equiv.Perm (Fin n) ↦ ∑ i, activatedWeight W σ i)
 

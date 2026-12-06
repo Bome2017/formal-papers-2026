@@ -29,90 +29,80 @@ from Section III-A, Section III-B, Section III-D, and Table II of Luke S. Baker 
 *Extended State Observer for Localized Fault Awareness in RF Accelerating Structures*,
 `arXiv:2604.00340v1`:
 
-1. **State and disturbance extended state observer (`Dynamics.esoPredictedState`,
-   `Dynamics.esoInnovation`, `Dynamics.esoUpdateState`, `Dynamics.esoUpdateDisturbance`)**:
-   one-step predictor, output innovation, state and additive disturbance updates, control-invariant
-   estimation-error recurrences (`Dynamics.esoStateError_eq`, `Dynamics.esoDisturbanceError_eq`),
-   scalar-channel error matrix `Dynamics.esoScalarErrorMat` with `αd`-invariant determinant and
-   exact Jury/Schur stability characterization `Dynamics.isSchurStable_esoScalarErrorMat_iff`, and
-   `4 × 4` block error matrix `Dynamics.esoFullErrorMat` governing the joint error vector
-   `Sum.elim (xk - xhatk) (dk - dhatk)` with multi-step rollout `Dynamics.esoJointError_pow_eq`,
-   asymptotic convergence `Dynamics.tendsto_esoError_zero_of_isSchurStable`, and decoupled scalar
-   equivalence `Dynamics.isSchurStable_esoFullErrorMat_smul_one_iff`.
-2. **Forward-chain phase drift observer (`Dynamics.planarAngle`, `Dynamics.rawForwardDrift`,
-   `Dynamics.forwardDriftUpdate`)**: planar IQ orientation `arctan (z 1 / z 0)` taking values in
-   `(-π / 2, π / 2)`, positive-ray scale invariance, exact recovery of planar rotation angles on
-   the open right half-plane (`Dynamics.planarAngle_iqExactRot_mulVec`), raw forward phase-drift
-   measurement and exact extraction of `φ` from `Dynamics.iqExactRot` and
-   `Dynamics.forwardEnvelope`, and low-bandwidth integrator update.
-3. **Receiver-chain phase drift observer and frame-aligned innovations (`Dynamics.rawReceiverDrift`,
-   `Dynamics.receiverDriftUpdate`, `Dynamics.alignedInnovationCtrl`,
-   `Dynamics.alignedInnovationDrifted`)**: raw receiver phase-drift measurement from pickup vs
-   predicted state orientations (connecting to `Dynamics.iqExactRot` and `Dynamics.pickupEnvelope`),
-   low-bandwidth filter update, controller-frame and drifted-frame aligned innovations, matrix
-   intertwining `Dynamics.alignedInnovationDrifted_eq_cavityMeasMat_mulVec`, zero-innovation
-   equivalence `Dynamics.alignedInnovationDrifted_eq_zero_iff`, and exact noiseless cancellation
-   under matched receiver drift (`Dynamics.alignedInnovationCtrl_matched`,
-   `Dynamics.alignedInnovationDrifted_matched`).
+1. **State and disturbance extended state observer (`esoPredictedState`, `esoInnovation`,
+   `esoUpdateState`, `esoUpdateDisturbance`)**: one-step predictor, output innovation, state and
+   additive disturbance updates, control-invariant estimation-error recurrences (`esoStateError_eq`,
+   `esoDisturbanceError_eq`), scalar-channel error matrix `esoScalarErrorMat` with `αd`-invariant
+   determinant and exact Jury/Schur stability characterization
+   `isSchurStable_esoScalarErrorMat_iff`,
+   and `4 × 4` block error matrix `esoFullErrorMat` governing the joint error vector
+   `Sum.elim (xk - xhatk) (dk - dhatk)` with multi-step rollout `esoJointError_pow_eq`, asymptotic
+   convergence `tendsto_esoError_zero_of_isSchurStable`, and decoupled scalar equivalence
+   `isSchurStable_esoFullErrorMat_smul_one_iff`.
+2. **Forward-chain phase drift observer (`planarAngle`, `rawForwardDrift`, `forwardDriftUpdate`)**:
+   planar IQ orientation `arctan (z 1 / z 0)` taking values in `(-π / 2, π / 2)` for `z 0 ≠ 0`,
+   positive-ray scale invariance, exact recovery of planar rotation angles on the open right
+   half-plane (`planarAngle_iqExactRot_mulVec`), raw forward phase-drift measurement and exact
+   extraction of `φ` from `iqExactRot` and `forwardEnvelope`, and low-bandwidth integrator update.
+3. **Receiver-chain phase drift observer and frame-aligned innovations (`rawReceiverDrift`,
+   `receiverDriftUpdate`, `alignedInnovationCtrl`, `alignedInnovationDrifted`)**: raw receiver
+   phase-drift measurement from pickup vs predicted state orientations (connecting to `iqExactRot`
+   and `pickupEnvelope`), low-bandwidth filter update, controller-frame and drifted-frame aligned
+   innovations, matrix intertwining `alignedInnovationDrifted_eq_cavityMeasMat_mulVec`,
+   zero-innovation equivalence `alignedInnovationDrifted_eq_zero_iff`, and exact noiseless
+   cancellation under matched receiver drift (`alignedInnovationCtrl_matched`,
+   `alignedInnovationDrifted_matched`).
 4. **LANSCE 805 MHz observer gain parameters and ESO Schur stability**: proposed and standard ESO
-   gains `Dynamics.lansceAlphaX`, `Dynamics.lansceProposedAlphaD`, `Dynamics.lansceStandardAlphaD`,
-   `Dynamics.lansceAlphaFwd`, `Dynamics.lansceAlphaRec` in `(0, 1)`, and unconditional Schur
-   stability of the `4 × 4` on-resonance LANSCE ESO error matrix for both the proposed and standard
-   observer configurations (`Dynamics.isSchurStable_esoFullErrorMat_lansce_proposed`,
-   `Dynamics.isSchurStable_esoFullErrorMat_lansce_standard`).
+   gains `lansceAlphaX`, `lansceProposedAlphaD`, `lansceStandardAlphaD`, `lansceAlphaFwd`,
+   `lansceAlphaRec` in `(0, 1)`, and unconditional Schur stability of the `4 × 4` on-resonance
+   LANSCE ESO error matrix for both the proposed and standard observer configurations
+   (`isSchurStable_esoFullErrorMat_lansce_proposed`,
+   `isSchurStable_esoFullErrorMat_lansce_standard`).
 
 ## Main declarations
 
-- `Dynamics.esoPredictedState`, `Dynamics.esoPredictedState_eq_discreteBasebandStep`,
-  `Dynamics.esoInnovation`, `Dynamics.esoUpdateState`, `Dynamics.esoUpdateDisturbance`.
-- `Dynamics.esoStateError_eq`, `Dynamics.esoDisturbanceError_eq`,
-  `Dynamics.esoScalarErrorMat`, `Dynamics.det_esoScalarErrorMat`,
-  `Dynamics.trace_esoScalarErrorMat`, `Dynamics.isSchurStable_esoScalarErrorMat_iff`,
-  `Dynamics.esoFullErrorMat`, `Dynamics.esoFullErrorMat_mulVec_sumElim`,
-  `Dynamics.esoJointError_eq`, `Dynamics.esoJointError_pow_eq`,
-  `Dynamics.tendsto_esoError_zero_of_isSchurStable`,
-  `Dynamics.isSchurStable_esoFullErrorMat_smul_one_iff`.
-- `Dynamics.planarAngle`, `Dynamics.planarAngle_mem_Ioo`, `Dynamics.planarAngle_smul_of_pos`,
-  `Dynamics.planarAngle_iqExactRot_mulVec`, `Dynamics.rawForwardDrift`,
-  `Dynamics.rawForwardDrift_iqExactRot`, `Dynamics.rawForwardDrift_iqEquiv_forwardEnvelope`,
-  `Dynamics.forwardDriftUpdate`, `Dynamics.sub_forwardDriftUpdate_sub`.
-- `Dynamics.rawReceiverDrift`, `Dynamics.rawReceiverDrift_iqExactRot`,
-  `Dynamics.rawReceiverDrift_iqEquiv_pickupEnvelope`, `Dynamics.receiverDriftUpdate`,
-  `Dynamics.sub_receiverDriftUpdate_sub`, `Dynamics.alignedInnovationCtrl`,
-  `Dynamics.alignedInnovationDrifted`,
-  `Dynamics.alignedInnovationDrifted_eq_cavityMeasMat_mulVec`,
-  `Dynamics.alignedInnovationDrifted_eq_zero_iff`,
-  `Dynamics.alignedInnovationCtrl_matched`, `Dynamics.alignedInnovationDrifted_matched`.
-- `Dynamics.lansceAlphaX`, `Dynamics.lansceProposedAlphaD`, `Dynamics.lansceStandardAlphaD`,
-  `Dynamics.lansceAlphaFwd`, `Dynamics.lansceAlphaRec`,
-  `Dynamics.isSchurStable_esoFullErrorMat_lansce_proposed`,
-  `Dynamics.isSchurStable_esoFullErrorMat_lansce_standard`.
+- `esoPredictedState`, `esoPredictedState_eq_discreteBasebandStep`, `esoInnovation`,
+  `esoUpdateState`, `esoUpdateDisturbance`.
+- `esoStateError_eq`, `esoDisturbanceError_eq`, `esoScalarErrorMat`, `det_esoScalarErrorMat`,
+  `trace_esoScalarErrorMat`, `isSchurStable_esoScalarErrorMat_iff`, `esoFullErrorMat`,
+  `esoFullErrorMat_mulVec_sumElim`, `esoJointError_eq`, `esoJointError_pow_eq`,
+  `tendsto_esoError_zero_of_isSchurStable`, `isSchurStable_esoFullErrorMat_smul_one_iff`.
+- `planarAngle`, `planarAngle_zero`, `planarAngle_mem_Ioo`,
+  `planarAngle_smul_of_pos`, `planarAngle_iqExactRot_mulVec`, `rawForwardDrift`,
+  `rawForwardDrift_iqExactRot`, `rawForwardDrift_iqEquiv_forwardEnvelope`, `forwardDriftUpdate`,
+  `sub_forwardDriftUpdate_sub`.
+- `rawReceiverDrift`, `rawReceiverDrift_iqExactRot`, `rawReceiverDrift_iqEquiv_pickupEnvelope`,
+  `receiverDriftUpdate`, `sub_receiverDriftUpdate_sub`, `alignedInnovationCtrl`,
+  `alignedInnovationDrifted`, `alignedInnovationDrifted_eq_cavityMeasMat_mulVec`,
+  `alignedInnovationDrifted_eq_zero_iff`, `alignedInnovationCtrl_matched`,
+  `alignedInnovationDrifted_matched`.
+- `lansceAlphaX`, `lansceProposedAlphaD`, `lansceStandardAlphaD`, `lansceAlphaFwd`,
+  `lansceAlphaRec`, `isSchurStable_esoFullErrorMat_lansce_proposed`,
+  `isSchurStable_esoFullErrorMat_lansce_standard`.
 
 ## Source correspondence
 
-- `\label{sec:estimation}` (`IEEE.tex`, lines 401–530):
-  - `\label{subsec:unified-eso}`, `\label{eq:predicted_state_unified}`, `\label{eq:innovation}`,
-    `\label{eq:eso-base-update}` (lines 417–450): `esoPredictedState`, `esoInnovation`,
+- Section III (`IEEE.tex`, lines 401–530):
+  - Section III-A, Eqs. (10)–(12) (lines 417–450): `esoPredictedState`, `esoInnovation`,
     `esoUpdateState`, `esoUpdateDisturbance`, `esoStateError_eq`, `esoDisturbanceError_eq`,
     `esoScalarErrorMat`, `isSchurStable_esoScalarErrorMat_iff`, `esoFullErrorMat`,
     `esoJointError_eq`, `esoJointError_pow_eq`, `tendsto_esoError_zero_of_isSchurStable`,
     `isSchurStable_esoFullErrorMat_smul_one_iff`.
-  - `\label{subsec:fwd-drift-observer}` (lines 452–477): `planarAngle`,
-    `planarAngle_iqExactRot_mulVec`, `rawForwardDrift`, `rawForwardDrift_iqExactRot`,
-    `rawForwardDrift_iqEquiv_forwardEnvelope`, `forwardDriftUpdate`, `sub_forwardDriftUpdate_sub`.
-  - `\label{subsec:rec-drift-observer}` (lines 505–530): `rawReceiverDrift`,
-    `rawReceiverDrift_iqExactRot`, `rawReceiverDrift_iqEquiv_pickupEnvelope`,
-    `receiverDriftUpdate`, `sub_receiverDriftUpdate_sub`, `alignedInnovationCtrl`,
-    `alignedInnovationDrifted`, `alignedInnovationDrifted_eq_cavityMeasMat_mulVec`,
-    `alignedInnovationDrifted_eq_zero_iff`, `alignedInnovationCtrl_matched`,
-    `alignedInnovationDrifted_matched`.
-- `\label{tab:observer_param}` (`IEEE.tex`, lines 604–614):
+  - Section III-B, Eqs. (13)–(14) (lines 452–477): `planarAngle`, `planarAngle_iqExactRot_mulVec`,
+    `rawForwardDrift`, `rawForwardDrift_iqExactRot`, `rawForwardDrift_iqEquiv_forwardEnvelope`,
+    `forwardDriftUpdate`, `sub_forwardDriftUpdate_sub`.
+  - Section III-D, Eqs. (17)–(18) (lines 505–530): `rawReceiverDrift`,
+    `rawReceiverDrift_iqExactRot`, `rawReceiverDrift_iqEquiv_pickupEnvelope`, `receiverDriftUpdate`,
+    `sub_receiverDriftUpdate_sub`, `alignedInnovationCtrl`, `alignedInnovationDrifted`,
+    `alignedInnovationDrifted_eq_cavityMeasMat_mulVec`, `alignedInnovationDrifted_eq_zero_iff`,
+    `alignedInnovationCtrl_matched`, `alignedInnovationDrifted_matched`.
+- Table II (`IEEE.tex`, lines 604–614):
   `lansceAlphaX`, `lansceProposedAlphaD`, `lansceStandardAlphaD`, `lansceAlphaFwd`,
   `lansceAlphaRec`, `isSchurStable_esoFullErrorMat_lansce_proposed`,
   `isSchurStable_esoFullErrorMat_lansce_standard`.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped Matrix Topology
@@ -127,18 +117,18 @@ def esoPredictedState (Ahat Bhat : Matrix (Fin 2) (Fin 2) ℝ) (xhat u dhat : Fi
     Fin 2 → ℝ :=
   Ahat *ᵥ xhat + Bhat *ᵥ u + dhat
 
-/-- Curried definitional identity for `Dynamics.esoPredictedState`. -/
+/-- Curried definitional identity for `esoPredictedState`. -/
 theorem esoPredictedState_def (Ahat Bhat : Matrix (Fin 2) (Fin 2) ℝ) :
-    esoPredictedState Ahat Bhat = fun xhat u dhat ↦ Ahat *ᵥ xhat + Bhat *ᵥ u + dhat := rfl
+    esoPredictedState Ahat Bhat = fun xhat u dhat ↦ Ahat *ᵥ xhat + Bhat *ᵥ u + dhat := by rfl
 
-/-- Evaluation formula for `Dynamics.esoPredictedState`. -/
+/-- Evaluation formula for `esoPredictedState`. -/
 @[simp, grind =]
 theorem esoPredictedState_apply (Ahat Bhat : Matrix (Fin 2) (Fin 2) ℝ)
     (xhat u dhat : Fin 2 → ℝ) :
-    esoPredictedState Ahat Bhat xhat u dhat = Ahat *ᵥ xhat + Bhat *ᵥ u + dhat := rfl
+    esoPredictedState Ahat Bhat xhat u dhat = Ahat *ᵥ xhat + Bhat *ᵥ u + dhat := by rfl
 
-/-- Exact agreement of `Dynamics.esoPredictedState` with the discrete-time baseband transition map
-`Dynamics.discreteBasebandStep`. -/
+/-- Exact agreement of `esoPredictedState` with the discrete-time baseband transition map
+`discreteBasebandStep`. -/
 theorem esoPredictedState_eq_discreteBasebandStep (Ahat Bhat : Matrix (Fin 2) (Fin 2) ℝ)
     (xhat u dhat : Fin 2 → ℝ) :
     esoPredictedState Ahat Bhat xhat u dhat = discreteBasebandStep Ahat Bhat xhat u dhat := by
@@ -148,39 +138,39 @@ theorem esoPredictedState_eq_discreteBasebandStep (Ahat Bhat : Matrix (Fin 2) (F
 `y` with predicted state `xhatPred`. -/
 def esoInnovation (y xhatPred : Fin 2 → ℝ) : Fin 2 → ℝ := y - xhatPred
 
-/-- Curried definitional identity for `Dynamics.esoInnovation`. -/
-theorem esoInnovation_def : esoInnovation = fun y xhatPred ↦ y - xhatPred := rfl
+/-- Curried definitional identity for `esoInnovation`. -/
+theorem esoInnovation_def : esoInnovation = fun y xhatPred ↦ y - xhatPred := by rfl
 
-/-- Evaluation formula for `Dynamics.esoInnovation`. -/
+/-- Evaluation formula for `esoInnovation`. -/
 @[simp, grind =]
 theorem esoInnovation_apply (y xhatPred : Fin 2 → ℝ) :
-    esoInnovation y xhatPred = y - xhatPred := rfl
+    esoInnovation y xhatPred = y - xhatPred := by rfl
 
 /-- Posterior IQ cavity state estimate update `xhatPred + αx • r` with state adaptation gain
 `αx`. -/
 def esoUpdateState (αx : ℝ) (xhatPred r : Fin 2 → ℝ) : Fin 2 → ℝ := xhatPred + αx • r
 
-/-- Curried definitional identity for `Dynamics.esoUpdateState`. -/
+/-- Curried definitional identity for `esoUpdateState`. -/
 theorem esoUpdateState_def (αx : ℝ) :
-    esoUpdateState αx = fun xhatPred r ↦ xhatPred + αx • r := rfl
+    esoUpdateState αx = fun xhatPred r ↦ xhatPred + αx • r := by rfl
 
-/-- Evaluation formula for `Dynamics.esoUpdateState`. -/
+/-- Evaluation formula for `esoUpdateState`. -/
 @[simp, grind =]
 theorem esoUpdateState_apply (αx : ℝ) (xhatPred r : Fin 2 → ℝ) :
-    esoUpdateState αx xhatPred r = xhatPred + αx • r := rfl
+    esoUpdateState αx xhatPred r = xhatPred + αx • r := by rfl
 
 /-- Posterior lumped additive disturbance update `dhat + αd • r` with disturbance adaptation gain
 `αd`. -/
 def esoUpdateDisturbance (αd : ℝ) (dhat r : Fin 2 → ℝ) : Fin 2 → ℝ := dhat + αd • r
 
-/-- Curried definitional identity for `Dynamics.esoUpdateDisturbance`. -/
+/-- Curried definitional identity for `esoUpdateDisturbance`. -/
 theorem esoUpdateDisturbance_def (αd : ℝ) :
-    esoUpdateDisturbance αd = fun dhat r ↦ dhat + αd • r := rfl
+    esoUpdateDisturbance αd = fun dhat r ↦ dhat + αd • r := by rfl
 
-/-- Evaluation formula for `Dynamics.esoUpdateDisturbance`. -/
+/-- Evaluation formula for `esoUpdateDisturbance`. -/
 @[simp, grind =]
 theorem esoUpdateDisturbance_apply (αd : ℝ) (dhat r : Fin 2 → ℝ) :
-    esoUpdateDisturbance αd dhat r = dhat + αd • r := rfl
+    esoUpdateDisturbance αd dhat r = dhat + αd • r := by rfl
 
 /-- **Control-invariant one-step ESO state estimation error recurrence**: when the plant evolves via
 `xk = discreteBasebandStep A B xPrev uPrev dPrev` with pickup `yk = xk + νk` and matched observer
@@ -226,9 +216,9 @@ theorem esoDisturbanceError_eq {A B : Matrix (Fin 2) (Fin 2) ℝ} {αd : ℝ}
 def esoScalarErrorMat (a αx αd : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![(1 - αx) * a, 1 - αx], ![-αd * a, 1 - αd]]
 
-/-- Definitional unfolding of `Dynamics.esoScalarErrorMat`. -/
+/-- Definitional unfolding of `esoScalarErrorMat`. -/
 theorem esoScalarErrorMat_def (a αx αd : ℝ) :
-    esoScalarErrorMat a αx αd = Matrix.of ![![(1 - αx) * a, 1 - αx], ![-αd * a, 1 - αd]] := rfl
+    esoScalarErrorMat a αx αd = Matrix.of ![![(1 - αx) * a, 1 - αx], ![-αd * a, 1 - αd]] := by rfl
 
 /-- Determinant `(esoScalarErrorMat a αx αd).det = (1 - αx) * a`, independent of the disturbance
 gain `αd`. -/
@@ -319,7 +309,7 @@ private lemma forall_complex_quad_norm_lt_one_iff (t d : ℝ) :
       · nlinarith [norm_nonneg μ₁, hnorm₁]
       · nlinarith [norm_nonneg μ₂, hnorm₂]
 
-/-- **Exact Jury/Schur stability characterization of `Dynamics.esoScalarErrorMat`**: the scalar ESO
+/-- **Exact Jury/Schur stability characterization of `esoScalarErrorMat`**: the scalar ESO
 error matrix `esoScalarErrorMat a αx αd` is Schur stable if and only if `|(1 - αx) * a| < 1`,
 `0 < αd`, and `αd < 2 + 2 * (1 - αx) * a`. -/
 theorem isSchurStable_esoScalarErrorMat_iff {a αx αd : ℝ} :
@@ -358,12 +348,12 @@ def esoFullErrorMat (A : Matrix (Fin 2) (Fin 2) ℝ) (αx αd : ℝ) :
     Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
   Matrix.fromBlocks ((1 - αx) • A) ((1 - αx) • 1) (-αd • A) ((1 - αd) • 1)
 
-/-- Definitional unfolding of `Dynamics.esoFullErrorMat`. -/
+/-- Definitional unfolding of `esoFullErrorMat`. -/
 theorem esoFullErrorMat_def (A : Matrix (Fin 2) (Fin 2) ℝ) (αx αd : ℝ) :
     esoFullErrorMat A αx αd =
-      Matrix.fromBlocks ((1 - αx) • A) ((1 - αx) • 1) (-αd • A) ((1 - αd) • 1) := rfl
+      Matrix.fromBlocks ((1 - αx) • A) ((1 - αx) • 1) (-αd • A) ((1 - αd) • 1) := by rfl
 
-/-- Action of `Dynamics.esoFullErrorMat` on a block error vector `Sum.elim ex ed`. -/
+/-- Action of `esoFullErrorMat` on a block error vector `Sum.elim ex ed`. -/
 theorem esoFullErrorMat_mulVec_sumElim (A : Matrix (Fin 2) (Fin 2) ℝ) (αx αd : ℝ)
     (ex ed : Fin 2 → ℝ) :
     esoFullErrorMat A αx αd *ᵥ Sum.elim ex ed =
@@ -473,7 +463,7 @@ private lemma tendsto_smul_one_entry_zero {c : ℕ → ℝ} (hc : Tendsto c atTo
   · simp [hij]
 
 /-- **Schur stability equivalence between the `4 × 4` scalar-plant ESO error matrix and
-`Dynamics.esoScalarErrorMat`**: for any scalar state matrix `a • 1` (such as the on-resonance
+`esoScalarErrorMat`**: for any scalar state matrix `a • 1` (such as the on-resonance
 forward-Euler cavity matrix), `esoFullErrorMat (a • 1) αx αd` decouples into two identical copies of
 `esoScalarErrorMat a αx αd` and is Schur stable if and only if `esoScalarErrorMat a αx αd` is Schur
 stable. -/
@@ -510,22 +500,23 @@ theorem isSchurStable_esoFullErrorMat_smul_one_iff (a αx αd : ℝ) :
 /-- Planar orientation `arctan (z 1 / z 0)` of a real IQ baseband vector `z : Fin 2 → ℝ`. -/
 noncomputable def planarAngle (z : Fin 2 → ℝ) : ℝ := Real.arctan (z 1 / z 0)
 
-/-- Definitional unfolding of `Dynamics.planarAngle`. -/
-theorem planarAngle_def (z : Fin 2 → ℝ) : planarAngle z = Real.arctan (z 1 / z 0) := rfl
+/-- Definitional unfolding of `planarAngle`. -/
+theorem planarAngle_def (z : Fin 2 → ℝ) : planarAngle z = Real.arctan (z 1 / z 0) := by rfl
 
-/-- At `z = 0`, `planarAngle 0 = 0`. -/
-@[simp]
-theorem planarAngle_zero : planarAngle 0 = 0 := by
-  rw [planarAngle_def]; simp
+/-- Along the horizontal axis (`z 0 ≠ 0` and `z 1 = 0`), `planarAngle z = 0`. -/
+theorem planarAngle_zero {z : Fin 2 → ℝ} (_hz₀ : z 0 ≠ 0) (hz₁ : z 1 = 0) :
+    planarAngle z = 0 := by
+  rw [planarAngle_def, hz₁, zero_div, Real.arctan_zero]
 
-/-- Every `planarAngle z` lies strictly inside `(-π / 2, π / 2)`. -/
-theorem planarAngle_mem_Ioo (z : Fin 2 → ℝ) :
+/-- For `z 0 ≠ 0`, `planarAngle z` lies strictly inside `(-π / 2, π / 2)`. -/
+theorem planarAngle_mem_Ioo {z : Fin 2 → ℝ} (_hz : z 0 ≠ 0) :
     planarAngle z ∈ Set.Ioo (-Real.pi / 2) (Real.pi / 2) := by
   rw [planarAngle_def, neg_div]
   exact ⟨Real.neg_pi_div_two_lt_arctan _, Real.arctan_lt_pi_div_two _⟩
 
-/-- Positive scalar invariance `planarAngle (c • z) = planarAngle z` for `0 < c`. -/
-theorem planarAngle_smul_of_pos {c : ℝ} (hc : 0 < c) (z : Fin 2 → ℝ) :
+/-- Positive scalar invariance `planarAngle (c • z) = planarAngle z` for `0 < c` and
+`z 0 ≠ 0`. -/
+theorem planarAngle_smul_of_pos {c : ℝ} (hc : 0 < c) {z : Fin 2 → ℝ} (_hz : z 0 ≠ 0) :
     planarAngle (c • z) = planarAngle z := by
   rw [planarAngle_def, planarAngle_def, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
     mul_div_mul_left _ _ hc.ne']
@@ -538,7 +529,7 @@ theorem planarAngle_iqExactRot_mulVec {θ : ℝ} {z : Fin 2 → ℝ} (hz : 0 < z
     planarAngle (iqExactRot θ *ᵥ z) = planarAngle z + θ := by
   let α : ℝ := planarAngle z
   have hα : α ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    simpa [neg_div] using planarAngle_mem_Ioo z
+    simpa [neg_div] using planarAngle_mem_Ioo hz.ne'
   have hcos : 0 < Real.cos α := Real.cos_pos_of_mem_Ioo hα
   have htan : Real.sin α / Real.cos α = z 1 / z 0 := by
     rw [← Real.tan_eq_sin_div_cos]
@@ -567,9 +558,9 @@ incident forward drive `uFwd` against commanded drive `u`. -/
 noncomputable def rawForwardDrift (uFwd u : Fin 2 → ℝ) : ℝ :=
   planarAngle uFwd - planarAngle u
 
-/-- Definitional unfolding of `Dynamics.rawForwardDrift`. -/
+/-- Definitional unfolding of `rawForwardDrift`. -/
 theorem rawForwardDrift_def (uFwd u : Fin 2 → ℝ) :
-    rawForwardDrift uFwd u = planarAngle uFwd - planarAngle u := rfl
+    rawForwardDrift uFwd u = planarAngle uFwd - planarAngle u := by rfl
 
 /-- Zero raw forward drift when `uFwd = u`. -/
 @[simp]
@@ -596,9 +587,9 @@ drift estimate. -/
 def forwardDriftUpdate (αFwd φHatPrev tildePhiFwd : ℝ) : ℝ :=
   φHatPrev + αFwd * tildePhiFwd
 
-/-- Definitional unfolding of `Dynamics.forwardDriftUpdate`. -/
+/-- Definitional unfolding of `forwardDriftUpdate`. -/
 theorem forwardDriftUpdate_def (αFwd φHatPrev tildePhiFwd : ℝ) :
-    forwardDriftUpdate αFwd φHatPrev tildePhiFwd = φHatPrev + αFwd * tildePhiFwd := rfl
+    forwardDriftUpdate αFwd φHatPrev tildePhiFwd = φHatPrev + αFwd * tildePhiFwd := by rfl
 
 /-- Zero adaptation gain leaves the forward phase-drift estimate unchanged. -/
 @[simp]
@@ -626,9 +617,9 @@ measured cavity pickup `y` against predicted state `xhatPred`. -/
 noncomputable def rawReceiverDrift (y xhatPred : Fin 2 → ℝ) : ℝ :=
   planarAngle y - planarAngle xhatPred
 
-/-- Definitional unfolding of `Dynamics.rawReceiverDrift`. -/
+/-- Definitional unfolding of `rawReceiverDrift`. -/
 theorem rawReceiverDrift_def (y xhatPred : Fin 2 → ℝ) :
-    rawReceiverDrift y xhatPred = planarAngle y - planarAngle xhatPred := rfl
+    rawReceiverDrift y xhatPred = planarAngle y - planarAngle xhatPred := by rfl
 
 /-- Zero raw receiver drift when `y = xhatPred`. -/
 @[simp]
@@ -657,9 +648,9 @@ estimate. -/
 def receiverDriftUpdate (αRec φHatPrev tildePhiRec : ℝ) : ℝ :=
   φHatPrev + αRec * tildePhiRec
 
-/-- Definitional unfolding of `Dynamics.receiverDriftUpdate`. -/
+/-- Definitional unfolding of `receiverDriftUpdate`. -/
 theorem receiverDriftUpdate_def (αRec φHatPrev tildePhiRec : ℝ) :
-    receiverDriftUpdate αRec φHatPrev tildePhiRec = φHatPrev + αRec * tildePhiRec := rfl
+    receiverDriftUpdate αRec φHatPrev tildePhiRec = φHatPrev + αRec * tildePhiRec := by rfl
 
 /-- Zero adaptation gain leaves the receiver phase-drift estimate unchanged. -/
 @[simp]
@@ -685,9 +676,9 @@ inversely rotating the pickup measurement `y` back to the controller reference f
 noncomputable def alignedInnovationCtrl (φRecHat : ℝ) (y xhatPred : Fin 2 → ℝ) : Fin 2 → ℝ :=
   (cavityMeasMat φRecHat)⁻¹ *ᵥ y - xhatPred
 
-/-- Definitional unfolding of `Dynamics.alignedInnovationCtrl`. -/
+/-- Definitional unfolding of `alignedInnovationCtrl`. -/
 theorem alignedInnovationCtrl_def (φRecHat : ℝ) (y xhatPred : Fin 2 → ℝ) :
-    alignedInnovationCtrl φRecHat y xhatPred = (cavityMeasMat φRecHat)⁻¹ *ᵥ y - xhatPred := rfl
+    alignedInnovationCtrl φRecHat y xhatPred = (cavityMeasMat φRecHat)⁻¹ *ᵥ y - xhatPred := by rfl
 
 /-- At zero receiver drift `φRecHat = 0`, `alignedInnovationCtrl` reduces to `esoInnovation`. -/
 @[simp]
@@ -701,9 +692,9 @@ the predicted cavity state `xhatPred` forward into the drifted receiver referenc
 def alignedInnovationDrifted (φRecHat : ℝ) (y xhatPred : Fin 2 → ℝ) : Fin 2 → ℝ :=
   y - cavityMeasMat φRecHat *ᵥ xhatPred
 
-/-- Definitional unfolding of `Dynamics.alignedInnovationDrifted`. -/
+/-- Definitional unfolding of `alignedInnovationDrifted`. -/
 theorem alignedInnovationDrifted_def (φRecHat : ℝ) (y xhatPred : Fin 2 → ℝ) :
-    alignedInnovationDrifted φRecHat y xhatPred = y - cavityMeasMat φRecHat *ᵥ xhatPred := rfl
+    alignedInnovationDrifted φRecHat y xhatPred = y - cavityMeasMat φRecHat *ᵥ xhatPred := by rfl
 
 /-- At zero receiver drift `φRecHat = 0`, `alignedInnovationDrifted` reduces to `esoInnovation`. -/
 @[simp]
@@ -737,7 +728,7 @@ theorem alignedInnovationDrifted_eq_zero_iff (φRecHat : ℝ) (y xhatPred : Fin 
       Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec, Matrix.mulVec_zero] at hmul
   · rw [alignedInnovationDrifted_eq_cavityMeasMat_mulVec, h, Matrix.mulVec_zero]
 
-/-- **Exact noiseless cancellation for `Dynamics.alignedInnovationCtrl`**: when `y` is the noiseless
+/-- **Exact noiseless cancellation for `alignedInnovationCtrl`**: when `y` is the noiseless
 pickup `discreteBasebandOutput (cavityMeasMat φRec) x 0` and `(φRecHat, xhatPred) = (φRec, x)`, the
 controller-frame aligned innovation vanishes identically. -/
 theorem alignedInnovationCtrl_matched (φRec : ℝ) (x : Fin 2 → ℝ) :
@@ -747,7 +738,7 @@ theorem alignedInnovationCtrl_matched (φRec : ℝ) (x : Fin 2 → ℝ) :
   rw [alignedInnovationCtrl_def, discreteBasebandOutput_apply, add_zero, Matrix.mulVec_mulVec,
     Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec, sub_self]
 
-/-- **Exact noiseless cancellation for `Dynamics.alignedInnovationDrifted`**: when `y` is the
+/-- **Exact noiseless cancellation for `alignedInnovationDrifted`**: when `y` is the
 noiseless pickup `discreteBasebandOutput (cavityMeasMat φRec) x 0` and
 `(φRecHat, xhatPred) = (φRec, x)`, the drifted-frame aligned innovation vanishes identically. -/
 theorem alignedInnovationDrifted_matched (φRec : ℝ) (x : Fin 2 → ℝ) :
@@ -760,8 +751,8 @@ theorem alignedInnovationDrifted_matched (φRec : ℝ) (x : Fin 2 → ℝ) :
 /-- State observer gain `α_x = 0.1` used by both the proposed and standard LANSCE observers. -/
 noncomputable def lansceAlphaX : ℝ := 0.1
 
-/-- Definitional unfolding of `Dynamics.lansceAlphaX`. -/
-theorem lansceAlphaX_def : lansceAlphaX = 0.1 := rfl
+/-- Definitional unfolding of `lansceAlphaX`. -/
+theorem lansceAlphaX_def : lansceAlphaX = 0.1 := by rfl
 
 /-- Strict positivity `0 < lansceAlphaX`. -/
 theorem lansceAlphaX_pos : 0 < lansceAlphaX := by rw [lansceAlphaX_def]; norm_num
@@ -769,14 +760,14 @@ theorem lansceAlphaX_pos : 0 < lansceAlphaX := by rw [lansceAlphaX_def]; norm_nu
 /-- Upper unit bound `lansceAlphaX < 1`. -/
 theorem lansceAlphaX_lt_one : lansceAlphaX < 1 := by rw [lansceAlphaX_def]; norm_num
 
-/-- Strict `(0, 1)` interval membership of `Dynamics.lansceAlphaX`. -/
+/-- Strict `(0, 1)` interval membership of `lansceAlphaX`. -/
 theorem lansceAlphaX_mem_Ioo : lansceAlphaX ∈ Set.Ioo 0 1 := ⟨lansceAlphaX_pos, lansceAlphaX_lt_one⟩
 
 /-- Residual disturbance observer gain `α_d = 10⁻⁴` of the proposed LANSCE observer. -/
 noncomputable def lansceProposedAlphaD : ℝ := 1e-4
 
-/-- Definitional unfolding of `Dynamics.lansceProposedAlphaD`. -/
-theorem lansceProposedAlphaD_def : lansceProposedAlphaD = 1e-4 := rfl
+/-- Definitional unfolding of `lansceProposedAlphaD`. -/
+theorem lansceProposedAlphaD_def : lansceProposedAlphaD = 1e-4 := by rfl
 
 /-- Strict positivity `0 < lansceProposedAlphaD`. -/
 theorem lansceProposedAlphaD_pos : 0 < lansceProposedAlphaD := by
@@ -786,15 +777,15 @@ theorem lansceProposedAlphaD_pos : 0 < lansceProposedAlphaD := by
 theorem lansceProposedAlphaD_lt_one : lansceProposedAlphaD < 1 := by
   rw [lansceProposedAlphaD_def]; norm_num
 
-/-- Strict `(0, 1)` interval membership of `Dynamics.lansceProposedAlphaD`. -/
+/-- Strict `(0, 1)` interval membership of `lansceProposedAlphaD`. -/
 theorem lansceProposedAlphaD_mem_Ioo : lansceProposedAlphaD ∈ Set.Ioo 0 1 :=
   ⟨lansceProposedAlphaD_pos, lansceProposedAlphaD_lt_one⟩
 
 /-- Lumped disturbance observer gain `α_d = 0.3` of the standard LANSCE ESO observer. -/
 noncomputable def lansceStandardAlphaD : ℝ := 0.3
 
-/-- Definitional unfolding of `Dynamics.lansceStandardAlphaD`. -/
-theorem lansceStandardAlphaD_def : lansceStandardAlphaD = 0.3 := rfl
+/-- Definitional unfolding of `lansceStandardAlphaD`. -/
+theorem lansceStandardAlphaD_def : lansceStandardAlphaD = 0.3 := by rfl
 
 /-- Strict positivity `0 < lansceStandardAlphaD`. -/
 theorem lansceStandardAlphaD_pos : 0 < lansceStandardAlphaD := by
@@ -804,15 +795,15 @@ theorem lansceStandardAlphaD_pos : 0 < lansceStandardAlphaD := by
 theorem lansceStandardAlphaD_lt_one : lansceStandardAlphaD < 1 := by
   rw [lansceStandardAlphaD_def]; norm_num
 
-/-- Strict `(0, 1)` interval membership of `Dynamics.lansceStandardAlphaD`. -/
+/-- Strict `(0, 1)` interval membership of `lansceStandardAlphaD`. -/
 theorem lansceStandardAlphaD_mem_Ioo : lansceStandardAlphaD ∈ Set.Ioo 0 1 :=
   ⟨lansceStandardAlphaD_pos, lansceStandardAlphaD_lt_one⟩
 
 /-- Forward-chain phase drift observer gain `α_fwd = 0.9754` for the proposed LANSCE observer. -/
 noncomputable def lansceAlphaFwd : ℝ := 0.9754
 
-/-- Definitional unfolding of `Dynamics.lansceAlphaFwd`. -/
-theorem lansceAlphaFwd_def : lansceAlphaFwd = 0.9754 := rfl
+/-- Definitional unfolding of `lansceAlphaFwd`. -/
+theorem lansceAlphaFwd_def : lansceAlphaFwd = 0.9754 := by rfl
 
 /-- Strict positivity `0 < lansceAlphaFwd`. -/
 theorem lansceAlphaFwd_pos : 0 < lansceAlphaFwd := by rw [lansceAlphaFwd_def]; norm_num
@@ -820,15 +811,15 @@ theorem lansceAlphaFwd_pos : 0 < lansceAlphaFwd := by rw [lansceAlphaFwd_def]; n
 /-- Upper unit bound `lansceAlphaFwd < 1`. -/
 theorem lansceAlphaFwd_lt_one : lansceAlphaFwd < 1 := by rw [lansceAlphaFwd_def]; norm_num
 
-/-- Strict `(0, 1)` interval membership of `Dynamics.lansceAlphaFwd`. -/
+/-- Strict `(0, 1)` interval membership of `lansceAlphaFwd`. -/
 theorem lansceAlphaFwd_mem_Ioo : lansceAlphaFwd ∈ Set.Ioo 0 1 :=
   ⟨lansceAlphaFwd_pos, lansceAlphaFwd_lt_one⟩
 
 /-- Receiver-chain phase drift observer gain `α_rec = 0.7316` for the proposed LANSCE observer. -/
 noncomputable def lansceAlphaRec : ℝ := 0.7316
 
-/-- Definitional unfolding of `Dynamics.lansceAlphaRec`. -/
-theorem lansceAlphaRec_def : lansceAlphaRec = 0.7316 := rfl
+/-- Definitional unfolding of `lansceAlphaRec`. -/
+theorem lansceAlphaRec_def : lansceAlphaRec = 0.7316 := by rfl
 
 /-- Strict positivity `0 < lansceAlphaRec`. -/
 theorem lansceAlphaRec_pos : 0 < lansceAlphaRec := by rw [lansceAlphaRec_def]; norm_num
@@ -836,7 +827,7 @@ theorem lansceAlphaRec_pos : 0 < lansceAlphaRec := by rw [lansceAlphaRec_def]; n
 /-- Upper unit bound `lansceAlphaRec < 1`. -/
 theorem lansceAlphaRec_lt_one : lansceAlphaRec < 1 := by rw [lansceAlphaRec_def]; norm_num
 
-/-- Strict `(0, 1)` interval membership of `Dynamics.lansceAlphaRec`. -/
+/-- Strict `(0, 1)` interval membership of `lansceAlphaRec`. -/
 theorem lansceAlphaRec_mem_Ioo : lansceAlphaRec ∈ Set.Ioo 0 1 :=
   ⟨lansceAlphaRec_pos, lansceAlphaRec_lt_one⟩
 

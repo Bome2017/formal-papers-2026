@@ -21,9 +21,9 @@ import Mathlib.Logic.Equiv.Fin.Basic
 # Stable Embeddedness and Minimality of the Lower Part in Pure Minimal Orders
 
 This module formalizes the pure-order trace equivalence, minimality, and stable embeddedness of
-`L(M)` in Section 5 (`\label{thm:stable_embedding}`, `minimal2.tex`, lines 435–444, proving
-`[Jag14, Theorem 6]` from first principles) of Grzegorz Jagiella, *On canonicity of almost linear
-minimal orders* (`arXiv:2609.36313v1`), under standard Lean axioms.
+`L(M)` in Section 5 (Theorem 5.1, `minimal2.tex`, lines 435–444, proving `[Jag14, Theorem 6]`
+from first principles) of Grzegorz Jagiella, *On canonicity of almost linear minimal orders*
+(`arXiv:2609.36313v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ minimal orders* (`arXiv:2609.36313v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 5 (`\label{thm:stable_embedding}`, `minimal2.tex`, lines 435–444):
+- Section 5 (Theorem 5.1, `minimal2.tex`, lines 435–444):
   `exists_trace_of_definable_lowerPart`, `definable_lowerPart_trace_of_definable`,
   `definable_lowerPart_iff_exists_trace`, `definableRel₂_lowerPart_iff_exists_trace`,
   `isMinimal_lowerPart_strictOrder`, `stablyEmbedded_lowerPart_strictOrder`,
@@ -52,7 +52,7 @@ minimal orders* (`arXiv:2609.36313v1`), under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_36313
 

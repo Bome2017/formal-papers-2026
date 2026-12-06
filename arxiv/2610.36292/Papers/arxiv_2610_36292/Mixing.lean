@@ -29,15 +29,15 @@ mixing of every CEIM with respect to any absolutely continuous invariant probabi
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.36292».FundamentalPartition.branchWeight`, `weightedTransferOp`,
+* `Papers.arxiv_2610_36292.FundamentalPartition.branchWeight`, `weightedTransferOp`,
   `tsum_branchWeight`, `supNorm_weightedTransferOp_le`, `weightedTransferOp_comp`.
-* `Papers.«arxiv-2610.36292».FundamentalPartition.weightLipConst`, `weightModulus`,
+* `Papers.arxiv_2610_36292.FundamentalPartition.weightLipConst`, `weightModulus`,
   `exists_modulus_branchWeight`.
-* `Papers.«arxiv-2610.36292».FundamentalPartition.weightedJumpPart`, `weightedContPart`,
+* `Papers.arxiv_2610_36292.FundamentalPartition.weightedJumpPart`, `weightedContPart`,
   `exists_modulus_weightedContPart`, `isPiecewiseEquicontinuous_weightedTransferOp`.
-* `Papers.«arxiv-2610.36292».FundamentalPartition.tendsto_supNorm_iterate_transferOp_zero`,
+* `Papers.arxiv_2610_36292.FundamentalPartition.tendsto_supNorm_iterate_transferOp_zero`,
   `tendstoUniformly_iterate_transferOp_zero`.
-* `Papers.«arxiv-2610.36292».IsIntervalMixing`, `isIntervalMixing_iff_isStronglyMixing`,
+* `Papers.arxiv_2610_36292.IsIntervalMixing`, `isIntervalMixing_iff_isStronglyMixing`,
   `isIntervalMixing_of_isCEIM`, `isStronglyMixing_of_isCEIM`,
   `IsCEIM.isIntervalMixing_invariantMeasure`, `IsCEIM.isStronglyMixing_invariantMeasure`.
 
@@ -159,6 +159,7 @@ section WeightedTransfer
 variable [Countable ι] (P : FundamentalPartition T ι)
 
 /-- Normalized `n`-th level branch weight. -/
+@[nolint defsWithUnderscore]
 noncomputable def branchWeight (n : ℕ) (w : Fin n → ι) (y : unitInterval) : ℝ :=
   (P.invariantDensity (P.nthInvBranch n w y) / P.invariantDensity y) * P.nthInvJac n w y
 
@@ -277,6 +278,7 @@ theorem branchWeight_le_one (n : ℕ) (w : Fin n → ι) (y : unitInterval) : P.
     (P.summable_branchWeight n y).le_tsum w fun w' _ ↦ P.branchWeight_nonneg n w' y
 
 /-- Normalized `n`-th level weighted transfer operator on `unitInterval → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedTransferOp (n : ℕ) (f₀ : unitInterval → ℝ) (y : unitInterval) : ℝ :=
   ∑' w : Fin n → ι, f₀ (P.nthInvBranch n w y) * P.branchWeight n w y
 
@@ -387,6 +389,7 @@ end WeightedTransfer
 /-! ### Uniform Lipschitz bound and modulus of continuity for branch weights -/
 
 /-- Explicit positive Lipschitz constant governing the `ℓ¹` variation of branch weights. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightLipConst (P : FundamentalPartition T ι) : ℝ :=
   P.distortionConst ^ 6 + P.distortionConst ^ 4 * P.expConst⁻¹ + P.distortionConst ^ 4
 
@@ -395,6 +398,7 @@ theorem weightLipConst_pos (P : FundamentalPartition T ι) : 0 < P.weightLipCons
   have := P.distortionConst_pos; have := P.expConst_pos; unfold weightLipConst; positivity
 
 /-- Linear modulus of continuity `t ↦ weightLipConst * t` governing all branch weights. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightModulus (P : FundamentalPartition T ι) (t : ℝ) : ℝ := P.weightLipConst * t
 
 /-- Evaluation formula for `FundamentalPartition.weightModulus`. -/
@@ -939,11 +943,13 @@ private theorem rayDecomp_spec {j₀ : unitInterval → ℝ} (hj₀ : IsPiecewis
   hj₀.exists_ray_decomp.choose_spec.choose_spec.choose_spec.choose_spec
 
 /-- Finite-jump piecewise constant component of `weightedTransferOp n (j₀ + h₀)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedJumpPart {j₀ : unitInterval → ℝ} (hj₀ : IsPiecewiseConstant j₀)
     (n : ℕ) (y : unitInterval) : ℝ := ∑ l : Fin (rayDecompK hj₀),
   rayDecompCoeff hj₀ l * P.rayJumpPart (rayDecompPt hj₀ l) (rayDecompClosed hj₀ l) n y
 
 /-- Continuous equicontinuous component of `weightedTransferOp n (j₀ + h₀)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedContPart {j₀ : unitInterval → ℝ} (hj₀ : IsPiecewiseConstant j₀)
     (h₀ : C(unitInterval, ℝ)) (n : ℕ) (y : unitInterval) : ℝ := j₀ 0 + (∑ l : Fin (rayDecompK hj₀),
   rayDecompCoeff hj₀ l * P.rayContPart (rayDecompPt hj₀ l) (rayDecompClosed hj₀ l) n y) +
@@ -1304,6 +1310,7 @@ end FundamentalPartition
 /-- A transformation `T : unitInterval → unitInterval` is interval-mixing with respect to `m` if
 `m` is finite, `T` preserves `m`, and `|m.real (T^[n] ⁻¹' A ∩ B) - m.real A * m.real B| → 0` for all
 order-connected subsets `A, B ⊆ unitInterval`. -/
+@[nolint defsWithUnderscore]
 def IsIntervalMixing (T : unitInterval → unitInterval)
     (m : MeasureTheory.Measure unitInterval) : Prop :=
   MeasureTheory.IsFiniteMeasure m ∧ MeasureTheory.MeasurePreserving T m m ∧

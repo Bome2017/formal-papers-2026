@@ -24,19 +24,19 @@ import TauCeti.Analysis.Convex.Caratheodory
 /-!
 # Uniform-Margin Stability and Dimension `|E| - 1` Realization
 
-This module formalizes Theorem 4.12 (stability of the effective realization under outer parallel
-enlargement and Hausdorff perturbations), Example 4.6, Proposition 4.4, and an unconditional proof
+This module formalizes Theorem 4.13 (stability of the effective realization under outer parallel
+enlargement and Hausdorff perturbations), Example 4.7, Proposition 4.5, and an unconditional proof
 under standard Lean axioms of the Strausz–Bracho dimension-`(|E| - 1)` representation theorem
-(Strausz 2003 / Bracho–Strausz 2006) used in Theorem 4.16 of Alpay and Basaran (`arXiv:2606.12676`).
+(Strausz 2003 / Bracho–Strausz 2006) used in Theorem 4.17 of Alpay and Basaran (`arXiv:2606.12676`).
 
 ## Main results
 
 * `outerParallelScene`, `hull_outerParallelScene`, `outerParallel_effectiveScene_realizes`,
-  `outerParallel_fullDimensional`, and `hausdorff_stability` (Theorem 4.12, `thm:stability`).
+  `outerParallel_fullDimensional`, and `hausdorff_stability` (Theorem 4.13, `thm:stability`).
 * `exists_scene_dim_pred_realizing` and `geomDim_le_card_sub_one`: every apartness separoid on a
   finite nonempty set `E` is realized by compact convex polytopes in `ℝ^{|E| - 1}`.
-* `constructionExample_realizes` (Example 4.6, `ex:construction`) and
-  `representation_position_summary` (Proposition 4.4, `prop:position`).
+* `constructionExample_realizes` (Example 4.7, `ex:construction`) and
+  `representation_position_summary` (Proposition 4.5, `prop:position`).
 -/
 
 public section
@@ -45,10 +45,10 @@ namespace Papers.arxiv_2606_12676
 
 open scoped ENNReal Pointwise
 
-/-! ### Theorem 4.12: Uniform margin and stability (`thm:stability`) -/
+/-! ### Theorem 4.13: Uniform margin and stability (`thm:stability`) -/
 
 /-- The outer parallel scene `𝒞^{(r)} = (d, (C_e + r B^d)_{e ∈ E})` for `r ≥ 0`
-(Theorem 4.12). -/
+(Theorem 4.13). -/
 noncomputable def outerParallelScene {E : Type*} {d : ℕ} (C : Scene E d) (r : ℝ) (hr : 0 ≤ r) :
     Scene E d where
   body e := C.body e + Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) r
@@ -108,7 +108,7 @@ private lemma margin_outerParallel_ge {d : ℕ} {K L : Set (EuclideanSpace ℝ (
       _ = ‖x + u - (y + v)‖ + ‖u‖ + ‖v‖ := by ring
   linarith
 
-/-- **Theorem 4.12(i) (`thm:stability`)**: for `0 ≤ r < 1`, the outer parallel scene
+/-- **Theorem 4.13(i) (`thm:stability`)**: for `0 ≤ r < 1`, the outer parallel scene
 `𝒞^{(r)}` of `effectiveScene Σ` realizes `Σ`, with margin `≥ 2 - 2r` on every bilateral
 separation. -/
 theorem outerParallel_effectiveScene_realizes {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E]
@@ -144,7 +144,7 @@ theorem outerParallel_effectiveScene_realizes {E : Type*} [Fintype E] [Decidable
       rw [Scene.apart_iff_margin_pos]
       exact lt_of_lt_of_le (ENNReal.ofReal_pos.mpr (by linarith)) (hmarg p hb ha)
 
-/-- **Theorem 4.12(ii) (`thm:stability`)**: for `0 < r`, every body of the outer parallel
+/-- **Theorem 4.13(ii) (`thm:stability`)**: for `0 < r`, every body of the outer parallel
 scene is full-dimensional (has nonempty interior and full affine span `⊤`). -/
 theorem outerParallel_fullDimensional {E : Type*} {d : ℕ} (C : Scene E d) {r : ℝ} (hr : 0 < r)
     (e : E) :
@@ -186,7 +186,7 @@ theorem outerParallel_fullDimensional {E : Type*} {d : ℕ} (C : Scene E d) {r :
     exact AffineSubspace.vadd_mem_of_mem_direction
       (Submodule.smul_mem _ _ (AffineSubspace.vsub_mem_direction hz_span hv_mem)) hv_mem
 
-/-- **Theorem 4.12(iii) (`thm:stability`)**: if `𝒟` is any scene in `ℝ^k` with Hausdorff distance
+/-- **Theorem 4.13(iii) (`thm:stability`)**: if `𝒟` is any scene in `ℝ^k` with Hausdorff distance
 `d_H(D_e, C_e) ≤ r < 1` for all `e ∈ E`, then every separation of `Σ` persists in `𝒟` with
 margin at least `2 - 2r`. -/
 theorem hausdorff_stability {E : Type*} [Fintype E] [DecidableEq E] [Nonempty E]
@@ -574,9 +574,9 @@ theorem geomDim_le_card_sub_one {E : Type*} [Fintype E] [Nonempty E] (S : Apartn
   obtain ⟨C, hC⟩ := exists_scene_dim_pred_realizing S
   exact geomDim_le_of_realizes hC
 
-/-! ### Example 4.6 and Proposition 4.4 -/
+/-! ### Example 4.7 and Proposition 4.5 -/
 
-/-- **Example 4.6 (`ex:construction`)**: the explicit rational scene in `ℝ^2` produced by
+/-- **Example 4.7 (`ex:construction`)**: the explicit rational scene in `ℝ^2` produced by
 Theorem 4.3 for the running example (`C_a = {(1, 1)}`, `C_b = conv{(-1, 1), (-1, 3)}`,
 `C_c = conv{(1, -1), (3, -1)}`). -/
 noncomputable def constructionExampleScene : Scene (Fin 3) 2 where
@@ -604,7 +604,7 @@ noncomputable def constructionExampleScene : Scene (Fin 3) 2 where
     · exact convex_convexHull ℝ _
     · exact convex_convexHull ℝ _
 
-/-- Verification of Example 4.6 (`ex:construction`): `constructionExampleScene` realizes the same
+/-- Verification of Example 4.7 (`ex:construction`): `constructionExampleScene` realizes the same
 apartness separoid as `runningScene`, with the axis hyperplanes `x₁ = 0` and `x₂ = 0` certifying
 `{b} ‡ {a, c}` and `{c} ‡ {a, b}` with margin `≥ 2`, and `w_P = (1, 1)` certifying
 `{a} ≬ {b, c}`. -/
@@ -823,7 +823,7 @@ theorem constructionExample_realizes :
     ((Scene.toApartnessSeparoid_apart _ _).mpr runningScene_relations.2.1) hrcr' p
   exact (Scene.toApartnessSeparoid_apart _ p).symm.trans (h1.trans h2.symm)
 
-/-- **Proposition 4.4 (Position relative to the Strausz–Bracho representation, `prop:position`)**:
+/-- **Proposition 4.5 (Position relative to the Strausz–Bracho representation, `prop:position`)**:
 bundles the four representation components established in this formalization: cryptomorphy with
 acyclic separoids, dimension `|E| - 1` realizability, coordinate-by-maximal-separation rational
 realization with uniform margin `2`, and outer-parallel stability for `0 ≤ r < 1`. -/
@@ -838,5 +838,9 @@ theorem representation_position_summary {E : Type*} [Fintype E] [DecidableEq E] 
   ⟨⟨apartnessEquivAcyclic E⟩, geomDim_le_card_sub_one S,
     ⟨(effective_representation S).1, (effective_representation S).2.2.2.1⟩,
     fun _ hr0 hr1 ↦ (outerParallel_effectiveScene_realizes S hr0 hr1).1⟩
+
+attribute [nolint defsWithUnderscore]
+  outerParallelScene
+  constructionExampleScene
 
 end Papers.arxiv_2606_12676

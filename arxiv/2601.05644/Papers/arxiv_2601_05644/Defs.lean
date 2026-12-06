@@ -40,10 +40,8 @@ approach"* (`arXiv:2601.05644`, `v1`).
 
 ## Source correspondence
 
-Corresponds to `template.tex` Section 1 (`\label{sec:intro}`, equations `\eqref{adj}`,
-`\eqref{msreg}`, `\eqref{grob}`) and
-Section 2.1 (`\label{subsec:penalty}`, equations `\eqref{deffU}`, `\eqref{add_second_penalty}`,
-`\eqref{original-v2}`), and Section 2.2 (`\eqref{actmat}`).
+Corresponds to `template.tex` Section 1 (eqs. (1), (3), (4), lines 252–312), Section 2.1 (eqs. (5),
+(8), (11), lines 362–426), and Section 2.2 (eq. (21), lines 634–638).
 
 ## Formalization Notes
 

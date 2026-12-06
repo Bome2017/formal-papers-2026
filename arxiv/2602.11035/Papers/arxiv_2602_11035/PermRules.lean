@@ -16,15 +16,15 @@ public import Papers.arxiv_2602_11035.ProRewriting
 /-!
 # Rewrite Rules `R₀` for Permutations and Equational Soundness (Proposition 4)
 
-This module formalizes the rewrite system `R₀` (`fig:permrs`, `main.tex:711-825`), the Case-1
+This module formalizes the rewrite system `R₀` (`fig:permrs`, `main.tex:711-825`), a
 non-termination counterexample for the verbatim printed rule `(R22)` (`main.tex:816`), and
 Proposition 4 (`prop:permsoundness`, `main.tex:704-709`) of
 *Towards Term-based Verification of Diagrammatic Equivalence* (`arXiv:2602.11035`).
 
 ## Main definitions
 
-* `PermRootRule`: the rewrite rules `(R1)–(R9)` and `(R12)–(R22)` of `R₀`, with the Case-1
-  repair on `(R22)` swapping the two commuting layers.
+* `PermRootRule`: the rewrite rules `(R1)–(R9)` and `(R12)–(R22)` of `R₀`, with `(R22)` repaired
+  by swapping the two commuting layers on the right-hand side.
 * `PermStep` and `PermStepPP`: contextual closure of `PermRootRule` on `⟨Σ₀⟩` and its restriction
   to preprocessed terms `⟨Σ₀⟩^pp`.
 * `LiteralPermRootRule`, `LiteralPermStep`, and `LiteralPermStepPP`: the verbatim version of
@@ -32,7 +32,7 @@ Proposition 4 (`prop:permsoundness`, `main.tex:704-709`) of
 
 ## Main results
 
-* `not_terminating_literalPermStep` and `not_terminating_literalPermStepPP`: Case-1
+* `not_terminating_literalPermStep` and `not_terminating_literalPermStepPP`:
   counterexamples showing that verbatim `(R22)` at `main.tex:816` violates termination.
 * `perm_soundness`: Proposition 4 (`prop:permsoundness`, `main.tex:704-709`),
   `t₁ →*_{R₀} t₂ → PRO_{Σ₀, E₀} ⊢ t₁ = t₂`.
@@ -296,14 +296,154 @@ theorem PermStep.reflTransGen_preserves_isPreprocessed {t₁ t₂ : Term symSign
   | refl => exact hpp
   | tail _ step ih => exact step.preserves_isPreprocessed ih
 
-/-! ### Case-1 Source Note: Non-termination of Verbatim `(R22)` (`main.tex:816`) -/
+/-- The literal image of `preprocess` is not closed under `PermStep`: preprocessing
+`id_1 ⊗ τ_2` reduces in one `(R6)` step to `L^1_0(τ_2)`, outside `Set.range preprocess`. -/
+theorem permStep_not_closed_on_preprocess_image :
+    ∃ u t : Term symSignature,
+      PermStep (preprocess u) t ∧ ∀ v : Term symSignature, preprocess v ≠ t := by
+  refine ⟨Term.par (Term.id 1) (Term.gen (toboggan 2)), tobogganLayer 1 0 2, ?_,
+    (not_in_preprocess_image_of_nf (toboggan 2)).2⟩
+  rw [preprocess_par, preprocess_id, preprocess_gen, tobogganLayer_eq, layerTerm_eq, layerTerm_eq]
+  exact CtxStep.root (PermRootRule.common (CommonRootRule.id_par_id_ctx 1 0
+    (Term.par (Term.gen (toboggan 2)) (Term.id 0))))
+
+/-! ### Non-termination of Verbatim `(R22)` (`main.tex:816`) -/
 
 /-- The verbatim root rules of `R₀` from `fig:permrs`, keeping the printed self-loop in `(R22)`
 at `main.tex:816` (`L^{k₁}_{ℓ₁}(τ_{d₁}) ; (L^{k₂}_{ℓ₂}(τ_{d₂}) ; t) → L^{k₁}_{ℓ₁}(τ_{d₁}) ;
-(L^{k₂}_{ℓ₂}(τ_{d₂}) ; t)`). -/
+(L^{k₂}_{ℓ₂}(τ_{d₂}) ; t)`), and excluding the repaired `(R22)` swap rule. -/
 inductive LiteralPermRootRule : Term symSignature → Term symSignature → Prop
-  /-- Any rule of `R₀` other than `(R22)`. -/
-  | repaired {t₁ t₂ : Term symSignature} : PermRootRule t₁ t₂ → LiteralPermRootRule t₁ t₂
+  /-- One of the nine structural rules `(R1)–(R9)`. -/
+  | common {t₁ t₂ : Term symSignature} :
+      CommonRootRule symSignature t₁ t₂ → LiteralPermRootRule t₁ t₂
+  /-- `(R12)`: `σ_{0, n} → id_n`. -/
+  | swap_zero_left (n : ℕ) :
+      LiteralPermRootRule (symGen 0 n) (Term.id n)
+  /-- `(R13)`: `σ_{n, 0} → id_n`. -/
+  | swap_zero_right (n : ℕ) :
+      LiteralPermRootRule (symGen n 0) (Term.id n)
+  /-- `(R14)`: `σ_{n+1, m+2} → (σ_{n+1, m+1} ⊗ id_1) ; (id_{m+1} ⊗ τ_{n+2})`. -/
+  | swap_reduce (n m : ℕ) :
+      LiteralPermRootRule (symGen (n + 1) (m + 2))
+        (Term.seq
+          (Term.par (symGen (n + 1) (m + 1)) (Term.id 1))
+          (Term.par (Term.id (m + 1)) (tobogganTerm (n + 2)))
+          (by simp; omega))
+  /-- `(R15)`: `L^{k₁}_{ℓ₁}(τ_{d₁}) ; L^{k₂}_{ℓ₂}(τ_{d₂}) →`
+  `L^{k₂}_{ℓ₂}(τ_{d₂}) ; L^{k₁+1}_{ℓ₁-1}(τ_{d₁})` if `d₁ ≥ 2`, `d₂ ≥ 2`, `k₂ ≤ k₁`, and
+  `k₁ + d₁ < k₂ + d₂`. -/
+  | layer_nat (k₁ ℓ₁ d₁ k₂ ℓ₂ d₂ : ℕ) (hd₁ : 2 ≤ d₁) (hd₂ : 2 ≤ d₂)
+      (hmatch : (tobogganLayer k₁ ℓ₁ d₁).cod = (tobogganLayer k₂ ℓ₂ d₂).dom)
+      (hle : k₂ ≤ k₁) (hlt : k₁ + d₁ < k₂ + d₂) :
+      LiteralPermRootRule
+        (Term.seq (tobogganLayer k₁ ℓ₁ d₁) (tobogganLayer k₂ ℓ₂ d₂) hmatch)
+        (Term.seq (tobogganLayer k₂ ℓ₂ d₂) (tobogganLayer (k₁ + 1) (ℓ₁ - 1) d₁)
+          (by
+            rw [tobogganLayer_cod (show 1 ≤ d₁ by omega),
+              tobogganLayer_dom (show 1 ≤ d₂ by omega)] at hmatch
+            rw [tobogganLayer_cod (show 1 ≤ d₂ by omega),
+              tobogganLayer_dom (show 1 ≤ d₁ by omega)]
+            omega))
+  /-- `(R16)`: right-contextualized `(R15)`. -/
+  | layer_nat_ctx (k₁ ℓ₁ d₁ k₂ ℓ₂ d₂ : ℕ) (t : Term symSignature)
+      (hd₁ : 2 ≤ d₁) (hd₂ : 2 ≤ d₂)
+      (hmatch : (tobogganLayer k₁ ℓ₁ d₁).cod = (tobogganLayer k₂ ℓ₂ d₂).dom)
+      (h2t : (tobogganLayer k₂ ℓ₂ d₂).cod = t.dom)
+      (hle : k₂ ≤ k₁) (hlt : k₁ + d₁ < k₂ + d₂) :
+      LiteralPermRootRule
+        (Term.seq (tobogganLayer k₁ ℓ₁ d₁) (Term.seq (tobogganLayer k₂ ℓ₂ d₂) t h2t)
+          (by simp [hmatch]))
+        (Term.seq (tobogganLayer k₂ ℓ₂ d₂)
+          (Term.seq (tobogganLayer (k₁ + 1) (ℓ₁ - 1) d₁) t
+            (by
+              rw [tobogganLayer_cod (show 1 ≤ d₁ by omega),
+                tobogganLayer_dom (show 1 ≤ d₂ by omega)] at hmatch
+              rw [tobogganLayer_cod (show 1 ≤ d₂ by omega)] at h2t
+              rw [tobogganLayer_cod (show 1 ≤ d₁ by omega)]
+              omega))
+          (by
+            rw [tobogganLayer_cod (show 1 ≤ d₁ by omega),
+              tobogganLayer_dom (show 1 ≤ d₂ by omega)] at hmatch
+            simp only [Term.dom_seq, tobogganLayer_cod (show 1 ≤ d₂ by omega),
+              tobogganLayer_dom (show 1 ≤ d₁ by omega)]
+            omega))
+  /-- `(R17)`: `L^{k₁}_{ℓ₁}(τ_{d₁}) ; L^{k₂}_{ℓ₂}(τ_{d₂}) →`
+  `L^{k₂}_{ℓ₂+1}(τ_{d₂-1}) ; L^{k₁+1}_{ℓ₁}(τ_{d₁-1})` if `d₁ ≥ 2`, `d₂ ≥ 2`, `k₂ ≤ k₁`,
+  `k₂ + d₂ ≤ k₁ + d₁`, and `k₁ + 1 < k₂ + d₂`. -/
+  | layer_con (k₁ ℓ₁ d₁ k₂ ℓ₂ d₂ : ℕ) (hd₁ : 2 ≤ d₁) (hd₂ : 2 ≤ d₂)
+      (hmatch : (tobogganLayer k₁ ℓ₁ d₁).cod = (tobogganLayer k₂ ℓ₂ d₂).dom)
+      (hle1 : k₂ ≤ k₁) (hle2 : k₂ + d₂ ≤ k₁ + d₁) (hlt : k₁ + 1 < k₂ + d₂) :
+      LiteralPermRootRule
+        (Term.seq (tobogganLayer k₁ ℓ₁ d₁) (tobogganLayer k₂ ℓ₂ d₂) hmatch)
+        (Term.seq (tobogganLayer k₂ (ℓ₂ + 1) (d₂ - 1)) (tobogganLayer (k₁ + 1) ℓ₁ (d₁ - 1))
+          (by
+            rw [tobogganLayer_cod (show 1 ≤ d₁ by omega),
+              tobogganLayer_dom (show 1 ≤ d₂ by omega)] at hmatch
+            rw [tobogganLayer_cod (show 1 ≤ d₂ - 1 by omega),
+              tobogganLayer_dom (show 1 ≤ d₁ - 1 by omega)]
+            omega))
+  /-- `(R18)`: right-contextualized `(R17)`. -/
+  | layer_con_ctx (k₁ ℓ₁ d₁ k₂ ℓ₂ d₂ : ℕ) (t : Term symSignature)
+      (hd₁ : 2 ≤ d₁) (hd₂ : 2 ≤ d₂)
+      (hmatch : (tobogganLayer k₁ ℓ₁ d₁).cod = (tobogganLayer k₂ ℓ₂ d₂).dom)
+      (h2t : (tobogganLayer k₂ ℓ₂ d₂).cod = t.dom)
+      (hle1 : k₂ ≤ k₁) (hle2 : k₂ + d₂ ≤ k₁ + d₁) (hlt : k₁ + 1 < k₂ + d₂) :
+      LiteralPermRootRule
+        (Term.seq (tobogganLayer k₁ ℓ₁ d₁) (Term.seq (tobogganLayer k₂ ℓ₂ d₂) t h2t)
+          (by simp [hmatch]))
+        (Term.seq (tobogganLayer k₂ (ℓ₂ + 1) (d₂ - 1))
+          (Term.seq (tobogganLayer (k₁ + 1) ℓ₁ (d₁ - 1)) t
+            (by
+              rw [tobogganLayer_cod (show 1 ≤ d₁ by omega),
+                tobogganLayer_dom (show 1 ≤ d₂ by omega)] at hmatch
+              rw [tobogganLayer_cod (show 1 ≤ d₂ by omega)] at h2t
+              rw [tobogganLayer_cod (show 1 ≤ d₁ - 1 by omega)]
+              omega))
+          (by
+            rw [tobogganLayer_cod (show 1 ≤ d₁ by omega),
+              tobogganLayer_dom (show 1 ≤ d₂ by omega)] at hmatch
+            simp only [Term.dom_seq, tobogganLayer_cod (show 1 ≤ d₂ - 1 by omega),
+              tobogganLayer_dom (show 1 ≤ d₁ - 1 by omega)]
+            omega))
+  /-- `(R19)`: `L^{k₁}_{ℓ₁}(τ_{d₁}) ; L^{k₂}_{ℓ₂}(τ_{d₂}) → L^{k₂}_{ℓ₁}(τ_{d₁+d₂-1})`
+  if `d₁ ≥ 2`, `d₂ ≥ 2`, and `k₁ + 1 = k₂ + d₂`. -/
+  | layer_fus (k₁ ℓ₁ d₁ k₂ ℓ₂ d₂ : ℕ) (hd₁ : 2 ≤ d₁) (hd₂ : 2 ≤ d₂)
+      (hmatch : (tobogganLayer k₁ ℓ₁ d₁).cod = (tobogganLayer k₂ ℓ₂ d₂).dom)
+      (heq : k₁ + 1 = k₂ + d₂) :
+      LiteralPermRootRule
+        (Term.seq (tobogganLayer k₁ ℓ₁ d₁) (tobogganLayer k₂ ℓ₂ d₂) hmatch)
+        (tobogganLayer k₂ ℓ₁ (d₁ + d₂ - 1))
+  /-- `(R20)`: right-contextualized `(R19)`. -/
+  | layer_fus_ctx (k₁ ℓ₁ d₁ k₂ ℓ₂ d₂ : ℕ) (t : Term symSignature)
+      (hd₁ : 2 ≤ d₁) (hd₂ : 2 ≤ d₂)
+      (hmatch : (tobogganLayer k₁ ℓ₁ d₁).cod = (tobogganLayer k₂ ℓ₂ d₂).dom)
+      (h2t : (tobogganLayer k₂ ℓ₂ d₂).cod = t.dom)
+      (heq : k₁ + 1 = k₂ + d₂) :
+      LiteralPermRootRule
+        (Term.seq (tobogganLayer k₁ ℓ₁ d₁) (Term.seq (tobogganLayer k₂ ℓ₂ d₂) t h2t)
+          (by simp [hmatch]))
+        (Term.seq (tobogganLayer k₂ ℓ₁ (d₁ + d₂ - 1)) t
+          (by
+            rw [tobogganLayer_cod (show 1 ≤ d₁ by omega),
+              tobogganLayer_dom (show 1 ≤ d₂ by omega)] at hmatch
+            rw [tobogganLayer_cod (show 1 ≤ d₂ by omega)] at h2t
+            rw [tobogganLayer_cod (show 1 ≤ d₁ + d₂ - 1 by omega)]
+            omega))
+  /-- `(R21)`: `L^{k₁}_{ℓ₁}(τ_{d₁}) ; L^{k₂}_{ℓ₂}(τ_{d₂}) →`
+  `L^{k₂}_{ℓ₂}(τ_{d₂}) ; L^{k₁}_{ℓ₁}(τ_{d₁})` if `d₁ ≥ 2`, `d₂ ≥ 2`, and `k₂ + d₂ ≤ k₁`
+  (equivalently `k₁ > k₂ + d₂ - 1`). -/
+  | layer_com (k₁ ℓ₁ d₁ k₂ ℓ₂ d₂ : ℕ) (hd₁ : 2 ≤ d₁) (hd₂ : 2 ≤ d₂)
+      (hmatch : (tobogganLayer k₁ ℓ₁ d₁).cod = (tobogganLayer k₂ ℓ₂ d₂).dom)
+      (hge : k₂ + d₂ ≤ k₁) :
+      LiteralPermRootRule
+        (Term.seq (tobogganLayer k₁ ℓ₁ d₁) (tobogganLayer k₂ ℓ₂ d₂) hmatch)
+        (Term.seq (tobogganLayer k₂ ℓ₂ d₂) (tobogganLayer k₁ ℓ₁ d₁)
+          (by
+            rw [tobogganLayer_cod (show 1 ≤ d₁ by omega),
+              tobogganLayer_dom (show 1 ≤ d₂ by omega)] at hmatch
+            rw [tobogganLayer_cod (show 1 ≤ d₂ by omega),
+              tobogganLayer_dom (show 1 ≤ d₁ by omega)]
+            omega))
   /-- Verbatim `(R22)` (`main.tex:816`) with identical LHS and RHS. -/
   | literal_layer_com_ctx (k₁ ℓ₁ d₁ k₂ ℓ₂ d₂ : ℕ) (t : Term symSignature)
       (hd₁ : 2 ≤ d₁) (hd₂ : 2 ≤ d₂)
@@ -321,8 +461,13 @@ abbrev LiteralPermStep : Term symSignature → Term symSignature → Prop :=
   CtxStep LiteralPermRootRule
 
 /-- Restriction of `LiteralPermStep` to preprocessed terms `⟨Σ₀⟩^pp`. -/
+@[expose]
 def LiteralPermStepPP (a b : PreprocessedTerm symSignature) : Prop :=
   LiteralPermStep a.toTerm b.toTerm
+
+/-- Characterization of `LiteralPermStepPP` in terms of `LiteralPermStep`. -/
+theorem literalPermStepPP_iff (a b : PreprocessedTerm symSignature) :
+    LiteralPermStepPP a b ↔ LiteralPermStep a.toTerm b.toTerm := Iff.rfl
 
 private theorem not_terminating_of_loop {α : Type*} {R : α → α → Prop} {x : α} (hloop : R x x) :
     ¬ Relation.Terminating R := by
@@ -330,7 +475,7 @@ private theorem not_terminating_of_loop {α : Type*} {R : α → α → Prop} {x
   exact (hwf.apply x).rec (motive := fun y _ ↦ y = x → False)
     (fun y _ ih hy ↦ ih x (hy ▸ hloop) rfl) rfl
 
-/-- Case-1 counterexample (`main.tex:816` vs `prop:permterminaison`): under the verbatim `(R22)`
+/-- Counterexample (`main.tex:816` vs `prop:permterminaison`): under the verbatim `(R22)`
 rule of `main.tex:816`, the preprocessed 4-wire term
 `L²₀(τ₂) ; (L⁰₂(τ₂) ; L⁰₂(τ₂))` reduces to itself in one step, refuting termination on `⟨Σ₀⟩`. -/
 theorem not_terminating_literalPermStep : ¬ Relation.Terminating LiteralPermStep := by
@@ -342,7 +487,7 @@ theorem not_terminating_literalPermStep : ¬ Relation.Terminating LiteralPermSte
       (by decide) (by decide) rfl rfl (by decide))
   exact not_terminating_of_loop hloop
 
-/-- Case-1 counterexample (`main.tex:816` vs `prop:permterminaison`): non-termination persists
+/-- Counterexample (`main.tex:816` vs `prop:permterminaison`): non-termination persists
 when restricted to preprocessed terms `⟨Σ₀⟩^pp`. -/
 theorem not_terminating_literalPermStepPP : ¬ Relation.Terminating LiteralPermStepPP := by
   let t₀ : Term symSignature :=

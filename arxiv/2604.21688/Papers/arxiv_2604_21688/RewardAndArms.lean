@@ -178,6 +178,7 @@ theorem bonusReward_expand (w : BonusWeights) (triggered : BonusEvent → Bool) 
       (if triggered .over then w.gammaM else 0) := by
   have huniv :
       (Finset.univ : Finset BonusEvent) = {.front, .size1, .high, .ideal, .over} := rfl
+  cases w
   simp only [bonusReward, huniv, Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton,
     reduceCtorEq, or_self, not_false_eq_true, Finset.sum_singleton, BonusEvent.polarity,
     BonusEvent.importance, BonusWeights.ofLevel]
@@ -266,7 +267,8 @@ theorem bonusReward_ideal_vs_over_gap (w : BonusWeights) (tr₁ tr₂ : BonusEve
     (h₁ : tr₁ .ideal = false ∧ tr₁ .over = true)
     (h₂ : tr₂ .ideal = true ∧ tr₂ .over = false) :
     bonusReward w tr₂ - bonusReward w tr₁ = 2 * w.gammaM := by
-  rw [bonusReward_expand, bonusReward_expand, hfront, hsize1, hhigh, h₁.1, h₁.2, h₂.1, h₂.2]
+  rw [bonusReward_expand w tr₂, bonusReward_expand w tr₁,
+    hfront, hsize1, hhigh, h₁.1, h₁.2, h₂.1, h₂.2]
   simp only [Bool.false_eq_true, ↓reduceIte]
   ring
 

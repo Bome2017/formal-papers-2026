@@ -32,11 +32,11 @@ Reusable paper-independent foundations shared with upstream libraries include:
   `Ultrafilter.IsFree` / `Ultrafilter.isFree_hyperfilter`
   (`PaperLib.Order.Filter.BoundedUltralimit`).
 
-In Section 7, the Van Benthem characterization theorem (`van_benthem_ik`,
+In Section 7 (Theorem 7.2, `AiML.tex:1276-1280`), the Van Benthem characterization theorem (`van_benthem_ik`,
 `van_benthem_ik_locEquivalent1`) is proved for world-local one-variable equivalence
 (`DomainLocalEquivalent` / `LocEquivalent1`, evaluating the free variable $x$ over local individuals
 $d \in D_w$); `README.md#formalization-notes` documents why unrestricted global `LogicallyEquivalent` across non-local
-individuals $d \in D_{\mathfrak{M}} \setminus D_w$ fails on expanding-domain `\IL`-structures, with
+individuals $d \in D_{\mathfrak{M}} \setminus D_w$ fails on expanding-domain `IL`-structures, with
 a compiling counterexample in `VanBenthem.lean`.
 
 ## Module Map
@@ -51,7 +51,6 @@ a compiling counterexample in `VanBenthem.lean`.
 | `Papers/arxiv_2606_31879/UltrafilterStage.lean` | Section 6 (`AiML.tex:1104-1243`) | `IsCountablyIncomplete`, `isCountablyIncomplete_iff_isFree_of_countable`, `isCountablyIncomplete_hyperfilter_nat`, `maxStageOfAntitone`, `mem_maxStageOfAntitone`, `le_maxStageOfAntitone_of_mem` |
 | `Papers/arxiv_2606_31879/Saturation.lean` | Section 6 | `ILStructure.IsPositivelyOmegaSaturatedSet`, `ILStructure.IsOmegaSaturatedSet`, `ILStructure.IsOmegaSaturated`, `ILStructure.isModallySaturated_inducedBirel`, `ultraproduct_isOmegaSaturated`, `exists_elementaryEmbedding_omegaSaturated` |
 | `Papers/arxiv_2606_31879/VanBenthem.lean` | Section 7 | `IsIKBisimulationInvariant`, `DomainLocalEquivalent`, `modalConsequences`, `locEntails1_modalConsequences`, Van Benthem characterization `van_benthem_ik` & `van_benthem_ik_locEquivalent1`, expanding-domain counterexample `not_exists_logicallyEquivalent_standardTranslation_expandingDomain` |
-| `Papers/arxiv_2606_31879.lean` | Umbrella | Re-exports all eight paper modules |
 
 ## Formalization Notes
 
@@ -59,36 +58,36 @@ Source: Jim de Groot, João Marcos, and Rodrigo Stefanes, *"Intuitionistic K is 
 Bisimulation-Invariant Fragment of Intuitionistic First-Order Logic"*, `arXiv:2606.31879v1`
 (`AiML.tex`, EPTCS 447, 2026, pp. 464–483).
 
-### 1. World-Local vs. Global One-Variable Equivalence in the Van Benthem Theorem (Section 7, `AiML.tex:1276-1280` & `1335-1338`)
+### 1. World-Local vs. Global One-Variable Equivalence in Theorem 7.2 (Section 7, `AiML.tex:1276-1280` & `1335-1338`)
 
 - **Compiled source statement and proof step**:
-  - In Section 2 (`\label{def:IL-structure}`, `AiML.tex:229-242, 281`), an `\IL`-structure
+  - In Section 2 (Definition 2.3, `AiML.tex:224-242, 281`), an `IL`-structure
     $\mathfrak{M} = (W, \le, \{\mathfrak{C}_w\}_{w \in W})$ allows local domains to expand strictly
     along world transitions ($w \le w' \implies D_w \subseteq D_{w'}$), while assignments map into
     the union domain $\rho : \mathrm{Var} \to D_{\mathfrak{M}} = \bigcup_{w \in W} D_w$ (with atomic
     formulas refuted at $w$ whenever a term evaluates outside $D_w$).
-  - In Section 5 (`AiML.tex:909-917`), semantic consequence $\Gamma \models \Delta$ and logical
+  - In Section 5 (Definition 5.9, `AiML.tex:909-917`), semantic consequence $\Gamma \models \Delta$ and logical
     equivalence quantify over all worlds $w \in W$ and all assignments
     $\rho : \mathrm{Var} \to D_{\mathfrak{M}}$, without requiring $\rho(x) \in D_w$.
-  - In Section 7 (`AiML.tex:1263-1274`), invariance of $\varphi(x)$ under `IK`-bisimulations is
+  - In Section 7 (Definition 7.1, `AiML.tex:1263-1274`), invariance of $\varphi(x)$ under `IK`-bisimulations is
     defined exclusively over local individuals $d \in D_w$ and $d' \in D_{w'}$ (the carriers of the
     induced birelational models $\mathfrak{B}_{\mathfrak{M}}$ and $\mathfrak{B}_{\mathfrak{M}'}$).
-    The characterization theorem (`AiML.tex:1276-1280`) states that $\alpha(x) \in \mathcal{L}$ is
+    Theorem 7.2 (`AiML.tex:1276-1280`) states that $\alpha(x) \in \mathcal{L}$ is
     equivalent to $\mathrm{st}(x, \psi)$ for some $\psi \in \mathcal{L}_{\Box\Diamond}$ if and only
     if $\alpha(x)$ is invariant under `IK`-bisimulations, and its proof (`AiML.tex:1335-1338`)
     infers from $\Gamma(x) \cup \{\alpha(x)\} \not\models \Delta(x)$ the existence of a world
     $v \in V$ and a **local** individual $e \in D_v$ separating
     $\langle \Gamma(x) \cup \{\alpha(x)\} : \Delta(x) \rangle$ under $[x \coloneqq e]$.
 
-- **Why unrestricted global `LogicallyEquivalent` fails on expanding-domain `\IL`-structures**:
+- **Why unrestricted global `LogicallyEquivalent` fails on expanding-domain `IL`-structures**:
   Over the correspondence signature $\mathrm{Pred} = \mathrm{Prop} \cup \{R\}$ with any
   propositional letter $P \in \mathrm{Prop}$ and distinct variables $x \ne y$, consider the formula
   $$\alpha(x) \coloneqq (\forall y\, P(y)) \to P(x).$$
-  1. For every `\IL`-structure $\mathfrak{M}$, world $w \in W$, and local individual $d \in D_w$,
+  1. For every `IL`-structure $\mathfrak{M}$, world $w \in W$, and local individual $d \in D_w$,
      domain monotonicity ($w \le w' \implies d \in D_{w'}$) ensures
      $\mathfrak{M}, w \Vdash^{[x \coloneqq d]} \alpha(x)$. Hence $\alpha(x)$ is invariant under
      `IK`-bisimulations (and world-locally equivalent on $d \in D_w$ to $\mathrm{st}(x, \top)$).
-  2. Now compare two two-world `\IL`-structures over $W = \{w_0 < w_1\}$ with empty accessibility
+  2. Now compare two two-world `IL`-structures over $W = \{w_0 < w_1\}$ with empty accessibility
      $\mathscr{I}_w(R) = \emptyset$ and empty interpretations for all $Q \ne P$:
      - Expanding-domain $\mathfrak{M}_{\mathrm{exp}}$: $D_{w_0} = \{a\}$, $D_{w_1} = \{a, b\}$
        ($a \ne b$), with $\mathscr{I}_{w_0}(P) = \{a\} = D_{w_0}$ and
@@ -115,7 +114,7 @@ Bisimulation-Invariant Fragment of Intuitionistic First-Order Logic"*, `arXiv:26
     `Papers/arxiv_2606_31879/VanBenthem.lean`.
   - Repaired characterization: evaluating one-variable consequence and logical equivalence over
     assignments with $\rho(x) \in D_w$ (`LocEntails1`, `LocEquivalent1` in `Defs.lean`, and
-    `DomainLocalEquivalent` in `VanBenthem.lean`), the paper's proof in `AiML.tex:1281-1373` goes
+    `DomainLocalEquivalent` in `VanBenthem.lean`), the paper's proof of Theorem 7.2 (`AiML.tex:1281-1373`) goes
     through in full (`van_benthem_ik` and `van_benthem_ik_locEquivalent1` in
     `Papers/arxiv_2606_31879/VanBenthem.lean`), while the $(\Rightarrow)$ implication from global
     `LogicallyEquivalent` also holds unconditionally

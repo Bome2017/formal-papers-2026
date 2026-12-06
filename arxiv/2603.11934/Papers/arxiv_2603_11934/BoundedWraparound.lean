@@ -17,9 +17,8 @@ public import Papers.arxiv_2603_11934.GranddaddyDecoding
 
 Formalizes the boundary/degenerate cases ($w = kn$, $kn < w$), the lexicographically smallest
 bounded-weight necklace `firstActualNecklace` ($\alpha_1 \in \mathbf{N}_k(n, w^\uparrow)$), and
-the bounded wraparound strings `boundedWraparound` from Section 4 (`\label{sec:bounded}`, lines
-360–400) of Gabric, Imam, Janik-Jones, and Sawada (`arXiv:2603.11934v1`) under standard Lean
-axioms.
+the bounded wraparound strings `boundedWraparound` from Section 4 (lines 360–400) of Gabric,
+Imam, Janik-Jones, and Sawada (`arXiv:2603.11934v1`) under standard Lean axioms.
 
 ## Main declarations
 

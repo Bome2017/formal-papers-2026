@@ -69,13 +69,13 @@ Hallucination* (`arXiv:2610.16233v1`) under standard Lean axioms.
 
 ## Source correspondence
 
-* `rules-and-facts.tex` (`\label{sec:rules-and-facts}`, Lines 4–98) and
+* `rules-and-facts.tex` (Section 4, Lines 4–98) and
   `Appendix.tex` (Lines 451–496)
   in `arXiv:2610.16233v1`.
 
 ## Formalization Notes
 
-* In `\label{thm:joint-information-budget}` and `\label{eq:proof-rule-lower-bound}`, when the rule
+* In Theorem 4.1 (`rules-and-facts.tex:71-97`) and Eq. (13) (`Appendix.tex:485`), when the rule
   decoding guarantee $\mathbb{P}(\widehat{\Theta}(W) \neq \Theta) \le \varepsilon_\Theta$ is an
   inequality rather than equality, passing from the exact error probability $p_e$ to
   $\varepsilon_\Theta$ in $C_{\mathrm{rule}}(N_\Theta, \varepsilon_\Theta)$ requires the
@@ -749,6 +749,7 @@ section UniformFano
 $C_{\mathrm{rule}}(N_\Theta, \varepsilon_\Theta) = \log N_\Theta - h(\varepsilon_\Theta) -
 \varepsilon_\Theta \log(N_\Theta - 1)$ for uniform $N_\Theta$-ary rule identification at error
 rate $\varepsilon_\Theta$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ruleInfoBound (N_Θ : ℕ) (ε_Θ : ℝ) : ℝ :=
   Real.log N_Θ - Real.binEntropy ε_Θ - ε_Θ * Real.log (N_Θ - 1)
 

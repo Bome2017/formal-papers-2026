@@ -16,7 +16,7 @@ public import Papers.arxiv_2603_11934.NecklaceProperties
 # Dynamic Programming Enumeration of $S_k(n, w^\uparrow)$ and $T_k(n, w, \alpha)$
 
 Formalizes Equation (1) and the dynamic programming enumeration for $S_k(n, w^\uparrow)$ together
-with Section 7 and `\label{lem:T}` from Gabric, Imam,
+with Section 7 and Lemma 4.4 from Gabric, Imam,
 Janik-Jones, and Sawada (`arXiv:2603.11934v1`) under standard Lean axioms.
 
 ## Main declarations
@@ -31,7 +31,7 @@ Janik-Jones, and Sawada (`arXiv:2603.11934v1`) under standard Lean axioms.
   `Papers.arxiv_2603_11934.dpBuildSSteps_eq_dpStepsS`,
   `Papers.arxiv_2603_11934.dpCardLowerWeightSteps_le`.
 - `Papers.arxiv_2603_11934.setB`, `Papers.arxiv_2603_11934.countB`,
-  `Papers.arxiv_2603_11934.countB_rec` (`eq:B`),
+  `Papers.arxiv_2603_11934.countB_rec`,
   `Papers.arxiv_2603_11934.setP`, `Papers.arxiv_2603_11934.countP`,
   `Papers.arxiv_2603_11934.countP_rec`.
 
@@ -39,7 +39,7 @@ Janik-Jones, and Sawada (`arXiv:2603.11934v1`) under standard Lean axioms.
 
 - `subset.tex` (`arXiv:2603.11934v1`):
   - Section 4, Equation (1) and DP analysis (lines 478–488).
-  - Section 7 (`\label{sec:rank}`, lines 748–1006).
+  - Section 7 (lines 748–1006).
 
 ## Formalization Notes
 

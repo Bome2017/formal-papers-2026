@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ operators `n_x`, the local observable building blocks `𝒪_loc` (`LocalObs`), o
 support distance `dist(supp A, supp B)`, normal-ordering of separated observables, occupation
 selection rules, and operator-norm / number-operator bounds from Sections 1.4 and 4.3 of Severin
 Schraven and Simone Warzel, *"Fractional Quantum Hall States: Infinite Matrix Product Representation
-and its Implications"* (`arXiv:2601.12165v1`).
+and its Implications"* (`arXiv:2601.12165v3`).
 
 ## Formalization Notes
 
@@ -333,7 +333,7 @@ def LocalObs.normalProd (A B : LocalObs) : LocalObs where
   simp [LocalObs.normalProd, LocalObs.wordLen_def]; omega
 
 /-- Support distance `dist(supp A, supp B) = min { |x - y| : x ∈ supp A, y ∈ supp B }`
-(`FQHS_as_MPS_Arxiv.tex`, line 539). -/
+(`FQHS_as_MPS_CMP.tex`, line 539). -/
 def obsDist (A B : LocalObs) : ℕ :=
   (A.supp ×ˢ B.supp).inf' (A.supp_nonempty.product B.supp_nonempty)
     (fun p ↦ Int.natAbs ((p.1 : ℤ) - (p.2 : ℤ)))

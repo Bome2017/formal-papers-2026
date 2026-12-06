@@ -64,7 +64,7 @@ Formalization of Sections 2.1–2.3 and Appendix A.5 of Singh et al.,
   `{g_i}`; see `exists_ogdProjFormula_ne_orthComplProj` and `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_26671
 
@@ -84,7 +84,7 @@ def taskForgetting {T : ℕ} (hT : 0 < T) (a : Fin T → Fin T → ℝ) (i : Fin
 theorem taskForgetting_def {T : ℕ} (hT : 0 < T) (a : Fin T → Fin T → ℝ) (i : Fin T) :
     taskForgetting hT a i =
       Finset.univ.sup' ⟨⟨0, hT⟩, Finset.mem_univ _⟩ (fun t ↦ a i t) -
-        a i ⟨T - 1, Nat.sub_lt hT Nat.one_pos⟩ := rfl
+        a i ⟨T - 1, Nat.sub_lt hT Nat.one_pos⟩ := by rfl
 
 /-- Task forgetting is always nonnegative. -/
 theorem taskForgetting_nonneg {T : ℕ} (hT : 0 < T) (a : Fin T → Fin T → ℝ) (i : Fin T) :
@@ -104,7 +104,8 @@ theorem avgForgetting_def {T : ℕ} (hT : 1 < T) (a : Fin T → Fin T → ℝ) :
     avgForgetting hT a =
       (1 / ((T - 1 : ℕ) : ℝ)) *
         ∑ i : Fin (T - 1),
-          taskForgetting (lt_trans Nat.zero_lt_one hT) a (Fin.castLE (Nat.sub_le T 1) i) := rfl
+          taskForgetting (lt_trans Nat.zero_lt_one hT) a (Fin.castLE (Nat.sub_le T 1) i) := by
+  rfl
 
 /-- Average forgetting is nonnegative. -/
 theorem avgForgetting_nonneg {T : ℕ} (hT : 1 < T) (a : Fin T → Fin T → ℝ) :
@@ -119,7 +120,7 @@ noncomputable def plasticityStabilityMeasure (aFinal aAvg : ℝ) : ℝ :=
 
 /-- Definitional expansion of `plasticityStabilityMeasure`. -/
 theorem plasticityStabilityMeasure_def (aFinal aAvg : ℝ) :
-    plasticityStabilityMeasure aFinal aAvg = (aFinal + aAvg) / 2 := rfl
+    plasticityStabilityMeasure aFinal aAvg = (aFinal + aAvg) / 2 := by rfl
 
 /-- When both final and average accuracies lie in `[0, 1]`, `PSM` also lies in `[0, 1]`. -/
 theorem plasticityStabilityMeasure_mem_Icc {aFinal aAvg : ℝ}
@@ -146,7 +147,7 @@ noncomputable def interferenceRisk (u : EuclideanSpace ℝ (Fin d))
 theorem interferenceRisk_def (u : EuclideanSpace ℝ (Fin d))
     (G : Finset (EuclideanSpace ℝ (Fin d))) :
     interferenceRisk u G =
-      if hG : G.Nonempty then G.sup' hG (fun g ↦ max (-⟪g, u⟫_ℝ) 0) else 0 := rfl
+      if hG : G.Nonempty then G.sup' hG (fun g ↦ max (-⟪g, u⟫_ℝ) 0) else 0 := by rfl
 
 @[simp, grind =]
 theorem interferenceRisk_empty (u : EuclideanSpace ℝ (Fin d)) :
@@ -261,7 +262,7 @@ def feasibilityCone (G : Set (EuclideanSpace ℝ (Fin d))) : Set (EuclideanSpace
 @[simp, grind =]
 theorem mem_feasibilityCone_iff {G : Set (EuclideanSpace ℝ (Fin d))}
     {u : EuclideanSpace ℝ (Fin d)} :
-    u ∈ feasibilityCone G ↔ ∀ g ∈ G, 0 ≤ ⟪g, u⟫_ℝ := Iff.rfl
+    u ∈ feasibilityCone G ↔ ∀ g ∈ G, 0 ≤ ⟪g, u⟫_ℝ := by rfl
 
 /-- Zero always belongs to `feasibilityCone G`. -/
 theorem zero_mem_feasibilityCone (G : Set (EuclideanSpace ℝ (Fin d))) :
@@ -302,13 +303,13 @@ noncomputable def ineqProj (G : Set (EuclideanSpace ℝ (Fin d)))
 theorem ineqProj_def (G : Set (EuclideanSpace ℝ (Fin d))) (g_t : EuclideanSpace ℝ (Fin d)) :
     ineqProj G g_t =
       GameTheory.hilbertProjection (feasibilityCone G) ⟨0, zero_mem_feasibilityCone G⟩
-        (isComplete_feasibilityCone G) (convex_feasibilityCone G) g_t := rfl
+        (isComplete_feasibilityCone G) (convex_feasibilityCone G) g_t := by rfl
 
 /-- `ineqProj G g_t` lies in `feasibilityCone G`. -/
 theorem ineqProj_mem_feasibilityCone (G : Set (EuclideanSpace ℝ (Fin d)))
     (g_t : EuclideanSpace ℝ (Fin d)) :
-    ineqProj G g_t ∈ feasibilityCone G :=
-  GameTheory.hilbertProjection_mem _ _ _ _ _
+    ineqProj G g_t ∈ feasibilityCone G := by
+  exact GameTheory.hilbertProjection_mem _ _ _ _ _
 
 /-- `ineqProj G g_t` is the unique global minimizer of `(1 / 2) * ‖u - g_t‖ ^ 2` over
 `feasibilityCone G`. -/
@@ -375,31 +376,31 @@ noncomputable def orthComplProj (S : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
 
 /-- Definitional expansion of `orthComplProj`. -/
 theorem orthComplProj_def (S : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
-    orthComplProj S = ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin d)) - S.starProjection :=
+    orthComplProj S = ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin d)) - S.starProjection := by
   rfl
 
 @[simp, grind =]
 theorem orthComplProj_apply (S : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (v : EuclideanSpace ℝ (Fin d)) :
-    orthComplProj S v = v - S.starProjection v := rfl
+    orthComplProj S v = v - S.starProjection v := by rfl
 
 /-- `orthComplProj S` equals the orthogonal projection onto `Sᗮ`. -/
 theorem orthComplProj_eq_orthogonal_starProjection
     (S : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
-    orthComplProj S = Sᗮ.starProjection :=
-  (Submodule.starProjection_orthogonal S).symm
+    orthComplProj S = Sᗮ.starProjection := by
+  exact (Submodule.starProjection_orthogonal S).symm
 
 /-- `orthComplProj S v` lies in the orthogonal complement `Sᗮ`. -/
 theorem orthComplProj_mem_orthogonal (S : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (v : EuclideanSpace ℝ (Fin d)) :
-    orthComplProj S v ∈ Sᗮ :=
-  Submodule.sub_starProjection_mem_orthogonal v
+    orthComplProj S v ∈ Sᗮ := by
+  exact Submodule.sub_starProjection_mem_orthogonal v
 
 /-- For every `g ∈ S`, `⟪g, orthComplProj S v⟫_ℝ = 0`. -/
 theorem inner_orthComplProj_eq_zero {S : Submodule ℝ (EuclideanSpace ℝ (Fin d))}
     {g : EuclideanSpace ℝ (Fin d)} (hg : g ∈ S) (v : EuclideanSpace ℝ (Fin d)) :
-    ⟪g, orthComplProj S v⟫_ℝ = 0 :=
-  (S.mem_orthogonal (orthComplProj S v)).mp (orthComplProj_mem_orthogonal S v) g hg
+    ⟪g, orthComplProj S v⟫_ℝ = 0 := by
+  exact (S.mem_orthogonal (orthComplProj S v)).mp (orthComplProj_mem_orthogonal S v) g hg
 
 /-- Orthogonal projection `(I - P_S) g_t` with `S = span G` yields zero interference risk on `G`. -/
 theorem interferenceRisk_orthComplProj_eq_zero
@@ -463,7 +464,7 @@ noncomputable def ogdProjFormula {N : ℕ} (g : Fin N → EuclideanSpace ℝ (Fi
 /-- Definitional expansion of `ogdProjFormula`. -/
 theorem ogdProjFormula_def {N : ℕ} (g : Fin N → EuclideanSpace ℝ (Fin d))
     (g_t : EuclideanSpace ℝ (Fin d)) :
-    ogdProjFormula g g_t = g_t - ∑ i : Fin N, (⟪g_t, g i⟫_ℝ / ‖g i‖ ^ 2) • g i := rfl
+    ogdProjFormula g g_t = g_t - ∑ i : Fin N, (⟪g_t, g i⟫_ℝ / ‖g i‖ ^ 2) • g i := by rfl
 
 /-- When stored gradients `{g i}` are nonzero and pairwise orthogonal, `ogdProjFormula g g_t`
 coincides with `orthComplProj (span (range g)) g_t`. -/

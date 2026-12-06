@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Alternating Half-Integer Binomial Moments
 
 This module formalizes Section 4 of Marta Na Chen and Wenchang Chu, *Summation Formulae for
-Binomial Moments* (`arXiv:2603.25913`), under standard Lean axioms.
+Binomial Moments* (`arXiv:2603.25913v1`), under standard Lean axioms.
 
 For nonnegative integers $m, n \in \mathbb{N}$, the alternating half-integer binomial moment is
 $$C_m(n) := \sum_{k=1}^n (-1)^{k-1} \begin{bmatrix} 2n \\ n - k \end{bmatrix} k^m,$$
@@ -37,40 +37,42 @@ $m \in \{1, \dots, 10\}$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.25913».C`: alternating half-integer moment $C_m(n)$, with `C_def` and
+* `Papers.arxiv_2603_25913.C`: alternating half-integer moment $C_m(n)$, with `C_def` and
   `C_zero_right`.
-* `Papers.«arxiv-2603.25913».C_zero_eq`, `Papers.«arxiv-2603.25913».C_one_eq`,
-  `Papers.«arxiv-2603.25913».C_two_eq`: initial evaluations for $m = 0, 1, 2$.
-* `Papers.«arxiv-2603.25913».lambdaSum`, `Papers.«arxiv-2603.25913».lambdaSum_eq_zero`,
-  `Papers.«arxiv-2603.25913».C_two_mul_prelim`: preliminary expansion of $C_{2m}(n)$ and
+* `Papers.arxiv_2603_25913.C_zero_eq`, `Papers.arxiv_2603_25913.C_one_eq`,
+  `Papers.arxiv_2603_25913.C_two_eq`: initial evaluations for $m = 0, 1, 2$.
+* `Papers.arxiv_2603_25913.lambdaSum`, `Papers.arxiv_2603_25913.lambdaSum_eq_zero`,
+  `Papers.arxiv_2603_25913.C_two_mul_prelim`: preliminary expansion of $C_{2m}(n)$ and
   vanishing of $\Lambda(m, n)$ for $m > 0$.
-* `Papers.«arxiv-2603.25913».C_two_mul_eq`, `Papers.«arxiv-2603.25913».C_two_mul_eq_alt`:
+* `Papers.arxiv_2603_25913.C_two_mul_eq`, `Papers.arxiv_2603_25913.C_two_mul_eq_alt`:
   both closed-form expressions for $C_{2m}(n)$ when $m > 0$.
-* `Papers.«arxiv-2603.25913».C_two_formula`, `Papers.«arxiv-2603.25913».C_four_formula`,
-  `Papers.«arxiv-2603.25913».C_six_formula`, `Papers.«arxiv-2603.25913».C_eight_formula`,
-  `Papers.«arxiv-2603.25913».C_ten_formula`: explicit even moments for $2m \in \{2, 4, 6, 8, 10\}$.
-* `Papers.«arxiv-2603.25913».C_one_add_two_mul_eq`,
-  `Papers.«arxiv-2603.25913».C_one_add_two_mul_eq_alt`: both closed-form expressions for
+* `Papers.arxiv_2603_25913.C_two_formula`, `Papers.arxiv_2603_25913.C_four_formula`,
+  `Papers.arxiv_2603_25913.C_six_formula`, `Papers.arxiv_2603_25913.C_eight_formula`,
+  `Papers.arxiv_2603_25913.C_ten_formula`: explicit even moments for $2m \in \{2, 4, 6, 8, 10\}$.
+* `Papers.arxiv_2603_25913.C_one_add_two_mul_eq`,
+  `Papers.arxiv_2603_25913.C_one_add_two_mul_eq_alt`: both closed-form expressions for
   $C_{1+2m}(n)$ when $m + 1 < n$.
-* `Papers.«arxiv-2603.25913».C_one_formula`, `Papers.«arxiv-2603.25913».C_three_formula`,
-  `Papers.«arxiv-2603.25913».C_five_formula`, `Papers.«arxiv-2603.25913».C_seven_formula`,
-  `Papers.«arxiv-2603.25913».C_nine_formula`: explicit odd moments for
+* `Papers.arxiv_2603_25913.C_one_formula`, `Papers.arxiv_2603_25913.C_three_formula`,
+  `Papers.arxiv_2603_25913.C_five_formula`, `Papers.arxiv_2603_25913.C_seven_formula`,
+  `Papers.arxiv_2603_25913.C_nine_formula`: explicit odd moments for
   $1 + 2m \in \{1, 3, 5, 7, 9\}$.
 
 ## Source correspondence
 
-* Section 4, lines 720–754: `C`, `C_zero_eq`, `C_one_eq`, `C_two_eq`.
-* Section 4.1, lines 773–820: `C_two_mul_prelim`, `lambdaSum`, and `lambdaSum_eq_zero`.
-* Section 4.1, `\label{thm=Cg}` (lines 822–826): `C_two_mul_eq` and `C_two_mul_eq_alt`.
-* Section 4.1, lines 836–847: `C_two_formula`, `C_four_formula`, `C_six_formula`,
-  `C_eight_formula`, `C_ten_formula`.
-* Section 4.2, `\label{thm=Ch}` (lines 880–889): `C_one_add_two_mul_eq` and
+* Section 4 (`Binomial_2n,n-k_=TG.tex`, lines 720–754): `C`, `C_zero_eq`, `C_one_eq`, `C_two_eq`.
+* Section 4.1 (`Binomial_2n,n-k_=TG.tex`, lines 773–820): `C_two_mul_prelim`, `lambdaSum`, and
+  `lambdaSum_eq_zero`.
+* Section 4.1, Theorem 10 (`Binomial_2n,n-k_=TG.tex`, lines 822–826): `C_two_mul_eq` and
+  `C_two_mul_eq_alt`.
+* Section 4.1, Corollary 11 (`Binomial_2n,n-k_=TG.tex`, lines 836–847): `C_two_formula`,
+  `C_four_formula`, `C_six_formula`, `C_eight_formula`, `C_ten_formula`.
+* Section 4.2, Theorem 12 (`Binomial_2n,n-k_=TG.tex`, lines 880–889): `C_one_add_two_mul_eq` and
   `C_one_add_two_mul_eq_alt`.
-* Section 4.2, lines 895–912: `C_one_formula`, `C_three_formula`, `C_five_formula`,
-  `C_seven_formula`, `C_nine_formula`.
+* Section 4.2, Corollary 13 (`Binomial_2n,n-k_=TG.tex`, lines 895–912): `C_one_formula`,
+  `C_three_formula`, `C_five_formula`, `C_seven_formula`, `C_nine_formula`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_25913
 
@@ -82,7 +84,7 @@ open Finset Polynomial
 
 /-- The alternating half-integer binomial moment
 $$C_m(n) := \sum_{k=1}^n (-1)^{k-1} \begin{bmatrix} 2n \\ n - k \end{bmatrix} k^m.$$ -/
-def C (m n : ℕ) : ℚ :=
+@[expose] def C (m n : ℕ) : ℚ :=
   ∑ k ∈ Finset.Icc 1 n, (-1 : ℚ) ^ (k - 1) * halfBinom (2 * n) (n - k) * (k : ℚ) ^ m
 
 /-- Defining formula for `C`. -/
@@ -625,7 +627,7 @@ theorem C_two_mul_prelim (m n : ℕ) :
 $$\Lambda(m, n) := \sum_{\ell=0}^m (-1)^\ell \langle 2n - \tfrac{1}{2} \rangle_{2\ell}
 \begin{bmatrix} 2n - 2\ell \\ n - \ell \end{bmatrix} \sigma_{m,\ell}\!\left(n - \tfrac{1}{2}\right).
 $$ -/
-def lambdaSum (m n : ℕ) : ℚ :=
+@[expose] def lambdaSum (m n : ℕ) : ℚ :=
   ∑ ℓ ∈ Finset.range (m + 1),
     (-1 : ℚ) ^ ℓ * (descPochhammer ℚ (2 * ℓ)).eval (2 * (n : ℚ) - 1 / 2) *
       halfBinom (2 * (n : ℤ) - 2 * (ℓ : ℤ)) ((n : ℤ) - (ℓ : ℤ)) *

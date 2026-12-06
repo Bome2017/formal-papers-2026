@@ -18,53 +18,61 @@ module
 
 public import PaperLib.Probability.NormSubgaussianVector.Basic
 public import Mathlib.Probability.Independence.InfinitePi
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
 public import Papers.arxiv_2609_12765.Descent
+public import Papers.arxiv_2609_12765.Federated
+public import Papers.arxiv_2609_12765.SgdNoise
+
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 /-!
-# Small-Step-Size Counterexample for Non-Convex `Batched SGD`
+# Counterexamples for Literal Statement Discrepancies
 
-Concrete one-dimensional quadratic counterexample showing that the literal step-size hypothesis
-`α ≤ 1 / (2 * L)` in the non-convex `Batched SGD` convergence statement of Feng Zhu, Robert W.
-Heath Jr., and Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates*
-(`arXiv:2609.12765v4`, `main_v4.tex`) fails under all standing
-and local assumptions of the paper—even with `0 < α ≤ 1 / (2 * L)` and noiseless exact gradients—
-whereas its proof explicitly selects `α = 1 / (2 * L)`.
+Concrete counterexamples establishing why two printed statement discrepancies in Feng Zhu,
+Robert W. Heath Jr., and Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates*
+(`arXiv:2609.12765v4`, `main_v4.tex`) require the proof-aligned repairs formalized in
+`SgdNoise.lean` and `BatchedSgd.lean` (for the Assumption 7 pairwise-independence counterexample,
+see `Papers/arxiv_2609_12765/FederatedErrata.lean`):
+
+1. **Theorem 2 (`main_v4.tex:552–568`)**: the printed statement writes `α ≤ 1 / (2 * L)` for
+   `K = √T`, whereas line 563 of the proof selects `α = 1 / (2 * L)`. For every fixed `c : ℝ`,
+   taking `d = 1`, `f x = ‖x‖ ^ 2 / 2`, `g x _ = x`, `L = σ = 1`, `T = 100`, `K = H = 10`,
+   `δ = 1 / 2`, `α = 1 / 1000`, `x₀ = 10 * (|c| + 1)` on an i.i.d. Rademacher process satisfies
+   all standing and local assumptions while failing the stated bound with probability `1`
+   (`Optimization.not_batchedSgd_nonconvex_le_stepsize`).
+2. **Lemma 2 (`main_v4.tex:352–357, 374`)**: Eq. (9) prints `∀ t ≥ 0`, whereas Eq. (2)
+   (`main_v4.tex:283–285`) restricts online SGD to the finite horizon `t = 0, ..., T - 1` and line
+   374 of the proof union-bounds over `T` iterations. Under an unbiased, i.i.d., unbounded
+   norm-sub-Gaussian gradient oracle on `f x = ‖x‖ ^ 2 / 2`, the infinite-horizon event
+   `∀ t : ℕ, ‖e_t‖ ^ 2 ≤ σ ^ 2 * log (T * exp 1 / δ)` has probability `0 < 1 - δ`
+   (`Optimization.not_sgd_noise_sq_norm_forall_nat`).
 
 ## Main declarations
 
-* **Concrete problem model**: `Optimization.rademacherStreamMeasure`,
-  `Optimization.rademacherStreamMeasure_def`,
-  `Optimization.instIsProbabilityMeasureRademacherStreamMeasure`,
-  `Optimization.rademacherCoord`, `Optimization.rademacherCoord_def`,
-  `Optimization.rademacherCoord_apply`, `Optimization.nonconvexQuadObj`,
-  `Optimization.nonconvexQuadObj_def`, `Optimization.nonconvexQuadObj_apply`,
-  `Optimization.exactGradOracle`, `Optimization.exactGradOracle_def`,
-  `Optimization.exactGradOracle_apply`, `Optimization.smallStepsizeInit`,
-  `Optimization.smallStepsizeInit_def`, `Optimization.smallStepsizeInit_apply`.
-* **Counterexample and negation**:
+* **Theorem 2 small-step-size counterexample**: `Optimization.rademacherStreamMeasure`,
+  `Optimization.rademacherCoord`, `Optimization.nonconvexQuadObj`, `Optimization.exactGradOracle`,
+  `Optimization.smallStepsizeInit`,
   `Optimization.batchedSgd_nonconvex_small_stepsize_counterexample`,
   `Optimization.not_batchedSgd_nonconvex_le_stepsize`.
+* **Lemma 2 infinite-horizon counterexample**: `Optimization.geoSignPMF`,
+  `Optimization.geoSignStreamMeasure`, `Optimization.geoSignCoord`,
+  `Optimization.unboundedGradOracle`, `Optimization.sgd_noise_sq_norm_forall_nat_counterexample`,
+  `Optimization.not_sgd_noise_sq_norm_forall_nat`.
 
 ## Source correspondence
 
 From `main_v4.tex` (`arXiv:2609.12765v4`):
 
-* `\label{thm:nc}`, `\label{eqn:nonconvex_sgd}`, `\label{eqn:nc_int}`:
+* Theorem 2 / Eq. (26) / Eq. (27) (`main_v4.tex:552–568`):
   `Optimization.batchedSgd_nonconvex_small_stepsize_counterexample`,
   `Optimization.not_batchedSgd_nonconvex_le_stepsize`.
-
-## Formalization notes
-
-* Theorem 2 (`arXiv:2609.12765v4`, lines 552–568): the statement asserts the bound
-  under the inequality `α ≤ 1 / (2 * L)` for `K = √T`, whereas line 563 of the proof explicitly
-  selects `α = 1 / (2 * L)` to replace `4 * r^{(0)} / (α * K)` by `8 * L * r^{(0)} / K`. For
-  every fixed `c : ℝ`, taking `d = 1`, `f x = ‖x‖ ^ 2 / 2`, `g x _ = x`, `L = σ = 1`,
-  `T = 100`, `K = H = 10`, `δ = 1 / 2`, `α = 1 / 1000`, `x₀ = 10 * (|c| + 1)` on an i.i.d.
-  Rademacher process satisfies all standing and local assumptions while failing the stated bound
-  with probability `1`.
+* Lemma 2 / Eq. (9) (`main_v4.tex:352–357, 374`) and Eq. (2) (`main_v4.tex:283–285`):
+  `Optimization.sgd_noise_sq_norm_forall_nat_counterexample`,
+  `Optimization.not_sgd_noise_sq_norm_forall_nat`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,7 +86,7 @@ namespace Papers.arxiv_2609_12765.Optimization
 section CounterexampleModel
 
 /-- Countable product of independent Rademacher laws on `ℕ → ℝ`. -/
-def rademacherStreamMeasure : Measure (ℕ → ℝ) :=
+@[expose] def rademacherStreamMeasure : Measure (ℕ → ℝ) :=
   Measure.infinitePi (fun _ : ℕ ↦ TauCeti.Probability.rademacherMeasure)
 
 /-- Defining formula for `Optimization.rademacherStreamMeasure`. -/
@@ -93,7 +101,7 @@ instance instIsProbabilityMeasureRademacherStreamMeasure :
   infer_instance
 
 /-- Coordinate projection `ω ↦ ω t` on `ℕ → ℝ`. -/
-def rademacherCoord (t : ℕ) (ω : ℕ → ℝ) : ℝ := ω t
+@[expose] def rademacherCoord (t : ℕ) (ω : ℕ → ℝ) : ℝ := ω t
 
 /-- Defining formula for `Optimization.rademacherCoord`. -/
 theorem rademacherCoord_def (t : ℕ) : rademacherCoord t = fun ω ↦ ω t := rfl
@@ -103,7 +111,7 @@ theorem rademacherCoord_def (t : ℕ) : rademacherCoord t = fun ω ↦ ω t := r
 theorem rademacherCoord_apply (t : ℕ) (ω : ℕ → ℝ) : rademacherCoord t ω = ω t := rfl
 
 /-- Smooth quadratic objective `x ↦ ‖x‖ ^ 2 / 2` on `EuclideanSpace ℝ (Fin 1)`. -/
-def nonconvexQuadObj (x : EuclideanSpace ℝ (Fin 1)) : ℝ := ‖x‖ ^ 2 / 2
+@[expose] def nonconvexQuadObj (x : EuclideanSpace ℝ (Fin 1)) : ℝ := ‖x‖ ^ 2 / 2
 
 /-- Defining formula for `Optimization.nonconvexQuadObj`. -/
 theorem nonconvexQuadObj_def :
@@ -115,7 +123,8 @@ theorem nonconvexQuadObj_apply (x : EuclideanSpace ℝ (Fin 1)) :
     nonconvexQuadObj x = ‖x‖ ^ 2 / 2 := rfl
 
 /-- Exact-gradient deterministic oracle `g x _ = x` on `EuclideanSpace ℝ (Fin 1)`. -/
-def exactGradOracle (x : EuclideanSpace ℝ (Fin 1)) (_ : ℝ) : EuclideanSpace ℝ (Fin 1) := x
+@[expose] def exactGradOracle (x : EuclideanSpace ℝ (Fin 1)) (_ : ℝ) :
+    EuclideanSpace ℝ (Fin 1) := x
 
 /-- Defining formula for `Optimization.exactGradOracle`. -/
 theorem exactGradOracle_def :
@@ -127,7 +136,7 @@ theorem exactGradOracle_apply (x : EuclideanSpace ℝ (Fin 1)) (ξ : ℝ) :
     exactGradOracle x ξ = x := rfl
 
 /-- Initial iterate `WithLp.toLp 2 (fun _ : Fin 1 ↦ 10 * (|c| + 1))` parameterized by `c : ℝ`. -/
-def smallStepsizeInit (c : ℝ) : EuclideanSpace ℝ (Fin 1) :=
+@[expose] def smallStepsizeInit (c : ℝ) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 (fun _ : Fin 1 ↦ 10 * (|c| + 1))
 
 /-- Defining formula for `Optimization.smallStepsizeInit`. -/
@@ -385,6 +394,480 @@ theorem not_batchedSgd_nonconvex_le_stepsize :
   linarith
 
 end MainTheorems
+
+/-! ### Finite-horizon counterexample for online SGD noise magnitude (Lemma 2) -/
+
+section Lemma2Counterexample
+
+open scoped ENNReal
+
+/-- Discrete symmetric unbounded PMF on `ℕ × Bool` assigning mass `(1 / 2) ^ (n + 2)` to
+`(n, b)`. -/
+@[expose] def geoSignPMF : PMF (ℕ × Bool) :=
+  ⟨fun p : ℕ × Bool ↦ (1 / 2 : ℝ≥0∞) ^ (p.1 + 2), by
+    have hsum_nat : HasSum (fun n : ℕ ↦ (1 / 2 : ℝ≥0∞) ^ (n + 1)) 1 := by
+      have hgeom := ENNReal.tsum_geometric (1 / 2 : ℝ≥0∞)
+      have hsub : (1 : ℝ≥0∞) - 1 / 2 = 1 / 2 := by
+        rw [ENNReal.sub_eq_of_eq_add (by norm_num)]
+        exact (ENNReal.add_halves 1).symm
+      have hne : (1 - (1 / 2 : ℝ≥0∞))⁻¹ = 2 := by
+        rw [hsub, one_div, inv_inv]
+      have h1 : ∑' n : ℕ, (1 / 2 : ℝ≥0∞) ^ (n + 1) = 1 := by
+        simp_rw [pow_succ']
+        rw [ENNReal.tsum_mul_left, hgeom, hne, one_div,
+          ENNReal.inv_mul_cancel (by norm_num) (by norm_num)]
+      have hs : HasSum (fun n : ℕ ↦ (1 / 2 : ℝ≥0∞) ^ (n + 1))
+          (∑' n : ℕ, (1 / 2 : ℝ≥0∞) ^ (n + 1)) :=
+        CompleteLattice.summable.hasSum
+      rwa [h1] at hs
+    have hpair :
+        HasSum (fun p : ℕ × Bool ↦ (1 / 2 : ℝ≥0∞) ^ (p.1 + 2))
+          (∑' n : ℕ, ∑' _b : Bool, (1 / 2 : ℝ≥0∞) ^ (n + 2)) := by
+      have hs : HasSum (fun p : ℕ × Bool ↦ (1 / 2 : ℝ≥0∞) ^ (p.1 + 2))
+          (∑' p : ℕ × Bool, (1 / 2 : ℝ≥0∞) ^ (p.1 + 2)) :=
+        CompleteLattice.summable.hasSum
+      rwa [tsum_prod'] at hs
+    have hinner : (fun n : ℕ ↦ ∑' _b : Bool, (1 / 2 : ℝ≥0∞) ^ (n + 2)) =
+        fun n ↦ (1 / 2 : ℝ≥0∞) ^ (n + 1) := by
+      ext n
+      rw [tsum_bool, ← two_mul, pow_succ' _ (n + 1), ← mul_assoc, one_div,
+        ENNReal.mul_inv_cancel (by norm_num) (by norm_num), one_mul]
+    rw [hinner, hsum_nat.tsum_eq] at hpair
+    exact hpair⟩
+
+/-- Defining formula for `Optimization.geoSignPMF`. -/
+theorem geoSignPMF_apply (p : ℕ × Bool) :
+    geoSignPMF p = (1 / 2 : ℝ≥0∞) ^ (p.1 + 2) := rfl
+
+/-- Countable i.i.d. stream measure on `ℕ → ℕ × Bool` with marginal `geoSignPMF.toMeasure`. -/
+@[expose] def geoSignStreamMeasure : Measure (ℕ → ℕ × Bool) :=
+  Measure.infinitePi (fun _ : ℕ ↦ geoSignPMF.toMeasure)
+
+/-- Defining formula for `Optimization.geoSignStreamMeasure`. -/
+theorem geoSignStreamMeasure_def :
+    geoSignStreamMeasure = Measure.infinitePi (fun _ : ℕ ↦ geoSignPMF.toMeasure) := rfl
+
+/-- `Optimization.geoSignStreamMeasure` is a probability measure. -/
+instance instIsProbabilityMeasureGeoSignStreamMeasure :
+    IsProbabilityMeasure geoSignStreamMeasure := by
+  rw [geoSignStreamMeasure_def]
+  infer_instance
+
+/-- Coordinate projection `ω ↦ ω t` on `ℕ → ℕ × Bool`. -/
+@[expose] def geoSignCoord (t : ℕ) (ω : ℕ → ℕ × Bool) : ℕ × Bool := ω t
+
+/-- Defining formula for `Optimization.geoSignCoord`. -/
+theorem geoSignCoord_def (t : ℕ) : geoSignCoord t = fun ω ↦ ω t := rfl
+
+/-- Evaluation of `Optimization.geoSignCoord` at `t` and `ω`. -/
+@[simp, grind =]
+theorem geoSignCoord_apply (t : ℕ) (ω : ℕ → ℕ × Bool) : geoSignCoord t ω = ω t := rfl
+
+/-- Unbiased unbounded norm-sub-Gaussian gradient oracle on `EuclideanSpace ℝ (Fin 1)`:
+`g x (n, b) = x + (if b then 1 else -1) * √n`. -/
+@[expose] def unboundedGradOracle (x : EuclideanSpace ℝ (Fin 1)) (p : ℕ × Bool) :
+    EuclideanSpace ℝ (Fin 1) :=
+  x + WithLp.toLp 2 (fun _ : Fin 1 ↦ (if p.2 then (1 : ℝ) else -1) * Real.sqrt (p.1 : ℝ))
+
+/-- Defining formula for `Optimization.unboundedGradOracle`. -/
+theorem unboundedGradOracle_def (x : EuclideanSpace ℝ (Fin 1)) (p : ℕ × Bool) :
+    unboundedGradOracle x p =
+      x + WithLp.toLp 2 (fun _ : Fin 1 ↦ (if p.2 then (1 : ℝ) else -1) * Real.sqrt (p.1 : ℝ)) :=
+  rfl
+
+private lemma measurable_geoSignCoord (t : ℕ) : Measurable (geoSignCoord t) := by
+  rw [geoSignCoord_def]
+  exact measurable_pi_apply t
+
+private lemma map_geoSignCoord (t : ℕ) :
+    geoSignStreamMeasure.map (geoSignCoord t) = geoSignPMF.toMeasure := by
+  rw [geoSignStreamMeasure_def, geoSignCoord_def, Measure.infinitePi_map_eval]
+
+private lemma iIndepFun_geoSignCoord :
+    iIndepFun geoSignCoord geoSignStreamMeasure := by
+  rw [geoSignStreamMeasure_def]
+  have hfun : geoSignCoord = fun t (ω : ℕ → ℕ × Bool) ↦ (id : ℕ × Bool → ℕ × Bool) (ω t) := by
+    funext t ω
+    rfl
+  rw [hfun]
+  exact iIndepFun_infinitePi (fun _ ↦ measurable_id)
+
+private lemma identDistrib_geoSignCoord (t : ℕ) :
+    IdentDistrib (geoSignCoord t) (geoSignCoord 0)
+      geoSignStreamMeasure geoSignStreamMeasure :=
+  ⟨(measurable_geoSignCoord t).aemeasurable, (measurable_geoSignCoord 0).aemeasurable,
+    by rw [map_geoSignCoord t, map_geoSignCoord 0]⟩
+
+private lemma norm_sq_unboundedNoiseVec (p : ℕ × Bool) :
+    ‖(WithLp.toLp 2 (fun _ : Fin 1 ↦
+      (if p.2 then (1 : ℝ) else -1) * Real.sqrt (p.1 : ℝ)) : EuclideanSpace ℝ (Fin 1))‖ ^ 2 =
+      (p.1 : ℝ) := by
+  rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_one]
+  simp only [Real.norm_eq_abs, sq_abs, mul_pow]
+  have hsign : ((if p.2 then (1 : ℝ) else -1) ^ 2) = 1 := by cases p.2 <;> norm_num
+  rw [hsign, one_mul, Real.sq_sqrt (Nat.cast_nonneg p.1)]
+
+private lemma exp_one_div_sixteen_lt : Real.exp ((1 : ℝ) / 16) < 3 / 2 := by
+  have hexp1 : Real.exp (1 : ℝ) < 3 := lt_trans Real.exp_one_lt_d9 (by norm_num)
+  have hpow : (Real.exp ((1 : ℝ) / 16)) ^ 16 < (3 / 2 : ℝ) ^ 16 := by
+    rw [← Real.exp_nat_mul]
+    have hmul : (16 : ℕ) * ((1 : ℝ) / 16) = 1 := by norm_num
+    rw [hmul]
+    exact hexp1.trans (by norm_num)
+  exact lt_of_pow_lt_pow_left₀ 16 (by norm_num) hpow
+
+private lemma hasNormSubgaussian_unboundedNoise :
+    ∀ x : EuclideanSpace ℝ (Fin 1),
+      HasNormSubgaussian
+        (fun ω ↦ unboundedGradOracle x (geoSignCoord 0 ω) - id x) 4 geoSignStreamMeasure := by
+  intro x
+  let fExp : ℕ × Bool → ℝ := fun p ↦ Real.exp ((p.1 : ℝ) / 16)
+  have hnoise_eq : ∀ ω, ‖unboundedGradOracle x (geoSignCoord 0 ω) - id x‖ ^ 2 / (4 : ℝ) ^ 2 =
+      ((geoSignCoord 0 ω).1 : ℝ) / 16 := by
+    intro ω
+    rw [unboundedGradOracle_def, id_eq, add_sub_cancel_left, norm_sq_unboundedNoiseVec]
+    norm_num
+  have hmeas_c : Measurable (geoSignCoord 0) := measurable_geoSignCoord 0
+  have hmap : geoSignStreamMeasure.map (geoSignCoord 0) = geoSignPMF.toMeasure :=
+    map_geoSignCoord 0
+  have hfExp_aesm : AEStronglyMeasurable fExp (geoSignStreamMeasure.map (geoSignCoord 0)) :=
+    (Measurable.of_discrete : Measurable fExp).aestronglyMeasurable
+  let r : ℝ := Real.exp ((1 : ℝ) / 16) / 2
+  have hr0 : 0 ≤ r := by positivity
+  have hr1 : r < 1 := by
+    dsimp only [r]
+    linarith [exp_one_div_sixteen_lt]
+  have hprod : (fun p : ℕ × Bool ↦ (geoSignPMF p).toReal * fExp p) =
+      fun p : ℕ × Bool ↦ (1 / 4 : ℝ) * r ^ p.1 := by
+    ext p
+    have hr_eq : (1 / 2 : ℝ) * Real.exp ((1 : ℝ) / 16) = r := by
+      dsimp only [r]; ring
+    rw [geoSignPMF_apply, ENNReal.toReal_pow,
+      show ((1 / 2 : ℝ≥0∞).toReal) = (1 / 2 : ℝ) by norm_num]
+    dsimp only [fExp]
+    rw [show ((p.1 : ℝ) / 16) = (p.1 : ℕ) * ((1 : ℝ) / 16) by ring, Real.exp_nat_mul,
+      pow_add, show (1 / 2 : ℝ) ^ 2 = 1 / 4 by norm_num]
+    calc (1 / 2 : ℝ) ^ p.1 * (1 / 4 : ℝ) * Real.exp ((1 : ℝ) / 16) ^ p.1
+        = (1 / 4 : ℝ) * ((1 / 2 : ℝ) ^ p.1 * Real.exp ((1 : ℝ) / 16) ^ p.1) := by ring
+      _ = (1 / 4 : ℝ) * ((1 / 2 : ℝ) * Real.exp ((1 : ℝ) / 16)) ^ p.1 := by rw [← mul_pow]
+      _ = (1 / 4 : ℝ) * r ^ p.1 := by rw [hr_eq]
+  have hsum_geom : Summable (fun n : ℕ ↦ (1 / 4 : ℝ) * r ^ n) :=
+    (summable_geometric_of_lt_one hr0 hr1).mul_left (1 / 4)
+  have hsum_pair : Summable (fun p : ℕ × Bool ↦ (geoSignPMF p).toReal * fExp p) := by
+    rw [hprod]
+    exact (summable_prod_of_nonneg (fun p ↦ by positivity)).2
+      ⟨fun _ ↦ Summable.of_finite, by simpa [tsum_bool] using hsum_geom.mul_left 2⟩
+  have hint_pmf : Integrable fExp geoSignPMF.toMeasure := by
+    refine ⟨(Measurable.of_discrete : Measurable fExp).aestronglyMeasurable, ?_⟩
+    rw [hasFiniteIntegral_iff_norm, lintegral_countable']
+    have hterm : ∀ a : ℕ × Bool,
+        ENNReal.ofReal ‖fExp a‖ * geoSignPMF.toMeasure {a} =
+          ENNReal.ofReal ((geoSignPMF a).toReal * fExp a) := by
+      intro a
+      rw [Real.norm_of_nonneg (Real.exp_pos _).le,
+        PMF.toMeasure_apply_singleton geoSignPMF a (MeasurableSet.singleton a),
+        ENNReal.ofReal_mul ENNReal.toReal_nonneg,
+        ENNReal.ofReal_toReal (geoSignPMF.apply_ne_top a), mul_comm]
+    simp_rw [hterm]
+    rw [← ENNReal.ofReal_tsum_of_nonneg
+      (fun a ↦ mul_nonneg ENNReal.toReal_nonneg (Real.exp_pos _).le) hsum_pair]
+    exact ENNReal.ofReal_lt_top
+  have hcomp : (fun ω ↦ Real.exp
+      (‖unboundedGradOracle x (geoSignCoord 0 ω) - id x‖ ^ 2 / 4 ^ 2)) =
+      fun ω ↦ fExp (geoSignCoord 0 ω) := by
+    ext ω
+    dsimp only [fExp]
+    rw [hnoise_eq]
+  have hint_stream :
+      Integrable (fun ω ↦ Real.exp (‖unboundedGradOracle x (geoSignCoord 0 ω) - id x‖ ^ 2 / 4 ^ 2))
+        geoSignStreamMeasure := by
+    rw [hcomp]
+    exact (hmap ▸ hint_pmf).comp_measurable hmeas_c
+  have hint_le :
+      ∫ ω, Real.exp (‖unboundedGradOracle x (geoSignCoord 0 ω) - id x‖ ^ 2 / 4 ^ 2)
+          ∂geoSignStreamMeasure ≤ Real.exp 1 := by
+    rw [hcomp, ← integral_map hmeas_c.aemeasurable hfExp_aesm, hmap,
+      PMF.integral_eq_tsum geoSignPMF fExp hint_pmf]
+    simp_rw [smul_eq_mul, hprod]
+    have htsum : ∑' p : ℕ × Bool, (1 / 4 : ℝ) * r ^ p.1 =
+        (1 / 2 : ℝ) * (1 - r)⁻¹ := by
+      have hsumm : Summable (fun p : ℕ × Bool ↦ (1 / 4 : ℝ) * r ^ p.1) := hprod ▸ hsum_pair
+      rw [hsumm.tsum_prod]
+      simp_rw [tsum_bool]
+      have h2 : (fun n : ℕ ↦ (1 / 4 : ℝ) * r ^ n + (1 / 4 : ℝ) * r ^ n) =
+          fun n ↦ (1 / 2 : ℝ) * r ^ n := by
+        ext n; ring
+      rw [h2, tsum_mul_left, tsum_geometric_of_lt_one hr0 hr1]
+    rw [htsum]
+    have h1r : (1 / 4 : ℝ) < 1 - r := by
+      dsimp only [r]
+      linarith [exp_one_div_sixteen_lt]
+    have hinv : (1 - r)⁻¹ ≤ 4 := by
+      rw [inv_le_iff_one_le_mul₀ (by linarith)]
+      linarith
+    have hexp2 : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
+    linarith
+  exact ProbabilityTheory.hasNormSubgaussian_iff.mpr ⟨by norm_num, hint_stream, hint_le⟩
+
+private lemma integral_unboundedGradOracle (x : EuclideanSpace ℝ (Fin 1)) :
+    ∫ ω, unboundedGradOracle x (geoSignCoord 0 ω) ∂geoSignStreamMeasure = id x := by
+  let v : ℕ × Bool → EuclideanSpace ℝ (Fin 1) := fun p ↦
+    WithLp.toLp 2 (fun _ : Fin 1 ↦ (if p.2 then (1 : ℝ) else -1) * Real.sqrt (p.1 : ℝ))
+  have hnsg := hasNormSubgaussian_unboundedNoise x
+  have hmeas_c : Measurable (geoSignCoord 0) := measurable_geoSignCoord 0
+  have hmap : geoSignStreamMeasure.map (geoSignCoord 0) = geoSignPMF.toMeasure :=
+    map_geoSignCoord 0
+  have hv_meas : Measurable v := Measurable.of_discrete
+  have hint_stream : Integrable (fun ω ↦ v (geoSignCoord 0 ω)) geoSignStreamMeasure := by
+    have heq : (fun ω ↦ v (geoSignCoord 0 ω)) =
+        fun ω ↦ unboundedGradOracle x (geoSignCoord 0 ω) - id x := by
+      ext ω i
+      by_cases hb : (ω 0).2 <;> simp [v, unboundedGradOracle_def, hb]
+    rw [heq]
+    have hm_sub : Measurable (fun ω ↦ unboundedGradOracle x (geoSignCoord 0 ω) - id x) := by
+      rw [← heq]
+      exact hv_meas.comp hmeas_c
+    exact hnsg.integrable hm_sub.aestronglyMeasurable
+  have hint_pmf : Integrable v geoSignPMF.toMeasure := by
+    rw [← hmap]
+    exact (integrable_map_measure hv_meas.aestronglyMeasurable hmeas_c.aemeasurable).mpr hint_stream
+  have hv_zero : ∫ p, v p ∂geoSignPMF.toMeasure = 0 := by
+    rw [PMF.integral_eq_tsum geoSignPMF v hint_pmf]
+    have hsumm_norm : Summable (fun p : ℕ × Bool ↦ ‖(geoSignPMF p).toReal • v p‖) := by
+      have heq : (fun p : ℕ × Bool ↦ ‖(geoSignPMF p).toReal • v p‖) =
+          fun p ↦ (geoSignPMF p).toReal * ‖v p‖ := by
+        ext p
+        rw [norm_smul, Real.norm_of_nonneg ENNReal.toReal_nonneg]
+      rw [heq]
+      have hle : ∀ p : ℕ × Bool, (geoSignPMF p).toReal * ‖v p‖ ≤
+          (geoSignPMF p).toReal * (p.1 + 1 : ℝ) := by
+        intro p
+        gcongr
+        have hsq : ‖v p‖ ^ 2 = (p.1 : ℝ) := norm_sq_unboundedNoiseVec p
+        have hnn : (0 : ℝ) ≤ (p.1 : ℝ) := Nat.cast_nonneg p.1
+        nlinarith [norm_nonneg (v p), hnn]
+      refine Summable.of_nonneg_of_le (fun p ↦ mul_nonneg ENNReal.toReal_nonneg (norm_nonneg _))
+        (fun p ↦ hle p) ?_
+      have hle_exp : ∀ n : ℕ, (n + 1 : ℝ) ≤ 16 * Real.exp ((n : ℝ) / 16) := by
+        intro n
+        linarith [Real.add_one_le_exp ((n : ℝ) / 16)]
+      have hsumm_exp : Summable (fun p : ℕ × Bool ↦
+          (geoSignPMF p).toReal * (16 * Real.exp ((p.1 : ℝ) / 16))) := by
+        let r : ℝ := Real.exp ((1 : ℝ) / 16) / 2
+        have hr0 : 0 ≤ r := by positivity
+        have hr1 : r < 1 := by
+          dsimp only [r]
+          linarith [exp_one_div_sixteen_lt]
+        have hprod : (fun p : ℕ × Bool ↦
+            (geoSignPMF p).toReal * (16 * Real.exp ((p.1 : ℝ) / 16))) =
+            fun p : ℕ × Bool ↦ (4 : ℝ) * r ^ p.1 := by
+          ext p
+          have hr_eq : (1 / 2 : ℝ) * Real.exp ((1 : ℝ) / 16) = r := by
+            dsimp only [r]; ring
+          rw [geoSignPMF_apply, ENNReal.toReal_pow,
+            show ((1 / 2 : ℝ≥0∞).toReal) = (1 / 2 : ℝ) by norm_num]
+          rw [show ((p.1 : ℝ) / 16) = (p.1 : ℕ) * ((1 : ℝ) / 16) by ring, Real.exp_nat_mul,
+            pow_add, show (1 / 2 : ℝ) ^ 2 = 1 / 4 by norm_num]
+          calc (1 / 2 : ℝ) ^ p.1 * (1 / 4 : ℝ) * (16 * Real.exp ((1 : ℝ) / 16) ^ p.1)
+              = 4 * ((1 / 2 : ℝ) ^ p.1 * Real.exp ((1 : ℝ) / 16) ^ p.1) := by ring
+            _ = 4 * ((1 / 2 : ℝ) * Real.exp ((1 : ℝ) / 16)) ^ p.1 := by rw [← mul_pow]
+            _ = 4 * r ^ p.1 := by rw [hr_eq]
+        rw [hprod]
+        exact (summable_prod_of_nonneg (fun p ↦ by positivity)).2
+          ⟨fun _ ↦ Summable.of_finite, by
+            simpa [tsum_bool] using ((summable_geometric_of_lt_one hr0 hr1).mul_left 4).mul_left 2⟩
+      exact Summable.of_nonneg_of_le (fun p ↦ mul_nonneg ENNReal.toReal_nonneg (by positivity))
+        (fun p ↦ mul_le_mul_of_nonneg_left (hle_exp p.1) ENNReal.toReal_nonneg) hsumm_exp
+    have hsumm : Summable (fun p : ℕ × Bool ↦ (geoSignPMF p).toReal • v p) := hsumm_norm.of_norm
+    rw [hsumm.tsum_prod]
+    have hpair_zero : ∀ n : ℕ,
+        (∑' b : Bool, (geoSignPMF (n, b)).toReal • v (n, b)) = 0 := by
+      intro n
+      rw [tsum_bool]
+      ext i
+      simp [geoSignPMF_apply, v]
+    simp_rw [hpair_zero, tsum_zero]
+  have hadd : (fun ω ↦ unboundedGradOracle x (geoSignCoord 0 ω)) =
+      fun ω ↦ id x + v (geoSignCoord 0 ω) := by
+    ext ω i
+    simp [v, unboundedGradOracle_def]
+  rw [hadd, integral_add (integrable_const _) hint_stream, integral_const,
+    show geoSignStreamMeasure.real Set.univ = 1 by simp [measureReal_def]]
+  simp only [one_smul]
+  rw [← integral_map hmeas_c.aemeasurable (hmap ▸ hv_meas.aestronglyMeasurable),
+    hmap, hv_zero, add_zero]
+
+/-- Concrete infinite-horizon counterexample for Lemma 2 (`main_v4.tex:352–357, 374`): on
+`f x = ‖x‖ ^ 2 / 2` in dimension `d = 1` (which is `1`-smooth and `1`-strongly convex) with the
+unbiased, i.i.d., unbounded `4`-norm-sub-Gaussian gradient oracle `unboundedGradOracle`, step-size
+`α = 1 / 2`, horizon `T = 1`, `δ = 1 / 2`, and `x₀ = 0`, all standing assumptions hold yet the
+infinite-horizon event `∀ t : ℕ, ‖e_t‖ ^ 2 ≤ 4 ^ 2 * log (T * exp 1 / δ)` has probability `0`. -/
+theorem sgd_noise_sq_norm_forall_nat_counterexample :
+    TauCeti.HasLipschitzGrad 1 nonconvexQuadObj id ∧
+      StrongConvexOn Set.univ 1 nonconvexQuadObj ∧
+      IsMinOn nonconvexQuadObj Set.univ 0 ∧
+      Measurable (Function.uncurry unboundedGradOracle) ∧
+      (∀ t, Measurable (geoSignCoord t)) ∧
+      iIndepFun geoSignCoord geoSignStreamMeasure ∧
+      (∀ t, IdentDistrib (geoSignCoord t) (geoSignCoord 0)
+        geoSignStreamMeasure geoSignStreamMeasure) ∧
+      (∀ x, ∫ ω, unboundedGradOracle x (geoSignCoord 0 ω) ∂geoSignStreamMeasure = id x) ∧
+      (∀ x, HasNormSubgaussian
+        (fun ω ↦ unboundedGradOracle x (geoSignCoord 0 ω) - id x) 4 geoSignStreamMeasure) ∧
+      ((1 : ℕ) ≤ 1 ∧ (1 : ℕ) ≤ 1 ∧ (0 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧ (0 : ℝ) < 4 ∧
+        (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 ∧ (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) ≤ 1 / (2 * 1)) ∧
+      geoSignStreamMeasure.real {ω | ∀ t : ℕ,
+        ‖sgdNoise unboundedGradOracle id geoSignCoord (1 / 2) 0 t ω‖ ^ 2 ≤
+          (4 : ℝ) ^ 2 * Real.log ((1 : ℝ) * Real.exp 1 / (1 / 2))} = 0 ∧
+      geoSignStreamMeasure.real {ω | ∀ t : ℕ,
+        ‖sgdNoise unboundedGradOracle id geoSignCoord (1 / 2) 0 t ω‖ ^ 2 ≤
+          (4 : ℝ) ^ 2 * Real.log ((1 : ℝ) * Real.exp 1 / (1 / 2))} < 1 - 1 / 2 := by
+  have hsmooth : TauCeti.HasLipschitzGrad 1 nonconvexQuadObj id := by
+    rw [nonconvexQuadObj_def]
+    exact TauCeti.hasLipschitzGrad_half_norm_sq
+  have hconv : StrongConvexOn Set.univ 1 nonconvexQuadObj := by
+    refine ⟨convex_univ, fun x _ y _ a b ha hb hab ↦ ?_⟩
+    dsimp only
+    rw [nonconvexQuadObj_apply, nonconvexQuadObj_apply, nonconvexQuadObj_apply,
+      EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq,
+      EuclideanSpace.norm_sq_eq]
+    simp only [Fin.sum_univ_one, PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul,
+      Real.norm_eq_abs, sq_abs]
+    have hb_eq : b = 1 - a := by linarith
+    subst hb_eq
+    nlinarith [sq_nonneg (x 0 - y 0)]
+  have hmin : IsMinOn nonconvexQuadObj Set.univ 0 := by
+    intro x _
+    dsimp only [mem_ofPred_eq]
+    rw [nonconvexQuadObj_apply, nonconvexQuadObj_apply, norm_zero, zero_pow two_ne_zero, zero_div]
+    positivity
+  have hg_meas : Measurable (Function.uncurry unboundedGradOracle) := by
+    have hnoise_meas : Measurable (fun p : ℕ × Bool ↦
+        (WithLp.toLp 2 (fun _ : Fin 1 ↦
+          (if p.2 then (1 : ℝ) else -1) * Real.sqrt (p.1 : ℝ)) :
+            EuclideanSpace ℝ (Fin 1))) := Measurable.of_discrete
+    have heq : Function.uncurry unboundedGradOracle =
+        fun q : EuclideanSpace ℝ (Fin 1) × (ℕ × Bool) ↦
+          q.1 + WithLp.toLp 2 (fun _ : Fin 1 ↦
+            (if q.2.2 then (1 : ℝ) else -1) * Real.sqrt (q.2.1 : ℝ)) := by
+      ext ⟨x, p⟩ i; rfl
+    rw [heq]
+    exact measurable_fst.add (hnoise_meas.comp measurable_snd)
+  let B : ℝ := (4 : ℝ) ^ 2 * Real.log ((1 : ℝ) * Real.exp 1 / (1 / 2))
+  obtain ⟨N, hBN⟩ := exists_nat_gt B
+  let E : Set (ℕ → ℕ × Bool) := {ω | ∀ t : ℕ,
+    ‖sgdNoise unboundedGradOracle id geoSignCoord (1 / 2) 0 t ω‖ ^ 2 ≤ B}
+  have hnoise_sq : ∀ t ω,
+      ‖sgdNoise unboundedGradOracle id geoSignCoord (1 / 2) 0 t ω‖ ^ 2 =
+        ((geoSignCoord t ω).1 : ℝ) := by
+    intro t ω
+    rw [sgdNoise_def, unboundedGradOracle_def, id_eq, add_sub_cancel_left]
+    exact norm_sq_unboundedNoiseVec (geoSignCoord t ω)
+  have hsub : ∀ k : ℕ,
+      E ⊆ ⋂ t ∈ Finset.range k, {ω : ℕ → ℕ × Bool | geoSignCoord t ω ≠ (N, true)} := by
+    intro k ω hω
+    simp only [mem_iInter, Finset.mem_range, mem_ofPred_eq]
+    intro t _ hEq
+    have hle := hω t
+    rw [hnoise_sq t ω, hEq] at hle
+    linarith
+  have hp_single : ∀ t : ℕ,
+      geoSignStreamMeasure {ω | geoSignCoord t ω ≠ (N, true)} =
+        1 - (1 / 2 : ℝ≥0∞) ^ (N + 2) := by
+    intro t
+    have hcompl : {ω : ℕ → ℕ × Bool | geoSignCoord t ω ≠ (N, true)} =
+        {ω : ℕ → ℕ × Bool | geoSignCoord t ω = (N, true)}ᶜ := rfl
+    have hm : MeasurableSet {ω : ℕ → ℕ × Bool | geoSignCoord t ω = (N, true)} :=
+      (measurable_geoSignCoord t) (MeasurableSet.singleton (N, true))
+    rw [hcompl, prob_compl_eq_one_sub hm]
+    have hpre : {ω : ℕ → ℕ × Bool | geoSignCoord t ω = (N, true)} =
+        geoSignCoord t ⁻¹' {(N, true)} := rfl
+    rw [hpre, ← Measure.map_apply (measurable_geoSignCoord t) (MeasurableSet.singleton (N, true)),
+      map_geoSignCoord t,
+      PMF.toMeasure_apply_singleton geoSignPMF (N, true) (MeasurableSet.singleton (N, true)),
+      geoSignPMF_apply]
+  have hmeas_le : ∀ k : ℕ,
+      geoSignStreamMeasure E ≤ (1 - (1 / 2 : ℝ≥0∞) ^ (N + 2)) ^ k := by
+    intro k
+    calc geoSignStreamMeasure E
+        ≤ geoSignStreamMeasure
+            (⋂ t ∈ Finset.range k, {ω : ℕ → ℕ × Bool | geoSignCoord t ω ≠ (N, true)}) :=
+          measure_mono (hsub k)
+      _ = ∏ t ∈ Finset.range k,
+            geoSignStreamMeasure {ω : ℕ → ℕ × Bool | geoSignCoord t ω ≠ (N, true)} := by
+          have hpre : ∀ t, {ω : ℕ → ℕ × Bool | geoSignCoord t ω ≠ (N, true)} =
+              geoSignCoord t ⁻¹' {(N, true)}ᶜ := fun _ ↦ rfl
+          simp_rw [hpre]
+          exact iIndepFun_geoSignCoord.meas_biInter (S := Finset.range k)
+            fun t _ ↦ ⟨{(N, true)}ᶜ, (MeasurableSet.singleton (N, true)).compl, rfl⟩
+      _ = (1 - (1 / 2 : ℝ≥0∞) ^ (N + 2)) ^ k := by
+          simp_rw [hp_single]
+          rw [Finset.prod_const, Finset.card_range]
+  have hreal_le : ∀ k : ℕ,
+      geoSignStreamMeasure.real E ≤ (1 - (1 / 2 : ℝ) ^ (N + 2)) ^ k := by
+    intro k
+    have hle := hmeas_le k
+    rw [measureReal_def]
+    have hpow_ne : (1 - (1 / 2 : ℝ≥0∞) ^ (N + 2)) ^ k ≠ ⊤ :=
+      ENNReal.pow_ne_top (ENNReal.sub_ne_top ENNReal.one_ne_top)
+    have htoReal := ENNReal.toReal_mono hpow_ne hle
+    have hsub_tr : (1 - (1 / 2 : ℝ≥0∞) ^ (N + 2)).toReal = 1 - (1 / 2 : ℝ) ^ (N + 2) := by
+      have hpow_le : (1 / 2 : ℝ≥0∞) ^ (N + 2) ≤ 1 := by
+        exact pow_le_one₀ (by positivity) (by norm_num)
+      rw [ENNReal.toReal_sub_of_le hpow_le ENNReal.one_ne_top, ENNReal.toReal_one,
+        ENNReal.toReal_pow]
+      norm_num
+    rw [ENNReal.toReal_pow, hsub_tr] at htoReal
+    exact htoReal
+  have htend : Filter.Tendsto (fun k : ℕ ↦ (1 - (1 / 2 : ℝ) ^ (N + 2)) ^ k)
+      Filter.atTop (nhds 0) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (by
+      have hpow : (1 / 2 : ℝ) ^ (N + 2) ≤ 1 := pow_le_one₀ (by positivity) (by norm_num)
+      linarith)
+      (by
+        have hpos : (0 : ℝ) < (1 / 2 : ℝ) ^ (N + 2) := by positivity
+        linarith)
+  have hzero : geoSignStreamMeasure.real E = 0 :=
+    le_antisymm (le_of_tendsto_of_tendsto' tendsto_const_nhds htend hreal_le) measureReal_nonneg
+  refine ⟨hsmooth, hconv, hmin, hg_meas, measurable_geoSignCoord, iIndepFun_geoSignCoord,
+    identDistrib_geoSignCoord, integral_unboundedGradOracle, hasNormSubgaussian_unboundedNoise,
+    ⟨le_rfl, le_rfl, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+      by norm_num⟩, hzero, ?_⟩
+  rw [hzero]
+  norm_num
+
+/-- Explicit refutation of Lemma 2 (`main_v4.tex:352–357`) under its literal infinite quantifier
+`∀ t ≥ 0` (`∀ t : ℕ`): even on a `1`-smooth, `1`-strongly convex `1`-dimensional quadratic with an
+unbiased i.i.d. norm-sub-Gaussian oracle, the bound fails with probability `1`. -/
+theorem not_sgd_noise_sq_norm_forall_nat :
+    ¬ (∀ (d T : ℕ) (Ω Ξ : Type) [MeasurableSpace Ω] [MeasurableSpace Ξ]
+      (P : Measure Ω) [IsProbabilityMeasure P]
+      (f : EuclideanSpace ℝ (Fin d) → ℝ)
+      (gradF : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+      (g : EuclideanSpace ℝ (Fin d) → Ξ → EuclideanSpace ℝ (Fin d))
+      (ξ : ℕ → Ω → Ξ) (L μ σ δ α : ℝ) (x₀ xStar : EuclideanSpace ℝ (Fin d)),
+      1 ≤ d → 1 ≤ T → 0 < L → 0 < μ → 0 < σ →
+      TauCeti.HasLipschitzGrad L f gradF → StrongConvexOn Set.univ μ f →
+      IsMinOn f Set.univ xStar →
+      Measurable (Function.uncurry g) → (∀ t, Measurable (ξ t)) →
+      iIndepFun ξ P → (∀ t, IdentDistrib (ξ t) (ξ 0) P P) →
+      (∀ x, ∫ ω, g x (ξ 0 ω) ∂P = gradF x) →
+      (∀ x, ProbabilityTheory.HasNormSubgaussian (fun ω ↦ g x (ξ 0 ω) - gradF x) σ P) →
+      0 < δ → δ < 1 → 0 < α → α ≤ 1 / (2 * L) →
+      1 - δ ≤ P.real {ω | ∀ t : ℕ,
+        ‖sgdNoise g gradF ξ α x₀ t ω‖ ^ 2 ≤ σ ^ 2 * Real.log ((T : ℝ) * Real.exp 1 / δ)}) := by
+  intro h
+  rcases sgd_noise_sq_norm_forall_nat_counterexample with
+    ⟨hsmooth, hconv, hmin, hg_meas, hξ_meas, hξ_indep, hξ_id, hunbiased, hnsg,
+      ⟨hd, hT, hL, hμ, hσ, hδ0, hδ1, hα0, hαL⟩, _, hlt⟩
+  have hge := h 1 1 (ℕ → ℕ × Bool) (ℕ × Bool) geoSignStreamMeasure nonconvexQuadObj id
+    unboundedGradOracle geoSignCoord 1 1 4 (1 / 2) (1 / 2) 0 0
+    hd hT hL hμ hσ hsmooth hconv hmin hg_meas hξ_meas hξ_indep hξ_id hunbiased hnsg
+    hδ0 hδ1 hα0 hαL
+  simp only [Nat.cast_one] at hge
+  linarith
+
+end Lemma2Counterexample
 
 end Papers.arxiv_2609_12765.Optimization
 

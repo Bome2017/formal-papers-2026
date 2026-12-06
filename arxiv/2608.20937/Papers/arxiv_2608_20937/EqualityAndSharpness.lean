@@ -11,11 +11,14 @@ Modifications: mathematical statements and proofs translated and formalized in
 Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Papers.arxiv_2608_20937.ParallelSumAndNegative
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Papers.arxiv_2608_20937.ParallelSumAndNegative
+import Papers.arxiv_2608_20937.Preliminaries
 import TauCeti.Analysis.Calculus.Taylor.Basic
 
 /-!
@@ -27,8 +30,7 @@ This module formalizes Section 6 of Xing Li and Bin Zhou,
 
 1. **Equality characterization in the negative exponent range**
    (`complementary_mccarthy_negative_eq_iff`, `complementary_mccarthy_negative_eq_iff_scalar`,
-   Proposition `\label{prop:equality-negative}`): for positive definite matrices `A, B` and
-   `q < 0`,
+   Proposition 6.1): for positive definite matrices `A, B` and `q < 0`,
    `Tr((A + B)^q) = Tr(A^q) + Tr(B^q) + (2^q - 2) Tr((A^(1/2) B A^(1/2))^(q/2))`
    holds if and only if `A = B`.
 2. **Symmetric normalization and sharpness of `2^q - 2` on both sides**
@@ -40,8 +42,8 @@ This module formalizes Section 6 of Xing Li and Bin Zhou,
    (`scalarNormalization`, `scalarNormalization_exp_eq`, `scalarNormalization_exp_isBigO`,
    `scalarNormalization_quadCoeff_neg_of_neg`, `scalarNormalization_quadCoeff_eq_zero_at_two`,
    `scalarNormalization_quadCoeff_pos_of_gt_two`,
-   `scalarNormalization_quadCoeff_nonneg_of_two_le`, `\eqref{eq:scalar-normalization}`,
-   `\eqref{eq:scalar-expansion}`): for `Φ_q(a, b) = (a + b)^q - a^q - b^q - (2^q - 2)(ab)^(q/2)`,
+   `scalarNormalization_quadCoeff_nonneg_of_two_le`, Equations (6.1)--(6.2)): for
+   `Φ_q(a, b) = (a + b)^q - a^q - b^q - (2^q - 2)(ab)^(q/2)`,
    `Φ_q(e^t, e^(-t)) = 2^q (cosh^q t - 1) - 2 (cosh(qt) - 1) = q (2^(q - 1) - q) t^2 + O(t^4)` as
    `t → 0`.
 
@@ -63,20 +65,22 @@ This module formalizes Section 6 of Xing Li and Bin Zhou,
 ## Source correspondence
 
 `ak_complementary_mccarthy_arxiv.tex`:
-- `\label{prop:equality-negative}`: `complementary_mccarthy_negative_eq_iff`,
-  `complementary_mccarthy_negative_eq_iff_scalar`.
+- Proposition 6.1 (`ak_complementary_mccarthy_arxiv.tex:523-532`):
+  `complementary_mccarthy_negative_eq_iff`, `complementary_mccarthy_negative_eq_iff_scalar`.
 - Diagonal equality and coefficient sharpness on negative and positive sides (Section 6,
-  lines 568--582): `complementary_mccarthy_diag_eq`, `complementary_mccarthy_negative_coeff_sharp`,
-  `complementary_mccarthy_positive_coeff_sharp`.
-- `\eqref{eq:scalar-normalization}`: `scalarNormalization`, `scalarNormalization_exp_eq`.
-- `\eqref{eq:scalar-expansion}`: `scalarNormalization_exp_isBigO`,
+  `ak_complementary_mccarthy_arxiv.tex:568-581`): `complementary_mccarthy_diag_eq`,
+  `complementary_mccarthy_negative_coeff_sharp`, `complementary_mccarthy_positive_coeff_sharp`.
+- Equation (6.1) (`ak_complementary_mccarthy_arxiv.tex:590-594`): `scalarNormalization`,
+  `scalarNormalization_exp_eq`.
+- Equation (6.2) (`ak_complementary_mccarthy_arxiv.tex:596-600`): `scalarNormalization_exp_isBigO`,
   `scalarNormalization_quadCoeff_neg_of_neg`, `scalarNormalization_quadCoeff_eq_zero_at_two`,
   `scalarNormalization_quadCoeff_pos_of_gt_two`,
   `scalarNormalization_quadCoeff_nonneg_of_two_le`.
 
 ## Formalization notes
 
-None.
+- `complementary_mccarthy_negative_coeff_sharp` and `complementary_mccarthy_positive_coeff_sharp`
+  include `[Nonempty n]` so that the identity matrix has positive trace.
 -/
 
 public section
@@ -459,7 +463,8 @@ theorem scalarNormalization_homog (q : ℝ) {s a b : ℝ} (hs : 0 < s) (ha : 0 �
     Real.mul_rpow hs.le ha, Real.mul_rpow hs.le hb, hprod]
   ring
 
-/-- **Exact hyperbolic identity for the scalar normalization** (`\eqref{eq:scalar-normalization}`):
+/-- **Exact hyperbolic identity for the scalar normalization** (Equation (6.1),
+`ak_complementary_mccarthy_arxiv.tex:590-594`):
 for all `q, t : ℝ`, `Φ_q(e^t, e^(-t)) = 2^q (cosh^q t - 1) - 2 (cosh(q t) - 1)`. -/
 theorem scalarNormalization_exp_eq (q t : ℝ) :
     scalarNormalization q (Real.exp t) (Real.exp (-t)) =
@@ -557,8 +562,8 @@ private lemma iteratedDeriv_two_cosh_mul_zero (q : ℝ) :
   rw [h2.deriv]
   simp [sq]
 
-/-- **Local fourth-order Taylor expansion of the scalar normalization**
-(`\eqref{eq:scalar-expansion}`): for every `q : ℝ`,
+/-- **Local fourth-order Taylor expansion of the scalar normalization** (Equation (6.2),
+`ak_complementary_mccarthy_arxiv.tex:596-600`): for every `q : ℝ`,
 `Φ_q(e^t, e^(-t)) - q (2^(q - 1) - q) t^2 = O(t^4)` as `t → 0`. -/
 theorem scalarNormalization_exp_isBigO (q : ℝ) :
     (fun t : ℝ ↦ scalarNormalization q (Real.exp t) (Real.exp (-t)) -
@@ -643,8 +648,8 @@ theorem scalarNormalization_exp_isBigO (q : ℝ) :
       ≤ max M 0 * |t| ^ 4 / (Nat.factorial 4 : ℝ) := by simpa using hrem
     _ = max M 0 / 24 * |t| ^ 4 := by norm_num; ring
 
-/-- For `q < 0`, the quadratic coefficient `q (2^(q - 1) - q)` in `\eqref{eq:scalar-expansion}`
-is strictly negative. -/
+/-- For `q < 0`, the quadratic coefficient `q (2^(q - 1) - q)` in Equation (6.2)
+(`ak_complementary_mccarthy_arxiv.tex:596-600`) is strictly negative. -/
 theorem scalarNormalization_quadCoeff_neg_of_neg {q : ℝ} (hq : q < 0) :
     q * ((2 : ℝ) ^ (q - 1) - q) < 0 := by
   have hpos : 0 < (2 : ℝ) ^ (q - 1) := Real.rpow_pos_of_pos two_pos (q - 1)
@@ -693,8 +698,8 @@ theorem scalarNormalization_quadCoeff_pos_of_gt_two {q : ℝ} (hq : 2 < q) :
     linarith
   exact mul_pos (by linarith) (sub_pos.mpr hgt)
 
-/-- For `q ≥ 2`, the quadratic coefficient `q (2^(q - 1) - q)` in `\eqref{eq:scalar-expansion}`
-is nonnegative (with equality at `q = 2`). -/
+/-- For `q ≥ 2`, the quadratic coefficient `q (2^(q - 1) - q)` in Equation (6.2)
+(`ak_complementary_mccarthy_arxiv.tex:596-600`) is nonnegative (with equality at `q = 2`). -/
 theorem scalarNormalization_quadCoeff_nonneg_of_two_le {q : ℝ} (hq : 2 ≤ q) :
     0 ≤ q * ((2 : ℝ) ^ (q - 1) - q) := by
   rcases eq_or_lt_of_le hq with rfl | hgt

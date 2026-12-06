@@ -94,7 +94,7 @@ From `arXiv:2608.03737`:
 None in the results covered by this module.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -111,6 +111,7 @@ $g'_{\mathrm{int}}(\alpha, \gamma, \tilde{\delta}, \hat{\delta}) =
 \frac{e^\gamma - 1 - \tilde{\delta} e^\gamma + \hat{\delta}}{e^{\alpha + \gamma} - 1}$
 of the two affine upper bounds on $g = \sum_{i \in S} G_i$ in terms of
 $g' = \sum_{i \in S} G'_i$. -/
+@[expose]
 noncomputable def fixedSubsetIntersectGPrime (α γ δTilde δHat : ℝ) : ℝ :=
   (Real.exp γ - 1 - δTilde * Real.exp γ + δHat) / (Real.exp (α + γ) - 1)
 
@@ -136,6 +137,7 @@ lemma fixedSubsetIntersectGPrime_diag (α γ δ : ℝ) :
 $\overline{g}(g') = \min\bigl\{1,\, e^\alpha g' + \tilde{\delta},\,
 \frac{e^\gamma + \hat{\delta} + g' - 1}{e^\gamma}\bigr\}$
 on $g = \sum_{i \in S} G_i$ as a function of $g' = \sum_{i \in S} G'_i$. -/
+@[expose]
 noncomputable def fixedSubsetUpperG (α γ δTilde δHat g' : ℝ) : ℝ :=
   min 1 (min (Real.exp α * g' + δTilde) ((Real.exp γ + δHat + g' - 1) / Real.exp γ))
 
@@ -152,6 +154,7 @@ lemma fixedSubsetUpperG_apply (α γ δTilde δHat g' : ℝ) :
 
 /-- Relaxed fixed-subset linear-fractional upper bound
 $V(g') = \frac{1 + \overline{g}(g')(e^\varepsilon - 1)}{1 + g'(e^\varepsilon - 1)}$. -/
+@[expose]
 noncomputable def fixedSubsetUpperFn (α γ δTilde δHat ε g' : ℝ) : ℝ :=
   (1 + fixedSubsetUpperG α γ δTilde δHat g' * (Real.exp ε - 1)) /
     (1 + g' * (Real.exp ε - 1))
@@ -171,6 +174,7 @@ lemma fixedSubsetUpperFn_apply (α γ δTilde δHat ε g' : ℝ) :
 
 /-- Three-case closed-form optimal value $V^\star(\alpha, \gamma, \tilde{\delta}, \hat{\delta},
 \varepsilon)$ of the relaxed fixed-subset problem over $g' \in [0, 1]$. -/
+@[expose]
 noncomputable def fixedSubsetOptVal (α γ δTilde δHat ε : ℝ) : ℝ :=
   if fixedSubsetIntersectGPrime α γ δTilde δHat ≤ 0 then
     1 + Real.exp (-γ) * (Real.exp γ + δHat - 1) * (Real.exp ε - 1)
@@ -966,6 +970,7 @@ variable {XHat : Type*}
 where $L^\star = \mathrm{maxCplObjective}(G, G', \varepsilon)$. For indices with $G'_i > 0$
 this is precisely the likelihood-ratio threshold $G_i / G'_i \ge L^\star$, while indices with
 $G'_i = 0$ and $G_i \ge 0$ are always included. -/
+@[expose]
 noncomputable def thresholdSubset [Fintype XHat] (G G' : XHat → ℝ) (ε : ℝ) : Finset XHat := by
   classical
   exact Finset.univ.filter fun i ↦ maxCplObjective G G' ε * G' i ≤ G i

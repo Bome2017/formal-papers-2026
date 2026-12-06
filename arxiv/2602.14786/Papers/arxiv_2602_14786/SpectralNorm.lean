@@ -53,6 +53,7 @@ variable {n m 𝕜 : Type*} [RCLike 𝕜] [Fintype n] [Fintype m] [DecidableEq m
 /-- The spectral ($2 \to 2$ operator) norm $\|Z\|_2$ of a matrix $Z$, defined under
 `Matrix.Norms.L2Operator` alone so it is strictly distinct from the Frobenius norm `‖·‖` under
 `Matrix.Norms.Frobenius`. -/
+@[nolint defsWithUnderscore]
 noncomputable def l2OperatorNorm (Z : Matrix n m 𝕜) : ℝ :=
   ‖Z‖
 

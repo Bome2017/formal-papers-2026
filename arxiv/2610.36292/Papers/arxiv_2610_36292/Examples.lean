@@ -31,51 +31,52 @@ under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.36292».mulModOneMap`: the linear expanding map `x ↦ k x mod 1` on
+* `Papers.arxiv_2610_36292.mulModOneMap`: the linear expanding map `x ↦ k x mod 1` on
   `unitInterval`.
-* `Papers.«arxiv-2610.36292».mulModOnePartition`, `Papers.«arxiv-2610.36292».isCEIM_mulModOneMap`:
+* `Papers.arxiv_2610_36292.mulModOnePartition`, `Papers.arxiv_2610_36292.isCEIM_mulModOneMap`:
   `k`-branch `FundamentalPartition` and `IsCEIM` proof for `mulModOneMap k` when `2 ≤ k`.
-* `Papers.«arxiv-2610.36292».invariantDensity_mulModOneMap`,
-  `Papers.«arxiv-2610.36292».invariantMeasure_mulModOneMap`,
-  `Papers.«arxiv-2610.36292».ergodic_mulModOneMap`,
-  `Papers.«arxiv-2610.36292».isIntervalMixing_mulModOneMap`,
-  `Papers.«arxiv-2610.36292».isStronglyMixing_mulModOneMap`: closed-form invariant density `1`,
+* `Papers.arxiv_2610_36292.invariantDensity_mulModOneMap`,
+  `Papers.arxiv_2610_36292.invariantMeasure_mulModOneMap`,
+  `Papers.arxiv_2610_36292.ergodic_mulModOneMap`,
+  `Papers.arxiv_2610_36292.isIntervalMixing_mulModOneMap`,
+  `Papers.arxiv_2610_36292.isStronglyMixing_mulModOneMap`: closed-form invariant density `1`,
   Lebesgue invariant measure, ergodicity, and interval/strong mixing for `mulModOneMap k`.
-* `Papers.«arxiv-2610.36292».gaussMap`: the Gauss continued-fraction map
+* `Papers.arxiv_2610_36292.gaussMap`: the Gauss continued-fraction map
   `x ↦ 1 / x - ⌊1 / x⌋` on `unitInterval`.
-* `Papers.«arxiv-2610.36292».gaussPartition`, `Papers.«arxiv-2610.36292».isCEIM_gaussMap`:
+* `Papers.arxiv_2610_36292.gaussPartition`, `Papers.arxiv_2610_36292.isCEIM_gaussMap`:
   countably infinite `FundamentalPartition` and `IsCEIM` proof for `gaussMap`.
-* `Papers.«arxiv-2610.36292».gaussDensity`, `Papers.«arxiv-2610.36292».gaussMeasure`,
-  `Papers.«arxiv-2610.36292».invariantDensity_gaussMap`,
-  `Papers.«arxiv-2610.36292».invariantMeasure_gaussMap`,
-  `Papers.«arxiv-2610.36292».ergodic_gaussMap`,
-  `Papers.«arxiv-2610.36292».isIntervalMixing_gaussMap`,
-  `Papers.«arxiv-2610.36292».isStronglyMixing_gaussMap`: explicit Gauss density
+* `Papers.arxiv_2610_36292.gaussDensity`, `Papers.arxiv_2610_36292.gaussMeasure`,
+  `Papers.arxiv_2610_36292.invariantDensity_gaussMap`,
+  `Papers.arxiv_2610_36292.invariantMeasure_gaussMap`,
+  `Papers.arxiv_2610_36292.ergodic_gaussMap`,
+  `Papers.arxiv_2610_36292.isIntervalMixing_gaussMap`,
+  `Papers.arxiv_2610_36292.isStronglyMixing_gaussMap`: explicit Gauss density
   `(log 2 * (1 + x))⁻¹`, Gauss measure, RPF fixed-point identity, invariance, ergodicity, and
   interval/strong mixing.
-* `Papers.«arxiv-2610.36292».invRpowModOneMap`, `Papers.«arxiv-2610.36292».invRpowModOnePartition`,
-  `Papers.«arxiv-2610.36292».isCEIM_invRpowModOneMap`,
-  `Papers.«arxiv-2610.36292».ergodic_invRpowModOneMap`,
-  `Papers.«arxiv-2610.36292».isIntervalMixing_invRpowModOneMap`,
-  `Papers.«arxiv-2610.36292».isStronglyMixing_invRpowModOneMap`: the power-reciprocal family
+* `Papers.arxiv_2610_36292.invRpowModOneMap`, `Papers.arxiv_2610_36292.invRpowModOnePartition`,
+  `Papers.arxiv_2610_36292.isCEIM_invRpowModOneMap`,
+  `Papers.arxiv_2610_36292.ergodic_invRpowModOneMap`,
+  `Papers.arxiv_2610_36292.isIntervalMixing_invRpowModOneMap`,
+  `Papers.arxiv_2610_36292.isStronglyMixing_invRpowModOneMap`: the power-reciprocal family
   `x ↦ x ^ (-d) mod 1` on `unitInterval` (`invRpowModOneMap 1 = gaussMap`), its countable
   fundamental partition for `1 < d`, and `IsCEIM`, ergodicity, and interval/strong mixing for all
   `1 ≤ d`.
-* `Papers.«arxiv-2610.36292».not_isCEIM_id`, `Papers.«arxiv-2610.36292».not_isCEIM_const`,
-  `Papers.«arxiv-2610.36292».not_isIntervalMixing_id_volume`: non-CEIM and non-mixing sharpness
-  witnesses.
+* `Papers.arxiv_2610_36292.not_isCEIM_id`, `Papers.arxiv_2610_36292.not_isCEIM_const`,
+  `Papers.arxiv_2610_36292.not_isIntervalMixing_id_volume`,
+  `Papers.arxiv_2610_36292.not_isIntervalMixing_two_smul_invariantMeasure`: non-CEIM and non-mixing
+  sharpness witnesses.
 
 ## Source correspondence
 
-* Linear expanding maps `x ↦ n x mod 1` for `n > 1` in `arXiv:2610.36292` (`Mixing.tex`,
+* Linear expanding maps `x ↦ n x mod 1` for `n > 1` in `arXiv:2610.36292v1` (`Mixing.tex`,
   lines 100–101 and `thm:mix-mixing`, lines 333–336): `mulModOneMap`, `mulModOnePartition`,
   `isCEIM_mulModOneMap`, `invariantDensity_mulModOneMap`, `invariantMeasure_mulModOneMap`,
   `ergodic_mulModOneMap`, `isIntervalMixing_mulModOneMap`, `isStronglyMixing_mulModOneMap`.
-* Power-reciprocal maps `x ↦ x ^ (-d) mod 1` for `d ≥ 1` in `arXiv:2610.36292` (`Mixing.tex`,
+* Power-reciprocal maps `x ↦ x ^ (-d) mod 1` for `d ≥ 1` in `arXiv:2610.36292v1` (`Mixing.tex`,
   lines 101–102 and `thm:mix-mixing`, lines 333–336): `invRpowModOneMap`, `invRpowModOneMap_one`,
   `invRpowModOnePartition`, `isCEIM_invRpowModOneMap`, `ergodic_invRpowModOneMap`,
   `isIntervalMixing_invRpowModOneMap`, `isStronglyMixing_invRpowModOneMap`.
-* The Gauss map `x ↦ 1 / x - ⌊1 / x⌋` in `arXiv:2610.36292` (`Mixing.tex`, lines 45–46,
+* The Gauss map `x ↦ 1 / x - ⌊1 / x⌋` in `arXiv:2610.36292v1` (`Mixing.tex`, lines 45–46,
   lines 102–105, `fig:mix-Gauss`, and `thm:mix-mixing`, lines 333–336): `gaussMap`,
   `gaussPartition`, `isCEIM_gaussMap`, `gaussDensity`, `gaussMeasure`,
   `invariantDensity_gaussMap`, `invariantMeasure_gaussMap`, `ergodic_gaussMap`,
@@ -93,6 +94,7 @@ namespace Papers.arxiv_2610_36292
 
 /-- The linear expanding map `x ↦ k x mod 1` on `unitInterval` for `k : ℕ`, defined via the
 fractional part `Int.fract ((k : ℝ) * x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mulModOneMap (k : ℕ) (x : unitInterval) : unitInterval :=
   ⟨Int.fract ((k : ℝ) * (x : ℝ)), unitInterval.fract_mem _⟩
 
@@ -177,6 +179,7 @@ private theorem hasDerivAt_iterate_mulModOneMap {k : ℕ} (n : ℕ) (w : Fin n �
 
 /-- Canonical `k`-branch fundamental partition of `unitInterval` into intervals
 `[(i : ℝ) / k, (i + 1 : ℝ) / k]` for `mulModOneMap k` when `2 ≤ k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mulModOnePartition {k : ℕ} (hk : 2 ≤ k) :
     FundamentalPartition (mulModOneMap k) (Fin k) where
   leftEnd i := (i.1 : ℝ) / (k : ℝ)
@@ -400,6 +403,7 @@ theorem isStronglyMixing_mulModOneMap {k : ℕ} (hk : 2 ≤ k) :
 
 /-- The Gauss continued-fraction map `x ↦ 1 / x - ⌊1 / x⌋` on `unitInterval`, conventioned to
 map `0` to `0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussMap (x : unitInterval) : unitInterval :=
   if (x : ℝ) = 0 then 0 else ⟨Int.fract (x : ℝ)⁻¹, unitInterval.fract_mem _⟩
 
@@ -574,6 +578,7 @@ private theorem gauss_orbit_prod_ge :
 
 /-- Countably infinite fundamental partition of `unitInterval` into intervals
 `[(k + 2)⁻¹, (k + 1)⁻¹]` (`k : ℕ`) for the Gauss map. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussPartition : FundamentalPartition gaussMap ℕ where
   leftEnd k := ((k : ℝ) + 2)⁻¹
   rightEnd k := ((k : ℝ) + 1)⁻¹
@@ -771,6 +776,7 @@ theorem inv_abs_derivWithin_gaussPartition_invBranch (k : ℕ) (y : unitInterval
     coe_gaussPartition_invBranch, abs_neg, abs_of_nonneg (by positivity), inv_inv, inv_pow]
 
 /-- The Gauss invariant probability density `x ↦ (log 2 * (1 + x))⁻¹` on `unitInterval`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussDensity : C(unitInterval, ℝ) :=
   ⟨fun x ↦ (Real.log 2 * (1 + (x : ℝ)))⁻¹, by
     refine Continuous.inv₀ (continuous_const.mul (continuous_const.add continuous_subtype_val))
@@ -801,6 +807,7 @@ theorem gaussDensity_nonneg (x : unitInterval) : 0 ≤ gaussDensity x :=
   (gaussDensity_pos x).le
 
 /-- The Gauss invariant probability measure `(log 2)⁻¹ (1 + x)⁻¹ dx` on `unitInterval`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussMeasure : Measure unitInterval :=
   volume.withDensity fun x ↦ ENNReal.ofReal (gaussDensity x)
 
@@ -964,6 +971,7 @@ theorem isStronglyMixing_gaussMap : IsStronglyMixing gaussMap gaussMeasure := by
 
 /-- The power-reciprocal interval map `x ↦ x ^ (-d) mod 1` on `unitInterval` for `d : ℝ`,
 conventioned to map `0` to `0`. For `d = 1`, this coincides with `gaussMap`. -/
+@[nolint defsWithUnderscore]
 noncomputable def invRpowModOneMap (d : ℝ) (x : unitInterval) : unitInterval :=
   if (x : ℝ) = 0 then 0 else ⟨Int.fract ((x : ℝ) ^ (-d)), unitInterval.fract_mem _⟩
 
@@ -1068,6 +1076,7 @@ private theorem hasDerivAt_iterate_invRpowModOneMap {d : ℝ} (hd : 1 < d) (n : 
 
 /-- Countably infinite fundamental partition of `unitInterval` into intervals
 `[(k + 2) ^ (-d)⁻¹, (k + 1) ^ (-d)⁻¹]` (`k : ℕ`) for `invRpowModOneMap d` with `1 < d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def invRpowModOnePartition {d : ℝ} (hd : 1 < d) :
     FundamentalPartition (invRpowModOneMap d) ℕ where
   leftEnd k := ((k : ℝ) + 2) ^ (-d)⁻¹
@@ -1353,5 +1362,41 @@ theorem not_isIntervalMixing_id_volume :
     norm_num
   rw [hconst] at hlim
   linarith [tendsto_nhds_unique hlim tendsto_const_nhds]
+
+/-- Sharpness of probability normalization in `isIntervalMixing_of_isCEIM`: for any complete
+expanding interval map `T`, the rescaled measure `2 • hT.invariantMeasure` is a finite
+`T`-invariant measure absolutely continuous with respect to Lebesgue `volume`, yet `T` is not
+interval-mixing with respect to `2 • hT.invariantMeasure`. -/
+theorem not_isIntervalMixing_two_smul_invariantMeasure {T : unitInterval → unitInterval}
+    (hT : IsCEIM T) :
+    let m : Measure unitInterval := (2 : ℝ≥0∞) • hT.invariantMeasure
+    IsFiniteMeasure m ∧
+      MeasurePreserving T m m ∧
+      m ≪ volume ∧
+      ¬ IsIntervalMixing T m := by
+  have := hT.isProbabilityMeasure_invariantMeasure
+  have hfin : IsFiniteMeasure ((2 : ℝ≥0∞) • hT.invariantMeasure) :=
+    ⟨by simp [hT.isProbabilityMeasure_invariantMeasure.measure_univ]⟩
+  have hmp : MeasurePreserving T ((2 : ℝ≥0∞) • hT.invariantMeasure)
+      ((2 : ℝ≥0∞) • hT.invariantMeasure) :=
+    hT.measurePreserving_invariantMeasure.smul_measure 2
+  have hac : ((2 : ℝ≥0∞) • hT.invariantMeasure) ≪ volume :=
+    (hT.invariantMeasure_eq_withDensity ▸ withDensity_absolutelyContinuous _ _).smul_left 2
+  refine ⟨hfin, hmp, hac, fun hmix ↦ ?_⟩
+  rcases isIntervalMixing_iff.mp hmix with ⟨_, _, hlim⟩
+  have huniv := hlim (A := Set.univ) (B := Set.univ) ordConnected_univ ordConnected_univ
+  have hconst :
+      (fun n : ℕ ↦
+        |((2 : ℝ≥0∞) • hT.invariantMeasure).real (T^[n] ⁻¹' Set.univ ∩ Set.univ) -
+          ((2 : ℝ≥0∞) • hT.invariantMeasure).real Set.univ *
+            ((2 : ℝ≥0∞) • hT.invariantMeasure).real Set.univ|) =
+        fun _ ↦ (2 : ℝ) := by
+    ext n
+    simp only [Set.preimage_univ, Set.inter_univ, measureReal_def, smul_apply,
+      smul_eq_mul, hT.isProbabilityMeasure_invariantMeasure.measure_univ, mul_one,
+      ENNReal.toReal_ofNat]
+    norm_num
+  rw [hconst] at huniv
+  linarith [tendsto_nhds_unique huniv tendsto_const_nhds]
 
 end Papers.arxiv_2610_36292

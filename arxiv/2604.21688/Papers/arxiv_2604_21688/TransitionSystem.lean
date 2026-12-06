@@ -14,6 +14,7 @@ public import Cslib.Foundations.Semantics.LTS.Basic
 public import CslibFrontier.Logics.Propositional.CNF
 public import Mathlib.Data.Fin.Basic
 public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Set.Defs
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Pi
@@ -71,14 +72,30 @@ open Cslib Cslib.Logic.PL
 (`main.tex:208-212`). States are Boolean valuations `V → Bool`. -/
 @[ext]
 structure BoolTransitionSystem (V : Type*) where
-  /-- Initial-state predicate `I(V)`. -/
-  init : (V → Bool) → Prop
+  /-- Initial-state set `I(V)`. -/
+  initSet : Set (V → Bool)
   /-- Transition relation `T(V, V')`. -/
-  trans : (V → Bool) → (V → Bool) → Prop
+  transSet : Set ((V → Bool) × (V → Bool))
 
 namespace BoolTransitionSystem
 
 variable {V : Type*} (sys : BoolTransitionSystem V)
+
+/-- Initial-state predicate `I(V)` (`s ∈ sys.initSet`). -/
+def init (s : V → Bool) : Prop :=
+  s ∈ sys.initSet
+
+/-- Transition relation `T(V, V')` (`(s, s') ∈ sys.transSet`). -/
+def trans (s s' : V → Bool) : Prop :=
+  (s, s') ∈ sys.transSet
+
+/-- Characterization of `sys.init s` via membership in `sys.initSet`. -/
+theorem init_def (s : V → Bool) : sys.init s ↔ s ∈ sys.initSet :=
+  Iff.rfl
+
+/-- Characterization of `sys.trans s s'` via membership in `sys.transSet`. -/
+theorem trans_def (s s' : V → Bool) : sys.trans s s' ↔ (s, s') ∈ sys.transSet :=
+  Iff.rfl
 
 /-- Underlying unlabelled `Cslib.LTS` (with `Unit` labels) induced by `sys.trans`. -/
 def toLTS : LTS (V → Bool) Unit where
@@ -388,8 +405,8 @@ theorem literalEq2_not_sound :
       ¬sys.IsSafe P ∧
       ¬IsInductiveInvariant sys P (Frame.holds (F 0)) := by
   let sys : BoolTransitionSystem (Fin 2) :=
-    { init := fun s ↦ s 0 = false ∧ s 1 = true
-      trans := fun _ _ ↦ False }
+    { initSet := {s | s 0 = false ∧ s 1 = true}
+      transSet := ∅ }
   let P : (Fin 2 → Bool) → Prop := fun s ↦ s 1 = false
   let F : Fin 2 → Frame (Fin 2) := fun _ ↦ [[]]
   have hno : ∀ i s, ¬Frame.holds (F i) s := by

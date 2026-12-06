@@ -20,7 +20,7 @@ public import Papers.arxiv_2610_36207.WTTripleTransforms
 /-!
 # Analytic Lower Bounds on WT-Triples
 
-Formalization of the analytic lower bounds on WT-triples from Section `\label{sec:lowerbounds}` of
+Formalization of the analytic lower bounds on WT-triples from Section 5 of
 `main.tex` (`arXiv:2610.36207`):
 
 * General test-function lower bound `2 * μ - ν - σ ≤ α + β`.
@@ -42,24 +42,24 @@ Formalization of the analytic lower bounds on WT-triples from Section `\label{se
 
 ## Source correspondence
 
-Corresponds to Section `\label{sec:lowerbounds}` (`\label{thm:lower bound}`, the unnamed
-`α * β > 1 / 2` theorem, and `\label{thm:Delta lb}`) of `main.tex`
+Corresponds to Section 5 (Theorem 5.1, Theorem 5.2 for `α * β > 1 / 2`,
+and Theorem 5.3) of `main.tex`
 (`arXiv:2610.36207`).
 
 ## Formalization Notes
 
-* In `\label{thm:lower bound}`, the proof assumes `f ≥ 0` and writes
+* In Theorem 5.1, the proof assumes `f ≥ 0` and writes
   `E[⟨f, t * w⟩] ≥ ⟨f, 1_{(0,σ)}⟩`, which tacitly requires either `supp(f) ⊆ [0, σ]` or
   `E[w * t] ≥ 0` outside `(0, σ)`. Restricting `f` to `f₀ = (Set.Ioo 0 σ).indicator f` gives
   `0 ≤ f₀ ≤ f` (hence `0 ≤ f₀ * ~f₀ ≤ f * ~f` and `E[‖f₀ * ~w‖₂²] ≤ E[‖f * ~w‖₂²]`) while
   vanishing outside `(0, σ)`, establishing the theorem verbatim without extra support or sign
   hypotheses.
-* For `IsWTTriple.one_half_lt_mul` and `\label{thm:Delta lb}`, square-integrability and compact
+* For `IsWTTriple.one_half_lt_mul` and Theorem 5.3, square-integrability and compact
   support of `w i, t i` give continuity of `E[w * t]` automatically, and normalized symmetric box
   mollifiers replace formal Dirac deltas directly.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_36207
 

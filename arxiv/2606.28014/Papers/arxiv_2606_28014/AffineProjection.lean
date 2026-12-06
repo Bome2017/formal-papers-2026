@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joe Fox, Thomas Garrity, "The Natural
    Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal
-   Symmetry from Young Conjugation", arXiv:2606.28014 (v1), https://arxiv.org/abs/2606.28014.
+   Symmetry from Young Conjugation", arXiv:2606.28014 (v2), https://arxiv.org/abs/2606.28014.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2606_28014.HomogeneousMap
 Formalization of Sections 6.1–6.3, Section 7.1, and the base affine simplex and map of
 Section 12 of Joe Fox and Thomas Garrity, *The Natural Extension for the Triangle Map
 (a Multi-dimensional Continued Fraction) with An Internal Symmetry from Young Conjugation*
-(`arXiv:2606.28014v1`, `Fox-tree_structure.tex`, lines 542–1187 and 2156–2168).
+(`arXiv:2606.28014v2`, `Garrity-Fox_Tree_Structure.tex`, lines 542–923 and 2162–2175).
 
 ## Main declarations
 
@@ -56,10 +56,10 @@ Section 12 of Joe Fox and Thomas Garrity, *The Natural Extension for the Triangl
 
 ## Source correspondence
 
-Compiled `Fox-tree_structure.tex` (`arXiv:2606.28014v1`, Sections 6.1–6.3, 7.1, and 12):
-- Section 6.1 (lines 545–558): Teichmüller flow $\mathrm{Teich}_s$ and normalization
+Compiled `Garrity-Fox_Tree_Structure.tex` (`arXiv:2606.28014v2`, Sections 6.1–6.3, 7.1, and 12):
+- Section 6.1 (lines 545–557): Teichmüller flow $\mathrm{Teich}_s$ and normalization
   $\mathrm{Teich}$ on $\mathcal{P}_m(N)$.
-- Section 6.2 (lines 563–653): affine projection $\pi$, affine partition space
+- Section 6.2 (lines 563–652): affine projection $\pi$, affine partition space
   $\tilde{\triangle}_m^A(N)$, Proposition 6.1 (surjectivity of $\pi$), subdomains
   $\tilde{\triangle}_0^A, \tilde{\triangle}_1^A$ and Proposition 6.2, extended affine branches
   $\tilde{T}_0^A, \tilde{T}_1^A$ and Proposition 6.3 ($\pi \circ \tilde{T}_i = \tilde{T}_i^A
@@ -68,13 +68,13 @@ Compiled `Fox-tree_structure.tex` (`arXiv:2606.28014v1`, Sections 6.1–6.3, 7.1
   $(\tilde{T}_1^A)^{-1}$ and codomains $\tilde{\nabla}_0^A, \tilde{\nabla}_1^A$.
 - Section 7.1 (lines 714–923): classical $m = 1$ Farey specialization and four-region
   nonemptiness.
-- Section 12 (lines 2156–2166): base affine simplex $\triangle_m^A$ and base map $T^A$.
+- Section 12 (lines 2162–2175): base affine simplex $\triangle_m^A$ and base map $T^A$.
 
 ## Formalization notes
 
-Statement discrepancies in compiled `Fox-tree_structure.tex` (`arXiv:2606.28014v1`):
+Statement discrepancies in compiled `Garrity-Fox_Tree_Structure.tex` (`arXiv:2606.28014v2`):
 - Line 578 omits $t_1 < 1$ from the definition of $\tilde{\triangle}_m^A(N)$ (present in
-  $\triangle_m^A$ at line 2158 and required for Proposition 6.1 surjectivity since $\lambda_0 >
+  $\triangle_m^A$ at line 2164 and required for Proposition 6.1 surjectivity since $\lambda_0 >
   \lambda_1 > 0$ implies $\lambda_1/\lambda_0 < 1$). Here `affinePartSpace` requires
   `q.1 ∈ affineSimplex m` (`q.1 0 < 1`), and `not_mem_image_affineProj_of_one_le` records
   that points with $1 \le t_1$ lie outside $\pi(\mathcal{P}_m(N))$.
@@ -83,7 +83,7 @@ Statement discrepancies in compiled `Fox-tree_structure.tex` (`arXiv:2606.28014v
   735–738); lines 682–683 print $t_i k_i > k_m$ (index $i - 1$) for $t_i u_i > u_m$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_28014
 
@@ -92,17 +92,18 @@ open scoped BigOperators
 section TeichmullerFlow
 
 /-- The Teichmüller scaling flow $\mathrm{Teich}_s(\lambda, k) = (e^s \lambda, e^{-s} k)$. -/
+@[expose]
 noncomputable def teichFlow (m : ℕ) (s : ℝ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
     (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ) :=
   (Real.exp s • p.1, Real.exp (-s) • p.2)
 lemma teichFlow_def (m : ℕ) (s : ℝ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
-    teichFlow m s p = (Real.exp s • p.1, Real.exp (-s) • p.2) := rfl
+    teichFlow m s p = (Real.exp s • p.1, Real.exp (-s) • p.2) := by rfl
 @[simp, grind =] lemma teichFlow_fst (m : ℕ) (s : ℝ)
     (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
-    (teichFlow m s p).1 = Real.exp s • p.1 := rfl
+    (teichFlow m s p).1 = Real.exp s • p.1 := by rfl
 @[simp, grind =] lemma teichFlow_snd (m : ℕ) (s : ℝ)
     (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
-    (teichFlow m s p).2 = Real.exp (-s) • p.2 := rfl
+    (teichFlow m s p).2 = Real.exp (-s) • p.2 := by rfl
 
 /-- The normalized Teichmüller representative $\mathrm{Teich}(\lambda, k) =
 (\lambda_0^{-1} \lambda, \lambda_0 k)$ with first coordinate normalized to $1$. -/
@@ -110,11 +111,11 @@ noncomputable def teichNorm (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1)
     (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ) :=
   ((p.1 0)⁻¹ • p.1, p.1 0 • p.2)
 lemma teichNorm_def (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
-    teichNorm m p = ((p.1 0)⁻¹ • p.1, p.1 0 • p.2) := rfl
+    teichNorm m p = ((p.1 0)⁻¹ • p.1, p.1 0 • p.2) := by rfl
 @[simp, grind =] lemma teichNorm_fst (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
-    (teichNorm m p).1 = (p.1 0)⁻¹ • p.1 := rfl
+    (teichNorm m p).1 = (p.1 0)⁻¹ • p.1 := by rfl
 @[simp, grind =] lemma teichNorm_snd (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
-    (teichNorm m p).2 = p.1 0 • p.2 := rfl
+    (teichNorm m p).2 = p.1 0 • p.2 := by rfl
 
 /-- At time $s = 0$, the Teichmüller flow is the identity. -/
 @[simp] theorem teichFlow_zero (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
@@ -152,7 +153,7 @@ $\mathcal{P}_m(N)$. -/
 theorem teichNorm_mem_partSpace {m : ℕ} {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} (hp : p ∈ partSpace m N) :
     teichNorm m p ∈ partSpace m N := by
-  rw [teichNorm_eq_teichFlow_neg_log (triCone_pos hp.1 0)]
+  rw [teichNorm_eq_teichFlow_neg_log (triCone_pos (mem_partSpace_iff.mp hp).1 0)]
   exact teichFlow_mem_partSpace hp
 
 /-- The Teichmüller flow commutes with `extTriStepZero m`. -/
@@ -192,12 +193,13 @@ end TeichmullerFlow
 section AffineSimplex
 
 /-- The last index $m - 1 \in \mathrm{Fin}\,m$ for $m \ge 1$. -/
+@[expose]
 def affineIdxLast (m : ℕ) [NeZero m] : Fin m := ⟨m - 1, Nat.sub_lt (NeZero.pos m) zero_lt_one⟩
 lemma affineIdxLast_def (m : ℕ) [NeZero m] :
-    affineIdxLast m = ⟨m - 1, Nat.sub_lt (NeZero.pos m) zero_lt_one⟩ := rfl
+    affineIdxLast m = ⟨m - 1, Nat.sub_lt (NeZero.pos m) zero_lt_one⟩ := by rfl
 @[simp, grind =] lemma affineIdxLast_val (m : ℕ) [NeZero m] :
-    (affineIdxLast m : ℕ) = m - 1 := rfl
-@[simp] lemma affineIdxLast_one : affineIdxLast 1 = 0 := rfl
+    (affineIdxLast m : ℕ) = m - 1 := by rfl
+@[simp] lemma affineIdxLast_one : affineIdxLast 1 = 0 := by rfl
 @[simp, grind =] lemma Fin.succ_affineIdxLast (m : ℕ) [NeZero m] :
     (affineIdxLast m).succ = Fin.last m :=
   Fin.ext (by simp; have := NeZero.pos m; omega)
@@ -214,7 +216,7 @@ private lemma succ_eq_last_iff {m : ℕ} [NeZero m] (i : Fin m) :
   simp [Fin.ext_iff]; omega
 
 private lemma succ_eq_castSucc_succ {m : ℕ} (i : Fin m) (hi : i.1 + 1 < m) :
-    i.succ = (⟨i.1 + 1, hi⟩ : Fin m).castSucc := rfl
+    i.succ = (⟨i.1 + 1, hi⟩ : Fin m).castSucc := by rfl
 
 private lemma castSucc_eq_pred_succ {m : ℕ} [NeZero m] (i : Fin m) (hi : i ≠ 0) :
     i.castSucc = (⟨i.1 - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.isLt⟩ : Fin m).succ := by
@@ -223,12 +225,13 @@ private lemma castSucc_eq_pred_succ {m : ℕ} [NeZero m] (i : Fin m) (hi : i ≠
 
 /-- The open affine simplex $\triangle_m^A = \{ t \in \mathbb{R}^m : 1 > t_1 > \dots > t_m > 0
 \}$. -/
+@[expose]
 def affineSimplex (m : ℕ) [NeZero m] : Set (Fin m → ℝ) :=
   {t | t 0 < 1 ∧ StrictAnti t ∧ 0 < t (affineIdxLast m)}
 lemma affineSimplex_def (m : ℕ) [NeZero m] :
-    affineSimplex m = {t | t 0 < 1 ∧ StrictAnti t ∧ 0 < t (affineIdxLast m)} := rfl
+    affineSimplex m = {t | t 0 < 1 ∧ StrictAnti t ∧ 0 < t (affineIdxLast m)} := by rfl
 @[simp, grind =] lemma mem_affineSimplex_iff {m : ℕ} [NeZero m] {t : Fin m → ℝ} :
-    t ∈ affineSimplex m ↔ t 0 < 1 ∧ StrictAnti t ∧ 0 < t (affineIdxLast m) := .rfl
+    t ∈ affineSimplex m ↔ t 0 < 1 ∧ StrictAnti t ∧ 0 < t (affineIdxLast m) := by rfl
 
 private lemma strictAnti_fin_iff_succ_lt {m : ℕ} {t : Fin m → ℝ} :
     StrictAnti t ↔ ∀ i : Fin m, ∀ hi : i.1 + 1 < m, t ⟨i.1 + 1, hi⟩ < t i := by
@@ -287,29 +290,32 @@ theorem affineSimplex_lt_one {m : ℕ} [NeZero m] {t : Fin m → ℝ}
 
 /-- The zero-branch affine simplex $\triangle_0^A(m) = \{ t \in \triangle_m^A : 1 < t_1 + t_m
 \}$. -/
+@[expose]
 def affineSimplexZero (m : ℕ) [NeZero m] : Set (Fin m → ℝ) :=
   {t ∈ affineSimplex m | 1 < t 0 + t (affineIdxLast m)}
 lemma affineSimplexZero_def (m : ℕ) [NeZero m] :
-    affineSimplexZero m = {t ∈ affineSimplex m | 1 < t 0 + t (affineIdxLast m)} := rfl
+    affineSimplexZero m = {t ∈ affineSimplex m | 1 < t 0 + t (affineIdxLast m)} := by rfl
 @[simp, grind =] lemma mem_affineSimplexZero_iff {m : ℕ} [NeZero m] {t : Fin m → ℝ} :
-    t ∈ affineSimplexZero m ↔ t ∈ affineSimplex m ∧ 1 < t 0 + t (affineIdxLast m) := .rfl
+    t ∈ affineSimplexZero m ↔ t ∈ affineSimplex m ∧ 1 < t 0 + t (affineIdxLast m) := by rfl
 
 /-- The one-branch affine simplex $\triangle_1^A(m) = \{ t \in \triangle_m^A : t_1 + t_m < 1
 \}$. -/
+@[expose]
 def affineSimplexOne (m : ℕ) [NeZero m] : Set (Fin m → ℝ) :=
   {t ∈ affineSimplex m | t 0 + t (affineIdxLast m) < 1}
 lemma affineSimplexOne_def (m : ℕ) [NeZero m] :
-    affineSimplexOne m = {t ∈ affineSimplex m | t 0 + t (affineIdxLast m) < 1} := rfl
+    affineSimplexOne m = {t ∈ affineSimplex m | t 0 + t (affineIdxLast m) < 1} := by rfl
 @[simp, grind =] lemma mem_affineSimplexOne_iff {m : ℕ} [NeZero m] {t : Fin m → ℝ} :
-    t ∈ affineSimplexOne m ↔ t ∈ affineSimplex m ∧ t 0 + t (affineIdxLast m) < 1 := .rfl
+    t ∈ affineSimplexOne m ↔ t ∈ affineSimplex m ∧ t 0 + t (affineIdxLast m) < 1 := by rfl
 
 /-- The diagonal boundary $\triangle_D^A(m) = \{ t \in \triangle_m^A : 1 = t_1 + t_m \}$. -/
+@[expose]
 def affineSimplexDiag (m : ℕ) [NeZero m] : Set (Fin m → ℝ) :=
   {t ∈ affineSimplex m | 1 = t 0 + t (affineIdxLast m)}
 lemma affineSimplexDiag_def (m : ℕ) [NeZero m] :
-    affineSimplexDiag m = {t ∈ affineSimplex m | 1 = t 0 + t (affineIdxLast m)} := rfl
+    affineSimplexDiag m = {t ∈ affineSimplex m | 1 = t 0 + t (affineIdxLast m)} := by rfl
 @[simp, grind =] lemma mem_affineSimplexDiag_iff {m : ℕ} [NeZero m] {t : Fin m → ℝ} :
-    t ∈ affineSimplexDiag m ↔ t ∈ affineSimplex m ∧ 1 = t 0 + t (affineIdxLast m) := .rfl
+    t ∈ affineSimplexDiag m ↔ t ∈ affineSimplex m ∧ 1 = t 0 + t (affineIdxLast m) := by rfl
 
 @[grind =] lemma cons_one_mem_triConeZero_iff {m : ℕ} [NeZero m] {t : Fin m → ℝ} :
     Fin.cons (1 : ℝ) t ∈ triConeZero m ↔ t ∈ affineSimplexZero m := by
@@ -358,14 +364,15 @@ theorem affineSimplexZero_union_affineSimplexOne {m : ℕ} [NeZero m] :
 
 /-- The zero branch of the base affine triangle map:
 $T_0^A(t_1, \dots, t_m) = (t_2 / t_1, \dots, t_m / t_1, (1 - t_1) / t_1)$. -/
+@[expose]
 noncomputable def affineBaseStepZero (m : ℕ) [NeZero m] (t : Fin m → ℝ) : Fin m → ℝ :=
   fun i ↦ if h : i.1 + 1 < m then t ⟨i.1 + 1, h⟩ / t 0 else (1 - t 0) / t 0
 lemma affineBaseStepZero_def (m : ℕ) [NeZero m] (t : Fin m → ℝ) :
     affineBaseStepZero m t =
-      fun i ↦ if h : i.1 + 1 < m then t ⟨i.1 + 1, h⟩ / t 0 else (1 - t 0) / t 0 := rfl
+      fun i ↦ if h : i.1 + 1 < m then t ⟨i.1 + 1, h⟩ / t 0 else (1 - t 0) / t 0 := by rfl
 @[simp, grind =] lemma affineBaseStepZero_apply {m : ℕ} [NeZero m] (t : Fin m → ℝ) (i : Fin m) :
     affineBaseStepZero m t i =
-      if h : i.1 + 1 < m then t ⟨i.1 + 1, h⟩ / t 0 else (1 - t 0) / t 0 := rfl
+      if h : i.1 + 1 < m then t ⟨i.1 + 1, h⟩ / t 0 else (1 - t 0) / t 0 := by rfl
 lemma affineBaseStepZero_last {m : ℕ} [NeZero m] (t : Fin m → ℝ) :
     affineBaseStepZero m t (affineIdxLast m) = (1 - t 0) / t 0 := by
   rw [affineBaseStepZero_apply]
@@ -375,12 +382,13 @@ lemma affineBaseStepZero_last {m : ℕ} [NeZero m] (t : Fin m → ℝ) :
 
 /-- The one branch of the base affine triangle map:
 $T_1^A(t_1, \dots, t_m) = (t_1 / (1 - t_m), \dots, t_m / (1 - t_m))$. -/
+@[expose]
 noncomputable def affineBaseStepOne (m : ℕ) [NeZero m] (t : Fin m → ℝ) : Fin m → ℝ :=
   fun i ↦ t i / (1 - t (affineIdxLast m))
 lemma affineBaseStepOne_def (m : ℕ) [NeZero m] (t : Fin m → ℝ) :
-    affineBaseStepOne m t = fun i ↦ t i / (1 - t (affineIdxLast m)) := rfl
+    affineBaseStepOne m t = fun i ↦ t i / (1 - t (affineIdxLast m)) := by rfl
 @[simp, grind =] lemma affineBaseStepOne_apply {m : ℕ} [NeZero m] (t : Fin m → ℝ) (i : Fin m) :
-    affineBaseStepOne m t i = t i / (1 - t (affineIdxLast m)) := rfl
+    affineBaseStepOne m t i = t i / (1 - t (affineIdxLast m)) := by rfl
 
 /-- The base affine triangle map $T^A$ on $\mathbb{R}^m$. -/
 noncomputable def affineBaseTriMap (m : ℕ) [NeZero m] (t : Fin m → ℝ) : Fin m → ℝ :=
@@ -388,7 +396,7 @@ noncomputable def affineBaseTriMap (m : ℕ) [NeZero m] (t : Fin m → ℝ) : Fi
 lemma affineBaseTriMap_def (m : ℕ) [NeZero m] (t : Fin m → ℝ) :
     affineBaseTriMap m t =
       if 1 < t 0 + t (affineIdxLast m) then affineBaseStepZero m t
-      else affineBaseStepOne m t := rfl
+      else affineBaseStepOne m t := by rfl
 lemma affineBaseTriMap_eq_affineBaseStepZero {m : ℕ} [NeZero m] {t : Fin m → ℝ}
     (ht : 1 < t 0 + t (affineIdxLast m)) :
     affineBaseTriMap m t = affineBaseStepZero m t := by simp [affineBaseTriMap_def, ht]
@@ -454,15 +462,16 @@ section AffineSpace
 
 /-- The affine partition space $\tilde{\triangle}_m^A(N) \subset \mathbb{R}^m \times
 \mathbb{R}^m$. -/
+@[expose]
 def affinePartSpace (m : ℕ) [NeZero m] (N : ℝ) : Set ((Fin m → ℝ) × (Fin m → ℝ)) :=
   {q | q.1 ∈ affineSimplex m ∧ (∀ i, 0 < q.2 i) ∧ 0 < N - ∑ i, q.1 i * q.2 i}
 lemma affinePartSpace_def (m : ℕ) [NeZero m] (N : ℝ) :
     affinePartSpace m N =
-      {q | q.1 ∈ affineSimplex m ∧ (∀ i, 0 < q.2 i) ∧ 0 < N - ∑ i, q.1 i * q.2 i} := rfl
+      {q | q.1 ∈ affineSimplex m ∧ (∀ i, 0 < q.2 i) ∧ 0 < N - ∑ i, q.1 i * q.2 i} := by rfl
 @[simp, grind =] lemma mem_affinePartSpace_iff {m : ℕ} [NeZero m] {N : ℝ}
     {q : (Fin m → ℝ) × (Fin m → ℝ)} :
     q ∈ affinePartSpace m N ↔
-      q.1 ∈ affineSimplex m ∧ (∀ i, 0 < q.2 i) ∧ 0 < N - ∑ i, q.1 i * q.2 i := .rfl
+      q.1 ∈ affineSimplex m ∧ (∀ i, 0 < q.2 i) ∧ 0 < N - ∑ i, q.1 i * q.2 i := by rfl
 
 /-- Any inhabited `affinePartSpace m N` forces $0 < N$. -/
 theorem pos_of_mem_affinePartSpace {m : ℕ} [NeZero m] {N : ℝ}
@@ -477,11 +486,11 @@ noncomputable def affineProj (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1
     (Fin m → ℝ) × (Fin m → ℝ) :=
   (fun i ↦ p.1 i.succ / p.1 0, fun i ↦ p.1 0 * p.2 i.succ)
 lemma affineProj_def (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
-    affineProj m p = (fun i ↦ p.1 i.succ / p.1 0, fun i ↦ p.1 0 * p.2 i.succ) := rfl
+    affineProj m p = (fun i ↦ p.1 i.succ / p.1 0, fun i ↦ p.1 0 * p.2 i.succ) := by rfl
 @[simp, grind =] lemma affineProj_fst (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
-    (affineProj m p).1 = fun i ↦ p.1 i.succ / p.1 0 := rfl
+    (affineProj m p).1 = fun i ↦ p.1 i.succ / p.1 0 := by rfl
 @[simp, grind =] lemma affineProj_snd (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
-    (affineProj m p).2 = fun i ↦ p.1 0 * p.2 i.succ := rfl
+    (affineProj m p).2 = fun i ↦ p.1 0 * p.2 i.succ := by rfl
 
 /-- The canonical affine section lifting $(t, u)$ to $((1, t_1, \dots, t_m), (N - \sum t_i u_i,
 u_1, \dots, u_m))$. -/
@@ -489,11 +498,11 @@ def affineSection (m : ℕ) (N : ℝ) (q : (Fin m → ℝ) × (Fin m → ℝ)) :
     (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ) :=
   (Fin.cons 1 q.1, Fin.cons (N - ∑ i, q.1 i * q.2 i) q.2)
 lemma affineSection_def (m : ℕ) (N : ℝ) (q : (Fin m → ℝ) × (Fin m → ℝ)) :
-    affineSection m N q = (Fin.cons 1 q.1, Fin.cons (N - ∑ i, q.1 i * q.2 i) q.2) := rfl
+    affineSection m N q = (Fin.cons 1 q.1, Fin.cons (N - ∑ i, q.1 i * q.2 i) q.2) := by rfl
 @[simp, grind =] lemma affineSection_fst (m : ℕ) (N : ℝ) (q : (Fin m → ℝ) × (Fin m → ℝ)) :
-    (affineSection m N q).1 = Fin.cons 1 q.1 := rfl
+    (affineSection m N q).1 = Fin.cons 1 q.1 := by rfl
 @[simp, grind =] lemma affineSection_snd (m : ℕ) (N : ℝ) (q : (Fin m → ℝ) × (Fin m → ℝ)) :
-    (affineSection m N q).2 = Fin.cons (N - ∑ i, q.1 i * q.2 i) q.2 := rfl
+    (affineSection m N q).2 = Fin.cons (N - ∑ i, q.1 i * q.2 i) q.2 := by rfl
 
 private lemma sum_mul_affineProj {m : ℕ} {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)}
     (hp0 : p.1 0 ≠ 0) :
@@ -603,64 +612,70 @@ theorem exists_unbounded_not_mem_image_affineProj {N : ℝ} (hN : 0 < N) :
   · simp [t, Fin.sum_univ_two]; linarith
 
 /-- The affine zero-branch domain $\tilde{\triangle}_0^A(N)$. -/
+@[expose]
 def affineTriZero (m : ℕ) [NeZero m] (N : ℝ) : Set ((Fin m → ℝ) × (Fin m → ℝ)) :=
   {q ∈ affinePartSpace m N | q.1 ∈ affineSimplexZero m}
 lemma affineTriZero_def (m : ℕ) [NeZero m] (N : ℝ) :
-    affineTriZero m N = {q ∈ affinePartSpace m N | q.1 ∈ affineSimplexZero m} := rfl
+    affineTriZero m N = {q ∈ affinePartSpace m N | q.1 ∈ affineSimplexZero m} := by rfl
 @[simp, grind =] lemma mem_affineTriZero_iff {m : ℕ} [NeZero m] {N : ℝ}
     {q : (Fin m → ℝ) × (Fin m → ℝ)} :
-    q ∈ affineTriZero m N ↔ q ∈ affinePartSpace m N ∧ q.1 ∈ affineSimplexZero m := .rfl
+    q ∈ affineTriZero m N ↔ q ∈ affinePartSpace m N ∧ q.1 ∈ affineSimplexZero m := by rfl
 
 /-- The affine one-branch domain $\tilde{\triangle}_1^A(N)$. -/
+@[expose]
 def affineTriOne (m : ℕ) [NeZero m] (N : ℝ) : Set ((Fin m → ℝ) × (Fin m → ℝ)) :=
   {q ∈ affinePartSpace m N | q.1 ∈ affineSimplexOne m}
 lemma affineTriOne_def (m : ℕ) [NeZero m] (N : ℝ) :
-    affineTriOne m N = {q ∈ affinePartSpace m N | q.1 ∈ affineSimplexOne m} := rfl
+    affineTriOne m N = {q ∈ affinePartSpace m N | q.1 ∈ affineSimplexOne m} := by rfl
 @[simp, grind =] lemma mem_affineTriOne_iff {m : ℕ} [NeZero m] {N : ℝ}
     {q : (Fin m → ℝ) × (Fin m → ℝ)} :
-    q ∈ affineTriOne m N ↔ q ∈ affinePartSpace m N ∧ q.1 ∈ affineSimplexOne m := .rfl
+    q ∈ affineTriOne m N ↔ q ∈ affinePartSpace m N ∧ q.1 ∈ affineSimplexOne m := by rfl
 
 /-- The affine diagonal boundary $\tilde{\triangle}_D^A(N)$. -/
+@[expose]
 def affineTriDiag (m : ℕ) [NeZero m] (N : ℝ) : Set ((Fin m → ℝ) × (Fin m → ℝ)) :=
   {q ∈ affinePartSpace m N | q.1 ∈ affineSimplexDiag m}
 lemma affineTriDiag_def (m : ℕ) [NeZero m] (N : ℝ) :
-    affineTriDiag m N = {q ∈ affinePartSpace m N | q.1 ∈ affineSimplexDiag m} := rfl
+    affineTriDiag m N = {q ∈ affinePartSpace m N | q.1 ∈ affineSimplexDiag m} := by rfl
 @[simp, grind =] lemma mem_affineTriDiag_iff {m : ℕ} [NeZero m] {N : ℝ}
     {q : (Fin m → ℝ) × (Fin m → ℝ)} :
-    q ∈ affineTriDiag m N ↔ q ∈ affinePartSpace m N ∧ q.1 ∈ affineSimplexDiag m := .rfl
+    q ∈ affineTriDiag m N ↔ q ∈ affinePartSpace m N ∧ q.1 ∈ affineSimplexDiag m := by rfl
 
 /-- The affine zero-branch codomain $\tilde{\nabla}_0^A(N)$. -/
+@[expose]
 def affineNablaZero (m : ℕ) [NeZero m] (N : ℝ) : Set ((Fin m → ℝ) × (Fin m → ℝ)) :=
   {q ∈ affinePartSpace m N | q.2 (affineIdxLast m) < N - ∑ i, q.1 i * q.2 i}
 lemma affineNablaZero_def (m : ℕ) [NeZero m] (N : ℝ) :
     affineNablaZero m N =
-      {q ∈ affinePartSpace m N | q.2 (affineIdxLast m) < N - ∑ i, q.1 i * q.2 i} := rfl
+      {q ∈ affinePartSpace m N | q.2 (affineIdxLast m) < N - ∑ i, q.1 i * q.2 i} := by rfl
 @[simp, grind =] lemma mem_affineNablaZero_iff {m : ℕ} [NeZero m] {N : ℝ}
     {q : (Fin m → ℝ) × (Fin m → ℝ)} :
     q ∈ affineNablaZero m N ↔
-      q ∈ affinePartSpace m N ∧ q.2 (affineIdxLast m) < N - ∑ i, q.1 i * q.2 i := .rfl
+      q ∈ affinePartSpace m N ∧ q.2 (affineIdxLast m) < N - ∑ i, q.1 i * q.2 i := by rfl
 
 /-- The affine one-branch codomain $\tilde{\nabla}_1^A(N)$. -/
+@[expose]
 def affineNablaOne (m : ℕ) [NeZero m] (N : ℝ) : Set ((Fin m → ℝ) × (Fin m → ℝ)) :=
   {q ∈ affinePartSpace m N | N - ∑ i, q.1 i * q.2 i < q.2 (affineIdxLast m)}
 lemma affineNablaOne_def (m : ℕ) [NeZero m] (N : ℝ) :
     affineNablaOne m N =
-      {q ∈ affinePartSpace m N | N - ∑ i, q.1 i * q.2 i < q.2 (affineIdxLast m)} := rfl
+      {q ∈ affinePartSpace m N | N - ∑ i, q.1 i * q.2 i < q.2 (affineIdxLast m)} := by rfl
 @[simp, grind =] lemma mem_affineNablaOne_iff {m : ℕ} [NeZero m] {N : ℝ}
     {q : (Fin m → ℝ) × (Fin m → ℝ)} :
     q ∈ affineNablaOne m N ↔
-      q ∈ affinePartSpace m N ∧ N - ∑ i, q.1 i * q.2 i < q.2 (affineIdxLast m) := .rfl
+      q ∈ affinePartSpace m N ∧ N - ∑ i, q.1 i * q.2 i < q.2 (affineIdxLast m) := by rfl
 
 /-- The affine codomain diagonal $\tilde{\nabla}_D^A(N)$. -/
+@[expose]
 def affineNablaDiag (m : ℕ) [NeZero m] (N : ℝ) : Set ((Fin m → ℝ) × (Fin m → ℝ)) :=
   {q ∈ affinePartSpace m N | N - ∑ i, q.1 i * q.2 i = q.2 (affineIdxLast m)}
 lemma affineNablaDiag_def (m : ℕ) [NeZero m] (N : ℝ) :
     affineNablaDiag m N =
-      {q ∈ affinePartSpace m N | N - ∑ i, q.1 i * q.2 i = q.2 (affineIdxLast m)} := rfl
+      {q ∈ affinePartSpace m N | N - ∑ i, q.1 i * q.2 i = q.2 (affineIdxLast m)} := by rfl
 @[simp, grind =] lemma mem_affineNablaDiag_iff {m : ℕ} [NeZero m] {N : ℝ}
     {q : (Fin m → ℝ) × (Fin m → ℝ)} :
     q ∈ affineNablaDiag m N ↔
-      q ∈ affinePartSpace m N ∧ N - ∑ i, q.1 i * q.2 i = q.2 (affineIdxLast m) := .rfl
+      q ∈ affinePartSpace m N ∧ N - ∑ i, q.1 i * q.2 i = q.2 (affineIdxLast m) := by rfl
 
 /-- The affine subdomains `affineTriZero m N` and `affineTriOne m N` are disjoint. -/
 theorem affineTriZero_disjoint_affineTriOne {m : ℕ} [NeZero m] (N : ℝ) :
@@ -727,10 +742,12 @@ theorem affineNablaZero_union_affineNablaOne_union_affineNablaDiag {m : ℕ} [Ne
 theorem affineProj_mem_affineTriZero_iff {m : ℕ} [NeZero m] {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} (hp : p ∈ partSpace m N) :
     affineProj m p ∈ affineTriZero m N ↔ p ∈ extTriZero m N := by
-  have hp0 : 0 < p.1 0 := triCone_pos hp.1 0
-  have h1 := affineProj_mem_affinePartSpace hp
+  have hp' := mem_partSpace_iff.mp hp
+  have hp0 : 0 < p.1 0 := triCone_pos hp'.1 0
+  have h1 := mem_affinePartSpace_iff.mp (affineProj_mem_affinePartSpace hp)
   rw [mem_affineTriZero_iff, mem_affineSimplexZero_iff, mem_extTriZero_iff, mem_triConeZero_iff,
-    and_iff_right h1.1, and_iff_right h1, and_iff_right hp.1, and_iff_right hp]
+    and_iff_right h1.1, and_iff_right (affineProj_mem_affinePartSpace hp),
+    and_iff_right hp'.1, and_iff_right hp]
   simp only [affineProj_fst, ← Fin.succ_affineIdxLast, ← idx1_eq_succ_zero, ← add_div,
     one_lt_div hp0]
 
@@ -738,10 +755,12 @@ theorem affineProj_mem_affineTriZero_iff {m : ℕ} [NeZero m] {N : ℝ}
 theorem affineProj_mem_affineTriOne_iff {m : ℕ} [NeZero m] {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} (hp : p ∈ partSpace m N) :
     affineProj m p ∈ affineTriOne m N ↔ p ∈ extTriOne m N := by
-  have hp0 : 0 < p.1 0 := triCone_pos hp.1 0
-  have h1 := affineProj_mem_affinePartSpace hp
+  have hp' := mem_partSpace_iff.mp hp
+  have hp0 : 0 < p.1 0 := triCone_pos hp'.1 0
+  have h1 := mem_affinePartSpace_iff.mp (affineProj_mem_affinePartSpace hp)
   rw [mem_affineTriOne_iff, mem_affineSimplexOne_iff, mem_extTriOne_iff, mem_triConeOne_iff,
-    and_iff_right h1.1, and_iff_right h1, and_iff_right hp.1, and_iff_right hp]
+    and_iff_right h1.1, and_iff_right (affineProj_mem_affinePartSpace hp),
+    and_iff_right hp'.1, and_iff_right hp]
   simp only [affineProj_fst, ← Fin.succ_affineIdxLast, ← idx1_eq_succ_zero, ← add_div,
     div_lt_one hp0]
 
@@ -749,8 +768,9 @@ theorem affineProj_mem_affineTriOne_iff {m : ℕ} [NeZero m] {N : ℝ}
 theorem affineProj_mem_affineNablaZero_iff {m : ℕ} [NeZero m] {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} (hp : p ∈ partSpace m N) :
     affineProj m p ∈ affineNablaZero m N ↔ p ∈ extNablaZero m N := by
-  have hp0 : 0 < p.1 0 := triCone_pos hp.1 0
-  rw [mem_affineNablaZero_iff, mem_extNablaZero_iff, sub_sum_mul_affineProj hp0.ne' hp.2.2]
+  have hp' := mem_partSpace_iff.mp hp
+  have hp0 : 0 < p.1 0 := triCone_pos hp'.1 0
+  rw [mem_affineNablaZero_iff, mem_extNablaZero_iff, sub_sum_mul_affineProj hp0.ne' hp'.2.2]
   simp only [affineProj_mem_affinePartSpace hp, hp, true_and, affineProj_snd,
     Fin.succ_affineIdxLast, mul_lt_mul_iff_right₀ hp0]
 
@@ -758,8 +778,9 @@ theorem affineProj_mem_affineNablaZero_iff {m : ℕ} [NeZero m] {N : ℝ}
 theorem affineProj_mem_affineNablaOne_iff {m : ℕ} [NeZero m] {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} (hp : p ∈ partSpace m N) :
     affineProj m p ∈ affineNablaOne m N ↔ p ∈ extNablaOne m N := by
-  have hp0 : 0 < p.1 0 := triCone_pos hp.1 0
-  rw [mem_affineNablaOne_iff, mem_extNablaOne_iff, sub_sum_mul_affineProj hp0.ne' hp.2.2]
+  have hp' := mem_partSpace_iff.mp hp
+  have hp0 : 0 < p.1 0 := triCone_pos hp'.1 0
+  rw [mem_affineNablaOne_iff, mem_extNablaOne_iff, sub_sum_mul_affineProj hp0.ne' hp'.2.2]
   simp only [affineProj_mem_affinePartSpace hp, hp, true_and, affineProj_snd,
     Fin.succ_affineIdxLast, mul_lt_mul_iff_right₀ hp0]
 
@@ -791,14 +812,14 @@ theorem surjOn_affineProj_extNablaOne {m : ℕ} [NeZero m] (N : ℝ) :
 theorem image_affineProj_extTriZero {m : ℕ} [NeZero m] (N : ℝ) :
     affineProj m '' extTriZero m N = affineTriZero m N :=
   Set.Subset.antisymm
-    (fun _ ⟨_, hp, h⟩ ↦ h ▸ (affineProj_mem_affineTriZero_iff hp.1).mpr hp)
+    (fun _ ⟨_, hp, h⟩ ↦ h ▸ (affineProj_mem_affineTriZero_iff (mem_extTriZero_iff.mp hp).1).mpr hp)
     (surjOn_affineProj_extTriZero N)
 
 /-- The image of `extTriOne m N` under `affineProj m` equals `affineTriOne m N`. -/
 theorem image_affineProj_extTriOne {m : ℕ} [NeZero m] (N : ℝ) :
     affineProj m '' extTriOne m N = affineTriOne m N :=
   Set.Subset.antisymm
-    (fun _ ⟨_, hp, h⟩ ↦ h ▸ (affineProj_mem_affineTriOne_iff hp.1).mpr hp)
+    (fun _ ⟨_, hp, h⟩ ↦ h ▸ (affineProj_mem_affineTriOne_iff (mem_extTriOne_iff.mp hp).1).mpr hp)
     (surjOn_affineProj_extTriOne N)
 
 end AffineSpace
@@ -806,6 +827,7 @@ end AffineSpace
 section AffineMap
 
 /-- The affine extended zero branch $\tilde{T}_0^A$. -/
+@[expose]
 noncomputable def affineStepZero (m : ℕ) [NeZero m] (N : ℝ) (q : (Fin m → ℝ) × (Fin m → ℝ)) :
     (Fin m → ℝ) × (Fin m → ℝ) :=
   (affineBaseStepZero m q.1,
@@ -815,17 +837,18 @@ lemma affineStepZero_def (m : ℕ) [NeZero m] (N : ℝ) (q : (Fin m → ℝ) × 
     affineStepZero m N q =
       (affineBaseStepZero m q.1,
         fun i ↦ if h : i.1 + 1 < m then q.1 0 * q.2 ⟨i.1 + 1, h⟩
-          else q.1 0 * (N - ∑ j, q.1 j * q.2 j)) := rfl
+          else q.1 0 * (N - ∑ j, q.1 j * q.2 j)) := by rfl
 @[simp, grind =] lemma affineStepZero_fst {m : ℕ} [NeZero m] (N : ℝ)
     (q : (Fin m → ℝ) × (Fin m → ℝ)) :
-    (affineStepZero m N q).1 = affineBaseStepZero m q.1 := rfl
+    (affineStepZero m N q).1 = affineBaseStepZero m q.1 := by rfl
 @[simp, grind =] lemma affineStepZero_snd_apply {m : ℕ} [NeZero m] (N : ℝ)
     (q : (Fin m → ℝ) × (Fin m → ℝ)) (i : Fin m) :
     (affineStepZero m N q).2 i =
       if h : i.1 + 1 < m then q.1 0 * q.2 ⟨i.1 + 1, h⟩
-      else q.1 0 * (N - ∑ j, q.1 j * q.2 j) := rfl
+      else q.1 0 * (N - ∑ j, q.1 j * q.2 j) := by rfl
 
 /-- The affine extended one branch $\tilde{T}_1^A$. -/
+@[expose]
 noncomputable def affineStepOne (m : ℕ) [NeZero m] (N : ℝ) (q : (Fin m → ℝ) × (Fin m → ℝ)) :
     (Fin m → ℝ) × (Fin m → ℝ) :=
   (affineBaseStepOne m q.1,
@@ -837,16 +860,16 @@ lemma affineStepOne_def (m : ℕ) [NeZero m] (N : ℝ) (q : (Fin m → ℝ) × (
       (affineBaseStepOne m q.1,
         fun i ↦ if i = affineIdxLast m
           then (1 - q.1 (affineIdxLast m)) * (N + q.2 (affineIdxLast m) - ∑ j, q.1 j * q.2 j)
-          else (1 - q.1 (affineIdxLast m)) * q.2 i) := rfl
+          else (1 - q.1 (affineIdxLast m)) * q.2 i) := by rfl
 @[simp, grind =] lemma affineStepOne_fst {m : ℕ} [NeZero m] (N : ℝ)
     (q : (Fin m → ℝ) × (Fin m → ℝ)) :
-    (affineStepOne m N q).1 = affineBaseStepOne m q.1 := rfl
+    (affineStepOne m N q).1 = affineBaseStepOne m q.1 := by rfl
 @[simp, grind =] lemma affineStepOne_snd_apply {m : ℕ} [NeZero m] (N : ℝ)
     (q : (Fin m → ℝ) × (Fin m → ℝ)) (i : Fin m) :
     (affineStepOne m N q).2 i =
       if i = affineIdxLast m
       then (1 - q.1 (affineIdxLast m)) * (N + q.2 (affineIdxLast m) - ∑ j, q.1 j * q.2 j)
-      else (1 - q.1 (affineIdxLast m)) * q.2 i := rfl
+      else (1 - q.1 (affineIdxLast m)) * q.2 i := by rfl
 
 /-- The affine extended triangle map $\tilde{T}^A$. -/
 noncomputable def affineTriMap (m : ℕ) [NeZero m] (N : ℝ) (q : (Fin m → ℝ) × (Fin m → ℝ)) :
@@ -855,7 +878,7 @@ noncomputable def affineTriMap (m : ℕ) [NeZero m] (N : ℝ) (q : (Fin m → �
 lemma affineTriMap_def (m : ℕ) [NeZero m] (N : ℝ) (q : (Fin m → ℝ) × (Fin m → ℝ)) :
     affineTriMap m N q =
       if 1 < q.1 0 + q.1 (affineIdxLast m) then affineStepZero m N q
-      else affineStepOne m N q := rfl
+      else affineStepOne m N q := by rfl
 lemma affineTriMap_eq_affineStepZero {m : ℕ} [NeZero m] {N : ℝ}
     {q : (Fin m → ℝ) × (Fin m → ℝ)} (hq : 1 < q.1 0 + q.1 (affineIdxLast m)) :
     affineTriMap m N q = affineStepZero m N q := by simp [affineTriMap_def, hq]
@@ -895,20 +918,20 @@ lemma affineStepZeroInv_def (m : ℕ) [NeZero m] (N : ℝ) (q : (Fin m → ℝ) 
         fun i ↦ if i = 0
           then (1 + q.1 (affineIdxLast m)) * (N - ∑ j, q.1 j * q.2 j - q.2 (affineIdxLast m))
           else (1 + q.1 (affineIdxLast m)) *
-            q.2 ⟨i.1 - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.isLt⟩) := rfl
+            q.2 ⟨i.1 - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.isLt⟩) := by rfl
 @[simp, grind =] lemma affineStepZeroInv_fst_apply {m : ℕ} [NeZero m] (N : ℝ)
     (q : (Fin m → ℝ) × (Fin m → ℝ)) (i : Fin m) :
     (affineStepZeroInv m N q).1 i =
       if i = 0 then 1 / (1 + q.1 (affineIdxLast m))
       else q.1 ⟨i.1 - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.isLt⟩ /
-        (1 + q.1 (affineIdxLast m)) := rfl
+        (1 + q.1 (affineIdxLast m)) := by rfl
 @[simp, grind =] lemma affineStepZeroInv_snd_apply {m : ℕ} [NeZero m] (N : ℝ)
     (q : (Fin m → ℝ) × (Fin m → ℝ)) (i : Fin m) :
     (affineStepZeroInv m N q).2 i =
       if i = 0
       then (1 + q.1 (affineIdxLast m)) * (N - ∑ j, q.1 j * q.2 j - q.2 (affineIdxLast m))
       else (1 + q.1 (affineIdxLast m)) *
-        q.2 ⟨i.1 - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.isLt⟩ := rfl
+        q.2 ⟨i.1 - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.isLt⟩ := by rfl
 lemma affineStepZeroInv_snd_zero_eq {m : ℕ} [NeZero m] (N : ℝ)
     (q : (Fin m → ℝ) × (Fin m → ℝ)) :
     (affineStepZeroInv m N q).2 0 =
@@ -931,16 +954,16 @@ lemma affineStepOneInv_def (m : ℕ) [NeZero m] (N : ℝ) (q : (Fin m → ℝ) �
       (fun i ↦ q.1 i / (1 + q.1 (affineIdxLast m)),
         fun i ↦ if i = affineIdxLast m
           then (1 + q.1 (affineIdxLast m)) * (q.2 (affineIdxLast m) + ∑ j, q.1 j * q.2 j - N)
-          else (1 + q.1 (affineIdxLast m)) * q.2 i) := rfl
+          else (1 + q.1 (affineIdxLast m)) * q.2 i) := by rfl
 @[simp, grind =] lemma affineStepOneInv_fst_apply {m : ℕ} [NeZero m] (N : ℝ)
     (q : (Fin m → ℝ) × (Fin m → ℝ)) (i : Fin m) :
-    (affineStepOneInv m N q).1 i = q.1 i / (1 + q.1 (affineIdxLast m)) := rfl
+    (affineStepOneInv m N q).1 i = q.1 i / (1 + q.1 (affineIdxLast m)) := by rfl
 @[simp, grind =] lemma affineStepOneInv_snd_apply {m : ℕ} [NeZero m] (N : ℝ)
     (q : (Fin m → ℝ) × (Fin m → ℝ)) (i : Fin m) :
     (affineStepOneInv m N q).2 i =
       if i = affineIdxLast m
       then (1 + q.1 (affineIdxLast m)) * (q.2 (affineIdxLast m) + ∑ j, q.1 j * q.2 j - N)
-      else (1 + q.1 (affineIdxLast m)) * q.2 i := rfl
+      else (1 + q.1 (affineIdxLast m)) * q.2 i := by rfl
 lemma affineStepOneInv_snd_last_eq {m : ℕ} [NeZero m] (N : ℝ)
     (q : (Fin m → ℝ) × (Fin m → ℝ)) :
     (affineStepOneInv m N q).2 (affineIdxLast m) =
@@ -959,7 +982,7 @@ noncomputable def affineTriMapInv (m : ℕ) [NeZero m] (N : ℝ)
 lemma affineTriMapInv_def (m : ℕ) [NeZero m] (N : ℝ) (q : (Fin m → ℝ) × (Fin m → ℝ)) :
     affineTriMapInv m N q =
       if q.2 (affineIdxLast m) < N - ∑ i, q.1 i * q.2 i
-      then affineStepZeroInv m N q else affineStepOneInv m N q := rfl
+      then affineStepZeroInv m N q else affineStepOneInv m N q := by rfl
 lemma affineTriMapInv_eq_affineStepZeroInv {m : ℕ} [NeZero m] {N : ℝ}
     {q : (Fin m → ℝ) × (Fin m → ℝ)} (hq : q.2 (affineIdxLast m) < N - ∑ i, q.1 i * q.2 i) :
     affineTriMapInv m N q = affineStepZeroInv m N q := by simp [affineTriMapInv_def, hq]
@@ -1052,20 +1075,22 @@ private lemma affineProj_extTriStepOneInv_of_sum_eq {m : ℕ} [NeZero m] {N : �
 theorem affineProj_extTriStepZero {m : ℕ} [NeZero m] {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} (hp : p ∈ partSpace m N) :
     affineProj m (extTriStepZero m p) = affineStepZero m N (affineProj m p) :=
-  affineProj_extTriStepZero_of_sum_eq (triCone_ne_zero hp.1 0) hp.2.2
+  let hp' := mem_partSpace_iff.mp hp
+  affineProj_extTriStepZero_of_sum_eq (triCone_ne_zero hp'.1 0) hp'.2.2
 
 /-- Intertwining $\pi \circ \tilde{T}_1 = \tilde{T}_1^A \circ \pi$ on $\mathcal{P}_m(N)$. -/
 theorem affineProj_extTriStepOne {m : ℕ} [NeZero m] {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} (hp : p ∈ partSpace m N) :
     affineProj m (extTriStepOne m p) = affineStepOne m N (affineProj m p) :=
-  affineProj_extTriStepOne_of_sum_eq (triCone_ne_zero hp.1 0) hp.2.2
+  let hp' := mem_partSpace_iff.mp hp
+  affineProj_extTriStepOne_of_sum_eq (triCone_ne_zero hp'.1 0) hp'.2.2
 
 /-- Intertwining $\pi \circ \tilde{T} = \tilde{T}^A \circ \pi$ on $\mathcal{P}_m(N)$. -/
 theorem affineProj_extTriMap {m : ℕ} [NeZero m] {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} (hp : p ∈ partSpace m N) :
     affineProj m (extTriMap m p) = affineTriMap m N (affineProj m p) := by
   classical
-  have hp0 : 0 < p.1 0 := triCone_pos hp.1 0
+  have hp0 : 0 < p.1 0 := triCone_pos (mem_partSpace_iff.mp hp).1 0
   have hcond : p.1 0 < p.1 (idx1 m) + p.1 (Fin.last m) ↔
       1 < (affineProj m p).1 0 + (affineProj m p).1 (affineIdxLast m) := by
     simp only [affineProj_fst, ← Fin.succ_affineIdxLast, ← idx1_eq_succ_zero, ← add_div,
@@ -1162,7 +1187,7 @@ theorem affineStepZero_mem_affineNablaZero {m : ℕ} [NeZero m] {N : ℝ}
     affineStepZero m N q ∈ affineNablaZero m N := by
   rw [affineStepZero_eq_affineProj_extTriStepZero_affineSection]
   have hmem := extTriStepZero_mem_extNablaZero (affineSection_mem_extTriZero_iff.mpr hq)
-  exact (affineProj_mem_affineNablaZero_iff hmem.1).mpr hmem
+  exact (affineProj_mem_affineNablaZero_iff (mem_extNablaZero_iff.mp hmem).1).mpr hmem
 
 /-- `affineStepZeroInv m N` maps `affineNablaZero m N` into `affineTriZero m N`. -/
 theorem affineStepZeroInv_mem_affineTriZero {m : ℕ} [NeZero m] {N : ℝ}
@@ -1170,7 +1195,7 @@ theorem affineStepZeroInv_mem_affineTriZero {m : ℕ} [NeZero m] {N : ℝ}
     affineStepZeroInv m N q ∈ affineTriZero m N := by
   rw [affineStepZeroInv_eq]
   have hmem := extTriStepZeroInv_mem_extTriZero (affineSection_mem_extNablaZero_iff.mpr hq)
-  exact (affineProj_mem_affineTriZero_iff hmem.1).mpr hmem
+  exact (affineProj_mem_affineTriZero_iff (mem_extTriZero_iff.mp hmem).1).mpr hmem
 
 /-- `affineStepOne m N` maps `affineTriOne m N` into `affineNablaOne m N`. -/
 theorem affineStepOne_mem_affineNablaOne {m : ℕ} [NeZero m] {N : ℝ}
@@ -1178,7 +1203,7 @@ theorem affineStepOne_mem_affineNablaOne {m : ℕ} [NeZero m] {N : ℝ}
     affineStepOne m N q ∈ affineNablaOne m N := by
   rw [affineStepOne_eq_affineProj_extTriStepOne_affineSection]
   have hmem := extTriStepOne_mem_extNablaOne (affineSection_mem_extTriOne_iff.mpr hq)
-  exact (affineProj_mem_affineNablaOne_iff hmem.1).mpr hmem
+  exact (affineProj_mem_affineNablaOne_iff (mem_extNablaOne_iff.mp hmem).1).mpr hmem
 
 /-- `affineStepOneInv m N` maps `affineNablaOne m N` into `affineTriOne m N`. -/
 theorem affineStepOneInv_mem_affineTriOne {m : ℕ} [NeZero m] {N : ℝ}
@@ -1186,7 +1211,7 @@ theorem affineStepOneInv_mem_affineTriOne {m : ℕ} [NeZero m] {N : ℝ}
     affineStepOneInv m N q ∈ affineTriOne m N := by
   rw [affineStepOneInv_eq]
   have hmem := extTriStepOneInv_mem_extTriOne (affineSection_mem_extNablaOne_iff.mpr hq)
-  exact (affineProj_mem_affineTriOne_iff hmem.1).mpr hmem
+  exact (affineProj_mem_affineTriOne_iff (mem_extTriOne_iff.mp hmem).1).mpr hmem
 
 private lemma bijOn_of_inv_on {α : Type*} {f g : α → α} {A B : Set α}
     (hf : ∀ x ∈ A, f x ∈ B) (hg : ∀ y ∈ B, g y ∈ A)
@@ -1432,15 +1457,21 @@ theorem nonempty_affine_four_regions_general (m : ℕ) [NeZero m] {N : ℝ} (hN 
     (affineTriOne m N ∩ affineNablaOne m N).Nonempty := by
   obtain ⟨⟨p0, hp0⟩, ⟨p1, hp1⟩⟩ := nonempty_extTriZero_and_extTriOne (m := m) hN
   have ht0 : (affineProj m p0).1 ∈ affineSimplexZero m :=
-    ((affineProj_mem_affineTriZero_iff hp0.1).mpr hp0).2
+    (mem_affineTriZero_iff.mp ((affineProj_mem_affineTriZero_iff
+      (mem_extTriZero_iff.mp hp0).1).mpr hp0)).2
   have ht1 : (affineProj m p1).1 ∈ affineSimplexOne m :=
-    ((affineProj_mem_affineTriOne_iff hp1.1).mpr hp1).2
-  obtain ⟨u00, hu00⟩ := exists_nablaZero_of_simplex hN ht0.1
-  obtain ⟨u01, hu01⟩ := exists_nablaOne_of_simplex hN ht0.1
-  obtain ⟨u10, hu10⟩ := exists_nablaZero_of_simplex hN ht1.1
-  obtain ⟨u11, hu11⟩ := exists_nablaOne_of_simplex hN ht1.1
-  exact ⟨⟨(_, u00), ⟨hu00.1, ht0⟩, hu00⟩, ⟨(_, u01), ⟨hu01.1, ht0⟩, hu01⟩,
-    ⟨(_, u10), ⟨hu10.1, ht1⟩, hu10⟩, ⟨(_, u11), ⟨hu11.1, ht1⟩, hu11⟩⟩
+    (mem_affineTriOne_iff.mp ((affineProj_mem_affineTriOne_iff
+      (mem_extTriOne_iff.mp hp1).1).mpr hp1)).2
+  have ht0' := (mem_affineSimplexZero_iff.mp ht0).1
+  have ht1' := (mem_affineSimplexOne_iff.mp ht1).1
+  obtain ⟨u00, hu00⟩ := exists_nablaZero_of_simplex hN ht0'
+  obtain ⟨u01, hu01⟩ := exists_nablaOne_of_simplex hN ht0'
+  obtain ⟨u10, hu10⟩ := exists_nablaZero_of_simplex hN ht1'
+  obtain ⟨u11, hu11⟩ := exists_nablaOne_of_simplex hN ht1'
+  exact ⟨⟨(_, u00), mem_affineTriZero_iff.mpr ⟨(mem_affineNablaZero_iff.mp hu00).1, ht0⟩, hu00⟩,
+    ⟨(_, u01), mem_affineTriZero_iff.mpr ⟨(mem_affineNablaOne_iff.mp hu01).1, ht0⟩, hu01⟩,
+    ⟨(_, u10), mem_affineTriOne_iff.mpr ⟨(mem_affineNablaZero_iff.mp hu10).1, ht1⟩, hu10⟩,
+    ⟨(_, u11), mem_affineTriOne_iff.mpr ⟨(mem_affineNablaOne_iff.mp hu11).1, ht1⟩, hu11⟩⟩
 
 /-- Non-vacuity for the classical $m = 1$ Farey specialization: all four regions
 $\tilde{\triangle}_i^A(N) \cap \tilde{\nabla}_j^A(N)$ are nonempty whenever $N > 0$. -/
@@ -1452,5 +1483,12 @@ theorem nonempty_affine_four_regions {N : ℝ} (hN : 0 < N) :
   nonempty_affine_four_regions_general 1 hN
 
 end ClassicalFarey
+
+attribute [nolint defsWithUnderscore]
+  teichFlow teichNorm affineIdxLast affineSimplex affineSimplexZero affineSimplexOne
+  affineSimplexDiag affineBaseStepZero affineBaseStepOne affineBaseTriMap affinePartSpace
+  affineProj affineSection affineTriZero affineTriOne affineTriDiag affineNablaZero
+  affineNablaOne affineNablaDiag affineStepZero affineStepOne affineTriMap affineStepZeroInv
+  affineStepOneInv affineTriMapInv
 
 end Papers.arxiv_2606_28014

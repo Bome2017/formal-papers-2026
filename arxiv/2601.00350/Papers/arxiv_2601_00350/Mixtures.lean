@@ -55,14 +55,14 @@ Source paper: Liang Hong, *The true detection probability versus the subjective 
 probability of a uniformly optimal search plan*, `arXiv:2601.00350v1`
 (`TrueVsSubjective_optimalsearch_Arvix_v1.tex`):
 
-- Section 4, Example `\label{ex:discrete4}` (lines 813–866): `ex7_*`.
-- Section 4, Example `\label{ex:continuous4}` (lines 872–920): `ex8_*`.
+- Section 4, Example 7 (lines 813–866): `ex7_*`.
+- Section 4, Example 8 (lines 872–920): `ex8_*`.
 
 ## Formalization Notes
 
 Statement discrepancies in `arXiv:2601.00350v1` formalized in this module:
 
-1. **Example 7 (`\label{ex:discrete4}`, lines 820–852)**:
+1. **Example 7 (lines 820–852)**:
    - Equation line 828 writes `((1 / p) - 1) ^ (c / 2)` instead of `((1 / p) - 1) ^ (1 / 2)`,
      line 844 has `c * w / 2` and `c * (1 - w) / 2` instead of `w / 2` and `(1 - w) / 2`, and
      line 839 writes `p₁ / (1 - p₂)` for `p₁ / (1 - p₁)`, because the two-cell switching
@@ -73,7 +73,7 @@ Statement discrepancies in `arXiv:2601.00350v1` formalized in this module:
      where `trueDetectionProb` of `ex7CompositePlan` is strictly less than that of `φStar`
      (`ex7_unscaled_threshold_counterexample`), whereas scaling the threshold by `1 / c` (and
      using `log ((1 - p₂) / p₂)` in the second component) yields strict dominance for all `t > 0`.
-2. **Example 8 (`\label{ex:continuous4}`, lines 879–905)**:
+2. **Example 8 (lines 879–905)**:
    - A nontrivial convex mixture of two centered bivariate Gaussians with distinct variances
      `σ₁ ≠ σ₂` is never bivariate Gaussian (`ex8MixtureDensity_ne_planarGaussian`), and for
      `σ₁ = 2`, `σ₂ = 1 / 2`, `w = 1 / 2` the true mixture water-filling plan strictly outperforms
@@ -84,7 +84,7 @@ Statement discrepancies in `arXiv:2601.00350v1` formalized in this module:
      (`ex8_variancePooled_trueDetectionProb_lt`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Optimization.OptimalSearch
 open scoped ENNReal Topology
@@ -97,6 +97,7 @@ section Example7
 
 /-- Composite two-cell search plan `w • φ₁⋆ + (1 - w) • φ₂⋆` formed from the uniformly optimal
 water-filling plans for `twoCellDensity p₁` and `twoCellDensity p₂`. -/
+@[expose]
 noncomputable def ex7CompositePlan (c p₁ p₂ w : ℝ) (E : ℝ → ℝ) : ℕ → ℝ → ℝ :=
   w • waterFillingPlan Measure.count twoCellSet (twoCellDensity p₁) (expSensor c) E +
     (1 - w) • waterFillingPlan Measure.count twoCellSet (twoCellDensity p₂) (expSensor c) E
@@ -509,6 +510,7 @@ end Example7
 section Example8
 
 /-- Convex mixture density `w • planarGaussian σ₁ + (1 - w) • planarGaussian σ₂` on `Plane`. -/
+@[expose]
 noncomputable def ex8MixtureDensity (σ₁ σ₂ w : ℝ) (x : Plane) : ℝ :=
   (w • planarGaussian σ₁ + (1 - w) • planarGaussian σ₂) x
 
@@ -529,6 +531,7 @@ theorem isTargetDensityOn_ex8MixtureDensity {σ₁ σ₂ w : ℝ} (hσ₁ : 0 < 
 
 /-- Composite planar search plan `w • φ₁⋆ + (1 - w) • φ₂⋆` formed from the bivariate Gaussian
 water-filling plans for `planarGaussian σ₁` and `planarGaussian σ₂`. -/
+@[expose]
 noncomputable def ex8CompositePlan (σ₁ σ₂ w : ℝ) (E : ℝ → ℝ) : Plane → ℝ → ℝ :=
   w • waterFillingPlan volume univ (planarGaussian σ₁) (expSensor 1) E +
     (1 - w) • waterFillingPlan volume univ (planarGaussian σ₂) (expSensor 1) E

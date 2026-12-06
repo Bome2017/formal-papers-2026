@@ -48,6 +48,7 @@ namespace Papers.arxiv_2608_27326
 /-! ### 1. Large-`λ` word sums and Dolgopyat step counts -/
 
 /-- Normalized second-derivative word sum `∑_{j=0}^{n-1} φ''(g_{a_0...a_j}(θ)) / (μ λ²)^j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def largeWordSum (φ : ℝ → ℝ) (μ : ℝ) (lam : ℕ) {n : ℕ} (a : Fin n → Fin lam)
     (θ : ℝ) : ℝ := ∑ j : Fin n, iteratedDeriv 2 φ
   (wordBranch lam (wordPrefix a (j.1 + 1) (by omega)) θ) / (μ * (lam : ℝ) ^ 2) ^ j.1
@@ -117,6 +118,7 @@ theorem mul_iteratedDeriv_two_wordBirkhoffPhase_weierstrass (φ : ℝ → ℝ) {
       Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ ↦ by rw [pow_succ' _ j.1]; field_simp [hμ, hlam0]
 /-- Number of Dolgopyat iterations `n_β(t) = ⌊β ln t / |ln μ|⌋`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dolgopyatSteps (μ β t : ℝ) : ℕ := Nat.floor (β * Real.log t / |Real.log μ|)
 /-- Definitional unfolding of `dolgopyatSteps`. -/
 theorem dolgopyatSteps_def (μ β t : ℝ) :

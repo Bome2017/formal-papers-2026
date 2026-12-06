@@ -70,7 +70,7 @@ introduction.
 ## Source correspondence
 
 - `matrix2morphismII.tex`, lines 178–180 (introduction) and
-  Appendix C (`\label{Appendix Bollean}`, lines 2270–2361).
+  Appendix C ("A Boolean Algebra on the Dyadic Interval", lines 2270–2361).
 
 ## Formalization notes
 
@@ -424,8 +424,7 @@ noncomputable def dyadicGridEquivFin (bits scale : ℕ) :
 `dyadicSharpAt scale x.val`. -/
 @[simp]
 lemma dyadicGridEquivFin_apply_val {bits scale : ℕ} (x : DyadicGrid bits scale) :
-    (dyadicGridEquivFin bits scale x).1 = dyadicSharpAt scale x.val := by
-  rfl
+    (dyadicGridEquivFin bits scale x).1 = dyadicSharpAt scale x.val := by rfl
 
 /-- Inverse evaluation of `dyadicGridEquivFin`. -/
 @[simp]
@@ -512,8 +511,7 @@ noncomputable def dyadicGridOrderIsoFunBool (bits scale : ℕ) :
 /-- Applying `dyadicGridOrderIsoFunBool` agrees with `dyadicGridEquivFunBool`. -/
 @[simp]
 lemma dyadicGridOrderIsoFunBool_apply {bits scale : ℕ} (x : DyadicGrid bits scale) :
-    dyadicGridOrderIsoFunBool bits scale x = dyadicGridEquivFunBool bits scale x := by
-  rfl
+    dyadicGridOrderIsoFunBool bits scale x = dyadicGridEquivFunBool bits scale x := by rfl
 
 private lemma dyadicGrid_val_of_equiv_eq {bits scale : ℕ} (a : DyadicGrid bits scale)
     (b : BitVec bits)

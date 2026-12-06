@@ -25,6 +25,7 @@ completely independent of `Finset` / `necklaces` enumeration.
 - `Papers.arxiv_2603_11934.lastNonKIdx`, `Papers.arxiv_2603_11934.fkmStep`,
   `Papers.arxiv_2603_11934.fkmNext`, `Papers.arxiv_2603_11934.fkmNext_eq_next_necklace`,
   `Papers.arxiv_2603_11934.fkmNext_smallest_ge_prenecklace`,
+  `Papers.arxiv_2603_11934.beta2FastOfIdx`, `Papers.arxiv_2603_11934.beta2FastOfIdx_def`,
   `Papers.arxiv_2603_11934.beta2Fast`, `Papers.arxiv_2603_11934.beta2Fast_eq_beta2`,
   `Papers.arxiv_2603_11934.beta2FastSteps`, `Papers.arxiv_2603_11934.beta2FastSteps_le`,
   `Papers.arxiv_2603_11934.stepsBeta2Fast`, `Papers.arxiv_2603_11934.spaceBeta2Fast`.
@@ -432,10 +433,10 @@ theorem fkmNext_eq_next_necklace {k n i : ℕ} (hn : 0 < n) (hi : i + 1 < (neckl
     (lt_of_lt_of_le hlt_succ hsucc_le) hi_pre with ⟨hr_mem, hlt_r, hr_min⟩
   exact le_antisymm (hr_min _ hmem_succ hlt_succ) (getElem_succ_le_of_lt hpw hi hr_mem hlt_r)
 
-/-- Quadratic-time, linear-space computation of $\beta_2$ for $\mathbf{s} \in \mathbf{S}_k(n)$
-via Duval's algorithm, `splitIdxFast`, and FKM next-necklace search, independent of `necklaces`. -/
-def beta2Fast (k n : ℕ) (s : List ℕ) : List ℕ :=
-  let idx := splitIdxFast s
+/-- Auxiliary computation of $\beta_2$ given a precomputed split index `idx = splitIdxFast s`,
+avoiding recomputation when the caller also needs $|\mathbf{p}| = |\mathbf{s}.\mathrm{take}\;
+\mathrm{idx}|$. -/
+def beta2FastOfIdx (k n : ℕ) (s : List ℕ) (idx : ℕ) : List ℕ :=
   let p := s.take idx
   let q := s.drop idx
   if p = [] then s
@@ -445,6 +446,23 @@ def beta2Fast (k n : ℕ) (s : List ℕ) : List ℕ :=
     let per := (duvalPeriod? q).getD 1
     let x₁ := repeatToLen (q.take per) n
     if isNecklaceFast x₁ then x₁ else fkmNext k n x₁
+
+theorem beta2FastOfIdx_def (k n : ℕ) (s : List ℕ) (idx : ℕ) :
+    beta2FastOfIdx k n s idx =
+      let p := s.take idx
+      let q := s.drop idx
+      if p = [] then s
+      else if p ≠ List.replicate p.length k then fkmNext k n (q ++ p)
+      else if q = List.replicate q.length 1 then List.replicate n 1
+      else
+        let per := (duvalPeriod? q).getD 1
+        let x₁ := repeatToLen (q.take per) n
+        if isNecklaceFast x₁ then x₁ else fkmNext k n x₁ := by rfl
+
+/-- Quadratic-time, linear-space computation of $\beta_2$ for $\mathbf{s} \in \mathbf{S}_k(n)$
+via Duval's algorithm, `splitIdxFast`, and FKM next-necklace search, independent of `necklaces`. -/
+def beta2Fast (k n : ℕ) (s : List ℕ) : List ℕ :=
+  beta2FastOfIdx k n s (splitIdxFast s)
 
 theorem beta2Fast_def (k n : ℕ) (s : List ℕ) :
     beta2Fast k n s =

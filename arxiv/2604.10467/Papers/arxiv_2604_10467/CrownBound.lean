@@ -48,16 +48,16 @@ extension `k ∈ {1, 2}`):
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3 Lemma 1 (`\label{lem1}`, `main.tex:134-151`):
+  - Section 3 Lemma 8 (`main.tex:134-151`):
     `exists_crownWithBase_of_degree_ge`.
-  - Section 3 Lemma 2 (`\label{lem2}`, `main.tex:153-162`):
+  - Section 3 Lemma 9 (`main.tex:153-162`):
     `exists_sorted_edge_order`, `exists_degree_le_of_not_isCrownWithBase`,
     `exists_degree_le_of_not_embeds`.
   - Section 3 Equations `(2)-(5)` (`main.tex:178-200`):
     `le_sum_edge_lowDegIndicator_div_degree`, `sum_edge_lowDegIndicator_div_degree_le`.
-  - Section 3 Proposition (`\label{weighted}`, `main.tex:219-253`):
+  - Section 3 Proposition 11 (`main.tex:219-253`):
     `sum_inv_crownBaseOrder_le`.
-  - Section 2 & 3 Theorem (`\label{main}`, `main.tex:91-95, 201-208, 255-257`):
+  - Section 2 & 3 Theorem 5 (`main.tex:91-95, 201-208, 255-257`):
     `card_edges_le_crown_bound`, `card_edges_mul_le_crown_bound`,
     `linearExtremalNumber_crown_le_of_attains`, `linearExtremalNumber_crown_le`,
     `linearExtremalNumber_crown_le_pure_n`.

@@ -583,130 +583,143 @@ variable {F ι : Type*} [Field F] [Fintype F] [DecidableEq F]
   [MeasurableSpace F] [DiscreteMeasurableSpace F] [Fintype ι]
 
 /-- **Corollary 1** (`cor:nestedcode`, `ITW_full_version.tex:366-371`):
-an `[n, k]` MDS code `C` (with `1 ≤ ℓ ≤ k`) is `(ℓ, k - ℓ)`-secure iff there exists a generator
+an `[n, k]` MDS code `C` (with `1 ≤ ℓ`) is `(ℓ, k - ℓ)`-secure iff there exists a generator
 matrix `G = [G_sᵀ G_κᵀ]ᵀ` of `C` that is `[n, k]` `ℓ`-nested. -/
 theorem cor_nestedcode {C : TauCeti.LinearCode F ι} (hMDS : TauCeti.IsMDS C)
-    {ℓ : ℕ} (hℓ1 : 1 ≤ ℓ) (hℓk : ℓ ≤ Module.finrank F C) :
+    {ℓ : ℕ} (hℓ1 : 1 ≤ ℓ) :
     IsSecureLinearCode C ℓ (Module.finrank F C - ℓ) ↔
       ∃ (G_s : Matrix (Fin (Module.finrank F C - ℓ)) ι F) (G_κ : Matrix (Fin ℓ) ι F),
         C.IsGeneratorMatrix (Matrix.fromRows G_s G_κ) ∧ IsNestedMatrix G_s G_κ := by
   classical
-  set k := Module.finrank F C
-  have hkn : k ≤ Fintype.card ι := by
-    have := Submodule.finrank_le C
-    simpa [k, Module.finrank_pi] using this
-  have hℓn : ℓ ≤ Fintype.card ι := hℓk.trans hkn
-  have hksub : k - (k - ℓ) = ℓ := by omega
-  rw [isSecureLinearCode_def]
-  constructor
-  · rintro ⟨-, G_s, G_κ', hgen, hli, hsec⟩
-    let G_κ : Matrix (Fin ℓ) ι F := G_κ'.submatrix (finCongr hksub.symm) id
-    have hrow_eq :
-        (Matrix.fromRows G_s G_κ).generatedBy = (Matrix.fromRows G_s G_κ').generatedBy := by
-      apply le_antisymm <;> rw [Matrix.generatedBy_le_iff]
-      · rintro (i | j)
-        · exact Matrix.row_mem_generatedBy (Matrix.fromRows G_s G_κ') (Sum.inl i)
-        · exact Matrix.row_mem_generatedBy
-            (Matrix.fromRows G_s G_κ') (Sum.inr (finCongr hksub.symm j))
-      · rintro (i | j)
-        · exact Matrix.row_mem_generatedBy (Matrix.fromRows G_s G_κ) (Sum.inl i)
-        · have hj : (Matrix.fromRows G_s G_κ').row (Sum.inr j) =
-              (Matrix.fromRows G_s G_κ).row (Sum.inr (finCongr hksub j)) := by
-            ext c; simp [G_κ]
-          rw [hj]
-          exact Matrix.row_mem_generatedBy
-            (Matrix.fromRows G_s G_κ) (Sum.inr (finCongr hksub j))
-    have hgen' : C.IsGeneratorMatrix (Matrix.fromRows G_s G_κ) := by
-      rw [TauCeti.LinearCode.isGeneratorMatrix_def] at hgen ⊢
-      exact hrow_eq.trans hgen
-    have hli' : LinearIndependent F (Matrix.fromRows G_s G_κ).row := by
-      have heq : (Matrix.fromRows G_s G_κ).row =
-          (Matrix.fromRows G_s G_κ').row ∘ Sum.map id (finCongr hksub.symm) := by
-        ext (i | j) c <;> simp [G_κ]
-      rw [heq]
-      exact hli.comp _
-        (Function.Injective.sumMap Function.injective_id (finCongr hksub.symm).injective)
-    have hsec_rank := (lem_secrecycondition G_s G_κ' hℓn).mp hsec
-    have hcols_C := (TauCeti.LinearCode.isMDS_iff_linearIndepOn_col_of_isGeneratorMatrix
-      ((TauCeti.isMDS_def _).mp hMDS).1 hgen hli).mp hMDS
-    have hκ_mds : TauCeti.IsMDS G_κ.generatedBy ∧ LinearIndependent F G_κ.row := by
-      rw [isMDS_generatedBy_iff_forall_col_rank G_κ hℓ1 hℓn]
-      intro B hB
-      obtain ⟨B', hBB', hB'_card⟩ := Finset.exists_superset_card_eq (hB.trans hℓk) hkn
-      have hliB : LinearIndepOn F (Matrix.fromRows G_s G_κ').col (B : Set ι) :=
-        (hcols_C (B' : Set ι) (by rw [Set.ncard_coe_finset, hB'_card])).mono
-          (Finset.coe_subset.mpr hBB')
-      have hrank_G : ((Matrix.fromRows G_s G_κ').submatrix id (Subtype.val : B → ι)).rank =
-          B.card := (rank_submatrix_eq_card_iff_linearIndependent _ B).mpr hliB
-      have hrank_κ' := hsec_rank B hB hrank_G
-      have hsub_eq : (G_κ.submatrix id (Subtype.val : B → ι)).generatedBy =
-          (G_κ'.submatrix id (Subtype.val : B → ι)).generatedBy := by
+  by_cases hℓk : ℓ ≤ Module.finrank F C
+  · set k := Module.finrank F C
+    have hkn : k ≤ Fintype.card ι := by
+      have := Submodule.finrank_le C
+      simpa [k, Module.finrank_pi] using this
+    have hℓn : ℓ ≤ Fintype.card ι := hℓk.trans hkn
+    have hksub : k - (k - ℓ) = ℓ := by omega
+    rw [isSecureLinearCode_def]
+    constructor
+    · rintro ⟨-, G_s, G_κ', hgen, hli, hsec⟩
+      let G_κ : Matrix (Fin ℓ) ι F := G_κ'.submatrix (finCongr hksub.symm) id
+      have hrow_eq :
+          (Matrix.fromRows G_s G_κ).generatedBy = (Matrix.fromRows G_s G_κ').generatedBy := by
+        apply le_antisymm <;> rw [Matrix.generatedBy_le_iff]
+        · rintro (i | j)
+          · exact Matrix.row_mem_generatedBy (Matrix.fromRows G_s G_κ') (Sum.inl i)
+          · exact Matrix.row_mem_generatedBy
+              (Matrix.fromRows G_s G_κ') (Sum.inr (finCongr hksub.symm j))
+        · rintro (i | j)
+          · exact Matrix.row_mem_generatedBy (Matrix.fromRows G_s G_κ) (Sum.inl i)
+          · have hj : (Matrix.fromRows G_s G_κ').row (Sum.inr j) =
+                (Matrix.fromRows G_s G_κ).row (Sum.inr (finCongr hksub j)) := by
+              ext c; simp [G_κ]
+            rw [hj]
+            exact Matrix.row_mem_generatedBy
+              (Matrix.fromRows G_s G_κ) (Sum.inr (finCongr hksub j))
+      have hgen' : C.IsGeneratorMatrix (Matrix.fromRows G_s G_κ) := by
+        rw [TauCeti.LinearCode.isGeneratorMatrix_def] at hgen ⊢
+        exact hrow_eq.trans hgen
+      have hli' : LinearIndependent F (Matrix.fromRows G_s G_κ).row := by
+        have heq : (Matrix.fromRows G_s G_κ).row =
+            (Matrix.fromRows G_s G_κ').row ∘ Sum.map id (finCongr hksub.symm) := by
+          ext (i | j) c <;> simp [G_κ]
+        rw [heq]
+        exact hli.comp _
+          (Function.Injective.sumMap Function.injective_id (finCongr hksub.symm).injective)
+      have hsec_rank := (lem_secrecycondition G_s G_κ' hℓn).mp hsec
+      have hcols_C := (TauCeti.LinearCode.isMDS_iff_linearIndepOn_col_of_isGeneratorMatrix
+        ((TauCeti.isMDS_def _).mp hMDS).1 hgen hli).mp hMDS
+      have hκ_mds : TauCeti.IsMDS G_κ.generatedBy ∧ LinearIndependent F G_κ.row := by
+        rw [isMDS_generatedBy_iff_forall_col_rank G_κ hℓ1 hℓn]
+        intro B hB
+        obtain ⟨B', hBB', hB'_card⟩ := Finset.exists_superset_card_eq (hB.trans hℓk) hkn
+        have hliB : LinearIndepOn F (Matrix.fromRows G_s G_κ').col (B : Set ι) :=
+          (hcols_C (B' : Set ι) (by rw [Set.ncard_coe_finset, hB'_card])).mono
+            (Finset.coe_subset.mpr hBB')
+        have hrank_G : ((Matrix.fromRows G_s G_κ').submatrix id (Subtype.val : B → ι)).rank =
+            B.card := (rank_submatrix_eq_card_iff_linearIndependent _ B).mpr hliB
+        have hrank_κ' := hsec_rank B hB hrank_G
+        have hsub_eq : (G_κ.submatrix id (Subtype.val : B → ι)).generatedBy =
+            (G_κ'.submatrix id (Subtype.val : B → ι)).generatedBy := by
+          apply le_antisymm <;> rw [Matrix.generatedBy_le_iff]
+          · intro j
+            exact Matrix.row_mem_generatedBy
+              (G_κ'.submatrix id (Subtype.val : B → ι)) (finCongr hksub.symm j)
+          · intro j
+            have hj : (G_κ'.submatrix id (Subtype.val : B → ι)).row j =
+                (G_κ.submatrix id (Subtype.val : B → ι)).row (finCongr hksub j) := by
+              ext c; simp [G_κ]
+            rw [hj]
+            exact Matrix.row_mem_generatedBy
+              (G_κ.submatrix id (Subtype.val : B → ι)) (finCongr hksub j)
+        have hrank_eq : (G_κ.submatrix id (Subtype.val : B → ι)).rank =
+            (G_κ'.submatrix id (Subtype.val : B → ι)).rank := by
+          rw [← Matrix.finrank_generatedBy, ← Matrix.finrank_generatedBy, hsub_eq]
+        exact hrank_eq.trans hrank_κ'
+      refine ⟨G_s, G_κ, hgen', (isNestedMatrix_iff G_s G_κ).mpr ⟨?_, hli', hκ_mds.1, hκ_mds.2⟩⟩
+      rwa [(TauCeti.LinearCode.isGeneratorMatrix_def C _).mp hgen']
+    · rintro ⟨G_s, G_κ, hgen, hnested⟩
+      rcases (isNestedMatrix_iff G_s G_κ).mp hnested with ⟨_, hli, hκ_mds, hκ_li⟩
+      let G_κ' : Matrix (Fin (k - (k - ℓ))) ι F := G_κ.submatrix (finCongr hksub) id
+      have hrow_eq :
+          (Matrix.fromRows G_s G_κ').generatedBy = (Matrix.fromRows G_s G_κ).generatedBy := by
+        apply le_antisymm <;> rw [Matrix.generatedBy_le_iff]
+        · rintro (i | j)
+          · exact Matrix.row_mem_generatedBy (Matrix.fromRows G_s G_κ) (Sum.inl i)
+          · exact Matrix.row_mem_generatedBy
+              (Matrix.fromRows G_s G_κ) (Sum.inr (finCongr hksub j))
+        · rintro (i | j)
+          · exact Matrix.row_mem_generatedBy (Matrix.fromRows G_s G_κ') (Sum.inl i)
+          · have hj : (Matrix.fromRows G_s G_κ).row (Sum.inr j) =
+                (Matrix.fromRows G_s G_κ').row (Sum.inr (finCongr hksub.symm j)) := by
+              ext c; simp [G_κ']
+            rw [hj]
+            exact Matrix.row_mem_generatedBy
+              (Matrix.fromRows G_s G_κ') (Sum.inr (finCongr hksub.symm j))
+      have hgen' : C.IsGeneratorMatrix (Matrix.fromRows G_s G_κ') := by
+        rw [TauCeti.LinearCode.isGeneratorMatrix_def] at hgen ⊢
+        exact hrow_eq.trans hgen
+      have hli' : LinearIndependent F (Matrix.fromRows G_s G_κ').row := by
+        have heq : (Matrix.fromRows G_s G_κ').row =
+            (Matrix.fromRows G_s G_κ).row ∘ Sum.map id (finCongr hksub) := by
+          ext (i | j) c <;> simp [G_κ']
+        rw [heq]
+        exact hli.comp _
+          (Function.Injective.sumMap Function.injective_id (finCongr hksub).injective)
+      refine ⟨by omega, G_s, G_κ', hgen', hli', ?_⟩
+      rw [lem_secrecycondition G_s G_κ' hℓn]
+      intro B hB _
+      have hrank_κ : (G_κ.submatrix id (Subtype.val : B → ι)).rank = B.card :=
+        ((isMDS_generatedBy_iff_forall_col_rank G_κ hℓ1 hℓn).mp ⟨hκ_mds, hκ_li⟩) B hB
+      have hsub_eq : (G_κ'.submatrix id (Subtype.val : B → ι)).generatedBy =
+          (G_κ.submatrix id (Subtype.val : B → ι)).generatedBy := by
         apply le_antisymm <;> rw [Matrix.generatedBy_le_iff]
         · intro j
           exact Matrix.row_mem_generatedBy
-            (G_κ'.submatrix id (Subtype.val : B → ι)) (finCongr hksub.symm j)
-        · intro j
-          have hj : (G_κ'.submatrix id (Subtype.val : B → ι)).row j =
-              (G_κ.submatrix id (Subtype.val : B → ι)).row (finCongr hksub j) := by
-            ext c; simp [G_κ]
-          rw [hj]
-          exact Matrix.row_mem_generatedBy
             (G_κ.submatrix id (Subtype.val : B → ι)) (finCongr hksub j)
-      have hrank_eq : (G_κ.submatrix id (Subtype.val : B → ι)).rank =
-          (G_κ'.submatrix id (Subtype.val : B → ι)).rank := by
-        rw [← Matrix.finrank_generatedBy, ← Matrix.finrank_generatedBy, hsub_eq]
-      exact hrank_eq.trans hrank_κ'
-    refine ⟨G_s, G_κ, hgen', (isNestedMatrix_iff G_s G_κ).mpr ⟨?_, hli', hκ_mds.1, hκ_mds.2⟩⟩
-    rwa [(TauCeti.LinearCode.isGeneratorMatrix_def C _).mp hgen']
-  · rintro ⟨G_s, G_κ, hgen, hnested⟩
-    rcases (isNestedMatrix_iff G_s G_κ).mp hnested with ⟨_, hli, hκ_mds, hκ_li⟩
-    let G_κ' : Matrix (Fin (k - (k - ℓ))) ι F := G_κ.submatrix (finCongr hksub) id
-    have hrow_eq :
-        (Matrix.fromRows G_s G_κ').generatedBy = (Matrix.fromRows G_s G_κ).generatedBy := by
-      apply le_antisymm <;> rw [Matrix.generatedBy_le_iff]
-      · rintro (i | j)
-        · exact Matrix.row_mem_generatedBy (Matrix.fromRows G_s G_κ) (Sum.inl i)
-        · exact Matrix.row_mem_generatedBy
-            (Matrix.fromRows G_s G_κ) (Sum.inr (finCongr hksub j))
-      · rintro (i | j)
-        · exact Matrix.row_mem_generatedBy (Matrix.fromRows G_s G_κ') (Sum.inl i)
-        · have hj : (Matrix.fromRows G_s G_κ).row (Sum.inr j) =
-              (Matrix.fromRows G_s G_κ').row (Sum.inr (finCongr hksub.symm j)) := by
+        · intro j
+          have hj : (G_κ.submatrix id (Subtype.val : B → ι)).row j =
+              (G_κ'.submatrix id (Subtype.val : B → ι)).row (finCongr hksub.symm j) := by
             ext c; simp [G_κ']
           rw [hj]
           exact Matrix.row_mem_generatedBy
-            (Matrix.fromRows G_s G_κ') (Sum.inr (finCongr hksub.symm j))
-    have hgen' : C.IsGeneratorMatrix (Matrix.fromRows G_s G_κ') := by
-      rw [TauCeti.LinearCode.isGeneratorMatrix_def] at hgen ⊢
-      exact hrow_eq.trans hgen
-    have hli' : LinearIndependent F (Matrix.fromRows G_s G_κ').row := by
-      have heq : (Matrix.fromRows G_s G_κ').row =
-          (Matrix.fromRows G_s G_κ).row ∘ Sum.map id (finCongr hksub) := by
-        ext (i | j) c <;> simp [G_κ']
-      rw [heq]
-      exact hli.comp _ (Function.Injective.sumMap Function.injective_id (finCongr hksub).injective)
-    refine ⟨by omega, G_s, G_κ', hgen', hli', ?_⟩
-    rw [lem_secrecycondition G_s G_κ' hℓn]
-    intro B hB _
-    have hrank_κ : (G_κ.submatrix id (Subtype.val : B → ι)).rank = B.card :=
-      ((isMDS_generatedBy_iff_forall_col_rank G_κ hℓ1 hℓn).mp ⟨hκ_mds, hκ_li⟩) B hB
-    have hsub_eq : (G_κ'.submatrix id (Subtype.val : B → ι)).generatedBy =
-        (G_κ.submatrix id (Subtype.val : B → ι)).generatedBy := by
-      apply le_antisymm <;> rw [Matrix.generatedBy_le_iff]
-      · intro j
-        exact Matrix.row_mem_generatedBy
-          (G_κ.submatrix id (Subtype.val : B → ι)) (finCongr hksub j)
-      · intro j
-        have hj : (G_κ.submatrix id (Subtype.val : B → ι)).row j =
-            (G_κ'.submatrix id (Subtype.val : B → ι)).row (finCongr hksub.symm j) := by
-          ext c; simp [G_κ']
-        rw [hj]
-        exact Matrix.row_mem_generatedBy
-          (G_κ'.submatrix id (Subtype.val : B → ι)) (finCongr hksub.symm j)
-    have hrank_eq : (G_κ'.submatrix id (Subtype.val : B → ι)).rank =
-        (G_κ.submatrix id (Subtype.val : B → ι)).rank := by
-      rw [← Matrix.finrank_generatedBy, ← Matrix.finrank_generatedBy, hsub_eq]
-    exact hrank_eq.trans hrank_κ
+            (G_κ'.submatrix id (Subtype.val : B → ι)) (finCongr hksub.symm j)
+      have hrank_eq : (G_κ'.submatrix id (Subtype.val : B → ι)).rank =
+          (G_κ.submatrix id (Subtype.val : B → ι)).rank := by
+        rw [← Matrix.finrank_generatedBy, ← Matrix.finrank_generatedBy, hsub_eq]
+      exact hrank_eq.trans hrank_κ
+  · constructor
+    · intro h
+      rw [isSecureLinearCode_def] at h
+      omega
+    · rintro ⟨G_s, G_κ, hgen, hnested⟩
+      have hli : LinearIndependent F (Matrix.fromRows G_s G_κ).row :=
+        ((isNestedMatrix_iff G_s G_κ).mp hnested).2.1
+      have hcard := TauCeti.LinearCode.card_eq_finrank_of_isGeneratorMatrix_of_linearIndependent
+        hgen hli
+      simp only [Fintype.card_sum, Fintype.card_fin] at hcard
+      omega
 
 end NestedCode
 

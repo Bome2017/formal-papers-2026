@@ -23,12 +23,12 @@ This module provides concrete DNA counterexamples witnessing the two compiled-Te
 discrepancies in Florian Ingels, Antoine Limasset, Camille Marchet, and Mikaël Salson, *Vigemers: on
 the number of $k$-mers sharing the same XOR-based minimizer* (`arXiv:2602.03337v1`):
 
-1. **Small-postmer inner sum index (`\label{lemma:postmers:small_values}`, `postmers.tex`
+1. **Small-postmer inner sum index (Lemma 5, `postmers.tex`
    line 9)**: the inner sum writes $P_{i'}(\beta + \mathbf{T}_i(a) + 1)$ instead of
    $P_{i'}(\beta - \mathbf{T}_i(a) + 1)$ (`erratum_postmers_small_values` on `m = 3, w = ACA,
    γ = AAA, i = 1, β = 2`).
-2. **Postmer index set $L_i(\beta)$ (`\label{lemma:postmers:letters_possible}` and
-   `\label{prop:postmers:general_case}`, `postmers.tex` lines 50–56)**: $L_i(\beta)$ ranges over
+2. **Postmer index set $L_i(\beta)$ (Lemma 8 and
+   Proposition 3, `postmers.tex` lines 50–56)**: $L_i(\beta)$ ranges over
    $2 \le j \le m$ and filters by $\widetilde{\mathbf{T}}_i(a_l, \beta) \neq 0$ instead of
    $2 \le j \le i$ with the $m$-mer existence thresholds $\beta \ge m + i$ ($l = 1$) and
    $\beta \ge m - 1 + j$ ($2 \le j \le i$) (`erratum_postmers_letters_possible` and
@@ -38,16 +38,14 @@ the number of $k$-mers sharing the same XOR-based minimizer* (`arXiv:2602.03337v
 ## Main declarations
 
 - `Papers.arxiv_2602_03337.erratum_postmers_small_values`: disproof of the published inner sum
-  index in `\label{lemma:postmers:small_values}`.
+  index in Lemma 5.
 - `Papers.arxiv_2602_03337.erratum_postmers_letters_possible`,
   `Papers.arxiv_2602_03337.erratum_postmers_general_case`: disproofs of the published $L_i(\beta)$
-  definition in `\label{lemma:postmers:letters_possible}` and
-  `\label{prop:postmers:general_case}`.
+  definition in Lemma 8 and Proposition 3.
 
 ## Source correspondence
 
-- `postmers.tex` (`\label{lemma:postmers:small_values}`,
-  `\label{lemma:postmers:letters_possible}`, `\label{prop:postmers:general_case}`).
+- `postmers.tex` (Lemma 5, Lemma 8, Proposition 3).
 
 ## Formalization notes
 

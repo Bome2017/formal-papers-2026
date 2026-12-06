@@ -38,14 +38,16 @@ compressed greedy trees (net-trees):
 
 ## Module Structure
 
-All declarations live inside `namespace Papers.arxiv_2603_22500` and are re-exported by
-`Papers/arxiv_2603_22500.lean`:
+All declarations live inside `namespace Papers.arxiv_2603_22500` across the modules in
+`Papers/arxiv_2603_22500/`:
 
 - `Basic.lean` — $\ell_\infty$-product metrics (`prodMetricTwo`, `prodMetric`), approximate product
   range search specification (`exactProductRange`, `approxProductRange`,
   `IsApproxProductRangeOutput`), ball- and diameter-doubling dimensions (`doublingDim`,
-  `diamDoublingDim`), spread (`metricSpread`), Lemma 2.1 counterexamples and repairs, and Lemma 2.2
-  (Standard Packing Lemma).
+  `diamDoublingDim`), their factor-of-$2$ equivalence (`doublingDim_le_two_mul_diamDoublingDim`,
+  `diamDoublingDim_le_two_mul_doublingDim`), subset monotonicity (`diamDoublingDim_subtype_le`,
+  `doublingDim_subtype_le`), spread (`metricSpread`), Lemma 2.1 counterexamples and repairs
+  (including `diamDoublingDim_prodMetric_le`), and Lemma 2.2 (Standard Packing Lemma).
 - `GreedyPermutation.lean` — Greedy permutations (`IsGreedyPermutation`, `exists_greedyPermutation`),
   binary ball tree carrier (`BallTree`), and structural covering/radius invariants
   (`BallTree.IsGreedyBallTree`).
@@ -58,33 +60,40 @@ All declarations live inside `namespace Papers.arxiv_2603_22500` and are re-expo
   three branches (tree split, candidate block/reblock, candidate placement), and termination.
 - `GreedyTreeMerge.lean` — Packing-based degree and reblock-log bounds, `mergeNetTrees` with
   $2^{O(\delta)} (|S_1| + |S_2|)$ operation count, balanced divide-and-conquer `buildNetTree` with
-  $2^{O(\delta)} |S| \log |S|$ operation count and exact $2|S| - 1$ node count (Lemma 2.3).
+  $2^{O(\delta)} |S| \log |S|$ operation count and exact $2|S| - 1$ node count (Lemma 2.3, in both
+  `doublingDim` and `diamDoublingDim`).
 - `SingleTreeQuery.lean` — Section 4 preprocessing (`singleTreeBuild_steps_le`,
-  `singleTreeBuild_nodeCount`), spread comparison (`metricSpread_prodMetric_le_sup`),
-  max-radius priority-queue query algorithms (`literalProductRangeQuery`, `productRangeQuery`,
-  `productRangeQueryTwoEps`), Theorem 4.1 counterexamples and repaired correctness.
+  `singleTreeBuild_steps_le_diam`, `singleTreeBuild_nodeCount`), spread comparison
+  (`metricSpread_prodMetric_le_sup`), max-radius priority-queue query algorithms
+  (`literalProductRangeQuery`, `productRangeQuery`, `productRangeQueryTwoEps`,
+  `productRangeQueryWhile`), Theorem 4.1 counterexamples and repaired correctness.
 - `SingleTreeQueryTime.lean` — Internal-subtree bijection, level-by-level packing bound, width,
   output-subtree count, iteration count, Theorem 4.2 total query time (`productRangeQuery_time_le`,
-  `productRangeQuery_time_le_maxSpread`), and single-metric specialization
+  `productRangeQuery_time_le_maxSpread`, and `_diam` variants), and single-metric specialization
   (`singleMetricQuery_bounds`).
+- `SingleTreeQueryWhile.lean` — Width, output-subtree count, iteration count, and Theorem 4.2 total
+  query time for the `While H ≠ ∅` variant (`productRangeQueryWhile_time_le`,
+  `productRangeQueryWhile_time_le_maxSpread`, `productRangeQueryWhile_time_le_of_pos`, and `_diam`
+  variants).
 - `GreedyRangeTree.lean` — Recursive `GreedyRangeTree` structure, bottom-up construction
-  (`buildGreedyRangeTree`), Theorem 3.1 space and build-time bounds, cascading multi-metric query
-  (`queryGreedyRangeTree`), Theorem 3.2 correctness and query-time bounds, and the concrete
-  intended-domain joint non-vacuity witness (`intended_domain_joint_witness`).
+  (`buildGreedyRangeTree`), Theorem 3.1 space and build-time bounds (including `_diam` variants),
+  cascading multi-metric query (`queryGreedyRangeTree`), Theorem 3.2 correctness and query-time
+  bounds (including `_diam` variant), and the concrete intended-domain joint non-vacuity witness
+  (`intended_domain_joint_witness`).
 
 ## Main Results
 
 | Source item (`main.tex`, `arXiv:2603.22500`) | Lean declaration(s) (`Papers.arxiv_2603_22500.*`) |
 | :--- | :--- |
-| Lemma 2.1 — Subadditivity of Dimension (`main.tex:228-231`) | `doublingDim_prodMetric_le`, `doublingDim_prod_le`, `diamDoublingDim_prodMetricTwo_le`, `subadditivity_ball_doubling_counterexample`, `subadditivity_open_ball_doubling_counterexample` |
+| Lemma 2.1 — Subadditivity of Dimension (`main.tex:228-231`), Monotonicity, & Ball/Diameter Equivalence | `doublingDim_prodMetric_le`, `doublingDim_prod_le`, `diamDoublingDim_prodMetricTwo_le`, `diamDoublingDim_prodMetric_le`, `diamDoublingDim_subtype_le`, `doublingDim_subtype_le`, `doublingDim_le_two_mul_diamDoublingDim`, `diamDoublingDim_le_two_mul_doublingDim`, `subadditivity_ball_doubling_counterexample`, `subadditivity_open_ball_doubling_counterexample` |
 | Lemma 2.2 (`lem:packing`) — Standard Packing Lemma (`main.tex:234-237`) | `standard_packing_lemma`, `standard_packing_lemma_of_two_le`, `standard_packing_lemma_max_one`, `standard_packing_lemma_singleton_counterexample`, `card_le_pow_spread` |
 | Greedy permutation existence (`main.tex:241-247`) | `exists_greedyPermutation` |
-| Lemma 2.3 (`lem:construction`) — Greedy tree build, merge, and space (`main.tex:295-302`) | `buildNetTree_steps_le`, `mergeNetTrees_steps_le`, `buildNetTree_nodeCount` |
-| Theorem 3.1 — Greedy range tree build time and space (`main.tex:163-164, 191, 342-348`) | `buildGreedyRangeTree_space_le`, `buildGreedyRangeTree_time_le`, `buildGreedyRangeTree_time_le_one`, `uniform_metric_caterpillar_height` |
-| Theorem 3.2 — Greedy range tree query correctness and time (`main.tex:364-417`) | `queryGreedyRangeTree_correct`, `queryGreedyRangeTree_time_le` |
-| Section 4 preprocessing and space on product metric (`main.tex:434-436`) | `singleTreeBuild_steps_le`, `singleTreeBuild_nodeCount` |
-| Theorem 4.1 — Single-tree product range query correctness (`main.tex:445-486`) | `productRangeQuery_correct`, `productRangeQueryTwoEps_correct`, `literalProductRangeQuery_counterexample`, `literalProductRangeQuery_root_guard_counterexample` |
-| Theorem 4.2 — Single-tree product range query time (`main.tex:547-560`) | `productRangeQuery_time_le`, `productRangeQuery_time_le_maxSpread`, `metricSpread_prodMetric_le_sup` |
+| Lemma 2.3 (`lem:construction`) — Greedy tree build, merge, and space (`main.tex:295-302`) | `buildNetTree_steps_le`, `buildNetTree_steps_le_diam`, `mergeNetTrees_steps_le`, `mergeNetTrees_steps_le_diam`, `buildNetTree_nodeCount` |
+| Theorem 3.1 — Greedy range tree build time and space (`main.tex:163-164, 191, 342-348`) | `buildGreedyRangeTree_space_le`, `buildGreedyRangeTree_space_le_diam`, `buildGreedyRangeTree_time_le`, `buildGreedyRangeTree_time_le_diam`, `buildGreedyRangeTree_time_le_one`, `buildGreedyRangeTree_time_le_one_diam`, `uniform_metric_caterpillar_height` |
+| Theorem 3.2 — Greedy range tree query correctness and time (`main.tex:364-417`) | `queryGreedyRangeTree_correct`, `queryGreedyRangeTree_time_le`, `queryGreedyRangeTree_time_le_diam` |
+| Section 4 preprocessing and space on product metric (`main.tex:434-436`) | `singleTreeBuild_steps_le`, `singleTreeBuild_steps_le_diam`, `singleTreeBuild_nodeCount` |
+| Theorem 4.1 — Single-tree product range query correctness (`main.tex:445-486`) | `productRangeQuery_correct`, `productRangeQueryWhile_correct`, `productRangeQueryTwoEps_correct`, `literalProductRangeQuery_counterexample`, `literalProductRangeQuery_root_guard_counterexample` |
+| Theorem 4.2 — Single-tree product range query time (`main.tex:547-560`) | `productRangeQuery_time_le`, `productRangeQuery_time_le_maxSpread`, `productRangeQuery_time_le_diam`, `productRangeQuery_time_le_maxSpread_diam`, `productRangeQueryWhile_time_le`, `productRangeQueryWhile_time_le_maxSpread`, `productRangeQueryWhile_time_le_of_pos`, `productRangeQueryWhile_time_le_diam`, `productRangeQueryWhile_time_le_maxSpread_diam`, `metricSpread_prodMetric_le_sup` |
 | Intended-domain joint witness (all headline theorems) | `intended_domain_joint_witness` |
 
 ## Formalization Notes
@@ -101,16 +110,25 @@ identified, witnessed by compiling counterexamples, and paired with sharp repair
    of $\mathbb{Z}^2$ for both closed and open balls by
    `Papers.arxiv_2603_22500.subadditivity_ball_doubling_counterexample` and
    `Papers.arxiv_2603_22500.subadditivity_open_ball_doubling_counterexample` (where
-   $\rho_1 = \rho_2 = 2$ so $\delta_1 + \delta_2 = 2$, while $\rho(P, d) = 5$ so
-   $\dim(P, d) = \log_2 5 > 2$). Three sharp repairs are proved:
+   $\rho(d_1) \le 3$ and $\rho(d_2) \le 3$ so $\delta_1 + \delta_2 \le \log_2 9$, while
+   $\rho(P, d) \ge 10 > 9$ so $\mathrm{ddim}(P, d) \ge \log_2 10 > \delta_1 + \delta_2$). Three sharp
+   repairs are proved:
    - `Papers.arxiv_2603_22500.doublingDim_prodMetric_le`: $\dim(P, d) \le 2 \sum_{i=1}^m \dim(P, d_i)$
      on the same finite set $P$ (refining to radius $r / 4$ so every non-empty product cell can be
      re-centered at a point of $P$, keeping all downstream $2^{O(\delta)}$ asymptotics unchanged);
    - `Papers.arxiv_2603_22500.doublingDim_prod_le`: exact subadditivity
      $\dim(P_1 \times P_2, d_\infty) \le \dim(P_1, d_1) + \dim(P_2, d_2)$ on the full Cartesian
      product;
-   - `Papers.arxiv_2603_22500.diamDoublingDim_prodMetricTwo_le`: exact subadditivity on the same
-     set $P$ under the standard diameter-based doubling dimension.
+   - `Papers.arxiv_2603_22500.diamDoublingDim_prodMetricTwo_le` and
+     `Papers.arxiv_2603_22500.diamDoublingDim_prodMetric_le`: exact subadditivity on the same
+     set $P$ under the diameter-based doubling dimension (`diamDoublingDim`).
+
+   In addition, subset monotonicity (`Papers.arxiv_2603_22500.diamDoublingDim_subtype_le` with
+   factor $1$ and `Papers.arxiv_2603_22500.doublingDim_subtype_le` with factor $2$) and the
+   factor-of-$2$ equivalence between ball-covering and diameter-based doubling dimensions
+   (`Papers.arxiv_2603_22500.doublingDim_le_two_mul_diamDoublingDim`,
+   `Papers.arxiv_2603_22500.diamDoublingDim_le_two_mul_doublingDim`) are proved, along with
+   `diamDoublingDim`-parameterized versions of all downstream build, space, and query-time bounds.
 
 2. **Lemma 2.2 (`lem:packing`) — Singleton edge case when $4R < r$ (`main.tex:234-237`,
    `arXiv:2603.22500`)**: When $|Z| = 1$, $Z$ is vacuously $r$-packed for arbitrarily large $r > 0$,
@@ -136,9 +154,9 @@ identified, witnessed by compiling counterexamples, and paired with sharp repair
    $m = 1$ base case $2^{O(\delta_1)} n \log n$ recorded separately in
    `Papers.arxiv_2603_22500.buildGreedyRangeTree_time_le_one`).
 
-4. **Theorem 4.1 — Step 1 root guard and factor-of-$2$ stopping threshold (`main.tex:445-486`,
-   `arXiv:2603.22500`)**: In the query algorithm of `main.tex:445-460`, two boundary details affect
-   literal $(1 + \varepsilon)$-approximate correctness:
+4. **Theorem 4.1 — Step 1 root guard, factor-of-$2$ stopping threshold, and `While H ≠ ∅` variant
+   (`main.tex:445-486`, `arXiv:2603.22500`)**: In the query algorithm of `main.tex:445-460`, two
+   boundary details affect literal $(1 + \varepsilon)$-approximate correctness:
    - In Step 3 (`main.tex:484-485`), a node $v \in H$ satisfies $d_i(q, v) \le r_i + r$ and
      $d_i(v, x) \le r$ for $x \in \mathrm{pts}(v)$, so the triangle inequality gives
      $d_i(q, x) \le r_i + 2r$ rather than $r_i + r$. Stopping at $r \le \varepsilon r_i$ therefore
@@ -152,11 +170,19 @@ identified, witnessed by compiling counterexamples, and paired with sharp repair
      distant singleton tree (`rad = 0`) after zero loop iterations, as witnessed by
      `Papers.arxiv_2603_22500.literalProductRangeQuery_root_guard_counterexample`.
 
-   Both repairs are formalized: adding the root guard and tightening the loop guard to
-   $2r > \varepsilon r_i$ (`Papers.arxiv_2603_22500.productRangeQuery`) achieves exact
-   $(1 + \varepsilon)$-approximate correctness (`Papers.arxiv_2603_22500.productRangeQuery_correct`)
-   with the same asymptotic query time (`Papers.arxiv_2603_22500.productRangeQuery_time_le`),
-   while keeping the literal threshold $r > \varepsilon r_i$ with the root guard
-   (`Papers.arxiv_2603_22500.productRangeQueryTwoEps`) achieves exact
-   $(1 + 2\varepsilon)$-approximate correctness
-   (`Papers.arxiv_2603_22500.productRangeQueryTwoEps_correct`).
+   Three complementary formulations are formalized:
+   - Adding the root guard and tightening the loop guard to $2r > \varepsilon r_i$
+     (`Papers.arxiv_2603_22500.productRangeQuery`) achieves exact $(1 + \varepsilon)$-approximate
+     correctness (`Papers.arxiv_2603_22500.productRangeQuery_correct`) with the same asymptotic
+     query time (`Papers.arxiv_2603_22500.productRangeQuery_time_le`).
+   - Running the unconditional `While H ≠ ∅` loop without an early-exit radius check or root guard
+     (`Papers.arxiv_2603_22500.productRangeQueryWhile`) also achieves exact
+     $(1 + \varepsilon)$-approximate correctness (`Papers.arxiv_2603_22500.productRangeQueryWhile_correct`)
+     and the same $2^{O(\delta)} (1 + A / \varepsilon)^{O(\delta)} \log \Delta + k$ query time for
+     $0 < \varepsilon \le 1$ (`Papers.arxiv_2603_22500.productRangeQueryWhile_time_le`, and
+     $2^{O(\delta)} (1 + A + A / \varepsilon)^{O(\delta)} \log \Delta + k$ for all $\varepsilon > 0$
+     in `Papers.arxiv_2603_22500.productRangeQueryWhile_time_le_of_pos`).
+   - Keeping the literal threshold $r > \varepsilon r_i$ with the root guard
+     (`Papers.arxiv_2603_22500.productRangeQueryTwoEps`) achieves exact
+     $(1 + 2\varepsilon)$-approximate correctness
+     (`Papers.arxiv_2603_22500.productRangeQueryTwoEps_correct`).

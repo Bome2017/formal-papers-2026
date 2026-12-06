@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 /-!
 # The Lamé–Sinusoidal Spiral Integral Identity
 
-Formalization of Sections 2 and 3 (Theorem 1 and Remark 1) of Fiedorowicz and Ramalingam
+Formalization of Sections 2 and 3 (Theorem 1 and Remark 2) of Fiedorowicz and Ramalingam
 (`arXiv:2601.17358v5`): the radial arc-length form of sinusoidal spirals, the fundamental integral
 identity relating the half-leaf arc length of the sinusoidal spiral `r^n = cos(n θ)` to the
 first-quadrant integral of the Lamé curve `|x|^(2n) + |y|^(2n) = 1`, Levin's `n = 2` identity,
@@ -36,8 +36,8 @@ and the second proof via Beta and Gamma functions and Legendre's duplication for
 - `Papers.arxiv_2601_17358.sinusoidalSpiral_radial_arcLength_eq`,
   `Papers.arxiv_2601_17358.sinusoidalSpiral_radial_arcLength_deriv_eq`: equivalence of the radial
   arc-length integral `∫ r in R₁..R₂, √(1 + r^2 (dθ/dr)^2)` with `sinusoidalArcLength n R₁ R₂`.
-- `Papers.arxiv_2601_17358.fundamental_integral_theorem`: Theorem 1
-  (`\eqref{fundamental_identity}`), relating `∫ r in 0..1, (√(1 - r^(2n)))⁻¹` to
+- `Papers.arxiv_2601_17358.fundamental_integral_theorem`: Theorem 1 (eq. (9)), relating
+  `∫ r in 0..1, (√(1 - r^(2n)))⁻¹` to
   `2^(1/n) * ∫ x in 0..1, (1 - x^(2n))^(1/(2n))`.
 - `Papers.arxiv_2601_17358.fundamental_integral_theorem_nat`,
   `Papers.arxiv_2601_17358.levin_integral_identity`: positive-integer specialization and
@@ -50,12 +50,12 @@ and the second proof via Beta and Gamma functions and Legendre's duplication for
 
 ## Source correspondence
 
-- Section 2 (`\eqref{arc_length_in_r}`, `\eqref{sinusoidal_arc_length}`):
+- Section 2 (eqs. (6)–(7)):
   `sinusoidalSpiralAngle`, `hasDerivAt_sinusoidalSpiralAngle`,
   `sinusoidalSpiral_radial_arcLength_eq`, `sinusoidalSpiral_radial_arcLength_deriv_eq`.
-- Section 3, Theorem 1 (`\label{fundamental_integral_theorem}`, `\eqref{fundamental_identity}`):
+- Section 3, Theorem 1 (eq. (9)):
   `fundamental_integral_theorem`, `fundamental_integral_theorem_nat`, `levin_integral_identity`.
-- Section 3, Remark 1 (Beta/Gamma evaluations & Legendre duplication proof):
+- Section 3, Remark 2 (Beta/Gamma evaluations & Legendre duplication proof):
   `lame_quadrant_beta_gamma_eq`, `sinusoidal_half_leaf_gamma_intermediate`,
   `sinusoidal_half_leaf_beta_gamma_eq`, `fundamental_integral_theorem_of_beta_gamma`.
 
@@ -133,7 +133,7 @@ theorem sinusoidalSpiral_radial_speed_eq {n r : ℝ} (hn : 0 < n) (hr0 : 0 < r) 
     ring
   rw [hinside, Real.sqrt_inv]
 
-/-- Radial arc-length integral identity (`\eqref{arc_length_in_r}`–`\eqref{sinusoidal_arc_length}`):
+/-- Radial arc-length integral identity (eqs. (6)–(7)):
 for `0 ≤ R₁ ≤ R₂ ≤ 1`,
 `∫ r in R₁..R₂, √(1 + r^2 (-r^(n - 1) / √(1 - r^(2n)))^2) = sinusoidalArcLength n R₁ R₂`. -/
 theorem sinusoidalSpiral_radial_arcLength_eq {n R₁ R₂ : ℝ} (hn : 0 < n)
@@ -148,8 +148,8 @@ theorem sinusoidalSpiral_radial_arcLength_eq {n R₁ R₂ : ℝ} (hn : 0 < n)
   exact sinusoidalSpiral_radial_speed_eq hn (hR₁.trans_lt hrmem.1)
     ((lt_of_le_of_ne hrmem.2 hr₂).trans_le hR₂)
 
-/-- Literal `deriv`-form radial arc-length integral identity
-(`\eqref{arc_length_in_r}`–`\eqref{sinusoidal_arc_length}`): for `0 ≤ R₁ ≤ R₂ ≤ 1`,
+/-- Literal `deriv`-form radial arc-length integral identity (eqs. (6)–(7)): for
+`0 ≤ R₁ ≤ R₂ ≤ 1`,
 `∫ r in R₁..R₂, √(1 + r^2 * deriv (sinusoidalSpiralAngle n) r ^ 2) =`
 `sinusoidalArcLength n R₁ R₂`. -/
 theorem sinusoidalSpiral_radial_arcLength_deriv_eq {n R₁ R₂ : ℝ} (hn : 0 < n)
@@ -515,7 +515,7 @@ private lemma integral_lame_quadrant_eq_trig {n : ℝ} (hn : 0 < n) :
           ring
   linarith
 
-/-- Theorem 1 (`\label{fundamental_integral_theorem}`, `\eqref{fundamental_identity}`):
+/-- Theorem 1 (eq. (9)):
 for any positive real exponent `n > 0`,
 `∫ r in 0..1, (√(1 - r^(2n)))⁻¹ = 2^(1/n) * ∫ x in 0..1, (1 - x^(2n))^(1/(2n))`. -/
 theorem fundamental_integral_theorem {n : ℝ} (hn : 0 < n) :
@@ -532,7 +532,7 @@ theorem fundamental_integral_theorem_nat {n : ℕ} (hn : 0 < n) :
         ∫ x in (0 : ℝ)..1, (1 - x ^ (2 * (n : ℝ))) ^ (1 / (2 * (n : ℝ))) :=
   fundamental_integral_theorem (Nat.cast_pos.mpr hn)
 
-/-- Levin's 2006 squircle–lemniscate integral identity (`\eqref{alevin_eqn}`), the `n = 2`
+/-- Levin's 2006 squircle–lemniscate integral identity (eq. (1)), the `n = 2`
 special case of Theorem 1: `∫ r in 0..1, (√(1 - r^4))⁻¹ = √2 * ∫ x in 0..1, (1 - x^4)^(1/4)`. -/
 theorem levin_integral_identity :
     (∫ r in (0 : ℝ)..1, (Real.sqrt (1 - r ^ 4))⁻¹) =
@@ -604,7 +604,7 @@ private lemma integral_rpow_subst_unit {α : ℝ} (hα : 0 < α) (β : ℝ) :
   ring
 
 /-- Beta and Gamma function evaluation of the Lamé quadrant integral
-(Section 3 Remark 1 of `arXiv:2601.17358v5`):
+(Section 3, Remark 2 of `arXiv:2601.17358v5`):
 `∫ x in 0..1, (1 - x^(2n))^(1/(2n)) = Real.Gamma (1 / (2n)) ^ 2 / (4 n Real.Gamma (1 / n))`. -/
 theorem lame_quadrant_beta_gamma_eq {n : ℝ} (hn : 0 < n) :
     (∫ x in (0 : ℝ)..1, (1 - x ^ (2 * n)) ^ (1 / (2 * n))) =
@@ -627,7 +627,7 @@ theorem lame_quadrant_beta_gamma_eq {n : ℝ} (hn : 0 < n) :
   ring
 
 /-- Intermediate Beta/Gamma identity for the sinusoidal spiral half-leaf integral
-(Section 3 Remark 1 of `arXiv:2601.17358v5`):
+(Section 3, Remark 2 of `arXiv:2601.17358v5`):
 `∫ r in 0..1, (√(1 - r^(2n)))⁻¹ = √π * Γ(1/(2n)) / (2 n Γ(1/(2n) + 1/2))`. -/
 theorem sinusoidal_half_leaf_gamma_intermediate {n : ℝ} (hn : 0 < n) :
     (∫ r in (0 : ℝ)..1, (Real.sqrt (1 - r ^ (2 * n)))⁻¹) =
@@ -648,7 +648,7 @@ theorem sinusoidal_half_leaf_gamma_intermediate {n : ℝ} (hn : 0 < n) :
   field_simp [hn.ne']
 
 /-- Direct Beta and Gamma function evaluation of the sinusoidal spiral half-leaf integral via
-Legendre's duplication formula (Section 3 Remark 1 of `arXiv:2601.17358v5`):
+Legendre's duplication formula (Section 3, Remark 2 of `arXiv:2601.17358v5`):
 `∫ r in 0..1, (√(1 - r^(2n)))⁻¹ = Real.Gamma (1 / (2n)) ^ 2 / (2^(2 - 1/n) n Real.Gamma (1/n))`. -/
 theorem sinusoidal_half_leaf_beta_gamma_eq {n : ℝ} (hn : 0 < n) :
     (∫ r in (0 : ℝ)..1, (Real.sqrt (1 - r ^ (2 * n)))⁻¹) =
@@ -674,8 +674,8 @@ theorem sinusoidal_half_leaf_beta_gamma_eq {n : ℝ} (hn : 0 < n) :
           (Real.Gamma (1 / (2 * n)) * Real.Gamma (1 / (2 * n) + 1 / 2)) := by rw [← hdup]
     _ = Real.Gamma (1 / (2 * n)) ^ 2 * (2 * n * Real.Gamma (1 / (2 * n) + 1 / 2)) := by ring
 
-/-- Second proof of Theorem 1 (`\eqref{fundamental_identity}`) by comparing the Beta and Gamma
-evaluations of both integrals (Section 3 Remark 1 of `arXiv:2601.17358v5`). -/
+/-- Second proof of Theorem 1 (eq. (9)) by comparing the Beta and Gamma
+evaluations of both integrals (Section 3, Remark 2 of `arXiv:2601.17358v5`). -/
 theorem fundamental_integral_theorem_of_beta_gamma {n : ℝ} (hn : 0 < n) :
     (∫ r in (0 : ℝ)..1, (Real.sqrt (1 - r ^ (2 * n)))⁻¹) =
       (2 : ℝ) ^ (1 / n) * ∫ x in (0 : ℝ)..1, (1 - x ^ (2 * n)) ^ (1 / (2 * n)) := by

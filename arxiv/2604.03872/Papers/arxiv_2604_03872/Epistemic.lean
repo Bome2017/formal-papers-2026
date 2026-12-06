@@ -95,34 +95,8 @@ model. -/
 theorem not_runner_eventually_of_demon_globally {S Act : Type*} {Atom : Type u}
     (E : EpistemicGameModel S Act Atom) (s : S) (p : Atom)
     (hd : E.SatState s (.coalition {.demon} (.globally (.state (.neg (.atom p)))))) :
-    ¬ E.SatState s (.coalition {.runner} (.eventually (.state (.atom p)))) := by
-  rw [EpistemicGameModel.satState_coalition_globally_neg_atom_iff] at hd
-  rw [EpistemicGameModel.satState_coalition_eventually_atom_iff]
-  rintro ⟨str_r, hstr_r⟩
-  rcases hd with ⟨str_d, hstr_d⟩
-  let comb : CoalitionStrategy E.struct {.runner, .demon} := fun a _ =>
-    match a with
-    | .runner => str_r .runner rfl
-    | .demon => str_d .demon rfl
-  obtain ⟨seq, hseq⟩ := E.struct.exists_playWithStrategy s {.runner, .demon} comb
-  rcases (E.struct.mem_playsWithStrategy_iff _ _ _ _).mp hseq with ⟨hc, hhead⟩
-  rcases (E.struct.isConsistentPlay_iff _ _ _).mp hc with ⟨hplay, hstep⟩
-  have hseq_r : seq ∈ E.struct.PlaysWithStrategy s {.runner} str_r := by
-    rw [E.struct.mem_playsWithStrategy_iff]
-    refine ⟨(E.struct.isConsistentPlay_iff _ _ _).mpr ⟨hplay, fun i u u' hu hu' => ?_⟩, hhead⟩
-    obtain ⟨α, hα, hagree, hst⟩ := hstep i u u' hu hu'
-    refine ⟨α, hα, fun a ha => ?_, hst⟩
-    cases ha
-    exact hagree .runner (Or.inl rfl)
-  have hseq_d : seq ∈ E.struct.PlaysWithStrategy s {.demon} str_d := by
-    rw [E.struct.mem_playsWithStrategy_iff]
-    refine ⟨(E.struct.isConsistentPlay_iff _ _ _).mpr ⟨hplay, fun i u u' hu hu' => ?_⟩, hhead⟩
-    obtain ⟨α, hα, hagree, hst⟩ := hstep i u u' hu hu'
-    refine ⟨α, hα, fun a ha => ?_, hst⟩
-    cases ha
-    exact hagree .demon (Or.inr rfl)
-  obtain ⟨k, u, hu, hp⟩ := hstr_r seq hseq_r
-  exact hstr_d seq hseq_d k u hu hp
+    ¬ E.SatState s (.coalition {.runner} (.eventually (.state (.atom p)))) :=
+  E.not_runner_eventually_of_demon_globally s p hd
 
 /-! ### Perfect-information epistemic sabotage games (Section 4, L332) -/
 
@@ -178,8 +152,7 @@ def tbLocalSymModel {V : Type*} (G : Digraph V) (v_g : V) :
     EpistemicGameModel (TBState G) (ActSkip V) (StructAtom V) where
   struct := tbStruct G
   label := tbReachLabel v_g
-  equiv := localSymEquiv G
-  isEquiv := localSymEquiv_isEquiv G
+  equivSetoid := fun a => ⟨localSymEquiv G a, localSymEquiv_isEquiv G a⟩
 
 /-- Accessibility relation of `tbLocalSymModel`. -/
 @[simp]
@@ -187,8 +160,9 @@ theorem tbLocalSymModel_equiv {V : Type*} (G : Digraph V) (v_g : V) (a : Agent)
     (s t : TBState G) :
     (tbLocalSymModel G v_g).equiv a s t ↔
       (outEdges s.state.edges s.state.pos).ncard =
-        (outEdges t.state.edges t.state.pos).ncard ∧ s.turn = t.turn :=
-  Iff.rfl
+        (outEdges t.state.edges t.state.pos).ncard ∧ s.turn = t.turn := by
+  rw [EpistemicGameModel.equiv_iff, tbLocalSymModel]
+  rfl
 
 /-- Characterization of `⟨⟨Γ⟩⟩ F g` on `tbLocalSymModel`. -/
 theorem tbLocalSymModel_satState_coalition_eventually_goal_iff {V : Type*} (G : Digraph V)
@@ -303,15 +277,15 @@ def tbAsymModel {V : Type*} (G : Digraph V) (v₀ v_g : V) :
     EpistemicGameModel (TBState G) (ActSkip V) (StructAtom V) where
   struct := tbStruct G
   label := tbReachLabel v_g
-  equiv := asymEquiv G v₀
-  isEquiv := asymEquiv_isEquiv G v₀
+  equivSetoid := fun a => ⟨asymEquiv G v₀ a, asymEquiv_isEquiv G v₀ a⟩
 
 /-- Demon accessibility relation of `tbAsymModel`. -/
 theorem tbAsymModel_equiv_demon_iff {V : Type*} (G : Digraph V) (v₀ v_g : V) (s t : TBState G) :
     (tbAsymModel G v₀ v_g).equiv .demon s t ↔
       (s = ⟨initState G v₀, .runner⟩ ↔ t = ⟨initState G v₀, .runner⟩) ∧
-        (s ≠ ⟨initState G v₀, .runner⟩ → s.state.edges = t.state.edges ∧ s.turn = t.turn) :=
-  Iff.rfl
+        (s ≠ ⟨initState G v₀, .runner⟩ → s.state.edges = t.state.edges ∧ s.turn = t.turn) := by
+  rw [EpistemicGameModel.equiv_iff, tbAsymModel]
+  rfl
 
 /-- Characterization of `E, s ⊨ ⟨⟨Γ⟩⟩ G ¬g` on `tbAsymModel`. -/
 theorem tbAsymModel_satState_coalition_globally_neg_goal_iff {V : Type*} (G : Digraph V)
@@ -327,6 +301,12 @@ theorem tbAsymModel_satState_coalition_globally_neg_goal_iff {V : Type*} (G : Di
       ∀ (k : ℕ) (u : TBState G), seq.get? k = some u → .goal ∉ tbReachLabel v_g u at h
   simpa [mem_tbReachLabel_goal] using h
 
+private theorem tbAsymModel_equiv_eq {V : Type*} (G : Digraph V) (v₀ v_g : V) :
+    (tbAsymModel G v₀ v_g).equiv = asymEquiv G v₀ := by
+  funext a s t
+  rw [EpistemicGameModel.equiv_iff, tbAsymModel]
+  rfl
+
 /-- Characterization of `E, s ⊨_imp ⟨⟨Γ⟩⟩ G ¬g` on `tbAsymModel`. -/
 theorem tbAsymModel_impSatState_coalition_globally_neg_goal_iff {V : Type*} (G : Digraph V)
     (v₀ v_g : V) (s : TBState G) (Γ : Set Agent) :
@@ -338,6 +318,7 @@ theorem tbAsymModel_impSatState_coalition_globally_neg_goal_iff {V : Type*} (G :
           ∀ seq ∈ (tbStruct G).PlaysWithStrategy t Γ str,
             ∀ (k : ℕ) (u : TBState G), seq.get? k = some u → u.state.pos ≠ v_g := by
   have h := (tbAsymModel G v₀ v_g).impSatState_coalition_globally_neg_atom_iff s Γ .goal
+  rw [tbAsymModel_equiv_eq] at h
   change _ ↔ ∃ str : CoalitionStrategy (tbStruct G) Γ,
     (∀ a (ha : a ∈ Γ), IsUniformStrategy (asymEquiv G v₀ a) (str a ha)) ∧
     ∀ t, (t = s ∨ everyoneRel (asymEquiv G v₀) Γ s t) →
@@ -356,6 +337,7 @@ theorem tbAsymModel_impSatState_coalition_eventually_goal_iff {V : Type*} (G : D
           ∀ seq ∈ (tbStruct G).PlaysWithStrategy t Γ str,
             ∃ (k : ℕ) (u : TBState G), seq.get? k = some u ∧ u.state.pos = v_g := by
   have h := (tbAsymModel G v₀ v_g).impSatState_coalition_eventually_atom_iff s Γ .goal
+  rw [tbAsymModel_equiv_eq] at h
   change _ ↔ ∃ str : CoalitionStrategy (tbStruct G) Γ,
     (∀ a (ha : a ∈ Γ), IsUniformStrategy (asymEquiv G v₀ a) (str a ha)) ∧
     ∀ t, (t = s ∨ everyoneRel (asymEquiv G v₀) Γ s t) →

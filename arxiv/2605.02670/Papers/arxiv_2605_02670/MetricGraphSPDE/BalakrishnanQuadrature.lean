@@ -43,27 +43,26 @@ $L^{-\beta} = (\kappa^2 - \Delta)^{-\beta}$ from Section 2.3 and Section 4.1 of
 
 ## Main declarations
 
-- `Papers.«arxiv-2605.02670».MetricGraph.maternShiftedResolvent`,
-  `Papers.«arxiv-2605.02670».MetricGraph.maternWeightedResolvent`
-- `Papers.«arxiv-2605.02670».MetricGraph.balakrishnanPaperConst`,
-  `Papers.«arxiv-2605.02670».MetricGraph.balakrishnanPaperCI`,
-  `Papers.«arxiv-2605.02670».MetricGraph.balakrishnanPaperCL`
-- `Papers.«arxiv-2605.02670».MetricGraph.balakrishnanDirectOp`,
-  `Papers.«arxiv-2605.02670».MetricGraph.balakrishnanPaperOp`,
-  `Papers.«arxiv-2605.02670».MetricGraph.balakrishnanPaperOp_eq_balakrishnanDirectOp`
-- `Papers.«arxiv-2605.02670».MetricGraph.norm_maternNegRpowAction_sub_balakrishnanPaperOp_le`,
-  `Papers.«arxiv-2605.02670».MetricGraph.exists_balakrishnanPaperOp_error_le`,
-  `Papers.«arxiv-2605.02670».MetricGraph.not_balakrishnanPaper_unnegated_lower_limit_nonempty`
+- `Papers.arxiv_2605_02670.MetricGraph.maternShiftedResolvent`,
+  `Papers.arxiv_2605_02670.MetricGraph.maternWeightedResolvent`
+- `Papers.arxiv_2605_02670.MetricGraph.balakrishnanPaperConst`,
+  `Papers.arxiv_2605_02670.MetricGraph.balakrishnanPaperCI`,
+  `Papers.arxiv_2605_02670.MetricGraph.balakrishnanPaperCL`
+- `Papers.arxiv_2605_02670.MetricGraph.balakrishnanDirectOp`,
+  `Papers.arxiv_2605_02670.MetricGraph.balakrishnanPaperOp`,
+  `Papers.arxiv_2605_02670.MetricGraph.balakrishnanPaperOp_eq_balakrishnanDirectOp`
+- `Papers.arxiv_2605_02670.MetricGraph.norm_maternNegRpowAction_sub_balakrishnanPaperOp_le`,
+  `Papers.arxiv_2605_02670.MetricGraph.exists_balakrishnanPaperOp_error_le`,
+  `Papers.arxiv_2605_02670.MetricGraph.not_balakrishnanPaper_unnegated_lower_limit_nonempty`
 
 ## Source correspondence
 
-- `main.tex`:
-  - Section 2.3 (`\eqref{eq:balakrishnan_integral}`, `\eqref{eq:balakrishnan_quadrature}`,
-    `\eqref{eq:coefficients}`).
-  - Section 4.1 (quadrature step $k$ and truncation counts $K^-, K^+$).
+* `main.tex`:
+  - Section 2.3 (Eqs. (2)–(4), lines 149–165).
+  - Section 4.1 (quadrature step $k$ and truncation counts $K^-, K^+$, line 433).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,6 +77,7 @@ variable {V BEdge : Type*} [Fintype BEdge]
 
 /-- Lax--Milgram shifted Matérn resolvent $(L + s I)^{-1} : L^2(\Gamma) \to L^2(\Gamma)$ for
 $\kappa \ne 0$ and $s \ge 0$. -/
+@[expose, nolint defsWithUnderscore]
 def maternShiftedResolvent [Finite V] (G : MetricGraph V BEdge Empty) (κ s : ℝ)
     (hκ : κ ≠ 0) (hs : 0 ≤ s) : G.GraphL2 →L[ℝ] G.GraphL2 :=
   (isCoercive_shiftedMaternForm G hκ hs).formSolutionOperator FormDomain.toL2
@@ -89,6 +89,7 @@ lemma maternShiftedResolvent_def [Finite V] (G : MetricGraph V BEdge Empty) (κ 
 
 /-- Lax--Milgram weighted Matérn resolvent $(c_I I + c_L L)^{-1} : L^2(\Gamma) \to L^2(\Gamma)$
 for $c_I > 0$ and $c_L > 0$. -/
+@[expose, nolint defsWithUnderscore]
 def maternWeightedResolvent [Finite V] (G : MetricGraph V BEdge Empty) (κ cI cL : ℝ)
     (hcI : 0 < cI) (hcL : 0 < cL) : G.GraphL2 →L[ℝ] G.GraphL2 :=
   (isCoercive_weightedMaternForm G κ hcI hcL).formSolutionOperator FormDomain.toL2
@@ -151,8 +152,7 @@ private lemma sin_pi_mul_pos {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) :
   Real.sin_pos_of_pos_of_lt_pi (mul_pos Real.pi_pos hβ0) (by nlinarith [Real.pi_pos])
 
 /-- **Balakrishnan integral identity on every eigenmode**
-(Equation `\eqref{eq:balakrishnan_integral}`, log-substituted form): for $\kappa \ne 0$ and
-$\beta \in (0, 1)$,
+(Eq. (2), log-substituted form): for $\kappa \ne 0$ and $\beta \in (0, 1)$,
 $L^{-\beta} e_n = \frac{\sin(\pi\beta)}{\pi} \int_{\mathbb{R}}
 e^{(1 - \beta) y} (L + e^y I)^{-1} e_n\,dy$. -/
 theorem maternNegRpowAction_apply_basis_eq_integral [Finite V] [Nonempty BEdge]
@@ -174,7 +174,7 @@ theorem maternNegRpowAction_apply_basis_eq_integral [Finite V] [Nonempty BEdge]
     maternNegRpowAction_apply_basis G hκ hβ0.le n]
 
 /-- **Balakrishnan integral identity on every eigenmode** in the original positive half-line
-parameter $s \in (0, \infty)$ (Equation `\eqref{eq:balakrishnan_integral}`):
+parameter $s \in (0, \infty)$ (Eq. (2)):
 $L^{-\beta} e_n = \frac{\sin(\pi\beta)}{\pi} \int_0^\infty s^{-\beta} (L + s I)^{-1} e_n\,ds$. -/
 theorem maternNegRpowAction_apply_basis_eq_setIntegral [Finite V] [Nonempty BEdge]
     (G : MetricGraph V BEdge Empty) {κ β : ℝ} (hκ : κ ≠ 0) (hβ0 : 0 < β) (hβ1 : β < 1) (n : ℕ) :
@@ -199,17 +199,16 @@ theorem maternNegRpowAction_apply_basis_eq_setIntegral [Finite V] [Nonempty BEdg
   rw [h_eq]
   exact maternNegRpowAction_apply_basis_eq_integral G hκ hβ0 hβ1 n
 
-/-- Paper constant $c_{\mathrm{const}} = \frac{\pi}{2 k \sin(\pi \beta)}$ from Equation
-`\eqref{eq:coefficients}`. -/
-def balakrishnanPaperConst (β k : ℝ) : ℝ :=
+/-- Paper constant $c_{\mathrm{const}} = \frac{\pi}{2 k \sin(\pi \beta)}$ from Eq. (4). -/
+@[expose, nolint defsWithUnderscore] def balakrishnanPaperConst (β k : ℝ) : ℝ :=
   Real.pi / (2 * k * Real.sin (Real.pi * β))
 
 lemma balakrishnanPaperConst_def (β k : ℝ) :
     balakrishnanPaperConst β k = Real.pi / (2 * k * Real.sin (Real.pi * β)) := rfl
 
 /-- Step-dependent identity coefficient $c_I^{(l)} = c_{\mathrm{const}} e^{-2 \beta l k}$
-from Equation `\eqref{eq:coefficients}`. -/
-def balakrishnanPaperCI (β k : ℝ) (l : ℤ) : ℝ :=
+from Eq. (4). -/
+@[expose, nolint defsWithUnderscore] def balakrishnanPaperCI (β k : ℝ) (l : ℤ) : ℝ :=
   balakrishnanPaperConst β k * Real.exp (-2 * β * ((l : ℝ) * k))
 
 lemma balakrishnanPaperCI_def (β k : ℝ) (l : ℤ) :
@@ -217,8 +216,8 @@ lemma balakrishnanPaperCI_def (β k : ℝ) (l : ℤ) :
       balakrishnanPaperConst β k * Real.exp (-2 * β * ((l : ℝ) * k)) := rfl
 
 /-- Step-dependent Matérn operator coefficient $c_L^{(l)} = c_I^{(l)} e^{2 l k}$
-from Equation `\eqref{eq:coefficients}`. -/
-def balakrishnanPaperCL (β k : ℝ) (l : ℤ) : ℝ :=
+from Eq. (4). -/
+@[expose, nolint defsWithUnderscore] def balakrishnanPaperCL (β k : ℝ) (l : ℤ) : ℝ :=
   balakrishnanPaperCI β k l * Real.exp (2 * ((l : ℝ) * k))
 
 lemma balakrishnanPaperCL_def (β k : ℝ) (l : ℤ) :
@@ -293,6 +292,7 @@ theorem sum_inv_balakrishnanPaperCI_add_mul_eq {β k : ℝ} (hβ0 : 0 < β) (hβ
 /-- Direct Balakrishnan--sinc resolvent quadrature operator
 $\frac{\sin(\pi\beta)}{\pi} k \sum_{l = -M}^{N} e^{(1-\beta) l k} (L + e^{l k} I)^{-1}$
 constructed from genuine Lax--Milgram resolvents. -/
+@[expose, nolint defsWithUnderscore]
 def balakrishnanDirectOp [Finite V] (G : MetricGraph V BEdge Empty)
     (κ β k : ℝ) (M N : ℕ) (hκ : κ ≠ 0) : G.GraphL2 →L[ℝ] G.GraphL2 :=
   (Real.sin (Real.pi * β) / Real.pi) •
@@ -308,9 +308,9 @@ lemma balakrishnanDirectOp_def [Finite V] (G : MetricGraph V BEdge Empty)
           Real.exp ((1 - β) * ((l : ℝ) * k)) •
             maternShiftedResolvent G κ (Real.exp ((l : ℝ) * k)) hκ (Real.exp_pos _).le) := rfl
 
-/-- Paper's weighted-resolvent Balakrishnan quadrature operator (Section 2.3--2.4, Equation
-`\eqref{eq:coefficients}`):
+/-- Paper's weighted-resolvent Balakrishnan quadrature operator (Section 2.3--2.4, Eq. (4)):
 $\sum_{l = -K^-}^{K^+} (c_I^{(l)} I + c_L^{(l)} L)^{-1}$. -/
+@[expose, nolint defsWithUnderscore]
 def balakrishnanPaperOp [Finite V] (G : MetricGraph V BEdge Empty)
     (κ β k : ℝ) (K_minus K_plus : ℕ) (hβ0 : 0 < β) (hβ1 : β < 1) (hk : 0 < k) :
     G.GraphL2 →L[ℝ] G.GraphL2 :=
@@ -351,9 +351,8 @@ theorem balakrishnanPaperOp_apply_basis [Finite V] [Nonempty BEdge]
   rw [← Finset.sum_smul,
     sum_inv_balakrishnanPaperCI_add_mul_eq hβ0 hβ1 hk K_minus K_plus (maternEigval_pos G hκ n)]
 
-/-- **Exact operator equivalence** between Equations `\eqref{eq:balakrishnan_quadrature}` and
-`\eqref{eq:coefficients}` (with effective log-step $2k$ and swapped truncation counts):
-`balakrishnanPaperOp G κ β k K_minus K_plus ... =
+/-- **Exact operator equivalence** between Eqs. (3) and (4) (with effective log-step $2k$ and
+swapped truncation counts): `balakrishnanPaperOp G κ β k K_minus K_plus ... =
 balakrishnanDirectOp G κ β (2 * k) K_plus K_minus ...`. -/
 theorem balakrishnanPaperOp_eq_balakrishnanDirectOp [Finite V] [Nonempty BEdge]
     (G : MetricGraph V BEdge Empty) {κ β k : ℝ} (K_minus K_plus : ℕ)
@@ -438,11 +437,11 @@ theorem norm_maternNegRpowAction_sub_balakrishnanDirectOp_le [Finite V] [Nonempt
   exact h_err.trans (mul_le_mul_of_nonneg_left hr_le (by positivity))
 
 /-- **Exponential convergence of the paper's quadrature operator `balakrishnanPaperOp` (Section 2.3
-and Section 4.1)**: with step parameter $k$ (so effective log-step $2k$ in Equation
-`\eqref{eq:coefficients}`), for $\kappa \ne 0$, $0 < \beta < 1$, $0 \le r < 2\beta$,
-$0 < k \le k_0 / 2$, $K^+ \ge \pi^2 / (4 (1 - \beta) k^2)$, and
-$K^- \ge \pi^2 / (4 (\beta - r / 2) k^2)$ (note: Section 4.1 chooses $r = 0$, giving
-$K^- = \lceil \pi^2 / (4 \beta k^2)\rceil$ and $K^+ = \lceil \pi^2 / (4 (1 - \beta) k^2)\rceil$),
+and Section 4.1)**: with step parameter $k$ (so effective log-step $2k$ in Eq. (4)), for
+$\kappa \ne 0$, $0 < \beta < 1$, $0 \le r < 2\beta$, $0 < k \le k_0 / 2$,
+$K^+ \ge \pi^2 / (4 (1 - \beta) k^2)$, and $K^- \ge \pi^2 / (4 (\beta - r / 2) k^2)$
+(note: Section 4.1 chooses $r = 0$, giving $K^- = \lceil \pi^2 / (4 \beta k^2)\rceil$ and
+$K^+ = \lceil \pi^2 / (4 (1 - \beta) k^2)\rceil$),
 $\|L^{-\beta} - \sum_{l = -K^-}^{K^+} (c_I^{(l)} I + c_L^{(l)} L)^{-1}\| \le
 C(\beta, r, \kappa^2, k_0)\, e^{-\pi^2 / (2k)}\, \kappa^{-r}$. -/
 theorem norm_maternNegRpowAction_sub_balakrishnanPaperOp_le [Finite V] [Nonempty BEdge]
@@ -511,11 +510,10 @@ theorem norm_balakrishnanPaperOp_le [Finite V] [Nonempty BEdge]
       Real.rpow_le_rpow_of_nonpos hk2_pos (sq_le_maternEigval G κ n) (neg_nonpos.mpr hβ0.le)
     exact hstab.trans (mul_le_mul_of_nonneg_left hr_le (Real.exp_pos _).le)
 
-/-- **Erratum witness (Section 2.3 vs. Section 4.1)**: for the Section 4.1 parameter choice
+/-- **Quadrature-limit witness (Section 2.3 vs. Section 4.1)**: for the Section 4.1 parameter choice
 $\beta = 3/8$, $k = 1$, and $K^- = \lceil \pi^2 / (4 k^2 \beta)\rceil$,
 $K^+ = \lceil \pi^2 / (4 k^2 (1 - \beta))\rceil$, one has $K^+ < K^-$, so the un-negated
-summation interval $[K^-, K^+]$ appearing in Equation `\eqref{eq:balakrishnan_quadrature}` is empty.
--/
+summation interval $[K^-, K^+]$ appearing in Eq. (3) is empty. -/
 theorem not_balakrishnanPaper_unnegated_lower_limit_nonempty :
     let β : ℝ := 3 / 8
     let k : ℝ := 1

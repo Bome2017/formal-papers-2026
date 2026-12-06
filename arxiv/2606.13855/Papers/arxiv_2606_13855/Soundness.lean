@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+import Mathlib.Algebra.Order.Group.Multiset
 public import Papers.arxiv_2606_13855.BaseExtension
 
 /-!
@@ -63,7 +64,7 @@ and the base-extension soundness theorem from Appendix A of Ekaterina Piotrovska
 ## Source correspondence
 
 - `arxiv_main.tex`:
-  - Appendix A (`\label{app:a}`, lines 994–1028): `LLProvable`, `Base.ContextSupports.*`,
+  - Appendix A (lines 994–1028): `LLProvable`, `Base.ContextSupports.*`,
     `soundness_in_base`, `soundness`
   - Simulation base structural formulas (lines 1031–1095): `LLProvable.perpQuestToBangPerp`,
     `LLProvable.isStructFormula`, `LLProvable.wk_struct`, `LLProvable.ctr_struct`,
@@ -71,13 +72,19 @@ and the base-extension soundness theorem from Appendix A of Ekaterina Piotrovska
 
 ## Formalization Notes
 
-Soundness relies on the structural-preserving base extension relation
-`Base.IsExtension` formalized in `BaseExtension.lean`; under the literal definition of base
-extensions in `arXiv:2606.13855v1` (lines 347–349), exponential soundness fails (see
-`README.md#formalization-notes`).
+1. Soundness relies on the structural-preserving base extension relation
+   `Base.IsExtension` formalized in `BaseExtension.lean`; under the literal definition of base
+   extensions in `arXiv:2606.13855v1` (lines 347–349), exponential soundness fails (see
+   `README.md#formalization-notes`).
+2. Because linear negation `(-)^\bot` is formalized as a primitive connective of `Formula`
+   (matching `arxiv_main.tex`, lines 152–161) rather than a syntactic De Morgan involution,
+   `LLProvable` includes `perpQuestToBangPerp : {(?φ)^\bot} ⊢ !(φ^\bot)` so that the structural
+   rules on `(?β)^\bot` in the simulation base (Definition A.11, line 1031) translate into
+   `LLProvable` and completeness holds (`ErrataCounterexamples.lean` shows this rule is
+   independent of the remaining constructors).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_13855
 
@@ -216,6 +223,7 @@ theorem quest_perp_bang_perp (φ : Formula At) : LLProvable {φ.quest} φ.perp.b
   rwa [heq] at h
 
 /-- A formula is *structural* if it has the shape `!β` or `(?β)^\bot` for some formula `β`. -/
+@[expose]
 def isStructFormula (χ : Formula At) : Prop :=
   (∃ β, χ = Formula.bang β) ∨ (∃ β, χ = (Formula.quest β).perp)
 
@@ -545,7 +553,7 @@ theorem ContextSupports.tensorElim {B : Base At Atom} {Γ Δ : Multiset (Formula
 
 /-- Semantic multiplicative unit introduction: `∅ ⊩_B^∅ 1`. -/
 theorem ContextSupports.oneIntro (B : Base At Atom) : B.ContextSupports 0 0 .one := by
-  rw [contextSupports_zero_iff, supports_one_iff]
+  rw [B.contextSupports_zero_iff, B.supports_one_iff]
   intro C _ K hK
   simpa using hK
 
@@ -704,7 +712,7 @@ theorem ContextSupports.oplusElim {B : Base At Atom} {Γ Δ : Multiset (Formula 
 /-- Semantic additive truth introduction: `Γ ⊩_B^L ⊤`. -/
 theorem ContextSupports.topIntro (B : Base At Atom) (Γ : Multiset (Formula Atom))
     (L : Multiset Atom) : B.ContextSupports Γ L .top := by
-  rw [contextSupports_def]
+  rw [B.contextSupports_def]
   intro C _ K _
   exact C.supports_top (L + K)
 

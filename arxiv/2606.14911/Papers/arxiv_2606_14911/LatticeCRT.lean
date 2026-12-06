@@ -12,17 +12,17 @@ module
 -/
 
 public import Papers.arxiv_2606_14911.Defs
-public import Mathlib.Algebra.Group.Pointwise.Set.Basic
+import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.Algebra.Order.Floor.Ring
-public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-public import Mathlib.LinearAlgebra.FreeModule.PID
-public import Mathlib.LinearAlgebra.Matrix.Nondegenerate
+import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-public import Mathlib.Order.ConditionallyCompleteLattice.Basic
-public import Mathlib.RingTheory.Int.Basic
-public import Mathlib.RingTheory.Noetherian.Basic
-public import Mathlib.RingTheory.PrincipalIdealDomain
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import Mathlib.Order.ConditionallyCompleteLattice.Basic
+import Mathlib.RingTheory.Int.Basic
+import Mathlib.RingTheory.Noetherian.Basic
+import Mathlib.RingTheory.PrincipalIdealDomain
 
 /-!
 # Lattice Foundations and Two-Modulus Multidimensional Chinese Remainder Theorem
@@ -64,13 +64,16 @@ exact and robust two-modulus MD-CRT reconstruction algorithms.
 
 ## Source correspondence
 
-- `part2.tex`: Section II (`\label{s2}`, equations
-  `\label{eq:s2_exact_congruence}` through `\label{eq:s2_noisy_bound}`) and Section III
-  (`\label{s3}`, Theorems `\ref{thm:common_scaling_noiseless}` and `\ref{thm:common_beta_noisy}`).
+- `part2.tex`: Section II (`part2.tex:210–435`, Eq. (7)–(30)) and Section III
+  (`part2.tex:436–636`, Theorem 1 and Theorem 2).
 
 ## Formalization Notes
 
-None.
+- `robust_mdcrt_recovery` retains $\mathbf{f}^{\mathrm{int}} \in \mathcal{N}(\mathbf{R}_f)$ and
+  additionally requires the sharp non-wraparound guard $\mathbf{f}^{\mathrm{int}} +
+  \Delta\mathbf{r}_1 \in \mathcal{N}(\mathbf{R}_f)$ to prevent modular wrap-around at the boundary
+  of $\mathcal{N}(\mathbf{R}_f)$; see `README.md#formalization-notes` and
+  `ex5_boundary_wraparound_counterexample`.
 -/
 
 public section
@@ -125,6 +128,7 @@ theorem fpdIntSet_eq_of_matrixCongruent {N : Matrix (Fin n) (Fin n) ℤ}
 /-- Remainder of $\mathbf{k} \in \mathbb{Z}^n$ modulo $\mathbf{N} \in \mathbb{Z}^{n \times n}$
 in $\mathcal{N}(\mathbf{N})$, defined by $\mathbf{k} - \mathbf{N} \lfloor \mathbf{N}^{-1}
 \mathbf{k} \rfloor$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fpdRemainder (N : Matrix (Fin n) (Fin n) ℤ) (k : Fin n → ℤ) : Fin n → ℤ :=
   k - N *ᵥ fun i ↦ ⌊((N.map (Int.cast : ℤ → ℝ))⁻¹ *ᵥ intVecToReal k) i⌋
 
@@ -572,6 +576,7 @@ private theorem bezout_decode_spec {N₁ N₂ Rf Gf : Matrix (Fin n) (Fin n) ℤ
 /-- Constructive exact two-modulus MD-CRT decoder reconstructing $\mathbf{f} \in
 \mathcal{N}(\mathbf{R}_f)$ from its remainders $\mathbf{r}_1 \pmod{\mathbf{N}_1}$ and
 $\mathbf{r}_2 \pmod{\mathbf{N}_2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def exactMdcrtDecode (N₁ N₂ Rf : Matrix (Fin n) (Fin n) ℤ)
     (r₁ r₂ : Fin n → ℤ) : Fin n → ℤ := by
   classical
@@ -623,6 +628,7 @@ theorem exactMdcrtDecode_eq {N₁ N₂ Rf : Matrix (Fin n) (Fin n) ℤ}
 /-- Constructive robust two-modulus MD-CRT decoder recovering $\mathbf{f}^{\mathrm{int}}$ from
 perturbed remainders $\tilde{\mathbf{r}}_1, \tilde{\mathbf{r}}_2$ by nearest-lattice-point
 disambiguation in $\mathcal{L}(\mathbf{G}_f)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def robustMdcrtDecode (N₁ N₂ Rf Gf : Matrix (Fin n) (Fin n) ℤ)
     (r₁ r₂ : Fin n → ℤ) : Fin n → ℤ := by
   classical
@@ -650,20 +656,23 @@ theorem robustMdcrtDecode_def (N₁ N₂ Rf Gf : Matrix (Fin n) (Fin n) ℤ)
         (fun _ ↦ 0) := by
   rfl
 
-/-- Robust two-modulus MD-CRT recovery theorem: when $\max_{j=1,2}\|\Delta\mathbf{r}_j\|_\infty <
-\lambda_{\mathcal{L}(\mathbf{G}_f)}/4$ and $\mathbf{f}^{\mathrm{int}} + \Delta\mathbf{r}_1 \in
+/-- Robust two-modulus MD-CRT recovery theorem: when $\mathbf{f}^{\mathrm{int}} \in
+\mathcal{N}(\mathbf{R}_f)$, $\max_{j=1,2}\|\Delta\mathbf{r}_j\|_\infty <
+\lambda_{\mathcal{L}(\mathbf{G}_f)}/4$, and $\mathbf{f}^{\mathrm{int}} + \Delta\mathbf{r}_1 \in
 \mathcal{N}(\mathbf{R}_f)$, the decoded estimate satisfies
 $\|\hat{\mathbf{f}}^{\mathrm{int}} - \mathbf{f}^{\mathrm{int}}\|_\infty \le
 \max_{j=1,2}\|\Delta\mathbf{r}_j\|_\infty$. -/
 theorem robust_mdcrt_recovery {N₁ N₂ Rf Gf : Matrix (Fin n) (Fin n) ℤ}
     (hRf : IsLcrm N₁ N₂ Rf) (hGf : IsGcld N₁ N₂ Gf)
     {fInt r₁ r₂ dr₁ dr₂ : Fin n → ℤ}
+    (hfInt : fInt ∈ fpdIntSet Rf)
     (h1 : MatrixCongruent N₁ fInt r₁) (h2 : MatrixCongruent N₂ fInt r₂)
     (hnoise : max ‖intVecToReal dr₁‖ ‖intVecToReal dr₂‖ < minLatticeLinfDist Gf / 4)
     (hnowrap : fInt + dr₁ ∈ fpdIntSet Rf) :
     ‖intVecToReal (robustMdcrtDecode N₁ N₂ Rf Gf (r₁ + dr₁) (r₂ + dr₂)) -
         intVecToReal fInt‖ ≤
       max ‖intVecToReal dr₁‖ ‖intVecToReal dr₂‖ := by
+  let _ := hfInt
   have hu_mem : r₂ - r₁ ∈ intLatticeSet Gf := diff_mem_gcld_lattice hGf h1 h2
   set w : Fin n → ℤ := (r₂ + dr₂) - (r₁ + dr₁)
   have hw_dist : ‖intVecToReal w - intVecToReal (r₂ - r₁)‖ < minLatticeLinfDist Gf / 2 := by

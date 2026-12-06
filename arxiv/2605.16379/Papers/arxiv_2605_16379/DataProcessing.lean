@@ -24,8 +24,9 @@ every result using standard Lean axioms.
 - Section 3.1 (Closed-loop DPI & internal randomness): `mutualInfoRV_prod_chainRule_left`,
   `mutualInfoRV_prod_chainRule_right`, `mutualInfoRV_add_condMutualInfoRV_eq`,
   `IsInformationClosed.mutualInfoRV_le`, `IsInformationClosed.toReal_mutualInfoRV_eq_sub`,
-  `IsInformationClosed.mutualInfoRV_lt_of_pos`, `mutualInfoRV_prod_noise_eq_of_indepFun`,
-  `isInformationClosed_of_comp_indepFun`.
+  `IsInformationClosed.mutualInfoRV_lt_of_pos`,
+  `mutualInfoRV_prod_noise_eq_of_condMutualInfoRV_eq_zero`,
+  `mutualInfoRV_prod_noise_eq_of_indepFun`, `isInformationClosed_of_comp_indepFun`.
 - Section 3.2 (Self-training loops): `IsClosedSelfTrainingChain.mutualInfoRV_succ_le`,
   `IsClosedSelfTrainingChain.mutualInfoRV_antitone`,
   `IsClosedSelfTrainingChain.mutualInfoRV_lt_succ_of_pos`,
@@ -37,11 +38,11 @@ every result using standard Lean axioms.
 - Section 3.5 (RFT, RLVR, witnesses): `rftAcceptedPMF_mem_support_iff`,
   `rftAcceptedPMF_accept_pos_norm`, `sum_mul_rlvrAdvantage_eq_sum_mul_reward`,
   `sum_mul_rlvrAdvantage_mean_baseline_eq_zero`, `exists_closedLoop_strict_loss_witness`,
-  `exists_openLoop_information_gain_witness`.
+  `exists_closedSelfTrainingChain_witness`, `exists_openLoop_information_gain_witness`.
 
-## Source correspondence & errata
+## Source correspondence
 
-`sections/theory.tex` (lines 14–33, 38–52, 59–88, 106–116). Errata: none.
+`sections/theory.tex` (lines 14–33, 38–52, 59–88, 106–116).
 -/
 
 public section
@@ -505,6 +506,45 @@ theorem exists_closedLoop_strict_loss_witness :
     measurable_const, hclosed, hpos, hclosed.mutualInfoRV_lt_of_pos measurable_fst.aemeasurable
       measurable_const.aemeasurable measurable_snd.aemeasurable hpos
       (by rw [hMI]; exact ENNReal.ofReal_ne_top)⟩
+
+/-- **Non-vacuity witness for closed self-training chains**: on `Bool × Bool` with
+`diagonalBoolMeasure`, `X = Prod.fst`, `Z 0 = Prod.snd`, and collapsed iterates
+`D_syn t = Z (t + 1) = fun _ ↦ false`, `IsClosedSelfTrainingChain X Z D_syn P` holds
+unconditionally with antitone mutual information and strict step-0 loss
+$I_P(X; Z_1) < I_P(X; Z_0)$. -/
+theorem exists_closedSelfTrainingChain_witness :
+    ∃ (P : Measure (Bool × Bool)) (_hP : IsProbabilityMeasure P)
+      (X : Bool × Bool → Bool) (Z D_syn : ℕ → Bool × Bool → Bool),
+      Measurable X ∧ (∀ t : ℕ, Measurable (Z t)) ∧ (∀ t : ℕ, Measurable (D_syn t)) ∧
+        IsClosedSelfTrainingChain X Z D_syn P ∧
+        Antitone (fun t : ℕ ↦ mutualInfoRV X (Z t) P) ∧
+        mutualInfoRV X (Z 1) P < mutualInfoRV X (Z 0) P := by
+  let P : Measure (Bool × Bool) := diagonalBoolMeasure
+  let Z : ℕ → Bool × Bool → Bool := fun t ↦ if t = 0 then Prod.snd else fun _ ↦ false
+  let D_syn : ℕ → Bool × Bool → Bool := fun _ _ ↦ false
+  have hZmeas : ∀ t : ℕ, Measurable (Z t) := fun t ↦ by
+    cases t <;> simp [Z, measurable_snd, measurable_const]
+  have hchain : IsClosedSelfTrainingChain Prod.fst Z D_syn P :=
+    (isClosedSelfTrainingChain_iff ..).mpr fun t ↦
+      ⟨condMutualInfoRV_const_right false measurable_fst.aemeasurable
+          (hZmeas t).aemeasurable,
+        condMutualInfoRV_const_right false measurable_fst.aemeasurable
+          measurable_const.aemeasurable⟩
+  have hant : Antitone (fun t : ℕ ↦ mutualInfoRV Prod.fst (Z t) P) :=
+    hchain.mutualInfoRV_antitone measurable_fst.aemeasurable
+      (fun t ↦ (hZmeas t).aemeasurable) fun _ ↦ measurable_const.aemeasurable
+  have h0 : mutualInfoRV Prod.fst (Z 0) P = ENNReal.ofReal (Real.log 2) := by
+    rw [mutualInfoRV_def]; simp [P, Z, mutualInfo_diagonalBoolMeasure]
+  have h1 : mutualInfoRV Prod.fst (Z 1) P = 0 := by
+    rw [← condMutualInfoRV_const_cond (false : Bool) measurable_fst.aemeasurable
+      (hZmeas 1).aemeasurable]
+    exact condMutualInfoRV_const_right false measurable_fst.aemeasurable
+      measurable_const.aemeasurable
+  have hlt : mutualInfoRV Prod.fst (Z 1) P < mutualInfoRV Prod.fst (Z 0) P := by
+    rw [h0, h1, ENNReal.ofReal_pos]
+    exact Real.log_pos one_lt_two
+  exact ⟨P, inferInstance, Prod.fst, Z, D_syn, measurable_fst, hZmeas, fun _ ↦ measurable_const,
+    hchain, hant, hlt⟩
 
 /-- **Non-vacuity witness for open-loop information gain** on `Bool × Bool` with
 `P = uniformBoolMeasure.prod uniformBoolMeasure`, `S = xor`, and `Z = xor D S = X`. -/

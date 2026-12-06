@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+import Mathlib.Algebra.Order.Group.Multiset
 public import Papers.arxiv_2606_13855.PhaseToBase
 
 /-!
@@ -89,7 +90,7 @@ Section 3.1 of Ekaterina Piotrovskaya, *From Phase Semantics to Base-extension S
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -100,6 +101,7 @@ universe u
 /-! ### Additive Natural Numbers `(ℕ, +, 0)` with `⊥ = {0, 1}` -/
 
 /-- The pole `⊥ = {0, 1}` in `(ℕ, +, 0)`. -/
+@[expose]
 def natZeroOneBot : Set (Multiplicative ℕ) :=
   {Multiplicative.ofAdd 0, Multiplicative.ofAdd 1}
 
@@ -121,6 +123,7 @@ theorem phaseOrth_natZeroOne_zero :
   simp [natZeroOneBot]
 
 /-- The phase space `(ℕ, +, 0)` with pole `⊥ = {0, 1}` and trivial submonoid `J = ⊥`. -/
+@[expose]
 def natZeroOnePhaseSpace : PhaseSpace (Multiplicative ℕ) where
   botSet := natZeroOneBot
   J := ⊥
@@ -226,6 +229,7 @@ theorem isFact_natZeroOne_iff (X : Set (Multiplicative ℕ)) :
     · exact natZeroOnePhaseSpace.isFact_univ
 
 /-- The phase model `(ℕ, ⊥ = {0, 1}, v)` for an arbitrary valuation `v`. -/
+@[expose]
 def natZeroOnePhaseModel {At : Type u} (v : At → natZeroOnePhaseSpace.Fact) :
     PhaseModel At (Multiplicative ℕ) where
   toPhaseSpace := natZeroOnePhaseSpace
@@ -430,14 +434,17 @@ theorem set_mul (x y : InterSet α) : (x * y).set = x.set ∩ y.set := rfl
 end InterSet
 
 /-- The pole `⊥ = {∅}` in `(𝒫({false, true}), ∩, {false, true})`. -/
+@[expose]
 def powersetBoolBot : Set (InterSet Bool) :=
   {⟨∅⟩}
 
 /-- The fact `{∅, {false}}` in `(𝒫({false, true}), ∩, {false, true})`. -/
+@[expose]
 def powersetBoolFactA : Set (InterSet Bool) :=
   {⟨∅⟩, ⟨{false}⟩}
 
 /-- The fact `{∅, {true}}` in `(𝒫({false, true}), ∩, {false, true})`. -/
+@[expose]
 def powersetBoolFactB : Set (InterSet Bool) :=
   {⟨∅⟩, ⟨{true}⟩}
 
@@ -527,6 +534,7 @@ theorem phaseOrth_powersetBool_factB :
 /-- The phase space `(𝒫({false, true}), ∩, {false, true})` with pole `⊥ = {∅}`.
 Since every element of `InterSet Bool` is idempotent (`x * x = x`), `J = ⊤` satisfies weak
 idempotence. -/
+@[expose]
 def powersetBoolPhaseSpace : PhaseSpace (InterSet Bool) where
   botSet := powersetBoolBot
   J := ⊤
@@ -678,6 +686,7 @@ theorem isFact_powersetBool_iff (X : Set (InterSet Bool)) :
 
 /-- First phase model `P₁` on `powersetBoolPhaseSpace` with valuation `v₁(a) = 𝒫({a, b})` for all
 atoms `a`. -/
+@[expose]
 def powersetBoolModel1 (At : Type u) : PhaseModel At (InterSet Bool) where
   toPhaseSpace := powersetBoolPhaseSpace
   val _ := PhaseSpace.Fact.top powersetBoolPhaseSpace
@@ -863,11 +872,13 @@ theorem powersetBoolModel1_supports_bot_perp_top (At : Type u) :
   exact hbot
 
 /-- The fact `{∅, {false}}` as a `powersetBoolPhaseSpace.Fact`. -/
+@[expose]
 def powersetBoolFactAFact : powersetBoolPhaseSpace.Fact :=
   ⟨powersetBoolFactA, (isFact_powersetBool_iff powersetBoolFactA).mpr (Or.inr (Or.inl rfl))⟩
 
 /-- Second phase model `P₂` on `powersetBoolPhaseSpace` with valuation `v₂(a) = {∅, {a}}` for all
 atoms `a`. -/
+@[expose]
 def powersetBoolModel2 (At : Type u) : PhaseModel At (InterSet Bool) where
   toPhaseSpace := powersetBoolPhaseSpace
   val _ := powersetBoolFactAFact
@@ -889,6 +900,7 @@ theorem definableFacts_powersetBoolModel2 {At : Type u} [Nonempty At] :
   · refine ⟨.top, SetLike.ext' h.symm⟩
 
 /-- The definable fact `{∅, {false}}` in `powersetBoolModel2 At` for a nonempty atom type `At`. -/
+@[expose]
 def powersetBoolModel2FactA {At : Type u} [Nonempty At] :
     (powersetBoolModel2 At).DefinableFact :=
   ⟨powersetBoolFactAFact, Nonempty.elim ‹Nonempty At› (fun a ↦ ⟨Formula.atom a, rfl⟩)⟩

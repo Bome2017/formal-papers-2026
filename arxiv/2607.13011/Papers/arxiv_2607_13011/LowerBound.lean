@@ -333,14 +333,14 @@ private theorem cappedMaxDeg_plantedIndepHypergraph_eq {r : ℕ} (hr : 1 ≤ r)
           card_le_card hmap_sub
     exact hdeg_ge.trans (degree_induce_le_cappedMaxDeg _ hDC hDcard u)
 
-/-- **Remark 1 (Near-Tightness of Lemma 1)** (`remark:containerLemmaTightness`,
-`main.tex:466-473`): on the planted-IS hypergraph `H = plantedIndepHypergraph (r + 1) A` with
+/-- **Remark 1 (Near-Tightness of Lemma 1)** (`main.tex:466-473`): for all `ρ ∈ (0, 1)`, on the
+planted-IS hypergraph `H = plantedIndepHypergraph (r + 1) A` with
 `|A| = ⌊(1 - 4 r! ε / ρ^(r + 1)) ρ n⌋₊` (which is `ε`-far from having a `ρ n`-independent set),
 running Algorithm 1 on `I = A` with `cap = ⌈ρ n⌉₊` satisfies
 `|C_t(A)| ≥ (ρ - 16 r! ε t / ρ^(r - 1)) * n` for every `t` with `(r * t : ℝ) ≤ 4 r! ε n / ρ^r - 1`
-(covering both regimes `t ≤ 1 / (2 ρ)` and `t > 1 / (2 ρ)`). -/
+(covering both regimes `t < 1 / (2 ρ)` and `t ≥ 1 / (2 ρ)`). -/
 theorem containerLemma_tightness_example {r n : ℕ} (hr : 1 ≤ r) {ρ ε : ℝ}
-    (hρ0 : 0 < ρ) (hρ_small : ρ ≤ 1 / 6) (hε0 : 0 < ε) (hn : 0 < n)
+    (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hε0 : 0 < ε) (hn : 0 < n)
     (hδ_small : ((r + 1 : ℕ) : ℝ) * (4 * (r.factorial : ℝ) * ε / ρ ^ (r + 1)) ≤ 1)
     (hq_small : ((r + 1 : ℕ) : ℝ) ≤
       (4 * (r.factorial : ℝ) * ε / ρ ^ (r + 1)) * ρ * (n : ℝ) / 4)
@@ -362,7 +362,7 @@ theorem containerLemma_tightness_example {r n : ℕ} (hr : 1 ≤ r) {ρ ε : ℝ
     rw [card_univ, Fintype.card_fin]
     apply Nat.floor_le_of_le
     have h1m : (1 - δ) * ρ ≤ ρ := by nlinarith only [hδ0, hρ0]
-    nlinarith only [h1m, hρ_small, hn_pos]
+    nlinarith only [h1m, hρ1, hn_pos]
   obtain ⟨A, _, hA_card⟩ := Finset.exists_subset_card_eq hkA_le_n
   set H := plantedIndepHypergraph (r + 1) A
   have hfar : IsFarFromRhoIndep H ρ ε := by
@@ -382,18 +382,29 @@ theorem containerLemma_tightness_example {r n : ℕ} (hr : 1 ≤ r) {ρ ε : ℝ
       have hc := Nat.le_ceil (ρ * (n : ℝ))
       rw [show ⌈ρ * (n : ℝ)⌉₊ = 0 from h0, Nat.cast_zero] at hc
       linarith
-  have hcap_add_r : ((cap + r : ℕ) : ℝ) ≤ (6 / 5 : ℝ) * ρ * (n : ℝ) := by
-    have h1 : (cap : ℝ) < ρ * (n : ℝ) + 1 := Nat.ceil_lt_add_one hρn_pos.le
-    push_cast at hr_small ⊢
-    linarith
-  have hcap_le_fifth : (cap : ℝ) ≤ (1 / 5 : ℝ) * (n : ℝ) := by
-    have h1 : (cap : ℝ) < ρ * (n : ℝ) + 1 := Nat.ceil_lt_add_one hρn_pos.le
-    have h2 : (1 : ℝ) ≤ (1 / 30 : ℝ) * (n : ℝ) := by
-      have : (20 : ℝ) ≤ ρ * (n : ℝ) := by nlinarith only [hq2, hr_small]
-      nlinarith only [this, hρ_small]
-    nlinarith only [h1, h2, hρ_small, hn_pos]
-  by_cases ht_regime : (t : ℝ) ≤ 1 / (2 * ρ)
-  · -- Regime 1: t ≤ 1 / (2 ρ), prove |C_t(A)| ≥ n - t * (cap + r) ≥ ρ n
+  have hcap_lt : (cap : ℝ) < ρ * (n : ℝ) + 1 := Nat.ceil_lt_add_one hρn_pos.le
+  have hδρn_eq : 4 * (r.factorial : ℝ) * ε * (n : ℝ) / ρ ^ r = δ * ρ * (n : ℝ) := by
+    dsimp [δ]
+    rw [pow_succ]
+    have hρr : ρ ^ r ≠ 0 := (pow_pos hρ0 r).ne'
+    field_simp [hρ0.ne', hρr]
+  have hδρn_ge : 4 * ((r + 1 : ℕ) : ℝ) ≤ δ * ρ * (n : ℝ) := by
+    dsimp [δ]
+    linarith [hq_small]
+  by_cases ht_regime : (t : ℝ) < 1 / (2 * ρ)
+  · -- Regime 1: t < 1 / (2 ρ)
+    by_cases ht0 : t = 0
+    · subst ht0
+      rw [containerSet_zero, card_univ, Fintype.card_fin]
+      simp only [Nat.cast_zero, mul_zero, zero_div, sub_zero]
+      nlinarith only [hρ1, hn_pos]
+    have ht1 : 1 ≤ t := Nat.pos_of_ne_zero ht0
+    have h2ρt_lt : 2 * ρ * (t : ℝ) < 1 := by
+      have := (lt_div_iff₀ (by positivity : (0 : ℝ) < 2 * ρ)).mp ht_regime
+      linarith
+    have hρ_half : ρ < 1 / 2 := by
+      have ht_ge1 : (1 : ℝ) ≤ (t : ℝ) := by exact_mod_cast ht1
+      nlinarith only [hρ0, ht_ge1, h2ρt_lt]
     have hloss_ind : ∀ j : ℕ, j ≤ t →
         n - j * (cap + r) ≤ (containerSet H cap A j).card := by
       intro j hj
@@ -402,29 +413,31 @@ theorem containerLemma_tightness_example {r n : ℕ} (hr : 1 ≤ r) {ρ ε : ℝ
       | succ j ih =>
         have hprev := ih (Nat.le_of_succ_le hj)
         set Cj := containerSet H cap A j
-        have hj_le_t : (j : ℝ) ≤ 1 / (2 * ρ) :=
-          (Nat.cast_le.mpr (Nat.le_of_succ_le hj)).trans ht_regime
-        have hj_mul : ((j * (cap + r) : ℕ) : ℝ) ≤ (3 / 5 : ℝ) * (n : ℝ) := by
+        have hj1_le_t : (j + 1 : ℝ) ≤ (t : ℝ) := by exact_mod_cast hj
+        have h2ρj1 : 2 * ρ * ((j + 1 : ℕ) : ℝ) < 1 := by
           push_cast
-          have h1 : (j : ℝ) * ((cap : ℝ) + (r : ℝ)) ≤
-              (1 / (2 * ρ)) * ((6 / 5 : ℝ) * ρ * (n : ℝ)) :=
-            mul_le_mul hj_le_t (by push_cast at hcap_add_r; linarith)
-              (by positivity) (by positivity)
-          have h2 : (1 / (2 * ρ)) * ((6 / 5 : ℝ) * ρ * (n : ℝ)) = (3 / 5 : ℝ) * (n : ℝ) := by
-            field_simp [hρ0.ne']; ring
-          linarith
-        have hCj_ge : (2 / 5 : ℝ) * (n : ℝ) ≤ (Cj.card : ℝ) := by
-          have hj_le_n : j * (cap + r) ≤ n := by
-            have : ((j * (cap + r) : ℕ) : ℝ) ≤ (n : ℝ) := by linarith
-            exact_mod_cast this
-          have hprev_r : ((n - j * (cap + r) : ℕ) : ℝ) ≤ (Cj.card : ℝ) := by exact_mod_cast hprev
-          rw [Nat.cast_sub hj_le_n] at hprev_r
-          linarith
-        have hA_le_sixth : (A.card : ℝ) ≤ (1 / 6 : ℝ) * (n : ℝ) := by
-          have h1 : (A.card : ℝ) ≤ (1 - δ) * ρ * (n : ℝ) := by
-            rw [hA_card]; exact Nat.floor_le (by nlinarith only [hδ_le_half, hρn_pos])
-          have h1m : (1 - δ) * ρ ≤ ρ := by nlinarith only [hδ0, hρ0]
-          nlinarith only [h1, h1m, hρ_small, hn_pos]
+          nlinarith only [hρ0, hj1_le_t, h2ρt_lt]
+        have hA_le : (A.card : ℝ) ≤ (1 - δ) * ρ * (n : ℝ) := by
+          rw [hA_card]; exact Nat.floor_le (by nlinarith only [hδ_le_half, hρn_pos])
+        have hj_cap_le_n : j * (cap + r) ≤ n := by
+          have hr_pos_n : (r + 1 : ℝ) ≤ ρ * (n : ℝ) / 10 := by
+            push_cast at hr_small ⊢; linarith
+          have hj_mul : ((j * (cap + r) : ℕ) : ℝ) ≤ (n : ℝ) := by
+            push_cast
+            have hcapr : (cap : ℝ) + (r : ℝ) ≤ ρ * (n : ℝ) + ((r : ℝ) + 1) := by linarith
+            have hj_le : (j : ℝ) ≤ (t : ℝ) := by exact_mod_cast (Nat.le_of_succ_le hj)
+            have hjρ : (j : ℝ) * ρ * (n : ℝ) ≤ (1 / 2 : ℝ) * (n : ℝ) := by
+              have : 2 * ρ * (j : ℝ) ≤ 1 := by nlinarith only [hρ0, hj_le, h2ρt_lt]
+              nlinarith only [this, hn_pos]
+            have hjr : (j : ℝ) * ((r : ℝ) + 1) ≤ (1 / 20 : ℝ) * (n : ℝ) := by
+              have h1 : (j : ℝ) * ((r : ℝ) + 1) ≤ (j : ℝ) * (ρ * (n : ℝ) / 10) :=
+                mul_le_mul_of_nonneg_left hr_pos_n (Nat.cast_nonneg j)
+              nlinarith only [h1, hjρ]
+            have hn_ge20 : (20 : ℝ) ≤ (n : ℝ) := by
+              have : (20 : ℝ) ≤ ρ * (n : ℝ) := by nlinarith only [hq2, hr_small]
+              nlinarith only [this, hρ1, hn_pos]
+            nlinarith only [hcapr, hjρ, hjr, hn_ge20]
+          exact_mod_cast hj_mul
         have hCA_ge : cap ≤ (Cj \ A).card := by
           have h1 : Cj.card - A.card ≤ (Cj \ A).card := by
             have : Cj.card ≤ (Cj \ A).card + A.card := by
@@ -433,27 +446,59 @@ theorem containerLemma_tightness_example {r n : ℕ} (hr : 1 ≤ r) {ρ ε : ℝ
                 else mem_union_left _ (mem_sdiff.mpr ⟨hx, hxA⟩)
               exact (card_le_card hsub).trans (card_union_le _ _)
             omega
-          have h2 : (cap : ℝ) ≤ (Cj.card : ℝ) - (A.card : ℝ) := by linarith
+          have hbound : (j * (cap + r) : ℝ) + (A.card : ℝ) + (cap : ℝ) ≤ (n : ℝ) := by
+            by_cases hj0 : j = 0
+            · subst hj0
+              simp only [CharP.cast_eq_zero, zero_mul, zero_add]
+              have hδ8 : (8 : ℝ) ≤ δ * ρ * (n : ℝ) := by linarith [hq2, hδρn_ge]
+              nlinarith only [hA_le, hcap_lt, hδ8, hρ_half, hn_pos]
+            · have hj1 : 1 ≤ j := Nat.pos_of_ne_zero hj0
+              have hj_ge2 : (2 : ℝ) ≤ ((j + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 2 ≤ j + 1)
+              have hρ_quarter : ρ < 1 / 4 := by
+                push_cast at h2ρj1 hj_ge2
+                nlinarith only [hρ0, h2ρj1, hj_ge2]
+              have hj1ρn : ((j + 1 : ℕ) : ℝ) * ρ * (n : ℝ) < (1 / 2 : ℝ) * (n : ℝ) := by
+                nlinarith only [h2ρj1, hn_pos]
+              have hr_pos_n : (r : ℝ) + 1 ≤ ρ * (n : ℝ) / 10 := by
+                push_cast at hr_small; linarith
+              have hjr : (j : ℝ) * ((r : ℝ) + 1) ≤ (1 / 20 : ℝ) * (n : ℝ) := by
+                have h1 : (j : ℝ) * ((r : ℝ) + 1) ≤ (j : ℝ) * (ρ * (n : ℝ) / 10) :=
+                  mul_le_mul_of_nonneg_left hr_pos_n (Nat.cast_nonneg j)
+                have hjρ : (j : ℝ) * ρ * (n : ℝ) ≤ (1 / 2 : ℝ) * (n : ℝ) := by
+                  have hj_le : (j : ℝ) ≤ (t : ℝ) := by exact_mod_cast (Nat.le_of_succ_le hj)
+                  have : 2 * ρ * (j : ℝ) ≤ 1 := by nlinarith only [hρ0, hj_le, h2ρt_lt]
+                  nlinarith only [this, hn_pos]
+                nlinarith only [h1, hjρ]
+              have hn_ge20 : (20 : ℝ) ≤ (n : ℝ) := by
+                have : (20 : ℝ) ≤ ρ * (n : ℝ) := by nlinarith only [hq2, hr_small]
+                nlinarith only [this, hρ1, hn_pos]
+              have hA_le_ρn : (A.card : ℝ) ≤ ρ * (n : ℝ) := by
+                nlinarith only [hA_le, hδ0, hρn_pos]
+              push_cast at hj1ρn ⊢
+              nlinarith only [hcap_lt, hj1ρn, hρ_quarter, hn_pos, hjr, hn_ge20, hA_le_ρn]
+          have hCj_ge : (n : ℝ) - (j * (cap + r) : ℝ) ≤ (Cj.card : ℝ) := by
+            have hprev_r : ((n - j * (cap + r) : ℕ) : ℝ) ≤ (Cj.card : ℝ) := by exact_mod_cast hprev
+            rw [Nat.cast_sub hj_cap_le_n] at hprev_r
+            push_cast at hprev_r
+            exact hprev_r
           have hA_le_Cj : A.card ≤ Cj.card := by
-            have : (A.card : ℝ) ≤ (Cj.card : ℝ) := by linarith
+            have : (A.card : ℝ) ≤ (Cj.card : ℝ) := by
+              have : 0 ≤ (cap : ℝ) := Nat.cast_nonneg cap
+              linarith
             exact_mod_cast this
           have h3 : cap ≤ Cj.card - A.card := by
             have : (cap : ℝ) ≤ ((Cj.card - A.card : ℕ) : ℝ) := by
-              rw [Nat.cast_sub hA_le_Cj]; exact h2
+              rw [Nat.cast_sub hA_le_Cj]
+              linarith
             exact_mod_cast this
           exact h3.trans h1
         have hrt_lt_A : r * (j + 1) ≤ A.card := by
           have h1 : ((r * (j + 1) : ℕ) : ℝ) ≤ ((r * t : ℕ) : ℝ) := by
             exact_mod_cast Nat.mul_le_mul_left r hj
-          have h2 : 4 * (r.factorial : ℝ) * ε * (n : ℝ) / ρ ^ r = δ * ρ * (n : ℝ) := by
-            dsimp [δ]
-            rw [pow_succ]
-            have hρr : ρ ^ r ≠ 0 := (pow_pos hρ0 r).ne'
-            field_simp [hρ0.ne', hρr]
           have h3 : (1 - δ) * ρ * (n : ℝ) - 1 < (A.card : ℝ) := by
             rw [hA_card]; exact Nat.sub_one_lt_floor _
           have h4 : ((r * (j + 1) : ℕ) : ℝ) < (A.card : ℝ) := by
-            nlinarith only [h1, ht_small, h2, h3, hδ_le_half, hρn_pos]
+            nlinarith only [h1, ht_small, hδρn_eq, h3, hδ_le_half, hρn_pos]
           exact_mod_cast h4.le
         have hstep_drop : Cj.card - (cap + r) ≤ (containerSet H cap A (j + 1)).card :=
           containerSet_succ_card_ge_of_cappedMaxDeg_const hr H cap hI hrt_lt_A
@@ -461,30 +506,83 @@ theorem containerLemma_tightness_example {r n : ℕ} (hr : 1 ≤ r) {ρ ε : ℝ
         have hstep_arith : n - (j + 1) * (cap + r) ≤ Cj.card - (cap + r) := by
           rw [Nat.succ_mul]; omega
         exact hstep_arith.trans hstep_drop
-    have ht_mul : ((t * (cap + r) : ℕ) : ℝ) ≤ (3 / 5 : ℝ) * (n : ℝ) := by
-      push_cast
-      have h1 : (t : ℝ) * ((cap : ℝ) + (r : ℝ)) ≤
-          (1 / (2 * ρ)) * ((6 / 5 : ℝ) * ρ * (n : ℝ)) :=
-        mul_le_mul ht_regime (by push_cast at hcap_add_r; linarith) (by positivity) (by positivity)
-      have h2 : (1 / (2 * ρ)) * ((6 / 5 : ℝ) * ρ * (n : ℝ)) = (3 / 5 : ℝ) * (n : ℝ) := by
-        field_simp [hρ0.ne']; ring
-      linarith
-    have ht_le_n : t * (cap + r) ≤ n := by
-      have : ((t * (cap + r) : ℕ) : ℝ) ≤ (n : ℝ) := by linarith
-      exact_mod_cast this
-    have hCt_ge : ρ * (n : ℝ) ≤ ((containerSet H cap A t).card : ℝ) := by
+    have ht_mul_le_n : t * (cap + r) ≤ n := by
+      have hr_pos_n : (r : ℝ) + 1 ≤ ρ * (n : ℝ) / 10 := by
+        push_cast at hr_small; linarith
+      have ht_mul : ((t * (cap + r) : ℕ) : ℝ) ≤ (n : ℝ) := by
+        push_cast
+        have hcapr : (cap : ℝ) + (r : ℝ) ≤ ρ * (n : ℝ) + ((r : ℝ) + 1) := by linarith
+        have htρ : (t : ℝ) * ρ * (n : ℝ) ≤ (1 / 2 : ℝ) * (n : ℝ) := by
+          nlinarith only [h2ρt_lt, hn_pos]
+        have htr : (t : ℝ) * ((r : ℝ) + 1) ≤ (1 / 20 : ℝ) * (n : ℝ) := by
+          have h1 : (t : ℝ) * ((r : ℝ) + 1) ≤ (t : ℝ) * (ρ * (n : ℝ) / 10) :=
+            mul_le_mul_of_nonneg_left hr_pos_n (Nat.cast_nonneg t)
+          nlinarith only [h1, htρ]
+        nlinarith only [hcapr, htρ, htr]
+      exact_mod_cast ht_mul
+    have hCt_ge : (n : ℝ) - (t : ℝ) * (ρ * (n : ℝ) + ((r : ℝ) + 1)) ≤
+        ((containerSet H cap A t).card : ℝ) := by
       have h1 : ((n - t * (cap + r) : ℕ) : ℝ) ≤ ((containerSet H cap A t).card : ℝ) := by
         exact_mod_cast hloss_ind t le_rfl
-      rw [Nat.cast_sub ht_le_n] at h1
-      nlinarith only [h1, ht_mul, hρ_small, hn_pos]
-    have hsub_nn : 0 ≤ (16 * (r.factorial : ℝ) * ε * (t : ℝ) / ρ ^ (r - 1)) * (n : ℝ) := by
-      positivity
-    linarith [show (ρ - 16 * (r.factorial : ℝ) * ε * (t : ℝ) / ρ ^ (r - 1)) * (n : ℝ) =
-      ρ * (n : ℝ) - (16 * (r.factorial : ℝ) * ε * (t : ℝ) / ρ ^ (r - 1)) * (n : ℝ) by ring]
-  · -- Regime 2: t > 1 / (2 ρ), use A \ F_t(A) ⊆ C_t(A)
-    have ht_gt : 1 / (2 * ρ) < (t : ℝ) := lt_of_not_ge ht_regime
-    have h2ρt : 1 < 2 * ρ * (t : ℝ) := by
-      have := (div_lt_iff₀ (by positivity : (0 : ℝ) < 2 * ρ)).mp ht_gt
+      rw [Nat.cast_sub ht_mul_le_n] at h1
+      push_cast at h1
+      have hcapr : (cap : ℝ) + (r : ℝ) ≤ ρ * (n : ℝ) + ((r : ℝ) + 1) := by linarith
+      have hmul : (t : ℝ) * ((cap : ℝ) + (r : ℝ)) ≤
+          (t : ℝ) * (ρ * (n : ℝ) + ((r : ℝ) + 1)) :=
+        mul_le_mul_of_nonneg_left hcapr (Nat.cast_nonneg t)
+      linarith
+    by_cases ht1_eq : t = 1
+    · subst ht1_eq
+      simp only [Nat.cast_one, one_mul, mul_one] at hCt_ge ⊢
+      by_cases hρq : ρ ≤ 1 / 4
+      · have hr_le : (r : ℝ) + 1 ≤ ρ * (n : ℝ) / 10 := by
+          push_cast at hr_small; linarith
+        have hsub_nn : 0 ≤ (16 * (r.factorial : ℝ) * ε / ρ ^ (r - 1)) * (n : ℝ) := by
+          positivity
+        nlinarith only [hCt_ge, hρq, hr_le, hsub_nn, hρ0, hn_pos]
+      · have hρq : 1 / 4 < ρ := lt_of_not_ge hρq
+        have hpow : ρ ^ r = ρ ^ (r - 1) * ρ := by
+          obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hr
+          rw [add_comm 1 k, Nat.add_sub_cancel, pow_succ]
+        have h16_eq : (16 * (r.factorial : ℝ) * ε / ρ ^ (r - 1)) * (n : ℝ) =
+            4 * ρ * (δ * ρ * (n : ℝ)) := by
+          rw [← hδρn_eq, hpow]
+          have hρrm1 : ρ ^ (r - 1) ≠ 0 := (pow_pos hρ0 (r - 1)).ne'
+          field_simp [hρ0.ne', hρrm1]
+          ring
+        have h16_ge : (r : ℝ) + 1 ≤ (16 * (r.factorial : ℝ) * ε / ρ ^ (r - 1)) * (n : ℝ) := by
+          rw [h16_eq]
+          have h4r : 4 * ((r : ℝ) + 1) ≤ δ * ρ * (n : ℝ) := by
+            push_cast at hδρn_ge; exact hδρn_ge
+          have h1 : 1 * (4 * ((r : ℝ) + 1)) ≤ (4 * ρ) * (4 * ((r : ℝ) + 1)) :=
+            mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+          have h2 : (4 * ρ) * (4 * ((r : ℝ) + 1)) ≤ (4 * ρ) * (δ * ρ * (n : ℝ)) :=
+            mul_le_mul_of_nonneg_left h4r (by positivity)
+          linarith
+        nlinarith only [hCt_ge, h16_ge, hρ0, hρ_half, hn_pos]
+    · have ht2 : 2 ≤ t := by omega
+      have ht_ge2 : (2 : ℝ) ≤ (t : ℝ) := by exact_mod_cast ht2
+      have hρ_quarter : ρ < 1 / 4 := by nlinarith only [hρ0, ht_ge2, h2ρt_lt]
+      have htρ : (t : ℝ) * ρ * (n : ℝ) ≤ (1 / 2 : ℝ) * (n : ℝ) := by
+        nlinarith only [h2ρt_lt, hn_pos]
+      have hr_pos_n : (r : ℝ) + 1 ≤ ρ * (n : ℝ) / 10 := by
+        push_cast at hr_small; linarith
+      have htr : (t : ℝ) * ((r : ℝ) + 1) ≤ (1 / 20 : ℝ) * (n : ℝ) := by
+        have h1 : (t : ℝ) * ((r : ℝ) + 1) ≤ (t : ℝ) * (ρ * (n : ℝ) / 10) :=
+          mul_le_mul_of_nonneg_left hr_pos_n (Nat.cast_nonneg t)
+        nlinarith only [h1, htρ]
+      have hCt_ρn : ρ * (n : ℝ) ≤ ((containerSet H cap A t).card : ℝ) := by
+        have hmul : (t : ℝ) * (ρ * (n : ℝ) + ((r : ℝ) + 1)) =
+            (t : ℝ) * ρ * (n : ℝ) + (t : ℝ) * ((r : ℝ) + 1) := by ring
+        nlinarith only [hCt_ge, hmul, htρ, htr, hρ_quarter, hn_pos]
+      have hsub_nn : 0 ≤ (16 * (r.factorial : ℝ) * ε * (t : ℝ) / ρ ^ (r - 1)) * (n : ℝ) := by
+        positivity
+      linarith [show (ρ - 16 * (r.factorial : ℝ) * ε * (t : ℝ) / ρ ^ (r - 1)) * (n : ℝ) =
+        ρ * (n : ℝ) - (16 * (r.factorial : ℝ) * ε * (t : ℝ) / ρ ^ (r - 1)) * (n : ℝ) by ring]
+  · -- Regime 2: 1 / (2 ρ) ≤ t, use A \ F_t(A) ⊆ C_t(A)
+    have ht_ge : 1 / (2 * ρ) ≤ (t : ℝ) := le_of_not_gt ht_regime
+    have h2ρt : 1 ≤ 2 * ρ * (t : ℝ) := by
+      have := (div_le_iff₀ (by positivity : (0 : ℝ) < 2 * ρ)).mp ht_ge
       linarith
     have hinv := containerState_invariants hr H cap hI t
     have hF_le : (containerFingerprint H cap A t).card ≤ r * t := by
@@ -498,13 +596,9 @@ theorem containerLemma_tightness_example {r n : ℕ} (hr : 1 ≤ r) {ρ ε : ℝ
       omega
     have hA_gt : (1 - δ) * ρ * (n : ℝ) - 1 < (A.card : ℝ) := by
       rw [hA_card]; exact Nat.sub_one_lt_floor _
-    have hδρn : δ * ρ * (n : ℝ) = 4 * (r.factorial : ℝ) * ε * (n : ℝ) / ρ ^ r := by
-      dsimp [δ]; rw [pow_succ]
-      have hρr : ρ ^ r ≠ 0 := (pow_pos hρ0 r).ne'
-      field_simp [hρ0.ne', hρr]
     have hrt_le_A : r * t ≤ A.card := by
       have : ((r * t : ℕ) : ℝ) < (A.card : ℝ) := by
-        nlinarith only [ht_small, hA_gt, hδρn, hδ_le_half, hρn_pos]
+        nlinarith only [ht_small, hA_gt, hδρn_eq, hδ_le_half, hρn_pos]
       exact_mod_cast this.le
     have hCt_ge1 : ρ * (n : ℝ) - 8 * (r.factorial : ℝ) * ε * (n : ℝ) / ρ ^ r ≤
         ((containerSet H cap A t).card : ℝ) := by
@@ -514,8 +608,8 @@ theorem containerLemma_tightness_example {r n : ℕ} (hr : 1 ≤ r) {ρ ε : ℝ
       have hA_exp : ρ * (n : ℝ) - δ * ρ * (n : ℝ) - 1 < (A.card : ℝ) := by linarith
       have h8 : 8 * (r.factorial : ℝ) * ε * (n : ℝ) / ρ ^ r =
           2 * (4 * (r.factorial : ℝ) * ε * (n : ℝ) / ρ ^ r) := by ring
-      linarith only [h1, hA_exp, ht_small, hδρn, h8]
-    have h8_lt_16 : 8 * (r.factorial : ℝ) * ε * (n : ℝ) / ρ ^ r ≤
+      linarith only [h1, hA_exp, ht_small, hδρn_eq, h8]
+    have h8_le_16 : 8 * (r.factorial : ℝ) * ε * (n : ℝ) / ρ ^ r ≤
         (16 * (r.factorial : ℝ) * ε * (t : ℝ) / ρ ^ (r - 1)) * (n : ℝ) := by
       have hpow : ρ ^ r = ρ ^ (r - 1) * ρ := by
         obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hr

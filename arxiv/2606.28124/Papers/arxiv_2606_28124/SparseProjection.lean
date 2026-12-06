@@ -75,9 +75,9 @@ structure, and concrete symmetric constraint classes (`arXiv:2606.28124`, Sectio
 
 ## Source correspondence
 
-- `\label{lem:proj-stability}`: `mem_metricProjSet_iff_forall_norm_le`,
+- Lemma 4: `mem_metricProjSet_iff_forall_norm_le`,
   `exists_metricProjSet_restricted_near_fullSupport`.
-- Concrete symmetric constraint classes (`RZCW-PSS.tex` `\label{sec:conv:setting}`):
+- Concrete symmetric constraint classes (`RZCW-PSS.tex`, Section 4.1.1):
   `isSymmetricConstraint_univ`, `nonnegOrthant`, `isSymmetricConstraint_stdSimplex`,
   `isSymmetricConstraint_closedBall`, `lpClosedBall`,
   `isSymmetricConstraint_centered_closedBox`, `isCompact_closedBall`, `isCompact_lpClosedBall`,
@@ -89,7 +89,7 @@ structure, and concrete symmetric constraint classes (`arXiv:2606.28124`, Sectio
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped ENNReal InnerProductSpace Topology
@@ -522,6 +522,7 @@ theorem nonempty_univ_inter_sparseSet (n s : ℕ) :
 
 /-- The nonnegative orthant $\{x \in \mathbb{R}^n : x_i \ge 0\ \forall i\}$, defined via the
 canonical `ProperCone.nonnegOrthant`. -/
+@[expose, nolint defsWithUnderscore]
 def nonnegOrthant (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   (ProperCone.nonnegOrthant (Fin n) : Set (EuclideanSpace ℝ (Fin n)))
 
@@ -594,6 +595,7 @@ theorem nonempty_closedBall_inter_sparseSet (n s : ℕ) {r : ℝ} (hr : 0 ≤ r)
   ⟨0, Metric.mem_closedBall_self hr, zero_mem_sparseSet n s⟩
 
 /-- Closed $\ell_p$ ball $\{x \in \mathbb{R}^n : \|x\|_p \le r\}$ for $p \in [1, \infty]$. -/
+@[expose, nolint defsWithUnderscore]
 def lpClosedBall (n : ℕ) (p : ℝ≥0∞) (r : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ‖WithLp.toLp p (fun i ↦ x i)‖ ≤ r}
 

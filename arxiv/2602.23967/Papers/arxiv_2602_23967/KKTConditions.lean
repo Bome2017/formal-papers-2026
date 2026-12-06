@@ -48,7 +48,7 @@ Liu, Dongdong Ge, and Yinyu Ye, *PDHCG-II: An Enhanced Version of PDHCG for Larg
 
 Anchored to `text/kkt.tex` (`arXiv:2602.23967v1`, Section 4.1):
 
-- Section 4.1 KKT Conditions, eqs. (7a)–(7c) (lines 5–13): `qpDualityGapExpr`,
+- Section 4.1 KKT Conditions, Eqs. (11a)–(11c) (lines 5–13): `qpDualityGapExpr`,
   `qpDualityGapExpr_def`, `qpDualityGapExpr_zero`, `qpDualityGapExpr_eq_sub_wolfeDualObj`,
   `qpDualityGapExpr_eq_add_sub`, `qpDualityGapExpr_nonneg`, `qpDualityGapExpr_eq_zero_iff`,
   `IsTwoSidedQPKKT`, `isTwoSidedQPKKT_def`, `isTwoSidedQPKKT_iff`,
@@ -68,7 +68,7 @@ Anchored to `text/kkt.tex` (`arXiv:2602.23967v1`, Section 4.1):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped InnerProductSpace Topology
@@ -111,7 +111,7 @@ noncomputable def qpDualityGapExpr (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ 
 theorem qpDualityGapExpr_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
     (lv uv : n → EReal) (lc uc : m → EReal) (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) :
     qpDualityGapExpr Q c A lv uv lc uc x y = ⟪x, eucMulVec Q x⟫_ℝ + ⟪c, x⟫_ℝ +
-      boxPenalty (-qpReducedCost Q c A x y) lv uv + boxPenalty y lc uc := rfl
+      boxPenalty (-qpReducedCost Q c A x y) lv uv + boxPenalty y lc uc := by rfl
 @[simp] theorem qpDualityGapExpr_zero (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n)
     (A : Matrix m n ℝ) (lv uv : n → EReal) (lc uc : m → EReal) :
     qpDualityGapExpr Q c A lv uv lc uc 0 0 = boxPenalty (-c) lv uv := by simp [qpDualityGapExpr_def]
@@ -171,7 +171,7 @@ theorem qpDualityGapExpr_eq_zero_iff {Q : Matrix n n ℝ} {c : EuclideanSpace �
   exact ⟨fun h0 ↦ ⟨by linarith, by linarith⟩, fun ⟨heq1, heq2⟩ ↦ by linarith⟩
 
 /-- Karush–Kuhn–Tucker optimality conditions for the two-sided convex QP (`arXiv:2602.23967v1`,
-Section 4.1, eqs. (7a)–(7c)): `(xStar, yStar) ∈ 𝒳 × 𝒴`, primal feasibility `A xStar ∈ 𝒮`, dual
+Section 4.1, Eqs. (11a)–(11c)): `(xStar, yStar) ∈ 𝒳 × 𝒴`, primal feasibility `A xStar ∈ 𝒮`, dual
 feasibility `rStar = Q xStar + c + Aᵀ yStar ∈ ℛ`, and zero duality gap. -/
 def IsTwoSidedQPKKT (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
     (lv uv : n → EReal) (lc uc : m → EReal)
@@ -188,7 +188,7 @@ theorem isTwoSidedQPKKT_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A :
       (xStar ∈ BoxProjection.extendedBox lv uv ∧ yStar ∈ dualBoundCone lc uc ∧
         eucMulVec A xStar ∈ BoxProjection.extendedBox lc uc ∧
         qpReducedCost Q c A xStar yStar ∈ reducedCostCone lv uv ∧
-        qpDualityGapExpr Q c A lv uv lc uc xStar yStar = 0) := rfl
+        qpDualityGapExpr Q c A lv uv lc uc xStar yStar = 0) := by rfl
 
 section KKTProjections
 variable {Q : Matrix n n ℝ} {c : EuclideanSpace ℝ n} {A : Matrix m n ℝ}
@@ -353,8 +353,9 @@ theorem exists_isTwoSidedQPPrimalOpt_of_bddBelow [Finite m] [Fintype n]
     ∃ xStar : EuclideanSpace ℝ n, IsTwoSidedQPPrimalOpt Q c A lv uv lc uc xStar := by
   classical
   obtain ⟨x₀, hx₀⟩ := hFeas
-  have hVar := BoxProjection.nonempty_extendedBox_iff.mp ⟨x₀, hx₀.mem_varBox⟩
-  have hCon := BoxProjection.nonempty_extendedBox_iff.mp ⟨eucMulVec A x₀, hx₀.mulVec_mem_conBox⟩
+  have hx₀' := mem_twoSidedQPFeasibleSet_iff.mp hx₀
+  have hVar := BoxProjection.nonempty_extendedBox_iff.mp ⟨x₀, hx₀'.mem_varBox⟩
+  have hCon := BoxProjection.nonempty_extendedBox_iff.mp ⟨eucMulVec A x₀, hx₀'.mulVec_mem_conBox⟩
   set M := twoSidedPolyMatrix A lv uv lc uc; set rhs := twoSidedPolyRHS lv uv lc uc
   have hObjEq (p : n → ℝ) :
       Optimization.qpObj Q c.ofLp p = twoSidedQPObj Q c (WithLp.toLp 2 p) := by
@@ -370,11 +371,14 @@ theorem exists_isTwoSidedQPPrimalOpt_of_bddBelow [Finite m] [Fintype n]
       (Matrix.mem_halfspacePolyhedron_iff.mp hp), rfl⟩⟩
   obtain ⟨pStar, hpStar, hMin⟩ :=
     Optimization.exists_isMinOn_qpObj_of_bddBelow Q c.ofLp M rhs hPolyNe hPolyBdd
-  refine ⟨WithLp.toLp 2 pStar, (mulVec_twoSidedPolyMatrix_le_iff A hVar hCon pStar).mp
-    (Matrix.mem_halfspacePolyhedron_iff.mp hpStar), fun x' hx' ↦ ?_⟩
+  refine ⟨WithLp.toLp 2 pStar, isTwoSidedQPPrimalOpt_iff.mpr
+    ⟨mem_twoSidedQPFeasibleSet_iff.mp
+      ((mulVec_twoSidedPolyMatrix_le_iff A hVar hCon pStar).mp
+        (Matrix.mem_halfspacePolyhedron_iff.mp hpStar)), fun x' hx' ↦ ?_⟩⟩
   have hle : Optimization.qpObj Q c.ofLp pStar ≤ Optimization.qpObj Q c.ofLp x'.ofLp := hMin
     (Matrix.mem_halfspacePolyhedron_iff.mpr
-      ((mulVec_twoSidedPolyMatrix_le_iff A hVar hCon x'.ofLp).mpr hx'))
+      ((mulVec_twoSidedPolyMatrix_le_iff A hVar hCon x'.ofLp).mpr
+        (mem_twoSidedQPFeasibleSet_iff.mpr hx')))
   rwa [hObjEq pStar, hObjEq x'.ofLp] at hle
 
 end PolyhedralRepresentation
@@ -449,7 +453,7 @@ theorem isVariationalInequalitySol_reducedCost_iff (Q : Matrix n n ℝ) (c : Euc
     have hle : ⟪-rStar, x⟫_ℝ ≤ ⟪-rStar, xStar⟫_ℝ := hComp ▸ inner_le_boxPenalty hVar hNegMem hx
     rw [inner_neg_left, inner_neg_left] at hle; rw [inner_sub_right]; linarith
 
-/-- **Saddle-Point ↔ KKT Equivalence** (`arXiv:2602.23967v1`, Section 4.1, eqs. (7a)–(7c)):
+/-- **Saddle-Point ↔ KKT Equivalence** (`arXiv:2602.23967v1`, Section 4.1, Eqs. (11a)–(11c)):
 for positive semidefinite `Q` and extended boxes `(lv, uv)` and `(lc, uc)`, `(xStar, yStar)` is a
 minimax saddle point if and only if it satisfies `IsTwoSidedQPKKT`. -/
 theorem isQPSaddlePoint_iff_isTwoSidedQPKKT {Q : Matrix n n ℝ} (hQ : Q.PosSemidef)
@@ -533,18 +537,19 @@ theorem exists_isTwoSidedQPKKT_of_isTwoSidedQPPrimalOpt {Q : Matrix n n ℝ} (hQ
     · exact hw _
     · exact le_rfl
   let yStar : EuclideanSpace ℝ m := WithLp.toLp 2 (wUc - wLc)
-  have hyCone : yStar ∈ dualBoundCone lc uc := fun i ↦
-    ⟨fun ht ↦ by
-      have hu0 : wUc i = 0 := by simp [wUc, ht]
-      change wUc i - wLc i ≤ 0; linarith [hwLc_nn i, hu0],
-     fun hb ↦ by
-      have hl0 : wLc i = 0 := by simp [wLc, hb]
-      change 0 ≤ wUc i - wLc i; linarith [hwUc_nn i, hl0]⟩
+  have hyCone : yStar ∈ dualBoundCone lc uc :=
+    mem_dualBoundCone_iff.mpr fun i ↦ mem_scalarDualBoundCone_iff.mpr
+      ⟨fun ht ↦ by
+        have hu0 : wUc i = 0 := by simp [wUc, ht]
+        change wUc i - wLc i ≤ 0; linarith [hwLc_nn i, hu0],
+       fun hb ↦ by
+        have hl0 : wLc i = 0 := by simp [wLc, hb]
+        change 0 ≤ wUc i - wLc i; linarith [hwUc_nn i, hl0]⟩
   have hrEq (j : n) : qpReducedCost Q c A xStar yStar j = wLv j - wUv j := by
     have hj := congrFun hMw j
     simp only [M, twoSidedPolyMatrix, mulVec, dotProduct, transpose_apply, Fintype.sum_sum_type,
       of_apply] at hj
-    have hgj : g j = -((Q *ᵥ xStar.ofLp) j + c j) := rfl
+    have hgj : g j = -((Q *ᵥ xStar.ofLp) j + c j) := by simp [g]
     have hS1 : (∑ x : {j' : n // lv j' ≠ ⊥}, (if j = x.1 then (-1 : ℝ) else 0) * w (Sum.inl x)) =
         -wLv j := by
       rw [sum_subtype_eq_sum_dite, Finset.sum_eq_single j]
@@ -570,13 +575,14 @@ theorem exists_isTwoSidedQPKKT_of_isTwoSidedQPPrimalOpt {Q : Matrix n n ℝ} (hQ
     have hAT : (Aᵀ *ᵥ yStar.ofLp) j = (Aᵀ *ᵥ wUc) j - (Aᵀ *ᵥ wLc) j := by
       change (Aᵀ *ᵥ (wUc - wLc)) j = _; rw [mulVec_sub]; rfl
     rw [hgj, hS1, hS2, hS3, hS4] at hj; rw [qpReducedCost_apply, hAT]; linarith
-  have hrCone : qpReducedCost Q c A xStar yStar ∈ reducedCostCone lv uv := fun j ↦ by
-    rw [mem_scalarReducedCostCone_iff, hrEq j]
-    refine ⟨fun ht ↦ ?_, fun hb ↦ ?_⟩
-    · have hu0 : wUv j = 0 := by simp [wUv, ht]
-      linarith [hwLv_nn j, hu0]
-    · have hl0 : wLv j = 0 := by simp [wLv, hb]
-      linarith [hwUv_nn j, hl0]
+  have hrCone : qpReducedCost Q c A xStar yStar ∈ reducedCostCone lv uv :=
+    mem_reducedCostCone_iff.mpr fun j ↦ by
+      rw [mem_scalarReducedCostCone_iff, hrEq j]
+      refine ⟨fun ht ↦ ?_, fun hb ↦ ?_⟩
+      · have hu0 : wUv j = 0 := by simp [wUv, ht]
+        linarith [hwLv_nn j, hu0]
+      · have hl0 : wLv j = 0 := by simp [wLv, hb]
+        linarith [hwUv_nn j, hl0]
   have hRhsEq : w ⬝ᵥ rhs = (∑ j : n, ((uv j).toReal * wUv j - (lv j).toReal * wLv j)) +
       (∑ i : m, ((uc i).toReal * wUc i - (lc i).toReal * wLc i)) := by
     simp only [rhs, twoSidedPolyRHS, dotProduct, Fintype.sum_sum_type, sum_subtype_eq_sum_dite]
@@ -616,9 +622,10 @@ theorem exists_isTwoSidedQPKKT_of_isTwoSidedQPPrimalOpt {Q : Matrix n n ℝ} (hQ
       inner_neg_left, inner_add_left, real_inner_comm (eucMulVec Q xStar) xStar]; ring
   have hGapLe : qpDualityGapExpr Q c A lv uv lc uc xStar yStar ≤ 0 := by
     rw [qpDualityGapExpr_def]; linarith [hwrhs, hRhsEq, hgDot, hPenR, hPenY]
-  exact ⟨yStar, hxFeas.mem_varBox, hyCone, hxFeas.mulVec_mem_conBox, hrCone,
-    le_antisymm hGapLe (qpDualityGapExpr_nonneg hVar hCon hxFeas.mem_varBox hyCone
-      hxFeas.mulVec_mem_conBox hrCone)⟩
+  have hxFeas' := mem_twoSidedQPFeasibleSet_iff.mp hxFeas
+  exact ⟨yStar, hxFeas'.mem_varBox, hyCone, hxFeas'.mulVec_mem_conBox, hrCone,
+    le_antisymm hGapLe (qpDualityGapExpr_nonneg hVar hCon hxFeas'.mem_varBox hyCone
+      hxFeas'.mulVec_mem_conBox hrCone)⟩
 
 /-- Exact primal optimality characterization via existence of a KKT multiplier `yStar`. -/
 theorem isTwoSidedQPPrimalOpt_iff_exists_isTwoSidedQPKKT {Q : Matrix n n ℝ} (hQ : Q.PosSemidef)
@@ -671,7 +678,9 @@ theorem sInf_twoSidedQPObj_eq_sSup_wolfeDualObj {Q : Matrix n n ℝ} (hQ : Q.Pos
     exists_isTwoSidedQPKKT_of_bddBelow hQ c A hVar hCon hFeas hBdd
   have hLeast : IsLeast (twoSidedQPObj Q c '' twoSidedQPFeasibleSet A lv uv lc uc)
       (twoSidedQPObj Q c xStar) :=
-    ⟨⟨xStar, hPriOpt.feasible, rfl⟩, by rintro _ ⟨x', hx', rfl⟩; exact hPriOpt.le_of_feasible hx'⟩
+    ⟨⟨xStar, mem_twoSidedQPFeasibleSet_iff.mpr hPriOpt.feasible, rfl⟩,
+      by rintro _ ⟨x', hx', rfl⟩
+         exact hPriOpt.le_of_feasible (mem_twoSidedQPFeasibleSet_iff.mp hx')⟩
   have hGreatest : IsGreatest {v : ℝ | ∃ x y r, IsWolfeDualFeasible Q c A lv uv lc uc x y r ∧
       wolfeDualObj Q lv uv lc uc x y r = v}
       (wolfeDualObj Q lv uv lc uc xStar yStar (qpReducedCost Q c A xStar yStar)) :=
@@ -697,13 +706,13 @@ theorem qpNaturalResidual_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n)
     (A : Matrix m n ℝ) (lv uv : n → EReal) (α : ℝ)
     (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) :
     qpNaturalResidual Q c A lv uv α x y =
-      x - BoxProjection.extendedEuclideanBoxProj lv uv (x - α • qpReducedCost Q c A x y) := rfl
+      x - BoxProjection.extendedEuclideanBoxProj lv uv (x - α • qpReducedCost Q c A x y) := by rfl
 @[simp, grind =] theorem qpNaturalResidual_apply (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n)
     (A : Matrix m n ℝ) (lv uv : n → EReal) (α : ℝ)
     (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) (j : n) :
     qpNaturalResidual Q c A lv uv α x y j =
       x j - BoxProjection.extendedScalarBoxProj (lv j) (uv j)
-        (x j - α * qpReducedCost Q c A x y j) := rfl
+        (x j - α * qpReducedCost Q c A x y j) := by rfl
 @[simp] theorem qpNaturalResidual_zero_step (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n)
     (A : Matrix m n ℝ) (lv uv : n → EReal) (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) :
     qpNaturalResidual Q c A lv uv 0 x y = x - BoxProjection.extendedEuclideanBoxProj lv uv x := by

@@ -52,7 +52,7 @@ characterizations.
 - Section 1.1 (`minimal2.tex`, lines 101–103): `DimOneInterprets`,
   `dimOneInterprets_iff_exists_setoid`, `interpretable_of_dimOneInterprets`,
   `isMinimal_of_dimOneInterprets`.
-- Section 1.3 (`\label{def:order_interprets}`,
+- Section 1.3 (Definition 1.1,
   `minimal2.tex`, lines 130–147): `quotientStrictRel`, `quotientLinearOrder`, `OrderInterprets`,
   `orderInterprets_iff_exists_surjective`, `dimOneInterprets_strictOrder_iff`,
   `OrderInterprets.infinite_iff_exists_infinite_chain`,
@@ -65,7 +65,7 @@ characterizations.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_36313
 
@@ -80,6 +80,7 @@ universe u v u' v' w w'
 /-- An `L`-structure `M` *interprets an `L'`-structure `N` in dimension `1`* (with domain all of
 `M`) if there exists a surjective map `π : M → N` whose kernel equivalence relation, function
 graphs, and relation pullbacks are `M`-definable in `L`. -/
+@[expose]
 def DimOneInterprets (L : Language.{u, v}) (M : Type w) [L.Structure M]
     (L' : Language.{u', v'}) (N : Type w') [L'.Structure N] : Prop :=
   ∃ π : M → N, Function.Surjective π ∧
@@ -189,6 +190,7 @@ theorem dimOneInterprets_iff_exists_setoid {L : Language.{u, v}} {M : Type w} [L
 
 /-- Constructs a `1`-dimensional `FirstOrder.Language.Interpretation` over `Set.univ : Set M` from
 an explicit surjective projection `π : M → N` witnessing `DimOneInterprets L M L' N`. -/
+@[expose]
 noncomputable def DimOneInterprets.mkInterpretation {L : Language.{u, v}} {M : Type w}
     [L.Structure M] {L' : Language.{u', v'}} {N : Type w'} [L'.Structure N]
     (π : M → N) (hsurj : Function.Surjective π)
@@ -263,6 +265,7 @@ theorem DimOneInterprets.mkInterpretation_dim {L : Language.{u, v}} {M : Type w}
 
 /-- Constructs a `1`-dimensional `FirstOrder.Language.Interpretation` over `Set.univ : Set M` from
 a witness of `DimOneInterprets L M L' N`. -/
+@[expose]
 noncomputable def DimOneInterprets.toInterpretation {L : Language.{u, v}} {M : Type w}
     [L.Structure M] {L' : Language.{u', v'}} {N : Type w'} [L'.Structure N]
     (h : DimOneInterprets L M L' N) : Interpretation L' N L M (Set.univ : Set M) :=
@@ -393,12 +396,13 @@ theorem rel_congr_of_equivalence_relIncomp [IsStrictOrder M R] (heq : Equivalenc
   exact ⟨fun h ↦ stepR hy (stepL hx h), fun h ↦ stepR (heq.symm hy) (stepL (heq.symm hx) h)⟩
 
 /-- `Setoid` induced on `M` by `RelIncomp R` when `heq : Equivalence (RelIncomp R)`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def relIncompSetoid (R : M → M → Prop) (heq : Equivalence (RelIncomp R)) : Setoid M :=
   ⟨RelIncomp R, heq⟩
 
 /-- The induced strict relation on `Quotient (relIncompSetoid R heq)` for a strict order `R` with
 transitive incomparability. -/
+@[expose]
 def quotientStrictRel (R : M → M → Prop) [IsStrictOrder M R] (heq : Equivalence (RelIncomp R)) :
     Quotient (relIncompSetoid R heq) → Quotient (relIncompSetoid R heq) → Prop :=
   Quotient.lift₂ R fun _ _ _ _ hx hy ↦
@@ -430,7 +434,7 @@ instance isStrictTotalOrder_quotientStrictRel (R : M → M → Prop) [IsStrictOr
     Quotient.sound (relIncomp_iff.mpr ⟨hxy, hyx⟩)
 
 /-- Canonical `LinearOrder` on `Quotient (relIncompSetoid R heq)` induced by `quotientStrictRel`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def quotientLinearOrder (R : M → M → Prop) [IsStrictOrder M R]
     (heq : Equivalence (RelIncomp R)) : LinearOrder (Quotient (relIncompSetoid R heq)) :=
   let _ : LT (Quotient (relIncompSetoid R heq)) := ⟨quotientStrictRel R heq⟩
@@ -465,6 +469,7 @@ universe u v w w'
 `M`-definable in `L`, `R` is a strict partial order on `M`, `RelIncomp R` is an equivalence
 relation, and the quotient strict order `(M / RelIncomp R, quotientStrictRel R)` is isomorphic to
 `(A, <)`. -/
+@[expose]
 def OrderInterprets (L : Language.{u, v}) (M : Type w) [L.Structure M]
     (R : M → M → Prop) (A : Type w') [LT A] : Prop :=
   DefinableRel₂ (Set.univ : Set M) L R ∧
@@ -610,6 +615,7 @@ theorem exists_orderInterprets_iff_forall_isAntichain_incompSet {L : Language.{u
       ⟨@RelIso.refl _ (quotientStrictRel R heq)⟩⟩
 
 /-- Predicate asserting that `(L, M)` interprets an infinite linear order in dimension `1`. -/
+@[expose]
 def InterpretsLinearOrder (L : Language.{u, v}) (M : Type w) [L.Structure M] : Prop :=
   ∃ (A : Type w) (_ : LinearOrder A) (R : M → M → Prop), Infinite A ∧ OrderInterprets L M R A
 
@@ -680,6 +686,7 @@ theorem interpretsLinearOrder_iff_exists_chain_and_antichain {L : Language.{u, v
       (hR.infinite_iff_exists_infinite_chain).mpr hchain, hR⟩
 
 /-- Predicate asserting that `(L, M)` interprets `(ℕ, <)` in dimension `1`. -/
+@[expose]
 def InterpretsOmega (L : Language.{u, v}) (M : Type w) [L.Structure M] : Prop :=
   ∃ R : M → M → Prop, OrderInterprets L M R ℕ
 

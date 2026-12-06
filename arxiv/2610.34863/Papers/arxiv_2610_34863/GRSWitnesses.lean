@@ -632,9 +632,9 @@ theorem exists_GRS_secureConvertible_witness_zmod_seven :
     isGeneratorMatrix_grsCode_of_systematic (k := 2) (r := 2) hα u
       (fun i j ↦ pbrUnpuncturedInitialGen_castAdd Nat.two_pos M i j) hpar
   exact ⟨M, α, u, isPBR_pbrMatWitness, hα, hα0, hGRS,
-    thm_GRSsecureconv (rI := 2) (rF := 2) Nat.two_pos le_rfl (show 1 ≤ 2 by decide)
+    thm_GRSsecureconv (rI := 2) (rF := 2) Nat.two_pos (show 1 ≤ 2 by decide)
       isPBR_pbrMatWitness hα hα0 u hGRS,
-    thm_GRSsecureconv_split (rI := 2) (rF := 2) Nat.two_pos le_rfl (show 1 ≤ 2 by decide)
+    thm_GRSsecureconv_split (rI := 2) (rF := 2) Nat.two_pos (show 1 ≤ 2 by decide)
       isPBR_pbrMatWitness hα hα0 u hGRS⟩
 
 end GRSWitness

@@ -39,8 +39,8 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2605.14882v1`, Section 4.1 (lines 1378–1382) and Section 4.2 (Lemma 4.4(a)–(b)
-  `\label{structurallma}`, lines 1440–1476; Remark 4.7, lines 1602–1607).
+- `arXiv:2605.14882v1`, Section 4.1 (lines 1378–1382) and Section 4.2 (Lemma 4.4(a)–(b),
+  lines 1440–1476; Remark 4.7, lines 1602–1607).
 
 ## Formalization notes
 
@@ -192,6 +192,7 @@ variable {V V₁ V₂ : Type*}
 /-- A subhypergraph `T` of `H` is a *pendant `k`-tree* of `H` with root `v` if `T` is a `k`-tree
 with `v ∈ V(T)` and `H` decomposes as a single-vertex gluing of a `k`-graph `G` and `T` at `v`
 with disjoint edge sets. -/
+@[nolint defsWithUnderscore]
 def IsPendantKTree (k : ℕ) (H T : Hypergraph V) (v : V) : Prop :=
   IsKTree k T ∧ T.IsSubhypergraph H ∧ v ∈ V(T) ∧
     ∃ G : Hypergraph V, IsKGraph k G ∧ V(H) = V(G) ∪ V(T) ∧
@@ -371,6 +372,7 @@ theorem IsPendantKTree.exists_coalesce_iso {k : ℕ} {H T : Hypergraph V} {v : V
 
 /-- A pendant `k`-tree `T` of `H` at `v` is *maximal* if no other pendant `k`-tree `T'` of `H`
 strictly contains `T`. -/
+@[nolint defsWithUnderscore]
 def IsMaximalPendantKTree (k : ℕ) (H T : Hypergraph V) (v : V) : Prop :=
   IsPendantKTree k H T v ∧ ∀ T' v', IsPendantKTree k H T' v' → T.IsSubhypergraph T' → T = T'
 
@@ -385,6 +387,7 @@ lemma isMaximalPendantKTree_def (k : ℕ) (H T : Hypergraph V) (v : V) :
         ∀ T' v', IsPendantKTree k H T' v' → T.IsSubhypergraph T' → T = T' := Iff.rfl
 
 /-- An edge `e` lies in a Berge cycle of `H`. -/
+@[nolint defsWithUnderscore]
 def EdgeInCycle (H : Hypergraph V) (e : Set V) : Prop :=
   ∃ C : BergeCycle H, e ∈ C.edgeSet
 
@@ -395,6 +398,7 @@ lemma edgeInCycle_def (H : Hypergraph V) (e : Set V) :
     EdgeInCycle H e ↔ ∃ C : BergeCycle H, e ∈ C.edgeSet := Iff.rfl
 
 /-- An edge `e` lies in some pendant `k`-tree of `H`. -/
+@[nolint defsWithUnderscore]
 def EdgeInPendantKTree (k : ℕ) (H : Hypergraph V) (e : Set V) : Prop :=
   ∃ T v, IsPendantKTree k H T v ∧ e ∈ E(T)
 

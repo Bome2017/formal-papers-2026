@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 Formalization of Sections 1.2.1 (`eq:kappanorm`, `def:WF`, `cor:planar`, `eq:hb`), 1.2.2
 (`def:WFc`, `eq:norm2cyl`, `cor:cyl`), and the corresponding proofs in Section 2
 (`subsec:ProofofRoot`) from Severin Schraven and Simone Warzel, *"Fractional Quantum Hall
-States: Infinite Matrix Product Representation and its Implications"* (`arXiv:2601.12165v1`).
+States: Infinite Matrix Product Representation and its Implications"* (`arXiv:2601.12165v3`).
 
 ## Main declarations
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joe Fox, Thomas Garrity, "The Natural
    Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal
-   Symmetry from Young Conjugation", arXiv:2606.28014 (v1), https://arxiv.org/abs/2606.28014.
+   Symmetry from Young Conjugation", arXiv:2606.28014 (v2), https://arxiv.org/abs/2606.28014.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,8 +21,8 @@ import Mathlib.Topology.Algebra.Ring.Real
 
 Formalization of Sections 9.2 and 10.2 of Joe Fox and Thomas Garrity, *The Natural Extension for
 the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal Symmetry from Young
-Conjugation* (`arXiv:2606.28014v1`, `Fox-tree_structure.tex`, lines 1723–1748 and 1865–1892), proved
-under standard Lean axioms.
+Conjugation* (`arXiv:2606.28014v2`, `Garrity-Fox_Tree_Structure.tex`, lines 1726–1751 and
+1868–1894), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -52,8 +52,8 @@ under standard Lean axioms.
 
 ## Formalization notes
 
-- `Fox-tree_structure.tex`, lines 1732 and 1874: the backward cylinder condition prints $i_l$
-  instead of $j_l$, and lines 1738 and 1880 print the off-by-one shift
+- `Garrity-Fox_Tree_Structure.tex`, lines 1735 and 1877: the backward cylinder condition prints
+  $i_l$ instead of $j_l$, and lines 1741 and 1883 print the off-by-one shift
   $(i_{k+1}, \ldots, i_{n_1}) \times (i_k, i_{k-1}, \ldots, i_{k_0}, j_0, \ldots, j_{n_2})$
   instead of $(i_k, \ldots, i_{n_1}) \times (i_{k-1}, \ldots, i_0, j_0, \ldots, j_{n_2})$.
   The repaired shift laws are proved in `image_iterate_extFastMap_extFastCylinder` and
@@ -1083,5 +1083,10 @@ theorem affineFastCylinder_shift_sourceFormula_counterexample (m : ℕ) [NeZero 
     (nonempty_affineFastCylinder m hN [1] [0, 0])
 
 end ShiftFormulaCounterexamples
+
+attribute [nolint defsWithUnderscore]
+  fastTriFwdDomain fastTriCylinder extFastCylinder extFastBiDomain extFastBiDomainEquiv
+  affineBaseFastFwdDomain affineBaseFastCylinder affineFastCylinder affineFastBiDomain
+  affineFastBiDomainEquiv
 
 end Papers.arxiv_2606_28014

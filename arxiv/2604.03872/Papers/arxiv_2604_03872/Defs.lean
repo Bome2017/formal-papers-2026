@@ -149,12 +149,14 @@ def GameState.moveTo {V : Type*} {G : Digraph V} (s : GameState G) (v : V) : Gam
 @[simp]
 theorem GameState.moveTo_edges {V : Type*} {G : Digraph V} (s : GameState G) (v : V) :
     (s.moveTo v).edges = s.edges := by
+  cases s
   rw [GameState.moveTo]
 
 /-- Position after `moveTo v` is `v`. -/
 @[simp]
 theorem GameState.moveTo_pos {V : Type*} {G : Digraph V} (s : GameState G) (v : V) :
     (s.moveTo v).pos = v := by
+  cases s
   rw [GameState.moveTo]
 
 /-- Update remaining edges by removing `e` while keeping runner position unchanged. -/
@@ -168,12 +170,14 @@ def GameState.deleteEdge {V : Type*} {G : Digraph V} (s : GameState G) (e : V ×
 @[simp]
 theorem GameState.deleteEdge_edges {V : Type*} {G : Digraph V} (s : GameState G) (e : V × V) :
     (s.deleteEdge e).edges = s.edges \ {e} := by
+  cases s
   rw [GameState.deleteEdge]
 
 /-- Runner position is unchanged under `deleteEdge e`. -/
 @[simp]
 theorem GameState.deleteEdge_pos {V : Type*} {G : Digraph V} (s : GameState G) (e : V × V) :
     (s.deleteEdge e).pos = s.pos := by
+  cases s
   rw [GameState.deleteEdge]
 
 /-- Lift a game-state of a subgraph `H ≤ G` to a game-state of `G`. -/
@@ -187,12 +191,14 @@ def GameState.liftSub {V : Type*} {H G : Digraph V} (hle : H ≤ G) (s : GameSta
 @[simp]
 theorem GameState.liftSub_edges {V : Type*} {H G : Digraph V} (hle : H ≤ G) (s : GameState H) :
     (s.liftSub hle).edges = s.edges := by
+  cases s
   rw [GameState.liftSub]
 
 /-- Runner position is preserved under `liftSub`. -/
 @[simp]
 theorem GameState.liftSub_pos {V : Type*} {H G : Digraph V} (hle : H ≤ G) (s : GameState H) :
     (s.liftSub hle).pos = s.pos := by
+  cases s
   rw [GameState.liftSub]
 
 /-- `GameState G` is finite whenever `V` is finite. -/
@@ -259,8 +265,8 @@ def TBPlay.last {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v₀) : Gam
 /-- `p.last` equals `p.get p.len le_rfl`. -/
 theorem TBPlay.last_eq_get {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v₀) :
     p.last = p.get p.len le_rfl := by
-  unfold TBPlay.last TBPlay.get
-  rw [List.getLast_eq_getElem]
+  dsimp [TBPlay.last, TBPlay.get]
+  rw [List.getLast_eq_getElem (l := p.states)]
   congr 1
 
 /-- If a play has length `0`, its last state is `initState G v₀`. -/
@@ -298,6 +304,7 @@ theorem TBPlay.get_congr {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v�
     {i j : ℕ} (hi : i ≤ p.len) (hj : j ≤ p.len) (hij : i = j) :
     p.get i hi = p.get j hj := by
   subst hij
+  cases p
   rfl
 
 /-- The singleton play `[initState G v₀]` of transition length `0`. -/
@@ -358,6 +365,7 @@ theorem TBPlay.takePrefix_len {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay
 theorem TBPlay.takePrefix_get {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v₀)
     (m : ℕ) (hm : m ≤ p.len) (k : ℕ) (hk : k ≤ m) :
     (p.takePrefix m hm).get k (by simp [hk]) = p.get k (hk.trans hm) := by
+  cases p
   unfold TBPlay.get TBPlay.takePrefix
   simp
 
@@ -573,6 +581,7 @@ theorem TBPlay.prependRound_get_one {V : Type*} {G : Digraph V} {v₀ v₁ : V} 
     (hmove : (v₀, v₁) ∈ edgeSet G) (he : e ∈ edgeSet G)
     (q : TBPlay (delEdgeDigraph G e) v₁) :
     (q.prependRound hmove he).get 1 (by simp) = (initState G v₀).moveTo v₁ := by
+  cases q
   unfold TBPlay.get TBPlay.prependRound
   rfl
 
@@ -582,6 +591,7 @@ theorem TBPlay.prependRound_get_add_two {V : Type*} {G : Digraph V} {v₀ v₁ :
     (q : TBPlay (delEdgeDigraph G e) v₁) (k : ℕ) (hk : k ≤ q.len) :
     (q.prependRound hmove he).get (k + 2) (by simp [hk]) =
       (q.get k hk).liftSub (delEdgeDigraph_le G e) := by
+  cases q
   unfold TBPlay.get TBPlay.prependRound
   simp
 
@@ -591,6 +601,7 @@ theorem TBPlay.takePrefix_prependRound_add_two {V : Type*} {G : Digraph V} {v₀
     (q : TBPlay (delEdgeDigraph G e) v₁) (k : ℕ) (hk : k ≤ q.len) :
     (q.prependRound hmove he).takePrefix (k + 2) (by simp [hk]) =
       (q.takePrefix k hk).prependRound hmove he := by
+  cases q
   ext1
   simp only [TBPlay.takePrefix, TBPlay.prependRound, List.take_succ_cons, List.map_take]
 
@@ -682,6 +693,7 @@ theorem TBPlay.dropRound_get_pos {V : Type*} {G : Digraph V} {v₀ : V} (p : TBP
     (k : ℕ) (hk : k ≤ (p.dropRound hlen hpos e hdel).len) :
     ((p.dropRound hlen hpos e hdel).get k hk).pos =
       (p.get (k + 2) (by rw [dropRound_len] at hk; omega)).pos := by
+  have _ := p.states
   unfold TBPlay.get TBPlay.dropRound
   simp only [List.getElem_map, List.getElem_attach, List.getElem_drop]
   congr 2
@@ -694,6 +706,7 @@ theorem TBPlay.dropRound_get_edges {V : Type*} {G : Digraph V} {v₀ : V} (p : T
     (k : ℕ) (hk : k ≤ (p.dropRound hlen hpos e hdel).len) :
     ((p.dropRound hlen hpos e hdel).get k hk).edges =
       (p.get (k + 2) (by rw [dropRound_len] at hk; omega)).edges := by
+  have _ := p.states
   unfold TBPlay.get TBPlay.dropRound
   simp only [List.getElem_map, List.getElem_attach, List.getElem_drop]
   congr 2
@@ -782,8 +795,9 @@ def IsRSGMatch {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v₀) (v_g :
 theorem isRSGMatch_iff {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v₀) (v_g : V) :
     IsRSGMatch p v_g ↔
       (∀ (k : ℕ) (hk : k < p.len), (p.get k (Nat.le_of_lt hk)).pos ≠ v_g) ∧
-        (p.last.pos = v_g ∨ (p.last.pos ≠ v_g ∧ ¬ HasOutgoing p.last.edges p.last.pos)) :=
-  Iff.rfl
+        (p.last.pos = v_g ∨ (p.last.pos ≠ v_g ∧ ¬ HasOutgoing p.last.edges p.last.pos)) := by
+  cases p
+  exact Iff.rfl
 
 /-- Runner winning condition on an RSG match (`v^n = v_g`). -/
 def RunnerWinsRSGMatch {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v₀) (v_g : V) : Prop :=
@@ -791,8 +805,9 @@ def RunnerWinsRSGMatch {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v₀
 
 /-- Semantic characterization of `RunnerWinsRSGMatch`. -/
 theorem runnerWinsRSGMatch_iff {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v₀) (v_g : V) :
-    RunnerWinsRSGMatch p v_g ↔ p.last.pos = v_g :=
-  Iff.rfl
+    RunnerWinsRSGMatch p v_g ↔ p.last.pos = v_g := by
+  cases p
+  exact Iff.rfl
 
 /-- Turn-based LSG match with liveness parameter `b` counting runner moves (Section 2 prose L123
 and Proposition 2.5 proof L428-440): the final state is the first state where runner has completed
@@ -805,8 +820,10 @@ def IsLSGMatch {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v₀) (b : �
 theorem isLSGMatch_iff {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v₀) (b : ℕ) :
     IsLSGMatch p b ↔
       (∀ (k : ℕ), k < p.len → runnerMoves k < b) ∧
-        (b ≤ runnerMoves p.len ∨ (runnerMoves p.len < b ∧ ¬ HasOutgoing p.last.edges p.last.pos)) :=
-  Iff.rfl
+        (b ≤ runnerMoves p.len ∨
+          (runnerMoves p.len < b ∧ ¬ HasOutgoing p.last.edges p.last.pos)) := by
+  cases p
+  exact Iff.rfl
 
 /-- Runner winning condition on an LSG match (runner completes at least `b` moves). -/
 def RunnerWinsLSGMatch {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v₀) (b : ℕ) : Prop :=
@@ -814,8 +831,9 @@ def RunnerWinsLSGMatch {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v₀
 
 /-- Semantic characterization of `RunnerWinsLSGMatch`. -/
 theorem runnerWinsLSGMatch_iff {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v₀) (b : ℕ) :
-    RunnerWinsLSGMatch p b ↔ b ≤ runnerMoves p.len :=
-  Iff.rfl
+    RunnerWinsLSGMatch p b ↔ b ≤ runnerMoves p.len := by
+  cases p
+  exact Iff.rfl
 
 /-- Literal transition-count reading of Definition 2.3(2) (`n ≥ b` counting both players' moves),
 retained to exhibit the discrepancy with Proposition 2.5 (`prop:livenessWin`) at `b = 2`. -/
@@ -827,8 +845,9 @@ def IsLiteralLSGMatch {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v₀)
 theorem isLiteralLSGMatch_iff {V : Type*} {G : Digraph V} {v₀ : V} (p : TBPlay G v₀) (b : ℕ) :
     IsLiteralLSGMatch p b ↔
       (∀ (k : ℕ), k < p.len → k < b) ∧
-        (b ≤ p.len ∨ (p.len < b ∧ ¬ HasOutgoing p.last.edges p.last.pos)) :=
-  Iff.rfl
+        (b ≤ p.len ∨ (p.len < b ∧ ¬ HasOutgoing p.last.edges p.last.pos)) := by
+  cases p
+  exact Iff.rfl
 
 /-! ### Runner strategies and winning strategies -/
 
@@ -852,8 +871,9 @@ theorem TBPlay.consistentWith_iff {V : Type*} {G : Digraph V} {v₀ : V}
     (p : TBPlay G v₀) (σ : RunnerStrategy G v₀) :
     p.ConsistentWith σ ↔
       ∀ (k : ℕ) (hk : k + 1 ≤ p.len), Even k →
-        (p.get (k + 1) hk).pos = σ.move (p.takePrefix k (Nat.le_of_succ_le hk)) :=
-  Iff.rfl
+        (p.get (k + 1) hk).pos = σ.move (p.takePrefix k (Nat.le_of_succ_le hk)) := by
+  cases p
+  exact Iff.rfl
 
 /-- Every singleton play is vacuously consistent with any runner strategy. -/
 theorem TBPlay.singleton_consistentWith {V : Type*} {G : Digraph V} {v₀ : V}
@@ -1046,12 +1066,14 @@ def SabotageModel.deleteEdge {W Φ : Type*} (M : SabotageModel W Φ) (e : W × W
 @[simp]
 theorem SabotageModel.deleteEdge_rel {W Φ : Type*} (M : SabotageModel W Φ) (e : W × W) :
     (M.deleteEdge e).rel = M.rel \ {e} := by
+  cases M
   rw [SabotageModel.deleteEdge]
 
 /-- Valuation is unchanged under `M.deleteEdge e`. -/
 @[simp]
 theorem SabotageModel.deleteEdge_val {W Φ : Type*} (M : SabotageModel W Φ) (e : W × W) :
     (M.deleteEdge e).val = M.val := by
+  cases M
   rw [SabotageModel.deleteEdge]
 
 /-- SML satisfaction relation `M, v ⊨ φ` (Section 2). -/
@@ -1067,6 +1089,7 @@ def SMLFormula.Sat {W Φ : Type*} : SabotageModel W Φ → W → SMLFormula Φ �
 @[simp]
 theorem SMLFormula.sat_top {W Φ : Type*} (M : SabotageModel W Φ) (v : W) :
     (SMLFormula.top : SMLFormula Φ).Sat M v := by
+  cases M
   rw [SMLFormula.Sat]
   trivial
 
@@ -1074,6 +1097,7 @@ theorem SMLFormula.sat_top {W Φ : Type*} (M : SabotageModel W Φ) (v : W) :
 @[simp]
 theorem SMLFormula.sat_bot {W Φ : Type*} (M : SabotageModel W Φ) (v : W) :
     ¬ (SMLFormula.bot : SMLFormula Φ).Sat M v := by
+  cases M
   rw [SMLFormula.bot, SMLFormula.Sat, SMLFormula.Sat]
   exact not_not.mpr trivial
 
@@ -1081,24 +1105,28 @@ theorem SMLFormula.sat_bot {W Φ : Type*} (M : SabotageModel W Φ) (v : W) :
 @[simp]
 theorem SMLFormula.sat_atom {W Φ : Type*} (M : SabotageModel W Φ) (v : W) (p : Φ) :
     (SMLFormula.atom p).Sat M v ↔ v ∈ M.val p := by
+  cases M
   rw [SMLFormula.Sat]
 
 /-- Satisfaction of negation. -/
 @[simp]
 theorem SMLFormula.sat_neg {W Φ : Type*} (M : SabotageModel W Φ) (v : W) (φ : SMLFormula Φ) :
     (SMLFormula.neg φ).Sat M v ↔ ¬ φ.Sat M v := by
+  cases M
   rw [SMLFormula.Sat]
 
 /-- Satisfaction of conjunction. -/
 theorem SMLFormula.sat_and_iff {W Φ : Type*} (M : SabotageModel W Φ) (v : W)
     (φ ψ : SMLFormula Φ) :
     (SMLFormula.and φ ψ).Sat M v ↔ φ.Sat M v ∧ ψ.Sat M v := by
+  cases M
   rw [SMLFormula.Sat]
 
 /-- Satisfaction of disjunction `φ ∨ ψ`. -/
 theorem SMLFormula.sat_or_iff {W Φ : Type*} (M : SabotageModel W Φ) (v : W)
     (φ ψ : SMLFormula Φ) :
     (SMLFormula.or φ ψ).Sat M v ↔ φ.Sat M v ∨ ψ.Sat M v := by
+  cases M
   rw [SMLFormula.or, SMLFormula.sat_neg, SMLFormula.sat_and_iff,
     SMLFormula.sat_neg, SMLFormula.sat_neg]
   tauto
@@ -1107,12 +1135,14 @@ theorem SMLFormula.sat_or_iff {W Φ : Type*} (M : SabotageModel W Φ) (v : W)
 theorem SMLFormula.sat_diamond_iff {W Φ : Type*} (M : SabotageModel W Φ) (v : W)
     (φ : SMLFormula Φ) :
     (SMLFormula.diamond φ).Sat M v ↔ ∃ u, (v, u) ∈ M.rel ∧ φ.Sat M u := by
+  cases M
   rw [SMLFormula.Sat]
 
 /-- Satisfaction of box `□φ`. -/
 theorem SMLFormula.sat_box_iff {W Φ : Type*} (M : SabotageModel W Φ) (v : W)
     (φ : SMLFormula Φ) :
     (SMLFormula.box φ).Sat M v ↔ ∀ u, (v, u) ∈ M.rel → φ.Sat M u := by
+  cases M
   rw [SMLFormula.box, SMLFormula.sat_neg, SMLFormula.sat_diamond_iff]
   simp only [SMLFormula.sat_neg]
   push Not
@@ -1122,12 +1152,14 @@ theorem SMLFormula.sat_box_iff {W Φ : Type*} (M : SabotageModel W Φ) (v : W)
 theorem SMLFormula.sat_sabotage_iff {W Φ : Type*} (M : SabotageModel W Φ) (v : W)
     (φ : SMLFormula Φ) :
     (SMLFormula.sabotage φ).Sat M v ↔ ∃ e ∈ M.rel, φ.Sat (M.deleteEdge e) v := by
+  cases M
   rw [SMLFormula.Sat]
 
 /-- Satisfaction of sabotage box `■φ`. -/
 theorem SMLFormula.sat_sabotageBox_iff {W Φ : Type*} (M : SabotageModel W Φ) (v : W)
     (φ : SMLFormula Φ) :
     (SMLFormula.sabotageBox φ).Sat M v ↔ ∀ e ∈ M.rel, φ.Sat (M.deleteEdge e) v := by
+  cases M
   rw [SMLFormula.sabotageBox, SMLFormula.sat_neg, SMLFormula.sat_sabotage_iff]
   simp only [SMLFormula.sat_neg]
   push Not
@@ -1146,17 +1178,20 @@ def gameStateModel {V : Type*} {G : Digraph V} (s : GameState G) (v_g : V) :
 @[simp]
 theorem gameStateModel_rel {V : Type*} {G : Digraph V} (s : GameState G) (v_g : V) :
     (gameStateModel s v_g).rel = s.edges := by
+  cases s
   rw [gameStateModel]
 
 /-- Goal valuation set of `gameStateModel s v_g` is `{v_g}`. -/
 @[simp]
 theorem gameStateModel_val_goal_eq {V : Type*} {G : Digraph V} (s : GameState G) (v_g : V) :
     (gameStateModel s v_g).val .goal = {v_g} := by
+  cases s
   rw [gameStateModel]
 
 /-- Goal atom holds at `v` in `gameStateModel s v_g` iff `v = v_g`. -/
 theorem gameStateModel_val_goal {V : Type*} {G : Digraph V} (s : GameState G) (v_g v : V) :
     v ∈ (gameStateModel s v_g).val .goal ↔ v = v_g := by
+  cases s
   rw [gameStateModel]
   rfl
 
@@ -1164,6 +1199,7 @@ theorem gameStateModel_val_goal {V : Type*} {G : Digraph V} (s : GameState G) (v
 @[simp]
 theorem gameStateModel_val_runner {V : Type*} {G : Digraph V} (s : GameState G) (v_g v : V) :
     v ∈ (gameStateModel s v_g).val .runner ↔ v = s.pos := by
+  cases s
   rw [gameStateModel]
   rfl
 

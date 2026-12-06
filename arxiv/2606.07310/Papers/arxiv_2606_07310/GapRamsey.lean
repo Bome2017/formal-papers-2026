@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Hernández, Luke Hetzel, "On growth
-   rates of infinite and finite sumsets", arXiv:2606.07310, https://arxiv.org/abs/2606.07310.
+   rates of infinite and finite sumsets", arXiv:2606.07310v2, https://arxiv.org/abs/2606.07310.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,9 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2606_07310.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Order.Monotone.Defs
 
 import PaperLib.Combinatorics.Ramsey.HypergraphRamsey
+import Papers.arxiv_2606_07310.Defs
 
 /-!
 # Hypergraph Ramsey Partitioning and Geometric Gap Subsets
@@ -48,15 +51,15 @@ subset corollaries for finite subsets of `ℕ`:
 ## Source correspondence
 
 Corresponds to `main.tex`:
-* `\label{partition}` (`\label{red}`, `\label{blue}`):
+* Lemma 3.7 (Eqs. (5)–(6), `main.tex:441-450`):
   `Papers.arxiv_2606_07310.exists_monotone_block_sum_partition_one`,
   `Papers.arxiv_2606_07310.exists_geom_block_sum_partition`.
-* `\label{gaps_exist}`: `Papers.arxiv_2606_07310.exists_geom_gaps_subset`,
+* Corollary 3.8 (`main.tex:465-474`): `Papers.arxiv_2606_07310.exists_geom_gaps_subset`,
   `Papers.arxiv_2606_07310.exists_geom_gaps_subset_of_le`,
   `Papers.arxiv_2606_07310.exists_geom_gaps_subset_with_edge_gap`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_07310
 

@@ -16,8 +16,8 @@ public import PaperLib.Combinatorics.Words.DeBruijnCycle
 /-!
 # Bounded Ranking, Universal Cycle Theorem, and `granddaddyRank`
 
-Formalizes the main ranking and universal-cycle theorems from Section 4 (`\label{sec:bounded}`,
-lines 449–475) of Gabric, Imam, Janik-Jones, and Sawada (`arXiv:2603.11934v1`) under standard
+Formalizes the main ranking and universal-cycle theorems from Section 4
+(lines 449–475) of Gabric, Imam, Janik-Jones, and Sawada (`arXiv:2603.11934v1`) under standard
 Lean axioms: `boundedRank`, the equality $T_k(n, w, \delta_2) = T_k(n, w, \beta_2)$, universality
 of $\mathcal{G}_k(n, w^\uparrow)$ and $\mathcal{G}_k(n)$, and correctness/uniqueness of
 `boundedRank` and `granddaddyRank`, together with bridges to

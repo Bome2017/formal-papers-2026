@@ -17,12 +17,12 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
-# Undiscounted Absorbing MDPs (`\label{thm:abs}`) and Sticky Random Walk Model
+# Undiscounted Absorbing MDPs (Theorem 4) and Sticky Random Walk Model
 
 Formalization of Sections 3.4 and 4 (Model) (`conference_final.tex`, `arXiv:2605.00532v2`) of
 Konstantin Avrachenkov, Lorenzo Gregoris, and Nelly Litvak, *Linking PageRank, Time Reversal, and
 Policy Evaluation*:
-- **Section 3.4 (`\label{thm:abs}`)**: undiscounted MDPs (`γ = 1`) with absorbing terminal set `A`
+- **Section 3.4 (Theorem 4)**: undiscounted MDPs (`γ = 1`) with absorbing terminal set `A`
   and transient complement `T := Aᶜ`, existence and uniqueness of `absorbingValueFunction`, Neumann
   series, pathwise expected total reward before absorption on `markovChainLaw`, PageRank
   representation via `timeRevDoobMatrix`, zero-reward companion (`r|_T = 0`), and `Fin 3` witness.
@@ -40,7 +40,8 @@ namespace Papers.arxiv_2605_00532
 open Filter Matrix MeasureTheory ProbabilityTheory TauCeti.Probability
 open scoped ENNReal NNReal Topology
 
-/-! ### 1. Undiscounted MDPs with terminal states (`\label{thm:abs}`, `main.tex:808–851`) -/
+/-! ### 1. Undiscounted MDPs with terminal states (Theorem 4,
+`conference_final.tex:846–882`) -/
 
 section AbsorbingMDP
 
@@ -117,7 +118,8 @@ variable {S : Type*} [DecidableEq S]
 
 /-- Undiscounted value function (`γ = 1`) for an MDP with terminal absorbing set `A` and
 transient complement `Aᶜ`. -/
-@[expose] noncomputable def absorbingValueFunction (P : Matrix S S ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def absorbingValueFunction (P : Matrix S S ℝ)
     (A : Set S) [DecidablePred (· ∈ A)] [Fintype ↥(Aᶜ)] (r : S → ℝ) (s : S) : ℝ :=
   if hs : s ∈ A then 0
   else (((1 : Matrix ↥(Aᶜ) ↥(Aᶜ) ℝ) - Matrix.submatrixClass P Aᶜ)⁻¹ *ᵥ
@@ -147,19 +149,25 @@ theorem absorbingValueFunction_of_notMem (P : Matrix S S ℝ) (A : Set S)
         (fun x : ↥(Aᶜ) ↦ r x.1)) ⟨s, hs⟩ := by
   simp only [absorbingValueFunction_def, hs, ↓reduceDIte]
 
-/-- Zero-reward companion to Theorem 4 (`\label{thm:abs}`): if `r = 0`, then
-`absorbingValueFunction P A 0 = 0` everywhere (whereas `rewardRestartVec 0 ν` is not a
-probability vector by `not_isProbVec_rewardRestartVec_zero_qsd`). -/
-theorem absorbingValueFunction_zero (P : Matrix S S ℝ) (A : Set S)
-    [DecidablePred (· ∈ A)] [Fintype ↥(Aᶜ)] :
-    absorbingValueFunction P A (0 : S → ℝ) = 0 := by
+/-- Zero-transient-reward companion to Theorem 4: if `r` vanishes on the transient complement
+`Aᶜ`, then `absorbingValueFunction P A r = 0` everywhere. -/
+theorem absorbingValueFunction_eq_zero_of_compl (P : Matrix S S ℝ) (A : Set S)
+    [DecidablePred (· ∈ A)] [Fintype ↥(Aᶜ)] {r : S → ℝ} (hr : ∀ s : ↥(Aᶜ), r s.1 = 0) :
+    absorbingValueFunction P A r = 0 := by
   ext s
   by_cases hs : s ∈ A
-  · simp [absorbingValueFunction_of_mem P A 0 hs]
-  · simp only [absorbingValueFunction_of_notMem P A 0 hs, Pi.zero_apply]
-    change (((1 : Matrix ↥(Aᶜ) ↥(Aᶜ) ℝ) - Matrix.submatrixClass P Aᶜ)⁻¹ *ᵥ
-      (0 : ↥(Aᶜ) → ℝ)) ⟨s, hs⟩ = 0
-    rw [Matrix.mulVec_zero, Pi.zero_apply]
+  · simp [absorbingValueFunction_of_mem P A r hs]
+  · simp only [absorbingValueFunction_of_notMem P A r hs, Pi.zero_apply]
+    have hzero : (fun x : ↥(Aᶜ) ↦ r x.1) = 0 := funext hr
+    rw [hzero, Matrix.mulVec_zero, Pi.zero_apply]
+
+/-- Zero-reward companion to Theorem 4: if `r = 0`, then `absorbingValueFunction P A 0 = 0`
+everywhere (whereas `rewardRestartVec 0 ν` is not a probability vector by
+`not_isProbVec_rewardRestartVec_zero_qsd`). -/
+theorem absorbingValueFunction_zero (P : Matrix S S ℝ) (A : Set S)
+    [DecidablePred (· ∈ A)] [Fintype ↥(Aᶜ)] :
+    absorbingValueFunction P A (0 : S → ℝ) = 0 :=
+  absorbingValueFunction_eq_zero_of_compl P A fun _ ↦ rfl
 
 end AbsorbingDefs
 
@@ -167,10 +175,10 @@ section AbsorbingMDP
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
-/-- **Undiscounted Bellman existence and uniqueness (`main.tex:257–263`)**: for `P` row-stochastic
-with absorbing terminal set `A` (`∀ s ∈ A, P s s = 1`, `r s = 0`) reached from every transient
-state, `absorbingValueFunction P A r` is the unique solution of `IsBellmanSolution P 1 r v`
-vanishing on `A`. -/
+/-- **Undiscounted Bellman existence and uniqueness (`conference_final.tex:250–268`)**: for `P`
+row-stochastic with absorbing terminal set `A` (`∀ s ∈ A, P s s = 1`, `r s = 0`) reached from every
+transient state, `absorbingValueFunction P A r` is the unique solution of
+`IsBellmanSolution P 1 r v` vanishing on `A`. -/
 theorem absorbingValueFunction_bellman_unique {P : Matrix S S ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ S) (A : Set S) [DecidablePred (· ∈ A)] [Fintype ↥(Aᶜ)]
     (hA : ∀ s ∈ A, P s s = 1)
@@ -290,8 +298,8 @@ theorem hasSum_absorbingValueFunction {P : Matrix S S ℝ} (hP : P ∈ Matrix.ro
     let idx : ↥(Aᶜ) := ⟨s, hs⟩
     exact hQ_vec.map (Pi.evalAddMonoidHom (fun _ : ↥(Aᶜ) ↦ ℝ) idx) (continuous_apply idx)
 
-/-- **Pathwise expected total reward before absorption (`main.tex:263–264`)**: for an absorbing
-chain reaching `A` from every state in `Aᶜ` and `r` vanishing on `A`,
+/-- **Pathwise expected total reward before absorption (`conference_final.tex:267–268`)**: for an
+absorbing chain reaching `A` from every state in `Aᶜ` and `r` vanishing on `A`,
 `discountedTrajectoryReward 1 r` (`∑' t, r (ω t)`) is integrable under
 `markovChainLaw (Measure.dirac s) κ` with expectation `absorbingValueFunction P A r s`. -/
 theorem integral_totalTrajectoryReward_dirac_absorbing [MeasurableSpace S]
@@ -426,11 +434,11 @@ theorem integral_totalTrajectoryReward_dirac_absorbing [MeasurableSpace S]
     simp_rw [hterm_int]
     exact hsum_abs
 
-/-- **Theorem 4 (`\label{thm:abs}`, `main.tex:832–851`)**: for an undiscounted MDP (`γ = 1`) with
-absorbing set `A`, transient complement `Aᶜ`, irreducible transient block `Q := submatrixClass P
-Aᶜ`, and nonnegative nonzero rewards on `Aᶜ`, `absorbingValueFunction P A r` equals the rescaled
-PageRank vector of `timeRevDoobMatrix Q λ ν` with teleportation parameter `λ = perronRoot Q` on
-`Aᶜ`, and `0` on `A`. -/
+/-- **Theorem 4 (`conference_final.tex:863–876`)**: for an undiscounted MDP (`γ = 1`) with
+absorbing set `A`, transient complement `Aᶜ`, irreducible transient block
+`Q := submatrixClass P Aᶜ`, and nonnegative nonzero rewards on `Aᶜ`,
+`absorbingValueFunction P A r` equals the rescaled PageRank vector of `timeRevDoobMatrix Q λ ν`
+with teleportation parameter `λ = perronRoot Q` on `Aᶜ`, and `0` on `A`. -/
 theorem absorbingValueFunction_eq_pageRankVector {P : Matrix S S ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ S) (A : Set S) [DecidablePred (· ∈ A)] [Fintype ↥(Aᶜ)]
     [Nonempty ↥(Aᶜ)]
@@ -450,9 +458,9 @@ theorem absorbingValueFunction_eq_pageRankVector {P : Matrix S S ℝ}
   intro Q ν lam Qstar u w
   have hQ_sub := (Matrix.IsRowSubstochastic.of_mem_rowStochastic hP).submatrixClass Aᶜ
   have hlam_lt := (perronRoot_submatrixClass_lt_one_absorbing hP A hreach).1
-  have htr := transPoisson_eq_pageRankVector hQ_sub hQ_irr hlam_lt
-    (γ := 1) zero_le_one le_rfl hr_nn hr_ne
-  refine ⟨htr.1, htr.2.2.1, ?_, fun s ↦ ?_, fun s hs ↦ ?_⟩
+  have htr := transPoisson_eq_pageRankVector hQ_sub hQ_irr
+    (γ := 1) zero_le_one le_rfl (by simpa only [one_mul] using hlam_lt) hr_nn hr_ne
+  refine ⟨⟨htr.1.1, hlam_lt⟩, htr.2.2.1, ?_, fun s ↦ ?_, fun s hs ↦ ?_⟩
   · simpa only [one_mul] using htr.2.2.2.1
   · have hs_eq := htr.2.2.2.2.1 s
     rw [absorbingValueFunction_of_notMem P A r s.2]
@@ -500,14 +508,17 @@ theorem absorbing_finThree_witness :
 
 end AbsorbingMDP
 
-/-! ### 2. Sticky random walk model on connected finite graphs (`Section 4`, `main.tex:878–884`) -/
+/-! ### 2. Sticky random walk model on connected finite graphs (`Section 4`,
+`conference_final.tex:908–924`) -/
 
 section StickyRandomWalk
 
 section StickyDefs
 
-/-- Distance-to-target baseline reward `β_x = 1 / (d(x, x*) + 1)` (`main.tex:883`). -/
-@[expose] noncomputable def stickyDistanceReward {V : Type*} (G : SimpleGraph V) (target x : V) :
+/-- Distance-to-target baseline reward `β_x = 1 / (d(x, x*) + 1)`
+(`conference_final.tex:924`). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def stickyDistanceReward {V : Type*} (G : SimpleGraph V) (target x : V) :
     ℝ :=
   1 / ((G.dist x target : ℝ) + 1)
 
@@ -522,7 +533,8 @@ variable {V : Type*} [Fintype V]
 /-- Transition matrix of the sticky random walk on a finite graph `G` with stickiness `α : V → ℝ`:
 at `x`, stay at `x` with probability `α x` and move to a uniformly chosen neighbor with probability
 `(1 - α x) / G.degree x`. -/
-@[expose] noncomputable def stickyWalkMatrix [DecidableEq V] (G : SimpleGraph V)
+@[expose, nolint defsWithUnderscore]
+noncomputable def stickyWalkMatrix [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (α : V → ℝ) : Matrix V V ℝ :=
   Matrix.of fun x y ↦ if x = y then α x else if G.Adj x y then (1 - α x) / (G.degree x : ℝ) else 0
 
@@ -541,8 +553,9 @@ theorem stickyWalkMatrix_apply [DecidableEq V] (G : SimpleGraph V) [DecidableRel
       if x = y then α x else if G.Adj x y then (1 - α x) / (G.degree x : ℝ) else 0 := rfl
 
 /-- Explicit stationary distribution `μ(x) = (d_x / (1 - α_x)) / ∑ y, (d_y / (1 - α_y))` of the
-sticky random walk (`main.tex:879`). -/
-@[expose] noncomputable def stickyStationaryDist (G : SimpleGraph V) [DecidableRel G.Adj]
+sticky random walk (`conference_final.tex:916–919`). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def stickyStationaryDist (G : SimpleGraph V) [DecidableRel G.Adj]
     (α : V → ℝ) (x : V) : ℝ :=
   ((G.degree x : ℝ) / (1 - α x)) / ∑ y : V, (G.degree y : ℝ) / (1 - α y)
 
@@ -558,12 +571,14 @@ theorem stickyStationaryDist_apply (G : SimpleGraph V) [DecidableRel G.Adj] (α 
     stickyStationaryDist G α x =
       ((G.degree x : ℝ) / (1 - α x)) / ∑ y : V, (G.degree y : ℝ) / (1 - α y) := rfl
 
-/-- Action cost `c(α_x) = κ * α_x / (1 - α_x)` for the sticky random walk MDP (`main.tex:880–883`).
--/
-@[expose] noncomputable def stickyActionCost (κ a : ℝ) : ℝ := κ * a / (1 - a)
+/-- Action cost `c(α_x) = κ * α_x / (1 - α_x)` for the sticky random walk MDP
+(`conference_final.tex:920–922`). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def stickyActionCost (κ a : ℝ) : ℝ := κ * a / (1 - a)
 
 /-- Instantaneous state reward `β x - stickyActionCost κ (α x)` for the sticky random walk MDP. -/
-@[expose] noncomputable def stickyGraphReward (β : V → ℝ) (κ : ℝ) (α : V → ℝ) (x : V) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def stickyGraphReward (β : V → ℝ) (κ : ℝ) (α : V → ℝ) (x : V) : ℝ :=
   β x - stickyActionCost κ (α x)
 
 /-- `stickyStationaryDist G α` is strictly positive everywhere and sums to `1`. -/
@@ -638,9 +653,10 @@ theorem stickyWalkMatrix_isIrreducible [Nontrivial V] {G : SimpleGraph V}
     simp only [stickyWalkMatrix_apply, hne, ↓reduceIte, hbc]
     exact div_pos (sub_pos.mpr (hα1 b)) hdeg
 
-/-- **Detailed balance and reversibility of the sticky random walk (`main.tex:879`)**:
-`stickyStationaryDist G α` is the unique stationary distribution of `stickyWalkMatrix G α`,
-satisfies detailed balance `μ x * P x y = μ y * P y x`, and hence `timeRevMatrix P μ = P`. -/
+/-- **Detailed balance and reversibility of the sticky random walk
+(`conference_final.tex:914–919`)**: `stickyStationaryDist G α` is the unique stationary
+distribution of `stickyWalkMatrix G α`, satisfies detailed balance `μ x * P x y = μ y * P y x`,
+and hence `timeRevMatrix P μ = P`. -/
 theorem stickyWalkMatrix_reversible [Nontrivial V] {G : SimpleGraph V} [DecidableRel G.Adj]
     (hG : G.Connected) {α : V → ℝ} (hα0 : ∀ x, 0 ≤ α x) (hα1 : ∀ x, α x < 1) :
     let P := stickyWalkMatrix G α
@@ -680,10 +696,10 @@ theorem stickyWalkMatrix_reversible [Nontrivial V] {G : SimpleGraph V} [Decidabl
     (timeRevMatrix_eq_self_iff_detailedBalance P (fun s ↦ (hμ_pos s).ne')).mpr hdb
   exact ⟨hdb, hstat, hrev⟩
 
-/-- **Single-PageRank policy evaluation for sticky random walks (`main.tex:874–883`)**: because
-`stickyWalkMatrix G α` is reversible, `valueFunction (stickyWalkMatrix G α) γ r` reduces directly
-to `pageRankVector (stickyWalkMatrix G α) γ (rewardRestartVec r μ)` without a distinct time
-reversal. -/
+/-- **Single-PageRank policy evaluation for sticky random walks (`conference_final.tex:905–922`)**:
+because `stickyWalkMatrix G α` is reversible, `valueFunction (stickyWalkMatrix G α) γ r` reduces
+directly to `pageRankVector (stickyWalkMatrix G α) γ (rewardRestartVec r μ)` without a distinct
+time reversal. -/
 theorem stickyWalkMatrix_valueFunction_eq_pageRankVector [Nontrivial V] {G : SimpleGraph V}
     [DecidableRel G.Adj] (hG : G.Connected) {α : V → ℝ} (hα0 : ∀ x, 0 ≤ α x)
     (hα1 : ∀ x, α x < 1) {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) {r : V → ℝ}
@@ -705,6 +721,7 @@ theorem stickyWalkMatrix_valueFunction_eq_pageRankVector [Nontrivial V] {G : Sim
 `completeGraph (Fin 3)` (`⊤ : SimpleGraph (Fin 3)`) with stickiness policies
 `false ↦ ![1/2, 0, 1/3]` and `true ↦ ![0, 1/2, 0]`, giving stationary distribution
 `![4 / 9, 2 / 9, 1 / 3]` under policy `false`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stickyCompleteThreeMDP : FiniteMDP (Fin 3) Bool where
   trans s a s' :=
     let α : Fin 3 → ℝ := cond a ![(0 : ℝ), 1 / 2, 0] ![(1 / 2 : ℝ), 0, 1 / 3]

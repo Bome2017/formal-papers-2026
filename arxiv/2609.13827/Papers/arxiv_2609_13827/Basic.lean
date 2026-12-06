@@ -49,12 +49,12 @@ is the greatest element `⊤`.
 
 ## Source correspondence
 
-* Equation `\label{eq:localization}` and surrounding definition (Section 1):
+* Equation (1.1) and surrounding definition (Section 1):
   `Papers.arxiv_2609_13827.IsLocalizedMetrizableCoarsening`,
   `Papers.arxiv_2609_13827.IsStrictLocalizedMetrizableCoarsening`,
   `Papers.arxiv_2609_13827.LocalizedMetrizableCoarsening`,
   `Papers.arxiv_2609_13827.IsLocalizedMetrizableCoarsening.nhds_eq_of_ne`.
-* Lemma `\label{lem:discrete}` (Section 2):
+* Lemma 2.1 (Section 2):
   `Papers.arxiv_2609_13827.exists_countable_infinite_isClosed_discrete_compl_singleton`,
   `Papers.arxiv_2609_13827.exists_injective_seq_isClosed_discrete_compl_singleton`.
 
@@ -63,7 +63,7 @@ is the greatest element `⊤`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_13827
 
@@ -75,6 +75,7 @@ open Filter Set Topology TopologicalSpace
 metrizable, coarser than `τ` (`τ ≤ σ` in Mathlib's reverse-inclusion order on
 `TopologicalSpace X`, meaning every `σ`-open set is `τ`-open), and agrees with `τ` on the subspace
 `{a}ᶜ = X \ {a}`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLocalizedMetrizableCoarsening {X : Type*} (τ : TopologicalSpace X) (a : X)
     (σ : TopologicalSpace X) : Prop :=
   @MetrizableSpace X σ ∧ τ ≤ σ ∧
@@ -187,6 +188,7 @@ theorem isLocalizedMetrizableCoarsening_refl {X : Type*} {τ : TopologicalSpace 
 /-- A topology `σ` on `X` is a *strict one-point localized metrizable coarsening* of `τ` at `a` if
 `σ` is a localized metrizable coarsening of `τ` at `a` and `σ ≠ τ` (equivalently `τ < σ` in
 Mathlib's reverse-inclusion order on `TopologicalSpace X`). -/
+@[expose, nolint defsWithUnderscore]
 def IsStrictLocalizedMetrizableCoarsening {X : Type*} (τ : TopologicalSpace X) (a : X)
     (σ : TopologicalSpace X) : Prop :=
   IsLocalizedMetrizableCoarsening τ a σ ∧ σ ≠ τ
@@ -258,11 +260,14 @@ structure LocalizedMetrizableCoarsening {X : Type*} (τ : TopologicalSpace X) (a
   /-- Proof that `top` is a one-point localized metrizable coarsening of `τ` at `a`. -/
   isLocalized : IsLocalizedMetrizableCoarsening τ a top
 
+attribute [nolint defsWithUnderscore] LocalizedMetrizableCoarsening.top
+
 namespace LocalizedMetrizableCoarsening
 
 /-- Open-set inclusion `PartialOrder` on `LocalizedMetrizableCoarsening τ a`: `σ₁ ≤ σ₂` means every
 `σ₁.top`-open set is `σ₂.top`-open, i.e., `σ₂.top ≤ σ₁.top` in Mathlib's reverse-inclusion order
 on `TopologicalSpace X`. -/
+@[nolint defsWithUnderscore]
 instance {X : Type*} {τ : TopologicalSpace X} {a : X} :
     PartialOrder (LocalizedMetrizableCoarsening τ a) where
   le σ₁ σ₂ := σ₂.top ≤ σ₁.top
@@ -297,6 +302,7 @@ theorem metrizableSpace {X : Type*} {τ : TopologicalSpace X} {a : X}
   σ.isLocalized.metrizableSpace
 
 /-- A metrizable topology `τ` bundled as a localized metrizable coarsening of itself at `a`. -/
+@[expose, nolint defsWithUnderscore]
 def self {X : Type*} (τ : TopologicalSpace X) [@MetrizableSpace X τ] (a : X) :
     LocalizedMetrizableCoarsening τ a where
   top := τ
@@ -309,6 +315,7 @@ theorem self_top {X : Type*} (τ : TopologicalSpace X) [@MetrizableSpace X τ] (
 
 /-- Under open-set inclusion, `τ` itself (`self τ a`) is the greatest element `⊤` of
 `LocalizedMetrizableCoarsening τ a`. -/
+@[nolint defsWithUnderscore]
 instance {X : Type*} {τ : TopologicalSpace X} [@MetrizableSpace X τ] {a : X} :
     OrderTop (LocalizedMetrizableCoarsening τ a) where
   top := self τ a

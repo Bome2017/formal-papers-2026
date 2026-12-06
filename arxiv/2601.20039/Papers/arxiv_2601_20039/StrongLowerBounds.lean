@@ -58,15 +58,15 @@ consecutive edge and vertex flatifications and the
 ## Source correspondence
 
 `main.tex` (`arXiv:2601.20039`):
-- `\label{TH:lower-bound-strong-detailed}` (§5.3): `strongDetailedA`, `strongDetailedB`,
+- Theorem 5.18 (§5.3): `strongDetailedA`, `strongDetailedB`,
   `strongDetailedN`, `strongDetailedA_eq`, `strongDetailedB_le`,
   `preLowerBoundN_le_strongDetailedN_of_mem_Icc`,
   `exists_subset_confinementProb_ge_strong_detailed`.
-- `\label{RM:lower-bound-smallest-n-exp}` (§5.3): `smallestNExpA`,
+- Remark 5.20 (§5.3): `smallestNExpA`,
   `exists_subset_confinementProb_ge_one_sixth`.
-- `\label{CR:lower_bound_indep_of_r}` (§5.3): `indepOfRExpA`, `indepOfRExpB`, `indepOfRExpU`,
+- Corollary 5.21 (§5.3): `indepOfRExpA`, `indepOfRExpB`, `indepOfRExpU`,
   `indepOfRExpV`, `indepOfRConstC`, `exists_subset_confinementProb_ge_indep_of_r`.
-- `\label{TH:lower-bound-strong}` (§4.1 & §5.3): `strongSigmaSpecial`, `strongSigmaSpecial_gt`,
+- Theorem 4.3 (§4.1 & §5.3): `strongSigmaSpecial`, `strongSigmaSpecial_gt`,
   `strongSigmaSpecial_lt`, `strongSigmaSpecial_inv`, `strongSigmaSpecial_inv_le`,
   `exists_subset_card_confinementProb_ge_strong_ii_general`,
   `exists_subset_card_confinementProb_ge_strong_ii_special`,
@@ -75,10 +75,10 @@ consecutive edge and vertex flatifications and the
 
 ## Formalization notes
 
-In `\label{TH:lower-bound-strong-detailed}` and `\label{CR:lower_bound_indep_of_r}`, the hypotheses
-`1 ≤ avgUniformity H` and `μ ≤ 1 - β - 2 * η` (propagated from `\label{TH:pre-lower-bound-i}`) are
-stated explicitly; both hold automatically in `\label{RM:lower-bound-smallest-n-exp}` and
-`\label{TH:lower-bound-strong}` (`α = β = η = 1 / 6` and `α = β = σ, η = 2 σ` at
+In Theorem 5.18 and Corollary 5.21, the hypotheses
+`1 ≤ avgUniformity H` and `μ ≤ 1 - β - 2 * η` (propagated from Theorem 5.13) are
+stated explicitly; both hold automatically in Remark 5.20 and
+Theorem 4.3 (`α = β = η = 1 / 6` and `α = β = σ, η = 2 σ` at
 `σ = (7 - √33) / 16`). See `Papers/arxiv_2601_20039/README.md`.
 -/
 
@@ -398,7 +398,7 @@ private lemma exists_double_rewiring [DecidableEq V]
 /-- **Theorem `TH:lower-bound-strong-detailed`**: after consecutive hyperedge and vertex
 flatifications, any multi-hypergraph `H` (`avgUniformity H ≥ 1`, either minimum vertex degree `≥ 3`
 or regular) with `strongDetailedN k r δ α β η ≤ |V|` contains `A ⊆ H.verts` of density at most `δ`
-satisfying `confinementProb H A ≥ f_kr k r δ - k |V|^(-α) - |V|^(-β) - strongDetailedA k r |V|^(-η)
+satisfying `confinementProb H A ≥ fKr k r δ - k |V|^(-α) - |V|^(-β) - strongDetailedA k r |V|^(-η)
 - strongDetailedB k r δ |V|^(-μ)`. -/
 theorem exists_subset_confinementProb_ge_strong_detailed [DecidableEq V]
     {H : MultiHypergraph V E} {α β δ η : ℝ}
@@ -410,7 +410,7 @@ theorem exists_subset_confinementProb_ge_strong_detailed [DecidableEq V]
     (hmin_or_reg : (∀ v ∈ H.verts, 3 ≤ H.degree v) ∨ (∃ d_reg : ℕ, H.IsRegular d_reg))
     (hn : strongDetailedN (avgUniformity H) (sparsity H) δ α β η ≤ (#H.verts : ℝ)) :
     ∃ A ⊆ H.verts, (#A : ℝ) ≤ δ * (#H.verts : ℝ) ∧
-      f_kr (avgUniformity H) (sparsity H) δ -
+      fKr (avgUniformity H) (sparsity H) δ -
           avgUniformity H * (#H.verts : ℝ) ^ (-α) -
           (#H.verts : ℝ) ^ (-β) -
           strongDetailedA (avgUniformity H) (sparsity H) * (#H.verts : ℝ) ^ (-η) -
@@ -426,7 +426,7 @@ theorem exists_subset_confinementProb_ge_strong_detailed [DecidableEq V]
   have hdrk : d = r * k := avgDegree_eq_sparsity_mul_avgUniformity hV hE
   have hr_ge : 1 / k ≤ r := (div_le_iff₀ hk0).mpr (hdrk ▸ hd1)
   have hr_pos : 0 < r := sparsity_pos hV hE
-  have hf1 : f_kr k r δ ≤ 1 := (f_kr_mem_Icc hk0 hr_ge ⟨hδ0.le, hδ.2.le⟩).2
+  have hf1 : fKr k r δ ≤ 1 := (f_kr_mem_Icc hk0 hr_ge ⟨hδ0.le, hδ.2.le⟩).2
   have hA_nn : 0 ≤ strongDetailedA k r * n ^ (-η) :=
     mul_nonneg (by rw [strongDetailedA_eq]; positivity) (Real.rpow_nonneg hn0.le _)
   have hB_nn : 0 ≤ strongDetailedB k r δ * n ^ (-μ) :=
@@ -485,7 +485,7 @@ theorem exists_subset_confinementProb_ge_strong_detailed [DecidableEq V]
     rw [strongDetailedB_def, zpow_neg_three]; field_simp [(Real.exp_pos 1).ne', hδ0.ne']; ring
   have hB_mul := mul_le_mul_of_nonneg_right hB_dom (Real.rpow_nonneg hn0.le (-μ))
   rw [← strongDetailedA_def] at hAt_conf
-  linarith [le_abs_self (f_kr k r δ - f_kr k r δt), hlip, hAt_conf, hA_conf, hB_mul]
+  linarith [le_abs_self (fKr k r δ - fKr k r δt), hlip, hAt_conf, hA_conf, hB_mul]
 
 /-- **Remark `RM:lower-bound-smallest-n-exp`**: choosing `α = β = η = 1 / 6` in
 `TH:lower-bound-strong-detailed` gives `μ = 1 / 6` and error `smallestNExpA k r δ * |V|^(-1 / 6)`
@@ -498,7 +498,7 @@ theorem exists_subset_confinementProb_ge_one_sixth [DecidableEq V]
     (hn : 12 ^ 6 * avgUniformity H ^ 12 * sparsity H ^ 6 / (δ ^ 6 * (1 - δ) ^ 6) ≤
         (#H.verts : ℝ)) :
     ∃ A ⊆ H.verts, (#A : ℝ) ≤ δ * (#H.verts : ℝ) ∧
-      f_kr (avgUniformity H) (sparsity H) δ -
+      fKr (avgUniformity H) (sparsity H) δ -
           smallestNExpA (avgUniformity H) (sparsity H) δ * (#H.verts : ℝ) ^ (-(1 / 6 : ℝ)) ≤
         confinementProb H A := by
   set n : ℝ := (#H.verts : ℝ); set k : ℝ := avgUniformity H; set r : ℝ := sparsity H
@@ -624,7 +624,7 @@ private lemma exists_subset_confinementProb_ge_indep_small_r [DecidableEq V]
     (hmin_or_reg : (∀ v ∈ H.verts, 3 ≤ H.degree v) ∨ (∃ d_reg : ℕ, H.IsRegular d_reg))
     (hr_lt1 : sparsity H < 1) :
     ∃ A ⊆ H.verts, (#A : ℝ) ≤ δ * (#H.verts : ℝ) ∧
-      f_kr (avgUniformity H) (sparsity H) δ -
+      fKr (avgUniformity H) (sparsity H) δ -
           63200 * avgUniformity H ^ 4 * δ ^ (-3 : ℤ) * (#H.verts : ℝ) ^ (-σ) ≤
         confinementProb H A := by
   classical
@@ -675,8 +675,8 @@ private lemma exists_subset_confinementProb_ge_indep_small_r [DecidableEq V]
     Real.rpow_le_rpow_of_exponent_le hn1 (by linarith [(lt_min_iff.mp hσ_lt).1])
   have hn_negμ_le : n ^ (-μ) ≤ n ^ (-σ) :=
     Real.rpow_le_rpow_of_exponent_le hn1 (by linarith [(lt_min_iff.mp hσ_lt).2])
-  set ε : ℝ := vertexBoundA_flip k r * n ^ (-η)
-  have hAf_pos : 0 < vertexBoundA_flip k r := by
+  set ε : ℝ := vertexBoundAFlip k r * n ^ (-η)
+  have hAf_pos : 0 < vertexBoundAFlip k r := by
     rw [vertexBoundA_flip_def, ← hdrk]; linarith [mul_pos hd0 hk0]
   have hε_pos : 0 < ε := mul_pos hAf_pos (Real.rpow_pos_of_pos hn0 _)
   have hδ3_le : δ ^ 3 ≤ δ := by simpa using pow_le_pow_of_le_one hδ0.le hδ.2.le (by omega : 1 ≤ 3)
@@ -684,7 +684,7 @@ private lemma exists_subset_confinementProb_ge_indep_small_r [DecidableEq V]
     hn_negα_le.trans (hn_negσ.le.trans ((div_le_div₀ hδ0.le hδ3_le (by positivity)
       (by nlinarith [hk4_ge1] : (63200 : ℝ) ≤ 63200 * k ^ 4)).trans (by linarith)))
   have hε_small : ε ≤ δ / 8 := by
-    have hAf_le : vertexBoundA_flip k r ≤ 3 * k ^ 2 := by
+    have hAf_le : vertexBoundAFlip k r ≤ 3 * k ^ 2 := by
       rw [vertexBoundA_flip_def]
       have h1 : r * k ^ 2 ≤ k ^ 2 := mul_le_of_le_one_left (sq_nonneg k) hr_lt1.le
       have h2 : r * k ≤ k ^ 2 := (mul_le_of_le_one_left hk0.le hr_lt1.le).trans
@@ -796,7 +796,7 @@ private lemma exists_subset_confinementProb_ge_indep_small_r [DecidableEq V]
       (div_le_div_of_nonneg_right hδt'_half hd0.le)).trans hlow1).trans hgb.1
   let γI : unitInterval := ⟨γ, hγ_mem.1.le, hγ_mem.2.le⟩
   have hr_eq : r = d / k := (sparsity_def H).trans (card_edges_div_card_verts_eq hV hE hk0.ne')
-  have hexp_ge : f_kr k r δt' ≤
+  have hexp_ge : fKr k r δt' ≤
       bernoulliExpectation H''.edges γ (fun B ↦ confinementProb H'' (coveredVerts H'' B)) := by
     simp only [confinementProb_def]; rcases hmin_reg'' with hmin3 | ⟨d_reg, hreg⟩
     · have hdeg2 : ∀ v ∈ H''.verts, 2 ≤ H''.degree v :=
@@ -878,7 +878,7 @@ private lemma exists_subset_confinementProb_ge_indep_small_r [DecidableEq V]
             show ((d_reg : ℝ) - 1) = ((d_reg - 1 : ℕ) : ℝ) by
               rw [Nat.cast_sub hd_reg1, Nat.cast_one], Real.rpow_natCast]
         rw [← hconst, hopt1]; exact hreg_exp
-  have hBflip_le : 2 * vertexBoundB_flip k r γ ≤ 15000 * k ^ 4 * δ ^ (-3 : ℤ) := by
+  have hBflip_le : 2 * vertexBoundBFlip k r γ ≤ 15000 * k ^ 4 * δ ^ (-3 : ℤ) := by
     have hlog : (1 / 2 : ℝ) * γ ≤ -Real.log (1 - (1 / 2 : ℝ) * γ) := by
       linarith [Real.log_le_sub_one_of_pos (by linarith [hγ_mem.2] : 0 < 1 - (1 / 2 : ℝ) * γ)]
     have hlog_sq : ((1 / 2 : ℝ) * γ) ^ 2 ≤ Real.log (1 - (1 / 2 : ℝ) * γ) ^ 2 := by
@@ -904,7 +904,7 @@ private lemma exists_subset_confinementProb_ge_indep_small_r [DecidableEq V]
           (pow_le_pow_left₀ hd0.le hd_lt_k.le 4) (by norm_num))
           (inv_nonneg.mpr (pow_nonneg hδ0.le 3))))
     linarith [hdiv, (hδz ▸ hk4_δ : 1 ≤ k ^ 4 * (δ ^ 3)⁻¹)]
-  set b : ℝ := vertexBoundB_flip k r γ * n ^ (-μ)
+  set b : ℝ := vertexBoundBFlip k r γ * n ^ (-μ)
   have hb0 : 0 ≤ b := by
     refine mul_nonneg ?_ (Real.rpow_nonneg hn0.le _)
     rw [vertexBoundB_flip_def, corThm0Const_def, ← hdrk]
@@ -923,7 +923,7 @@ private lemma exists_subset_confinementProb_ge_indep_small_r [DecidableEq V]
     have hw := sum_bernoulliWeight_coveredVerts_le hV''ne hE''ne (hd'' ▸ hd1) hγ_mem hμ_le
       (by simpa only [hk'', hV''] using hinc'') (η := η)
     have hsum_eq : (1 / (#H''.verts : ℝ)) * ∑ v ∈ H''.verts, (1 - (1 - γ) ^ H''.degree v) +
-        vertexBoundA_flip (avgUniformity H'') (sparsity H'') * (#H''.verts : ℝ) ^ (-η) = δt := by
+        vertexBoundAFlip (avgUniformity H'') (sparsity H'') * (#H''.verts : ℝ) ^ (-η) = δt := by
       rw [hk'', hr'', hγ_verts, hV'']; dsimp only [δt', δt, ε, k, r, n]; ring
     rwa [hsum_eq, hk'', hr'', hV''] at hw
   obtain ⟨B, _, hBP, hBX⟩ := exists_bernoulli_ge_expectation_sub_two_mul
@@ -948,7 +948,7 @@ private lemma exists_subset_confinementProb_ge_indep_small_r [DecidableEq V]
       (by simpa [one_mul] using
         mul_le_mul_of_nonneg_right (hbase_ge1 1 zero_le_one) (Real.rpow_nonneg hn0.le (-σ)))
   have ht2 : k * ε ≤ 3 * k ^ 4 * δ ^ (-3 : ℤ) * n ^ (-σ) := by
-    have hkAf : k * vertexBoundA_flip k r ≤ 3 * k ^ 4 := by
+    have hkAf : k * vertexBoundAFlip k r ≤ 3 * k ^ 4 := by
       rw [vertexBoundA_flip_def]
       have h1 : r * k ^ 3 ≤ k ^ 4 := (mul_le_of_le_one_left (by positivity) hr_lt1.le).trans
         hk_pow.2.2
@@ -961,8 +961,8 @@ private lemma exists_subset_confinementProb_ge_indep_small_r [DecidableEq V]
   have ht3 : n ^ (-β) ≤ 1 * k ^ 4 * δ ^ (-3 : ℤ) * n ^ (-σ) :=
     hn_negβ_le.trans (by simpa only [one_mul] using
       mul_le_mul_of_nonneg_right hk4_δ (Real.rpow_nonneg hn0.le (-σ)))
-  have hlip' : f_kr k r δ - f_kr k r δt' ≤ k * n ^ (-α) + k * ε :=
-    ((le_abs_self (f_kr k r δ - f_kr k r δt')).trans hlip).trans_eq (by ring)
+  have hlip' : fKr k r δ - fKr k r δt' ≤ k * n ^ (-α) + k * ε :=
+    ((le_abs_self (fKr k r δ - fKr k r δt')).trans hlip).trans_eq (by ring)
   linarith [ht1, ht2, ht3, h2b_le, hterm_nn, hlip', hexp_ge, hBX, hA_conf,
     mul_nonneg hk0.le (Real.rpow_nonneg hn0.le (-α)), mul_nonneg hk0.le hε_pos.le]
 
@@ -1120,7 +1120,7 @@ private lemma strongDetailedN_le_of_indep_of_r {k r α β δ η σ n : ℝ}
   · simpa using dom 1 0 (4 * (μ - σ)⁻¹) 0 0 zero_le_one hC1 ha0 hb3 hu0 hv0
 
 /-- **Corollary `CR:lower_bound_indep_of_r`**: eliminating the sparsity `r` from the additive error
-yields `confinementProb H A ≥ f_kr k r δ - 63200 k⁴ δ⁻³ |V|^(-σ)` whenever
+yields `confinementProb H A ≥ fKr k r δ - 63200 k⁴ δ⁻³ |V|^(-σ)` whenever
 `indepOfRConstC α β η * k ^ a * r ^ b * δ ^ (-u) * (1 - δ) ^ (-v) ≤ |V|`. -/
 theorem exists_subset_confinementProb_ge_indep_of_r [DecidableEq V]
     {H : MultiHypergraph V E} {α β δ η σ : ℝ}
@@ -1139,7 +1139,7 @@ theorem exists_subset_confinementProb_ge_indep_of_r [DecidableEq V]
         δ ^ (-indepOfRExpU α η) *
         (1 - δ) ^ (-indepOfRExpV α η) ≤ (#H.verts : ℝ)) :
     ∃ A ⊆ H.verts, (#A : ℝ) ≤ δ * (#H.verts : ℝ) ∧
-      f_kr (avgUniformity H) (sparsity H) δ -
+      fKr (avgUniformity H) (sparsity H) δ -
           63200 * avgUniformity H ^ 4 * δ ^ (-3 : ℤ) * (#H.verts : ℝ) ^ (-σ) ≤
         confinementProb H A := by
   rcases lt_or_ge (sparsity H) 1 with hr_lt1 | hr1
@@ -1233,7 +1233,7 @@ private lemma pad_subset_to_card_floor [DecidableEq V] {H : MultiHypergraph V E}
 vertex degree `≥ 3` or is regular, `1 ≤ avgUniformity H`, and
 `3 * 10 ^ 6 * k ^ 12 * r ^ (24 / (1 - 6 σ)) * δ ^ (-6) * (1 - δ) ^ (-6) ≤ |V|`, there exists
 `A ⊆ H.verts` with `#A = ⌊δ |V|⌋` and
-`confinementProb H A ≥ f_kr k r δ - 63200 k⁴ δ⁻³ |V|^(-σ)`. -/
+`confinementProb H A ≥ fKr k r δ - 63200 k⁴ δ⁻³ |V|^(-σ)`. -/
 theorem exists_subset_card_confinementProb_ge_strong_ii_general [DecidableEq V]
     {H : MultiHypergraph V E} {δ σ : ℝ}
     (hV : H.verts.Nonempty) (hE : H.edges.Nonempty) (hk1 : 1 ≤ avgUniformity H)
@@ -1243,7 +1243,7 @@ theorem exists_subset_card_confinementProb_ge_strong_ii_general [DecidableEq V]
         sparsity H ^ (24 / (1 - 6 * σ)) * δ ^ (-6 : ℝ) * (1 - δ) ^ (-6 : ℝ) ≤
       (#H.verts : ℝ)) :
     ∃ A ⊆ H.verts, #A = Nat.floor (δ * (#H.verts : ℝ)) ∧
-      f_kr (avgUniformity H) (sparsity H) δ -
+      fKr (avgUniformity H) (sparsity H) δ -
           63200 * avgUniformity H ^ 4 * δ ^ (-3 : ℤ) * (#H.verts : ℝ) ^ (-σ) ≤
         confinementProb H A := by
   have ha : indepOfRExpA (1 / 6) (1 / 6) = 12 := by rw [indepOfRExpA_def]; norm_num
@@ -1291,7 +1291,7 @@ theorem exists_subset_card_confinementProb_ge_strong_ii_general [DecidableEq V]
 minimum vertex degree `≥ 3` or is regular, `1 ≤ avgUniformity H`, and
 `7.6 * 10 ^ 6 * k ^ t * r ^ t * δ ^ (-t) * (1 - δ) ^ (-t / 2) ≤ |V|` (`t = strongSigmaSpecial⁻¹ =
 7 + √33`), there exists `A ⊆ H.verts` with `#A = ⌊δ |V|⌋` and
-`confinementProb H A ≥ f_kr k r δ - 63200 k⁴ δ⁻³ |V|^(-strongSigmaSpecial)`. -/
+`confinementProb H A ≥ fKr k r δ - 63200 k⁴ δ⁻³ |V|^(-strongSigmaSpecial)`. -/
 theorem exists_subset_card_confinementProb_ge_strong_ii_special [DecidableEq V]
     {H : MultiHypergraph V E} {δ : ℝ}
     (hV : H.verts.Nonempty) (hE : H.edges.Nonempty) (hk1 : 1 ≤ avgUniformity H)
@@ -1301,7 +1301,7 @@ theorem exists_subset_card_confinementProb_ge_strong_ii_special [DecidableEq V]
         sparsity H ^ (strongSigmaSpecial⁻¹) * δ ^ (-strongSigmaSpecial⁻¹) *
         (1 - δ) ^ (-(strongSigmaSpecial⁻¹ / 2)) ≤ (#H.verts : ℝ)) :
     ∃ A ⊆ H.verts, #A = Nat.floor (δ * (#H.verts : ℝ)) ∧
-      f_kr (avgUniformity H) (sparsity H) δ -
+      fKr (avgUniformity H) (sparsity H) δ -
           63200 * avgUniformity H ^ 4 * δ ^ (-3 : ℤ) *
             (#H.verts : ℝ) ^ (-strongSigmaSpecial) ≤
         confinementProb H A := by
@@ -1421,12 +1421,12 @@ private lemma tripleEdges_props [DecidableEq V] {H : MultiHypergraph V E} (hE : 
 private lemma exists_subset_confinementProb_ge_strong_i_of_ii [DecidableEq V]
     {H : MultiHypergraph V E} {δ σ : ℝ} (hE : H.edges.Nonempty)
     (hres : ∃ A ⊆ (tripleEdges H).verts, #A = Nat.floor (δ * (#(tripleEdges H).verts : ℝ)) ∧
-      f_kr (avgUniformity (tripleEdges H)) (sparsity (tripleEdges H)) δ -
+      fKr (avgUniformity (tripleEdges H)) (sparsity (tripleEdges H)) δ -
           63200 * avgUniformity (tripleEdges H) ^ 4 * δ ^ (-3 : ℤ) *
             (#(tripleEdges H).verts : ℝ) ^ (-σ) ≤
         confinementProb (tripleEdges H) A) :
     ∃ A ⊆ H.verts, #A = Nat.floor (δ * (#H.verts : ℝ)) ∧
-      f_kr (avgUniformity H) (3 * sparsity H) δ -
+      fKr (avgUniformity H) (3 * sparsity H) δ -
           63200 * avgUniformity H ^ 4 * δ ^ (-3 : ℤ) * (#H.verts : ℝ) ^ (-σ) ≤
         confinementProb H A := by
   obtain ⟨hV3, _, hk3, hr3, _, hconf3⟩ := tripleEdges_props hE
@@ -1438,7 +1438,7 @@ private lemma exists_subset_confinementProb_ge_strong_i_of_ii [DecidableEq V]
 `H` belongs to at least one hyperedge, `1 ≤ avgUniformity H`, and
 `(3 ^ (24 / (1 - 6 σ)) * 3 * 10 ^ 6) * k ^ 12 * r ^ (24 / (1 - 6 σ)) * δ ^ (-6) *
 (1 - δ) ^ (-6) ≤ |V|`, there exists `A ⊆ H.verts` with `#A = ⌊δ |V|⌋` and
-`confinementProb H A ≥ f_kr k (3 * r) δ - 63200 k⁴ δ⁻³ |V|^(-σ)`. -/
+`confinementProb H A ≥ fKr k (3 * r) δ - 63200 k⁴ δ⁻³ |V|^(-σ)`. -/
 theorem exists_subset_card_confinementProb_ge_strong_i_general [DecidableEq V]
     {H : MultiHypergraph V E} {δ σ : ℝ}
     (hV : H.verts.Nonempty) (hE : H.edges.Nonempty) (hk1 : 1 ≤ avgUniformity H)
@@ -1448,7 +1448,7 @@ theorem exists_subset_card_confinementProb_ge_strong_i_general [DecidableEq V]
         sparsity H ^ (24 / (1 - 6 * σ)) * δ ^ (-6 : ℝ) * (1 - δ) ^ (-6 : ℝ) ≤
       (#H.verts : ℝ)) :
     ∃ A ⊆ H.verts, #A = Nat.floor (δ * (#H.verts : ℝ)) ∧
-      f_kr (avgUniformity H) (3 * sparsity H) δ -
+      fKr (avgUniformity H) (3 * sparsity H) δ -
           63200 * avgUniformity H ^ 4 * δ ^ (-3 : ℤ) * (#H.verts : ℝ) ^ (-σ) ≤
         confinementProb H A := by
   obtain ⟨hV3, hE3, hk3, hr3, hdeg3, _⟩ := tripleEdges_props hE
@@ -1465,7 +1465,7 @@ theorem exists_subset_card_confinementProb_ge_strong_i_general [DecidableEq V]
 of `H` belongs to at least one hyperedge, `1 ≤ avgUniformity H`, and
 `(3 ^ t * 7.6 * 10 ^ 6) * k ^ t * r ^ t * δ ^ (-t) * (1 - δ) ^ (-t / 2) ≤ |V|`
 (`t = strongSigmaSpecial⁻¹ = 7 + √33`), there exists `A ⊆ H.verts` with `#A = ⌊δ |V|⌋` and
-`confinementProb H A ≥ f_kr k (3 * r) δ - 63200 k⁴ δ⁻³ |V|^(-strongSigmaSpecial)`. -/
+`confinementProb H A ≥ fKr k (3 * r) δ - 63200 k⁴ δ⁻³ |V|^(-strongSigmaSpecial)`. -/
 theorem exists_subset_card_confinementProb_ge_strong_i_special [DecidableEq V]
     {H : MultiHypergraph V E} {δ : ℝ}
     (hV : H.verts.Nonempty) (hE : H.edges.Nonempty) (hk1 : 1 ≤ avgUniformity H)
@@ -1476,7 +1476,7 @@ theorem exists_subset_card_confinementProb_ge_strong_i_special [DecidableEq V]
         sparsity H ^ (strongSigmaSpecial⁻¹) * δ ^ (-strongSigmaSpecial⁻¹) *
         (1 - δ) ^ (-(strongSigmaSpecial⁻¹ / 2)) ≤ (#H.verts : ℝ)) :
     ∃ A ⊆ H.verts, #A = Nat.floor (δ * (#H.verts : ℝ)) ∧
-      f_kr (avgUniformity H) (3 * sparsity H) δ -
+      fKr (avgUniformity H) (3 * sparsity H) δ -
           63200 * avgUniformity H ^ 4 * δ ^ (-3 : ℤ) *
             (#H.verts : ℝ) ^ (-strongSigmaSpecial) ≤
         confinementProb H A := by

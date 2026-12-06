@@ -17,9 +17,9 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Finset.Card
 
 /-!
-# General-Case Postmer Recurrence (Section 4.2, Proposition `prop:postmers:general_case`)
+# General-Case Postmer Recurrence (Section 4.2, Proposition 3)
 
-This module formalizes the general-case postmer recurrence (`\label{prop:postmers:general_case}`)
+This module formalizes the general-case postmer recurrence (Proposition 3)
 for $\beta > m$ and $1 \le i \le m$ from Section 4.2 (`postmers.tex`) of Florian Ingels, Antoine
 Limasset, Camille Marchet, and Mikaël Salson, *Vigemers: on the number of $k$-mers sharing the
 same XOR-based minimizer* (`arXiv:2602.03337v1`):
@@ -34,19 +34,19 @@ $$P_i(\beta) = |\Sigma_P^{=0}(i, \beta)| \cdot P(\beta - (i + 1)) +
 - `Papers.arxiv_2602_03337.postmerCountPrefix_general_of_no_autocorrLt`: general postmer
   recurrence under the absence of active forbidden configurations $\mathbf{R}_{i,j}^< = 1$ with
   $2 \le j \le i$ and $m - 1 + j \le \beta$.
-- `Papers.arxiv_2602_03337.postmerCountPrefix_general`: repaired Proposition
-  `\label{prop:postmers:general_case}` for all $m < \beta \le m + \beta_{\max}(w, \gamma, k)$ and
+- `Papers.arxiv_2602_03337.postmerCountPrefix_general`: repaired Proposition 3
+  for all $m < \beta \le m + \beta_{\max}(w, \gamma, k)$ and
   $1 \le i \le m$.
 
 ## Source correspondence
 
 - `postmers.tex` (Section 4.2, lines 53–58):
-  - `\label{prop:postmers:general_case}`: `postmerCountPrefix_general`.
+  - Proposition 3: `postmerCountPrefix_general`.
 
 ## Formalization notes
 
-- In `\label{prop:postmers:general_case}` (`postmers.tex`, lines 54–56), the recurrence sums over
-  the erroneous alphabet $\Sigma_P(i, \beta)$ from `\label{lemma:postmers:letters_possible}`
+- In Proposition 3 (`postmers.tex`, lines 54–56), the recurrence sums over
+  the erroneous alphabet $\Sigma_P(i, \beta)$ from Lemma 8
   (where $L_i(\beta)$ ranges over $2 \le j \le m$ and filters by
   $\widetilde{\mathbf{T}}_i(a_l, \beta) \neq 0$) and omits the standing range bound
   $\beta \le m + \beta_{\max}(w, \gamma, k)$ stated at the top of Section 4 (`postmers.tex`,
@@ -54,7 +54,7 @@ $$P_i(\beta) = |\Sigma_P^{=0}(i, \beta)| \cdot P(\beta - (i + 1)) +
   is in `Counterexamples.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_03337
 

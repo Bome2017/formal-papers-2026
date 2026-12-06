@@ -46,18 +46,18 @@ minimizer* (`arXiv:2602.03337v1`):
   `Papers.arxiv_2602_03337.postmerCountPrefix`: postmer predicate and counting functions.
 - `Papers.arxiv_2602_03337.piCount_eq_sum_antemer_postmer`,
   `Papers.arxiv_2602_03337.piCount_eq_sum_antidiagonal`: decomposition formula
-  `\eqref{eq:reformulation}` for $\pi_k^\gamma(w)$.
+  Equation (1) for $\pi_k^\gamma(w)$.
 
 ## Source correspondence
 
 - `vigemer.tex` (Section 2.3, lines 68–86):
   - Antemer definition: `isAntemer`, `antemerCount`, `antemerCountPrefix`.
   - Postmer definition: `isPostmer`, `postmerCount`, `postmerCountPrefix`.
-  - Equation `\eqref{eq:reformulation}`: `piCount_eq_sum_antemer_postmer`,
+  - Equation (1): `piCount_eq_sum_antemer_postmer`,
     `piCount_eq_sum_antidiagonal`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_03337
 
@@ -72,7 +72,7 @@ variable {α : Type*} {m : ℕ} [Add α] [LinearOrder α]
 /-- A word `y` is an *antemer* with respect to `w, γ : List.Vector α m` iff every `m`-mer `w'` of
 `y ++ w.toList` except the last one (i.e. at 0-based starting index `j < y.length`) satisfies
 `wordXor w.toList γ.toList < wordXor w' γ.toList`. -/
-def isAntemer (w γ : List.Vector α m) (y : List α) : Prop :=
+@[expose] def isAntemer (w γ : List.Vector α m) (y : List α) : Prop :=
   ∀ j < y.length, wordXor w.toList γ.toList < wordXor (factorAt (y ++ w.toList) j m) γ.toList
 
 /-- Definitional unfolding of `isAntemer`. -/
@@ -93,7 +93,7 @@ theorem isAntemer_nil (w γ : List.Vector α m) : isAntemer w γ [] := by
   simp at hj
 
 /-- Number $A(\alpha)$ of antemers of length `αlen` over `α` with respect to `w, γ`. -/
-def antemerCount [Fintype α] (w γ : List.Vector α m) (αlen : ℕ) : ℕ :=
+@[expose] def antemerCount [Fintype α] (w γ : List.Vector α m) (αlen : ℕ) : ℕ :=
   (Finset.univ.filter fun y : List.Vector α αlen ↦ isAntemer w γ y.toList).card
 
 /-- Definitional unfolding of `antemerCount`. -/
@@ -104,7 +104,7 @@ theorem antemerCount_def [Fintype α] (w γ : List.Vector α m) (αlen : ℕ) :
 
 /-- Number $A_i(\alpha)$ of antemers of length `αlen` sharing with `w` a longest common prefix of
 length `i`. -/
-def antemerCountPrefix [Fintype α] (w γ : List.Vector α m) (i αlen : ℕ) : ℕ :=
+@[expose] def antemerCountPrefix [Fintype α] (w γ : List.Vector α m) (i αlen : ℕ) : ℕ :=
   (Finset.univ.filter fun y : List.Vector α αlen ↦
     isAntemer w γ y.toList ∧ lcp y.toList w.toList = i).card
 
@@ -213,7 +213,7 @@ theorem antemerCount_eq_zero_of_m_zero [Fintype α]
 /-- A word `z` is a *postmer* with respect to `w, γ : List.Vector α m` iff every `m`-mer `w'` of
 `z` (at 0-based starting index `j` with `j + m ≤ z.length`) satisfies
 `wordXor w.toList γ.toList ≤ wordXor w' γ.toList`. -/
-def isPostmer (w γ : List.Vector α m) (z : List α) : Prop :=
+@[expose] def isPostmer (w γ : List.Vector α m) (z : List α) : Prop :=
   ∀ j, j + m ≤ z.length → wordXor w.toList γ.toList ≤ wordXor (factorAt z j m) γ.toList
 
 /-- Definitional unfolding of `isPostmer`. -/
@@ -253,7 +253,7 @@ theorem isPostmer_nil (w γ : List.Vector α m) : isPostmer w γ [] := by
   simp [factorAt_def]
 
 /-- Number $P(\beta)$ of postmers of length `β` over `α` with respect to `w, γ`. -/
-def postmerCount [Fintype α] (w γ : List.Vector α m) (β : ℕ) : ℕ :=
+@[expose] def postmerCount [Fintype α] (w γ : List.Vector α m) (β : ℕ) : ℕ :=
   (Finset.univ.filter fun z : List.Vector α β ↦ isPostmer w γ z.toList).card
 
 /-- Definitional unfolding of `postmerCount`. -/
@@ -264,7 +264,7 @@ theorem postmerCount_def [Fintype α] (w γ : List.Vector α m) (β : ℕ) :
 
 /-- Number $P_i(\beta)$ of postmers of length `β` sharing with `w` a longest common prefix of
 length `i`. -/
-def postmerCountPrefix [Fintype α] (w γ : List.Vector α m) (i β : ℕ) : ℕ :=
+@[expose] def postmerCountPrefix [Fintype α] (w γ : List.Vector α m) (i β : ℕ) : ℕ :=
   (Finset.univ.filter fun z : List.Vector α β ↦
     isPostmer w γ z.toList ∧ lcp z.toList w.toList = i).card
 
@@ -364,7 +364,7 @@ theorem postmerCountPrefix_zero_of_m_zero [Fintype α]
 
 end AntemersAndPostmers
 
-/-! ### 2. Antemer–Postmer Decomposition of Vigemins (`\eqref{eq:reformulation}`) -/
+/-! ### 2. Antemer–Postmer Decomposition of Vigemins (Equation (1)) -/
 
 section Decomposition
 

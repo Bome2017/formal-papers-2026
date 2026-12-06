@@ -15,8 +15,8 @@ public import «Papers».arxiv_2609_21611.ArcCutLemma
 /-!
 # Bounded-Loss Covering Estimate on Metric Circles
 
-Formalization of Section 5 (`\label{lem:loss}`) of Benjamin Vejnar, *The circle as a topological
-fractal* (`arXiv:2609.21611`).
+Formalization of Section 5 (Lemma 5.1) of Benjamin Vejnar, *The circle as a topological
+fractal* (`arXiv:2609.21611v1`).
 
 ## Main declarations
 - `coveringNumber_sub_image_le_twelve`: if $f, g : S \to S$ are nonexpanding maps of a metric
@@ -24,14 +24,14 @@ fractal* (`arXiv:2609.21611`).
   covering $S$, and $u, v \in S$ map to the two endpoints of $A$, then every nondegenerate
   closed arc $J \subseteq S$ with $\mathrm{int}_S(J) \cap \{u, v\} = \emptyset$ satisfies
   $0 \le N_\varepsilon(J) - N_\varepsilon(f(J)) \le 12$ for every $\varepsilon > 0$
-  (`\label{lem:loss}`).
+  (Lemma 5.1).
 
 ## Axioms
 Proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 - `main.tex`:
-  - `\eqref{eq:5.1}`--`\eqref{eq:5.5}`, `\label{lem:loss}`: `coveringNumber_sub_image_le_twelve`.
+  - Eq. (5.1)--Eq. (5.5), Lemma 5.1: `coveringNumber_sub_image_le_twelve`.
 -/
 
 public section
@@ -749,7 +749,7 @@ private lemma exists_four_arc_partition_with_subarc {S : Type*} [TopologicalSpac
         exact (hdisj_H12'.mono_right (hQ₂_ioo I₁' h1)).symm
       · exact hQ₂_disj h1 h2 hI12'
 
-/-- **Lemma 5.1 (`\label{lem:loss}`)**: Let $f, g : S \to S$ be nonexpanding maps of a metric
+/-- **Lemma 5.1**: Let $f, g : S \to S$ be nonexpanding maps of a metric
 circle $(S, \rho)$. Suppose that $A = f(S)$ and $B = g(S)$ are nondegenerate proper closed arcs
 and that $A \cup B = S$. Choose $u, v \in S$ such that $f(u)$ and $f(v)$ are the two endpoints
 of $A$. Then every nondegenerate closed arc $J \subseteq S$ with $\mathrm{int}_S(J) \cap \{u, v\}

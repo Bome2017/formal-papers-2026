@@ -341,8 +341,7 @@ def startupCost {N T : ℕ} (inst : UCInstance N T) (sched : UCSchedule N T)
     startupCost inst sched i ⟨0, h0⟩ =
       if (inst.unit i).hOff + (inst.unit i).tCold ≤ (inst.unit i).initOff then
         (inst.unit i).cCold
-      else (inst.unit i).cHot := by
-  rfl
+      else (inst.unit i).cHot := by rfl
 
 /-- Startup cost at period `k + 1` (`eq:UC-7`). -/
 @[simp] theorem startupCost_succ {N T : ℕ} (inst : UCInstance N T) (sched : UCSchedule N T)
@@ -351,8 +350,7 @@ def startupCost {N T : ℕ} (inst : UCInstance N T) (sched : UCSchedule N T)
       if (inst.unit i).hOff + (inst.unit i).tCold ≤
           offlineDuration (sched.status i) (inst.unit i).initOff ⟨k, Nat.lt_of_succ_lt hk⟩ then
         (inst.unit i).cCold
-      else (inst.unit i).cHot := by
-  rfl
+      else (inst.unit i).cHot := by rfl
 
 /-- Fuel and fixed no-load operating cost
 `∑_{i,t} (a_i S_{i,t} + b_i P_{i,t} + c_i P_{i,t}^2)`. -/
@@ -383,25 +381,47 @@ def prevStatus {N T : ℕ} (inst : UCInstance N T) (sched : UCSchedule N T)
 /-- Pre-horizon status at `t = 0`. -/
 @[simp] theorem prevStatus_zero {N T : ℕ} (inst : UCInstance N T) (sched : UCSchedule N T)
     (i : Fin N) (h0 : 0 < T) :
-    prevStatus inst sched i ⟨0, h0⟩ = decide (0 < (inst.unit i).initOn) := by
-  rfl
+    prevStatus inst sched i ⟨0, h0⟩ = decide (0 < (inst.unit i).initOn) := by rfl
 
 /-- Previous period's status at `t = k + 1`. -/
 @[simp] theorem prevStatus_succ {N T : ℕ} (inst : UCInstance N T) (sched : UCSchedule N T)
     (i : Fin N) (k : ℕ) (hk : k + 1 < T) :
-    prevStatus inst sched i ⟨k + 1, hk⟩ = sched.status i ⟨k, Nat.lt_of_succ_lt hk⟩ := by
-  rfl
+    prevStatus inst sched i ⟨k + 1, hk⟩ = sched.status i ⟨k, Nat.lt_of_succ_lt hk⟩ := by rfl
+
+/-- Transition startup cost term `C_{i,t} (1 - S_{i,t-1}) S_{i,t}` over transitions
+`t = 2, ..., T` (`t = k + 1` in 0-based `Fin T`), and `0` at period `1` (`t = 0`), matching the
+indexing `t = 2, 3, ..., T` of `eq:UC-7` (`main.tex:204-208`). -/
+def startupTerm {N T : ℕ} (inst : UCInstance N T) (sched : UCSchedule N T)
+    (i : Fin N) (t : Fin T) : ℝ :=
+  match t with
+  | ⟨0, _⟩ => 0
+  | ⟨k + 1, hk⟩ =>
+      startupCost inst sched i ⟨k + 1, hk⟩ *
+        (1 - boolVal (sched.status i ⟨k, Nat.lt_of_succ_lt hk⟩)) *
+        boolVal (sched.status i ⟨k + 1, hk⟩)
+
+/-- No startup transition cost is charged at the initial period `t = 0` (`t = 1`). -/
+@[simp] theorem startupTerm_zero {N T : ℕ} (inst : UCInstance N T) (sched : UCSchedule N T)
+    (i : Fin N) (h0 : 0 < T) :
+    startupTerm inst sched i ⟨0, h0⟩ = 0 := by rfl
+
+/-- Transition startup cost at period `k + 1` (`t = 2, ..., T`). -/
+@[simp] theorem startupTerm_succ {N T : ℕ} (inst : UCInstance N T) (sched : UCSchedule N T)
+    (i : Fin N) (k : ℕ) (hk : k + 1 < T) :
+    startupTerm inst sched i ⟨k + 1, hk⟩ =
+      startupCost inst sched i ⟨k + 1, hk⟩ *
+        (1 - boolVal (sched.status i ⟨k, Nat.lt_of_succ_lt hk⟩)) *
+        boolVal (sched.status i ⟨k + 1, hk⟩) := by rfl
 
 /-- Standard repaired UC objective replacing the vanishing literal factor `(1 - S_{i,t}) S_{i,t}`
-in `eq:UC-1` with the standard startup indicator `(1 - S_{i,t-1}) S_{i,t}` over transitions
-`t = 2, ..., T` (and initial startup at `t = 1` if `initOn = 0`). -/
+in `eq:UC-1` with the standard startup transition term `C_{i,t} (1 - S_{i,t-1}) S_{i,t}` over
+transitions `t = 2, ..., T` (`main.tex:198, 204-208`). -/
 def standardObjective {N T : ℕ} (inst : UCInstance N T) (sched : UCSchedule N T) : ℝ :=
   ∑ i : Fin N, ∑ t : Fin T,
     ((inst.unit i).a * boolVal (sched.status i t) +
       (inst.unit i).b * sched.power i t +
       (inst.unit i).c * (sched.power i t) ^ 2 +
-      startupCost inst sched i t *
-        (1 - boolVal (prevStatus inst sched i t)) * boolVal (sched.status i t))
+      startupTerm inst sched i t)
 
 /-- Per-unit decomposition of `standardObjective` into fuel and transition startup costs. -/
 theorem standardObjective_eq_sum {N T : ℕ} (inst : UCInstance N T) (sched : UCSchedule N T) :
@@ -410,9 +430,7 @@ theorem standardObjective_eq_sum {N T : ℕ} (inst : UCInstance N T) (sched : UC
         ((inst.unit i).a * boolVal (sched.status i t) +
           (inst.unit i).b * sched.power i t +
           (inst.unit i).c * (sched.power i t) ^ 2 +
-          startupCost inst sched i t *
-            (1 - boolVal (prevStatus inst sched i t)) * boolVal (sched.status i t)) := by
-  rfl
+          startupTerm inst sched i t) := by rfl
 
 /-- Formalization Note (`eq:UC-1`, `main.tex:198`): because `S_{i,t} ∈ {0, 1}`, the literal startup
 cost term `C_{i,t} (1 - S_{i,t}) S_{i,t}` vanishes identically, so `literalObjective` equals
@@ -688,28 +706,24 @@ def canonicalRampingIndicators {N T : ℕ} (sched : UCSchedule N T) :
 /-- Canonical startup indicator at `t = 0`. -/
 @[simp] theorem canonicalRampingIndicators_startup_zero {N T : ℕ} (sched : UCSchedule N T)
     (i : Fin N) (h0 : 0 < T) :
-    (canonicalRampingIndicators sched).startup i ⟨0, h0⟩ = false := by
-  rfl
+    (canonicalRampingIndicators sched).startup i ⟨0, h0⟩ = false := by rfl
 
 /-- Canonical startup indicator at `t = k + 1`. -/
 @[simp] theorem canonicalRampingIndicators_startup_succ {N T : ℕ} (sched : UCSchedule N T)
     (i : Fin N) (k : ℕ) (hk : k + 1 < T) :
     (canonicalRampingIndicators sched).startup i ⟨k + 1, hk⟩ =
-      (!sched.status i ⟨k, Nat.lt_of_succ_lt hk⟩ && sched.status i ⟨k + 1, hk⟩) := by
-  rfl
+      (!sched.status i ⟨k, Nat.lt_of_succ_lt hk⟩ && sched.status i ⟨k + 1, hk⟩) := by rfl
 
 /-- Canonical shutdown indicator at `t = 0`. -/
 @[simp] theorem canonicalRampingIndicators_shutdown_zero {N T : ℕ} (sched : UCSchedule N T)
     (i : Fin N) (h0 : 0 < T) :
-    (canonicalRampingIndicators sched).shutdown i ⟨0, h0⟩ = false := by
-  rfl
+    (canonicalRampingIndicators sched).shutdown i ⟨0, h0⟩ = false := by rfl
 
 /-- Canonical shutdown indicator at `t = k + 1`. -/
 @[simp] theorem canonicalRampingIndicators_shutdown_succ {N T : ℕ} (sched : UCSchedule N T)
     (i : Fin N) (k : ℕ) (hk : k + 1 < T) :
     (canonicalRampingIndicators sched).shutdown i ⟨k + 1, hk⟩ =
-      (sched.status i ⟨k, Nat.lt_of_succ_lt hk⟩ && !sched.status i ⟨k + 1, hk⟩) := by
-  rfl
+      (sched.status i ⟨k, Nat.lt_of_succ_lt hk⟩ && !sched.status i ⟨k + 1, hk⟩) := by rfl
 
 /-- Constraint `eq:UCR-1` (`main.tex:233`): `y_{i,t} - z_{i,t} = S_{i,t} - S_{i,t-1}`. -/
 def RampingIndicatorEq {N T : ℕ} (sched : UCSchedule N T) (ind : RampingIndicators N T) : Prop :=
@@ -1067,7 +1081,7 @@ theorem literalObjective_counterexample_ignores_startup :
   rw [literalObjective_eq_fuelCost]
   unfold fuelCost standardObjective
   simp [Fin.sum_univ_two, Fin.sum_univ_three, sampleUCInstance, sampleRampingSchedule,
-    startupCost, prevStatus, offlineDuration, offlineDurationAux]
+    startupTerm, startupCost, offlineDuration, offlineDurationAux]
   norm_num
 
 end Papers.arxiv_2604_16489

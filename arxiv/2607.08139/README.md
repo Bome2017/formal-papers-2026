@@ -1,13 +1,11 @@
-# arXiv:2607.08139 — Invertibility of Anticommutator and Commutators of Higher Degree of $n$-potent Elements
+# arXiv:2607.08139v1 — Invertibility of Anticommutator and Commutators of Higher Degree of $n$-potent Elements
 
 ## Formalization Notes
 
-Source examined: `main.tex` (`arXiv:2607.08139`, 2026-07-09),
+Source examined: `main.tex` (`arXiv:2607.08139v1`, 2026-07-09),
 compiled sections up to `\end{document}` (excluding `%`-commented draft blocks).
 
-### Note
-
-#### 1. Part (4)(b) of Theorem 2.17 (`main.tex:568`)
+### 1. Part (4)(b) of Theorem 2.17 (`main.tex:568`)
 
 - **Compiled source statement**: Under the hypotheses that $S$ is a commutative ring with only
   trivial idempotents and $A, B \in M_2(S)$ are tripotents with $\det(B) = 0$ and $\det(A)$ a unit
@@ -76,30 +74,32 @@ statement once the intended reading or standard convention is used:
 - **Title**: *Invertibility of Anticommutator and Commutators of Higher Degree of $n$-potent Elements*
 - **Authors**: Vivek Bhabani Lama, Suhas B N
 - **Copyright**: Copyright © 2026 Vivek Bhabani Lama and Suhas B N (retained by the original authors under the CC BY 4.0 license).
-- **Source**: <https://arxiv.org/abs/2607.08139> (`arXiv:2607.08139`, 2026-07-09; staged source in `main.tex`).
+- **Source**: <https://arxiv.org/abs/2607.08139> (`arXiv:2607.08139v1`, 2026-07-09; staged source in `main.tex`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/> (full legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Disclaimer of Warranties**: Both the source preprint and this adapted formalization are provided without warranties of any kind (see Section 5 of the CC BY 4.0 Legal Code at <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation & Non-Endorsement Notice**: The Lean 4 modules (`Papers/arxiv-2607.08139.lean` and `Papers/arxiv-2607.08139/*.lean`), this `README.md` constitute an AI-generated adapted formalization translating the mathematical definitions, statements, and proofs of the source preprint into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation & Non-Endorsement Notice**: The Lean 4 modules (`Papers/arxiv_2607_08139/*.lean`) and this `README.md` constitute an AI-generated adapted formalization translating the mathematical definitions, statements, and proofs of the source preprint into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Scope**: Complete formalization of all compiled definitions, remarks, examples, lemmas, theorems, and corollaries in Sections 1–3 of `main.tex` (`arXiv:2607.08139`).
+- **Scope**: Complete formalization of all compiled definitions, remarks, examples, lemmas, theorems, and corollaries in Sections 1–3 of `main.tex` (`arXiv:2607.08139v1`).
 - **Formalization note & Witnesses**: Part (4)(b) of Theorem 2.17 contains a verified exponent discrepancy (`-B^3` instead of `-B^2`), for which `TrivialIdempotents.lean` supplies both a compiling counterexample in $M_2(\mathbb{Z}/3\mathbb{Z})$ and the amended theorem (see `## Formalization Notes`). Each main theorem family is accompanied by concrete non-vacuity witnesses over `Matrix (Fin 2) (Fin 2) ℚ`, `ZMod 3`, `ZMod 6`, `ZMod 13`, `D_m(S)`, `T_m(S)`, and `FormalTriangular S₁ S₂ M`.
 
 ## Module Overview & Source Correspondence
 
-| Module | Coverage | Source labels (`main.tex`) |
+| Module | Coverage | Source items (`main.tex`) |
 |:--- |:--- |:--- |
-| [Defs.lean](Papers/arxiv_2607_08139/Defs.lean) | `IsNPotent`, `higherAnticommutator`, `higherLeftCommutator`, `higherRightCommutator`, noncommutative `wordProd` and word sums, `OnlyTrivialIdempotents`, `IsGenuineTripotent`, `HasNoGenuineTripotents`, `PropertyK`, `PropertyKBar`, geometric-sum and homomorphism APIs | Section 1 (`n`-potents), `DEF: Anticommutator of Higher degree`, `remark on anti-commutator` (2)–(3), `DEF: commutators of higher degree`, `REM: Remark on commutators of higher degree` (3), `DEF: Ring with only trivial Idempotents`, `DEF: Genuine Tripotents`, `DEF: Property Kn`, `DEF: Property Kn bar` |
-| [HigherCommutators.lean](Papers/arxiv_2607_08139/HigherCommutators.lean) | Word-sum characterizations, degree-3 example evaluation, Theorem A (anticommutator vs. left/right commutators for `n`-potents) and degree-2 corollary, periodicity of powers $x^m = x$, Theorem B (degree-$n$ vs. degree-$m$ invertibility) and idempotent corollary, plus `M_2(ℚ)` witnesses | `remark on anti-commutator` (1), `REM: Remark on commutators of higher degree` (1)–(3), `EG: Example to show definition and remark are same...`, `THM: Invertability of anticommutator vs commutator` (Theorem A), `COR: Corollary for anticommutator vs commutator for n=2`, `LEM: when is x^k=x?`, `THM: Higher vs Lower` (Theorem B), `COR: Higher vs Lower for Idempotents` |
-| [TrivialIdempotents.lean](Papers/arxiv_2607_08139/TrivialIdempotents.lean) | `n`-potents and absence of genuine tripotents in rings with only trivial idempotents, unity anticommutators, 5-case invertibility classification, $2 \times 2$ matrix determinant dichotomy and degree-3 tripotent invertibility cases (1)–(4), repaired part (4)(b) and `ZMod 3` counterexample, plus finite-ring and `M_2(ℚ)` witnesses | `LEM: n-potents in rings with only trivial idempotents`, `Cor: Ring with only trivial idempotents has no genuine tripotents`, `LEM: Commutators and Anticommutators that include Unity`, `THM: Commutators and Anticommutators in Rings with only trivial idempotents`, `THM: Commutators and Anticommutators in matrix rings over Rings with only trivial idempotents` |
-| [MatrixSubrings.lean](Papers/arxiv_2607_08139/MatrixSubrings.lean) | Degree-2 characterizations `K_2` and `\overline{K_2}`, implication `K_2 → \overline{K_2}`, inheritance on subrings, invariance for `D_m(S)` (`Matrix.constDiagUpperTriangularSubring`), `T_m(S)` (`Matrix.upperTriangularSubring`), and formal triangular matrix rings (`FormalTriangular`), plus positive and negative witnesses | `REM: K_n and K_n bar`, `THM: Property Kn for D_m(S)`, `LEM: Kn and Kn bar on subrings`, `THM: Property Kn for T_m(S)`, `COR: Property K2 for T_m(S)`, `THM: Property Kn for triangular matrix rings`, `COR: Property K2 for triangular matrix rings` |
-| [../arxiv-2607.08139.lean](Papers/arxiv_2607_08139/) | Umbrella module re-exporting all four formalization modules | All compiled results of `arXiv:2607.08139` |
+| [Defs.lean](Papers/arxiv_2607_08139/Defs.lean) | `IsNPotent`, `higherAnticommutator`, `higherLeftCommutator`, `higherRightCommutator`, noncommutative `wordProd` and word sums, `OnlyTrivialIdempotents`, `IsGenuineTripotent`, `HasNoGenuineTripotents`, `PropertyK`, `PropertyKBar`, geometric-sum and homomorphism APIs | Section 1 (`n`-potents, `main.tex:267`), Definition 2.1 (`main.tex:305–308`), Remark 2.2 (2)–(3) (`main.tex:315–320`), Definition 2.3 (`main.tex:327–337`), Remark 2.4 (3) (`main.tex:344–349`), Definition 2.11 (`main.tex:468–470`), Definition 2.13 (`main.tex:481–488`), Definitions 3.1–3.2 (`main.tex:590–595`) |
+| [HigherCommutators.lean](Papers/arxiv_2607_08139/HigherCommutators.lean) | Word-sum characterizations, degree-3 example evaluation, Theorem A (anticommutator vs. left/right commutators for `n`-potents) and degree-2 corollary, periodicity of powers $x^m = x$, Theorem B (degree-$n$ vs. degree-$m$ invertibility) and idempotent corollary, plus `M_2(ℚ)` witnesses | Remark 2.2 (1) (`main.tex:312–313`), Remark 2.4 (1)–(3) (`main.tex:339–350`), Example 2.5 (`main.tex:353–400`), Theorem 2.6 / Theorem A (`main.tex:271–272, 403–405`), Corollary 2.7 (`main.tex:420–422`), Lemma 2.8 (`main.tex:432–434`), Theorem 2.9 / Theorem B (`main.tex:279–284, 440–447`), Corollary 2.10 (`main.tex:456–462`) |
+| [TrivialIdempotents.lean](Papers/arxiv_2607_08139/TrivialIdempotents.lean) | `n`-potents and absence of genuine tripotents in rings with only trivial idempotents, unity anticommutators, 5-case invertibility classification, $2 \times 2$ matrix determinant dichotomy and degree-3 tripotent invertibility cases (1)–(4), repaired part (4)(b) and `ZMod 3` counterexample, plus finite-ring and `M_2(ℚ)` witnesses | Lemma 2.12 (`main.tex:471–473`), Corollary 2.14 (`main.tex:490–492`), Lemma 2.15 (`main.tex:500–511`), Theorem 2.16 (`main.tex:530–539`), Theorem 2.17 (`main.tex:553–573`) |
+| [MatrixSubrings.lean](Papers/arxiv_2607_08139/MatrixSubrings.lean) | Degree-2 characterizations `K_2` and `\overline{K_2}`, implication `K_2 → \overline{K_2}`, inheritance on subrings, invariance for `D_m(S)` (`Matrix.constDiagUpperTriangularSubring`), `T_m(S)` (`Matrix.upperTriangularSubring`), and formal triangular matrix rings (`FormalTriangular`), plus positive and negative witnesses | Remark 3.3 (`main.tex:597–603`), Theorem 3.4 (`main.tex:613–620`), Lemma 3.5 (`main.tex:630–632`), Theorem 3.6 (`main.tex:641–648`), Corollary 3.7 (`main.tex:655–661`), Theorem 3.8 (`main.tex:667–676`), Corollary 3.9 (`main.tex:701–710`) |
 
 ## Building & Verification
 
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module 'Papers.arxiv_2607_08139'
+lake exe axioms --module Papers.arxiv_2607_08139.Defs \
+  --module Papers.arxiv_2607_08139.HigherCommutators \
+  --module Papers.arxiv_2607_08139.TrivialIdempotents \
+  --module Papers.arxiv_2607_08139.MatrixSubrings
 ```

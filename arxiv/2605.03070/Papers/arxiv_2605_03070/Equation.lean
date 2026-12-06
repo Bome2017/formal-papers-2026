@@ -74,8 +74,8 @@ singularity-free boundary-value problem on `[0, q * z_m]`.
 ## Source correspondence
 
 In `main.tex` (`arXiv:2605.03070v1`):
-- Section 2 (`\label{4}`–`\label{5}`): `qcdParamA`, `qcdCouplingSq`, `axialCondensateV`.
-- Section 3 (`\label{8}`–`\label{15}`): `axialReducedFactor`, `axialPotential`,
+- Section 2 (Eqs. (4)–(5)): `qcdParamA`, `qcdCouplingSq`, `axialCondensateV`.
+- Section 3 (Eqs. (8)–(15)): `axialReducedFactor`, `axialPotential`,
   `IsAxialOriginalBVP`, `IsAxialRescaledBVP`, `isAxialRescaledBVP_iff_isAxialOriginalBVP`.
 
 ## Formalization Notes
@@ -96,6 +96,7 @@ open scoped Topology ContDiff
 
 /-- Model parameter $a = \sqrt{N_c} / (2\pi)$ entering the chiral condensate profile in the
 hard-wall AdS/QCD model. -/
+@[nolint defsWithUnderscore]
 noncomputable def qcdParamA (N_c : ℝ) : ℝ := Real.sqrt N_c / (2 * Real.pi)
 
 /-- Definitional equation for `qcdParamA`. -/
@@ -117,6 +118,7 @@ theorem qcdParamA_ne_zero {N_c : ℝ} (hN : 0 < N_c) : qcdParamA N_c ≠ 0 :=
 
 /-- Squared five-dimensional gauge coupling $g_5^2 = 12\pi^2 / N_c$ in the hard-wall AdS/QCD
 model. -/
+@[nolint defsWithUnderscore]
 noncomputable def qcdCouplingSq (N_c : ℝ) : ℝ := 12 * Real.pi ^ 2 / N_c
 
 /-- Definitional equation for `qcdCouplingSq`. -/
@@ -143,6 +145,7 @@ theorem qcdCouplingSq_mul_qcdParamA_sq {N_c : ℝ} (hN : 0 < N_c) :
 
 /-- Chiral condensate profile $v(z) = \frac{1}{2} a m_q z + \frac{1}{2a} \sigma z^3$ in the
 five-dimensional hard-wall AdS/QCD background. -/
+@[nolint defsWithUnderscore]
 noncomputable def axialCondensateV (m_q σ a z : ℝ) : ℝ :=
   (1 / 2 : ℝ) * a * m_q * z + (1 / (2 * a)) * σ * z ^ 3
 
@@ -188,6 +191,7 @@ theorem axialCondensateV_eq_mul_rescaled {q : ℝ} (hq : q ≠ 0) (m_q σ a z : 
 /-- Dimensionless quadratic condensate factor
 $g_5^2 \left(\frac{1}{2q} a m_q + \frac{1}{2 a q^3} \sigma z^2\right)^2 - 1$ appearing in the
 rescaled axial-vector equation. -/
+@[nolint defsWithUnderscore]
 noncomputable def axialReducedFactor (q g₅ m_q σ a z : ℝ) : ℝ :=
   g₅ ^ 2 * ((1 / (2 * q)) * a * m_q + (1 / (2 * a * q ^ 3)) * σ * z ^ 2) ^ 2 - 1
 
@@ -204,6 +208,7 @@ theorem axialReducedFactor_apply (q g₅ m_q σ a z : ℝ) :
 
 /-- Coefficient potential $f(z)$ in the rescaled second-order axial-vector differential equation
 $z A''(z) - A'(z) = f(z) A(z)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def axialPotential (q g₅ m_q σ a z : ℝ) : ℝ :=
   z * axialReducedFactor q g₅ m_q σ a z
 
@@ -281,6 +286,7 @@ theorem axialPotential_nonneg_of_nonneg {q g₅ m_q σ a z : ℝ}
 /-- Rescaled boundary-value problem on `[0, z₀]` for the axial-vector wave function `A`:
 `z A''(z) - A'(z) = axialPotential q g₅ m_q σ a z * A z` on `(0, z₀)` with `A(0) = 1` and
 `A'(z₀) = 0`. -/
+@[nolint defsWithUnderscore]
 def IsAxialRescaledBVP (q g₅ m_q σ a z₀ : ℝ) (A : ℝ → ℝ) : Prop :=
   ContinuousOn A (Set.Icc 0 z₀) ∧
   ContinuousOn (derivWithin A (Set.Icc 0 z₀)) (Set.Icc 0 z₀) ∧
@@ -394,6 +400,7 @@ theorem isAxialRescaledBVP_of_contDiff {q g₅ m_q σ a z₀ : ℝ} {A : ℝ →
 $\left(\frac{A_{\mathrm{phys}}'(z)}{z}\right)' + \frac{q^2}{z} A_{\mathrm{phys}}(z)
 - \frac{g_5^2}{z^3} v(z)^2 A_{\mathrm{phys}}(z) = 0$ with $A_{\mathrm{phys}}(z) = A(q z)$,
 $A_{\mathrm{phys}}(0) = 1$, and $A_{\mathrm{phys}}'(z_m) = 0$. -/
+@[nolint defsWithUnderscore]
 def IsAxialOriginalBVP (q g₅ m_q σ a z_m : ℝ) (A : ℝ → ℝ) : Prop :=
   let Aphys : ℝ → ℝ := fun z ↦ A (q * z)
   ContinuousOn Aphys (Set.Icc 0 z_m) ∧
@@ -644,27 +651,11 @@ theorem isAxialRescaledBVP_iff_isAxialOriginalBVP {q g₅ m_q σ a z_m : ℝ}
     exact sub_eq_zero.mp ((mul_eq_zero.mp hid.symm).resolve_left hcoeff_ne)
 
 /-- Forward implication from the rescaled boundary-value problem on `[0, q * z_m]` to the
-physical boundary-value problem on `[0, z_m]` for `a ≠ 0` whenever `0 < q * z_m` (in particular,
-for any `q ≠ 0` when `0 < q * z_m`). -/
+physical boundary-value problem on `[0, z_m]` for `0 < q`, `a ≠ 0`, and `0 < z_m`. -/
 theorem isAxialOriginalBVP_of_isAxialRescaledBVP {q g₅ m_q σ a z_m : ℝ}
-    (ha : a ≠ 0) (hqzm : 0 < q * z_m) {A : ℝ → ℝ}
+    (hq : 0 < q) (ha : a ≠ 0) (hzm : 0 < z_m) {A : ℝ → ℝ}
     (h : IsAxialRescaledBVP q g₅ m_q σ a (q * z_m) A) :
-    IsAxialOriginalBVP q g₅ m_q σ a z_m A := by
-  by_cases hzm : 0 < z_m
-  · have hq_pos : 0 < q := (mul_pos_iff_of_pos_right hzm).mp hqzm
-    exact (isAxialRescaledBVP_iff_isAxialOriginalBVP hq_pos ha hzm A).mp h
-  · have hzm_ne : z_m ≠ 0 := fun h0 ↦ by simp [h0] at hqzm
-    have hzm_neg : z_m < 0 := lt_of_le_of_ne (not_lt.mp hzm) hzm_ne
-    have hIcc : Set.Icc (0 : ℝ) z_m = ∅ := Set.Icc_eq_empty (not_le.mpr hzm_neg)
-    have hIoo : Set.Ioo (0 : ℝ) z_m = ∅ := Set.Ioo_eq_empty (not_lt.mpr hzm_neg.le)
-    rw [isAxialRescaledBVP_iff] at h
-    rw [isAxialOriginalBVP_iff]
-    dsimp only
-    rw [hIcc, hIoo]
-    refine ⟨continuousOn_empty _, continuousOn_empty _, fun _ hz ↦ False.elim hz, ?_, ?_,
-      fun _ hz ↦ False.elim hz⟩
-    · rw [mul_zero]
-      exact h.2.2.2.1
-    · exact derivWithin_zero_of_notMem_closure (by simp)
+    IsAxialOriginalBVP q g₅ m_q σ a z_m A :=
+  (isAxialRescaledBVP_iff_isAxialOriginalBVP hq ha hzm A).mp h
 
 end Papers.arxiv_2605_03070

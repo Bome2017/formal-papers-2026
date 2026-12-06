@@ -30,21 +30,21 @@ Salson, *Vigemers: on the number of $k$-mers sharing the same XOR-based minimize
 
 ## Main declarations
 
-- `Papers.«arxiv-2602.03337».fastAutocorr`, `Papers.«arxiv-2602.03337».fastAutocorr_eq_autocorr`:
+- `Papers.arxiv_2602_03337.fastAutocorr`, `Papers.arxiv_2602_03337.fastAutocorr_eq_autocorr`:
   incremental diagonal computation of $\mathbf{R}_{i,j}$.
-- `Papers.«arxiv-2602.03337».zArray`, `Papers.«arxiv-2602.03337».zArray_size`,
-  `Papers.«arxiv-2602.03337».zArray_getElem`, `Papers.«arxiv-2602.03337».zArraySteps`,
-  `Papers.«arxiv-2602.03337».zArraySteps_le`: linear-time Gusfield Z-array and step bound.
+- `Papers.arxiv_2602_03337.zArray`, `Papers.arxiv_2602_03337.zArray_size`,
+  `Papers.arxiv_2602_03337.zArray_getElem`, `Papers.arxiv_2602_03337.zArraySteps`,
+  `Papers.arxiv_2602_03337.zArraySteps_le`: linear-time Gusfield Z-array and step bound.
 
 ## Source correspondence
 
 - `appendix.tex` (Appendix A.1, lines 5–10 and 28–31):
-  - `\label{lemma:preprocess}`: `fastAutocorr`, `fastAutocorr_eq_autocorr`, `zArray`,
+  - Lemma 9: `fastAutocorr`, `fastAutocorr_eq_autocorr`, `zArray`,
     `zArray_getElem`, `zArraySteps_le`.
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_03337
 
@@ -57,7 +57,7 @@ variable {α : Type*} {m : ℕ}
 /-- Incremental diagonal step for computing the autocorrelation matrix $\mathbf{R}_{i,j}$ in
 $O(1)$ time per entry: `fastAutocorrAux w γ j d` compares the length-`d` prefixes starting at
 `j - 1` and `0`. -/
-def fastAutocorrAux [Add α] [LinearOrder α] (w γ : List.Vector α m) (j : ℕ) :
+@[expose] def fastAutocorrAux [Add α] [LinearOrder α] (w γ : List.Vector α m) (j : ℕ) :
     ℕ → Ordering
   | 0 => Ordering.eq
   | d + 1 =>
@@ -76,7 +76,7 @@ def fastAutocorrAux [Add α] [LinearOrder α] (w γ : List.Vector α m) (j : ℕ
       else Ordering.eq
 
 /-- Incremental $O(m^2)$ computation of $\mathbf{R}_{i,j}$ (`1 ≤ j ≤ i ≤ m`). -/
-def fastAutocorr [Add α] [LinearOrder α] (w γ : List.Vector α m) (i j : ℕ) : Ordering :=
+@[expose] def fastAutocorr [Add α] [LinearOrder α] (w γ : List.Vector α m) (i j : ℕ) : Ordering :=
   fastAutocorrAux w γ j (i + 1 - j)
 
 /-- Definitional unfolding of `fastAutocorr`. -/
@@ -234,7 +234,7 @@ section ZArray
 variable {α : Type*}
 
 /-- Extending the longest common prefix of `w` and `w.drop i` starting from offset `k`. -/
-def extendLcp [DecidableEq α] (w : List α) (i k : ℕ) : ℕ :=
+@[expose] def extendLcp [DecidableEq α] (w : List α) (i k : ℕ) : ℕ :=
   if h : i + k < w.length then
     if w[k]'(by omega) = w[i + k]'h then extendLcp w i (k + 1) else k
   else k
@@ -275,7 +275,7 @@ private theorem getElem_ne_of_lcp_eq [DecidableEq α] (x y : List α) {k : ℕ}
 
 /-- Gusfield's linear-time Z-array loop computing `Z[s] = lcp w (w.drop s)` for `1 ≤ s < w.length`
 using half-open Z-box `[l, r)` and tracking the total number of character extension steps. -/
-def zArrayLoop [DecidableEq α] (w : List α) (i l r steps : ℕ) (acc : Array ℕ) :
+@[expose] def zArrayLoop [DecidableEq α] (w : List α) (i l r steps : ℕ) (acc : Array ℕ) :
     Array ℕ × ℕ :=
   if _hi : i < w.length then
     let k₀ := if _h : i < r then
@@ -290,11 +290,11 @@ termination_by w.length - i
 
 /-- Linear-time Gusfield Z-array of `w : List α` (`Z[s] = lcp w (w.drop s)` for
 `1 ≤ s < w.length`). -/
-def zArray [DecidableEq α] (w : List α) : Array ℕ :=
+@[expose] def zArray [DecidableEq α] (w : List α) : Array ℕ :=
   if w.length = 0 then #[] else (zArrayLoop w 1 0 0 0 #[0]).1
 
 /-- Total comparison steps executed by `zArray w`. -/
-def zArraySteps [DecidableEq α] (w : List α) : ℕ :=
+@[expose] def zArraySteps [DecidableEq α] (w : List α) : ℕ :=
   if w.length = 0 then 0 else (zArrayLoop w 1 0 0 0 #[0]).2
 
 private theorem zArrayLoop_spec [DecidableEq α] (w : List α) (i l r steps : ℕ) (acc : Array ℕ)

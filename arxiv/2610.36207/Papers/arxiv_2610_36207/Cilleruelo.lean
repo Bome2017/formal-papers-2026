@@ -60,7 +60,7 @@ Beurling--Selberg window sandwiching over `Finset.Ico p (q + m - 1)` and
 
 ## Source correspondence
 
-Corresponds to Cilleruelo's Sidon discrepancy theorem `\label{thm:Cilleruelo}` in Subsection 1.3
+Corresponds to Cilleruelo's Sidon discrepancy theorem (unnumbered Theorem in Subsection 1.3)
 of `main.tex` (`arXiv:2610.36207`).
 
 ## Formalization Notes
@@ -143,6 +143,7 @@ end IntegerToNatSidonBridge
 section SlidingWindowMoments
 
 /-- Discrete sliding window `{s ∈ S | s ≤ t ∧ t < s + m}` of width `m` ending at `t`. -/
+@[nolint defsWithUnderscore]
 def sidonWindow (S : Finset ℕ) (m t : ℕ) : Finset ℕ :=
   S.filter fun s ↦ s ≤ t ∧ t < s + m
 

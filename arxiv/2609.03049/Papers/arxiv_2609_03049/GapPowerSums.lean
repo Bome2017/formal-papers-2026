@@ -55,7 +55,7 @@ Source file: `PowerSumsOfCriticalPoints.tex` (`arXiv:2609.03049v1`,
 - Section 1 (lines 44–66): concrete symmetric semigroup `⟨4, 5⟩` (`exampleSymmetricSemigroup`,
   `numericalGaps_exampleSymmetricSemigroup`, `numericalFrobenius_exampleSymmetricSemigroup`,
   `isSymmetricNumerical_exampleSymmetricSemigroup`).
-- Section 2, `\label{pg}` and lines 89–101, and Section 3 (lines 132–168): inductive proof that
+- Section 2, Eq. (7) (lines 89–101), and Section 3 (lines 132–168): inductive proof that
   `p_g = 0` for every gap `g` (`sum_pow_eq_zero_of_isSymmetricNumerical`,
   `criticalPowerSum_eq_zero_of_isSymmetricNumerical`, `sum_pow_eq_zero_of_isPseudoSymmetric`,
   `criticalPowerSum_eq_zero_of_isPseudoSymmetric`).
@@ -367,6 +367,7 @@ end CharZeroField
 /-! ### Concrete Symmetric and Pseudo-Symmetric Semigroup Witnesses -/
 
 /-- The symmetric numerical semigroup `⟨4, 5⟩ = {0, 4, 5, 8, 9, 10, 12, 13, 14, …}`. -/
+@[nolint defsWithUnderscore]
 def exampleSymmetricSemigroup : AddSubmonoid ℕ := AddSubmonoid.closure ({4, 5} : Set ℕ)
 
 /-- Definitional unfolding of `exampleSymmetricSemigroup`. -/
@@ -414,6 +415,7 @@ theorem isSymmetricNumerical_exampleSymmetricSemigroup :
   rcases hi with rfl | rfl | rfl | rfl | rfl | rfl <;> simp
 
 /-- Concrete complex gap polynomial `z^11 + z^7 + z^3 + z` for `⟨4, 5⟩`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleGapPolynomial : Polynomial ℂ :=
   Polynomial.X ^ 11 + Polynomial.X ^ 7 + Polynomial.X ^ 3 + Polynomial.X
 
@@ -464,6 +466,7 @@ theorem exampleGapPolynomial_sum_pow_eq_zero {r : Fin 10 → ℂ}
     numericalFrobenius_exampleSymmetricSemigroup isGapPolynomial_exampleGapPolynomial hr hg
 
 /-- The pseudo-symmetric numerical semigroup `⟨4, 5, 7⟩ = {0, 4, 5, 7, 8, 9, 10, …}`. -/
+@[nolint defsWithUnderscore]
 def examplePseudoSymmetricSemigroup : AddSubmonoid ℕ := AddSubmonoid.closure ({4, 5, 7} : Set ℕ)
 
 /-- Definitional unfolding of `examplePseudoSymmetricSemigroup`. -/
@@ -525,6 +528,7 @@ theorem not_forall_half_frobenius_add_mem_examplePseudoSymmetricSemigroup :
     fun h ↦ by have h3 := h 0 examplePseudoSymmetricSemigroup.zero_mem; simp at h3⟩
 
 /-- Concrete complex pseudo-gap polynomial `z^6 + z^2 + z` for `⟨4, 5, 7⟩`. -/
+@[nolint defsWithUnderscore]
 noncomputable def examplePseudoGapPolynomial : Polynomial ℂ :=
   Polynomial.X ^ 6 + Polynomial.X ^ 2 + Polynomial.X
 

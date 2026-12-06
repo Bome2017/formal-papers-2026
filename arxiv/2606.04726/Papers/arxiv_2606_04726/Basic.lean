@@ -60,7 +60,7 @@ over the center `Subring.center R`.
     `centralAnnSubmodule`, `annRingTwoSidedIdeal`, `annIdealCenter`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_04726
 
@@ -73,6 +73,7 @@ variable (R : Type*) [Ring R]
 /-- An associative ring `R` with nonzero identity is *centrally essential* if it is nontrivial
 and for every `a ≠ 0` in `R` there exist nonzero central elements `x, y ∈ Subring.center R` such
 that `a * x = y`. -/
+@[expose, nolint defsWithUnderscore]
 def IsCentrallyEssential : Prop :=
   Nontrivial R ∧ ∀ a : R, a ≠ 0 → ∃ x ∈ Subring.center R, ∃ y ∈ Subring.center R,
     x ≠ 0 ∧ y ≠ 0 ∧ a * x = y
@@ -154,6 +155,7 @@ section EssentialSubmodule
 
 /-- A submodule `A` of an `R`-module `M` is *essential* (`A ≤_e M`) if `A ⊓ B ≠ ⊥` for every
 nonzero submodule `B` of `M`. -/
+@[expose, nolint defsWithUnderscore]
 def IsEssential {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
     (A : Submodule R M) : Prop :=
   ∀ B : Submodule R M, B ≠ ⊥ → A ⊓ B ≠ ⊥
@@ -258,12 +260,16 @@ structure FormalTriangularMatrix (R S M : Type*) where
   /-- Bottom-right diagonal entry in `S`. -/
   thd : S
 
+attribute [nolint defsWithUnderscore]
+  FormalTriangularMatrix.fst FormalTriangularMatrix.snd FormalTriangularMatrix.thd
+
 namespace FormalTriangularMatrix
 
 section Add
 
 variable {R S M : Type*} [Add R] [Add S] [Add M]
 
+@[nolint defsWithUnderscore]
 instance : Add (FormalTriangularMatrix R S M) where
   add x y := ⟨x.fst + y.fst, x.snd + y.snd, x.thd + y.thd⟩
 
@@ -285,6 +291,7 @@ section Zero
 
 variable {R S M : Type*} [Zero R] [Zero S] [Zero M]
 
+@[nolint defsWithUnderscore]
 instance : Zero (FormalTriangularMatrix R S M) where
   zero := ⟨0, 0, 0⟩
 
@@ -306,6 +313,7 @@ section Neg
 
 variable {R S M : Type*} [Neg R] [Neg S] [Neg M]
 
+@[nolint defsWithUnderscore]
 instance : Neg (FormalTriangularMatrix R S M) where
   neg x := ⟨-x.fst, -x.snd, -x.thd⟩
 
@@ -327,6 +335,7 @@ section Sub
 
 variable {R S M : Type*} [Sub R] [Sub S] [Sub M]
 
+@[nolint defsWithUnderscore]
 instance : Sub (FormalTriangularMatrix R S M) where
   sub x y := ⟨x.fst - y.fst, x.snd - y.snd, x.thd - y.thd⟩
 
@@ -348,6 +357,7 @@ section AddCommGroup
 
 variable {R S M : Type*} [AddCommGroup R] [AddCommGroup S] [AddCommGroup M]
 
+@[nolint defsWithUnderscore]
 instance : AddCommGroup (FormalTriangularMatrix R S M) where
   add_assoc a b c := by ext <;> exact add_assoc _ _ _
   zero_add a := by ext <;> exact zero_add _
@@ -369,6 +379,7 @@ section One
 
 variable {R S M : Type*} [One R] [One S] [Zero M]
 
+@[nolint defsWithUnderscore]
 instance : One (FormalTriangularMatrix R S M) where
   one := ⟨1, 0, 1⟩
 
@@ -390,6 +401,7 @@ section Mul
 
 variable {R S M : Type*} [Mul R] [Mul S] [Add M] [SMul R M] [SMul Sᵐᵒᵖ M]
 
+@[nolint defsWithUnderscore]
 instance : Mul (FormalTriangularMatrix R S M) where
   mul x y :=
     ⟨x.fst * y.fst, x.fst • y.snd + MulOpposite.op y.thd • x.snd, x.thd * y.thd⟩
@@ -414,6 +426,7 @@ section Ring
 variable {R S M : Type*} [Ring R] [Ring S] [AddCommGroup M]
   [Module R M] [Module Sᵐᵒᵖ M] [SMulCommClass R Sᵐᵒᵖ M]
 
+@[nolint defsWithUnderscore]
 instance : Ring (FormalTriangularMatrix R S M) where
   mul_assoc a b c := by
     ext
@@ -463,6 +476,7 @@ end FormalTriangularMatrixDef
 
 /-- The formal triangular matrix ring `T(R, M) = T(R, R, M)` over a single ring `R` and
 `R`-`R`-bimodule `M`. -/
+@[nolint defsWithUnderscore]
 abbrev UpperTriangular2 (R M : Type*) := FormalTriangularMatrix R R M
 
 /-- For any nontrivial `R`-`R`-bimodule `M`, the full formal triangular matrix ring `T(R, M)` is
@@ -497,6 +511,7 @@ variable (R M : Type*) [Ring R] [AddCommGroup M]
 
 /-- The unital subring `K(R, M, I) = { (a, m; 0, b) ∈ T(R, M) | a - b ∈ I }` associated to a
 two-sided ideal `I` of `R`. -/
+@[expose, nolint defsWithUnderscore]
 def triangularIdealSubring (I : TwoSidedIdeal R) : Subring (UpperTriangular2 R M) where
   carrier := {x : UpperTriangular2 R M | x.fst - x.thd ∈ I}
   mul_mem' {x y} hx hy := by
@@ -535,6 +550,7 @@ theorem mem_triangularIdealSubring_iff {I : TwoSidedIdeal R} {x : UpperTriangula
 
 /-- The diagonal-equal subring `K(R, M, ⊥)` of `T(R, M)` corresponding to the trivial extension
 `R ⋉ M`. -/
+@[nolint defsWithUnderscore]
 abbrev diagonalSubring : Subring (UpperTriangular2 R M) :=
   triangularIdealSubring R M ⊥
 
@@ -545,6 +561,7 @@ theorem diagonalSubring_def :
 
 /-- The canonical ring isomorphism between the trivial square-zero extension `TrivSqZeroExt R M`
 and the subring `diagonalSubring R M = K(R, M, ⊥)` of `T(R, M)`. -/
+@[expose, nolint defsWithUnderscore]
 def trivSqZeroExtEquivDiagonalSubring : TrivSqZeroExt R M ≃+* diagonalSubring R M where
   toFun x := ⟨⟨x.fst, x.snd, x.fst⟩, by simp⟩
   invFun x := (x.1.fst, x.1.snd)
@@ -580,6 +597,7 @@ section Submodules
 variable {R : Type*} [Ring R]
 
 /-- The two-sided ideal `I` viewed as a submodule over the center `Subring.center R`. -/
+@[expose, nolint defsWithUnderscore]
 def idealCenterSubmodule (I : TwoSidedIdeal R) : Submodule (Subring.center R) R where
   carrier := I
   add_mem' hx hy := I.add_mem hx hy
@@ -587,6 +605,7 @@ def idealCenterSubmodule (I : TwoSidedIdeal R) : Submodule (Subring.center R) R 
   smul_mem' z _ hx := I.mul_mem_left (z : R) _ hx
 
 /-- The intersection `I ∩ Z(R)` viewed as a `Z(R)`-submodule of `I`. -/
+@[expose, nolint defsWithUnderscore]
 def centerSubmodule (I : TwoSidedIdeal R) :
     Submodule (Subring.center R) (idealCenterSubmodule I) where
   carrier := {x : idealCenterSubmodule I | (x : R) ∈ Subring.center R}
@@ -603,6 +622,7 @@ variable (M : Type*) [AddCommGroup M] [Module R M] [Module Rᵐᵒᵖ M] [SMulCo
 
 /-- The left annihilator `\mathrm{Ann}_I M = { i ∈ I | ∀ m ∈ M, i • m = 0 }` viewed as a
 `Z(R)`-submodule of `I`. -/
+@[expose, nolint defsWithUnderscore]
 def annIdealMod (I : TwoSidedIdeal R) : Submodule (Subring.center R) (idealCenterSubmodule I) where
   carrier := {x : idealCenterSubmodule I | ∀ m : M, (x : R) • m = 0}
   add_mem' {x y} hx hy m := by
@@ -621,6 +641,7 @@ theorem mem_annIdealMod_iff {I : TwoSidedIdeal R} {x : idealCenterSubmodule I} :
 
 /-- The right annihilator `\mathrm{Ann}_M I = { m ∈ M | ∀ i ∈ I, m · i = 0 }` viewed as a
 `Z(R)`-submodule of `M`. -/
+@[expose, nolint defsWithUnderscore]
 def annModIdeal (I : TwoSidedIdeal R) : Submodule (Subring.center R) M where
   carrier := {m : M | ∀ i ∈ I, MulOpposite.op i • m = 0}
   add_mem' {m₁ m₂} hm₁ hm₂ i hi := by
@@ -639,6 +660,7 @@ variable (R)
 
 /-- The bimodule centralizer `C_R(M) = { m ∈ M | ∀ r ∈ R, m · r = r · m }` viewed as a
 `Z(R)`-submodule of `M`. -/
+@[expose, nolint defsWithUnderscore]
 def centralizerSubmodule : Submodule (Subring.center R) M where
   carrier := {m : M | ∀ r : R, MulOpposite.op r • m = r • m}
   add_mem' {m₁ m₂} hm₁ hm₂ r := by
@@ -655,6 +677,7 @@ theorem mem_centralizerSubmodule_iff {m : M} :
   Iff.rfl
 
 /-- The subbimodule `N = \mathrm{Ann}_M I ∩ C_R(M)` viewed as a `Z(R)`-submodule of `M`. -/
+@[expose, nolint defsWithUnderscore]
 def centralAnnSubmodule (I : TwoSidedIdeal R) : Submodule (Subring.center R) M :=
   annModIdeal M I ⊓ centralizerSubmodule R M
 
@@ -671,6 +694,7 @@ theorem mem_centralAnnSubmodule_iff {I : TwoSidedIdeal R} {m : M} :
 
 /-- The two-sided annihilator ideal `J = \mathrm{Ann}_R N = { r ∈ R | ∀ n ∈ N, r · n = 0 }`
 in `R`. -/
+@[expose, nolint defsWithUnderscore]
 def annRingTwoSidedIdeal (I : TwoSidedIdeal R) : TwoSidedIdeal R :=
   TwoSidedIdeal.mk' {r : R | ∀ n ∈ centralAnnSubmodule R M I, r • n = 0}
     (fun _ _ ↦ zero_smul R _)
@@ -687,6 +711,7 @@ theorem mem_annRingTwoSidedIdeal_iff {I : TwoSidedIdeal R} {r : R} :
   simp [annRingTwoSidedIdeal]
 
 /-- The intersection `J ∩ Z(R)` viewed as a `Z(R)`-submodule of `J = \mathrm{Ann}_R N`. -/
+@[expose, nolint defsWithUnderscore]
 def annIdealCenter (I : TwoSidedIdeal R) :
     Submodule (Subring.center R) (idealCenterSubmodule (annRingTwoSidedIdeal R M I)) :=
   centerSubmodule (annRingTwoSidedIdeal R M I)

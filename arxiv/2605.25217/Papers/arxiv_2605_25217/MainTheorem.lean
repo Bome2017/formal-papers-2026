@@ -25,10 +25,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Closed-Loop Stabilization, Uniqueness, and Well-Posedness (Section 4, Theorem 2)
 
-This module formalizes Theorem 2 (`\ref{thm_main}`) of Section 4 of Belhadjoudja
+This module formalizes Theorem 2 of Section 4 of Belhadjoudja
 (`arXiv:2605.25217v1`):
 1. `Papers.arxiv_2605_25217.theorem_2_stabilization_and_uniqueness`: under mere coefficient
-   continuity along characteristics (`ContinuityAlongCharacteristics`, Assumption `\ref{ass5}`),
+   continuity along characteristics (`ContinuityAlongCharacteristics`, Assumption 4),
    any characteristic solution under the backstepping feedback law `backsteppingFeedbackLaw` is
    unique on $(\bar{\Omega} \setminus \Gamma^o) \times [0, +\infty)$ and vanishes identically for
    all $t \ge T_{\max}$.
@@ -51,14 +51,16 @@ This module formalizes Theorem 2 (`\ref{thm_main}`) of Section 4 of Belhadjoudja
 ## Source correspondence
 
 * `Paper_1.tex` (`arXiv:2605.25217v1`):
-  - Section 4, Theorem `\ref{thm_main}` (lines 845–854): `leafAbsorbedInitialData`,
+  - Section 4, Theorem 2 (lines 845–854): `leafAbsorbedInitialData`,
     `CompatibleInitialData`, `theorem_2_stabilization_and_uniqueness`, `theorem_2_main`.
 
 ## Formalization Notes
 
-* In `Paper_1.tex`, Theorem `\ref{thm_main}` (line 850) asserts
-  classical/characteristic solvability without stating boundary compatibility between $v_o$ and the
-  backstepping feedback law $U(v_o, \cdot)$ on $\Gamma^+$ (and without $C^1$ regularity of the
+* In `Paper_1.tex`, Theorem 2 (`thm_main`, line 850) asserts characteristic solvability under
+  only zero-order boundary compatibility $v_o(z) = U(v_o, z)$ on $\Gamma^+$ and leafwise
+  $C([0, T(\rho)]) \cap C^1(0, T(\rho))$ initial regularity, omitting the first-order
+  compatibility condition $(\mathcal{T}_{k(\cdot,\cdot;\rho)} w_0(\cdot; \rho))'(1^-) = 0$ and
+  leafwise $C^1([0, T(\rho)])$ endpoint regularity (as well as leafwise $C^1$ regularity of the
   coefficients/velocity along characteristics for kernel differentiability on lines 785–786). Both
   missing conditions are recorded in `README.md#formalization-notes` with explicit
   counterexamples in `Papers/arxiv_2605_25217/UnitDiskExample.lean`
@@ -188,7 +190,7 @@ private lemma leafBacksteppingKernel_eq {n : ℕ} (D : NonTrappingDomain n)
 
 end Helpers
 
-/-! ### Main Stabilization and Well-Posedness Theorems (Theorem 2, `\ref{thm_main}`) -/
+/-! ### Main Stabilization and Well-Posedness Theorems (Theorem 2, Theorem 2) -/
 
 section Theorem2
 
@@ -197,6 +199,7 @@ variable {n : ℕ}
 /-- The leafwise absorbed initial datum
 $w_0(\bar{\sigma}; \rho) = e^{\Lambda(\bar{\sigma}, \rho)}\,v_o(\phi(T(\rho)\bar{\sigma}; \rho))$
 on $[0, 1]$. -/
+@[nolint defsWithUnderscore]
 def leafAbsorbedInitialData (D : NonTrappingDomain n) (lam : EuclideanSpace ℝ (Fin n) → ℝ)
     (v₀ : EuclideanSpace ℝ (Fin n) → ℝ) (ρ : EuclideanSpace ℝ (Fin n)) (σbar : ℝ) : ℝ :=
   Real.exp (reactionExponent D lam σbar ρ) *
@@ -217,6 +220,7 @@ $C^1([0, T(\rho)])$ and verifies both the zero-order boundary compatibility
 $v_o(\phi(T(\rho); \rho)) = U(v_o, \phi(T(\rho); \rho))$ on $\Gamma^+$ and the first-order
 target derivative compatibility $(\mathcal{T}_{k(\cdot,\cdot;\rho)} w_0(\cdot; \rho))'(1^-) = 0$.
 -/
+@[nolint defsWithUnderscore]
 def CompatibleInitialData (D : NonTrappingDomain n)
     (lam g : EuclideanSpace ℝ (Fin n) → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -371,7 +375,7 @@ theorem compatibleInitialData_zeroCoeffs_quadratic (D : NonTrappingDomain n) :
       ring
   · rw [timeToExit_eq_zero_of_mem_outflowBoundary D hρ, zero_div, sub_zero, one_pow]
 
-/-- **Theorem 2 (Finite-time stabilization and uniqueness under Assumption 5, `\ref{thm_main}`)**:
+/-- **Theorem 2 (Finite-time stabilization and uniqueness under Assumption 4, Theorem 2)**:
 for any non-trapping domain $D$ and coefficients $(\lambda, g, f)$ continuous along
 characteristics (`ContinuityAlongCharacteristics`), and any initial datum $v_o$, any
 characteristic solution $v$ under the backstepping feedback law `backsteppingFeedbackLaw` is
@@ -457,7 +461,7 @@ theorem theorem_2_stabilization_and_uniqueness {D : NonTrappingDomain n}
     exact hw0.resolve_left (Real.exp_ne_zero _)
 
 /-- **Theorem 2 (Full closed-loop existence, uniqueness, and finite-time stabilization,
-`\ref{thm_main}`)**: under `C1CoefficientsAlongCharacteristics D lam g f` and
+Theorem 2)**: under `C1CoefficientsAlongCharacteristics D lam g f` and
 `CompatibleInitialData D lam g f v₀`, the closed-loop hyperbolic system with the backstepping
 feedback law `backsteppingFeedbackLaw D lam g f` admits a unique characteristic solution $v$
 starting from $v_o$, and this solution satisfies $v(x, t) = 0$ for all

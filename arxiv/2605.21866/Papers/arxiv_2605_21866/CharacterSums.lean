@@ -11,11 +11,11 @@ module
    See README.md. -/
 
 public import PaperLib.NumberTheory.GaussSum.TraceExponentialSum
-public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 
 import PaperLib.NumberTheory.ExponentialSum.ArtinSchreierBound
 import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 import Mathlib.NumberTheory.MulChar.Lemmas
 import TauCeti.FieldTheory.Finite.EulerCriterion
 import TauCeti.NumberTheory.GaussSum.Basic
@@ -92,22 +92,22 @@ quadratic subspace graphs:
 ## Source correspondence
 
 Corresponds to `godard-reis.tex` (`arXiv:2605.21866v1`, Section 2,
-together with the notation `N(u, V)` of `\label{thm:main}` and the quadratic-character coset count
+together with the notation `N(u, V)` of Theorem 1.3 and the quadratic-character coset count
 of Section 4.2):
-- `\label{thm:main}` (notation `N(u, V)` and lines 327–330): `sqPreimage`, `sqPreimageCard`,
-  `sqPreimageCard_zero_pos`, `sqPreimageCard_le_two_mul_card`, `sqPreimageCard_zero_eq_one_iff`,
-  `abs_sqPreimageCard_sub_card_le_sqrt`.
-- `\label{lem:square}`: `sqPreimageCard_zero_eq_card_of_odd`.
-- `\label{rem:rest}`: `exists_nontrivial_addChar_addSubgroup_eq_one_of_ne_top`,
+- Theorem 1.3 (notation `N(u, V)`, `lines 123–141`, and Section 4.2 `lines 327–330`):
+  `sqPreimage`, `sqPreimageCard`, `sqPreimageCard_zero_pos`, `sqPreimageCard_le_two_mul_card`,
+  `sqPreimageCard_zero_eq_one_iff`, `abs_sqPreimageCard_sub_card_le_sqrt`.
+- Lemma 2.1 (`lines 182–184`): `sqPreimageCard_zero_eq_card_of_odd`.
+- Remark 2.2 (`lines 204–206`): `exists_nontrivial_addChar_addSubgroup_eq_one_of_ne_top`,
   `exists_nontrivial_addChar_submodule_eq_one_of_ne_top`.
-- `\label{lem:indicator}`: `traceDualSubmodule`, `finrank_traceDualSubmodule`,
+- Lemma 2.3 (`lines 210–213`): `traceDualSubmodule`, `finrank_traceDualSubmodule`,
   `card_traceDualSubmodule`, `card_mul_card_traceDualSubmodule`,
   `traceDualSubmodule_traceDualSubmodule`, `sum_traceAddChar_traceDualSubmodule`,
   `exists_indicator_subspace`.
-- `\label{lem:boundaffine}`: `norm_sum_mulChar_translate_le_sub_div_sqrt`,
+- Lemma 2.4 (`lines 217–221`): `norm_sum_mulChar_translate_le_sub_div_sqrt`,
   `norm_sum_mulChar_translate_le`, `exists_ne_zero_isSquare_translate_of_sqrt_lt_card`.
-- `\label{lem:GS}`: `norm_sum_addChar_quadParam_le`.
-- `\label{lem:weil}`: `norm_sum_addChar_eval_le`.
+- Lemma 2.5 (`lines 233–236`): `norm_sum_addChar_quadParam_le`.
+- Lemma 2.6 (`lines 241–245`): `norm_sum_addChar_eval_le`.
 -/
 
 public section

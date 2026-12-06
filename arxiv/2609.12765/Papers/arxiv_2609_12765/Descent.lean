@@ -68,16 +68,16 @@ Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:
 
 From `main_v4.tex` (`arXiv:2609.12765v4`):
 
-* `\label{eqn:SGD}`: `Optimization.sgdIter`.
-* `\label{lem:onestep}`, `\label{eqn:onestep}`: `Optimization.sgd_one_step_descent`.
-* `\label{eqn:refined_gradient}`, `\label{eqn:bsgd_update}`, `\label{algo:bsgd}`:
+* Eq. (2) (`main_v4.tex:283–285`): `Optimization.sgdIter`.
+* Lemma 1 / Eq. (7) (`main_v4.tex:326–332`): `Optimization.sgd_one_step_descent`.
+* Eq. (13), Eq. (14), Algorithm 1 (`main_v4.tex:403–432`):
   `Optimization.batchedRefinedGrad`, `Optimization.batchedSgdIter`.
-* `\label{eqn:thm_batch_int}`, `\label{eqn:nc_int}`:
+* Eq. (24), Eq. (27) (`main_v4.tex:533–541, 560–562`):
   `Optimization.inexact_one_step_young_descent`, `Optimization.batchedSgd_one_step_descent`,
   `Optimization.strongly_convex_inexact_recursion_bound`,
   `Optimization.nonconvex_inexact_telescoping_bound`.
-* `\label{eqn:global_f}`, `\label{eqn:refined_gradient_fed}`, `\label{eqn:update-fl}`,
-  `\label{eqn:aggr_fl}`, `\label{algo:batched-fl}`, `\label{eqn:one-step-fl}`:
+* Eq. (29), Eq. (33), Eq. (34), Eq. (35), Algorithm 2, Eq. (37)
+  (`main_v4.tex:580–582, 615–650, 663–665`):
   `Optimization.flGlobalObj`, `Optimization.flGlobalGrad`, `Optimization.hasFDerivAt_flGlobalObj`,
   `Optimization.batchedFlLocalGrad`, `Optimization.batchedFlLocalIter`,
   `Optimization.batchedFlGlobalIter`, `Optimization.batchedFlGlobalIter_succ_eq`,
@@ -85,7 +85,7 @@ From `main_v4.tex` (`arXiv:2609.12765v4`):
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -100,7 +100,7 @@ section SgdAndBatched
 
 /-- Online stochastic gradient descent iterate sequence `x_{t + 1} = x_t - α • g (x_t) (ξ_t)`
 starting from `x₀`. -/
-def sgdIter {E Ξ Ω : Type*} [Sub E] [SMul ℝ E] (g : E → Ξ → E) (ξ : ℕ → Ω → Ξ)
+@[expose] def sgdIter {E Ξ Ω : Type*} [Sub E] [SMul ℝ E] (g : E → Ξ → E) (ξ : ℕ → Ω → Ξ)
     (α : ℝ) (x₀ : E) : ℕ → Ω → E
   | 0 => fun _ ↦ x₀
   | t + 1 => fun ω ↦ sgdIter g ξ α x₀ t ω - α • g (sgdIter g ξ α x₀ t ω) (ξ t ω)
@@ -127,7 +127,7 @@ theorem sgdIter_succ {E Ξ Ω : Type*} [Sub E] [SMul ℝ E] (g : E → Ξ → E)
 
 /-- Refined stochastic gradient over batch `k` of size `H`:
 `H⁻¹ • ∑ ℓ : Fin H, g x (ξ (k * H + ℓ) ω)`. -/
-def batchedRefinedGrad {E Ξ Ω : Type*} [AddCommMonoid E] [Module ℝ E]
+@[expose] def batchedRefinedGrad {E Ξ Ω : Type*} [AddCommMonoid E] [Module ℝ E]
     (g : E → Ξ → E) (ξ : ℕ → Ω → Ξ) (H : ℕ) (x : E) (k : ℕ) (ω : Ω) : E :=
   (H : ℝ)⁻¹ • ∑ ℓ : Fin H, g x (ξ (k * H + ℓ) ω)
 
@@ -152,7 +152,7 @@ theorem batchedRefinedGrad_one {E Ξ Ω : Type*} [AddCommMonoid E] [Module ℝ E
 
 /-- Batched SGD iterate sequence updating once per batch of size `H` via
 `x^{(k + 1)} = x^{(k)} - α • batchedRefinedGrad g ξ H (x^{(k)}) k ω`. -/
-def batchedSgdIter {E Ξ Ω : Type*} [AddCommGroup E] [Module ℝ E]
+@[expose] def batchedSgdIter {E Ξ Ω : Type*} [AddCommGroup E] [Module ℝ E]
     (g : E → Ξ → E) (ξ : ℕ → Ω → Ξ) (α : ℝ) (H : ℕ) (x₀ : E) : ℕ → Ω → E
   | 0 => fun _ ↦ x₀
   | k + 1 => fun ω ↦
@@ -197,7 +197,7 @@ end SgdAndBatched
 section Federated
 
 /-- Federated global objective `f x = M⁻¹ * ∑ i : Fin M, f i x`. -/
-def flGlobalObj {E : Type*} (M : ℕ) (f : Fin M → E → ℝ) (x : E) : ℝ :=
+@[expose] def flGlobalObj {E : Type*} (M : ℕ) (f : Fin M → E → ℝ) (x : E) : ℝ :=
   (M : ℝ)⁻¹ * ∑ i : Fin M, f i x
 
 /-- Defining formula for `Optimization.flGlobalObj`. -/
@@ -217,7 +217,7 @@ theorem flGlobalObj_one {E : Type*} (f : Fin 1 → E → ℝ) (x : E) :
   simp [flGlobalObj_def]
 
 /-- Federated average gradient `gradF x = M⁻¹ • ∑ i : Fin M, gradF i x`. -/
-def flGlobalGrad {E : Type*} [AddCommMonoid E] [Module ℝ E]
+@[expose] def flGlobalGrad {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (M : ℕ) (gradF : Fin M → E → E) (x : E) : E :=
   (M : ℝ)⁻¹ • ∑ i : Fin M, gradF i x
 
@@ -258,7 +258,7 @@ theorem hasFDerivAt_flGlobalObj {E : Type*} [NormedAddCommGroup E] [InnerProduct
 
 /-- Local refined stochastic gradient of agent `i` in communication round `k` of `Batched FL`:
 `H⁻¹ • ∑ ℓ : Fin H, g i x (ξ i (k * H + ℓ) ω)`. -/
-def batchedFlLocalGrad {E Ξ Ω : Type*} [AddCommMonoid E] [Module ℝ E]
+@[expose] def batchedFlLocalGrad {E Ξ Ω : Type*} [AddCommMonoid E] [Module ℝ E]
     (M : ℕ) (g : Fin M → E → Ξ → E) (ξ : Fin M → ℕ → Ω → Ξ) (H : ℕ)
     (i : Fin M) (x : E) (k : ℕ) (ω : Ω) : E :=
   (H : ℝ)⁻¹ • ∑ ℓ : Fin H, g i x (ξ i (k * H + ℓ) ω)
@@ -279,7 +279,7 @@ theorem batchedFlLocalGrad_eq_batchedRefinedGrad {E Ξ Ω : Type*} [AddCommMonoi
 
 /-- Global aggregated iterate sequence of `Batched FL`: initialized at `x₀`, each round forms
 local one-step updates from the current global iterate and averages them across the `M` agents. -/
-def batchedFlGlobalIter {E Ξ Ω : Type*} [AddCommGroup E] [Module ℝ E]
+@[expose] def batchedFlGlobalIter {E Ξ Ω : Type*} [AddCommGroup E] [Module ℝ E]
     (M : ℕ) (g : Fin M → E → Ξ → E) (ξ : Fin M → ℕ → Ω → Ξ)
     (α : ℝ) (H : ℕ) (x₀ : E) : ℕ → Ω → E
   | 0 => fun _ ↦ x₀
@@ -290,7 +290,7 @@ def batchedFlGlobalIter {E Ξ Ω : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- Local model of agent `i` at the end of round `k` in `Batched FL`:
 `batchedFlGlobalIter M g ξ α H x₀ k ω - α • g_{i, k}`. -/
-def batchedFlLocalIter {E Ξ Ω : Type*} [AddCommGroup E] [Module ℝ E]
+@[expose] def batchedFlLocalIter {E Ξ Ω : Type*} [AddCommGroup E] [Module ℝ E]
     (M : ℕ) (g : Fin M → E → Ξ → E) (ξ : Fin M → ℕ → Ω → Ξ)
     (α : ℝ) (H : ℕ) (x₀ : E) (k : ℕ) (ω : Ω) (i : Fin M) : E :=
   batchedFlGlobalIter M g ξ α H x₀ k ω -
@@ -354,7 +354,7 @@ section PrefixTrajectoriesAndMeasurability
 
 /-- Deterministic prefix trajectory map for `Batched SGD`: evaluates the `k`-th iterate as a
 function of the first `k * H` samples `Fin (k * H) → Ξ`. -/
-def batchedSgdTraj {E Ξ : Type*} [AddCommGroup E] [Module ℝ E]
+@[expose] def batchedSgdTraj {E Ξ : Type*} [AddCommGroup E] [Module ℝ E]
     (g : E → Ξ → E) (α : ℝ) (H : ℕ) (x₀ : E) : ∀ k : ℕ, (Fin (k * H) → Ξ) → E
   | 0 => fun _ ↦ x₀
   | k + 1 => fun z ↦
@@ -411,7 +411,7 @@ theorem batchedSgdIter_eq_traj {E Ξ Ω : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- Deterministic prefix trajectory map for `Batched FL`: evaluates the `k`-th global iterate
 as a function of the first `k * H` samples across all `M` agents. -/
-def batchedFlGlobalTraj {E Ξ : Type*} [AddCommGroup E] [Module ℝ E]
+@[expose] def batchedFlGlobalTraj {E Ξ : Type*} [AddCommGroup E] [Module ℝ E]
     (M : ℕ) (g : Fin M → E → Ξ → E) (α : ℝ) (H : ℕ) (x₀ : E) :
     ∀ k : ℕ, (Fin M × Fin (k * H) → Ξ) → E
   | 0 => fun _ ↦ x₀

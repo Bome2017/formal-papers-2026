@@ -66,6 +66,7 @@ open scoped InnerProductSpace
 /-! ### Spatial differential operators and boundary conditions -/
 
 /-- Component-wise differentiability of a two-component spatial field on `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 def DiffOnUnitInterval (Ψ : ℝ → ℂ × ℂ) : Prop :=
   DifferentiableOn ℝ (fun y ↦ (Ψ y).1) (Icc 0 1) ∧
   DifferentiableOn ℝ (fun y ↦ (Ψ y).2) (Icc 0 1)
@@ -79,6 +80,7 @@ theorem diffOnUnitInterval_iff (Ψ : ℝ → ℂ × ℂ) :
 
 /-- Two-component spatial differential operator `\mathcal{L}` of the dimensionless MCV system
 (`mcv-dual.tex`, Subsection II.A, lines 619–625). -/
+@[nolint defsWithUnderscore]
 noncomputable def mcvOp (τHat : ℝ) (Ψ : ℝ → ℂ × ℂ) (x : ℝ) : ℂ × ℂ :=
   (-derivWithin (fun y ↦ (Ψ y).2) (Icc 0 1) x,
    -(1 / (τHat : ℂ)) * derivWithin (fun y ↦ (Ψ y).1) (Icc 0 1) x -
@@ -98,6 +100,7 @@ theorem mcvOp_snd (τHat : ℝ) (Ψ : ℝ → ℂ × ℂ) (x : ℝ) :
 
 /-- Formal adjoint two-component spatial differential operator `\mathcal{L}^\dagger`
 (`mcv-dual.tex`, Subsection II.B, line 835). -/
+@[nolint defsWithUnderscore]
 noncomputable def mcvAdjointOp (τHat : ℝ) (Ψ : ℝ → ℂ × ℂ) (x : ℝ) : ℂ × ℂ :=
   (derivWithin (fun y ↦ (Ψ y).2) (Icc 0 1) x,
    (1 / (τHat : ℂ)) * derivWithin (fun y ↦ (Ψ y).1) (Icc 0 1) x -
@@ -117,6 +120,7 @@ theorem mcvAdjointOp_snd (τHat : ℝ) (Ψ : ℝ → ℂ × ℂ) (x : ℝ) :
 
 /-- Right (primal) boundary conditions `Ψ^χ(0) = 0` and `Ψ^χ(1) = Bi Ψ^ϑ(1)`
 (`mcv-dual.tex`, eqs. `ftq`–`fto`, lines 710–711). -/
+@[nolint defsWithUnderscore]
 def RightBC (Bi : ℝ) (Ψ : ℝ → ℂ × ℂ) : Prop :=
   (Ψ 0).2 = 0 ∧ (Ψ 1).2 = (Bi : ℂ) * (Ψ 1).1
 
@@ -127,6 +131,7 @@ theorem rightBC_iff (Bi : ℝ) (Ψ : ℝ → ℂ × ℂ) :
 
 /-- Adjoint (left) boundary conditions `\tilde{Ψ}^χ(0) = 0` and
 `\tilde{Ψ}^χ(1) = -Bi \tilde{Ψ}^ϑ(1)` (`mcv-dual.tex`, eqs. `ftg`–`fth`, lines 844–845). -/
+@[nolint defsWithUnderscore]
 def AdjointBC (Bi : ℝ) (Ψ : ℝ → ℂ × ℂ) : Prop :=
   (Ψ 0).2 = 0 ∧ (Ψ 1).2 = -(Bi : ℂ) * (Ψ 1).1
 
@@ -137,6 +142,7 @@ theorem adjointBC_iff (Bi : ℝ) (Ψ : ℝ → ℂ × ℂ) :
 
 /-- Right eigenvalue-eigenfunction pair `\mathcal{L} Ψ = μ Ψ` on `[0, 1]` with nontriviality and
 right boundary conditions (`mcv-dual.tex`, eq. `ftc`, lines 630, 710–711). -/
+@[nolint defsWithUnderscore]
 def IsRightEigenpair (τHat Bi : ℝ) (μ : ℂ) (Ψ : ℝ → ℂ × ℂ) : Prop :=
   DiffOnUnitInterval Ψ ∧
   RightBC Bi Ψ ∧
@@ -155,6 +161,7 @@ theorem isRightEigenpair_iff (τHat Bi : ℝ) (μ : ℂ) (Ψ : ℝ → ℂ × �
 /-- Adjoint (left) eigenvalue-eigenfunction pair
 `\mathcal{L}^\dagger \tilde{Ψ} = \tilde{μ} \tilde{Ψ}` on `[0, 1]` with nontriviality and adjoint
 boundary conditions (`mcv-dual.tex`, lines 835–846). -/
+@[nolint defsWithUnderscore]
 def IsAdjointEigenpair (τHat Bi : ℝ) (μ : ℂ) (Ψ : ℝ → ℂ × ℂ) : Prop :=
   DiffOnUnitInterval Ψ ∧
   AdjointBC Bi Ψ ∧
@@ -171,6 +178,7 @@ theorem isAdjointEigenpair_iff (τHat Bi : ℝ) (μ : ℂ) (Ψ : ℝ → ℂ × 
   Iff.rfl
 
 /-- Component sign involution `(Ψ^ϑ, Ψ^χ) ↦ (-Ψ^ϑ, Ψ^χ)` relating right and left eigenfunctions. -/
+@[nolint defsWithUnderscore]
 def parityFlip (Ψ : ℝ → ℂ × ℂ) (x : ℝ) : ℂ × ℂ :=
   (-(Ψ x).1, (Ψ x).2)
 
@@ -249,6 +257,7 @@ theorem isAdjointEigenpair_iff_rightEigenpair_parityFlip (τHat Bi : ℝ) (μ : 
 `\langle Ψ_1, Ψ_2 \rangle = \int_0^1 ((Ψ_1^ϑ)^* Ψ_2^ϑ + \hat{τ} (Ψ_1^χ)^* Ψ_2^χ) d\hat{x}`
 with metric matrix `M = diag(1, \hat{τ})` (`mcv-dual.tex`, Subsection II.B, eq. `fte`,
 lines 792–799). -/
+@[nolint defsWithUnderscore]
 noncomputable def mcvInner (τHat : ℝ) (Ψ₁ Ψ₂ : ℝ → ℂ × ℂ) : ℂ :=
   ∫ x in (0 : ℝ)..1,
     (star (Ψ₁ x).1 * (Ψ₂ x).1 + (τHat : ℂ) * star (Ψ₁ x).2 * (Ψ₂ x).2)
@@ -260,17 +269,20 @@ theorem mcvInner_def (τHat : ℝ) (Ψ₁ Ψ₂ : ℝ → ℂ × ℂ) :
   rfl
 
 /-- Lebesgue measure restricted to the dimensionless spatial domain `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def unitIntervalMeasure : Measure ℝ :=
   volume.restrict (Icc (0 : ℝ) 1)
 
 /-- Canonical complete complex Hilbert space of square-integrable two-component fields on `[0, 1]`
 endowed with the weighted inner product (`fte`) (`mcv-dual.tex`, lines 792–800). -/
+@[nolint defsWithUnderscore]
 abbrev MCVHilbert (τHat : ℝ) : Type :=
   WithLp 2
     (Lp ℂ 2 unitIntervalMeasure ×
      Lp ℂ 2 (ENNReal.ofReal τHat • unitIntervalMeasure))
 
 /-- Maps a square-integrable two-component function on `[0, 1]` into `MCVHilbert τHat`. -/
+@[nolint defsWithUnderscore]
 noncomputable def toMCVHilbert (τHat : ℝ) (Ψ : ℝ → ℂ × ℂ)
     (h₁ : MemLp (fun x ↦ (Ψ x).1) 2 unitIntervalMeasure)
     (h₂ : MemLp (fun x ↦ (Ψ x).2) 2 (ENNReal.ofReal τHat • unitIntervalMeasure)) :
@@ -390,28 +402,35 @@ symmetric with respect to `mcvInner τHat` whenever `Bi > 0`
 (`mcv-dual.tex`, Abstract line 368, Section I line 477, Subsection II.E line 1053). -/
 theorem mcvOp_not_symmetric {τHat Bi : ℝ} (hτ : 0 < τHat) (hBi : 0 < Bi) :
     ∃ Ψ₁ Ψ₂ : ℝ → ℂ × ℂ,
-      DiffOnUnitInterval Ψ₁ ∧ RightBC Bi Ψ₁ ∧
-      DiffOnUnitInterval Ψ₂ ∧ RightBC Bi Ψ₂ ∧
+      DiffOnUnitInterval Ψ₁ ∧ ContinuousOn (mcvOp τHat Ψ₁) (Icc 0 1) ∧ RightBC Bi Ψ₁ ∧
+      DiffOnUnitInterval Ψ₂ ∧ ContinuousOn (mcvOp τHat Ψ₂) (Icc 0 1) ∧ RightBC Bi Ψ₂ ∧
       mcvInner τHat Ψ₁ (mcvOp τHat Ψ₂) ≠ mcvInner τHat (mcvOp τHat Ψ₁) Ψ₂ := by
-  refine ⟨fun x ↦ (1, (Bi : ℂ) * x), fun x ↦ (x, (Bi : ℂ) * x), ?_, ?_, ?_, ?_, ?_⟩
+  have hd_const : ∀ x ∈ Icc (0 : ℝ) 1,
+      derivWithin (fun _ : ℝ ↦ (1 : ℂ)) (Icc 0 1) x = 0 := fun x hx ↦
+    (hasDerivWithinAt_const x (Icc 0 1) (1 : ℂ)).derivWithin
+      (uniqueDiffOn_Icc zero_lt_one x hx)
+  have hd_id : ∀ x ∈ Icc (0 : ℝ) 1,
+      derivWithin (fun y : ℝ ↦ (y : ℂ)) (Icc 0 1) x = 1 := fun x hx ↦
+    (hasDerivWithinAt_ofReal_Icc x).derivWithin (uniqueDiffOn_Icc zero_lt_one x hx)
+  have hd_bix : ∀ x ∈ Icc (0 : ℝ) 1,
+      derivWithin (fun y : ℝ ↦ (Bi : ℂ) * (y : ℂ)) (Icc 0 1) x = (Bi : ℂ) := fun x hx ↦ by
+    simpa using ((hasDerivWithinAt_ofReal_Icc x).const_mul (Bi : ℂ)).derivWithin
+      (uniqueDiffOn_Icc zero_lt_one x hx)
+  refine ⟨fun x ↦ (1, (Bi : ℂ) * x), fun x ↦ (x, (Bi : ℂ) * x), ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · refine ⟨differentiableOn_const 1, ?_⟩
     exact (Complex.ofRealCLM.differentiable.differentiableOn).const_mul (Bi : ℂ)
+  · refine ContinuousOn.congr (f := fun x : ℝ ↦
+        (-(Bi : ℂ), -(1 / (τHat : ℂ)) * ((Bi : ℂ) * x))) (by fun_prop) fun x hx ↦ ?_
+    ext <;> simp [mcvOp_fst, mcvOp_snd, hd_const x hx, hd_bix x hx]
   · simp [RightBC]
   · refine ⟨Complex.ofRealCLM.differentiable.differentiableOn, ?_⟩
     exact (Complex.ofRealCLM.differentiable.differentiableOn).const_mul (Bi : ℂ)
+  · refine ContinuousOn.congr (f := fun x : ℝ ↦
+        (-(Bi : ℂ), -(1 / (τHat : ℂ)) * 1 - (1 / (τHat : ℂ)) * ((Bi : ℂ) * x)))
+      (by fun_prop) fun x hx ↦ ?_
+    ext <;> simp [mcvOp_fst, mcvOp_snd, hd_id x hx, hd_bix x hx]
   · simp [RightBC]
-  · have hd_const : ∀ x ∈ Icc (0 : ℝ) 1,
-        derivWithin (fun _ : ℝ ↦ (1 : ℂ)) (Icc 0 1) x = 0 := fun x hx ↦
-      (hasDerivWithinAt_const x (Icc 0 1) (1 : ℂ)).derivWithin
-        (uniqueDiffOn_Icc zero_lt_one x hx)
-    have hd_id : ∀ x ∈ Icc (0 : ℝ) 1,
-        derivWithin (fun y : ℝ ↦ (y : ℂ)) (Icc 0 1) x = 1 := fun x hx ↦
-      (hasDerivWithinAt_ofReal_Icc x).derivWithin (uniqueDiffOn_Icc zero_lt_one x hx)
-    have hd_bix : ∀ x ∈ Icc (0 : ℝ) 1,
-        derivWithin (fun y : ℝ ↦ (Bi : ℂ) * (y : ℂ)) (Icc 0 1) x = (Bi : ℂ) := fun x hx ↦ by
-      simpa using ((hasDerivWithinAt_ofReal_Icc x).const_mul (Bi : ℂ)).derivWithin
-        (uniqueDiffOn_Icc zero_lt_one x hx)
-    have hτ0 : (τHat : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hτ.ne'
+  · have hτ0 : (τHat : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hτ.ne'
     have h1 : mcvInner τHat (fun x ↦ (1, (Bi : ℂ) * x))
         (mcvOp τHat (fun x ↦ (x, (Bi : ℂ) * x))) =
         ∫ x in (0 : ℝ)..1, (-(Bi : ℂ) - (Bi : ℂ) * x - (Bi : ℂ) ^ 2 * (x : ℂ) ^ 2) := by
@@ -459,21 +478,24 @@ skew-symmetric (`\langle Ψ, \mathcal{L} Ψ \rangle ≠ -\langle \mathcal{L} Ψ,
 `τHat > 0` and `Bi > 0` (`mcv-dual.tex`, Subsection II.E, line 1053). -/
 theorem mcvOp_not_skewSymmetric {τHat Bi : ℝ} (hτ : 0 < τHat) (hBi : 0 < Bi) :
     ∃ Ψ : ℝ → ℂ × ℂ,
-      DiffOnUnitInterval Ψ ∧ RightBC Bi Ψ ∧
+      DiffOnUnitInterval Ψ ∧ ContinuousOn (mcvOp τHat Ψ) (Icc 0 1) ∧ RightBC Bi Ψ ∧
       mcvInner τHat Ψ (mcvOp τHat Ψ) ≠ -mcvInner τHat (mcvOp τHat Ψ) Ψ := by
-  refine ⟨fun x ↦ (1, (Bi : ℂ) * x), ?_, ?_, ?_⟩
+  have hd_const : ∀ x ∈ Icc (0 : ℝ) 1,
+      derivWithin (fun _ : ℝ ↦ (1 : ℂ)) (Icc 0 1) x = 0 := fun x hx ↦
+    (hasDerivWithinAt_const x (Icc 0 1) (1 : ℂ)).derivWithin
+      (uniqueDiffOn_Icc zero_lt_one x hx)
+  have hd_bix : ∀ x ∈ Icc (0 : ℝ) 1,
+      derivWithin (fun y : ℝ ↦ (Bi : ℂ) * (y : ℂ)) (Icc 0 1) x = (Bi : ℂ) := fun x hx ↦ by
+    simpa using ((hasDerivWithinAt_ofReal_Icc x).const_mul (Bi : ℂ)).derivWithin
+      (uniqueDiffOn_Icc zero_lt_one x hx)
+  refine ⟨fun x ↦ (1, (Bi : ℂ) * x), ?_, ?_, ?_, ?_⟩
   · refine ⟨differentiableOn_const 1, ?_⟩
     exact (Complex.ofRealCLM.differentiable.differentiableOn).const_mul (Bi : ℂ)
+  · refine ContinuousOn.congr (f := fun x : ℝ ↦
+        (-(Bi : ℂ), -(1 / (τHat : ℂ)) * ((Bi : ℂ) * x))) (by fun_prop) fun x hx ↦ ?_
+    ext <;> simp [mcvOp_fst, mcvOp_snd, hd_const x hx, hd_bix x hx]
   · simp [RightBC]
-  · have hd_const : ∀ x ∈ Icc (0 : ℝ) 1,
-        derivWithin (fun _ : ℝ ↦ (1 : ℂ)) (Icc 0 1) x = 0 := fun x hx ↦
-      (hasDerivWithinAt_const x (Icc 0 1) (1 : ℂ)).derivWithin
-        (uniqueDiffOn_Icc zero_lt_one x hx)
-    have hd_bix : ∀ x ∈ Icc (0 : ℝ) 1,
-        derivWithin (fun y : ℝ ↦ (Bi : ℂ) * (y : ℂ)) (Icc 0 1) x = (Bi : ℂ) := fun x hx ↦ by
-      simpa using ((hasDerivWithinAt_ofReal_Icc x).const_mul (Bi : ℂ)).derivWithin
-        (uniqueDiffOn_Icc zero_lt_one x hx)
-    have hτ0 : (τHat : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hτ.ne'
+  · have hτ0 : (τHat : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hτ.ne'
     have heval : mcvInner τHat (fun x ↦ (1, (Bi : ℂ) * x))
         (mcvOp τHat (fun x ↦ (1, (Bi : ℂ) * x))) =
         ∫ x in (0 : ℝ)..1, ((-(Bi : ℂ) - (Bi : ℂ) ^ 2 * (x : ℂ) ^ 2) : ℂ) := by

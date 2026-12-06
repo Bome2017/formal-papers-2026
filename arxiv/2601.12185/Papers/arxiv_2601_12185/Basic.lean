@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark L. Lewis, "On a theorem of Artin and
    the dimension of the space spanned by the rational valued characters of a group",
-   arXiv:2601.12185, https://arxiv.org/abs/2601.12185. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2601.12185 (v3), https://arxiv.org/abs/2601.12185. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -62,7 +62,7 @@ finite group (`arXiv:2601.12185v3`).
     `card_conjZPowersClass_eq`, `exists_int_comb_conjZPowersIndicator`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -75,7 +75,7 @@ section TrivialClassFunction
 variable (G : Type*) [Group G]
 
 /-- The trivial (constant $1$) class function on a group $G$. -/
-noncomputable def trivialClassFunction : ClassFunction ℂ G :=
+@[expose] noncomputable def trivialClassFunction : ClassFunction ℂ G :=
   ClassFunction.ofConjClasses (fun _ ↦ 1)
 
 /-- Unfolding lemma for `trivialClassFunction`. -/
@@ -289,7 +289,7 @@ section RationalValued
 
 /-- A function $f : G \to \mathbb{C}$ is rational-valued if every value lies in the range of
 $\mathbb{Q} \hookrightarrow \mathbb{C}$. -/
-def IsRationalValued {G : Type*} (f : G → ℂ) : Prop :=
+@[expose] def IsRationalValued {G : Type*} (f : G → ℂ) : Prop :=
   ∀ g : G, f g ∈ Set.range (algebraMap ℚ ℂ)
 
 /-- Unfolding lemma for `IsRationalValued`. -/
@@ -339,7 +339,7 @@ variable (G : Type*) [Group G] [Finite G]
 
 /-- The $\mathbb{C}$-subspace of complex-valued class functions of $G$ spanned by the
 rational-valued characters of $G$. -/
-noncomputable def rationalCharacterSpan : Submodule ℂ (ClassFunction ℂ G) :=
+@[expose] noncomputable def rationalCharacterSpan : Submodule ℂ (ClassFunction ℂ G) :=
   Submodule.span ℂ {χ : ClassFunction ℂ G | IsCharacter χ ∧ IsRationalValued χ.1}
 
 variable {G}
@@ -366,7 +366,7 @@ variable {G : Type*} [Group G] [Finite G]
 
 /-- The permutation character $(1_H)^G$ obtained by inducing the trivial character $1_H$ of a
 subgroup $H \le G$ to $G$. -/
-noncomputable def indTrivial (H : Subgroup G) : ClassFunction ℂ G :=
+@[expose] noncomputable def indTrivial (H : Subgroup G) : ClassFunction ℂ G :=
   H.indClassFunction (trivialClassFunction H)
 
 /-- Unfolding lemma for `indTrivial`. -/
@@ -469,7 +469,7 @@ section CyclicOrbitTypes
 variable {G : Type*} [Group G]
 
 /-- An orbit type $o \in \Phi(G)$ is cyclic if its representative subgroups are cyclic. -/
-def IsCyclicOrbitType (o : OrbitType G) : Prop :=
+@[expose] def IsCyclicOrbitType (o : OrbitType G) : Prop :=
   Quotient.lift (s := Subgroup.conjSetoid G) (fun H : Subgroup G ↦ IsCyclic H)
     (fun H₁ H₂ h ↦ propext <| by
       obtain ⟨g, rfl⟩ := Subgroup.isConjugate_iff.mp h
@@ -486,7 +486,7 @@ lemma isCyclicOrbitType_mk_iff {H : Subgroup G} :
 variable (G)
 
 /-- The type of conjugacy classes of cyclic subgroups of $G$. -/
-def CyclicOrbitType : Type _ :=
+@[expose] def CyclicOrbitType : Type _ :=
   {o : OrbitType G // IsCyclicOrbitType o}
 
 variable {G}
@@ -501,7 +501,7 @@ noncomputable instance instFintypeCyclicOrbitType [Finite G] : Fintype (CyclicOr
   exact Subtype.fintype (fun o : OrbitType G ↦ IsCyclicOrbitType o)
 
 /-- Construct a `CyclicOrbitType G` from a cyclic subgroup $H \le G$. -/
-def cyclicOrbitTypeMk (H : Subgroup G) (hH : IsCyclic H) : CyclicOrbitType G :=
+@[expose] def cyclicOrbitTypeMk (H : Subgroup G) (hH : IsCyclic H) : CyclicOrbitType G :=
   ⟨OrbitType.mk H, isCyclicOrbitType_mk_iff.mpr hH⟩
 
 /-- Unfolding lemma for `cyclicOrbitTypeMk`. -/
@@ -524,7 +524,7 @@ lemma exists_rep_cyclicOrbitType (o : CyclicOrbitType G) :
   exact Subtype.ext (OrbitType.mk_out o.1)
 
 /-- Map sending $g \in G$ to the conjugacy class of the cyclic subgroup $\langle g \rangle$. -/
-def cyclicOrbitOf (g : G) : CyclicOrbitType G :=
+@[expose] def cyclicOrbitOf (g : G) : CyclicOrbitType G :=
   cyclicOrbitTypeMk (Subgroup.zpowers g) (Subgroup.isCyclic_zpowers g)
 
 /-- Unfolding lemma for `cyclicOrbitOf`. -/
@@ -578,7 +578,7 @@ lemma cyclicOrbitOf_surjective : Function.Surjective (cyclicOrbitOf (G := G)) :=
 
 /-- The equivalence class $\mathcal{C}_o = \{x \in G \mid [\langle x \rangle] = o\}$ associated
 to a conjugacy class $o$ of cyclic subgroups. -/
-def conjZPowersClass (o : CyclicOrbitType G) : Set G :=
+@[expose] def conjZPowersClass (o : CyclicOrbitType G) : Set G :=
   {x : G | cyclicOrbitOf x = o}
 
 /-- Membership in `conjZPowersClass o`. -/

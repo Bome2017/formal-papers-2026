@@ -46,7 +46,7 @@ Michael Waite's paper *A Bijective Proof of an Unbalanced Wilf-Equivalence* (`ar
   - Section 2, Example 2.4: `example2_4`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_21684
 
@@ -87,16 +87,16 @@ section CanonicalPaperPatterns
 open PatternPerm
 
 /-- The permutation `4231` of size `4` (`0 ↦ 3, 1 ↦ 1, 2 ↦ 2, 3 ↦ 0`). -/
-def perm4231 : PatternPerm := ofList [4, 2, 3, 1] (by decide) (by decide) (by decide)
+@[expose] def perm4231 : PatternPerm := ofList [4, 2, 3, 1] (by decide) (by decide) (by decide)
 
 /-- The decreasing permutation `4321` of size `4` (`0 ↦ 3, 1 ↦ 2, 2 ↦ 1, 3 ↦ 0`). -/
-def perm4321 : PatternPerm := decreasingPerm 4 (by decide)
+@[expose] def perm4321 : PatternPerm := decreasingPerm 4 (by decide)
 
 /-- The permutation `45321` of size `5` (`0 ↦ 3, 1 ↦ 4, 2 ↦ 2, 3 ↦ 1, 4 ↦ 0`). -/
-def perm45321 : PatternPerm := ofList [4, 5, 3, 2, 1] (by decide) (by decide) (by decide)
+@[expose] def perm45321 : PatternPerm := ofList [4, 5, 3, 2, 1] (by decide) (by decide) (by decide)
 
 /-- The permutation `54312` of size `5` (`0 ↦ 4, 1 ↦ 3, 2 ↦ 2, 3 ↦ 0, 4 ↦ 1`). -/
-def perm54312 : PatternPerm := ofList [5, 4, 3, 1, 2] (by decide) (by decide) (by decide)
+@[expose] def perm54312 : PatternPerm := ofList [5, 4, 3, 1, 2] (by decide) (by decide) (by decide)
 
 @[simp, grind =] theorem size_perm4231 : perm4231.size = 4 := rfl
 @[simp, grind =] theorem size_perm4321 : perm4321.size = 4 := rfl
@@ -377,7 +377,7 @@ section PatternSetAvoidance
 
 /-- A permutation `ω : Perm (Fin n)` avoids a finite set of patterns `S` when it avoids every
 pattern `π ∈ S`. -/
-def AvoidsPatternSet {n : ℕ} (ω : Perm (Fin n)) (S : Finset PatternPerm) : Prop :=
+@[expose] def AvoidsPatternSet {n : ℕ} (ω : Perm (Fin n)) (S : Finset PatternPerm) : Prop :=
   ∀ π ∈ S, ω.AvoidsPattern π
 
 theorem avoidsPatternSet_def {n : ℕ} (ω : Perm (Fin n)) (S : Finset PatternPerm) :
@@ -393,7 +393,7 @@ instance instDecidableAvoidsPatternSet {n : ℕ} (ω : Perm (Fin n)) (S : Finset
   inferInstanceAs (Decidable (∀ π ∈ S, ω.AvoidsPattern π))
 
 /-- The set `Av_n(S)` of permutations in `Perm (Fin n)` avoiding all patterns in `S`. -/
-def avoidsSetFinset (n : ℕ) (S : Finset PatternPerm) : Finset (Perm (Fin n)) :=
+@[expose] def avoidsSetFinset (n : ℕ) (S : Finset PatternPerm) : Finset (Perm (Fin n)) :=
   Finset.univ.filter fun ω : Perm (Fin n) ↦ AvoidsPatternSet ω S
 
 theorem avoidsSetFinset_def (n : ℕ) (S : Finset PatternPerm) :
@@ -419,7 +419,7 @@ open PatternPerm
 
 /-- Two finite pattern sets `S` and `S'` are Wilf-equivalent when `|Av_n(S)| = |Av_n(S')|` for
 every `n : ℕ`. -/
-def IsSetWilfEquivalent (S S' : Finset PatternPerm) : Prop :=
+@[expose] def IsSetWilfEquivalent (S S' : Finset PatternPerm) : Prop :=
   ∀ n : ℕ, (avoidsSetFinset n S).card = (avoidsSetFinset n S').card
 
 theorem isSetWilfEquivalent_def (S S' : Finset PatternPerm) :
@@ -429,7 +429,7 @@ theorem isSetWilfEquivalent_def (S S' : Finset PatternPerm) :
 
 /-- Two finite pattern sets `S` and `S'` have an unbalanced Wilf-equivalence when they are
 Wilf-equivalent and have different cardinalities (`|S| ≠ |S'|`). -/
-def IsUnbalancedWilfEquivalent (S S' : Finset PatternPerm) : Prop :=
+@[expose] def IsUnbalancedWilfEquivalent (S S' : Finset PatternPerm) : Prop :=
   IsSetWilfEquivalent S S' ∧ S.card ≠ S'.card
 
 theorem isUnbalancedWilfEquivalent_def (S S' : Finset PatternPerm) :
@@ -462,10 +462,10 @@ theorem isSetWilfEquivalent_singleton_iff (σ τ : PatternPerm) :
     avoidsPatternSet_iff, Finset.mem_singleton, forall_eq]
 
 /-- The source pattern basis `{3412, 4321}`. -/
-def sourcePatternSet : Finset PatternPerm := {perm3412, perm4321}
+@[expose] def sourcePatternSet : Finset PatternPerm := {perm3412, perm4321}
 
 /-- The target pattern basis `{3412, 4231, 45321, 54312}`. -/
-def targetPatternSet : Finset PatternPerm := {perm3412, perm4231, perm45321, perm54312}
+@[expose] def targetPatternSet : Finset PatternPerm := {perm3412, perm4231, perm45321, perm54312}
 
 @[simp, grind =] theorem card_sourcePatternSet : sourcePatternSet.card = 2 := by decide
 @[simp, grind =] theorem card_targetPatternSet : targetPatternSet.card = 4 := by decide
@@ -492,12 +492,12 @@ section LexicographicOrder
 
 /-- A length-`k` index tuple `idx₁ : Fin k → Fin n` is lexicographically left of `idx₂` when at
 the first index `m` where they differ we have `idx₁ m < idx₂ m`. -/
-def IsLexLeft {k n : ℕ} (idx₁ idx₂ : Fin k → Fin n) : Prop :=
+@[expose] def IsLexLeft {k n : ℕ} (idx₁ idx₂ : Fin k → Fin n) : Prop :=
   ∃ m : Fin k, (∀ r : Fin k, r < m → idx₁ r = idx₂ r) ∧ idx₁ m < idx₂ m
 
 /-- `idx₁` is lexicographically right of `idx₂` when `idx₂` is lexicographically left of `idx₁`.
 -/
-def IsLexRight {k n : ℕ} (idx₁ idx₂ : Fin k → Fin n) : Prop :=
+@[expose] def IsLexRight {k n : ℕ} (idx₁ idx₂ : Fin k → Fin n) : Prop :=
   IsLexLeft idx₂ idx₁
 
 theorem isLexLeft_def {k n : ℕ} (idx₁ idx₂ : Fin k → Fin n) :
@@ -570,11 +570,11 @@ theorem isLexLeft_trichotomous {k n : ℕ} (idx₁ idx₂ : Fin k → Fin n) :
     · exact Or.inr (Or.inr ⟨m, fun r hr ↦ (hprev r hr).symm, hgt⟩)
 
 /-- Strict lexicographic order on pairs `Fin n × Fin n`. -/
-def PairLexLt {n : ℕ} (p q : Fin n × Fin n) : Prop :=
+@[expose] def PairLexLt {n : ℕ} (p q : Fin n × Fin n) : Prop :=
   p.1 < q.1 ∨ (p.1 = q.1 ∧ p.2 < q.2)
 
 /-- Weak lexicographic order on pairs `Fin n × Fin n`. -/
-def PairLexLe {n : ℕ} (p q : Fin n × Fin n) : Prop :=
+@[expose] def PairLexLe {n : ℕ} (p q : Fin n × Fin n) : Prop :=
   p.1 < q.1 ∨ (p.1 = q.1 ∧ p.2 ≤ q.2)
 
 @[simp, grind =] theorem pairLexLt_iff {n : ℕ} (p q : Fin n × Fin n) :
@@ -738,7 +738,7 @@ end LexicographicOrder
 section PermLexOrder
 
 /-- `ω₁` is lexicographically smaller than `ω₂` as one-line permutations in `Perm (Fin n)`. -/
-def IsLexLt {n : ℕ} (ω₁ ω₂ : Perm (Fin n)) : Prop :=
+@[expose] def IsLexLt {n : ℕ} (ω₁ ω₂ : Perm (Fin n)) : Prop :=
   IsLexLeft ω₁ ω₂
 
 theorem isLexLt_def {n : ℕ} (ω₁ ω₂ : Perm (Fin n)) :
@@ -828,7 +828,7 @@ section NoTerminal54312
 
 /-- A permutation `ω : Perm (Fin n)` satisfies `NoTerminal54312` when every `54312` subsequence
 `(i₁, i₂, i₃, i₄, i₅)` is followed by some index `i₆ > i₅` with `ω i₆ < ω i₄`. -/
-def NoTerminal54312 {n : ℕ} (ω : Perm (Fin n)) : Prop :=
+@[expose] def NoTerminal54312 {n : ℕ} (ω : Perm (Fin n)) : Prop :=
   ∀ i₁ i₂ i₃ i₄ i₅ : Fin n, i₁ < i₂ → i₂ < i₃ → i₃ < i₄ → i₄ < i₅ →
     ω i₄ < ω i₅ → ω i₅ < ω i₃ → ω i₃ < ω i₂ → ω i₂ < ω i₁ →
     ∃ i₆ : Fin n, i₅ < i₆ ∧ ω i₆ < ω i₄

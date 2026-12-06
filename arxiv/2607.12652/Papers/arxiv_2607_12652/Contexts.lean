@@ -55,7 +55,7 @@ Corresponds to `sections/pi.tex` (Section 2.3, `fig:compcong`,
 - Unnumbered Lemma (`pi.tex` Section 2.4, line 417): `PiCalculus.structCong_iff_cong`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_12652.PiCalculus
 
@@ -82,7 +82,7 @@ instance : Nontrivial ProcCtx := ⟨⟨.hole, .rep .hole, fun h ↦ by cases h�
 
 /-- Fill the hole in context `C` with process `P` (`C[P]`), capturing any free names of `P`
 bound by enclosing `inp`/`res` constructors in `C`. -/
-def fill : ProcCtx → Proc → Proc
+@[expose] def fill : ProcCtx → Proc → Proc
   | .hole, P => P
   | .inp x y C, P => .inp x y (C.fill P)
   | .out x y C, P => .out x y (C.fill P)
@@ -119,7 +119,7 @@ lemma fill_rep (C : ProcCtx) (P : Proc) :
     (ProcCtx.rep C).fill P = .rep (C.fill P) := rfl
 
 /-- Sequential composition of contexts `(C₁.comp C₂)[P] = C₁[C₂[P]]`. -/
-@[simp]
+@[expose, simp]
 def comp : ProcCtx → ProcCtx → ProcCtx
   | .hole, C₂ => C₂
   | .inp x y C₁, C₂ => .inp x y (C₁.comp C₂)
@@ -144,7 +144,7 @@ end ProcCtx
 
 /-- Quaternary context relation `PCtx P C_P Q C_Q`:
 there exists a one-hole process context `C : ProcCtx` such that `C_P = C[P]` and `C_Q = C[Q]`. -/
-def PCtx (P C_P Q C_Q : Proc) : Prop :=
+@[expose] def PCtx (P C_P Q C_Q : Proc) : Prop :=
   ∃ C : ProcCtx, C.fill P = C_P ∧ C.fill Q = C_Q
 
 lemma pCtx_def (P C_P Q C_Q : Proc) :
@@ -217,7 +217,7 @@ lemma comp {P C_P Q C_Q C_CP C_CQ : Proc}
 end PCtx
 
 /-- Compatibility closure of a binary relation `R` on processes under all process constructors. -/
-def Compatible (R : Proc → Proc → Prop) : Prop :=
+@[expose] def Compatible (R : Proc → Proc → Prop) : Prop :=
   (∀ x y P Q, R P Q → R (.inp x y P) (.inp x y Q)) ∧
   (∀ x y P Q, R P Q → R (.out x y P) (.out x y Q)) ∧
   (∀ P P' Q Q', R P P' → R Q Q' → R (.par P Q) (.par P' Q')) ∧
@@ -234,7 +234,7 @@ lemma compatible_def (R : Proc → Proc → Prop) :
 
 /-- A binary relation on processes is a *precongruence* if it is a
 preorder (reflexive and transitive) preserved by arbitrary contexts `C[·]`. -/
-def IsPrecongruence (R : Proc → Proc → Prop) : Prop :=
+@[expose] def IsPrecongruence (R : Proc → Proc → Prop) : Prop :=
   (∀ P, R P P) ∧ (∀ P Q S, R P Q → R Q S → R P S) ∧
     ∀ P Q C_P C_Q, R P Q → PCtx P C_P Q C_Q → R C_P C_Q
 

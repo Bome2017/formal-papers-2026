@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joe Fox, Thomas Garrity, "The Natural
    Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal
-   Symmetry from Young Conjugation", arXiv:2606.28014 (v1), https://arxiv.org/abs/2606.28014.
+   Symmetry from Young Conjugation", arXiv:2606.28014 (v2), https://arxiv.org/abs/2606.28014.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,8 +28,8 @@ import Mathlib.MeasureTheory.Measure.WithDensity
 Formalization of the measure-theoretic natural extension and ergodicity properties for the
 triangle map and accelerated Gauss map in Joe Fox and Thomas Garrity, *The Natural Extension for
 the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal Symmetry from Young
-Conjugation* (`arXiv:2606.28014v1`, `Fox-tree_structure.tex`, Sections 2.1, 6.4, 10.2, 12.1–12.2),
-proved under standard Lean axioms.
+Conjugation* (`arXiv:2606.28014v2`, `Garrity-Fox_Tree_Structure.tex`, Sections 2.1, 6.4, 10.2,
+12.1–12.2), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -190,6 +190,10 @@ private lemma measurable_affineTriMapInv (m : ℕ) [NeZero m] (N : ℝ) :
       q.2 (affineIdxLast m) < N - ∑ i, q.1 i * q.2 i} := by
     refine isOpen_lt ((continuous_apply (affineIdxLast m)).comp continuous_snd) ?_
     fun_prop
+  rw [show affineTriMapInv m N = fun q ↦
+      if q.2 (affineIdxLast m) < N - ∑ i, q.1 i * q.2 i
+      then affineStepZeroInv m N q else affineStepOneInv m N q from
+    funext (affineTriMapInv_def m N)]
   exact Measurable.ite hopen.measurableSet
     (measurable_affineStepZeroInv m N) (measurable_affineStepOneInv m N)
 

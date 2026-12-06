@@ -48,11 +48,11 @@ metric graphs via domain decomposition and mass matrix lumping*):
 ## Source correspondence
 
 * `main.tex`:
-  * Section 2.4 (`\label{eq:spde_approx_fem}`–`\label{eq:wh_def}`),
-    Section 3.1 (Phase 1: Initialization).
+  * Section 2.4 (Eqs. (5)–(7), lines 173–200),
+    Section 3.1 (Phase 1: Initialization, line 220).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,7 +69,7 @@ variable {V BEdge : Type*} (G : MetricGraph V BEdge Empty)
 
 /-- Number of uniform subintervals $n_e = \lceil \ell_e / h \rceil$ on bounded edge `e` for a
 target resolution `h`. -/
-def edgeSubdivCount (h : ℝ) (e : BEdge) : ℕ :=
+@[expose, nolint defsWithUnderscore] def edgeSubdivCount (h : ℝ) (e : BEdge) : ℕ :=
   Nat.ceil (G.edgeLen e / h)
 
 /-- Definitional unfolding of `FiniteElement.edgeSubdivCount`. -/
@@ -83,7 +83,7 @@ theorem edgeSubdivCount_pos {h : ℝ} (hh : 0 < h) (e : BEdge) :
   exact Nat.ceil_pos.mpr (div_pos (G.edgeLen_pos e) hh)
 
 /-- Local mesh size $h_e = \ell_e / n_e$ on bounded edge `e` under subdivision count `n e`. -/
-def localMeshStep (n : BEdge → ℕ) (e : BEdge) : ℝ :=
+@[expose, nolint defsWithUnderscore] def localMeshStep (n : BEdge → ℕ) (e : BEdge) : ℝ :=
   G.edgeLen e / n e
 
 /-- Definitional unfolding of `FiniteElement.localMeshStep`. -/
@@ -112,7 +112,7 @@ theorem localMeshStep_edgeSubdivCount_le {h : ℝ} (hh : 0 < h) (e : BEdge) :
   exact (div_le_iff₀ hh).mp (Nat.le_ceil _)
 
 /-- Total number of mesh nodes $N_e = n_e + 1$ (including endpoints) on bounded edge `e`. -/
-def edgeNodeCount (n : BEdge → ℕ) (e : BEdge) : ℕ :=
+@[expose, nolint defsWithUnderscore] def edgeNodeCount (n : BEdge → ℕ) (e : BEdge) : ℕ :=
   n e + 1
 
 /-- Definitional unfolding of `FiniteElement.edgeNodeCount`. -/
@@ -121,7 +121,7 @@ theorem edgeNodeCount_def (n : BEdge → ℕ) (e : BEdge) :
 
 /-- Global finite-element mesh node index type `V ⊕ (Σ e : BEdge, Fin (n e - 1))`, uniting
 topological vertices and strictly interior edge nodes. -/
-abbrev GraphMeshNode (V BEdge : Type*) (n : BEdge → ℕ) : Type _ :=
+@[nolint defsWithUnderscore] abbrev GraphMeshNode (V BEdge : Type*) (n : BEdge → ℕ) : Type _ :=
   V ⊕ (Σ e : BEdge, Fin (n e - 1))
 
 /-- Global mesh node cardinality $N = |V| + \sum_{e \in E} (N_e - 2)$ when every edge has at
@@ -138,6 +138,7 @@ theorem card_graphMeshNode [Fintype V] [Fintype BEdge] (n : BEdge → ℕ) (hn :
 
 /-- Local-to-global node map sending boundary nodes `0` and `Fin.last (n e)` to `Sum.inl (G.src e)`
 and `Sum.inl (G.tgt e)`, and strictly interior nodes `i + 1` to `Sum.inr ⟨e, i⟩`. -/
+@[expose, nolint defsWithUnderscore]
 def edgeLocalToGlobal (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (e : BEdge)
     (j : Fin (n e + 1)) : GraphMeshNode V BEdge n :=
   if hj0 : j.1 = 0 then Sum.inl (G.src e)
@@ -269,7 +270,7 @@ end UniformMesh
 section GlobalHatBasis
 
 /-- Global real extension `x ↦ max 0 (1 - |x - x_j| / h)` of `p1HatFun`. -/
-def p1HatReal (a b : ℝ) (hab : a < b) (m : ℕ) (hm : 0 < m)
+@[expose, nolint defsWithUnderscore] def p1HatReal (a b : ℝ) (hab : a < b) (m : ℕ) (hm : 0 < m)
     (j : Fin (m + 1)) (x : ℝ) : ℝ :=
   max 0 (1 - |x - (p1Node a b hab m hm j).1| / p1Step a b m)
 
@@ -288,7 +289,7 @@ theorem p1HatReal_eq_p1HatFun {a b : ℝ} (hab : a < b) {m : ℕ} (hm : 0 < m)
 
 /-- Piecewise-constant classical derivative of `p1HatReal` away from the three kink points
 `{x_j - h, x_j, x_j + h}`. -/
-def p1HatSlope (a b : ℝ) (hab : a < b) (m : ℕ) (hm : 0 < m)
+@[expose, nolint defsWithUnderscore] def p1HatSlope (a b : ℝ) (hab : a < b) (m : ℕ) (hm : 0 < m)
     (j : Fin (m + 1)) (x : ℝ) : ℝ :=
   let xj : ℝ := (p1Node a b hab m hm j).1
   let h : ℝ := p1Step a b m
@@ -477,6 +478,7 @@ theorem memLp_p1HatSlope {a b : ℝ} (hab : a < b) {m : ℕ} (hm : 0 < m) (j : F
   · simp [hh.le]
 
 /-- Lifting of the `j`-th `P₁` hat basis function on bounded edge `e` into `G.EdgeH1 e`. -/
+@[expose, nolint defsWithUnderscore]
 def p1HatEdgeH1 {V BEdge : Type*} (G : MetricGraph V BEdge Empty)
     (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (e : BEdge) (j : Fin (n e + 1)) : G.EdgeH1 e :=
   let hv := memLp_p1HatReal (G.edgeLen_pos e) (hn e) j
@@ -584,6 +586,7 @@ private lemma halfEdgeTraceL_hatGraphH1 {V BEdge : Type*} [DecidableEq V] [Decid
 /-- Global continuous $P_1$ nodal hat basis function $\phi_a \in \mathcal{Q}_\emptyset(\Gamma)$
 for global mesh node `a : GraphMeshNode V BEdge n`, obtained by summing the edgewise $H^1$ hat
 functions `p1HatEdgeH1` over local nodes mapping to `a`. -/
+@[expose, nolint defsWithUnderscore]
 def globalHatForm {V BEdge : Type*} [DecidableEq V] [DecidableEq BEdge]
     (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e)
     (a : GraphMeshNode V BEdge n) : G.FormDomain ∅ :=

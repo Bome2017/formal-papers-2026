@@ -45,7 +45,7 @@ Formalization of Section 2.1 of Konstantin Avrachenkov, Lorenzo Gregoris, and Ne
     `Papers.«arxiv-2605.00532».stationaryPMF_apply`,
     `Papers.«arxiv-2605.00532».invariant_toKernel_stationaryPMF`: PMF and `TauCeti` Markov-kernel
     invariance bridge.
-- **Section 2.1 — Matrix time reversal (`\label{eq:time_reversal}`, `\label{eq:telescopic}`)**:
+- **Section 2.1 — Matrix time reversal (Equation (1), Equation (9))**:
   - `Papers.«arxiv-2605.00532».timeRevMatrix`, `Papers.«arxiv-2605.00532».timeRevMatrix_def`,
     `Papers.«arxiv-2605.00532».timeRevMatrix_apply`: time-reversed transition matrix `D⁻¹ Pᵀ D`.
   - `Papers.«arxiv-2605.00532».timeRevMatrix_mem_rowStochastic`,
@@ -78,10 +78,9 @@ Formalization of Section 2.1 of Konstantin Avrachenkov, Lorenzo Gregoris, and Ne
 
 ## Source correspondence
 
-- `conference_final.tex`, Section 2.1 (`\label{eq:time_reversal}`,
-  `\label{eq:telescopic}`): stationary distribution, `timeRevMatrix`, and its stochastic,
-  irreducibility, spectral, power-telescoping, involution, kernel, and detailed-balance
-  properties.
+- `conference_final.tex`, Section 2.1 (Equation (1), Equation (9)): stationary distribution,
+  `timeRevMatrix`, and its stochastic, irreducibility, spectral, power-telescoping, involution,
+  kernel, and detailed-balance properties.
 -/
 
 public section
@@ -99,7 +98,8 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Nonnegative-real coercion of a real row-stochastic matrix `P ∈ Matrix.rowStochastic ℝ S` into
 `Matrix.rowStochastic ℝ≥0 S` for kernel bridges. -/
-@[expose] noncomputable def rowStochasticNNReal {P : Matrix S S ℝ}
+@[expose, nolint defsWithUnderscore]
+noncomputable def rowStochasticNNReal {P : Matrix S S ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ S) : Matrix.rowStochastic ℝ≥0 S :=
   ⟨Matrix.of fun x y ↦ Real.toNNReal (P x y), by
     rw [Matrix.mem_rowStochastic_iff_sum]
@@ -126,7 +126,8 @@ theorem coe_rowStochasticNNReal_apply {P : Matrix S S ℝ} (hP : P ∈ Matrix.ro
 
 /-- Unique stationary distribution of a finite irreducible row-stochastic matrix `P` on a nonempty
 state space (and `0` outside that domain). -/
-@[expose] noncomputable def stationaryDist (P : Matrix S S ℝ) : S → ℝ := by
+@[expose, nolint defsWithUnderscore]
+noncomputable def stationaryDist (P : Matrix S S ℝ) : S → ℝ := by
   classical
   exact if h : Nonempty S ∧ P ∈ Matrix.rowStochastic ℝ S ∧ P.IsIrreducible then
     (@Matrix.existsUnique_stationaryVec_of_isIrreducible_rowStochastic
@@ -212,7 +213,8 @@ theorem eq_stationaryDist_of_vecMul_of_nonneg [Nonempty S] {P : Matrix S S ℝ}
   exact eq_stationaryDist_of_vecMul hP hirr hpos hν_sum hνP
 
 /-- The stationary distribution of an irreducible row-stochastic matrix bundled as a `PMF S`. -/
-@[expose] noncomputable def stationaryPMF [Nonempty S] {P : Matrix S S ℝ}
+@[expose, nolint defsWithUnderscore]
+noncomputable def stationaryPMF [Nonempty S] {P : Matrix S S ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ S) (hirr : P.IsIrreducible) : PMF S :=
   PMF.ofFintype (fun s ↦ ENNReal.ofReal (stationaryDist P s)) (by
     have hnn : ∀ s, 0 ≤ stationaryDist P s := fun s ↦ (stationaryDist_pos hP hirr s).le
@@ -253,14 +255,15 @@ theorem invariant_toKernel_stationaryPMF [Nonempty S] [MeasurableSpace S]
 
 end StationaryDistribution
 
-/-! ### 2. Matrix time reversal (`\label{eq:time_reversal}`) -/
+/-! ### 2. Matrix time reversal (Equation (1)) -/
 
 section TimeReversal
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Time-reversal matrix `P^* = D⁻¹ Pᵀ D` with `D = Matrix.diagonal μ`. -/
-@[expose] noncomputable def timeRevMatrix (P : Matrix S S ℝ) (μ : S → ℝ) : Matrix S S ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def timeRevMatrix (P : Matrix S S ℝ) (μ : S → ℝ) : Matrix S S ℝ :=
   Matrix.diagonal (fun s ↦ (μ s)⁻¹) * Pᵀ * Matrix.diagonal μ
 
 /-- Definitional formula for `timeRevMatrix`. -/
@@ -317,7 +320,7 @@ theorem pow_timeRevMatrix (P : Matrix S S ℝ) {μ : S → ℝ} (hμ : ∀ s, μ
       _ = Matrix.diagonal (fun s ↦ (μ s)⁻¹) * ((P ^ t)ᵀ * Pᵀ) * Matrix.diagonal μ := by
           rw [hDD, Matrix.mul_one]
 
-/-- Telescoping multi-step formula (`\label{eq:telescopic}`):
+/-- Telescoping multi-step formula (Equation (9)):
 `((timeRevMatrix P μ) ^ t) x s = (μ s / μ x) * (P ^ t) s x` whenever `∀ s, μ s ≠ 0`. -/
 theorem pow_timeRevMatrix_apply (P : Matrix S S ℝ) {μ : S → ℝ} (hμ : ∀ s, μ s ≠ 0)
     (t : ℕ) (x s : S) :
@@ -531,7 +534,8 @@ section Witness
 /-- Concrete `3 × 3` biased cyclic transition matrix on `Fin 3`:
 `[[0, 1, 0], [0, 0, 1], [1/2, 1/2, 0]]`, advancing `0 → 1 → 2` deterministically and jumping from
 `2` equally to `0` and `1`. -/
-@[expose] noncomputable def cycleThreeBiasMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def cycleThreeBiasMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![(0 : ℝ), 1, 0], ![0, 0, 1], ![1 / 2, 1 / 2, 0]]
 
 /-- Definitional formula for `cycleThreeBiasMatrix`. -/

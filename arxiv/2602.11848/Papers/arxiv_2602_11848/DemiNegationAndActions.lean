@@ -170,8 +170,13 @@ theorem two_add_two_ne_two_zmod4 : (2 : ZMod 4) + 2 ≠ 2 := by decide
 theorem iterate_two_sq_demiNegFour_ne_neg :
     ((demiNegFour)^[2])^[2] ![(1 : ZMod 2), 0] ≠ ![0, 1] := by decide
 
-/-- Composing `(demiNegFour)^[3]` after `(demiNegFour)^[2]` on `![1, 0]` yields `![0, 0]`,
-not `![1, 1]`. -/
+/-- Composing `(demiNegFour)^[1]` after `(demiNegFour)^[2]` (`-(¬p)`) on `![1, 0]` yields
+`![1, 1]` (`+p`), matching Remark 4.8's first display. -/
+theorem demiNegFour_annihil_not_eq_create :
+    (demiNegFour)^[1] ((demiNegFour)^[2] ![(1 : ZMod 2), 0]) = ![1, 1] := by decide
+
+/-- Composing `(demiNegFour)^[3]` after `(demiNegFour)^[2]` (`+(¬p)`) on `![1, 0]` yields
+`![0, 0]` (`-p`), not `![1, 1]` (`+p`), refuting Remark 4.8's second display. -/
 theorem demiNegFour_create_not_eq_annihil :
     (demiNegFour)^[3] ((demiNegFour)^[2] ![(1 : ZMod 2), 0]) = ![0, 0] ∧
       (demiNegFour)^[3] ((demiNegFour)^[2] ![(1 : ZMod 2), 0]) ≠ ![1, 1] := ⟨by decide, by decide⟩
@@ -243,7 +248,7 @@ theorem pbnfTriadEval_iterate_one_and_four (f : (Fin 2 → ZMod 2) → ZMod 2) :
    by rw [iterate_four_negacyclicShift_two_zero, pbnfTriadEval_def]; congr 1; ext x; simp⟩
 
 /-- Four steps of `negacyclicShift 2` from `0` do not equal `pbnfPullbackCompl boolAndOp`
-(which occurs at step `3`, refuting the four-step notation in Proposition 4.9). -/
+(which occurs at step `3`, matching the three `g'` applications in Proposition 4.9). -/
 theorem pbnfTriadEval_iterate_four_ne_pullbackCompl :
     pbnfTriadEval ((negacyclicShift 2)^[4] 0) boolAndOp ≠ pbnfPullbackCompl boolAndOp := by
   intro h

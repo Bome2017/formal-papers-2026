@@ -14,8 +14,8 @@ The notes below document two technical points encountered while formalizing
 Veronica Centorrino, Rawan Hoteit, Efe C. Balta, and John Lygeros,
 *"A Unified Control-Theoretic Framework for Saddle-Point Dynamics in Constrained Optimization"*
 (`arXiv:2604.09252v2`): a regularity repair in Theorem 4.1(ii) and a subspace-refined
-derivative-gain tightening of the contraction rate in Theorem 4.2. Both items correspond to
-`sections/unifying_framework.tex`, and all core results hold under standard Lean axioms.
+derivative-gain tightening complementing the literal Theorem 4.2 statement. Both items correspond
+to `sections/unifying_framework.tex`, and all core results hold under standard Lean axioms.
 
 ---
 
@@ -56,44 +56,47 @@ derivative-gain tightening of the contraction rate in Theorem 4.2. Both items co
 
 ---
 
-### 2. Derivative-Gain Rate Refinement in Theorem 4.2 and Version Alignment (`v1` vs. `v2`)
+### 2. Theorem 4.2 Literal Rate and Subspace-Refined Derivative-Gain Tightening
 
 - **Source location (`arXiv:2604.09252v2`)**: `sections/unifying_framework.tex`, Section 4.2,
   Theorem 4.2 (definitions of $P$, $\alpha$, and $c$, and proof via Lemma A.1).
-- **Statement in `arXiv:2604.09252v2`**: Under Assumptions (A1)–(A2) ($\rho$-strongly convex,
-  $L$-smooth $f : \mathbb{R}^n \to \mathbb{R}$ and
-  $a_{\min} I_m \preceq A A^\top \preceq a_{\max} I_m$ with $a_{\min}, a_{\max} > 0$), Theorem 4.2
-  states that for any $k_p \ge 0$, $k_i > 0$, and $k_d \ge 0$, the affine PID saddle-point flow is
-  strongly infinitesimally contracting with respect to $\|\cdot\|_P$ at rate
-  $$c_{v2} = \frac{1}{2} \alpha_{v2} k_i \frac{a_{\min}}{1 + k_d a_{\max}}, \qquad
-    \alpha_{v2} = \frac{1}{2} \min\left\{\frac{1}{L + k_p a_{\max}},\,
+- **Literal Theorem 4.2 formalization (`Papers/arxiv_2604_09252/AffineConvergence.lean`)**:
+  Under Assumptions (A1)–(A2) ($\rho$-strongly convex, $L$-smooth $f : \mathbb{R}^n \to \mathbb{R}$
+  and $a_{\min} I_m \preceq A A^\top \preceq a_{\max} I_m$ with $a_{\min}, a_{\max} > 0$),
+  Theorem 4.2 states that for any $k_p \ge 0$, $k_i > 0$, and $k_d \ge 0$, the affine PID
+  saddle-point flow is strongly infinitesimally contracting with respect to $\|\cdot\|_P$ at rate
+  $$c = \frac{1}{2} \alpha k_i \frac{a_{\min}}{1 + k_d a_{\max}}, \qquad
+    \alpha = \frac{1}{2} \min\left\{\frac{1}{L + k_p a_{\max}},\,
       k_i^{-1} \frac{\rho}{a_{\max}}\right\},$$
   deduced from Lemma A.1 with $m_{\min} = 1$, $m_{\max} = 1 + k_d a_{\max}$, $b_{\min} = \rho$,
-  and $b_{\max} = L + k_p a_{\max}$.
-- **Subspace-refined rate tightening (`Papers/arxiv_2604_09252/SaddleMatrix.lean` and `Papers/arxiv_2604_09252/AffineConvergence.lean`)**:
+  and $b_{\max} = L + k_p a_{\max}$. This is formalized verbatim by
+  `Papers.arxiv_2604_09252.affinePIDAlpha`, `Papers.arxiv_2604_09252.affinePIDRate`,
+  `Papers.arxiv_2604_09252.posDef_affinePIDLyapunovMatrix`,
+  `Papers.arxiv_2604_09252.affine_pid_contractivity`,
+  `Papers.arxiv_2604_09252.isStronglyContractingAutonomousOn_affinePIDSaddleWeightedField`,
+  `Papers.arxiv_2604_09252.affinePIDLyapunovFunction_le_exp_mul`, and
+  `Papers.arxiv_2604_09252.norm_primalDualToWeighted_sub_equilibrium_le_of_disturbance`.
+- **Subspace-refined rate tightening (`Papers/arxiv_2604_09252/SaddleMatrix.lean`, `AffineConvergence.lean`, and `AffineConvergenceSharp.lean`)**:
   When $m < n$ and $k_d > 0$, the metric $M = I_n + k_d A^\top A$ satisfies $M x = x$ on $\ker A$,
   so $(1 + k_d a_{\min}) I_n \preceq M$ does not hold on $\ker A$ (which is why
   `arXiv:2604.09252v2` sets $m_{\min} = 1$). Replacing $M$ in the intermediate LMI proof by the
   subspace-modified matrix $\tilde{M} = (1 + k_d a_{\min})(I_n - P_A) + P_A + k_d A^\top A$
   (where $P_A = A^\top (A A^\top)^{-1} A$) leaves $P S$ unchanged and satisfies $P \preceq \tilde{P}$,
   so the tighter numerator $1 + k_d a_{\min} \ge 1$ remains valid for all $m \le n$
-  (`Papers.arxiv_2604_09252.saddle_contractivity_lmi_one_add_smul` in
-  `Papers/arxiv_2604_09252/SaddleMatrix.lean`). Accordingly,
-  `Papers.arxiv_2604_09252.affine_pid_contractivity` uses
-  `Papers.arxiv_2604_09252.affinePIDAlphaSharp` and
-  `Papers.arxiv_2604_09252.affinePIDRateSharp`:
-  $$c_{\mathrm{sharp}} = \frac{1}{2} \alpha_{\mathrm{sharp}} k_i \frac{a_{\min}}{1 + k_d a_{\max}}, \qquad
-    \alpha_{\mathrm{sharp}} = \frac{1}{2} \min\left\{\frac{1 + k_d a_{\min}}{L + k_p a_{\max}},\,
-      k_i^{-1} \frac{\rho}{a_{\max}}\right\},$$
-  yielding a strictly sharper contraction rate $c_{\mathrm{sharp}} \ge c_{v2}$ whenever $k_d > 0$
-  and the first branch of the minimum is active, and matching $c_{v2}$ identically when $k_d = 0$.
-- **Historical note on `arXiv:2604.09252v1` (`Papers/arxiv_2604_09252/AffineConvergence.lean`)**:
-  The earlier preprint revision (`arXiv:2604.09252v1`) had used $b_{\min} = \rho + k_p a_{\min}$
-  alongside $m_{\min} = 1 + k_d a_{\min}$ in Theorem 4.2 before `arXiv:2604.09252v2` updated
-  Theorem 4.2 to use $b_{\min} = \rho$ and $m_{\min} = 1$. For completeness,
+  (`Papers.arxiv_2604_09252.saddle_contractivity_lmi_one_add_smul` in `SaddleMatrix.lean`).
+  The sharpened definitions and theorem `Papers.arxiv_2604_09252.affinePIDAlphaSharp`,
+  `Papers.arxiv_2604_09252.affinePIDRateSharp`,
+  `Papers.arxiv_2604_09252.posDef_affinePIDLyapunovMatrix_sharp`, and
+  `Papers.arxiv_2604_09252.affine_pid_contractivity_sharp` (together with
+  `affinePIDAlpha_le_affinePIDAlphaSharp` and `affinePIDRate_le_affinePIDRateSharp`)
+  establish $c_{\mathrm{sharp}} \ge c$ for all admissible parameters.
+- **Note on earlier `v1` parameters (`Papers/arxiv_2604_09252/AffineConvergence.lean`)**:
+  An earlier preprint draft (`v1`) had used $b_{\min} = \rho + k_p a_{\min}$ alongside
+  $m_{\min} = 1 + k_d a_{\min}$ in Theorem 4.2 before `arXiv:2604.09252v2` updated Theorem 4.2
+  to use $b_{\min} = \rho$ and $m_{\min} = 1$. For completeness,
   `Papers/arxiv_2604_09252/AffineConvergence.lean` retains the `v1` rate definitions
   `Papers.arxiv_2604_09252.affinePIDAlphaPaper` and `Papers.arxiv_2604_09252.affinePIDRatePaper`,
-  `Papers.arxiv_2604_09252.affine_pid_contractivity_paper` (proving that the `v1` rate holds when
+  `Papers.arxiv_2604_09252.affine_pid_contractivity_paper` (proving that rate holds when
   $k_p = 0$ or $m = n$), and `Papers.arxiv_2604_09252.affineRatePaper_counterexample` on
   $(n, m) = (2, 1)$ with $f(x_0, x_1) = x_0^2 + \frac{1}{2} x_1^2$, $A = [1 \;\; 0]$, and
   $(k_p, k_i, k_d) = (18, 190, 1)$, confirming why $b_{\min} = \rho$ is required on $\ker A$ when
@@ -107,7 +110,7 @@ derivative-gain tightening of the contraction rate in Theorem 4.2. Both items co
 - **Source**: https://arxiv.org/abs/2604.09252 (formalized version: `arXiv:2604.09252v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is provided under `CC BY 4.0` without warranties of any kind, as set forth in Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode.
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2604_09252.lean` and `Papers/arxiv_2604_09252/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from `arXiv:2604.09252v2`, translating its mathematical definitions, statements, and proofs into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors, ETH Zürich, inspire AG, or the Swiss National Science Foundation is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2604_09252/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from `arXiv:2604.09252v2`, translating its mathematical definitions, statements, and proofs into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors, ETH Zürich, inspire AG, or the Swiss National Science Foundation is implied.
 
 ---
 
@@ -121,7 +124,7 @@ derivative-gain tightening of the contraction rate in Theorem 4.2. Both items co
   - Theorem 4.2 and Section 4.2 (pointwise Rademacher Hessian symmetry and Loewner sandwich $\rho I_n \preceq \nabla^2 f(x) \preceq L I_n$ without assuming $f \in C^2$, global exponential contraction for all admissible PID gains with subspace-refined rate tightening via $1 + k_d a_{\min}$, unique primal-dual equilibrium and unique global constrained minimizer with quadratic growth, exponential decay of the quadratic Lyapunov function $V(x, \xi)$, and bounded-disturbance ISS);
   - Section 5 mathematical models (equality-constrained quadratic programming closed-form KKT solution and $(n, m) = (10, 2)$ benchmark across $k_d \in \{0, 4, 8\}$, strongly convex lower-level bilevel optimization reduction to single-level equality-constrained optimization, smoothness and joint convexity of the log-sum-exp / quadratic leader-follower objective, and derivative-gain primal noise attenuation).
 - **Empirical plots**: Forward-Euler / SciPy numerical trajectory plots in Figures 2 and 3 (`sections/numerical_results.tex`) are empirical illustrations; all underlying analytical formulas, parameter regimes, and rate comparisons are formalized in `Applications.lean`.
-- **Formalization notes**: The $C^2$ vs. $C^\infty$ regularity repair for $T$ under $h \in C^2$ in Theorem 4.1(ii) and the subspace-refined $1 + k_d a_{\min}$ rate tightening relative to Theorem 4.2 of `arXiv:2604.09252v2` (together with the retained `v1` diagnostic counterexample) are documented in `## Formalization Notes`.
+- **Formalization notes**: The $C^2$ vs. $C^\infty$ regularity repair for $T$ under $h \in C^2$ in Theorem 4.1(ii) and the subspace-refined $1 + k_d a_{\min}$ rate tightening complementing the literal Theorem 4.2 formalization (together with the retained `v1` diagnostic counterexample) are documented in `## Formalization Notes`.
 
 ---
 
@@ -133,6 +136,6 @@ derivative-gain tightening of the contraction rate in Theorem 4.2. Both items co
 | Section 3 & Section 4.1 (`sections/problem_setup.tex`, `sections/unifying_framework.tex`) | `Papers.arxiv_2604_09252.Defs` | `Papers.arxiv_2604_09252.jacobian`, `Papers.arxiv_2604_09252.EqConstrainedProblem`, `lagrangian`, `IsStationaryPoint`, `isStationaryPoint_iff_isOpenLoopEquilibrium` (Lemma 3.1), `pidController`, `IsPIDCMOTrajectory`, `pidMetric`, `posDef_pidMetric`, `augLagrangian`, `IsPIDSPFTrajectory`, `riemannianSaddleVectorField`, `quadraticBenchmark` |
 | Section 4.1 (`sections/unifying_framework.tex`) | `Papers.arxiv_2604_09252.UnifiedFramework` | Integral-state reduction `isOpenLoopTrajectory_iff_isPIDSPFTrajectory`, equilibrium equivalences `isPIDCMOEquilibrium_iff_isPIDSPFEquilibrium` and `isPIDSPFEquilibrium_iff_isStationaryPoint`, `pidCoordDiffeomorph` ($C^r$, $C^1$, $C^2$, $C^\infty$) and `c2NonSmoothProblem_counterexample`, PI conjugacy `isPIDCMOTrajectory_zero_kd_iff_isPIDSPFTrajectory`, Riemannian flow equivalence `isPIDSPFTrajectory_iff_riemannianSaddle`, Theorem 4.1 `unified_pid_framework`, Arrow–Hurwicz–Uzawa & augmented Lagrangian specializations, `nullSpaceProjector`, Woodbury identity & $k_d \to \infty$ limit `tendsto_inv_one_add_smul_transpose_mul_atTop` |
 | Appendix A (`sections/appendix.tex`) | `Papers.arxiv_2604_09252.SaddleMatrix` | `scaledSaddleMatrix`, `saddleLyapunovMatrix`, `saddleAlpha`, `saddleRate`, Lemma A.1 `posDef_saddleLyapunovMatrix`, `saddle_contractivity_lmi`, `saddle_contractivity_lmi_iff_weightedLogNorm`, `weightedLogNorm_scaledSaddleMatrix_le`, and subspace-refined metric bounds `posDef_saddleLyapunovMatrix_one_add_smul`, `saddle_contractivity_lmi_one_add_smul`, `weightedLogNorm_scaledSaddleMatrix_one_add_smul_le` |
-| Section 4.2 (`sections/unifying_framework.tex`) | `Papers.arxiv_2604_09252.AffineConvergence` | `affineEqConstrainedProblem`, `affinePIDSaddleVectorField`, `primalDualToWeighted`, Rademacher Hessian symmetry `isSymm_hessianMatrix` and Loewner bounds `hessianMatrix_bounds`, Theorem 4.2 `affine_pid_contractivity`, unique equilibrium & global constrained minimizer `existsUnique_affine_equilibrium_and_constrained_min`, quadratic Lyapunov decay `affinePIDLyapunovFunction_le_exp_mul`, ISS `norm_primalDualToWeighted_sub_equilibrium_le_of_disturbance`, and retained `v1` rate theorem `affine_pid_contractivity_paper` / counterexample `affineRatePaper_counterexample` |
+| Section 4.2 (`sections/unifying_framework.tex`) | `Papers.arxiv_2604_09252.AffineConvergence` | `affineEqConstrainedProblem`, `affinePIDSaddleVectorField`, `primalDualToWeighted`, Rademacher Hessian symmetry `isSymm_hessianMatrix` and Loewner bounds `hessianMatrix_bounds`, Theorem 4.2 (`affinePIDAlpha`, `affinePIDRate`, `posDef_affinePIDLyapunovMatrix`, `affine_pid_contractivity`), unique equilibrium & global constrained minimizer `existsUnique_affine_equilibrium_and_constrained_min`, quadratic Lyapunov decay `affinePIDLyapunovFunction_le_exp_mul`, ISS `norm_primalDualToWeighted_sub_equilibrium_le_of_disturbance`, and retained `v1` rate theorem `affine_pid_contractivity_paper` / counterexample `affineRatePaper_counterexample` |
+| Section 4.2 (`sections/unifying_framework.tex`) | `Papers.arxiv_2604_09252.AffineConvergenceSharp` | Comparison lemmas `affinePIDAlpha_le_affinePIDAlphaSharp`, `affinePIDRate_le_affinePIDRateSharp`, and subspace-refined contractivity `affine_pid_contractivity_sharp` |
 | Section 5 (`sections/numerical_results.tex`) | `Papers.arxiv_2604_09252.Applications` | `quadraticProgram`, closed-form KKT solution `isStationaryPoint_quadraticProgram_iff` & `existsUnique_isMinOn_feasibleSet_quadraticProgram`, $(n, m) = (10, 2)$ benchmark `tenVarQPMatrixQ` / `tenVarQPMatrixA` & `kd ∈ {0, 4, 8}` rate monotonicity, `BilevelProblem` & strongly convex reduction `stronglyConvex_bilevel_reduction`, `logSumExpUpperObjective` smoothness & convexity, `quadraticLowerObjective` & `bilevelCoupledMatrix`, and derivative-gain noise attenuation `norm_inv_one_add_smul_transpose_mul_toEuclideanLin_le_of_norm_le` |
-| Umbrella | `Papers.arxiv_2604_09252` | Public re-export of all paper modules |

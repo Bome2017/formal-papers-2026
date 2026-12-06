@@ -106,7 +106,7 @@ theorem fejerKernelReal_def (N : ℕ) :
     fejerKernelReal N gamma =
       (AddCircle.circleFejerKernel N (gamma : AddCircle (1 : ℝ))).re := by rfl
 
-/-- Difference kernel `G_N(γ) = (N + 1) F_{N+1}(γ) - D_N(γ)` (`\eqref{eq:GNpos}`). -/
+/-- Difference kernel `G_N(γ) = (N + 1) F_{N+1}(γ) - D_N(γ)` (Eq. (9), `main.tex:283-285`). -/
 def diffKernelG (N : ℕ) (gamma : ℝ) : ℝ :=
   ((N : ℝ) + 1) * fejerKernelReal (N + 1) gamma - dirichletKernelReal N gamma
 
@@ -255,7 +255,7 @@ theorem mul_sin_sq_fejerKernelReal (N : ℕ) (gamma : ℝ) :
   rw [← ofReal_fejerKernelReal] at h
   simpa only [div_one, Complex.ofReal_mul] using h
 
-/-- Cleared-denominator form of `\eqref{eq:GNpos}` valid for all `N : ℕ` and `γ : ℝ`:
+/-- Cleared-denominator form of Eq. (9) valid for all `N : ℕ` and `γ : ℝ`:
 `sin(π γ)^2 G_N(γ) = sin(N π γ)^2`. -/
 theorem sin_sq_mul_diffKernelG (N : ℕ) (gamma : ℝ) :
     Real.sin (Real.pi * gamma) ^ 2 * diffKernelG N gamma =
@@ -264,7 +264,7 @@ theorem sin_sq_mul_diffKernelG (N : ℕ) (gamma : ℝ) :
   have h := mul_sin_sq_fejerKernelReal N gamma
   linarith
 
-/-- Guarded quotient form of `\eqref{eq:GNpos}` (`main.tex:284-285`): when `sin(π γ) ≠ 0`,
+/-- Guarded quotient form of Eq. (9) (`main.tex:284-285`): when `sin(π γ) ≠ 0`,
 `G_N(γ) = (sin(N π γ) / sin(π γ))^2`. -/
 theorem diffKernelG_of_sin_ne_zero (N : ℕ) {gamma : ℝ}
     (hsin : Real.sin (Real.pi * gamma) ≠ 0) :
@@ -297,7 +297,7 @@ theorem fejerKernelReal_nonneg (N : ℕ) (gamma : ℝ) : 0 ≤ fejerKernelReal N
         exact sq_nonneg _
       exact nonneg_of_mul_nonneg_right hmul hfac
 
-/-- Global nonnegativity `0 ≤ G_N(γ)` for all `N : ℕ` and `γ : ℝ` (`\eqref{eq:GNpos}`). -/
+/-- Global nonnegativity `0 ≤ G_N(γ)` for all `N : ℕ` and `γ : ℝ` (Eq. (9)). -/
 theorem diffKernelG_nonneg (N : ℕ) (gamma : ℝ) : 0 ≤ diffKernelG N gamma := by
   rw [diffKernelG_eq_mul_fejerKernelReal]
   exact mul_nonneg (Nat.cast_nonneg N) (fejerKernelReal_nonneg N gamma)
@@ -335,7 +335,7 @@ theorem mul_fejerKernelReal_succ_eq_cos_sum (N : ℕ) (gamma : ℝ) :
     push_cast
     ring
 
-/-- Weighted cosine identity `\eqref{eq:Fn1cos}` (`main.tex:289-290`):
+/-- Weighted cosine identity Eq. (10) (`main.tex:289-290`):
 `∑_{k=1}^N k cos(2π k γ) = ((N + 1) / 2) (D_N(γ) - F_{N+1}(γ))`. -/
 theorem sum_mul_cos_eq_dirichlet_sub_fejer (N : ℕ) (gamma : ℝ) :
     ∑ k ∈ Finset.Icc 1 N, (k : ℝ) * Real.cos (2 * Real.pi * (k : ℝ) * gamma) =
@@ -1003,7 +1003,7 @@ theorem zakAffineRoot_leftBoundary_of_zpow_floor_add_one_eq_one (b : ℝ) {gamma
 theorem zakParam_cardinalBSplineTwo_eq_zero_of_ellIdx_nIdx_leftBoundary_iff {b x gamma : ℝ}
     (hb : 1 < b) (hx : x ∈ Set.Ico (0 : ℝ) 1) (hgamma : gamma ∈ Set.Ioo (0 : ℝ) 1)
     (hl : ellIdx b x = -⌊b⌋) (hn : nIdx b x = ⌊b⌋ + 1) :
-    zakParam_cardinalBSplineTwo b x gamma = 0 ↔
+    zakParamCardinalBSplineTwo b x gamma = 0 ↔
       (zakOmega gamma ^ ⌊b⌋ = 1 ∧ x = b - (⌊b⌋ : ℝ)) ∨
         (zakOmega gamma ^ (⌊b⌋ + 1) = 1 ∧ x = 1 - (b - (⌊b⌋ : ℝ))) := by
   have hM : 1 ≤ ⌊b⌋ := Int.le_floor.mpr (by exact_mod_cast hb.le)
@@ -1025,7 +1025,7 @@ theorem zakParam_cardinalBSplineTwo_eq_zero_of_ellIdx_nIdx_leftBoundary_iff {b x
 /-- **Proposition `prop:boundary`(a)** specialized to `x ∈ leftBoundaryRegion b = I_ε^-`. -/
 theorem zakParam_cardinalBSplineTwo_eq_zero_on_leftBoundary_iff {b x gamma : ℝ} (hb : 1 < b)
     (hx : x ∈ leftBoundaryRegion b) (hgamma : gamma ∈ Set.Ioo (0 : ℝ) 1) :
-    zakParam_cardinalBSplineTwo b x gamma = 0 ↔
+    zakParamCardinalBSplineTwo b x gamma = 0 ↔
       (zakOmega gamma ^ ⌊b⌋ = 1 ∧ x = b - (⌊b⌋ : ℝ)) ∨
         (zakOmega gamma ^ (⌊b⌋ + 1) = 1 ∧ x = 1 - (b - (⌊b⌋ : ℝ))) := by
   obtain ⟨hl, hn⟩ := ellIdx_nIdx_eq_on_leftBoundaryRegion hx
@@ -1082,7 +1082,7 @@ theorem zakAffineRoot_rightBoundary_of_zpow_floor_add_one_eq_one (b : ℝ) {gamm
 theorem zakParam_cardinalBSplineTwo_eq_zero_of_ellIdx_nIdx_rightBoundary_iff {b x gamma : ℝ}
     (hb : 1 < b) (hx : x ∈ Set.Ico (0 : ℝ) 1) (hgamma : gamma ∈ Set.Ioo (0 : ℝ) 1)
     (hl : ellIdx b x = -(⌊b⌋ + 1)) (hn : nIdx b x = ⌊b⌋) :
-    zakParam_cardinalBSplineTwo b x gamma = 0 ↔
+    zakParamCardinalBSplineTwo b x gamma = 0 ↔
       (zakOmega gamma ^ ⌊b⌋ = 1 ∧ x = 1 - (b - (⌊b⌋ : ℝ))) ∨
         (zakOmega gamma ^ (⌊b⌋ + 1) = 1 ∧ x = b - (⌊b⌋ : ℝ)) := by
   have hM : 1 ≤ ⌊b⌋ := Int.le_floor.mpr (by exact_mod_cast hb.le)
@@ -1104,7 +1104,7 @@ theorem zakParam_cardinalBSplineTwo_eq_zero_of_ellIdx_nIdx_rightBoundary_iff {b 
 /-- **Proposition `prop:boundary`(b)** specialized to `x ∈ rightBoundaryRegion b = I_ε^+`. -/
 theorem zakParam_cardinalBSplineTwo_eq_zero_on_rightBoundary_iff {b x gamma : ℝ} (hb : 1 < b)
     (hx : x ∈ rightBoundaryRegion b) (hgamma : gamma ∈ Set.Ioo (0 : ℝ) 1) :
-    zakParam_cardinalBSplineTwo b x gamma = 0 ↔
+    zakParamCardinalBSplineTwo b x gamma = 0 ↔
       (zakOmega gamma ^ ⌊b⌋ = 1 ∧ x = 1 - (b - (⌊b⌋ : ℝ))) ∨
         (zakOmega gamma ^ (⌊b⌋ + 1) = 1 ∧ x = b - (⌊b⌋ : ℝ)) := by
   obtain ⟨hl, hn⟩ := ellIdx_nIdx_eq_on_rightBoundaryRegion hx
@@ -1138,7 +1138,7 @@ private lemma zakOmega_zpow_eq_one_iff_not_dvd_of_mem_Ioo {m : ℤ} (hm : m ≠ 
 `γ = k / (N - 1)` with `N - 1 ∤ k` or `γ = k / N` with `N ∤ k`, where `N = Gabor.roundInt b`. -/
 theorem zakParam_cardinalBSplineTwo_half_eq_zero_iff {b gamma : ℝ} (hb : 3 / 2 ≤ b)
     (hε : Gabor.signedFract b = -(1 / 2 : ℝ)) (hgamma : gamma ∈ Set.Ioo (0 : ℝ) 1) :
-    zakParam_cardinalBSplineTwo b (1 / 2) gamma = 0 ↔
+    zakParamCardinalBSplineTwo b (1 / 2) gamma = 0 ↔
       (∃ k : ℤ, ¬ ((Gabor.roundInt b - 1) ∣ k) ∧
           gamma = (k : ℝ) / ((Gabor.roundInt b : ℝ) - 1)) ∨
         (∃ k : ℤ, ¬ (Gabor.roundInt b ∣ k) ∧

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grégoire Nadin, David Nahmani, Nicolas
    Vauchelet, "Optimal Dirac controls for time-periodic bistable ODEs, application to population
-   replacement", arXiv:2601.08630, https://arxiv.org/abs/2601.08630. Original paper copyright
+   replacement", arXiv:2601.08630v1, https://arxiv.org/abs/2601.08630. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Small-Period and Perturbed-Nonlinearity Uniqueness Regimes
 
 Formalizes the first two uniqueness regimes from Section 1.4 (`main_results.tex`) of
-`arXiv:2601.08630` under standard Lean axioms:
+`arXiv:2601.08630v1` under standard Lean axioms:
 
 * Equivalence of the period mean `f_m(p) = (1/T) ∫₀ᵀ f(t, p) dt` with the rescaled `1`-periodic
   integral `∫₀¹ f̂(s, p) ds`, together with `C¹` differentiability of `f_m` on `[0, 1]`.
@@ -533,7 +533,7 @@ private lemma abs_exp_sub_one_sub_id_le {a : ℝ} (ha : |a| ≤ 1 / 2) :
   linarith
 
 /-- **Proposition `uniqueness` (Contri Theorem 1.3)**: for any `1`-periodic nonlinearity `f̂`
-satisfying `(H1')`, `(H3)`, `(H4b)`, and bistable mean `(H6)`
+satisfying `(H1')`, `(H3)`, `(H4b)`, and bistable mean `(H7)`
 (`HasBistableMean (meanNonlinearity f̂ 1)`), there exists `T₀ > 0` such that for all
 `T ∈ (0, T₀)`, `p' = f̂(t / T, p)` admits a unique `T`-periodic solution strictly in `(0, 1)`,
 and this solution is not attractive. -/

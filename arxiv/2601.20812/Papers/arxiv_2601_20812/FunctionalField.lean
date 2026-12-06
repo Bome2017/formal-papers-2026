@@ -66,7 +66,7 @@ John Gómez, Jorge Mateu, and Ronny Vallejos:
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -94,7 +94,7 @@ theorem isWeaklyStationaryFunctionalField_def {Ω : Type*} [MeasurableSpace Ω] 
     IsWeaklyStationaryFunctionalField P χ = ((∀ s, MemLp (χ s) 2 P) ∧
       (∃ μ : FunctionalSpace, ∀ s, meanFunc P χ s = μ) ∧
       (∀ s₁ s₂ s₁' s₂', s₁ - s₂ = s₁' - s₂' →
-        covOperator P χ s₁ s₂ = covOperator P χ s₁' s₂')) := rfl
+        covOperator P χ s₁ s₂ = covOperator P χ s₁' s₂')) := by rfl
 
 /-- Logical equivalence characterization of `IsWeaklyStationaryFunctionalField`. -/
 @[simp, grind =]
@@ -103,7 +103,7 @@ theorem isWeaklyStationaryFunctionalField_iff {Ω : Type*} [MeasurableSpace Ω] 
     IsWeaklyStationaryFunctionalField P χ ↔ (∀ s, MemLp (χ s) 2 P) ∧
       (∃ μ : FunctionalSpace, ∀ s, meanFunc P χ s = μ) ∧
       (∀ s₁ s₂ s₁' s₂', s₁ - s₂ = s₁' - s₂' →
-        covOperator P χ s₁ s₂ = covOperator P χ s₁' s₂') := Iff.rfl
+        covOperator P χ s₁ s₂ = covOperator P χ s₁' s₂') := by rfl
 
 /-- Second-moment projection for weakly stationary functional random fields. -/
 theorem IsWeaklyStationaryFunctionalField.memLp {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
@@ -143,7 +143,7 @@ theorem isIsotropicFunctionalField_def {Ω : Type*} [MeasurableSpace Ω] {d : �
     (χ : EuclideanSpace ℝ (Fin d) → Ω → FunctionalSpace) :
     IsIsotropicFunctionalField P χ = (IsWeaklyStationaryFunctionalField P χ ∧
       ∀ s₁ s₂ s₁' s₂', ‖s₁ - s₂‖ = ‖s₁' - s₂'‖ →
-        covOperator P χ s₁ s₂ = covOperator P χ s₁' s₂') := rfl
+        covOperator P χ s₁ s₂ = covOperator P χ s₁' s₂') := by rfl
 
 /-- Logical equivalence characterization of `IsIsotropicFunctionalField`. -/
 @[simp, grind =]
@@ -151,7 +151,7 @@ theorem isIsotropicFunctionalField_iff {Ω : Type*} [MeasurableSpace Ω] {d : �
     (χ : EuclideanSpace ℝ (Fin d) → Ω → FunctionalSpace) :
     IsIsotropicFunctionalField P χ ↔ IsWeaklyStationaryFunctionalField P χ ∧
       ∀ s₁ s₂ s₁' s₂', ‖s₁ - s₂‖ = ‖s₁' - s₂'‖ →
-        covOperator P χ s₁ s₂ = covOperator P χ s₁' s₂' := Iff.rfl
+        covOperator P χ s₁ s₂ = covOperator P χ s₁' s₂' := by rfl
 
 /-- Weak-stationarity projection for isotropic functional random fields. -/
 theorem IsIsotropicFunctionalField.weaklyStationary {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
@@ -177,13 +177,13 @@ def traceCovPair {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure Ω)
 /-- Definitional characterization of `traceCovPair`. -/
 theorem traceCovPair_def {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure Ω)
     (χ : EuclideanSpace ℝ (Fin d) → Ω → FunctionalSpace) (s₁ s₂ : EuclideanSpace ℝ (Fin d)) :
-    traceCovPair P χ s₁ s₂ = ∫ ω, ⟪χ s₁ ω - meanFunc P χ s₁, χ s₂ ω - meanFunc P χ s₂⟫_ℝ ∂P :=
+    traceCovPair P χ s₁ s₂ = ∫ ω, ⟪χ s₁ ω - meanFunc P χ s₁, χ s₂ ω - meanFunc P χ s₂⟫_ℝ ∂P := by
   rfl
 
 /-- Pointwise evaluation of `traceCovPair`. -/
 theorem traceCovPair_apply {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure Ω)
     (χ : EuclideanSpace ℝ (Fin d) → Ω → FunctionalSpace) (s₁ s₂ : EuclideanSpace ℝ (Fin d)) :
-    traceCovPair P χ s₁ s₂ = ∫ ω, ⟪χ s₁ ω - meanFunc P χ s₁, χ s₂ ω - meanFunc P χ s₂⟫_ℝ ∂P :=
+    traceCovPair P χ s₁ s₂ = ∫ ω, ⟪χ s₁ ω - meanFunc P χ s₁, χ s₂ ω - meanFunc P χ s₂⟫_ℝ ∂P := by
   rfl
 
 /-- Symmetry of `traceCovPair` in its spatial arguments. -/
@@ -345,7 +345,7 @@ def isoTraceCov {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure Ω)
 theorem isoTraceCov_def {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure Ω)
     (χ : EuclideanSpace ℝ (Fin d) → Ω → FunctionalSpace) (h : ℝ) :
     isoTraceCov P χ h =
-      if hd : 0 < d then traceCovPair P χ (EuclideanSpace.single ⟨0, hd⟩ h) 0 else 0 := rfl
+      if hd : 0 < d then traceCovPair P χ (EuclideanSpace.single ⟨0, hd⟩ h) 0 else 0 := by rfl
 
 /-- Evaluation of `isoTraceCov` when $d \ge 1$. -/
 theorem isoTraceCov_apply {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} [NeZero d] (P : Measure Ω)
@@ -463,13 +463,13 @@ def traceVariogramPair {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure 
 theorem traceVariogramPair_def {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure Ω)
     (χ : EuclideanSpace ℝ (Fin d) → Ω → FunctionalSpace)
     (s₁ s₂ : EuclideanSpace ℝ (Fin d)) :
-    traceVariogramPair P χ s₁ s₂ = (1 / 2 : ℝ) * ∫ ω, ‖χ s₁ ω - χ s₂ ω‖ ^ 2 ∂P := rfl
+    traceVariogramPair P χ s₁ s₂ = (1 / 2 : ℝ) * ∫ ω, ‖χ s₁ ω - χ s₂ ω‖ ^ 2 ∂P := by rfl
 
 /-- Pointwise evaluation of `traceVariogramPair`. -/
 theorem traceVariogramPair_apply {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure Ω)
     (χ : EuclideanSpace ℝ (Fin d) → Ω → FunctionalSpace)
     (s₁ s₂ : EuclideanSpace ℝ (Fin d)) :
-    traceVariogramPair P χ s₁ s₂ = (1 / 2 : ℝ) * ∫ ω, ‖χ s₁ ω - χ s₂ ω‖ ^ 2 ∂P := rfl
+    traceVariogramPair P χ s₁ s₂ = (1 / 2 : ℝ) * ∫ ω, ‖χ s₁ ω - χ s₂ ω‖ ^ 2 ∂P := by rfl
 
 /-- Isotropic trace-variogram $\gamma_{\mathrm{tr}}(h)$ as a function of lag distance
 $h \in \mathbb{R}$. -/
@@ -481,7 +481,8 @@ def isoTraceVariogram {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure �
 theorem isoTraceVariogram_def {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure Ω)
     (χ : EuclideanSpace ℝ (Fin d) → Ω → FunctionalSpace) (h : ℝ) :
     isoTraceVariogram P χ h =
-      if hd : 0 < d then traceVariogramPair P χ (EuclideanSpace.single ⟨0, hd⟩ h) 0 else 0 := rfl
+      if hd : 0 < d then traceVariogramPair P χ (EuclideanSpace.single ⟨0, hd⟩ h) 0 else 0 := by
+  rfl
 
 /-- Evaluation of `isoTraceVariogram` when $d \ge 1$. -/
 theorem isoTraceVariogram_apply {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} [NeZero d] (P : Measure Ω)

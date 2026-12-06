@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Periodicity and Non-Hyperbolic Stability Analysis
 
-This module formalizes Section 4 of Murovhi, Folly-Gbetoula, and Kwassi (`arXiv:2607.08155`):
+This module formalizes Section 4 of Murovhi, Folly-Gbetoula, and Kwassi (`arXiv:2607.08155v1`):
 the existence and minimality of $6$-periodic solutions for $\lvert a \rvert \neq 1$, the
 $12$-periodic regime for $a = -1$ (including the explicit $12$-cycle formulas), the uniqueness and
 non-hyperbolicity of the equilibrium point $\bar{x} = (1 - a)/b$ for $a \neq 1$, and concrete
@@ -37,30 +37,30 @@ verification on the parameter sets of Figures 1 and 2.
 
 ## Main declarations
 
-- `Papers.«arxiv-2607.08155».theorem_1_period_six`: every well-defined solution with
+- `Papers.arxiv_2607_08155.theorem_1_period_six`: every well-defined solution with
   $\lvert a \rvert \neq 1$, $b \neq 0$, $x_0 x_2 / x_1 = x_1 x_3 / x_2 = (1 - a)/b$, and
   $x_0 \neq x_2, x_0 \neq x_3$ is periodic with minimal positive period $6$.
-- `Papers.«arxiv-2607.08155».theorem_2_period_twelve` and
-  `Papers.«arxiv-2607.08155».theorem_2_explicit_cycle`: every well-defined solution for $a = -1$
+- `Papers.arxiv_2607_08155.theorem_2_period_twelve` and
+  `Papers.arxiv_2607_08155.theorem_2_explicit_cycle`: every well-defined solution for $a = -1$
   and $b \neq 0$ has period $12$ and follows the explicit $12$-term cycle.
-- `Papers.«arxiv-2607.08155».IsEquilibriumPoint`,
-  `Papers.«arxiv-2607.08155».unique_equilibrium`,
-  `Papers.«arxiv-2607.08155».linearizedCharPoly`,
-  `Papers.«arxiv-2607.08155».linearizedCharPoly_factorization`, and
-  `Papers.«arxiv-2607.08155».theorem_3_nonhyperbolic_equilibrium`: uniqueness of $\bar{x} = (1-a)/b$
+- `Papers.arxiv_2607_08155.IsEquilibriumPoint`,
+  `Papers.arxiv_2607_08155.unique_equilibrium`,
+  `Papers.arxiv_2607_08155.linearizedCharPoly`,
+  `Papers.arxiv_2607_08155.linearizedCharPoly_factorization`, and
+  `Papers.arxiv_2607_08155.theorem_3_nonhyperbolic_equilibrium`: uniqueness of $\bar{x} = (1-a)/b$
   for $a \neq 1$, factorization $(\lambda^2 - \lambda + 1)(\lambda^2 - a)$ of the characteristic
   polynomial, and non-hyperbolicity of $\bar{x}$.
-- `Papers.«arxiv-2607.08155».fig1_example_periodicSix` and
-  `Papers.«arxiv-2607.08155».fig2_example_periodicTwelve`: concrete non-vacuity checks on the
+- `Papers.arxiv_2607_08155.fig1_example_periodicSix` and
+  `Papers.arxiv_2607_08155.fig2_example_periodicTwelve`: concrete non-vacuity checks on the
   examples of Figures 1 and 2.
 
 ## Source correspondence
 
-- Theorem 4.1 (`\label{1}`, `Folly_N_21.tex:238-257`): `theorem_1_period_six`.
-- Figure 1 (`\label{DM21_1}`, `Folly_N_21.tex:259-270`): `fig1Seq`, `fig1_example_periodicSix`.
-- Theorem 4.2 (`\label{2}`, `Folly_N_21.tex:271-288`): `theorem_2_period_twelve`,
+- Theorem 4.1 (`Folly_N_21.tex:238-257`): `theorem_1_period_six`.
+- Figure 1 (`Folly_N_21.tex:259-270`): `fig1Seq`, `fig1_example_periodicSix`.
+- Theorem 4.2 (`Folly_N_21.tex:271-288`): `theorem_2_period_twelve`,
   `theorem_2_explicit_cycle`, `theorem_2_minimal_period_twelve`.
-- Figure 2 (`\label{DM21_2}`, `Folly_N_21.tex:290-301`): `fig2Seq`, `fig2_example_periodicTwelve`.
+- Figure 2 (`Folly_N_21.tex:290-301`): `fig2Seq`, `fig2_example_periodicTwelve`.
 - Theorem 4.3 (`Folly_N_21.tex:302-315`, Equations (40)–(41)): `IsEquilibriumPoint`,
   `unique_equilibrium`, `linearizedCharPoly`, `linearizedCharPoly_from_jacobian`,
   `linearizedCharPoly_factorization`, `IsNonhyperbolicPoly`, `theorem_3_nonhyperbolic_equilibrium`.
@@ -94,7 +94,7 @@ decreasing_by
 
 /-! ### Theorem 4.1: Six-Periodic Solutions for $\lvert a \rvert \neq 1$ -/
 
-/-- **Theorem 4.1** (`\label{1}` of `Folly_N_21.tex`): if $\lvert a \rvert \neq 1$, $b \neq 0$, and
+/-- **Theorem 4.1** (`Folly_N_21.tex:238-257`): if $\lvert a \rvert \neq 1$, $b \neq 0$, and
 the initial conditions of $x_{n+4} = \frac{x_n x_{n+3}}{a x_{n+1} + b x_n x_{n+2}}$ satisfy
 $\frac{x_0 x_2}{x_1} = \frac{x_1 x_3}{x_2} = \frac{1 - a}{b}$ with $x_0 \neq x_2$ and
 $x_0 \neq x_3$, then $(x_n)_{n \ge 0}$ is periodic with minimal positive period $6$. -/
@@ -178,10 +178,11 @@ theorem theorem_1_period_six (a b : ℝ) (ha : |a| ≠ 1) (hb : b ≠ 0) (x : �
   · have hle_p : Nat.gcd p 6 ≤ p := Nat.le_of_dvd hp (Nat.gcd_dvd_left p 6)
     omega
 
-/-! ### Theorem 4.1 Example: Figure 1 (`\label{DM21_1}`) -/
+/-! ### Theorem 4.1 Example: Figure 1 -/
 
-/-- Explicit $6$-periodic sequence corresponding to Figure 1 (`\label{DM21_1}`) with parameters
-$a = 3, b = 1$ and initial conditions $(x_0, x_1, x_2, x_3) = (1, 2, -4, 4)$. -/
+/-- Explicit $6$-periodic sequence corresponding to Figure 1 (`Folly_N_21.tex:259-270`) with
+parameters $a = 3, b = 1$ and initial conditions $(x_0, x_1, x_2, x_3) = (1, 2, -4, 4)$. -/
+@[nolint defsWithUnderscore]
 def fig1Seq (n : ℕ) : ℝ :=
   match n % 6 with
   | 0 => 1
@@ -191,7 +192,18 @@ def fig1Seq (n : ℕ) : ℝ :=
   | 4 => 2
   | _ => -1
 
-/-- Non-vacuity and benchmark verification of Theorem 4.1 on Figure 1 (`\label{DM21_1}`). -/
+theorem fig1Seq_apply (n : ℕ) :
+    fig1Seq n =
+      match n % 6 with
+      | 0 => 1
+      | 1 => 2
+      | 2 => -4
+      | 3 => 4
+      | 4 => 2
+      | _ => -1 := by
+  rfl
+
+/-- Non-vacuity and benchmark verification of Theorem 4.1 on Figure 1 (`Folly_N_21.tex:259-270`). -/
 theorem fig1_example_periodicSix :
     IsEqSolution (fun _ ↦ 3) (fun _ ↦ 1) fig1Seq ∧
       Function.Periodic fig1Seq 6 ∧
@@ -214,7 +226,7 @@ theorem fig1_example_periodicSix :
 
 /-! ### Theorem 4.2: Twelve-Periodic Solutions for $a = -1$ -/
 
-/-- **Theorem 4.2** (`\label{2}` of `Folly_N_21.tex`): for $a = -1$ and any $b \in \mathbb{R}$
+/-- **Theorem 4.2** (`Folly_N_21.tex:271-288`): for $a = -1$ and any $b \in \mathbb{R}$
 (in particular $b \neq 0$), every well-defined solution $(x_n)_{n \ge 0}$ of
 $x_{n+4} = \frac{x_n x_{n+3}}{-x_{n+1} + b x_n x_{n+2}}$ with nonzero initial values is periodic
 with period $12$. -/
@@ -331,8 +343,9 @@ theorem theorem_2_minimal_period_twelve (b : ℝ) (x : ℕ → ℝ)
   · have hle_p : Nat.gcd p 12 ≤ p := Nat.le_of_dvd hp (Nat.gcd_dvd_left p 12)
     omega
 
-/-- Explicit $12$-periodic sequence corresponding to Figure 2 (`\label{DM21_2}`) with parameters
-$a = -1, b = 1$ and initial conditions $(x_0, x_1, x_2, x_3) = (1, 2, -4, 4)$. -/
+/-- Explicit $12$-periodic sequence corresponding to Figure 2 (`Folly_N_21.tex:290-301`) with
+parameters $a = -1, b = 1$ and initial conditions $(x_0, x_1, x_2, x_3) = (1, 2, -4, 4)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fig2Seq (n : ℕ) : ℝ :=
   match n % 12 with
   | 0 => 1
@@ -348,7 +361,24 @@ noncomputable def fig2Seq (n : ℕ) : ℝ :=
   | 10 => 2 / 9
   | _ => 1 / 3
 
-/-- Non-vacuity and benchmark verification of Theorem 4.2 on Figure 2 (`\label{DM21_2}`). -/
+theorem fig2Seq_apply (n : ℕ) :
+    fig2Seq n =
+      match n % 12 with
+      | 0 => 1
+      | 1 => 2
+      | 2 => -4
+      | 3 => 4
+      | 4 => -2 / 3
+      | 5 => -1 / 9
+      | 6 => -1 / 3
+      | 7 => -6
+      | 8 => 12
+      | 9 => -4 / 3
+      | 10 => 2 / 9
+      | _ => 1 / 3 := by
+  rfl
+
+/-- Non-vacuity and benchmark verification of Theorem 4.2 on Figure 2 (`Folly_N_21.tex:290-301`). -/
 theorem fig2_example_periodicTwelve :
     IsEqSolution (fun _ ↦ -1) (fun _ ↦ 1) fig2Seq ∧
       Function.Periodic fig2Seq 12 ∧
@@ -374,8 +404,14 @@ theorem fig2_example_periodicTwelve :
 
 /-- Equilibrium point predicate for $x_{n+4} = \frac{x_n x_{n+3}}{a x_{n+1} + b x_n x_{n+2}}$:
 $a \bar{x} + b \bar{x}^2 \neq 0$ and $\bar{x} = \frac{\bar{x}^2}{a \bar{x} + b \bar{x}^2}$. -/
+@[nolint defsWithUnderscore]
 def IsEquilibriumPoint (a b xbar : ℝ) : Prop :=
   a * xbar + b * xbar ^ 2 ≠ 0 ∧ xbar = (xbar * xbar) / (a * xbar + b * xbar ^ 2)
+
+theorem isEquilibriumPoint_iff (a b xbar : ℝ) :
+    IsEquilibriumPoint a b xbar ↔
+      a * xbar + b * xbar ^ 2 ≠ 0 ∧ xbar = (xbar * xbar) / (a * xbar + b * xbar ^ 2) := by
+  rfl
 
 /-- Uniqueness of the equilibrium point $\bar{x} = (1 - a)/b$ for $a \neq 1$ and $b \neq 0$
 (Theorem 4.3 of `Folly_N_21.tex`). -/
@@ -408,8 +444,13 @@ theorem unique_equilibrium {a b xbar : ℝ} (ha : a ≠ 1) (hb : b ≠ 0) :
 
 /-- Characteristic polynomial $\lambda^4 - \lambda^3 - (a - 1)\lambda^2 + a\lambda - a$ of the
 linearized difference equation at $\bar{x} = (1 - a)/b$ (Equation (40) of `Folly_N_21.tex`). -/
+@[nolint defsWithUnderscore]
 noncomputable def linearizedCharPoly (a : ℝ) : Polynomial ℝ :=
   X ^ 4 - X ^ 3 - C (a - 1) * X ^ 2 + C a * X - C a
+
+theorem linearizedCharPoly_def (a : ℝ) :
+    linearizedCharPoly a = X ^ 4 - X ^ 3 - C (a - 1) * X ^ 2 + C a * X - C a := by
+  rfl
 
 /-- Verification that the Jacobian partial derivatives of
 $\Omega(u_0, u_1, u_2, u_3) = \frac{u_0 u_3}{a u_1 + b u_0 u_2}$ at the equilibrium
@@ -489,8 +530,13 @@ theorem linearizedCharPoly_factorization (a : ℝ) :
 
 /-- Predicate stating that a real characteristic polynomial has at least one complex root on the
 unit circle $\lvert \lambda \rvert = 1$ (non-hyperbolic equilibrium criterion). -/
+@[nolint defsWithUnderscore]
 def IsNonhyperbolicPoly (P : Polynomial ℝ) : Prop :=
   ∃ lam : ℂ, Polynomial.aeval lam P = 0 ∧ ‖lam‖ = 1
+
+theorem isNonhyperbolicPoly_iff (P : Polynomial ℝ) :
+    IsNonhyperbolicPoly P ↔ ∃ lam : ℂ, Polynomial.aeval lam P = 0 ∧ ‖lam‖ = 1 := by
+  rfl
 
 /-- **Theorem 4.3** (`Folly_N_21.tex:302-315`): for any $a \neq 1$ and $b \neq 0$, the unique
 equilibrium point $\bar{x} = (1 - a)/b$ of

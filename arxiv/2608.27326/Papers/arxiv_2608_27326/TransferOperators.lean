@@ -35,8 +35,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Inverse branches, untwisted and twisted transfer operators, Perron–Frobenius–Ruelle mixing,
 Lasota–Yorke `C¹` bounds, and base-`λ` reduction of Weierstrass oscillatory integrals under
-standard Lean axioms (`CCrystals.tex` §2.1–2.2: `sec:tran`, `\eqref{e:hhl}`–`\eqref{e:pfr}`,
-`lem:ly`, `\eqref{e:tranappear}`, `\eqref{e:redolgo}`, `L²` expansion).
+standard Lean axioms (`CCrystals.tex` §2.1–2.2: Eq. (2.1)–(2.3), Lemma 2.1, Eq. (2.4)–(2.5),
+`L²` expansion).
 -/
 
 public section
@@ -46,6 +46,7 @@ open MeasureTheory intervalIntegral Set
 /-! ### 1. Inverse branches and word branches -/
 
 /-- Inverse branch `g_a(θ) = (a + θ) / λ` of multiplication by `λ` on `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def invBranch (lam : ℕ) (a : Fin lam) (θ : ℝ) : ℝ := ((a : ℝ) + θ) / (lam : ℝ)
 theorem invBranch_def (lam : ℕ) (a : Fin lam) :
     invBranch lam a = fun θ ↦ ((a : ℝ) + θ) / (lam : ℝ) := by rfl
@@ -63,6 +64,7 @@ theorem contDiff_invBranch (lam : ℕ) (a : Fin lam) {m : WithTop ℕ∞} :
     ContDiff ℝ m (invBranch lam a) :=
   invBranch_def lam a ▸ (contDiff_const.add contDiff_id).div_const _
 /-- Prefix of length `j ≤ n` of a word `a : Fin n → Fin lam`. -/
+@[nolint defsWithUnderscore]
 def wordPrefix {lam n : ℕ} (a : Fin n → Fin lam) (j : ℕ) (hj : j ≤ n) : Fin j → Fin lam :=
   fun i ↦ a ⟨i.1, lt_of_lt_of_le i.2 hj⟩
 theorem wordPrefix_def {lam n : ℕ} (a : Fin n → Fin lam) (j : ℕ) (hj : j ≤ n) :
@@ -70,6 +72,7 @@ theorem wordPrefix_def {lam n : ℕ} (a : Fin n → Fin lam) (j : ℕ) (hj : j �
 @[simp] theorem wordPrefix_apply {lam n : ℕ} (a : Fin n → Fin lam) (j : ℕ) (hj : j ≤ n)
     (i : Fin j) : wordPrefix a j hj i = a ⟨i.1, lt_of_lt_of_le i.2 hj⟩ := by rfl
 /-- Iterated inverse branch `g_{a_n ... a_1}(θ)` (`a 0` first, `a (n-1)` last). -/
+@[nolint defsWithUnderscore]
 noncomputable def wordBranch (lam : ℕ) {n : ℕ} (a : Fin n → Fin lam) (θ : ℝ) : ℝ :=
   (∑ i : Fin n, (a i : ℝ) * (lam : ℝ) ^ (i : ℕ) + θ) / (lam : ℝ) ^ n
 theorem wordBranch_def (lam : ℕ) {n : ℕ} (a : Fin n → Fin lam) : wordBranch lam a =
@@ -167,6 +170,7 @@ private lemma lipschitz_of_deriv_le {E : Type*} [NormedAddCommGroup E] [NormedSp
   simpa [Real.norm_eq_abs] using (convex_Icc (0 : ℝ) 1).norm_image_sub_le_of_norm_deriv_le
     (fun z _ ↦ hf.differentiable one_ne_zero z) hL hy hx
 /-- Untwisted transfer operator `L_λ h(θ) = λ⁻¹ ∑_{a < λ} h(g_a(θ))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def transferOp (lam : ℕ) (h : ℝ → ℂ) (θ : ℝ) : ℂ :=
   ((lam : ℝ) : ℂ)⁻¹ * ∑ a : Fin lam, h (invBranch lam a θ)
 theorem transferOp_def (lam : ℕ) (h : ℝ → ℂ) : transferOp lam h =
@@ -174,6 +178,7 @@ theorem transferOp_def (lam : ℕ) (h : ℝ → ℂ) : transferOp lam h =
 theorem transferOp_apply (lam : ℕ) (h : ℝ → ℂ) (θ : ℝ) :
     transferOp lam h θ = ((lam : ℝ) : ℂ)⁻¹ * ∑ a : Fin lam, h (invBranch lam a θ) := by rfl
 /-- Iterated untwisted transfer operator `L_λ^n h(θ) = λ⁻ⁿ ∑_{a ∈ A^n} h(g_a(θ))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def iterTransferOp (lam n : ℕ) (h : ℝ → ℂ) (θ : ℝ) : ℂ :=
   (((lam : ℝ) ^ n : ℝ) : ℂ)⁻¹ * ∑ a : Fin n → Fin lam, h (wordBranch lam a θ)
 theorem iterTransferOp_def (lam n : ℕ) (h : ℝ → ℂ) : iterTransferOp lam n h =
@@ -198,6 +203,7 @@ theorem iterTransferOp_add (lam m n : ℕ) (h : ℝ → ℂ) :
   induction n with | zero => simp | succ n ih =>
     rw [← Nat.add_assoc, iterTransferOp_succ, ih, iterTransferOp_succ]
 /-- Real-valued untwisted transfer operator `L_λ h`. -/
+@[nolint defsWithUnderscore]
 noncomputable def transferOpReal (lam : ℕ) (h : ℝ → ℝ) (θ : ℝ) : ℝ :=
   (lam : ℝ)⁻¹ * ∑ a : Fin lam, h (invBranch lam a θ)
 theorem transferOpReal_def (lam : ℕ) (h : ℝ → ℝ) :
@@ -205,6 +211,7 @@ theorem transferOpReal_def (lam : ℕ) (h : ℝ → ℝ) :
 theorem transferOpReal_apply (lam : ℕ) (h : ℝ → ℝ) (θ : ℝ) :
     transferOpReal lam h θ = (lam : ℝ)⁻¹ * ∑ a : Fin lam, h (invBranch lam a θ) := by rfl
 /-- Real-valued iterated untwisted transfer operator `L_λ^n h`. -/
+@[nolint defsWithUnderscore]
 noncomputable def iterTransferOpReal (lam n : ℕ) (h : ℝ → ℝ) (θ : ℝ) : ℝ :=
   ((lam : ℝ) ^ n)⁻¹ * ∑ a : Fin n → Fin lam, h (wordBranch lam a θ)
 theorem iterTransferOpReal_def (lam n : ℕ) (h : ℝ → ℝ) : iterTransferOpReal lam n h =
@@ -364,6 +371,7 @@ theorem norm_integral_comp_mul_sub_mul_le_of_bound (lam n : ℕ) (hlam : 1 ≤ l
 /-! ### 3. Twisted transfer operators and norms -/
 
 /-- Twisted transfer operator `L_{λ, i φ} h(θ) = L_λ(e^{i φ} h)(θ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twistedTransferOp (lam : ℕ) (φ : ℝ → ℝ) (h : ℝ → ℂ) (θ : ℝ) : ℂ :=
   transferOp lam (fun x ↦ Complex.exp (Complex.I * (φ x : ℂ)) * h x) θ
 theorem twistedTransferOp_def (lam : ℕ) (φ : ℝ → ℝ) (h : ℝ → ℂ) : twistedTransferOp lam φ h =
@@ -371,6 +379,7 @@ theorem twistedTransferOp_def (lam : ℕ) (φ : ℝ → ℝ) (h : ℝ → ℂ) :
 theorem twistedTransferOp_apply (lam : ℕ) (φ : ℝ → ℝ) (h : ℝ → ℂ) (θ : ℝ) : twistedTransferOp
     lam φ h θ = transferOp lam (fun x ↦ Complex.exp (Complex.I * (φ x : ℂ)) * h x) θ := by rfl
 /-- Birkhoff phase `S_n Φ(θ) = ∑_{k < n} Φ_k(λ^k θ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def birkhoffPhase (lam : ℕ) (Φ : ℕ → ℝ → ℝ) (n : ℕ) (θ : ℝ) : ℝ :=
   ∑ k ∈ Finset.range n, Φ k ((lam : ℝ) ^ k * θ)
 theorem birkhoffPhase_def (lam : ℕ) (Φ : ℕ → ℝ → ℝ) (n : ℕ) :
@@ -383,6 +392,7 @@ theorem birkhoffPhase_succ (lam : ℕ) (Φ : ℕ → ℝ → ℝ) (n : ℕ) (θ 
     birkhoffPhase lam Φ (n + 1) θ = birkhoffPhase lam Φ n θ + Φ n ((lam : ℝ) ^ n * θ) := by
   simp [birkhoffPhase_apply, Finset.sum_range_succ]
 /-- Word Birkhoff phase `∑_{j=1}^n Φ_{n-j}(g_{a_j ... a_1}(θ))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wordBirkhoffPhase (lam : ℕ) (Φ : ℕ → ℝ → ℝ) {n : ℕ}
     (a : Fin n → Fin lam) (θ : ℝ) : ℝ :=
   ∑ k : Fin n, Φ (n - 1 - k.1) (wordBranch lam (wordPrefix a (k.1 + 1) (by omega)) θ)
@@ -415,6 +425,7 @@ theorem exp_birkhoffPhase_wordBranch (lam : ℕ) (hlam : 1 ≤ lam) (Φ : ℕ �
   have hm : n - i.1 = (Fin.rev i).1 + 1 := by rw [Fin.val_rev]; omega
   generalize_proofs h₁ h₂; clear hper; revert h₁ h₂; rw [hm]; intros; rfl
 /-- Iterated twisted transfer operator `L_{λ, i Φ}^{⟨n⟩}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def iterTwistedTransferOp (lam : ℕ) (Φ : ℕ → ℝ → ℝ) : ℕ → (ℝ → ℂ) → ℝ → ℂ
   | 0, h => h | n + 1, h => twistedTransferOp lam (Φ n) (iterTwistedTransferOp lam Φ n h)
 @[simp] theorem iterTwistedTransferOp_zero (lam : ℕ) (Φ : ℕ → ℝ → ℝ) (h : ℝ → ℂ) :
@@ -460,6 +471,7 @@ theorem norm_sq_iterTwistedTransferOp_le_iterTransferOpReal (lam : ℕ) (hlam : 
     (Finset.sum_le_sum fun a _ ↦ by rw [norm_mul, norm_exp_I_mul_real, one_mul])) 2).trans hcs)
     (by positivity)).trans_eq (by field_simp)
 /-- Sup norm `‖h‖_{∞,[0,1]}` on `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def supNormIcc (h : ℝ → ℂ) : ℝ := sSup ((fun θ ↦ ‖h θ‖) '' Icc (0 : ℝ) 1)
 theorem supNormIcc_def (h : ℝ → ℂ) : supNormIcc h = sSup ((fun θ ↦ ‖h θ‖) '' Icc 0 1) := by rfl
 theorem supNormIcc_nonneg (h : ℝ → ℂ) : 0 ≤ supNormIcc h :=
@@ -473,11 +485,13 @@ theorem supNormIcc_le {h : ℝ → ℂ} {M : ℝ} (hM : ∀ θ ∈ Icc (0 : ℝ)
 @[simp] theorem supNormIcc_const (c : ℂ) : supNormIcc (fun _ ↦ c) = ‖c‖ := le_antisymm
   (supNormIcc_le fun _ _ ↦ le_rfl) (norm_le_supNormIcc continuousOn_const ⟨le_rfl, zero_le_one⟩)
 /-- `C¹` norm `‖h‖_{C¹} = ‖h‖_∞ + ‖h'‖_∞` on `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def c1NormIcc (h : ℝ → ℂ) : ℝ := supNormIcc h + supNormIcc (deriv h)
 theorem c1NormIcc_def (h : ℝ → ℂ) : c1NormIcc h = supNormIcc h + supNormIcc (deriv h) := by rfl
 theorem c1NormIcc_nonneg (h : ℝ → ℂ) : 0 ≤ c1NormIcc h :=
   add_nonneg (supNormIcc_nonneg h) (supNormIcc_nonneg (deriv h))
 /-- Frequency-weighted norm `‖h‖_{1,t} = ‖h‖_∞ + ‖h'‖_∞ / t` on `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def c1WeightedNorm (t : ℝ) (h : ℝ → ℂ) : ℝ :=
   supNormIcc h + supNormIcc (deriv h) / t
 theorem c1WeightedNorm_def (t : ℝ) (h : ℝ → ℂ) :
@@ -485,6 +499,7 @@ theorem c1WeightedNorm_def (t : ℝ) (h : ℝ → ℂ) :
 theorem c1WeightedNorm_nonneg {t : ℝ} (ht : 0 ≤ t) (h : ℝ → ℂ) : 0 ≤ c1WeightedNorm t h :=
   add_nonneg (supNormIcc_nonneg h) (div_nonneg (supNormIcc_nonneg (deriv h)) ht)
 /-- Sup of `C¹` derivatives across a phase sequence `Φ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def phaseDerivSup (Φ : ℕ → ℝ → ℝ) : ℝ :=
   ⨆ n : ℕ, sSup ((fun θ ↦ |deriv (Φ n) θ|) '' Icc (0 : ℝ) 1)
 theorem phaseDerivSup_def (Φ : ℕ → ℝ → ℝ) : phaseDerivSup Φ =
@@ -606,6 +621,7 @@ theorem c1WeightedNorm_iterTwistedTransferOp_le (lam : ℕ) (hlam : 2 ≤ lam) (
 /-! ### 5. Base-`λ` decomposition and oscillatory integral reduction -/
 
 /-- Successive Euclidean quotients `m^{(k)}` of `m : ℤ` in base `λ`. -/
+@[nolint defsWithUnderscore]
 def baseQuot (lam : ℕ) (m : ℤ) : ℕ → ℤ | 0 => m | k + 1 => baseQuot lam m k / (lam : ℤ)
 @[simp] theorem baseQuot_zero (lam : ℕ) (m : ℤ) : baseQuot lam m 0 = m := by rfl
 theorem baseQuot_succ (lam : ℕ) (m : ℤ) (k : ℕ) :
@@ -614,6 +630,7 @@ theorem baseQuot_add (lam : ℕ) (m : ℤ) (k j : ℕ) :
     baseQuot lam m (k + j) = baseQuot lam (baseQuot lam m k) j := by
   induction j with | zero => rfl | succ j ih => rw [← Nat.add_assoc, baseQuot_succ, ih]; rfl
 /-- `k`-th base-`λ` Euclidean digit `m_k = m^{(k)} mod λ` of `m : ℤ`. -/
+@[nolint defsWithUnderscore]
 def baseDigit (lam : ℕ) (m : ℤ) (k : ℕ) : ℤ := baseQuot lam m k % (lam : ℤ)
 theorem baseDigit_def (lam : ℕ) (m : ℤ) :
     baseDigit lam m = fun k ↦ baseQuot lam m k % (lam : ℤ) := by rfl
@@ -633,6 +650,7 @@ theorem baseDigit_add (lam : ℕ) (m : ℤ) (k j : ℕ) :
     baseDigit lam m (k + j) = baseDigit lam (baseQuot lam m k) j := by
   simp [baseDigit_apply, baseQuot_add]
 /-- Phase sequence `Φ(t, m)_k(θ) = t μ^k φ(θ) + 2π m_k θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def weierstrassPhaseSeq (φ : ℝ → ℝ) (μ : ℝ) (lam : ℕ) (t : ℝ) (m : ℤ)
     (k : ℕ) (θ : ℝ) : ℝ := t * μ ^ k * φ θ + 2 * Real.pi * (baseDigit lam m k : ℝ) * θ
 theorem weierstrassPhaseSeq_def (φ : ℝ → ℝ) (μ : ℝ) (lam : ℕ) (t : ℝ) (m : ℤ) (k : ℕ) :

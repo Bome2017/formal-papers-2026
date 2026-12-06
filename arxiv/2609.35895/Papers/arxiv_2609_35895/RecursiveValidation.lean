@@ -25,9 +25,8 @@ import Mathlib.Analysis.Complex.Exponential
 /-!
 # Recursive Computation, Cross-Validation, and Classical Charlier Comparison
 
-Formalization of Section 6 (`\label{sec:recursive-computation}`), Section 8
-(`\label{sec:numerical-validation}`), Conclusion (`\label{sec:conclusion}`), and Appendix B
-(`\label{app:moment-numerics}`) of Hounkonnou (`arXiv:2609.35895v1`):
+Formalization of Section 6, Section 8, Conclusion (Section 9), and Appendix B of Hounkonnou
+(`arXiv:2609.35895v1`):
 the sequential local Laguerre--Freud recursive algorithm `(β_n^{\mathrm{LF}}, γ_n^{\mathrm{LF}})`,
 exact well-definedness and agreement with the orthogonal-polynomial and Hankel recurrence
 coefficients, positivity diagnostics, recursive moment-series accumulation, positive definiteness
@@ -39,7 +38,7 @@ Charlier weight `w_{\mathrm{Ch}}(k) = a^k / k!` under standard Lean axioms.
 
 * `Papers.«arxiv-2609.35895».lfRecStep`, `Papers.«arxiv-2609.35895».lfRecPair`,
   `Papers.«arxiv-2609.35895».lfRecBeta`, `Papers.«arxiv-2609.35895».lfRecGamma`:
-  sequential local Laguerre--Freud recursion (`\label{sec:recursive-computation}`).
+  sequential local Laguerre--Freud recursion (Section 6).
 * `Papers.«arxiv-2609.35895».lfRecBeta_eq_betaCoeff`,
   `Papers.«arxiv-2609.35895».lfRecGamma_eq_gammaCoeff`,
   `Papers.«arxiv-2609.35895».lfRecGamma_pos`,
@@ -48,7 +47,7 @@ Charlier weight `w_{\mathrm{Ch}}(k) = a^k / k!` under standard Lean axioms.
 * `Papers.«arxiv-2609.35895».momentTerm`, `Papers.«arxiv-2609.35895».truncatedHankelMatrix`,
   `Papers.«arxiv-2609.35895».hankelBeta`, `Papers.«arxiv-2609.35895».hankelGamma`:
   recursive moment terms, truncated Hankel matrix, and Hankel-based reference coefficients
-  (`\label{sec:numerical-validation}`, `\label{app:moment-numerics}`).
+  (Section 8, Appendix B).
 * `Papers.«arxiv-2609.35895».residualOne`, `Papers.«arxiv-2609.35895».residualTwo`,
   `Papers.«arxiv-2609.35895».maxResidualOne_eq_zero`,
   `Papers.«arxiv-2609.35895».maxResidualTwo_eq_zero`,
@@ -72,20 +71,20 @@ Charlier weight `w_{\mathrm{Ch}}(k) = a^k / k!` under standard Lean axioms.
 
 `Arxiv_Hounkonnou1_Sept_27_2026_submitted.tex`
 (`arXiv:2609.35895v1`):
-`\label{sec:recursive-computation}`, `\label{eq:algorithm-beta-zero}`,
-`\label{eq:algorithm-gamma-one}`, `\label{eq:algorithm-beta-one}`,
-`\label{eq:algorithm-initial-data}`, `\label{eq:algorithm-gamma-recursion}`,
-`\label{eq:algorithm-beta-recursion}`, `\label{sec:numerical-validation}`,
-`\label{eq:numerical-weight}`, `\label{eq:numerical-moments}`, `\label{eq:numerical-beta}`,
-`\label{eq:numerical-gamma}`, `\label{eq:numerical-gamma-positivity}`,
-`\label{eq:numerical-parameter-values}`, `\label{eq:numerical-discrete-system-first}`,
-`\label{eq:numerical-discrete-system-second}`, `\label{eq:numerical-residual-one}`,
-`\label{eq:numerical-residual-two}`, `\label{eq:numerical-residual-maxima}`,
-`\label{eq:numerical-cross-validation-errors}`, `\label{eq:numerical-leading-asymptotics}`,
-`\label{sec:conclusion}`, `\label{app:moment-numerics}`, `\label{eq:app-moment-series}`,
-`\label{eq:app-moment-term}`, `\label{eq:app-moment-term-recurrence}`,
-`\label{eq:app-moment-accumulation}`, `\label{eq:app-moment-matrix}`,
-`\label{eq:app-moment-beta}`, `\label{eq:app-moment-gamma}`.
+Section 6, Eq. (73),
+Eq. (74), Eq. (75),
+Eq. (76), Eq. (77),
+Eq. (78), Section 8,
+Eq. (90), Eq. (91), Eq. (92),
+Eq. (93), Eq. (94),
+Eq. (95), Eq. (96),
+Eq. (97), Eq. (98),
+Eq. (99), Eq. (100),
+Eq. (101), Eq. (102),
+Section 9, Appendix B, Eq. (120),
+Eq. (121), Eq. (122),
+Eq. (123), Eq. (124),
+Eq. (125), Eq. (126).
 -/
 
 public section
@@ -99,8 +98,8 @@ namespace Papers.arxiv_2609_35895
 
 /-! ### Section 6: Sequential local Laguerre--Freud recursive algorithm -/
 
-/-- One step of the local Laguerre--Freud update map (`\label{eq:algorithm-gamma-recursion}`,
-`\label{eq:algorithm-beta-recursion}`) sending `(β_n, γ_n)` at index `n` to `(β_{n+1}, γ_{n+1})`. -/
+/-- One step of the local Laguerre--Freud update map (Eq. (77),
+Eq. (78)) sending `(β_n, γ_n)` at index `n` to `(β_{n+1}, γ_{n+1})`. -/
 @[expose] def lfRecStep (μ : ℝ) (n : ℕ) (p : ℝ × ℝ) : ℝ × ℝ :=
   let γNext := μ + μ * (p.1 - (n : ℝ)) ^ 2 / (p.2 - μ)
   let βNext := μ * ((n + 1 : ℕ) : ℝ) / γNext - p.1 + (n : ℝ)
@@ -124,8 +123,8 @@ theorem lfRecStep_snd (μ : ℝ) (n : ℕ) (p : ℝ × ℝ) :
   rfl
 
 /-- Sequential local Laguerre--Freud pair `(β_n^{\mathrm{LF}}, γ_n^{\mathrm{LF}})` initialized by
-`\eqref{eq:algorithm-beta-zero}`–`\eqref{eq:algorithm-beta-one}` and updated for `n \ge 1` via
-`lfRecStep` (`\eqref{eq:algorithm-gamma-recursion}`–`\eqref{eq:algorithm-beta-recursion}`). -/
+Eq. (73)–Eq. (75) and updated for `n \ge 1` via
+`lfRecStep` (Eq. (77)–Eq. (78)). -/
 @[expose] def lfRecPair (μ : ℝ) : ℕ → ℝ × ℝ
   | 0 => (betaCoeff μ 0, 0)
   | 1 =>
@@ -164,7 +163,7 @@ theorem lfRecBeta_zero (μ : ℝ) : lfRecBeta μ 0 = betaCoeff μ 0 :=
   rfl
 
 /-- Initial Bessel representation `\beta_0^{\mathrm{LF}} = \sqrt{\mu} I_1(2\sqrt{\mu}) /
-I_0(2\sqrt{\mu})` (`\label{eq:algorithm-beta-zero}`). -/
+I_0(2\sqrt{\mu})` (Eq. (73)). -/
 theorem lfRecBeta_zero_eq_bessel {μ : ℝ} (hμ : 0 < μ) :
     lfRecBeta μ 0 =
       Real.sqrt μ * (Real.besselI 1 (2 * Real.sqrt μ) / Real.besselI 0 (2 * Real.sqrt μ)) := by
@@ -175,19 +174,19 @@ theorem lfRecGamma_zero (μ : ℝ) : lfRecGamma μ 0 = 0 :=
   rfl
 
 /-- Initialization `\gamma_1^{\mathrm{LF}} = \mu - (\beta_0^{\mathrm{LF}})^2`
-(`\label{eq:algorithm-gamma-one}`). -/
+(Eq. (74)). -/
 @[simp]
 theorem lfRecGamma_one (μ : ℝ) : lfRecGamma μ 1 = μ - (lfRecBeta μ 0) ^ 2 :=
   rfl
 
 /-- Initialization `\beta_1^{\mathrm{LF}} = \mu / \gamma_1^{\mathrm{LF}} - \beta_0^{\mathrm{LF}}`
-(`\label{eq:algorithm-beta-one}`). -/
+(Eq. (75)). -/
 @[simp]
 theorem lfRecBeta_one (μ : ℝ) : lfRecBeta μ 1 = μ / lfRecGamma μ 1 - lfRecBeta μ 0 :=
   rfl
 
 /-- Explicit subdiagonal recursion `\gamma_{n+1}^{\mathrm{LF}} = \mu + \mu (\beta_n^{\mathrm{LF}} -
-n)^2 / (\gamma_n^{\mathrm{LF}} - \mu)` for `n \ge 1` (`\label{eq:algorithm-gamma-recursion}`). -/
+n)^2 / (\gamma_n^{\mathrm{LF}} - \mu)` for `n \ge 1` (Eq. (77)). -/
 theorem lfRecGamma_succ_of_one_le (μ : ℝ) {n : ℕ} (hn : 1 ≤ n) :
     lfRecGamma μ (n + 1) =
       μ + μ * (lfRecBeta μ n - (n : ℝ)) ^ 2 / (lfRecGamma μ n - μ) := by
@@ -196,7 +195,7 @@ theorem lfRecGamma_succ_of_one_le (μ : ℝ) {n : ℕ} (hn : 1 ≤ n) :
 
 /-- Explicit diagonal recursion `\beta_{n+1}^{\mathrm{LF}} = \mu (n + 1) /
 \gamma_{n+1}^{\mathrm{LF}} - \beta_n^{\mathrm{LF}} + n` for `n \ge 1`
-(`\label{eq:algorithm-beta-recursion}`). -/
+(Eq. (78)). -/
 theorem lfRecBeta_succ_of_one_le (μ : ℝ) {n : ℕ} (hn : 1 ≤ n) :
     lfRecBeta μ (n + 1) =
       μ * ((n + 1 : ℕ) : ℝ) / lfRecGamma μ (n + 1) - lfRecBeta μ n + (n : ℝ) := by
@@ -235,7 +234,7 @@ theorem lfRecGamma_eq_gammaCoeff {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
   congrArg Prod.snd (lfRecPair_eq_coeff_pair hμ n)
 
 /-- Positivity diagnostic `\gamma_n^{\mathrm{LF}} > 0` for `\mu > 0` and `n \ge 1`
-(`\label{eq:numerical-gamma-positivity}`). -/
+(Eq. (94)). -/
 theorem lfRecGamma_pos {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) :
     0 < lfRecGamma μ n := by
   rw [lfRecGamma_eq_gammaCoeff hμ]
@@ -254,7 +253,7 @@ theorem lfRecGamma_lt_mu {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) :
   exact gammaCoeff_lt_mu hμ hn
 
 /-- Nonvanishing of the subdiagonal denominator `\gamma_n^{\mathrm{LF}} \ne \mu` for `\mu > 0` and
-all `n \in \mathbb{N}`, guaranteeing well-definedness of `\eqref{eq:algorithm-gamma-recursion}`. -/
+all `n \in \mathbb{N}`, guaranteeing well-definedness of Eq. (77). -/
 theorem lfRecGamma_ne_mu {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
     lfRecGamma μ n ≠ μ := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -262,13 +261,13 @@ theorem lfRecGamma_ne_mu {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
   · exact (lfRecGamma_lt_mu hμ hn).ne
 
 /-- Nonvanishing `\gamma_n^{\mathrm{LF}} \ne 0` for `\mu > 0` and `n \ge 1`, guaranteeing
-well-definedness of `\eqref{eq:algorithm-beta-recursion}`. -/
+well-definedness of Eq. (78). -/
 theorem lfRecGamma_ne_zero {μ : ℝ} (hμ : 0 < μ) {n : ℕ} (hn : 1 ≤ n) :
     lfRecGamma μ n ≠ 0 :=
   (lfRecGamma_pos hμ hn).ne'
 
 /-- Small-denominator asymptotic behavior `\gamma_n^{\mathrm{LF}} - \mu \to 0` as `n \to \infty`
-discussed in Section 6.3 (`\label{sec:recursive-computation}`). -/
+discussed in Section 6.3. -/
 theorem tendsto_lfRecGamma_sub_mu {μ : ℝ} (hμ : 0 < μ) :
     Filter.Tendsto (fun n : ℕ ↦ lfRecGamma μ n - μ) Filter.atTop (𝓝 0) := by
   have heq : (fun n : ℕ ↦ lfRecGamma μ n - μ) = fun n : ℕ ↦ gammaCoeff μ n - μ := by
@@ -281,7 +280,7 @@ theorem tendsto_lfRecGamma_sub_mu {μ : ℝ} (hμ : 0 < μ) :
 
 /-- Recursive weight term `t_k(\mu)` generated by `t_0 = 1` and
 `t_{k+1} = (\mu / (k + 1)^2) t_k`
-(`\label{eq:app-moment-term}`–`\label{eq:app-moment-term-recurrence}`). -/
+(Eq. (121)–Eq. (122)). -/
 @[expose] def momentTerm (μ : ℝ) : ℕ → ℝ
   | 0 => 1
   | k + 1 => μ / ((k + 1 : ℝ) ^ 2) * momentTerm μ k
@@ -295,7 +294,7 @@ theorem momentTerm_succ (μ : ℝ) (k : ℕ) :
     momentTerm μ (k + 1) = μ / ((k + 1 : ℝ) ^ 2) * momentTerm μ k :=
   rfl
 
-/-- Exact agreement `t_k(\mu) = \rho_\mu(k) = \mu^k / (k!)^2` (`\label{eq:app-moment-term}`). -/
+/-- Exact agreement `t_k(\mu) = \rho_\mu(k) = \mu^k / (k!)^2` (Eq. (121)). -/
 theorem momentTerm_eq_genCharlierWeight (μ : ℝ) :
     ∀ k : ℕ, momentTerm μ k = genCharlierWeight μ k
   | 0 => by simp
@@ -306,7 +305,7 @@ theorem momentTerm_eq_genCharlierWeight (μ : ℝ) :
         succ_sq_mul_genCharlierWeight_succ]
 
 /-- Moment accumulation identity `M_r(\mu) = \sum_{k=0}^\infty k^r t_k(\mu)`
-(`\label{eq:app-moment-accumulation}`). -/
+(Eq. (123)). -/
 theorem genCharlierMoment_eq_tsum_momentTerm (μ : ℝ) (r : ℕ) :
     genCharlierMoment μ r = ∑' k : ℕ, (k : ℝ) ^ r * momentTerm μ k := by
   rw [genCharlierMoment_def]
@@ -325,7 +324,7 @@ theorem tendsto_partialSum_momentTerm (μ : ℝ) (r : ℕ) :
   exact hsum.hasSum.tendsto_sum_nat
 
 /-- Truncated `(N + 1) × (N + 1)` Hankel moment matrix `H_N(\mu) = [M_{j+k}(\mu)]_{j,k=0}^N`
-(`\label{eq:app-moment-matrix}`). -/
+(Eq. (124)). -/
 @[expose] def truncatedHankelMatrix (μ : ℝ) (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   hankelMatrix μ (N + 1)
 
@@ -339,14 +338,14 @@ theorem truncatedHankelMatrix_apply (μ : ℝ) (N : ℕ) (j k : Fin (N + 1)) :
   hankelMatrix_apply μ (N + 1) j k
 
 /-- Positive definiteness of `H_N(\mu)` for `\mu > 0`, justifying Cholesky factorization and
-Gram--Schmidt orthogonalization of `1, x, \dots, x^N` (`\label{app:moment-numerics}`). -/
+Gram--Schmidt orthogonalization of `1, x, \dots, x^N` (Appendix B). -/
 theorem truncatedHankelMatrix_posDef {μ : ℝ} (hμ : 0 < μ) (N : ℕ) :
     (truncatedHankelMatrix μ N).PosDef :=
   hankelMatrix_posDef hμ (N + 1)
 
 /-- Hankel-based diagonal reference coefficient `\beta_n^{\mathrm{H}} =
-\Lambda_{n+1}/\Delta_{n+1} - \Lambda_n/\Delta_n` (`\label{eq:beta-hankel}`,
-`\label{eq:app-moment-beta}`). -/
+\Lambda_{n+1}/\Delta_{n+1} - \Lambda_n/\Delta_n` (Eq. (39),
+Eq. (125)). -/
 @[expose] def hankelBeta (μ : ℝ) (n : ℕ) : ℝ :=
   borderedHankelDet μ (n + 1) / hankelDet μ (n + 1) - borderedHankelDet μ n / hankelDet μ n
 
@@ -357,7 +356,7 @@ theorem hankelBeta_def (μ : ℝ) (n : ℕ) :
 
 /-- Hankel-based subdiagonal reference coefficient `\gamma_n^{\mathrm{H}} =
 \Delta_{n+1}\Delta_{n-1}/\Delta_n^2` for `n \ge 1` (with `\gamma_0^{\mathrm{H}} = 0`,
-`\label{eq:gamma-hankel}`, `\label{eq:app-moment-gamma}`). -/
+Eq. (36), Eq. (126)). -/
 @[expose] def hankelGamma (μ : ℝ) (n : ℕ) : ℝ :=
   if n = 0 then 0 else hankelDet μ (n + 1) * hankelDet μ (n - 1) / (hankelDet μ n) ^ 2
 
@@ -399,7 +398,7 @@ theorem lfRecGamma_eq_hankelGamma {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
 
 /-- First discrete Laguerre--Freud residual
 `R_n^{(1)} = \beta_n + \beta_{n-1} - n + 1 - \mu n / \gamma_n`
-(`\label{eq:numerical-residual-one}`). -/
+(Eq. (98)). -/
 @[expose] def residualOne (μ : ℝ) (n : ℕ) : ℝ :=
   betaCoeff μ n + betaCoeff μ (n - 1) - (n : ℝ) + 1 - μ * (n : ℝ) / gammaCoeff μ n
 
@@ -410,7 +409,7 @@ theorem residualOne_def (μ : ℝ) (n : ℕ) :
 
 /-- Second discrete Laguerre--Freud residual
 `R_n^{(2)} = (\gamma_{n+1} - \mu)(\gamma_n - \mu) - \mu (\beta_n - n)^2`
-(`\label{eq:numerical-residual-two}`). -/
+(Eq. (99)). -/
 @[expose] def residualTwo (μ : ℝ) (n : ℕ) : ℝ :=
   (gammaCoeff μ (n + 1) - μ) * (gammaCoeff μ n - μ) - μ * (betaCoeff μ n - (n : ℝ)) ^ 2
 
@@ -431,7 +430,7 @@ theorem residualTwo_eq_zero {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
   rw [residualTwo_def, sub_eq_zero]
   exact laguerre_freud_second hμ n
 
-/-- Cutoff maximum `\max_{1 \le n \le N} |R_n^{(1)}(\mu)|` (`\label{eq:numerical-residual-maxima}`,
+/-- Cutoff maximum `\max_{1 \le n \le N} |R_n^{(1)}(\mu)|` (Eq. (100),
 with `0` if `N = 0`). -/
 @[expose] def maxResidualOne (μ : ℝ) (N : ℕ) : ℝ :=
   if h : 1 ≤ N then
@@ -448,7 +447,7 @@ theorem maxResidualOne_def (μ : ℝ) (N : ℕ) :
   rfl
 
 /-- Cutoff maximum `\max_{1 \le n \le N - 1} |R_n^{(2)}(\mu)|`
-(`\label{eq:numerical-residual-maxima}`, with `0` if `N \le 1`). -/
+(Eq. (100), with `0` if `N \le 1`). -/
 @[expose] def maxResidualTwo (μ : ℝ) (N : ℕ) : ℝ :=
   if h : 2 ≤ N then
     ((Finset.Icc 1 (N - 1)).image fun n ↦ |residualTwo μ n|).max'
@@ -464,7 +463,7 @@ theorem maxResidualTwo_def (μ : ℝ) (N : ℕ) :
   rfl
 
 /-- Cutoff maximum `\max_{0 \le n \le N} |\beta_n^{\mathrm{LF}} - \beta_n^{\mathrm{H}}|`
-(`\label{eq:numerical-cross-validation-errors}`). -/
+(Eq. (101)). -/
 @[expose] def maxCrossValidationBeta (μ : ℝ) (N : ℕ) : ℝ :=
   ((Finset.Icc 0 N).image fun n ↦ |lfRecBeta μ n - hankelBeta μ n|).max'
     (Finset.Nonempty.image ⟨0, Finset.mem_Icc.mpr ⟨le_rfl, Nat.zero_le N⟩⟩ _)
@@ -476,7 +475,7 @@ theorem maxCrossValidationBeta_def (μ : ℝ) (N : ℕ) :
   rfl
 
 /-- Cutoff maximum `\max_{1 \le n \le N} |\gamma_n^{\mathrm{LF}} - \gamma_n^{\mathrm{H}}|`
-(`\label{eq:numerical-cross-validation-errors}`, with `0` if `N = 0`). -/
+(Eq. (101), with `0` if `N = 0`). -/
 @[expose] def maxCrossValidationGamma (μ : ℝ) (N : ℕ) : ℝ :=
   if h : 1 ≤ N then
     ((Finset.Icc 1 N).image fun n ↦ |lfRecGamma μ n - hankelGamma μ n|).max'
@@ -544,7 +543,7 @@ theorem maxCrossValidationGamma_eq_zero {μ : ℝ} (hμ : 0 < μ) (N : ℕ) :
     rw [lfRecGamma_eq_hankelGamma hμ n, sub_self, abs_zero]
   · rfl
 
-/-- Benchmark parameter set `\{1/10, 1, 10\}` (`\label{eq:numerical-parameter-values}`). -/
+/-- Benchmark parameter set `\{1/10, 1, 10\}` (Eq. (95)). -/
 @[expose] def validationTestParameters : Finset ℝ :=
   {1 / 10, 1, 10}
 
@@ -575,7 +574,7 @@ theorem validation_benchmark_exact {μ : ℝ} (hμ_mem : μ ∈ validationTestPa
 /-! ### Conclusion: Classical Charlier weight and qualitative recurrence contrast -/
 
 /-- Classical Charlier discrete weight `w_{\mathrm{Ch}}(k) = a^k / k!` on `\mathbb{N}_0`
-(`\label{sec:conclusion}`). -/
+(Section 9). -/
 @[expose] def classicalCharlierWeight (a : ℝ) (k : ℕ) : ℝ :=
   a ^ k / (k ! : ℝ)
 
@@ -694,7 +693,7 @@ theorem classicalCharlierInner_classicalCharlierPoly {a : ℝ} (ha : a ≠ 0) (m
   · simp
 
 /-- Explicit diagonal recurrence coefficient `\beta_n^{\mathrm{Ch}} = n + a` of the classical
-Charlier family (`\label{sec:conclusion}`). -/
+Charlier family (Section 9). -/
 @[expose] def classicalCharlierBeta (a : ℝ) (n : ℕ) : ℝ :=
   (n : ℝ) + a
 
@@ -703,7 +702,7 @@ theorem classicalCharlierBeta_def (a : ℝ) (n : ℕ) :
   rfl
 
 /-- Explicit subdiagonal recurrence coefficient `\gamma_n^{\mathrm{Ch}} = n a` of the classical
-Charlier family (`\label{sec:conclusion}`). -/
+Charlier family (Section 9). -/
 @[expose] def classicalCharlierGamma (a : ℝ) (n : ℕ) : ℝ :=
   (n : ℝ) * a
 
@@ -834,7 +833,7 @@ theorem tendsto_classicalCharlierBeta_div_nat (a : ℝ) :
     (tendsto_const_nhds (x := a)).div_atTop tendsto_natCast_atTop_atTop
   simpa using (tendsto_const_nhds (x := (1 : ℝ))).add h0
 
-/-- Qualitative recurrence comparison stated in the Conclusion (`\label{sec:conclusion}`):
+/-- Qualitative recurrence comparison stated in the Conclusion (Section 9):
 for `a > 0` and `\mu > 0`, while both diagonal sequences grow linearly (`\beta_n^{\mathrm{Ch}} / n
 \to 1` and `\beta_n(\mu) / n \to 1`), the classical Charlier subdiagonal sequence diverges linearly
 (`\gamma_n^{\mathrm{Ch}} = n a \to +\infty`), whereas the generalized Charlier subdiagonal sequence
@@ -853,7 +852,7 @@ theorem subdiagonal_qualitative_contrast {a μ : ℝ} (ha : 0 < a) (hμ : 0 < μ
     tendsto_gammaCoeff hμ⟩
 
 /-- Unified synthesis theorem corresponding to the main informal theorem in Section 1
-(`\label{sec:introduction}`): for the generalized Charlier weight `\rho_\mu(k) = \mu^k / (k!)^2`
+(Section 1): for the generalized Charlier weight `\rho_\mu(k) = \mu^k / (k!)^2`
 (`\mu > 0`), the monic recurrence coefficients `(\beta_n, \gamma_n)` are simultaneously
 characterized by (i) Hankel and bordered-Hankel determinant formulas, (ii) the normalized Markov
 function `\widehat{m}(z) = m(z)/M_0(\mu)` and its convergent Jacobi continued fraction for

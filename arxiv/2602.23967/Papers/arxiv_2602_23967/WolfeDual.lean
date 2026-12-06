@@ -51,15 +51,15 @@ Dongdong Ge, and Yinyu Ye, *PDHCG-II: An Enhanced Version of PDHCG for Large-Sca
 
 Anchored to `text/algo.tex` (`arXiv:2602.23967v1`, Section 2):
 
-- `\eqref{eq:dualQP}` (lines 13–24): `boxPenaltyEReal`, `boxPenalty`,
+- Eq. (2) (lines 13–24): `boxPenaltyEReal`, `boxPenalty`,
   `iSup_inner_eq_boxPenaltyEReal`, `iSup_inner_sub_boxPenalty_eq`, `qpReducedCost`,
   `IsWolfeDualFeasible`, `wolfeDualObj`, `IsWolfeDualOpt`,
   `twoSidedQPObj_sub_wolfeDualObj_eq`, `wolfeDualObj_le_twoSidedQPObj`,
   `twoSidedQPObj_sub_wolfeDualObj_diag`.
-- `\eqref{eq:minimax}` (lines 43–49): `qpSaddleLagrangian`, `IsQPSaddlePoint`,
+- Eq. (3) (lines 43–49): `qpSaddleLagrangian`, `IsQPSaddlePoint`,
   `iSup_qpSaddleLagrangian_eq`, `iInf_iSup_qpSaddleLagrangian_eq`,
   `isTwoSidedQPPrimalOpt_of_isQPSaddlePoint`, `isQPSaddlePoint_of_wolfeDualObj_eq`.
-- `\label{sec:inner_solvers}` structured Hessian $Q = P + R^\top R$ (lines 108–116):
+- Section 2.2, Eq. (5) structured Hessian $Q = P + R^\top R$ (lines 108–116):
   `structuredHessian`, `eucMulVec_structuredHessian`, `inner_structuredHessian_self`,
   `isSymm_structuredHessian`, `posSemidef_structuredHessian`, `exists_fin2_mixed_structured_qp`.
 
@@ -68,7 +68,7 @@ Anchored to `text/algo.tex` (`arXiv:2602.23967v1`, Section 2):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped InnerProductSpace Topology
@@ -88,12 +88,12 @@ variable {ι : Type*} [Fintype ι]
 noncomputable def boxPenaltyEReal (z : EuclideanSpace ℝ ι) (l u : ι → EReal) : EReal :=
   ∑ i, (u i * ((max (z i) 0 : ℝ) : EReal) - l i * ((max (-z i) 0 : ℝ) : EReal))
 theorem boxPenaltyEReal_def (z : EuclideanSpace ℝ ι) (l u : ι → EReal) : boxPenaltyEReal z l u =
-    ∑ i, (u i * ((max (z i) 0 : ℝ) : EReal) - l i * ((max (-z i) 0 : ℝ) : EReal)) := rfl
+    ∑ i, (u i * ((max (z i) 0 : ℝ) : EReal) - l i * ((max (-z i) 0 : ℝ) : EReal)) := by rfl
 /-- Real restricted box penalty functional agreeing with `boxPenaltyEReal` on `dualBoundCone`. -/
 noncomputable def boxPenalty (z : EuclideanSpace ℝ ι) (l u : ι → EReal) : ℝ :=
   ∑ i, ((u i).toReal * max (z i) 0 - (l i).toReal * max (-z i) 0)
 theorem boxPenalty_def (z : EuclideanSpace ℝ ι) (l u : ι → EReal) : boxPenalty z l u =
-    ∑ i, ((u i).toReal * max (z i) 0 - (l i).toReal * max (-z i) 0) := rfl
+    ∑ i, ((u i).toReal * max (z i) 0 - (l i).toReal * max (-z i) 0) := by rfl
 @[simp] theorem boxPenalty_zero (l u : ι → EReal) :
     boxPenalty (0 : EuclideanSpace ℝ ι) l u = 0 := by simp [boxPenalty_def]
 @[simp] theorem boxPenaltyEReal_zero (l u : ι → EReal) :
@@ -146,10 +146,13 @@ private lemma scalarPenaltyEReal_eq_coe_of_mem {a b : EReal} (ha : a ≠ ⊤) (h
       ((b.toReal * max t 0 - a.toReal * max (-t) 0 : ℝ) : EReal) := by
   rcases lt_trichotomy t 0 with hlt | rfl | hgt
   · rw [max_eq_right hlt.le, max_eq_left (neg_pos.mpr hlt).le, EReal.coe_zero, mul_zero, mul_zero,
-      zero_sub, zero_sub, ← EReal.coe_toReal ha (fun hab ↦ not_le.mpr hlt (ht.2 hab))]; norm_cast
+      zero_sub, zero_sub,
+      ← EReal.coe_toReal ha (fun hab ↦ not_le.mpr hlt ((mem_scalarDualBoundCone_iff.mp ht).2 hab))]
+    norm_cast
   · simp
   · rw [max_eq_left hgt.le, max_eq_right (neg_nonpos.mpr hgt.le), EReal.coe_zero, mul_zero,
-      mul_zero, sub_zero, sub_zero, ← EReal.coe_toReal (fun hbt ↦ not_le.mpr hgt (ht.1 hbt)) hb]
+      mul_zero, sub_zero, sub_zero,
+      ← EReal.coe_toReal (fun hbt ↦ not_le.mpr hgt ((mem_scalarDualBoundCone_iff.mp ht).1 hbt)) hb]
     norm_cast
 
 private lemma scalarPenaltyEReal_eq_top_of_notMem {a b : EReal} (ha : a ≠ ⊤) (hb : b ≠ ⊥)
@@ -187,7 +190,8 @@ theorem boxPenaltyEReal_eq_coe_of_mem {l u : ι → EReal} (h : BoxProjection.Is
     show ((∑ i : ι, ((u i).toReal * max (z i) 0 - (l i).toReal * max (-z i) 0) : ℝ) : EReal) =
       ∑ i : ι, (((u i).toReal * max (z i) 0 - (l i).toReal * max (-z i) 0 : ℝ) : EReal)
       from map_sum Real.toERealAddHom _ _]
-  exact Finset.sum_congr rfl fun i _ ↦ scalarPenaltyEReal_eq_coe_of_mem (h i).2.1 (h i).2.2 (hz i)
+  exact Finset.sum_congr rfl fun i _ ↦
+    scalarPenaltyEReal_eq_coe_of_mem (h i).2.1 (h i).2.2 (mem_dualBoundCone_iff.mp hz i)
 /-- Under `IsExtendedBox l u` and `z ∉ dualBoundCone l u`, `boxPenaltyEReal z l u = ⊤`. -/
 theorem boxPenaltyEReal_eq_top_of_notMem {l u : ι → EReal} (h : BoxProjection.IsExtendedBox l u)
     {z : EuclideanSpace ℝ ι} (hz : z ∉ dualBoundCone l u) : boxPenaltyEReal z l u = ⊤ := by
@@ -213,11 +217,13 @@ theorem inner_le_boxPenalty {l u : ι → EReal} (h : BoxProjection.IsExtendedBo
   simp only [RCLike.inner_apply, conj_trivial]
   have hsi := BoxProjection.mem_extendedScalarInterval_iff.mp (hs i)
   rcases lt_trichotomy (z i) 0 with hlt | hzero | hgt
-  · have hlbot : l i ≠ ⊥ := fun hb ↦ not_le.mpr hlt ((hz i).2 hb)
+  · have hlbot : l i ≠ ⊥ := fun hb ↦
+      not_le.mpr hlt ((mem_scalarDualBoundCone_iff.mp (mem_dualBoundCone_iff.mp hz i)).2 hb)
     have hli := EReal.coe_le_coe_iff.mp ((EReal.coe_toReal (h i).2.1 hlbot) ▸ hsi.1)
     rw [max_eq_right hlt.le, max_eq_left (neg_pos.mpr hlt).le, mul_zero, zero_sub]; nlinarith
   · simp [hzero]
-  · have hutop : u i ≠ ⊤ := fun ht ↦ not_le.mpr hgt ((hz i).1 ht)
+  · have hutop : u i ≠ ⊤ := fun ht ↦
+      not_le.mpr hgt ((mem_scalarDualBoundCone_iff.mp (mem_dualBoundCone_iff.mp hz i)).1 ht)
     have hui := EReal.coe_le_coe_iff.mp ((EReal.coe_toReal hutop (h i).2.2) ▸ hsi.2)
     rw [max_eq_left hgt.le, max_eq_right (neg_nonpos.mpr hgt.le), mul_zero, sub_zero]; nlinarith
 
@@ -233,9 +239,14 @@ theorem exists_mem_extendedBox_inner_eq_boxPenalty {l u : ι → EReal}
   · rw [BoxProjection.mem_extendedBox_iff]; intro i
     rw [BoxProjection.mem_extendedScalarInterval_iff]; dsimp only [s₀]
     split_ifs with hgt hlt
-    · rw [EReal.coe_toReal (fun ht ↦ not_le.mpr hgt ((hz i).1 ht)) (h i).2.2]
+    · rw [EReal.coe_toReal
+        (fun ht ↦ not_le.mpr hgt
+          ((mem_scalarDualBoundCone_iff.mp (mem_dualBoundCone_iff.mp hz i)).1 ht))
+        (h i).2.2]
       exact ⟨(h i).1, le_rfl⟩
-    · rw [EReal.coe_toReal (h i).2.1 (fun hb ↦ not_le.mpr hlt ((hz i).2 hb))]
+    · rw [EReal.coe_toReal (h i).2.1
+        (fun hb ↦ not_le.mpr hlt
+          ((mem_scalarDualBoundCone_iff.mp (mem_dualBoundCone_iff.mp hz i)).2 hb))]
       exact ⟨le_rfl, (h i).1⟩
     · exact BoxProjection.mem_extendedScalarInterval_iff.mp
         (BoxProjection.mem_extendedBox_iff.mp hsBase i)
@@ -336,10 +347,11 @@ theorem iSup_inner_sub_boxPenalty_eq {l u : ι → EReal} (h : BoxProjection.IsE
       intro σ gap hgap hσ hunit
       set t := max 1 (M / gap); have ht : 0 < t := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
       let y1 : EuclideanSpace ℝ ι := σ • EuclideanSpace.single i₀ (1 : ℝ)
-      have hy : t • y1 ∈ dualBoundCone l u := smul_mem_dualBoundCone ht.le fun j ↦ by
-        by_cases hji : j = i₀
-        · subst hji; simpa [y1] using hσ
-        · simp [y1, hji]
+      have hy : t • y1 ∈ dualBoundCone l u :=
+        smul_mem_dualBoundCone ht.le <| mem_dualBoundCone_iff.mpr fun j ↦ by
+          by_cases hji : j = i₀
+          · subst hji; simpa [y1] using hσ
+          · simp [y1, hji]
       have hpen1 : boxPenalty y1 l u = (u i₀).toReal * max σ 0 - (l i₀).toReal * max (-σ) 0 := by
         rw [boxPenalty_def, Finset.sum_eq_single i₀]
         · simp [y1]
@@ -360,12 +372,14 @@ theorem iSup_inner_sub_boxPenalty_eq {l u : ι → EReal} (h : BoxProjection.IsE
       have hgap : 0 < (l i₀).toReal - s i₀ := sub_pos.mpr
         (EReal.coe_lt_coe_iff.mp ((EReal.coe_toReal (h i₀).2.1 hlbot).symm ▸ hlow))
       exact hray (-1) ((l i₀).toReal - s i₀) hgap
-        ⟨fun _ ↦ by norm_num, fun hb ↦ (hlbot hb).elim⟩ (by norm_num; ring)
+        (mem_scalarDualBoundCone_iff.mpr ⟨fun _ ↦ by norm_num, fun hb ↦ (hlbot hb).elim⟩)
+        (by norm_num; ring)
     · have hutop : u i₀ ≠ ⊤ := fun ht ↦ not_top_lt (ht ▸ hupp)
       have hgap : 0 < s i₀ - (u i₀).toReal := sub_pos.mpr
         (EReal.coe_lt_coe_iff.mp ((EReal.coe_toReal hutop (h i₀).2.2).symm ▸ hupp))
       exact hray 1 (s i₀ - (u i₀).toReal) hgap
-        ⟨fun ht ↦ (hutop ht).elim, fun _ ↦ by norm_num⟩ (by norm_num)
+        (mem_scalarDualBoundCone_iff.mpr ⟨fun ht ↦ (hutop ht).elim, fun _ ↦ by norm_num⟩)
+        (by norm_num)
 end BoxPenalty
 
 /-! ### 2. Restricted Wolfe Dual and Minimax Saddle-Point Formulation -/
@@ -379,10 +393,11 @@ noncomputable def qpReducedCost (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) 
   eucMulVec Q x + c + eucMulVec Aᵀ y
 theorem qpReducedCost_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
     (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) :
-    qpReducedCost Q c A x y = eucMulVec Q x + c + eucMulVec Aᵀ y := rfl
+    qpReducedCost Q c A x y = eucMulVec Q x + c + eucMulVec Aᵀ y := by rfl
 @[simp, grind =] theorem qpReducedCost_apply (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n)
     (A : Matrix m n ℝ) (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) (j : n) :
-    qpReducedCost Q c A x y j = (Q *ᵥ x.ofLp) j + c j + (Aᵀ *ᵥ y.ofLp) j := rfl
+    qpReducedCost Q c A x y j = (Q *ᵥ x.ofLp) j + c j + (Aᵀ *ᵥ y.ofLp) j := by
+  simp [qpReducedCost_def]
 @[simp] theorem qpReducedCost_zero_right (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n)
     (A : Matrix m n ℝ) (x : EuclideanSpace ℝ n) : qpReducedCost Q c A x 0 = eucMulVec Q x + c := by
   simp [qpReducedCost_def]
@@ -395,7 +410,7 @@ def IsWolfeDualFeasible (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Mat
 theorem isWolfeDualFeasible_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
     (lv uv : n → EReal) (lc uc : m → EReal) (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m)
     (r : EuclideanSpace ℝ n) : IsWolfeDualFeasible Q c A lv uv lc uc x y r =
-      (r = qpReducedCost Q c A x y ∧ y ∈ dualBoundCone lc uc ∧ r ∈ reducedCostCone lv uv) := rfl
+      (r = qpReducedCost Q c A x y ∧ y ∈ dualBoundCone lc uc ∧ r ∈ reducedCostCone lv uv) := by rfl
 /-- Restricted Wolfe dual objective `-p(-r; lv, uv) - (1/2) ⟪x, Q x⟫ - p(y; lc, uc)`. -/
 noncomputable def wolfeDualObj (Q : Matrix n n ℝ) (lv uv : n → EReal) (lc uc : m → EReal)
     (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) (r : EuclideanSpace ℝ n) : ℝ :=
@@ -403,7 +418,7 @@ noncomputable def wolfeDualObj (Q : Matrix n n ℝ) (lv uv : n → EReal) (lc uc
 theorem wolfeDualObj_def (Q : Matrix n n ℝ) (lv uv : n → EReal) (lc uc : m → EReal)
     (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) (r : EuclideanSpace ℝ n) :
     wolfeDualObj Q lv uv lc uc x y r =
-      -boxPenalty (-r) lv uv - (1 / 2 : ℝ) * ⟪x, eucMulVec Q x⟫_ℝ - boxPenalty y lc uc := rfl
+      -boxPenalty (-r) lv uv - (1 / 2 : ℝ) * ⟪x, eucMulVec Q x⟫_ℝ - boxPenalty y lc uc := by rfl
 @[simp] theorem wolfeDualObj_zero (Q : Matrix n n ℝ) (lv uv : n → EReal) (lc uc : m → EReal) :
     wolfeDualObj Q lv uv lc uc 0 0 0 = 0 := by simp [wolfeDualObj_def]
 /-- Global optimality of `(x, y, r)` for the restricted Wolfe dual maximization problem. -/
@@ -418,7 +433,7 @@ theorem isWolfeDualOpt_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : 
     (r : EuclideanSpace ℝ n) : IsWolfeDualOpt Q c A lv uv lc uc x y r =
       (IsWolfeDualFeasible Q c A lv uv lc uc x y r ∧
         ∀ x' y' r', IsWolfeDualFeasible Q c A lv uv lc uc x' y' r' →
-          wolfeDualObj Q lv uv lc uc x' y' r' ≤ wolfeDualObj Q lv uv lc uc x y r) := rfl
+          wolfeDualObj Q lv uv lc uc x' y' r' ≤ wolfeDualObj Q lv uv lc uc x y r) := by rfl
 
 section WolfeProjections
 variable {Q : Matrix n n ℝ} {c : EuclideanSpace ℝ n} {A : Matrix m n ℝ}
@@ -500,7 +515,8 @@ theorem isTwoSidedQPPrimalOpt_and_isWolfeDualOpt_of_eq {Q : Matrix n n ℝ} (hQ 
     (hDual : IsWolfeDualFeasible Q c A lv uv lc uc xDual y r)
     (hEq : twoSidedQPObj Q c xPri = wolfeDualObj Q lv uv lc uc xDual y r) :
     IsTwoSidedQPPrimalOpt Q c A lv uv lc uc xPri ∧ IsWolfeDualOpt Q c A lv uv lc uc xDual y r :=
-  ⟨⟨hPri, fun _ hx' ↦ hEq ▸ wolfeDualObj_le_twoSidedQPObj hQ c A hVar hCon hx' hDual⟩,
+  ⟨isTwoSidedQPPrimalOpt_iff.mpr
+      ⟨hPri, fun _ hx' ↦ hEq ▸ wolfeDualObj_le_twoSidedQPObj hQ c A hVar hCon hx' hDual⟩,
     ⟨hDual, fun _ _ _ h' ↦ hEq ▸ wolfeDualObj_le_twoSidedQPObj hQ c A hVar hCon hPri h'⟩⟩
 
 /-- Saddle-point Lagrangian `twoSidedQPObj Q c x + ⟪y, eucMulVec A x⟫_ℝ - boxPenalty y lc uc`. -/
@@ -510,7 +526,7 @@ noncomputable def qpSaddleLagrangian (Q : Matrix n n ℝ) (c : EuclideanSpace �
 theorem qpSaddleLagrangian_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
     (lc uc : m → EReal) (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) :
     qpSaddleLagrangian Q c A lc uc x y =
-      twoSidedQPObj Q c x + ⟪y, eucMulVec A x⟫_ℝ - boxPenalty y lc uc := rfl
+      twoSidedQPObj Q c x + ⟪y, eucMulVec A x⟫_ℝ - boxPenalty y lc uc := by rfl
 @[simp] theorem qpSaddleLagrangian_zero_right (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n)
     (A : Matrix m n ℝ) (lc uc : m → EReal) (x : EuclideanSpace ℝ n) :
     qpSaddleLagrangian Q c A lc uc x 0 = twoSidedQPObj Q c x := by simp [qpSaddleLagrangian_def]
@@ -553,7 +569,7 @@ theorem isQPSaddlePoint_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A :
           qpSaddleLagrangian Q c A lc uc xStar y ≤ qpSaddleLagrangian Q c A lc uc xStar yStar) ∧
         (∀ x ∈ BoxProjection.extendedBox lv uv,
           qpSaddleLagrangian Q c A lc uc xStar yStar ≤ qpSaddleLagrangian Q c A lc uc x yStar)) :=
-  rfl
+  by rfl
 
 section SaddleProjections
 variable {Q : Matrix n n ℝ} {c : EuclideanSpace ℝ n} {A : Matrix m n ℝ}
@@ -624,11 +640,14 @@ theorem iInf_iSup_qpSaddleLagrangian_eq (Q : Matrix n n ℝ) (c : EuclideanSpace
             ⨆ y ∈ dualBoundCone lc uc, (qpSaddleLagrangian Q c A lc uc x' y : EReal))
         ≤ ⨆ y ∈ dualBoundCone lc uc, (qpSaddleLagrangian Q c A lc uc x y : EReal) :=
           biInf_le (fun x' ↦ ⨆ y ∈ dualBoundCone lc uc,
-            (qpSaddleLagrangian Q c A lc uc x' y : EReal)) hx.mem_varBox
+            (qpSaddleLagrangian Q c A lc uc x' y : EReal))
+            (mem_twoSidedQPFeasibleSet_iff.mp hx).mem_varBox
       _ = (twoSidedQPObj Q c x : EReal) := by
-          rw [iSup_qpSaddleLagrangian_eq Q c A hCon x]; simp only [hx.mulVec_mem_conBox, ↓reduceIte]
+          rw [iSup_qpSaddleLagrangian_eq Q c A hCon x]
+          simp only [(mem_twoSidedQPFeasibleSet_iff.mp hx).mulVec_mem_conBox, ↓reduceIte]
   · rw [iSup_qpSaddleLagrangian_eq Q c A hCon x]; split_ifs with hAx
-    · exact biInf_le (fun x' ↦ (twoSidedQPObj Q c x' : EReal)) ⟨hx, hAx⟩
+    · exact biInf_le (fun x' ↦ (twoSidedQPObj Q c x' : EReal))
+        (mem_twoSidedQPFeasibleSet_iff.mpr (isTwoSidedQPFeasible_iff.mpr ⟨hx, hAx⟩))
     · exact le_top
 
 /-- Any saddle point `(xStar, yStar)` yields a primal optimal `xStar` with equal objective value. -/
@@ -649,7 +668,8 @@ theorem isTwoSidedQPPrimalOpt_of_isQPSaddlePoint {Q : Matrix n n ℝ} {c : Eucli
     le_antisymm
       (by rw [qpSaddleLagrangian_def]; linarith [inner_le_boxPenalty hCon hSP.dual_mem hAx])
       (by simpa using hSP.le_dual_max (zero_mem_dualBoundCone lc uc))
-  refine ⟨⟨⟨hSP.primal_mem, hAx⟩, fun x' hx' ↦ ?_⟩, hval⟩
+  refine ⟨isTwoSidedQPPrimalOpt_iff.mpr ⟨isTwoSidedQPFeasible_iff.mpr ⟨hSP.primal_mem, hAx⟩,
+    fun x' hx' ↦ ?_⟩, hval⟩
   have hmin := hSP.primal_min_le hx'.mem_varBox; rw [hval, qpSaddleLagrangian_def] at hmin
   linarith [inner_le_boxPenalty hCon hSP.dual_mem hx'.mulVec_mem_conBox]
 
@@ -691,7 +711,7 @@ section StructuredHessian
 def structuredHessian {k n : Type*} [Fintype k] (P : Matrix n n ℝ) (R : Matrix k n ℝ) :
     Matrix n n ℝ := P + Rᵀ * R
 theorem structuredHessian_def {k n : Type*} [Fintype k] (P : Matrix n n ℝ) (R : Matrix k n ℝ) :
-    structuredHessian P R = P + Rᵀ * R := rfl
+    structuredHessian P R = P + Rᵀ * R := by rfl
 /-- Matrix-free action `eucMulVec (structuredHessian P R) x = eucMulVec P x + eucMulVec Rᵀ (R x)`.
 -/
 theorem eucMulVec_structuredHessian {k n : Type*} [Fintype k] [Fintype n] (P : Matrix n n ℝ)

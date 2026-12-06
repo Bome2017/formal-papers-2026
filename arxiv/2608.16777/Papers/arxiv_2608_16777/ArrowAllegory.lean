@@ -67,21 +67,26 @@ allegories with arrows.
 
 ## Formalization Notes
 
-In `Def:Arrow` (2) (`JowkarWinter.tex`, line 985), `Lem:ArrowBasics` (5) (line 1037), and
-`Th:LUArrow` (2b) (line 1116), the display equations place `⊤_{AC} ≫ ⊤_{CB}` (respectively
-`⊤_{BA} ≫ ⊤_{AC}`) outside `up`, mirroring the misprint in `Th:RelHArrow` (2) (line 608).
-Notice that the paper's own proofs in Section 4 (`JowkarWinter.tex`, lines 1090, 1097, and 1141)
-apply the axiom with `⊤ ≫ ⊤` inside `up`, matching the valid identity `relUp_comp_down` in
-`Rel(H)`. See `Examples.lean` and `README.md#formalization-notes` for concrete counterexamples to
-the outer
-parenthesization in `Rel^u(H)`.
+1. In `Def:Arrow` (2) (`JowkarWinter.tex`, line 985), `Lem:ArrowBasics` (5) (line 1037), and
+   `Th:LUArrow` (2b) (line 1116), the display equations place `⊤_{AC} ≫ ⊤_{CB}` (respectively
+   `⊤_{BA} ≫ ⊤_{AC}`) outside `up`, mirroring the misprint in `Th:RelHArrow` (2) (line 608).
+   Notice that the paper's own proofs in Section 4 (`JowkarWinter.tex`, lines 1090, 1097, and 1141)
+   apply the axiom with `⊤ ≫ ⊤` inside `up`, matching the valid identity `relUp_comp_down` in
+   `Rel(H)`. See `Examples.lean` and `README.md#formalization-notes` for concrete counterexamples to
+   the outer parenthesization in `Rel^u(H)`.
+2. For `H-Rel` (`JowkarWinter.tex`, lines 668–670, 993–995, 1007–1014, and 1155–1161),
+   `RelObj.HRelObj` makes `Nonempty carrier` explicit so that empty null objects are excluded and
+   `H-Rel` is uniform (`isUniformAllegory_hRelObj`), while `RelObj.hRelObj_top_ne_bot` makes
+   `[Nontrivial H]` explicit so that `⊤_{XY} ≠ ⊥_{XY}` holds. Note that `hRelObj_up_comp_down`
+   holds for every complete Heyting algebra `H` (nontrivial or trivial).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_16777
 
 open CategoryTheory
+open scoped RelObj
 
 universe v u w
 
@@ -125,7 +130,7 @@ theorem isUnit_relUUnit (H : Type w) [Order.Frame H] :
   ⟨(RelObj.isUnit_relUnit.{u} H).1, fun X ↦ (RelObj.isUnit_relUnit.{u} H).2 X.1⟩
 
 /-- `Rel^u(H)` is a Heyting allegory with arrows (`JowkarWinter.tex`, lines 1004–1006). -/
-instance instIsHeytingAllegoryWithArrowsRelUObj (H : Type w) [Order.Frame H] :
+scoped instance instIsHeytingAllegoryWithArrowsRelUObj (H : Type w) [Order.Frame H] :
     IsHeytingAllegoryWithArrows (RelObj.relUUnit.{u} H) where
   up_id X := RelObj.relUp_id X.1
   up_top X Y := RelObj.relUp_top X.1 Y.1
@@ -134,6 +139,7 @@ instance instIsHeytingAllegoryWithArrowsRelUObj (H : Type w) [Order.Frame H] :
 
 /-- The canonical unit object `⟨PUnit, ⟨⟨⟩⟩⟩` of the full suballegory `H-Rel`
 (`JowkarWinter.tex`, line 1005). -/
+@[expose]
 def hRelUnit (H : Type w) : RelObj.HRelObj.{u} H :=
   ⟨PUnit, ⟨⟨⟩⟩⟩
 
@@ -441,15 +447,19 @@ theorem isUniformAllegory_iff_up_comp_down {R : Type u} [HeytingAllegory.{v} R]
       _ = (⊤ : A ⟶ A) := hup_top_comp
 
 /-- Instantiation of `isUniformAllegory_iff_up_comp_down` on the standard arrow allegory `H-Rel`
-over a nontrivial complete Heyting algebra `H`: all Hypotheses (`IsUnit`, `IsLocallyUniform`,
-`IsHeytingAllegoryWithArrows`, `(⊤ : A ⟶ B) ≠ ⊥`, and `IsUniformAllegory`) hold simultaneously,
-yielding the unrestricted arrow-category composition law `up (Q ≫ down R') = up Q ≫ down R'`
+for any complete Heyting algebra `H`: when `H` is nontrivial, all hypotheses (`IsUnit`,
+`IsLocallyUniform`, `IsHeytingAllegoryWithArrows`, `(⊤ : A ⟶ B) ≠ ⊥`, and `IsUniformAllegory`)
+hold simultaneously; when `H` is a subsingleton, all morphisms are equal, yielding the
+unrestricted arrow-category composition law `up (Q ≫ down R') = up Q ≫ down R'`
 (`JowkarWinter.tex`, lines 669–670, 998–1000, 1007–1014, and 1155–1161). -/
-theorem hRelObj_up_comp_down {H : Type w} [Order.Frame H] [Nontrivial H]
+theorem hRelObj_up_comp_down {H : Type w} [Order.Frame H]
     {A B C : RelObj.HRelObj.{u} H} (Q : A ⟶ B) (R' : B ⟶ C) :
     ArrowOperations.up (Q ≫ ArrowOperations.down R') =
-      ArrowOperations.up Q ≫ ArrowOperations.down R' :=
-  (isUniformAllegory_iff_up_comp_down (isUnit_hRelUnit.{u} H) (isLocallyUniform_hRelObj.{u} H)
-    RelObj.hRelObj_top_ne_bot).mp (RelObj.isUniformAllegory_hRelObj.{u} H) Q R'
+      ArrowOperations.up Q ≫ ArrowOperations.down R' := by
+  rcases subsingleton_or_nontrivial H with _ | _
+  · exact RelObj.hom_ext fun _ _ ↦ Subsingleton.elim _ _
+  · exact (isUniformAllegory_iff_up_comp_down (isUnit_hRelUnit.{u} H)
+      (isLocallyUniform_hRelObj.{u} H) RelObj.hRelObj_top_ne_bot).mp
+      (RelObj.isUniformAllegory_hRelObj.{u} H) Q R'
 
 end Papers.arxiv_2608_16777

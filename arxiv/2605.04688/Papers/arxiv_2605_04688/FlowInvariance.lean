@@ -49,7 +49,7 @@ uniqueness on $\overline{\Omega}$.
   - Section 2: `inner_streamVelocity_gradient_defining_eq_zero`,
     `inner_streamVelocity_streamFun_gradient_defining_eq_zero`,
     `exists_defining_inner_streamVelocity_eq_zero`.
-  - Section 3.1 (Theorem `\label{prop:H3}`(i), Step 2): `hamiltonianFlow_mem_closure`,
+  - Section 3.1 (Theorem 3.3 (`prop:H3`)(i), Step 2): `hamiltonianFlow_mem_closure`,
     `hamiltonianFlow_bijOn_closure`, `hamiltonianFlow_unique`.
 
 ## Formalization Notes

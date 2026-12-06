@@ -118,6 +118,7 @@ private lemma matchingPoly_eq_prod_induce_of_partition {ι : Type*} {k : ℕ} (h
 
 /-- Rooted child subtree `T_{e, w}` of `T` from root `u` across incident hyperedge `e` to
 `w ∈ e \ {u}`, defined as `T.induce ((T.deleteEdge e).componentOf w \ {u})`. -/
+@[nolint defsWithUnderscore]
 def childTree (T : Hypergraph V) (u : V) (e : Set V) (w : V) : Hypergraph V :=
   T.induce ((T.deleteEdge e).componentOf w \ {u})
 
@@ -346,6 +347,7 @@ theorem IsKTree.incEdges_eq_insert_childTree {k : ℕ} {T : Hypergraph V} (hT : 
     · exact ⟨hfT, hwf⟩
 
 /-- Finset of children `w ∈ e \ {u}` in `V(H)` for a hypergraph `H` with finite vertex set. -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeChildrenFinset {H : Hypergraph V} (hfin : V(H).Finite) (u : V)
     (e : Set V) : Finset V := by
   classical exact hfin.toFinset.filter (fun w ↦ w ∈ e ∧ w ≠ u)

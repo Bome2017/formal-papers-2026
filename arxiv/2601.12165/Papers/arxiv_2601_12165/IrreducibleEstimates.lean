@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,10 +27,10 @@ import Mathlib.Tactic.Ring
 
 Formalization of the coefficient bound (`eq:wbest`), the decay rate `C_q(γ)` (`def:Cgamma`), and
 the exponential norm bound for irreducible cylinder contributions (`eq:normirrep` and its
-sharpened `q ≥ 2` slack form) from Section 1.3 (`FQHS_as_MPS_Arxiv.tex`, lines 458--465) and
-Section 3.4 (`FQHS_as_MPS_Arxiv.tex`, lines 1472--1558) of Severin Schraven and Simone Warzel,
+sharpened `q ≥ 2` slack form) from Section 1.3 (`FQHS_as_MPS_CMP.tex`, lines 458--465) and
+Section 3.4 (`FQHS_as_MPS_CMP.tex`, lines 1472--1558) of Severin Schraven and Simone Warzel,
 *"Fractional Quantum Hall States: Infinite Matrix Product Representation and its Implications"*
-(`arXiv:2601.12165v1`).
+(`arXiv:2601.12165v3`).
 
 ## Main declarations
 
@@ -45,10 +45,10 @@ Section 3.4 (`FQHS_as_MPS_Arxiv.tex`, lines 1472--1558) of Severin Schraven and 
 
 ## Source correspondence
 
-- `def:Cgamma` (`FQHS_as_MPS_Arxiv.tex`, lines 462--465): `cylDecayRate`, `cylDecayRate_pos_imp`,
+- `def:Cgamma` (`FQHS_as_MPS_CMP.tex`, lines 462--465): `cylDecayRate`, `cylDecayRate_pos_imp`,
   `exists_cylDecayRate_pos`.
-- `eq:wbest` (`FQHS_as_MPS_Arxiv.tex`, lines 1473--1477): `abs_wCoeff_le`.
-- `eq:normirrep` (`FQHS_as_MPS_Arxiv.tex`, lines 1532--1557): `irredCoeffSqSum`,
+- `eq:wbest` (`FQHS_as_MPS_CMP.tex`, lines 1473--1477): `abs_wCoeff_le`.
+- `eq:normirrep` (`FQHS_as_MPS_CMP.tex`, lines 1532--1557): `irredCoeffSqSum`,
   `irredCoeffSqSum_length_one`, `sum_irred_norm_sq_coeff_le`, `sum_irred_norm_sq_coeff_le_of_pos`.
 
 ## Formalization Notes

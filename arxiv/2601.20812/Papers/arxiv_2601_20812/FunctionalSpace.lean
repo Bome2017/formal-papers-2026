@@ -62,7 +62,7 @@ Size for Functional Spatial Data*
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -81,7 +81,7 @@ def unitIntervalMeas : Measure (Set.Icc (0 : ℝ) 1) :=
 
 /-- Definitional characterization of `unitIntervalMeas`. -/
 theorem unitIntervalMeas_def :
-    unitIntervalMeas = Measure.comap (Subtype.val : Set.Icc (0 : ℝ) 1 → ℝ) volume := rfl
+    unitIntervalMeas = Measure.comap (Subtype.val : Set.Icc (0 : ℝ) 1 → ℝ) volume := by rfl
 
 instance instIsFiniteMeasureUnitIntervalMeas : IsFiniteMeasure unitIntervalMeas :=
   inferInstanceAs
@@ -108,13 +108,13 @@ def scalarCorrMatrix {d n : ℕ} (r : EuclideanSpace ℝ (Fin d) → ℝ)
 /-- Definitional characterization of `scalarCorrMatrix`. -/
 theorem scalarCorrMatrix_def {d n : ℕ} (r : EuclideanSpace ℝ (Fin d) → ℝ)
     (s : Fin n → EuclideanSpace ℝ (Fin d)) :
-    scalarCorrMatrix r s = Matrix.of fun i j ↦ r (s i - s j) := rfl
+    scalarCorrMatrix r s = Matrix.of fun i j ↦ r (s i - s j) := by rfl
 
 /-- Entrywise evaluation of `scalarCorrMatrix`. -/
 @[simp, grind =]
 theorem scalarCorrMatrix_apply {d n : ℕ} (r : EuclideanSpace ℝ (Fin d) → ℝ)
     (s : Fin n → EuclideanSpace ℝ (Fin d)) (i j : Fin n) :
-    scalarCorrMatrix r s i j = r (s i - s j) := rfl
+    scalarCorrMatrix r s i j = r (s i - s j) := by rfl
 
 /-- Griffith's variance-inflation effective sample size
 $\mathrm{ESS} = n^2 \left( \sum_{i=1}^n \sum_{j=1}^n r(\bm{s}_i - \bm{s}_j) \right)^{-1}$
@@ -126,12 +126,12 @@ def scalarESS {d n : ℕ} (r : EuclideanSpace ℝ (Fin d) → ℝ)
 /-- Definitional characterization of `scalarESS`. -/
 theorem scalarESS_def {d n : ℕ} (r : EuclideanSpace ℝ (Fin d) → ℝ)
     (s : Fin n → EuclideanSpace ℝ (Fin d)) :
-    scalarESS r s = (n : ℝ) ^ 2 * (∑ i : Fin n, ∑ j : Fin n, r (s i - s j))⁻¹ := rfl
+    scalarESS r s = (n : ℝ) ^ 2 * (∑ i : Fin n, ∑ j : Fin n, r (s i - s j))⁻¹ := by rfl
 
 /-- Pointwise evaluation of `scalarESS`. -/
 theorem scalarESS_apply {d n : ℕ} (r : EuclideanSpace ℝ (Fin d) → ℝ)
     (s : Fin n → EuclideanSpace ℝ (Fin d)) :
-    scalarESS r s = (n : ℝ) ^ 2 * (∑ i : Fin n, ∑ j : Fin n, r (s i - s j))⁻¹ := rfl
+    scalarESS r s = (n : ℝ) ^ 2 * (∑ i : Fin n, ∑ j : Fin n, r (s i - s j))⁻¹ := by rfl
 
 /-- Quadratic-form expression
 $\mathrm{ESS} = n^2 (\mathbf{1}_n^\top \mathbf{R} \mathbf{1}_n)^{-1}$ for `scalarESS`. -/
@@ -205,12 +205,12 @@ def meanFunc {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure Ω)
 /-- Definitional characterization of `meanFunc`. -/
 theorem meanFunc_def {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure Ω)
     (χ : EuclideanSpace ℝ (Fin d) → Ω → FunctionalSpace) (s : EuclideanSpace ℝ (Fin d)) :
-    meanFunc P χ s = ∫ ω, χ s ω ∂P := rfl
+    meanFunc P χ s = ∫ ω, χ s ω ∂P := by rfl
 
 /-- Pointwise evaluation of `meanFunc`. -/
 theorem meanFunc_apply {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure Ω)
     (χ : EuclideanSpace ℝ (Fin d) → Ω → FunctionalSpace) (s : EuclideanSpace ℝ (Fin d)) :
-    meanFunc P χ s = ∫ ω, χ s ω ∂P := rfl
+    meanFunc P χ s = ∫ ω, χ s ω ∂P := by rfl
 
 /-- Weak characterization of the mean function:
 $\mathbb{E}[\langle \chi_{\bm{s}}, f \rangle] = \langle \mu_{\bm{s}}, f \rangle$
@@ -249,7 +249,7 @@ def covOperator {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure Ω)
 /-- Definitional characterization of `covOperator`. -/
 theorem covOperator_def {Ω : Type*} [MeasurableSpace Ω] {d : ℕ} (P : Measure Ω)
     (χ : EuclideanSpace ℝ (Fin d) → Ω → FunctionalSpace) (s₁ s₂ : EuclideanSpace ℝ (Fin d)) :
-    covOperator P χ s₁ s₂ = crossCovOperator P (χ s₁) (χ s₂) := rfl
+    covOperator P χ s₁ s₂ = crossCovOperator P (χ s₁) (χ s₂) := by rfl
 
 private abbrev ProdL2 := WithLp 2 (FunctionalSpace × FunctionalSpace)
 

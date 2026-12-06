@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vaibhav Krishan, Sundar Vishwanathan,
-   "Degree Lower Bounds for Torus Polynomials and $MAJORITY$ vs $ACC^0$", arXiv:2607.12346,
+   "Degree Lower Bounds for Torus Polynomials and $MAJORITY$ vs $ACC^0$", arXiv:2607.12346 (v1),
    https://arxiv.org/abs/2607.12346. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,15 +30,15 @@ Theorem 4.7 (`thm:tightlb`) in Subsection 4.1 (`subsec:tinyerr`):
 * Lemma 4.3 (`lem:dinv`, `lb.tex:80`): `fullInclusionMatrix_mul_mobius`,
   `mobius_mul_fullInclusionMatrix`.
 * Lemma 4.2 (`lem:nullbasis`, `lb.tex:71`): `nullBasisPrime` (`B'(n, d)`) and
-  `nullBasisPrime_isBasis`.
+  `nullBasisPrimeBasis`.
 * Unlabeled Lemma (`lb.tex:113`): `basisChangeMatrix` (`R(n, d)`) and
   `extremeBasisMatrix_eq_mul_basisChangeMatrix` (`B(n, d) = B'(n, d) * R(n, d)`).
-* Claim 4.5 (`clm:extremebasis`, `lb.tex:122`): `extremeBasis_isBasis`.
-* Theorem 1.3 (`thm:andlb`, `intro.tex:158`, `lb.tex:4`): `lt_tdeg_andFn_of_lt` and
-  `tdeg_andFn_omega_log`.
+* Claim 4.5 (`clm:extremebasis`, `lb.tex:122`): `extremeBasis`.
+* Theorem 1.3 (`thm:andlb`, `intro.tex:158`, `lb.tex:4`): `lt_tdeg_andFn_of_lt`,
+  `tdeg_andFn_ge_omega_log`, and `tdeg_andFn_ge_logb`.
 * Lemma 4.6 (`lem:andub`, `lb.tex:143`): `tdeg_andFn_le_logb_sq`.
 * Theorem 4.7 (`thm:tightlb`, `lb.tex:175`): `tdeg_andFn_eq_of_tiny_err`,
-  `tdeg_majorityFn_pow_two_eq_of_tiny_err`, `tdeg_majorityFn_eq_infinitely_many`,
+  `tdeg_majorityFn_pow_two_eq_of_tiny_err`, `tdeg_and_majority_eq_infinitely_many`,
   `exists_torusApprox_deg_pred_of_ge`, and `exists_symTorusApprox_deg_pred_of_ge`.
 -/
 

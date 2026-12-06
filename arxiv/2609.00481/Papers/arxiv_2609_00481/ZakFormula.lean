@@ -24,7 +24,7 @@ $\gamma = k / R(b)$ ($k \not\equiv 0 \pmod{R(b)}$), and the affine root formula.
 
 - Parameterized Zak transform (`Papers.arxiv_2609_00481`): `zakParam`, `zakParam_def`,
   `zakParam_apply`, `zakParam_add_int_left`, `zakParam_add_int_right`, `zakParam_comp_neg`,
-  `zakParam_neg_left_of_even`, `continuous_zakParam`, `zakParam_cardinalBSplineTwo`,
+  `zakParam_neg_left_of_even`, `continuous_zakParam`, `zakParamCardinalBSplineTwo`,
   `zakParam_cardinalBSplineTwo_def`, `zakParam_cardinalBSplineTwo_apply`,
   `zakParam_cardinalBSplineTwo_eq_mul_zakTransform`.
 - Closed-form indices, phase, and formula: `ellIdx`, `ellIdx_def`, `ellIdx_apply`, `nIdx`,
@@ -128,22 +128,22 @@ theorem continuous_zakParam {lam : ℝ} (hlam : 0 < lam) {f : ℝ → ℂ}
     (hmem.continuous_zakTransform (hcont.comp (continuous_const.mul continuous_id)))
 
 /-- Normalized Zak transform `(Z_{1/b} Q_2)(x, γ)` of the second-order cardinal B-spline. -/
-def zakParam_cardinalBSplineTwo (b x gamma : ℝ) : ℂ :=
+def zakParamCardinalBSplineTwo (b x gamma : ℝ) : ℂ :=
   zakParam (1 / b) (fun s ↦ (Gabor.centeredBSpline 2 s : ℂ)) x gamma
 
-/-- Definitional equation for `zakParam_cardinalBSplineTwo`. -/
+/-- Definitional equation for `zakParamCardinalBSplineTwo`. -/
 theorem zakParam_cardinalBSplineTwo_def (b x gamma : ℝ) :
-    zakParam_cardinalBSplineTwo b x gamma =
+    zakParamCardinalBSplineTwo b x gamma =
       zakParam (1 / b) (fun s ↦ (Gabor.centeredBSpline 2 s : ℂ)) x gamma := by rfl
 
-/-- Evaluation formula for `zakParam_cardinalBSplineTwo`. -/
+/-- Evaluation formula for `zakParamCardinalBSplineTwo`. -/
 @[simp, grind =] theorem zakParam_cardinalBSplineTwo_apply (b x gamma : ℝ) :
-    zakParam_cardinalBSplineTwo b x gamma =
+    zakParamCardinalBSplineTwo b x gamma =
       zakParam (1 / b) (fun s ↦ (Gabor.centeredBSpline 2 s : ℂ)) x gamma := by rfl
 
 /-- Bridge between `(Z_{1/b} Q_2)(x, γ)` and `Gabor.zakTransform` of `s ↦ Q_2(s / b)`. -/
 theorem zakParam_cardinalBSplineTwo_eq_mul_zakTransform (b x gamma : ℝ) :
-    zakParam_cardinalBSplineTwo b x gamma =
+    zakParamCardinalBSplineTwo b x gamma =
       ((Real.sqrt (1 / b) : ℝ) : ℂ) *
         Gabor.zakTransform (fun s ↦ (Gabor.centeredBSpline 2 (s / b) : ℂ)) x gamma := by
   rw [zakParam_cardinalBSplineTwo_apply, zakParam_apply]; congr 2; ext s; rw [one_div_mul_eq_div]
@@ -351,13 +351,13 @@ private lemma zakTransform_cardinalBSplineC_two_finite_sum {b x gamma : ℝ} (hb
     have hdiv_lt : (x + (k : ℝ)) / b < 1 := (div_lt_one hb_pos).mpr (by linarith)
     rw [Gabor.centeredBSpline_two_eq_max, abs_of_nonneg hdiv_nonneg, max_eq_right (by linarith)]
 
-/-- **Closed-form Zak transform of $Q_2$** (`lem:zakexpr`, `\eqref{b2zak}`): for `b > 1` (in
+/-- **Closed-form Zak transform of $Q_2$** (Lemma 1, Eq. (7), `main.tex:192-202`): for `b > 1` (in
 particular `b ≥ 3 / 2`), `x ∈ [0, 1)`, and `γ ∈ (0, 1)`, writing `ω = e^{-2π i γ}`,
 `ℓ = ⌈-(x + b)⌉`, and `n = ⌈b - x⌉`, we have `(Z_{1/b} Q_2)(x, γ)` equal to
 `b^{-3/2} [((b+x+ℓ) ω^ℓ - 2x - (b-x-n) ω^n)/(1 - ω) + ω (ω^ℓ - 2 + ω^n)/(1 - ω)^2]`. -/
 theorem zakParam_cardinalBSplineTwo_eq {b x gamma : ℝ} (hb : 1 < b)
     (hx : x ∈ Set.Ico (0 : ℝ) 1) (hgamma : gamma ∈ Set.Ioo (0 : ℝ) 1) :
-    zakParam_cardinalBSplineTwo b x gamma =
+    zakParamCardinalBSplineTwo b x gamma =
       ((b ^ (-(3 / 2 : ℝ)) : ℝ) : ℂ) *
         ((((b + x + ellIdx b x : ℝ) : ℂ) * zakOmega gamma ^ ellIdx b x - 2 * (x : ℂ) -
               ((b - x - nIdx b x : ℝ) : ℂ) * zakOmega gamma ^ nIdx b x) / (1 - zakOmega gamma) +
@@ -586,7 +586,7 @@ theorem ellIdx_nIdx_eq_on_rightBoundaryRegion {b x : ℝ} (hx : x ∈ rightBound
     rw [ellIdx_apply, nIdx_apply, hfl, Int.ceil_eq_iff, Int.ceil_eq_iff]
     refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> push_cast <;> linarith [hε_mem.1]
 
-/-- Denominator `ω^ℓ - 2 + ω^n` appearing in the affine root formula `\eqref{eq:xzero}`. -/
+/-- Denominator `ω^ℓ - 2 + ω^n` appearing in the affine root formula (Eq. (8)). -/
 def zakDenom (l n : ℤ) (omega : ℂ) : ℂ := omega ^ l - 2 + omega ^ n
 
 /-- Definitional equation for `zakDenom`. -/
@@ -662,12 +662,11 @@ private lemma roundInt_ge_two_of_le {b : ℝ} (hb : 3 / 2 ≤ b) : 2 ≤ Gabor.r
   push_cast; linarith
 
 /-- Whole-interval roots of `(Z_{1/b} Q_2)(x, k / N)` on the closed interval `[|ε|, 1 - |ε|]`
-for `b ≥ 3 / 2` (`N = R(b) ≥ 2`, `ε = F(b)`, `k ≢ 0 mod N`, covering both `lem:zerosZak1` and
-`\eqref{eq:zakrootsieps}`). -/
+for `b ≥ 3 / 2` (`N = R(b) ≥ 2`, `ε = F(b)`, `k ≢ 0 mod N`, covering both Lemma 2 and Eq. (5)). -/
 theorem zakParam_cardinalBSplineTwo_eq_zero_of_mem_Icc {b x : ℝ} (hb : 3 / 2 ≤ b)
     {k : ℤ} (hk : ¬ Gabor.roundInt b ∣ k)
     (hx : x ∈ Set.Icc |Gabor.signedFract b| (1 - |Gabor.signedFract b|)) :
-    zakParam_cardinalBSplineTwo b x ((k : ℝ) / (Gabor.roundInt b : ℝ)) = 0 := by
+    zakParamCardinalBSplineTwo b x ((k : ℝ) / (Gabor.roundInt b : ℝ)) = 0 := by
   let N : ℤ := Gabor.roundInt b
   have hN : 2 ≤ N := roundInt_ge_two_of_le hb
   have hN_ne : (N : ℝ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
@@ -682,8 +681,8 @@ theorem zakParam_cardinalBSplineTwo_eq_zero_of_mem_Icc {b x : ℝ} (hb : 3 / 2 �
     have hk_eqR : (k : ℝ) = (N : ℝ) * (q : ℝ) + (r : ℝ) := by exact_mod_cast hk_eq
     dsimp only [gamma]
     field_simp [hN_ne]; linarith
-  have hshift : zakParam_cardinalBSplineTwo b x gamma =
-      zakParam_cardinalBSplineTwo b x ((r : ℝ) / (N : ℝ)) := by
+  have hshift : zakParamCardinalBSplineTwo b x gamma =
+      zakParamCardinalBSplineTwo b x ((r : ℝ) / (N : ℝ)) := by
     rw [hgamma_eq, zakParam_cardinalBSplineTwo_apply, zakParam_add_int_right,
       ← zakParam_cardinalBSplineTwo_apply]
   rw [hshift]
@@ -750,14 +749,14 @@ theorem zakParam_cardinalBSplineTwo_eq_zero_of_mem_Icc {b x : ℝ} (hb : 3 / 2 �
           push_cast; rw [hbC, hxC]; ring
         rw [hnum_eq]; field_simp [h1ω, hω_ne]; ring
 
-/-- Lemma `lem:zerosZak1` (`main.tex:243-245`): `(Z_{1/b} Q_2)(x, k / N) = 0` for all
+/-- Lemma 2 (`main.tex:243-245`): `(Z_{1/b} Q_2)(x, k / N) = 0` for all
 `x ∈ I_ε` and `k ≢ 0 (mod N)`. -/
 theorem zakParam_cardinalBSplineTwo_eq_zero_of_mem_center {b x : ℝ} (hb : 3 / 2 ≤ b)
     {k : ℤ} (hk : ¬ Gabor.roundInt b ∣ k) (hx : x ∈ centerRegion b) :
-    zakParam_cardinalBSplineTwo b x ((k : ℝ) / (Gabor.roundInt b : ℝ)) = 0 :=
+    zakParamCardinalBSplineTwo b x ((k : ℝ) / (Gabor.roundInt b : ℝ)) = 0 :=
   zakParam_cardinalBSplineTwo_eq_zero_of_mem_Icc hb hk ⟨hx.1, hx.2.le⟩
 
-/-- Explicit affine root expression `\eqref{eq:xzero}` (`main.tex:264`):
+/-- Explicit affine root expression Eq. (8) (`main.tex:264`):
 `x'(b, ℓ, n, γ) = -ω / (1 - ω) - ((b + ℓ) ω^ℓ - (b - n) ω^n) / (ω^ℓ - 2 + ω^n)`. -/
 def zakAffineRoot (b : ℝ) (l n : ℤ) (gamma : ℝ) : ℂ :=
   -(zakOmega gamma / (1 - zakOmega gamma)) -
@@ -783,7 +782,7 @@ is equivalent to `x = zakAffineRoot b ℓ(x) n(x) γ`. -/
 theorem zakParam_cardinalBSplineTwo_eq_zero_iff_eq_zakAffineRoot {b x gamma : ℝ} (hb : 1 < b)
     (hx : x ∈ Set.Ico (0 : ℝ) 1) (hgamma : gamma ∈ Set.Ioo (0 : ℝ) 1)
     (hden : zakDenom (ellIdx b x) (nIdx b x) (zakOmega gamma) ≠ 0) :
-    zakParam_cardinalBSplineTwo b x gamma = 0 ↔
+    zakParamCardinalBSplineTwo b x gamma = 0 ↔
       (x : ℂ) = zakAffineRoot b (ellIdx b x) (nIdx b x) gamma := by
   rw [zakParam_cardinalBSplineTwo_eq hb hx hgamma]
   have hb_pos : 0 < b := zero_lt_one.trans hb

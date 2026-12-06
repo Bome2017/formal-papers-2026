@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Odd Monoid Action on the Twistor Line and Ramification at $2$
 
-Formalizes Section 7.2 (`CC.tex:1151-1195`, Proposition ) of Alain
+Formalizes Section 7.2 (`CC.tex:1151-1195`, Proposition 7.5) of Alain
 Connes and Caterina Consani, *The Absolute Twistor Line and the Geometry of
 $\overline{\mathrm{Spec}\,\mathbf{Z}}$*:
 
@@ -28,8 +28,8 @@ $\overline{\mathrm{Spec}\,\mathbf{Z}}$*:
    `bombelliFrobenius_comm_xRhoPlus` and `bombelliFrobenius_comm_xRhoMinus`.
 2. Chart evaluations modulo $4$ ($J^n = (-1)^{(n-1)/2} J$) and algebraic commutation with
    `alphaXF12Points` and Galois post-composition `ringHomXF12Points` / `conjXF12Points`.
-3. Descended action `frobCInftyPoints` on $\mathscr{C}_\infty(K)$ and Proposition
-    (`cInftyComplexEquiv_frobCInftyPoints`): under
+3. Descended action `frobCInftyPoints` on $\mathscr{C}_\infty(K)$ and Proposition 7.5
+   (`cInftyComplexEquiv_frobCInftyPoints`): under
    $\mathscr{C}_\infty(\mathbb{C}) \simeq \widehat{\mathbb{C}}$, `frobCInftyPoints n` agrees
    strictly with `oddFrobTwistorMap n` ($z \mapsto z^n$ for $n \equiv 1 \pmod 4$,
    $z \mapsto -1/z^n$ for $n \equiv 3 \pmod 4$) and commutes with complex conjugation / the
@@ -42,7 +42,7 @@ $\overline{\mathrm{Spec}\,\mathbf{Z}}$*:
 ## Source correspondence
 
 Citing `CC.tex` (`arXiv:2609.00299`, Section 7.2):
-- : `frobXF12Points`, `frobXF12Points_alphaXF12Points`,
+- Proposition 7.5 (`CC.tex:1159-1191`): `frobXF12Points`, `frobXF12Points_alphaXF12Points`,
   `frobCInftyPoints`, `instMulActionOddNatPosCInftyPoints`, `frobCInftyPoints_conjCInftyPoints`,
   `cInftyComplexEquiv_frobCInftyPoints`, `cInftyComplexEquiv_frobCInftyPoints_of_mod_one`,
   `cInftyComplexEquiv_frobCInftyPoints_of_mod_three`, `cInftyComplexEquivCP1_frobCInftyPoints`.
@@ -348,8 +348,8 @@ theorem frobXF12Points_eq_sumOnePoint_of_mod_three {K : Type u} [Field K] (hchar
 /-- In characteristic $2$, `frobXF12Points n` acts by $z \mapsto z^n$ on `OnePoint K`. -/
 theorem frobXF12Points_charTwo {K : Type u} [Field K] (hchar : ringChar K = 2) (n : OddNatPos)
     (p : XF12Points K) :
-    xF12PointsEquivOnePoint_of_charTwo hchar (frobXF12Points n p) =
-      OnePoint.map (fun z : K ↦ z ^ n.1) (xF12PointsEquivOnePoint_of_charTwo hchar p) := by
+    xF12PointsEquivOnePointOfCharTwo hchar (frobXF12Points n p) =
+      OnePoint.map (fun z : K ↦ z ^ n.1) (xF12PointsEquivOnePointOfCharTwo hchar p) := by
   classical
   induction p using xF12Points_ind with
   | hInl φ =>
@@ -390,7 +390,7 @@ theorem frobXF12Points_alphaXF12Points_of_char_ne_two {K : Type u} [Field K]
 theorem frobXF12Points_alphaXF12Points {K : Type u} [Field K] (n : OddNatPos) (p : XF12Points K) :
     frobXF12Points n (alphaXF12Points p) = alphaXF12Points (frobXF12Points n p) := by
   by_cases hchar : ringChar K = 2
-  · apply (xF12PointsEquivOnePoint_of_charTwo hchar).injective
+  · apply (xF12PointsEquivOnePointOfCharTwo hchar).injective
     rw [frobXF12Points_charTwo hchar, alphaXF12Points_charTwo hchar,
       alphaXF12Points_charTwo hchar, frobXF12Points_charTwo hchar,
       onePointMap_pow_weyl_comm (mem_oddNatPosSubmonoid_iff.1 n.2)]
@@ -406,9 +406,9 @@ theorem ringHomXF12Points_frobXF12Points {K : Type u} [Field K] (f : K →+* K) 
       Category.assoc]
   | hInr φ =>
     by_cases hchar : ringChar K = 2
-    · apply (xF12PointsEquivOnePoint_of_charTwo hchar).injective
+    · apply (xF12PointsEquivOnePointOfCharTwo hchar).injective
       simp only [ringHomXF12Points_charTwo hchar, frobXF12Points_charTwo hchar]
-      induction xF12PointsEquivOnePoint_of_charTwo hchar (xF12PointsInr φ) using OnePoint.rec with
+      induction xF12PointsEquivOnePointOfCharTwo hchar (xF12PointsInr φ) using OnePoint.rec with
       | infty => simp
       | coe z => simp [map_pow]
     · rw [frobXF12Points_inr, ringHomXF12Points_inr hchar, ringHomXF12Points_inr hchar,
@@ -489,7 +489,7 @@ theorem cInftyPointsEquivOnePoint_frob_of_mod_three {K : Type u} [Field K]
     frobXF12Points_eq_sumOnePoint_of_mod_three hchar iK hiK hn3, Equiv.apply_symm_apply,
     Sum.map_inl, Sum.swap_inl, cInftyPointsEquivOnePoint_mk_inr]
 
-/-- Proposition  (`CC.tex:1159-1191`): under
+/-- Proposition 7.5 (`CC.tex:1159-1191`): under
 $\mathscr{C}_\infty(\mathbb{C}) \simeq \widehat{\mathbb{C}}$, the descended odd Frobenius action
 `frobCInftyPoints n` agrees strictly with the branched dynamical system `oddFrobTwistorMap n`. -/
 theorem cInftyComplexEquiv_frobCInftyPoints (n : OddNatPos) (q : CInftyPoints ℂ) :
@@ -508,7 +508,7 @@ theorem cInftyComplexEquiv_oddNatPos_smul (n : OddNatPos) (q : CInftyPoints ℂ)
     cInftyComplexEquiv (n • q) = n • cInftyComplexEquiv q :=
   cInftyComplexEquiv_frobCInftyPoints n q
 
-/-- Explicit formula in `prop:twistor_frobenius` for $n \equiv 1 \pmod 4$: $z \mapsto z^n$. -/
+/-- Explicit formula in Proposition 7.5 for $n \equiv 1 \pmod 4$: $z \mapsto z^n$. -/
 theorem cInftyComplexEquiv_frobCInftyPoints_of_mod_one {n : OddNatPos} (hn : n.1 % 4 = 1)
     (z : ℂ) :
     cInftyComplexEquiv (frobCInftyPoints n (cInftyComplexEquiv.symm (z : OnePoint ℂ))) =
@@ -516,7 +516,7 @@ theorem cInftyComplexEquiv_frobCInftyPoints_of_mod_one {n : OddNatPos} (hn : n.1
   rw [cInftyComplexEquiv_frobCInftyPoints, Equiv.apply_symm_apply,
     oddFrobTwistorMap_coe_of_mod_four_eq_one hn]
 
-/-- Explicit formula in `prop:twistor_frobenius` for $n \equiv 3 \pmod 4$ and $z \neq 0$:
+/-- Explicit formula in Proposition 7.5 for $n \equiv 3 \pmod 4$ and $z \neq 0$:
 $z \mapsto -1/z^n$. -/
 theorem cInftyComplexEquiv_frobCInftyPoints_of_mod_three {n : OddNatPos} (hn : n.1 % 4 = 3)
     {z : ℂ} (hz : z ≠ 0) :
@@ -545,14 +545,14 @@ theorem cInftyComplexEquivCP1_frob_twistorInvolution (n : OddNatPos) (q : CInfty
 
 private lemma tf_xF12Points_eq_of_charts {K : Type u} [Field K] {p q : XF12Points K}
     (h2 : ∀ hchar : ringChar K = 2,
-      xF12PointsEquivOnePoint_of_charTwo hchar p = xF12PointsEquivOnePoint_of_charTwo hchar q)
+      xF12PointsEquivOnePointOfCharTwo hchar p = xF12PointsEquivOnePointOfCharTwo hchar q)
     (hsum : ∀ (hchar : ringChar K ≠ 2) (iK : K) (hiK : iK ^ 2 = -1),
       xF12PointsEquivSumOnePoint hchar iK hiK p = xF12PointsEquivSumOnePoint hchar iK hiK q) :
     p = q := by
   classical
   by_cases hsqrt : ∃ iK : K, iK ^ 2 = -1
   · by_cases hchar : ringChar K = 2
-    · exact (xF12PointsEquivOnePoint_of_charTwo hchar).injective (h2 hchar)
+    · exact (xF12PointsEquivOnePointOfCharTwo hchar).injective (h2 hchar)
     · exact (xF12PointsEquivSumOnePoint hchar hsqrt.choose hsqrt.choose_spec).injective
         (hsum hchar hsqrt.choose hsqrt.choose_spec)
   · exact (isEmpty_xF12Points_of_no_sqrt_neg_one hsqrt).elim p
@@ -564,7 +564,7 @@ theorem frobXF12Points_omegaSmul {K : Type u} [Field K] (n : OddNatPos)
   refine tf_xF12Points_eq_of_charts (fun hchar ↦ ?_) (fun hchar iK hiK ↦ ?_)
   · simp only [omega_smul_def, frobXF12Points_charTwo hchar, omegaSmulXF12Points_charTwo hchar,
       map_pow]
-    induction xF12PointsEquivOnePoint_of_charTwo hchar p using OnePoint.rec with
+    induction xF12PointsEquivOnePointOfCharTwo hchar p using OnePoint.rec with
     | infty => rfl
     | coe z => simp [Units.val_pow_eq_pow_val, mul_pow]
   · rcases odd_mod_four_eq_one_or_three (mem_oddNatPosSubmonoid_iff.1 n.2) with h1 | h3
@@ -583,8 +583,8 @@ theorem frobXF12Points_omegaSmul {K : Type u} [Field K] (n : OddNatPos)
 $\mathrm{Fr}_n(\lambda \cdot q) = \lambda^n \cdot \mathrm{Fr}_n(q)$. -/
 theorem frobCInftyPoints_omegaSmul_of_mod_one {n : OddNatPos} (hn : n.1 % 4 = 1)
     (l : p1AlgGeneric.{0} ⟶ emOverF12 ℂ) (q : CInftyPoints ℂ) :
-    frobCInftyPoints n (omegaSmulCInftyPoints_complex l q) =
-      omegaSmulCInftyPoints_complex (l ^ n.1) (frobCInftyPoints n q) := by
+    frobCInftyPoints n (omegaSmulCInftyPointsComplex l q) =
+      omegaSmulCInftyPointsComplex (l ^ n.1) (frobCInftyPoints n q) := by
   apply cInftyComplexEquiv.injective
   rw [cInftyComplexEquiv_frobCInftyPoints, cInftyComplexEquiv_omegaSmul,
     cInftyComplexEquiv_omegaSmul, cInftyComplexEquiv_frobCInftyPoints, map_pow,
@@ -599,8 +599,8 @@ $\mathrm{Fr}_n(\lambda \cdot q) = \lambda^{-n} \cdot \mathrm{Fr}_n(q)$: Frobeniu
 sheets flips the $\mathbb{C}^\times$-weight. -/
 theorem frobCInftyPoints_omegaSmul_of_mod_three {n : OddNatPos} (hn : n.1 % 4 = 3)
     (l : p1AlgGeneric.{0} ⟶ emOverF12 ℂ) (q : CInftyPoints ℂ) :
-    frobCInftyPoints n (omegaSmulCInftyPoints_complex l q) =
-      omegaSmulCInftyPoints_complex (l⁻¹ ^ n.1) (frobCInftyPoints n q) := by
+    frobCInftyPoints n (omegaSmulCInftyPointsComplex l q) =
+      omegaSmulCInftyPointsComplex (l⁻¹ ^ n.1) (frobCInftyPoints n q) := by
   apply cInftyComplexEquiv.injective
   rw [cInftyComplexEquiv_frobCInftyPoints, cInftyComplexEquiv_omegaSmul,
     cInftyComplexEquiv_omegaSmul, cInftyComplexEquiv_frobCInftyPoints, map_pow, map_inv]
@@ -692,7 +692,7 @@ theorem not_exists_even_pow_xAlgTop_endomorphism {n : ℕ} (hn : Even n) :
   obtain ⟨hc, _⟩ := MonoidWithZeroSmash.smashMk_inj mu4Eps_ne_zero one_ne_zero hsm
   exact (by decide : (2 : ZMod 4) ≠ 0) (WithZero.exp_injective (congrArg ULift.down hc))
 
-/-- Concrete non-vacuity check for `prop:twistor_frobenius`: at $z = 2 \in \mathbb{C}$,
+/-- Concrete non-vacuity check for Proposition 7.5: at $z = 2 \in \mathbb{C}$,
 $\mathrm{Fr}_3(2) = -1/8$ whereas $\mathrm{Fr}_5(2) = 32$. -/
 theorem ex_frobCInftyPoints_three_five :
     cInftyComplexEquiv

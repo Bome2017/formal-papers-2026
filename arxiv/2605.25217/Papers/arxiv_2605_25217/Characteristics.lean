@@ -49,11 +49,11 @@ of Belhadjoudja (`arXiv:2605.25217v1`).
 ## Source correspondence
 
 * `Paper_1.tex` (`arXiv:2605.25217v1`):
-  - Section 2.1, Assumptions `\ref{ass1}`, `\ref{ass2}`, `\ref{ass4}`, and Equations
-    `\ref{char_eq}`, `\ref{4}`, `\ref{5}`: `inflowBoundary`, `outflowBoundary`,
+  - Section 2.1, Assumptions 1, 2, and 3, and Equations
+    Eqs. (3), (4), and (5): `inflowBoundary`, `outflowBoundary`,
     `tangentialBoundary`, `charFlow`, `entryTime`, `exitTime`, `transitTime`, `NonTrappingDomain`,
     `maxTransitTime`.
-  - Section 2.2, Assumption `\ref{ass5}` and Remark (lines 336–349):
+  - Section 2.2, Assumption 4 and Remark (lines 336–349):
     `ContinuityAlongCharacteristics`, `continuityAlongCharacteristics_of_continuousOn`.
   - Section 3.1 (lines 392–435) and Section 4 (`C(z)`, line 828): `timeToExit`,
     `recirculationPoint`, `downstreamCurve`, `upstreamCurve`, `transformedDomain`,
@@ -81,6 +81,7 @@ variable {n : ℕ}
 
 /-- The **inflow boundary** $\Gamma^+ = \{x \in \partial\Omega : \nu(x) \cdot a(x) > 0\}$,
 where the transport velocity field $-a(x)$ points into $\Omega$. -/
+@[nolint defsWithUnderscore]
 def inflowBoundary (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (a : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) :
     Set (EuclideanSpace ℝ (Fin n)) :=
@@ -104,6 +105,7 @@ theorem mem_inflowBoundary_iff {Ω : Set (EuclideanSpace ℝ (Fin n))}
 
 /-- The **outflow boundary** $\Gamma^- = \{x \in \partial\Omega : \nu(x) \cdot a(x) < 0\}$,
 where the transport velocity field $-a(x)$ points out of $\Omega$. -/
+@[nolint defsWithUnderscore]
 def outflowBoundary (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (a : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) :
     Set (EuclideanSpace ℝ (Fin n)) :=
@@ -127,6 +129,7 @@ theorem mem_outflowBoundary_iff {Ω : Set (EuclideanSpace ℝ (Fin n))}
 
 /-- The **tangential boundary** $\Gamma^o = \{x \in \partial\Omega : \nu(x) \cdot a(x) = 0\}$,
 where the vector field $a(x)$ is tangent to $\partial\Omega$. -/
+@[nolint defsWithUnderscore]
 def tangentialBoundary (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (a : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) :
     Set (EuclideanSpace ℝ (Fin n)) :=
@@ -555,6 +558,7 @@ variable {n : ℕ}
 
 /-- The global characteristic flow $s \mapsto \phi(s; x)$ solving $\dot{\phi}(s; x) = a(\phi(s; x))$
 with $\phi(0; x) = x$. -/
+@[nolint defsWithUnderscore]
 def charFlow (a : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) (s : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   ODE.odeFlow a s x
@@ -573,6 +577,7 @@ theorem charFlow_zero (a : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fi
   rw [charFlow_def, ODE.odeFlow_zero]
 
 /-- The **entry time** $\tau^+(x) = \inf \{s \ge 0 : \phi(s; x) \in \Gamma^+\}$. -/
+@[nolint defsWithUnderscore]
 def entryTime (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (a : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -586,6 +591,7 @@ theorem entryTime_def (Ω : Set (EuclideanSpace ℝ (Fin n)))
   rw [entryTime]
 
 /-- The **exit time** $\tau^-(x) = \sup \{s \le 0 : \phi(s; x) \in \Gamma^-\}$. -/
+@[nolint defsWithUnderscore]
 def exitTime (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (a : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -599,6 +605,7 @@ theorem exitTime_def (Ω : Set (EuclideanSpace ℝ (Fin n)))
   rw [exitTime]
 
 /-- The **transit time** $T(x) = \tau^+(x) - \tau^-(x)$ of the characteristic through $x$. -/
+@[nolint defsWithUnderscore]
 def transitTime (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (a : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -613,6 +620,7 @@ theorem transitTime_def (Ω : Set (EuclideanSpace ℝ (Fin n)))
 
 /-- The **time to exit** $\sigma(x) = -\tau^-(x)$ required for the characteristic from $\rho(x)$
 to reach $x$. -/
+@[nolint defsWithUnderscore]
 def timeToExit (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (a : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -627,6 +635,7 @@ theorem timeToExit_def (Ω : Set (EuclideanSpace ℝ (Fin n)))
 
 /-- The **recirculation point** $\rho(x) = \phi(\tau^-(x); x)$ where the characteristic through
 $x$ exits $\Omega$ on $\Gamma^-$. -/
+@[nolint defsWithUnderscore]
 def recirculationPoint (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (a : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -641,6 +650,7 @@ theorem recirculationPoint_def (Ω : Set (EuclideanSpace ℝ (Fin n)))
 
 /-- The **downstream curve** $D(x) = \{\phi(s; x) : \tau^-(x) \le s \le 0\}$ connecting
 $\rho(x)$ to $x$. -/
+@[nolint defsWithUnderscore]
 def downstreamCurve (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (a : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
@@ -663,6 +673,7 @@ theorem mem_downstreamCurve_iff {Ω : Set (EuclideanSpace ℝ (Fin n))}
 
 /-- The **upstream curve** $C(z) = \{\phi(s; z) : \tau^-(z) \le s \le 0\}$ of a boundary point
 $z \in \Gamma^+$. -/
+@[nolint defsWithUnderscore]
 def upstreamCurve (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (a : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (z : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
@@ -718,10 +729,14 @@ structure NonTrappingDomain (n : ℕ) where
       ∀ s ∈ Set.Ioo (exitTime Ω a x) (entryTime Ω a x), charFlow a s x ∈ Ω) ∧
     BddAbove {T : ℝ | ∃ y ∈ closure Ω \ tangentialBoundary Ω a, T = transitTime Ω a y}
 
+attribute [nolint defsWithUnderscore]
+  NonTrappingDomain.Ω NonTrappingDomain.a NonTrappingDomain.lipschitzConst
+
 variable {n : ℕ} (D : NonTrappingDomain n)
 
 /-- The **maximum transit time** $T_{\max} = \sup_{x \in \bar{\Omega} \setminus \Gamma^o} T(x)$
 across all non-tangential characteristics. -/
+@[nolint defsWithUnderscore]
 def maxTransitTime : ℝ :=
   sSup {T : ℝ | ∃ y ∈ closure D.Ω \ tangentialBoundary D.Ω D.a, T = transitTime D.Ω D.a y}
 
@@ -1092,6 +1107,7 @@ theorem recirculationPoint_charFlow {ρ : EuclideanSpace ℝ (Fin n)}
 
 /-- The **transformed domain** $\hat{\Omega} = \{(\sigma, \rho) \in \mathbb{R} \times \Gamma^-
 : 0 \le \sigma \le T(\rho)\}$ in characteristic coordinates. -/
+@[nolint defsWithUnderscore]
 def transformedDomain (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (a : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) :
     Set (ℝ × outflowBoundary Ω a) :=
@@ -1114,6 +1130,7 @@ theorem mem_transformedDomain_iff {Ω : Set (EuclideanSpace ℝ (Fin n))}
 /-- The **characteristic coordinate equivalence** $\Psi : \bar{\Omega} \setminus \Gamma^o \simeq
 \hat{\Omega}$ given by $\Psi(x) = (\sigma(x), \rho(x))$ with inverse
 $\Psi^{-1}(\sigma, \rho) = \phi(\sigma; \rho)$. -/
+@[nolint defsWithUnderscore]
 def charCoordEquiv :
     ↥(closure D.Ω \ tangentialBoundary D.Ω D.a) ≃ ↥(transformedDomain D.Ω D.a) where
   toFun x :=
@@ -1167,7 +1184,7 @@ theorem charCoordEquiv_apply_symm_apply (p : ↥(transformedDomain D.Ω D.a)) :
 
 end CoordinateEquiv
 
-/-! ### Coefficient Continuity Along Characteristics (Assumption 5) -/
+/-! ### Coefficient Continuity Along Characteristics (Assumption 4) -/
 
 section CoefficientContinuity
 
@@ -1175,7 +1192,8 @@ variable {n : ℕ} (D : NonTrappingDomain n)
 
 /-- Continuity of the PDE coefficients $\lambda$, $g$, and $f$ along every characteristic leaf
 $\sigma \mapsto \phi(\sigma; \rho)$ ($\rho \in \Gamma^-$, $\sigma \in [0, \tau^+(\rho)]$)
-(Assumption 5). -/
+(Assumption 4). -/
+@[nolint defsWithUnderscore]
 def ContinuityAlongCharacteristics
     (lam g : EuclideanSpace ℝ (Fin n) → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
@@ -1197,7 +1215,7 @@ theorem continuityAlongCharacteristics_def
           (Set.Icc 0 (entryTime D.Ω D.a ρ) ×ˢ Set.Icc 0 (entryTime D.Ω D.a ρ))) := by
   rw [ContinuityAlongCharacteristics]
 
-/-- Sufficient condition for Assumption 5: if $\lambda, g$ are continuous on $\bar{\Omega}$ and
+/-- Sufficient condition for Assumption 4: if $\lambda, g$ are continuous on $\bar{\Omega}$ and
 $f$ is jointly continuous on $\bar{\Omega} \times \bar{\Omega}$, then they are continuous along
 every characteristic leaf. -/
 theorem continuityAlongCharacteristics_of_continuousOn

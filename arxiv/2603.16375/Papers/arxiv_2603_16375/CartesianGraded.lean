@@ -30,8 +30,7 @@ Earnshaw, Chad Nester, and Mario Román, *Monoidal categories graded by partial 
 
 * `CartGradedMonCat`, `CartGradedMonCat.ofZeroCart`, `CartGradedMonCat.toZeroCartStrictMonCat`,
   `CartGradedMonCat.braiding_eq_lift`, `CartGradedMonCat.toFreydCat`: cartesian `E`-graded
-  monoidal categories and the induced Freyd categories `(-)_0^a : C_0 → C_a` (Proposition
-  `\label{cart-freyd}`).
+  monoidal categories and the induced Freyd categories `(-)_0^a : C_0 → C_a` (Proposition 7).
 * `CartGradedMonHom`, `CartEGradMonCat`, `CartEGradMonHom`, `instCategoryCartEGradMonCat`,
   `pullbackCartGradedMonCat`, `pullbackCartEGradMonFunctor`, `CartGradMonTop`,
   `CartGradMonTopHom`, `instCategoryCartGradMonTop`: cartesian morphisms, fixed-base category
@@ -42,19 +41,19 @@ Earnshaw, Chad Nester, and Mario Román, *Monoidal categories graded by partial 
 * `cartTwoGradMonInclusion`, `cartSquashToTwoGradMon`, `cartTwoGradMonCoreflection`,
   `instCoreflectiveCartTwoGradMonInclusion`, `freydToGradMonTop`, `squashToFreyd`,
   `freydToGradMonTopCoreflection`, `instCoreflectiveFreydToGradMonTop`: coreflection of
-  `2-CartGradMon ≅ Freyd` inside `CartGradMonTop` (Proposition `\label{twocartgradmonco}`).
+  `2-CartGradMon ≅ Freyd` inside `CartGradMonTop` (Proposition 8).
 * `finBoolStateCartTwoGradMonCat`, `finBoolStateCartTwoGradMonCat_nondegenerate`: concrete
   non-degenerate cartesian `2`-graded monoidal category induced by `finBoolStateFreydCat`.
 
 ## Source correspondence
 
-* `CartGradedMonCat`, `CartGradedMonCat.ofZeroCart`: Definition (`arxivmain.tex` L1330–1332).
-* `CartGradedMonCat.toFreydCat`: Proposition `\label{cart-freyd}` (`arxivmain.tex` L1334–1339).
-* `CartGradedMonHom`, `CartEGradMonCat`, `CartEGradMonHom`: Definition (`arxivmain.tex`
+* `CartGradedMonCat`, `CartGradedMonCat.ofZeroCart`: Definition 14 (`arxivmain.tex` L1330–1332).
+* `CartGradedMonCat.toFreydCat`: Proposition 7 (`arxivmain.tex` L1334–1339).
+* `CartGradedMonHom`, `CartEGradMonCat`, `CartEGradMonHom`: Definition 15 (`arxivmain.tex`
   L1341–1343).
-* `cartTwoGradMonToFreyd`..`cartTwoGradMonIsoFreyd`: Theorem (`arxivmain.tex` L1345–1356).
-* `cartTwoGradMonInclusion`..`instCoreflectiveFreydToGradMonTop`: Proposition
-  `\label{twocartgradmonco}` (`arxivmain.tex` L1358–1363).
+* `cartTwoGradMonToFreyd`..`cartTwoGradMonIsoFreyd`: Theorem 2 (`arxivmain.tex` L1345–1356).
+* `cartTwoGradMonInclusion`..`instCoreflectiveFreydToGradMonTop`: Proposition 8
+  (`arxivmain.tex` L1358–1363).
 -/
 
 public section
@@ -1092,7 +1091,7 @@ theorem cartSquashLift_unique {D : CartEGradMonCat.{w, v, u} pcmTwo.{w}}
   symSquashLift_unique (D := D.toSymEGradMonCat) (X := X.toSymGradMonTop) M N hN
 
 /-- Explicit universal property of the counit `ε_X : i(R X) ⟶ X` in `CartGradMonTop`
-(Proposition `\label{twocartgradmonco}`, `arxivmain.tex` L1358–1363). -/
+(Proposition 8, `arxivmain.tex` L1358–1363). -/
 theorem cartCounit_universal {D : CartEGradMonCat.{w, v, u} pcmTwo.{w}}
     {X : CartGradMonTop.{w, v, u}} (M : cartTwoGradMonInclusion.obj D ⟶ X) :
     ∃! N : D ⟶ cartSquashToTwoGradMon.obj X,
@@ -1100,7 +1099,7 @@ theorem cartCounit_universal {D : CartEGradMonCat.{w, v, u} pcmTwo.{w}}
   ⟨cartSquashLift M, cartSquashLift_fac M, fun N hN ↦ cartSquashLift_unique M N hN⟩
 
 /-- Coreflection adjunction `cartTwoGradMonInclusion ⊣ cartSquashToTwoGradMon`
-(Proposition `\label{twocartgradmonco}`). -/
+(Proposition 8). -/
 @[expose]
 noncomputable def cartTwoGradMonCoreflection.{w', v', u'} :
     cartTwoGradMonInclusion.{w', v', u'} ⊣ cartSquashToTwoGradMon.{w', v', u'} where
@@ -1159,7 +1158,7 @@ theorem squashToFreyd_map {X Y : CartGradMonTop.{w, v, u}} (F : X ⟶ Y) :
     squashToFreyd.{w, v, u}.map F = squashToSymEff.{w, v, u}.map F := rfl
 
 /-- Composite coreflection adjunction `freydToGradMonTop ⊣ squashToFreyd`
-(Proposition `\label{twocartgradmonco}`, `arxivmain.tex` L1358–1363). -/
+(Proposition 8, `arxivmain.tex` L1358–1363). -/
 noncomputable def freydToGradMonTopCoreflection.{w', v', u'} :
     freydToGradMonTop.{w', v', u'} ⊣ squashToFreyd.{w', v', u'} :=
   (cartTwoGradMonEquivFreyd.{w', v', u'}.symm.toAdjunction).comp

@@ -55,23 +55,23 @@ under standard Lean axioms.
   `section42_emblematic_zero_branch_erratum_witness`:
   emblematic and relative disutility, absence of free-riding, epidemic burden minimization and
   monotonicity in horizon and efficiency, uniform efficiency bound, vanishing-prevalence /
-  large-horizon limits of equilibrium improvement, and compiling Section 4.2 errata witnesses.
+  large-horizon limits of equilibrium improvement, and compiling Section 4.2 discrepancy witnesses.
 
 ## Source correspondence
 
 `arXiv:2603.12107v3`:
-- Section 4.1 (`\label{eq:DSISDG:nash}`, `\label{eq:nashline}`): `delayEquilibriumDuration`,
+- Section 4.1 (Eq. (12), Eq. (16) at `main.tex:631-652`): `delayEquilibriumDuration`,
   `delayEquilibriumDuration_ess`, `delayEquilibriumDuration_unique_nash`,
-  `delayEquilibriumDuration_isLittleO_exp_neg`, `delayEquilibriumDuration_threshold_approx_bound`
-  (note: `\label{eq:nashline}` omits a `+` before `O(t_f^2)` in print; formalized additively).
-- Section 4.2 (`\label{eq:burden}`, `\label{eq:improve}`, Figs. 4–5): `emblematicDisutility`,
-  `relativeRestrictedDisutility`, `emblematicDisutility_strictMin`, `epidemicBurden`,
-  `epidemicBurden_equilibrium_monotone_horizon`, `epidemicBurden_equilibrium_antitone_efficiency`,
-  `equilibriumImprovement`, `equilibriumImprovement_le_one_sub_inv`,
-  `tendsto_equilibriumImprovement_zero_right`, `tendsto_equilibriumImprovement_atTop`.
+  `delayEquilibriumDuration_isLittleO_exp_neg`, `delayEquilibriumDuration_threshold_approx_bound`.
+- Section 4.2 (Eq. (17), Eq. (23), Eq. (25) at `main.tex:705-793`, Figs. 4–5):
+  `emblematicDisutility`, `relativeRestrictedDisutility`, `emblematicDisutility_strictMin`,
+  `epidemicBurden`, `epidemicBurden_equilibrium_monotone_horizon`,
+  `epidemicBurden_equilibrium_antitone_efficiency`, `equilibriumImprovement`,
+  `equilibriumImprovement_le_one_sub_inv`, `tendsto_equilibriumImprovement_zero_right`,
+  `tendsto_equilibriumImprovement_atTop`.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter Set
 open scoped Asymptotics Topology
@@ -94,14 +94,14 @@ theorem delayEquilibriumDuration_def (m I₀ : ℝ) :
     delayEquilibriumDuration m I₀ = fun t_f ↦
       if I₀ * (1 + (m - 1) * Real.exp t_f) < 1 then 0
       else if I₀ * (m - t_f) > 1 then t_f
-      else m - 1 - Real.lambertW ((1 / I₀ - 1) * Real.exp (m - 1 - t_f)) := rfl
+      else m - 1 - Real.lambertW ((1 / I₀ - 1) * Real.exp (m - 1 - t_f)) := by rfl
 
 /-- Pointwise evaluation of `delayEquilibriumDuration`. -/
 @[simp, grind =] theorem delayEquilibriumDuration_apply (m I₀ t_f : ℝ) :
     delayEquilibriumDuration m I₀ t_f =
       if I₀ * (1 + (m - 1) * Real.exp t_f) < 1 then 0
       else if I₀ * (m - t_f) > 1 then t_f
-      else m - 1 - Real.lambertW ((1 / I₀ - 1) * Real.exp (m - 1 - t_f)) := rfl
+      else m - 1 - Real.lambertW ((1 / I₀ - 1) * Real.exp (m - 1 - t_f)) := by rfl
 
 /-- In the low-risk regime `I₀ * (1 + (m - 1) * exp t_f) < 1`,
 `delayEquilibriumDuration m I₀ t_f = 0`. -/
@@ -452,13 +452,15 @@ theorem delayEquilibriumDuration_ess {m t_f I₀ : ℝ} (hm : 0 < m) (htf : 0 < 
 theorem delayEquilibriumDuration_strictNash {m t_f I₀ : ℝ} (hm : 0 < m) (htf : 0 < t_f)
     (hI₀ : I₀ ∈ Icc 0 1) :
     IsDSISDGStrictNash m t_f I₀ (delayEquilibriumDuration m I₀ t_f) :=
-  (delayEquilibriumDuration_ess hm htf hI₀).1
+  (isDSISDGESS_iff.mp (delayEquilibriumDuration_ess hm htf hI₀)).1
 
 /-- Universal global Nash equilibrium theorem for `delayEquilibriumDuration`. -/
 theorem delayEquilibriumDuration_nash {m t_f I₀ : ℝ} (hm : 0 < m) (htf : 0 < t_f)
     (hI₀ : I₀ ∈ Icc 0 1) :
     IsDSISDGNashEquilibrium m t_f I₀ (delayEquilibriumDuration m I₀ t_f) := by
-  obtain ⟨hmem, hstrict⟩ := delayEquilibriumDuration_strictNash hm htf hI₀
+  obtain ⟨hmem, hstrict⟩ :=
+    isDSISDGStrictNash_iff.mp (delayEquilibriumDuration_strictNash hm htf hI₀)
+  rw [isDSISDGNashEquilibrium_iff]
   refine ⟨hmem, fun y hy ↦ ?_⟩
   rcases eq_or_ne y (delayEquilibriumDuration m I₀ t_f) with rfl | hne
   · exact le_rfl
@@ -472,9 +474,10 @@ theorem delayEquilibriumDuration_unique_nash {m t_f I₀ x : ℝ} (hm : 0 < m) (
   constructor
   · intro h_nash
     by_contra hne
-    have h1 := h_nash.2 (delayEquilibriumDuration m I₀ t_f)
+    have h1 := (isDSISDGNashEquilibrium_iff.mp h_nash).2 (delayEquilibriumDuration m I₀ t_f)
       (delayEquilibriumDuration_mem_Icc htf hI₀ m)
-    have h2 := (delayEquilibriumDuration_ess hm htf hI₀).2.2 x hx hne
+    have h2 := (isDSISDGInvasionStable_iff.mp
+      (isDSISDGESS_iff.mp (delayEquilibriumDuration_ess hm htf hI₀)).2).2 x hx hne
     linarith
   · rintro rfl
     exact delayEquilibriumDuration_nash hm htf hI₀
@@ -837,11 +840,11 @@ noncomputable def emblematicDisutility (m t_f I₀ xbar : ℝ) : ℝ :=
 
 /-- Definitional equality for `emblematicDisutility`. -/
 theorem emblematicDisutility_def (m t_f I₀ : ℝ) :
-    emblematicDisutility m t_f I₀ = fun xbar ↦ restrictedDisutility m t_f I₀ xbar xbar := rfl
+    emblematicDisutility m t_f I₀ = fun xbar ↦ restrictedDisutility m t_f I₀ xbar xbar := by rfl
 
 /-- Pointwise evaluation of `emblematicDisutility`. -/
 @[simp, grind =] theorem emblematicDisutility_apply (m t_f I₀ xbar : ℝ) :
-    emblematicDisutility m t_f I₀ xbar = restrictedDisutility m t_f I₀ xbar xbar := rfl
+    emblematicDisutility m t_f I₀ xbar = restrictedDisutility m t_f I₀ xbar xbar := by rfl
 
 /-- Exact closed-form formula for `emblematicDisutility` when `I₀ ∈ [0, 1]`. -/
 theorem emblematicDisutility_eq_of_Icc {I₀ : ℝ} (hI₀ : I₀ ∈ Icc 0 1) (m t_f xbar : ℝ) :
@@ -892,13 +895,13 @@ noncomputable def relativeRestrictedDisutility (m t_f I₀ x xbar : ℝ) : ℝ :
 /-- Definitional equality for `relativeRestrictedDisutility`. -/
 theorem relativeRestrictedDisutility_def (m t_f I₀ : ℝ) :
     relativeRestrictedDisutility m t_f I₀ =
-      fun x xbar ↦ restrictedDisutility m t_f I₀ x xbar / emblematicDisutility m t_f I₀ xbar :=
+      fun x xbar ↦ restrictedDisutility m t_f I₀ x xbar / emblematicDisutility m t_f I₀ xbar := by
   rfl
 
 /-- Pointwise evaluation of `relativeRestrictedDisutility`. -/
 @[simp, grind =] theorem relativeRestrictedDisutility_apply (m t_f I₀ x xbar : ℝ) :
     relativeRestrictedDisutility m t_f I₀ x xbar =
-      restrictedDisutility m t_f I₀ x xbar / emblematicDisutility m t_f I₀ xbar := rfl
+      restrictedDisutility m t_f I₀ x xbar / emblematicDisutility m t_f I₀ xbar := by rfl
 
 /-- Along the diagonal `x = xbar`, `relativeRestrictedDisutility` equals `1` for `m > 0`,
 `t_f > 0`, `I₀ ∈ (0, 1]`, and `xbar ∈ [0, t_f]`. -/
@@ -919,7 +922,8 @@ theorem emblematicDisutility_strictMin {m t_f I₀ xbar : ℝ} (hm : 0 < m) (htf
   rw [delayEquilibriumDuration_apply] at hne ⊢
   split_ifs with h₁ h₂
   · have hne0 : xbar ≠ 0 := by simpa only [ite_eq_left h₁] using hne
-    have h_nash := (delay_zero_ess hm htf hI₀ h₁.le).1.2 xbar hxbar hne0
+    have h_nash := (isDSISDGStrictNash_iff.mp
+      (isDSISDGESS_iff.mp (delay_zero_ess hm htf hI₀ h₁.le)).1).2 xbar hxbar hne0
     have h_eq : restrictedDisutility m t_f I₀ xbar 0 = emblematicDisutility m t_f I₀ xbar := by
       by_cases h1 : I₀ = 1
       · subst h1; simp [emblematicDisutility_apply]
@@ -931,7 +935,8 @@ theorem emblematicDisutility_strictMin {m t_f I₀ xbar : ℝ} (hm : 0 < m) (htf
     change restrictedDisutility m t_f I₀ 0 0 < emblematicDisutility m t_f I₀ xbar
     linarith [h_nash]
   · have hnetf : xbar ≠ t_f := by simpa only [ite_eq_right h₁, ite_eq_left h₂] using hne
-    have h_inv := (delay_full_ess hm htf hI₀ h₂.le).2.2 xbar hxbar hnetf
+    have h_inv := (isDSISDGInvasionStable_iff.mp
+      (isDSISDGESS_iff.mp (delay_full_ess hm htf hI₀ h₂.le)).2).2 xbar hxbar hnetf
     have h_eq : restrictedDisutility m t_f I₀ t_f xbar = emblematicDisutility m t_f I₀ t_f := by
       by_cases h1 : I₀ = 1
       · subst h1; simp [emblematicDisutility_apply]
@@ -1061,12 +1066,12 @@ noncomputable def epidemicBurden (m t_f I₀ xbar : ℝ) : ℝ :=
 
 /-- Definitional equality for `epidemicBurden`. -/
 theorem epidemicBurden_def (m t_f I₀ : ℝ) :
-    epidemicBurden m t_f I₀ = fun xbar ↦ I₀ + (1 - I₀) * emblematicDisutility m t_f I₀ xbar :=
+    epidemicBurden m t_f I₀ = fun xbar ↦ I₀ + (1 - I₀) * emblematicDisutility m t_f I₀ xbar := by
   rfl
 
 /-- Pointwise evaluation of `epidemicBurden`. -/
 @[simp, grind =] theorem epidemicBurden_apply (m t_f I₀ xbar : ℝ) :
-    epidemicBurden m t_f I₀ xbar = I₀ + (1 - I₀) * emblematicDisutility m t_f I₀ xbar := rfl
+    epidemicBurden m t_f I₀ xbar = I₀ + (1 - I₀) * emblematicDisutility m t_f I₀ xbar := by rfl
 
 /-- Closed-form epidemic burden `B(xbar) = I(t_f - xbar) + (xbar / m) * (1 - I(t_f - xbar))` for
 `I₀ ∈ [0, 1]`. -/
@@ -1197,12 +1202,14 @@ noncomputable def equilibriumImprovement (m t_f I₀ : ℝ) : ℝ :=
 /-- Definitional equality for `equilibriumImprovement`. -/
 theorem equilibriumImprovement_def (m t_f I₀ : ℝ) :
     equilibriumImprovement m t_f I₀ =
-      epidemicBurden m t_f I₀ 0 - epidemicBurden m t_f I₀ (delayEquilibriumDuration m I₀ t_f) := rfl
+      epidemicBurden m t_f I₀ 0 - epidemicBurden m t_f I₀ (delayEquilibriumDuration m I₀ t_f) := by
+  rfl
 
 /-- Pointwise evaluation of `equilibriumImprovement`. -/
 @[simp, grind =] theorem equilibriumImprovement_apply (m t_f I₀ : ℝ) :
     equilibriumImprovement m t_f I₀ =
-      epidemicBurden m t_f I₀ 0 - epidemicBurden m t_f I₀ (delayEquilibriumDuration m I₀ t_f) := rfl
+      epidemicBurden m t_f I₀ 0 - epidemicBurden m t_f I₀ (delayEquilibriumDuration m I₀ t_f) := by
+  rfl
 
 /-- Equilibrium improvement-over-indifference is always nonnegative for `m > 0`, `t_f > 0`,
 and `I₀ ∈ [0, 1]`. -/
@@ -1386,10 +1393,11 @@ theorem equilibriumImprovement_le_one_sub_inv {m t_f I₀ : ℝ} (hm : 0 < m) (h
           change epidemicBurden m t_f I₀ 0 - epidemicBurden m t_f I₀ x ≤ 1 - 1 / m
           linarith
 
-/-- **Section 4.2 (`𝓔(xbar)` formula) Erratum Witness**: at `m = 2`, `t_f = 1`, `I₀ = 1 / 2`,
-`xbar = 0`, the true emblematic disutility `1 - (1 - xbar / m) / (1 - I₀ + I₀ exp(t_f - xbar))`
-is strictly smaller than the value `1 - (1 - xbar / m) / (1 - I₀ + exp(t_f - xbar))` printed in
-`arXiv:2603.12107v1` (which omits `I₀` multiplying `exp(t_f - xbar)`). -/
+/-- **Section 4.2 (`𝓔(xbar)`, Eq. (17) at `main.tex:710-712`) Discrepancy Witness**: at `m = 2`,
+`t_f = 1`, `I₀ = 1 / 2`, `xbar = 0`, the true emblematic disutility
+`1 - (1 - xbar / m) / (1 - I₀ + I₀ exp(t_f - xbar))` is strictly smaller than the value
+`1 - (1 - xbar / m) / (1 - I₀ + exp(t_f - xbar))` printed in `arXiv:2603.12107v3` (which omits
+`I₀` multiplying `exp(t_f - xbar)`). -/
 theorem section42_emblematic_formula_erratum_witness :
     let m : ℝ := 2
     let t_f : ℝ := 1
@@ -1408,9 +1416,10 @@ theorem section42_emblematic_formula_erratum_witness :
   have hden_lt : (1 / 2 : ℝ) + (1 / 2) * Real.exp 1 < (1 / 2) + Real.exp 1 := by linarith
   linarith [one_div_lt_one_div_of_lt hden₁ hden_lt]
 
-/-- **Section 4.2 (`𝓔(x*)` first branch) Erratum Witness**: at `m = 1`, `t_f = 2`, `I₀ = 1 / 2`,
-the equilibrium duration is `x* = 0`, and `𝓔(0) = (I(2) - I₀) / (1 - I₀) > 1 / 2`, whereas the
-formula `(1 - I(t_f)) / (1 - I₀)` printed for `x* = 0` equals `p(0, 0) < 1 / 2`. -/
+/-- **Section 4.2 (`𝓔(x*)` first branch, `main.tex:734`) Discrepancy Witness**: at `m = 1`,
+`t_f = 2`, `I₀ = 1 / 2`, the equilibrium duration is `x* = 0`, and
+`𝓔(0) = (I(2) - I₀) / (1 - I₀) > 1 / 2`, whereas the formula `(1 - I(t_f)) / (1 - I₀)` printed
+for `x* = 0` equals `p(0, 0) < 1 / 2`. -/
 theorem section42_emblematic_zero_branch_erratum_witness :
     let m : ℝ := 1
     let t_f : ℝ := 2

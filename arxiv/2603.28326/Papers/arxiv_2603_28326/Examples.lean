@@ -98,8 +98,7 @@ let y := &*x in
 let z := &*x in
 *y;
 *z;
-*x;
-*x := 44;
+*x := 43;
 free(x)
 ```
 Valid under Rust's pointer-aliasing rules. -/
@@ -109,8 +108,7 @@ def sharedBorrowExample : Expr :=
   .letIn "z" (.shrBorrow (.var "x")) <|
   Expr.seq (.deref (.var "y")) <|
   Expr.seq (.deref (.var "z")) <|
-  Expr.seq (.deref (.var "x")) <|
-  Expr.seq (.write (.var "x") (.val (.int 44))) <|
+  Expr.seq (.write (.var "x") (.val (.int 43))) <|
   .free (.var "x")
 
 /-- Section 3.2 aliasing violation: writing through the lender `x` invalidates the shared
@@ -158,24 +156,25 @@ private theorem hoare_let_new {v : Value} {x : Var} {e : Expr} {Q : Value → As
 
 private theorem hoare_let_mutBorrow {p : Pointer} {v : Value} {x : Var} {e : Expr}
     {Q : Value → Assertion}
-    (hbody : ∀ p' : Pointer, p'.isMutRef → p'.address = p.address →
+    (hbody : ∀ p' : Pointer,
       Hoare (pointsTo p' 1 v ∗ refEnd p' 1 p) (e.subst x (.ptr p')) Q) :
     Hoare (pointsTo p 1 v) (.letIn x (.mutBorrow (.val (.ptr p))) e) Q := by
   refine Hoare.letIn Hoare.mutBorrow (fun r ↦ Hoare.ex fun p' ↦ ?_)
-  exact hoare_pure_left fun ⟨hr, hmut, haddr⟩ ↦ hr ▸ hbody p' hmut haddr
+  exact hoare_pure_left fun hr ↦ hr ▸ hbody p'
 
 private theorem hoare_let_shrBorrow {p : Pointer} {q : ℚ≥0} {v : Value} {x : Var} {e : Expr}
-    {Q : Value → Assertion} (hq : 0 < q)
-    (hbody : ∀ p' : Pointer, p'.isSharedRef → p'.address = p.address →
+    {Q : Value → Assertion} (hq : 0 < q) (hq1 : q ≤ 1)
+    (hbody : ∀ p' : Pointer,
       Hoare (pointsTo p (q / (2 : ℚ≥0)) v ∗ pointsTo p' (q / (2 : ℚ≥0)) v ∗
         refEnd p' (q / (2 : ℚ≥0)) p) (e.subst x (.ptr p')) Q) :
     Hoare (pointsTo p q v) (.letIn x (.shrBorrow (.val (.ptr p))) e) Q := by
-  refine Hoare.letIn (Hoare.shrBorrow hq) (fun r ↦ Hoare.ex fun p' ↦ ?_)
-  exact hoare_pure_left fun ⟨hr, hshr, haddr⟩ ↦ hr ▸ hbody p' hshr haddr
+  refine Hoare.letIn (Hoare.shrBorrow hq hq1) (fun r ↦ Hoare.ex fun p' ↦ ?_)
+  exact hoare_pure_left fun hr ↦ hr ▸ hbody p'
 
-private theorem hoare_read_drop {p : Pointer} {q : ℚ≥0} {v : Value} (hq : 0 < q) :
+private theorem hoare_read_drop {p : Pointer} {q : ℚ≥0} {v : Value} (hq : 0 < q) (hq1 : q ≤ 1) :
     Hoare (pointsTo p q v) (.deref (.val (.ptr p))) (fun _ ↦ pointsTo p q v) := by
-  refine hoare_post_subset (Hoare.read hq) (fun r h hm ↦ ?_)
+  refine hoare_post_subset (Hoare.read hq hq1)
+    (fun r h (hm : h ∈ pointsTo p q v ∗ pure (r = v)) ↦ ?_)
   rw [mem_sepConj_pure_iff] at hm
   exact hm.1
 
@@ -191,28 +190,32 @@ theorem mutBorrowExample_derivable : Hoare emp mutBorrowExample (fun _ ↦ emp) 
     PureExpr.subst_var_self, Expr.subst_seq (by decide : "x" ≠ "_"),
     Expr.subst_write, PureExpr.subst_var_ne (by decide : "y" ≠ "x"),
     PureExpr.subst_val, Expr.subst_free]
-  refine hoare_let_mutBorrow fun py _ _ ↦ ?_
+  refine hoare_let_mutBorrow fun py ↦ ?_
   simp only [Expr.subst_seq (by decide : "y" ≠ "_"), Expr.subst_write,
     PureExpr.subst_var_self, PureExpr.subst_val, Expr.subst_free]
   refine hoare_seq (hoare_frame_right Hoare.write) (fun _ ↦ ?_)
   simp only [Expr.subst_seq_discard, Expr.subst_write, PureExpr.subst_val]
-  refine hoare_pre_vs (ViewShift.refEnd zero_lt_one) ?_
+  refine hoare_pre_vs (ViewShift.refEnd zero_lt_one le_rfl) ?_
   refine hoare_seq Hoare.write (fun _ ↦ ?_)
   simp only [Expr.subst_free, PureExpr.subst_val]
   exact Hoare.free hown
 
 /-- Section 3.2 proof outline derivation: allocating `x`, taking two shared borrows `y`
-(fraction `1/2`) and `z` (fraction `1/4`), reading `*y`, `*z`, `*x`, ending both borrows
-and merging fractions (`1/4 + 1/4 = 1/2`, `1/2 + 1/2 = 1`), writing `*x := 44`, and freeing `x`.
+(fraction `1/2`) and `z` (fraction `1/4`), reading `*y` and `*z`, ending `y` then `z`
+and merging fractions (`1/4 + 1/2 = 3/4`, `3/4 + 1/4 = 1`), writing `*x := 43`, and freeing `x`.
 -/
 theorem sharedBorrowExample_derivable : Hoare emp sharedBorrowExample (fun _ ↦ emp) := by
   unfold sharedBorrowExample
   have h1 : (0 : ℚ≥0) < 1 := zero_lt_one
+  have h1_le : (1 : ℚ≥0) ≤ 1 := le_rfl
   have h2 : (0 : ℚ≥0) < (1 : ℚ≥0) / (2 : ℚ≥0) := by norm_num
+  have h2_le : (1 : ℚ≥0) / (2 : ℚ≥0) ≤ 1 := by qify; norm_num
   have h4 : (0 : ℚ≥0) < (1 : ℚ≥0) / (2 : ℚ≥0) / (2 : ℚ≥0) := by norm_num
-  have h44 : (1 : ℚ≥0) / (2 : ℚ≥0) / (2 : ℚ≥0) + (1 : ℚ≥0) / (2 : ℚ≥0) / (2 : ℚ≥0) =
-      (1 : ℚ≥0) / (2 : ℚ≥0) := by norm_num
-  have h22 : (1 : ℚ≥0) / (2 : ℚ≥0) + (1 : ℚ≥0) / (2 : ℚ≥0) = 1 := by norm_num
+  have h4_le : (1 : ℚ≥0) / (2 : ℚ≥0) / (2 : ℚ≥0) ≤ 1 := by qify; norm_num
+  have h34 : (0 : ℚ≥0) < (3 : ℚ≥0) / (4 : ℚ≥0) := by norm_num
+  have h142 : (1 : ℚ≥0) / (2 : ℚ≥0) / (2 : ℚ≥0) + (1 : ℚ≥0) / (2 : ℚ≥0) =
+      (3 : ℚ≥0) / (4 : ℚ≥0) := by norm_num
+  have h3414 : (3 : ℚ≥0) / (4 : ℚ≥0) + (1 : ℚ≥0) / (2 : ℚ≥0) / (2 : ℚ≥0) = 1 := by norm_num
   refine hoare_let_new fun px hown ↦ ?_
   simp only [Expr.subst_letIn_ne (by decide : "y" ≠ "x"),
     Expr.subst_letIn_ne (by decide : "z" ≠ "x"),
@@ -221,18 +224,18 @@ theorem sharedBorrowExample_derivable : Hoare emp sharedBorrowExample (fun _ ↦
     Expr.subst_deref, PureExpr.subst_var_ne (by decide : "y" ≠ "x"),
     PureExpr.subst_var_ne (by decide : "z" ≠ "x"),
     Expr.subst_write, PureExpr.subst_val, Expr.subst_free]
-  refine hoare_let_shrBorrow h1 fun py _ _ ↦ ?_
+  refine hoare_let_shrBorrow h1 h1_le fun py ↦ ?_
   simp only [Expr.subst_letIn_ne (by decide : "z" ≠ "y"),
     Expr.subst_shrBorrow, PureExpr.subst_val,
     Expr.subst_seq (by decide : "y" ≠ "_"),
     Expr.subst_deref, PureExpr.subst_var_self,
     PureExpr.subst_var_ne (by decide : "z" ≠ "y"),
     Expr.subst_write, Expr.subst_free]
-  refine Hoare.letIn (hoare_frame_right (Hoare.shrBorrow h2)) (fun rz ↦ ?_)
+  refine Hoare.letIn (hoare_frame_right (Hoare.shrBorrow h2 h2_le)) (fun rz ↦ ?_)
   rw [ex_sepConj]
   refine Hoare.ex fun pz ↦ ?_
   rw [sepConj_assoc]
-  refine hoare_pure_left fun ⟨hrz, _, _⟩ ↦ ?_
+  refine hoare_pure_left fun hrz ↦ ?_
   subst hrz
   simp only [Expr.subst_seq (by decide : "z" ≠ "_"),
     Expr.subst_deref, PureExpr.subst_var_self, PureExpr.subst_val,
@@ -255,7 +258,7 @@ theorem sharedBorrowExample_derivable : Hoare emp sharedBorrowExample (fun _ ↦
         pointsTo pz ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗
         refEnd pz ((1 : ℚ≥0) / 2 / 2) px)
       (hoare_frame_right (R := refEnd py ((1 : ℚ≥0) / 2) px)
-        (hoare_read_drop (p := py) (v := .int 42) h2))
+        (hoare_read_drop (p := py) (v := .int 42) h2 h2_le))
     simpa only [sepConj_assoc] using hstep
   refine hoare_seq (by simpa only [sepConj_assoc] using hread_y) (fun _ ↦ ?_)
   simp only [Expr.subst_seq_discard, Expr.subst_deref, PureExpr.subst_val]
@@ -278,40 +281,51 @@ theorem sharedBorrowExample_derivable : Hoare emp sharedBorrowExample (fun _ ↦
         (R := refEnd pz ((1 : ℚ≥0) / 2 / 2) px ∗
           pointsTo py ((1 : ℚ≥0) / 2) (.int 42) ∗
           refEnd py ((1 : ℚ≥0) / 2) px)
-        (hoare_read_drop (p := pz) (v := .int 42) h4))
+        (hoare_read_drop (p := pz) (v := .int 42) h4 h4_le))
     simpa only [sepConj_assoc] using hstep
   refine hoare_seq hread_z (fun _ ↦ ?_)
-  simp only [Expr.subst_seq_discard, Expr.subst_deref, PureExpr.subst_val]
-  -- Read `*x` using `px ↦^{1/4} 42`
-  refine hoare_seq (hoare_frame_right (hoare_read_drop (p := px) (v := .int 42) h4)) (fun _ ↦ ?_)
   simp only [Expr.subst_seq_discard, Expr.subst_write, PureExpr.subst_val]
-  -- End `z ⇑^{1/4} x`, merge `1/4 + 1/4 = 1/2`, end `y ⇑^{1/2} x`, merge `1/2 + 1/2 = 1`
-  have hvs_z :
+  -- End `y ⇑^{1/2} x`, merge `1/4 + 1/2 = 3/4`, end `z ⇑^{1/4} x`, merge `3/4 + 1/4 = 1`
+  have hreassoc :
+      pointsTo px ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗
+        pointsTo pz ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗
+        refEnd pz ((1 : ℚ≥0) / 2 / 2) px ∗
+        pointsTo py ((1 : ℚ≥0) / 2) (.int 42) ∗
+        refEnd py ((1 : ℚ≥0) / 2) px =
+      (pointsTo px ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗
+        (pointsTo py ((1 : ℚ≥0) / 2) (.int 42) ∗ refEnd py ((1 : ℚ≥0) / 2) px)) ∗
+        (pointsTo pz ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗ refEnd pz ((1 : ℚ≥0) / 2 / 2) px) := by
+    rw [← sepConj_assoc (pointsTo pz ((1 : ℚ≥0) / 2 / 2) (.int 42)),
+      sepConj_comm (pointsTo pz ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗ refEnd pz ((1 : ℚ≥0) / 2 / 2) px),
+      ← sepConj_assoc]
+  have hvs_y :
       pointsTo px ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗
         pointsTo pz ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗
         refEnd pz ((1 : ℚ≥0) / 2 / 2) px ∗
         pointsTo py ((1 : ℚ≥0) / 2) (.int 42) ∗
         refEnd py ((1 : ℚ≥0) / 2) px ⇛
-      pointsTo px ((1 : ℚ≥0) / 2) (.int 42) ∗
-        (pointsTo py ((1 : ℚ≥0) / 2) (.int 42) ∗ refEnd py ((1 : ℚ≥0) / 2) px) := by
+      pointsTo px ((3 : ℚ≥0) / 4) (.int 42) ∗
+        (pointsTo pz ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗ refEnd pz ((1 : ℚ≥0) / 2 / 2) px) := by
     have hstep1 :
-        pointsTo px ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗
-          ((pointsTo pz ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗ refEnd pz ((1 : ℚ≥0) / 2 / 2) px) ∗
-            (pointsTo py ((1 : ℚ≥0) / 2) (.int 42) ∗ refEnd py ((1 : ℚ≥0) / 2) px)) ⇛
-        pointsTo px ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗
-          (pointsTo px ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗
-            (pointsTo py ((1 : ℚ≥0) / 2) (.int 42) ∗ refEnd py ((1 : ℚ≥0) / 2) px)) :=
-      viewShift_frame_left (viewShift_frame_right (ViewShift.refEnd h4))
-    refine ViewShift.trans (ViewShift.subset (by simp only [sepConj_assoc]; exact Set.Subset.rfl))
+        (pointsTo px ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗
+          (pointsTo py ((1 : ℚ≥0) / 2) (.int 42) ∗ refEnd py ((1 : ℚ≥0) / 2) px)) ∗
+          (pointsTo pz ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗ refEnd pz ((1 : ℚ≥0) / 2 / 2) px) ⇛
+        (pointsTo px ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗
+          pointsTo px ((1 : ℚ≥0) / 2) (.int 42)) ∗
+          (pointsTo pz ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗ refEnd pz ((1 : ℚ≥0) / 2 / 2) px) :=
+      viewShift_frame_right (viewShift_frame_left (ViewShift.refEnd h2 h2_le))
+    refine ViewShift.trans (ViewShift.subset (by rw [hreassoc]; exact Assertion.subset_refl _))
       (ViewShift.trans hstep1 (ViewShift.subset ?_))
-    rw [← sepConj_assoc, ← pointsTo_add h4 h4, h44]
-  have hvs_y :
-      pointsTo px ((1 : ℚ≥0) / 2) (.int 42) ∗
-        (pointsTo py ((1 : ℚ≥0) / 2) (.int 42) ∗ refEnd py ((1 : ℚ≥0) / 2) px) ⇛
+    rw [← pointsTo_add h4 h2, h142]
+    exact Assertion.subset_refl _
+  have hvs_z :
+      pointsTo px ((3 : ℚ≥0) / 4) (.int 42) ∗
+        (pointsTo pz ((1 : ℚ≥0) / 2 / 2) (.int 42) ∗ refEnd pz ((1 : ℚ≥0) / 2 / 2) px) ⇛
       pointsTo px 1 (.int 42) := by
-    refine ViewShift.trans (viewShift_frame_left (ViewShift.refEnd h2)) (ViewShift.subset ?_)
-    rw [← pointsTo_add h2 h2, h22]
-  refine hoare_pre_vs (ViewShift.trans hvs_z hvs_y) ?_
+    refine ViewShift.trans (viewShift_frame_left (ViewShift.refEnd h4 h4_le)) (ViewShift.subset ?_)
+    rw [← pointsTo_add h34 h4, h3414]
+    exact Assertion.subset_refl _
+  refine hoare_pre_vs (ViewShift.trans hvs_y hvs_z) ?_
   refine hoare_seq Hoare.write (fun _ ↦ ?_)
   simp only [Expr.subst_free, PureExpr.subst_val]
   exact Hoare.free hown
@@ -323,7 +337,9 @@ theorem recursiveFreezingExample_derivable :
     Hoare emp recursiveFreezingExample (fun _ ↦ emp) := by
   unfold recursiveFreezingExample
   have h1 : (0 : ℚ≥0) < 1 := zero_lt_one
+  have h1_le : (1 : ℚ≥0) ≤ 1 := le_rfl
   have h2 : (0 : ℚ≥0) < (1 : ℚ≥0) / (2 : ℚ≥0) := by norm_num
+  have h2_le : (1 : ℚ≥0) / (2 : ℚ≥0) ≤ 1 := by qify; norm_num
   have h22 : (1 : ℚ≥0) / (2 : ℚ≥0) + (1 : ℚ≥0) / (2 : ℚ≥0) = 1 := by norm_num
   refine hoare_let_new fun pa hown_a ↦ ?_
   simp only [Expr.subst_letIn_ne (by decide : "b" ≠ "a"),
@@ -337,7 +353,7 @@ theorem recursiveFreezingExample_derivable :
     Expr.subst_seq (by decide : "a" ≠ "_"),
     Expr.subst_write, PureExpr.subst_var_ne (by decide : "p" ≠ "a"),
     PureExpr.subst_val, Expr.subst_free]
-  refine hoare_let_mutBorrow fun pb _ _ ↦ ?_
+  refine hoare_let_mutBorrow fun pb ↦ ?_
   simp only [Expr.subst_letIn_ne (by decide : "c" ≠ "b"),
     Expr.subst_letIn_ne (by decide : "d" ≠ "b"),
     Expr.subst_letIn_ne (by decide : "p" ≠ "b"),
@@ -349,7 +365,8 @@ theorem recursiveFreezingExample_derivable :
     PureExpr.subst_val, Expr.subst_free]
   -- Allocate `c := new(pb)` framing `pb ↦ 10 ∗ pb ⇑ pa`
   refine Hoare.letIn
-    (hoare_pre_subset (by rw [emp_sepConj]) (hoare_frame_right (Hoare.new (.ptr pb))))
+    (hoare_pre_subset (by rw [emp_sepConj]; exact Assertion.subset_refl _)
+      (hoare_frame_right (Hoare.new (.ptr pb))))
     (fun rc ↦ ?_)
   rw [ex_sepConj]
   refine Hoare.ex fun pc ↦ ?_
@@ -364,11 +381,11 @@ theorem recursiveFreezingExample_derivable :
     Expr.subst_write, PureExpr.subst_var_ne (by decide : "p" ≠ "c"),
     PureExpr.subst_val, Expr.subst_free]
   -- Shared borrow `d := &*pc` (`d : &&mut i32`)
-  refine Hoare.letIn (hoare_frame_right (Hoare.shrBorrow h1)) (fun rd ↦ ?_)
+  refine Hoare.letIn (hoare_frame_right (Hoare.shrBorrow h1 h1_le)) (fun rd ↦ ?_)
   rw [ex_sepConj]
   refine Hoare.ex fun pd ↦ ?_
   rw [sepConj_assoc]
-  refine hoare_pure_left fun ⟨hrd, _, _⟩ ↦ ?_
+  refine hoare_pure_left fun hrd ↦ ?_
   subst hrd
   simp only [Expr.subst_letIn_ne (by decide : "p" ≠ "d"),
     Expr.subst_deref, PureExpr.subst_var_self,
@@ -391,7 +408,7 @@ theorem recursiveFreezingExample_derivable :
       (R := pointsTo pc ((1 : ℚ≥0) / 2) (.ptr pb))
       (hoare_frame_right
         (R := refEnd pd ((1 : ℚ≥0) / 2) pc ∗ pointsTo pb 1 (.int 10) ∗ refEnd pb 1 pa)
-        (Hoare.read (p := pd) (v := .ptr pb) h2))
+        (Hoare.read (p := pd) (v := .ptr pb) h2 h2_le))
     refine hoare_post_subset (by simpa only [sepConj_assoc] using hstep) (fun rp h hm ↦ ?_)
     have heq :
         pointsTo pc ((1 : ℚ≥0) / 2) (.ptr pb) ∗
@@ -407,12 +424,24 @@ theorem recursiveFreezingExample_derivable :
       ext h'
       simp only [mem_sepConj_iff, mem_pure_iff]
       constructor
-      · rintro ⟨h1', h2', rfl, hp1, h3', h4', rfl, hp2, h5', h6', rfl, ⟨rfl, hrp⟩, hrest⟩
-        exact ⟨0, h1' + (h3' + h6'), by simp, ⟨rfl, hrp⟩, h1', h3' + h6', rfl, hp1,
-          h3', h6', rfl, hp2, hrest⟩
-      · rintro ⟨h0, hrest, rfl, ⟨rfl, hrp⟩, h1', h2', rfl, hp1, h3', h4', rfl, hp2, h5⟩
-        exact ⟨h1', h3' + (0 + h4'), by simp, hp1, h3', 0 + h4', rfl, hp2,
-          0, h4', rfl, ⟨rfl, hrp⟩, h5⟩
+      · rintro ⟨hv, h1', h2', rfl, hp1, hv₂, h3', h4', rfl, hp2, hv₃, h5', h6', rfl,
+          ⟨rfl, hrp⟩, hrest⟩
+        have hv₄ : (h3' + h6').Valid := fun c ↦ by
+          have hle := hv₂ c
+          rw [Finsupp.add_apply, zero_add] at hle
+          exact hle
+        have hv₅ : (h1' + (h3' + h6')).Valid := fun c ↦ by
+          simpa [add_assoc] using hv c
+        exact ⟨hv, 0, h1' + (h3' + h6'), by simp, ⟨rfl, hrp⟩, hv₅, h1', h3' + h6', rfl, hp1,
+          hv₄, h3', h6', rfl, hp2, hrest⟩
+      · rintro ⟨hv, h0, hrest, rfl, ⟨rfl, hrp⟩, hv₅, h1', h2', rfl, hp1, hv₄, h3', h4', rfl,
+          hp2, h5⟩
+        have hv₃ : (0 + h4').Valid := fun c ↦ by
+          simpa using le_trans le_add_self (hv₄ c)
+        have hv₂ : (h3' + (0 + h4')).Valid := fun c ↦ by
+          simpa using hv₄ c
+        exact ⟨hv, h1', h3' + (0 + h4'), by simp, hp1, hv₂, h3', 0 + h4', rfl, hp2,
+          hv₃, 0, h4', rfl, ⟨rfl, hrp⟩, h5⟩
     rw [← heq]
     simpa only [sepConj_assoc] using hm
   refine Hoare.letIn (by simpa only [sepConj_assoc] using hread_d) (fun rp ↦ ?_)
@@ -454,16 +483,19 @@ theorem recursiveFreezingExample_derivable :
         pointsTo pc ((1 : ℚ≥0) / 2) (.ptr pb) ∗
           (pointsTo pc ((1 : ℚ≥0) / 2) (.ptr pb) ∗
             (pointsTo pb 1 (.int 99) ∗ refEnd pb 1 pa)) :=
-      viewShift_frame_left (viewShift_frame_right (ViewShift.refEnd h2))
-    refine ViewShift.trans (ViewShift.subset (by simp only [sepConj_assoc]; exact Set.Subset.rfl))
+      viewShift_frame_left (viewShift_frame_right (ViewShift.refEnd h2 h2_le))
+    refine ViewShift.trans
+      (ViewShift.subset (by simp only [sepConj_assoc]; exact Assertion.subset_refl _))
       (ViewShift.trans hstep1 (ViewShift.subset ?_))
     rw [← sepConj_assoc, ← pointsTo_add h2 h2, h22]
+    exact Assertion.subset_refl _
   refine hoare_pre_vs hvs_c ?_
   refine hoare_seq
-    (hoare_post_subset (hoare_frame_right (Hoare.free hown_c)) (fun _ ↦ by rw [emp_sepConj]))
+    (hoare_post_subset (hoare_frame_right (Hoare.free hown_c))
+      (fun _ ↦ by rw [emp_sepConj]; exact Assertion.subset_refl _))
     (fun _ ↦ ?_)
   simp only [Expr.subst_free, PureExpr.subst_val]
-  refine hoare_pre_vs (ViewShift.refEnd h1) ?_
+  refine hoare_pre_vs (ViewShift.refEnd h1 h1_le) ?_
   exact Hoare.free hown_a
 
 /-- Safety corollary: `mutBorrowExample` evaluates safely from `MachineState.empty`. -/
@@ -502,9 +534,9 @@ theorem shared_borrow_forbids_lender_write_vs {σ : MachineState} {h_p h_f : Fra
   intro hvs
   obtain ⟨σ', h_q, hσ', _, hq, hsplit'⟩ := viewShift_sound hvs σ h_p h_f hσ hp hsplit
   rw [mem_sepConj_iff] at hq
-  obtain ⟨h₁, h₂, rfl, hpt, _⟩ := hq
+  obtain ⟨_, h₁, h₂, rfl, hpt, _⟩ := hq
   rw [mem_pointsTo_iff] at hpt
-  obtain ⟨_, rfl⟩ := hpt
+  obtain ⟨_, _, rfl⟩ := hpt
   have hp_eval := congrArg (fun f : FractionalHeap ↦ f (.pointsTo p v₁)) hsplit'
   rw [MachineState.toFractionalHeap_pointsTo, Finsupp.add_apply, Finsupp.add_apply,
     Finsupp.single_eq_same] at hp_eval
@@ -533,9 +565,9 @@ theorem shared_ref_forbids_write_vs {σ : MachineState} {h_p h_f : FractionalHea
   intro hvs
   obtain ⟨σ', h_q, hσ', _, hq, hsplit'⟩ := viewShift_sound hvs σ h_p h_f hσ hp hsplit
   rw [mem_sepConj_iff] at hq
-  obtain ⟨h₁, h₂, rfl, hpt, _⟩ := hq
+  obtain ⟨_, h₁, h₂, rfl, hpt, _⟩ := hq
   rw [mem_pointsTo_iff] at hpt
-  obtain ⟨_, rfl⟩ := hpt
+  obtain ⟨_, _, rfl⟩ := hpt
   have hp_eval := congrArg (fun f : FractionalHeap ↦ f (.pointsTo p v₁)) hsplit'
   rw [MachineState.toFractionalHeap_pointsTo, Finsupp.add_apply, Finsupp.add_apply,
     Finsupp.single_eq_same] at hp_eval
@@ -799,14 +831,41 @@ theorem nonvacuity_shared_borrow_state :
     σ₁.freshShrPtr_isSharedRef _, σ₂.freshShrPtr_isSharedRef _,
     Ne.symm hpy_ne_px, Ne.symm hpz_ne_px, Ne.symm hpz_ne_py,
     hpx_perm3, hpy_perm3, hpz_perm3, hmass, ?_⟩
+  have hvalid : σ₃.toFractionalHeap.Valid := hσ₃.toFractionalHeap_valid
+  have hvalid₁ :
+      FractionalHeap.Valid
+        ((Finsupp.single (Chunk.pointsTo py (.int 42)) ((1 : ℚ≥0) / 2) +
+            Finsupp.single (Chunk.refEnd py px) ((1 : ℚ≥0) / 2)) +
+          (Finsupp.single (Chunk.pointsTo pz (.int 42)) ((1 : ℚ≥0) / 4) +
+            Finsupp.single (Chunk.refEnd pz px) ((1 : ℚ≥0) / 4))) := fun c ↦ by
+    have hle := hvalid c
+    rw [hheap3, Finsupp.add_apply] at hle
+    exact le_trans le_add_self hle
+  have hvalid₂ :
+      FractionalHeap.Valid
+        (Finsupp.single (Chunk.pointsTo py (.int 42)) ((1 : ℚ≥0) / 2) +
+          Finsupp.single (Chunk.refEnd py px) ((1 : ℚ≥0) / 2)) := fun c ↦ by
+    have hle := hvalid₁ c
+    rw [Finsupp.add_apply] at hle
+    exact le_trans le_self_add hle
+  have hvalid₃ :
+      FractionalHeap.Valid
+        (Finsupp.single (Chunk.pointsTo pz (.int 42)) ((1 : ℚ≥0) / 4) +
+          Finsupp.single (Chunk.refEnd pz px) ((1 : ℚ≥0) / 4)) := fun c ↦ by
+    have hle := hvalid₁ c
+    rw [Finsupp.add_apply] at hle
+    exact le_trans le_add_self hle
   rw [hheap3, mem_sepConj_iff]
-  refine ⟨_, _, rfl, single_mem_pointsTo (by norm_num), ?_⟩
+  refine ⟨by rw [← hheap3]; exact hvalid, _, _, rfl,
+    single_mem_pointsTo (by norm_num) (by qify; norm_num), ?_⟩
   rw [mem_sepConj_iff]
-  refine ⟨_, _, rfl, ?_, ?_⟩
+  refine ⟨hvalid₁, _, _, rfl, ?_, ?_⟩
   · rw [mem_sepConj_iff]
-    exact ⟨_, _, rfl, single_mem_pointsTo (by norm_num), single_mem_refEnd (by norm_num)⟩
+    exact ⟨hvalid₂, _, _, rfl, single_mem_pointsTo (by norm_num) (by qify; norm_num),
+      single_mem_refEnd (by norm_num) (by qify; norm_num)⟩
   · rw [mem_sepConj_iff]
-    exact ⟨_, _, rfl, single_mem_pointsTo (by norm_num), single_mem_refEnd (by norm_num)⟩
+    exact ⟨hvalid₃, _, _, rfl, single_mem_pointsTo (by norm_num) (by qify; norm_num),
+      single_mem_refEnd (by norm_num) (by qify; norm_num)⟩
 
 end Papers.arxiv_2603_28326
 

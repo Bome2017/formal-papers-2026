@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan Nickel, Justo Puerto, Simon Ramoser,
    Alberto Torrejon, "Revisiting transportation problems under Monge costs with applications to
-   the Discrete Ordered Median Problem", arXiv:2602.15151 (v1), https://arxiv.org/abs/2602.15151.
+   the Discrete Ordered Median Problem", arXiv:2602.15151 (v3), https://arxiv.org/abs/2602.15151.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,12 +18,12 @@ import Mathlib.Tactic.FinCases
 /-!
 # Benders Cut Separation and Model-Independent Initialization Bound
 
-This module formalizes the Benders cut-separation procedure (`\label{cut_separation_algo}`,
-Algorithm 4), the closed-form prefix-sum index formulas `(i)-(ii)` for `h_l` and `l_h`, and the
-model-independent initialization lower bound for both formulations `(mDOMP_{sB1})` and
-`(mDOMP_{sB2})` from Section 3.2 of Stefan Nickel, Justo Puerto, Simon Ramoser, and Alberto
-Torrejon, *Revisiting transportation problems under Monge costs with applications to the Discrete
-Ordered Median Problem* (`arXiv:2602.15151` (`v1`)).
+This module formalizes the Benders cut-separation procedure (Algorithm 4), the closed-form
+prefix-sum index formulas `(i)-(ii)` for `h_l` and `l_h`, and the model-independent
+initialization lower bound for both formulations `(mDOMP_{sB1})` and `(mDOMP_{sB2})` from
+Section 3.2 of Stefan Nickel, Justo Puerto, Simon Ramoser, and Alberto Torrejon, *Revisiting
+transportation problems under Monge costs with applications to the Discrete Ordered Median Problem*
+(`arXiv:2602.15151` (`v3`)).
 
 ## Main declarations
 
@@ -62,9 +62,9 @@ Ordered Median Problem* (`arXiv:2602.15151` (`v1`)).
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 3.2 (`lines 596–627`):
-Algorithm 4 (`\label{cut_separation_algo}`, `lines 599–609`), index computation formulas
-`(i)-(ii)` (`lines 611–616`), and the model-independent initialization bound (`lines 622–627`).
+Corresponds to `main.tex`, Section 3.2 (`lines 595–625`):
+Algorithm 4 (`cut_separation_algo`, `lines 598–608`), index computation formulas
+`(i)-(ii)` (`lines 610–615`), and the model-independent initialization bound (`lines 621–625`).
 All proofs rely solely on standard Lean axioms.
 
 ## Formalization Notes
@@ -646,20 +646,20 @@ theorem sepRhsB1_eq_sepRhsB2 {n p : ℕ} {c x : Matrix (Fin n) (Fin n) ℝ} {y :
     vB1_sepRowStart_eq_vB2_sepColEnd hxy hp hc lam]
 
 /-- The separated row-indexed cut `bendersCutB1 c lam (sepRowStart c x)` is a valid
-`Optimization.IsBendersCut` on `pMedianIntSet p c`. -/
+`PaperLib.Optimization.IsBendersCut` on `pMedianIntSet p c`. -/
 theorem isBendersCut_sepB1 {n p : ℕ} {c x : Matrix (Fin n) (Fin n) ℝ} {y : Fin n → ℝ}
     (hxy : (x, y) ∈ pMedianIntSet p c) (hc : ∀ i j, 0 ≤ c i j) {lam : Fin n → ℝ}
     (hlam : Antitone lam) :
-    Optimization.IsBendersCut (pMedianIntSet p c)
+    PaperLib.Optimization.IsBendersCut (pMedianIntSet p c)
       (staircaseSubproblemVal c lam ∘ Prod.fst)
       (fun xy ↦ bendersCutB1 c lam (sepRowStart c x) xy.1) :=
   isBendersCut_bendersCutB1 hc hlam fun hn ↦ sepRowStart_zero hxy hn
 
 /-- The separated column-indexed cut `bendersCutB2 c lam (sepColEnd c x hn)` is a valid
-`Optimization.IsBendersCut` on `pMedianIntSet p c`. -/
+`PaperLib.Optimization.IsBendersCut` on `pMedianIntSet p c`. -/
 theorem isBendersCut_sepB2 {n p : ℕ} {c : Matrix (Fin n) (Fin n) ℝ} (hc : ∀ i j, 0 ≤ c i j)
     {lam : Fin n → ℝ} (hlam : Antitone lam) (x : Matrix (Fin n) (Fin n) ℝ) (hn : 0 < n) :
-    Optimization.IsBendersCut (pMedianIntSet p c)
+    PaperLib.Optimization.IsBendersCut (pMedianIntSet p c)
       (staircaseSubproblemVal c lam ∘ Prod.fst)
       (fun xy ↦ bendersCutB2 c lam (sepColEnd c x hn) xy.1) :=
   isBendersCut_bendersCutB2 hc hlam (sepColEnd c x hn)
@@ -773,10 +773,10 @@ theorem initLowerBound_le_of_mDompSB2Feasible {n p : ℕ} {c x : Matrix (Fin n) 
 /-! ### 4. Non-degenerate `n = 5, p = 2` obnoxious cut-separation witness -/
 
 /-- Non-degenerate `n = 5, p = 2` obnoxious DOMP separation witness using `lamObnoxKRange 5 2`
-(`![1, 1, 0, -1, -1]`) and `ε = 1 / 100`: `theta₀ = initLowerBound c lam = -8` lies strictly
+(`![1, 1, -1, -1, -1]`) and `ε = 1 / 100`: `theta₀ = initLowerBound c lam = -11` lies strictly
 below `dompOptVal c lam 2`, triggers cut separation (`sepShouldAddCut`) for both `(mDOMP_{sB1})`
 and `(mDOMP_{sB2})` at `Y₀ = {0, 1}`, renders `(theta₀, x₀, y₀)` infeasible, and becomes
-feasible once `theta` is updated to `sepRhsB1 c lam x₀ = sepRhsB2 c lam x₀ _ = -5`. -/
+feasible once `theta` is updated to `sepRhsB1 c lam x₀ = sepRhsB2 c lam x₀ _ = -6`. -/
 theorem exists_obnox_cutSeparation_witness :
     let c : Matrix (Fin 5) (Fin 5) ℝ :=
       fun a b ↦ ((Int.natAbs ((a.val : ℤ) - b.val) : ℕ) : ℝ)
@@ -789,10 +789,10 @@ theorem exists_obnox_cutSeparation_witness :
     let eps : ℝ := (1 : ℝ) / 100
     (∀ i j, 0 ≤ c i j) ∧ 0 < numPosCosts c ∧ Antitone lam ∧ 0 < lam 0 ∧ lam 4 < 0 ∧
       (x₀, y₀) ∈ pMedianIntSet 2 c ∧
-      theta₀ = -8 ∧
+      theta₀ = -11 ∧
       theta₀ < dompOptVal c lam 2 ∧
-      sepRhsB1 c lam x₀ = -5 ∧
-      sepRhsB2 c lam x₀ (by decide) = -5 ∧
+      sepRhsB1 c lam x₀ = -6 ∧
+      sepRhsB2 c lam x₀ (by decide) = -6 ∧
       sepShouldAddCut theta₀ (sepRhsB1 c lam x₀) eps ∧
       sepShouldAddCut theta₀ (sepRhsB2 c lam x₀ (by decide)) eps ∧
       ¬ MDompSB1Feasible 2 c lam theta₀ x₀ y₀ ∧
@@ -831,7 +831,7 @@ theorem exists_obnox_cutSeparation_witness :
     fin_cases a <;> fin_cases b <;> simp at hab ⊢
     norm_num
   have hobj₀ : dompCombObj c lam (openedFacilities y₀)
-      (openedFacilities_nonempty hxy₀ (by decide)) = -5 := by
+      (openedFacilities_nonempty hxy₀ (by decide)) = -6 := by
     have hop : openedFacilities y₀ = Y₀ := openedFacilities_indicatorVec Y₀
     have hcomb : dompCombObj c lam (openedFacilities y₀)
         (openedFacilities_nonempty hxy₀ (by decide)) = dompCombObj c lam Y₀ hY₀ := by
@@ -839,9 +839,9 @@ theorem exists_obnox_cutSeparation_witness :
     rw [hcomb, dompCombObj_apply, orderedMedianFun_of_monotone _ ha_mono, ha, Fin.sum_univ_five]
     simp [lam, lamObnoxKRange_apply]
     norm_num
-  have hrhs1 : sepRhsB1 c lam x₀ = -5 :=
+  have hrhs1 : sepRhsB1 c lam x₀ = -6 :=
     (sepRhsB1_eq_dompCombObj hxy₀ (by decide) hc hlam).trans hobj₀
-  have hrhs2 : sepRhsB2 c lam x₀ (by decide) = -5 :=
+  have hrhs2 : sepRhsB2 c lam x₀ (by decide) = -6 :=
     (sepRhsB2_eq_dompCombObj hxy₀ (by decide) hc hlam).trans hobj₀
   have hviol1 : sepShouldAddCut theta₀ (sepRhsB1 c lam x₀) eps := by
     rw [sepShouldAddCut_iff, hrhs1]

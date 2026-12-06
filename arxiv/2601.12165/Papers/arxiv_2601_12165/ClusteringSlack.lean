@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Formalization of two sharpened exponential bounds on `‖cylIrredWavefn q γ b�
 - `norm_sq_cylIrredWavefn_extra_decay_le`: extra `-(1/4) D` decay rate from `4 M ≤ 3 D²`
   (`π(√(2/3) - 1/√2) - 0.04 > 1/4`), yielding `norm_cylWavefn_sub_cylWavefnAB_extra_le` so that the
   polynomial prefactor `d^{3/2}` in Corollary 4.3 is absorbed at large `d` without reducing the
-  clustering rate `C_q(γ) / 6` in Theorem 1.6.
+  clustering rate `C_q(γ) / 6` in Theorem 1.8.
 - `norm_sq_cylIrredWavefn_universal_slack_le`: unified `-(6/5)(N - 1)` particle-count slack for all
   `1 ≤ q`, combining `q ≥ 2` slack (`-(3/2)(N - 1)`) with `q = 1` Pauli strict-monotonicity
   compression (`λ_k - (b_0 + k)`), together with `three_mul_exp_neg_six_fifths_le_one`

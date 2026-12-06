@@ -21,28 +21,28 @@ chain-connectivity theorems of `arXiv:2602.13354v1`:
 * `exists_irr_above_of_le` and `exists_irr_below_of_le`: for $K \le H \le G$, every irreducible
   character of $K$ appears in the restriction of some irreducible character of $H$, and every
   irreducible character of $H$ restricts to contain some irreducible character of $K$.
-* **Theorem 2.1 (`\label{3}`, `connectedInPoset_of_charInner_inf_ne_zero`)**: for a finite
-  $p$-group $G$, $H, K \in \mathcal{S}_{p,e}(G)$, $\alpha \in \mathrm{Irr}(H)$, and
-  $\beta \in \mathrm{Irr}(K)$ with $[\alpha_{H \cap K}, \beta_{H \cap K}] \ne 0$, the pairs
-  $(H, \alpha)$ and $(K, \beta)$ are connected in $\Gamma_{p,e}(G)$.
-* **Theorem 2.2 (`\label{4}`, `connectedInPoset_of_chain_charInner_iInf_ne_zero`)**: for a finite
-  $p$-group $G$ and $L_0, L_1, \dots, L_{n+1} \in \mathcal{S}_{p,e}(G)$ with
-  $K_{n+1} = \bigcap_{i=0}^{n+1} L_i$, if $\alpha_0 \in \mathrm{Irr}(L_0)$ and
-  $\alpha_{n+1} \in \mathrm{Irr}(L_{n+1})$ satisfy
+* **Theorem 2.1 (`An_affirmative_answer.tex:272-274`,
+  `connectedInPoset_of_charInner_inf_ne_zero`)**: for a finite $p$-group $G$,
+  $H, K \in \mathcal{S}_{p,e}(G)$, $\alpha \in \mathrm{Irr}(H)$, and $\beta \in \mathrm{Irr}(K)$
+  with $[\alpha_{H \cap K}, \beta_{H \cap K}] \ne 0$, the pairs $(H, \alpha)$ and $(K, \beta)$
+  are connected in $\Gamma_{p,e}(G)$.
+* **Theorem 2.2 (`An_affirmative_answer.tex:297-299`,
+  `connectedInPoset_of_chain_charInner_iInf_ne_zero`)**: for a finite $p$-group $G$ and
+  $L_0, L_1, \dots, L_{n+1} \in \mathcal{S}_{p,e}(G)$ with $K_{n+1} = \bigcap_{i=0}^{n+1} L_i$,
+  if $\alpha_0 \in \mathrm{Irr}(L_0)$ and $\alpha_{n+1} \in \mathrm{Irr}(L_{n+1})$ satisfy
   $[(\alpha_0)_{K_{n+1}}, (\alpha_{n+1})_{K_{n+1}}] \ne 0$, then $(L_0, \alpha_0)$ is connected
   with $(L_{n+1}, \alpha_{n+1})$ in $\Gamma_{p,e}(G)$.
 
 ## Source correspondence
 
-* Theorems 2.1 (`\label{3}`) and 2.2 (`\label{4}`) in
-  `An_affirmative_answer.tex` (Section 2, lines 272–341).
+* Theorems 2.1 and 2.2 in `An_affirmative_answer.tex` (Section 2, lines 272–341).
 
 ## Formalization notes
 
 * Section 1 of `arXiv:2602.13354v1` (lines 225–228) introduces $G$ as an arbitrary finite group,
-  and Theorems 2.1 (`\label{3}`, line 273) and 2.2 (`\label{4}`, line 298) omit the local
-  hypothesis that $G$ is a finite $p$-group (`IsPGroup p G`), which is explicitly assumed in
-  Lemma 2.1 (line 263) and Theorem 2.3 (line 350) and used in the proof step
+  and Theorems 2.1 (`An_affirmative_answer.tex:273`) and 2.2 (`An_affirmative_answer.tex:298`) omit
+  the local hypothesis that $G$ is a finite $p$-group (`IsPGroup p G`), which is explicitly assumed
+  in Lemma 2.1 (line 263) and Theorem 2.3 (line 350) and used in the proof step
   `(H, \alpha) \le (G, \omega) \ge (K, \beta)` (line 286). See `README.md#formalization-notes`
   and `Papers/arxiv_2602_13354/Witnesses.lean` for compiling counterexamples on `DihedralGroup 3`.
 -/
@@ -129,10 +129,10 @@ section ChainConnectivity
 
 variable {p e : ℕ} {G : Type u} [Group G] [Finite G]
 
-/-- **Theorem 2.1 (`\label{3}`)**: Let $G$ be a finite $p$-group, $H, K \in \mathcal{S}_{p,e}(G)$,
-$\alpha \in \mathrm{Irr}(H)$, and $\beta \in \mathrm{Irr}(K)$ such that
-$[\alpha_{H \cap K}, \beta_{H \cap K}] \ne 0$. Then $(H, \alpha)$ is connected with $(K, \beta)$
-in $\Gamma_{p,e}(G)$. -/
+/-- **Theorem 2.1 (`An_affirmative_answer.tex:272-274`)**: Let $G$ be a finite $p$-group,
+$H, K \in \mathcal{S}_{p,e}(G)$, $\alpha \in \mathrm{Irr}(H)$, and $\beta \in \mathrm{Irr}(K)$
+such that $[\alpha_{H \cap K}, \beta_{H \cap K}] \ne 0$. Then $(H, \alpha)$ is connected with
+$(K, \beta)$ in $\Gamma_{p,e}(G)$. -/
 theorem connectedInPoset_of_charInner_inf_ne_zero (hG : IsPGroup p G)
     {H K : Subgroup G} (hH : H ∈ subgroupsAbove p e G) (hK : K ∈ subgroupsAbove p e G)
     {α : ↥H → ℂ} (hα : α ∈ TauCeti.irreducibleCharacters ℂ ↥H)
@@ -195,7 +195,7 @@ theorem connectedInPoset_of_charInner_inf_ne_zero (hG : IsPGroup p G)
   have hyz : (⟨K, β, hK, hβ⟩ : SubgroupCharPoset p e G) ≤ z := ⟨hK_top, hωB⟩
   exact (connectedInPoset_of_le hxz).trans (connectedInPoset_of_ge hyz)
 
-/-- **Theorem 2.2 (`\label{4}`)**: Let $G$ be a finite $p$-group and
+/-- **Theorem 2.2 (`An_affirmative_answer.tex:297-299`)**: Let $G$ be a finite $p$-group and
 $L_0, L_1, \dots, L_{n+1} \in \mathcal{S}_{p,e}(G)$. Set $K_{n+1} = \bigcap_{i=0}^{n+1} L_i$.
 If $\alpha_0 \in \mathrm{Irr}(L_0)$ and $\alpha_{n+1} \in \mathrm{Irr}(L_{n+1})$ satisfy
 $[(\alpha_0)_{K_{n+1}}, (\alpha_{n+1})_{K_{n+1}}] \ne 0$, then $(L_0, \alpha_0)$ is connected

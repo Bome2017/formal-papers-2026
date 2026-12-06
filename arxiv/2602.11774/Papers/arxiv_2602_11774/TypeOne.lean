@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module formalizes Proposition 1, its greatest-common-divisor intermediates, and the
 fixed-`(p, k)` reduction to two unit fractions for Type I Erdős–Straus solutions from
 `Perhaps.tex` (`arXiv:2602.11774v1`, lines 83–101), built over
-`PaperLib.NumberTheory.ErdosStraus.Basic` under standard Lean axioms.
+`PaperLib.NumberTheory.Diophantine.ErdosStraus.Basic` under standard Lean axioms.
 
 ## Main declarations
 

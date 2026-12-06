@@ -28,41 +28,41 @@ precoding under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2605.23260».PrecoderScheme` and `Papers.«arxiv-2605.23260».effectiveDim`:
+* `Papers.arxiv_2605_23260.PrecoderScheme` and `Papers.arxiv_2605_23260.effectiveDim`:
   linear precoding scheme tag (`.mrt` or `.zf`) and effective desired-signal dimension
   $M_{\mathrm{eff}} = M$ for MRT and $M_{\mathrm{eff}} = M - U + 1$ for ZF.
-* `Papers.«arxiv-2605.23260».hasLaw_sir_betaPrimeMeasure`,
-  `Papers.«arxiv-2605.23260».hasLaw_mrtSir_betaPrimeMeasure`,
-  `Papers.«arxiv-2605.23260».hasLaw_zfSir_betaPrimeMeasure`, and
-  `Papers.«arxiv-2605.23260».betaPrimePDFReal_eq_div_beta`:
+* `Papers.arxiv_2605_23260.hasLaw_sir_betaPrimeMeasure`,
+  `Papers.arxiv_2605_23260.hasLaw_mrtSir_betaPrimeMeasure`,
+  `Papers.arxiv_2605_23260.hasLaw_zfSir_betaPrimeMeasure`, and
+  `Papers.arxiv_2605_23260.betaPrimePDFReal_eq_div_beta`:
   Beta-prime law and density of the per-port SIR $X_{u,k} = U_k / V_k$ from independent Gamma
   desired-signal and interference powers.
-* `Papers.«arxiv-2605.23260».singlePortOutage`, `Papers.«arxiv-2605.23260».mrtSirCdf`,
-  `Papers.«arxiv-2605.23260».zfSirCdf`, `Papers.«arxiv-2605.23260».schemeSirCdf`,
-  `Papers.«arxiv-2605.23260».prob_lt_eq_singlePortOutage`, and
-  `Papers.«arxiv-2605.23260».prob_ge_eq_one_sub_singlePortOutage`:
+* `Papers.arxiv_2605_23260.singlePortOutage`, `Papers.arxiv_2605_23260.mrtSirCdf`,
+  `Papers.arxiv_2605_23260.zfSirCdf`, `Papers.arxiv_2605_23260.schemeSirCdf`,
+  `Papers.arxiv_2605_23260.prob_lt_eq_singlePortOutage`, and
+  `Papers.arxiv_2605_23260.prob_ge_eq_one_sub_singlePortOutage`:
   per-port SIR CDF and outage probability $I_{\gamma/(1+\gamma)}(a, b)$ together with exact
   measure-theoretic probability identities.
-* `Papers.«arxiv-2605.23260».regularizedIncompleteBeta_nat_eq_one_sub_sum`,
-  `Papers.«arxiv-2605.23260».singlePortOutage_nat_eq_finiteSum`,
-  `Papers.«arxiv-2605.23260».mrtSirCdf_eq_finiteSum`,
-  `Papers.«arxiv-2605.23260».zfSirCdf_eq_finiteSum`, and
-  `Papers.«arxiv-2605.23260».mrtSirCdf_lt_zfSirCdf`:
+* `Papers.arxiv_2605_23260.regularizedIncompleteBeta_nat_eq_one_sub_sum`,
+  `Papers.arxiv_2605_23260.singlePortOutage_nat_eq_finiteSum`,
+  `Papers.arxiv_2605_23260.mrtSirCdf_eq_finiteSum`,
+  `Papers.arxiv_2605_23260.zfSirCdf_eq_finiteSum`, and
+  `Papers.arxiv_2605_23260.mrtSirCdf_lt_zfSirCdf`:
   closed-form finite-sum binomial representations of the incomplete Beta and per-port SIR CDFs
   and strict stochastic dominance of MRT over ZF per-port SIR.
-* `Papers.«arxiv-2605.23260».rhoU`, `Papers.«arxiv-2605.23260».decomposedGain`,
-  `Papers.«arxiv-2605.23260».integral_decomposedGain`,
-  `Papers.«arxiv-2605.23260».variance_decomposedGain`,
-  `Papers.«arxiv-2605.23260».covariance_decomposedGain`, and
-  `Papers.«arxiv-2605.23260».covariance_decomposedGain_div_eq_rhoU`:
+* `Papers.arxiv_2605_23260.rhoU`, `Papers.arxiv_2605_23260.decomposedGain`,
+  `Papers.arxiv_2605_23260.integral_decomposedGain`,
+  `Papers.arxiv_2605_23260.variance_decomposedGain`,
+  `Papers.arxiv_2605_23260.covariance_decomposedGain`, and
+  `Papers.arxiv_2605_23260.covariance_decomposedGain_div_eq_rhoU`:
   cross-port desired-signal gain correlation $\rho_U(k, \ell)$ and its common-component additive
   Gamma model.
-* `Papers.«arxiv-2605.23260».rhoX`, `Papers.«arxiv-2605.23260».linearizedSirVar`,
-  `Papers.«arxiv-2605.23260».linearizedSirCov`, `Papers.«arxiv-2605.23260».mrtRhoX`,
-  `Papers.«arxiv-2605.23260».zfRhoX`, `Papers.«arxiv-2605.23260».rhoX_lt_rhoX_iff`,
-  `Papers.«arxiv-2605.23260».mrtRhoX_lt_zfRhoX_iff`,
-  `Papers.«arxiv-2605.23260».mrtRhoX_lt_zfRhoX_benchmark_M8_U4`, and
-  `Papers.«arxiv-2605.23260».counterexample_mrtRhoX_gt_zfRhoX_M4_U4`:
+* `Papers.arxiv_2605_23260.rhoX`, `Papers.arxiv_2605_23260.linearizedSirVar`,
+  `Papers.arxiv_2605_23260.linearizedSirCov`, `Papers.arxiv_2605_23260.mrtRhoX`,
+  `Papers.arxiv_2605_23260.zfRhoX`, `Papers.arxiv_2605_23260.rhoX_lt_rhoX_iff`,
+  `Papers.arxiv_2605_23260.mrtRhoX_lt_zfRhoX_iff`,
+  `Papers.arxiv_2605_23260.mrtRhoX_lt_zfRhoX_benchmark_M8_U4`, and
+  `Papers.arxiv_2605_23260.counterexample_mrtRhoX_gt_zfRhoX_M4_U4`:
   first-order Taylor linearized cross-port SIR correlation $\rho_X(k, \ell)$ and the exact
   regime characterization comparing MRT and ZF cross-port SIR correlation.
 
@@ -77,7 +77,7 @@ precoding under standard Lean axioms.
   `mrtSirCdf_lt_zfSirCdf`.
 * Section IV.A, Eq. (39) & effective dimension display: `PrecoderScheme`, `effectiveDim`,
   `schemeSirCdf`.
-* Section IV.C, Lemmas 1–2, Eqs. (42)–(43) & Appendices B–C, Eqs. (68)–(85): `rhoU`,
+* Section IV.C, Lemmas 1–2, Eqs. (42)–(43) & Appendices B–C, Eqs. (65)–(88): `rhoU`,
   `decomposedGain`, `integral_of_hasLaw_gammaMeasure_unit`,
   `variance_of_hasLaw_gammaMeasure_unit`, `integral_sq_of_hasLaw_gammaMeasure_unit`,
   `integral_sq_div_variance_of_hasLaw_gammaMeasure_unit`, `integral_decomposedGain`,
@@ -86,7 +86,7 @@ precoding under standard Lean axioms.
   `linearizedSirCov_div_sqrt_var_eq`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -102,10 +102,10 @@ zero-forcing (`.zf`). -/
 inductive PrecoderScheme : Type
   | mrt
   | zf
-  deriving DecidableEq, Repr
 
 /-- Effective desired-signal dimension $M_{\mathrm{eff}}$ determined by the linear precoder:
 $M$ for MRT and $M - U + 1$ for ZF. -/
+@[expose, nolint defsWithUnderscore]
 def effectiveDim (scheme : PrecoderScheme) (M U : ℕ) : ℕ :=
   match scheme with
   | .mrt => M
@@ -203,6 +203,7 @@ theorem betaPrimePDFReal_eq_div_beta {a b x : ℝ} (ha : 0 < a) (hb : 0 < b) (hx
 /-- Single-port SIR cumulative distribution function (outage probability)
 $F_X(\gamma) = I_{\gamma / (1 + \gamma)}(a, b)$ for Beta-prime shape parameters $(a, b)$ and SIR
 threshold $\gamma$. -/
+@[expose, nolint defsWithUnderscore]
 def singlePortOutage (a b gamma : ℝ) : ℝ :=
   TauCeti.regularizedIncompleteBeta a b (gamma / (1 + gamma))
 
@@ -213,6 +214,7 @@ theorem singlePortOutage_def (a b gamma : ℝ) :
 
 /-- Per-port SIR cumulative distribution function $F_X^{\mathrm{MRT}}(\gamma) =
 I_{\gamma / (1 + \gamma)}(M, L)$ under MRT precoding. -/
+@[expose, nolint defsWithUnderscore]
 def mrtSirCdf (M L : ℕ) (gamma : ℝ) : ℝ :=
   singlePortOutage (M : ℝ) (L : ℝ) gamma
 
@@ -222,6 +224,7 @@ theorem mrtSirCdf_def (M L : ℕ) (gamma : ℝ) :
 
 /-- Per-port SIR cumulative distribution function $F_X^{\mathrm{ZF}}(\gamma) =
 I_{\gamma / (1 + \gamma)}(M - U + 1, L)$ under ZF precoding. -/
+@[expose, nolint defsWithUnderscore]
 def zfSirCdf (M U L : ℕ) (gamma : ℝ) : ℝ :=
   singlePortOutage ((M - U + 1 : ℕ) : ℝ) (L : ℝ) gamma
 
@@ -232,6 +235,7 @@ theorem zfSirCdf_def (M U L : ℕ) (gamma : ℝ) :
 /-- Unified per-port SIR cumulative distribution function
 $P_{\mathrm{out}}^{(1)}(\gamma) = I_{\gamma / (1 + \gamma)}(M_{\mathrm{eff}}, L)$ parameterized
 by the precoding scheme. -/
+@[expose, nolint defsWithUnderscore]
 def schemeSirCdf (scheme : PrecoderScheme) (M U L : ℕ) (gamma : ℝ) : ℝ :=
   singlePortOutage (effectiveDim scheme M U : ℝ) (L : ℝ) gamma
 
@@ -495,6 +499,7 @@ theorem mrtSirCdf_lt_zfSirCdf {M U L : ℕ} {gamma : ℝ}
 /-- Approximate cross-port correlation coefficient of the desired-signal gains $U_k$ and
 $U_\ell$ between ports $k$ and $\ell$:
 $\rho_U(k, \ell) = \mu_k^2 \mu_\ell^2 \frac{M_{\mathrm{eff}}}{M_{\mathrm{eff}} + L}$. -/
+@[expose, nolint defsWithUnderscore]
 def rhoU (mu_k mu_l M_eff L : ℝ) : ℝ :=
   mu_k ^ 2 * mu_l ^ 2 * (M_eff / (M_eff + L))
 
@@ -555,6 +560,7 @@ theorem rhoU_strictMono_M_eff {mu_k mu_l m₁ m₂ L : ℝ}
 /-- Common-component additive model for the per-port desired-signal power:
 $U_k = \mu_k^2 S_{\mathrm{c}} + S_k$, where $S_{\mathrm{c}}$ is the shared common-component
 power and $S_k$ is the port-specific local scattering power. -/
+@[expose, nolint defsWithUnderscore]
 def decomposedGain {Ω : Type*} (mu_k : ℝ) (S_c S_k : Ω → ℝ) (ω : Ω) : ℝ :=
   mu_k ^ 2 * S_c ω + S_k ω
 
@@ -701,6 +707,7 @@ theorem covariance_decomposedGain_div_eq_rhoU {Ω : Type*} [MeasurableSpace Ω] 
 
 /-- Approximate cross-port SIR correlation coefficient between fluid-antenna ports $k$ and $\ell$:
 $\rho_X(k, \ell) = \rho_U(k, \ell) \frac{L}{L + M_{\mathrm{eff}} + 1}$. -/
+@[expose, nolint defsWithUnderscore]
 def rhoX (mu_k mu_l M_eff L : ℝ) : ℝ :=
   rhoU mu_k mu_l M_eff L * (L / (L + M_eff + 1))
 
@@ -743,6 +750,7 @@ around the mean interference $\bar{V}$:
 $\mathrm{Var}_{\mathrm{lin}}(X_{u,k}) = \frac{\mathrm{Var}(U_k)}{\bar{V}^2}
 \left(1 + \frac{\mathrm{Var}(V_k)}{\bar{V}^2}
 \frac{\mathbb{E}[U_k^2]}{\mathrm{Var}(U_k)}\right)$. -/
+@[expose, nolint defsWithUnderscore]
 def linearizedSirVar (varU meanU2 meanV varV : ℝ) : ℝ :=
   (varU / meanV ^ 2) * (1 + (varV / meanV ^ 2) * (meanU2 / varU))
 
@@ -754,6 +762,7 @@ theorem linearizedSirVar_def (varU meanU2 meanV varV : ℝ) :
 /-- First-order Taylor linearized cross-covariance functional of the per-port SIRs
 $X_{u,k} = U_k / V_k$ and $X_{u,\ell} = U_\ell / V_\ell$ around the mean interference $\bar{V}$:
 $\mathrm{Cov}_{\mathrm{lin}}(X_{u,k}, X_{u,\ell}) = \mathrm{Cov}(U_k, U_\ell) / \bar{V}^2$. -/
+@[expose, nolint defsWithUnderscore]
 def linearizedSirCov (covU meanV : ℝ) : ℝ :=
   covU / meanV ^ 2
 
@@ -817,6 +826,7 @@ theorem linearizedSirCorr_eq_rhoX (mu_k mu_l : ℝ) {M_eff L : ℝ}
 
 /-- Cross-port SIR correlation coefficient $\rho_X^{\mathrm{MRT}}(k, \ell)$ under MRT precoding
 ($M_{\mathrm{eff}} = M$). -/
+@[expose, nolint defsWithUnderscore]
 def mrtRhoX (mu_k mu_l : ℝ) (M L : ℕ) : ℝ :=
   rhoX mu_k mu_l (M : ℝ) (L : ℝ)
 
@@ -826,6 +836,7 @@ theorem mrtRhoX_def (mu_k mu_l : ℝ) (M L : ℕ) :
 
 /-- Cross-port SIR correlation coefficient $\rho_X^{\mathrm{ZF}}(k, \ell)$ under ZF precoding
 ($M_{\mathrm{eff}} = M - U + 1$). -/
+@[expose, nolint defsWithUnderscore]
 def zfRhoX (mu_k mu_l : ℝ) (M U L : ℕ) : ℝ :=
   rhoX mu_k mu_l ((M - U + 1 : ℕ) : ℝ) (L : ℝ)
 

@@ -46,35 +46,35 @@ and Worst Case Behavior* (`arXiv:2601.20039`).
 ## Source correspondence
 
 `main.tex` (`arXiv:2601.20039`):
-- `\label{LM:meeting-count}` (§5.1): `meetingSubsets`, `card_meetingSubsets_le_of_disjoint_last`.
-- `\label{PR:meeting-probability}` (§5.1): `card_meetingSubsets_le_of_pairwiseDisjoint`,
+- Lemma 5.2 (§5.1): `meetingSubsets`, `card_meetingSubsets_le_of_disjoint_last`.
+- Proposition 5.1 (§5.1): `card_meetingSubsets_le_of_pairwiseDisjoint`,
   `uniformOn_meeting_ge_of_pairwiseDisjoint`,
   `sum_bernoulliWeight_meeting_eq_prod_of_pairwiseDisjoint`,
   `bernoulliExpectation_meeting_ge_of_pairwiseDisjoint`,
   `setBernoulli_real_meeting_eq_prod_of_pairwiseDisjoint`,
   `setBernoulli_real_meeting_ge_of_pairwiseDisjoint`.
-- `\label{PR:edges-fraction-avg}` (§5.2): `bernoulliExpectation_confinedEdges_div_ge`,
+- Proposition 5.5 (§5.2): `bernoulliExpectation_confinedEdges_div_ge`,
   `integral_setBernoulli_confinedEdges_div_ge`,
   `bernoulliExpectation_confinedEdges_div_ge_grouped`,
   `integral_setBernoulli_confinedEdges_div_ge_grouped`.
-- `\label{RM:edges-frac-avg-regular}` (§5.2) & `\label{PR:edge_fraction_show}` (§1.3.4):
+- Remark 5.7 (§5.2) & Proposition 1.16 (§1.3.4):
   `bernoulliExpectation_confinedEdges_div_ge_regular`,
   `integral_setBernoulli_confinedEdges_div_ge_regular`.
-- `\label{LM:Markov-modified}` (§5.2): `prob_ge_expectation_sub_two_mul_and_event_pos`,
+- Lemma 5.8 (§5.2): `prob_ge_expectation_sub_two_mul_and_event_pos`,
   `exists_mem_ge_expectation_sub_two_mul`, `exists_bernoulli_ge_expectation_sub_two_mul`.
-- `\label{LM:vertex-flatification}` (§5.3): `card_filter_degree_gt_le`,
+- Lemma 5.16 (§5.3): `card_filter_degree_gt_le`,
   `card_filter_degree_gt_lt`, `exists_vertex_rewiring`.
-- `\label{LM:edge-flatification}` (§5.3): `exists_edge_rewiring`.
+- Lemma 5.17 (§5.3): `exists_edge_rewiring`.
 
 ## Formalization notes
 
-1. In `arXiv:2601.20039`, `\label{PR:edge_fraction_show}` (`\label{EQ:extra_density}`, §1.3.4)
+1. In `arXiv:2601.20039`, Proposition 1.16 (Eq. (1.5), §1.3.4)
    omits the `(1 - γ)` factor multiplying `(1 - (1 - γ)^(d - 1))^(d / r)` present in
-   `\label{PR:edges-fraction-avg}` and `\label{RM:edges-frac-avg-regular}`; without `(1 - γ)`, the
+   Proposition 5.5 and Remark 5.7; without `(1 - γ)`, the
    bound exceeds `1` as `γ → 1⁻`. The regular bounds proved here include `(1 - γ)`.
-2. In `\label{LM:Markov-modified}` (§5.2), `0 ≤ b ≤ 1` allows `b = 1` with `P(S) = 0`, where
+2. In Lemma 5.8 (§5.2), `0 ≤ b ≤ 1` allows `b = 1` with `P(S) = 0`, where
    `P((X ≥ a - 2 b) ∧ S) = 0`; the sharp domain `0 ≤ b < 1` is enforced here.
-3. In the proof of `\label{LM:edge-flatification}` (§5.3), incidences may be added to hyperedges
+3. In the proof of Lemma 5.17 (§5.3), incidences may be added to hyperedges
    `e ∈ E \ E₀` with `|e| < k ≤ K`, so `H.inc e ⊆ H'.inc e` holds rather than equality, which
    still implies `confinedEdges H' A \ E₀ ⊆ confinedEdges H A`.
 -/

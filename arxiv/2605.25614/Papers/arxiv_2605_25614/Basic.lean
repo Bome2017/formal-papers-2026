@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. S. T. Long, N. M. Nam, "On the Strong
-   Quasiconvexity of Norms and Distance Functions", arXiv:2605.25614,
+   Quasiconvexity of Norms and Distance Functions", arXiv:2605.25614v2,
    https://arxiv.org/abs/2605.25614. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Convex.Midpoint
 # Preliminaries on Norms, Distance Functions, Strong Quasiconvexity, and Horizon Cones
 
 This module formalizes Section 1 (Introduction and Preliminaries) of V. S. T. Long and
-N. M. Nam, *On the Strong Quasiconvexity of Norms and Distance Functions* (`arXiv:2605.25614`),
+N. M. Nam, *On the Strong Quasiconvexity of Norms and Distance Functions* (`arXiv:2605.25614v2`),
 under standard Lean axioms.
 
 It establishes the foundational ambient carriers and preliminary results used throughout the
@@ -82,7 +82,7 @@ paper on the Euclidean space `EuclideanSpace ℝ (Fin n)` and general real norme
 
 ## Source correspondence
 
-Read against `Nam_Writing.tex` (Section 1, lines 83–160):
+Read against `LN-Strong_quasiconvexity-260828_to_Arxiv.tex` (Section 1, lines 83–160):
 * Lines 101–109 (`ℓ_p`-norms, balls `𝔹^p[c; r]`, `𝔹^p_r`, and spheres `𝕊^p[c; r]`, `𝕊^p_r`):
   `toPiLp`, `lpNorm`, `lpSeminorm`, `norm_le_lpNorm`, `seminorm_le_sum_mul_norm`,
   `continuous_seminorm_euclidean`, `vec2`, `lpClosedBall`, `lpSphere`, `lpClosedBallZero`,
@@ -90,13 +90,13 @@ Read against `Nam_Writing.tex` (Section 1, lines 83–160):
 * Lines 110–116 (distance function `d_Ω` associated with an arbitrary norm): `normDist`,
   `normDist_normSeminorm`, `normDist_lpClosedBallZero_eq_max`, `infDist_closedBall_zero_eq_max`,
   `infDist_closedBall_eq_max`.
-* Definition 1.1 (`\label{defquasiconvex}`, lines 119–125): `IsSigmaQuasiconvexERealOn`,
+* Definition 1.1 (lines 119–125): `IsSigmaQuasiconvexERealOn`,
   `IsSigmaStronglyQuasiconvexERealOn`, `IsSigmaQuasiconvexOn`, `IsSigmaStronglyQuasiconvexOn`,
   `isSigmaQuasiconvexOn_iff_strongQuasiconvexOn`,
   `isSigmaStronglyQuasiconvexOn_iff_strongQuasiconvexOn`, `IsSigmaStronglyQuasiconvexOn.closure`.
 * Definition 1.2 and basepoint independence (lines 128–138): `horizonConeAt`, `horizonCone`,
   `horizonConeAt_eq_horizonCone`, `horizonConeAt_eq_of_mem`.
-* Theorem 1.3 (`\label{thm:midpoint-jensen}`, lines 142–156): `convexOn_Icc_of_midpoint`,
+* Theorem 1.3 (lines 142–156): `convexOn_Icc_of_midpoint`,
   `apply_combo_le_of_midpoint_Icc`.
 
 ## Formalization Notes
@@ -104,7 +104,7 @@ Read against `Nam_Writing.tex` (Section 1, lines 83–160):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -119,6 +119,7 @@ section LpNormAndBalls
 
 /-- Canonical linear equivalence identifying `EuclideanSpace ℝ (Fin n)` with
 `PiLp p (fun _ : Fin n ↦ ℝ)` via the underlying coordinate space `Fin n → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def toPiLp (p : ℝ≥0∞) {n : ℕ} : EuclideanSpace ℝ (Fin n) ≃ₗ[ℝ] PiLp p (fun _ : Fin n ↦ ℝ) :=
   (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).trans (WithLp.linearEquiv p ℝ (Fin n → ℝ)).symm
 
@@ -136,6 +137,7 @@ theorem toPiLp_two {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : toPiLp 2 x = x :
 
 /-- The `ℓ_p`-quantity `‖x‖_p` on `EuclideanSpace ℝ (Fin n)`, defined as the `PiLp p` norm of
 `toPiLp p x`. For `1 ≤ p`, this is the standard `ℓ_p`-norm on `ℝ^n`. -/
+@[expose, nolint defsWithUnderscore]
 def lpNorm (p : ℝ≥0∞) {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ‖toPiLp p x‖
 
@@ -272,6 +274,7 @@ theorem norm_le_lpNorm {p : ℝ≥0∞} {n : ℕ} (hp1 : 1 ≤ p) (hp2 : p ≤ 2
       _ = lpNorm p x := mul_one _
 
 /-- The `ℓ_p`-norm on `EuclideanSpace ℝ (Fin n)` for `1 ≤ p`, bundled as a `Seminorm`. -/
+@[expose, nolint defsWithUnderscore]
 def lpSeminorm (n : ℕ) (p : ℝ≥0∞) (hp : 1 ≤ p) : Seminorm ℝ (EuclideanSpace ℝ (Fin n)) :=
   have : Fact (1 ≤ p) := ⟨hp⟩
   (normSeminorm ℝ (PiLp p (fun _ : Fin n ↦ ℝ))).comp (toPiLp p).toLinearMap
@@ -332,6 +335,7 @@ theorem continuous_seminorm_euclidean {n : ℕ} (N : Seminorm ℝ (EuclideanSpac
   exact habs.trans (seminorm_le_sum_mul_norm N (x - y))
 
 /-- Coordinate constructor `(u, v)` in the Euclidean plane `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose, nolint defsWithUnderscore]
 def vec2 (u v : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![u, v]
 
@@ -386,21 +390,25 @@ theorem lpNorm_top_vec2 (u v : ℝ) : lpNorm ⊤ (vec2 u v) = max |u| |v| := by
 
 /-- The closed `ℓ_p`-ball `{x | lpNorm p (x - c) ≤ r}` in `EuclideanSpace ℝ (Fin n)` with center
 `c` and radius `r`. -/
+@[expose, nolint defsWithUnderscore]
 def lpClosedBall (p : ℝ≥0∞) {n : ℕ} (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {x | lpNorm p (x - c) ≤ r}
 
 /-- The `ℓ_p`-sphere `{x | lpNorm p (x - c) = r}` in `EuclideanSpace ℝ (Fin n)` with center `c`
 and radius `r`. -/
+@[expose, nolint defsWithUnderscore]
 def lpSphere (p : ℝ≥0∞) {n : ℕ} (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {x | lpNorm p (x - c) = r}
 
 /-- The closed `ℓ_p`-ball centered at the origin with radius `r` in `EuclideanSpace ℝ (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 def lpClosedBallZero (p : ℝ≥0∞) {n : ℕ} (r : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   lpClosedBall p 0 r
 
 /-- The `ℓ_p`-sphere centered at the origin with radius `r` in `EuclideanSpace ℝ (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 def lpSphereZero (p : ℝ≥0∞) {n : ℕ} (r : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   lpSphere p 0 r
 
@@ -550,6 +558,7 @@ section NormDist
 
 /-- The distance function `d_Ω(x) = inf {N(x - y) | y ∈ Ω}` associated with a seminorm `N` and a
 subset `Ω` of `EuclideanSpace ℝ (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 def normDist {n : ℕ} (N : Seminorm ℝ (EuclideanSpace ℝ (Fin n)))
     (Ω : Set (EuclideanSpace ℝ (Fin n))) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   sInf ((fun y ↦ N (x - y)) '' Ω)
@@ -688,6 +697,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 and convex, `0 ≤ σ`, and for all `x, y ∈ C` and `lam ∈ (0, 1)`,
 `f (lam • x + (1 - lam) • y) ≤ max (f x) (f y) - σ / 2 * lam * (1 - lam) * ‖x - y‖ ^ 2` in `EReal`.
 -/
+@[expose, nolint defsWithUnderscore]
 def IsSigmaQuasiconvexERealOn (C : Set E) (σ : ℝ) (f : E → EReal) : Prop :=
   C.Nonempty ∧ Convex ℝ C ∧ 0 ≤ σ ∧
     ∀ ⦃x⦄, x ∈ C → ∀ ⦃y⦄, y ∈ C → ∀ ⦃lam : ℝ⦄, 0 < lam → lam < 1 →
@@ -695,12 +705,14 @@ def IsSigmaQuasiconvexERealOn (C : Set E) (σ : ℝ) (f : E → EReal) : Prop :=
         max (f x) (f y) - ((σ / 2 * lam * (1 - lam) * ‖x - y‖ ^ 2 : ℝ) : EReal)
 
 /-- Extended-real `σ`-strong quasiconvexity on `C`: `0 < σ` and `f` is `σ`-quasiconvex on `C`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSigmaStronglyQuasiconvexERealOn (C : Set E) (σ : ℝ) (f : E → EReal) : Prop :=
   0 < σ ∧ IsSigmaQuasiconvexERealOn C σ f
 
 /-- Real-valued `σ`-quasiconvexity on a subset `C` of a real normed space `E`: `C` is nonempty and
 convex, `0 ≤ σ`, and for all `x, y ∈ C` and `lam ∈ (0, 1)`,
 `f (lam • x + (1 - lam) • y) ≤ max (f x) (f y) - σ / 2 * lam * (1 - lam) * ‖x - y‖ ^ 2`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSigmaQuasiconvexOn (C : Set E) (σ : ℝ) (f : E → ℝ) : Prop :=
   C.Nonempty ∧ Convex ℝ C ∧ 0 ≤ σ ∧
     ∀ ⦃x⦄, x ∈ C → ∀ ⦃y⦄, y ∈ C → ∀ ⦃lam : ℝ⦄, 0 < lam → lam < 1 →
@@ -708,6 +720,7 @@ def IsSigmaQuasiconvexOn (C : Set E) (σ : ℝ) (f : E → ℝ) : Prop :=
         max (f x) (f y) - σ / 2 * lam * (1 - lam) * ‖x - y‖ ^ 2
 
 /-- Real-valued `σ`-strong quasiconvexity on `C`: `0 < σ` and `f` is `σ`-quasiconvex on `C`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSigmaStronglyQuasiconvexOn (C : Set E) (σ : ℝ) (f : E → ℝ) : Prop :=
   0 < σ ∧ IsSigmaQuasiconvexOn C σ f
 
@@ -869,11 +882,13 @@ end SigmaQuasiconvex
 section HorizonCone
 
 /-- The horizon cone `C_∞(x) = {v ∈ E | ∀ t ≥ 0, x + t • v ∈ C}` of a subset `C` at a point `x`. -/
+@[expose, nolint defsWithUnderscore]
 def horizonConeAt {E : Type*} [AddCommMonoid E] [Module ℝ E] (C : Set E) (x : E) : Set E :=
   {v : E | ∀ t : ℝ, 0 ≤ t → x + t • v ∈ C}
 
 /-- The basepoint-free horizon (recession) cone `C_∞` of a subset `C`, given as the carrier set of
 `Set.recessionCone ℝ C`. -/
+@[expose, nolint defsWithUnderscore]
 def horizonCone {E : Type*} [AddCommMonoid E] [Module ℝ E] (C : Set E) : Set E :=
   (Set.recessionCone ℝ C : Set E)
 

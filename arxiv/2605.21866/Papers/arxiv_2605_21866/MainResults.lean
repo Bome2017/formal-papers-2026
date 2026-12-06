@@ -55,11 +55,11 @@ and Lucas Reis, *Graphs from quadratic forms and vector spaces over finite field
 ## Source correspondence
 
 Corresponds to `godard-reis.tex` (`arXiv:2605.21866v1`):
-- `\label{thm:main}` and `\label{eq:near}` (lines 123–141, proved in Section 4.2 lines 312–331):
+- Theorem 1.3 and Eq. (1) (`lines 123–141`, proved in Section 4.2 `lines 312–331`):
   `QuadraticSubspaceGraph.thm_main`, `QuadraticSubspaceGraph.thm_main_general`.
-- Section 5 connectivity threshold $s(4) = 3$ (lines 363–367):
+- Section 5 connectivity threshold $s(4) = 3$ (`lines 363–367`):
   `QuadraticSubspaceGraph.connectivity_threshold_finrank_four`.
-- Simultaneous non-vacuity across `\label{thm:first}`, `\label{thm:main}`, and `\label{thm:diam}`:
+- Simultaneous non-vacuity across Theorem 1.2, Theorem 1.3, and Theorem 1.5:
   `QuadraticSubspaceGraph.joint_nonvacuity_galoisField_three_four`.
 -/
 

@@ -113,6 +113,7 @@ theorem bouquetHagelAccel_rescaled_sol {w : ℝ} (hw : w ≠ 0) {g z : ℝ → �
     (hz : IsGlobalSecondOrderSol (bouquetHagelAccel w g) z) :
     IsGlobalSecondOrderSol (bouquetHagelAccel 1 (fun t ↦ w⁻¹ ^ 2 * g (t / w)))
       (fun t ↦ z (t / w)) := by
+  rw [isGlobalSecondOrderSol_iff] at hz
   rcases hz with ⟨hz1, hz2, hode⟩
   have hdiv_diff : Differentiable ℝ (fun t : ℝ ↦ t / w) :=
     fun t ↦ (hasDerivAt_div_const w t).differentiableAt
@@ -125,6 +126,7 @@ theorem bouquetHagelAccel_rescaled_sol {w : ℝ} (hw : w ≠ 0) {g z : ℝ → �
     have hd : HasDerivAt (deriv z ∘ fun s ↦ s / w) (deriv (deriv z) (t / w) * w⁻¹) t :=
       (hz2 (t / w)).hasDerivAt.comp t (hasDerivAt_div_const w t)
     exact (hd.const_mul w⁻¹).differentiableAt
+  rw [isGlobalSecondOrderSol_iff]
   refine ⟨h1, h2, fun t ↦ ?_⟩
   have h2_eq : deriv (deriv (fun s ↦ z (s / w))) t = w⁻¹ ^ 2 * deriv (deriv z) (t / w) := by
     rw [hderiv_eq, deriv_const_mul_comp_div hz2 w⁻¹ w t]
@@ -413,24 +415,29 @@ theorem continuous_bridgeDiscriminant {y : ℝ → ℝ} (hy : ContDiff ℝ 2 y) 
     have hy1' : ContDiff ℝ 1 (deriv y) := hy2'.deriv'
     have hy0' : ContDiff ℝ 0 (deriv (deriv y)) := hy1'.deriv'
     exact hy0'.continuous
-  have hA1 : Continuous (invariantCoeffA1 ε) :=
-    continuous_const.mul Real.continuous_sin
-  have hA2 : Continuous (invariantCoeffA2 ε) :=
-    continuous_const.mul Real.continuous_cos
-  have hA3 : Continuous (invariantCoeffA3 y) :=
-    hy0.add (continuous_const.mul hy2)
-  have hA4 : Continuous (invariantCoeffA4 y) := hy1.neg
-  have hA5 : Continuous (invariantCoeffA5 y) := hy0
-  have hA6 : Continuous (invariantCoeffA6 y) :=
-    (continuous_const.mul hy0).mul (hy0.rpow continuous_const fun t ↦ Or.inl (hpos t).ne')
-  have ha : Continuous (fun t ↦ (momentumDiscCubic ε y K t).a) :=
-    (continuous_const.mul hA5).mul hA6
-  have hb : Continuous (fun t ↦ (momentumDiscCubic ε y K t).b) :=
-    (hA4.pow 2).sub ((continuous_const.mul hA5).mul hA3)
-  have hc : Continuous (fun t ↦ (momentumDiscCubic ε y K t).c) :=
-    ((continuous_const.mul hA2).mul hA4).sub ((continuous_const.mul hA5).mul hA1)
-  have hd : Continuous (fun t ↦ (momentumDiscCubic ε y K t).d) :=
-    (hA2.pow 2).add ((continuous_const.mul hA5).mul continuous_const)
+  have hA1 : Continuous (invariantCoeffA1 ε) := by
+    rw [invariantCoeffA1_def]; exact continuous_const.mul Real.continuous_sin
+  have hA2 : Continuous (invariantCoeffA2 ε) := by
+    rw [invariantCoeffA2_def]; exact continuous_const.mul Real.continuous_cos
+  have hA3 : Continuous (invariantCoeffA3 y) := by
+    rw [invariantCoeffA3_def]; exact hy0.add (continuous_const.mul hy2)
+  have hA4 : Continuous (invariantCoeffA4 y) := by
+    rw [invariantCoeffA4_def]; exact hy1.neg
+  have hA5 : Continuous (invariantCoeffA5 y) := by
+    rw [invariantCoeffA5_def]; exact hy0
+  have hA6 : Continuous (invariantCoeffA6 y) := by
+    rw [invariantCoeffA6_def]
+    exact (continuous_const.mul hy0).mul (hy0.rpow continuous_const fun t ↦ Or.inl (hpos t).ne')
+  have ha : Continuous (fun t ↦ (momentumDiscCubic ε y K t).a) := by
+    simp_rw [momentumDiscCubic_a]; exact (continuous_const.mul hA5).mul hA6
+  have hb : Continuous (fun t ↦ (momentumDiscCubic ε y K t).b) := by
+    simp_rw [momentumDiscCubic_b]; exact (hA4.pow 2).sub ((continuous_const.mul hA5).mul hA3)
+  have hc : Continuous (fun t ↦ (momentumDiscCubic ε y K t).c) := by
+    simp_rw [momentumDiscCubic_c]
+    exact ((continuous_const.mul hA2).mul hA4).sub ((continuous_const.mul hA5).mul hA1)
+  have hd : Continuous (fun t ↦ (momentumDiscCubic ε y K t).d) := by
+    simp_rw [momentumDiscCubic_d]
+    exact (hA2.pow 2).add ((continuous_const.mul hA5).mul continuous_const)
   have hfun : bridgeDiscriminant ε y K = fun t ↦
       let P := momentumDiscCubic ε y K t
       18 * P.a * P.b * P.c * P.d - 4 * P.b ^ 3 * P.d + P.b ^ 2 * P.c ^ 2 -

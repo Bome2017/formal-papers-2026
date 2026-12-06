@@ -37,7 +37,7 @@ Leibniz derivations from `NonAssocRing` and defining their local counterparts vi
 ## Source correspondence
 
 - `Local_derivations_is_a_Lie_algebra_final.tex`
-  (`arXiv:2609.09198`): Remark 2.9 (L241), `\label{def:local-Leibniz-derivation}`.
+  (`arXiv:2609.09198`): Remark 2.9 (L241), Definitions 2.19–2.21 (L508–586).
 
 ## Formalization Notes
 
@@ -83,7 +83,7 @@ public abbrev BracketArrangement (n : ℕ) := NonAssocRing.BracketArrangement n
 public abbrev BracketArrangement.tree {n : ℕ} (f : BracketArrangement n) : BracketTree :=
   NonAssocRing.BracketArrangement.tree f
 /-- Proof that a bracket arrangement of length `n` has `n` leaves. -/
-public abbrev BracketArrangement.leaves_eq {n : ℕ} (f : BracketArrangement n) :
+theorem BracketArrangement.leaves_eq {n : ℕ} (f : BracketArrangement n) :
     f.tree.leaves = n := NonAssocRing.BracketArrangement.leaves_eq f
 theorem BracketArrangement.ext {n : ℕ} {f g : BracketArrangement n} (h : f.tree = g.tree) : f = g :=
   NonAssocRing.BracketArrangement.ext h

@@ -21,14 +21,14 @@ Formalization of Section 3.3 (`conference_final.tex`, `arXiv:2605.00532v2`) of
 Konstantin Avrachenkov, Lorenzo Gregoris, and Nelly Litvak, *Linking PageRank, Time Reversal, and
 Policy Evaluation*:
 - Communicating-class decomposition along `P.supportDigraph.SCC`, topological transient-first
-  block upper-triangular ordering (`\label{eq:matrix}`), stochasticity/irreducibility of sink
-  blocks, and strict substochasticity / `perronRoot < 1` / zero-self-loop singleton dichotomy for
-  transient blocks.
+  block upper-triangular ordering (Equation (10)), stochasticity/irreducibility of sink blocks,
+  and strict substochasticity / `perronRoot < 1` / zero-self-loop singleton dichotomy for transient
+  blocks.
 - Effective downstream-coupled reward `effectiveReward`, classwise Poisson decomposition
-  (`\label{rem:decomposition}`, `\label{eq:Q_eqs}`), and downstream dependency locality.
-- General PageRank representation theorem (`\label{thm:decomposition_pagerank}`) including the
-  discount factor `γ` on downstream terms and handling the zero-self-loop transient singleton case,
-  plus specializations to `0 ≤ r` and `FiniteMDP` (`0 < r`).
+  (Remark 2, Equation (11)), and downstream dependency locality.
+- General PageRank representation theorem (Theorem 3) including the discount factor `γ` on
+  downstream terms and handling the zero-self-loop transient singleton case, plus specializations to
+  `0 ≤ r` and `FiniteMDP` (`0 < r`).
 - Concrete `Fin 2` witnesses for downstream coupling and zero-self-loop transient singletons.
 -/
 
@@ -38,7 +38,8 @@ namespace Papers.arxiv_2605_00532
 
 open Matrix Digraph Relation
 
-/-! ### 1. Communicating-class block structure (`\label{eq:matrix}`, `main.tex:580–601`) -/
+/-! ### 1. Communicating-class block structure (Equation (10),
+`conference_final.tex:617–639`) -/
 
 section CommunicatingClasses
 
@@ -206,7 +207,7 @@ theorem submatrixClass_transient_dichotomy (P : Matrix S S ℝ)
       exact Or.inr ⟨hnt, hQ0, hρ0, hnot⟩
 
 omit [Fintype S] [DecidableEq S] in
-/-- **Canonical block upper-triangular SCC ordering (`\label{eq:matrix}`)**: there exists a
+/-- **Canonical block upper-triangular SCC ordering (Equation (10))**: there exists a
 bijection `e : P.supportDigraph.SCC ≃ Fin (Nat.card P.supportDigraph.SCC)` placing all transient
 classes before all recurrent (sink) classes, with `P s t = 0` whenever
 `e (toSCC t) < e (toSCC s)` (upper block-triangularity) or `toSCC s ≠ toSCC t` with
@@ -257,15 +258,16 @@ end FiniteBlocks
 
 end CommunicatingClasses
 
-/-! ### 2. Classwise Bellman / Poisson decomposition (`\label{rem:decomposition}`) -/
+/-! ### 2. Classwise Bellman / Poisson decomposition (Remark 2) -/
 
 section EffectiveReward
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
 /-- Effective reward on a communicating class `C : P.supportDigraph.SCC`, adding the discounted
-downstream transition contribution `γ * ∑_{t ∉ C} P(s, t) v(t)` (`\label{eq:Q_eqs}`). -/
-@[expose] noncomputable def effectiveReward (P : Matrix S S ℝ) (γ : ℝ) (r v : S → ℝ)
+downstream transition contribution `γ * ∑_{t ∉ C} P(s, t) v(t)` (Equation (11)). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def effectiveReward (P : Matrix S S ℝ) (γ : ℝ) (r v : S → ℝ)
     (C : P.supportDigraph.SCC) (s : C.carrier) : ℝ :=
   r s.1 + γ * ∑ t ∈ Finset.univ \ C.finset, P s.1 t * v t
 
@@ -312,7 +314,7 @@ theorem effectiveReward_eq_sum_scc {P : Matrix S S ℝ} (hP_nn : ∀ i j, 0 ≤ 
       intro hmem; exact (Finset.mem_sdiff.mp ht_diff).2 (Digraph.SCC.mem_finset.mpr hmem)
   rw [effectiveReward_apply, hbi, Finset.sum_subset hsub hzero]
 
-/-- **Remark 2 dependency locality (`\label{rem:decomposition}`)**: `effectiveReward P γ r v C`
+/-- **Remark 2 dependency locality**: `effectiveReward P γ r v C`
 depends only on `r|_C` and the restrictions of `v` to strictly downstream SCCs `C < C'`. -/
 theorem effectiveReward_congr_downstream {P : Matrix S S ℝ} (hP_nn : ∀ i j, 0 ≤ P i j) (γ : ℝ)
     (r₁ r₂ v₁ v₂ : S → ℝ) (C : P.supportDigraph.SCC)
@@ -366,7 +368,7 @@ theorem effectiveReward_nonneg_of_nonneg {P : Matrix S S ℝ} (hP : P ∈ Matrix
   rw [effectiveReward_apply]
   exact ⟨add_nonneg (hr s.1) hsum_nn, fun hrs ↦ add_pos_of_pos_of_nonneg hrs hsum_nn⟩
 
-/-- **Classwise Poisson equation (`\label{eq:Q_eqs}`, `\label{rem:decomposition}`)**: if `v` solves
+/-- **Classwise Poisson equation (Equation (11), Remark 2)**: if `v` solves
 the global Bellman equation `IsBellmanSolution P γ r v`, then for every SCC `C`,
 `((1 - γ • submatrixClass P C.carrier) *ᵥ (v|_C)) = effectiveReward P γ r v C`. -/
 theorem submatrixClass_poisson_eq_effectiveReward {P : Matrix S S ℝ} {γ : ℝ} {r v : S → ℝ}
@@ -429,15 +431,15 @@ theorem valueFunction_restrict_transient_eq {P : Matrix S S ℝ} (hP : P ∈ Mat
 
 end EffectiveReward
 
-/-! ### 3. General PageRank decomposition (`\label{thm:decomposition_pagerank}`) -/
+/-! ### 3. General PageRank decomposition (Theorem 3) -/
 
 section GeneralDecompositionTheorem
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
-/-- **General PageRank Representation Theorem (`\label{thm:decomposition_pagerank}`,
-`main.tex:629–661`, repaired)**: for any `P ∈ Matrix.rowStochastic ℝ S`, `0 ≤ γ < 1`, and reward
-`r : S → ℝ`, `v := valueFunction P γ r` decomposes across `C : P.supportDigraph.SCC`:
+/-- **General PageRank Representation Theorem (Theorem 3,
+`conference_final.tex:666–696`, repaired)**: for any `P ∈ Matrix.rowStochastic ℝ S`, `0 ≤ γ < 1`,
+and reward `r : S → ℝ`, `v := valueFunction P γ r` decomposes across `C : P.supportDigraph.SCC`:
 1. On every recurrent class `C.IsSink`, `P_C := submatrixClass P C.carrier` is irreducible
    row-stochastic and `v|_C` reduces to `pageRankVector (timeRevMatrix P_C μ_C) γ u_C` when
    `0 ≤ r|_C` and `∃ s ∈ C, 0 < r s` (and `v|_C = 0` when `r|_C = 0`).
@@ -512,9 +514,12 @@ theorem valueFunction_decomposition_pagerank {P : Matrix S S ℝ}
     · left
       refine ⟨hQ_irr, fun heff_nn heff_ne ↦ ?_, fun heff0 s ↦ ?_⟩
       · have _ : Nonempty C.carrier := C.carrier_nonempty.to_subtype
-        have htr := transPoisson_eq_pageRankVector hQ_strict.isRowSubstochastic hQ_irr hQ_lam
-          hγ0 hγ1.le heff_nn heff_ne
-        refine ⟨htr.1, htr.2.2.1, htr.2.2.2.1, fun s ↦ ?_⟩
+        have hγlam_lt : γ * Matrix.perronRoot Q_C < 1 :=
+          (mul_le_mul_of_nonneg_right hγ1.le (Matrix.perronRoot_nonneg Q_C)).trans_lt
+            (by simpa only [one_mul] using hQ_lam)
+        have htr := transPoisson_eq_pageRankVector hQ_strict.isRowSubstochastic hQ_irr
+          hγ0 hγ1.le hγlam_lt heff_nn heff_ne
+        refine ⟨⟨htr.1.1, hQ_lam⟩, htr.2.2.1, htr.2.2.2.1, fun s ↦ ?_⟩
         have hs := htr.2.2.2.2.1 s
         rwa [← congrFun hv_inv s] at hs
       · have hz := (transPoisson_zero hQ_lam hγ0 hγ1.le).1
@@ -573,8 +578,8 @@ theorem valueFunction_decomposition_pagerank_of_nonneg {P : Matrix S S ℝ}
     · exact Or.inl ⟨hQ_irr, fun hne ↦ (hpos (heff_nn C) hne).2, hzero⟩
     · exact Or.inr hsing
 
-/-- Specialization of `\label{thm:decomposition_pagerank}` to `FiniteMDP M π γ` under strictly
-positive rewards `∀ s, 0 < M.inducedReward π s` (where zero-reward exceptions never occur). -/
+/-- Specialization of Theorem 3 to `FiniteMDP M π γ` under strictly positive rewards
+`∀ s, 0 < M.inducedReward π s` (where zero-reward exceptions never occur). -/
 theorem mdpValueFunction_decomposition_pagerank {A : Type*} [Fintype A]
     (M : FiniteMDP S A) (π : S → A) {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
     (hr_pos : ∀ s, 0 < M.inducedReward π s) :
@@ -628,11 +633,11 @@ theorem mdpValueFunction_decomposition_pagerank {A : Type*} [Fintype A]
 
 end GeneralDecompositionTheorem
 
-/-! ### 4. Concrete `Fin 2` Section 3.3 errata witnesses -/
+/-! ### 4. Concrete `Fin 2` Section 3.3 witnesses -/
 
 section ErrataWitnesses
 
-/-- **Erratum witness (`main.tex:657, 675` missing factor `γ`)**: on `P = !![1/2, 1/2; 0, 1]`
+/-- **Downstream-discount witness (`conference_final.tex:693, 710`)**: on `P = !![1/2, 1/2; 0, 1]`
 with `r = ![1, 1]` and `γ = 1/2`, state `0` is transient (`¬ (toSCC 0).IsSink`) and state `1` is
 recurrent (`(toSCC 1).IsSink`). The true value function is `v = ![2, 2]`, while omitting `γ` in the
 downstream coupling yields `r 0 + P 0 1 * v 1 = 2`, giving `(1 - γ * Q)⁻¹ * ![2] = ![8 / 3] ≠ ![2]`.
@@ -694,7 +699,7 @@ theorem finTwoTransient_missing_gamma_counterexample :
   · rw [hv]; norm_num [P, r, γ]
   · rw [heff, hv]; norm_num [P, γ]
 
-/-- **Erratum witness (`main.tex:600, 629–659` zero-self-loop transient singleton)**: on
+/-- **Zero-self-loop transient singleton witness (`conference_final.tex:637, 666–696`)**: on
 `P = !![0, 1; 0, 1]` with `r = ![1, 2]` and `γ = 1/2`, state `0` forms a singleton transient SCC
 whose principal submatrix `Q₀ = submatrixClass P C₀.carrier` vanishes identically
 (`¬ Q₀.IsIrreducible`, `Matrix.perronRoot Q₀ = 0`). The value function is `v = ![3, 4]`, directly

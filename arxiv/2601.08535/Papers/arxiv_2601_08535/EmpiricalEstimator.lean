@@ -14,12 +14,12 @@ public import Papers.arxiv_2601_08535.IIDRisk
 /-!
 # Section II-B: Empirical Estimator, Frequency-Restricted Loss, and Oracle Decomposition
 
-This module formalizes Section II-B (`\label{sec:notation_and_preliminaries}`, lines 67–119) of
+This module formalizes Section II-B (lines 67–119) of
 Haricharan Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Side Information"*
 (`arXiv:2601.08535v1`), comprising:
 
 * The empirical frequency distribution estimator $\hat\pi^{\mathrm{emp}}_i(X^n) = N_i(X^n)/n$,
-  unbiasedness, error orthogonality, and Theorem II.1 (`\label{thm:kamath_ub}`, eq. (4)):
+  unbiasedness, error orthogonality, and Theorem II.1 (eq. (4)):
   $\mathbb{E}_\pi[\|\pi - \hat\pi^{\mathrm{emp}}(X^n)\|^2] = (1 - \|\pi\|^2)/n$,
   $R(\hat\pi^{\mathrm{emp}}) = (1 - 1/d)/n$, and $R^* \le R(\hat\pi^{\mathrm{emp}}) \le 1/n$.
 * The Section II-B Remark (`main.tex:87`) add-$\sqrt{n}/d$ minimax equalizer estimator
@@ -27,7 +27,7 @@ Haricharan Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Sid
   constant squared $\ell_2$ risk $(1 - 1/d)/(\sqrt{n} + 1)^2$.
 * Frequency-restricted squared loss $Q_l$, risk $R_l$, total mass $M_l$, oracle mass
   $\pi_l^{(\mathrm{or})} = M_l / \phi_l$, unavoidable oracle error, and the exact
-  oracle–estimator decomposition (`\label{eqn:Q_l_decomposition}`, eqs. (5)–(8)).
+  oracle–estimator decomposition (eqs. (5)–(8)).
 
 ## Main declarations
 
@@ -56,19 +56,19 @@ Haricharan Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Sid
 ## Source correspondence
 
 * `main.tex`, Section II-B: eq. (3), Theorem II.1
-  (`\label{thm:kamath_ub}`, eq. (4)), and the add-$\sqrt{n}/d$ remark (lines 69–88); eqs. (5)–(8)
-  (`\label{eqn:Q_l_decomposition}`, lines 89–119).
+  (eq. (4)), and the add-$\sqrt{n}/d$ remark (lines 69–88); eqs. (5)–(8)
+  (lines 89–119).
 
 ## Formalization notes
 
-Theorem II.1 (`\label{thm:kamath_ub}`, eq. (4), `main.tex:76–82`) writes
+Theorem II.1 (eq. (4), `main.tex:76–82`) writes
 $R^* \le R(\hat\pi^{\mathrm{emp}}) = \mathbb{E}[\|\pi - \hat\pi^{\mathrm{emp}}(X^n)\|^2]$
 $= (1 - \|\pi\|^2)/n$, conflating the pointwise risk $(1 - \|\pi\|^2)/n$ at an arbitrary $\pi$
 with the worst-case risk $R(\hat\pi^{\mathrm{emp}}) = (1 - 1/d)/n$ (strict inequality holds for
-every non-uniform $\pi \in \mathcal{D}_d$; see `Papers/arxiv_2601_08535/README.md`).
+every non-uniform $\pi \in \mathcal{D}_d$; see `README.md`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open Convex ProbabilityTheory
@@ -87,12 +87,12 @@ noncomputable def empiricalEstimator {d n : ℕ} (x : Fin n → Fin d) :
 
 /-- Unfolding formula for `empiricalEstimator`. -/
 lemma empiricalEstimator_def {d n : ℕ} (x : Fin n → Fin d) :
-    empiricalEstimator x = WithLp.toLp 2 (fun i : Fin d ↦ (symbolCount i x : ℝ) / (n : ℝ)) := rfl
+    empiricalEstimator x = WithLp.toLp 2 (fun i : Fin d ↦ (symbolCount i x : ℝ) / (n : ℝ)) := by rfl
 
 /-- Coordinate evaluation of `empiricalEstimator`. -/
 @[simp, grind =]
 lemma empiricalEstimator_apply {d n : ℕ} (x : Fin n → Fin d) (i : Fin d) :
-    empiricalEstimator x i = (symbolCount i x : ℝ) / (n : ℝ) := rfl
+    empiricalEstimator x i = (symbolCount i x : ℝ) / (n : ℝ) := by rfl
 
 /-- For `n > 0`, `empiricalEstimator x ∈ Convex.probSimplex (Fin d)`. -/
 lemma empiricalEstimator_mem_probSimplex {d n : ℕ} (hn : 0 < n) (x : Fin n → Fin d) :
@@ -223,7 +223,7 @@ theorem minimaxL2Risk_le_empiricalEstimator {d n : ℕ}
     minimaxL2Risk (n := n) S ≤ worstCaseL2Risk (n := n) S empiricalEstimator :=
   minimaxL2Risk_le_worstCaseL2Risk hS (empiricalEstimator (n := n))
 
-/-- Theorem II.1 (`\label{thm:kamath_ub}`, eq. (4)) on the open simplex:
+/-- Theorem II.1 (eq. (4)) on the open simplex:
 `minimaxL2Risk (probSimplexInt (Fin d)) ≤ (1 - (d : ℝ)⁻¹) / n`. -/
 theorem minimaxL2Risk_probSimplexInt_le_empiricalEstimator {d n : ℕ} (hd : 0 < d) (hn : 0 < n) :
     minimaxL2Risk (n := n) (probSimplexInt (Fin d)) ≤ (1 - (d : ℝ)⁻¹) / (n : ℝ) :=
@@ -285,7 +285,7 @@ theorem exists_counterexample_thm_kamath_ub_pointwise_eq_worstCase :
     (by norm_num) (by norm_num) (probSimplexInt_subset_probSimplex (Fin 2) hπ) hne⟩
 
 /-- Add-$\sqrt{n}/d$ equalizer estimator of the Section II-B Remark (`main.tex:87`, after
-\cite[Theorem 3]{kamath15}):
+Kamath et al. (2015, Theorem 3)):
 $\hat\pi^{\mathrm{add}-\sqrt{n}/d}_i(x) = \frac{N_i(x) + \sqrt{n}/d}{n + \sqrt{n}}$. -/
 noncomputable def addSqrtNDivDEstimator {d n : ℕ} (x : Fin n → Fin d) :
     EuclideanSpace ℝ (Fin d) :=
@@ -295,13 +295,14 @@ noncomputable def addSqrtNDivDEstimator {d n : ℕ} (x : Fin n → Fin d) :
 /-- Unfolding formula for `addSqrtNDivDEstimator`. -/
 lemma addSqrtNDivDEstimator_def {d n : ℕ} (x : Fin n → Fin d) :
     addSqrtNDivDEstimator x = WithLp.toLp 2
-      (fun i : Fin d ↦ ((symbolCount i x : ℝ) + √(n : ℝ) / (d : ℝ)) / ((n : ℝ) + √(n : ℝ))) := rfl
+      (fun i : Fin d ↦
+        ((symbolCount i x : ℝ) + √(n : ℝ) / (d : ℝ)) / ((n : ℝ) + √(n : ℝ))) := by rfl
 
 /-- Coordinate evaluation of `addSqrtNDivDEstimator`. -/
 @[simp, grind =]
 lemma addSqrtNDivDEstimator_apply {d n : ℕ} (x : Fin n → Fin d) (i : Fin d) :
     addSqrtNDivDEstimator x i =
-      ((symbolCount i x : ℝ) + √(n : ℝ) / (d : ℝ)) / ((n : ℝ) + √(n : ℝ)) := rfl
+      ((symbolCount i x : ℝ) + √(n : ℝ) / (d : ℝ)) / ((n : ℝ) + √(n : ℝ)) := by rfl
 
 /-- For `0 < d` and `0 < n`, `addSqrtNDivDEstimator x ∈ probSimplexInt (Fin d)`. -/
 lemma addSqrtNDivDEstimator_mem_probSimplexInt {d n : ℕ} (hd : 0 < d) (hn : 0 < n)
@@ -457,7 +458,7 @@ def freqLoss {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ (Fin d))
 /-- Unfolding formula for `freqLoss`. -/
 lemma freqLoss_def {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ (Fin d))
     (πhat : (Fin n → Fin d) → EuclideanSpace ℝ (Fin d)) (x : Fin n → Fin d) :
-    freqLoss l π πhat x = ∑ i ∈ freqSet l x, (π i - πhat x i) ^ 2 := rfl
+    freqLoss l π πhat x = ∑ i ∈ freqSet l x, (π i - πhat x i) ^ 2 := by rfl
 
 /-- Expected frequency-restricted risk $R_l(\pi, \hat\pi) = \mathbb{E}_\pi[Q_l(\pi, \hat\pi)]$. -/
 def freqRisk {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ (Fin d))
@@ -467,7 +468,7 @@ def freqRisk {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ (Fin d))
 /-- Unfolding formula for `freqRisk`. -/
 lemma freqRisk_def {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ (Fin d))
     (πhat : (Fin n → Fin d) → EuclideanSpace ℝ (Fin d)) :
-    freqRisk l π πhat = iidExpect π (freqLoss l π πhat) := rfl
+    freqRisk l π πhat = iidExpect π (freqLoss l π πhat) := by rfl
 
 /-- Samplewise frequency decomposition `dist π (πhat x) ^ 2 = ∑ l ∈ range (n + 1), freqLoss ...`. -/
 theorem dist_sq_eq_sum_freqLoss {d n : ℕ} (π : EuclideanSpace ℝ (Fin d))
@@ -492,7 +493,7 @@ def naturalFreqLoss {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ (Fin d)) (πh
 /-- Unfolding formula for `naturalFreqLoss`. -/
 lemma naturalFreqLoss_def {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ (Fin d)) (πhatl : ℝ)
     (x : Fin n → Fin d) :
-    naturalFreqLoss l π πhatl x = ∑ i ∈ freqSet l x, (π i - πhatl) ^ 2 := rfl
+    naturalFreqLoss l π πhatl x = ∑ i ∈ freqSet l x, (π i - πhatl) ^ 2 := by rfl
 
 /-- Total probability mass $M_l(x) = \sum_{i \in S_l(x)} \pi_i$ on `freqSet l x`. -/
 def freqTotalMass {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ (Fin d)) (x : Fin n → Fin d) : ℝ :=
@@ -500,11 +501,12 @@ def freqTotalMass {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ (Fin d)) (x : F
 
 /-- Unfolding formula for `freqTotalMass`. -/
 lemma freqTotalMass_def {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ (Fin d)) (x : Fin n → Fin d) :
-    freqTotalMass l π x = ∑ i ∈ freqSet l x, π i := rfl
+    freqTotalMass l π x = ∑ i ∈ freqSet l x, π i := by rfl
 
 /-- `freqTotalMass l π x = subsetMass π (freqSet l x)`. -/
 lemma freqTotalMass_eq_subsetMass {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ (Fin d))
-    (x : Fin n → Fin d) : freqTotalMass l π x = subsetMass π (freqSet l x) := rfl
+    (x : Fin n → Fin d) : freqTotalMass l π x = subsetMass π (freqSet l x) := by
+  rw [freqTotalMass_def, subsetMass_def]
 
 /-- Indicator-sum representation $M_l(x) = \sum_{i=1}^d \pi_i\,\mathbf{1}_{N_i(x) = l}$. -/
 lemma freqTotalMass_eq_sum_ite {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ (Fin d))
@@ -524,14 +526,16 @@ lemma profileCount_cast_eq_sum_ite {d n : ℕ} (m : ℕ) (x : Fin n → Fin d) :
 /-- For `π ∈ probSimplex (Fin d)`, `0 ≤ freqTotalMass l π x`. -/
 lemma freqTotalMass_nonneg {d n : ℕ} {π : EuclideanSpace ℝ (Fin d)}
     (hπ : π ∈ probSimplex (Fin d)) (l : ℕ) (x : Fin n → Fin d) :
-    0 ≤ freqTotalMass l π x :=
-  subsetMass_nonneg hπ (freqSet l x)
+    0 ≤ freqTotalMass l π x := by
+  rw [freqTotalMass_eq_subsetMass]
+  exact subsetMass_nonneg hπ (freqSet l x)
 
 /-- For `π ∈ probSimplex (Fin d)`, `freqTotalMass l π x ≤ 1`. -/
 lemma freqTotalMass_le_one {d n : ℕ} {π : EuclideanSpace ℝ (Fin d)}
     (hπ : π ∈ probSimplex (Fin d)) (l : ℕ) (x : Fin n → Fin d) :
-    freqTotalMass l π x ≤ 1 :=
-  subsetMass_le_one hπ (freqSet l x)
+    freqTotalMass l π x ≤ 1 := by
+  rw [freqTotalMass_eq_subsetMass]
+  exact subsetMass_le_one hπ (freqSet l x)
 
 /-- For `π ∈ probSimplex (Fin d)`, `0 ≤ iidExpect π (freqTotalMass l π)`. -/
 lemma iidExpect_freqTotalMass_nonneg {d n : ℕ} {π : EuclideanSpace ℝ (Fin d)}
@@ -555,7 +559,7 @@ noncomputable def oracleFreqMass {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ 
 
 /-- Unfolding formula for `oracleFreqMass`. -/
 lemma oracleFreqMass_def {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ (Fin d)) (x : Fin n → Fin d) :
-    oracleFreqMass l π x = freqTotalMass l π x / (profileCount l x : ℝ) := rfl
+    oracleFreqMass l π x = freqTotalMass l π x / (profileCount l x : ℝ) := by rfl
 
 /-- When `0 < profileCount l x`, `profileCount l x * oracleFreqMass l π x = freqTotalMass l π x`.
 -/
@@ -571,7 +575,7 @@ noncomputable def oracleFreqError {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ
 
 /-- Unfolding formula for `oracleFreqError`. -/
 lemma oracleFreqError_def {d n : ℕ} (l : ℕ) (π : EuclideanSpace ℝ (Fin d)) (x : Fin n → Fin d) :
-    oracleFreqError l π x = ∑ i ∈ freqSet l x, (π i - oracleFreqMass l π x) ^ 2 := rfl
+    oracleFreqError l π x = ∑ i ∈ freqSet l x, (π i - oracleFreqMass l π x) ^ 2 := by rfl
 
 /-- Bias–variance decomposition around the finite-set mean. -/
 lemma sum_sq_sub_eq_sum_sq_sub_mean_add {d : ℕ} (S : Finset (Fin d))
@@ -597,8 +601,11 @@ theorem naturalFreqLoss_eq_oracle_add_estimator {d n : ℕ} (l : ℕ)
     (π : EuclideanSpace ℝ (Fin d)) (πhatl : ℝ) (x : Fin n → Fin d)
     (hφ : 0 < profileCount l x) :
     naturalFreqLoss l π πhatl x =
-      oracleFreqError l π x + (profileCount l x : ℝ) * (oracleFreqMass l π x - πhatl) ^ 2 :=
-  sum_sq_sub_eq_sum_sq_sub_mean_add (freqSet l x) π πhatl hφ
+      oracleFreqError l π x + (profileCount l x : ℝ) * (oracleFreqMass l π x - πhatl) ^ 2 := by
+  rw [naturalFreqLoss_def, oracleFreqError_def, oracleFreqMass_def, freqTotalMass_def,
+    profileCount_def]
+  exact sum_sq_sub_eq_sum_sq_sub_mean_add
+    (freqSet l x) π πhatl (by simpa [profileCount_def] using hφ)
 
 /-- Oracle–estimator total-mass decomposition when `0 < profileCount l x`:
 `naturalFreqLoss l π πhatl x = oracleFreqError l π x +`

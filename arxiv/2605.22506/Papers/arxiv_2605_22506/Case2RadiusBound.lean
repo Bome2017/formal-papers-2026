@@ -21,6 +21,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Section 5.2 Case 2 Radius Bounds, Counterexample, and Sharp `ℓ₂` Repair
@@ -827,5 +828,9 @@ theorem inexact_avg_grad_norm_sq_le {F : E → ℝ} {L : ℝ≥0} (hF : IsLSmoot
   field_simp [hη.ne', hTr.ne']
 
 end InexactGlobalDescent
+
+attribute [nolint defsWithUnderscore] chainSum chainSumTight isotropicPerturbBound
+  oppositeSignVec isotropicRadiusBound case2CounterexampleGrads
+  case2CounterexampleBenign inexactGradientDescent
 
 end Papers.arxiv_2605_22506

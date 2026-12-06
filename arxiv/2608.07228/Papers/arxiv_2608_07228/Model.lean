@@ -65,20 +65,20 @@ continuous-time CARE optimal LQR/LQG bridge are formalized in
 
 ## Source correspondence
 
-- `\label{sec:model}`, `\label{sec:env}`, `\eqref{eq:sde}`: `LinearQuadraticModel`,
+- `Section 2`, `Section 2.1`, `Eq. (1)`: `LinearQuadraticModel`,
   `IsPositiveModel`, `defaultModel`, `matchedNoiseVar`, `singleModeStationaryVar`,
   `memoryKernel`, `zeroLagIntensity`, `weightedMeanDecay`, `discountFactor`, `loopGain`,
   `effectiveCostWeight`, `explorationIntensity`, `explorationRatio`.
-- `\label{sec:algo}`, `\eqref{eq:policy}`: `linearPolicy`, `deployedPolicy`,
+- `Section 2.2`, `Eq. (2)`: `linearPolicy`, `deployedPolicy`,
   `linearPolicy_zero_noise`.
-- `\label{sec:refs}`, `\eqref{eq:refs}`: `policyClassGap`, `relativePolicyClassGap`,
+- `Section 2.3`, `Eq. (3)`: `policyClassGap`, `relativePolicyClassGap`,
   `learningGap`, `relativeLearningGap`, `totalExcessCost_decomp`,
   `default_reference_gaps_bounds`.
-- `\label{sec:reduction}`, `\label{lem:reduction}`, `\eqref{eq:ar1}`: `intervalAvg`,
+- `Section 2.4`, `Lemma 1`, `Eq. (4)`: `intervalAvg`,
   `exact_one_step_reduction`, `exact_one_step_reduction_of_hasDerivAt`,
   `exact_one_step_reduction_deployed`, `deployed_tracking_residual_eq`,
   `deployed_tracking_residual_sq_eq`, `abs_one_sub_loopGain_lt_one_iff`.
-- `\label{sec:mechanism}`, `\label{lem:unitroot}`, `\eqref{eq:unitroot}`, `\label{app:proofs}`:
+- `Section 3`, `Lemma 2`, `Eq. (5)`, `Appendix A`:
   `integral_mul_sub_eq_neg_half_integral_sub_sq`,
   `secondMoment_sub_crossMoment_eq_half_integral_sub_sq`, `crossMoment_le_secondMoment`,
   `meanReversionRHS`, `stationary_recursion_mean_reversion_decomp`,
@@ -89,7 +89,7 @@ continuous-time CARE optimal LQR/LQG bridge are formalized in
 ## Formalization Notes
 
 See `## Formalization Notes` in `Papers/arxiv-2608.07228/README.md` for the finite-`h` `O(h³)`
-remainder in `\eqref{eq:unitroot}` (`\label{lem:unitroot}`).
+remainder in `Eq. (5)` (`Lemma 2`).
 -/
 
 public section
@@ -234,7 +234,7 @@ theorem mode_variation_of_constants_of_hasDerivAt {γ c t : ℝ} {z v f : ℝ �
   rw [mul_sub, hmul_eq, mul_add, hker_v, hker_f] at hmul_lhs
   linarith
 
-/-- **Mori–Zwanzig $N$-mode memory-kernel projection** (`\label{sec:env}`, `\eqref{eq:sde}`):
+/-- **Mori–Zwanzig $N$-mode memory-kernel projection** (`Section 2.1`, `Eq. (1)`):
 marginalizing `N` unobserved linear modes `z_i'(τ) = -γ_i z_i(τ) - c_i v(τ) + f_i(τ)` yields
 `∑_{i ∈ s} z_i(t) = ∑_{i ∈ s} e^{-γ_i t} z_i(0) - ∫₀^t K(t - τ) v(τ) dτ +`
 `∑_{i ∈ s} ∫₀^t e^{-γ_i (t - τ)} f_i(τ) dτ`. -/
@@ -382,7 +382,7 @@ theorem totalExcessCost_decomp (J_eq J_ml J_opt : ℝ) :
   simp only [policyClassGap_def, learningGap_def]; ring
 
 /-- Numerical verification of the default-instance policy-class gap (`10.4%`) and learning gap
-(`35.0%`) at `J_opt = 0.1989`, `J_ml = 0.2196`, and `J_eq = 0.2964` (`\eqref{eq:refs}`,
+(`35.0%`) at `J_opt = 0.1989`, `J_ml = 0.2196`, and `J_eq = 0.2964` (`Eq. (3)`,
 Table 2). -/
 theorem default_reference_gaps_bounds :
     (104 / 1000 : ℝ) < relativePolicyClassGap (2196 / 10000) (1989 / 10000) ∧
@@ -546,7 +546,7 @@ theorem crossMoment_le_secondMoment {Ω : Type*} [MeasurableSpace Ω]
   have hnonneg : 0 ≤ ∫ ω, (v' ω - v ω) ^ 2 ∂μ := integral_nonneg fun ω ↦ sq_nonneg _
   linarith
 
-/-- The closed-form right-hand side `(ν h / 2) * (1 - κ / 2)⁻¹` of `\eqref{eq:unitroot}`. -/
+/-- The closed-form right-hand side `(ν h / 2) * (1 - κ / 2)⁻¹` of `Eq. (5)`. -/
 noncomputable def meanReversionRHS (ν h κ : ℝ) : ℝ :=
   (ν * h / 2) * (1 - κ / 2)⁻¹
 

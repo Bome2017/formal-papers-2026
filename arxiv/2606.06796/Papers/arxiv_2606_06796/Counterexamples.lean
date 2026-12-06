@@ -16,9 +16,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import Papers.arxiv_2606_06796.CenterManifoldNormalForm
 public import Papers.arxiv_2606_06796.Equilibria
-public import Papers.arxiv_2606_06796.GlobalConvergence
 public import Papers.arxiv_2606_06796.InfinityCharts
-public import Papers.arxiv_2606_06796.MainTheorems
 public import Papers.arxiv_2606_06796.Model
 public import Papers.arxiv_2606_06796.Touchdown
 
@@ -35,6 +33,8 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Order.DenselyOrdered
+import Papers.arxiv_2606_06796.GlobalConvergence
+import Papers.arxiv_2606_06796.MainTheorems
 
 /-!
 # Counterexamples, Source Discrepancy Witnesses, and Joint Non-Vacuity
@@ -60,7 +60,8 @@ joint intended-domain non-vacuity witnesses for `arXiv:2606.06796` under standar
   `(3.25)`–`(3.28)`, Subsection 4.2 `(4.1)`, Subsection 4.4.1 `(4.4)`, Subsection 5.1 `(5.1)`, and
   Subsection 6.2 of `arXiv:2606.06796`.
 * Joint intended-domain non-vacuity witnesses instantiating all headline theorems across linear
-  (`b = 0`), hard (`b > 0`), and soft (`b < 0`) springs.
+  (`b = 0`), hard (`b > 0`), and soft (`b < 0`) springs, including
+  `joint_nonvacuity_nonlinear_subdynamic_barrier`.
 
 ## Source correspondence
 
@@ -76,7 +77,7 @@ joint intended-domain non-vacuity witnesses for `arXiv:2606.06796` under standar
 
 namespace Papers.arxiv_2606_06796
 
-@[expose] public section
+public section
 
 open Asymptotics Filter Set
 open scoped Topology
@@ -108,6 +109,12 @@ private theorem vel_strictMono_exp_mul_Icc {m c k b_stiff g ε₀ S V T a b : �
     (fun t ht ↦ (hy_deriv t (interior_subset ht)).mono interior_subset)
     fun t ht ↦ mul_pos (div_pos (Real.exp_pos _) hm) (hpos t (interior_subset ht))
 
+private lemma globPhase {m c k b g ε₀ S V : ℝ} {x : ℝ → ℝ}
+    (hglob : IsGlobalMemsSolution m c k b g ε₀ S V x) {T : ℝ} (hT : 0 < T) :
+    IsMemsPhaseSolution m c k b g ε₀ S V T x (derivWithin x (Ici 0)) :=
+  (isMemsSolution_def m c k b g ε₀ S V T x).mp
+    ((isGlobalMemsSolution_def m c k b g ε₀ S V x).mp hglob T hT)
+
 private theorem global_mems_exit_after_barrier {m c k b g ε₀ S V r m₂ : ℝ} {x : ℝ → ℝ}
     (hm : 0 < m) (hc : 0 < c) (hg : 0 < g)
     (hglob : IsGlobalMemsSolution m c k b g ε₀ S V x)
@@ -124,7 +131,7 @@ private theorem global_mems_exit_after_barrier {m c k b g ε₀ S V r m₂ : ℝ
       obtain ⟨s₀, hs₀_mem, hs₀_le⟩ := hnot
       have hSbad_ne : Sbad.Nonempty := ⟨s₀, hs₀_mem, hs₀_le⟩
       have hSbad_bdd : BddBelow Sbad := ⟨t_r, fun _ hs ↦ hs.1.1⟩
-      have hsol := hglob (T + 1) (by linarith)
+      have hsol := globPhase hglob (by linarith : 0 < T + 1)
       have hsub : Icc t_r T ⊆ Ico 0 (T + 1) := fun u hu ↦ ⟨ht_r.le.trans hu.1, by linarith [hu.2]⟩
       have hv_cont : ContinuousOn v (Icc t_r T) := hsol.continuousOn_vel.mono hsub
       have hSbad_closed : IsClosed Sbad :=
@@ -164,9 +171,9 @@ private theorem global_mems_exit_after_barrier {m c k b g ε₀ S V r m₂ : ℝ
       linarith [mem_Iic.mp hte_mem.2]
     have hx_mono : StrictMonoOn x (Icc t_r T) := by
       refine strictMonoOn_of_hasDerivWithinAt_pos (convex_Icc t_r T)
-        ((hglob (T + 1) (by linarith)).continuousOn_pos.mono fun u hu ↦
+        ((globPhase hglob (by linarith : 0 < T + 1)).continuousOn_pos.mono fun u hu ↦
           ⟨ht_r.le.trans hu.1, hu.2.trans_lt (lt_add_one T)⟩)
-        (fun u hu ↦ ((hglob (T + 1) (by linarith)).hasDerivWithinAt_pos
+        (fun u hu ↦ ((globPhase hglob (by linarith : 0 < T + 1)).hasDerivWithinAt_pos
           ⟨ht_r.le.trans (interior_subset hu).1,
             (interior_subset hu).2.trans_lt (lt_add_one T)⟩).mono
           fun w hw ↦ ht_r.le.trans (interior_subset hw).1)
@@ -176,7 +183,7 @@ private theorem global_mems_exit_after_barrier {m c k b g ε₀ S V r m₂ : ℝ
   have hu₀_pos : 0 < u₀ := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
   let T : ℝ := t_r + u₀
   have hT_ge : t_r ≤ T := by dsimp only [T]; linarith
-  have hsol := hglob (T + 1) (by linarith)
+  have hsol := globPhase hglob (by linarith : 0 < T + 1)
   have hsub : Icc t_r T ⊆ Ico 0 (T + 1) := fun s hs ↦ ⟨ht_r.le.trans hs.1, by linarith [hs.2]⟩
   have hmom : ∀ s ∈ Icc t_r T, (m₂ / g ^ 2) * (s - t_r) ≤ m * v s + c * x s := fun s hs ↦ by
     let q : ℝ → ℝ := fun y ↦ m * v y + c * x y - (m₂ / g ^ 2) * (y - t_r)
@@ -270,14 +277,14 @@ theorem not_isGlobalMemsSolution_of_small_damping_barrier
     let v : ℝ → ℝ := derivWithin x (Ici 0)
     have hx_nonneg : ∀ t ≥ 0, 0 ≤ x t := fun t ht ↦ hglob.nonneg hm hc.le hg hε₀ hS hV ht
     have hv_bd_le_r : ∀ t ≥ 0, x t ≤ r → |v t| ≤ Mv := fun t ht hxr ↦
-      (hglob (t + 1) (by linarith)).norm_vel_le_of_le hm hc.le hg hε₀ hS hV
+      (globPhase hglob (by linarith : 0 < t + 1)).norm_vel_le_of_le hm hc.le hg hε₀ hS hV
         ⟨ht, lt_add_one t⟩ hrg hxr
     have hW_mono : ∀ T > 0, (∀ s ∈ Icc 0 T, x s ≤ r) → (∀ s ∈ Ioo 0 T, 0 < v s) →
         memsPotential k b g ε₀ S V 0 ≤
           memsEnergy m k b g ε₀ S V (x T) (v T) + c * Mv * x T := by
       intro T hT hxr hv_pos
       let W : ℝ → ℝ := fun s ↦ memsEnergy m k b g ε₀ S V (x s) (v s) + c * Mv * x s
-      have hsol := hglob (T + 1) (by linarith)
+      have hsol := globPhase hglob (by linarith : 0 < T + 1)
       have hsub : Icc 0 T ⊆ Ico 0 (T + 1) := fun s hs ↦ ⟨hs.1, by linarith [hs.2]⟩
       have hW_cont : ContinuousOn W (Icc 0 T) := fun s hs ↦ by
         have hE_d := (hsol.hasDerivWithinAt_energy hm.ne' (hsub hs)).mono
@@ -301,15 +308,15 @@ theorem not_isGlobalMemsSolution_of_small_damping_barrier
           exact mul_nonneg (mul_nonneg hc.le (hv_pos s hs).le) (sub_nonneg.mpr hv_le)
       have h0T := hW_mono_on (left_mem_Icc.mpr hT.le) (right_mem_Icc.mpr hT.le) hT.le
       dsimp only [W, v] at h0T
-      rw [hsol.zero, hsol.derivWithin_zero, memsEnergy_def] at h0T
+      rw [hsol.zero_fst, hsol.zero_snd, memsEnergy_def] at h0T
       simpa only [one_div, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
         zero_add, add_zero] using h0T
     have hv_small : ∃ ε > 0, ε < 1 ∧ (∀ s ∈ Icc 0 ε, x s ≤ x₁) ∧
         (∀ s ∈ Ioc 0 ε, 0 < v s) := by
-      have hsol1 := hglob 1 zero_lt_one
+      have hsol1 := globPhase hglob zero_lt_one
       have hcont0 : ContinuousWithinAt x (Ici 0) 0 :=
         (hsol1.hasDerivWithinAt_pos ⟨le_rfl, zero_lt_one⟩).continuousWithinAt
-      have hev := hcont0.eventually (Iio_mem_nhds (by rw [hsol1.zero]; exact hx₁))
+      have hev := hcont0.eventually (Iio_mem_nhds (by rw [hsol1.zero_fst]; exact hx₁))
       rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
       obtain ⟨δ₀, hδ₀, hδ₀_prop⟩ := hev
       let ε : ℝ := min (δ₀ / 2) (1 / 2)
@@ -330,7 +337,7 @@ theorem not_isGlobalMemsSolution_of_small_damping_barrier
       refine ⟨ε, hε_pos, hε_lt, hx_le_x₁, fun s hs ↦ ?_⟩
       have hlt := hexp (left_mem_Icc.mpr hε_pos.le) ⟨hs.1.le, hs.2⟩ hs.1
       dsimp only at hlt
-      rw [hsol1.derivWithin_zero, mul_zero] at hlt
+      rw [hsol1.zero_snd, mul_zero] at hlt
       exact pos_of_mul_pos_right hlt (Real.exp_pos _).le
     obtain ⟨ε, hε_pos, _, hxε_x₁, hvε_pos⟩ := hv_small
     have hclaimA : ∀ T : ℝ, ε ≤ T → (∀ s ∈ Icc 0 T, x s ≤ r) →
@@ -345,7 +352,7 @@ theorem not_isGlobalMemsSolution_of_small_damping_barrier
       let Sneg : Set ℝ := Icc ε T ∩ v ⁻¹' Iic 0
       have hSneg_ne : Sneg.Nonempty := ⟨s₀, ⟨hs₀_ge, hs₀_mem.2.le⟩, hs₀_le⟩
       have hSneg_bdd : BddBelow Sneg := ⟨ε, fun _ hs ↦ hs.1.1⟩
-      have hsolT := hglob (T + 1) (by linarith)
+      have hsolT := globPhase hglob (by linarith : 0 < T + 1)
       have hv_cont : ContinuousOn v (Icc ε T) :=
         hsolT.continuousOn_vel.mono fun u hu ↦ ⟨hε_pos.le.trans hu.1, hu.2.trans_lt (lt_add_one T)⟩
       have hSneg_closed : IsClosed Sneg :=
@@ -394,7 +401,7 @@ theorem not_isGlobalMemsSolution_of_small_damping_barrier
           (ht₀_mem.1.2.trans_lt (lt_add_one T)) hpos_acc
         have hlt := hexp (left_mem_Icc.mpr ht₀_pos.le) (right_mem_Icc.mpr ht₀_pos.le) ht₀_pos
         dsimp only at hlt
-        rw [hsolT.derivWithin_zero, mul_zero, show v t₀ = derivWithin x (Ici 0) t₀ from rfl] at *
+        rw [hsolT.zero_snd, mul_zero, show v t₀ = derivWithin x (Ici 0) t₀ from rfl] at *
         have hvt₀_0' : derivWithin x (Ici 0) t₀ = 0 := hvt₀_0
         rw [hvt₀_0', mul_zero] at hlt
         exact lt_irrefl 0 hlt
@@ -414,7 +421,7 @@ theorem not_isGlobalMemsSolution_of_small_damping_barrier
       by_cases hall_x₁ : ∀ t ≥ 0, x t ≤ x₁
       · let T : ℝ := (m * Mv + c * x₁ + 1) * g ^ 2 / m₁ + 1
         have hT_pos : 0 < T := by positivity
-        have hsolT := hglob (T + 1) (by linarith)
+        have hsolT := globPhase hglob (by linarith : 0 < T + 1)
         have hsub : Icc 0 T ⊆ Ico 0 (T + 1) := fun u hu ↦ ⟨hu.1, by linarith [hu.2]⟩
         let q : ℝ → ℝ := fun s ↦ m * v s + c * x s - (m₁ / g ^ 2) * s
         have hq_deriv : ∀ s ∈ Icc 0 T, HasDerivWithinAt q
@@ -439,7 +446,7 @@ theorem not_isGlobalMemsSolution_of_small_damping_barrier
             have h2 := div_le_div_of_nonneg_right
               (hF₁ (x s) ⟨hx_nonneg s hs_mem.1, hall_x₁ s hs_mem.1⟩) hgs_pos.le
             linarith
-        have hq0 : q 0 = 0 := by simp [q, hsolT.zero, v, hsolT.derivWithin_zero]
+        have hq0 : q 0 = 0 := by simp [q, hsolT.zero_fst, v, hsolT.zero_snd]
         have hle := hq_mono (left_mem_Icc.mpr hT_pos.le) (right_mem_Icc.mpr hT_pos.le) hT_pos.le
         rw [hq0] at hle
         dsimp only [q] at hle
@@ -468,15 +475,17 @@ theorem not_isGlobalMemsSolution_of_small_damping_barrier
           dsimp only [T₂]; linarith [div_pos (by linarith : 0 < r + 1) hv₀_pos]
         have hx_mono : MonotoneOn x (Ici 0) :=
           monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
-            (fun u hu ↦ ((hglob (u + 1) (by linarith [mem_Ici.mp hu])).hasDerivWithinAt_pos
-              ⟨mem_Ici.mp hu, lt_add_one u⟩).continuousWithinAt)
             (fun u hu ↦
-              ((hglob (u + 1) (by linarith [mem_Ici.mp (interior_subset hu)])).hasDerivWithinAt_pos
+              ((globPhase hglob (by linarith [mem_Ici.mp hu] : 0 < u + 1)).hasDerivWithinAt_pos
+                ⟨mem_Ici.mp hu, lt_add_one u⟩).continuousWithinAt)
+            (fun u hu ↦
+              ((globPhase hglob
+                (by linarith [mem_Ici.mp (interior_subset hu)] : 0 < u + 1)).hasDerivWithinAt_pos
                 ⟨mem_Ici.mp (interior_subset hu), lt_add_one u⟩).mono interior_subset)
             fun u hu ↦ by rw [interior_Ici] at hu; exact (hv_all_pos u hu).le
         have hnot_all_v₀ : ¬ ∀ s ∈ Icc T₁ T₂, v₀ ≤ v s := by
           intro hall_v₀
-          have hsol2 := hglob (T₂ + 1) (by linarith)
+          have hsol2 := globPhase hglob (by linarith : 0 < T₂ + 1)
           have hsub : Icc T₁ T₂ ⊆ Ico 0 (T₂ + 1) :=
             fun u hu ↦ ⟨hT₁_pos.le.trans hu.1, by linarith [hu.2]⟩
           have hmv := Convex.mul_sub_le_image_sub_of_le_deriv (C := v₀) (convex_Icc T₁ T₂)
@@ -517,7 +526,7 @@ theorem not_isGlobalMemsSolution_of_small_damping_barrier
       let Sr : Set ℝ := Icc 0 t_hit ∩ x ⁻¹' Ici r
       have hSr_ne : Sr.Nonempty := ⟨t_hit, ⟨ht_hit_nn, le_rfl⟩, hxt_hit_gt.le⟩
       have hSr_bdd : BddBelow Sr := ⟨0, fun _ hs ↦ hs.1.1⟩
-      have hsol_hit := hglob (t_hit + 1) (by linarith)
+      have hsol_hit := globPhase hglob (by linarith : 0 < t_hit + 1)
       have hx_cont : ContinuousOn x (Icc 0 t_hit) :=
         hsol_hit.continuousOn_pos.mono fun u hu ↦ ⟨hu.1, hu.2.trans_lt (lt_add_one t_hit)⟩
       have hSr_closed : IsClosed Sr :=
@@ -527,7 +536,7 @@ theorem not_isGlobalMemsSolution_of_small_damping_barrier
       have htr_pos : 0 < t_r := by
         rcases eq_or_lt_of_le htr_mem.1.1 with heq | hlt
         · have : r ≤ x 0 := heq ▸ htr_mem.2
-          rw [hsol_hit.zero] at this; linarith
+          rw [hsol_hit.zero_fst] at this; linarith
         · exact hlt
       have hx_lt_before : ∀ s ∈ Ico 0 t_r, x s < r := fun s hs ↦ by
         by_contra hge; push Not at hge
@@ -1415,6 +1424,39 @@ theorem joint_nonvacuity_nonlinear_global :
       (ε₀ := 1 / 20) (S := 1) (V := 1) one_pos (by norm_num) hbn.ne one_pos one_pos
       (by norm_num) one_pos one_pos hbar_soft
   exact ⟨⟨x₁, hx₁⟩, ⟨x₂, hx₂⟩, ⟨x₃, hx₃⟩, ⟨x₄, hx₄⟩, ⟨x₅, hx₅⟩, ⟨x₆, hx₆⟩⟩
+
+/-- Joint intended-domain non-vacuity for `theorem_2_2_iii_subdynamic_barrier` at positive
+physical parameters `(m, c, k, b, g, ε₀, S, V) = (1, 1/10, 1, 4, 1, 100/243, 1, 1)` with
+`φ₁ = 1/3`, where `memsPotential(x*) < memsEnergy(0, 0) < memsPotential(g - φ₁)`. -/
+theorem joint_nonvacuity_nonlinear_subdynamic_barrier :
+    memsPotential 1 4 1 (100 / 243) 1 1 (1 - criticalPhi 4 1 1) <
+        memsEnergy 1 1 4 1 (100 / 243) 1 1 0 0 ∧
+      memsEnergy 1 1 4 1 (100 / 243) 1 1 0 0 <
+        memsPotential 1 4 1 (100 / 243) 1 1 (1 - 1 / 3) ∧
+      ∃ x : ℝ → ℝ, IsGlobalMemsSolution 1 (1 / 10) 1 4 1 (100 / 243) 1 1 x := by
+  have hb4 : (0 : ℝ) < 4 := by norm_num
+  have hcrit4 : criticalPhi 4 1 1 = 1 / 2 := by
+    rw [criticalPhi_pos hb4]
+    exact (hardCriticalPhi_eq_of_mem_Ioo hb4 one_pos one_pos ⟨by norm_num, by norm_num⟩
+      (by rw [pullbackPolyG_def]; norm_num)).symm
+  have hF_crit : pullbackPolyF 4 1 1 (100 / 243) 1 1 (criticalPhi 4 1 1) < 0 := by
+    rw [hcrit4, pullbackPolyF_def]; norm_num
+  have hφ₁ : (1 / 3 : ℝ) ∈ Ioo 0 (criticalPhi 4 1 1) := by
+    rw [hcrit4]; exact ⟨by norm_num, by norm_num⟩
+  have hF₁ : pullbackPolyF 4 1 1 (100 / 243) 1 1 (1 / 3) = 0 := by
+    rw [pullbackPolyF_def]; norm_num
+  have hbelow : memsPotential 1 4 1 (100 / 243) 1 1 (1 - criticalPhi 4 1 1) <
+      memsEnergy 1 1 4 1 (100 / 243) 1 1 0 0 := by
+    rw [hcrit4, memsEnergy_zero_zero, memsPotential_def]; norm_num
+  have hbar : memsEnergy 1 1 4 1 (100 / 243) 1 1 0 0 <
+      memsPotential 1 4 1 (100 / 243) 1 1 (1 - 1 / 3) := by
+    rw [memsEnergy_zero_zero, memsPotential_def]; norm_num
+  obtain ⟨_, _, _, _, _, _, _, ⟨x, hx⟩, _⟩ :=
+    theorem_2_2_iii_subdynamic_barrier (m := 1) (c := 1 / 10) (k := 1) (b := 4) (g := 1)
+      (ε₀ := 100 / 243) (S := 1) (V := 1) (φ₁ := 1 / 3)
+      one_pos (by norm_num) hb4.ne' one_pos one_pos (by norm_num) one_pos one_pos
+      hF_crit hφ₁ hF₁ hbar
+  exact ⟨hbelow, hbar, x, hx⟩
 
 end
 

@@ -42,7 +42,7 @@ Janik-Jones, and Sawada (`arXiv:2603.11934v1`), formalized under standard Lean a
 ## Source correspondence
 
 - `subset.tex` (`arXiv:2603.11934v1`):
-  - Sections 1–2.1 (`\label{sec:back}`, lines 71–255): string sets, weights, necklaces, `neck`,
+  - Sections 1–2.1 (lines 71–255): string sets, weights, necklaces, `neck`,
     `ap`, periodicity, Granddaddy sequences, and universal cycles.
   - Sections 3–4 (lines 331, 452–457): `setT` and `countT` ($T_k(n, w, \alpha)$).
 

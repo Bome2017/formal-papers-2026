@@ -14,7 +14,7 @@ public import Papers.arxiv_2604_04118.MultivariateTail
 /-!
 # HT-HSCM Tail Equivalence and Single Big Jump Principle
 
-Formalization of Lemmas  and  of
+Formalization of Lemmas 13 and 14 of
 `main.tex` (Supplementary Material, lines 573–642), proving exact
 tail ratio equivalence for Heavy-Tailed Homogeneous Structural Causal Models (`HTHSCM`) and
 asymptotic negligibility of simultaneous extreme jumps.
@@ -24,19 +24,21 @@ asymptotic negligibility of simultaneous extreme jumps.
 - `Papers.arxiv_2604_04118.HTHSCM.eventually_tail_X_pos`,
   `Papers.arxiv_2604_04118.HTHSCM.tendsto_tailRatio_eq_sum_airMatrix_rpow`,
   `Papers.arxiv_2604_04118.HTHSCM.tendsto_maxTailRatio_eq_sum_airMatrix_rpow`:
-  Lemma  equating the tail ratios of `X_i` and `max_{h ∈ An(i)} F_{hi} ε_h`
+  Lemma 13 equating the tail ratios of `X_i` and `max_{h ∈ An(i)} F_{hi} ε_h`
   to `∑_{h ∈ An(i)} F_{hi}^α`.
 - `Papers.arxiv_2604_04118.HTHSCM.tendsto_excess_without_singleJump_div_eq_zero`,
+  `Papers.arxiv_2604_04118.HTHSCM.tendsto_singleJump_without_excess_div_eq_zero`,
   `Papers.arxiv_2604_04118.HTHSCM.tendsto_singleJump_div_tail_X`,
   `Papers.arxiv_2604_04118.HTHSCM.tendsto_pairJump_div_tail_X_eq_zero`:
-  Lemma  and single-jump / pair-jump tail corollaries.
+  Lemma 14 and single-jump / pair-jump tail corollaries.
 
 ## Source correspondence
 
 - `main.tex` (Supplementary Material, lines 573–642):
-  - Lemma : `HTHSCM.tendsto_tailRatio_eq_sum_airMatrix_rpow`,
+  - Lemma 13: `HTHSCM.tendsto_tailRatio_eq_sum_airMatrix_rpow`,
     `HTHSCM.tendsto_maxTailRatio_eq_sum_airMatrix_rpow`, `HTHSCM.eventually_tail_X_pos`.
-  - Lemma : `HTHSCM.tendsto_excess_without_singleJump_div_eq_zero`,
+  - Lemma 14: `HTHSCM.tendsto_excess_without_singleJump_div_eq_zero`,
+    `HTHSCM.tendsto_singleJump_without_excess_div_eq_zero`,
     `HTHSCM.tendsto_singleJump_div_tail_X`, `HTHSCM.tendsto_pairJump_div_tail_X_eq_zero`.
 -/
 
@@ -175,7 +177,68 @@ private lemma measureReal_biUnion_sub_offDiag_le {α : Type*}
           (Finset.mem_product.mp hp2).1)
     · exact ha
 
-/-- Lemma  (first equality): for any node `i` and reference noise `ε_{i₀}`,
+lemma ancestralAgg_real_continuous (M : HTHSCM V Ω μ) (i : V) :
+    Continuous (fun y : An M.D i → ℝ ↦
+      (ancestralAgg M.acyclic M.f i (fun h ↦ Real.toNNReal (y h)) : ℝ)) :=
+  NNReal.continuous_coe.comp ((ancestralAgg_continuous M.acyclic M.local_fn i).comp
+    (continuous_pi fun h ↦ continuous_real_toNNReal.comp (continuous_apply h)))
+
+lemma ancestralAgg_real_zero (M : HTHSCM V Ω μ) (i : V) :
+    (ancestralAgg M.acyclic M.f i (fun _ ↦ (0 : ℝ≥0)) : ℝ) = 0 := by
+  rw [NNReal.coe_eq_zero, ancestralAgg_vanish_iff_zero M.acyclic M.local_fn]
+  funext h; rfl
+
+lemma ancestralAgg_real_scale (M : HTHSCM V Ω μ) (i : V) {x : ℝ} (hx : 0 < x) (ω : Ω) :
+    (ancestralAgg M.acyclic M.f i
+      (fun h : An M.D i ↦ Real.toNNReal (x⁻¹ * (M.ε h.1 ω : ℝ))) : ℝ) =
+      x⁻¹ * (M.X i ω : ℝ) := by
+  rw [M.X_eq_ancestralAgg i ω]
+  have hvec : (fun h : An M.D i ↦ Real.toNNReal (x⁻¹ * (M.ε h.1 ω : ℝ))) =
+      Real.toNNReal x⁻¹ • (fun h : An M.D i ↦ M.ε h.1 ω) := by
+    funext h; ext
+    simp only [Pi.smul_apply, smul_eq_mul, NNReal.coe_mul]
+    rw [Real.coe_toNNReal _ (mul_nonneg (inv_nonneg.mpr hx.le) (NNReal.coe_nonneg _)),
+      Real.coe_toNNReal _ (inv_nonneg.mpr hx.le)]
+  rw [hvec, ancestralAgg_homogeneous M.acyclic M.local_fn i, NNReal.coe_mul,
+    Real.coe_toNNReal _ (inv_nonneg.mpr hx.le)]
+
+lemma ancestralAgg_real_update_zero (M : HTHSCM V Ω μ) (i : V) (h : An M.D i) {t : ℝ}
+    (ht : 0 < t) :
+    (ancestralAgg M.acyclic M.f i
+      (fun k : An M.D i ↦ Real.toNNReal (Function.update (0 : An M.D i → ℝ) h t k)) : ℝ) =
+      t * M.airMatrix h.1 i := by
+  classical
+  rw [M.airMatrix_of_mem_An h.2]
+  have hvec : (fun k : An M.D i ↦ Real.toNNReal (Function.update (0 : An M.D i → ℝ) h t k)) =
+      Real.toNNReal t • Pi.single h 1 := by
+    funext k
+    by_cases hkh : k = h
+    · subst hkh; simp
+    · simp [hkh, Pi.single_eq_of_ne]
+  rw [hvec, ancestralAgg_homogeneous M.acyclic M.local_fn i, NNReal.coe_mul,
+    Real.coe_toNNReal _ ht.le]
+
+private lemma exists_pos_coord_le_of_one_lt_ancestralAgg (M : HTHSCM V Ω μ) (i : V) :
+    ∃ r : ℝ, 0 < r ∧ ∀ y : An M.D i → ℝ,
+      1 < (ancestralAgg M.acyclic M.f i (fun h ↦ Real.toNNReal (y h)) : ℝ) →
+      ∃ h : An M.D i, r ≤ |y h| := by
+  classical
+  have : Fintype (An M.D i) := Subtype.fintype (· ∈ An M.D i)
+  let F_i : (An M.D i → ℝ) → ℝ :=
+    fun y ↦ (ancestralAgg M.acyclic M.f i (fun h ↦ Real.toNNReal (y h)) : ℝ)
+  have hF_cont : Continuous F_i := M.ancestralAgg_real_continuous i
+  have hF_zero : F_i 0 = 0 := by simpa [F_i] using M.ancestralAgg_real_zero i
+  obtain ⟨r, hr_pos, hr_ball⟩ := Metric.continuousAt_iff.mp (hF_cont.tendsto 0) 1 zero_lt_one
+  refine ⟨r, hr_pos, fun y hy ↦ ?_⟩
+  by_contra hnot; push Not at hnot
+  have hdist : dist y 0 < r := dist_pi_lt_iff hr_pos |>.mpr fun h ↦ by
+    simpa [Real.dist_eq] using hnot h
+  have hlt1 : F_i y < 1 := by
+    have := hr_ball hdist; rw [hF_zero, Real.dist_eq, sub_zero] at this
+    exact (le_abs_self _).trans_lt this
+  exact lt_irrefl 1 (hy.trans hlt1)
+
+/-- Lemma 13 (first equality): for any node `i` and reference noise `ε_{i₀}`,
 `ℙ(X_i > x) / ℙ(ε_{i₀} > x) → ∑_{h ∈ An(i)} F_{hi}^α` as `x → ∞`. -/
 theorem tendsto_tailRatio_eq_sum_airMatrix_rpow (M : HTHSCM V Ω μ) (i i₀ : V) :
     Tendsto (fun x ↦ μ.real {ω | x < (M.X i ω : ℝ)} / μ.real {ω | x < (M.ε i₀ ω : ℝ)})
@@ -185,63 +248,24 @@ theorem tendsto_tailRatio_eq_sum_airMatrix_rpow (M : HTHSCM V Ω μ) (i i₀ : V
   have : Fintype (An M.D i) := Subtype.fintype (· ∈ An M.D i)
   let F_i : (An M.D i → ℝ) → ℝ :=
     fun y ↦ (ancestralAgg M.acyclic M.f i (fun h ↦ Real.toNNReal (y h)) : ℝ)
-  have hF_cont : Continuous F_i :=
-    NNReal.continuous_coe.comp ((ancestralAgg_continuous M.acyclic M.local_fn i).comp
-      (continuous_pi fun h ↦ continuous_real_toNNReal.comp (continuous_apply h)))
-  have hF_zero : F_i 0 = 0 := by
-    dsimp [F_i]
-    rw [NNReal.coe_eq_zero, ancestralAgg_vanish_iff_zero M.acyclic M.local_fn]
-    funext h; simp
-  have hF_scale : ∀ {x : ℝ} (hx : 0 < x) (ω : Ω),
-      F_i (fun h : An M.D i ↦ x⁻¹ * (M.ε h.1 ω : ℝ)) = x⁻¹ * (M.X i ω : ℝ) := by
-    intro x hx ω
-    dsimp [F_i]
-    rw [M.X_eq_ancestralAgg i ω]
-    have hvec : (fun h : An M.D i ↦ Real.toNNReal (x⁻¹ * (M.ε h.1 ω : ℝ))) =
-        Real.toNNReal x⁻¹ • (fun h : An M.D i ↦ M.ε h.1 ω) := by
-      funext h; ext
-      simp only [Pi.smul_apply, smul_eq_mul, NNReal.coe_mul]
-      rw [Real.coe_toNNReal _ (mul_nonneg (inv_nonneg.mpr hx.le) (NNReal.coe_nonneg _)),
-        Real.coe_toNNReal _ (inv_nonneg.mpr hx.le)]
-    rw [hvec, ancestralAgg_homogeneous M.acyclic M.local_fn i, NNReal.coe_mul,
-      Real.coe_toNNReal _ (inv_nonneg.mpr hx.le)]
-  have hF_unit : ∀ (h : An M.D i) {t : ℝ} (ht : 0 < t),
-      F_i (Function.update (0 : An M.D i → ℝ) h t) = t * M.airMatrix h.1 i := by
-    intro h t ht
-    dsimp [F_i]
-    rw [M.airMatrix_of_mem_An h.2]
-    have hvec : (fun k : An M.D i ↦ Real.toNNReal (Function.update (0 : An M.D i → ℝ) h t k)) =
-        Real.toNNReal t • Pi.single h 1 := by
-      funext k
-      by_cases hkh : k = h
-      · subst hkh; simp
-      · simp [hkh, Pi.single_eq_of_ne]
-    rw [hvec, ancestralAgg_homogeneous M.acyclic M.local_fn i, NNReal.coe_mul,
-      Real.coe_toNNReal _ ht.le]
   let B : Set (An M.D i → ℝ) := F_i ⁻¹' Set.Ioi 1
-  have hB_meas : MeasurableSet B := (isOpen_Ioi.preimage hF_cont).measurableSet
-  obtain ⟨r, hr_pos, hr_ball⟩ := Metric.continuousAt_iff.mp (hF_cont.tendsto 0) 1 zero_lt_one
-  have hB_sep : ∀ y ∈ B, ∃ h : An M.D i, r ≤ |y h| := by
-    intro y hy; by_contra hnot; push Not at hnot
-    have hdist : dist y 0 < r := dist_pi_lt_iff hr_pos |>.mpr fun h ↦ by
-      simpa [Real.dist_eq] using hnot h
-    have hlt1 : F_i y < 1 := by
-      have := hr_ball hdist; rw [hF_zero, Real.dist_eq, sub_zero] at this
-      exact (le_abs_self _).trans_lt this
-    exact lt_irrefl 1 (hy.trans hlt1)
+  have hB_meas : MeasurableSet B :=
+    (isOpen_Ioi.preimage (M.ancestralAgg_real_continuous i)).measurableSet
+  obtain ⟨r, hr_pos, hr_sep⟩ := M.exists_pos_coord_le_of_one_lt_ancestralAgg i
+  have hB_sep : ∀ y ∈ B, ∃ h : An M.D i, r ≤ |y h| := fun y hy ↦ hr_sep y hy
   have hB_front : iidAxisTailMeasure (An M.D i) M.α (frontier B) = 0 := by
     have hsub_fr : frontier B ⊆ F_i ⁻¹' {1} :=
-      (hF_cont.frontier_preimage_subset (Set.Ioi 1)).trans_eq (by rw [frontier_Ioi])
+      ((M.ancestralAgg_real_continuous i).frontier_preimage_subset (Set.Ioi 1)).trans_eq
+        (by rw [frontier_Ioi])
     refine measure_mono_null hsub_fr ?_
-    rw [iidAxisTailMeasure_apply M.α (isClosed_singleton.measurableSet.preimage hF_cont.measurable)]
+    rw [iidAxisTailMeasure_apply M.α
+      (isClosed_singleton.measurableSet.preimage (M.ancestralAgg_real_continuous i).measurable)]
     refine Finset.sum_eq_zero fun h _ ↦ ?_
     have hsub_sing : {t : ℝ | 0 < t ∧ Function.update (0 : An M.D i → ℝ) h t ∈ F_i ⁻¹' {1}} ⊆
         {(M.airMatrix h.1 i)⁻¹} := by
       intro t ht
       have heq1 : t * M.airMatrix h.1 i = 1 := by
-        have := ht.2
-        simp only [mem_preimage, mem_singleton_iff, hF_unit h ht.1] at this
-        exact this
+        simpa [F_i, M.ancestralAgg_real_update_zero i h ht.1] using ht.2
       simp only [mem_singleton_iff]
       exact eq_inv_of_mul_eq_one_left heq1
     exact measure_mono_null hsub_sing (paretoTailMeasure_singleton M.α _)
@@ -260,11 +284,13 @@ theorem tendsto_tailRatio_eq_sum_airMatrix_rpow (M : HTHSCM V Ω μ) (i i₀ : V
         ext t; simp only [mem_ofPred_eq, B, mem_preimage, mem_Ioi]
         constructor
         · rintro ⟨ht, hgt⟩
-          rw [hF_unit h ht, mul_comm] at hgt
+          rw [show F_i (Function.update (0 : An M.D i → ℝ) h t) = t * M.airMatrix h.1 i from
+            M.ancestralAgg_real_update_zero i h ht, mul_comm] at hgt
           rwa [inv_lt_iff_one_lt_mul₀' hpos_air]
         · intro hgt; have ht : 0 < t := (inv_pos.mpr hpos_air).trans hgt
           refine ⟨ht, ?_⟩
-          rw [hF_unit h ht, mul_comm]
+          rw [show F_i (Function.update (0 : An M.D i → ℝ) h t) = t * M.airMatrix h.1 i from
+            M.ancestralAgg_real_update_zero i h ht, mul_comm]
           rwa [inv_lt_iff_one_lt_mul₀' hpos_air] at hgt
       rw [hset_eq, paretoTailMeasure_real_Ioi M.α_pos (inv_pos.mpr hpos_air),
         Real.inv_rpow hpos_air.le, ← Real.rpow_neg hpos_air.le, neg_neg]
@@ -276,7 +302,8 @@ theorem tendsto_tailRatio_eq_sum_airMatrix_rpow (M : HTHSCM V Ω μ) (i i₀ : V
   filter_upwards [eventually_gt_atTop 0] with x hx
   have hnum_eq : {ω | (fun h : An M.D i ↦ x⁻¹ * (M.ε h.1 ω : ℝ)) ∈ B} =
       {ω | x < (M.X i ω : ℝ)} := by
-    ext ω; simp only [mem_ofPred_eq, B, mem_preimage, mem_Ioi, hF_scale hx ω]
+    ext ω; simp only [mem_ofPred_eq, B, mem_preimage, mem_Ioi, F_i,
+      M.ancestralAgg_real_scale i hx ω]
     rw [lt_inv_mul_iff₀ hx, mul_one]
   rw [hnum_eq, IsIIDSample.measureReal_Ioi_eq_aux M.iid_ε i i₀ x]
 
@@ -373,7 +400,54 @@ theorem tendsto_maxTailRatio_eq_sum_airMatrix_rpow (M : HTHSCM V Ω μ) (i i₀ 
         measurableSet_lt measurable_const ((M.measurable_ε h).const_mul _))
       measureReal_nonneg
 
-/-- Lemma : the event `{X_i > x, max_{h ∈ An(i)} F_{hi} ε_h ≤ x}`
+lemma iidAxisTailMeasure_preimage_ancestralAgg_eq_zero (M : HTHSCM V Ω μ) (i : V)
+    [Fintype (An M.D i)] (c : ℝ) :
+    iidAxisTailMeasure (An M.D i) M.α
+      ((fun y : An M.D i → ℝ ↦
+        (ancestralAgg M.acyclic M.f i (fun h ↦ Real.toNNReal (y h)) : ℝ)) ⁻¹' {c}) = 0 := by
+  classical
+  let F_i : (An M.D i → ℝ) → ℝ :=
+    fun y ↦ (ancestralAgg M.acyclic M.f i (fun h ↦ Real.toNNReal (y h)) : ℝ)
+  change iidAxisTailMeasure (An M.D i) M.α (F_i ⁻¹' {c}) = 0
+  rw [iidAxisTailMeasure_apply M.α
+    (isClosed_singleton.measurableSet.preimage (M.ancestralAgg_real_continuous i).measurable)]
+  refine Finset.sum_eq_zero fun h _ ↦ ?_
+  have hsub_sing : {t : ℝ | 0 < t ∧ Function.update (0 : An M.D i → ℝ) h t ∈ F_i ⁻¹' {c}} ⊆
+      {c * (M.airMatrix h.1 i)⁻¹} := by
+    intro t ht
+    have heqc : t * M.airMatrix h.1 i = c := by
+      simpa [F_i, M.ancestralAgg_real_update_zero i h ht.1] using ht.2
+    have hpos_air : 0 < M.airMatrix h.1 i := M.airMatrix_pos_of_mem_An h.2
+    simp only [mem_singleton_iff]
+    exact (eq_mul_inv_iff_mul_eq₀ hpos_air.ne').mpr heqc
+  exact measure_mono_null hsub_sing (paretoTailMeasure_singleton M.α _)
+
+private lemma iidAxisTailMeasure_preimage_airMul_eq_zero (M : HTHSCM V Ω μ) (i : V)
+    [Fintype (An M.D i)] (h : An M.D i) :
+    iidAxisTailMeasure (An M.D i) M.α
+      ((fun y : An M.D i → ℝ ↦ M.airMatrix h.1 i * y h) ⁻¹' {1}) = 0 := by
+  classical
+  have hcont : Continuous (fun y : An M.D i → ℝ ↦ M.airMatrix h.1 i * y h) :=
+    continuous_const.mul (continuous_apply h)
+  rw [iidAxisTailMeasure_apply M.α (isClosed_singleton.measurableSet.preimage hcont.measurable)]
+  refine Finset.sum_eq_zero fun k _ ↦ ?_
+  by_cases hkh : k = h
+  · subst hkh
+    have hsub : {t : ℝ | 0 < t ∧ Function.update (0 : An M.D i → ℝ) k t ∈
+          (fun y : An M.D i → ℝ ↦ M.airMatrix k.1 i * y k) ⁻¹' {1}} ⊆
+        {(M.airMatrix k.1 i)⁻¹} := by
+      intro t ht
+      have heq1 : M.airMatrix k.1 i * t = 1 := by simpa using ht.2
+      simp only [mem_singleton_iff]
+      exact eq_inv_of_mul_eq_one_right heq1
+    exact measure_mono_null hsub (paretoTailMeasure_singleton M.α _)
+  · have hemp : {t : ℝ | 0 < t ∧ Function.update (0 : An M.D i → ℝ) k t ∈
+          (fun y : An M.D i → ℝ ↦ M.airMatrix h.1 i * y h) ⁻¹' {1}} = ∅ := by
+      ext t
+      simp [Function.update_of_ne (Ne.symm hkh)]
+    rw [hemp, measure_empty]
+
+/-- Lemma 14: the event `{X_i > x, max_{h ∈ An(i)} F_{hi} ε_h ≤ x}`
 where `X_i` exceeds `x` without any single ancestral shock `F_{hi} ε_h` exceeding `x` has
 asymptotically negligible probability `o(ℙ(ε_i > x))` as `x → ∞`. -/
 theorem tendsto_excess_without_singleJump_div_eq_zero (M : HTHSCM V Ω μ) (i : V) :
@@ -382,28 +456,204 @@ theorem tendsto_excess_without_singleJump_div_eq_zero (M : HTHSCM V Ω μ) (i : 
             ∀ h ∈ AnFinset M.D i, M.airMatrix h i * (M.ε h ω : ℝ) ≤ x} /
           μ.real {ω | x < (M.ε i ω : ℝ)})
       atTop (𝓝 0) := by
+  classical
   have : IsProbabilityMeasure μ := M.isProbabilityMeasure
-  have hlim := (M.tendsto_tailRatio_eq_sum_airMatrix_rpow i i).sub
-    (M.tendsto_maxTailRatio_eq_sum_airMatrix_rpow i i)
-  rw [sub_self] at hlim
-  refine hlim.congr fun x ↦ ?_
-  have hsub : {ω | ∃ h ∈ AnFinset M.D i, x < M.airMatrix h i * (M.ε h ω : ℝ)} ⊆
-      {ω | x < (M.X i ω : ℝ)} := by
-    rintro ω ⟨h, hh, hgt⟩
-    rw [mem_AnFinset_iff] at hh
-    exact hgt.trans_le (M.airMatrix_mul_le_X hh ω)
-  have hdiff : {ω | x < (M.X i ω : ℝ) ∧
-        ∀ h ∈ AnFinset M.D i, M.airMatrix h i * (M.ε h ω : ℝ) ≤ x} =
-      {ω | x < (M.X i ω : ℝ)} \
-        {ω | ∃ h ∈ AnFinset M.D i, x < M.airMatrix h i * (M.ε h ω : ℝ)} := by
-    ext ω; simp [not_lt]
-  have hmeas_max : MeasurableSet
-      {ω | ∃ h ∈ AnFinset M.D i, x < M.airMatrix h i * (M.ε h ω : ℝ)} := by
-    rw [show {ω | ∃ h ∈ AnFinset M.D i, x < M.airMatrix h i * (M.ε h ω : ℝ)} =
-        ⋃ h ∈ AnFinset M.D i, {ω | x < M.airMatrix h i * (M.ε h ω : ℝ)} from by ext ω; simp]
-    exact Finset.measurableSet_biUnion _ fun h _ ↦
-      measurableSet_lt measurable_const ((M.measurable_ε h).const_mul _)
-  rw [hdiff, measureReal_sdiff hsub hmeas_max (measure_ne_top μ _), sub_div]
+  have : Fintype (An M.D i) := Subtype.fintype (· ∈ An M.D i)
+  let F_i : (An M.D i → ℝ) → ℝ :=
+    fun y ↦ (ancestralAgg M.acyclic M.f i (fun h ↦ Real.toNNReal (y h)) : ℝ)
+  have hF_cont : Continuous F_i := M.ancestralAgg_real_continuous i
+  let S : Set (An M.D i → ℝ) :=
+    {y | 1 < F_i y ∧ ∀ h : An M.D i, M.airMatrix h.1 i * y h ≤ 1}
+  have hS_meas : MeasurableSet S := by
+    rw [show S = (F_i ⁻¹' Set.Ioi 1) ∩
+        ⋂ h : An M.D i, (fun y : An M.D i → ℝ ↦ M.airMatrix h.1 i * y h) ⁻¹' Set.Iic 1 from by
+      ext y; simp [S]]
+    exact (isOpen_Ioi.preimage hF_cont).measurableSet.inter
+      (MeasurableSet.iInter fun h ↦
+        isClosed_Iic.measurableSet.preimage (continuous_const.mul (continuous_apply h)).measurable)
+  obtain ⟨r, hr_pos, hr_sep⟩ := M.exists_pos_coord_le_of_one_lt_ancestralAgg i
+  have hS_sep : ∀ y ∈ S, ∃ h : An M.D i, r ≤ |y h| := fun y hy ↦ hr_sep y hy.1
+  have hS_front : iidAxisTailMeasure (An M.D i) M.α (frontier S) = 0 := by
+    have hsub_cl1 : S ⊆ F_i ⁻¹' Set.Ici 1 := fun _ hy ↦ hy.1.le
+    have hcl1 : closure S ⊆ F_i ⁻¹' Set.Ici 1 :=
+      closure_minimal hsub_cl1 (isClosed_Ici.preimage hF_cont)
+    have hcl2 : ∀ h : An M.D i,
+        closure S ⊆ (fun y : An M.D i → ℝ ↦ M.airMatrix h.1 i * y h) ⁻¹' Set.Iic 1 := fun h ↦
+      closure_minimal (fun _ hy ↦ hy.2 h)
+        (isClosed_Iic.preimage (continuous_const.mul (continuous_apply h)))
+    let U : Set (An M.D i → ℝ) := (F_i ⁻¹' Set.Ioi 1) ∩
+      ⋂ h : An M.D i, (fun y : An M.D i → ℝ ↦ M.airMatrix h.1 i * y h) ⁻¹' Set.Iio 1
+    have hU_open : IsOpen U := (isOpen_Ioi.preimage hF_cont).inter
+      (isOpen_iInter_of_finite fun h ↦
+        isOpen_Iio.preimage (continuous_const.mul (continuous_apply h)))
+    have hU_sub : U ⊆ interior S := interior_maximal
+      (fun _ hy ↦ ⟨hy.1, fun h ↦ (mem_iInter.mp hy.2 h).le⟩) hU_open
+    have hfr_sub : frontier S ⊆ (F_i ⁻¹' {1}) ∪
+        ⋃ h : An M.D i, (fun y : An M.D i → ℝ ↦ M.airMatrix h.1 i * y h) ⁻¹' {1} := by
+      intro y ⟨hy_cl, hy_int⟩
+      have hge1 : 1 ≤ F_i y := hcl1 hy_cl
+      have hle1 : ∀ h : An M.D i, M.airMatrix h.1 i * y h ≤ 1 := fun h ↦ hcl2 h hy_cl
+      by_cases hF1 : F_i y = 1
+      · exact Or.inl hF1
+      · refine Or.inr ?_
+        have hgt1 : 1 < F_i y := lt_of_le_of_ne hge1 (Ne.symm hF1)
+        by_contra hnot
+        apply hy_int
+        apply hU_sub
+        refine ⟨hgt1, mem_iInter.mpr fun h ↦ ?_⟩
+        exact lt_of_le_of_ne (hle1 h) fun heq ↦ hnot (mem_iUnion.mpr ⟨h, heq⟩)
+    refine measure_mono_null hfr_sub ?_
+    have hnull1 : iidAxisTailMeasure (An M.D i) M.α (F_i ⁻¹' {1}) = 0 :=
+      iidAxisTailMeasure_preimage_ancestralAgg_eq_zero M i 1
+    have hnull2 : iidAxisTailMeasure (An M.D i) M.α
+        (⋃ h : An M.D i, (fun y : An M.D i → ℝ ↦ M.airMatrix h.1 i * y h) ⁻¹' {1}) = 0 :=
+      measure_iUnion_null fun h ↦ iidAxisTailMeasure_preimage_airMul_eq_zero M i h
+    exact measure_union_null hnull1 hnull2
+  have hvague := vagueTendsto_iidAxisTailMeasure (M.iid_ε.comp_injective Subtype.val_injective)
+    (fun h ↦ M.rv_ε h.1) ⟨i, self_mem_An M.D i⟩ hr_pos hS_sep hS_meas hS_front
+  have hlim_val : (iidAxisTailMeasure (An M.D i) M.α).real S = 0 := by
+    rw [iidAxisTailMeasure_real_eq M.α_pos hr_pos hS_sep hS_meas]
+    refine Finset.sum_eq_zero fun k _ ↦ ?_
+    have hemp : {t : ℝ | 0 < t ∧ Function.update (0 : An M.D i → ℝ) k t ∈ S} = ∅ := by
+      ext t
+      simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
+      intro ht hS
+      have hgt1 : 1 < t * M.airMatrix k.1 i := by
+        simpa [F_i, M.ancestralAgg_real_update_zero i k ht] using hS.1
+      have hle1 : M.airMatrix k.1 i * t ≤ 1 := by simpa using hS.2 k
+      linarith
+    rw [hemp, measureReal_empty]
+  rw [hlim_val] at hvague
+  refine hvague.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with x hx
+  have hnum_eq : {ω | (fun h : An M.D i ↦ x⁻¹ * (M.ε h.1 ω : ℝ)) ∈ S} =
+      {ω | x < (M.X i ω : ℝ) ∧
+        ∀ h ∈ AnFinset M.D i, M.airMatrix h i * (M.ε h ω : ℝ) ≤ x} := by
+    ext ω
+    simp only [S, mem_ofPred_eq, F_i, M.ancestralAgg_real_scale i hx ω, lt_inv_mul_iff₀ hx,
+      mul_one]
+    constructor
+    · rintro ⟨hX, hall⟩
+      refine ⟨hX, fun h hh ↦ ?_⟩
+      have h1 := hall ⟨h, mem_AnFinset_iff.mp hh⟩
+      rw [← mul_assoc, mul_comm (M.airMatrix h i) x⁻¹, mul_assoc, inv_mul_le_iff₀ hx, mul_one]
+        at h1
+      exact h1
+    · rintro ⟨hX, hall⟩
+      refine ⟨hX, fun h ↦ ?_⟩
+      have h1 := hall h.1 (mem_AnFinset_iff.mpr h.2)
+      rw [← mul_assoc, mul_comm (M.airMatrix h.1 i) x⁻¹, mul_assoc, inv_mul_le_iff₀ hx, mul_one]
+      exact h1
+  rw [hnum_eq]
+
+/-- Dual of Lemma 14: the event `{X_i ≤ x, max_{h ∈ An(i)} F_{hi} ε_h > x}` where a single
+ancestral shock exceeds `x` while `X_i` stays below `x` is also `o(ℙ(ε_i > x))` as `x → ∞`. -/
+theorem tendsto_singleJump_without_excess_div_eq_zero (M : HTHSCM V Ω μ) (i : V) :
+    Tendsto (fun x ↦
+        μ.real {ω | (M.X i ω : ℝ) ≤ x ∧
+            ∃ h ∈ AnFinset M.D i, x < M.airMatrix h i * (M.ε h ω : ℝ)} /
+          μ.real {ω | x < (M.ε i ω : ℝ)})
+      atTop (𝓝 0) := by
+  classical
+  have : IsProbabilityMeasure μ := M.isProbabilityMeasure
+  have : Fintype (An M.D i) := Subtype.fintype (· ∈ An M.D i)
+  let F_i : (An M.D i → ℝ) → ℝ :=
+    fun y ↦ (ancestralAgg M.acyclic M.f i (fun h ↦ Real.toNNReal (y h)) : ℝ)
+  have hF_cont : Continuous F_i := M.ancestralAgg_real_continuous i
+  let S : Set (An M.D i → ℝ) :=
+    {y | F_i y ≤ 1 ∧ ∃ h : An M.D i, 1 < M.airMatrix h.1 i * y h}
+  have hS_meas : MeasurableSet S := by
+    rw [show S = (F_i ⁻¹' Set.Iic 1) ∩
+        ⋃ h : An M.D i, (fun y : An M.D i → ℝ ↦ M.airMatrix h.1 i * y h) ⁻¹' Set.Ioi 1 from by
+      ext y; simp [S]]
+    exact (isClosed_Iic.preimage hF_cont).measurableSet.inter
+      (MeasurableSet.iUnion fun h ↦
+        (isOpen_Ioi.preimage (continuous_const.mul (continuous_apply h))).measurableSet)
+  let : Nonempty (An M.D i) := ⟨⟨i, self_mem_An M.D i⟩⟩
+  let r : ℝ := Finset.univ.inf' Finset.univ_nonempty fun h : An M.D i ↦ (M.airMatrix h.1 i)⁻¹
+  have hr_pos : 0 < r := (Finset.lt_inf'_iff _).mpr fun h _ ↦
+    inv_pos.mpr (M.airMatrix_pos_of_mem_An h.2)
+  have hS_sep : ∀ y ∈ S, ∃ h : An M.D i, r ≤ |y h| := by
+    rintro y ⟨_, h, hgt⟩
+    refine ⟨h, ?_⟩
+    have hr_le : r ≤ (M.airMatrix h.1 i)⁻¹ := Finset.inf'_le _ (Finset.mem_univ h)
+    have hpos_air : 0 < M.airMatrix h.1 i := M.airMatrix_pos_of_mem_An h.2
+    have hy_gt : (M.airMatrix h.1 i)⁻¹ < y h := by
+      rwa [inv_lt_iff_one_lt_mul₀' hpos_air]
+    exact hr_le.trans (hy_gt.le.trans (le_abs_self _))
+  have hS_front : iidAxisTailMeasure (An M.D i) M.α (frontier S) = 0 := by
+    have hcl1 : closure S ⊆ F_i ⁻¹' Set.Iic 1 :=
+      closure_minimal (fun _ hy ↦ hy.1) (isClosed_Iic.preimage hF_cont)
+    have hclosed_u : IsClosed
+        (⋃ h : An M.D i, (fun y : An M.D i → ℝ ↦ M.airMatrix h.1 i * y h) ⁻¹' Set.Ici 1) :=
+      isClosed_iUnion_of_finite fun h ↦
+        isClosed_Ici.preimage (continuous_const.mul (continuous_apply h))
+    have hcl2 : closure S ⊆
+        ⋃ h : An M.D i, (fun y : An M.D i → ℝ ↦ M.airMatrix h.1 i * y h) ⁻¹' Set.Ici 1 :=
+      closure_minimal (fun _ ⟨_, h, hgt⟩ ↦ mem_iUnion.mpr ⟨h, hgt.le⟩) hclosed_u
+    let U : Set (An M.D i → ℝ) := (F_i ⁻¹' Set.Iio 1) ∩
+      ⋃ h : An M.D i, (fun y : An M.D i → ℝ ↦ M.airMatrix h.1 i * y h) ⁻¹' Set.Ioi 1
+    have hU_open : IsOpen U := (isOpen_Iio.preimage hF_cont).inter
+      (isOpen_iUnion fun h ↦ isOpen_Ioi.preimage (continuous_const.mul (continuous_apply h)))
+    have hU_sub : U ⊆ interior S := interior_maximal
+      (fun _ ⟨hF, hu⟩ ↦ ⟨hF.le, mem_iUnion.mp hu⟩) hU_open
+    have hfr_sub : frontier S ⊆ (F_i ⁻¹' {1}) ∪
+        ⋃ h : An M.D i, (fun y : An M.D i → ℝ ↦ M.airMatrix h.1 i * y h) ⁻¹' {1} := by
+      intro y ⟨hy_cl, hy_int⟩
+      have hle1 : F_i y ≤ 1 := hcl1 hy_cl
+      obtain ⟨h, hh⟩ := mem_iUnion.mp (hcl2 hy_cl)
+      have hh_ge : 1 ≤ M.airMatrix h.1 i * y h := hh
+      by_cases hF1 : F_i y = 1
+      · exact Or.inl hF1
+      · refine Or.inr (mem_iUnion.mpr ⟨h, ?_⟩)
+        have hFlt : F_i y < 1 := lt_of_le_of_ne hle1 hF1
+        by_contra hne1
+        apply hy_int
+        apply hU_sub
+        exact ⟨hFlt, mem_iUnion.mpr ⟨h, lt_of_le_of_ne hh_ge (Ne.symm hne1)⟩⟩
+    refine measure_mono_null hfr_sub ?_
+    have hnull1 : iidAxisTailMeasure (An M.D i) M.α (F_i ⁻¹' {1}) = 0 :=
+      iidAxisTailMeasure_preimage_ancestralAgg_eq_zero M i 1
+    have hnull2 : iidAxisTailMeasure (An M.D i) M.α
+        (⋃ h : An M.D i, (fun y : An M.D i → ℝ ↦ M.airMatrix h.1 i * y h) ⁻¹' {1}) = 0 :=
+      measure_iUnion_null fun h ↦ iidAxisTailMeasure_preimage_airMul_eq_zero M i h
+    exact measure_union_null hnull1 hnull2
+  have hvague := vagueTendsto_iidAxisTailMeasure (M.iid_ε.comp_injective Subtype.val_injective)
+    (fun h ↦ M.rv_ε h.1) ⟨i, self_mem_An M.D i⟩ hr_pos hS_sep hS_meas hS_front
+  have hlim_val : (iidAxisTailMeasure (An M.D i) M.α).real S = 0 := by
+    rw [iidAxisTailMeasure_real_eq M.α_pos hr_pos hS_sep hS_meas]
+    refine Finset.sum_eq_zero fun k _ ↦ ?_
+    have hemp : {t : ℝ | 0 < t ∧ Function.update (0 : An M.D i → ℝ) k t ∈ S} = ∅ := by
+      ext t
+      simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
+      intro ht ⟨hle1, h, hgt1⟩
+      have hF_le : t * M.airMatrix k.1 i ≤ 1 := by
+        simpa [F_i, M.ancestralAgg_real_update_zero i k ht] using hle1
+      by_cases hhk : h = k
+      · subst hhk
+        simp only [Function.update_self] at hgt1
+        linarith
+      · simp [Function.update_of_ne hhk] at hgt1
+        linarith
+    rw [hemp, measureReal_empty]
+  rw [hlim_val] at hvague
+  refine hvague.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with x hx
+  have hnum_eq : {ω | (fun h : An M.D i ↦ x⁻¹ * (M.ε h.1 ω : ℝ)) ∈ S} =
+      {ω | (M.X i ω : ℝ) ≤ x ∧
+        ∃ h ∈ AnFinset M.D i, x < M.airMatrix h i * (M.ε h ω : ℝ)} := by
+    ext ω
+    simp only [S, mem_ofPred_eq, F_i, M.ancestralAgg_real_scale i hx ω, inv_mul_le_iff₀ hx,
+      mul_one]
+    constructor
+    · rintro ⟨hX, h, hgt⟩
+      refine ⟨hX, h.1, mem_AnFinset_iff.mpr h.2, ?_⟩
+      rwa [← mul_assoc, mul_comm (M.airMatrix h.1 i) x⁻¹, mul_assoc, lt_inv_mul_iff₀ hx, mul_one]
+        at hgt
+    · rintro ⟨hX, h, hh, hgt⟩
+      refine ⟨hX, ⟨h, mem_AnFinset_iff.mp hh⟩, ?_⟩
+      rwa [← mul_assoc, mul_comm (M.airMatrix h i) x⁻¹, mul_assoc, lt_inv_mul_iff₀ hx, mul_one]
+  rw [hnum_eq]
 
 /-- Corollary for causal tail coefficients: for `h ∈ An(j)`,
 `ℙ(F_{hj} ε_h > x) / ℙ(X_j > x) → \widetilde{F}_{hj}^α` as `x → ∞`. -/

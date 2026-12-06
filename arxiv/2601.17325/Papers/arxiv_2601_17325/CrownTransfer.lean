@@ -62,19 +62,19 @@ axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2601.17325v4`):
-  - Section 5, Lemma `\label{crownlem}` (lines 420–432):
+  - Section 5, Lemma 3 (lines 420–432):
     `exists_isEmbed_crownHypergraph_with_base_of_degrees`, `embeds_crownHypergraph_of_degrees`.
   - Section 5 definitions (lines 439–460, 528–536, 565):
     `crownEdgeDegSum`, `sum_crownEdgeDegSum_eq_sum_degree_sq`, `crownLargeVerts`,
     `crownCappedEdgeSum`, `crownCappedTotal`, `crownTransferSqSum`, `crownTransferDelta`,
     `crownTransferIncIndices`, `crownTransferVertDelta`.
-  - Section 5, Lemma `\label{onelarge}` (lines 466–473):
+  - Section 5, Lemma 4 (lines 466–473):
     `degree_lt_add_one_of_mem_crownLargeVerts`, `card_inter_crownLargeVerts_le_one`.
-  - Section 5, Lemma `\label{lem:diff}` (lines 477–487):
+  - Section 5, Lemma 5 (lines 477–487):
     `sum_crownEdgeDegSum_sub_crownCappedEdgeSum_le`.
-  - Section 5, Lemma `\label{lem:transfer}` (lines 495–526):
+  - Section 5, Lemma 6 (lines 495–526):
     `exists_degreeTransferSequence`.
-  - Section 5, Lemma `\label{lem:delta}` and telescoping identity (lines 542–562, 583):
+  - Section 5, Lemma 7 and telescoping identity (lines 542–562, 583):
     `mem_I_of_large`, `crownLargeVerts_subset_I`, `crownTransferVertDelta_ge`,
     `crownTransferVertDelta_ge_of_mem_crownLargeVerts`, `crownTransferSqSum_last_eq`,
     `crownTransferVertDelta_nonneg_of_mem_I`.

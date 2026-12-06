@@ -58,6 +58,11 @@ Nonminimum-Phase Systems"*, `arXiv:2608.15468v1` (2026), under standard Lean axi
   `yHat(0) = 3`, `Z(0) = [-9]` proving that for every `ε > 0` and `c > 0`, a global closed-loop
   trajectory of `IsSubstitutedOutputFeedbackFilippovSol` exists and **every** such trajectory
   fails `s(t) → 0 ∧ η(t) → 0 ∧ y(t) → 0`.
+* `fixed_eps_lyapunov_stability_counterexample`: closed-loop counterexample on the uncertain
+  Section 5 plant with smooth bounded Lipschitz constant disturbance `d(t) = 2` proving that for
+  every `ε > 0` and `c ∈ (0, 2)`, a global closed-loop trajectory of `IsOutputFeedbackFilippovSol`
+  exists from `(0, 0, 0, 0)` and **every** such trajectory exits a fixed radius `r ≤ |y t|`,
+  refuting `(0, 0)` equilibrium invariance and fixed-`ε` Lyapunov stability.
 
 ## Source correspondence
 
@@ -66,12 +71,13 @@ Nonminimum-Phase Systems"*, `arXiv:2608.15468v1` (2026), under standard Lean axi
 - Section 4.3 (`Application of the Estimated Variables in the Control Law`), equation `(36)`:
   `slidingVar_injection_counterexample`.
 - Section 4.4 (`Stability Analysis`) and Section 5 (`Simulation Results`, `nonMinimum.tex:588-605`):
-  `section5OutputFeedback_nonvacuity`, `substitutedObserver_closedLoop_counterexample`.
+  `section5OutputFeedback_nonvacuity`, `substitutedObserver_closedLoop_counterexample`,
+  `fixed_eps_lyapunov_stability_counterexample`.
 
 ## Formalization Notes
 
 1. **Fixed-`ε` sinusoidal lag in eqs. `(21)`--`(22)`**: for any fixed `ε > 0`, `δ + l / k_p`
-does not converge to `0` under
+   does not converge to `0` under
    `d(t) = 2 sin(10 t)`, witnessed with `yHat 0 = y 0 = 0` and `ηHat = η` by
    `fixed_eps_limit_counterexample`.
 2. **Omitted observer-injection term in eq. `(36)`**: differentiating
@@ -84,6 +90,10 @@ does not converge to `0` under
    and creates a control-invariant unstable mode `φ' = r φ` (`r > 0`,
    `ε r² + (2 ε + 1) r - 1 = 0`), witnessed in closed loop for all `ε > 0` and `c > 0` by
    `substitutedObserver_closedLoop_counterexample`.
+4. **Failure of fixed-`ε` Lyapunov stability of `(0, 0)` when `c < |d(t₀)|`**: under `d(t) = 2`
+   with `c ∈ (0, 2)` and peaking-free `(0, 0, 0, 0)` initialization (`ρ(0) = c < 2 = |d(0)|`),
+   every `IsOutputFeedbackFilippovSol` exits a positive radius `r ≤ |y t|`, witnessed by
+   `fixed_eps_lyapunov_stability_counterexample`.
 -/
 
 public section
@@ -121,7 +131,8 @@ theorem fixed_eps_limit_counterexample :
   let yHat : ℝ → ℝ := fun t ↦
     a * (Real.cos (10 * t) - Real.exp (-t / ε)) + b * Real.sin (10 * t)
   have hnorm : IsNormalFormTrajectory section5A₀ section5B₀ section5A₁ section5B₁ section5Kp
-      u section5Disturbance 0 (fun _ ↦ 0) (fun _ ↦ 0) := fun t _ ↦
+      u section5Disturbance 0 (fun _ ↦ 0) (fun _ ↦ 0) :=
+    (isNormalFormTrajectory_iff ..).2 fun t _ ↦
     ⟨(hasDerivAt_const t (0 : EuclideanSpace ℝ (Fin 1))).congr_deriv
         (by simp [scalarToEuclid_zero]),
       (hasDerivAt_const t (0 : ℝ)).congr_deriv (by simp [u, section5Kp_def])⟩
@@ -201,7 +212,7 @@ theorem slidingVar_injection_counterexample :
   let u : ℝ → ℝ := fun t ↦ -2 * Real.exp t - section5Disturbance t
   let Z : ℝ → EuclideanSpace ℝ (Fin 1) := fun t ↦ scalarToEuclid (Real.exp t - Real.exp (-2 * t))
   have hnorm : IsNormalFormTrajectory section5A₀ section5B₀ section5A₁ section5B₁ section5Kp
-      u section5Disturbance 0 η (fun _ ↦ 0) := fun t _ ↦ ⟨
+      u section5Disturbance 0 η (fun _ ↦ 0) := (isNormalFormTrajectory_iff ..).2 fun t _ ↦ ⟨
     (HasDerivAt.scalarToEuclid (Real.hasDerivAt_exp t)).congr_deriv (by
       refine PiLp.ext fun i ↦ ?_; fin_cases i
       simp only [η, matCLM_apply, Fin.sum_univ_one, section5A₀_apply, section5B₀_apply,
@@ -302,12 +313,12 @@ theorem section5OutputFeedback_nonvacuity :
     exact (hsin.const_mul 2).congr_deriv (by ring)
   have hd_diff : DifferentiableOn ℝ section5Disturbance (Ici 0) := fun t _ ↦
     (hd_has t).differentiableAt.differentiableWithinAt
-  have hd_deriv : IsUniformlyBoundedFrom 0 (deriv section5Disturbance) := by
-    refine ⟨20, by norm_num, fun t _ ↦ ?_⟩
-    rw [(hd_has t).deriv, abs_mul, abs_of_pos (by norm_num)]
-    calc 20 * |Real.cos (10 * t)| ≤ 20 * 1 :=
-          mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) (by norm_num)
-      _ = 20 := mul_one 20
+  have hd_deriv : IsUniformlyBoundedFrom 0 (deriv section5Disturbance) :=
+    (isUniformlyBoundedFrom_iff ..).2 ⟨20, by norm_num, fun t _ ↦ by
+      rw [(hd_has t).deriv, abs_mul, abs_of_pos (by norm_num)]
+      calc 20 * |Real.cos (10 * t)| ≤ 20 * 1 :=
+            mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) (by norm_num)
+        _ = 20 := mul_one 20⟩
   have hHK : Matrix.IsHurwitzStable (section5A₀ + section5B₀ * section5StateFeedbackGain) := by
     simpa only [section5StateFeedbackGain_def] using section5StateFeedbackGain_isHurwitzStable
   have hHL : Matrix.IsHurwitzStable (section5A₀ - section5ObserverGain * section5Abar₁) := by
@@ -377,12 +388,7 @@ private noncomputable def subOutputDiffCLM : SubJoint →L[ℝ] EuclideanSpace �
     (ContinuousLinearMap.fst ℝ ℝ (EuclideanSpace ℝ (Fin 1))).comp
       (ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin 1) × ℝ)
         (ℝ × EuclideanSpace ℝ (Fin 1)))
-  let scCLM : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1) :=
-    { toFun := scalarToEuclid
-      map_add' := scalarToEuclid_add
-      map_smul' := scalarToEuclid_smul
-      cont := continuous_induced_rng.2 (continuous_pi fun _ ↦ continuous_id) }
-  scCLM.comp (pYHat - pY)
+  scalarToEuclidCLM.comp (pYHat - pY)
 
 private lemma neg_inv_eps_isHurwitzStable {ε : ℝ} (hε : 0 < ε) :
     Matrix.IsHurwitzStable (Matrix.of fun (_ _ : Fin 1) ↦ -(1 / ε)) := by
@@ -425,7 +431,7 @@ theorem substitutedObserver_closedLoop_counterexample :
             Tendsto η atTop (𝓝 0) ∧ Tendsto y atTop (𝓝 0))) := by
   intro ε hε c hc
   have hzero_bdd : IsUniformlyBoundedFrom 0 (fun _ : ℝ ↦ (0 : ℝ)) :=
-    ⟨0, le_rfl, fun _ _ ↦ by simp⟩
+    (isUniformlyBoundedFrom_iff ..).2 ⟨0, le_rfl, fun _ _ ↦ by simp⟩
   refine ⟨exists_isSubstitutedOutputFeedbackFilippovSol
       section5A₀ section5B₀ section5Abar₁ section5Bbar₁ section5Kp section5ObserverGain
       section5StateFeedbackGain 0 0 c ε 0 (by simp [section5Kp_def]) hc.le hε
@@ -535,7 +541,7 @@ theorem substitutedObserver_closedLoop_counterexample :
       (hZ_c.add ((continuousOn_const (c := (3 : ℝ))).mul hy_c)).congr fun t ht ↦ by
         rw [hηHat_eq t ht]; simp [matCLM_apply, section5ObserverGain_apply, scalarToEuclid_apply]
     have hsc_c : Continuous (scalarToEuclid : ℝ → EuclideanSpace ℝ (Fin 1)) :=
-      continuous_induced_rng.2 (continuous_pi fun _ ↦ continuous_id)
+      continuous_scalarToEuclid
     have hg_c : ContinuousOn (fun t ↦ scalarToEuclid ((ηHat t) 0 - (η t) 0)) (Ici 0) :=
       hsc_c.comp_continuousOn (hηHat_c.sub hη_c)
     refine ⟨subOutputDiffCLM.continuous.comp_continuousOn hinc.1, fun T hT ↦ ?_⟩
@@ -557,16 +563,16 @@ theorem substitutedObserver_closedLoop_counterexample :
     rw [hveq]
     refine PiLp.ext fun i ↦ ?_; fin_cases i
     dsimp only [subOutputDiffCLM, γ]
-    simp only [ContinuousLinearMap.comp_apply, sub_apply,
-      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', ContinuousLinearMap.coe_mk',
-      LinearMap.coe_mk, AddHom.coe_mk, hηHat_s, section5Bbar₁_def, section5Kp_def, matCLM_apply,
-      Matrix.add_apply, Matrix.zero_apply, Matrix.of_apply, Fin.sum_univ_one, section5Abar₁_apply,
-      scalarToEuclid_apply, PiLp.add_apply]
+    simp only [ContinuousLinearMap.comp_apply, sub_apply, scalarToEuclidCLM_apply,
+      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', hηHat_s, section5Bbar₁_def,
+      section5Kp_def, matCLM_apply, Matrix.add_apply, Matrix.zero_apply, Matrix.of_apply,
+      Fin.sum_univ_one, section5Abar₁_apply, scalarToEuclid_apply, PiLp.add_apply]
     ring
-  have hCLM_w : (matCLM (Matrix.of fun (_ _ : Fin 1) ↦ -(1 / ε))).IsHurwitzStable :=
-    (Matrix.isHurwitzStable_toEuclideanCLM_iff _).mpr (neg_inv_eps_isHurwitzStable hε)
+  have hCLM_w : (matCLM (Matrix.of fun (_ _ : Fin 1) ↦ -(1 / ε))).IsHurwitzStable := by
+    rw [matCLM_def]
+    exact (Matrix.isHurwitzStable_toEuclideanCLM_iff _).mpr (neg_inv_eps_isHurwitzStable hε)
   have hsc_c : Continuous (scalarToEuclid : ℝ → EuclideanSpace ℝ (Fin 1)) :=
-    continuous_induced_rng.2 (continuous_pi fun _ ↦ continuous_id)
+    continuous_scalarToEuclid
   have hg_z : Tendsto (fun t ↦ scalarToEuclid ((ηHat t) 0 - (η t) 0)) atTop (𝓝 0) := by
     have hc0 := hsc_c.tendsto 0
     rw [scalarToEuclid_zero] at hc0
@@ -575,7 +581,9 @@ theorem substitutedObserver_closedLoop_counterexample :
     hCLM_w hw_lin hg_z
   have hw_z : Tendsto (fun t ↦ yHat t - y t) atTop (𝓝 0) := by
     have hp0 := ((PiLp.continuous_apply 2 (fun _ : Fin 1 ↦ ℝ) 0).tendsto 0).comp hw_vec_z
-    exact hp0.congr fun t ↦ rfl
+    simpa only [Function.comp_def, PiLp.zero_apply, subOutputDiffCLM,
+      ContinuousLinearMap.comp_apply, sub_apply, ContinuousLinearMap.coe_fst',
+      ContinuousLinearMap.coe_snd', scalarToEuclidCLM_apply, scalarToEuclid_apply] using hp0
   have hφ_z : Tendsto φ atTop (𝓝 0) := by
     have hcomb := (hη0_z.sub hηHat0_z).sub (hw_z.const_mul (2 + r))
     rw [sub_self, mul_zero, sub_zero] at hcomb
@@ -588,6 +596,395 @@ theorem substitutedObserver_closedLoop_counterexample :
       scalarToEuclid_apply] at hηHat_t
     rw [hηHat_t]
   exact not_tendsto_nhds_of_tendsto_atTop hφ_top 0 hφ_z
+
+/-- Fixed-`ε` Lyapunov-stability and equilibrium counterexample: on the Section 5 uncertain
+nonminimum-phase benchmark plant (`A₀ = [1]`, `B₀ = [-1]`, `Abar₁ = [1]`, `Bbar₁ = 1`,
+`ΔA₁ = [1]`, `ΔB₁ = 1 / 2`, `k_p = 1`, `K = [3]`, `L = [3]`) with constant smooth uniformly
+bounded (`|d(t)| ≤ 2`) and uniformly Lipschitz (`L_d = 0`) disturbance `d(t) = 2`, for **every**
+`ε > 0` and **every** `c ∈ (0, 2)`:
+1. A global closed-loop trajectory of `IsOutputFeedbackFilippovSol` exists from the peaking-free
+   zero initial state `η(0) = 0`, `y(0) = 0`, `yHat(0) = 0`, `Z(0) = 0` (`ηHat(0) = 0`); and
+2. There exists `r > 0` (independent of the trajectory) such that along **every** global
+   closed-loop trajectory from `(0, 0, 0, 0)`, there exists `t > 0` with `r ≤ |y t|`, so
+   `(η, y) = (0, 0)` is neither an equilibrium nor fixed-`ε` Lyapunov stable. -/
+theorem fixed_eps_lyapunov_stability_counterexample :
+    ∀ ε > (0 : ℝ), ∀ c ∈ Ioo (0 : ℝ) 2,
+      (∃ (yHat y : ℝ → ℝ) (η Z ηHat : ℝ → EuclideanSpace ℝ (Fin 1)),
+        η 0 = 0 ∧ y 0 = 0 ∧ yHat 0 = 0 ∧ Z 0 = 0 ∧
+        IsOutputFeedbackFilippovSol section5A₀ section5B₀ section5Abar₁ section5Bbar₁
+          section5Kp section5ObserverGain section5StateFeedbackGain
+          (Matrix.of fun _ _ ↦ 1) (1 / 2)
+          (canonicalOutputFeedbackModulation section5A₀ section5B₀ section5Abar₁ section5Bbar₁
+            section5StateFeedbackGain section5Kp c)
+          (fun _ ↦ 2) ε 0 yHat y η Z ηHat) ∧
+      (∃ r > (0 : ℝ),
+        ∀ (yHat y : ℝ → ℝ) (η Z ηHat : ℝ → EuclideanSpace ℝ (Fin 1)),
+          η 0 = 0 → y 0 = 0 → yHat 0 = 0 → Z 0 = 0 →
+          IsOutputFeedbackFilippovSol section5A₀ section5B₀ section5Abar₁ section5Bbar₁
+            section5Kp section5ObserverGain section5StateFeedbackGain
+            (Matrix.of fun _ _ ↦ 1) (1 / 2)
+            (canonicalOutputFeedbackModulation section5A₀ section5B₀ section5Abar₁ section5Bbar₁
+              section5StateFeedbackGain section5Kp c)
+            (fun _ ↦ 2) ε 0 yHat y η Z ηHat →
+          ∃ t > (0 : ℝ), r ≤ |y t|) := by
+  intro ε hε c ⟨hc_pos, hc_lt2⟩
+  have htwo_bdd : IsUniformlyBoundedFrom 0 (fun _ : ℝ ↦ (2 : ℝ)) :=
+    (isUniformlyBoundedFrom_iff ..).2 ⟨2, by norm_num, fun _ _ ↦ by norm_num⟩
+  refine ⟨exists_isOutputFeedbackFilippovSol section5A₀ section5B₀ section5Abar₁ section5Bbar₁
+      section5Kp section5ObserverGain section5StateFeedbackGain
+      (Matrix.of fun _ _ ↦ 1) (1 / 2) c ε 0 (by simp [section5Kp_def]) hc_pos.le hε
+      (fun _ _ ↦ aestronglyMeasurable_const) htwo_bdd 0 0 0 0, ?_⟩
+  let T₁ : ℝ := min (ε * Real.log (4 / (c + 2))) (1 / 2)
+  have hlog_pos : 0 < Real.log (4 / (c + 2)) :=
+    Real.log_pos ((one_lt_div (by linarith)).mpr (by linarith))
+  have hT₁_pos : 0 < T₁ := lt_min (mul_pos hε hlog_pos) (by norm_num)
+  let r : ℝ := min ((2 - c) / 52) (((2 - c) / 8) * T₁)
+  have hr_pos : 0 < r := lt_min (by linarith) (mul_pos (by linarith) hT₁_pos)
+  refine ⟨r, hr_pos, fun yHat y η Z ηHat hη0 hy0 hyHat0 hZ0 hsol ↦ ?_⟩
+  by_contra hno
+  push Not at hno
+  have hy_lt : ∀ t ∈ Icc 0 T₁, |y t| ≤ r := fun t ht ↦ by
+    rcases eq_or_lt_of_le ht.1 with rfl | ht_pos
+    · rw [hy0, abs_zero]; exact hr_pos.le
+    · exact (hno t ht_pos).le
+  have hHL : Matrix.IsHurwitzStable (section5A₀ - section5ObserverGain * section5Abar₁) := by
+    simpa only [section5ObserverGain_def, section5Abar₁_def] using
+      section5ObserverGain_isHurwitzStable
+  obtain ⟨K_e, α_e, _, _, herr_bd, _⟩ :=
+    hsol.exists_exp_decay_observer (by simp [section5Kp_def]) hHL
+  obtain ⟨hηHat_eq, hinc⟩ := isOutputFeedbackFilippovSol_iff.mp hsol
+  have hηHat0 : ηHat 0 = 0 := by
+    rw [hηHat_eq 0 le_rfl, hZ0, hy0, scalarToEuclid_zero, map_zero, add_zero]
+  have hηHat_eq_η : ∀ t ≥ (0 : ℝ), ηHat t = η t := fun t ht ↦ by
+    have hbd := herr_bd t ht
+    simp only [hη0, hηHat0, sub_zero, norm_zero, mul_zero] at hbd
+    exact (sub_eq_zero.mp (norm_le_zero_iff.mp hbd)).symm
+  let pEta : SubJoint →L[ℝ] EuclideanSpace ℝ (Fin 1) :=
+    (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin 1)) ℝ).comp
+      (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin 1) × ℝ)
+        (ℝ × EuclideanSpace ℝ (Fin 1)))
+  let pY : SubJoint →L[ℝ] ℝ :=
+    (ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin 1)) ℝ).comp
+      (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin 1) × ℝ)
+        (ℝ × EuclideanSpace ℝ (Fin 1)))
+  let pYHat : SubJoint →L[ℝ] ℝ :=
+    (ContinuousLinearMap.fst ℝ ℝ (EuclideanSpace ℝ (Fin 1))).comp
+      (ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin 1) × ℝ)
+        (ℝ × EuclideanSpace ℝ (Fin 1)))
+  let pL : SubJoint →L[ℝ] ℝ := (pYHat - pY).smulRight (1 / ε)
+  let pEta0 : SubJoint →L[ℝ] ℝ :=
+    (PiLp.proj 2 (fun _ : Fin 1 ↦ ℝ) 0).comp pEta
+  obtain ⟨v, hv_int, hrep, hae⟩ := hinc.2 T₁ hT₁_pos
+  have hη0_cont : ContinuousOn (fun t ↦ (η t) 0) (Icc 0 T₁) :=
+    (pEta0.continuous.comp_continuousOn hinc.1).mono Icc_subset_Ici_self
+  have hη0_int : ∀ s ∈ Icc 0 T₁,
+      |(η s) 0| ≤ r * T₁ + ∫ τ in (0 : ℝ)..s, 1 * |(η τ) 0| := fun s hs ↦ by
+    have hsub : uIcc 0 s ⊆ uIcc 0 T₁ :=
+      uIcc_subset_uIcc left_mem_uIcc (mem_uIcc_of_le hs.1 hs.2)
+    have h1 := congrArg pEta0 (hrep s hs)
+    have hrep_η : (η s) 0 = ∫ τ in (0 : ℝ)..s, (v τ).1.1 0 := by
+      rw [map_add, ← pEta0.intervalIntegral_comp_comm (hv_int.mono_set hsub)] at h1
+      simpa [pEta0, pEta, hη0] using h1
+    have hsub_icc : Icc 0 s ⊆ Icc 0 T₁ := Icc_subset_Icc_right hs.2
+    have hcongr : ∫ τ in (0 : ℝ)..s, (v τ).1.1 0 = ∫ τ in (0 : ℝ)..s, ((η τ) 0 - y τ) := by
+      refine intervalIntegral.integral_congr_ae ?_
+      filter_upwards [(ae_restrict_iff' measurableSet_Icc).mp
+        (ae_restrict_of_ae_restrict_of_subset hsub_icc hae)] with τ hτ hmem
+      have hmem' : τ ∈ Icc 0 s := Ioc_subset_Icc_self (uIoc_of_le hs.1 ▸ hmem)
+      rcases hτ hmem' with ⟨u, _, hveq⟩
+      rw [hveq]
+      simp [matCLM_apply, section5A₀_apply, section5B₀_apply, scalarToEuclid_apply]; ring
+    rw [hrep_η, hcongr]
+    have h_int_sub : IntervalIntegrable (fun τ ↦ (η τ) 0 - y τ) volume 0 s :=
+      ((hη0_cont.mono (Icc_subset_Icc_right hs.2)).sub
+        ((pY.continuous.comp_continuousOn hinc.1).mono
+          ((Icc_subset_Icc_right hs.2).trans Icc_subset_Ici_self))).intervalIntegrable_of_Icc hs.1
+    have h_int_rhs : IntervalIntegrable (fun τ ↦ |(η τ) 0| + r) volume 0 s :=
+      ((hη0_cont.abs.mono (Icc_subset_Icc_right hs.2)).add
+        continuousOn_const).intervalIntegrable_of_Icc hs.1
+    calc |(∫ τ in (0 : ℝ)..s, ((η τ) 0 - y τ))|
+        ≤ ∫ τ in (0 : ℝ)..s, |(η τ) 0 - y τ| :=
+            intervalIntegral.abs_integral_le_integral_abs hs.1
+      _ ≤ ∫ τ in (0 : ℝ)..s, (|(η τ) 0| + r) := by
+            refine intervalIntegral.integral_mono_on hs.1 h_int_sub.abs h_int_rhs fun τ hτ ↦ ?_
+            calc |(η τ) 0 - y τ| ≤ |(η τ) 0| + |y τ| := abs_sub _ _
+              _ ≤ |(η τ) 0| + r :=
+                  add_le_add le_rfl (hy_lt τ ⟨hτ.1, hτ.2.trans hs.2⟩)
+      _ = (∫ τ in (0 : ℝ)..s, |(η τ) 0|) + r * (s - 0) := by
+            rw [intervalIntegral.integral_add
+              ((hη0_cont.abs.mono (Icc_subset_Icc_right hs.2)).intervalIntegrable_of_Icc hs.1)
+              continuousOn_const.intervalIntegrable, intervalIntegral.integral_const, smul_eq_mul,
+              mul_comm]
+      _ ≤ r * T₁ + ∫ τ in (0 : ℝ)..s, 1 * |(η τ) 0| := by
+            have hsr : r * (s - 0) ≤ r * T₁ :=
+              mul_le_mul_of_nonneg_left (by linarith [hs.2]) hr_pos.le
+            simp only [one_mul]; linarith
+  have hgron := ODE.le_mul_exp_integral_of_le_add_integral_mul_l1 hη0_cont.abs
+    (continuousOn_const (c := (1 : ℝ))).integrableOn_Icc
+    (Eventually.of_forall fun _ ↦ zero_le_one) hη0_int
+  have hη0_le : ∀ t ∈ Icc 0 T₁, |(η t) 0| ≤ r := fun t ht ↦ by
+    have h1 := hgron t ht
+    have hint_t : (∫ s in (0 : ℝ)..t, (1 : ℝ)) = t := by simp
+    rw [hint_t] at h1
+    have hT₁_half : T₁ ≤ 1 / 2 := min_le_right _ _
+    have hexp_half : Real.exp t ≤ 2 := by
+      have h_le_e : Real.exp t ≤ Real.exp (1 / 2) := Real.exp_le_exp.mpr (ht.2.trans hT₁_half)
+      have hexp_inv : (1 / 2 : ℝ) ≤ Real.exp (-(1 / 2)) := by
+        linarith [Real.add_one_le_exp (-(1 / 2 : ℝ))]
+      have hexp_mul : Real.exp (-(1 / 2)) * Real.exp (1 / 2) = 1 := by
+        rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+      nlinarith [Real.exp_pos (1 / 2 : ℝ)]
+    calc |(η t) 0| ≤ (r * T₁) * Real.exp t := h1
+      _ ≤ (r * (1 / 2)) * 2 :=
+          mul_le_mul (mul_le_mul_of_nonneg_left hT₁_half hr_pos.le) hexp_half
+            (Real.exp_pos _).le (by positivity)
+      _ = r := by ring
+  let l : ℝ → ℝ := fun t ↦ auxFilterVar ε (yHat t) (y t)
+  have hl_int : ∀ t ∈ Icc 0 T₁,
+      l t = -Real.exp (-t / ε) *
+        ∫ s in (0 : ℝ)..t, Real.exp (s / ε) * ((2 + (η s) 0 + (1 / 2) * y s) / ε) := fun t ht ↦ by
+    have hl_cont : ContinuousOn l (Icc 0 T₁) := by
+      refine (pL.continuous.comp_continuousOn hinc.1).mono Icc_subset_Ici_self |>.congr
+        fun s _ ↦ ?_
+      simp [l, pL, pYHat, pY, auxFilterVar_apply, div_eq_mul_inv, mul_comm]
+    have hvL : IntervalIntegrable (fun s ↦ pL (v s)) volume 0 t :=
+      ⟨pL.integrable_comp (hv_int.mono_set (uIcc_subset_uIcc left_mem_uIcc
+        (mem_uIcc_of_le ht.1 ht.2))).1,
+       pL.integrable_comp (hv_int.mono_set (uIcc_subset_uIcc left_mem_uIcc
+        (mem_uIcc_of_le ht.1 ht.2))).2⟩
+    have hrepL : ∀ s ∈ Icc 0 t, l s = l 0 + ∫ τ in (0 : ℝ)..s, pL (v τ) := fun s hs ↦ by
+      have hsub : uIcc 0 s ⊆ uIcc 0 T₁ :=
+        uIcc_subset_uIcc left_mem_uIcc (mem_uIcc_of_le hs.1 (hs.2.trans ht.2))
+      have h1 := congrArg pL (hrep s ⟨hs.1, hs.2.trans ht.2⟩)
+      have hl_eq : ∀ q, pL ((η q, y q), (yHat q, Z q)) = l q := fun q ↦ by
+        simp [l, pL, pYHat, pY, auxFilterVar_apply, div_eq_mul_inv, mul_comm]
+      rw [map_add, ← pL.intervalIntegral_comp_comm (hv_int.mono_set hsub)] at h1
+      dsimp only at h1
+      rw [hl_eq s, hl_eq 0] at h1
+      exact h1
+    have hl_ac : ODE.IsAbsolutelyContinuousOn l 0 t := ⟨fun s ↦ pL (v s), hvL, hrepL⟩
+    have hl_ae_d := ODE.IsAbsolutelyContinuousOn.ae_hasDerivAt ht.1 hvL hrepL
+    let g : ℝ → ℝ := fun s ↦ -((2 + (η s) 0 + (1 / 2) * y s) / ε)
+    have hg_cont : ContinuousOn g (Icc 0 t) :=
+      ((continuousOn_const.add (hη0_cont.mono (Icc_subset_Icc_right ht.2))).add
+        (continuousOn_const.mul ((pY.continuous.comp_continuousOn hinc.1).mono
+          ((Icc_subset_Icc_right ht.2).trans Icc_subset_Ici_self)))).div_const ε |>.neg
+    have hsub_icc : Icc 0 t ⊆ Icc 0 T₁ := Icc_subset_Icc_right ht.2
+    have hl_ae : ∀ᵐ s ∂volume.restrict (Icc 0 t), HasDerivAt l (g s - l s / ε) s := by
+      filter_upwards [hl_ae_d, ae_restrict_of_ae_restrict_of_subset hsub_icc hae,
+        ae_restrict_mem measurableSet_Icc] with s hds hmem hsmem
+      rcases hmem with ⟨u, _, hveq⟩
+      have hηH_s : (Z s + matCLM section5ObserverGain (scalarToEuclid (y s))) 0 = (η s) 0 := by
+        rw [← hηHat_eq s hsmem.1]
+        exact congrArg (fun w : EuclideanSpace ℝ (Fin 1) ↦ w 0) (hηHat_eq_η s hsmem.1)
+      refine hds.congr_deriv ?_
+      rw [hveq]
+      dsimp only [pL, pYHat, pY, g, l]
+      simp only [ContinuousLinearMap.smulRight_apply, sub_apply,
+        ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst',
+        ContinuousLinearMap.coe_snd', smul_eq_mul, auxFilterVar_apply, matCLM_apply,
+        Matrix.add_apply, Fin.sum_univ_one, section5Abar₁_apply, section5Bbar₁_def,
+        section5Kp_def, Matrix.of_apply, hηH_s]
+      field_simp [hε.ne']
+      ring
+    let exp_f : ℝ → ℝ := fun s ↦ Real.exp (s / ε)
+    have hl_ac_int : AbsolutelyContinuousOnInterval l 0 t :=
+      ((ODE.absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral ht.1
+        ((intervalIntegrable_iff_integrableOn_Icc_of_le ht.1).mp hvL)).mpr hrepL).1
+    have hexp_cd : ContDiffOn ℝ 1 (fun s : ℝ ↦ Real.exp (s / ε)) (uIcc 0 t) :=
+      (Real.contDiff_exp.comp (contDiff_id.div_const ε)).contDiffOn
+    have hexp_ac : AbsolutelyContinuousOnInterval exp_f 0 t :=
+      hexp_cd.absolutelyContinuousOnInterval
+    have hprod_ac : AbsolutelyContinuousOnInterval (fun s ↦ exp_f s * l s) 0 t :=
+      hexp_ac.mul hl_ac_int
+    have hprod_int : IntegrableOn (fun s ↦ exp_f s * g s) (Icc 0 t) :=
+      ((Real.continuous_exp.comp (continuous_id.div_const ε)).continuousOn.mul
+        hg_cont).integrableOn_Icc
+    have hprod_ae : ∀ᵐ s ∂volume.restrict (Icc 0 t),
+        HasDerivAt (fun s ↦ exp_f s * l s) (exp_f s * g s) s := by
+      filter_upwards [hl_ae] with s hs
+      have hexp_d : HasDerivAt exp_f (exp_f s / ε) s :=
+        (((hasDerivAt_id s).div_const ε).exp).congr_deriv (by simp [exp_f, div_eq_mul_inv])
+      refine (hexp_d.mul hs).congr_deriv ?_
+      ring
+    have hfund := (ODE.absolutelyContinuousOnInterval_and_ae_hasDerivAt_iff_eq_add_intervalIntegral
+      ht.1 hprod_int).mp ⟨hprod_ac, hprod_ae⟩ t ⟨ht.1, le_rfl⟩
+    have hl0 : l 0 = 0 := by simp [l, auxFilterVar_apply, hyHat0, hy0]
+    rw [hl0, mul_zero, zero_add] at hfund
+    have hl_eq : l t = Real.exp (-t / ε) * ∫ s in (0 : ℝ)..t, exp_f s * g s := by
+      have hmul := congrArg (fun x ↦ Real.exp (-t / ε) * x) hfund
+      dsimp only [exp_f] at hmul ⊢
+      rw [← mul_assoc, ← Real.exp_add, neg_div, neg_add_cancel, Real.exp_zero, one_mul] at hmul
+      simpa only [neg_div] using hmul
+    rw [hl_eq]
+    have hneg_int : ∫ s in (0 : ℝ)..t, exp_f s * g s =
+        -∫ s in (0 : ℝ)..t, Real.exp (s / ε) * ((2 + (η s) 0 + (1 / 2) * y s) / ε) := by
+      rw [← intervalIntegral.integral_neg]
+      refine intervalIntegral.integral_congr fun s _ ↦ ?_
+      dsimp only [exp_f, g]; ring
+    rw [hneg_int]; ring
+  have hl_le : ∀ t ∈ Icc 0 T₁, |l t| ≤ (2 - c) / 2 + (3 / 2) * r := fun t ht ↦ by
+    rw [hl_int t ht, abs_mul, abs_neg, abs_of_pos (Real.exp_pos _)]
+    let F : ℝ → ℝ := fun s ↦ Real.exp (s / ε) * ((2 + (3 / 2) * r) / ε)
+    have hF_cont : Continuous F :=
+      (Real.continuous_exp.comp (continuous_id.div_const ε)).mul continuous_const
+    have hf_cont : ContinuousOn
+        (fun s ↦ Real.exp (s / ε) * ((2 + (η s) 0 + (1 / 2) * y s) / ε)) (Icc 0 t) :=
+      ((Real.continuous_exp.comp (continuous_id.div_const ε)).continuousOn).mul
+        (((continuousOn_const.add (hη0_cont.mono (Icc_subset_Icc_right ht.2))).add
+          (continuousOn_const.mul ((pY.continuous.comp_continuousOn hinc.1).mono
+            (Icc_subset_Icc_right ht.2 |>.trans Icc_subset_Ici_self)))).div_const ε)
+    have hF_val : ∫ s in (0 : ℝ)..t, F s = (2 + (3 / 2) * r) * (Real.exp (t / ε) - 1) := by
+      have hderiv : ∀ s ∈ uIcc 0 t, HasDerivAt (fun q ↦ (2 + (3 / 2) * r) * Real.exp (q / ε))
+          (F s) s := fun s _ ↦ by
+        have hd := (((hasDerivAt_id s).div_const ε).exp).const_mul (2 + (3 / 2) * r)
+        exact hd.congr_deriv (by dsimp only [F, id_eq]; field_simp [hε.ne'])
+      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
+        (hF_cont.continuousOn.intervalIntegrable_of_Icc ht.1), zero_div, Real.exp_zero]
+      ring
+    have habs_int :
+        |∫ s in (0 : ℝ)..t, Real.exp (s / ε) * ((2 + (η s) 0 + (1 / 2) * y s) / ε)| ≤
+          ∫ s in (0 : ℝ)..t, F s := by
+      calc |∫ s in (0 : ℝ)..t, Real.exp (s / ε) * ((2 + (η s) 0 + (1 / 2) * y s) / ε)|
+          ≤ ∫ s in (0 : ℝ)..t, |Real.exp (s / ε) * ((2 + (η s) 0 + (1 / 2) * y s) / ε)| :=
+              intervalIntegral.abs_integral_le_integral_abs ht.1
+        _ ≤ ∫ s in (0 : ℝ)..t, F s := by
+              refine intervalIntegral.integral_mono_on ht.1
+                (hf_cont.abs.intervalIntegrable_of_Icc ht.1)
+                (hF_cont.continuousOn.intervalIntegrable_of_Icc ht.1) fun s hs ↦ ?_
+              rw [abs_mul, abs_div, abs_of_pos (Real.exp_pos _), abs_of_pos hε]
+              refine mul_le_mul_of_nonneg_left
+                (div_le_div_of_nonneg_right ?_ hε.le) (Real.exp_pos _).le
+              have hη_s := hη0_le s ⟨hs.1, hs.2.trans ht.2⟩
+              have hy_s := hy_lt s ⟨hs.1, hs.2.trans ht.2⟩
+              have hle1 : |2 + (η s) 0 + (1 / 2) * y s| ≤
+                  |2 + (η s) 0| + |(1 / 2) * y s| := abs_add_le _ _
+              have hle2 : |2 + (η s) 0| ≤ 2 + |(η s) 0| := by
+                simpa using abs_add_le (2 : ℝ) ((η s) 0)
+              rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at hle1
+              linarith
+    have hexp_lb : (c + 2) / 4 ≤ Real.exp (-t / ε) := by
+      have hT₁_log : T₁ ≤ ε * Real.log (4 / (c + 2)) := min_le_left _ _
+      have ht_div : -Real.log (4 / (c + 2)) ≤ -t / ε := by
+        have h1 : t ≤ ε * Real.log (4 / (c + 2)) := ht.2.trans hT₁_log
+        have h2 : t / ε ≤ Real.log (4 / (c + 2)) := (div_le_iff₀' hε).mpr h1
+        linarith [neg_div ε t]
+      calc (c + 2) / 4 = (4 / (c + 2))⁻¹ := by field_simp
+        _ = Real.exp (-Real.log (4 / (c + 2))) := by
+            rw [Real.exp_neg, Real.exp_log (div_pos (by norm_num) (by linarith))]
+        _ ≤ Real.exp (-t / ε) := Real.exp_le_exp.mpr ht_div
+    have hprod_eq : Real.exp (-t / ε) * ((2 + (3 / 2) * r) * (Real.exp (t / ε) - 1)) =
+        (2 + (3 / 2) * r) * (1 - Real.exp (-t / ε)) := by
+      have hmul : Real.exp (-t / ε) * Real.exp (t / ε) = 1 := by
+        rw [← Real.exp_add, neg_div, neg_add_cancel, Real.exp_zero]
+      linear_combination (2 + (3 / 2) * r) * hmul
+    calc Real.exp (-t / ε) *
+          |∫ s in (0 : ℝ)..t, Real.exp (s / ε) * ((2 + (η s) 0 + (1 / 2) * y s) / ε)|
+        ≤ Real.exp (-t / ε) * ∫ s in (0 : ℝ)..t, F s :=
+            mul_le_mul_of_nonneg_left habs_int (Real.exp_pos _).le
+      _ = (2 + (3 / 2) * r) * (1 - Real.exp (-t / ε)) := by rw [hF_val, hprod_eq]
+      _ ≤ 2 * (1 - Real.exp (-t / ε)) + (3 / 2) * r * 1 := by
+            have h1e : 1 - Real.exp (-t / ε) ≤ 1 := by linarith [Real.exp_pos (-t / ε)]
+            have h0e : 0 ≤ 1 - Real.exp (-t / ε) := by
+              have hle : Real.exp (-t / ε) ≤ 1 := Real.exp_le_one_iff.mpr
+                (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr ht.1) hε.le)
+              linarith
+            nlinarith
+      _ ≤ 2 * (1 - (c + 2) / 4) + (3 / 2) * r := by linarith
+      _ = (2 - c) / 2 + (3 / 2) * r := by ring
+  have hy_T₁ : ((2 - c) / 4) * T₁ ≤ y T₁ := by
+    have h1 := congrArg pY (hrep T₁ ⟨hT₁_pos.le, le_rfl⟩)
+    have hrep_y : y T₁ = ∫ s in (0 : ℝ)..T₁, (v s).1.2 := by
+      rw [map_add, ← pY.intervalIntegral_comp_comm hv_int] at h1
+      simpa [pY, hy0] using h1
+    have h_op1x1 : ∀ (M : Matrix (Fin 1) (Fin 1) ℝ), ‖M‖ = |M 0 0| := fun M ↦ by
+      rw [← opNorm_matCLM]
+      refine le_antisymm (ContinuousLinearMap.opNorm_le_bound _ (abs_nonneg _) fun w ↦ ?_) ?_
+      · rw [← abs_euclidScalar_eq_norm (matCLM M w), euclidScalar_def, matCLM_apply,
+          Fin.sum_univ_one, abs_mul, ← euclidScalar_def w, abs_euclidScalar_eq_norm]
+      · have h_lb := (matCLM M).le_opNorm (scalarToEuclid 1)
+        rw [norm_scalarToEuclid, abs_one, mul_one, ← abs_euclidScalar_eq_norm,
+          euclidScalar_def, matCLM_apply, Fin.sum_univ_one, scalarToEuclid_apply, mul_one] at h_lb
+        exact h_lb
+    have hv_lb : ∀ᵐ s ∂volume.restrict (Icc 0 T₁), (2 - c) / 4 ≤ (v s).1.2 := by
+      filter_upwards [hae, ae_restrict_mem measurableSet_Icc] with s hmem hsmem
+      rcases hmem with ⟨u, hu, hveq⟩
+      obtain ⟨w, hw, hu_eq⟩ := mem_stateFeedbackSetValuedControl_iff.mp hu
+      have hw_le : |w| ≤ 1 := (ODE.mem_setValuedSgn_iff.mp hw).1
+      have hη_s := hη0_le s hsmem
+      have hy_s := hy_lt s hsmem
+      have hl_s := hl_le s hsmem
+      have hρ_le : canonicalOutputFeedbackModulation section5A₀ section5B₀ section5Abar₁
+          section5Bbar₁ section5StateFeedbackGain section5Kp c s (ηHat s) (y s) (l s) ≤
+          (19 / 2) * r + (2 + c) / 2 := by
+        have hKA₀ : ‖section5StateFeedbackGain * section5A₀‖ = 3 := by
+          rw [h_op1x1]
+          simp [Matrix.mul_apply, section5StateFeedbackGain_apply, section5A₀_apply]
+        have hKB₀ : ‖section5StateFeedbackGain * section5B₀‖ = 3 := by
+          rw [h_op1x1]
+          simp [Matrix.mul_apply, section5StateFeedbackGain_apply, section5B₀_apply]
+        have hAbar₁ : ‖section5Abar₁‖ = 1 := by
+          rw [h_op1x1]
+          simp [section5Abar₁_apply]
+        have hηHat_norm : ‖ηHat s‖ = |(η s) 0| := by
+          rw [hηHat_eq_η s hsmem.1, EuclideanSpace.norm_eq]
+          simp [Real.sqrt_sq_eq_abs]
+        rw [canonicalOutputFeedbackModulation_apply, hAbar₁, hKA₀, hKB₀, hηHat_norm]
+        simp only [section5Bbar₁_def, section5Kp_def, abs_one, div_one, one_mul]
+        linarith
+      have hρ_le' : canonicalOutputFeedbackModulation section5A₀ section5B₀ section5Abar₁
+          section5Bbar₁ section5StateFeedbackGain section5Kp c s
+          (Z s + matCLM section5ObserverGain (scalarToEuclid (y s))) (y s)
+          (auxFilterVar ε (yHat s) (y s)) ≤ (19 / 2) * r + (2 + c) / 2 := by
+        rw [← hηHat_eq s hsmem.1]
+        exact hρ_le
+      have hu_lb : -((19 / 2) * r + (2 + c) / 2) ≤ u := by
+        rw [hu_eq]
+        have hsgn : -ODE.scalarSgn section5Kp = -1 := by simp [section5Kp_def]
+        have hρ_nn : 0 ≤ canonicalOutputFeedbackModulation section5A₀ section5B₀ section5Abar₁
+            section5Bbar₁ section5StateFeedbackGain section5Kp c s
+            (Z s + matCLM section5ObserverGain (scalarToEuclid (y s))) (y s)
+            (auxFilterVar ε (yHat s) (y s)) := by
+          rw [canonicalOutputFeedbackModulation_apply]
+          positivity
+        have hmul_le : |(-1 : ℝ) *
+            canonicalOutputFeedbackModulation section5A₀ section5B₀ section5Abar₁ section5Bbar₁
+              section5StateFeedbackGain section5Kp c s
+              (Z s + matCLM section5ObserverGain (scalarToEuclid (y s))) (y s)
+              (auxFilterVar ε (yHat s) (y s)) * w| ≤
+            (19 / 2) * r + (2 + c) / 2 := by
+          rw [abs_mul, abs_mul, abs_neg, abs_one, one_mul, abs_of_nonneg hρ_nn]
+          calc canonicalOutputFeedbackModulation section5A₀ section5B₀ section5Abar₁
+                  section5Bbar₁ section5StateFeedbackGain section5Kp c s
+                  (Z s + matCLM section5ObserverGain (scalarToEuclid (y s))) (y s)
+                  (auxFilterVar ε (yHat s) (y s)) * |w|
+              ≤ canonicalOutputFeedbackModulation section5A₀ section5B₀ section5Abar₁
+                  section5Bbar₁ section5StateFeedbackGain section5Kp c s
+                  (Z s + matCLM section5ObserverGain (scalarToEuclid (y s))) (y s)
+                  (auxFilterVar ε (yHat s) (y s)) * 1 := mul_le_mul_of_nonneg_left hw_le hρ_nn
+            _ ≤ (19 / 2) * r + (2 + c) / 2 := by linarith
+        rw [hsgn]
+        exact neg_le_of_abs_le hmul_le
+      rw [hveq]
+      simp only [section5Bbar₁_def, section5Kp_def, matCLM_apply, Matrix.add_apply,
+        Fin.sum_univ_one, section5Abar₁_apply, Matrix.of_apply]
+      have hr52 : r ≤ (2 - c) / 52 := min_le_left _ _
+      linarith [abs_le.mp hη_s, abs_le.mp hy_s]
+    have hvY_int : IntervalIntegrable (fun s ↦ (v s).1.2) volume 0 T₁ :=
+      ⟨pY.integrable_comp hv_int.1, pY.integrable_comp hv_int.2⟩
+    rw [hrep_y]
+    calc ((2 - c) / 4) * T₁
+        = ∫ _ in (0 : ℝ)..T₁, (2 - c) / 4 := by
+            rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm]
+      _ ≤ ∫ s in (0 : ℝ)..T₁, (v s).1.2 :=
+            intervalIntegral.integral_mono_ae_restrict hT₁_pos.le
+              continuousOn_const.intervalIntegrable hvY_int hv_lb
+  have hr_T₁ : r ≤ ((2 - c) / 8) * T₁ := min_le_right _ _
+  have hy_gt : r < |y T₁| := by
+    have hy_pos : r < y T₁ := by linarith
+    exact hy_pos.trans_le (le_abs_self _)
+  have hy_le := hy_lt T₁ ⟨hT₁_pos.le, le_rfl⟩
+  linarith
 
 end ClosedLoopBenchmarkWitnesses
 

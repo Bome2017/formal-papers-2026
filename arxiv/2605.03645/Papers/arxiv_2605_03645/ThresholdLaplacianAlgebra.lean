@@ -37,9 +37,11 @@ aligned creation-sequence threshold graph Laplacians from Borg, Sciriha, and She
   `Papers.arxiv_2605_03645.count_zero_laplacianSpectrumMultiset_toGraph`
 * `Papers.arxiv_2605_03645.commute_lapMatrix_thresholdSeqGraph`,
   `Papers.arxiv_2605_03645.thresholdLaplacianSpan`,
+  `Papers.arxiv_2605_03645.thresholdLaplacianSpan_eq_span_bcs`,
   `Papers.arxiv_2605_03645.finrank_thresholdLaplacianSpan`,
   `Papers.arxiv_2605_03645.mul_mem_thresholdLaplacianSpan`,
   `Papers.arxiv_2605_03645.thresholdLaplacianNonUnitalSubalgebra`,
+  `Papers.arxiv_2605_03645.one_notMem_thresholdLaplacianNonUnitalSubalgebra`,
   `Papers.arxiv_2605_03645.commute_of_mem_thresholdLaplacianNonUnitalSubalgebra`,
   `Papers.arxiv_2605_03645.thresholdLaplacianAlgebra`,
   `Papers.arxiv_2605_03645.commute_of_mem_thresholdLaplacianAlgebra`,
@@ -64,7 +66,7 @@ aligned creation-sequence threshold graph Laplacians from Borg, Sciriha, and She
   the aligned commutative algebras (see `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -80,6 +82,7 @@ section CellMultiplicities
 `c : CompactCreativeSeq r` with initial bit `initBit`: `c.cellDegree initBit i` if cell `i` is a
 coclique (`thresholdBagType initBit i.val = false`), and `c.cellDegree initBit i + 1` if cell `i`
 is a clique (`thresholdBagType initBit i.val = true`). -/
+@[expose, nolint defsWithUnderscore]
 def CompactCreativeSeq.cellEigenvalue {r : ℕ} (c : CompactCreativeSeq r)
     (initBit : Bool) (i : Fin r) : ℕ :=
   c.cellDegree initBit i + if SimpleGraph.thresholdBagType initBit i.val then 1 else 0
@@ -512,8 +515,40 @@ theorem commute_lapMatrix_thresholdSeqGraph {n : ℕ} (b₁ b₂ : Fin n → Boo
 
 /-- The `ℝ`-linear span of the Laplacian matrices `(SimpleGraph.thresholdSeqGraph b).lapMatrix ℝ`
 over all `b : Fin n → Bool`. -/
+@[expose, nolint defsWithUnderscore]
 def thresholdLaplacianSpan (n : ℕ) : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ) :=
   Submodule.span ℝ (Set.range fun b : Fin n → Bool ↦ (SimpleGraph.thresholdSeqGraph b).lapMatrix ℝ)
+
+/-- Restricting the generating set of `thresholdLaplacianSpan n` to valid binary creative sequences
+(`IsBinaryCreativeSeq b`) yields the exact same linear span. -/
+theorem thresholdLaplacianSpan_eq_span_bcs (n : ℕ) :
+    thresholdLaplacianSpan n =
+      Submodule.span ℝ {L | ∃ b : Fin n → Bool, IsBinaryCreativeSeq b ∧
+        L = (SimpleGraph.thresholdSeqGraph b).lapMatrix ℝ} := by
+  refine le_antisymm ?_ (Submodule.span_mono fun _ ⟨b, _, hb⟩ ↦ ⟨b, hb.symm⟩)
+  rw [thresholdLaplacianSpan, Submodule.span_le]
+  rintro _ ⟨b, rfl⟩
+  apply Submodule.subset_span
+  by_cases h1 : 1 < n
+  · have h0 : 0 < n := by omega
+    refine ⟨Function.update b ⟨0, h0⟩ (b ⟨1, h1⟩), fun h0' h1' ↦ ?_, ?_⟩
+    · have hz : (⟨0, h0'⟩ : Fin n) = ⟨0, h0⟩ := Fin.ext rfl
+      have ho : (⟨1, h1'⟩ : Fin n) = ⟨1, h1⟩ := Fin.ext rfl
+      rw [hz, ho, Function.update_self,
+        Function.update_of_ne (Fin.ne_of_gt (Fin.mk_lt_mk.mpr Nat.zero_lt_one))]
+    · have hG := (SimpleGraph.thresholdSeqGraph_update_zero h0 b (b ⟨1, h1⟩)).symm
+      have hadj : ∀ u v, (SimpleGraph.thresholdSeqGraph b).Adj u v ↔
+          (SimpleGraph.thresholdSeqGraph (Function.update b ⟨0, h0⟩ (b ⟨1, h1⟩))).Adj u v :=
+        fun u v ↦ by rw [hG]
+      have hcard : ∀ i, (SimpleGraph.thresholdSeqGraph b).neighborFinset i =
+          (SimpleGraph.thresholdSeqGraph
+            (Function.update b ⟨0, h0⟩ (b ⟨1, h1⟩))).neighborFinset i := fun i ↦ by
+        ext v; simp [SimpleGraph.mem_neighborFinset]
+      ext i j
+      simp only [SimpleGraph.lapMatrix, Matrix.sub_apply, SimpleGraph.degMatrix,
+        Matrix.diagonal_apply, SimpleGraph.adjMatrix_apply,
+        ← SimpleGraph.card_neighborFinset_eq_degree, hadj, hcard]
+  · exact ⟨b, fun _ h1' ↦ absurd h1' h1, rfl⟩
 
 /-- Every two matrices in `thresholdLaplacianSpan n` commute. -/
 theorem commute_of_mem_thresholdLaplacianSpan {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
@@ -534,6 +569,7 @@ theorem commute_of_mem_thresholdLaplacianSpan {n : ℕ} {A B : Matrix (Fin n) (F
   | smul c u _ ihu => exact ihu.smul_left c
 
 /-- Single-join binary creative sequence on `Fin n` with a single `true` bit at index `k`. -/
+@[nolint defsWithUnderscore]
 def singleJoinBCS (n : ℕ) (k : Fin n) : Fin n → Bool :=
   fun i ↦ decide (i = k)
 
@@ -757,6 +793,7 @@ theorem mul_mem_thresholdLaplacianSpan {n : ℕ} {A B : Matrix (Fin n) (Fin n) �
 
 /-- The `(n - 1)`-dimensional commutative non-unital `ℝ`-subalgebra of `Matrix (Fin n) (Fin n) ℝ`
 formed by `thresholdLaplacianSpan n`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def thresholdLaplacianNonUnitalSubalgebra (n : ℕ) :
     NonUnitalSubalgebra ℝ (Matrix (Fin n) (Fin n) ℝ) :=
   (thresholdLaplacianSpan n).toNonUnitalSubalgebra fun _ _ ha hb ↦
@@ -767,6 +804,24 @@ noncomputable def thresholdLaplacianNonUnitalSubalgebra (n : ℕ) :
 @[simp]
 theorem mem_thresholdLaplacianNonUnitalSubalgebra {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} :
     A ∈ thresholdLaplacianNonUnitalSubalgebra n ↔ A ∈ thresholdLaplacianSpan n := Iff.rfl
+
+/-- For `0 < n`, `thresholdLaplacianNonUnitalSubalgebra n` does not contain the identity matrix
+(every matrix in it annihilates the all-ones vector). -/
+theorem one_notMem_thresholdLaplacianNonUnitalSubalgebra {n : ℕ} (hn : 0 < n) :
+    (1 : Matrix (Fin n) (Fin n) ℝ) ∉ thresholdLaplacianNonUnitalSubalgebra n := by
+  intro hmem
+  have hzero : ∀ A ∈ thresholdLaplacianSpan n, A *ᵥ (1 : Fin n → ℝ) = 0 := by
+    intro A hA
+    induction hA using Submodule.span_induction with
+    | mem x hx =>
+      rcases hx with ⟨b, rfl⟩
+      simpa [standardLaplacianEigvec_zero hn, bcsLaplacianEigenvalue_def] using
+        mulVec_standardLaplacianEigvec_thresholdSeqGraph b ⟨0, hn⟩
+    | zero => simp
+    | add u v _ _ ihu ihv => rw [Matrix.add_mulVec, ihu, ihv, add_zero]
+    | smul c u _ ihu => rw [Matrix.smul_mulVec, ihu, smul_zero]
+  have h1 := congrFun (hzero 1 hmem) ⟨0, hn⟩
+  simp at h1
 
 /-- `thresholdLaplacianNonUnitalSubalgebra n` has `ℝ`-dimension `n - 1`. -/
 theorem finrank_thresholdLaplacianNonUnitalSubalgebra (n : ℕ) :
@@ -783,6 +838,7 @@ theorem commute_of_mem_thresholdLaplacianNonUnitalSubalgebra {n : ℕ}
 
 /-- The unital `ℝ`-subalgebra of `Matrix (Fin n) (Fin n) ℝ` generated by the Laplacian matrices of
 creation-sequence threshold graphs. -/
+@[nolint defsWithUnderscore]
 noncomputable def thresholdLaplacianAlgebra (n : ℕ) : Subalgebra ℝ (Matrix (Fin n) (Fin n) ℝ) :=
   Algebra.adjoin ℝ (thresholdLaplacianSpan n : Set (Matrix (Fin n) (Fin n) ℝ))
 

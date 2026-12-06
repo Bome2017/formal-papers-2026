@@ -23,10 +23,10 @@ This module formalizes Section 3.1 of Florian Ingels, Antoine Limasset, Camille 
 Mikaël Salson, *Vigemers: on the number of $k$-mers sharing the same XOR-based minimizer*
 (`arXiv:2602.03337v1`):
 
-1. **Boundary case $i = 0$ (`\label{lemma:antemer_i=0}`)**:
+1. **Boundary case $i = 0$ (Lemma 2)**:
    $A_0(\alpha) = |\Sigma_1| \cdot A(\alpha - 1)$ for $\alpha \ge 1$
    (`antemerCountPrefix_zero_succ`, `antemerCountPrefix_zero`).
-2. **Boundary case $i = \alpha$ (`\label{lemma:antemer_i=alpha}`)**:
+2. **Boundary case $i = \alpha$ (Lemma 3)**:
    Suffix comparison indicator $\mathbf{S}_l$ (`antemerSuffixInd`) and the product formula
    $$A_i(i) = \prod_{j=1}^i (\mathbf{R}_{i,j}^> + \mathbf{R}_{i,j}^= \cdot \mathbf{S}_{i-j})$$
    (`antemerCountPrefix_self`).
@@ -43,11 +43,11 @@ Mikaël Salson, *Vigemers: on the number of $k$-mers sharing the same XOR-based 
 ## Source correspondence
 
 - `antemers.tex` (Section 3.1, lines 3–21):
-  - `\label{lemma:antemer_i=0}`: `antemerCountPrefix_zero_succ`, `antemerCountPrefix_zero`.
-  - `\label{lemma:antemer_i=alpha}`: `antemerSuffixInd`, `antemerCountPrefix_self`.
+  - Lemma 2: `antemerCountPrefix_zero_succ`, `antemerCountPrefix_zero`.
+  - Lemma 3: `antemerSuffixInd`, `antemerCountPrefix_self`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_03337
 
@@ -60,7 +60,7 @@ variable {α : Type*} {m : ℕ} [Add α] [LinearOrder α]
 /-- Suffix comparison indicator $\mathbf{S}_l$ (`0` or `1`) for `0 ≤ l ≤ m - 1`:
 $\mathbf{S}_l = [(a_1 \cdots a_{m-l-1}) \oplus (c_{l+2} \cdots c_m) >
   (a_{l+2} \cdots a_m) \oplus (c_{l+2} \cdots c_m)]$. -/
-def antemerSuffixInd (w γ : List.Vector α m) (l : ℕ) : ℕ :=
+@[expose] def antemerSuffixInd (w γ : List.Vector α m) (l : ℕ) : ℕ :=
   if wordXor (w.toList.drop (l + 1)) (γ.toList.drop (l + 1)) <
       wordXor (w.toList.take (m - l - 1)) (γ.toList.drop (l + 1)) then 1 else 0
 

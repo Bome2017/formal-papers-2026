@@ -109,7 +109,7 @@ Propagation for Multipath Data Association in Target Tracking"* (`arXiv:2607.085
     `Papers.arxiv_2607_08521.tendsto_mpdaLogDist_zero_iff_mpdaLinftyDist_zero`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped BigOperators
@@ -139,10 +139,14 @@ structure MPDAEvidenceMessages (X Y M : ℕ) : Type where
   /-- Strict positivity of clutter evidence messages. -/
   clutterPos : ∀ j, 0 < clutter j
 
+attribute [nolint defsWithUnderscore] MPDAEvidenceMessages.target MPDAEvidenceMessages.missed
+attribute [nolint defsWithUnderscore] MPDAEvidenceMessages.clutter
+
 /-- Canonical strictly positive evidence messages induced by variational log-potentials
 $\chi_k$ via $\overline{\mu}_{\mathcal{E}_k}^{i,j,\tau} = \exp(\chi_k^{i,j,\tau})$,
 $\overline{\mu}_{\mathcal{E}_k}^{i,0,\tau} = \exp(\chi_k^{i,0,\tau})$, and
 $\overline{\mu}_{\mathcal{E}_k}^{0,j} = \exp(\chi_k^{0,j})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def MPDAEvidenceMessages.ofVariationalParams {X Y M : ℕ}
     (χ : MPDAVariationalParams X Y M) : MPDAEvidenceMessages X Y M where
   target i j τ := Real.exp (χ.target i (some j) τ)
@@ -182,6 +186,7 @@ instance instNonemptyMPDAEvidenceMessages (X Y M : ℕ) :
 /-- Iterative constraint-message vector
 $\boldsymbol{\mu} \in \mathbb{R}^{\mathfrak{X}_k \mathfrak{Y}_k \mathfrak{M}_k}$
 representing either $\boldsymbol{\mu}_{\mathcal{T}_k}$ or $\boldsymbol{\mu}_{\mathcal{M}_k}$. -/
+@[nolint defsWithUnderscore]
 abbrev MPDAMessageVec (X Y M : ℕ) : Type :=
   MPDAIndex X Y M → ℝ
 
@@ -195,6 +200,7 @@ $$g_{i,j,\tau}(\boldsymbol{\mu}^{\mathcal{M}}) =
 \frac{1}{\overline{\mu}_{\mathcal{E}}^{i,0,\tau} +
 \sum_{j_1 \neq j} \overline{\mu}_{\mathcal{E}}^{i,j_1,\tau}
 \overline{\mu}_{\mathcal{M}}^{i,j_1,\tau}}.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaTargetUpdate {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M)
     (μM : MPDAMessageVec X Y M) : MPDAMessageVec X Y M :=
   fun ⟨i, j, τ⟩ ↦
@@ -286,6 +292,7 @@ $$h_{i,j,\tau}(\boldsymbol{\mu}^{\mathcal{T}}) =
 \frac{1}{\overline{\mu}_{\mathcal{E}}^{0,j} +
 \sum_{(i_1,\tau_1) \neq (i,\tau)} \overline{\mu}_{\mathcal{E}}^{i_1,j,\tau_1}
 \overline{\mu}_{\mathcal{T}}^{i_1,j,\tau_1}}.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaMeasUpdate {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M)
     (μT : MPDAMessageVec X Y M) : MPDAMessageVec X Y M :=
   fun ⟨i, j, τ⟩ ↦
@@ -368,6 +375,7 @@ $\boldsymbol{F}(\boldsymbol{\mu}^{\mathcal{M}}, \boldsymbol{\mu}^{\mathcal{T}}) 
 (\boldsymbol{h}(\boldsymbol{\mu}^{\mathcal{T}}), \boldsymbol{g}(\boldsymbol{\mu}^{\mathcal{M}}))$
 on the product space $\mathbb{R}^{\mathfrak{X}_k \mathfrak{Y}_k \mathfrak{M}_k} \times
 \mathbb{R}^{\mathfrak{X}_k \mathfrak{Y}_k \mathfrak{M}_k}$ (Eq. (17)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaCombinedUpdate {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M)
     (z : MPDAIndex X Y M ⊕ MPDAIndex X Y M → ℝ) :
     MPDAIndex X Y M ⊕ MPDAIndex X Y M → ℝ :=
@@ -421,6 +429,7 @@ theorem mpdaCombinedUpdate_mem_posOrthant {X Y M : ℕ} (μE : MPDAEvidenceMessa
 $\boldsymbol{\mu}^{(n)} = \boldsymbol{F}^n(\boldsymbol{\mu}^{(0)})$ initialized at
 $\boldsymbol{\mu}^{(0)} = (\boldsymbol{\mu}_{\mathcal{M}}^{(0)},
 \boldsymbol{\mu}_{\mathcal{T}}^{(0)})$ (`Algorithm 1`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaIterate {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M)
     (μM₀ μT₀ : MPDAMessageVec X Y M) (n : ℕ) :
     MPDAIndex X Y M ⊕ MPDAIndex X Y M → ℝ :=
@@ -446,11 +455,13 @@ lemma mpdaIterate_succ {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M)
   Function.iterate_succ_apply' (mpdaCombinedUpdate μE) n (Sum.elim μM₀ μT₀)
 
 /-- Measurement-to-target message iterate $\boldsymbol{\mu}_{\mathcal{M}}^{(n)}$ at step $n$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaIterateM {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M)
     (μM₀ μT₀ : MPDAMessageVec X Y M) (n : ℕ) : MPDAMessageVec X Y M :=
   fun idx ↦ mpdaIterate μE μM₀ μT₀ n (Sum.inl idx)
 
 /-- Target-to-measurement message iterate $\boldsymbol{\mu}_{\mathcal{T}}^{(n)}$ at step $n$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaIterateT {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M)
     (μM₀ μT₀ : MPDAMessageVec X Y M) (n : ℕ) : MPDAMessageVec X Y M :=
   fun idx ↦ mpdaIterate μE μM₀ μT₀ n (Sum.inr idx)
@@ -531,6 +542,7 @@ $$b_A(a_k^{i,j,\tau} = 1) =
 \frac{\overline{\mu}_{\mathcal{E}_k}^{i,j,\tau} \overline{\mu}_{\mathcal{T}_k}^{i,j,\tau}
 \overline{\mu}_{\mathcal{M}_k}^{i,j,\tau}}{1 + \overline{\mu}_{\mathcal{E}_k}^{i,j,\tau}
 \overline{\mu}_{\mathcal{T}_k}^{i,j,\tau} \overline{\mu}_{\mathcal{M}_k}^{i,j,\tau}}.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaBelief {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M)
     (μT μM : MPDAMessageVec X Y M) (idx : MPDAIndex X Y M) : ℝ :=
   let w := μE.target idx.1 idx.2.1 idx.2.2 * μT idx * μM idx
@@ -590,6 +602,7 @@ theorem continuous_mpdaBelief {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M)
 
 /-- Coordinatewise $L_\infty$ distance $\|u - v\|_\infty = \sup_k |u_k - v_k|$ on real-valued
 vectors indexed by `ι`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaLinftyDist {ι : Type*} (u v : ι → ℝ) : ℝ :=
   ⨆ k, |u k - v k|
 
@@ -636,6 +649,7 @@ theorem mpdaLinftyDist_eq_dist {ι : Type*} [Fintype ι] (u v : ι → ℝ) :
 /-- Stepwise $L_\infty$ residual
 $e^{(n)} = \|\boldsymbol{\mu}^{(n+1)} - \boldsymbol{\mu}^{(n)}\|_\infty$
 used in the stopping criterion of Algorithm 1. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaIterResidual {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M)
     (μM₀ μT₀ : MPDAMessageVec X Y M) (n : ℕ) : ℝ :=
   mpdaLinftyDist (mpdaIterate μE μM₀ μT₀ (n + 1)) (mpdaIterate μE μM₀ μT₀ n)
@@ -687,12 +701,14 @@ section TwoWayEquivAndLogMetric
 /-- Pseudo-target equivalence $[\mathfrak{X}_k] \times [\mathfrak{M}_k] \simeq
 [\mathfrak{X}_k \mathfrak{M}_k]$ treating each target--path pair $(i, \tau)$ as a single
 pseudo-target (Section III.A). -/
+@[expose, nolint defsWithUnderscore]
 def mpdaPseudoTargetEquiv (X M : ℕ) : Fin X × Fin M ≃ Fin (X * M) :=
   finProdFinEquiv
 
 /-- Structural index equivalence `MPDAIndex X Y M ≃ Fin (X * M) × Fin Y × Fin 1` identifying
 MPDA message vectors with two-way DA message vectors for $\mathfrak{X}_k \mathfrak{M}_k$
 pseudo-targets, $\mathfrak{Y}_k$ measurements, and $1$ path (Section III.A). -/
+@[expose, nolint defsWithUnderscore]
 def mpdaToTwoWayIndexEquiv (X Y M : ℕ) :
     MPDAIndex X Y M ≃ Fin (X * M) × Fin Y × Fin 1 where
   toFun idx := (mpdaPseudoTargetEquiv X M (idx.1, idx.2.2), idx.2.1, 0)
@@ -714,6 +730,7 @@ lemma mpdaToTwoWayIndexEquiv_apply (X Y M : ℕ) (i : Fin X) (j : Fin Y) (τ : F
 
 /-- Single-path specialization ($\mathfrak{M}_k = 1$): MPDA indices reduce to standard two-way
 target--measurement pairs `Fin X × Fin Y` (Section III.A). -/
+@[expose, nolint defsWithUnderscore]
 def mpdaSinglePathEquiv (X Y : ℕ) : MPDAIndex X Y 1 ≃ Fin X × Fin Y where
   toFun idx := (idx.1, idx.2.1)
   invFun p := (p.1, p.2, 0)
@@ -727,11 +744,13 @@ def mpdaSinglePathEquiv (X Y : ℕ) : MPDAIndex X Y 1 ≃ Fin X × Fin Y where
 \max_{i,j,\tau} |\log(\overline{\mu}_{i,j,\tau} / \tilde{\overline{\mu}}_{i,j,\tau})|$
 on the positive orthant (Eq. (12)), realized via Thompson's metric
 `Metric.thompsonDist`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev mpdaLogDist {X Y M : ℕ} (μ μ' : MPDAMessageVec X Y M) : ℝ :=
   Metric.thompsonDist μ μ'
 
 /-- Product logarithmic distance on combined message pairs
 $(\boldsymbol{\mu}^{\mathcal{M}}, \boldsymbol{\mu}^{\mathcal{T}})$. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev mpdaProductLogDist {X Y M : ℕ}
     (z z' : MPDAIndex X Y M ⊕ MPDAIndex X Y M → ℝ) : ℝ :=
   Metric.thompsonDist z z'

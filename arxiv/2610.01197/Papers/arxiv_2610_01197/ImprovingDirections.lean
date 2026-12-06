@@ -44,27 +44,26 @@ and the heuristic direction-pool IDG.
 
 ## Source correspondence
 
-- `\label{sec:improvingDir}` and `\label{sec:sepMINLP}` (`arxiv.tex` lines 671–688):
+- §3.2 and §3.2.1 (`arxiv.tex` lines 671–688):
   `ILPQILP.vFollower`, `vLo`, `vHi`, `ILPQILP.redundancyViolationVec`,
   `ILPQILP.redundancyViolationL1`, `ILPQILP.redundancyViolationSupportCard`,
   `ILPQILP.disjunct_follower_inter_slrRel_eq_empty_of_vFollower_eq_zero`,
   `ILPQILP.disjunct_lo_inter_slrRel_eq_empty_of_vLo_eq_zero`,
   `ILPQILP.disjunct_hi_inter_slrRel_eq_empty_of_vHi_eq_zero`.
-- `\label{eq:NewDeltayHat_1}` (`arxiv.tex` lines 689–711, 731): `SlackMINLPSol`,
+- Slack-MINLP `(8)` (`arxiv.tex` lines 689–711, 731): `SlackMINLPSol`,
   `ILPQILP.IsSlackMINLPFeasible`, `ILPQILP.IsSlackMINLPOptimal`, `ILPQILP.tightSlackMINLPSol`,
   `ILPQILP.qInt_add_lt_iff_quad_le_neg_one`, `ILPQILP.slackMINLP_soundness`,
   `ILPQILP.exists_slackMINLPFeasible_iff_isBilevelInfeasible`,
   `ILPQILP.not_exists_slackMINLPFeasible_iff_isBilevelFeasible`,
   `ILPQILP.IsSlackMINLPOptimal.slacks_eq_and_obj`,
   `ILPQILP.exists_slackMINLPOptimal_of_isBilevelInfeasible`.
-- `\label{eq:NewDeltayHat_2}` (`arxiv.tex` lines 713–732): `BinaryMINLPSol`,
+- Binary-MINLP `(9)` (`arxiv.tex` lines 713–732): `BinaryMINLPSol`,
   `ILPQILP.IsBinaryMINLPFeasible`, `ILPQILP.IsBinaryMINLPOptimal`, `ILPQILP.tightBinaryMINLPSol`,
   `ILPQILP.binaryMINLP_soundness`, `ILPQILP.exists_binaryMINLPFeasible_iff_isBilevelInfeasible`,
   `ILPQILP.not_exists_binaryMINLPFeasible_iff_isBilevelFeasible`,
   `ILPQILP.IsBinaryMINLPOptimal.indicators_and_obj`,
   `ILPQILP.exists_binaryMINLPOptimal_of_isBilevelInfeasible`.
-- `\label{sec:sepFeasibility}`, and `\label{sec:implPool}`
-  (`arxiv.tex` lines 738–793, 847–863): `ILPQILP.followerSol_mem_interior_tPlus`,
+- §3.2.2 and §4.4 (`arxiv.tex` lines 738–793, 847–863): `ILPQILP.followerSol_mem_interior_tPlus`,
   `ILPQILP.followerSol_isBilevelInfeasible`, `ILPQILP.valueFun_eq_qInt_iff_isBilevelFeasible`,
   `ILPQILP.followerOpt_mem_interior_tPlus_of_isBilevelInfeasible`, `ILPQILP.IsValidPoolDirection`,
   `ILPQILP.IsValidPoolDirection.soundness`, `ILPQILP.exists_mem_pool_valid_certifies_infeasible`,

@@ -58,7 +58,7 @@ concentrability and linear inner-step growth (`thm:exponential_conv`) under stan
 
 ## Source correspondence
 
-* `arxiv_11_02-3.tex`: Section 4 (`\label{algo:double_loop_ac}`, lines `L383-493`) and Sections
+* `arxiv_11_02-3.tex`: Section 4 (Algorithm 2, lines `L383-493`) and Sections
   9–10 (`L1111-1463`).
 
 ## Formalization Notes and proof notes
@@ -315,7 +315,7 @@ theorem tdInnerStep_contraction (P : Kernel (S × A) S) [IsMarkovKernel P]
     nlinarith [mul_le_mul_of_nonneg_left hg2 (sq_nonneg h)]
   nlinarith [sq_nonneg ‖θ - θPi‖]
 
-/-- Linear convergence of the inner TD loop (`\label{thm:inner_convergence}`, `L428-432`). -/
+/-- Linear convergence of the inner TD loop (Theorem 4.2, `L428-432`). -/
 theorem thm_inner_convergence (P : Kernel (S × A) S) [IsMarkovKernel P]
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
     (β : Measure (S × A)) [IsProbabilityMeasure β] {γ τ h lam : ℝ}
@@ -396,7 +396,7 @@ section ValueBound
 
 variable {S A : Type*} [MeasurableSpace S] [MeasurableSpace A] {N : ℕ}
 
-/-- Repaired one-step policy value bound (`\label{lemma:value_bound}`, `L436-442`, `L1184-1216`)
+/-- Repaired one-step policy value bound (Lemma 4.3, `L436-442`, `L1184-1216`)
 with explicit `0 < τ`, `0 < lam`, `τ * lam ≤ 1`. -/
 theorem lemma_value_bound (P : Kernel (S × A) S) [IsMarkovKernel P]
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
@@ -816,7 +816,7 @@ theorem doubleLoop_uniform_bounds_of_log_growth (P : Kernel (S × A) S) [IsMarko
   exact ⟨R_θ, hR_θ_nn, R_l, hR_l_nn, fun n ↦ ⟨hθ_bdd n, hlNorm_bdd n⟩⟩
 
 /-- Uniform stability of Algorithm 2 under logarithmic inner-step growth
-(`\label{thm:bounded_under_log_growth}`, `L448-456`), with `0 < cConst` domain guard. -/
+(Theorem 4.4, `L448-456`), with `0 < cConst` domain guard. -/
 theorem thm_bounded_under_log_growth (P : Kernel (S × A) S) [IsMarkovKernel P]
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
     (β : Measure (S × A)) [IsProbabilityMeasure β] {γ τ h lam cConst : ℝ}
@@ -910,7 +910,7 @@ private theorem toReal_klDiv_admissible_le {μ : Measure A} [IsProbabilityMeasur
         rw [integral_const, probReal_univ, smul_eq_mul, one_mul]
 
 /-- Repaired sublinear `O(1 / n)` convergence under logarithmic inner-step growth
-(`\label{thm:linear_convergence_log_growth}`, `L473-479`, `L1325-1356`) with `0 < τ`, `0 < lam`,
+(Theorem 4.5, `L473-479`, `L1325-1356`) with `0 < τ`, `0 < lam`,
 `τ * lam < 1`, and `0 < n`. -/
 theorem thm_linear_convergence_log_growth (P : Kernel (S × A) S) [IsMarkovKernel P]
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
@@ -1151,7 +1151,7 @@ private theorem integrable_mdStep_comb {μ : Measure A} [IsProbabilityMeasure μ
       w)
 
 /-- Repaired exponential convergence under concentrability and linear inner-step growth
-(`\label{thm:exponential_conv}`, `L482-493`, `L1358-1463`):
+(Theorem 4.6, `L482-493`, `L1358-1463`):
 assumes `dStar ≪ ρ`, `‖d(dStar)/dρ‖_{∞} ≤ ξ`, `(1 - γ) / ξ ≤ τ * lam < 1`, `cConst > 0`,
 `0 < h < Γ / (2 * (1 + γ))`, and `M n ≥ (4 * cConst / (h * Γ)) * (n + 1)`. -/
 theorem thm_exponential_conv (P : Kernel (S × A) S) [IsMarkovKernel P]
@@ -1435,5 +1435,9 @@ theorem thm_exponential_conv (P : Kernel (S × A) S) [IsMarkovKernel P]
   exact h1.trans ((hrec_exp n).trans h3)
 
 end ExponentialConvergence
+
+attribute [nolint defsWithUnderscore]
+  tdInnerStep doubleLoopOuterStep doubleLoopState doubleLoopTheta
+  doubleLoopPolicy doubleLoopInnerTheta
 
 end Papers.arxiv_2602_10838

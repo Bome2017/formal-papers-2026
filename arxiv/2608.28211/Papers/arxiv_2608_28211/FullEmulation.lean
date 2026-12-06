@@ -1,9 +1,5 @@
 module
-/- Source paper attribution (adapted work):
-   Adapted from S. Bardyla, L. Elliott, Y. Péresse (https://arxiv.org/abs/2608.28211); copyright
-   (c) 2026 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   README.md. -/
+
 /-
 Source paper attribution (adapted work):
 Adapted from S. Bardyla, L. Elliott, and Y. Péresse, "Maximal subgroups of homeomorphism groups",
@@ -78,13 +74,13 @@ proved under standard Lean axioms.
   - Action homomorphism convention (`Moieties.tex`, lines 237–240):
     `MulAction.toHomeomorphHom`, `Homeomorph.toHomeomorphHom_self`,
     `Homeomorph.ker_toHomeomorphHom_self`.
-  - Definition 2.5 (, lines 241–244):
+  - Definition 2.5 (`Moieties.tex`, lines 241–244):
     `MulAction.ActsFully`, `Homeomorph.actsFully_self`.
-  - Definition 2.6 (lines 247–249):
+  - Definition 2.6 (`Moieties.tex`, lines 247–249):
     `MulAction.EmulatesHomeo`, `MulAction.emulatesHomeo_iff_fin`, `Homeomorph.emulatesHomeo_self`.
-  - Definition 2.7 (, lines 251–254):
+  - Definition 2.7 (`Moieties.tex`, lines 251–254):
     `MulAction.FullyEmulatesHomeo`, `Homeomorph.fullyEmulatesHomeo_self`.
-  - Theorem 2.9 (, lines 270–274 & 631–634):
+  - Theorem 2.9 (`Moieties.tex`, lines 270–274 & 631–634):
     `MulAction.FullyEmulatesHomeo.lift_two_pow_two_pow_le_card_maximalSubgroups`,
     `MulAction.FullyEmulatesHomeo.two_pow_two_pow_le_card_maximalSubgroups`,
     `MulAction.card_group_le_two_pow_of_isTopologicalBasis`,
@@ -92,23 +88,23 @@ proved under standard Lean axioms.
     `MulAction.FullyEmulatesHomeo.card_maximalSubgroups_eq_two_pow_two_pow`,
     `Homeomorph.card_maximalSubgroups_eq_two_pow_two_pow`.
 - Section 3:
-  - Lemma 3.2 (, lines 350–352):
+  - Lemma 3.2 (`Moieties.tex`, lines 350–352):
     `MulAction.EmulatesHomeo.exists_image_smul_eq`.
 - Section 4:
-  - Definition 4.1 (, lines 510–513):
+  - Definition 4.1 (`Moieties.tex`, lines 510–513):
     `MulAction.actionSupport`, `MulAction.supportedSubgroup`.
-  - Proposition 4.2 (, lines 514–531):
+  - Proposition 4.2 (`Moieties.tex`, lines 514–531):
     `MulAction.FullyEmulatesHomeo.supportedSubgroup`,
     `MulAction.FullyEmulatesHomeo.supportedSubgroup_of_isKappaHomeoclastic`.
-  - Lemma 4.3 (, lines 538–576):
+  - Lemma 4.3 (`Moieties.tex`, lines 538–576):
     `MulAction.FullyEmulatesHomeo.supportedSubgroup_sup_eq_top`.
-  - Lemma 4.4 (, lines 578–590):
+  - Lemma 4.4 (`Moieties.tex`, lines 578–590):
     `MulAction.instMulActionTMFilter`, `MulAction.instMulActionTMUltrafilter`,
     `MulAction.coe_smul_tmUltrafilter`.
-  - Definition 4.5 and Equation (1) (, lines 592–610):
+  - Definition 4.5 and Equation (1) (`Moieties.tex`, lines 592–610):
     `MulAction.tmUltrafilterStabilizer`, `MulAction.mem_tmUltrafilterStabilizer_iff_moieties`,
     `MulAction.supportedSubgroup_compl_le_tmUltrafilterStabilizer`.
-  - Theorem 4.6 (, lines 596–627):
+  - Theorem 4.6 (`Moieties.tex`, lines 596–627):
     `MulAction.FullyEmulatesHomeo.isCoatom_tmUltrafilterStabilizer`,
     `MulAction.FullyEmulatesHomeo.tmUltrafilterStabilizer_injective`.
 
@@ -117,12 +113,17 @@ proved under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Cardinal Filter Topology
-open Function Set TopologicalSpace
+open Function Set
 
 universe u v
+
+namespace Papers.arxiv_2608_28211
+
+open Papers.arxiv_2608_28211.TopologicalSpace
+open _root_.TopologicalSpace (IsTopologicalBasis)
 
 /-! ### Private topological and moiety helpers -/
 
@@ -146,11 +147,12 @@ private lemma extendClopenHomeomorph_apply_of_notMem {X : Type u} [TopologicalSp
 private noncomputable def restrictSmulHomeomorph {G : Type v} {X : Type u} [Group G]
     [TopologicalSpace X] [MulAction G X] [ContinuousConstSMul G X] (g : G) {U : Set X}
     (hU : (g • ·) '' U = U) : U ≃ₜ U :=
-  (Homeomorph.smul g).sets (((Homeomorph.smul g).preimage_image U).symm.trans
-    (congrArg ((Homeomorph.smul g) ⁻¹' ·) hU))
+  (_root_.Homeomorph.smul g).sets (((_root_.Homeomorph.smul g).preimage_image U).symm.trans
+    (congrArg ((_root_.Homeomorph.smul g) ⁻¹' ·) hU))
 
 private lemma image_smul_compl {G : Type v} {X : Type u} [Group G] [MulAction G X]
-    (g : G) (U : Set X) : (g • ·) '' Uᶜ = ((g • ·) '' U)ᶜ := (MulAction.toPerm g).image_compl U
+    (g : G) (U : Set X) : (g • ·) '' Uᶜ = ((g • ·) '' U)ᶜ :=
+  (_root_.MulAction.toPerm g).image_compl U
 
 private lemma preimage_smul_eq_image_inv_smul {G : Type v} {X : Type u} [Group G] [MulAction G X]
     (g : G) (U : Set X) :
@@ -173,7 +175,7 @@ private lemma isTopologicalMoiety_preimage_of_diff_contains_moiety {X : Type u}
     rw [Subtype.image_preimage_coe, inter_eq_self_of_subset_right hUV]
   have eW : ↥((↑) ⁻¹' U : Set V) ≃ₜ V :=
     (Topology.IsEmbedding.subtypeVal.homeomorphImage ((↑) ⁻¹' U : Set V)).trans
-      ((Homeomorph.setCongr hW_img).trans (eU.trans eV.symm))
+      ((_root_.Homeomorph.setCongr hW_img).trans (eU.trans eV.symm))
   have hdiff_cl : IsClopen (V \ U) := hV.isClopen.diff hU.isClopen
   obtain ⟨eDiff⟩ :=
     (IsHomeoclastic.clopen_homeomorph_iff_exists_moiety hdiff_cl).mpr ⟨M, hMVU, hM⟩
@@ -184,7 +186,7 @@ private lemma isTopologicalMoiety_preimage_of_diff_contains_moiety {X : Type u}
       fun ⟨hxV, hxU⟩ ↦ ⟨x, hxV, hxU, rfl⟩⟩
   have eWc : ↥(((↑) ⁻¹' U : Set V)ᶜ) ≃ₜ V :=
     (Topology.IsEmbedding.subtypeVal.homeomorphImage (((↑) ⁻¹' U : Set V)ᶜ)).trans
-      ((Homeomorph.setCongr hWc_img).trans (eDiff.trans eV.symm))
+      ((_root_.Homeomorph.setCongr hWc_img).trans (eDiff.trans eV.symm))
   exact ⟨hcl, ⟨eW⟩, ⟨eWc⟩⟩
 
 private lemma exists_moiety_partition_two {X : Type u} [TopologicalSpace X] [IsHomeoclastic X]
@@ -208,41 +210,40 @@ private lemma exists_moiety_partition_two {X : Type u} [TopologicalSpace X] [IsH
 end PrivateHelpers
 
 /-! ### 1. Action Homomorphism, Full Actions, and Emulation -/
-
 namespace MulAction
-
 section ActionDefs
-
 /-- Every subgroup of a group acting continuously by homeomorphisms on `X` inherits a continuous
 action in the spatial argument. -/
-instance instContinuousConstSMulSubgroup {G : Type v} {X : Type u} [Group G] [TopologicalSpace X]
-    [MulAction G X] [ContinuousConstSMul G X] (H : Subgroup G) : ContinuousConstSMul H X where
+scoped instance instContinuousConstSMulSubgroup {G : Type v} {X : Type u} [Group G]
+    [TopologicalSpace X] [MulAction G X] [ContinuousConstSMul G X] (H : Subgroup G) :
+    ContinuousConstSMul H X where
   continuous_const_smul h := continuous_const_smul (h : G)
 
 /-- The group homomorphism `G →* (X ≃ₜ X)` sending each `g : G` to `Homeomorph.smul g`. -/
+@[expose]
 def toHomeomorphHom (G : Type v) (X : Type u) [Group G] [TopologicalSpace X]
     [MulAction G X] [ContinuousConstSMul G X] : G →* (X ≃ₜ X) where
-  toFun := Homeomorph.smul
-  map_one' := Homeomorph.ext <| one_smul G
-  map_mul' g₁ g₂ := Homeomorph.ext <| mul_smul g₁ g₂
+  toFun := _root_.Homeomorph.smul
+  map_one' := _root_.Homeomorph.ext <| one_smul G
+  map_mul' g₁ g₂ := _root_.Homeomorph.ext <| mul_smul g₁ g₂
 
 /-- Applying `MulAction.toHomeomorphHom G X` to `g` yields `Homeomorph.smul g`. -/
 @[simp, grind =]
 theorem toHomeomorphHom_apply {G : Type v} {X : Type u} [Group G] [TopologicalSpace X]
     [MulAction G X] [ContinuousConstSMul G X] (g : G) :
-    toHomeomorphHom G X g = Homeomorph.smul g := rfl
+    toHomeomorphHom G X g = _root_.Homeomorph.smul g := rfl
 
 /-- An element `g : G` lies in the kernel of `MulAction.toHomeomorphHom G X` if and only if `g`
 fixes every point of `X`. -/
 theorem mem_ker_toHomeomorphHom_iff {G : Type v} {X : Type u} [Group G] [TopologicalSpace X]
     [MulAction G X] [ContinuousConstSMul G X] {g : G} :
     g ∈ (toHomeomorphHom G X).ker ↔ ∀ x : X, g • x = x := by
-  rw [MonoidHom.mem_ker, Homeomorph.ext_iff]; rfl
+  rw [MonoidHom.mem_ker, _root_.Homeomorph.ext_iff]; rfl
 
 /-- A group `G` acting by homeomorphisms on a topological space `X` acts fully on `X` if every
 self-homeomorphism `h : X ≃ₜ X` that locally agrees with elements of `G` on an open cover of `X`
 is induced globally by some element of `G`. -/
-def ActsFully (G : Type v) (X : Type u) [Group G] [TopologicalSpace X]
+@[expose] def ActsFully (G : Type v) (X : Type u) [Group G] [TopologicalSpace X]
     [MulAction G X] [ContinuousConstSMul G X] : Prop :=
   ∀ h : X ≃ₜ X, (∃ C : Set (Set X), (∀ U ∈ C, IsOpen U) ∧ ⋃₀ C = Set.univ ∧
     ∀ U ∈ C, ∃ g : G, Set.EqOn (toHomeomorphHom G X g) h U) →
@@ -258,7 +259,7 @@ theorem actsFully_def (G : Type v) (X : Type u) [Group G] [TopologicalSpace X]
 /-- A group `G` acting by homeomorphisms on a topological space `X` emulates `X ≃ₜ X` if for every
 pair of finite partitions `P` and `Q` of `X` into equal numbers of topological moieties and every
 bijection `φ : ↥P ≃ ↥Q`, some element `g : G` maps `A.1` onto `(φ A).1` for every `A : ↥P`. -/
-def EmulatesHomeo (G : Type v) (X : Type u) [Group G] [TopologicalSpace X]
+@[expose] def EmulatesHomeo (G : Type v) (X : Type u) [Group G] [TopologicalSpace X]
     [MulAction G X] [ContinuousConstSMul G X] : Prop :=
   ∀ (P Q : Set (Set X)), Setoid.IsPartition P → Setoid.IsPartition Q →
     P.Finite → Q.Finite → #P = #Q →
@@ -378,7 +379,7 @@ theorem EmulatesHomeo.exists_image_smul_eq {G : Type v} {X : Type u} [Group G] [
 
 /-- A group `G` acting by homeomorphisms on a topological space `X` fully emulates `X ≃ₜ X` if `G`
 emulates `X ≃ₜ X` and acts fully on `X`. -/
-def FullyEmulatesHomeo (G : Type v) (X : Type u) [Group G] [TopologicalSpace X]
+@[expose] def FullyEmulatesHomeo (G : Type v) (X : Type u) [Group G] [TopologicalSpace X]
     [MulAction G X] [ContinuousConstSMul G X] : Prop :=
   EmulatesHomeo G X ∧ ActsFully G X
 
@@ -398,11 +399,9 @@ theorem FullyEmulatesHomeo.actsFully {G : Type v} {X : Type u} [Group G] [Topolo
     ActsFully G X := hG.2
 
 end ActionDefs
-
 end MulAction
 
 namespace Homeomorph
-
 /-- For the tautological action of `X ≃ₜ X` on `X`, `MulAction.toHomeomorphHom (X ≃ₜ X) X` is the
 identity homomorphism. -/
 @[simp]
@@ -426,13 +425,14 @@ theorem emulatesHomeo_self (X : Type u) [TopologicalSpace X] :
   let e : ∀ i : Fin n, P i ≃ₜ Q i := fun i ↦
     (Classical.choice (hPM i).nonempty_homeomorph).trans
       (Classical.choice (hQM i).nonempty_homeomorph).symm
-  have he : IsCompatibleCoverFamily e :=
-    isCompatibleCoverFamily_of_pairwise_disjoint e (fun _ _ h ↦ hPdj h) (fun _ _ h ↦ hQdj h)
+  have he : _root_.Homeomorph.IsCompatibleCoverFamily e :=
+    _root_.Homeomorph.isCompatibleCoverFamily_of_pairwise_disjoint e
+      (fun _ _ h ↦ hPdj h) (fun _ _ h ↦ hQdj h)
   let H : X ≃ₜ X := he.glueOpen (fun i ↦ (hPM i).isClopen.isOpen) hPcov
     (fun i ↦ (hQM i).isClopen.isOpen) hQcov
   refine ⟨H, fun i ↦ ?_⟩
   ext y
-  simp only [Homeomorph.smul_def, mem_image]
+  simp only [_root_.Homeomorph.smul_def, mem_image]
   refine ⟨fun ⟨x, hxP, hxEq⟩ ↦ ?_, fun hyQ ↦ ?_⟩
   · rw [← hxEq, he.glueOpen_apply_of_mem _ hPcov _ hQcov hxP]; exact (e i ⟨x, hxP⟩).2
   · refine ⟨((e i).symm ⟨y, hyQ⟩ : X), ((e i).symm ⟨y, hyQ⟩).2, ?_⟩
@@ -448,10 +448,10 @@ end Homeomorph
 /-! ### 2. Action Supports and Supported Subgroups -/
 
 namespace MulAction
-
 section SupportedSubgroup
 
 /-- The support `{x : X | f • x ≠ x}` of an element `f : G` acting on `X`. -/
+@[expose]
 def actionSupport {G : Type v} {X : Type u} [Group G] [MulAction G X] (f : G) : Set X :=
   {x : X | f • x ≠ x}
 
@@ -470,6 +470,7 @@ theorem notMem_actionSupport_iff {G : Type v} {X : Type u} [Group G] [MulAction 
 
 /-- The subgroup `G_A` of `G` consisting of elements supported in `A`, i.e., fixing `Aᶜ`
 pointwise. -/
+@[expose]
 def supportedSubgroup (G : Type v) {X : Type u} [Group G] [MulAction G X] (A : Set X) :
     Subgroup G := fixingSubgroup G Aᶜ
 
@@ -510,7 +511,8 @@ theorem supportedSubgroup_map_conj {G : Type v} {X : Type u} [Group G] [MulActio
     have hxg : g⁻¹ • x ∉ A := fun hmem ↦ hx ⟨g⁻¹ • x, hmem, smul_inv_smul g x⟩
     change (g * f * g⁻¹) • x = x
     rw [mul_smul, mul_smul, hf (g⁻¹ • x) hxg, smul_inv_smul]
-  · have hgy : g • y ∉ (g • ·) '' A := fun ⟨a, ha, hag⟩ ↦ hyA (MulAction.injective g hag ▸ ha)
+  · have hgy : g • y ∉ (g • ·) '' A :=
+      fun ⟨a, ha, hag⟩ ↦ hyA (_root_.MulAction.injective g hag ▸ ha)
     rw [mul_smul, mul_smul, hk (g • y) hgy, inv_smul_smul]
   · change g * (g⁻¹ * k * g) * g⁻¹ = k
     simp only [mul_assoc, mul_inv_cancel, mul_one, mul_inv_cancel_left]
@@ -696,7 +698,7 @@ theorem FullyEmulatesHomeo.supportedSubgroup_of_isKappaHomeoclastic {κ : Cardin
     (hU : IsTopologicalMoiety U) (hG : FullyEmulatesHomeo G X) :
     IsKappaHomeoclastic κ U ∧ FullyEmulatesHomeo (MulAction.supportedSubgroup G U) U := by
   obtain ⟨e⟩ := hU.nonempty_homeomorph
-  exact ⟨(e.isKappaHomeoclastic_iff (κ := κ)).mpr hX, hG.supportedSubgroup hU⟩
+  exact ⟨(Homeomorph.isKappaHomeoclastic_iff e (κ := κ)).mpr hX, hG.supportedSubgroup hU⟩
 
 end SupportedSubgroup
 
@@ -755,7 +757,7 @@ private lemma isTopologicalMoiety_union_half {X : Type u} [TopologicalSpace X] [
     (IsHomeoclastic.clopen_homeomorph_iff_exists_moiety hcl₁).mpr ⟨A, subset_union_left, hA⟩
   obtain ⟨e₂⟩ :=
     (IsHomeoclastic.clopen_homeomorph_iff_exists_moiety hcl₂).mpr ⟨C, subset_union_left, hC⟩
-  exact isTopologicalMoiety_iff.mpr ⟨hcl₁, ⟨e₁⟩, ⟨(Homeomorph.setCongr hcompl).trans e₂⟩⟩
+  exact isTopologicalMoiety_iff.mpr ⟨hcl₁, ⟨e₁⟩, ⟨(_root_.Homeomorph.setCongr hcompl).trans e₂⟩⟩
 
 private lemma exists_image_subset_of_moiety_subset {G : Type v} {X : Type u} [Group G]
     [TopologicalSpace X] [IsHomeoclastic X] [MulAction G X] [ContinuousConstSMul G X]
@@ -792,7 +794,7 @@ private lemma exists_image_subset_of_moiety_subset {G : Type v} {X : Type u} [Gr
   obtain ⟨eAB₁⟩ := hAB₁_moiety.nonempty_homeomorph
   have hD'_homeo : Nonempty (↥D' ≃ₜ ↥(A ∪ B₁)) :=
     ⟨(Topology.IsEmbedding.subtypeVal.homeomorphImage D').trans
-      ((Homeomorph.setCongr hD'_img).trans (eD.trans eAB₁.symm))⟩
+      ((_root_.Homeomorph.setCongr hD'_img).trans (eD.trans eAB₁.symm))⟩
   obtain ⟨E_sub, hED', hE_sub⟩ :=
     (IsHomeoclastic.clopen_homeomorph_iff_exists_moiety hD'_cl).mp hD'_homeo
   let E : Set X := (↑) '' E_sub
@@ -814,11 +816,11 @@ private lemma exists_image_subset_of_moiety_subset {G : Type v} {X : Type u} [Gr
   obtain ⟨h₁, hh₁_mem, hh₁F⟩ := exists_supported_smul_eq_of_moieties_in hG hAB_moiety hF_moiety hA
     hF_AB subset_union_left hB₂ hB₂_diff_F hB hB_diff_A
   let G₁ : Set X := (h₁ • ·) '' G₀
-  have hG₁_moiety : IsTopologicalMoiety G₁ := (Homeomorph.smul h₁).isTopologicalMoiety_image.mpr
-    hG₀_moiety
+  have hG₁_moiety : IsTopologicalMoiety G₁ :=
+    (Homeomorph.isTopologicalMoiety_image (_root_.Homeomorph.smul h₁)).mpr hG₀_moiety
   have hdj_FG₁ : Disjoint A G₁ := by
     rw [← hh₁F]
-    exact hFG₀.image (MulAction.injective h₁).injOn (subset_univ _) (subset_univ _)
+    exact hFG₀.image (_root_.MulAction.injective h₁).injOn (subset_univ _) (subset_univ _)
   have hG₁_BC : G₁ ⊆ B ∪ C := by
     rw [hBC_eq]
     exact hdj_FG₁.subset_compl_left
@@ -889,7 +891,8 @@ theorem FullyEmulatesHomeo.supportedSubgroup_sup_eq_top {G : Type v} {X : Type u
   have hB₁B : B₁ ⊆ B := hBunion ▸ subset_union_left
   have hB₂B : B₂ ⊆ B := hBunion ▸ subset_union_right
   let Cg : Set X := (g • ·) '' C
-  have hCg : IsTopologicalMoiety Cg := (Homeomorph.smul g).isTopologicalMoiety_image.mpr hC
+  have hCg : IsTopologicalMoiety Cg :=
+    (Homeomorph.isTopologicalMoiety_image (_root_.Homeomorph.smul g)).mpr hC
   have hCg_clast : IsHomeoclastic Cg := hCg.isHomeoclastic
   let W₁ : Set Cg := (↑) ⁻¹' (A ∪ B₁)
   let W₂ : Set Cg := (↑) ⁻¹' (C ∪ B₂)
@@ -952,7 +955,7 @@ theorem FullyEmulatesHomeo.supportedSubgroup_sup_eq_top {G : Type v} {X : Type u
   obtain ⟨h₀, hh₀H, hh₀_sub⟩ := hex_sub
   let S₀ : Set X := ((h₀ * g) • ·) '' (A ∪ B)
   have hS₀_moiety : IsTopologicalMoiety S₀ :=
-    (Homeomorph.smul (h₀ * g)).isTopologicalMoiety_image.mpr hAB_moiety
+    (Homeomorph.isTopologicalMoiety_image (_root_.Homeomorph.smul (h₀ * g))).mpr hAB_moiety
   have hC_diff_B : C ⊆ (B ∪ C) \ B := fun x hxC ↦ ⟨Or.inr hxC, fun hxB ↦ hBC.le_bot ⟨hxB, hxC⟩⟩
   have hC_diff_B₁ : C ⊆ (B ∪ C) \ B₁ := fun x hxC ↦
     ⟨Or.inr hxC, fun hxB₁ ↦ hBC.le_bot ⟨hB₁B hxB₁, hxC⟩⟩
@@ -960,7 +963,7 @@ theorem FullyEmulatesHomeo.supportedSubgroup_sup_eq_top {G : Type v} {X : Type u
     subset_union_left (hB₁B.trans subset_union_left) hC hC_diff_B hC hC_diff_B₁
   let S₁ : Set X := (h₃ • ·) '' S₀
   have hS₁_moiety : IsTopologicalMoiety S₁ :=
-    (Homeomorph.smul h₃).isTopologicalMoiety_image.mpr hS₀_moiety
+    (Homeomorph.isTopologicalMoiety_image (_root_.Homeomorph.smul h₃)).mpr hS₀_moiety
   have hS₁_B₁ : S₁ ⊆ B₁ := hh₃B ▸ image_mono hh₀_sub
   have hS₁_AB : S₁ ⊆ A ∪ B := hS₁_B₁.trans (hB₁B.trans subset_union_right)
   have hAB₁_moiety : IsTopologicalMoiety (A ∪ B₁) :=
@@ -1031,7 +1034,6 @@ theorem FullyEmulatesHomeo.supportedSubgroup_sup_eq_top {G : Type v} {X : Type u
 end SmallSupportGeneration
 
 /-! ### 4. Action on TM Ultrafilters, Maximality of Stabilizers, and Main Theorem -/
-
 section TMUltrafilterAction
 
 lemma isTMFilter_map_smul {G : Type v} {X : Type u} [Group G] [TopologicalSpace X]
@@ -1043,12 +1045,12 @@ lemma isTMFilter_map_smul {G : Type v} {X : Type u} [Group G] [TopologicalSpace 
   obtain ⟨B, hBM, hFB⟩ := hF.exists_subbase
   refine ⟨hne, (Set.image (g • ·)) '' B, ?_, ?_⟩
   · rintro _ ⟨M, hMB, rfl⟩
-    exact (Homeomorph.smul g).isTopologicalMoiety_image.mpr (hBM hMB)
+    exact (Homeomorph.isTopologicalMoiety_image (_root_.Homeomorph.smul g)).mpr (hBM hMB)
   · refine le_antisymm ?_ ?_
     · rw [Filter.le_generate_iff]
       rintro _ ⟨M, hMB, rfl⟩
       change (g • ·) '' M ∈ Filter.map (g • ·) F
-      rw [Filter.mem_map, preimage_image_eq M (MulAction.injective g), hFB]
+      rw [Filter.mem_map, preimage_image_eq M (_root_.MulAction.injective g), hFB]
       exact Filter.mem_generate_of_mem hMB
     · intro S hS
       change S ∈ Filter.map (g • ·) F at hS
@@ -1060,11 +1062,11 @@ lemma isTMFilter_map_smul {G : Type v} {X : Type u} [Group G] [TopologicalSpace 
         induction hTB with
         | basic h => exact Filter.mem_generate_of_mem ⟨_, h, rfl⟩
         | univ =>
-          rw [Set.image_univ, (MulAction.surjective g).range_eq]
+          rw [Set.image_univ, (_root_.MulAction.surjective g).range_eq]
           exact Filter.univ_mem
         | superset _ hsub ih => exact Filter.mem_of_superset ih (image_mono hsub)
         | inter _ _ ih₁ ih₂ =>
-          rw [image_inter (MulAction.injective g)]
+          rw [image_inter (_root_.MulAction.injective g)]
           exact Filter.inter_mem ih₁ ih₂
       exact hT ((g⁻¹ • ·) '' S) hS
 
@@ -1075,8 +1077,7 @@ instance instMulActionTMFilter {G : Type v} {X : Type u} [Group G] [TopologicalS
   smul g F := ⟨Filter.map (g • ·) F.toFilter, isTMFilter_map_smul g F.isTMFilter⟩
   one_smul F := TMFilter.toFilter_injective <| by
     change Filter.map ((1 : G) • ·) F.toFilter = F.toFilter
-    simp only [one_smul]
-    exact Filter.map_id
+    simp only [one_smul]; exact Filter.map_id
   mul_smul g₁ g₂ F := TMFilter.toFilter_injective <| by
     change Filter.map ((g₁ * g₂) • ·) F.toFilter =
       Filter.map (g₁ • ·) (Filter.map (g₂ • ·) F.toFilter)
@@ -1090,7 +1091,7 @@ instance instMulActionTMUltrafilter {G : Type v} {X : Type u} [Group G] [Topolog
     { toTMFilter := g • F.toTMFilter
       mem_or_compl_mem := fun {A} hA ↦ by
         have hA' : IsTopologicalMoiety ((g⁻¹ • ·) '' A) :=
-          (Homeomorph.smul g⁻¹).isTopologicalMoiety_image.mpr hA
+          (Homeomorph.isTopologicalMoiety_image (_root_.Homeomorph.smul g⁻¹)).mpr hA
         rcases F.mem_or_compl_mem hA' with hmem | hcmem
         · exact Or.inl (by
             change A ∈ Filter.map (g • ·) F.toFilter
@@ -1101,8 +1102,7 @@ instance instMulActionTMUltrafilter {G : Type v} {X : Type u} [Group G] [Topolog
             rwa [Filter.mem_map, preimage_smul_eq_image_inv_smul]) }
   one_smul F := TMUltrafilter.toFilter_injective <| by
     change Filter.map ((1 : G) • ·) F.toFilter = F.toFilter
-    simp only [one_smul]
-    exact Filter.map_id
+    simp only [one_smul]; exact Filter.map_id
   mul_smul g₁ g₂ F := TMUltrafilter.toFilter_injective <| by
     change Filter.map ((g₁ * g₂) • ·) F.toFilter =
       Filter.map (g₁ • ·) (Filter.map (g₂ • ·) F.toFilter)
@@ -1145,20 +1145,20 @@ theorem coe_smul_tmUltrafilter {G : Type v} {X : Type u} [Group G] [TopologicalS
 
 /-- The stabilizer subgroup `G_F` in `G` of a topological moiety ultrafilter
 `F : TMUltrafilter X`. -/
+@[expose]
 def tmUltrafilterStabilizer (G : Type v) {X : Type u} [Group G] [TopologicalSpace X]
     [MulAction G X] [ContinuousConstSMul G X] (F : TMUltrafilter X) : Subgroup G :=
-  stabilizer G F
-
+  _root_.MulAction.stabilizer G F
 /-- Definitional unfolding of `MulAction.tmUltrafilterStabilizer` as `MulAction.stabilizer G F`. -/
 theorem tmUltrafilterStabilizer_def (G : Type v) {X : Type u} [Group G] [TopologicalSpace X]
     [MulAction G X] [ContinuousConstSMul G X] (F : TMUltrafilter X) :
-    tmUltrafilterStabilizer G F = stabilizer G F := rfl
+    tmUltrafilterStabilizer G F = _root_.MulAction.stabilizer G F := rfl
 
 /-- Membership characterization for `MulAction.tmUltrafilterStabilizer`. -/
 @[simp, grind =]
 theorem mem_tmUltrafilterStabilizer_iff {G : Type v} {X : Type u} [Group G] [TopologicalSpace X]
     [MulAction G X] [ContinuousConstSMul G X] {F : TMUltrafilter X} {h : G} :
-    h ∈ tmUltrafilterStabilizer G F ↔ h • F = F := mem_stabilizer_iff
+    h ∈ tmUltrafilterStabilizer G F ↔ h • F = F := _root_.MulAction.mem_stabilizer_iff
 
 /-- Moiety characterization of membership in `MulAction.tmUltrafilterStabilizer`: `h ∈ G_F` if and
 only if `(h • ·) '' U ∈ F` for every topological moiety `U ∈ F`. -/
@@ -1177,7 +1177,7 @@ theorem mem_tmUltrafilterStabilizer_iff_moieties {G : Type v} {X : Type u} [Grou
   change U ∈ Filter.map (h • ·) F.toFilter
   rw [Filter.mem_map, preimage_smul_eq_image_inv_smul]
   have hUinv : IsTopologicalMoiety ((h⁻¹ • ·) '' U) :=
-    (Homeomorph.smul h⁻¹).isTopologicalMoiety_image.mpr hU
+    (Homeomorph.isTopologicalMoiety_image (_root_.Homeomorph.smul h⁻¹)).mpr hU
   by_contra hnot
   have hcmem : ((h⁻¹ • ·) '' U)ᶜ ∈ F.toFilter := (F.mem_or_compl_mem hUinv).resolve_left hnot
   have heq : (h • ·) '' ((h⁻¹ • ·) '' U)ᶜ = Uᶜ := by
@@ -1243,7 +1243,8 @@ theorem FullyEmulatesHomeo.isCoatom_tmUltrafilterStabilizer {G : Type v} {X : Ty
     push Not at hhnot
     obtain ⟨U, hU, hUF, hUhF⟩ := hhnot
     let Uh : Set X := (h • ·) '' U
-    have hUh : IsTopologicalMoiety Uh := (Homeomorph.smul h).isTopologicalMoiety_image.mpr hU
+    have hUh : IsTopologicalMoiety Uh :=
+      (Homeomorph.isTopologicalMoiety_image (_root_.Homeomorph.smul h)).mpr hU
     have hUhcF : Uhᶜ ∈ F := (F.mem_or_compl_mem hUh).resolve_left hUhF
     have hUc_le_H : MulAction.supportedSubgroup G Uᶜ ≤ H :=
       (supportedSubgroup_compl_le_tmUltrafilterStabilizer hUF).trans hH.le
@@ -1401,7 +1402,7 @@ theorem card_group_le_two_pow_of_isTopologicalBasis {κ : Cardinal.{u}} {G X : T
   let φ := toHomeomorphHom G X
   have hrange_le : #φ.range ≤ 2 ^ κ := by
     let res : φ.range → (D → X) := fun h d ↦ h.1 d.1
-    have hres : Injective res := fun h₁ h₂ heq ↦ Subtype.ext <| Homeomorph.ext fun x ↦ by
+    have hres : Injective res := fun h₁ h₂ heq ↦ Subtype.ext <| _root_.Homeomorph.ext fun x ↦ by
       have heq_on : Set.EqOn h₁.1 h₂.1 D := fun d hd ↦ congrFun heq ⟨d, hd⟩
       have hclosed : IsClosed {z : X | h₁.1 z = h₂.1 z} :=
         isClosed_eq h₁.1.continuous h₂.1.continuous
@@ -1468,11 +1469,9 @@ theorem FullyEmulatesHomeo.card_maximalSubgroups_eq_two_pow_two_pow {κ : Cardin
     hker
 
 end TMUltrafilterAction
-
 end MulAction
 
 namespace Homeomorph
-
 /-- For any `κ`-homeoclastic space `X`, the homeomorphism group `X ≃ₜ X` has at least
 `2 ^ (2 ^ κ)` maximal subgroups. -/
 theorem two_pow_two_pow_le_card_maximalSubgroups {κ : Cardinal.{u}} {X : Type u}
@@ -1495,3 +1494,4 @@ theorem card_maximalSubgroups_eq_two_pow_two_pow {κ : Cardinal.{u}} {X : Type u
     (Cardinal.one_le_aleph0.trans hX.aleph0_le))
 
 end Homeomorph
+end Papers.arxiv_2608_28211

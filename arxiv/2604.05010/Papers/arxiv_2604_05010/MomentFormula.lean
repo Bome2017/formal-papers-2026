@@ -124,7 +124,7 @@ $\mathbb{C}$ with centered translations:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05010
 
@@ -297,6 +297,7 @@ theorem integral_norm_sq_ifsSelfSimilarMeasure_pos {a : ℂ} (ha₀ : 0 < ‖a�
 
 /-- The complex second moment $\omega = \int z^2\,d\mu(z)$ of
 `Papers.arxiv_2604_05010.ifsSelfSimilarMeasure`. -/
+@[expose]
 noncomputable def ifsSecondMoment {a : ℂ} (ha : ‖a‖ < 1) {s : ι → ℂ} (hs : ∀ k, ‖s k‖ = 1)
     (t : ι → ℂ) (pres : ι → Bool) : ℂ :=
   ∫ z, z ^ 2 ∂(ifsSelfSimilarMeasure ha hs t pres)
@@ -610,6 +611,7 @@ variable {ι : Type*} [Fintype ι] [Nonempty ι]
 
 /-- Principal-axis angle $\psi = \frac{1}{2}\arg\omega \in [-\pi/2, \pi/2]$ of
 `Papers.arxiv_2604_05010.ifsSelfSimilarMeasure` with the positive real axis. -/
+@[expose]
 noncomputable def ifsMajorAxisAngle {a : ℂ} (ha : ‖a‖ < 1) {s : ι → ℂ} (hs : ∀ k, ‖s k‖ = 1)
     (t : ι → ℂ) (pres : ι → Bool) : ℝ :=
   Complex.arg (ifsSecondMoment ha hs t pres) / 2
@@ -733,6 +735,7 @@ theorem norm_ifsSecondMoment_le_integral_norm_sq {a : ℂ} (ha : ‖a‖ < 1) {s
 
 /-- Ellipticity $\rho = (1 - \|a\|^2)\,\|\omega\| / (\|a\|^2 \sigma^2)$ of
 `Papers.arxiv_2604_05010.ifsSelfSimilarMeasure`. -/
+@[expose]
 noncomputable def ifsEllipticity {a : ℂ} (ha : ‖a‖ < 1) {s : ι → ℂ} (hs : ∀ k, ‖s k‖ = 1)
     (t : ι → ℂ) (pres : ι → Bool) : ℝ :=
   (1 - ‖a‖ ^ 2) * ‖ifsSecondMoment ha hs t pres‖ / (‖a‖ ^ 2 * digitVariance t)

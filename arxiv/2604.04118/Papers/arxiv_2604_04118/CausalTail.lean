@@ -17,20 +17,19 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Standardized Causal Tail Coefficients and Causal Direction Identification
 
-Formalization of Section 4 (, ,
-Table `\ref{tab:causal_cases}`, and the structural partial-order remark) and the Supplementary
-Material proof of Lemma
+Formalization of Section 4 (Definition 5, Lemma 6, Theorem 7,
+Table 1, and Remark 8) and the Supplementary Material proof of Lemma 6
 (`main.tex`, lines 329–406 and 645–700).
 
 ## Main declarations
 
-- `Papers.arxiv_2604_04118.IsLocalStructuralFn.ge_mul_indicator`:
-  Remark homogeneous indicator lower bound on local structural
-  functions.
+- `Papers.arxiv_2604_04118.IsLocalStructuralFn.ge_mul_indicator`,
+  `Papers.arxiv_2604_04118.IsLocalStructuralFn.ge_mul_indicator_of_eq`:
+  Remark 2 homogeneous indicator lower bounds on local structural functions.
 - `Papers.arxiv_2604_04118.HTHSCM.integral_cdf_X`: probability integral transform identity
   `𝔼[G_i(X_i)] = 1 / 2` for continuous marginal CDFs.
 - `Papers.arxiv_2604_04118.HTHSCM.tendsto_condTailExpectation`,
-  `Papers.arxiv_2604_04118.HTHSCM.stdCTC_eq_sum_stdAirMatrix_rpow`: Lemma
+  `Papers.arxiv_2604_04118.HTHSCM.stdCTC_eq_sum_stdAirMatrix_rpow`: Lemma 6
   proving existence of the standardized Causal Tail Coefficient limit and its exact formula
   `Γ*_{ji} = ∑_{h ∈ An(i) ∩ An(j)} F̃_{hj}^α`.
 - `Papers.arxiv_2604_04118.HTHSCM.origCTC`,
@@ -38,19 +37,20 @@ Material proof of Lemma
   `Γ*_{ji} = 2 Γ_{ji} - 1` with the Gnecco et al. causal tail coefficient (`main.tex` line 346).
 - `Papers.arxiv_2604_04118.HTHSCM.stdCTC_eq_one_iff_mem_An`,
   `Papers.arxiv_2604_04118.HTHSCM.stdCTC_eq_zero_iff_disjoint_An`,
-  `Papers.arxiv_2604_04118.HTHSCM.causal_cases_iff`: Theorem  and
-  Table `\ref{tab:causal_cases}` resolving direct causation, reverse causation, absence of causal
+  `Papers.arxiv_2604_04118.HTHSCM.causal_cases_iff`: Theorem 7 and
+  Table 1 resolving direct causation, reverse causation, absence of causal
   links, and latent common causes from `(Γ*_{12}, Γ*_{21})`.
 
 ## Source correspondence
 
 - `main.tex`:
-  - Remark (, lines 185–191): `IsLocalStructuralFn.ge_mul_indicator`.
-  - Equation (line 346) & Definition : `HTHSCM.origCTC`,
+  - Remark 2 (lines 185–191): `IsLocalStructuralFn.ge_mul_indicator`,
+    `IsLocalStructuralFn.ge_mul_indicator_of_eq`.
+  - Line 346 & Definition 5: `HTHSCM.origCTC`,
     `HTHSCM.stdCTC_eq_two_mul_origCTC_sub_one`.
-  - Lemma  & Supplementary Material proof (lines 358–363, 645–700):
+  - Lemma 6 & Supplementary Material proof (lines 358–363, 645–700):
     `HTHSCM.tendsto_condTailExpectation`, `HTHSCM.stdCTC_eq_sum_stdAirMatrix_rpow`.
-  - Theorem , Table `\ref{tab:causal_cases}`, and Remark (lines 367–405):
+  - Theorem 7, Table 1, and Remark 8 (lines 367–405):
     `HTHSCM.stdCTC_eq_one_iff_mem_An`, `HTHSCM.stdCTC_eq_zero_iff_disjoint_An`,
     `HTHSCM.causal_cases_iff`.
 -/
@@ -66,7 +66,25 @@ namespace Papers.arxiv_2604_04118
 
 section IndicatorBound
 
-/-- Remark (, lines 185–191): if a local structural function `f` is
+/-- Remark 2 (lines 185–191): when `x_j = c` on `J` (and `z = c` if `keepNoise = true`),
+coordinate deletion monotonicity and 1-homogeneity directly give
+`f(x, z) ≥ f(c 1_J) = c f(1_J)` without coordinatewise monotonicity. -/
+theorem IsLocalStructuralFn.ge_mul_indicator_of_eq {ι : Type*} [DecidableEq ι]
+    {f : (ι → ℝ≥0) → ℝ≥0 → ℝ≥0} (hf : IsLocalStructuralFn f)
+    {x : ι → ℝ≥0} {z c : ℝ≥0} (J : Finset ι) (keepNoise : Bool)
+    (hne : J.Nonempty ∨ keepNoise = true)
+    (hx : ∀ i ∈ J, x i = c) (hz : keepNoise = true → z = c) :
+    c * f (fun i ↦ if i ∈ J then 1 else 0) (if keepNoise then 1 else 0) ≤ f x z := by
+  have h1 : (fun i ↦ if i ∈ J then x i else 0) = c • fun i ↦ if i ∈ J then (1 : ℝ≥0) else 0 := by
+    funext i; by_cases hi : i ∈ J <;> simp [hi, hx]
+  have h2 : (if keepNoise then z else 0) = c * if keepNoise then (1 : ℝ≥0) else 0 := by
+    cases keepNoise
+    · simp
+    · simp [hz rfl]
+  rw [← hf.homogeneous, ← h1, ← h2]
+  exact hf.coordDeletionMono x z J keepNoise hne
+
+/-- Remark 2 (lines 185–191): if a local structural function `f` is
 coordinatewise monotone and `x_j ≥ c` on `J` (and `z ≥ c` when `keepNoise = true`), then
 `f(x, z) ≥ f(c 1_J) = c f(1_J)`. -/
 theorem IsLocalStructuralFn.ge_mul_indicator {ι : Type*} [DecidableEq ι]
@@ -85,7 +103,7 @@ theorem IsLocalStructuralFn.ge_mul_indicator {ι : Type*} [DecidableEq ι]
 
 end IndicatorBound
 
-/-! ### 2. Continuous CDFs, Independence, and Lemma  -/
+/-! ### 2. Continuous CDFs, Independence, and Lemma 6 -/
 
 namespace HTHSCM
 
@@ -253,36 +271,176 @@ private lemma setIntegral_cdf_X_singleJump_of_mem_An (M : HTHSCM V Ω μ) {h i j
           ProbabilityTheory.cdf (μ.map fun ω' ↦ (M.X i ω' : ℝ)) (M.X i ω : ℝ) ∂μ) /
           μ.real {ω | x < (M.X j ω : ℝ)})
       atTop (𝓝 (M.stdAirMatrix h j ^ M.α)) := by
+  classical
   have : IsProbabilityMeasure μ := M.isProbabilityMeasure
+  have : Fintype (An M.D i) := Subtype.fintype (· ∈ An M.D i)
   let G : ℝ → ℝ := ProbabilityTheory.cdf (μ.map fun ω' ↦ (M.X i ω' : ℝ))
   let E : ℝ → Set Ω := fun x ↦ {ω | x < M.airMatrix h j * (M.ε h ω : ℝ)}
   have hpos_i : 0 < M.airMatrix h i := M.airMatrix_pos_of_mem_An hh_i
   have hpos_j : 0 < M.airMatrix h j := M.airMatrix_pos_of_mem_An hh_j
+  let c : ℝ := (1 / 2 : ℝ) * (M.airMatrix h i / M.airMatrix h j)
+  have hc_pos : 0 < c := mul_pos (by norm_num) (div_pos hpos_i hpos_j)
+  let B_bad : ℝ → Set Ω := fun x ↦
+    {ω | x < M.airMatrix h j * (M.ε h ω : ℝ) ∧ (M.X i ω : ℝ) ≤ c * x}
   have hE_meas : ∀ x : ℝ, MeasurableSet (E x) := fun x ↦
     measurableSet_lt measurable_const ((M.measurable_ε h).const_mul _)
+  have hB_meas : ∀ x : ℝ, MeasurableSet (B_bad x) := fun x ↦
+    (hE_meas x).inter (measurableSet_le (M.measurable_X i) measurable_const)
   have hG_int : Integrable (fun ω ↦ G (M.X i ω : ℝ)) μ := M.integrable_cdf_X i
   have hlim_ratio := M.tendsto_singleJump_div_tail_X hh_j
-  have hlim_G : Tendsto (fun x : ℝ ↦ G (M.airMatrix h i * (x / M.airMatrix h j))) atTop (𝓝 1) := by
-    have hscale : Tendsto (fun x : ℝ ↦ M.airMatrix h i * (x / M.airMatrix h j)) atTop atTop :=
-      (tendsto_id.atTop_div_const hpos_j).const_mul_atTop hpos_i
-    exact (ProbabilityTheory.tendsto_cdf_atTop _).comp hscale
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le'
-    (by simpa using hlim_G.mul hlim_ratio) hlim_ratio ?_ ?_
-  · filter_upwards [eventually_ge_atTop (0 : ℝ)] with x hx
-    have hle_int : G (M.airMatrix h i * (x / M.airMatrix h j)) * μ.real (E x) ≤
-        ∫ ω in E x, G (M.X i ω : ℝ) ∂μ := by
-      have hconst : ∫ _ in E x, G (M.airMatrix h i * (x / M.airMatrix h j)) ∂μ =
-          G (M.airMatrix h i * (x / M.airMatrix h j)) * μ.real (E x) := by
+  have hB_lim : Tendsto (fun x ↦ μ.real (B_bad x) / μ.real {ω | x < (M.ε i ω : ℝ)})
+      atTop (𝓝 0) := by
+    let F_i : (An M.D i → ℝ) → ℝ :=
+      fun y ↦ (ancestralAgg M.acyclic M.f i (fun k ↦ Real.toNNReal (y k)) : ℝ)
+    have hF_cont : Continuous F_i := M.ancestralAgg_real_continuous i
+    have hF_scale : ∀ {x : ℝ} (hx : 0 < x) (ω : Ω),
+        F_i (fun k : An M.D i ↦ x⁻¹ * (M.ε k.1 ω : ℝ)) = x⁻¹ * (M.X i ω : ℝ) :=
+      fun hx ω ↦ M.ancestralAgg_real_scale i hx ω
+    have hF_unit : ∀ (k : An M.D i) {t : ℝ} (ht : 0 < t),
+        F_i (Function.update (0 : An M.D i → ℝ) k t) = t * M.airMatrix k.1 i :=
+      fun k _ ht ↦ M.ancestralAgg_real_update_zero i k ht
+    let S_bad : Set (An M.D i → ℝ) :=
+      {y | 1 < M.airMatrix h j * y ⟨h, hh_i⟩ ∧ F_i y ≤ c}
+    let projH : (An M.D i → ℝ) → ℝ := fun y ↦ M.airMatrix h j * y ⟨h, hh_i⟩
+    have hproj_cont : Continuous projH :=
+      continuous_const.mul (continuous_apply (⟨h, hh_i⟩ : An M.D i))
+    have hS_meas : MeasurableSet S_bad := by
+      rw [show S_bad = (projH ⁻¹' Set.Ioi 1) ∩ (F_i ⁻¹' Set.Iic c) from by
+        ext y; simp [S_bad, projH]]
+      exact (isOpen_Ioi.preimage hproj_cont).measurableSet.inter
+        (isClosed_Iic.preimage hF_cont).measurableSet
+    have hr_pos : 0 < (M.airMatrix h j)⁻¹ := inv_pos.mpr hpos_j
+    have hS_sep : ∀ y ∈ S_bad, ∃ k : An M.D i, (M.airMatrix h j)⁻¹ ≤ |y k| := by
+      rintro y ⟨hgt, _⟩
+      refine ⟨⟨h, hh_i⟩, ?_⟩
+      have hy_gt : (M.airMatrix h j)⁻¹ < y ⟨h, hh_i⟩ := by
+        rwa [inv_lt_iff_one_lt_mul₀' hpos_j]
+      exact hy_gt.le.trans (le_abs_self _)
+    have hS_front : iidAxisTailMeasure (An M.D i) M.α (frontier S_bad) = 0 := by
+      have hcl1 : closure S_bad ⊆ projH ⁻¹' Set.Ici 1 :=
+        closure_minimal (fun _ hy ↦ hy.1.le) (isClosed_Ici.preimage hproj_cont)
+      have hcl2 : closure S_bad ⊆ F_i ⁻¹' Set.Iic c :=
+        closure_minimal (fun _ hy ↦ hy.2) (isClosed_Iic.preimage hF_cont)
+      let U : Set (An M.D i → ℝ) := (projH ⁻¹' Set.Ioi 1) ∩ (F_i ⁻¹' Set.Iio c)
+      have hU_open : IsOpen U :=
+        (isOpen_Ioi.preimage hproj_cont).inter (isOpen_Iio.preimage hF_cont)
+      have hU_sub : U ⊆ interior S_bad :=
+        interior_maximal (fun _ hy ↦ ⟨hy.1, hy.2.le⟩) hU_open
+      have hfr_sub : frontier S_bad ⊆ (projH ⁻¹' {1}) ∪ (F_i ⁻¹' {c}) := by
+        intro y ⟨hy_cl, hy_int⟩
+        have hp_ge : 1 ≤ projH y := hcl1 hy_cl
+        have hF_le : F_i y ≤ c := hcl2 hy_cl
+        by_cases hp1 : projH y = 1
+        · exact Or.inl hp1
+        · refine Or.inr ?_
+          by_contra hFc
+          apply hy_int
+          apply hU_sub
+          exact ⟨lt_of_le_of_ne hp_ge (Ne.symm hp1), lt_of_le_of_ne hF_le hFc⟩
+      refine measure_mono_null hfr_sub (measure_union_null ?_ ?_)
+      · rw [iidAxisTailMeasure_apply M.α
+          (isClosed_singleton.measurableSet.preimage hproj_cont.measurable)]
+        refine Finset.sum_eq_zero fun k _ ↦ ?_
+        by_cases hkh : k = ⟨h, hh_i⟩
+        · subst hkh
+          have hsub : {t : ℝ | 0 < t ∧
+                Function.update (0 : An M.D i → ℝ) ⟨h, hh_i⟩ t ∈ projH ⁻¹' {1}} ⊆
+              {(M.airMatrix h j)⁻¹} := by
+            intro t ht
+            have heq1 : M.airMatrix h j * t = 1 := by simpa [projH] using ht.2
+            simp only [mem_singleton_iff]
+            exact eq_inv_of_mul_eq_one_right heq1
+          exact measure_mono_null hsub (paretoTailMeasure_singleton M.α _)
+        · have hemp : {t : ℝ | 0 < t ∧
+                Function.update (0 : An M.D i → ℝ) k t ∈ projH ⁻¹' {1}} = ∅ := by
+            ext t
+            simp [projH, Function.update_of_ne (Ne.symm hkh)]
+          rw [hemp, measure_empty]
+      · exact M.iidAxisTailMeasure_preimage_ancestralAgg_eq_zero i c
+    have hvague := vagueTendsto_iidAxisTailMeasure (M.iid_ε.comp_injective Subtype.val_injective)
+      (fun k ↦ M.rv_ε k.1) ⟨i, self_mem_An M.D i⟩ hr_pos hS_sep hS_meas hS_front
+    have hlim_val : (iidAxisTailMeasure (An M.D i) M.α).real S_bad = 0 := by
+      rw [iidAxisTailMeasure_real_eq M.α_pos hr_pos hS_sep hS_meas]
+      refine Finset.sum_eq_zero fun k _ ↦ ?_
+      have hemp : {t : ℝ | 0 < t ∧ Function.update (0 : An M.D i → ℝ) k t ∈ S_bad} = ∅ := by
+        ext t
+        simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
+        intro ht ⟨hgt1, hle_c⟩
+        by_cases hkh : k = ⟨h, hh_i⟩
+        · subst hkh
+          simp only [Function.update_self] at hgt1
+          have hle_c' : t * M.airMatrix h i ≤ c := by
+            simpa [hF_unit ⟨h, hh_i⟩ ht] using hle_c
+          have h1 : 1 / 2 * (M.airMatrix h i / M.airMatrix h j) < t * M.airMatrix h i := by
+            have ht_gt : (M.airMatrix h j)⁻¹ < t := (inv_lt_iff_one_lt_mul₀' hpos_j).mpr hgt1
+            calc
+              1 / 2 * (M.airMatrix h i / M.airMatrix h j)
+                  = (1 / 2) * ((M.airMatrix h j)⁻¹ * M.airMatrix h i) := by ring
+              _ < 1 * ((M.airMatrix h j)⁻¹ * M.airMatrix h i) := by
+                  nlinarith [mul_pos hr_pos hpos_i]
+              _ = (M.airMatrix h j)⁻¹ * M.airMatrix h i := one_mul _
+              _ < t * M.airMatrix h i := mul_lt_mul_of_pos_right ht_gt hpos_i
+          dsimp [c] at hle_c'
+          linarith
+        · have hlt : 1 < (0 : ℝ) := by
+            simpa [Function.update_of_ne (Ne.symm hkh)] using hgt1
+          linarith
+      rw [hemp, measureReal_empty]
+    rw [hlim_val] at hvague
+    refine hvague.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with x hx
+    have hnum_eq : {ω | (fun k : An M.D i ↦ x⁻¹ * (M.ε k.1 ω : ℝ)) ∈ S_bad} = B_bad x := by
+      ext ω
+      simp only [S_bad, B_bad, mem_ofPred_eq, hF_scale hx ω, inv_mul_le_iff₀ hx]
+      rw [← mul_assoc, mul_comm (M.airMatrix h j) x⁻¹, mul_assoc, lt_inv_mul_iff₀ hx, mul_one,
+        mul_comm x c]
+    rw [hnum_eq]
+  have hB_div_X : Tendsto (fun x ↦ μ.real (B_bad x) / μ.real {ω | x < (M.X j ω : ℝ)})
+      atTop (𝓝 0) := by
+    have hden_pos : ∑ k ∈ AnFinset M.D j, M.airMatrix k j ^ M.α ≠ 0 := by
+      rw [← M.sum_airMatrix_rpow_eq_finset_An j]; exact (M.sum_airMatrix_rpow_pos j).ne'
+    have hq := hB_lim.div (M.tendsto_tailRatio_eq_sum_airMatrix_rpow j i) hden_pos
+    rw [zero_div] at hq
+    refine hq.congr' ?_
+    filter_upwards [(M.rv_ε i).eventually_tail_pos] with x hε_pos
+    exact div_div_div_cancel_right₀ hε_pos.ne' _ _
+  have hlim_G : Tendsto (fun x : ℝ ↦ G (c * x)) atTop (𝓝 1) :=
+    (ProbabilityTheory.tendsto_cdf_atTop _).comp (tendsto_id.const_mul_atTop hc_pos)
+  have hlim_lo : Tendsto (fun x ↦
+      G (c * x) * (μ.real (E x) / μ.real {ω | x < (M.X j ω : ℝ)} -
+        μ.real (B_bad x) / μ.real {ω | x < (M.X j ω : ℝ)}))
+      atTop (𝓝 (M.stdAirMatrix h j ^ M.α)) := by
+    simpa using hlim_G.mul (hlim_ratio.sub hB_div_X)
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim_lo hlim_ratio ?_ ?_
+  · filter_upwards with x
+    have hsub_BE : B_bad x ⊆ E x := fun _ hω ↦ hω.1
+    have hdiff_eq : E x \ B_bad x =
+        {ω | x < M.airMatrix h j * (M.ε h ω : ℝ) ∧ c * x < (M.X i ω : ℝ)} := by
+      ext ω
+      constructor
+      · rintro ⟨h1, h2⟩
+        exact ⟨h1, lt_of_not_ge fun hle ↦ h2 ⟨h1, hle⟩⟩
+      · rintro ⟨h1, h2⟩
+        exact ⟨h1, fun hmem ↦ not_le_of_gt h2 hmem.2⟩
+    have hdiff_meas : MeasurableSet (E x \ B_bad x) := (hE_meas x).diff (hB_meas x)
+    have hle_int1 : G (c * x) * μ.real (E x \ B_bad x) ≤
+        ∫ ω in E x \ B_bad x, G (M.X i ω : ℝ) ∂μ := by
+      have hconst : ∫ _ in E x \ B_bad x, G (c * x) ∂μ = G (c * x) * μ.real (E x \ B_bad x) := by
         rw [setIntegral_const, smul_eq_mul, mul_comm]
       rw [← hconst]
       refine setIntegral_mono_on (integrableOn_const (hs := measure_ne_top μ _)) hG_int.integrableOn
-        (hE_meas x) fun ω hω ↦ ?_
-      apply (ProbabilityTheory.isCdf_cdf _).monotone
-      have hε_gt : x / M.airMatrix h j < (M.ε h ω : ℝ) := by
-        rw [div_lt_iff₀ hpos_j, mul_comm]
-        exact hω
-      exact (mul_le_mul_of_nonneg_left hε_gt.le hpos_i.le).trans (M.airMatrix_mul_le_X hh_i ω)
-    rw [← mul_div_assoc]
+        hdiff_meas fun ω hω ↦ ?_
+      rw [hdiff_eq] at hω
+      exact (ProbabilityTheory.isCdf_cdf _).monotone hω.2.le
+    have hle_int2 : ∫ ω in E x \ B_bad x, G (M.X i ω : ℝ) ∂μ ≤
+        ∫ ω in E x, G (M.X i ω : ℝ) ∂μ :=
+      setIntegral_mono_set hG_int.integrableOn
+        (ae_of_all _ fun _ ↦ ProbabilityTheory.cdf_nonneg _ _)
+        (Filter.Eventually.of_forall fun _ hω ↦ hω.1)
+    have hsdiff : μ.real (E x \ B_bad x) = μ.real (E x) - μ.real (B_bad x) :=
+      measureReal_sdiff hsub_BE (hB_meas x) (measure_ne_top μ _)
+    have hle_int := (hsdiff ▸ hle_int1).trans hle_int2
+    rw [← sub_div, ← mul_div_assoc]
     exact div_le_div_of_nonneg_right hle_int measureReal_nonneg
   · filter_upwards with x
     have hle_int : ∫ ω in E x, G (M.X i ω : ℝ) ∂μ ≤ μ.real (E x) := by
@@ -370,6 +528,8 @@ private lemma tendsto_condExpectation_cdf (M : HTHSCM V Ω μ) (j i : V) :
   let M_j : ℝ → Set Ω := fun x ↦ ⋃ h ∈ AnFinset M.D j, E_jump h x
   let N_j : ℝ → Set Ω := fun x ↦
     {ω | x < (M.X j ω : ℝ) ∧ ∀ h ∈ AnFinset M.D j, M.airMatrix h j * (M.ε h ω : ℝ) ≤ x}
+  let P_j : ℝ → Set Ω := fun x ↦
+    {ω | (M.X j ω : ℝ) ≤ x ∧ ∃ h ∈ AnFinset M.D j, x < M.airMatrix h j * (M.ε h ω : ℝ)}
   have hE_meas : ∀ h x, MeasurableSet (E_jump h x) := fun h x ↦
     measurableSet_lt measurable_const ((M.measurable_ε h).const_mul _)
   have hM_meas : ∀ x, MeasurableSet (M_j x) := fun x ↦
@@ -381,28 +541,39 @@ private lemma tendsto_condExpectation_cdf (M : HTHSCM V Ω μ) (j i : V) :
     exact (measurableSet_lt measurable_const (M.measurable_X j)).inter
       (Finset.measurableSet_biInter _ fun h _ ↦
         measurableSet_le ((M.measurable_ε h).const_mul _) measurable_const)
-  have hdecomp : ∀ x, (∫ ω in A_j x, g ω ∂μ) =
+  have hP_meas : ∀ x, MeasurableSet (P_j x) := fun x ↦ by
+    rw [show P_j x = {ω | (M.X j ω : ℝ) ≤ x} ∩ M_j x from by
+      ext ω; simp [P_j, M_j, E_jump]]
+    exact (measurableSet_le (M.measurable_X j) measurable_const).inter (hM_meas x)
+  have hdecomp : ∀ x, (∫ ω in A_j x, g ω ∂μ) + (∫ ω in P_j x, g ω ∂μ) =
       (∫ ω in M_j x, g ω ∂μ) + ∫ ω in N_j x, g ω ∂μ := by
     intro x
-    have hunion : A_j x = M_j x ∪ N_j x := by
+    have hunion : A_j x ∪ P_j x = M_j x ∪ N_j x := by
       ext ω
-      simp only [A_j, M_j, N_j, E_jump, mem_ofPred_eq, mem_union, mem_iUnion, exists_prop]
+      simp only [A_j, P_j, M_j, N_j, E_jump, mem_ofPred_eq, mem_union, mem_iUnion, exists_prop]
       constructor
-      · intro hx
-        by_cases hex : ∃ h ∈ AnFinset M.D j, x < M.airMatrix h j * (M.ε h ω : ℝ)
-        · exact Or.inl hex
-        · push Not at hex; exact Or.inr ⟨hx, hex⟩
+      · rintro (hx | ⟨_, h, hh, hgt⟩)
+        · by_cases hex : ∃ h ∈ AnFinset M.D j, x < M.airMatrix h j * (M.ε h ω : ℝ)
+          · exact Or.inl hex
+          · push Not at hex; exact Or.inr ⟨hx, hex⟩
+        · exact Or.inl ⟨h, hh, hgt⟩
       · rintro (⟨h, hh, hgt⟩ | ⟨hx, _⟩)
-        · rw [mem_AnFinset_iff] at hh; exact hgt.trans_le (M.airMatrix_mul_le_X hh ω)
-        · exact hx
-    have hdisj : Disjoint (M_j x) (N_j x) := by
+        · by_cases hx : x < (M.X j ω : ℝ)
+          · exact Or.inl hx
+          · push Not at hx; exact Or.inr ⟨hx, h, hh, hgt⟩
+        · exact Or.inl hx
+    have hdisj_AP : Disjoint (A_j x) (P_j x) := by
+      rw [disjoint_left]
+      rintro ω hA ⟨hP, _⟩
+      exact not_lt_of_ge hP hA
+    have hdisj_MN : Disjoint (M_j x) (N_j x) := by
       rw [disjoint_left]
       rintro ω hM ⟨_, hN⟩
       simp only [M_j, E_jump, mem_iUnion, exists_prop, mem_ofPred_eq] at hM
       obtain ⟨h, hh, hgt⟩ := hM
       exact not_lt_of_ge (hN h hh) hgt
-    rw [hunion]
-    exact setIntegral_union hdisj (hN_meas x) hg_int.integrableOn hg_int.integrableOn
+    rw [← setIntegral_union hdisj_AP (hP_meas x) hg_int.integrableOn hg_int.integrableOn,
+      ← setIntegral_union hdisj_MN (hN_meas x) hg_int.integrableOn hg_int.integrableOn, hunion]
   have hN_lim : Tendsto (fun x ↦ (∫ ω in N_j x, g ω ∂μ) / μ.real (A_j x)) atTop (𝓝 0) := by
     have hratio : Tendsto (fun x ↦ μ.real (N_j x) / μ.real (A_j x)) atTop (𝓝 0) := by
       have hden_pos : ∑ h ∈ AnFinset M.D j, M.airMatrix h j ^ M.α ≠ 0 := by
@@ -422,6 +593,25 @@ private lemma tendsto_condExpectation_cdf (M : HTHSCM V Ω μ) (j i : V) :
     rw [← hconst]
     exact setIntegral_mono_on hg_int.integrableOn (integrableOn_const (hs := measure_ne_top μ _))
       (hN_meas x) fun ω _ ↦ ProbabilityTheory.cdf_le_one _ _
+  have hP_lim : Tendsto (fun x ↦ (∫ ω in P_j x, g ω ∂μ) / μ.real (A_j x)) atTop (𝓝 0) := by
+    have hratio : Tendsto (fun x ↦ μ.real (P_j x) / μ.real (A_j x)) atTop (𝓝 0) := by
+      have hden_pos : ∑ h ∈ AnFinset M.D j, M.airMatrix h j ^ M.α ≠ 0 := by
+        rw [← M.sum_airMatrix_rpow_eq_finset_An j]; exact (M.sum_airMatrix_rpow_pos j).ne'
+      have hq := (M.tendsto_singleJump_without_excess_div_eq_zero j).div
+        (M.tendsto_tailRatio_eq_sum_airMatrix_rpow j j) hden_pos
+      rw [zero_div] at hq
+      refine hq.congr' ?_
+      filter_upwards [(M.rv_ε j).eventually_tail_pos] with x hε_pos
+      exact div_div_div_cancel_right₀ hε_pos.ne' _ _
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hratio
+      (fun x ↦ div_nonneg (setIntegral_nonneg (hP_meas x) fun ω _ ↦
+        ProbabilityTheory.cdf_nonneg _ _) measureReal_nonneg)
+      (fun x ↦ div_le_div_of_nonneg_right ?_ measureReal_nonneg)
+    have hconst : ∫ _ in P_j x, (1 : ℝ) ∂μ = μ.real (P_j x) := by
+      rw [setIntegral_const, smul_eq_mul, mul_one]
+    rw [← hconst]
+    exact setIntegral_mono_on hg_int.integrableOn (integrableOn_const (hs := measure_ne_top μ _))
+      (hP_meas x) fun ω _ ↦ ProbabilityTheory.cdf_le_one _ _
   let term : V → ℝ := fun h ↦
     if h ∈ AnFinset M.D i then M.stdAirMatrix h j ^ M.α else (1 / 2) * (M.stdAirMatrix h j ^ M.α)
   have hsingle_lim : ∀ h ∈ AnFinset M.D j,
@@ -474,12 +664,15 @@ private lemma tendsto_condExpectation_cdf (M : HTHSCM V Ω μ) (j i : V) :
       M.sum_stdAirMatrix_rpow_An j, mul_one, ← Finset.sum_filter, Finset.filter_mem_eq_inter,
       ← Finset.mul_sum, Finset.inter_comm]
   rw [← hsum_val]
-  have htot := hM_lim.add hN_lim
-  rw [add_zero] at htot
+  have htot := (hM_lim.add hN_lim).sub hP_lim
+  rw [add_zero, sub_zero] at htot
   refine htot.congr fun x ↦ ?_
-  rw [hdecomp x, add_div]
+  have hAj_eq : ∫ ω in A_j x, g ω ∂μ =
+      (∫ ω in M_j x, g ω ∂μ) + (∫ ω in N_j x, g ω ∂μ) - ∫ ω in P_j x, g ω ∂μ :=
+    eq_sub_of_add_eq (hdecomp x)
+  rw [hAj_eq, sub_div, add_div]
 
-/-- Lemma  (limit existence): for any nodes `i, j ∈ V`, the conditional
+/-- Lemma 6 (limit existence): for any nodes `i, j ∈ V`, the conditional
 tail expectation `𝔼[2 G_i(X_i) - 1 | X_j > x]` converges as `x → ∞` to
 `∑_{h ∈ An(i) ∩ An(j)} F̃_{hj}^α`. -/
 theorem tendsto_condTailExpectation (M : HTHSCM V Ω μ) (j i : V) :
@@ -506,7 +699,7 @@ theorem tendsto_condTailExpectation (M : HTHSCM V Ω μ) (j i : V) :
       integral_const_mul, setIntegral_const, smul_eq_mul, mul_one]
   rw [condTailExpectation_def, hlin, sub_div, div_self hx_pos.ne', mul_div_assoc]
 
-/-- Lemma : for any nodes `i, j ∈ V`, the standardized Causal Tail
+/-- Lemma 6: for any nodes `i, j ∈ V`, the standardized Causal Tail
 Coefficient equals `Γ*_{ji} = ∑_{h ∈ An(i) ∩ An(j)} F̃_{hj}^α`. -/
 theorem stdCTC_eq_sum_stdAirMatrix_rpow (M : HTHSCM V Ω μ) (j i : V) :
     M.stdCTC j i = ∑ h ∈ AnFinset M.D i ∩ AnFinset M.D j, M.stdAirMatrix h j ^ M.α := by
@@ -545,7 +738,7 @@ theorem stdCTC_eq_two_mul_origCTC_sub_one (M : HTHSCM V Ω μ) (j i : V) :
 
 end CausalTailCoeff
 
-/-! ### 3. Causal Direction Identification ( and Table `\ref{tab:causal_cases}`) -/
+/-! ### 3. Causal Direction Identification (Theorem 7 and Table 1) -/
 
 section CausalDirection
 
@@ -609,7 +802,7 @@ theorem stdCTC_mem_Ioo_iff (M : HTHSCM V Ω μ) {j i : V} :
       exact Set.nonempty_iff_ne_empty.mp hne
     · exact fun heq1 ↦ hnot (M.stdCTC_eq_one_iff_mem_An.mp heq1)
 
-/-- Theorem  and Table `\ref{tab:causal_cases}`: for any two distinct nodes
+/-- Theorem 7 and Table 1: for any two distinct nodes
 `v₁ ≠ v₂`, the pair `(Γ*_{v₁ v₂}, Γ*_{v₂ v₁})` distinguishes the four causal regimes:
 (a) `v₁` causes `v₂` (`Γ*_{12} = 1, Γ*_{21} ∈ (0, 1)`),
 (b) `v₂` causes `v₁` (`Γ*_{12} ∈ (0, 1), Γ*_{21} = 1`),

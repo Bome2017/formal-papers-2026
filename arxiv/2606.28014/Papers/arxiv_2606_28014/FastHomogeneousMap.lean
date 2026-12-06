@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joe Fox, Thomas Garrity, "The Natural
    Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal
-   Symmetry from Young Conjugation", arXiv:2606.28014 (v1), https://arxiv.org/abs/2606.28014.
+   Symmetry from Young Conjugation", arXiv:2606.28014 (v2), https://arxiv.org/abs/2606.28014.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2606_28014.YoungSymmetry
 
 Formalization of Section 9.1 of Joe Fox and Thomas Garrity, *The Natural Extension for the
 Triangle Map (a Multi-dimensional Continued Fraction) with An Internal Symmetry from Young
-Conjugation* (`arXiv:2606.28014v1`, `Fox-tree_structure.tex`, lines 1638–1722).
+Conjugation* (`arXiv:2606.28014v2`, `Garrity-Fox_Tree_Structure.tex`, lines 1638–1721).
 
 ## Main declarations
 
@@ -35,14 +35,13 @@ Conjugation* (`arXiv:2606.28014v1`, `Fox-tree_structure.tex`, lines 1638–1722)
   `bijOn_youngConj_extFastImg_extFastDualDom`, `bijOn_extFastStep`, `bijOn_extFastDualStep`,
   `pairwise_disjoint_extFastDom`, `pairwise_disjoint_extFastImg`.
 - **Global fast map (Definition 9.2), non-vacuity & source-formula notes**: `extFastIndex`,
-  `extFastMap`,
-  `extFastInvIndex`, `extFastMapInv`, `bijOn_extFastMap`, `fst_extFastMap`,
+  `extFastMap`, `extFastInvIndex`, `extFastMapInv`, `bijOn_extFastMap`, `fst_extFastMap`,
   `nonempty_extFastDom`, `extFastDualStep_sourceFormula_counterexample`,
   `extFastDom_one_sourceFormula_counterexample`.
 
 ## Source correspondence & formalization notes
 
-Compiled `Fox-tree_structure.tex` (`arXiv:2606.28014v1`, Section 9.1, lines 1638–1722):
+Compiled `Garrity-Fox_Tree_Structure.tex` (`arXiv:2606.28014v2`, Section 9.1, lines 1638–1721):
 - Lines 1643–1700: $\tilde{G}_n = \tilde{T}_0 \circ \tilde{T}_1^n$,
   $\tilde{G}_n^* = \tilde{T}_1^n \circ \tilde{T}_0$,
   $\mathcal{Y} = \tilde{G}_n^* \circ \mathcal{Y} \circ \tilde{G}_n$, and domains/images ($m > 1$
@@ -885,4 +884,10 @@ theorem extFastDom_one_sourceFormula_counterexample :
   exact ⟨⟨hpart, by norm_num [p]⟩, by norm_num [p], by norm_num [p, idx1_one], hnotdom, hnotpart⟩
 
 end GlobalFastMap
+
+attribute [nolint defsWithUnderscore]
+  fastTriDomain fastTriIndex fastTriStep fastTriMap extFastDom extFastImg extFastDualDom
+  extFastDualImg extFastStep extFastDualStep extFastStepInv extFastDualStepInv extFastIndex
+  extFastInvIndex extFastMap extFastMapInv
+
 end Papers.arxiv_2606_28014

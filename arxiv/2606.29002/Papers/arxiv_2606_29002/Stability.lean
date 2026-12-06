@@ -26,14 +26,15 @@ axioms:
    `Q_L`, and `Q_{U^{(p)}L, k}` of the unitary/non-Hermitian flow conjugation and Lindblad jump
    superoperators.
 3. **Second-order amplification matrix and stability (Section 5.1)**: explicit `4 × 4` upper
-   triangular amplification matrix for `\eqref{eqn: NPI_second-order}`, exact closed-form powers,
-   and uniform power-boundedness criterion.
+   triangular amplification matrix for `Eq. (5.1)` (`main.tex:648-655`), exact closed-form powers,
+   uniform power-boundedness criterion (`secondOrder_stability_criterion`), and boundary
+   unboundedness (`unbounded_secondOrderAmplification_of_eq_one`).
 4. **General `p`-th order and fourth-order stability theorems (Sections 5.2–5.3 & Appendices A–B)**:
    reduction of the `(2p - 3)`-step linearized scheme to `MatrixPolynomial.blockCompanion4`,
-   characteristic polynomial factorization, **Theorem `\ref{thm: order p}`** (`thm_order_p_stable`),
-   **Theorem `\ref{thm: order 4}`** (`thm_order_4_stable`), nonnegative-coefficient Schur root
-   characterization for `2 ≤ p ≤ 9`, boundary/norm sharpness, and concrete fourth-order stable and
-   unstable witnesses.
+   characteristic polynomial factorization, **Theorem 5.2** (`thm_order_p_stable`,
+   `main.tex:801-816`), **Theorem 5.1** (`thm_order_4_stable`, `main.tex:767-781`),
+   nonnegative-coefficient Schur root characterization for `2 ≤ p ≤ 9`, boundary/norm sharpness,
+   and concrete fourth-order stable and unstable witnesses.
 
 ## Source correspondence
 
@@ -43,12 +44,13 @@ axioms:
   `norm_flowFactorOrder2_false_le_one`, `norm_flowFactorOrder4_false_le_one`,
   `vec2_conj_qubitFlowApprox`, `vec2_qubitLindbladJumpOp`,
   `vec2_conj_qubitFlowApprox_lindbladJumpOp`.
-- Section 5.1 (`\eqref{eqn: NPI_second-order}`): `secondOrderAmplification`,
+- Section 5.1 (`Eq. (5.1)`): `secondOrderAmplification`,
   `vec2_gregoryNpiStep_two`, `secondOrderAmplification_eq_explicit`,
-  `secondOrderAmplification_pow`, `secondOrder_stability_criterion`.
-- Section 5.2 & Appendix A:
+  `secondOrderAmplification_pow`, `secondOrder_stability_criterion`,
+  `unbounded_secondOrderAmplification_of_eq_one`.
+- Section 5.2 & Appendix A (`Theorem 5.1`):
   `thm_order_4_stable`, `exists_stable_order4_witness`, `exists_unstable_order4_witness`.
-- Section 5.3 & Appendix B:
+- Section 5.3 & Appendix B (`Theorem 5.2`):
   `gregoryStabilityC`, `gregoryAmplificationB`, `gregoryAmplificationDReal`,
   `gregoryAmplificationD`, `gregoryAmplificationBlock`, `gregoryAmplificationMatrix`,
   `vec2_gregoryNpiStep_eq_gregoryAmplificationMatrix`,
@@ -61,10 +63,20 @@ axioms:
 
 ## Formalization Notes
 
-None.
+- **Columnwise `vec2` vs. `matP` conjugation** (`main.tex:620-635`): Under columnwise
+  vectorization `vec2`, `U ρ U†` corresponds to `matP (star ς)` rather than `matP ς`;
+  `vec2_conj_qubitFlowApprox`, `vec2_gregoryNpiStep_two`, and
+  `vec2_gregoryNpiStep_eq_gregoryAmplificationMatrix` record the exact `star ς` conjugation.
+- **Second-order `(0, 3)` entry** (`main.tex:695-699`): `secondOrderAmplification_eq_explicit`
+  uses `(1 / 4 : ℝ) * (dt / T₂)` from `(ω₁^{(2)})^2 = (1/2)^2 = 1/4` rather than `ω₁^{(2)} dt/T₂`.
+- **Strict stability threshold** (`main.tex:711, 775, 810`): `secondOrder_stability_criterion`
+  uses strict `< 1` (`main.tex:711` writes `≤ 1`), and `thm_order_4_stable` / `thm_order_p_stable`
+  use the open unit disk `‖z‖ < 1` (`main.tex:775, 810` write "unit disk"); boundary blow-up is
+  proved in `unbounded_secondOrderAmplification_of_eq_one` and
+  `unbounded_gregoryAmplificationMatrix_of_eval_one_eq_zero`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder Matrix Polynomial Matrix.Norms.L2Operator
 
@@ -310,8 +322,9 @@ private lemma lindbladJumpOp_smul {n m : ℕ} (L : Fin m → Matrix (Fin n) (Fin
   ext i j
   simp [QuantumInformation.lindbladJumpOp_apply]
 
-/-- Amplification matrix of the second-order Gregory NPI scheme `\eqref{eqn: NPI_second-order}`
+/-- Amplification matrix of the second-order Gregory NPI scheme (`Eq. (5.1)`, `main.tex:648-655`)
 with weights `\omega_0^{(2)} = \omega_1^{(2)} = 1/2` and single-step flow factor `\varsigma_1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def secondOrderAmplification (T₁ T₂ dt : ℝ) (ς₁ : ℂ) :
     Matrix (Fin 4) (Fin 4) ℂ :=
   matP ς₁ +
@@ -380,7 +393,7 @@ theorem vec2_gregoryNpiStep_two {T₁ T₂ : ℝ} (hT₁ : 0 < T₁) (hT₂ : 0 
   abel
 
 /-- Explicit `4 × 4` upper-triangular entrywise form of `secondOrderAmplification`
-(`Section 5.1`). -/
+(`Section 5.1`, `main.tex:695-707`, with the exact `(1 / 4) * (dt / T₂)` coefficient). -/
 theorem secondOrderAmplification_eq_explicit (T₁ T₂ dt : ℝ) (ς₁ : ℂ) :
     secondOrderAmplification T₁ T₂ dt ς₁ =
       Matrix.of fun i j : Fin 4 ↦
@@ -456,8 +469,8 @@ theorem secondOrderAmplification_pow (T₁ T₂ dt : ℝ) (ς₁ : ℂ) (n : ℕ
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_four, pow_succ, sum_range_succ_mul]
 
-/-- **Second-order stability theorem (`Section 5.1`)**: when `0 ≤ \Delta t`, `0 < T_2`,
-`|\varsigma^{(2)}(1)| ≤ 1`, and the `(3,3)` amplification entry
+/-- **Second-order stability theorem (`Section 5.1`, `main.tex:711`)**: when `0 ≤ \Delta t`,
+`0 < T_2`, `|\varsigma^{(2)}(1)| ≤ 1`, and the `(3,3)` amplification entry
 `|\varsigma^{(2)}(1)|^2 (1 + \Delta t / T_2 + \frac{1}{4}(\Delta t / T_2)^2) +
 (\Delta t / (2 T_2))^2 < 1`, powers of `secondOrderAmplification` are uniformly bounded. -/
 theorem secondOrder_stability_criterion {T₁ T₂ dt : ℝ} (hT₂ : 0 < T₂) (hdt : 0 ≤ dt)
@@ -552,10 +565,72 @@ theorem secondOrder_stability_criterion {T₁ T₂ dt : ℝ} (hT₂ : 0 < T₂) 
           (mul_le_mul_of_nonneg_left hl2_to_pi (by positivity)) (by norm_num)
     _ ≤ 16 * B₀ * ‖z‖ := by nlinarith [norm_nonneg z]
 
+/-- **Sharpness at the second-order stability boundary (`main.tex:711`)**: when `0 < T₁`,
+`0 < T₂`, `0 < dt`, and the `(3,3)` amplification entry equals `1` (satisfying the non-strict
+`≤ 1` condition written at `main.tex:711`), the `(0, 3)` entry of
+`(secondOrderAmplification T₁ T₂ dt ς₁) ^ n` grows linearly as `n · β` and the matrix powers
+are unbounded. -/
+theorem unbounded_secondOrderAmplification_of_eq_one {T₁ T₂ dt : ℝ}
+    (hT₁ : 0 < T₁) (hT₂ : 0 < T₂) (hdt : 0 < dt) {ς₁ : ℂ}
+    (hδ_eq :
+      Complex.normSq ς₁ * (1 + dt / T₂ + (1 / 4 : ℝ) * (dt / T₂) ^ 2) +
+        ((1 / 2 : ℝ) * (dt / T₂)) ^ 2 = 1) :
+    ∀ M : ℝ, ∃ n : ℕ, M < ‖(secondOrderAmplification T₁ T₂ dt ς₁) ^ n‖ := by
+  let β : ℝ :=
+    Complex.normSq ς₁ * ((1 / 2 : ℝ) * (dt / T₁) + (1 / 4 : ℝ) * (dt ^ 2 / (T₁ * T₂))) +
+      (dt / T₁) * ((1 / 2 : ℝ) + (1 / 4 : ℝ) * (dt / T₂))
+  have hβ_pos : 0 < β := by
+    have hns := Complex.normSq_nonneg ς₁
+    exact add_pos_of_nonneg_of_pos (by positivity) (by positivity)
+  let e₃ : EuclideanSpace ℂ (Fin 4) := WithLp.toLp 2 (fun q : Fin 4 ↦ if q = 3 then (1 : ℂ) else 0)
+  have he₃ : ‖e₃‖ = 1 := by
+    rw [EuclideanSpace.norm_eq, Real.sqrt_eq_one]
+    simp [e₃, Fin.sum_univ_four]
+  intro M
+  obtain ⟨n, hn⟩ := exists_nat_gt (max M 0 / β)
+  refine ⟨n, (le_max_left M 0).trans_lt (((div_lt_iff₀ hβ_pos).mp hn).trans_le ?_)⟩
+  have hentry :
+      ((secondOrderAmplification T₁ T₂ dt ς₁) ^ n) 0 3 = (((n : ℝ) * β : ℝ) : ℂ) := by
+    rw [secondOrderAmplification_pow, Matrix.of_apply, hδ_eq]
+    simp [β, mul_comm]
+  have hop := ((secondOrderAmplification T₁ T₂ dt ς₁) ^ n).l2_opNorm_mulVec e₃
+  rw [he₃, mul_one] at hop
+  have h0 : ‖(((secondOrderAmplification T₁ T₂ dt ς₁) ^ n) *ᵥ e₃.ofLp) 0‖ ≤
+      ‖(secondOrderAmplification T₁ T₂ dt ς₁) ^ n‖ :=
+    (PiLp.norm_apply_le ((EuclideanSpace.equiv (Fin 4) ℂ).symm
+      (((secondOrderAmplification T₁ T₂ dt ς₁) ^ n) *ᵥ e₃.ofLp)) 0).trans hop
+  have hmv : (((secondOrderAmplification T₁ T₂ dt ς₁) ^ n) *ᵥ e₃.ofLp) 0 =
+      ((secondOrderAmplification T₁ T₂ dt ς₁) ^ n) 0 3 := by
+    simp [e₃, Matrix.mulVec, dotProduct]
+  rwa [hmv, hentry, Complex.norm_real,
+    Real.norm_of_nonneg (mul_nonneg (Nat.cast_nonneg n) hβ_pos.le)] at h0
+
+/-- **Concrete second-order boundary instability witness (`main.tex:711`)**: for `T₁ = T₂ = 1`,
+`dt = 1`, and `ς₁ = √3 / 3` (so `‖ς₁‖ ≤ 1` and the `(3,3)` entry equals `1`), the matrix powers
+`(secondOrderAmplification 1 1 1 ς₁) ^ n` are unbounded. -/
+theorem exists_unbounded_secondOrderAmplification_witness :
+    let ς₁ : ℂ := ((Real.sqrt 3 / 3 : ℝ) : ℂ)
+    ‖ς₁‖ ≤ 1 ∧
+      Complex.normSq ς₁ * (1 + 1 / 1 + (1 / 4 : ℝ) * (1 / 1) ^ 2) +
+        ((1 / 2 : ℝ) * (1 / 1)) ^ 2 = 1 ∧
+      ∀ M : ℝ, ∃ n : ℕ, M < ‖(secondOrderAmplification 1 1 1 ς₁) ^ n‖ := by
+  dsimp only
+  set ς₁ : ℂ := ((Real.sqrt 3 / 3 : ℝ) : ℂ)
+  have hns : Complex.normSq ς₁ = 1 / 3 := by
+    dsimp [ς₁]; rw [Complex.normSq_ofReal]
+    linear_combination (1 / 9 : ℝ) * Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
+  have hnorm : ‖ς₁‖ ≤ 1 := by
+    rw [← sq_le_one_iff₀ (norm_nonneg ς₁), ← Complex.normSq_eq_norm_sq, hns]; norm_num
+  have hδ : Complex.normSq ς₁ * (1 + 1 / 1 + (1 / 4 : ℝ) * (1 / 1) ^ 2) +
+      ((1 / 2 : ℝ) * (1 / 1)) ^ 2 = 1 := by rw [hns]; norm_num
+  exact ⟨hnorm, hδ, unbounded_secondOrderAmplification_of_eq_one
+    (by norm_num) (by norm_num) (by norm_num) hδ⟩
+
 /-! ### 4. General `p`-th Order and Fourth-Order Stability (Sections 5.2–5.3 & Appendices A–B) -/
 
 /-- Auxiliary truncated geometric sum `C^{(p)} = \sum_{j=0}^{p-2} \frac{\omega_{2p-3}^{(p)}\Delta t}
 {T_1}\left(\frac{\omega_{2p-3}^{(p)}\Delta t}{T_2}\right)^j` appearing in Appendices A–B. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryStabilityC (p : ℕ) (dt T₁ T₂ : ℝ) : ℝ :=
   let m := gregorySteps p
   ∑ j : Fin (p - 1),
@@ -571,6 +646,7 @@ theorem gregoryStabilityC_def (p : ℕ) (dt T₁ T₂ : ℝ) :
 
 /-- Upper-right `(0, 3)` coupling coefficients `b_k` (`k = 0, \dots, 2p - 4`) in the block
 companion matrix of the `p`-th order Gregory NPI scheme (`Appendices A–B`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryAmplificationB (p : ℕ) (dt T₁ T₂ : ℝ) (ς : ℕ → ℂ)
     (k : Fin (gregorySteps p)) : ℂ :=
   let m := gregorySteps p
@@ -593,7 +669,9 @@ theorem gregoryAmplificationB_def (p : ℕ) (dt T₁ T₂ : ℝ) (ς : ℕ → �
         (if k.1 + 1 = m then ((Complex.normSq (ς m) * C : ℝ) : ℂ) else 0) := rfl
 
 /-- Real bottom-right `(3, 3)` scalar recurrence coefficients `d_k` (`k = 0, \dots, 2p - 4`) of the
-`p`-th order Gregory NPI scheme (`Theorems \ref{thm: order 4}` and `\ref{thm: order p}`). -/
+`p`-th order Gregory NPI scheme (`Theorem 5.1`, `main.tex:767-781`, and `Theorem 5.2`,
+`main.tex:801-816`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryAmplificationDReal (p : ℕ) (dt T₂ : ℝ) (ς : ℕ → ℂ)
     (k : Fin (gregorySteps p)) : ℝ :=
   let m := gregorySteps p
@@ -616,6 +694,7 @@ theorem gregoryAmplificationDReal_def (p : ℕ) (dt T₂ : ℝ) (ς : ℕ → �
         (if k.1 + 1 = m then B * Complex.normSq (ς m) else 0) := rfl
 
 /-- Complexified bottom-right coefficients `d_k \in \mathbb{C}` for `blockCompanion4`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryAmplificationD (p : ℕ) (dt T₂ : ℝ) (ς : ℕ → ℂ)
     (k : Fin (gregorySteps p)) : ℂ :=
   (gregoryAmplificationDReal p dt T₂ ς k : ℂ)
@@ -626,6 +705,7 @@ theorem gregoryAmplificationD_def (p : ℕ) (dt T₂ : ℝ) (ς : ℕ → ℂ)
 
 /-- Top-row `4 × 4` amplification blocks `A_1, \dots, A_{n_p}` (`n_p = 2p - 3`) of the linearized
 `p`-th order Gregory NPI scheme (`Appendix B`, lines 1326–1334). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryAmplificationBlock (p : ℕ) (dt T₁ T₂ : ℝ) (ς : ℕ → ℂ)
     (k : Fin (gregorySteps p)) : Matrix (Fin 4) (Fin 4) ℂ :=
   let m := gregorySteps p
@@ -649,6 +729,7 @@ theorem gregoryAmplificationBlock_def (p : ℕ) (dt T₁ T₂ : ℝ) (ς : ℕ �
 
 /-- Full `(2p - 3) × (2p - 3)` four-block amplification matrix `\mathcal{M}^{(p)}` of the `p`-th
 order Gregory NPI scheme (`Appendix B`, lines 1317–1322). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gregoryAmplificationMatrix (p : ℕ) (dt T₁ T₂ : ℝ) (ς : ℕ → ℂ) :
     Matrix (Fin (gregorySteps p) × Fin 4) (Fin (gregorySteps p) × Fin 4) ℂ :=
   MatrixPolynomial.generalBlockCompanion (gregoryAmplificationBlock p dt T₁ T₂ ς)
@@ -997,7 +1078,7 @@ theorem charpoly_gregoryAmplificationMatrix {p : ℕ} (hp : 2 ≤ p) (dt T₁ T�
     MatrixPolynomial.charpoly_blockCompanion4 hm,
     gregoryStabilityPoly_eq_scalarCompanionPoly hp]
 
-/-- **Theorem `\ref{thm: order p}` (`Section 5.3`)**: for any order `p ≥ 2`, if
+/-- **Theorem 5.2 (`Section 5.3`, `main.tex:801-816`)**: for any order `p ≥ 2`, if
 `|\varsigma^{(p)}(2p - 3)| ≤ 1` and every complex root `z` of `gregoryStabilityPoly p dt T₂ ς`
 satisfies `‖z‖ < 1`, then the `(2p - 3)`-step amplification matrix `gregoryAmplificationMatrix`
 is uniformly power-bounded. -/
@@ -1013,7 +1094,7 @@ theorem thm_order_p_stable {p : ℕ} (hp : 2 ≤ p) (dt T₁ T₂ : ℝ)
   refine MatrixPolynomial.powerBounded_blockCompanion4 hm _ hς _ ?_
   rwa [← gregoryStabilityPoly_eq_scalarCompanionPoly hp]
 
-/-- **Theorem `\ref{thm: order 4}` (`Section 5.2`)**: instantiation of `thm_order_p_stable` at
+/-- **Theorem 5.1 (`Section 5.2`, `main.tex:767-781`)**: instantiation of `thm_order_p_stable` at
 `p = 4` (`gregorySteps 4 = 5`, fifth-degree stability polynomial). -/
 theorem thm_order_4_stable (dt T₁ T₂ : ℝ)
     {ς : ℕ → ℂ} (hς : ‖ς 5‖ ≤ 1)
@@ -1117,75 +1198,50 @@ theorem unbounded_gregoryAmplificationMatrix_of_eval_one_eq_zero {p : ℕ} (hp2 
   have hm_lt : gregorySteps p < 2 * p - 2 := by rw [gregorySteps_def]; omega
   have hωm : 0 < Quadrature.gregoryWeight p (gregorySteps p) :=
     gregoryWeight_pos_of_le_nine hp2 hp9 hm_lt
-  have hC : 0 ≤ ∑ j : Fin (p - 1),
-      (Quadrature.gregoryWeight p (gregorySteps p) * dt / T₁) *
-        (Quadrature.gregoryWeight p (gregorySteps p) * (dt / T₂)) ^ j.1 :=
-    Finset.sum_nonneg fun j _ ↦ by positivity
+  have hC : 0 ≤ gregoryStabilityC p dt T₁ T₂ := by
+    rw [gregoryStabilityC_def]
+    exact Finset.sum_nonneg fun j _ ↦ by positivity
   have hb_re_nonneg : ∀ k : Fin (gregorySteps p),
       0 ≤ (gregoryAmplificationB p dt T₁ T₂ ς k).re := fun k ↦ by
-    rw [gregoryAmplificationB_def, gregoryStabilityC_def]
+    rw [gregoryAmplificationB_def]
     have hωk : 0 < Quadrature.gregoryWeight p (gregorySteps p - 1 - k.1) :=
       gregoryWeight_pos_of_le_nine hp2 hp9 (gregorySteps_sub_lt k.2)
-    have hns1 : 0 ≤ Complex.normSq (ς (k.1 + 1)) := Complex.normSq_nonneg _
-    have hnsm : 0 ≤ Complex.normSq (ς (gregorySteps p)) := Complex.normSq_nonneg _
+    have hns1 := Complex.normSq_nonneg (ς (k.1 + 1))
+    have hnsm := Complex.normSq_nonneg (ς (gregorySteps p))
     simp only [Complex.add_re, Complex.ofReal_re]
     have ht1 : 0 ≤ Quadrature.gregoryWeight p (gregorySteps p - 1 - k.1) *
-        (dt / T₁ + dt / T₂ * Complex.normSq (ς (k.1 + 1)) *
-          ∑ j : Fin (p - 1),
-            (Quadrature.gregoryWeight p (gregorySteps p) * dt / T₁) *
-              (Quadrature.gregoryWeight p (gregorySteps p) * (dt / T₂)) ^ j.1) :=
+        (dt / T₁ + dt / T₂ * Complex.normSq (ς (k.1 + 1)) * gregoryStabilityC p dt T₁ T₂) :=
       mul_nonneg hωk.le (add_nonneg (div_nonneg hdt.le hT₁.le)
         (mul_nonneg (mul_nonneg (div_nonneg hdt.le hT₂.le) hns1) hC))
-    have ht2 : 0 ≤ (if k.1 = 0 then
-        (((Quadrature.gregoryWeight p (gregorySteps p) * dt) ^ p / (T₁ * T₂ ^ (p - 1)) : ℝ) : ℂ)
-        else 0).re := by
-      split_ifs <;> simp only [Complex.ofReal_re, Complex.zero_re, le_refl]
-      positivity
-    have ht3 : 0 ≤ (if k.1 + 1 = gregorySteps p then
-        ((Complex.normSq (ς (gregorySteps p)) *
-          ∑ j : Fin (p - 1),
-            (Quadrature.gregoryWeight p (gregorySteps p) * dt / T₁) *
-              (Quadrature.gregoryWeight p (gregorySteps p) * (dt / T₂)) ^ j.1 : ℝ) : ℂ)
-        else 0).re := by
-      split_ifs <;> simp only [Complex.ofReal_re, Complex.zero_re, le_refl]
-      exact mul_nonneg hnsm hC
+    have hif (c : Prop) [Decidable c] (x : ℝ) (hx : 0 ≤ x) :
+        0 ≤ (if c then (x : ℂ) else 0).re := by
+      split_ifs <;> simp only [Complex.ofReal_re, Complex.zero_re, le_refl, hx]
+    have ht2 := hif (k.1 = 0)
+      ((Quadrature.gregoryWeight p (gregorySteps p) * dt) ^ p / (T₁ * T₂ ^ (p - 1))) (by positivity)
+    have ht3 := hif (k.1 + 1 = gregorySteps p)
+      (Complex.normSq (ς (gregorySteps p)) * gregoryStabilityC p dt T₁ T₂) (mul_nonneg hnsm hC)
     linarith
   have hb0_re_pos : 0 < (gregoryAmplificationB p dt T₁ T₂ ς ⟨0, hm⟩).re := by
-    rw [gregoryAmplificationB_def, gregoryStabilityC_def]
-    have hωk : 0 < Quadrature.gregoryWeight p (gregorySteps p - 1 - 0) :=
-      gregoryWeight_pos_of_le_nine hp2 hp9 (gregorySteps_sub_lt hm)
-    have hns1 : 0 ≤ Complex.normSq (ς (0 + 1)) := Complex.normSq_nonneg _
-    have hnsm : 0 ≤ Complex.normSq (ς (gregorySteps p)) := Complex.normSq_nonneg _
+    rw [gregoryAmplificationB_def]
+    have hωk := gregoryWeight_pos_of_le_nine hp2 hp9 (gregorySteps_sub_lt hm)
+    have hns1 := Complex.normSq_nonneg (ς 1)
+    have hnsm := Complex.normSq_nonneg (ς (gregorySteps p))
     simp only [↓reduceIte, Complex.add_re, Complex.ofReal_re]
     have ht1 : 0 < Quadrature.gregoryWeight p (gregorySteps p - 1 - 0) *
-        (dt / T₁ + dt / T₂ * Complex.normSq (ς (0 + 1)) *
-          ∑ j : Fin (p - 1),
-            (Quadrature.gregoryWeight p (gregorySteps p) * dt / T₁) *
-              (Quadrature.gregoryWeight p (gregorySteps p) * (dt / T₂)) ^ j.1) :=
+        (dt / T₁ + dt / T₂ * Complex.normSq (ς (0 + 1)) * gregoryStabilityC p dt T₁ T₂) :=
       mul_pos hωk (add_pos_of_pos_of_nonneg (div_pos hdt hT₁)
         (mul_nonneg (mul_nonneg (div_nonneg hdt.le hT₂.le) hns1) hC))
     have ht2 : 0 ≤ (Quadrature.gregoryWeight p (gregorySteps p) * dt) ^ p /
         (T₁ * T₂ ^ (p - 1)) := by positivity
     have ht3 : 0 ≤ (if 0 + 1 = gregorySteps p then
-        ((Complex.normSq (ς (gregorySteps p)) *
-          ∑ j : Fin (p - 1),
-            (Quadrature.gregoryWeight p (gregorySteps p) * dt / T₁) *
-              (Quadrature.gregoryWeight p (gregorySteps p) * (dt / T₂)) ^ j.1 : ℝ) : ℂ)
+        ((Complex.normSq (ς (gregorySteps p)) * gregoryStabilityC p dt T₁ T₂ : ℝ) : ℂ)
         else 0).re := by
-      split_ifs <;> simp only [Complex.ofReal_re, Complex.zero_re, le_refl]
-      exact mul_nonneg hnsm hC
+      split_ifs <;> simp only [Complex.ofReal_re, Complex.zero_re, le_refl, mul_nonneg hnsm hC]
     linarith
   have hb_sum_ne : ∑ k : Fin (gregorySteps p), gregoryAmplificationB p dt T₁ T₂ ς k ≠ 0 := by
     intro h0
     have hre := congrArg Complex.re h0
-    have hsum_re :
-        (∑ k : Fin (gregorySteps p), gregoryAmplificationB p dt T₁ T₂ ς k).re =
-          ∑ k : Fin (gregorySteps p), (gregoryAmplificationB p dt T₁ T₂ ς k).re := by
-      induction (Finset.univ : Finset (Fin (gregorySteps p))) using Finset.induction_on with
-      | empty => simp
-      | insert a s ha ih =>
-        rw [Finset.sum_insert ha, Complex.add_re, ih, Finset.sum_insert ha]
-    rw [hsum_re, Complex.zero_re] at hre
+    rw [Complex.re_sum, Complex.zero_re] at hre
     have hpos : 0 < ∑ k : Fin (gregorySteps p), (gregoryAmplificationB p dt T₁ T₂ ς k).re :=
       Finset.sum_pos' (fun k _ ↦ hb_re_nonneg k) ⟨⟨0, hm⟩, Finset.mem_univ _, hb0_re_pos⟩
     linarith
@@ -1305,6 +1361,45 @@ theorem unbounded_gregoryAmplificationMatrix_of_one_lt_norm {p : ℕ} (hp : 2 �
     exact Real.sqrt_le_sqrt (by exact_mod_cast (by omega : 1 ≤ 4 * gregorySteps p))
   nlinarith
 
+private lemma gregoryWeight_4_vals :
+    Quadrature.gregoryWeight 4 0 = 3 / 8 ∧ Quadrature.gregoryWeight 4 1 = 7 / 6 ∧
+      Quadrature.gregoryWeight 4 2 = 23 / 24 ∧ Quadrature.gregoryWeight 4 3 = 23 / 24 ∧
+      Quadrature.gregoryWeight 4 4 = 7 / 6 ∧ Quadrature.gregoryWeight 4 5 = 3 / 8 := by
+  have hw0 : Quadrature.gregoryWeight 4 0 = 3 / 8 := by
+    simpa using congrFun Quadrature.gregoryWeight_table_four 0
+  have hw1 : Quadrature.gregoryWeight 4 1 = 7 / 6 := by
+    simpa using congrFun Quadrature.gregoryWeight_table_four 1
+  have hw2 : Quadrature.gregoryWeight 4 2 = 23 / 24 := by
+    simpa using congrFun Quadrature.gregoryWeight_table_four 2
+  have hs (j : ℕ) (hj : j ≤ 2 * 4 - 3) :=
+    Quadrature.gregoryWeight_symm (p := 4) (j := j) (by decide) hj
+  exact ⟨hw0, hw1, hw2, by simpa using (hs 2 (by decide)).trans hw2,
+    by simpa using (hs 1 (by decide)).trans hw1, by simpa using (hs 0 (by decide)).trans hw0⟩
+
+private lemma sum_gregoryAmplificationDReal_4 (dt T₂ : ℝ) (ς : ℕ → ℂ) :
+    ∑ k : Fin (gregorySteps 4), gregoryAmplificationDReal 4 dt T₂ ς k =
+      let B := gregoryStabilityB 4 dt T₂
+      let q := dt / T₂
+      (7 / 6 : ℝ) * B * q * Complex.normSq (ς 1) + (3 / 8 : ℝ) ^ 4 * q ^ 4 +
+        (23 / 24 : ℝ) * B * q * Complex.normSq (ς 2) +
+        (23 / 24 : ℝ) * B * q * Complex.normSq (ς 3) +
+        (7 / 6 : ℝ) * B * q * Complex.normSq (ς 4) +
+        ((3 / 8 : ℝ) * B * q * Complex.normSq (ς 5) + B * Complex.normSq (ς 5)) := by
+  rcases gregoryWeight_4_vals with ⟨hw0, hw1, hw2, hw3, hw4, hw5⟩
+  have heq : ∑ k : Fin (gregorySteps 4), gregoryAmplificationDReal 4 dt T₂ ς k =
+      ∑ k : Fin 5,
+        (Quadrature.gregoryWeight 4 (4 - k.1) * gregoryStabilityB 4 dt T₂ * (dt / T₂) *
+            Complex.normSq (ς (k.1 + 1)) +
+          (if k.1 = 0 then (Quadrature.gregoryWeight 4 5) ^ 4 * (dt / T₂) ^ 4 else 0) +
+          (if k.1 + 1 = 5 then
+            gregoryStabilityB 4 dt T₂ * Complex.normSq (ς 5) else 0)) := by
+    simp only [gregoryAmplificationDReal_def]; rfl
+  rw [heq, Fin.sum_univ_five]
+  norm_num [Fin.val_zero, Fin.val_one, Fin.val_two,
+    show (3 : Fin 5).1 = 3 from rfl, show (4 : Fin 5).1 = 4 from rfl]
+  rw [hw0, hw1, hw2, hw3, hw4, hw5]
+  ring
+
 /-- **Concrete fourth-order stable witness (`Section 5.2`)**: for the single-qubit model with
 `\Omega = 0`, `T_1 = 1/2`, `T_2 = 1`, `\Delta t = 1/10`, and fourth-order implicit Magnus flow
 factors `\varsigma(k) = \varsigma^{(4,1)}(A(k))`, all roots of `gregoryStabilityPoly 4 (1/10) 1 ς`
@@ -1324,28 +1419,22 @@ theorem exists_stable_order4_witness :
     norm_flowFactorOrder4_false_le_one
       (re_qubitTestA_nonpos 0 (by norm_num) (by norm_num) (by norm_num) k)
   have hns_le : ∀ k : ℕ, Complex.normSq (ς k) ≤ 1 := fun k ↦ by
-    rw [Complex.normSq_eq_norm_sq]
-    nlinarith [norm_nonneg (ς k), hς_le k]
+    rw [Complex.normSq_eq_norm_sq]; nlinarith [norm_nonneg (ς k), hς_le k]
   have hns5 : Complex.normSq (ς 5) ≤ 1 / 4 := by
     have hz5 : qubitTestA 0 (1 / 2) 1 (1 / 10) 5 = (-3 / 4 : ℂ) := by
       rw [qubitTestA_def]; push_cast; ring
     have hς5_eq : ς 5 = flowFactorOrder4 false (-3 / 4 : ℂ) := by
-      change flowFactorOrder4 false (qubitTestA 0 (1 / 2) 1 (1 / 10) 5) = _
-      rw [hz5]
+      change flowFactorOrder4 false (qubitTestA 0 (1 / 2) 1 (1 / 10) 5) = _; rw [hz5]
     rw [hς5_eq, flowFactorOrder4_false]
     set s : ℝ := Real.sqrt 3
     have hs_sq : s ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-    have hb_ex : ∃ b : ℝ, b = (4 * s)⁻¹ ∧ b ^ 2 = (48 : ℝ)⁻¹ := by
-      refine ⟨(4 * s)⁻¹, rfl, ?_⟩
-      rw [inv_pow, mul_pow, hs_sq]; norm_num
-    obtain ⟨b, hb_def, hb_sq⟩ := hb_ex
+    set b : ℝ := (4 * s)⁻¹
+    have hb_sq : b ^ 2 = (48 : ℝ)⁻¹ := by dsimp [b]; rw [inv_pow, mul_pow, hs_sq]; norm_num
     have hId : Complex.I * (magnusParamD / 4) = (1 / 4 : ℂ) + (b : ℂ) * Complex.I := by
-      rw [magnusParamD_def, hb_def]
-      apply Complex.ext <;> simp [s, div_eq_mul_inv]
+      rw [magnusParamD_def]; apply Complex.ext <;> simp [b, s, div_eq_mul_inv]
     have hId_star : Complex.I * (star magnusParamD / 4) =
         (-1 / 4 : ℂ) + (b : ℂ) * Complex.I := by
-      rw [magnusParamD_def, hb_def]
-      apply Complex.ext <;> simp [s, div_eq_mul_inv]
+      rw [magnusParamD_def]; apply Complex.ext <;> simp [b, s, div_eq_mul_inv]
     rw [hId, hId_star, Complex.normSq_div, Complex.normSq_mul, Complex.normSq_mul]
     have hz1 : 1 + ((1 / 4 : ℂ) + (b : ℂ) * Complex.I) * (-3 / 4 : ℂ) =
         ((13 / 16 : ℝ) : ℂ) + ((-3 / 4 * b : ℝ) : ℂ) * Complex.I := by push_cast; ring
@@ -1355,55 +1444,23 @@ theorem exists_stable_order4_witness :
         ((19 / 16 : ℝ) : ℂ) + ((-3 / 4 * b : ℝ) : ℂ) * Complex.I := by push_cast; ring
     have hz4 : 1 - ((1 / 4 : ℂ) + (b : ℂ) * Complex.I) * (-3 / 4 : ℂ) =
         ((19 / 16 : ℝ) : ℂ) + ((3 / 4 * b : ℝ) : ℂ) * Complex.I := by push_cast; ring
-    rw [hz1, hz2, hz3, hz4]
     have hns_re_im : ∀ x y : ℝ,
-        Complex.normSq ((x : ℂ) + (y : ℂ) * Complex.I) = x ^ 2 + y ^ 2 := by
-      intro x y
-      simp [Complex.normSq_apply]
-      ring
-    rw [hns_re_im, hns_re_im, hns_re_im, hns_re_im]
+        Complex.normSq ((x : ℂ) + (y : ℂ) * Complex.I) = x ^ 2 + y ^ 2 := fun x y ↦ by
+      simp [Complex.normSq_apply]; ring
+    rw [hz1, hz2, hz3, hz4, hns_re_im, hns_re_im, hns_re_im, hns_re_im]
     have hnum : ((13 / 16 : ℝ) ^ 2 + (-3 / 4 * b) ^ 2) * ((13 / 16 : ℝ) ^ 2 + (3 / 4 * b) ^ 2) =
         (43 / 64 : ℝ) ^ 2 := by
       linear_combination (169 / 256 + 9 / 16 * b ^ 2 + 43 / 64) * (9 / 16 * hb_sq)
     have hden : ((19 / 16 : ℝ) ^ 2 + (-3 / 4 * b) ^ 2) * ((19 / 16 : ℝ) ^ 2 + (3 / 4 * b) ^ 2) =
         (91 / 64 : ℝ) ^ 2 := by
       linear_combination (361 / 256 + 9 / 16 * b ^ 2 + 91 / 64) * (9 / 16 * hb_sq)
-    rw [hnum, hden]
-    norm_num
-  have hw0 : Quadrature.gregoryWeight 4 0 = 3 / 8 := by
-    simpa using congrFun Quadrature.gregoryWeight_table_four 0
-  have hw1 : Quadrature.gregoryWeight 4 1 = 7 / 6 := by
-    simpa using congrFun Quadrature.gregoryWeight_table_four 1
-  have hw2 : Quadrature.gregoryWeight 4 2 = 23 / 24 := by
-    simpa using congrFun Quadrature.gregoryWeight_table_four 2
-  have hw3 : Quadrature.gregoryWeight 4 3 = 23 / 24 := by
-    have hs := Quadrature.gregoryWeight_symm (p := 4) (j := 2) (by decide) (by decide)
-    simpa using hs.trans hw2
-  have hw4 : Quadrature.gregoryWeight 4 4 = 7 / 6 := by
-    have hs := Quadrature.gregoryWeight_symm (p := 4) (j := 1) (by decide) (by decide)
-    simpa using hs.trans hw1
-  have hw5 : Quadrature.gregoryWeight 4 5 = 3 / 8 := by
-    have hs := Quadrature.gregoryWeight_symm (p := 4) (j := 0) (by decide) (by decide)
-    simpa using hs.trans hw0
+    rw [hnum, hden]; norm_num
   have hB_val : gregoryStabilityB 4 (1 / 10) 1 = 531947 / 512000 := by
     rw [gregoryStabilityB_def]
     change ∑ k : Fin 4, (Quadrature.gregoryWeight 4 5 * ((1 / 10 : ℝ) / 1)) ^ k.1 = _
-    rw [Fin.sum_univ_four, hw5]
-    norm_num
+    rw [Fin.sum_univ_four, gregoryWeight_4_vals.2.2.2.2.2]; norm_num
   have hsum_lt : ∑ k : Fin (gregorySteps 4), gregoryAmplificationDReal 4 (1 / 10) 1 ς k < 1 := by
-    have heq_sum : ∑ k : Fin (gregorySteps 4), gregoryAmplificationDReal 4 (1 / 10) 1 ς k =
-        ∑ k : Fin 5,
-          (Quadrature.gregoryWeight 4 (4 - k.1) * gregoryStabilityB 4 (1 / 10) 1 *
-              ((1 / 10 : ℝ) / 1) * Complex.normSq (ς (k.1 + 1)) +
-            (if k.1 = 0 then (Quadrature.gregoryWeight 4 5) ^ 4 * ((1 / 10 : ℝ) / 1) ^ 4 else 0) +
-            (if k.1 + 1 = 5 then
-              gregoryStabilityB 4 (1 / 10) 1 * Complex.normSq (ς 5) else 0)) := by
-      simp only [gregoryAmplificationDReal_def]
-      rfl
-    rw [heq_sum, Fin.sum_univ_five]
-    norm_num [Fin.val_zero, Fin.val_one, Fin.val_two,
-      show (3 : Fin 5).1 = 3 from rfl, show (4 : Fin 5).1 = 4 from rfl]
-    rw [hw0, hw1, hw2, hw3, hw4, hw5, hB_val]
+    rw [sum_gregoryAmplificationDReal_4, hB_val]
     linarith [hns_le 1, hns_le 2, hns_le 3, hns_le 4, hns5]
   have hroots : ∀ z : ℂ, (gregoryStabilityPoly 4 (1 / 10) 1 ς).eval z = 0 → ‖z‖ < 1 := by
     rw [forall_norm_lt_one_gregoryStabilityPoly_iff (by decide) (by decide)
@@ -1426,43 +1483,14 @@ theorem exists_unstable_order4_witness :
   have hς5 : ‖ς 5‖ ≤ 1 := by dsimp [ς]; norm_num
   have hns : ∀ k : ℕ, Complex.normSq (ς k) = 1 / 9 := fun _ ↦ by
     dsimp [ς]; rw [Complex.normSq_apply]; norm_num
-  have hw0 : Quadrature.gregoryWeight 4 0 = 3 / 8 := by
-    simpa using congrFun Quadrature.gregoryWeight_table_four 0
-  have hw1 : Quadrature.gregoryWeight 4 1 = 7 / 6 := by
-    simpa using congrFun Quadrature.gregoryWeight_table_four 1
-  have hw2 : Quadrature.gregoryWeight 4 2 = 23 / 24 := by
-    simpa using congrFun Quadrature.gregoryWeight_table_four 2
-  have hw3 : Quadrature.gregoryWeight 4 3 = 23 / 24 := by
-    have hs := Quadrature.gregoryWeight_symm (p := 4) (j := 2) (by decide) (by decide)
-    simpa using hs.trans hw2
-  have hw4 : Quadrature.gregoryWeight 4 4 = 7 / 6 := by
-    have hs := Quadrature.gregoryWeight_symm (p := 4) (j := 1) (by decide) (by decide)
-    simpa using hs.trans hw1
-  have hw5 : Quadrature.gregoryWeight 4 5 = 3 / 8 := by
-    have hs := Quadrature.gregoryWeight_symm (p := 4) (j := 0) (by decide) (by decide)
-    simpa using hs.trans hw0
   have hB_val : gregoryStabilityB 4 1 1 = 803 / 512 := by
     rw [gregoryStabilityB_def]
     change ∑ k : Fin 4, (Quadrature.gregoryWeight 4 5 * ((1 : ℝ) / 1)) ^ k.1 = _
-    rw [Fin.sum_univ_four, hw5]
-    norm_num
+    rw [Fin.sum_univ_four, gregoryWeight_4_vals.2.2.2.2.2]; norm_num
   have hsum_eq : ∑ k : Fin (gregorySteps 4), gregoryAmplificationDReal 4 1 1 ς k = 1 := by
-    have heq_sum : ∑ k : Fin (gregorySteps 4), gregoryAmplificationDReal 4 1 1 ς k =
-        ∑ k : Fin 5,
-          (Quadrature.gregoryWeight 4 (4 - k.1) * gregoryStabilityB 4 1 1 *
-              ((1 : ℝ) / 1) * Complex.normSq (ς (k.1 + 1)) +
-            (if k.1 = 0 then (Quadrature.gregoryWeight 4 5) ^ 4 * ((1 : ℝ) / 1) ^ 4 else 0) +
-            (if k.1 + 1 = 5 then gregoryStabilityB 4 1 1 * Complex.normSq (ς 5) else 0)) := by
-      simp only [gregoryAmplificationDReal_def]
-      rfl
-    rw [heq_sum, Fin.sum_univ_five]
-    norm_num [Fin.val_zero, Fin.val_one, Fin.val_two,
-      show (3 : Fin 5).1 = 3 from rfl, show (4 : Fin 5).1 = 4 from rfl]
-    rw [hw0, hw1, hw2, hw3, hw4, hw5, hB_val]
-    norm_num
+    rw [sum_gregoryAmplificationDReal_4, hB_val]; simp only [hns]; norm_num
   have heval1 : (gregoryStabilityPoly 4 1 1 ς).eval 1 = 0 := by
-    rw [eval_one_gregoryStabilityPoly (by decide), hsum_eq]
-    norm_num
+    rw [eval_one_gregoryStabilityPoly (by decide), hsum_eq]; norm_num
   have hunb := unbounded_gregoryAmplificationMatrix_of_eval_one_eq_zero (by decide) (by decide)
     (dt := 1) (T₁ := 1) (T₂ := 1) (by norm_num) (by norm_num) (by norm_num) ς heval1
   exact ⟨hς5, heval1, hunb.1, hunb.2⟩

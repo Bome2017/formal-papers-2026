@@ -53,9 +53,9 @@ automation:
 status:
   scope: "Complete formalization of all definitions, lemmas, propositions, claims, and theorems in Sections 1-6 of arXiv:2601.17325v4, plus explicit conditional corollaries and base cases for the concluding four-path conjecture and a corrected witness for the non-sufficiency of the star regularity necessary conditions."
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
@@ -112,7 +112,7 @@ status:
       sorry_count: 0
 
 fidelity:
-  divergences: "Refinement of the Section 3 star-regularity non-sufficiency example in the proof of Proposition 1: explicit counterexample at (n, k, r) = (10, 4, 3) via the Desargues (10_3)-configuration and valid non-sufficiency witness at (n, k, r) = (8, 3, 4); see README.md ## Formalization Notes."
+  divergences: "Refinement of the Section 3 star-regularity non-sufficiency example in the proof of Proposition 1: explicit counterexample at (n, k, r) = (10, 4, 3) via the Desargues (10_3)-configuration and valid non-sufficiency witness at (n, k, r) = (8, 3, 4); Lemma 6 (main.tex:501) transition-index typo [k - 1] corrected to Fin k; implicit domain bounds 1 <= k (Proposition 1) and 2 <= r (Lemma 1, Theorem 5) made explicit; see README.md ## Formalization Notes."
 
 review:
   status: "agent-reviewed"

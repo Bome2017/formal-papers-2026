@@ -46,7 +46,7 @@ symmetric positive-definite $L^2(\Omega)$ Gram matrix $M$, and $L^2$ control pen
 ## Source correspondence
 
 * `arXiv:2605.04688`, `main.tex`:
-  - Section 3.1 (`\label{eq:basis_constants}`–`\label{eq:gram_identity}`): `basisConst`,
+  - Section 3.1 (Eq. (3.4) (`eq:basis_constants`)–Eq. (3.8) (`eq:gram_identity`)): `basisConst`,
     `admissibleControls`, `norm_iteratedFDeriv_streamFun_le`, `gramMatrix`,
     `integral_sq_streamFun_eq_gram`, `gramMatrix_posDef`, `controlPenalty`.
 
@@ -66,11 +66,13 @@ section ControlAndGram
 
 /-- The control Hilbert space $L^2(0, T; \mathbb{R}^N)$ equipped with the canonical Euclidean norm
 on $\mathbb{R}^N$. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev ControlSpace (N : ℕ) (T : ℝ) :=
   Lp (EuclideanSpace ℝ (Fin N)) 2 (volume.restrict (Icc (0 : ℝ) T))
 
 /-- The admissible control set $\mathcal{U}_{\mathrm{ad}}^{R_u}$: the closed ball of radius $R_u$
 in $L^2(0, T; \mathbb{R}^N)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def admissibleControls (N : ℕ) (T R_u : ℝ) : Set (ControlSpace N T) :=
   Metric.closedBall 0 R_u
 
@@ -85,6 +87,7 @@ lemma mem_admissibleControls_iff {N : ℕ} {T R_u : ℝ} {u : ControlSpace N T} 
   simp [admissibleControls_def, Metric.mem_closedBall, dist_zero_right]
 
 /-- The finite-dimensional stream function $\psi(t, x) = \sum_{k=1}^N u_k(t) h_k(x)$. -/
+@[nolint defsWithUnderscore]
 def streamFun {N : ℕ} (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ)
     (u : ℝ → EuclideanSpace ℝ (Fin N)) (t : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∑ k : Fin N, u t k * h k x
@@ -103,6 +106,7 @@ lemma streamFun_apply {N : ℕ} (h : Fin N → EuclideanSpace ℝ (Fin 2) → �
 
 /-- Spatial $W^{j,\infty}(\Omega)$ norm
 $\max_{0 \le m \le j} \sup_{x \in \overline{\Omega}} \|D^m f(x)\|_{\mathrm{op}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wInfNorm (Ω : Set (EuclideanSpace ℝ (Fin 2)))
     (f : EuclideanSpace ℝ (Fin 2) → ℝ) (j : ℕ) : ℝ :=
   (((Finset.range (j + 1)).sup fun m ↦
@@ -123,6 +127,7 @@ lemma wInfNorm_nonneg (Ω : Set (EuclideanSpace ℝ (Fin 2)))
   exact NNReal.coe_nonneg _
 
 /-- The basis constant $B^{(j)} := \max_{1 \le k \le N} \|h_k\|_{W^{j,\infty}(\Omega)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def basisConst (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ}
     (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ) (j : ℕ) : ℝ :=
   (((Finset.univ : Finset (Fin N)).sup fun k ↦
@@ -289,6 +294,7 @@ theorem norm_fderiv_gradient_streamFun_le {Ω W : Set (EuclideanSpace ℝ (Fin 2
   exact norm_iteratedFDeriv_streamFun_le hΩ hb v le_rfl hx
 
 /-- The $L^2(\Omega)$ Gram matrix $M_{k\ell} = \int_\Omega h_k(x) h_\ell(x)\,dx$ (`eq:gram`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gramMatrix (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ}
     (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun k l ↦ ∫ x in Ω, h k x * h l x
@@ -407,6 +413,7 @@ theorem gramMatrix_posDef {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ}
 
 /-- The continuous $L^2$-penalty term
 $\frac{\lambda}{2} \int_0^T \|\psi(t, \cdot)\|_{L^2(\Omega)}^2\,dt$. -/
+@[nolint defsWithUnderscore]
 noncomputable def controlPenalty (Ω : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ}
     (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ) (lam T : ℝ) (u : ControlSpace N T) : ℝ :=
   (lam / 2) * ∫ t in (0 : ℝ)..T, ∫ x in Ω, (streamFun h u t x) ^ 2

@@ -73,7 +73,7 @@ and `IsAxialOriginalBVP` under standard Lean axioms.
 ## Source correspondence
 
 In `main.tex` (`arXiv:2605.03070v1`):
-- Section 10 (`\label{59}`–`\label{66}`): `fredholmKernelK_at_zero`, `fredholmDenominator`,
+- Section 10 (Eqs. (59)–(66)): `fredholmKernelK_at_zero`, `fredholmDenominator`,
   `fredholmConstantC`, `axialPropagatorSolution`, `axialPropagatorSolution_zero`,
   `integral_axialPotential_mul_axialPropagatorSolution`.
 - Section 10 (Theorem, line 517): `isAxialRescaledBVP_axialPropagatorSolution`,
@@ -443,6 +443,7 @@ theorem ode_fredholmKernelK {q g₅ m_q σ a z₀ : ℝ}
 
 /-- Fredholm denominator $2 + \int_0^{z_0} f(\xi) K(\xi)\,d\xi$ associated with the
 degenerate-kernel Fredholm equation. -/
+@[nolint defsWithUnderscore]
 noncomputable def fredholmDenominator (q g₅ m_q σ a z₀ : ℝ) : ℝ :=
   2 + ∫ ξ in (0 : ℝ)..z₀,
     axialPotential q g₅ m_q σ a ξ * fredholmKernelK q g₅ m_q σ a z₀ ξ
@@ -486,6 +487,7 @@ theorem fredholmDenominator_ne_zero_iff (q g₅ m_q σ a z₀ : ℝ) :
 
 /-- Repaired Fredholm coupling constant
 $C = \frac{2 \int_0^{z_0} f(\xi) K(\xi)\,d\xi}{2 + \int_0^{z_0} f(\xi) K(\xi)\,d\xi}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fredholmConstantC (q g₅ m_q σ a z₀ : ℝ) : ℝ :=
   (2 * ∫ ξ in (0 : ℝ)..z₀,
     axialPotential q g₅ m_q σ a ξ * fredholmKernelK q g₅ m_q σ a z₀ ξ) /
@@ -508,6 +510,7 @@ theorem fredholmConstantC_apply (q g₅ m_q σ a z₀ : ℝ) :
 
 /-- Repaired axial-vector bulk-to-boundary propagator solution
 $A(t) = \frac{2 K(t)}{2 + \int_0^{z_0} f(\xi) K(\xi)\,d\xi}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def axialPropagatorSolution (q g₅ m_q σ a z₀ t : ℝ) : ℝ :=
   2 * fredholmKernelK q g₅ m_q σ a z₀ t / fredholmDenominator q g₅ m_q σ a z₀
 

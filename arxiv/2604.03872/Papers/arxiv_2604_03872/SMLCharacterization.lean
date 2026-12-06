@@ -59,11 +59,13 @@ def livenessStateModel {V : Type*} {G : Digraph V} (s : GameState G) :
 @[simp]
 theorem livenessStateModel_rel {V : Type*} {G : Digraph V} (s : GameState G) :
     (livenessStateModel s).rel = s.edges := by
+  cases s
   rw [livenessStateModel]
 
 /-- `rho n` holds at any world satisfying `goal`. -/
 theorem rho_sat_of_goal {W : Type*} (M : SabotageModel W SMLGameAtom) (v : W)
     (hv : v ∈ M.val .goal) (n : ℕ) : (rho n).Sat M v := by
+  cases M
   cases n with
   | zero =>
     rw [rho_zero, SMLFormula.sat_atom]

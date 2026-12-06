@@ -20,8 +20,8 @@ import Mathlib.Basic.Sign.Basic
 /-!
 # Spherical $\mathbf{F}_{1^2}$-Algebras, Lydakis--Day Products, and Hopf Convolution
 
-This module formalizes Section 1 (, $s : \mathbf{F}_{1^2} \to HR$) and Section 2 of Alain Connes
-and Caterina Consani,
+This module formalizes Section 1 (Eq. (4), $s : \mathbf{F}_{1^2} \to HR$) and Section 2 of Alain
+Connes and Caterina Consani,
 *The Absolute Twistor Line and the Geometry of $\overline{\mathrm{Spec}\,\mathbf{Z}}$*, on top of
 the Segal $\Gamma$-set, Lydakis--Day convolution, and spherical monoid algebra library in
 `PaperLib.AlgebraicTopology.SegalGammaSet`.
@@ -84,7 +84,8 @@ the Segal $\Gamma$-set, Lydakis--Day convolution, and spherical monoid algebra l
 ## Source correspondence
 
 Citing `CC.tex` (`arXiv:2609.00299`):
-- Section 1 ( and $s : \mathbf{F}_{1^2} \to HR$): `Papers.arxiv_2609_00299.f12Base`,
+- Section 1 (Eq. (4) and $s : \mathbf{F}_{1^2} \to HR$, `CC.tex:321-345`):
+  `Papers.arxiv_2609_00299.f12Base`,
   `Papers.arxiv_2609_00299.f12Eps`, `Papers.arxiv_2609_00299.f12Eps_mul_self`,
   `Papers.arxiv_2609_00299.f12Eps_sq`, `Papers.arxiv_2609_00299.f12Eps_ne_one`,
   `Papers.arxiv_2609_00299.f12Eps_ne_zero`, `Papers.arxiv_2609_00299.f12Eps_comm`,
@@ -120,7 +121,7 @@ Citing `CC.tex` (`arXiv:2609.00299`):
 
 ## Formalization notes
 
-- Statement discrepancy in : the source text asserts that
+- Statement discrepancy in Proposition 2.2 (`CC.tex:471-489`): the source text asserts that
   $X(A) = \mathrm{Hom}_{\mathbf{F}_{1^2}}(\mathbf{F}_{1^2}[M], A)$ forms a monoid under
   convolution $\phi_1 \ast \phi_2 = (\phi_1 \otimes \phi_2) \circ \Delta$ for an arbitrary
   spherical algebra $\mathbf{F}_{1^2}[M]$. Without further hypotheses on $M$, convolution gives a
@@ -131,7 +132,7 @@ Citing `CC.tex` (`arXiv:2609.00299`):
   multiple distinct points while admitting no convolution identity, both over a domain target
   (`M = ZMod 2 × ZMod 2`, `A = emOverF12 ℤ`, `not_exists_twoSided_id_zmodTwoProd`) and on the
   minimal $3$-element nilpotent monoid `NilThree` over `emOverF12 (ZMod 4)`
-  (`not_exists_leftId_nilThree_zmodFour`). The second claim of —that $X(A)$ forms
+  (`not_exists_leftId_nilThree_zmodFour`). The second claim of Proposition 2.2—that $X(A)$ forms
   a group when $M \setminus \{0\}$ is a group—holds as stated (`instCommGroupF12Points`), since
   `[CommGroupWithZero M]` automatically supplies `[Nontrivial M]` and `[NoZeroDivisors M]`.
 -/

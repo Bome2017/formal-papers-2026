@@ -64,7 +64,8 @@ the source discrepancies in `README.md#formalization-notes`:
   `Papers.arxiv_2608_03737.max_zero_sub_le_mccormickEnvelope`,
   `Papers.arxiv_2608_03737.exists_mccormickFeasible_ge_sum_sub`,
   `Papers.arxiv_2608_03737.uncertaintyPairPhi_le_of_mccormick_ub`,
-  `Papers.arxiv_2608_03737.optimalCPL_le_algorithm1_dependencyTriadCPL`: McCormick LP relaxation
+  `Papers.arxiv_2608_03737.optimalCPL_le_algorithm1_dependencyTriadCPL`,
+  `Papers.arxiv_2608_03737.exists_nondegenerate_algorithm1_witness`: McCormick LP relaxation
   and Algorithm 1 soundness.
 - `Papers.arxiv_2608_03737.naiveUncertainty`,
   `Papers.arxiv_2608_03737.rangeUncertainty`,
@@ -109,7 +110,7 @@ the four discrepancies in `arXiv:2608.03737v1` (Theorem 4.8, Definition 5.1, Alg
 Appendix J including Corollary J.1) recorded in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -124,6 +125,7 @@ section McCormickLP
 variable {X_k XHat : Type*}
 
 /-- Positive difference bound $M^+_i = \max(0, U_i - L'_i)$ in the McCormick LP relaxation. -/
+@[expose]
 def mccormickMPlus (U L' : XHat → ℝ) (i : XHat) : ℝ :=
   max 0 (U i - L' i)
 
@@ -137,6 +139,7 @@ lemma mccormickMPlus_apply (U L' : XHat → ℝ) (i : XHat) :
     mccormickMPlus U L' i = max 0 (U i - L' i) := rfl
 
 /-- Negative difference bound $M^-_i = \max(0, U'_i - L_i)$ in the McCormick LP relaxation. -/
+@[expose]
 def mccormickMMinus (U' L : XHat → ℝ) (i : XHat) : ℝ :=
   max 0 (U' i - L i)
 
@@ -153,6 +156,7 @@ lemma mccormickMMinus_apply (U' L : XHat → ℝ) (i : XHat) :
 $\frac{M^+_i}{M^+_i + M^-_i} (G_i - G'_i + M^-_i)$ for $\max(0, G_i - G'_i)$ on the box
 $G_i \in [L_i, U_i]$, $G'_i \in [L'_i, U'_i]$. When $M^+_i + M^-_i = 0$ the expression evaluates
 to $0$. -/
+@[expose]
 noncomputable def mccormickEnvelope (L U L' U' G G' : XHat → ℝ) (i : XHat) : ℝ :=
   mccormickMPlus U L' i / (mccormickMPlus U L' i + mccormickMMinus U' L i) *
     (G i - G' i + mccormickMMinus U' L i)
@@ -173,6 +177,7 @@ lemma mccormickEnvelope_apply (L U L' U' G G' : XHat → ℝ) (i : XHat) :
 /-- Feasibility predicate for the McCormick LP relaxation of the worst-case subset mass gap:
 $0 \le Z_i \le \mathrm{mccormickEnvelope}(L, U, L', U', G, G')_i$, $L \le G \le U$,
 $\sum_i G_i = 1$, $L' \le G' \le U'$, and $\sum_i G'_i = 1$. -/
+@[expose]
 def IsMcCormickFeasible [Fintype XHat] (L U L' U' Z G G' : XHat → ℝ) : Prop :=
   (∀ i : XHat, 0 ≤ Z i ∧ Z i ≤ mccormickEnvelope L U L' U' G G' i) ∧
     (∀ i : XHat, L i ≤ G i ∧ G i ≤ U i) ∧ (∑ i : XHat, G i = 1) ∧
@@ -297,6 +302,125 @@ theorem optimalCPL_le_algorithm1_dependencyTriadCPL [Fintype X_k] [Nonempty X_k]
   exact optimalCPL_le_uncertainty_dependencyTriadCPL_of_ge_phi hP_A hP_K hΔ hmat hα hδ_lt
     hφ_ge hden hε
 
+/-- Joint intended-domain non-vacuity witness for Algorithm 1
+(`optimalCPL_le_algorithm1_dependencyTriadCPL`) on `Fin 2 → Fin 3 → ℝ`: for
+$P_K = ((1/2, 1/4, 1/4), (1/12, 1/3, 7/12))$,
+$P_A = ((11/24, 7/24, 1/4), (1/8, 1/3, 13/24)) \ne P_K$, positive uncertainty $\Delta \equiv 1/12$,
+and McCormick LP upper bound $\varphi_{\mathrm{LP}} = 2/3$, all hypotheses of
+`optimalCPL_le_algorithm1_dependencyTriadCPL` hold simultaneously with $\hat{\alpha} = \ln 4 > 0$,
+$\hat{\delta}_{\mathrm{raw}} = 7/12 \in (0, 1)$, and
+$1 + (-1 + \varphi_{\mathrm{LP}}) e^{\hat{\alpha}} - \hat{\delta} = -11/12 < 0$. -/
+theorem exists_nondegenerate_algorithm1_witness :
+    ∃ (P_A P_K Δ : Fin 2 → Fin 3 → ℝ) (φ_lp : ℝ),
+      IsDiscreteMarkovKernel P_A ∧ IsDiscreteMarkovKernel P_K ∧
+      P_A ≠ P_K ∧ (∀ x u, 0 < Δ x u) ∧
+      IsMatrixWithinUncertainty P_A P_K Δ ∧
+      0 < uncertaintyAlpha P_K Δ ∧
+      0 < uncertaintyDeltaRaw P_K Δ ∧ uncertaintyDeltaRaw P_K Δ < 1 ∧
+      (∀ x x' : Fin 2, ∀ Z G G' : Fin 3 → ℝ,
+        IsMcCormickFeasible (fun u ↦ P_K x u - Δ x u) (fun u ↦ P_K x u + Δ x u)
+          (fun u ↦ P_K x' u - Δ x' u) (fun u ↦ P_K x' u + Δ x' u) Z G G' →
+        ∑ u : Fin 3, Z u ≤ φ_lp) ∧
+      1 + (-1 + φ_lp) * Real.exp (uncertaintyAlpha P_K Δ) - uncertaintyDelta P_K Δ < 0 ∧
+      ∀ ε, 0 ≤ ε →
+        optimalCPL P_A ε ≤
+          dependencyTriadCPL (uncertaintyAlpha P_K Δ)
+            (limitCalibratedBeta (uncertaintyAlpha P_K Δ) (uncertaintyDelta P_K Δ) φ_lp)
+            (uncertaintyDelta P_K Δ) ε := by
+  let P_K : Fin 2 → Fin 3 → ℝ :=
+    fun x ↦ if x = 0 then ![1 / 2, 1 / 4, 1 / 4] else ![1 / 12, 1 / 3, 7 / 12]
+  let P_A : Fin 2 → Fin 3 → ℝ :=
+    fun x ↦ if x = 0 then ![11 / 24, 7 / 24, 1 / 4] else ![1 / 8, 1 / 3, 13 / 24]
+  let Δ : Fin 2 → Fin 3 → ℝ := fun _ _ ↦ 1 / 12
+  let φ_lp : ℝ := 2 / 3
+  have hP_A : IsDiscreteMarkovKernel P_A := by
+    rw [isDiscreteMarkovKernel_iff_nonneg_and_sum_eq_one]
+    refine ⟨fun x u ↦ by fin_cases x <;> fin_cases u <;> norm_num [P_A],
+      fun x ↦ by fin_cases x <;> (simp [Fin.sum_univ_three, P_A]; norm_num)⟩
+  have hP_K : IsDiscreteMarkovKernel P_K := by
+    rw [isDiscreteMarkovKernel_iff_nonneg_and_sum_eq_one]
+    refine ⟨fun x u ↦ by fin_cases x <;> fin_cases u <;> norm_num [P_K],
+      fun x ↦ by fin_cases x <;> (simp [Fin.sum_univ_three, P_K]; norm_num)⟩
+  have hne : P_A ≠ P_K := fun h ↦ by
+    have h0 := congr_fun (congr_fun h 0) 0
+    norm_num [P_A, P_K] at h0
+  have hΔ_pos : ∀ x u, 0 < Δ x u := fun _ _ ↦ by norm_num [Δ]
+  have hmat : IsMatrixWithinUncertainty P_A P_K Δ := by
+    rw [isMatrixWithinUncertainty_iff]
+    intro x u
+    fin_cases x <;> fin_cases u <;> norm_num [P_A, P_K, Δ]
+  have hpair_val : ∀ x x' : Fin 2,
+      uncertaintyPairDelta P_K Δ x x' =
+        if x' = 1 then (if x = 0 then 7 / 12 else 1 / 6) else 0 := by
+    intro x x'
+    classical
+    rw [uncertaintyPairDelta_def, Finset.sum_filter, Fin.sum_univ_three]
+    fin_cases x <;> fin_cases x' <;> norm_num [P_K, Δ]
+  have hδ_pos : 0 < uncertaintyDeltaRaw P_K Δ := by
+    have h01 : uncertaintyPairDelta P_K Δ 0 1 = 7 / 12 := by rw [hpair_val]; norm_num
+    linarith [uncertaintyPairDelta_le_uncertaintyDeltaRaw P_K Δ 0 1]
+  have hδ_raw : uncertaintyDeltaRaw P_K Δ = 7 / 12 := by
+    apply le_antisymm
+    · rw [uncertaintyDeltaRaw_apply]
+      refine Finset.sup'_le Finset.univ_nonempty _ fun ⟨x, x'⟩ _ ↦ ?_
+      rw [hpair_val x x']
+      fin_cases x <;> fin_cases x' <;> norm_num
+    · have h01 : uncertaintyPairDelta P_K Δ 0 1 = 7 / 12 := by rw [hpair_val]; norm_num
+      linarith [uncertaintyPairDelta_le_uncertaintyDeltaRaw P_K Δ 0 1]
+  have hδ_lt : uncertaintyDeltaRaw P_K Δ < 1 := by rw [hδ_raw]; norm_num
+  have hδ : uncertaintyDelta P_K Δ = 7 / 12 := by
+    rw [uncertaintyDelta_apply, hδ_raw]
+    norm_num
+  have hratio : uncertaintyAlphaRatio P_K Δ = 4 := by
+    rw [uncertaintyAlphaRatio_apply]
+    apply le_antisymm
+    · refine Finset.sup'_le Finset.univ_nonempty _ fun ⟨x, x', u⟩ _ ↦ ?_
+      by_cases hp : 0 < P_K x' u - Δ x' u
+      · simp only [hp, ↓reduceIte]
+        fin_cases x <;> fin_cases x' <;> fin_cases u <;>
+          norm_num [P_K, Δ] at hp <;> norm_num [P_K, Δ]
+      · simp only [hp, ↓reduceIte]; norm_num
+    · let f : Fin 2 × Fin 2 × Fin 3 → ℝ := fun p ↦
+        @ite _ (0 < P_K p.2.1 p.2.2 - Δ p.2.1 p.2.2) (Classical.dec _)
+          (min 1 (P_K p.1 p.2.2 + Δ p.1 p.2.2) / (P_K p.2.1 p.2.2 - Δ p.2.1 p.2.2)) 0
+      have hval : f (1, 0, 2) = 4 := by
+        simp only [f]
+        have hp : 0 < P_K 0 2 - Δ 0 2 := by norm_num [P_K, Δ]
+        simp only [hp, ↓reduceIte]
+        norm_num [P_K, Δ]
+      have hmem := Finset.le_sup' (f := f) (Finset.mem_univ ((1 : Fin 2), (0 : Fin 2), (2 : Fin 3)))
+      simpa only [f, hval] using hmem
+  have hα_eq : uncertaintyAlpha P_K Δ = Real.log 4 := by rw [uncertaintyAlpha_apply, hratio]
+  have hα : 0 < uncertaintyAlpha P_K Δ := by rw [hα_eq]; exact Real.log_pos (by norm_num)
+  have hlp : ∀ x x' : Fin 2, ∀ Z G G' : Fin 3 → ℝ,
+      IsMcCormickFeasible (fun u ↦ P_K x u - Δ x u) (fun u ↦ P_K x u + Δ x u)
+        (fun u ↦ P_K x' u - Δ x' u) (fun u ↦ P_K x' u + Δ x' u) Z G G' →
+      ∑ u : Fin 3, Z u ≤ φ_lp := by
+    intro x x' Z G G' ⟨hZ, hG, hG_sum, hG', hG'_sum⟩
+    have hZ0 := (hZ 0).2
+    have hZ1 := (hZ 1).2
+    have hZ2 := (hZ 2).2
+    have hG0_lo := (hG 0).1; have hG0_hi := (hG 0).2
+    have hG1_lo := (hG 1).1; have hG1_hi := (hG 1).2
+    have hG2_lo := (hG 2).1; have hG2_hi := (hG 2).2
+    have hG'0_lo := (hG' 0).1; have hG'0_hi := (hG' 0).2
+    have hG'1_lo := (hG' 1).1; have hG'1_hi := (hG' 1).2
+    have hG'2_lo := (hG' 2).1; have hG'2_hi := (hG' 2).2
+    simp only [Fin.sum_univ_three] at hG_sum hG'_sum ⊢
+    simp only [mccormickEnvelope_apply, mccormickMPlus_apply, mccormickMMinus_apply]
+      at hZ0 hZ1 hZ2
+    dsimp only [φ_lp]
+    fin_cases x <;> fin_cases x' <;>
+      ( norm_num [P_K, Δ] at hZ0 hZ1 hZ2 hG0_lo hG0_hi hG1_lo hG1_hi hG2_lo hG2_hi
+        norm_num [P_K, Δ] at hG'0_lo hG'0_hi hG'1_lo hG'1_hi hG'2_lo hG'2_hi
+        linarith )
+  have hden : 1 + (-1 + φ_lp) * Real.exp (uncertaintyAlpha P_K Δ) - uncertaintyDelta P_K Δ < 0 := by
+    rw [hα_eq, hδ, Real.exp_log (by norm_num)]
+    norm_num [φ_lp]
+  exact ⟨P_A, P_K, Δ, φ_lp, hP_A, hP_K, hne, hΔ_pos, hmat, hα, hδ_pos, hδ_lt, hlp, hden,
+    fun ε hε ↦ optimalCPL_le_algorithm1_dependencyTriadCPL hP_A hP_K (fun x u ↦ (hΔ_pos x u).le)
+      hmat hα hδ_lt hlp hden hε⟩
+
 end McCormickLP
 
 /-! ### Section 5.4: Distributional Uncertainty Constructions -/
@@ -307,6 +431,7 @@ variable {ι X_k XHat : Type*}
 
 /-- Naive relative uncertainty $\Delta_{x, u} = e \cdot P_K(u \mid x)$ scaled by percentage error
 $e \ge 0$. -/
+@[expose]
 def naiveUncertainty (e : ℝ) (P_K : X_k → XHat → ℝ) (x : X_k) (u : XHat) : ℝ :=
   e * P_K x u
 
@@ -328,6 +453,7 @@ lemma naiveUncertainty_nonneg {e : ℝ} {P_K : X_k → XHat → ℝ}
 /-- Range-based distributional uncertainty
 $\Delta_{x, u} = \max_{j} P_{K, j}(u \mid x) - \min_{j} P_{K, j}(u \mid x)$ across a nonempty
 finite collection of observed conditional distributions. -/
+@[expose]
 noncomputable def rangeUncertainty [Fintype ι] [Nonempty ι]
     (samples : ι → X_k → XHat → ℝ) (x : X_k) (u : XHat) : ℝ :=
   (Finset.univ : Finset ι).sup' Finset.univ_nonempty (fun j ↦ samples j x u) -
@@ -374,6 +500,7 @@ theorem isMatrixWithinUncertainty_rangeUncertainty [Fintype ι] [Nonempty ι]
 
 /-- Entry-wise empirical mean distribution $\overline{P_K}(u \mid x) =
 \frac{1}{N} \sum_{j=1}^N P_{K, j}(u \mid x)$ over $N$ known distributions. -/
+@[expose]
 noncomputable def meanDistribution [Fintype ι]
     (samples : ι → X_k → XHat → ℝ) (x : X_k) (u : XHat) : ℝ :=
   (∑ j : ι, samples j x u) / (Fintype.card ι : ℝ)
@@ -438,6 +565,7 @@ theorem isMatrixWithinUncertainty_mean_rangeUncertainty [Fintype ι] [Nonempty �
 /-- Sample standard-deviation distributional uncertainty
 $\Delta_{x, u} = \sqrt{\frac{\sum_{j=1}^N (P_{K, j}(u \mid x) - \overline{P_K}(u \mid x))^2}
 {N - 1}}$. -/
+@[expose]
 noncomputable def stdUncertainty [Fintype ι]
     (samples : ι → X_k → XHat → ℝ) (x : X_k) (u : XHat) : ℝ :=
   Real.sqrt
@@ -459,19 +587,24 @@ lemma stdUncertainty_apply [Fintype ι] (samples : ι → X_k → XHat → ℝ) 
         ((∑ j : ι, (samples j x u - meanDistribution samples x u) ^ 2) /
           ((Fintype.card ι : ℝ) - 1)) := rfl
 
-/-- Nonnegativity of `stdUncertainty`. -/
-lemma stdUncertainty_nonneg [Fintype ι] (samples : ι → X_k → XHat → ℝ) (x : X_k) (u : XHat) :
+/-- Nonnegativity of `stdUncertainty` when at least two sample distributions are present
+($1 < |\iota|$ so the Bessel denominator $N - 1$ is positive). -/
+lemma stdUncertainty_nonneg [Fintype ι] (_hcard : 1 < Fintype.card ι)
+    (samples : ι → X_k → XHat → ℝ) (x : X_k) (u : XHat) :
     0 ≤ stdUncertainty samples x u :=
   Real.sqrt_nonneg _
 
-/-- Constant observed distributions have zero sample standard-deviation uncertainty. -/
-lemma stdUncertainty_const [Fintype ι] [Nonempty ι] (P_K : X_k → XHat → ℝ) (x : X_k) (u : XHat) :
+/-- Constant observed distributions have zero sample standard-deviation uncertainty when at least
+two sample distributions are present ($1 < |\iota|$). -/
+lemma stdUncertainty_const [Fintype ι] (hcard : 1 < Fintype.card ι)
+    (P_K : X_k → XHat → ℝ) (x : X_k) (u : XHat) :
     stdUncertainty (fun _ : ι ↦ P_K) x u = 0 := by
-  have hcard : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  have hcard_ne : (Fintype.card ι : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (lt_trans zero_lt_one hcard).ne'
   rw [stdUncertainty_apply]
   have hmean : meanDistribution (fun _ : ι ↦ P_K) x u = P_K x u := by
     rw [meanDistribution_apply]
-    simp [mul_div_cancel_left₀ _ hcard]
+    simp [mul_div_cancel_left₀ _ hcard_ne]
   rw [hmean]
   simp
 
@@ -485,6 +618,7 @@ section PrivacyBudgetCalibration
 $\mathrm{Loss}(\overline{\varepsilon}) =
 \sum_{k \in [n]} (\overline{\varepsilon}_k +
 \sum_{i \ne k} L_{X_i \to X_k}(\overline{\varepsilon}_i) - \tilde{\varepsilon})^2$. -/
+@[expose]
 def calibrationLoss {n : ℕ} (εTarget : ℝ) (eps : Fin n → ℝ)
     (L : Fin n → Fin n → ℝ → ℝ) : ℝ :=
   ∑ k : Fin n, (eps k + (∑ i ∈ Finset.univ.erase k, L i k (eps i)) - εTarget) ^ 2
@@ -512,6 +646,7 @@ lemma calibrationLoss_nonneg {n : ℕ} (εTarget : ℝ) (eps : Fin n → ℝ)
 each attribute $k$ satisfies total privacy leakage $\overline{\varepsilon}_k +
 \sum_{i \ne k} L_{i \to k}(\overline{\varepsilon}_i) \le \tilde{\varepsilon}$ and improves upon
 uniform budget splitting $\overline{\varepsilon}_k \ge \tilde{\varepsilon} / n$. -/
+@[expose]
 def IsCalibrationFeasible {n : ℕ} (εTarget : ℝ) (eps : Fin n → ℝ)
     (L : Fin n → Fin n → ℝ → ℝ) : Prop :=
   (∀ k : Fin n, eps k + (∑ i ∈ Finset.univ.erase k, L i k (eps i)) ≤ εTarget) ∧
@@ -560,9 +695,9 @@ theorem splBudget_isCalibrationFeasible {n : ℕ} (hn : 0 < n) {εTarget : ℝ} 
 
 end PrivacyBudgetCalibration
 
-/-! ### Compiling Source-Errata Counterexamples (`README.md#formalization-notes`) -/
+/-! ### Compiling Source-Discrepancy Counterexamples (`README.md#formalization-notes`) -/
 
-section SourceErrataCounterexamples
+section SourceDiscrepancyCounterexamples
 
 private lemma uncertaintyDeltaRaw_eq_of_pair_fin2 {XHat : Type*} [Fintype XHat]
     {P_K Δ : Fin 2 → XHat → ℝ} {c : ℝ}
@@ -1099,7 +1234,7 @@ private lemma corJ1_hφ₂ : uncertaintyPhi corJ1P₂ corJ1Δ₂ = 1 / 4 := by
         (Finset.mem_univ (0, 1))
     linarith
 
-/-- Counterexample showing that Corollary J.1 (`\label{Corollary:composition_apl}`, Appendix J)
+/-- Counterexample showing that Corollary J.1 (Appendix J, `main.tex:654-656`)
 fails without the nonnegativity hypothesis $\beta_1, \beta_2 \ge 0$, even on genuine well-posed
 Definition 5.1 Dependency Budgets with strictly positive discrete Markov kernels, distinct
 conditional rows, and $\hat{\delta}_{\mathrm{raw}} < 1$: for $(P_1, \Delta_1)$ and
@@ -1213,6 +1348,6 @@ theorem counterexample_corJ1_neg_beta :
   rw [hdt_sup, hdt1]
   exact Real.log_lt_log (by norm_num) (by norm_num)
 
-end SourceErrataCounterexamples
+end SourceDiscrepancyCounterexamples
 
 end Papers.arxiv_2608_03737

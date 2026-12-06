@@ -62,7 +62,7 @@ Theorem 2.12, and Corollary 2.13) of `q-JNR.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_32504
 
@@ -156,7 +156,7 @@ variable {Ω H : Type*} [TopologicalSpace Ω] [NormedAddCommGroup H] [InnerProdu
 
 /-- Definition 2.9(1): the joint point spectrum `σ_p(F)` of `F : C(Ω, H →L[ℂ] H)`, consisting of
 those `f : C(Ω, ℂ)` admitting a unit vector `x` with `F s x = f s • x` for all `s : Ω`. -/
-def jointPointSpectrum (F : C(Ω, H →L[ℂ] H)) : Set C(Ω, ℂ) :=
+@[expose] def jointPointSpectrum (F : C(Ω, H →L[ℂ] H)) : Set C(Ω, ℂ) :=
   {f : C(Ω, ℂ) | ∃ x : H, ‖x‖ = 1 ∧ ∀ s : Ω, F s x = f s • x}
 
 lemma jointPointSpectrum_def (F : C(Ω, H →L[ℂ] H)) :
@@ -170,7 +170,7 @@ lemma mem_jointPointSpectrum_iff {F : C(Ω, H →L[ℂ] H)} {f : C(Ω, ℂ)} :
 /-- Definition 2.9(2): the joint approximate point spectrum `σ_{ap}(F)` of
 `F : C(Ω, H →L[ℂ] H)`, consisting of those `f : C(Ω, ℂ)` admitting a sequence `(x k)` of unit
 vectors such that `⨆ s : Ω, ‖F s (x k) - f s • x k‖ → 0` as `k → ∞`. -/
-noncomputable def jointApproxPointSpectrum (F : C(Ω, H →L[ℂ] H)) : Set C(Ω, ℂ) :=
+@[expose] noncomputable def jointApproxPointSpectrum (F : C(Ω, H →L[ℂ] H)) : Set C(Ω, ℂ) :=
   {f : C(Ω, ℂ) | ∃ x : ℕ → H, (∀ k : ℕ, ‖x k‖ = 1) ∧
     Tendsto (fun k : ℕ ↦ ⨆ s : Ω, ‖F s (x k) - f s • x k‖) atTop (𝓝 0)}
 

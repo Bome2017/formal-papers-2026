@@ -73,27 +73,27 @@ paper *Preservation of log-concavity under Hadamard products* (`arXiv:2609.11589
 ## Source correspondence
 
 * `PLC_Hadamard.tex`:
-  - `\label{eq:W-definition}` -> `WPolyAt`, `WPoly`, `one_sub_X_pow_mul_mk_eval_eq_WPolyAt`,
+  - Eq. (1.1) -> `WPolyAt`, `WPoly`, `one_sub_X_pow_mul_mk_eval_eq_WPolyAt`,
     `one_sub_X_pow_mul_mk_eval_eq_WPoly`, `WPoly_unique`,
     `hasLogConcaveCoeffsAt_iff_of_natDegree_le`
-  - `\label{eq:binomial-expansion}` -> `one_sub_X_pow_mul_preHilbertPoly_series`,
+  - Eq. (2.1) -> `one_sub_X_pow_mul_preHilbertPoly_series`,
     `exists_eq_sum_preHilbertPoly`, `WPolyAt_preHilbertPoly`, `WPoly_preHilbertPoly`,
     `eq_sum_WPolyAt_coeff_mul_preHilbertPoly`, `eq_sum_WPoly_coeff_mul_preHilbertPoly`
-  - `\label{coefficients}`, `\label{eq:c-original}`, `\label{eq:C}`, `\label{eq:Ck}` ->
+  - Lemma 2.1, Eq. (2.2), Eq. (4.6), Eq. (4.7) ->
     `preHilbertPoly_mul_preHilbertPoly`, `coeff_WPolyAt_mul_eq_sum`, `coeff_WPoly_mul_eq_sum`,
     `coeff_WPolyAt_mul_eq_sum_HMatrix`, `coeff_WPoly_mul_eq_sum_HMatrix`,
     `toeplitzMat_mul_HMatrix_mul_transpose_apply`, `coeff_WPoly_mul_eq_diag_toeplitz_HMatrix`
-  - `\label{lem:toeplitz}` -> `IsLCNIZFin.toeplitzMat_isTotallyNonnegOfOrder_two`,
+  - Lemma 2.2 -> `IsLCNIZFin.toeplitzMat_isTotallyNonnegOfOrder_two`,
     `toeplitzMat_square_isTotallyNonnegOfOrder_two_iff`
-  - `\label{lem:composition}` -> `isTotallyNonnegOfOrder_two_mul`,
+  - Lemma 2.3 -> `isTotallyNonnegOfOrder_two_mul`,
     `isTotallyNonnegOfOrder_two_mul_rr2`, `rr2_mul_isTotallyNonnegOfOrder_two`,
     `convolve_isLCNIZFin`, `toeplitzMat_mulVec_isLCNIZFin`
-  - `\label{lem:H-RR}` -> `HMatrix_isStrictlySignRegularOfOrderWith_two`,
+  - Proposition 2.4 -> `HMatrix_isStrictlySignRegularOfOrderWith_two`,
     `HMatrix_isSignRegularOfOrderWith_two`
-  - `\label{lem:diagonal}` -> `diagonal_isLCNIZFin_of_rr2`, `diagonal_isLCNIZ_of_rr2`
+  - Lemma 4.1 -> `diagonal_isLCNIZFin_of_rr2`, `diagonal_isLCNIZ_of_rr2`
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Polynomial
 
@@ -102,6 +102,7 @@ namespace Papers.arxiv_2609_11589
 /-! ### 1. The $\mathcal{W}$-polynomial numerator and binomial basis expansion -/
 
 /-- Degree-$\le d$ numerator polynomial of $(1 - X)^{d + 1} \sum_{n \ge 0} p(n) X^n$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def WPolyAt (d : ℕ) (p : ℝ[X]) : ℝ[X] :=
   ∑ j ∈ Finset.range (d + 1),
     Polynomial.C (PowerSeries.coeff j
@@ -117,6 +118,7 @@ theorem WPolyAt_def (d : ℕ) (p : ℝ[X]) :
             PowerSeries.mk (fun n : ℕ ↦ p.eval (n : ℝ)))) * Polynomial.X ^ j := rfl
 
 /-- The generating-function numerator $\mathcal{W}(p)$, defined at $d = \mathrm{natDegree}(p)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def WPoly (p : ℝ[X]) : ℝ[X] :=
   WPolyAt p.natDegree p
 

@@ -122,6 +122,7 @@ section IntroExampleCounterexample
 
 /-- Introductory undirected graph on `Fin 5` (`v_1..v_5` indexed `0..4`) with edges
 `{0, 1}, {0, 2}, {1, 3}, {2, 3}, {2, 4}`, matching `fig:c4umatrix`'s transition matrix `T`. -/
+@[nolint defsWithUnderscore]
 def introExampleGraph : SimpleGraph (Fin 5) where
   Adj u v :=
     (min u.val v.val = 0 ∧ max u.val v.val = 1) ∨
@@ -146,6 +147,7 @@ theorem introExampleGraph_adj (u v : Fin 5) :
       (min u.val v.val = 2 ∧ max u.val v.val = 4) :=
   Iff.rfl
 
+@[nolint defsWithUnderscore]
 instance : DecidableRel introExampleGraph.Adj :=
   fun u v ↦ decidable_of_iff' _ (introExampleGraph_adj u v)
 
@@ -195,16 +197,20 @@ private noncomputable def figC4NRow : Fin 4 → Fin 4 → ℝ
   | 3 => ![3, 4, 3, 3]
 
 /-- Printed inverse-degree diagonal matrix `D` in Figure `fig:c4umatrix`. -/
+@[nolint defsWithUnderscore]
 noncomputable def figC4DMatrix : Matrix (Fin 5) (Fin 5) ℝ := Matrix.of figC4DRow
 
 /-- Printed adjacency matrix `A` in Figure `fig:c4umatrix` (with row `2` having `1` at col `1`
 and `0` at col `3`). -/
+@[nolint defsWithUnderscore]
 def figC4AMatrix : Matrix (Fin 5) (Fin 5) ℝ := Matrix.of figC4ARow
 
 /-- Printed transition matrix `T` in Figure `fig:c4umatrix`. -/
+@[nolint defsWithUnderscore]
 noncomputable def figC4TMatrix : Matrix (Fin 5) (Fin 5) ℝ := Matrix.of figC4TRow
 
 /-- Printed fundamental matrix `N` in Figure `fig:c4N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def figC4NMatrix : Matrix (Fin 4) (Fin 4) ℝ := Matrix.of figC4NRow
 
 /-- `figC4AMatrix` is not symmetric (`A 2 1 = 1 ≠ 0 = A 1 2`). -/
@@ -233,11 +239,13 @@ private noncomputable def figC4QDARow : Fin 4 → Fin 4 → ℝ
 
 /-- Top-left `4 × 4` transient block `Q_{D·A}` of the printed matrix product `D * A` from
 Figure `fig:c4umatrix` (using `A`'s printed row `2`). -/
+@[nolint defsWithUnderscore]
 noncomputable def figC4QDAMatrix : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun i j ↦ (figC4DMatrix * figC4AMatrix) i.castSucc j.castSucc
 
 /-- Top-left `4 × 4` transient block `Q_T` of the printed transition matrix `T` from
 Figure `fig:c4umatrix`. -/
+@[nolint defsWithUnderscore]
 noncomputable def figC4QTMatrix : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun i j ↦ figC4TMatrix i.castSucc j.castSucc
 
@@ -278,6 +286,7 @@ theorem figC4_I_sub_QT_mul_N_ne_one : (1 - figC4QTMatrix) * figC4NMatrix ≠ 1 :
   norm_num at h20
 
 /-- Canonical bijection from the absorbing state space `{v : Fin 5 // v ≠ 4} ⊕ Unit` to `Fin 5`. -/
+@[nolint defsWithUnderscore]
 def introTransientEquiv : ({v : Fin 5 // v ≠ 4} ⊕ Unit) ≃ Fin 5 where
   toFun := Sum.elim Subtype.val (fun _ ↦ 4)
   invFun i := if h : i = 4 then .inr () else .inl ⟨i, h⟩
@@ -390,12 +399,14 @@ section SD2SD3Counterexample
 
 /-- Formula printed in `chapters/sd4_sd2sd3.tex` (`thm_sd2` and `thm_sd3`) for `1 ≤ i ≤ k - 1`
 in `1`-indexed spine coordinates (`n, k, d, i`). -/
+@[nolint defsWithUnderscore]
 def printedSD23Formula (n k d i : ℕ) : ℝ :=
   (n : ℝ) ^ 2 - (k : ℝ) ^ 2 + 2 * ((d : ℝ) - 1) * ((n : ℝ) - (k : ℝ)) +
     ((k : ℝ) + 1) ^ 2 - ((i : ℝ) - 1) ^ 2
 
 /-- Repaired formula with `+(k - 1)^2` in place of `+(k + 1)^2` for `1 ≤ i ≤ k - 1`
 in `1`-indexed spine coordinates (`n, k, d, i`). -/
+@[nolint defsWithUnderscore]
 def repairedSD23Formula (n k d i : ℕ) : ℝ :=
   (n : ℝ) ^ 2 - (k : ℝ) ^ 2 + 2 * ((d : ℝ) - 1) * ((n : ℝ) - (k : ℝ)) +
     ((k : ℝ) - 1) ^ 2 - ((i : ℝ) - 1) ^ 2
@@ -421,10 +432,12 @@ theorem printedSD23Formula_sub_repairedSD23Formula (n k d i : ℕ) :
   ring
 
 /-- Concrete SD2 counterexample tree `T(3, (2, 2))` (`n = 3`, `0`-indexed hub `k = 1`, `b = 2`). -/
+@[nolint defsWithUnderscore]
 def sd2Counterexample : SimpleGraph (Fin 3 ⊕ Fin 2) := sd2Graph 3 ⟨1, by omega⟩ 2
 
 /-- Concrete SD3 counterexample tree `T(3, 2^{(2)})` (`n = 3`, `0`-indexed hub `k = 1`,
 stem length `c = 2`). -/
+@[nolint defsWithUnderscore]
 def sd3Counterexample : SimpleGraph (Fin 3 ⊕ Fin 2) := sd3Graph 3 ⟨1, by omega⟩ 2
 
 private lemma sd2Counterexample_def :
@@ -433,9 +446,11 @@ private lemma sd2Counterexample_def :
 private lemma sd3Counterexample_def :
     sd3Counterexample = sd3Graph 3 ⟨1, by omega⟩ 2 := rfl
 
+@[nolint defsWithUnderscore]
 instance : DecidableRel sd2Counterexample.Adj :=
   fun u v ↦ inferInstanceAs (Decidable ((sd2Graph 3 ⟨1, by omega⟩ 2).Adj u v))
 
+@[nolint defsWithUnderscore]
 instance : DecidableRel sd3Counterexample.Adj :=
   fun u v ↦ inferInstanceAs (Decidable ((sd3Graph 3 ⟨1, by omega⟩ 2).Adj u v))
 

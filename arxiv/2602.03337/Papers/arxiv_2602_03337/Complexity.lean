@@ -25,25 +25,25 @@ Marchet, and Mikaël Salson, *Vigemers: on the number of $k$-mers sharing the sa
 minimizer* (`arXiv:2602.03337v1`), proved directly on the instrumented step and cell counters of
 the concrete preprocessing and bottom-up dynamic programming algorithms:
 
-1. **Preprocessing complexity (`\label{lemma:preprocess}`)**:
+1. **Preprocessing complexity (Lemma 9)**:
    - `zArraySteps_le_two_mul_m`, `zArraySteps_add_suffixInds_size_le`: linear-time Z-array and
      suffix-indicator bounds.
    - `preprocessSteps_le`, `preprocessSteps_isBigO`: $O(m^2 \cdot |\Sigma|)$ preprocessing time on
      `preprocessSteps`.
    - `preprocessCells_le`, `preprocessCells_le_of_card_le`, `preprocessCells_isBigO`: explicit
      dense-table cell bounds and unconditional fixed-alphabet $O(m^2)$ space on `preprocessCells`.
-2. **Antemer DP complexity (`\label{lemma:antemers_computation}`)**:
+2. **Antemer DP complexity (Lemma 10)**:
    - `antemerDPSteps_le`, `antemerDPSteps_isBigO`: $O(|\Sigma| \cdot i_{\max}^2 \cdot \alpha)$ time
      on `antemerDPSteps`.
    - `antemerDPCells_le`, `antemerDPCells_isBigO`: $O(i_{\max} \cdot \alpha)$ space on
      `antemerDPCells`.
-3. **Postmer DP complexity (`\label{lemma:postmers_computation}`)**:
+3. **Postmer DP complexity (Lemma 11)**:
    - `postmerDPSteps_le`, `postmerDPSteps_isBigO`: $O(|\Sigma| \cdot m^2 \cdot \beta)$ time on
      `postmerDPSteps`.
    - `postmerDPCells_eq_of_le`, `postmerDPCells_le`, `postmerDPCells_le_of_card_le`,
      `postmerDPCells_isBigO`: working alphabet buffers gated on $m < \beta$ and unconditional
      fixed-alphabet $O(m \cdot \beta)$ space on `postmerDPCells`.
-4. **Total vigemin counting complexity (`\label{th:complexity}`)**:
+4. **Total vigemin counting complexity (Theorem 5.1)**:
    - `dpPiCountSteps_le`, `dpPiCountSteps_isBigO`: $O(|\Sigma| \cdot k m^2)$ time on
      `dpPiCountSteps`.
    - `dpPiCountCells_le`, `dpPiCountCells_le_of_card_le`, `dpPiCountCells_isBigO`: explicit cell
@@ -76,14 +76,14 @@ the concrete preprocessing and bottom-up dynamic programming algorithms:
 
 - `computation.tex` (Section 5, lines 5–10) and
   `appendix.tex` (Appendix A, lines 5–43):
-  - `\label{lemma:preprocess}`: `preprocessSteps_le`, `preprocessSteps_isBigO`,
+  - Lemma 9: `preprocessSteps_le`, `preprocessSteps_isBigO`,
     `preprocessCells_le`, `preprocessCells_le_of_card_le`, `preprocessCells_isBigO`.
-  - `\label{lemma:antemers_computation}`: `antemerDPSteps_le`, `antemerDPSteps_isBigO`,
+  - Lemma 10: `antemerDPSteps_le`, `antemerDPSteps_isBigO`,
     `antemerDPCells_le`, `antemerDPCells_isBigO`.
-  - `\label{lemma:postmers_computation}`: `postmerDPSteps_le`, `postmerDPSteps_isBigO`,
+  - Lemma 11: `postmerDPSteps_le`, `postmerDPSteps_isBigO`,
     `postmerDPCells_eq_of_le`, `postmerDPCells_le`, `postmerDPCells_le_of_card_le`,
     `postmerDPCells_isBigO`.
-  - `\label{th:complexity}`: `dpPiCountSteps_le`, `dpPiCountSteps_isBigO`, `dpPiCountCells_le`,
+  - Theorem 5.1: `dpPiCountSteps_le`, `dpPiCountSteps_isBigO`, `dpPiCountCells_le`,
     `dpPiCountCells_le_of_card_le`, `dpPiCountCells_isBigO`.
 -/
 
@@ -97,7 +97,7 @@ section ComplexityBounds
 
 variable {α : Type*} {m : ℕ}
 
-/-! ### 1. Z-Array and Preprocessing Complexity (`\label{lemma:preprocess}`) -/
+/-! ### 1. Z-Array and Preprocessing Complexity (Lemma 9) -/
 
 /-- Gusfield's `zArray` on any `m`-mer `w : List.Vector α m` executes at most `2 * m`
 comparisons. -/
@@ -114,14 +114,14 @@ theorem zArraySteps_add_suffixInds_size_le [AddCommGroup α] [LinearOrder α] [F
   have hs := computePreprocessTables_suffixInds_size w γ k
   omega
 
-/-- Explicit preprocessing step bound (`\label{lemma:preprocess}`): for all `1 ≤ m`,
+/-- Explicit preprocessing step bound (Lemma 9): for all `1 ≤ m`,
 `preprocessSteps w γ k ≤ 28 * (m ^ 2 * Fintype.card α)`. -/
 theorem preprocessSteps_le [AddCommGroup α] [LinearOrder α] [Fintype α]
     (w γ : List.Vector α m) (k : ℕ) (hm : 1 ≤ m) :
     preprocessSteps w γ k ≤ 28 * (m ^ 2 * Fintype.card α) :=
   (preprocessSteps_and_cells_le w γ k hm).1
 
-/-- Asymptotic preprocessing time bound (`\label{lemma:preprocess}`): for any family of inputs
+/-- Asymptotic preprocessing time bound (Lemma 9): for any family of inputs
 `(w m, γ m, k m)`, `preprocessSteps (w m) (γ m) (k m) = O(m^2 * |Σ|)` as `m → ∞`. -/
 theorem preprocessSteps_isBigO [AddCommGroup α] [LinearOrder α] [Fintype α]
     (w γ : ∀ m : ℕ, List.Vector α m) (k : ℕ → ℕ) :
@@ -136,7 +136,7 @@ theorem preprocessSteps_isBigO [AddCommGroup α] [LinearOrder α] [Fintype α]
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
   exact hle
 
-/-- Explicit preprocessing cell bound (`\label{lemma:preprocess}`): for all `1 ≤ m`,
+/-- Explicit preprocessing cell bound (Lemma 9): for all `1 ≤ m`,
 `preprocessCells w γ k ≤ 18 * (m ^ 2 + m * Fintype.card α)`. -/
 theorem preprocessCells_le [AddCommGroup α] [LinearOrder α] [Fintype α]
     (w γ : List.Vector α m) (k : ℕ) (hm : 1 ≤ m) :
@@ -155,7 +155,7 @@ theorem preprocessCells_le_of_card_le [AddCommGroup α] [LinearOrder α] [Fintyp
       _ = m ^ 2 := (sq m).symm
   omega
 
-/-- Unconditional fixed-alphabet asymptotic preprocessing space bound (`\label{lemma:preprocess}`):
+/-- Unconditional fixed-alphabet asymptotic preprocessing space bound (Lemma 9):
 for any fixed finite alphabet `α` and any family `(w m, γ m, k m)`,
 `preprocessCells (w m) (γ m) (k m) = O(m^2)` as `m → ∞`. -/
 theorem preprocessCells_isBigO [AddCommGroup α] [LinearOrder α] [Fintype α]
@@ -172,7 +172,7 @@ theorem preprocessCells_isBigO [AddCommGroup α] [LinearOrder α] [Fintype α]
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
   exact hle
 
-/-! ### 2. Antemer Dynamic Programming Complexity (`\label{lemma:antemers_computation}`) -/
+/-! ### 2. Antemer Dynamic Programming Complexity (Lemma 10) -/
 
 private theorem antemer_steps_scale_arith {sigma imax αmax : ℕ}
     (hi : 1 ≤ imax) (hα : 1 ≤ αmax) :
@@ -188,7 +188,7 @@ private theorem antemer_steps_scale_arith {sigma imax αmax : ℕ}
         ≤ 6 * (sigma * (4 * imax ^ 2) * (2 * αmax)) := Nat.mul_le_mul_left 6 h2
     _ = 48 * (sigma * imax ^ 2 * αmax) := by ring
 
-/-- Explicit antemer DP step bound (`\label{lemma:antemers_computation}`): for `1 ≤ m`,
+/-- Explicit antemer DP step bound (Lemma 10): for `1 ≤ m`,
 `1 ≤ iMax w γ`, and `1 ≤ αmax`,
 `antemerDPSteps (computePreprocessTables w γ k) αmax ≤ 48 * (|Σ| * iMax^2 * αmax)`. -/
 theorem antemerDPSteps_le [AddCommGroup α] [LinearOrder α] [Fintype α]
@@ -198,7 +198,7 @@ theorem antemerDPSteps_le [AddCommGroup α] [LinearOrder α] [Fintype α]
       48 * (Fintype.card α * (iMax w γ) ^ 2 * αmax) :=
   le_trans (antemerDPSteps_le_succ w γ k hm αmax) (antemer_steps_scale_arith hi hα)
 
-/-- Asymptotic antemer DP time bound (`\label{lemma:antemers_computation}`): when `1 ≤ m` and
+/-- Asymptotic antemer DP time bound (Lemma 10): when `1 ≤ m` and
 `1 ≤ iMax w γ`, `antemerDPSteps (computePreprocessTables w γ k) αmax = O(|Σ| * iMax^2 * αmax)`. -/
 theorem antemerDPSteps_isBigO [AddCommGroup α] [LinearOrder α] [Fintype α]
     (w γ : List.Vector α m) (k : ℕ) (hm : 1 ≤ m) (hi : 1 ≤ iMax w γ) :
@@ -213,7 +213,7 @@ theorem antemerDPSteps_isBigO [AddCommGroup α] [LinearOrder α] [Fintype α]
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
   exact hle
 
-/-- Explicit antemer DP cell bound (`\label{lemma:antemers_computation}`): for `1 ≤ iMax w γ` and
+/-- Explicit antemer DP cell bound (Lemma 10): for `1 ≤ iMax w γ` and
 `1 ≤ αmax`, `antemerDPCells (computePreprocessTables w γ k) αmax ≤ 6 * (iMax w γ * αmax)`. -/
 theorem antemerDPCells_le [AddCommGroup α] [LinearOrder α] [Fintype α]
     (w γ : List.Vector α m) (k : ℕ) {αmax : ℕ} (hi : 1 ≤ iMax w γ) (hα : 1 ≤ αmax) :
@@ -225,7 +225,7 @@ theorem antemerDPCells_le [AddCommGroup α] [LinearOrder α] [Fintype α]
     (iMax w γ + 2) * (αmax + 1) ≤ (3 * iMax w γ) * (2 * αmax) := h1
     _ = 6 * (iMax w γ * αmax) := by ring
 
-/-- Asymptotic antemer DP space bound (`\label{lemma:antemers_computation}`): when `1 ≤ iMax w γ`,
+/-- Asymptotic antemer DP space bound (Lemma 10): when `1 ≤ iMax w γ`,
 `antemerDPCells (computePreprocessTables w γ k) αmax = O(iMax * αmax)`. -/
 theorem antemerDPCells_isBigO [AddCommGroup α] [LinearOrder α] [Fintype α]
     (w γ : List.Vector α m) (k : ℕ) (hi : 1 ≤ iMax w γ) :
@@ -240,9 +240,9 @@ theorem antemerDPCells_isBigO [AddCommGroup α] [LinearOrder α] [Fintype α]
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
   exact hle
 
-/-! ### 3. Postmer Dynamic Programming Complexity (`\label{lemma:postmers_computation}`) -/
+/-! ### 3. Postmer Dynamic Programming Complexity (Lemma 11) -/
 
-/-- Explicit postmer DP step bound (`\label{lemma:postmers_computation}`): for `1 ≤ m` and
+/-- Explicit postmer DP step bound (Lemma 11): for `1 ≤ m` and
 `1 ≤ βmax`,
 `postmerDPSteps (computePreprocessTables w γ k) βmax ≤ 44 * (|Σ| * m^2 * βmax)`. -/
 theorem postmerDPSteps_le [AddCommGroup α] [LinearOrder α] [Fintype α]
@@ -260,7 +260,7 @@ theorem postmerDPSteps_le [AddCommGroup α] [LinearOrder α] [Fintype α]
     _ ≤ 22 * (Fintype.card α * m ^ 2 * (2 * βmax)) := hmul
     _ = 44 * (Fintype.card α * m ^ 2 * βmax) := by ring
 
-/-- Asymptotic postmer DP time bound (`\label{lemma:postmers_computation}`): when `1 ≤ m`,
+/-- Asymptotic postmer DP time bound (Lemma 11): when `1 ≤ m`,
 `postmerDPSteps (computePreprocessTables w γ k) βmax = O(|Σ| * m^2 * βmax)`. -/
 theorem postmerDPSteps_isBigO [AddCommGroup α] [LinearOrder α] [Fintype α]
     (w γ : List.Vector α m) (k : ℕ) (hm : 1 ≤ m) :
@@ -283,7 +283,7 @@ theorem postmerDPCells_eq_of_le [AddCommGroup α] [LinearOrder α] [Fintype α]
   have hnot : ¬ (m < βmax) := by omega
   simp [postmerDPCells_eq, hnot]
 
-/-- Explicit postmer DP cell bound (`\label{lemma:postmers_computation}`): for `1 ≤ m` and
+/-- Explicit postmer DP cell bound (Lemma 11): for `1 ≤ m` and
 `1 ≤ βmax`, `postmerDPCells ≤ 6 * (m * βmax) + (if m < βmax then 3 * |Σ| else 0)`. -/
 theorem postmerDPCells_le [AddCommGroup α] [LinearOrder α] [Fintype α]
     (w γ : List.Vector α m) (k : ℕ) {βmax : ℕ} (hm : 1 ≤ m) (hβ : 1 ≤ βmax) :
@@ -308,7 +308,7 @@ theorem postmerDPCells_le_of_card_le [AddCommGroup α] [LinearOrder α] [Fintype
   omega
 
 /-- Unconditional fixed-alphabet asymptotic postmer DP space bound
-(`\label{lemma:postmers_computation}`): for any fixed finite alphabet `α` and `1 ≤ m`,
+(Lemma 11): for any fixed finite alphabet `α` and `1 ≤ m`,
 `postmerDPCells (computePreprocessTables w γ k) βmax = O(m * βmax)` as `βmax → ∞`. -/
 theorem postmerDPCells_isBigO [AddCommGroup α] [LinearOrder α] [Fintype α]
     (w γ : List.Vector α m) (k : ℕ) (hm : 1 ≤ m) :
@@ -327,9 +327,9 @@ theorem postmerDPCells_isBigO [AddCommGroup α] [LinearOrder α] [Fintype α]
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
   exact hle
 
-/-! ### 4. Combined Vigemin Counting DP Complexity (`\label{th:complexity}`) -/
+/-! ### 4. Combined Vigemin Counting DP Complexity (Theorem 5.1) -/
 
-/-- Explicit total step bound (`\label{th:complexity}`): for all `1 ≤ m ≤ k`,
+/-- Explicit total step bound (Theorem 5.1): for all `1 ≤ m ≤ k`,
 `dpPiCountSteps k γ w ≤ 85 * (Fintype.card α * k * m ^ 2)`. -/
 theorem dpPiCountSteps_le [AddCommGroup α] [LinearOrder α] [Fintype α]
     (k : ℕ) (γ w : List.Vector α m) (hm : 1 ≤ m) (hmk : m ≤ k) :
@@ -379,7 +379,7 @@ theorem dpPiCountSteps_le [AddCommGroup α] [LinearOrder α] [Fintype α]
   rw [dpPiCountSteps_eq_of_le k γ w hmk]
   omega
 
-/-- Asymptotic total time bound (`\label{th:complexity}`): for any `γ, w : List.Vector α m`
+/-- Asymptotic total time bound (Theorem 5.1): for any `γ, w : List.Vector α m`
 (`1 ≤ m`), `dpPiCountSteps k γ w = O(|Σ| * k * m^2)` as `k → ∞`. -/
 theorem dpPiCountSteps_isBigO [AddCommGroup α] [LinearOrder α] [Fintype α]
     (γ w : List.Vector α m) (hm : 1 ≤ m) :
@@ -394,7 +394,7 @@ theorem dpPiCountSteps_isBigO [AddCommGroup α] [LinearOrder α] [Fintype α]
   rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
   exact hle
 
-/-- Explicit total cell bound (`\label{th:complexity}`): for all `1 ≤ m ≤ k`,
+/-- Explicit total cell bound (Theorem 5.1): for all `1 ≤ m ≤ k`,
 `dpPiCountCells k γ w ≤ 27 * (k * m) + 21 * (m * Fintype.card α)`. -/
 theorem dpPiCountCells_le [AddCommGroup α] [LinearOrder α] [Fintype α]
     (k : ℕ) (γ w : List.Vector α m) (hm : 1 ≤ m) (hmk : m ≤ k) :
@@ -444,7 +444,7 @@ theorem dpPiCountCells_le_of_card_le [AddCommGroup α] [LinearOrder α] [Fintype
       _ = k * m := Nat.mul_comm m k
   omega
 
-/-- Unconditional fixed-alphabet asymptotic total space bound (`\label{th:complexity}`): for any
+/-- Unconditional fixed-alphabet asymptotic total space bound (Theorem 5.1): for any
 fixed finite alphabet `α` and any `γ, w : List.Vector α m` (`1 ≤ m`),
 `dpPiCountCells k γ w = O(k * m)` as `k → ∞`. -/
 theorem dpPiCountCells_isBigO [AddCommGroup α] [LinearOrder α] [Fintype α]

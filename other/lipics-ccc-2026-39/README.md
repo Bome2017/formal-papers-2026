@@ -14,14 +14,14 @@ Lean 4 formalization of *Faux Determinism* by Shalev Ben-David and M. H. Ebtehaj
 
 ## Scope
 
-All 26 definitions, constructions, lemmas, propositions, claims, theorems, and corollaries of `main.tex` are formalized and proved on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in Lean 4 under `namespace Papers.lipics_ccc_2026_39` and exported via `Papers/lipics_ccc_2026_39.lean`.
+All 26 definitions, constructions, lemmas, propositions, claims, theorems, and corollaries of `main.tex` are formalized and proved on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in Lean 4 under `namespace Papers.lipics_ccc_2026_39` across `Papers/lipics_ccc_2026_39/*.lean`.
 
 **Numbering convention**: In `main.tex`, each statement carries the published paper's sequential display number (Items 1–26, e.g., Theorem 5, Lemma 6, Lemma 7, Theorem 15, Proposition 21) in its optional bracketed title, while LaTeX assigns separate per-environment compiled counters (e.g., Theorem 1, Lemma 5, Lemma 6, Theorem 2, Proposition 2). Lean declaration names follow the published paper's sequential display numbering; both the paper display number and the compiled `main.tex` counter are listed in the Item-by-Item Mapping below to avoid ambiguity (in particular, paper Theorem 5 vs. compiled Theorem 5 / paper Theorem 26, and paper Lemma 7 vs. compiled Lemma 7 / paper Lemma 13).
 
 ## Modules
 
-- `Papers/lipics_ccc_2026_39.lean`: Umbrella re-export module.
 - `Papers/lipics_ccc_2026_39/Defs.lean`: Search relations, classical and quantum faux-determinism (`IsFauxDet`, `IsQuantumFauxDet`), complexity classes (`InFNP`, `InFBPP`, `InPseudoP`, `InFauxP`, `InQFauxP`), `FIND1_n` (`findOneRel`), and partial block sensitivity (`partialBlockSensitivityAt`).
+- `Papers/lipics_ccc_2026_39/PseudoDetAmplification.lean`: Majority-vote amplification of constant-error pseudodeterministic decision trees (`majorityRandDTree`, `isPseudoDetSolver_majority`).
 - `Papers/lipics_ccc_2026_39/BasicObservations.lean`: Lemmas 1–4 (`FauxP ⊆ FBPP`, separation via `FIND1`, non-verifiable `¬ InFNP` parity separation, `PseudoP ⊆ FauxP`) and non-vacuity witnesses (`exists_nontrivial_isFauxDet`, `exists_nontrivial_isQuantumFauxDet`, `exists_nontrivial_hasVerifierDepth_and_randSolver`, `exists_nontrivial_inFauxP_and_inQFauxP`).
 - `Papers/lipics_ccc_2026_39/TreeLabels.lean`: Complete binary tree labels `{0,1}^r *^{d-r}`, lexicographic in-order rank, and Proposition 12(i) (compiled Proposition 1(i)).
 - `Papers/lipics_ccc_2026_39/TreeOfORs.lean`: Tree of ORs (Definition 11 / compiled Definition 4), Proposition 12(ii)–(iii) (compiled Proposition 1(ii)–(iii)), 1-prefixes (Claim 14 / compiled Claim 1), and the Hybrid Lemma (Lemma 13 / compiled Lemma 7).
@@ -48,7 +48,7 @@ All 26 definitions, constructions, lemmas, propositions, claims, theorems, and c
 | Lemma 1 | Lemma 1 | `main.tex:17` | `isRandSolver_of_isFauxDet`, `inFBPP_of_inFauxP` (`BasicObservations.lean`) |
 | Lemma 2 | Lemma 2 | `main.tex:30` | `lemma_2_rand_not_fauxDet` (`BasicObservations.lean`) |
 | Lemma 3 | Lemma 3 | `main.tex:46` | `lemma_3_zero_query_rand`, `lemma_3_one_query_refutation`, `lemma_3_asymptotic` (`BasicObservations.lean`) |
-| Lemma 4 | Lemma 4 | `main.tex:65` | `isFauxDet_of_isPseudoDetSolver`, `inFauxP_of_negl_pseudoDet` (`BasicObservations.lean`) |
+| Lemma 4 | Lemma 4 | `main.tex:65` | `isFauxDet_of_isPseudoDetSolver`, `inFauxP_of_negl_pseudoDet`, `inFauxP_of_inPseudoP` (`BasicObservations.lean`); `isPseudoDetSolver_majority` (`PseudoDetAmplification.lean`) |
 | Theorem 5 | Theorem 1 | `main.tex:82` | `theorem_5`, `theorem_5_quantitative` (`VerifiableSearch.lean`) |
 | Lemma 6 | Lemma 5 | `main.tex:92` | `lemma_6`, `exists_omegaPolyLog_littleOSqrt` (`Sensitivity.lean`) |
 | Lemma 7 | Lemma 6 | `main.tex:100` | `lemma_7` (`PartialConverse.lean`) |

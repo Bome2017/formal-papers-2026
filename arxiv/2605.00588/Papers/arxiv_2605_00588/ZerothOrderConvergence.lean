@@ -37,7 +37,8 @@ Lean axioms:
 3. **Remark 1 (Equation (16))**:
    adaptive warm-start restart predicate `satisfiesAdaptiveRestartRule` and explicit `K_2` / `β`
    acceptance guarantees (`satisfiesAdaptiveRestartRule_of_same_horizon`,
-   `exists_beta_satisfiesAdaptiveRestartRule`, `exists_adaptiveRestart_threshold`).
+   `exists_beta_satisfiesAdaptiveRestartRule`, `exists_adaptiveRestart_threshold_of_general`,
+   `exists_adaptiveRestart_threshold`, `exists_adaptiveRestart_threshold_of_eq`).
 
 ## Source correspondence
 
@@ -49,7 +50,8 @@ lines 325–331):
   `theorem1_zo_convergence_bound`, `theorem1_zo_convergence_bound_concrete_witness`.
 - Remark 1 & Equation (16) (lines 325–331): `satisfiesAdaptiveRestartRule`,
   `satisfiesAdaptiveRestartRule_of_same_horizon`, `exists_beta_satisfiesAdaptiveRestartRule`,
-  `exists_adaptiveRestart_threshold`.
+  `exists_adaptiveRestart_threshold_of_general`, `exists_adaptiveRestart_threshold`,
+  `exists_adaptiveRestart_threshold_of_eq`.
 -/
 
 public section
@@ -332,7 +334,7 @@ theorem one_step_zo_expected_descent {T : ℕ} (hT : 1 ≤ T) {f f_true : Tariff
     6 * (η / δ ^ 2) * (T : ℝ) ^ 2 * Δ ^ 2 by ring]
 
 /-- Canonical unit basis direction `e_0` in `TariffSpace T` for `1 ≤ T`. -/
-noncomputable def defaultUnitTariffDir {T : ℕ} (hT : 1 ≤ T) :
+@[nolint defsWithUnderscore] noncomputable def defaultUnitTariffDir {T : ℕ} (hT : 1 ≤ T) :
     Metric.sphere (0 : TariffSpace T) 1 :=
   ⟨WithLp.toLp 2 (fun t : Fin T ↦ if t.1 = 0 then (1 : ℝ) else 0), by
     rw [mem_sphere_zero_iff_norm, EuclideanSpace.norm_eq]
@@ -345,7 +347,7 @@ noncomputable def defaultUnitTariffDir {T : ℕ} (hT : 1 ≤ T) :
     · intro hmem; exact absurd (Finset.mem_univ _) hmem⟩
 
 /-- Extension of a finite `K`-tuple of unit-sphere directions to an infinite sequence `ℕ → S`. -/
-noncomputable def extendBatchDirs {T K : ℕ} (hT : 1 ≤ T)
+@[nolint defsWithUnderscore] noncomputable def extendBatchDirs {T K : ℕ} (hT : 1 ≤ T)
     (ω : Fin K → Metric.sphere (0 : TariffSpace T) 1) (k : ℕ) :
     Metric.sphere (0 : TariffSpace T) 1 :=
   if hk : k < K then ω ⟨k, hk⟩ else defaultUnitTariffDir hT
@@ -462,6 +464,7 @@ theorem integral_uniformSphereBatchMeasure_step {T K : ℕ} (hT : 1 ≤ T)
 
 /-- Explicit finite-horizon convergence upper bound `\mathcal{U} = \mathcal{U}_1 + \mathcal{U}_2 +
 \mathcal{U}_3 + \mathcal{U}_4` in Theorem 1 (Equation (10)) and Remark 1 (Equation (16)). -/
+@[nolint defsWithUnderscore]
 noncomputable def zoConvergenceUpperBound (T : ℕ) (JInit JStar lTilde LTilde Cbeta β
     etaBar deltaBar : ℝ) (K : ℕ) : ℝ :=
   2 * (T : ℝ) * (JInit - JStar) / (etaBar * Real.sqrt K) +
@@ -650,7 +653,7 @@ private lemma step_zo_expected_descent_batch {T K : ℕ} (hT : 1 ≤ T)
     simp_rw [integral_const, probReal_univ, one_smul]; rfl
   rw [hrhs_eq] at hmono; exact hmono
 
-/-- **Repaired Theorem 1 (`\label{TheoBound}`, Equation (10))**:
+/-- **Repaired Theorem 1 (`main.tex`, lines 255–264, Equation (10))**:
 For `1 ≤ T`, `1 ≤ K`, `0 < etaBar ≤ T / (2 * lTilde)`, `0 < deltaBar`, `lTilde`-smoothness and
 lower boundedness (`JStar ≤ \tilde{J}_0(y)`) of the softplus-smoothed Stackelberg objective
 `\tilde{J}_0 = smoothLeaderObj ...`, and trajectory-ball approximation and Lipschitz bounds
@@ -1017,6 +1020,7 @@ section AdaptiveRestart
 tariff `\hat{y}` with objective value `JHat` for `K₂` restarted iterations with schedules
 `(etaBar', deltaBar')` strictly improves the convergence upper bound over continuing for
 `K₁ + K₂` total iterations from `J0` with `(etaBar, deltaBar)`. -/
+@[nolint defsWithUnderscore]
 def satisfiesAdaptiveRestartRule (T : ℕ) (JHat J0 JStar lTilde LTilde Cbeta β
     etaBar' deltaBar' etaBar deltaBar : ℝ) (K₁ K₂ : ℕ) : Prop :=
   zoConvergenceUpperBound T JHat JStar lTilde LTilde Cbeta β etaBar' deltaBar' K₂ <
@@ -1135,17 +1139,11 @@ private lemma inv_sqrt_sub_inv_sqrt_add_le {x h : ℝ} (hx : 1 ≤ x) (hh : 0 �
   rw [hfrac_eq]
   exact div_le_div_of_nonneg_left hh (by positivity) hden_ge
 
-private lemma zero_beta_upperBound_lt_of_sqrt_gt {T K₁ K₂ : ℕ} (hT : 1 ≤ T) (hK₂ : 1 ≤ K₂)
-    {JHat J0 JStar lTilde LTilde Cbeta etaBar deltaBar : ℝ}
-    (heta : 0 < etaBar) (hdelta : 0 < deltaBar) (hl : 0 < lTilde)
-    (hJStar : JStar ≤ JHat) (hJ : JHat < J0)
-    (hsqrt_gt : ((2 * (T : ℝ) / etaBar) * (J0 - JStar) * (K₁ : ℝ) +
-        3 * (2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) +
-          2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar) * (K₁ : ℝ) + 1) /
-      ((2 * (T : ℝ) / etaBar) * (J0 - JHat)) < Real.sqrt (K₂ : ℝ)) :
-    zoConvergenceUpperBound T JHat JStar lTilde LTilde Cbeta 0 etaBar deltaBar K₂ <
-      zoConvergenceUpperBound T J0 JStar lTilde LTilde Cbeta 0 etaBar deltaBar (K₁ + K₂) := by
-  have hTpos : (0 : ℝ) < T := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hT)
+private lemma u24_log_diff_le {K₁ K₂ : ℕ} (hK₂ : 1 ≤ K₂) {c₂₄' c₂₄ : ℝ} (hc24_nn : 0 ≤ c₂₄)
+    (hc24_le : c₂₄' ≤ c₂₄) :
+    c₂₄' * (1 + Real.log (K₂ : ℝ)) * (Real.sqrt (K₂ : ℝ))⁻¹ -
+      c₂₄ * (1 + Real.log ((K₁ + K₂ : ℕ) : ℝ)) * (Real.sqrt ((K₁ + K₂ : ℕ) : ℝ))⁻¹ ≤
+      (3 * c₂₄ * (K₁ : ℝ) / (2 * Real.sqrt (K₂ : ℝ))) * (Real.sqrt (K₂ : ℝ))⁻¹ := by
   have hx : (1 : ℝ) ≤ (K₂ : ℝ) := by exact_mod_cast hK₂
   have hx_pos : (0 : ℝ) < (K₂ : ℝ) := by linarith
   have hsx_pos : 0 < Real.sqrt (K₂ : ℝ) := Real.sqrt_pos.mpr hx_pos
@@ -1154,86 +1152,94 @@ private lemma zero_beta_upperBound_lt_of_sqrt_gt {T K₁ K₂ : ℕ} (hT : 1 ≤
       (K₁ : ℝ) / (2 * (K₂ : ℝ) * Real.sqrt (K₂ : ℝ)) := by
     have hcast : ((K₁ + K₂ : ℕ) : ℝ) = (K₂ : ℝ) + (K₁ : ℝ) := by push_cast; ring
     rw [hcast]; exact inv_sqrt_sub_inv_sqrt_add_le hx (Nat.cast_nonneg K₁)
+  have hlog_mono : 1 + Real.log (K₂ : ℝ) ≤ 1 + Real.log ((K₁ + K₂ : ℕ) : ℝ) := by
+    have hle : (K₂ : ℝ) ≤ ((K₁ + K₂ : ℕ) : ℝ) := by push_cast; linarith
+    linarith [Real.log_le_log hx_pos hle]
+  have hlog_nn : 0 ≤ 1 + Real.log (K₂ : ℝ) := by linarith [Real.log_nonneg hx]
+  have hc_step : c₂₄' * (1 + Real.log (K₂ : ℝ)) * (Real.sqrt (K₂ : ℝ))⁻¹ ≤
+      c₂₄ * (1 + Real.log (K₂ : ℝ)) * (Real.sqrt (K₂ : ℝ))⁻¹ := by gcongr
+  have hs1 : c₂₄ * (1 + Real.log (K₂ : ℝ)) * (Real.sqrt ((K₁ + K₂ : ℕ) : ℝ))⁻¹ ≤
+      c₂₄ * (1 + Real.log ((K₁ + K₂ : ℕ) : ℝ)) * (Real.sqrt ((K₁ + K₂ : ℕ) : ℝ))⁻¹ := by gcongr
+  have hs2 : c₂₄ * (1 + Real.log (K₂ : ℝ)) *
+        ((Real.sqrt (K₂ : ℝ))⁻¹ - (Real.sqrt ((K₁ + K₂ : ℕ) : ℝ))⁻¹) ≤
+      c₂₄ * (1 + 2 * Real.sqrt (K₂ : ℝ)) * ((K₁ : ℝ) / (2 * (K₂ : ℝ) * Real.sqrt (K₂ : ℝ))) :=
+    mul_le_mul (mul_le_mul_of_nonneg_left (one_add_log_le_one_add_two_sqrt hx) hc24_nn)
+      hinv_diff (sub_nonneg.mpr (inv_anti₀ hsx_pos (Real.sqrt_le_sqrt (by push_cast; linarith))))
+      (by positivity)
+  have hs3 : (1 + 2 * Real.sqrt (K₂ : ℝ)) / (K₂ : ℝ) ≤ 3 / Real.sqrt (K₂ : ℝ) := by
+    have h1 : (1 : ℝ) ≤ Real.sqrt (K₂ : ℝ) := Real.one_le_sqrt.mpr hx
+    have hsq : Real.sqrt (K₂ : ℝ) * Real.sqrt (K₂ : ℝ) = (K₂ : ℝ) := Real.mul_self_sqrt hx_pos.le
+    rw [div_le_div_iff₀ hx_pos hsx_pos]
+    calc (1 + 2 * Real.sqrt (K₂ : ℝ)) * Real.sqrt (K₂ : ℝ)
+        = Real.sqrt (K₂ : ℝ) + 2 * (Real.sqrt (K₂ : ℝ) * Real.sqrt (K₂ : ℝ)) := by ring
+      _ = Real.sqrt (K₂ : ℝ) + 2 * (K₂ : ℝ) := by rw [hsq]
+      _ ≤ 3 * (K₂ : ℝ) := by nlinarith
+  have hs4 : c₂₄ * (1 + 2 * Real.sqrt (K₂ : ℝ)) *
+        ((K₁ : ℝ) / (2 * (K₂ : ℝ) * Real.sqrt (K₂ : ℝ))) ≤
+      (3 * c₂₄ * (K₁ : ℝ) / (2 * Real.sqrt (K₂ : ℝ))) * (Real.sqrt (K₂ : ℝ))⁻¹ := by
+    have hid1 : c₂₄ * (1 + 2 * Real.sqrt (K₂ : ℝ)) *
+          ((K₁ : ℝ) / (2 * (K₂ : ℝ) * Real.sqrt (K₂ : ℝ))) =
+        (c₂₄ * (K₁ : ℝ) / 2) * ((1 + 2 * Real.sqrt (K₂ : ℝ)) / (K₂ : ℝ)) *
+          (Real.sqrt (K₂ : ℝ))⁻¹ := by ring
+    have hid2 : (3 * c₂₄ * (K₁ : ℝ) / (2 * Real.sqrt (K₂ : ℝ))) * (Real.sqrt (K₂ : ℝ))⁻¹ =
+        (c₂₄ * (K₁ : ℝ) / 2) * (3 / Real.sqrt (K₂ : ℝ)) * (Real.sqrt (K₂ : ℝ))⁻¹ := by ring
+    rw [hid1, hid2]; gcongr
+  linarith
+
+private lemma zero_beta_upperBound_lt_of_sqrt_gt_general {T K₁ K₂ : ℕ} (hT : 1 ≤ T)
+    (hK₂ : 1 ≤ K₂) {JHat J0 JStar lTilde LTilde Cbeta etaBar' deltaBar' etaBar deltaBar : ℝ}
+    (_heta' : 0 < etaBar') (heta : 0 < etaBar) (_hl : 0 ≤ lTilde)
+    (_hJStar : JStar ≤ JHat) (hJ0 : JStar ≤ J0)
+    (hc24_le : 2 * lTilde ^ 2 * deltaBar' ^ 2 / (T : ℝ) +
+        2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar' ≤
+      2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) +
+        2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar)
+    (hgap1 : 0 < (2 * (T : ℝ) / etaBar) * (J0 - JStar) -
+      (2 * (T : ℝ) / etaBar') * (JHat - JStar))
+    (hsqrt_gt : ((2 * (T : ℝ) / etaBar) * (J0 - JStar) * (K₁ : ℝ) +
+        3 * (2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) +
+          2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar) * (K₁ : ℝ) + 1) /
+      ((2 * (T : ℝ) / etaBar) * (J0 - JStar) -
+        (2 * (T : ℝ) / etaBar') * (JHat - JStar)) < Real.sqrt (K₂ : ℝ)) :
+    zoConvergenceUpperBound T JHat JStar lTilde LTilde Cbeta 0 etaBar' deltaBar' K₂ <
+      zoConvergenceUpperBound T J0 JStar lTilde LTilde Cbeta 0 etaBar deltaBar (K₁ + K₂) := by
+  have hTpos : (0 : ℝ) < T := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hT)
+  have hx : (1 : ℝ) ≤ (K₂ : ℝ) := by exact_mod_cast hK₂
+  have hx_pos : (0 : ℝ) < (K₂ : ℝ) := by linarith
+  have hsx_pos : 0 < Real.sqrt (K₂ : ℝ) := Real.sqrt_pos.mpr hx_pos
+  have hinv_diff : (Real.sqrt (K₂ : ℝ))⁻¹ - (Real.sqrt ((K₁ + K₂ : ℕ) : ℝ))⁻¹ ≤
+      (K₁ : ℝ) / (2 * (K₂ : ℝ) * Real.sqrt (K₂ : ℝ)) := by
+    have hcast : ((K₁ + K₂ : ℕ) : ℝ) = (K₂ : ℝ) + (K₁ : ℝ) := by push_cast; ring
+    rw [hcast]; exact inv_sqrt_sub_inv_sqrt_add_le hx (Nat.cast_nonneg K₁)
+  set c₁' : ℝ := 2 * (T : ℝ) / etaBar'
   set c₁ : ℝ := 2 * (T : ℝ) / etaBar
+  set c₂₄' : ℝ := 2 * lTilde ^ 2 * deltaBar' ^ 2 / (T : ℝ) +
+    2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar'
   set c₂₄ : ℝ := 2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) +
     2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar
   have hc₁ : 0 < c₁ := by positivity
   have hc₂₄ : 0 ≤ c₂₄ := by positivity
-  have hΔJ : 0 < J0 - JHat := sub_pos.mpr hJ
-  have hM : 0 < J0 - JStar := by linarith
-  have h_u1 : (c₁ * (J0 - JHat) - c₁ * (J0 - JStar) * (K₁ : ℝ) / (2 * (K₂ : ℝ))) *
-        (Real.sqrt (K₂ : ℝ))⁻¹ ≤
+  have hgap1' : 0 < c₁ * (J0 - JStar) - c₁' * (JHat - JStar) := hgap1
+  have hM : 0 ≤ J0 - JStar := sub_nonneg.mpr hJ0
+  have h_u1 : (c₁ * (J0 - JStar) - c₁' * (JHat - JStar) -
+        c₁ * (J0 - JStar) * (K₁ : ℝ) / (2 * (K₂ : ℝ))) * (Real.sqrt (K₂ : ℝ))⁻¹ ≤
       2 * (T : ℝ) * (J0 - JStar) / (etaBar * Real.sqrt ((K₁ + K₂ : ℕ) : ℝ)) -
-        2 * (T : ℝ) * (JHat - JStar) / (etaBar * Real.sqrt (K₂ : ℝ)) := by
+        2 * (T : ℝ) * (JHat - JStar) / (etaBar' * Real.sqrt (K₂ : ℝ)) := by
     have hrew1 : 2 * (T : ℝ) * (J0 - JStar) / (etaBar * Real.sqrt ((K₁ + K₂ : ℕ) : ℝ)) =
         c₁ * (J0 - JStar) * (Real.sqrt ((K₁ + K₂ : ℕ) : ℝ))⁻¹ := by dsimp [c₁]; ring
-    have hrew2 : 2 * (T : ℝ) * (JHat - JStar) / (etaBar * Real.sqrt (K₂ : ℝ)) =
-        c₁ * ((J0 - JStar) - (J0 - JHat)) * (Real.sqrt (K₂ : ℝ))⁻¹ := by dsimp [c₁]; ring
+    have hrew2 : 2 * (T : ℝ) * (JHat - JStar) / (etaBar' * Real.sqrt (K₂ : ℝ)) =
+        c₁' * (JHat - JStar) * (Real.sqrt (K₂ : ℝ))⁻¹ := by dsimp [c₁']; ring
     rw [hrew1, hrew2]
     have hb := mul_le_mul_of_nonneg_left hinv_diff (by positivity : 0 ≤ c₁ * (J0 - JStar))
     have hid : c₁ * (J0 - JStar) * ((K₁ : ℝ) / (2 * (K₂ : ℝ) * Real.sqrt (K₂ : ℝ))) =
         (c₁ * (J0 - JStar) * (K₁ : ℝ) / (2 * (K₂ : ℝ))) * (Real.sqrt (K₂ : ℝ))⁻¹ := by ring
     linarith
-  have h_u24 : (2 * lTilde ^ 2 * deltaBar ^ 2 * (1 + Real.log (K₂ : ℝ)) /
-        ((T : ℝ) * Real.sqrt (K₂ : ℝ)) +
-      2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar * (1 + Real.log (K₂ : ℝ)) /
-        Real.sqrt (K₂ : ℝ)) -
-      (2 * lTilde ^ 2 * deltaBar ^ 2 * (1 + Real.log ((K₁ + K₂ : ℕ) : ℝ)) /
-        ((T : ℝ) * Real.sqrt ((K₁ + K₂ : ℕ) : ℝ)) +
-      2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar * (1 + Real.log ((K₁ + K₂ : ℕ) : ℝ)) /
-        Real.sqrt ((K₁ + K₂ : ℕ) : ℝ)) ≤
-      (3 * c₂₄ * (K₁ : ℝ) / (2 * Real.sqrt (K₂ : ℝ))) * (Real.sqrt (K₂ : ℝ))⁻¹ := by
-    have ha : 2 * lTilde ^ 2 * deltaBar ^ 2 * (1 + Real.log (K₂ : ℝ)) /
-          ((T : ℝ) * Real.sqrt (K₂ : ℝ)) +
-        2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar * (1 + Real.log (K₂ : ℝ)) /
-          Real.sqrt (K₂ : ℝ) = c₂₄ * (1 + Real.log (K₂ : ℝ)) * (Real.sqrt (K₂ : ℝ))⁻¹ := by
-      dsimp [c₂₄]; ring
-    have hb : 2 * lTilde ^ 2 * deltaBar ^ 2 * (1 + Real.log ((K₁ + K₂ : ℕ) : ℝ)) /
-          ((T : ℝ) * Real.sqrt ((K₁ + K₂ : ℕ) : ℝ)) +
-        2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar * (1 + Real.log ((K₁ + K₂ : ℕ) : ℝ)) /
-          Real.sqrt ((K₁ + K₂ : ℕ) : ℝ) =
-        c₂₄ * (1 + Real.log ((K₁ + K₂ : ℕ) : ℝ)) * (Real.sqrt ((K₁ + K₂ : ℕ) : ℝ))⁻¹ := by
-      dsimp [c₂₄]; ring
-    rw [ha, hb]
-    have hlog_mono : 1 + Real.log (K₂ : ℝ) ≤ 1 + Real.log ((K₁ + K₂ : ℕ) : ℝ) := by
-      have hle : (K₂ : ℝ) ≤ ((K₁ + K₂ : ℕ) : ℝ) := by push_cast; linarith
-      have h1 := Real.log_le_log hx_pos hle
-      linarith
-    have hlog_nn : 0 ≤ 1 + Real.log (K₂ : ℝ) := by linarith [Real.log_nonneg hx]
-    have hs1 : c₂₄ * (1 + Real.log (K₂ : ℝ)) * (Real.sqrt ((K₁ + K₂ : ℕ) : ℝ))⁻¹ ≤
-        c₂₄ * (1 + Real.log ((K₁ + K₂ : ℕ) : ℝ)) * (Real.sqrt ((K₁ + K₂ : ℕ) : ℝ))⁻¹ := by
-      gcongr
-    have hs2 : c₂₄ * (1 + Real.log (K₂ : ℝ)) *
-          ((Real.sqrt (K₂ : ℝ))⁻¹ - (Real.sqrt ((K₁ + K₂ : ℕ) : ℝ))⁻¹) ≤
-        c₂₄ * (1 + 2 * Real.sqrt (K₂ : ℝ)) * ((K₁ : ℝ) / (2 * (K₂ : ℝ) * Real.sqrt (K₂ : ℝ))) :=
-      mul_le_mul (mul_le_mul_of_nonneg_left (one_add_log_le_one_add_two_sqrt hx) hc₂₄)
-        hinv_diff
-        (sub_nonneg.mpr (inv_anti₀ hsx_pos (Real.sqrt_le_sqrt (by push_cast; linarith))))
-        (by positivity)
-    have hs3 : (1 + 2 * Real.sqrt (K₂ : ℝ)) / (K₂ : ℝ) ≤ 3 / Real.sqrt (K₂ : ℝ) := by
-      have h1 : (1 : ℝ) ≤ Real.sqrt (K₂ : ℝ) := Real.one_le_sqrt.mpr hx
-      have hsq : Real.sqrt (K₂ : ℝ) * Real.sqrt (K₂ : ℝ) = (K₂ : ℝ) := Real.mul_self_sqrt hx_pos.le
-      rw [div_le_div_iff₀ hx_pos hsx_pos]
-      calc (1 + 2 * Real.sqrt (K₂ : ℝ)) * Real.sqrt (K₂ : ℝ)
-          = Real.sqrt (K₂ : ℝ) + 2 * (Real.sqrt (K₂ : ℝ) * Real.sqrt (K₂ : ℝ)) := by ring
-        _ = Real.sqrt (K₂ : ℝ) + 2 * (K₂ : ℝ) := by rw [hsq]
-        _ ≤ 3 * (K₂ : ℝ) := by nlinarith
-    have hs4 : c₂₄ * (1 + 2 * Real.sqrt (K₂ : ℝ)) *
-          ((K₁ : ℝ) / (2 * (K₂ : ℝ) * Real.sqrt (K₂ : ℝ))) ≤
-        (3 * c₂₄ * (K₁ : ℝ) / (2 * Real.sqrt (K₂ : ℝ))) * (Real.sqrt (K₂ : ℝ))⁻¹ := by
-      have hid1 : c₂₄ * (1 + 2 * Real.sqrt (K₂ : ℝ)) *
-            ((K₁ : ℝ) / (2 * (K₂ : ℝ) * Real.sqrt (K₂ : ℝ))) =
-          (c₂₄ * (K₁ : ℝ) / 2) * ((1 + 2 * Real.sqrt (K₂ : ℝ)) / (K₂ : ℝ)) *
-            (Real.sqrt (K₂ : ℝ))⁻¹ := by ring
-      have hid2 : (3 * c₂₄ * (K₁ : ℝ) / (2 * Real.sqrt (K₂ : ℝ))) * (Real.sqrt (K₂ : ℝ))⁻¹ =
-          (c₂₄ * (K₁ : ℝ) / 2) * (3 / Real.sqrt (K₂ : ℝ)) * (Real.sqrt (K₂ : ℝ))⁻¹ := by ring
-      rw [hid1, hid2]; gcongr
-    linarith
+  have h_u24 := u24_log_diff_le (K₁ := K₁) hK₂ hc₂₄ hc24_le
   have hB_lt : c₁ * (J0 - JStar) * (K₁ : ℝ) + 3 * c₂₄ * (K₁ : ℝ) + 1 <
-      c₁ * (J0 - JHat) * Real.sqrt (K₂ : ℝ) :=
-    ((div_lt_iff₀ (show 0 < c₁ * (J0 - JHat) by positivity)).mp hsqrt_gt).trans_eq (mul_comm _ _)
+      (c₁ * (J0 - JStar) - c₁' * (JHat - JStar)) * Real.sqrt (K₂ : ℝ) :=
+    ((div_lt_iff₀ hgap1').mp hsqrt_gt).trans_eq (mul_comm _ _)
   have hB_div : (c₁ * (J0 - JStar) * (K₁ : ℝ) + 3 * c₂₄ * (K₁ : ℝ) + 1) / Real.sqrt (K₂ : ℝ) <
-      c₁ * (J0 - JHat) := (div_lt_iff₀ hsx_pos).mpr hB_lt
+      c₁ * (J0 - JStar) - c₁' * (JHat - JStar) := (div_lt_iff₀ hsx_pos).mpr hB_lt
   have h1 : c₁ * (J0 - JStar) * (K₁ : ℝ) / (2 * (K₂ : ℝ)) ≤
       c₁ * (J0 - JStar) * (K₁ : ℝ) / Real.sqrt (K₂ : ℝ) := by
     have hsqrt_le : Real.sqrt (K₂ : ℝ) ≤ 2 * (K₂ : ℝ) := by
@@ -1244,55 +1250,228 @@ private lemma zero_beta_upperBound_lt_of_sqrt_gt {T K₁ K₂ : ℕ} (hT : 1 ≤
   have h2 : 3 * c₂₄ * (K₁ : ℝ) / (2 * Real.sqrt (K₂ : ℝ)) ≤
       3 * c₂₄ * (K₁ : ℝ) / Real.sqrt (K₂ : ℝ) :=
     div_le_div_of_nonneg_left (by positivity) hsx_pos (by linarith)
-  have hnet_pos : 0 < c₁ * (J0 - JHat) - c₁ * (J0 - JStar) * (K₁ : ℝ) / (2 * (K₂ : ℝ)) -
+  have hnet_pos : 0 < c₁ * (J0 - JStar) - c₁' * (JHat - JStar) -
+      c₁ * (J0 - JStar) * (K₁ : ℝ) / (2 * (K₂ : ℝ)) -
       3 * c₂₄ * (K₁ : ℝ) / (2 * Real.sqrt (K₂ : ℝ)) := by
     rw [add_div, add_div] at hB_div
     have hpos_inv : 0 < 1 / Real.sqrt (K₂ : ℝ) := by positivity
     linarith
-  have hprod_pos : 0 < (c₁ * (J0 - JHat) - c₁ * (J0 - JStar) * (K₁ : ℝ) / (2 * (K₂ : ℝ)) -
+  have hprod_pos : 0 < (c₁ * (J0 - JStar) - c₁' * (JHat - JStar) -
+      c₁ * (J0 - JStar) * (K₁ : ℝ) / (2 * (K₂ : ℝ)) -
       3 * c₂₄ * (K₁ : ℝ) / (2 * Real.sqrt (K₂ : ℝ))) * (Real.sqrt (K₂ : ℝ))⁻¹ :=
     mul_pos hnet_pos (inv_pos.mpr hsx_pos)
+  have ha : 2 * lTilde ^ 2 * deltaBar' ^ 2 * (1 + Real.log (K₂ : ℝ)) /
+        ((T : ℝ) * Real.sqrt (K₂ : ℝ)) +
+      2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar' * (1 + Real.log (K₂ : ℝ)) /
+        Real.sqrt (K₂ : ℝ) = c₂₄' * (1 + Real.log (K₂ : ℝ)) * (Real.sqrt (K₂ : ℝ))⁻¹ := by
+    dsimp [c₂₄']; ring
+  have hb : 2 * lTilde ^ 2 * deltaBar ^ 2 * (1 + Real.log ((K₁ + K₂ : ℕ) : ℝ)) /
+        ((T : ℝ) * Real.sqrt ((K₁ + K₂ : ℕ) : ℝ)) +
+      2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar * (1 + Real.log ((K₁ + K₂ : ℕ) : ℝ)) /
+        Real.sqrt ((K₁ + K₂ : ℕ) : ℝ) =
+      c₂₄ * (1 + Real.log ((K₁ + K₂ : ℕ) : ℝ)) * (Real.sqrt ((K₁ + K₂ : ℕ) : ℝ))⁻¹ := by
+    dsimp [c₂₄]; ring
   simp only [zoConvergenceUpperBound_def, zero_pow two_ne_zero, mul_zero, zero_div, add_zero]
   linarith
 
-/-- **Existence of Adaptive Restart Iteration Threshold `K_2` (Remark 1, Equation (16))**:
-Given any candidate tariff `\hat{y}` achieving strictly lower objective value `JHat < J0`
-(`JStar ≤ JHat`), for any prior iteration count `K₁`, there exists a minimum restart horizon
+private lemma zero_beta_upperBound_lt_of_c24_lt {T K₁ K₂ : ℕ} (hT : 1 ≤ T) (hK₂ : 1 ≤ K₂)
+    {JHat J0 JStar lTilde LTilde Cbeta etaBar' deltaBar' etaBar deltaBar : ℝ}
+    (_heta' : 0 < etaBar') (_heta : 0 < etaBar) (hl : 0 ≤ lTilde) (hJ0 : JStar ≤ J0)
+    (hc24_lt : 2 * lTilde ^ 2 * deltaBar' ^ 2 / (T : ℝ) +
+        2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar' <
+      2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) +
+        2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar)
+    (hlog_gt : (3 * (2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) +
+        2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar) * (K₁ : ℝ) / 2 +
+        max ((2 * (T : ℝ) / etaBar') * (JHat - JStar)) 0) /
+      ((2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) +
+          2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar) -
+        (2 * lTilde ^ 2 * deltaBar' ^ 2 / (T : ℝ) +
+          2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar')) < 1 + Real.log (K₂ : ℝ)) :
+    zoConvergenceUpperBound T JHat JStar lTilde LTilde Cbeta 0 etaBar' deltaBar' K₂ <
+      zoConvergenceUpperBound T J0 JStar lTilde LTilde Cbeta 0 etaBar deltaBar (K₁ + K₂) := by
+  have hTpos : (0 : ℝ) < T := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hT)
+  have hx : (1 : ℝ) ≤ (K₂ : ℝ) := by exact_mod_cast hK₂
+  have hx_pos : (0 : ℝ) < (K₂ : ℝ) := by linarith
+  have hsx_pos : 0 < Real.sqrt (K₂ : ℝ) := Real.sqrt_pos.mpr hx_pos
+  have hsx_one : (1 : ℝ) ≤ Real.sqrt (K₂ : ℝ) := Real.one_le_sqrt.mpr hx
+  have hsxh_pos : 0 < Real.sqrt ((K₁ + K₂ : ℕ) : ℝ) := Real.sqrt_pos.mpr (by push_cast; linarith)
+  set c₁' : ℝ := 2 * (T : ℝ) / etaBar'
+  set c₂₄' : ℝ := 2 * lTilde ^ 2 * deltaBar' ^ 2 / (T : ℝ) +
+    2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar'
+  set c₂₄ : ℝ := 2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) +
+    2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar
+  have hgap : 0 < c₂₄ - c₂₄' := sub_pos.mpr hc24_lt
+  have hu1_rhs : 0 ≤ 2 * (T : ℝ) * (J0 - JStar) / (etaBar * Real.sqrt ((K₁ + K₂ : ℕ) : ℝ)) := by
+    have : 0 ≤ J0 - JStar := sub_nonneg.mpr hJ0
+    positivity
+  have hc₂₄_nn : 0 ≤ c₂₄ := by positivity
+  have hu24_base := u24_log_diff_le (K₁ := K₁) hK₂ hc₂₄_nn le_rfl
+  have hlog_nn : 0 ≤ 1 + Real.log (K₂ : ℝ) := by linarith [Real.log_nonneg hx]
+  have hs5 : 3 * c₂₄ * (K₁ : ℝ) / (2 * Real.sqrt (K₂ : ℝ)) ≤ 3 * c₂₄ * (K₁ : ℝ) / 2 :=
+    div_le_div_of_nonneg_left (by positivity) (by positivity) (by linarith)
+  have hs6 : (3 * c₂₄ * (K₁ : ℝ) / (2 * Real.sqrt (K₂ : ℝ))) * (Real.sqrt (K₂ : ℝ))⁻¹ ≤
+      (3 * c₂₄ * (K₁ : ℝ) / 2) * (Real.sqrt (K₂ : ℝ))⁻¹ := by gcongr
+  have hlog_mul : 3 * c₂₄ * (K₁ : ℝ) / 2 + max (c₁' * (JHat - JStar)) 0 <
+      (c₂₄ - c₂₄') * (1 + Real.log (K₂ : ℝ)) :=
+    ((div_lt_iff₀ hgap).mp hlog_gt).trans_eq (mul_comm _ _)
+  have hnet_pos : 0 < (c₂₄ - c₂₄') * (1 + Real.log (K₂ : ℝ)) -
+      3 * c₂₄ * (K₁ : ℝ) / 2 - c₁' * (JHat - JStar) := by
+    have hmax := le_max_left (c₁' * (JHat - JStar)) 0
+    linarith
+  have hprod_pos : 0 < ((c₂₄ - c₂₄') * (1 + Real.log (K₂ : ℝ)) -
+      3 * c₂₄ * (K₁ : ℝ) / 2 - c₁' * (JHat - JStar)) * (Real.sqrt (K₂ : ℝ))⁻¹ :=
+    mul_pos hnet_pos (inv_pos.mpr hsx_pos)
+  have ha : 2 * lTilde ^ 2 * deltaBar' ^ 2 * (1 + Real.log (K₂ : ℝ)) /
+        ((T : ℝ) * Real.sqrt (K₂ : ℝ)) +
+      2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar' * (1 + Real.log (K₂ : ℝ)) /
+        Real.sqrt (K₂ : ℝ) = c₂₄' * (1 + Real.log (K₂ : ℝ)) * (Real.sqrt (K₂ : ℝ))⁻¹ := by
+    dsimp [c₂₄']; ring
+  have hb : 2 * lTilde ^ 2 * deltaBar ^ 2 * (1 + Real.log ((K₁ + K₂ : ℕ) : ℝ)) /
+        ((T : ℝ) * Real.sqrt ((K₁ + K₂ : ℕ) : ℝ)) +
+      2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar * (1 + Real.log ((K₁ + K₂ : ℕ) : ℝ)) /
+        Real.sqrt ((K₁ + K₂ : ℕ) : ℝ) =
+      c₂₄ * (1 + Real.log ((K₁ + K₂ : ℕ) : ℝ)) * (Real.sqrt ((K₁ + K₂ : ℕ) : ℝ))⁻¹ := by
+    dsimp [c₂₄]; ring
+  have hc1 : 2 * (T : ℝ) * (JHat - JStar) / (etaBar' * Real.sqrt (K₂ : ℝ)) =
+      c₁' * (JHat - JStar) * (Real.sqrt (K₂ : ℝ))⁻¹ := by
+    dsimp [c₁']; ring
+  simp only [zoConvergenceUpperBound_def, zero_pow two_ne_zero, mul_zero, zero_div, add_zero]
+  linarith
+
+/-- **General Adaptive Restart Threshold (Remark 1, Equation (16))**:
+For general schedules `(etaBar', deltaBar')` and `(etaBar, deltaBar)` satisfying either strictly
+smaller asymptotic log-coefficient `c₂₄' < c₂₄` or `c₂₄' ≤ c₂₄` with strictly smaller normalized
+initial residual `(JHat - JStar) / etaBar' < (J0 - JStar) / etaBar`, there exists a threshold
 `K₂₀ ≥ 1` such that for every `K₂ ≥ K₂₀` and sufficiently small `β > 0`,
 `satisfiesAdaptiveRestartRule` holds. -/
+theorem exists_adaptiveRestart_threshold_of_general {T : ℕ} (hT : 1 ≤ T)
+    {JHat J0 JStar lTilde LTilde Cbeta etaBar' deltaBar' etaBar deltaBar : ℝ}
+    (heta' : 0 < etaBar') (_hdelta' : 0 < deltaBar')
+    (heta : 0 < etaBar) (_hdelta : 0 < deltaBar)
+    (hl : 0 ≤ lTilde) (hJ0 : JStar ≤ J0)
+    (hcond : (2 * lTilde ^ 2 * deltaBar' ^ 2 / (T : ℝ) +
+        2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar' <
+      2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) +
+        2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar) ∨
+      (2 * lTilde ^ 2 * deltaBar' ^ 2 / (T : ℝ) +
+          2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar' ≤
+        2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) +
+          2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar ∧
+        JStar ≤ JHat ∧ (JHat - JStar) / etaBar' < (J0 - JStar) / etaBar))
+    (K₁ : ℕ) :
+    ∃ K₂₀ : ℕ, 1 ≤ K₂₀ ∧
+      ∀ {K₂ : ℕ}, K₂₀ ≤ K₂ → ∃ β₀ > 0, ∀ {β : ℝ}, 0 < β → β < β₀ →
+        satisfiesAdaptiveRestartRule T JHat J0 JStar lTilde LTilde Cbeta β
+          etaBar' deltaBar' etaBar deltaBar K₁ K₂ := by
+  have hTpos : (0 : ℝ) < T := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hT)
+  rcases hcond with hc24_lt | ⟨hc24_le, hJStar, hratio_lt⟩
+  · set c₁' : ℝ := 2 * (T : ℝ) / etaBar'
+    set c₂₄' : ℝ := 2 * lTilde ^ 2 * deltaBar' ^ 2 / (T : ℝ) +
+      2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar'
+    set c₂₄ : ℝ := 2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) +
+      2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar
+    have hgap : 0 < c₂₄ - c₂₄' := sub_pos.mpr hc24_lt
+    let M : ℝ := (3 * c₂₄ * (K₁ : ℝ) / 2 + max (c₁' * (JHat - JStar)) 0) / (c₂₄ - c₂₄')
+    refine ⟨Nat.ceil (Real.exp M) + 1, Nat.le_add_left 1 _, fun {K₂} hK₂ ↦ ?_⟩
+    have hK₂_one : 1 ≤ K₂ := le_trans (Nat.le_add_left 1 _) hK₂
+    have hK₂_gt : Real.exp M < (K₂ : ℝ) := by
+      have hceil : Real.exp M ≤ (Nat.ceil (Real.exp M) : ℝ) := Nat.le_ceil _
+      have hle : ((Nat.ceil (Real.exp M) + 1 : ℕ) : ℝ) ≤ (K₂ : ℝ) := by exact_mod_cast hK₂
+      push_cast at hle; linarith
+    have hlog_gt : M < 1 + Real.log (K₂ : ℝ) := by
+      have h1 : M < Real.log (K₂ : ℝ) := by
+        rw [← Real.log_exp M]
+        exact Real.log_lt_log (Real.exp_pos M) hK₂_gt
+      linarith
+    exact exists_beta_satisfiesAdaptiveRestartRule
+      (zero_beta_upperBound_lt_of_c24_lt hT hK₂_one heta' heta hl hJ0 hc24_lt hlog_gt)
+  · have hgap1 : 0 < (2 * (T : ℝ) / etaBar) * (J0 - JStar) -
+        (2 * (T : ℝ) / etaBar') * (JHat - JStar) := by
+      have h2T : 0 < 2 * (T : ℝ) := by positivity
+      have hid : (2 * (T : ℝ) / etaBar) * (J0 - JStar) -
+          (2 * (T : ℝ) / etaBar') * (JHat - JStar) =
+          (2 * (T : ℝ)) * ((J0 - JStar) / etaBar - (JHat - JStar) / etaBar') := by ring
+      rw [hid]
+      exact mul_pos h2T (sub_pos.mpr hratio_lt)
+    let R : ℝ := ((2 * (T : ℝ) / etaBar) * (J0 - JStar) * (K₁ : ℝ) +
+        3 * (2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) +
+          2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar) * (K₁ : ℝ) + 1) /
+      ((2 * (T : ℝ) / etaBar) * (J0 - JStar) -
+        (2 * (T : ℝ) / etaBar') * (JHat - JStar))
+    have hR_nn : 0 ≤ R := by
+      have hnum : 0 ≤ (2 * (T : ℝ) / etaBar) * (J0 - JStar) * (K₁ : ℝ) +
+          3 * (2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) +
+            2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar) * (K₁ : ℝ) + 1 := by
+        have : 0 ≤ J0 - JStar := sub_nonneg.mpr hJ0
+        positivity
+      exact div_nonneg hnum hgap1.le
+    refine ⟨Nat.ceil (R ^ 2) + 1, Nat.le_add_left 1 _, fun {K₂} hK₂ ↦ ?_⟩
+    have hK₂_one : 1 ≤ K₂ := le_trans (Nat.le_add_left 1 _) hK₂
+    have hK₂_gt : R ^ 2 < (K₂ : ℝ) := by
+      have hceil : R ^ 2 ≤ (Nat.ceil (R ^ 2) : ℝ) := Nat.le_ceil _
+      have hle : ((Nat.ceil (R ^ 2) + 1 : ℕ) : ℝ) ≤ (K₂ : ℝ) := by exact_mod_cast hK₂
+      push_cast at hle; linarith
+    have hsqrt_gt : R < Real.sqrt (K₂ : ℝ) := by
+      rw [← Real.sqrt_sq hR_nn]; exact Real.sqrt_lt_sqrt (sq_nonneg _) hK₂_gt
+    exact exists_beta_satisfiesAdaptiveRestartRule
+      (zero_beta_upperBound_lt_of_sqrt_gt_general hT hK₂_one heta' heta hl hJStar hJ0
+        hc24_le hgap1 hsqrt_gt)
+
+/-- **Existence of Adaptive Restart Iteration Threshold `K_2` (Remark 1, Equation (16))**:
+Given any candidate tariff `\hat{y}` achieving strictly lower objective value `JHat < J0`
+(`JStar ≤ JHat`) and smaller restart schedules `0 < etaBar' ≤ etaBar`, `0 < deltaBar' ≤ deltaBar`,
+for any prior iteration count `K₁`, there exists a minimum restart horizon `K₂₀ ≥ 1` such that for
+every `K₂ ≥ K₂₀` and sufficiently small `β > 0`, `satisfiesAdaptiveRestartRule` holds. -/
 theorem exists_adaptiveRestart_threshold {T : ℕ} (hT : 1 ≤ T)
+    {JHat J0 JStar lTilde LTilde Cbeta etaBar' deltaBar' etaBar deltaBar : ℝ}
+    (heta' : 0 < etaBar') (hdelta' : 0 < deltaBar')
+    (heta : 0 < etaBar) (hdelta : 0 < deltaBar)
+    (hl : 0 < lTilde) (hLT : 0 < LTilde)
+    (heta_le : etaBar' ≤ etaBar) (hdelta_le : deltaBar' ≤ deltaBar)
+    (hJStar : JStar ≤ JHat) (hJ : JHat < J0) (K₁ : ℕ) :
+    ∃ K₂₀ : ℕ, 1 ≤ K₂₀ ∧
+      ∀ {K₂ : ℕ}, K₂₀ ≤ K₂ → ∃ β₀ > 0, ∀ {β : ℝ}, 0 < β → β < β₀ →
+        satisfiesAdaptiveRestartRule T JHat J0 JStar lTilde LTilde Cbeta β
+          etaBar' deltaBar' etaBar deltaBar K₁ K₂ := by
+  have hTpos : (0 : ℝ) < T := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hT)
+  have hJ0 : JStar ≤ J0 := hJStar.trans hJ.le
+  refine exists_adaptiveRestart_threshold_of_general hT heta' hdelta' heta hdelta hl.le hJ0 ?_ K₁
+  rcases eq_or_lt_of_le heta_le with rfl | heta_lt
+  · rcases eq_or_lt_of_le hdelta_le with rfl | hdelta_lt
+    · refine Or.inr ⟨le_rfl, hJStar, ?_⟩
+      exact div_lt_div_of_pos_right (by linarith) heta
+    · refine Or.inl ?_
+      have hsq : deltaBar' ^ 2 < deltaBar ^ 2 := by nlinarith
+      have h1 : 2 * lTilde ^ 2 * deltaBar' ^ 2 / (T : ℝ) <
+          2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) :=
+        div_lt_div_of_pos_right (mul_lt_mul_of_pos_left hsq (by positivity)) hTpos
+      linarith
+  · refine Or.inl ?_
+    have hsq : deltaBar' ^ 2 ≤ deltaBar ^ 2 := by nlinarith
+    have h1 : 2 * lTilde ^ 2 * deltaBar' ^ 2 / (T : ℝ) ≤
+        2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) :=
+      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hsq (by positivity)) hTpos.le
+    have hcoef2 : 0 < 2 * (T : ℝ) * LTilde ^ 2 * lTilde := by positivity
+    have h2 : 2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar' <
+        2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar :=
+      mul_lt_mul_of_pos_left heta_lt hcoef2
+    linarith
+
+/-- Equal-schedule specialization of `exists_adaptiveRestart_threshold` (without requiring
+`0 < LTilde`): when `etaBar' = etaBar`, `deltaBar' = deltaBar`, and `JHat < J0`, there exists a
+threshold `K₂₀ ≥ 1` such that `satisfiesAdaptiveRestartRule` holds for all `K₂ ≥ K₂₀` and
+sufficiently small `β > 0`. -/
+theorem exists_adaptiveRestart_threshold_of_eq {T : ℕ} (hT : 1 ≤ T)
     {JHat J0 JStar lTilde LTilde Cbeta etaBar deltaBar : ℝ}
     (heta : 0 < etaBar) (hdelta : 0 < deltaBar) (hl : 0 < lTilde)
     (hJStar : JStar ≤ JHat) (hJ : JHat < J0) (K₁ : ℕ) :
     ∃ K₂₀ : ℕ, 1 ≤ K₂₀ ∧
       ∀ {K₂ : ℕ}, K₂₀ ≤ K₂ → ∃ β₀ > 0, ∀ {β : ℝ}, 0 < β → β < β₀ →
         satisfiesAdaptiveRestartRule T JHat J0 JStar lTilde LTilde Cbeta β
-          etaBar deltaBar etaBar deltaBar K₁ K₂ := by
-  have hTpos : (0 : ℝ) < T := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hT)
-  let R : ℝ := ((2 * (T : ℝ) / etaBar) * (J0 - JStar) * (K₁ : ℝ) +
-      3 * (2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) +
-        2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar) * (K₁ : ℝ) + 1) /
-    ((2 * (T : ℝ) / etaBar) * (J0 - JHat))
-  have hR_nn : 0 ≤ R := by
-    have hnum : 0 ≤ (2 * (T : ℝ) / etaBar) * (J0 - JStar) * (K₁ : ℝ) +
-        3 * (2 * lTilde ^ 2 * deltaBar ^ 2 / (T : ℝ) +
-          2 * (T : ℝ) * LTilde ^ 2 * lTilde * etaBar) * (K₁ : ℝ) + 1 := by
-      have : 0 ≤ J0 - JStar := by linarith
-      positivity
-    have hden : 0 < (2 * (T : ℝ) / etaBar) * (J0 - JHat) := by
-      have : 0 < J0 - JHat := sub_pos.mpr hJ
-      positivity
-    exact div_nonneg hnum hden.le
-  refine ⟨Nat.ceil (R ^ 2) + 1, Nat.le_add_left 1 _, fun {K₂} hK₂ ↦ ?_⟩
-  have hK₂_one : 1 ≤ K₂ := le_trans (Nat.le_add_left 1 _) hK₂
-  have hK₂_gt : R ^ 2 < (K₂ : ℝ) := by
-    have hceil : R ^ 2 ≤ (Nat.ceil (R ^ 2) : ℝ) := Nat.le_ceil _
-    have hle : ((Nat.ceil (R ^ 2) + 1 : ℕ) : ℝ) ≤ (K₂ : ℝ) := by exact_mod_cast hK₂
-    push_cast at hle; linarith
-  have hsqrt_gt : R < Real.sqrt (K₂ : ℝ) := by
-    rw [← Real.sqrt_sq hR_nn]; exact Real.sqrt_lt_sqrt (sq_nonneg _) hK₂_gt
-  exact exists_beta_satisfiesAdaptiveRestartRule
-    (zero_beta_upperBound_lt_of_sqrt_gt hT hK₂_one heta hdelta hl hJStar hJ hsqrt_gt)
+          etaBar deltaBar etaBar deltaBar K₁ K₂ :=
+  exists_adaptiveRestart_threshold_of_general hT heta hdelta heta hdelta hl.le
+    (hJStar.trans hJ.le) (Or.inr ⟨le_rfl, hJStar, div_lt_div_of_pos_right (by linarith) heta⟩) K₁
 
 end AdaptiveRestart
 

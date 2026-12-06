@@ -29,9 +29,9 @@ eval_deleteVert_matchingPoly_pos, eval_deleteVert_matchingPoly_pos_of_spectralRa
 eval_derivative_matchingPoly_pos, rootMultiplicity_largestMatchingRoot,
 largestMatchingRoot_lt_of_isProperSubhypergraph}`.
 
-Source: `arXiv:2605.14882v1`, Section 2.3, Theorem 2.4 (`\label{largestrootdeflemma}`, lines
-996–999) specialized to `k`-trees (`T(T, ≺, u) ≃ T`) and Lemma 3.3 (`\label{subgraphlagroot}`,
-lines 1147–1152) on `k`-trees. Source discrepancies: None.
+Source: `arXiv:2605.14882v1`, Section 2.3, Theorem 2.4 (lines 996–999) specialized to
+`k`-trees (`T(T, ≺, u) ≃ T`) and Lemma 3.3 (lines 1147–1152) on `k`-trees. Source discrepancies:
+None.
 -/
 
 public section

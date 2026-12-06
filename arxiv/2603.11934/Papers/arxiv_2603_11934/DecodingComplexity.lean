@@ -166,7 +166,9 @@ def boundedRankDP (k n w : ℕ) (s : List ℕ) : ℕ :=
     let S := dpCardLowerWeight k n w
     match matchBoundedWraparoundFast k n w s with
     | some j => S - (n - j) + 1
-    | none => dpCountT k n w (beta2Fast k n s) - (splitPFast s).length + 1
+    | none =>
+      let idx := splitIdxFast s
+      dpCountT k n w (beta2FastOfIdx k n s idx) - (s.take idx).length + 1
 
 /-- Definitional unfolding of `boundedRankDP`. -/
 theorem boundedRankDP_def (k n w : ℕ) (s : List ℕ) :
@@ -177,7 +179,9 @@ theorem boundedRankDP_def (k n w : ℕ) (s : List ℕ) :
         let S := dpCardLowerWeight k n w
         match matchBoundedWraparoundFast k n w s with
         | some j => S - (n - j) + 1
-        | none => dpCountT k n w (beta2Fast k n s) - (splitPFast s).length + 1 := by rfl
+        | none =>
+          let idx := splitIdxFast s
+          dpCountT k n w (beta2FastOfIdx k n s idx) - (s.take idx).length + 1 := by rfl
 
 private theorem cardLowerWeightStrings_one_eq {n w : ℕ} (hw : w ≤ n) :
     cardLowerWeightStrings 1 n w = 1 := by
@@ -263,7 +267,10 @@ theorem boundedRankDP_eq_boundedRank {k n w : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n)
         | none =>
           have hs_kary : s ∈ karyStrings k n :=
             mem_karyStrings_iff.mpr (mem_lowerWeightStrings_iff.mp hs).1
-          rw [beta2Fast_eq_beta2 hk_gt hn_gt hs_kary,
+          have hb2 : beta2FastOfIdx k n s (splitIdxFast s) = beta2Fast k n s := by
+            rw [beta2FastOfIdx_def, beta2Fast_def]
+          dsimp only
+          rw [hb2, ← splitPFast_def, beta2Fast_eq_beta2 hk_gt hn_gt hs_kary,
             dpCountT_eq_countT hn (beta2_mem_necklaces hk_gt hn_gt hs_kary),
             splitPFast_eq_splitP]
 

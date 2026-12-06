@@ -54,12 +54,12 @@ bound witness (`not_algo1_caption_bound`).
 ## Source correspondence
 
 - `subset.tex` (`arXiv:2603.11934v1`), Section 4.1 (lines
-  533–609), including Algorithm 1 (`\label{algo:unrank}`, lines 568–598) and the Section 4.1
+  533–609), including Algorithm 1 (lines 568–598) and the Section 4.1
   example (lines 548–562).
 
 ## Formalization Notes
 
-- Algorithm 1 caption (`\label{algo:unrank}`, line 570) writes the upper bound
+- Algorithm 1 caption (`subset.tex:570`) writes the upper bound
   $1 \le r \le S_k(n, w^\uparrow) - r + 1$ in place of $1 \le r \le S_k(n, w^\uparrow) - n + 1$;
   `not_algo1_caption_bound` exhibits $k = 4, n = 3, w = 9, r = 12$ where $r = 12 \le 18$ yet
   $\neg (12 \le 9)$. See `Papers/arxiv_2603_11934/README.md` (`## Formalization Notes`).

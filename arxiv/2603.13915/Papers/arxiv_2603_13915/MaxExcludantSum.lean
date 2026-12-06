@@ -15,23 +15,23 @@ public import Papers.arxiv_2603_13915.MaxExcludantSumBasic
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 /-!
-# Maximal Odd and Even Excludant Sums (Section 4, Theorem `\label{thm_sigmabar}`)
+# Maximal Odd and Even Excludant Sums (Section 5, Theorem 1.10)
 
-Formalizes the analytic transformation and disproofs for `\eqref{thm_sigmabar2}` in Section 4
-(`\label{sec4}`) of `arXiv:2603.13915v1`, re-exporting `MaxExcludantSumBasic`
+Formalizes the analytic transformation and disproofs for Eq. (1.16) in Section 5 of
+`arXiv:2603.13915v1`, re-exporting `MaxExcludantSumBasic`
 (`hasSum_sigmaOdMoaxOdd`, `sigmaOdMoax_thm_sigmabar1_false`, `hasSum_sigmaOdMeaxEven_basic`).
 
 ## Main declarations
 
 - `hasSum_sigmaOdMeaxEven`: repaired closed-form generating function of `sigmaOdMeaxEven`.
-- `sigmaOdMeax_thm_sigmabar2_false`: disproof of `\eqref{thm_sigmabar2}` for literal `sigmaOdMeax`.
-- `sigmaOdMeaxEven_thm_sigmabar2_false`: disproof of the mis-indexed `\eqref{thm_sigmabar2}` for
+- `sigmaOdMeax_thm_sigmabar2_false`: disproof of Eq. (1.16) for literal `sigmaOdMeax`.
+- `sigmaOdMeaxEven_thm_sigmabar2_false`: disproof of the mis-indexed Eq. (1.16) for
   `sigmaOdMeaxEven`.
 
 ## Source correspondence
 
-- `MexNew6.tex`, Theorem `\label{thm_sigmabar}` (lines 396–429),
-  and Section 4 proof (lines 1094–1115).
+- `MexNew6.tex`, Theorem 1.10 (lines 396–429),
+  and Section 5 proof (lines 1094–1115).
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -259,7 +259,7 @@ private lemma sum_qPochhammer_telescope (z : ℂ) (n : ℕ) :
     ring
 
 /-- Repaired closed-form generating function of `sigmaOdMeaxEven` on $\|q\| < 1$
-(repaired form of `\eqref{thm_sigmabar2}` in Theorem `\label{thm_sigmabar}`, correcting the
+(repaired form of Eq. (1.16) in Theorem 1.10, correcting the
 $n$-index shift on line 1103 of `MexNew6.tex`). -/
 theorem hasSum_sigmaOdMeaxEven {q : ℂ} (hq : ‖q‖ < 1) :
     HasSum (fun n : ℕ ↦ (sigmaOdMeaxEven n : ℂ) * q ^ n)
@@ -485,7 +485,7 @@ private lemma sigmaOdMeax_small :
   simp only [sigmaOdMeax_eq_enum]
   decide
 
-/-- **Disproof of `\eqref{thm_sigmabar2}` for literal `\label{def7}` `sigmaOdMeax`**:
+/-- **Disproof of Eq. (1.16) for literal `sigmaOdMeax` (Eq. (1.14))**:
 $\sigma_{od}\mathrm{meax}(3) = 2$ (from $(3)$), whereas the right-hand side is $O(q^4)$ and thus
 has $q^3$-coefficient $0$. -/
 theorem sigmaOdMeax_thm_sigmabar2_false :
@@ -599,7 +599,7 @@ theorem sigmaOdMeax_thm_sigmabar2_false :
   have heq : ((2 : ℕ) : ℂ) = 0 := tendsto_nhds_unique hlim_lhs hlim_rhs
   norm_num at heq
 
-/-- **Disproof of the mis-indexed `\eqref{thm_sigmabar2}` for `sigmaOdMeaxEven`**:
+/-- **Disproof of the mis-indexed Eq. (1.16) for `sigmaOdMeaxEven`**:
 shifting the index in $\sum_{n \ge 1} \frac{q^{2(n+1)}}{1 - q^{2(n+1)}}(1 - (q^4; q^4)_n)$
 omits the leading $q^6$-term $2 q^6$, so the difference divided by $q^6$ tends to $1 \ne 0$. -/
 theorem sigmaOdMeaxEven_thm_sigmabar2_false :

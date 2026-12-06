@@ -77,14 +77,14 @@ Unit-circle specializations at `t = π / 3, π / 2, π` and Euler's power sums l
 
 ## Source correspondence
 
-- `main.tex` (arXiv:2605.03200): Section 3.2 (`\label{cor1}` at
-  lines 350–355, small-index examples at lines 359–366, `\label{cor2}` at lines 377–386,
-  `\label{cor3}` at lines 388–395) and Section 4 Conclusion (Gegenbauer upper-index series and
+- `main.tex` (arXiv:2605.03200): Section 3.2 (Corollary 3.4 at
+  lines 350–355, small-index examples at lines 359–366, Corollary 3.5 at lines 377–386,
+  Corollary 3.6 at lines 388–395) and Section 4 Conclusion (Gegenbauer upper-index series and
   special-argument identities at lines 538–568).
 
 ## Formalization Notes
 
-In `\label{cor1}` (`main.tex:353`), pulling `i / 2` inside the principal square root reverses the
+In Corollary 3.4 (`main.tex:353`), pulling `i / 2` inside the principal square root reverses the
 sign of `(i / 2) / √(1 - i / 2)` for even `N`. This module proves the repaired statements in
 `hasSum_convolvedFib_half_I`, `hasSum_convolvedFib_half_I_pos_branch`, and
 `hasSum_convolvedFib_half_I_of_sq`; see `README.md#formalization-notes` and

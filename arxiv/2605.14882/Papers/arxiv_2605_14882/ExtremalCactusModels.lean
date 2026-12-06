@@ -31,12 +31,11 @@ All declarations live in `namespace Papers.«arxiv-2605.14882»`:
 - `edgeSet_partition_of_pendant`, `mem_traceVerts_of_degree_toHypergraph_eq_two`,
 - `ExtCactusVert`, `extCactusCenter`, `extCactusPendEdge`, `extCactusCycleEdge`, `extCactus`,
   `extCactus_order`, `extCactus_size`, `isUniform_extCactus`, `isKCactus_extCactus`,
-  `extCactus_cycleCount`, `iso_kStar_extCactus_zero`, `iso_extCactus_of_prop`.
+  `extCactus_cycleCount`, `isoKStarExtCactusZero`, `iso_extCactus_of_prop`.
 
 ## Source correspondence
 
-- `arXiv:2605.14882v1`, Figure 1 (`\label{figure3}`, lines 227–486) and Section 4 (lines
-  1497–1507).
+- `arXiv:2605.14882v1`, Figure 1 (lines 227–486) and Section 4 (lines 1497–1507).
 
 ## Formalization notes
 
@@ -113,19 +112,23 @@ section ExtremalKCactus
 variable {V : Type*}
 
 /-- Canonical vertex type of the extremal `k`-cactus `extCactus k m t` (`ℋ_{m,t}^{(k)}`). -/
+@[nolint defsWithUnderscore]
 abbrev ExtCactusVert (k m t : ℕ) : Type :=
   Unit ⊕ (Fin (m - 2 * t) × Fin (k - 1)) ⊕ Fin t ⊕ (Fin t × Bool × Fin (k - 2))
 
 /-- The universal center vertex `u` of `extCactus k m t`. -/
+@[nolint defsWithUnderscore]
 def extCactusCenter (k m t : ℕ) : ExtCactusVert k m t := Sum.inl ()
 
 lemma extCactusCenter_def (k m t : ℕ) : extCactusCenter k m t = Sum.inl () := by rfl
 
 /-- The `i`-th pendant hyperedge of `extCactus k m t`. -/
+@[nolint defsWithUnderscore]
 def extCactusPendEdge (k m t : ℕ) (i : Fin (m - 2 * t)) : Set (ExtCactusVert k m t) :=
   insert (Sum.inl ()) {p | ∃ j : Fin (k - 1), p = Sum.inr (Sum.inl (i, j))}
 
 /-- Edge `b` (`false` or `true`) of the `c`-th `2`-cycle of `extCactus k m t`. -/
+@[nolint defsWithUnderscore]
 def extCactusCycleEdge (k m t : ℕ) (c : Fin t) (b : Bool) : Set (ExtCactusVert k m t) :=
   insert (Sum.inl ())
     (insert (Sum.inr (Sum.inr (Sum.inl c)))
@@ -155,6 +158,7 @@ lemma extCactusCycleEdge_def (k m t : ℕ) (c : Fin t) (b : Bool) :
 
 /-- The extremal `k`-cactus `ℋ_{m,t}^{(k)}` with `m - 2t` pendant edges and `t` `2`-cycles
 sharing `extCactusCenter k m t`. -/
+@[nolint defsWithUnderscore]
 def extCactus (k m t : ℕ) : Hypergraph (ExtCactusVert k m t) where
   vertexSet := Set.univ
   edgeSet := Set.range (extCactusPendEdge k m t) ∪
@@ -288,6 +292,7 @@ theorem isUniform_extCactus {k : ℕ} (hk : 3 ≤ k) (m t : ℕ) : (extCactus k 
   rw [degree_def, heq, ← size_def, extCactus_size hk hmt]
 
 /-- The canonical `c`-th `2`-cycle of `extCactus k m t` (`3 ≤ k`). -/
+@[nolint defsWithUnderscore]
 def extCactusCycle {k : ℕ} (hk : 3 ≤ k) (m t : ℕ) (c : Fin t) : BergeCycle (extCactus k m t) :=
   BergeCycle.twoCycle (u := Sum.inl ()) (v := Sum.inr (Sum.inr (Sum.inl c)))
     (mem_extCactus_edgeSet_iff.mpr (Or.inr ⟨c, false, rfl⟩))
@@ -414,7 +419,8 @@ theorem isKCactus_extCactus {k : ℕ} (hk : 3 ≤ k) (m t : ℕ) : IsKCactus k (
   rw [cycleCount_def, ← Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_fin]
 
 /-- For `t = 0`, `kStar k m` is canonically isomorphic to `extCactus k m 0`. -/
-noncomputable def iso_kStar_extCactus_zero (k m : ℕ) : (kStar k m).Iso (extCactus k m 0) := by
+@[nolint defsWithUnderscore]
+noncomputable def isoKStarExtCactusZero (k m : ℕ) : (kStar k m).Iso (extCactus k m 0) := by
   let eqv : V(kStar k m) ≃ V(extCactus k m 0) :=
     { toFun := fun x ↦ match x.1 with
         | Sum.inl () => ⟨Sum.inl (), Set.mem_univ _⟩

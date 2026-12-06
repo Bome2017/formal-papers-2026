@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joe Fox, Thomas Garrity, "The Natural
    Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal
-   Symmetry from Young Conjugation", arXiv:2606.28014 (v1), https://arxiv.org/abs/2606.28014.
+   Symmetry from Young Conjugation", arXiv:2606.28014 (v2), https://arxiv.org/abs/2606.28014.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,9 +18,9 @@ public import Papers.arxiv_2606_28014.FastHomogeneousMap
 
 Formalization of Sections 2.2, 10.1, 11, and the base affine fast map of Section 12 of Joe Fox
 and Thomas Garrity, *The Natural Extension for the Triangle Map (a Multi-dimensional Continued
-Fraction) with An Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v1`,
-`Fox-tree_structure.tex`, lines 142–189, 1753–1857, 1902–2151, and 2167–2169), proved under
-standard Lean axioms.
+Fraction) with An Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v2`,
+`Garrity-Fox_Tree_Structure.tex`, lines 142–189, 1756–1859, 1905–2153, and 2167–2175), proved
+under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,22 +39,24 @@ standard Lean axioms.
   `mem_affineFastImg_one_iff`, `mem_affineFastDualDom_one_iff`, `mem_affineFastDualImg_one_iff`,
   `mem_affineNablaZero_one_eq_arnouxNogueira`.
 - **Global map (Definition 10.1), non-vacuity & source-formula notes**: `affineFastIndex`,
-  `affineFastMap`,
-  `affineFastInvIndex`, `affineFastMapInv`, `bijOn_affineFastMap`, `bijOn_affineFastMapInv`,
-  `fst_affineFastMap`, `affineFastMap_one_N_one_apply`, `mem_iUnion_affineFastDom_one_N_one_iff`,
-  `nonempty_affineFastDom`, `affineFastDualStep_sourceFormula_counterexample`,
+  `affineFastMap`, `affineFastInvIndex`, `affineFastMapInv`, `bijOn_affineFastMap`,
+  `bijOn_affineFastMapInv`, `fst_affineFastMap`, `affineFastMap_one_N_one_apply`,
+  `mem_iUnion_affineFastDom_one_N_one_iff`, `nonempty_affineFastDom`,
+  `affineFastDualStep_sourceFormula_counterexample`,
   `affineFastDualStep_one_sourceFormula_counterexample`.
 
 ## Source correspondence & formalization notes
 
-Compiled `Fox-tree_structure.tex` (`arXiv:2606.28014v1`, Sections 2.2, 10.1, 11, 12):
+Compiled `Garrity-Fox_Tree_Structure.tex` (`arXiv:2606.28014v2`, Sections 2.2, 10.1, 11, 12):
 - Arnoux–Nogueira $\Sigma$ (line 149) and $\tilde{G}$ (line 188); $\tilde{G}_n^A$,
   $(\tilde{G}_n^*)^A$, Definition 10.1 ($\tilde{G}^A$); Section 11 $m = 1$ boundary curves and
   Proposition 11.1 ($\mathcal{Y}_A$ bijections); Section 12 base map $G$.
-- Discrepancies (lines 1790–1794, 1809, 1821, 1825): $(\tilde{G}_n^*)^A$ prints
-  $t_1 - n(1 - t_m)$ and
-  $1 - t_m$ instead of $(n + 1)t_1 - n$ and $1 - t_1$; $m = 1$ prints an extra factor
-  $(N - tu + u)$; stray $\lambda_1$ appears for $t$ in $m = 1$ domains.
+- Discrepancies (lines 1795–1797, 1812, 1856, 2174): $(\tilde{G}_n^*)^A$ prints
+  $t_1 - n(1 - t_m)$ and $1 - t_m$ instead of $(n + 1)t_1 - n$ and $1 - t_1$; $m = 1$ prints
+  an extra factor $(N - tu) + u$ in the second coordinate; Definition 10.1 uses $N$ for the
+  branch index $n$; line 2174 writes $1 - t_1 - k t_m \ge 0$ for the branch of $G$, whereas
+  `affineBaseFastDomain` uses strict $> 0$ so $G^A$ lands in the open simplex $\triangle_m^A$.
+  (In `v2`, lines 1824–1828 already fixed the earlier draft typos in the $m = 1$ domain bounds.)
 -/
 
 public section
@@ -1197,5 +1199,11 @@ theorem affineFastDualStep_one_sourceFormula_counterexample :
   rw [affineFastDualStep_one_apply]
   refine ⟨hdom, ?_, ?_⟩ <;> norm_num [q, u']
 end GlobalAffineFastMap
+
+attribute [nolint defsWithUnderscore]
+  affineBaseFastDomain affineBaseFastIndex affineBaseFastStep affineBaseFastMap affineFastDom
+  affineFastImg affineFastDualDom affineFastDualImg affineFastStep affineFastDualStep
+  affineFastStepInv affineFastDualStepInv affineFastIndex affineFastInvIndex affineFastMap
+  affineFastMapInv
 
 end Papers.arxiv_2606_28014

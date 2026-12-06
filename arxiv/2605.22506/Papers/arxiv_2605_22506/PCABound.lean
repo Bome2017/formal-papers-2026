@@ -23,6 +23,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # PCA Projection and High-Dimensional Distance Bound for EnCAgg
@@ -721,5 +722,9 @@ theorem adaptive_attack_norm_sq {d : ℕ}
   rw [norm_add_sq_real, horth, mul_zero, add_zero]
 
 end AdaptiveAttack
+
+attribute [nolint defsWithUnderscore] sampleMean centeredGradMatrix unbiasedSampleCov
+  pcaEigenvalues pcaEigenvectorBasis pcaProject2D canonicalPCAProject2D
+  lemma1CounterexampleGrads
 
 end Papers.arxiv_2605_22506

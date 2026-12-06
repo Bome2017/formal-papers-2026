@@ -38,13 +38,13 @@ This module formalizes:
 - Cantelli's one-sided Chebyshev inequality and Bernoulli subset-cardinality concentration on
   finite `PMF` product spaces (`Cslib.Probability.PMF.pi`);
 - A compiling counterexample (`counterexample_lemma5_literal`) to the literal median-based claim
-  in Lemma 5 (`lem:parent-to-child-well-separated-pair`, `main.tex:925-970`) with threshold
+  in Lemma 11 (`lem:parent-to-child-well-separated-pair`, `main.tex:925-970`) with threshold
   `p^d * L` and `p = (2L)^(-1/h)`;
 - The exact random sampling-tree coin space `TreeCoinIdx`, `samplingTreePMF`, `nodeRemovedSet`,
   `toDetSamplingTree`, and `queryLeafPath`;
-- **Lemma 4** (`lem:tree-property`, `main.tex:691-698`): marginal survival probability `p^d` and
+- **Lemma 6** (`lem:tree-property`, `main.tex:691-698`): marginal survival probability `p^d` and
   pairwise independence of distinct elements at any node of depth `d`;
-- **Lemma 7** (`lem:parent-to-child`, `main.tex:1110-1155`): exact leaf-reaching probability
+- **Lemma 13** (`lem:parent-to-child`, `main.tex:1110-1155`): exact leaf-reaching probability
   `(1 - (1 - p^|F|)^α)^h` and joint path-retention probability
   `(1 - (1 - p^|F|)^α)^h * (1 - p^h)^|P|`.
 
@@ -62,10 +62,10 @@ This module formalizes:
 
 * `Papers.arxiv_2604_27966.pmf_cantelli`: Cantelli one-sided Chebyshev inequality on a PMF.
 * `Papers.arxiv_2604_27966.prob_bernoulli_card_le_mean_add_sqrt`: `Pr[Bin(N, p) ≤ μ + √μ] ≥ 1/2`.
-* `Papers.arxiv_2604_27966.counterexample_lemma5_literal`: disproof of literal Lemma 5 (`L = 6`).
-* `Papers.arxiv_2604_27966.lemma_tree_property_prob` & `lemma_tree_property_indep`: Lemma 4.
+* `Papers.arxiv_2604_27966.counterexample_lemma5_literal`: disproof of literal Lemma 11 (`L = 6`).
+* `Papers.arxiv_2604_27966.lemma_tree_property_prob` & `lemma_tree_property_indep`: Lemma 6.
 * `Papers.arxiv_2604_27966.lemma_parent_to_child_reaches_leaf` & `lemma_parent_to_child_joint`:
-  Lemma 7.
+  Lemma 13.
 -/
 
 public section
@@ -464,7 +464,7 @@ theorem prob_bernoulli_inter_disjoint {U : Type*} [Fintype U]
   rw [bernoulliPMF, PMF.toOuterMeasure_pi_inter_eq_mul _ hset_disj hF_dep hE, ENNReal.toReal_mul]
   rw [← bernoulliPMF, prob_bernoulli_all_true]
 
-/-! ### Disproof of Literal Lemma 5 (`main.tex:925-970`) -/
+/-! ### Disproof of Literal Lemma 11 (`main.tex:925-970`) -/
 
 private theorem prob_bernoulli_card_le_one {U : Type*} [Fintype U]
     (S : Finset U) (p : ℝ≥0) (hp : p ≤ 1) :
@@ -560,8 +560,7 @@ private theorem prob_bernoulli_card_le_one {U : Type*} [Fintype U]
       prob_bernoulli_all_false, Finset.card_singleton, pow_one, Finset.card_erase_of_mem hu]
   rw [Finset.sum_congr rfl hterm, Finset.sum_const, nsmul_eq_mul, mul_assoc]
 
-/-- **Counterexample to literal `lem:parent-to-child-well-separated-pair`** (`main.tex:925-970`,
-Case-1 source discrepancy):
+/-- **Counterexample to literal `lem:parent-to-child-well-separated-pair`** (`main.tex:925-970`):
 With `L = 6`, `h = 2`, parent depth `d = 0` (child depth `d + 1 = 1`), `f = 1`,
 `p = (2 * L : ℝ) ^ (-(1 : ℝ) / h) = 1 / √12 < 1 / 2`,
 on `U = Fin 7` with `P = univ.erase 6` (`|P| = 6 ≤ p^0 * L`) and `F = {6}` (`|F| = 1`,
@@ -916,9 +915,9 @@ theorem queryLeafPath_dependsOn {α h : ℕ} {U : Type*} [Fintype U] [DecidableE
     DependsOn (queryLeafPath (α := α) (h := h) F) {c : TreeCoinIdx α h U | c.2 ∈ F} :=
   queryLeafPathAux_dependsOn F h 0 (zero_add h) Fin.elim0
 
-/-! ### Lemma 4 (`lem:tree-property`, `main.tex:691-698`) -/
+/-! ### Lemma 6 (`lem:tree-property`, `main.tex:691-698`) -/
 
-/-- **Lemma 4, Part 1** (`lem:tree-property`, `main.tex:691-698`):
+/-- **Lemma 6, Part 1** (`lem:tree-property`, `main.tex:691-698`):
 for every node `path` at depth `d ≤ h` and every element `u : U`,
 `Pr[u ∈ A_path] = p ^ d`. -/
 theorem lemma_tree_property_prob {α h : ℕ} {U : Type*} [Fintype U]
@@ -942,7 +941,7 @@ theorem lemma_tree_property_prob {α h : ℕ} {U : Type*} [Fintype U]
     ENNReal.toReal_prod]
   simp [bernoulliCoinPMF_true_toReal]
 
-/-- **Lemma 4, Part 2** (`lem:tree-property`, `main.tex:691-698`):
+/-- **Lemma 6, Part 2** (`lem:tree-property`, `main.tex:691-698`):
 for any two distinct elements `u₁ ≠ u₂` and any node `path` at depth `d ≤ h`,
 the events `u₁ ∈ A_path` and `u₂ ∈ A_path` are independent (joint probability `p^d * p^d`). -/
 theorem lemma_tree_property_indep {α h : ℕ} {U : Type*} [Fintype U]
@@ -1017,7 +1016,7 @@ theorem prob_disjoint_nodeRemovedSet {α h : ℕ} {U : Type*} [Fintype U]
     rw [hcompl, lemma_tree_property_prob p hp hd path u] at hadd
     linarith
 
-/-! ### Lemma 7 (`lem:parent-to-child`, `main.tex:1110-1155`) -/
+/-! ### Lemma 13 (`lem:parent-to-child`, `main.tex:1110-1155`) -/
 
 /-- Relative reachability predicate for the subtree rooted at `(d, path)` using only strictly
 descendant coins (at depths `≥ d`): equivalent to `queryLeafPathAux` succeeding once
@@ -1252,7 +1251,7 @@ private theorem prob_relReaches {α h : ℕ} {U : Type*} [Fintype U]
     rw [hcompl_eq, hcompl_prob] at hadd
     linarith
 
-/-- **Lemma 7, exact leaf-reaching probability** (`lem:parent-to-child`, `main.tex:1110-1155`):
+/-- **Lemma 13, exact leaf-reaching probability** (`lem:parent-to-child`, `main.tex:1110-1155`):
 Algorithm 1 reaches a leaf on input `F` with exact probability `(1 - (1 - p^|F|)^α)^h`. -/
 theorem lemma_parent_to_child_reaches_leaf_eq {α h : ℕ} {U : Type*} [Fintype U] [DecidableEq U]
     (p : ℝ≥0) (hp : p ≤ 1) (F : Finset U) :
@@ -1267,7 +1266,7 @@ theorem lemma_parent_to_child_reaches_leaf_eq {α h : ℕ} {U : Type*} [Fintype 
       rw [nodeRemovedSet_zero]; exact Finset.subset_univ _)).symm
   rw [heq, prob_relReaches]
 
-/-- **Lemma 7, Part 1** (`lem:parent-to-child`, `main.tex:1110-1155`):
+/-- **Lemma 13, Part 1** (`lem:parent-to-child`, `main.tex:1110-1155`):
 for any fault set `F` with `|F| ≤ f`, Algorithm 1 reaches a leaf with probability at least
 `(1 - (1 - p^f)^α)^h`. -/
 theorem lemma_parent_to_child_reaches_leaf {α h f : ℕ} {U : Type*} [Fintype U] [DecidableEq U]
@@ -1295,7 +1294,7 @@ theorem lemma_parent_to_child_reaches_leaf {α h f : ℕ} {U : Type*} [Fintype U
     linarith
   exact pow_le_pow_left₀ h4 (by linarith) h
 
-/-- **Lemma 7, exact joint success probability** (`lem:parent-to-child`, `main.tex:1110-1155`):
+/-- **Lemma 13, exact joint success probability** (`lem:parent-to-child`, `main.tex:1110-1155`):
 for any disjoint `P, F : Finset U`, the probability that Algorithm 1 reaches a leaf `A` with
 `Disjoint P A` is exactly `(1 - (1 - p^|F|)^α)^h * (1 - p^h)^|P|`. -/
 theorem lemma_parent_to_child_joint_eq {α h : ℕ} {U : Type*} [Fintype U] [DecidableEq U]
@@ -1359,7 +1358,7 @@ theorem lemma_parent_to_child_joint_eq {α h : ℕ} {U : Type*} [Fintype U] [Dec
       Option.isSome_iff_exists]
   rw [hisSome, lemma_parent_to_child_reaches_leaf_eq]
 
-/-- **Lemma 7** (`lem:parent-to-child`, `main.tex:1110-1155`):
+/-- **Lemma 13** (`lem:parent-to-child`, `main.tex:1110-1155`):
 for any disjoint `P, F : Finset U` with `|F| ≤ f` and `|P| ≤ L`, a single random sampling tree
 covers `(P, F)` with probability at least `(1 - (1 - p^f)^α)^h * (1 - p^h)^L`. -/
 theorem lemma_parent_to_child_joint {α h f L : ℕ} {U : Type*} [Fintype U] [DecidableEq U]
@@ -1395,5 +1394,10 @@ theorem lemma_parent_to_child_joint {α h f L : ℕ} {U : Type*} [Fintype U] [De
     have : (p : ℝ) ^ h ≤ 1 := pow_le_one₀ hp0 hp1
     exact pow_nonneg (by linarith) L
   exact mul_le_mul h1 h2 h2_nonneg (h1_nonneg.trans h1)
+
+attribute [nolint defsWithUnderscore]
+  bernoulliCoinPMF bernoulliPMF TreeNode TreeCoinIdx samplingTreePMF
+  pathCoinIdx nodeRemovedSet toDetSamplingTreeAux toDetSamplingTree
+  queryLeafPathAux queryLeafPath
 
 end Papers.arxiv_2604_27966

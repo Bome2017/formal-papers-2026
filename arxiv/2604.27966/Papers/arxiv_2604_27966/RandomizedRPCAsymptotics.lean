@@ -26,10 +26,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Asymptotic Bounds for Randomized RPCs (`arXiv:2604.27966`, Theorem 3)
+# Asymptotic Bounds for Randomized RPCs (`arXiv:2604.27966`, Theorem 5)
 
 This module instantiates `lemma_correctness_capped` and `lemma_correctness_vertex_capped`
-(`RandomizedRPC.lean`) to prove both asymptotic regimes of **Theorem 3**
+(`RandomizedRPC.lean`) to prove both asymptotic regimes of **Theorem 5**
 (`thm:rand-trees`, `main.tex:373-388`) for both edge failures and vertex failures:
 
 - `theorem_rand_trees_small_f` and `theorem_rand_trees_small_f_vertex` (`f = o(log L)`):
@@ -44,11 +44,11 @@ This module instantiates `lemma_correctness_capped` and `lemma_correctness_verte
 
 ## Main results
 
-* `Papers.arxiv_2604_27966.theorem_rand_trees_small_f`: Theorem 3 (`f = o(log L)`, edges).
-* `Papers.arxiv_2604_27966.theorem_rand_trees_small_f_vertex`: Theorem 3 (`f = o(log L)`,
+* `Papers.arxiv_2604_27966.theorem_rand_trees_small_f`: Theorem 5 (`f = o(log L)`, edges).
+* `Papers.arxiv_2604_27966.theorem_rand_trees_small_f_vertex`: Theorem 5 (`f = o(log L)`,
   vertex failures).
-* `Papers.arxiv_2604_27966.theorem_rand_trees_large_f`: Theorem 3 (`f = o(log n)`, edges).
-* `Papers.arxiv_2604_27966.theorem_rand_trees_large_f_vertex`: Theorem 3 (`f = o(log n)`,
+* `Papers.arxiv_2604_27966.theorem_rand_trees_large_f`: Theorem 5 (`f = o(log n)`, edges).
+* `Papers.arxiv_2604_27966.theorem_rand_trees_large_f_vertex`: Theorem 5 (`f = o(log n)`,
   vertex failures).
 -/
 
@@ -490,7 +490,7 @@ theorem theorem_rand_trees_small_f {n f L : ℕ → ℕ}
     fun F hF ↦ ((Nat.cast_le (α := ℝ)).mpr (hqs F hF)).trans hstep_b,
     fun F ↦ ((Nat.cast_le (α := ℝ)).mpr (hqc F)).trans hq_b⟩
 
-/-- **Theorem 3, Part 1 (Vertex failures)** (`thm:rand-trees`, `main.tex:382`, `f = o(log L)`):
+/-- **Theorem 5, Part 1 (Vertex failures)** (`thm:rand-trees`, `main.tex:382`, `f = o(log L)`):
 The same randomized sampling-tree construction over vertex subsets achieves identical asymptotic
 bounds w.h.p. for vertex-failure `(L, f)`-replacement path coverings. -/
 theorem theorem_rand_trees_small_f_vertex {n f L : ℕ → ℕ}
@@ -852,7 +852,7 @@ private theorem large_f_eps_tendsto {n f : ℕ → ℕ}
     tendsto_const_nhds.div_atTop hlogn_top
   simpa only [add_zero] using ((h1.add h2).add h3).add h4
 
-/-- **Theorem 3, Part 2 (Edge failures)** (`thm:rand-trees`, `main.tex:386-387`, `f = o(log n)`):
+/-- **Theorem 5, Part 2 (Edge failures)** (`thm:rand-trees`, `main.tex:386-387`, `f = o(log n)`):
 For any sequences `n, f, L : ℕ → ℕ` with `f k ≥ 1`, `L k ≥ 1`, `n k → ∞`, and
 `f k / log (n k) → 0`, and any `γ ≥ 0`, there exists `ε k → 0` such that eventually, for every
 `n k`-vertex positively weighted digraph `W`, the randomized sampling-tree forest succeeds with
@@ -924,7 +924,7 @@ theorem theorem_rand_trees_large_f {n f L : ℕ → ℕ}
   · exact ((Nat.cast_le (α := ℝ)).mpr (hqs F hF)).trans hstep_b
   · exact ((Nat.cast_le (α := ℝ)).mpr (hqc F)).trans hq_b
 
-/-- **Theorem 3, Part 2 (Vertex failures)** (`thm:rand-trees`, `main.tex:382, 386-387`,
+/-- **Theorem 5, Part 2 (Vertex failures)** (`thm:rand-trees`, `main.tex:382, 386-387`,
 `f = o(log n)`): vertex-failure counterpart of `theorem_rand_trees_large_f`. -/
 theorem theorem_rand_trees_large_f_vertex {n f L : ℕ → ℕ}
     (hf : ∀ k, 1 ≤ f k) (hL : ∀ k, 1 ≤ L k)

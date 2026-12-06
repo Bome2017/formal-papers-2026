@@ -26,7 +26,7 @@ This project formalizes all definitions, facts, remarks, lemmas, propositions, t
 | `MinimalOrders.lean` | Section 2 (`fact:chains_type`, `fact:type_fixed`, lines 180–239) | `IsTypeZero`, `IsTypeOm`, `IsTypemO`, `IsTypeOmO`, `isType_cases`, `normalization`, `IsNormalized`, `exists_almostEqual_parts_empty_or_infinite`, `exists_ascending_chain_iff`, `exists_descending_chain_iff`, `type_fixed_of_isTypeOm`, `type_fixed_of_isTypemO`, `type_fixed_of_isTypeOmO`, `infinite_minimal_linearOrder_orderIso`, `infinite_minimal_linearOrder_interdefinable` |
 | `NatSumDualMinimality.lean` | Section 2 (lines 187–188, 235–237) | `isMinimal_natSumDualStrictOrder` |
 | `MinimalOrderExamples.lean` | Section 2 (lines 187–188, 235–237) | `isTypeOm_nat_lt`, `isNormalized_nat_lt`, `isMinimal_natDualStrictOrder`, `isTypemO_natDual_lt`, `isTypeOmO_natSumDual_lt`, `unique_normalized_of_isTypeOm`, `unique_normalized_of_isTypemO`, `unique_normalized_of_isTypeOmO`, `fact2_8_exact_two_minimal_linearOrders` |
-| `TriangleOrder.lean` | Section 2 (line 230) | `TrianglePair`, `not_total_trianglePair`, `incompSet_trianglePair`, `incompSetEquivFin`, `orderInterprets_nat_trianglePair`, `isTypeOm_trianglePair`, `isMinimal_trianglePair` |
+| `TriangleOrder.lean` | Section 2 (line 230) | `TrianglePair`, `exists_incomparable_trianglePair`, `not_trichotomous_trianglePair`, `not_total_trianglePair`, `incompSet_trianglePair`, `incompSetEquivFin`, `orderInterprets_nat_trianglePair`, `isTypeOm_trianglePair`, `isMinimal_trianglePair` |
 | `TypeOmUniqueness.lean` | Section 3.1 (`lem:limits`–`thm:characterization`, lines 248–316) | `interpretsOmega_iff_isTypeOm_or_isTypemO`, `interpretsOmegaPlusDual_iff_isTypeOmO`, `finite_classes_and_eventually_isAntichain_of_infinite_quotient`, `omega_extends_of_isNormalized`, `omega_extends_cofinite`, `almostEqual_of_orderInterprets_nat`, `greatest_almostEqual_of_orderInterprets_nat`, `strictPlus`, `orderInterprets_nat_iff_eq_strictPlus`, `characterization_maximal_almostEqual_class` |
 | `PreorderIterates.lean` | Section 3.2 (`fact:order_preorder`–`lem:not_minimal`, lines 318–363) | `preorderOfStrictOrder`, `interpretsOmega_iff_exists_linear_preorder`, `preorderPlus`, `incompMax`, `preorderPlus_iff_or_incompMax`, `relStrictPart_le_relStrictPart_preorderPlus`, `preorderIter`, `total_of_eq_preorderPlus`, `natOrderFunLang`, `isMinimal_natOrderFun_iff_eventually_const_sub` |
 | `PreorderExtension.lean` | Section 3.2 (`prop:bounded_chains`–end of Sec. 3, lines 365–406) | `exists_uniform_bound_chains_incompSet`, `stabilizes_preorderIter_iff_interpretsOmega`, `reflClosureRel`, `normalization_relStrictPart_preorderIter_interpretsOmega`, `definable_strictOrder_of_orderInterprets`, `coarsest_equivalence_relIncomp_of_orderInterprets_nat` |
@@ -36,7 +36,6 @@ This project formalizes all definitions, facts, remarks, lemmas, propositions, t
 | `DimensionReduction.lean` | Section 5 (`prop:n_to_one`, lines 445–458) | `ofWholeDimOneStrictOrder`, `ofWholeDimOneOrder`, `exists_dim_one_interpretation_strictOrder_of_interpretable`, `exists_dim_one_interpretation_strictOrder_nat_of_interpretable`, `exists_dim_one_interpretation_order_of_interpretable`, `exists_dim_one_interpretation_order_nat_of_interpretable` |
 | `PureOrderTrace.lean` | Section 5 (`thm:stable_embedding`, lines 435–444) | `isTypeOm_lowerPart_strictOrder`, `definable_lowerPart_iff_exists_trace`, `definableRel₂_lowerPart_iff_exists_trace`, `isMinimal_lowerPart_strictOrder`, `stablyEmbedded_lowerPart_strictOrder` |
 | `StableEmbedding.lean` | Section 5 (`prop:interpretation_M_LM`, `thm:question_variants`, lines 459–480) | `subrelStructure`, `interpretsLinearOrder_of_lowerPart`, `Variant1`–`Variant4`, `variant1_iff_variant2`, `variant2_iff_variant4`, `variant3_iff_variant4`, `variant4_imp_variant1`, `question_variants_tfae` |
-| `Papers/arxiv_2609_36313.lean` | Umbrella export | Public import of all 18 modules above |
 
 ## Canonical Upstream Carriers
 
@@ -52,4 +51,4 @@ This project formalizes all definitions, facts, remarks, lemmas, propositions, t
 
 ## Verification
 
-Scoped verification targets the umbrella `'Papers.arxiv_2609_36313'`, checking compilation, linter hygiene, `module-system`, and axiom usage (`propext`, `Classical.choice`, `Quot.sound` only).
+Scoped verification targets the Lake library `Papers_arxiv_2609_36313` (all 18 modules in `Papers/arxiv_2609_36313/`), checking compilation, linter hygiene, `module-system`, and axiom usage (standard Lean axioms `propext`, `Classical.choice`, `Quot.sound` only).

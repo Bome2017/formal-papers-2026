@@ -43,8 +43,8 @@ $\mathbb{F}_q$, maximum computation rate $R^*$, and protocol composition primiti
 
 ## Source correspondence
 
-Corresponds to Section 2 (`System Model`, equations `rx`, `det`, `dec`, `rate`) and the cut-set
-functional $\overline{R}$ in Section 3.1 (`eq:cut`) of `arXiv:2602.22482v1`.
+Corresponds to Section 2 (`System Model`, Eqs. (2)–(5), `main.tex:105–154`) and the cut-set
+functional $\overline{R}$ in Section 3.1 (Eq. (6), `main.tex:191`) of `arXiv:2602.22482v1`.
 
 ## Formalization Notes
 
@@ -201,7 +201,7 @@ lemma tx_eq {V : Type*} (N : Network V) {F : Type*} {L n : ℕ}
     (W : V → Fin L → F) (t : ℕ) (ht : t < n) (i j : V) :
     tx N encode W t ht i j =
       encode ⟨t, ht⟩ i (W i) (fun s k ↦ tx N encode W s.val (s.isLt.trans ht) k i) j := by
-  rw [tx]
+  rw [tx.eq_1 N]
 
 /-- A causal zero-error All-Reduce protocol on network `N` over finite field `F` computing `L`
 sum instances in `n` network uses. -/

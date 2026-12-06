@@ -31,8 +31,8 @@ groups (`OrderedRankOne`) with the orientation-reversing isomorphism $x \mapsto 
 of the arithmetic topos $\widehat{\mathbb{N}^\times_0}$ (`ArithToposPoint`), establish the
 bijection $\mathrm{Pts}(\widehat{\mathbb{N}^\times}) \simeq \mathrm{Pic}(\mathrm{Spec}\,\mathbf{Z})$
 and the commutative triangle, and construct the Jacobian decomposition
-(`JacSpecZBar`, ) and extended commutative diagram (`extArithTheta`, `jacTheta`,
-`extArithKappa`) over `GlobalCurveSpace`.
+(`JacSpecZBar`, Eq. (2), `CC.tex:196`) and extended commutative diagram (`extArithTheta`,
+`jacTheta`, `extArithKappa`) over `GlobalCurveSpace`.
 
 ## Main declarations
 
@@ -76,13 +76,13 @@ and the commutative triangle, and construct the Jacobian decomposition
 ## Source correspondence
 
 Citing `CC.tex` (`arXiv:2609.00299`):
-- Section 1 (, lines 154–170): `Papers.arxiv_2609_00299.zInvP`,
+- Section 1 (Eq. (1), `CC.tex:154-170`): `Papers.arxiv_2609_00299.zInvP`,
   `Papers.arxiv_2609_00299.RankOneSubgroup`, `Papers.arxiv_2609_00299.PicSpecZ`,
   `Papers.arxiv_2609_00299.OrderedRankOne`, `Papers.arxiv_2609_00299.ArithToposPoint`,
   `Papers.arxiv_2609_00299.orderedRankOneQuotientEquivPicSpecZ`,
   `Papers.arxiv_2609_00299.arithTheta`, `Papers.arxiv_2609_00299.picardTheta`,
   `Papers.arxiv_2609_00299.arithKappa`, `Papers.arxiv_2609_00299.arithKappa_comp_arithTheta`.
-- Section 1 (, lines 172–247):
+- Section 1 (Eq. (2) and Eq. (3), `CC.tex:172-247`):
   `Papers.arxiv_2609_00299.JacSpecZBar`, `Papers.arxiv_2609_00299.OrderedRankOne.negOrderIso`,
   `Papers.arxiv_2609_00299.linearOrder_rankOneSubgroup_eq_standard_or_reversed`.
 - Section 1 (extended diagram, lines 261–310): `Papers.arxiv_2609_00299.ExtendedArithToposPoint`,
@@ -100,7 +100,7 @@ Citing `CC.tex` (`arXiv:2609.00299`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -113,7 +113,7 @@ open CategoryTheory Set
 /-- The additive subgroup $\mathbb{Z}[1/p] \subseteq \mathbb{Q}$ of rational numbers with
 powers of $p$ in the denominator, defined multiplication-first so that at $p = 0$ it evaluates
 cleanly to $\mathbb{Z} \subseteq \mathbb{Q}$. -/
-def zInvP (p : ℕ) : AddSubgroup ℚ where
+@[expose] def zInvP (p : ℕ) : AddSubgroup ℚ where
   carrier := {q : ℚ | ∃ a : ℤ, ∃ k : ℕ, (p : ℚ) ^ k ≠ 0 ∧ q * (p : ℚ) ^ k = (a : ℚ)}
   zero_mem' := ⟨0, 0, by simp, by simp⟩
   add_mem' := by
@@ -154,7 +154,7 @@ theorem mem_zInvP_zero_iff {q : ℚ} :
   · exact False.elim (hk (by simp [zero_pow hk0]))
 
 /-- Explicit additive group isomorphism `zInvP 0 ≃+ ℤ`. -/
-def zInvPZeroEquivInt : zInvP 0 ≃+ ℤ where
+@[expose] def zInvPZeroEquivInt : zInvP 0 ≃+ ℤ where
   toFun x := x.1.num
   invFun a := ⟨(a : ℚ), mem_zInvP_zero_iff.2 ⟨a, rfl⟩⟩
   left_inv x := by
@@ -305,7 +305,7 @@ theorem zInvP_addEquiv_iff {p q : ℕ} (hp : p.Prime) (hq : q.Prime) :
 
 /-- A nontrivial additive subgroup $H \subseteq \mathbb{Q}$ ($H \neq \{0\}$), hence a rank-one
 torsion-free abelian group. -/
-def RankOneSubgroup : Type :=
+@[expose] def RankOneSubgroup : Type :=
   {H : AddSubgroup ℚ // H ≠ ⊥}
 
 /-- Unfolding identity for `RankOneSubgroup`. -/
@@ -407,7 +407,7 @@ theorem rankOneSubgroup_pos_commensurable (H : RankOneSubgroup) {a b : H}
     rw [Int.toNat_of_nonneg hm_pos.le, Int.toNat_of_nonneg hn_pos.le, hrel]
 
 /-- Isomorphism equivalence relation on `RankOneSubgroup`. -/
-def rankOneSubgroupSetoid : Setoid RankOneSubgroup where
+@[expose] def rankOneSubgroupSetoid : Setoid RankOneSubgroup where
   r H₁ H₂ := Nonempty (H₁.1 ≃+ H₂.1)
   iseqv :=
     ⟨fun _ ↦ ⟨AddEquiv.refl _⟩, fun ⟨e⟩ ↦ ⟨e.symm⟩, fun ⟨e₁⟩ ⟨e₂⟩ ↦ ⟨e₁.trans e₂⟩⟩
@@ -419,11 +419,11 @@ theorem rankOneSubgroupSetoid_r_iff (H₁ H₂ : RankOneSubgroup) :
 
 /-- The Picard monoid $\mathrm{Pic}(\mathrm{Spec}\,\mathbf{Z})$, realized as isomorphism classes of
 rank-one torsion-free abelian groups `RankOneSubgroup`. -/
-def PicSpecZ : Type :=
+@[expose] def PicSpecZ : Type :=
   Quotient rankOneSubgroupSetoid
 
 /-- The localization subgroup `zInvP p` packaged as a `RankOneSubgroup`. -/
-def zInvPRankOne (p : ℕ) : RankOneSubgroup :=
+@[expose] def zInvPRankOne (p : ℕ) : RankOneSubgroup :=
   ⟨zInvP p, zInvP_ne_bot p⟩
 
 /-- Unfolding identity for `zInvPRankOne`. -/
@@ -437,7 +437,7 @@ theorem zInvPRankOne_val (p : ℕ) : (zInvPRankOne p).1 = zInvP p :=
 
 /-- The generic point $[\mathbb{Z}] \in \mathrm{Pic}(\mathrm{Spec}\,\mathbf{Z})$ represented by
 `zInvP 0`. -/
-def picInt : PicSpecZ :=
+@[expose] def picInt : PicSpecZ :=
   Quotient.mk rankOneSubgroupSetoid (zInvPRankOne 0)
 
 /-- Unfolding identity for `picInt`. -/
@@ -447,7 +447,7 @@ theorem picInt_def :
 
 /-- The prime point $[\mathbb{Z}[1/p]] \in \mathrm{Pic}(\mathrm{Spec}\,\mathbf{Z})$ attached to
 a prime natural number $p$. -/
-def picZInvP (p : ℕ) (_hp : p.Prime) : PicSpecZ :=
+@[expose] def picZInvP (p : ℕ) (_hp : p.Prime) : PicSpecZ :=
   Quotient.mk rankOneSubgroupSetoid (zInvPRankOne p)
 
 /-- Unfolding identity for `picZInvP`. -/
@@ -598,7 +598,7 @@ theorem OrderedRankOneElem.le_iff_of_false {G : OrderedRankOne} (hs : G.sign = f
   simp [OrderedRankOneElem.le_iff, hs]
 
 /-- Positive cone $H_+ = \{x \in H \mid 0 \le_G x\}$ associated to `G : OrderedRankOne`. -/
-def OrderedRankOne.positiveCone (G : OrderedRankOne) : AddSubmonoid G.subgroup where
+@[expose] def OrderedRankOne.positiveCone (G : OrderedRankOne) : AddSubmonoid G.subgroup where
   carrier := {x : G.subgroup | if G.sign then 0 ≤ x.1 else x.1 ≤ 0}
   zero_mem' := by cases G.sign <;> simp
   add_mem' := by
@@ -626,15 +626,15 @@ theorem OrderedRankOne.positiveCone_false {G : OrderedRankOne} (hs : G.sign = fa
   simp [OrderedRankOne.positiveCone, hs]
 
 /-- The standard ordering (`≤`) on `H : RankOneSubgroup`. -/
-def OrderedRankOne.standard (H : RankOneSubgroup) : OrderedRankOne :=
+@[expose] def OrderedRankOne.standard (H : RankOneSubgroup) : OrderedRankOne :=
   ⟨H, true⟩
 
 /-- The reversed ordering (`≥`) on `H : RankOneSubgroup`. -/
-def OrderedRankOne.reversed (H : RankOneSubgroup) : OrderedRankOne :=
+@[expose] def OrderedRankOne.reversed (H : RankOneSubgroup) : OrderedRankOne :=
   ⟨H, false⟩
 
 /-- Flipping the orientation sign of an `OrderedRankOne`. -/
-def OrderedRankOne.flip (G : OrderedRankOne) : OrderedRankOne :=
+@[expose] def OrderedRankOne.flip (G : OrderedRankOne) : OrderedRankOne :=
   ⟨G.subgroup, !G.sign⟩
 
 @[simp]
@@ -649,7 +649,7 @@ theorem OrderedRankOne.flip_sign (G : OrderedRankOne) :
 
 /-- The sign-reversal map $x \mapsto -x$ gives an order-preserving additive isomorphism
 `G ≃+o G.flip` between the two orientations on a rank-one subgroup. -/
-def OrderedRankOne.negOrderIso (G : OrderedRankOne) : G ≃+o G.flip where
+@[expose] def OrderedRankOne.negOrderIso (G : OrderedRankOne) : G ≃+o G.flip where
   toFun x := ⟨-x.val⟩
   invFun x := ⟨-x.val⟩
   left_inv x := OrderedRankOneElem.ext (neg_neg x.val)
@@ -673,7 +673,7 @@ theorem OrderedRankOne.flip_standard (H : RankOneSubgroup) :
 
 /-- The sign-reversal map $x \mapsto -x$ gives an order-preserving additive isomorphism between
 the standard ordering and the reversed ordering on `H : RankOneSubgroup`. -/
-def OrderedRankOne.negOrderIsoStandardToReversed (H : RankOneSubgroup) :
+@[expose] def OrderedRankOne.negOrderIsoStandardToReversed (H : RankOneSubgroup) :
     OrderedRankOne.standard H ≃+o OrderedRankOne.reversed H :=
   (OrderedRankOne.standard H).negOrderIso
 
@@ -790,7 +790,7 @@ theorem nonempty_orderAddMonoidIso_iff (G₁ G₂ : OrderedRankOne) :
   ⟨fun ⟨e⟩ ↦ addEquiv_of_orderAddMonoidIso e, fun ⟨e⟩ ↦ orderAddMonoidIso_of_addEquiv e⟩
 
 /-- Order-preserving additive isomorphism equivalence relation on `OrderedRankOne`. -/
-def orderedRankOneSetoid : Setoid OrderedRankOne where
+@[expose] def orderedRankOneSetoid : Setoid OrderedRankOne where
   r G₁ G₂ := Nonempty (G₁ ≃+o G₂)
   iseqv :=
     ⟨fun _ ↦ ⟨OrderAddMonoidIso.refl _⟩, fun ⟨e⟩ ↦ ⟨e.symm⟩, fun ⟨e₁⟩ ⟨e₂⟩ ↦ ⟨e₁.trans e₂⟩⟩
@@ -803,11 +803,11 @@ theorem orderedRankOneSetoid_r_iff (G₁ G₂ : OrderedRankOne) :
 /-- Points of the arithmetic topos $\widehat{\mathbb{N}^\times_0}$: either the base point $\{0\}$
 (`none`) or an order-isomorphism class of ordered rank-one torsion-free abelian groups
 (`some [H, ≤]`). -/
-def ArithToposPoint : Type :=
+@[expose] def ArithToposPoint : Type :=
   Option (Quotient orderedRankOneSetoid)
 
 /-- The base point $\{0\} \in \widehat{\mathbb{N}^\times_0}$. -/
-def basePointZero : ArithToposPoint :=
+@[expose] def basePointZero : ArithToposPoint :=
   none
 
 /-- Unfolding identity for `basePointZero`. -/
@@ -815,7 +815,7 @@ theorem basePointZero_def : basePointZero = (none : ArithToposPoint) :=
   rfl
 
 /-- Point of $\widehat{\mathbb{N}^\times_0}$ determined by an ordered rank-one group `G`. -/
-def orderedRankOnePoint (G : OrderedRankOne) : ArithToposPoint :=
+@[expose] def orderedRankOnePoint (G : OrderedRankOne) : ArithToposPoint :=
   some (Quotient.mk orderedRankOneSetoid G)
 
 /-- Unfolding identity for `orderedRankOnePoint`. -/
@@ -833,7 +833,7 @@ theorem orderedRankOnePoint_flip (G : OrderedRankOne) :
 /-- Canonical bijection $\mathrm{Pts}(\widehat{\mathbb{N}^\times}) \stackrel{\sim}{\longrightarrow}
 \mathrm{Pic}(\mathrm{Spec}\,\mathbf{Z})$ between non-zero points of the arithmetic topos and
 isomorphism classes of rank-one subgroups. -/
-def orderedRankOneQuotientEquivPicSpecZ : Quotient orderedRankOneSetoid ≃ PicSpecZ where
+@[expose] def orderedRankOneQuotientEquivPicSpecZ : Quotient orderedRankOneSetoid ≃ PicSpecZ where
   toFun := Quotient.lift (fun G ↦ Quotient.mk rankOneSubgroupSetoid G.subgroup) fun G₁ G₂ h ↦
     Quotient.sound ((nonempty_orderAddMonoidIso_iff G₁ G₂).1 h)
   invFun := Quotient.lift (fun H ↦ Quotient.mk orderedRankOneSetoid (OrderedRankOne.standard H))
@@ -859,7 +859,7 @@ theorem orderedRankOneQuotientEquivPicSpecZ_symm_mk (H : RankOneSubgroup) :
 
 /-- The standardly ordered localization group $(\mathbb{Z}[1/p], \mathbb{Z}[1/p]_{\ge 0})$ as an
 `OrderedRankOne`. -/
-def zInvPOrdered (p : ℕ) : OrderedRankOne :=
+@[expose] def zInvPOrdered (p : ℕ) : OrderedRankOne :=
   OrderedRankOne.standard (zInvPRankOne p)
 
 /-- Unfolding identity for `zInvPOrdered`. -/
@@ -878,7 +878,7 @@ theorem mem_zInvPNonneg_iff_nonneg_zInvPOrdered (p : ℕ) (x : zInvPOrdered p) :
 
 /-- The point of $\widehat{\mathbb{N}^\times_0}$ attached to a prime $p$, given by
 $(\mathbb{Z}[1/p], \mathbb{Z}[1/p]_{\ge 0})$. -/
-def zInvPOrderedPoint (p : ℕ) (_hp : p.Prime) : ArithToposPoint :=
+@[expose] def zInvPOrderedPoint (p : ℕ) (_hp : p.Prime) : ArithToposPoint :=
   orderedRankOnePoint (zInvPOrdered p)
 
 /-- Unfolding identity for `zInvPOrderedPoint`. -/
@@ -997,7 +997,7 @@ theorem linearOrder_rankOneSubgroup_eq_orderedRankOne (H : RankOneSubgroup)
 /-- The map $\Theta : \mathrm{Spec}\,\mathbf{Z} \to \widehat{\mathbb{N}^\times_0}$ sending the
 generic point $(0)$ to $\{0\}$ (`basePointZero`) and each closed prime point $(p)$ to
 $(\mathbb{Z}[1/p], \mathbb{Z}[1/p]_{\ge 0})$ (`zInvPOrderedPoint p hp`). -/
-def arithTheta (x : PrimeSpectrum ℤ) : ArithToposPoint := by
+@[expose] def arithTheta (x : PrimeSpectrum ℤ) : ArithToposPoint := by
   classical
   exact if h : x = botPoint then basePointZero
     else
@@ -1036,7 +1036,7 @@ theorem arithTheta_primePoint (p : ℕ) (hp : p.Prime) :
 /-- The map $\theta : \mathrm{Spec}\,\mathbf{Z} \to \mathrm{Pic}(\mathrm{Spec}\,\mathbf{Z})$
 sending the generic point $(0)$ to $[\mathbb{Z}]$ (`picInt`) and each closed prime point $(p)$ to
 $[\mathbb{Z}[1/p]]$ (`picZInvP p hp`). -/
-def picardTheta (x : PrimeSpectrum ℤ) : PicSpecZ := by
+@[expose] def picardTheta (x : PrimeSpectrum ℤ) : PicSpecZ := by
   classical
   exact if h : x = botPoint then picInt
     else
@@ -1090,7 +1090,7 @@ theorem picardTheta_injective : Function.Injective picardTheta := by
 /-- The map $\kappa : \widehat{\mathbb{N}^\times_0} \to \mathrm{Pic}(\mathrm{Spec}\,\mathbf{Z})$
 extending `orderedRankOneQuotientEquivPicSpecZ` by sending `basePointZero` ($\{0\}$) to `picInt`
 ($[\mathbb{Z}]$). -/
-def arithKappa : ArithToposPoint → PicSpecZ
+@[expose] def arithKappa : ArithToposPoint → PicSpecZ
   | none => picInt
   | some q => orderedRankOneQuotientEquivPicSpecZ q
 
@@ -1165,7 +1165,7 @@ theorem extendedArithToposPoint_def : ExtendedArithToposPoint = (ArithToposPoint
 /-- Canonical horizontal section $\widehat{\mathbb{N}^\times_0} \hookrightarrow
 \widehat{\mathbb{N}^\times_0} \times [\mathbb{P}^1_{\mathbf{F}_1}/\langle\alpha\rangle]$ at
 archimedean coordinate `b : Prop` (`True` = $\eta_\infty$, `False` = $\gamma$). -/
-def arithToposSection (b : Prop) (x : ArithToposPoint) : ExtendedArithToposPoint :=
+@[expose] def arithToposSection (b : Prop) (x : ArithToposPoint) : ExtendedArithToposPoint :=
   (x, b)
 
 @[simp]
@@ -1176,7 +1176,7 @@ theorem arithToposSection_apply (b : Prop) (x : ArithToposPoint) :
 /-- Canonical horizontal section $\mathrm{Pic}(\mathrm{Spec}\,\mathbf{Z}) \hookrightarrow
 \mathrm{Jac}(\overline{\mathrm{Spec}\,\mathbf{Z}})$ at archimedean coordinate `b : Prop`
 (`True` = nontrivial seminorm, `False` = trivial seminorm). -/
-def picardSection (b : Prop) (c : PicSpecZ) : JacSpecZBar :=
+@[expose] def picardSection (b : Prop) (c : PicSpecZ) : JacSpecZBar :=
   (c, b)
 
 @[simp]
@@ -1219,7 +1219,7 @@ private lemma globalCurveSetoid_eq_cases {a b : PrimeSpectrum ℤ ⊕ Prop}
 \widehat{\mathbb{N}^\times_0} \times [\mathbb{P}^1_{\mathbf{F}_1}/\langle\alpha\rangle]$ sending
 each finite point `toFin x` to `(arithTheta x, True)` and the archimedean point `inftyPoint` to
 `(basePointZero, False)`, glued cleanly along `toFin botPoint = toInf True`. -/
-def extArithTheta : GlobalCurveSpace → ExtendedArithToposPoint :=
+@[expose] def extArithTheta : GlobalCurveSpace → ExtendedArithToposPoint :=
   Quotient.lift
     (Sum.elim (fun x ↦ (arithTheta x, True)) (fun q ↦ (basePointZero, q)))
     (by
@@ -1273,7 +1273,7 @@ theorem extArithTheta_etaGlobal :
 /-- The extended Jacobian map $\tilde{\theta} : \overline{\mathrm{Spec}\,\mathbf{Z}} \to
 \mathrm{Jac}(\overline{\mathrm{Spec}\,\mathbf{Z}})$ sending `toFin x` to `(picardTheta x, True)`
 and `inftyPoint` to `(picInt, False)`. -/
-def jacTheta : GlobalCurveSpace → JacSpecZBar :=
+@[expose] def jacTheta : GlobalCurveSpace → JacSpecZBar :=
   Quotient.lift
     (Sum.elim (fun x ↦ (picardTheta x, True)) (fun q ↦ (picInt, q)))
     (by
@@ -1351,7 +1351,7 @@ theorem jacTheta_injective : Function.Injective jacTheta := by
 
 /-- The extended projection $\tilde{\kappa} = \kappa \times \pi : \mathscr{S}_0 \to
 \mathrm{Jac}(\overline{\mathrm{Spec}\,\mathbf{Z}})$. -/
-def extArithKappa : ExtendedArithToposPoint → JacSpecZBar :=
+@[expose] def extArithKappa : ExtendedArithToposPoint → JacSpecZBar :=
   Prod.map arithKappa id
 
 /-- Unfolding identity for `extArithKappa`. -/

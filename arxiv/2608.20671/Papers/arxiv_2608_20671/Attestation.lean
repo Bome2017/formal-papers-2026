@@ -58,18 +58,17 @@ This module formalizes Section 3, Section 5.1, and Section 6 of Takuma Imamura,
 ## Source correspondence
 
 - `main.tex` (`arXiv:2608.20671v1`):
-  - `\label{sec:source2meas}` (lines 341–385), `\label{sec:tpm}` (lines 458–508), and
-    `\label{sec:nitro}` (lines 509–562): `sourceToMeasurement`, `sourceToMeasurement_id`,
+  - Section 3.2 (lines 341–385), Section 3.3 (lines 458–508), and
+    Section 3.4 (lines 509–562): `sourceToMeasurement`, `sourceToMeasurement_id`,
     `sourceToMeasurement_reproducible`.
-  - `\label{sec:reference-value-derivation}` (lines 308–325) & `\label{sec:security}`
-    (lines 326–340): `exists_mutual_attestation_fixed_point`,
-    `effective_mutual_attestation_fixed_point`, `two_node_mutual_attestation_sound`,
-    `emitted_two_node_mutual_attestation_sound`.
-  - `\label{sec:intrinsic}` (lines 563–582): `intrinsic_self_deployment_verification`,
+  - Section 3 (lines 308–325) and Section 3.1 (lines 326–340):
+    `exists_mutual_attestation_fixed_point`, `effective_mutual_attestation_fixed_point`,
+    `two_node_mutual_attestation_sound`, `emitted_two_node_mutual_attestation_sound`.
+  - Section 3.5 (lines 563–582): `intrinsic_self_deployment_verification`,
     `intrinsic_single_node_auditability`.
-  - `\label{sec:offload}` (lines 690–711): `offloaded_ccp_appraisal_sound`,
+  - Section 5.1 (lines 690–711): `offloaded_ccp_appraisal_sound`,
     `offloaded_ccp_rejects_mismatch`.
-  - `\label{sec:common-image}` (lines 988–1027): `common_image_unary_fixed_point`,
+  - Section 6 (`Common-image deployments`, lines 988–1027): `common_image_unary_fixed_point`,
     `common_image_role_fixed_point`.
 
 ## Formalization Notes
@@ -87,7 +86,7 @@ namespace Papers.arxiv_2608_20671
 
 /-- The source-to-measurement correspondence $\mu \circ \beta : \mathrm{Source} \to
 \mathrm{Measurement}$ mapping source code $e$ to the measurement $\mu(\beta(e))$ of its built
-artifact $\beta(e)$ (`\label{sec:source2meas}`, line 347). -/
+artifact $\beta(e)$ (Section 3.2, line 347). -/
 def sourceToMeasurement {Source Artifact Measurement : Type*}
     (μ : Artifact → Measurement) (β : Source → Artifact) : Source → Measurement :=
   μ ∘ β
@@ -105,7 +104,7 @@ theorem sourceToMeasurement_apply {Source Artifact Measurement : Type*}
     sourceToMeasurement μ β e = μ (β e) := by
   rfl
 
-/-- In a source-code deployment ($\beta = \mathrm{id}$, Section 3.3 `\label{sec:tpm}`), the
+/-- In a source-code deployment ($\beta = \mathrm{id}$, Section 3.3), the
 source-to-reference map reduces directly to the source measurement procedure $\mu$. -/
 @[simp]
 theorem sourceToMeasurement_id {Source Measurement : Type*} (μ : Source → Measurement) :
@@ -152,7 +151,7 @@ private lemma computable_fin_append_nat {a b : ℕ} :
       simp [Fin.append_right]).to_comp
 
 /-- **Mutual Attestation Reference-Value Bootstrapping (Existence Form)**
-(`\label{sec:reference-value-derivation}`, lines 311–322):
+(Section 3, lines 311–322):
 under Assumptions (i)–(iii), for any acceptable numbering `φn` of $\mathcal{P}^{(n)}$, any
 computable source-to-measurement functions `refVal j = μ_j ∘ β_j : ℕ → ℕ` (`j < k`), and any
 computable node attestation behaviors `behavior i : (Fin k → ℕ) → (Fin n → ℕ) →. ℕ`, there exists
@@ -172,7 +171,7 @@ theorem exists_mutual_attestation_fixed_point {n k : ℕ}
   exact hφn.exists_simultaneous_fixed_point hf
 
 /-- **Mutual Attestation Reference-Value Bootstrapping (Effective Construction)**
-(`\label{sec:reference-value-derivation}`, line 319):
+(Section 3, line 319):
 given acceptable numberings `φn` of $\mathcal{P}^{(n)}$ and `φkn` of $\mathcal{P}^{(k+n)}$ and
 computable source-to-measurement functions `refVal j : ℕ → ℕ` (`j < k`), there exists a total
 computable compiler `compile : (Fin k → ℕ) → (Fin k → ℕ)` turning any tuple of behavior indices
@@ -252,7 +251,7 @@ theorem effective_mutual_attestation_fixed_point {n k : ℕ}
     ext r; simp [Fin.append_right]
   rw [h1, h2]
 
-/-- **Two-Node Mutual Appraisal Soundness** (`\label{sec:security}`, lines 333–337):
+/-- **Two-Node Mutual Appraisal Soundness** (Section 3.1, lines 333–337):
 when two nodes $A$ (`0 : Fin 2`) and $B$ (`1 : Fin 2`) derive each other's reference values
 $r_B = \mu_B(\beta_B(e_B))$ and $r_A = \mu_A(\beta_A(e_A))$ from their fixed-point solution
 `e : Fin 2 → Source` and appraise reported measurements $(m_A, m_B)$ against $(r_A, r_B)$,
@@ -284,7 +283,7 @@ theorem emitted_two_node_mutual_attestation_sound {Artifact Measurement : Type*}
 
 /-! ### Intrinsic Verifiability and Single-Node Auditability -/
 
-/-- **Intrinsic Self-Deployment Check** (`\label{sec:intrinsic}`, lines 571–574):
+/-- **Intrinsic Self-Deployment Check** (Section 3.5, lines 571–574):
 given a transpiled node `src_i = emittedNode τ i`, node `i` reconstructs its own source via
 `renderSource src_i (τ.nodeId i) = some src_i`, computes `(μ ∘ β)(src_i)`, and verifies that
 its own attestation evidence `ev_i` matches `(μ ∘ β)(emittedNode τ i)`. -/
@@ -296,7 +295,7 @@ theorem intrinsic_self_deployment_verification {k : ℕ} {Artifact Measurement :
       ev = μ (β (emittedNode τ i)) := by
   simp [sourceToMeasurement_apply, eq_comm]
 
-/-- **Intrinsic Single-Node Family Reconstruction & Auditability** (`\label{sec:intrinsic}`,
+/-- **Intrinsic Single-Node Family Reconstruction & Auditability** (Section 3.5,
 lines 575–578): any node `i` or external auditor holding a single emitted node
 `emittedNode τ i` reconstructs the exact source `emittedNode τ j` and derives the exact reference
 measurement `(μ_j ∘ β_j)(emittedNode τ j)` for every node `j : Fin k` in the family without
@@ -311,7 +310,7 @@ theorem intrinsic_single_node_auditability {k : ℕ} {Artifact Measurement : Typ
 
 /-! ### Offloaded Builds & Common Image -/
 
-/-- **Offloaded Attestable-Build Appraisal Soundness** (`\label{sec:offload}`, lines 696–705):
+/-- **Offloaded Attestable-Build Appraisal Soundness** (Section 5.1, lines 696–705):
 when a node reconstructs peer `j`'s source `emittedNode τ j` from `emittedNode τ i`, verifies a
 Confidential Computing Proof `verifyCCP s claimedRef proof` under a sound CCP verifier
 (`∀ s r π, verifyCCP s r π → r = sourceToMeasurement μ β s`), and accepts the peer's reported
@@ -335,7 +334,7 @@ theorem offloaded_ccp_appraisal_sound {k : ℕ} {Artifact Measurement Proof : Ty
   subst hs_eq
   rw [hmatch, hsound _ claimedRef proof hccp, sourceToMeasurement_apply]
 
-/-- **Offloaded Attestable-Build Forged/Mismatched Pair Rejection** (`\label{sec:offload}`,
+/-- **Offloaded Attestable-Build Forged/Mismatched Pair Rejection** (Section 5.1,
 line 703): under a sound CCP verifier, any `(claimedRef, proof)` pair supplied by an untrusted
 third party with `claimedRef ≠ μ (β (emittedNode τ j))` is rejected by node `i`. -/
 theorem offloaded_ccp_rejects_mismatch {k : ℕ} {Artifact Measurement Proof : Type*}
@@ -354,7 +353,7 @@ theorem offloaded_ccp_rejects_mismatch {k : ℕ} {Artifact Measurement Proof : T
   subst hs_eq
   exact hmismatch ((hsound _ claimedRef proof hccp).trans (sourceToMeasurement_apply μ β _))
 
-/-- **Common-Image Unary Fixed-Point Reduction** (`\label{sec:common-image}`, lines 993–996):
+/-- **Common-Image Unary Fixed-Point Reduction** (Section 6, lines 993–996):
 when all nodes execute a single common program $e$ whose behavior depends on the common
 measurement `meas e = (μ ∘ β)(e)`, the bootstrapping requirement reduces to the unary equation
 $\varphi^{(n)}_e = f(\mu(\beta(e)), -)$, which admits a solution $e \in \mathbb{N}$ by Kleene's
@@ -366,7 +365,7 @@ theorem common_image_unary_fixed_point {n : ℕ}
     ∃ e : ℕ, φn e = f (meas e) :=
   hφn.exists_fixed_point (hf.comp (hmeas.comp Computable.fst) Computable.snd)
 
-/-- **Common-Image Multi-Role Fixed-Point Reduction** (`\label{sec:common-image}`,
+/-- **Common-Image Multi-Role Fixed-Point Reduction** (Section 6,
 lines 1003–1012): when a single common program $e$ combines all node roles via a role selector
 $\rho \in \mathbb{N}$, the equation $\varphi^{(1+n)}_e(\rho, \vec{x}) = f(m(e), \rho, \vec{x})$
 with common reference measurement $m(e) = (\mu \circ \beta)(e)$ admits a solution $e \in \mathbb{N}$

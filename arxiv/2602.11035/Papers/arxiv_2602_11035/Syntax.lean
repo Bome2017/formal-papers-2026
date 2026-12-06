@@ -68,7 +68,7 @@ def StateEffectFree (S : Signature.{u}) : Prop :=
 
 /-- Characterization of `StateEffectFree`. -/
 theorem stateEffectFree_iff (S : Signature.{u}) :
-    S.StateEffectFree ↔ ∀ g : S.Gen, 0 < S.dom g ∧ 0 < S.cod g := Iff.rfl
+    S.StateEffectFree ↔ ∀ g : S.Gen, 0 < S.dom g ∧ 0 < S.cod g := by rfl
 
 /-- Every generator in a state-and-effect-free signature has positive domain. -/
 theorem StateEffectFree.dom_pos {S : Signature.{u}} (hS : S.StateEffectFree) (g : S.Gen) :
@@ -399,44 +399,43 @@ def fill (K : Context S r s) (t : Term S) (hr : t.dom = r) (hs : t.cod = s) : Te
   ⟨K.raw.fill t.raw, RawContext.fill_wellFormed K.wf t.wf hr hs⟩
 
 @[simp] theorem fill_raw (K : Context S r s) (t : Term S) (hr : t.dom = r) (hs : t.cod = s) :
-    (K.fill t hr hs).raw = K.raw.fill t.raw := by
-  rfl
+    (K.fill t hr hs).raw = K.raw.fill t.raw := by rfl
 
 theorem fill_hole (t : Term S) (hr : t.dom = r) (hs : t.cod = s) :
     (Context.mk .hole trivial).fill t hr hs = t := by
-  ext; rfl
+  cases t; ext; rfl
 
 theorem fill_dom (K : Context S r s) (t : Term S) (hr : t.dom = r) (hs : t.cod = s) :
     (K.fill t hr hs).dom = K.raw.dom S r s :=
-  RawContext.fill_dom hr
+  RawContext.fill_dom (K := K.raw) hr
 
 theorem fill_cod (K : Context S r s) (t : Term S) (hr : t.dom = r) (hs : t.cod = s) :
     (K.fill t hr hs).cod = K.raw.cod S r s :=
-  RawContext.fill_cod hs
+  RawContext.fill_cod (K := K.raw) hs
 
 theorem fill_seqLeft (K : Context S r s) (v : Term S)
     (hcd : K.raw.cod S r s = v.dom) (t : Term S) (hr : t.dom = r) (hs : t.cod = s) :
     (Context.mk (.seqLeft K.raw v.raw) ⟨K.wf, v.wf, hcd⟩).fill t hr hs =
       Term.seq (K.fill t hr hs) v (by rw [fill_cod]; exact hcd) := by
-  ext; rfl
+  cases K; cases v; cases t; ext; rfl
 
 theorem fill_seqRight (u : Term S) (K : Context S r s)
     (hcd : u.cod = K.raw.dom S r s) (t : Term S) (hr : t.dom = r) (hs : t.cod = s) :
     (Context.mk (.seqRight u.raw K.raw) ⟨u.wf, K.wf, hcd⟩).fill t hr hs =
       Term.seq u (K.fill t hr hs) (by rw [fill_dom]; exact hcd) := by
-  ext; rfl
+  cases u; cases K; cases t; ext; rfl
 
 theorem fill_parLeft (K : Context S r s) (v : Term S)
     (t : Term S) (hr : t.dom = r) (hs : t.cod = s) :
     (Context.mk (.parLeft K.raw v.raw) ⟨K.wf, v.wf⟩).fill t hr hs =
       Term.par (K.fill t hr hs) v := by
-  ext; rfl
+  cases K; cases v; cases t; ext; rfl
 
 theorem fill_parRight (u : Term S) (K : Context S r s)
     (t : Term S) (hr : t.dom = r) (hs : t.cod = s) :
     (Context.mk (.parRight u.raw K.raw) ⟨u.wf, K.wf⟩).fill t hr hs =
       Term.par u (K.fill t hr hs) := by
-  ext; rfl
+  cases u; cases K; cases t; ext; rfl
 
 end Context
 
@@ -596,7 +595,7 @@ theorem id_par_par_id (a : ℕ) (u : Term S) (b : ℕ) :
 theorem par_id_par_right (u : Term S) (a b : ℕ) :
     ProEq S E (Term.par u (Term.par (Term.id a) (Term.id b)))
       (Term.par u (Term.id (a + b))) :=
-  .par_right (.symm (.id_par a b))
+  .par_congr (.refl u) (.symm (.id_par a b))
 
 /-- Derived identity: `(u ⊗ id_a) ⊗ id_b = u ⊗ id_{a+b}`. -/
 theorem par_id_id_right (u : Term S) (a b : ℕ) :

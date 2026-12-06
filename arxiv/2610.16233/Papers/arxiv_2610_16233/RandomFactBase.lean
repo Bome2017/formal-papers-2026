@@ -79,6 +79,7 @@ namespace Papers.arxiv_2610_16233
 section ThresholdClassification
 
 /-- Threshold acceptance indicator $\mathbf{1}\{t \ge \tau\}$ as a `Bool`. -/
+@[nolint defsWithUnderscore]
 noncomputable def acceptAtThreshold (τ t : ℝ) : Bool := decide (τ ≤ t)
 
 /-- Definitional unfolding of `acceptAtThreshold`. -/
@@ -112,6 +113,7 @@ section RecallAndFPR
 variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Conditional fact recall $\alpha_\tau = \mathbb P(T \ge \tau \mid U = \mathrm{true})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def factRecall (U : Ω → Bool) (T : Ω → ℝ) (P : Measure Ω) (τ : ℝ) : ℝ :=
   (P[|U ⁻¹' {true}]).real {ω | τ ≤ T ω}
 
@@ -121,6 +123,7 @@ theorem factRecall_def (U : Ω → Bool) (T : Ω → ℝ) (P : Measure Ω) (τ :
 
 /-- Conditional false-positive hallucination rate
 $\beta_\tau = \mathbb P(T \ge \tau \mid U = \mathrm{false})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def falsePositiveRate (U : Ω → Bool) (T : Ω → ℝ) (P : Measure Ω) (τ : ℝ) : ℝ :=
   (P[|U ⁻¹' {false}]).real {ω | τ ≤ T ω}
 
@@ -129,6 +132,7 @@ theorem falsePositiveRate_def (U : Ω → Bool) (T : Ω → ℝ) (P : Measure Ω
     falsePositiveRate U T P τ = (P[|U ⁻¹' {false}]).real {ω | τ ≤ T ω} := by rfl
 
 /-- Conditional precision $\mathbb P(U = \mathrm{true} \mid T \ge \tau)$ of accepted claims. -/
+@[nolint defsWithUnderscore]
 noncomputable def acceptedPrecision (U : Ω → Bool) (T : Ω → ℝ) (P : Measure Ω) (τ : ℝ) : ℝ :=
   (P[|T ⁻¹' Set.Ici τ]).real (U ⁻¹' {true})
 
@@ -329,6 +333,7 @@ end RecallAndFPR
 section AcceptedSets
 
 /-- Set of accepted coordinates $\widehat K_\tau = \{j \in \mathrm{Fin}\,N : t_j \ge \tau\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def acceptedSet {N : ℕ} (τ : ℝ) (t : Fin N → ℝ) : Finset (Fin N) :=
   Finset.univ.filter fun j ↦ τ ≤ t j
 

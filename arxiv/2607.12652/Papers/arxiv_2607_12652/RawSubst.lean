@@ -43,7 +43,7 @@ Supports simultaneous capture-avoiding substitutions $P\sigma$ in
 `sections/context_lemma.tex` (Section 4).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_12652.PiCalculus
 
@@ -52,7 +52,7 @@ namespace RawProc
 /-- Capture-avoiding simultaneous substitution on raw $\pi$-calculus processes.
 For bound names in `inp` and `res`, we rename to a fresh name avoiding the image of the
 remaining free names under `σ`. -/
-def subst (σ : Subst) : RawProc → RawProc
+@[expose] def subst (σ : Subst) : RawProc → RawProc
   | .zero => .zero
   | .inp x y P =>
       let w := freshName ((P.freeNames.erase y).image σ)

@@ -65,20 +65,22 @@ eigenvalue bounds, `(1/4)`-smoothness of `\mathcal{L}`, and `1`-smoothness of `\
 ## Source correspondence
 
 From `main.tex` (`arXiv:2602.18946v1`):
-* `\label{eq:logistic_loss}`: `sampleLoss`, `logisticLoss`.
-* `\label{assumption-gd}`: `IsLinearlySeparableWith`, `IsSeparableMargin`.
-* `\label{lem:Hessian-loss}`: `frobeniusNorm_lossHessian_le`, `eigenvalues_lossHessian_le`,
+* Eq. (1) (`main.tex:293-296`): `sampleLoss`, `logisticLoss`.
+* Assumption 3.1 (`main.tex:302-310`): `IsLinearlySeparableWith`, `IsSeparableMargin`.
+* Eq. (2) (`main.tex:313-317`): `frobeniusNorm_lossHessian_le`, `eigenvalues_lossHessian_le`,
   `hasLipschitzGrad_logisticLoss`.
-* `\label{log-l-smooth}`: `logLossHessian`, `posSemidef_inv_smul_lossHessian_sub_logLossHessian`,
+* Eq. (3) (`main.tex:322-324`): `logLossHessian`,
+  `posSemidef_inv_smul_lossHessian_sub_logLossHessian`,
   `posSemidef_one_sub_inv_smul_lossHessian`, `posSemidef_one_sub_logLossHessian`,
   `log_logisticLoss_smooth_descent`.
-* `\label{f-scaled-w}`: `logisticLoss_smul_wStar_le`, `logisticLoss_add_smul_wStar_le`.
-* `\label{self-bounded}`: `norm_sampleLossGrad_le_one`, `norm_sampleLossGrad_le_sampleLoss`,
+* Eq. (4) (`main.tex:328-331`): `logisticLoss_smul_wStar_le`, `logisticLoss_add_smul_wStar_le`.
+* Eq. (5) (`main.tex:333-336`): `norm_sampleLossGrad_le_one`, `norm_sampleLossGrad_le_sampleLoss`,
   `norm_lossGrad_le_one`, `norm_lossGrad_le_logisticLoss`.
 
 ## Formalization Notes
 
-None.
+* `main.tex` indexes datapoints `i \in [1, n]` and divides by `n`, implicitly assuming `n \ge 1`.
+  Results involving non-empty sums or division by `n` carry the explicit hypothesis `hn : 0 < n`.
 -/
 
 public section
@@ -94,6 +96,7 @@ namespace Papers.arxiv_2602_18946
 
 /-- Per-sample logistic loss `\ln(1 + \exp(-y \langle x, w \rangle))`, defined via
 `Optimization.logisticLoss`. -/
+@[nolint defsWithUnderscore]
 def sampleLoss {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (y : ℝ)
     (w : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Optimization.logisticLoss x y w
@@ -101,6 +104,7 @@ def sampleLoss {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (y : ℝ)
 /-- Empirical logistic loss
 `\frac{1}{n} \sum_{i=1}^n \ln(1 + \exp(-y_i \langle x_i, w \rangle))`, defined via
 `Optimization.finAvg`. -/
+@[nolint defsWithUnderscore]
 def logisticLoss {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (w : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Optimization.finAvg fun i : Fin n ↦ sampleLoss (x i) (y i) w
@@ -108,16 +112,19 @@ def logisticLoss {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin
 /-- Exponential loss upper bound
 `F(w) = \frac{1}{n} \sum_{i=1}^n \exp(-y_i \langle x_i, w \rangle)`, defined via
 `Optimization.finAvg`. -/
+@[nolint defsWithUnderscore]
 def expLoss {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (w : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Optimization.finAvg fun i : Fin n ↦ Real.exp (-y i * ⟪x i, w⟫)
 
 /-- Gradient of the per-sample logistic loss: `-y * sigmoid(-y * ⟪x, w⟫) • x`. -/
+@[nolint defsWithUnderscore]
 def sampleLossGrad {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (y : ℝ)
     (w : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   (-y * Real.sigmoid (-y * ⟪x, w⟫)) • x
 
 /-- Gradient of the empirical logistic loss `\nabla \mathcal{L}(w)`. -/
+@[nolint defsWithUnderscore]
 def lossGrad {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (w : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   Optimization.finAvg fun i : Fin n ↦ sampleLossGrad (x i) (y i) w
@@ -125,12 +132,14 @@ def lossGrad {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n �
 /-- Hessian matrix of the per-sample logistic loss
 `y^2 \mathrm{sigmoid}(z)(1 - \mathrm{sigmoid}(z)) x x^\top` at
 `z = -y \langle x, w \rangle`. -/
+@[nolint defsWithUnderscore]
 def sampleLossHessian {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (y : ℝ)
     (w : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   (y ^ 2 * (Real.sigmoid (-y * ⟪x, w⟫) * (1 - Real.sigmoid (-y * ⟪x, w⟫)))) •
     Matrix.vecMulVec (⇑x) (⇑x)
 
 /-- Hessian matrix `\mathbf{H}(w) = \nabla^2 \mathcal{L}(w)` of the empirical logistic loss. -/
+@[nolint defsWithUnderscore]
 def lossHessian {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (w : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   Optimization.finAvg fun i : Fin n ↦ sampleLossHessian (x i) (y i) w
@@ -140,6 +149,7 @@ section FrobeniusDef
 open scoped Matrix.Norms.Frobenius
 
 /-- Frobenius norm of a real `d × d` matrix. -/
+@[nolint defsWithUnderscore]
 def frobeniusNorm {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) : ℝ := ‖A‖
 
 /-- Sum-of-squares formula for `frobeniusNorm`. -/
@@ -155,13 +165,15 @@ end FrobeniusDef
 
 /-- Binary dataset `(x, y)` in `\mathbb{R}^d \times \{-1, 1\}` is linearly separable by unit
 vector `wStar` with margin `γ > 0` and feature norm bound `‖x i‖ ≤ 1`. -/
+@[nolint defsWithUnderscore]
 def IsLinearlySeparableWith {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d))
     (y : Fin n → ℝ) (wStar : EuclideanSpace ℝ (Fin d)) (γ : ℝ) : Prop :=
   0 < γ ∧ ‖wStar‖ = 1 ∧ (∀ i, y i = 1 ∨ y i = -1) ∧
     (∀ i, γ ≤ y i * ⟪x i, wStar⟫) ∧ (∀ i, ‖x i‖ ≤ 1)
 
-/-- Binary dataset `(x, y)` satisfies Assumption `\label{assumption-gd}` with margin `γ > 0`:
+/-- Binary dataset `(x, y)` satisfies Assumption 3.1 (`main.tex:302-310`) with margin `γ > 0`:
 there exists a unit separator `wStar` realizing margin `γ` and all features satisfy `‖x i‖ ≤ 1`. -/
+@[nolint defsWithUnderscore]
 def IsSeparableMargin {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d))
     (y : Fin n → ℝ) (γ : ℝ) : Prop :=
   ∃ wStar : EuclideanSpace ℝ (Fin d), IsLinearlySeparableWith x y wStar γ
@@ -1068,6 +1080,7 @@ theorem hasLipschitzGrad_logisticLoss {n d : ℕ} (hn : 0 < n)
 
 /-- Hessian matrix `\nabla^2 \ln \mathcal{L}(w) = \mathcal{L}(w)^{-2}`
 `(\mathcal{L}(w) \mathbf{H}(w) - (\nabla \mathcal{L}(w))^{\otimes 2})` of `\ln \mathcal{L}`. -/
+@[nolint defsWithUnderscore]
 def logLossHessian {n d : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ)
     (w : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   (logisticLoss x y w ^ 2)⁻¹ •
@@ -1093,7 +1106,7 @@ theorem isHermitian_logLossHessian {n d : ℕ} (x : Fin n → EuclideanSpace ℝ
   exact (((isHermitian_lossHessian x y w).smul (IsSelfAdjoint.all _)).sub hvec).smul
     (IsSelfAdjoint.all _)
 
-/-- First Loewner inequality in `\label{log-l-smooth}`:
+/-- First Loewner inequality in Eq. (3) (`main.tex:322-324`):
 `\nabla^2 \ln \mathcal{L}(w) \preccurlyeq \mathcal{L}(w)^{-1} \mathbf{H}(w)`. -/
 theorem posSemidef_inv_smul_lossHessian_sub_logLossHessian {n d : ℕ} (hn : 0 < n)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin n → ℝ) (w : EuclideanSpace ℝ (Fin d)) :
@@ -1111,7 +1124,7 @@ theorem posSemidef_inv_smul_lossHessian_sub_logLossHessian {n d : ℕ} (hn : 0 <
     simpa using Matrix.posSemidef_vecMulVec_self_star (⇑(lossGrad x y w))
   exact hvec.smul (by positivity)
 
-/-- Second Loewner inequality in `\label{log-l-smooth}`:
+/-- Second Loewner inequality in Eq. (3) (`main.tex:322-324`):
 `\mathcal{L}(w)^{-1} \mathbf{H}(w) \preccurlyeq \mathbf{I}`. -/
 theorem posSemidef_one_sub_inv_smul_lossHessian {n d : ℕ} (hn : 0 < n)
     {x : Fin n → EuclideanSpace ℝ (Fin d)} {y : Fin n → ℝ}

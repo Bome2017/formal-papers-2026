@@ -64,9 +64,9 @@ inside `namespace Papers.«arxiv-2608.03679»`:
 
 ## Source correspondence
 
-Formalizes Section 4.2 (Definitions 4.6 and 4.15, Lemma 4.7 `\label{cont to homo}`, Lemma 4.8
-`\label{homo to cont}`, Lemma 4.9, Lemma 4.10, Theorem 4.11 `\label{main theorem}`, and Theorem
-4.16) of `main.tex` (`arXiv:2608.03679v1`).
+Formalizes Section 4.2 (Definitions 4.6 and 4.15, Lemma 4.7, Lemma 4.8,
+Lemma 4.9, Lemma 4.10, Theorem 4.11, and Theorem 4.16) of `main.tex`
+(`arXiv:2608.03679v1`).
 -/
 
 public section
@@ -213,15 +213,14 @@ $x \in \mathcal{A}_1(f)(U) \iff f(x) \in U$. -/
 @[simp, grind =]
 lemma mem_ps4dAlgebraMap_iff (hX : PS4DSpace B₁ g₁ R₁) (hY : PS4DSpace B₂ g₂ R₂)
     (f : PS4DFrameHom B₁ g₁ R₁ B₂ g₂ R₂) {U : DualS4Algebra B₂ g₂ R₂ hY} {x : X} :
-    x ∈ ps4dAlgebraMap hX hY f U ↔ f x ∈ U := by
-  rw [← S4DeMorganHom.coe_toDeMorganHom, ← DeMorganHom.toFun_eq_coe]; rfl
+    x ∈ ps4dAlgebraMap hX hY f U ↔ f x ∈ U := by rfl
 
 /-- Underlying carrier of `ps4dAlgebraMap hX hY f U` is `f ⁻¹' U`. -/
 @[simp]
 lemma coe_ps4dAlgebraMap_apply (hX : PS4DSpace B₁ g₁ R₁) (hY : PS4DSpace B₂ g₂ R₂)
     (f : PS4DFrameHom B₁ g₁ R₁ B₂ g₂ R₂) (U : DualS4Algebra B₂ g₂ R₂ hY) :
-    ((ps4dAlgebraMap hX hY f U : DualS4Algebra B₁ g₁ R₁ hX) : Set X) = f ⁻¹' (U : Set Y) := by
-  ext x; simp
+    ((ps4dAlgebraMap hX hY f U : DualS4Algebra B₁ g₁ R₁ hX) : Set X) = f ⁻¹' (U : Set Y) :=
+  Set.ext fun _ ↦ mem_ps4dAlgebraMap_iff hX hY f
 
 /-- Naturality of $\psi$ with respect to $\mathcal{S}_1 \circ \mathcal{A}_1$:
 $\mathcal{S}_1(\mathcal{A}_1(f))(\psi_X(x)) = \psi_Y(f(x))$ for every $\mathbf{PS4D}$ frame
@@ -229,7 +228,8 @@ morphism $f : X \to Y$. -/
 theorem s4SpectrumMap_ps4dAlgebraMap_ps4dEval (hX : PS4DSpace B₁ g₁ R₁) (hY : PS4DSpace B₂ g₂ R₂)
     (f : PS4DFrameHom B₁ g₁ R₁ B₂ g₂ R₂) (x : X) :
     s4SpectrumMap (ps4dAlgebraMap hX hY f) (ps4dEval hX x) = ps4dEval hY (f x) :=
-  SetLike.ext fun _ ↦ by simp
+  SetLike.ext fun _ ↦ by
+    simp [mem_ps4dAlgebraMap_iff hX hY f]
 
 /-- `ps4dAlgebraMap` is injective on $\mathbf{PS4D}$ frame morphisms. -/
 theorem ps4dAlgebraMap_injective (hX : PS4DSpace B₁ g₁ R₁) (hY : PS4DSpace B₂ g₂ R₂) :
@@ -315,16 +315,15 @@ $x \in \mathcal{A}_1(f)(U) \iff f(x) \in U$. -/
 lemma mem_dmAlgebraMap_iff (hX : PairwiseDeMorganStoneSpace B₁ g₁)
     (hY : PairwiseDeMorganStoneSpace B₂ g₂) (f : PairwiseDMFrameHom B₁ g₁ B₂ g₂)
     {U : DualDMAlgebra B₂ g₂ hY} {x : X} :
-    x ∈ dmAlgebraMap hX hY f U ↔ f x ∈ U := by
-  rw [← DeMorganHom.toFun_eq_coe]; rfl
+    x ∈ dmAlgebraMap hX hY f U ↔ f x ∈ U := by rfl
 
 /-- Underlying carrier of `dmAlgebraMap hX hY f U` is `f ⁻¹' U`. -/
 @[simp]
 lemma coe_dmAlgebraMap_apply (hX : PairwiseDeMorganStoneSpace B₁ g₁)
     (hY : PairwiseDeMorganStoneSpace B₂ g₂) (f : PairwiseDMFrameHom B₁ g₁ B₂ g₂)
     (U : DualDMAlgebra B₂ g₂ hY) :
-    ((dmAlgebraMap hX hY f U : DualDMAlgebra B₁ g₁ hX) : Set X) = f ⁻¹' (U : Set Y) := by
-  ext x; simp
+    ((dmAlgebraMap hX hY f U : DualDMAlgebra B₁ g₁ hX) : Set X) = f ⁻¹' (U : Set Y) :=
+  Set.ext fun _ ↦ mem_dmAlgebraMap_iff hX hY f
 
 /-- Naturality of $\psi$ for pairwise De Morgan Stone spaces:
 $\mathcal{S}_1(\mathcal{A}_1(f))(\psi_X(x)) = \psi_Y(f(x))$ for every pairwise De Morgan frame
@@ -332,7 +331,8 @@ morphism $f : X \to Y$. -/
 theorem dmSpectrumMap_dmAlgebraMap_dmEval (hX : PairwiseDeMorganStoneSpace B₁ g₁)
     (hY : PairwiseDeMorganStoneSpace B₂ g₂) (f : PairwiseDMFrameHom B₁ g₁ B₂ g₂) (x : X) :
     dmSpectrumMap (dmAlgebraMap hX hY f) (dmEval hX x) = dmEval hY (f x) :=
-  SetLike.ext fun _ ↦ by simp
+  SetLike.ext fun _ ↦ by
+    simp [mem_dmAlgebraMap_iff hX hY f]
 
 /-- `dmAlgebraMap` is injective on pairwise De Morgan frame morphisms. -/
 theorem dmAlgebraMap_injective (hX : PairwiseDeMorganStoneSpace B₁ g₁)
@@ -620,23 +620,28 @@ structure PStoneS4DCat : Type (u + 1) where
   bitop : BitopologicalSpace carrier
   /-- Twist-continuous involution on `carrier`. -/
   g : carrier → carrier
-  /-- Reflexive transitive accessibility relation on `carrier`. -/
-  R : carrier → carrier → Prop
-  /-- $\mathbf{PS4D}$-space axioms on `(bitop, g, R)`. -/
-  isPS4D : PS4DSpace bitop g R
+  /-- Reflexive transitive accessibility relation on `carrier`, stored as a subset of
+  `carrier × carrier`. -/
+  relSet : Set (carrier × carrier)
+  /-- $\mathbf{PS4D}$-space axioms on `(bitop, g, fun x y ↦ (x, y) ∈ relSet)`. -/
+  isPS4D : PS4DSpace bitop g (fun x y ↦ (x, y) ∈ relSet)
 
 namespace PStoneS4DCat
+
+/-- Binary accessibility relation on `X : PStoneS4DCat.{u}` recovered from `X.relSet`. -/
+abbrev rel (X : PStoneS4DCat.{u}) (x y : X.carrier) : Prop :=
+  (x, y) ∈ X.relSet
 
 /-- Category structure on `PStoneS4DCat.{u}` with morphisms `PS4DFrameHom` and diagrammatic
 composition `(f ≫ g) x = g (f x)`. -/
 instance instCategory : Category PStoneS4DCat.{u} where
-  Hom X Y := PS4DFrameHom X.bitop X.g X.R Y.bitop Y.g Y.R
-  id X := PS4DFrameHom.id X.bitop X.g X.R
+  Hom X Y := PS4DFrameHom X.bitop X.g X.rel Y.bitop Y.g Y.rel
+  id X := PS4DFrameHom.id X.bitop X.g X.rel
   comp f g := g.comp f
 
 /-- Underlying bundled `PS4DFrameHom` of a morphism in `PStoneS4DCat.{u}`. -/
 @[expose] def hom {X Y : PStoneS4DCat.{u}} (f : X ⟶ Y) :
-    PS4DFrameHom X.bitop X.g X.R Y.bitop Y.g Y.R := f
+    PS4DFrameHom X.bitop X.g X.rel Y.bitop Y.g Y.rel := f
 
 /-- Extensionality for morphisms in `PStoneS4DCat.{u}`. -/
 @[ext]
@@ -714,7 +719,7 @@ def s4SpectrumFunctor : S4DCat.{u}ᵒᵖ ⥤ PStoneS4DCat.{u} where
     { carrier := Spectrum X.unop.carrier
       bitop := spectrumBitop X.unop.carrier
       g := spectrumInv
-      R := spectrumRel
+      relSet := {p | spectrumRel p.1 p.2}
       isPS4D := spectrum_isPS4DSpace X.unop.carrier }
   map f := s4SpectrumMap f.unop
   map_id X := PS4DFrameHom.ext fun x ↦ SetLike.ext fun a ↦ by
@@ -727,10 +732,11 @@ def s4SpectrumFunctor : S4DCat.{u}ᵒᵖ ⥤ PStoneS4DCat.{u} where
 /-- Contravariant biclopen algebra functor
 $\mathcal{A}_F : \mathbf{PStone}_{\mathbf{S4D}} \to \mathbf{S4D}^{\mathrm{op}}$. -/
 def ps4dAlgebraFunctor : PStoneS4DCat.{u} ⥤ S4DCat.{u}ᵒᵖ where
-  obj X := op ⟨DualS4Algebra X.bitop X.g X.R X.isPS4D⟩
+  obj X := op ⟨DualS4Algebra X.bitop X.g X.rel X.isPS4D⟩
   map {X Y} f := op (ps4dAlgebraMap X.isPS4D Y.isPS4D f)
   map_id X := congrArg op <| S4DeMorganHom.ext fun U ↦ SetLike.ext fun x ↦ by
-    change x ∈ ps4dAlgebraMap X.isPS4D X.isPS4D (PS4DFrameHom.id X.bitop X.g X.R) U ↔ x ∈ U; simp
+    change x ∈ ps4dAlgebraMap X.isPS4D X.isPS4D (PS4DFrameHom.id X.bitop X.g X.rel) U ↔ x ∈ U
+    simp
   map_comp {X Y Z} f g := congrArg op <| S4DeMorganHom.ext fun U ↦ SetLike.ext fun x ↦ by
     change x ∈ ps4dAlgebraMap X.isPS4D Z.isPS4D
         ((PStoneS4DCat.hom g).comp (PStoneS4DCat.hom f)) U ↔

@@ -26,7 +26,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 /-!
 # Jacobi Continued Fraction and Convergence off the Real Axis
 
-Formalization of the second half of Section 4 (`\label{sec:markov-jfraction}`) of Hounkonnou
+Formalization of the second half of Section 4 of Hounkonnou
 (`arXiv:2609.35895v1`): finite Jacobi continued-fraction convergents `J_n(z) = Q_n(z) / P_n(z)`,
 Padé approximation order `O(z^{-(2n+1)})`, reality of zeros of `P_n`, and convergence of the
 normalized and unnormalized Jacobi continued fractions for `\mathrm{Im}\, z \ne 0`.
@@ -48,8 +48,8 @@ normalized and unnormalized Jacobi continued fractions for `\mathrm{Im}\, z \ne 
 ## Source correspondence
 
 `Arxiv_Hounkonnou1_Sept_27_2026_submitted.tex`
-(`arXiv:2609.35895v1`), Section 4 (`\label{sec:markov-jfraction}`):
-`\label{eq:jacobi-continued-fraction}`, `\label{eq:unnormalized-jacobi-continued-fraction}`.
+(`arXiv:2609.35895v1`), Section 4:
+Eq. (45), Eq. (46).
 -/
 
 public section

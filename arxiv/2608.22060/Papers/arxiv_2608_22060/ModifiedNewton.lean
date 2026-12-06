@@ -13,15 +13,15 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
-public import Mathlib.Topology.MetricSpace.Contracting
-public import Papers.arxiv_2608_22060.Preliminaries
 
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Topology.MetricSpace.Contracting
 import PaperLib.NumericalAnalysis.NonlinearEquations.PicardNewton
+import Papers.arxiv_2608_22060.Preliminaries
 
 /-!
 # Banach-Space Convergence Theorem for the Modified Newton Method
@@ -58,12 +58,20 @@ Nonlinear Equations* (`arXiv:2608.22060v1`):
 
 ## Source correspondence
 
-- `TemplateIJMCS.tex`: Section 3 scalar iteration (line 117), Subsection 3.1 Theorem 3.1
+- `TemplateIJMCS.tex`: Section 3 scalar iteration eq. (3.8) (line 117), Subsection 3.1 Theorem 3.1
   (lines 124–135), and its proof via fixed-point operator `T(x) = x - [f'(x₀)]⁻¹ f(x)`, ball
   invariance, and contraction mapping theorem (lines 136–192).
+
+## Formalization Notes
+
+- `modifiedNewtonRadius` extends `δ = η * ((1 - √(1 - 4h)) / (2h))` (`TemplateIJMCS.tex:130`)
+  continuously by `δ = η` when `h = 0` (`C = 0` or `f x₀ = 0`), avoiding the `0 / 0` removable
+  singularity and matching the rationalized form `η * (2 / (1 + √(1 - 4h)))`
+  (`modifiedNewtonRadius_eq_rationalized`) and the root `τ = 1` of `0 * τ^2 - τ + 1 = 0`
+  (`TemplateIJMCS.tex:178`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Metric
 open scoped Topology
@@ -79,7 +87,7 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-- Banach-space modified Newton (chord) step `T(x) = x - J₀⁻¹ (f x)` freezing the invertible
 derivative `J₀ : X ≃L[ℝ] Y` at the initial point. -/
-noncomputable def modifiedNewtonStep (J₀ : X ≃L[ℝ] Y) (f : X → Y) (x : X) : X :=
+@[expose] noncomputable def modifiedNewtonStep (J₀ : X ≃L[ℝ] Y) (f : X → Y) (x : X) : X :=
   x - J₀.symm (f x)
 
 /-- Definitional unfolding of `modifiedNewtonStep`. -/
@@ -99,7 +107,8 @@ theorem modifiedNewtonStep_eq_self_iff (J₀ : X ≃L[ℝ] Y) (f : X → Y) (x :
   rw [modifiedNewtonStep_apply, sub_eq_self, ContinuousLinearEquiv.map_eq_zero_iff]
 
 /-- Modified Newton iterate sequence `x_k = T^[k] x₀` starting from `x₀`. -/
-noncomputable def modifiedNewtonIter (J₀ : X ≃L[ℝ] Y) (f : X → Y) (x₀ : X) (k : ℕ) : X :=
+@[expose] noncomputable def modifiedNewtonIter (J₀ : X ≃L[ℝ] Y) (f : X → Y) (x₀ : X) (k : ℕ) :
+    X :=
   (modifiedNewtonStep J₀ f)^[k] x₀
 
 /-- Definitional unfolding of `modifiedNewtonIter`. -/
@@ -126,7 +135,7 @@ end Iteration
 section ScalarSpecialization
 
 /-- Scalar modified Newton step `x ↦ x - f x / d₀` with frozen derivative `d₀`. -/
-noncomputable def scalarModifiedNewtonStep (f : ℝ → ℝ) (d₀ : ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def scalarModifiedNewtonStep (f : ℝ → ℝ) (d₀ : ℝ) (x : ℝ) : ℝ :=
   x - f x / d₀
 
 /-- Definitional unfolding of `scalarModifiedNewtonStep`. -/
@@ -141,7 +150,7 @@ lemma scalarModifiedNewtonStep_apply (f : ℝ → ℝ) (d₀ : ℝ) (x : ℝ) :
   rfl
 
 /-- Scalar modified Newton iterate sequence `x_k` starting from `x₀`. -/
-noncomputable def scalarModifiedNewtonIter (f : ℝ → ℝ) (d₀ x₀ : ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def scalarModifiedNewtonIter (f : ℝ → ℝ) (d₀ x₀ : ℝ) (k : ℕ) : ℝ :=
   (scalarModifiedNewtonStep f d₀)^[k] x₀
 
 /-- Definitional unfolding of `scalarModifiedNewtonIter`. -/
@@ -163,7 +172,7 @@ lemma scalarModifiedNewtonIter_succ (f : ℝ → ℝ) (d₀ x₀ : ℝ) (k : ℕ
   Function.iterate_succ_apply' (scalarModifiedNewtonStep f d₀) k x₀
 
 /-- Continuous linear equivalence `x ↦ d₀ * x` on `ℝ` for `d₀ ≠ 0`. -/
-noncomputable def scalarScaleEquiv (d₀ : ℝ) (hd₀ : d₀ ≠ 0) : ℝ ≃L[ℝ] ℝ :=
+@[expose] noncomputable def scalarScaleEquiv (d₀ : ℝ) (hd₀ : d₀ ≠ 0) : ℝ ≃L[ℝ] ℝ :=
   { toLinearEquiv :=
       { toFun := fun x ↦ d₀ * x
         invFun := fun y ↦ y / d₀
@@ -217,7 +226,7 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   [NormedAddCommGroup Y] [NormedSpace ℝ Y]
 
 /-- Operator norm `M = ‖J₀⁻¹‖` of the inverse derivative at the initial point. -/
-noncomputable def modifiedNewtonInvNorm (J₀ : X ≃L[ℝ] Y) : ℝ :=
+@[expose] noncomputable def modifiedNewtonInvNorm (J₀ : X ≃L[ℝ] Y) : ℝ :=
   ‖(J₀.symm : Y →L[ℝ] X)‖
 
 /-- Definitional unfolding of `modifiedNewtonInvNorm`. -/
@@ -229,7 +238,8 @@ lemma modifiedNewtonInvNorm_nonneg (J₀ : X ≃L[ℝ] Y) : 0 ≤ modifiedNewton
   norm_nonneg _
 
 /-- Initial modified-Newton step norm `η = ‖J₀⁻¹ (f x₀)‖`. -/
-noncomputable def modifiedNewtonInitStepNorm (J₀ : X ≃L[ℝ] Y) (f : X → Y) (x₀ : X) : ℝ :=
+@[expose] noncomputable def modifiedNewtonInitStepNorm (J₀ : X ≃L[ℝ] Y) (f : X → Y) (x₀ : X) :
+    ℝ :=
   ‖J₀.symm (f x₀)‖
 
 /-- Definitional unfolding of `modifiedNewtonInitStepNorm`. -/
@@ -242,7 +252,8 @@ lemma modifiedNewtonInitStepNorm_nonneg (J₀ : X ≃L[ℝ] Y) (f : X → Y) (x�
   norm_nonneg _
 
 /-- Dimensionless convergence parameter `h = C * M * η`. -/
-noncomputable def modifiedNewtonParam (C : ℝ) (J₀ : X ≃L[ℝ] Y) (f : X → Y) (x₀ : X) : ℝ :=
+@[expose] noncomputable def modifiedNewtonParam (C : ℝ) (J₀ : X ≃L[ℝ] Y) (f : X → Y) (x₀ : X) :
+    ℝ :=
   C * modifiedNewtonInvNorm J₀ * modifiedNewtonInitStepNorm J₀ f x₀
 
 /-- Definitional unfolding of `modifiedNewtonParam`. -/
@@ -258,7 +269,8 @@ lemma modifiedNewtonParam_nonneg {C : ℝ} (hC : 0 ≤ C) (J₀ : X ≃L[ℝ] Y)
 
 /-- Invariant closed-ball radius `δ = η * ((1 - √(1 - 4h)) / (2h))` (extended continuously by
 `δ = η` at `h = 0`). -/
-noncomputable def modifiedNewtonRadius (C : ℝ) (J₀ : X ≃L[ℝ] Y) (f : X → Y) (x₀ : X) : ℝ :=
+@[expose] noncomputable def modifiedNewtonRadius (C : ℝ) (J₀ : X ≃L[ℝ] Y) (f : X → Y) (x₀ : X) :
+    ℝ :=
   let h := modifiedNewtonParam C J₀ f x₀
   if h = 0 then modifiedNewtonInitStepNorm J₀ f x₀
   else modifiedNewtonInitStepNorm J₀ f x₀ * ((1 - Real.sqrt (1 - 4 * h)) / (2 * h))

@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Pratik Shastri, Sophus Valentin
-   Willumsgaard, "A Quadratic Lower Bound for Noncommutative Circuits", arXiv:2604.20575,
-   https://arxiv.org/abs/2604.20575. Original paper copyright (c) 2026 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Pratik Shastri,
+   "A Quadratic Lower Bound for Noncommutative Circuits", arXiv:2604.20575v1,
+   https://arxiv.org/abs/2604.20575. Original paper copyright (c) 2026 Pratik Shastri,
+   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
+   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by
+   the original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2604_20575.Circuit
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Linarith
 This module formalizes the palindrome polynomial $\mathrm{Pal}_{n,d}(X,Y) \in F\langle X, Y\rangle$,
 the five-part monomial decomposition $\widehat g = \widehat g_1 + \widehat g_X + \widehat g_Y +
 \widehat g_{XY} + \widehat g_{\mathrm{other}}$, the product identities of Section 3 of
-`arXiv:2604.20575`, the coefficient map $\mathrm{coeff}_m$ and set $\mathrm{Coeff}_X(f)$, and the
+`arXiv:2604.20575v1`, the coefficient map $\mathrm{coeff}_m$ and set $\mathrm{Coeff}_X(f)$, and the
 dimension identity $\dim_F \mathrm{span}(\mathrm{Coeff}_X(\mathrm{Pal}_{n,n}(X,Y))) = n^n$.
 
 ## Main definitions

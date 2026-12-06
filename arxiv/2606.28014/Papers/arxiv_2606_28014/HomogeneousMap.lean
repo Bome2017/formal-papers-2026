@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joe Fox, Thomas Garrity, "The Natural
    Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal
-   Symmetry from Young Conjugation", arXiv:2606.28014 (v1), https://arxiv.org/abs/2606.28014.
+   Symmetry from Young Conjugation", arXiv:2606.28014 (v2), https://arxiv.org/abs/2606.28014.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,8 +22,8 @@ import Mathlib.Topology.Algebra.Ring.Real
 
 Formalization of Sections 4 and 5.1–5.2 of Joe Fox and Thomas Garrity,
 *The Natural Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An
-Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v1`,
-`Fox-tree_structure.tex`, lines 300–517).
+Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v2`,
+`Garrity-Fox_Tree_Structure.tex`, lines 300–517).
 
 ## Main declarations
 
@@ -45,22 +45,25 @@ Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v1`,
 
 ## Source correspondence
 
-Compiled `Fox-tree_structure.tex` (`arXiv:2606.28014v1`, Sections 4 and 5.1–5.2, lines 300–517):
-- Section 4 (`\label{The homogeneous triangle map}`, lines 300–406): cones $\triangle,
-  \triangle_0, \triangle_1, \triangle_D$; maps $T_0, T_1, T$; matrices $T_0, T_1, T_0^{-1},
-  T_1^{-1}$; domain $\mathrm{Dom}(T)$; slow sequence; cylinders; and Proposition 4.3.
-- Sections 5.1–5.2 (`\label{The homogeneous extended triangle map}`, lines 414–517): partition
-  space $\mathcal{P}_m(N)$; subdomains $\tilde{\triangle}_0, \tilde{\triangle}_1,
-  \tilde{\nabla}_0, \tilde{\nabla}_1, \tilde{\nabla}_D$; maps $\tilde{T}_0, \tilde{T}_1,
-  \tilde{T}, \tilde{T}_0^{-1}, \tilde{T}_1^{-1}$; block-matrix action; forward domain
-  $\mathrm{Dom}(\tilde{T})$; and Proposition 5.2.
+Compiled `Garrity-Fox_Tree_Structure.tex` (`arXiv:2606.28014v2`, Sections 4 and 5.1–5.2, lines
+300–517):
+- Section 4 (lines 300–406): cones $\triangle, \triangle_0, \triangle_1, \triangle_D$; maps
+  $T_0, T_1, T$; matrices $T_0, T_1, T_0^{-1}, T_1^{-1}$; domain $\mathrm{Dom}(T)$; slow sequence;
+  cylinders; and Proposition 4.3.
+- Sections 5.1–5.2 (lines 414–517): partition space $\mathcal{P}_m(N)$; subdomains
+  $\tilde{\triangle}_0, \tilde{\triangle}_1, \tilde{\nabla}_0, \tilde{\nabla}_1,
+  \tilde{\nabla}_D$; maps $\tilde{T}_0, \tilde{T}_1, \tilde{T}, \tilde{T}_0^{-1}, \tilde{T}_1^{-1}$;
+  block-matrix action; forward domain $\mathrm{Dom}(\tilde{T})$; and Proposition 5.2.
 
 ## Formalization notes
 
-None.
+- `Garrity-Fox_Tree_Structure.tex`, line 382: $\mathrm{Dom}(T)$ writes
+  $T^n(\overline{\lambda} \times \overline{k}) \notin \triangle_D$ before $\overline{k}$ is
+  defined; formalized on $\triangle(m)$ via `triDomain` as
+  $\forall n,\, T^n(\lambda) \notin \triangle_D(m)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_28014
 
@@ -70,10 +73,11 @@ section Cone
 
 /-- The open positive decreasing cone $\triangle(m) \subset \mathbb{R}^{m+1}$ of vectors
 $\lambda_0 > \lambda_1 > \dots > \lambda_m > 0$. -/
+@[expose]
 def triCone (m : ℕ) : Set (Fin (m + 1) → ℝ) := {lam | StrictAnti lam ∧ 0 < lam (Fin.last m)}
-lemma triCone_def (m : ℕ) : triCone m = {lam | StrictAnti lam ∧ 0 < lam (Fin.last m)} := rfl
+lemma triCone_def (m : ℕ) : triCone m = {lam | StrictAnti lam ∧ 0 < lam (Fin.last m)} := by rfl
 @[simp, grind =] lemma mem_triCone_iff {m : ℕ} {lam : Fin (m + 1) → ℝ} :
-    lam ∈ triCone m ↔ StrictAnti lam ∧ 0 < lam (Fin.last m) := .rfl
+    lam ∈ triCone m ↔ StrictAnti lam ∧ 0 < lam (Fin.last m) := by rfl
 
 private lemma strictAnti_fin_iff_succ {m : ℕ} {lam : Fin (m + 1) → ℝ} :
     StrictAnti lam ↔ ∀ i : Fin m, lam i.succ < lam i.castSucc := by
@@ -108,45 +112,49 @@ end Cone
 section HomogeneousMap
 
 /-- The index $1 \in \mathrm{Fin}\,(m + 1)$ for any $m \ge 1$ (`Fin.last 1` when $m = 1$). -/
+@[expose]
 def idx1 (m : ℕ) [NeZero m] : Fin (m + 1) := ⟨1, Nat.lt_succ_of_le NeZero.one_le⟩
-lemma idx1_def (m : ℕ) [NeZero m] : idx1 m = ⟨1, Nat.lt_succ_of_le NeZero.one_le⟩ := rfl
-@[simp, grind =] lemma val_idx1 (m : ℕ) [NeZero m] : (idx1 m : ℕ) = 1 := rfl
+lemma idx1_def (m : ℕ) [NeZero m] : idx1 m = ⟨1, Nat.lt_succ_of_le NeZero.one_le⟩ := by rfl
+@[simp, grind =] lemma val_idx1 (m : ℕ) [NeZero m] : (idx1 m : ℕ) = 1 := by rfl
 @[simp] lemma idx1_ne_zero (m : ℕ) [NeZero m] : idx1 m ≠ 0 := by simp [Fin.ext_iff]
 lemma zero_lt_idx1 (m : ℕ) [NeZero m] : (0 : Fin (m + 1)) < idx1 m := Nat.zero_lt_one
 lemma idx1_le_last (m : ℕ) [NeZero m] : idx1 m ≤ Fin.last m := Fin.le_last _
 lemma idx1_eq_succ_zero (m : ℕ) [NeZero m] : idx1 m = (0 : Fin m).succ :=
   Fin.ext (by simp [Nat.mod_eq_of_lt (Nat.lt_succ_of_le NeZero.one_le)])
-lemma idx1_one : idx1 1 = Fin.last 1 := rfl
+lemma idx1_one : idx1 1 = Fin.last 1 := by rfl
 
 private lemma last_ne_zero (m : ℕ) [NeZero m] : Fin.last m ≠ 0 := by
   simp [Fin.ext_iff, NeZero.ne m]
 
 /-- The zero-branch subcone $\triangle_0(m) = \{\lambda \in \triangle(m) : \lambda_0 <
 \lambda_1 + \lambda_m\}$. -/
+@[expose]
 def triConeZero (m : ℕ) [NeZero m] : Set (Fin (m + 1) → ℝ) :=
   {lam ∈ triCone m | lam 0 < lam (idx1 m) + lam (Fin.last m)}
 lemma triConeZero_def (m : ℕ) [NeZero m] :
-    triConeZero m = {lam ∈ triCone m | lam 0 < lam (idx1 m) + lam (Fin.last m)} := rfl
+    triConeZero m = {lam ∈ triCone m | lam 0 < lam (idx1 m) + lam (Fin.last m)} := by rfl
 @[simp, grind =] lemma mem_triConeZero_iff {m : ℕ} [NeZero m] {lam : Fin (m + 1) → ℝ} :
-    lam ∈ triConeZero m ↔ lam ∈ triCone m ∧ lam 0 < lam (idx1 m) + lam (Fin.last m) := .rfl
+    lam ∈ triConeZero m ↔ lam ∈ triCone m ∧ lam 0 < lam (idx1 m) + lam (Fin.last m) := by rfl
 
 /-- The one-branch subcone $\triangle_1(m) = \{\lambda \in \triangle(m) : \lambda_1 + \lambda_m
 < \lambda_0\}$. -/
+@[expose]
 def triConeOne (m : ℕ) [NeZero m] : Set (Fin (m + 1) → ℝ) :=
   {lam ∈ triCone m | lam (idx1 m) + lam (Fin.last m) < lam 0}
 lemma triConeOne_def (m : ℕ) [NeZero m] :
-    triConeOne m = {lam ∈ triCone m | lam (idx1 m) + lam (Fin.last m) < lam 0} := rfl
+    triConeOne m = {lam ∈ triCone m | lam (idx1 m) + lam (Fin.last m) < lam 0} := by rfl
 @[simp, grind =] lemma mem_triConeOne_iff {m : ℕ} [NeZero m] {lam : Fin (m + 1) → ℝ} :
-    lam ∈ triConeOne m ↔ lam ∈ triCone m ∧ lam (idx1 m) + lam (Fin.last m) < lam 0 := .rfl
+    lam ∈ triConeOne m ↔ lam ∈ triCone m ∧ lam (idx1 m) + lam (Fin.last m) < lam 0 := by rfl
 
 /-- The diagonal boundary cone $\triangle_D(m) = \{\lambda \in \triangle(m) : \lambda_0 =
 \lambda_1 + \lambda_m\}$. -/
+@[expose]
 def triConeDiag (m : ℕ) [NeZero m] : Set (Fin (m + 1) → ℝ) :=
   {lam ∈ triCone m | lam 0 = lam (idx1 m) + lam (Fin.last m)}
 lemma triConeDiag_def (m : ℕ) [NeZero m] :
-    triConeDiag m = {lam ∈ triCone m | lam 0 = lam (idx1 m) + lam (Fin.last m)} := rfl
+    triConeDiag m = {lam ∈ triCone m | lam 0 = lam (idx1 m) + lam (Fin.last m)} := by rfl
 @[simp, grind =] lemma mem_triConeDiag_iff {m : ℕ} [NeZero m] {lam : Fin (m + 1) → ℝ} :
-    lam ∈ triConeDiag m ↔ lam ∈ triCone m ∧ lam 0 = lam (idx1 m) + lam (Fin.last m) := .rfl
+    lam ∈ triConeDiag m ↔ lam ∈ triCone m ∧ lam 0 = lam (idx1 m) + lam (Fin.last m) := by rfl
 
 /-- The subcones `triConeZero m` and `triConeOne m` are disjoint. -/
 theorem triConeZero_disjoint_triConeOne {m : ℕ} [NeZero m] :
@@ -190,10 +198,11 @@ theorem triConeZero_union_triConeOne {m : ℕ} [NeZero m] :
     · exact Or.inr ⟨h, hgt⟩
 
 /-- The zero branch $T_0(\lambda) = (\lambda_1, \dots, \lambda_m, \lambda_0 - \lambda_1)$. -/
+@[expose]
 def triStepZero (m : ℕ) [NeZero m] (lam : Fin (m + 1) → ℝ) : Fin (m + 1) → ℝ :=
   Fin.lastCases (lam 0 - lam (idx1 m)) (fun j ↦ lam j.succ)
 lemma triStepZero_def (m : ℕ) [NeZero m] (lam : Fin (m + 1) → ℝ) :
-    triStepZero m lam = Fin.lastCases (lam 0 - lam (idx1 m)) (fun j ↦ lam j.succ) := rfl
+    triStepZero m lam = Fin.lastCases (lam 0 - lam (idx1 m)) (fun j ↦ lam j.succ) := by rfl
 @[simp, grind =] lemma triStepZero_last {m : ℕ} [NeZero m] (lam : Fin (m + 1) → ℝ) :
     triStepZero m lam (Fin.last m) = lam 0 - lam (idx1 m) := by simp [triStepZero]
 @[simp, grind =] lemma triStepZero_castSucc {m : ℕ} [NeZero m] (lam : Fin (m + 1) → ℝ)
@@ -203,13 +212,14 @@ lemma triStepZero_zero {m : ℕ} [NeZero m] (lam : Fin (m + 1) → ℝ) :
   rw [← Fin.castSucc_zero', triStepZero_castSucc, ← idx1_eq_succ_zero]
 
 /-- The one branch $T_1(\lambda) = (\lambda_0 - \lambda_m, \lambda_1, \dots, \lambda_m)$. -/
+@[expose]
 def triStepOne (m : ℕ) (lam : Fin (m + 1) → ℝ) : Fin (m + 1) → ℝ :=
   fun i ↦ if i = 0 then lam 0 - lam (Fin.last m) else lam i
 lemma triStepOne_def (m : ℕ) (lam : Fin (m + 1) → ℝ) :
-    triStepOne m lam = fun i ↦ if i = 0 then lam 0 - lam (Fin.last m) else lam i := rfl
+    triStepOne m lam = fun i ↦ if i = 0 then lam 0 - lam (Fin.last m) else lam i := by rfl
 @[simp, grind =] lemma triStepOne_apply {m : ℕ} (lam : Fin (m + 1) → ℝ)
     (i : Fin (m + 1)) :
-    triStepOne m lam i = if i = 0 then lam 0 - lam (Fin.last m) else lam i := rfl
+    triStepOne m lam i = if i = 0 then lam 0 - lam (Fin.last m) else lam i := by rfl
 lemma triStepOne_zero {m : ℕ} (lam : Fin (m + 1) → ℝ) :
     triStepOne m lam 0 = lam 0 - lam (Fin.last m) := by simp
 lemma triStepOne_of_ne_zero {m : ℕ} {lam : Fin (m + 1) → ℝ} {i : Fin (m + 1)}
@@ -222,7 +232,7 @@ noncomputable def triMap (m : ℕ) [NeZero m] (lam : Fin (m + 1) → ℝ) : Fin 
 lemma triMap_def (m : ℕ) [NeZero m] (lam : Fin (m + 1) → ℝ) :
     triMap m lam =
       if lam 0 < lam (idx1 m) + lam (Fin.last m) then triStepZero m lam
-      else triStepOne m lam := rfl
+      else triStepOne m lam := by rfl
 lemma triMap_eq_triStepZero {m : ℕ} [NeZero m] {lam : Fin (m + 1) → ℝ}
     (h : lam 0 < lam (idx1 m) + lam (Fin.last m)) : triMap m lam = triStepZero m lam := by
   simp [triMap_def, h]
@@ -300,7 +310,7 @@ def triMatZero (m : ℕ) [NeZero m] : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ :=
 lemma triMatZero_def (m : ℕ) [NeZero m] :
     triMatZero m = Matrix.of fun i j ↦
       Fin.lastCases (if j = 0 then 1 else if j = idx1 m then -1 else 0)
-        (fun k ↦ if j = k.succ then 1 else 0) i := rfl
+        (fun k ↦ if j = k.succ then 1 else 0) i := by rfl
 
 @[simp, grind =] lemma triMatZero_apply_last {m : ℕ} [NeZero m] (j : Fin (m + 1)) :
     triMatZero m (Fin.last m) j = if j = 0 then 1 else if j = idx1 m then -1 else 0 := by
@@ -319,7 +329,7 @@ def triMatZeroInv (m : ℕ) : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ :=
 lemma triMatZeroInv_def (m : ℕ) :
     triMatZeroInv m = Matrix.of fun i j ↦
       Fin.cases ((if j = 0 then 1 else 0) + (if j = Fin.last m then 1 else 0))
-        (fun k ↦ if j = k.castSucc then 1 else 0) i := rfl
+        (fun k ↦ if j = k.castSucc then 1 else 0) i := by rfl
 
 @[simp, grind =] lemma triMatZeroInv_apply_zero {m : ℕ} (j : Fin (m + 1)) :
     triMatZeroInv m 0 j = (if j = 0 then 1 else 0) + (if j = Fin.last m then 1 else 0) := by
@@ -335,10 +345,10 @@ def triMatOne (m : ℕ) : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ :=
 
 lemma triMatOne_def (m : ℕ) :
     triMatOne m = Matrix.of fun i j ↦
-      (if i = j then 1 else 0) - (if i = 0 ∧ j = Fin.last m then 1 else 0) := rfl
+      (if i = j then 1 else 0) - (if i = 0 ∧ j = Fin.last m then 1 else 0) := by rfl
 
 @[simp, grind =] lemma triMatOne_apply {m : ℕ} (i j : Fin (m + 1)) :
-    triMatOne m i j = (if i = j then 1 else 0) - (if i = 0 ∧ j = Fin.last m then 1 else 0) := rfl
+    triMatOne m i j = (if i = j then 1 else 0) - (if i = 0 ∧ j = Fin.last m then 1 else 0) := by rfl
 
 /-- The inverse matrix $T_1^{-1} \in M_{m+1}(\mathbb{R})$. -/
 def triMatOneInv (m : ℕ) : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ :=
@@ -346,11 +356,11 @@ def triMatOneInv (m : ℕ) : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ :=
 
 lemma triMatOneInv_def (m : ℕ) :
     triMatOneInv m = Matrix.of fun i j ↦
-      (if i = j then 1 else 0) + (if i = 0 ∧ j = Fin.last m then 1 else 0) := rfl
+      (if i = j then 1 else 0) + (if i = 0 ∧ j = Fin.last m then 1 else 0) := by rfl
 
 @[simp, grind =] lemma triMatOneInv_apply {m : ℕ} (i j : Fin (m + 1)) :
     triMatOneInv m i j =
-      (if i = j then 1 else 0) + (if i = 0 ∧ j = Fin.last m then 1 else 0) := rfl
+      (if i = j then 1 else 0) + (if i = 0 ∧ j = Fin.last m then 1 else 0) := by rfl
 
 private lemma triMatOne_eq_transvection {m : ℕ} [NeZero m] :
     triMatOne m = Matrix.transvection 0 (Fin.last m) (-1 : ℝ) := by
@@ -576,14 +586,15 @@ section Cylinders
 
 /-- The full-orbit domain $\mathrm{Dom}(T) = \{ \lambda \in \triangle(m) : \forall n \in
 \mathbb{N},\; T^n(\lambda) \notin \triangle_D(m) \}$. -/
+@[expose]
 def triDomain (m : ℕ) [NeZero m] : Set (Fin (m + 1) → ℝ) :=
   {lam ∈ triCone m | ∀ n : ℕ, (triMap m)^[n] lam ∉ triConeDiag m}
 
 lemma triDomain_def (m : ℕ) [NeZero m] :
-    triDomain m = {lam ∈ triCone m | ∀ n : ℕ, (triMap m)^[n] lam ∉ triConeDiag m} := rfl
+    triDomain m = {lam ∈ triCone m | ∀ n : ℕ, (triMap m)^[n] lam ∉ triConeDiag m} := by rfl
 
 @[simp, grind =] lemma mem_triDomain_iff {m : ℕ} [NeZero m] {lam : Fin (m + 1) → ℝ} :
-    lam ∈ triDomain m ↔ lam ∈ triCone m ∧ ∀ n : ℕ, (triMap m)^[n] lam ∉ triConeDiag m := .rfl
+    lam ∈ triDomain m ↔ lam ∈ triCone m ∧ ∀ n : ℕ, (triMap m)^[n] lam ∉ triConeDiag m := by rfl
 
 /-- Points in `triDomain m` remain in `triDomain m` under `triMap m`. -/
 theorem triMap_mem_triDomain {m : ℕ} [NeZero m] {lam : Fin (m + 1) → ℝ} (h : lam ∈ triDomain m) :
@@ -607,13 +618,13 @@ lemma slowTriSeq_def (m : ℕ) [NeZero m] (lam : Fin (m + 1) → ℝ) (n : ℕ) 
     slowTriSeq m lam n =
       if ((triMap m)^[n] lam) 0 <
           ((triMap m)^[n] lam) (idx1 m) + ((triMap m)^[n] lam) (Fin.last m)
-      then 0 else 1 := rfl
+      then 0 else 1 := by rfl
 
 @[simp, grind =] lemma slowTriSeq_apply {m : ℕ} [NeZero m] (lam : Fin (m + 1) → ℝ) (n : ℕ) :
     slowTriSeq m lam n =
       if ((triMap m)^[n] lam) 0 <
           ((triMap m)^[n] lam) (idx1 m) + ((triMap m)^[n] lam) (Fin.last m)
-      then 0 else 1 := rfl
+      then 0 else 1 := by rfl
 
 lemma slowTriSeq_eq_zero_iff {m : ℕ} [NeZero m] {lam : Fin (m + 1) → ℝ} (h : lam ∈ triDomain m)
     (n : ℕ) : slowTriSeq m lam n = 0 ↔ (triMap m)^[n] lam ∈ triConeZero m := by
@@ -639,13 +650,14 @@ lemma slowTriSeq_triMap {m : ℕ} [NeZero m] (lam : Fin (m + 1) → ℝ) (n : �
 
 /-- The cylinder set $\triangle_{w_0, \ldots, w_n} = \{ \lambda \in \mathrm{Dom}(T) :
 T^k(\lambda) \in \triangle_{w_k} \text{ for } 0 \le k \le n \}$. -/
+@[expose]
 def triCylinder (m : ℕ) [NeZero m] (n : ℕ) (w : Fin (n + 1) → Fin 2) : Set (Fin (m + 1) → ℝ) :=
   {lam ∈ triDomain m | ∀ k : Fin (n + 1),
     (triMap m)^[k.val] lam ∈ if w k = 0 then triConeZero m else triConeOne m}
 
 lemma triCylinder_def (m : ℕ) [NeZero m] (n : ℕ) (w : Fin (n + 1) → Fin 2) :
     triCylinder m n w = {lam ∈ triDomain m | ∀ k : Fin (n + 1),
-      (triMap m)^[k.val] lam ∈ if w k = 0 then triConeZero m else triConeOne m} := rfl
+      (triMap m)^[k.val] lam ∈ if w k = 0 then triConeZero m else triConeOne m} := by rfl
 
 @[simp, grind =]
 lemma mem_triCylinder_iff {m : ℕ} [NeZero m] {n : ℕ} {w : Fin (n + 1) → Fin 2}
@@ -653,7 +665,7 @@ lemma mem_triCylinder_iff {m : ℕ} [NeZero m] {n : ℕ} {w : Fin (n + 1) → Fi
     lam ∈ triCylinder m n w ↔
       lam ∈ triDomain m ∧
         ∀ k : Fin (n + 1),
-          (triMap m)^[k.val] lam ∈ if w k = 0 then triConeZero m else triConeOne m := .rfl
+          (triMap m)^[k.val] lam ∈ if w k = 0 then triConeZero m else triConeOne m := by rfl
 
 private lemma fin_two_cases (b : Fin 2) : b = 0 ∨ b = 1 := by
   by_cases hb : b = 0
@@ -745,7 +757,7 @@ theorem nonempty_triDomain {m : ℕ} [NeZero m] : (triDomain m).Nonempty := by
   have hcone : lam ∈ triConeZero m := by
     rw [mem_triConeZero_iff, mem_triCone_iff_succ]
     refine ⟨⟨fun i ↦ pow_lt_pow_right₀ hα_gt1 (by simp; omega), by simp [lam]⟩, ?_⟩
-    dsimp [lam]; simp only [Nat.sub_self, pow_zero]
+    dsimp [lam]; simp only [Nat.sub_self, pow_zero, val_idx1]
     have hpow_succ : α * α ^ m = α ^ (m + 1) := (pow_succ' α m).symm
     nlinarith
   have hstep : triStepZero m lam = α⁻¹ • lam := by
@@ -791,15 +803,16 @@ section PartitionSpace
 
 /-- The real partition space $\mathcal{P}_m(N)$ of pairs $(\overline{\lambda}, \overline{k})$
 with $\overline{\lambda} \in \triangle(m)$, $k_i > 0$, and $\sum_{i=0}^m \lambda_i k_i = N$. -/
+@[expose]
 def partSpace (m : ℕ) (N : ℝ) : Set ((Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :=
   {p | p.1 ∈ triCone m ∧ (∀ i, 0 < p.2 i) ∧ ∑ i, p.1 i * p.2 i = N}
 
 lemma partSpace_def (m : ℕ) (N : ℝ) :
-    partSpace m N = {p | p.1 ∈ triCone m ∧ (∀ i, 0 < p.2 i) ∧ ∑ i, p.1 i * p.2 i = N} := rfl
+    partSpace m N = {p | p.1 ∈ triCone m ∧ (∀ i, 0 < p.2 i) ∧ ∑ i, p.1 i * p.2 i = N} := by rfl
 
 @[simp, grind =] lemma mem_partSpace_iff {m : ℕ} {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} :
-    p ∈ partSpace m N ↔ p.1 ∈ triCone m ∧ (∀ i, 0 < p.2 i) ∧ ∑ i, p.1 i * p.2 i = N := .rfl
+    p ∈ partSpace m N ↔ p.1 ∈ triCone m ∧ (∀ i, 0 < p.2 i) ∧ ∑ i, p.1 i * p.2 i = N := by rfl
 
 /-- Any inhabited `partSpace m N` forces $0 < N$. -/
 theorem pos_of_mem_partSpace {m : ℕ} {N : ℝ} {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)}
@@ -832,61 +845,67 @@ end PartitionSpace
 section ExtendedMap
 
 /-- The extended zero-branch domain $\tilde{\triangle}_0(N) \subset \mathcal{P}_m(N)$. -/
+@[expose]
 def extTriZero (m : ℕ) [NeZero m] (N : ℝ) : Set ((Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :=
   {p ∈ partSpace m N | p.1 ∈ triConeZero m}
 lemma extTriZero_def (m : ℕ) [NeZero m] (N : ℝ) :
-    extTriZero m N = {p ∈ partSpace m N | p.1 ∈ triConeZero m} := rfl
+    extTriZero m N = {p ∈ partSpace m N | p.1 ∈ triConeZero m} := by rfl
 @[simp, grind =] lemma mem_extTriZero_iff {m : ℕ} [NeZero m] {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} :
-    p ∈ extTriZero m N ↔ p ∈ partSpace m N ∧ p.1 ∈ triConeZero m := .rfl
+    p ∈ extTriZero m N ↔ p ∈ partSpace m N ∧ p.1 ∈ triConeZero m := by rfl
 
 /-- The extended one-branch domain $\tilde{\triangle}_1(N) \subset \mathcal{P}_m(N)$. -/
+@[expose]
 def extTriOne (m : ℕ) [NeZero m] (N : ℝ) : Set ((Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :=
   {p ∈ partSpace m N | p.1 ∈ triConeOne m}
 lemma extTriOne_def (m : ℕ) [NeZero m] (N : ℝ) :
-    extTriOne m N = {p ∈ partSpace m N | p.1 ∈ triConeOne m} := rfl
+    extTriOne m N = {p ∈ partSpace m N | p.1 ∈ triConeOne m} := by rfl
 @[simp, grind =] lemma mem_extTriOne_iff {m : ℕ} [NeZero m] {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} :
-    p ∈ extTriOne m N ↔ p ∈ partSpace m N ∧ p.1 ∈ triConeOne m := .rfl
+    p ∈ extTriOne m N ↔ p ∈ partSpace m N ∧ p.1 ∈ triConeOne m := by rfl
 
 /-- The extended diagonal boundary $\tilde{\triangle}_D(N) \subset \mathcal{P}_m(N)$. -/
+@[expose]
 def extTriDiag (m : ℕ) [NeZero m] (N : ℝ) : Set ((Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :=
   {p ∈ partSpace m N | p.1 ∈ triConeDiag m}
 lemma extTriDiag_def (m : ℕ) [NeZero m] (N : ℝ) :
-    extTriDiag m N = {p ∈ partSpace m N | p.1 ∈ triConeDiag m} := rfl
+    extTriDiag m N = {p ∈ partSpace m N | p.1 ∈ triConeDiag m} := by rfl
 @[simp, grind =] lemma mem_extTriDiag_iff {m : ℕ} [NeZero m] {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} :
-    p ∈ extTriDiag m N ↔ p ∈ partSpace m N ∧ p.1 ∈ triConeDiag m := .rfl
+    p ∈ extTriDiag m N ↔ p ∈ partSpace m N ∧ p.1 ∈ triConeDiag m := by rfl
 
 /-- The extended zero-branch codomain $\tilde{\nabla}_0(N) = \{(\lambda, k) \in \mathcal{P}_m(N) :
 k_m < k_0\}$. -/
+@[expose]
 def extNablaZero (m : ℕ) (N : ℝ) : Set ((Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :=
   {p ∈ partSpace m N | p.2 (Fin.last m) < p.2 0}
 lemma extNablaZero_def (m : ℕ) (N : ℝ) :
-    extNablaZero m N = {p ∈ partSpace m N | p.2 (Fin.last m) < p.2 0} := rfl
+    extNablaZero m N = {p ∈ partSpace m N | p.2 (Fin.last m) < p.2 0} := by rfl
 @[simp, grind =] lemma mem_extNablaZero_iff {m : ℕ} {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} :
-    p ∈ extNablaZero m N ↔ p ∈ partSpace m N ∧ p.2 (Fin.last m) < p.2 0 := .rfl
+    p ∈ extNablaZero m N ↔ p ∈ partSpace m N ∧ p.2 (Fin.last m) < p.2 0 := by rfl
 
 /-- The extended one-branch codomain $\tilde{\nabla}_1(N) = \{(\lambda, k) \in \mathcal{P}_m(N) :
 k_0 < k_m\}$. -/
+@[expose]
 def extNablaOne (m : ℕ) (N : ℝ) : Set ((Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :=
   {p ∈ partSpace m N | p.2 0 < p.2 (Fin.last m)}
 lemma extNablaOne_def (m : ℕ) (N : ℝ) :
-    extNablaOne m N = {p ∈ partSpace m N | p.2 0 < p.2 (Fin.last m)} := rfl
+    extNablaOne m N = {p ∈ partSpace m N | p.2 0 < p.2 (Fin.last m)} := by rfl
 @[simp, grind =] lemma mem_extNablaOne_iff {m : ℕ} {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} :
-    p ∈ extNablaOne m N ↔ p ∈ partSpace m N ∧ p.2 0 < p.2 (Fin.last m) := .rfl
+    p ∈ extNablaOne m N ↔ p ∈ partSpace m N ∧ p.2 0 < p.2 (Fin.last m) := by rfl
 
 /-- The extended codomain diagonal $\tilde{\nabla}_D(N) = \{(\lambda, k) \in \mathcal{P}_m(N) :
 k_0 = k_m\}$. -/
+@[expose]
 def extNablaDiag (m : ℕ) (N : ℝ) : Set ((Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :=
   {p ∈ partSpace m N | p.2 0 = p.2 (Fin.last m)}
 lemma extNablaDiag_def (m : ℕ) (N : ℝ) :
-    extNablaDiag m N = {p ∈ partSpace m N | p.2 0 = p.2 (Fin.last m)} := rfl
+    extNablaDiag m N = {p ∈ partSpace m N | p.2 0 = p.2 (Fin.last m)} := by rfl
 @[simp, grind =] lemma mem_extNablaDiag_iff {m : ℕ} {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} :
-    p ∈ extNablaDiag m N ↔ p ∈ partSpace m N ∧ p.2 0 = p.2 (Fin.last m) := .rfl
+    p ∈ extNablaDiag m N ↔ p ∈ partSpace m N ∧ p.2 0 = p.2 (Fin.last m) := by rfl
 
 /-- The extended subdomains `extTriZero m N` and `extTriOne m N` are disjoint. -/
 theorem extTriZero_disjoint_extTriOne {m : ℕ} [NeZero m] (N : ℝ) :
@@ -922,6 +941,7 @@ theorem extNablaZero_union_extNablaOne_union_extNablaDiag {m : ℕ} (N : ℝ) :
 
 /-- The extended zero branch $\tilde{T}_0(\lambda, k) = (T_0(\lambda), (k_0 + k_1, k_2, \ldots,
 k_m, k_0))$. -/
+@[expose]
 def extTriStepZero (m : ℕ) [NeZero m] (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
     (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ) :=
   (triStepZero m p.1, Fin.lastCases (p.2 0) (fun j ↦ if j = 0 then p.2 0 + p.2 (idx1 m)
@@ -929,10 +949,11 @@ def extTriStepZero (m : ℕ) [NeZero m] (p : (Fin (m + 1) → ℝ) × (Fin (m + 
 lemma extTriStepZero_def (m : ℕ) [NeZero m] (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
     extTriStepZero m p =
       (triStepZero m p.1,
-        Fin.lastCases (p.2 0) (fun j ↦ if j = 0 then p.2 0 + p.2 (idx1 m) else p.2 j.succ)) := rfl
+        Fin.lastCases (p.2 0) (fun j ↦ if j = 0 then p.2 0 + p.2 (idx1 m) else p.2 j.succ)) :=
+  by rfl
 @[simp, grind =] lemma extTriStepZero_fst {m : ℕ} [NeZero m]
     (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
-    (extTriStepZero m p).1 = triStepZero m p.1 := rfl
+    (extTriStepZero m p).1 = triStepZero m p.1 := by rfl
 @[simp, grind =] lemma extTriStepZero_snd_last {m : ℕ} [NeZero m]
     (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
     (extTriStepZero m p).2 (Fin.last m) = p.2 0 := by simp [extTriStepZero]
@@ -946,20 +967,21 @@ lemma extTriStepZero_snd_zero {m : ℕ} [NeZero m] (p : (Fin (m + 1) → ℝ) ×
 
 /-- The extended one branch $\tilde{T}_1(\lambda, k) = (T_1(\lambda), (k_0, \ldots, k_{m-1},
 k_0 + k_m))$. -/
+@[expose]
 def extTriStepOne (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
     (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ) :=
   (triStepOne m p.1, fun i ↦ if i = Fin.last m then p.2 0 + p.2 (Fin.last m) else p.2 i)
 lemma extTriStepOne_def (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
     extTriStepOne m p =
       (triStepOne m p.1, fun i ↦ if i = Fin.last m then p.2 0 + p.2 (Fin.last m) else p.2 i) :=
-  rfl
+  by rfl
 @[simp, grind =] lemma extTriStepOne_fst {m : ℕ}
     (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
-    (extTriStepOne m p).1 = triStepOne m p.1 := rfl
+    (extTriStepOne m p).1 = triStepOne m p.1 := by rfl
 @[simp, grind =] lemma extTriStepOne_snd_apply {m : ℕ}
     (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) (i : Fin (m + 1)) :
     (extTriStepOne m p).2 i =
-      if i = Fin.last m then p.2 0 + p.2 (Fin.last m) else p.2 i := rfl
+      if i = Fin.last m then p.2 0 + p.2 (Fin.last m) else p.2 i := by rfl
 
 /-- The homogeneous extended triangle map $\tilde{T}$ on $\mathbb{R}^{m+1} \times
 \mathbb{R}^{m+1}$, branching between `extTriStepZero` and `extTriStepOne`. -/
@@ -969,7 +991,7 @@ noncomputable def extTriMap (m : ℕ) [NeZero m] (p : (Fin (m + 1) → ℝ) × (
 lemma extTriMap_def (m : ℕ) [NeZero m] (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
     extTriMap m p =
       if p.1 0 < p.1 (idx1 m) + p.1 (Fin.last m) then extTriStepZero m p
-      else extTriStepOne m p := rfl
+      else extTriStepOne m p := by rfl
 lemma extTriMap_eq_extTriStepZero {m : ℕ} [NeZero m]
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)}
     (h : p.1 0 < p.1 (idx1 m) + p.1 (Fin.last m)) : extTriMap m p = extTriStepZero m p := by
@@ -1012,7 +1034,7 @@ lemma extTriStepZeroInv_def (m : ℕ) [NeZero m] (p : (Fin (m + 1) → ℝ) × (
     extTriStepZeroInv m p =
       (Fin.cases (p.1 0 + p.1 (Fin.last m)) (fun j ↦ p.1 j.castSucc),
         Fin.cases (p.2 (Fin.last m))
-          (fun j ↦ if j = 0 then p.2 0 - p.2 (Fin.last m) else p.2 j.castSucc)) := rfl
+          (fun j ↦ if j = 0 then p.2 0 - p.2 (Fin.last m) else p.2 j.castSucc)) := by rfl
 @[simp, grind =] lemma extTriStepZeroInv_fst_zero {m : ℕ} [NeZero m]
     (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
     (extTriStepZeroInv m p).1 0 = p.1 0 + p.1 (Fin.last m) := by simp [extTriStepZeroInv]
@@ -1037,14 +1059,14 @@ def extTriStepOneInv (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → �
 lemma extTriStepOneInv_def (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
     extTriStepOneInv m p =
       (fun i ↦ if i = 0 then p.1 0 + p.1 (Fin.last m) else p.1 i,
-        fun i ↦ if i = Fin.last m then p.2 (Fin.last m) - p.2 0 else p.2 i) := rfl
+        fun i ↦ if i = Fin.last m then p.2 (Fin.last m) - p.2 0 else p.2 i) := by rfl
 @[simp, grind =] lemma extTriStepOneInv_fst_apply {m : ℕ}
     (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) (i : Fin (m + 1)) :
-    (extTriStepOneInv m p).1 i = if i = 0 then p.1 0 + p.1 (Fin.last m) else p.1 i := rfl
+    (extTriStepOneInv m p).1 i = if i = 0 then p.1 0 + p.1 (Fin.last m) else p.1 i := by rfl
 @[simp, grind =] lemma extTriStepOneInv_snd_apply {m : ℕ}
     (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) (i : Fin (m + 1)) :
     (extTriStepOneInv m p).2 i =
-      if i = Fin.last m then p.2 (Fin.last m) - p.2 0 else p.2 i := rfl
+      if i = Fin.last m then p.2 (Fin.last m) - p.2 0 else p.2 i := by rfl
 
 /-- The global inverse extended map $\tilde{T}^{-1}$, branching between `extTriStepZeroInv` and
 `extTriStepOneInv`. -/
@@ -1053,7 +1075,7 @@ noncomputable def extTriMapInv (m : ℕ) [NeZero m] (p : (Fin (m + 1) → ℝ) �
   if p.2 (Fin.last m) < p.2 0 then extTriStepZeroInv m p else extTriStepOneInv m p
 lemma extTriMapInv_def (m : ℕ) [NeZero m] (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
     extTriMapInv m p =
-      if p.2 (Fin.last m) < p.2 0 then extTriStepZeroInv m p else extTriStepOneInv m p := rfl
+      if p.2 (Fin.last m) < p.2 0 then extTriStepZeroInv m p else extTriStepOneInv m p := by rfl
 lemma extTriMapInv_eq_extTriStepZeroInv {m : ℕ} [NeZero m]
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} (h : p.2 (Fin.last m) < p.2 0) :
     extTriMapInv m p = extTriStepZeroInv m p := by
@@ -1383,18 +1405,19 @@ theorem extTriMap_extTriMapInv {m : ℕ} [NeZero m] {N : ℝ}
 
 /-- The forward domain $\mathrm{Dom}(\tilde{T}) = \{ p \in \mathcal{P}_m(N) : \forall n \in
 \mathbb{N},\; \tilde{T}^n(p) \notin \tilde{\triangle}_D(N) \}$. -/
+@[expose]
 def extTriFwdDomain (m : ℕ) [NeZero m] (N : ℝ) :
     Set ((Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :=
   {p ∈ partSpace m N | ∀ n : ℕ, (extTriMap m)^[n] p ∉ extTriDiag m N}
 
 lemma extTriFwdDomain_def (m : ℕ) [NeZero m] (N : ℝ) :
     extTriFwdDomain m N =
-      {p ∈ partSpace m N | ∀ n : ℕ, (extTriMap m)^[n] p ∉ extTriDiag m N} := rfl
+      {p ∈ partSpace m N | ∀ n : ℕ, (extTriMap m)^[n] p ∉ extTriDiag m N} := by rfl
 
 @[simp, grind =] lemma mem_extTriFwdDomain_iff {m : ℕ} [NeZero m] {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} :
     p ∈ extTriFwdDomain m N ↔
-      p ∈ partSpace m N ∧ ∀ n : ℕ, (extTriMap m)^[n] p ∉ extTriDiag m N := .rfl
+      p ∈ partSpace m N ∧ ∀ n : ℕ, (extTriMap m)^[n] p ∉ extTriDiag m N := by rfl
 
 /-- `extTriMap m` preserves `partSpace m N` away from `extTriDiag m N`. -/
 theorem extTriMap_mem_partSpace {m : ℕ} [NeZero m] {N : ℝ}
@@ -1449,5 +1472,11 @@ theorem nonempty_extNablaZero_and_extNablaOne {m : ℕ} [NeZero m] {N : ℝ} (hN
     ⟨extTriStepOne m p1, extTriStepOne_mem_extNablaOne hp1⟩⟩
 
 end ExtendedMap
+
+attribute [nolint defsWithUnderscore]
+  idx1 triCone triConeZero triConeOne triConeDiag triStepZero triStepOne triMap triMatZero
+  triMatOne triMatZeroInv triMatOneInv triDomain slowTriSeq triCylinder partSpace extTriZero
+  extTriOne extTriDiag extNablaZero extNablaOne extNablaDiag extTriStepZero extTriStepOne
+  extTriMap extTriStepZeroInv extTriStepOneInv extTriMapInv extTriFwdDomain
 
 end Papers.arxiv_2606_28014

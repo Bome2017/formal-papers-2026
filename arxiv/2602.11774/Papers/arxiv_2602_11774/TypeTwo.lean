@@ -19,7 +19,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-# Type II Solutions, Proposition 2 Errata, and Repair (`arXiv:2602.11774v1`)
+# Type II Solutions, Proposition 2 Discrepancy, and Repair (`arXiv:2602.11774v1`)
 
 This module formalizes the Type II parametrization of the Erdős–Straus equation
 $$\frac{4}{p} = \frac{1}{x} + \frac{1}{y} + \frac{1}{z},

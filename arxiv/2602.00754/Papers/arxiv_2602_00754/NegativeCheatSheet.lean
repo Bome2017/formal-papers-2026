@@ -1,17 +1,17 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Chandrima Kayal, Rajat Mittal, Sai Soumya
-   Nalli, Manaswi Paraashar, Karthikeya Polisetty, Jayalal Sarma, Nitin Saurabh, "Bounds for
-   Hardness Condensation in the Query Model", arXiv:2602.00754,
-   https://arxiv.org/abs/2602.00754. Original paper copyright (c) 2026 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Chandrima Kayal, Rajat Mittal, Manaswi
+   Paraashar, and Nitin Saurabh, "Hardness Condensation for Decision Tree Measures by Restrictions",
+   arXiv:2602.00754v1, https://arxiv.org/abs/2602.00754v1. Original paper copyright (c) 2026 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2602_00754.CheatSheet
+import CslibFrontier.Computability.DecisionTree.Restrict
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -19,10 +19,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Negative Results II: Hardness Condensation for Deterministic Query Complexity
 
-This module completes Section 4 (`sec:negative-II`) of arXiv:2602.00754 ("Bounds for Hardness
-Condensation in the Query Model"), proving the restricted deterministic query upper bound for the
-cheat-sheet version of Tribes and deducing that deterministic decision tree complexity does not
-condense beyond exponent `2/3` up to polylogarithmic factors.
+This module completes Section 4 (`sec:negative-II`) of arXiv:2602.00754v1 ("Hardness Condensation
+for Decision Tree Measures by Restrictions"), proving the restricted deterministic query upper bound
+for the cheat-sheet version of Tribes and deducing that deterministic decision tree complexity does
+not condense beyond exponent `2/3` up to polylogarithmic factors.
 
 ## Main results
 

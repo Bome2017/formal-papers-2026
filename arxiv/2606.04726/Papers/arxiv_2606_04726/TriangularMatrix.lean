@@ -48,7 +48,7 @@ ideal-determined subrings `K(R, M, I)` of the formal triangular matrix ring `T(R
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_04726
 
@@ -71,6 +71,7 @@ variable {R M : Type*} [Ring R] [AddCommGroup M]
 
 /-- The off-diagonal center projection `Z(M) = { m ∈ M | ∃ a b, (a, m; 0, b) ∈ Z(K) }` of a
 unital subring `K` of `T(R, M)`. -/
+@[nolint defsWithUnderscore]
 def centralModuleProjection (K : Subring (UpperTriangular2 R M)) : Set M :=
   {m : M | ∃ a b : R, ∃ hmem : (⟨a, m, b⟩ : UpperTriangular2 R M) ∈ K,
     (⟨⟨a, m, b⟩, hmem⟩ : K) ∈ Subring.center K}

@@ -24,15 +24,15 @@ import Mathlib.Tactic.Ring
 # Negasymmetric Circuit Enumeration and Cardinality Lower Bound for `X_k(n - 1)`
 
 Formalizes Section 4 of Chris J. Mitchell and Peter R. Wild, *"Constructing orientable and negative
-orientable sequences with asymptotically optimal period"* (`arXiv:2603.18646v1`, lines 767–1211):
-stratification `N_i(n, k)`, edge bounds on non-negasymmetric
-middle edges, odd- and
-even-`n` enumerations,
-and the enlarged edge-set bound `s_k(n - 1)`.
+orientable sequences with asymptotically optimal period"* (`arXiv:2603.18646v2`,
+`Adding_tuples_260814_w_bbl.tex:766–1209`): stratification `N_i(n, k)`, edge bounds on
+non-negasymmetric middle edges, odd- and even-`n` enumerations, and the enlarged edge-set bound
+`s_k(n - 1)`.
 
-Errata (`arXiv:2603.18646v1`, lines 1174, 1184): `sBound_of_odd` proves the repaired `+ 1` sign
-inside `\delta (n (k^{(n - 1) / 2} - 1) + 1)` (`erratum_sBound_odd_sign_typo` refutes `- 1` at
-`k = 3, n = 3`), and `sBound_le_ncard_of_isEnlargedEdgeSet` holds for all `t ≥ 0`.
+Formalization note (`arXiv:2603.18646v2`, `Adding_tuples_260814_w_bbl.tex:1172, 1182`):
+`sBound_of_odd` proves the repaired `+ 1` sign inside `\delta (n (k^{(n - 1) / 2} - 1) + 1)`
+(`erratum_sBound_odd_sign_typo` refutes `- 1` at `k = 3, n = 3`), and
+`sBound_le_ncard_of_isEnlargedEdgeSet` holds for all `t ≥ 0`.
 -/
 
 public section
@@ -532,8 +532,8 @@ theorem lower_bound_ncard_nonNegasymmetricMiddleEdges {k n t m : ℕ} (hk : 2 �
     rw [mul_add]; omega
   zify [parityFactor_le_ncard_negaCircuitSet_one hk hn_pos] at hle_nat; linarith
 
-/-- Prime equality case of `\label{lemma:bound on w n evenx}`: when `n` is prime, the lower bound
-on the number of edges in non-negasymmetric circuits is exact. -/
+/-- Prime equality case of Lemma 4.1 (`Adding_tuples_260814_w_bbl.tex:789–795`): when `n` is
+prime, the lower bound on the number of edges in non-negasymmetric circuits is exact. -/
 theorem ncard_nonNegasymmetricMiddleEdges_eq_of_prime {k n t m : ℕ} (hk : 2 ≤ k)
     (hn_eq : n = 2 ^ t * m) (hprime : n.Prime) :
     ((nonNegasymmetricMiddleEdges k n).ncard : ℤ) =
@@ -1158,7 +1158,8 @@ private lemma even_of_pow_two_mul_pos {n t m : ℕ} (ht : 0 < t) (hn_eq : n = 2 
   exact ⟨2 ^ t' * m, by rw [hn_eq, pow_succ']; ring⟩
 
 /-- For `k ≥ 2` and `n = 2^t * m` (`Odd m`), `|N_1(n, k)| = \delta k^{(m - 1) / 2}` and every
-circuit in `N_1(n, k)` has period dividing `m` (`\label{lemma:secondformulae N0N1N2_rev}`(ii)). -/
+circuit in `N_1(n, k)` has period dividing `m`
+(Lemma 4.8(ii), `Adding_tuples_260814_w_bbl.tex:1096–1097`). -/
 theorem ncard_negaCircuitSet_one_of_even {k n t m : ℕ} (hk : 2 ≤ k) (hm : Odd m)
     (hn_eq : n = 2 ^ t * m) :
     (negaCircuitSet 1 n k).ncard = parityFactor k * k ^ ((m - 1) / 2) ∧
@@ -1167,7 +1168,7 @@ theorem ncard_negaCircuitSet_one_of_even {k n t m : ℕ} (hk : 2 ≤ k) (hm : Od
 
 /-- For `k ≥ 2` and `n = 2^t * m` (`t > 0`, `Odd m`), `2 |N_2(n, k)| + |N_1(n, k)| = k^{n / 2}` and
 `|N_2(n, k)| = (k^{n / 2} - \delta k^{(m - 1) / 2}) / 2`
-(`\label{lemma:secondformulae N0N1N2_rev}`(iii)). -/
+(Lemma 4.8(iii), `Adding_tuples_260814_w_bbl.tex:1098`). -/
 theorem ncard_negaCircuitSet_two_of_even {k n t m : ℕ} (hk : 2 ≤ k) (ht : 0 < t) (hm : Odd m)
     (hn_eq : n = 2 ^ t * m) :
     2 * (negaCircuitSet 2 n k).ncard + (negaCircuitSet 1 n k).ncard = k ^ (n / 2) ∧
@@ -1208,7 +1209,7 @@ theorem ncard_negaCircuitSet_two_of_even {k n t m : ℕ} (hk : 2 ≤ k) (ht : 0 
 /-- For `k ≥ 2` and `n = 2^t * m` (`n ≥ 4`, `t > 0`, `Odd m`),
 `2 |N_0(n, k)| + |N_1(n, k)| = \delta^2 k^{(n - 2) / 2}` and
 `|N_0(n, k)| = \delta (\delta k^{(n - 2) / 2} - k^{(m - 1) / 2}) / 2`
-(`\label{lemma:secondformulae N0N1N2_rev}`(i)). -/
+(Lemma 4.8(i), `Adding_tuples_260814_w_bbl.tex:1094–1095`). -/
 theorem ncard_negaCircuitSet_zero_of_even {k n t m : ℕ} (hk : 2 ≤ k) (hn : 4 ≤ n) (ht : 0 < t)
     (hm : Odd m) (hn_eq : n = 2 ^ t * m) :
     2 * (negaCircuitSet 0 n k).ncard + (negaCircuitSet 1 n k).ncard =
@@ -1310,7 +1311,7 @@ theorem ncard_negaCircuitSet_zero_of_even {k n t m : ℕ} (hk : 2 ≤ k) (hn : 4
 
 end EvenCaseEnumeration
 
-/-! ### Cardinality lower bound for `X_k(n - 1)`, closed forms, and erratum witness -/
+/-! ### Cardinality lower bound for `X_k(n - 1)`, closed forms, and counterexample witness -/
 
 section MainBound
 
@@ -1458,7 +1459,7 @@ theorem sBound_of_even {k n t m : ℕ} (hk : 2 ≤ k) (hn : 4 ≤ n) (ht : 0 < t
   rw [hdiv, hr_z]; linarith
 
 /-- Counterexample refuting the printed `- 1` sign in the odd-`n` closed form of
-`\label{theorem:X_bound}` (`arXiv:2603.18646v1`, line 1184) at `k = 3, n = 3`:
+Theorem 4.9 (`arXiv:2603.18646v2`, `Adding_tuples_260814_w_bbl.tex:1182`) at `k = 3, n = 3`:
 `sBound 3 3 = 10` and `|X_3(2)| = 10`, whereas the printed formula evaluates to `11`. -/
 theorem erratum_sBound_odd_sign_typo :
     sBound 3 3 = 10 ∧

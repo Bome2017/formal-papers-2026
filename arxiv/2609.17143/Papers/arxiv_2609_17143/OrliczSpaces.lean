@@ -31,6 +31,7 @@ sequence spaces* (`arXiv:2609.17143`), under standard Lean axioms.
 * `Papers.arxiv_2609_17143.isYoungFunction_iff_not_const_Ioi`,
   `Papers.arxiv_2609_17143.IsYoungFunction.continuousAt_of_lt_top`,
   `Papers.arxiv_2609_17143.IsYoungFunction.continuousWithinAt_of_lt_top`,
+  `Papers.arxiv_2609_17143.barrierYoung_one_lt_top`,
   `Papers.arxiv_2609_17143.not_continuousAt_barrierYoung_one`,
   `Papers.arxiv_2609_17143.exists_isYoungFunction_not_continuousAt_of_lt_top`:
   Young function axioms, interior continuity where finite, and endpoint discontinuity refutation.
@@ -60,7 +61,7 @@ sequence spaces* (`arXiv:2609.17143`), under standard Lean axioms.
 ## Source correspondence
 
 * Section 4 (`body.tex:293-301`): Young axioms, interior continuity where finite, and endpoint
-  discontinuity counterexample (`Erratum #0a`).
+  discontinuity counterexample (`Discrepancy #0a`).
 * Section 4 (`body.tex:318-336`): Definition 4.1, membership
   equivalence (`body.tex:331`), Fenchel–Moreau, r.i. BSS (`[Ben:88, Ch. IV.8]`), and
   `(ℓ^A)' = ℓ^{Ã}` (`[Ben:88, Cor. IV.8.15]`).
@@ -70,7 +71,7 @@ sequence spaces* (`arXiv:2609.17143`), under standard Lean axioms.
 
 ## Formalization Notes
 
-* **Erratum #0a** (`body.tex:301`): The text asserts that every Young function `A` is continuous
+* **Discrepancy #0a** (`body.tex:301`): The text asserts that every Young function `A` is continuous
   wherever it is finite-valued (`A x < ∞`). This fails at a finite right-endpoint jump to `∞`,
   e.g., `barrierYoung` at `x = 1` (`not_continuousAt_barrierYoung_one`,
   `exists_isYoungFunction_not_continuousAt_of_lt_top`). Continuity holds on the interior of the

@@ -58,10 +58,10 @@ From `arXiv:2609.00481v1`:
   quasi-periodicity): `zakParamLp`, `zakParamLpFun`, `zakParamLpFun_add_one_left`,
   `zakParamLpFun_add_one_right`, `norm_zakParamLpFun_add_int`,
   `zakParamLpFun_ae_eq_zakParamLp`, `zakParamLpFun_toLp_ae_eq`.
-- `main.tex:155-160` (`\label{def:ZZ}`, $p \times q$ Zibulski–Zeevi matrix $\Phi^g$ and columns
+- `main.tex:155-160` (Definition 2, $p \times q$ Zibulski–Zeevi matrix $\Phi^g$ and columns
   $\phi_s^g$): `zibulskiZeeviColLp`, `zibulskiZeeviMatLp`, `zibulskiZeeviCol`,
   `zibulskiZeeviMat`, `zibulskiZeeviColLp_toLp_ae_eq`.
-- `main.tex:162-164` (`\label{thm:ZZchar}`, Zibulski–Zeevi frame characterization):
+- `main.tex:162-164` (Theorem 4, Zibulski–Zeevi frame characterization):
   `isHilbertFrame_gaborSystemLp_iff_zibulskiZeeviColLp_ae`,
   `isGaborFrame_iff_zibulskiZeeviCol_ae`.
 - `main.tex:167` (continuity of $\Phi^g$ for $g = Q_n$ and single-point non-spanning / zero-row

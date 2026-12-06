@@ -21,13 +21,13 @@ import Mathlib.LinearAlgebra.Vandermonde
 Formalization of Section 2.2 (Theorem 2.1) of `arXiv:2602.14786v3`
 (`main.tex`), covering the Bellalij–Jbilou–Sadok (2008) Vandermonde residual bounds for
 diagonalizable coefficient matrices $A = Z \Lambda Z^{-1}$ using the true spectral norm $\|Z\|_2$
-(`\eqref{eq:gamma_gl}`, `\eqref{eq:gl_bound_gamma}`). The condition-number min-max spectral bound
-(`\eqref{eq:gl_minmax_bound}`) is proved in `Papers.arxiv_2602_14786.GlGMRESMinMax`.
+(Eqs. (2.6), (2.8)). The condition-number min-max spectral bound (Eq. (2.9)) is proved in
+`Papers.arxiv_2602_14786.GlGMRESMinMax`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2602.14786v3`), Section 2.2:
-  - Theorem 2.1 (`\label{thm:gl_convergence}`, `\eqref{eq:gamma_gl}`, `\eqref{eq:gl_bound_gamma}`):
+  - Theorem 2.1 (Eqs. (2.6), (2.8)):
     `vandermondeMat`, `weightDiag`, `normalizedWeightDiag`, `sum_normalizedWeight_eq_one`,
     `glGMRES_residual_bound_of_isUnit`, `posDef_vandermonde_weight_of_injOn`,
     `glGMRES_residual_bound_of_injOn`, `glGMRES_residual_bound_real`,
@@ -47,6 +47,7 @@ section BellalijBound
 
 /-- Complex rectangular Vandermonde matrix $V_{k+1} \in \mathbb{C}^{n \times (k+1)}$ with
 $(r, j)$-entry $\lambda_r^j$ (`0 ≤ j ≤ k`). -/
+@[nolint defsWithUnderscore]
 def vandermondeMat {n : Type*} (lam : n → ℂ) (k : ℕ) : Matrix n (Fin (k + 1)) ℂ :=
   Matrix.rectVandermonde lam 1 (k + 1)
 
@@ -58,6 +59,7 @@ theorem vandermondeMat_apply {n : Type*} (lam : n → ℂ) (k : ℕ) (r : n) (j 
 
 /-- Diagonal weight matrix $D = \mathrm{diag}\!\left(\sum_{j=1}^s |\beta_{r,j}|^2\right)_{r \in n}
 \in \mathbb{C}^{n \times n}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightDiag {n s : Type*} [DecidableEq n] [Fintype s] (beta : Matrix n s ℂ) :
     Matrix n n ℂ :=
   Matrix.diagonal fun r ↦ ((∑ j : s, ‖beta r j‖ ^ 2 : ℝ) : ℂ)
@@ -351,7 +353,8 @@ theorem glGMRES_residual_bound_real {n s : Type*} [Fintype n] [DecidableEq n] [F
 
 /-- Normalized diagonal weight matrix
 $D_\gamma = \mathrm{diag}\!\left(\frac{\sum_{j=1}^s |\beta_{r,j}|^2}{\|\beta\|_F^2}\right)_{r \in n}
-\in \mathbb{C}^{n \times n}$ (`\eqref{eq:gamma_gl}`). -/
+\in \mathbb{C}^{n \times n}$ (Eq. (2.6)). -/
+@[nolint defsWithUnderscore]
 noncomputable def normalizedWeightDiag {n s : Type*} [Fintype n] [DecidableEq n] [Fintype s]
     (beta : Matrix n s ℂ) : Matrix n n ℂ :=
   Matrix.diagonal fun r ↦ (((∑ j : s, ‖beta r j‖ ^ 2) / ‖beta‖ ^ 2 : ℝ) : ℂ)
@@ -371,7 +374,7 @@ theorem normalizedWeightDiag_apply {n s : Type*} [Fintype n] [DecidableEq n] [Fi
   simp [normalizedWeightDiag, Matrix.diagonal_apply]
 
 /-- For nonzero $\beta$, the normalized weights $\gamma_r = \sum_{j=1}^s |\beta_{r,j}|^2 /
-\|\beta\|_F^2$ sum to $1$ (`\eqref{eq:gamma_gl}`). -/
+\|\beta\|_F^2$ sum to $1$ (Eq. (2.6)). -/
 theorem sum_normalizedWeight_eq_one {n s : Type*} [Fintype n] [Fintype s]
     {beta : Matrix n s ℂ} (hbeta : beta ≠ 0) :
     ∑ r : n, (∑ j : s, ‖beta r j‖ ^ 2) / ‖beta‖ ^ 2 = 1 := by
@@ -392,7 +395,7 @@ private lemma normalizedWeightDiag_eq_smul_weightDiag {n s : Type*} [Fintype n] 
   · push_cast; ring
   · simp
 
-/-- Normalized Bellalij–Jbilou–Sadok convergence bound (`\eqref{eq:gl_bound_gamma}`, Theorem 2.1):
+/-- Normalized Bellalij–Jbilou–Sadok convergence bound (Eq. (2.8), Theorem 2.1):
 when $\beta \ne 0$ and $\overline{V}_{k+1}^H D_\gamma \overline{V}_{k+1}$ is invertible,
 $\|R_k\|_F^2 / \|\beta\|_F^2 \le \|Z\|_2^2 / (e_1^H (\overline{V}_{k+1}^H D_\gamma
 \overline{V}_{k+1})^{-1} e_1)$. -/
@@ -442,7 +445,7 @@ theorem glGMRES_normalized_residual_bound_of_isUnit {n s : Type*} [Fintype n] [D
   rw [mul_comm cR, ← div_div]
   exact div_le_div_of_nonneg_right hbound hcR_pos.le
 
-/-- Normalized Bellalij–Jbilou–Sadok convergence bound (`\eqref{eq:gl_bound_gamma}`, Theorem 2.1)
+/-- Normalized Bellalij–Jbilou–Sadok convergence bound (Eq. (2.8), Theorem 2.1)
 under distinct active eigenvalues ($k + 1 \le |S|$, $\lambda|_S$ injective, and
 $\sum_j |\beta_{r,j}|^2 > 0$ on $S$). -/
 theorem glGMRES_normalized_residual_bound_of_injOn {n s : Type*} [Fintype n] [DecidableEq n]

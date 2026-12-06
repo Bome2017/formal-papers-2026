@@ -66,14 +66,18 @@ and `Th:RelHArrow` (2) / `Def:Arrow` (2), verified under standard Lean axioms.
    `exQ₃ = a` and `exR₃ = d`, the left-hand side of `Th:RelHArrow` (2) (`JowkarWinter.tex`,
    line 608) evaluates to `⊥` (`zero`) while the literal printed right-hand side
    `(up Q ⊓ (⊤_{AC} ≫ ⊤_{CB})) ≫ down R` evaluates to `d`
-   (`ex3_literal_relHArrow2_counterexample`), and dually `(conv exR₃, conv exQ₃)` refutes the
-   literal printed right-hand side of `Lem:ArrowBasics` (5)
+   (`ex3_literal_relHArrow2_counterexample`, which also refutes `Def:Arrow` (2) and `Th:LUArrow`
+   (2b) in `Rel^u(ExampleHeyting)`), and dually `(conv exR₃, conv exQ₃)` refutes the literal
+   printed right-hand side of `Lem:ArrowBasics` (5)
    (`ex3_literal_arrowBasics5_counterexample`). See `README.md#formalization-notes` and
-   `relUp_comp_down` in
-   `RelH.lean`.
+   `relUp_comp_down` in `RelH.lean`.
+3. `exEmpty` (`(PEmpty, const one)` in `Rel(ExampleHeyting)`) shows why `H-Rel` (`HRelObj` in
+   `RelH.lean`) excludes empty carriers (`JowkarWinter.tex`, lines 668–670, 993–995, and
+   1007–1014): `(⊤ : exU1 ⟶ exEmpty) ≫ (⊤ : exEmpty ⟶ exU1) = ⊥ ≠ ⊤` (`exEmpty_top_comp_ne_top`)
+   and `(⊤ : exU1 ⟶ exEmpty) = ⊥` (`exEmpty_top_eq_bot`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_16777
 
@@ -95,6 +99,7 @@ instance instFintype : Fintype ExampleHeyting where
   complete := by rintro (_ | _ | _ | _ | _ | _) <;> decide
 
 /-- Boolean decision procedure for the partial order on `ExampleHeyting`. -/
+@[expose]
 def leBool : ExampleHeyting → ExampleHeyting → Bool
   | .zero, _ | _, .one => true
   | .a, .a | .a, .c => true
@@ -103,6 +108,7 @@ def leBool : ExampleHeyting → ExampleHeyting → Bool
   | _, _ => false
 
 /-- Binary join on `ExampleHeyting`. -/
+@[expose]
 def sup : ExampleHeyting → ExampleHeyting → ExampleHeyting
   | .zero, y => y
   | x, .zero => x
@@ -116,6 +122,7 @@ def sup : ExampleHeyting → ExampleHeyting → ExampleHeyting
   | .a, .d | .d, .a | .c, .d | .d, .c => .one
 
 /-- Binary meet on `ExampleHeyting`. -/
+@[expose]
 def inf : ExampleHeyting → ExampleHeyting → ExampleHeyting
   | .zero, _ | _, .zero => .zero
   | .one, y => y
@@ -161,6 +168,7 @@ instance instDistribLattice : DistribLattice ExampleHeyting where
   le_sup_inf := by decide
 
 /-- Heyting implication on `ExampleHeyting`, computed by folding over all six elements. -/
+@[expose]
 def himp (x y : ExampleHeyting) : ExampleHeyting :=
   [.zero, .a, .b, .c, .d, .one].foldr (fun z acc ↦ if z ⊓ x ≤ y then z ⊔ acc else acc) ⊥
 
@@ -488,9 +496,10 @@ theorem ex3_up_comp_down_ne :
   rw [bot_apply] at hval
   exact absurd hval (by decide)
 
-/-- Counterexample to the literal printed equation in `Th:RelHArrow` (2) and `Def:Arrow` (2):
-on the uniform objects `exU1` and `exUd`, the left-hand side is `⊥` (`zero`), whereas the literal
-printed right-hand side `(up Q₃ ⊓ (⊤_{U1,Ud} ≫ ⊤_{Ud,U1})) ≫ down R₃` equals `exR₃` (`d`). -/
+/-- Counterexample to the literal printed equation in `Th:RelHArrow` (2), `Def:Arrow` (2), and
+`Th:LUArrow` (2b): on the uniform objects `exU1` and `exUd` (both in `Rel^u(ExampleHeyting)`),
+the left-hand side is `⊥` (`zero`), whereas the literal printed right-hand side
+`(up Q₃ ⊓ (⊤_{U1,Ud} ≫ ⊤_{Ud,U1})) ≫ down R₃` equals `exR₃` (`d`). -/
 theorem ex3_literal_relHArrow2_counterexample :
     relUp (exQ₃ ≫ relDown exR₃) ⊓ ((⊤ : exU1 ⟶ exU1) ≫ (⊤ : exU1 ⟶ exUd)) ≠
       (relUp exQ₃ ⊓ ((⊤ : exU1 ⟶ exUd) ≫ (⊤ : exUd ⟶ exU1))) ≫ relDown exR₃ := by
@@ -564,5 +573,25 @@ theorem relUp_exQ₄_ne_top : relUp exQ₄ ≠ ⊤ := by
   have h11 := congrFun (congrFun (congrArg Subtype.val h) 1) 1
   rw [top_apply] at h11
   exact absurd h11 (by decide)
+
+/-! ### Empty-Carrier Obstruction for `H-Rel` -/
+
+/-- Empty-carrier object `(PEmpty, const one)` in `Rel(ExampleHeyting)`. -/
+abbrev exEmpty : RelObj ExampleHeyting := ⟨PEmpty, fun _ ↦ .one⟩
+
+/-- Factoring `⊤_{U1, U1}` through `exEmpty` yields `⊥ ≠ ⊤`, showing why `H-Rel` excludes empty
+carriers to guarantee uniformity (`JowkarWinter.tex`, lines 993–995 & 1007–1014). -/
+theorem exEmpty_top_comp_ne_top :
+    (⊤ : exU1 ⟶ exEmpty) ≫ (⊤ : exEmpty ⟶ exU1) ≠ (⊤ : exU1 ⟶ exU1) := by
+  intro h
+  have hval := congrFun (congrFun (congrArg Subtype.val h) ⟨⟩) ⟨⟩
+  simp only [comp_apply, top_apply, iSup_of_empty] at hval
+  exact absurd hval (by decide)
+
+/-- The top relation into `exEmpty` equals `⊥`, explaining why `H-Rel` requires non-empty
+carriers to satisfy `⊤_{AB} ≠ ⊥_{AB}` (`JowkarWinter.tex`, lines 993–995). -/
+theorem exEmpty_top_eq_bot : (⊤ : exU1 ⟶ exEmpty) = ⊥ := by
+  ext _ b
+  exact PEmpty.elim b
 
 end Papers.arxiv_2608_16777

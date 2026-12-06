@@ -436,6 +436,7 @@ section BinaryKLBridge
 
 /-- Binary coarse-graining map associated with an event `V`, sending trajectories in `V` to `true`
 and trajectories in `Vᶜ` to `false`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eventCoarseGraining {Ω : Type*} (V : Set Ω) (ω : Ω) : Bool :=
   (Classical.propDecidable (ω ∈ V)).decide
 

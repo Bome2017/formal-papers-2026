@@ -537,7 +537,7 @@ private theorem gammaConst_norm_sq_le_one_step_inner (P : Kernel (S × A) S) [Is
     _ ≤ (1 - Real.sqrt γ) * ∫ sa, q sa ^ 2 ∂(jointOccupancyMeasure P pi.toKernel γ β) := by gcongr
     _ ≤ _ := h1
 
-/-- Monotonicity of TD semi-gradient wrt `∇_θ L` (`\label{lemma:gradient}`, `L624-629`):
+/-- Monotonicity of TD semi-gradient wrt `∇_θ L` (Lemma B.5, `L624-629`):
 `-⟪g(θ, π), θ - θ_π⟫ ≤ -(1 - √γ)(1 - γ) ⟪∇_θ L(θ, π; β), θ - θ_π⟫`. -/
 theorem lemma_gradient (P : Kernel (S × A) S) [IsMarkovKernel P]
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
@@ -566,7 +566,7 @@ theorem lemma_gradient (P : Kernel (S × A) S) [IsMarkovKernel P]
     (hsemi ▸ one_sub_sqrt_mul_integral_sq_le_one_step_inner P μ β hγ₀ hγ₁ pi ε)
   rw [hloss]; linarith
 
-/-- Strong coercivity of TD semi-gradient (`\label{lemma:gradient}` + `as:e_value`):
+/-- Strong coercivity of TD semi-gradient (Lemma B.5 + Assumption 2.4):
 `-⟪g(θ, π), θ - θ_π⟫ ≤ -Γ ‖θ - θ_π‖^2`. -/
 theorem neg_inner_semiGradient_sub_le (P : Kernel (S × A) S) [IsMarkovKernel P]
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
@@ -589,7 +589,7 @@ theorem neg_inner_semiGradient_sub_le (P : Kernel (S × A) S) [IsMarkovKernel P]
   rw [← hloss] at hmul; rw [gammaConst_def]; linarith
 
 /-- Quadratic semi-gradient bound under realizability
-(`\label{lemma: bound_g_squared}`, `L421-426`): `‖g(θ, π)‖^2 ≤ 2(1 + γ) ‖θ - θ_π‖^2`. -/
+(Lemma 4.1, `L421-426`): `‖g(θ, π)‖^2 ≤ 2(1 + γ) ‖θ - θ_π‖^2`. -/
 theorem lemma_bound_g_squared (P : Kernel (S × A) S) [IsMarkovKernel P]
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
     (β : Measure (S × A)) [IsProbabilityMeasure β] {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1)
@@ -747,7 +747,7 @@ section ParameterBoundFromKL
 
 variable {S A : Type*} [MeasurableSpace S] [MeasurableSpace A] {N : ℕ}
 
-/-- Parameter norm bound from uniform KL bound (`\label{lemma:everyhing_bdd_if_KL_bdd}` Part 2):
+/-- Parameter norm bound from uniform KL bound (Lemma B.6 Part 2):
 `‖θ_π‖ ≤ (1 / ((1 - γ) λ_β)) (‖c‖ + τ γ R)`. -/
 theorem norm_thetaPi_le_of_kl_bound (P : Kernel (S × A) S) [IsMarkovKernel P]
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
@@ -972,7 +972,7 @@ theorem oneStep_expectedValue_sub_le (P : Kernel (S × A) S) [IsMarkovKernel P]
     oneStep_value_sub_le P c μ hγ₀ hγ₁ hlam hτlam hφ pi θNext θPi hθPi s).trans_eq (by simp)
 
 /-- Repaired sublinear convergence up to critic approximation errors
-(`\label{thm:main_up_to_errors}`, `L692-765`) with `c(γ) = 2 + 2 / (1 - γ)` and
+(Theorem B.9, `L692-765`) with `c(γ) = 2 + 2 / (1 - γ)` and
 occupancy-averaged initial value gap `V^{π^0}_τ(d_ρ^{π^*}) - V^{π^*}_τ(d_ρ^{π^*})`. -/
 theorem thm_main_up_to_errors (P : Kernel (S × A) S) [IsMarkovKernel P]
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
@@ -1089,7 +1089,7 @@ theorem thm_main_up_to_errors (P : Kernel (S × A) S) [IsMarkovKernel P]
   rw [one_div, inv_mul_eq_div, le_div_iff₀' (mul_pos (mul_pos hlam h1γ) (Nat.cast_pos.mpr hn))]
   nlinarith [mul_le_mul_of_nonneg_left hinf_le (mul_pos hlam h1γ).le]
 
-/-- Existential `IsQRealizable` wrapper for `thm_main_up_to_errors`. -/
+/-- Realizable `IsQRealizable` form of `thm_main_up_to_errors` with `c(γ) = 2 + 2 / (1 - γ)`. -/
 theorem thm_main_up_to_errors_realizable (P : Kernel (S × A) S) [IsMarkovKernel P]
     (c : BoundedBorelMap (S × A) ℝ) (μ : Measure A) [IsProbabilityMeasure μ]
     {γ τ lam : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1) (hτ : 0 < τ) (hlam : 0 < lam)
@@ -1098,7 +1098,7 @@ theorem thm_main_up_to_errors_realizable (P : Kernel (S × A) S) [IsMarkovKernel
     (piSeq : ℕ → AdmissiblePolicy S A μ) (θSeq : ℕ → EuclideanSpace ℝ (Fin N))
     (hstep : ∀ k : ℕ, piSeq (k + 1) = mdNextPolicy φ hφ τ lam (θSeq (k + 1)) (piSeq k))
     (ρ : Measure S) [IsProbabilityMeasure ρ] {n : ℕ} (hn : 0 < n) :
-    ∃ cGamma > 0, ∃ θPi : ℕ → EuclideanSpace ℝ (Fin N),
+    ∃ θPi : ℕ → EuclideanSpace ℝ (Fin N),
       (∀ (k : ℕ) (sa : S × A),
         policyQValueBB P c μ γ τ hγ₀ hγ₁ (piSeq k) sa = linearQApprox φ (θPi k) sa) ∧
       Finset.inf' (Finset.range n) (Finset.nonempty_range_iff.mpr hn.ne')
@@ -1112,13 +1112,13 @@ theorem thm_main_up_to_errors_realizable (P : Kernel (S × A) S) [IsMarkovKernel
                 ∂(stateOccupancyMeasure P (optPolicy P c μ γ τ hγ₀ hγ₁ hτ).toKernel γ ρ) -
               ∫ s : S, policyVValueBB P c μ γ τ hγ₀ hγ₁ (optPolicy P c μ γ τ hγ₀ hγ₁ hτ) s
                 ∂(stateOccupancyMeasure P (optPolicy P c μ γ τ hγ₀ hγ₁ hτ).toKernel γ ρ)) +
-            lam * cGamma * ∑ k ∈ Finset.range n, ‖θSeq (k + 1) - θPi k‖) := by
+            lam * (2 + 2 / (1 - γ)) * ∑ k ∈ Finset.range n, ‖θSeq (k + 1) - θPi k‖) := by
   let θPi :=
     fun k ↦ Classical.choose (((isQRealizable_iff P c μ γ τ hγ₀ hγ₁ φ).mp hreal) (piSeq k))
   have hθPi : ∀ (k : ℕ) (sa : S × A),
       policyQValueBB P c μ γ τ hγ₀ hγ₁ (piSeq k) sa = linearQApprox φ (θPi k) sa :=
     fun k ↦ Classical.choose_spec (((isQRealizable_iff P c μ γ τ hγ₀ hγ₁ φ).mp hreal) (piSeq k))
-  exact ⟨2 + 2 / (1 - γ), by have := sub_pos.mpr hγ₁; positivity, θPi, hθPi,
+  exact ⟨θPi, hθPi,
     thm_main_up_to_errors P c μ hγ₀ hγ₁ hτ hlam hτlam hφ piSeq θSeq hstep θPi hθPi ρ hn⟩
 
 end OneStepAndMainConvergence
@@ -1443,5 +1443,7 @@ theorem exists_not_thm_main_up_to_errors_unamended :
   simpa only [Vfun, optPi, dStar, herr0, mul_zero, add_zero] using hup.trans_le hlhs
 
 end UnamendedCounterexample
+
+attribute [nolint defsWithUnderscore] tdLossGrad
 
 end Papers.arxiv_2602_10838

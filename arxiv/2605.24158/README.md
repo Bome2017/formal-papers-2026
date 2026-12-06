@@ -15,6 +15,29 @@ Lean 4 formalization of the mathematical derivations in Ferenc Márkus and Katal
      - Counterexample: `Papers.arxiv_2605_24158.errata_eq19_entropyCirculation_discrepancy` in [`FluxQuantization.lean`](Papers/arxiv_2605_24158/FluxQuantization.lean) proves that for every $T_0 \notin \{0, 1, -1\}$, $\eta \ne 0$, $h \ne 0$, $e \ne 0$, and $n \in \mathbb{Z} \setminus \{0\}$, the exact circulation $-\frac{\eta}{T_0}\Phi_0 n$ is unequal to the printed $-\eta T_0 \Phi_0 n$.
      - Corrected statement: `Papers.arxiv_2605_24158.quantizedEntropyCirculation_corrected` in [`FluxQuantization.lean`](Papers/arxiv_2605_24158/FluxQuantization.lean).
 
+2. **Scaling estimate vs. exact evaluation in quantized thermion current density (Section 4, Eqs. (27)–(28), `Quantized_thermal_current_vortices_3.tex`, lines 259–267)**
+   - **Printed statement**: Equations (27)–(28) write the scaling estimates
+     $$r_0 \sim \sqrt{\frac{h}{eB}\frac{\kappa_{xy}}{\kappa_{xx}}} = \lambda_{\mathrm{tha}}, \qquad
+       J'_{\perp n} \sim -\eta \sqrt{\frac{hB}{e}\frac{\kappa_{xx}}{\kappa_{xy}}}\sqrt{n},$$
+     absorbing the $(2\pi)^{-1}$ factor from $\hbar = h / (2\pi)$ into the $\sim$ scaling symbol.
+   - **Formalization**: Replacing the informal $\sim$ relation in Eq. (27) by the exact equality
+     $r_0 = \lambda_{\mathrm{tha}}$ in Eq. (25) ($J'_{\perp n} = -\frac{\eta\hbar}{e r_0}\sqrt{n}$) yields the
+     algebraically exact prefactor $-\frac{\eta}{2\pi}$:
+     $$J'_{\perp n} = -\frac{\eta}{2\pi}\sqrt{\frac{hB}{e}\frac{\kappa_{xx}}{\kappa_{xy}}}\sqrt{n},$$
+     proved in `Papers.arxiv_2605_24158.quantizedThermalCurrentDensity_of_characteristicLength`. The
+     companion theorem `Papers.arxiv_2605_24158.quantizedThermalCurrentDensity_of_proportionalLength`
+     formalizes the general proportionality $r_0 = c\,\lambda_{\mathrm{tha}}$ ($c > 0$), giving prefactor
+     $-\frac{\eta}{2\pi c}$ (which equals $-\eta$ at $c = (2\pi)^{-1}$).
+3. **Orientation and winding-number sign in joint physical realization (Section 4, Eqs. (16)–(18), `FluxQuantization.lean`)**
+   - With positive out-of-plane field $\mathbf{B} = (0, 0, B_0)$ ($B_0 > 0$), positive elementary charge $e > 0$,
+     and counterclockwise planar contour orientation (`circleParam`), the symmetric-gauge vector potential
+     $\mathbf{A}(x) = \frac{1}{2}\mathbf{B} \times x$ satisfies $\nabla \times \mathbf{A} = \mathbf{B}$
+     and $\oint_{C_r} \mathbf{A} \cdot d\mathbf{s} = \pi r^2 B_0 > 0$. Consequently, Sommerfeld flux
+     quantization $-e \oint_{C_r} \mathbf{A} \cdot d\mathbf{s} = n h$ requires a negative integer
+     winding number $n < 0$, witnessed in
+     `Papers.arxiv_2605_24158.exists_joint_quantized_thermal_vortex_realization` by $n = -1$ at
+     $r = \lambda_{\mathrm{tha}}$ with $\mathbf{J}'_\perp = \eta \mathbf{A}$.
+
 ## Source & Attribution
 
 - **Title**: *Quantized thermal current vortices*
@@ -35,13 +58,12 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - Experimental measurements cited in Section 1 and qualitative physical discussions regarding
   skyrmion thermal stability in nanotubes and MXene scrolls (Sections 5–6) are phenomenological
   context rather than formal mathematical theorems.
-- A typographical temperature-factor discrepancy in Eq. (19) is documented with a formal
-  counterexample and corrected statement in `## Formalization Notes`.
+- A typographical temperature-factor discrepancy in Eq. (19), the exact vs. scaling prefactor in
+  Eqs. (27)–(28), and the winding-number sign convention in Eqs. (16)–(18) are documented in
+  `## Formalization Notes`.
 
 ## Module Map
 
-- [`Papers/arxiv_2605_24158.lean`](Papers/arxiv_2605_24158/): Root umbrella importing both
-  formalization modules.
 - [`Papers/arxiv_2605_24158/ClassicalHall.lean`](Papers/arxiv_2605_24158/ClassicalHall.lean): Lorentz-like thermal Hall
   action $\mathbf{E} = \mathbf{B} \times \mathbf{J}_q$ and deflection rate
   $\Delta \mathbf{J}_\perp / \Delta t = \varepsilon (\mathbf{B} \times \mathbf{J}_q)$ (Eqs. (1)–(3),
@@ -60,4 +82,4 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   $r_n = \sqrt{\hbar / (e B)} \sqrt{n}$ (Eqs. (21)–(23)), quantized thermion current densities
   $J'_{\perp n}$ (Eqs. (24)–(28), Fig. 4), the Eq. (19) discrepancy counterexample, and a joint
   physical-realization theorem.
-- `## Formalization Notes`: Formal note and counterexample for Eq. (19).
+- `## Formalization Notes`: Formal notes for Eq. (19), Eqs. (27)–(28), and Eqs. (16)–(18).

@@ -65,15 +65,14 @@ when $m < n$:
 
 ## Source correspondence
 
-- `\label{apx:log_norm_of_saddle_matrix}`, `\label{lemma:saddle-matrices_general}`:
+- Appendix A, Lemma A.1, Eqs. (17)–(19):
   `Papers.arxiv_2604_09252.scaledSaddleMatrix`, `Papers.arxiv_2604_09252.saddleLyapunovMatrix`,
   `Papers.arxiv_2604_09252.saddleAlpha`, `Papers.arxiv_2604_09252.saddleRate`,
   `Papers.arxiv_2604_09252.posDef_saddleLyapunovMatrix`,
   `Papers.arxiv_2604_09252.saddle_contractivity_lmi`,
   `Papers.arxiv_2604_09252.saddle_contractivity_lmi_iff_weightedLogNorm`,
   `Papers.arxiv_2604_09252.weightedLogNorm_scaledSaddleMatrix_le`.
-- `\label{thm:riemannian_saddle_affine-contractivity}`, `\label{thm:def:P}`,
-  `\label{thm:def:alpha}`, `\label{thm:def:c}` (matrix LMI kernel for $M = I_n + k_d A^\top A$):
+- Section 4.2, Theorem 4.2, Eqs. (12)–(14) (matrix LMI kernel for $M = I_n + k_d A^\top A$):
   `Papers.arxiv_2604_09252.posDef_saddleLyapunovMatrix_one_add_smul`,
   `Papers.arxiv_2604_09252.saddle_contractivity_lmi_one_add_smul`,
   `Papers.arxiv_2604_09252.weightedLogNorm_scaledSaddleMatrix_one_add_smul_le`.

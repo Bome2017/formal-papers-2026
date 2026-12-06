@@ -6,16 +6,16 @@ Source checked: Chris J. Mitchell and Peter R. Wild, *"Constructing orientable a
 
 ### 1. Theorem 4.9: Sign typo in odd-$n$ closed form and index bound
 
-- **Source text**:
+- **Source text** (`Adding_tuples_260814_w_bbl.tex:1171–1186`):
   - The theorem statement says: *"Let $n = 2^t m$ where $t > 0$ and $m$ is odd."* (Although $t = 0$ corresponds to the odd-$n$ branch treated immediately afterward.)
-  - The displayed odd-$n$ closed form of $s_k(n-1)$ is printed as
+  - The displayed odd-$n$ closed form of $s_k(n-1)$ (`Adding_tuples_260814_w_bbl.tex:1182`) is printed as
     $$\frac{k^n - \delta\bigl(n(k^{(n-1)/2} - 1) - 1\bigr)}{2}.$$
-  - The same `- 1` inner sign appears in the odd-$n$ display lines of the proofs of Theorem 5.2 (Section 5.1) and Theorem 5.8 (Section 5.2).
+  - The same `- 1` inner sign appears in the odd-$n$ display lines of the proofs of Theorem 5.2 (`Adding_tuples_260814_w_bbl.tex:1309–1311`) and Theorem 5.8 (`Adding_tuples_260814_w_bbl.tex:1470–1472`).
 - **Note**:
   - Evaluating the general formula for $s_k(n-1)$ in Theorem 4.9 with $m = n$, $|N_0(n, k)| = |N_2(n, k)| = 0$, and $|N_1(n, k)| = \delta k^{(n-1)/2}$ gives
     $$s_k(n-1) = \frac{k^n - n\cdot 0 - n(\delta k^{(n-1)/2} - \delta) - \delta}{2} = \frac{k^n - \delta\bigl(n(k^{(n-1)/2} - 1) + 1\bigr)}{2}.$$
   - With the printed `- 1` sign, for any odd $n$ and odd $k$ ($\delta = 1$), the formula evaluates to $\frac{k^n - n(k^{(n-1)/2}-1) + 1}{2}$, which differs by $+1$ (or $+\delta$) from the true value and exceeds $|X_k(n-1)|$ whenever $n$ is an odd prime.
-  - Note that the tables of Sections 4 and 5 of the paper (for instance $s_3(2) = 10$ in Table 2 and $3 \cdot s_3(2) = 30$ in Section 5.2) match the repaired $+1$ formula rather than the `- 1` typo; the asymptotic estimates in the proofs of Theorems 5.2 and 5.8 likewise remain valid with the repaired `+ 1` sign.
+  - Note that the tables of Sections 4 and 5 of the paper (for instance $s_3(2) = 10$ in Table 2, `Adding_tuples_260814_w_bbl.tex:1228`, and $3 \cdot s_3(2) = 30$ in Table 3, `Adding_tuples_260814_w_bbl.tex:1411`) match the repaired $+1$ formula rather than the `- 1` typo; the asymptotic estimates in the proofs of Theorems 5.2 and 5.8 likewise remain valid with the repaired `+ 1` sign.
 - **Lean resolution & witness**:
   - `sBound_of_odd` (`Papers/arxiv_2603_18646/CircuitEnumeration.lean`) proves the repaired $+1$ closed form for all `2 ≤ k` and odd `n`.
   - `sBound_le_ncard_of_isEnlargedEdgeSet` proves the cardinality lower bound for all `t ≥ 0` and odd `m` (generalizing the literal `t > 0` phrasing in the statement of Theorem 4.9).
@@ -23,16 +23,16 @@ Source checked: Chris J. Mitchell and Peter R. Wild, *"Constructing orientable a
 
 ### 2. Theorem 5.6: Omitted "at least" in the period claim
 
-- **Source text**:
+- **Source text** (`Adding_tuples_260814_w_bbl.tex:1395–1398`):
   - The theorem statement says: *"If $n \geq 3$ and $k \geq 3$ then there exists an $\mathcal{OS}_k(n+1)$ of period $k s_k(n-1)$, where $s_k(n-1)$ is as specified in Theorem 4.9."*
 - **Note**:
-  - The immediately following discussion in Section 5.2 clarifies that the paper's construction $D^{-1}(X_k(n-1))$ actually produces an $\mathcal{OS}_k(n+1)$ of period $k |X_k(n-1)| \ge k s_k(n-1)$, which is strictly larger than $k s_k(n-1)$ in general unless $n$ is prime. Moreover, reading Theorem 5.6 literally with the printed odd-$n$ expression from Theorem 4.9 yields an impossible period at $(n, k) = (3, 3)$ ($3 \cdot 11 = 33 > 30 = \lambda(4, 3)$).
+  - The immediately following discussion in Section 5.2 (`Adding_tuples_260814_w_bbl.tex:1426–1431`) clarifies that the paper's construction $D^{-1}(X_k(n-1))$ actually produces an $\mathcal{OS}_k(n+1)$ of period $k |X_k(n-1)| \ge k s_k(n-1)$, which is strictly larger than $k s_k(n-1)$ in general unless $n$ is prime. Moreover, reading Theorem 5.6 literally with the printed odd-$n$ expression from Theorem 4.9 yields an impossible period at $(n, k) = (3, 3)$ ($3 \cdot 11 = 33 > 30 = \lambda(4, 3)$).
   - Even with the amended definition of $s_k(n-1)$, exact existence of an $\mathcal{OS}_k(n+1)$ of period equal to $k s_k(n-1)$ for composite $n$ does not follow from the Lempel lift of $X_k(n-1)$, which realizes period $k |X_k(n-1)|$.
 - **Lean resolution & witness**:
   - `exists_os_of_isEnlargedEdgeSet` and `exists_os_enlargedEdgeSet` (`Papers/arxiv_2603_18646/AsymptoticOptimality.lean`) formalize the theorem faithfully with period `k * X.ncard ≥ k * sBound k n`, and `exists_os_prime_tightness` proves exact equality `(Dynamics.seqMinimalPeriod S : ℤ) = k * sBound k n` whenever `n.Prime`.
   - `erratum_theorem_new_OS_lower_bounds_literal_and_strictness` (`Papers/arxiv_2603_18646/AsymptoticOptimality.lean`) proves jointly that:
     1. `maxOSPeriod 4 3 = 30` (`maxOSPeriod_four_three`) and `¬ ∃ S : ℕ → ZMod 3, IsOrientableSequence 3 4 S ∧ Dynamics.seqMinimalPeriod S = 33`, providing a counterexample to the literal printed period $3 \cdot 11 = 33$ at $(n, k) = (3, 3)$;
-    2. under the repaired `sBound`, the constructed sequences at composite orders $(4, 3)$, $(6, 3)$, and $(4, 4)$ achieve strictly larger periods $93 > 90$, $954 > 948$, and $404 > 396$ (matching the tabulated values in Sections 5 and 6 of the paper).
+    2. under the repaired `sBound`, the constructed sequences at composite orders $(4, 3)$, $(6, 3)$, and $(4, 4)$ achieve strictly larger periods $93 > 90$, $954 > 948$, and $404 > 396$ (matching the tabulated values in Table 3 and Table 4, `Adding_tuples_260814_w_bbl.tex:1405–1424, 1508–1530`).
 
 ## Source & Attribution
 
@@ -68,7 +68,6 @@ This formalization covers all definitions, lemmas, propositions, theorems, corol
 | [CircuitEnumeration.lean](Papers/arxiv_2603_18646/CircuitEnumeration.lean) | Bounds on $|N_i(n,k)|$, edge lower bounds on non-negasymmetric circuits, even-$n$ converse and $(n-1)$-tuple characterization, exact formulas for $|N_0|,|N_1|,|N_2|$, and Theorem 4.9 (`|X_k(n-1)| ≥ s_k(n-1)`, closed forms, prime tightness, odd-$n$ sign typo refutation) |
 | [Examples.lean](Papers/arxiv_2603_18646/Examples.lean) | Explicit circuit partitions and periods for `(3,3)`, `(3,5)`, `(4,3)`, `(5,3)`, `(6,3)`, `(3,4)`, `(4,4)`, reverse-complementary pairs, even-period counterexample, and unconditional proof `maxOSPeriod 4 3 = 30` |
 | [AsymptoticOptimality.lean](Papers/arxiv_2603_18646/AsymptoticOptimality.lean) | Quantitative lower bound `k^n / 4 ≤ s_k(n-1)`, Section 5.1 NOS construction and asymptotic limits (Theorem 5.2), Section 5.2 $D^{-1}(X_k(n-1))$ properties and OS construction (Corollary 5.4, Lemma 5.5, Theorem 5.6, Theorem 5.8), prime tightness, and literal-statement counterexamples |
-| [../arxiv_2603_18646.lean](Papers/arxiv_2603_18646/) | Root umbrella exporting all seven modules |
 
 ## Statement Correspondence
 

@@ -93,6 +93,7 @@ private lemma iso_degree_eq {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W
 
 /-- A path `P : G.Path s t` is a **sea dragon spine** of `G` when `G` is a tree and every vertex
 of degree at least `3` lies in `P.1.support`. -/
+@[nolint defsWithUnderscore]
 def IsSeaDragonSpine {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] {s t : V}
     (P : G.Path s t) : Prop :=
   G.IsTree ∧ ∀ v : V, 3 ≤ G.degree v → v ∈ (P : G.Walk s t).support
@@ -105,6 +106,7 @@ theorem isSeaDragonSpine_def {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] {
 
 /-- A graph `G` is a **sea dragon** if it is a tree admitting a spine path `P : G.Path s t`
 containing every vertex of degree at least `3`. -/
+@[nolint defsWithUnderscore]
 def IsSeaDragon {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] : Prop :=
   ∃ (s t : V) (P : G.Path s t), IsSeaDragonSpine G P
 
@@ -204,6 +206,7 @@ private lemma pathGraphWalkTo_isPath {m i : ℕ} (hi : i ≤ m) :
     omega
 
 /-- Canonical spine path `0 → 1 → ... → m` traversing every vertex of `pathGraph (m + 1)`. -/
+@[nolint defsWithUnderscore]
 def pathGraphSpinePath (m : ℕ) : (pathGraph (m + 1)).Path 0 (Fin.last m) :=
   ⟨pathGraphWalkTo m m le_rfl, pathGraphWalkTo_isPath le_rfl⟩
 
@@ -264,6 +267,7 @@ theorem isSeaDragon_pathGraph (n : ℕ) (hn : 0 < n) : IsSeaDragon (pathGraph n)
 /-- Explicit 10-vertex branching tree witnessing that not all finite trees are sea dragons:
 center `0` has three branches `{1, 4, 5}`, `{2, 6, 7}`, `{3, 8, 9}`, giving four vertices
 (`0, 1, 2, 3`) of degree `3` that cannot all lie on any single path. -/
+@[nolint defsWithUnderscore]
 def yBranchTree : SimpleGraph (Fin 10) where
   Adj a b :=
     ((a = 0 ∧ (b = 1 ∨ b = 2 ∨ b = 3)) ∨ (a = 1 ∧ (b = 4 ∨ b = 5)) ∨
@@ -282,6 +286,7 @@ theorem yBranchTree_adj (a b : Fin 10) :
         (b = 2 ∧ (a = 6 ∨ a = 7)) ∨ (b = 3 ∧ (a = 8 ∨ a = 9))) :=
   Iff.rfl
 
+@[nolint defsWithUnderscore]
 instance : DecidableRel yBranchTree.Adj :=
   fun a b ↦ decidable_of_iff' _ (yBranchTree_adj a b)
 
@@ -431,6 +436,7 @@ section SD1
 
 /-- **SD1 sea dragon graph `T(n, {k_1, ..., k_a})`**: spine `pathGraph n` on `.inl : Fin n → _`,
 with `a` pendant leaves `.inr s` (`s : Fin a`) each attached to spine vertex `.inl (k s)`. -/
+@[nolint defsWithUnderscore]
 def sd1Graph (n a : ℕ) (k : Fin a → Fin n) : SimpleGraph (Fin n ⊕ Fin a) where
   Adj u v := match u, v with
     | .inl i, .inl j => (pathGraph n).Adj i j
@@ -472,6 +478,7 @@ theorem sd1Graph_adj_inr_inr {n a : ℕ} {k : Fin a → Fin n} (s t : Fin a) :
     ¬ (sd1Graph n a k).Adj (.inr s) (.inr t) := by
   exact id
 
+@[nolint defsWithUnderscore]
 instance (n a : ℕ) (k : Fin a → Fin n) : DecidableRel (sd1Graph n a k).Adj
   | .inl i, .inl j => decidable_of_iff' _ (sd1Graph_adj_inl_inl i j)
   | .inl i, .inr s => decidable_of_iff' _ (sd1Graph_adj_inl_inr i s)
@@ -479,6 +486,7 @@ instance (n a : ℕ) (k : Fin a → Fin n) : DecidableRel (sd1Graph n a k).Adj
   | .inr s, .inr t => decidable_of_iff' False (by simp)
 
 /-- Canonical embedding of the spine `pathGraph n` into `sd1Graph n a k`. -/
+@[nolint defsWithUnderscore]
 def sd1InlHom (n a : ℕ) (k : Fin a → Fin n) : pathGraph n →g sd1Graph n a k where
   toFun := .inl
   map_rel' h := h
@@ -593,6 +601,7 @@ private lemma fin_sigma_val_eq {r : ℕ} {c : Fin r → ℕ} {p q : Fin r}
 /-- **SD4 sea dragon graph `T(n, k, (c_1, ..., c_r))`**: spine `pathGraph n` on `.inl : Fin n → _`,
 together with `r` stems of lengths `c : Fin r → ℕ` attached to spine vertex `.inl k` at their
 attachment vertices `.inr ⟨q, ⟨c q - 1, _⟩⟩`. -/
+@[nolint defsWithUnderscore]
 def sd4Graph (n : ℕ) (k : Fin n) (r : ℕ) (c : Fin r → ℕ) :
     SimpleGraph (Fin n ⊕ (Σ i : Fin r, Fin (c i))) where
   Adj u v := match u, v with
@@ -639,6 +648,7 @@ theorem sd4Graph_adj_inr_inr {n : ℕ} {k : Fin n} {r : ℕ} {c : Fin r → ℕ}
       p = q ∧ (x.val + 1 = y.val ∨ y.val + 1 = x.val) := by
   rfl
 
+@[nolint defsWithUnderscore]
 instance (n : ℕ) (k : Fin n) (r : ℕ) (c : Fin r → ℕ) : DecidableRel (sd4Graph n k r c).Adj
   | .inl i, .inl j => decidable_of_iff' _ (sd4Graph_adj_inl_inl i j)
   | .inl i, .inr ⟨q, y⟩ => decidable_of_iff' _ (sd4Graph_adj_inl_inr i q y)
@@ -646,6 +656,7 @@ instance (n : ℕ) (k : Fin n) (r : ℕ) (c : Fin r → ℕ) : DecidableRel (sd4
   | .inr ⟨p, x⟩, .inr ⟨q, y⟩ => decidable_of_iff' _ (sd4Graph_adj_inr_inr p x q y)
 
 /-- Canonical embedding of the spine `pathGraph n` into `sd4Graph n k r c`. -/
+@[nolint defsWithUnderscore]
 def sd4InlHom (n : ℕ) (k : Fin n) (r : ℕ) (c : Fin r → ℕ) :
     pathGraph n →g sd4Graph n k r c where
   toFun := .inl
@@ -907,6 +918,7 @@ section SD2AndSD3
 
 /-- **SD2 sea dragon graph `T(n, (k, b))`**: spine `pathGraph n` on `.inl : Fin n → _`, with `b`
 pendant leaves `.inr j` (`j : Fin b`) all attached to spine vertex `.inl k`. -/
+@[nolint defsWithUnderscore]
 def sd2Graph (n : ℕ) (k : Fin n) (b : ℕ) : SimpleGraph (Fin n ⊕ Fin b) where
   Adj u v := match u, v with
     | .inl i, .inl j => (pathGraph n).Adj i j
@@ -948,6 +960,7 @@ theorem sd2Graph_adj_inr_inr {n : ℕ} {k : Fin n} {b : ℕ} (j₁ j₂ : Fin b)
     ¬ (sd2Graph n k b).Adj (.inr j₁) (.inr j₂) := by
   exact id
 
+@[nolint defsWithUnderscore]
 instance (n : ℕ) (k : Fin n) (b : ℕ) : DecidableRel (sd2Graph n k b).Adj
   | .inl i, .inl j => decidable_of_iff' _ (sd2Graph_adj_inl_inl i j)
   | .inl i, .inr s => decidable_of_iff' _ (sd2Graph_adj_inl_inr i s)
@@ -955,6 +968,7 @@ instance (n : ℕ) (k : Fin n) (b : ℕ) : DecidableRel (sd2Graph n k b).Adj
   | .inr s, .inr t => decidable_of_iff' False (by simp)
 
 /-- Canonical isomorphism identifying `sd2Graph n k b` as a special case of `sd1Graph`. -/
+@[nolint defsWithUnderscore]
 def sd2GraphIsoSd1Graph (n : ℕ) (k : Fin n) (b : ℕ) :
     sd2Graph n k b ≃g sd1Graph n b (fun _ ↦ k) where
   toEquiv := Equiv.refl _
@@ -973,6 +987,7 @@ theorem sd2GraphIsoSd1Graph_symm_apply (n : ℕ) (k : Fin n) (b : ℕ) (v : Fin 
   rfl
 
 /-- Canonical isomorphism identifying `sd2Graph n k b` with `sd4Graph n k b (fun _ ↦ 1)`. -/
+@[nolint defsWithUnderscore]
 def sd2GraphIsoSd4Graph (n : ℕ) (k : Fin n) (b : ℕ) :
     sd2Graph n k b ≃g sd4Graph n k b (fun _ ↦ 1) where
   toFun := Sum.map id fun j ↦ ⟨j, 0⟩
@@ -1040,6 +1055,7 @@ private lemma sd4_stem_length_eq_one_of_sum_eq {r : ℕ} {c : Fin r → ℕ}
 
 /-- If an SD4 sea dragon `sd4Graph n k r c` has positive stem lengths satisfying
 `∑ q, c q = r`, then it is isomorphic to the SD2 sea dragon `sd2Graph n k r`. -/
+@[nolint defsWithUnderscore]
 def sd4GraphIsoSd2Graph {n : ℕ} {k : Fin n} {r : ℕ} {c : Fin r → ℕ}
     (hc : ∀ q, 0 < c q) (hrd : ∑ q : Fin r, c q = r) :
     sd4Graph n k r c ≃g sd2Graph n k r where
@@ -1109,6 +1125,7 @@ theorem sd4GraphIsoSd2Graph_symm_apply_inr {n : ℕ} {k : Fin n} {r : ℕ} {c : 
 /-- **SD3 sea dragon graph `T(n, k^{(c)})`**: spine `pathGraph n` on `.inl : Fin n → _`, with
 a single stem `pathGraph c` on `.inr : Fin c → _` attached to `.inl k` at `.inr ⟨c - 1, _⟩`
 (and `.inr ⟨0, _⟩` as the degree-`1` leaf when `0 < c`). -/
+@[nolint defsWithUnderscore]
 def sd3Graph (n : ℕ) (k : Fin n) (c : ℕ) : SimpleGraph (Fin n ⊕ Fin c) where
   Adj u v := match u, v with
     | .inl i, .inl j => (pathGraph n).Adj i j
@@ -1150,6 +1167,7 @@ theorem sd3Graph_adj_inr_inr {n : ℕ} {k : Fin n} {c : ℕ} (x y : Fin c) :
     (sd3Graph n k c).Adj (.inr x) (.inr y) ↔ (pathGraph c).Adj x y := by
   rfl
 
+@[nolint defsWithUnderscore]
 instance (n : ℕ) (k : Fin n) (c : ℕ) : DecidableRel (sd3Graph n k c).Adj
   | .inl i, .inl j => decidable_of_iff' _ (sd3Graph_adj_inl_inl i j)
   | .inl i, .inr y => decidable_of_iff' _ (sd3Graph_adj_inl_inr i y)
@@ -1157,6 +1175,7 @@ instance (n : ℕ) (k : Fin n) (c : ℕ) : DecidableRel (sd3Graph n k c).Adj
   | .inr x, .inr y => decidable_of_iff' _ (sd3Graph_adj_inr_inr x y)
 
 /-- Canonical isomorphism identifying `sd3Graph n k c` with `sd4Graph n k 1 (fun _ ↦ c)`. -/
+@[nolint defsWithUnderscore]
 def sd3GraphIsoSd4Graph (n : ℕ) (k : Fin n) (c : ℕ) :
     sd3Graph n k c ≃g sd4Graph n k 1 (fun _ ↦ c) where
   toFun := Sum.map id fun y ↦ ⟨0, y⟩

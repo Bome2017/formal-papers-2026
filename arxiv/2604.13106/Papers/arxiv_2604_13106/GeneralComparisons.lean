@@ -51,7 +51,7 @@ Gamma-Function Approach and Sharp Comparisons"*, `arXiv:2604.13106v1`.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_13106
 
@@ -141,9 +141,9 @@ theorem sin_pi_div_gt_iff {lam sigma tau : ℝ} (hlam : 0 < lam)
 
 /-! ### General `n`-angle cyclic comparison -/
 
-/-- Discriminant `δ_n = ∑_{i=1}^{n-1} λ_{i+1}(1 - 2λ_i)` in Theorem 4.1 (`\label{thm:compare_n}`,
-`\eqref{eq:delta_n}`). -/
-def cyclicDiscriminant {n : ℕ} (lam : Fin (n + 1) → ℝ) : ℝ :=
+/-- Discriminant `δ_n = ∑_{i=1}^{n-1} λ_{i+1}(1 - 2λ_i)` in Theorem 4.1 (eq. (16),
+`BLWilliams.tex:380-395`). -/
+@[expose] def cyclicDiscriminant {n : ℕ} (lam : Fin (n + 1) → ℝ) : ℝ :=
   ∑ i : Fin n, lam i.succ * (1 - 2 * lam i.castSucc)
 
 @[simp]
@@ -151,7 +151,7 @@ lemma cyclicDiscriminant_def {n : ℕ} (lam : Fin (n + 1) → ℝ) :
     cyclicDiscriminant lam = ∑ i : Fin n, lam i.succ * (1 - 2 * lam i.castSucc) :=
   rfl
 
-/-- Difference identity `σ - τ = δ_n` (`\eqref{eq:sigmatau_n}`). -/
+/-- Difference identity `σ - τ = δ_n` (eq. (18), `BLWilliams.tex:405-410`). -/
 lemma cyclicArgS_sub_cyclicArgT {n : ℕ} (lam : Fin (n + 1) → ℝ) :
     cyclicArgS lam - cyclicArgT lam = cyclicDiscriminant lam := by
   simp only [cyclicArgS_def, cyclicArgT_def, cyclicDiscriminant_def]
@@ -164,7 +164,7 @@ lemma cyclicArgS_sub_cyclicArgT {n : ℕ} (lam : Fin (n + 1) → ℝ) :
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   ring
 
-/-- Sum identity `σ + τ - λ = λ_1 (2λ_n - 1)` (`\eqref{eq:sigmasum_n}`). -/
+/-- Sum identity `σ + τ - λ = λ_1 (2λ_n - 1)` (eq. (19), `BLWilliams.tex:422-424`). -/
 lemma cyclicArgS_add_cyclicArgT_sub {n : ℕ} (lam : Fin (n + 1) → ℝ) :
     cyclicArgS lam + cyclicArgT lam - cyclicWeightSum lam =
       lam 0 * (2 * lam (Fin.last n) - 1) := by
@@ -222,8 +222,8 @@ private lemma cyclicBound_sin_pos {n : ℕ} {lam : Fin (n + 1) → ℝ}
       mul_lt_mul_of_pos_left hx.2 (div_pos Real.pi_pos hw)
     _ = Real.pi := div_mul_cancel₀ _ hw.ne'
 
-/-- Comparison criterion between the two general `n`-angle cyclic bounds (`\label{thm:compare_n}`,
-`\eqref{eq:compare_n}`): for `lam : Fin (n + 1) → ℝ` with `lam i ∈ (0, 1)`,
+/-- Comparison criterion between the two general `n`-angle cyclic bounds (Theorem 4.1, eq. (17),
+`BLWilliams.tex:380-395`): for `lam : Fin (n + 1) → ℝ` with `lam i ∈ (0, 1)`,
 `S ≥ T ↔ δ_n (2 λ_n - 1) ≤ 0`. -/
 theorem cyclicBoundS_ge_cyclicBoundT_iff {n : ℕ} {lam : Fin (n + 1) → ℝ}
     (hlam : ∀ i, lam i ∈ Set.Ioo 0 1) :
@@ -285,14 +285,14 @@ theorem cyclicBoundS_eq_cyclicBoundT_iff {n : ℕ} {lam : Fin (n + 1) → ℝ}
 
 /-! ### General `2n`-angle paired comparison -/
 
-/-- First discriminant `Δ_n = ∑_{i=1}^n λ_{2i-1}(2λ_{2i} - 1)` in Theorem 4.2
-(`\label{thm:compare_2n}`, `\eqref{eq:Delta_n}`). -/
-def evenDiscriminantDelta {n : ℕ} (lam : Fin (2 * n) → ℝ) : ℝ :=
+/-- First discriminant `Δ_n = ∑_{i=1}^n λ_{2i-1}(2λ_{2i} - 1)` in Theorem 4.2 (eq. (20),
+`BLWilliams.tex:456-472`). -/
+@[expose] def evenDiscriminantDelta {n : ℕ} (lam : Fin (2 * n) → ℝ) : ℝ :=
   ∑ i : Fin n, lam ⟨2 * i.1, by omega⟩ * (2 * lam ⟨2 * i.1 + 1, by omega⟩ - 1)
 
-/-- Second discriminant `Σ_n = ∑_{i=1}^n (1 - λ_{2i})(2λ_{2i-1} - 1)` in Theorem 4.2
-(`\label{thm:compare_2n}`, `\eqref{eq:Delta_n}`). -/
-def evenDiscriminantSigma {n : ℕ} (lam : Fin (2 * n) → ℝ) : ℝ :=
+/-- Second discriminant `Σ_n = ∑_{i=1}^n (1 - λ_{2i})(2λ_{2i-1} - 1)` in Theorem 4.2 (eq. (20),
+`BLWilliams.tex:456-472`). -/
+@[expose] def evenDiscriminantSigma {n : ℕ} (lam : Fin (2 * n) → ℝ) : ℝ :=
   ∑ i : Fin n, (1 - lam ⟨2 * i.1 + 1, by omega⟩) * (2 * lam ⟨2 * i.1, by omega⟩ - 1)
 
 @[simp]
@@ -363,8 +363,8 @@ private lemma evenBound_sin_pos {n : ℕ} (hn : 1 ≤ n) {lam : Fin (2 * n) → 
       mul_lt_mul_of_pos_left ((div_lt_one hw).mpr hx.2) Real.pi_pos
     _ = Real.pi := mul_one Real.pi
 
-/-- Comparison criterion between the two general `2n`-angle paired bounds (`\label{thm:compare_2n}`,
-`\eqref{eq:compare_2n}`): for `n ≥ 1` and `lam : Fin (2 * n) → ℝ` with `lam j ∈ (0, 1)`,
+/-- Comparison criterion between the two general `2n`-angle paired bounds (Theorem 4.2, eq. (21),
+`BLWilliams.tex:456-472`): for `n ≥ 1` and `lam : Fin (2 * n) → ℝ` with `lam j ∈ (0, 1)`,
 `P ≥ Q ↔ Δ_n Σ_n ≤ 0`. -/
 theorem evenBoundP_ge_evenBoundQ_iff {n : ℕ} (hn : 1 ≤ n) {lam : Fin (2 * n) → ℝ}
     (hlam : ∀ j, lam j ∈ Set.Ioo 0 1) :

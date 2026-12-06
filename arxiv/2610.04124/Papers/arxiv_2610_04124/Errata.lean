@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ioannis Kakatelis, "An upper bound on the
-   proper hat guessing number of graphs", arXiv:2610.04124, https://arxiv.org/abs/2610.04124.
+   proper hat guessing number of graphs", arXiv:2610.04124v1, https://arxiv.org/abs/2610.04124.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,40 +11,41 @@ module
 -/
 
 public import Papers.arxiv_2610_04124.AuxiliaryGraph
-public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
 /-!
-# Source Discrepancies and Concrete Counterexamples (`arXiv:2610.04124`)
+# Source Discrepancies and Concrete Counterexamples (`arXiv:2610.04124v1`)
 
 Formalizes compiling counterexamples on genuine finite `SimpleGraph` carriers satisfying the
 standing assumptions of Ioannis Kakatelis, *An upper bound on the proper hat guessing number of
-graphs* (`arXiv:2610.04124`, 2026-10-06), `main.tex`, documenting the
+graphs* (`arXiv:2610.04124v1`, 2026-10-06), `main.tex`, documenting the
 exact hypotheses required in `Papers.arxiv_2610_04124.AuxiliaryGraph` and
 `Papers.arxiv_2610_04124.MainBound`:
 
 1. Unnormalized proper winning strategies without `SimpleGraph.HatStrategy.AvoidsNeighbors`:
    on `SimpleGraph.pathGraph 4` (`n = 4`, `Δ = 2`, `k = 3`), an unnormalized proper winning strategy
    yields `c ∈ X₁` with `deg_H(c) = 0 < 1 = n - 1 - Δ`, `e(H) = 0 < (n - 1 - Δ)|X₁|`, and
-   strict failure of `\label{lem:sum_lower_bound}`.
+   strict failure of Lemma 3.5 (`main.tex:240–242`).
 2. Small color count `k = 2` without neighbor avoidance: on `K₂ ⊔ K₁` (`Fin 3`, edge `0 ~ 1`,
    `Δ = 1`, `k = 2`), an unnormalized proper winning strategy yields `c' ∈ X₂` with
-   `deg_H(c') ≥ 1 > 2 * (k - 2) = 0`, `e(H) > ∑_{i=2}^3 i(k-2)|Xᵢ|`, and zero denominator `k - 2
-   = 0`.
-3. Negative radicand in `\label{thm:main_bound}` and its proof at `(n, Δ) ∈ {(2, 0), (3, 0)}`:
-   on `⊥ : SimpleGraph (Fin 2)` and `⊥ : SimpleGraph (Fin 3)`, `2n² + 2nΔ - 10n + 9 = -3 < 0`,
-   so real square root is undefined there; `ProperHatGuessing.properHatGuessingNumber_le`
-   adds the guard `0 ≤ 2n² + 2nΔ - 10n + 9`, while `HG_P(⊥) = 1`.
+   `deg_H(c') ≥ 1 > 2 * (k - 2) = 0`, `e(H) > ∑_{i=2}^3 i(k-2)|Xᵢ|`, and zero denominator
+   `k - 2 = 0`.
+3. Negative radicand in Theorem 1.1 (`main.tex:117–120`) and its proof at
+   `(n, Δ) ∈ {(2, 0), (3, 0)}`: on `⊥ : SimpleGraph (Fin 2)` and `⊥ : SimpleGraph (Fin 3)`,
+   `2n² + 2nΔ - 10n + 9 = -3 < 0`, so real square root is undefined there;
+   `Papers.arxiv_2610_04124.properHatGuessingNumber_le` adds the guard `0 ≤ 2n² + 2nΔ - 10n + 9`,
+   while `HG_P(⊥) = 1`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 
-namespace ProperHatGuessing
+namespace Papers.arxiv_2610_04124
 
 section CounterexamplePath4
 
@@ -117,6 +118,7 @@ private lemma path4Strategy_degree_zero_of_mem_X1
     ((auxGraph (SimpleGraph.pathGraph 4) path4Strategy).mem_neighborFinset c c').mp hc'
   have hdir : auxDirAdj (SimpleGraph.pathGraph 4) path4Strategy c c' :=
     (auxGraph_adj_of_mem_X1 hc).mp hadj
+  rw [auxDirAdj_def] at hdir
   obtain ⟨_, _, u, hp1, _, hp3⟩ := hdir
   have hnot23 := path4Strategy_not_eval_2_3 c'
   obtain ⟨v, hv⟩ := path4Strategy_isProperWinning c
@@ -140,9 +142,10 @@ private lemma path4Strategy_degree_zero_of_mem_X1
   · exact hneg path4_adj_10
   · exact huv rfl
 
-/-- **Erratum 1 (`pathGraph 4`, `k = 3`)**: an unnormalized proper winning strategy on `P₄`
+/-- **Counterexample 1 (`pathGraph 4`, `k = 3`)**: an unnormalized proper winning strategy on `P₄`
 satisfies all standing assumptions (`n = 4`, `Δ = 2`, `2 < k`, `Δ < k`), yet violates
-`\label{clm:2.4clm}`, `\label{lem:upper_lower}` (LHS), and `\label{lem:sum_lower_bound}`. -/
+Claim 3.4 (`main.tex:218–221`), Lemma 3.2 (LHS, `main.tex:196–198`), and Lemma 3.5
+(`main.tex:240–242`). -/
 theorem path4_counterexample_unnormalized :
     (SimpleGraph.pathGraph 4).maxDegree = 2 ∧
       ∃ S : (SimpleGraph.pathGraph 4).HatStrategy (Fin 3),
@@ -303,10 +306,10 @@ private lemma k2Color010_correctCount : correctCount edgePlusIsoStrategy k2Color
   rw [hfilter]
   decide
 
-/-- **Erratum 2 (`K₂ ⊔ K₁`, `k = 2`)**: with `k = 2` colors and an unnormalized proper winning
-strategy (`Δ = 1 < 2 = k`), `\label{clm:clm_upper}` and the RHS of `\label{lem:upper_lower}`
-fail strictly, and `(k : ℝ) - 2 = 0` gives a zero denominator in `\label{eq:3.2dividedbyk}` and
-`\label{lem:sum_lower_bound}`. -/
+/-- **Counterexample 2 (`K₂ ⊔ K₁`, `k = 2`)**: with `k = 2` colors and an unnormalized proper
+winning strategy (`Δ = 1 < 2 = k`), Claim 3.3 (`main.tex:203–206`) and the RHS of Lemma 3.2
+(`main.tex:196–198`) fail strictly, and `(k : ℝ) - 2 = 0` gives a zero denominator in
+Equation (1) (`main.tex:245–247`) and Lemma 3.5 (`main.tex:240–242`). -/
 theorem k2_plus_k1_counterexample_k_two :
     ∃ (G : SimpleGraph (Fin 3)) (_ : DecidableRel G.Adj), G.maxDegree = 1 ∧
       ∃ S : G.HatStrategy (Fin 2),
@@ -325,6 +328,7 @@ theorem k2_plus_k1_counterexample_k_two :
     decide
   · intro instDec instFin
     have hadj_dir : auxDirAdj edgePlusIso edgePlusIsoStrategy k2Color011 k2Color010 := by
+      rw [auxDirAdj_def]
       refine ⟨k2Color011_mem_X1, fun h1 ↦ ?_, 2, fun v hv ↦ ?_, fun w hw ↦ ?_, ?_⟩
       · rw [mem_X1_iff, k2Color010_correctCount] at h1
         omega
@@ -340,7 +344,7 @@ theorem k2_plus_k1_counterexample_k_two :
         · exact absurd rfl hw
       · decide
     have hadj : (auxGraph edgePlusIso edgePlusIsoStrategy).Adj k2Color010 k2Color011 :=
-      Or.inr hadj_dir
+      (auxGraph_adj_iff).mpr (Or.inr hadj_dir)
     have hdeg_pos : 0 < (auxGraph edgePlusIso edgePlusIsoStrategy).degree k2Color010 := by
       rw [← (auxGraph edgePlusIso edgePlusIsoStrategy).card_neighborFinset_eq_degree k2Color010]
       exact Finset.card_pos.mpr ⟨k2Color011,
@@ -364,9 +368,9 @@ end CounterexampleSmallK
 
 section NegativeRadicand
 
-/-- **Erratum 3 (`n ∈ {2, 3}`, `Δ = 0`)**: on the edgeless graphs on `2` and `3` vertices,
-the radicand `2n² + 2nΔ - 10n + 9` in `\label{thm:main_bound}` and its proof equals `-3 < 0`,
-so the real square root is undefined on those graphs while `HG_P(⊥) = 1`. -/
+/-- **Negative-radicand witness (`n ∈ {2, 3}`, `Δ = 0`)**: on the edgeless graphs on `2` and `3`
+vertices, the radicand `2n² + 2nΔ - 10n + 9` in Theorem 1.1 (`main.tex:117–120`) and its proof
+equals `-3 < 0`, so the real square root is undefined on those graphs while `HG_P(⊥) = 1`. -/
 theorem radicand_neg_on_bot_fin_two_and_three :
     let G2 : SimpleGraph (Fin 2) := ⊥
     let G3 : SimpleGraph (Fin 3) := ⊥
@@ -387,4 +391,4 @@ theorem radicand_neg_on_bot_fin_two_and_three :
 
 end NegativeRadicand
 
-end ProperHatGuessing
+end Papers.arxiv_2610_04124

@@ -36,14 +36,14 @@ $S N_{\tilde{g}} = N_{\tilde{g}} S$).
   `groverWalk_eq_groverMatrix` ($U = U(G)$).
 - **Automorphism permutation matrices**: `iso_degree_apply`, `vertexPermMatrix` ($M_g$),
   `instMulActionAutDart`, `arcPermMatrix` ($N_{\tilde{g}}$).
-- **Lemma 2.1 (`\label{0814-1}`, `\eqref{0817-1}`, `\eqref{0817-2}`)**:
+- **Lemma 2.1 (`main_02.tex:280–288`, Eq. (2.2), Eq. (2.3))**:
   `groverBoundary_mul_arcPermMatrix`, `groverBoundary_conjTranspose_mul_vertexPermMatrix`,
   `groverShift_mul_arcPermMatrix`, `groverBoundary_and_groverShift_mul_arcPermMatrix`.
 
 ## Source correspondence
 
-- Section 2 (`main_02.tex`, lines 187–289): `\label{1121-1}`,
-  `\label{0817-2}`.
+- Section 2 (`main_02.tex:187–289`): Eq. (2.1) (`main_02.tex:251`) and Lemma 2.1 (Eq. (2.2) and
+  Eq. (2.3), `main_02.tex:280–288`).
 
 ## Formalization Notes
 
@@ -64,6 +64,7 @@ variable {V : Type*} (G : SimpleGraph V)
 
 /-- Equivalence between darts of `G` with terminus `x` (`a.snd = x`) and the neighbor set
 `G.neighborSet x` via `a ↦ a.fst`. -/
+@[nolint defsWithUnderscore]
 def dartSndEquivNeighborSet (x : V) : {a : G.Dart // a.snd = x} ≃ G.neighborSet x where
   toFun := fun ⟨a, ha⟩ ↦ ⟨a.fst, by rw [← ha]; exact a.adj.symm⟩
   invFun y := ⟨⟨(y.1, x), y.2.symm⟩, rfl⟩
@@ -72,6 +73,7 @@ def dartSndEquivNeighborSet (x : V) : {a : G.Dart // a.snd = x} ≃ G.neighborSe
 
 /-- Equivalence between darts of `G` with origin `x` (`a.fst = x`) and the neighbor set
 `G.neighborSet x` via `a ↦ a.snd`. -/
+@[nolint defsWithUnderscore]
 def dartFstEquivNeighborSet (x : V) : {a : G.Dart // a.fst = x} ≃ G.neighborSet x where
   toFun := fun ⟨a, ha⟩ ↦ ⟨a.snd, by rw [← ha]; exact a.adj⟩
   invFun y := ⟨⟨(x, y.1), y.2⟩, rfl⟩
@@ -127,6 +129,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableR
 
 /-- The Grover boundary matrix `d ∈ ℂ^{V × G.Dart}` with entry
 `d_{x, a} = (1 / √(deg x)) δ_{x, a.snd}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def groverBoundary : Matrix V G.Dart ℂ :=
   Matrix.of fun x a ↦ if x = a.snd then (1 : ℂ) / ((Real.sqrt (G.degree x) : ℝ) : ℂ) else 0
 
@@ -223,6 +226,7 @@ variable {V : Type*} [DecidableEq V] (G : SimpleGraph V)
 
 /-- The arc-reversal Grover shift matrix `S ∈ ℂ^{G.Dart × G.Dart}` with entry
 `S_{a, b} = δ_{a, b.symm}`, obtained by complexifying `SimpleGraph.dartReversal`. -/
+@[nolint defsWithUnderscore]
 def groverShift : Matrix G.Dart G.Dart ℂ :=
   G.dartReversal.map Complex.ofRealHom
 
@@ -272,6 +276,7 @@ theorem groverShift_mulVec_apply (v : G.Dart → ℂ) (a : G.Dart) :
     simp [hne]) (fun h ↦ absurd (Finset.mem_univ a.symm) h)]; simp
 
 /-- The Grover walk time evolution matrix `U = S (2 d^* d - I)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def groverWalk : Matrix G.Dart G.Dart ℂ :=
   groverShift G * ((2 : ℂ) • ((groverBoundary G)ᴴ * groverBoundary G) - 1)
 
@@ -326,6 +331,7 @@ variable {V : Type*} [DecidableEq V] (G : SimpleGraph V)
 
 /-- The vertex permutation matrix `M_g ∈ ℂ^{V × V}` associated with an automorphism `g : G ≃g G`,
 defined by `(M_g)_{x, y} = δ_{x, g(y)}`. -/
+@[nolint defsWithUnderscore]
 def vertexPermMatrix (g : G ≃g G) : Matrix V V ℂ :=
   Matrix.of fun x y ↦ if x = g y then 1 else 0
 
@@ -411,6 +417,7 @@ private lemma dartEquiv_dart_symm (g : G ≃g G') (a : G.Dart) :
 
 /-- Scoped left action of the automorphism group `G ≃g G` on the symmetric arcs `G.Dart`
 via `SimpleGraph.Iso.dartEquiv`. -/
+@[nolint defsWithUnderscore]
 scoped instance instMulActionAutDart : MulAction (G ≃g G) G.Dart where
   smul g a := g.dartEquiv a
   one_smul a := by ext <;> rfl
@@ -434,6 +441,7 @@ variable {V : Type*} [DecidableEq V] (G : SimpleGraph V)
 
 /-- The arc permutation matrix `N_{\tilde{g}} ∈ ℂ^{G.Dart × G.Dart}` associated with an
 automorphism `g : G ≃g G`, defined by `(N_{\tilde{g}})_{a, b} = δ_{a, \tilde{g}(b)}`. -/
+@[nolint defsWithUnderscore]
 def arcPermMatrix (g : G ≃g G) : Matrix G.Dart G.Dart ℂ :=
   Matrix.of fun a b ↦ if a = g.dartEquiv b then 1 else 0
 

@@ -46,11 +46,8 @@ heterogeneous diffusion process (HDP) with independent recruitment rate `λ` and
 
 ## Source correspondence
 
-* Section 2: Eqs. `\label{diffusion eq heterogeneous}`,
-  `\label{PDF str final}`.
-* Section 3 & Appendix A:
-  Eqs. `\label{diffusion eq heterogeneous rm}`, and Subsection `\label{sec_long}`
-  (`arXiv:2610.08022v1`).
+* Section 2: Eqs. (4) and (5).
+* Section 3 & Appendix A: Eq. (6) and Appendix A.1 (`arXiv:2610.08022v1`).
 
 ## Formalization Notes
 
@@ -223,33 +220,26 @@ private lemma integrable_jac_comp_effCoord_iff {α : ℝ} (hα : α < 2) (g : �
 theorem integral_eq_integral_effCoord {α : ℝ} (hα : α < 2) (g : ℝ → ℝ) :
     (∫ x : ℝ, |x| ^ (1 / anomExponent α - 1) * g (effCoord α x)) = ∫ y : ℝ, g y := by
   set J : ℝ → ℝ := fun x ↦ |x| ^ (1 / anomExponent α - 1)
-  by_cases hg : Integrable g
-  · have hf : Integrable (fun x : ℝ ↦ J x * g (effCoord α x)) :=
-      (integrable_jac_comp_effCoord_iff hα g).mpr hg
-    have hinj : Function.Injective (effCoord α) := (effCoord_strictMono hα).injective
-    have hd_pos : ∀ x ∈ Ioi (0 : ℝ), HasDerivWithinAt (effCoord α) (J x) (Ioi 0) x :=
-      fun x hx ↦ (hasDerivAt_effCoord hα (ne_of_gt hx)).hasDerivWithinAt
-    have hd_neg : ∀ x ∈ Iio (0 : ℝ), HasDerivWithinAt (effCoord α) (J x) (Iio 0) x :=
-      fun x hx ↦ (hasDerivAt_effCoord hα (ne_of_lt hx)).hasDerivWithinAt
-    have eq_pos := integral_image_eq_integral_abs_deriv_smul
-      measurableSet_Ioi hd_pos hinj.injOn g
-    have eq_neg := integral_image_eq_integral_abs_deriv_smul
-      measurableSet_Iio hd_neg hinj.injOn g
-    rw [image_effCoord_Ioi hα] at eq_pos
-    rw [image_effCoord_Iio hα] at eq_neg
-    have hsmul (x : ℝ) : |J x| • g (effCoord α x) = J x * g (effCoord α x) := by
-      have hJ : 0 ≤ J x := Real.rpow_nonneg (abs_nonneg x) _
-      simp [smul_eq_mul, abs_of_nonneg hJ]
-    simp_rw [hsmul] at eq_pos eq_neg
-    have hsplit_f := intervalIntegral.integral_Iic_add_Ioi (b := 0)
-      hf.integrableOn hf.integrableOn
-    have hsplit_g := intervalIntegral.integral_Iic_add_Ioi (b := 0)
-      hg.integrableOn hg.integrableOn
-    rw [integral_Iic_eq_integral_Iio] at hsplit_f hsplit_g
-    rw [← hsplit_f, ← hsplit_g, eq_neg, eq_pos]
-  · have hf : ¬Integrable (fun x : ℝ ↦ J x * g (effCoord α x)) :=
-      mt (integrable_jac_comp_effCoord_iff hα g).mp hg
-    rw [integral_undef hf, integral_undef hg]
+  let s : Set ℝ := Iio 0 ∪ Ioi 0
+  have hs : MeasurableSet s := measurableSet_Iio.union measurableSet_Ioi
+  have him : effCoord α '' s = s := by
+    rw [image_union, image_effCoord_Iio hα, image_effCoord_Ioi hα]
+  have huniv : s =ᵐ[volume] (univ : Set ℝ) := by
+    rw [ae_eq_univ]
+    have hc : sᶜ = {(0 : ℝ)} := by ext x; simp [s]
+    rw [hc, measure_singleton]
+  have hd : ∀ x ∈ s, HasDerivWithinAt (effCoord α) (J x) s x := by
+    intro x hx
+    have hx_ne : x ≠ 0 := by rcases hx with h | h <;> [exact ne_of_lt h; exact ne_of_gt h]
+    exact (hasDerivAt_effCoord hα hx_ne).hasDerivWithinAt
+  have heq := integral_image_eq_integral_abs_deriv_smul hs hd
+    (effCoord_strictMono hα).injective.injOn g
+  have hsmul (x : ℝ) : |J x| • g (effCoord α x) = J x * g (effCoord α x) := by
+    have hJ : 0 ≤ J x := Real.rpow_nonneg (abs_nonneg x) _
+    simp [smul_eq_mul, abs_of_nonneg hJ]
+  simp_rw [him, hsmul] at heq
+  rw [Measure.restrict_congr_set huniv, Measure.restrict_univ] at heq
+  exact heq.symm
 
 /-! ### Free HDP propagator and Stratonovich Fokker-Planck equation -/
 

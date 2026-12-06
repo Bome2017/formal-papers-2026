@@ -56,13 +56,13 @@ standard normal quantile `ProbabilityTheory.stdNormalQuantile` ($\Phi^{-1}$).
 
 Source files: `rules-and-facts.tex` and `Appendix.tex`.
 
-* Prose trade-off analysis following `\label{thm:gaussian-recall}` (`rules-and-facts.tex:205`):
+* Prose trade-off analysis following Theorem 4.2 (`rules-and-facts.tex:205`):
   `gaussianParetoRegime`, `gaussianRecallTradeoff`, `limitingRecall_of_theta_eq_zero`.
-* `\label{cor:optimal-mixture-recall}` (`rules-and-facts.tex:207-226`, `Appendix.tex:930-976`):
+* Corollary 4.1 (`rules-and-facts.tex:207-226`, `Appendix.tex:930-976`):
   `atomicRequiredRadius`, `compositeRequiredRadius`,
   `jointRequiredRadius`, `mixtureLimitingFPR`, `exists_isMinOn_mixtureLimitingFPR`,
   `optimalMixtureRecall_pointwise`, `optimalMixtureRecall`.
-* Unnumbered remark following `\label{cor:optimal-mixture-recall}` (`rules-and-facts.tex:230-234`):
+* Remark 4.2 following Corollary 4.1 (`rules-and-facts.tex:230-234`):
   `strictMonoOn_atomicRequiredRadius`, `strictAntiOn_compositeRequiredRadius`,
   `atomicRequiredRadius_half_lt_compositeRequiredRadius_half`, `interior_optimal_mixture_of_lt`,
   `boundary_optimal_mixture_of_le`, `remark_optimal_mixture`.
@@ -137,6 +137,7 @@ private lemma stdNormalPdf_lt_iff_sq {u v : ℝ} :
 `(σ_B, σ_c)`, and radius `r`: a proportion `a ∈ [0, 1]` is Pareto-optimal for the asymptotic
 recall pair $(\alpha^{\mathrm{ato}}(r; a), \alpha^{\mathrm{comp}}(r; a))$ if no `a' ∈ [0, 1]`
 dominates `a` in both recalls with at least one strict improvement. -/
+@[nolint defsWithUnderscore]
 def gaussianParetoRegime (θ σ_B σ_c r : ℝ) : Set ℝ :=
   {a ∈ Set.Icc 0 1 |
     ¬∃ a' ∈ Set.Icc 0 1,
@@ -264,6 +265,7 @@ theorem limitingRecall_of_theta_eq_zero
 
 /-- Minimal acceptance radius $r_{\mathrm{ato}}(a) = \inf\{r \ge 0 : \alpha^{\mathrm{ato}}(r; a)
 \ge \alpha_0\}$ at which the limiting atomic recall reaches target $\alpha_0$. -/
+@[nolint defsWithUnderscore]
 def atomicRequiredRadius (θ σ_B α₀ a : ℝ) : ℝ :=
   sInf {r : ℝ | 0 ≤ r ∧ α₀ ≤ limitingAtomicRecall θ σ_B a r}
 
@@ -275,6 +277,7 @@ theorem atomicRequiredRadius_def (θ σ_B α₀ a : ℝ) :
 /-- Minimal acceptance radius $r_{\mathrm{comp}}(a) = \inf\{r \ge 0 :
 \alpha^{\mathrm{comp}}(r; a) \ge \alpha_0\}$ at which the limiting composite recall reaches target
 $\alpha_0$. -/
+@[nolint defsWithUnderscore]
 def compositeRequiredRadius (θ σ_c α₀ a : ℝ) : ℝ :=
   sInf {r : ℝ | 0 ≤ r ∧ α₀ ≤ limitingCompositeRecall θ σ_c a r}
 
@@ -289,6 +292,7 @@ theorem compositeRequiredRadius_eq_atomic (θ σ_c α₀ a : ℝ) :
 
 /-- Joint required acceptance radius $r_{\alpha_0}(a) = \max\{r_{\mathrm{ato}}(a),
 r_{\mathrm{comp}}(a)\}$ achieving target recall $\alpha_0$ on both populations simultaneously. -/
+@[nolint defsWithUnderscore]
 def jointRequiredRadius (θ σ_B σ_c α₀ a : ℝ) : ℝ :=
   max (atomicRequiredRadius θ σ_B α₀ a) (compositeRequiredRadius θ σ_c α₀ a)
 
@@ -299,6 +303,7 @@ theorem jointRequiredRadius_def (θ σ_B σ_c α₀ a : ℝ) :
 
 /-- Limiting false-positive rate $\beta_{\alpha_0}(a) = \beta(r_{\alpha_0}(a))$ incurred by mixture
 proportion $a$ at joint target recall $\alpha_0$. -/
+@[nolint defsWithUnderscore]
 def mixtureLimitingFPR (θ σ_B σ_c α₀ a : ℝ) : ℝ :=
   limitingGaussianFPR (jointRequiredRadius θ σ_B σ_c α₀ a)
 

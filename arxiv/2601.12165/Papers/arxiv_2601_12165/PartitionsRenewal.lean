@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Algebra.BigOperators.Fin
 
 Formalization of Section 3.2–3.3 partition renewal theory from Severin Schraven and Simone Warzel,
 *Fractional Quantum Hall States: Infinite Matrix Product Representation and its Implications*
-(`arXiv:2601.12165v1`). Main declarations: `rootPart`, `deltaWeight`, `gammaWeight`,
+(`arXiv:2601.12165v3`). Main declarations: `rootPart`, `deltaWeight`, `gammaWeight`,
 `sum_by_parts`, `gammaWeight_le_deltaWeight`, `bConcat`, `partConcat`, `voidSegment`,
 `hasRenewalAt`, `isIrreducible`, `hasRenewalAt_iff_prefixSum_eq`, `partConcat_domLE_rootPart`,
 `deltaWeight_partConcat`, `IrredDecomp`, `existsUnique_irredDecomp`, `deltaWeight_irred_ge`,
@@ -34,7 +34,7 @@ Formalization of Section 3.2–3.3 partition renewal theory from Severin Schrave
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_12165
 
@@ -44,7 +44,7 @@ open scoped Papers.arxiv_2601_12165
 /-! ### Root Partitions, `Δ_b`, `Γ_b`, and `Γ_b ≤ Δ_b` -/
 
 /-- Root partition `λ^{(q)}_N(b)_j = q j + b_j` (`0 ≤ j < N`). -/
-def rootPart (q N : ℕ) (b : OrdPartition N) : OrdPartition N where
+@[expose] def rootPart (q N : ℕ) (b : OrdPartition N) : OrdPartition N where
   toFun j := q * j.1 + b j
   monotone' _ _ hij := Nat.add_le_add (Nat.mul_le_mul_left q hij) (b.monotone hij)
 /-- Evaluation of the root partition at an index. -/
@@ -56,10 +56,10 @@ theorem rootPart_strictMono {q N : ℕ} (hq : 1 ≤ q) (b : OrdPartition N) :
   Nat.add_lt_add_of_lt_of_le (Nat.mul_lt_mul_of_pos_left hij hq) (b.monotone hij.le)
 
 /-- Quadratic displacement `Δ_b(μ) = ∑ ((q j + b_j)^2 - μ_j^2)`. -/
-def deltaWeight (q : ℕ) {N : ℕ} (b mu : OrdPartition N) : ℤ :=
+@[expose] def deltaWeight (q : ℕ) {N : ℕ} (b mu : OrdPartition N) : ℤ :=
   ∑ j : Fin N, (((rootPart q N b j : ℤ) ^ 2) - (mu j : ℤ) ^ 2)
 /-- Linearized weight `Γ_b(μ) = ∑ (N - 1/2 - j)(μ_j - (q j + b_j))`. -/
-noncomputable def gammaWeight (q : ℕ) {N : ℕ} (b mu : OrdPartition N) : ℝ :=
+@[expose] noncomputable def gammaWeight (q : ℕ) {N : ℕ} (b mu : OrdPartition N) : ℝ :=
   ∑ j : Fin N, ((N : ℝ) - 1 / 2 - (j.1 : ℝ)) * ((mu j : ℝ) - (rootPart q N b j : ℝ))
 /-- Quadratic displacement vanishes on the root partition. -/
 @[simp] theorem deltaWeight_self (q : ℕ) {N : ℕ} (b : OrdPartition N) :
@@ -180,7 +180,7 @@ theorem gammaWeight_le_deltaWeight {q N : ℕ} (hq : 1 ≤ q) {b mu : OrdPartiti
 /-! ### Concatenation, Void Segments, Renewal Points, and Factorization -/
 
 /-- Concatenation `(b₁, b₂)` shifting `b₂` by `b₁.lastVal`. -/
-def bConcat {N₁ N₂ : ℕ} (b₁ : OrdPartition N₁) (b₂ : OrdPartition N₂) :
+@[expose] def bConcat {N₁ N₂ : ℕ} (b₁ : OrdPartition N₁) (b₂ : OrdPartition N₂) :
     OrdPartition (N₁ + N₂) where
   toFun k := if h : k.1 < N₁ then b₁ ⟨k.1, h⟩ else b₁.lastVal + b₂ ⟨k.1 - N₁, by omega⟩
   monotone' i j hij := by
@@ -198,7 +198,7 @@ def bConcat {N₁ N₂ : ℕ} (b₁ : OrdPartition N₁) (b₂ : OrdPartition N�
     bConcat b₁ b₂ k = b₁.lastVal + b₂ ⟨k.1 - N₁, by omega⟩ := by simp [bConcat, not_lt.mpr hk]
 
 /-- Concatenation `μ₁ ∪ μ₂` shifting `μ₂` by `q N₁ + b₁.lastVal`. -/
-def partConcat (q : ℕ) {N₁ N₂ : ℕ} (b₁ : OrdPartition N₁) (mu₁ : OrdPartition N₁)
+@[expose] def partConcat (q : ℕ) {N₁ N₂ : ℕ} (b₁ : OrdPartition N₁) (mu₁ : OrdPartition N₁)
     (mu₂ : OrdPartition N₂) (h₁ : mu₁ ⪯ rootPart q N₁ b₁) : OrdPartition (N₁ + N₂) where
   toFun k := if h : k.1 < N₁ then mu₁ ⟨k.1, h⟩
     else q * N₁ + b₁.lastVal + mu₂ ⟨k.1 - N₁, by omega⟩
@@ -236,7 +236,8 @@ theorem rootPart_bConcat (q : ℕ) {N₁ N₂ : ℕ} (b₁ : OrdPartition N₁) 
     nth_rw 1 [show k.1 = N₁ + (k.1 - N₁) by omega]; rw [mul_add]; ring
 
 /-- Void sub-partition on half-open block `[i, j)` (`0 ≤ i ≤ j ≤ N`), subtracting `b_{i-1}`. -/
-def voidSegment {N : ℕ} (b : OrdPartition N) (i j : ℕ) (hj : j ≤ N) : OrdPartition (j - i) where
+@[expose] def voidSegment {N : ℕ} (b : OrdPartition N) (i j : ℕ) (hj : j ≤ N) :
+    OrdPartition (j - i) where
   toFun r := b ⟨i + r.1, by omega⟩ - if h : 0 < i ∧ i ≤ N then b ⟨i - 1, by omega⟩ else 0
   monotone' _ _ h := Nat.sub_le_sub_right (b.monotone (Fin.mk_le_mk.mpr (by omega))) _
 /-- Evaluation of a void sub-partition on `[i, j)`. -/
@@ -259,13 +260,13 @@ theorem bConcat_voidSegment {N s : ℕ} (b : OrdPartition N) (hs : s ≤ N) :
         simp; omega⟩ : Fin N) = k from Fin.ext (by simp; omega)]; omega
 
 /-- `μ` has a renewal point at `s ∈ [1, N-1]` relative to root `(N, b)`. -/
-def hasRenewalAt (q : ℕ) {N : ℕ} (b mu : OrdPartition N) (s : ℕ) : Prop :=
+@[expose] def hasRenewalAt (q : ℕ) {N : ℕ} (b mu : OrdPartition N) (s : ℕ) : Prop :=
   1 ≤ s ∧ ∃ (hs : s < N) (b₁ : OrdPartition s) (b₂ : OrdPartition (N - s))
     (mu₁ : OrdPartition s) (mu₂ : OrdPartition (N - s))
     (h₁ : mu₁ ⪯ rootPart q s b₁) (_h₂ : mu₂ ⪯ rootPart q (N - s) b₂),
     b = (bConcat b₁ b₂).cast (by omega) ∧ mu = (partConcat q b₁ mu₁ mu₂ h₁).cast (by omega)
 /-- `μ` is irreducible relative to root `(N, b)` if it has no renewal point in `[1, N-1]`. -/
-def isIrreducible (q : ℕ) {N : ℕ} (b mu : OrdPartition N) : Prop :=
+@[expose] def isIrreducible (q : ℕ) {N : ℕ} (b mu : OrdPartition N) : Prop :=
   ∀ s : ℕ, ¬ hasRenewalAt q b mu s
 
 private lemma sum_Iic_embed {s N : ℕ} (hsN : s < N) (i : Fin s) (f : Fin s → ℕ) (g : Fin N → ℕ)

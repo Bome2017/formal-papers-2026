@@ -9,7 +9,9 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2601_17325.Defs
+public import PaperLib.Combinatorics.Hypergraph.LinearBerge
+public import PaperLib.Combinatorics.Hypergraph.LooseForest
+import PaperLib.Combinatorics.Hypergraph.LinearTuran
 
 /-!
 # Four-Edge Hypertree Configuration `B_4^r` (`arXiv:2601.17325v4`)

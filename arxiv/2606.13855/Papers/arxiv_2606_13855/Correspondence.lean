@@ -88,30 +88,30 @@ standard Lean axioms:
 ## Source correspondence
 
 - `arxiv_main.tex`:
-  - Definition (Phase model morphism, lines 797–800): `PhaseModelMorphism`,
+  - Definition 3.15 (Phase model morphism, lines 797–800): `PhaseModelMorphism`,
     `PhaseModelMorphism.preserves_validity`, `PhaseModelMorphism.preserves_one_mem`
-  - Definition (`\label{def:monoidmap}`, lines 806–810): `PhaseModel.roundTripTo`,
+  - Definition 3.17 (lines 806–810): `PhaseModel.roundTripTo`,
     `PhaseModel.roundTripTo_eq_starInterp`, `PhaseModel.roundTripFromSet`,
     `PhaseModel.roundTripFrom`
-  - Remark (lines 812–814): `PhaseModel.roundTripFromSet_eq_evalBaseFormula`,
+  - Remark 3.18 (lines 812–814): `PhaseModel.roundTripFromSet_eq_evalBaseFormula`,
     `PhaseModel.isFact_roundTripFromSet`, `PhaseModel.biorth_roundTripFromSet`
   - Verification that `f_P` and `g_P` are phase model morphisms (lines 816–820):
     `PhaseModel.roundTripToMorphism`, `PhaseModel.roundTripFromMorphism`
-  - Theorem (Phase model equivalence, lines 824–832): `PhaseModel.roundTripFrom_roundTripTo`,
+  - Theorem 3.19 (Phase model equivalence, lines 824–832): `PhaseModel.roundTripFrom_roundTripTo`,
     `PhaseModel.roundTripTo_roundTripFrom`, `PhaseModel.roundTrip_comp_eq_id`,
     `PhaseModel.roundTripEquiv`
-  - Definition (Base morphism, lines 836–838): `Formula.AllAtoms`,
+  - Definition 3.20 (Base morphism, lines 836–838): `Formula.AllAtoms`,
     `Base.mem_range_interpFormula_iff`, `Formula.mapOnAtoms`, `BaseMorphism`,
     `BaseMorphism.mapFormula`
-  - Definition (`\label{def:basemap}`, lines 840–842): `Base.roundTripToAtom`,
+  - Definition 3.21 (lines 840–842): `Base.roundTripToAtom`,
     `Base.roundTripFromAtom`, `Base.roundTripToFormula`, `Base.roundTripFromFormula`
-  - Lemma (`\label{lmm:starissquarebracket}`, lines 846–865):
+  - Lemma 3.22 (lines 846–865):
     `Base.starInterp_roundTripFromFormula`
-  - Lemma (`\label{lmm:starissquarebracket2}`, lines 869–888):
+  - Lemma 3.23 (lines 869–888):
     `Base.evalBaseFormula_roundTripToFormula`
   - Verification that `f_B` and `g_B` are base morphisms (lines 890–892):
     `Base.roundTripToMorphism`, `Base.roundTripFromMorphism`
-  - Theorem (Base equivalence up to intersupport, lines 896–904):
+  - Theorem 3.24 (Base equivalence up to intersupport, lines 896–904):
     `Base.roundTripFrom_roundTripTo_intersupported`,
     `Base.roundTripTo_roundTripFrom_intersupported`, `Base.roundTrip_intersupported`
 
@@ -120,7 +120,7 @@ standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_13855
 
@@ -191,6 +191,7 @@ theorem supportFact_atom_mem_definableFacts (m : P.DefinableFact) :
 
 /-- The forward round-trip map `f_P : D_P → D_{(P_\mathbb{B})_\mathbb{P}}` sending a definable
 fact `m ∈ D_P` to the support fact `{Γ | Γ ⊩_{P_\mathbb{B}}^∅ m}`. -/
+@[expose]
 def roundTripTo (m : P.DefinableFact) : P.toBase.toPhaseModel.DefinableFact :=
   ⟨P.toBase.supportFact (.atom m), P.supportFact_atom_mem_definableFacts m⟩
 
@@ -221,6 +222,7 @@ theorem roundTripTo_ofFormula (A : Formula At) :
 
 /-- Underlying subset `⋃_{L ∈ α} ⟦L⟧` of `M` associated to a definable fact `α` of
 `(P_\mathbb{B})_\mathbb{P}` by the backward round-trip map `g_P`. -/
+@[expose]
 def roundTripFromSet (α : P.toBase.toPhaseModel.DefinableFact) : Set M :=
   ⋃ (L : Multiset P.DefinableFact)
     (_ : Multiplicative.ofAdd (L.map Formula.atom) ∈
@@ -306,6 +308,7 @@ theorem biorth_roundTripFromSet (α : P.toBase.toPhaseModel.DefinableFact) :
 
 /-- The backward round-trip map `g_P : D_{(P_\mathbb{B})_\mathbb{P}} → D_P` sending a definable
 fact `α` to `⋃_{L ∈ α} ⟦L⟧`. -/
+@[expose]
 def roundTripFrom (α : P.toBase.toPhaseModel.DefinableFact) : P.DefinableFact :=
   ⟨⟨P.roundTripFromSet α, P.isFact_roundTripFromSet α⟩, by
     rcases α.2 with ⟨A, hA⟩
@@ -328,6 +331,7 @@ theorem roundTripFrom_ofFormula (A : Formula At) :
 
 /-- The forward round-trip map `f_P` packaged as a
 `PhaseModelMorphism P P.toBase.toPhaseModel`. -/
+@[expose]
 def roundTripToMorphism : PhaseModelMorphism P P.toBase.toPhaseModel where
   toFun m := (P.roundTripTo m).1
   map_val _ := rfl
@@ -358,6 +362,7 @@ theorem roundTripToMorphism_toFun (m : P.DefinableFact) :
 
 /-- The backward round-trip map `g_P` packaged as a
 `PhaseModelMorphism P.toBase.toPhaseModel P`. -/
+@[expose]
 def roundTripFromMorphism : PhaseModelMorphism P.toBase.toPhaseModel P where
   toFun α := (P.roundTripFrom α).1
   map_val a := by
@@ -409,6 +414,7 @@ theorem roundTrip_comp_eq_id :
   ⟨funext P.roundTripFrom_roundTripTo, funext P.roundTripTo_roundTripFrom⟩
 
 /-- Explicit bijection between definable facts of `P` and of `(P_\mathbb{B})_\mathbb{P}`. -/
+@[expose]
 def roundTripEquiv : P.DefinableFact ≃ P.toBase.toPhaseModel.DefinableFact where
   toFun := P.roundTripTo
   invFun := P.roundTripFrom
@@ -441,6 +447,7 @@ namespace Formula
 variable {Atom : Type v}
 
 /-- Predicate stating that every atomic subformula of `φ` belongs to the subset `S ⊆ Atom`. -/
+@[expose]
 def AllAtoms (S : Set Atom) : Formula Atom → Prop
   | .atom p => p ∈ S
   | .perp φ => AllAtoms S φ
@@ -505,6 +512,7 @@ variable {Atom₁ : Type v} {Atom₂ : Type w} {S : Set Atom₁}
 
 /-- Recursively apply a map `f : S → Atom₂` defined on atoms in `S` to any formula whose atoms all
 lie in `S`. -/
+@[expose]
 def mapOnAtoms (f : S → Atom₂) : (φ : Formula Atom₁) → φ.AllAtoms S → Formula Atom₂
   | .atom p, h => .atom (f ⟨p, h⟩)
   | .perp φ, h => .perp (φ.mapOnAtoms f h)
@@ -713,6 +721,7 @@ variable {B : Base At AtomB} {C : Base At AtomC}
 
 /-- The inductively induced action of a base morphism `b : B → C` on formulas in
 `(Form_At)^\sigma`. -/
+@[expose]
 def mapFormula (b : BaseMorphism B C) (φ : Formula AtomB)
     (hφ : φ.AllAtoms (Set.range B.val)) : Formula AtomC :=
   φ.mapOnAtoms b.toFun hφ
@@ -731,6 +740,7 @@ variable {At : Type u} {Atom : Type v} (B : Base At Atom)
 
 /-- Forward atom map `f_B : σ(At) → D_{B_\mathbb{P}}` sending `p ∈ σ(At)` to its star
 interpretation `p^* = {Γ | Γ ⊩_B^∅ p}`. -/
+@[expose]
 def roundTripToAtom (p : Set.range B.val) : B.toPhaseModel.DefinableFact :=
   ⟨B.starInterp (.atom p.1), by
     rcases p.2 with ⟨a, ha⟩
@@ -770,6 +780,7 @@ theorem exists_atom_starInterp_eq (q : Set.range B.toPhaseModel.toBase.val) :
 
 /-- Backward atom map `g_B : (σ_\mathbb{P})_\mathbb{B}(At) → At_B` choosing for each
 `q ∈ (σ_\mathbb{P})_\mathbb{B}(At)` an atom `p ∈ σ(At)` satisfying `p^* = ⟦q⟧`. -/
+@[expose]
 noncomputable def roundTripFromAtom (q : Set.range B.toPhaseModel.toBase.val) : Atom :=
   Classical.choose (B.exists_atom_starInterp_eq q)
 
@@ -784,6 +795,7 @@ theorem starInterp_roundTripFromAtom (q : Set.range B.toPhaseModel.toBase.val) :
   (Classical.choose_spec (B.exists_atom_starInterp_eq q)).2
 
 /-- Induced formula map `f_B : (Form_At)^\sigma → Form_{(B_\mathbb{P})_\mathbb{B}}`. -/
+@[expose]
 def roundTripToFormula (φ : Formula Atom) (hφ : φ.AllAtoms (Set.range B.val)) :
     Formula B.toPhaseModel.DefinableFact :=
   φ.mapOnAtoms B.roundTripToAtom hφ
@@ -794,6 +806,7 @@ theorem roundTripToFormula_def (φ : Formula Atom) (hφ : φ.AllAtoms (Set.range
   rfl
 
 /-- Induced formula map `g_B : (Form_At)^{(σ_\mathbb{P})_\mathbb{B}} → Form_B`. -/
+@[expose]
 noncomputable def roundTripFromFormula (ψ : Formula B.toPhaseModel.DefinableFact)
     (hψ : ψ.AllAtoms (Set.range B.toPhaseModel.toBase.val)) : Formula Atom :=
   ψ.mapOnAtoms B.roundTripFromAtom hψ
@@ -854,6 +867,7 @@ theorem evalBaseFormula_roundTripToFormula (φ : Formula Atom)
   | quest α ih => exact congrArg PhaseSpace.Fact.quest (ih hφ)
 
 /-- The forward round-trip map `f_B` packaged as a `BaseMorphism B B.toPhaseModel.toBase`. -/
+@[expose]
 def roundTripToMorphism : BaseMorphism B B.toPhaseModel.toBase where
   toFun := B.roundTripToAtom
   map_val a :=
@@ -891,6 +905,7 @@ theorem roundTripToMorphism_mapFormula (φ : Formula Atom) (hφ : φ.AllAtoms (S
   rfl
 
 /-- The backward round-trip map `g_B` packaged as a `BaseMorphism B.toPhaseModel.toBase B`. -/
+@[expose]
 noncomputable def roundTripFromMorphism : BaseMorphism B.toPhaseModel.toBase B where
   toFun := B.roundTripFromAtom
   map_val a := by

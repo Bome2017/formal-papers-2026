@@ -62,12 +62,13 @@ under standard Lean axioms.
     `portSIR_scale_channel`: per-port SINR and SIR.
   - `mrtPrecoder`, `vecNormSq_mrtPrecoder`, `hermitianInner_mrtPrecoder`,
     `desiredPower_ref_mrtPrecoder`: MRT beamforming and reference-port array gain.
-  - `zfUnnormalizedMatrix`, `zfUnnormalizedCol`, `zfPrecoder`,
+  - `zfUnnormalizedMatrix`, `zfUnnormalizedCol`, `zfPrecoder`, `vecNormSq_zfPrecoder`,
     `conjTranspose_mul_zfUnnormalizedMatrix`, `hermitianInner_ref_zfUnnormalizedCol`,
     `hermitianInner_ref_zfPrecoder_of_ne`, `interferencePower_ref_zfPrecoder`,
     `desiredPower_ref_zfPrecoder`, `hermitianInner_displaced_zfPrecoder_of_ne`,
-    `desiredPower_displaced_zfPrecoder_of_ne`: reference-port ZF beamforming, interference
-    cancellation, desired signal power, and displaced-port residual interference.
+    `desiredPower_displaced_zfPrecoder_of_ne`: reference-port ZF beamforming, unit-norm
+    normalization, interference cancellation, desired signal power, and displaced-port residual
+    interference.
 - **Section III & Appendix A — Effective Channel Gain Laws and Non-Reference Port Analysis**:
   - `hasLaw_desiredPower_ref_mrt`: under
     $\mathbf{g}_{u,1} \sim \mathcal{CN}(\mathbf{0}, \mathbf{I}_M)$, the reference-port MRT desired
@@ -98,11 +99,11 @@ under standard Lean axioms.
   `integral_portChannelVec_mul_conj_of_ne`.
 - Section II.B–II.D, Equations (6)–(19): `hermitianInner` through
   `desiredPower_displaced_zfPrecoder_of_ne`.
-- Section III.A–III.B, Equations (21)–(23), (33)–(36) and Appendix A, Equations (65)–(67):
+- Section III.A–III.B, Equations (21)–(23), (33)–(36) and Appendix A, Equations (59)–(64):
   `hasLaw_desiredPower_ref_mrt` through `counterexample_nonref_port_gain_ne_gammaMeasure`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -115,6 +116,7 @@ namespace Papers.arxiv_2605_23260
 
 /-- Displacement $d_k = \frac{k - 1}{N - 1} W \lambda$ of the $k$-th fluid-antenna port along a
 one-dimensional aperture of length $W \lambda$ with $N$ uniformly distributed ports. -/
+@[expose, nolint defsWithUnderscore]
 def portDisplacement (W lam : ℝ) (N k : ℕ) : ℝ :=
   (((k : ℝ) - 1) / ((N : ℝ) - 1)) * (W * lam)
 
@@ -156,6 +158,7 @@ theorem monotone_portDisplacement {W lam : ℝ} (hW : 0 ≤ W) (hlam : 0 ≤ lam
 
 /-- Spatial correlation coefficient $J_0\!\left(\frac{2\pi}{\lambda} |d_k - d_\ell|\right)$ between
 ports $k$ and $\ell$ in an azimuthally isotropic 2D scattering environment. -/
+@[expose, nolint defsWithUnderscore]
 def spatialCorrelationCoeff (W lam : ℝ) (N k l : ℕ) : ℝ :=
   Real.besselJ 0 ((2 * Real.pi / lam) * |portDisplacement W lam N k - portDisplacement W lam N l|)
 
@@ -197,6 +200,7 @@ theorem spatialCorrelationCoeff_eq_of_pos (W : ℝ) {lam : ℝ} (hlam : 0 < lam)
 /-- Spatial correlation matrix $\mathbb{E}[\mathbf{h}_{u,k}\mathbf{h}_{u,\ell}^{\mathsf{H}}] =
 \beta_u J_0\!\left(\frac{2\pi}{\lambda}|d_k - d_\ell|\right) \mathbf{I}_M$ between the $M$-antenna
 channel vectors at ports $k$ and $\ell$ of user $u$. -/
+@[expose, nolint defsWithUnderscore]
 def spatialCorrelationMatrix (beta_u W lam : ℝ) (M N k l : ℕ) : Matrix (Fin M) (Fin M) ℂ :=
   ((beta_u * spatialCorrelationCoeff W lam N k l : ℝ) : ℂ) • (1 : Matrix (Fin M) (Fin M) ℂ)
 
@@ -220,6 +224,7 @@ theorem spatialCorrelationMatrix_self (beta_u W lam : ℝ) (M N k : ℕ) :
 
 /-- Reference-port correlation parameter $\mu_k = J_0\!\left(2\pi W \frac{k - 1}{N - 1}\right)$
 measuring the spatial correlation between port $k$ and the reference port $1$. -/
+@[expose, nolint defsWithUnderscore]
 def portCorrelationMu (W : ℝ) (N k : ℕ) : ℝ :=
   Real.besselJ 0 (2 * Real.pi * W * (((k : ℝ) - 1) / ((N : ℝ) - 1)))
 
@@ -269,6 +274,7 @@ theorem one_sub_portCorrelationMu_sq_le_one (W : ℝ) (N k : ℕ) :
 
 /-- Normalized displaced Gaussian channel vector
 $\mathbf{g}_{u,k} = \mu \mathbf{x}_0 + \sqrt{1 - \mu^2}\,\mathbf{x}_k \in \mathbb{C}^M$. -/
+@[expose, nolint defsWithUnderscore]
 def displacedGaussianVec {M : ℕ} (mu : ℝ) (x0 xk : Fin M → ℂ) : Fin M → ℂ :=
   fun m ↦ (mu : ℂ) * x0 m + (Real.sqrt (1 - mu ^ 2) : ℂ) * xk m
 
@@ -296,6 +302,7 @@ theorem displacedGaussianVec_zero {M : ℕ} (x0 xk : Fin M → ℂ) :
 /-- Constructive complex baseband channel vector
 $\mathbf{h}_{u,k} = \sqrt{\beta_u}\left(\mu_k \mathbf{x}_{u,0} +
 \sqrt{1 - \mu_k^2}\,\mathbf{x}_{u,k}\right) \in \mathbb{C}^M$ at port $k$ of user $u$. -/
+@[expose, nolint defsWithUnderscore]
 def portChannelVec {M : ℕ} (beta_u mu : ℝ) (x0 xk : Fin M → ℂ) : Fin M → ℂ :=
   fun m ↦ (Real.sqrt beta_u : ℂ) * displacedGaussianVec mu x0 xk m
 
@@ -548,6 +555,7 @@ theorem integral_portChannelVec_mul_conj_of_ne {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Complex Hermitian inner product $\mathbf{h}^{\mathsf{H}}\mathbf{w} =
 \sum_{m=1}^{M} \overline{h_m}\,w_m$ on $\mathbb{C}^M$. -/
+@[expose, nolint defsWithUnderscore]
 def hermitianInner {M : ℕ} (h w : Fin M → ℂ) : ℂ := star h ⬝ᵥ w
 
 /-- Definitional unfolding of `hermitianInner`. -/
@@ -601,6 +609,7 @@ theorem hermitianInner_zero_right {M : ℕ} (h : Fin M → ℂ) :
     hermitianInner h 0 = 0 := by simp [hermitianInner]
 
 /-- Squared Euclidean norm $\|\mathbf{h}\|^2 = \sum_{m=1}^{M} |h_m|^2$ on $\mathbb{C}^M$. -/
+@[expose, nolint defsWithUnderscore]
 def vecNormSq {M : ℕ} (h : Fin M → ℂ) : ℝ := ∑ m : Fin M, ‖h m‖ ^ 2
 
 /-- Definitional unfolding of `vecNormSq`. -/
@@ -608,6 +617,7 @@ theorem vecNormSq_def {M : ℕ} (h : Fin M → ℂ) :
     vecNormSq h = ∑ m : Fin M, ‖h m‖ ^ 2 := rfl
 
 /-- Euclidean norm $\|\mathbf{h}\| = \sqrt{\sum_{m=1}^{M} |h_m|^2}$ on $\mathbb{C}^M$. -/
+@[expose, nolint defsWithUnderscore]
 def vecNorm {M : ℕ} (h : Fin M → ℂ) : ℝ := Real.sqrt (vecNormSq h)
 
 /-- Definitional unfolding of `vecNorm`. -/
@@ -676,6 +686,7 @@ theorem norm_hermitianInner_sq_le {M : ℕ} (h w : Fin M → ℂ) :
 
 /-- Downlink BS transmit signal $\mathbf{x} = \sum_{u=1}^{U} \mathbf{w}_u s_u \in \mathbb{C}^M$
 for precoding vectors $\mathbf{w}_u$ and data symbols $s_u$. -/
+@[expose, nolint defsWithUnderscore]
 def transmitSignal {U M : ℕ} (w : Fin U → Fin M → ℂ) (s : Fin U → ℂ) : Fin M → ℂ :=
   fun m ↦ ∑ u : Fin U, w u m * s u
 
@@ -685,6 +696,7 @@ theorem transmitSignal_def {U M : ℕ} (w : Fin U → Fin M → ℂ) (s : Fin U 
 
 /-- Received baseband signal $z_{u,k} = \mathbf{h}_{u,k}^{\mathsf{H}} \mathbf{x} + \eta_{u,k}$
 at port $k$ of user $u$. -/
+@[expose, nolint defsWithUnderscore]
 def receivedSignal {U M : ℕ} (h_uk : Fin M → ℂ) (w : Fin U → Fin M → ℂ) (s : Fin U → ℂ)
     (eta_uk : ℂ) : ℂ :=
   hermitianInner h_uk (transmitSignal w s) + eta_uk
@@ -715,6 +727,7 @@ theorem receivedSignal_eq_desired_add_interference_add_noise {U M : ℕ} (u : Fi
 /-- Instantaneous per-port signal-to-interference-plus-noise ratio:
 $\mathrm{SINR}_{u,k} = \frac{P_u |\mathbf{h}_{u,k}^{\mathsf{H}}\mathbf{w}_u|^2}
 {\sum_{i \neq u} P_i |\mathbf{h}_{u,k}^{\mathsf{H}}\mathbf{w}_i|^2 + \sigma^2}$. -/
+@[expose, nolint defsWithUnderscore]
 def portSINR {U M : ℕ} (P_pow : Fin U → ℝ) (sigmaSq : ℝ) (u : Fin U) (h_uk : Fin M → ℂ)
     (w : Fin U → Fin M → ℂ) : ℝ :=
   (P_pow u * ‖hermitianInner h_uk (w u)‖ ^ 2) /
@@ -730,6 +743,7 @@ theorem portSINR_def {U M : ℕ} (P_pow : Fin U → ℝ) (sigmaSq : ℝ) (u : Fi
 /-- General power-weighted per-port signal-to-interference ratio:
 $X_{u,k} = \frac{P_u |\mathbf{h}_{u,k}^{\mathsf{H}}\mathbf{w}_u|^2}
 {\sum_{i \neq u} P_i |\mathbf{h}_{u,k}^{\mathsf{H}}\mathbf{w}_i|^2}$. -/
+@[expose, nolint defsWithUnderscore]
 def portSIRGeneral {U M : ℕ} (P_pow : Fin U → ℝ) (u : Fin U) (h_uk : Fin M → ℂ)
     (w : Fin U → Fin M → ℂ) : ℝ :=
   (P_pow u * ‖hermitianInner h_uk (w u)‖ ^ 2) /
@@ -744,6 +758,7 @@ theorem portSIRGeneral_def {U M : ℕ} (P_pow : Fin U → ℝ) (u : Fin U) (h_uk
 
 /-- Equal-power desired signal power $U_k = |\mathbf{h}_{u,k}^{\mathsf{H}}\mathbf{w}_u|^2$
 at port $k$ of user $u$. -/
+@[expose, nolint defsWithUnderscore]
 def desiredPower {M : ℕ} (h_uk w_u : Fin M → ℂ) : ℝ := ‖hermitianInner h_uk w_u‖ ^ 2
 
 /-- Definitional unfolding of `desiredPower`. -/
@@ -752,6 +767,7 @@ theorem desiredPower_def {M : ℕ} (h_uk w_u : Fin M → ℂ) :
 
 /-- Equal-power aggregate multiuser interference power
 $V_k = \sum_{i \neq u} |\mathbf{h}_{u,k}^{\mathsf{H}}\mathbf{w}_i|^2$ at port $k$ of user $u$. -/
+@[expose, nolint defsWithUnderscore]
 def interferencePower {U M : ℕ} (u : Fin U) (h_uk : Fin M → ℂ) (w : Fin U → Fin M → ℂ) : ℝ :=
   ∑ i ∈ Finset.univ.erase u, ‖hermitianInner h_uk (w i)‖ ^ 2
 
@@ -762,6 +778,7 @@ theorem interferencePower_def {U M : ℕ} (u : Fin U) (h_uk : Fin M → ℂ)
       ∑ i ∈ Finset.univ.erase u, ‖hermitianInner h_uk (w i)‖ ^ 2 := rfl
 
 /-- Equal-power per-port signal-to-interference ratio $X_{u,k} = U_k / V_k$. -/
+@[expose, nolint defsWithUnderscore]
 def portSIR {U M : ℕ} (u : Fin U) (h_uk : Fin M → ℂ) (w : Fin U → Fin M → ℂ) : ℝ :=
   desiredPower h_uk (w u) / interferencePower u h_uk w
 
@@ -839,6 +856,7 @@ theorem portSIR_scale_channel {U M : ℕ} {beta_u : ℝ} (hbeta : 0 < beta_u) (u
 /-- Maximum-ratio transmission (MRT) precoding vector
 $\mathbf{w}_u^{\mathrm{MRT}} = \frac{\mathbf{h}_{u,1}}{\|\mathbf{h}_{u,1}\|}$ constructed from
 the reference-port channel vector $\mathbf{h}_{u,1}$. -/
+@[expose, nolint defsWithUnderscore]
 def mrtPrecoder {M : ℕ} (h1 : Fin M → ℂ) : Fin M → ℂ :=
   fun m ↦ (vecNorm h1 : ℂ)⁻¹ * h1 m
 
@@ -890,6 +908,7 @@ theorem desiredPower_ref_mrtPrecoder {M : ℕ} (h1 : Fin M → ℂ) :
 $\widetilde{\mathbf{W}}^{\mathrm{ZF}} = \mathbf{H}_1 (\mathbf{H}_1^{\mathsf{H}}\mathbf{H}_1)^{-1}$
 constructed from the reference-port channel matrix
 $\mathbf{H}_1 = [\mathbf{h}_{1,1}, \ldots, \mathbf{h}_{U,1}] \in \mathbb{C}^{M \times U}$. -/
+@[expose, nolint defsWithUnderscore]
 def zfUnnormalizedMatrix {M U : ℕ} (H1 : Matrix (Fin M) (Fin U) ℂ) : Matrix (Fin M) (Fin U) ℂ :=
   H1 * (H1ᴴ * H1)⁻¹
 
@@ -899,6 +918,7 @@ theorem zfUnnormalizedMatrix_def {M U : ℕ} (H1 : Matrix (Fin M) (Fin U) ℂ) :
 
 /-- The $u$-th column $\widetilde{\mathbf{w}}_u^{\mathrm{ZF}}$ of the unnormalized ZF precoder
 matrix $\widetilde{\mathbf{W}}^{\mathrm{ZF}}$. -/
+@[expose, nolint defsWithUnderscore]
 def zfUnnormalizedCol {M U : ℕ} (H1 : Matrix (Fin M) (Fin U) ℂ) (u : Fin U) : Fin M → ℂ :=
   fun m ↦ zfUnnormalizedMatrix H1 m u
 
@@ -910,6 +930,7 @@ theorem zfUnnormalizedCol_def {M U : ℕ} (H1 : Matrix (Fin M) (Fin U) ℂ) (u :
 $\mathbf{w}_u^{\mathrm{ZF}} =
 \frac{\widetilde{\mathbf{w}}_u^{\mathrm{ZF}}}{\|\widetilde{\mathbf{w}}_u^{\mathrm{ZF}}\|}$
 for user $u$. -/
+@[expose, nolint defsWithUnderscore]
 def zfPrecoder {M U : ℕ} (H1 : Matrix (Fin M) (Fin U) ℂ) (u : Fin U) : Fin M → ℂ :=
   mrtPrecoder (zfUnnormalizedCol H1 u)
 
@@ -936,6 +957,17 @@ theorem hermitianInner_ref_zfUnnormalizedCol {M U : ℕ} {H1 : Matrix (Fin M) (F
       (H1ᴴ * zfUnnormalizedMatrix H1) i u := by
     simp [hermitianInner_eq_sum, zfUnnormalizedCol, Matrix.mul_apply]
   rw [hentry, conjTranspose_mul_zfUnnormalizedMatrix hInv, Matrix.one_apply]
+
+/-- Every invertible Gram matrix $\mathbf{H}_1^{\mathsf{H}}\mathbf{H}_1$ yields a unit-norm ZF
+precoding vector $\|\mathbf{w}_u^{\mathrm{ZF}}\|^2 = 1$. -/
+theorem vecNormSq_zfPrecoder {M U : ℕ} {H1 : Matrix (Fin M) (Fin U) ℂ}
+    (hInv : IsUnit (H1ᴴ * H1)) (u : Fin U) :
+    vecNormSq (zfPrecoder H1 u) = 1 := by
+  have hcol : zfUnnormalizedCol H1 u ≠ 0 := by
+    intro h0
+    have h1 := hermitianInner_ref_zfUnnormalizedCol hInv u u
+    simp [h0] at h1
+  exact vecNormSq_mrtPrecoder hcol
 
 /-- Zero-forcing multiuser interference cancellation at the reference port:
 for all $i \neq u$, $\mathbf{h}_{i,1}^{\mathsf{H}}\mathbf{w}_u^{\mathrm{ZF}} = 0$. -/

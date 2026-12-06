@@ -23,7 +23,7 @@ public import Mathlib.CategoryTheory.Monoidal.Mon
 # Fixed-Object-Monoid Graded Monoidal Categories and Monoids in Profunctors
 
 Formalization of the fixed-object-monoid carrier `GradedMonCatOn` and the forward half of
-Theorem `\label{egradismon}` (`arxivmain.tex` L1569–1626) of Matthew Earnshaw, Chad Nester,
+Theorem 3 (`arxivmain.tex` L1569–1626) of Matthew Earnshaw, Chad Nester,
 and Mario Román, *Monoidal categories graded by partial commutative monoids*
 (`arXiv:2603.16375v1`), under standard Lean axioms.
 
@@ -41,7 +41,7 @@ and Mario Román, *Monoidal categories graded by partial commutative monoids*
 ## Source correspondence
 
 * `GradedMonCatOn`, `monHomSet`..`monComp_id`, `monToGradedMonOnFunctor`: Section 6,
-  Theorem `\label{egradismon}` (`arxivmain.tex` L1569–1626).
+  Theorem 3 (`arxivmain.tex` L1569–1626).
 -/
 
 public section
@@ -620,7 +620,7 @@ noncomputable def monToGradedMonOn (P : CategoryTheory.Mon (LaxConvProf.{v, w, u
     monComp_monoidal P (pcmAddExtLE.self hab) f h g k
 
 /-- The forward functor `Mon (LaxConvProf E M) ⥤ GradedMonCatOn E M`
-(Theorem `\label{egradismon}`, `arxivmain.tex` L1569–1626). -/
+(Theorem 3, `arxivmain.tex` L1569–1626). -/
 @[expose]
 noncomputable def monToGradedMonOnFunctor :
     CategoryTheory.Mon (LaxConvProf.{v, w, u} E M) ⥤ GradedMonCatOn.{w, v, u} E M where

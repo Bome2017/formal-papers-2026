@@ -45,17 +45,17 @@ and its single-level relaxations from Sections 1 and 2.1 of Tanınmış, Gaar, L
 
 ## Source correspondence
 
-- `\label{bilevelProblem}` and `\label{llProblem}` (`arxiv.tex` lines 168–206): `ILPQILP`,
+- Problem `(1)` and Follower Problem `(2)` (`arxiv.tex` lines 168–206): `ILPQILP`,
   `ILPQILP.leaderObj`, `ILPQILP.q`, `ILPQILP.qInt`, `ILPQILP.IsLinkingConstraint`,
   `ILPQILP.followerFeasible`, `ILPQILP.followerOpt`, `ILPQILP.IsBilevelOptimal`.
-- `\label{sec:notation}` and `\label{vfr}` (`arxiv.tex` lines 243–283): `ILPQILP.valueFun`,
+- §2.1 and Value-Function Reformulation `(3)` (`arxiv.tex` lines 243–283): `ILPQILP.valueFun`,
   `ILPQILP.vfrFeasibleSet`, `ILPQILP.vfrFeasibleSet_eq_feasibleSet`, `ILPQILP.slrRel`,
   `ILPQILP.slr`, `ILPQILP.feasibleSet`, `ILPQILP.IsBilevelFeasible`, `ILPQILP.IsInfeasible`,
   `ILPQILP.IsBilevelInfeasible`, `ILPQILP.IsBilevelFree`.
-- `\label{as:bounded}` (`arxiv.tex` lines 285–287, Assumption 1): `ILPQILP.IsBoundedSLR`,
+- Assumption 1 (`arxiv.tex` lines 285–287): `ILPQILP.IsBoundedSLR`,
   `ILPQILP.isConvexPolyhedron_slrRel`, `ILPQILP.isCompact_slrRel`,
   `ILPQILP.exists_intBox_slrRel`, `ILPQILP.finite_slr`.
-- `\label{eq:reformulation}` (`arxiv.tex` lines 366–370): `ILPQILP.q_add_sub_q`,
+- Eq. `(4)` (`arxiv.tex` lines 366–370): `ILPQILP.q_add_sub_q`,
   `ILPQILP.qInt_add_sub_qInt`.
 
 ## Formalization Notes

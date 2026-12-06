@@ -35,19 +35,18 @@ spiral, together with its global octant / half-leaf symmetry extension.
 - `Papers.arxiv_2601_17358.siegelRadius`, `Papers.arxiv_2601_17358.siegelAngle`:
   corresponding spiral radius `R = (2 T^n / (1 + T^(2n)))^(1/n)` and angle
   `β = arccos(2 T^n / (1 + T^(2n))) / n` for `T = tan α`.
-- `Papers.arxiv_2601_17358.siegel_relation`: Theorem 2 (`\label{siegel_relation}`,
-  `\eqref{siegel_eqn}`),
+- `Papers.arxiv_2601_17358.siegel_relation`: Theorem 5 (eq. (17)),
   `∫ r in 0..R, (√(1 - r^(2n)))⁻¹ = 2^(1/n) * ∫ v in 0..T, ((1 + v^(2n))^(1/n))⁻¹`.
 - `Papers.arxiv_2601_17358.siegel_corollary`,
-  `siegel_corollary_volume_deriv_eq`: Corollary 2, `l = 2^(1 + 1/n) * a` relating spiral arc
+  `siegel_corollary_volume_deriv_eq`: Corollary 6, `l = 2^(1 + 1/n) * a` relating spiral arc
   length on
   `[β, π / (2n)]` to Lamé sector area on `[0, α]`.
-- `Papers.arxiv_2601_17358.siegel_n2_radial_relation`: Section 4 `n = 2` Remark relating
+- `Papers.arxiv_2601_17358.siegel_n2_radial_relation`: Section 4, Remark 7 (`n = 2`) relating
   radial distances on the squircle `x^4 + y^4 = 1` and lemniscate `r^2 = cos(2θ)` via
   `S^4 = 1 + R^2`.
 - `Papers.arxiv_2601_17358.siegel_corollary_pi_div_four`,
-  `Papers.arxiv_2601_17358.siegel_deduces_fundamental_integral_theorem`: Remark evaluating
-  Corollary 2 at `α = π / 4` and deducing Theorem 1 via the `1/8` and `1/4` Lamé area ratios.
+  `Papers.arxiv_2601_17358.siegel_deduces_fundamental_integral_theorem`: Remark 8 evaluating
+  Corollary 6 at `α = π / 4` and deducing Theorem 1 via the `1/8` and `1/4` Lamé area ratios.
 - `Papers.arxiv_2601_17358.kepler_uniform_sector_arc_duality`,
   `Papers.arxiv_2601_17358.kepler_uniform_sector_volume_arc_duality`,
   `Papers.arxiv_2601_17358.kepler_uniform_rate_duality`,
@@ -60,15 +59,14 @@ spiral, together with its global octant / half-leaf symmetry extension.
 
 ## Source correspondence
 
-- Section 4, Theorem 2 (`\label{siegel_relation}`, `\eqref{siegel_eqn}`): `siegelRadius`,
-  `siegel_relation`.
-- Section 4, Corollary 2: `siegelAngle`, `siegel_corollary`,
+- Section 4, Theorem 5 (eq. (17)): `siegelRadius`, `siegel_relation`.
+- Section 4, Corollary 6: `siegelAngle`, `siegel_corollary`,
   `siegel_corollary_volume_deriv_eq`.
-- Section 4, first Remark (`n = 2` squircle–lemniscate radial relation):
+- Section 4, Remark 7 (`n = 2` squircle–lemniscate radial relation):
   `siegel_n2_radial_relation`.
-- Section 4, second Remark: `siegel_corollary_pi_div_four`,
+- Section 4, Remark 8: `siegel_corollary_pi_div_four`,
   `siegel_deduces_fundamental_integral_theorem`.
-- Section 5 (`\label{physics_interpretation}`, Figure 3):
+- Section 5 (Figure 3):
   `kepler_uniform_sector_arc_duality`, `kepler_uniform_sector_volume_arc_duality`,
   `kepler_uniform_rate_duality`, `exists_kepler_uniform_rate_duality_witness`,
   `kepler_uniform_global_octant_halfLeaf_duality`, `keplerSpiralCyclePeriod`,
@@ -367,7 +365,7 @@ private lemma tendsto_intervalIntegral_right_of_integrableOn {f : ℝ → ℝ}
     have hmem : x ∈ Ioc (0 : ℝ) (a k) := ⟨hx.1, hxk⟩
     rw [Set.indicator_of_mem hmem]
 
-/-- Theorem 2 (`\label{siegel_relation}`, `\eqref{siegel_eqn}`): for `n > 0`, `0 ≤ T ≤ 1`, and
+/-- Theorem 5 (eq. (17)): for `n > 0`, `0 ≤ T ≤ 1`, and
 `R ≥ 0` with `R^n = 2 T^n / (1 + T^(2n))`,
 `∫ r in 0..R, (√(1 - r^(2n)))⁻¹ = 2^(1/n) * ∫ v in 0..T, ((1 + v^(2n))^(1/n))⁻¹`. -/
 theorem siegel_relation {n T R : ℝ} (hn : 0 < n) (hT0 : 0 ≤ T) (hT1 : T ≤ 1)
@@ -443,7 +441,7 @@ private lemma tan_le_tan_of_mem_Icc {α₁ α₂ : ℝ} (h1 : -(Real.pi / 2) < �
     (h2 : α₂ < Real.pi / 2) (h12 : α₁ ≤ α₂) : Real.tan α₁ ≤ Real.tan α₂ :=
   Real.strictMonoOn_tan.monotoneOn ⟨h1, h12.trans_lt h2⟩ ⟨h1.trans_le h12, h2⟩ h12
 
-/-- Corollary 2: for `n > 0` and `0 ≤ α ≤ π / 4`, with
+/-- Corollary 6: for `n > 0` and `0 ≤ α ≤ π / 4`, with
 `β = siegelAngle n α`, the arc length `l` of the sinusoidal spiral `r^n = cos(n θ)` on
 `β ≤ θ ≤ π / (2 n)` and the radial sector area `a` of the Lamé curve `|x|^(2n) + |y|^(2n) = 1`
 on `0 ≤ θ ≤ α` satisfy `l = 2^(1 + 1 / n) * a`. -/
@@ -476,7 +474,7 @@ theorem siegel_corollary {n α : ℝ} (hn : 0 < n) (hα0 : 0 ≤ α) (hα1 : α 
   rw [harc, hsiegel, harea, h2_rel]
   ring
 
-/-- Geometric `deriv` and 2D-Lebesgue-measure version of Corollary 2:
+/-- Geometric `deriv` and 2D-Lebesgue-measure version of Corollary 6:
 for `n > 0` and `0 ≤ α ≤ π / 4`, the sinusoidal spiral arc length on `[siegelAngle n α, π/(2n)]`
 equals `2^(1 + 1/n)` times the 2D Lebesgue area of the Lamé radial sector
 `polarSectorSet (lamePolarRadius n) 0 α`. -/
@@ -506,9 +504,9 @@ theorem siegel_corollary_volume_deriv_eq {n α : ℝ} (hn : 0 < n) (hα0 : 0 ≤
     exact intervalIntegral.integral_nonneg hα0 fun _ _ ↦ by positivity
   rw [hd, ← ha, siegel_corollary hn hα0 hα1, hvol, ENNReal.toReal_ofReal harea_nonneg]
 
-/-- For `n = 2` and `0 ≤ α ≤ π / 4`, the radial distances `R` on the lemniscate
-`r^2 = cos(2 θ)` at angle `β = siegelAngle 2 α` and `S` on the squircle `x^4 + y^4 = 1` at
-angle `α` satisfy `R^2 = cos(2 β) = 2 T^2 / (1 + T^4)`,
+/-- Section 4, Remark 7: for `n = 2` and `0 ≤ α ≤ π / 4`, the radial distances `R` on the
+lemniscate `r^2 = cos(2 θ)` at angle `β = siegelAngle 2 α` and `S` on the squircle `x^4 + y^4 = 1`
+at angle `α` satisfy `R^2 = cos(2 β) = 2 T^2 / (1 + T^4)`,
 `S^2 = (cos α)⁻¹^2 / √(1 + tan^4 α) = (1 + T^2) / √(1 + T^4)`, and `S^4 = 1 + R^2`, where
 `T = tan α`. -/
 theorem siegel_n2_radial_relation {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ Real.pi / 4) :
@@ -592,7 +590,7 @@ theorem siegel_n2_radial_relation {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ Re
       _ = 1 + R ^ 2 := by rw [hR2_T]
   exact ⟨hR2_cos, hR2_T, hS2_sec, hS2_T, hS4⟩
 
-/-- Remark (Section 4 of `arXiv:2601.17358v5`): evaluating Corollary 2 at `α = π / 4`
+/-- Remark 8 (Section 4 of `arXiv:2601.17358v5`): evaluating Corollary 6 at `α = π / 4`
 (`T = 1`, `R = 1`, `β = 0`) recovers
 `∫ r in 0..1, (√(1 - r^(2n)))⁻¹ = 2^(1/n) * ∫ v in 0..1, ((1 + v^(2n))^(1/n))⁻¹`. -/
 theorem siegel_corollary_pi_div_four {n : ℝ} (hn : 0 < n) :
@@ -618,7 +616,7 @@ theorem siegel_corollary_pi_div_four {n : ℝ} (hn : 0 < n) :
   rw [hcor, h2_rel]
   ring
 
-/-- Deduction of Theorem 1 from Corollary 2 at `α = π / 4` (Section 4 Remark of
+/-- Deduction of Theorem 1 from Corollary 6 at `α = π / 4` (Section 4, Remark 8 of
 `arXiv:2601.17358v5`): `a = (1/2) ∫ v in 0..1, ((1 + v^(2n))^(1/n))⁻¹` equals `1/8` of the
 Lamé area, `2 a = ∫ x in 0..1, (1 - x^(2n))^(1/(2n))`, and hence
 `∫ r in 0..1, (√(1 - r^(2n)))⁻¹ = 2^(1/n) * ∫ x in 0..1, (1 - x^(2n))^(1/(2n))`. -/

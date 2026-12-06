@@ -84,7 +84,8 @@ variable {q T M : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Empirical suboptimality loss
 $\frac{1}{M}\sum_{k=1}^M \bigl(J_0(y_k, x_k) - J_0(y_k, x^*(y_k; \hat{\Theta}_A, \hat{\Theta}_b))
 \bigr)^2$ on a finite tariff-response dataset `D` (with $M = 2K$ in Equation (11)). -/
-@[expose] noncomputable def empiricalSuboptLoss (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def empiricalSuboptLoss (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (hne : (polyhedron G h).Nonempty) (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ)
     (μ lam yBar : ℝ) (D : Fin M → TariffSpace T × EuclideanSpace ℝ ι)
     (Θ_A_hat : Matrix ι (Fin T) ℝ) (Θ_b_hat : EuclideanSpace ℝ ι) : ℝ :=
@@ -177,7 +178,8 @@ variable {q T : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Uniform Lipschitz constant $L = (\|y_k\| + \rho) \|\Lambda A\|$ of `x ↦ leaderObj ... y x`
 over tariffs `y` in the trust region around `y_k` of radius `ρ`. -/
-@[expose] noncomputable def trustRegionObjLipConst (A : Matrix (Fin T) ι ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def trustRegionObjLipConst (A : Matrix (Fin T) ι ℝ)
     (Λ : Matrix (Fin T) (Fin T) ℝ) (y_k : TariffSpace T) (ρ : ℝ) : ℝ :=
   (‖y_k‖ + ρ) * ‖eucLin (Λ * A)‖
 
@@ -245,8 +247,9 @@ theorem exists_isMinOn_surrogate_closedBall (G : Matrix (Fin q) ι ℝ) (h : Fin
       IsMinOn
         (fun y ↦ leaderObj A Λ μ lam yBar y (paramResponse G h hne Θ_A_hat Θ_b_hat y))
         (Metric.closedBall y_k ρ) yHatStar :=
-  (isCompact_closedBall y_k ρ).exists_isMinOn ⟨y_k, Metric.mem_closedBall_self hρ⟩
-    (continuous_reducedLeaderObj G h hne Θ_A_hat Θ_b_hat A Λ μ lam yBar).continuousOn
+  (isCompact_closedBall y_k ρ).exists_isMinOn ⟨y_k, Metric.mem_closedBall_self hρ⟩ <| by
+    simpa only [← reducedLeaderObj_def] using
+      (continuous_reducedLeaderObj G h hne Θ_A_hat Θ_b_hat A Λ μ lam yBar).continuousOn
 
 end TrustRegionLipschitz
 
@@ -529,9 +532,9 @@ theorem theorem2_combined_of_interp (G : Matrix (Fin q) ι ℝ) (h : Fin q → �
             2 * trustRegionObjLipConst A Λ y_k ρ * ε) := by
   obtain ⟨ρ, hρ, herr⟩ :=
     theorem2_forall_eps_of_interp G h hne Θ_A Θ_b Θ_A_hat Θ_b_hat y_k hinterp hε
-  refine ⟨ρ, hρ, herr,
-    exists_isMinOn_surrogate_closedBall G h hne Θ_A_hat Θ_b_hat A Λ μ lam yBar y_k hρ.le,
-    fun yHatStar hyHatMem hyHatMin ↦ ?_⟩
+  refine ⟨ρ, hρ, herr, ?_, fun yHatStar hyHatMem hyHatMin ↦ ?_⟩
+  · simpa only [← reducedLeaderObj_def] using
+      exists_isMinOn_surrogate_closedBall G h hne Θ_A_hat Θ_b_hat A Λ μ lam yBar y_k hρ.le
   exact (theorem2_jump_bound_of_interp G h hne Θ_A Θ_b Θ_A_hat Θ_b_hat A Λ μ lam yBar y_k
     hρ.le hinterp herr hyHatMem hyHatMin).2
 
@@ -568,9 +571,9 @@ theorem theorem2_combined (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
         (‖eucLin Θ_A‖ + ‖eucLin Θ_A_hat‖) * 1 :=
       mul_le_mul_of_nonneg_left hy (by positivity)
     dsimp only [ε, δ₀]; linarith
-  refine ⟨ε, hε, 1, zero_lt_one, herr,
-    exists_isMinOn_surrogate_closedBall G h hne Θ_A_hat Θ_b_hat A Λ μ lam yBar y_k zero_le_one,
-    fun yHatStar hyHatMem hyHatMin ↦ ?_⟩
+  refine ⟨ε, hε, 1, zero_lt_one, herr, ?_, fun yHatStar hyHatMem hyHatMin ↦ ?_⟩
+  · simpa only [← reducedLeaderObj_def] using
+      exists_isMinOn_surrogate_closedBall G h hne Θ_A_hat Θ_b_hat A Λ μ lam yBar y_k zero_le_one
   have hgen := theorem2_jump_bound_general G h hne Θ_A Θ_b Θ_A_hat Θ_b_hat A Λ μ lam yBar y_k
     zero_le_one herr hyHatMem hyHatMin
   have hL1 : 0 ≤ ‖eucLin Θ_A‖ := norm_nonneg _

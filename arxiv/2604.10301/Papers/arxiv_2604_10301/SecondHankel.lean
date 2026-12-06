@@ -62,15 +62,15 @@ modulus maximum formula in the same-sign regime $A C \ge 0$, and constructs the 
 ## Source correspondence
 
 In `Bern_Con_quad.tex` (`arXiv:2604.10301`):
-- Section 3, lines 536–570 (`\label{eq:3.5}`, rotational invariance and
+- Section 3, lines 536–570 (Eq. (3.5), rotational invariance and
   Carathéodory reduction): `secondHankelDet_rotateNormalized`,
   `norm_secondHankelDet_rotateNormalized`, `exists_caratheodory_rotateNormalized_secondHankelDet`.
 - Section 3, lines 571–597:
   `taylorCoeffZero_of_quadMaMinda_caratheodory`, `mul_secondHankelDet_eq_of_caratheodory`.
-- Section 3, lines 598–774 (`\label{eq:3.9}`–`\label{eq:3.17}`, `\label{thm4.2}` upper bound):
+- Section 3, lines 598–774 (Eqs. (3.9)–(3.17), Theorem 3.1 upper bound):
   `exists_param_mul_secondHankelDet`, `norm_mul_secondHankelDet_le_sixty_four`,
   `norm_secondHankelDet_le`.
-- Section 3, lines 775–806 (`\label{thm4.2}` sharpness): `extremalSecondHankel`,
+- Section 3, lines 775–806 (Theorem 3.1 sharpness): `extremalSecondHankel`,
   `extremalSecondHankel_def`, `extremalSecondHankel_apply`,
   `isMaMindaConvex_extremalSecondHankel`, `ode_extremalSecondHankel`,
   `taylorCoeffZero_extremalSecondHankel`, `secondHankelDet_extremalSecondHankel`,

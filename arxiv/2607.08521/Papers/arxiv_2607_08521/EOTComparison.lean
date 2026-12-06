@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Kuilong Yang, Zengfu Wang, Hua Lan, and
-   Jing Fu, "On the Convergence of Belief Propagation for Multipath Data Association in Target
-   Tracking", arXiv:2607.08521 (v1), https://arxiv.org/abs/2607.08521. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   Adapted (AI-generated Lean 4 formalization) from: Kuilong Yang, Zengfu Wang, and Hua Lan,
+   "On the Convergence of Belief Propagation for Multipath Data Association in Target Tracking",
+   arXiv:2607.08521 (v2), https://arxiv.org/abs/2607.08521. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -15,12 +15,11 @@ import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.Data.Nat.Choose.Multinomial
 
 /-!
-# Comparison of Extended Object Tracking (EOT) and MPDA Event Spaces (`arXiv:2607.08521v1`)
+# Comparison of Extended Object Tracking (EOT) and MPDA Event Spaces (`arXiv:2607.08521v2`)
 
-Formalization of the discussion in Section V of Kuilong Yang, Zengfu
-Wang, Hua Lan, and Jing Fu, *"On the Convergence of Belief Propagation for Multipath Data
-Association in Target Tracking"* (`arXiv:2607.08521v1`,
-`autosam_MPDA_V4.tex`), comparing extended object tracking (EOT)
+Formalization of the discussion in Section V of Kuilong Yang, Zengfu Wang, and Hua Lan,
+*"On the Convergence of Belief Propagation for Multipath Data Association in Target Tracking"*
+(`arXiv:2607.08521v2`, `MPDA_Kuilong2025.tex`), comparing extended object tracking (EOT)
 and multipath data association (MPDA) feasible event spaces, virtual-path over-counting, slot-prior
 compensation, and non-separability across virtual paths.
 
@@ -63,31 +62,30 @@ compensation, and non-separability across virtual paths.
 
 ## Source correspondence
 
-`autosam_MPDA_V4.tex` (Section V `\label{sec:discussion}`,
-lines 1335--1525):
-- **EOT event space and cardinality (`\eqref{Eq:AkEOT}`, lines 1353--1370)**:
+`MPDA_Kuilong2025.tex` (Section V, lines 1449--1640):
+- **EOT event space and cardinality (Eq. (20), lines 1467--1483)**:
   `Papers.arxiv_2607_08521.EOTAssocMatrix`, `Papers.arxiv_2607_08521.IsFeasibleEOTEvent`,
   `Papers.arxiv_2607_08521.FeasibleEOTEvent`,
   `Papers.arxiv_2607_08521.card_feasibleEOTEvent_eq`.
-- **MPDA event space cardinality (`\eqref{Eq:AkMPDA}`, lines 1373--1391)**:
+- **MPDA event space cardinality (Eq. (21), lines 1487--1504)**:
   `Papers.arxiv_2607_08521.card_feasibleMPDAEvent_eq`.
 - **Degenerate coincidence ($M = l^{\max} = 1$) and separation ($2, 2, 2, 2$ and path swap,
-  lines 1394--1417)**:
+  lines 1508--1530)**:
   `Papers.arxiv_2607_08521.feasibleEOTEventEquivMPDAOne`,
   `Papers.arxiv_2607_08521.card_feasibleEOTEvent_one_eq_mpda_one`,
   `Papers.arxiv_2607_08521.card_feasibleEOTEvent_two_two_two`,
   `Papers.arxiv_2607_08521.card_feasibleMPDAEvent_two_two_two`,
   `Papers.arxiv_2607_08521.mpda_path_permutation_distinct_witness`.
-- **Virtual-path projection and over-counting factor (lines 1420--1435)**:
+- **Virtual-path projection and over-counting factor (lines 1534--1548)**:
   `Papers.arxiv_2607_08521.mpdaToEOTEvent`,
   `Papers.arxiv_2607_08521.mpdaToEOTEvent_surjective`,
   `Papers.arxiv_2607_08521.card_mpdaToEOTEvent_fiber`.
-- **Slot-prior compensation (`\eqref{Eq:SlotPrior}`) and Poisson specialization
-  (`\eqref{Eq:PoissonSlotComp3}`, lines 1438--1478)**:
+- **Slot-prior compensation (Eq. (22)) and Poisson specialization
+  (Eq. (23), lines 1552--1591)**:
   `Papers.arxiv_2607_08521.eot_slotPrior_compensation`,
   `Papers.arxiv_2607_08521.eot_poissonSlotComp3`.
 - **Non-separability of the counting weight $(l^{\max} - m_i)! m_i!$ across virtual paths
-  (lines 1481--1500)**:
+  (lines 1595--1614)**:
   `Papers.arxiv_2607_08521.eotCountingWeight`,
   `Papers.arxiv_2607_08521.eot_countingWeight_not_separable`.
 
@@ -96,7 +94,7 @@ lines 1335--1525):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -112,7 +110,10 @@ structure EOTAssocMatrix (X Y : ℕ) : Type where
   /-- Target--measurement binary association indicators $a_k^{i,j} \in \{0, 1\}$. -/
   assoc : Fin X → Fin Y → Fin 2
 
+attribute [nolint defsWithUnderscore] EOTAssocMatrix.assoc
+
 /-- Explicit equivalence between `EOTAssocMatrix X Y` and `(Fin X × Fin Y → Fin 2)`. -/
+@[expose, nolint defsWithUnderscore]
 def eotAssocMatrixEquiv (X Y : ℕ) : EOTAssocMatrix X Y ≃ (Fin X × Fin Y → Fin 2) where
   toFun B := fun p ↦ B.assoc p.1 p.2
   invFun f := ⟨fun i j ↦ f (i, j)⟩
@@ -132,10 +133,12 @@ lemma eotAssocMatrixEquiv_symm_apply {X Y : ℕ} (f : Fin X × Fin Y → Fin 2) 
   rfl
 
 /-- `Fintype` instance on `EOTAssocMatrix X Y` via `eotAssocMatrixEquiv`. -/
+@[nolint defsWithUnderscore]
 instance instFintypeEOTAssocMatrix (X Y : ℕ) : Fintype (EOTAssocMatrix X Y) :=
   Fintype.ofEquiv _ (eotAssocMatrixEquiv X Y).symm
 
 /-- `DecidableEq` instance on `EOTAssocMatrix X Y` via `eotAssocMatrixEquiv`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableEqEOTAssocMatrix (X Y : ℕ) : DecidableEq (EOTAssocMatrix X Y) :=
   Equiv.decidableEq (eotAssocMatrixEquiv X Y)
 
@@ -148,6 +151,7 @@ lemma card_eotAssocMatrix (X Y : ℕ) :
 /-- Feasibility predicate for an EOT event matrix $B$:
 1. Each target $i$ generates at most $l^{\max}$ measurements: $\sum_j a_k^{i,j} \le l^{\max}$.
 2. Each measurement $j$ is generated by at most one target: $\sum_i a_k^{i,j} \le 1$. -/
+@[expose, nolint defsWithUnderscore]
 def IsFeasibleEOTEvent {X Y : ℕ} (lMax : ℕ) (B : EOTAssocMatrix X Y) : Prop :=
   (∀ i : Fin X, (∑ j : Fin Y, (B.assoc i j : ℕ)) ≤ lMax) ∧
     (∀ j : Fin Y, (∑ i : Fin X, (B.assoc i j : ℕ)) ≤ 1)
@@ -168,6 +172,7 @@ lemma isFeasibleEOTEvent_iff {X Y : ℕ} {lMax : ℕ} {B : EOTAssocMatrix X Y} :
   Iff.rfl
 
 /-- `DecidablePred` instance for `IsFeasibleEOTEvent`. -/
+@[nolint defsWithUnderscore]
 instance instDecidablePredIsFeasibleEOTEvent (X Y lMax : ℕ) :
     DecidablePred (@IsFeasibleEOTEvent X Y lMax) := fun B ↦
   decidable_of_iff
@@ -176,10 +181,12 @@ instance instDecidablePredIsFeasibleEOTEvent (X Y lMax : ℕ) :
     isFeasibleEOTEvent_iff.symm
 
 /-- The set $\mathcal{A}_k^{\mathrm{EOT}}$ of all feasible EOT association matrices. -/
+@[nolint defsWithUnderscore]
 abbrev FeasibleEOTEvent (X Y lMax : ℕ) : Type :=
   { B : EOTAssocMatrix X Y // IsFeasibleEOTEvent lMax B }
 
 /-- Canonical feasible EOT event with all entries equal to $0$ (every measurement is clutter). -/
+@[expose, nolint defsWithUnderscore]
 def FeasibleEOTEvent.empty (X Y lMax : ℕ) : FeasibleEOTEvent X Y lMax where
   val := ⟨fun _ _ ↦ 0⟩
   property := by simp
@@ -375,7 +382,7 @@ private lemma card_disjointFinsetsFixedCard {X Y : ℕ} {m : Fin X → ℕ}
   rw [mul_comm (∏ i : Fin X, Nat.factorial (m i)), ← Nat.div_div_eq_div_mul, hemb,
     Nat.mul_div_cancel _ hpos]
 
-/-- Exact cardinality of the feasible EOT association-event space `\eqref{Eq:AkEOT}`:
+/-- Exact cardinality of the feasible EOT association-event space (Eq. (20)):
 $$|\mathcal{A}_k^{\mathrm{EOT}}| =
   \sum_{\substack{0 \le m_i \le l^{\max} \\ \sum_i m_i \le \mathfrak{Y}_k}}
   \frac{\mathfrak{Y}_k!}{m_1!\cdots m_{\mathfrak{X}_k}!(\mathfrak{Y}_k - \sum_i m_i)!}.$$ -/
@@ -636,7 +643,7 @@ private noncomputable def mpdaFiberEquivEmbedding {X Y M : ℕ} (m : Fin X × Fi
   left_inv := mpdaFiberOfEmbedding_toEmbedding m
   right_inv := mpdaFiberToEmbedding_ofEmbedding m
 
-/-- Exact cardinality of the feasible MPDA association-event space `\eqref{Eq:AkMPDA}`:
+/-- Exact cardinality of the feasible MPDA association-event space (Eq. (21)):
 $$|\mathcal{A}_k^{\mathrm{MPDA}}| =
   \sum_{\substack{m_{i,\tau} \in \{0, 1\} \\ \sum_{i,\tau} m_{i,\tau} \le \mathfrak{Y}_k}}
   \frac{\mathfrak{Y}_k!}{(\mathfrak{Y}_k - \sum_{i,\tau} m_{i,\tau})!}.$$ -/
@@ -667,6 +674,7 @@ section CoincidenceAndSeparation
 
 /-- In the degenerate single-path, single-measurement-per-target regime ($M = 1, l^{\max} = 1$),
 feasible EOT events and feasible MPDA events are in canonical bijection. -/
+@[expose, nolint defsWithUnderscore]
 def feasibleEOTEventEquivMPDAOne (X Y : ℕ) :
     FeasibleEOTEvent X Y 1 ≃ FeasibleMPDAEvent X Y 1 where
   toFun B :=
@@ -752,6 +760,7 @@ section VirtualPathsAndNonSeparability
 /-- Natural projection from feasible MPDA events with $l^{\max}$ virtual paths to feasible EOT
 events with capacity $l^{\max}$: $a_k^{i,j} = 1$ iff target $i$ receives measurement $j$ on some
 path $\tau \in [l^{\max}]$. -/
+@[expose, nolint defsWithUnderscore]
 def mpdaToEOTEvent {X Y lMax : ℕ} (A : FeasibleMPDAEvent X Y lMax) :
     FeasibleEOTEvent X Y lMax where
   val := ⟨fun i j ↦ if ∃ τ : Fin lMax, A.1.target i (some j) τ = 1 then 1 else 0⟩
@@ -802,6 +811,7 @@ lemma mpdaToEOTEvent_assoc {X Y lMax : ℕ} (A : FeasibleMPDAEvent X Y lMax)
 
 /-- Path-permutation witness for $X = 1, Y = 2, M = 2$: path $0$ receives measurement $0$ and
 path $1$ receives measurement $1$. -/
+@[expose, nolint defsWithUnderscore]
 def mpdaPathOrder01 : FeasibleMPDAEvent 1 2 2 where
   val :=
     { target := fun _ j τ ↦ match j with
@@ -816,6 +826,7 @@ def mpdaPathOrder01 : FeasibleMPDAEvent 1 2 2 where
 
 /-- Path-permutation witness for $X = 1, Y = 2, M = 2$: path $0$ receives measurement $1$ and
 path $1$ receives measurement $0$. -/
+@[expose, nolint defsWithUnderscore]
 def mpdaPathOrder10 : FeasibleMPDAEvent 1 2 2 where
   val :=
     { target := fun _ j τ ↦ match j with
@@ -1110,7 +1121,7 @@ theorem card_mpdaToEOTEvent_fiber {X Y lMax : ℕ} (B : FeasibleEOTEvent X Y lMa
   rw [Fintype.card_embedding_eq, Fintype.card_fin, Fintype.card_subtype,
     ← sum_finTwo_eq_card_filter, Nat.descFactorial_eq_div (B.2.1 i)]
 
-/-- Slot-prior compensation `\eqref{Eq:SlotPrior}`: multiplying the virtual-path over-counting
+/-- Slot-prior compensation (Eq. (22)): multiplying the virtual-path over-counting
 factor $\frac{l^{\max}!}{(l^{\max} - m_i)!}$ by the slot-compensated prior
 $\frac{(l^{\max} - m_i)!}{l^{\max}!} m_i!\,p$ recovers the target-wise counting weight $m_i!\,p$. -/
 theorem eot_slotPrior_compensation {lMax m : ℕ} (hm : m ≤ lMax) (p : ℝ) :
@@ -1133,7 +1144,7 @@ theorem eot_slotPrior_compensation {lMax m : ℕ} (hm : m ≤ lMax) (p : ℝ) :
           ((Nat.factorial m : ℝ) * p) := by rw [hfac]
     _ = (Nat.factorial m : ℝ) * p := by rw [div_self hne, one_mul]
 
-/-- Poisson slot-prior specialization `\eqref{Eq:PoissonSlotComp3}`: substituting the Poisson
+/-- Poisson slot-prior specialization (Eq. (23)): substituting the Poisson
 count distribution $p(m_i \mid x_{i,k}) = e^{-\gamma_i}\gamma_i^{m_i} / m_i!$ cancels $m_i!$,
 leaving the residual non-separable factor $(l^{\max} - m_i)! / l^{\max}!$. -/
 theorem eot_poissonSlotComp3 (lMax m : ℕ) (γ : ℝ) :
@@ -1146,7 +1157,8 @@ theorem eot_poissonSlotComp3 (lMax m : ℕ) (γ : ℝ) :
   field_simp [hne]
 
 /-- Target-wise virtual-path counting weight $(l^{\max} - m_i)!\,m_i!$ appearing in the
-slot-prior compensation factor `\eqref{Eq:SlotPrior}`. -/
+slot-prior compensation factor (Eq. (22)). -/
+@[expose, nolint defsWithUnderscore]
 def eotCountingWeight (lMax m : ℕ) : ℝ :=
   ((Nat.factorial (lMax - m) * Nat.factorial m : ℕ) : ℝ)
 

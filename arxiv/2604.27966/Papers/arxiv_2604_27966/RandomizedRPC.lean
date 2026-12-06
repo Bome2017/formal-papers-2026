@@ -44,16 +44,16 @@ Section 4 of Bilò et al. (`arXiv:2604.27966`, `sec:rand-RPC`, `main.tex:1100-12
 - The IID random sampling-tree forest `samplingForestPMF` (`Cslib.Probability.PMF.iid`).
 - Exact single-pair and multi-pair failure probability upper bounds for both unmodified Algorithm 1
   (`queryForest`) and the early-stopping capped variant (`queryForestCapped M`), giving
-  **Lemma 8** (`lem:correctness`, `main.tex:1159-1201`) for both edge failures and vertex failures
+  **Lemma 14** (`lem:correctness`, `main.tex:1159-1201`) for both edge failures and vertex failures
   (`main.tex:382`).
-- Two compiling counterexamples documenting exact source discrepancies in Section 4 / Theorem 3:
+- Two compiling counterexamples documenting exact source discrepancies in Section 4 / Theorem 5:
   1. `counterexample_unmodified_alg1_empty_fault`: on `F = ∅`, unmodified Algorithm 1 reaches a
      leaf in every tree (`|𝒢_∅| = K` with probability `1`), refuting the w.h.p. `O(f e^f log n)`
      bound claimed for unmodified Algorithm 1 (`main.tex:1220-1225`) and motivating the
      early-stopping cap `queryForestCapped M`.
   2. `counterexample_theorem3_second_clause_small_L`: for `L = 2` and `f = o(log n)`,
      `(L / f)^f * n^{ε} → 0 < 1 ≤ coveringValue` for every `ε → 0`, showing that the second clause
-     of Theorem 3 (`main.tex:386`) requires `f ≤ L` (or `max ((L / f)^f) 1 * n^{o(1)}`).
+     of Theorem 5 (`main.tex:386`) requires `f ≤ L` (or `max ((L / f)^f) 1 * n^{o(1)}`).
 
 ## Main definitions
 
@@ -65,9 +65,9 @@ Section 4 of Bilò et al. (`arXiv:2604.27966`, `sec:rand-RPC`, `main.tex:1100-12
 * `Papers.arxiv_2604_27966.motwani_raghavan_lower`: Motwani–Raghavan exponential lower bound.
 * `Papers.arxiv_2604_27966.prob_forest_uncapped_fails_le`: single-pair uncapped failure bound.
 * `Papers.arxiv_2604_27966.prob_forest_capped_fails_le`: single-pair capped failure bound.
-* `Papers.arxiv_2604_27966.lemma_correctness_uncapped`: Lemma 8 (`lem:correctness`, uncapped).
-* `Papers.arxiv_2604_27966.lemma_correctness_capped`: Lemma 8 (early-stopping capped, edge).
-* `Papers.arxiv_2604_27966.lemma_correctness_vertex_capped`: Lemma 8 (capped, vertex failures).
+* `Papers.arxiv_2604_27966.lemma_correctness_uncapped`: Lemma 14 (`lem:correctness`, uncapped).
+* `Papers.arxiv_2604_27966.lemma_correctness_capped`: Lemma 14 (early-stopping capped, edge).
+* `Papers.arxiv_2604_27966.lemma_correctness_vertex_capped`: Lemma 14 (capped, vertex failures).
 * `Papers.arxiv_2604_27966.counterexample_unmodified_alg1_empty_fault`: refutation of unmodified
   Algorithm 1 query-size claim at `F = ∅`.
 * `Papers.arxiv_2604_27966.counterexample_theorem3_second_clause_small_L`: refutation of literal
@@ -461,7 +461,7 @@ theorem prob_forest_capped_fails_le {K α h f L : ℕ} {U : Type*} [Fintype U] [
       _ = (1 - q_leaf) ^ M := mul_one _
   linarith
 
-/-! ### Multi-Pair Union Bounds & Lemma 8 (`lem:correctness`, `main.tex:1159-1201`) -/
+/-! ### Multi-Pair Union Bounds & Lemma 14 (`lem:correctness`, `main.tex:1159-1201`) -/
 
 /-- Union bound for uncapped Algorithm 1 over a finite collection `C` of valid pairs `(P, F)`. -/
 theorem prob_forest_uncapped_covers_all_ge {K α h f L : ℕ} {U : Type*} [Fintype U] [DecidableEq U]
@@ -736,7 +736,7 @@ theorem sec4ConstC_inv : sec4ConstC⁻¹ = 1 - Real.exp (-1) := by
   rw [inv_div, Real.exp_neg]
   field_simp [ne_of_gt (Real.exp_pos 1)]
 
-/-- **Lemma 8 (Uncapped Algorithm 1, exact Section 4 parameters)** (`lem:correctness`,
+/-- **Lemma 14 (Uncapped Algorithm 1, exact Section 4 parameters)** (`lem:correctness`,
 `main.tex:1159-1201`): under `2 * f^2 ≤ L₀` with `L₀ ≥ min L (n - 1)`, `p = (f / L₀)^(1/h)`,
 `α = ⌈(L₀ / f)^(f/h)⌉`, and `K = ⌈2 * exp f * C^h * (3 * f + 2 + γ) * log n⌉`, unmodified
 Algorithm 1 covers every `(s, t, F)` with `|F| ≤ f` and `|E(P(s,t,F))| ≤ L` with probability
@@ -877,7 +877,7 @@ theorem lemma_correctness_uncapped {V : Type} [Fintype V] [DecidableEq V]
   have hmono := PMF.toOuterMeasure_toReal_mono (samplingForestPMF K α h (V × V) p hp) hsub_rpc
   linarith
 
-/-- **Lemma 8 (Early-stopping capped Algorithm 1, edge failures, unconditional on `f, L`)**:
+/-- **Lemma 14 (Early-stopping capped Algorithm 1, edge failures, unconditional on `f, L`)**:
 Using `p = (f / (L₀ + f))^(1/h)`, `α = ⌈((L₀ + f) / f)^(f/h)⌉`,
 `K = ⌈exp f * C^h * ((3 * f + 2 + γ) * log n + log 2)⌉`, and
 `M = ⌈exp f * ((3 * f + 2 + γ) * log n + log 2)⌉`, early-stopping Algorithm 1
@@ -1027,7 +1027,7 @@ theorem lemma_correctness_capped {V : Type} [Fintype V] [DecidableEq V]
   have hmono := PMF.toOuterMeasure_toReal_mono (samplingForestPMF K α h (V × V) p hp) hsub_rpc
   linarith
 
-/-- **Lemma 8 (Early-stopping capped Algorithm 1, vertex failures)** (`main.tex:382`):
+/-- **Lemma 14 (Early-stopping capped Algorithm 1, vertex failures)** (`main.tex:382`):
 Sampling vertex subsets `A_x ⊆ V` with `L₁ ≥ min L (n - 1) + 1` (since a path of `≤ L'` edges has
 `≤ L' + 1` vertices) produces a valid `VertexReplacementPathCovering W L f` with probability at
 least `1 - n^(-γ)`, covering value `≤ K * α^h`, query steps `≤ f * α * h * K`, and
@@ -1175,7 +1175,7 @@ theorem lemma_correctness_vertex_capped {V : Type} [Fintype V] [DecidableEq V]
   have hmono := PMF.toOuterMeasure_toReal_mono (samplingForestPMF K α h V p hp) hsub_rpc
   linarith
 
-/-! ### Section 4 / Theorem 3 Counterexamples (`main.tex:386, 1220-1225`) -/
+/-! ### Section 4 / Theorem 5 Counterexamples (`main.tex:386, 1220-1225`) -/
 
 private theorem queryTree_empty_isSome {U : Type*} [DecidableEq U] {α : ℕ} (hα : 1 ≤ α) :
     ∀ {h : ℕ} (T : DetSamplingTree U α h), (T.queryTree ∅).isSome = true
@@ -1225,12 +1225,12 @@ private theorem tendsto_log_mul_div_self_sec4 {c : ℝ} (hc : 0 < c) :
   simp only [pow_one, one_mul, add_zero]
   field_simp
 
-/-- **Counterexample to the literal second clause of Theorem 3 (`main.tex:386`) when `L < f`**:
+/-- **Counterexample to the literal second clause of Theorem 5 (`main.tex:386`) when `L < f`**:
 Taking `n k = k + 16`, `L k = 2`, and `f k = max 1 ⌊log (n k) / log (log (n k))⌋` satisfies
 `f k ≥ 1`, `L k ≥ 1`, `n k → ∞`, and `f k = o(log (n k))`. Yet for every `ε : ℕ → ℝ` with
 `ε k → 0`, the literal claimed covering-value bound `(L k / f k)^(f k) * (n k)^(ε k)` is
 eventually strictly less than `1`, contradicting `1 ≤ C.coveringValue` on every nonempty graph.
-Thus the second clause of Theorem 3 requires `f ≤ L` (or `max ((L / f)^f) 1 * n^{o(1)}`). -/
+Thus the second clause of Theorem 5 requires `f ≤ L` (or `max ((L / f)^f) 1 * n^{o(1)}`). -/
 theorem counterexample_theorem3_second_clause_small_L :
     ∃ (n f L : ℕ → ℕ),
       (∀ k, 2 ≤ n k) ∧ (∀ k, 1 ≤ f k) ∧ (∀ k, 1 ≤ L k) ∧
@@ -1360,5 +1360,8 @@ theorem counterexample_theorem3_second_clause_small_L :
   have hone : (1 : ℝ) ≤ (C.coveringValue : ℝ) := by
     exact_mod_cast C.one_le_coveringValue
   linarith
+
+attribute [nolint defsWithUnderscore]
+  sec4ConstC samplingForestPMF toDetSamplingForest
 
 end Papers.arxiv_2604_27966

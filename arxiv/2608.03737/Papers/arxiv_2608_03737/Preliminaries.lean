@@ -124,7 +124,7 @@ From `arXiv:2608.03737`:
 None in the results covered by this module.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -139,6 +139,7 @@ section LinearFractionalFunctions
 
 /-- A real linear-fractional (Möbius) function
 $f(x) = \frac{a_1 x + b_1}{a_2 x + b_2}$. -/
+@[expose]
 noncomputable def linearFractionalFn (a₁ b₁ a₂ b₂ x : ℝ) : ℝ :=
   (a₁ * x + b₁) / (a₂ * x + b₂)
 
@@ -245,6 +246,7 @@ variable {X Y : Type*} [Fintype Y]
 private ($\varepsilon$-LDP) if $\varepsilon \ge 0$, $Q$ is a discrete Markov transition kernel, and
 $Q$ satisfies canonical $\varepsilon$-pure local differential privacy
 `InformationTheory.IsPureLocalDP Q ε`. -/
+@[expose]
 def IsLocalDP (Q : X → Y → ℝ) (ε : ℝ) : Prop :=
   0 ≤ ε ∧ IsDiscreteMarkovKernel Q ∧ IsPureLocalDP Q ε
 
@@ -343,6 +345,7 @@ $p(\hat{x} \mid X_k = x)$ is $P : \mathcal{X}_k \to \hat{\mathcal{X}} \to \mathb
 $L_{\hat{X} \to X_k} = \ln \max_{y \in \hat{\mathcal{Y}},\, x, x' \in \mathcal{X}_k}
 \frac{\sum_{u \in \hat{\mathcal{X}}} P(u \mid x) M(y \mid u)}
 {\sum_{v \in \hat{\mathcal{X}}} P(v \mid x') M(y \mid v)}$. -/
+@[expose]
 noncomputable def mechanismCPL [Fintype X_k] [Nonempty X_k] [Fintype XHat]
     [Fintype YHat] [Nonempty YHat] (P : X_k → XHat → ℝ) (M : XHat → YHat → ℝ) : ℝ :=
   Real.log
@@ -369,6 +372,7 @@ lemma mechanismCPL_apply [Fintype X_k] [Nonempty X_k] [Fintype XHat]
 /-- Sequential-composition Total Privacy Leakage (TPL) upper bound
 $\overline{L}_{X_k} = \varepsilon + \sum_{i \in \{1, \dots, n\} \setminus \{k\}} L_{X_i \to X_k}$
 for attribute $k$ perturbed with direct privacy budget $\varepsilon$ and pairwise CPL matrix $L$. -/
+@[expose]
 def totalPrivacyLeakageBound {n : ℕ} (ε : ℝ) (L : Fin n → Fin n → ℝ) (k : Fin n) : ℝ :=
   ε + ∑ i ∈ Finset.univ.erase k, L i k
 
@@ -393,6 +397,7 @@ lemma le_totalPrivacyLeakageBound_of_nonneg {n : ℕ} {ε : ℝ} {L : Fin n → 
 $F(S, G, G', \varepsilon) =
 \frac{\sum_{i \in \hat{\mathcal{X}} \setminus S} G_i + e^\varepsilon \sum_{i \in S} G_i}
 {\sum_{i \in \hat{\mathcal{X}} \setminus S} G'_i + e^\varepsilon \sum_{i \in S} G'_i}$. -/
+@[expose]
 noncomputable def cplObjective [Fintype XHat] (S : Finset XHat)
     (G G' : XHat → ℝ) (ε : ℝ) : ℝ := by
   classical
@@ -525,6 +530,7 @@ theorem cplObjective_le_exp [Fintype XHat] {G G' : XHat → ℝ}
 
 /-- Maximum of the linear-fractional CPL objective $F(S, G, G', \varepsilon)$ over all subsets
 $S \subseteq \hat{\mathcal{X}}$. -/
+@[expose]
 noncomputable def maxCplObjective [Fintype XHat] (G G' : XHat → ℝ) (ε : ℝ) : ℝ :=
   (Finset.univ : Finset (Finset XHat)).sup' Finset.univ_nonempty
     (fun S ↦ cplObjective S G G' ε)
@@ -573,6 +579,7 @@ lemma maxCplObjective_le_exp [Fintype XHat] {G G' : XHat → ℝ}
 /-- Pairwise optimal CPL
 $\mathrm{CPL}^\star(G, G', \varepsilon) = \ln \max_{S \subseteq \hat{\mathcal{X}}}
 F(S, G, G', \varepsilon)$ for a fixed pair of conditional probability vectors $(G, G')$. -/
+@[expose]
 noncomputable def pairwiseCPL [Fintype XHat] (G G' : XHat → ℝ) (ε : ℝ) : ℝ :=
   Real.log (maxCplObjective G G' ε)
 
@@ -588,6 +595,7 @@ lemma pairwiseCPL_apply [Fintype XHat] (G G' : XHat → ℝ) (ε : ℝ) :
 /-- Optimal Correlation-Induced Privacy Leakage $\mathrm{CPL}^\star(P, \varepsilon) =
 \max_{x, x' \in \mathcal{X}_k} \mathrm{CPL}^\star(P(\cdot \mid x), P(\cdot \mid x'), \varepsilon)$
 across all realizations of attribute $X_k$. -/
+@[expose]
 noncomputable def optimalCPL [Fintype X_k] [Nonempty X_k] [Fintype XHat]
     (P : X_k → XHat → ℝ) (ε : ℝ) : ℝ :=
   (Finset.univ : Finset (X_k × X_k)).sup' Finset.univ_nonempty
@@ -883,6 +891,7 @@ variable {X_k XHat : Type*}
 
 /-- Maximum pointwise likelihood ratio $\max_{i \in \hat{\mathcal{X}}} \frac{G_i}{G'_i}$ between two
 probability distributions $G, G'$ on a nonempty finite alphabet $\hat{\mathcal{X}}$. -/
+@[expose]
 noncomputable def maxLikelihoodRatio [Fintype XHat] [Nonempty XHat]
     (G G' : XHat → ℝ) : ℝ :=
   (Finset.univ : Finset XHat).sup' Finset.univ_nonempty (fun i ↦ G i / G' i)
@@ -1104,6 +1113,7 @@ section SparsityAndAlphaGammaDelta
 variable {XHat : Type*}
 
 /-- Sparsity slack vector $\tilde{\delta}_i = G_i$ if $G'_i = 0$ and $0$ otherwise. -/
+@[expose]
 noncomputable def tildeDeltaVec (G G' : XHat → ℝ) (i : XHat) : ℝ :=
   if G' i = 0 then G i else 0
 
@@ -1117,6 +1127,7 @@ lemma tildeDeltaVec_apply (G G' : XHat → ℝ) (i : XHat) :
     tildeDeltaVec G G' i = if G' i = 0 then G i else 0 := rfl
 
 /-- Sparsity slack vector $\hat{\delta}_i = G'_i$ if $G_i = 0$ and $0$ otherwise. -/
+@[expose]
 noncomputable def hatDeltaVec (G G' : XHat → ℝ) (i : XHat) : ℝ :=
   if G i = 0 then G' i else 0
 
@@ -1163,6 +1174,7 @@ lemma hatDeltaVec_le {G G' : XHat → ℝ} {i : XHat} (hG' : 0 ≤ G' i) :
 /-- Sparsity-aware log-ratio parameter
 $\alpha = \ln \max_{i \in \hat{\mathcal{X}},\, G'_i \ne 0} \frac{G_i}{G'_i}$
 (where $G_i / 0 = 0$ in $\mathbb{R}$). -/
+@[expose]
 noncomputable def sparseAlphaParam [Fintype XHat] [Nonempty XHat]
     (G G' : XHat → ℝ) : ℝ :=
   Real.log ((Finset.univ : Finset XHat).sup' Finset.univ_nonempty fun i ↦ G i / G' i)
@@ -1181,6 +1193,7 @@ lemma sparseAlphaParam_apply [Fintype XHat] [Nonempty XHat] (G G' : XHat → ℝ
 /-- Sparsity-aware reverse log-ratio parameter
 $\gamma = \ln \max_{i \in \hat{\mathcal{X}},\, G_i \ne 0} \frac{G'_i}{G_i}$
 (where $G'_i / 0 = 0$ in $\mathbb{R}$). -/
+@[expose]
 noncomputable def sparseGammaParam [Fintype XHat] [Nonempty XHat]
     (G G' : XHat → ℝ) : ℝ :=
   Real.log ((Finset.univ : Finset XHat).sup' Finset.univ_nonempty fun i ↦ G' i / G i)
@@ -1204,6 +1217,7 @@ lemma sparseGammaParam_eq_sparseAlphaParam_swap [Fintype XHat] [Nonempty XHat]
 /-- Aggregate sparsity parameter
 $\delta = \max\left\{\sum_{i \in \hat{\mathcal{X}}} \tilde{\delta}_i,\,
 \sum_{i \in \hat{\mathcal{X}}} \hat{\delta}_i\right\}$. -/
+@[expose]
 noncomputable def sparseDeltaParam [Fintype XHat] (G G' : XHat → ℝ) : ℝ :=
   max (∑ i : XHat, tildeDeltaVec G G' i) (∑ i : XHat, hatDeltaVec G G' i)
 
@@ -1262,6 +1276,7 @@ theorem le_exp_sparseGammaParam_mul_add_hatDeltaVec [Fintype XHat] [Nonempty XHa
 /-- Piecewise closed-form CPL upper bound $\mathrm{CPL}(\alpha, \gamma, \delta, \varepsilon)$
 characterized by the Dependency Triad parameters $(\alpha, \gamma, \delta)$ at privacy budget
 $\varepsilon$. -/
+@[expose]
 noncomputable def alphaGammaDeltaCPL (α γ δ ε : ℝ) : ℝ :=
   if Real.exp α - 1 - δ * (Real.exp ε - 1) < 0 then
     Real.log (1 + δ * (Real.exp ε - 1))
@@ -1317,6 +1332,7 @@ lemma alphaGammaDeltaCPL_of_nonneg {α γ δ ε : ℝ}
 /-- Intersection coordinate $g'(\alpha, \gamma, \delta) =
 \frac{(e^\gamma - 1)(1 - \delta)}{e^{\alpha + \gamma} - 1}$ of the two active affine boundary
 constraints in the $(\alpha, \gamma, \delta)$ CPL optimization problem. -/
+@[expose]
 noncomputable def optGPrime (α γ δ : ℝ) : ℝ :=
   (Real.exp γ - 1) * (1 - δ) / (Real.exp (α + γ) - 1)
 

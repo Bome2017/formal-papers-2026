@@ -228,8 +228,8 @@ def eval (c : DelayCostFunction) (x : ℝ) : ℝ :=
 instance instCoeFun : CoeFun DelayCostFunction (fun _ ↦ ℝ → ℝ) where coe := eval
 
 lemma eval_def (c : DelayCostFunction) (x : ℝ) :
-    c x = ∑ j : Fin c.numPieces, (c.slopes j - c.prevSlope j) * max (x - c.breakpoints j) 0 := by
-  rfl
+    c x = ∑ j : Fin c.numPieces,
+      (c.slopes j - c.prevSlope j) * max (x - c.breakpoints j) 0 := by rfl
 
 /-- Every breakpoint of `c` is non-negative. -/
 theorem breakpoints_nonneg (c : DelayCostFunction) (j : Fin c.numPieces) :
@@ -376,7 +376,8 @@ theorem arrDepPropagation_eq {I V K : Type*} (S : ActivitySchedule I V K) {u v :
 intrinsic departure delay `rootDep`. -/
 theorem firstLeg_depDelay_eq {I V K : Type*} (S : ActivitySchedule I V K) {v : V}
     {obsDep rootDep : ℝ} (hDep : obsDep = S.schedDep v + rootDep) :
-    depDelay obsDep (S.schedDep v) = rootDep := by rw [depDelay_apply, hDep]; ring
+    depDelay obsDep (S.schedDep v) = rootDep := by
+  rw [depDelay_apply, hDep]; exact add_sub_cancel_left (S.schedDep v) rootDep
 
 /-- Slack absorption regime: propagated delay vanishes iff arrival delay does not exceed slack. -/
 theorem propagatedDelay_eq_zero_iff {arrDel ω : ℝ} :

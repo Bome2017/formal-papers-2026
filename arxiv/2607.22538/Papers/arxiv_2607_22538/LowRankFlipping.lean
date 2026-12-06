@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Donghan Wu, Pengcheng Xie, "Low-Rank KKT
    Updates and a Parallel Flipping Mechanism for Model-Based Derivative-Free Optimization",
-   arXiv:2607.22538, https://arxiv.org/abs/2607.22538. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2607.22538 (v1), https://arxiv.org/abs/2607.22538. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -44,7 +44,9 @@ Optimization* (`arXiv:2607.22538`).
   `Papers.arxiv_2607_22538.kktMatrix_flipCoord_inv_eq`,
   `Papers.arxiv_2607_22538.rank_kktMatrix_flipCoord_sub_le`,
   `Papers.arxiv_2607_22538.rank_kktMatrix_flipCoord_sub_eq_two_iff`,
-  `Papers.arxiv_2607_22538.rank_kktMatrix_flipCoord_sub_eq_two_of_isUnit`.
+  `Papers.arxiv_2607_22538.rank_kktMatrix_flipCoord_sub_eq_two_of_isUnit`,
+  `Papers.arxiv_2607_22538.rank_kktMatrix_flipCoord_sub_eq_zero_of_forall_eq_zero`,
+  `Papers.arxiv_2607_22538.theorem1_flipCoord_rank2`.
 - **Rank-2 Sherman–Morrison–Woodbury inverse updating (`§3.2`)**:
   `Papers.arxiv_2607_22538.rank2PowAlpha`, `Papers.arxiv_2607_22538.rank2PowBeta`,
   `Papers.arxiv_2607_22538.rank2PowTau`, `Papers.arxiv_2607_22538.rank2PowSigma`,
@@ -59,33 +61,39 @@ Optimization* (`arXiv:2607.22538`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.22538`, Section 3):
-  - Single-point replacement: `kktMatrix_singleReplace_sub_eq_rank2`,
+- `main.tex` (`arXiv:2607.22538v1`, Section 3):
+  - Single-point replacement (`main.tex:130`): `kktMatrix_singleReplace_sub_eq_rank2`,
     `rank_kktMatrix_singleReplace_sub_le`.
-  - Section 3.1 Theorem: `geomMatrix_shift_eq_iff`,
+  - Theorem 1 (`main.tex:131–156`): `geomMatrix_shift_eq_iff`,
     `alt_branch_discriminant_neg`, `alt_branch_no_real_root`, `geomMatrix_shift_self_basis_iff`,
     `geomMatrix_flipCoord`, `kktMatrix_flipCoord_sub_eq_rank2`, `flipCoord_kktMatrix_mulVec_basis`,
-    `rank_kktMatrix_flipCoord_sub_eq_two_iff`, `rank_kktMatrix_flipCoord_sub_eq_two_of_isUnit`.
-  - Eq. `\label{updating-formula}`: `rank2UpdateCol_eq_inv_of_sigma_ne_zero`,
-    `rank2UpdateCol_flipCoord_eq`, `rank2UpdatePerturb_eq_inv`, and
-    `rank2UpdateCol_eq_pertVec_mismatch_counterexample`.
+    `rank_kktMatrix_flipCoord_sub_eq_two_iff`, `rank_kktMatrix_flipCoord_sub_eq_two_of_isUnit`,
+    `rank_kktMatrix_flipCoord_sub_eq_zero_of_forall_eq_zero`, `theorem1_flipCoord_rank2`.
+  - Eq. (5) (`main.tex:150–155`) & Eq. (6) (`main.tex:160–168`):
+    `rank2UpdateCol_eq_inv_of_sigma_ne_zero`, `rank2UpdateCol_flipCoord_eq`,
+    `rank2UpdatePerturb_eq_inv`, and `rank2UpdateCol_eq_pertVec_mismatch_counterexample`.
 
 ## Formalization Notes
 
-In Section 3.2 of `arXiv:2607.22538`, Eq. `\label{updating-formula}` is written immediately after
-Eq. `\label{eq:rank2_decomp}` as if `w` in `\label{updating-formula}` were the perturbation vector
-`w_Δ` from `\label{eq:rank2_decomp}` (`k`-th column of `ΔW` with `k`-th diagonal halved). In
-fact, Powell's column-replacement formula `\label{updating-formula}` requires `w` to be the `k`-th
-column of the *new* matrix `W_new = W + ΔW`, whereas for a general perturbation vector `u`
-(`ΔW = e_k uᵀ + u e_kᵀ`), the 2×2 Sherman–Morrison–Woodbury formula uses
-`δ = (1 + e_kᵀ H u)² - (e_kᵀ H e_k)(uᵀ H u)` (`rank2UpdatePerturb_eq_inv`). Theorem
-`rank2UpdateCol_eq_pertVec_mismatch_counterexample` exhibits an explicit poised counterexample
-(`poisedPts4`, `t = 0`, `k = 5`, `σ = 4 ≠ 0`) where using `w_Δ` in Eq. `\label{updating-formula}`
-yields `-1 / 8` instead of `-1 / 2` at entry `(5, 5)`, failing to invert
-`kktMatrix (flipCoord poisedPts4 0)`.
+1. **Vector `w` in Section 3.2 Eq. (6)**: In `arXiv:2607.22538v1`, Eq. (6) (`main.tex:161–168`)
+   is written immediately after Eq. (5) (`main.tex:150–155`) as if `w` in Eq. (6) were the
+   perturbation vector `w_Δ` from Eq. (5) (`k`-th column of `ΔW` with `k`-th diagonal halved). In
+   fact, Powell's column-replacement formula Eq. (6) requires `w` to be the `k`-th column of the
+   *new* matrix `W_new = W + ΔW`, whereas for a general perturbation vector `u`
+   (`ΔW = e_k uᵀ + u e_kᵀ`), the 2×2 Sherman–Morrison–Woodbury formula uses
+   `δ = (1 + e_kᵀ H u)² - (e_kᵀ H e_k)(uᵀ H u)` (`rank2UpdatePerturb_eq_inv`). Theorem
+   `rank2UpdateCol_eq_pertVec_mismatch_counterexample` exhibits an explicit poised counterexample
+   (`poisedPts4`, `t = 0`, `k = 5`, `σ = 4 ≠ 0`) where using `w_Δ` in Eq. (6) yields `-1 / 8`
+   instead of `-1 / 2` at entry `(5, 5)`, failing to invert `kktMatrix (flipCoord poisedPts4 0)`.
+2. **Nondegeneracy condition in Theorem 1**: Theorem 1 (`main.tex:131–135`) states that `ΔW` is
+   strictly of Rank-2; if every point satisfies `pts i t = 0`, then `ΔW = 0` has rank `0`
+   (`rank_kktMatrix_flipCoord_sub_eq_zero_of_forall_eq_zero`). Under the standing Section 2.2
+   invertibility hypothesis `IsUnit (kktMatrix pts)` (`main.tex:119`), `∃ i, pts i t ≠ 0` holds
+   automatically (`exists_coord_ne_zero_of_isUnit_kktMatrix`), giving strict Rank-2
+   (`theorem1_flipCoord_rank2`, `rank_kktMatrix_flipCoord_sub_eq_two_of_isUnit`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped InnerProductSpace
@@ -210,7 +218,7 @@ def singleReplace {n m : ℕ} (pts : Fin m → Euc n) (t : Fin m) (xNew : Euc n)
 
 /-- Definitional unfolding of `singleReplace`. -/
 theorem singleReplace_def {n m : ℕ} (pts : Fin m → Euc n) (t : Fin m) (xNew : Euc n) :
-    singleReplace pts t xNew = Function.update pts t xNew := rfl
+    singleReplace pts t xNew = Function.update pts t xNew := by rfl
 
 @[simp, grind =]
 theorem singleReplace_self {n m : ℕ} (pts : Fin m → Euc n) (t : Fin m) (xNew : Euc n) :
@@ -236,7 +244,7 @@ theorem singleReplacePerturbVec_def {n m : ℕ} (pts : Fin m → Euc n) (t : Fin
     singleReplacePerturbVec pts t xNew = fun j ↦
       let k : Fin (m + (n + 1)) := Fin.castAdd (n + 1) t
       let diff := kktMatrix (singleReplace pts t xNew) j k - kktMatrix pts j k
-      if j = k then (1 / 2 : ℝ) * diff else diff := rfl
+      if j = k then (1 / 2 : ℝ) * diff else diff := by rfl
 
 /-- When point `t` of `pts` is replaced by `xNew`, `W_new - W` changes exclusively in row and
 column `k = Fin.castAdd (n + 1) t` and equals `e_k wᵀ + w e_kᵀ`. -/
@@ -316,7 +324,7 @@ noncomputable def flipVec {n : ℕ} (x : Euc n) (t : Fin n) : Euc n :=
 
 /-- Definitional unfolding of `flipVec`. -/
 theorem flipVec_def {n : ℕ} (x : Euc n) (t : Fin n) :
-    flipVec x t = WithLp.toLp 2 fun j ↦ if j = t then -x j else x j := rfl
+    flipVec x t = WithLp.toLp 2 fun j ↦ if j = t then -x j else x j := by rfl
 
 @[simp, grind =]
 theorem flipVec_self {n : ℕ} (x : Euc n) (t : Fin n) : flipVec x t t = -x t := by
@@ -341,11 +349,11 @@ noncomputable def flipCoord {n m : ℕ} (pts : Fin m → Euc n) (t : Fin n) : Fi
 
 /-- Definitional unfolding of `flipCoord`. -/
 theorem flipCoord_def {n m : ℕ} (pts : Fin m → Euc n) (t : Fin n) :
-    flipCoord pts t = fun i ↦ flipVec (pts i) t := rfl
+    flipCoord pts t = fun i ↦ flipVec (pts i) t := by rfl
 
 @[simp, grind =]
 theorem flipCoord_apply {n m : ℕ} (pts : Fin m → Euc n) (t : Fin n) (i : Fin m) :
-    flipCoord pts t i = flipVec (pts i) t := rfl
+    flipCoord pts t i = flipVec (pts i) t := by rfl
 
 /-- Inner-product quadratic invariance characterization:
 `(1/2) * ⟨x_i + α_i d, x_j + α_j d⟩² = (1/2) * ⟨x_i, x_j⟩²` holds if and only if
@@ -440,7 +448,7 @@ noncomputable def flipPerturbVec {n m : ℕ} (pts : Fin m → Euc n) (t : Fin n)
 
 /-- Definitional unfolding of `flipPerturbVec`. -/
 theorem flipPerturbVec_def {n m : ℕ} (pts : Fin m → Euc n) (t : Fin n) :
-    flipPerturbVec pts t = Fin.addCases (fun i ↦ -2 * pts i t) (fun _ ↦ 0) := rfl
+    flipPerturbVec pts t = Fin.addCases (fun i ↦ -2 * pts i t) (fun _ ↦ 0) := by rfl
 
 @[simp, grind =]
 theorem flipPerturbVec_castAdd {n m : ℕ} (pts : Fin m → Euc n) (t : Fin n) (i : Fin m) :
@@ -513,7 +521,7 @@ def flipDiagMatrix (p : ℕ) (k : Fin p) : Matrix (Fin p) (Fin p) ℝ :=
 
 /-- Definitional unfolding of `flipDiagMatrix`. -/
 theorem flipDiagMatrix_def (p : ℕ) (k : Fin p) :
-    flipDiagMatrix p k = Matrix.diagonal fun i ↦ if i = k then -1 else 1 := rfl
+    flipDiagMatrix p k = Matrix.diagonal fun i ↦ if i = k then -1 else 1 := by rfl
 
 @[simp, grind =]
 theorem flipDiagMatrix_mul_self (p : ℕ) (k : Fin p) :
@@ -632,6 +640,36 @@ theorem rank_kktMatrix_flipCoord_sub_eq_two_of_isUnit {n m : ℕ} {pts : Fin m �
   (rank_kktMatrix_flipCoord_sub_eq_two_iff pts t).mpr
     (exists_coord_ne_zero_of_isUnit_kktMatrix hunit t)
 
+/-- Degenerate boundary of Theorem 1: if every interpolation point vanishes on coordinate `t`
+(`∀ i, pts i t = 0`), then `flipCoord pts t = pts`, so `ΔW = 0` has rank `0` (not `2`). -/
+theorem rank_kktMatrix_flipCoord_sub_eq_zero_of_forall_eq_zero {n m : ℕ} {pts : Fin m → Euc n}
+    {t : Fin n} (hzero : ∀ i : Fin m, pts i t = 0) :
+    kktMatrix (flipCoord pts t) - kktMatrix pts = 0 ∧
+      Matrix.rank (kktMatrix (flipCoord pts t) - kktMatrix pts) = 0 := by
+  have hw0 : flipPerturbVec pts t = 0 := by
+    ext j
+    refine Fin.addCases (fun i ↦ ?_) (fun r ↦ ?_) j
+    · simp [flipPerturbVec_castAdd, hzero i]
+    · simp [flipPerturbVec_natAdd]
+  have hsub : kktMatrix (flipCoord pts t) - kktMatrix pts = 0 := by
+    rw [kktMatrix_flipCoord_sub_eq_rank2, hw0]
+    simp
+  exact ⟨hsub, by rw [hsub, Matrix.rank_zero]⟩
+
+/-- Theorem 1 (`arXiv:2607.22538v1`, Section 3.1, `main.tex:131–135`): under poisedness
+`IsUnit (kktMatrix pts)`, updating each point `x_i ↦ x_i + (-2 x_i^{(t)}) e_t` leaves the
+geometry sub-matrix `A` identically unchanged and induces a strict Rank-2 KKT perturbation. -/
+theorem theorem1_flipCoord_rank2 {n m : ℕ} {pts : Fin m → Euc n}
+    (hunit : IsUnit (kktMatrix pts)) (t : Fin n) :
+    (∀ i : Fin m,
+        flipCoord pts t i = pts i + (-2 * pts i t) • EuclideanSpace.single t (1 : ℝ)) ∧
+      geomMatrix (flipCoord pts t) = geomMatrix pts ∧
+      Matrix.rank (kktMatrix (flipCoord pts t) - kktMatrix pts) = 2 := by
+  refine ⟨fun i ↦ ?_, geomMatrix_flipCoord pts t,
+    rank_kktMatrix_flipCoord_sub_eq_two_of_isUnit hunit t⟩
+  rw [flipCoord_apply, flipVec_eq_sub_smul, sub_eq_add_neg, ← neg_smul]
+  ring_nf
+
 end AxisFlipping
 
 /-! ### Rank-2 Updating Formula, Repairs, and Counterexample -/
@@ -644,7 +682,7 @@ def rank2PowAlpha {p : ℕ} (H : Matrix (Fin p) (Fin p) ℝ) (k : Fin p) : ℝ :
 
 /-- Definitional unfolding of `rank2PowAlpha`. -/
 theorem rank2PowAlpha_def {p : ℕ} (H : Matrix (Fin p) (Fin p) ℝ) (k : Fin p) :
-    rank2PowAlpha H k = dotProduct (Pi.single k 1) (H.mulVec (Pi.single k 1)) := rfl
+    rank2PowAlpha H k = dotProduct (Pi.single k 1) (H.mulVec (Pi.single k 1)) := by rfl
 
 /-- Rank-2 update scalar `β = (e_k - H w)ᵀ w`. -/
 def rank2PowBeta {p : ℕ} (H : Matrix (Fin p) (Fin p) ℝ) (k : Fin p) (w : Fin p → ℝ) : ℝ :=
@@ -652,7 +690,7 @@ def rank2PowBeta {p : ℕ} (H : Matrix (Fin p) (Fin p) ℝ) (k : Fin p) (w : Fin
 
 /-- Definitional unfolding of `rank2PowBeta`. -/
 theorem rank2PowBeta_def {p : ℕ} (H : Matrix (Fin p) (Fin p) ℝ) (k : Fin p) (w : Fin p → ℝ) :
-    rank2PowBeta H k w = dotProduct (Pi.single k 1 - H.mulVec w) w := rfl
+    rank2PowBeta H k w = dotProduct (Pi.single k 1 - H.mulVec w) w := by rfl
 
 /-- Rank-2 update scalar `τ = e_kᵀ H w`. -/
 def rank2PowTau {p : ℕ} (H : Matrix (Fin p) (Fin p) ℝ) (k : Fin p) (w : Fin p → ℝ) : ℝ :=
@@ -660,7 +698,7 @@ def rank2PowTau {p : ℕ} (H : Matrix (Fin p) (Fin p) ℝ) (k : Fin p) (w : Fin 
 
 /-- Definitional unfolding of `rank2PowTau`. -/
 theorem rank2PowTau_def {p : ℕ} (H : Matrix (Fin p) (Fin p) ℝ) (k : Fin p) (w : Fin p → ℝ) :
-    rank2PowTau H k w = dotProduct (Pi.single k 1) (H.mulVec w) := rfl
+    rank2PowTau H k w = dotProduct (Pi.single k 1) (H.mulVec w) := by rfl
 
 /-- Rank-2 update denominator `σ = α β + τ²`. -/
 def rank2PowSigma {p : ℕ} (H : Matrix (Fin p) (Fin p) ℝ) (k : Fin p) (w : Fin p → ℝ) : ℝ :=
@@ -668,7 +706,7 @@ def rank2PowSigma {p : ℕ} (H : Matrix (Fin p) (Fin p) ℝ) (k : Fin p) (w : Fi
 
 /-- Definitional unfolding of `rank2PowSigma`. -/
 theorem rank2PowSigma_def {p : ℕ} (H : Matrix (Fin p) (Fin p) ℝ) (k : Fin p) (w : Fin p → ℝ) :
-    rank2PowSigma H k w = rank2PowAlpha H k * rank2PowBeta H k w + (rank2PowTau H k w) ^ 2 := rfl
+    rank2PowSigma H k w = rank2PowAlpha H k * rank2PowBeta H k w + (rank2PowTau H k w) ^ 2 := by rfl
 
 /-- Powell's column-replacement Rank-2 inverse updating operator, taking `w` to be the new
 `k`-th column `W_new *ᵥ e_k`. -/
@@ -697,7 +735,7 @@ theorem rank2UpdateCol_def {p : ℕ} (H : Matrix (Fin p) (Fin p) ℝ) (k : Fin p
       let sigma := rank2PowSigma H k w
       H + sigma⁻¹ •
         (alpha • vecMulVec emHw emHw - beta • vecMulVec He He +
-          tau • (vecMulVec He emHw + vecMulVec emHw He)) := rfl
+          tau • (vecMulVec He emHw + vecMulVec emHw He)) := by rfl
 
 /-- Symmetric Rank-2 perturbation form `ΔW = e_k uᵀ + u e_kᵀ` written as a 2-column Woodbury
 factorization `V * J * Vᵀ` with `V = [e_k, u]` and `J = [[0, 1], [1, 0]]`. -/
@@ -779,7 +817,7 @@ def rank2PerturbDelta {p : ℕ} (H : Matrix (Fin p) (Fin p) ℝ) (k : Fin p) (u 
 theorem rank2PerturbDelta_def {p : ℕ} (H : Matrix (Fin p) (Fin p) ℝ) (k : Fin p) (u : Fin p → ℝ) :
     rank2PerturbDelta H k u =
       (1 + dotProduct (Pi.single k 1) (H.mulVec u)) ^ 2 -
-        dotProduct (Pi.single k 1) (H.mulVec (Pi.single k 1)) * dotProduct u (H.mulVec u) := rfl
+        dotProduct (Pi.single k 1) (H.mulVec (Pi.single k 1)) * dotProduct u (H.mulVec u) := by rfl
 
 /-- Exact 2×2 Sherman–Morrison–Woodbury update for a symmetric perturbation
 `ΔW = e_k uᵀ + u e_kᵀ` using `u` directly (`rank2PerturbDelta H k u`). -/
@@ -808,7 +846,7 @@ theorem rank2UpdatePerturb_def {p : ℕ} (H : Matrix (Fin p) (Fin p) ℝ) (k : F
       let delta := rank2PerturbDelta H k u
       H - delta⁻¹ •
         ((-g) • vecMulVec He He + (-a) • vecMulVec Hu Hu +
-          (1 + b) • (vecMulVec He Hu + vecMulVec Hu He)) := rfl
+          (1 + b) • (vecMulVec He Hu + vecMulVec Hu He)) := by rfl
 
 private lemma transpose_twoColU_mul_mul_twoColU {p : ℕ} {H : Matrix (Fin p) (Fin p) ℝ}
     (hHs : H.IsSymm) (e u : Fin p → ℝ) :

@@ -15,9 +15,9 @@ public import Papers.arxiv_2601_08535.EmpiricalEstimator
 # Section III-A & Section VI-A: Local $\ell_2$-Ball Shrinkage Upper Bound
 
 This module formalizes the local $\ell_2$-ball shrinkage (interpolation) upper bound from
-Section III-A (equations (10)–(14), Theorem III.1 `\label{thm:ub}`, lines 135–164) and its
-proof in Section VI-A (equations (27)–(30), `\label{eqn:emp_risk_ub}` and
-`\label{eqn:ub_to_be_minimized}`, lines 321–350) of Haricharan Balasundaram and Andrew
+Section III-A (equations (10)–(14), Theorem III.1 lines 135–164) and its
+proof in Section VI-A (equations (27)–(30) and
+lines 321–350) of Haricharan Balasundaram and Andrew
 Thangaraj, *"Distribution Estimation with Side Information"* (`arXiv:2601.08535v1`), stated
 directly on canonical carriers:
 
@@ -29,7 +29,7 @@ directly on canonical carriers:
 * The shrinkage/interpolation estimator $\hat\pi^{(\mathrm{ip})} = \alpha \hat\pi^{(\mathrm{em})}
   + (1 - \alpha)\pi^{(0)}$ (eq. (13)), its bias-variance decomposition (eq. (28)), the empirical
   risk bound on the local ball (eq. (27)), harmonic-mean minimization (eqs. (29)–(30)), and
-  Theorem III.1 (`\label{thm:ub}`, eq. (14)) in both its verbatim regime
+  Theorem III.1 (eq. (14)) in both its verbatim regime
   $0 \le \Delta \le \|\pi^{(0)}\|$ and its sharp unconditional clipped form for all $\Delta \ge 0$.
 
 ## Main declarations
@@ -56,14 +56,13 @@ directly on canonical carriers:
 ## Source correspondence
 
 * `main.tex`:
-  - Section III-A (lines 135–164): eqs. (10)–(14), Theorem III.1 (`\label{thm:ub}`).
-  - Section VI-A (lines 321–350): eq. (27) (`\label{eqn:emp_risk_ub}`), eqs. (28)–(30)
-    (`\label{eqn:ub_to_be_minimized}`).
+  - Section III-A (lines 135–164): eqs. (10)–(14), Theorem III.1.
+  - Section VI-A (lines 321–350): eq. (27), eqs. (28)–(30).
 
 ## Formalization notes
 
-* **Theorem III.1 (`\label{thm:ub}`, eq. (14)) and Section VI-A eq. (27b)
-  (`\label{eqn:emp_risk_ub}`, line 330) when $\Delta > \|\pi^{(0)}\|$**: Step (b) of equation
+* **Theorem III.1 (eq. (14)) and Section VI-A eq. (27b)
+  (line 330) when $\Delta > \|\pi^{(0)}\|$**: Step (b) of equation
   (27) deduces $\|\pi\|^2 \ge (\|\pi^{(0)}\| - \Delta)^2$ from the reverse triangle inequality
   $\|\pi\| \ge \|\pi^{(0)}\| - \Delta$ for $\pi \in B(\pi^{(0)}, \Delta)$. Squaring
   $\|\pi\| \ge \|\pi^{(0)}\| - \Delta$ requires $\Delta \le \|\pi^{(0)}\|$ so that the
@@ -78,7 +77,7 @@ directly on canonical carriers:
   (`exists_counterexample_thm_ub_unclipped`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open Convex
@@ -141,13 +140,13 @@ noncomputable def interpEstimator {d n : ℕ} (π₀ : EuclideanSpace ℝ (Fin d
 /-- Unfolding formula for `interpEstimator`. -/
 lemma interpEstimator_def {d n : ℕ} (π₀ : EuclideanSpace ℝ (Fin d)) (α : ℝ)
     (x : Fin n → Fin d) :
-    interpEstimator π₀ α x = α • empiricalEstimator x + (1 - α) • π₀ := rfl
+    interpEstimator π₀ α x = α • empiricalEstimator x + (1 - α) • π₀ := by rfl
 
 /-- Coordinate evaluation of `interpEstimator`. -/
 @[simp, grind =]
 lemma interpEstimator_apply {d n : ℕ} (π₀ : EuclideanSpace ℝ (Fin d)) (α : ℝ)
     (x : Fin n → Fin d) (i : Fin d) :
-    interpEstimator π₀ α x i = α * empiricalEstimator x i + (1 - α) * π₀ i := rfl
+    interpEstimator π₀ α x i = α * empiricalEstimator x i + (1 - α) * π₀ i := by rfl
 
 /-- For `n > 0`, `π₀ ∈ probSimplex (Fin d)`, and `α ∈ [0, 1]`, `interpEstimator π₀ α x` lies in
 `probSimplex (Fin d)`. -/
@@ -270,7 +269,7 @@ noncomputable def optimalInterpAlpha {d : ℕ} (n : ℕ) (π₀ : EuclideanSpace
 /-- Unfolding formula for `optimalInterpAlpha`. -/
 lemma optimalInterpAlpha_def {d : ℕ} (n : ℕ) (π₀ : EuclideanSpace ℝ (Fin d)) (Δ : ℝ) :
     optimalInterpAlpha n π₀ Δ =
-      (n : ℝ) * Δ ^ 2 / ((n : ℝ) * Δ ^ 2 + (1 - (‖π₀‖ - Δ) ^ 2)) := rfl
+      (n : ℝ) * Δ ^ 2 / ((n : ℝ) * Δ ^ 2 + (1 - (‖π₀‖ - Δ) ^ 2)) := by rfl
 
 /-- Clipped optimal interpolation weight
 `n * Δ ^ 2 / (n * Δ ^ 2 + (1 - max (‖π₀‖ - Δ) 0 ^ 2))`. -/
@@ -281,7 +280,7 @@ noncomputable def clippedInterpAlpha {d : ℕ} (n : ℕ) (π₀ : EuclideanSpace
 /-- Unfolding formula for `clippedInterpAlpha`. -/
 lemma clippedInterpAlpha_def {d : ℕ} (n : ℕ) (π₀ : EuclideanSpace ℝ (Fin d)) (Δ : ℝ) :
     clippedInterpAlpha n π₀ Δ =
-      (n : ℝ) * Δ ^ 2 / ((n : ℝ) * Δ ^ 2 + (1 - max (‖π₀‖ - Δ) 0 ^ 2)) := rfl
+      (n : ℝ) * Δ ^ 2 / ((n : ℝ) * Δ ^ 2 + (1 - max (‖π₀‖ - Δ) 0 ^ 2)) := by rfl
 
 /-- When `Δ ≤ ‖π₀‖`, `clippedInterpAlpha` coincides with `optimalInterpAlpha`. -/
 lemma clippedInterpAlpha_eq_optimalInterpAlpha {d : ℕ} (n : ℕ)

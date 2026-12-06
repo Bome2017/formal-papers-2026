@@ -21,8 +21,8 @@ import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 /-!
 # Auxiliary Tauberian, Stolz-Sector, and Combinatorial Tail Estimates
 
-Provides the analytic and combinatorial infrastructure for proving Theorems `\label{asymp2}` and
-`\label{asymp}` of `arXiv:2603.13915v1` without termwise Stolz-sector blow-up:
+Provides the analytic and combinatorial infrastructure for proving Theorem 1.3 and
+Theorem 1.7 of `arXiv:2603.13915v1` without termwise Stolz-sector blow-up:
 
 ## Main declarations
 

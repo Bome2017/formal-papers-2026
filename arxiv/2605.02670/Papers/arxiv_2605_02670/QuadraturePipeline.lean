@@ -23,21 +23,23 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Phase 5 Post-Processing, End-to-End Pipeline Equivalence, and Section 4 Convergence Rates
 
-Formalization of Section 3.5 (Phase 5: Post-Processing, `\eqref{eq:internal_recovery}`, lines
-398–423), Section 4 (theoretical strong and covariance convergence rates, step/truncation scaling,
-Table 1 benchmark rates, and overkill $L^2$ error identity, lines 424–554), and a concrete joint
-intended-domain non-vacuity witness on a two-edge path metric graph from `arXiv:2605.02670`:
+Formalization of Section 3.5 (Phase 5: Post-Processing, Eq. (37), lines 398–423), Section 4
+(theoretical strong and covariance convergence rates, step/truncation scaling, Table 1 benchmark
+rates, and overkill $L^2$ error identity, lines 424–554), and a concrete joint intended-domain
+non-vacuity witness on a two-edge path metric graph from `arXiv:2605.02670v1`:
 
 1. **Internal nodal recovery and 2-entry boundary updates**: `edgeInternalRecoveryRhs`
    ($W_I^{(l,e)} - A_{I\Gamma}^{(l,e)} u_\Gamma^{(l,e)}$), two-entry boundary modification lemmas
    (`edgeInternalRecoveryRhs_zero`, `edgeInternalRecoveryRhs_last`,
    `edgeInternalRecoveryRhs_lumped_zero`, `edgeInternalRecoveryRhs_lumped_last`), and tridiagonal
    Thomas interior recovery `recoverEdgeInteriorDisp`.
-2. **Global step assembly and end-to-end algebraic equivalence**: `assembleQuadratureStepVec`,
+2. **Global step assembly, Matérn Galerkin match, and end-to-end algebraic equivalence**:
+   `balakrishnanMaternCI`, `galerkinMatrix_weightedMaternForm`, `assembleQuadratureStepVec`,
    `ddBalakrishnanApproxVec`, `globalFemBalakrishnanOp`, `globalFemLumpedBalakrishnanOp`,
-   `ddBalakrishnanApproxVec_consistent_eq_globalFem`, `ddBalakrishnanApproxVec_lumped_eq_globalFem`,
-   and full PCG-coupled pipeline equivalences `ddBalakrishnanApproxVec_consistent_pcg_eq_globalFem`
-   and `ddBalakrishnanApproxVec_lumped_pcg_eq_globalFem`.
+   `globalFemBalakrishnanOp_zero_eq`, `ddBalakrishnanApproxVec_consistent_eq_globalFem`,
+   `ddBalakrishnanApproxVec_lumped_eq_globalFem`, and full PCG-coupled pipeline equivalences
+   `ddBalakrishnanApproxVec_consistent_pcg_eq_globalFem` and
+   `ddBalakrishnanApproxVec_lumped_pcg_eq_globalFem`.
 3. **Discrete white-noise pushforward laws**: `consistentFemBalakrishnanLaw` and
    `lumpedFemBalakrishnanLaw` via `TauCeti.Probability.map_affine_multivariateGaussian`.
 4. **Section 4 theoretical convergence rates and overkill $L^2$ norm identity**:
@@ -45,7 +47,8 @@ intended-domain non-vacuity witness on a two-edge path metric graph from `arXiv:
    `section4QuadratureStep`, `section4KMinus`, `section4KPlus`,
    `exp_neg_pi_sq_div_two_mul_section4QuadratureStep`, `section4Quadrature_exponent_gt_fem_rates`,
    and `overkillMassQuadForm_eq_norm_sq`.
-5. **Concrete joint intended-domain witness**: `path2MetricGraph` and
+5. **Concrete joint intended-domain witness and Eq. (5) discrepancy**: `path2MetricGraph`,
+   `femLinearMatrix_ne_galerkin_weightedMaternForm_path2`, and
    `exists_joint_metricGraph_grf_dd_witness`.
 
 ## Main declarations
@@ -56,7 +59,9 @@ intended-domain non-vacuity witness on a two-edge path metric graph from `arXiv:
   `QuadraturePipeline.recoverEdgeInteriorDisp`,
   `QuadraturePipeline.recoverEdgeInteriorDisp_consistent_eq_inv_mulVec`,
   `QuadraturePipeline.recoverEdgeInteriorDisp_lumped_eq_inv_mulVec`.
-* `QuadraturePipeline.assembleQuadratureStepVec`,
+* `QuadraturePipeline.balakrishnanMaternCI`,
+  `QuadraturePipeline.galerkinMatrix_weightedMaternForm`,
+  `QuadraturePipeline.assembleQuadratureStepVec`,
   `QuadraturePipeline.ddBalakrishnanApproxVec`,
   `QuadraturePipeline.globalFemBalakrishnanOp`,
   `QuadraturePipeline.globalFemLumpedBalakrishnanOp`,
@@ -74,14 +79,15 @@ intended-domain non-vacuity witness on a two-edge path metric graph from `arXiv:
   `QuadraturePipeline.section4Quadrature_exponent_gt_fem_rates`,
   `QuadraturePipeline.overkillMassQuadForm_eq_norm_sq`.
 * `QuadraturePipeline.path2MetricGraph`,
+  `QuadraturePipeline.femLinearMatrix_ne_galerkin_weightedMaternForm_path2`,
   `QuadraturePipeline.exists_joint_metricGraph_grf_dd_witness`.
 
 ## Source correspondence
 
 * `main.tex`:
-  * Section 2.4 (`\label{eq:spde_approx_fem}`–`\label{eq:wh_def}`),
-  * Section 3.5 (Phase 5: Post-Processing, `\label{eq:internal_recovery}`, lines 398–423),
-  * Section 4 (Numerical Experiments, Table 1 `\label{tab:convergence_rates}`, lines 424–554).
+  * Section 2.4 (Eqs. (5)–(7), lines 167–202),
+  * Section 3.5 (Phase 5: Post-Processing, Eq. (37), lines 398–423),
+  * Section 4 (Numerical Experiments, Table 1, lines 424–554).
 -/
 
 public section
@@ -96,14 +102,14 @@ open Papers.arxiv_2605_02670.DomainDecomposition
 open MeasureTheory ProbabilityTheory Set _root_.MetricGraph Matrix
 open scoped ENNReal InnerProductSpace Matrix ProbabilityTheory Papers.arxiv_2605_02670.FEM Real
 
-/-! ### 1. Section 3.5 Phase 5: Internal Nodal Recovery (`\eqref{eq:internal_recovery}`) -/
+/-! ### 1. Section 3.5 Phase 5: Internal Nodal Recovery (Eq. (37)) -/
 
 section InternalRecovery
 
 /-- Modified interior right-hand side
-$W_I^{(l, e)} - A_{I\Gamma}^{(l, e)} u_\Gamma^{(l, e)}$ in Equation `\eqref{eq:internal_recovery}`
-(line 405). -/
-@[expose] def edgeInternalRecoveryRhs {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
+$W_I^{(l, e)} - A_{I\Gamma}^{(l, e)} u_\Gamma^{(l, e)}$ in Eq. (37) (line 405). -/
+@[expose, nolint defsWithUnderscore]
+def edgeInternalRecoveryRhs {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
     (wI : Fin (m - 1) → ℝ) (uΓ : Fin 2 → ℝ) : Fin (m - 1) → ℝ :=
   wI - edgeInteriorBoundaryBlock A *ᵥ uΓ
 
@@ -214,9 +220,9 @@ theorem edgeInternalRecoveryRhs_lumped_last {V BEdge : Type*} (G : MetricGraph V
 
 /-- Tridiagonal Thomas recovery of internal nodal displacements
 $u_I^{(l, e)} = \mathrm{thomasSolve}(A_{II}^{(l, e)}, W_I^{(l, e)} - A_{I\Gamma}^{(l, e)}
-u_\Gamma^{(l, e)})$ (Equation `\eqref{eq:internal_recovery}`, line 409) for either consistent or
-lumped local edge operators. -/
-@[expose] def recoverEdgeInteriorDisp {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
+u_\Gamma^{(l, e)})$ (Eq. (37), line 409) for either consistent or lumped local edge operators. -/
+@[expose, nolint defsWithUnderscore]
+def recoverEdgeInteriorDisp {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
     (wI : Fin (m - 1) → ℝ) (uΓ : Fin 2 → ℝ) : Fin (m - 1) → ℝ :=
   thomasSolve (edgeInteriorDiag A) (edgeInteriorLower A) (edgeInteriorUpper A)
     (edgeInternalRecoveryRhs A wI uΓ)
@@ -305,7 +311,7 @@ section GlobalAssemblyAndEquivalence
 $u^{(l)} = [u_I^{(l, e_1)}, \dots, u_I^{(l, e_{|E|})}, u_\Gamma^{(l)}]^T$ on
 `GraphMeshNode V BEdge n` assembled from per-edge interior vectors `uI` and vertex interface
 vector `uΓ` (Section 3.5, lines 412–421). -/
-@[expose] def assembleQuadratureStepVec {V BEdge : Type*} {n : BEdge → ℕ}
+@[expose, nolint defsWithUnderscore] def assembleQuadratureStepVec {V BEdge : Type*} {n : BEdge → ℕ}
     (uI : ∀ e : BEdge, Fin (n e - 1) → ℝ) (uΓ : V → ℝ) :
     GraphMeshNode V BEdge n → ℝ
   | Sum.inl v => uΓ v
@@ -344,7 +350,7 @@ theorem globalInteriorVec_assembleQuadratureStepVec {V BEdge : Type*} {n : BEdge
 
 /-- Quadrature accumulation $u = \sum_{l = -K^-}^{K^+} u^{(l)}$ over the Balakrishnan quadrature
 indices $l \in [-K^-, K^+]$ (Section 3.5, line 422). -/
-@[expose] def ddBalakrishnanApproxVec {V BEdge : Type*} {n : BEdge → ℕ}
+@[expose, nolint defsWithUnderscore] def ddBalakrishnanApproxVec {V BEdge : Type*} {n : BEdge → ℕ}
     (K_minus K_plus : ℕ) (uStep : ℤ → GraphMeshNode V BEdge n → ℝ) :
     GraphMeshNode V BEdge n → ℝ :=
   ∑ l ∈ Finset.Icc (-(K_minus : ℤ)) (K_plus : ℤ), uStep l
@@ -364,66 +370,139 @@ theorem ddBalakrishnanApproxVec_apply {V BEdge : Type*} {n : BEdge → ℕ}
       ∑ l ∈ Finset.Icc (-(K_minus : ℤ)) (K_plus : ℤ), uStep l a := by
   rw [ddBalakrishnanApproxVec_def, Finset.sum_apply]
 
-/-- Direct global FEM–Balakrishnan operator
-$B^{(K^-, K^+)} = \sum_{l = -K^-}^{K^+} (A^{(l)})^{-1}$ with consistent mass matrix
-(`\eqref{eq:spde_approx_fem}`, line 174). -/
-@[expose] def globalFemBalakrishnanOp {V BEdge : Type*} [Fintype V] [Fintype BEdge]
+/-- Matérn-corrected zeroth-order Balakrishnan quadrature weight
+$c_{I,\kappa}^{(l)} = c_I^{(l)} + \kappa^2 c_L^{(l)}$ so that
+$c_I^{(l)} \langle u, w\rangle_{L^2(\Gamma)} + c_L^{(l)} \mathfrak{a}_\kappa(u, w) =
+c_{I,\kappa}^{(l)} \langle u, w\rangle_{L^2(\Gamma)} +
+c_L^{(l)} \langle u', w'\rangle_{L^2(\Gamma)}$. -/
+@[expose, nolint defsWithUnderscore] def balakrishnanMaternCI (κ β k : ℝ) (l : ℤ) : ℝ :=
+  balakrishnanPaperCI β k l + κ ^ 2 * balakrishnanPaperCL β k l
+
+/-- Definitional unfolding of `balakrishnanMaternCI`. -/
+theorem balakrishnanMaternCI_def (κ β k : ℝ) (l : ℤ) :
+    balakrishnanMaternCI κ β k l =
+      balakrishnanPaperCI β k l + κ ^ 2 * balakrishnanPaperCL β k l := rfl
+
+/-- At $\kappa = 0$ (pure Laplacian), `balakrishnanMaternCI 0 β k l` reduces to
+`balakrishnanPaperCI β k l`. -/
+@[simp, grind =]
+theorem balakrishnanMaternCI_zero (β k : ℝ) (l : ℤ) :
+    balakrishnanMaternCI 0 β k l = balakrishnanPaperCI β k l := by
+  simp [balakrishnanMaternCI_def]
+
+/-- Strict positivity of `balakrishnanMaternCI κ β k l` for $\beta \in (0, 1)$, $k > 0$,
+and arbitrary $\kappa \in \mathbb{R}$. -/
+theorem balakrishnanMaternCI_pos (κ : ℝ) {β k : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (hk : 0 < k)
+    (l : ℤ) : 0 < balakrishnanMaternCI κ β k l := by
+  rw [balakrishnanMaternCI_def]
+  have hI : 0 < balakrishnanPaperCI β k l := balakrishnanPaperCI_pos hβ0 hβ1 hk l
+  have hL : 0 ≤ κ ^ 2 * balakrishnanPaperCL β k l :=
+    mul_nonneg (sq_nonneg κ) (balakrishnanPaperCL_pos hβ0 hβ1 hk l).le
+  linarith
+
+/-- **Continuous-to-discrete Galerkin correspondence**: restricting `weightedMaternForm G κ cI cL`
+(representing $c_I I + c_L (\kappa^2 - \Delta)$) to the $P_1$ hat basis `globalHatForm G n hn`
+produces `femLinearMatrix G n hn (cI + κ ^ 2 * cL) cL`. -/
+theorem galerkinMatrix_weightedMaternForm {V BEdge : Type*} [Finite V] [Fintype BEdge]
     [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
-    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (β k : ℝ) (K_minus K_plus : ℕ) :
+    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (κ cI cL : ℝ) (a b : GraphMeshNode V BEdge n) :
+    weightedMaternForm G κ cI cL (globalHatForm G n hn b) (globalHatForm G n hn a) =
+      femLinearMatrix G n hn (cI + κ ^ 2 * cL) cL a b := by
+  rw [weightedMaternForm_apply, maternForm_apply, femLinearMatrix_def, Matrix.add_apply,
+    Matrix.smul_apply, Matrix.smul_apply, smul_eq_mul, smul_eq_mul, consistentMassMatrix_apply,
+    graphStiffnessMatrix_apply]
+  ring
+
+/-- Direct global FEM–Balakrishnan operator
+$B_\kappa^{(K^-, K^+)} = \sum_{l = -K^-}^{K^+} (A_\kappa^{(l)})^{-1}$ with consistent mass
+matrix, where $A_\kappa^{(l)} = (c_I^{(l)} + \kappa^2 c_L^{(l)}) M + c_L^{(l)} G$ is the true
+$P_1$ Galerkin discretization of $c_I^{(l)} I + c_L^{(l)} (\kappa^2 - \Delta)$ (cf. Eqs. (1) and
+(5), lines 143, 170, 174). -/
+@[expose, nolint defsWithUnderscore]
+def globalFemBalakrishnanOp {V BEdge : Type*} [Fintype V] [Fintype BEdge]
+    [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
+    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (κ β k : ℝ) (K_minus K_plus : ℕ) :
     Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ :=
   ∑ l ∈ Finset.Icc (-(K_minus : ℤ)) (K_plus : ℤ),
-    (femLinearMatrix G n hn (balakrishnanPaperCI β k l) (balakrishnanPaperCL β k l))⁻¹
+    (femLinearMatrix G n hn (balakrishnanMaternCI κ β k l) (balakrishnanPaperCL β k l))⁻¹
 
 /-- Definitional unfolding of `globalFemBalakrishnanOp`. -/
 theorem globalFemBalakrishnanOp_def {V BEdge : Type*} [Fintype V] [Fintype BEdge]
     [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
-    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (β k : ℝ) (K_minus K_plus : ℕ) :
-    globalFemBalakrishnanOp G n hn β k K_minus K_plus =
+    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (κ β k : ℝ) (K_minus K_plus : ℕ) :
+    globalFemBalakrishnanOp G n hn κ β k K_minus K_plus =
       ∑ l ∈ Finset.Icc (-(K_minus : ℤ)) (K_plus : ℤ),
-        (femLinearMatrix G n hn (balakrishnanPaperCI β k l) (balakrishnanPaperCL β k l))⁻¹ := rfl
+        (femLinearMatrix G n hn (balakrishnanMaternCI κ β k l)
+          (balakrishnanPaperCL β k l))⁻¹ := rfl
 
 /-- Entrywise evaluation of `globalFemBalakrishnanOp`. -/
 @[simp, grind =]
 theorem globalFemBalakrishnanOp_apply {V BEdge : Type*} [Fintype V] [Fintype BEdge]
     [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
-    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (β k : ℝ) (K_minus K_plus : ℕ)
+    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (κ β k : ℝ) (K_minus K_plus : ℕ)
     (a b : GraphMeshNode V BEdge n) :
-    globalFemBalakrishnanOp G n hn β k K_minus K_plus a b =
+    globalFemBalakrishnanOp G n hn κ β k K_minus K_plus a b =
       ∑ l ∈ Finset.Icc (-(K_minus : ℤ)) (K_plus : ℤ),
-        (femLinearMatrix G n hn (balakrishnanPaperCI β k l)
+        (femLinearMatrix G n hn (balakrishnanMaternCI κ β k l)
           (balakrishnanPaperCL β k l))⁻¹ a b := by
   rw [globalFemBalakrishnanOp_def, Matrix.sum_apply]
 
-/-- Direct global FEM–Balakrishnan operator
-$B_{\mathrm{lumped}}^{(K^-, K^+)} = \sum_{l = -K^-}^{K^+} (A_{\mathrm{lumped}}^{(l)})^{-1}$ with
-lumped mass matrix (`\eqref{eq:spde_approx_fem}`, line 174). -/
-@[expose] def globalFemLumpedBalakrishnanOp {V BEdge : Type*} [Fintype V] [Fintype BEdge]
+/-- At $\kappa = 0$ (dropping $\kappa^2 c_L^{(l)} M$), `globalFemBalakrishnanOp` specializes to the
+literal Eq. (5) expression $\sum_{l=-K^-}^{K^+} (c_I^{(l)} M + c_L^{(l)} G)^{-1}$ with pure
+gradient stiffness $G$. -/
+theorem globalFemBalakrishnanOp_zero_eq {V BEdge : Type*} [Fintype V] [Fintype BEdge]
     [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
     (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (β k : ℝ) (K_minus K_plus : ℕ) :
+    globalFemBalakrishnanOp G n hn 0 β k K_minus K_plus =
+      ∑ l ∈ Finset.Icc (-(K_minus : ℤ)) (K_plus : ℤ),
+        (femLinearMatrix G n hn (balakrishnanPaperCI β k l) (balakrishnanPaperCL β k l))⁻¹ := by
+  simp [globalFemBalakrishnanOp_def]
+
+/-- Direct global FEM–Balakrishnan operator
+$B_{\kappa,\mathrm{lumped}}^{(K^-, K^+)} =
+\sum_{l = -K^-}^{K^+} (A_{\kappa,\mathrm{lumped}}^{(l)})^{-1}$ with lumped mass matrix, where
+$A_{\kappa,\mathrm{lumped}}^{(l)} = (c_I^{(l)} + \kappa^2 c_L^{(l)}) M^{\mathrm{lumped}} +
+c_L^{(l)} G$ (cf. Eqs. (1), (5), (7), lines 143, 170, 174, 200). -/
+@[expose, nolint defsWithUnderscore]
+def globalFemLumpedBalakrishnanOp {V BEdge : Type*} [Fintype V] [Fintype BEdge]
+    [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
+    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (κ β k : ℝ) (K_minus K_plus : ℕ) :
     Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ :=
   ∑ l ∈ Finset.Icc (-(K_minus : ℤ)) (K_plus : ℤ),
-    (femLumpedLinearMatrix G n hn (balakrishnanPaperCI β k l) (balakrishnanPaperCL β k l))⁻¹
+    (femLumpedLinearMatrix G n hn (balakrishnanMaternCI κ β k l) (balakrishnanPaperCL β k l))⁻¹
 
 /-- Definitional unfolding of `globalFemLumpedBalakrishnanOp`. -/
 theorem globalFemLumpedBalakrishnanOp_def {V BEdge : Type*} [Fintype V] [Fintype BEdge]
     [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
-    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (β k : ℝ) (K_minus K_plus : ℕ) :
-    globalFemLumpedBalakrishnanOp G n hn β k K_minus K_plus =
+    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (κ β k : ℝ) (K_minus K_plus : ℕ) :
+    globalFemLumpedBalakrishnanOp G n hn κ β k K_minus K_plus =
       ∑ l ∈ Finset.Icc (-(K_minus : ℤ)) (K_plus : ℤ),
-        (femLumpedLinearMatrix G n hn (balakrishnanPaperCI β k l)
+        (femLumpedLinearMatrix G n hn (balakrishnanMaternCI κ β k l)
           (balakrishnanPaperCL β k l))⁻¹ := rfl
 
 /-- Entrywise evaluation of `globalFemLumpedBalakrishnanOp`. -/
 @[simp, grind =]
 theorem globalFemLumpedBalakrishnanOp_apply {V BEdge : Type*} [Fintype V] [Fintype BEdge]
     [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
-    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (β k : ℝ) (K_minus K_plus : ℕ)
+    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (κ β k : ℝ) (K_minus K_plus : ℕ)
     (a b : GraphMeshNode V BEdge n) :
-    globalFemLumpedBalakrishnanOp G n hn β k K_minus K_plus a b =
+    globalFemLumpedBalakrishnanOp G n hn κ β k K_minus K_plus a b =
       ∑ l ∈ Finset.Icc (-(K_minus : ℤ)) (K_plus : ℤ),
-        (femLumpedLinearMatrix G n hn (balakrishnanPaperCI β k l)
+        (femLumpedLinearMatrix G n hn (balakrishnanMaternCI κ β k l)
           (balakrishnanPaperCL β k l))⁻¹ a b := by
   rw [globalFemLumpedBalakrishnanOp_def, Matrix.sum_apply]
+
+/-- At $\kappa = 0$, `globalFemLumpedBalakrishnanOp` specializes to the literal Eq. (5)/(7)
+expression $\sum_{l=-K^-}^{K^+} (c_I^{(l)} M^{\mathrm{lumped}} + c_L^{(l)} G)^{-1}$ with pure
+gradient stiffness $G$. -/
+theorem globalFemLumpedBalakrishnanOp_zero_eq {V BEdge : Type*} [Fintype V] [Fintype BEdge]
+    [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
+    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (β k : ℝ) (K_minus K_plus : ℕ) :
+    globalFemLumpedBalakrishnanOp G n hn 0 β k K_minus K_plus =
+      ∑ l ∈ Finset.Icc (-(K_minus : ℤ)) (K_plus : ℤ),
+        (femLumpedLinearMatrix G n hn (balakrishnanPaperCI β k l)
+          (balakrishnanPaperCL β k l))⁻¹ := by
+  simp [globalFemLumpedBalakrishnanOp_def]
 
 private theorem edge_interior_interior_sum_eq {V BEdge : Type*} [Fintype BEdge]
     [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ)
@@ -660,8 +739,7 @@ private theorem globalInteriorBoundaryBlock_lumped_mulVec_apply {V BEdge : Type*
 
 /-- **Single-step domain-decomposition algebraic equivalence (consistent mass)**: if $u_\Gamma$
 solves $S u_\Gamma = g_\Gamma$ and each edge interior vector $u_I^{(e)}$ is recovered via
-`recoverEdgeInteriorDisp` (`\eqref{eq:internal_recovery}`), then `assembleQuadratureStepVec uI uΓ`
-equals $A^{-1} W$. -/
+`recoverEdgeInteriorDisp` (Eq. (37)), then `assembleQuadratureStepVec uI uΓ` equals $A^{-1} W$. -/
 theorem assembleQuadratureStepVec_consistent_eq_inv_mulVec {V BEdge : Type*} [Fintype V]
     [Fintype BEdge] [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
     (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v))
@@ -774,25 +852,26 @@ assembled domain-decomposition quadrature sum equals `globalFemBalakrishnanOp *�
 theorem ddBalakrishnanApproxVec_consistent_eq_globalFem {V BEdge : Type*} [Fintype V]
     [Fintype BEdge] [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
     (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v))
-    {β k : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (hk : 0 < k) (K_minus K_plus : ℕ)
+    (κ : ℝ) {β k : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (hk : 0 < k) (K_minus K_plus : ℕ)
     (W : GraphMeshNode V BEdge n → ℝ) (uΓ : ℤ → V → ℝ)
     (hS : ∀ l ∈ Finset.Icc (-(K_minus : ℤ)) (K_plus : ℤ),
       globalSchurComplement
-          (femLinearMatrix G n hn (balakrishnanPaperCI β k l) (balakrishnanPaperCL β k l)) *ᵥ
-        uΓ l =
+          (femLinearMatrix G n hn (balakrishnanMaternCI κ β k l)
+            (balakrishnanPaperCL β k l)) *ᵥ uΓ l =
       globalCondensedRhs
-        (femLinearMatrix G n hn (balakrishnanPaperCI β k l) (balakrishnanPaperCL β k l)) W) :
+        (femLinearMatrix G n hn (balakrishnanMaternCI κ β k l) (balakrishnanPaperCL β k l)) W) :
     ddBalakrishnanApproxVec K_minus K_plus
         (fun l ↦ assembleQuadratureStepVec
           (fun e ↦ recoverEdgeInteriorDisp
-            (edgeLocalOperator G n e (balakrishnanPaperCI β k l) (balakrishnanPaperCL β k l))
+            (edgeLocalOperator G n e (balakrishnanMaternCI κ β k l)
+              (balakrishnanPaperCL β k l))
             (fun i ↦ globalInteriorVec W ⟨e, i⟩) (edgeBoundaryRestrict G e (uΓ l)))
           (uΓ l)) =
-      globalFemBalakrishnanOp G n hn β k K_minus K_plus *ᵥ W := by
+      globalFemBalakrishnanOp G n hn κ β k K_minus K_plus *ᵥ W := by
   rw [ddBalakrishnanApproxVec_def, globalFemBalakrishnanOp_def, Matrix.sum_mulVec]
   refine Finset.sum_congr rfl fun l hl ↦ ?_
   exact assembleQuadratureStepVec_consistent_eq_inv_mulVec G n hn hinc
-    (balakrishnanPaperCI_pos hβ0 hβ1 hk l) (balakrishnanPaperCL_pos hβ0 hβ1 hk l).le
+    (balakrishnanMaternCI_pos κ hβ0 hβ1 hk l) (balakrishnanPaperCL_pos hβ0 hβ1 hk l).le
     W (uΓ l) (hS l hl)
 
 /-- **End-to-end algebraic equivalence (lumped mass)** (Sections 3.3–3.5, lines 398–423):
@@ -803,27 +882,27 @@ recovered via `recoverEdgeInteriorDisp`, the assembled domain-decomposition quad
 theorem ddBalakrishnanApproxVec_lumped_eq_globalFem {V BEdge : Type*} [Fintype V]
     [Fintype BEdge] [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
     (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v))
-    {β k : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (hk : 0 < k) (K_minus K_plus : ℕ)
+    (κ : ℝ) {β k : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (hk : 0 < k) (K_minus K_plus : ℕ)
     (W : GraphMeshNode V BEdge n → ℝ) (uΓ : ℤ → V → ℝ)
     (hS : ∀ l ∈ Finset.Icc (-(K_minus : ℤ)) (K_plus : ℤ),
       globalSchurComplement
-          (femLumpedLinearMatrix G n hn (balakrishnanPaperCI β k l)
+          (femLumpedLinearMatrix G n hn (balakrishnanMaternCI κ β k l)
             (balakrishnanPaperCL β k l)) *ᵥ uΓ l =
       globalCondensedRhs
-        (femLumpedLinearMatrix G n hn (balakrishnanPaperCI β k l)
+        (femLumpedLinearMatrix G n hn (balakrishnanMaternCI κ β k l)
           (balakrishnanPaperCL β k l)) W) :
     ddBalakrishnanApproxVec K_minus K_plus
         (fun l ↦ assembleQuadratureStepVec
           (fun e ↦ recoverEdgeInteriorDisp
-            (edgeLumpedLocalOperator G n e (balakrishnanPaperCI β k l)
+            (edgeLumpedLocalOperator G n e (balakrishnanMaternCI κ β k l)
               (balakrishnanPaperCL β k l))
             (fun i ↦ globalInteriorVec W ⟨e, i⟩) (edgeBoundaryRestrict G e (uΓ l)))
           (uΓ l)) =
-      globalFemLumpedBalakrishnanOp G n hn β k K_minus K_plus *ᵥ W := by
+      globalFemLumpedBalakrishnanOp G n hn κ β k K_minus K_plus *ᵥ W := by
   rw [ddBalakrishnanApproxVec_def, globalFemLumpedBalakrishnanOp_def, Matrix.sum_mulVec]
   refine Finset.sum_congr rfl fun l hl ↦ ?_
   exact assembleQuadratureStepVec_lumped_eq_inv_mulVec G n hn hinc
-    (balakrishnanPaperCI_pos hβ0 hβ1 hk l) (balakrishnanPaperCL_pos hβ0 hβ1 hk l).le
+    (balakrishnanMaternCI_pos κ hβ0 hβ1 hk l) (balakrishnanPaperCL_pos hβ0 hβ1 hk l).le
     W (uΓ l) (hS l hl)
 
 /-- **Full PCG-coupled domain-decomposition equivalence (consistent mass)**: running
@@ -832,15 +911,14 @@ each quadrature step $l \in [-K^-, K^+]$ and recovering interior edge nodes via
 `recoverEdgeInteriorDisp` reproduces `globalFemBalakrishnanOp *ᵥ W` identically. -/
 theorem ddBalakrishnanApproxVec_consistent_pcg_eq_globalFem {V BEdge : Type*} [Fintype V]
     [Fintype BEdge] [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
-    (n : BEdge → ℕ) (hn : ∀ e, 2 ≤ n e) (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v))
-    {β k : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (hk : 0 < k) (K_minus K_plus : ℕ)
+    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v))
+    (κ : ℝ) {β k : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (hk : 0 < k) (K_minus K_plus : ℕ)
     (W : GraphMeshNode V BEdge n → ℝ) (u₀ : ℤ → EuclideanSpace ℝ V)
     {k_pcg : ℕ} (hk_pcg : Fintype.card V ≤ k_pcg) :
-    let hn1 : ∀ e, 1 ≤ n e := fun e ↦ Nat.le_of_succ_le (hn e)
     let uΓ : ℤ → V → ℝ := fun l ↦
-      let cI := balakrishnanPaperCI β k l
+      let cI := balakrishnanMaternCI κ β k l
       let cL := balakrishnanPaperCL β k l
-      let A := femLinearMatrix G n hn1 cI cL
+      let A := femLinearMatrix G n hn cI cL
       let Minv := neumannNeumannPreconditionerInv G n (fun e ↦ edgeLocalOperator G n e cI cL)
       let S := globalSchurComplement A
       let g := WithLp.toLp 2 (globalCondensedRhs A W)
@@ -848,36 +926,36 @@ theorem ddBalakrishnanApproxVec_consistent_pcg_eq_globalFem {V BEdge : Type*} [F
     ddBalakrishnanApproxVec K_minus K_plus
         (fun l ↦ assembleQuadratureStepVec
           (fun e ↦ recoverEdgeInteriorDisp
-            (edgeLocalOperator G n e (balakrishnanPaperCI β k l) (balakrishnanPaperCL β k l))
+            (edgeLocalOperator G n e (balakrishnanMaternCI κ β k l) (balakrishnanPaperCL β k l))
             (fun i ↦ globalInteriorVec W ⟨e, i⟩) (edgeBoundaryRestrict G e (uΓ l)))
           (uΓ l)) =
-      globalFemBalakrishnanOp G n hn1 β k K_minus K_plus *ᵥ W := by
-  intro hn1 uΓ
-  refine ddBalakrishnanApproxVec_consistent_eq_globalFem G n hn1 hinc hβ0 hβ1 hk K_minus K_plus
+      globalFemBalakrishnanOp G n hn κ β k K_minus K_plus *ᵥ W := by
+  intro uΓ
+  refine ddBalakrishnanApproxVec_consistent_eq_globalFem G n hn hinc κ hβ0 hβ1 hk K_minus K_plus
     W uΓ fun l _ ↦ ?_
-  have hcI : 0 < balakrishnanPaperCI β k l := balakrishnanPaperCI_pos hβ0 hβ1 hk l
+  have hcI : 0 < balakrishnanMaternCI κ β k l := balakrishnanMaternCI_pos κ hβ0 hβ1 hk l
   have hcL : 0 ≤ balakrishnanPaperCL β k l := (balakrishnanPaperCL_pos hβ0 hβ1 hk l).le
   have hMinv :
       (neumannNeumannPreconditionerInv G n
-        (fun e ↦ edgeLocalOperator G n e (balakrishnanPaperCI β k l)
+        (fun e ↦ edgeLocalOperator G n e (balakrishnanMaternCI κ β k l)
           (balakrishnanPaperCL β k l))).PosDef :=
     posDef_neumannNeumannPreconditionerInv_consistent G n hn hinc hcI hcL
   have hS :
       (globalSchurComplement
-        (femLinearMatrix G n hn1 (balakrishnanPaperCI β k l)
+        (femLinearMatrix G n hn (balakrishnanMaternCI κ β k l)
           (balakrishnanPaperCL β k l))).PosDef :=
-    posDef_globalSchurComplement_femLinearMatrix G n hn1 hinc hcI hcL
+    posDef_globalSchurComplement_femLinearMatrix G n hn hinc hcI hcL
   have hSdet :
       IsUnit (globalSchurComplement
-        (femLinearMatrix G n hn1 (balakrishnanPaperCI β k l)
+        (femLinearMatrix G n hn (balakrishnanMaternCI κ β k l)
           (balakrishnanPaperCL β k l))).det :=
     (Matrix.isUnit_iff_isUnit_det _).mp hS.isUnit
   have huΓ : uΓ l =
       (globalSchurComplement
-        (femLinearMatrix G n hn1 (balakrishnanPaperCI β k l)
+        (femLinearMatrix G n hn (balakrishnanMaternCI κ β k l)
           (balakrishnanPaperCL β k l)))⁻¹ *ᵥ
       globalCondensedRhs
-        (femLinearMatrix G n hn1 (balakrishnanPaperCI β k l) (balakrishnanPaperCL β k l)) W :=
+        (femLinearMatrix G n hn (balakrishnanMaternCI κ β k l) (balakrishnanPaperCL β k l)) W :=
     preconditionedSchur_cgIterate_eq_inv_mulVec_of_card_le hMinv hS _ (u₀ l) hk_pcg
   rw [huΓ, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hSdet, Matrix.one_mulVec]
 
@@ -887,15 +965,14 @@ each quadrature step $l \in [-K^-, K^+]$ and recovering interior edge nodes via
 `recoverEdgeInteriorDisp` reproduces `globalFemLumpedBalakrishnanOp *ᵥ W` identically. -/
 theorem ddBalakrishnanApproxVec_lumped_pcg_eq_globalFem {V BEdge : Type*} [Fintype V]
     [Fintype BEdge] [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
-    (n : BEdge → ℕ) (hn : ∀ e, 2 ≤ n e) (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v))
-    {β k : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (hk : 0 < k) (K_minus K_plus : ℕ)
+    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v))
+    (κ : ℝ) {β k : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (hk : 0 < k) (K_minus K_plus : ℕ)
     (W : GraphMeshNode V BEdge n → ℝ) (u₀ : ℤ → EuclideanSpace ℝ V)
     {k_pcg : ℕ} (hk_pcg : Fintype.card V ≤ k_pcg) :
-    let hn1 : ∀ e, 1 ≤ n e := fun e ↦ Nat.le_of_succ_le (hn e)
     let uΓ : ℤ → V → ℝ := fun l ↦
-      let cI := balakrishnanPaperCI β k l
+      let cI := balakrishnanMaternCI κ β k l
       let cL := balakrishnanPaperCL β k l
-      let A := femLumpedLinearMatrix G n hn1 cI cL
+      let A := femLumpedLinearMatrix G n hn cI cL
       let Minv :=
         neumannNeumannPreconditionerInv G n (fun e ↦ edgeLumpedLocalOperator G n e cI cL)
       let S := globalSchurComplement A
@@ -904,57 +981,56 @@ theorem ddBalakrishnanApproxVec_lumped_pcg_eq_globalFem {V BEdge : Type*} [Finty
     ddBalakrishnanApproxVec K_minus K_plus
         (fun l ↦ assembleQuadratureStepVec
           (fun e ↦ recoverEdgeInteriorDisp
-            (edgeLumpedLocalOperator G n e (balakrishnanPaperCI β k l)
+            (edgeLumpedLocalOperator G n e (balakrishnanMaternCI κ β k l)
               (balakrishnanPaperCL β k l))
             (fun i ↦ globalInteriorVec W ⟨e, i⟩) (edgeBoundaryRestrict G e (uΓ l)))
           (uΓ l)) =
-      globalFemLumpedBalakrishnanOp G n hn1 β k K_minus K_plus *ᵥ W := by
-  intro hn1 uΓ
-  refine ddBalakrishnanApproxVec_lumped_eq_globalFem G n hn1 hinc hβ0 hβ1 hk K_minus K_plus
+      globalFemLumpedBalakrishnanOp G n hn κ β k K_minus K_plus *ᵥ W := by
+  intro uΓ
+  refine ddBalakrishnanApproxVec_lumped_eq_globalFem G n hn hinc κ hβ0 hβ1 hk K_minus K_plus
     W uΓ fun l _ ↦ ?_
-  have hcI : 0 < balakrishnanPaperCI β k l := balakrishnanPaperCI_pos hβ0 hβ1 hk l
+  have hcI : 0 < balakrishnanMaternCI κ β k l := balakrishnanMaternCI_pos κ hβ0 hβ1 hk l
   have hcL : 0 ≤ balakrishnanPaperCL β k l := (balakrishnanPaperCL_pos hβ0 hβ1 hk l).le
   have hMinv :
       (neumannNeumannPreconditionerInv G n
-        (fun e ↦ edgeLumpedLocalOperator G n e (balakrishnanPaperCI β k l)
+        (fun e ↦ edgeLumpedLocalOperator G n e (balakrishnanMaternCI κ β k l)
           (balakrishnanPaperCL β k l))).PosDef :=
     posDef_neumannNeumannPreconditionerInv_lumped G n hn hinc hcI hcL
   have hS :
       (globalSchurComplement
-        (femLumpedLinearMatrix G n hn1 (balakrishnanPaperCI β k l)
+        (femLumpedLinearMatrix G n hn (balakrishnanMaternCI κ β k l)
           (balakrishnanPaperCL β k l))).PosDef :=
-    posDef_globalSchurComplement_femLumpedLinearMatrix G n hn1 hinc hcI hcL
+    posDef_globalSchurComplement_femLumpedLinearMatrix G n hn hinc hcI hcL
   have hSdet :
       IsUnit (globalSchurComplement
-        (femLumpedLinearMatrix G n hn1 (balakrishnanPaperCI β k l)
+        (femLumpedLinearMatrix G n hn (balakrishnanMaternCI κ β k l)
           (balakrishnanPaperCL β k l))).det :=
     (Matrix.isUnit_iff_isUnit_det _).mp hS.isUnit
   have huΓ : uΓ l =
       (globalSchurComplement
-        (femLumpedLinearMatrix G n hn1 (balakrishnanPaperCI β k l)
+        (femLumpedLinearMatrix G n hn (balakrishnanMaternCI κ β k l)
           (balakrishnanPaperCL β k l)))⁻¹ *ᵥ
       globalCondensedRhs
-        (femLumpedLinearMatrix G n hn1 (balakrishnanPaperCI β k l)
+        (femLumpedLinearMatrix G n hn (balakrishnanMaternCI κ β k l)
           (balakrishnanPaperCL β k l)) W :=
     preconditionedSchur_cgIterate_eq_inv_mulVec_of_card_le hMinv hS _ (u₀ l) hk_pcg
   rw [huΓ, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hSdet, Matrix.one_mulVec]
 
 end GlobalAssemblyAndEquivalence
 
-/-! ### 3. Discrete White-Noise Pushforward Laws (`\eqref{eq:spde_approx_fem}`,
-`\eqref{eq:wh_def}`) -/
+/-! ### 3. Discrete White-Noise Pushforward Laws (Eq. (5), Eq. (7)) -/
 
 section DiscreteGaussianLaws
 
 /-- **Consistent-mass FEM–Balakrishnan Gaussian law**: pushing forward standard Gaussian white
-noise $\mathcal{N}(0, I_N)$ by $B^{(K^-, K^+)} R$ yields the centered multivariate Gaussian
-$\mathcal{N}(0, B^{(K^-, K^+)} M (B^{(K^-, K^+)})^T)$. -/
+noise $\mathcal{N}(0, I_N)$ by $B_\kappa^{(K^-, K^+)} R$ yields the centered multivariate Gaussian
+$\mathcal{N}(0, B_\kappa^{(K^-, K^+)} M (B_\kappa^{(K^-, K^+)})^T)$. -/
 theorem consistentFemBalakrishnanLaw {V BEdge : Type*} [Fintype V] [Fintype BEdge]
     [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
     (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v))
-    (β k : ℝ) (K_minus K_plus : ℕ) :
+    (κ β k : ℝ) (K_minus K_plus : ℕ) :
     let N := Fintype.card (GraphMeshNode V BEdge n)
-    let B := (globalFemBalakrishnanOp G n hn β k K_minus K_plus).submatrix
+    let B := (globalFemBalakrishnanOp G n hn κ β k K_minus K_plus).submatrix
       (graphMeshNodeEquivFin n) (graphMeshNodeEquivFin n)
     let R := (consistentMassCholesky G n hn hinc).1
     let M := consistentMassFinMatrix G n hn
@@ -970,14 +1046,14 @@ theorem consistentFemBalakrishnanLaw {V BEdge : Type*} [Fintype V] [Fintype BEdg
   simpa only [map_zero, add_zero, hmul] using hmap
 
 /-- **Lumped-mass FEM–Balakrishnan Gaussian law**: pushing forward standard Gaussian white noise
-$\mathcal{N}(0, I_N)$ by $B_{\mathrm{lumped}}^{(K^-, K^+)} D$ yields the centered multivariate
-Gaussian $\mathcal{N}(0, B_{\mathrm{lumped}}^{(K^-, K^+)} M^{\mathrm{lumped}}
-(B_{\mathrm{lumped}}^{(K^-, K^+)})^T)$ with zero Cholesky fill-in. -/
+$\mathcal{N}(0, I_N)$ by $B_{\kappa,\mathrm{lumped}}^{(K^-, K^+)} D$ yields the centered
+multivariate Gaussian $\mathcal{N}(0, B_{\kappa,\mathrm{lumped}}^{(K^-, K^+)} M^{\mathrm{lumped}}
+(B_{\kappa,\mathrm{lumped}}^{(K^-, K^+)})^T)$ with zero Cholesky fill-in. -/
 theorem lumpedFemBalakrishnanLaw {V BEdge : Type*} [Fintype V] [Fintype BEdge]
     [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
-    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (β k : ℝ) (K_minus K_plus : ℕ) :
+    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) (κ β k : ℝ) (K_minus K_plus : ℕ) :
     let N := GraphMeshNode V BEdge n
-    let B := globalFemLumpedBalakrishnanOp G n hn β k K_minus K_plus
+    let B := globalFemLumpedBalakrishnanOp G n hn κ β k K_minus K_plus
     let D := lumpedMassSqrtDiag G n hn
     let M := lumpedMassMatrix G n hn
     (multivariateGaussian (0 : EuclideanSpace ℝ N) (1 : Matrix N N ℝ)).map
@@ -999,7 +1075,7 @@ section ConvergenceRatesAndOverkill
 
 /-- Theoretical strong convergence rate $r_{\mathrm{strong}}(\beta) = 2\beta - \frac{1}{2}$ from
 Section 4.1 (line 432). -/
-@[expose] def theoreticalStrongRate (β : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def theoreticalStrongRate (β : ℝ) : ℝ :=
   2 * β - 1 / 2
 
 /-- Definitional unfolding of `theoreticalStrongRate`. -/
@@ -1014,7 +1090,7 @@ theorem theoreticalStrongRate_apply (β : ℝ) :
 /-- Theoretical covariance convergence rate
 $r_{\mathrm{cov}}(\beta) = \min\left(4\beta - \frac{1}{2}, 2\right)$ from Section 4.2 (line 436).
 -/
-@[expose] def theoreticalCovarianceRate (β : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def theoreticalCovarianceRate (β : ℝ) : ℝ :=
   min (4 * β - 1 / 2) 2
 
 /-- Definitional unfolding of `theoreticalCovarianceRate`. -/
@@ -1038,8 +1114,8 @@ theorem theoreticalCovarianceRate_pos {β : ℝ} (hβ0 : 1 / 4 < β) (hβ1 : β 
   rw [theoreticalCovarianceRate_def, lt_min_iff]
   constructor <;> linarith
 
-/-- **Table 1 exact theoretical benchmark rates** (`\tabref{tab:convergence_rates}`, lines
-546–550) for $\beta \in \{3/8, 4/8, 5/8, 6/8, 7/8\}$. -/
+/-- **Table 1 exact theoretical benchmark rates** (Table 1, lines 546–550) for
+$\beta \in \{3/8, 4/8, 5/8, 6/8, 7/8\}$. -/
 theorem benchmark_convergence_rates_table1 :
     (theoreticalStrongRate (3 / 8) = 1 / 4 ∧ theoreticalCovarianceRate (3 / 8) = 1) ∧
     (theoreticalStrongRate (4 / 8) = 1 / 2 ∧ theoreticalCovarianceRate (4 / 8) = 3 / 2) ∧
@@ -1050,7 +1126,7 @@ theorem benchmark_convergence_rates_table1 :
   norm_num
 
 /-- Section 4.1 quadrature step size $k(h, \beta) = \frac{-1}{\beta \ln h}$ (line 433). -/
-@[expose] def section4QuadratureStep (h β : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def section4QuadratureStep (h β : ℝ) : ℝ :=
   -1 / (β * Real.log h)
 
 /-- Definitional unfolding of `section4QuadratureStep`. -/
@@ -1064,7 +1140,7 @@ theorem section4QuadratureStep_apply (h β : ℝ) :
 
 /-- Section 4.1 lower truncation count $K^-(k, \beta) = \lceil \pi^2 / (4 k^2 \beta) \rceil$
 (line 433). -/
-@[expose] def section4KMinus (k β : ℝ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def section4KMinus (k β : ℝ) : ℕ :=
   ⌈Real.pi ^ 2 / (4 * k ^ 2 * β)⌉₊
 
 /-- Definitional unfolding of `section4KMinus`. -/
@@ -1078,7 +1154,7 @@ theorem section4KMinus_apply (k β : ℝ) :
 
 /-- Section 4.1 upper truncation count
 $K^+(k, \beta) = \lceil \pi^2 / (4 k^2 (1 - \beta)) \rceil$ (line 433). -/
-@[expose] def section4KPlus (k β : ℝ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def section4KPlus (k β : ℝ) : ℕ :=
   ⌈Real.pi ^ 2 / (4 * k ^ 2 * (1 - β))⌉₊
 
 /-- Definitional unfolding of `section4KPlus`. -/
@@ -1148,7 +1224,7 @@ section ConcreteWitness
 
 /-- Concrete two-edge path metric graph on three vertices `0, 1, 2`: edge `0` connects `0` to `1`
 with length `1`, and edge `1` connects `1` to `2` with length `2`. -/
-@[expose] def path2MetricGraph : MetricGraph (Fin 3) (Fin 2) Empty :=
+@[expose, nolint defsWithUnderscore] def path2MetricGraph : MetricGraph (Fin 3) (Fin 2) Empty :=
   MetricGraph.ofEdgeLen ![0, 1] ![1, 2] ![1, 2]
     (fun e ↦ by fin_cases e <;> norm_num) Empty.elim
 
@@ -1202,6 +1278,32 @@ theorem path2MetricGraph_card_graphMeshNode :
   rw [card_graphMeshNode _ (fun _ ↦ by norm_num)]
   decide
 
+/-- **Eq. (5) omission counterexample on `path2MetricGraph`**: for $\kappa = 1$, $\beta = 3 / 8$,
+$k = 1 / 2$, $l = 0$, the literal Eq. (5) matrix `femLinearMatrix G n hn cI cL` (using pure
+gradient stiffness $G$ without $+\kappa^2 c_L M$) strictly disagrees with the Galerkin matrix of
+`weightedMaternForm G 1 cI cL` at vertex `0`. -/
+theorem femLinearMatrix_ne_galerkin_weightedMaternForm_path2 :
+    let G := path2MetricGraph
+    let n : Fin 2 → ℕ := fun _ ↦ 3
+    let hn : ∀ e, 1 ≤ n e := fun _ ↦ by norm_num
+    let cI := balakrishnanPaperCI (3 / 8) (1 / 2) 0
+    let cL := balakrishnanPaperCL (3 / 8) (1 / 2) 0
+    femLinearMatrix G n hn cI cL (Sum.inl 0) (Sum.inl 0) ≠
+      weightedMaternForm G 1 cI cL
+        (globalHatForm G n hn (Sum.inl 0)) (globalHatForm G n hn (Sum.inl 0)) := by
+  intro G n hn cI cL h
+  rw [galerkinMatrix_weightedMaternForm, femLinearMatrix_def, femLinearMatrix_def] at h
+  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, one_pow, one_mul, add_mul] at h
+  have hcL : 0 < cL := balakrishnanPaperCL_pos (by norm_num) (by norm_num) (by norm_num) 0
+  have hn2 : ∀ e, 2 ≤ n e := fun _ ↦ by norm_num
+  have hM : 0 < consistentMassMatrix G n hn (Sum.inl 0) (Sum.inl 0) := by
+    rw [consistentMassMatrix_vertex_self_filter G n hn path2MetricGraph_src_ne_tgt hn2 0]
+    refine Finset.sum_pos' (fun e _ ↦ div_nonneg (localMeshStep_pos G (hn e)).le (by norm_num))
+      ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_univ 0, Or.inl rfl⟩,
+        div_pos (localMeshStep_pos G (hn 0)) (by norm_num)⟩
+  have hmul : cL * consistentMassMatrix G n hn (Sum.inl 0) (Sum.inl 0) = 0 := by linarith
+  exact (mul_pos hcL hM).ne' hmul
+
 /-- **Concrete joint intended-domain non-vacuity witness**: on `path2MetricGraph` (3 vertices,
 2 edges of lengths `1` and `2`, no self-loops, interior vertex `1` of degree `2`, uniform
 subdivision `n _ := 3` with 7 global FEM mesh nodes) with $\kappa = 1$ and $\beta = 3 / 8$:
@@ -1211,17 +1313,20 @@ subdivision `n _ := 3` with 7 global FEM mesh nodes) with $\kappa = 1$ and $\bet
    $L^{-3/8}$ with the Section 4.1 truncation limits `section4KMinus` and `section4KPlus`;
 3. `consistentMassMatrix` and `lumpedMassMatrix` are both SPD (`.PosDef`) and $1/3$-spectrally
    equivalent;
-4. `globalSchurComplement` and `neumannNeumannPreconditionerInv` (consistent and lumped) are SPD;
+4. `globalSchurComplement` and `neumannNeumannPreconditionerInv` (consistent and lumped) are SPD
+   for the Matérn-consistent weights `cI0 = balakrishnanMaternCI 1 (3 / 8) (1 / 2) 0` and
+   `cL0 = balakrishnanPaperCL (3 / 8) (1 / 2) 0`;
 5. Running 3 steps of Neumann–Neumann PCG (`preconditionedSchurCgIterate`) plus tridiagonal
    Thomas interior recovery (`recoverEdgeInteriorDisp`) and post-processing reproduces
-   `globalFemBalakrishnanOp *ᵥ W` and `globalFemLumpedBalakrishnanOp *ᵥ W` identically. -/
+   `globalFemBalakrishnanOp G n hn 1 (3 / 8) (1 / 2) K_minus K_plus *ᵥ W` and
+   `globalFemLumpedBalakrishnanOp G n hn 1 (3 / 8) (1 / 2) K_minus K_plus *ᵥ W` identically. -/
 theorem exists_joint_metricGraph_grf_dd_witness :
     let G := path2MetricGraph
     let n : Fin 2 → ℕ := fun _ ↦ 3
     let hn : ∀ e, 1 ≤ n e := fun _ ↦ by norm_num
     let _ : MeasurableSpace G.GraphL2 := borel G.GraphL2
     have : BorelSpace G.GraphL2 := ⟨rfl⟩
-    let cI0 := balakrishnanPaperCI (3 / 8) (1 / 2) 0
+    let cI0 := balakrishnanMaternCI 1 (3 / 8) (1 / 2) 0
     let cL0 := balakrishnanPaperCL (3 / 8) (1 / 2) 0
     (maternGaussianMeasure G 1 (3 / 8)).support = Set.univ ∧
     maternCovOperator G 1 (3 / 8) ∈
@@ -1248,7 +1353,7 @@ theorem exists_joint_metricGraph_grf_dd_witness :
       let K_minus := section4KMinus (1 / 2) (3 / 8)
       let K_plus := section4KPlus (1 / 2) (3 / 8)
       let uΓ_cons : ℤ → Fin 3 → ℝ := fun l ↦
-        let cI := balakrishnanPaperCI (3 / 8) (1 / 2) l
+        let cI := balakrishnanMaternCI 1 (3 / 8) (1 / 2) l
         let cL := balakrishnanPaperCL (3 / 8) (1 / 2) l
         let A := femLinearMatrix G n hn cI cL
         let Minv :=
@@ -1257,7 +1362,7 @@ theorem exists_joint_metricGraph_grf_dd_witness :
           (preconditionedSchurCgIterate Minv (globalSchurComplement A)
             (WithLp.toLp 2 (globalCondensedRhs A W)) (u₀ l) 3)
       let uΓ_lump : ℤ → Fin 3 → ℝ := fun l ↦
-        let cI := balakrishnanPaperCI (3 / 8) (1 / 2) l
+        let cI := balakrishnanMaternCI 1 (3 / 8) (1 / 2) l
         let cL := balakrishnanPaperCL (3 / 8) (1 / 2) l
         let A := femLumpedLinearMatrix G n hn cI cL
         let Minv :=
@@ -1268,23 +1373,22 @@ theorem exists_joint_metricGraph_grf_dd_witness :
       ddBalakrishnanApproxVec K_minus K_plus
           (fun l ↦ assembleQuadratureStepVec
             (fun e ↦ recoverEdgeInteriorDisp
-              (edgeLocalOperator G n e (balakrishnanPaperCI (3 / 8) (1 / 2) l)
+              (edgeLocalOperator G n e (balakrishnanMaternCI 1 (3 / 8) (1 / 2) l)
                 (balakrishnanPaperCL (3 / 8) (1 / 2) l))
               (fun i ↦ globalInteriorVec W ⟨e, i⟩) (edgeBoundaryRestrict G e (uΓ_cons l)))
             (uΓ_cons l)) =
-        globalFemBalakrishnanOp G n hn (3 / 8) (1 / 2) K_minus K_plus *ᵥ W ∧
+        globalFemBalakrishnanOp G n hn 1 (3 / 8) (1 / 2) K_minus K_plus *ᵥ W ∧
       ddBalakrishnanApproxVec K_minus K_plus
           (fun l ↦ assembleQuadratureStepVec
             (fun e ↦ recoverEdgeInteriorDisp
-              (edgeLumpedLocalOperator G n e (balakrishnanPaperCI (3 / 8) (1 / 2) l)
+              (edgeLumpedLocalOperator G n e (balakrishnanMaternCI 1 (3 / 8) (1 / 2) l)
                 (balakrishnanPaperCL (3 / 8) (1 / 2) l))
               (fun i ↦ globalInteriorVec W ⟨e, i⟩) (edgeBoundaryRestrict G e (uΓ_lump l)))
             (uΓ_lump l)) =
-        globalFemLumpedBalakrishnanOp G n hn (3 / 8) (1 / 2) K_minus K_plus *ᵥ W) := by
+        globalFemLumpedBalakrishnanOp G n hn 1 (3 / 8) (1 / 2) K_minus K_plus *ᵥ W) := by
   intro G n hn _ _ cI0 cL0
-  have hn2 : ∀ e, 2 ≤ n e := fun _ ↦ by norm_num
   have hinc := path2MetricGraph_incidHalfEdge_nonempty
-  have hcI0 : 0 < cI0 := balakrishnanPaperCI_pos (by norm_num) (by norm_num) (by norm_num) 0
+  have hcI0 : 0 < cI0 := balakrishnanMaternCI_pos 1 (by norm_num) (by norm_num) (by norm_num) 0
   have hcL0 : 0 ≤ cL0 :=
     (balakrishnanPaperCL_pos (by norm_num) (by norm_num) (by norm_num) 0).le
   refine ⟨support_maternGaussianMeasure_eq_univ G one_ne_zero (by norm_num),
@@ -1295,12 +1399,12 @@ theorem exists_joint_metricGraph_grf_dd_witness :
     spectralEquivalence_consistentMass_lumped G n hn,
     posDef_globalSchurComplement_femLinearMatrix G n hn hinc hcI0 hcL0,
     posDef_globalSchurComplement_femLumpedLinearMatrix G n hn hinc hcI0 hcL0,
-    posDef_neumannNeumannPreconditionerInv_consistent G n hn2 hinc hcI0 hcL0,
-    posDef_neumannNeumannPreconditionerInv_lumped G n hn2 hinc hcI0 hcL0,
+    posDef_neumannNeumannPreconditionerInv_consistent G n hn hinc hcI0 hcL0,
+    posDef_neumannNeumannPreconditionerInv_lumped G n hn hinc hcI0 hcL0,
     fun W u₀ ↦ ?_⟩
-  exact ⟨ddBalakrishnanApproxVec_consistent_pcg_eq_globalFem G n hn2 hinc (by norm_num)
+  exact ⟨ddBalakrishnanApproxVec_consistent_pcg_eq_globalFem G n hn hinc 1 (by norm_num)
       (by norm_num) (by norm_num) _ _ W u₀ (by simp),
-    ddBalakrishnanApproxVec_lumped_pcg_eq_globalFem G n hn2 hinc (by norm_num)
+    ddBalakrishnanApproxVec_lumped_pcg_eq_globalFem G n hn hinc 1 (by norm_num)
       (by norm_num) (by norm_num) _ _ W u₀ (by simp)⟩
 
 end ConcreteWitness

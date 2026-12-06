@@ -80,7 +80,7 @@ Citing `CC.tex` (`arXiv:2609.00299`):
   `Papers.arxiv_2609_00299.isOpen_singleton_true`,
   `Papers.arxiv_2609_00299.isClosed_singleton_false`,
   `Papers.arxiv_2609_00299.not_isOpen_singleton_false`.
--  and :
+- Section 7 (Definition 7.1, `CC.tex:1064-1078`):
   `Papers.arxiv_2609_00299.GlobalCurveSpace`, `Papers.arxiv_2609_00299.toFin`,
   `Papers.arxiv_2609_00299.toInf`, `Papers.arxiv_2609_00299.etaGlobal`,
   `Papers.arxiv_2609_00299.inftyPoint`, `Papers.arxiv_2609_00299.isOpenEmbedding_toFin`,

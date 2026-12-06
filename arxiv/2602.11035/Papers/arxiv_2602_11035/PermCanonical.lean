@@ -325,7 +325,7 @@ def Term.IsCanonicalForm (t : Term symSignature) : Prop :=
 
 /-- Characterization of `Term.IsCanonicalForm`. -/
 theorem Term.isCanonicalForm_iff (t : Term symSignature) :
-    t.IsCanonicalForm ↔ t.raw.IsCanonicalForm := Iff.rfl
+    t.IsCanonicalForm ↔ t.raw.IsCanonicalForm := by rfl
 
 private theorem isCFLayers_to_isNFLayers {k : ℕ} {t : RawTerm symSignature.Gen}
     (h : t.IsCFLayers k) :
@@ -1015,7 +1015,12 @@ def literalInterpPerm : (t : RawTerm symSignature.Gen) → t.WellFormed symSigna
 def literalInterp (t : Term symSignature) : PermObj :=
   ⟨t.dom, literalInterpPerm t.raw t.wf⟩
 
-private def literalEvalWire : RawTerm symSignature.Gen → ℕ → ℕ
+/-- First component (wire count) of `literalInterp t`. -/
+theorem literalInterp_fst (t : Term symSignature) : (literalInterp t).1 = t.dom := by rfl
+
+/-- Direct `ℕ → ℕ` wire-tracing semantics of the verbatim `main.tex:642` formula. -/
+@[expose]
+def literalEvalWire : RawTerm symSignature.Gen → ℕ → ℕ
   | .id _, i => i
   | .gen g, i => if i < g.2 then g.1 + i else i - g.2
   | .seq u v, i => literalEvalWire v (literalEvalWire u i)
@@ -1023,7 +1028,8 @@ private def literalEvalWire : RawTerm symSignature.Gen → ℕ → ℕ
     if i < u.dom symSignature then literalEvalWire u i
     else u.dom symSignature + literalEvalWire v (i - u.dom symSignature)
 
-private theorem literalInterpPerm_val_eq_evalWire :
+/-- `literalInterpPerm` agrees pointwise on `Fin (t.dom symSignature)` with `literalEvalWire`. -/
+theorem literalInterpPerm_val_eq_evalWire :
     ∀ (t : RawTerm symSignature.Gen) (hwf : t.WellFormed symSignature)
       (i : Fin (t.dom symSignature)),
       (literalInterpPerm t hwf i).val = literalEvalWire t i.val
@@ -1059,7 +1065,8 @@ private theorem literalInterpPerm_val_eq_evalWire :
     · exact literalInterpPerm_val_eq_evalWire u hu ⟨i'.val, h⟩
     · rw [literalInterpPerm_val_eq_evalWire v hv]
 
-private theorem literalInterpPerm_term_val (t : Term symSignature) (i : Fin t.dom) :
+/-- `literalInterpPerm` on a `Term symSignature` agrees pointwise with `literalEvalWire`. -/
+theorem literalInterpPerm_term_val (t : Term symSignature) (i : Fin t.dom) :
     (literalInterpPerm t.raw t.wf i).val = literalEvalWire t.raw i.val :=
   literalInterpPerm_val_eq_evalWire t.raw t.wf i
 

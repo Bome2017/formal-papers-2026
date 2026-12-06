@@ -15,14 +15,14 @@ public import Papers.arxiv_2604_19134.KnnGraph
 /-!
 # Eigenvectors of $T_{\sigma_a}$ and Boundary Images on $K_{n,n}$
 
-Formalizes the principal eigenvector $\mathbf{f}$ (`\eqref{0908-1}`), the remaining non-zero and
-zero eigenvalue branches of $T_{\sigma_a}$ in Theorem 5.3, and Lemma 5.5 from Section 5 of Sho
-Kubota and Kiyoto Yoshino, *Arc search in graphs via
-Szegedy walks* (`arXiv:2604.19134v1`, `main_02.tex`).
+Formalizes the principal eigenvector $\mathbf{f}$ (Eq. (5.1) at `main_02.tex:754`), the remaining
+non-zero and zero eigenvalue branches of $T_{\sigma_a}$ in Theorem 5.3, and Lemma 5.5 from Section 5
+of Sho Kubota and Kiyoto Yoshino, *Arc search in graphs via Szegedy walks* (`arXiv:2604.19134v1`,
+`main_02.tex`).
 
 ## Main declarations
 
-- **Principal eigenvector $\mathbf{f}$ (`\eqref{0908-1}`)**: `knnPrincipalEigenvectorReal`,
+- **Principal eigenvector $\mathbf{f}$ (Eq. (5.1))**: `knnPrincipalEigenvectorReal`,
   `knnPrincipalEigenvector`, `sum_norm_sq_knnPrincipalEigenvector_eq_one`,
   `discriminantMatrix_knnGraph_mulVec_knnPrincipalEigenvector`.
 - **Remaining eigenspaces of $T_{\sigma_a}$**: `knnBipartiteSignFlip`,
@@ -37,8 +37,8 @@ Szegedy walks* (`arXiv:2604.19134v1`, `main_02.tex`).
 
 ## Source correspondence
 
-- Section 5 (`main_02.tex`, lines 744–825): Theorem 5.3 (`\label{0908-3}`, `\eqref{0908-1}`)
-  eigenvector equations and Lemma 5.5.
+- Section 5 (`main_02.tex:744–825`): Theorem 5.3 and Eq. (5.1) (`main_02.tex:744–768`)
+  eigenvector equations and Lemma 5.5 (`main_02.tex:794–824`).
 
 ## Formalization Notes
 
@@ -59,6 +59,7 @@ section Eigenbranches
 $T_{\sigma_a}$ associated with the largest eigenvalue $\lambda(n)$:
 $\mathbf{f}_x = \frac{1}{\sqrt{\Delta - n\sqrt{\Delta}}} \frac{-n + \sqrt{\Delta}}{2}$ if
 $x \in \{o(a), t(a)\}$, and $\frac{1}{\sqrt{\Delta - n\sqrt{\Delta}}}$ otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnPrincipalEigenvectorReal {n : ℕ} (a : (knnGraph n).Dart)
     (x : Fin n ⊕ Fin n) : ℝ :=
   (1 / Real.sqrt (knnDiscriminant n - (n : ℝ) * Real.sqrt (knnDiscriminant n))) *
@@ -73,6 +74,7 @@ theorem knnPrincipalEigenvectorReal_def {n : ℕ} (a : (knnGraph n).Dart) (x : F
 
 /-- The complex-valued normalized principal eigenvector $\mathbf{f} \in \mathbb{C}^{V(K_{n,n})}$
 of $T_{\sigma_a}$ associated with the largest eigenvalue $\lambda(n)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnPrincipalEigenvector {n : ℕ} (a : (knnGraph n).Dart)
     (x : Fin n ⊕ Fin n) : ℂ :=
   (knnPrincipalEigenvectorReal a x : ℂ)
@@ -191,6 +193,7 @@ theorem discriminantMatrix_knnGraph_mulVec_knnPrincipalEigenvector
 
 /-- Bipartite sign-flip involutive operator on `Fin n ⊕ Fin n → ℂ` preserving the left partite set
 and negating the right partite set. -/
+@[nolint defsWithUnderscore]
 def knnBipartiteSignFlip {n : ℕ} (v : Fin n ⊕ Fin n → ℂ) : Fin n ⊕ Fin n → ℂ
   | Sum.inl i => v (Sum.inl i)
   | Sum.inr j => -v (Sum.inr j)
@@ -229,6 +232,7 @@ theorem discriminantMatrix_knnGraph_mulVec_bipartiteSignFlip_principal
 
 /-- Eigenvector of $T_{\sigma_a}$ on $K_{n,n}$ associated with the positive non-principal
 eigenvalue $\mu(n) = \frac{-(n - 2) + \sqrt{\Delta(n)}}{2n}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnSecondEigenvector {n : ℕ} (a : (knnGraph n).Dart) : Fin n ⊕ Fin n → ℂ
   | Sum.inl i =>
     if i = knnDartLeft a then (((-(n : ℝ) - Real.sqrt (knnDiscriminant n)) / 2 : ℝ) : ℂ) else 1

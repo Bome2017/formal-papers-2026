@@ -78,16 +78,16 @@ results from Gabriel Istrate's paper *"On the Cauchy-Hamel Continuity of Real Fu
 * `first_results.tex` (lines 5–110):
   `thomae`, `sinInvOrZero`, `unitStep`, and `baireClassOne_candidate_failures`.
 * `s05_baire.tex` (lines 5–84):
-  `\label{lemma:cont}` (`mem_closure_of_continuousAt_of_mem_closure_preimage`),
+  Lemma 5.2 (`mem_closure_of_continuousAt_of_mem_closure_preimage`),
   `continuous_of_isBaireClassOne_of_isLocallyAlmostContinuous`, and corollaries.
 * `s06_darboux.tex` (lines 8–32):
-  `IsUnifLimDarboux.uIoo_subset_closure_image_Ioo`, `\label{prop:6.4}`
+  `IsUnifLimDarboux.uIoo_subset_closure_image_Ioo`, Theorem 6.1
   (`exists_isTauHContinuous_not_isUnifLimDarboux`), `exists_isTauQContinuous_not_isUnifLimDarboux`,
   `exists_isLocallyAlmostContinuous_not_isUnifLimDarboux`.
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_16942
 
@@ -553,6 +553,7 @@ section FirstResultsCandidates
 
 /-- Thomae's function (the popcorn function): `1 / q.den` at a rational `x = q`, and `0` at every
 irrational `x`. -/
+@[expose]
 noncomputable def thomae (x : ℝ) : ℝ :=
   let _ := Classical.propDecidable
   if hx : ∃ q : ℚ, (q : ℝ) = x then (1 : ℝ) / (hx.choose.den : ℝ) else 0
@@ -842,6 +843,7 @@ theorem exists_isBaireClassOne_not_continuous_isGraphContinuous :
 
 /-- The topologist's sine curve completed by `0` at `0`: `sin (1 / x)` for `x ≠ 0` and `0` at
 `0`. -/
+@[expose]
 noncomputable def sinInvOrZero (x : ℝ) : ℝ :=
   if x = 0 then 0 else Real.sin (1 / x)
 
@@ -987,6 +989,7 @@ theorem exists_isBaireClassOne_not_continuous_isSymmetric :
     sinInvOrZero_isSymmetric⟩
 
 /-- The unit step function: `0` for `x < 0` and `1` for `0 ≤ x`. -/
+@[expose]
 noncomputable def unitStep (x : ℝ) : ℝ :=
   if x < 0 then 0 else 1
 

@@ -623,16 +623,86 @@ theorem densityMean_pos_siadg {d : ℕ} {TSet : Set (EuclideanSpace ℝ (Fin 2))
   exact div_pos (siadg_zero_pBeta_pos hTSet hA hρ₁ hρ₂ hT₁ hT₂ hmem hconv)
     (siadg_zero_gBeta_pos hTSet hA hρ₁ hρ₂ hT₁ hT₂ hmem hconv)
 
+private lemma contDiffOn_consSpecificInternalEnergy_of_pos
+    {U : Set (EuclideanSpace ℝ (Fin 3))} (hU : ∀ u ∈ U, 0 < consDensity u) :
+    ContDiffOn ℝ 1 (consSpecificInternalEnergy (d := 1)) U := by
+  have heq_fun : (consSpecificInternalEnergy (d := 1)) =
+      fun u ↦ (consTotalEnergy u - consKineticEnergy u) / consDensity u := by
+    ext u
+    rw [consSpecificInternalEnergy_apply, consTotalEnergy_eq_internal_add_kinetic u]
+    ring
+  rw [heq_fun]
+  exact ((contDiff_consTotalEnergy.contDiffOn.of_le (by simp)).sub
+    ((contDiffOn_consKineticEnergy.mono fun u hu ↦ (hU u hu).ne').of_le
+      (by simp))).div (contDiff_consDensity.contDiffOn.of_le (by simp))
+    fun u hu ↦ (hU u hu).ne'
+
+private lemma partialSpace_zero_vec2_eq_hasDerivAt {g : EuclideanSpace ℝ (Fin 2) → ℝ}
+    {ρ T v : ℝ} (hg : DifferentiableAt ℝ g (vec2 ρ T))
+    (hd : HasDerivAt (fun r ↦ g (vec2 r T)) v ρ) : partialSpace 0 g (vec2 ρ T) = v := by
+  have hline : HasDerivAt (fun r ↦ vec2 r T) (EuclideanSpace.single (0 : Fin 2) 1) ρ := by
+    have hfun : (fun r ↦ vec2 r T) =
+        fun r ↦ r • EuclideanSpace.single (0 : Fin 2) 1 +
+          T • EuclideanSpace.single (1 : Fin 2) 1 := by
+      ext r j; fin_cases j <;> simp
+    rw [hfun]
+    simpa using ((hasDerivAt_id' ρ).smul_const
+      (EuclideanSpace.single (0 : Fin 2) (1 : ℝ))).add_const
+        (T • EuclideanSpace.single (1 : Fin 2) (1 : ℝ))
+  have hcomp := hg.hasFDerivAt.comp_hasDerivAt ρ hline
+  change HasDerivAt (fun r ↦ g (vec2 r T)) _ ρ at hcomp
+  rw [partialSpace_apply, ← hcomp.deriv, hd.deriv]
+
+private lemma partialSpace_one_vec2_eq_hasDerivAt {g : EuclideanSpace ℝ (Fin 2) → ℝ}
+    {ρ T v : ℝ} (hg : DifferentiableAt ℝ g (vec2 ρ T))
+    (hd : HasDerivAt (fun t ↦ g (vec2 ρ t)) v T) : partialSpace 1 g (vec2 ρ T) = v := by
+  have hline : HasDerivAt (fun t ↦ vec2 ρ t) (EuclideanSpace.single (1 : Fin 2) 1) T := by
+    have hfun : (fun t ↦ vec2 ρ t) =
+        fun t ↦ ρ • EuclideanSpace.single (0 : Fin 2) 1 +
+          t • EuclideanSpace.single (1 : Fin 2) 1 := by
+      ext t j; fin_cases j <;> simp
+    rw [hfun]
+    simpa using (((hasDerivAt_id' T).smul_const
+      (EuclideanSpace.single (1 : Fin 2) (1 : ℝ))).const_add
+        (ρ • EuclideanSpace.single (0 : Fin 2) (1 : ℝ)))
+  have hcomp := hg.hasFDerivAt.comp_hasDerivAt T hline
+  change HasDerivAt (fun t ↦ g (vec2 ρ t)) _ T at hcomp
+  rw [partialSpace_apply, ← hcomp.deriv, hd.deriv]
+
+private lemma differentiableAt_partialSpace_of_contDiffAt_two
+    {g : EuclideanSpace ℝ (Fin 2) → ℝ} {τ : EuclideanSpace ℝ (Fin 2)} (i : Fin 2)
+    (hAt : ContDiffAt ℝ 2 g τ) : DifferentiableAt ℝ (partialSpace i g) τ := by
+  have hfun : partialSpace i g =
+      (ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single i (1 : ℝ))) ∘ fderiv ℝ g :=
+    funext fun w ↦ partialSpace_apply i g w
+  rw [hfun]
+  exact ((ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single i
+    (1 : ℝ))).contDiff.contDiffAt.comp τ (hAt.fderiv_right (m := 1) (by norm_num))).differentiableAt
+    one_ne_zero
+
 /-- Counterexample for Proposition 3 under mere convexity: `prop_prfs.tex:42,50` uses strict
-convexity `∂²A/∂(1/ρ)² > 0`. For `A(τ) = -(τ 0)⁻¹` (`= -1/ρ`) on `{τ | 0 < τ 0 ∧ 0 < τ 1}`,
-`A` is smooth with positive pressure `p = 1 > 0` everywhere and convex (affine) in `v = 1/ρ`, yet
-`∂²A/∂v² = 0` causes both `siadg` density-components to vanish, giving `densityMean = 0` (`0/0 = 0`
-under totalized division). -/
+convexity `∂²A/∂(1/ρ)² > 0`. For `A(τ) = -(τ 1) * (τ 0)⁻¹ - (τ 1) * log (τ 1)` (`= -T/ρ - T log T`)
+on the open physical domain `U = {u | 0 < consDensity u ∧ 0 < consInternalEnergyDensity u}` and
+`T(u) = (E - k)/ρ`, `A` is `C^∞` with `e = T`, `∂e/∂T = 1 > 0`, `p = T > 0`, `∂²A/∂T² = -1/T ≠ 0`,
+`c² = T/ρ² > 0`, and affine (hence convex) in `v = 1/ρ`, yet `∂²A/∂v² = 0` causes both `siadg`
+density-components to vanish even for distinct densities `consDensity u₁ ≠ consDensity u₂`,
+giving `densityMean = 0` (`0/0 = 0` under totalized division). -/
 theorem prop3_densityMean_pos_counterexample_convex :
-    ∃ (TSet : Set (EuclideanSpace ℝ (Fin 2))) (A : EuclideanSpace ℝ (Fin 2) → ℝ)
-      (T : EuclideanSpace ℝ (Fin 3) → ℝ) (u₁ u₂ : EuclideanSpace ℝ (Fin 3)),
-      IsOpen TSet ∧ ContDiffOn ℝ (⊤ : WithTop ℕ∞) A TSet ∧
+    ∃ (U : Set (EuclideanSpace ℝ (Fin 3))) (TSet : Set (EuclideanSpace ℝ (Fin 2)))
+      (A : EuclideanSpace ℝ (Fin 2) → ℝ) (T : EuclideanSpace ℝ (Fin 3) → ℝ)
+      (u₁ u₂ : EuclideanSpace ℝ (Fin 3)),
+      IsOpen U ∧ IsOpen TSet ∧ ContDiffOn ℝ (⊤ : WithTop ℕ∞) A TSet ∧
+      u₁ ∈ U ∧ u₂ ∈ U ∧ consDensity u₁ ≠ consDensity u₂ ∧
+      (∀ u ∈ U, 0 < consDensity u ∧ 0 < T u) ∧
+      ContDiffOn ℝ 1 T U ∧
+      (∀ u ∈ U, vec2 (consDensity u) (T u) ∈ TSet) ∧
+      (∀ u ∈ U, consInternalEnergyDensity u =
+        consDensity u * helmholtzInternalEnergy A (vec2 (consDensity u) (T u))) ∧
       (∀ τ ∈ TSet, 0 < helmholtzPressure A τ) ∧
+      (∀ τ ∈ TSet,
+        0 < deriv (fun t ↦ helmholtzInternalEnergy A (vec2 (τ.ofLp 0) t)) (τ.ofLp 1)) ∧
+      (∀ τ ∈ TSet, partialSpace 1 (partialSpace 1 A) τ ≠ 0) ∧
+      (∀ τ ∈ TSet, 0 < helmholtzSoundSpeedSq A τ) ∧
       (∀ temp : ℝ, ConvexOn ℝ (Set.Ioi 0) (specificVolumeHelmholtz A temp)) ∧
       0 < consDensity u₁ ∧ 0 < consDensity u₂ ∧ 0 < T u₁ ∧ 0 < T u₂ ∧
       (∀ ρ ∈ Set.uIcc (consDensity u₁) (consDensity u₂),
@@ -641,78 +711,233 @@ theorem prop3_densityMean_pos_counterexample_convex :
       (siadg (gBetaOfRhoBeta A) (rhoBetaOfState T u₁) (rhoBetaOfState T u₂)).ofLp 0 = 0 ∧
       densityMean (siadg (pBetaOfRhoBeta A)) (siadg (gBetaOfRhoBeta A)) T u₁ u₂ = 0 ∧
       ¬ 0 < densityMean (siadg (pBetaOfRhoBeta A)) (siadg (gBetaOfRhoBeta A)) T u₁ u₂ := by
-  let A : EuclideanSpace ℝ (Fin 2) → ℝ := fun τ ↦ -(τ.ofLp 0)⁻¹
-  let T : EuclideanSpace ℝ (Fin 3) → ℝ := fun _ ↦ 1
+  let A : EuclideanSpace ℝ (Fin 2) → ℝ :=
+    fun τ ↦ -τ.ofLp 1 * (τ.ofLp 0)⁻¹ - τ.ofLp 1 * Real.log (τ.ofLp 1)
+  let T : EuclideanSpace ℝ (Fin 3) → ℝ := consSpecificInternalEnergy
   let u₁ : EuclideanSpace ℝ (Fin 3) := consVec 1 0 1
   let u₂ : EuclideanSpace ℝ (Fin 3) := consVec 2 0 1
   have hA_smooth : ContDiffOn ℝ (⊤ : WithTop ℕ∞) A posThermoDomain :=
-    ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).contDiff.contDiffOn.inv
-      fun (τ : EuclideanSpace ℝ (Fin 2)) (hτ : τ ∈ posThermoDomain) ↦ hτ.1.ne').neg
+    ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).contDiff.contDiffOn.neg.mul
+      ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).contDiff.contDiffOn.inv
+        fun (τ : EuclideanSpace ℝ (Fin 2)) (hτ : τ ∈ posThermoDomain) ↦ hτ.1.ne')).sub
+      ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).contDiff.contDiffOn.mul
+        (contDiffOn_log_coord 1))
+  have hA_C2 : ContDiffOn ℝ 2 A posThermoDomain := hA_smooth.of_le (by simp)
+  have hT_C1 : ContDiffOn ℝ 1 T posPhysicalStates :=
+    contDiffOn_consSpecificInternalEnergy_of_pos fun _ hu ↦ hu.1
+  have he_val : ∀ ρ temp : ℝ, ρ ≠ 0 → temp ≠ 0 →
+      helmholtzInternalEnergy A (vec2 ρ temp) = temp := by
+    intro ρ temp hρ htemp
+    have hpart := helmholtz_counterexample_partials (vec2 ρ temp)
+      (by rw [vec2_zero]; exact hρ) (by rw [vec2_one]; exact htemp)
+    rw [helmholtzInternalEnergy_apply, hpart.2]
+    simp only [A, vec2_zero, vec2_one]
+    ring
+  have heq : ∀ u ∈ posPhysicalStates, consInternalEnergyDensity u =
+      consDensity u * helmholtzInternalEnergy A (vec2 (consDensity u) (T u)) := by
+    intro u hu
+    obtain ⟨hρu, hTu⟩ := pos_density_temp_of_mem hu
+    rw [he_val (consDensity u) (T u) hρu.ne' hTu.ne',
+      show T u = consInternalEnergyDensity u / consDensity u from
+        consSpecificInternalEnergy_apply u,
+      mul_div_cancel₀ _ hρu.ne']
+  have hp_pos : ∀ τ ∈ posThermoDomain, 0 < helmholtzPressure A τ := by
+    intro τ hτ
+    have hpart := helmholtz_counterexample_partials τ hτ.1.ne' hτ.2.ne'
+    rw [helmholtzPressure_apply, hpart.1]
+    have hp_eq : τ.ofLp 0 ^ 2 * (τ.ofLp 1 * (τ.ofLp 0 ^ 2)⁻¹) = τ.ofLp 1 := by
+      field_simp [hτ.1.ne']
+    rw [hp_eq]
+    exact hτ.2
+  have hde_pos : ∀ τ ∈ posThermoDomain,
+      0 < deriv (fun t ↦ helmholtzInternalEnergy A (vec2 (τ.ofLp 0) t)) (τ.ofLp 1) := by
+    intro τ hτ
+    have hev : (fun t ↦ helmholtzInternalEnergy A (vec2 (τ.ofLp 0) t)) =ᶠ[nhds (τ.ofLp 1)] id := by
+      filter_upwards [isOpen_Ioi.mem_nhds hτ.2] with t ht
+      exact he_val (τ.ofLp 0) t hτ.1.ne' ht.ne'
+    rw [hev.deriv_eq, deriv_id]
+    exact zero_lt_one
+  have hpart0_eq : ∀ {ρ temp : ℝ}, 0 < ρ → 0 < temp →
+      partialSpace 0 A (vec2 ρ temp) = temp * (ρ ^ 2)⁻¹ := by
+    intro ρ temp hρ htemp
+    have hpart := helmholtz_counterexample_partials (vec2 ρ temp)
+      (by simpa [vec2_zero] using hρ.ne') (by simpa [vec2_one] using htemp.ne')
+    simpa [A, vec2_zero, vec2_one] using hpart.1
+  have hpart1_eq : ∀ {ρ temp : ℝ}, 0 < ρ → 0 < temp →
+      partialSpace 1 A (vec2 ρ temp) = -ρ⁻¹ - (Real.log temp + 1) := by
+    intro ρ temp hρ htemp
+    have hpart := helmholtz_counterexample_partials (vec2 ρ temp)
+      (by simpa [vec2_zero] using hρ.ne') (by simpa [vec2_one] using htemp.ne')
+    simpa [A, vec2_zero, vec2_one] using hpart.2
+  have hATT_eq : ∀ τ ∈ posThermoDomain,
+      partialSpace 1 (partialSpace 1 A) τ = -(τ.ofLp 1)⁻¹ := by
+    intro τ hτ
+    have hAt : ContDiffAt ℝ 2 A (vec2 (τ.ofLp 0) (τ.ofLp 1)) := by
+      rw [vec2_eta]
+      exact hA_C2.contDiffAt (isOpen_posThermoDomain.mem_nhds hτ)
+    have hdiff1 := differentiableAt_partialSpace_of_contDiffAt_two 1 hAt
+    have hev : (fun t ↦ partialSpace 1 A (vec2 (τ.ofLp 0) t)) =ᶠ[nhds (τ.ofLp 1)]
+        fun t ↦ -(τ.ofLp 0)⁻¹ - (Real.log t + 1) := by
+      filter_upwards [isOpen_Ioi.mem_nhds hτ.2] with t ht
+      exact hpart1_eq hτ.1 ht
+    have hd : HasDerivAt (fun t ↦ partialSpace 1 A (vec2 (τ.ofLp 0) t)) (-(τ.ofLp 1)⁻¹)
+        (τ.ofLp 1) := by
+      have h1 := ((hasDerivAt_const (τ.ofLp 1) (-(τ.ofLp 0)⁻¹)).fun_sub
+        ((Real.hasDerivAt_log hτ.2.ne').fun_add (hasDerivAt_const (τ.ofLp 1) (1 : ℝ))))
+      refine (h1.congr_deriv ?_).congr_of_eventuallyEq hev
+      ring
+    have hres := partialSpace_one_vec2_eq_hasDerivAt hdiff1 hd
+    rwa [vec2_eta] at hres
+  have hATT_ne : ∀ τ ∈ posThermoDomain, partialSpace 1 (partialSpace 1 A) τ ≠ 0 := by
+    intro τ hτ
+    rw [hATT_eq τ hτ]
+    exact neg_ne_zero.mpr (inv_ne_zero hτ.2.ne')
+  have hc2_pos : ∀ τ ∈ posThermoDomain, 0 < helmholtzSoundSpeedSq A τ := by
+    intro τ hτ
+    have hAt : ContDiffAt ℝ 2 A (vec2 (τ.ofLp 0) (τ.ofLp 1)) := by
+      rw [vec2_eta]
+      exact hA_C2.contDiffAt (isOpen_posThermoDomain.mem_nhds hτ)
+    have hdiff0 := differentiableAt_partialSpace_of_contDiffAt_two 0 hAt
+    have h00 : partialSpace 0 (partialSpace 0 A) τ = -2 * τ.ofLp 1 * (τ.ofLp 0 ^ 3)⁻¹ := by
+      have hev : (fun r ↦ partialSpace 0 A (vec2 r (τ.ofLp 1))) =ᶠ[nhds (τ.ofLp 0)]
+          fun r ↦ τ.ofLp 1 * (r ^ 2)⁻¹ := by
+        filter_upwards [isOpen_Ioi.mem_nhds hτ.1] with r hr
+        exact hpart0_eq hr hτ.2
+      have hinv2 : HasDerivAt (fun r : ℝ ↦ (r ^ 2)⁻¹) (-2 * (τ.ofLp 0 ^ 3)⁻¹) (τ.ofLp 0) := by
+        have hi := ((hasDerivAt_id' (τ.ofLp 0)).fun_pow 2).inv (pow_ne_zero 2 hτ.1.ne')
+        refine hi.congr_deriv ?_
+        norm_num; field_simp [hτ.1.ne']
+      have hd : HasDerivAt (fun r ↦ partialSpace 0 A (vec2 r (τ.ofLp 1)))
+          (-2 * τ.ofLp 1 * (τ.ofLp 0 ^ 3)⁻¹) (τ.ofLp 0) := by
+        refine ((hinv2.const_mul (τ.ofLp 1)).congr_deriv ?_).congr_of_eventuallyEq hev
+        ring
+      have hres := partialSpace_zero_vec2_eq_hasDerivAt hdiff0 hd
+      rwa [vec2_eta] at hres
+    have h10 : partialSpace 1 (partialSpace 0 A) τ = (τ.ofLp 0 ^ 2)⁻¹ := by
+      have hev : (fun t ↦ partialSpace 0 A (vec2 (τ.ofLp 0) t)) =ᶠ[nhds (τ.ofLp 1)]
+          fun t ↦ t * (τ.ofLp 0 ^ 2)⁻¹ := by
+        filter_upwards [isOpen_Ioi.mem_nhds hτ.2] with t ht
+        exact hpart0_eq hτ.1 ht
+      have hd : HasDerivAt (fun t ↦ partialSpace 0 A (vec2 (τ.ofLp 0) t)) ((τ.ofLp 0 ^ 2)⁻¹)
+          (τ.ofLp 1) := by
+        have h1 := (hasDerivAt_id' (τ.ofLp 1)).mul_const ((τ.ofLp 0 ^ 2)⁻¹)
+        refine (h1.congr_deriv ?_).congr_of_eventuallyEq hev
+        ring
+      have hres := partialSpace_one_vec2_eq_hasDerivAt hdiff0 hd
+      rwa [vec2_eta] at hres
+    rw [helmholtzSoundSpeedSq_apply, (helmholtz_counterexample_partials τ hτ.1.ne' hτ.2.ne').1,
+      h00, h10, hATT_eq τ hτ]
+    have hsimp : 2 * τ.ofLp 0 * (τ.ofLp 1 * (τ.ofLp 0 ^ 2)⁻¹) +
+        τ.ofLp 0 ^ 2 * (-2 * τ.ofLp 1 * (τ.ofLp 0 ^ 3)⁻¹) -
+        (τ.ofLp 0 * (τ.ofLp 0 ^ 2)⁻¹) ^ 2 / -(τ.ofLp 1)⁻¹ = τ.ofLp 1 / τ.ofLp 0 ^ 2 := by
+      have h0 := hτ.1.ne'; have h1 := hτ.2.ne'
+      field_simp; ring
+    rw [hsimp]
+    exact div_pos hτ.2 (sq_pos_of_pos hτ.1)
   have hconv : ∀ temp : ℝ, ConvexOn ℝ (Set.Ioi 0) (specificVolumeHelmholtz A temp) := by
     intro temp
-    have hneg : specificVolumeHelmholtz A temp = fun v ↦ -v := by
+    have haff : specificVolumeHelmholtz A temp =
+        fun v ↦ -temp * v - temp * Real.log temp := by
       ext v
       rw [specificVolumeHelmholtz_apply]
-      simp [A, vec2_zero]
-    rw [hneg]
-    exact ⟨convex_Ioi (0 : ℝ),
-      fun x _ y _ a b _ _ _ ↦ by simp only [smul_eq_mul]; linarith⟩
+      simp [A, vec2_zero, vec2_one]
+    rw [haff]
+    refine ⟨convex_Ioi (0 : ℝ), fun x _ y _ a b _ _ hab ↦ ?_⟩
+    simp only [smul_eq_mul]
+    have hlin : a * (-temp * x - temp * Real.log temp) +
+          b * (-temp * y - temp * Real.log temp) =
+        -temp * (a * x + b * y) - temp * Real.log temp := by
+      calc a * (-temp * x - temp * Real.log temp) +
+            b * (-temp * y - temp * Real.log temp)
+          = -temp * (a * x + b * y) - (a + b) * (temp * Real.log temp) := by ring
+        _ = -temp * (a * x + b * y) - temp * Real.log temp := by rw [hab, one_mul]
+    exact le_of_eq hlin.symm
+  have hu₁_mem : u₁ ∈ posPhysicalStates := by
+    have hkin : consKineticEnergy u₁ = 0 := by
+      rw [consKineticEnergy_eq_div, consMomentum_consVec, norm_zero]; norm_num
+    have htot := consTotalEnergy_eq_internal_add_kinetic u₁
+    rw [consTotalEnergy_consVec, hkin] at htot
+    exact ⟨by rw [consDensity_consVec]; norm_num, by linarith⟩
+  have hu₂_mem : u₂ ∈ posPhysicalStates := by
+    have hkin : consKineticEnergy u₂ = 0 := by
+      rw [consKineticEnergy_eq_div, consMomentum_consVec, norm_zero]; norm_num
+    have htot := consTotalEnergy_eq_internal_add_kinetic u₂
+    rw [consTotalEnergy_consVec, hkin] at htot
+    exact ⟨by rw [consDensity_consVec]; norm_num, by linarith⟩
+  have hρ_ne : consDensity u₁ ≠ consDensity u₂ := by
+    rw [consDensity_consVec, consDensity_consVec]; norm_num
+  have hT₁_eq : T u₁ = 1 := by
+    have hkin : consKineticEnergy u₁ = 0 := by
+      rw [consKineticEnergy_eq_div, consMomentum_consVec, norm_zero]; norm_num
+    have htot := consTotalEnergy_eq_internal_add_kinetic u₁
+    rw [consTotalEnergy_consVec, hkin] at htot
+    rw [show T u₁ = consInternalEnergyDensity u₁ / consDensity u₁ from
+      consSpecificInternalEnergy_apply u₁, consDensity_consVec]
+    linarith
+  have hT₂_eq : T u₂ = 1 / 2 := by
+    have hkin : consKineticEnergy u₂ = 0 := by
+      rw [consKineticEnergy_eq_div, consMomentum_consVec, norm_zero]; norm_num
+    have htot := consTotalEnergy_eq_internal_add_kinetic u₂
+    rw [consTotalEnergy_consVec, hkin] at htot
+    rw [show T u₂ = consInternalEnergyDensity u₂ / consDensity u₂ from
+      consSpecificInternalEnergy_apply u₂, consDensity_consVec]
+    linarith
   have hmem : ∀ ρ ∈ Set.uIcc (consDensity u₁) (consDensity u₂),
       vec2 ρ (T u₁) ∈ posThermoDomain ∧ vec2 ρ (T u₂) ∈ posThermoDomain := by
     intro ρ hρ
     rw [consDensity_consVec, consDensity_consVec, Set.uIcc_of_le (by norm_num)] at hρ
-    exact ⟨⟨by simp [vec2_zero]; linarith [hρ.1], by simp [vec2_one, T]⟩,
-      ⟨by simp [vec2_zero]; linarith [hρ.1], by simp [vec2_one, T]⟩⟩
-  have hpartialA : ∀ τ : EuclideanSpace ℝ (Fin 2), τ.ofLp 0 ≠ 0 →
-      partialSpace 0 A τ = (τ.ofLp 0 ^ 2)⁻¹ := by
-    intro τ hτ₀
-    have hfd : HasFDerivAt A _ τ :=
-      ((hasFDerivAt_inv hτ₀).comp τ (hasFDerivAt_proj_apply 0 τ)).neg
-    rw [partialSpace_apply, hfd.fderiv]
-    simp
-  have hp_pos : ∀ τ ∈ posThermoDomain, 0 < helmholtzPressure A τ := by
-    intro τ hτ
-    rw [helmholtzPressure_apply, hpartialA τ hτ.1.ne']
-    have hp_eq : τ 0 ^ 2 * (τ.ofLp 0 ^ 2)⁻¹ = 1 :=
-      mul_inv_cancel₀ (pow_ne_zero 2 hτ.1.ne')
-    rw [hp_eq]
-    norm_num
-  have hpBeta_const : ∀ ρ : ℝ, ρ ≠ 0 → pBetaOfRhoBeta A (vec2 ρ 1) = 1 := by
-    intro ρ hρ
-    rw [pBetaOfRhoBeta_apply, rhoBetaToRhoT_vec2, inv_one, helmholtzPressure_apply,
-      hpartialA (vec2 ρ 1) (by simpa [vec2_zero] using hρ)]
-    simp only [vec2_zero, vec2_one]
+    exact ⟨⟨by simp [vec2_zero]; linarith [hρ.1], by simp [vec2_one, hT₁_eq]⟩,
+      ⟨by simp [vec2_zero]; linarith [hρ.1], by simp [vec2_one, hT₂_eq]⟩⟩
+  have hpBeta_const : ∀ z ∈ posThermoDomain, pBetaOfRhoBeta A z = 1 := by
+    intro z hz
+    have hpart := helmholtz_counterexample_partials (rhoBetaToRhoT z)
+      (by simp [rhoBetaToRhoT_zero, hz.1.ne'])
+      (by simp [rhoBetaToRhoT_one, (inv_pos.mpr hz.2).ne'])
+    rw [pBetaOfRhoBeta_apply, helmholtzPressure_apply, hpart.1]
+    simp only [rhoBetaToRhoT_zero, rhoBetaToRhoT_one]
+    have hz0 := hz.1.ne'; have hz1 := hz.2.ne'
     field_simp
-  have hgBeta_zero : ∀ ρ : ℝ, ρ ≠ 0 → gBetaOfRhoBeta A (vec2 ρ 1) = 0 := by
-    intro ρ hρ
-    rw [gBetaOfRhoBeta_apply, rhoBetaToRhoT_vec2, inv_one, helmholtzGibbs_apply,
-      hpartialA (vec2 ρ 1) (by simpa [vec2_zero] using hρ)]
-    simp only [A, vec2_zero, vec2_one]
+  have hgBeta_eq : ∀ z ∈ posThermoDomain, gBetaOfRhoBeta A z = Real.log (z.ofLp 1) := by
+    intro z hz
+    have hpart := helmholtz_counterexample_partials (rhoBetaToRhoT z)
+      (by simp [rhoBetaToRhoT_zero, hz.1.ne'])
+      (by simp [rhoBetaToRhoT_one, (inv_pos.mpr hz.2).ne'])
+    rw [gBetaOfRhoBeta_apply, helmholtzGibbs_apply, hpart.1]
+    simp only [A, rhoBetaToRhoT_zero, rhoBetaToRhoT_one, Real.log_inv]
+    have hz0 := hz.1.ne'; have hz1 := hz.2.ne'
     field_simp
     ring
   have hsiadg_P :
       (siadg (pBetaOfRhoBeta A) (rhoBetaOfState T u₁) (rhoBetaOfState T u₂)).ofLp 0 = 0 := by
     rw [rhoBetaOfState_apply, rhoBetaOfState_apply, consDensity_consVec, consDensity_consVec,
-      siadg_zero_apply]
-    dsimp only [T]
+      hT₁_eq, hT₂_eq, siadg_zero_apply]
     simp only [vec2_zero, vec2_one, inv_one]
-    rw [ite_eq_right_iff.mpr fun h ↦ by norm_num at h, hpBeta_const 2 (by norm_num),
-      hpBeta_const 1 (by norm_num)]
+    rw [ite_eq_right_iff.mpr fun h ↦ by norm_num at h,
+      hpBeta_const (vec2 2 1) ⟨by simp [vec2_zero], by simp [vec2_one]⟩,
+      hpBeta_const (vec2 1 1) ⟨by simp [vec2_zero], by simp [vec2_one]⟩,
+      hpBeta_const (vec2 2 (1 / 2)⁻¹) ⟨by simp [vec2_zero], by simp [vec2_one]⟩,
+      hpBeta_const (vec2 1 (1 / 2)⁻¹) ⟨by simp [vec2_zero], by simp [vec2_one]⟩]
     ring
   have hsiadg_G :
       (siadg (gBetaOfRhoBeta A) (rhoBetaOfState T u₁) (rhoBetaOfState T u₂)).ofLp 0 = 0 := by
     rw [rhoBetaOfState_apply, rhoBetaOfState_apply, consDensity_consVec, consDensity_consVec,
-      siadg_zero_apply]
-    dsimp only [T]
+      hT₁_eq, hT₂_eq, siadg_zero_apply]
     simp only [vec2_zero, vec2_one, inv_one]
-    rw [ite_eq_right_iff.mpr fun h ↦ by norm_num at h, hgBeta_zero 2 (by norm_num),
-      hgBeta_zero 1 (by norm_num)]
+    rw [ite_eq_right_iff.mpr fun h ↦ by norm_num at h,
+      hgBeta_eq (vec2 2 1) ⟨by simp [vec2_zero], by simp [vec2_one]⟩,
+      hgBeta_eq (vec2 1 1) ⟨by simp [vec2_zero], by simp [vec2_one]⟩,
+      hgBeta_eq (vec2 2 (1 / 2)⁻¹) ⟨by simp [vec2_zero], by simp [vec2_one]⟩,
+      hgBeta_eq (vec2 1 (1 / 2)⁻¹) ⟨by simp [vec2_zero], by simp [vec2_one]⟩]
+    simp only [vec2_one]
     ring
   have hdm : densityMean (siadg (pBetaOfRhoBeta A)) (siadg (gBetaOfRhoBeta A)) T u₁ u₂ = 0 := by
     rw [densityMean_apply, hsiadg_P, hsiadg_G, zero_div]
-  exact ⟨posThermoDomain, A, T, u₁, u₂, isOpen_posThermoDomain, hA_smooth, hp_pos, hconv,
-    by rw [consDensity_consVec]; norm_num, by rw [consDensity_consVec]; norm_num,
-    by dsimp [T]; norm_num, by dsimp [T]; norm_num, hmem, hsiadg_P, hsiadg_G, hdm,
+  exact ⟨posPhysicalStates, posThermoDomain, A, T, u₁, u₂, isOpen_posPhysicalStates,
+    isOpen_posThermoDomain, hA_smooth, hu₁_mem, hu₂_mem, hρ_ne,
+    fun _ hu ↦ pos_density_temp_of_mem hu, hT_C1,
+    fun _ hu ↦ (mem_posThermoDomain_of_posPhysical hu).1, heq, hp_pos, hde_pos, hATT_ne, hc2_pos,
+    hconv, by rw [consDensity_consVec]; norm_num, by rw [consDensity_consVec]; norm_num,
+    by rw [hT₁_eq]; norm_num, by rw [hT₂_eq]; norm_num, hmem, hsiadg_P, hsiadg_G, hdm,
     by rw [hdm]; exact lt_irrefl 0⟩
 
 private lemma strictConvexOn_sub_one_pow_four :
@@ -750,16 +975,30 @@ private lemma strictConvexOn_sub_one_pow_four :
   exact h2.trans_le h3
 
 /-- Counterexample for Proposition 3 under strict convexity with vanishing diagonal second
-derivative: `A(τ) = ((τ 0)⁻¹ - 1)^4 - (τ 0)⁻¹` is `C^∞` with positive pressure
-`p(τ) = 1 - 4 ((τ 0)⁻¹ - 1)^3 > 0` on `{τ | 3 / 4 < τ 0 ∧ 0 < τ 1}` (`p = 1` at `ρ = 1`) and
-strictly convex in `v = 1/ρ` on `(0, ∞)`, yet at `ρ₁ = ρ₂ = 1`, `∂²A/∂v²(1) = 0` makes both
-`siadg` density-components vanish, giving `densityMean = 0` (`0/0 = 0` under totalized division). -/
+derivative: `A(τ) = (τ 1) * (((τ 0)⁻¹ - 1)^4 - (τ 0)⁻¹) - (τ 1) * log (τ 1)` on the open
+physical domain `U = {u | 3 / 4 < consDensity u ∧ 0 < consInternalEnergyDensity u}` and
+`T(u) = (E - k)/ρ` is `C^∞` on `TSet = {τ | 3 / 4 < τ 0 ∧ 0 < τ 1}`, satisfies `e = T`,
+`∂e/∂T = 1 > 0`, `p(τ) = T (1 - 4 ((τ 0)⁻¹ - 1)^3) > 0` (`p = T` at `ρ = 1`),
+`∂²A/∂T² = -1/T ≠ 0`, `c² > 0`, and strict convexity in `v = 1/ρ` on `(0, ∞)` for `0 < T`, yet
+at `ρ₁ = ρ₂ = 1`, `∂²A/∂v²(1) = 0` makes both `siadg` density-components vanish, giving
+`densityMean = 0` (`0/0 = 0` under totalized division). -/
 theorem prop3_densityMean_pos_counterexample_strictConvex_diag :
-    ∃ (TSet : Set (EuclideanSpace ℝ (Fin 2))) (A : EuclideanSpace ℝ (Fin 2) → ℝ)
-      (T : EuclideanSpace ℝ (Fin 3) → ℝ) (u₁ u₂ : EuclideanSpace ℝ (Fin 3)),
-      IsOpen TSet ∧ ContDiffOn ℝ (⊤ : WithTop ℕ∞) A TSet ∧
+    ∃ (U : Set (EuclideanSpace ℝ (Fin 3))) (TSet : Set (EuclideanSpace ℝ (Fin 2)))
+      (A : EuclideanSpace ℝ (Fin 2) → ℝ) (T : EuclideanSpace ℝ (Fin 3) → ℝ)
+      (u₁ u₂ : EuclideanSpace ℝ (Fin 3)),
+      IsOpen U ∧ IsOpen TSet ∧ ContDiffOn ℝ (⊤ : WithTop ℕ∞) A TSet ∧
+      u₁ ∈ U ∧ u₂ ∈ U ∧ u₁ ≠ u₂ ∧
+      (∀ u ∈ U, 0 < consDensity u ∧ 0 < T u) ∧
+      ContDiffOn ℝ 1 T U ∧
+      (∀ u ∈ U, vec2 (consDensity u) (T u) ∈ TSet) ∧
+      (∀ u ∈ U, consInternalEnergyDensity u =
+        consDensity u * helmholtzInternalEnergy A (vec2 (consDensity u) (T u))) ∧
       (∀ τ ∈ TSet, 0 < helmholtzPressure A τ) ∧
-      (∀ temp : ℝ, StrictConvexOn ℝ (Set.Ioi 0) (specificVolumeHelmholtz A temp)) ∧
+      (∀ τ ∈ TSet,
+        0 < deriv (fun t ↦ helmholtzInternalEnergy A (vec2 (τ.ofLp 0) t)) (τ.ofLp 1)) ∧
+      (∀ τ ∈ TSet, partialSpace 1 (partialSpace 1 A) τ ≠ 0) ∧
+      (∀ τ ∈ TSet, 0 < helmholtzSoundSpeedSq A τ) ∧
+      (∀ temp : ℝ, 0 < temp → StrictConvexOn ℝ (Set.Ioi 0) (specificVolumeHelmholtz A temp)) ∧
       0 < consDensity u₁ ∧ 0 < consDensity u₂ ∧ 0 < T u₁ ∧ 0 < T u₂ ∧
       consDensity u₁ = 1 ∧ consDensity u₂ = 1 ∧
       (∀ ρ ∈ Set.uIcc (consDensity u₁) (consDensity u₂),
@@ -769,45 +1008,93 @@ theorem prop3_densityMean_pos_counterexample_strictConvex_diag :
       (siadg (gBetaOfRhoBeta A) (rhoBetaOfState T u₁) (rhoBetaOfState T u₂)).ofLp 0 = 0 ∧
       densityMean (siadg (pBetaOfRhoBeta A)) (siadg (gBetaOfRhoBeta A)) T u₁ u₂ = 0 ∧
       ¬ 0 < densityMean (siadg (pBetaOfRhoBeta A)) (siadg (gBetaOfRhoBeta A)) T u₁ u₂ := by
+  let U : Set (EuclideanSpace ℝ (Fin 3)) :=
+    {u | 3 / 4 < consDensity u ∧ 0 < consInternalEnergyDensity u}
   let TSet : Set (EuclideanSpace ℝ (Fin 2)) := {τ | 3 / 4 < τ.ofLp 0 ∧ 0 < τ.ofLp 1}
-  let A : EuclideanSpace ℝ (Fin 2) → ℝ := fun τ ↦ ((τ.ofLp 0)⁻¹ - 1) ^ 4 - (τ.ofLp 0)⁻¹
-  let T : EuclideanSpace ℝ (Fin 3) → ℝ := consTotalEnergy
+  let A : EuclideanSpace ℝ (Fin 2) → ℝ := fun τ ↦
+    τ.ofLp 1 * (((τ.ofLp 0)⁻¹ - 1) ^ 4 - (τ.ofLp 0)⁻¹) - τ.ofLp 1 * Real.log (τ.ofLp 1)
+  let T : EuclideanSpace ℝ (Fin 3) → ℝ := consSpecificInternalEnergy
   let u₁ : EuclideanSpace ℝ (Fin 3) := consVec 1 0 1
   let u₂ : EuclideanSpace ℝ (Fin 3) := consVec 1 0 2
+  have hU_open : IsOpen U := by
+    have hopen1 : IsOpen {u : EuclideanSpace ℝ (Fin 3) | (3 / 4 : ℝ) < consDensity u} :=
+      isOpen_Ioi.preimage contDiff_consDensity.continuous
+    have hcont_int : ContinuousOn (consInternalEnergyDensity (d := 1))
+        {u : EuclideanSpace ℝ (Fin 3) | (3 / 4 : ℝ) < consDensity u} := by
+      have heq_fun : (consInternalEnergyDensity (d := 1)) =
+          fun u ↦ consTotalEnergy u - consKineticEnergy u := by
+        ext u; rw [consTotalEnergy_eq_internal_add_kinetic u]; ring
+      rw [heq_fun]
+      exact contDiff_consTotalEnergy.continuous.continuousOn.sub
+        ((contDiffOn_consKineticEnergy.continuousOn).mono
+          fun _ (hu : (3 / 4 : ℝ) < _) ↦ (by linarith [hu] : (0 : ℝ) < _).ne')
+    exact hcont_int.isOpen_inter_preimage hopen1 isOpen_Ioi
   have hTSet_open : IsOpen TSet :=
     (isOpen_Ioi.preimage (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).continuous).inter
       (isOpen_Ioi.preimage (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).continuous)
   have hτ0_ne : ∀ τ ∈ TSet, τ.ofLp 0 ≠ 0 :=
     fun _ hτ ↦ (by linarith [hτ.1] : (0 : ℝ) < _).ne'
+  have hτ1_ne : ∀ τ ∈ TSet, τ.ofLp 1 ≠ 0 := fun _ hτ ↦ hτ.2.ne'
   have hA_smooth : ContDiffOn ℝ (⊤ : WithTop ℕ∞) A TSet :=
-    ((((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).contDiff.contDiffOn.inv hτ0_ne).sub
-      contDiffOn_const).pow 4).sub
-      ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).contDiff.contDiffOn.inv hτ0_ne)
+    ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).contDiff.contDiffOn.mul
+      (((((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).contDiff.contDiffOn.inv hτ0_ne).sub
+        contDiffOn_const).pow 4).sub
+        ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).contDiff.contDiffOn.inv hτ0_ne))).sub
+      ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).contDiff.contDiffOn.mul
+        ((contDiffOn_log_coord 1).mono fun _ hτ ↦ ⟨by linarith [hτ.1], hτ.2⟩))
   have hA_C2 : ContDiffOn ℝ 2 A TSet := hA_smooth.of_le (by simp)
-  have hp_pos : ∀ τ ∈ TSet, 0 < helmholtzPressure A τ := by
-    intro τ hτ
-    have h0 : τ.ofLp 0 ≠ 0 := hτ0_ne τ hτ
+  have hT_C1 : ContDiffOn ℝ 1 T U :=
+    contDiffOn_consSpecificInternalEnergy_of_pos fun _ hu ↦ by linarith [hu.1]
+  have hU_pos : ∀ u ∈ U, 0 < consDensity u ∧ 0 < T u := fun u hu ↦
+    ⟨by linarith [hu.1], by
+      rw [show T u = consInternalEnergyDensity u / consDensity u from
+        consSpecificInternalEnergy_apply u]
+      exact div_pos hu.2 (by linarith [hu.1])⟩
+  have hTmem : ∀ u ∈ U, vec2 (consDensity u) (T u) ∈ TSet := fun u hu ↦
+    ⟨by simpa [vec2_zero] using hu.1, by simpa [vec2_one] using (hU_pos u hu).2⟩
+  have hpartials : ∀ {ρ temp : ℝ}, ρ ≠ 0 → temp ≠ 0 →
+      partialSpace 0 A (vec2 ρ temp) =
+        temp * (ρ ^ 2)⁻¹ * (1 - 4 * (ρ⁻¹ - 1) ^ 3) ∧
+      partialSpace 1 A (vec2 ρ temp) =
+        (ρ⁻¹ - 1) ^ 4 - ρ⁻¹ - (Real.log temp + 1) := by
+    intro ρ temp hρ htemp
+    let τ := vec2 ρ temp
     have hp0 := hasFDerivAt_proj_apply 0 τ
-    have hinv := (hasFDerivAt_inv h0).comp τ hp0
-    have hA : HasFDerivAt A _ τ := ((hinv.sub_const 1).pow 4).sub hinv
-    have hpart0 : partialSpace 0 A τ =
-        4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3 * -(τ.ofLp 0 ^ 2)⁻¹ - -(τ.ofLp 0 ^ 2)⁻¹ := by
-      rw [partialSpace_apply, hA.fderiv]
-      simp
-    have hp_eq : helmholtzPressure A τ = 1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3 := by
-      rw [helmholtzPressure_apply, hpart0]
-      change (τ.ofLp 0) ^ 2 *
-          (4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3 * -(τ.ofLp 0 ^ 2)⁻¹ - -(τ.ofLp 0 ^ 2)⁻¹) =
-        1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3
-      field_simp
+    have hp1 := hasFDerivAt_proj_apply 1 τ
+    have hinv := (hasFDerivAt_inv (by simpa [τ, vec2_zero] using hρ)).comp τ hp0
+    have hlog := (Real.hasDerivAt_log (by simpa [τ, vec2_one] using htemp)).hasFDerivAt.comp
+      τ hp1
+    have hA : HasFDerivAt A _ τ :=
+      (hp1.mul (((hinv.sub_const 1).pow 4).sub hinv)).sub (hp1.mul hlog)
+    refine ⟨?_, ?_⟩
+    · rw [partialSpace_apply, hA.fderiv]
+      simp [τ, vec2_zero, vec2_one]
       ring
-    rw [hp_eq]
-    have hinv_lt : (τ.ofLp 0)⁻¹ < 4 / 3 := by
+    · rw [partialSpace_apply, hA.fderiv]
+      simp [τ, vec2_zero, vec2_one]
+      field_simp [htemp]; ring
+  have he_val : ∀ {ρ temp : ℝ}, ρ ≠ 0 → temp ≠ 0 →
+      helmholtzInternalEnergy A (vec2 ρ temp) = temp := by
+    intro ρ temp hρ htemp
+    rw [helmholtzInternalEnergy_apply, (hpartials hρ htemp).2]
+    simp only [A, vec2_zero, vec2_one]
+    ring
+  have heq : ∀ u ∈ U, consInternalEnergyDensity u =
+      consDensity u * helmholtzInternalEnergy A (vec2 (consDensity u) (T u)) := by
+    intro u hu
+    obtain ⟨hρu, hTu⟩ := hU_pos u hu
+    rw [he_val hρu.ne' hTu.ne',
+      show T u = consInternalEnergyDensity u / consDensity u from
+        consSpecificInternalEnergy_apply u,
+      mul_div_cancel₀ _ hρu.ne']
+  have hfac_pos : ∀ {ρ : ℝ}, 3 / 4 < ρ → 0 < 1 - 4 * (ρ⁻¹ - 1) ^ 3 := by
+    intro ρ hρ
+    have hinv_lt : ρ⁻¹ < 4 / 3 := by
       have h34 : (0 : ℝ) < 3 / 4 := by norm_num
-      have := inv_strictAnti₀ h34 hτ.1
+      have := inv_strictAnti₀ h34 hρ
       norm_num at this
       exact this
-    let w := (τ.ofLp 0)⁻¹ - 1
+    let w := ρ⁻¹ - 1
     have hw_lt : w < 1 / 3 := by dsimp [w]; linarith
     have hcub : w ^ 3 < 1 / 27 := by
       have hpos_prod : 0 < (1 / 3 - w) * ((w + 1 / 6) ^ 2 + 1 / 12) :=
@@ -815,35 +1102,194 @@ theorem prop3_densityMean_pos_counterexample_strictConvex_diag :
       linarith
     have : 4 * w ^ 3 < 1 := by linarith
     exact sub_pos.mpr this
+  have hp_pos : ∀ τ ∈ TSet, 0 < helmholtzPressure A τ := by
+    intro τ hτ
+    have h0 := hτ0_ne τ hτ
+    have h1 := hτ1_ne τ hτ
+    rw [← vec2_eta τ, helmholtzPressure_apply, (hpartials h0 h1).1]
+    simp only [vec2_zero]
+    have hp_eq : τ.ofLp 0 ^ 2 *
+          (τ.ofLp 1 * (τ.ofLp 0 ^ 2)⁻¹ * (1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3)) =
+        τ.ofLp 1 * (1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3) := by
+      field_simp [h0]
+    rw [hp_eq]
+    exact mul_pos hτ.2 (hfac_pos hτ.1)
+  have hde_pos : ∀ τ ∈ TSet,
+      0 < deriv (fun t ↦ helmholtzInternalEnergy A (vec2 (τ.ofLp 0) t)) (τ.ofLp 1) := by
+    intro τ hτ
+    have hev : (fun t ↦ helmholtzInternalEnergy A (vec2 (τ.ofLp 0) t)) =ᶠ[nhds (τ.ofLp 1)] id := by
+      filter_upwards [isOpen_Ioi.mem_nhds hτ.2] with t ht
+      exact he_val (hτ0_ne τ hτ) ht.ne'
+    rw [hev.deriv_eq, deriv_id]
+    exact zero_lt_one
+  have hATT_eq : ∀ τ ∈ TSet, partialSpace 1 (partialSpace 1 A) τ = -(τ.ofLp 1)⁻¹ := by
+    intro τ hτ
+    have hAt : ContDiffAt ℝ 2 A (vec2 (τ.ofLp 0) (τ.ofLp 1)) := by
+      rw [vec2_eta]
+      exact hA_C2.contDiffAt (hTSet_open.mem_nhds hτ)
+    have hdiff1 := differentiableAt_partialSpace_of_contDiffAt_two 1 hAt
+    have hev : (fun t ↦ partialSpace 1 A (vec2 (τ.ofLp 0) t)) =ᶠ[nhds (τ.ofLp 1)]
+        fun t ↦ ((τ.ofLp 0)⁻¹ - 1) ^ 4 - (τ.ofLp 0)⁻¹ - (Real.log t + 1) := by
+      filter_upwards [isOpen_Ioi.mem_nhds hτ.2] with t ht
+      exact (hpartials (hτ0_ne τ hτ) ht.ne').2
+    have hd : HasDerivAt (fun t ↦ partialSpace 1 A (vec2 (τ.ofLp 0) t)) (-(τ.ofLp 1)⁻¹)
+        (τ.ofLp 1) := by
+      have h1 := (hasDerivAt_const (τ.ofLp 1) (((τ.ofLp 0)⁻¹ - 1) ^ 4 - (τ.ofLp 0)⁻¹)).fun_sub
+        ((Real.hasDerivAt_log hτ.2.ne').fun_add (hasDerivAt_const (τ.ofLp 1) (1 : ℝ)))
+      refine (h1.congr_deriv ?_).congr_of_eventuallyEq hev
+      ring
+    have hres := partialSpace_one_vec2_eq_hasDerivAt hdiff1 hd
+    rwa [vec2_eta] at hres
+  have hATT_ne : ∀ τ ∈ TSet, partialSpace 1 (partialSpace 1 A) τ ≠ 0 := by
+    intro τ hτ
+    rw [hATT_eq τ hτ]
+    exact neg_ne_zero.mpr (inv_ne_zero hτ.2.ne')
+  have hc2_pos : ∀ τ ∈ TSet, 0 < helmholtzSoundSpeedSq A τ := by
+    intro τ hτ
+    have h0 := hτ0_ne τ hτ
+    have h1 := hτ1_ne τ hτ
+    have hAt : ContDiffAt ℝ 2 A (vec2 (τ.ofLp 0) (τ.ofLp 1)) := by
+      rw [vec2_eta]
+      exact hA_C2.contDiffAt (hTSet_open.mem_nhds hτ)
+    have hdiff0 := differentiableAt_partialSpace_of_contDiffAt_two 0 hAt
+    have h00_val :
+        partialSpace 0 (partialSpace 0 A) τ =
+          τ.ofLp 1 * (-2 * (τ.ofLp 0 ^ 3)⁻¹ * (1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3) +
+            12 * (τ.ofLp 0 ^ 4)⁻¹ * ((τ.ofLp 0)⁻¹ - 1) ^ 2) := by
+      have hopen_r : IsOpen {r : ℝ | (3 / 4 : ℝ) < r} := isOpen_Ioi
+      have hev : (fun r ↦ partialSpace 0 A (vec2 r (τ.ofLp 1))) =ᶠ[nhds (τ.ofLp 0)]
+          fun r ↦ τ.ofLp 1 * (r ^ 2)⁻¹ * (1 - 4 * (r⁻¹ - 1) ^ 3) := by
+        filter_upwards [hopen_r.mem_nhds hτ.1] with r hr
+        exact (hpartials (by linarith [hr] : (0 : ℝ) < r).ne' h1).1
+      have hinv2 : HasDerivAt (fun r : ℝ ↦ (r ^ 2)⁻¹) (-2 * (τ.ofLp 0 ^ 3)⁻¹) (τ.ofLp 0) := by
+        have hi := ((hasDerivAt_id' (τ.ofLp 0)).fun_pow 2).inv (pow_ne_zero 2 h0)
+        refine hi.congr_deriv ?_
+        norm_num; field_simp [h0]
+      have hcub : HasDerivAt (fun r : ℝ ↦ 1 - 4 * (r⁻¹ - 1) ^ 3)
+          (12 * (τ.ofLp 0 ^ 2)⁻¹ * ((τ.ofLp 0)⁻¹ - 1) ^ 2) (τ.ofLp 0) := by
+        have hp3 := (((hasDerivAt_inv h0).sub_const 1).pow 3).const_mul 4
+        have hs := (hasDerivAt_const (τ.ofLp 0) (1 : ℝ)).fun_sub hp3
+        refine hs.congr_deriv ?_
+        norm_num; field_simp [h0]; ring
+      have hprod := (hinv2.const_mul (τ.ofLp 1)).fun_mul hcub
+      have hd : HasDerivAt (fun r ↦ partialSpace 0 A (vec2 r (τ.ofLp 1)))
+          (τ.ofLp 1 * (-2 * (τ.ofLp 0 ^ 3)⁻¹ * (1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3) +
+            12 * (τ.ofLp 0 ^ 4)⁻¹ * ((τ.ofLp 0)⁻¹ - 1) ^ 2)) (τ.ofLp 0) := by
+        refine (hprod.congr_deriv ?_).congr_of_eventuallyEq hev
+        field_simp [h0]
+      have hres := partialSpace_zero_vec2_eq_hasDerivAt hdiff0 hd
+      rwa [vec2_eta] at hres
+    have h10_val : partialSpace 1 (partialSpace 0 A) τ =
+        (τ.ofLp 0 ^ 2)⁻¹ * (1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3) := by
+      have hev : (fun t ↦ partialSpace 0 A (vec2 (τ.ofLp 0) t)) =ᶠ[nhds (τ.ofLp 1)]
+          fun t ↦ t * ((τ.ofLp 0 ^ 2)⁻¹ * (1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3)) := by
+        filter_upwards [isOpen_Ioi.mem_nhds hτ.2] with t ht
+        rw [(hpartials h0 ht.ne').1]
+        ring
+      have hd : HasDerivAt (fun t ↦ partialSpace 0 A (vec2 (τ.ofLp 0) t))
+          ((τ.ofLp 0 ^ 2)⁻¹ * (1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3)) (τ.ofLp 1) := by
+        have h1 := (hasDerivAt_id' (τ.ofLp 1)).mul_const
+          ((τ.ofLp 0 ^ 2)⁻¹ * (1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3))
+        refine (h1.congr_deriv ?_).congr_of_eventuallyEq hev
+        ring
+      have hres := partialSpace_one_vec2_eq_hasDerivAt hdiff0 hd
+      rwa [vec2_eta] at hres
+    have h0_val : partialSpace 0 A τ =
+        τ.ofLp 1 * (τ.ofLp 0 ^ 2)⁻¹ * (1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3) := by
+      have hres := (hpartials h0 h1).1
+      rwa [vec2_eta] at hres
+    rw [helmholtzSoundSpeedSq_apply, h0_val, h00_val, h10_val, hATT_eq τ hτ]
+    have hsimp : 2 * τ.ofLp 0 * (τ.ofLp 1 * (τ.ofLp 0 ^ 2)⁻¹ * (1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3)) +
+        τ.ofLp 0 ^ 2 * (τ.ofLp 1 * (-2 * (τ.ofLp 0 ^ 3)⁻¹ * (1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3) +
+          12 * (τ.ofLp 0 ^ 4)⁻¹ * ((τ.ofLp 0)⁻¹ - 1) ^ 2)) -
+        (τ.ofLp 0 * ((τ.ofLp 0 ^ 2)⁻¹ * (1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3))) ^ 2 / -(τ.ofLp 1)⁻¹ =
+        12 * τ.ofLp 1 / τ.ofLp 0 ^ 2 * ((τ.ofLp 0)⁻¹ - 1) ^ 2 +
+          τ.ofLp 1 / τ.ofLp 0 ^ 2 * (1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3) ^ 2 := by
+      field_simp [h0, h1]; ring
+    rw [hsimp]
+    have ht1 : 0 ≤ 12 * τ.ofLp 1 / τ.ofLp 0 ^ 2 * ((τ.ofLp 0)⁻¹ - 1) ^ 2 := by
+      have := hτ.2
+      positivity
+    have ht2 : 0 < τ.ofLp 1 / τ.ofLp 0 ^ 2 * (1 - 4 * ((τ.ofLp 0)⁻¹ - 1) ^ 3) ^ 2 :=
+      mul_pos (div_pos hτ.2 (sq_pos_of_pos (by linarith [hτ.1] : 0 < τ.ofLp 0)))
+        (sq_pos_of_pos (hfac_pos hτ.1))
+    linarith
   have hspec_eq : ∀ temp : ℝ,
-      specificVolumeHelmholtz A temp = fun v : ℝ ↦ (v - 1) ^ 4 - v := by
-    intro temp; ext v; rw [specificVolumeHelmholtz_apply]; simp [A, vec2_zero]
-  have hstrict_conv : ∀ temp : ℝ,
+      specificVolumeHelmholtz A temp =
+        fun v : ℝ ↦ temp * ((v - 1) ^ 4 - v) - temp * Real.log temp := by
+    intro temp; ext v; rw [specificVolumeHelmholtz_apply]; simp [A, vec2_zero, vec2_one]
+  have hstrict_conv : ∀ temp : ℝ, 0 < temp →
       StrictConvexOn ℝ (Set.Ioi 0) (specificVolumeHelmholtz A temp) := by
-    intro temp
+    intro temp htemp
     rw [hspec_eq temp]
     refine ⟨convex_Ioi (0 : ℝ), fun x hx y hy hxy a b ha hb hab ↦ ?_⟩
     have h4 := strictConvexOn_sub_one_pow_four.2 hx hy hxy ha hb hab
     simp only [smul_eq_mul] at h4 ⊢
-    linarith
+    have hmul : temp * ((a * x + b * y - 1) ^ 4) <
+        temp * (a * (x - 1) ^ 4 + b * (y - 1) ^ 4) :=
+      mul_lt_mul_of_pos_left h4 htemp
+    have hlin : temp * ((a * x + b * y - 1) ^ 4 - (a * x + b * y)) - temp * Real.log temp <
+        a * (temp * ((x - 1) ^ 4 - x) - temp * Real.log temp) +
+          b * (temp * ((y - 1) ^ 4 - y) - temp * Real.log temp) := by
+      calc temp * ((a * x + b * y - 1) ^ 4 - (a * x + b * y)) - temp * Real.log temp
+          = temp * (a * x + b * y - 1) ^ 4 - temp * (a * x + b * y) -
+              (a + b) * (temp * Real.log temp) := by rw [hab, one_mul]; ring
+        _ < temp * (a * (x - 1) ^ 4 + b * (y - 1) ^ 4) - temp * (a * x + b * y) -
+              (a + b) * (temp * Real.log temp) := by linarith
+        _ = a * (temp * ((x - 1) ^ 4 - x) - temp * Real.log temp) +
+              b * (temp * ((y - 1) ^ 4 - y) - temp * Real.log temp) := by ring
+    exact hlin
   have hsnd_zero : ∀ temp : ℝ, deriv (deriv (specificVolumeHelmholtz A temp)) 1 = 0 := by
     intro temp
-    have hd1 : deriv (fun v : ℝ ↦ (v - 1) ^ 4 - v) = fun v : ℝ ↦ 4 * (v - 1) ^ 3 - 1 := by
+    have hd1 : deriv (fun v : ℝ ↦ temp * ((v - 1) ^ 4 - v) - temp * Real.log temp) =
+        fun v : ℝ ↦ temp * (4 * (v - 1) ^ 3 - 1) := by
       ext v
-      have hdv : HasDerivAt (fun v : ℝ ↦ (v - 1) ^ 4 - v)
-          (↑4 * (v - 1) ^ (4 - 1) * 1 - 1) v :=
-        (((hasDerivAt_id' v).sub_const 1).fun_pow 4).fun_sub (hasDerivAt_id' v)
+      have hdv : HasDerivAt (fun v : ℝ ↦ temp * ((v - 1) ^ 4 - v) - temp * Real.log temp)
+          (temp * (4 * (v - 1) ^ 3 - 1)) v := by
+        have hd0 := (((((hasDerivAt_id' v).sub_const 1).fun_pow 4).fun_sub
+          (hasDerivAt_id' v)).const_mul temp).fun_sub (hasDerivAt_const v (temp * Real.log temp))
+        exact hd0.congr_deriv (by norm_num)
       rw [hdv.deriv]
-      norm_num
     rw [hspec_eq temp, hd1]
-    have hd2 : HasDerivAt (fun v : ℝ ↦ 4 * (v - 1) ^ 3 - 1) (4 * (3 * (1 - 1) ^ 2 * 1)) 1 :=
-      ((((hasDerivAt_id (1 : ℝ)).sub_const 1).pow 3).const_mul 4).sub_const 1
+    have hd2 : HasDerivAt (fun v : ℝ ↦ temp * (4 * (v - 1) ^ 3 - 1))
+        (temp * (4 * (3 * (1 - 1) ^ 2 * 1))) 1 :=
+      ((((((hasDerivAt_id (1 : ℝ)).sub_const 1).pow 3).const_mul 4).sub_const 1).const_mul temp)
     rw [hd2.deriv]
     ring
   have hρ₁_eq : consDensity u₁ = 1 := consDensity_consVec _ _ _
   have hρ₂_eq : consDensity u₂ = 1 := consDensity_consVec _ _ _
-  have hT₁_eq : T u₁ = 1 := consTotalEnergy_consVec _ _ _
-  have hT₂_eq : T u₂ = 2 := consTotalEnergy_consVec _ _ _
+  have hu₁_mem : u₁ ∈ U := by
+    have hkin : consKineticEnergy u₁ = 0 := by
+      rw [consKineticEnergy_eq_div, consMomentum_consVec, norm_zero]; norm_num
+    have htot := consTotalEnergy_eq_internal_add_kinetic u₁
+    rw [consTotalEnergy_consVec, hkin] at htot
+    exact ⟨by rw [hρ₁_eq]; norm_num, by linarith⟩
+  have hu₂_mem : u₂ ∈ U := by
+    have hkin : consKineticEnergy u₂ = 0 := by
+      rw [consKineticEnergy_eq_div, consMomentum_consVec, norm_zero]; norm_num
+    have htot := consTotalEnergy_eq_internal_add_kinetic u₂
+    rw [consTotalEnergy_consVec, hkin] at htot
+    exact ⟨by rw [hρ₂_eq]; norm_num, by linarith⟩
+  have hT₁_eq : T u₁ = 1 := by
+    have hkin : consKineticEnergy u₁ = 0 := by
+      rw [consKineticEnergy_eq_div, consMomentum_consVec, norm_zero]; norm_num
+    have htot := consTotalEnergy_eq_internal_add_kinetic u₁
+    rw [consTotalEnergy_consVec, hkin] at htot
+    rw [show T u₁ = consInternalEnergyDensity u₁ / consDensity u₁ from
+      consSpecificInternalEnergy_apply u₁, hρ₁_eq]
+    linarith
+  have hT₂_eq : T u₂ = 2 := by
+    have hkin : consKineticEnergy u₂ = 0 := by
+      rw [consKineticEnergy_eq_div, consMomentum_consVec, norm_zero]; norm_num
+    have htot := consTotalEnergy_eq_internal_add_kinetic u₂
+    rw [consTotalEnergy_consVec, hkin] at htot
+    rw [show T u₂ = consInternalEnergyDensity u₂ / consDensity u₂ from
+      consSpecificInternalEnergy_apply u₂, hρ₂_eq]
+    linarith
+  have hu_ne : u₁ ≠ u₂ := by
+    intro h
+    have hT := congrArg T h
+    linarith
   have hmem : ∀ ρ ∈ Set.uIcc (consDensity u₁) (consDensity u₂),
       vec2 ρ (T u₁) ∈ TSet ∧ vec2 ρ (T u₂) ∈ TSet := by
     intro ρ hρ
@@ -879,7 +1325,8 @@ theorem prop3_densityMean_pos_counterexample_strictConvex_diag :
     ring
   have hdm : densityMean (siadg (pBetaOfRhoBeta A)) (siadg (gBetaOfRhoBeta A)) T u₁ u₂ = 0 := by
     rw [densityMean_apply, hsiadg_P, hsiadg_G, zero_div]
-  exact ⟨TSet, A, T, u₁, u₂, hTSet_open, hA_smooth, hp_pos, hstrict_conv,
+  exact ⟨U, TSet, A, T, u₁, u₂, hU_open, hTSet_open, hA_smooth, hu₁_mem, hu₂_mem, hu_ne,
+    hU_pos, hT_C1, hTmem, heq, hp_pos, hde_pos, hATT_ne, hc2_pos, hstrict_conv,
     by rw [hρ₁_eq]; norm_num, by rw [hρ₂_eq]; norm_num, by rw [hT₁_eq]; norm_num,
     by rw [hT₂_eq]; norm_num, hρ₁_eq, hρ₂_eq, hmem, hsnd_zero, hsiadg_P, hsiadg_G, hdm,
     by rw [hdm]; exact lt_irrefl 0⟩

@@ -62,7 +62,7 @@ monotonicity and white-noise limit theorems from Section 3 (`sec:results`, Subse
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_20812
 
@@ -80,12 +80,12 @@ noncomputable def far1ModalVar (lam eta : ℕ → ℝ) (k : ℕ) : ℝ :=
 
 /-- Definitional characterization of `far1ModalVar`. -/
 theorem far1ModalVar_def (lam eta : ℕ → ℝ) (k : ℕ) :
-    far1ModalVar lam eta k = eta k ^ 2 / (1 - lam k ^ 2) := rfl
+    far1ModalVar lam eta k = eta k ^ 2 / (1 - lam k ^ 2) := by rfl
 
 /-- Pointwise evaluation of `far1ModalVar`. -/
 @[simp, grind =]
 theorem far1ModalVar_apply (lam eta : ℕ → ℝ) (k : ℕ) :
-    far1ModalVar lam eta k = eta k ^ 2 / (1 - lam k ^ 2) := rfl
+    far1ModalVar lam eta k = eta k ^ 2 / (1 - lam k ^ 2) := by rfl
 
 /-- Nonnegativity of `far1ModalVar` when $0 \le \lambda_k \le 1$. -/
 theorem far1ModalVar_nonneg {lam eta : ℕ → ℝ} {k : ℕ} (h0 : 0 ≤ lam k) (h1 : lam k ≤ 1) :
@@ -99,12 +99,12 @@ noncomputable def far1TraceCov (lam eta : ℕ → ℝ) (h : ℕ) : ℝ :=
 
 /-- Definitional characterization of `far1TraceCov`. -/
 theorem far1TraceCov_def (lam eta : ℕ → ℝ) (h : ℕ) :
-    far1TraceCov lam eta h = ∑' k : ℕ, lam k ^ h * far1ModalVar lam eta k := rfl
+    far1TraceCov lam eta h = ∑' k : ℕ, lam k ^ h * far1ModalVar lam eta k := by rfl
 
 /-- Pointwise evaluation of `far1TraceCov`. -/
 @[simp, grind =]
 theorem far1TraceCov_apply (lam eta : ℕ → ℝ) (h : ℕ) :
-    far1TraceCov lam eta h = ∑' k : ℕ, lam k ^ h * far1ModalVar lam eta k := rfl
+    far1TraceCov lam eta h = ∑' k : ℕ, lam k ^ h * far1ModalVar lam eta k := by rfl
 
 /-- Identification of the stationary `FAR1Process` lag-$h$ trace-covariogram with
 `far1TraceCov`. -/
@@ -162,12 +162,12 @@ noncomputable def far1Weight (lam eta : ℕ → ℝ) (k : ℕ) : ℝ :=
 
 /-- Definitional characterization of `far1Weight`. -/
 theorem far1Weight_def (lam eta : ℕ → ℝ) (k : ℕ) :
-    far1Weight lam eta k = far1ModalVar lam eta k * (far1TraceCov lam eta 0)⁻¹ := rfl
+    far1Weight lam eta k = far1ModalVar lam eta k * (far1TraceCov lam eta 0)⁻¹ := by rfl
 
 /-- Pointwise evaluation of `far1Weight`. -/
 @[simp, grind =]
 theorem far1Weight_apply (lam eta : ℕ → ℝ) (k : ℕ) :
-    far1Weight lam eta k = far1ModalVar lam eta k * (far1TraceCov lam eta 0)⁻¹ := rfl
+    far1Weight lam eta k = far1ModalVar lam eta k * (far1TraceCov lam eta 0)⁻¹ := by rfl
 
 /-- Nonnegativity of `far1Weight` when $0 \le \lambda_k \le 1$. -/
 theorem far1Weight_nonneg {lam eta : ℕ → ℝ} (h0 : ∀ k, 0 ≤ lam k) (h1 : ∀ k, lam k ≤ 1)
@@ -192,13 +192,13 @@ noncomputable def marginalAR1ESS (r : ℝ) (n : ℕ) : ℝ :=
 /-- Definitional characterization of `marginalAR1ESS`. -/
 theorem marginalAR1ESS_def (r : ℝ) (n : ℕ) :
     marginalAR1ESS r n =
-      (n : ℝ) ^ 2 * (∑ i : Fin n, ∑ j : Fin n, r ^ Int.natAbs ((i : ℤ) - j))⁻¹ := rfl
+      (n : ℝ) ^ 2 * (∑ i : Fin n, ∑ j : Fin n, r ^ Int.natAbs ((i : ℤ) - j))⁻¹ := by rfl
 
 /-- Pointwise evaluation of `marginalAR1ESS`. -/
 @[simp, grind =]
 theorem marginalAR1ESS_apply (r : ℝ) (n : ℕ) :
     marginalAR1ESS r n =
-      (n : ℝ) ^ 2 * (∑ i : Fin n, ∑ j : Fin n, r ^ Int.natAbs ((i : ℤ) - j))⁻¹ := rfl
+      (n : ℝ) ^ 2 * (∑ i : Fin n, ∑ j : Fin n, r ^ Int.natAbs ((i : ℤ) - j))⁻¹ := by rfl
 
 private lemma sum_fin_succ_double_far1 {α : Type*} [AddCommMonoid α] {n : ℕ}
     (f : Fin (n + 1) → Fin (n + 1) → α) :
@@ -320,14 +320,14 @@ noncomputable def far1TemporalESS (lam eta : ℕ → ℝ) (n : ℕ) : ℝ :=
 theorem far1TemporalESS_def (lam eta : ℕ → ℝ) (n : ℕ) :
     far1TemporalESS lam eta n =
       (n : ℝ) ^ 2 * far1TraceCov lam eta 0 *
-        (∑ i : Fin n, ∑ j : Fin n, far1TraceCov lam eta (Int.natAbs ((i : ℤ) - j)))⁻¹ := rfl
+        (∑ i : Fin n, ∑ j : Fin n, far1TraceCov lam eta (Int.natAbs ((i : ℤ) - j)))⁻¹ := by rfl
 
 /-- Pointwise evaluation of `far1TemporalESS`. -/
 @[simp, grind =]
 theorem far1TemporalESS_apply (lam eta : ℕ → ℝ) (n : ℕ) :
     far1TemporalESS lam eta n =
       (n : ℝ) ^ 2 * far1TraceCov lam eta 0 *
-        (∑ i : Fin n, ∑ j : Fin n, far1TraceCov lam eta (Int.natAbs ((i : ℤ) - j)))⁻¹ := rfl
+        (∑ i : Fin n, ∑ j : Fin n, far1TraceCov lam eta (Int.natAbs ((i : ℤ) - j)))⁻¹ := by rfl
 
 /-- Bridge theorem showing that `far1TemporalESS lam eta n` coincides with `functionalESSOfTraceCov`
 evaluated on unit-spaced locations $s_i = i \in \mathbb{R}^1$ with trace-covariogram

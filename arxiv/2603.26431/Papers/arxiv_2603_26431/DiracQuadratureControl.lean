@@ -51,7 +51,7 @@ Lean axioms.
   `tiltDiracQuadMinObjective`) are provided; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,7 +80,7 @@ theorem diracQuadConfigLikelihood_def (μ : N → ℝ) (p_ε : d → Y → ℝ) 
     diracQuadConfigLikelihood μ p_ε h_obs x_p ξ_q η k =
       ∑ l : N,
         μ l * ∏ j : d,
-          if η j then p_ε j (h_obs j (x_p k) - h_obs j (x_p l) + ξ_q j) else 1 := rfl
+          if η j then p_ε j (h_obs j (x_p k) - h_obs j (x_p l) + ξ_q j) else 1 := by rfl
 
 /-- Strict positivity of `diracQuadConfigLikelihood` whenever $\mu$ is nonnegative with positive
 total mass and every sensor noise density $p_{\varepsilon_j}$ is strictly positive. -/
@@ -137,7 +137,7 @@ theorem surrogateInfoGainRate_def (μ : N → ℝ) (s_q : Q → ℝ) (ξ_q : Q �
       -(∑ k : N, ∑ q : Q, ∑ η : d → Bool,
           μ k * s_q q * configWeight w η *
             Real.log (diracQuadConfigLikelihood μ p_ε h_obs x_p (ξ_q q) η k) +
-        ∑ j : d, w j * H_ε j) := rfl
+        ∑ j : d, w j * H_ε j) := by rfl
 
 /-- Minimization cost integrand equal to the negated information-gain rate:
 $$\sum_{k, q, \eta} \mu_k\, s_q\, \pi_\eta(w)\,\log\mathcal{L}_{k q}^\eta +
@@ -156,7 +156,7 @@ theorem surrogateMinCostIntegrand_def (μ : N → ℝ) (s_q : Q → ℝ) (ξ_q :
       (∑ k : N, ∑ q : Q, ∑ η : d → Bool,
           μ k * s_q q * configWeight w η *
             Real.log (diracQuadConfigLikelihood μ p_ε h_obs x_p (ξ_q q) η k)) +
-        ∑ j : d, w j * H_ε j := rfl
+        ∑ j : d, w j * H_ε j := by rfl
 
 /-- `surrogateMinCostIntegrand` is the exact negation of `surrogateInfoGainRate`. -/
 @[simp, grind =]
@@ -186,7 +186,7 @@ theorem instDiracQuadIntegrand_def (m : N → ℝ) (s_q : Q → ℝ) (ξ_q : Q �
     (p_ε : d → Y → ℝ) (H_ε : d → ℝ) (h_obs : d → X → Y)
     (x_p : N → ℝ → X) (w : ℝ → d → ℝ) (t : ℝ) :
     instDiracQuadIntegrand m s_q ξ_q p_ε H_ε h_obs x_p w t =
-      surrogateInfoGainRate m s_q ξ_q p_ε H_ε h_obs (fun k ↦ x_p k t) (w t) := rfl
+      surrogateInfoGainRate m s_q ξ_q p_ε H_ε h_obs (fun k ↦ x_p k t) (w t) := by rfl
 
 /-- Instantaneous surrogate Dirac-quadrature minimization integrand at time $t$. -/
 def instDiracQuadMinIntegrand (m : N → ℝ) (s_q : Q → ℝ) (ξ_q : Q → d → Y)
@@ -199,7 +199,7 @@ theorem instDiracQuadMinIntegrand_def (m : N → ℝ) (s_q : Q → ℝ) (ξ_q : 
     (p_ε : d → Y → ℝ) (H_ε : d → ℝ) (h_obs : d → X → Y)
     (x_p : N → ℝ → X) (w : ℝ → d → ℝ) (t : ℝ) :
     instDiracQuadMinIntegrand m s_q ξ_q p_ε H_ε h_obs x_p w t =
-      surrogateMinCostIntegrand m s_q ξ_q p_ε H_ε h_obs (fun k ↦ x_p k t) (w t) := rfl
+      surrogateMinCostIntegrand m s_q ξ_q p_ε H_ε h_obs (fun k ↦ x_p k t) (w t) := by rfl
 
 @[simp, grind =]
 theorem instDiracQuadMinIntegrand_eq_neg (m : N → ℝ) (s_q : Q → ℝ) (ξ_q : Q → d → Y)
@@ -221,7 +221,7 @@ theorem instDiracQuadObjective_def (T : ℝ) (m : N → ℝ) (s_q : Q → ℝ) (
     (p_ε : d → Y → ℝ) (H_ε : d → ℝ) (h_obs : d → X → Y)
     (x_p : N → ℝ → X) (w : ℝ → d → ℝ) :
     instDiracQuadObjective T m s_q ξ_q p_ε H_ε h_obs x_p w =
-      ∫ t in (0 : ℝ)..T, instDiracQuadIntegrand m s_q ξ_q p_ε H_ε h_obs x_p w t := rfl
+      ∫ t in (0 : ℝ)..T, instDiracQuadIntegrand m s_q ξ_q p_ε H_ε h_obs x_p w t := by rfl
 
 /-- Repaired minimization objective $-J_{\mathrm{inst}}(w, u)$ on $[0, T]$. -/
 def instDiracQuadMinObjective (T : ℝ) (m : N → ℝ) (s_q : Q → ℝ) (ξ_q : Q → d → Y)
@@ -234,7 +234,7 @@ theorem instDiracQuadMinObjective_def (T : ℝ) (m : N → ℝ) (s_q : Q → ℝ
     (p_ε : d → Y → ℝ) (H_ε : d → ℝ) (h_obs : d → X → Y)
     (x_p : N → ℝ → X) (w : ℝ → d → ℝ) :
     instDiracQuadMinObjective T m s_q ξ_q p_ε H_ε h_obs x_p w =
-      ∫ t in (0 : ℝ)..T, instDiracQuadMinIntegrand m s_q ξ_q p_ε H_ε h_obs x_p w t := rfl
+      ∫ t in (0 : ℝ)..T, instDiracQuadMinIntegrand m s_q ξ_q p_ε H_ε h_obs x_p w t := by rfl
 
 /-- `instDiracQuadMinObjective` equals `-instDiracQuadObjective`. -/
 theorem instDiracQuadMinObjective_eq_neg (T : ℝ) (m : N → ℝ) (s_q : Q → ℝ) (ξ_q : Q → d → Y)
@@ -260,7 +260,7 @@ theorem tiltDiracQuadIntegrand_def (m : N → ℝ) (θ_p : N → EuclideanSpace 
     (h_obs : d → X → Y) (x_p : N → ℝ → X) (w : ℝ → d → ℝ) (t : ℝ) :
     tiltDiracQuadIntegrand m θ_p θ_ref F s_q ξ_q p_ε H_ε h_obs x_p w t =
       surrogateInfoGainRate (tiltedParticleWeight m θ_p θ_ref (F t)) s_q ξ_q p_ε H_ε h_obs
-        (fun k ↦ x_p k t) (w t) := rfl
+        (fun k ↦ x_p k t) (w t) := by rfl
 
 /-- Gaussian tilting surrogate Dirac-quadrature minimization integrand at time $t$. -/
 def tiltDiracQuadMinIntegrand (m : N → ℝ) (θ_p : N → EuclideanSpace ℝ ι_θ)
@@ -277,7 +277,7 @@ theorem tiltDiracQuadMinIntegrand_def (m : N → ℝ) (θ_p : N → EuclideanSpa
     (h_obs : d → X → Y) (x_p : N → ℝ → X) (w : ℝ → d → ℝ) (t : ℝ) :
     tiltDiracQuadMinIntegrand m θ_p θ_ref F s_q ξ_q p_ε H_ε h_obs x_p w t =
       surrogateMinCostIntegrand (tiltedParticleWeight m θ_p θ_ref (F t)) s_q ξ_q p_ε H_ε h_obs
-        (fun k ↦ x_p k t) (w t) := rfl
+        (fun k ↦ x_p k t) (w t) := by rfl
 
 @[simp, grind =]
 theorem tiltDiracQuadMinIntegrand_eq_neg (m : N → ℝ) (θ_p : N → EuclideanSpace ℝ ι_θ)
@@ -302,7 +302,8 @@ theorem tiltDiracQuadObjective_def (T : ℝ) (m : N → ℝ) (θ_p : N → Eucli
     (s_q : Q → ℝ) (ξ_q : Q → d → Y) (p_ε : d → Y → ℝ) (H_ε : d → ℝ)
     (h_obs : d → X → Y) (x_p : N → ℝ → X) (w : ℝ → d → ℝ) :
     tiltDiracQuadObjective T m θ_p θ_ref F s_q ξ_q p_ε H_ε h_obs x_p w =
-      ∫ t in (0 : ℝ)..T, tiltDiracQuadIntegrand m θ_p θ_ref F s_q ξ_q p_ε H_ε h_obs x_p w t := rfl
+      ∫ t in (0 : ℝ)..T,
+        tiltDiracQuadIntegrand m θ_p θ_ref F s_q ξ_q p_ε H_ε h_obs x_p w t := by rfl
 
 /-- Repaired minimization objective $-J_{\mathrm{tilt}}(w, u)$ on $[0, T]$. -/
 def tiltDiracQuadMinObjective (T : ℝ) (m : N → ℝ) (θ_p : N → EuclideanSpace ℝ ι_θ)
@@ -318,7 +319,7 @@ theorem tiltDiracQuadMinObjective_def (T : ℝ) (m : N → ℝ) (θ_p : N → Eu
     (h_obs : d → X → Y) (x_p : N → ℝ → X) (w : ℝ → d → ℝ) :
     tiltDiracQuadMinObjective T m θ_p θ_ref F s_q ξ_q p_ε H_ε h_obs x_p w =
       ∫ t in (0 : ℝ)..T,
-        tiltDiracQuadMinIntegrand m θ_p θ_ref F s_q ξ_q p_ε H_ε h_obs x_p w t := rfl
+        tiltDiracQuadMinIntegrand m θ_p θ_ref F s_q ξ_q p_ε H_ε h_obs x_p w t := by rfl
 
 /-- `tiltDiracQuadMinObjective` equals `-tiltDiracQuadObjective`. -/
 theorem tiltDiracQuadMinObjective_eq_neg (T : ℝ) (m : N → ℝ) (θ_p : N → EuclideanSpace ℝ ι_θ)

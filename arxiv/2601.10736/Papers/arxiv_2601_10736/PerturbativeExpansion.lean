@@ -88,22 +88,22 @@ coefficient formalism from Section 3 of Johannes Hagel,
 
 Formalizes Section 3 of `arXiv:2601.10736v1` (`paper4.tex`,
 lines 276–409, 440–459, and 493–500):
-- Exponential perturbative ansatz  (`lines 294–298`, `331–334`):
+- Exponential perturbative ansatz, Eq. (8) (`lines 294–298`, `331–334`):
   `yExpPert`, `yExpPert_eq_exp_log`, `yExpPert_pos`.
-- First-order cumulant  (`line 301`): `rho1Core`, `rho1`, `rho1_cumulant_ode`.
-- Second-order cumulant display (`lines 304–306`): `rho2Core`, `rho2`, `rho2Paper`,
+- First-order cumulant, Eq. (9) (`line 301`): `rho1Core`, `rho1`, `rho1_cumulant_ode`.
+- Second-order cumulant display, Eq. (10) (`lines 304–306`): `rho2Core`, `rho2`, `rho2Paper`,
   `rho2_cumulant_ode`.
 - Truncation non-exactness, $O(\varepsilon^3)$ auxiliary residual, and exponential vs. direct
   second-order Taylor comparison (`lines 310–343`): `pertAuxResidual`,
   `isBigO_pertAuxResidual_yExpPert_cube`, `not_isBigO_pertAuxResidual_yExpPertPaper_at_four`,
   `pertAuxResidual_benchmark_ne_zero`, `yTaylorPert`, `isBigO_yExpPert_sub_yTaylorPert_cube`,
   `exists_yTaylorPert_neg`.
-- Approximate invariant  and coefficients –
+- Approximate invariant Eq. (11) and coefficients Eqs. (12)–(17)
   (`lines 371–400`): `invariantCoeffA1`–`invariantCoeffA6`, `approxInvariantHom`, `initialLevelK`,
   `approxInvariantRel`.
-- Quadratic momentum equation  and two-branched solution
+- Quadratic momentum equation, Eq. (18), and two-branched solution, Eq. (19)
   (`lines 402–409`): `momentumDisc`, `momentumBranchPos`, `momentumBranchNeg`.
-- Cubic discriminant polynomial in $z$ (`lines 440–459`) and scalar bridge discriminant
+- Cubic discriminant polynomial in $z$ (`lines 440–459`) and scalar bridge discriminant, Eq. (23)
   (`lines 493–500`): `momentumDiscCubic`, `bridgeDiscriminant`.
 
 ## Source notes
@@ -118,7 +118,7 @@ $y_0^{-7/2}$ prefactor (`rho2Paper`) fails the $O(\varepsilon^3)$ residual bound
 $t = \pi/2$. (Additionally, line 408 omits the opening parenthesis in `(A_2+A_4 z)^2`.)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_10736.Dynamics
 
@@ -126,13 +126,13 @@ open scoped ContDiff
 
 /-! ### 1. Perturbative Cumulant Functions and Derivatives -/
 
-/-- Core first-order cumulant function $\frac{1}{3}\sin t - \frac{1}{6}\sin(2t)$ (
+/-- Core first-order cumulant function $\frac{1}{3}\sin t - \frac{1}{6}\sin(2t)$ (Eq. (9)
 at $y_0 = 1$). -/
 noncomputable def rho1Core (t : ℝ) : ℝ :=
   (1 / 3 : ℝ) * Real.sin t - (1 / 6 : ℝ) * Real.sin (2 * t)
 
 theorem rho1Core_def (t : ℝ) :
-    rho1Core t = (1 / 3 : ℝ) * Real.sin t - (1 / 6 : ℝ) * Real.sin (2 * t) := rfl
+    rho1Core t = (1 / 3 : ℝ) * Real.sin t - (1 / 6 : ℝ) * Real.sin (2 * t) := by rfl
 
 /-- Core second-order cumulant function at $y_0 = 1$ (Section 3, `lines 304–306`). -/
 noncomputable def rho2Core (t : ℝ) : ℝ :=
@@ -143,7 +143,7 @@ noncomputable def rho2Core (t : ℝ) : ℝ :=
 theorem rho2Core_def (t : ℝ) :
     rho2Core t = -(5 / 288 : ℝ) - (1 / 24 : ℝ) * Real.cos t + (19 / 288 : ℝ) * Real.cos (2 * t) -
       (1 / 72 : ℝ) * Real.cos (3 * t) + (1 / 144 : ℝ) * Real.cos (4 * t) +
-      (5 / 96 : ℝ) * t * Real.sin (2 * t) := rfl
+      (5 / 96 : ℝ) * t * Real.sin (2 * t) := by rfl
 
 private lemma contDiff_sin_mul (k : ℝ) : ContDiff ℝ ⊤ (fun t : ℝ ↦ Real.sin (k * t)) :=
   Real.contDiff_sin.comp (contDiff_const.mul contDiff_id)
@@ -318,18 +318,18 @@ private lemma deriv3_lincomb {f g : ℝ → ℝ} (hf : ContDiff ℝ 3 f) (hg : C
     from funext (deriv2_lincomb (hf.of_le (by norm_num)) (hg.of_le (by norm_num)) a b)]
   exact deriv_lincomb hf.deriv'.differentiable_deriv_two hg.deriv'.differentiable_deriv_two a b t
 
-/-- First-order perturbative cumulant  (`paper4.tex` line 301). -/
+/-- First-order perturbative cumulant Eq. (9) (`paper4.tex` line 301). -/
 noncomputable def rho1 (y₀ t : ℝ) : ℝ := y₀ ^ (-(7 / 2 : ℝ)) * rho1Core t
-theorem rho1_def (y₀ t : ℝ) : rho1 y₀ t = y₀ ^ (-(7 / 2 : ℝ)) * rho1Core t := rfl
+theorem rho1_def (y₀ t : ℝ) : rho1 y₀ t = y₀ ^ (-(7 / 2 : ℝ)) * rho1Core t := by rfl
 
 /-- Second-order perturbative cumulant with the $O(\varepsilon^3)$-consistent prefactor
 $y_0^{-7}$. -/
 noncomputable def rho2 (y₀ t : ℝ) : ℝ := y₀ ^ (-7 : ℝ) * rho2Core t
-theorem rho2_def (y₀ t : ℝ) : rho2 y₀ t = y₀ ^ (-7 : ℝ) * rho2Core t := rfl
+theorem rho2_def (y₀ t : ℝ) : rho2 y₀ t = y₀ ^ (-7 : ℝ) * rho2Core t := by rfl
 
 /-- Verbatim second-order perturbative cumulant as printed on line 304 of `arXiv:2601.10736v1`. -/
 noncomputable def rho2Paper (y₀ t : ℝ) : ℝ := y₀ ^ (-(7 / 2 : ℝ)) * rho2Core t
-theorem rho2Paper_def (y₀ t : ℝ) : rho2Paper y₀ t = y₀ ^ (-(7 / 2 : ℝ)) * rho2Core t := rfl
+theorem rho2Paper_def (y₀ t : ℝ) : rho2Paper y₀ t = y₀ ^ (-(7 / 2 : ℝ)) * rho2Core t := by rfl
 
 /-- `Dynamics.rho1 y₀` is smooth (`ContDiff ℝ ⊤`). -/
 theorem contDiff_rho1 (y₀ : ℝ) : ContDiff ℝ ⊤ (rho1 y₀) := contDiff_const.mul contDiff_rho1Core
@@ -403,12 +403,12 @@ theorem deriv3_rho2Paper (y₀ t : ℝ) :
 /-- Second-order perturbative exponent $\varepsilon\rho_1(t) + \varepsilon^2\rho_2(t)$. -/
 noncomputable def pertExponent (y₀ ε t : ℝ) : ℝ := ε * rho1 y₀ t + ε ^ 2 * rho2 y₀ t
 theorem pertExponent_def (y₀ ε t : ℝ) :
-    pertExponent y₀ ε t = ε * rho1 y₀ t + ε ^ 2 * rho2 y₀ t := rfl
+    pertExponent y₀ ε t = ε * rho1 y₀ t + ε ^ 2 * rho2 y₀ t := by rfl
 
 /-- Verbatim second-order perturbative exponent using `Dynamics.rho2Paper`. -/
 noncomputable def pertExponentPaper (y₀ ε t : ℝ) : ℝ := ε * rho1 y₀ t + ε ^ 2 * rho2Paper y₀ t
 theorem pertExponentPaper_def (y₀ ε t : ℝ) :
-    pertExponentPaper y₀ ε t = ε * rho1 y₀ t + ε ^ 2 * rho2Paper y₀ t := rfl
+    pertExponentPaper y₀ ε t = ε * rho1 y₀ t + ε ^ 2 * rho2Paper y₀ t := by rfl
 
 /-- `Dynamics.pertExponent y₀ ε` is smooth (`ContDiff ℝ ⊤`). -/
 theorem contDiff_pertExponent (y₀ ε : ℝ) : ContDiff ℝ ⊤ (pertExponent y₀ ε) :=
@@ -516,13 +516,13 @@ private lemma deriv3_mul_exp {y₀ : ℝ} {u : ℝ → ℝ} (hu : ContDiff ℝ 3
 /-- Positivity-preserving second-order exponential perturbative approximation
  (`paper4.tex` lines 295–298). -/
 noncomputable def yExpPert (y₀ ε t : ℝ) : ℝ := y₀ * Real.exp (pertExponent y₀ ε t)
-theorem yExpPert_def (y₀ ε t : ℝ) : yExpPert y₀ ε t = y₀ * Real.exp (pertExponent y₀ ε t) := rfl
+theorem yExpPert_def (y₀ ε t : ℝ) : yExpPert y₀ ε t = y₀ * Real.exp (pertExponent y₀ ε t) := by rfl
 
 /-- Verbatim second-order exponential perturbative approximation using
 `Dynamics.pertExponentPaper`. -/
 noncomputable def yExpPertPaper (y₀ ε t : ℝ) : ℝ := y₀ * Real.exp (pertExponentPaper y₀ ε t)
 theorem yExpPertPaper_def (y₀ ε t : ℝ) :
-    yExpPertPaper y₀ ε t = y₀ * Real.exp (pertExponentPaper y₀ ε t) := rfl
+    yExpPertPaper y₀ ε t = y₀ * Real.exp (pertExponentPaper y₀ ε t) := by rfl
 
 /-- At $y_0 = 1$, `Dynamics.yExpPert` and `Dynamics.yExpPertPaper` agree. -/
 theorem yExpPert_one_eq_paper (ε t : ℝ) : yExpPert 1 ε t = yExpPertPaper 1 ε t := by
@@ -605,14 +605,14 @@ noncomputable def yTaylorPert (y₀ ε t : ℝ) : ℝ :=
   y₀ * (1 + ε * rho1 y₀ t + ε ^ 2 * (rho2 y₀ t + (1 / 2 : ℝ) * (rho1 y₀ t) ^ 2))
 theorem yTaylorPert_def (y₀ ε t : ℝ) :
     yTaylorPert y₀ ε t =
-      y₀ * (1 + ε * rho1 y₀ t + ε ^ 2 * (rho2 y₀ t + (1 / 2 : ℝ) * (rho1 y₀ t) ^ 2)) := rfl
+      y₀ * (1 + ε * rho1 y₀ t + ε ^ 2 * (rho2 y₀ t + (1 / 2 : ℝ) * (rho1 y₀ t) ^ 2)) := by rfl
 
 /-- Direct second-order Taylor polynomial expansion using `Dynamics.rho2Paper`. -/
 noncomputable def yTaylorPertPaper (y₀ ε t : ℝ) : ℝ :=
   y₀ * (1 + ε * rho1 y₀ t + ε ^ 2 * (rho2Paper y₀ t + (1 / 2 : ℝ) * (rho1 y₀ t) ^ 2))
 theorem yTaylorPertPaper_def (y₀ ε t : ℝ) :
     yTaylorPertPaper y₀ ε t =
-      y₀ * (1 + ε * rho1 y₀ t + ε ^ 2 * (rho2Paper y₀ t + (1 / 2 : ℝ) * (rho1 y₀ t) ^ 2)) := rfl
+      y₀ * (1 + ε * rho1 y₀ t + ε ^ 2 * (rho2Paper y₀ t + (1 / 2 : ℝ) * (rho1 y₀ t) ^ 2)) := by rfl
 
 private lemma abs_sub_le_abs_add (x y : ℝ) : |x - y| ≤ |x| + |y| := by
   rw [sub_eq_add_neg]; exact (abs_add_le x (-y)).trans_eq (by rw [abs_neg])
@@ -879,12 +879,13 @@ noncomputable def pertAuxResidual (ε : ℝ) (y : ℝ → ℝ) (t : ℝ) : ℝ :
 
 theorem pertAuxResidual_def :
     pertAuxResidual =
-      fun ε y t ↦ deriv^[3] y t + 4 * deriv y t - ε * Real.cos t * (y t) ^ (-(5 / 2 : ℝ)) := rfl
+      fun ε y t ↦ deriv^[3] y t + 4 * deriv y t - ε * Real.cos t * (y t) ^ (-(5 / 2 : ℝ)) := by
+  rfl
 
 @[simp, grind =]
 theorem pertAuxResidual_apply (ε : ℝ) (y : ℝ → ℝ) (t : ℝ) :
     pertAuxResidual ε y t =
-      deriv^[3] y t + 4 * deriv y t - ε * Real.cos t * (y t) ^ (-(5 / 2 : ℝ)) := rfl
+      deriv^[3] y t + 4 * deriv y t - ε * Real.cos t * (y t) ^ (-(5 / 2 : ℝ)) := by rfl
 
 private lemma rpow_neg_five_halves_eq_mul_neg_seven_halves {y₀ u : ℝ} (hy₀ : 0 < y₀) :
     (y₀ * Real.exp u) ^ (-(5 / 2 : ℝ)) =
@@ -1204,45 +1205,45 @@ theorem pertAuxResidual_benchmark_ne_zero :
 
 /-! ### 4. Invariant and Cubic Discriminant Coefficient Definitions -/
 
-/-- Coefficient $A_1(t) = \frac{\varepsilon}{2}\sin t$ (, `paper4.tex` line 384). -/
+/-- Coefficient $A_1(t) = \frac{\varepsilon}{2}\sin t$ (Eq. (12), `paper4.tex` line 384). -/
 noncomputable def invariantCoeffA1 (ε t : ℝ) : ℝ := (ε / 2) * Real.sin t
-theorem invariantCoeffA1_def : invariantCoeffA1 = fun ε t ↦ (ε / 2) * Real.sin t := rfl
+theorem invariantCoeffA1_def : invariantCoeffA1 = fun ε t ↦ (ε / 2) * Real.sin t := by rfl
 @[simp, grind =] theorem invariantCoeffA1_apply (ε t : ℝ) :
-    invariantCoeffA1 ε t = (ε / 2) * Real.sin t := rfl
+    invariantCoeffA1 ε t = (ε / 2) * Real.sin t := by rfl
 
-/-- Coefficient $A_2(t) = \frac{\varepsilon}{2}\cos t$ (, `paper4.tex` line 387). -/
+/-- Coefficient $A_2(t) = \frac{\varepsilon}{2}\cos t$ (Eq. (13), `paper4.tex` line 387). -/
 noncomputable def invariantCoeffA2 (ε t : ℝ) : ℝ := (ε / 2) * Real.cos t
-theorem invariantCoeffA2_def : invariantCoeffA2 = fun ε t ↦ (ε / 2) * Real.cos t := rfl
+theorem invariantCoeffA2_def : invariantCoeffA2 = fun ε t ↦ (ε / 2) * Real.cos t := by rfl
 @[simp, grind =] theorem invariantCoeffA2_apply (ε t : ℝ) :
-    invariantCoeffA2 ε t = (ε / 2) * Real.cos t := rfl
+    invariantCoeffA2 ε t = (ε / 2) * Real.cos t := by rfl
 
-/-- Coefficient $A_3(t) = y(t) + \frac{1}{2}y''(t)$ (, `paper4.tex` line 390). -/
+/-- Coefficient $A_3(t) = y(t) + \frac{1}{2}y''(t)$ (Eq. (14), `paper4.tex` line 390). -/
 noncomputable def invariantCoeffA3 (y : ℝ → ℝ) (t : ℝ) : ℝ := y t + (1 / 2 : ℝ) * deriv^[2] y t
-theorem invariantCoeffA3_def : invariantCoeffA3 = fun y t ↦ y t + (1 / 2 : ℝ) * deriv^[2] y t :=
+theorem invariantCoeffA3_def : invariantCoeffA3 = fun y t ↦ y t + (1 / 2 : ℝ) * deriv^[2] y t := by
   rfl
 @[simp, grind =] theorem invariantCoeffA3_apply (y : ℝ → ℝ) (t : ℝ) :
-    invariantCoeffA3 y t = y t + (1 / 2 : ℝ) * deriv^[2] y t := rfl
+    invariantCoeffA3 y t = y t + (1 / 2 : ℝ) * deriv^[2] y t := by rfl
 
-/-- Coefficient $A_4(t) = -y'(t)$ (, `paper4.tex` line 393). -/
+/-- Coefficient $A_4(t) = -y'(t)$ (Eq. (15), `paper4.tex` line 393). -/
 noncomputable def invariantCoeffA4 (y : ℝ → ℝ) (t : ℝ) : ℝ := -deriv y t
-theorem invariantCoeffA4_def : invariantCoeffA4 = fun y t ↦ -deriv y t := rfl
+theorem invariantCoeffA4_def : invariantCoeffA4 = fun y t ↦ -deriv y t := by rfl
 @[simp, grind =] theorem invariantCoeffA4_apply (y : ℝ → ℝ) (t : ℝ) :
-    invariantCoeffA4 y t = -deriv y t := rfl
+    invariantCoeffA4 y t = -deriv y t := by rfl
 
-/-- Coefficient $A_5(t) = y(t)$ (, `paper4.tex` line 396). -/
+/-- Coefficient $A_5(t) = y(t)$ (Eq. (16), `paper4.tex` line 396). -/
 noncomputable def invariantCoeffA5 (y : ℝ → ℝ) (t : ℝ) : ℝ := y t
-theorem invariantCoeffA5_def : invariantCoeffA5 = fun y t ↦ y t := rfl
+theorem invariantCoeffA5_def : invariantCoeffA5 = fun y t ↦ y t := by rfl
 @[simp, grind =] theorem invariantCoeffA5_apply (y : ℝ → ℝ) (t : ℝ) :
-    invariantCoeffA5 y t = y t := rfl
+    invariantCoeffA5 y t = y t := by rfl
 
-/-- Coefficient $A_6(t) = \frac{2}{3} y(t) y(t)^{-5/2}$ (, `paper4.tex` line 399,
+/-- Coefficient $A_6(t) = \frac{2}{3} y(t) y(t)^{-5/2}$ (Eq. (17), `paper4.tex` line 399,
 with $g(t) = y(t)^{-5/2}$). -/
 noncomputable def invariantCoeffA6 (y : ℝ → ℝ) (t : ℝ) : ℝ :=
   (2 / 3 : ℝ) * y t * (y t) ^ (-(5 / 2 : ℝ))
 theorem invariantCoeffA6_def :
-    invariantCoeffA6 = fun y t ↦ (2 / 3 : ℝ) * y t * (y t) ^ (-(5 / 2 : ℝ)) := rfl
+    invariantCoeffA6 = fun y t ↦ (2 / 3 : ℝ) * y t * (y t) ^ (-(5 / 2 : ℝ)) := by rfl
 @[simp, grind =] theorem invariantCoeffA6_apply (y : ℝ → ℝ) (t : ℝ) :
-    invariantCoeffA6 y t = (2 / 3 : ℝ) * y t * (y t) ^ (-(5 / 2 : ℝ)) := rfl
+    invariantCoeffA6 y t = (2 / 3 : ℝ) * y t * (y t) ^ (-(5 / 2 : ℝ)) := by rfl
 
 /-- Simplifies `Dynamics.invariantCoeffA6 y t` to $\frac{2}{3} y(t)^{-3/2}$ when $y(t) > 0$. -/
 theorem invariantCoeffA6_eq_rpow {y : ℝ → ℝ} {t : ℝ} (hy : 0 < y t) :
@@ -1252,7 +1253,7 @@ theorem invariantCoeffA6_eq_rpow {y : ℝ → ℝ} {t : ℝ} (hy : 0 < y t) :
   rw [← Real.rpow_add hy]
   congr 2; norm_num
 
-/-- Homogeneous part of the approximate invariant in
+/-- Homogeneous part of the approximate invariant in Eq. (11)
 (`paper4.tex` lines 372–379). -/
 noncomputable def approxInvariantHom (ε : ℝ) (y : ℝ → ℝ) (z p t : ℝ) : ℝ :=
   invariantCoeffA1 ε t * z + invariantCoeffA2 ε t * p +
@@ -1262,20 +1263,20 @@ theorem approxInvariantHom_def :
     approxInvariantHom = fun ε y z p t ↦
       invariantCoeffA1 ε t * z + invariantCoeffA2 ε t * p +
         invariantCoeffA3 y t * z ^ 2 + invariantCoeffA4 y t * z * p +
-        invariantCoeffA5 y t * p ^ 2 + invariantCoeffA6 y t * z ^ 3 := rfl
+        invariantCoeffA5 y t * p ^ 2 + invariantCoeffA6 y t * z ^ 3 := by rfl
 @[simp, grind =] theorem approxInvariantHom_apply (ε : ℝ) (y : ℝ → ℝ) (z p t : ℝ) :
     approxInvariantHom ε y z p t =
       invariantCoeffA1 ε t * z + invariantCoeffA2 ε t * p +
         invariantCoeffA3 y t * z ^ 2 + invariantCoeffA4 y t * z * p +
-        invariantCoeffA5 y t * p ^ 2 + invariantCoeffA6 y t * z ^ 3 := rfl
+        invariantCoeffA5 y t * p ^ 2 + invariantCoeffA6 y t * z ^ 3 := by rfl
 
 /-- Initial invariant level $K = I(z_0, 0, 0)$ (`paper4.tex` lines 379, 402). -/
 noncomputable def initialLevelK (ε : ℝ) (y : ℝ → ℝ) (z₀ : ℝ) : ℝ :=
   approxInvariantHom ε y z₀ 0 0
 theorem initialLevelK_def :
-    initialLevelK = fun ε y z₀ ↦ approxInvariantHom ε y z₀ 0 0 := rfl
+    initialLevelK = fun ε y z₀ ↦ approxInvariantHom ε y z₀ 0 0 := by rfl
 @[simp, grind =] theorem initialLevelK_apply (ε : ℝ) (y : ℝ → ℝ) (z₀ : ℝ) :
-    initialLevelK ε y z₀ = approxInvariantHom ε y z₀ 0 0 := rfl
+    initialLevelK ε y z₀ = approxInvariantHom ε y z₀ 0 0 := by rfl
 
 theorem initialLevelK_yExpPert {y₀ : ℝ} (hy₀ : 0 < y₀) (ε z₀ : ℝ) :
     initialLevelK ε (yExpPert y₀ ε) z₀ =
@@ -1292,15 +1293,15 @@ theorem initialLevelK_yExpPert_pos {y₀ z₀ : ℝ} (hy₀ : 0 < y₀) (hz₀ :
     0 < initialLevelK ε (yExpPert y₀ ε) z₀ := by
   rw [initialLevelK_yExpPert hy₀]; positivity
 
-/-- Full approximate invariant relation $I(z, p, t) - I(z_0, 0, 0)$ (,
+/-- Full approximate invariant relation $I(z, p, t) - I(z_0, 0, 0)$ (Eq. (11),
 `paper4.tex` line 379). -/
 noncomputable def approxInvariantRel (ε : ℝ) (y : ℝ → ℝ) (z₀ z p t : ℝ) : ℝ :=
   approxInvariantHom ε y z p t - initialLevelK ε y z₀
 theorem approxInvariantRel_def :
     approxInvariantRel = fun ε y z₀ z p t ↦
-      approxInvariantHom ε y z p t - initialLevelK ε y z₀ := rfl
+      approxInvariantHom ε y z p t - initialLevelK ε y z₀ := by rfl
 @[simp, grind =] theorem approxInvariantRel_apply (ε : ℝ) (y : ℝ → ℝ) (z₀ z p t : ℝ) :
-    approxInvariantRel ε y z₀ z p t = approxInvariantHom ε y z p t - initialLevelK ε y z₀ := rfl
+    approxInvariantRel ε y z₀ z p t = approxInvariantHom ε y z p t - initialLevelK ε y z₀ := by rfl
 
 /-- Quadratic discriminant $\mathrm{Disc}(z, t)$ of the momentum equation
 (`paper4.tex` lines 404, 408, 448–452). -/
@@ -1314,13 +1315,13 @@ theorem momentumDisc_def :
       (invariantCoeffA2 ε t + invariantCoeffA4 y t * z) ^ 2 -
         4 * invariantCoeffA5 y t *
           (invariantCoeffA6 y t * z ^ 3 + invariantCoeffA3 y t * z ^ 2 +
-            invariantCoeffA1 ε t * z - K) := rfl
+            invariantCoeffA1 ε t * z - K) := by rfl
 @[simp, grind =] theorem momentumDisc_apply (ε : ℝ) (y : ℝ → ℝ) (K z t : ℝ) :
     momentumDisc ε y K z t =
       (invariantCoeffA2 ε t + invariantCoeffA4 y t * z) ^ 2 -
         4 * invariantCoeffA5 y t *
           (invariantCoeffA6 y t * z ^ 3 + invariantCoeffA3 y t * z ^ 2 +
-            invariantCoeffA1 ε t * z - K) := rfl
+            invariantCoeffA1 ε t * z - K) := by rfl
 
 /-- Quadratic completion identity relating `Dynamics.approxInvariantHom` and
 `Dynamics.momentumDisc` (`paper4.tex` lines 404–408). -/
@@ -1331,31 +1332,31 @@ theorem four_mul_invariantCoeffA5_mul_approxInvariantHom_sub (ε : ℝ) (y : ℝ
   simp only [approxInvariantHom_apply, momentumDisc_apply]
   ring
 
-/-- Positive momentum branch $p_+(z, t)$ from  (`paper4.tex` line 408). -/
+/-- Positive momentum branch $p_+(z, t)$ from Eq. (19) (`paper4.tex` line 408). -/
 noncomputable def momentumBranchPos (ε : ℝ) (y : ℝ → ℝ) (K z t : ℝ) : ℝ :=
   (-(invariantCoeffA2 ε t + invariantCoeffA4 y t * z) +
       Real.sqrt (momentumDisc ε y K z t)) / (2 * invariantCoeffA5 y t)
 theorem momentumBranchPos_def :
     momentumBranchPos = fun ε y K z t ↦
       (-(invariantCoeffA2 ε t + invariantCoeffA4 y t * z) +
-          Real.sqrt (momentumDisc ε y K z t)) / (2 * invariantCoeffA5 y t) := rfl
+          Real.sqrt (momentumDisc ε y K z t)) / (2 * invariantCoeffA5 y t) := by rfl
 @[simp, grind =] theorem momentumBranchPos_apply (ε : ℝ) (y : ℝ → ℝ) (K z t : ℝ) :
     momentumBranchPos ε y K z t =
       (-(invariantCoeffA2 ε t + invariantCoeffA4 y t * z) +
-          Real.sqrt (momentumDisc ε y K z t)) / (2 * invariantCoeffA5 y t) := rfl
+          Real.sqrt (momentumDisc ε y K z t)) / (2 * invariantCoeffA5 y t) := by rfl
 
-/-- Negative momentum branch $p_-(z, t)$ from  (`paper4.tex` line 408). -/
+/-- Negative momentum branch $p_-(z, t)$ from Eq. (19) (`paper4.tex` line 408). -/
 noncomputable def momentumBranchNeg (ε : ℝ) (y : ℝ → ℝ) (K z t : ℝ) : ℝ :=
   (-(invariantCoeffA2 ε t + invariantCoeffA4 y t * z) -
       Real.sqrt (momentumDisc ε y K z t)) / (2 * invariantCoeffA5 y t)
 theorem momentumBranchNeg_def :
     momentumBranchNeg = fun ε y K z t ↦
       (-(invariantCoeffA2 ε t + invariantCoeffA4 y t * z) -
-          Real.sqrt (momentumDisc ε y K z t)) / (2 * invariantCoeffA5 y t) := rfl
+          Real.sqrt (momentumDisc ε y K z t)) / (2 * invariantCoeffA5 y t) := by rfl
 @[simp, grind =] theorem momentumBranchNeg_apply (ε : ℝ) (y : ℝ → ℝ) (K z t : ℝ) :
     momentumBranchNeg ε y K z t =
       (-(invariantCoeffA2 ε t + invariantCoeffA4 y t * z) -
-          Real.sqrt (momentumDisc ε y K z t)) / (2 * invariantCoeffA5 y t) := rfl
+          Real.sqrt (momentumDisc ε y K z t)) / (2 * invariantCoeffA5 y t) := by rfl
 
 /-- Cubic polynomial in $z$ representing $z \mapsto \mathrm{Disc}(z, t)$ at fixed time $t$
 (`paper4.tex` lines 457–459). -/
@@ -1373,19 +1374,20 @@ theorem momentumDiscCubic_def (ε : ℝ) (y : ℝ → ℝ) (K t : ℝ) :
         b := (invariantCoeffA4 y t) ^ 2 - 4 * invariantCoeffA5 y t * invariantCoeffA3 y t
         c := 2 * invariantCoeffA2 ε t * invariantCoeffA4 y t -
           4 * invariantCoeffA5 y t * invariantCoeffA1 ε t
-        d := (invariantCoeffA2 ε t) ^ 2 + 4 * invariantCoeffA5 y t * K } := rfl
+        d := (invariantCoeffA2 ε t) ^ 2 + 4 * invariantCoeffA5 y t * K } := by rfl
 
 @[simp, grind =] theorem momentumDiscCubic_a (ε : ℝ) (y : ℝ → ℝ) (K t : ℝ) :
-    (momentumDiscCubic ε y K t).a = -4 * invariantCoeffA5 y t * invariantCoeffA6 y t := rfl
+    (momentumDiscCubic ε y K t).a = -4 * invariantCoeffA5 y t * invariantCoeffA6 y t := by rfl
 @[simp, grind =] theorem momentumDiscCubic_b (ε : ℝ) (y : ℝ → ℝ) (K t : ℝ) :
     (momentumDiscCubic ε y K t).b =
-      (invariantCoeffA4 y t) ^ 2 - 4 * invariantCoeffA5 y t * invariantCoeffA3 y t := rfl
+      (invariantCoeffA4 y t) ^ 2 - 4 * invariantCoeffA5 y t * invariantCoeffA3 y t := by rfl
 @[simp, grind =] theorem momentumDiscCubic_c (ε : ℝ) (y : ℝ → ℝ) (K t : ℝ) :
     (momentumDiscCubic ε y K t).c =
       2 * invariantCoeffA2 ε t * invariantCoeffA4 y t -
-        4 * invariantCoeffA5 y t * invariantCoeffA1 ε t := rfl
+        4 * invariantCoeffA5 y t * invariantCoeffA1 ε t := by rfl
 @[simp, grind =] theorem momentumDiscCubic_d (ε : ℝ) (y : ℝ → ℝ) (K t : ℝ) :
-    (momentumDiscCubic ε y K t).d = (invariantCoeffA2 ε t) ^ 2 + 4 * invariantCoeffA5 y t * K := rfl
+    (momentumDiscCubic ε y K t).d = (invariantCoeffA2 ε t) ^ 2 + 4 * invariantCoeffA5 y t * K := by
+  rfl
 
 /-- Leading cubic coefficient $a(t) = -\frac{8}{3} y(t)^{-1/2}$ when $y(t) > 0$. -/
 theorem momentumDiscCubic_a_eq_rpow {ε : ℝ} {y : ℝ → ℝ} {K t : ℝ} (hy : 0 < y t) :
@@ -1468,9 +1470,9 @@ theorem momentumDiscCubic_d_eq (ε : ℝ) (y : ℝ → ℝ) (K t : ℝ) :
 noncomputable def bridgeDiscriminant (ε : ℝ) (y : ℝ → ℝ) (K t : ℝ) : ℝ :=
   (momentumDiscCubic ε y K t).discr
 theorem bridgeDiscriminant_def :
-    bridgeDiscriminant = fun ε y K t ↦ (momentumDiscCubic ε y K t).discr := rfl
+    bridgeDiscriminant = fun ε y K t ↦ (momentumDiscCubic ε y K t).discr := by rfl
 @[simp, grind =] theorem bridgeDiscriminant_apply (ε : ℝ) (y : ℝ → ℝ) (K t : ℝ) :
-    bridgeDiscriminant ε y K t = (momentumDiscCubic ε y K t).discr := rfl
+    bridgeDiscriminant ε y K t = (momentumDiscCubic ε y K t).discr := by rfl
 
 end Papers.arxiv_2601_10736.Dynamics
 

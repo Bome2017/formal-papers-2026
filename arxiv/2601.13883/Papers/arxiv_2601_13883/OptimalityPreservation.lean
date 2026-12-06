@@ -45,14 +45,29 @@ All probabilistic and MDP objects use canonical `Mathlib`, `TauCeti`, and `Paper
   `IsOptimalRL1BSFactored`, `lemma2_invariant_optimal_value`,
   `lemma2_optimal_value_unique_across_prefixes`, `theorem1_optimality_preservation`,
   `theorem1_optimality_preservation_all_policies`, `theorem1_optimality_preservation_bsFactored`,
-  `theorem1_optimality_preservation_bsFactored_all_policies`.
+  `theorem1_optimality_preservation_bsFactored_all_policies`, `IsConstrainedOptimalRL1All`,
+  `theorem1_constrained_of_feasible`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes`: Lemma 2 and Theorem 1
-(Section III-B, `Mainfile.tex:121, 159, 203–210`) require action-independent (exogenous) state
-transitions `P(s, a) = P_env(s)` (Section III-C1, `Mainfile.tex:237`); counterexamples for general
-action-dependent kernels are proved in `Papers/arxiv_2601_13883/EndToEndWitness.lean`.
+See `README.md#formalization-notes`:
+1. **Exogenous state transitions**: Lemma 2 and Theorem 1 (Section III-B,
+   `Mainfile.tex:121, 159, 203–210`) require action-independent (exogenous) state transitions
+   `P(s, a) = P_env(s)` (Section III-C1, `Mainfile.tex:237`); counterexamples for general
+   action-dependent kernels are proved in `Papers/arxiv_2601_13883/EndToEndWitness.lean`.
+2. **Unconstrained Section III-B predicates**: `IsOptimalRL2`, `IsOptimalRL1Seq`,
+   `IsOptimalRL1All`, and `IsOptimalRL1BSFactored` are formalized unconstrained, matching
+   `Mainfile.tex:189, 235` (where the Section III-B derivation omits QoS constraints) rather than
+   enforcing coupled constraint (8) (`Mainfile.tex:170–174, 209`), which breaks Lemma 2 and
+   Theorem 1 even under exogenous transitions (proved in `ContinuousChannelWitness.lean`); QoS
+   constraints are handled via Lagrangian relaxation in `OccupancyAndLagrangian.lean`, and
+   `theorem1_constrained_of_feasible` below shows that any feasible unconstrained optimum remains
+   constrained-optimal.
+3. **Stationary state-conditioned policies and general state spaces**: Policies match the formal
+   state-conditioned equations (`Mainfile.tex:127, 169, 207–209`), and this module uses
+   `[Fintype S]` via `PaperLib.Probability.Decision.MarkovDecisionProcess`; the general
+   measurable-state extension (covering continuous complex channel states `ChannelState`) is
+   proved in `Papers/arxiv_2601_13883/ContinuousStateMDP.lean`.
 -/
 
 public section
@@ -472,7 +487,6 @@ theorem satisfiesRewardDecomposition_def (r : S → FullAction A → ℝ)
       ∀ (s : S) (a : FullAction A), r s a = ∑ m : Fin M, rBar m s (a m) := by rfl
 
 /-- Characterization of `SatisfiesRewardDecomposition`. -/
-@[simp]
 theorem satisfiesRewardDecomposition_iff {r : S → FullAction A → ℝ}
     {rBar : ∀ m : Fin M, S → A m → ℝ} :
     SatisfiesRewardDecomposition r rBar ↔
@@ -705,7 +719,6 @@ def IsOptimalRL2 [∀ m, Fintype (A m)] (P_env : S → PMF S) (μ : PMF S) (γ :
     rl2Objective P_env μ γ m rBar_m p_prev π'_m ≤ rl2Objective P_env μ γ m rBar_m p_prev π_m
 
 /-- Characterization of `IsOptimalRL2`. -/
-@[simp]
 theorem isOptimalRL2_iff [∀ m, Fintype (A m)] {P_env : S → PMF S} {μ : PMF S} {γ : ℝ} {m : Fin M}
     {rBar_m : S → A m → ℝ} {p_prev : S → PMF (PrefixAction A m.2.le)}
     {π_m : SeqGroupPolicy S A m} :
@@ -722,7 +735,6 @@ def IsOptimalRL1Seq [∀ m, Fintype (A m)] (P_env : S → PMF S) (μ : PMF S) (�
       rl1Objective P_env μ γ r (composedJointPolicy πBar)
 
 /-- Characterization of `IsOptimalRL1Seq`. -/
-@[simp]
 theorem isOptimalRL1Seq_iff [∀ m, Fintype (A m)] {P_env : S → PMF S} {μ : PMF S} {γ : ℝ}
     {r : S → FullAction A → ℝ} {πBar : ∀ m : Fin M, SeqGroupPolicy S A m} :
     IsOptimalRL1Seq P_env μ γ r πBar ↔
@@ -736,7 +748,6 @@ def IsOptimalRL1All [∀ m, Fintype (A m)] (P_env : S → PMF S) (μ : PMF S) (�
   ∀ π' : S → PMF (FullAction A), rl1Objective P_env μ γ r π' ≤ rl1Objective P_env μ γ r π
 
 /-- Characterization of `IsOptimalRL1All`. -/
-@[simp]
 theorem isOptimalRL1All_iff [∀ m, Fintype (A m)] {P_env : S → PMF S} {μ : PMF S} {γ : ℝ}
     {r : S → FullAction A → ℝ} {π : S → PMF (FullAction A)} :
     IsOptimalRL1All P_env μ γ r π ↔
@@ -753,7 +764,6 @@ def IsOptimalRL1BSFactored {BS : Type*} [Fintype BS] [DecidableEq BS]
       rl1Objective P_env μ γ r (bsFactoredJointPolicy π_bs)
 
 /-- Characterization of `IsOptimalRL1BSFactored`. -/
-@[simp]
 theorem isOptimalRL1BSFactored_iff {BS : Type*} [Fintype BS] [DecidableEq BS]
     {A_loc : BS → Fin M → Type*} [∀ n m, Fintype (A_loc n m)]
     {P_env : S → PMF S} {μ : PMF S} {γ : ℝ}
@@ -946,6 +956,39 @@ theorem theorem1_optimality_preservation_bsFactored_all_policies {BS : Type*} [F
         (composedJointPolicy (fun m ↦ factoredGroupPolicy (fun n ↦ π_agent n m))) :=
   theorem1_optimality_preservation_all_policies P_env μ hγ₀ hγ₁ r rBar hr
     (fun m ↦ factoredGroupPolicy (fun n ↦ π_agent n m))
+
+/-- Constrained optimality of a joint policy `π` for RL1 over all stationary randomized joint
+policies satisfying a feasibility predicate `IsFeasible` (e.g., Eq. (8) or (13)). -/
+def IsConstrainedOptimalRL1All [∀ m, Fintype (A m)] (P_env : S → PMF S) (μ : PMF S) (γ : ℝ)
+    (r : S → FullAction A → ℝ) (IsFeasible : (S → PMF (FullAction A)) → Prop)
+    (π : S → PMF (FullAction A)) : Prop :=
+  IsFeasible π ∧
+    ∀ π' : S → PMF (FullAction A), IsFeasible π' →
+      rl1Objective P_env μ γ r π' ≤ rl1Objective P_env μ γ r π
+
+/-- Characterization of `IsConstrainedOptimalRL1All`. -/
+theorem isConstrainedOptimalRL1All_iff [∀ m, Fintype (A m)] {P_env : S → PMF S} {μ : PMF S}
+    {γ : ℝ} {r : S → FullAction A → ℝ} {IsFeasible : (S → PMF (FullAction A)) → Prop}
+    {π : S → PMF (FullAction A)} :
+    IsConstrainedOptimalRL1All P_env μ γ r IsFeasible π ↔
+      IsFeasible π ∧
+        ∀ π' : S → PMF (FullAction A), IsFeasible π' →
+          rl1Objective P_env μ γ r π' ≤ rl1Objective P_env μ γ r π := by rfl
+
+/-- If an unconstrained RL2-optimal sequential policy profile `πBar` satisfies `IsFeasible`, then
+its sequential composition is constrained-optimal for RL1 over all feasible policies. -/
+theorem theorem1_constrained_of_feasible [∀ m, Fintype (A m)] [∀ m, Nonempty (A m)]
+    (P_env : S → PMF S) (μ : PMF S) {γ : ℝ} (hγ₀ : 0 ≤ γ) (hγ₁ : γ < 1)
+    (r : S → FullAction A → ℝ) (rBar : ∀ m : Fin M, S → A m → ℝ)
+    (hr : SatisfiesRewardDecomposition r rBar)
+    (IsFeasible : (S → PMF (FullAction A)) → Prop)
+    (πBar : ∀ m : Fin M, SeqGroupPolicy S A m)
+    (hopt : ∀ m : Fin M,
+      IsOptimalRL2 P_env μ γ m (rBar m) (prefixJointPMF πBar m.1 m.2.le) (πBar m))
+    (hfeas : IsFeasible (composedJointPolicy πBar)) :
+    IsConstrainedOptimalRL1All P_env μ γ r IsFeasible (composedJointPolicy πBar) :=
+  ⟨hfeas, fun π' _ ↦
+    (theorem1_optimality_preservation_all_policies P_env μ hγ₀ hγ₁ r rBar hr πBar).mp hopt π'⟩
 
 end Lemma2AndTheorem1
 

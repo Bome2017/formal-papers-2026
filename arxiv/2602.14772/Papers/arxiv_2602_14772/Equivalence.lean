@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sungwoo Kang, "Learning Structural Hardness
    for Combinatorial Auctions: Instance-Dependent Algorithm Selection via Graph Neural
-   Networks", arXiv:2602.14772, https://arxiv.org/abs/2602.14772. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   Networks", arXiv:2602.14772v1, https://arxiv.org/abs/2602.14772v1. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -23,7 +23,7 @@ import Mathlib.Tactic.NormNum
 Formalization of Theorem 2 (`thm:wdp_mwis`, `main.tex:693-707`), Corollary 3 (Domain Invariance,
 `main.tex:709-711`), and the unweighted MIS specialization (Appendix F, `main.tex:751-757`) from
 Sungwoo Kang, *Learning Structural Hardness for Combinatorial Auctions: Instance-Dependent
-Algorithm Selection via Graph Neural Networks* (`arXiv:2602.14772`).
+Algorithm Selection via Graph Neural Networks* (`arXiv:2602.14772v1`).
 
 ## Main results
 
@@ -33,6 +33,8 @@ Algorithm Selection via Graph Neural Networks* (`arXiv:2602.14772`).
   `I.optWDP = optMWIS I.conflictGraph I.value` under `I.IsSingleOccupancy`.
 - `WDPInstance.wdp_mwis_equivalence`: Theorem 2 (`thm:wdp_mwis`, `main.tex:693-700`) for
   unit-capacity, unit-demand WDP instances (`I.IsUnitInstance`).
+- `WDPInstance.wdp_mwis_equivalence_of_hasUnitCapacities_half_lt_demand_le_one`: sharp unit-capacity
+  corollary when `1 / 2 < I.demand b ≤ 1`.
 - `wdp_mwis_unit_cap_fractional_demand_counterexample` and
   `wdp_mwis_unit_cap_oversized_demand_counterexample`: counterexamples showing that unit item
   capacities (`I.HasUnitCapacities`) without unit bid demands do not imply
@@ -184,6 +186,21 @@ $G_\mathcal{I}$ with vertex weights $v$. -/
 theorem wdp_mwis_equivalence [Fintype B] {I : WDPInstance E B} (h : I.IsUnitInstance) :
     I.optWDP = optMWIS I.conflictGraph I.value :=
   I.wdp_mwis_equivalence_of_isSingleOccupancy h.isSingleOccupancy
+
+/-- Under unit item capacities (`HasUnitCapacities`) and bid demands satisfying
+`1 / 2 < demand b ≤ 1`, single-occupancy holds, so `optWDP = optMWIS`. -/
+theorem wdp_mwis_equivalence_of_hasUnitCapacities_half_lt_demand_le_one [Fintype B]
+    {I : WDPInstance E B} (hcap : I.HasUnitCapacities)
+    (hdem : ∀ b : B, (1 : ℝ) / 2 < I.demand b ∧ I.demand b ≤ 1) :
+    I.optWDP = optMWIS I.conflictGraph I.value := by
+  refine I.wdp_mwis_equivalence_of_isSingleOccupancy ⟨?_, ?_⟩
+  · intro b e _
+    rw [I.hasUnitCapacities_iff.mp hcap e]
+    exact (hdem b).2
+  · intro b₁ b₂ _ ⟨e, he₁, he₂⟩
+    refine ⟨e, he₁, he₂, ?_⟩
+    rw [I.hasUnitCapacities_iff.mp hcap e]
+    linarith [(hdem b₁).1, (hdem b₂).1]
 
 end WDPInstance
 

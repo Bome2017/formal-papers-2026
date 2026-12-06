@@ -6,7 +6,7 @@ Formalization in Lean 4 (`v4.36.0`) of Sungbae Chun, *"The Geometric Cost of Nor
 
 - **Source**: Sungbae Chun, *"The Geometric Cost of Normalization: Affine Bounds on the Bayesian Complexity of Neural Networks"*, `arXiv:2603.27432v1` (`template.tex`).
 
-None.
+- **Conjecture 1 (`PostLayerNormSmuggledBiasConjecture`, `Section 2.3`)**: The paper states Conjecture 1 informally under "the same setting, with `y = LN(Wx)` and MSE loss on the `LayerNorm` output" relative to a Gaussian baseline. To rule out degenerate cases (`d = 1` where `openSimplex 1` is a singleton and `LN(Wx)` coincides up to sign on `ℝ \ {0}` with `stdGaussianMeasure 1`, rank-deficient teachers, or measures with singular support) and guard `layerNormUnit` against division by zero, `PostLayerNormSmuggledBiasConjecture` explicitly pairs `postLayerNormExpectedSquaredLoss μ W_star` against the Gaussian-input Post-`LayerNorm` baseline `postLayerNormExpectedSquaredLoss (stdGaussianMeasure d) W_star` under `2 ≤ d`, `2 ≤ m`, `IsNonDegenerateOnSpan (openSimplex d) (secondMomentMatrix μ)`, `W_star.rank = min m d`, and a.e. positive coordinate variance of `W_star.mulVec x` under both `μ` and `stdGaussianMeasure d` (jointly witnessed at `d = 5, m = 4` by `nonVacuous_postLayerNorm_hypotheses_d5_m4`).
 
 ## Source & Attribution
 
@@ -24,12 +24,12 @@ All formalizable mathematical definitions, lemmas, propositions, theorems, corol
 
 - **Conditional & Open-Conjecture Items**:
   - **Corollary 2 (`cor:additivity`, Layer-wise Additivity under `wrLLC`)**: formalized conditionally (`wrLLC_layerwise_additivity`) on the paper's explicit single-layer Morse–Bott reduction conjecture (`WrLLCSingleLayerReductionHypothesis`, `Section 2.4` Remark).
-  - **Conjecture 1 (`conj:postln`, Post-`LayerNorm` Smuggled-Bias Degeneracy)**: formalized as the explicit `Prop` statement `PostLayerNormSmuggledBiasConjecture` (`Section 2.3`).
+  - **Conjecture 1 (`conj:postln`, Post-`LayerNorm` Smuggled-Bias Degeneracy)**: formalized as the explicit `Prop` statement `PostLayerNormSmuggledBiasConjecture` (`Section 2.3`), comparing `postLayerNormExpectedSquaredLoss μ W_star` against the Gaussian-input Post-`LayerNorm` baseline `postLayerNormExpectedSquaredLoss (stdGaussianMeasure d) W_star` under non-degeneracy hypotheses on `μ` and `W_star` (`2 ≤ d`, `2 ≤ m`).
 - **Empirical Sections (`Section 3`, `Section 4`, `Section 5`)**: the SGLD sampling experiments and numerical tables (`Table 1`, `Table 2`, `Table 3`, `Figure 1`, `Figure 2`) are empirical measurements of finite-sample estimator behavior; their underlying deterministic geometric thresholds (`finrank_span_paraboloidSet`, `finrank_span_hyperboloidSet`, `finrank_span_saddleSet`, `finrank_span_gaussianBumpSet`, `gaussianBump_binary_rlct_threshold`) and exact theoretical predictions at `d = 5, m = 4` (`nonVacuous_layerNorm_d5_m4`, `nonVacuous_rmsNorm_d5_m4`, `nonVacuous_simplex_duality_d5_m4`, `nonVacuous_gaussianBump_d5_m4`) are proved.
 
 ## Module Map
 
-All declarations live strictly inside `namespace Papers.arxiv_2603_27432` and are re-exported by `Papers/arxiv_2603_27432.lean`:
+All declarations live strictly inside `namespace Papers.arxiv_2603_27432` across the five modules below:
 
 - **`Papers/arxiv_2603_27432/SymmetrySpace.lean`**:
   - Linear symmetry space `symmetrySpace` (`S_ℳ := {U ∈ ℝ^{m × d} | ∀ x ∈ ℳ, U *ᵥ x = 0}`), invariance under `Submodule.span ℝ ℳ` (`mem_symmetrySpace_iff_forall_span`), and dimension `m * (d - finrank (span ℝ ℳ))` (`finrank_symmetrySpace`, `Section 2.4` Notation).
@@ -49,8 +49,8 @@ All declarations live strictly inside `namespace Papers.arxiv_2603_27432` and ar
 - **`Papers/arxiv_2603_27432/RLCTReduction.lean`**:
   - Expected squared loss `expectedSquaredLoss`, trace identity `expectedSquaredLoss_eq_trace`, symmetry invariance `expectedSquaredLoss_add_left_of_mem_symmetrySpace`, and span non-degeneracy `IsNonDegenerateOnSpan`.
   - Exact quadratic local RLCT `hasLocalRLCTAt_expectedSquaredLoss` and `localRLCT_expectedSquaredLoss` (`λ = m * finrank (span ℝ ℳ) / 2`), and **Theorem 1** (`symmetryInducedRLCTReduction`, `lem:symmetry_llc`, `Δλ = m * (d - d_s) / 2`).
-  - **Corollary 1** (`llcDrop_normalization`, `llcDrop_layerNorm`, `llcDrop_rmsNorm`, `cor:llc_drop`), **Corollary 2** (`WrLLCSingleLayerReductionHypothesis`, `wrLLC_layerwise_additivity`, `cor:additivity`), **Corollary 3** (`affineExpectedSquaredLoss`, `affineLLCDrop`, `cor:affine_llc`), **Proposition 1** (`simplexBiasDuality_linear`, `simplexBiasDuality_affine`, `prop:simplex_duality`), **Conjecture 1** (`postLayerNormExpectedSquaredLoss`, `PostLayerNormSmuggledBiasConjecture`, `conj:postln`), and the binary curvature RLCT threshold (`gaussianBump_binary_rlct_threshold`, `Section 3`).
+  - **Corollary 1** (`llcDrop_normalization`, `llcDrop_layerNorm`, `llcDrop_rmsNorm`, `cor:llc_drop`), **Corollary 2** (`WrLLCSingleLayerReductionHypothesis`, `wrLLC_layerwise_additivity`, `cor:additivity`), **Corollary 3** (`affineExpectedSquaredLoss`, `affineLLCDrop`, `cor:affine_llc`), **Proposition 1** (`simplexBiasDuality_linear`, `simplexBiasDuality_affine`, `prop:simplex_duality`), **Conjecture 1** (`stdGaussianMeasure`, `secondMomentMatrix`, `postLayerNormExpectedSquaredLoss`, `PostLayerNormSmuggledBiasConjecture`, `conj:postln`), and the binary curvature RLCT threshold (`gaussianBump_binary_rlct_threshold`, `Section 3`).
 - **`Papers/arxiv_2603_27432/Main.lean`**:
   - Explicit simplex substitution duality (`rankOneAllOnes`, `simplexBiasSubstitutionInvariant`, `mem_affineSymmetrySpace_openSimplex_iff`, `Proposition 1(ii)`).
   - Symmetry-type matching principle on general hyperplanes (`affineHyperplane`, `finrank_vectorSpan_affineHyperplane`, `finrank_span_affineHyperplane`, `hyperplane_symmetry_type_matching`, `Section 2.6` Remark).
-  - Orthogonal projection second-moment matrix `spanProjectionMatrix` (`isNonDegenerateOnSpan_spanProjectionMatrix`) and concrete joint non-vacuity witnesses (`nonVacuous_layerNorm_d5_m4`, `nonVacuous_rmsNorm_d5_m4`, `nonVacuous_simplex_duality_d5_m4`, `nonVacuous_gaussianBump_d5_m4`, `nonVacuous_rank_and_constrained_d5_m4`).
+  - Orthogonal projection second-moment matrix `spanProjectionMatrix` (`isNonDegenerateOnSpan_spanProjectionMatrix`) and concrete joint non-vacuity witnesses (`nonVacuous_layerNorm_d5_m4`, `nonVacuous_rmsNorm_d5_m4`, `nonVacuous_simplex_duality_d5_m4`, `nonVacuous_gaussianBump_d5_m4`, `nonVacuous_rank_and_constrained_d5_m4`, `nonVacuous_postLayerNorm_hypotheses_d5_m4`, `nonVacuous_wrLLC_layerwise_additivity_L2`, `nonVacuous_curvatureHypersurfaces_membership`).

@@ -47,7 +47,7 @@ $\mathcal{B}(D, \ell_2)$ and closed-graph finiteness of $\|A\|_K$ on $\mathcal{B
   remarks `rem:notoeplitz` and `rem:scalarcomparison`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_17846
 

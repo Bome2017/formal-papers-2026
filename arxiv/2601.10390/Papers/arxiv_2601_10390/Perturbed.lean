@@ -48,28 +48,28 @@ points outside `\mathcal{N}` and `\mathcal{M}`, the algebraic-closure inclusion
 ## Source correspondence
 
 `add-motivation-N.tex` (Section 3):
-* `\label{Dy}`, `\label{Pz}`: `perturbedDualVal`, `perturbedPrimalVal`.
-* `\label{N}`, `\label{M}`: `epigraphN`, `hypographM`.
-* `\label{radiallycont}`: `radiallyLsc_perturbedDualVal`, `perturbedDualVal_le_liminf_segment`,
+* Eqs. (3.4) and (3.6): `perturbedDualVal`, `perturbedPrimalVal`.
+* Eqs. (3.3) and (3.5): `epigraphN`, `hypographM`.
+* Proposition 3.1: `radiallyLsc_perturbedDualVal`, `perturbedDualVal_le_liminf_segment`,
   `radiallyUsc_perturbedPrimalVal`, `limsup_segment_le_perturbedPrimalVal`.
-* `\label{prop:MN}`: `primalEpigraphH_subset_epigraphN`, `dualHypographK_subset_hypographM`,
+* Proposition 3.2: `primalEpigraphH_subset_epigraphN`, `dualHypographK_subset_hypographM`,
   `convex_epigraphN`, `convex_hypographM`, `zero_primalVal_mem_epigraphN`,
   `zero_dualVal_mem_hypographM`.
-* `\label{auxili}`: `mem_dualCone_and_nonpos_of_forall_pairing_ge`.
-* `\label{contra}`:
+* Lemma 3.1: `mem_dualCone_and_nonpos_of_forall_pairing_ge`.
+* Theorem 3.1:
   `notMem_epigraphN_implies_exists_sep`, `exists_sep_strict_implies_notMem_epigraphN`,
   `notMem_epigraphN_iff_exists_sep`, `notMem_epigraphN_iff_exists_sep_strict`.
-* `\label{contra-KM}`: `notMem_hypographM_implies_exists_sep`,
+* Theorem 3.2: `notMem_hypographM_implies_exists_sep`,
   `exists_sep_implies_exists_sep_strict_hypographM`,
   `exists_sep_strict_implies_notMem_hypographM`,
   `exists_sep_strict_implies_notMem_hypographM_of_eq_bot`,
   `notMem_hypographM_iff_exists_sep_strict`, `notMem_hypographM_iff_exists_sep`.
-* `\label{aclHandM}`: `algebraicClosure_primalEpigraphH_subset_epigraphN`.
+* Proposition 3.3: `algebraicClosure_primalEpigraphH_subset_epigraphN`.
 * Conditions `(D)` and `(D^*)`: `ConditionD`, `ConditionDStar`.
 
 ## Formalization Notes
 
-In `\label{contra-KM}` (`add-motivation-N.tex`, lines 501–514), the reverse implication
+In Theorem 3.2 (`add-motivation-N.tex`, lines 501–514), the reverse implication
 `[(iii) ⟹ (i)]` for general inequality-constrained problems requires biduality of the constraint
 cone `Q^{**} = Q` in addition to `P^{**} = P` (whereas in the equality-constrained specialization
 `Q = ⊥`, `Q^{**} = Q` holds automatically in every separated dual pair; see
@@ -79,7 +79,7 @@ formalized in `Papers/arxiv_2601_10390/CoreDuality.lean` and documented in
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 
@@ -133,12 +133,12 @@ variable {X Y Z W : Type*} [AddCommGroup X] [Module ℝ X] [AddCommGroup Y] [Mod
 
 /-- Perturbed dual optimal value function `v_{\mathcal{D}}(z) := sup {⟨b + z, w⟩ | w ∈ F(D)}` in
 `EReal`. -/
-noncomputable def perturbedDualVal (z : Z) : EReal :=
+@[expose] noncomputable def perturbedDualVal (z : Z) : EReal :=
   sSup ((fun w : W ↦ (lp.zw.pairing (lp.b + z) w : EReal)) '' lp.dualFeasible)
 
 /-- Perturbed primal optimal value function `v_{\mathcal{P}}(y) := inf {⟨x, c - y⟩ | x ∈ F(P)}` in
 `EReal`. -/
-noncomputable def perturbedPrimalVal (y : Y) : EReal :=
+@[expose] noncomputable def perturbedPrimalVal (y : Y) : EReal :=
   sInf ((fun x : X ↦ (lp.xy.pairing x (lp.c - y) : EReal)) '' lp.primalFeasible)
 
 lemma perturbedDualVal_def (z : Z) :
@@ -184,10 +184,10 @@ lemma perturbedPrimalVal_lt_top_of_nonempty (hP : lp.primalFeasible.Nonempty) (y
   (lp.perturbedPrimalVal_le_of_mem hx).trans_lt (EReal.coe_lt_top (lp.xy.pairing x (lp.c - y)))
 
 /-- Effective domain `dom v_{\mathcal{D}} := {z ∈ Z | v_{\mathcal{D}}(z) < ⊤}`. -/
-def domPerturbedDualVal : Set Z := {z : Z | lp.perturbedDualVal z < ⊤}
+@[expose] def domPerturbedDualVal : Set Z := {z : Z | lp.perturbedDualVal z < ⊤}
 
 /-- Effective domain `dom v_{\mathcal{P}} := {y ∈ Y | ⊥ < v_{\mathcal{P}}(y)}`. -/
-def domPerturbedPrimalVal : Set Y := {y : Y | ⊥ < lp.perturbedPrimalVal y}
+@[expose] def domPerturbedPrimalVal : Set Y := {y : Y | ⊥ < lp.perturbedPrimalVal y}
 
 @[simp, grind =] lemma mem_domPerturbedDualVal_iff {z : Z} :
     z ∈ lp.domPerturbedDualVal ↔ lp.perturbedDualVal z < ⊤ := .rfl
@@ -209,11 +209,11 @@ lemma zero_mem_domPerturbedPrimalVal (hD : lp.dualFeasible.Nonempty) :
 
 /-- Epigraph `\mathcal{N} := epi(v_{\mathcal{D}}) ⊆ Z × ℝ`:
 `{(z, r) | v_{\mathcal{D}}(z) ≤ (r : EReal)}`. -/
-def epigraphN : Set (Z × ℝ) := {p : Z × ℝ | lp.perturbedDualVal p.1 ≤ (p.2 : EReal)}
+@[expose] def epigraphN : Set (Z × ℝ) := {p : Z × ℝ | lp.perturbedDualVal p.1 ≤ (p.2 : EReal)}
 
 /-- Hypograph `\mathcal{M} := hypo(v_{\mathcal{P}}) ⊆ Y × ℝ`:
 `{(y, r) | (r : EReal) ≤ v_{\mathcal{P}}(y)}`. -/
-def hypographM : Set (Y × ℝ) := {p : Y × ℝ | (p.2 : EReal) ≤ lp.perturbedPrimalVal p.1}
+@[expose] def hypographM : Set (Y × ℝ) := {p : Y × ℝ | (p.2 : EReal) ≤ lp.perturbedPrimalVal p.1}
 
 lemma epigraphN_def : lp.epigraphN = {p : Z × ℝ | lp.perturbedDualVal p.1 ≤ (p.2 : EReal)} := rfl
 lemma hypographM_def :
@@ -367,12 +367,12 @@ theorem primalEpigraphH_subset_epigraphN : lp.primalEpigraphH ⊆ lp.epigraphN :
   rw [mem_epigraphN_iff_forall_dualFeasible]
   intro w hw
   have h1 : 0 ≤ lp.zw.pairing q w := (lp.mem_dualConeQ_iff.mp hw.1) q hq
-  have h2 : 0 ≤ lp.xy.pairing x (-lp.A_adj w + lp.c) := (lp.mem_dualConeP_iff.mp hw.2) x hx
+  have h2 : 0 ≤ lp.xy.pairing x (-lp.adjoint w + lp.c) := (lp.mem_dualConeP_iff.mp hw.2) x hx
   have hzq : lp.b + z = lp.A x - q := by
     calc lp.b + z = lp.b + (lp.A x - lp.b - q) := by rw [hz]
       _ = lp.A x - q := by abel
   rw [hzq, map_sub, LinearMap.sub_apply, ← lp.adjoint_spec x w]
-  have hcx : lp.xy.pairing x (lp.A_adj w) ≤ lp.xy.pairing x lp.c := by
+  have hcx : lp.xy.pairing x (lp.adjoint w) ≤ lp.xy.pairing x lp.c := by
     rw [map_add, map_neg] at h2
     linarith
   linarith
@@ -384,9 +384,9 @@ theorem dualHypographK_subset_hypographM : lp.dualHypographK ⊆ lp.hypographM :
   intro x hx
   have h1 : 0 ≤ lp.zw.pairing (lp.A x - lp.b) w := (lp.mem_dualConeQ_iff.mp hw) (lp.A x - lp.b) hx.2
   have h2 : 0 ≤ lp.xy.pairing x p := (lp.mem_dualConeP_iff.mp hp) x hx.1
-  have hyp : lp.c - y = lp.A_adj w + p := by
-    calc lp.c - y = lp.c - (-lp.A_adj w + lp.c - p) := by rw [hy]
-      _ = lp.A_adj w + p := by abel
+  have hyp : lp.c - y = lp.adjoint w + p := by
+    calc lp.c - y = lp.c - (-lp.adjoint w + lp.c - p) := by rw [hy]
+      _ = lp.adjoint w + p := by abel
   rw [hyp, map_add, lp.adjoint_spec x w]
   rw [map_sub, LinearMap.sub_apply] at h1
   linarith
@@ -441,10 +441,10 @@ theorem zero_dualVal_mem_hypographM (hbot : ⊥ < lp.dualVal) (htop : lp.dualVal
   exact lp.dualVal_le_primalVal
 
 /-- Condition `(D)`: `\mathcal{H} = \mathcal{N}`. -/
-def ConditionD : Prop := lp.primalEpigraphH = lp.epigraphN
+@[expose] def ConditionD : Prop := lp.primalEpigraphH = lp.epigraphN
 
 /-- Condition `(D^*)`: `\mathcal{K} = \mathcal{M}`. -/
-def ConditionDStar : Prop := lp.dualHypographK = lp.hypographM
+@[expose] def ConditionDStar : Prop := lp.dualHypographK = lp.hypographM
 
 @[simp, grind =] lemma conditionD_iff : lp.ConditionD ↔ lp.primalEpigraphH = lp.epigraphN := .rfl
 @[simp, grind =] lemma conditionDStar_iff :
@@ -465,10 +465,10 @@ theorem notMem_epigraphN_implies_exists_sep {z : Z} {r : ℝ} (hzr : (z, r) ∉ 
   · obtain ⟨x, hx, q, hq, hz'eq, hr'⟩ := hz'
     have hAxq : z' = lp.A x - lp.b - q := hz'eq.symm
     have h1 : 0 ≤ lp.zw.pairing q w := (lp.mem_dualConeQ_iff.mp hw.1) q hq
-    have h2 : 0 ≤ lp.xy.pairing x (-lp.A_adj w + lp.c) := (lp.mem_dualConeP_iff.mp hw.2) x hx
+    have h2 : 0 ≤ lp.xy.pairing x (-lp.adjoint w + lp.c) := (lp.mem_dualConeP_iff.mp hw.2) x hx
     rw [map_add, map_neg] at h2
     have hzw : lp.zw.pairing z' w =
-        lp.xy.pairing x (lp.A_adj w) - lp.zw.pairing lp.b w - lp.zw.pairing q w := by
+        lp.xy.pairing x (lp.adjoint w) - lp.zw.pairing lp.b w - lp.zw.pairing q w := by
       rw [hAxq, map_sub, map_sub, LinearMap.sub_apply, LinearMap.sub_apply, lp.adjoint_spec x w]
     linarith
   · rw [map_add, LinearMap.add_apply] at hlt
@@ -487,17 +487,17 @@ theorem exists_sep_strict_implies_notMem_epigraphN (hD : lp.dualFeasible.Nonempt
   rw [mem_epigraphN_iff_forall_dualFeasible] at hN
   have hkey : ∀ x ∈ lp.P, ∀ q ∈ lp.Q, ∀ α : ℝ, 0 ≤ α →
       -(lp.zw.pairing (lp.b + z) w + r * β) <
-        lp.xy.pairing x (-lp.A_adj w - β • lp.c) + lp.zw.pairing q w + α * (-β) := by
+        lp.xy.pairing x (-lp.adjoint w - β • lp.c) + lp.zw.pairing q w + α * (-β) := by
     intro x hx q hq α hα
     have hmem : (lp.A x - lp.b - q, lp.xy.pairing x lp.c + α) ∈ lp.primalEpigraphH :=
       ⟨x, hx, q, hq, rfl, by linarith⟩
     have hlt := hsep _ _ hmem
     have h1 : lp.zw.pairing (lp.A x - lp.b - q - z) w =
-        lp.xy.pairing x (lp.A_adj w) - lp.zw.pairing q w - lp.zw.pairing (lp.b + z) w := by
+        lp.xy.pairing x (lp.adjoint w) - lp.zw.pairing q w - lp.zw.pairing (lp.b + z) w := by
       simp only [map_sub, map_add, LinearMap.sub_apply, LinearMap.add_apply, lp.adjoint_spec]
       ring
-    have h2 : lp.xy.pairing x (-lp.A_adj w - β • lp.c) =
-        -lp.xy.pairing x (lp.A_adj w) - β * lp.xy.pairing x lp.c := by
+    have h2 : lp.xy.pairing x (-lp.adjoint w - β • lp.c) =
+        -lp.xy.pairing x (lp.adjoint w) - β * lp.xy.pairing x lp.c := by
       rw [map_sub, map_neg, map_smul, smul_eq_mul]
     linarith
   have hβ : β ≤ 0 := by
@@ -516,7 +516,7 @@ theorem exists_sep_strict_implies_notMem_epigraphN (hD : lp.dualFeasible.Nonempt
   have hstrict0 : -(lp.zw.pairing (lp.b + z) w + r * β) < 0 := by
     simpa using hkey 0 lp.P.zero_mem 0 lp.Q.zero_mem 0 le_rfl
   have hx_pair : ∀ x ∈ lp.P, -(lp.zw.pairing (lp.b + z) w + r * β) ≤
-      lp.xy.pairing x (-lp.A_adj w - β • lp.c) :=
+      lp.xy.pairing x (-lp.adjoint w - β • lp.c) :=
     fun x hx ↦ by simpa using (hkey x hx 0 lp.Q.zero_mem 0 le_rfl).le
   have ⟨hPstar, _⟩ := mem_dualCone_and_nonpos_of_forall_pairing_ge lp.xy.pairing ⟨0, lp.P.zero_mem⟩
     (fun x hx c hc ↦ lp.P.smul_mem hc.le hx) hx_pair
@@ -529,9 +529,9 @@ theorem exists_sep_strict_implies_notMem_epigraphN (hD : lp.dualFeasible.Nonempt
     have hwcombQ : wcomb ∈ lp.dualConeQ :=
       lp.dualConeQ.smul_mem (inv_nonneg.mpr hpos.le)
         (lp.dualConeQ.add_mem hwQ (lp.dualConeQ.smul_mem hγ.le hwhat.1))
-    have hwcombP : -lp.A_adj wcomb + lp.c ∈ lp.dualConeP := by
-      have hcomb_eq : -lp.A_adj wcomb + lp.c =
-          (-β + γ)⁻¹ • ((-lp.A_adj w - β • lp.c) + γ • (-lp.A_adj what + lp.c)) := by
+    have hwcombP : -lp.adjoint wcomb + lp.c ∈ lp.dualConeP := by
+      have hcomb_eq : -lp.adjoint wcomb + lp.c =
+          (-β + γ)⁻¹ • ((-lp.adjoint w - β • lp.c) + γ • (-lp.adjoint what + lp.c)) := by
         have hne : -β + γ ≠ 0 := hpos.ne'
         have hc : lp.c = (-β + γ)⁻¹ • ((-β + γ) • lp.c) := (inv_smul_smul₀ hne lp.c).symm
         dsimp [wcomb]
@@ -606,7 +606,7 @@ theorem notMem_hypographM_implies_exists_sep {y : Y} {r : ℝ} (hyr : (y, r) ∉
   obtain ⟨x, hx, hlt⟩ := hyr
   refine ⟨x, 1, lp.xy.pairing x lp.c, fun y' r' hy' ↦ ?_, ?_⟩
   · obtain ⟨w, hw, p, hp, hy'eq, hr'⟩ := hy'
-    have hAwp : y' = -lp.A_adj w + lp.c - p := hy'eq.symm
+    have hAwp : y' = -lp.adjoint w + lp.c - p := hy'eq.symm
     have h1 : 0 ≤ lp.zw.pairing (lp.A x - lp.b) w := (lp.mem_dualConeQ_iff.mp hw) _ hx.2
     have h2 : 0 ≤ lp.xy.pairing x p := (lp.mem_dualConeP_iff.mp hp) x hx.1
     rw [map_sub, LinearMap.sub_apply] at h1
@@ -651,10 +651,10 @@ theorem exists_sep_strict_implies_notMem_hypographM (hP : lp.primalFeasible.None
       lp.xy.pairing x (lp.c - y) - β * r <
         lp.zw.pairing (lp.A x - β • lp.b) w + lp.xy.pairing x p + α * β := by
     intro w hw p hp α hα
-    have hmem : (-lp.A_adj w + lp.c - p, lp.zw.pairing lp.b w - α) ∈ lp.dualHypographK :=
+    have hmem : (-lp.adjoint w + lp.c - p, lp.zw.pairing lp.b w - α) ∈ lp.dualHypographK :=
       ⟨w, hw, p, hp, rfl, by linarith⟩
     have hlt := hsep _ _ hmem
-    have h1 : lp.xy.pairing x (-lp.A_adj w + lp.c - p - y) =
+    have h1 : lp.xy.pairing x (-lp.adjoint w + lp.c - p - y) =
         -lp.zw.pairing (lp.A x) w + lp.xy.pairing x (lp.c - y) - lp.xy.pairing x p := by
       simp only [map_sub, map_add, map_neg, lp.adjoint_spec]
       ring

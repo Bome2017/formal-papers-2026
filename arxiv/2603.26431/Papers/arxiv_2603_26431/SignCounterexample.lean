@@ -56,7 +56,7 @@ minimization sign discrepancy in `eq:optimisation_prbl_inst` and `eq:optimisatio
   (`eq:optimisation_prbl_tilt`); see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

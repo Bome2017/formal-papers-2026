@@ -53,11 +53,9 @@ extension, conditional population quantities (`condWeight`, `smoothedMean`, `eff
 
 ## Source correspondence
 
-- Section 2.2 (`gclpr.tex:114-144`, `\label{eq:rsk_loss}`, `\label{eq:rsk_simple_loss}`)
-- Section 3.1, 3.3 (`gclpr.tex:149-168, 231-247`, `\label{eq:grc_decomp}`,
-  `\label{eq:grc_simple_loss}`)
-- Section 5.0–5.1 (`gclpr.tex:273-393`, `\label{ass:data}`, `\label{ass:k0}`, `\label{ass:context}`,
-  `\label{ass:positivity}`, `\label{ass:variance_moment}`)
+- Section 2.2 (`gclpr.tex:114-144`, Eq. (3), Eq. (5))
+- Section 3.1, 3.3 (`gclpr.tex:149-168, 231-247`, Eq. (9), Eq. (10))
+- Section 5.0–5.1 (`gclpr.tex:273-393`, Assumptions 1–5)
 
 -/
 
@@ -123,7 +121,7 @@ variable {𝒳 : Type*} {d J : ℕ} {𝒞 Η : Fin J → Type*}
   (𝒟 : DecomposedKernel 𝒳 d J 𝒞 Η)
 
 /-- GRC-LPR decomposed response-robust kernel
-`𝒦_𝒟^*((x, y), (u, v)) = K_c(x, u) K_r((ψ_r(x), y), (ψ_r(u), v))` (`\label{eq:grc_decomp}`). -/
+`𝒦_𝒟^*((x, y), (u, v)) = K_c(x, u) K_r((ψ_r(x), y), (ψ_r(u), v))` (Eq. (9)). -/
 noncomputable def DecomposedKernel.grcLprKernel {d_r : ℕ}
     (H : Matrix (Fin d) (Fin d) ℝ)
     (ψr : 𝒳 → EuclideanSpace ℝ (Fin d_r))
@@ -150,7 +148,7 @@ noncomputable def DecomposedKernel.grcLprLoss (p : ℕ) {n d_r : ℕ}
     𝒟.grcLprKernel H ψr Kr (x, y) (X i, Y i)
 
 /-- Simplified empirical GRC-LPR loss `\tilde{\mathcal{L}}_{\mathrm{grc\text{-}lpr}}(x)` obtained
-from a separable conditional-density factor `fHat` (`\label{eq:grc_simple_loss}`). -/
+from a separable conditional-density factor `fHat` (Eq. (10)). -/
 noncomputable def DecomposedKernel.grcLprSimpleLoss (p : ℕ) {n d_r : ℕ}
     (H : Matrix (Fin d) (Fin d) ℝ)
     (ψr : 𝒳 → EuclideanSpace ℝ (Fin d_r))
@@ -189,7 +187,7 @@ theorem DecomposedKernel.grcLprLoss_separable_equiv (p : ℕ) {n d_r : ℕ}
     fun h β ↦ mul_le_mul_of_nonneg_left (h β) hy.le⟩
 
 /-- Population GC-LPR objective `\mathcal{J}_{\mathrm{gc\text{-}lpr}}(x; β)`
-(`\label{lem:weighted_target}`, `gclpr.tex:402`). -/
+(Lemma 2, `gclpr.tex:402`). -/
 noncomputable def DecomposedKernel.popLoss {Ω : Type*} [MeasurableSpace Ω]
     (p : ℕ) (H : Matrix (Fin d) (Fin d) ℝ) (P : Measure Ω)
     (X₀ : Ω → 𝒳) (Y₀ : Ω → ℝ) (x : 𝒳) (β : MultiIndex d p → ℝ) : ℝ :=
@@ -261,7 +259,7 @@ lemma DecomposedKernel.effectiveDensity_apply
     𝒟.effectiveDensity κ fZ x u = fZ u * 𝒟.condWeight κ x u := by rfl
 
 /-- Effective residual conditional second moment
-`ν_x(u) = 𝔼[W(x, X)^2 (Y - m_W(u; x))^2 | Z = u]` (`\label{ass:variance_moment}`). -/
+`ν_x(u) = 𝔼[W(x, X)^2 (Y - m_W(u; x))^2 | Z = u]` (Assumption 5). -/
 noncomputable def DecomposedKernel.residualMoment (x : 𝒳)
     (u : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∫ xy, (𝒟.contextWeight x xy.1) ^ 2 * (xy.2 - 𝒟.smoothedMean κ x u) ^ 2 ∂(κ u)
@@ -284,7 +282,7 @@ lemma DecomposedKernel.residualFactor_apply (xStar : 𝒳) :
         (𝒟.condWeight κ xStar (𝒟.chart xStar)) ^ 2 := by rfl
 
 /-- Effective population LPR objective `\tilde{\mathcal{J}}_{\mathrm{gc\text{-}lpr}}(x; β)`
-(`\label{lem:weighted_target}`, `gclpr.tex:407`). -/
+(Lemma 2, `gclpr.tex:407`). -/
 noncomputable def DecomposedKernel.effectivePopLoss
     (p : ℕ) (H : Matrix (Fin d) (Fin d) ℝ)
     (fZ : EuclideanSpace ℝ (Fin d) → ℝ) (x : 𝒳) (β : MultiIndex d p → ℝ) : ℝ :=
@@ -324,7 +322,7 @@ end PopulationAPI
 
 /-! ### Kernel moment matrices and Section 5.1 regularity conditions -/
 
-/-- Kernel moment matrix `M_0 = ∫ r_p(t) r_p(t)ᵀ K_0(t) dt` (`\label{ass:k0}`). -/
+/-- Kernel moment matrix `M_0 = ∫ r_p(t) r_p(t)ᵀ K_0(t) dt` (Assumption 2). -/
 noncomputable def kernelMomentMatrix (d p : ℕ)
     (K₀ : EuclideanSpace ℝ (Fin d) → ℝ) :
     Matrix (MultiIndex d p) (MultiIndex d p) ℝ :=
@@ -342,7 +340,7 @@ lemma kernelMomentMatrix_isSymm (d p : ℕ) (K₀ : EuclideanSpace ℝ (Fin d) �
   simp only [Matrix.transpose_apply, kernelMomentMatrix_apply]
   congr 1; ext t; ring
 
-/-- Squared-kernel moment matrix `Ω_0 = ∫ r_p(t) r_p(t)ᵀ K_0(t)^2 dt` (`\label{ass:k0}`). -/
+/-- Squared-kernel moment matrix `Ω_0 = ∫ r_p(t) r_p(t)ᵀ K_0(t)^2 dt` (Assumption 2). -/
 noncomputable def kernelSqMomentMatrix (d p : ℕ)
     (K₀ : EuclideanSpace ℝ (Fin d) → ℝ) :
     Matrix (MultiIndex d p) (MultiIndex d p) ℝ :=
@@ -361,7 +359,7 @@ lemma kernelSqMomentMatrix_isSymm (d p : ℕ) (K₀ : EuclideanSpace ℝ (Fin d)
   congr 1; ext t; ring
 
 /-- Data, design density, conditional distribution, and local smoothness condition at query `xStar`
-(`\label{ass:data}`, Section 5.1). -/
+(Assumption 1, Section 5.1). -/
 structure IsDesignSmoothAt {Ω 𝒳 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳]
     {d p J : ℕ} {𝒞 Η : Fin J → Type*}
     (P : Measure Ω) (X : ℕ → Ω → 𝒳) (Y : ℕ → Ω → ℝ)
@@ -404,7 +402,7 @@ structure IsDesignSmoothAt {Ω 𝒳 : Type*} [MeasurableSpace Ω] [MeasurableSpa
 
 /-- Context-dependent observation regression model `Y = m_C(Z) + ε` with `𝔼[ε | Z, C] = 0` and
 `Var(ε | Z, C) = σ^2(Z, C)`, factored via conditional predictor kernel `κX` and conditional
-response kernel `κY` (`Section 3.1`, `\label{ass:data}`). -/
+response kernel `κY` (Section 3.1, Assumption 1). -/
 structure IsObservationRegressionModel {𝒳 𝒞₀ : Type*} [MeasurableSpace 𝒳]
     {d J : ℕ} {𝒞 Η : Fin J → Type*}
     (𝒟 : DecomposedKernel 𝒳 d J 𝒞 Η)
@@ -424,7 +422,7 @@ structure IsObservationRegressionModel {𝒳 𝒞₀ : Type*} [MeasurableSpace �
     ∫ y, (y - mCond (ψC x') (𝒟.chart x')) ^ 2 ∂(κY x') = σSq (𝒟.chart x') (ψC x')
 
 /-- Euclidean base kernel `K_0` and shrinking bandwidth sequence `H_n` condition
-(`\label{ass:k0}`, Section 5.1). -/
+(Assumption 2, Section 5.1). -/
 structure IsEuclideanKernelRegular {d : ℕ} (p : ℕ)
     (K₀ : EuclideanSpace ℝ (Fin d) → ℝ)
     (H : ℕ → Matrix (Fin d) (Fin d) ℝ) : Prop where
@@ -478,7 +476,7 @@ lemma IsEuclideanKernelRegular.isUnit_det_H {d p : ℕ}
   isUnit_iff_ne_zero.mpr (hK.det_pos n).ne'
 
 /-- Context factor symmetry, boundedness, and local Lipschitz regularity of `γ_{xStar}` at
-`z = ψ_0(xStar)` (`\label{ass:context}`, Section 5.1). -/
+`z = ψ_0(xStar)` (Assumption 3, Section 5.1). -/
 structure IsContextKernelRegularAt {𝒳 : Type*} [MeasurableSpace 𝒳]
     {d J : ℕ} {𝒞 Η : Fin J → Type*}
     (𝒟 : DecomposedKernel 𝒳 d J 𝒞 Η)
@@ -520,7 +518,7 @@ lemma IsContextKernelRegularAt.exists_weight_bound {𝒳 : Type*} [MeasurableSpa
       exact hCtx.nonneg_factor i _ _
     · exact hKbar j _ _
 
-/-- Pointwise positivity `0 < φ̲ ≤ φ_1(xStar) = γ_{xStar}(z)` (`\label{ass:positivity}`,
+/-- Pointwise positivity `0 < φ̲ ≤ φ_1(xStar) = γ_{xStar}(z)` (Assumption 4,
 Section 5.1). -/
 def IsContextWeightPositiveAt {𝒳 : Type*} [MeasurableSpace 𝒳]
     {d J : ℕ} {𝒞 Η : Fin J → Type*}
@@ -549,7 +547,7 @@ lemma isContextWeightPositiveAt_iff_pos {𝒳 : Type*} [MeasurableSpace 𝒳]
     fun hpos ↦ ⟨𝒟.condWeight κ xStar (𝒟.chart xStar), hpos, le_rfl⟩⟩
 
 /-- Effective residual second-moment local boundedness and continuity at `z = ψ_0(xStar)`
-(`\label{ass:variance_moment}`, Section 5.1). -/
+(Assumption 5, Section 5.1). -/
 structure IsResidualMomentRegularAt {𝒳 : Type*} [MeasurableSpace 𝒳]
     {d J : ℕ} {𝒞 Η : Fin J → Type*}
     (𝒟 : DecomposedKernel 𝒳 d J 𝒞 Η)

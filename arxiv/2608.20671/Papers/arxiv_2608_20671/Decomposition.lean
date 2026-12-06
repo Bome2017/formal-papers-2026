@@ -57,23 +57,24 @@ Kleene's Second Recursion Theorem* (`arXiv:2608.20671v1`):
   `Papers.arxiv_2608_20671.exists_incremental_update_fixed_point`,
   `Papers.arxiv_2608_20671.incremental_update_preserves_unreachable`
 - `Papers.arxiv_2608_20671.fig1Graph`,
-  `Papers.arxiv_2608_20671.fig1Graph_condensation_properties`
+  `Papers.arxiv_2608_20671.fig1Graph_condensation_properties`,
+  `Papers.arxiv_2608_20671.fig1Graph_incremental_update_witness`
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2608.20671v1`):
-  - `\label{sec:updates}` (Theorem at lines 848–864):
+  - Section 5.2 (Theorem at lines 848–864):
     `block_triangular_fixed_point`, `exists_block_triangular_fixed_point`,
     `exists_counterexample_literal_block_triangular`,
     `exists_counterexample_literal_block_triangular_std1`.
-  - `\label{sec:updates}` (lines 721–730, 840–846, 877–888):
+  - Section 5.2 (lines 721–730, 840–846, 877–888):
     `dependencyDigraph`, `isAcyclic_condensation_dependency`, `sink_scc_closed`,
     `RespectsDependency`, `mergeDownstream`,
     `reverse_topological_incremental_fixed_point`, `exists_reverse_topological_fixed_point`,
     `reflTransGen_iff_condensation_reflTransGen`, `exists_incremental_update_fixed_point`,
     `incremental_update_preserves_unreachable`.
-  - `\label{fig:condensation-graph}` (lines 734–837):
-    `fig1Graph`, `fig1Graph_condensation_properties`.
+  - Figure 1 (lines 734–837):
+    `fig1Graph`, `fig1Graph_condensation_properties`, `fig1Graph_incremental_update_witness`.
 
 ## Formalization Notes
 
@@ -96,7 +97,7 @@ namespace Papers.arxiv_2608_20671
 
 /-! ### Block-Triangular Simultaneous Fixed-Point Decomposition -/
 
-/-- **Block-Triangular Simultaneous Fixed-Point Decomposition** (`\label{sec:updates}`, repaired):
+/-- **Block-Triangular Simultaneous Fixed-Point Decomposition** (Section 5.2, repaired):
 if the first `s` equations `f (Fin.castAdd t i)` do not depend on the second block `Fin t → ℕ`,
 `eS : Fin s → ℕ` solves the first `s` equations with zeros in the second block, and
 `eT : Fin t → ℕ` solves the remaining `t` equations `g j := f (Fin.natAdd s j) eS`, then the
@@ -116,7 +117,7 @@ theorem block_triangular_fixed_point {n s t : ℕ}
   · rw [Fin.append_left, heS i₁, hindep i₁ eS (fun _ ↦ 0) eT]
   · rw [Fin.append_right, heT i₂]
 
-/-- **Two-Stage Block-Triangular Fixed-Point Existence** (`\label{sec:updates}`, lines 877–882):
+/-- **Two-Stage Block-Triangular Fixed-Point Existence** (Section 5.2, lines 877–882):
 given an acceptable numbering `φ` of $\mathcal{P}^{(n)}$ and computable partial functions
 `f i : (Fin s → ℕ) → (Fin t → ℕ) → (Fin n → ℕ) →. ℕ` whose first `s` equations are independent of
 the second block `Fin t → ℕ`, applying Smullyan's simultaneous recursion theorem first to the
@@ -151,7 +152,7 @@ theorem exists_block_triangular_fixed_point {n s t : ℕ}
   exact ⟨eS, eT, heS, heT, block_triangular_fixed_point hindep heS heT⟩
 
 /-- **Counterexample to the literal un-repaired hypothesis** (`f_s` instead of `f_i` for all
-`1 ≤ i ≤ s` in `\label{sec:updates}`): for `s = 2`, `t = 1`, `n = 0` over the canonical acceptable
+`1 ≤ i ≤ s` in Section 5.2): for `s = 2`, `t = 1`, `n = 0` over the canonical acceptable
 numbering `Computability.stdNumbering 0`, there exist computable partial functions
 `f₀, f₁, f₂ : (Fin 2 → ℕ) × (Fin 1 → ℕ) × (Fin 0 → ℕ) →. ℕ` and solutions `eS : Fin 2 → ℕ`,
 `eT : Fin 1 → ℕ` such that the last first-block equation `f₁` is independent of the second block,
@@ -221,7 +222,7 @@ theorem exists_counterexample_literal_block_triangular :
     exact hcTarget_pos (Part.some_inj.mp hval).symm
 
 /-- **Positive-Arity (`n = 1`) Counterexample** to the literal un-repaired hypothesis (`f_s`
-instead of `f_i` for all `1 ≤ i ≤ s` in `\label{sec:updates}`) over `Computability.stdNumbering 1`.
+instead of `f_i` for all `1 ≤ i ≤ s` in Section 5.2) over `Computability.stdNumbering 1`.
 -/
 theorem exists_counterexample_literal_block_triangular_std1 :
     ∃ (f : Fin 3 → (Fin 2 → ℕ) → (Fin 1 → ℕ) → (Fin 1 → ℕ) →. ℕ)
@@ -316,7 +317,7 @@ theorem isAcyclic_condensation_dependency {V : Type*} (dependsOn : V → V → P
 
 /-- Reachability `ReflTransGen G.Adj w u` in `G` is equivalent to directed reachability
 `ReflTransGen G.condensation.Adj (mk w) (mk u)` in the condensation DAG `C(G)`
-(`\label{sec:updates}`, line 885). -/
+(Section 5.2, line 885). -/
 theorem reflTransGen_iff_condensation_reflTransGen {V : Type*} {G : Digraph V} {w u : V} :
     ReflTransGen G.Adj w u ↔
       ReflTransGen G.condensation.Adj
@@ -344,6 +345,23 @@ def RespectsDependency {V : Type*} {n : ℕ} (G : Digraph V)
     (f : V → (V → ℕ) → (Fin n → ℕ) →. ℕ) : Prop :=
   ∀ (v : V) (e₁ e₂ : V → ℕ), (∀ w : V, G.Adj v w → e₁ w = e₂ w) → f v e₁ = f v e₂
 
+/-- Definitional unfolding of `RespectsDependency`. -/
+theorem respectsDependency_def {V : Type*} {n : ℕ} (G : Digraph V)
+    (f : V → (V → ℕ) → (Fin n → ℕ) →. ℕ) :
+    RespectsDependency G f =
+      ∀ (v : V) (e₁ e₂ : V → ℕ),
+        (∀ w : V, G.Adj v w → e₁ w = e₂ w) → f v e₁ = f v e₂ := by
+  rfl
+
+/-- Characterization of `RespectsDependency` for rewriting and `grind`. -/
+@[grind =]
+theorem respectsDependency_iff {V : Type*} {n : ℕ} (G : Digraph V)
+    (f : V → (V → ℕ) → (Fin n → ℕ) →. ℕ) :
+    RespectsDependency G f ↔
+      ∀ (v : V) (e₁ e₂ : V → ℕ),
+        (∀ w : V, G.Adj v w → e₁ w = e₂ w) → f v e₁ = f v e₂ := by
+  exact Iff.rfl
+
 /-- Given per-SCC partial assignments `eSCC` on the strongly connected components of `G`,
 `mergeDownstream G eSCC C w` supplies `eSCC C w` inside `C`, supplies the already-resolved
 downstream assignment `eSCC (mk w) w` when `C ≤ mk w` in the condensation partial order, and
@@ -355,6 +373,18 @@ noncomputable def mergeDownstream {V : Type*} (G : Digraph V)
     (eSCC C w)
     (@ite ℕ (C ≤ @Quiver.StronglyConnectedComponent.mk V ⟨G.AdjHom⟩ w) (Classical.propDecidable _)
       (eSCC (@Quiver.StronglyConnectedComponent.mk V ⟨G.AdjHom⟩ w) w) 0)
+
+/-- Definitional unfolding of `mergeDownstream`. -/
+theorem mergeDownstream_def {V : Type*} (G : Digraph V)
+    (eSCC : (@Quiver.StronglyConnectedComponent V ⟨G.AdjHom⟩) → (V → ℕ))
+    (C : @Quiver.StronglyConnectedComponent V ⟨G.AdjHom⟩) (w : V) :
+    mergeDownstream G eSCC C w =
+      @ite ℕ (@Quiver.StronglyConnectedComponent.mk V ⟨G.AdjHom⟩ w = C)
+        (Classical.propDecidable _) (eSCC C w)
+        (@ite ℕ (C ≤ @Quiver.StronglyConnectedComponent.mk V ⟨G.AdjHom⟩ w)
+          (Classical.propDecidable _)
+          (eSCC (@Quiver.StronglyConnectedComponent.mk V ⟨G.AdjHom⟩ w) w) 0) := by
+  rfl
 
 /-- **Incremental Reverse-Topological Transpilation Correctness**:
 if `f` respects the dependency digraph `G` and each strongly connected component `C` of `G` is
@@ -426,7 +456,7 @@ private lemma solve_scc_subset {k n : ℕ}
   dsimp only [g]
   rw [hemb]
 
-/-- **Constructive Reverse-Topological Existence Theorem** (`\label{sec:updates}`, lines 840–846):
+/-- **Constructive Reverse-Topological Existence Theorem** (Section 5.2, lines 840–846):
 for any acceptable numbering `φ` of $\mathcal{P}^{(n)}$, any dependency digraph
 `G : Digraph (Fin k)`, and any computable family `f : Fin k → (Fin k → ℕ) → (Fin n → ℕ) →. ℕ`
 respecting `G`, processing the strongly connected components of `G` in reverse topological order of
@@ -489,7 +519,7 @@ theorem exists_reverse_topological_fixed_point {k n : ℕ}
   obtain ⟨e, he⟩ := hstep N (le_refl N)
   exact ⟨e, fun i ↦ he i (by omega)⟩
 
-/-- **Constructive Incremental Update Theorem** (`\label{sec:updates}`, lines 885–888):
+/-- **Constructive Incremental Update Theorem** (Section 5.2, lines 885–888):
 given an existing solution `e : Fin k → ℕ` to `f` and an updated computable family `f'` respecting
 the same dependency digraph `G` that agrees with `f` outside an updated vertex set
 `U : Set (Fin k)`, re-solving only the strongly connected components in reverse topological order
@@ -597,26 +627,29 @@ theorem exists_incremental_update_fixed_point {k n : ℕ}
   obtain ⟨e', h_unreach, -, h_solved⟩ := hstep N (le_refl N)
   exact ⟨e', fun i ↦ h_solved i (by omega), h_unreach⟩
 
-/-- **Update Propagation Scope Bound**:
-if node definitions are modified only on a subset `U : Set V` (`∀ v ∉ U, f' v = f v`), and an
-incremental transpilation produces a solution `e'` to `f'` that preserves the previous solution `e`
-on all nodes from which no vertex of `U` is reachable in `G` (i.e. all SCCs without a directed
-path to `U` in `C(G)`), then for every node `w : V` with `∀ u ∈ U, ¬ ReflTransGen G.Adj w u`,
-both `e' w = e w` and `φ (e' w) = f' w e` hold. -/
+/-- **Update Propagation Scope Bound** (Section 5.2, lines 885–888):
+if node definitions are modified only on a subset `U : Set V` (`∀ v ∉ U, f' v = f v`), `f'`
+respects the dependency digraph `G`, and `e'` preserves the previous solution `e` on all nodes
+from which no vertex of `U` is reachable in `G`, then keeping `e' w = e w` automatically satisfies
+the updated fixed-point equation `φ (e' w) = f' w e'` at every unreachable node `w : V`. -/
 theorem incremental_update_preserves_unreachable {V : Type*} {n : ℕ}
     {G : Digraph V} {φ : ℕ → (Fin n → ℕ) →. ℕ}
     {f f' : V → (V → ℕ) → (Fin n → ℕ) →. ℕ}
     {U : Set V}
-    (hf'_agree : ∀ v : V, v ∉ U → ∀ e : V → ℕ, f' v e = f v e)
+    (hf'_dep : RespectsDependency G f')
+    (hf'_agree : ∀ v : V, v ∉ U → ∀ d : V → ℕ, f' v d = f v d)
     (e e' : V → ℕ)
     (he : ∀ v : V, φ (e v) = f v e)
     (hpres : ∀ w : V, (∀ u ∈ U, ¬ ReflTransGen G.Adj w u) → e' w = e w) :
     ∀ w : V, (∀ u ∈ U, ¬ ReflTransGen G.Adj w u) →
-      e' w = e w ∧ φ (e' w) = f' w e := by
+      φ (e' w) = f' w e' := by
   intro w hw
   have hwU : w ∉ U := fun hmem ↦ hw w hmem .refl
-  have heq := hpres w hw
-  exact ⟨heq, by rw [heq, he w, hf'_agree w hwU e]⟩
+  rw [hpres w hw, he w, ← hf'_agree w hwU e]
+  refine hf'_dep w e e' fun z hAdj ↦ ?_
+  have hz : ∀ u ∈ U, ¬ ReflTransGen G.Adj z u :=
+    fun u huU hzu ↦ hw u huU (ReflTransGen.head hAdj hzu)
+  exact (hpres z hz).symm
 
 /-! ### Concrete 8-Node Dependency Graph Witness -/
 
@@ -635,9 +668,41 @@ def fig1Adj (u v : Fin 8) : Bool :=
   | 1, 2 | 1, 6 | 3, 5 | 2, 7 => true
   | _, _ => false
 
+/-- Definitional unfolding of `fig1Adj`. -/
+theorem fig1Adj_def (u v : Fin 8) :
+    fig1Adj u v =
+      match u.val, v.val with
+      | 0, 1 | 1, 0 => true
+      | 2, 3 | 3, 4 | 4, 2 => true
+      | 5, 6 | 6, 5 => true
+      | 1, 2 | 1, 6 | 3, 5 | 2, 7 => true
+      | _, _ => false := by
+  rfl
+
 /-- The 8-vertex dependency digraph $G$. -/
 def fig1Graph : Digraph (Fin 8) :=
   dependencyDigraph fun u v ↦ fig1Adj u v = true
+
+/-- Definitional unfolding of `fig1Graph`. -/
+theorem fig1Graph_def :
+    fig1Graph = dependencyDigraph fun u v ↦ fig1Adj u v = true := by
+  rfl
+
+/-- Adjacency characterization for `fig1Graph`. -/
+@[simp, grind =]
+theorem fig1Graph_adj (u v : Fin 8) :
+    fig1Graph.Adj u v ↔ fig1Adj u v = true := by
+  exact .rfl
+
+private lemma fig1Graph_reach_bounds {u v : Fin 8} (huv : ReflTransGen fig1Graph.Adj u v) :
+    (u.val ≤ 1) ∨ (2 ≤ u.val ∧ u.val ≤ 4 ∧ 2 ≤ v.val) ∨
+    (5 ≤ u.val ∧ u.val ≤ 6 ∧ 5 ≤ v.val ∧ v.val ≤ 6) ∨ (u.val = 7 ∧ v.val = 7) := by
+  induction huv with
+  | refl =>
+    fin_cases u <;> simp
+  | @tail x y _ hxy ih =>
+    have hadj : fig1Adj x y = true := hxy
+    fin_cases x <;> fin_cases y <;> simp_all [fig1Adj] <;> omega
 
 /-- Verification of the strongly connected components, sink status of $S_3 = \{6, 7\}$ and
 $S_4 = \{8\}$, non-sink status of $S_1 = \{1, 2\}$ and $S_2 = \{3, 4, 5\}$, and reverse
@@ -679,46 +744,36 @@ theorem fig1Graph_condensation_properties :
       ⟨.single h34, (ReflTransGen.single h42).tail h23⟩
   have s56 : mk 5 = mk 6 :=
     Digraph.stronglyConnectedComponent_mk_eq_mk_iff.mpr ⟨.single h56, .single h65⟩
-  have hreach : ∀ u v : Fin 8, ReflTransGen fig1Graph.Adj u v →
-      (u.val ≤ 1) ∨ (2 ≤ u.val ∧ u.val ≤ 4 ∧ 2 ≤ v.val) ∨
-      (5 ≤ u.val ∧ u.val ≤ 6 ∧ 5 ≤ v.val ∧ v.val ≤ 6) ∨ (u.val = 7 ∧ v.val = 7) := by
-    intro u v huv
-    induction huv with
-    | refl =>
-      fin_cases u <;> simp
-    | @tail x y _ hxy ih =>
-      have hadj : fig1Adj x y = true := hxy
-      fin_cases x <;> fin_cases y <;> simp_all [fig1Adj] <;> omega
   have n02 : mk 0 ≠ mk 2 := by
     intro h
     have h20 := (Digraph.stronglyConnectedComponent_mk_eq_mk_iff.mp h).2
-    rcases hreach 2 0 h20 with h1 | h2 | h3 | h4 <;> omega
+    rcases fig1Graph_reach_bounds h20 with h1 | h2 | h3 | h4 <;> omega
   have n05 : mk 0 ≠ mk 5 := by
     intro h
     have h50 := (Digraph.stronglyConnectedComponent_mk_eq_mk_iff.mp h).2
-    rcases hreach 5 0 h50 with h1 | h2 | h3 | h4 <;> omega
+    rcases fig1Graph_reach_bounds h50 with h1 | h2 | h3 | h4 <;> omega
   have n07 : mk 0 ≠ mk 7 := by
     intro h
     have h70 := (Digraph.stronglyConnectedComponent_mk_eq_mk_iff.mp h).2
-    rcases hreach 7 0 h70 with h1 | h2 | h3 | h4 <;> omega
+    rcases fig1Graph_reach_bounds h70 with h1 | h2 | h3 | h4 <;> omega
   have n25 : mk 2 ≠ mk 5 := by
     intro h
     have h52 := (Digraph.stronglyConnectedComponent_mk_eq_mk_iff.mp h).2
-    rcases hreach 5 2 h52 with h1 | h2 | h3 | h4 <;> omega
+    rcases fig1Graph_reach_bounds h52 with h1 | h2 | h3 | h4 <;> omega
   have n27 : mk 2 ≠ mk 7 := by
     intro h
     have h72 := (Digraph.stronglyConnectedComponent_mk_eq_mk_iff.mp h).2
-    rcases hreach 7 2 h72 with h1 | h2 | h3 | h4 <;> omega
+    rcases fig1Graph_reach_bounds h72 with h1 | h2 | h3 | h4 <;> omega
   have n57 : mk 5 ≠ mk 7 := by
     intro h
     have h75 := (Digraph.stronglyConnectedComponent_mk_eq_mk_iff.mp h).2
-    rcases hreach 7 5 h75 with h1 | h2 | h3 | h4 <;> omega
+    rcases fig1Graph_reach_bounds h75 with h1 | h2 | h3 | h4 <;> omega
   have hs5 : fig1Graph.condensation.IsSink (mk 5) := by
     intro C ⟨hne, u, v, hu, hv, huv⟩
     have huv' : fig1Adj u v = true := huv
     have hu_mem : u = 5 ∨ u = 6 := by
       have h5u := (Digraph.stronglyConnectedComponent_mk_eq_mk_iff.mp hu).2
-      rcases hreach 5 u h5u with h1 | h2 | h3 | h4
+      rcases fig1Graph_reach_bounds h5u with h1 | h2 | h3 | h4
       · omega
       · omega
       · fin_cases u <;> simp_all
@@ -735,7 +790,7 @@ theorem fig1Graph_condensation_properties :
     have huv' : fig1Adj u v = true := huv
     have hu_eq : u = 7 := by
       have h7u := (Digraph.stronglyConnectedComponent_mk_eq_mk_iff.mp hu).2
-      rcases hreach 7 u h7u with h1 | h2 | h3 | h4 <;> (fin_cases u <;> simp_all)
+      rcases fig1Graph_reach_bounds h7u with h1 | h2 | h3 | h4 <;> (fin_cases u <;> simp_all)
     subst hu_eq
     fin_cases v <;> exact absurd huv' (by decide)
   refine ⟨s01, s23, s34, s56, n02, n05, n07, n25, n27, n57, hs5, hs7, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -747,5 +802,118 @@ theorem fig1Graph_condensation_properties :
   · exact ⟨n05, 1, 6, s01.symm, s56.symm, h16⟩
   · exact ⟨n25, 3, 5, s23.symm, rfl, h35⟩
   · exact ⟨n27, 2, 7, rfl, rfl, h27⟩
+
+/-- Unconditional non-degenerate witness instantiating `RespectsDependency`,
+`exists_reverse_topological_fixed_point`, and `exists_incremental_update_fixed_point` on
+`fig1Graph` over `Computability.stdNumbering 1`: updating only $S_4 = \{7\}$ changes `e' 7`
+while preserving every node in the unreachable sink component $S_3 = \{5, 6\}$. -/
+theorem fig1Graph_incremental_update_witness :
+    ∃ (f f' : Fin 8 → (Fin 8 → ℕ) → (Fin 1 → ℕ) →. ℕ) (e e' : Fin 8 → ℕ),
+      (∀ i : Fin 8, Partrec₂ (f i)) ∧
+      (∀ i : Fin 8, Partrec₂ (f' i)) ∧
+      RespectsDependency fig1Graph f ∧
+      RespectsDependency fig1Graph f' ∧
+      (∀ v : Fin 8, v ∉ ({7} : Set (Fin 8)) → ∀ d : Fin 8 → ℕ, f' v d = f v d) ∧
+      (∀ v : Fin 8, stdNumbering 1 (e v) = f v e) ∧
+      (∀ v : Fin 8, stdNumbering 1 (e' v) = f' v e') ∧
+      e' 5 = e 5 ∧ e' 6 = e 6 ∧ e' 7 ≠ e 7 := by
+  let depSum (v : Fin 8) (d : Fin 8 → ℕ) : ℕ :=
+    match v with
+    | 0 => d 1
+    | 1 => d 0 + d 2 + d 6
+    | 2 => d 3 + d 7
+    | 3 => d 4 + d 5
+    | 4 => d 2
+    | 5 => d 6
+    | 6 => d 5
+    | 7 => 0
+  let f : Fin 8 → (Fin 8 → ℕ) → (Fin 1 → ℕ) →. ℕ := fun v d x ↦
+    Part.some (x 0 + depSum v d)
+  let f' : Fin 8 → (Fin 8 → ℕ) → (Fin 1 → ℕ) →. ℕ := fun v d x ↦
+    if v = 7 then Part.some (x 0 + 1) else f v d x
+  have hx0 : Primrec fun q : (Fin 8 → ℕ) × (Fin 1 → ℕ) ↦ q.2 0 :=
+    Primrec.fin_app.comp Primrec.snd (Primrec.const 0)
+  have hd : ∀ j : Fin 8, Primrec fun q : (Fin 8 → ℕ) × (Fin 1 → ℕ) ↦ q.1 j :=
+    fun j ↦ Primrec.fin_app.comp Primrec.fst (Primrec.const j)
+  have hf_part : ∀ i : Fin 8, Partrec₂ (f i) := by
+    intro i
+    fin_cases i
+    · exact ((Primrec.nat_add.comp hx0 (hd 1)).to_comp).partrec
+    · exact ((Primrec.nat_add.comp hx0
+        (Primrec.nat_add.comp (Primrec.nat_add.comp (hd 0) (hd 2)) (hd 6))).to_comp).partrec
+    · exact ((Primrec.nat_add.comp hx0 (Primrec.nat_add.comp (hd 3) (hd 7))).to_comp).partrec
+    · exact ((Primrec.nat_add.comp hx0 (Primrec.nat_add.comp (hd 4) (hd 5))).to_comp).partrec
+    · exact ((Primrec.nat_add.comp hx0 (hd 2)).to_comp).partrec
+    · exact ((Primrec.nat_add.comp hx0 (hd 6)).to_comp).partrec
+    · exact ((Primrec.nat_add.comp hx0 (hd 5)).to_comp).partrec
+    · exact ((Primrec.nat_add.comp hx0 (Primrec.const 0)).to_comp).partrec
+  have hf'_part : ∀ i : Fin 8, Partrec₂ (f' i) := by
+    intro i
+    fin_cases i
+    · exact hf_part 0
+    · exact hf_part 1
+    · exact hf_part 2
+    · exact hf_part 3
+    · exact hf_part 4
+    · exact hf_part 5
+    · exact hf_part 6
+    · exact ((Primrec.succ.comp hx0).to_comp).partrec
+  have hf_dep : RespectsDependency fig1Graph f := by
+    rw [respectsDependency_iff]
+    intro v e₁ e₂ h
+    fin_cases v
+    · have h1 := h 1 (by rw [fig1Graph_adj, fig1Adj_def]; rfl)
+      dsimp only [f, depSum]; rw [h1]
+    · have h0 := h 0 (by rw [fig1Graph_adj, fig1Adj_def]; rfl)
+      have h2 := h 2 (by rw [fig1Graph_adj, fig1Adj_def]; rfl)
+      have h6 := h 6 (by rw [fig1Graph_adj, fig1Adj_def]; rfl)
+      dsimp only [f, depSum]; rw [h0, h2, h6]
+    · have h3 := h 3 (by rw [fig1Graph_adj, fig1Adj_def]; rfl)
+      have h7 := h 7 (by rw [fig1Graph_adj, fig1Adj_def]; rfl)
+      dsimp only [f, depSum]; rw [h3, h7]
+    · have h4 := h 4 (by rw [fig1Graph_adj, fig1Adj_def]; rfl)
+      have h5 := h 5 (by rw [fig1Graph_adj, fig1Adj_def]; rfl)
+      dsimp only [f, depSum]; rw [h4, h5]
+    · have h2 := h 2 (by rw [fig1Graph_adj, fig1Adj_def]; rfl)
+      dsimp only [f, depSum]; rw [h2]
+    · have h6 := h 6 (by rw [fig1Graph_adj, fig1Adj_def]; rfl)
+      dsimp only [f, depSum]; rw [h6]
+    · have h5 := h 5 (by rw [fig1Graph_adj, fig1Adj_def]; rfl)
+      dsimp only [f, depSum]; rw [h5]
+    · rfl
+  have hf'_dep : RespectsDependency fig1Graph f' := by
+    rw [respectsDependency_iff]
+    intro v e₁ e₂ h
+    by_cases hv : v = 7
+    · subst hv; rfl
+    · simp only [f', hv, ↓reduceIte]
+      exact (respectsDependency_iff fig1Graph f).mp hf_dep v e₁ e₂ h
+  have hf'_agree : ∀ v : Fin 8, v ∉ ({7} : Set (Fin 8)) → ∀ d : Fin 8 → ℕ, f' v d = f v d := by
+    intro v hv d
+    have hne : v ≠ 7 := by simpa using hv
+    simp [f', hne]; rfl
+  obtain ⟨e, he⟩ := exists_reverse_topological_fixed_point
+    (isAcceptableNumbering_stdNumbering 1) fig1Graph hf_part hf_dep
+  obtain ⟨e', he', he'_unreach⟩ := exists_incremental_update_fixed_point
+    (isAcceptableNumbering_stdNumbering 1) fig1Graph hf'_part hf'_dep hf'_agree e he
+  have h5_unreach : ∀ u ∈ ({7} : Set (Fin 8)), ¬ ReflTransGen fig1Graph.Adj 5 u := by
+    intro u hu h5u
+    rw [Set.mem_singleton_iff] at hu; subst hu
+    rcases fig1Graph_reach_bounds h5u with h1 | h2 | h3 | h4 <;> omega
+  have h6_unreach : ∀ u ∈ ({7} : Set (Fin 8)), ¬ ReflTransGen fig1Graph.Adj 6 u := by
+    intro u hu h6u
+    rw [Set.mem_singleton_iff] at hu; subst hu
+    rcases fig1Graph_reach_bounds h6u with h1 | h2 | h3 | h4 <;> omega
+  have he5 : e' 5 = e 5 := he'_unreach 5 h5_unreach
+  have he6 : e' 6 = e 6 := he'_unreach 6 h6_unreach
+  have he7 : e' 7 ≠ e 7 := by
+    intro heq
+    have hval : stdNumbering 1 (e 7) (fun _ ↦ 0) = stdNumbering 1 (e' 7) (fun _ ↦ 0) := by
+      rw [heq]
+    rw [he 7, he' 7] at hval
+    dsimp only [f, f', depSum] at hval
+    simp only [↓reduceIte, Nat.add_zero, Nat.zero_add, Part.some_inj] at hval
+    omega
+  exact ⟨f, f', e, e', hf_part, hf'_part, hf_dep, hf'_dep, hf'_agree, he, he', he5, he6, he7⟩
 
 end Papers.arxiv_2608_20671

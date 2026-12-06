@@ -54,7 +54,7 @@ Corresponds to `kvcache_compression_benchmark.tex`
 - Section 2 (lines 216–218): discrete bit-allocation objective $\sum_k \lambda_k \cdot 4^{-b_k}$
   subject to $\sum_k b_k = B$ and $b_k \ge b_{\mathrm{tail}}$ (`bitAllocDistortion`,
   `IsFeasibleBitAlloc`).
-- Section 6 (`\label{sec:waterfill}`, Proposition `\label{prop:wf_uniform}`, lines 461–471):
+- Section 6 (Results III: Water-Filling, Proposition 1, lines 461–471):
   uniformity of integer greedy water-filling and global optimality (`prop_wf_uniform_of_strict`,
   `prop_wf_uniform_of_le`), plus necessity of $\sigma_{\max}^2 / \sigma_{\min}^2 > 4$
   (`prop_wf_nonuniform_of_gt`).
@@ -63,7 +63,7 @@ Corresponds to `kvcache_compression_benchmark.tex`
 
 ## Formalization Notes
 
-- **Boundary tie-breaking at $\sigma_{\max}^2 / \sigma_{\min}^2 = 4$** (`\label{prop:wf_uniform}`,
+- **Boundary tie-breaking at $\sigma_{\max}^2 / \sigma_{\min}^2 = 4$** (Section 6, Proposition 1,
   lines 466–468 and Figure 3 caption, lines 489–491, `arXiv:2607.09683v1`): Proposition 1 claims
   that integer greedy water-filling returns the uniform allocation $b_k = b$ whenever
   $\sigma_{\max}^2 / \sigma_{\min}^2 \le 4$. At $\sigma_{\max}^2 / \sigma_{\min}^2 = 4$, two
@@ -85,7 +85,8 @@ namespace Papers.arxiv_2607_09683
 
 /-- Weighted quantization distortion $\sum_k \sigma_k^2 \cdot 4^{-b_k}$ for per-dimension bit
 allocation `b : Fin dEff → ℕ` and positive variances `σSq : Fin dEff → ℝ`. -/
-@[expose] noncomputable def bitAllocDistortion {dEff : ℕ} (σSq : Fin dEff → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def bitAllocDistortion {dEff : ℕ} (σSq : Fin dEff → ℝ)
     (b : Fin dEff → ℕ) : ℝ :=
   ∑ k, σSq k * (1 / 4 : ℝ) ^ (b k)
 
@@ -106,15 +107,16 @@ theorem bitAllocDistortion_nonneg {dEff : ℕ} {σSq : Fin dEff → ℝ} (hσ : 
 
 /-- Feasibility predicate requiring minimum per-dimension bit floor `bTail` and total bit budget
 `B`: `∀ k, bTail ≤ b k` and `∑ k, b k = B`. -/
-@[expose] def IsFeasibleBitAlloc {dEff : ℕ} (B bTail : ℕ) (b : Fin dEff → ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsFeasibleBitAlloc {dEff : ℕ} (B bTail : ℕ) (b : Fin dEff → ℕ) : Prop :=
   (∀ k, bTail ≤ b k) ∧ ∑ k, b k = B
 
 /-- Definitional unfolding of `IsFeasibleBitAlloc`. -/
 theorem isFeasibleBitAlloc_def {dEff : ℕ} (B bTail : ℕ) (b : Fin dEff → ℕ) :
     IsFeasibleBitAlloc B bTail b = ((∀ k, bTail ≤ b k) ∧ ∑ k, b k = B) := rfl
 
-/-- Simp characterization of `IsFeasibleBitAlloc`. -/
-@[simp] theorem isFeasibleBitAlloc_iff {dEff : ℕ} (B bTail : ℕ) (b : Fin dEff → ℕ) :
+/-- Characterization of `IsFeasibleBitAlloc`. -/
+theorem isFeasibleBitAlloc_iff {dEff : ℕ} (B bTail : ℕ) (b : Fin dEff → ℕ) :
     IsFeasibleBitAlloc B bTail b ↔ (∀ k, bTail ≤ b k) ∧ ∑ k, b k = B := Iff.rfl
 
 /-- A constant allocation `fun _ ↦ b` is feasible for budget `b * dEff` whenever `bTail ≤ b`. -/
@@ -125,7 +127,8 @@ theorem isFeasibleBitAlloc_const {dEff bTail b : ℕ} (hbt : bTail ≤ b) :
 
 /-- Marginal distortion reduction $\frac{3}{4} \sigma_k^2 \cdot 4^{-b_k}$ obtained by adding one
 bit to coordinate `k`. -/
-@[expose] noncomputable def marginalGain {dEff : ℕ} (σSq : Fin dEff → ℝ) (b : Fin dEff → ℕ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def marginalGain {dEff : ℕ} (σSq : Fin dEff → ℝ) (b : Fin dEff → ℕ)
     (k : Fin dEff) : ℝ :=
   (3 / 4 : ℝ) * (σSq k * (1 / 4 : ℝ) ^ (b k))
 
@@ -182,7 +185,8 @@ theorem bitAllocDistortion_update_lt {dEff : ℕ} {σSq : Fin dEff → ℝ} (b :
 
 /-- One step of integer greedy water-filling: increment a coordinate `k` attaining the maximum
 `marginalGain` over all coordinates. -/
-@[expose] def IsGreedyWaterFillStep {dEff : ℕ} (σSq : Fin dEff → ℝ) (b b' : Fin dEff → ℕ) :
+@[expose, nolint defsWithUnderscore]
+def IsGreedyWaterFillStep {dEff : ℕ} (σSq : Fin dEff → ℝ) (b b' : Fin dEff → ℕ) :
     Prop :=
   ∃ k : Fin dEff, (∀ j, marginalGain σSq b j ≤ marginalGain σSq b k) ∧
     b' = Function.update b k (b k + 1)
@@ -193,8 +197,8 @@ theorem isGreedyWaterFillStep_def {dEff : ℕ} (σSq : Fin dEff → ℝ) (b b' :
       (∃ k : Fin dEff, (∀ j, marginalGain σSq b j ≤ marginalGain σSq b k) ∧
         b' = Function.update b k (b k + 1)) := rfl
 
-/-- Simp characterization of `IsGreedyWaterFillStep`. -/
-@[simp] theorem isGreedyWaterFillStep_iff {dEff : ℕ} (σSq : Fin dEff → ℝ) (b b' : Fin dEff → ℕ) :
+/-- Characterization of `IsGreedyWaterFillStep`. -/
+theorem isGreedyWaterFillStep_iff {dEff : ℕ} (σSq : Fin dEff → ℝ) (b b' : Fin dEff → ℕ) :
     IsGreedyWaterFillStep σSq b b' ↔
       ∃ k : Fin dEff, (∀ j, marginalGain σSq b j ≤ marginalGain σSq b k) ∧
         b' = Function.update b k (b k + 1) := Iff.rfl
@@ -478,12 +482,14 @@ private lemma isGreedyWaterFillTrace_greedyWaterFillBy {dEff : ℕ} (hd : 0 < dE
 
 /-- Deterministic integer greedy water-filling breaking ties in `marginalGain` by smallest
 current bit count `b k`, and then by smallest coordinate index `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def greedyWaterFillMinBits {dEff : ℕ} (σSq : Fin dEff → ℝ) (bTail steps : ℕ) :
     Fin dEff → ℕ :=
   greedyWaterFillBy (fun b j ↦ b j) σSq bTail steps
 
 /-- Deterministic integer greedy water-filling breaking ties in `marginalGain` by smallest
 coordinate index `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def greedyWaterFillFirstIdx {dEff : ℕ} (σSq : Fin dEff → ℝ) (bTail steps : ℕ) :
     Fin dEff → ℕ :=
   greedyWaterFillBy (fun _ _ ↦ 0) σSq bTail steps

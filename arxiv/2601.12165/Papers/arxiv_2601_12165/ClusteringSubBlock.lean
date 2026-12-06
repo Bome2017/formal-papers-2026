@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Sub-Block Truncated Wavefunctions and Interlacing Contraction
 
-Infrastructure for Lemma 4.5 (`difference of products norms`, `FQHS_as_MPS_Arxiv.tex`,
+Infrastructure for Lemma 4.5 (`difference of products norms`, `FQHS_as_MPS_CMP.tex`,
 lines 1896--1978) and Proposition 4.6:
 - `voidSegment_voidSegment`, `bConcat_voidSegment_mid`, `subMonomerSet_subMonomerSet`,
   `isTruncSeg_voidSegment_append_iff`, `norm_sq_cylSegWavefn_voidSegment_append`: iterated
@@ -298,7 +298,7 @@ theorem Segmentation.hasBoundaryAt_self {M : ℕ} (s : Segmentation M) : s.hasBo
 
 theorem Segmentation.hasBoundaryAt_cast {M K : ℕ} (h : M = K) (s : Segmentation M) (x : ℕ) :
     (s.cast h).hasBoundaryAt x ↔ s.hasBoundaryAt x := by
-  subst h; rfl
+  subst h; rw [s.cast_rfl]
 
 theorem Segmentation.not_hasBoundaryAt_single {M k : ℕ} (hM : 1 ≤ M) (hk1 : 1 ≤ k)
     (hkM : k < M) : ¬ (Segmentation.single M hM).hasBoundaryAt k := by

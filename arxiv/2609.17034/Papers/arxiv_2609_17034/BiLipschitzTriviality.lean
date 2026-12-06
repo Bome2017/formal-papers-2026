@@ -349,7 +349,8 @@ theorem kappa_fst_bijective {ε : ℝ} (hε : |ε| < 1) (t : ℝ) :
   ⟨(kappa_fst_strictMono hε t).injective, kappa_fst_surjective hε t⟩
 
 /-- Fiberwise inverse `ψ(u, t)` of `x ↦ κ_ε(x, t)` for `|ε| < 1`. -/
-@[expose] noncomputable def psi {ε : ℝ} (hε : |ε| < 1) (p : ℝ × ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def psi {ε : ℝ} (hε : |ε| < 1) (p : ℝ × ℝ) : ℝ :=
   Function.surjInv (kappa_fst_surjective hε p.2) p.1
 
 theorem psi_def {ε : ℝ} (hε : |ε| < 1) (p : ℝ × ℝ) :
@@ -408,7 +409,8 @@ theorem psi_lipschitz_bound {ε : ℝ} (hε : |ε| < 1) (w₁ w₂ : ℝ × ℝ)
 /-! ### Parameter-Preserving Bi-Lipschitz Trivializations `Φ` and `Φ⁻¹` -/
 
 /-- The parameter-preserving map `Φ_ε(x, y, t) = (κ_ε(x, t), y, t)`. -/
-@[expose] noncomputable def forwardTriv (ε : ℝ) (p : EuclideanSpace ℝ (Fin 2) × ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def forwardTriv (ε : ℝ) (p : EuclideanSpace ℝ (Fin 2) × ℝ) :
     EuclideanSpace ℝ (Fin 2) × ℝ :=
   (mkVec2 (kappa ε (p.1 0, p.2)) (p.1 1), p.2)
 
@@ -429,7 +431,8 @@ theorem forwardTriv_zero_time (ε : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
   simp
 
 /-- The parameter-preserving inverse map `Φ_ε⁻¹(u, v, t) = (ψ_ε(u, t), v, t)`. -/
-@[expose] noncomputable def inverseTriv {ε : ℝ} (hε : |ε| < 1)
+@[expose, nolint defsWithUnderscore]
+noncomputable def inverseTriv {ε : ℝ} (hε : |ε| < 1)
     (p : EuclideanSpace ℝ (Fin 2) × ℝ) :
     EuclideanSpace ℝ (Fin 2) × ℝ :=
   (mkVec2 (psi hε (p.1 0, p.2)) (p.1 1), p.2)
@@ -463,6 +466,7 @@ theorem forwardTriv_inverseTriv {ε : ℝ} (hε : |ε| < 1) (p : EuclideanSpace 
     kappa_psi, mkVec2_coords]
 
 /-- `Φ_ε` and `Φ_ε⁻¹` form a bijection on `EuclideanSpace ℝ (Fin 2) × ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def trivEquiv {ε : ℝ} (hε : |ε| < 1) :
     (EuclideanSpace ℝ (Fin 2) × ℝ) ≃ (EuclideanSpace ℝ (Fin 2) × ℝ) where
   toFun := forwardTriv ε

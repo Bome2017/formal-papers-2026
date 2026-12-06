@@ -10,8 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 import Mathlib.Analysis.Convex.Jensen
 
 /-!
@@ -23,13 +24,14 @@ Approach and Sharp Comparisons"*, `arXiv:2604.13106v1`.
 
 ## Main declarations
 
-* `Papers.arxiv_2604_13106.gamma_weighted_le_prod_rpow`: weighted geometric-mean convexity
-  inequality for Euler's Gamma function.
+* `Papers.arxiv_2604_13106.gamma_weighted_le_prod_rpow` and
+  `Papers.arxiv_2604_13106.gamma_weighted_le_prod_rpow_Ioc`: weighted geometric-mean convexity
+  inequality for Euler's Gamma function (with `gamma_weighted_boundary_zero_counterexample`).
 * `Papers.arxiv_2604_13106.gamma_reflection_weighted_le_prod_rpow`: symmetric paired Gamma
-  inequality.
+  inequality (with `gamma_reflection_boundary_zero_counterexample`).
 * `Papers.arxiv_2604_13106.prod_sin_pi_rpow_le` and
   `Papers.arxiv_2604_13106.prod_sin_rpow_le_of_pos`: weighted sine product inequalities via
-  Euler's reflection formula (`\label{cor:main}`, `\eqref{eq:prodineqsine}`).
+  Euler's reflection formula (Corollary 3.1, eq. (3), `BLWilliams.tex:86-90, 186-194`).
 * `Papers.arxiv_2604_13106.evenBoundP`, `Papers.arxiv_2604_13106.evenBoundQ`,
   `Papers.arxiv_2604_13106.prod_even_sin_le_evenBoundP`, and
   `Papers.arxiv_2604_13106.prod_even_sin_le_evenBoundQ`: competing upper bounds for `2k`-angle
@@ -43,24 +45,33 @@ Approach and Sharp Comparisons"*, `arXiv:2604.13106v1`.
 
 ## Source correspondence
 
-* `arXiv:2604.13106v1` Section 2, Lemma 2.1 ->
-  `Papers.arxiv_2604_13106.gamma_weighted_le_prod_rpow`.
-* `arXiv:2604.13106v1` Section 3, Theorem 3.1 ->
+* `arXiv:2604.13106v1` Section 2, Lemma 2.1 (`BLWilliams.tex:133-142`) ->
+  `Papers.arxiv_2604_13106.gamma_weighted_le_prod_rpow`,
+  `Papers.arxiv_2604_13106.gamma_weighted_le_prod_rpow_Ioc`.
+* `arXiv:2604.13106v1` Section 3, Theorem 3.1 (`BLWilliams.tex:154-165`) ->
   `Papers.arxiv_2604_13106.gamma_reflection_weighted_le_prod_rpow`.
-* `arXiv:2604.13106v1` Section 3, Corollary 3.1 ->
+* `arXiv:2604.13106v1` Section 3, Corollary 3.1 (`BLWilliams.tex:186-194`) ->
   `Papers.arxiv_2604_13106.prod_sin_pi_rpow_le`.
-* `arXiv:2604.13106v1` Section 3, Propositions 3.1–3.4
-  (`\label{prop:main1}`–`\label{prop:main4}`) ->
+* `arXiv:2604.13106v1` Section 3, Propositions 3.1–3.4 (`BLWilliams.tex:203-286`) ->
   `Papers.arxiv_2604_13106.prod_even_sin_le_evenBoundP`,
   `Papers.arxiv_2604_13106.prod_even_sin_le_evenBoundQ`,
   `Papers.arxiv_2604_13106.prod_cyclic_sin_le_cyclicBoundS`,
   `Papers.arxiv_2604_13106.prod_cyclic_sin_le_cyclicBoundT`.
-* `arXiv:2604.13106v1` Section 3, Corollary 3.2 ->
+* `arXiv:2604.13106v1` Section 3, Corollary 3.2 (`BLWilliams.tex:295-317`) ->
   `Papers.arxiv_2604_13106.prod_cyclic_repeatLast_le_S`,
   `Papers.arxiv_2604_13106.prod_cyclic_repeatLast_le_T`.
+
+## Formalization Notes
+
+See `README.md#formalization-notes` for details on the domain clarification for Lemma 2.1 and
+Theorem 3.1 (`BLWilliams.tex:115-118, 128-142, 154-165`): the source writes `a_i ∈ [0, 1]` while
+defining `Γ(x)` for `x > 0`; excluding the pole at `0` (where Mathlib totalizes `Real.Gamma 0 = 0`,
+causing the unguarded `[0, 1]` inequalities to fail as witnessed by
+`gamma_weighted_boundary_zero_counterexample` and `gamma_reflection_boundary_zero_counterexample`)
+yields the domain `(0, ∞)` (and `(0, 1]`) for Lemma 2.1 and `(0, 1)` for Theorem 3.1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -133,8 +144,41 @@ theorem gamma_weighted_le_prod_rpow {ι : Type*} (s : Finset ι) (hs : s.Nonempt
     Finset.prod_pos fun i hi ↦ Real.rpow_pos_of_pos (Real.Gamma_pos_of_pos (ha i hi)) _
   exact (Real.log_le_log_iff hlhs_pos hrhs_pos).mp hjensen
 
-/-- Symmetric paired Gamma inequality: for `1 < p_ i`,
-`1 / p = ∑ i ∈ s, 1 / p_ i`, and `a i ∈ (0, 1)`,
+/-- Bounded-interval `(0, 1]` specialization of Lemma 2.1 (`BLWilliams.tex:133-142`):
+for `1 < p_ i`, `1 / p = ∑ i ∈ s, 1 / p_ i`, and `a i ∈ Set.Ioc 0 1`,
+`Γ(∑ i ∈ s, p * a i / p_ i) ≤ ∏ i ∈ s, Γ(a i) ^ (p / p_ i)`. -/
+theorem gamma_weighted_le_prod_rpow_Ioc {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
+    {p_ a : ι → ℝ} {p : ℝ} (hp_ : ∀ i ∈ s, 1 < p_ i)
+    (hp : 1 / p = ∑ i ∈ s, 1 / p_ i) (ha : ∀ i ∈ s, a i ∈ Set.Ioc 0 1) :
+    Real.Gamma (∑ i ∈ s, p * a i / p_ i) ≤ ∏ i ∈ s, Real.Gamma (a i) ^ (p / p_ i) :=
+  gamma_weighted_le_prod_rpow s hs hp_ hp (fun i hi ↦ (ha i hi).1)
+
+/-- Boundary witness explaining why Lemma 2.1 (`BLWilliams.tex:136`) excludes `a_i = 0`:
+under Mathlib's totalization `Real.Gamma 0 = 0`, taking `a = ![0, 1] ∈ [0, 1]^2` with
+`p_0 = p_1 = 2` and `p = 1` gives `∏ i, Γ(a_i)^(p/p_i) = 0 < Γ(1/2)`. -/
+theorem gamma_weighted_boundary_zero_counterexample :
+    let p_ : Fin 2 → ℝ := fun _ ↦ 2
+    let p : ℝ := 1
+    let a : Fin 2 → ℝ := ![0, 1]
+    (∀ i : Fin 2, 1 < p_ i) ∧ 1 / p = ∑ i : Fin 2, 1 / p_ i ∧
+      (∀ i : Fin 2, a i ∈ Set.Icc 0 1) ∧
+      ∏ i : Fin 2, Real.Gamma (a i) ^ (p / p_ i) <
+        Real.Gamma (∑ i : Fin 2, p * a i / p_ i) := by
+  intro p_ p a
+  have hp_ : ∀ i : Fin 2, 1 < p_ i := fun _ ↦ by norm_num [p_]
+  have hp : 1 / p = ∑ i : Fin 2, 1 / p_ i := by norm_num [p, p_, Fin.sum_univ_two]
+  have ha : ∀ i : Fin 2, a i ∈ Set.Icc 0 1 := fun i ↦ by
+    fin_cases i <;> norm_num [a]
+  have hrhs : ∏ i : Fin 2, Real.Gamma (a i) ^ (p / p_ i) = 0 := by
+    rw [Fin.prod_univ_two]
+    simp [a, p, p_, Real.Gamma_zero, Real.zero_rpow (by norm_num : (2 : ℝ)⁻¹ ≠ 0)]
+  have harg : ∑ i : Fin 2, p * a i / p_ i = 1 / 2 := by
+    norm_num [Fin.sum_univ_two, p, p_, a]
+  rw [hrhs, harg]
+  exact ⟨hp_, hp, ha, Real.Gamma_pos_of_pos (by norm_num)⟩
+
+/-- Symmetric paired Gamma inequality (Theorem 3.1, eq. (6), `BLWilliams.tex:154-165`):
+for `1 < p_ i`, `1 / p = ∑ i ∈ s, 1 / p_ i`, and `a i ∈ (0, 1)`,
 `Γ(∑ i ∈ s, p * a i / p_ i) * Γ(∑ i ∈ s, p * (1 - a i) / p_ i) ≤
   ∏ i ∈ s, (Γ(a i) * Γ(1 - a i)) ^ (p / p_ i)`. -/
 theorem gamma_reflection_weighted_le_prod_rpow {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
@@ -161,6 +205,34 @@ theorem gamma_reflection_weighted_le_prod_rpow {ι : Type*} (s : Finset ι) (hs 
           rw [← Real.mul_rpow (Real.Gamma_pos_of_pos (ha i hi).1).le
             (Real.Gamma_pos_of_pos (sub_pos.mpr (ha i hi).2)).le]
 
+/-- Boundary witness explaining why Theorem 3.1 (`BLWilliams.tex:157`) excludes `a_i ∈ {0, 1}`:
+under Mathlib's totalization `Real.Gamma 0 = 0`, taking `a = ![0, 1/2] ∈ [0, 1]^2` with
+`p_0 = p_1 = 2` and `p = 1` gives `∏ i, (Γ(a_i) * Γ(1 - a_i))^(p/p_i) = 0 < Γ(1/4) * Γ(3/4)`. -/
+theorem gamma_reflection_boundary_zero_counterexample :
+    let p_ : Fin 2 → ℝ := fun _ ↦ 2
+    let p : ℝ := 1
+    let a : Fin 2 → ℝ := ![0, 1 / 2]
+    (∀ i : Fin 2, 1 < p_ i) ∧ 1 / p = ∑ i : Fin 2, 1 / p_ i ∧
+      (∀ i : Fin 2, a i ∈ Set.Icc 0 1) ∧
+      ∏ i : Fin 2, (Real.Gamma (a i) * Real.Gamma (1 - a i)) ^ (p / p_ i) <
+        Real.Gamma (∑ i : Fin 2, p * a i / p_ i) *
+          Real.Gamma (∑ i : Fin 2, p * (1 - a i) / p_ i) := by
+  intro p_ p a
+  have hp_ : ∀ i : Fin 2, 1 < p_ i := fun _ ↦ by norm_num [p_]
+  have hp : 1 / p = ∑ i : Fin 2, 1 / p_ i := by norm_num [p, p_, Fin.sum_univ_two]
+  have ha : ∀ i : Fin 2, a i ∈ Set.Icc 0 1 := fun i ↦ by
+    fin_cases i <;> norm_num [a]
+  have hrhs : ∏ i : Fin 2, (Real.Gamma (a i) * Real.Gamma (1 - a i)) ^ (p / p_ i) = 0 := by
+    rw [Fin.prod_univ_two]
+    simp [a, p, p_, Real.Gamma_zero, Real.zero_rpow (by norm_num : (2 : ℝ)⁻¹ ≠ 0)]
+  have harg1 : ∑ i : Fin 2, p * a i / p_ i = 1 / 4 := by
+    norm_num [Fin.sum_univ_two, p, p_, a]
+  have harg2 : ∑ i : Fin 2, p * (1 - a i) / p_ i = 3 / 4 := by
+    norm_num [Fin.sum_univ_two, p, p_, a]
+  rw [hrhs, harg1, harg2]
+  exact ⟨hp_, hp, ha,
+    mul_pos (Real.Gamma_pos_of_pos (by norm_num)) (Real.Gamma_pos_of_pos (by norm_num))⟩
+
 private lemma sin_pi_pos_of_mem_Ioo {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
     0 < Real.sin (Real.pi * x) := by
   refine Real.sin_pos_of_pos_of_lt_pi (mul_pos Real.pi_pos hx.1) ?_
@@ -168,7 +240,7 @@ private lemma sin_pi_pos_of_mem_Ioo {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
     Real.pi * x < Real.pi * 1 := mul_lt_mul_of_pos_left hx.2 Real.pi_pos
     _ = Real.pi := mul_one Real.pi
 
-/-- Weighted sine product inequality (`\label{cor:main}`, `\eqref{eq:cormain}`): for `1 < p_ i`,
+/-- Weighted sine product inequality (Corollary 3.1, `BLWilliams.tex:186-194`): for `1 < p_ i`,
 `1 / p = ∑ i ∈ s, 1 / p_ i`, and `a i ∈ (0, 1)`,
 `∏ i ∈ s, sin(π * a i) ^ (1 / p_ i) ≤ sin(π * ∑ i ∈ s, (p / p_ i) * a i) ^ (1 / p)`. -/
 theorem prod_sin_pi_rpow_le {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
@@ -235,8 +307,8 @@ theorem prod_sin_pi_rpow_le {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
     field_simp [hp0.ne']
   rwa [hlhs_pow] at hstep2
 
-/-- Classical weighted sine product inequality (`\eqref{eq:prodineqsine}`): for positive weights
-`α i > 0` (`i ∈ s`) and angles `θ i ∈ (0, π)`,
+/-- Classical weighted sine product inequality (Section 1 equation (3), `BLWilliams.tex:86-90`):
+for positive weights `α i > 0` (`i ∈ s`) and angles `θ i ∈ (0, π)`,
 `∏ i ∈ s, sin(θ i) ^ α i ≤ sin(∑ i ∈ s, (α i / ∑ j ∈ s, α j) * θ i) ^ (∑ i ∈ s, α i)`. -/
 theorem prod_sin_rpow_le_of_pos {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
     {α θ : ι → ℝ} (hα : ∀ i ∈ s, 0 < α i) (hθ : ∀ i ∈ s, θ i ∈ Set.Ioo 0 Real.pi) :
@@ -313,24 +385,24 @@ theorem prod_sin_rpow_le_of_pos {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
 
 /-- Total weight `λ = ∑_{i=1}^k ((1 - λ_{2i}) + λ_{2i-1})` for a `2k`-tuple `lam`
 (indexed `0`-based by `Fin (2 * k)`). -/
-def evenWeightSum {k : ℕ} (lam : Fin (2 * k) → ℝ) : ℝ :=
+@[expose] def evenWeightSum {k : ℕ} (lam : Fin (2 * k) → ℝ) : ℝ :=
   ∑ i : Fin k, ((1 - lam ⟨2 * i.1 + 1, by omega⟩) + lam ⟨2 * i.1, by omega⟩)
 
 /-- Unnormalized numerator `σ_P = ∑_{i=1}^k λ_{2i-1}` for the first `2k`-angle bound. -/
-def evenArgP {k : ℕ} (lam : Fin (2 * k) → ℝ) : ℝ :=
+@[expose] def evenArgP {k : ℕ} (lam : Fin (2 * k) → ℝ) : ℝ :=
   ∑ i : Fin k, lam ⟨2 * i.1, by omega⟩
 
 /-- Unnormalized numerator `σ_Q = 2 ∑_{i=1}^k λ_{2i-1} (1 - λ_{2i})` for the second `2k`-angle
 bound. -/
-def evenArgQ {k : ℕ} (lam : Fin (2 * k) → ℝ) : ℝ :=
+@[expose] def evenArgQ {k : ℕ} (lam : Fin (2 * k) → ℝ) : ℝ :=
   2 * ∑ i : Fin k, lam ⟨2 * i.1, by omega⟩ * (1 - lam ⟨2 * i.1 + 1, by omega⟩)
 
-/-- First upper bound `P` in Proposition 3.1 (`\label{prop:main1}`, `\eqref{eq:propmain1}`). -/
-def evenBoundP {k : ℕ} (lam : Fin (2 * k) → ℝ) : ℝ :=
+/-- First upper bound `P` in Proposition 3.1 (`BLWilliams.tex:203-215`). -/
+@[expose] def evenBoundP {k : ℕ} (lam : Fin (2 * k) → ℝ) : ℝ :=
   Real.sin (Real.pi * (evenArgP lam / evenWeightSum lam)) ^ evenWeightSum lam
 
-/-- Second upper bound `Q` in Proposition 3.2 (`\label{prop:main2}`, `\eqref{eq:propmain2}`). -/
-def evenBoundQ {k : ℕ} (lam : Fin (2 * k) → ℝ) : ℝ :=
+/-- Second upper bound `Q` in Proposition 3.2 (`BLWilliams.tex:234-243`). -/
+@[expose] def evenBoundQ {k : ℕ} (lam : Fin (2 * k) → ℝ) : ℝ :=
   Real.sin (Real.pi * (evenArgQ lam / evenWeightSum lam)) ^ evenWeightSum lam
 
 @[simp]
@@ -408,7 +480,7 @@ private lemma prod_fin_two_mul {k : ℕ} (f : Fin (2 * k) → ℝ) :
     simp only [g, Fin.val_castSucc, Fin.val_last]
     ring
 
-/-- First upper bound for `2k`-angle products (`\label{prop:main1}`, `\eqref{eq:propmain1}`):
+/-- First upper bound for `2k`-angle products (Proposition 3.1, `BLWilliams.tex:203-215`):
 for `k ≥ 1` and `lam j ∈ (0, 1)`,
 `∏ i : Fin k, sin(π * lam (2i)) ^ (1 - lam (2i + 1)) * sin(π * lam (2i + 1)) ^ lam (2i) ≤
   evenBoundP lam`. -/
@@ -467,7 +539,7 @@ theorem prod_even_sin_le_evenBoundP {k : ℕ} (hk : 1 ≤ k) {lam : Fin (2 * k) 
     simp only [p, one_div_one_div, evenBoundP_def]
   rwa [hlhs, hrhs] at hcor
 
-/-- Second upper bound for `2k`-angle products (`\label{prop:main2}`, `\eqref{eq:propmain2}`):
+/-- Second upper bound for `2k`-angle products (Proposition 3.2, `BLWilliams.tex:234-243`):
 for `k ≥ 1` and `lam j ∈ (0, 1)`,
 `∏ i : Fin k, sin(π * lam (2i)) ^ (1 - lam (2i + 1)) * sin(π * lam (2i + 1)) ^ lam (2i) ≤
   evenBoundQ lam`. -/
@@ -540,27 +612,25 @@ theorem prod_even_sin_le_evenBoundQ {k : ℕ} (hk : 1 ≤ k) {lam : Fin (2 * k) 
 /-! ### General `n`-angle cyclic bounds -/
 
 /-- Total weight `λ = ∑_{i=1}^n λ_i` for an `n`-tuple `lam`. -/
-def cyclicWeightSum {n : ℕ} (lam : Fin n → ℝ) : ℝ :=
+@[expose] def cyclicWeightSum {n : ℕ} (lam : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, lam i
 
 /-- Unnormalized numerator `σ = ∑_{i=1}^{n-1} λ_{i+1}(1 - λ_i) + λ_1 λ_n` for the first
 general cyclic bound `S`. -/
-def cyclicArgS {n : ℕ} (lam : Fin (n + 1) → ℝ) : ℝ :=
+@[expose] def cyclicArgS {n : ℕ} (lam : Fin (n + 1) → ℝ) : ℝ :=
   (∑ i : Fin n, lam i.succ * (1 - lam i.castSucc)) + lam 0 * lam (Fin.last n)
 
 /-- Unnormalized numerator `τ = ∑_{i=1}^{n-1} λ_{i+1} λ_i + λ_1 λ_n` for the second general
 cyclic bound `T`. -/
-def cyclicArgT {n : ℕ} (lam : Fin (n + 1) → ℝ) : ℝ :=
+@[expose] def cyclicArgT {n : ℕ} (lam : Fin (n + 1) → ℝ) : ℝ :=
   (∑ i : Fin n, lam i.succ * lam i.castSucc) + lam 0 * lam (Fin.last n)
 
-/-- First cyclic upper bound `S` in Proposition 3.3 (`\label{prop:main3}`,
-`\eqref{eq:propmain3}`). -/
-def cyclicBoundS {n : ℕ} (lam : Fin (n + 1) → ℝ) : ℝ :=
+/-- First cyclic upper bound `S` in Proposition 3.3 (`BLWilliams.tex:257-268`). -/
+@[expose] def cyclicBoundS {n : ℕ} (lam : Fin (n + 1) → ℝ) : ℝ :=
   Real.sin (Real.pi / cyclicWeightSum lam * cyclicArgS lam) ^ cyclicWeightSum lam
 
-/-- Second cyclic upper bound `T` in Proposition 3.4 (`\label{prop:main4}`,
-`\eqref{eq:propmain4}`). -/
-def cyclicBoundT {n : ℕ} (lam : Fin (n + 1) → ℝ) : ℝ :=
+/-- Second cyclic upper bound `T` in Proposition 3.4 (`BLWilliams.tex:276-286`). -/
+@[expose] def cyclicBoundT {n : ℕ} (lam : Fin (n + 1) → ℝ) : ℝ :=
   Real.sin (Real.pi / cyclicWeightSum lam * cyclicArgT lam) ^ cyclicWeightSum lam
 
 @[simp]
@@ -624,8 +694,8 @@ private lemma sum_cyclicNextWeight {n : ℕ} (lam : Fin (n + 1) → ℝ) :
   simp only [cyclicNextWeight_castSucc, cyclicNextWeight_last]
   ring
 
-/-- First upper bound for general `n`-angle cyclic products (`\label{prop:main3}`,
-`\eqref{eq:propmain3}`): for `lam : Fin (n + 1) → ℝ` with `lam i ∈ (0, 1)`,
+/-- First upper bound for general `n`-angle cyclic products
+(Proposition 3.3, `BLWilliams.tex:257-268`): for `lam : Fin (n + 1) → ℝ` with `lam i ∈ (0, 1)`,
 `(∏ i : Fin n, sin(π * lam i.castSucc) ^ lam i.succ) * sin(π * lam (Fin.last n)) ^ lam 0 ≤
   cyclicBoundS lam`. -/
 theorem prod_cyclic_sin_le_cyclicBoundS {n : ℕ} {lam : Fin (n + 1) → ℝ}
@@ -683,8 +753,8 @@ theorem prod_cyclic_sin_le_cyclicBoundS {n : ℕ} {lam : Fin (n + 1) → ℝ}
     simp only [p, one_div_one_div, cyclicBoundS_def]
   rwa [hlhs, hrhs] at hcor
 
-/-- Second upper bound for general `n`-angle cyclic products (`\label{prop:main4}`,
-`\eqref{eq:propmain4}`): for `lam : Fin (n + 1) → ℝ` with `lam i ∈ (0, 1)`,
+/-- Second upper bound for general `n`-angle cyclic products
+(Proposition 3.4, `BLWilliams.tex:276-286`): for `lam : Fin (n + 1) → ℝ` with `lam i ∈ (0, 1)`,
 `(∏ i : Fin n, sin(π * lam i.castSucc) ^ lam i.succ) * sin(π * lam (Fin.last n)) ^ lam 0 ≤
   cyclicBoundT lam`. -/
 theorem prod_cyclic_sin_le_cyclicBoundT {n : ℕ} {lam : Fin (n + 1) → ℝ}
@@ -727,8 +797,9 @@ theorem prod_cyclic_sin_le_cyclicBoundT {n : ℕ} {lam : Fin (n + 1) → ℝ}
     simp only [p, one_div_one_div, cyclicBoundT_def]
   rwa [hlhs, hrhs] at hcor
 
-/-- Repeated-endpoint variation of Proposition 3.3 (`\label{cor:main34}`, `\eqref{eq:propmain31}`):
-obtained by setting `λ_{n+1} = λ_n` in `prod_cyclic_sin_le_cyclicBoundS`. -/
+/-- Repeated-endpoint variation of Proposition 3.3 (Corollary 3.2 first bound,
+`BLWilliams.tex:295-305`): obtained by setting `λ_{n+1} = λ_n` in
+`prod_cyclic_sin_le_cyclicBoundS`. -/
 theorem prod_cyclic_repeatLast_le_S {n : ℕ} {lam : Fin (n + 1) → ℝ}
     (hlam : ∀ i, lam i ∈ Set.Ioo 0 1) :
     let lamTot := (∑ i : Fin n, lam i.castSucc) + 2 * lam (Fin.last n)
@@ -797,8 +868,9 @@ theorem prod_cyclic_repeatLast_le_S {n : ℕ} {lam : Fin (n + 1) → ℝ}
     ring
   rwa [hlhs, hrhs] at hprop
 
-/-- Repeated-endpoint variation of Proposition 3.4 (`\label{cor:main34}`, `\eqref{eq:propmain41}`):
-obtained by setting `λ_{n+1} = λ_n` in `prod_cyclic_sin_le_cyclicBoundT`. -/
+/-- Repeated-endpoint variation of Proposition 3.4 (Corollary 3.2 second bound,
+`BLWilliams.tex:295-315`): obtained by setting `λ_{n+1} = λ_n` in
+`prod_cyclic_sin_le_cyclicBoundT`. -/
 theorem prod_cyclic_repeatLast_le_T {n : ℕ} {lam : Fin (n + 1) → ℝ}
     (hlam : ∀ i, lam i ∈ Set.Ioo 0 1) :
     let lamTot := (∑ i : Fin n, lam i.castSucc) + 2 * lam (Fin.last n)

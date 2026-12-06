@@ -80,6 +80,7 @@ section SymplecticAndVelocity
 
 /-- The canonical $2 \times 2$ symplectic matrix
 $J = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$. -/
+@[nolint defsWithUnderscore]
 def symplecticJMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0
 
@@ -91,6 +92,7 @@ lemma symplecticJMatrix_def :
 
 /-- The canonical $2 \times 2$ symplectic linear map $J(v_0, v_1) = (-v_1, v_0)$ on
 `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def symplecticJ : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   Matrix.toEuclideanCLM (𝕜 := ℝ) symplecticJMatrix
 
@@ -182,6 +184,7 @@ theorem adjoint_symplecticJ : ContinuousLinearMap.adjoint symplecticJ = -symplec
 
 /-- The Hamiltonian velocity field $\mathbf{v}(x) = \nabla^\perp \psi(x) = J \nabla \psi(x)$
 associated with a planar stream function $\psi : \mathbb{R}^2 \to \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def streamVelocity (ψ : EuclideanSpace ℝ (Fin 2) → ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   symplecticJ (gradient ψ x)
@@ -302,6 +305,7 @@ section RegularizedNorm
 
 /-- The $\varepsilon$-regularized Euclidean norm
 $\ell_\varepsilon(z) = \sqrt{|z|^2 + \varepsilon^2}$ on $\mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def regNorm (ε : ℝ) (z : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Real.sqrt (‖z‖ ^ 2 + ε ^ 2)
 
@@ -311,6 +315,7 @@ lemma regNorm_def (ε : ℝ) (z : EuclideanSpace ℝ (Fin 2)) :
   rw [regNorm]
 
 /-- The gradient $\nabla \ell_\varepsilon(z) = z / \sqrt{|z|^2 + \varepsilon^2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def regNormGrad (ε : ℝ) (z : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   (regNorm ε z)⁻¹ • z
@@ -497,6 +502,7 @@ section DomainAndBasis
 /-- Standing hypothesis on the finite-dimensional stream-function basis $\{h_k\}_{k=1}^N$:
 each $h_k$ is $C^\infty$ on an open neighborhood $W \supseteq \overline{\Omega}$, vanishes on
 $\partial\Omega$, and the family $\{h_k\}$ is linearly independent on $\Omega$. -/
+@[nolint defsWithUnderscore]
 def IsStreamBasis (Ω W : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ}
     (h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ) : Prop :=
   IsOpen W ∧ closure Ω ⊆ W ∧
@@ -518,6 +524,7 @@ lemma isStreamBasis_def (Ω W : Set (EuclideanSpace ℝ (Fin 2))) {N : ℕ}
 material interface: $\gamma_0([0, 1]) \subseteq \overline{\Omega}$, $\gamma_0$ is $C^1$ on $[0, 1]$
 with derivative $\gamma_1$, and $\gamma_1$ is the integral of an essentially bounded second
 derivative $\gamma_2 \in L^\infty([0, 1]; \mathbb{R}^2)$. -/
+@[nolint defsWithUnderscore]
 def IsW2InfCurve (Ω : Set (EuclideanSpace ℝ (Fin 2)))
     (γ₀ : ℝ → EuclideanSpace ℝ (Fin 2)) : Prop :=
   (∀ s ∈ Icc (0 : ℝ) 1, γ₀ s ∈ closure Ω) ∧
@@ -542,6 +549,7 @@ lemma isW2InfCurve_def (Ω : Set (EuclideanSpace ℝ (Fin 2)))
   rw [IsW2InfCurve]
 
 /-- First derivative of a $W^{2,\infty}([0, 1]; \overline{\Omega})$ curve on $[0, 1]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def curveDeriv (γ₀ : ℝ → EuclideanSpace ℝ (Fin 2)) (s : ℝ) :
     EuclideanSpace ℝ (Fin 2) :=
   derivWithin γ₀ (Icc 0 1) s
@@ -552,6 +560,7 @@ lemma curveDeriv_def (γ₀ : ℝ → EuclideanSpace ℝ (Fin 2)) (s : ℝ) :
   rw [curveDeriv]
 
 /-- Uniform $L^\infty([0, 1])$ norm of $\gamma_0'$. -/
+@[nolint defsWithUnderscore]
 noncomputable def curveDerivNorm (γ₀ : ℝ → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   sSup ((fun s ↦ ‖curveDeriv γ₀ s‖) '' Icc (0 : ℝ) 1)
 
@@ -561,6 +570,7 @@ lemma curveDerivNorm_def (γ₀ : ℝ → EuclideanSpace ℝ (Fin 2)) :
   rw [curveDerivNorm]
 
 /-- Essential supremum norm $\|\gamma_0''\|_{L^\infty([0, 1])}$ of the second derivative. -/
+@[nolint defsWithUnderscore]
 noncomputable def curveSecondDerivNorm (γ₀ : ℝ → EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (eLpNorm (deriv (curveDeriv γ₀)) ⊤ (volume.restrict (Icc (0 : ℝ) 1))).toReal
 

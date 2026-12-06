@@ -24,8 +24,8 @@ public import Papers.arxiv_2610_36207.StepEnsemble
 Formalization of the optimal WT-triple sum and product infima, their coincidence via scale-slide
 invariance, the unconditional upper bound
 `wtTripleInfProd ≤ 8 * √5 / 9 < 2`, the deterministic and symmetric restricted infima, and the open
-WT-triple conjectures from Sections `\label{sec:lowerbounds}` and
-`\label{sec:questions}` of `main.tex` (`arXiv:2610.36207`).
+WT-triple conjectures from Sections 5 and
+7 of `main.tex` (`arXiv:2610.36207`).
 
 ## Main declarations
 
@@ -57,9 +57,9 @@ WT-triple conjectures from Sections `\label{sec:lowerbounds}` and
 
 ## Source correspondence
 
-Corresponds to the WT-triple infimum equivalence and lower-bound conjectures in Section
-`\label{sec:lowerbounds}` and the deterministic/symmetric comparison
-conjectures in Section `\label{sec:questions}` of `main.tex`
+Corresponds to the WT-triple infimum equivalence and lower-bound conjectures in Section 5
+and the deterministic/symmetric comparison
+conjectures in Section 7 of `main.tex`
 (`arXiv:2610.36207`).
 
 ## Formalization Notes
@@ -67,7 +67,7 @@ conjectures in Section `\label{sec:questions}` of `main.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_36207
 
@@ -79,6 +79,7 @@ private lemma ae_notMem_singleton (a : ℝ) : ∀ᵐ y ∂volume, y ≠ a :=
   ae_iff.mpr (by convert (Set.toFinite ({a} : Set ℝ)).measure_zero volume using 2; ext y; simp)
 
 /-- Infimum of `2 * √(α * β)` over all WT-triples `(υ, α, β)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def wtTripleInfProd : ℝ :=
   sInf {x : ℝ | ∃ υ α β : ℝ, IsWTTriple υ α β ∧ x = 2 * Real.sqrt (α * β)}
 
@@ -88,6 +89,7 @@ lemma wtTripleInfProd_def :
       sInf {x : ℝ | ∃ υ α β : ℝ, IsWTTriple υ α β ∧ x = 2 * Real.sqrt (α * β)} := rfl
 
 /-- Infimum of `α + β` over all WT-triples `(υ, α, β)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def wtTripleInfSum : ℝ :=
   sInf {x : ℝ | ∃ υ α β : ℝ, IsWTTriple υ α β ∧ x = α + β}
 
@@ -181,6 +183,7 @@ theorem wtTripleInfSum_eq_wtTripleInfProd : wtTripleInfSum = wtTripleInfProd := 
   exact le_antisymm (csInf_le_csInf hBdd_sum nonempty_wtTripleProdSet hsub) hprod_le_sum
 
 /-- Infimum of `2 * √(α * β)` over WT-triples admitting a deterministic (`K = 1`) witness. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def detWTTripleInfProd : ℝ :=
   sInf {x : ℝ | ∃ (υ α β σ : ℝ) (p : Fin 1 → ℝ) (w t : Fin 1 → ℝ → ℝ),
     IsWTTripleWitness υ α β σ p w t ∧ x = 2 * Real.sqrt (α * β)}
@@ -193,6 +196,7 @@ lemma detWTTripleInfProd_def :
 
 /-- Infimum of `2 * √(α * β)` over WT-triples admitting an atomwise symmetric witness satisfying
 `w i (υ - y) = w i y` and `t i (σ - υ - y) = t i y` for all `i, y`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def symmAtomWTTripleInfProd : ℝ :=
   sInf {x : ℝ | ∃ (υ α β σ : ℝ) (K : ℕ) (p : Fin K → ℝ) (w t : Fin K → ℝ → ℝ),
     IsWTTripleWitness υ α β σ p w t ∧
@@ -210,6 +214,7 @@ lemma symmAtomWTTripleInfProd_def :
 /-- Infimum of `2 * √(α * β)` over WT-triples admitting a witness symmetric in expectation,
 satisfying `∑ i, p i * w i (υ - y) = ∑ i, p i * w i y` and
 `∑ i, p i * t i (σ - υ - y) = ∑ i, p i * t i y` for all `y`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def symmExpWTTripleInfProd : ℝ :=
   sInf {x : ℝ | ∃ (υ α β σ : ℝ) (K : ℕ) (p : Fin K → ℝ) (w t : Fin K → ℝ → ℝ),
     IsWTTripleWitness υ α β σ p w t ∧
@@ -358,6 +363,7 @@ section Conjectures
 
 /-- Universal WT-triple sum lower-bound predicate at threshold `c : ℝ`: every WT-triple
 `(υ, α, β)` satisfies `c ≤ α + β` (parameterizing the heuristic `α + β ≳ 1.886` threshold). -/
+@[expose, nolint defsWithUnderscore]
 def WTTripleSumLowerBound (c : ℝ) : Prop :=
   ∀ {υ α β : ℝ}, IsWTTriple υ α β → c ≤ α + β
 
@@ -374,6 +380,7 @@ theorem wtTripleSumLowerBound_iff (c : ℝ) :
 /-- Universal WT-triple product lower-bound predicate at threshold `c : ℝ`: every WT-triple
 `(υ, α, β)` satisfies `c ≤ 2 * Real.sqrt (α * β)` (parameterizing the heuristic
 `2 * √(α * β) ≳ 1.886` threshold). -/
+@[expose, nolint defsWithUnderscore]
 def WTTripleProdLowerBound (c : ℝ) : Prop :=
   ∀ {υ α β : ℝ}, IsWTTriple υ α β → c ≤ 2 * Real.sqrt (α * β)
 
@@ -427,6 +434,7 @@ theorem not_wtTripleSumLowerBound_two : ¬ WTTripleSumLowerBound 2 := by
 
 /-- Open conjecture that random WT-triple witnesses strictly outperform deterministic (`K = 1`)
 witnesses: `wtTripleInfProd < detWTTripleInfProd`. -/
+@[expose, nolint defsWithUnderscore]
 def RandomBeatsDeterministicWTTripleConjecture : Prop :=
   wtTripleInfProd < detWTTripleInfProd
 
@@ -442,6 +450,7 @@ theorem randomBeatsDeterministicWTTripleConjecture_iff :
 
 /-- Open conjecture that asymmetric random WT-triple witnesses strictly outperform
 atomwise-symmetric witnesses: `wtTripleInfProd < symmAtomWTTripleInfProd`. -/
+@[expose, nolint defsWithUnderscore]
 def RandomBeatsSymmAtomWTTripleConjecture : Prop :=
   wtTripleInfProd < symmAtomWTTripleInfProd
 
@@ -457,6 +466,7 @@ theorem randomBeatsSymmAtomWTTripleConjecture_iff :
 
 /-- Open conjecture that asymmetric random WT-triple witnesses strictly outperform witnesses
 symmetric in expectation: `wtTripleInfProd < symmExpWTTripleInfProd`. -/
+@[expose, nolint defsWithUnderscore]
 def RandomBeatsSymmExpWTTripleConjecture : Prop :=
   wtTripleInfProd < symmExpWTTripleInfProd
 

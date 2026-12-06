@@ -19,8 +19,8 @@ import Mathlib.MeasureTheory.Measure.Prod
 /-!
 # Density Integral Representations for Young Functions and Complementary Functions
 
-Formalizes the Section 4 density representation equation (`\label{E:derivace_Young}`,
-`body.tex:303-314`) and its converse discrepancy (`Erratum #0b`) for Hanuš Kameník,
+Formalizes the Section 4 density representation equation (Eq. (4.1),
+`body.tex:303-314`) and its converse discrepancy (`Discrepancy #0b`) for Hanuš Kameník,
 *On certain fine properties of sequence spaces* (`arXiv:2609.17143`), under standard Lean axioms.
 
 ## Main declarations
@@ -33,7 +33,7 @@ Formalizes the Section 4 density representation equation (`\label{E:derivace_You
   `Papers.arxiv_2609_17143.IsYoungFunction.exists_density_lintegral`:
   integral representation `A(t) = ∫₀ᵗ f(τ) dτ` on `[0, ∞]`.
 * `Papers.arxiv_2609_17143.not_isYoungFunction_lintegral_zero_top`:
-  counterexample to the unguarded density converse (`Erratum #0b`).
+  counterexample to the unguarded density converse (`Discrepancy #0b`).
 * `Papers.arxiv_2609_17143.isYoungFunction_lintegral_of_monotone`:
   repaired converse showing `t ↦ ∫₀ᵗ f(τ) dτ` is a Young function when `f` is non-decreasing,
   vanishes at `0`, is non-constant on `[0, ∞)`, and is finite at some positive point.
@@ -54,7 +54,7 @@ Formalizes the Section 4 density representation equation (`\label{E:derivace_You
 
 ## Formalization Notes
 
-* **Erratum #0b** (`body.tex:308`): The text asserts that if `f : [0, ∞) → [0, ∞]` is
+* **Discrepancy #0b** (`body.tex:308`): The text asserts that if `f : [0, ∞) → [0, ∞]` is
   non-decreasing, non-constant on `[0, ∞)`, and satisfies `f(0) = 0`, then `A(t) = ∫₀ᵗ f(τ) dτ`
   is a Young function. For `f(0) = 0` and `f(τ) = ∞` (`τ > 0`), `A(t) = ∞` for all `t > 0`, which
   is constant on `(0, ∞)` and violates both Axiom (iv) and `∃ x₁ > 0, A x₁ < ∞`
@@ -608,7 +608,7 @@ theorem IsYoungFunction.exists_density_lintegral {A : ℝ≥0 → ℝ≥0∞} (h
     IsYoungFunction.exists_lt_top_youngDensity hA, IsYoungFunction.exists_pos_youngDensity hA,
     IsYoungFunction.lintegral_Ioc_youngDensity hA, IsYoungFunction.lintegral_Ioi_youngDensity hA⟩
 
-/-! ### Converse integral theorem and Erratum #0b counterexample -/
+/-! ### Converse integral theorem and Discrepancy #0b counterexample -/
 
 /-- Counterexample refuting the unguarded density converse: `f τ = if τ = 0 then 0 else ∞` is
 monotone, non-constant on `[0, ∞)`, and satisfies `f 0 = 0`, yet `t ↦ ∫⁻ τ in Ioc 0 t, f τ`

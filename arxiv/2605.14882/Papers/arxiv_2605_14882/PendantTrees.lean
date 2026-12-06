@@ -35,8 +35,7 @@ This module formalizes Section 4.1 of `arXiv:2605.14882v1` under standard Lean a
 ## Source correspondence
 
 - `arXiv:2605.14882v1`, Section 4.1 (lines 1352–1430):
-  Lemma 4.1 (`\label{degreeonelemma}`), Lemma 4.2 (`\label{pendanttreelemma}`), and
-  Corollary 4.3 (`\label{extremaltreecorollary}`, Li–Shao–Qi).
+  Lemma 4.1, Lemma 4.2, and Corollary 4.3 (Li–Shao–Qi).
 -/
 
 public section
@@ -426,7 +425,7 @@ private lemma exists_vert_two_incEdges {k : ℕ} (hk : 2 ≤ k) {T : Hypergraph 
 
 end PrivateHelpers
 
-/-! ### Lemma 4.1 (`\label{degreeonelemma}`): Shifting a Coalesced Subgraph off a Degree-1 Vertex -/
+/-! ### Lemma 4.1: Shifting a Coalesced Subgraph off a Degree-1 Vertex -/
 
 section DegreeOneLemma
 
@@ -543,7 +542,7 @@ theorem largestMatchingRoot_coalesce_lt_of_deg_one {k : ℕ} (hk : 2 ≤ k) {G H
 
 end DegreeOneLemma
 
-/-! ### Lemma 4.2 (`\label{pendanttreelemma}`): Coalesced `k`-Trees vs. Coalesced `k`-Stars -/
+/-! ### Lemma 4.2: Coalesced `k`-Trees vs. Coalesced `k`-Stars -/
 
 section PendantTreeLemma
 
@@ -552,6 +551,7 @@ variable {V : Type u}
 
 /-- A hypergraph `S` is a *`k`-star with `m` edges centered at `s`* if `S` is a `k`-tree of size
 `m`, `s ∈ V(S)`, and every hyperedge of `S` contains `s`. -/
+@[nolint defsWithUnderscore]
 def IsKStarWithCenter (k m : ℕ) (S : Hypergraph V) (s : V) : Prop :=
   IsKTree k S ∧ S.size = m ∧ s ∈ V(S) ∧ ∀ e ∈ E(S), s ∈ e
 
@@ -576,17 +576,17 @@ theorem IsKStarWithCenter.mem_of_mem_edgeSet {k m : ℕ} {S : Hypergraph V} {s :
     (h : IsKStarWithCenter k m S s) {e : Set V} (he : e ∈ E(S)) : s ∈ e := h.2.2.2 e he
 
 /-- The canonical `k`-star `kStar k m` (`2 ≤ k`) is a `k`-star with `m` edges centered at
-`kStar_center k m`. -/
+`kStarCenter k m`. -/
 theorem isKStarWithCenter_kStar {k : ℕ} (hk : 2 ≤ k) (m : ℕ) :
-    IsKStarWithCenter k m (kStar k m) (kStar_center k m) :=
+    IsKStarWithCenter k m (kStar k m) (kStarCenter k m) :=
   ⟨isKTree_kStar hk m, kStar_size hk m, kStar_center_mem_vertexSet k m, fun _ he ↦ by
     obtain ⟨i, rfl⟩ := mem_kStar_edgeSet_iff.mp he; exact kStar_center_mem_kStarEdge k m i⟩
 
 /-- Any `k`-star `S` of size `m` centered at `s` (`2 ≤ k`) is isomorphic to `kStar k m` via an
-isomorphism sending `s` to `kStar_center k m`. -/
+isomorphism sending `s` to `kStarCenter k m`. -/
 theorem IsKStarWithCenter.exists_iso_kStar {k m : ℕ} (hk : 2 ≤ k) {S : Hypergraph V} {s : V}
     (hS : IsKStarWithCenter k m S s) :
-    ∃ φ : S.Iso (kStar k m), (φ.toEquiv ⟨s, hS.mem_vertexSet⟩).1 = kStar_center k m := by
+    ∃ φ : S.Iso (kStar k m), (φ.toEquiv ⟨s, hS.mem_vertexSet⟩).1 = kStarCenter k m := by
   obtain ⟨hT, rfl, hs, hall⟩ := isKStarWithCenter_iff.mp hS
   exact (isKStarWithCenter_iff_exists_iso hk hs).mp ⟨hT, hall⟩
 
@@ -1045,7 +1045,7 @@ private lemma largestMatchingRoot_kTree_lt_kStar_of_not_iso {k m : ℕ} (hk : 2 
   have hS₁_t : IsKTree k S₁ := (Iso.isKTree_iff φS₁).mp (isKTree_kStar hk m₁)
   have hS₂_t : IsKTree k S₂ := (Iso.isKTree_iff φS₂).mp (isKTree_kStar hk m₂)
   let w₁ := i₁ w; let w₂ := i₂ w
-  let c₁ := j₁ (kStar_center k m₁); let c₂ := j₂ (kStar_center k m₂)
+  let c₁ := j₁ (kStarCenter k m₁); let c₂ := j₂ (kStarCenter k m₂)
   have hS₁ : IsKStarWithCenter k m₁ S₁ c₁ :=
     ⟨hS₁_t, φS₁.size_eq.symm.trans (kStar_size hk m₁), ⟨_, kStar_center_mem_vertexSet k m₁, rfl⟩,
       fun g hg ↦ by
@@ -1202,7 +1202,7 @@ theorem largestMatchingRoot_coalesce_kTree_eq_kStar_iff {k m : ℕ} (hk : 2 ≤ 
 
 end PendantTreeLemma
 
-/-! ### Corollary 4.3 (`\label{extremaltreecorollary}`): Li–Shao–Qi Extremal `k`-Tree Theorem -/
+/-! ### Corollary 4.3: Li–Shao–Qi Extremal `k`-Tree Theorem -/
 
 section ExtremalTreeCorollary
 

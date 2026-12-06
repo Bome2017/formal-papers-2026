@@ -18,19 +18,23 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Remarks, Erratum Counterexample, Figure 1, and Small-`k` Cases (`arXiv:2604.10467`)
+# Remarks, Threshold Counterexamples, Figure 1, and Small-`k` Cases (`arXiv:2604.10467`)
 
-This module formalizes Remarks 1 and 2 of Section 2, Figure 1 of Section 1, the erratum
-counterexample to the literal degree threshold `6` in Remark 2, and all results of Section 4
-(`k ∈ {1, 2}`, corresponding to loose paths `P_2^r` and `P_3^r`) of `arXiv:2604.10467`:
+This module formalizes Remarks 6 and 7 of Section 2, Figure 1 of Section 1, the `PG(2, 5)`
+counterexample to the literal degree threshold `6` in Remark 7, the `n = 0` boundary check for
+the strict inequality in Remark 6, and all results of Section 4 (`k ∈ {1, 2}`, corresponding to
+loose paths `P_2^r` and `P_3^r`) of `arXiv:2604.10467`:
 
 1. **Figure 1 (`main.tex:34-61`)**: `C_{1,3}^5` (`17` vertices, `4` edges, linear).
-2. **Remark 1 (`main.tex:97-125`)**: algebra and strict comparison for `k = r ≥ 4` against the
+2. **Remark 6 (`main.tex:97-125`)**: algebra and strict comparison for `k = r ≥ 4` against the
    Zhang–Broersma–Wang `{C_{1,r}^r, C_{1,r}^*}` bound, monotonicity under adding `C_{1,r}^*`,
-   strict non-saturation `s < n` for `1 ≤ n`, and the `r = 3` comparison.
-3. **Remark 2 and `PG(2, 5)` counterexample (`main.tex:127-131`)**: repaired `k = 3` bound with
-   threshold `2 * r` recovering `thm4`, and `pg25Hypergraph` on `ZMod 31` falsifying the literal
-   threshold `6` stated at `main.tex:130`.
+   non-strict chain for all `n : ℕ`, strict non-saturation `s < n` and strict chain for `1 ≤ n`
+   (together with the `n = 0` counterexample `remark1_strict_lt_false_zero`), and the `r = 3`
+   comparison.
+3. **Remark 7 and `PG(2, 5)` counterexample (`main.tex:127-131`)**: repaired `k = 3` bound with
+   threshold `2 * r` recovering Theorem 4 (`remark2_repaired`,
+   `linearExtremalNumber_crown_three_repaired`, `linearExtremalNumber_crown_three_le`), and
+   `pg25Hypergraph` on `ZMod 31` falsifying the literal threshold `6` stated at `main.tex:130`.
 4. **Section 4 (`main.tex:262-320`)**: exact extremal formula `ex_r^{lin}(n, P_2^r) = ⌊n / r⌋` via
    `matchingHypergraph`, the `P_3^r` bound `ex_r^{lin}(n, P_3^r) ≤ n - s`, and the Claim that
    equality `#H.edges = n - s` cannot hold when `r ≥ 3` and `s > 0`.
@@ -42,11 +46,14 @@ counterexample to the literal degree threshold `6` in Remark 2, and all results 
   `Papers.arxiv_2604_10467.figure1_isLinear`
 - `Papers.arxiv_2604_10467.highDegCount_lt_card_of_not_embeds`,
   `Papers.arxiv_2604_10467.remark1_diff_identity`,
+  `Papers.arxiv_2604_10467.remark1_strict_lt_false_zero`,
   `Papers.arxiv_2604_10467.remark1_strict_lt`,
   `Papers.arxiv_2604_10467.linearTuranNumber_crown_auxStarCrown_le`,
+  `Papers.arxiv_2604_10467.remark1_chain_le`,
   `Papers.arxiv_2604_10467.remark1_chain`,
   `Papers.arxiv_2604_10467.remark1_three_strict_lt`
 - `Papers.arxiv_2604_10467.remark2_repaired`,
+  `Papers.arxiv_2604_10467.linearExtremalNumber_crown_three_repaired`,
   `Papers.arxiv_2604_10467.linearExtremalNumber_crown_three_le`,
   `Papers.arxiv_2604_10467.pg25Hypergraph`,
   `Papers.arxiv_2604_10467.remark2_literal_threshold_six_false`,
@@ -65,25 +72,34 @@ counterexample to the literal degree threshold `6` in Remark 2, and all results 
 - `main.tex`:
   - Section 1 Figure 1 (`main.tex:34-61`): `figure1_card_vertices`, `figure1_card_edges`,
     `figure1_isLinear`.
-  - Section 2 Remark 1 (`main.tex:97-125`): `remark1_diff_identity`, `remark1_strict_lt`,
-    `linearTuranNumber_crown_auxStarCrown_le`, `remark1_chain`, `remark1_three_strict_lt`.
-  - Section 2 Remark 2 (`main.tex:127-131`): `remark2_repaired`,
-    `linearExtremalNumber_crown_three_le`.
-  - Section 4 (`main.tex:262-277`): `linearExtremalNumber_loosePath_two_eq_crown`,
+  - Section 2 Remark 6 (`main.tex:97-125`): `remark1_diff_identity`, `remark1_le`,
+    `remark1_strict_lt_false_zero`, `remark1_strict_lt`,
+    `linearTuranNumber_crown_auxStarCrown_le`, `remark1_chain_le`, `remark1_chain`,
+    `remark1_three_strict_lt`.
+  - Section 2 Remark 7 (`main.tex:127-131`): `remark2_repaired`,
+    `linearExtremalNumber_crown_three_repaired`, `linearExtremalNumber_crown_three_le`.
+  - Section 4 Remark 12 (`main.tex:262-277`): `linearExtremalNumber_loosePath_two_eq_crown`,
     `highDegCount_two_eq_zero_of_not_embeds_loosePath_two`, `matchingHypergraph`,
     `linearExtremalNumber_loosePath_two_eq_div`.
-  - Section 4 (`main.tex:279-320`): `linearExtremalNumber_loosePath_three_eq_crown`,
+  - Section 4 Remark 13 (`main.tex:279-320`): `linearExtremalNumber_loosePath_three_eq_crown`,
     `card_edges_le_sub_of_not_embeds_loosePath_three`,
     `card_edges_lt_sub_of_not_embeds_loosePath_three`.
 
 ## Formalization Notes
 
-- `main.tex:130` (Remark 2) writes "degree at least $6$" when specializing Theorem `\ref{main}` to
-  $k = 3$; the true threshold is $(3 - 1)(r - 1) + 2 = 2r$ (which equals $6$ only at $r = 3$).
+- `main.tex:107-120` (Remark 6) states the strict inequality
+  `((r - 1)^2 + 1)(n - s)/r < r(r - 2)(n - s)/(r - 1)` for `r ≥ 4` without writing `1 ≤ n`.
+  At `n = 0`, `s = 0` and both sides equal `0`, so the strict inequality fails
+  (`remark1_strict_lt_false_zero`), while the non-strict chain holds for all `n : ℕ`
+  (`remark1_chain_le`). Under the standard nonempty-vertex-set hypothesis `1 ≤ n`, we have
+  `s < n` (`highDegCount_lt_card_of_not_embeds`) and the strict inequality chain holds
+  (`remark1_chain`).
+- `main.tex:130` (Remark 7) writes "degree at least $6$" when specializing Theorem 5 to `k = 3`;
+  the true threshold is `(3 - 1)(r - 1) + 2 = 2r` (which equals `6` only at `r = 3`).
   `pg25Hypergraph` (`PG(2, 5)`, `r = 6`, `n = 31`, `31` lines) is linear and `C_{1,3}^6`-free
   with every vertex of degree `6`, falsifying the literal threshold-`6` bound
-  (`remark2_literal_threshold_six_false`), whereas `remark2_repaired` proves the intended bound
-  using `2 * r`.
+  (`remark2_literal_threshold_six_false`), whereas `remark2_repaired` and
+  `linearExtremalNumber_crown_three_repaired` prove the intended bound using `2 * r`.
 -/
 
 public section
@@ -171,6 +187,13 @@ theorem remark1_le {r n s : ℕ} (hr : 4 ≤ r) :
     exact div_nonneg (mul_nonneg (Nat.cast_nonneg _) hpoly) hden.le
   linarith
 
+/-- At `n = 0`, both sides of the Remark 6 comparison equal `0`, so the strict inequality `<`
+fails without `1 ≤ n` (or `s < n`). -/
+theorem remark1_strict_lt_false_zero {r s : ℕ} :
+    ¬ ((((r - 1) ^ 2 + 1 : ℕ) : ℝ) * ((0 - s : ℕ) : ℝ) / (r : ℝ) <
+      (r : ℝ) * ((r : ℝ) - 2) * ((0 - s : ℕ) : ℝ) / ((r : ℝ) - 1)) := by
+  simp
+
 /-- Strict comparison `((r - 1)^2 + 1) * (n - s) / r < r * (r - 2) * (n - s) / (r - 1)` for
 `4 ≤ r` and `s < n`. -/
 theorem remark1_strict_lt {r n s : ℕ} (hr : 4 ≤ r) (hsn : s < n) :
@@ -206,6 +229,41 @@ theorem linearTuranNumber_crown_auxStarCrown_le {r : ℕ} (hr : 3 ≤ r) (n : �
       linearExtremalNumber (crownHypergraph r r (by omega) le_rfl) n := by
   rw [linearExtremalNumber_def]
   exact linearTuranNumber_mono_family Set.subset_union_left n
+
+/-- Non-strict improvement chain for `k = r ≥ 4` and all `n : ℕ` (including `n = 0`): an extremal
+`C_{1,r}^r`-free linear hypergraph `H` on `Fin n` satisfies
+`ex_r^{lin}(n, {C_{1,r}^r, C_{1,r}^*}) ≤ ex_r^{lin}(n, C_{1,r}^r) ≤
+((r - 1)^2 + 1)(n - s)/r ≤ r(r - 2)(n - s)/(r - 1)`, where `s = highDegCount H ((r - 1)^2 + 2)`. -/
+theorem remark1_chain_le {r : ℕ} (hr : 4 ≤ r) (n : ℕ) :
+    ∃ H : UniformHypergraph r (Fin n),
+      H.IsLinear ∧ ¬ (crownHypergraph r r (by omega) le_rfl).Embeds H ∧
+      #H.edges = linearExtremalNumber (crownHypergraph r r (by omega) le_rfl) n ∧
+      (linearTuranNumber r
+          (singletonFamily (crownHypergraph r r (by omega) le_rfl) ∪
+            singletonFamily (auxStarCrownHypergraph r (by omega : 3 ≤ r))) n : ℝ) ≤
+        (linearExtremalNumber (crownHypergraph r r (by omega) le_rfl) n : ℝ) ∧
+      (linearExtremalNumber (crownHypergraph r r (by omega) le_rfl) n : ℝ) ≤
+        (((r - 1) ^ 2 + 1 : ℕ) : ℝ) *
+          ((n - highDegCount H ((r - 1) ^ 2 + 2) : ℕ) : ℝ) / (r : ℝ) ∧
+      (((r - 1) ^ 2 + 1 : ℕ) : ℝ) *
+          ((n - highDegCount H ((r - 1) ^ 2 + 2) : ℕ) : ℝ) / (r : ℝ) ≤
+        (r : ℝ) * ((r : ℝ) - 2) *
+          ((n - highDegCount H ((r - 1) ^ 2 + 2) : ℕ) : ℝ) / ((r : ℝ) - 1) := by
+  obtain ⟨H, hH, hfree, hatt, hbound⟩ :=
+    linearExtremalNumber_crown_le (r := r) (k := r) (by omega) (by omega) le_rfl n
+  have hmono :
+      (linearTuranNumber r
+          (singletonFamily (crownHypergraph r r (by omega) le_rfl) ∪
+            singletonFamily (auxStarCrownHypergraph r (by omega : 3 ≤ r))) n : ℝ) ≤
+        (linearExtremalNumber (crownHypergraph r r (by omega) le_rfl) n : ℝ) := by
+    exact_mod_cast linearTuranNumber_crown_auxStarCrown_le (by omega : 3 ≤ r) n
+  have hbound' :
+      (linearExtremalNumber (crownHypergraph r r (by omega) le_rfl) n : ℝ) ≤
+        (((r - 1) ^ 2 + 1 : ℕ) : ℝ) *
+          ((n - highDegCount H ((r - 1) ^ 2 + 2) : ℕ) : ℝ) / (r : ℝ) := by
+    simpa only [show (r - 1) * (r - 1) + 1 = (r - 1) ^ 2 + 1 by ring,
+      show (r - 1) * (r - 1) + 2 = (r - 1) ^ 2 + 2 by ring] using hbound
+  exact ⟨H, hH, hfree, hatt, hmono, hbound', remark1_le hr⟩
 
 /-- Full improvement chain for `k = r ≥ 4` and `1 ≤ n`: an extremal `C_{1,r}^r`-free linear
 hypergraph `H` on `Fin n` satisfies `ex_r^{lin}(n, {C_{1,r}^r, C_{1,r}^*}) ≤
@@ -257,7 +315,7 @@ theorem remark1_three_strict_lt {n s : ℕ} (hsn : s < n) :
 
 end Remark1
 
-section Remark2AndErratum
+section Remark2
 
 /-- Corrected `k = 3` specialization for `3 ≤ r`: using the exact degree threshold `2 * r`, every
 `C_{1,3}^r`-free linear `r`-uniform hypergraph `H` satisfies
@@ -278,6 +336,24 @@ theorem remark2_repaired {V : Type*} [Fintype V] [DecidableEq V] {r : ℕ} (hr :
     exact_mod_cast Nat.sub_le (Fintype.card V) _
   exact div_le_div_of_nonneg_right
     (mul_le_mul_of_nonneg_left hsub (Nat.cast_nonneg _)) (Nat.cast_nonneg _)
+
+/-- Corrected `k = 3` extremal-number chain for `3 ≤ r`: there exists an extremal `C_{1,3}^r`-free
+linear `r`-uniform hypergraph `H` on `Fin n` attaining `ex_r^{lin}(n, C_{1,3}^r)` such that
+`ex_r^{lin}(n, C_{1,3}^r) ≤ (2 * r - 1) * (n - highDegCount H (2 * r)) / r ≤
+(2 * r - 1) * n / r`. -/
+theorem linearExtremalNumber_crown_three_repaired {r : ℕ} (hr : 3 ≤ r) (n : ℕ) :
+    ∃ H : UniformHypergraph r (Fin n),
+      H.IsLinear ∧ ¬ (crownHypergraph r 3 (by omega) hr).Embeds H ∧
+      #H.edges = linearExtremalNumber (crownHypergraph r 3 (by omega) hr) n ∧
+      (linearExtremalNumber (crownHypergraph r 3 (by omega) hr) n : ℝ) ≤
+        ((2 * r - 1 : ℕ) : ℝ) * ((n - highDegCount H (2 * r) : ℕ) : ℝ) / (r : ℝ) ∧
+      ((2 * r - 1 : ℕ) : ℝ) * ((n - highDegCount H (2 * r) : ℕ) : ℝ) / (r : ℝ) ≤
+        ((2 * r - 1 : ℕ) : ℝ) * (n : ℝ) / (r : ℝ) := by
+  obtain ⟨H, hH, hfree, hatt, _⟩ :=
+    linearExtremalNumber_crown_le (r := r) (k := 3) (by omega) (by omega) hr n
+  have hr2 := remark2_repaired hr hH hfree
+  rw [hatt, Fintype.card_fin] at hr2
+  exact ⟨H, hH, hfree, hatt, hr2.1, hr2.2⟩
 
 /-- Upper bound `ex_r^{lin}(n, C_{1,3}^r) ≤ (2 * r - 1) * n / r` for `3 ≤ r`. -/
 theorem linearExtremalNumber_crown_three_le {r : ℕ} (hr : 3 ≤ r) (n : ℕ) :
@@ -500,7 +576,7 @@ theorem remark2_literal_threshold_six_false_extremal :
     rw [hs] at hbound
     norm_num at hbound
 
-end Remark2AndErratum
+end Remark2
 
 section SmallKSection4
 

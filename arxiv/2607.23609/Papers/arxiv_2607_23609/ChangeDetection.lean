@@ -49,7 +49,7 @@ thresholding criterion.
   `standardizeImage_add_const`, `cvaScore`, `smoothedCvaScore`.
 - `arXiv:2607.23609v1`, Section 3.3 & Section 3.4: `spatialWindow`, `contextVector`,
   `cosineSimilarity`, `cosineDistance`, `riChangeScore`, `riChangeScore_eq_zero_of_stability`.
-- `arXiv:2607.23609v1`, Section 3.3 & Section 4.8:
+- `arXiv:2607.23609v1`, Section 3.3 & Section 5.9:
   `otsuBackground`, `otsuForeground`, `otsuBetweenVariance`,
   `otsu_partition_invariant_of_strictMono`.
 
@@ -58,7 +58,7 @@ thresholding criterion.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_23609
 

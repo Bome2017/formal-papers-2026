@@ -37,7 +37,7 @@ An Enhanced Version of PDHCG for Large-Scale Convex QP* (`arXiv:2602.23967v1`).
 
 Anchored to `text/kkt.tex` (`arXiv:2602.23967v1`, Section 4.2):
 
-- `\label{subsection: termination}` Section 4.2 Termination Criteria, eqs. (8)–(11) (lines 17–41):
+- Section 4.2 Termination Criteria, Eqs. (12)–(15) (lines 17–41):
   `eucLinfNorm`, `eucLinfNorm_def`, `eucLinfNorm_nonneg`, `eucLinfNorm_zero`, `eucLinfNorm_neg`,
   `eucLinfNorm_smul`, `eucLinfNorm_add_le`, `eucLinfNorm_eq_zero_iff`, `abs_apply_le_eucLinfNorm`,
   `eucLinfNorm_le_iff`, `eucLinfNorm_le_norm`, `norm_le_sqrt_card_mul_eucLinfNorm`,
@@ -66,7 +66,7 @@ Anchored to `text/kkt.tex` (`arXiv:2602.23967v1`, Section 4.2):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped InnerProductSpace Topology
@@ -81,7 +81,7 @@ variable {ι : Type*} [Fintype ι]
 /-- Coordinatewise $L_\infty$ norm `‖v.ofLp‖` on `EuclideanSpace ℝ ι`. -/
 noncomputable def eucLinfNorm (v : EuclideanSpace ℝ ι) : ℝ := ‖v.ofLp‖
 /-- Definitional unfolding of `eucLinfNorm`. -/
-theorem eucLinfNorm_def (v : EuclideanSpace ℝ ι) : eucLinfNorm v = ‖v.ofLp‖ := rfl
+theorem eucLinfNorm_def (v : EuclideanSpace ℝ ι) : eucLinfNorm v = ‖v.ofLp‖ := by rfl
 /-- Nonnegativity of `eucLinfNorm v`. -/
 theorem eucLinfNorm_nonneg (v : EuclideanSpace ℝ ι) : 0 ≤ eucLinfNorm v := norm_nonneg v.ofLp
 @[simp] theorem eucLinfNorm_zero : eucLinfNorm (0 : EuclideanSpace ℝ ι) = 0 := by
@@ -128,7 +128,7 @@ vector `b : ι → EReal` (sending `⊥` and `⊤` coordinates to `0`). -/
 noncomputable def erealBoundLinfNorm (b : ι → EReal) : ℝ := ‖fun i ↦ (b i).toReal‖
 /-- Definitional unfolding of `erealBoundLinfNorm`. -/
 theorem erealBoundLinfNorm_def (b : ι → EReal) :
-    erealBoundLinfNorm b = ‖fun i ↦ (b i).toReal‖ := rfl
+    erealBoundLinfNorm b = ‖fun i ↦ (b i).toReal‖ := by rfl
 /-- Nonnegativity of `erealBoundLinfNorm b`. -/
 theorem erealBoundLinfNorm_nonneg (b : ι → EReal) : 0 ≤ erealBoundLinfNorm b := norm_nonneg _
 /-- On finite real bound vectors, `erealBoundLinfNorm` coincides with the standard sup norm. -/
@@ -149,7 +149,7 @@ end LinfNorms
 section TerminationCriteria
 variable {m n : Type*} [Fintype m] [Fintype n]
 
-/-- Normalized $L_\infty$ primal residual (`arXiv:2602.23967v1`, Section 4.2, eq. (9)):
+/-- Normalized $L_\infty$ primal residual (`arXiv:2602.23967v1`, Section 4.2, Eq. (13)):
 `‖A x - proj_𝒮(A x)‖_∞ / (1 + max {‖lc‖_∞, ‖uc‖_∞})`. -/
 noncomputable def qpPrimalResidual (A : Matrix m n ℝ) (lc uc : m → EReal)
     (x : EuclideanSpace ℝ n) : ℝ :=
@@ -159,9 +159,9 @@ noncomputable def qpPrimalResidual (A : Matrix m n ℝ) (lc uc : m → EReal)
 theorem qpPrimalResidual_def (A : Matrix m n ℝ) (lc uc : m → EReal) (x : EuclideanSpace ℝ n) :
     qpPrimalResidual A lc uc x =
       eucLinfNorm (eucMulVec A x - BoxProjection.extendedEuclideanBoxProj lc uc (eucMulVec A x)) /
-        (1 + max (erealBoundLinfNorm lc) (erealBoundLinfNorm uc)) := rfl
+        (1 + max (erealBoundLinfNorm lc) (erealBoundLinfNorm uc)) := by rfl
 
-/-- Normalized $L_\infty$ dual residual (`arXiv:2602.23967v1`, Section 4.2, eq. (10)):
+/-- Normalized $L_\infty$ dual residual (`arXiv:2602.23967v1`, Section 4.2, Eq. (14)):
 `‖r - proj_ℛ(r)‖_∞ / (1 + max {‖Q x‖_∞, ‖Aᵀ y‖_∞, ‖c‖_∞})` with `r = Q x + c + Aᵀ y`. -/
 noncomputable def qpDualResidual (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
     (lv uv : n → EReal) (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) : ℝ :=
@@ -175,9 +175,9 @@ theorem qpDualResidual_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : 
     qpDualResidual Q c A lv uv x y = let r := qpReducedCost Q c A x y
       eucLinfNorm (r - reducedCostConeProj lv uv r) /
         (1 + max (eucLinfNorm (eucMulVec Q x))
-          (max (eucLinfNorm (eucMulVec Aᵀ y)) (eucLinfNorm c))) := rfl
+          (max (eucLinfNorm (eucMulVec Aᵀ y)) (eucLinfNorm c))) := by rfl
 
-/-- Normalized duality-gap residual (`arXiv:2602.23967v1`, Section 4.2, eq. (11)). -/
+/-- Normalized duality-gap residual (`arXiv:2602.23967v1`, Section 4.2, Eq. (15)). -/
 noncomputable def qpGapResidual (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
     (lv uv : n → EReal) (lc uc : m → EReal) (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) : ℝ :=
   let r := qpReducedCost Q c A x y
@@ -190,7 +190,8 @@ theorem qpGapResidual_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : M
     qpGapResidual Q c A lv uv lc uc x y = let r := qpReducedCost Q c A x y
       |qpDualityGapExpr Q c A lv uv lc uc x y| /
         (1 + max |(1 / 2 : ℝ) * ⟪x, eucMulVec Q x⟫_ℝ + ⟪c, x⟫_ℝ|
-          |(1 / 2 : ℝ) * ⟪x, eucMulVec Q x⟫_ℝ + boxPenalty (-r) lv uv + boxPenalty y lc uc|) := rfl
+          |(1 / 2 : ℝ) * ⟪x, eucMulVec Q x⟫_ℝ + boxPenalty (-r) lv uv + boxPenalty y lc uc|) :=
+  by rfl
 
 /-- Reformulation of `qpGapResidual` showing that the two denominator terms are the magnitudes of
 `twoSidedQPObj` and `wolfeDualObj`. -/
@@ -208,7 +209,7 @@ theorem qpGapResidual_eq_div_obj (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n)
   rw [hneg, abs_neg]
 
 /-- Combined maximum residual `max {r_primal, r_dual, r_gap}` (`arXiv:2602.23967v1`, Section 4.2,
-eq. (8)). -/
+Eq. (12)). -/
 noncomputable def qpMaxResidual (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
     (lv uv : n → EReal) (lc uc : m → EReal) (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) : ℝ :=
   max (qpPrimalResidual A lc uc x)
@@ -217,10 +218,10 @@ noncomputable def qpMaxResidual (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) 
 theorem qpMaxResidual_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
     (lv uv : n → EReal) (lc uc : m → EReal) (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) :
     qpMaxResidual Q c A lv uv lc uc x y = max (qpPrimalResidual A lc uc x)
-      (max (qpDualResidual Q c A lv uv x y) (qpGapResidual Q c A lv uv lc uc x y)) := rfl
+      (max (qpDualResidual Q c A lv uv x y) (qpGapResidual Q c A lv uv lc uc x y)) := by rfl
 
 /-- Solver termination predicate `max {r_primal, r_dual, r_gap} ≤ epsTol` (`arXiv:2602.23967v1`,
-Section 4.2, eq. (8)). -/
+Section 4.2, Eq. (12)). -/
 def SatisfiesQPTermination (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
     (lv uv : n → EReal) (lc uc : m → EReal) (epsTol : ℝ)
     (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) : Prop :=
@@ -230,7 +231,7 @@ theorem satisfiesQPTermination_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ 
     (lv uv : n → EReal) (lc uc : m → EReal) (epsTol : ℝ)
     (x : EuclideanSpace ℝ n) (y : EuclideanSpace ℝ m) :
     SatisfiesQPTermination Q c A lv uv lc uc epsTol x y =
-      (qpMaxResidual Q c A lv uv lc uc x y ≤ epsTol) := rfl
+      (qpMaxResidual Q c A lv uv lc uc x y ≤ epsTol) := by rfl
 
 /-- The denominator of `qpPrimalResidual` is bounded below by `1`. -/
 theorem one_le_qpPrimalResidual_denom (lc uc : m → EReal) :
@@ -536,7 +537,7 @@ theorem exists_fin2_kkt_and_termination_witness :
     rw [qpDualityGapExpr_def, hQxStar, hrStar_zero, neg_zero, boxPenalty_zero, boxPenalty_def]
     simp [PiLp.inner_apply, Fin.sum_univ_two, xStar, c, yStar, lc, uc]; norm_num
   have hKKT : IsTwoSidedQPKKT Q c A lv uv lc uc xStar yStar :=
-    ⟨hxStar_mem, hyStar_mem, hAxStar_mem, hrStar_cone, hGapStar⟩
+    isTwoSidedQPKKT_iff.mpr ⟨hxStar_mem, hyStar_mem, hAxStar_mem, hrStar_cone, hGapStar⟩
   have hSP := (isQPSaddlePoint_iff_isTwoSidedQPKKT hQ hVar hCon xStar yStar).mpr hKKT
   have hNatZero := ((isTwoSidedQPKKT_iff_qpNaturalResidual_eq_zero Q c A hVar hCon
     zero_lt_one xStar yStar).mp hKKT).1

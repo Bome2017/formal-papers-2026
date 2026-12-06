@@ -14,6 +14,7 @@ public import PaperLib.InformationTheory.KullbackLeibler.DivergenceBounds
 public import PaperLib.Probability.ProbabilityMassFunction.Basic
 public import PaperLib.Statistics.HighDimensional.MinimaxRisk
 public import Mathlib.Probability.Distributions.Bernoulli
+public import Mathlib.Probability.Independence.InfinitePi
 
 import TauCeti.InformationTheory.KullbackLeibler.Finite
 
@@ -51,8 +52,8 @@ recursive discrete distribution estimation* by Millen Kanabar and Michael Gastpa
 ## Source correspondence
 
 * `watermarking_arxiv.tex` (`arXiv:2608.31091v1`):
-  Section 2 (`Problem Setup`), Definition 1 (`\label{def:minimax-loss}`, Eq. (3)),
-  Definition 2 (`\label{def:error-term-lb}`, Eqs. (4)–(5)), and Appendix A.1
+  Section 2 (`Problem Setup`), Definition 1 (Eq. (3), lines 174–180),
+  Definition 2 (Eqs. (4)–(5), lines 194–202), and Appendix A.1
   (Eq. (17)).
 
 ## Formalization Notes
@@ -1432,8 +1433,9 @@ lemma exists_nontrivial_watermarkKernel_witness :
       ⟨binaryPrior (1 / 2 : ℝ), isProbDist_binaryPrior (by norm_num) (by norm_num)⟩
     let α : ℕ → unitInterval := fun t ↦ if t = 0 then 1 else ⟨1 / 2, by norm_num, by norm_num⟩
     let n : ℕ → ℕ := fun _ ↦ 2
-    let μU : Measure (∀ _ : ℕ, Unit) := Measure.dirac (fun _ ↦ ())
-    let est : ∀ i, ((j : Fin (i + 1)) → Unit) → WDataHist n 2 2 i → Simplex 2 :=
+    let μU : Measure (∀ _ : ℕ, Bool) :=
+      Measure.infinitePi fun _ ↦ bernoulliMeasure true false ⟨1 / 2, by norm_num, by norm_num⟩
+    let est : ∀ i, ((j : Fin (i + 1)) → Bool) → WDataHist n 2 2 i → Simplex 2 :=
       fun _ _ _ ↦ p
     IsProbabilityMeasure (watermarkKernel n α Q₀ Q₁ μU est (fun _ _ ↦ measurable_const) 1 p) ∧
       (chiSqSimplex Q₁ (watermarkMarginal (α 1) Q₀ Q₁)).toReal = 1 / 4 := by

@@ -79,7 +79,7 @@ Control-Theoretic Framework for Saddle-Point Dynamics in Constrained Optimizatio
 
 ## Source correspondence
 
-- `\label{sec:numerical_example}` (Quadratic Programming), `\label{fig:QPRes}`:
+- Section 5.1 (Quadratic Programming), Figure 2:
   `Papers.arxiv_2604_09252.quadraticProgramObjective`, `Papers.arxiv_2604_09252.quadraticProgram`,
   `Papers.arxiv_2604_09252.strongConvexOn_and_lipschitz_gradient_quadraticProgramObjective`,
   `Papers.arxiv_2604_09252.quadraticProgramDualOpt`,
@@ -91,13 +91,13 @@ Control-Theoretic Framework for Saddle-Point Dynamics in Constrained Optimizatio
   `Papers.arxiv_2604_09252.loewner_bounds_tenVarQPMatrixA`,
   `Papers.arxiv_2604_09252.tenVarQP_saddleRate_strict_decrease_unpenalized`,
   `Papers.arxiv_2604_09252.tenVarQP_saddleRate_strict_decrease_penalized`.
-- `\label{op:bilevel-opt}`, `\label{op:bilevel_constrained}`:
+- Section 5.2, Eqs. (15)–(16):
   `Papers.arxiv_2604_09252.bilevelSplitEquiv`, `Papers.arxiv_2604_09252.BilevelProblem`,
   `Papers.arxiv_2604_09252.BilevelProblem.IsLowerLevelMin`,
   `Papers.arxiv_2604_09252.BilevelProblem.IsBilevelGlobalMin`,
   `Papers.arxiv_2604_09252.BilevelProblem.toEqConstrainedProblem`,
   `Papers.arxiv_2604_09252.BilevelProblem.stronglyConvex_bilevel_reduction`.
-- `\label{sec:numerical_example}` (Bilevel Game & Uncertain Optimality), `\label{fig:BilevelRes}`:
+- Section 5.2 (Bilevel Optimization), Figure 3:
   `Papers.arxiv_2604_09252.logSumExpUpperObjective`,
   `Papers.arxiv_2604_09252.contDiff_logSumExpUpperObjective`,
   `Papers.arxiv_2604_09252.convexOn_logSumExpUpperObjective`,
@@ -687,7 +687,7 @@ lemma isBilevelGlobalMin_def (xStar : EuclideanSpace ℝ (Fin n))
     (yStar : EuclideanSpace ℝ (Fin m)) :
     BP.IsBilevelGlobalMin xStar yStar ↔ BP.IsLowerLevelMin xStar yStar ∧
       ∀ x y, BP.IsLowerLevelMin x y → BP.f xStar yStar ≤ BP.f x y := by rfl
-@[simp, grind =] lemma isBilevelGlobalMin_iff (xStar : EuclideanSpace ℝ (Fin n))
+@[grind =] lemma isBilevelGlobalMin_iff (xStar : EuclideanSpace ℝ (Fin n))
     (yStar : EuclideanSpace ℝ (Fin m)) :
     BP.IsBilevelGlobalMin xStar yStar ↔ BP.IsLowerLevelMin xStar yStar ∧
       ∀ x y, BP.IsLowerLevelMin x y → BP.f xStar yStar ≤ BP.f x y := by rfl

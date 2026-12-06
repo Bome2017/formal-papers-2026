@@ -9,7 +9,9 @@ module
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
    original authors is implied. See README.md. -/
 
+public import PaperLib.Combinatorics.Hypergraph.LinearTuran
 public import Papers.arxiv_2601_17325.BFourConfig
+import Papers.arxiv_2601_17325.Defs
 
 /-!
 # Linear Turán Upper Bound for `B_4^r` and Affine Steiner Properties (`arXiv:2601.17325v4`)
@@ -57,7 +59,7 @@ axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2601.17325v4`):
-  - Section 4.1 (`\label{ineqb4}`, lines 282–304):
+  - Subsection 4.1 (lines 282–304):
     - Claim on lines 286–291 ($\delta(H) \ge 2$) and connectivity on line 293:
       `minDeg_ge_two_of_minimal_bFour_counterexample`,
       `connected_of_minimal_bFour_counterexample`.
@@ -71,7 +73,7 @@ axioms:
   - Section 4.2, If-part (`lines 307–336`):
     - Claim on lines 311–316 ($|E(C)| = r(r + 1)$) and degree identity on line 323:
       `card_edges_isBIBD_sq`, `degree_isBIBD_sq`.
-    - Lemma `\label{lem:steiner}` (`lines 319–328`):
+    - Lemma 2 (`lines 319–328`):
       `steiner_sq_existsUnique_disjoint_edge`.
     - Claim on lines 330–335 ($C$ is $B_4^r$-free):
       `not_embeds_bFourHypergraph_of_isBIBD_sq`.

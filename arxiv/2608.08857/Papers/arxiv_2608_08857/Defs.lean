@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Konstantin Britikov, Martin Blicha, Grigory
    Fedyukovich, Natasha Sharygina, "Termination analysis with interpolation-based transition
-   invariant generation", arXiv:2608.08857, https://arxiv.org/abs/2608.08857. Original paper
+   invariant generation", arXiv:2608.08857v1, https://arxiv.org/abs/2608.08857. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,16 +16,16 @@ public import Cslib.Foundations.Relation.RelatesInSteps
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Logic.Relation
-public import Mathlib.Order.WellFounded
 import Mathlib.Data.Fin.Basic
 import Mathlib.Data.Int.Order.Basic
+import Mathlib.Order.WellFounded
 
 /-!
 # Preliminaries for Interpolation-Based Transition Invariant Generation
 
 This module formalizes the foundational definitions from Section 2 (`Sec:Preliminaries`) and
 Section 3.1 of Britikov, Blicha, Fedyukovich, and Sharygina, *Termination analysis with
-interpolation-based transition invariant generation* (`arXiv:2608.08857`):
+interpolation-based transition invariant generation* (`arXiv:2608.08857v1`):
 
 - Transition systems `⟨Init, Tr, X⟩`, finite traces `Trⁿ`, reachability `R`, and safety problems
   `⟨Init, Tr, Bad, X⟩` with inductive invariants (`main.tex:404-423`).
@@ -52,55 +52,63 @@ universe u v
 /-- A transition system `⟨Init, Tr, X⟩` over state space `State` (`main.tex:404-406`). -/
 @[ext]
 structure TransitionSystem (State : Type u) where
-  /-- Predicate encoding the initial states `Init(X)`. -/
-  init : State → Prop
-  /-- Binary relation encoding the transition relation `Tr(X, X')`. -/
-  tr : State → State → Prop
+  /-- Set encoding the initial states `Init(X)`. -/
+  init : Set State
+  /-- Set of pairs encoding the binary transition relation `Tr(X, X')`. -/
+  tr : Set (State × State)
 
 /-- A safety problem `P = ⟨Init, Tr, Bad, X⟩` (`main.tex:410-411`). -/
 @[ext]
 structure SafetyProblem (State : Type u) extends TransitionSystem State where
-  /-- Predicate encoding the unsafe (bad) states `Bad(X)`. -/
-  bad : State → Prop
+  /-- Set encoding the unsafe (bad) states `Bad(X)`. -/
+  bad : Set State
 
 namespace TransitionSystem
 
 variable {State : Type u} (ts : TransitionSystem State)
 
+/-- Curried transition relation `Tr(s, s')`, i.e. `(s, s') ∈ ts.tr`. -/
+abbrev step (s s' : State) : Prop :=
+  (s, s') ∈ ts.tr
+
+/-- Characterization of `step`. -/
+theorem step_iff (s s' : State) : ts.step s s' ↔ (s, s') ∈ ts.tr :=
+  Iff.rfl
+
 /-- A finite transition trace `Trⁿ(X⁽⁰⁾, ..., X⁽ⁿ⁾)` of length `n` (`main.tex:407-408`). -/
 def Trace (n : ℕ) (xs : Fin (n + 1) → State) : Prop :=
-  ∀ i : Fin n, ts.tr (xs i.castSucc) (xs i.succ)
+  ∀ i : Fin n, ts.step (xs i.castSucc) (xs i.succ)
 
 /-- Characterization of `Trace`. -/
 theorem trace_iff {n : ℕ} {xs : Fin (n + 1) → State} :
-    ts.Trace n xs ↔ ∀ i : Fin n, ts.tr (xs i.castSucc) (xs i.succ) :=
+    ts.Trace n xs ↔ ∀ i : Fin n, ts.step (xs i.castSucc) (xs i.succ) :=
   Iff.rfl
 
 /-- Reachable states `R(X)` of `ts`: states reachable in zero or more steps from `Init`
 (`main.tex:450`). -/
 def Reachable (s : State) : Prop :=
-  ∃ s₀, ts.init s₀ ∧ Relation.ReflTransGen ts.tr s₀ s
+  ∃ s₀, s₀ ∈ ts.init ∧ Relation.ReflTransGen ts.step s₀ s
 
 /-- Characterization of `Reachable`. -/
 theorem reachable_iff {s : State} :
-    ts.Reachable s ↔ ∃ s₀, ts.init s₀ ∧ Relation.ReflTransGen ts.tr s₀ s :=
+    ts.Reachable s ↔ ∃ s₀, s₀ ∈ ts.init ∧ Relation.ReflTransGen ts.step s₀ s :=
   Iff.rfl
 
 /-- Sink states `Sink(X) ↔ ¬ ∃ X', Tr(X, X')` (Definition 5, `main.tex:482-486`), matching
-`Relation.Normal ts.tr`. -/
+`Relation.Normal ts.step`. -/
 def sink (s : State) : Prop :=
-  Relation.Normal ts.tr s
+  Relation.Normal ts.step s
 
 /-- Every state in `sink` has no outgoing transition. -/
-theorem sink_iff {s : State} : ts.sink s ↔ ¬ ∃ s', ts.tr s s' :=
+theorem sink_iff {s : State} : ts.sink s ↔ ¬ ∃ s', ts.step s s' :=
   Iff.rfl
 
 /-- An infinite execution `s₀ → s₁ → s₂ → ...` starting from an initial state. -/
 structure InfiniteRun (f : ℕ → State) : Prop where
   /-- The starting state `f 0` is initial. -/
-  init_zero : ts.init (f 0)
+  init_zero : f 0 ∈ ts.init
   /-- Every consecutive pair `(f i, f (i + 1))` is a valid transition. -/
-  step : ∀ i, ts.tr (f i) (f (i + 1))
+  step : ∀ i, ts.step (f i) (f (i + 1))
 
 /-- Standard nontermination: there exists an infinite execution starting from an initial state. -/
 def Nonterminating : Prop :=
@@ -122,38 +130,38 @@ theorem terminating_iff : ts.Terminating ↔ ¬ ts.Nonterminating :=
 /-- The literal unbounded-trace-length formulation of nontermination from `main.tex:426-428`:
 `∃ x, Init(x) ∧ ∀ n, ∃ x₁ ... xₙ, Trⁿ(x, x₁, ..., xₙ)`. -/
 def UnboundedNonterminating : Prop :=
-  ∃ s₀, ts.init s₀ ∧ ∀ n, ∃ sₙ, Relation.RelatesInSteps ts.tr s₀ sₙ n
+  ∃ s₀, s₀ ∈ ts.init ∧ ∀ n, ∃ sₙ, Relation.RelatesInSteps ts.step s₀ sₙ n
 
 /-- Characterization of `UnboundedNonterminating`. -/
 theorem unboundedNonterminating_iff :
     ts.UnboundedNonterminating ↔
-      ∃ s₀, ts.init s₀ ∧ ∀ n, ∃ sₙ, Relation.RelatesInSteps ts.tr s₀ sₙ n :=
+      ∃ s₀, s₀ ∈ ts.init ∧ ∀ n, ∃ sₙ, Relation.RelatesInSteps ts.step s₀ sₙ n :=
   Iff.rfl
 
 /-- The literal bounded-trace-length formulation of termination from `main.tex:443-445`:
 `∀ x, Init(x) → ∃ n, ¬ ∃ x₁ ... xₙ, Trⁿ(x, x₁, ..., xₙ)`. -/
 def BoundedTerminating : Prop :=
-  ∀ s₀, ts.init s₀ → ∃ n, ¬ ∃ sₙ, Relation.RelatesInSteps ts.tr s₀ sₙ n
+  ∀ s₀, s₀ ∈ ts.init → ∃ n, ¬ ∃ sₙ, Relation.RelatesInSteps ts.step s₀ sₙ n
 
 /-- Characterization of `BoundedTerminating`. -/
 theorem boundedTerminating_iff :
     ts.BoundedTerminating ↔
-      ∀ s₀, ts.init s₀ → ∃ n, ¬ ∃ sₙ, Relation.RelatesInSteps ts.tr s₀ sₙ n :=
+      ∀ s₀, s₀ ∈ ts.init → ∃ n, ¬ ∃ sₙ, Relation.RelatesInSteps ts.step s₀ sₙ n :=
   Iff.rfl
 
 /-- A transition system is finitely branching if every state has finitely many successors. -/
 def FinitelyBranching : Prop :=
-  ∀ s, {s' | ts.tr s s'}.Finite
+  ∀ s, {s' | ts.step s s'}.Finite
 
 /-- Characterization of `FinitelyBranching`. -/
-theorem finitelyBranching_iff : ts.FinitelyBranching ↔ ∀ s, {s' | ts.tr s s'}.Finite :=
+theorem finitelyBranching_iff : ts.FinitelyBranching ↔ ∀ s, {s' | ts.step s s'}.Finite :=
   Iff.rfl
 
 /-- The initial safety problem `⟨Init, Tr, Sink, X⟩` associated with `ts` (`main.tex:496`). -/
 def toSinkSafetyProblem : SafetyProblem State where
   init := ts.init
   tr := ts.tr
-  bad := ts.sink
+  bad := { s | ts.sink s }
 
 /-- The initial states of `ts.toSinkSafetyProblem` coincide with `ts.init`. -/
 theorem toSinkSafetyProblem_init : ts.toSinkSafetyProblem.init = ts.init := by
@@ -163,9 +171,9 @@ theorem toSinkSafetyProblem_init : ts.toSinkSafetyProblem.init = ts.init := by
 theorem toSinkSafetyProblem_tr : ts.toSinkSafetyProblem.tr = ts.tr := by
   rfl
 
-/-- The bad states of `ts.toSinkSafetyProblem` are the sink states `ts.sink`. -/
+/-- The bad states of `ts.toSinkSafetyProblem` are the sink states `{ s | ts.sink s }`. -/
 @[simp]
-theorem toSinkSafetyProblem_bad : ts.toSinkSafetyProblem.bad = ts.sink := by
+theorem toSinkSafetyProblem_bad : ts.toSinkSafetyProblem.bad = { s | ts.sink s } := by
   rfl
 
 /-- The underlying transition system of `ts.toSinkSafetyProblem` is `ts`. -/
@@ -174,34 +182,34 @@ theorem toSinkSafetyProblem_toTransitionSystem :
     ts.toSinkSafetyProblem.toTransitionSystem = ts := by
   rfl
 
-/-- A state `s` terminates if no infinite `ts.tr`-run starts at `s`. -/
+/-- A state `s` terminates if no infinite `ts.step`-run starts at `s`. -/
 def StateTerminates (s : State) : Prop :=
-  ¬ ∃ f : ℕ → State, f 0 = s ∧ ∀ i, ts.tr (f i) (f (i + 1))
+  ¬ ∃ f : ℕ → State, f 0 = s ∧ ∀ i, ts.step (f i) (f (i + 1))
 
 /-- Characterization of `StateTerminates`. -/
 theorem stateTerminates_iff {s : State} :
-    ts.StateTerminates s ↔ ¬ ∃ f : ℕ → State, f 0 = s ∧ ∀ i, ts.tr (f i) (f (i + 1)) :=
+    ts.StateTerminates s ↔ ¬ ∃ f : ℕ → State, f 0 = s ∧ ∀ i, ts.step (f i) (f (i + 1)) :=
   Iff.rfl
 
 /-- Initial states are reachable. -/
-theorem reachable_of_init {s : State} (h : ts.init s) : ts.Reachable s :=
+theorem reachable_of_init {s : State} (h : s ∈ ts.init) : ts.Reachable s :=
   ⟨s, h, Relation.ReflTransGen.refl⟩
 
 /-- Reachability is preserved by single transitions. -/
-theorem reachable_step {s s' : State} (hr : ts.Reachable s) (ht : ts.tr s s') :
+theorem reachable_step {s s' : State} (hr : ts.Reachable s) (ht : ts.step s s') :
     ts.Reachable s' := by
   obtain ⟨s₀, hinit, hrtc⟩ := hr
   exact ⟨s₀, hinit, Relation.ReflTransGen.tail hrtc ht⟩
 
 /-- Reachability is preserved by multi-step transitions. -/
 theorem reachable_of_reflTransGen {s s' : State} (hr : ts.Reachable s)
-    (ht : Relation.ReflTransGen ts.tr s s') : ts.Reachable s' := by
+    (ht : Relation.ReflTransGen ts.step s s') : ts.Reachable s' := by
   obtain ⟨s₀, hinit, hrtc⟩ := hr
   exact ⟨s₀, hinit, hrtc.trans ht⟩
 
 /-- Reachability is equivalent to `RelatesInSteps` from some initial state. -/
 theorem reachable_iff_exists_relatesInSteps {s : State} :
-    ts.Reachable s ↔ ∃ n s₀, ts.init s₀ ∧ Relation.RelatesInSteps ts.tr s₀ s n := by
+    ts.Reachable s ↔ ∃ n s₀, s₀ ∈ ts.init ∧ Relation.RelatesInSteps ts.step s₀ s n := by
   constructor
   · rintro ⟨s₀, hinit, hrtc⟩
     obtain ⟨n, hsteps⟩ := hrtc.relatesInSteps
@@ -210,10 +218,10 @@ theorem reachable_iff_exists_relatesInSteps {s : State} :
     exact ⟨s₀, hinit, hsteps.reflTransGen⟩
 
 /-- Existence of an explicit `n`-step trace `xs : Fin (n + 1) → State` from `a` to `b` is
-equivalent to `Relation.RelatesInSteps ts.tr a b n`. -/
+equivalent to `Relation.RelatesInSteps ts.step a b n`. -/
 theorem exists_trace_iff_relatesInSteps {n : ℕ} {a b : State} :
     (∃ xs : Fin (n + 1) → State, xs 0 = a ∧ xs (Fin.last n) = b ∧ ts.Trace n xs) ↔
-      Relation.RelatesInSteps ts.tr a b n := by
+      Relation.RelatesInSteps ts.step a b n := by
   induction n generalizing b with
   | zero =>
     constructor
@@ -229,11 +237,11 @@ theorem exists_trace_iff_relatesInSteps {n : ℕ} {a b : State} :
     constructor
     · rintro ⟨xs, h0, hlast, htr⟩
       let xs' : Fin (n + 1) → State := fun i ↦ xs i.castSucc
-      have hprev : Relation.RelatesInSteps ts.tr a (xs (Fin.last n).castSucc) n := by
+      have hprev : Relation.RelatesInSteps ts.step a (xs (Fin.last n).castSucc) n := by
         apply (ih (b := xs (Fin.last n).castSucc)).mp
         refine ⟨xs', h0, rfl, fun i ↦ ?_⟩
         exact htr i.castSucc
-      have hstep : ts.tr (xs (Fin.last n).castSucc) b := by
+      have hstep : ts.step (xs (Fin.last n).castSucc) b := by
         rw [← hlast]
         exact htr (Fin.last n)
       exact Relation.RelatesInSteps.tail a _ b n hprev hstep
@@ -258,7 +266,7 @@ theorem exists_trace_iff_relatesInSteps {n : ℕ} {a b : State} :
 
 /-- Every initial state of an infinite run does not terminate, and conversely. -/
 theorem terminating_iff_forall_init_stateTerminates :
-    ts.Terminating ↔ ∀ s, ts.init s → ts.StateTerminates s := by
+    ts.Terminating ↔ ∀ s, s ∈ ts.init → ts.StateTerminates s := by
   constructor
   · intro hterm s hinit ⟨f, hf0, hftr⟩
     exact hterm ⟨f, ⟨hf0 ▸ hinit, hftr⟩⟩
@@ -296,32 +304,33 @@ theorem boundedTerminating_iff_not_unboundedNonterminating :
 finite traces admits an infinite execution. -/
 theorem exists_infinite_run_of_unbounded_of_finitelyBranching
     (hfb : ts.FinitelyBranching) {s₀ : State}
-    (hunb : ∀ n, ∃ sₙ, Relation.RelatesInSteps ts.tr s₀ sₙ n) :
-    ∃ f : ℕ → State, f 0 = s₀ ∧ ∀ i, ts.tr (f i) (f (i + 1)) := by
+    (hunb : ∀ n, ∃ sₙ, Relation.RelatesInSteps ts.step s₀ sₙ n) :
+    ∃ f : ℕ → State, f 0 = s₀ ∧ ∀ i, ts.step (f i) (f (i + 1)) := by
   classical
-  let Unb (s : State) : Prop := ∀ n, ∃ t, Relation.RelatesInSteps ts.tr s t n
-  have hstep : ∀ s, Unb s → ∃ s', ts.tr s s' ∧ Unb s' := by
+  let Unb (s : State) : Prop := ∀ n, ∃ t, Relation.RelatesInSteps ts.step s t n
+  have hstep : ∀ s, Unb s → ∃ s', ts.step s s' ∧ Unb s' := by
     intro s hs
     by_contra hnone
     push Not at hnone
-    have hbound : ∀ s' ∈ {t | ts.tr s t}, ∃ m, ¬ ∃ u, Relation.RelatesInSteps ts.tr s' u m := by
+    have hbound : ∀ s' ∈ {t | ts.step s t}, ∃ m, ¬ ∃ u, Relation.RelatesInSteps ts.step s' u m :=
+      by
       intro s' hs'
       have hnu : ¬ Unb s' := hnone s' hs'
       simpa [Unb] using hnu
     let finSucc : Finset State := (hfb s).toFinset
     let b : State → ℕ := fun s' ↦
-      if h : s' ∈ {t | ts.tr s t} then Classical.choose (hbound s' h) else 0
+      if h : s' ∈ {t | ts.step s t} then Classical.choose (hbound s' h) else 0
     let M : ℕ := finSucc.sup b
     obtain ⟨t, ht⟩ := hs (M + 1)
     obtain ⟨s', hss', hsteps⟩ := ht.succ'
-    have hs'_mem : s' ∈ {u | ts.tr s u} := hss'
+    have hs'_mem : s' ∈ {u | ts.step s u} := hss'
     have hs'_fin : s' ∈ finSucc := (hfb s).mem_toFinset.mpr hs'_mem
     have hle : b s' ≤ M := Finset.le_sup (f := b) hs'_fin
-    have hspec : ¬ ∃ u, Relation.RelatesInSteps ts.tr s' u (b s') := by
+    have hspec : ¬ ∃ u, Relation.RelatesInSteps ts.step s' u (b s') := by
       simp only [b, dite_eq_left hs'_mem]
       exact Classical.choose_spec (hbound s' hs'_mem)
     obtain ⟨xs, hxs0, _, htrxs⟩ := (ts.exists_trace_iff_relatesInSteps).mpr hsteps
-    have hsub : Relation.RelatesInSteps ts.tr s' (xs ⟨b s', by omega⟩) (b s') := by
+    have hsub : Relation.RelatesInSteps ts.step s' (xs ⟨b s', by omega⟩) (b s') := by
       apply (ts.exists_trace_iff_relatesInSteps).mp
       refine ⟨fun i ↦ xs ⟨i.val, by omega⟩, hxs0, rfl, fun i ↦ ?_⟩
       exact htrxs ⟨i.val, by omega⟩
@@ -362,36 +371,36 @@ variable {State : Type u} (P : SafetyProblem State)
 
 /-- `P` is safe iff no bad state is reachable from an initial state (`main.tex:415`). -/
 def IsSafe : Prop :=
-  ∀ s, P.Reachable s → ¬ P.bad s
+  ∀ s, P.Reachable s → s ∉ P.bad
 
 /-- Characterization of `IsSafe`. -/
-theorem isSafe_iff : P.IsSafe ↔ ∀ s, P.Reachable s → ¬ P.bad s :=
+theorem isSafe_iff : P.IsSafe ↔ ∀ s, P.Reachable s → s ∉ P.bad :=
   Iff.rfl
 
 /-- `inv` is an inductive invariant for `P` (`main.tex:416-417`). -/
 structure IsInductiveInvariant (inv : State → Prop) : Prop where
   /-- Initial states satisfy the invariant: `∀ s, Init s → Inv s`. -/
-  init_imp : ∀ s, P.init s → inv s
+  init_imp : ∀ s, s ∈ P.init → inv s
   /-- Transitions preserve the invariant: `∀ s s', Inv s → Tr s s' → Inv s'`. -/
-  step_closed : ∀ s s', inv s → P.tr s s' → inv s'
+  step_closed : ∀ s s', inv s → P.step s s' → inv s'
   /-- The invariant excludes bad states: `∀ s, Inv s → ¬ Bad s`. -/
-  disjoint_bad : ∀ s, inv s → ¬ P.bad s
+  disjoint_bad : ∀ s, inv s → s ∉ P.bad
 
-/-- `P` has sound sink states if every state in `P.bad` has no outgoing `P.tr`-transition. -/
+/-- `P` has sound sink states if every state in `P.bad` has no outgoing `P.step`-transition. -/
 def SinkSound : Prop :=
-  ∀ s, P.bad s → ¬ ∃ s', P.tr s s'
+  ∀ s, s ∈ P.bad → ¬ ∃ s', P.step s s'
 
 /-- Characterization of `SinkSound`. -/
-theorem sinkSound_iff : P.SinkSound ↔ ∀ s, P.bad s → ¬ ∃ s', P.tr s s' :=
+theorem sinkSound_iff : P.SinkSound ↔ ∀ s, s ∈ P.bad → ¬ ∃ s', P.step s s' :=
   Iff.rfl
 
 /-- `P` is unsafe with a witnessing `n`-step trace from `Init` to `Bad` (`main.tex:421-423`). -/
 def HasBadTrace (n : ℕ) : Prop :=
-  ∃ s₀ sₙ, P.init s₀ ∧ Relation.RelatesInSteps P.tr s₀ sₙ n ∧ P.bad sₙ
+  ∃ s₀ sₙ, s₀ ∈ P.init ∧ Relation.RelatesInSteps P.step s₀ sₙ n ∧ sₙ ∈ P.bad
 
 /-- Characterization of `HasBadTrace`. -/
 theorem hasBadTrace_iff {n : ℕ} :
-    P.HasBadTrace n ↔ ∃ s₀ sₙ, P.init s₀ ∧ Relation.RelatesInSteps P.tr s₀ sₙ n ∧ P.bad sₙ :=
+    P.HasBadTrace n ↔ ∃ s₀ sₙ, s₀ ∈ P.init ∧ Relation.RelatesInSteps P.step s₀ sₙ n ∧ sₙ ∈ P.bad :=
   Iff.rfl
 
 /-- Safety is equivalent to the nonexistence of any finite trace reaching `Bad`. -/
@@ -425,21 +434,22 @@ theorem isSafe_iff_exists_isInductiveInvariant :
 
 /-- The canonical sink safety problem `ts.toSinkSafetyProblem` satisfies `SinkSound`. -/
 theorem sinkSound_toSinkSafetyProblem (ts : TransitionSystem State) :
-    ts.toSinkSafetyProblem.SinkSound :=
-  fun _ hs ↦ hs
+    ts.toSinkSafetyProblem.SinkSound := by
+  intro s hs ⟨s', htr⟩
+  exact (ts.sink_iff.mp hs) ⟨s', (ts.toSinkSafetyProblem_tr ▸ htr : (s, s') ∈ ts.tr)⟩
 
 end SafetyProblem
 
 /-! ## Recurrent Sets, Transition Invariants, Well-Foundedness, and Coverage -/
 
 /-- Definition 1 (Recurrent Set, `main.tex:430-434`): `N` is a recurrent set for `ts` if
-(1) `∀ s, N s → ∃ s', ts.tr s s' ∧ N s'`, and (2) `∃ s, N s ∧ ts.init s`. -/
+(1) `∀ s, N s → ∃ s', ts.step s s' ∧ N s'`, and (2) `∃ s, N s ∧ s ∈ ts.init`. -/
 structure IsRecurrentSet {State : Type u} (ts : TransitionSystem State)
     (N : State → Prop) : Prop where
   /-- Every state in `N` has a successor in `N`. -/
-  closed : ∀ s, N s → ∃ s', ts.tr s s' ∧ N s'
+  closed : ∀ s, N s → ∃ s', ts.step s s' ∧ N s'
   /-- `N` contains at least one initial state. -/
-  nonempty_init : ∃ s, N s ∧ ts.init s
+  nonempty_init : ∃ s, N s ∧ s ∈ ts.init
 
 /-- Existence of a recurrent set implies nontermination (`main.tex:436`). -/
 theorem nonterminating_of_isRecurrentSet {State : Type u} {ts : TransitionSystem State}
@@ -454,16 +464,16 @@ theorem nonterminating_of_isRecurrentSet {State : Type u} {ts : TransitionSystem
   exact (Classical.choose_spec (hN.closed (seq i).1 (seq i).2)).1
 
 /-- Definition 2 (Transition Invariant, `main.tex:448-451`): `trInv` is a transition invariant
-for `ts` if `∀ s s', ts.Reachable s → Relation.TransGen ts.tr s s' → trInv s s'`. -/
+for `ts` if `∀ s s', ts.Reachable s → Relation.TransGen ts.step s s' → trInv s s'`. -/
 def IsTransitionInvariant {State : Type u} (ts : TransitionSystem State)
     (trInv : State → State → Prop) : Prop :=
-  ∀ s s', ts.Reachable s → Relation.TransGen ts.tr s s' → trInv s s'
+  ∀ s s', ts.Reachable s → Relation.TransGen ts.step s s' → trInv s s'
 
 /-- Characterization of `IsTransitionInvariant`. -/
 theorem isTransitionInvariant_iff {State : Type u} {ts : TransitionSystem State}
     {trInv : State → State → Prop} :
     IsTransitionInvariant ts trInv ↔
-      ∀ s s', ts.Reachable s → Relation.TransGen ts.tr s s' → trInv s s' :=
+      ∀ s s', ts.Reachable s → Relation.TransGen ts.step s s' → trInv s s' :=
   Iff.rfl
 
 /-- Definition 3 (Well-founded Relation, `main.tex:453-457`): a binary relation `W` over `State`
@@ -677,13 +687,13 @@ structure IsCraigInterpolant {State : Type u} (A B I : State → State → Prop)
 
 /-- Definition 6 (Coverage formula, `main.tex:803-811`): `C` is a coverage formula for
 `(ts, trInv)` if `∀ x x' x''`:
-(1) `C x ∧ ts.tr x x' → trInv x x'`, and
-(2) `C x ∧ ts.tr x x' ∧ trInv x' x'' → trInv x x''`. -/
+(1) `C x ∧ ts.step x x' → trInv x x'`, and
+(2) `C x ∧ ts.step x x' ∧ trInv x' x'' → trInv x x''`. -/
 structure IsCoverageFormula {State : Type u} (ts : TransitionSystem State)
     (trInv : State → State → Prop) (C : State → Prop) : Prop where
   /-- Single-step coverage: `C(X) ∧ Tr(X, X') → TrInv(X, X')`. -/
-  step_cov : ∀ x x', C x → ts.tr x x' → trInv x x'
+  step_cov : ∀ x x', C x → ts.step x x' → trInv x x'
   /-- Inductive step coverage: `C(X) ∧ Tr(X, X') ∧ TrInv(X', X'') → TrInv(X, X'')`. -/
-  trans_cov : ∀ x x' x'', C x → ts.tr x x' → trInv x' x'' → trInv x x''
+  trans_cov : ∀ x x' x'', C x → ts.step x x' → trInv x' x'' → trInv x x''
 
 end Papers.arxiv_2608_08857

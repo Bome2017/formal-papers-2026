@@ -47,7 +47,7 @@ subalgebra of `Id(1, 1)` below `φ(⊤_{AB})`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_16777
 
@@ -63,6 +63,7 @@ variable {R : Type u} [HeytingAllegory.{v} R]
 
 /-- A relation `X : A ⟶ B` in a Heyting allegory is an ideal relation iff
 `⊤_{AA} ≫ X ≫ ⊤_{BB} = X` (`JowkarWinter.tex`, `Def:Ideal`). -/
+@[expose]
 def IsIdeal {A B : R} (X : A ⟶ B) : Prop :=
   (⊤ : A ⟶ A) ≫ X ≫ (⊤ : B ⟶ B) = X
 
@@ -200,7 +201,7 @@ abbrev Ideal (A B : R) : Type v :=
 namespace Ideal
 
 /-- The Heyting algebra structure on `Ideal A B` induced by `Lem:IdealProps`. -/
-instance instHeytingAlgebra (A B : R) : HeytingAlgebra (Ideal A B) where
+scoped instance instHeytingAlgebra (A B : R) : HeytingAlgebra (Ideal A B) where
   sup X Y := ⟨X.1 ⊔ Y.1, X.2.sup Y.2⟩
   le_sup_left _ _ := le_sup_left
   le_sup_right _ _ := le_sup_right
@@ -227,10 +228,12 @@ instance instHeytingAlgebra (A B : R) : HeytingAlgebra (Ideal A B) where
 
 /-- The map `φ(X) := ⊤_{unit, A} ≫ X ≫ ⊤_{B, unit}` sending `Ideal A B` into `Ideal unit unit`
 (`JowkarWinter.tex`, line 324). -/
+@[expose]
 def toUnit {unit : R} (hunit : IsUnit unit) {A B : R} (X : Ideal A B) : Ideal unit unit :=
   ⟨(⊤ : unit ⟶ A) ≫ X.1 ≫ (⊤ : B ⟶ unit), isIdeal_of_unit hunit _⟩
 
 /-- The inverse map `ψ(Z) := ⊤_{A, unit} ≫ Z ≫ ⊤_{unit, B}` (`JowkarWinter.tex`, line 344). -/
+@[expose]
 def fromUnit {A B unit : R} (Z : Ideal unit unit) : Ideal A B :=
   ⟨(⊤ : A ⟶ unit) ≫ Z.1 ≫ (⊤ : unit ⟶ B), by
     simpa [Category.assoc] using ((isIdeal_top A unit).comp Z.2).comp (isIdeal_top unit B)⟩

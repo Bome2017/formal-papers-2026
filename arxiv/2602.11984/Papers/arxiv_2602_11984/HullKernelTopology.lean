@@ -76,7 +76,7 @@ form assumption:
     `Papers.arxiv_2602_11984.mul_eq_zero_of_mem_blockOfClass_of_jacobsonRadical_eq_bot`,
     `Papers.arxiv_2602_11984.isInternal_blockOfClass_of_jacobsonRadical_eq_bot`,
     `Papers.arxiv_2602_11984.semisimple_of_jacobsonRadical_eq_bot`.
-  - Semisimplicity of $A / J(A)$ (`\label{modulo Jacobson}`, Corollary 8.3, lines 764--767):
+  - Semisimplicity of $A / J(A)$ (Corollary 8.3, lines 764--767):
     `Papers.arxiv_2602_11984.isSimple_quotient_jacobsonRadical_block`,
     `Papers.arxiv_2602_11984.isPrimitiveAxialAlgebra_quotient_jacobsonRadical_block`,
     `Papers.arxiv_2602_11984.isInternal_quotient_jacobsonRadical_block`,

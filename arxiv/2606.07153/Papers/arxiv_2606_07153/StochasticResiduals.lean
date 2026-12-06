@@ -65,33 +65,33 @@ non-degenerate joint intended-domain witness under standard Lean axioms.
 
 From `arxiv_final_copy.tex` (`arXiv:2606.07153v1`):
 
-- `\label{subsec:no-harm-demonstrative-applications}` (Application 3):
+- Section 5.4.3 (Application 3, `arxiv_final_copy.tex:771–822`):
   `noHarmSelector_stochastic_eq_learn_of_accept`, `noHarmSelector_stochastic_eq_base_of_reject`,
   `noHarmSelector_stochastic_eq_of_decision`, `application3_stochastic_no_harm_selection`.
-- `\label{eq:empirical-pde-residual}`: `empiricalPdeResidualSq`, `empiricalPdeResidual`.
-- `\label{eq:population-pde-residual}`: `populationPdeResidualSq`, `populationPdeResidual`,
+- Eq. (6.1) (`arxiv_final_copy.tex:844–853`): `empiricalPdeResidualSq`, `empiricalPdeResidual`.
+- Eq. (6.2) (`arxiv_final_copy.tex:855–864`): `populationPdeResidualSq`, `populationPdeResidual`,
   `populationPdeResidual_eq_lp_norm`, `populationPdeResidualSq_eq_lp_norm_sq`.
-- `\label{ass:bounded-residual}`, `\label{eq:bounded-residual}`: `HasBoundedResidualEnvelope`.
-- `\label{thm:high-prob-residual}`, `\label{eq:high-prob-residual}`:
+- Assumption 2, Eq. (6.3) (`arxiv_final_copy.tex:867–882`): `HasBoundedResidualEnvelope`.
+- Theorem 3, Eq. (6.4) (`arxiv_final_copy.tex:886–900`):
   `high_prob_pde_residual_sq`, `high_prob_pde_residual_sq_toReal`.
-- `\label{eq:hp-pde-residual}`, `\label{eq:hp-pde-residual-bound}`: `hpPdeResidual`,
+- Eqs. (6.5)–(6.6) (`arxiv_final_copy.tex:976–996`): `hpPdeResidual`,
   `high_prob_pde_residual`, `high_prob_pde_residual_toReal`.
-- `\label{eq:stochastic-radius}`: `stochasticUncertaintyRadius`.
-- `\label{cor:stochastic-containment}`, `\label{eq:stochastic-containment}`:
+- Eq. (6.7) (`arxiv_final_copy.tex:1005–1019`): `stochasticUncertaintyRadius`.
+- Corollary 3, Eq. (6.8) (`arxiv_final_copy.tex:1022–1031`):
   `stochastic_certified_containment`, `stochastic_certified_containment_toReal`.
-- `\label{cor:stochastic-no-harm-selection}`, `\label{eq:stochastic-no-harm-selection}`:
+- Corollary 4, Eq. (6.11) (`arxiv_final_copy.tex:1083–1123`):
   `stochastic_no_harm_selection`, `stochastic_no_harm_selection_toReal`.
-- `\label{eq:stochastic-rejected-baseline}`:
+- Corollary 4, Eq. (6.12) (`arxiv_final_copy.tex:1124–1131`):
   `stochastic_no_harm_selection_rejected_implication`,
   `stochastic_no_harm_selection_rejected_cond_bound`,
   `stochastic_no_harm_rejected_cond_counterexample`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` regarding `\label{eq:stochastic-rejected-baseline}` in
-Corollary 4: the proof establishes the event-wise
-implication with probability at least `1 - ζ_base`, whereas the conditional probability given
-rejection can drop below `1 - ζ_base` (even to `0`), as witnessed by
+See `README.md#formalization-notes` regarding Eq. (6.12) (`arxiv_final_copy.tex:1124–1130`) in
+Corollary 4: the proof (`arxiv_final_copy.tex:1146–1153`) establishes the event-wise implication
+with probability at least `1 - ζ_base`, whereas the conditional probability given rejection can
+drop below `1 - ζ_base` (even to `0`), as witnessed by
 `stochastic_no_harm_rejected_cond_counterexample`.
 -/
 

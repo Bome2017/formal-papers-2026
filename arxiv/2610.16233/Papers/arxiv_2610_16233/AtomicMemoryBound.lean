@@ -63,7 +63,7 @@ finite-density and sparse-limit false-positive hallucination bounds under perfec
 * `rules-and-facts.tex`:
   atomic-fact recall and false-positive hallucination lower bound under a residual information
   budget.
-* `Appendix.tex` (`\label{eq:proof-B-K1-equivalence}`, Lines 562–761): selector bijection
+* `Appendix.tex` (Eqs. (16)–(22), Lines 562–761): selector bijection
   equivalence,
   perfect-recall subset containment, expected accepted-set size, subset-counting entropy bound,
   binomial-ratio and Jensen inequalities, and finite-density/sparse-limit hallucination bounds.
@@ -104,6 +104,7 @@ theorem selectSubtuple_injective {Z_ato : Type*} {N₁ n₁ : ℕ} {b_pool : Fin
 /-- Left-inverse retraction mapping an extracted subtuple `x : Fin n₁ → Z_ato` back to a selector in
 `Selector N₁ n₁` when `x` lies in the range of `selectSubtuple b_pool`, with an arbitrary fallback
 outside that range. -/
+@[nolint defsWithUnderscore]
 noncomputable def selectSubtupleRetract {Z_ato : Type*} {N₁ n₁ : ℕ}
     [Nonempty (Selector N₁ n₁)] (b_pool : Fin N₁ → Z_ato) (x : Fin n₁ → Z_ato) :
     Selector N₁ n₁ :=

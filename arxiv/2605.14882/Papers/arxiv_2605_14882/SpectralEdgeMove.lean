@@ -47,7 +47,7 @@ All declarations live in `namespace Papers.«arxiv-2605.14882»`:
   `isGreatest_norm_eigenvalues_hypergraphSpectralRadius`.
 - Perron–Frobenius vector of a connected `k`-graph (lines 936–939): `IsPerronVector`,
   `exists_isPerronVector`, `IsPerronVector.contract_eq`, `IsPerronVector.unique_up_to_pos_smul`.
-- Edge-moving operation and `\label{moveedges}` (lines 942–958): `IsEdgeMove`,
+- Edge-moving operation and Theorem 2.2 (lines 942–958): `IsEdgeMove`,
   `IsEdgeMove.isUniform_iff`, `hypergraphSpectralRadius_lt_of_isEdgeMove`.
 
 ## Formalization notes
@@ -55,7 +55,7 @@ All declarations live in `namespace Papers.«arxiv-2605.14882»`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset Hypergraph
 
@@ -69,6 +69,7 @@ variable {V : Type*}
 
 /-- Restricts a hypergraph `H : Hypergraph V` to its vertex subtype `V(H)` with `Set.univ` vertex
 set and hyperedges corresponding via `Subtype.val '' ·` to `E(H)`. -/
+@[expose, nolint defsWithUnderscore]
 def onVertexSubtype (H : Hypergraph V) : Hypergraph V(H) where
   vertexSet := Set.univ
   edgeSet := {s : Set V(H) | (Subtype.val '' s) ∈ E(H)}
@@ -107,6 +108,7 @@ theorem bijOn_image_val_onVertexSubtype_edgeSet (H : Hypergraph V) :
    fun _ he ↦ image_val_onVertexSubtype_edgeSet H ▸ he⟩
 
 /-- The canonical hypergraph isomorphism between `onVertexSubtype H` and `H`. -/
+@[expose, nolint defsWithUnderscore]
 def onVertexSubtypeIso (H : Hypergraph V) : (onVertexSubtype H).Iso H where
   toEquiv := Equiv.Set.univ V(H)
   map_edgeSet' := by
@@ -146,6 +148,7 @@ private lemma mem_subsetToFinset_iff {H : Hypergraph V} [Fintype V(H)] {s : Set 
     w ∈ subsetToFinset (H := H) s ↔ w.1 ∈ s := by classical simp [subsetToFinset]
 
 /-- The Cooper–Dutle order-`k` adjacency hypermatrix `𝒜(H)` of `H` indexed by `V(H)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def adjHypermatrix (k : ℕ) (H : Hypergraph V) : Hypermatrix k V(H) ℝ :=
   (onVertexSubtype H).adjTensor k
 lemma adjHypermatrix_def (k : ℕ) (H : Hypergraph V) :
@@ -162,6 +165,7 @@ theorem isNonneg_adjHypermatrix (k : ℕ) (H : Hypergraph V) :
 
 /-- The order-`k` adjacency spectral radius `ρ(H)` of `H : Hypergraph V`: equal to the spectral
 radius of `adjHypermatrix k H` when `V(H)` is finite and nonempty, and `0` otherwise. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hypergraphSpectralRadius (k : ℕ) (H : Hypergraph V) : ℝ := by
   classical exact if h : V(H).Finite ∧ V(H).Nonempty then
     let _ : Fintype V(H) := h.1.fintype; (onVertexSubtype H).spectralRadius k else 0
@@ -572,6 +576,7 @@ variable {V : Type*}
 /-- A vector `x : V → ℝ` is a *Perron vector* of order `k` on `H` if `V(H)` is finite and nonempty,
 `x` is strictly positive on `V(H)`, and its restriction to `V(H)` is an eigenvector of
 `adjHypermatrix k H` associated with `hypergraphSpectralRadius k H`. -/
+@[expose, nolint defsWithUnderscore]
 def IsPerronVector (k : ℕ) (H : Hypergraph V) (x : V → ℝ) : Prop :=
   ∃ (hfin : V(H).Finite), V(H).Nonempty ∧ (∀ v ∈ V(H), 0 < x v) ∧
     (let _ : Fintype V(H) := hfin.fintype
@@ -698,6 +703,7 @@ variable {V : Type*}
 /-- `IsEdgeMove H u e v H'` states that `H'` is obtained from `H` without creating multiple
 hyperedges by moving `r` distinct hyperedges `e 0, …, e (r - 1) ∈ E(H)` (none containing
 `u ∈ V(H)`) from vertices `v i ∈ e i` to `u`, replacing each `e i` with `(e i \ {v i}) ∪ {u}`. -/
+@[expose, nolint defsWithUnderscore]
 def IsEdgeMove (H : Hypergraph V) (u : V) {r : ℕ} (e : Fin r → Set V) (v : Fin r → V)
     (H' : Hypergraph V) : Prop :=
   u ∈ V(H) ∧ Function.Injective e ∧ (∀ i, e i ∈ E(H) ∧ u ∉ e i ∧ v i ∈ e i) ∧

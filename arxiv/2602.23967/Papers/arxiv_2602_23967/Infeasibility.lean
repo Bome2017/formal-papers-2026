@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2602_23967.TerminationCriteria
+public import TauCeti.Analysis.Convex.Recession.Basic
 
 import PaperLib.Optimization.IntegerProgramming.Basic
 
@@ -30,40 +31,55 @@ Convex QP* (`arXiv:2602.23967v1`).
   `Papers.arxiv_2602_23967.exists_isPrimalInfeasibilityRay_iff_isEmpty_twoSidedQPFeasibleSet`,
   `Papers.arxiv_2602_23967.primalInfeasRayCandidate`,
   `Papers.arxiv_2602_23967.SatisfiesPrimalInfeasTermination`,
+  `Papers.arxiv_2602_23967.not_satisfiesPrimalInfeasTermination_zero`,
   `Papers.arxiv_2602_23967.satisfiesPrimalInfeasTermination_zero_iff_isPrimalInfeasibilityRay`.
-- `Papers.arxiv_2602_23967.recessionCone`,
-  `Papers.arxiv_2602_23967.mem_recessionCone_extendedBox_iff`,
+- `Papers.arxiv_2602_23967.mem_recessionCone_extendedBox_iff`,
   `Papers.arxiv_2602_23967.extendedBoxRecessionProj`,
   `Papers.arxiv_2602_23967.IsDualInfeasibilityRay`,
   `Papers.arxiv_2602_23967.isTwoSidedQPUnbounded_iff_exists_isDualInfeasibilityRay`,
+  `Papers.arxiv_2602_23967.exists_isDualInfeasibilityRay_of_isTwoSidedQPUnbounded`,
+  `Papers.arxiv_2602_23967.exists_fin2_infeasible_dualRay_not_unbounded`,
   `Papers.arxiv_2602_23967.dualInfeasRayCandidate`,
   `Papers.arxiv_2602_23967.SatisfiesDualInfeasTermination`,
   `Papers.arxiv_2602_23967.exists_fin2_infeasibility_witnesses`.
 
 ## Source correspondence
 
-Anchored to `text/infeasibility.tex` (`arXiv:2602.23967v1`,
-Section 5):
+Anchored to `text/infeasibility.tex` (`arXiv:2602.23967v1`, Section 5):
 
-- Section 5.1 Primal Infeasibility (lines 5–29): `IsPrimalInfeasibilityRay`,
+- Section 5.1 Primal Infeasibility, Eq. (16) (lines 5–29): `IsPrimalInfeasibilityRay`,
   `not_isTwoSidedQPFeasible_of_isPrimalInfeasibilityRay`,
   `exists_isPrimalInfeasibilityRay_iff_isEmpty_twoSidedQPFeasibleSet`, `primalInfeasRayCandidate`,
-  `SatisfiesPrimalInfeasTermination`,
+  `SatisfiesPrimalInfeasTermination`, `not_satisfiesPrimalInfeasTermination_zero`,
   `satisfiesPrimalInfeasTermination_zero_iff_isPrimalInfeasibilityRay`.
-- Section 5.2 Dual Infeasibility, `\eqref{eq:dualinfea}` and Theorem 5.1 (lines 32–94):
-  `recessionCone`, `mem_recessionCone_extendedBox_iff`, `extendedBoxRecessionProj`,
+- Section 5.2 Dual Infeasibility, Eqs. (17a)–(17d), Theorem 5.1, and Eq. (18) (lines 32–94):
+  `mem_recessionCone_extendedBox_iff`, `extendedBoxRecessionProj`,
   `IsDualInfeasibilityRay`, `isTwoSidedQPUnbounded_iff_exists_isDualInfeasibilityRay`,
-  `dualInfeasRayCandidate`, `SatisfiesDualInfeasTermination`,
-  `exists_fin2_infeasibility_witnesses`.
+  `exists_isDualInfeasibilityRay_of_isTwoSidedQPUnbounded`,
+  `exists_fin2_infeasible_dualRay_not_unbounded`, `dualInfeasRayCandidate`,
+  `SatisfiesDualInfeasTermination`, `exists_fin2_infeasibility_witnesses`.
 
 ## Formalization Notes
 
-None. (In `text/infeasibility.tex` line 45, $\text{Recc}(\mathcal{Z})$ prints $s \in \mathcal{S}$
-as a typographical slip for $z_0 \in \mathcal{Z}$; in Theorem 5.1, primal feasibility is assumed in
-the proof at line 53 and made explicit here.)
+- In `text/infeasibility.tex:25-28` (Section 5.1, Eq. (16)), the `PRIMAL_INFEASIBLE` termination
+  criterion requires in prose (line 25) that the dual ray yields a strictly positive improving
+  objective direction `-p(-Aᵀ yTilde; lv, uv) - p(yTilde; lc, uc) > 0` in addition to the
+  displayed residual bound (Eq. (16), line 27). `SatisfiesPrimalInfeasTermination` includes both
+  conditions so `Δy = 0` is excluded (`not_satisfiesPrimalInfeasTermination_zero`) and
+  `satisfiesPrimalInfeasTermination_zero_iff_isPrimalInfeasibilityRay` holds unconditionally.
+- In `text/infeasibility.tex:45`, `Recc(Z)` prints $s \in \mathcal{S}$ as a typographical slip for
+  $z_0 \in \mathcal{Z}$; the formalization reuses TauCeti's `Set.recessionCone ℝ`.
+- In `text/infeasibility.tex:48-54` (Theorem 5.1), primal feasibility is omitted from the display
+  statement (line 49) but invoked in the proof at line 53 (`Let x₀ be an arbitrary feasible point`)
+  and is mathematically necessary for the `(←)` direction
+  (`exists_fin2_infeasible_dualRay_not_unbounded`).
+  `isTwoSidedQPUnbounded_iff_exists_isDualInfeasibilityRay` makes
+  `(twoSidedQPFeasibleSet A lv uv lc uc).Nonempty` explicit, while
+  `exists_isDualInfeasibilityRay_of_isTwoSidedQPUnbounded` establishes `(→)` without that
+  hypothesis.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped InnerProductSpace Topology
@@ -199,7 +215,7 @@ theorem isPrimalInfeasibilityRay_def (A : Matrix m n ℝ) (lv uv : n → EReal) 
     (y : EuclideanSpace ℝ m) :
     IsPrimalInfeasibilityRay A lv uv lc uc y =
       (y ∈ dualBoundCone lc uc ∧ eucMulVec Aᵀ y ∈ reducedCostCone lv uv ∧
-        0 < -boxPenalty (-eucMulVec Aᵀ y) lv uv - boxPenalty y lc uc) := rfl
+        0 < -boxPenalty (-eucMulVec Aᵀ y) lv uv - boxPenalty y lc uc) := by rfl
 
 /-- Soundness of a primal infeasibility ray: if `IsPrimalInfeasibilityRay A lv uv lc uc y` holds,
 then no primal point can satisfy `IsTwoSidedQPFeasible A lv uv lc uc x`. -/
@@ -226,7 +242,8 @@ theorem exists_isPrimalInfeasibilityRay_iff_isEmpty_twoSidedQPFeasibleSet
       ∃ y : EuclideanSpace ℝ m, IsPrimalInfeasibilityRay A lv uv lc uc y := by
   classical
   refine ⟨fun hempty ↦ ?_, fun ⟨y, hRay⟩ ↦ Set.eq_empty_of_forall_notMem fun x hx ↦
-    not_isTwoSidedQPFeasible_of_isPrimalInfeasibilityRay hVar hCon hRay x hx⟩
+    not_isTwoSidedQPFeasible_of_isPrimalInfeasibilityRay hVar hCon hRay x
+      (mem_twoSidedQPFeasibleSet_iff.mp hx)⟩
   set M := infPolyMatrix A lv uv lc uc; set rhs := infPolyRHS lv uv lc uc
   have hno : ¬ ∃ p : n → ℝ, M *ᵥ p ≤ rhs := fun ⟨p, hp⟩ ↦ by
     have hmem : WithLp.toLp 2 p ∈ twoSidedQPFeasibleSet A lv uv lc uc :=
@@ -254,11 +271,12 @@ theorem exists_isPrimalInfeasibilityRay_iff_isEmpty_twoSidedQPFeasibleSet
     · exact le_rfl
     · exact hw (Sum.inr (Sum.inr (Sum.inr ⟨i, h⟩)))
   let y : EuclideanSpace ℝ m := WithLp.toLp 2 (wUc - wLc)
-  have hyCone : y ∈ dualBoundCone lc uc := fun i ↦
-    ⟨fun ht ↦ by have hu0 : wUc i = 0 := by simp [wUc, ht]
-                 change wUc i - wLc i ≤ 0; linarith [hwLc_nn i, hu0],
-     fun hb ↦ by have hl0 : wLc i = 0 := by simp [wLc, hb]
-                 change 0 ≤ wUc i - wLc i; linarith [hwUc_nn i, hl0]⟩
+  have hyCone : y ∈ dualBoundCone lc uc :=
+    mem_dualBoundCone_iff.mpr fun i ↦ mem_scalarDualBoundCone_iff.mpr
+      ⟨fun ht ↦ by have hu0 : wUc i = 0 := by simp [wUc, ht]
+                   change wUc i - wLc i ≤ 0; linarith [hwLc_nn i, hu0],
+       fun hb ↦ by have hl0 : wLc i = 0 := by simp [wLc, hb]
+                   change 0 ≤ wUc i - wLc i; linarith [hwUc_nn i, hl0]⟩
   have hATy (j : n) : eucMulVec Aᵀ y j = wLv j - wUv j := by
     have hj := congrFun hMw j
     simp only [M, infPolyMatrix, mulVec, dotProduct, transpose_apply, Fintype.sum_sum_type,
@@ -288,13 +306,14 @@ theorem exists_isPrimalInfeasibilityRay_iff_isEmpty_twoSidedQPFeasibleSet
     have hAT : (Aᵀ *ᵥ y.ofLp) j = (Aᵀ *ᵥ wUc) j - (Aᵀ *ᵥ wLc) j := by
       change (Aᵀ *ᵥ (wUc - wLc)) j = _; rw [mulVec_sub]; rfl
     rw [hS1, hS2, hS3, hS4] at hj; rw [eucMulVec_apply, hAT]; linarith
-  have hrCone : eucMulVec Aᵀ y ∈ reducedCostCone lv uv := fun j ↦ by
-    rw [mem_scalarReducedCostCone_iff, hATy j]
-    refine ⟨fun ht ↦ ?_, fun hb ↦ ?_⟩
-    · have hu0 : wUv j = 0 := by simp [wUv, ht]
-      linarith [hwLv_nn j, hu0]
-    · have hl0 : wLv j = 0 := by simp [wLv, hb]
-      linarith [hwUv_nn j, hl0]
+  have hrCone : eucMulVec Aᵀ y ∈ reducedCostCone lv uv :=
+    mem_reducedCostCone_iff.mpr fun j ↦ by
+      rw [mem_scalarReducedCostCone_iff, hATy j]
+      refine ⟨fun ht ↦ ?_, fun hb ↦ ?_⟩
+      · have hu0 : wUv j = 0 := by simp [wUv, ht]
+        linarith [hwLv_nn j, hu0]
+      · have hl0 : wLv j = 0 := by simp [wLv, hb]
+        linarith [hwUv_nn j, hl0]
   have hRhsEq : w ⬝ᵥ rhs = (∑ j : n, ((uv j).toReal * wUv j - (lv j).toReal * wLv j)) +
       (∑ i : m, ((uc i).toReal * wUc i - (lc i).toReal * wLc i)) := by
     simp only [rhs, infPolyRHS, dotProduct, Fintype.sum_sum_type, sum_subtype_eq_sum_dite_inf]
@@ -336,30 +355,40 @@ noncomputable def primalInfeasRayCandidate (lc uc : m → EReal) (Δy : Euclidea
 omit [Fintype m] in
 /-- Definitional unfolding of `primalInfeasRayCandidate`. -/
 theorem primalInfeasRayCandidate_def (lc uc : m → EReal) (Δy : EuclideanSpace ℝ m) :
-    primalInfeasRayCandidate lc uc Δy = dualBoundConeProj lc uc Δy := rfl
+    primalInfeasRayCandidate lc uc Δy = dualBoundConeProj lc uc Δy := by rfl
 
-/-- `PRIMAL_INFEASIBLE` termination criterion (`arXiv:2602.23967v1`, Section 5.1, eq. (12)):
+/-- `PRIMAL_INFEASIBLE` termination criterion (`arXiv:2602.23967v1`, Section 5.1, lines 25–28,
+Eq. (16)): strict positivity of the dual ray objective
+`-p(-Aᵀ \tilde{y}; lv, uv) - p(\tilde{y}; lc, uc) > 0` together with
 `‖Aᵀ \tilde{y} - proj_ℛ(Aᵀ \tilde{y})‖_∞ ≤
   epsInf * [p(-Aᵀ \tilde{y}; lv, uv) + p(\tilde{y}; lc, uc)]⁻`. -/
 def SatisfiesPrimalInfeasTermination (A : Matrix m n ℝ) (lv uv : n → EReal) (lc uc : m → EReal)
     (epsInf : ℝ) (Δy : EuclideanSpace ℝ m) : Prop :=
   let yTilde := primalInfeasRayCandidate lc uc Δy
-  eucLinfNorm (eucMulVec Aᵀ yTilde - reducedCostConeProj lv uv (eucMulVec Aᵀ yTilde)) ≤
-    epsInf * max (-(boxPenalty (-eucMulVec Aᵀ yTilde) lv uv + boxPenalty yTilde lc uc)) 0
+  0 < -boxPenalty (-eucMulVec Aᵀ yTilde) lv uv - boxPenalty yTilde lc uc ∧
+    eucLinfNorm (eucMulVec Aᵀ yTilde - reducedCostConeProj lv uv (eucMulVec Aᵀ yTilde)) ≤
+      epsInf * max (-(boxPenalty (-eucMulVec Aᵀ yTilde) lv uv + boxPenalty yTilde lc uc)) 0
 theorem satisfiesPrimalInfeasTermination_def (A : Matrix m n ℝ) (lv uv : n → EReal)
     (lc uc : m → EReal) (epsInf : ℝ) (Δy : EuclideanSpace ℝ m) :
     SatisfiesPrimalInfeasTermination A lv uv lc uc epsInf Δy =
       (let yTilde := primalInfeasRayCandidate lc uc Δy
-       eucLinfNorm (eucMulVec Aᵀ yTilde - reducedCostConeProj lv uv (eucMulVec Aᵀ yTilde)) ≤
-         epsInf * max (-(boxPenalty (-eucMulVec Aᵀ yTilde) lv uv + boxPenalty yTilde lc uc)) 0) :=
-  rfl
+       0 < -boxPenalty (-eucMulVec Aᵀ yTilde) lv uv - boxPenalty yTilde lc uc ∧
+         eucLinfNorm (eucMulVec Aᵀ yTilde - reducedCostConeProj lv uv (eucMulVec Aᵀ yTilde)) ≤
+           epsInf * max (-(boxPenalty (-eucMulVec Aᵀ yTilde) lv uv + boxPenalty yTilde lc uc)) 0) :=
+  by rfl
 
-/-- At `epsInf = 0`, `SatisfiesPrimalInfeasTermination` with strictly positive ray objective is
-equivalent to `IsPrimalInfeasibilityRay`. -/
+/-- Non-degeneracy of `SatisfiesPrimalInfeasTermination`: `Δy = 0` never satisfies the
+`PRIMAL_INFEASIBLE` termination criterion. -/
+theorem not_satisfiesPrimalInfeasTermination_zero (A : Matrix m n ℝ) (lv uv : n → EReal)
+    (lc uc : m → EReal) (epsInf : ℝ) :
+    ¬ SatisfiesPrimalInfeasTermination A lv uv lc uc epsInf 0 := by
+  rw [satisfiesPrimalInfeasTermination_def, primalInfeasRayCandidate_def, dualBoundConeProj_zero]
+  simp
+
+/-- At `epsInf = 0`, `SatisfiesPrimalInfeasTermination` is equivalent to
+`IsPrimalInfeasibilityRay` at `primalInfeasRayCandidate lc uc Δy`. -/
 theorem satisfiesPrimalInfeasTermination_zero_iff_isPrimalInfeasibilityRay
-    (A : Matrix m n ℝ) (lv uv : n → EReal) (lc uc : m → EReal) (Δy : EuclideanSpace ℝ m)
-    (hObj : 0 < -boxPenalty (-eucMulVec Aᵀ (primalInfeasRayCandidate lc uc Δy)) lv uv -
-      boxPenalty (primalInfeasRayCandidate lc uc Δy) lc uc) :
+    (A : Matrix m n ℝ) (lv uv : n → EReal) (lc uc : m → EReal) (Δy : EuclideanSpace ℝ m) :
     SatisfiesPrimalInfeasTermination A lv uv lc uc 0 Δy ↔
       IsPrimalInfeasibilityRay A lv uv lc uc (primalInfeasRayCandidate lc uc Δy) := by
   set yTilde := primalInfeasRayCandidate lc uc Δy
@@ -370,7 +399,8 @@ theorem satisfiesPrimalInfeasTermination_zero_iff_isPrimalInfeasibilityRay
       eucLinfNorm_eq_zero_iff, sub_eq_zero, eq_comm, reducedCostConeProj_eq_self_iff]
   rw [satisfiesPrimalInfeasTermination_def]; dsimp only
   rw [zero_mul, h0, isPrimalInfeasibilityRay_def]
-  exact ⟨fun hr ↦ ⟨dualBoundConeProj_mem lc uc Δy, hr, hObj⟩, fun ⟨_, hr, _⟩ ↦ hr⟩
+  exact ⟨fun ⟨hObj, hr⟩ ↦ ⟨dualBoundConeProj_mem lc uc Δy, hr, hObj⟩,
+    fun ⟨_, hr, hObj⟩ ↦ ⟨hObj, hr⟩⟩
 
 end PrimalInfeasibility
 
@@ -378,31 +408,38 @@ end PrimalInfeasibility
 
 section DualInfeasibility
 
-/-- Recession cone `{d | ∀ x ∈ S, ∀ t > 0, x + t • d ∈ S}` of a subset `S` of a real vector space.
--/
+/-- Recession cone `{d | ∀ x ∈ S, ∀ t > 0, x + t • d ∈ S}` of a subset `S` of a real vector space,
+defined via TauCeti's `Set.recessionCone ℝ S`. -/
 def recessionCone {E : Type*} [AddCommGroup E] [Module ℝ E] (S : Set E) : Set E :=
-  {d : E | ∀ x ∈ S, ∀ t : ℝ, 0 < t → x + t • d ∈ S}
-theorem recessionCone_def {E : Type*} [AddCommGroup E] [Module ℝ E] (S : Set E) :
-    recessionCone S = {d : E | ∀ x ∈ S, ∀ t : ℝ, 0 < t → x + t • d ∈ S} := rfl
+  (Set.recessionCone ℝ S : Set E)
 @[simp, grind =] theorem mem_recessionCone_iff {E : Type*} [AddCommGroup E] [Module ℝ E]
-    {S : Set E} {d : E} : d ∈ recessionCone S ↔ ∀ x ∈ S, ∀ t : ℝ, 0 < t → x + t • d ∈ S :=
-  Iff.rfl
+    {S : Set E} {d : E} : d ∈ recessionCone S ↔ ∀ x ∈ S, ∀ t : ℝ, 0 < t → x + t • d ∈ S := by
+  refine ⟨fun hd x hx t ht ↦ Set.mem_recessionCone.mp hd x hx t ht.le, fun hd ↦ ?_⟩
+  rw [recessionCone, SetLike.mem_coe, Set.mem_recessionCone]
+  intro x hx t ht
+  rcases eq_or_lt_of_le ht with rfl | hpos
+  · simpa using hx
+  · exact hd x hx t hpos
+theorem recessionCone_def {E : Type*} [AddCommGroup E] [Module ℝ E] (S : Set E) :
+    recessionCone S = {d : E | ∀ x ∈ S, ∀ t : ℝ, 0 < t → x + t • d ∈ S} := by
+  ext d; exact mem_recessionCone_iff
 
-/-- Explicit coordinatewise characterization of `recessionCone (BoxProjection.extendedBox l u)`
-under `IsExtendedBox l u`: `u i ≠ ⊤ → d i ≤ 0` and `l i ≠ ⊥ → 0 ≤ d i`. -/
+/-- Explicit coordinatewise characterization of
+`Set.recessionCone ℝ (BoxProjection.extendedBox l u)` under `IsExtendedBox l u`:
+`u i ≠ ⊤ → d i ≤ 0` and `l i ≠ ⊥ → 0 ≤ d i`. -/
 theorem mem_recessionCone_extendedBox_iff {ι : Type*} {l u : ι → EReal}
     (h : BoxProjection.IsExtendedBox l u) (d : EuclideanSpace ℝ ι) :
-    d ∈ recessionCone (BoxProjection.extendedBox l u) ↔
+    d ∈ Set.recessionCone ℝ (BoxProjection.extendedBox l u) ↔
       ∀ i, (u i ≠ ⊤ → d i ≤ 0) ∧ (l i ≠ ⊥ → 0 ≤ d i) := by
   obtain ⟨x₀, hx₀⟩ := BoxProjection.nonempty_extendedBox_iff.mpr h
   rw [BoxProjection.isExtendedBox_iff] at h
-  refine ⟨fun hd i ↦ ⟨fun hutop ↦ ?_, fun hlbot ↦ ?_⟩, fun hd x hx t ht ↦ ?_⟩
+  refine ⟨fun hd i ↦ ⟨fun hutop ↦ ?_, fun hlbot ↦ ?_⟩, fun hd ↦ ?_⟩
   · by_contra hgt; push Not at hgt
     set uR := (u i).toReal; set x₀i := x₀ i
     set t := max 1 ((uR - x₀i + 1) / d i)
     have ht : 0 < t := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
     have hmem := BoxProjection.mem_extendedScalarInterval_iff.mp
-      (BoxProjection.mem_extendedBox_iff.mp (hd x₀ hx₀ t ht) i)
+      (BoxProjection.mem_extendedBox_iff.mp (Set.mem_recessionCone.mp hd x₀ hx₀ t ht.le) i)
     have hle := EReal.coe_le_coe_iff.mp ((EReal.coe_toReal hutop (h i).2.2).symm ▸ hmem.2)
     simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at hle
     have htd : uR - x₀i + 1 ≤ t * d i := (div_le_iff₀ hgt).mp (le_max_right _ _)
@@ -413,12 +450,14 @@ theorem mem_recessionCone_extendedBox_iff {ι : Type*} {l u : ι → EReal}
     set t := max 1 ((x₀i - lR + 1) / (-d i))
     have ht : 0 < t := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
     have hmem := BoxProjection.mem_extendedScalarInterval_iff.mp
-      (BoxProjection.mem_extendedBox_iff.mp (hd x₀ hx₀ t ht) i)
+      (BoxProjection.mem_extendedBox_iff.mp (Set.mem_recessionCone.mp hd x₀ hx₀ t ht.le) i)
     have hle := EReal.coe_le_coe_iff.mp ((EReal.coe_toReal (h i).2.1 hlbot).symm ▸ hmem.1)
     simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at hle
     have htd : x₀i - lR + 1 ≤ t * (-d i) := (div_le_iff₀ hpos).mp (le_max_right _ _)
     linarith
-  · rw [BoxProjection.mem_extendedBox_iff] at hx ⊢; intro i
+  · rw [Set.mem_recessionCone]
+    intro x hx t ht
+    rw [BoxProjection.mem_extendedBox_iff] at hx ⊢; intro i
     have hxi := BoxProjection.mem_extendedScalarInterval_iff.mp (hx i)
     rw [BoxProjection.mem_extendedScalarInterval_iff, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
     refine ⟨?_, ?_⟩
@@ -437,7 +476,7 @@ theorem mem_recessionCone_extendedBox_iff {ι : Type*} {l u : ι → EReal}
         have hdi := (hd i).1 (by simp [hui])
         exact EReal.coe_le_coe_iff.mpr (by nlinarith)
 
-/-- Euclidean metric projection onto `recessionCone (BoxProjection.extendedBox l u)`. -/
+/-- Euclidean metric projection onto `Set.recessionCone ℝ (BoxProjection.extendedBox l u)`. -/
 noncomputable def extendedBoxRecessionProj {ι : Type*} (l u : ι → EReal)
     (d : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   BoxProjection.extendedEuclideanBoxProj (fun i ↦ if l i = ⊥ then ⊥ else (0 : EReal))
@@ -445,11 +484,12 @@ noncomputable def extendedBoxRecessionProj {ι : Type*} (l u : ι → EReal)
 theorem extendedBoxRecessionProj_def {ι : Type*} (l u : ι → EReal) (d : EuclideanSpace ℝ ι) :
     extendedBoxRecessionProj l u d = BoxProjection.extendedEuclideanBoxProj
       (fun i ↦ if l i = ⊥ then ⊥ else (0 : EReal))
-      (fun i ↦ if u i = ⊤ then ⊤ else (0 : EReal)) d := rfl
-/-- Membership of `extendedBoxRecessionProj l u d` in `recessionCone (extendedBox l u)`. -/
+      (fun i ↦ if u i = ⊤ then ⊤ else (0 : EReal)) d := by rfl
+/-- Membership of `extendedBoxRecessionProj l u d` in
+`Set.recessionCone ℝ (BoxProjection.extendedBox l u)`. -/
 theorem extendedBoxRecessionProj_mem {ι : Type*} {l u : ι → EReal}
     (h : BoxProjection.IsExtendedBox l u) (d : EuclideanSpace ℝ ι) :
-    extendedBoxRecessionProj l u d ∈ recessionCone (BoxProjection.extendedBox l u) := by
+    extendedBoxRecessionProj l u d ∈ Set.recessionCone ℝ (BoxProjection.extendedBox l u) := by
   have hBox : BoxProjection.IsExtendedBox (fun i ↦ if l i = ⊥ then ⊥ else (0 : EReal))
       (fun i ↦ if u i = ⊤ then ⊤ else (0 : EReal)) := by
     rw [BoxProjection.isExtendedBox_iff]; intro i
@@ -464,10 +504,12 @@ theorem extendedBoxRecessionProj_mem {ι : Type*} {l u : ι → EReal}
     exact EReal.coe_le_coe_iff.mp hi.2
   · simp only [hlbot, ↓reduceIte] at hi
     exact EReal.coe_le_coe_iff.mp hi.1
-/-- Fixed-point characterization `extendedBoxRecessionProj l u d = d ↔ d ∈ recessionCone (...)`. -/
+/-- Fixed-point characterization
+`extendedBoxRecessionProj l u d = d ↔ d ∈ Set.recessionCone ℝ (...)`. -/
 theorem extendedBoxRecessionProj_eq_self_iff {ι : Type*} {l u : ι → EReal}
     (h : BoxProjection.IsExtendedBox l u) {d : EuclideanSpace ℝ ι} :
-    extendedBoxRecessionProj l u d = d ↔ d ∈ recessionCone (BoxProjection.extendedBox l u) := by
+    extendedBoxRecessionProj l u d = d ↔
+      d ∈ Set.recessionCone ℝ (BoxProjection.extendedBox l u) := by
   refine ⟨fun heq ↦ heq ▸ extendedBoxRecessionProj_mem h d, fun hd ↦ ?_⟩
   rw [mem_recessionCone_extendedBox_iff h] at hd
   rw [extendedBoxRecessionProj_def]; refine BoxProjection.extendedEuclideanBoxProj_eq_self ?_
@@ -481,20 +523,20 @@ section DualInfeasibilityThm
 variable {m n : Type*} [Fintype m] [Fintype n]
 
 /-- Dual infeasibility (primal unboundedness) ray certificate (`arXiv:2602.23967v1`, Section 5.2,
-`\eqref{eq:dualinfea}`): `d ∈ Recc(𝒳)`, `A d ∈ Recc(𝒮)`, `⟪c, d⟫_ℝ < 0`, and `Q d = 0`. -/
+Eqs. (17a)–(17d)): `d ∈ Recc(𝒳)`, `A d ∈ Recc(𝒮)`, `⟪c, d⟫_ℝ < 0`, and `Q d = 0`. -/
 def IsDualInfeasibilityRay (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
     (lv uv : n → EReal) (lc uc : m → EReal) (d : EuclideanSpace ℝ n) : Prop :=
-  d ∈ recessionCone (BoxProjection.extendedBox lv uv) ∧
-    eucMulVec A d ∈ recessionCone (BoxProjection.extendedBox lc uc) ∧
+  d ∈ Set.recessionCone ℝ (BoxProjection.extendedBox lv uv) ∧
+    eucMulVec A d ∈ Set.recessionCone ℝ (BoxProjection.extendedBox lc uc) ∧
     ⟪c, d⟫_ℝ < 0 ∧ eucMulVec Q d = 0
 omit [Fintype m] in
 /-- Definitional unfolding of `IsDualInfeasibilityRay`. -/
 theorem isDualInfeasibilityRay_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
     (lv uv : n → EReal) (lc uc : m → EReal) (d : EuclideanSpace ℝ n) :
     IsDualInfeasibilityRay Q c A lv uv lc uc d =
-      (d ∈ recessionCone (BoxProjection.extendedBox lv uv) ∧
-        eucMulVec A d ∈ recessionCone (BoxProjection.extendedBox lc uc) ∧
-        ⟪c, d⟫_ℝ < 0 ∧ eucMulVec Q d = 0) := rfl
+      (d ∈ Set.recessionCone ℝ (BoxProjection.extendedBox lv uv) ∧
+        eucMulVec A d ∈ Set.recessionCone ℝ (BoxProjection.extendedBox lc uc) ∧
+        ⟪c, d⟫_ℝ < 0 ∧ eucMulVec Q d = 0) := by rfl
 
 private abbrev DualRayRowIdx (m n : Type*) (lv uv : n → EReal) (lc uc : m → EReal) : Type _ :=
   InfRowIdx m n lv uv lc uc ⊕ n ⊕ n
@@ -512,11 +554,13 @@ private lemma mulVec_dualRayMatrix_le_zero_iff [DecidableEq n] {Q : Matrix n n �
     (A : Matrix m n ℝ) {lv uv : n → EReal} (hVar : BoxProjection.IsExtendedBox lv uv)
     {lc uc : m → EReal} (hCon : BoxProjection.IsExtendedBox lc uc) (p : n → ℝ) :
     dualRayMatrix Q A lv uv lc uc *ᵥ p ≤ 0 ↔
-      WithLp.toLp 2 p ∈ recessionCone (BoxProjection.extendedBox lv uv) ∧
-        eucMulVec A (WithLp.toLp 2 p) ∈ recessionCone (BoxProjection.extendedBox lc uc) ∧
+      WithLp.toLp 2 p ∈ Set.recessionCone ℝ (BoxProjection.extendedBox lv uv) ∧
+        eucMulVec A (WithLp.toLp 2 p) ∈
+          Set.recessionCone ℝ (BoxProjection.extendedBox lc uc) ∧
         eucMulVec Q (WithLp.toLp 2 p) = 0 := by
   rw [mem_recessionCone_extendedBox_iff hVar, mem_recessionCone_extendedBox_iff hCon,
     ← (WithLp.ofLp_injective 2).eq_iff, funext_iff]
+  simp only [eucMulVec_apply, PiLp.zero_apply]
   have hRowLv (j : {j : n // lv j ≠ ⊥}) :
       (dualRayMatrix Q A lv uv lc uc *ᵥ p) (Sum.inl (Sum.inl j)) = -p j.1 := by
     simp [dualRayMatrix, infPolyMatrix, mulVec, dotProduct]
@@ -574,8 +618,9 @@ theorem isTwoSidedQPUnbounded_iff_exists_isDualInfeasibilityRay [Finite m] {Q : 
   let _ := Fintype.ofFinite m
   have hSymm := isSymm_of_posSemidef_inf hQ
   obtain ⟨x₀, hx₀⟩ := hFeas
-  have hVar := BoxProjection.nonempty_extendedBox_iff.mp ⟨x₀, hx₀.mem_varBox⟩
-  have hCon := BoxProjection.nonempty_extendedBox_iff.mp ⟨eucMulVec A x₀, hx₀.mulVec_mem_conBox⟩
+  have hx₀' := mem_twoSidedQPFeasibleSet_iff.mp hx₀
+  have hVar := BoxProjection.nonempty_extendedBox_iff.mp ⟨x₀, hx₀'.mem_varBox⟩
+  have hCon := BoxProjection.nonempty_extendedBox_iff.mp ⟨eucMulVec A x₀, hx₀'.mulVec_mem_conBox⟩
   refine ⟨fun hunb ↦ ?_, fun ⟨d, hdX, hdS, hcd, hQd⟩ ↦ ?_⟩
   · by_contra hno; push Not at hno
     set D := dualRayMatrix Q A lv uv lc uc
@@ -614,11 +659,12 @@ theorem isTwoSidedQPUnbounded_iff_exists_isDualInfeasibilityRay [Finite m] {Q : 
       · exact hw (Sum.inl (Sum.inr (Sum.inr (Sum.inr ⟨i, h⟩))))
     let xDual : EuclideanSpace ℝ n := WithLp.toLp 2 uVec
     let yDual : EuclideanSpace ℝ m := WithLp.toLp 2 (wUc - wLc)
-    have hyCone : yDual ∈ dualBoundCone lc uc := fun i ↦
-      ⟨fun ht ↦ by have hu0 : wUc i = 0 := by simp [wUc, ht]
-                   change wUc i - wLc i ≤ 0; linarith [hwLc_nn i, hu0],
-       fun hb ↦ by have hl0 : wLc i = 0 := by simp [wLc, hb]
-                   change 0 ≤ wUc i - wLc i; linarith [hwUc_nn i, hl0]⟩
+    have hyCone : yDual ∈ dualBoundCone lc uc :=
+      mem_dualBoundCone_iff.mpr fun i ↦ mem_scalarDualBoundCone_iff.mpr
+        ⟨fun ht ↦ by have hu0 : wUc i = 0 := by simp [wUc, ht]
+                     change wUc i - wLc i ≤ 0; linarith [hwLc_nn i, hu0],
+         fun hb ↦ by have hl0 : wLc i = 0 := by simp [wLc, hb]
+                     change 0 ≤ wUc i - wLc i; linarith [hwUc_nn i, hl0]⟩
     have hrEq (j : n) : qpReducedCost Q c A xDual yDual j = wLv j - wUv j := by
       have hj := congrFun hDw j
       simp only [D, dualRayMatrix, infPolyMatrix, mulVec, dotProduct, transpose_apply,
@@ -657,28 +703,28 @@ theorem isTwoSidedQPUnbounded_iff_exists_isDualInfeasibilityRay [Finite m] {Q : 
         change (Aᵀ *ᵥ (wUc - wLc)) j = _; rw [mulVec_sub]; rfl
       rw [hS1, hS2, hS3, hS4, add_assoc, hSQ] at hj
       rw [qpReducedCost_apply, hAT]; change (Q *ᵥ uVec) j + c j + _ = _; linarith
-    have hrCone : qpReducedCost Q c A xDual yDual ∈ reducedCostCone lv uv := fun j ↦ by
-      rw [mem_scalarReducedCostCone_iff, hrEq j]
-      refine ⟨fun ht ↦ ?_, fun hb ↦ ?_⟩
-      · have hu0 : wUv j = 0 := by simp [wUv, ht]
-        linarith [hwLv_nn j, hu0]
-      · have hl0 : wLv j = 0 := by simp [wLv, hb]
-        linarith [hwUv_nn j, hl0]
+    have hrCone : qpReducedCost Q c A xDual yDual ∈ reducedCostCone lv uv :=
+      mem_reducedCostCone_iff.mpr fun j ↦ by
+        rw [mem_scalarReducedCostCone_iff, hrEq j]
+        refine ⟨fun ht ↦ ?_, fun hb ↦ ?_⟩
+        · have hu0 : wUv j = 0 := by simp [wUv, ht]
+          linarith [hwLv_nn j, hu0]
+        · have hl0 : wLv j = 0 := by simp [wLv, hb]
+          linarith [hwUv_nn j, hl0]
     have hDualFeas : IsWolfeDualFeasible Q c A lv uv lc uc xDual yDual
-        (qpReducedCost Q c A xDual yDual) := ⟨rfl, hyCone, hrCone⟩
+        (qpReducedCost Q c A xDual yDual) := isWolfeDualFeasible_iff.mpr ⟨rfl, hyCone, hrCone⟩
     have hBdd : BddBelow (twoSidedQPObj Q c '' twoSidedQPFeasibleSet A lv uv lc uc) :=
       ⟨wolfeDualObj Q lv uv lc uc xDual yDual (qpReducedCost Q c A xDual yDual), by
         rintro _ ⟨x, hx, rfl⟩
-        exact wolfeDualObj_le_twoSidedQPObj hQ c A hVar hCon hx hDualFeas⟩
+        exact wolfeDualObj_le_twoSidedQPObj hQ c A hVar hCon
+          (mem_twoSidedQPFeasibleSet_iff.mp hx) hDualFeas⟩
     exact ((isTwoSidedQPUnbounded_iff_nonempty_and_not_bddBelow Q c A lv uv lc uc).mp hunb).2 hBdd
-  · refine ⟨fun k ↦ x₀ + (k : ℝ) • d, fun k ↦ ?_, ?_⟩
-    · cases k with
-      | zero => simpa using hx₀
-      | succ m =>
-        have hm : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := by positivity
-        refine ⟨hdX x₀ hx₀.mem_varBox _ hm, ?_⟩
-        rw [eucMulVec_add, eucMulVec_smul]
-        exact hdS (eucMulVec A x₀) hx₀.mulVec_mem_conBox _ hm
+  · refine isTwoSidedQPUnbounded_iff.mpr ⟨fun k ↦ x₀ + (k : ℝ) • d,
+      fun k ↦ isTwoSidedQPFeasible_iff.mpr ?_, ?_⟩
+    · refine ⟨Set.mem_recessionCone.mp hdX x₀ hx₀'.mem_varBox _ (Nat.cast_nonneg k), ?_⟩
+      rw [eucMulVec_add, eucMulVec_smul]
+      exact Set.mem_recessionCone.mp hdS (eucMulVec A x₀) hx₀'.mulVec_mem_conBox _
+        (Nat.cast_nonneg k)
     · have hobj (k : ℕ) : twoSidedQPObj Q c (x₀ + (k : ℝ) • d) =
           twoSidedQPObj Q c x₀ + (k : ℝ) * ⟪c, d⟫_ℝ := by
         rw [twoSidedQPObj_add_of_isSymm hSymm, eucMulVec_smul, hQd, smul_zero, inner_zero_right,
@@ -688,14 +734,97 @@ theorem isTwoSidedQPUnbounded_iff_exists_isDualInfeasibilityRay [Finite m] {Q : 
       exact Filter.tendsto_atBot_add_const_left atTop (twoSidedQPObj Q c x₀)
         ((tendsto_natCast_atTop_atTop (R := ℝ)).atTop_mul_const_of_neg hcd)
 
+omit [Fintype m] in
+/-- Unguarded `(→)` direction of Theorem 5.1 (`text/infeasibility.tex:48-50`): primal unboundedness
+automatically implies primal feasibility and hence yields a dual infeasibility ray without an
+explicit `hFeas` hypothesis. -/
+theorem exists_isDualInfeasibilityRay_of_isTwoSidedQPUnbounded [Finite m] {Q : Matrix n n ℝ}
+    (hQ : Q.PosSemidef) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
+    {lv uv : n → EReal} {lc uc : m → EReal}
+    (hunb : IsTwoSidedQPUnbounded Q c A lv uv lc uc) :
+    ∃ d : EuclideanSpace ℝ n, IsDualInfeasibilityRay Q c A lv uv lc uc d :=
+  (isTwoSidedQPUnbounded_iff_exists_isDualInfeasibilityRay hQ c A
+    ((isTwoSidedQPUnbounded_iff_nonempty_and_not_bddBelow Q c A lv uv lc uc).mp hunb).1).mp hunb
+
+/-- Counterexample showing that the `hFeas` hypothesis in Theorem 5.1
+(`text/infeasibility.tex:48-54`) is mathematically necessary for the `(←)` direction: on a
+non-degenerate `Fin 2` primal-infeasible QP (`twoSidedQPFeasibleSet = ∅`) with `Q ≠ 0`,
+`Q.PosSemidef`, `A ≠ 0`, and strict extended boxes, there exists a nonzero `IsDualInfeasibilityRay`
+even though `IsTwoSidedQPUnbounded` fails. -/
+theorem exists_fin2_infeasible_dualRay_not_unbounded :
+    ∃ (Q A : Matrix (Fin 2) (Fin 2) ℝ) (c : EuclideanSpace ℝ (Fin 2))
+      (lv uv lc uc : Fin 2 → EReal) (d : EuclideanSpace ℝ (Fin 2)),
+      Q ≠ 0 ∧ Q.PosSemidef ∧ A ≠ 0 ∧
+        BoxProjection.IsStrictExtendedBox lv uv ∧ BoxProjection.IsStrictExtendedBox lc uc ∧
+        twoSidedQPFeasibleSet A lv uv lc uc = ∅ ∧
+        d ≠ 0 ∧ IsDualInfeasibilityRay Q c A lv uv lc uc d ∧
+        ¬ IsTwoSidedQPUnbounded Q c A lv uv lc uc := by
+  let Q : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![1, 0], ![0, 0]]
+  let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![1, 0], ![1, 0]]
+  let c : EuclideanSpace ℝ (Fin 2) := !₂[0, -1]
+  let lv : Fin 2 → EReal := ![((0 : ℝ) : EReal), ((0 : ℝ) : EReal)]
+  let uv : Fin 2 → EReal := ![((1 : ℝ) : EReal), ⊤]
+  let lc : Fin 2 → EReal := ![((1 : ℝ) : EReal), ⊥]
+  let uc : Fin 2 → EReal := ![⊤, ((0 : ℝ) : EReal)]
+  let d : EuclideanSpace ℝ (Fin 2) := !₂[0, 1]
+  have hQ : Q.PosSemidef := by
+    refine PosSemidef.of_dotProduct_mulVec_nonneg
+      (by ext i j; fin_cases i <;> fin_cases j <;> rfl) fun x ↦ ?_
+    simp only [Fin.sum_univ_two, dotProduct, mulVec, Q, of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, star_trivial]; nlinarith [sq_nonneg (x 0)]
+  have hStrictVar : BoxProjection.IsStrictExtendedBox lv uv := by
+    rw [BoxProjection.isStrictExtendedBox_iff]; intro i; fin_cases i
+    · exact EReal.coe_lt_coe_iff.mpr zero_lt_one
+    · exact EReal.coe_lt_top 0
+  have hStrictCon : BoxProjection.IsStrictExtendedBox lc uc := by
+    rw [BoxProjection.isStrictExtendedBox_iff]; intro i; fin_cases i
+    · exact EReal.coe_lt_top 1
+    · exact EReal.bot_lt_coe 0
+  have hEmpty : twoSidedQPFeasibleSet A lv uv lc uc = ∅ := by
+    rw [Set.eq_empty_iff_forall_notMem]; intro x hx
+    have hAx := BoxProjection.mem_extendedBox_iff.mp
+      (mem_twoSidedQPFeasibleSet_iff.mp hx).mulVec_mem_conBox
+    have h0 := (BoxProjection.mem_extendedScalarInterval_iff.mp (hAx 0)).1
+    have h1 := (BoxProjection.mem_extendedScalarInterval_iff.mp (hAx 1)).2
+    simp only [eucMulVec_apply, Fin.sum_univ_two, mulVec, dotProduct, A, of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, lc, uc] at h0 h1
+    have h0' : (1 : ℝ) ≤ x.ofLp 0 := by
+      have h0e := EReal.coe_le_coe_iff.mp h0
+      linarith
+    have h1' : x.ofLp 0 ≤ 0 := by
+      have h1e := EReal.coe_le_coe_iff.mp h1
+      linarith
+    linarith
+  have hdX : d ∈ Set.recessionCone ℝ (BoxProjection.extendedBox lv uv) := by
+    rw [mem_recessionCone_extendedBox_iff hStrictVar.isExtendedBox]
+    intro i; fin_cases i <;> simp [lv, uv, d]
+  have hAd : eucMulVec A d = 0 := by
+    ext i; fin_cases i <;> simp [eucMulVec_apply, Fin.sum_univ_two, mulVec, dotProduct, A, d]
+  have hdS : eucMulVec A d ∈ Set.recessionCone ℝ (BoxProjection.extendedBox lc uc) := by
+    rw [mem_recessionCone_extendedBox_iff hStrictCon.isExtendedBox, hAd]
+    intro i; fin_cases i <;> simp [lc, uc]
+  have hQd : eucMulVec Q d = 0 := by
+    ext i; fin_cases i <;> simp [eucMulVec_apply, Fin.sum_univ_two, mulVec, dotProduct, Q, d]
+  have hcd : ⟪c, d⟫_ℝ < 0 := by simp [PiLp.inner_apply, Fin.sum_univ_two, c, d]
+  have hNotUnb : ¬ IsTwoSidedQPUnbounded Q c A lv uv lc uc := by
+    intro hunb
+    obtain ⟨x₀, hx₀⟩ :=
+      ((isTwoSidedQPUnbounded_iff_nonempty_and_not_bddBelow Q c A lv uv lc uc).mp hunb).1
+    rw [hEmpty] at hx₀; exact Set.notMem_empty _ hx₀
+  refine ⟨Q, A, c, lv, uv, lc, uc, d, ?_, hQ, ?_, hStrictVar, hStrictCon, hEmpty, ?_,
+    ⟨hdX, hdS, hcd, hQd⟩, hNotUnb⟩
+  · intro h0; have h00 := congrFun (congrFun h0 0) 0; simp [Q] at h00
+  · intro h0; have h00 := congrFun (congrFun h0 0) 0; simp [A] at h00
+  · intro h0; have h00 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1) h0; simp [d] at h00
+
 /-- Normalized candidate primal ray `\tilde{d} = Δx / ‖Δx‖_∞` (`arXiv:2602.23967v1`,
 Section 5.2). -/
 noncomputable def dualInfeasRayCandidate (dx : EuclideanSpace ℝ n) : EuclideanSpace ℝ n :=
   (eucLinfNorm dx)⁻¹ • dx
 theorem dualInfeasRayCandidate_def (dx : EuclideanSpace ℝ n) :
-    dualInfeasRayCandidate dx = (eucLinfNorm dx)⁻¹ • dx := rfl
+    dualInfeasRayCandidate dx = (eucLinfNorm dx)⁻¹ • dx := by rfl
 
-/-- `DUAL_INFEASIBLE` termination criterion (`arXiv:2602.23967v1`, Section 5.2, eq. (14)):
+/-- `DUAL_INFEASIBLE` termination criterion (`arXiv:2602.23967v1`, Section 5.2, Eq. (18)):
 `⟪c, \tilde{d}⟫_ℝ < -epsTol` and
 `max {‖\tilde{d} - proj_{Recc(𝒳)}(\tilde{d})‖_∞,
   ‖A \tilde{d} - proj_{Recc(𝒮)}(A \tilde{d})‖_∞, ‖Q \tilde{d}‖_∞ / γ} ≤ epsInf`. -/
@@ -716,7 +845,7 @@ theorem satisfiesDualInfeasTermination_def (Q : Matrix n n ℝ) (c : EuclideanSp
          max (eucLinfNorm (dTilde - extendedBoxRecessionProj lv uv dTilde))
            (max (eucLinfNorm
               (eucMulVec A dTilde - extendedBoxRecessionProj lc uc (eucMulVec A dTilde)))
-             (eucLinfNorm (eucMulVec Q dTilde) / γ)) ≤ epsInf) := rfl
+             (eucLinfNorm (eucMulVec Q dTilde) / γ)) ≤ epsInf) := by rfl
 
 end DualInfeasibilityThm
 end DualInfeasibility
@@ -776,8 +905,8 @@ theorem exists_fin2_infeasibility_witnesses :
       ⟨hyCone, hATy ▸ zero_mem_reducedCostCone lv uv, hRayObj⟩
     have hCand : primalInfeasRayCandidate lc uc y = y := dualBoundConeProj_eq_self hyCone
     have hTerm : SatisfiesPrimalInfeasTermination A lv uv lc uc 0 y :=
-      (satisfiesPrimalInfeasTermination_zero_iff_isPrimalInfeasibilityRay A lv uv lc uc y
-        (by rw [hCand]; exact hRayObj)).mpr (by rw [hCand]; exact hRay)
+      (satisfiesPrimalInfeasTermination_zero_iff_isPrimalInfeasibilityRay A lv uv lc uc y).mpr
+        (by rw [hCand]; exact hRay)
     refine ⟨A, lv, uv, lc, uc, y, ?_, hStrictVar, hStrictCon, ?_, hRay, hTerm,
       (exists_isPrimalInfeasibilityRay_iff_isEmpty_twoSidedQPFeasibleSet A
         hStrictVar.isExtendedBox hStrictCon.isExtendedBox).mpr ⟨y, hRay⟩⟩
@@ -814,11 +943,11 @@ theorem exists_fin2_infeasibility_witnesses :
       · fin_cases i <;> rw [BoxProjection.mem_extendedScalarInterval_iff]
         · exact ⟨le_rfl, EReal.coe_le_coe_iff.mpr zero_le_one⟩
         · exact ⟨bot_le, le_rfl⟩
-    have hdX : d ∈ recessionCone (BoxProjection.extendedBox lv uv) := by
+    have hdX : d ∈ Set.recessionCone ℝ (BoxProjection.extendedBox lv uv) := by
       rw [mem_recessionCone_extendedBox_iff hVar]; intro i; fin_cases i <;> simp [lv, uv, d]
     have hAd : eucMulVec A d = !₂[0, -1] := by
       ext i; fin_cases i <;> simp [eucMulVec_apply, Fin.sum_univ_two, mulVec, dotProduct, A, d]
-    have hdS : eucMulVec A d ∈ recessionCone (BoxProjection.extendedBox lc uc) := by
+    have hdS : eucMulVec A d ∈ Set.recessionCone ℝ (BoxProjection.extendedBox lc uc) := by
       rw [mem_recessionCone_extendedBox_iff hCon, hAd]; intro i; fin_cases i <;> simp [lc, uc]
     have hQd : eucMulVec Q d = 0 := by
       ext i; fin_cases i <;> simp [eucMulVec_apply, Fin.sum_univ_two, mulVec, dotProduct, Q, d]
@@ -837,9 +966,10 @@ theorem exists_fin2_infeasibility_witnesses :
       rw [(extendedBoxRecessionProj_eq_self_iff hVar).mpr hdX,
         (extendedBoxRecessionProj_eq_self_iff hCon).mpr hdS, hQd,
         sub_self, sub_self, eucLinfNorm_zero, zero_div, max_self, max_self]
-    refine ⟨Q, A, c, lv, uv, lc, uc, d, ?_, hQ, ?_, hStrictVar, hStrictCon, ⟨0, hFeas0⟩, ?_,
-      hRay, hTerm, (isTwoSidedQPUnbounded_iff_exists_isDualInfeasibilityRay hQ c A
-        ⟨0, hFeas0⟩).mpr ⟨d, hRay⟩⟩
+    refine ⟨Q, A, c, lv, uv, lc, uc, d, ?_, hQ, ?_, hStrictVar, hStrictCon,
+      ⟨0, mem_twoSidedQPFeasibleSet_iff.mpr hFeas0⟩, ?_, hRay, hTerm,
+      (isTwoSidedQPUnbounded_iff_exists_isDualInfeasibilityRay hQ c A
+        ⟨0, mem_twoSidedQPFeasibleSet_iff.mpr hFeas0⟩).mpr ⟨d, hRay⟩⟩
     · intro h0; have h00 := congrFun (congrFun h0 0) 0; simp [Q] at h00
     · intro h0; have h00 := congrFun (congrFun h0 0) 0; simp [A] at h00
     · intro h0; have h00 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1) h0; simp [d] at h00

@@ -9,22 +9,25 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2604_04118.Defs
+public import Papers.arxiv_2604_04118.Identifiability
+public import Papers.arxiv_2604_04118.LpAndNonVacuity
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import TauCeti.Probability.Distributions.Pareto.PDF
 
 /-!
-# Counterexamples to Three Mathematical Discrepancies in `arXiv:2604.04118`
+# Counterexamples to Four Mathematical Discrepancies in `arXiv:2604.04118`
 
-Formal compiling counterexamples under standard Lean axioms for the three mathematical
+Formal compiling counterexamples under standard Lean axioms for the four mathematical
 discrepancies identified in `main.tex`:
 
 1. `Papers.arxiv_2604_04118.counterexample_deletionMono_not_preserved`:
-   In Definition  (Property 5) and `main.tex` line 197, coordinate deletion
+   In Definition 1 (Property 5) and `main.tex` line 197, coordinate deletion
    monotonicity of the local structural functions `f_{pa(i)}` is not preserved under recursive
    composition along a DAG; on the chain `0 → 1 → 2` (`V = Fin 3`), all local functions satisfy
    Properties 1–5 (`IsLocalStructuralFn`), yet `F_{An(2)}(2, 1, 1) = 3 + 81000 / 16384 <
@@ -35,10 +38,14 @@ discrepancies identified in `main.tex`:
    edges `0 → 1`, `0 → 2`, `1 → 3`, `2 → 3`) with unit weights and `p = 2`,
    `F_{0,3} = √2 ≠ 2`.
 3. `Papers.arxiv_2604_04118.counterexample_alg_unpowered_update`:
-   In Algorithm  (line 441) and Proposition  (lines 480–483),
-   the update omits the `α`-th power; on `0 → 1` (`V = Fin 2`) with unit linear weights and
-   `α = 2`, `F̃_{0,1} = 1 / √2` and `Γ*_{1,0} = ∑_{h ∈ An(0) ∩ An(1)} F̃_{h,1}^2 = 1 / 2`, so
-   `Γ*_{1,0} - 0 = 1 / 2 ≠ 1 / √2`, whereas `(Γ*_{1,0} - 0)^(1 / 2) = 1 / √2`.
+   In Algorithm 1 (line 441) and Proposition 10 (lines 480–483),
+   the update omits the `α`-th power; on a genuine `HTHSCM` over `0 → 1` (`V = Fin 2`) with
+   unit linear weights and `α = 2` (`Pareto(1, 2)` noise), `F̃_{0,1} = 1 / √2` and
+   `Γ*_{1,0} = 1 / 2`, so the unpowered Algorithm 1 update yields `1 / 2 ≠ 1 / √2`, whereas the
+   `α`-powered update recovers `1 / √2`.
+4. `Papers.arxiv_2604_04118.counterexample_zero_weight_not_localStructuralFn`:
+   In Section 3.2 Examples 1–3 (`main.tex` lines 244, 271, 298), coefficients `c_{hi} ≥ 0` are
+   stated, whereas Definition 1 Property 2 (`vanish_iff_zero`) fails whenever `c_{hi} = 0`.
 -/
 
 public section
@@ -403,20 +410,23 @@ private lemma sum_pa_diamondGraph4_three {M : Type*} [AddCommMonoid M]
   fin_cases v <;> simp_all [diamondGraph4, p₁, p₂]
 
 private noncomputable def lpTwoFn (i : Fin 4) (x : pa diamondGraph4 i → ℝ≥0) (z : ℝ≥0) : ℝ≥0 :=
-  Real.toNNReal (((∑ u : pa diamondGraph4 i, (x u : ℝ) ^ (2 : ℝ)) + (z : ℝ) ^ (2 : ℝ)) ^
-    (1 / (2 : ℝ)))
+  lpLocalFn 2 (fun _ : pa diamondGraph4 i ↦ (1 : ℝ≥0)) x z
 
 private noncomputable def linearUnitFn (i : Fin 4) (x : pa diamondGraph4 i → ℝ≥0) (z : ℝ≥0) :
     ℝ≥0 :=
-  (∑ u : pa diamondGraph4 i, x u) + z
+  linearLocalFn (fun _ : pa diamondGraph4 i ↦ (1 : ℝ≥0)) x z
 
 /-- **Erratum 2 counterexample (Section 3.2 Example 3, `main.tex` lines 298 and 303–312)**:
 On the diamond DAG (`V = Fin 4`, edges `0 → 1`, `0 → 2`, `1 → 3`, `2 → 3`) with unit weights
 (`c = 1`), the `ℓ_2` model (`p = 2`) has AIR entry `F_{0,3} = √2`, whereas the linear SCM has
 AIR entry `F_{0,3} = 2`, and `√2 ≠ 2`. -/
 theorem counterexample_lp_air_ne_linear :
-    ∃ (D : Digraph (Fin 4)) (hD : D.IsAcyclic) (h03 : (0 : Fin 4) ∈ An D 3)
-      (fLp fLin : ∀ i : Fin 4, (pa D i → ℝ≥0) → ℝ≥0 → ℝ≥0),
+    ∃ (D : Digraph (Fin 4)) (_ : ∀ v, Fintype (pa D v))
+      (hD : D.IsAcyclic) (h03 : (0 : Fin 4) ∈ An D 3),
+      let fLp := fun i : Fin 4 ↦ lpLocalFn 2 (fun _ : pa D i ↦ (1 : ℝ≥0))
+      let fLin := fun i : Fin 4 ↦ linearLocalFn (fun _ : pa D i ↦ (1 : ℝ≥0))
+      (∀ i, IsLocalStructuralFn (fLp i)) ∧
+      (∀ i, IsLocalStructuralFn (fLin i)) ∧
       (ancestralAgg hD fLp 3 (Pi.single ⟨0, h03⟩ 1) : ℝ) = Real.sqrt 2 ∧
       (ancestralAgg hD fLin 3 (Pi.single ⟨0, h03⟩ 1) : ℝ) = 2 ∧
       Real.sqrt 2 ≠ 2 := by
@@ -428,21 +438,24 @@ theorem counterexample_lp_air_ne_linear :
       ⟨0, zero_mem_An_diamondGraph4_three⟩ := by decide
   have h3_ne : (⟨3, self_mem_An diamondGraph4 3⟩ : An diamondGraph4 3) ≠
       ⟨0, zero_mem_An_diamondGraph4_three⟩ := by decide
-  refine ⟨diamondGraph4, diamondGraph4_isAcyclic, zero_mem_An_diamondGraph4_three,
-    lpTwoFn, linearUnitFn, ?_, ?_, ?_⟩
-  · have hlp0 :
+  refine ⟨diamondGraph4, instFintypePaDiamondGraph4, diamondGraph4_isAcyclic,
+    zero_mem_An_diamondGraph4_three, ?_, ?_, ?_, ?_, ?_⟩
+  · exact fun _ ↦ isLocalStructuralFn_lpLocalFn (by norm_num) fun _ ↦ zero_lt_one
+  · exact fun _ ↦ isLocalStructuralFn_linearLocalFn fun _ ↦ zero_lt_one
+  · change (ancestralAgg diamondGraph4_isAcyclic lpTwoFn 3 e₀ : ℝ) = Real.sqrt 2
+    have hlp0 :
         ancestralAgg diamondGraph4_isAcyclic lpTwoFn 0
           (fun k ↦ e₀ ⟨k.1, An_subset_An_of_mem_An zero_mem_An_diamondGraph4_three k.2⟩) = 1 := by
       rw [ancestralAgg_eq]
-      simp only [lpTwoFn, sum_pa_diamondGraph4_zero, e₀, Pi.single_apply, reduceIte,
-        NNReal.coe_one]
+      simp only [lpTwoFn, lpLocalFn_apply, one_mul, sum_pa_diamondGraph4_zero, e₀,
+        Pi.single_apply, reduceIte, NNReal.coe_one]
       norm_num
     have hlp1 :
         ancestralAgg diamondGraph4_isAcyclic lpTwoFn 1
           (fun k ↦ e₀ ⟨k.1, An_subset_An_of_adj (mem_pa_iff.mp one_mem_pa_diamondGraph4_three)
             k.2⟩) = 1 := by
       rw [ancestralAgg_eq]
-      simp only [lpTwoFn, sum_pa_diamondGraph4_one]
+      simp only [lpTwoFn, lpLocalFn_apply, sum_pa_diamondGraph4_one]
       rw [hlp0]
       simp only [e₀, Pi.single_eq_of_ne h1_ne, NNReal.coe_one, NNReal.coe_zero]
       norm_num
@@ -451,29 +464,30 @@ theorem counterexample_lp_air_ne_linear :
           (fun k ↦ e₀ ⟨k.1, An_subset_An_of_adj (mem_pa_iff.mp two_mem_pa_diamondGraph4_three)
             k.2⟩) = 1 := by
       rw [ancestralAgg_eq]
-      simp only [lpTwoFn, sum_pa_diamondGraph4_two]
+      simp only [lpTwoFn, lpLocalFn_apply, sum_pa_diamondGraph4_two]
       rw [hlp0]
       simp only [e₀, Pi.single_eq_of_ne h2_ne, NNReal.coe_one, NNReal.coe_zero]
       norm_num
     rw [ancestralAgg_eq]
-    simp only [lpTwoFn, sum_pa_diamondGraph4_three, hlp1, hlp2, e₀, Pi.single_eq_of_ne h3_ne,
-      NNReal.coe_one, NNReal.coe_zero]
+    simp only [lpTwoFn, lpLocalFn_apply, one_mul, sum_pa_diamondGraph4_three, hlp1, hlp2, e₀,
+      Pi.single_eq_of_ne h3_ne, NNReal.coe_one, NNReal.coe_zero]
     have htwo : ((1 : ℝ) ^ (2 : ℝ) + (1 : ℝ) ^ (2 : ℝ) + (0 : ℝ) ^ (2 : ℝ)) ^ (1 / (2 : ℝ)) =
         Real.sqrt 2 := by
       norm_num [Real.sqrt_eq_rpow]
     rw [htwo, Real.coe_toNNReal _ (Real.sqrt_nonneg _)]
-  · have hlin0 :
+  · change (ancestralAgg diamondGraph4_isAcyclic linearUnitFn 3 e₀ : ℝ) = 2
+    have hlin0 :
         ancestralAgg diamondGraph4_isAcyclic linearUnitFn 0
           (fun k ↦ e₀ ⟨k.1, An_subset_An_of_mem_An zero_mem_An_diamondGraph4_three k.2⟩) = 1 := by
       rw [ancestralAgg_eq]
-      simp only [linearUnitFn, sum_pa_diamondGraph4_zero, e₀, Pi.single_apply, reduceIte,
-        zero_add]
+      simp only [linearUnitFn, linearLocalFn_apply, one_mul, sum_pa_diamondGraph4_zero, e₀,
+        Pi.single_apply, reduceIte, zero_add]
     have hlin1 :
         ancestralAgg diamondGraph4_isAcyclic linearUnitFn 1
           (fun k ↦ e₀ ⟨k.1, An_subset_An_of_adj (mem_pa_iff.mp one_mem_pa_diamondGraph4_three)
             k.2⟩) = 1 := by
       rw [ancestralAgg_eq]
-      simp only [linearUnitFn, sum_pa_diamondGraph4_one]
+      simp only [linearUnitFn, linearLocalFn_apply, one_mul, sum_pa_diamondGraph4_one]
       rw [hlin0]
       simp only [e₀, Pi.single_eq_of_ne h1_ne, add_zero]
     have hlin2 :
@@ -481,12 +495,12 @@ theorem counterexample_lp_air_ne_linear :
           (fun k ↦ e₀ ⟨k.1, An_subset_An_of_adj (mem_pa_iff.mp two_mem_pa_diamondGraph4_three)
             k.2⟩) = 1 := by
       rw [ancestralAgg_eq]
-      simp only [linearUnitFn, sum_pa_diamondGraph4_two]
+      simp only [linearUnitFn, linearLocalFn_apply, one_mul, sum_pa_diamondGraph4_two]
       rw [hlin0]
       simp only [e₀, Pi.single_eq_of_ne h2_ne, add_zero]
     rw [ancestralAgg_eq]
-    simp only [linearUnitFn, sum_pa_diamondGraph4_three, hlin1, hlin2, e₀,
-      Pi.single_eq_of_ne h3_ne, add_zero]
+    simp only [linearUnitFn, linearLocalFn_apply, one_mul, sum_pa_diamondGraph4_three, hlin1,
+      hlin2, e₀, Pi.single_eq_of_ne h3_ne, add_zero]
     norm_num
   · intro h
     have hsq := congr_arg (fun t : ℝ ↦ t ^ 2) h
@@ -497,6 +511,8 @@ end Erratum2
 /-! ### 3. Erratum 3: Algorithm 1 (`alg:findF`) Requires `α`-Powered Updates -/
 
 section Erratum3
+
+open MeasureTheory ProbabilityTheory
 
 private def edgeGraph2 : Digraph (Fin 2) :=
   ⟨fun u v ↦ u = 0 ∧ v = 1⟩
@@ -534,7 +550,7 @@ private lemma sum_pa_edgeGraph2_one {M : Type*} [AddCommMonoid M]
 
 private noncomputable def edgeLinearUnitFn (i : Fin 2) (x : pa edgeGraph2 i → ℝ≥0) (z : ℝ≥0) :
     ℝ≥0 :=
-  (∑ u : pa edgeGraph2 i, x u) + z
+  linearLocalFn (fun _ : pa edgeGraph2 i ↦ (1 : ℝ≥0)) x z
 
 private lemma edgeLinearUnitFn_agg_zero :
     ancestralAgg edgeGraph2_isAcyclic edgeLinearUnitFn 1
@@ -543,18 +559,20 @@ private lemma edgeLinearUnitFn_agg_zero :
   rw [ancestralAgg_eq]
   have h10 : (⟨1, self_mem_An edgeGraph2 1⟩ : An edgeGraph2 1) ≠
       ⟨0, zero_mem_An_edgeGraph2_one⟩ := by decide
-  simp only [edgeLinearUnitFn, sum_pa_edgeGraph2_one, Pi.single_eq_of_ne h10, add_zero]
+  simp only [edgeLinearUnitFn, linearLocalFn_apply, one_mul, sum_pa_edgeGraph2_one,
+    Pi.single_eq_of_ne h10, add_zero]
   rw [ancestralAgg_eq]
-  simp [edgeLinearUnitFn, sum_pa_edgeGraph2_zero, Pi.single_apply]
+  simp [edgeLinearUnitFn, linearLocalFn_apply, sum_pa_edgeGraph2_zero, Pi.single_apply]
 
 private lemma edgeLinearUnitFn_agg_one :
     ancestralAgg edgeGraph2_isAcyclic edgeLinearUnitFn 1
       (Pi.single ⟨1, self_mem_An edgeGraph2 1⟩ 1) = 1 := by
   classical
   rw [ancestralAgg_eq]
-  simp only [edgeLinearUnitFn, sum_pa_edgeGraph2_one, Pi.single_apply, reduceIte]
+  simp only [edgeLinearUnitFn, linearLocalFn_apply, one_mul, sum_pa_edgeGraph2_one,
+    Pi.single_apply, reduceIte]
   rw [ancestralAgg_eq]
-  simp [edgeLinearUnitFn, sum_pa_edgeGraph2_zero]
+  simp [edgeLinearUnitFn, linearLocalFn_apply, sum_pa_edgeGraph2_zero]
 
 private lemma AnFinset_edgeGraph2_inter :
     AnFinset edgeGraph2 0 ∩ AnFinset edgeGraph2 1 = {0} := by
@@ -567,54 +585,244 @@ private lemma AnFinset_edgeGraph2_inter :
     · exact h.symm
     · exact absurd h (edgeGraph2_isAcyclic.not_transGen_symm (TransGen.single ⟨rfl, rfl⟩))
 
-/-- **Erratum 3 counterexample (Algorithm  line 441 and Proposition
- lines 480–483)**:
-On `0 → 1` (`V = Fin 2`) with unit linear weights and tail index `α = 2`, the standardized AIR
-entry is `F̃_{0,1} = 1 / √2` and `Γ*_{1,0} = ∑_{h ∈ An(0) ∩ An(1)} F̃_{h,1}^2 = 1 / 2`. At root
-node `j = 0` (`an(0) = ∅`), the unpowered update `Γ*_{1,0} - 0 = 1 / 2` disagrees with `F̃_{0,1}`,
-whereas the `α`-powered update `(Γ*_{1,0} - 0)^(1 / 2)` recovers `1 / √2`. -/
+private lemma AnFinset_edgeGraph2_one : AnFinset edgeGraph2 1 = {0, 1} := by
+  ext h
+  simp only [mem_AnFinset_iff, mem_An_iff, Finset.mem_insert, Finset.mem_singleton]
+  fin_cases h
+  · exact iff_of_true (ReflTransGen.single ⟨rfl, rfl⟩) (Or.inl rfl)
+  · exact iff_of_true ReflTransGen.refl (Or.inr rfl)
+
+private lemma an_edgeGraph2_zero : an edgeGraph2 0 = ∅ := by
+  ext h
+  simp only [mem_an_iff, Set.mem_empty_iff_false, iff_false]
+  intro htrans
+  have hle : h ∈ An edgeGraph2 0 := mem_An_iff.mpr htrans.to_reflTransGen
+  have hne : h ≠ 0 := fun heq ↦ edgeGraph2_isAcyclic.not_transGen_self 0 (heq ▸ htrans)
+  fin_cases h
+  · exact hne rfl
+  · rcases reflTransGen_iff_eq_or_transGen.mp (mem_An_iff.mp hle) with h | h
+    · exact absurd h.symm (by decide)
+    · exact edgeGraph2_isAcyclic.not_transGen_symm (TransGen.single ⟨rfl, rfl⟩) h
+
+private lemma nullSingletonClass_pareto2 :
+    NullSingletonClass (ProbabilityTheory.paretoMeasure (1 : ℝ) 2) := by
+  refine ⟨fun x ↦ ?_⟩
+  have hac : ProbabilityTheory.paretoMeasure (1 : ℝ) 2 ≪ volume := by
+    rw [TauCeti.Probability.paretoMeasure_eq_withDensity_ofReal]
+    exact withDensity_absolutelyContinuous volume _
+  exact hac (measure_singleton x)
+
+private lemma nullSingletonClass_add_indep {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {Y Z : Ω → ℝ} (hY : Measurable Y)
+    (hZ : Measurable Z) (hind : IndepFun Y Z μ) [NullSingletonClass (μ.map Z)] :
+    NullSingletonClass (μ.map (Y + Z)) := by
+  refine ⟨fun c ↦ ?_⟩
+  have hYZ : Measurable (fun ω ↦ (Y ω, Z ω)) := hY.prodMk hZ
+  have hset_eq : (Y + Z) ⁻¹' {c} = (fun ω ↦ (Y ω, Z ω)) ⁻¹' {p : ℝ × ℝ | p.1 + p.2 = c} := by
+    ext ω; simp
+  have hmeas_diag : MeasurableSet {p : ℝ × ℝ | p.1 + p.2 = c} :=
+    measurableSet_eq_fun (measurable_fst.add measurable_snd) measurable_const
+  rw [Measure.map_apply (hY.add hZ) (measurableSet_singleton c), hset_eq,
+    ← Measure.map_apply hYZ hmeas_diag,
+    hind.map_prod_eq_prod_map_map hY.aemeasurable hZ.aemeasurable,
+    Measure.prod_apply hmeas_diag]
+  have hzero : (fun y ↦ (μ.map Z) (Prod.mk y ⁻¹' {p : ℝ × ℝ | p.1 + p.2 = c})) = fun _ ↦ 0 := by
+    funext y
+    have hpre : Prod.mk y ⁻¹' {p : ℝ × ℝ | p.1 + p.2 = c} = {c - y} := by
+      ext z; simp [eq_sub_iff_add_eq']
+    rw [hpre, measure_singleton]
+  rw [hzero, lintegral_zero]
+
+private noncomputable def edgeNoise (i : Fin 2) (ω : Fin 2 → ℝ) : ℝ≥0 :=
+  Real.toNNReal (ω i)
+
+private noncomputable def edgeVar : Fin 2 → (Fin 2 → ℝ) → ℝ≥0
+  | 0, ω => edgeNoise 0 ω
+  | 1, ω => edgeNoise 0 ω + edgeNoise 1 ω
+
+private lemma edge_iid_noise :
+    ProbabilityTheory.IsIIDSample (fun i (ω : Fin 2 → ℝ) ↦ (edgeNoise i ω : ℝ))
+      (ProbabilityTheory.paretoMeasure 1 2)
+      (Measure.pi fun _ : Fin 2 ↦ ProbabilityTheory.paretoMeasure 1 2) := by
+  let ν : Measure ℝ := ProbabilityTheory.paretoMeasure 1 2
+  let μ : Measure (Fin 2 → ℝ) := Measure.pi fun _ : Fin 2 ↦ ν
+  have hν : IsProbabilityMeasure ν :=
+    ProbabilityTheory.isProbabilityMeasure_paretoMeasure zero_lt_one (by norm_num)
+  have hcoord : ProbabilityTheory.IsIIDSample (fun (i : Fin 2) (ω : Fin 2 → ℝ) ↦ ω i) ν μ := by
+    rw [ProbabilityTheory.isIIDSample_iff]
+    refine ⟨ProbabilityTheory.iIndepFun_pi (X := fun _ : Fin 2 ↦ (id : ℝ → ℝ))
+        fun _ ↦ aemeasurable_id,
+      fun i ↦ measurable_pi_apply i,
+      fun i ↦ ?_⟩
+    simp [μ, Measure.pi_map_eval]
+  let φ : ℝ → ℝ := fun x ↦ (Real.toNNReal x : ℝ)
+  have hφ_meas : Measurable φ :=
+    NNReal.continuous_coe.measurable.comp (measurable_id.max measurable_const).subtype_mk
+  have hcomp := hcoord.comp_measurable hφ_meas
+  have hmap_ν : Measure.map φ ν = ν := by
+    have hae : φ =ᶠ[ae ν] id := by
+      filter_upwards [TauCeti.Probability.ae_paretoMeasure_mem_Ici 1 2] with x hx
+      have hx0 : 0 ≤ x := zero_le_one.trans hx
+      dsimp only [φ, id_eq]
+      exact Real.coe_toNNReal x hx0
+    rw [Measure.map_congr hae, Measure.map_id]
+  simpa only [φ, edgeNoise, Function.comp_def, hmap_ν] using hcomp
+
+private lemma edge_rv_noise (i : Fin 2) :
+    IsRVPos (Measure.pi fun _ : Fin 2 ↦ ProbabilityTheory.paretoMeasure 1 2)
+      (fun ω ↦ (edgeNoise i ω : ℝ)) 2 := by
+  let ν : Measure ℝ := ProbabilityTheory.paretoMeasure 1 2
+  let μ : Measure (Fin 2 → ℝ) := Measure.pi fun _ : Fin 2 ↦ ν
+  have hν : IsProbabilityMeasure ν :=
+    ProbabilityTheory.isProbabilityMeasure_paretoMeasure zero_lt_one (by norm_num)
+  have hiid := edge_iid_noise
+  rw [isRVPos_iff_exists_slowlyVarying]
+  refine ⟨by norm_num, hiid.measurable i, fun _ ↦ NNReal.coe_nonneg _, fun _ ↦ 1,
+    Asymptotics.isSlowlyVarying_const zero_lt_one, ?_⟩
+  have heq : (fun x ↦ μ.real {ω | x < (edgeNoise i ω : ℝ)}) =ᶠ[atTop]
+      fun x : ℝ ↦ 1 * x ^ (-(2 : ℝ)) := by
+    filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
+    have hpre : {ω : Fin 2 → ℝ | x < (edgeNoise i ω : ℝ)} =
+        (fun ω ↦ (edgeNoise i ω : ℝ)) ⁻¹' Set.Ioi x := rfl
+    rw [hpre, measureReal_def, ← Measure.map_apply (hiid.measurable i) measurableSet_Ioi,
+      hiid.map_eq i, ← Set.compl_Iic, prob_compl_eq_one_sub measurableSet_Iic,
+      ENNReal.toReal_sub_of_le prob_le_one ENNReal.one_ne_top, ENNReal.toReal_one,
+      ← measureReal_def, ← ProbabilityTheory.cdf_eq_real,
+      TauCeti.Probability.cdf_paretoMeasure_eq zero_lt_one (by norm_num) x,
+      ite_eq_right (fun hlt ↦ absurd hlt (not_lt.mpr hx))]
+    have hx0 : 0 < x := zero_lt_one.trans_le hx
+    rw [sub_sub_cancel, one_div, Real.inv_rpow hx0.le, Real.rpow_neg hx0.le, one_mul]
+  exact Filter.EventuallyEq.isEquivalent heq
+
+/-- **Erratum 3 counterexample (Algorithm 1 line 441 and Proposition 10 lines 480–483)**:
+On an explicit `HTHSCM` over `0 → 1` (`V = Fin 2`) with unit linear weights and tail index
+`α = 2` (`Pareto(1, 2)` noise), `F̃_{0,1} = 1 / √2` and `Γ*_{1,0} = 1 / 2`. At root node `j = 0`
+(`an(0) = ∅`), the unpowered Algorithm 1 recursion `recoverStdAirFromCTC 1 Γ*` produces
+`1 / 2 ≠ F̃_{0,1}`, whereas the `α`-powered recursion `recoverStdAirFromCTC α Γ*` recovers
+`F̃_{0,1}`. -/
 theorem counterexample_alg_unpowered_update :
-    ∃ (D : Digraph (Fin 2)) (hD : D.IsAcyclic)
-      (h01 : (0 : Fin 2) ∈ An D 1) (h11 : (1 : Fin 2) ∈ An D 1)
-      (f : ∀ i : Fin 2, (pa D i → ℝ≥0) → ℝ≥0 → ℝ≥0),
-      let F01 : ℝ := (ancestralAgg hD f 1 (Pi.single ⟨0, h01⟩ 1) : ℝ)
-      let F11 : ℝ := (ancestralAgg hD f 1 (Pi.single ⟨1, h11⟩ 1) : ℝ)
-      let Ftilde01 : ℝ := F01 / (F01 ^ (2 : ℝ) + F11 ^ (2 : ℝ)) ^ (1 / (2 : ℝ))
-      let gamma10 : ℝ :=
-        ∑ h ∈ AnFinset D 0 ∩ AnFinset D 1,
-          (by
-            classical
-            exact if hh : h ∈ An D 1 then
-              ((ancestralAgg hD f 1 (Pi.single ⟨h, hh⟩ 1) : ℝ) /
-                (F01 ^ (2 : ℝ) + F11 ^ (2 : ℝ)) ^ (1 / (2 : ℝ))) ^ (2 : ℝ)
-            else 0)
-      Ftilde01 = 1 / Real.sqrt 2 ∧
-      gamma10 = 1 / 2 ∧
-      gamma10 - 0 ≠ Ftilde01 ∧
-      (gamma10 - 0) ^ (1 / (2 : ℝ)) = Ftilde01 := by
-  refine ⟨edgeGraph2, edgeGraph2_isAcyclic, zero_mem_An_edgeGraph2_one,
-    self_mem_An edgeGraph2 1, edgeLinearUnitFn, ?_⟩
-  dsimp only
-  rw [AnFinset_edgeGraph2_inter, Finset.sum_singleton]
-  split_ifs with h0
-  swap
-  · exact absurd zero_mem_An_edgeGraph2_one h0
-  rw [edgeLinearUnitFn_agg_zero, edgeLinearUnitFn_agg_one, NNReal.coe_one]
-  have hden : ((1 : ℝ) ^ (2 : ℝ) + (1 : ℝ) ^ (2 : ℝ)) ^ (1 / (2 : ℝ)) = Real.sqrt 2 := by
-    norm_num [Real.sqrt_eq_rpow]
-  have hFtilde : (1 : ℝ) / ((1 : ℝ) ^ (2 : ℝ) + (1 : ℝ) ^ (2 : ℝ)) ^ (1 / (2 : ℝ)) =
-      1 / Real.sqrt 2 := by rw [hden]
-  have hgamma : ((1 : ℝ) / Real.sqrt 2) ^ (2 : ℝ) = 1 / 2 := by
-    rw [Real.rpow_two, div_pow, one_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-  refine ⟨hFtilde, ?_, ?_, ?_⟩
-  · rw [hFtilde, hgamma]
-  · rw [hFtilde, hgamma]
-    intro h
-    have hsq := congr_arg (fun t : ℝ ↦ t ^ 2) h
-    norm_num [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)] at hsq
-  · rw [hFtilde, hgamma, sub_zero, ← Real.sqrt_eq_rpow,
-      Real.sqrt_div (by norm_num : (0 : ℝ) ≤ 1), Real.sqrt_one]
+    ∃ M : HTHSCM (Fin 2) (Fin 2 → ℝ)
+        (Measure.pi fun _ : Fin 2 ↦ ProbabilityTheory.paretoMeasure 1 2),
+      M.α = 2 ∧
+      an M.D 0 = ∅ ∧
+      M.stdAirMatrix 0 1 = 1 / Real.sqrt 2 ∧
+      M.stdCTCMatrix 1 0 = 1 / 2 ∧
+      recoverStdAirFromCTC 1 M.stdCTCMatrix 0 1 = 1 / 2 ∧
+      recoverStdAirFromCTC 1 M.stdCTCMatrix 0 1 ≠ M.stdAirMatrix 0 1 ∧
+      recoverStdAirFromCTC M.α M.stdCTCMatrix 0 1 = M.stdAirMatrix 0 1 := by
+  classical
+  let ν : Measure ℝ := ProbabilityTheory.paretoMeasure 1 2
+  let μ : Measure (Fin 2 → ℝ) := Measure.pi fun _ : Fin 2 ↦ ν
+  have hν : IsProbabilityMeasure ν :=
+    ProbabilityTheory.isProbabilityMeasure_paretoMeasure zero_lt_one (by norm_num)
+  have hiid := edge_iid_noise
+  have hμ : IsProbabilityMeasure μ := hiid.isProbabilityMeasure_left
+  let M : HTHSCM (Fin 2) (Fin 2 → ℝ) μ :=
+    { D := edgeGraph2
+      acyclic := edgeGraph2_isAcyclic
+      nonempty := inferInstance
+      α := 2
+      α_pos := by norm_num
+      noiseLaw := ν
+      ε := edgeNoise
+      iid_ε := hiid
+      rv_ε := edge_rv_noise
+      f := edgeLinearUnitFn
+      local_fn := fun _ ↦ isLocalStructuralFn_linearLocalFn fun _ ↦ zero_lt_one
+      X := edgeVar
+      structural_eq := by
+        intro i ω
+        fin_cases i
+        · change edgeVar 0 ω = edgeLinearUnitFn 0 _ (edgeNoise 0 ω)
+          simp only [edgeVar, edgeLinearUnitFn, linearLocalFn_apply, one_mul,
+            sum_pa_edgeGraph2_zero, zero_add]
+        · change edgeVar 1 ω = edgeLinearUnitFn 1 _ (edgeNoise 1 ω)
+          simp only [edgeVar, edgeLinearUnitFn, linearLocalFn_apply, one_mul,
+            sum_pa_edgeGraph2_one]
+      continuous_cdf := by
+        intro i
+        have hmeas_ε : ∀ k : Fin 2, Measurable (fun ω : Fin 2 → ℝ ↦ (edgeNoise k ω : ℝ)) :=
+          hiid.measurable
+        fin_cases i
+        · change Continuous (ProbabilityTheory.cdf (μ.map fun ω ↦ (edgeVar 0 ω : ℝ)))
+          rw [show (μ.map fun ω ↦ (edgeVar 0 ω : ℝ)) = ν from hiid.map_eq 0]
+          have : NullSingletonClass ν := nullSingletonClass_pareto2
+          exact Measure.continuous_cdf_of_noAtoms ν
+        · change Continuous (ProbabilityTheory.cdf (μ.map fun ω ↦ (edgeVar 1 ω : ℝ)))
+          have hfun1 : (fun ω : Fin 2 → ℝ ↦ (edgeVar 1 ω : ℝ)) =
+              (fun ω ↦ (edgeNoise 0 ω : ℝ)) + (fun ω ↦ (edgeNoise 1 ω : ℝ)) := by
+            ext ω; simp [edgeVar]
+          have hind01 : IndepFun (fun ω ↦ (edgeNoise 0 ω : ℝ))
+              (fun ω ↦ (edgeNoise 1 ω : ℝ)) μ :=
+            hiid.iIndepFun.indepFun (show (0 : Fin 2) ≠ 1 by decide)
+          have hnull1 : NullSingletonClass (μ.map fun ω ↦ (edgeNoise 1 ω : ℝ)) := by
+            rw [hiid.map_eq 1]; exact nullSingletonClass_pareto2
+          rw [hfun1]
+          have hnull_sum : NullSingletonClass (μ.map ((fun ω ↦ (edgeNoise 0 ω : ℝ)) +
+              (fun ω ↦ (edgeNoise 1 ω : ℝ)))) :=
+            nullSingletonClass_add_indep (hmeas_ε 0) (hmeas_ε 1) hind01
+          exact Measure.continuous_cdf_of_noAtoms _ }
+  have hair01 : M.airMatrix 0 1 = 1 := by
+    rw [M.airMatrix_of_mem_An zero_mem_An_edgeGraph2_one]
+    change (ancestralAgg edgeGraph2_isAcyclic edgeLinearUnitFn 1
+      (Pi.single ⟨0, zero_mem_An_edgeGraph2_one⟩ 1) : ℝ) = 1
+    rw [edgeLinearUnitFn_agg_zero, NNReal.coe_one]
+  have hair11 : M.airMatrix 1 1 = 1 := by
+    rw [M.airMatrix_of_mem_An (self_mem_An edgeGraph2 1)]
+    change (ancestralAgg edgeGraph2_isAcyclic edgeLinearUnitFn 1
+      (Pi.single ⟨1, self_mem_An edgeGraph2 1⟩ 1) : ℝ) = 1
+    rw [edgeLinearUnitFn_agg_one, NNReal.coe_one]
+  have hstd01_rpow : M.stdAirMatrix 0 1 ^ (2 : ℝ) = 1 / 2 := by
+    rw [show (2 : ℝ) = M.α from rfl, M.stdAirMatrix_rpow_eq_div 0 1,
+      M.sum_airMatrix_rpow_eq_finset_An 1, AnFinset_edgeGraph2_one, Finset.sum_pair (by decide),
+      hair01, hair11]
+    norm_num
+  have hstd01 : M.stdAirMatrix 0 1 = 1 / Real.sqrt 2 := by
+    have hsq : M.stdAirMatrix 0 1 ^ 2 = (1 / Real.sqrt 2) ^ 2 := by
+      rw [← Real.rpow_two, hstd01_rpow, div_pow, one_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+    exact (sq_eq_sq₀ (M.stdAirMatrix_nonneg 0 1) (by positivity)).mp hsq
+  have hctc10 : M.stdCTCMatrix 1 0 = 1 / 2 := by
+    rw [M.stdCTCMatrix_apply, M.stdCTC_eq_sum_stdAirMatrix_rpow]
+    change ∑ h ∈ AnFinset edgeGraph2 0 ∩ AnFinset edgeGraph2 1, M.stdAirMatrix h 1 ^ (2 : ℝ) = 1 / 2
+    rw [AnFinset_edgeGraph2_inter, Finset.sum_singleton, hstd01_rpow]
+  have hunpow : recoverStdAirFromCTC 1 M.stdCTCMatrix 0 1 = 1 / 2 := by
+    rw [M.recoverStdAirFromCTC_one_apply_stdCTCMatrix 0 1]
+    exact hstd01_rpow
+  refine ⟨M, rfl, an_edgeGraph2_zero, hstd01, hctc10, hunpow, ?_,
+    M.recoverStdAirFromCTC_apply_stdCTCMatrix 0 1⟩
+  rw [hunpow, hstd01]
+  intro h
+  have hsq := congr_arg (fun t : ℝ ↦ t ^ 2) h
+  norm_num [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)] at hsq
 
 end Erratum3
+
+/-! ### 4. Erratum 4: Zero Edge Weights Violate Definition 1 Property 2 -/
+
+section Erratum4
+
+/-- **Erratum 4 counterexample (Section 3.2 Examples 1–3, `main.tex` lines 244, 271, 298)**:
+When a parent edge weight vanishes (`c = 0`), none of `linearLocalFn c`, `maxLinearLocalFn c`,
+or `lpLocalFn p c` (`p > 0`) vanishes only at the origin (`Definition 1`, Property 2), so
+`IsLocalStructuralFn` fails. -/
+theorem counterexample_zero_weight_not_localStructuralFn {p : ℝ} (hp : 0 < p) :
+    let c : Fin 1 → ℝ≥0 := 0
+    ¬ IsLocalStructuralFn (linearLocalFn c) ∧
+    ¬ IsLocalStructuralFn (maxLinearLocalFn c) ∧
+    ¬ IsLocalStructuralFn (lpLocalFn p c) := by
+  dsimp only
+  let x : Fin 1 → ℝ≥0 := Pi.single 0 1
+  have hx0 : x ≠ 0 := by
+    intro h
+    have := congr_fun h 0
+    simp [x] at this
+  refine ⟨fun hf ↦ hx0 ((hf.vanish_iff_zero x 0).mp ?_).1,
+    fun hf ↦ hx0 ((hf.vanish_iff_zero x 0).mp ?_).1,
+    fun hf ↦ hx0 ((hf.vanish_iff_zero x 0).mp ?_).1⟩
+  · simp [linearLocalFn_apply]
+  · simp [maxLinearLocalFn_apply]
+  · simp [lpLocalFn_apply, Real.zero_rpow hp.ne', Real.zero_rpow (inv_ne_zero hp.ne')]
+
+end Erratum4
 
 end Papers.arxiv_2604_04118

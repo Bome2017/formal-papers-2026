@@ -61,11 +61,11 @@ any multiplicative submonoid $S \subseteq R$ satisfying $S \cap Z(R) = \emptyset
 
 ## Source correspondence
 
-* `\label{j2}` (`Z-Noetherian_Ring.tex`, lines 144–159):
+* Lemma 2.7 (`Z-Noetherian_Ring.tex`, lines 147–159):
   `Ideal.infIrred_iff_of_subset_zeroDivisors`,
   `Ideal.isPrimary_of_infIrred_of_subset_zeroDivisors`,
   `Ideal.isPrimary_of_inter_irred_of_subset_zeroDivisors`.
-* `\label{sp}` (`Z-Noetherian_Ring.tex`, lines 163–172):
+* Theorem 2.8 (`Z-Noetherian_Ring.tex`, lines 163–172):
   `Ideal.isPrime_of_coe_eq_zeroDivisors`,
   `Ideal.exists_finset_inf_isPrimary_of_subset_zeroDivisors`,
   `Ideal.exists_primary_decomposition_of_subset_zeroDivisors`,
@@ -76,7 +76,7 @@ any multiplicative submonoid $S \subseteq R$ satisfying $S \cap Z(R) = \emptyset
   `Ideal.not_isPrime_bot_zmod_four`,
   `Ideal.primary_decomposition_bot_zmod_four`,
   `Ideal.exists_finset_inf_isPrimary_bot_zmod_four`.
-* Section 2 Localization Theorem (`Z-Noetherian_Ring.tex`, lines 180–189):
+* Theorem 2.10 (localization, `Z-Noetherian_Ring.tex`, lines 180–189):
   `IsLocalization.mk'_mem_zeroDivisors_iff`,
   `IsLocalization.algebraMap_mem_zeroDivisors_iff`,
   `IsLocalization.zeroDivisors_eq`,
@@ -88,15 +88,16 @@ any multiplicative submonoid $S \subseteq R$ satisfying $S \cap Z(R) = \emptyset
 
 ## Formalization notes
 
-* Proof-step note on `\label{sp}` (`arXiv:2610.16178v1`, line 171): the theorem statement holds
-  unconditionally (`Ideal.exists_finset_inf_isPrimary_of_subset_zeroDivisors`), whereas the
-  intermediate assertion that $I \subsetneq K$ forces $I \subsetneq K \cap Z(R)$ need not hold
-  (counterexample on $\mathbb{Q}[x, y]/(x^2, x y)$ in
+* Proof-step note on Theorem 2.8 (`Z-Noetherian_Ring.tex`, line 171, `arXiv:2610.16178v1`): the
+  theorem statement holds unconditionally
+  (`Ideal.exists_finset_inf_isPrimary_of_subset_zeroDivisors`), whereas the intermediate assertion
+  that $I \subsetneq K$ forces $I \subsetneq K \cap Z(R)$ need not hold (counterexample on
+  $\mathbb{Q}[x, y]/(x^2, x y)$ in
   `Ring.primary_decomposition_inter_zeroDivisors_eq_self_witness`; see
   `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.«arxiv_2610_16178»
 

@@ -31,32 +31,36 @@ unconditional non-vacuity witnesses under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.22218».hyperbolicCoreQuantity`, `shiftedHyperbolicCore`:
+* `Papers.arxiv_2603_22218.hyperbolicCoreQuantity`, `shiftedHyperbolicCore`:
   the hyperbolic core quantity `p * q - κ` and its shifted-center form `(p - x₀) * (q - y₀) - κ`.
-* `Papers.«arxiv-2603.22218».normalizeLinearEquiv`, `normalizeToRectangularEquiv`,
+* `Papers.arxiv_2603_22218.normalizeLinearEquiv`, `normalizeToRectangularEquiv`,
   `lem_affine_normalize`, `isopticHyperbola_affine_normalize`:
   explicit affine equivalence normalizing a hyperbola (and in particular an isoptic hyperbola) with
   center `C` and asymptote directions `(d.u, d.v)` to rectangular form `x * y = κ`.
-* `Papers.«arxiv-2603.22218».parallelogramArea`, `asympProj1`, `asympProj2`, `projectedArea1`,
+* `Papers.arxiv_2603_22218.parallelogramArea`, `asympProj1`, `asympProj2`, `projectedArea1`,
   `projectedArea2`, `asympSymmetricArea`:
   asymptotic projections and asymptotic symmetric area `S_{P, A}`.
-* `Papers.«arxiv-2603.22218».prop_one_sided_determinacy`:
+* `Papers.arxiv_2603_22218.prop_one_sided_determinacy`:
   one-sided determinacy `S_{P, A} * S_{P, B} = S(P, A₁) * S(P, B₁) = S(P, A₂) * S(P, B₂)`.
-* `Papers.«arxiv-2603.22218».hyperbolicPower`, `thm_hyperbolic_power`,
+* `Papers.arxiv_2603_22218.hyperbolicPower`, `thm_hyperbolic_power`,
   `thm_hyperbolic_power_of_pos`, `hyperbolicPower_convention_secant_exists`,
   `hyperbolicPower_convention_line_independent`, `hyperbolicPower_convention_sign_classification`,
   `hyperbolicPower_real_tangent_exists`:
   power theorem for hyperbolas `S_{P, A} * S_{P, B} = |κ| * |p * q - κ|`, the three power
   conventions, and real tangent existence.
-* `Papers.«arxiv-2603.22218».shiftedHyperbolicPower`, `shiftedHyperbolicCore_sub_eq`,
+* `Papers.arxiv_2603_22218.shiftedHyperbolicPower`, `shiftedHyperbolicCore_sub_eq`,
   `thm_hyperbolic_radical_axis`, `thm_hyperbolic_radical_axis_chord`,
-  `thm_hyperbolic_radical_center`, `existsUnique_hyperbolic_radical_center`:
+  `thm_hyperbolic_radical_center`, `existsUnique_hyperbolic_radical_center`,
+  `hyperbolicCoreAlong`, `hyperbolicPowerAlong`, `thm_hyperbolic_radical_axis_refDirections`,
+  `thm_hyperbolic_radical_axis_chord_refDirections`, `thm_hyperbolic_radical_center_refDirections`,
+  `existsUnique_hyperbolic_radical_center_refDirections`:
   radical axis, common-chord characterization, concurrency, and unique radical center for
-  hyperbolas with parallel asymptotes.
-* `Papers.«arxiv-2603.22218».erratum_radical_axis_unequal_kappa_example`:
+  hyperbolas with asymptotes parallel to the coordinate axes or arbitrary `d : RefDirections`.
+* `Papers.arxiv_2603_22218.erratum_radical_axis_unequal_kappa_example`:
   concrete witness showing that on the common chord of two intersecting hyperbolas with
   `|κ₁| ≠ |κ₂|`, the core quantities agree while `shiftedHyperbolicPower` disagrees.
-* `Papers.«arxiv-2603.22218».hyperbolicPower_nonvacuity`:
+* `Papers.arxiv_2603_22218.hyperbolicPower_nonvacuity`,
+  `Papers.arxiv_2603_22218.hyperbolicPower_refDirections_nonvacuity`:
   concrete non-degenerate witnesses for affine normalization of isoptic hyperbolas, the hyperbolic
   power theorem, the common-chord radical axis theorem, and the unique radical center theorem.
 
@@ -64,29 +68,34 @@ unconditional non-vacuity witnesses under standard Lean axioms.
 
 Citing `affine-angles-acr.tex` (`arXiv:2603.22218v1`):
 
-* Convention (lines 1555–1568): `hyperbolicPower_convention_secant_exists`,
+* Convention (`affine-angles-acr.tex:1555-1568`): `hyperbolicPower_convention_secant_exists`,
   `hyperbolicPower_convention_line_independent`, `hyperbolicPower_convention_sign_classification`.
-* Definition `\label{def:hyperbolic-core-quantity}` (lines 1583–1592): `hyperbolicCoreQuantity`,
-  `shiftedHyperbolicCore`.
-* Lemma `\label{lem:affine-normalize}` (lines 1594–1604): `normalizeToRectangularEquiv`,
-  `lem_affine_normalize`, `isopticHyperbola_affine_normalize`.
-* Definition `\label{def:projection-area}` (lines 1606–1621): `parallelogramArea`, `asympProj1`,
-  `asympProj2`, `projectedArea1`, `projectedArea2`, `asympSymmetricArea`.
-* Proposition `\label{prop:one-sided-determinacy}` (lines 1623–1681):
+* Definition 7 (Hyperbolic core quantity, `affine-angles-acr.tex:1583-1592`):
+  `hyperbolicCoreQuantity`, `shiftedHyperbolicCore`, `hyperbolicCoreAlong`.
+* Lemma 5 (Normalization to a rectangular hyperbola, `affine-angles-acr.tex:1594-1604`):
+  `normalizeToRectangularEquiv`, `lem_affine_normalize`, `isopticHyperbola_affine_normalize`.
+* Definition 8 (Asymptotic symmetric area, `affine-angles-acr.tex:1606-1621`):
+  `parallelogramArea`, `asympProj1`, `asympProj2`, `projectedArea1`, `projectedArea2`,
+  `asympSymmetricArea`.
+* Proposition 9 (One-sided determinacy, `affine-angles-acr.tex:1623-1681`):
   `prop_one_sided_determinacy`.
-* Theorem `\label{thm:hyperbolic-power}` & Remark (lines 1719–1828): `hyperbolicPower`,
+* Theorem 6.1 & Remark 13 (`affine-angles-acr.tex:1719-1828`): `hyperbolicPower`,
   `thm_hyperbolic_power`, `thm_hyperbolic_power_of_pos`, `hyperbolicPower_real_tangent_exists`.
-* Theorem `\label{thm:hyperbolic-radical-axis}` (lines 1831–1857): `shiftedHyperbolicPower`,
-  `thm_hyperbolic_radical_axis`, `thm_hyperbolic_radical_axis_chord`.
-* Theorem `\label{thm:hyperbolic-radical-center}` (lines 1898–1921):
-  `thm_hyperbolic_radical_center`, `existsUnique_hyperbolic_radical_center`.
+* Theorem 6.2 (Hyperbolic radical axis, `affine-angles-acr.tex:1831-1857`):
+  `shiftedHyperbolicPower`, `thm_hyperbolic_radical_axis`, `thm_hyperbolic_radical_axis_chord`,
+  `hyperbolicPowerAlong`, `thm_hyperbolic_radical_axis_refDirections`,
+  `thm_hyperbolic_radical_axis_chord_refDirections`.
+* Theorem 6.3 (Hyperbolic radical center, `affine-angles-acr.tex:1898-1921`):
+  `thm_hyperbolic_radical_center`, `existsUnique_hyperbolic_radical_center`,
+  `thm_hyperbolic_radical_center_refDirections`,
+  `existsUnique_hyperbolic_radical_center_refDirections`.
 
 ## Formalization notes
 
-See `Papers/arxiv-2603.22218/README.md` (`## Formalization Notes`, item 4: radical axis and
-radical center equality for `shiftedHyperbolicPower` requires `|κ₁| = |κ₂|`, whereas equality of
-`shiftedHyperbolicCore` holds unconditionally; witnessed by
-`erratum_radical_axis_unequal_kappa_example`).
+See `README.md` (`## Formalization Notes`, items 4–5: radical axis and radical center equality
+for `shiftedHyperbolicPower` requires `|κ₁| = |κ₂|`, whereas equality of `shiftedHyperbolicCore`
+holds unconditionally, witnessed by `erratum_radical_axis_unequal_kappa_example`; `|κ|` factor for
+negative `κ` in Theorem 6.1; sharp tangent existence condition `κ * (p * q - κ) < 0`).
 -/
 
 public section
@@ -199,8 +208,7 @@ def normalizeToRectangularEquiv (C : Plane) (d : RefDirections) : Plane ≃ᵃ[�
 theorem normalizeToRectangularEquiv_apply (C : Plane) (d : RefDirections) (X : Plane) :
     normalizeToRectangularEquiv C d X =
       mkPt (Projectivization.detFinTwo (X - C) d.v / Projectivization.detFinTwo d.u d.v)
-        (Projectivization.detFinTwo d.u (X - C) / Projectivization.detFinTwo d.u d.v) := by
-  rfl
+        (Projectivization.detFinTwo d.u (X - C) / Projectivization.detFinTwo d.u d.v) := by rfl
 
 /-- Inverse action of `normalizeToRectangularEquiv`. -/
 theorem normalizeToRectangularEquiv_symm_apply (C : Plane) (d : RefDirections) (Y : Plane) :
@@ -208,8 +216,8 @@ theorem normalizeToRectangularEquiv_symm_apply (C : Plane) (d : RefDirections) (
   change C + (Y 0 • d.u + Y 1 • d.v) = C + Y 0 • d.u + Y 1 • d.v
   rw [add_assoc]
 
-/-- Lemma (`\label{lem:affine-normalize}`): `normalizeToRectangularEquiv C d` sends the center `C`
-to `(0, 0)`, maps the asymptote lines `C + ℝ • d.u` and `C + ℝ • d.v` to the coordinate axes,
+/-- Lemma 5 (`affine-angles-acr.tex:1594-1604`): `normalizeToRectangularEquiv C d` sends the center
+`C` to `(0, 0)`, maps the asymptote lines `C + ℝ • d.u` and `C + ℝ • d.v` to the coordinate axes,
 and transforms the hyperbola with center `C` and asymptotes parallel to `(d.u, d.v)` to the
 rectangular hyperbola `x * y = κ`. -/
 theorem lem_affine_normalize (C : Plane) (d : RefDirections) {κ : ℝ} (hκ : κ ≠ 0) :
@@ -379,7 +387,7 @@ private theorem asympSymmetricArea_hyperbola_secant {κ α β p q : ℝ} (hα : 
     rw [h_eq, abs_mul, abs_div, abs_sq, abs_sq]
   rw [hprod, Real.sqrt_sq (by positivity)]
 
-/-- Proposition (`\label{prop:one-sided-determinacy}`): for any secant through `P` meeting
+/-- Proposition 9 (`affine-angles-acr.tex:1623-1681`): for any secant through `P` meeting
 `x * y = κ` at `A = (α, κ / α)` and `B = (β, κ / β)`, the product of asymptotic symmetric areas
 `S_{P, A} * S_{P, B}` is determined by either single asymptotic direction alone. -/
 theorem prop_one_sided_determinacy {κ α β p q : ℝ} (hα : α ≠ 0) (hβ : β ≠ 0)
@@ -452,8 +460,8 @@ theorem hyperbolicPower_def (κ : ℝ) (P : Plane) :
     hyperbolicPower κ P = |κ| * |hyperbolicCoreQuantity κ P| := by
   delta hyperbolicPower; rfl
 
-/-- Theorem (`\label{thm:hyperbolic-power}`): for any secant line through `P = (p, q)` meeting
-`x * y = κ` (`κ ≠ 0`) at `A = (α, κ / α)` and `B = (β, κ / β)`, the product
+/-- Theorem 6.1 (`affine-angles-acr.tex:1719-1744`): for any secant line through `P = (p, q)`
+meeting `x * y = κ` (`κ ≠ 0`) at `A = (α, κ / α)` and `B = (β, κ / β)`, the product
 `S_{P, A} * S_{P, B}` equals `|κ| * |p * q - κ|`, independent of the secant line. -/
 theorem thm_hyperbolic_power {κ α β p q : ℝ} (hκ : κ ≠ 0) (hα : α ≠ 0) (hβ : β ≠ 0)
     (hq : q = κ * (α + β - p) / (α * β)) :
@@ -660,7 +668,7 @@ theorem shiftedHyperbolicCore_sub_eq (x₁ y₁ κ₁ x₂ y₂ κ₂ : ℝ) (P 
   rw [shiftedHyperbolicCore_def, shiftedHyperbolicCore_def]
   ring
 
-/-- Theorem (`\label{thm:hyperbolic-radical-axis}`): for two hyperbolas with asymptotes parallel
+/-- Theorem 6.2 (`affine-angles-acr.tex:1831-1857`): for two hyperbolas with asymptotes parallel
 to the coordinate axes, the locus where their hyperbolic core quantities agree is an affine line
 containing every intersection point of the two hyperbolas; whenever `|κ₁| = |κ₂|`, their
 hyperbolic powers agree on the entire radical axis. -/
@@ -771,7 +779,7 @@ theorem thm_hyperbolic_radical_axis_chord (x₁ y₁ κ₁ x₂ y₂ κ₂ : ℝ
   intro hκ P hdet
   exact (thm_hyperbolic_radical_axis x₁ y₁ κ₁ x₂ y₂ κ₂).2.2 hκ P ((hiff P).mp hdet)
 
-/-- Theorem (`\label{thm:hyperbolic-radical-center}`): for three hyperbolas with asymptotes
+/-- Theorem 6.3 (`affine-angles-acr.tex:1898-1921`): for three hyperbolas with asymptotes
 parallel to the reference directions, the three radical axes are concurrent (any point on two
 radical axes lies on the third). -/
 theorem thm_hyperbolic_radical_center (x₁ y₁ κ₁ x₂ y₂ κ₂ x₃ y₃ κ₃ : ℝ) (P : Plane)
@@ -882,9 +890,217 @@ theorem existsUnique_hyperbolic_radical_center (x₁ y₁ κ₁ x₂ y₂ κ₂ 
     · rw [shiftedHyperbolicPower_def, shiftedHyperbolicPower_def, hκ₂₃, h₂₃]
     · exact (thm_hyperbolic_radical_center x₁ y₁ κ₁ x₂ y₂ κ₂ x₃ y₃ κ₃ P h₁₂ h₂₃).2 hκ₁₂ hκ₂₃
 
+/-- Hyperbolic core quantity along arbitrary reference directions `d = (u, v)` for the hyperbola
+with center `C` and asymptotes parallel to `d.u` and `d.v`, evaluated via
+`normalizeToRectangularEquiv C d`. -/
+def hyperbolicCoreAlong (d : RefDirections) (C : Plane) (κ : ℝ) (P : Plane) : ℝ :=
+  hyperbolicCoreQuantity κ (normalizeToRectangularEquiv C d P)
+
+/-- Defining formula for `hyperbolicCoreAlong`. -/
+theorem hyperbolicCoreAlong_def (d : RefDirections) (C : Plane) (κ : ℝ) (P : Plane) :
+    hyperbolicCoreAlong d C κ P = hyperbolicCoreQuantity κ (normalizeToRectangularEquiv C d P) := by
+  have _ := d.u; delta hyperbolicCoreAlong; rfl
+
+/-- In `(d.u, d.v)`-coordinates `L = normalizeLinearEquiv d`, `hyperbolicCoreAlong d C κ P`
+coincides with `shiftedHyperbolicCore (L C 0) (L C 1) κ (L P)`. -/
+theorem hyperbolicCoreAlong_eq_shifted (d : RefDirections) (C : Plane) (κ : ℝ) (P : Plane) :
+    hyperbolicCoreAlong d C κ P =
+      shiftedHyperbolicCore (normalizeLinearEquiv d C 0) (normalizeLinearEquiv d C 1) κ
+        (normalizeLinearEquiv d P) := by
+  rw [hyperbolicCoreAlong_def, hyperbolicCoreQuantity_def, shiftedHyperbolicCore_def]
+  have hsub : normalizeToRectangularEquiv C d P =
+      normalizeLinearEquiv d P - normalizeLinearEquiv d C := by
+    change normalizeLinearEquiv d (P - C) = normalizeLinearEquiv d P - normalizeLinearEquiv d C
+    exact map_sub (normalizeLinearEquiv d) P C
+  rw [hsub]
+  simp only [Pi.sub_apply]
+
+/-- Hyperbolic power `|κ| * |hyperbolicCoreAlong d C κ P|` in normalized `(d.u, d.v)`-coordinates
+for a hyperbola centered at `C` with asymptotes parallel to `d.u` and `d.v`. -/
+def hyperbolicPowerAlong (d : RefDirections) (C : Plane) (κ : ℝ) (P : Plane) : ℝ :=
+  |κ| * |hyperbolicCoreAlong d C κ P|
+
+/-- Defining formula for `hyperbolicPowerAlong`. -/
+theorem hyperbolicPowerAlong_def (d : RefDirections) (C : Plane) (κ : ℝ) (P : Plane) :
+    hyperbolicPowerAlong d C κ P = |κ| * |hyperbolicCoreAlong d C κ P| := by
+  have _ := d.u; delta hyperbolicPowerAlong; rfl
+
+/-- In `(d.u, d.v)`-coordinates `L = normalizeLinearEquiv d`, `hyperbolicPowerAlong d C κ P`
+coincides with `shiftedHyperbolicPower (L C 0) (L C 1) κ (L P)`. -/
+theorem hyperbolicPowerAlong_eq_shifted (d : RefDirections) (C : Plane) (κ : ℝ) (P : Plane) :
+    hyperbolicPowerAlong d C κ P =
+      shiftedHyperbolicPower (normalizeLinearEquiv d C 0) (normalizeLinearEquiv d C 1) κ
+        (normalizeLinearEquiv d P) := by
+  rw [hyperbolicPowerAlong_def d, shiftedHyperbolicPower_def, hyperbolicCoreAlong_eq_shifted d]
+
+private theorem detFinTwo_normalizeLinearEquiv (d : RefDirections) (u v : Plane) :
+    Projectivization.detFinTwo (normalizeLinearEquiv d u) (normalizeLinearEquiv d v) =
+      Projectivization.detFinTwo u v / Projectivization.detFinTwo d.u d.v := by
+  have hΔ : Projectivization.detFinTwo d.u d.v ≠ 0 := d.det_ne_zero
+  rw [Projectivization.detFinTwo_def] at hΔ ⊢
+  have hΔ' : d.v 1 * d.u 0 - d.v 0 * d.u 1 ≠ 0 := fun h0 ↦ hΔ (by linarith)
+  dsimp [normalizeLinearEquiv]
+  simp only [mkPt_zero, mkPt_one, Projectivization.detFinTwo_def]
+  field_simp [hΔ, hΔ']
+  ring
+
+private theorem detFinTwo_normalizeLinearEquiv_eq_zero_iff (d : RefDirections) (u v : Plane) :
+    Projectivization.detFinTwo (normalizeLinearEquiv d u) (normalizeLinearEquiv d v) = 0 ↔
+      Projectivization.detFinTwo u v = 0 := by
+  rw [detFinTwo_normalizeLinearEquiv, div_eq_zero_iff]
+  exact ⟨fun h ↦ h.resolve_right d.det_ne_zero, fun h ↦ Or.inl h⟩
+
+/-- Theorem 6.2 in arbitrary reference directions `(d.u, d.v)` (`affine-angles-acr.tex:1831-1857`):
+for two hyperbolas centered at `C₁, C₂` with asymptotes parallel to `d.u` and `d.v`, the locus
+where `hyperbolicCoreAlong` agrees is an affine line containing all intersection points, and
+whenever `|κ₁| = |κ₂|`, `hyperbolicPowerAlong` agrees along the entire radical axis. -/
+theorem thm_hyperbolic_radical_axis_refDirections (d : RefDirections) (C₁ C₂ : Plane)
+    (κ₁ κ₂ : ℝ) :
+    (∀ A : Plane,
+      hyperbolicCoreAlong d C₁ κ₁ A = 0 → hyperbolicCoreAlong d C₂ κ₂ A = 0 →
+        hyperbolicCoreAlong d C₁ κ₁ A = hyperbolicCoreAlong d C₂ κ₂ A) ∧
+      (∀ P : Plane,
+        let c₁ := normalizeLinearEquiv d C₁
+        let c₂ := normalizeLinearEquiv d C₂
+        let qP := normalizeLinearEquiv d P
+        hyperbolicCoreAlong d C₁ κ₁ P = hyperbolicCoreAlong d C₂ κ₂ P ↔
+          (c₂ 1 - c₁ 1) * qP 0 + (c₂ 0 - c₁ 0) * qP 1 +
+            (c₁ 0 * c₁ 1 - c₂ 0 * c₂ 1 - κ₁ + κ₂) = 0) ∧
+      (|κ₁| = |κ₂| → ∀ P : Plane,
+        hyperbolicCoreAlong d C₁ κ₁ P = hyperbolicCoreAlong d C₂ κ₂ P →
+          hyperbolicPowerAlong d C₁ κ₁ P = hyperbolicPowerAlong d C₂ κ₂ P) := by
+  set c₁ := normalizeLinearEquiv d C₁
+  set c₂ := normalizeLinearEquiv d C₂
+  have h := thm_hyperbolic_radical_axis (c₁ 0) (c₁ 1) κ₁ (c₂ 0) (c₂ 1) κ₂
+  refine ⟨?_, ?_, ?_⟩
+  · intro A h1 h2
+    simp only [hyperbolicCoreAlong_eq_shifted] at h1 h2 ⊢
+    exact h.1 (normalizeLinearEquiv d A) h1 h2
+  · intro P
+    dsimp only
+    rw [hyperbolicCoreAlong_eq_shifted, hyperbolicCoreAlong_eq_shifted]
+    exact h.2.1 (normalizeLinearEquiv d P)
+  · intro hκ P hP
+    rw [hyperbolicPowerAlong_eq_shifted, hyperbolicPowerAlong_eq_shifted]
+    rw [hyperbolicCoreAlong_eq_shifted, hyperbolicCoreAlong_eq_shifted] at hP
+    exact h.2.2 hκ (normalizeLinearEquiv d P) hP
+
+/-- Common-chord characterization of the hyperbolic radical axis in arbitrary reference directions
+`d = (u, v)` (`affine-angles-acr.tex:1831-1857`): if two distinct hyperbolas with asymptotes
+parallel to `d.u, d.v` intersect at `A ≠ B`, the locus where `hyperbolicCoreAlong` agrees
+coincides with the line `AB`, and whenever `|κ₁| = |κ₂|`, `hyperbolicPowerAlong` agrees along
+`AB`. -/
+theorem thm_hyperbolic_radical_axis_chord_refDirections (d : RefDirections) (C₁ C₂ : Plane)
+    (κ₁ κ₂ : ℝ) (hdiff : C₁ ≠ C₂ ∨ κ₁ ≠ κ₂) {A B : Plane} (hAB : A ≠ B)
+    (hA₁ : hyperbolicCoreAlong d C₁ κ₁ A = 0) (hA₂ : hyperbolicCoreAlong d C₂ κ₂ A = 0)
+    (hB₁ : hyperbolicCoreAlong d C₁ κ₁ B = 0) (hB₂ : hyperbolicCoreAlong d C₂ κ₂ B = 0) :
+    (normalizeLinearEquiv d C₂ 1 - normalizeLinearEquiv d C₁ 1 ≠ 0 ∨
+        normalizeLinearEquiv d C₂ 0 - normalizeLinearEquiv d C₁ 0 ≠ 0) ∧
+      (∀ P : Plane,
+        Projectivization.detFinTwo (B - A) (P - A) = 0 ↔
+          hyperbolicCoreAlong d C₁ κ₁ P = hyperbolicCoreAlong d C₂ κ₂ P) ∧
+      (|κ₁| = |κ₂| → ∀ P : Plane,
+        Projectivization.detFinTwo (B - A) (P - A) = 0 →
+          hyperbolicPowerAlong d C₁ κ₁ P = hyperbolicPowerAlong d C₂ κ₂ P) := by
+  set L := normalizeLinearEquiv d
+  set c₁ := L C₁
+  set c₂ := L C₂
+  have hdiff' : c₁ 0 ≠ c₂ 0 ∨ c₁ 1 ≠ c₂ 1 ∨ κ₁ ≠ κ₂ := by
+    rcases hdiff with hC | hκ
+    · by_contra hcon
+      push Not at hcon
+      apply hC
+      exact L.injective (plane_ext hcon.1 hcon.2.1)
+    · exact Or.inr (Or.inr hκ)
+  have hAB' : L A ≠ L B := fun h ↦ hAB (L.injective h)
+  rw [hyperbolicCoreAlong_eq_shifted] at hA₁ hA₂ hB₁ hB₂
+  have hchord := thm_hyperbolic_radical_axis_chord (c₁ 0) (c₁ 1) κ₁ (c₂ 0) (c₂ 1) κ₂
+    hdiff' hAB' hA₁ hA₂ hB₁ hB₂
+  refine ⟨hchord.1, ?_, ?_⟩
+  · intro P
+    have hdet :
+        Projectivization.detFinTwo (B - A) (P - A) = 0 ↔
+          Projectivization.detFinTwo (L B - L A) (L P - L A) = 0 := by
+      rw [← map_sub L B A, ← map_sub L P A]
+      exact (detFinTwo_normalizeLinearEquiv_eq_zero_iff d (B - A) (P - A)).symm
+    rw [hdet, hyperbolicCoreAlong_eq_shifted, hyperbolicCoreAlong_eq_shifted]
+    exact hchord.2.1 (L P)
+  · intro hκ P hdet
+    have hdet' : Projectivization.detFinTwo (L B - L A) (L P - L A) = 0 := by
+      rw [← map_sub L B A, ← map_sub L P A]
+      exact (detFinTwo_normalizeLinearEquiv_eq_zero_iff d (B - A) (P - A)).mpr hdet
+    rw [hyperbolicPowerAlong_eq_shifted, hyperbolicPowerAlong_eq_shifted]
+    exact hchord.2.2 hκ (L P) hdet'
+
+/-- Theorem 6.3 in arbitrary reference directions `(d.u, d.v)` (`affine-angles-acr.tex:1898-1921`):
+for three hyperbolas with asymptotes parallel to `d.u` and `d.v`, the three radical axes are
+concurrent (any point on two radical axes lies on the third). -/
+theorem thm_hyperbolic_radical_center_refDirections (d : RefDirections) (C₁ C₂ C₃ : Plane)
+    (κ₁ κ₂ κ₃ : ℝ) (P : Plane)
+    (h₁₂ : hyperbolicCoreAlong d C₁ κ₁ P = hyperbolicCoreAlong d C₂ κ₂ P)
+    (h₂₃ : hyperbolicCoreAlong d C₂ κ₂ P = hyperbolicCoreAlong d C₃ κ₃ P) :
+    hyperbolicCoreAlong d C₃ κ₃ P = hyperbolicCoreAlong d C₁ κ₁ P ∧
+      (|κ₁| = |κ₂| → |κ₂| = |κ₃| →
+        hyperbolicPowerAlong d C₃ κ₃ P = hyperbolicPowerAlong d C₁ κ₁ P) := by
+  rw [hyperbolicCoreAlong_eq_shifted, hyperbolicCoreAlong_eq_shifted] at h₁₂ h₂₃
+  rw [hyperbolicCoreAlong_eq_shifted, hyperbolicCoreAlong_eq_shifted,
+    hyperbolicPowerAlong_eq_shifted, hyperbolicPowerAlong_eq_shifted]
+  exact thm_hyperbolic_radical_center _ _ κ₁ _ _ κ₂ _ _ κ₃ (normalizeLinearEquiv d P) h₁₂ h₂₃
+
+/-- Existence and uniqueness of the hyperbolic radical center in arbitrary reference directions
+`d = (u, v)` (`affine-angles-acr.tex:1898-1921`): for three hyperbolas with asymptotes parallel
+to `d.u, d.v` and non-collinear centers `C₁, C₂, C₃`, there exists a unique point `P : Plane`
+where all three `hyperbolicCoreAlong` agree; whenever `|κ₁| = |κ₂| = |κ₃|`, all three
+`hyperbolicPowerAlong` agree at `P`. -/
+theorem existsUnique_hyperbolic_radical_center_refDirections (d : RefDirections)
+    (C₁ C₂ C₃ : Plane) (κ₁ κ₂ κ₃ : ℝ)
+    (hnc : Projectivization.detFinTwo (C₂ - C₁) (C₃ - C₁) ≠ 0) :
+    (∃! P : Plane,
+      hyperbolicCoreAlong d C₁ κ₁ P = hyperbolicCoreAlong d C₂ κ₂ P ∧
+        hyperbolicCoreAlong d C₂ κ₂ P = hyperbolicCoreAlong d C₃ κ₃ P) ∧
+      (|κ₁| = |κ₂| → |κ₂| = |κ₃| →
+        ∀ P : Plane,
+          hyperbolicCoreAlong d C₁ κ₁ P = hyperbolicCoreAlong d C₂ κ₂ P →
+          hyperbolicCoreAlong d C₂ κ₂ P = hyperbolicCoreAlong d C₃ κ₃ P →
+            hyperbolicPowerAlong d C₁ κ₁ P = hyperbolicPowerAlong d C₂ κ₂ P ∧
+              hyperbolicPowerAlong d C₂ κ₂ P = hyperbolicPowerAlong d C₃ κ₃ P ∧
+              hyperbolicPowerAlong d C₃ κ₃ P = hyperbolicPowerAlong d C₁ κ₁ P) := by
+  set L := normalizeLinearEquiv d
+  set c₁ := L C₁
+  set c₂ := L C₂
+  set c₃ := L C₃
+  have hnc' :
+      Projectivization.detFinTwo (mkPt (c₂ 0) (c₂ 1) - mkPt (c₁ 0) (c₁ 1))
+        (mkPt (c₃ 0) (c₃ 1) - mkPt (c₁ 0) (c₁ 1)) ≠ 0 := by
+    rw [mkPt_coords c₁, mkPt_coords c₂, mkPt_coords c₃, ← map_sub L C₂ C₁, ← map_sub L C₃ C₁]
+    intro h0
+    exact hnc ((detFinTwo_normalizeLinearEquiv_eq_zero_iff d (C₂ - C₁) (C₃ - C₁)).mp h0)
+  have hrc := existsUnique_hyperbolic_radical_center (c₁ 0) (c₁ 1) κ₁ (c₂ 0) (c₂ 1) κ₂
+    (c₃ 0) (c₃ 1) κ₃ hnc'
+  refine ⟨?_, ?_⟩
+  · rcases hrc.1 with ⟨Q, hQ, hQuniq⟩
+    refine ⟨L.symm Q, ?_, ?_⟩
+    · dsimp only
+      simp only [hyperbolicCoreAlong_eq_shifted]
+      change shiftedHyperbolicCore (c₁ 0) (c₁ 1) κ₁ (L (L.symm Q)) =
+          shiftedHyperbolicCore (c₂ 0) (c₂ 1) κ₂ (L (L.symm Q)) ∧
+        shiftedHyperbolicCore (c₂ 0) (c₂ 1) κ₂ (L (L.symm Q)) =
+          shiftedHyperbolicCore (c₃ 0) (c₃ 1) κ₃ (L (L.symm Q))
+      rw [L.apply_symm_apply]
+      exact hQ
+    · intro P hP
+      simp only [hyperbolicCoreAlong_eq_shifted] at hP
+      have hPQ : L P = Q := hQuniq (L P) hP
+      exact (L.symm_apply_apply P).symm.trans (congrArg L.symm hPQ)
+  · intro hκ₁₂ hκ₂₃ P h₁₂ h₂₃
+    rw [hyperbolicCoreAlong_eq_shifted, hyperbolicCoreAlong_eq_shifted] at h₁₂ h₂₃
+    rw [hyperbolicPowerAlong_eq_shifted, hyperbolicPowerAlong_eq_shifted,
+      hyperbolicPowerAlong_eq_shifted]
+    exact hrc.2 hκ₁₂ hκ₂₃ (L P) h₁₂ h₂₃
+
 /-! ### Formalization Note Witness and Non-Vacuity -/
 
-/-- Counterexample for unequal scaling constants `|κ₁| ≠ |κ₂|` in `thm:hyperbolic-radical-axis`:
+/-- Counterexample for unequal scaling constants `|κ₁| ≠ |κ₂|` in Theorem 6.2:
 the hyperbolas `H₁ : x * y = 1` and `H₂ : (x - 1) * (y - 1) = 5` intersect at two distinct real
 points `A = ((-3 + √5) / 2, (-3 - √5) / 2)` and `B = ((-3 - √5) / 2, (-3 + √5) / 2)`, and the
 point `P = (0, -3)` lies on their common chord `AB` (given by `x + y + 3 = 0`) away from `A` and
@@ -1062,6 +1278,119 @@ theorem hyperbolicPower_nonvacuity :
     rintro P ⟨hP12, hP23, _⟩
     rcases hrc.1 with ⟨Q, _, hQuniq⟩
     exact (hQuniq P ⟨hP12, hP23⟩).trans (hQuniq (mkPt 2 2) ⟨h12, h23⟩).symm
+
+/-- Unconditional non-vacuity witness for the general-`RefDirections` hyperbolic radical axis
+and radical center theorems (`thm_hyperbolic_radical_axis_chord_refDirections`,
+`existsUnique_hyperbolic_radical_center_refDirections`) on `RefDirections.diag`. -/
+theorem hyperbolicPower_refDirections_nonvacuity :
+    (let d := RefDirections.diag
+     let C₁ := mkPt 0 0
+     let C₂ := mkPt 6 0
+     let A := mkPt 3 (-1)
+     let B := mkPt 3 1
+     let P := mkPt 3 (-3)
+     A ≠ B ∧
+       hyperbolicCoreAlong d C₁ 2 A = 0 ∧
+       hyperbolicCoreAlong d C₂ 2 A = 0 ∧
+       hyperbolicCoreAlong d C₁ 2 B = 0 ∧
+       hyperbolicCoreAlong d C₂ 2 B = 0 ∧
+       Projectivization.detFinTwo (B - A) (P - A) = 0 ∧
+       hyperbolicCoreAlong d C₁ 2 P = hyperbolicCoreAlong d C₂ 2 P ∧
+       hyperbolicPowerAlong d C₁ 2 P = 4 ∧
+       hyperbolicPowerAlong d C₂ 2 P = 4) ∧
+    (let d := RefDirections.diag
+     let C₁ := mkPt 0 0
+     let C₂ := mkPt 1 1
+     let C₃ := mkPt 1 (-1)
+     Projectivization.detFinTwo (C₂ - C₁) (C₃ - C₁) ≠ 0 ∧
+       ∃! P : Plane,
+         hyperbolicCoreAlong d C₁ 1 P = hyperbolicCoreAlong d C₂ (-1) P ∧
+           hyperbolicCoreAlong d C₂ (-1) P = hyperbolicCoreAlong d C₃ (-1) P ∧
+           P = mkPt 4 0 ∧
+           hyperbolicPowerAlong d C₁ 1 P = 3 ∧
+           hyperbolicPowerAlong d C₂ (-1) P = 3 ∧
+           hyperbolicPowerAlong d C₃ (-1) P = 3) := by
+  dsimp only
+  refine ⟨?_, ?_⟩
+  · have hAB : mkPt 3 (-1) ≠ mkPt 3 1 := fun h ↦ by
+      have h1 := congrFun h 1
+      simp only [mkPt_one] at h1
+      norm_num at h1
+    have hA₁ : hyperbolicCoreAlong RefDirections.diag (mkPt 0 0) 2 (mkPt 3 (-1)) = 0 := by
+      simp only [hyperbolicCoreAlong_def, hyperbolicCoreQuantity_def,
+        normalizeToRectangularEquiv_apply, RefDirections.diag_u, RefDirections.diag_v,
+        Projectivization.detFinTwo_def, Pi.sub_apply, mkPt_zero, mkPt_one]
+      norm_num
+    have hA₂ : hyperbolicCoreAlong RefDirections.diag (mkPt 6 0) 2 (mkPt 3 (-1)) = 0 := by
+      simp only [hyperbolicCoreAlong_def, hyperbolicCoreQuantity_def,
+        normalizeToRectangularEquiv_apply, RefDirections.diag_u, RefDirections.diag_v,
+        Projectivization.detFinTwo_def, Pi.sub_apply, mkPt_zero, mkPt_one]
+      norm_num
+    have hB₁ : hyperbolicCoreAlong RefDirections.diag (mkPt 0 0) 2 (mkPt 3 1) = 0 := by
+      simp only [hyperbolicCoreAlong_def, hyperbolicCoreQuantity_def,
+        normalizeToRectangularEquiv_apply, RefDirections.diag_u, RefDirections.diag_v,
+        Projectivization.detFinTwo_def, Pi.sub_apply, mkPt_zero, mkPt_one]
+      norm_num
+    have hB₂ : hyperbolicCoreAlong RefDirections.diag (mkPt 6 0) 2 (mkPt 3 1) = 0 := by
+      simp only [hyperbolicCoreAlong_def, hyperbolicCoreQuantity_def,
+        normalizeToRectangularEquiv_apply, RefDirections.diag_u, RefDirections.diag_v,
+        Projectivization.detFinTwo_def, Pi.sub_apply, mkPt_zero, mkPt_one]
+      norm_num
+    have hdet :
+        Projectivization.detFinTwo (mkPt 3 1 - mkPt 3 (-1)) (mkPt 3 (-3) - mkPt 3 (-1)) = 0 := by
+      rw [Projectivization.detFinTwo_def]
+      simp only [Pi.sub_apply, mkPt_zero, mkPt_one]
+      norm_num
+    have hdiff : mkPt 0 0 ≠ mkPt 6 0 := fun h ↦ by
+      have h0 := congrFun h 0
+      simp only [mkPt_zero] at h0
+      norm_num at h0
+    have hchord := thm_hyperbolic_radical_axis_chord_refDirections RefDirections.diag
+      (mkPt 0 0) (mkPt 6 0) 2 2 (Or.inl hdiff) hAB hA₁ hA₂ hB₁ hB₂
+    have hcore :
+        hyperbolicCoreAlong RefDirections.diag (mkPt 0 0) 2 (mkPt 3 (-3)) =
+          hyperbolicCoreAlong RefDirections.diag (mkPt 6 0) 2 (mkPt 3 (-3)) :=
+      (hchord.2.1 (mkPt 3 (-3))).mp hdet
+    have hp1 : hyperbolicPowerAlong RefDirections.diag (mkPt 0 0) 2 (mkPt 3 (-3)) = 4 := by
+      simp only [hyperbolicPowerAlong_def, hyperbolicCoreAlong_def, hyperbolicCoreQuantity_def,
+        normalizeToRectangularEquiv_apply, RefDirections.diag_u, RefDirections.diag_v,
+        Projectivization.detFinTwo_def, Pi.sub_apply, mkPt_zero, mkPt_one]
+      norm_num
+    have hp2 : hyperbolicPowerAlong RefDirections.diag (mkPt 6 0) 2 (mkPt 3 (-3)) = 4 := by
+      rw [← hchord.2.2 rfl (mkPt 3 (-3)) hdet]
+      exact hp1
+    exact ⟨hAB, hA₁, hA₂, hB₁, hB₂, hdet, hcore, hp1, hp2⟩
+  · have hnc : Projectivization.detFinTwo (mkPt 1 1 - mkPt 0 0) (mkPt 1 (-1) - mkPt 0 0) ≠ 0 := by
+      rw [Projectivization.detFinTwo_def]
+      simp only [Pi.sub_apply, mkPt_zero, mkPt_one]
+      norm_num
+    have hrc := existsUnique_hyperbolic_radical_center_refDirections RefDirections.diag
+      (mkPt 0 0) (mkPt 1 1) (mkPt 1 (-1)) 1 (-1) (-1) hnc
+    have h12 :
+        hyperbolicCoreAlong RefDirections.diag (mkPt 0 0) 1 (mkPt 4 0) =
+          hyperbolicCoreAlong RefDirections.diag (mkPt 1 1) (-1) (mkPt 4 0) := by
+      simp only [hyperbolicCoreAlong_def, hyperbolicCoreQuantity_def,
+        normalizeToRectangularEquiv_apply, RefDirections.diag_u, RefDirections.diag_v,
+        Projectivization.detFinTwo_def, Pi.sub_apply, mkPt_zero, mkPt_one]
+      norm_num
+    have h23 :
+        hyperbolicCoreAlong RefDirections.diag (mkPt 1 1) (-1) (mkPt 4 0) =
+          hyperbolicCoreAlong RefDirections.diag (mkPt 1 (-1)) (-1) (mkPt 4 0) := by
+      simp only [hyperbolicCoreAlong_def, hyperbolicCoreQuantity_def,
+        normalizeToRectangularEquiv_apply, RefDirections.diag_u, RefDirections.diag_v,
+        Projectivization.detFinTwo_def, Pi.sub_apply, mkPt_zero, mkPt_one]
+      norm_num
+    have hp1 : hyperbolicPowerAlong RefDirections.diag (mkPt 0 0) 1 (mkPt 4 0) = 3 := by
+      simp only [hyperbolicPowerAlong_def, hyperbolicCoreAlong_def, hyperbolicCoreQuantity_def,
+        normalizeToRectangularEquiv_apply, RefDirections.diag_u, RefDirections.diag_v,
+        Projectivization.detFinTwo_def, Pi.sub_apply, mkPt_zero, mkPt_one]
+      norm_num
+    have hpeq := hrc.2 (by norm_num) (by norm_num) (mkPt 4 0) h12 h23
+    refine ⟨hnc, ⟨mkPt 4 0, ⟨h12, h23, rfl, hp1, hpeq.1.symm.trans hp1,
+      hpeq.2.1.symm.trans (hpeq.1.symm.trans hp1)⟩, ?_⟩⟩
+    rintro P ⟨hP12, hP23, _⟩
+    rcases hrc.1 with ⟨Q, _, hQuniq⟩
+    exact (hQuniq P ⟨hP12, hP23⟩).trans (hQuniq (mkPt 4 0) ⟨h12, h23⟩).symm
 
 end
 

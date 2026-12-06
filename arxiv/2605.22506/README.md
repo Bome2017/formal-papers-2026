@@ -27,9 +27,10 @@ compiling counterexamples and sharp repaired theorems under `## Formalization No
 | Source item (`main.tex`) | Module | Lean declaration(s) |
 | :--- | :--- | :--- |
 | §4.2.1 Gradient Projecting (`main.tex:179-191`) | `PCABound` | `sampleMean`, `unbiasedSampleCov`, `pcaEigenvalues`, `pcaEigenvectorBasis`, `pcaProject2D`, `canonicalPCAProject2D` |
-| §4.2.2 Clustering Radius Selection (`main.tex:193-214`) | `Algorithm` | `orderedPairs`, `sortedPairwiseDistances`, `selectClusteringRadius`, `length_sortedPairwiseDistances`, `exists_root_pair_dist_eq_radius`, `selectClusteringRadius_mono` |
-| §4.2.3–4.2.4 DBSCAN & Algorithm 1 Gradients Filtering (`main.tex:216-288`) | `Algorithm` | `epsNeighbors`, `isCorePoint`, `root_pair_mem_epsNeighbors`, `rootAvgDist`, `selectBenignLabel`, `benignCluster`, `refinedBenignSet`, `filterGradients`, `mem_refinedBenignSet_exists_known_dist_le`, `refinedBenignSet_high_dim_dist_sq_le` |
-| §4.3–4.6 Re-clustering, Aggregation, Generator MLP & Losses (`main.tex:291-385`) | `Algorithm` | `secondRoundRetained`, `aggregateGradients`, `globalModelUpdate`, `aggregateGradients_eq_gradient_globalLoss`, `sigmoid`, `GeneratorWeights`, `generatorPseudoGrad`, `generatorConfidence`, `abs_generatorPseudoGrad_lt_one`, `generatorConfidence_mem_Ioo`, `clusteringClassLoss`, `directionDiversityLoss`, `distanceDiversityLoss`, `totalGeneratorLoss`, `totalGeneratorLoss_nonneg`, `algorithm_nonvacuity_witness` |
+| §4.2.2 Clustering Radius Selection (`main.tex:193-214`) | `Algorithm` | `orderedPairs`, `sortedPairwiseDistances`, `selectClusteringRadius`, `length_sortedPairwiseDistances`, `exists_root_pair_dist_eq_radius`, `selectClusteringRadius_mono`, `selectRootPair`, `selectRootPair_fst_lt_snd`, `norm_selectRootPair_eq_radius` |
+| §4.2.3 DBSCAN Density-Reachability Clustering (`main.tex:216-230, 264`) | `DBSCAN` | `epsNeighbors`, `isCorePoint`, `directlyDensityReachable`, `densityReachable`, `coreAdj`, `coreConnected`, `DBSCANResult`, `benignCluster`, `noiseSet`, `dbscan`, `root_pair_mem_epsNeighbors`, `dbscan_label_core_eq_iff`, `dbscan_label_eq_none_iff`, `dbscan_isolated_eq_none`, `dbscan_cluster_nonempty`, `dbscan_card_partition`, `dbscan_mem_cluster_density_reachable`, `dbscan_root_pair_same_label_of_core` |
+| §4.2.4 Algorithm 1 Gradients Filtering (`main.tex:246-288`) | `Algorithm` | `rootAvgDist`, `selectBenignLabel`, `refinedBenignSet`, `rootClusterLabel`, `filterGradientsFromDBSCAN`, `filterGradients`, `mem_refinedBenignSet_exists_known_dist_le`, `refinedBenignSet_high_dim_dist_sq_le`, `mem_filterGradients_iff` |
+| §4.3–4.6 Re-clustering, Aggregation, Generator MLP & Losses (`main.tex:291-385`) | `Algorithm` | `secondRoundRetained`, `secondRoundRetained_subset_union_known`, `mem_secondRoundRetained_high_dim_dist_sq_le`, `aggregateGradients`, `globalModelUpdate`, `aggregateGradients_eq_gradient_globalLoss`, `encAggRound`, `encAggRound_case1_eq_gradientDescent_step`, `sigmoid`, `GeneratorWeights`, `generatorPseudoGrad`, `generatorConfidence`, `abs_generatorPseudoGrad_lt_one`, `generatorConfidence_mem_Ioo`, `clusteringClassLoss`, `pseudoGradMeanOffset`, `pseudoGradStdOffset`, `directionDiversityLossOfStats`, `directionDiversityLoss`, `directionDiversityLoss_collapse`, `distanceDiversityLoss`, `totalGeneratorLoss`, `totalGeneratorLoss_nonneg`, `algorithm_nonvacuity_witness` |
 | §5.1 Assumptions 1–3 (`main.tex:394-404`) | `SmoothDescent` | `IsLSmooth`, `gradientDescent`, `smooth_nonconvex_nonvacuity_witness` |
 | §5.1 Lemma 1 (`main.tex:406-425`) | `SmoothDescent` | `IsLSmooth.descent_upper_bound`, `generator_descent_step`, `generator_descent_step_half` |
 | §5.1 Average gradient bound & Theorem 1 (`main.tex:427-438`) | `SmoothDescent` | `generator_sum_grad_norm_sq_le`, `generator_avg_grad_norm_sq_le`, `generator_convergence_theorem`, `generator_convergence_theorem_inv_L` |
@@ -106,6 +107,10 @@ compiling counterexamples and sharp repaired theorems under `## Formalization No
 ```bash
 lake build
 lake exe module-system 'Papers.arxiv_2605_22506'
-lake exe axioms --module 'Papers.arxiv_2605_22506'
-lake exe runLinter --no-build
+lake exe axioms \
+  --module 'Papers.arxiv_2605_22506.DBSCAN' \
+  --module 'Papers.arxiv_2605_22506.Algorithm' \
+  --module 'Papers.arxiv_2605_22506.PCABound' \
+  --module 'Papers.arxiv_2605_22506.SmoothDescent' \
+  --module 'Papers.arxiv_2605_22506.Case2RadiusBound'
 ```

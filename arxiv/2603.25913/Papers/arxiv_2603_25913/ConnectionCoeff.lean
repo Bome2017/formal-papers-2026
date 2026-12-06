@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the algebraic connection machinery and half-integer binomial coefficient
 calculus from the introductory section (and section preambles) of Marta Na Chen and Wenchang Chu,
-*Summation Formulae for Binomial Moments* (`arXiv:2603.25913`), under standard Lean axioms.
+*Summation Formulae for Binomial Moments* (`arXiv:2603.25913v1`), under standard Lean axioms.
 
 For a nonnegative integer $m$ and indeterminates $x, y$ over a commutative ring, even powers
 $x^{2m}$ expand in the falling-factorial basis
@@ -42,45 +42,46 @@ across all four moment families in the paper.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.25913».geomSeries`: formal geometric series $\sum_{n \ge 0} a^n T^n$ in
+* `Papers.arxiv_2603_25913.geomSeries`: formal geometric series $\sum_{n \ge 0} a^n T^n$ in
   `PowerSeries R`, with `coeff_geomSeries` and `one_sub_C_mul_X_mul_geomSeries`.
-* `Papers.«arxiv-2603.25913».sigma`: connection coefficient $\sigma_{m,\ell}(y)$, with generating
+* `Papers.arxiv_2603_25913.sigma`: connection coefficient $\sigma_{m,\ell}(y)$, with generating
   characterizations (`sigma_def`, `sigma_eq_coeff_X_pow_mul`), recurrence (`sigma_recurrence`),
   and symmetric-polynomial realizations (`sigma_eq_sum_sym`, `sigma_eq_hsymm`).
-* `Papers.«arxiv-2603.25913».pow_two_mul_eq_sum_descPochhammer_sigma`: connection identity
+* `Papers.arxiv_2603_25913.pow_two_mul_eq_sum_descPochhammer_sigma`: connection identity
   $x^{2m} = \sum_{\ell=0}^m (-1)^\ell \langle y + x \rangle_\ell \langle y - x \rangle_\ell
   \sigma_{m,\ell}(y)$ over any commutative ring.
-* `Papers.«arxiv-2603.25913».sigma_eq_sum_choose`: explicit partial-fraction binomial formula for
+* `Papers.arxiv_2603_25913.sigma_eq_sum_choose`: explicit partial-fraction binomial formula for
   $\sigma_{m,\ell}(y)$ over any characteristic-zero field when
   $\langle 2y \rangle_{1 + 2\ell} \ne 0$.
-* `Papers.«arxiv-2603.25913».eq_sum_descPochhammer_sigma_nat`,
-  `Papers.«arxiv-2603.25913».sigma_nat_eq_sum_choose`,
-  `Papers.«arxiv-2603.25913».eq_sum_descPochhammer_sigma_half`,
-  `Papers.«arxiv-2603.25913».sigma_half_eq_sum_choose`: specializations at $y = n$ and
+* `Papers.arxiv_2603_25913.eq_sum_descPochhammer_sigma_nat`,
+  `Papers.arxiv_2603_25913.sigma_nat_eq_sum_choose`,
+  `Papers.arxiv_2603_25913.eq_sum_descPochhammer_sigma_half`,
+  `Papers.arxiv_2603_25913.sigma_half_eq_sum_choose`: specializations at $y = n$ and
   $y = n - \tfrac{1}{2}$ for $m < n$.
-* `Papers.«arxiv-2603.25913».halfAsc`, `Papers.«arxiv-2603.25913».halfBinom`: integer-extended
+* `Papers.arxiv_2603_25913.halfAsc`, `Papers.arxiv_2603_25913.halfBinom`: integer-extended
   rising half-factorial $(\tfrac{1}{2})_k$ and half-integer binomial coefficient
   $\left[\begin{smallmatrix} n \\ k \end{smallmatrix}\right]$, together with reflection,
   absorption, Pascal-type recurrence, and falling-factorial reduction identities.
 
 ## Source correspondence
 
-* Section 1, lines 491–498 (rising/falling factorials and formal power series coefficients):
-  Mathlib's `ascPochhammer`, `descPochhammer`, `PowerSeries.coeff`, and `geomSeries`.
-* Section 1, Lemma 1 (`\label{sigma}`, lines 502–512):
+* Section 1 (`Binomial_2n,n-k_=TG.tex`, lines 491–498, rising/falling factorials and formal power
+  series coefficients): Mathlib's `ascPochhammer`, `descPochhammer`, `PowerSeries.coeff`, and
+  `geomSeries`.
+* Section 1, Lemma 1 (`Binomial_2n,n-k_=TG.tex`, lines 502–512):
   `sigma`, `sigma_eq_sum_sym`, `sigma_eq_hsymm`, `pow_two_mul_eq_sum_descPochhammer_sigma`,
   and `sigma_eq_sum_choose`.
-* Section 1, lines 525–526 (half-integer binomial array $\binq{n}{k}$, extended to integer indices
-  as used in Sections 4 and 5): `halfAsc`, `halfBinom`, `halfBinom_natCast_eq`,
-  `halfBinom_neg_lower`, `halfBinom_pascal`, `halfBinom_absorption_left`,
+* Section 1 (`Binomial_2n,n-k_=TG.tex`, lines 525–526, half-integer binomial array $\binq{n}{k}$,
+  extended to integer indices as used in Sections 4 and 5): `halfAsc`, `halfBinom`,
+  `halfBinom_natCast_eq`, `halfBinom_neg_lower`, `halfBinom_pascal`, `halfBinom_absorption_left`,
   `halfBinom_absorption_right`, and `descPochhammer_half_mul_halfBinom`.
-* Section 2, equations `\eqref{sig=g}` and `\eqref{sig+g}` (lines 552–561):
+* Section 2, Equations (1)–(2) (`Binomial_2n,n-k_=TG.tex`, lines 552–561):
   `eq_sum_descPochhammer_sigma_nat` and `sigma_nat_eq_sum_choose`.
-* Section 4, equations `\eqref{sig=h}` and `\eqref{sig+h}` (lines 757–768):
+* Section 4, Equations (3)–(4) (`Binomial_2n,n-k_=TG.tex`, lines 757–768):
   `eq_sum_descPochhammer_sigma_half` and `sigma_half_eq_sum_choose`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_25913
 
@@ -92,7 +93,7 @@ open Finset Polynomial
 
 /-- The formal geometric power series $\sum_{n \ge 0} a^n X^n = (1 - a X)^{-1}$ in
 `PowerSeries R`. -/
-def geomSeries {R : Type*} [CommRing R] (a : R) : PowerSeries R :=
+@[expose] def geomSeries {R : Type*} [CommRing R] (a : R) : PowerSeries R :=
   PowerSeries.mk fun n => a ^ n
 
 /-- Defining formula for `geomSeries`. -/
@@ -158,7 +159,7 @@ theorem prod_one_sub_C_mul_X_mul_prod_geomSeries {R : Type*} [CommRing R] (ℓ :
 
 /-- The connection coefficient $\sigma_{m,\ell}(y)$, defined as the coefficient of $T^{m-\ell}$ in
 $\prod_{j=0}^\ell (1 - T (y - j)^2)^{-1}$ when $\ell \le m$ and $0$ when $m < \ell$. -/
-def sigma {R : Type*} [CommRing R] (m ℓ : ℕ) (y : R) : R :=
+@[expose] def sigma {R : Type*} [CommRing R] (m ℓ : ℕ) (y : R) : R :=
   if ℓ ≤ m then
     PowerSeries.coeff (m - ℓ) (∏ j ∈ Finset.range (ℓ + 1), geomSeries ((y - (j : R)) ^ 2))
   else 0
@@ -781,7 +782,7 @@ theorem sigma_half_eq_sum_choose {K : Type*} [Field K] [CharZero K] {m ℓ n : �
 $(\mathrm{ascPochhammer}\;\mathbb{Q}\;n).\mathrm{eval}(\tfrac{1}{2})$ for $k = n \ge 0$ and to
 $(-1)^n / (\tfrac{1}{2})_n$ for $k = -n < 0$, satisfying $(\tfrac{1}{2})_{k+1} =
 (k + \tfrac{1}{2}) (\tfrac{1}{2})_k$ for all $k \in \mathbb{Z}$. -/
-def halfAsc : ℤ → ℚ
+@[expose] def halfAsc : ℤ → ℚ
   | Int.ofNat n => (ascPochhammer ℚ n).eval (1 / 2)
   | Int.negSucc n => (-1 : ℚ) ^ (n + 1) / (ascPochhammer ℚ (n + 1)).eval (1 / 2)
 
@@ -919,7 +920,7 @@ theorem descPochhammer_half_ne_zero (m : ℤ) (r : ℕ) :
 $$\begin{bmatrix} n \\ k \end{bmatrix} = \frac{(\tfrac{1}{2})_n}{(\tfrac{1}{2})_k
 (\tfrac{1}{2})_{n-k}}$$
 defined for all integer indices $n, k \in \mathbb{Z}$. -/
-def halfBinom (n k : ℤ) : ℚ :=
+@[expose] def halfBinom (n k : ℤ) : ℚ :=
   halfAsc n / (halfAsc k * halfAsc (n - k))
 
 /-- Defining formula for `halfBinom`. -/

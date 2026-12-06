@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angelo Garate, Felipe Osorio, Federico
-   Crudu, "An invariant modification of the bilinear form test", arXiv:2602.05592,
+   Crudu, "An invariant modification of the bilinear form test", arXiv:2602.05592v1,
    https://arxiv.org/abs/2602.05592. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Congr
 # Invariance of the Bilinear Form Test Statistic
 
 This module formalizes Section 3 (`sec:invariance`) of Gárate, Osorio, and Crudu,
-*An invariant modification of the bilinear form test* (`arXiv:2602.05592`):
+*An invariant modification of the bilinear form test* (`arXiv:2602.05592v1`):
 
 - Equivalence of null hypotheses under Equation (3.1) (`nullHypothesis_iff_of_reparam`) and
   invertibility of the reparameterization Jacobian `K` for a local diffeomorphism

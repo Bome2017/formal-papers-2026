@@ -58,7 +58,7 @@ Nonminimum-Phase Systems"*, `arXiv:2608.15468v1` (2026), under standard Lean axi
 
 See `README.md#formalization-notes` for the distinction between the ideal reduced-order
 observer used in the Section 4.4 Lyapunov derivation (`IsOutputFeedbackFilippovSol`) and the
-substituted reduced-order observer written in eq. `(33)` (`\label{eq: z_ponto_2}`,
+substituted reduced-order observer written in eq. `(33)` (`nonMinimum.tex:364-367`,
 `IsSubstitutedOutputFeedbackFilippovSol`, refuted in closed loop by
 `substitutedObserver_closedLoop_counterexample`), and the uniform Lipschitz regularity on `d`.
 -/
@@ -82,7 +82,7 @@ private noncomputable def ofScToEuclid : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1
   toFun := scalarToEuclid
   map_add' := scalarToEuclid_add
   map_smul' := scalarToEuclid_smul
-  cont := continuous_induced_rng.2 (continuous_pi fun _ ↦ continuous_id)
+  cont := continuous_scalarToEuclid
 
 private noncomputable def projEta (m : ℕ) : OFJoint m →L[ℝ] EuclideanSpace ℝ (Fin m) :=
   (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin m)) ℝ).comp
@@ -423,8 +423,8 @@ private lemma z_bound_on_subinterval {m : ℕ}
     have hd_s : HasDerivAt d (deriv d s) s := by rwa [← hdd.deriv] at hdd
     have hlin_d : HasDerivAt (fun r ↦ ((matCLM ΔA₁ (η r)) 0 + ΔB₁ * y r) / k_p)
         (((matCLM ΔA₁ (v s).1.1) 0 + ΔB₁ * (v s).1.2) / k_p) s := by
-      have h1 : HasDerivAt (fun r ↦ (matCLM ΔA₁ (η r)) 0) ((matCLM ΔA₁ (v s).1.1) 0) s :=
-        HasDerivAt.euclidScalar (HasDerivAt.matCLM ΔA₁ hdη)
+      have h1 : HasDerivAt (fun r ↦ (matCLM ΔA₁ (η r)) 0) ((matCLM ΔA₁ (v s).1.1) 0) s := by
+        simpa [euclidScalar_def] using HasDerivAt.euclidScalar (HasDerivAt.matCLM ΔA₁ hdη)
       have h2 : HasDerivAt (fun r ↦ ΔB₁ * y r) (ΔB₁ * (v s).1.2) s := hdy.const_mul ΔB₁
       exact (h1.fun_add h2).div_const k_p
     have hδ_d : HasDerivAt δ_fn
@@ -609,8 +609,9 @@ theorem outputFeedback_stabilization_from_ball_of_bounds {m : ℕ}
   have hM_d' : 0 ≤ M_d' := hL_d
   obtain ⟨M_Δ, hM_Δ, hΩ_le⟩ := exists_uncertainty_bound_of_isCompact hA3
   obtain ⟨K_L, α_e, hKL, hαe, hunif_L⟩ := exists_uniform_exp_decay_observer hHL
-  have hCLM_K : (matCLM (A₀ + B₀ * K)).IsHurwitzStable :=
-    (Matrix.isHurwitzStable_toEuclideanCLM_iff (A₀ + B₀ * K)).mpr hHK
+  have hCLM_K : (matCLM (A₀ + B₀ * K)).IsHurwitzStable := by
+    rw [matCLM_def]
+    exact (Matrix.isHurwitzStable_toEuclideanCLM_iff (A₀ + B₀ * K)).mpr hHK
   obtain ⟨K_K, α_K, hKK, hαK, hdecay_K⟩ := hCLM_K.exists_exp_decay
   let K_e : ℝ := K_L * (2 * R)
   have hKe_nn : 0 ≤ K_e := by dsimp only [K_e]; positivity

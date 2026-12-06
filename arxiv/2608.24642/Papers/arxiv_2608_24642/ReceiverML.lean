@@ -426,7 +426,7 @@ theorem noiselessBlockResponse_cgimGroupSignal_mul_unusedSubspaceProjector {G Nr
       Complex.ofReal_sum]
     split_ifs <;> simp
   rw [hmap, Matrix.mul_sub, Matrix.mul_one, Matrix.mul_sum]
-  simp_rw [noiselessBlockResponse_cgimGroupSignal_mul_codeGroupProjector hC h g]; simp
+  simp_rw [noiselessBlockResponse_cgimGroupSignal_mul_codeGroupProjector hC h g _ u]; simp
 
 private theorem frobenius_inner_eq_zero_of_proj {Nr L : ℕ}
     (A B : Matrix (Fin Nr) (Fin L) ℂ) (PA PB : Matrix (Fin L) (Fin L) ℝ)
@@ -654,8 +654,7 @@ theorem isGroupMLMinimizer_def (G : ℕ) {Nr P : ℕ} (h : Fin Nr → ℂ)
     (Rg : Matrix (Fin Nr) (Fin P) ℂ) (Sg : Set (CgimGroupState P))
     (ug : CgimGroupState P) :
     IsGroupMLMinimizer G h Rg Sg ug ↔
-      ug ∈ Sg ∧ ∀ ug' ∈ Sg, groupMLObjective G h Rg ug ≤ groupMLObjective G h Rg ug' :=
-  Iff.rfl
+      ug ∈ Sg ∧ ∀ ug' ∈ Sg, groupMLObjective G h Rg ug ≤ groupMLObjective G h Rg ug' := by rfl
 
 /-- Unique joint block-wise ML minimizer over `S : Fin G → Set (CgimGroupState P)`. -/
 def IsUniqueJointMLMinimizer {G Nr P L : ℕ} (h : Fin Nr → ℂ)
@@ -687,7 +686,7 @@ theorem isUniqueGroupMLMinimizer_def (G : ℕ) {Nr P : ℕ} (h : Fin Nr → ℂ)
     (ug : CgimGroupState P) :
     IsUniqueGroupMLMinimizer G h Rg Sg ug ↔
       ug ∈ Sg ∧ ∀ ug' ∈ Sg, ug' ≠ ug → groupMLObjective G h Rg ug < groupMLObjective G h Rg ug' :=
-  Iff.rfl
+  by rfl
 
 private theorem jointMLObjective_sub_update_eq {G Nr P L : ℕ}
     {C : Fin G → Matrix (Fin P) (Fin L) ℝ} (hC : IsOrthonormalCodeBank C)
@@ -829,7 +828,7 @@ theorem expandedGroupMetric_eq_combined {P : ℕ} (H : ℝ) (G : ℕ) (z : Fin P
     expandedGroupMetric H G z u =
       -(2 / Real.sqrt G) * (u.aI * (z u.pI).re + u.aQ * (z u.pQ).im) +
         H * Complex.normSq (qamSymbol u) / G := by
-  simp only [expandedGroupMetric_apply, branchMLMetric_apply, normSq_qamSymbol]; ring
+  simp only [expandedGroupMetric_apply, branchMLMetric_apply, normSq_qamSymbol u]; ring
 
 private theorem sum_normSq_stdBasis_combo {P : ℕ} (pI pQ : Fin P) (aI aQ : ℝ) :
     (∑ p : Fin P,
@@ -961,3 +960,13 @@ theorem groupMLObjective_lt_iff_expandedGroupMetric_lt (G : ℕ) {Nr P : ℕ} (h
     add_lt_add_iff_left]
 
 end Papers.arxiv_2608_24642
+
+attribute [nolint defsWithUnderscore]
+  Papers.arxiv_2608_24642.despreadGroup Papers.arxiv_2608_24642.stdBasisVec
+  Papers.arxiv_2608_24642.noiselessBlockResponse Papers.arxiv_2608_24642.noiselessDespreadResponse
+  Papers.arxiv_2608_24642.codeGroupProjector Papers.arxiv_2608_24642.unusedSubspaceProjector
+  Papers.arxiv_2608_24642.groupMLObjective Papers.arxiv_2608_24642.jointMLObjective
+  Papers.arxiv_2608_24642.IsGroupMLMinimizer Papers.arxiv_2608_24642.IsUniqueGroupMLMinimizer
+  Papers.arxiv_2608_24642.IsJointMLMinimizer Papers.arxiv_2608_24642.IsUniqueJointMLMinimizer
+  Papers.arxiv_2608_24642.matchedFilterOutput Papers.arxiv_2608_24642.branchMLMetric
+  Papers.arxiv_2608_24642.expandedGroupMetric

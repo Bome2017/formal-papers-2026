@@ -46,21 +46,21 @@ transform, and the preservation of LC-NIZ under the binomial kernel $H^{d_1, d_2
 ## Source correspondence
 
 * `PLC_Hadamard.tex`:
-  - `\label{transpose}`, `\label{eq:E}`, `\label{eq:D}` -> `matA`, `matE`, `matD`,
+  - Eq. (3.1), Eq. (3.2), Eq. (3.3) -> `matA`, `matE`, `matD`,
     `matD_succ_eq_transpose`, `matE_mulVec`, `matD_succ_mulVec`
-  - `\label{eq:recurB}`, `\label{lem:rep}` -> `bernsteinPolynomial_recurrence`,
+  - Eq. (3.4), Lemma 3.1 -> `bernsteinPolynomial_recurrence`,
     `sum_bernstein_eq_sum_matE`
-  - `\label{lem:E&D}` -> `matEMul`, `matDMul`, `matDMul_eq_transpose`, `matEMul_apply`,
+  - Lemma 3.2 -> `matEMul`, `matDMul`, `matDMul_eq_transpose`, `matEMul_apply`,
     `matDMul_apply`, `matDMul_mulVec_ones`
-  - `\label{lem:averaging}` -> `IsLCNIZFin.matE_mulVec`, `IsLCNIZFin.matD_mulVec`
-  - `\label{prop:integral}` -> `bernsteinEval`, `bernsteinBetaTransform`,
+  - Lemma 3.4 -> `IsLCNIZFin.matE_mulVec`, `IsLCNIZFin.matD_mulVec`
+  - Proposition 3.5 -> `bernsteinEval`, `bernsteinBetaTransform`,
     `isLCNIZFin_bernsteinBetaTransform`, `bernsteinBetaTransform_pos_of_ne_zero`
-  - `\label{coro:kernel-LC}` -> `integral_pow_mul_one_sub_pow`, `HMatrix_mulVec_isLCNIZFin`,
+  - Corollary 3.6 -> `integral_pow_mul_one_sub_pow`, `HMatrix_mulVec_isLCNIZFin`,
     `HMatrix_transpose_mulVec_isLCNIZFin`, `HMatrix_mulVec_pos_of_ne_zero`,
     `HMatrix_transpose_mulVec_pos_of_ne_zero`
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Polynomial
 
@@ -70,6 +70,7 @@ namespace Papers.arxiv_2609_11589
 
 /-- The $(d + 2) \times (d + 1)$ unnormalized Bernstein elevation matrix $A_d$ with entries
 $A_d(i, j) = d + 1 - j$ for $i = j$, $j + 1$ for $i = j + 1$, and $0$ otherwise. -/
+@[expose, nolint defsWithUnderscore]
 def matA (d : ℕ) : Matrix (Fin (d + 2)) (Fin (d + 1)) ℝ :=
   Matrix.of fun i j ↦
     if i.1 = j.1 then ((d + 1 - j.1 : ℕ) : ℝ)
@@ -86,6 +87,7 @@ theorem matA_apply (d : ℕ) (i : Fin (d + 2)) (j : Fin (d + 1)) :
       else if i.1 = j.1 + 1 then ((j.1 + 1 : ℕ) : ℝ) else 0 := rfl
 
 /-- The $(d + 2) \times (d + 1)$ Bernstein degree-elevation matrix $E_d = (d + 1)^{-1} A_d$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def matE (d : ℕ) : Matrix (Fin (d + 2)) (Fin (d + 1)) ℝ :=
   ((d + 1 : ℝ)⁻¹) • matA d
 
@@ -97,6 +99,7 @@ theorem matE_apply (d : ℕ) (i : Fin (d + 2)) (j : Fin (d + 1)) :
 
 /-- The $d \times (d + 1)$ Bernstein degree-reduction matrix $D_d$ with entries
 $(d - i)/(d + 1)$ for $j = i$, $(i + 1)/(d + 1)$ for $j = i + 1$, and $0$ otherwise. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def matD (d : ℕ) : Matrix (Fin d) (Fin (d + 1)) ℝ :=
   Matrix.of fun i j ↦
     if j.1 = i.1 then ((d - i.1 : ℕ) : ℝ) / ((d : ℝ) + 1)
@@ -265,6 +268,7 @@ theorem sum_bernstein_eq_sum_matE (d : ℕ) (w : Fin (d + 1) → ℝ) :
 /-! ### 3. Iterated elevation and reduction matrices -/
 
 /-- Iterated Bernstein elevation matrix $E^{(d + k)} = E_{d + k - 1} \cdots E_{d + 1} E_d$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def matEMul (d : ℕ) : ∀ k : ℕ, Matrix (Fin (d + k + 1)) (Fin (d + 1)) ℝ
   | 0 => 1
   | k + 1 => matE (d + k) * matEMul d k
@@ -273,6 +277,7 @@ noncomputable def matEMul (d : ℕ) : ∀ k : ℕ, Matrix (Fin (d + k + 1)) (Fin
 @[simp] theorem matEMul_succ (d k : ℕ) : matEMul d (k + 1) = matE (d + k) * matEMul d k := rfl
 
 /-- Iterated Bernstein reduction matrix $D^{(m)} = D_{m + 1} D_{m + 2} \cdots D_{m + k}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def matDMul (m : ℕ) : ∀ k : ℕ, Matrix (Fin (m + 1)) (Fin (m + k + 1)) ℝ
   | 0 => 1
   | k + 1 => matDMul m k * matD (m + k + 1)
@@ -690,6 +695,7 @@ theorem IsLCNIZFin.matDMul_mulVec {m k : ℕ} :
 
 /-- Evaluation of the Bernstein combination $F(t) = \sum_{k=0}^d \binom{d}{k} w_k t^k (1-t)^{d-k}$
 at $t \in \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def bernsteinEval (d : ℕ) (w : Fin (d + 1) → ℝ) (t : ℝ) : ℝ :=
   ∑ k : Fin (d + 1), (d.choose k.1 : ℝ) * w k * t ^ k.1 * (1 - t) ^ (d - k.1)
 
@@ -718,7 +724,9 @@ theorem bernsteinEval_one_sub (d : ℕ) (w : Fin (d + 1) → ℝ) (t : ℝ) :
 
 /-- The continuous Bernstein--Beta integral transform
 $u_i = (m + 1) \binom{m}{i} \int_0^1 t^i (1 - t)^{m - i} F(t)\, dt$. -/
-noncomputable def bernsteinBetaTransform (d m : ℕ) (w : Fin (d + 1) → ℝ) : Fin (m + 1) → ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def bernsteinBetaTransform (d m : ℕ) (w : Fin (d + 1) → ℝ) :
+    Fin (m + 1) → ℝ :=
   fun i ↦ ((m + 1 : ℕ) : ℝ) * (m.choose i.1 : ℝ) *
     ∫ t in (0 : ℝ)..1, t ^ i.1 * (1 - t) ^ (m - i.1) * bernsteinEval d w t
 

@@ -110,7 +110,7 @@ private theorem cardinal_mk_set_pnat : Cardinal.mk (Set ℕ+) = 2 ^ Cardinal.ale
   rw [Cardinal.mk_set, cardinal_mk_pnat_eq_aleph0]
 
 /-! ### Recursive closed formulas and seminormal extensions of `Ck`
-(`\label{Definition:CkRecursiveFormulae}`–`\label{Theorem:CkSeminormalExtensions}`) -/
+(Definition 9–Theorem 3, `main.tex:605-668`) -/
 
 /-- Iterated conjunction of `⊤` with `n` binary conjunction steps: `iterTopConj 0 = ⊤` and
 `iterTopConj (n + 1) = iterTopConj n ∧ ⊤`. -/
@@ -514,7 +514,7 @@ theorem cardinal_coatoms_nExt_logicCk :
     exact Subtype.ext (congrArg (fun x : {K : nExt logicCk // IsCoatom K} ↦ x.1.carrier) h)
 
 /-! ### `I`-nest frames and the Post number of `CK`
-(`\label{def:broom}`–`\label{theorem:CKextensions}`) -/
+(Definition 12–Theorem 4, `main.tex:699-799`) -/
 
 /-- World type `Ω^I` of the `I`-nest frame: a root `0` together with pairs `(n, k)` for
 `n ∈ ℕ+ \ I` and `1 ≤ k ≤ n`. -/

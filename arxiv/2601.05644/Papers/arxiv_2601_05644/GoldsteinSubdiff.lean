@@ -44,21 +44,20 @@ Problem under Adversarial Uncertainty: a min-max approach"* (`arXiv:2601.05644`,
 
 ## Source correspondence
 
-`template.tex` Section 3.1 (`\label{subsec:preliminaries}`, lines
-838–966): `\eqref{eq:L}`, Clarke subdifferential, `𝒰^δ`, `\eqref{system:my_B}`, Definitions
-`\ref{def:approx_active_set}` and `\ref{def:eta_subdiff}`, and Proposition
-`\ref{prop:Goldstein_subdiff_properties}`.
+`template.tex` Section 3.1 (lines 838–966): eq. (25), Clarke subdifferential, `𝒰^δ`,
+system (26), Definitions 4 and 5, and Proposition 5.
 
 ## Formalization Notes
 
-- Section 3.1 (`\eqref{eq:L}`, lines 842–847) defines `L` as the maximum Euclidean norm of
+- Section 3.1 (eq. (25), lines 842–847) defines `L` as the maximum Euclidean norm of
   `∇ g_U(x, y)` on `Δ^V_ε` and states that `L` bounds the gradient Lipschitz constants of `g_U`.
   On `V = Fin 2` with the empty graph, `β = 1 / 2`, and large `γ`, the operator norm `L_∇` of
   `z ↦ ∇ g_U(z)` strictly exceeds `L` even along simplex directions; `lipschitzConst` formalizes
-  `\eqref{eq:L}` while `gradLipschitzConst` formalizes `L_∇` in `\eqref{system:my_B}`.
-- System `\eqref{system:my_B}` (lines 881–893) writes `‖(s, t) - (x, y)‖_∞ ≤ η / √n` while prose
-  on line 893 and the proof of Proposition `\ref{prop:Goldstein_subdiff_properties}` also require
-  `(s, t) ∈ B_η(x, y) ∩ Δ^V_ε` (`‖w - z‖_2 ≤ η`); `approxLinearSystem` records both explicitly.
+  eq. (25) while `gradLipschitzConst` formalizes `L_∇` in system (26).
+- System (26) (lines 881–893) writes `‖(s, t) - (x, y)‖_∞ ≤ η / √n` while prose on line 893 and
+  the proof of Proposition 5 require `(s, t) ∈ B_η(x, y) ∩ Δ^V_ε` (`‖w - z‖_2 ≤ η`). Because
+  `(s, t) ∈ ℝ^{2n}` has `2n` coordinates, `approxLinearSystem` tightens the linear box radius to
+  `η / √(2n)`, keeping system (26) purely linear while implying `‖w - z‖_2 ≤ η`.
 -/
 
 public section
@@ -438,21 +437,66 @@ theorem activeMatrices_subset_approxActiveMatrices (𝒰 : Finset (SimpleGraph V
     have hobj := (le_abs_self _).trans (abs_objG_sub_le_lipschitzConst 𝒰 h𝒰 β γ ε hz hz')
     rw [norm_sub_rev] at hobj; exact hobj.trans (mul_le_mul_of_nonneg_left hdist hL_nn)
   linarith
+private lemma nonempty_of_mem_feasibleDomain {ε : ℝ} {w : StateVec V}
+    (hw : w ∈ feasibleDomain V ε) : Nonempty V := by
+  by_contra hne
+  have : IsEmpty V := not_nonempty_iff.1 hne
+  have hsum := (Optimization.mem_stdSimplex_iff.1 (mem_feasibleDomain_iff.1 hw).1).2
+  simp at hsum
+private lemma nonneg_of_linfty_two_card {z w : StateVec V} {ε η : ℝ} (hw : w ∈ feasibleDomain V ε)
+    (hfst : ∀ i : V, |w.fst i - z.fst i| ≤ η / Real.sqrt (2 * Fintype.card V)) : 0 ≤ η := by
+  obtain ⟨i⟩ := nonempty_of_mem_feasibleDomain hw
+  have hcard : (0 : ℝ) < Fintype.card V := Nat.cast_pos.2 (Fintype.card_pos_iff.2 ⟨i⟩)
+  have hsq : 0 < Real.sqrt (2 * (Fintype.card V : ℝ)) := Real.sqrt_pos.2 (by positivity)
+  rcases div_nonneg_iff.1 ((abs_nonneg (w.fst i - z.fst i)).trans (hfst i)) with h | h
+  · exact h.1
+  · exact absurd h.2 hsq.not_ge
+private lemma norm_sub_le_of_linfty_two_card {z w : StateVec V} {η : ℝ} (hη : 0 ≤ η)
+    (hfst : ∀ i : V, |w.fst i - z.fst i| ≤ η / Real.sqrt (2 * Fintype.card V))
+    (hsnd : ∀ i : V, |w.snd i - z.snd i| ≤ η / Real.sqrt (2 * Fintype.card V)) :
+    ‖w - z‖ ≤ η := by
+  by_cases hV : Fintype.card V = 0
+  · have : IsEmpty V := Fintype.card_eq_zero_iff.1 hV
+    have h0 : w - z = 0 :=
+      WithLp.ofLp_injective 2 (Prod.ext (PiLp.ext isEmptyElim) (PiLp.ext isEmptyElim))
+    rw [h0, norm_zero]; exact hη
+  · have hn_pos : (0 : ℝ) < Fintype.card V := Nat.cast_pos.2 (Nat.pos_of_ne_zero hV)
+    have hnorm_sq : ‖w - z‖ ^ 2 ≤ η ^ 2 := by
+      rw [WithLp.prod_norm_sq_eq_of_L2, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+      have h1 : ∑ i : V, ‖(w - z).fst i‖ ^ 2 ≤
+          (Fintype.card V : ℝ) * (η / Real.sqrt (2 * Fintype.card V)) ^ 2 := by
+        refine (Finset.sum_le_sum fun i _ ↦ ?_).trans_eq
+          (by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul])
+        rw [Real.norm_eq_abs, WithLp.sub_fst, PiLp.sub_apply]
+        exact pow_le_pow_left₀ (abs_nonneg _) (hfst i) 2
+      have h2 : ∑ i : V, ‖(w - z).snd i‖ ^ 2 ≤
+          (Fintype.card V : ℝ) * (η / Real.sqrt (2 * Fintype.card V)) ^ 2 := by
+        refine (Finset.sum_le_sum fun i _ ↦ ?_).trans_eq
+          (by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul])
+        rw [Real.norm_eq_abs, WithLp.sub_snd, PiLp.sub_apply]
+        exact pow_le_pow_left₀ (abs_nonneg _) (hsnd i) 2
+      have hid :
+          2 * ((Fintype.card V : ℝ) * (η / Real.sqrt (2 * Fintype.card V)) ^ 2) = η ^ 2 := by
+        rw [div_pow, Real.sq_sqrt (by positivity)]
+        field_simp [hn_pos.ne']
+      linarith
+    exact le_of_sq_le_sq hnorm_sq hη
 /-- Linearized Taylor feasibility system testing approximate local activity of `Gbar` near `z`. -/
 def approxLinearSystem (𝒰 : Finset (SimpleGraph V)) (h𝒰 : 𝒰.Nonempty) (β γ ε δ η : ℝ)
     (z : StateVec V) (Gbar : SimpleGraph V) (w : StateVec V) : Prop :=
   (∀ G ∈ approxActiveMatrices 𝒰 h𝒰 β γ δ z, ⟪gradG β γ G z - gradG β γ Gbar z, w - z⟫ ≤
     gU β γ Gbar z - gU β γ G z + gradLipschitzConst 𝒰 h𝒰 β γ * η ^ 2) ∧
-  ‖w - z‖ ≤ η ∧ (∀ i : V, |w.fst i - z.fst i| ≤ η / Real.sqrt (Fintype.card V)) ∧
-  (∀ i : V, |w.snd i - z.snd i| ≤ η / Real.sqrt (Fintype.card V)) ∧ w ∈ feasibleDomain V ε
+  (∀ i : V, |w.fst i - z.fst i| ≤ η / Real.sqrt (2 * Fintype.card V)) ∧
+  (∀ i : V, |w.snd i - z.snd i| ≤ η / Real.sqrt (2 * Fintype.card V)) ∧
+  w ∈ feasibleDomain V ε
 /-- Definitional unfolding of `approxLinearSystem`. -/
 theorem approxLinearSystem_def (𝒰 : Finset (SimpleGraph V)) (h𝒰 : 𝒰.Nonempty) (β γ ε δ η : ℝ)
     (z : StateVec V) (Gbar : SimpleGraph V) (w : StateVec V) :
     approxLinearSystem 𝒰 h𝒰 β γ ε δ η z Gbar w =
       ((∀ G ∈ approxActiveMatrices 𝒰 h𝒰 β γ δ z, ⟪gradG β γ G z - gradG β γ Gbar z, w - z⟫ ≤
         gU β γ Gbar z - gU β γ G z + gradLipschitzConst 𝒰 h𝒰 β γ * η ^ 2) ∧
-      ‖w - z‖ ≤ η ∧ (∀ i : V, |w.fst i - z.fst i| ≤ η / Real.sqrt (Fintype.card V)) ∧
-      (∀ i : V, |w.snd i - z.snd i| ≤ η / Real.sqrt (Fintype.card V)) ∧
+      (∀ i : V, |w.fst i - z.fst i| ≤ η / Real.sqrt (2 * Fintype.card V)) ∧
+      (∀ i : V, |w.snd i - z.snd i| ≤ η / Real.sqrt (2 * Fintype.card V)) ∧
       w ∈ feasibleDomain V ε) := by unfold approxLinearSystem; rfl
 /-- Logical characterization of `approxLinearSystem`. -/
 @[simp, grind =]
@@ -461,8 +505,8 @@ theorem approxLinearSystem_iff {𝒰 : Finset (SimpleGraph V)} {h𝒰 : 𝒰.Non
     approxLinearSystem 𝒰 h𝒰 β γ ε δ η z Gbar w ↔
       (∀ G ∈ approxActiveMatrices 𝒰 h𝒰 β γ δ z, ⟪gradG β γ G z - gradG β γ Gbar z, w - z⟫ ≤
         gU β γ Gbar z - gU β γ G z + gradLipschitzConst 𝒰 h𝒰 β γ * η ^ 2) ∧
-      ‖w - z‖ ≤ η ∧ (∀ i : V, |w.fst i - z.fst i| ≤ η / Real.sqrt (Fintype.card V)) ∧
-      (∀ i : V, |w.snd i - z.snd i| ≤ η / Real.sqrt (Fintype.card V)) ∧
+      (∀ i : V, |w.fst i - z.fst i| ≤ η / Real.sqrt (2 * Fintype.card V)) ∧
+      (∀ i : V, |w.snd i - z.snd i| ≤ η / Real.sqrt (2 * Fintype.card V)) ∧
       w ∈ feasibleDomain V ε := by rw [approxLinearSystem_def]
 /-- Approximate local active set `𝒰_η(z)` of matrices in `𝒰^δ(z)` admitting a feasible `w`. -/
 noncomputable def approxLocalActiveSet (𝒰 : Finset (SimpleGraph V)) (h𝒰 : 𝒰.Nonempty)
@@ -495,14 +539,16 @@ theorem approxLocalActiveSet_subset (𝒰 : Finset (SimpleGraph V)) (h𝒰 : �
 /-- Taylor-activity inclusion for matrices active at a perturbed feasible point `w` near `z`. -/
 theorem mem_approxLocalActiveSet_of_mem_activeMatrices {𝒰 : Finset (SimpleGraph V)}
     (h𝒰 : 𝒰.Nonempty) (β γ : ℝ) {ε δ η : ℝ} {z w : StateVec V} (hz : z ∈ feasibleDomain V ε)
-    (hw : w ∈ feasibleDomain V ε) (hδ : 0 ≤ δ) (hdist : ‖w - z‖ ≤ η)
-    (hfst : ∀ i : V, |w.fst i - z.fst i| ≤ η / Real.sqrt (Fintype.card V))
-    (hsnd : ∀ i : V, |w.snd i - z.snd i| ≤ η / Real.sqrt (Fintype.card V))
+    (hw : w ∈ feasibleDomain V ε) (hδ : 0 ≤ δ)
+    (hfst : ∀ i : V, |w.fst i - z.fst i| ≤ η / Real.sqrt (2 * Fintype.card V))
+    (hsnd : ∀ i : V, |w.snd i - z.snd i| ≤ η / Real.sqrt (2 * Fintype.card V))
     (hη : η ≤ δ / (2 * lipschitzConst 𝒰 h𝒰 β γ ε)) {Gbar : SimpleGraph V}
     (hGbar : Gbar ∈ activeMatrices 𝒰 h𝒰 β γ w) : Gbar ∈ approxLocalActiveSet 𝒰 h𝒰 β γ ε δ η z := by
+  have hη0 : 0 ≤ η := nonneg_of_linfty_two_card hw hfst
+  have hdist : ‖w - z‖ ≤ η := norm_sub_le_of_linfty_two_card hη0 hfst hsnd
   refine mem_approxLocalActiveSet_iff.2
     ⟨activeMatrices_subset_approxActiveMatrices 𝒰 h𝒰 β γ ε hz hw hδ hdist hη hGbar, w,
-      approxLinearSystem_iff.2 ⟨fun G hG ↦ ?_, hdist, hfst, hsnd, hw⟩⟩
+      approxLinearSystem_iff.2 ⟨fun G hG ↦ ?_, hfst, hsnd, hw⟩⟩
   have hG𝒰 : G ∈ 𝒰 := (mem_approxActiveMatrices_iff.1 hG).1
   have hGbar𝒰 : Gbar ∈ 𝒰 := (mem_activeMatrices_iff.1 hGbar).1
   have hact : gU β γ G w ≤ gU β γ Gbar w :=
@@ -536,8 +582,9 @@ theorem activeMatrices_subset_approxLocalActiveSet (𝒰 : Finset (SimpleGraph V
   refine mem_approxLocalActiveSet_iff.2
     ⟨activeMatrices_subset_approxActiveMatrices_of_nonneg 𝒰 h𝒰 β γ hδ z hGbar, z, ?_⟩
   rw [approxLinearSystem_iff]
-  have hdiv_nn : 0 ≤ η / Real.sqrt (Fintype.card V) := div_nonneg hη (Real.sqrt_nonneg _)
-  refine ⟨fun G hG ↦ ?_, by simp [hη], fun _ ↦ by simp [hdiv_nn], fun _ ↦ by simp [hdiv_nn], hz⟩
+  have hdiv_nn : 0 ≤ η / Real.sqrt (2 * Fintype.card V) := div_nonneg hη (Real.sqrt_nonneg _)
+  refine ⟨fun G hG ↦ ?_, fun _ ↦ by rw [sub_self, abs_zero]; exact hdiv_nn,
+    fun _ ↦ by rw [sub_self, abs_zero]; exact hdiv_nn, hz⟩
   rw [sub_self, inner_zero_right]
   have hle : gU β γ G z ≤ gU β γ Gbar z :=
     (mem_activeMatrices_iff.1 hGbar).2 ▸ gU_le_objG h𝒰 β γ (mem_approxActiveMatrices_iff.1 hG).1 z
@@ -574,7 +621,8 @@ theorem approxLocalActiveSet_zero_eq_activeMatrices (𝒰 : Finset (SimpleGraph 
   apply Finset.Subset.antisymm
   · intro Gbar hGbar; obtain ⟨hGbar_approx, w, hw⟩ := mem_approxLocalActiveSet_iff.1 hGbar
     rw [approxLinearSystem_iff] at hw
-    have hw_eq : w = z := sub_eq_zero.1 (norm_le_zero_iff.1 hw.2.1)
+    have hw_eq : w = z := sub_eq_zero.1 (norm_le_zero_iff.1 (norm_sub_le_of_linfty_two_card le_rfl
+      (by simpa using hw.2.1) (by simpa using hw.2.2.1)))
     obtain ⟨Gstar, hGstar⟩ := activeMatrices_nonempty 𝒰 h𝒰 β γ z
     have hineq := hw.1 Gstar
       (activeMatrices_subset_approxActiveMatrices_of_nonneg 𝒰 h𝒰 β γ hδ z hGstar)
@@ -597,14 +645,14 @@ theorem approxLocalActiveSet_mono (𝒰 : Finset (SimpleGraph V)) (h𝒰 : 𝒰.
     approxLocalActiveSet 𝒰 h𝒰 β γ ε δ η₁ z ⊆ approxLocalActiveSet 𝒰 h𝒰 β γ ε δ η₂ z := by
   intro Gbar hGbar; obtain ⟨hGbar_approx, w, hw⟩ := mem_approxLocalActiveSet_iff.1 hGbar
   rw [approxLinearSystem_iff] at hw
+  have hη₁ : 0 ≤ η₁ := nonneg_of_linfty_two_card hw.2.2.2 hw.2.1
   have hrem : gradLipschitzConst 𝒰 h𝒰 β γ * η₁ ^ 2 ≤ gradLipschitzConst 𝒰 h𝒰 β γ * η₂ ^ 2 :=
-    mul_le_mul_of_nonneg_left (pow_le_pow_left₀ ((norm_nonneg _).trans hw.2.1) hη 2)
-      (gradLipschitzConst_nonneg 𝒰 h𝒰 β γ)
-  have hdiv : η₁ / Real.sqrt (Fintype.card V) ≤ η₂ / Real.sqrt (Fintype.card V) :=
+    mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hη₁ hη 2) (gradLipschitzConst_nonneg 𝒰 h𝒰 β γ)
+  have hdiv : η₁ / Real.sqrt (2 * Fintype.card V) ≤ η₂ / Real.sqrt (2 * Fintype.card V) :=
     div_le_div_of_nonneg_right hη (Real.sqrt_nonneg _)
   exact mem_approxLocalActiveSet_iff.2 ⟨hGbar_approx, w, approxLinearSystem_iff.2
-    ⟨fun G hG ↦ (hw.1 G hG).trans (by linarith), hw.2.1.trans hη,
-      fun i ↦ (hw.2.2.1 i).trans hdiv, fun i ↦ (hw.2.2.2.1 i).trans hdiv, hw.2.2.2.2⟩⟩
+    ⟨fun G hG ↦ (hw.1 G hG).trans (by linarith),
+      fun i ↦ (hw.2.1 i).trans hdiv, fun i ↦ (hw.2.2.1 i).trans hdiv, hw.2.2.2⟩⟩
 /-- Monotonicity of `etaSubdiff` in the radius parameter `η₁ ≤ η₂`. -/
 theorem etaSubdiff_mono (𝒰 : Finset (SimpleGraph V)) (h𝒰 : 𝒰.Nonempty) (β γ ε δ : ℝ)
     {η₁ η₂ : ℝ} (hη : η₁ ≤ η₂) (z : StateVec V) :
@@ -623,7 +671,7 @@ private lemma mem_approxLocalActiveSet_of_frequently {𝒰 : Finset (SimpleGraph
   obtain ⟨φ, hφ_mono, hφ_mem⟩ := Filter.extraction_of_frequently_atTop hfreq
   choose wseq hwseq using fun m ↦ (mem_approxLocalActiveSet_iff.1 (hφ_mem m)).2
   obtain ⟨w, hw_feas, ψ, hψ_mono, hw_tendsto⟩ := (isCompact_feasibleDomain ε).tendsto_subseq
-    (fun m ↦ (approxLinearSystem_iff.1 (hwseq m)).2.2.2.2)
+    (fun m ↦ (approxLinearSystem_iff.1 (hwseq m)).2.2.2)
   let θ : ℕ → ℕ := φ ∘ ψ
   have hθ_tendsto : Tendsto (zseq ∘ θ) atTop (𝓝 z) :=
     hz_tendsto.comp (hφ_mono.comp hψ_mono).tendsto_atTop
@@ -637,20 +685,20 @@ private lemma mem_approxLocalActiveSet_of_frequently {𝒰 : Finset (SimpleGraph
       (Filter.Eventually.of_forall fun m ↦ (mem_approxActiveMatrices_iff.1 (hGbar_approx_seq m)).2)⟩
   have hsub_tendsto : Tendsto (fun m ↦ wseq (ψ m) - zseq (θ m)) atTop (𝓝 (w - z)) :=
     hw_tendsto.sub hθ_tendsto
-  have hnorm_le : ‖w - z‖ ≤ η := le_of_tendsto hsub_tendsto.norm
-    (Filter.Eventually.of_forall fun m ↦ (approxLinearSystem_iff.1 (hwseq (ψ m))).2.1)
-  have hfst_le (i : V) : |w.fst i - z.fst i| ≤ η / Real.sqrt (Fintype.card V) := by
+  have hfst_le (i : V) : |w.fst i - z.fst i| ≤ η / Real.sqrt (2 * Fintype.card V) := by
     have hpi : Continuous fun u : StateVec V ↦ u.fst i :=
       (PiLp.continuous_apply 2 _ i).comp (WithLp.continuous_fst 2 _ _)
     exact le_of_tendsto ((((hpi.tendsto w).comp hw_tendsto).sub
       ((hpi.tendsto z).comp hθ_tendsto)).abs)
-      (Filter.Eventually.of_forall fun m ↦ (approxLinearSystem_iff.1 (hwseq (ψ m))).2.2.1 i)
-  have hsnd_le (i : V) : |w.snd i - z.snd i| ≤ η / Real.sqrt (Fintype.card V) := by
+      (Filter.Eventually.of_forall fun m ↦ (approxLinearSystem_iff.1 (hwseq (ψ m))).2.1 i)
+  have hsnd_le (i : V) : |w.snd i - z.snd i| ≤ η / Real.sqrt (2 * Fintype.card V) := by
     have hpi : Continuous fun u : StateVec V ↦ u.snd i :=
       (PiLp.continuous_apply 2 _ i).comp (WithLp.continuous_snd 2 _ _)
     exact le_of_tendsto ((((hpi.tendsto w).comp hw_tendsto).sub
       ((hpi.tendsto z).comp hθ_tendsto)).abs)
-      (Filter.Eventually.of_forall fun m ↦ (approxLinearSystem_iff.1 (hwseq (ψ m))).2.2.2.1 i)
+      (Filter.Eventually.of_forall fun m ↦ (approxLinearSystem_iff.1 (hwseq (ψ m))).2.2.1 i)
+  have hnorm_le : ‖w - z‖ ≤ η :=
+    norm_sub_le_of_linfty_two_card (nonneg_of_linfty_two_card hw_feas hfst_le) hfst_le hsnd_le
   have hlin_strict : ∀ G ∈ 𝒰, objG 𝒰 h𝒰 β γ z - δ < gU β γ G z →
       ⟪gradG β γ G z - gradG β γ Gbar z, w - z⟫ ≤
         gU β γ Gbar z - gU β γ G z + gradLipschitzConst 𝒰 h𝒰 β γ * η ^ 2 := by
@@ -670,7 +718,7 @@ private lemma mem_approxLocalActiveSet_of_frequently {𝒰 : Finset (SimpleGraph
       (((((continuous_gU β γ Gbar).sub (continuous_gU β γ G)).tendsto z).comp
         hθ_tendsto).add tendsto_const_nhds) hev_ineq
   refine mem_approxLocalActiveSet_iff.2 ⟨hGbar_approx, w, approxLinearSystem_iff.2
-    ⟨fun G hG ↦ ?_, hnorm_le, hfst_le, hsnd_le, hw_feas⟩⟩
+    ⟨fun G hG ↦ ?_, hfst_le, hsnd_le, hw_feas⟩⟩
   obtain ⟨hG𝒰, hG_ge⟩ := mem_approxActiveMatrices_iff.1 hG
   rcases lt_or_eq_of_le hG_ge with hstrict | hbdry
   · exact hlin_strict G hG𝒰 hstrict
@@ -763,12 +811,13 @@ theorem exists_pos_approxLocalActiveSet_eq_activeMatrices (𝒰 : Finset (Simple
     obtain ⟨hGstar𝒰, hGstar_eq⟩ := mem_activeMatrices_iff.1 hGstar
     have hineq := hw.1 Gstar
       (activeMatrices_subset_approxActiveMatrices_of_nonneg 𝒰 h𝒰 β γ hδ z hGstar)
+    have hnorm_le : ‖w - z‖ ≤ η := norm_sub_le_of_linfty_two_card hη0 hw.2.1 hw.2.2.1
     have hcs : ⟪gradG β γ Gbar z - gradG β γ Gstar z, w - z⟫ ≤ 2 * L * η := by
       have h1 : ‖gradG β γ Gbar z - gradG β γ Gstar z‖ ≤ 2 * L := by
         linarith [norm_gradG_le_lipschitzConst h𝒰 β γ hGbar𝒰 hz,
           norm_gradG_le_lipschitzConst h𝒰 β γ hGstar𝒰 hz,
           norm_sub_le (gradG β γ Gbar z) (gradG β γ Gstar z)]
-      exact (real_inner_le_norm _ _).trans (mul_le_mul h1 hw.2.1 (norm_nonneg _) (by positivity))
+      exact (real_inner_le_norm _ _).trans (mul_le_mul h1 hnorm_le (norm_nonneg _) (by positivity))
     have hη_le_one : η ≤ 1 := hη_le.trans (min_le_left _ _)
     have hquad_le : Lgrad * η ^ 2 ≤ Lgrad * η :=
       mul_le_mul_of_nonneg_left (by nlinarith) hLgrad_nn

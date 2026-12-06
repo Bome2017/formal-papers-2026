@@ -56,8 +56,7 @@ def equiv (S : Type*) : DualRack S ≃ S :=
 
 @[simp]
 theorem equiv_apply {S : Type*} (x : DualRack S) :
-    equiv S x = x.val := by
-  rfl
+    equiv S x = x.val := by rfl
 
 @[simp]
 theorem equiv_symm_apply {S : Type*} (x : S) :

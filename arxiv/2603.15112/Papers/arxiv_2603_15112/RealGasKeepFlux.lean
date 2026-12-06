@@ -38,12 +38,12 @@ and the 1D density-wave exact solution.
   `keepDGFlux_ranochaMomentumCondition`, `entropy_tadmor_of_keepDGFlux`, `keepDGFlux_geos_keep`,
   `keepDGFlux_satisfiesTadmorCondition`: KEEP-DG flux and GEoS-KEEP theorem.
 - `densityWaveProfile`, `densityWaveState`, `densityWave_isConservationLawSolution`: exact
-  density-wave solution (`\label{eq:dwinit}`, Section 5.2).
+  density-wave solution (Eq. (44), Section 5.2).
 
 ## Source correspondence
 
 - `shortened_sections/fluxes.tex`: Sections 4.2–4.3.
-- `shortened_sections/experiments.tex`: Section 5.2 (`\label{eq:dwinit}`, lines 36–43).
+- `shortened_sections/experiments.tex`: Section 5.2 (Eq. (44), lines 36–43).
 
 ## Formalization Notes
 
@@ -74,8 +74,8 @@ theorem kineticEnergyWorkTerm_apply {d : ℕ} (p : EuclideanSpace ℝ (Fin (d + 
     kineticEnergyWorkTerm p i u v = avg (fun w ↦ consVelocity w i) u v * jump p u v := by
   rw [kineticEnergyWorkTerm, factoredWorkTerm_apply]
 
-/-- Weak discrete null-consistency of `kineticEnergyWorkTerm` (`\label{def:discnull}`,
-Section 4.2, line 49). -/
+/-- Weak discrete null-consistency of `kineticEnergyWorkTerm` (Definition 3,
+`shortened_sections/discrete.tex:124-132`, Section 4.2). -/
 theorem kineticEnergyWorkTerm_weak_null_consistent {d : ℕ}
     {U : Set (EuclideanSpace ℝ (Fin (d + 2)))} (hU : IsOpen U)
     (hρ : ∀ u ∈ U, consDensity u ≠ 0)
@@ -312,7 +312,7 @@ theorem keepDGFlux_totalEnergy {d : ℕ} (p : EuclideanSpace ℝ (Fin (d + 2)) �
   rw [keepDGFlux, consTotalEnergy_consVec, consDensity_consVec]
 
 /-- `keepDGFlux` unconditionally satisfies the Ranocha kinetic-energy momentum condition
-`\label{eq:rhomrel}`. -/
+(Eq. (39), `shortened_sections/fluxes.tex:86`). -/
 theorem keepDGFlux_ranochaMomentumCondition {d : ℕ} (p : EuclideanSpace ℝ (Fin (d + 2)) → ℝ)
     (dgPBeta dgGBeta : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) →
       EuclideanSpace ℝ (Fin 2))

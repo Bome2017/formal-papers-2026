@@ -43,10 +43,10 @@ corollaries.
 
 ## Source correspondence
 
-- Section 5.0 (`gclpr.tex:300-321`, `\label{lem:mw_target}`) and Appendix A.2
-  (`gclpr.tex:854-911`, `\label{app:proof_mw_target}`)
-- Section 5.1 (`gclpr.tex:339-340, 379`, `\label{ass:data}`, `\label{ass:positivity}`)
-- Section 5.2 (`gclpr.tex:398-423, 449-451, 474-488`, `\label{lem:weighted_target}`) and
+- Section 5.0 (`gclpr.tex:300-321`, Lemma 1) and Appendix A.2
+  (`gclpr.tex:854-911`)
+- Section 5.1 (`gclpr.tex:339-340, 379`, Assumption 1, Assumption 4)
+- Section 5.2 (`gclpr.tex:398-423, 449-451, 474-488`, Lemma 2) and
   Appendix A.4 (`gclpr.tex:967, 1011-1021`)
 
 -/

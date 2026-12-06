@@ -48,10 +48,10 @@ Information-Theoretic View of Hallucination* (`arXiv:2610.16233v1`) under standa
 
 ## Source correspondence
 
-* `CMI_framework.tex` (`\label{thm:global-ecmi}`, Lines 30–42):
+* `CMI_framework.tex` (Theorem 3.2, Lines 30–42):
   `abs_expectedGenErrorRV_le_min_globalEvaluatedCMI`,
   `abs_expectedGenError_supersample_le_min_globalEvaluatedCMI`.
-* `Appendix.tex` (`\label{rem:existing-cmi-bounds}`,
+* `Appendix.tex` (Remark D.1,
   Lines 219–292, 505–540):
   global Serfling–DV proof, inverted lower bounds
   `mul_sq_expectedGenErrorRV_le_globalEvaluatedCMIReal` and

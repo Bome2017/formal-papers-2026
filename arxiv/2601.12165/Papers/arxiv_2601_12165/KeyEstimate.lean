@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 Formalization of Section 2.5 (`thm:key estimate`, `lem:simplebound`, `cor:keyest`) and the
 Section 3.4 recursive permutation estimate (`(1494)--(1524)`) of Severin Schraven and Simone
 Warzel, *"Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-Implications"* (`arXiv:2601.12165v1`).
+Implications"* (`arXiv:2601.12165v3`).
 
 ## Main declarations
 
@@ -46,19 +46,19 @@ Implications"* (`arXiv:2601.12165v1`).
 
 ## Source correspondence
 
-- `thm:key estimate` (`FQHS_as_MPS_Arxiv.tex`, lines 967--1001): `norm_weightedWOp_core_le`,
+- `thm:key estimate` (`FQHS_as_MPS_CMP.tex`, lines 967--1001): `norm_weightedWOp_core_le`,
   `norm_inner_weightedWOp_core_le`, `boundedWeightedWOp`, `norm_boundedWeightedWOp_le`.
-- `lem:simplebound` (`FQHS_as_MPS_Arxiv.tex`, lines 1003--1030):
+- `lem:simplebound` (`FQHS_as_MPS_CMP.tex`, lines 1003--1030):
   `modeProd_annihilMode_norm_sq_sum_le`, `tsum_modeProd_annihilMode_norm_sq_le`,
   `tsum_modeProd_annihilMode_norm_sq_le_of_mem_momentumSubspace`.
-- `cor:keyest` (`FQHS_as_MPS_Arxiv.tex`, lines 1034--1055): `norm_wProd_coreVac_le`,
+- `cor:keyest` (`FQHS_as_MPS_CMP.tex`, lines 1034--1055): `norm_wProd_coreVac_le`,
   `abs_inner_fockVac_wProd_coreVac_le`, `norm_wProd_shifted_coreVac_le_gammaWeight`.
-- `eq:wbest` and `recursion` (`FQHS_as_MPS_Arxiv.tex`, lines 1474--1524):
+- `eq:wbest` and `recursion` (`FQHS_as_MPS_CMP.tex`, lines 1474--1524):
   `permSum_exp_recursive_step`, `permSum_exp_le`, `inv_occFact_sum_perm_inner_wProd_le`.
 
 ## Formalization Notes
 
-None. Note that in the proof of `eq:wbest` (`FQHS_as_MPS_Arxiv.tex`, line 1514), the displayed
+None. Note that in the proof of `eq:wbest` (`FQHS_as_MPS_CMP.tex`, line 1514), the displayed
 factor writes $b_k$ in place of $b_{\tau(k)}$ (with $\tau(N+1) = N+1$); keeping $b_{\sigma(k)}$
 preserves both the exact change-of-variables identity and lines 1520--1523.
 -/

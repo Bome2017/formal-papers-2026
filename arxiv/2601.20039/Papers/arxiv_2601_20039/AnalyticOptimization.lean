@@ -38,7 +38,7 @@ Vedat Levi Alev and Uriya A. First, *Hypergraph Samplers: Typical and Worst Case
    `hard_optimization_core_eq_iff_of_pos`).
 4. Strict monotonicity of the auxiliary reduction function `optAux r δ` on `(0, 1 - √(1 - δ)]`
    (`optAux`, `strictMonoOn_auxOptFun`, `monotoneOn_auxOptFun`).
-5. Constant-profile evaluation and the main optimization inequality `f_kr k r δ ≤ optF u x r γ`
+5. Constant-profile evaluation and the main optimization inequality `fKr k r δ ≤ optF u x r γ`
    with equality characterization (`optF`, `hard_optimization_const_eval`, `hard_optimization`,
    `hard_optimization_eq_iff_of_pos`).
 
@@ -54,18 +54,18 @@ Vedat Levi Alev and Uriya A. First, *Hypergraph Samplers: Typical and Worst Case
 ## Source correspondence
 
 `main.tex` (`arXiv:2601.20039`):
-- `\label{EQ:gamma-dfn}` footnote (§5.2): `existsUnique_gamma`.
-- `\label{LM:gamma-bounds}` (§5.2): `gamma_bounds`.
-- `\label{LM:convexity-i}` (§6.1): `strictConvexOn_log_mul_log`, `strictConvexOn_log_mul_log_Ico`.
-- `\label{LM:hard-optimization-core}` (§6.1): `hard_optimization_core`,
+- Eq. (5.12) footnote (§5.2): `existsUnique_gamma`.
+- Lemma 5.11 (§5.2): `gamma_bounds`.
+- Lemma 6.2 (§6.1): `strictConvexOn_log_mul_log`, `strictConvexOn_log_mul_log_Ico`.
+- Lemma 6.1 (§6.1): `hard_optimization_core`,
   `hard_optimization_core_eq_iff_of_pos`.
-- `\label{LM:increasing-i}` (§6.1): `optAux`, `strictMonoOn_auxOptFun`, `monotoneOn_auxOptFun`.
-- `\label{TH:hard-optimization}` & Remark (i) (§5.2, §6.1): `optF`, `hard_optimization_const_eval`,
+- Lemma 6.3 (§6.1): `optAux`, `strictMonoOn_auxOptFun`, `monotoneOn_auxOptFun`.
+- Theorem 5.9 & Remark (i) (§5.2, §6.1): `optF`, `hard_optimization_const_eval`,
   `hard_optimization`, `hard_optimization_eq_iff_of_pos`.
 
 ## Formalization notes
 
-In `arXiv:2601.20039`, `\label{LM:hard-optimization-core}` and `\label{TH:hard-optimization}`
+In `arXiv:2601.20039`, Lemma 6.1 and Theorem 5.9
 state equality iff `x₁ = ⋯ = xₘ` (resp. `x₁ = ⋯ = xₘ = d`) while allowing weights `uᵢ ∈ [0, 1]`.
 When some `uᵢ = 0`, the corresponding `xᵢ` drops out of both the defining equation for `γ` and the
 objective. The sharp characterization proved here restricts equality to the support `{i | 0 < u i}`
@@ -683,11 +683,11 @@ lemma optF_def {m : ℕ} (u x : Fin m → ℝ) (r γ : ℝ) :
     optF u x r γ = γ + (1 - γ) * ∏ i, (1 - (1 - γ) ^ (x i - 1)) ^ (u i * x i / r) := by rfl
 
 /-- Remark (i) after Theorem `TH:hard-optimization`: on the constant profile `x i = d > 1` with
-`r = d / k` and `γ = 1 - (1 - δ)^(1 / d)`, `optF` evaluates identically to `f_kr k r δ`. -/
+`r = d / k` and `γ = 1 - (1 - δ)^(1 / d)`, `optF` evaluates identically to `fKr k r δ`. -/
 theorem hard_optimization_const_eval {m : ℕ} {u : Fin m → ℝ} {d k r δ γ : ℝ}
     (hu_sum : ∑ i, u i = 1) (hd : 1 < d) (hk : 0 < k) (hr : r = d / k)
     (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) (hγ : γ = 1 - (1 - δ) ^ (1 / d)) :
-    optF u (fun _ ↦ d) r γ = f_kr k r δ := by
+    optF u (fun _ ↦ d) r γ = fKr k r δ := by
   have hd0 : 0 < d := by linarith
   have h1δ0 : 0 < 1 - δ := sub_pos.mpr hδ.2
   have h1δ1 : 1 - δ < 1 := by linarith [hδ.1]
@@ -707,7 +707,7 @@ theorem hard_optimization_const_eval {m : ℕ} {u : Fin m → ℝ} {d k r δ γ 
 
 private lemma optAux_eval_rpow {d k r δ : ℝ} (hd : 1 < d) (hk : 0 < k) (hr : r = d / k)
     (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) :
-    optAux r δ (1 - (1 - δ) ^ (1 / d)) = f_kr k r δ := by
+    optAux r δ (1 - (1 - δ) ^ (1 / d)) = fKr k r δ := by
   have hd0 : 0 < d := by linarith
   have h1δ0 : 0 < 1 - δ := sub_pos.mpr hδ.2
   have h1δ1 : 1 - δ < 1 := by linarith [hδ.1]
@@ -769,15 +769,15 @@ private lemma exp_core_rhs_eq_optAux {r δ γ : ℝ} (hδ : δ ∈ Set.Ioo (0 : 
 
 /-- Theorem `TH:hard-optimization`: for probability weights `u`, exponents `x i ≥ 3`, `k > 0`,
 `d = ∑ i, x i * u i`, `r = d / k`, and `γ ∈ (0, 1)` solving `∑ i, u i * (1 - (1 - γ)^(x i)) = δ`,
-we have `f_kr k r δ ≤ optF u x r γ`, with equality iff `x i = d` for every `i` with `0 < u i`. -/
+we have `fKr k r δ ≤ optF u x r γ`, with equality iff `x i = d` for every `i` with `0 < u i`. -/
 theorem hard_optimization {m : ℕ} {u x : Fin m → ℝ} {k d r δ γ : ℝ}
     (hu_nonneg : ∀ i, 0 ≤ u i) (hu_sum : ∑ i, u i = 1)
     (hk : 0 < k) (hx : ∀ i, 3 ≤ x i)
     (hd : d = ∑ i, x i * u i) (hr : r = d / k)
     (hγ_mem : γ ∈ Set.Ioo (0 : ℝ) 1)
     (hγ : ∑ i, u i * (1 - (1 - γ) ^ (x i)) = δ) :
-    f_kr k r δ ≤ optF u x r γ ∧
-      (optF u x r γ = f_kr k r δ ↔ ∀ i, 0 < u i → x i = d) := by
+    fKr k r δ ≤ optF u x r γ ∧
+      (optF u x r γ = fKr k r δ ↔ ∀ i, 0 < u i → x i = d) := by
   have hx_pos : ∀ i, 0 < x i := fun i ↦ by linarith [hx i]
   have hx_gt1 : ∀ i, 1 < x i := fun i ↦ by linarith [hx i]
   have hδ : δ ∈ Set.Ioo (0 : ℝ) 1 := hγ ▸ gamma_sum_mem_Ioo hu_nonneg hu_sum hx_pos hγ_mem
@@ -811,7 +811,7 @@ theorem hard_optimization {m : ℕ} {u x : Fin m → ℝ} {k d r δ γ : ℝ}
     rw [optF_eq_exp hx_gt1 hγ_mem, ← exp_core_rhs_eq_optAux hδ hγ_mem hγδ]
     gcongr
     exact hcore.1
-  have haux_ge_fkr : f_kr k r δ ≤ optAux r δ γ := by
+  have haux_ge_fkr : fKr k r δ ≤ optAux r δ γ := by
     rw [← optAux_eval_rpow hd1 hk hr hδ]
     exact monotoneOn_auxOptFun hr0 hδ ⟨hx0_pos, hx0_le⟩ ⟨hγ_mem.1, hγ_le_sqrt⟩ hgb.1
   refine ⟨haux_ge_fkr.trans hF_ge_aux, ?_⟩
@@ -865,7 +865,7 @@ theorem hard_optimization_eq_iff_of_pos {m : ℕ} {u x : Fin m → ℝ} {k d r �
     (hd : d = ∑ i, x i * u i) (hr : r = d / k)
     (hγ_mem : γ ∈ Set.Ioo (0 : ℝ) 1)
     (hγ : ∑ i, u i * (1 - (1 - γ) ^ (x i)) = δ) :
-    optF u x r γ = f_kr k r δ ↔ ∀ i, x i = d := by
+    optF u x r γ = fKr k r δ ↔ ∀ i, x i = d := by
   rw [(hard_optimization (fun i ↦ (hu_pos i).le) hu_sum hk hx hd hr hγ_mem hγ).2]
   exact ⟨fun h i ↦ h i (hu_pos i), fun h i _ ↦ h i⟩
 

@@ -368,6 +368,9 @@ to the unit circle `Circle`. -/
 theorem closed_tubeCrossSection_homeomorph_circle {y : ℝ → ℝ} {t : ℝ} (hy : 0 < y t)
     {ε K : ℝ} (hpos : 0 < bridgeDiscriminant ε y K t) :
     ∃ r₁ r₂ r₃ : ℝ, r₁ < r₂ ∧ r₂ < r₃ ∧
+      momentumDisc ε y K r₁ t = 0 ∧
+      momentumDisc ε y K r₂ t = 0 ∧
+      momentumDisc ε y K r₃ t = 0 ∧
       Nonempty (Circle ≃ₜ {zp ∈ tubeCrossSection ε y K t | zp.1 ∈ Set.Icc r₂ r₃}) := by
   obtain ⟨r₁, r₂, r₃, h12, h23, hr₁, hr₂, hr₃, -, -, -, -, -⟩ :=
     closed_tubeCrossSection_compact_component hy hpos
@@ -379,7 +382,7 @@ theorem closed_tubeCrossSection_homeomorph_circle {y : ℝ → ℝ} {t : ℝ} (h
       (by rwa [eval_toPoly_momentumDiscCubic])
       (by rwa [eval_toPoly_momentumDiscCubic])
       (by rwa [eval_toPoly_momentumDiscCubic]) z
-  exact ⟨r₁, r₂, r₃, h12, h23,
+  exact ⟨r₁, r₂, r₃, h12, h23, hr₁, hr₂, hr₃,
     ⟨circleToEuclCircle.trans (euclCircleToCentralOval hy h12 h23 heval)⟩⟩
 
 /-! ### 3. Gap Critical Point and Time-Varying Central Tube Confinement -/
@@ -637,33 +640,27 @@ private lemma continuous_momentumDiscCubic_coeffs {y : ℝ → ℝ} (hy : ContDi
     change Continuous (deriv (deriv y))
     have hdy : ContDiff ℝ 1 (deriv y) := hy.deriv'
     exact hdy.continuous_deriv (by decide)
-  have hA1 : Continuous (invariantCoeffA1 ε) :=
-    continuous_const.mul Real.continuous_sin
-  have hA2 : Continuous (invariantCoeffA2 ε) :=
-    continuous_const.mul Real.continuous_cos
-  have hA3 : Continuous (invariantCoeffA3 y) :=
-    hy0.add (continuous_const.mul hy2)
-  have hA4 : Continuous (invariantCoeffA4 y) := hy1.neg
-  have hA5 : Continuous (invariantCoeffA5 y) := hy0
-  have hA6 : Continuous (invariantCoeffA6 y) :=
-    (continuous_const.mul hy0).mul (hy0.rpow_const fun t ↦ Or.inl (hpos t).ne')
+  have hA1 : Continuous (invariantCoeffA1 ε) := by
+    rw [invariantCoeffA1_def]; exact continuous_const.mul Real.continuous_sin
+  have hA2 : Continuous (invariantCoeffA2 ε) := by
+    rw [invariantCoeffA2_def]; exact continuous_const.mul Real.continuous_cos
+  have hA3 : Continuous (invariantCoeffA3 y) := by
+    rw [invariantCoeffA3_def]; exact hy0.add (continuous_const.mul hy2)
+  have hA4 : Continuous (invariantCoeffA4 y) := by
+    rw [invariantCoeffA4_def]; exact hy1.neg
+  have hA5 : Continuous (invariantCoeffA5 y) := by
+    rw [invariantCoeffA5_def]; exact hy0
+  have hA6 : Continuous (invariantCoeffA6 y) := by
+    rw [invariantCoeffA6_def]
+    exact (continuous_const.mul hy0).mul (hy0.rpow_const fun t ↦ Or.inl (hpos t).ne')
   refine ⟨?_, ?_, ?_, ?_⟩
-  · have h : (fun t ↦ (momentumDiscCubic ε y K t).a) =
-        fun t ↦ -4 * invariantCoeffA5 y t * invariantCoeffA6 y t := rfl
-    rw [h]
+  · simp_rw [momentumDiscCubic_a]
     exact (continuous_const.mul hA5).mul hA6
-  · have h : (fun t ↦ (momentumDiscCubic ε y K t).b) =
-        fun t ↦ (invariantCoeffA4 y t) ^ 2 - 4 * invariantCoeffA5 y t * invariantCoeffA3 y t := rfl
-    rw [h]
+  · simp_rw [momentumDiscCubic_b]
     exact (hA4.pow 2).sub ((continuous_const.mul hA5).mul hA3)
-  · have h : (fun t ↦ (momentumDiscCubic ε y K t).c) =
-        fun t ↦ 2 * invariantCoeffA2 ε t * invariantCoeffA4 y t -
-          4 * invariantCoeffA5 y t * invariantCoeffA1 ε t := rfl
-    rw [h]
+  · simp_rw [momentumDiscCubic_c]
     exact ((continuous_const.mul hA2).mul hA4).sub ((continuous_const.mul hA5).mul hA1)
-  · have h : (fun t ↦ (momentumDiscCubic ε y K t).d) =
-        fun t ↦ (invariantCoeffA2 ε t) ^ 2 + 4 * invariantCoeffA5 y t * K := rfl
-    rw [h]
+  · simp_rw [momentumDiscCubic_d]
     exact (hA2.pow 2).add ((continuous_const.mul hA5).mul continuous_const)
 
 private lemma continuous_momentumDisc_t {y : ℝ → ℝ} (hy : ContDiff ℝ 2 y)
@@ -1050,14 +1047,15 @@ private noncomputable def euclCylinderToCentralTube {y : ℝ → ℝ} (hy : Cont
                 r₁ vt.2.1))) :=
         (hv2.mul hR_c).mul (Real.continuous_sqrt.comp (hA_c.mul (hz_c.sub hr1_c)))
       have hA2_c : Continuous (fun vt : euclUnitCircle × Set.Icc t₀ t₁ ↦
-          invariantCoeffA2 ε vt.2.1) :=
-        (continuous_const.mul (Real.continuous_cos.comp ht))
+          invariantCoeffA2 ε vt.2.1) := by
+        simp_rw [invariantCoeffA2_apply]; exact continuous_const.mul (Real.continuous_cos.comp ht)
       have hA4_c : Continuous (fun vt : euclUnitCircle × Set.Icc t₀ t₁ ↦
-          invariantCoeffA4 y vt.2.1) :=
-        (hy.differentiable_deriv_two.continuous.neg).comp ht
+          invariantCoeffA4 y vt.2.1) := by
+        simp_rw [invariantCoeffA4_apply]
+        exact (hy.differentiable_deriv_two.continuous.neg).comp ht
       have hA5_c : Continuous (fun vt : euclUnitCircle × Set.Icc t₀ t₁ ↦
-          invariantCoeffA5 y vt.2.1) :=
-        hy.continuous.comp ht
+          invariantCoeffA5 y vt.2.1) := by
+        simp_rw [invariantCoeffA5_apply]; exact hy.continuous.comp ht
       have hp_c : Continuous (fun vt : euclUnitCircle × Set.Icc t₀ t₁ ↦
           (-(invariantCoeffA2 ε vt.2.1 + invariantCoeffA4 y vt.2.1 *
               ((r₂ vt.2.1 + r₃ vt.2.1) / 2 + (r₃ vt.2.1 - r₂ vt.2.1) / 2 * vt.1.1.1)) +
@@ -1093,12 +1091,13 @@ private noncomputable def euclCylinderToCentralTube {y : ℝ → ℝ} (hy : Cont
         (hr3_c.sub hr2_c).div_const 2
       have hA_c : Continuous (fun q : Target ↦ -(momentumDiscCubic ε y K q.1.2.2).a) :=
         (ha_cont.comp qt).neg
-      have hA2_c : Continuous (fun q : Target ↦ invariantCoeffA2 ε q.1.2.2) :=
-        continuous_const.mul (Real.continuous_cos.comp qt)
-      have hA4_c : Continuous (fun q : Target ↦ invariantCoeffA4 y q.1.2.2) :=
-        (hy.differentiable_deriv_two.continuous.neg).comp qt
-      have hA5_c : Continuous (fun q : Target ↦ invariantCoeffA5 y q.1.2.2) :=
-        hy.continuous.comp qt
+      have hA2_c : Continuous (fun q : Target ↦ invariantCoeffA2 ε q.1.2.2) := by
+        simp_rw [invariantCoeffA2_apply]; exact continuous_const.mul (Real.continuous_cos.comp qt)
+      have hA4_c : Continuous (fun q : Target ↦ invariantCoeffA4 y q.1.2.2) := by
+        simp_rw [invariantCoeffA4_apply]
+        exact (hy.differentiable_deriv_two.continuous.neg).comp qt
+      have hA5_c : Continuous (fun q : Target ↦ invariantCoeffA5 y q.1.2.2) := by
+        simp_rw [invariantCoeffA5_apply]; exact hy.continuous.comp qt
       have hσ_c : Continuous (fun q : Target ↦
           2 * invariantCoeffA5 y q.1.2.2 * q.1.2.1 +
             (invariantCoeffA2 ε q.1.2.2 + invariantCoeffA4 y q.1.2.2 * q.1.1)) :=

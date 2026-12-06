@@ -15,10 +15,10 @@ public import Papers.arxiv_2601_08535.EmpiricalEstimator
 # Section III-B & Section VI-E: Two-Level Loss and Regret Decomposition (Model 2)
 
 This module formalizes the two-level alphabet-partition setup, frequency-restricted loss, oracle
-expansion (Section III-B, eqs. (18)–(20), `\label{eqn:Q_l_two_level_expansion}`,
-`\label{eqn:oracle_decomposition}`, lines 193–215), and regret decomposition (Lemma III.5,
-`\label{lem:error_decomposition}`, eq. (21), lines 217–225, proved in Section VI-E, eqs. (47)–(49),
-`\label{eqn:error_decomposition_0}`, `\label{eqn:error_decomposition_1}`, lines 547–580) of
+expansion (Section III-B, eqs. (18)–(20),
+lines 193–215), and regret decomposition (Lemma III.5,
+eq. (21), lines 217–225, proved in Section VI-E, eqs. (47)–(49),
+lines 547–580) of
 Haricharan Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Side Information"*
 (`arXiv:2601.08535v1`).
 
@@ -40,14 +40,13 @@ Haricharan Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Sid
 ## Source correspondence
 
 * `main.tex`, Section III-B ("Model 2", lines 193–225): eqs.
-  (18)–(20) (`\label{eqn:Q_l_two_level_expansion}`, `\label{eqn:oracle_decomposition}`) and
-  Lemma III.5 (`\label{lem:error_decomposition}`, eq. (21)).
+  (18)–(20) and
+  Lemma III.5 (eq. (21)).
 * `main.tex`, Section VI-E ("Proof of Lemma III.5", lines
-  547–580): eqs. (47)–(49) (`\label{eqn:error_decomposition_0}`,
-  `\label{eqn:error_decomposition_1}`).
+  547–580): eqs. (47)–(49).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open Convex
@@ -64,7 +63,7 @@ def subFreqSet {d n : ℕ} (A : Finset (Fin d)) (l : ℕ) (x : Fin n → Fin d) 
 
 /-- Unfolding formula for `subFreqSet`. -/
 lemma subFreqSet_def {d n : ℕ} (A : Finset (Fin d)) (l : ℕ) (x : Fin n → Fin d) :
-    subFreqSet A l x = freqSet l x ∩ A := rfl
+    subFreqSet A l x = freqSet l x ∩ A := by rfl
 
 /-- Membership in `subFreqSet A l x` is equivalent to `symbolCount i x = l ∧ i ∈ A`. -/
 @[simp, grind =]
@@ -106,7 +105,7 @@ def subProfileCount {d n : ℕ} (A : Finset (Fin d)) (l : ℕ) (x : Fin n → Fi
 
 /-- Unfolding formula for `subProfileCount`. -/
 lemma subProfileCount_def {d n : ℕ} (A : Finset (Fin d)) (l : ℕ) (x : Fin n → Fin d) :
-    subProfileCount A l x = (subFreqSet A l x).card := rfl
+    subProfileCount A l x = (subFreqSet A l x).card := by rfl
 
 /-- `subProfileCount ∅ l x = 0`. -/
 @[simp, grind =]
@@ -162,12 +161,13 @@ def subFreqTotalMass {d n : ℕ} (A : Finset (Fin d)) (l : ℕ)
 /-- Unfolding formula for `subFreqTotalMass`. -/
 lemma subFreqTotalMass_def {d n : ℕ} (A : Finset (Fin d)) (l : ℕ)
     (π : EuclideanSpace ℝ (Fin d)) (x : Fin n → Fin d) :
-    subFreqTotalMass A l π x = ∑ i ∈ subFreqSet A l x, π i := rfl
+    subFreqTotalMass A l π x = ∑ i ∈ subFreqSet A l x, π i := by rfl
 
 /-- `subFreqTotalMass A l π x = subsetMass π (subFreqSet A l x)`. -/
 lemma subFreqTotalMass_eq_subsetMass {d n : ℕ} (A : Finset (Fin d)) (l : ℕ)
     (π : EuclideanSpace ℝ (Fin d)) (x : Fin n → Fin d) :
-    subFreqTotalMass A l π x = subsetMass π (subFreqSet A l x) := rfl
+    subFreqTotalMass A l π x = subsetMass π (subFreqSet A l x) := by
+  rw [subFreqTotalMass_def, subsetMass_def]
 
 /-- `subFreqTotalMass ∅ l π x = 0`. -/
 @[simp, grind =]
@@ -198,14 +198,16 @@ lemma subFreqTotalMass_eq_zero_of_setCount_lt {d n : ℕ} {A : Finset (Fin d)} {
 /-- For `π ∈ probSimplex (Fin d)`, `0 ≤ subFreqTotalMass A l π x`. -/
 lemma subFreqTotalMass_nonneg {d n : ℕ} {π : EuclideanSpace ℝ (Fin d)}
     (hπ : π ∈ probSimplex (Fin d)) (A : Finset (Fin d)) (l : ℕ) (x : Fin n → Fin d) :
-    0 ≤ subFreqTotalMass A l π x :=
-  subsetMass_nonneg hπ (subFreqSet A l x)
+    0 ≤ subFreqTotalMass A l π x := by
+  rw [subFreqTotalMass_eq_subsetMass]
+  exact subsetMass_nonneg hπ (subFreqSet A l x)
 
 /-- For `π ∈ probSimplex (Fin d)`, `subFreqTotalMass A l π x ≤ subsetMass π A`. -/
 lemma subFreqTotalMass_le_subsetMass {d n : ℕ} {π : EuclideanSpace ℝ (Fin d)}
     (hπ : π ∈ probSimplex (Fin d)) (A : Finset (Fin d)) (l : ℕ) (x : Fin n → Fin d) :
-    subFreqTotalMass A l π x ≤ subsetMass π A :=
-  Finset.sum_le_sum_of_subset_of_nonneg (subFreqSet_subset A l x)
+    subFreqTotalMass A l π x ≤ subsetMass π A := by
+  rw [subFreqTotalMass_def, subsetMass_def]
+  exact Finset.sum_le_sum_of_subset_of_nonneg (subFreqSet_subset A l x)
     fun i _ _ ↦ coord_nonneg_of_mem_probSimplex hπ i
 
 /-- Restricted oracle mass $\pi_l^{(\mathrm{or}), A}(x) = M_l^A(x) / \phi_l^A(x)$. -/
@@ -216,7 +218,7 @@ noncomputable def subOracleFreqMass {d n : ℕ} (A : Finset (Fin d)) (l : ℕ)
 /-- Unfolding formula for `subOracleFreqMass`. -/
 lemma subOracleFreqMass_def {d n : ℕ} (A : Finset (Fin d)) (l : ℕ)
     (π : EuclideanSpace ℝ (Fin d)) (x : Fin n → Fin d) :
-    subOracleFreqMass A l π x = subFreqTotalMass A l π x / (subProfileCount A l x : ℝ) := rfl
+    subOracleFreqMass A l π x = subFreqTotalMass A l π x / (subProfileCount A l x : ℝ) := by rfl
 
 /-- When `0 < subProfileCount A l x`, `subProfileCount A l x * subOracleFreqMass = M_l^A`. -/
 lemma mul_subOracleFreqMass {d n : ℕ} (A : Finset (Fin d)) (l : ℕ)
@@ -233,7 +235,7 @@ noncomputable def subOracleFreqError {d n : ℕ} (A : Finset (Fin d)) (l : ℕ)
 lemma subOracleFreqError_def {d n : ℕ} (A : Finset (Fin d)) (l : ℕ)
     (π : EuclideanSpace ℝ (Fin d)) (x : Fin n → Fin d) :
     subOracleFreqError A l π x =
-      ∑ i ∈ subFreqSet A l x, (π i - subOracleFreqMass A l π x) ^ 2 := rfl
+      ∑ i ∈ subFreqSet A l x, (π i - subOracleFreqMass A l π x) ^ 2 := by rfl
 
 /-- `0 ≤ subOracleFreqError A l π x`. -/
 lemma subOracleFreqError_nonneg {d n : ℕ} (A : Finset (Fin d)) (l : ℕ)
@@ -247,8 +249,10 @@ lemma sum_subFreqSet_sq_sub_eq_subOracleFreqError_add {d n : ℕ} (A : Finset (F
     (hφA : 0 < subProfileCount A l x) :
     (∑ i ∈ subFreqSet A l x, (π i - c) ^ 2) =
       subOracleFreqError A l π x +
-        (subProfileCount A l x : ℝ) * (subOracleFreqMass A l π x - c) ^ 2 :=
-  sum_sq_sub_eq_sum_sq_sub_mean_add (subFreqSet A l x) π c hφA
+        (subProfileCount A l x : ℝ) * (subOracleFreqMass A l π x - c) ^ 2 := by
+  rw [subOracleFreqError_def, subOracleFreqMass_def, subFreqTotalMass_def, subProfileCount_def]
+  exact sum_sq_sub_eq_sum_sq_sub_mean_add
+    (subFreqSet A l x) π c (by simpa [subProfileCount_def] using hφA)
 
 /-- Two-level frequency-restricted squared loss
 $\sum_{i \in S_l^A(x)} (\pi_i - \hat\pi_l^A)^2 +
@@ -262,7 +266,7 @@ lemma twoLevelFreqLoss_def {d n : ℕ} (A : Finset (Fin d)) (l : ℕ) (π : Eucl
     (πhatA πhatB : ℝ) (x : Fin n → Fin d) :
     twoLevelFreqLoss A l π πhatA πhatB x =
       (∑ i ∈ subFreqSet A l x, (π i - πhatA) ^ 2) +
-        ∑ i ∈ subFreqSet Aᶜ l x, (π i - πhatB) ^ 2 := rfl
+        ∑ i ∈ subFreqSet Aᶜ l x, (π i - πhatB) ^ 2 := by rfl
 
 /-- `0 ≤ twoLevelFreqLoss A l π πhatA πhatB x`. -/
 lemma twoLevelFreqLoss_nonneg {d n : ℕ} (A : Finset (Fin d)) (l : ℕ)
@@ -419,7 +423,7 @@ theorem naturalFreqLoss_sub_twoLevelFreqLoss_uncond {d n : ℕ} (A : Finset (Fin
   · simp only [hφA, hφB, and_self, ite_true]
     exact naturalFreqLoss_sub_twoLevelFreqLoss A l π πhatl πhatA πhatB x hφA hφB
   · have hB0 : subProfileCount Aᶜ l x = 0 := Nat.eq_zero_of_not_pos hφB
-    have hSB : subFreqSet Aᶜ l x = ∅ := Finset.card_eq_zero.mp hB0
+    have hSB : subFreqSet Aᶜ l x = ∅ := Finset.card_eq_zero.mp (by rwa [← subProfileCount_def])
     have hfreq : freqSet l x = subFreqSet A l x := by
       rw [← subFreqSet_union_compl A l x, hSB, Finset.union_empty]
     have hprof : profileCount l x = subProfileCount A l x := by
@@ -443,7 +447,7 @@ theorem naturalFreqLoss_sub_twoLevelFreqLoss_uncond {d n : ℕ} (A : Finset (Fin
     rw [hnat, htwo, hprof, hor]
     simp [hB0]
   · have hA0 : subProfileCount A l x = 0 := Nat.eq_zero_of_not_pos hφA
-    have hSA : subFreqSet A l x = ∅ := Finset.card_eq_zero.mp hA0
+    have hSA : subFreqSet A l x = ∅ := Finset.card_eq_zero.mp (by rwa [← subProfileCount_def])
     have hfreq : freqSet l x = subFreqSet Aᶜ l x := by
       rw [← subFreqSet_union_compl A l x, hSA, Finset.empty_union]
     have hprof : profileCount l x = subProfileCount Aᶜ l x := by
@@ -468,8 +472,8 @@ theorem naturalFreqLoss_sub_twoLevelFreqLoss_uncond {d n : ℕ} (A : Finset (Fin
     simp [hA0]
   · have hA0 : subProfileCount A l x = 0 := Nat.eq_zero_of_not_pos hφA
     have hB0 : subProfileCount Aᶜ l x = 0 := Nat.eq_zero_of_not_pos hφB
-    have hSA : subFreqSet A l x = ∅ := Finset.card_eq_zero.mp hA0
-    have hSB : subFreqSet Aᶜ l x = ∅ := Finset.card_eq_zero.mp hB0
+    have hSA : subFreqSet A l x = ∅ := Finset.card_eq_zero.mp (by rwa [← subProfileCount_def])
+    have hSB : subFreqSet Aᶜ l x = ∅ := Finset.card_eq_zero.mp (by rwa [← subProfileCount_def])
     have hfreq : freqSet l x = ∅ := by
       rw [← subFreqSet_union_compl A l x, hSA, hSB, Finset.union_empty]
     have hprof : profileCount l x = 0 := by

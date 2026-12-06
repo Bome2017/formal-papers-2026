@@ -203,8 +203,8 @@ public noncomputable def toBallTree {P : Type*} [MetricSpace P] {S : Finset P}
 public theorem toBallTreeAux_eq_leaf_of_nil {P : Type*} [MetricSpace P] {S : Finset P}
     (T : NetTree S) (p : P) (hp : p ∈ S) (rem : List P)
     (hrem : ∀ c ∈ rem, c ∈ T.children p) (hnil : rem = []) :
-    T.toBallTreeAux p hp rem hrem = .leaf p := by
-  subst hnil; unfold toBallTreeAux; rfl
+    T.toBallTreeAux p hp rem hrem = .leaf p :=
+  by subst hnil; exact show T.toBallTreeAux p hp [] _ = .leaf p from by unfold toBallTreeAux; rfl
 
 /-- Helper equation when `rem = c :: cs`. -/
 public theorem toBallTreeAux_eq_node_of_cons {P : Type*} [MetricSpace P] {S : Finset P}
@@ -215,7 +215,8 @@ public theorem toBallTreeAux_eq_node_of_cons {P : Type*} [MetricSpace P] {S : Fi
         (T.toBallTreeAux p hp cs (fun x hx ↦ hrem x (hcons ▸ List.mem_cons_of_mem _ hx)))
         (T.toBallTreeAux c ((T.mem_children_iff p hp c).1
           (hrem c (hcons ▸ List.mem_cons_self ..))).1 (T.children c) (fun _ h ↦ h)) := by
-  subst hcons; rw [toBallTreeAux]
+  subst hcons
+  exact show T.toBallTreeAux p hp (c :: cs) _ = _ from by rw [toBallTreeAux]
 
 /-- Root center of `toBallTreeAux` is always `p`. -/
 public theorem toBallTreeAux_pt {P : Type*} [MetricSpace P] {S : Finset P}
@@ -452,8 +453,7 @@ public theorem mem_ptList_toBallTree_iff {P : Type*} [MetricSpace P] {S : Finset
 
 /-- Unfolding equation for `T.toBallTree` in terms of `T.toBallTreeAux`. -/
 public theorem toBallTree_eq_aux {P : Type*} [MetricSpace P] {S : Finset P} (T : NetTree S) :
-    T.toBallTree = T.toBallTreeAux T.root T.root_mem (T.children T.root) (fun _ h ↦ h) := by
-  rfl
+    T.toBallTree = T.toBallTreeAux T.root T.root_mem (T.children T.root) (fun _ h ↦ h) := by rfl
 
 /-- The center point of `T.toBallTree` is `T.root`. -/
 public theorem toBallTree_pt {P : Type*} [MetricSpace P] {S : Finset P} (T : NetTree S) :

@@ -22,11 +22,11 @@ This module formalizes prefix-letter vectors and antemer next-letter alphabets f
 (`antemers.tex`) of Florian Ingels, Antoine Limasset, Camille Marchet, and Mikaël Salson, *Vigemers:
 on the number of $k$-mers sharing the same XOR-based minimizer* (`arXiv:2602.03337v1`):
 
-1. **Prefix-letter vector $\mathbf{T}_i$ (`\label{def:prefix_letter_vectors}`)**:
+1. **Prefix-letter vector $\mathbf{T}_i$ (Definition 6)**:
    `prefixLetterVec`, its base value $\mathbf{T}_1(a) = 2 \cdot [a = a_1]$, bounds
    $2 \le \mathbf{T}_i(a) \le i + 1$ when nonzero, and characterizing specifications
    `prefixLetterVec_eq_zero_props` and `prefixLetterVec_ne_zero_props`.
-2. **Antemer next-letter alphabet $\Sigma_A(i)$ (`\label{lemma:antemers:letters_possible}`)**:
+2. **Antemer next-letter alphabet $\Sigma_A(i)$ (Lemma 4)**:
    `antemerAlphabet`, its partition into `antemerAlphabetZero` ($\Sigma_A^{=0}(i)$) and
    `antemerAlphabetNonzero` ($\Sigma_A^{\neq 0}(i)$), and the next-letter constraint
    `antemer_next_letter_mem`.
@@ -40,21 +40,20 @@ on the number of $k$-mers sharing the same XOR-based minimizer* (`arXiv:2602.033
   `Papers.arxiv_2602_03337.prefixLetterVec_ne_zero_props`: prefix-letter vector $\mathbf{T}_i$.
 - `Papers.arxiv_2602_03337.antemerAlphabet`, `Papers.arxiv_2602_03337.antemerAlphabetZero`,
   `Papers.arxiv_2602_03337.antemerAlphabetNonzero`,
-  `Papers.arxiv_2602_03337.antemer_next_letter_mem`: antemer transition alphabets and Lemma
-  `\label{lemma:antemers:letters_possible}`.
+  `Papers.arxiv_2602_03337.antemer_next_letter_mem`: antemer transition alphabets and Lemma 4.
 
 ## Source correspondence
 
 - `antemers.tex` (Section 3.2, lines 22–52):
-  - `\label{lemma:antemers:letters_possible}`: `antemerAlphabet`, `antemer_next_letter_mem`.
-  - `\label{def:prefix_letter_vectors}`: `prefixLetterVec`, `prefixLetterVec_one`.
+  - Lemma 4: `antemerAlphabet`, `antemer_next_letter_mem`.
+  - Definition 6: `prefixLetterVec`, `prefixLetterVec_one`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_03337
 
-/-! ### 1. Prefix-Letter Vector $\mathbf{T}_i$ (`\label{def:prefix_letter_vectors}`) -/
+/-! ### 1. Prefix-Letter Vector $\mathbf{T}_i$ (Definition 6) -/
 
 section PrefixLetterVec
 
@@ -66,7 +65,7 @@ variable {α : Type*} {m : ℕ} [Add α] [LinearOrder α]
 - for `2 ≤ i ≤ m`,
   $\mathbf{T}_i(a) = \min \{2 \le j \le i : \mathbf{R}_{i,j}^= = 1 \wedge a_{i-j+2} = a\}$
   if nonempty, and $(i + 1) \cdot [a = a_1]$ otherwise. -/
-def prefixLetterVec (w γ : List.Vector α m) (i : ℕ) (a : α) : ℕ :=
+@[expose] def prefixLetterVec (w γ : List.Vector α m) (i : ℕ) (a : α) : ℕ :=
   if hi1 : 1 ≤ i then
     if him : i ≤ m then
       let S := (Finset.Icc 2 i).filter fun j ↦
@@ -251,7 +250,7 @@ theorem prefixLetterVec_ne_zero_props
 
 end PrefixLetterVec
 
-/-! ### 2. Antemer Next-Letter Alphabet $\Sigma_A(i)$ (`\label{lemma:antemers:letters_possible}`) -/
+/-! ### 2. Antemer Next-Letter Alphabet $\Sigma_A(i)$ (Lemma 4) -/
 
 section AntemerAlphabet
 
@@ -261,7 +260,7 @@ variable {α : Type*} {m : ℕ} [AddCommGroup α] [LinearOrder α]
 `w` (`1 ≤ i < m`):
 $\Sigma_A(i) = \Sigma_{i+1} \cap (\Sigma_1 \cup \{a_1\}) \cap
   \bigcap_{2 \le j \le i,\, \mathbf{R}_{i,j}^= = 1} (\Sigma_{i-j+2} \cup \{a_{i-j+2}\})$. -/
-def antemerAlphabet [Fintype α] (w γ : List.Vector α m) (i : ℕ) : Finset α :=
+@[expose] def antemerAlphabet [Fintype α] (w γ : List.Vector α m) (i : ℕ) : Finset α :=
   if hi1 : 1 ≤ i then
     if him : i < m then
       Finset.univ.filter fun a : α ↦
@@ -308,13 +307,13 @@ theorem ne_of_mem_antemerAlphabet [Fintype α]
 
 /-- Partition of $\Sigma_A(i)$ into
 $\Sigma_A^{=0}(i) = \{a \in \Sigma_A(i) : \mathbf{T}_i(a) = 0\}$. -/
-def antemerAlphabetZero [Fintype α]
+@[expose] def antemerAlphabetZero [Fintype α]
     (w γ : List.Vector α m) (i : ℕ) : Finset α :=
   (antemerAlphabet w γ i).filter fun a ↦ prefixLetterVec w γ i a = 0
 
 /-- Partition of $\Sigma_A(i)$ into
 $\Sigma_A^{\neq 0}(i) = \{a \in \Sigma_A(i) : \mathbf{T}_i(a) \neq 0\}$. -/
-def antemerAlphabetNonzero [Fintype α]
+@[expose] def antemerAlphabetNonzero [Fintype α]
     (w γ : List.Vector α m) (i : ℕ) : Finset α :=
   (antemerAlphabet w γ i).filter fun a ↦ prefixLetterVec w γ i a ≠ 0
 

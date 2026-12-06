@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Pratik Shastri, Sophus Valentin
-   Willumsgaard, "A Quadratic Lower Bound for Noncommutative Circuits", arXiv:2604.20575,
-   https://arxiv.org/abs/2604.20575. Original paper copyright (c) 2026 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Pratik Shastri,
+   "A Quadratic Lower Bound for Noncommutative Circuits", arXiv:2604.20575v1,
+   https://arxiv.org/abs/2604.20575. Original paper copyright (c) 2026 Pratik Shastri,
+   licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
+   warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by
+   the original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2604_20575.XYDecomposition
@@ -25,14 +25,14 @@ import Mathlib.Tactic.Linarith
 /-!
 # Spanning Sets, Valid Parameterizations, and Surviving Generator Count
 
-This module formalizes Sections 3 and 4 of `arXiv:2604.20575`:
+This module formalizes Sections 3 and 4 of `arXiv:2604.20575v1`:
 * the syntactic-degree classes $G_k, P_k$, multiplier sets $\mathcal{M}_k$, and inductive
   spanning sets $\mathcal{B}_k \subseteq F\langle X\rangle$;
 * Claim 3.1 (`claim_spanning`): every gate's four $X,Y$-separated parts have coefficient sets
   contained in $\mathrm{span}(\mathcal{B}_k)$;
-* Definition of valid parameterizations (`ValidParam`), Lemma 4.1 (`lem_parametrization`),
-  Lemma 4.2 (`lem_min_degree_multiplier`), Lemma 4.3 (`lem_degree_truncation`), Lemma 4.4
-  (`lem_elementary_symmetric`), and Theorem 4.5 (`thm_surviving_generators`).
+* Definition 4.1 (`ValidParam`), Lemma 4.2 (`lem_parametrization`),
+  Lemma 4.3 (`lem_min_degree_multiplier`), Lemma 4.4 (`lem_degree_truncation`), Lemma 4.5
+  (`lem_elementary_symmetric`), and Theorem 4.6 (`thm_surviving_generators`).
 
 ## Main definitions
 
@@ -45,11 +45,11 @@ This module formalizes Sections 3 and 4 of `arXiv:2604.20575`:
 ## Main results
 
 * `Papers.arxiv_2604_20575.claim_spanning` (Claim 3.1).
-* `Papers.arxiv_2604_20575.lem_parametrization` (Lemma 4.1).
-* `Papers.arxiv_2604_20575.lem_min_degree_multiplier` (Lemma 4.2).
-* `Papers.arxiv_2604_20575.lem_degree_truncation` (Lemma 4.3).
-* `Papers.arxiv_2604_20575.lem_elementary_symmetric` (Lemma 4.4).
-* `Papers.arxiv_2604_20575.thm_surviving_generators` (Theorem 4.5).
+* `Papers.arxiv_2604_20575.lem_parametrization` (Lemma 4.2).
+* `Papers.arxiv_2604_20575.lem_min_degree_multiplier` (Lemma 4.3).
+* `Papers.arxiv_2604_20575.lem_degree_truncation` (Lemma 4.4).
+* `Papers.arxiv_2604_20575.lem_elementary_symmetric` (Lemma 4.5).
+* `Papers.arxiv_2604_20575.thm_surviving_generators` (Theorem 4.6).
 -/
 
 public section
@@ -508,8 +508,8 @@ section ParameterizationAndCounting
 
 variable {F : Type*} [Field F] {n : ℕ}
 
-/-- A valid parameterization $v = p_1 p_2 \cdots p_r q$ of an element of $F\langle X\rangle$
-(Section 4, Definition "Valid parameterization" of `arXiv:2604.20575`). -/
+/-- **Definition 4.1** (Valid parameterization, `arXiv:2604.20575v1`, `main.tex:591-611`): a valid
+parameterization $v = p_1 p_2 \cdots p_r q$ of an element of $F\langle X\rangle$. -/
 structure ValidParam (Ψ : NoncommCircuit F (Fin n ⊕ Fin n)) where
   /-- Length $r \ge 0$ of the multiplier prefix. -/
   r : ℕ
@@ -531,7 +531,7 @@ noncomputable def ValidParam.val {Ψ : NoncommCircuit F (Fin n ⊕ Fin n)}
     (vp : ValidParam Ψ) : FreeAlgebra F (Fin n) :=
   (List.ofFn vp.multipliers).prod * vp.terminal
 
-/-- **Lemma 4.1** (`lem:parametrization`): Every element of $\mathcal{B}_k$ admits a valid
+/-- **Lemma 4.2** (`lem:parametrization`): Every element of $\mathcal{B}_k$ admits a valid
 parameterization in which all class indices are at most $k$. -/
 theorem lem_parametrization (Ψ : NoncommCircuit F (Fin n ⊕ Fin n))
     (k : Fin (numSynDegs Ψ)) {v : FreeAlgebra F (Fin n)} (hv : v ∈ spanningSet Ψ k) :
@@ -608,7 +608,7 @@ theorem lem_parametrization (Ψ : NoncommCircuit F (Fin n ⊕ Fin n))
       · intro i
         refine Fin.cases le_rfl (fun i' ↦ (hle i').trans (by change m ≤ k.val; omega)) i
 
-/-- **Lemma 4.2** (`lem:min-degree-multiplier`): For every gate $g$ of $\Psi$, either
+/-- **Lemma 4.3** (`lem:min-degree-multiplier`): For every gate $g$ of $\Psi$, either
 $\widehat g_X = 0$ or $\mathrm{mindeg}(\widehat g_X) \ge 1$. In particular, every nonzero
 $p \in \mathcal{M}_k$ satisfies $\mathrm{mindeg}(p) \ge 1$. -/
 theorem lem_min_degree_multiplier (Ψ : NoncommCircuit F (Fin n ⊕ Fin n)) :
@@ -629,7 +629,7 @@ theorem lem_min_degree_multiplier (Ψ : NoncommCircuit F (Fin n ⊕ Fin n)) :
     simp only [hgate] at hp0 ⊢
     exact (extractX_eq_zero_or_one_le_minDeg _).resolve_left hp0
 
-/-- **Lemma 4.3** (`lem:degree-truncation`, Degree truncation): If $v = p_1 p_2 \cdots p_r q$ is a
+/-- **Lemma 4.4** (`lem:degree-truncation`, Degree truncation): If $v = p_1 p_2 \cdots p_r q$ is a
 valid parameterization with $r > n$, then $\pi_n(v) = 0$. -/
 theorem lem_degree_truncation (Ψ : NoncommCircuit F (Fin n ⊕ Fin n)) (vp : ValidParam Ψ)
     (hr : n < vp.r) :
@@ -656,7 +656,7 @@ theorem lem_degree_truncation (Ψ : NoncommCircuit F (Fin n ⊕ Fin n)) (vp : Va
         List.prod_eq_zero (List.mem_ofFn.mpr ⟨i, hi⟩)
       simp [ValidParam.val, hzero]
 
-/-- **Lemma 4.4** (`lem:elementary-symmetric`): For any nonnegative reals $a_1, \dots, a_t$ and
+/-- **Lemma 4.5** (`lem:elementary-symmetric`): For any nonnegative reals $a_1, \dots, a_t$ and
 integer $r \ge 0$, $e_r(a_1, \dots, a_t) \le \frac{1}{r!}(\sum_{i=1}^t a_i)^r$. -/
 theorem lem_elementary_symmetric {ι : Type*} (s : Finset ι) (a : ι → ℝ)
     (ha : ∀ i ∈ s, 0 ≤ a i) (r : ℕ) :
@@ -688,7 +688,7 @@ theorem mem_survivingGenerators (Ψ : NoncommCircuit F (Fin n ⊕ Fin n))
   classical
   simp [survivingGenerators]
 
-/-- **Theorem 4.5** (`thm:surviving-generators`): The number of elements $v \in \mathcal{B}_{d'}$
+/-- **Theorem 4.6** (`thm:surviving-generators`): The number of elements $v \in \mathcal{B}_{d'}$
 with nonzero degree-$n$ projection satisfies
 $|\{v \in \mathcal{B}_{d'} \mid \pi_n(v) \neq 0\}| \le (s + n + 1)\sum_{r=0}^n \frac{s^r}{r!}$. -/
 theorem thm_surviving_generators (Ψ : NoncommCircuit F (Fin n ⊕ Fin n)) :

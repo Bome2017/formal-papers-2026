@@ -48,20 +48,17 @@ and standardized Causal Tail Coefficients (CTCs) on finite directed acyclic grap
   - Section 2.1 (`pa`, `an`, `An`, `de`, `De`, directed paths): `pa`, `an`, `An`, `de`, `De`,
     `DirectedPath`.
   - Section 2.2 (`RV_+(\alpha)`): `IsRVPos`, `isRVPos_iff_exists_slowlyVarying`.
-  - Definition  and Remark:
-    `IsLocalStructuralFn`, `IsCoordMono`, `HTHSCM`.
-  - Equation : `ancestralAgg`, `ancestralAgg_eq`,
-    `HTHSCM.X_eq_ancestralAgg`.
-  - Definition : `HTHSCM.airMatrix`.
-  - Definition : `HTHSCM.stdAirMatrix`.
-  - Definition : `HTHSCM.condTailExpectation`, `HTHSCM.stdCTC`,
-    `HTHSCM.stdCTCMatrix`.
+  - Definition 1 and Remark 2: `IsLocalStructuralFn`, `IsCoordMono`, `HTHSCM`.
+  - Equation (6): `ancestralAgg`, `ancestralAgg_eq`, `HTHSCM.X_eq_ancestralAgg`.
+  - Definition 3: `HTHSCM.airMatrix`.
+  - Definition 4: `HTHSCM.stdAirMatrix`.
+  - Definition 5: `HTHSCM.condTailExpectation`, `HTHSCM.stdCTC`, `HTHSCM.stdCTCMatrix`.
 
 ## Formalization Notes
 
-- In Definition  (Property 5) and `main.tex` line 197, coordinate deletion
-  monotonicity alone is not preserved under recursive composition along a DAG; `HTHSCM` includes
-  coordinatewise monotonicity (`IsCoordMono`) so that `ancestralAgg` inherits Properties 1–5.
+- In Definition 1 (Property 5) and `main.tex` line 197, coordinate deletion monotonicity alone is
+  not preserved under recursive composition along a DAG (see `ErrataCounterexamples.lean`).
+  `HTHSCM` faithfully uses Definition 1 (`IsLocalStructuralFn`) without adding `IsCoordMono`.
 -/
 
 public section
@@ -455,7 +452,7 @@ end StructuralFunctions
 section ModelDefs
 
 /-- A Heavy-Tailed Homogeneous Structural Causal Model (HT-HSCM) on a finite DAG `D` with vertex
-type `V` and probability space `(Ω, μ)` (Definition ). -/
+type `V` and probability space `(Ω, μ)` (Definition 1). -/
 structure HTHSCM (V : Type*) [Fintype V] [DecidableEq V] (Ω : Type*) [MeasurableSpace Ω]
     (μ : Measure Ω) where
   /-- Underlying directed acyclic graph `D = (V, E)`. -/
@@ -480,8 +477,6 @@ structure HTHSCM (V : Type*) [Fintype V] [DecidableEq V] (Ω : Type*) [Measurabl
   f : ∀ i : V, (pa D i → ℝ≥0) → ℝ≥0 → ℝ≥0
   /-- Properties 1–5 of each local structural function `f_{pa(i)}`. -/
   local_fn : ∀ i, IsLocalStructuralFn (f i)
-  /-- Coordinatewise monotonicity of each `f_{pa(i)}`, ensuring inheritance by `F_{An(i)}`. -/
-  local_coordMono : ∀ i, IsCoordMono (f i)
   /-- Endogenous structural variables `X_1, …, X_d`. -/
   X : V → Ω → ℝ≥0
   /-- Recursive structural assignments `X_i = f_{pa(i)}(X_{pa(i)}, ε_i)`. -/
@@ -529,7 +524,7 @@ theorem isProbabilityMeasure_map_X (M : HTHSCM V Ω μ) (i : V) :
     rw [Measure.map_apply_of_aemeasurable (M.measurable_X i).aemeasurable MeasurableSet.univ,
       Set.preimage_univ, measure_univ]⟩
 
-/-- The Ancestral Impulse-Response (AIR) matrix `F ∈ ℝ^{V × V}` (Definition ). -/
+/-- The Ancestral Impulse-Response (AIR) matrix `F ∈ ℝ^{V × V}` (Definition 3). -/
 noncomputable def airMatrix (M : HTHSCM V Ω μ) (h i : V) : ℝ :=
   by
     classical
@@ -579,10 +574,12 @@ theorem airMatrix_pos_iff_mem_An (M : HTHSCM V Ω μ) {h i : V} :
 lemma airMatrix_self_pos (M : HTHSCM V Ω μ) (i : V) : 0 < M.airMatrix i i :=
   M.airMatrix_pos_of_mem_An (self_mem_An M.D i)
 
-theorem airMatrix_mul_le_X (M : HTHSCM V Ω μ) {h i : V} (hh : h ∈ An M.D i) (ω : Ω) :
+/-- Under coordinatewise monotonicity of every `f_{pa(v)}`, `X_i ≥ F_{hi} ε_h` holds pointwise. -/
+theorem airMatrix_mul_le_X (M : HTHSCM V Ω μ) (hmono : ∀ v, IsCoordMono (M.f v))
+    {h i : V} (hh : h ∈ An M.D i) (ω : Ω) :
     M.airMatrix h i * (M.ε h ω : ℝ) ≤ (M.X i ω : ℝ) := by
   rw [M.airMatrix_of_mem_An hh, M.X_eq_ancestralAgg, mul_comm]
-  exact_mod_cast ancestralAgg_ge_single_mul M.acyclic M.local_fn M.local_coordMono i
+  exact_mod_cast ancestralAgg_ge_single_mul M.acyclic M.local_fn hmono i
     (fun k ↦ M.ε k.1 ω) ⟨h, hh⟩
 
 /-- Column-wise `α`-norm `(∑_{k ∈ An(i)} F_{ki}^α)^{1/α}` of the AIR matrix. -/
@@ -603,7 +600,7 @@ lemma sum_airMatrix_rpow_pos (M : HTHSCM V Ω μ) (i : V) : 0 < ∑ k : V, M.air
 lemma airColNorm_pos (M : HTHSCM V Ω μ) (i : V) : 0 < M.airColNorm i :=
   Real.rpow_pos_of_pos (M.sum_airMatrix_rpow_pos i) _
 
-/-- The standardized AIR matrix `F̃ ∈ ℝ^{V × V}` (Definition ). -/
+/-- The standardized AIR matrix `F̃ ∈ ℝ^{V × V}` (Definition 4). -/
 noncomputable def stdAirMatrix (M : HTHSCM V Ω μ) (h i : V) : ℝ :=
   M.airMatrix h i / M.airColNorm i
 
@@ -649,16 +646,14 @@ lemma condTailExpectation_def (M : HTHSCM V Ω μ) (j i : V) (x : ℝ) :
     M.condTailExpectation j i x =
       (∫ ω in {ω | x < (M.X j ω : ℝ)},
         (2 * ProbabilityTheory.cdf (μ.map fun ω' ↦ (M.X i ω' : ℝ)) (M.X i ω : ℝ) - 1) ∂μ) /
-        μ.real {ω | x < (M.X j ω : ℝ)} := by
-  rw [condTailExpectation]
+        μ.real {ω | x < (M.X j ω : ℝ)} := by rfl
 
-/-- The standardized Causal Tail Coefficient `Γ*_{ji}` (Definition ). -/
+/-- The standardized Causal Tail Coefficient `Γ*_{ji}` (Definition 5). -/
 noncomputable def stdCTC (M : HTHSCM V Ω μ) (j i : V) : ℝ :=
   limUnder atTop (M.condTailExpectation j i)
 
 lemma stdCTC_def (M : HTHSCM V Ω μ) (j i : V) :
-    M.stdCTC j i = limUnder atTop (M.condTailExpectation j i) := by
-  rw [stdCTC]
+    M.stdCTC j i = limUnder atTop (M.condTailExpectation j i) := by rfl
 
 /-- The standardized Causal Tail Coefficient matrix `Γ* ∈ ℝ^{V × V}`. -/
 noncomputable def stdCTCMatrix (M : HTHSCM V Ω μ) : Matrix V V ℝ :=

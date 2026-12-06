@@ -110,6 +110,8 @@ theorem card_globalAction {BS User Subchannel : Type*} [Fintype BS] [DecidableEq
   classical
   rw [Fintype.card_pi]
   refine Finset.prod_congr rfl fun n _ ↦ ?_
+  change Fintype.card (sys.subchannels n → Option (sys.users n)) =
+    ((sys.users n).card + 1) ^ (sys.subchannels n).card
   rw [Fintype.card_fun, Fintype.card_option, Fintype.card_coe, Fintype.card_coe]
 
 section SRBProperties
@@ -369,7 +371,7 @@ lemma activeSubchannels_def {m : Group} (a_m : GroupSRBAction decomp m) (n : BS)
       ((decomp.srb n m).attach.filter fun f ↦ (a_m n f).isSome).map
         ⟨Subtype.val, Subtype.val_injective⟩ := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_activeSubchannels_iff {m : Group} (a_m : GroupSRBAction decomp m) (n : BS)
     (f : Subchannel) :
     f ∈ activeSubchannels decomp a_m n ↔
@@ -418,7 +420,12 @@ lemma srbAssign_nonneg {m : Group} (a_m : GroupSRBAction decomp m) (k : User) (n
 
 lemma srbAssign_eq_zero_or_one {m : Group} (a_m : GroupSRBAction decomp m) (k : User) (n : BS)
     (f : Subchannel) : srbAssign decomp a_m k n f = 0 ∨ srbAssign decomp a_m k n f = 1 := by
-  rw [srbAssign_def]; split_ifs <;> simp
+  rw [srbAssign_def]
+  split_ifs
+  · exact Or.inr rfl
+  · exact Or.inl rfl
+  · exact Or.inl rfl
+  · exact Or.inl rfl
 
 @[simp, grind =]
 lemma srbAssign_eq_zero_of_not_mem_srb {m : Group} (a_m : GroupSRBAction decomp m) (k : User)
@@ -672,7 +679,10 @@ lemma userPresenceMetadata_def (a : DecomposedSRBAction decomp) (n : BS) (k : Us
 
 lemma userPresenceMetadata_eq_zero_or_one (a : DecomposedSRBAction decomp) (n : BS) (k : User) :
     userPresenceMetadata decomp a n k = 0 ∨ userPresenceMetadata decomp a n k = 1 := by
-  rw [userPresenceMetadata_def]; split_ifs <;> simp
+  rw [userPresenceMetadata_def]
+  split_ifs
+  · exact Or.inr rfl
+  · exact Or.inl rfl
 
 /-- The number of active subchannel-occupying users at BS $n$ is at most $|\mathcal{K}_n|$. -/
 theorem sum_userPresenceMetadata_le_card_users (a : DecomposedSRBAction decomp) (n : BS) :
@@ -710,7 +720,7 @@ theorem globalReward_eq_inv_card_mul_systemSumRate (s : ChannelState BS User Sub
     (a : DecomposedSRBAction decomp) :
     globalReward decomp s a =
       (1 / (sys.allUsers.card : ℝ)) * systemSumRate sys s (inducedPower decomp a) := by
-  rw [globalReward_def, systemSumRate_eq_sum_subchannels_users]
+  rw [globalReward_def decomp s a, systemSumRate_eq_sum_subchannels_users sys s]
 
 /-- When $K = |\mathcal{K}| > 0$, multiplying `globalReward` by $K$ recovers `systemSumRate`. -/
 theorem card_allUsers_mul_globalReward_eq_systemSumRate (hK : sys.allUsers.Nonempty)
@@ -772,7 +782,7 @@ theorem groupReward_eq_onlyGroupReward (m : Group) (s : ChannelState BS User Sub
 theorem claim1_reward_invariant (m : Group) (s : ChannelState BS User Subchannel)
     {a a' : DecomposedSRBAction decomp} (hm : a m = a' m) :
     groupReward decomp m s a = groupReward decomp m s a' := by
-  rw [groupReward_eq_onlyGroupReward, groupReward_eq_onlyGroupReward, hm]
+  rw [groupReward_eq_onlyGroupReward decomp m s a, groupReward_eq_onlyGroupReward decomp m s a', hm]
 
 /-- **Claim 1, Part 1b (Policy-expectation invariance, Assumption 1)**: for any joint distribution
 `q` over the actions of all other groups $m' \neq m$, the expected group-$m$ reward equals
@@ -795,8 +805,8 @@ $r(s, \bar{a}) = \sum_{m=1}^M \bar{r}_m(s, \bar{a}_m)$. -/
 theorem claim1_reward_decomposition (s : ChannelState BS User Subchannel)
     (a : DecomposedSRBAction decomp) :
     globalReward decomp s a = ∑ m : Group, onlyGroupReward decomp m s (a m) := by
-  simp_rw [← groupReward_eq_onlyGroupReward, groupReward_def, ← Finset.mul_sum]
-  rw [globalReward_def]; congr 1; rw [Finset.sum_comm]
+  simp_rw [← groupReward_eq_onlyGroupReward decomp _ s, groupReward_def, ← Finset.mul_sum]
+  rw [globalReward_def decomp s a]; congr 1; rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun n _ ↦ decomp.sum_subchannels_eq_sum_srb n _
 
 /-- Preceding-agent accumulated data rate $\Psi_{n,m,k}$ (Section III-C3, line 256):
@@ -856,8 +866,9 @@ lemma qosCost_def (s : ChannelState BS User Subchannel) (a : DecomposedSRBAction
 /-- The truncated QoS cost $c_k(s_t, \bar{a}_t)$ is always nonnegative. -/
 @[simp]
 theorem qosCost_nonneg (s : ChannelState BS User Subchannel) (a : DecomposedSRBAction decomp)
-    (k : User) (n : BS) : 0 ≤ qosCost decomp s a k n :=
-  le_max_right _ 0
+    (k : User) (n : BS) : 0 ≤ qosCost decomp s a k n := by
+  rw [qosCost_def decomp s a k n]
+  exact le_max_right _ 0
 
 /-- $c_k(s_t, \bar{a}_t) = 0$ iff user $k$'s QoS constraint (Eq. (4)) is satisfied. -/
 @[simp, grind =]
@@ -865,7 +876,7 @@ theorem qosCost_eq_zero_iff (s : ChannelState BS User Subchannel) (a : Decompose
     (k : User) (n : BS) :
     qosCost decomp s a k n = 0 ↔
       sys.qosThreshold k ≤ userTotalRate sys s (inducedPower decomp a) k n := by
-  rw [qosCost_def, max_eq_right_iff, sub_nonpos]
+  rw [qosCost_def decomp s a k n, max_eq_right_iff, sub_nonpos]
 
 /-- A decomposed action $\bar{a}$ induces a feasible solution to (P1) iff $c_k(s, \bar{a}) = 0$
 for every BS $n$ and user $k \in \mathcal{K}_n$. -/
@@ -873,7 +884,7 @@ theorem isFeasibleP1_induced_iff_qosCost_eq_zero [Nonempty Group]
     (s : ChannelState BS User Subchannel) (a : DecomposedSRBAction decomp) :
     IsFeasibleP1 sys s (inducedAssign decomp a) (inducedPower decomp a) ↔
       ∀ n : BS, ∀ k ∈ sys.users n, qosCost decomp s a k n = 0 := by
-  simp only [isFeasibleP1_iff, satisfiesQoS_iff, qosCost_eq_zero_iff,
+  simp only [isFeasibleP1_iff, satisfiesQoS_iff, qosCost_eq_zero_iff decomp s a,
     satisfiesTotalPower_inducedPower decomp a,
     satisfiesOrthogonal_inducedAssign decomp a,
     satisfiesSubchannelPower_inducedPower decomp a, and_true]

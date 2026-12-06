@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joe Fox, Thomas Garrity, "The Natural
    Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An Internal
-   Symmetry from Young Conjugation", arXiv:2606.28014 (v1), https://arxiv.org/abs/2606.28014.
+   Symmetry from Young Conjugation", arXiv:2606.28014 (v2), https://arxiv.org/abs/2606.28014.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,8 +20,8 @@ public import Papers.arxiv_2606_28014.HomogeneousMap
 
 Formalization of Sections 3 and 8.1 of Joe Fox and Thomas Garrity,
 *The Natural Extension for the Triangle Map (a Multi-dimensional Continued Fraction) with An
-Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v1`, `Fox-tree_structure.tex`,
-lines 197–225 and 1206–1277).
+Internal Symmetry from Young Conjugation* (`arXiv:2606.28014v2`,
+`Garrity-Fox_Tree_Structure.tex`, lines 197–225 and 1206–1277).
 
 ## Main declarations
 
@@ -40,9 +40,9 @@ lines 197–225 and 1206–1277).
 
 ## Source correspondence
 
-Compiled `Fox-tree_structure.tex` (`arXiv:2606.28014v1`, Sections 3 and 8.1, lines 197–225 and
-1206–1277):
-- Section 3 (`\label{Partitions}`, lines 197–225) and Section 8.1 (lines 1208–1277): integer
+Compiled `Garrity-Fox_Tree_Structure.tex` (`arXiv:2606.28014v2`, Sections 3 and 8.1, lines 197–225
+and 1206–1277):
+- Section 3 (lines 197–225) and Section 8.1 (lines 1208–1277): integer
   partitions $(\overline{\lambda}) \times [\overline{k}] \vdash N$ and Young shapes, concrete
   conjugate pair $(5, 3, 1) \times [2, 4, 5] \mapsto (11, 6, 2) \times [1, 2, 2]$ of $27$,
   homogeneous Young conjugation $\mathcal{Y}$, self-duality on $\mathcal{P}_m(N)$, and fixed locus
@@ -50,15 +50,15 @@ Compiled `Fox-tree_structure.tex` (`arXiv:2606.28014v1`, Sections 3 and 8.1, lin
 
 ## Formalization notes
 
-- Lines 1271–1272 (`Fox-tree_structure.tex`): in the characterization of the fixed locus
-  $\mathcal{F}$, the first two equations print $\lambda_0 = k_0 + \ldots + \lambda_m$ and
-  $\lambda_1 = k_0 + \ldots + \lambda_{m-1}$ with trailing $\lambda$-terms instead of $k_m$ and
-  $k_{m-1}$. The repaired identity $\lambda_i = \sum_{j=0}^{m-i} k_j$ is proved in
-  `mem_youngFixed_iff`, with a concrete counterexample to the printed $\lambda_m$ formula in
-  `youngFixed_sourceFormula_counterexample`.
+- `Garrity-Fox_Tree_Structure.tex` (`arXiv:2606.28014v2`, lines 1271–1272): Proposition 8.3
+  already prints the corrected trailing summands $k_m$ and $k_{m-1}$ in
+  $\lambda_0 = k_0 + \ldots + k_m$ and $\lambda_1 = k_0 + \ldots + k_{m-1}$ (fixing an earlier
+  draft typo that printed $\lambda_m$ and $\lambda_{m-1}$, which only remains in the commented-out
+  `\iffalse` block at lines 288–289). `mem_youngFixed_iff` formalizes Proposition 8.3 directly,
+  and `youngFixed_sourceFormula_counterexample` is retained as a historical witness.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_28014
 
@@ -79,12 +79,12 @@ lemma youngConj_def (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ
     youngConj m p =
       (fun i ↦ ∑ j : Fin (m + 1), if j.val ≤ m - i.val then p.2 j else 0,
        Fin.cases (p.1 (Fin.last m))
-         (fun j : Fin m ↦ p.1 ⟨m - 1 - j.val, by omega⟩ - p.1 ⟨m - j.val, by omega⟩)) := rfl
+         (fun j : Fin m ↦ p.1 ⟨m - 1 - j.val, by omega⟩ - p.1 ⟨m - j.val, by omega⟩)) := by rfl
 
 @[simp, grind =]
 lemma youngConj_fst_apply (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ))
     (i : Fin (m + 1)) :
-    (youngConj m p).1 i = ∑ j : Fin (m + 1), if j.val ≤ m - i.val then p.2 j else 0 := rfl
+    (youngConj m p).1 i = ∑ j : Fin (m + 1), if j.val ≤ m - i.val then p.2 j else 0 := by rfl
 
 @[simp, grind =]
 lemma youngConj_snd_zero (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
@@ -116,7 +116,8 @@ lemma youngConj_snd_last (m : ℕ) [NeZero m]
   have hr : Fin.last m = r.succ := Fin.ext (by simp [r, Nat.sub_add_cancel hm])
   rw [hr, youngConj_snd_succ]
   have h0 : (⟨m - 1 - r.val, by omega⟩ : Fin (m + 1)) = 0 := Fin.ext (by dsimp [r]; omega)
-  have h1 : (⟨m - r.val, by omega⟩ : Fin (m + 1)) = idx1 m := Fin.ext (by dsimp [r]; omega)
+  have h1 : (⟨m - r.val, by omega⟩ : Fin (m + 1)) = idx1 m :=
+    Fin.ext (by dsimp [r]; simp [val_idx1]; omega)
   rw [h0, h1]
 
 private lemma sum_le_youngConj_snd {m : ℕ} (lam : Fin (m + 1) → ℝ) (i : Fin (m + 1)) :
@@ -196,11 +197,11 @@ def youngConjLinearEquiv (m : ℕ) :
 
 @[simp, grind =]
 lemma youngConjLinearEquiv_apply (m : ℕ) (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
-    youngConjLinearEquiv m p = youngConj m p := rfl
+    youngConjLinearEquiv m p = youngConj m p := by rfl
 
 @[simp]
 lemma youngConjLinearEquiv_symm (m : ℕ) :
-    (youngConjLinearEquiv m).symm = youngConjLinearEquiv m := rfl
+    (youngConjLinearEquiv m).symm = youngConjLinearEquiv m := by rfl
 
 /-- Continuity of homogeneous Young conjugation on $\mathbb{R}^{m+1} \times \mathbb{R}^{m+1}$. -/
 theorem continuous_youngConj (m : ℕ) : Continuous (youngConj m) := by
@@ -234,7 +235,7 @@ def youngConjContinuousLinearEquiv (m : ℕ) :
 @[simp, grind =]
 lemma youngConjContinuousLinearEquiv_apply (m : ℕ)
     (p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :
-    youngConjContinuousLinearEquiv m p = youngConj m p := rfl
+    youngConjContinuousLinearEquiv m p = youngConj m p := by rfl
 
 @[simp]
 lemma youngConjContinuousLinearEquiv_symm (m : ℕ) :
@@ -293,6 +294,7 @@ theorem youngConj_fst_mem_triCone {m : ℕ} {p : (Fin (m + 1) → ℝ) × (Fin (
 /-- If $p.1 \in \triangle(m)$, then all coordinates of $(\mathcal{Y}(p)).2$ are positive. -/
 theorem youngConj_snd_pos {m : ℕ} {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)}
     (hp : p.1 ∈ triCone m) (j : Fin (m + 1)) : 0 < (youngConj m p).2 j := by
+  rw [mem_triCone_iff] at hp
   refine Fin.cases (by rw [youngConj_snd_zero]; exact hp.2) (fun r ↦ ?_) j
   rw [youngConj_snd_succ, sub_pos]
   exact hp.1 (Fin.lt_def.mpr (by dsimp; omega))
@@ -328,11 +330,11 @@ def youngConjPartSpaceEquiv (m : ℕ) (N : ℝ) : partSpace m N ≃ partSpace m 
 @[simp, grind =]
 lemma youngConjPartSpaceEquiv_apply (m : ℕ) (N : ℝ) (p : partSpace m N) :
     (youngConjPartSpaceEquiv m N p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) =
-      youngConj m p.1 := rfl
+      youngConj m p.1 := by rfl
 
 @[simp]
 lemma youngConjPartSpaceEquiv_symm (m : ℕ) (N : ℝ) :
-    (youngConjPartSpaceEquiv m N).symm = youngConjPartSpaceEquiv m N := rfl
+    (youngConjPartSpaceEquiv m N).symm = youngConjPartSpaceEquiv m N := by rfl
 
 /-- The restriction of $\mathcal{Y}$ to $\mathcal{P}_m(N)$ as a self-homeomorphism. -/
 def youngConjPartSpaceHomeomorph (m : ℕ) (N : ℝ) : partSpace m N ≃ₜ partSpace m N where
@@ -343,23 +345,23 @@ def youngConjPartSpaceHomeomorph (m : ℕ) (N : ℝ) : partSpace m N ≃ₜ part
 @[simp, grind =]
 lemma youngConjPartSpaceHomeomorph_apply (m : ℕ) (N : ℝ) (p : partSpace m N) :
     (youngConjPartSpaceHomeomorph m N p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) =
-      youngConj m p.1 := rfl
+      youngConj m p.1 := by rfl
 
 @[simp]
 lemma youngConjPartSpaceHomeomorph_symm (m : ℕ) (N : ℝ) :
-    (youngConjPartSpaceHomeomorph m N).symm = youngConjPartSpaceHomeomorph m N := rfl
+    (youngConjPartSpaceHomeomorph m N).symm = youngConjPartSpaceHomeomorph m N := by rfl
 
 /-- The fixed locus $\mathcal{F} = \{ p \in \mathcal{P}_m(N) : \mathcal{Y}(p) = p \}$. -/
 def youngFixed (m : ℕ) (N : ℝ) : Set ((Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)) :=
   {p ∈ partSpace m N | youngConj m p = p}
 
 lemma youngFixed_def (m : ℕ) (N : ℝ) :
-    youngFixed m N = {p ∈ partSpace m N | youngConj m p = p} := rfl
+    youngFixed m N = {p ∈ partSpace m N | youngConj m p = p} := by rfl
 
 @[simp, grind =]
 lemma mem_youngFixed_iff_eq {m : ℕ} {N : ℝ}
     {p : (Fin (m + 1) → ℝ) × (Fin (m + 1) → ℝ)} :
-    p ∈ youngFixed m N ↔ p ∈ partSpace m N ∧ youngConj m p = p := .rfl
+    p ∈ youngFixed m N ↔ p ∈ partSpace m N ∧ youngConj m p = p := by rfl
 
 /-- Characterization of the fixed locus $\mathcal{F}$ of $\mathcal{Y}$ in $\mathcal{P}_m(N)$. -/
 theorem mem_youngFixed_iff {m : ℕ} {N : ℝ}
@@ -415,7 +417,7 @@ theorem nonempty_youngFixed (m : ℕ) {N : ℝ} (hN : 0 < N) : (youngFixed m N).
     simp_rw [hmul, ← Finset.sum_mul]
     change S * (c * c) = N
     rw [Real.mul_self_sqrt (div_pos hN hS).le, mul_div_cancel₀ N hS.ne']
-  exact ⟨(lam, k), mem_youngFixed_iff.mpr ⟨⟨htri, fun _ ↦ hc, hdot⟩, hfix⟩⟩
+  exact ⟨(lam, k), mem_youngFixed_iff.mpr ⟨mem_partSpace_iff.mpr ⟨htri, fun _ ↦ hc, hdot⟩, hfix⟩⟩
 
 end HomogeneousYoung
 
@@ -428,7 +430,7 @@ def rowLensOfPair (m : ℕ) (lam k : Fin (m + 1) → ℕ) : List ℕ :=
 
 lemma rowLensOfPair_def (m : ℕ) (lam k : Fin (m + 1) → ℕ) :
     rowLensOfPair m lam k =
-      (List.ofFn fun i : Fin (m + 1) ↦ List.replicate (k i) (lam i)).flatten := rfl
+      (List.ofFn fun i : Fin (m + 1) ↦ List.replicate (k i) (lam i)).flatten := by rfl
 
 /-- When $\lambda$ is weakly decreasing, `rowLensOfPair m lam k` is weakly decreasing. -/
 theorem rowLensOfPair_sortedGE {m : ℕ} {lam k : Fin (m + 1) → ℕ} (hlam : Antitone lam) :
@@ -450,7 +452,7 @@ def youngDiagramOfPair {m : ℕ} (lam k : Fin (m + 1) → ℕ) (hlam : Antitone 
 
 lemma youngDiagramOfPair_def {m : ℕ} (lam k : Fin (m + 1) → ℕ) (hlam : Antitone lam) :
     youngDiagramOfPair lam k hlam =
-      YoungDiagram.ofRowLens (rowLensOfPair m lam k) (rowLensOfPair_sortedGE hlam) := rfl
+      YoungDiagram.ofRowLens (rowLensOfPair m lam k) (rowLensOfPair_sortedGE hlam) := by rfl
 
 /-- Integer Young conjugation on pairs $(\lambda, k) : (\mathrm{Fin}\,(m+1) \to \mathbb{N})^2$. -/
 def youngConjNat (m : ℕ) (lam k : Fin (m + 1) → ℕ) :
@@ -463,11 +465,11 @@ lemma youngConjNat_def (m : ℕ) (lam k : Fin (m + 1) → ℕ) :
     youngConjNat m lam k =
       (fun i ↦ ∑ j : Fin (m + 1), if j.val ≤ m - i.val then k j else 0,
        Fin.cases (lam (Fin.last m))
-         (fun j : Fin m ↦ lam ⟨m - 1 - j.val, by omega⟩ - lam ⟨m - j.val, by omega⟩)) := rfl
+         (fun j : Fin m ↦ lam ⟨m - 1 - j.val, by omega⟩ - lam ⟨m - j.val, by omega⟩)) := by rfl
 
 @[simp, grind =]
 lemma youngConjNat_fst_apply (m : ℕ) (lam k : Fin (m + 1) → ℕ) (i : Fin (m + 1)) :
-    (youngConjNat m lam k).1 i = ∑ j : Fin (m + 1), if j.val ≤ m - i.val then k j else 0 := rfl
+    (youngConjNat m lam k).1 i = ∑ j : Fin (m + 1), if j.val ≤ m - i.val then k j else 0 := by rfl
 
 @[simp, grind =]
 lemma youngConjNat_snd_zero (m : ℕ) (lam k : Fin (m + 1) → ℕ) :
@@ -747,6 +749,7 @@ theorem natCast_mem_partSpace {m : ℕ} {lam k : Fin (m + 1) → ℕ} (hlam : St
         partSpace m ((∑ i : Fin (m + 1), lam i * k i : ℕ) : ℝ) := by
   have hp : (fun i ↦ (lam i : ℝ), fun i ↦ (k i : ℝ)) ∈
       partSpace m ((∑ i : Fin (m + 1), lam i * k i : ℕ) : ℝ) := by
+    rw [mem_partSpace_iff, mem_triCone_iff]
     refine ⟨⟨fun a b hab ↦ Nat.cast_lt.mpr (hlam hab), Nat.cast_pos.mpr hpos⟩,
       fun i ↦ Nat.cast_pos.mpr (hk i), ?_⟩
     push_cast; rfl
@@ -757,10 +760,10 @@ partition of $N$. -/
 theorem natCast_mem_partSpace_iff {m N : ℕ} (lam k : Fin (m + 1) → ℕ) :
     (fun i ↦ (lam i : ℝ), fun i ↦ (k i : ℝ)) ∈ partSpace m (N : ℝ) ↔
       StrictAnti lam ∧ 0 < lam (Fin.last m) ∧ (∀ i, 0 < k i) ∧ ∑ i, lam i * k i = N := by
-  refine ⟨fun hp ↦ ⟨fun a b hab ↦ Nat.cast_lt.mp (hp.1.1 hab), Nat.cast_pos.mp hp.1.2,
-      fun i ↦ Nat.cast_pos.mp (hp.2.1 i), ?_⟩,
-    fun ⟨hlam, hpos, hk, hsum⟩ ↦ hsum ▸ (natCast_mem_partSpace hlam hpos hk).1⟩
-  refine Nat.cast_injective (R := ℝ) ?_
+  refine ⟨fun hp ↦ ?_, fun ⟨hlam, hpos, hk, hsum⟩ ↦ hsum ▸ (natCast_mem_partSpace hlam hpos hk).1⟩
+  rw [mem_partSpace_iff, mem_triCone_iff] at hp
+  refine ⟨fun a b hab ↦ Nat.cast_lt.mp (hp.1.1 hab), Nat.cast_pos.mp hp.1.2,
+    fun i ↦ Nat.cast_pos.mp (hp.2.1 i), Nat.cast_injective (R := ℝ) ?_⟩
   rw [Nat.cast_sum]
   simp_rw [Nat.cast_mul]
   exact hp.2.2
@@ -833,8 +836,9 @@ theorem youngDiagramOfPair_example_27 :
 
 end YoungDiagramBridge
 
-/-- Counterexample to the printed $\lambda_m$ term in the fixed-locus characterization (lines
-1271–1272 of `Fox-tree_structure.tex`): $(4, 2, 1) \times [1, 1, 2]$ lies in $\mathcal{F} \subset
+/-- Counterexample to the historical $\lambda_m$ draft typo in the fixed-locus characterization
+(persisting in the commented-out block at lines 288–289 of `Garrity-Fox_Tree_Structure.tex`,
+corrected in `v2` at lines 1271–1272): $(4, 2, 1) \times [1, 1, 2]$ lies in $\mathcal{F} \subset
 \mathcal{P}_2(8)$, yet $\lambda_0 = 4 \ne 3 = k_0 + k_1 + \lambda_2$. -/
 theorem youngFixed_sourceFormula_counterexample :
     let p : (Fin 3 → ℝ) × (Fin 3 → ℝ) := (![4, 2, 1], ![1, 1, 2])
@@ -850,5 +854,9 @@ theorem youngFixed_sourceFormula_counterexample :
       p.1 i = ∑ j : Fin 3, if j.val ≤ 2 - i.val then p.2 j else 0 := fun i ↦ by
     fin_cases i <;> simp [p, Fin.sum_univ_three] <;> norm_num
   exact ⟨mem_youngFixed_iff.mpr ⟨hp, hfix⟩, by norm_num [p]⟩
+
+attribute [nolint defsWithUnderscore]
+  youngConj youngConjLinearEquiv youngConjContinuousLinearEquiv youngConjPartSpaceEquiv
+  youngConjPartSpaceHomeomorph youngFixed rowLensOfPair youngDiagramOfPair youngConjNat
 
 end Papers.arxiv_2606_28014

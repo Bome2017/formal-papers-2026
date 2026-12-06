@@ -18,7 +18,7 @@ This module develops the coordinate $\ell_1$ norm on `EuclideanSpace ℝ (Fin N)
 $\varepsilon$-approximate minimization oracle predicate, the independent $\mathrm{Exp}(\eta)^N$
 perturbation measure on `EuclideanSpace ℝ (Fin N)`, and the pointwise and expected Be-the-Leader
 regret decompositions for approximate FTPL sequences (`arXiv:2604.17686v1`, Algorithm 1,
-Definition 4, and Appendix B, Theorem 9).
+Definition 6, and Appendix B, Theorem 9).
 
 ## Main declarations
 
@@ -36,24 +36,25 @@ Definition 4, and Appendix B, Theorem 9).
 
 ## Source correspondence
 
-* `\label{line:init}` (`arXiv:2604.17686v1`, Algorithm 1): `expVecMeasure`,
+* Algorithm 1, Line 1 (`root.tex:313`, `arXiv:2604.17686v1`): `expVecMeasure`,
   `isProbabilityMeasure_expVecMeasure`, `ae_nonneg_expVecMeasure`, `integral_coord_expVecMeasure`.
-* `\label{def:approx_oracle}` (`arXiv:2604.17686v1`, Definition 4): `IsApproxMinOn`,
+* Section III, Definition 6 (`root.tex:346-349`, `arXiv:2604.17686v1`): `IsApproxMinOn`,
   `isApproxMinOn_iff`, `isApproxMinOn_iff_le_sInf`.
-* `\label{thm:FTPL-general-bound}` (`arXiv:2604.17686v1`, Appendix B, Theorem 9):
+* Appendix B, Theorem 9 (`root.tex:527-534`, `arXiv:2604.17686v1`):
   `ftpl_regret_le_pointwise`, `expected_ftpl_regret_le`.
 
 ## Formalization Notes
 
-* Statement discrepancy in Appendix C, Term $(A)$ display (`arXiv:2604.17686v1`): when the feasible
-  set satisfies the $\ell_\infty$ radius bound $\|z\|_\infty \le \bar D$, the coordinatewise
-  diameter is $2 \bar D$, so $\mathbb{E}[\langle \sigma, z^\star - z^1 \rangle]$ is bounded by
-  $2 \bar D N / \eta$ rather than $\bar D N / \eta$ (whereas $D_\infty N / \eta$ holds in terms of
-  the $\ell_\infty$ diameter $D_\infty$). Both forms are formalized in
-  `integral_inner_sub_expVecMeasure_le` and `integral_inner_sub_expVecMeasure_le_of_abs_le`.
+* Statement discrepancy in Appendix C, Term $(A)$ display (`root.tex:625, 637-639`,
+  `arXiv:2604.17686v1`): when the feasible set satisfies the $\ell_\infty$ radius bound
+  $\|z\|_\infty \le \bar D$, the coordinatewise diameter is $2 \bar D$, so
+  $\mathbb{E}[\langle \sigma, z^\star - z^1 \rangle]$ is bounded by $2 \bar D N / \eta$ rather
+  than $\bar D N / \eta$ (whereas $D_\infty N / \eta$ holds in terms of the $\ell_\infty$ diameter
+  $D_\infty$). Both forms are formalized in `integral_inner_sub_expVecMeasure_le` and
+  `integral_inner_sub_expVecMeasure_le_of_abs_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_17686
 
@@ -67,7 +68,7 @@ section L1Norm
 variable {N : ℕ}
 
 /-- Coordinate $\ell_1$ norm $\|x\|_1 = \sum_{i=0}^{N-1} |x_i|$ on `EuclideanSpace ℝ (Fin N)`. -/
-def l1Norm (x : EuclideanSpace ℝ (Fin N)) : ℝ :=
+@[expose] def l1Norm (x : EuclideanSpace ℝ (Fin N)) : ℝ :=
   ∑ i : Fin N, |x i|
 
 /-- Definitional unfolding of `l1Norm`. -/
@@ -141,7 +142,7 @@ variable {α : Type*}
 
 /-- Predicate stating that `xStar` is an $\varepsilon$-approximate minimizer of `f` over `S`:
 `xStar ∈ S` and `f xStar ≤ f x + ε` for every `x ∈ S`. -/
-def IsApproxMinOn (f : α → ℝ) (S : Set α) (ε : ℝ) (xStar : α) : Prop :=
+@[expose] def IsApproxMinOn (f : α → ℝ) (S : Set α) (ε : ℝ) (xStar : α) : Prop :=
   xStar ∈ S ∧ ∀ x ∈ S, f xStar ≤ f x + ε
 
 /-- Definitional unfolding of `IsApproxMinOn`. -/
@@ -178,7 +179,7 @@ section ExpVecMeasure
 
 /-- Joint distribution on `EuclideanSpace ℝ (Fin N)` of $N$ independent $\mathrm{Exp}(\eta)$
 coordinates. -/
-noncomputable def expVecMeasure (N : ℕ) (η : ℝ) : Measure (EuclideanSpace ℝ (Fin N)) :=
+@[expose] noncomputable def expVecMeasure (N : ℕ) (η : ℝ) : Measure (EuclideanSpace ℝ (Fin N)) :=
   Measure.map (WithLp.equiv 2 (Fin N → ℝ)).symm (Measure.pi fun _ : Fin N ↦ expMeasure η)
 
 /-- Definitional unfolding of `expVecMeasure`. -/

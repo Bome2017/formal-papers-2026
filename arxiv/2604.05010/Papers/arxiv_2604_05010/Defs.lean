@@ -52,7 +52,7 @@ This module develops equal-contraction similarity and anti-similarity iterated f
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05010
 
@@ -67,6 +67,7 @@ variable {ι : Type*}
 
 /-- A similarity (`pres = true`) or anti-similarity (`pres = false`) branch map on $\mathbb{C}$:
 $z \mapsto a(s z + t)$ when `pres = true` and $z \mapsto a(s \bar{z} + t)$ when `pres = false`. -/
+@[expose]
 def simBranch (a s t : ℂ) (pres : Bool) (z : ℂ) : ℂ :=
   if pres then a * (s * z + t) else a * (s * starRingEnd ℂ z + t)
 
@@ -113,6 +114,7 @@ theorem isContractingSimilarity_simBranch {a s : ℂ} (ha₀ : 0 < ‖a‖) (ha�
   ⟨ha₀, ha₁, fun z₁ z₂ ↦ by rw [dist_simBranch, hs, mul_one]⟩
 
 /-- Equal-contraction similarity/anti-similarity IFS on $\mathbb{C}$ indexed by $\iota$. -/
+@[expose]
 def simIFS (a : ℂ) (s t : ι → ℂ) (pres : ι → Bool) (k : ι) (z : ℂ) : ℂ :=
   simBranch a (s k) (t k) (pres k) z
 
@@ -174,6 +176,7 @@ theorem isHyperbolicIFS_simIFS {a : ℂ} (ha : ‖a‖ < 1) {s : ι → ℂ} (hs
 
 /-- The unique nonempty compact Hutchinson attractor $A \subseteq \mathbb{C}$ of
 `Papers.arxiv_2604_05010.simIFS a s t pres`. -/
+@[expose]
 noncomputable def ifsAttractor [Fintype ι] [Nonempty ι] {a : ℂ} (ha : ‖a‖ < 1) {s : ι → ℂ}
     (hs : ∀ k, ‖s k‖ = 1) (t : ι → ℂ) (pres : ι → Bool) : NonemptyCompacts ℂ :=
   (isHyperbolicIFSWith_simIFS ha hs t pres).attractor
@@ -223,6 +226,7 @@ variable {ι : Type*}
 
 /-- The canonical symbolic coding map $\pi : (\mathbb{N} \to \iota) \to \mathbb{C}$ onto
 `Papers.arxiv_2604_05010.ifsAttractor`. -/
+@[expose]
 noncomputable def ifsCodingMap [Fintype ι] [Nonempty ι] {a : ℂ} (ha : ‖a‖ < 1) {s : ι → ℂ}
     (hs : ∀ k, ‖s k‖ = 1) (t : ι → ℂ) (pres : ι → Bool) : (ℕ → ι) → ℂ :=
   (existsUnique_codingMap (isHyperbolicIFSWith_simIFS ha hs t pres)).choose
@@ -343,6 +347,7 @@ private lemma measurable_ifsCodingMap [Fintype ι] [Nonempty ι] [MeasurableSpac
 
 /-- The canonical equal-weight self-similar Borel probability measure $\mu$ on $\mathbb{C}$
 associated with `Papers.arxiv_2604_05010.simIFS a s t pres`. -/
+@[expose]
 noncomputable def ifsSelfSimilarMeasure [Fintype ι] [Nonempty ι] {a : ℂ} (ha : ‖a‖ < 1)
     {s : ι → ℂ} (hs : ∀ k, ‖s k‖ = 1) (t : ι → ℂ) (pres : ι → Bool) : Measure ℂ :=
   let _ : MeasurableSpace ι := ⊤

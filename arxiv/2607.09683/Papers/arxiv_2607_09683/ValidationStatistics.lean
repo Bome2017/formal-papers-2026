@@ -16,7 +16,6 @@ public import PaperLib.Statistics.Nonparametric.EmpiricalCdf
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import Papers.arxiv_2607_09683.AttentionAndMetrics
-public import Papers.arxiv_2607_09683.JensenSoftmax
 public import Papers.arxiv_2607_09683.SpectralCalibration
 public import Papers.arxiv_2607_09683.TurboQuantAndQJL
 public import Papers.arxiv_2607_09683.WaterFilling
@@ -27,6 +26,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2607_09683.JensenSoftmax
 import TauCeti.InformationTheory.KullbackLeibler.Finite
 
 /-!
@@ -63,22 +63,20 @@ Statistical Inference, and Validation for KV-Cache Compression"* (`arXiv:2607.09
 Corresponds to `kvcache_compression_benchmark.tex`
 (`arXiv:2607.09683v1`):
 
-- Section 2 (`\label{sec:background}`, lines 244–255): 6D error-space analysis via
-  `errorPoint6D`, Kolmogorov–Smirnov test (`twoSampleKS`), and energy distance
-  (`errorSpaceEnergyDistSq`).
-- Section 5 (`\label{sec:validation}`, Table `\label{tab:ks_comparison}`, lines 388–421):
-  two-sample KS validation (`twoSampleKS`), attention KL divergence (`attentionRowKL`,
-  `meanAttentionKL`), and top-$k$ attention recall (`topKSet`, `topKRecall`, with $k = 5$ for
-  `topk5`).
-- Section 8.1 (Figures `6d_lowrank_aligned.png` and `6d_fattail.png`): empirical squared energy
-  distance `errorSpaceEnergyDistSq` separating 6D scheme distributions.
+- Section 2 (Background, lines 244–255): 6D error-space analysis via `errorPoint6D`,
+  Kolmogorov–Smirnov test (`twoSampleKS`), and energy distance (`errorSpaceEnergyDistSq`).
+- Section 5 (Results II: Statistical Validation, Table 2, lines 388–421): two-sample KS
+  validation (`twoSampleKS`), attention KL divergence (`attentionRowKL`, `meanAttentionKL`), and
+  top-$k$ attention recall (`topKSet`, `topKRecall`, with $k = 5$ for `topk5`).
+- Section 8.1 (Figures 6–7, lines 726–798): empirical squared energy distance
+  `errorSpaceEnergyDistSq` separating 6D scheme distributions.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_09683
 
@@ -91,6 +89,7 @@ section TwoSampleKS
 
 /-- Two-sample Kolmogorov–Smirnov statistic comparing empirical probability distributions of two
 nonempty finite real samples `x : ι → ℝ` and `y : κ → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoSampleKS {ι κ : Type*} [Fintype ι] [Nonempty ι] [Fintype κ] [Nonempty κ]
     (x : ι → ℝ) (y : κ → ℝ) : ℝ :=
   ProbabilityTheory.kolmogorovSmirnovDist
@@ -103,7 +102,7 @@ lemma twoSampleKS_def {ι κ : Type*} [Fintype ι] [Nonempty ι] [Fintype κ] [N
     twoSampleKS x y =
       ProbabilityTheory.kolmogorovSmirnovDist
         (TauCeti.Probability.empiricalMeasureOfFintype x : Measure ℝ)
-        (TauCeti.Probability.empiricalMeasureOfFintype y : Measure ℝ) := rfl
+        (TauCeti.Probability.empiricalMeasureOfFintype y : Measure ℝ) := by rfl
 
 /-- Supremum representation of `twoSampleKS` in terms of `ProbabilityTheory.empiricalCdfOfFintype`.
 -/
@@ -336,6 +335,7 @@ section ErrorSpaceEnergyDistance
 /-- Empirical squared energy distance in the six-dimensional error space `EuclideanSpace ℝ (Fin 6)`
 between two finite configuration ensembles `x : ι → EuclideanSpace ℝ (Fin 6)` and
 `y : κ → EuclideanSpace ℝ (Fin 6)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def errorSpaceEnergyDistSq {ι κ : Type*} [Fintype ι] [Fintype κ]
     (x : ι → EuclideanSpace ℝ (Fin 6)) (y : κ → EuclideanSpace ℝ (Fin 6)) : ℝ :=
   Statistics.energyDistanceSq Finset.univ Finset.univ x y
@@ -343,7 +343,7 @@ noncomputable def errorSpaceEnergyDistSq {ι κ : Type*} [Fintype ι] [Fintype �
 /-- Definitional expansion of `errorSpaceEnergyDistSq`. -/
 lemma errorSpaceEnergyDistSq_def {ι κ : Type*} [Fintype ι] [Fintype κ]
     (x : ι → EuclideanSpace ℝ (Fin 6)) (y : κ → EuclideanSpace ℝ (Fin 6)) :
-    errorSpaceEnergyDistSq x y = Statistics.energyDistanceSq Finset.univ Finset.univ x y := rfl
+    errorSpaceEnergyDistSq x y = Statistics.energyDistanceSq Finset.univ Finset.univ x y := by rfl
 
 /-- Nonnegativity of `errorSpaceEnergyDistSq` on nonempty finite ensembles. -/
 theorem errorSpaceEnergyDistSq_nonneg {ι κ : Type*} [Fintype ι] [Nonempty ι] [Fintype κ]
@@ -500,6 +500,7 @@ section AttentionKL
 
 /-- Discrete probability measure on key indices `Fin s` induced by row `i` of unmasked attention
 weights `NeuralNetwork.attentionWeights (NeuralNetwork.fullMask nq s) Q K i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def attentionRowMeasure {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
     (K : Fin s → Fin d → ℝ) (i : Fin nq) : Measure (Fin s) :=
   ∑ j : Fin s,
@@ -512,7 +513,7 @@ lemma attentionRowMeasure_def {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
     attentionRowMeasure Q K i =
       ∑ j : Fin s,
         ENNReal.ofReal (NeuralNetwork.attentionWeights (NeuralNetwork.fullMask nq s) Q K i j) •
-          Measure.dirac j := rfl
+          Measure.dirac j := by rfl
 
 /-- Singleton measure mass of `attentionRowMeasure Q K i` at `{j}`. -/
 @[simp, grind =]
@@ -571,7 +572,7 @@ instance isProbabilityMeasure_attentionRowMeasure {nq s d : ℕ} [NeZero s]
 /-- Row-wise attention Kullback–Leibler divergence $\mathrm{KL}(w_i \parallel \hat{w}_i)$ between
 exact attention weights `w_i = attentionWeights (fullMask nq s) Q K i` and compressed attention
 weights `\hat{w}_i = attentionWeights (fullMask nq s) Q Khat i`. -/
-noncomputable def attentionRowKL {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
+@[nolint defsWithUnderscore] noncomputable def attentionRowKL {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
     (K Khat : Fin s → Fin d → ℝ) (i : Fin nq) : ℝ :=
   ∑ j : Fin s,
     NeuralNetwork.attentionWeights (NeuralNetwork.fullMask nq s) Q K i j *
@@ -587,7 +588,7 @@ lemma attentionRowKL_def {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
         NeuralNetwork.attentionWeights (NeuralNetwork.fullMask nq s) Q K i j *
           Real.log
             (NeuralNetwork.attentionWeights (NeuralNetwork.fullMask nq s) Q K i j /
-              NeuralNetwork.attentionWeights (NeuralNetwork.fullMask nq s) Q Khat i j) := rfl
+              NeuralNetwork.attentionWeights (NeuralNetwork.fullMask nq s) Q Khat i j) := by rfl
 
 /-- Exact identification of `InformationTheory.klDiv` on `attentionRowMeasure` with
 `ENNReal.ofReal (attentionRowKL Q K Khat i)` (`0 < s`). -/
@@ -681,14 +682,14 @@ theorem attentionRowKL_eq_zero_iff {nq s d : ℕ} [NeZero s] (Q : Fin nq → Fin
 
 /-- Query-averaged attention KL divergence `nq⁻¹ * ∑ i, attentionRowKL Q K Khat i` across a batch
 of `nq` queries (`0` when `nq = 0`). -/
-noncomputable def meanAttentionKL {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
+@[nolint defsWithUnderscore] noncomputable def meanAttentionKL {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
     (K Khat : Fin s → Fin d → ℝ) : ℝ :=
   (∑ i : Fin nq, attentionRowKL Q K Khat i) / (nq : ℝ)
 
 /-- Definitional expansion of `meanAttentionKL`. -/
 lemma meanAttentionKL_def {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
     (K Khat : Fin s → Fin d → ℝ) :
-    meanAttentionKL Q K Khat = (∑ i : Fin nq, attentionRowKL Q K Khat i) / (nq : ℝ) := rfl
+    meanAttentionKL Q K Khat = (∑ i : Fin nq, attentionRowKL Q K Khat i) / (nq : ℝ) := by rfl
 
 /-- Nonnegativity of `meanAttentionKL`. -/
 theorem meanAttentionKL_nonneg {nq s d : ℕ} (Q : Fin nq → Fin d → ℝ)
@@ -724,7 +725,7 @@ section TopKRecall
 
 /-- Deterministic descending tie-breaking preorder on key indices `Fin s`: `i` precedes `j` if
 `w j < w i`, or `w i = w j` and `i ≤ j`. -/
-def topKOrder {s : ℕ} (w : Fin s → ℝ) (i j : Fin s) : Prop :=
+@[nolint defsWithUnderscore] def topKOrder {s : ℕ} (w : Fin s → ℝ) (i j : Fin s) : Prop :=
   w j < w i ∨ (w i = w j ∧ i ≤ j)
 
 /-- `topKOrder w` is transitive. -/
@@ -761,7 +762,7 @@ lemma topKOrder_total {s : ℕ} (w : Fin s → ℝ) : Std.Total (topKOrder w) :=
 
 /-- All key indices `Fin s` sorted in descending order of `w` with deterministic tie-breaking via
 `topKOrder w`. -/
-noncomputable def topKList {s : ℕ} (w : Fin s → ℝ) : List (Fin s) :=
+@[nolint defsWithUnderscore] noncomputable def topKList {s : ℕ} (w : Fin s → ℝ) : List (Fin s) :=
   @Finset.sort (Fin s) Finset.univ (topKOrder w) (Classical.decRel _)
     (topKOrder_isTrans w) (topKOrder_antisymm w) (topKOrder_total w)
 
@@ -804,12 +805,13 @@ theorem topKList_eq_of_pairwise {s : ℕ} (w : Fin s → ℝ) {l : List (Fin s)}
 
 /-- Top-`k` key index set of `w : Fin s → ℝ`, defined as the first `k` indices in the descending
 `topKList w` ordering. -/
+@[nolint defsWithUnderscore]
 noncomputable def topKSet {s : ℕ} (k : ℕ) (w : Fin s → ℝ) : Finset (Fin s) :=
   ((topKList w).take k).toFinset
 
 /-- Definitional expansion of `topKSet`. -/
 lemma topKSet_def {s : ℕ} (k : ℕ) (w : Fin s → ℝ) :
-    topKSet k w = ((topKList w).take k).toFinset := rfl
+    topKSet k w = ((topKList w).take k).toFinset := by rfl
 
 /-- Exact cardinality identity `(topKSet k w).card = min k s`. -/
 @[simp, grind =]
@@ -905,12 +907,13 @@ theorem topKSet_comp_strictMono {s : ℕ} (k : ℕ) (w : Fin s → ℝ) {f : ℝ
 /-- Top-`k` attention recall `|(topKSet k w) ∩ (topKSet k wHat)| / min k s` measuring overlap
 between the top-`k` attended key sets under exact weights `w` and approximated weights `wHat`
 (evaluating to `0` by totalized division when `k = 0` or `s = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def topKRecall {s : ℕ} (k : ℕ) (w wHat : Fin s → ℝ) : ℝ :=
   ((topKSet k w ∩ topKSet k wHat).card : ℝ) / ((min k s : ℕ) : ℝ)
 
 /-- Definitional expansion of `topKRecall`. -/
 lemma topKRecall_def {s : ℕ} (k : ℕ) (w wHat : Fin s → ℝ) :
-    topKRecall k w wHat = ((topKSet k w ∩ topKSet k wHat).card : ℝ) / ((min k s : ℕ) : ℝ) :=
+    topKRecall k w wHat = ((topKSet k w ∩ topKSet k wHat).card : ℝ) / ((min k s : ℕ) : ℝ) := by
   rfl
 
 /-- `topKRecall` vanishes at `k = 0`. -/
@@ -1118,7 +1121,7 @@ divergence (`attentionRowKL`, `meanAttentionKL`, `InformationTheory.klDiv`), top
 recall (`topKRecall`), two-sample KS separation (`twoSampleKS`), 6D error-space energy distance
 (`errorSpaceEnergyDistSq`), and Gaussian score-noise Jensen amplification. -/
 theorem kvCache_end_to_end_pipeline_witness :
-    let s1 : Fin (2 ^ 2) → ℝ := ![1, -1, 1, -1]
+    (let s1 : Fin (2 ^ 2) → ℝ := ![1, -1, 1, -1]
     let Q : Fin 2 → Fin (2 ^ 2) → ℝ := ![![2, 0, 0, 0], ![0, 2, 0, 0]]
     let K : Fin 4 → Fin (2 ^ 2) → ℝ :=
       ![![3, 0, 0, 0], ![2, 1, 0, 0], ![1, 2, 0, 0], ![0, 3, 0, 0]]
@@ -1166,9 +1169,10 @@ theorem kvCache_end_to_end_pipeline_witness :
       twoSampleKS xKS yKS = 1 / 4 ∧ 0 < twoSampleKS xKS yKS ∧ twoSampleKS xKS yKS ≤ 1 ∧
       0 < errorSpaceEnergyDistSq pExact pPert ∧
       Real.exp 1 <
-        ∫ x : ℝ, Real.exp (1 + x) ∂ProbabilityTheory.gaussianReal 0 ⟨(1 : ℝ) ^ 2, sq_nonneg 1⟩ := by
+        ∫ x : ℝ, Real.exp (1 + x)
+          ∂ProbabilityTheory.gaussianReal 0 ⟨(1 : ℝ) ^ 2, sq_nonneg 1⟩) := by
   intro s1 Q K Khat V Vhat Kcal T That pExact pPert xKS yKS
-  have hs1 : IsSignVec s1 := fun i ↦ by fin_cases i <;> simp [s1]
+  have hs1 : IsSignVec s1 := (isSignVec_iff s1).mpr fun i ↦ by fin_cases i <;> simp [s1]
   have htq :
       kvAttentionMatrix (fun i ↦ tqRotate 2 s1 (Q i)) (fun r ↦ tqRotate 2 s1 (K r))
           (fun r ↦ tqUnrotate 2 s1 (tqRotate 2 s1 (V r))) = T :=
@@ -1442,7 +1446,9 @@ theorem kvCache_end_to_end_pipeline_witness :
       Real.exp 1 <
         ∫ x : ℝ, Real.exp (1 + x) ∂ProbabilityTheory.gaussianReal 0 ⟨(1 : ℝ) ^ 2, sq_nonneg 1⟩ :=
     exp_lt_integral_exp_add_gaussianReal 1 one_pos
-  exact ⟨hs1, htq, hpr_ge, hpr_le, hcal.2.2.1, hcal.2.2.2, hwf.2.2.2.1, hwf.2.2.2.2.2.2.2,
+  exact ⟨hs1, htq, hpr_ge, hpr_le, hcal.2.2.1, hcal.2.2.2,
+    by rw [lowrankSteepSpectrum_def]; exact hwf.2.2.2.1,
+    by rw [lowrankSteepSpectrum_def]; exact hwf.2.2.2.2.2.2.2,
     hT_ne, hThat_ne, hd2_pos, hd2_lt, hkl_rows, hmean_kl, meanAttentionKL_self Q K,
     klDiv_attentionRowMeasure_eq_ofReal Q K Khat 0, hrec0, hrec1, hks_eq,
     by rw [hks_eq]; norm_num, by rw [hks_eq]; norm_num, henergy, hjensen⟩

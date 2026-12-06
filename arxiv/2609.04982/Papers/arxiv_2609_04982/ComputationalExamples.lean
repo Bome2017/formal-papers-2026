@@ -27,7 +27,7 @@ import Mathlib.LinearAlgebra.StdBasis
 
 Formalizes the concrete examples of Section 4 and Section 5 of Nelson Martins-Ferreira,
 *From Matrices to Morphisms II: Examples of Computational Categories in MATLAB and Octave*
-(`arXiv:2609.04982`, lines 711–1043):
+(`arXiv:2609.04982v1`, lines 711–1043):
 1. Example 4.1 (`FintypeCat.{0}` and `Idx`);
 2. Example 4.2 (`FGModuleCat K` and `M1Obj K`);
 3. Example 4.4 (`Idx + ∞`, `Aut (∞ + m) ≃* GL_m(K)`, and equivalence with `FinVecObj K`);
@@ -52,7 +52,7 @@ Formalizes the concrete examples of Section 4 and Section 5 of Nelson Martins-Fe
 ## Source correspondence
 
 - `matrix2morphismII.tex`, Examples 4.1–4.2 (lines 711–739),
-  Example 4.4 (`\label{e.g. mixed morphism}`, lines 748–878), and Section 5 (lines 884–1043).
+  Example 4.4 ("Finite Sets and Vector Spaces", lines 748–878), and Section 5 (lines 884–1043).
 
 ## Formalization Notes
 

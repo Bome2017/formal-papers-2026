@@ -12,37 +12,39 @@ public import Mathlib.Probability.Independence.InfinitePi
 public import Papers.arxiv_2604_06909.ConvergenceAndRates
 
 /-!
-# Section 3.3 Applications to Example 1 and Non-Vacuity Witness
+# Section 3.3 Applications to Example 2.1 and Non-Vacuity Witness
 
-Formalizes Section 3.3 (`\label{sec:3.3}`, lines 949–997) of Hideaki Iiduka, *Mini-Batch Stochastic
+Formalizes Section 3.3 (lines 949–997) of Hideaki Iiduka, *Mini-Batch Stochastic
 Krasnosel'skiĭ-Mann Algorithm for Nonexpansive Fixed Point Problems* (`arXiv:2604.06909v1`),
-applying `Theorem 1`, `Theorem 2`, and `\label{rate}` to:
+applying `Theorem 3.1`, `Theorem 3.2`, and Eq. (27) to:
 
-1. **Example 1(i) — Convex feasibility problem** (lines 952–965),
-2. **Example 1(ii) — Zero point problem** (lines 967–980), including the repaired `β^2`
-   denominator factor and comparison with line 979,
-3. **Example 1(iii) — Convex minimization problem** (lines 982–996), including the repaired `η^2`
+1. **Example 2.1(i) — Convex feasibility problem** (lines 952–965), localized to the invariant
+   closed ball `Metric.closedBall xStar r` (no global bounded-variance assumption needed),
+2. **Example 2.1(ii) — Zero point problem** (lines 967–980), localized to the invariant closed
+   ball `Metric.closedBall xStar r` (including the repaired `β^2` denominator factor and comparison
+   with line 979),
+3. **Example 2.1(iii) — Convex minimization problem** (lines 982–996), including the repaired `η^2`
    denominator factor and comparison with line 994,
 
 together with a concrete infinite-product probability space instantiation verifying joint
 non-vacuity of `IsMiniBatchKMFiltration`, `SatisfiesAssumption1`, and almost-sure convergence
-(`Theorem 1`) on a non-degenerate stochastic projection system.
+(`Theorem 3.1`) on a non-degenerate stochastic projection system.
 
 ## Main declarations
 
-- **Section 3.3, Example 1(i) (convex feasibility)**:
+- **Section 3.3, Example 2.1(i) (convex feasibility)**:
   `Papers.arxiv_2604_06909.miniBatchKMProcess_projFamily_succ`,
   `Papers.arxiv_2604_06909.hasBoundedVariance_projFamily_of_subset_closedBall`,
   `Papers.arxiv_2604_06909.ae_tendsto_convexFeasibility_miniBatchKM`,
   `Papers.arxiv_2604_06909.inf_integral_norm_convexFeasibility_residual_le`,
   `Papers.arxiv_2604_06909.isBigO_inf_integral_norm_convexFeasibility_residual`.
-- **Section 3.3, Example 1(ii) (zero point problem)**:
+- **Section 3.3, Example 2.1(ii) (zero point problem)**:
   `Papers.arxiv_2604_06909.miniBatchKMProcess_cocoerciveStepFamily_succ`,
   `Papers.arxiv_2604_06909.ae_tendsto_zeroPoint_miniBatchKM`,
   `Papers.arxiv_2604_06909.inf_integral_norm_zeroPoint_residual_le`,
   `Papers.arxiv_2604_06909.isBigO_inf_integral_norm_zeroPoint_residual`,
   `Papers.arxiv_2604_06909.zeroPoint_paper_rhs_lt_repaired_rhs`.
-- **Section 3.3, Example 1(iii) (convex minimization)**:
+- **Section 3.3, Example 2.1(iii) (convex minimization)**:
   `Papers.arxiv_2604_06909.miniBatchKMProcess_gradStepFamily_succ`,
   `Papers.arxiv_2604_06909.ae_tendsto_convexMinimization_miniBatchKM`,
   `Papers.arxiv_2604_06909.inf_integral_norm_convexMinimization_residual_le`,
@@ -56,9 +58,9 @@ non-vacuity of `IsMiniBatchKMFiltration`, `SatisfiesAssumption1`, and almost-sur
 ## Formalization Notes
 
 See `README.md#formalization-notes` for the missing `β` and `η` factors in the square-root
-denominators at lines 979
-and 994 of `arXiv:2604.06909v1` (`α (1 - α) β^2 K` vs `α (1 - α) β K` and
-`α (1 - α) η^2 K` vs `α (1 - α) η K`), alongside the line-210 variance factor `β` vs `β^{-1}`.
+denominators at lines 979 and 994 of `arXiv:2604.06909v1` (`α (1 - α) β^2 K` vs `α (1 - α) β K`
+and `α (1 - α) η^2 K` vs `α (1 - α) η K`), the line-210 variance factor `β` vs `β^{-1}`, and the
+invariant-ball (`Metric.closedBall xStar r`) localization for Example 2.1(i)–(ii).
 -/
 
 public section
@@ -67,6 +69,46 @@ namespace Papers.arxiv_2604_06909
 
 open Filter MeasureTheory ProbabilityTheory Set Asymptotics
 open scoped BigOperators InnerProductSpace ENNReal Topology
+
+private lemma exists_closedBall_of_finite_range {Ω H : Type*} [NormedAddCommGroup H]
+    (x₀ : Ω → H) (hfin : (Set.range x₀).Finite) (xStar : H) :
+    ∃ r : ℝ, 0 ≤ r ∧ ∀ ω, x₀ ω ∈ Metric.closedBall xStar r := by
+  obtain ⟨R, hR⟩ := (hfin.image (fun y ↦ ‖y - xStar‖)).bddAbove
+  refine ⟨max 0 R, le_max_left _ _, fun ω ↦ ?_⟩
+  rw [Metric.mem_closedBall, dist_eq_norm]
+  exact (hR ⟨x₀ ω, ⟨ω, rfl⟩, rfl⟩).trans (le_max_right _ _)
+
+private lemma hasBoundedVarianceOn_closedBall_of_nonexpansive
+    {ι H : Type*} [Fintype ι] [NormedAddCommGroup H] [NormedSpace ℝ H]
+    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} (hT : IsNonexpansiveFamily T)
+    {xStar : H} (hxStar : ∀ i, T i xStar = xStar) {r : ℝ} (hr : 0 ≤ r) :
+    HasBoundedVarianceOn (Metric.closedBall xStar r) p T (2 * r) := by
+  refine ⟨by positivity, fun x hx ↦ ?_⟩
+  rw [Metric.mem_closedBall, dist_eq_norm] at hx
+  have hT_lip := lipschitzWith_one_expectedMap hp hT
+  have hexp_fix : expectedMap p T xStar = xStar := by
+    simp only [expectedMap_apply, hxStar, ← Finset.sum_smul, hp.2, one_smul]
+  have hexp_le : ‖expectedMap p T x - xStar‖ ≤ r := by
+    have hlip := (lipschitzWith_iff_dist_le_mul.mp hT_lip) x xStar
+    simp only [NNReal.coe_one, one_mul, dist_eq_norm, hexp_fix] at hlip
+    exact hlip.trans hx
+  calc
+    varianceMap p T x
+        = ∑ i, p i * ‖T i x - expectedMap p T x‖ ^ 2 := rfl
+    _ ≤ ∑ i, p i * (2 * r) ^ 2 := by
+        refine Finset.sum_le_sum fun i _ ↦ ?_
+        have hti : ‖T i x - xStar‖ ≤ r := by
+          have hlip := (lipschitzWith_iff_dist_le_mul.mp (hT i)) x xStar
+          simp only [NNReal.coe_one, one_mul, dist_eq_norm, hxStar i] at hlip
+          exact hlip.trans hx
+        have hdiff : ‖T i x - expectedMap p T x‖ ≤ 2 * r := by
+          have htri := norm_sub_le_norm_sub_add_norm_sub (T i x) xStar (expectedMap p T x)
+          rw [norm_sub_rev xStar (expectedMap p T x)] at htri
+          linarith
+        exact mul_le_mul_of_nonneg_left
+          (pow_le_pow_left₀ (norm_nonneg _) hdiff 2) (hp.1 i)
+    _ = (∑ i, p i) * (2 * r) ^ 2 := (Finset.sum_mul _ _ _).symm
+    _ = (2 * r) ^ 2 := by rw [hp.2, one_mul]
 
 private lemma ae_tendsto_set_of_fixedPoints_eq
     {Ω H : Type*} {mΩ : MeasurableSpace Ω}
@@ -94,7 +136,38 @@ private lemma ae_tendsto_set_of_fixedPoints_eq
   filter_upwards [hconv_ae] with ω ⟨xStar, hxStar, hlim⟩
   exact ⟨xStar, hfix ▸ hxStar, hlim⟩
 
-/-! ### 1. Section 3.3, Example 1(i): Convex Feasibility Problem -/
+private lemma ae_tendsto_set_of_commonFixedPoints_closedBall
+    {Ω H : Type*} {mΩ : MeasurableSpace Ω}
+    [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    [FiniteDimensional ℝ H] [MeasurableSpace H] [BorelSpace H]
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {n : ℕ} (hn : 0 < n) {T : Fin n → H → H} (hT : IsNonexpansiveFamily T)
+    {S : Set H} (hfix : Function.fixedPoints (expectedMap (uniformProbWeights n) T) = S)
+    {xStar₀ : H} (hxStar₀ : xStar₀ ∈ S) (hcommon : ∀ i, T i xStar₀ = xStar₀)
+    {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
+    {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
+    (hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ)))
+    {ξ : (k : ℕ) → Fin (b k) → Ω → Fin n} {x₀ : Ω → H}
+    (hfilt : IsMiniBatchKMFiltration P ℱ (uniformProbWeights n) b ξ x₀) :
+    ∀ᵐ ω ∂P, ∃ xStar ∈ S,
+      Tendsto (fun k ↦ miniBatchKMProcess T (constStepSize α) b ξ x₀ k ω) atTop (𝓝 xStar) := by
+  obtain ⟨r, hr0, hx₀⟩ := exists_closedBall_of_finite_range x₀ hfilt.2.1 xStar₀
+  have hp := isProbWeights_uniformProbWeights hn
+  have hS := hasBoundedVarianceOn_closedBall_of_nonexpansive hp hT hcommon hr0
+  have hinv : ∀ k ω, miniBatchKMProcess T (constStepSize α) b ξ x₀ k ω ∈
+      Metric.closedBall xStar₀ r := fun k ω ↦
+    miniBatchKMProcess_mem_closedBall hT hcommon
+      (fun _ ↦ Set.Ioo_subset_Icc_self hα) hb ξ hx₀ k ω
+  have hne_fix :
+      (Function.fixedPoints (expectedMap (uniformProbWeights n) T)).Nonempty :=
+    ⟨xStar₀, hfix ▸ hxStar₀⟩
+  have hconv_ae := ae_tendsto_fixedPoints_miniBatchKMProcess_on
+    hp hT hS hne_fix (fun _ ↦ Set.Ioo_subset_Ioc_self hα) hb hfilt hinv
+    (not_summable_constStepSize_mul_one_sub hα) hsum
+  filter_upwards [hconv_ae] with ω ⟨xStar, hxStar, hlim⟩
+  exact ⟨xStar, hfix ▸ hxStar, hlim⟩
+
+/-! ### 1. Section 3.3, Example 2.1(i): Convex Feasibility Problem -/
 
 section ConvexFeasibilityApplications
 
@@ -116,7 +189,7 @@ private lemma sub_expectedMap_projFamily_eq {n : ℕ} (hn : 0 < n) (C : Fin n �
   rw [h1, one_smul]
 
 omit [CompleteSpace H] in
-/-- Exact mini-batch projection update rule for Example 1(i) (Section 3.3, line 954):
+/-- Exact mini-batch projection update rule for Example 2.1(i) (Section 3.3, line 954):
 `x_{k+1} = (1 - α) • x_k + (α / b_k) • ∑_{j=1}^{b_k} P_{ξ_{k,j}}(x_k)`. -/
 theorem miniBatchKMProcess_projFamily_succ {n : ℕ} (C : Fin n → Set H)
     (hne : ∀ i, (C i).Nonempty) (hcomp : ∀ i, IsComplete (C i))
@@ -132,7 +205,7 @@ theorem miniBatchKMProcess_projFamily_succ {n : ℕ} (C : Fin n → Set H)
   ring_nf
 
 omit [CompleteSpace H] in
-/-- Global bounded-variance certificate for Example 1(i) when every constraint set `C_i` lies in
+/-- Global bounded-variance certificate for Example 2.1(i) when every constraint set `C_i` lies in
 `Metric.closedBall 0 R` (`0 ≤ R`). -/
 theorem hasBoundedVariance_projFamily_of_subset_closedBall {n : ℕ} (hn : 0 < n) (C : Fin n → Set H)
     (hne : ∀ i, (C i).Nonempty) (hcomp : ∀ i, IsComplete (C i))
@@ -157,16 +230,15 @@ theorem hasBoundedVariance_projFamily_of_subset_closedBall {n : ℕ} (hn : 0 < n
     _ = R ^ 2 := by rw [hp.2, one_mul]
 
 omit [CompleteSpace H] in
-/-- **Section 3.3, Example 1(i) (almost-sure convergence, lines 952–956)**: for constant step
+/-- **Section 3.3, Example 2.1(i) (almost-sure convergence, lines 952–956)**: for constant step
 size `α ∈ (0, 1)` and increasing batch size `b` with `∑ 1 / √b_k < ∞`, `(x_k)` converges almost
-surely to a point in `C = ⋂_{i=1}^n C_i`. -/
+surely to a point in `C = ⋂_{i=1}^n C_i` without any global bounded-variance assumption. -/
 theorem ae_tendsto_convexFeasibility_miniBatchKM
     [FiniteDimensional ℝ H] [MeasurableSpace H] [BorelSpace H]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
     {n : ℕ} (hn : 0 < n) (C : Fin n → Set H)
     (hne : ∀ i, (C i).Nonempty) (hcomp : ∀ i, IsComplete (C i))
     (hconv : ∀ i, Convex ℝ (C i)) (hinter : (⋂ i, C i).Nonempty)
-    {σ : ℝ} (hvar : HasBoundedVariance (uniformProbWeights n) (projFamily C hne hcomp hconv) σ)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
     {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
     (hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ)))
@@ -175,12 +247,17 @@ theorem ae_tendsto_convexFeasibility_miniBatchKM
     ∀ᵐ ω ∂P, ∃ xStar ∈ ⋂ i, C i,
       Tendsto
         (fun k ↦ miniBatchKMProcess (projFamily C hne hcomp hconv) (constStepSize α) b ξ x₀ k ω)
-        atTop (𝓝 xStar) :=
-  ae_tendsto_set_of_fixedPoints_eq hn
-    ⟨isNonexpansiveFamily_projFamily C hne hcomp hconv, hvar⟩
-    (fixedPoints_expectedMap_projFamily hn C hne hcomp hconv hinter) hinter hα hb hsum hfilt
+        atTop (𝓝 xStar) := by
+  obtain ⟨xStar₀, hxStar₀⟩ := hinter
+  have hcommon : ∀ i, projFamily C hne hcomp hconv i xStar₀ = xStar₀ := fun i ↦
+    GameTheory.hilbertProjection_eq_self (hne i) (hcomp i) (hconv i) (Set.mem_iInter.mp hxStar₀ i)
+  exact ae_tendsto_set_of_commonFixedPoints_closedBall hn
+    (isNonexpansiveFamily_projFamily C hne hcomp hconv)
+    (fixedPoints_expectedMap_projFamily hn C hne hcomp hconv ⟨xStar₀, hxStar₀⟩)
+    hxStar₀ hcommon hα hb hsum hfilt
 
-/-- **Section 3.3, Example 1(i) (explicit `O(1 / √K)` rate, lines 958–965)**:
+/-- **Section 3.3, Example 2.1(i) (explicit `O(1 / √K)` rate, lines 958–965)**:
+for `x₀ ∈ Metric.closedBall xStar r`,
 `min_{k < K} 𝔼[‖(1 / n) ∑_{i=1}^n (x_k - P_i(x_k))‖] ≤`
 `√((‖x_0 - x⋆‖^2 + (r + ‖x⋆‖)^2 α B) / (α (1 - α) K))`. -/
 theorem inf_integral_norm_convexFeasibility_residual_le
@@ -189,12 +266,12 @@ theorem inf_integral_norm_convexFeasibility_residual_le
     {n : ℕ} (hn : 0 < n) (C : Fin n → Set H)
     (hne : ∀ i, (C i).Nonempty) (hcomp : ∀ i, IsComplete (C i))
     (hconv : ∀ i, Convex ℝ (C i)) {xStar : H} (hxStar : xStar ∈ ⋂ i, C i)
-    {r B : ℝ} (_hr : 0 ≤ r)
-    (hvar : HasBoundedVariance (uniformProbWeights n) (projFamily C hne hcomp hconv) (r + ‖xStar‖))
+    {r B : ℝ}
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
     {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
     (hB : ∀ m, ∑ k ∈ Finset.range m, 1 / Real.sqrt (b k : ℝ) ≤ B)
     {ξ : (k : ℕ) → Fin (b k) → Ω → Fin n} {x₀ : H}
+    (hx₀ : x₀ ∈ Metric.closedBall xStar r)
     (hfilt : IsMiniBatchKMFiltration P ℱ (uniformProbWeights n) b ξ (fun _ ↦ x₀))
     {K : ℕ} (hK : 0 < K) :
     ((Finset.range K).inf' (Finset.nonempty_range_iff.mpr hK.ne') fun k ↦
@@ -207,23 +284,32 @@ theorem inf_integral_norm_convexFeasibility_residual_le
       Real.sqrt ((‖x₀ - xStar‖ ^ 2 + (r + ‖xStar‖) ^ 2 * α * B) /
         (α * (1 - α) * (K : ℝ))) := by
   have hp := isProbWeights_uniformProbWeights hn
-  have hT : SatisfiesAssumption1 (uniformProbWeights n) (projFamily C hne hcomp hconv)
-      (r + ‖xStar‖) := ⟨isNonexpansiveFamily_projFamily C hne hcomp hconv, hvar⟩
+  have hT := isNonexpansiveFamily_projFamily C hne hcomp hconv
+  have hr0 : 0 ≤ r := dist_nonneg.trans (Metric.mem_closedBall.mp hx₀)
+  have hcommon : ∀ i, projFamily C hne hcomp hconv i xStar = xStar := fun i ↦
+    GameTheory.hilbertProjection_eq_self (hne i) (hcomp i) (hconv i) (Set.mem_iInter.mp hxStar i)
+  have hinv : ∀ k ω, miniBatchKMProcess (projFamily C hne hcomp hconv) (constStepSize α) b ξ
+      (fun _ ↦ x₀) k ω ∈ Metric.closedBall xStar r := fun k ω ↦
+    miniBatchKMProcess_mem_closedBall hT hcommon
+      (fun _ ↦ Set.Ioo_subset_Icc_self hα) hb ξ (fun _ ↦ hx₀) k ω
+  have hS : HasBoundedVarianceOn (Metric.closedBall xStar r) (uniformProbWeights n)
+      (projFamily C hne hcomp hconv) (r + ‖xStar‖) :=
+    ⟨add_nonneg hr0 (norm_nonneg _), fun x hx ↦
+      varianceMap_projFamily_le hn C hne hcomp hconv hxStar hx⟩
   have hfix := fixedPoints_expectedMap_projFamily hn C hne hcomp hconv ⟨xStar, hxStar⟩
   have hxStar_fix : xStar ∈ Function.fixedPoints
       (expectedMap (uniformProbWeights n) (projFamily C hne hcomp hconv)) := hfix ▸ hxStar
-  have hrate := inf_integral_norm_sub_expectedMap_constStepSize_le
-    hp hT hα hb hB hfilt hxStar_fix hK
+  have hrate := inf_integral_norm_sub_expectedMap_constStepSize_le_on
+    hp hT hS hα hb hB hfilt hinv hxStar_fix hK
   simpa only [sub_expectedMap_projFamily_eq hn C hne hcomp hconv] using hrate
 
-/-- Asymptotic `O(1 / √K)` rate for Example 1(i) (Section 3.3, line 959). -/
+/-- Asymptotic `O(1 / √K)` rate for Example 2.1(i) (Section 3.3, line 959). -/
 theorem isBigO_inf_integral_norm_convexFeasibility_residual
     [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
     {n : ℕ} (hn : 0 < n) (C : Fin n → Set H)
     (hne : ∀ i, (C i).Nonempty) (hcomp : ∀ i, IsComplete (C i))
     (hconv : ∀ i, Convex ℝ (C i)) {xStar : H} (hxStar : xStar ∈ ⋂ i, C i)
-    {σ : ℝ} (hvar : HasBoundedVariance (uniformProbWeights n) (projFamily C hne hcomp hconv) σ)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
     {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
     (hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ)))
@@ -240,17 +326,30 @@ theorem isBigO_inf_integral_norm_convexFeasibility_residual
       else 0) =O[atTop]
       (fun K : ℕ ↦ 1 / Real.sqrt (K : ℝ)) := by
   have hp := isProbWeights_uniformProbWeights hn
-  have hT : SatisfiesAssumption1 (uniformProbWeights n) (projFamily C hne hcomp hconv) σ :=
-    ⟨isNonexpansiveFamily_projFamily C hne hcomp hconv, hvar⟩
+  have hT := isNonexpansiveFamily_projFamily C hne hcomp hconv
+  set r : ℝ := ‖x₀ - xStar‖
+  have hx₀ : x₀ ∈ Metric.closedBall xStar r := by
+    rw [Metric.mem_closedBall, dist_eq_norm]
+  have hcommon : ∀ i, projFamily C hne hcomp hconv i xStar = xStar := fun i ↦
+    GameTheory.hilbertProjection_eq_self (hne i) (hcomp i) (hconv i) (Set.mem_iInter.mp hxStar i)
+  have hinv : ∀ k ω, miniBatchKMProcess (projFamily C hne hcomp hconv) (constStepSize α) b ξ
+      (fun _ ↦ x₀) k ω ∈ Metric.closedBall xStar r := fun k ω ↦
+    miniBatchKMProcess_mem_closedBall hT hcommon
+      (fun _ ↦ Set.Ioo_subset_Icc_self hα) hb ξ (fun _ ↦ hx₀) k ω
+  have hS : HasBoundedVarianceOn (Metric.closedBall xStar r) (uniformProbWeights n)
+      (projFamily C hne hcomp hconv) (r + ‖xStar‖) :=
+    ⟨add_nonneg (norm_nonneg _) (norm_nonneg _), fun x hx ↦
+      varianceMap_projFamily_le hn C hne hcomp hconv hxStar hx⟩
   have hfix := fixedPoints_expectedMap_projFamily hn C hne hcomp hconv ⟨xStar, hxStar⟩
   have hxStar_fix : xStar ∈ Function.fixedPoints
       (expectedMap (uniformProbWeights n) (projFamily C hne hcomp hconv)) := hfix ▸ hxStar
   simpa only [sub_expectedMap_projFamily_eq hn C hne hcomp hconv] using
-    isBigO_inf_integral_norm_sub_expectedMap_constStepSize hp hT hα hb hfilt hsum hxStar_fix
+    isBigO_inf_integral_norm_sub_expectedMap_constStepSize_on
+      hp hT hS hα hb hfilt hinv hsum hxStar_fix
 
 end ConvexFeasibilityApplications
 
-/-! ### 2. Section 3.3, Example 1(ii): Zero Point Problem -/
+/-! ### 2. Section 3.3, Example 2.1(ii): Zero Point Problem -/
 
 section ZeroPointApplications
 
@@ -276,7 +375,7 @@ private lemma norm_sub_expectedMap_cocoerciveStepFamily {n : ℕ} (hn : 0 < n)
   rw [hvec, norm_smul, Real.norm_of_nonneg hβ0]
 
 omit [CompleteSpace H] in
-/-- Exact mini-batch forward-step update rule for Example 1(ii) (Section 3.3, line 969):
+/-- Exact mini-batch forward-step update rule for Example 2.1(ii) (Section 3.3, line 969):
 `x_{k+1} = x_k - ((α * β) / b_k) • ∑_{j=1}^{b_k} A_{ξ_{k,j}}(x_k)`. -/
 theorem miniBatchKMProcess_cocoerciveStepFamily_succ {n : ℕ} (β : ℝ) (A : Fin n → H → H)
     (α : ℝ) (b : ℕ → ℕ) (hb : ∀ k, 0 < b k)
@@ -298,16 +397,16 @@ theorem miniBatchKMProcess_cocoerciveStepFamily_succ {n : ℕ} (β : ℝ) (A : F
   abel
 
 omit [CompleteSpace H] in
-/-- **Section 3.3, Example 1(ii) (almost-sure convergence, lines 967–971)**: for `β ∈ (0, 2γ_min]`,
-constant step size `α ∈ (0, 1)`, and increasing batch size `b` with `∑ 1 / √b_k < ∞`, `(x_k)`
-converges almost surely to a common zero in `⋂_{i=1}^n A_i^{-1}(0)`. -/
+/-- **Section 3.3, Example 2.1(ii) (almost-sure convergence, lines 967–971)**: for
+`β ∈ (0, 2γ_min]`, constant step size `α ∈ (0, 1)`, and increasing batch size `b` with
+`∑ 1 / √b_k < ∞`, `(x_k)` converges almost surely to a common zero in `⋂_{i=1}^n A_i^{-1}(0)`
+without any global bounded-variance assumption. -/
 theorem ae_tendsto_zeroPoint_miniBatchKM
     [FiniteDimensional ℝ H] [MeasurableSpace H] [BorelSpace H]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
     {n : ℕ} (hn : 0 < n) {γ : Fin n → ℝ} {γ_min β : ℝ} {A : Fin n → H → H}
     (hγ_min : ∀ i, γ_min ≤ γ i) (hA : ∀ i, IsCocoercive (γ i) (A i))
     (hβ0 : 0 < β) (hβ2 : β ≤ 2 * γ_min) (hinter : (⋂ i, {x : H | A i x = 0}).Nonempty)
-    {σ : ℝ} (hvar : HasBoundedVariance (uniformProbWeights n) (cocoerciveStepFamily β A) σ)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
     {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
     (hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ)))
@@ -316,14 +415,19 @@ theorem ae_tendsto_zeroPoint_miniBatchKM
     ∀ᵐ ω ∂P, ∃ xStar ∈ ⋂ i, {x : H | A i x = 0},
       Tendsto
         (fun k ↦ miniBatchKMProcess (cocoerciveStepFamily β A) (constStepSize α) b ξ x₀ k ω)
-        atTop (𝓝 xStar) :=
-  ae_tendsto_set_of_fixedPoints_eq hn
-    ⟨isNonexpansiveFamily_cocoerciveStepFamily hγ_min hA hβ0.le hβ2, hvar⟩
-    (fixedPoints_expectedMap_cocoerciveStepFamily hn hγ_min hA hβ0 hβ2 hinter)
-    hinter hα hb hsum hfilt
+        atTop (𝓝 xStar) := by
+  obtain ⟨xStar₀, hxStar₀⟩ := hinter
+  have hcommon : ∀ i, cocoerciveStepFamily β A i xStar₀ = xStar₀ := fun i ↦ by
+    have hzi : A i xStar₀ = 0 := Set.mem_iInter.mp hxStar₀ i
+    change xStar₀ - β • A i xStar₀ = xStar₀
+    rw [hzi, smul_zero, sub_zero]
+  exact ae_tendsto_set_of_commonFixedPoints_closedBall hn
+    (isNonexpansiveFamily_cocoerciveStepFamily hγ_min hA hβ0.le hβ2)
+    (fixedPoints_expectedMap_cocoerciveStepFamily hn hγ_min hA hβ0 hβ2 ⟨xStar₀, hxStar₀⟩)
+    hxStar₀ hcommon hα hb hsum hfilt
 
-/-- **Section 3.3, Example 1(ii) (repaired explicit `O(1 / √K)` rate, lines 973–980)**:
-for `β ∈ (0, 2γ_min)` and variance constant `σ = √(β r^2 / (2γ_min - β))`,
+/-- **Section 3.3, Example 2.1(ii) (repaired explicit `O(1 / √K)` rate, lines 973–980)**:
+for `β ∈ (0, 2γ_min)` and `x₀ ∈ Metric.closedBall xStar r`,
 `min_{k < K} 𝔼[‖(1 / n) ∑_{i=1}^n A_i(x_k)‖] ≤`
 `√((‖x_0 - x⋆‖^2 + β r^2 (2γ_min - β)^{-1} α B) / (α (1 - α) β^2 K))`.
 Note the repaired `β` factor in the numerator (from line 210) and `β^2` factor in the denominator
@@ -335,13 +439,12 @@ theorem inf_integral_norm_zeroPoint_residual_le
     (hγ_min : ∀ i, γ_min ≤ γ i) (hA : ∀ i, IsCocoercive (γ i) (A i))
     (hβ0 : 0 < β) (hβ2 : β < 2 * γ_min)
     {xStar : H} (hxStar : xStar ∈ ⋂ i, {x : H | A i x = 0})
-    {r B : ℝ} (_hr : 0 ≤ r)
-    (hvar : HasBoundedVariance (uniformProbWeights n) (cocoerciveStepFamily β A)
-      (Real.sqrt (β * r ^ 2 / (2 * γ_min - β))))
+    {r B : ℝ}
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
     {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
     (hB : ∀ m, ∑ k ∈ Finset.range m, 1 / Real.sqrt (b k : ℝ) ≤ B)
     {ξ : (k : ℕ) → Fin (b k) → Ω → Fin n} {x₀ : H}
+    (hx₀ : x₀ ∈ Metric.closedBall xStar r)
     (hfilt : IsMiniBatchKMFiltration P ℱ (uniformProbWeights n) b ξ (fun _ ↦ x₀))
     {K : ℕ} (hK : 0 < K) :
     ((Finset.range K).inf' (Finset.nonempty_range_iff.mpr hK.ne') fun k ↦
@@ -351,14 +454,28 @@ theorem inf_integral_norm_zeroPoint_residual_le
       Real.sqrt ((‖x₀ - xStar‖ ^ 2 + β * r ^ 2 * (2 * γ_min - β)⁻¹ * α * B) /
         (α * (1 - α) * β ^ 2 * (K : ℝ))) := by
   have hp := isProbWeights_uniformProbWeights hn
-  have hT : SatisfiesAssumption1 (uniformProbWeights n) (cocoerciveStepFamily β A)
-      (Real.sqrt (β * r ^ 2 / (2 * γ_min - β))) :=
-    ⟨isNonexpansiveFamily_cocoerciveStepFamily hγ_min hA hβ0.le hβ2.le, hvar⟩
+  have hT := isNonexpansiveFamily_cocoerciveStepFamily hγ_min hA hβ0.le hβ2.le
+  have hcommon : ∀ i, cocoerciveStepFamily β A i xStar = xStar := fun i ↦ by
+    have hzi : A i xStar = 0 := Set.mem_iInter.mp hxStar i
+    change xStar - β • A i xStar = xStar
+    rw [hzi, smul_zero, sub_zero]
+  have hinv : ∀ k ω, miniBatchKMProcess (cocoerciveStepFamily β A) (constStepSize α) b ξ
+      (fun _ ↦ x₀) k ω ∈ Metric.closedBall xStar r := fun k ω ↦
+    miniBatchKMProcess_mem_closedBall hT hcommon
+      (fun _ ↦ Set.Ioo_subset_Icc_self hα) hb ξ (fun _ ↦ hx₀) k ω
+  have hsq_pos : 0 ≤ β * r ^ 2 / (2 * γ_min - β) := by
+    have : 0 < 2 * γ_min - β := sub_pos.mpr hβ2
+    positivity
+  have hS : HasBoundedVarianceOn (Metric.closedBall xStar r) (uniformProbWeights n)
+      (cocoerciveStepFamily β A) (Real.sqrt (β * r ^ 2 / (2 * γ_min - β))) :=
+    ⟨Real.sqrt_nonneg _, fun x hx ↦
+      (varianceMap_cocoerciveStepFamily_le hn hγ_min hA hβ0 hβ2 hxStar hx).trans
+        (le_of_eq (Real.sq_sqrt hsq_pos).symm)⟩
   have hfix := fixedPoints_expectedMap_cocoerciveStepFamily hn hγ_min hA hβ0 hβ2.le ⟨xStar, hxStar⟩
   have hxStar_fix : xStar ∈ Function.fixedPoints
       (expectedMap (uniformProbWeights n) (cocoerciveStepFamily β A)) := hfix ▸ hxStar
-  have hrate := inf_integral_norm_sub_expectedMap_constStepSize_le
-    hp hT hα hb hB hfilt hxStar_fix hK
+  have hrate := inf_integral_norm_sub_expectedMap_constStepSize_le_on
+    hp hT hS hα hb hB hfilt hinv hxStar_fix hK
   have hres_eq := norm_sub_expectedMap_cocoerciveStepFamily hn hβ0.le A
   have hKne : (Finset.range K).Nonempty := Finset.nonempty_range_iff.mpr hK.ne'
   set mA := (Finset.range K).inf' hKne fun k ↦
@@ -400,9 +517,6 @@ theorem inf_integral_norm_zeroPoint_residual_le
       rw [le_div_iff₀' hβ0]
       simp only [← hres_eq, ← integral_const_mul, ← hk₁_eq, le_rfl]
   rw [hinf_eq] at hrate
-  have hsq_pos : 0 ≤ β * r ^ 2 / (2 * γ_min - β) := by
-    have : 0 < 2 * γ_min - β := sub_pos.mpr hβ2
-    positivity
   rw [Real.sq_sqrt hsq_pos] at hrate
   have hnum_eq : ‖x₀ - xStar‖ ^ 2 + β * r ^ 2 / (2 * γ_min - β) * α * B =
       ‖x₀ - xStar‖ ^ 2 + β * r ^ 2 * (2 * γ_min - β)⁻¹ * α * B := by
@@ -411,6 +525,7 @@ theorem inf_integral_norm_zeroPoint_residual_le
   rw [← le_div_iff₀' hβ0] at hrate
   have hnum_nonneg : 0 ≤ ‖x₀ - xStar‖ ^ 2 + β * r ^ 2 * (2 * γ_min - β)⁻¹ * α * B := by
     have hα0 : 0 < α := hα.1
+    have hr0 : 0 ≤ r := dist_nonneg.trans (Metric.mem_closedBall.mp hx₀)
     have h1 : 0 < 2 * γ_min - β := sub_pos.mpr hβ2
     have h2 : 0 ≤ ∑ k ∈ Finset.range 1, 1 / Real.sqrt (b k : ℝ) :=
       Finset.sum_nonneg fun _ _ ↦ by positivity
@@ -434,7 +549,7 @@ theorem inf_integral_norm_zeroPoint_residual_le
         have hd_ne : α * (1 - α) * (K : ℝ) ≠ 0 := hden1_pos.ne'
         field_simp [hβ_ne, hd_ne]
 
-/-- Asymptotic `O(1 / √K)` rate for Example 1(ii) (Section 3.3, line 974). -/
+/-- Asymptotic `O(1 / √K)` rate for Example 2.1(ii) (Section 3.3, line 974). -/
 theorem isBigO_inf_integral_norm_zeroPoint_residual
     [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
@@ -442,7 +557,6 @@ theorem isBigO_inf_integral_norm_zeroPoint_residual
     (hγ_min : ∀ i, γ_min ≤ γ i) (hA : ∀ i, IsCocoercive (γ i) (A i))
     (hβ0 : 0 < β) (hβ2 : β ≤ 2 * γ_min)
     {xStar : H} (hxStar : xStar ∈ ⋂ i, {x : H | A i x = 0})
-    {σ : ℝ} (hvar : HasBoundedVariance (uniformProbWeights n) (cocoerciveStepFamily β A) σ)
     {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
     {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
     (hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ)))
@@ -456,13 +570,25 @@ theorem isBigO_inf_integral_norm_zeroPoint_residual
       else 0) =O[atTop]
       (fun K : ℕ ↦ 1 / Real.sqrt (K : ℝ)) := by
   have hp := isProbWeights_uniformProbWeights hn
-  have hT : SatisfiesAssumption1 (uniformProbWeights n) (cocoerciveStepFamily β A) σ :=
-    ⟨isNonexpansiveFamily_cocoerciveStepFamily hγ_min hA hβ0.le hβ2, hvar⟩
+  have hT := isNonexpansiveFamily_cocoerciveStepFamily hγ_min hA hβ0.le hβ2
+  set r : ℝ := ‖x₀ - xStar‖
+  have hx₀ : x₀ ∈ Metric.closedBall xStar r := by
+    rw [Metric.mem_closedBall, dist_eq_norm]
+  have hcommon : ∀ i, cocoerciveStepFamily β A i xStar = xStar := fun i ↦ by
+    have hzi : A i xStar = 0 := Set.mem_iInter.mp hxStar i
+    change xStar - β • A i xStar = xStar
+    rw [hzi, smul_zero, sub_zero]
+  have hinv : ∀ k ω, miniBatchKMProcess (cocoerciveStepFamily β A) (constStepSize α) b ξ
+      (fun _ ↦ x₀) k ω ∈ Metric.closedBall xStar r := fun k ω ↦
+    miniBatchKMProcess_mem_closedBall hT hcommon
+      (fun _ ↦ Set.Ioo_subset_Icc_self hα) hb ξ (fun _ ↦ hx₀) k ω
+  have hS := hasBoundedVarianceOn_closedBall_of_nonexpansive
+    hp hT hcommon (norm_nonneg (x₀ - xStar))
   have hfix := fixedPoints_expectedMap_cocoerciveStepFamily hn hγ_min hA hβ0 hβ2 ⟨xStar, hxStar⟩
   have hxStar_fix : xStar ∈ Function.fixedPoints
       (expectedMap (uniformProbWeights n) (cocoerciveStepFamily β A)) := hfix ▸ hxStar
-  have hbase :=
-    isBigO_inf_integral_norm_sub_expectedMap_constStepSize hp hT hα hb hfilt hsum hxStar_fix
+  have hbase := isBigO_inf_integral_norm_sub_expectedMap_constStepSize_on
+    hp hT hS hα hb hfilt hinv hsum hxStar_fix
   have hres_eq := norm_sub_expectedMap_cocoerciveStepFamily hn hβ0.le A
   have hk_eq : ∀ k, (∫ ω, ‖miniBatchKMProcess (cocoerciveStepFamily β A) (constStepSize α) b ξ
         (fun _ ↦ x₀) k ω -
@@ -509,7 +635,7 @@ theorem isBigO_inf_integral_norm_zeroPoint_residual
   rw [hscale]
   exact hbase.const_mul_left β⁻¹
 
-/-- **Counterexample to the displayed Example 1(ii) rate formula in Section 3.3**
+/-- **Counterexample to the displayed Example 2.1(ii) rate formula in Section 3.3**
 (`arXiv:2604.06909v1`, line 979): for `β = 3 ∈ (0, 2γ)` (`γ = 2`), `x_0 = x⋆ = 0`, `r = 2`,
 `α = 1 / 2`, `B = 2`, and `K = 1`, the paper's displayed RHS
 `√((‖x_0 - x⋆‖^2 + r^2 β^{-1} (2γ - β)^{-1} α B) / (α (1 - α) β K))` equals `4 / 3`, which is
@@ -535,7 +661,7 @@ theorem zeroPoint_paper_rhs_lt_repaired_rhs :
 
 end ZeroPointApplications
 
-/-! ### 3. Section 3.3, Example 1(iii): Convex Minimization Problem -/
+/-! ### 3. Section 3.3, Example 2.1(iii): Convex Minimization Problem -/
 
 section ConvexMinimizationApplications
 
@@ -543,7 +669,7 @@ variable {Ω H : Type*} {mΩ : MeasurableSpace Ω}
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
 omit [CompleteSpace H] in
-/-- Exact mini-batch SGD update rule for Example 1(iii) (Section 3.3, line 984):
+/-- Exact mini-batch SGD update rule for Example 2.1(iii) (Section 3.3, line 984):
 `x_{k+1} = x_k - ((α * η) / b_k) • ∑_{j=1}^{b_k} ∇f_{ξ_{k,j}}(x_k)`. -/
 theorem miniBatchKMProcess_gradStepFamily_succ {n : ℕ} (η : ℝ) (grad : Fin n → H → H)
     (α : ℝ) (b : ℕ → ℕ) (hb : ∀ k, 0 < b k)
@@ -555,7 +681,7 @@ theorem miniBatchKMProcess_gradStepFamily_succ {n : ℕ} (η : ℝ) (grad : Fin 
             (miniBatchKMProcess (gradStepFamily η grad) (constStepSize α) b ξ x₀ k ω) :=
   miniBatchKMProcess_cocoerciveStepFamily_succ η grad α b hb ξ x₀ k ω
 
-/-- **Section 3.3, Example 1(iii) (almost-sure convergence, lines 982–986)**: for convex smooth
+/-- **Section 3.3, Example 2.1(iii) (almost-sure convergence, lines 982–986)**: for convex smooth
 objectives `f_i` (`L_min ≤ L_i`), `η ∈ (0, 2 L_min]`, constant step size `α ∈ (0, 1)`, and
 increasing batch size `b` with `∑ 1 / √b_k < ∞`, `(x_k)` converges almost surely to a global
 minimizer of `f(x) = (1 / n) ∑_{i=1}^n f_i(x)`. -/
@@ -585,7 +711,7 @@ theorem ae_tendsto_convexMinimization_miniBatchKM
     (fixedPoints_expectedMap_gradStepFamily hn hη0 hconv hgrad)
     hmin_ne hα hb hsum hfilt
 
-/-- **Section 3.3, Example 1(iii) (repaired explicit `O(1 / √K)` rate, lines 988–995)**:
+/-- **Section 3.3, Example 2.1(iii) (repaired explicit `O(1 / √K)` rate, lines 988–995)**:
 under the gradient variance bound `(C2)` (`σ = η σ_g`),
 `min_{k < K} 𝔼[‖∇f(x_k)‖] ≤ √((‖x_0 - x⋆‖^2 + η^2 σ_g^2 α B) / (α (1 - α) η^2 K))`.
 Note the repaired `η^2` factor in the denominator (line 994 wrote `α (1 - α) η K`). -/
@@ -705,7 +831,7 @@ theorem inf_integral_norm_convexMinimization_residual_le
         have hd_ne : α * (1 - α) * (K : ℝ) ≠ 0 := hden1_pos.ne'
         field_simp [hη_ne, hd_ne]
 
-/-- Asymptotic `O(1 / √K)` rate for Example 1(iii) (Section 3.3, line 989). -/
+/-- Asymptotic `O(1 / √K)` rate for Example 2.1(iii) (Section 3.3, line 989). -/
 theorem isBigO_inf_integral_norm_convexMinimization_residual
     [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
@@ -788,10 +914,10 @@ theorem isBigO_inf_integral_norm_convexMinimization_residual
   rw [hscale]
   exact hbase.const_mul_left η⁻¹
 
-/-- **Discrepancy in the displayed Example 1(iii) rate formula in Section 3.3**
+/-- **Discrepancy in the displayed Example 2.1(iii) rate formula in Section 3.3**
 (`arXiv:2604.06909v1`, line 994): for any `η ∈ (0, 1)`, the paper's displayed RHS
 `√((‖x_0 - x⋆‖^2 + η^2 σ_g^2 α B) / (α (1 - α) η K))` is strictly smaller than the repaired upper
-bound `√((‖x_0 - x⋆‖^2 + η^2 σ_g^2 α B) / (α (1 - α) η^2 K))` obtained by dividing `\label{rate}`
+bound `√((‖x_0 - x⋆‖^2 + η^2 σ_g^2 α B) / (α (1 - α) η^2 K))` obtained by dividing Eq. (27)
 by `η`, because line 994 wrote `η` instead of `η^2` in the denominator. -/
 theorem convexMinimization_paper_rhs_lt_repaired_rhs
     {D η σ_g α B : ℝ} {K : ℕ} (hD : 0 < D) (hη0 : 0 < η) (hη1 : η < 1)
@@ -987,7 +1113,7 @@ theorem witness_isMiniBatchKMFiltration :
       (fun m ↦ (measurable_pi_apply m).comap_le) h_outer
       (Set.disjoint_singleton_left.mpr (lt_irrefl k))
 
-/-- **End-to-end non-vacuity witness for `Theorem 1`**: on `WitnessSampleSpace` with
+/-- **End-to-end non-vacuity witness for `Theorem 3.1`**: on `WitnessSampleSpace` with
 `witnessProbMeasure`, constant step size `α = 1 / 2`, and polynomial batch size `b_k = (k + 1)^3`,
 `Algorithm 1` applied to `witnessProjFamily` starting at `x_0 = 1` converges almost surely to the
 unique common fixed point `0 ∈ [-1, 0] ∩ [0, 1]`. -/
@@ -1002,7 +1128,6 @@ theorem witness_ae_tendsto_fixedPoint :
     exact ⟨0, rfl⟩
   have hconv := ae_tendsto_convexFeasibility_miniBatchKM (by norm_num)
     witnessSets witnessSets_nonempty witnessSets_isComplete witnessSets_convex hinter
-    witness_satisfiesAssumption1.1.2
     (⟨by norm_num, by norm_num⟩ : (1 / 2 : ℝ) ∈ Set.Ioo (0 : ℝ) 1)
     (fun k ↦ polyBatchNat_pos 1 (by norm_num) 3 k)
     (summable_inv_sqrt_polyBatchNat (by norm_num) (by norm_num) (by norm_num))

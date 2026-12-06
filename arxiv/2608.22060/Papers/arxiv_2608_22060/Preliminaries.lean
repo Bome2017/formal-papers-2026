@@ -53,17 +53,18 @@ Nonlinear Equations* (`arXiv:2608.22060v1`):
 
 ## Source correspondence
 
-- `TemplateIJMCS.tex`: Section 2 Definition 2.1 (lines 67–73),
-  Definition 2.2 `\label{rc}` (lines 74–79), classical Newton iteration `\label{original}` /
-  `\label{nm}` (lines 58–60, 85–88), Taylor error analysis `\label{TS}` (lines 90–106), and
-  Section 3 fixed-point derivative criterion `\label{conv_criterion}` (lines 238–245).
+- `TemplateIJMCS.tex`: Section 2 Definition 2.1 (lines 67–73), Definition 2.2 eq. (2.2)
+  (lines 74–79), classical Newton iteration eqs. (1.1) and (2.4) (lines 58–60, 85–88), Taylor
+  error analysis eq. (2.6) (lines 90–106), and Section 3 fixed-point derivative criterion eq. (3.9)
+  (lines 238–245).
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes` for Section 3 Corollary 3.2(b).
+None in this module; see `README.md#formalization-notes` for Section 3 Theorem 3.1 (`δ` at
+`h = 0`) and Corollary 3.2(b).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -78,7 +79,7 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 
 /-- A sequence `x : ℕ → E` converges to `α` with `q`-order at least `p` if `x k → α` and there
 exist `c ≥ 0` and `K : ℕ` such that `‖x (k + 1) - α‖ ≤ c * ‖x k - α‖ ^ p` for all `k ≥ K`. -/
-def ConvergesWithQOrderAtLeast (x : ℕ → E) (α : E) (p : ℝ) : Prop :=
+@[expose] def ConvergesWithQOrderAtLeast (x : ℕ → E) (α : E) (p : ℝ) : Prop :=
   Tendsto x atTop (𝓝 α) ∧
     ∃ c : ℝ, 0 ≤ c ∧ ∃ K : ℕ, ∀ k : ℕ, K ≤ k → ‖x (k + 1) - α‖ ≤ c * ‖x k - α‖ ^ p
 
@@ -90,7 +91,6 @@ lemma convergesWithQOrderAtLeast_def (x : ℕ → E) (α : E) (p : ℝ) :
   rfl
 
 /-- Simplification characterization of `ConvergesWithQOrderAtLeast`. -/
-@[simp, grind =]
 lemma convergesWithQOrderAtLeast_iff {x : ℕ → E} {α : E} {p : ℝ} :
     ConvergesWithQOrderAtLeast x α p ↔
       Tendsto x atTop (𝓝 α) ∧
@@ -143,7 +143,7 @@ theorem ConvergesWithQOrderAtLeast.convergesQSuperlinearlyTo_of_two {x : ℕ →
 /-- Computational / empirical convergence-rate estimator from consecutive step norms at index `k`
 (`k ≥ 2`): `log (‖x (k + 1) - x k‖ / ‖x k - x (k - 1)‖) /
 log (‖x k - x (k - 1)‖ / ‖x (k - 1) - x (k - 2)‖)`. -/
-noncomputable def empiricalConvergenceRate (x : ℕ → E) (k : ℕ) : ℝ :=
+@[expose] noncomputable def empiricalConvergenceRate (x : ℕ → E) (k : ℕ) : ℝ :=
   Real.log (‖x (k + 1) - x k‖ / ‖x k - x (k - 1)‖) /
     Real.log (‖x k - x (k - 1)‖ / ‖x (k - 1) - x (k - 2)‖)
 
@@ -187,7 +187,7 @@ end QOrder
 section ClassicalNewton
 
 /-- Classical scalar Newton step `x ↦ x - f x / f' x`. -/
-noncomputable def scalarClassicalNewtonStep (f f' : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def scalarClassicalNewtonStep (f f' : ℝ → ℝ) (x : ℝ) : ℝ :=
   x - f x / f' x
 
 /-- Definitional unfolding of `scalarClassicalNewtonStep`. -/
@@ -202,7 +202,7 @@ lemma scalarClassicalNewtonStep_apply (f f' : ℝ → ℝ) (x : ℝ) :
   rfl
 
 /-- Classical scalar Newton iterate sequence starting from `x₀`. -/
-noncomputable def scalarClassicalNewtonIter (f f' : ℝ → ℝ) (x₀ : ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def scalarClassicalNewtonIter (f f' : ℝ → ℝ) (x₀ : ℝ) (k : ℕ) : ℝ :=
   (scalarClassicalNewtonStep f f')^[k] x₀
 
 /-- Definitional unfolding of `scalarClassicalNewtonIter`. -/

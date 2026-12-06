@@ -27,6 +27,8 @@ Convex QP* (`arXiv:2602.23967v1`).
   `Papers.arxiv_2602_23967.pdhcgHalpern_weights_sum`,
   `Papers.arxiv_2602_23967.pdhcgHalpernSeq_eq_of_isFixedPt`,
   `Papers.arxiv_2602_23967.pdhcgHalpernSeq_zero_eq_halpernIter`,
+  `Papers.arxiv_2602_23967.not_tendsto_pdhcgHalpernSeq_zero_one_one`,
+  `Papers.arxiv_2602_23967.reflectedHalpernSeq`,
   `Papers.arxiv_2602_23967.metricNorm_sub_pdhcgHalpernSeq_zero_pdhgStep_le`,
   `Papers.arxiv_2602_23967.metricNorm_sub_reflectedHalpernIter_pdhgStep_le`.
 - `Papers.arxiv_2602_23967.pdhgPrimalStepsize`,
@@ -53,28 +55,38 @@ Convex QP* (`arXiv:2602.23967v1`).
 
 Anchored to `text/enhance.tex` (`arXiv:2602.23967v1`, Section 3):
 
-- Section 3.1 Reflected Halpern Scheme (lines 5–25): `pdhcgHalpernUpdate`, `pdhcgHalpernSeq`,
-  `pdhcgHalpern_weights_sum`, `pdhcgHalpernSeq_eq_of_isFixedPt`,
-  `pdhcgHalpernSeq_zero_eq_halpernIter`, `metricNorm_sub_pdhcgHalpernSeq_zero_pdhgStep_le`,
+- Section 3.1 Reflected Halpern Scheme, Eq. (6) (lines 5–25): `pdhcgHalpernUpdate`,
+  `pdhcgHalpernSeq`, `pdhcgHalpern_weights_sum`, `pdhcgHalpernSeq_eq_of_isFixedPt`,
+  `pdhcgHalpernSeq_zero_eq_halpernIter`, `not_tendsto_pdhcgHalpernSeq_zero_one_one`,
+  `reflectedHalpernSeq`, `metricNorm_sub_pdhcgHalpernSeq_zero_pdhgStep_le`,
   `metricNorm_sub_reflectedHalpernIter_pdhgStep_le`.
-- Section 3.2 Adaptive Primal–Dual Weight and `\eqref{eq:pid}` (lines 27–48):
+- Section 3.2 Adaptive Primal–Dual Weight, Eqs. (7)–(9) (lines 27–48):
   `pdhgPrimalStepsize`, `pdhgDualStepsize`, `pdhgPrimalStepsize_mul_pdhgDualStepsize`,
   `pdhgDualStepsize_div_pdhgPrimalStepsize`, `pdhgStepsize_default_mul_norm_sq_lt_one`,
   `pdhgStepsize_default_mul_norm_sq_le_one`, `isPositive_chambollePockCLM_default`,
   `primalDualImbalance`, `primalDualImbalance_eq_log_add_sub`, `primalDualImbalance_eq_zero_iff`,
   `pidControlSignal`, `pidWeightNext`, `pidWeightSeq`, `pidWeightNext_pos`, `log_pidWeightNext`,
   `log_pidWeightSeq_succ`.
-- Section 3.3 Adaptive Stopping Criterion for Primal Subproblems (lines 50–60):
+- Section 3.3 Adaptive Stopping Criterion for Primal Subproblems, Eq. (10) (lines 50–60):
   `adaptiveInnerTolStep`, `adaptiveInnerTolSeq`, `adaptiveInnerTolStep_le_prev`,
   `adaptiveInnerTolSeq_antitone`, `epsMin_le_adaptiveInnerTolSeq`,
   `adaptiveInnerTolStep_eq_epsMin_of_le`, `exists_fin2_pdhg_diagonal_witness`.
 
 ## Formalization Notes
 
-None.
+- In `text/enhance.tex:10-21` (Section 3.1, Eq. (6)), the displayed update formula reads
+  $z^{k+1} = (1+\theta)(\frac{k+1}{k+2}\,\mathrm{PDHG}(z^k) + \frac{1}{k+2} z^0) - \theta z^{k-1}$.
+  While `pdhcgHalpernSeq` transcribes this literal display, for $\theta \ne 0$ the $-\theta z^{k-1}$
+  term prevents convergence in general (proved in `not_tendsto_pdhcgHalpernSeq_zero_one_one` for
+  $T \equiv 0$, $\theta = 1$, $z_0 = 1$, where $|z^{2m}| \ge 1/3$ for all $m$). Accordingly,
+  Lieder's $O(1/(k+1))$ fixed-point residual rate is proved for `pdhcgHalpernSeq` at $\theta = 0$
+  (`metricNorm_sub_pdhcgHalpernSeq_zero_pdhgStep_le`) and for the standard convergent reflected
+  Halpern scheme `reflectedHalpernSeq` / `MonotoneOperator.reflectedHalpernIter` placing the
+  reflection inside the $\frac{k+1}{k+2}$ weight
+  (`metricNorm_sub_reflectedHalpernIter_pdhgStep_le`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped InnerProductSpace Topology
@@ -100,10 +112,10 @@ noncomputable def pdhcgHalpernUpdate (T : E → E) (θ : ℝ) (z₀ : E) (k : �
   (1 + θ) • (((k + 1 : ℝ) / (k + 2 : ℝ)) • T zk + (1 / (k + 2 : ℝ)) • z₀) - θ • zkPrev
 theorem pdhcgHalpernUpdate_def (T : E → E) (θ : ℝ) (z₀ : E) (k : ℕ) : pdhcgHalpernUpdate T θ z₀ k =
     fun zk zkPrev ↦ (1 + θ) • (((k + 1 : ℝ) / (k + 2 : ℝ)) • T zk + (1 / (k + 2 : ℝ)) • z₀) -
-      θ • zkPrev := rfl
+      θ • zkPrev := by rfl
 @[simp, grind =] theorem pdhcgHalpernUpdate_apply (T : E → E) (θ : ℝ) (z₀ : E) (k : ℕ)
     (zk zkPrev : E) : pdhcgHalpernUpdate T θ z₀ k zk zkPrev =
-      (1 + θ) • (((k + 1 : ℝ) / (k + 2 : ℝ)) • T zk + (1 / (k + 2 : ℝ)) • z₀) - θ • zkPrev := rfl
+      (1 + θ) • (((k + 1 : ℝ) / (k + 2 : ℝ)) • T zk + (1 / (k + 2 : ℝ)) • z₀) - θ • zkPrev := by rfl
 /-- Iterated reflected Halpern sequence anchored at `z₀` with reflection parameter `θ`. -/
 noncomputable def pdhcgHalpernSeq (T : E → E) (θ : ℝ) (z₀ : E) : ℕ → E
   | 0 => z₀
@@ -116,14 +128,14 @@ theorem pdhcgHalpernSeq_def (T : E → E) (θ : ℝ) (z₀ : E) : ∀ k : ℕ, p
     | 1 => (1 + θ) • ((1 / 2 : ℝ) • T z₀ + (1 / 2 : ℝ) • z₀) - θ • z₀
     | m + 2 => pdhcgHalpernUpdate T θ z₀ (m + 1) (pdhcgHalpernSeq T θ z₀ (m + 1))
         (pdhcgHalpernSeq T θ z₀ m)
-  | 0 => rfl | 1 => rfl | _ + 2 => rfl
+  | 0 => by rfl | 1 => by rfl | _ + 2 => by rfl
 @[simp, grind =] theorem pdhcgHalpernSeq_zero (T : E → E) (θ : ℝ) (z₀ : E) :
-    pdhcgHalpernSeq T θ z₀ 0 = z₀ := rfl
+    pdhcgHalpernSeq T θ z₀ 0 = z₀ := by rfl
 @[simp, grind =] theorem pdhcgHalpernSeq_one (T : E → E) (θ : ℝ) (z₀ : E) :
-    pdhcgHalpernSeq T θ z₀ 1 = (1 + θ) • ((1 / 2 : ℝ) • T z₀ + (1 / 2 : ℝ) • z₀) - θ • z₀ := rfl
+    pdhcgHalpernSeq T θ z₀ 1 = (1 + θ) • ((1 / 2 : ℝ) • T z₀ + (1 / 2 : ℝ) • z₀) - θ • z₀ := by rfl
 @[simp, grind =] theorem pdhcgHalpernSeq_add_two (T : E → E) (θ : ℝ) (z₀ : E) (k : ℕ) :
     pdhcgHalpernSeq T θ z₀ (k + 2) = pdhcgHalpernUpdate T θ z₀ (k + 1)
-      (pdhcgHalpernSeq T θ z₀ (k + 1)) (pdhcgHalpernSeq T θ z₀ k) := rfl
+      (pdhcgHalpernSeq T θ z₀ (k + 1)) (pdhcgHalpernSeq T θ z₀ k) := by rfl
 /-- Initial step `k = 1` of `pdhcgHalpernSeq` equals `pdhcgHalpernUpdate` at `k = 0`, `z^{-1}=z₀`.
 -/
 theorem pdhcgHalpernSeq_one_eq_update (T : E → E) (θ : ℝ) (z₀ : E) :
@@ -162,7 +174,187 @@ theorem pdhcgHalpernSeq_zero_eq_halpernIter (T : E → E) (z₀ : E) :
   | succ n ih => refine ⟨ih.2, by rw [pdhcgHalpernSeq_add_two, pdhcgHalpernUpdate_apply, ih.2,
       MonotoneOperator.halpernIter_succ]; simp⟩
 
+/-- Standard $\theta$-reflected Halpern sequence placing the reflection inside the `(k+1)/(k+2)`
+weight: `z^{k+1} = ((k+1)/(k+2)) • ((1 + θ) • T z^k - θ • z^k) + (1/(k+2)) • z₀`. -/
+noncomputable def reflectedHalpernSeq (T : E → E) (θ : ℝ) (z₀ : E) : ℕ → E
+  | 0 => z₀
+  | k + 1 =>
+    ((k + 1 : ℝ) / (k + 2 : ℝ)) •
+        ((1 + θ) • T (reflectedHalpernSeq T θ z₀ k) - θ • reflectedHalpernSeq T θ z₀ k) +
+      (1 / (k + 2 : ℝ)) • z₀
+theorem reflectedHalpernSeq_def (T : E → E) (θ : ℝ) (z₀ : E) :
+    ∀ k : ℕ, reflectedHalpernSeq T θ z₀ k =
+      match k with
+      | 0 => z₀
+      | m + 1 =>
+        ((m + 1 : ℝ) / (m + 2 : ℝ)) •
+            ((1 + θ) • T (reflectedHalpernSeq T θ z₀ m) - θ • reflectedHalpernSeq T θ z₀ m) +
+          (1 / (m + 2 : ℝ)) • z₀
+  | 0 => by rfl | _ + 1 => by rfl
+@[simp, grind =] theorem reflectedHalpernSeq_zero (T : E → E) (θ : ℝ) (z₀ : E) :
+    reflectedHalpernSeq T θ z₀ 0 = z₀ := by rfl
+@[simp, grind =] theorem reflectedHalpernSeq_succ (T : E → E) (θ : ℝ) (z₀ : E) (k : ℕ) :
+    reflectedHalpernSeq T θ z₀ (k + 1) =
+      ((k + 1 : ℝ) / (k + 2 : ℝ)) •
+          ((1 + θ) • T (reflectedHalpernSeq T θ z₀ k) - θ • reflectedHalpernSeq T θ z₀ k) +
+        (1 / (k + 2 : ℝ)) • z₀ := by rfl
+/-- Specialization of `reflectedHalpernSeq` at `θ = 0` to `MonotoneOperator.halpernIter`. -/
+theorem reflectedHalpernSeq_zero_eq_halpernIter (T : E → E) (z₀ : E) :
+    reflectedHalpernSeq T 0 z₀ = MonotoneOperator.halpernIter T z₀ := by
+  funext k; induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [reflectedHalpernSeq_succ, MonotoneOperator.halpernIter_succ, ih]; simp
+/-- Specialization of `reflectedHalpernSeq` at `θ = 1` to
+`MonotoneOperator.reflectedHalpernIter`. -/
+theorem reflectedHalpernSeq_one_eq_reflectedHalpernIter (T : E → E) (z₀ : E) :
+    reflectedHalpernSeq T 1 z₀ = MonotoneOperator.reflectedHalpernIter T z₀ := by
+  funext k; induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [reflectedHalpernSeq_succ, MonotoneOperator.reflectedHalpernIter_succ, ih]
+    norm_num [one_add_one_eq_two]
+
 end HalpernVectorSpace
+
+section HalpernCounterexample
+
+private lemma pdhcgHalpernSeq_zero_one_one_add_two (k : ℕ) :
+    pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (k + 2) =
+      2 / (k + 3 : ℝ) - pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 k := by
+  rw [pdhcgHalpernSeq_add_two, pdhcgHalpernUpdate_apply]
+  simp only [smul_eq_mul, mul_zero, zero_add, mul_one]
+  have hcast : ((k + 1 : ℕ) : ℝ) + 2 = (k : ℝ) + 3 := by push_cast; ring
+  rw [hcast]; ring
+
+private lemma pdhcgHalpernSeq_zero_one_one_two :
+    pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 2 = -1 / 3 := by
+  change pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (0 + 2) = -1 / 3
+  rw [pdhcgHalpernSeq_zero_one_one_add_two 0, pdhcgHalpernSeq_zero]; norm_num
+
+private lemma pdhcgHalpernSeq_zero_one_one_four :
+    pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 4 = 11 / 15 := by
+  change pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 + 2) = 11 / 15
+  rw [pdhcgHalpernSeq_zero_one_one_add_two 2, pdhcgHalpernSeq_zero_one_one_two]; norm_num
+
+private lemma pdhcgHalpernSeq_zero_one_one_alt_bounds :
+    ∀ j : ℕ,
+      (1 / 3 : ℝ) ≤ (-1 : ℝ) ^ (2 * j + 1) *
+          pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * (2 * j + 1)) ∧
+        (-1 : ℝ) ^ (2 * j + 1) *
+            pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * (2 * j + 1)) ≤
+          (-1 : ℝ) ^ (2 * j + 2) *
+            pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * (2 * j + 2)) := by
+  have hstep (m : ℕ) :
+      (-1 : ℝ) ^ (m + 1) * pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * (m + 1)) =
+        (-1 : ℝ) ^ m * pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * m) +
+          (-1 : ℝ) ^ (m + 1) * (2 / (2 * (m : ℝ) + 3)) := by
+    change (-1 : ℝ) ^ (m + 1) * pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * m + 2) = _
+    rw [pdhcgHalpernSeq_zero_one_one_add_two (2 * m)]
+    have hcast : ((2 * m : ℕ) : ℝ) + 3 = 2 * (m : ℝ) + 3 := by push_cast; ring
+    rw [hcast, pow_succ]; ring
+  intro j; induction j with
+  | zero =>
+    change (1 / 3 : ℝ) ≤ (-1 : ℝ) ^ 1 * pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 2 ∧
+      (-1 : ℝ) ^ 1 * pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 2 ≤
+        (-1 : ℝ) ^ 2 * pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 4
+    rw [pdhcgHalpernSeq_zero_one_one_two, pdhcgHalpernSeq_zero_one_one_four]; norm_num
+  | succ j ih =>
+    have hpow_even (k : ℕ) : (-1 : ℝ) ^ (2 * k) = 1 := by rw [pow_mul]; norm_num
+    have hpow_odd (k : ℕ) : (-1 : ℝ) ^ (2 * k + 1) = -1 := by
+      rw [pow_add, pow_mul]; norm_num
+    have hback : pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * (2 * j + 2)) =
+        (-1 : ℝ) ^ (2 * j + 1) * pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * (2 * j + 1)) +
+          2 / (2 * ((2 * j + 1 : ℕ) : ℝ) + 3) := by
+      have hs := hstep (2 * j + 1)
+      rw [show 2 * j + 1 + 1 = 2 * (j + 1) from by ring, hpow_even] at hs
+      rw [show 2 * (j + 1) = 2 * j + 2 from by ring] at hs
+      linarith
+    have h1 : (-1 : ℝ) ^ (2 * (j + 1) + 1) *
+          pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * (2 * (j + 1) + 1)) =
+        pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * (2 * j + 2)) -
+          2 / (2 * ((2 * j + 2 : ℕ) : ℝ) + 3) := by
+      have hs := hstep (2 * j + 2)
+      rw [show 2 * j + 2 + 1 = 2 * (j + 1) + 1 from by ring, hpow_odd,
+        show 2 * j + 2 = 2 * (j + 1) from by ring, hpow_even] at hs
+      rw [hpow_odd]
+      rw [show 2 * (j + 1) = 2 * j + 2 from by ring,
+        show 2 * j + 2 + 1 = 2 * (j + 1) + 1 from by ring] at hs
+      linarith
+    have h2 : (-1 : ℝ) ^ (2 * (j + 1) + 2) *
+          pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * (2 * (j + 1) + 2)) =
+        (-1 : ℝ) ^ (2 * (j + 1) + 1) *
+            pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * (2 * (j + 1) + 1)) +
+          2 / (2 * ((2 * (j + 1) + 1 : ℕ) : ℝ) + 3) := by
+      have hs := hstep (2 * j + 3)
+      rw [show 2 * j + 3 + 1 = 2 * (j + 2) from by ring, hpow_even,
+        show 2 * (j + 2) = 2 * (j + 1) + 2 from by ring,
+        show 2 * j + 3 = 2 * (j + 1) + 1 from by ring] at hs
+      rw [show 2 * (j + 1) + 2 = 2 * (j + 2) from by ring, hpow_even,
+        show 2 * (j + 2) = 2 * (j + 1) + 2 from by ring]
+      linarith
+    have hinc1 : (2 : ℝ) / (2 * ((2 * j + 2 : ℕ) : ℝ) + 3) ≤
+        2 / (2 * ((2 * j + 1 : ℕ) : ℝ) + 3) := by
+      gcongr; linarith
+    have h3 : (1 / 3 : ℝ) ≤
+        (-1 : ℝ) ^ (2 * (j + 1) + 1) *
+          pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * (2 * (j + 1) + 1)) := by
+      rw [h1, hback]; linarith [ih.1, hinc1]
+    refine ⟨h3, ?_⟩
+    rw [h2]
+    have hpos : (0 : ℝ) ≤ 2 / (2 * ((2 * (j + 1) + 1 : ℕ) : ℝ) + 3) := by positivity
+    linarith
+
+/-- Non-convergence counterexample to the literal Eq. (6) display (`text/enhance.tex:10-21`):
+for the zero operator `T := fun _ : ℝ ↦ 0` (which is firmly nonexpansive with unique fixed point
+`0`), reflection parameter `θ = 1`, and `z₀ = 1`, every even iterate `2 * m` stays bounded away
+from `0` (`1 / 3 ≤ |z (2 * m)|`), so `pdhcgHalpernSeq` fails to converge to `0` and violates
+Lieder's `O(1/(k+1))` rate at `k = 4`. -/
+theorem not_tendsto_pdhcgHalpernSeq_zero_one_one :
+    let T : ℝ → ℝ := fun _ ↦ 0
+    MonotoneOperator.IsMetricFirmlyNonexpansive (ContinuousLinearMap.id ℝ ℝ) T ∧
+      Function.IsFixedPt T 0 ∧
+      (∀ m : ℕ, (1 / 3 : ℝ) ≤ |pdhcgHalpernSeq T 1 1 (2 * m)|) ∧
+      ¬ Tendsto (pdhcgHalpernSeq T 1 1) atTop (𝓝 0) ∧
+      2 * ‖(1 : ℝ) - 0‖ / (4 + 1 : ℝ) <
+        ‖pdhcgHalpernSeq T 1 1 4 - T (pdhcgHalpernSeq T 1 1 4)‖ := by
+  dsimp only
+  have hFirm :
+      MonotoneOperator.IsMetricFirmlyNonexpansive (ContinuousLinearMap.id ℝ ℝ)
+        (fun _ : ℝ ↦ (0 : ℝ)) := by
+    rw [MonotoneOperator.isMetricFirmlyNonexpansive_iff]; intro x y; simp
+  have hFix : Function.IsFixedPt (fun _ : ℝ ↦ (0 : ℝ)) 0 := rfl
+  have heven : ∀ m : ℕ, (1 / 3 : ℝ) ≤ |pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * m)| := by
+    intro m
+    have hsg : ∀ k : ℕ,
+        (-1 : ℝ) ^ k * pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * k) ≤
+          |pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * k)| := fun k ↦ by
+      rcases Nat.even_or_odd k with ⟨r, hr⟩ | ⟨r, hr⟩
+      · subst hr; rw [← two_mul, pow_mul]; norm_num; exact le_abs_self _
+      · subst hr; rw [pow_add, pow_mul]; norm_num; exact neg_le_abs _
+    refine le_trans ?_ (hsg m)
+    rcases Nat.even_or_odd m with ⟨r, hr⟩ | ⟨r, hr⟩
+    · cases r with
+      | zero => subst hr; norm_num
+      | succ j =>
+        have hlt := pdhcgHalpernSeq_zero_one_one_alt_bounds j
+        rw [show m = 2 * j + 2 from by omega]
+        exact le_trans hlt.1 hlt.2
+    · subst hr
+      exact (pdhcgHalpernSeq_zero_one_one_alt_bounds r).1
+  have hnt : ¬ Tendsto (pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1) atTop (𝓝 0) := by
+    intro ht
+    have ht_even : Tendsto (fun m ↦ |pdhcgHalpernSeq (fun _ : ℝ ↦ 0) 1 1 (2 * m)|)
+        atTop (𝓝 |(0 : ℝ)|) :=
+      (continuous_abs.tendsto 0).comp
+        (ht.comp (tendsto_atTop_mono (fun m ↦ Nat.le_mul_of_pos_left m zero_lt_two) tendsto_id))
+    rw [abs_zero] at ht_even
+    have hlim := ge_of_tendsto ht_even (Eventually.of_forall heven)
+    norm_num at hlim
+  refine ⟨hFirm, hFix, heven, hnt, ?_⟩
+  rw [pdhcgHalpernSeq_zero_one_one_four]; norm_num
+
+end HalpernCounterexample
 
 section HalpernPDHGRate
 variable {m n : Type*} [Fintype m] [Fintype n]
@@ -216,10 +408,10 @@ section AdaptiveWeight
 
 /-- Primal step size `τ = η / ω` from global step scale `η` and primal–dual weight `ω`. -/
 noncomputable def pdhgPrimalStepsize (η ω : ℝ) : ℝ := η / ω
-theorem pdhgPrimalStepsize_def (η ω : ℝ) : pdhgPrimalStepsize η ω = η / ω := rfl
+theorem pdhgPrimalStepsize_def (η ω : ℝ) : pdhgPrimalStepsize η ω = η / ω := by rfl
 /-- Dual step size `σ = η * ω` from global step scale `η` and primal–dual weight `ω`. -/
 noncomputable def pdhgDualStepsize (η ω : ℝ) : ℝ := η * ω
-theorem pdhgDualStepsize_def (η ω : ℝ) : pdhgDualStepsize η ω = η * ω := rfl
+theorem pdhgDualStepsize_def (η ω : ℝ) : pdhgDualStepsize η ω = η * ω := by rfl
 /-- Strict positivity of `pdhgPrimalStepsize η ω` for `0 < η` and `0 < ω`. -/
 theorem pdhgPrimalStepsize_pos {η ω : ℝ} (hη : 0 < η) (hω : 0 < ω) : 0 < pdhgPrimalStepsize η ω :=
   div_pos hη hω
@@ -267,7 +459,7 @@ noncomputable def primalDualImbalance {n m : Type*} [Fintype n] [Fintype m] (ω 
 theorem primalDualImbalance_def {n m : Type*} [Fintype n] [Fintype m] (ω : ℝ)
     (xEnd xStart : EuclideanSpace ℝ n) (yEnd yStart : EuclideanSpace ℝ m) :
     primalDualImbalance ω xEnd xStart yEnd yStart =
-      Real.log ((Real.sqrt ω * ‖xEnd - xStart‖) / ((1 / Real.sqrt ω) * ‖yEnd - yStart‖)) := rfl
+      Real.log ((Real.sqrt ω * ‖xEnd - xStart‖) / ((1 / Real.sqrt ω) * ‖yEnd - yStart‖)) := by rfl
 private lemma primalDualImbalance_ratio_eq {n m : Type*} [Fintype n] [Fintype m] {ω : ℝ}
     (hω : 0 < ω) (xEnd xStart : EuclideanSpace ℝ n) (yEnd yStart : EuclideanSpace ℝ m) :
     (Real.sqrt ω * ‖xEnd - xStart‖) / ((1 / Real.sqrt ω) * ‖yEnd - yStart‖) =
@@ -309,24 +501,24 @@ theorem primalDualImbalance_eq_zero_iff {n m : Type*} [Fintype n] [Fintype m] {�
 def pidControlSignal (kp ki kd : ℝ) (e : ℕ → ℝ) (n : ℕ) : ℝ :=
   kp * e n + ki * (∑ i ∈ Finset.Icc 1 n, e i) + kd * (e n - e (n - 1))
 theorem pidControlSignal_def (kp ki kd : ℝ) (e : ℕ → ℝ) (n : ℕ) : pidControlSignal kp ki kd e n =
-    kp * e n + ki * (∑ i ∈ Finset.Icc 1 n, e i) + kd * (e n - e (n - 1)) := rfl
+    kp * e n + ki * (∑ i ∈ Finset.Icc 1 n, e i) + kd * (e n - e (n - 1)) := by rfl
 /-- Multiplicative PID weight update `ω_{n+1} = ω_n * exp(-pidControlSignal kp ki kd e n)`. -/
 noncomputable def pidWeightNext (kp ki kd : ℝ) (e : ℕ → ℝ) (n : ℕ) (ωn : ℝ) : ℝ :=
   ωn * Real.exp (-pidControlSignal kp ki kd e n)
 theorem pidWeightNext_def (kp ki kd : ℝ) (e : ℕ → ℝ) (n : ℕ) (ωn : ℝ) :
-    pidWeightNext kp ki kd e n ωn = ωn * Real.exp (-pidControlSignal kp ki kd e n) := rfl
+    pidWeightNext kp ki kd e n ωn = ωn * Real.exp (-pidControlSignal kp ki kd e n) := by rfl
 /-- Iterated primal–dual weight sequence driven by the PID controller. -/
 noncomputable def pidWeightSeq (kp ki kd : ℝ) (e : ℕ → ℝ) (ω₀ : ℝ) : ℕ → ℝ
   | 0 => ω₀ | n + 1 => pidWeightNext kp ki kd e n (pidWeightSeq kp ki kd e ω₀ n)
 theorem pidWeightSeq_def (kp ki kd : ℝ) (e : ℕ → ℝ) (ω₀ : ℝ) :
     ∀ n : ℕ, pidWeightSeq kp ki kd e ω₀ n =
       match n with | 0 => ω₀ | m + 1 => pidWeightNext kp ki kd e m (pidWeightSeq kp ki kd e ω₀ m)
-  | 0 => rfl | _ + 1 => rfl
+  | 0 => by rfl | _ + 1 => by rfl
 @[simp, grind =] theorem pidWeightSeq_zero (kp ki kd : ℝ) (e : ℕ → ℝ) (ω₀ : ℝ) :
-    pidWeightSeq kp ki kd e ω₀ 0 = ω₀ := rfl
+    pidWeightSeq kp ki kd e ω₀ 0 = ω₀ := by rfl
 @[simp, grind =] theorem pidWeightSeq_succ (kp ki kd : ℝ) (e : ℕ → ℝ) (ω₀ : ℝ) (n : ℕ) :
     pidWeightSeq kp ki kd e ω₀ (n + 1) =
-      pidWeightNext kp ki kd e n (pidWeightSeq kp ki kd e ω₀ n) := rfl
+      pidWeightNext kp ki kd e n (pidWeightSeq kp ki kd e ω₀ n) := by rfl
 /-- Strict positivity preservation of `pidWeightNext`. -/
 theorem pidWeightNext_pos (kp ki kd : ℝ) (e : ℕ → ℝ) (n : ℕ) {ωn : ℝ} (hω : 0 < ωn) :
     0 < pidWeightNext kp ki kd e n ωn := mul_pos hω (Real.exp_pos _)
@@ -360,7 +552,7 @@ noncomputable def adaptiveInnerTolStep (γ ω τ epsMin epsPrev : ℝ)
   min epsPrev (max (γ * (ω * ‖xk - xkPrev‖ / τ)) epsMin)
 theorem adaptiveInnerTolStep_def (γ ω τ epsMin epsPrev : ℝ) (xk xkPrev : EuclideanSpace ℝ n) :
     adaptiveInnerTolStep γ ω τ epsMin epsPrev xk xkPrev =
-      min epsPrev (max (γ * (ω * ‖xk - xkPrev‖ / τ)) epsMin) := rfl
+      min epsPrev (max (γ * (ω * ‖xk - xkPrev‖ / τ)) epsMin) := by rfl
 /-- Iterated adaptive inner tolerance sequence `ε_k` tracking an outer primal trajectory `xSeq`. -/
 noncomputable def adaptiveInnerTolSeq (γ ω τ epsMin eps0 : ℝ)
     (xSeq : ℕ → EuclideanSpace ℝ n) : ℕ → ℝ
@@ -373,13 +565,13 @@ theorem adaptiveInnerTolSeq_def (γ ω τ epsMin eps0 : ℝ) (xSeq : ℕ → Euc
       | 0 => eps0
       | m + 1 => adaptiveInnerTolStep γ ω τ epsMin (adaptiveInnerTolSeq γ ω τ epsMin eps0 xSeq m)
           (xSeq (m + 1)) (xSeq m)
-  | 0 => rfl | _ + 1 => rfl
+  | 0 => by rfl | _ + 1 => by rfl
 @[simp, grind =] theorem adaptiveInnerTolSeq_zero (γ ω τ epsMin eps0 : ℝ)
-    (xSeq : ℕ → EuclideanSpace ℝ n) : adaptiveInnerTolSeq γ ω τ epsMin eps0 xSeq 0 = eps0 := rfl
+    (xSeq : ℕ → EuclideanSpace ℝ n) : adaptiveInnerTolSeq γ ω τ epsMin eps0 xSeq 0 = eps0 := by rfl
 @[simp, grind =] theorem adaptiveInnerTolSeq_succ (γ ω τ epsMin eps0 : ℝ)
     (xSeq : ℕ → EuclideanSpace ℝ n) (k : ℕ) : adaptiveInnerTolSeq γ ω τ epsMin eps0 xSeq (k + 1) =
       adaptiveInnerTolStep γ ω τ epsMin (adaptiveInnerTolSeq γ ω τ epsMin eps0 xSeq k)
-        (xSeq (k + 1)) (xSeq k) := rfl
+        (xSeq (k + 1)) (xSeq k) := by rfl
 /-- Non-relaxation of a single `adaptiveInnerTolStep`: tolerance never exceeds `epsPrev`. -/
 theorem adaptiveInnerTolStep_le_prev (γ ω τ epsMin epsPrev : ℝ) (xk xkPrev : EuclideanSpace ℝ n) :
     adaptiveInnerTolStep γ ω τ epsMin epsPrev xk xkPrev ≤ epsPrev := min_le_left _ _

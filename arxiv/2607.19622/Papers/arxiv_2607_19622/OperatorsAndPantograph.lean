@@ -41,14 +41,14 @@ theta, and Cauchy specializations.
 
 * Section 4 (`main.tex` lines 572–648): `deformedQExpOp`, `formalDeformedQExpOp`,
   `deformedQExpOp_zero_u` and `formalDeformedQExpOp_zero_u` (lines 587–593), Proposition 3
-  (`\label{prop_translation}`, `deformedQExpOp_cpow`, `formalDeformedQExpOp_cpow`, lines 597–607),
+  (`deformedQExpOp_cpow`, `formalDeformedQExpOp_cpow`, lines 597–607),
   and the polynomial/analytic continuation remark (lines 645–647).
-* Section 5 (`main.tex` lines 649–843): Theorem 2 (`\label{eqn_gpfde2}`,
+* Section 5 (`main.tex` lines 649–843): Theorem 2 (Eq. (21)–(22),
   `pantograph_first`, `pantograph_second`, `pantograph_theorem`, lines 653–679), difference-form
   equation (`pantograph_diff_inv`, lines 761–767), proportional functional-difference equation
-  (`\label{eqn_PFD}`, `proportionalFuncDiff`, lines 772–780), Example 1
+  (Eq. (23), `proportionalFuncDiff`, lines 772–780), Example 1
   (`proportionalFuncDiff_example_one`, lines 782–796), Example 2 (`partialTheta_pantograph`,
-  lines 798–821), and Example 3 (`\label{eqn_prod_alpha}`, `proportionalFuncDiff_cauchy`,
+  lines 798–821), and Example 3 (Eq. (24), `proportionalFuncDiff_cauchy`,
   lines 823–840).
 
 ## Formalization Notes
@@ -64,7 +64,7 @@ theta, and Cauchy specializations.
   all $x \ne 0$ (`partialTheta_pantograph`).
 -/
 
-@[expose] public section
+public section
 
 open scoped PowerSeries
 
@@ -141,7 +141,7 @@ noncomputable def deformedQExpOpTerm (u y : ℂ) (q : ℝ) (f : ℂ → ℂ) (x 
 theorem deformedQExpOpTerm_def (u y : ℂ) (q : ℝ) (f : ℂ → ℂ) (x : ℂ) (n : ℕ) :
     deformedQExpOpTerm u y q f x n =
       u ^ (n.choose 2) * (y ^ n / TauCeti.qPochhammer (q : ℂ) (q : ℂ) n) *
-        ((jacksonDiff (q : ℂ))^[n] f x) := rfl
+        ((jacksonDiff (q : ℂ))^[n] f x) := by rfl
 
 /-- The deformed $q$-exponential operator $\mathcal{E}(y D_{q,x} \mid u)\{f(x)\} =
 \sum_{n = 0}^\infty u^{\binom{n}{2}} \frac{y^n}{(q; q)_n} D_{q,x}^n f(x)$. -/
@@ -150,7 +150,7 @@ noncomputable def deformedQExpOp (u y : ℂ) (q : ℝ) (f : ℂ → ℂ) (x : �
 
 /-- Defining `tsum` formula for `deformedQExpOp`. -/
 theorem deformedQExpOp_def (u y : ℂ) (q : ℝ) (f : ℂ → ℂ) (x : ℂ) :
-    deformedQExpOp u y q f x = ∑' n : ℕ, deformedQExpOpTerm u y q f x n := rfl
+    deformedQExpOp u y q f x = ∑' n : ℕ, deformedQExpOpTerm u y q f x n := by rfl
 
 /-- Formal power series in `ℂ⟦X⟧` representing $\mathcal{E}(X D_{q,x} \mid u)\{f(x)\}$. -/
 noncomputable def formalDeformedQExpOp (u : ℂ) (q : ℝ) (f : ℂ → ℂ) (x : ℂ) : ℂ⟦X⟧ :=
@@ -162,7 +162,7 @@ theorem formalDeformedQExpOp_def (u : ℂ) (q : ℝ) (f : ℂ → ℂ) (x : ℂ)
     formalDeformedQExpOp u q f x =
       PowerSeries.mk fun n ↦
         u ^ (n.choose 2) *
-          (((jacksonDiff (q : ℂ))^[n] f x) / TauCeti.qPochhammer (q : ℂ) (q : ℂ) n) := rfl
+          (((jacksonDiff (q : ℂ))^[n] f x) / TauCeti.qPochhammer (q : ℂ) (q : ℂ) n) := by rfl
 
 /-- Coefficient evaluation for `formalDeformedQExpOp`. -/
 @[simp, grind =] theorem coeff_formalDeformedQExpOp (u : ℂ) (q : ℝ) (f : ℂ → ℂ) (x : ℂ) (n : ℕ) :

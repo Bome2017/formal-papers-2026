@@ -22,11 +22,10 @@ import Mathlib.Tactic
 /-!
 # Closed-Form Fixed-Point Law in the High-Gain Scaling Limit
 
-This module formalizes Section 4 (`\label{sec:law}`), Appendix A.4–A.6 (`\label{app:proofs}`),
-and the scaling-limit equilibrium function and root simplicity needed for Appendix C
-(`\label{app:remainders}`) of Idil Gözel, *"Learning Suffers More Than the Policy Class Under
-Partial Observability: A Closed-Form Analysis"* (`arXiv:2608.07228v1`), under standard Lean
-axioms.
+This module formalizes Section 4, Appendix A.4–A.6, and the scaling-limit equilibrium function
+and root simplicity needed for Appendix C of Idil Gözel, *"Learning Suffers More Than the Policy
+Class Under Partial Observability: A Closed-Form Analysis"* (`arXiv:2608.07228v1`), under standard
+Lean axioms.
 
 In the joint high-gain scaling limit `h → 0` with dimensionless loop gain `κ = k h ∈ (0, 2)` held
 fixed, the stationary second moment `m₂` and lag-one cross-moment `x` of the observed coordinate
@@ -40,7 +39,7 @@ strictly decreasing bijection `σ(χ) = (2 - χ) (√(4 + χ²) - χ) / (2 χ)`.
 ## Main declarations
 
 - `Papers.«arxiv-2608.07228».scalingMomentM`, `scalingMomentX`, `normMomentM`, `normMomentX`:
-  scaling-limit and normalized second moments `M(κ)` and `X(κ)` (`\eqref{eq:MX}`).
+  scaling-limit and normalized second moments `M(κ)` and `X(κ)` (`Eq. (8)`).
 - `closedLoop_leading_secondMoment_eq`, `closedLoop_leading_crossMoment_eq`,
   `scalingMomentM_sub_scalingMomentX`, `normMomentM_sub_normMomentX`,
   `normMomentM_sq_sub_normMomentX_sq_pos`, `scalingMomentM_sq_sub_scalingMomentX_sq_pos`:
@@ -54,7 +53,7 @@ strictly decreasing bijection `σ(χ) = (2 - χ) (√(4 + χ²) - χ) / (2 χ)`.
 - `tendsto_two_sub_chiOfSigma_div_sigma_zero`, `abs_chiOfSigma_sub_lowExploration_le`,
   `tendsto_sigma_mul_chiOfSigma_atTop`, `abs_chiOfSigma_sub_highExploration_le`:
   low- and high-exploration asymptotics with explicit `O(σ²)` and `O(σ⁻²)` bounds
-  (`\eqref{eq:asymptotics}`, Appendix A.6).
+  (`Eq. (11)`, Appendix A.6).
 - `multimode_scalingMomentM_sum_eq`, `multimode_fixedPoint_invariant_of_sum_eq`:
   multi-mode kernel shape invariance at fixed zero-lag intensity `K(0) = ∑_i c_i` (Corollary 1).
 - `exactEquilibriumPhi`, `limitEquilibriumPhi`, `normLimitPhi`, `normLimitPhi_eq_poly_div`,
@@ -68,30 +67,30 @@ strictly decreasing bijection `σ(χ) = (2 - χ) (√(4 + χ²) - χ) / (2 χ)`.
   `lyapunovScalingLimit_multimode`, `tendsto_exactEquilibriumPhi_of_tendsto_moments`,
   `scalingLimit_fixedPoint_eq_of_exactEquilibriumPhi`,
   `nonvacuity_lyapunovScalingLimit_multimode`:
-  derivation of `\eqref{eq:MX}`, multi-mode Corollary 1, and `M² - X² = κ X M` from the
+  derivation of `Eq. (8)`, multi-mode Corollary 1, and `M² - X² = κ X M` from the
   stationary closed-loop Lyapunov covariance equations along `k = κ / h` as `h → 0⁺`
   (Appendix A.4), together with a concrete `defaultModel`-scale 2-mode non-vacuity witness.
 
 ## Source correspondence
 
-- `\label{sec:law}`, `\eqref{eq:MX}` → `scalingMomentM`, `scalingMomentX`, `normMomentM`,
+- `Section 4`, `Eq. (8)` → `scalingMomentM`, `scalingMomentX`, `normMomentM`,
   `normMomentX`, `closedLoop_leading_secondMoment_eq`, `closedLoop_leading_crossMoment_eq`,
   `closedLoop_leading_lyapunov_solve`, `lyapunovScalingLimit_singleMode`,
   `lyapunovScalingLimit_multimode`, `tendsto_exactEquilibriumPhi_of_tendsto_moments`,
   `scalingLimit_fixedPoint_eq_of_exactEquilibriumPhi`.
-- `\label{thm:chi}`, `\eqref{eq:chiclosed}`, `\eqref{eq:cubicM}` → `sigmaOfChi`,
+- `Theorem 1`, `Eq. (10)`, `Eq. (17)` → `sigmaOfChi`,
   `normMoment_fixedPoint_iff_cubicM`, `cubicM_iff_poly_eq`, `poly_eq_iff_eq_sigmaOfChi`,
   `scalingMoment_fixedPoint_iff_eq_sigmaOfChi`, `strictAntiOn_sigmaOfChi`, `bijOn_sigmaOfChi`,
   `existsUnique_chi_of_sigma_pos`, `existsUnique_scalingMoment_fixedPoint`, `chiOfSigma`,
   `leadingFixedPointGain`.
-- `\eqref{eq:asymptotics}` → `tendsto_sigmaOfChi_div_two_sub_at_two`,
+- `Eq. (11)` → `tendsto_sigmaOfChi_div_two_sub_at_two`,
   `tendsto_two_sub_chiOfSigma_div_sigma_zero`, `abs_chiOfSigma_sub_lowExploration_le`,
   `tendsto_mul_sigmaOfChi_zero`, `tendsto_sigma_mul_chiOfSigma_atTop`,
   `abs_chiOfSigma_sub_highExploration_le`.
-- `\label{cor:multimode}` → `multimode_scalingMomentM_sum_eq`,
+- `Corollary 1` → `multimode_scalingMomentM_sum_eq`,
   `multimode_fixedPoint_invariant_of_sum_eq`, `lyapunovScalingLimit_multimode`,
   `nonvacuity_lyapunovScalingLimit_multimode`.
-- `\eqref{eq:Phih}`, `\label{app:remainders}` → `exactEquilibriumPhi`, `limitEquilibriumPhi`,
+- `Eq. (19)`, `Appendix C` → `exactEquilibriumPhi`, `limitEquilibriumPhi`,
   `normLimitPhi`, `limitEquilibriumPhi_eq_zero_iff`, `normLimitPhi_eq_poly_div`,
   `hasDerivAt_normMomentM`, `hasDerivAt_normMomentX`, `hasDerivAt_normLimitPhi`,
   `normPhiDerivKappa_chiOfSigma_eq`, `normPhiDerivKappa_chiOfSigma_pos`.
@@ -108,10 +107,10 @@ namespace Papers.arxiv_2608_07228
 open Filter Topology
 open scoped BigOperators
 
-/-! ### 1. Scaling-Limit Second Moments (`\eqref{eq:MX}`, Appendix A.4) -/
+/-! ### 1. Scaling-Limit Second Moments (`Eq. (8)`, Appendix A.4) -/
 
 /-- Scaling-limit stationary second moment `M(κ) = Θ K(0) / κ² + s_e / (κ (2 - κ))`
-of the observed state in units of `h²` (`\eqref{eq:MX}`). -/
+of the observed state in units of `h²` (`Eq. (8)`). -/
 noncomputable def scalingMomentM (ΘK₀ s_e κ : ℝ) : ℝ :=
   ΘK₀ / κ ^ 2 + s_e / (κ * (2 - κ))
 
@@ -119,7 +118,7 @@ theorem scalingMomentM_def (ΘK₀ s_e κ : ℝ) :
     scalingMomentM ΘK₀ s_e κ = ΘK₀ / κ ^ 2 + s_e / (κ * (2 - κ)) := by rfl
 
 /-- Scaling-limit stationary lag-one cross-moment `X(κ) = (1 - κ) M(κ) + Θ K(0) / κ`
-of the observed state in units of `h²` (`\eqref{eq:MX}`). -/
+of the observed state in units of `h²` (`Eq. (8)`). -/
 noncomputable def scalingMomentX (ΘK₀ s_e κ : ℝ) : ℝ :=
   (1 - κ) * scalingMomentM ΘK₀ s_e κ + ΘK₀ / κ
 
@@ -263,10 +262,10 @@ theorem scalingMomentM_sq_sub_scalingMomentX_sq_pos {ΘK₀ s_e κ : ℝ}
   rw [hfac]
   exact mul_pos (sq_pos_of_pos hΘ) (normMomentM_sq_sub_normMomentX_sq_pos (div_pos hs hΘ) hκ)
 
-/-! ### 2. Theorem 1: Closed-Form Fixed-Point Law (`\label{thm:chi}`, Appendix A.5) -/
+/-! ### 2. Theorem 1: Closed-Form Fixed-Point Law (`Theorem 1`, Appendix A.5) -/
 
 /-- Closed-form exploration-to-memory ratio `σ(χ) = (2 - χ) (√(4 + χ²) - χ) / (2 χ)`
-as a function of the dimensionless fixed-point loop gain `χ ∈ (0, 2)` (`\eqref{eq:chiclosed}`). -/
+as a function of the dimensionless fixed-point loop gain `χ ∈ (0, 2)` (`Eq. (10)`). -/
 noncomputable def sigmaOfChi (χ : ℝ) : ℝ :=
   (2 - χ) * (Real.sqrt (4 + χ ^ 2) - χ) / (2 * χ)
 
@@ -292,7 +291,7 @@ theorem scalingMoment_fixedPoint_iff_normMoment {ΘK₀ s_e χ : ℝ} (hΘ : ΘK
           mul_right_inj' hΘ2
 
 /-- Algebraic reduction of the normalized fixed-point equation `M² - X² = χ X M` to the
-quadratic-in-`M` equation `χ³ M² - χ (2 - χ) M - 1 = 0` (`\eqref{eq:cubicM}`, Appendix A.5). -/
+quadratic-in-`M` equation `χ³ M² - χ (2 - χ) M - 1 = 0` (`Eq. (17)`, Appendix A.5). -/
 theorem normMoment_fixedPoint_iff_cubicM {σ χ : ℝ} (hχ0 : χ ≠ 0) :
     (normMomentM σ χ) ^ 2 - (normMomentX σ χ) ^ 2 =
       χ * normMomentX σ χ * normMomentM σ χ ↔
@@ -305,8 +304,8 @@ theorem normMoment_fixedPoint_iff_cubicM {σ χ : ℝ} (hχ0 : χ ≠ 0) :
       χ ^ 3 * (normMomentM σ χ) ^ 2 - χ * (2 - χ) * normMomentM σ χ - 1 := by field_simp; ring
   rw [h_id]
 
-/-- Algebraic reduction of `\eqref{eq:cubicM}` to the polynomial fixed-point relation
-`σ χ² (σ + 2 - χ) = (2 - χ)²` (`\eqref{eq:chiclosed}`, Appendix A.5). -/
+/-- Algebraic reduction of `Eq. (17)` to the polynomial fixed-point relation
+`σ χ² (σ + 2 - χ) = (2 - χ)²` (`Eq. (10)`, Appendix A.5). -/
 theorem cubicM_iff_poly_eq {σ χ : ℝ} (hχ : χ ∈ Set.Ioo (0 : ℝ) 2) :
     χ ^ 3 * (normMomentM σ χ) ^ 2 - χ * (2 - χ) * normMomentM σ χ - 1 = 0 ↔
     σ * χ ^ 2 * (σ + 2 - χ) = (2 - χ) ^ 2 := by
@@ -337,7 +336,7 @@ theorem sigmaOfChi_pos {χ : ℝ} (hχ : χ ∈ Set.Ioo (0 : ℝ) 2) : 0 < sigma
   · linarith [hχ.1]
 
 /-- Equivalence between the polynomial fixed-point relation `σ χ² (σ + 2 - χ) = (2 - χ)²` and
-the explicit closed form `σ = σ(χ)` for `σ > 0` and `χ ∈ (0, 2)` (`\eqref{eq:chiclosed}`). -/
+the explicit closed form `σ = σ(χ)` for `σ > 0` and `χ ∈ (0, 2)` (`Eq. (10)`). -/
 theorem poly_eq_iff_eq_sigmaOfChi {σ χ : ℝ} (hσ : 0 < σ) (hχ : χ ∈ Set.Ioo (0 : ℝ) 2) :
     σ * χ ^ 2 * (σ + 2 - χ) = (2 - χ) ^ 2 ↔ σ = sigmaOfChi χ := by
   have hχ1 : 0 < χ := hχ.1
@@ -375,7 +374,7 @@ theorem poly_eq_iff_eq_sigmaOfChi {σ χ : ℝ} (hσ : 0 < σ) (hχ : χ ∈ Set
       rw [h_factor, h, sub_self, mul_zero, zero_mul]
     linarith
 
-/-- Theorem 1 algebraic equivalence (`\label{thm:chi}`): for `Θ K(0) > 0`, `s_e > 0`, and
+/-- Theorem 1 algebraic equivalence (`Theorem 1`): for `Θ K(0) > 0`, `s_e > 0`, and
 `χ ∈ (0, 2)`, the scaling-limit fixed-point equation `M(χ)² - X(χ)² = χ X(χ) M(χ)` holds if
 and only if `s_e / Θ K(0) = σ(χ)`. -/
 theorem scalingMoment_fixedPoint_iff_eq_sigmaOfChi {ΘK₀ s_e χ : ℝ}
@@ -520,7 +519,7 @@ theorem bijOn_sigmaOfChi : Set.BijOn sigmaOfChi (Set.Ioo (0 : ℝ) 2) (Set.Ioi (
   obtain ⟨χ, ⟨hχ, h_eq⟩, -⟩ := existsUnique_chi_of_sigma_pos hσ
   exact ⟨χ, hχ, h_eq⟩
 
-/-- Theorem 1 (`\label{thm:chi}`): for every `Θ K(0) > 0` and `s_e > 0`, the scaling-limit
+/-- Theorem 1: for every `Θ K(0) > 0` and `s_e > 0`, the scaling-limit
 fixed-point equation `M(χ)² - X(χ)² = χ X(χ) M(χ)` has a unique root `χ ∈ (0, 2)`. -/
 theorem existsUnique_scalingMoment_fixedPoint {ΘK₀ s_e : ℝ} (hΘ : 0 < ΘK₀) (hs : 0 < s_e) :
     ∃! χ, χ ∈ Set.Ioo (0 : ℝ) 2 ∧
@@ -560,7 +559,7 @@ theorem chiOfSigma_sigmaOfChi {χ : ℝ} (hχ : χ ∈ Set.Ioo (0 : ℝ) 2) :
   exact strictAntiOn_sigmaOfChi.injOn (chiOfSigma_mem_Ioo hσ) hχ (sigmaOfChi_chiOfSigma hσ)
 
 /-- For `σ > 0`, `χ(σ)` satisfies the polynomial fixed-point identity
-`σ χ(σ)² (σ + 2 - χ(σ)) = (2 - χ(σ))²` (`\eqref{eq:chiclosed}`). -/
+`σ χ(σ)² (σ + 2 - χ(σ)) = (2 - χ(σ))²` (`Eq. (10)`). -/
 theorem chiOfSigma_poly_eq {σ : ℝ} (hσ : 0 < σ) :
     σ * (chiOfSigma σ) ^ 2 * (σ + 2 - chiOfSigma σ) = (2 - chiOfSigma σ) ^ 2 := by
   rw [poly_eq_iff_eq_sigmaOfChi hσ (chiOfSigma_mem_Ioo hσ), sigmaOfChi_chiOfSigma hσ]
@@ -591,7 +590,7 @@ theorem leadingFixedPointGain_half (σ h : ℝ) :
   rw [leadingFixedPointGain_def, leadingFixedPointGain_def]
   ring
 
-/-! ### 3. Asymptotics of `χ(σ)` (`\eqref{eq:asymptotics}`, Appendix A.6) -/
+/-! ### 3. Asymptotics of `χ(σ)` (`Eq. (11)`, Appendix A.6) -/
 
 private lemma one_lt_sqrt_two : (1 : ℝ) < Real.sqrt 2 := by
   rw [← Real.sqrt_one]
@@ -640,7 +639,7 @@ theorem two_sub_chiOfSigma_lt {σ : ℝ} (hσ : 0 < σ) :
     nlinarith [one_lt_sqrt_two]
   nlinarith
 
-/-- Quantitative low-exploration `O(σ²)` remainder bound (`\eqref{eq:asymptotics}` first formula):
+/-- Quantitative low-exploration `O(σ²)` remainder bound (`Eq. (11)` first formula):
 for every `σ > 0`, `0 < χ(σ) - (2 - (2 √2 + 2) σ) ≤ 4 (2 √2 + 3) σ²`. -/
 theorem abs_chiOfSigma_sub_lowExploration_le {σ : ℝ} (hσ : 0 < σ) :
     |chiOfSigma σ - (2 - (2 * Real.sqrt 2 + 2) * σ)| ≤
@@ -697,7 +696,7 @@ theorem tendsto_chiOfSigma_zero :
   · filter_upwards [self_mem_nhdsWithin] with σ hσ
     exact chiOfSigma_lt_two hσ
 
-/-- Low-exploration first-order slope (`\eqref{eq:asymptotics}`, Appendix A.6):
+/-- Low-exploration first-order slope (`Eq. (11)`, Appendix A.6):
 as `σ → 0⁺`, `(2 - χ(σ)) / σ → 2 √2 + 2`. -/
 theorem tendsto_two_sub_chiOfSigma_div_sigma_zero :
     Tendsto (fun σ ↦ (2 - chiOfSigma σ) / σ) (nhdsWithin 0 (Set.Ioi 0))
@@ -752,7 +751,7 @@ theorem chiOfSigma_lt_two_div {σ : ℝ} (hσ : 0 < σ) : chiOfSigma σ < 2 / σ
   have h_sum_pos : 0 < 2 + σ * chiOfSigma σ := by positivity
   rw [lt_div_iff₀ hσ]; nlinarith
 
-/-- Quantitative high-exploration `O(σ⁻²)` remainder bound (`\eqref{eq:asymptotics}` second
+/-- Quantitative high-exploration `O(σ⁻²)` remainder bound (`Eq. (11)` second
 formula): for every `σ > 0`, `0 < 2 / σ - χ(σ) ≤ 8 / σ²`. -/
 theorem abs_chiOfSigma_sub_highExploration_le {σ : ℝ} (hσ : 0 < σ) :
     |chiOfSigma σ - 2 / σ| ≤ 8 / σ ^ 2 := by
@@ -786,7 +785,7 @@ theorem abs_chiOfSigma_sub_highExploration_le {σ : ℝ} (hσ : 0 < σ) :
   rw [abs_sub_comm, abs_of_pos (sub_pos.mpr h_lt), le_div_iff₀ (sq_pos_of_pos hσ)]
   exact h_diff_le
 
-/-- High-exploration limit (`\eqref{eq:asymptotics}`, Appendix A.6):
+/-- High-exploration limit (`Eq. (11)`, Appendix A.6):
 as `σ → +∞`, `σ χ(σ) → 2`. -/
 theorem tendsto_sigma_mul_chiOfSigma_atTop :
     Tendsto (fun σ ↦ σ * chiOfSigma σ) atTop (nhds 2) := by
@@ -808,7 +807,7 @@ theorem tendsto_sigma_mul_chiOfSigma_atTop :
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with σ hσ
     linarith [(lt_div_iff₀ hσ).mp (chiOfSigma_lt_two_div hσ)]
 
-/-! ### 4. Corollary 1 (`\label{cor:multimode}`) -/
+/-! ### 4. Corollary 1 -/
 
 /-- Multi-mode sum of individual scaling moments reduces to `scalingMomentM` with total
 zero-lag kernel intensity `K(0) = ∑ i ∈ s, c_i e^{-γ_i · 0} = ∑ i ∈ s, c_i`
@@ -820,7 +819,7 @@ theorem multimode_scalingMomentM_sum_eq {ι : Type*} (s : Finset ι) (c γ : ι 
   rw [scalingMomentM_def]
   simp only [mul_zero, Real.exp_zero, mul_one, div_eq_mul_inv, ← Finset.sum_mul, ← Finset.mul_sum]
 
-/-- Corollary 1 (`\label{cor:multimode}`): any two multi-mode exponential kernels
+/-- Corollary 1: any two multi-mode exponential kernels
 `K₁(τ) = ∑ i ∈ s₁, c₁_i e^{-γ₁_i τ}` and `K₂(τ) = ∑ j ∈ s₂, c₂_j e^{-γ₂_j τ}` with equal
 zero-lag intensity `∑ i ∈ s₁, c₁_i = ∑ j ∈ s₂, c₂_j` produce identical scaling-limit
 second moments `M(κ)`, `X(κ)` and identical fixed-point root `χ(s_e / (Θ K(0)))`,
@@ -836,9 +835,9 @@ theorem multimode_fixedPoint_invariant_of_sum_eq {ι₁ ι₂ : Type*}
       chiOfSigma (s_e / (Θ * ∑ j ∈ s₂, c₂ j * Real.exp (-γ₂ j * 0))) := by
   simp only [mul_zero, Real.exp_zero, mul_one, hsum, and_self]
 
-/-! ### 5. Equilibrium Function, Exact Derivatives, and Root Simplicity (`\eqref{eq:Phih}`) -/
+/-! ### 5. Equilibrium Function, Exact Derivatives, and Root Simplicity (`Eq. (19)`) -/
 
-/-- Exact finite-sampling-period equilibrium function `Φ_h(κ)` (`\eqref{eq:Phih}`, Appendix C)
+/-- Exact finite-sampling-period equilibrium function `Φ_h(κ)` (`Eq. (19)`, Appendix C)
 for the exogenous-disturbance variant, with discount factor `β = exp(-ρ h)`. -/
 noncomputable def exactEquilibriumPhi (ρ q r h κ Mhat Xhat : ℝ) : ℝ :=
   κ * (Mhat ^ 2 - Real.exp (-ρ * h) * Xhat ^ 2) -
@@ -1105,7 +1104,7 @@ theorem normPhiDerivKappa_chiOfSigma_pos {σ : ℝ} (hσ : 0 < σ) :
   have h_den : 0 < χ ^ 3 * (2 - χ) ^ 2 := by positivity
   exact div_pos h_num h_den
 
-/-! ### 6. Stationary Lyapunov Scaling Limit (Appendix A.4, `\eqref{eq:MX}`) -/
+/-! ### 6. Stationary Lyapunov Scaling Limit (Appendix A.4, `Eq. (8)`) -/
 
 /-- Exact leading-order `2 × 2` stationary Lyapunov solve: from the linear system
 `cov_vz * κ = h * Θ * c`,

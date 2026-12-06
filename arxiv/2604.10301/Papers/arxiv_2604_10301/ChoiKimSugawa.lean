@@ -57,7 +57,7 @@ elementary quadratic optimization without trigonometric parameterization.
 
 ## Source correspondence
 
-* Lemma 3.2 (`\label{lemma2}`, `Bern_Con_quad.tex`, lines 487–520; citing Choi–Kim–Sugawa 2007,
+* Lemma 3.2 (`Bern_Con_quad.tex`, lines 487–520; citing Choi–Kim–Sugawa 2007,
   Lemma 2.3): `choiKimSugawaObj`, `choiKimSugawaY`, `choiKimSugawaR`,
   `choiKimSugawaY_of_mul_nonneg`, `choiKimSugawaY_of_mul_neg`.
 

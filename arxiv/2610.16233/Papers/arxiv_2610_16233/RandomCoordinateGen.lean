@@ -58,7 +58,7 @@ Information-Theoretic View of Hallucination* (`arXiv:2610.16233v1`) under standa
 * `CMI_framework.tex`:
   `abs_expectedGenErrorRV_le_sqrt_randomCoordinate`,
   `abs_expectedGenError_supersample_le_sqrt_randomCoordinate`.
-* `Appendix.tex` (`\label{thm:random-coordinate-full}`, Lines 130–217):
+* `Appendix.tex` (Theorem D.1, Lines 130–217):
   `integral_empiricalRisk_eq_cond_prod`, `integral_heldOutRisk_eq_cond_prod`,
   `binaryWeightedJSDiv_expectedRisks_le_condMutualInfoRV_coord`,
   `randomCoordinateCMI_eq_average`, `randomCoordinateCMIReal_eq_average`,
@@ -89,6 +89,7 @@ private lemma isProbabilityMeasure_uniformOn_univ (N : ℕ) [NeZero N] :
 /-- Random-coordinate selector-density CMI: $I_P(U_J; T_J \mid \tilde Z, J)$, where
 $J \sim \mathrm{Unif}([N])$ is drawn independently of $(\tilde Z, K, W)$ on `Ω × Fin N`,
 $U_J = \mathbf{1}\{J \in K\}$, and $T_J = q(W, \tilde Z_J)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def randomCoordinateCMI {N n : ℕ} [NeZero N]
     [MeasurableSpace E] [StandardBorelSpace E] [Nonempty E]
     (q : W → Z → E) (W_rv : Ω → W) (U_rv : Ω → Selector N n) (Z_tilde : Ω → (Fin N → Z))
@@ -117,6 +118,7 @@ theorem randomCoordinateCMI_def {N n : ℕ} [NeZero N]
         (P.prod (uniformOn (Set.univ : Set (Fin N)))) := by rfl
 
 /-- Real-valued random-coordinate CMI `(randomCoordinateCMI q W_rv U_rv Z_tilde P).toReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def randomCoordinateCMIReal {N n : ℕ} [NeZero N]
     [MeasurableSpace E] [StandardBorelSpace E] [Nonempty E]
     (q : W → Z → E) (W_rv : Ω → W) (U_rv : Ω → Selector N n) (Z_tilde : Ω → (Fin N → Z))

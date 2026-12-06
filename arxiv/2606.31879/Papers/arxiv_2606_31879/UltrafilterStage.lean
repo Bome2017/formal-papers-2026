@@ -18,7 +18,7 @@ public import PaperLib.Order.Filter.BoundedUltralimit
 
 This module provides the countably incomplete ultrafilter machinery and greatest-stage selector
 along antitone chains of sets with empty countable intersection used in Section 6
-(`\label{sec:saturation}`, `AiML.tex:1104-1243`) of Jim de Groot, João Marcos, and Rodrigo
+(`AiML.tex:1104-1243`) of Jim de Groot, João Marcos, and Rodrigo
 Stefanes, *"Intuitionistic K is a Bisimulation-Invariant Fragment of Intuitionistic First-Order
 Logic"* (`arXiv:2606.31879v1`, EPTCS 447, 2026, pp. 464–483), reusing `Ultrafilter.IsFree`,
 `Ultrafilter.isFree_hyperfilter`, and `Ultrafilter.isFree_iff_compl_mem_of_finite` from

@@ -45,7 +45,7 @@ complementation spectral duality, and the forward implication from `IsThresholdG
   `conjDegSpectrumMultiset_of_connected`
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Polynomial
 
@@ -58,6 +58,7 @@ section LaplacianAndConjugateSpectrum
 variable {V : Type*} [Fintype V]
 
 /-- The multiset of real eigenvalues (counted with multiplicity) of `G.lapMatrix ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def laplacianSpectrumMultiset (G : SimpleGraph V) [DecidableRel G.Adj] :
     Multiset ℝ :=
   let _ := Classical.decEq V
@@ -85,7 +86,9 @@ theorem laplacianSpectrumMultiset_eq_roots_charpoly [DecidableEq V]
 /-- The conjugate degree spectrum multiset of `G`, consisting of `0` with multiplicity
 `Fintype.card V - (degreeDiagram G).rowLen 0` together with the conjugate degree sequence
 `(degreeDiagram G).transpose.rowLens`. -/
-noncomputable def conjDegSpectrumMultiset (G : SimpleGraph V) [DecidableRel G.Adj] : Multiset ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def conjDegSpectrumMultiset
+    (G : SimpleGraph V) [DecidableRel G.Adj] : Multiset ℝ :=
   Multiset.replicate (Fintype.card V - (degreeDiagram G).rowLen 0) (0 : ℝ) +
     ((degreeDiagram G).transpose.rowLens : Multiset ℕ).map Nat.cast
 
@@ -97,6 +100,7 @@ theorem conjDegSpectrumMultiset_def (G : SimpleGraph V) [DecidableRel G.Adj] :
 
 /-- Characterization (iv) of threshold graphs: the Laplacian spectrum multiset coincides with
 `conjDegSpectrumMultiset G`. -/
+@[expose, nolint defsWithUnderscore]
 def HasConjugateLaplacianSpectrum (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   laplacianSpectrumMultiset G = conjDegSpectrumMultiset G
 

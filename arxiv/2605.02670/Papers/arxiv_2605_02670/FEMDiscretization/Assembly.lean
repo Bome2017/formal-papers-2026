@@ -24,8 +24,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Metric-Graph $P_1$ Mass and Stiffness Matrices, Edge Assembly, and Stencil Formulas
 
 Formalization of the consistent and lumped mass matrices, stiffness matrix, shifted FEM operators,
-exact 1D cell integration, general edge-sum assembly, and closed-form §3.2 stencil formulas (6)–(10)
-and (15)–(19) from `arXiv:2605.02670`.
+exact 1D cell integration, general edge-sum assembly, and closed-form §3.2 stencil formulas
+(9)–(13) and (17)–(21) from `arXiv:2605.02670v1`.
 
 ## Main declarations
 
@@ -52,12 +52,12 @@ and (15)–(19) from `arXiv:2605.02670`.
 ## Source correspondence
 
 * `main.tex`:
-  * Section 2.4 (`\label{eq:spde_approx_fem}`–`\label{eq:wh_def}`),
-    Section 2.5 (Mass Lumping),
-    Section 3.2 (Phase 2: Global Setup, formulas `(6)`–`(10)` and `(15)`–`(19)`).
+  * Section 2.4 (Eqs. (5)–(7), lines 167–202),
+    Section 2.5 (Mass Lumping, lines 204–207),
+    Section 3.2 (Phase 2: Global Setup, formulas (9)–(13) and (17)–(21), lines 228–258).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -74,6 +74,7 @@ variable {V BEdge : Type*} (G : MetricGraph V BEdge Empty) [Fintype BEdge]
 
 /-- Continuous gradient Dirichlet bilinear form
 $a_\Gamma(u, w) = \langle u', w' \rangle_{L^2(\Gamma)}$ on `G.FormDomain ∅`. -/
+@[expose, nolint defsWithUnderscore]
 def graphGradBilin : G.FormDomain ∅ →ₗ[ℝ] G.FormDomain ∅ →ₗ[ℝ] ℝ :=
   LinearMap.mk₂ ℝ
     (fun u w ↦ ⟪FormDomain.toDerivL2 u, FormDomain.toDerivL2 w⟫_ℝ)
@@ -101,7 +102,7 @@ variable {V BEdge : Type*} [DecidableEq V] [DecidableEq BEdge]
 
 /-- Consistent $P_1$ mass matrix $M_{ab} = \langle \phi_b, \phi_a \rangle_{L^2(\Gamma)}$ built as
 `Matrix.gramMass` of `FormDomain.toL2` on `globalHatForm G n hn`. -/
-def consistentMassMatrix [Fintype BEdge] :
+@[expose, nolint defsWithUnderscore] def consistentMassMatrix [Fintype BEdge] :
     Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ :=
   Matrix.gramMass (FormDomain.toL2 (G := G) (D := ∅)).toLinearMap (globalHatForm G n hn)
 
@@ -124,7 +125,7 @@ theorem isSymm_consistentMassMatrix [Fintype BEdge] :
 
 /-- Global $P_1$ stiffness matrix $G_{ab} = \langle \phi_b', \phi_a' \rangle_{L^2(\Gamma)}$ built
 as `Matrix.galerkinStiffness` of `graphGradBilin G` on `globalHatForm G n hn`. -/
-def graphStiffnessMatrix [Fintype BEdge] :
+@[expose, nolint defsWithUnderscore] def graphStiffnessMatrix [Fintype BEdge] :
     Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ :=
   Matrix.galerkinStiffness (graphGradBilin G) (globalHatForm G n hn)
 
@@ -145,7 +146,7 @@ theorem isSymm_graphStiffnessMatrix [Fintype BEdge] :
   Matrix.isSymm_galerkinStiffness _ (graphGradBilin_symm G)
 
 /-- Row-sum lumped mass matrix $M^{\mathrm{lumped}} = \mathrm{diag}(\sum_b M_{ab})$. -/
-def lumpedMassMatrix [Fintype V] [Fintype BEdge] :
+@[expose, nolint defsWithUnderscore] def lumpedMassMatrix [Fintype V] [Fintype BEdge] :
     Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ :=
   Matrix.diagonal fun a ↦ ∑ b, consistentMassMatrix G n hn a b
 
@@ -161,7 +162,7 @@ theorem lumpedMassMatrix_apply_self [Fintype V] [Fintype BEdge]
   rw [lumpedMassMatrix_def, Matrix.diagonal_apply_eq]
 
 /-- Shifted consistent FEM operator $A^{(l)} = c_I M + c_L G$ from Section 2.4. -/
-def femLinearMatrix [Fintype BEdge] (cI cL : ℝ) :
+@[expose, nolint defsWithUnderscore] def femLinearMatrix [Fintype BEdge] (cI cL : ℝ) :
     Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ :=
   cI • consistentMassMatrix G n hn + cL • graphStiffnessMatrix G n hn
 
@@ -172,6 +173,7 @@ theorem femLinearMatrix_def [Fintype BEdge] (cI cL : ℝ) :
 
 /-- Shifted lumped-mass FEM operator
 $A_{\mathrm{lumped}}^{(l)} = c_I M^{\mathrm{lumped}} + c_L G$. -/
+@[expose, nolint defsWithUnderscore]
 def femLumpedLinearMatrix [Fintype V] [Fintype BEdge] (cI cL : ℝ) :
     Matrix (GraphMeshNode V BEdge n) (GraphMeshNode V BEdge n) ℝ :=
   cI • lumpedMassMatrix G n hn + cL • graphStiffnessMatrix G n hn
@@ -394,7 +396,7 @@ end CellIntegrals
 section EdgeAssembly
 
 /-- Closed-form 1D $P_1$ consistent mass entry on a uniform `m`-cell mesh of step `h`. -/
-def edgeMassEntry (h : ℝ) (m : ℕ) (j l : Fin (m + 1)) : ℝ :=
+@[expose, nolint defsWithUnderscore] def edgeMassEntry (h : ℝ) (m : ℕ) (j l : Fin (m + 1)) : ℝ :=
   if j = l then if j.1 = 0 ∨ j.1 = m then h / 3 else 2 * h / 3
   else if j.1 + 1 = l.1 ∨ l.1 + 1 = j.1 then h / 6
   else 0
@@ -413,6 +415,7 @@ theorem edgeMassEntry_nonneg {h : ℝ} (hh : 0 ≤ h) (m : ℕ) (j l : Fin (m + 
   split_ifs <;> linarith
 
 /-- Closed-form 1D $P_1$ stiffness entry on a uniform `m`-cell mesh of step `h`. -/
+@[expose, nolint defsWithUnderscore]
 def edgeStiffnessEntry (h : ℝ) (m : ℕ) (j l : Fin (m + 1)) : ℝ :=
   if j = l then if j.1 = 0 ∨ j.1 = m then 1 / h else 2 / h
   else if j.1 + 1 = l.1 ∨ l.1 + 1 = j.1 then -(1 / h)
@@ -507,6 +510,7 @@ theorem sum_edgeMassEntry_row (h : ℝ) {m : ℕ} (hm : 1 ≤ m) (j : Fin (m + 1
       ring
 
 /-- Local two-node cell contribution `(cDiag, cOff)` for cell `k` of a uniform `m`-cell mesh. -/
+@[expose, nolint defsWithUnderscore]
 def cellPairSum (cDiag cOff : ℝ) {m : ℕ} (k : Fin m) (j l : Fin (m + 1)) : ℝ :=
   (if j = k.castSucc ∧ l = k.castSucc then cDiag else 0) +
   (if j = k.succ ∧ l = k.succ then cDiag else 0) +
@@ -936,6 +940,7 @@ end EdgeAssembly
 section StencilFormulas
 
 /-- Underlying bounded edge of an incident half-edge at a vertex on a rayless metric graph. -/
+@[expose, nolint defsWithUnderscore]
 def halfEdgeBEdge {V BEdge : Type*} {G : MetricGraph V BEdge Empty} {v : V} :
     G.IncidHalfEdge v → BEdge
   | .outEdge e _ => e
@@ -944,7 +949,7 @@ def halfEdgeBEdge {V BEdge : Type*} {G : MetricGraph V BEdge Empty} {v : V} :
 
 /-- Fintype instance on `G.IncidHalfEdge v` for rayless graphs with finitely many edges and
 decidable vertex equality. -/
-noncomputable scoped instance instFintypeIncidHalfEdge
+@[nolint defsWithUnderscore] noncomputable scoped instance instFintypeIncidHalfEdge
     {V BEdge : Type*} [Fintype BEdge] [DecidableEq V]
     {G : MetricGraph V BEdge Empty} {v : V} : Fintype (G.IncidHalfEdge v) :=
   Fintype.ofEquiv _ (G.incidHalfEdgeEquivSum v).symm
@@ -1001,6 +1006,7 @@ theorem sum_incidHalfEdge_halfEdgeBEdge_eq_filter {V BEdge : Type*} [Fintype BEd
 
 /-- Adjacency predicate on `GraphMeshNode V BEdge n` capturing whether two distinct nodes share a
 mesh cell when `∀ e, 2 ≤ n e`. -/
+@[expose, nolint defsWithUnderscore]
 def MeshAdjacent {V BEdge : Type*} (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ)
     (a b : GraphMeshNode V BEdge n) : Prop :=
   match a, b with
@@ -1239,7 +1245,8 @@ private lemma nodeEdgeSum_vertex_interior_adj {V BEdge : Type*} [Fintype BEdge] 
 variable {V BEdge : Type*} [Fintype BEdge] [DecidableEq V] [DecidableEq BEdge]
   (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e)
 
-/-- Formula (6) of §3.2: diagonal entry of `consistentMassMatrix` at an interior node. -/
+/-- Formula (9) of §3.2 (`main.tex:229`): diagonal entry of `consistentMassMatrix` at an
+interior node. -/
 theorem consistentMassMatrix_interior_self (e : BEdge) (i : Fin (n e - 1)) :
     consistentMassMatrix G n hn (Sum.inr ⟨e, i⟩) (Sum.inr ⟨e, i⟩) =
       2 * localMeshStep G n e / 3 := by
@@ -1252,8 +1259,8 @@ theorem consistentMassMatrix_interior_self (e : BEdge) (i : Fin (n e - 1)) :
     have := i.isLt; exact by dsimp; omega
   rw [edgeMassEntry, ite_eq_left rfl, ite_eq_right (not_or.mpr ⟨h1, h2⟩)]
 
-/-- Formula (7) of §3.2: off-diagonal entry of `consistentMassMatrix` between adjacent interior
-nodes on the same edge. -/
+/-- Formula (10) of §3.2 (`main.tex:230`): off-diagonal entry of `consistentMassMatrix` between
+adjacent interior nodes on the same edge. -/
 theorem consistentMassMatrix_interior_adj (e : BEdge) {i₁ i₂ : Fin (n e - 1)}
     (hadj : i₁.1 + 1 = i₂.1 ∨ i₂.1 + 1 = i₁.1) :
     consistentMassMatrix G n hn (Sum.inr ⟨e, i₁⟩) (Sum.inr ⟨e, i₂⟩) =
@@ -1272,8 +1279,8 @@ theorem consistentMassMatrix_interior_adj (e : BEdge) {i₁ i₂ : Fin (n e - 1)
     dsimp; omega
   rw [edgeMassEntry, ite_eq_right hne, ite_eq_left hk_adj]
 
-/-- Formula (8) of §3.2: diagonal entry of `consistentMassMatrix` at a vertex `v` when
-`∀ e, 2 ≤ n e` (valid for any multigraph, including self-loops via `G.IncidHalfEdge v`). -/
+/-- Formula (11) of §3.2 (`main.tex:231`): diagonal entry of `consistentMassMatrix` at a vertex
+`v` when `∀ e, 2 ≤ n e` (valid for any multigraph, including self-loops via `G.IncidHalfEdge v`). -/
 theorem consistentMassMatrix_vertex_self (hn2 : ∀ e, 2 ≤ n e) (v : V) :
     consistentMassMatrix G n hn (Sum.inl v) (Sum.inl v) =
       ∑ h : G.IncidHalfEdge v, localMeshStep G n (halfEdgeBEdge h) / 3 := by
@@ -1297,7 +1304,8 @@ theorem consistentMassMatrix_vertex_self (hn2 : ∀ e, 2 ≤ n e) (v : V) :
     exact ⟨by simp [edgeMassEntry, h0neL, h1n, hn0],
       by simp [edgeMassEntry, h0neL.symm, h1n, hn0]⟩
 
-/-- Formula (8) of §3.2 in filtered-edge form when `∀ e, G.src e ≠ G.tgt e` and `∀ e, 2 ≤ n e`. -/
+/-- Formula (11) of §3.2 (`main.tex:231`) in filtered-edge form when `∀ e, G.src e ≠ G.tgt e`
+and `∀ e, 2 ≤ n e`. -/
 theorem consistentMassMatrix_vertex_self_filter (hnoloop : ∀ e, G.src e ≠ G.tgt e)
     (hn2 : ∀ e, 2 ≤ n e) (v : V) :
     consistentMassMatrix G n hn (Sum.inl v) (Sum.inl v) =
@@ -1306,8 +1314,8 @@ theorem consistentMassMatrix_vertex_self_filter (hnoloop : ∀ e, G.src e ≠ G.
   rw [consistentMassMatrix_vertex_self G n hn hn2 v]
   exact sum_incidHalfEdge_halfEdgeBEdge_eq_filter G hnoloop v (fun e ↦ localMeshStep G n e / 3)
 
-/-- Formula (9) of §3.2: off-diagonal entry of `consistentMassMatrix` between a vertex `v` and an
-adjacent interior node `i` on edge `e` (under `G.src e ≠ G.tgt e`). -/
+/-- Formula (12) of §3.2 (`main.tex:232`): off-diagonal entry of `consistentMassMatrix` between a
+vertex `v` and an adjacent interior node `i` on edge `e` (under `G.src e ≠ G.tgt e`). -/
 theorem consistentMassMatrix_vertex_interior_adj (hnoloop : ∀ e, G.src e ≠ G.tgt e)
     (v : V) (e : BEdge) (i : Fin (n e - 1))
     (hadj : (G.src e = v ∧ i.1 = 0) ∨ (G.tgt e = v ∧ i.1 + 2 = n e)) :
@@ -1334,7 +1342,7 @@ theorem consistentMassMatrix_vertex_interior_adj (hnoloop : ∀ e, G.src e ≠ G
         (Fin.last (n e)).1 := by right; dsimp; omega
     rw [ite_eq_right hne_src, edgeMassEntry, ite_eq_right hne, ite_eq_left hk_adj]
 
-/-- Symmetric form of Formula (9) of §3.2 (`M_{i, v} = h_e / 6`). -/
+/-- Symmetric form of Formula (12) of §3.2 (`main.tex:232`, `M_{i, v} = h_e / 6`). -/
 theorem consistentMassMatrix_interior_vertex_adj (hnoloop : ∀ e, G.src e ≠ G.tgt e)
     (v : V) (e : BEdge) (i : Fin (n e - 1))
     (hadj : (G.src e = v ∧ i.1 = 0) ∨ (G.tgt e = v ∧ i.1 + 2 = n e)) :
@@ -1343,8 +1351,8 @@ theorem consistentMassMatrix_interior_vertex_adj (hnoloop : ∀ e, G.src e ≠ G
   rw [(isSymm_consistentMassMatrix G n hn).apply]
   exact consistentMassMatrix_vertex_interior_adj G n hn hnoloop v e i hadj
 
-/-- Formula (10) of §3.2: `consistentMassMatrix G n hn a b = 0` whenever `a ≠ b` are not adjacent
-in the mesh (for any multigraph with `∀ e, 2 ≤ n e`). -/
+/-- Formula (13) of §3.2 (`main.tex:233`): `consistentMassMatrix G n hn a b = 0` whenever `a ≠ b`
+are not adjacent in the mesh (for any multigraph with `∀ e, 2 ≤ n e`). -/
 theorem consistentMassMatrix_eq_zero_of_not_adjacent (hn2 : ∀ e, 2 ≤ n e)
     {a b : GraphMeshNode V BEdge n} (hne : a ≠ b) (hnot : ¬ MeshAdjacent G n a b) :
     consistentMassMatrix G n hn a b = 0 := by
@@ -1357,7 +1365,8 @@ theorem consistentMassMatrix_eq_zero_of_not_adjacent (hn2 : ∀ e, 2 ≤ n e)
     · simp [hlb]
   · simp [hja]
 
-/-- Formula (15) of §3.2: diagonal entry of `graphStiffnessMatrix` at an interior node. -/
+/-- Formula (17) of §3.2 (`main.tex:253`): diagonal entry of `graphStiffnessMatrix` at an
+interior node. -/
 theorem graphStiffnessMatrix_interior_self (e : BEdge) (i : Fin (n e - 1)) :
     graphStiffnessMatrix G n hn (Sum.inr ⟨e, i⟩) (Sum.inr ⟨e, i⟩) =
       2 / localMeshStep G n e := by
@@ -1370,8 +1379,8 @@ theorem graphStiffnessMatrix_interior_self (e : BEdge) (i : Fin (n e - 1)) :
     have := i.isLt; exact by dsimp; omega
   rw [edgeStiffnessEntry, ite_eq_left rfl, ite_eq_right (not_or.mpr ⟨h1, h2⟩)]
 
-/-- Formula (16) of §3.2: off-diagonal entry of `graphStiffnessMatrix` between adjacent interior
-nodes on the same edge. -/
+/-- Formula (18) of §3.2 (`main.tex:254`): off-diagonal entry of `graphStiffnessMatrix` between
+adjacent interior nodes on the same edge. -/
 theorem graphStiffnessMatrix_interior_adj (e : BEdge) {i₁ i₂ : Fin (n e - 1)}
     (hadj : i₁.1 + 1 = i₂.1 ∨ i₂.1 + 1 = i₁.1) :
     graphStiffnessMatrix G n hn (Sum.inr ⟨e, i₁⟩) (Sum.inr ⟨e, i₂⟩) =
@@ -1390,8 +1399,8 @@ theorem graphStiffnessMatrix_interior_adj (e : BEdge) {i₁ i₂ : Fin (n e - 1)
     dsimp; omega
   rw [edgeStiffnessEntry, ite_eq_right hne, ite_eq_left hk_adj]
 
-/-- Formula (17) of §3.2: diagonal entry of `graphStiffnessMatrix` at a vertex `v` when
-`∀ e, 2 ≤ n e` (valid for any multigraph, including self-loops via `G.IncidHalfEdge v`). -/
+/-- Formula (19) of §3.2 (`main.tex:255`): diagonal entry of `graphStiffnessMatrix` at a vertex
+`v` when `∀ e, 2 ≤ n e` (valid for any multigraph, including self-loops via `G.IncidHalfEdge v`). -/
 theorem graphStiffnessMatrix_vertex_self (hn2 : ∀ e, 2 ≤ n e) (v : V) :
     graphStiffnessMatrix G n hn (Sum.inl v) (Sum.inl v) =
       ∑ h : G.IncidHalfEdge v, 1 / localMeshStep G n (halfEdgeBEdge h) := by
@@ -1415,8 +1424,8 @@ theorem graphStiffnessMatrix_vertex_self (hn2 : ∀ e, 2 ≤ n e) (v : V) :
     exact ⟨by simp [edgeStiffnessEntry, h0neL, h1n, hn0],
       by simp [edgeStiffnessEntry, h0neL.symm, h1n, hn0]⟩
 
-/-- Formula (17) of §3.2 in filtered-edge form when `∀ e, G.src e ≠ G.tgt e` and
-`∀ e, 2 ≤ n e`. -/
+/-- Formula (19) of §3.2 (`main.tex:255`) in filtered-edge form when `∀ e, G.src e ≠ G.tgt e`
+and `∀ e, 2 ≤ n e`. -/
 theorem graphStiffnessMatrix_vertex_self_filter (hnoloop : ∀ e, G.src e ≠ G.tgt e)
     (hn2 : ∀ e, 2 ≤ n e) (v : V) :
     graphStiffnessMatrix G n hn (Sum.inl v) (Sum.inl v) =
@@ -1425,8 +1434,8 @@ theorem graphStiffnessMatrix_vertex_self_filter (hnoloop : ∀ e, G.src e ≠ G.
   rw [graphStiffnessMatrix_vertex_self G n hn hn2 v]
   exact sum_incidHalfEdge_halfEdgeBEdge_eq_filter G hnoloop v (fun e ↦ 1 / localMeshStep G n e)
 
-/-- Formula (18) of §3.2: off-diagonal entry of `graphStiffnessMatrix` between a vertex `v` and
-an adjacent interior node `i` on edge `e` (under `G.src e ≠ G.tgt e`). -/
+/-- Formula (20) of §3.2 (`main.tex:256`): off-diagonal entry of `graphStiffnessMatrix` between a
+vertex `v` and an adjacent interior node `i` on edge `e` (under `G.src e ≠ G.tgt e`). -/
 theorem graphStiffnessMatrix_vertex_interior_adj (hnoloop : ∀ e, G.src e ≠ G.tgt e)
     (v : V) (e : BEdge) (i : Fin (n e - 1))
     (hadj : (G.src e = v ∧ i.1 = 0) ∨ (G.tgt e = v ∧ i.1 + 2 = n e)) :
@@ -1453,7 +1462,7 @@ theorem graphStiffnessMatrix_vertex_interior_adj (hnoloop : ∀ e, G.src e ≠ G
         (Fin.last (n e)).1 := by right; dsimp; omega
     rw [ite_eq_right hne_src, edgeStiffnessEntry, ite_eq_right hne, ite_eq_left hk_adj]
 
-/-- Symmetric form of Formula (18) of §3.2 (`G_{i, v} = -1 / h_e`). -/
+/-- Symmetric form of Formula (20) of §3.2 (`main.tex:256`, `G_{i, v} = -1 / h_e`). -/
 theorem graphStiffnessMatrix_interior_vertex_adj (hnoloop : ∀ e, G.src e ≠ G.tgt e)
     (v : V) (e : BEdge) (i : Fin (n e - 1))
     (hadj : (G.src e = v ∧ i.1 = 0) ∨ (G.tgt e = v ∧ i.1 + 2 = n e)) :
@@ -1462,8 +1471,8 @@ theorem graphStiffnessMatrix_interior_vertex_adj (hnoloop : ∀ e, G.src e ≠ G
   rw [(isSymm_graphStiffnessMatrix G n hn).apply]
   exact graphStiffnessMatrix_vertex_interior_adj G n hn hnoloop v e i hadj
 
-/-- Formula (19) of §3.2: `graphStiffnessMatrix G n hn a b = 0` whenever `a ≠ b` are not adjacent
-in the mesh (for any multigraph with `∀ e, 2 ≤ n e`). -/
+/-- Formula (21) of §3.2 (`main.tex:257`): `graphStiffnessMatrix G n hn a b = 0` whenever `a ≠ b`
+are not adjacent in the mesh (for any multigraph with `∀ e, 2 ≤ n e`). -/
 theorem graphStiffnessMatrix_eq_zero_of_not_adjacent (hn2 : ∀ e, 2 ≤ n e)
     {a b : GraphMeshNode V BEdge n} (hne : a ≠ b) (hnot : ¬ MeshAdjacent G n a b) :
     graphStiffnessMatrix G n hn a b = 0 := by

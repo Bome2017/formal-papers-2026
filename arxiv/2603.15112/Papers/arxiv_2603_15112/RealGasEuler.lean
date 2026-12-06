@@ -419,7 +419,8 @@ theorem kineticEnergySecondaryStructure_cq {d : ℕ} {U : Set (EuclideanSpace �
     (kineticEnergySecondaryStructure hU hρ hp).cq i = fun u ↦ consVelocity u i := by rfl
 
 /-- Any `C^1` solution of the real-gas Euler equations satisfies the kinetic-energy balance law
-`\label{eq:kinencl}`: `∂_t k + ∑_i ∂_{x_i}(k v_i) + ∑_i v_i ∂_{x_i} p = 0`. -/
+(Eq. (34), `shortened_sections/fluxes.tex:27`):
+`∂_t k + ∑_i ∂_{x_i}(k v_i) + ∑_i v_i ∂_{x_i} p = 0`. -/
 theorem kineticEnergy_balance_law {d : ℕ} {U : Set (EuclideanSpace ℝ (Fin (d + 2)))}
     (hU : IsOpen U) (hρ : ∀ u ∈ U, consDensity u ≠ 0)
     {p : EuclideanSpace ℝ (Fin (d + 2)) → ℝ} (hp : ContDiffOn ℝ 1 p U)
@@ -897,7 +898,7 @@ theorem realGasEntropy_primal_compat {d : ℕ}
   field_simp [hρu, hTu]; ring
 
 /-- Any `C^1` solution of the real-gas Euler equations satisfies the entropy conservation law
-`\label{eq:entcl}`: `∂_t s + ∑_i ∂_{x_i}(s v_i) = 0`. -/
+(Eq. (35), `shortened_sections/fluxes.tex:32`): `∂_t s + ∑_i ∂_{x_i}(s v_i) = 0`. -/
 theorem realGasEntropy_conservation_law {d : ℕ}
     {U : Set (EuclideanSpace ℝ (Fin (d + 2)))} {TSet : Set (EuclideanSpace ℝ (Fin 2))}
     (hU : IsOpen U) (hTSet : IsOpen TSet)

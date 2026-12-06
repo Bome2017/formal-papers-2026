@@ -52,17 +52,19 @@ Conjecture modulo $2^p+2^q$"* (`arXiv:2601.06208v1`):
 ## Source correspondence
 
 - `Bouhamidi_ArXiv.tex` (`arXiv:2601.06208v1`, Section 1):
-  - `\label{CollatzMap}`: `classicalCollatzTriplet`, `classicalCollatzTriplet_step_eq`.
-  - `\label{Myconjecture}`, `\label{MyConjecture_2}`:
-    `modTenStep`, `modTenStep_eq_reduced`, `ModTenCollatzConjecture`, `modTenTriplet`,
-    `ModTenTripletConjecture`.
-  - `\label{mapT}`, `\label{CdtCollatztriplet}`: `CollatzTriplet`, `CollatzTriplet.step`.
-  - Definition 1.1: `CollatzTriplet.IsAdmissible`, `CollatzTriplet.IsWeaklyAdmissible`,
-    `CollatzTriplet.IsStronglyAdmissible`, `CollatzTriplet.HasOrder`.
+  - Eq. (1) (`Bouhamidi_ArXiv.tex:103-108`): `classicalCollatzTriplet`,
+    `classicalCollatzTriplet_step_eq`.
+  - Conjecture 1.1 (`Bouhamidi_ArXiv.tex:122-130`), Eqs. (2)–(3) (`133-145`), and
+    Conjecture 1.3 (`209-212`): `modTenStep`, `modTenStep_eq_reduced`, `ModTenCollatzConjecture`,
+    `modTenTriplet`, `ModTenTripletConjecture`.
+  - Eqs. (4)–(5) (`Bouhamidi_ArXiv.tex:170-180`): `CollatzTriplet`, `CollatzTriplet.step`.
+  - Definition 1.1 (`Bouhamidi_ArXiv.tex:190-199`): `CollatzTriplet.IsAdmissible`,
+    `CollatzTriplet.IsWeaklyAdmissible`, `CollatzTriplet.IsStronglyAdmissible`,
+    `CollatzTriplet.HasOrder`.
 
 ## Formalization notes
 
-- In Section 1 (Eq. (5)), the condition $\alpha + \kappa_0 \beta >
+- In Section 1 (Eq. (5), `Bouhamidi_ArXiv.tex:177-180`), the condition $\alpha + \kappa_0 \beta >
   (\kappa_0 - 1)/2$ and $d \mid (\alpha + \kappa_0 \beta)$ is stated to be necessary and
   sufficient for $T$ to map $\{1, 2, \ldots\}$ into $\{1, 2, \ldots\}$. For $\kappa_0 = 1$ (and for
   $\kappa_0 = -1$ whenever $\alpha + (d - 1)\beta > 0$) this holds; for $\kappa_0 = -1$ and
@@ -70,7 +72,7 @@ Conjecture modulo $2^p+2^q$"* (`arXiv:2601.06208v1`):
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_06208
 
@@ -131,6 +133,7 @@ theorem α_pos (t : CollatzTriplet) : 0 < t.α :=
 /-- The generalized Collatz-like map $T : \mathbb{N} \to \mathbb{N}$ associated to a triplet
 $(d, \alpha, \beta)_{\kappa_0}$, extended by $T(0) = 0$ and given on $n \ge 1$ by
 $T(n) = n / d$ if $d \mid n$ and $(\alpha n + \beta [\kappa_0 n]_d) / d$ otherwise. -/
+@[expose]
 def step (t : CollatzTriplet) (n : ℕ) : ℕ :=
   if n = 0 then 0
   else if t.d ∣ n then n / t.d
@@ -252,6 +255,7 @@ theorem step_iterate_pos_of_κ₀_one (t : CollatzTriplet) (hκ : t.κ₀ = 1) {
 
 /-- The forward trajectory $\Gamma(n) = \{n, T(n), T^{(2)}(n), \ldots\}$ of $n$ under
 `CollatzTriplet.step`. -/
+@[expose]
 def trajectory (t : CollatzTriplet) (n : ℕ) : Set ℕ :=
   Set.range fun k : ℕ ↦ t.step^[k] n
 
@@ -263,8 +267,7 @@ lemma trajectory_def (t : CollatzTriplet) (n : ℕ) :
 /-- Membership characterization for `CollatzTriplet.trajectory`. -/
 @[simp, grind =]
 theorem mem_trajectory_iff (t : CollatzTriplet) (n x : ℕ) :
-    x ∈ t.trajectory n ↔ ∃ k : ℕ, t.step^[k] n = x :=
-  Iff.rfl
+    x ∈ t.trajectory n ↔ ∃ k : ℕ, t.step^[k] n = x := by rfl
 
 /-- Every starting value belongs to its own trajectory. -/
 theorem self_mem_trajectory (t : CollatzTriplet) (n : ℕ) : n ∈ t.trajectory n :=
@@ -284,6 +287,7 @@ theorem bddAbove_trajectory_iff_finite (t : CollatzTriplet) (n : ℕ) :
 /-- A finite subset $\Omega \subseteq \mathbb{N}_{\ge 1}$ is a cycle of length $k = \#\Omega \ge 1$
 associated to $t$ when $\Omega = \{\omega, T(\omega), \dots, T^{(k-1)}(\omega)\}$ with
 $\omega = \min \Omega \ge 1$, $\#\Omega = k$, and $T^{(k)}(\omega) = \omega$. -/
+@[expose]
 def IsCycle (t : CollatzTriplet) (Ω : Finset ℕ) : Prop :=
   ∃ ω : ℕ, 1 ≤ ω ∧ 1 ≤ Ω.card ∧
     Ω = (Finset.range Ω.card).image (fun j ↦ t.step^[j] ω) ∧
@@ -328,34 +332,38 @@ theorem IsCycle.pos_of_mem {t : CollatzTriplet} {Ω : Finset ℕ} (hΩ : t.IsCyc
   exact le_trans hω (hmin x hx)
 
 /-- The set $\mathrm{Cycl}(d, \alpha, \beta)_{\pm}$ of cycles associated to a triplet $t$. -/
+@[expose]
 def cycles (t : CollatzTriplet) : Set (Finset ℕ) :=
   {Ω : Finset ℕ | t.IsCycle Ω}
 
 /-- Membership in `CollatzTriplet.cycles`. -/
 @[simp, grind =]
 theorem mem_cycles_iff (t : CollatzTriplet) (Ω : Finset ℕ) :
-    Ω ∈ t.cycles ↔ t.IsCycle Ω :=
-  Iff.rfl
+    Ω ∈ t.cycles ↔ t.IsCycle Ω := by rfl
 
 /-- Definition 1.1(1): a triplet $(d, \alpha, \beta)_{\pm}$ is **admissible** if and only if it has
 at least one cycle ($1 \le \#\mathrm{Cycl}(d, \alpha, \beta)_{\pm}$). -/
+@[expose]
 def IsAdmissible (t : CollatzTriplet) : Prop :=
   t.cycles.Nonempty
 
 /-- Definition 1.1(2): a triplet $(d, \alpha, \beta)_{\pm}$ is **weakly admissible** if and only if
 it is admissible and has finitely many cycles ($1 \le \#\mathrm{Cycl}(d, \alpha, \beta)_{\pm} <
 +\infty$). -/
+@[expose]
 def IsWeaklyAdmissible (t : CollatzTriplet) : Prop :=
   t.IsAdmissible ∧ t.cycles.Finite
 
 /-- Definition 1.1(3): a triplet $(d, \alpha, \beta)_{\pm}$ is **strongly admissible** if and only
 if it is weakly admissible and has no divergent trajectory (every trajectory starting at $n \ge 1$
 is bounded above). -/
+@[expose]
 def IsStronglyAdmissible (t : CollatzTriplet) : Prop :=
   t.IsWeaklyAdmissible ∧ ∀ n : ℕ, 1 ≤ n → BddAbove (t.trajectory n)
 
 /-- A triplet has **order** $c \in \mathbb{N}$ when $\mathrm{Cycl}(d, \alpha, \beta)_{\pm}$ is
 finite of cardinality $c$. -/
+@[expose]
 def HasOrder (t : CollatzTriplet) (c : ℕ) : Prop :=
   t.cycles.Finite ∧ t.cycles.ncard = c
 
@@ -541,6 +549,7 @@ end CollatzTriplet
 open PaperLib
 
 /-- The classical Collatz triplet $(2, 3, 1)_+$. -/
+@[expose]
 def classicalCollatzTriplet : CollatzTriplet where
   d := 2
   α := 3
@@ -599,6 +608,7 @@ theorem classicalCollatzTriplet_isCycle_trivial :
 
 /-- Conjecture 1.2 (classical Collatz conjecture in triplet form): $(2, 3, 1)_+$ is strongly
 admissible of order $1$ with unique cycle $\{1, 2\}$. -/
+@[expose]
 def ClassicalCollatzTripletConjecture : Prop :=
   classicalCollatzTriplet.IsStronglyAdmissible ∧
     classicalCollatzTriplet.HasOrder 1 ∧
@@ -646,6 +656,7 @@ theorem classicalCollatzTripletConjecture_iff_collatzConjecture :
 
 /-- The modulo-$10$ Collatz-like operator $T : \mathbb{N} \to \mathbb{N}$:
 $T(n) = n / 10$ if $10 \mid n$, and $(12 n + 8 (n \bmod 10)) / 10$ otherwise (with $T(0) = 0$). -/
+@[expose]
 def modTenStep (n : ℕ) : ℕ :=
   if n % 10 = 0 then n / 10 else (12 * n + 8 * (n % 10)) / 10
 
@@ -670,10 +681,12 @@ theorem modTenStep_eq_reduced (n : ℕ) :
 
 /-- Conjecture 1.1: starting from any positive integer $n \ge 1$,
 iterating `modTenStep` eventually reaches $4$. -/
+@[expose]
 def ModTenCollatzConjecture : Prop :=
   ∀ n : ℕ, 1 ≤ n → ∃ k : ℕ, modTenStep^[k] n = 4
 
 /-- The triplet $(10, 12, 8)_+$ corresponding to `modTenStep`. -/
+@[expose]
 def modTenTriplet : CollatzTriplet where
   d := 10
   α := 12
@@ -741,6 +754,7 @@ theorem modTenStep_iterate_135 : modTenStep^[48] 135 = 4 := by
 
 /-- Conjecture 1.3: $(10, 12, 8)_+$ is strongly admissible of order $1$
 with unique cycle $\Omega(4) = \{4, 8, 16, 24, 32, 40\}$. -/
+@[expose]
 def ModTenTripletConjecture : Prop :=
   modTenTriplet.IsStronglyAdmissible ∧
     modTenTriplet.HasOrder 1 ∧

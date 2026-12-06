@@ -15,20 +15,19 @@ Non-endorsement: The original authors do not endorse this adapted work.
 See README.md. -/
 
 public import Papers.arxiv_2605_02670.FEMDiscretization
-public import PaperLib.LinearAlgebra.Matrix.SchurComplement
 
+import PaperLib.LinearAlgebra.Matrix.SchurComplement
 import PaperLib.NumericalAnalysis.LinearAlgebra.SchurMultigrid
 
 /-!
 # Tridiagonal Thomas Algorithm, Local Edge Schur Complements, and Neumann Reordering
 
-Formalization of Section 3.3 (`\eqref{eq:local_operator}`–`\eqref{eq:local_reduced_schur}`,
-lines 264–327) and Section 3.4 permutation of the local Neumann block system into tridiagonal
-form (`\eqref{eq:neumann_block}`–`\eqref{eq:neumann_block_tridiag}`, lines 363–396) from
-`arXiv:2605.02670`: general tridiagonal matrices, Thomas LU factorization ($L U = T$), forward and
-backward substitution, strict diagonal-dominance pivot positivity, local edge operators and
-block decompositions, two-entry boundary sparsity, positive definiteness of local operators and
-`2 × 2` Schur complements, and the Section 3.4 reordering permutation equivalence.
+Formalization of Section 3.3 (Eqs. (22)–(28), lines 264–327) and Section 3.4 permutation of the
+local Neumann block system into tridiagonal form (Eq. (35) and lines 376–389, lines 363–396) from
+`arXiv:2605.02670v1`: general tridiagonal matrices, Thomas LU factorization ($L U = T$), forward and
+backward substitution, strict diagonal-dominance pivot positivity, local edge operators and block
+decompositions, two-entry boundary sparsity, positive definiteness of local operators and `2 × 2`
+Schur complements, and the Section 3.4 reordering permutation equivalence.
 
 ## Main declarations
 
@@ -53,9 +52,8 @@ block decompositions, two-entry boundary sparsity, positive definiteness of loca
 
 ## Source correspondence
 
-* `main.tex`: Section 3.3 (`\label{eq:local_operator}`–
-  `\label{eq:local_reduced_schur}`, lines 264–327) and Section 3.4 (`\label{eq:neumann_block}`–
-  `\label{eq:neumann_block_tridiag}`, lines 363–396).
+* `main.tex`: Section 3.3 (Eqs. (22)–(28), lines 264–327) and Section 3.4 (Eq. (35) and lines
+  363–396).
 -/
 
 public section
@@ -74,7 +72,8 @@ section TridiagonalThomas
 
 /-- General `m × m` tridiagonal matrix with main diagonal `d`, subdiagonal `d_lo`, and
 superdiagonal `d_up`. -/
-@[expose] def tridiagMatrix {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ) :
+@[expose, nolint defsWithUnderscore]
+def tridiagMatrix {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ) :
     Matrix (Fin m) (Fin m) ℝ := fun i j ↦
   if i = j then d i else if hlo : i.1 = j.1 + 1 then d_lo ⟨j.1, by omega⟩
   else if hup : j.1 = i.1 + 1 then d_up ⟨i.1, by omega⟩ else 0
@@ -109,22 +108,25 @@ theorem tridiagMatrix_apply_of_two_le_dist {m : ℕ} (d : Fin m → ℝ) (d_lo d
   rw [tridiagMatrix_def]; dsimp only; rw [ite_eq_right h1, dite_eq_right h2, dite_eq_right h3]
 
 /-- Auxiliary recursion for `thomasDiagPivot`. -/
-@[expose] def thomasDiagPivotAux {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ) :
+@[expose, nolint defsWithUnderscore]
+def thomasDiagPivotAux {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ) :
     (k : ℕ) → k < m → ℝ
   | 0, hk => d ⟨0, hk⟩
   | k + 1, hk => d ⟨k + 1, hk⟩ -
       (d_lo ⟨k, by omega⟩ / thomasDiagPivotAux d d_lo d_up k (by omega)) * d_up ⟨k, by omega⟩
 
-/-- Thomas algorithm modified diagonal pivots $d'_i$ from `\eqref{eq:thomas_coefficients}`. -/
-@[expose] def thomasDiagPivot {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ) (i : Fin m) :
+/-- Thomas algorithm modified diagonal pivots $d'_i$ from Eqs. (24)–(26). -/
+@[expose, nolint defsWithUnderscore]
+def thomasDiagPivot {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ) (i : Fin m) :
     ℝ := thomasDiagPivotAux d d_lo d_up i.1 i.isLt
 
 /-- Definitional unfolding of `thomasDiagPivot`. -/
 theorem thomasDiagPivot_def {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ) (i : Fin m) :
     thomasDiagPivot d d_lo d_up i = thomasDiagPivotAux d d_lo d_up i.1 i.isLt := rfl
 /-- Thomas algorithm subdiagonal multipliers $d'_{\mathrm{lo}, i} = d_{\mathrm{lo}, i-1} / d'_{i-1}$
-from `\eqref{eq:thomas_coefficients}`. -/
-@[expose] def thomasLowerMult {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ)
+from Eqs. (24)–(26). -/
+@[expose, nolint defsWithUnderscore]
+def thomasLowerMult {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ)
     (k : Fin (m - 1)) : ℝ := d_lo k / thomasDiagPivot d d_lo d_up ⟨k.1, by omega⟩
 
 /-- Definitional unfolding of `thomasLowerMult`. -/
@@ -140,7 +142,8 @@ theorem thomasDiagPivot_succ {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m -
     thomasDiagPivot d d_lo d_up ⟨k.1 + 1, by omega⟩ =
       d ⟨k.1 + 1, by omega⟩ - thomasLowerMult d d_lo d_up k * d_up k := rfl
 /-- Unit lower bidiagonal factor $L$ in the Thomas LU factorization. -/
-@[expose] def thomasLower {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ) :
+@[expose, nolint defsWithUnderscore]
+def thomasLower {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ) :
     Matrix (Fin m) (Fin m) ℝ := tridiagMatrix (fun _ ↦ 1) (thomasLowerMult d d_lo d_up) (fun _ ↦ 0)
 
 /-- Definitional unfolding of `thomasLower`. -/
@@ -157,7 +160,8 @@ theorem thomasLower_def {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) �
       thomasLowerMult d d_lo d_up k := tridiagMatrix_apply_subdiag _ _ _ k
 
 /-- Upper bidiagonal factor $U$ in the Thomas LU factorization. -/
-@[expose] def thomasUpper {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ) :
+@[expose, nolint defsWithUnderscore]
+def thomasUpper {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ) :
     Matrix (Fin m) (Fin m) ℝ := tridiagMatrix (thomasDiagPivot d d_lo d_up) (fun _ ↦ 0) d_up
 
 /-- Definitional unfolding of `thomasUpper`. -/
@@ -266,16 +270,17 @@ theorem thomasLower_mul_thomasUpper {m : ℕ} {d : Fin m → ℝ} {d_lo d_up : F
         exact tridiagMatrix_apply_of_two_le_dist _ _ _ hij hlo hup
 
 /-- Auxiliary recursion for `thomasForwardSolve`. -/
-@[expose] def thomasForwardSolveAux {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ)
+@[expose, nolint defsWithUnderscore]
+def thomasForwardSolveAux {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ)
     (b : Fin m → ℝ) : (k : ℕ) → k < m → ℝ
   | 0, hk => b ⟨0, hk⟩
   | k + 1, hk => b ⟨k + 1, hk⟩ -
       thomasLowerMult d d_lo d_up ⟨k, by omega⟩ * thomasForwardSolveAux d d_lo d_up b k (by omega)
 
 /-- Forward substitution `y` solving `thomasLower d d_lo d_up *ᵥ y = b` (lines 316–319). -/
-@[expose] def thomasForwardSolve {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ)
-    (b : Fin m → ℝ) (i : Fin m) : ℝ :=
-  thomasForwardSolveAux d d_lo d_up b i.1 i.isLt
+@[expose, nolint defsWithUnderscore]
+def thomasForwardSolve {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ)
+    (b : Fin m → ℝ) (i : Fin m) : ℝ := thomasForwardSolveAux d d_lo d_up b i.1 i.isLt
 
 /-- Definitional unfolding of `thomasForwardSolve`. -/
 theorem thomasForwardSolve_def {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ)
@@ -299,7 +304,8 @@ theorem thomasLower_mulVec_thomasForwardSolve {m : ℕ} (d : Fin m → ℝ)
   · rw [dite_eq_left (by dsimp; omega)]; exact sub_add_cancel _ _
 
 /-- Auxiliary recursion for `thomasBackwardSolve`. -/
-@[expose] def thomasBackwardSolveAux {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ)
+@[expose, nolint defsWithUnderscore]
+def thomasBackwardSolveAux {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ)
     (y : Fin m → ℝ) : (d_rem k : ℕ) → d_rem = m - 1 - k → (hk : k < m) → ℝ
   | 0, k, _, hk => y ⟨k, hk⟩ / thomasDiagPivot d d_lo d_up ⟨k, hk⟩
   | d_rem + 1, k, hrem, hk =>
@@ -308,7 +314,8 @@ theorem thomasLower_mulVec_thomasForwardSolve {m : ℕ} (d : Fin m → ℝ)
         thomasDiagPivot d d_lo d_up ⟨k, hk⟩
 
 /-- Backward substitution `x` solving `thomasUpper d d_lo d_up *ᵥ x = y` (lines 321–326). -/
-@[expose] def thomasBackwardSolve {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ)
+@[expose, nolint defsWithUnderscore]
+def thomasBackwardSolve {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ)
     (y : Fin m → ℝ) (i : Fin m) : ℝ :=
   thomasBackwardSolveAux d d_lo d_up y (m - 1 - i.1) i.1 rfl i.isLt
 
@@ -397,7 +404,8 @@ theorem thomasUpper_mulVec_thomasBackwardSolve {m : ℕ} {d : Fin m → ℝ}
 
 /-- Combined tridiagonal Thomas solver `x = U⁻¹ (L⁻¹ b)` solving
 `tridiagMatrix d d_lo d_up *ᵥ x = b`. -/
-@[expose] def thomasSolve {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ)
+@[expose, nolint defsWithUnderscore]
+def thomasSolve {m : ℕ} (d : Fin m → ℝ) (d_lo d_up : Fin (m - 1) → ℝ)
     (b : Fin m → ℝ) : Fin m → ℝ :=
   thomasBackwardSolve d d_lo d_up (thomasForwardSolve d d_lo d_up b)
 
@@ -483,8 +491,9 @@ section LocalEdgeOperators
 
 variable {V BEdge : Type*} (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ)
 
-/-- Local consistent mass matrix $M^{(e)}$ on edge `e` (`\eqref{eq:local_operator}`). -/
-@[expose] def edgeConsistentMassMatrix (e : BEdge) : Matrix (Fin (n e + 1)) (Fin (n e + 1)) ℝ :=
+/-- Local consistent mass matrix $M^{(e)}$ on edge `e` (Eq. (22)). -/
+@[expose, nolint defsWithUnderscore]
+def edgeConsistentMassMatrix (e : BEdge) : Matrix (Fin (n e + 1)) (Fin (n e + 1)) ℝ :=
   fun j l ↦ edgeMassEntry (localMeshStep G n e) (n e) j l
 
 /-- Definitional unfolding of `edgeConsistentMassMatrix`. -/
@@ -495,7 +504,8 @@ theorem edgeConsistentMassMatrix_def (e : BEdge) :
 @[simp] theorem edgeConsistentMassMatrix_apply (e : BEdge) (j l : Fin (n e + 1)) :
     edgeConsistentMassMatrix G n e j l = edgeMassEntry (localMeshStep G n e) (n e) j l := rfl
 /-- Local row-sum lumped mass matrix $M^{(e), \mathrm{lumped}}$ on edge `e`. -/
-@[expose] def edgeLumpedMassMatrix (e : BEdge) : Matrix (Fin (n e + 1)) (Fin (n e + 1)) ℝ :=
+@[expose, nolint defsWithUnderscore]
+def edgeLumpedMassMatrix (e : BEdge) : Matrix (Fin (n e + 1)) (Fin (n e + 1)) ℝ :=
   Matrix.diagonal fun j ↦ ∑ l, edgeConsistentMassMatrix G n e j l
 
 /-- Definitional unfolding of `edgeLumpedMassMatrix`. -/
@@ -514,8 +524,9 @@ theorem edgeLumpedMassMatrix_def (e : BEdge) :
     edgeLumpedMassMatrix G n e j l = 0 := by
   rw [edgeLumpedMassMatrix_def, Matrix.diagonal_apply_ne _ hjl]
 
-/-- Local stiffness matrix $S^{(e)}$ on edge `e` (`\eqref{eq:local_operator}`). -/
-@[expose] def edgeStiffnessMatrix (e : BEdge) : Matrix (Fin (n e + 1)) (Fin (n e + 1)) ℝ :=
+/-- Local stiffness matrix $S^{(e)}$ on edge `e` (Eq. (22)). -/
+@[expose, nolint defsWithUnderscore]
+def edgeStiffnessMatrix (e : BEdge) : Matrix (Fin (n e + 1)) (Fin (n e + 1)) ℝ :=
   fun j l ↦ edgeStiffnessEntry (localMeshStep G n e) (n e) j l
 
 /-- Definitional unfolding of `edgeStiffnessMatrix`. -/
@@ -526,8 +537,8 @@ theorem edgeStiffnessMatrix_def (e : BEdge) :
 @[simp] theorem edgeStiffnessMatrix_apply (e : BEdge) (j l : Fin (n e + 1)) :
     edgeStiffnessMatrix G n e j l = edgeStiffnessEntry (localMeshStep G n e) (n e) j l := rfl
 /-- Shifted local edge operator $A^{(l, e)} = c_I M^{(e)} + c_L S^{(e)}$ with consistent mass
-(`\eqref{eq:local_operator}`). -/
-@[expose] def edgeLocalOperator (e : BEdge) (cI cL : ℝ) :
+(Eq. (22)). -/
+@[expose, nolint defsWithUnderscore] def edgeLocalOperator (e : BEdge) (cI cL : ℝ) :
     Matrix (Fin (n e + 1)) (Fin (n e + 1)) ℝ :=
   cI • edgeConsistentMassMatrix G n e + cL • edgeStiffnessMatrix G n e
 
@@ -541,8 +552,8 @@ theorem edgeLocalOperator_def (e : BEdge) (cI cL : ℝ) :
       cL * edgeStiffnessEntry (localMeshStep G n e) (n e) j l := rfl
 /-- Shifted local edge operator
 $A_{\mathrm{lumped}}^{(l, e)} = c_I M^{(e), \mathrm{lumped}} + c_L S^{(e)}$
-with lumped mass (`\eqref{eq:local_operator}`). -/
-@[expose] def edgeLumpedLocalOperator (e : BEdge) (cI cL : ℝ) :
+with lumped mass (Eq. (22)). -/
+@[expose, nolint defsWithUnderscore] def edgeLumpedLocalOperator (e : BEdge) (cI cL : ℝ) :
     Matrix (Fin (n e + 1)) (Fin (n e + 1)) ℝ :=
   cI • edgeLumpedMassMatrix G n e + cL • edgeStiffnessMatrix G n e
 
@@ -776,7 +787,8 @@ end PositiveDefinitenessLocal
 section EdgeBlockDecomposition
 
 /-- Embedding of strictly interior edge nodes `Fin (m - 1)` into `Fin (m + 1)`. -/
-@[expose] def edgeInteriorIdx {m : ℕ} (i : Fin (m - 1)) : Fin (m + 1) := ⟨i.1 + 1, by omega⟩
+@[expose, nolint defsWithUnderscore]
+def edgeInteriorIdx {m : ℕ} (i : Fin (m - 1)) : Fin (m + 1) := ⟨i.1 + 1, by omega⟩
 
 /-- Definitional unfolding of `edgeInteriorIdx`. -/
 theorem edgeInteriorIdx_def {m : ℕ} (i : Fin (m - 1)) :
@@ -788,7 +800,8 @@ theorem edgeInteriorIdx_injective {m : ℕ} :
 
 /-- Embedding of boundary endpoint nodes `Fin 2` (`0` = left `0`, `1` = right `Fin.last m`)
 into `Fin (m + 1)`. -/
-@[expose] def edgeBoundaryIdx {m : ℕ} (b : Fin 2) : Fin (m + 1) := if b = 0 then 0 else Fin.last m
+@[expose, nolint defsWithUnderscore]
+def edgeBoundaryIdx {m : ℕ} (b : Fin 2) : Fin (m + 1) := if b = 0 then 0 else Fin.last m
 
 /-- Definitional unfolding of `edgeBoundaryIdx`. -/
 theorem edgeBoundaryIdx_def {m : ℕ} (b : Fin 2) :
@@ -809,7 +822,8 @@ theorem edgeBoundaryIdx_injective {m : ℕ} (hm : 1 ≤ m) :
 
 /-- Equivalence `Fin (m - 1) ⊕ Fin 2 ≃ Fin (m + 1)` partitioning local edge nodes into strictly
 interior nodes `Fin (m - 1)` and boundary endpoint nodes `Fin 2`. -/
-@[expose] def edgeBlockEquiv {m : ℕ} (hm : 1 ≤ m) : Fin (m - 1) ⊕ Fin 2 ≃ Fin (m + 1) where
+@[expose, nolint defsWithUnderscore]
+def edgeBlockEquiv {m : ℕ} (hm : 1 ≤ m) : Fin (m - 1) ⊕ Fin 2 ≃ Fin (m + 1) where
   toFun := Sum.elim edgeInteriorIdx edgeBoundaryIdx
   invFun j := if hj0 : j.1 = 0 then Sum.inr 0
     else if hjm : j.1 = m then Sum.inr 1 else Sum.inl ⟨j.1 - 1, by omega⟩
@@ -829,7 +843,8 @@ interior nodes `Fin (m - 1)` and boundary endpoint nodes `Fin 2`. -/
         exact Fin.ext (by dsimp [edgeInteriorIdx]; omega)
 
 /-- Interior `(I, I)` block $A_{II}^{(l,e)}$ of a local edge operator. -/
-@[expose] def edgeInteriorBlock {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
+@[expose, nolint defsWithUnderscore]
+def edgeInteriorBlock {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
     Matrix (Fin (m - 1)) (Fin (m - 1)) ℝ := A.submatrix edgeInteriorIdx edgeInteriorIdx
 
 /-- Definitional unfolding of `edgeInteriorBlock`. -/
@@ -842,7 +857,8 @@ theorem edgeInteriorBlock_def {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) 
     edgeInteriorBlock A i j = A ⟨i.1 + 1, by omega⟩ ⟨j.1 + 1, by omega⟩ := rfl
 
 /-- Interior-boundary `(I, Γ)` block $A_{I\Gamma}^{(l,e)}$ of a local edge operator. -/
-@[expose] def edgeInteriorBoundaryBlock {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
+@[expose, nolint defsWithUnderscore]
+def edgeInteriorBoundaryBlock {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
     Matrix (Fin (m - 1)) (Fin 2) ℝ := A.submatrix edgeInteriorIdx edgeBoundaryIdx
 
 /-- Definitional unfolding of `edgeInteriorBoundaryBlock`. -/
@@ -855,7 +871,8 @@ theorem edgeInteriorBoundaryBlock_def {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (
     edgeInteriorBoundaryBlock A i b = A ⟨i.1 + 1, by omega⟩ (edgeBoundaryIdx b) := rfl
 
 /-- Boundary-interior `(Γ, I)` block $A_{\Gamma I}^{(l,e)}$ of a local edge operator. -/
-@[expose] def edgeBoundaryInteriorBlock {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
+@[expose, nolint defsWithUnderscore]
+def edgeBoundaryInteriorBlock {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
     Matrix (Fin 2) (Fin (m - 1)) ℝ := A.submatrix edgeBoundaryIdx edgeInteriorIdx
 
 /-- Definitional unfolding of `edgeBoundaryInteriorBlock`. -/
@@ -868,7 +885,8 @@ theorem edgeBoundaryInteriorBlock_def {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (
     edgeBoundaryInteriorBlock A b i = A (edgeBoundaryIdx b) ⟨i.1 + 1, by omega⟩ := rfl
 
 /-- Boundary-boundary `(Γ, Γ)` block $A_{\Gamma\Gamma}^{(l,e)}$ of a local edge operator. -/
-@[expose] def edgeBoundaryBlock {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
+@[expose, nolint defsWithUnderscore]
+def edgeBoundaryBlock {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ := A.submatrix edgeBoundaryIdx edgeBoundaryIdx
 
 /-- Definitional unfolding of `edgeBoundaryBlock`. -/
@@ -879,9 +897,9 @@ theorem edgeBoundaryBlock_def {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) 
 @[simp] theorem edgeBoundaryBlock_apply {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
     (b c : Fin 2) : edgeBoundaryBlock A b c = A (edgeBoundaryIdx b) (edgeBoundaryIdx c) := rfl
 
-/-- Partitioned `2 × 2` block matrix `fromBlocks A_II A_IΓ A_ΓI A_ΓΓ`
-(`\eqref{eq:spde_local_quadrature_block}`). -/
-@[expose] def edgeBlockMatrix {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
+/-- Partitioned `2 × 2` block matrix `fromBlocks A_II A_IΓ A_ΓI A_ΓΓ` (Eq. (23)). -/
+@[expose, nolint defsWithUnderscore]
+def edgeBlockMatrix {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
     Matrix (Fin (m - 1) ⊕ Fin 2) (Fin (m - 1) ⊕ Fin 2) ℝ :=
   Matrix.fromBlocks (edgeInteriorBlock A) (edgeInteriorBoundaryBlock A)
     (edgeBoundaryInteriorBlock A) (edgeBoundaryBlock A)
@@ -898,8 +916,9 @@ theorem submatrix_edgeBlockEquiv_eq_edgeBlockMatrix {m : ℕ} (hm : 1 ≤ m)
   ext (i | b) (j | c) <;> rfl
 
 /-- Local `2 × 2` Schur complement $S^{(l,e)} = A_{\Gamma\Gamma}^{(l,e)} - A_{\Gamma I}^{(l,e)}
-(A_{II}^{(l,e)})^{-1} A_{I\Gamma}^{(l,e)}$ from `\eqref{eq:local_reduced_schur}`. -/
-@[expose] def edgeSchurComplement {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
+(A_{II}^{(l,e)})^{-1} A_{I\Gamma}^{(l,e)}$ from Eq. (28). -/
+@[expose, nolint defsWithUnderscore]
+def edgeSchurComplement {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   edgeBoundaryBlock A -
     edgeBoundaryInteriorBlock A * (edgeInteriorBlock A)⁻¹ * edgeInteriorBoundaryBlock A
@@ -975,16 +994,18 @@ theorem edgeSchurComplement_posDef {m : ℕ} (hm : 1 ≤ m)
   exact Matrix.PosDef.schurComplement₂₂_posDef hswap
 
 /-- Main diagonal extraction of `edgeInteriorBlock A`. -/
-def edgeInteriorDiag {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (i : Fin (m - 1)) : ℝ :=
-  edgeInteriorBlock A i i
+@[nolint defsWithUnderscore] def edgeInteriorDiag {m : ℕ}
+    (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (i : Fin (m - 1)) : ℝ := edgeInteriorBlock A i i
 
 /-- Subdiagonal extraction of `edgeInteriorBlock A`. -/
-def edgeInteriorLower {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (k : Fin (m - 1 - 1)) :
-    ℝ := edgeInteriorBlock A ⟨k.1 + 1, by omega⟩ ⟨k.1, by omega⟩
+@[nolint defsWithUnderscore] def edgeInteriorLower {m : ℕ}
+    (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (k : Fin (m - 1 - 1)) : ℝ :=
+  edgeInteriorBlock A ⟨k.1 + 1, by omega⟩ ⟨k.1, by omega⟩
 
 /-- Superdiagonal extraction of `edgeInteriorBlock A`. -/
-def edgeInteriorUpper {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (k : Fin (m - 1 - 1)) :
-    ℝ := edgeInteriorBlock A ⟨k.1, by omega⟩ ⟨k.1 + 1, by omega⟩
+@[nolint defsWithUnderscore] def edgeInteriorUpper {m : ℕ}
+    (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (k : Fin (m - 1 - 1)) : ℝ :=
+  edgeInteriorBlock A ⟨k.1, by omega⟩ ⟨k.1 + 1, by omega⟩
 
 private lemma edgeInteriorBlock_eq_tridiagMatrix_of_offBand {m : ℕ}
     (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
@@ -1111,7 +1132,8 @@ section NeumannReordering
 /-- Explicit node reordering equivalence `Fin (m + 2) ≃ Fin m ⊕ Fin 2` corresponding to the
 permutation matrix $P$ in Section 3.4 (lines 369–373): `0 ↦ Sum.inr 0`, `i + 1 ↦ Sum.inl i`,
 `m + 1 ↦ Sum.inr 1`. -/
-@[expose] def edgeNodeReorderEquiv (m : ℕ) : Fin (m + 2) ≃ Fin m ⊕ Fin 2 where
+@[expose, nolint defsWithUnderscore]
+def edgeNodeReorderEquiv (m : ℕ) : Fin (m + 2) ≃ Fin m ⊕ Fin 2 where
   toFun j := if hj0 : j.1 = 0 then Sum.inr 0
     else if hjm : j.1 = m + 1 then Sum.inr 1 else Sum.inl ⟨j.1 - 1, by omega⟩
   invFun
@@ -1145,7 +1167,8 @@ permutation matrix $P$ in Section 3.4 (lines 369–373): `0 ↦ Sum.inr 0`, `i +
   exact congrArg Sum.inl (Fin.ext (by simp only; omega))
 
 /-- Permutation matrix $P$ (lines 369–373) realizing `edgeNodeReorderEquiv m`. -/
-@[expose] def edgeReorderPermMatrix (m : ℕ) : Matrix (Fin (m + 2)) (Fin m ⊕ Fin 2) ℝ :=
+@[expose, nolint defsWithUnderscore]
+def edgeReorderPermMatrix (m : ℕ) : Matrix (Fin (m + 2)) (Fin m ⊕ Fin 2) ℝ :=
   fun i x ↦ if edgeNodeReorderEquiv m i = x then 1 else 0
 
 /-- Definitional unfolding of `edgeReorderPermMatrix`. -/
@@ -1194,20 +1217,23 @@ theorem edgeBlockMatrix_submatrix_edgeNodeReorderEquiv {m : ℕ} (hm : 1 ≤ m)
   ext i k; simp only [Matrix.submatrix_apply, edgeBlockEquiv_edgeNodeReorderEquiv hm]
 
 /-- Main diagonal of `edgeReorderedTridiag`. -/
-def edgeReorderedDiag {m : ℕ} (hm : 1 ≤ m) (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
-    (i : Fin ((m - 1) + 2)) : ℝ := A ⟨i.1, by omega⟩ ⟨i.1, by omega⟩
+@[nolint defsWithUnderscore] def edgeReorderedDiag {m : ℕ} (hm : 1 ≤ m)
+    (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (i : Fin ((m - 1) + 2)) : ℝ :=
+  A ⟨i.1, by omega⟩ ⟨i.1, by omega⟩
 
 /-- Subdiagonal of `edgeReorderedTridiag`. -/
-def edgeReorderedLower {m : ℕ} (hm : 1 ≤ m) (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
-    (k : Fin (((m - 1) + 2) - 1)) : ℝ := A ⟨k.1 + 1, by omega⟩ ⟨k.1, by omega⟩
+@[nolint defsWithUnderscore] def edgeReorderedLower {m : ℕ} (hm : 1 ≤ m)
+    (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (k : Fin (((m - 1) + 2) - 1)) : ℝ :=
+  A ⟨k.1 + 1, by omega⟩ ⟨k.1, by omega⟩
 
 /-- Superdiagonal of `edgeReorderedTridiag`. -/
-def edgeReorderedUpper {m : ℕ} (hm : 1 ≤ m) (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
-    (k : Fin (((m - 1) + 2) - 1)) : ℝ := A ⟨k.1, by omega⟩ ⟨k.1 + 1, by omega⟩
+@[nolint defsWithUnderscore] def edgeReorderedUpper {m : ℕ} (hm : 1 ≤ m)
+    (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (k : Fin (((m - 1) + 2) - 1)) : ℝ :=
+  A ⟨k.1, by omega⟩ ⟨k.1 + 1, by omega⟩
 
-/-- Tridiagonal matrix $P A^{(l,e)} P^T$ (`\eqref{eq:neumann_block_tridiag}`) in natural
+/-- Tridiagonal matrix $P A^{(l,e)} P^T$ (lines 376–389) in natural
 geometric ordering `[left, interior_0, ..., interior_{m-2}, right]`. -/
-@[expose] def edgeReorderedTridiag {m : ℕ} (hm : 1 ≤ m)
+@[expose, nolint defsWithUnderscore] def edgeReorderedTridiag {m : ℕ} (hm : 1 ≤ m)
     (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
     Matrix (Fin ((m - 1) + 2)) (Fin ((m - 1) + 2)) ℝ :=
   tridiagMatrix (edgeReorderedDiag hm A) (edgeReorderedLower hm A) (edgeReorderedUpper hm A)
@@ -1216,8 +1242,7 @@ geometric ordering `[left, interior_0, ..., interior_{m-2}, right]`. -/
 theorem edgeReorderedTridiag_def {m : ℕ} (hm : 1 ≤ m) (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
     edgeReorderedTridiag hm A =
       tridiagMatrix (edgeReorderedDiag hm A) (edgeReorderedLower hm A)
-        (edgeReorderedUpper hm A) :=
-  rfl
+        (edgeReorderedUpper hm A) := rfl
 
 private lemma edgeReordered_eq_tridiag_of_offBand {m : ℕ} (hm : 1 ≤ m)
     (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
@@ -1260,9 +1285,10 @@ theorem edgeLumpedLocalOperator_reordered_eq_tridiag {V BEdge : Type*}
   have hne1 : ¬ (i.1 + 1 = j.1 ∨ j.1 + 1 = i.1) := by omega
   simp [edgeLumpedLocalOperator_apply, edgeStiffnessEntry_def, hij, hne1]
 
-/-- Padded reordered Neumann right-hand side `[r_left, 0, ..., 0, r_right]` from
-`\eqref{eq:neumann_block_tridiag}`. -/
-@[expose] def edgeNeumannReorderedRhs (m : ℕ) (r : Fin 2 → ℝ) : Fin (m + 2) → ℝ :=
+/-- Padded reordered Neumann right-hand side `[r_left, 0, ..., 0, r_right]` from lines 376–389.
+-/
+@[expose, nolint defsWithUnderscore]
+def edgeNeumannReorderedRhs (m : ℕ) (r : Fin 2 → ℝ) : Fin (m + 2) → ℝ :=
   Sum.elim (fun _ : Fin m ↦ (0 : ℝ)) r ∘ edgeNodeReorderEquiv m
 
 /-- Definitional unfolding of `edgeNeumannReorderedRhs`. -/

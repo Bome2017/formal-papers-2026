@@ -969,4 +969,6 @@ end AdmissiblePolicy
 
 end TwoPolicyKL
 
+attribute [nolint defsWithUnderscore] prefixSup
+
 end Papers.arxiv_2602_10838

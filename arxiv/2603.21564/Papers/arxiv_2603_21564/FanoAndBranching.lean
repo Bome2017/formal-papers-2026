@@ -59,15 +59,19 @@ Formalizes the information-theoretic routing capacity and tree geometry bounds:
 
 ## Source correspondence
 
-- `workshop_paper.tex` Appendix B (`\label{app:fano}`, lines 176–193)
+- `workshop_paper.tex` Appendix B (Fano Bound and Branching Factor, lines 176–193)
 
 ## Formalization Notes
 
-- `workshop_paper.tex` lines 181–184 states $p_e \ge 1 - (I(Z; O) + 1)/\log_2 n_k$ without
-  explicitly assuming $Z$ is uniformly distributed on $\{1, \ldots, n_k\}$ (and $n_k \ge 2$).
-  `fano_nonuniform_counterexample` exhibits a deterministic $Z$ on `Fin 4` with $p_e = 0 < 1/2$,
-  while `fano_general_lower_bound` and `fano_routing_lower_bound` provide the general and
-  uniform-prior forms.
+- `workshop_paper.tex` lines 181–186 state $p_e \ge 1 - (I(Z; O) + 1)/\log_2 n_k$ and
+  $n_k \le 2^{(B + 1)/(1 - \varepsilon)}$ without explicitly assuming $Z$ is uniformly distributed
+  on $\{1, \ldots, n_k\}$ (nor $n_k \ge 2$ in the Fano theorem, or $\varepsilon < 1$ in the
+  branching cap corollary). `fano_nonuniform_counterexample` and
+  `xmemory_branching_cap_nonuniform_counterexample` exhibit deterministic $Z$ on `Fin 4` violating
+  both unguarded inequalities, while `fano_general_lower_bound`, `fano_routing_lower_bound`, and
+  `xmemory_branching_cap` provide the general and repaired uniform-prior forms.
+- `workshop_paper.tex` line 192 omits the implicit positivity/compression domain assumptions
+  $N > 0$, $C > 0$, and $r > 1$ in the depth bound `depth_bound_iff` / `nat_depth_bound_iff`.
 -/
 
 public section
@@ -216,10 +220,10 @@ theorem fano_nonuniform_counterexample :
   rw [herr, hmi, hlog4]
   norm_num
 
-/-- **xMemory branching factor capacity corollary** (Appendix B): if $Z$ is uniform on $\iota$
-($2 \le |\iota|$), $I_{P,2}(Z; O) \le B$ bits, and $p_e \le \varepsilon < 1$, then
+/-- **xMemory branching factor capacity corollary** (Appendix B): if $Z$ is uniform on $\iota$,
+$I_{P,2}(Z; O) \le B$ bits, and $p_e \le \varepsilon < 1$, then
 $|\iota| \le 2^{(B + 1)/(1 - \varepsilon)}$. -/
-theorem xmemory_branching_cap (hcard : 2 ≤ Fintype.card ι) {Z : Ω → ι} {O : Ω → 𝒪}
+theorem xmemory_branching_cap {Z : Ω → ι} {O : Ω → 𝒪}
     {P : Measure Ω} [IsProbabilityMeasure P] (hZ : AEMeasurable Z P) (hO : AEMeasurable O P)
     (hunif : ∀ z : ι, (P.map Z) {z} = ((Fintype.card ι : ℝ≥0∞))⁻¹)
     {g : 𝒪 → ι} (hg : Measurable g) {B ε : ℝ}
@@ -227,25 +231,58 @@ theorem xmemory_branching_cap (hcard : 2 ≤ Fintype.card ι) {Z : Ω → ι} {O
     (herr : P.real {ω | g (O ω) ≠ Z ω} ≤ ε) (hε : ε < 1) :
     (Fintype.card ι : ℝ) ≤ (2 : ℝ) ^ ((B + 1) / (1 - ε)) := by
   have hlog2 : 0 < Real.log 2 := log_two_pos
-  have hc2 : (2 : ℝ) ≤ Fintype.card ι := by exact_mod_cast hcard
-  have hc_pos : (0 : ℝ) < Fintype.card ι := by linarith
-  have hlog2N_pos : 0 < log2 (Fintype.card ι) := div_pos (Real.log_pos (by linarith)) hlog2
   have h1ε : 0 < 1 - ε := sub_pos.2 hε
-  have hfano := (fano_routing_lower_bound hcard hZ hO hunif hg).trans herr
-  have hB1 : 1 - ε ≤ (B + 1) / log2 (Fintype.card ι) := by
-    have hnum : (mutualInfoRVBits Z O P + 1) / log2 (Fintype.card ι) ≤
-        (B + 1) / log2 (Fintype.card ι) :=
-      div_le_div_of_nonneg_right (by linarith) hlog2N_pos.le
-    linarith
-  have hlog2_le : log2 (Fintype.card ι) ≤ (B + 1) / (1 - ε) := by
-    rw [le_div_iff₀ h1ε]
-    rw [le_div_iff₀ hlog2N_pos] at hB1
-    linarith
-  have hlog_le : Real.log (Fintype.card ι) ≤ ((B + 1) / (1 - ε)) * Real.log 2 := by
-    rw [log2_def, div_le_iff₀ hlog2] at hlog2_le
-    exact hlog2_le
-  rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2), mul_comm]
-  exact (Real.log_le_iff_le_exp hc_pos).1 hlog_le
+  by_cases hcard : 2 ≤ Fintype.card ι
+  · have hc2 : (2 : ℝ) ≤ Fintype.card ι := by exact_mod_cast hcard
+    have hc_pos : (0 : ℝ) < Fintype.card ι := by linarith
+    have hlog2N_pos : 0 < log2 (Fintype.card ι) := div_pos (Real.log_pos (by linarith)) hlog2
+    have hfano := (fano_routing_lower_bound hcard hZ hO hunif hg).trans herr
+    have hB1 : 1 - ε ≤ (B + 1) / log2 (Fintype.card ι) := by
+      have hnum : (mutualInfoRVBits Z O P + 1) / log2 (Fintype.card ι) ≤
+          (B + 1) / log2 (Fintype.card ι) :=
+        div_le_div_of_nonneg_right (by linarith) hlog2N_pos.le
+      linarith
+    have hlog2_le : log2 (Fintype.card ι) ≤ (B + 1) / (1 - ε) := by
+      rw [le_div_iff₀ h1ε]
+      rw [le_div_iff₀ hlog2N_pos] at hB1
+      linarith
+    have hlog_le : Real.log (Fintype.card ι) ≤ ((B + 1) / (1 - ε)) * Real.log 2 := by
+      rw [log2_def, div_le_iff₀ hlog2] at hlog2_le
+      exact hlog2_le
+    rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2), mul_comm]
+    exact (Real.log_le_iff_le_exp hc_pos).1 hlog_le
+  · have hc_le1 : Fintype.card ι ≤ 1 := by omega
+    have hmi_nn : 0 ≤ mutualInfoRVBits Z O P :=
+      div_nonneg ENNReal.toReal_nonneg hlog2.le
+    have hB_nn : 0 ≤ B := hmi_nn.trans hB
+    have hexp_pos : 0 ≤ (B + 1) / (1 - ε) := div_nonneg (by linarith) h1ε.le
+    have hc_real : (Fintype.card ι : ℝ) ≤ 1 := by exact_mod_cast hc_le1
+    exact hc_real.trans (Real.one_le_rpow (by norm_num) hexp_pos)
+
+/-- **Counterexample to xMemory branching cap without uniformity of $Z$**: on `Fin 4`
+($n_k = 4$), if $Z \equiv 0$ deterministically and $O \equiv ()$, then $g \equiv 0$ satisfies
+$I_{P,2}(Z; O) \le 0$ and $p_e \le 0 < 1$, yet $n_k = 4 > 2 = 2^{(0 + 1)/(1 - 0)}$. -/
+theorem xmemory_branching_cap_nonuniform_counterexample :
+    ∃ (Z : Unit → Fin 4) (O : Unit → Unit) (P : Measure Unit) (g : Unit → Fin 4)
+      (B ε : ℝ),
+      IsProbabilityMeasure P ∧ Measurable Z ∧ Measurable O ∧ Measurable g ∧
+      mutualInfoRVBits Z O P ≤ B ∧ P.real {ω | g (O ω) ≠ Z ω} ≤ ε ∧ ε < 1 ∧
+      (2 : ℝ) ^ ((B + 1) / (1 - ε)) < (Fintype.card (Fin 4) : ℝ) := by
+  refine ⟨fun _ ↦ 0, fun _ ↦ (), Measure.dirac (), fun _ ↦ 0, 0, 0,
+    inferInstance, measurable_const, measurable_const, measurable_const, ?_, ?_, by norm_num, ?_⟩
+  · have h0 : mutualInfoRV (fun _ : Unit ↦ (0 : Fin 4)) (fun _ : Unit ↦ ())
+        (Measure.dirac ()) = 0 := by
+      rw [mutualInfoRV_eq_zero_iff_indepFun aemeasurable_const aemeasurable_const,
+        ProbabilityTheory.indepFun_iff_measure_inter_preimage_eq_mul]
+      intro s t _ _
+      by_cases ht : () ∈ t
+      · have hpre : (fun _ : Unit ↦ ()) ⁻¹' t = Set.univ := by ext; simp [ht]
+        simp [hpre]
+      · have hpre : (fun _ : Unit ↦ ()) ⁻¹' t = ∅ := by ext; simp [ht]
+        simp [hpre]
+    simp [mutualInfoRVBits_def, h0]
+  · simp
+  · norm_num
 
 /-- **Multi-level routing union bound** (Appendix B): across $L$ levels with per-level routing
 error events $E_\ell$ of probability at most $\varepsilon_\ell$, the probability of any routing
@@ -425,13 +462,13 @@ theorem optimal_branching_constrained_min {b bMax : ℝ} (hb : 1 < b) (hble : b 
     exact ⟨optimal_branching_ge_exp_one hb, optimal_branching_eq_iff hb⟩
 
 /-- **Fano-constrained optimal branching** (Appendix B): if a uniform-prior routing layer on
-$\iota$ ($2 \le |\iota|$) has evidence mutual information $I_{P,2}(Z; O) \le B$ bits and error
+$\iota$ has evidence mutual information $I_{P,2}(Z; O) \le B$ bits and error
 $p_e \le \varepsilon < 1$, then $b^* = \min(e, 2^{(B+1)/(1-\varepsilon)})$ minimizes
 `branchingCostRatio` among all feasible branching factors $b \in (1, |\iota|]$. -/
 theorem fano_constrained_optimal_branching {Ω ι 𝒪 : Type*} [MeasurableSpace Ω]
     [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]
     [Finite 𝒪] [MeasurableSpace 𝒪] [MeasurableSingletonClass 𝒪]
-    (hcard : 2 ≤ Fintype.card ι) {Z : Ω → ι} {O : Ω → 𝒪}
+    {Z : Ω → ι} {O : Ω → 𝒪}
     {P : Measure Ω} [IsProbabilityMeasure P] (hZ : AEMeasurable Z P) (hO : AEMeasurable O P)
     (hunif : ∀ z : ι, (P.map Z) {z} = ((Fintype.card ι : ℝ≥0∞))⁻¹)
     {g : 𝒪 → ι} (hg : Measurable g) {B ε b : ℝ}
@@ -440,28 +477,28 @@ theorem fano_constrained_optimal_branching {Ω ι 𝒪 : Type*} [MeasurableSpace
     (hb : 1 < b) (hble : b ≤ (Fintype.card ι : ℝ)) :
     branchingCostRatio (min (Real.exp 1) ((2 : ℝ) ^ ((B + 1) / (1 - ε)))) ≤
       branchingCostRatio b := by
-  have hcap := xmemory_branching_cap hcard hZ hO hunif hg hB herr hε
+  have hcap := xmemory_branching_cap hZ hO hunif hg hB herr hε
   exact (optimal_branching_constrained_min hb (hble.trans hcap)).1
 
-/-- **Hierarchy depth bound** (Appendix B): given $N$ total tokens, context budget $C$ with
-$0 < C \le N$, and per-level compression factor $r > 1$, the top layer fits in budget
-($N / r^L \le C$) if and only if $L \ge \lceil \log_r(N / C) \rceil$. -/
-theorem depth_bound_iff {N C r : ℝ} (hC : 0 < C) (hCN : C ≤ N) (hr : 1 < r) (L : ℕ) :
+/-- **Hierarchy depth bound** (Appendix B): given $N > 0$ total tokens, context budget $C > 0$,
+and per-level compression factor $r > 1$, the top layer fits in budget ($N / r^L \le C$) if and
+only if $L \ge \lceil \log_r(N / C) \rceil$. -/
+theorem depth_bound_iff {N C r : ℝ} (hN : 0 < N) (hC : 0 < C) (hr : 1 < r) (L : ℕ) :
     N / r ^ L ≤ C ↔ Int.ceil (Real.log (N / C) / Real.log r) ≤ (L : ℤ) := by
   have hr_pos : 0 < r := zero_lt_one.trans hr
   have hlogr_pos : 0 < Real.log r := Real.log_pos hr
   have hrL_pos : 0 < r ^ L := pow_pos hr_pos L
-  have hNC_pos : 0 < N / C := div_pos (hC.trans_le hCN) hC
+  have hNC_pos : 0 < N / C := div_pos hN hC
   rw [Int.ceil_le, div_le_iff₀ hlogr_pos, Real.log_le_iff_le_exp hNC_pos,
     mul_comm, ← Real.rpow_def_of_pos hr_pos, Real.rpow_intCast, zpow_natCast,
     div_le_iff₀ hC, div_le_iff₀ hrL_pos, mul_comm C (r ^ L)]
 
-/-- **Natural-number hierarchy depth bound** (Appendix B): $N / r^L \le C$ holds if and only if
-$L \ge \lceil \log_r(N / C) \rceil_+$, establishing $L^* = \lceil \log_r(N / C) \rceil_+$ as the
-minimum budget-compliant hierarchy depth. -/
-theorem nat_depth_bound_iff {N C r : ℝ} (hC : 0 < C) (hCN : C ≤ N) (hr : 1 < r) (L : ℕ) :
+/-- **Natural-number hierarchy depth bound** (Appendix B): for $N > 0$, $C > 0$, $r > 1$,
+$N / r^L \le C$ holds if and only if $L \ge \lceil \log_r(N / C) \rceil_+$, establishing
+$L^* = \lceil \log_r(N / C) \rceil_+$ as the minimum budget-compliant hierarchy depth. -/
+theorem nat_depth_bound_iff {N C r : ℝ} (hN : 0 < N) (hC : 0 < C) (hr : 1 < r) (L : ℕ) :
     N / r ^ L ≤ C ↔ Nat.ceil (Real.log (N / C) / Real.log r) ≤ L := by
-  rw [depth_bound_iff hC hCN hr L, Int.ceil_le, Nat.ceil_le, Int.cast_natCast]
+  rw [depth_bound_iff hN hC hr L, Int.ceil_le, Nat.ceil_le, Int.cast_natCast]
 
 end OptimalBranchingAndDepth
 

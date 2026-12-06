@@ -26,7 +26,7 @@ structure sheaf $\mathcal{O}_\infty$ on Sierpiński space `TopCat.of Prop` from 
 of Alain
 Connes and Caterina Consani, *The Absolute Twistor Line and the Geometry of
 $\overline{\mathrm{Spec}\,\mathbf{Z}}$*. (Field-valued points $\mathscr{C}_\infty(K)$,
-, and Section 6 Hopf/Frobenius equivariance are formalized in
+Theorem 5.1, and Section 6 Hopf/Frobenius equivariance are formalized in
 `Papers.arxiv_2609_00299.TwistorEquivariance`.)
 
 ## Main declarations
@@ -1080,7 +1080,7 @@ theorem xRhoMinus_injective (k : ℕ) :
     rw [hneg_inj hc_eq, zLe0ToZ_injective hm_eq, hi_eq]
 
 /-- Uniqueness of the affine chart extension $\alpha_+^* : \mathcal{O}(\Omega_-) \to
-\mathcal{O}(\Omega_+)$ compatible with $\alpha^*$ on $\Omega$ (,
+\mathcal{O}(\Omega_+)$ compatible with $\alpha^*$ on $\Omega$ (Definition 4.1,
 `CC.tex:808-817`). -/
 theorem alphaPlusHom_unique (f : xAlgMinus.{u} ⟶ xAlgPlus.{u})
     (hf : f ≫ xRhoPlus.{u} = xRhoMinus.{u} ≫ alphaGenericEndo.{u}) :
@@ -1091,7 +1091,7 @@ theorem alphaPlusHom_unique (f : xAlgMinus.{u} ⟶ xAlgPlus.{u})
   exact congrArg (fun ψ : xAlgMinus.{u} ⟶ xAlgGeneric.{u} ↦ ψ.toHom.toHom.app k x) heq
 
 /-- Uniqueness of the affine chart extension $\alpha_-^* : \mathcal{O}(\Omega_+) \to
-\mathcal{O}(\Omega_-)$ compatible with $\alpha^*$ on $\Omega$ (,
+\mathcal{O}(\Omega_-)$ compatible with $\alpha^*$ on $\Omega$ (Definition 4.1,
 `CC.tex:808-817`). -/
 theorem alphaMinusHom_unique (g : xAlgPlus.{u} ⟶ xAlgMinus.{u})
     (hg : g ≫ xRhoMinus.{u} = xRhoPlus.{u} ≫ alphaGenericEndo.{u}) :
@@ -1102,7 +1102,7 @@ theorem alphaMinusHom_unique (g : xAlgPlus.{u} ⟶ xAlgMinus.{u})
   exact congrArg (fun ψ : xAlgPlus.{u} ⟶ xAlgGeneric.{u} ↦ ψ.toHom.toHom.app k x) heq
 
 /-- Uniqueness of $\alpha^*(J) = \epsilon J = J^{-1}$ from compatibility with $\alpha_+^*$
-(, `CC.tex:849-853`). -/
+(Eq. (12), `CC.tex:849-853`). -/
 theorem alphaGeneric_genJ_unique_of_plus_compat (Φ : xAlgGeneric.{u} ⟶ xAlgGeneric.{u})
     (hΦ : alphaPlusHom.{u} ≫ xRhoPlus.{u} = xRhoMinus.{u} ≫ Φ) :
     Φ.toHom.toObj1Hom (bombelliGenJ ZIntMon.{u}) =
@@ -1124,7 +1124,7 @@ theorem alphaGeneric_genJ_unique_of_plus_compat (Φ : xAlgGeneric.{u} ⟶ xAlgGe
     _ = f12AlgEps xAlgGeneric.{u} * bombelliGenJ ZIntMon.{u} := by rw [← hJ]
 
 /-- Uniqueness of $\alpha^*(J) = \epsilon J = J^{-1}$ from compatibility with $\alpha_-^*$
-(, `CC.tex:849-853`). -/
+(Eq. (12), `CC.tex:849-853`). -/
 theorem alphaGeneric_genJ_unique_of_minus_compat (Φ : xAlgGeneric.{u} ⟶ xAlgGeneric.{u})
     (hΦ : alphaMinusHom.{u} ≫ xRhoMinus.{u} = xRhoPlus.{u} ≫ Φ) :
     Φ.toHom.toObj1Hom (bombelliGenJ ZIntMon.{u}) =

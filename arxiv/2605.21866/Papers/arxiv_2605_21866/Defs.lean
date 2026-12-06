@@ -107,7 +107,7 @@ $E$ has a directed edge $x \to y$ whenever $x \neq y$ and $Q(x, y) \in V$. We es
 * `godard-reis.tex` (`arXiv:2605.21866v1`):
   * Definition 1.1 (`lines 99–103`): `QuadraticSubspaceGraph.quadDigraph`,
     `QuadraticSubspaceGraph.IsUndirectedQuadDigraph`, `QuadraticSubspaceGraph.quadSimpleGraph`.
-  * Theorem 1.2 (`\label{thm:first}`, `lines 105–107` and Section 4.1 `lines 299–311`, with the
+  * Theorem 1.2 (`lines 105–107` and Section 4.1 `lines 299–311`, with the
     standing assumption $n \ge 2$ from the abstract `line 83` and proof `line 305`):
     `QuadraticSubspaceGraph.isUndirectedQuadDigraph_forall_iff`,
     `QuadraticSubspaceGraph.thm_first`,
@@ -154,7 +154,7 @@ $E$ has a directed edge $x \to y$ whenever $x \neq y$ and $Q(x, y) \in V$. We es
     `QuadraticSubspaceGraph.cliqueNum_graphPlus_of_char_two_natCard`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 
@@ -171,19 +171,21 @@ variable {E : Type*} [CommRing E]
 /-- Coefficient $a = Q(1, 0)$ of $X^2$ in a binary quadratic form $Q$ on $E \times E$. -/
 def quadFormCoeffA (Q : QuadraticForm E (E × E)) : E := Q (1, 0)
 
-theorem quadFormCoeffA_def (Q : QuadraticForm E (E × E)) : quadFormCoeffA Q = Q (1, 0) := rfl
+theorem quadFormCoeffA_def (Q : QuadraticForm E (E × E)) : quadFormCoeffA Q = Q (1, 0) := by
+  unfold quadFormCoeffA; rfl
 
 /-- Coefficient $b = Q(1, 1) - Q(1, 0) - Q(0, 1)$ of $X Y$ in a binary quadratic form $Q$ on
 $E \times E$, defined via the polar bilinear form at $(1, 0)$ and $(0, 1)$. -/
 def quadFormCoeffB (Q : QuadraticForm E (E × E)) : E := QuadraticMap.polar Q (1, 0) (0, 1)
 
 theorem quadFormCoeffB_def (Q : QuadraticForm E (E × E)) :
-    quadFormCoeffB Q = QuadraticMap.polar Q (1, 0) (0, 1) := rfl
+    quadFormCoeffB Q = QuadraticMap.polar Q (1, 0) (0, 1) := by unfold quadFormCoeffB; rfl
 
 /-- Coefficient $c = Q(0, 1)$ of $Y^2$ in a binary quadratic form $Q$ on $E \times E$. -/
 def quadFormCoeffC (Q : QuadraticForm E (E × E)) : E := Q (0, 1)
 
-theorem quadFormCoeffC_def (Q : QuadraticForm E (E × E)) : quadFormCoeffC Q = Q (0, 1) := rfl
+theorem quadFormCoeffC_def (Q : QuadraticForm E (E × E)) : quadFormCoeffC Q = Q (0, 1) := by
+  unfold quadFormCoeffC; rfl
 
 /-- Construct the binary quadratic form $(x, y) \mapsto a x^2 + b x y + c y^2$ on $E \times E$ over
 any commutative ring $E$ (valid in all characteristics, including characteristic $2$). -/
@@ -201,7 +203,8 @@ def mkBinaryQuadForm (a b c : E) : QuadraticForm E (E × E) where
 
 @[simp, grind =]
 theorem mkBinaryQuadForm_apply (a b c x y : E) :
-    mkBinaryQuadForm a b c (x, y) = a * x ^ 2 + b * x * y + c * y ^ 2 := rfl
+    mkBinaryQuadForm a b c (x, y) = a * x ^ 2 + b * x * y + c * y ^ 2 := by
+  unfold mkBinaryQuadForm; rfl
 
 @[simp]
 theorem quadFormCoeffA_mkBinaryQuadForm (a b c : E) :
@@ -267,17 +270,20 @@ def binaryQuadFormLinearEquiv : (E × E × E) ≃ₗ[E] QuadraticForm E (E × E)
 
 @[simp]
 theorem binaryQuadFormLinearEquiv_apply (t : E × E × E) :
-    binaryQuadFormLinearEquiv E t = mkBinaryQuadForm t.1 t.2.1 t.2.2 := rfl
+    binaryQuadFormLinearEquiv E t = mkBinaryQuadForm t.1 t.2.1 t.2.2 := by
+  unfold binaryQuadFormLinearEquiv; rfl
 
 @[simp]
 theorem binaryQuadFormLinearEquiv_symm_apply (Q : QuadraticForm E (E × E)) :
     (binaryQuadFormLinearEquiv E).symm Q =
-      (quadFormCoeffA Q, quadFormCoeffB Q, quadFormCoeffC Q) := rfl
+      (quadFormCoeffA Q, quadFormCoeffB Q, quadFormCoeffC Q) := by
+  unfold binaryQuadFormLinearEquiv; rfl
 
 /-- The canonical hyperbolic product form $Q_*(X, Y) = X Y$ on $E \times E$. -/
 def quadStar : QuadraticForm E (E × E) := mkBinaryQuadForm 0 1 0
 
-theorem quadStar_def : (quadStar : QuadraticForm E (E × E)) = mkBinaryQuadForm 0 1 0 := rfl
+theorem quadStar_def : (quadStar : QuadraticForm E (E × E)) = mkBinaryQuadForm 0 1 0 := by
+  unfold quadStar; rfl
 
 @[simp, grind =]
 theorem quadStar_apply (x y : E) : quadStar (x, y) = x * y := by simp [quadStar_def]
@@ -285,7 +291,8 @@ theorem quadStar_apply (x y : E) : quadStar (x, y) = x * y := by simp [quadStar_
 /-- The canonical sum-of-squares form $Q_+(X, Y) = X^2 + Y^2$ on $E \times E$. -/
 def quadPlus : QuadraticForm E (E × E) := mkBinaryQuadForm 1 0 1
 
-theorem quadPlus_def : (quadPlus : QuadraticForm E (E × E)) = mkBinaryQuadForm 1 0 1 := rfl
+theorem quadPlus_def : (quadPlus : QuadraticForm E (E × E)) = mkBinaryQuadForm 1 0 1 := by
+  unfold quadPlus; rfl
 
 @[simp, grind =]
 theorem quadPlus_apply (x y : E) : quadPlus (x, y) = x ^ 2 + y ^ 2 := by simp [quadPlus_def]
@@ -293,7 +300,8 @@ theorem quadPlus_apply (x y : E) : quadPlus (x, y) = x ^ 2 + y ^ 2 := by simp [q
 /-- The canonical difference-of-squares form $Q_-(X, Y) = X^2 - Y^2$ on $E \times E$. -/
 def quadMinus : QuadraticForm E (E × E) := mkBinaryQuadForm 1 0 (-1)
 
-theorem quadMinus_def : (quadMinus : QuadraticForm E (E × E)) = mkBinaryQuadForm 1 0 (-1) := rfl
+theorem quadMinus_def : (quadMinus : QuadraticForm E (E × E)) = mkBinaryQuadForm 1 0 (-1) := by
+  unfold quadMinus; rfl
 
 @[simp, grind =]
 theorem quadMinus_apply (x y : E) : quadMinus (x, y) = x ^ 2 - y ^ 2 := by
@@ -303,7 +311,7 @@ theorem quadMinus_apply (x y : E) : quadMinus (x, y) = x ^ 2 - y ^ 2 := by
 $E \times E$. -/
 def quadParam (b : E) : QuadraticForm E (E × E) := mkBinaryQuadForm 1 b 1
 
-theorem quadParam_def (b : E) : quadParam b = mkBinaryQuadForm 1 b 1 := rfl
+theorem quadParam_def (b : E) : quadParam b = mkBinaryQuadForm 1 b 1 := by unfold quadParam; rfl
 
 @[simp, grind =]
 theorem quadParam_apply (b x y : E) : quadParam b (x, y) = x ^ 2 + b * x * y + y ^ 2 := by
@@ -346,11 +354,11 @@ def quadDigraph (Q : QuadraticForm E (E × E)) (V : Submodule F E) : Digraph E w
   Adj x y := x ≠ y ∧ Q (x, y) ∈ V
 
 theorem quadDigraph_def (Q : QuadraticForm E (E × E)) (V : Submodule F E) :
-    quadDigraph Q V = ⟨fun x y ↦ x ≠ y ∧ Q (x, y) ∈ V⟩ := rfl
+    quadDigraph Q V = ⟨fun x y ↦ x ≠ y ∧ Q (x, y) ∈ V⟩ := by unfold quadDigraph; rfl
 
 @[simp, grind =]
 theorem quadDigraph_adj (Q : QuadraticForm E (E × E)) (V : Submodule F E) (x y : E) :
-    (quadDigraph Q V).Adj x y ↔ x ≠ y ∧ Q (x, y) ∈ V := Iff.rfl
+    (quadDigraph Q V).Adj x y ↔ x ≠ y ∧ Q (x, y) ∈ V := by unfold quadDigraph; rfl
 
 /-- The directed graph $\Gamma(Q, V)$ is undirected if for all $x, y \in E$, a directed edge
 $x \to y$ implies a directed edge $y \to x$. -/
@@ -359,11 +367,13 @@ def IsUndirectedQuadDigraph (Q : QuadraticForm E (E × E)) (V : Submodule F E) :
 
 theorem isUndirectedQuadDigraph_def (Q : QuadraticForm E (E × E)) (V : Submodule F E) :
     IsUndirectedQuadDigraph Q V =
-      (∀ ⦃x y : E⦄, (quadDigraph Q V).Adj x y → (quadDigraph Q V).Adj y x) := rfl
+      (∀ ⦃x y : E⦄, (quadDigraph Q V).Adj x y → (quadDigraph Q V).Adj y x) := by
+  unfold IsUndirectedQuadDigraph; rfl
 
 @[simp, grind =]
 theorem isUndirectedQuadDigraph_iff (Q : QuadraticForm E (E × E)) (V : Submodule F E) :
     IsUndirectedQuadDigraph Q V ↔ ∀ ⦃x y : E⦄, x ≠ y → (Q (x, y) ∈ V ↔ Q (y, x) ∈ V) := by
+  unfold IsUndirectedQuadDigraph
   refine ⟨fun h x y hxy ↦ ⟨fun hQ ↦ (h ⟨hxy, hQ⟩).2, fun hQ ↦ (h ⟨hxy.symm, hQ⟩).2⟩,
     fun h x y ⟨hxy, hQ⟩ ↦ ⟨hxy.symm, (h hxy).mp hQ⟩⟩
 
@@ -379,13 +389,14 @@ theorem quadSimpleGraph_def (Q : QuadraticForm E (E × E)) (V : Submodule F E)
     (hSymm : IsUndirectedQuadDigraph Q V) :
     quadSimpleGraph Q V hSymm =
       { Adj := fun x y ↦ x ≠ y ∧ Q (x, y) ∈ V
-        symm := ⟨fun _ _ h ↦ hSymm h⟩
-        loopless := ⟨fun _ h ↦ h.1 rfl⟩ } := rfl
+        symm := ⟨fun _ _ h ↦ by unfold IsUndirectedQuadDigraph at hSymm; exact hSymm h⟩
+        loopless := ⟨fun _ h ↦ h.1 rfl⟩ } := by
+  unfold quadSimpleGraph; rfl
 
 @[simp, grind =]
 theorem quadSimpleGraph_adj (Q : QuadraticForm E (E × E)) (V : Submodule F E)
     (hSymm : IsUndirectedQuadDigraph Q V) (x y : E) :
-    (quadSimpleGraph Q V hSymm).Adj x y ↔ x ≠ y ∧ Q (x, y) ∈ V := Iff.rfl
+    (quadSimpleGraph Q V hSymm).Adj x y ↔ x ≠ y ∧ Q (x, y) ∈ V := by unfold quadSimpleGraph; rfl
 
 /-- For every $F$-subspace $V \subseteq E$, the directed graph $\Gamma(Q_*, V)$ is undirected. -/
 theorem isUndirectedQuadDigraph_quadStar (V : Submodule F E) :
@@ -419,7 +430,8 @@ def graphStar (V : Submodule F E) : SimpleGraph E :=
   quadSimpleGraph quadStar V (isUndirectedQuadDigraph_quadStar V)
 
 theorem graphStar_def (V : Submodule F E) :
-    graphStar V = quadSimpleGraph quadStar V (isUndirectedQuadDigraph_quadStar V) := rfl
+    graphStar V = quadSimpleGraph quadStar V (isUndirectedQuadDigraph_quadStar V) := by
+  unfold graphStar; rfl
 
 @[simp, grind =]
 theorem graphStar_adj (V : Submodule F E) (x y : E) :
@@ -430,7 +442,8 @@ def graphPlus (V : Submodule F E) : SimpleGraph E :=
   quadSimpleGraph quadPlus V (isUndirectedQuadDigraph_quadPlus V)
 
 theorem graphPlus_def (V : Submodule F E) :
-    graphPlus V = quadSimpleGraph quadPlus V (isUndirectedQuadDigraph_quadPlus V) := rfl
+    graphPlus V = quadSimpleGraph quadPlus V (isUndirectedQuadDigraph_quadPlus V) := by
+  unfold graphPlus; rfl
 
 @[simp, grind =]
 theorem graphPlus_adj (V : Submodule F E) (x y : E) :
@@ -441,7 +454,8 @@ def graphMinus (V : Submodule F E) : SimpleGraph E :=
   quadSimpleGraph quadMinus V (isUndirectedQuadDigraph_quadMinus V)
 
 theorem graphMinus_def (V : Submodule F E) :
-    graphMinus V = quadSimpleGraph quadMinus V (isUndirectedQuadDigraph_quadMinus V) := rfl
+    graphMinus V = quadSimpleGraph quadMinus V (isUndirectedQuadDigraph_quadMinus V) := by
+  unfold graphMinus; rfl
 
 @[simp, grind =]
 theorem graphMinus_adj (V : Submodule F E) (x y : E) :
@@ -453,7 +467,9 @@ def graphParam (b : E) (V : Submodule F E) : SimpleGraph E :=
   quadSimpleGraph (quadParam b) V (isUndirectedQuadDigraph_quadParam b V)
 
 theorem graphParam_def (b : E) (V : Submodule F E) :
-    graphParam b V = quadSimpleGraph (quadParam b) V (isUndirectedQuadDigraph_quadParam b V) := rfl
+    graphParam b V =
+      quadSimpleGraph (quadParam b) V (isUndirectedQuadDigraph_quadParam b V) := by
+  unfold graphParam; rfl
 
 @[simp, grind =]
 theorem graphParam_adj (b : E) (V : Submodule F E) (x y : E) :
@@ -503,7 +519,7 @@ def scaleSubmodule (c : E) (V : Submodule F E) : Submodule F E :=
   V.map (LinearMap.mulLeft F c)
 
 theorem scaleSubmodule_def (c : E) (V : Submodule F E) :
-    scaleSubmodule c V = V.map (LinearMap.mulLeft F c) := rfl
+    scaleSubmodule c V = V.map (LinearMap.mulLeft F c) := by unfold scaleSubmodule; rfl
 
 /-- For $c \neq 0$, an element $x \in E$ belongs to $c V$ if and only if $c^{-1} x \in V$. -/
 theorem mem_scaleSubmodule_iff {c : E} (hc : c ≠ 0) (V : Submodule F E) (x : E) :
@@ -583,14 +599,16 @@ theorem quadSimpleGraphIsoScale_apply {c : E} (hc : c ≠ 0)
     (Q : QuadraticForm E (E × E)) (V : Submodule F E)
     (hSymm : IsUndirectedQuadDigraph Q V)
     (hSymm' : IsUndirectedQuadDigraph (c • Q) (scaleSubmodule c V)) (x : E) :
-    quadSimpleGraphIsoScale hc Q V hSymm hSymm' x = x := rfl
+    quadSimpleGraphIsoScale hc Q V hSymm hSymm' x = x := by
+  unfold quadSimpleGraphIsoScale; rfl
 
 @[simp]
 theorem quadSimpleGraphIsoScale_symm_apply {c : E} (hc : c ≠ 0)
     (Q : QuadraticForm E (E × E)) (V : Submodule F E)
     (hSymm : IsUndirectedQuadDigraph Q V)
     (hSymm' : IsUndirectedQuadDigraph (c • Q) (scaleSubmodule c V)) (x : E) :
-    (quadSimpleGraphIsoScale hc Q V hSymm hSymm').symm x = x := rfl
+    (quadSimpleGraphIsoScale hc Q V hSymm hSymm').symm x = x := by
+  unfold quadSimpleGraphIsoScale; rfl
 
 /-- Every nonzero binary quadratic form $Q(X, Y) = a X^2 + b X Y + c Y^2$ over a field $E$
 satisfying $a = c$ or $(b = 0 \wedge a = -c \wedge a \neq 0)$ is a nonzero scalar multiple of one of
@@ -1221,11 +1239,12 @@ def frobeniusPreimageSubmodule (V : Submodule F E) : Submodule F E where
     exact V.smul_mem (c ^ 2) hu
 
 theorem frobeniusPreimageSubmodule_def (V : Submodule F E) :
-    (frobeniusPreimageSubmodule V : Set E) = {u : E | u ^ 2 ∈ V} := rfl
+    (frobeniusPreimageSubmodule V : Set E) = {u : E | u ^ 2 ∈ V} := by
+  unfold frobeniusPreimageSubmodule; rfl
 
 @[simp, grind =]
 theorem mem_frobeniusPreimageSubmodule_iff (V : Submodule F E) (u : E) :
-    u ∈ frobeniusPreimageSubmodule V ↔ u ^ 2 ∈ V := Iff.rfl
+    u ∈ frobeniusPreimageSubmodule V ↔ u ^ 2 ∈ V := by unfold frobeniusPreimageSubmodule; rfl
 
 /-- In characteristic $2$, $x^2 + y^2 = (x + y)^2$, so $x$ and $y$ are adjacent in $\Gamma(Q_+, V)$
 if and only if $x \neq y$ and $x + y \in \tilde{V}$. -/
@@ -1270,13 +1289,15 @@ def connectedComponentGraphPlusEquivQuotientOfCharTwo (V : Submodule F E) :
 @[simp]
 theorem connectedComponentGraphPlusEquivQuotientOfCharTwo_apply_mk (V : Submodule F E) (x : E) :
     connectedComponentGraphPlusEquivQuotientOfCharTwo V ((graphPlus V).connectedComponentMk x) =
-      Submodule.Quotient.mk x := rfl
+      Submodule.Quotient.mk x := by
+  unfold connectedComponentGraphPlusEquivQuotientOfCharTwo; rfl
 
 @[simp]
 theorem connectedComponentGraphPlusEquivQuotientOfCharTwo_symm_apply_mk
     (V : Submodule F E) (x : E) :
     (connectedComponentGraphPlusEquivQuotientOfCharTwo V).symm (Submodule.Quotient.mk x) =
-      (graphPlus V).connectedComponentMk x := rfl
+      (graphPlus V).connectedComponentMk x := by
+  unfold connectedComponentGraphPlusEquivQuotientOfCharTwo; rfl
 
 /-- Every connected component of $\Gamma(Q_+, V)$ in characteristic $2$ induces a maximal clique
 (namely a coset $x + \tilde{V}$). -/

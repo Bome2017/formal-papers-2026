@@ -26,7 +26,7 @@ matching root identity `λ(G^{(k)}) = λ(G)^{2 / k}` in Lean with standard axiom
 All declarations live in `namespace Papers.«arxiv-2605.14882»`:
 - **Graph powers & invariants**: `graphPowerEdge`, `graphPower`, `graphPowerTwoIso`,
   `IsKGraph.graphPower`, `order_graphPower`, `size_graphPower`, `isLinear_graphPower`,
-  `isConnected_graphPower_iff`, `Iso.graphPower_iso`, `matchingCount_graphPower`.
+  `isConnected_graphPower_iff`, `Iso.graphPowerIso`, `matchingCount_graphPower`.
 - **Matching polynomial & largest matching root**: `largestMatchingRoot_edgeless`,
   `largestMatchingRoot_pos_of_edgeSet_nonempty`, `eval_matchingPoly_graphPower`,
   `largestMatchingRoot_graphPower`.
@@ -34,7 +34,7 @@ All declarations live in `namespace Papers.«arxiv-2605.14882»`:
 ## Source correspondence
 
 - `arXiv:2605.14882v1`, Section 4: definition of `G^{(k)}` (lines 1614–1620) and
-  `\label{largestmrootpowergraph}` (lines 1624–1645).
+  Lemma 4.8 (lines 1624–1645).
 -/
 
 public section
@@ -49,6 +49,7 @@ section GraphPowerBasics
 variable {V V₁ V₂ : Type*}
 
 /-- Lifted hyperedge adjoining `k - 2` private vertices `Sum.inr (e, i)` to `Sum.inl '' e`. -/
+@[nolint defsWithUnderscore]
 def graphPowerEdge (k : ℕ) (e : Set V) : Set (V ⊕ (Set V × Fin (k - 2))) :=
   (Sum.inl '' e) ∪ {p | ∃ i : Fin (k - 2), p = Sum.inr (e, i)}
 
@@ -82,6 +83,7 @@ theorem inter_graphPowerEdge_of_ne {k : ℕ} {e₁ e₂ : Set V} (hne : e₁ ≠
 
 /-- The `k`-th power `G^{(k)}` of a hypergraph `G`, adjoining `k - 2` private vertices
 `Sum.inr (e, i)` (`i : Fin (k - 2)`) to each hyperedge `e ∈ E(G)`. -/
+@[nolint defsWithUnderscore]
 def graphPower (k : ℕ) (G : Hypergraph V) : Hypergraph (V ⊕ (Set V × Fin (k - 2))) where
   vertexSet := (Sum.inl '' V(G)) ∪ {p | ∃ e ∈ E(G), ∃ i : Fin (k - 2), p = Sum.inr (e, i)}
   edgeSet := (fun e ↦ (Sum.inl '' e) ∪ {p | ∃ i : Fin (k - 2), p = Sum.inr (e, i)}) '' E(G)
@@ -121,6 +123,7 @@ theorem graphPowerEdge_preimage_inl {k : ℕ} {G : Hypergraph V}
   obtain ⟨e, _, rfl⟩ := mem_graphPower_edgeSet_iff.mp hf; simp
 
 /-- When `k = 2`, `graphPower 2 G` is canonically isomorphic to `G` via `Sum.inl`. -/
+@[nolint defsWithUnderscore]
 noncomputable def graphPowerTwoIso (G : Hypergraph V) : G.Iso (graphPower 2 G) := by
   let toFun : V(G) → V(graphPower 2 G) :=
     fun x ↦ ⟨Sum.inl x.1, mem_graphPower_vertexSet_inl.mpr x.2⟩
@@ -307,7 +310,8 @@ private lemma graphPowerVertMap_symm {k : ℕ} {G : Hypergraph V₁} {H : Hyperg
     exact Subtype.ext (congrArg (fun s ↦ Sum.inr (s, i)) (φ.symm_mapSet_mapSet hsub))
 
 /-- Functoriality of `graphPower k` on hypergraph isomorphisms. -/
-noncomputable def Iso.graphPower_iso {k : ℕ} {G : Hypergraph V₁} {H : Hypergraph V₂}
+@[nolint defsWithUnderscore]
+noncomputable def Iso.graphPowerIso {k : ℕ} {G : Hypergraph V₁} {H : Hypergraph V₂}
     (φ : G.Iso H) : (graphPower k G).Iso (graphPower k H) := by
   let eqv : V(graphPower k G) ≃ V(graphPower k H) :=
     ⟨graphPowerVertMap φ, graphPowerVertMap φ.symm,

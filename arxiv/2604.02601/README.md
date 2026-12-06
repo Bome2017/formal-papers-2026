@@ -38,6 +38,10 @@ Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
     `strongLimitPrinted x₀ lam T σ`.
   - `Papers.arxiv_2604_02601.strongLimitTrue_ne_strongLimitPrinted_counterexample`: concrete
     instantiation at $x_0 = 1, \lambda = 1, T = 1, \sigma = 1$.
+  - `Papers.arxiv_2604_02601.thm_strong_form_printed_counterexample`: proves on the concrete
+    i.i.d. standard Gaussian space $(\Omega = \mathbb{N} \to \mathbb{R}, \bigotimes \mathcal{N}(0, 1))$
+    that all hypotheses of Theorem 4.1 hold while the literal printed limit formula
+    `strongLimitPrinted 1 1 1 1` in Equation (4.2) fails to hold almost surely.
   - `Papers.arxiv_2604_02601.thm_strong_form_as_limit` and
     `Papers.arxiv_2604_02601.thm_strong_form_cont_as_limit`: prove the almost-sure convergence to
     $-\frac{\sigma^2}{x_0^2 \frac{e^{2 \lambda T} - 1}{2 \lambda T} + \sigma^2}$ matching
@@ -60,9 +64,14 @@ Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   In `Analysis.tex:142-143` (Equation (4.4)), the factor of $\sigma$ multiplying
   the second denominator term $\langle \bm{E}, \Psi_{1, 0} \rangle$ is omitted, printing
   $x_0 (1 + 2 \lambda^{-1} \sum_{k=1}^m \psi_k e_\lambda'(k \Delta t)) + \langle \bm{E}, \Psi_{1, 0} \rangle$
-  in the denominator. Whenever $\sigma \neq 1$ and $\langle \bm{E}, \Psi_{1, 0} \rangle \neq 0$
-  (with nonzero numerator), the literal printed expression in `Analysis.tex:142-143` differs from
-  the true relative error $(\theta_{\mathrm{weak}}^* - \lambda) / \lambda$.
+  in the denominator. (Also, `Analysis.tex:134, 143` writes $\Delta t$ for $h$ in condition (4)
+  and $e_\lambda'(k\Delta t)$; following `Appendix.tex:168`, which sets $h = \Delta t$, the Lean
+  statements use $h$ uniformly, and `thm_weak_form_error_centered` covers general centers
+  $t^*$ with $x(t^*) = x_0 e^{\lambda t^*}$ while `thm_weak_form_error` and
+  `thm_weak_form_error_mul_sigma` cover $t^* = 0$.) Whenever $\sigma \neq 1$ and
+  $\langle \bm{E}, \Psi_{1, 0} \rangle \neq 0$ (with nonzero numerator), the literal printed
+  expression in `Analysis.tex:142-143` differs from the true relative error
+  $(\theta_{\mathrm{weak}}^* - \lambda) / \lambda$.
 - **Lean Counterexample and Amended Theorem (`Papers/arxiv_2604_02601/WeakFormBasic.lean`)**:
   - `Papers.arxiv_2604_02601.thm_weak_form_printed_counterexample`: verifies on the concrete
     three-point ($m = 1$) test function from Theorem 4.3 with $x_0 = 1, \lambda = 1, h = 1, S = 2$,
@@ -80,13 +89,20 @@ Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ### 3. Theorem 4.1 Zero-Crossing Non-Degeneracy Hypothesis (`thm_strong_form_zero_crossing_cond`)
 
 - **Formalized Hypothesis (`Papers/arxiv_2604_02601/StrongFormAnalysis.lean`)**:
-  In `Papers.arxiv_2604_02601.thm_strong_form_zero_crossing_cond`, establishing almost-sure
+  In `Papers/arxiv_2604_02601.thm_strong_form_zero_crossing_cond`, establishing almost-sure
   continuity of the piecewise-linear extension `strongErrorCont` on $(0, T]$ (used in the
-  Intermediate Value Theorem argument of Appendix A.1) requires the denominator
+  Intermediate Value Theorem argument of Appendix A.1, `Appendix.tex:121-123`) requires the
+  denominator
   $\|\bm{Y}_N(\lambda T / N)\|_2^2 = \sum_{j=0}^{N-1} (x_0 e^{\lambda j T / N} + \varepsilon_j)^2$
-  to be strictly positive for every $N \ge 1$. This is ensured by the mild almost-sure
-  non-degeneracy hypothesis `hy0 : ∀ᵐ ω ∂μ, x₀ + ε 0 ω ≠ 0`, which holds automatically for any
-  non-degenerate Gaussian noise distribution (as discharged in
+  to be strictly positive for every $N \ge 1$. At $N = 1$ ($t = T$), this equals
+  $(x_0 + \varepsilon_0)^2$. Without the mild almost-sure non-degeneracy hypothesis
+  `hy0 : ∀ᵐ ω ∂μ, x₀ + ε 0 ω ≠ 0`, `strongErrorCont` can fail to be almost surely continuous on
+  $(0, T]$, as witnessed by
+  `Papers.arxiv_2604_02601.strongErrorCont_not_ae_continuousOn_of_rademacher` (for i.i.d.
+  symmetric Rademacher noise $\varepsilon_k \in \{-1, 1\}$ with $x_0 = \lambda = T = \sigma = 1$,
+  all standing i.i.d. zero-mean unit-variance hypotheses hold yet `strongErrorCont` has a jump
+  discontinuity at $t = 1$ on an event of probability $1/8$). The hypothesis `hy0` holds
+  automatically for any non-degenerate Gaussian noise distribution (as discharged in
   `Papers.arxiv_2604_02601.thm_strong_form_zero_crossing_cond_of_gaussian` and
   `Papers.arxiv_2604_02601.thm_strong_form_nonvacuity`).
 
@@ -124,6 +140,6 @@ compiling counterexamples and amended statements.
 | Section 2.1–2.2 (`Setup.tex:3-295`), Section 3 (`Method.tex:48-149`), & Section 5 (`Examples.tex:8-22`) | ODE dynamical systems Eq. (2.1) and Eq. (2.3), noisy measurements Eq. (2.2), noise-free one-step ODE uniqueness, $W$-norm, strong-form loss Eq. (2.5), **Proposition 2.1** (`prop:weak-form-motivation`, Eq. (2.7)), trapezoidal quadrature reduction, discrete weak-form loss Eq. (2.8), piecewise polynomial test functions (Section 2.2.1, including boundary differentiability for $p \ge 2$), State-RBA, and relative $\ell_2$ test error (Section 5) | `Papers/arxiv_2604_02601/Setup.lean` | `IsODESolution`, `noisyObs`, `oneStepPrediction_noiseless_eqOn`, `oneStepPrediction_noiseless_eq`, `weightedNormSq`, `weightedNorm`, `strongFormLoss`, `weak_formulation_identity`, `prop_weak_form_motivation_iff`, `prop_weak_form_motivation_integral`, `prop_weak_form_motivation_compactSupport`, `trapezoidalRuleSum_eq_interior_sum`, `weightedFrobeniusNormSq`, `weakFormLoss`, `polyTestFunc`, `hasDerivAt_polyTestFunc_left`, `hasDerivAt_polyTestFunc_right`, `testFuncOverlap`, `testFuncCount`, `empiricalStateMean`, `empiricalStateVar`, `stateRBAUpdate`, `weakRBAResidual`, `strongRBAResidual`, `relativeL2TestError` |
 | Section 2.3 (`Setup.tex:360-432`) & Appendix B.1 (`Appendix.tex:337-340`) | Coordinate gradient, GENERIC formalism Eq. (2.9) with `Matrix.PosSemidef`, Fréchet chain-rule proofs of energy conservation (First Law) and entropy monotonicity (Second Law), full affine calibration invariance, **Theorem 2.2** (`lemma:skewQ`), GFINNs Poisson and friction matrices, and concrete 3D non-vacuity witnesses | `Papers/arxiv_2604_02601/GENERIC.lean` | `coordGrad`, `hasDerivAt_comp_coordGrad`, `GENERICSystem`, `GENERICSystem.vectorField`, `GENERICSystem.firstLaw_hasDerivAt_energy`, `GENERICSystem.firstLaw_energy_const`, `GENERICSystem.secondLaw_deriv_entropy_nonneg`, `GENERICSystem.secondLaw_entropy_monotone`, `GENERICSystem.affineScale`, `GENERICSystem.affineScale_vectorField`, `skewQMatrix`, `thm_skewQ`, `gfinnPoissonMatrix`, `gfinnFrictionMatrix`, `gfinnFrictionMatrix_posSemidef`, `gfinnGENERICSystem`, `dampedOscillatorGENERICSystem`, `dampedHarmonicGENERICSystem`, `gfinnNonvacuityExample` |
 | Section 4.1 (`Analysis.tex:1-35`) & Appendix A.1 (`Appendix.tex:6-98`) | 1D linear dynamics, forward Euler strong-form loss Eq. (4.1), closed-form minimizer optimality, exact error decomposition Eq. (A.1), geometric sum limit, Abel summation-by-parts, lag-1 autocovariance SLLN, and printed vs. appendix limit comparison | `Papers/arxiv_2604_02601/StrongFormBasic.lean` | `linearTraj`, `eulerOneStep`, `strongFormLoss1D`, `thetaStrongStar`, `thetaStrongStar_le_strongFormLoss1D`, `eulerTruncationError`, `thetaStrongStar_sub_eq`, `tendsto_inv_mul_sum_linearTraj_sq`, `tendsto_cesaro_linearTraj_mul_of_cesaro_zero`, `strong_law_lag_one_autocovariance`, `ae_stdNoise_strong_laws`, `strongLimitTrue_ne_strongLimitPrinted`, `strongLimitTrue_ne_strongLimitPrinted_counterexample` |
-| Section 4.1 (`Analysis.tex:28-80`) & Appendix A.1 (`Appendix.tex:80-125`) | **Theorem 4.1** (`thm:strong-form`): almost-sure scaled limit, almost-sure divergence, continuous piecewise-linear extension $e(t)$ and its continuity on $(0, T]$, conditional probability $1$ of an exact zero-crossing given $E_{\mathrm{po}}$, Gaussian specialization, and joint non-vacuity | `Papers/arxiv_2604_02601/StrongFormAnalysis.lean` | `thm_strong_form_as_limit`, `thm_strong_form_as_diverges`, `piecewiseLinearSeqInterp`, `continuousOn_piecewiseLinearSeqInterp`, `strongErrorCont`, `continuousOn_strongErrorCont`, `ae_continuousOn_strongErrorCont`, `thm_strong_form_cont_as_limit`, `thm_strong_form_cont_as_diverges`, `thm_strong_form_zero_crossing_cond`, `thm_strong_form_zero_crossing_cond_of_gaussian`, `thm_strong_form_nonvacuity` |
+| Section 4.1 (`Analysis.tex:28-80`) & Appendix A.1 (`Appendix.tex:80-125`) | **Theorem 4.1** (`thm:strong-form`): almost-sure scaled limit, almost-sure divergence, continuous piecewise-linear extension $e(t)$ and its continuity on $(0, T]$, conditional probability $1$ of an exact zero-crossing given $E_{\mathrm{po}}$, Gaussian specialization, joint non-vacuity, and printed-limit / non-degeneracy counterexamples | `Papers/arxiv_2604_02601/StrongFormAnalysis.lean` | `thm_strong_form_as_limit`, `thm_strong_form_as_diverges`, `piecewiseLinearSeqInterp`, `continuousOn_piecewiseLinearSeqInterp`, `strongErrorCont`, `continuousOn_strongErrorCont`, `ae_continuousOn_strongErrorCont`, `thm_strong_form_cont_as_limit`, `thm_strong_form_cont_as_diverges`, `thm_strong_form_zero_crossing_cond`, `thm_strong_form_zero_crossing_cond_of_gaussian`, `thm_strong_form_nonvacuity`, `thm_strong_form_printed_counterexample`, `strongErrorCont_not_ae_continuousOn_of_rademacher` |
 | Section 4.2 (`Analysis.tex:89-167`) & Appendices A.2–A.3 (`Appendix.tex:127-230`) | 1D weak-form loss Eq. (4.3), truncation functions $e_\lambda$ and $e_\lambda'$, **Lemma A.1** (`lemma:Taylor`), **Theorem 4.2** (`thm:weak-form`, Eq. (4.4)), noiseless recovery, printed-denominator counterexample, and explicit $m = 1$ test function construction with smooth realization | `Papers/arxiv_2604_02601/WeakFormBasic.lean` | `weakFormLoss1D`, `thetaWeakStar`, `thetaWeakStar_unique_minimizer`, `eLambda`, `eLambdaDeriv`, `lemma_Taylor_central`, `lemma_Taylor_second_diff`, `thm_weak_form_error`, `thm_weak_form_error_centered`, `thm_weak_form_error_mul_sigma`, `thetaWeakStar_eq_lam_of_noiseless`, `thm_weak_form_printed_counterexample`, `phiL1`, `phiDerivL1`, `phiL1_satisfies_thm_weak_form`, `exists_smooth_phiL1` |
 | Section 4.2 (`Analysis.tex:158-203`) & Appendix A.3 (`Appendix.tex:220-272`) | **Theorem 4.3** (`prop:weak-form-L1`): variance profile $V(z)$ bounds $1/2 < V(z) < 1$ and probabilistic variance identities, large-support almost-sure consistency and small-support divergence in probability (and almost surely) under Gaussian noise directly for `thetaWeakStar 1`, and joint non-vacuity | `Papers/arxiv_2604_02601/WeakFormAnalysis.lean` | `thetaWeakStarL1`, `thetaWeakStar_one_eq_thetaWeakStarL1`, `weakVarianceProfile`, `weakVarianceProfile_gt_half`, `weakVarianceProfile_lt_one`, `variance_symmInner_psiComb_one_zero`, `variance_symmInner_psiComb_one_inv`, `prop_weak_form_L1_tendsto_atTop`, `prop_weak_form_L1_diverge_ae_atZero`, `prop_weak_form_L1_diverge_in_prob_atZero`, `prop_weak_form_L1_nonvacuity` |

@@ -53,7 +53,7 @@ Corresponds to the definition of $\gamma$-Golomb rulers in Subsection 1.2 of
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_36207
 
@@ -65,6 +65,7 @@ open Set
 
 /-- A set `S : Set ℤ` is a `γ`-Golomb ruler if for every nonzero `n : ℤ`, the set of pairs
 `(a, b) ∈ S × S` with `a - b = n` is finite of cardinality at most `γ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsAddGolomb (γ : ℕ) (S : Set ℤ) : Prop :=
   ∀ n : ℤ, n ≠ 0 →
     ({p : ℤ × ℤ | p.1 ∈ S ∧ p.2 ∈ S ∧ p.1 - p.2 = n} : Set (ℤ × ℤ)).Finite ∧
@@ -232,6 +233,7 @@ theorem isAddGolomb_coe_iff_mem_sub {γ : ℕ} {A : Finset ℤ} :
     simp [hemp]
 
 /-- Decidability of `IsAddGolomb γ (A : Set ℤ)` for finite subsets `A : Finset ℤ`. -/
+@[nolint defsWithUnderscore]
 instance IsAddGolomb.instDecidable {γ : ℕ} {A : Finset ℤ} :
     Decidable (IsAddGolomb γ (A : Set ℤ)) :=
   decidable_of_iff _ isAddGolomb_coe_iff_mem_sub.symm
@@ -277,6 +279,7 @@ section Diameter
 open Finset
 
 /-- The diameter `max(A) - min(A)` of a nonempty finite set `A : Finset ℤ` (or `0` if empty). -/
+@[expose, nolint defsWithUnderscore]
 def addDiam (A : Finset ℤ) : ℕ :=
   if h : A.Nonempty then (A.max' h - A.min' h).toNat else 0
 

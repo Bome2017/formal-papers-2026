@@ -20,27 +20,29 @@ import Papers.arxiv_2602_14786.KrylovHelpers
 /-!
 # RGl-GMRES Residual Comparison, Convergence Bounds, and Non-Vacuity Witnesses
 
-Formalization of Proposition 3.3 and Theorem 3.1 (`\label{thm:rgl_convergence}`,
-`\eqref{eq:rgl_bound_gamma}`, `\eqref{eq:rgl_minmax_bound}`) of `arXiv:2602.14786v3` (`main.tex`),
-together with concrete intended-domain non-vacuity and sharpness witnesses on a $2 \times 2$
-non-symmetric matrix system with $s = 2$ right-hand sides:
-1. Column-wise Krylov containment: every matrix in $\mathcal{K}_k(A, R_0)$ has all columns in
-   the joint column Krylov subspace $\bigsqcup_{j=1}^s \mathcal{K}_k(A, (R_0)_{\bullet, j})$, and
-   every residual $B - A X$ for $X \in X_0 + \mathcal{K}_k(A, R_0)$ lies in
-   $\mathcal{K}_{k+1}(A, R_0)$.
-2. **Proposition 3.3 (`\label{pro5}`, `rglGMRES_residual_sq_le_glGMRES`,
+Formalization of Proposition 3.3 and Theorem 3.1 (Eqs. (3.12), (3.13)) of `arXiv:2602.14786v3`
+(`main.tex`), conditioned on the deterministic $\varepsilon$-subspace embedding event (the
+probabilistic $(r, \varepsilon, \delta)$-oblivious subspace embedding counterparts live in
+`Papers.arxiv_2602_14786.RGlGMRESOblivious`), together with concrete intended-domain non-vacuity
+and sharpness witnesses on a $2 \times 2$ non-symmetric matrix system with $s = 2$ right-hand sides:
+1. Column-wise Krylov containment and dimension bound: every matrix in $\mathcal{K}_k(A, R_0)$
+   has all columns in the joint column Krylov subspace
+   $\mathcal{W}_k(A, R_0) = \bigsqcup_{j=1}^s \mathcal{K}_k(A, (R_0)_{\bullet, j})$ of dimension
+   at most $\min(n, s k)$, and every residual $B - A X$ for $X \in X_0 + \mathcal{K}_k(A, R_0)$
+   lies in $\mathcal{K}_{k+1}(A, R_0)$.
+2. **Proposition 3.3 (`rglGMRES_residual_sq_le_glGMRES`,
    `rglGMRES_residual_sq_le_glGMRES_of_matrixEmbedding`)**: for any $\varepsilon$-subspace
    embedding $\Theta$ of the $(k+1)$-st Krylov column subspace (or matrix subspace), the
    $k$-th RGl-GMRES residual $B - A X_k^r$ and Gl-GMRES residual $B - A X_k$ satisfy
    $\|B - A X_k^r\|_F^2 \le \frac{1 + \varepsilon}{1 - \varepsilon} \|B - A X_k\|_F^2$.
 3. **Theorem 3.1**: combining Theorem 2.1 and Proposition 3.3 with
    $\Gamma_\varepsilon = \frac{1 + \varepsilon}{1 - \varepsilon} > 0$,
-   - Unnormalized and normalized (`\eqref{eq:rgl_bound_gamma}`) Vandermonde bounds using the true
-     spectral norm $\|Z\|_2$:
+   - Unnormalized and normalized (Eq. (3.12)) Vandermonde bounds using the true spectral norm
+     $\|Z\|_2$:
      $\|B - A X_k^r\|_F^2 / \|\beta\|_F^2 \le
        \Gamma_\varepsilon \|Z\|_2^2 / (e_1^H (\overline{V}_{k+1}^H D_\gamma
        \overline{V}_{k+1})^{-1} e_1)$.
-   - Min-max polynomial spectral convergence bounds (`\eqref{eq:rgl_minmax_bound}`):
+   - Min-max polynomial spectral convergence bounds (Eq. (3.13)):
      $\|B - A X_k^r\|_F / \|B - A X_0\|_F \le
        \sqrt{\Gamma_\varepsilon} \, \kappa_2(Z) \min_{p \in \mathcal{P}_k, p(0) = 1}
        \max_{\lambda \in \mathrm{Sp}(A_{\mathbb{C}})} |p(\lambda)|$.
@@ -53,6 +55,7 @@ non-symmetric matrix system with $s = 2$ right-hand sides:
 ## Main declarations
 
 - `Papers.arxiv_2602_14786.krylovColSubspace`,
+  `Papers.arxiv_2602_14786.finrank_krylovColSubspace_le`,
   `Papers.arxiv_2602_14786.colVec_mem_krylovColSubspace`,
   `Papers.arxiv_2602_14786.residual_mem_globalKrylovSubspace_succ`.
 - `Papers.arxiv_2602_14786.rglGMRES_residual_sq_le_glGMRES`,
@@ -74,8 +77,7 @@ non-symmetric matrix system with $s = 2$ right-hand sides:
 - `main.tex` (`arXiv:2602.14786v3`), Section 3.2:
   - Proposition 3.3: `rglGMRES_residual_sq_le_glGMRES`,
     `rglGMRES_residual_sq_le_glGMRES_of_matrixEmbedding`.
-  - Theorem 3.1 (`\label{thm:rgl_convergence}`, `\eqref{eq:rgl_bound_gamma}`,
-    `\eqref{eq:rgl_minmax_bound}`): `rglGMRES_residual_bound_of_isUnit`,
+  - Theorem 3.1 (Eqs. (3.12), (3.13)): `rglGMRES_residual_bound_of_isUnit`,
     `rglGMRES_residual_bound_of_injOn`, `rglGMRES_residual_bound_real`,
     `rglGMRES_normalized_residual_bound_of_isUnit`,
     `rglGMRES_normalized_residual_bound_of_injOn`, `rglGMRES_residual_poly_bound`,
@@ -99,9 +101,16 @@ variable {n s : Type*} [Fintype n] [DecidableEq n] [Fintype s]
 /-- Joint column Krylov subspace
 $\mathcal{W}_k(A, R_0) = \bigsqcup_{j \in s} \mathcal{K}_k(A, (R_0)_{\bullet, j})
 \le \mathbb{R}^n$ spanned by all columns of $R_0, A R_0, \dots, A^{k-1} R_0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def krylovColSubspace (A : Matrix n n ℝ) (R₀ : Matrix n s ℝ) (k : ℕ) :
     Submodule ℝ (EuclideanSpace ℝ n) :=
   ⨆ j : s, Module.End.krylovSubspace A.toEuclideanLin (colVec R₀ j) k
+
+omit [Fintype s] in
+/-- Definitional unfolding of `krylovColSubspace`. -/
+theorem krylovColSubspace_def (A : Matrix n n ℝ) (R₀ : Matrix n s ℝ) (k : ℕ) :
+    krylovColSubspace A R₀ k =
+      ⨆ j : s, Module.End.krylovSubspace A.toEuclideanLin (colVec R₀ j) k := by rfl
 
 omit [Fintype s] in
 private lemma colVec_pow_mul (A : Matrix n n ℝ) (R₀ : Matrix n s ℝ) (j : s) :
@@ -165,6 +174,51 @@ theorem residual_mem_globalKrylovSubspace_succ {A : Matrix n n ℝ} {B X₀ X : 
   rw [hdecomp]
   exact Submodule.sub_mem _ hself (mul_mem_globalKrylovSubspace_succ hX)
 
+/-- Dimension bound for the joint column Krylov subspace:
+$\dim \mathcal{W}_k(A, R_0) \le \min(n, s k)$. -/
+theorem finrank_krylovColSubspace_le (A : Matrix n n ℝ) (R₀ : Matrix n s ℝ) (k : ℕ) :
+    Module.finrank ℝ (krylovColSubspace A R₀ k) ≤ min (Fintype.card n) (Fintype.card s * k) := by
+  refine le_min ?_ ?_
+  · exact (Submodule.finrank_le (krylovColSubspace A R₀ k)).trans_eq
+      (finrank_euclideanSpace (𝕜 := ℝ) (ι := n))
+  · have hle_each : ∀ j : s,
+        Module.finrank ℝ (Module.End.krylovSubspace A.toEuclideanLin (colVec R₀ j) k) ≤ k := by
+      intro j
+      rw [Module.End.krylovSubspace_def]
+      have hset : (fun m : ℕ ↦ (A.toEuclideanLin ^ m) (colVec R₀ j)) '' Set.Iio k =
+          Set.range (fun i : Fin k ↦ (A.toEuclideanLin ^ (i : ℕ)) (colVec R₀ j)) := by
+        ext x
+        simp only [Set.mem_image, Set.mem_Iio, Set.mem_range]
+        exact ⟨fun ⟨m, hm, hx⟩ ↦ ⟨⟨m, hm⟩, hx⟩, fun ⟨i, hx⟩ ↦ ⟨i, i.isLt, hx⟩⟩
+      rw [hset]
+      exact (finrank_range_le_card (R := ℝ)
+        (fun i : Fin k ↦ (A.toEuclideanLin ^ (i : ℕ)) (colVec R₀ j))).trans_eq
+        (Fintype.card_fin k)
+    have hsup_le : ∀ (t : Finset s) (f : s → Submodule ℝ (EuclideanSpace ℝ n)),
+        Module.finrank ℝ ↥(t.sup f) ≤ ∑ j ∈ t, Module.finrank ℝ ↥(f j) := by
+      classical
+      intro t f
+      induction t using Finset.induction_on with
+      | empty => simp
+      | @insert a t ha ih =>
+        rw [Finset.sup_insert, Finset.sum_insert ha]
+        have hadd := Submodule.finrank_sup_add_finrank_inf_eq (f a) (t.sup f)
+        omega
+    have hiSup : krylovColSubspace A R₀ k =
+        (Finset.univ : Finset s).sup
+          (fun j ↦ Module.End.krylovSubspace A.toEuclideanLin (colVec R₀ j) k) := by
+      rw [krylovColSubspace]
+      refine le_antisymm (iSup_le fun j ↦ ?_) (Finset.sup_le fun j _ ↦ ?_)
+      · exact Finset.le_sup (f := fun j ↦
+          Module.End.krylovSubspace A.toEuclideanLin (colVec R₀ j) k) (Finset.mem_univ j)
+      · exact le_iSup
+          (fun j ↦ Module.End.krylovSubspace A.toEuclideanLin (colVec R₀ j) k) j
+    rw [hiSup]
+    refine (hsup_le Finset.univ _).trans ?_
+    calc ∑ j : s, Module.finrank ℝ ↥(Module.End.krylovSubspace A.toEuclideanLin (colVec R₀ j) k)
+        ≤ ∑ _j : s, k := Finset.sum_le_sum fun j _ ↦ hle_each j
+      _ = Fintype.card s * k := by simp [Finset.sum_const, smul_eq_mul]
+
 end KrylovColumns
 
 /-! ### Proposition 3.3: RGl-GMRES versus Gl-GMRES residual bound -/
@@ -173,7 +227,7 @@ section Prop33
 
 variable {ℓ n s : Type*} [Fintype ℓ] [Fintype n] [DecidableEq n] [Fintype s]
 
-/-- **Proposition 3.3 (`\label{pro5}`, RGl-GMRES vs Gl-GMRES residual bound)**: if
+/-- **Proposition 3.3 (RGl-GMRES vs Gl-GMRES residual bound)**: if
 $\Theta \in \mathbb{R}^{\ell \times n}$ is an $\varepsilon$-subspace embedding for the
 $(k+1)$-st column Krylov subspace `krylovColSubspace A (B - A * X₀) (k + 1)`, $X_k$ is a Gl-GMRES
 solution, and $X_k^r$ is an RGl-GMRES solution at step $k$, then
@@ -217,10 +271,10 @@ theorem rglGMRES_residual_sq_le_glGMRES {Θ : Matrix ℓ n ℝ} {A : Matrix n n 
   rw [div_mul_eq_mul_div, le_div_iff₀ h1m]
   linarith
 
-/-- Matrix-subspace-embedding formulation of Proposition 3.3 (`\label{pro5}`, matching
-Definition 3.2, `\label{def:matrix_embedding}` in `main.tex`): if $\Theta$ is a matrix
-$\varepsilon$-subspace embedding for $\mathcal{U} = \{V X : X \in \mathbb{R}^{d \times s}\}$ and
-$\mathrm{range}(V)$ contains `krylovColSubspace A (B - A * X₀) (k + 1)`, then
+/-- Matrix-subspace-embedding formulation of Proposition 3.3 (matching Definition 3.2 in
+`main.tex`): if $\Theta$ is a matrix $\varepsilon$-subspace embedding for
+$\mathcal{U} = \{V X : X \in \mathbb{R}^{d \times s}\}$ and $\mathrm{range}(V)$ contains
+`krylovColSubspace A (B - A * X₀) (k + 1)`, then
 $\|B - A X_k^r\|_F^2 \le \frac{1 + \varepsilon}{1 - \varepsilon} \|B - A X_k\|_F^2$. -/
 theorem rglGMRES_residual_sq_le_glGMRES_of_matrixEmbedding [Nonempty s]
     {d : Type*} [Fintype d] [DecidableEq d]
@@ -265,7 +319,7 @@ section Theorem31
 
 variable {ℓ n s : Type*} [Fintype ℓ] [Fintype n] [DecidableEq n] [Fintype s]
 
-/-- **Theorem 3.1 (`\label{thm:rgl_convergence}`, unnormalized Vandermonde bound under invertible
+/-- **Theorem 3.1 (unnormalized Vandermonde bound under invertible
 Gram matrix)**: combining Theorem 2.1 and Proposition 3.3 with
 $\Gamma_\varepsilon = \frac{1 + \varepsilon}{1 - \varepsilon} > 0$,
 $\|B - A X_k^r\|_F^2 \le \Gamma_\varepsilon \frac{\|Z\|_2^2}{e_1^H (V_{k+1}^H D V_{k+1})^{-1} e_1}$.
@@ -348,7 +402,7 @@ theorem rglGMRES_residual_bound_real {Θ : Matrix ℓ n ℝ} {A : Matrix n n ℝ
   refine ⟨hΓ, hden, hrgl.trans ?_⟩
   exact mul_le_mul_of_nonneg_left hgl hΓ.le
 
-/-- **Theorem 3.1 (`\label{thm:rgl_convergence}`, `\eqref{eq:rgl_bound_gamma}`)**: normalized
+/-- **Theorem 3.1 (Eq. (3.12))**: normalized
 Vandermonde residual bound for RGl-GMRES when $\beta \ne 0$ and
 $\overline{V}_{k+1}^H D_\gamma \overline{V}_{k+1}$ is invertible:
 $\|B - A X_k^r\|_F^2 / \|\beta\|_F^2 \le \Gamma_\varepsilon \|Z\|_2^2 /
@@ -385,7 +439,7 @@ theorem rglGMRES_normalized_residual_bound_of_isUnit {Θ : Matrix ℓ n ℝ} {A 
   refine ⟨hΓ, hden, hrgl_div.trans ?_⟩
   exact mul_le_mul_of_nonneg_left hgl hΓ.le
 
-/-- **Theorem 3.1 (`\label{thm:rgl_convergence}`, `\eqref{eq:rgl_bound_gamma}`) under distinct
+/-- **Theorem 3.1 (Eq. (3.12)) under distinct
 active eigenvalues**: normalized Vandermonde residual bound for RGl-GMRES whenever there exists
 $S \subseteq n$ with $k + 1 \le |S|$, $\lambda|_S$ injective, and $\sum_j |\beta_{r,j}|^2 > 0$
 on $S$. -/
@@ -433,7 +487,7 @@ private lemma rglGMRES_residual_le_sqrt_mul_glGMRES {Θ : Matrix ℓ n ℝ} {A :
   rw [mul_pow, Real.sq_sqrt hΓ_nonneg]
   exact hsq
 
-/-- **Theorem 3.1 (`\label{thm:rgl_convergence}`, polynomial residual bound)**: for any residual
+/-- **Theorem 3.1 (polynomial residual bound)**: for any residual
 polynomial $p \in \mathcal{P}_k$ with $p(0) = 1$,
 $\|B - A X_k^r\|_F \le \sqrt{\Gamma_\varepsilon} \, \kappa_2(Z)
 \left(\max_r |p(\lambda_r)|\right) \|B - A X_0\|_F$. -/
@@ -482,7 +536,7 @@ private lemma rglGMRES_rel_residual_le_of_glGMRES {Θ : Matrix ℓ n ℝ} {A : M
       mul_le_mul_of_nonneg_left hgl (Real.sqrt_nonneg _)
     _ = Real.sqrt ((1 + ε) / (1 - ε)) * c * m := by ring
 
-/-- **Theorem 3.1 (`\label{thm:rgl_convergence}`, `\eqref{eq:rgl_minmax_bound}`)**: min-max
+/-- **Theorem 3.1 (Eq. (3.13))**: min-max
 polynomial convergence bound for RGl-GMRES:
 $\|B - A X_k^r\|_F / \|B - A X_0\|_F \le \sqrt{\Gamma_\varepsilon} \, \kappa_2(Z)
 \min_{p \in \mathcal{P}_k, p(0) = 1} \max_r |p(\lambda_r)|$. -/
@@ -501,7 +555,7 @@ theorem rglGMRES_residual_minmax_bound [Nonempty n]
   obtain ⟨Xk, hXk⟩ := exists_isGlGMRESSol_unconditional A B X₀ k
   exact rglGMRES_rel_residual_le_of_glGMRES hΘ hXk hXkr (glGMRES_residual_minmax_bound hZ hA hXk)
 
-/-- **Theorem 3.1 (`\label{thm:rgl_convergence}`, `\eqref{eq:rgl_minmax_bound}`)**:
+/-- **Theorem 3.1 (Eq. (3.13))**:
 spectrum-formulated min-max convergence bound for RGl-GMRES:
 $\|B - A X_k^r\|_F / \|B - A X_0\|_F \le \sqrt{\Gamma_\varepsilon} \, \kappa_2(Z)
 \min_{p \in \mathcal{P}_k, p(0) = 1} \max_{\mu \in \mathrm{Sp}(A_{\mathbb{C}})} |p(\mu)|$. -/
@@ -522,7 +576,7 @@ theorem rglGMRES_residual_minmax_bound_spectrum [Nonempty n]
     (glGMRES_residual_minmax_bound_spectrum hZ hA hXk)
 
 /-- Real-diagonalizable specialization of the min-max convergence bound
-(`\label{thm:rgl_convergence}`, `\eqref{eq:rgl_minmax_bound}`) for
+(Theorem 3.1, Eq. (3.13)) for
 $A = Z \mathrm{diag}(\lambda) Z^{-1}$ with real $Z$ and $\lambda$. -/
 theorem rglGMRES_residual_minmax_bound_real [Nonempty n]
     {Θ : Matrix ℓ n ℝ} {A : Matrix n n ℝ}

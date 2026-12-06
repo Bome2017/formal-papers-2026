@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Donghan Wu, Pengcheng Xie, "Low-Rank KKT
    Updates and a Parallel Flipping Mechanism for Model-Based Derivative-Free Optimization",
-   arXiv:2607.22538, https://arxiv.org/abs/2607.22538. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2607.22538 (v1), https://arxiv.org/abs/2607.22538. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -69,27 +69,35 @@ Derivative-Free Optimization* (`arXiv:2607.22538`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.22538`, Sections 4–5):
-  - Algorithm 1 & Figure 1:
+- `main.tex` (`arXiv:2607.22538v1`, Sections 4–5):
+  - Algorithm 1 (`main.tex:174–206`) & Figure 1 (`main.tex:217–267`):
     `initGlobalState`, `workerFlipUpdate`, `workerFlipUpdate_spec`, `workerInnerStep`,
     `workerInnerStep_antitone_best`, `workerInnerStep_accepted_spec`, `workerInnerLoop`,
     `globalSync`, `parallelFlippingEpoch`, `parallelFlipping_2d_execution_witness`.
-  - Section 5 accuracy metric: `fAcc`, `solvesByAcc`,
+  - Section 5 accuracy metric (`Eq. (7)`, `main.tex:281–285`): `fAcc`, `solvesByAcc`,
     `solvesByAcc_iff_sub_le`, `solvesByAcc_mono_tau`, `solvesByAcc_antitone_val`.
-  - Section 5 experimental parameters & profiles:
+  - Section 5 experimental parameters & profiles (`main.tex:275, 287, 301–310`):
     `initRadius`, `paperTRParams`, `paperNumProblems`, `paperVariations`, `paperTotalInstances`,
     `paperTolerances`, `paperMachines`, `paperDataProfile`, `paperPerfProfile`,
     `paperBenchmark_fin3_witness`.
 
 ## Formalization Notes
 
-None in Sections 4–5; Algorithm 1 Line 5 (`Rank2Up(H, t_i + m + 1, w)`) and Line 16
-(`Rank2Up(H_s, t, w)`) require `w` to be the updated column `W_new *ᵥ e_k` (`§3.2` Powell form),
-with standard piecewise `(γ, η₁, η₂)` radius adaptation and `0 < Q_old - Q_new` / `σ ≠ 0`
-nondegeneracy guards made explicit.
+- **Updated column in Algorithm 1**: Algorithm 1 line 5 (`main.tex:185`,
+  `Rank2Up(H, t_i + m + 1, w)`) and line 16 (`main.tex:196`, `Rank2Up(H_s, t, w)`) use the
+  updated column `w = W_new *ᵥ e_k` in Powell's `rank2UpdateCol` (`§3.2`).
+- **Deterministic axis parameterization**: Random per-machine axis selection (`t_i ← rand{1..n}`,
+  Algorithm 1 line 4, `main.tex:184`; Figure 1, `main.tex:242`) is parameterized deterministically
+  via `axes : Fin P → Fin n` in `parallelFlippingEpoch`, so all monotonicity, update, and
+  synchronization results hold universally for every realization of `axes`.
+- **Trust-region radius update & explicit guards**: Algorithm 1 line 13 (`main.tex:193`) is
+  instantiated by the piecewise `(γ, η₁, η₂)` rule `updateRadius` (`paperTRParams` sets
+  `γ = 2, η₁ = 1/4, η₂ = 3/4` from Section 5, `main.tex:287`), and nondegeneracy/division guards
+  (`0 < Q_old - Q_new` in `trRatio`, `rank2PowSigma ≠ 0` in `workerInnerStep_accepted_spec`,
+  `fBest < f0` in `fAcc`/`solvesByAcc`) are made explicit.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped InnerProductSpace
@@ -104,7 +112,7 @@ section SetupParams
 def sampleCount (n : ℕ) : ℕ := 2 * n + 1
 
 /-- Definitional unfolding of `sampleCount`. -/
-theorem sampleCount_def (n : ℕ) : sampleCount n = 2 * n + 1 := rfl
+theorem sampleCount_def (n : ℕ) : sampleCount n = 2 * n + 1 := by rfl
 
 /-- For `1 ≤ n`, `sampleCount n = 2 * n + 1` satisfies the underdetermined lower bound `n + 2`. -/
 theorem sampleCount_ge {n : ℕ} (hn : 1 ≤ n) : n + 2 ≤ sampleCount n := by
@@ -123,7 +131,7 @@ theorem sampleCount_le_fullQuad (n : ℕ) : sampleCount n ≤ (n + 1) * (n + 2) 
 noncomputable def initRadius {n : ℕ} (x₀ : Euc n) : ℝ := max 1 ‖WithLp.ofLp x₀‖
 
 /-- Definitional unfolding of `initRadius`. -/
-theorem initRadius_def {n : ℕ} (x₀ : Euc n) : initRadius x₀ = max 1 ‖WithLp.ofLp x₀‖ := rfl
+theorem initRadius_def {n : ℕ} (x₀ : Euc n) : initRadius x₀ = max 1 ‖WithLp.ofLp x₀‖ := by rfl
 
 /-- Lower bound `1 ≤ initRadius x₀`. -/
 theorem one_le_initRadius {n : ℕ} (x₀ : Euc n) : 1 ≤ initRadius x₀ := le_max_left _ _
@@ -179,7 +187,7 @@ noncomputable def paperTRParams (tcgMaxIter : ℕ) : TrustRegionParams where
   tcgMaxIter := tcgMaxIter
 
 /-- Radius scaling factor `gamma` of `paperTRParams` equals `2`. -/
-theorem paperTRParams_gamma (tcgMaxIter : ℕ) : (paperTRParams tcgMaxIter).gamma = 2 := rfl
+theorem paperTRParams_gamma (tcgMaxIter : ℕ) : (paperTRParams tcgMaxIter).gamma = 2 := by rfl
 
 end SetupParams
 
@@ -221,7 +229,7 @@ noncomputable def bestVal {n m : ℕ} [NeZero m] (f : Euc n → ℝ) (pts : Fin 
 
 /-- Definitional unfolding of `bestVal`. -/
 theorem bestVal_def {n m : ℕ} [NeZero m] (f : Euc n → ℝ) (pts : Fin m → Euc n) :
-    bestVal f pts = f (pts (argminFin fun j ↦ f (pts j))) := rfl
+    bestVal f pts = f (pts (argminFin fun j ↦ f (pts j))) := by rfl
 
 theorem bestVal_le {n m : ℕ} [NeZero m] (f : Euc n → ℝ) (pts : Fin m → Euc n) (i : Fin m) :
     bestVal f pts ≤ f (pts i) := argminFin_le (fun j ↦ f (pts j)) i
@@ -252,7 +260,7 @@ theorem tcgStep_def {n : ℕ} (g : Euc n) (B : Matrix (Fin n) (Fin n) ℝ)
     (xOpt : Euc n) (Δ tol : ℝ) (kMax : ℕ) :
     tcgStep g B xOpt Δ tol kMax =
       (Optimization.steihaugIter (g + symMatrixToCLM B xOpt) (symMatrixToCLM B)
-        (Metric.closedBall (0 : Euc n) Δ) tol kMax).p := rfl
+        (Metric.closedBall (0 : Euc n) Δ) tol kMax).p := by rfl
 
 /-- Analytic identification of `tcgStep` with `gradient (evalQuad c g B)` and
 `Optimization.gradHessian (evalQuad c g B)` for symmetric `B`. -/
@@ -349,7 +357,7 @@ theorem trRatio_def {n : ℕ} (f : Euc n → ℝ) (c : ℝ) (g : Euc n)
     (B : Matrix (Fin n) (Fin n) ℝ) (xOpt xNew : Euc n) :
     trRatio f c g B xOpt xNew =
       let qRed := evalQuad c g B xOpt - evalQuad c g B xNew
-      if 0 < qRed then (f xOpt - f xNew) / qRed else 0 := rfl
+      if 0 < qRed then (f xOpt - f xNew) / qRed else 0 := by rfl
 
 /-- Acceptance implies both positive predicted model decrease and strict objective reduction. -/
 theorem f_lt_of_trRatio_pos {n : ℕ} {f : Euc n → ℝ} {c : ℝ} {g : Euc n}
@@ -373,7 +381,7 @@ theorem updateRadius_def (prm : TrustRegionParams) (Δ rho : ℝ) :
     updateRadius prm Δ rho =
       if rho < prm.eta1 then Δ / prm.gamma
       else if prm.eta2 ≤ rho then prm.gamma * Δ
-      else Δ := rfl
+      else Δ := by rfl
 
 /-- Trust-region radius update preserves positivity whenever `0 < prm.gamma` and `0 < Δ`. -/
 theorem updateRadius_pos {prm : TrustRegionParams} (hγ : 0 < prm.gamma) {Δ : ℝ} (hΔ : 0 < Δ)
@@ -431,7 +439,7 @@ noncomputable def initGlobalState {n m : ℕ} (pts₀ : Fin m → Euc n) (x₀ :
 
 /-- Definitional unfolding of `initGlobalState`. -/
 theorem initGlobalState_def {n m : ℕ} (pts₀ : Fin m → Euc n) (x₀ : Euc n) :
-    initGlobalState pts₀ x₀ = ⟨pts₀, (kktMatrix pts₀)⁻¹, 0, 0, 0, initRadius x₀⟩ := rfl
+    initGlobalState pts₀ x₀ = ⟨pts₀, (kktMatrix pts₀)⁻¹, 0, 0, 0, initRadius x₀⟩ := by rfl
 
 /-- Update quadratic model `(c, g, B)` via explicit KKT inverse solve `v = H *ᵥ kktRHS r` with
 residuals `r j = f (pts j) - Q_old (pts j)`. -/
@@ -694,12 +702,12 @@ noncomputable def workerInnerLoop {n m : ℕ} [NeZero m] (f : Euc n → ℝ)
 
 theorem workerInnerLoop_zero {n m : ℕ} [NeZero m] (f : Euc n → ℝ)
     (prm : TrustRegionParams) (st : WorkerTRState n m) :
-    workerInnerLoop f prm 0 st = st := rfl
+    workerInnerLoop f prm 0 st = st := by rfl
 
 theorem workerInnerLoop_succ {n m : ℕ} [NeZero m] (f : Euc n → ℝ)
     (prm : TrustRegionParams) (s : ℕ) (st : WorkerTRState n m) :
     workerInnerLoop f prm (s + 1) st = workerInnerStep f prm (workerInnerLoop f prm s st) :=
-  Function.iterate_succ_apply' _ _ _
+  Function.iterate_succ_apply' (workerInnerStep f prm) s st
 
 /-- `bestVal` is monotonically nonincreasing in inner iteration count `s`. -/
 theorem workerInnerLoop_antitone_best {n m : ℕ} [NeZero m] (f : Euc n → ℝ)
@@ -1204,7 +1212,7 @@ noncomputable def fAcc (f0 fN fBest : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `fAcc`. -/
 theorem fAcc_def (f0 fN fBest : ℝ) :
-    fAcc f0 fN fBest = if fBest < f0 then (f0 - fN) / (f0 - fBest) else 0 := rfl
+    fAcc f0 fN fBest = if fBest < f0 then (f0 - fN) / (f0 - fBest) else 0 := by rfl
 
 /-- Nonnegativity of `fAcc` whenever `fN ≤ f0`. -/
 theorem fAcc_nonneg {f0 fN fBest : ℝ} (hN : fN ≤ f0) : 0 ≤ fAcc f0 fN fBest := by
@@ -1269,7 +1277,7 @@ theorem paperDataProfile_def {σ ι : Type*} (P : Finset ι)
     (τ : ℝ) (s : σ) (beta : ℝ) :
     paperDataProfile P f0 fBest bestAtBudget evals dim τ s beta =
       Optimization.dataProfile P (fun s p ↦ solvesByAcc τ (f0 p) (bestAtBudget s p) (fBest p))
-        evals dim s beta := rfl
+        evals dim s beta := by rfl
 
 /-- Nonnegativity of `paperDataProfile`. -/
 theorem paperDataProfile_nonneg {σ ι : Type*} (P : Finset ι)
@@ -1319,7 +1327,7 @@ theorem paperPerfProfile_def {σ ι : Type*} (S : Finset σ) (P : Finset ι)
     (τ : ℝ) (s : σ) (alpha : ℝ) :
     paperPerfProfile S P f0 fBest bestAtBudget evals τ s alpha =
       MonotoneEquation.perfProfile S P
-        (fun s p ↦ solvesByAcc τ (f0 p) (bestAtBudget s p) (fBest p)) evals s alpha := rfl
+        (fun s p ↦ solvesByAcc τ (f0 p) (bestAtBudget s p) (fBest p)) evals s alpha := by rfl
 
 /-- Nonnegativity of `paperPerfProfile`. -/
 theorem paperPerfProfile_nonneg {σ ι : Type*} (S : Finset σ) (P : Finset ι)

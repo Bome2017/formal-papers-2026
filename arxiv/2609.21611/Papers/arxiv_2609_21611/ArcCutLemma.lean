@@ -15,22 +15,22 @@ public import «Papers».arxiv_2609_21611.MetricAndCovering
 /-!
 # Arc-Partition Covering Number Inequality on Metric Circles
 
-Formalization of Lemma 4.3 (`\label{lem:cut}`) of Benjamin Vejnar, *The circle as a topological
-fractal* (`arXiv:2609.21611`), bounding the sum of covering numbers of a finite family of closed
+Formalization of Lemma 4.3 of Benjamin Vejnar, *The circle as a topological
+fractal* (`arXiv:2609.21611v1`), bounding the sum of covering numbers of a finite family of closed
 arcs with pairwise disjoint interiors and connected union on a metric circle $(S, \rho)$.
 
 ## Main declarations
 - `sum_coveringNumber_le_of_isClosedArc_partition`: if $\mathcal{P}$ is a finite family of closed
   arcs in $(S, \rho)$ with pairwise disjoint interiors and connected union, then
   $\sum_{I \in \mathcal{P}} N_\varepsilon(I) \le N_\varepsilon(\bigcup_{I \in \mathcal{P}} I) +
-  2|\mathcal{P}|$ for every $\varepsilon > 0$ (`\label{lem:cut}`).
+  2|\mathcal{P}|$ for every $\varepsilon > 0$ (Lemma 4.3).
 
 ## Axioms
 Proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 - `main.tex`:
-  - `\label{lem:cut}`: `sum_coveringNumber_le_of_isClosedArc_partition`.
+  - Lemma 4.3 (`lines 380--387`): `sum_coveringNumber_le_of_isClosedArc_partition`.
 -/
 
 public section
@@ -429,7 +429,7 @@ private lemma orientation_entry_bound_unitAddCircle (P : Finset (Set UnitAddCirc
           _ = 1 + P_init.card := Nat.add_comm _ _
       convert h_bound
 
-/-- **Lemma 4.3 (`\label{lem:cut}`)**: Let $\mathcal{P}$ be a finite family of closed arcs in a
+/-- **Lemma 4.3**: Let $\mathcal{P}$ be a finite family of closed arcs in a
 metric circle $(S, \rho)$ with pairwise disjoint interiors such that
 $\bigcup_{I \in \mathcal{P}} I$ is connected. Then
 $$\sum_{I \in \mathcal{P}} N_\varepsilon(I) \le

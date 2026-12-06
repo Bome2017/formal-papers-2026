@@ -62,13 +62,13 @@ pp. 464–483), under standard Lean axioms:
 - `AiML.tex` (`arXiv:2606.31879v1`):
   - Definition at `AiML.tex:202-215`: `IFOLTerm`, `IFOLFormula`.
   - Definition at `AiML.tex:217-222`: `CLStructure`.
-  - `\label{def:IL-structure}` (`AiML.tex:224-279`): `ILStructure`, `ILStructure.definedConsts`,
+  - Definition 2.3 (`AiML.tex:224-279`): `ILStructure`, `ILStructure.definedConsts`,
     `ILStructure.worldCLStructure`, `ILStructure.evalTerm`, `ILStructure.Forces`,
     `ILStructure.ForcesAt1`.
-  - `\label{mon.ifol}` (`AiML.tex:287-289`): `ILStructure.Forces.mono`.
-  - Definition at `AiML.tex:291-296`: `Consecution`, `Consecution.IsSubconsecution`,
+  - Lemma 2.4 (`AiML.tex:287-289`): `ILStructure.Forces.mono`.
+  - Definition 2.5 (`AiML.tex:291-296`): `Consecution`, `Consecution.IsSubconsecution`,
     `Consecution.IsFiniteSubconsecution`, `Consecution.HasFreeVarsIn`.
-  - `\label{def:separation-refutation}` (`AiML.tex:298-315`): `ILStructure.Separates`,
+  - Definition 2.6 (`AiML.tex:298-315`): `ILStructure.Separates`,
     `ILStructure.SeparableIn`, `ILStructure.FinitelySeparableIn`, `ILStructure.SatisfiesSet`,
     `ILStructure.RefutesSet`, `ILStructure.SatisfiableIn`, `ILStructure.FinitelySatisfiableIn`.
   - Definition at `AiML.tex:909-917`: `Entails`, `LogicallyEquivalent` (together with world-local
@@ -614,7 +614,8 @@ theorem forces_atom (M : ILStructure L W D) (w : W) (ρ : Var → D) {n : ℕ}
 
 @[simp]
 theorem forces_bot (M : ILStructure L W D) (w : W) (ρ : Var → D) :
-    ¬ M.Forces w ρ .bot := id
+    ¬ M.Forces w ρ .bot :=
+  fun (h : M.Forces w ρ .bot) ↦ h
 
 @[simp, grind =]
 theorem forces_and (M : ILStructure L W D) (w : W) (ρ : Var → D) (φ ψ : IFOLFormula L Var) :
@@ -642,7 +643,8 @@ theorem forces_ex (M : ILStructure L W D) (w : W) (ρ : Var → D) (x : Var)
 
 @[simp]
 theorem forces_top (M : ILStructure L W D) (w : W) (ρ : Var → D) :
-    M.Forces w ρ .top := fun _ _ h ↦ False.elim h
+    M.Forces w ρ .top :=
+  fun _ _ (h : M.Forces _ ρ .bot) ↦ False.elim h
 
 @[simp, grind =]
 theorem forces_neg (M : ILStructure L W D) (w : W) (ρ : Var → D) (φ : IFOLFormula L Var) :
@@ -657,13 +659,17 @@ theorem forces_iff (M : ILStructure L W D) (w : W) (ρ : Var → D) (φ ψ : IFO
 theorem forces_conjList (M : ILStructure L W D) (w : W) (ρ : Var → D)
     (l : List (IFOLFormula L Var)) :
     M.Forces w ρ (IFOLFormula.conjList l) ↔ ∀ φ ∈ l, M.Forces w ρ φ := by
-  induction l <;> simp [*]
+  induction l with
+  | nil => exact iff_of_true (M.forces_top w ρ) (by simp)
+  | cons _ _ ih => simp [M.forces_and, ih]
 
 @[simp, grind =]
 theorem forces_disjList (M : ILStructure L W D) (w : W) (ρ : Var → D)
     (l : List (IFOLFormula L Var)) :
     M.Forces w ρ (IFOLFormula.disjList l) ↔ ∃ φ ∈ l, M.Forces w ρ φ := by
-  induction l <;> simp [*]
+  induction l with
+  | nil => exact iff_of_false (M.forces_bot w ρ) (by simp)
+  | cons _ _ ih => simp [M.forces_or, ih]
 
 /-- If any term `ts j` evaluates outside `M.dom w`, the atomic formula `P(t₁, …, tₙ)` is refuted
 at `w` (`AiML.tex:281`). -/
@@ -673,7 +679,7 @@ theorem not_forces_atom_of_notMem_dom (M : ILStructure L W D) (w : W) (ρ : Var 
     ¬ M.Forces w ρ (.atom P ts) :=
   fun h ↦ hj (M.relMap_subset_dom w P h j)
 
-/-- **Persistence** (`\label{mon.ifol}`, `AiML.tex:287-289`): if `w ≤ w'` and
+/-- **Persistence** (Lemma 2.4, `AiML.tex:287-289`): if `w ≤ w'` and
 $\mathfrak{M}, w \Vdash^\rho \varphi$, then $\mathfrak{M}, w' \Vdash^\rho \varphi$. -/
 theorem Forces.mono {M : ILStructure L W D} {w w' : W} (hww' : w ≤ w') {ρ : Var → D}
     {φ : IFOLFormula L Var} (h : M.Forces w ρ φ) : M.Forces w' ρ φ := by
@@ -747,7 +753,7 @@ theorem forcesAt1_eq_forces_const (M : ILStructure L W D) (w : W) (x : Var) (d :
     classical
     ext y
     by_cases hyx : y = x <;> simp [updateAssign, hyx]
-  rw [forcesAt1_def, heq]
+  rw [M.forcesAt1_def, heq]
 
 /-- When `φ.freeVars ⊆ {x}`, `M.ForcesAt1 w x d φ` agrees with `M.Forces w ρ φ` for every
 assignment `ρ` mapping `x` to `d`. -/
@@ -828,7 +834,7 @@ section Separation
 variable {L : Language.{u, v}} {Var : Type z} {W : Type w} [PartialOrder W] {D : Type d}
 
 /-- World `w` and assignment `ρ` *separate* consecution $\langle \Gamma : \Delta \rangle$
-(`\label{def:separation-refutation}`, `AiML.tex:298-304`) if `w` forces every formula of `Γ` and
+(Definition 2.6, `AiML.tex:298-304`) if `w` forces every formula of `Γ` and
 refutes every formula of `Δ` under `ρ`. -/
 def Separates (M : ILStructure L W D) (w : W) (ρ : Var → D)
     (Γ Δ : Set (IFOLFormula L Var)) : Prop :=
@@ -998,7 +1004,9 @@ theorem withConstants_dom (M : ILStructure L W D) (A : Set D) :
 theorem evalTerm_liftTermWithParams {P : Type p} (M : ILStructure L W D) (param : P → D)
     (ρ : Var → D) (t : IFOLTerm L Var) :
     (M.withParams param).evalTerm ρ (IFOLFormula.liftTermWithParams P t) = M.evalTerm ρ t := by
-  cases t <;> rfl
+  cases t with
+  | inl _ => rfl
+  | inr c => exact M.withParams_constMap_inl param c
 
 /-- Forcing a lifted `L`-formula in `M.withParams param` coincides with forcing in `M`. -/
 @[simp, grind =]

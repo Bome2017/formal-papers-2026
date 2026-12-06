@@ -49,7 +49,7 @@ Core definitions and definitional APIs for Hanyu Li, Zhengqi Sun, and Xiaotie De
 - `sections/theory.tex` (lines 16–20, 43–46, 61, 69–75, 106–115):
   `IsInformationClosed`, `IsClosedSelfTrainingChain`, `IsInformationOpen`, `IsOpenPipelineMarkov`,
   `rftAcceptedPMF`, `rlvrAdvantage`.
-- `sections/efficiency.tex` (lines 18, 29, 53–58, 69; `\label{def:partition}`):
+- `sections/efficiency.tex` (lines 18, 29, 53–58, 69; Definition 4.1):
   `TaskRelevantPartition`, `TaskRelevantPartition.quotientIndex`,
   `TaskRelevantPartition.quotientRV`, `IsPiMeasurableSignal`, `taskRelevantEfficiency`,
   `acceptRejectPartition`, `highMetaSignal`, `lowMetaSignal`.
@@ -120,7 +120,7 @@ theorem isClosedSelfTrainingChain_def (X : Ω → α) (Z : ℕ → Ω → β) (D
   (rfl)
 
 /-- Characterization of `IsClosedSelfTrainingChain`. -/
-@[simp, grind =]
+@[grind =]
 theorem isClosedSelfTrainingChain_iff (X : Ω → α) (Z : ℕ → Ω → β) (D_syn : ℕ → Ω → δ)
     [StandardBorelSpace δ] [Nonempty δ] (P : Measure Ω) [IsFiniteMeasure P] :
     IsClosedSelfTrainingChain X Z D_syn P ↔
@@ -385,7 +385,7 @@ theorem isPiMeasurableSignal_def {Ω 𝒬 𝒴 𝒮 : Type*} [MeasurableSpace �
   (rfl)
 
 /-- Characterization of `IsPiMeasurableSignal`. -/
-@[simp, grind =]
+@[grind =]
 theorem isPiMeasurableSignal_iff {Ω 𝒬 𝒴 𝒮 : Type*} [MeasurableSpace 𝒬] [MeasurableSpace 𝒴]
     [MeasurableSpace 𝒮] {K : ℕ} (π : TaskRelevantPartition 𝒴 K)
     (Q : Ω → 𝒬) (Y : Ω → 𝒴) (S : Ω → 𝒮) :

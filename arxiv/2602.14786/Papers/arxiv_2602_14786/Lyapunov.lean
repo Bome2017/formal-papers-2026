@@ -19,12 +19,11 @@ Formalization of Section 4 of `arXiv:2602.14786v3` (`main.tex`), stated on the
 canonical `PaperLib` carriers `Matrix.sylvesterAddLinearMap`, `Matrix.kroneckerSum`,
 `Matrix.vecEuclideanEquiv`, and `Module.End.krylovSubspace`:
 - Continuous-time Lyapunov operator `Matrix.sylvesterAddLinearMap A A` sending
-  $X \mapsto A X + X A^T$ (`\eqref{eq:lyap_operator}`).
-- Kronecker-sum matrix `Matrix.kroneckerSum A A` ($A \otimes I + I \otimes A$,
-  `\eqref{eq:vec_lyap}`) and vectorization equivalence `lyapunov_eq_iff_kron`.
-- Algorithm 3 (`\label{alg:glgmres-lyapunov}`, `IsLyapunovRGlGMRESSol`) and equivalence with
-  classical RGMRES on the vectorized Kronecker system
-  (`isLyapunovRGlGMRESSol_iff_isClassicalRGMRESSol`).
+  $X \mapsto A X + X A^T$ (Eq. (4.3)).
+- Kronecker-sum matrix `Matrix.kroneckerSum A A` ($A \otimes I + I \otimes A$, Eq. (4.2)) and
+  vectorization equivalence `lyapunov_eq_iff_kron`.
+- Algorithm 3 (`IsLyapunovRGlGMRESSol`) and equivalence with classical RGMRES on the vectorized
+  Kronecker system (`isLyapunovRGlGMRESSol_iff_isClassicalRGMRESSol`).
 - Concrete non-degenerate $2 \times 2$ non-vacuity witness
   `exists_lyapunov_rglGMRES_witness_fin_two`.
 
@@ -47,7 +46,7 @@ canonical `PaperLib` carriers `Matrix.sylvesterAddLinearMap`, `Matrix.kroneckerS
 ## Source correspondence
 
 - `main.tex` (`arXiv:2602.14786v3`), Section 4:
-  - Equations (`\eqref{eq:lyapunov}`, `\eqref{eq:lyap_operator}`, `\eqref{eq:vec_lyap}`):
+  - Equations (Eqs. (4.1), (4.2), (4.3)):
     `lyapunov_eq_iff_kron` (on canonical `Matrix.sylvesterAddLinearMap`, `Matrix.kroneckerSum`,
     and `Matrix.vecEuclideanEquiv`).
   - Algorithm 3: `IsLyapunovRGlGMRESSol`,
@@ -79,9 +78,8 @@ private lemma kronecker_one_left_vecEuclidean {ℓ n s : Type*} [Fintype ℓ] [F
     Matrix.mul_one]
 
 /-- Equivalence between the continuous-time Lyapunov equation $A X + X A^T + B B^T = 0$
-(`\eqref{eq:lyapunov}`) and its vectorized Kronecker-sum system
-$(A \otimes I_n + I_n \otimes A) \mathrm{vec}(X) = \mathrm{vec}(-B B^T)$
-(`\eqref{eq:vec_lyap}`). -/
+(Eq. (4.1)) and its vectorized Kronecker-sum system
+$(A \otimes I_n + I_n \otimes A) \mathrm{vec}(X) = \mathrm{vec}(-B B^T)$ (Eq. (4.2)). -/
 theorem lyapunov_eq_iff_kron {n s : Type*} [Fintype n] [Fintype s] [DecidableEq n]
     (A : Matrix n n ℝ) (B : Matrix n s ℝ) (X : Matrix n n ℝ) :
     A * X + X * Aᵀ + B * Bᵀ = 0 ↔
@@ -95,7 +93,8 @@ theorem lyapunov_eq_iff_kron {n s : Type*} [Fintype n] [Fintype s] [DecidableEq 
 $\|\Theta(-B B^T - \mathcal{A}(X))\|_F$ over $X_0 + \mathcal{K}_k(\mathcal{A}, R_0)$, where
 $\mathcal{A}(X) = A X + X A^T$ is `Matrix.sylvesterAddLinearMap A A` and
 $R_0 = -B B^T - \mathcal{A}(X_0)$. -/
-@[expose] def IsLyapunovRGlGMRESSol {ℓ n s : Type*} [Fintype ℓ] [Fintype n] [Fintype s]
+@[expose, nolint defsWithUnderscore]
+def IsLyapunovRGlGMRESSol {ℓ n s : Type*} [Fintype ℓ] [Fintype n] [Fintype s]
     (A : Matrix n n ℝ) (B : Matrix n s ℝ) (X₀ : Matrix n n ℝ) (Θ : Matrix ℓ n ℝ) (k : ℕ)
     (X : Matrix n n ℝ) : Prop :=
   X - X₀ ∈

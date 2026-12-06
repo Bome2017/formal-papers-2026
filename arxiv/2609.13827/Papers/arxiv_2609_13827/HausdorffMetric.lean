@@ -54,14 +54,13 @@ construction and general gauge metrics as classical Hausdorff--Ishiki metric quo
 
 ## Source correspondence
 
-* Formula `\label{eq:main-formula}` and Theorem `\label{thm:main-existence}` (Section 1 &
+* Formula (1.2) and Theorem 1.1 (Section 1 &
   Section 2):
   `Papers.arxiv_2609_13827.existenceInfFn`, `Papers.arxiv_2609_13827.existenceGauge`,
   `Papers.arxiv_2609_13827.existenceMetric`,
   `Papers.arxiv_2609_13827.existenceMetric_spec`,
   `Papers.arxiv_2609_13827.exists_strictLocalizedMetrizableCoarsening_local_isometry`.
-* Lemma `\label{lem:minmetric}`, and
-  `\label{eq:local-isometry}` (Section 2):
+* Lemma 2.2, Equations (2.1), (2.2), and (2.3) (Section 2):
   `Papers.arxiv_2609_13827.hausdorffGaugeDist`,
   `Papers.arxiv_2609_13827.hausdorffGaugeMetric`,
   `Papers.arxiv_2609_13827.hausdorffGaugeMetric_ball_eq`,
@@ -69,9 +68,9 @@ construction and general gauge metrics as classical Hausdorff--Ishiki metric quo
   `Papers.arxiv_2609_13827.hausdorffGaugeMetric_isLocalized`,
   `Papers.arxiv_2609_13827.hausdorffGaugeMetric_isOpen_iff`,
   `Papers.arxiv_2609_13827.hausdorffGaugeMetric_completeSpace`.
-* Proposition `\label{prop:maximal-metric}` (Section 2):
+* Proposition 2.3 (Section 2):
   `Papers.arxiv_2609_13827.existenceMetric_maximal`.
-* Remark `\label{rem:quotient}` (Section 2):
+* Remark 2.4 (Section 2):
   `Papers.arxiv_2609_13827.l1ProdMetricSpace`,
   `Papers.arxiv_2609_13827.quotientCollapseSet`, `Papers.arxiv_2609_13827.quotientTotalSet`,
   `Papers.arxiv_2609_13827.CollapseQuotient`, `Papers.arxiv_2609_13827.hausdorffQuotientMetric`,
@@ -84,7 +83,7 @@ construction and general gauge metrics as classical Hausdorff--Ishiki metric quo
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_13827
 
@@ -108,6 +107,7 @@ private lemma metricSpace_completeSpace_of_cauchySeq {X : Type*} (p : MetricSpac
 
 /-- The Hausdorff gauge distance `p_g(x, y) = min (dist x y) (g x + g y)` associated to a gauge
 function `g : X → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def hausdorffGaugeDist {X : Type*} [Dist X] (g : X → ℝ) (x y : X) : ℝ :=
   min (dist x y) (g x + g y)
 
@@ -178,7 +178,7 @@ theorem hausdorffGaugeDist_triangle {X : Type*} [PseudoMetricSpace X] {g : X →
 
 /-- The Hausdorff gauge metric `p_g(x, y) = min (dist x y) (g x + g y)` on `X` induced by a
 `1`-Lipschitz nonnegative gauge `g : X → ℝ` vanishing precisely at `a`. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def hausdorffGaugeMetric {X : Type*} [MetricSpace X] {a : X} (g : X → ℝ)
     (hg_lip : LipschitzWith 1 g) (hg_nonneg : ∀ x, 0 ≤ g x)
     (hg_zero : g ⁻¹' {0} = {a}) : MetricSpace X where
@@ -470,6 +470,7 @@ theorem hausdorffGaugeMetric_completeSpace {X : Type*} [m : MetricSpace X] {a : 
 
 /-- The auxiliary infimum function `h(z) = ⨅ n : ℕ, (λ_n + d(z, x_n))` associated to a sequence
 `(x_n)` and weights `(λ_n)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def existenceInfFn {X : Type*} [PseudoMetricSpace X] (x : ℕ → X) (lam : ℕ → ℝ)
     (z : X) : ℝ :=
   ⨅ n : ℕ, (lam n + dist z (x n))
@@ -571,6 +572,7 @@ theorem existenceInfFn_pos {X : Type*} [MetricSpace X] (x : ℕ → X)
     exact hinf_pos.trans_le hle
 
 /-- The existence gauge `g(z) = min (dist z a) (existenceInfFn x lam z)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def existenceGauge {X : Type*} [PseudoMetricSpace X] (a : X) (x : ℕ → X)
     (lam : ℕ → ℝ) (z : X) : ℝ :=
   min (dist z a) (existenceInfFn x lam z)
@@ -624,7 +626,7 @@ theorem existenceGauge_le {X : Type*} [PseudoMetricSpace X] (a : X) (x : ℕ →
 
 /-- The explicit Hausdorff gauge metric `p` associated to an injective sequence `(x_n)` with
 closed discrete range in `X \ {a}` and positive weights `(λ_n)`. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def existenceMetric {X : Type*} [MetricSpace X] (a : X) (x : ℕ → X)
     (hx_inj : Function.Injective x) (_hx_ne : ∀ n, x n ≠ a)
     (hx_closed : IsClosed (Set.range x)) (hx_disc : DiscreteTopology (Set.range x))
@@ -824,7 +826,7 @@ theorem existenceMetric_maximal {X : Type*} [m : MetricSpace X] (a : X) (x : ℕ
 /-! ### Realization as a classical Hausdorff--Ishiki metric quotient -/
 
 /-- The product `ℓ¹` metric `m((y, r), (z, t)) = d(y, z) + |r - t|` on `X × {r : ℝ // 0 ≤ r}`. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def l1ProdMetricSpace (X : Type*) [MetricSpace X] : MetricSpace (X × {r : ℝ // 0 ≤ r}) where
   dist u v := dist u.1 v.1 + |u.2.1 - v.2.1|
   dist_self u := by simp
@@ -851,15 +853,18 @@ theorem l1ProdMetricSpace_dist_eq {X : Type*} [MetricSpace X]
   rfl
 
 /-- The base point `(a, 0)` in `X × {r : ℝ // 0 ≤ r}`. -/
+@[expose, nolint defsWithUnderscore]
 def quotientBasePt {X : Type*} (a : X) : X × {r : ℝ // 0 ≤ r} :=
   (a, ⟨0, le_rfl⟩)
 
 /-- The `n`-th sequence point `(x_n, λ_n)` in `X × {r : ℝ // 0 ≤ r}`. -/
+@[expose, nolint defsWithUnderscore]
 def quotientSeqPt {X : Type*} (x : ℕ → X) (lam : ℕ → ℝ) (hlam_pos : ∀ n, 0 < lam n) (n : ℕ) :
     X × {r : ℝ // 0 ≤ r} :=
   (x n, ⟨lam n, (hlam_pos n).le⟩)
 
 /-- The collapsed closed set `F = {(a, 0)} ∪ {(x_n, λ_n) : n ∈ ℕ}` in `X × {r : ℝ // 0 ≤ r}`. -/
+@[expose, nolint defsWithUnderscore]
 def quotientCollapseSet {X : Type*} (a : X) (x : ℕ → X) (lam : ℕ → ℝ)
     (hlam_pos : ∀ n, 0 < lam n) : Set (X × {r : ℝ // 0 ≤ r}) :=
   {quotientBasePt a} ∪ Set.range (quotientSeqPt x lam hlam_pos)
@@ -872,6 +877,7 @@ lemma quotientCollapseSet_def {X : Type*} (a : X) (x : ℕ → X) (lam : ℕ →
   rfl
 
 /-- The ambient subspace `Z = (X × {0}) ∪ F` in `X × {r : ℝ // 0 ≤ r}`. -/
+@[expose, nolint defsWithUnderscore]
 def quotientTotalSet {X : Type*} (a : X) (x : ℕ → X) (lam : ℕ → ℝ)
     (hlam_pos : ∀ n, 0 < lam n) : Set (X × {r : ℝ // 0 ≤ r}) :=
   (Set.range fun y : X ↦ (y, (⟨0, le_rfl⟩ : {r : ℝ // 0 ≤ r}))) ∪
@@ -1086,6 +1092,7 @@ theorem infDist_quotientCollapseSet_eq_existenceGauge {X : Type*} [MetricSpace X
 
 /-- Equivalence relation on a subset `Z` identifying all points of `F` to a single equivalence
 class. -/
+@[expose, nolint defsWithUnderscore]
 def collapseSetoid {α : Type*} (Z F : Set α) : Setoid Z where
   r u v := u = v ∨ (u.1 ∈ F ∧ v.1 ∈ F)
   iseqv :=
@@ -1099,10 +1106,12 @@ def collapseSetoid {α : Type*} (Z F : Set α) : Setoid Z where
         · exact Or.inr ⟨hu, hw⟩ }
 
 /-- The quotient `Z / F` obtained by collapsing `F` to a single point. -/
+@[expose, nolint defsWithUnderscore]
 def CollapseQuotient {α : Type*} (Z F : Set α) : Type _ :=
   Quotient (collapseSetoid Z F)
 
 /-- Pre-distance on `Z` inducing the Hausdorff--Ishiki quotient metric on `Z / F`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hausdorffQuotientPreDist {α : Type*} [PseudoMetricSpace α]
     {Z : Set α} (F : Set α) (u v : Z) : ℝ :=
   min (dist u.1 v.1) (Metric.infDist u.1 F + Metric.infDist v.1 F)
@@ -1135,7 +1144,7 @@ theorem hausdorffQuotientPreDist_congr {α : Type*} [PseudoMetricSpace α]
     _ = hausdorffQuotientPreDist F u' v' := hcomm v' u'
 
 /-- The Hausdorff--Ishiki quotient metric on `Z / F` for a nonempty closed subset `F`. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def hausdorffQuotientMetric {α : Type*} [MetricSpace α] (Z F : Set α)
     (hF_ne : F.Nonempty) (hF_closed : IsClosed F) : MetricSpace (CollapseQuotient Z F) where
   dist := Quotient.lift₂ (hausdorffQuotientPreDist F) fun _ _ _ _ hu hv ↦
@@ -1202,6 +1211,7 @@ theorem hausdorffQuotientMetric_dist_mk {α : Type*} [MetricSpace α] (Z F : Set
   rfl
 
 /-- The canonical bijection `y ↦ [(y, 0)]` from `X` onto `Z / F`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def quotientEmbedEquiv {X : Type*} (a : X) (x : ℕ → X) (lam : ℕ → ℝ)
     (hlam_pos : ∀ n, 0 < lam n) :
     X ≃ CollapseQuotient (quotientTotalSet a x lam hlam_pos)

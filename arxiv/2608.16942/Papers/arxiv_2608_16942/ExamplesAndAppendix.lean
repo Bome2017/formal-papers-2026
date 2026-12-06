@@ -68,24 +68,24 @@ from Gabriel Istrate's paper *"On the Cauchy-Hamel Continuity of Real Functions"
 ## Source correspondence
 
 * `s10_examples.tex`:
-  - `\label{def:poly}`: `IsMonomialFun`, `IsPolynomialFun`,
+  - Definition 10.1: `IsMonomialFun`, `IsPolynomialFun`,
     `isMonomialFun_of_pos_iff_exists_isSymmetrickAdditive`,
     `isPolynomialFun_iff_isGeneralizedPolynomialOfDegLe`.
-  - `\label{thm:polynomials-bilateral-Q}`:
+  - Theorem 10.2:
     `IsPolynomialFun.forall_exists_polynomial_eqOn_ratLine`,
     `IsPolynomialFun.isBilaterallyQContinuous`, `IsMonomialFun.isBilaterallyQContinuous`.
 * `s08_failed_test.tex`:
-  - `\label{thm:8.1}`: `exists_addMonoidHom_add_isStronglyDarboux`,
+  - Theorem 12.1: `exists_addMonoidHom_add_isStronglyDarboux`,
     `exists_addMonoidHom_add_isStronglyDarboux_eq`, `exists_addMonoidHom_add_isDarboux`,
     `exists_isBilaterallyQContinuous_add_isStronglyDarboux`.
-  - `\label{rem:8.5}`: `addMonoidHom_add_continuous_isBilaterallyQContinuous`,
+  - Remark 12.4: `addMonoidHom_add_continuous_isBilaterallyQContinuous`,
     `addMonoidHom_add_continuous_isQContinuous`,
     `not_addMonoidHom_add_continuous_of_not_isQContinuous`, `unitStep_not_isQContinuous`,
     `unitStep_not_addMonoidHom_add_continuous`, `exists_not_addMonoidHom_add_continuous`.
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_16942
 
@@ -99,6 +99,7 @@ section MonomialsAndPolynomials
 
 /-- A function `f : ℝ → ℝ` is an *`n`-monomial* if it is constant when `n = 0`, and satisfies
 Fréchet's functional equation `(n!)⁻¹ * Δ_[h]^[n] f x = f h` for all `h, x : ℝ` when `n ≥ 1`. -/
+@[expose]
 def IsMonomialFun (n : ℕ) (f : ℝ → ℝ) : Prop :=
   if n = 0 then ∃ c : ℝ, ∀ x : ℝ, f x = c
   else ∀ h x : ℝ, (n.factorial : ℝ)⁻¹ * Δ_[h]^[n] f x = f h
@@ -303,6 +304,7 @@ theorem IsMonomialFun.exists_isSymmetrickAdditive {n : ℕ} (hn : 1 ≤ n) {f : 
 
 /-- A function `f : ℝ → ℝ` is a *polynomial* (generalized polynomial) if it is a finite sum of
 monomials. -/
+@[expose]
 def IsPolynomialFun (f : ℝ → ℝ) : Prop :=
   ∃ (k : ℕ) (g : Fin k → ℝ → ℝ), (∀ i, ∃ n, IsMonomialFun n (g i)) ∧ ∀ x : ℝ, f x = ∑ i, g i x
 

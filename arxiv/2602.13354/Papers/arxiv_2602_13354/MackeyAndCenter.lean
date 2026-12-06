@@ -39,9 +39,9 @@ used in `arXiv:2602.13354v1`:
 
 ## Source correspondence
 
-* Frobenius reciprocity (\cite[Lemma 5.2]{I1}), Mackey formula (\cite[Problem 5.6]{I1}), and central
+* Frobenius reciprocity (Isaacs, Lemma 5.2), Mackey formula (Isaacs, Problem 5.6), and central
   restriction in `An_affirmative_answer.tex`
-  (Section 2, Theorems 2.1 `\label{3}`, 2.2 `\label{4}`, and 2.3 `\label{2113c}`).
+  (Section 2, Theorems 2.1 at lines 272–289, 2.2 at lines 297–341, and 2.3 at lines 349–407).
 -/
 
 public section

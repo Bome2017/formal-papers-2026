@@ -70,18 +70,21 @@ open scoped Matrix
 /-! ### Staggered grid coordinates and difference equations -/
 
 /-- Discrete dimensionless time coordinate `\hat{t}^j = j Δ\hat{t}` (`mcv-dual.tex`, line 2289). -/
+@[nolint defsWithUnderscore]
 def fdTimeCoord (Δt : ℝ) (j : ℕ) : ℝ := j * Δt
 
 @[simp] theorem fdTimeCoord_apply (Δt : ℝ) (j : ℕ) : fdTimeCoord Δt j = j * Δt := by rfl
 
 /-- Discrete dimensionless flux node coordinate `\hat{x}_n = n Δ\hat{x}` (`mcv-dual.tex`,
 line 2289). -/
+@[nolint defsWithUnderscore]
 def fdFluxCoord (Δx : ℝ) (n : ℕ) : ℝ := n * Δx
 
 @[simp] theorem fdFluxCoord_apply (Δx : ℝ) (n : ℕ) : fdFluxCoord Δx n = n * Δx := by rfl
 
 /-- Staggered dimensionless temperature coordinate `\hat{x}_{n + 1/2} = (n + 1/2) Δ\hat{x}`
 (`mcv-dual.tex`, lines 2292–2294). -/
+@[nolint defsWithUnderscore]
 noncomputable def fdTempCoord (Δx : ℝ) (n : ℕ) : ℝ := (n + 1 / 2 : ℝ) * Δx
 
 @[simp]
@@ -96,6 +99,7 @@ theorem fdTempCoord_last_eq {N : ℕ} (hN : 1 ≤ N) (Δx : ℝ) :
 /-- Discretized dimensionless energy balance on cell `n` (`\hat{x}_{n + 1/2}`), where `ϑPrev n`
 and `ϑNext n` denote `ϑ_{n + 1/2}^j` and `ϑ_{n + 1/2}^{j+1}` (`mcv-dual.tex`, eq. `eq:MCV-disc-1`,
 line 2303). -/
+@[nolint defsWithUnderscore]
 def StaggeredEnergyStep (Δt Δx φ : ℝ) (ϑPrev ϑNext χPrev χNext : ℕ → ℝ) (n : ℕ) : Prop :=
   (ϑNext n - ϑPrev n) / Δt =
     (1 - φ) * ((χPrev n - χPrev (n + 1)) / Δx) + φ * ((χNext n - χNext (n + 1)) / Δx)
@@ -110,6 +114,7 @@ theorem staggeredEnergyStep_iff (Δt Δx φ : ℝ) (ϑPrev ϑNext χPrev χNext 
 /-- Discretized dimensionless MCV constitutive equation at internal flux node `n ≥ 1`, where
 `ϑ (n - 1)` and `ϑ n` denote `ϑ_{n - 1/2}` and `ϑ_{n + 1/2}` (`mcv-dual.tex`, eq. `eq:MCV-disc-2`,
 line 2305). -/
+@[nolint defsWithUnderscore]
 def StaggeredFluxStep (Δt Δx τHat φ : ℝ) (ϑPrev ϑNext χPrev χNext : ℕ → ℝ) (n : ℕ) : Prop :=
   1 ≤ n ∧
     τHat * ((χNext n - χPrev n) / Δt) + ((1 - φ) * χPrev n + φ * χNext n) =
@@ -128,6 +133,7 @@ theorem staggeredFluxStep_iff (Δt Δx τHat φ : ℝ) (ϑPrev ϑNext χPrev χN
 
 /-- Fictitious right-boundary ghost flux `χ_N^j = 2 Bi ϑ_{N - 1/2}^j - χ_{N - 1}^j`
 (`mcv-dual.tex`, line 2337). -/
+@[nolint defsWithUnderscore]
 def ghostFluxValue (Bi ϑBdry χLastInt : ℝ) : ℝ := 2 * Bi * ϑBdry - χLastInt
 
 @[simp]
@@ -207,6 +213,7 @@ theorem fdSystemDim_ne_two_mul (N : ℕ) (hN : 1 ≤ N) : 2 * N - 1 ≠ 2 * N :=
 
 /-- Interleaved state vector `Y^j ∈ ℝ^{2N - 1}` placing `ϑ_{k + 1/2}^j` (`ϑ k`) at even index `2k`
 and internal flux `χ_{k + 1}^j` (`χ (k + 1)`) at odd index `2k + 1` (`mcv-dual.tex`, line 2347). -/
+@[nolint defsWithUnderscore]
 def packFDState (N : ℕ) (ϑ χ : ℕ → ℝ) : Fin (2 * N - 1) → ℝ :=
   fun i ↦ if i.1 % 2 = 0 then ϑ (i.1 / 2) else χ (i.1 / 2 + 1)
 
@@ -236,6 +243,7 @@ theorem fdSystemDim_two_counterexample :
     packFDState_odd (k := 0) (by decide) ϑ χ, packFDState_even (k := 1) (by decide) ϑ χ⟩⟩
 
 /-- Unpack temperature nodes `ϑ_{n + 1/2}` (`0 ≤ n < N`) from `Y ∈ ℝ^{2N - 1}`. -/
+@[nolint defsWithUnderscore]
 def unpackTemp (N : ℕ) (Y : Fin (2 * N - 1) → ℝ) (n : ℕ) : ℝ :=
   if hn : n < N then Y ⟨2 * n, by omega⟩ else 0
 
@@ -252,6 +260,7 @@ theorem unpackTemp_packFDState {N n : ℕ} (hn : n < N) (ϑ χ : ℕ → ℝ) :
 
 /-- Unpack all flux nodes `χ_m` (`0 ≤ m ≤ N`) from `Y ∈ ℝ^{2N - 1}`, imposing the adiabatic left
 boundary `χ_0 = 0` and right ghost-node relation `χ_N = 2 Bi ϑ_{N - 1/2} - χ_{N - 1}`. -/
+@[nolint defsWithUnderscore]
 def unpackFlux (N : ℕ) (Bi : ℝ) (Y : Fin (2 * N - 1) → ℝ) (m : ℕ) : ℝ :=
   if m = 0 then 0
   else if hm : m < N then Y ⟨2 * m - 1, by omega⟩
@@ -308,6 +317,7 @@ theorem packFDState_unpack (N : ℕ) (Bi : ℝ) (Y : Fin (2 * N - 1) → ℝ) :
 
 /-- Tridiagonal `(2N - 1) × (2N - 1)` finite-difference spatial operator matrix `A`
 (`mcv-dual.tex`, lines 2348–2359, with `\hat{τ}` matching `eq:MCV-disc-2` at line 2305). -/
+@[nolint defsWithUnderscore]
 noncomputable def fdMatrix (N : ℕ) (Δt Δx τHat Bi : ℝ) :
     Matrix (Fin (2 * N - 1)) (Fin (2 * N - 1)) ℝ :=
   Matrix.of fun i j ↦
@@ -478,6 +488,7 @@ theorem staggeredStep_iff_matrixEq {N : ℕ} (hN : 1 ≤ N) {Δt Δx τHat φ Bi
 /-- Positive staggered-cell quadrature weights on `ℝ^{2N - 1}`: weight `1` on interior temperature
 cells, `1 / 2` on the half-width right-boundary cell `2N - 2`, and `\hat{τ}` on internal flux nodes
 (`mcv-dual.tex`, lines 2317–2318, 2348–2359). -/
+@[nolint defsWithUnderscore]
 noncomputable def fdWeight (N : ℕ) (τHat : ℝ) (i : Fin (2 * N - 1)) : ℝ :=
   if i.1 % 2 = 0 then if i.1 = 2 * N - 2 then 1 / 2 else 1 else τHat
 
@@ -494,6 +505,7 @@ theorem fdWeight_nonneg {N : ℕ} {τHat : ℝ} (hτ : 0 ≤ τHat) (i : Fin (2 
     0 ≤ fdWeight N τHat i := by rw [fdWeight_apply]; split_ifs <;> linarith
 
 /-- Discrete weighted inner product on `ℝ^{2N - 1}` associated with the MCV energy balance. -/
+@[nolint defsWithUnderscore]
 noncomputable def fdWeightedInner (N : ℕ) (τHat : ℝ) (u v : Fin (2 * N - 1) → ℝ) : ℝ :=
   ∑ i : Fin (2 * N - 1), fdWeight N τHat i * u i * v i
 
@@ -502,6 +514,7 @@ theorem fdWeightedInner_apply (N : ℕ) (τHat : ℝ) (u v : Fin (2 * N - 1) →
     fdWeightedInner N τHat u v = ∑ i : Fin (2 * N - 1), fdWeight N τHat i * u i * v i := by rfl
 
 /-- Discrete weighted MCV energy quadratic form `∑_i w_i u_i²` on `ℝ^{2N - 1}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fdWeightedEnergy (N : ℕ) (τHat : ℝ) (u : Fin (2 * N - 1) → ℝ) : ℝ :=
   fdWeightedInner N τHat u u
 

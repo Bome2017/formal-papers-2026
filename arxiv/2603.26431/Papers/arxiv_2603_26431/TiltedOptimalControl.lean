@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luc de Montella, Sebastian Sager,
    "Adjoint-Compatible Surrogates of the Expected Information Gain for Optimal Experimental
-   Design", arXiv:2603.26431 (arXiv:2603.26431v1), https://arxiv.org/abs/2603.26431. Original
+   Design", arXiv:2603.26431 (arXiv:2603.26431v3), https://arxiv.org/abs/2603.26431. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 This module formalizes the continuous-time optimal experimental design formulations, finite
 Dirac-mixture tilting dynamics, multi-center tilting extensions, differential state-space
 dimensions, and controlled dynamical benchmark systems of de Montella and Sager
-(`arXiv:2603.26431v1`), under standard Lean axioms.
+(`arXiv:2603.26431v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -59,21 +59,20 @@ dimensions, and controlled dynamical benchmark systems of de Montella and Sager
 
 ## Source correspondence
 
-- `sections/general_settings.tex` (`eq:fim_optimal_control`: continuous-time Fisher information
+- `sections/general_settings.tex` (Section 2.2, Eq. (6): continuous-time Fisher information
   accumulation, sensitivity equations, cumulative budget, and scalar optimality criteria).
-- `sections/in_practice.tex` (`eq:dirac_approx_prior`, `eq:dirac-tilted-ct`,
-  `eq:optimisation_prbl_tilt`, `subsection:extension_tilt`, `tab:workload_states`: Dirac-mixture
-  tilting closure, replicator differential equation, multi-center tilting weights, and augmented
-  differential state dimensions).
-- `sections/numerical_results.tex` (coupled harmonic oscillator and controlled Lotka--Volterra
-  benchmarks).
+- `sections/in_practice.tex` (Section 5, Eqs. (19), (31), (32): Dirac-mixture tilting closure,
+  replicator differential equation, and multi-center tilting extension).
+- `sections/numerical_results.tex` (Section 6.1 coupled harmonic oscillator benchmark, Section 6.2
+  controlled Lotka--Volterra benchmark, and Section 6.4 Table 2 augmented differential state
+  dimensions).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -113,7 +112,7 @@ def sensitivityRHS [Fintype ι_x] (fx : ℝ → Matrix ι_x ι_x ℝ) (fθ : ℝ
 /-- Definitional equation for `sensitivityRHS`. -/
 theorem sensitivityRHS_def [Fintype ι_x] (fx : ℝ → Matrix ι_x ι_x ℝ)
     (fθ : ℝ → Matrix ι_x ι_θ ℝ) (t : ℝ) (G : Matrix ι_x ι_θ ℝ) :
-    sensitivityRHS fx fθ t G = fx t * G + fθ t := rfl
+    sensitivityRHS fx fθ t G = fx t * G + fθ t := by rfl
 
 /-- Global $L^1$-Carathéodory-Lipschitz regularity of `G' = fx(t) G + fθ(t)` on `[0, T]`. -/
 theorem isCaratheodoryLipschitzOn_sensitivityRHS [Fintype ι_x] [DecidableEq ι_x]
@@ -138,7 +137,7 @@ def cumulativeBudget [Fintype D] (w : ℝ → D → ℝ) (t : ℝ) : ℝ :=
 
 /-- Definitional equation for `cumulativeBudget`. -/
 theorem cumulativeBudget_def [Fintype D] (w : ℝ → D → ℝ) (t : ℝ) :
-    cumulativeBudget w t = ∫ s in (0 : ℝ)..t, ∑ d : D, w s d := rfl
+    cumulativeBudget w t = ∫ s in (0 : ℝ)..t, ∑ d : D, w s d := by rfl
 
 @[simp, grind =]
 theorem cumulativeBudget_zero [Fintype D] (w : ℝ → D → ℝ) :
@@ -171,7 +170,7 @@ def fimRateMatrix (w : ℝ → D → ℝ) (Jx : ℝ → D → Matrix ι_y ι_x �
 theorem fimRateMatrix_def (w : ℝ → D → ℝ) (Jx : ℝ → D → Matrix ι_y ι_x ℝ)
     (G : ℝ → Matrix ι_x ι_θ ℝ) (R : D → Matrix ι_y ι_y ℝ) (t : ℝ) :
     fimRateMatrix w Jx G R t =
-      ∑ d : D, w t d • ((Jx t d * G t).transpose * (R d)⁻¹ * (Jx t d * G t)) := rfl
+      ∑ d : D, w t d • ((Jx t d * G t).transpose * (R d)⁻¹ * (Jx t d * G t)) := by rfl
 
 @[simp, grind =]
 theorem fimRateMatrix_zero_weight (Jx : ℝ → D → Matrix ι_y ι_x ℝ) (G : ℝ → Matrix ι_x ι_θ ℝ)
@@ -211,7 +210,7 @@ theorem isHermitian_fimRateMatrix (w : ℝ → D → ℝ) (Jx : ℝ → D → Ma
 
 /-- Positive semidefiniteness of `fimRateMatrix` under nonnegative sensor weights `0 ≤ w_d(t)`
 and positive-definite sensor noise covariances `R_d`. -/
-theorem posSemidef_fimRateMatrix [Finite ι_θ] {w : ℝ → D → ℝ} (Jx : ℝ → D → Matrix ι_y ι_x ℝ)
+theorem posSemidef_fimRateMatrix {w : ℝ → D → ℝ} (Jx : ℝ → D → Matrix ι_y ι_x ℝ)
     (G : ℝ → Matrix ι_x ι_θ ℝ) {R : D → Matrix ι_y ι_y ℝ} {t : ℝ}
     (hw : ∀ d : D, 0 ≤ w t d) (hR : ∀ d : D, (R d).PosDef) :
     (fimRateMatrix w Jx G R t).PosSemidef := by
@@ -231,7 +230,7 @@ def continuousAccumulatedFIM (w : ℝ → D → ℝ) (Jx : ℝ → D → Matrix 
 /-- Definitional equation for `continuousAccumulatedFIM`. -/
 theorem continuousAccumulatedFIM_def (w : ℝ → D → ℝ) (Jx : ℝ → D → Matrix ι_y ι_x ℝ)
     (G : ℝ → Matrix ι_x ι_θ ℝ) (R : D → Matrix ι_y ι_y ℝ) (t : ℝ) :
-    continuousAccumulatedFIM w Jx G R t = ∫ s in (0 : ℝ)..t, fimRateMatrix w Jx G R s := rfl
+    continuousAccumulatedFIM w Jx G R t = ∫ s in (0 : ℝ)..t, fimRateMatrix w Jx G R s := by rfl
 
 @[simp, grind =]
 theorem continuousAccumulatedFIM_zero (w : ℝ → D → ℝ) (Jx : ℝ → D → Matrix ι_y ι_x ℝ)
@@ -240,8 +239,8 @@ theorem continuousAccumulatedFIM_zero (w : ℝ → D → ℝ) (Jx : ℝ → D �
 
 private def matrixEntryCLM (i j : ι_θ) : Matrix ι_θ ι_θ ℝ →L[ℝ] ℝ where
   toFun M := M i j
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+  map_add' _ _ := by rfl
+  map_smul' _ _ := by rfl
   cont := continuous_apply_apply i j
 
 private def matrixQuadFormCLM (x : ι_θ → ℝ) : Matrix ι_θ ι_θ ℝ →L[ℝ] ℝ where
@@ -323,7 +322,7 @@ variable [Fintype ι_θ] [DecidableEq ι_θ]
 def fimAOptimality (F : Matrix ι_θ ι_θ ℝ) : ℝ := F⁻¹.trace
 
 /-- Definitional equation for `fimAOptimality`. -/
-theorem fimAOptimality_def (F : Matrix ι_θ ι_θ ℝ) : fimAOptimality F = F⁻¹.trace := rfl
+theorem fimAOptimality_def (F : Matrix ι_θ ι_θ ℝ) : fimAOptimality F = F⁻¹.trace := by rfl
 
 /-- Strict positivity of `fimAOptimality F = \mathrm{tr}(F⁻¹)` for positive-definite `F`. -/
 theorem fimAOptimality_pos [Nonempty ι_θ] {F : Matrix ι_θ ι_θ ℝ} (hF : F.PosDef) :
@@ -334,7 +333,7 @@ theorem fimAOptimality_pos [Nonempty ι_θ] {F : Matrix ι_θ ι_θ ℝ} (hF : F
 def fimDOptimality (F : Matrix ι_θ ι_θ ℝ) : ℝ := -Real.log F.det
 
 /-- Definitional equation for `fimDOptimality`. -/
-theorem fimDOptimality_def (F : Matrix ι_θ ι_θ ℝ) : fimDOptimality F = -Real.log F.det := rfl
+theorem fimDOptimality_def (F : Matrix ι_θ ι_θ ℝ) : fimDOptimality F = -Real.log F.det := by rfl
 
 @[simp, grind =]
 theorem fimDOptimality_one : fimDOptimality (1 : Matrix ι_θ ι_θ ℝ) = 0 := by simp [fimDOptimality]
@@ -367,7 +366,7 @@ def diracMixtureMeasure (m : N → ℝ) (θ_p : N → EuclideanSpace ℝ ι_θ) 
 
 /-- Definitional equation for `diracMixtureMeasure`. -/
 theorem diracMixtureMeasure_def (m : N → ℝ) (θ_p : N → EuclideanSpace ℝ ι_θ) :
-    diracMixtureMeasure m θ_p = ∑ k : N, ENNReal.ofReal (m k) • Measure.dirac (θ_p k) := rfl
+    diracMixtureMeasure m θ_p = ∑ k : N, ENNReal.ofReal (m k) • Measure.dirac (θ_p k) := by rfl
 
 @[simp, grind =]
 theorem diracMixtureMeasure_apply (m : N → ℝ) (θ_p : N → EuclideanSpace ℝ ι_θ)
@@ -435,7 +434,7 @@ theorem tiltedParticleWeight_def (m : N → ℝ) (θ_p : N → EuclideanSpace �
     (θ_ref : EuclideanSpace ℝ ι_θ) (F : Matrix ι_θ ι_θ ℝ) (k : N) :
     tiltedParticleWeight m θ_p θ_ref F k =
       (m k * gaussianTiltFactor θ_ref F (θ_p k)) /
-        (∑ j : N, m j * gaussianTiltFactor θ_ref F (θ_p j)) := rfl
+        (∑ j : N, m j * gaussianTiltFactor θ_ref F (θ_p j)) := by rfl
 
 /-- Strict positivity of the Dirac tilting partition sum whenever `0 ≤ m_k` and `0 < ∑ k, m_k`. -/
 theorem sum_mul_gaussianTiltFactor_pos {m : N → ℝ} (θ_p : N → EuclideanSpace ℝ ι_θ)
@@ -526,7 +525,7 @@ theorem replicatorRHS_def (μ : N → ℝ) (θ_p : N → EuclideanSpace ℝ ι_�
     replicatorRHS μ θ_p θ_ref F_dot k =
       -(2⁻¹ : ℝ) * μ k *
         (⟪θ_p k - θ_ref, F_dot.toEuclideanLin (θ_p k - θ_ref)⟫ -
-          ∑ j : N, μ j * ⟪θ_p j - θ_ref, F_dot.toEuclideanLin (θ_p j - θ_ref)⟫) := rfl
+          ∑ j : N, μ j * ⟪θ_p j - θ_ref, F_dot.toEuclideanLin (θ_p j - θ_ref)⟫) := by rfl
 
 /-- Simplex tangent conservation: whenever `∑ k, μ_k = 1`, the replicator vector field sums to
 zero (`∑ k, replicatorRHS μ θ_p θ_ref F_dot k = 0`), preserving the probability simplex. -/
@@ -570,8 +569,12 @@ theorem hasDerivAt_tiltedParticleWeight {m : N → ℝ} (θ_p : N → EuclideanS
   have hu (j : N) : HasDerivAt (u j) (u' j) t := by
     have hquad : HasDerivAt (fun s ↦ ⟪θ_p j - θ_ref, (F s).toEuclideanLin (θ_p j - θ_ref)⟫)
         (q j) t := (euclideanQuadCLM (θ_p j - θ_ref)).hasFDerivAt.comp_hasDerivAt t hF
+    have hfun : u j = fun s ↦ m j * Real.exp
+        (-(2⁻¹ : ℝ) * ⟪θ_p j - θ_ref, (F s).toEuclideanLin (θ_p j - θ_ref)⟫) := by
+      ext s; simp only [u, gaussianTiltFactor_def, quadTiltExponent_def]
+    rw [hfun]
     exact (((hquad.const_mul (-(2⁻¹ : ℝ))).exp).const_mul (m j)).congr_deriv
-      (by simp only [u, u', gaussianTiltFactor_def, quadTiltExponent_def]; ring)
+      (by simp only [u', u, gaussianTiltFactor_def, quadTiltExponent_def]; ring)
   let Z : ℝ → ℝ := fun s ↦ ∑ j : N, u j s
   have hZ : HasDerivAt Z (∑ j : N, u' j) t :=
     (HasDerivAt.sum (u := Finset.univ) fun j _ ↦ hu j).congr_of_eventuallyEq
@@ -648,7 +651,7 @@ theorem multiCenterParticleWeight_def (m : N → ℝ) (θ_p : N → EuclideanSpa
     (F : N_ref → Matrix ι_θ ι_θ ℝ) (k : N) :
     multiCenterParticleWeight m θ_p m_ref θ_ref F k =
       (m k * ∑ j : N_ref, m_ref j * gaussianTiltFactor (θ_ref j) (F j) (θ_p k)) /
-        (∑ l : N, m l * ∑ j : N_ref, m_ref j * gaussianTiltFactor (θ_ref j) (F j) (θ_p l)) := rfl
+        (∑ l : N, m l * ∑ j : N_ref, m_ref j * gaussianTiltFactor (θ_ref j) (F j) (θ_p l)) := by rfl
 
 /-- Strict positivity of the multi-center normalization denominator. -/
 theorem multiCenterPartition_pos {m : N → ℝ} (θ_p : N → EuclideanSpace ℝ ι_θ)
@@ -788,15 +791,15 @@ theorem finrank_multiCenterControlState (N N_ref n_x n_θ : ℕ) :
 def multiCenterControlStateOneEquiv (N n_x n_θ : ℕ) :
     MultiCenterControlState N 1 n_x n_θ ≃ₗ[ℝ] TiltControlState N n_x n_θ where
   toFun s := (s.1, (s.2.1 0).1, (s.2.1 0).2.1, (s.2.1 0).2.2, s.2.2.1, s.2.2.2)
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+  map_add' _ _ := by rfl
+  map_smul' _ _ := by rfl
   invFun s := (s.1, fun _ ↦ (s.2.1, s.2.2.1, s.2.2.2.1), s.2.2.2.2.1, s.2.2.2.2.2)
   left_inv s := by
     rcases s with ⟨x_p, x_ref, μ, z⟩
     have href : (fun _ : Fin 1 ↦ ((x_ref 0).1, (x_ref 0).2.1, (x_ref 0).2.2)) = x_ref := by
       ext j : 1; fin_cases j; rfl
     simp only [href]
-  right_inv _ := rfl
+  right_inv _ := by rfl
 
 /-- Dimension coincidence between `MultiCenterControlState N 1 n_x n_θ` and
 `TiltControlState N n_x n_θ` at `N_ref = 1`. -/
@@ -837,8 +840,8 @@ private lemma norm_euclidean4_le {d : EuclideanSpace ℝ (Fin 4)} {c : ℝ} (hc 
 
 private def coordCLM {n : ℕ} (i : Fin n) : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ where
   toFun v := v i
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+  map_add' _ _ := by rfl
+  map_smul' _ _ := by rfl
   cont := PiLp.continuous_apply 2 _ i
 
 /-! #### Coupled Harmonic Oscillator -/
@@ -846,33 +849,33 @@ private def coordCLM {n : ℕ} (i : Fin n) : EuclideanSpace ℝ (Fin n) →L[ℝ
 section HarmonicOscillator
 
 /-- Controlled coupled harmonic oscillator vector field on `ℝ⁴` (`x = (q₁, q₂, v₁, v₂)ᵀ`):
-`q₁' = v₁`, `q₂' = v₂`, `v₁' = -0.4 v₁ - θ₁ q₁ + u₀`, `v₂' = -0.8 v₂ - θ₂ q₂ + u₀`. -/
+`q₁' = v₁`, `q₂' = v₂`, `v₁' = -0.5 v₁ - θ₁ q₁ + u₀`, `v₂' = -0.5 v₂ - θ₂ q₂ + u₀`. -/
 def harmonicOscillatorRHS (x : EuclideanSpace ℝ (Fin 4)) (u : EuclideanSpace ℝ (Fin 1))
     (θ : EuclideanSpace ℝ (Fin 2)) (_t : ℝ) : EuclideanSpace ℝ (Fin 4) :=
-  WithLp.toLp 2 ![x 2, x 3, -0.4 * x 2 - θ 0 * x 0 + u 0, -0.8 * x 3 - θ 1 * x 1 + u 0]
+  WithLp.toLp 2 ![x 2, x 3, -0.5 * x 2 - θ 0 * x 0 + u 0, -0.5 * x 3 - θ 1 * x 1 + u 0]
 
 /-- Definitional equation for `harmonicOscillatorRHS`. -/
 theorem harmonicOscillatorRHS_def (x : EuclideanSpace ℝ (Fin 4)) (u : EuclideanSpace ℝ (Fin 1))
     (θ : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     harmonicOscillatorRHS x u θ t =
       WithLp.toLp 2
-        ![x 2, x 3, -0.4 * x 2 - θ 0 * x 0 + u 0, -0.8 * x 3 - θ 1 * x 1 + u 0] := rfl
+        ![x 2, x 3, -0.5 * x 2 - θ 0 * x 0 + u 0, -0.5 * x 3 - θ 1 * x 1 + u 0] := by rfl
 
 @[simp, grind =] theorem harmonicOscillatorRHS_apply_zero (x : EuclideanSpace ℝ (Fin 4))
     (u : EuclideanSpace ℝ (Fin 1)) (θ : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
-    harmonicOscillatorRHS x u θ t 0 = x 2 := rfl
+    harmonicOscillatorRHS x u θ t 0 = x 2 := by rfl
 
 @[simp, grind =] theorem harmonicOscillatorRHS_apply_one (x : EuclideanSpace ℝ (Fin 4))
     (u : EuclideanSpace ℝ (Fin 1)) (θ : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
-    harmonicOscillatorRHS x u θ t 1 = x 3 := rfl
+    harmonicOscillatorRHS x u θ t 1 = x 3 := by rfl
 
 @[simp, grind =] theorem harmonicOscillatorRHS_apply_two (x : EuclideanSpace ℝ (Fin 4))
     (u : EuclideanSpace ℝ (Fin 1)) (θ : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
-    harmonicOscillatorRHS x u θ t 2 = -0.4 * x 2 - θ 0 * x 0 + u 0 := rfl
+    harmonicOscillatorRHS x u θ t 2 = -0.5 * x 2 - θ 0 * x 0 + u 0 := by rfl
 
 @[simp, grind =] theorem harmonicOscillatorRHS_apply_three (x : EuclideanSpace ℝ (Fin 4))
     (u : EuclideanSpace ℝ (Fin 1)) (θ : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
-    harmonicOscillatorRHS x u θ t 3 = -0.8 * x 3 - θ 1 * x 1 + u 0 := rfl
+    harmonicOscillatorRHS x u θ t 3 = -0.5 * x 3 - θ 1 * x 1 + u 0 := by rfl
 
 /-- First position sensor `h₁(x) = q₁ = x₀` of the coupled harmonic oscillator. -/
 def harmonicSensor1 (x : EuclideanSpace ℝ (Fin 4)) : ℝ := x 0
@@ -881,18 +884,18 @@ def harmonicSensor1 (x : EuclideanSpace ℝ (Fin 4)) : ℝ := x 0
 def harmonicSensor2 (x : EuclideanSpace ℝ (Fin 4)) : ℝ := x 1
 
 @[simp, grind =]
-theorem harmonicSensor1_apply (x : EuclideanSpace ℝ (Fin 4)) : harmonicSensor1 x = x 0 := rfl
+theorem harmonicSensor1_apply (x : EuclideanSpace ℝ (Fin 4)) : harmonicSensor1 x = x 0 := by rfl
 
 @[simp, grind =]
-theorem harmonicSensor2_apply (x : EuclideanSpace ℝ (Fin 4)) : harmonicSensor2 x = x 1 := rfl
+theorem harmonicSensor2_apply (x : EuclideanSpace ℝ (Fin 4)) : harmonicSensor2 x = x 1 := by rfl
 
 /-- Benchmark initial state `x(0) = (1, 1, 0, 0)ᵀ` of the coupled harmonic oscillator. -/
 def harmonicInitState : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![1, 1, 0, 0]
 
-@[simp, grind =] theorem harmonicInitState_zero : harmonicInitState 0 = 1 := rfl
-@[simp, grind =] theorem harmonicInitState_one : harmonicInitState 1 = 1 := rfl
-@[simp, grind =] theorem harmonicInitState_two : harmonicInitState 2 = 0 := rfl
-@[simp, grind =] theorem harmonicInitState_three : harmonicInitState 3 = 0 := rfl
+@[simp, grind =] theorem harmonicInitState_zero : harmonicInitState 0 = 1 := by rfl
+@[simp, grind =] theorem harmonicInitState_one : harmonicInitState 1 = 1 := by rfl
+@[simp, grind =] theorem harmonicInitState_two : harmonicInitState 2 = 0 := by rfl
+@[simp, grind =] theorem harmonicInitState_three : harmonicInitState 3 = 0 := by rfl
 
 /-- Explicit global state-Lipschitz constant `2 * (1 + |θ₀| + |θ₁|)` for
 `harmonicOscillatorRHS`. -/
@@ -900,7 +903,7 @@ def harmonicLipschitzConst (θ : EuclideanSpace ℝ (Fin 2)) : ℝ := 2 * (1 + |
 
 /-- Definitional equation for `harmonicLipschitzConst`. -/
 theorem harmonicLipschitzConst_def (θ : EuclideanSpace ℝ (Fin 2)) :
-    harmonicLipschitzConst θ = 2 * (1 + |θ 0| + |θ 1|) := rfl
+    harmonicLipschitzConst θ = 2 * (1 + |θ 0| + |θ 1|) := by rfl
 
 theorem harmonicLipschitzConst_pos (θ : EuclideanSpace ℝ (Fin 2)) :
     0 < harmonicLipschitzConst θ := by rw [harmonicLipschitzConst_def]; positivity
@@ -922,24 +925,24 @@ private lemma norm_harmonicOscillatorRHS_sub_le (x y : EuclideanSpace ℝ (Fin 4
     change |x 3 - y 3| ≤ C * ‖x - y‖
     nlinarith [abs_nonneg (θ 0), abs_nonneg (θ 1), norm_nonneg (x - y)]
   have hd2 : |d 2| ≤ C * ‖x - y‖ := by
-    have heq : d 2 = -0.4 * (x 2 - y 2) - θ 0 * (x 0 - y 0) := by
+    have heq : d 2 = -0.5 * (x 2 - y 2) - θ 0 * (x 0 - y 0) := by
       simp only [d, PiLp.sub_apply, harmonicOscillatorRHS_apply_two]; ring
     rw [heq]
-    calc |-0.4 * (x 2 - y 2) - θ 0 * (x 0 - y 0)|
-        ≤ |-0.4 * (x 2 - y 2)| + |θ 0 * (x 0 - y 0)| := abs_sub _ _
-      _ = 0.4 * |x 2 - y 2| + |θ 0| * |x 0 - y 0| := by
-            rw [abs_mul, abs_mul, show |(-0.4 : ℝ)| = 0.4 by norm_num]
-      _ ≤ 0.4 * ‖x - y‖ + |θ 0| * ‖x - y‖ := by gcongr
+    calc |-0.5 * (x 2 - y 2) - θ 0 * (x 0 - y 0)|
+        ≤ |-0.5 * (x 2 - y 2)| + |θ 0 * (x 0 - y 0)| := abs_sub _ _
+      _ = 0.5 * |x 2 - y 2| + |θ 0| * |x 0 - y 0| := by
+            rw [abs_mul, abs_mul, show |(-0.5 : ℝ)| = 0.5 by norm_num]
+      _ ≤ 0.5 * ‖x - y‖ + |θ 0| * ‖x - y‖ := by gcongr
       _ ≤ C * ‖x - y‖ := by nlinarith [abs_nonneg (θ 1), norm_nonneg (x - y)]
   have hd3 : |d 3| ≤ C * ‖x - y‖ := by
-    have heq : d 3 = -0.8 * (x 3 - y 3) - θ 1 * (x 1 - y 1) := by
+    have heq : d 3 = -0.5 * (x 3 - y 3) - θ 1 * (x 1 - y 1) := by
       simp only [d, PiLp.sub_apply, harmonicOscillatorRHS_apply_three]; ring
     rw [heq]
-    calc |-0.8 * (x 3 - y 3) - θ 1 * (x 1 - y 1)|
-        ≤ |-0.8 * (x 3 - y 3)| + |θ 1 * (x 1 - y 1)| := abs_sub _ _
-      _ = 0.8 * |x 3 - y 3| + |θ 1| * |x 1 - y 1| := by
-            rw [abs_mul, abs_mul, show |(-0.8 : ℝ)| = 0.8 by norm_num]
-      _ ≤ 0.8 * ‖x - y‖ + |θ 1| * ‖x - y‖ := by gcongr
+    calc |-0.5 * (x 3 - y 3) - θ 1 * (x 1 - y 1)|
+        ≤ |-0.5 * (x 3 - y 3)| + |θ 1 * (x 1 - y 1)| := abs_sub _ _
+      _ = 0.5 * |x 3 - y 3| + |θ 1| * |x 1 - y 1| := by
+            rw [abs_mul, abs_mul, show |(-0.5 : ℝ)| = 0.5 by norm_num]
+      _ ≤ 0.5 * ‖x - y‖ + |θ 1| * ‖x - y‖ := by gcongr
       _ ≤ C * ‖x - y‖ := by nlinarith [abs_nonneg (θ 0), norm_nonneg (x - y)]
   simpa only [harmonicLipschitzConst_def, mul_assoc] using
     norm_euclidean4_le (by positivity : 0 ≤ C * ‖x - y‖) hd0 hd1 hd2 hd3
@@ -958,9 +961,9 @@ theorem isCaratheodoryLipschitzOn_harmonicOscillatorRHS {T M : ℝ}
     fin_cases i
     · exact continuous_const
     · exact continuous_const
-    · change Continuous fun w : EuclideanSpace ℝ (Fin 1) ↦ -0.4 * x 2 - θ 0 * x 0 + w 0
+    · change Continuous fun w : EuclideanSpace ℝ (Fin 1) ↦ -0.5 * x 2 - θ 0 * x 0 + w 0
       exact continuous_const.add (PiLp.continuous_apply 2 _ 0)
-    · change Continuous fun w : EuclideanSpace ℝ (Fin 1) ↦ -0.8 * x 3 - θ 1 * x 1 + w 0
+    · change Continuous fun w : EuclideanSpace ℝ (Fin 1) ↦ -0.5 * x 3 - θ 1 * x 1 + w 0
       exact continuous_const.add (PiLp.continuous_apply 2 _ 0)
   have hmeas_x (x : EuclideanSpace ℝ (Fin 4)) :
       Measurable (fun t ↦ harmonicOscillatorRHS x (u t) θ t) :=
@@ -1011,15 +1014,15 @@ theorem lotkaVolterraRHS_def (x : EuclideanSpace ℝ (Fin 2)) (u : EuclideanSpac
     (θ : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     lotkaVolterraRHS x u θ t =
       WithLp.toLp 2 ![x 0 - θ 0 * x 0 * x 1 - 0.4 * u 0 * x 0,
-        -x 1 + θ 1 * x 0 * x 1 - 0.2 * u 0 * x 1] := rfl
+        -x 1 + θ 1 * x 0 * x 1 - 0.2 * u 0 * x 1] := by rfl
 
 @[simp, grind =] theorem lotkaVolterraRHS_apply_zero (x : EuclideanSpace ℝ (Fin 2))
     (u : EuclideanSpace ℝ (Fin 1)) (θ : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
-    lotkaVolterraRHS x u θ t 0 = x 0 - θ 0 * x 0 * x 1 - 0.4 * u 0 * x 0 := rfl
+    lotkaVolterraRHS x u θ t 0 = x 0 - θ 0 * x 0 * x 1 - 0.4 * u 0 * x 0 := by rfl
 
 @[simp, grind =] theorem lotkaVolterraRHS_apply_one (x : EuclideanSpace ℝ (Fin 2))
     (u : EuclideanSpace ℝ (Fin 1)) (θ : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
-    lotkaVolterraRHS x u θ t 1 = -x 1 + θ 1 * x 0 * x 1 - 0.2 * u 0 * x 1 := rfl
+    lotkaVolterraRHS x u θ t 1 = -x 1 + θ 1 * x 0 * x 1 - 0.2 * u 0 * x 1 := by rfl
 
 /-- First species population sensor `h₁(x) = x₁ = x₀` of the Lotka--Volterra system. -/
 def lotkaVolterraSensor1 (x : EuclideanSpace ℝ (Fin 2)) : ℝ := x 0
@@ -1028,16 +1031,16 @@ def lotkaVolterraSensor1 (x : EuclideanSpace ℝ (Fin 2)) : ℝ := x 0
 def lotkaVolterraSensor2 (x : EuclideanSpace ℝ (Fin 2)) : ℝ := x 1
 
 @[simp, grind =] theorem lotkaVolterraSensor1_apply (x : EuclideanSpace ℝ (Fin 2)) :
-    lotkaVolterraSensor1 x = x 0 := rfl
+    lotkaVolterraSensor1 x = x 0 := by rfl
 
 @[simp, grind =] theorem lotkaVolterraSensor2_apply (x : EuclideanSpace ℝ (Fin 2)) :
-    lotkaVolterraSensor2 x = x 1 := rfl
+    lotkaVolterraSensor2 x = x 1 := by rfl
 
 /-- Benchmark initial population state `x(0) = (0.5, 0.7)ᵀ` of the Lotka--Volterra system. -/
 def lotkaVolterraInitState : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0.5, 0.7]
 
-@[simp, grind =] theorem lotkaVolterraInitState_zero : lotkaVolterraInitState 0 = 0.5 := rfl
-@[simp, grind =] theorem lotkaVolterraInitState_one : lotkaVolterraInitState 1 = 0.7 := rfl
+@[simp, grind =] theorem lotkaVolterraInitState_zero : lotkaVolterraInitState 0 = 0.5 := by rfl
+@[simp, grind =] theorem lotkaVolterraInitState_one : lotkaVolterraInitState 1 = 0.7 := by rfl
 
 private def truncExp (R r : ℝ) : ℝ := Real.exp (min r R)
 

@@ -69,15 +69,15 @@ exponential tilting theory from `arXiv:2605.17976v1`, proved under standard Lean
 ## Source correspondence
 
 * `iclr2026_conference.tex` (`arXiv:2605.17976v1`):
-  * Section 3.1 (`\label{sec:preliminaries}`, L168–173): `pairwiseSigmoidPref`, `prefPosterior`,
+  * Section 3.1 (`iclr2026_conference.tex:168--173`): `pairwiseSigmoidPref`, `prefPosterior`,
     `prefPosterior_exp`, `prefPosterior_regionLiftPref`.
-  * Section 3.2 (`\label{sec:region-preference}`, L174–261):
+  * Section 3.2, Proposition 1 (`iclr2026_conference.tex:174--261`):
     `regionalFunctional`, `regionLiftPref`, `shiftedGPMean`, `crossCovMatrix`,
     `regionalLiftMeasure`, `calibratedGuidanceStrength`,
     `isMeanCovGaussianProcess_regionalLiftMeasure`, `tilted_gaussianProcessLaw`,
     `hasLaw_toLp_regionalLiftMeasure`, `variance_regionalFunctional`,
     `expectedRegionalLift_regionalLiftMeasure`, `expectedRegionalLift_calibratedGuidanceStrength`.
-  * Appendix A (`\label{app:the}`, L598–648): `cgf_dual_eq`, `expLinearLift`,
+  * Appendix A, Theorem 2 (`iclr2026_conference.tex:598--648`): `cgf_dual_eq`, `expLinearLift`,
     `rnDeriv_expLinearLift`, `expLinearLift_eq_map_add`, `isGaussian_expLinearLift`,
     `integral_id_expLinearLift`, `covarianceBilinDual_expLinearLift`, `covarianceOp_expLinearLift`,
     `expectedLift_expLinearLift_eq_mul_variance`, `forall_exists_expectedLift_iff_var_pos`,

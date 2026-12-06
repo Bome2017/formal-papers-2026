@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Truncated Cylinder FQHE Wavefunctions and Approximation Lemma (`lm:truncated Laughlin`)
 
-Formalization of Sections 4.3.1--4.3.2 (`FQHS_as_MPS_Arxiv.tex`, lines 1632--1679): elementary
+Formalization of Sections 4.3.1--4.3.2 (`FQHS_as_MPS_CMP.tex`, lines 1632--1679): elementary
 root-tiling blocks `elemBound`, truncated segmentations `isTruncSeg` (`𝓜_{b,N}(I, l)`), truncated
 cylinder wavefunctions `cylTruncWavefn` (`eq:truncfact`), exact renewal splitting of `isTruncSeg`,
 long-elementary-block renewal forcing, and Lemma 4.1 (`lm:truncated Laughlin`).
@@ -196,7 +196,7 @@ theorem monomerActiveLen_toSeg (q : ℕ) {N x : ℕ} (hx : x < N) (b : OrdPartit
   exact (irredSegLen_voidSegment q b (u := sp.M₁) (v := sp.M₁ + sp.M₂)
     (by have := sp.M₂_pos; omega) (by have := sp.sum_eq; omega)).symm
 
-/-- Truncated segmentation predicate `seg ∈ 𝓜_{b,N}(I, l)` (`FQHS_as_MPS_Arxiv.tex`, line 1637):
+/-- Truncated segmentation predicate `seg ∈ 𝓜_{b,N}(I, l)` (`FQHS_as_MPS_CMP.tex`, line 1637):
 every segment of `seg` intersecting `I` has irreducible decay length strictly less than `l`. -/
 @[expose] def isTruncSeg (q : ℕ) {N : ℕ} (b : OrdPartition N) (I : Finset ℕ) (l : ℕ)
     (seg : Segmentation N) : Prop :=
@@ -205,7 +205,7 @@ every segment of `seg` intersecting `I` has irreducible decay length strictly le
 /-- Definitional unfolding of `isTruncSeg`. -/
 theorem isTruncSeg_def (q : ℕ) {N : ℕ} (b : OrdPartition N) (I : Finset ℕ) (l : ℕ)
     (seg : Segmentation N) :
-    isTruncSeg q b I l seg ↔ ∀ x ∈ I, monomerActiveLen q b seg x < l := Iff.rfl
+    isTruncSeg q b I l seg ↔ ∀ x ∈ I, monomerActiveLen q b seg x < l := by rfl
 
 /-- Decidability of `isTruncSeg`. -/
 instance instDecidableIsTruncSeg (q : ℕ) {N : ℕ} (b : OrdPartition N) (I : Finset ℕ) (l : ℕ)
@@ -453,7 +453,7 @@ private lemma sum_Ico_succ_mul_pow_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (l
   · rw [Finset.Ico_eq_empty (by omega), Finset.sum_empty]
     positivity
 
-/-- Single-monomer truncation error bound (`FQHS_as_MPS_Arxiv.tex`, lines 1658--1675):
+/-- Single-monomer truncation error bound (`FQHS_as_MPS_CMP.tex`, lines 1658--1675):
 `‖Ψ_{b,N} - Ψ_{b,N}^{({x}, l)}‖² ≤ (3 / (1 - e^{-C_q(γ)})²) (l² + 1) e^{-C_q(γ) l} ‖Ψ_{b,N}‖²`. -/
 theorem norm_sq_cylWavefn_sub_trunc_singleton_le {q N l : ℕ} (hq : 1 ≤ q) (hl : 1 ≤ l)
     {γ : ℝ} [Fact (0 < γ)] (hγ : 0 < cylDecayRate q γ) (b : OrdPartition N) (x : ℕ) :
@@ -663,7 +663,7 @@ theorem norm_sq_cylWavefn_sub_trunc_singleton_le {q N l : ℕ} (hq : 1 ≤ q) (h
       intro seg _; simp [isTruncSeg, monomerActiveLen, hx, show 0 < l by omega]
     rw [hall, Finset.sum_empty]; positivity
 
-/-- Lemma 4.1 (`lm:truncated Laughlin`, `FQHS_as_MPS_Arxiv.tex`, line 1653): for `1 ≤ q`,
+/-- Lemma 4.1 (`lm:truncated Laughlin`, `FQHS_as_MPS_CMP.tex`, line 1653): for `1 ≤ q`,
 `0 < C_q(γ)`, any root `(N, b)`, monomer set `I`, and `1 ≤ l`:
 `‖Ψ_{b,N} - Ψ_{b,N}^{(I, l)}‖ ≤
   (√3 / (1 - e^{-C_q(γ)})) √|I| √(l² + 1) e^{-C_q(γ) l / 2} ‖Ψ_{b,N}‖`. -/

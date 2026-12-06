@@ -58,21 +58,20 @@ calculi $\mathrm{NCL}_{\mathbf{G}}$ with local soundness and soundness:
 
 ## Source correspondence
 
-- `Conference_Final_Version.tex` (Section 2,
-  ): GPC frame classes $\mathscr{F}_{\mathbf{G}}$, logics
-  $\mathbf{NCL}_{\mathbf{G}}$, standard frame correspondences, and non-normality of
-  $\mathbf{NCL}_{\mathbf{G}}$.
-- `Conference_Final_Version.tex` (Section 3,
-  ): relational atoms, controls, labelled formulas, sequents,
-  sequent semantics, induced frames, grammar closures, control saturation, calculus
-  $\mathrm{NCL}_{\mathbf{G}}$, local soundness, and soundness.
+- `Conference_Final_Version.tex` (Section 2, Definitions 4–5, Example 1, Lemma 3): GPC frame classes
+  $\mathscr{F}_{\mathbf{G}}$, logics $\mathbf{NCL}_{\mathbf{G}}$, standard frame
+  correspondences, and non-normality of $\mathbf{NCL}_{\mathbf{G}}$.
+- `Conference_Final_Version.tex` (Section 3, Definitions 6–11, Lemmas 4–7, Example 2, Theorem 1):
+  relational atoms, controls, labelled formulas, sequents, sequent semantics, induced frames,
+  grammar closures, control saturation, calculus $\mathrm{NCL}_{\mathbf{G}}$, local soundness, and
+  soundness.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_38975
 
@@ -90,7 +89,7 @@ def gpcFrameClass (G : Finset SetRel.PathWord) : Set KripkeFrame.{w} :=
 /-- Definitional expansion of `gpcFrameClass`. -/
 lemma gpcFrameClass_def (G : Finset SetRel.PathWord) :
     (gpcFrameClass.{w} G : Set KripkeFrame.{w}) =
-      {F | F.rel.IsGpcFrame (G : Set SetRel.PathWord)} := rfl
+      {F | F.rel.IsGpcFrame (G : Set SetRel.PathWord)} := by rfl
 
 /-- Membership characterization for `gpcFrameClass`. -/
 @[simp, grind =] theorem mem_gpcFrameClass_iff {G : Finset SetRel.PathWord}
@@ -106,7 +105,7 @@ def nclLogic {K : Type u} (G : Finset SetRel.PathWord) : Set (NclFormula K) :=
 /-- Definitional expansion of `nclLogic`. -/
 lemma nclLogic_def {K : Type u} (G : Finset SetRel.PathWord) :
     (nclLogic.{u, w} G : Set (NclFormula K)) =
-      {φ | φ.ValidOver (gpcFrameClass.{w} G)} := rfl
+      {φ | φ.ValidOver (gpcFrameClass.{w} G)} := by rfl
 
 /-- Membership characterization for `nclLogic`. -/
 @[simp, grind =] theorem mem_nclLogic_iff {K : Type u} {G : Finset SetRel.PathWord}
@@ -186,7 +185,7 @@ theorem nonNormality_nclLogic {K : Type u} (G : Finset SetRel.PathWord) {p q : K
   simp only [NclFormula.forces_imp] at himp
   have hpq_nc : M.Forces (ULift.up 0) ((NclFormula.var p).imp (.var q)).nonCont := by
     rw [NclFormula.forces_nonCont]
-    refine Or.inl fun v _ hpv ↦ ?_
+    refine Or.inl fun v _ ↦ NclFormula.forces_imp.mpr fun hpv ↦ ?_
     simp [M, hpq] at hpv
   have hp_nc : M.Forces (ULift.up 0) (NclFormula.var p).nonCont := by
     rw [NclFormula.forces_nonCont]
@@ -246,7 +245,7 @@ def Control.vars [DecidableEq V] (Ω : Control V) : Finset V :=
 
 /-- Definitional expansion of `Control.vars`. -/
 lemma Control.vars_def [DecidableEq V] (Ω : Control V) :
-    Ω.vars = Ω.biUnion fun a ↦ {a.lhs, a.rhs} := rfl
+    Ω.vars = Ω.biUnion fun a ↦ {a.lhs, a.rhs} := by rfl
 
 /-- Membership characterization for `Control.vars`. -/
 @[simp, grind =] theorem mem_control_vars_iff [DecidableEq V] {Ω : Control V} {x : V} :
@@ -272,7 +271,7 @@ def Sequent.vars [DecidableEq V] (σ : Sequent V K) : Finset V :=
 lemma Sequent.vars_def [DecidableEq V] (σ : Sequent V K) :
     σ.vars =
       σ.control.vars ∪ σ.ant.image LabelledFormula.label ∪
-        σ.succ.image LabelledFormula.label := rfl
+        σ.succ.image LabelledFormula.label := by rfl
 
 /-- Membership characterization for `Sequent.vars`. -/
 @[simp, grind =] theorem mem_sequent_vars_iff [DecidableEq V] {σ : Sequent V K} {x : V} :
@@ -314,7 +313,7 @@ def ForcesAtom (M : KripkeModel.{u, w} K) (assignment : V → M.carrier) (a : Re
 
 /-- Definitional expansion of `ForcesAtom`. -/
 lemma forcesAtom_def (M : KripkeModel.{u, w} K) (assignment : V → M.carrier) (a : RelAtom V) :
-    ForcesAtom M assignment a = ((assignment a.lhs, assignment a.rhs) ∈ M.rel) := rfl
+    ForcesAtom M assignment a = ((assignment a.lhs, assignment a.rhs) ∈ M.rel) := by rfl
 
 /-- Unfolding characterization of `ForcesAtom`. -/
 @[simp, grind =] theorem forcesAtom_iff {M : KripkeModel.{u, w} K}
@@ -330,7 +329,7 @@ def ForcesLabelled (M : KripkeModel.{u, w} K) (assignment : V → M.carrier)
 /-- Definitional expansion of `ForcesLabelled`. -/
 lemma forcesLabelled_def (M : KripkeModel.{u, w} K) (assignment : V → M.carrier)
     (f : LabelledFormula V K) :
-    ForcesLabelled M assignment f = M.Forces (assignment f.label) f.formula := rfl
+    ForcesLabelled M assignment f = M.Forces (assignment f.label) f.formula := by rfl
 
 /-- Unfolding characterization of `ForcesLabelled`. -/
 @[simp, grind =] theorem forcesLabelled_iff {M : KripkeModel.{u, w} K}
@@ -352,7 +351,7 @@ lemma Sequent.trueIn_def (σ : Sequent V K) (M : KripkeModel.{u, w} K)
     σ.TrueIn M assignment =
       ((∀ a ∈ σ.control, ForcesAtom M assignment a) →
         (∀ f ∈ σ.ant, ForcesLabelled M assignment f) →
-          ∃ g ∈ σ.succ, ForcesLabelled M assignment g) := rfl
+          ∃ g ∈ σ.succ, ForcesLabelled M assignment g) := by rfl
 
 /-- Unfolding characterization of `Sequent.TrueIn`. -/
 @[simp, grind =] theorem Sequent.trueIn_iff {σ : Sequent V K} {M : KripkeModel.{u, w} K}
@@ -372,7 +371,7 @@ def Sequent.ValidOver (σ : Sequent V K) (Fr : Set KripkeFrame.{w}) : Prop :=
 lemma Sequent.validOver_def (σ : Sequent V K) (Fr : Set KripkeFrame.{w}) :
     σ.ValidOver Fr =
       ∀ (M : KripkeModel.{u, w} K), M.toKripkeFrame ∈ Fr →
-        ∀ assignment : V → M.carrier, σ.TrueIn M assignment := rfl
+        ∀ assignment : V → M.carrier, σ.TrueIn M assignment := by rfl
 
 /-- Unfolding characterization of `Sequent.ValidOver`. -/
 @[simp, grind =] theorem Sequent.validOver_iff {σ : Sequent V K} {Fr : Set KripkeFrame.{w}} :
@@ -389,7 +388,7 @@ def Sequent.FalsifiableOver (σ : Sequent V K) (Fr : Set KripkeFrame.{w}) : Prop
 
 /-- Definitional expansion of `Sequent.FalsifiableOver`. -/
 lemma Sequent.falsifiableOver_def (σ : Sequent V K) (Fr : Set KripkeFrame.{w}) :
-    σ.FalsifiableOver Fr = ¬ σ.ValidOver Fr := rfl
+    σ.FalsifiableOver Fr = ¬ σ.ValidOver Fr := by rfl
 
 /-- Unfolding characterization of `Sequent.FalsifiableOver`. -/
 @[simp, grind =] theorem Sequent.falsifiableOver_iff {σ : Sequent V K}
@@ -428,7 +427,7 @@ def Sequent.inducedRel [DecidableEq V] (σ : Sequent V K) :
 lemma Sequent.inducedRel_def [DecidableEq V] (σ : Sequent V K) :
     σ.inducedRel =
       {p : {x : V // x ∈ σ.vars} × {x : V // x ∈ σ.vars} |
-        RelAtom.mk p.1.1 p.2.1 ∈ σ.control} := rfl
+        RelAtom.mk p.1.1 p.2.1 ∈ σ.control} := by rfl
 
 /-- Membership characterization for `Sequent.inducedRel`. -/
 @[simp, grind =] theorem Sequent.mem_inducedRel_iff [DecidableEq V] {σ : Sequent V K}
@@ -437,7 +436,7 @@ lemma Sequent.inducedRel_def [DecidableEq V] (σ : Sequent V K) :
 
 /-- Induced Kripke frame $\mathcal{F}_{\sigma} = (\mathrm{Var}(\sigma), \mathcal{R})$ of a
 sequent `σ` with nonempty label variable set. -/
-def Sequent.inducedFrame [DecidableEq V] (σ : Sequent V K) (hne : σ.vars.Nonempty) :
+@[expose] def Sequent.inducedFrame [DecidableEq V] (σ : Sequent V K) (hne : σ.vars.Nonempty) :
     KripkeFrame.{v} where
   carrier := {x : V // x ∈ σ.vars}
   nonempty := ⟨⟨hne.choose, hne.choose_spec⟩⟩
@@ -446,7 +445,7 @@ def Sequent.inducedFrame [DecidableEq V] (σ : Sequent V K) (hne : σ.vars.Nonem
 /-- The accessibility relation of `σ.inducedFrame hne` is `σ.inducedRel`. -/
 @[simp, grind =] theorem Sequent.inducedFrame_rel [DecidableEq V] (σ : Sequent V K)
     (hne : σ.vars.Nonempty) :
-    (σ.inducedFrame hne).rel = σ.inducedRel := rfl
+    (σ.inducedFrame hne).rel = σ.inducedRel := by rfl
 
 /-- Grammar-theoretic closure $C_{\mathcal{S}(\mathbf{G})}(\mathcal{R})$ of `σ.inducedRel`
 under the path grammar `SetRel.PathGrammar.ofGpcSet G`. -/
@@ -458,7 +457,7 @@ def Sequent.closeRel [DecidableEq V] (G : Finset SetRel.PathWord) (σ : Sequent 
 lemma Sequent.closeRel_def [DecidableEq V] (G : Finset SetRel.PathWord) (σ : Sequent V K) :
     σ.closeRel G =
       SetRel.gpcClosure (SetRel.PathGrammar.ofGpcSet (G : Set SetRel.PathWord))
-        σ.inducedRel := rfl
+        σ.inducedRel := by rfl
 
 /-- Membership characterization for `Sequent.closeRel`. -/
 theorem Sequent.mem_closeRel_iff [DecidableEq V] {G : Finset SetRel.PathWord}
@@ -470,7 +469,7 @@ theorem Sequent.mem_closeRel_iff [DecidableEq V] {G : Finset SetRel.PathWord}
 
 /-- Closed Kripke frame $C_{\mathcal{S}(\mathbf{G})}(\mathcal{F}_{\sigma})$ of a sequent `σ`
 with nonempty label variable set. -/
-def Sequent.closeFrame [DecidableEq V] (G : Finset SetRel.PathWord) (σ : Sequent V K)
+@[expose] def Sequent.closeFrame [DecidableEq V] (G : Finset SetRel.PathWord) (σ : Sequent V K)
     (hne : σ.vars.Nonempty) : KripkeFrame.{v} where
   carrier := {x : V // x ∈ σ.vars}
   nonempty := ⟨⟨hne.choose, hne.choose_spec⟩⟩
@@ -479,7 +478,7 @@ def Sequent.closeFrame [DecidableEq V] (G : Finset SetRel.PathWord) (σ : Sequen
 /-- The accessibility relation of `σ.closeFrame G hne` is `σ.closeRel G`. -/
 @[simp, grind =] theorem Sequent.closeFrame_rel [DecidableEq V]
     (G : Finset SetRel.PathWord) (σ : Sequent V K) (hne : σ.vars.Nonempty) :
-    (σ.closeFrame G hne).rel = σ.closeRel G := rfl
+    (σ.closeFrame G hne).rel = σ.closeRel G := by rfl
 
 /-- The closed relation `σ.closeRel G` satisfies every generalized path condition in `G`. -/
 theorem Sequent.isGpcFrame_closeRel [DecidableEq V] (G : Finset SetRel.PathWord)
@@ -508,7 +507,7 @@ lemma Sequent.closeControl_def [DecidableEq V] (G : Finset SetRel.PathWord)
     σ.closeControl G = by
       classical
       exact ((σ.vars.attach ×ˢ σ.vars.attach).filter (fun p ↦ p ∈ σ.closeRel G)).image
-        (fun p ↦ ⟨p.1.1, p.2.1⟩) := rfl
+        (fun p ↦ ⟨p.1.1, p.2.1⟩) := by rfl
 
 /-- Membership characterization for `Sequent.closeControl`. -/
 theorem Sequent.mem_closeControl_iff [DecidableEq V] {G : Finset SetRel.PathWord}
@@ -557,22 +556,22 @@ noncomputable def Sequent.closeSequent [DecidableEq V] (G : Finset SetRel.PathWo
 /-- Definitional expansion of `Sequent.closeSequent`. -/
 lemma Sequent.closeSequent_def [DecidableEq V] (G : Finset SetRel.PathWord)
     (σ : Sequent V K) :
-    σ.closeSequent G = ⟨σ.closeControl G, σ.ant, σ.succ⟩ := rfl
+    σ.closeSequent G = ⟨σ.closeControl G, σ.ant, σ.succ⟩ := by rfl
 
 /-- Control projection of `σ.closeSequent G`. -/
 @[simp, grind =] theorem Sequent.closeSequent_control [DecidableEq V]
     (G : Finset SetRel.PathWord) (σ : Sequent V K) :
-    (σ.closeSequent G).control = σ.closeControl G := rfl
+    (σ.closeSequent G).control = σ.closeControl G := by rfl
 
 /-- Antecedent projection of `σ.closeSequent G`. -/
 @[simp, grind =] theorem Sequent.closeSequent_ant [DecidableEq V]
     (G : Finset SetRel.PathWord) (σ : Sequent V K) :
-    (σ.closeSequent G).ant = σ.ant := rfl
+    (σ.closeSequent G).ant = σ.ant := by rfl
 
 /-- Consequent projection of `σ.closeSequent G`. -/
 @[simp, grind =] theorem Sequent.closeSequent_succ [DecidableEq V]
     (G : Finset SetRel.PathWord) (σ : Sequent V K) :
-    (σ.closeSequent G).succ = σ.succ := rfl
+    (σ.closeSequent G).succ = σ.succ := by rfl
 
 /-- Control saturation preserves the set of label variables of a sequent. -/
 @[simp, grind =] theorem Sequent.vars_closeSequent [DecidableEq V]
@@ -774,7 +773,7 @@ def succFormulae [DecidableEq V] [DecidableEq K] (Ω : Control V) (x : V)
 /-- Definitional expansion of `succFormulae`. -/
 lemma succFormulae_def [DecidableEq V] [DecidableEq K] (Ω : Control V) (x : V)
     (φ : NclFormula K) :
-    succFormulae Ω x φ = (Ω.filter (fun a ↦ a.lhs = x)).image (fun a ↦ ⟨a.rhs, φ⟩) := rfl
+    succFormulae Ω x φ = (Ω.filter (fun a ↦ a.lhs = x)).image (fun a ↦ ⟨a.rhs, φ⟩) := by rfl
 
 /-- Membership characterization for `succFormulae`. -/
 @[simp, grind =] theorem mem_succFormulae_iff [DecidableEq V] [DecidableEq K]
@@ -834,7 +833,7 @@ def Provable [DecidableEq V] [DecidableEq K] (G : Finset SetRel.PathWord)
 /-- Definitional expansion of `Provable`. -/
 lemma provable_def [DecidableEq V] [DecidableEq K] (G : Finset SetRel.PathWord)
     (σ : Sequent V K) :
-    Provable G σ = Nonempty (ProofTree G σ) := rfl
+    Provable G σ = Nonempty (ProofTree G σ) := by rfl
 
 /-- Unfolding characterization of `Provable`. -/
 @[simp, grind =] theorem provable_iff [DecidableEq V] [DecidableEq K]

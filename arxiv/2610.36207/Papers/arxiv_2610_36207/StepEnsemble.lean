@@ -20,9 +20,9 @@ public import Papers.arxiv_2610_36207.WTTripleTransforms
 /-!
 # Discrete Step-Function Ensembles and Unconditional Strict Improvement over `(1, 1, 1)`
 
-Formalization of the discrete step-function window and table ensembles from Section
-`\label{sec:optimization}` (`\label{sec:setup}`, Subsection "Constraints",
-`\label{eq:condition0}`--`\label{eq:condition5}`), soundness of the finite matrix verification
+Formalization of the discrete step-function window and table ensembles from Section 6
+(Subsection 6.1, Subsection 6.2 "Constraints",
+Eq. (22)--Eq. (27)), soundness of the finite matrix verification
 criteria for `IsWTTriple` and `IsStrongWTTriple`, and
 an unconditional explicit rational step-function instantiation proving that `(2, 16 / 9, 5 / 9)` is
 a strong WT-triple with `2 * √(α * β) = 8 * √5 / 9 < 2`, strictly beating the Erdős--Turán
@@ -47,25 +47,25 @@ constant `2` under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section `\label{sec:optimization}` (`\label{sec:setup}`, Subsection "Constraints",
-`\label{eq:condition0}`--`\label{eq:condition5}`) of `main.tex`
+Corresponds to Section 6 (Subsection 6.1, Subsection 6.2 "Constraints",
+Eq. (22)--Eq. (27)) of `main.tex`
 (`arXiv:2610.36207`), plus an unconditional `N = 4` rational step-ensemble instantiation
 demonstrating strict improvement below `2 * √(α * β) = 2`.
 
 ## Formalization Notes
 
-* In `\label{sec:setup}` and `\label{eq:condition3}` (`main.tex` line 1154), because `h` is
+* In Subsection 6.1 and Eq. (25) (`main.tex` line 1154), because `h` is
   mirrored in `t_i`, the inner product `G_i · H_i[j, j + N - 1]` computes
   `(w_i * t_i)((2N - j)δ) / δ` rather than `(w_i * t_i)(jδ) / δ`; as `j` ranges over
   `0 ≤ j ≤ 2N`, the system of constraints is nevertheless equivalent to `E[w * t(kδ)] ≥ 1` for all
   `0 ≤ k ≤ 2N`.
-* In Subsection "Constraints" (`\label{eq:condition2}`, `main.tex` lines 1146--1149), the text
-  states that `G_{ij} ≥ 0` alone produces strong WT-triples, whereas `\label{def:WT-triple}`
+* In Subsection 6.2 "Constraints" (Eq. (24), `main.tex` lines 1146--1149), the text
+  states that `G_{ij} ≥ 0` alone produces strong WT-triples, whereas Definition 2
   requires both `w ≥ 0` and `t ≥ 0` (so `H_{ij} ≥ 0` is also required for `IsStrongWTTriple`, while
   `G_{ij} ≥ 0` alone suffices for `IsWTTriple`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_36207
 
@@ -82,6 +82,7 @@ private noncomputable def gridStep (δ c : ℝ) {M : ℕ} (v : Fin M → ℝ) (x
   ∑ j : Fin M, v j * stepIndicator ((j : ℝ) * δ - c) (((j : ℝ) + 1) * δ - c) x
 
 /-- Discrete step-function window on `[0, υ)` with `N` equal bins of width `υ / N`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stepWindow (υ : ℝ) {N : ℕ} (g : Fin N → ℝ) (x : ℝ) : ℝ :=
   ∑ j : Fin N, g j * stepIndicator ((j : ℝ) * (υ / N)) (((j : ℝ) + 1) * (υ / N)) x
 
@@ -92,6 +93,7 @@ lemma stepWindow_def (υ : ℝ) {N : ℕ} (g : Fin N → ℝ) (x : ℝ) :
 
 /-- Discrete step-function table on `[-υ, 2υ)` with `3 * N` equal bins of width `υ / N`, indexed
 in mirrored order `h (Fin.rev j)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stepTable (υ : ℝ) {N : ℕ} (h : Fin (3 * N) → ℝ) (x : ℝ) : ℝ :=
   ∑ j : Fin (3 * N),
     h (Fin.rev j) * stepIndicator ((j : ℝ) * (υ / N) - υ) (((j : ℝ) + 1) * (υ / N) - υ) x

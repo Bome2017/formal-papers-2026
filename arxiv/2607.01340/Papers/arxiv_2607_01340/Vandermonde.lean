@@ -287,11 +287,13 @@ public theorem vandermonde_inv_apply {F : Type*} [Field F] {n : ℕ}
 /-! ### Appendix A.1: Explicit Matrix Entries and Evaluation Reductions -/
 
 /-- Weighted column sum $S_{j, \xi}(M) := \sum_{i=1}^N \xi^{i-1} M_{i,j}$ (`main.tex:1370`). -/
+@[nolint defsWithUnderscore]
 public def weightedColSum {R : Type*} [CommSemiring R] {n : ℕ}
     (M : Matrix (Fin n) (Fin n) R) (xi : R) (j : Fin n) : R :=
   ∑ i : Fin n, xi ^ i.1 * M i j
 
 /-- Unweighted column sum $S_j(M) := \sum_{i=1}^N M_{i,j}$ (`main.tex:1228`). -/
+@[nolint defsWithUnderscore]
 public def colSum {R : Type*} [CommSemiring R] {n : ℕ}
     (M : Matrix (Fin n) (Fin n) R) (j : Fin n) : R :=
   ∑ i : Fin n, M i j

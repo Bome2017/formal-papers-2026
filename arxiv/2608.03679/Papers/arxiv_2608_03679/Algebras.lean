@@ -49,7 +49,7 @@ This module formalizes Section 2 of Joseph McDonald and Filip Jankovec,
 
 ## Source correspondence
 
-Formalizes Section 2 (`\label{sec:preliminaries}`, Figure 1 `\label{fig:DM4}`, Remarks 2.3 and
+Formalizes Section 2 (Figure 1, Remarks 2.3 and
 2.6, and Example 2.5) of `main.tex` (`arXiv:2608.03679v1`).
 -/
 

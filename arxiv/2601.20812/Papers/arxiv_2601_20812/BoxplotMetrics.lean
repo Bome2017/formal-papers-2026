@@ -14,6 +14,7 @@ public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Finset.Max
+public import Mathlib.Analysis.Real.Sqrt
 
 import Mathlib.Analysis.MeanInequalitiesPow
 
@@ -29,8 +30,9 @@ Figure `fig:median_error`) of:
 
 ## Main declarations (in `Papers.arxiv_2601_20812`)
 
-- `medianL2Discrepancy` (MD-L2): mean squared discrepancy between functional medians, with
-  nonnegativity, self-vanishing, symmetry, and zero characterization.
+- `medianL2Discrepancy` (MD-L2, MSE form) and `medianRmsDiscrepancy` (MD-L2, Table 1 RMSE form):
+  mean squared and root mean squared discrepancies between functional medians, with nonnegativity,
+  self-vanishing, symmetry, zero characterization, and triangle inequality (for the RMSE form).
 - `medianSupDiscrepancy` (MD-Sup): maximum pointwise discrepancy between functional medians, with
   nonnegativity, self-vanishing, symmetry, zero characterization, and triangle inequality.
 - `centralRegionWidthMeanDiscrepancy` (CRD-Mean) and `centralRegionWidthSupDiscrepancy` (CRD-Sup):
@@ -39,21 +41,28 @@ Figure `fig:median_error`) of:
   lying within the 50% central region envelope, with `[0, 1]` bounds, monotonicity, `0`/`1`
   characterizations, and concrete `Fin 2` witness `centralInclusionProportion_finTwo_half`.
 - `medianAbsDiscrepancy` (MAD band half-width) and $L^1$--$L^2$--$L^\infty$ comparison inequalities
-  linking MAD, MD-L2, and MD-Sup.
+  linking MAD, MD-L2 (both MSE and RMSE scales), and MD-Sup.
 
 ## Source correspondence (`main.tex`, lines 632–676)
 
-- Section 4: `medianL2Discrepancy`,
+- Section 4: `medianL2Discrepancy`, `medianRmsDiscrepancy`,
   `medianSupDiscrepancy`, `centralRegionWidthMeanDiscrepancy`, `centralRegionWidthSupDiscrepancy`,
   `centralInclusionProportion`, `inCentralRegionBand`, `medianAbsDiscrepancy`, and inequality
   hierarchy.
 
 ## Formalization Notes
 
-None.
+- `main.tex:632` introduces MD-L2 in prose as `"the mean squared distance between medians (MD-L2)"`,
+  whereas Table 1 (`main.tex:649-656`) reports MD-L2 values on the same $10^{-7}$ scale as MAD
+  and MD-Sup (e.g., Avg MD-L2 $= 2.37 \times 10^{-7}$ alongside Avg MAD $= 2.11 \times 10^{-7}$ and
+  Avg MD-Sup $= 4.16 \times 10^{-7}$), corresponding to the root mean squared distance
+  $\sqrt{\mathrm{MSE}}$. We preserve `medianL2Discrepancy` as the literal MSE formula matching
+  `main.tex:632` and also formalize `medianRmsDiscrepancy := Real.sqrt (medianL2Discrepancy ...)`
+  matching Table 1 (`main.tex:649-656`), proving `medianAbsDiscrepancy ≤ medianRmsDiscrepancy ≤
+  medianSupDiscrepancy`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_20812
 
@@ -61,19 +70,33 @@ namespace Papers.arxiv_2601_20812
 
 section FunctionalBoxplotMetrics
 
-/-- Mean squared discrepancy between functional medians (MD-L2),
+/-- Mean squared discrepancy between functional medians (MD-L2, literal MSE prose in
+`main.tex:632`),
 $\frac{1}{m} \sum_{t=0}^{m-1} (M_{\mathrm{full}}(t) - M_{\mathrm{sub}}(t))^2$. -/
 noncomputable def medianL2Discrepancy {m : ℕ} (medFull medSub : Fin m → ℝ) : ℝ :=
   (m : ℝ)⁻¹ * ∑ t : Fin m, (medFull t - medSub t) ^ 2
 
 lemma medianL2Discrepancy_def {m : ℕ} (medFull medSub : Fin m → ℝ) :
     medianL2Discrepancy medFull medSub =
-      (m : ℝ)⁻¹ * ∑ t : Fin m, (medFull t - medSub t) ^ 2 := rfl
+      (m : ℝ)⁻¹ * ∑ t : Fin m, (medFull t - medSub t) ^ 2 := by rfl
 
 @[grind =]
 lemma medianL2Discrepancy_apply {m : ℕ} (medFull medSub : Fin m → ℝ) :
     medianL2Discrepancy medFull medSub =
-      (m : ℝ)⁻¹ * ∑ t : Fin m, (medFull t - medSub t) ^ 2 := rfl
+      (m : ℝ)⁻¹ * ∑ t : Fin m, (medFull t - medSub t) ^ 2 := by rfl
+
+/-- Root mean squared discrepancy between functional medians (MD-L2 on the RMSE scale reported in
+Table 1, `main.tex:649-656`),
+$\left(\frac{1}{m} \sum_{t=0}^{m-1} (M_{\mathrm{full}}(t) - M_{\mathrm{sub}}(t))^2\right)^{1/2}$. -/
+noncomputable def medianRmsDiscrepancy {m : ℕ} (medFull medSub : Fin m → ℝ) : ℝ :=
+  Real.sqrt (medianL2Discrepancy medFull medSub)
+
+lemma medianRmsDiscrepancy_def {m : ℕ} (medFull medSub : Fin m → ℝ) :
+    medianRmsDiscrepancy medFull medSub = Real.sqrt (medianL2Discrepancy medFull medSub) := by rfl
+
+@[grind =]
+lemma medianRmsDiscrepancy_apply {m : ℕ} (medFull medSub : Fin m → ℝ) :
+    medianRmsDiscrepancy medFull medSub = Real.sqrt (medianL2Discrepancy medFull medSub) := by rfl
 
 /-- Maximum pointwise discrepancy between functional medians (MD-Sup),
 $\max_{0 \le t < m} |M_{\mathrm{full}}(t) - M_{\mathrm{sub}}(t)|$, for a nonempty grid `0 < m`. -/
@@ -82,12 +105,12 @@ noncomputable def medianSupDiscrepancy {m : ℕ} (hm : 0 < m) (medFull medSub : 
 
 lemma medianSupDiscrepancy_def {m : ℕ} (hm : 0 < m) (medFull medSub : Fin m → ℝ) :
     medianSupDiscrepancy hm medFull medSub =
-      Finset.univ.sup' ⟨⟨0, hm⟩, Finset.mem_univ _⟩ fun t ↦ |medFull t - medSub t| := rfl
+      Finset.univ.sup' ⟨⟨0, hm⟩, Finset.mem_univ _⟩ fun t ↦ |medFull t - medSub t| := by rfl
 
 @[grind =]
 lemma medianSupDiscrepancy_apply {m : ℕ} (hm : 0 < m) (medFull medSub : Fin m → ℝ) :
     medianSupDiscrepancy hm medFull medSub =
-      Finset.univ.sup' ⟨⟨0, hm⟩, Finset.mem_univ _⟩ fun t ↦ |medFull t - medSub t| := rfl
+      Finset.univ.sup' ⟨⟨0, hm⟩, Finset.mem_univ _⟩ fun t ↦ |medFull t - medSub t| := by rfl
 
 /-- Mean discrepancy in the width of the 50% central region (CRD-Mean),
 $\frac{1}{m} \sum_{t=0}^{m-1} |W_{\mathrm{full}}(t) - W_{\mathrm{sub}}(t)|$. -/
@@ -97,12 +120,12 @@ noncomputable def centralRegionWidthMeanDiscrepancy {m : ℕ}
 
 lemma centralRegionWidthMeanDiscrepancy_def {m : ℕ} (widthFull widthSub : Fin m → ℝ) :
     centralRegionWidthMeanDiscrepancy widthFull widthSub =
-      (m : ℝ)⁻¹ * ∑ t : Fin m, |widthFull t - widthSub t| := rfl
+      (m : ℝ)⁻¹ * ∑ t : Fin m, |widthFull t - widthSub t| := by rfl
 
 @[grind =]
 lemma centralRegionWidthMeanDiscrepancy_apply {m : ℕ} (widthFull widthSub : Fin m → ℝ) :
     centralRegionWidthMeanDiscrepancy widthFull widthSub =
-      (m : ℝ)⁻¹ * ∑ t : Fin m, |widthFull t - widthSub t| := rfl
+      (m : ℝ)⁻¹ * ∑ t : Fin m, |widthFull t - widthSub t| := by rfl
 
 /-- Maximum pointwise discrepancy in the width of the 50% central region (CRD-Sup),
 $\max_{0 \le t < m} |W_{\mathrm{full}}(t) - W_{\mathrm{sub}}(t)|$, for `0 < m`. -/
@@ -113,13 +136,13 @@ noncomputable def centralRegionWidthSupDiscrepancy {m : ℕ} (hm : 0 < m)
 lemma centralRegionWidthSupDiscrepancy_def {m : ℕ} (hm : 0 < m)
     (widthFull widthSub : Fin m → ℝ) :
     centralRegionWidthSupDiscrepancy hm widthFull widthSub =
-      Finset.univ.sup' ⟨⟨0, hm⟩, Finset.mem_univ _⟩ fun t ↦ |widthFull t - widthSub t| := rfl
+      Finset.univ.sup' ⟨⟨0, hm⟩, Finset.mem_univ _⟩ fun t ↦ |widthFull t - widthSub t| := by rfl
 
 @[grind =]
 lemma centralRegionWidthSupDiscrepancy_apply {m : ℕ} (hm : 0 < m)
     (widthFull widthSub : Fin m → ℝ) :
     centralRegionWidthSupDiscrepancy hm widthFull widthSub =
-      Finset.univ.sup' ⟨⟨0, hm⟩, Finset.mem_univ _⟩ fun t ↦ |widthFull t - widthSub t| := rfl
+      Finset.univ.sup' ⟨⟨0, hm⟩, Finset.mem_univ _⟩ fun t ↦ |widthFull t - widthSub t| := by rfl
 
 /-- Central inclusion proportion (CIP): fraction of curves in a subsample of size `k` that satisfy
 `inCentralRegion`. -/
@@ -130,26 +153,23 @@ noncomputable def centralInclusionProportion {k : ℕ} (inCentralRegion : Fin k 
 lemma centralInclusionProportion_def {k : ℕ} (inCentralRegion : Fin k → Prop)
     [DecidablePred inCentralRegion] :
     centralInclusionProportion inCentralRegion =
-      (k : ℝ)⁻¹ * ((Finset.univ.filter inCentralRegion).card : ℝ) := rfl
+      (k : ℝ)⁻¹ * ((Finset.univ.filter inCentralRegion).card : ℝ) := by rfl
 
 @[grind =]
 lemma centralInclusionProportion_apply {k : ℕ} (inCentralRegion : Fin k → Prop)
     [DecidablePred inCentralRegion] :
     centralInclusionProportion inCentralRegion =
-      (k : ℝ)⁻¹ * ((Finset.univ.filter inCentralRegion).card : ℝ) := rfl
+      (k : ℝ)⁻¹ * ((Finset.univ.filter inCentralRegion).card : ℝ) := by rfl
 
 /-- Pointwise containment of a discretized curve `curve` within the 50% central region envelope
 `[lower t, upper t]` across all grid levels `t : Fin m`. -/
+@[expose]
 def inCentralRegionBand {m : ℕ} (lower upper curve : Fin m → ℝ) : Prop :=
   ∀ t : Fin m, lower t ≤ curve t ∧ curve t ≤ upper t
 
 lemma inCentralRegionBand_def {m : ℕ} (lower upper curve : Fin m → ℝ) :
     inCentralRegionBand lower upper curve ↔
-      ∀ t : Fin m, lower t ≤ curve t ∧ curve t ≤ upper t := Iff.rfl
-
-noncomputable instance instDecidablePredInCentralRegionBand {m : ℕ} (lower upper : Fin m → ℝ) :
-    DecidablePred (inCentralRegionBand lower upper) :=
-  fun _ ↦ Fintype.decidableForallFintype
+      ∀ t : Fin m, lower t ≤ curve t ∧ curve t ≤ upper t := by rfl
 
 /-- Mean absolute discrepancy between functional medians (MAD band half-width),
 $\frac{1}{m} \sum_{t=0}^{m-1} |M_{\mathrm{full}}(t) - M_{\mathrm{sub}}(t)|$. -/
@@ -158,12 +178,12 @@ noncomputable def medianAbsDiscrepancy {m : ℕ} (medFull medSub : Fin m → ℝ
 
 lemma medianAbsDiscrepancy_def {m : ℕ} (medFull medSub : Fin m → ℝ) :
     medianAbsDiscrepancy medFull medSub =
-      (m : ℝ)⁻¹ * ∑ t : Fin m, |medFull t - medSub t| := rfl
+      (m : ℝ)⁻¹ * ∑ t : Fin m, |medFull t - medSub t| := by rfl
 
 @[grind =]
 lemma medianAbsDiscrepancy_apply {m : ℕ} (medFull medSub : Fin m → ℝ) :
     medianAbsDiscrepancy medFull medSub =
-      (m : ℝ)⁻¹ * ∑ t : Fin m, |medFull t - medSub t| := rfl
+      (m : ℝ)⁻¹ * ∑ t : Fin m, |medFull t - medSub t| := by rfl
 
 /-- Nonnegativity of `medianL2Discrepancy`. -/
 theorem medianL2Discrepancy_nonneg {m : ℕ} (medFull medSub : Fin m → ℝ) :
@@ -366,6 +386,87 @@ theorem medianL2Discrepancy_le_medianAbsDiscrepancy_mul_sup {m : ℕ} (hm : 0 < 
       mul_le_mul_of_nonneg_left (abs_sub_le_medianSupDiscrepancy hm medFull medSub t)
         (abs_nonneg _)
 
+/-- Nonnegativity of `medianRmsDiscrepancy`. -/
+theorem medianRmsDiscrepancy_nonneg {m : ℕ} (medFull medSub : Fin m → ℝ) :
+    0 ≤ medianRmsDiscrepancy medFull medSub :=
+  Real.sqrt_nonneg _
+
+/-- Self-vanishing of `medianRmsDiscrepancy`. -/
+@[simp]
+theorem medianRmsDiscrepancy_self {m : ℕ} (medFull : Fin m → ℝ) :
+    medianRmsDiscrepancy medFull medFull = 0 := by
+  rw [medianRmsDiscrepancy_apply, medianL2Discrepancy_self, Real.sqrt_zero]
+
+/-- Symmetry of `medianRmsDiscrepancy`. -/
+theorem medianRmsDiscrepancy_symm {m : ℕ} (medFull medSub : Fin m → ℝ) :
+    medianRmsDiscrepancy medFull medSub = medianRmsDiscrepancy medSub medFull := by
+  rw [medianRmsDiscrepancy_apply, medianL2Discrepancy_symm, medianRmsDiscrepancy_apply]
+
+/-- `medianRmsDiscrepancy` vanishes if and only if the two median curves agree at every grid
+level. -/
+theorem medianRmsDiscrepancy_eq_zero_iff {m : ℕ} (medFull medSub : Fin m → ℝ) :
+    medianRmsDiscrepancy medFull medSub = 0 ↔ ∀ t : Fin m, medFull t = medSub t := by
+  rw [medianRmsDiscrepancy_apply, Real.sqrt_eq_zero (medianL2Discrepancy_nonneg medFull medSub),
+    medianL2Discrepancy_eq_zero_iff]
+
+/-- Squaring `medianRmsDiscrepancy` recovers `medianL2Discrepancy`. -/
+theorem sq_medianRmsDiscrepancy {m : ℕ} (medFull medSub : Fin m → ℝ) :
+    (medianRmsDiscrepancy medFull medSub) ^ 2 = medianL2Discrepancy medFull medSub :=
+  Real.sq_sqrt (medianL2Discrepancy_nonneg medFull medSub)
+
+/-- Dominance of MAD by the RMSE scale of MD-L2:
+$\mathrm{MAD} \le \mathrm{MD\text{-}L2}_{\mathrm{RMS}}$. -/
+theorem medianAbsDiscrepancy_le_rms {m : ℕ} (medFull medSub : Fin m → ℝ) :
+    medianAbsDiscrepancy medFull medSub ≤ medianRmsDiscrepancy medFull medSub :=
+  Real.le_sqrt_of_sq_le (sq_medianAbsDiscrepancy_le_L2 medFull medSub)
+
+/-- Dominance of the RMSE scale of MD-L2 by MD-Sup:
+$\mathrm{MD\text{-}L2}_{\mathrm{RMS}} \le \mathrm{MD\text{-}Sup}$. -/
+theorem medianRmsDiscrepancy_le_sup {m : ℕ} (hm : 0 < m) (medFull medSub : Fin m → ℝ) :
+    medianRmsDiscrepancy medFull medSub ≤ medianSupDiscrepancy hm medFull medSub :=
+  (Real.sqrt_le_iff.mpr
+    ⟨medianSupDiscrepancy_nonneg hm medFull medSub,
+      medianL2Discrepancy_le_sq_medianSupDiscrepancy hm medFull medSub⟩)
+
+/-- Triangle inequality for `medianRmsDiscrepancy`. -/
+theorem medianRmsDiscrepancy_triangle {m : ℕ} (f g h : Fin m → ℝ) :
+    medianRmsDiscrepancy f h ≤ medianRmsDiscrepancy f g + medianRmsDiscrepancy g h := by
+  refine Real.sqrt_le_iff.mpr
+    ⟨add_nonneg (medianRmsDiscrepancy_nonneg f g) (medianRmsDiscrepancy_nonneg g h), ?_⟩
+  rw [add_sq, sq_medianRmsDiscrepancy, sq_medianRmsDiscrepancy]
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin m))
+    (fun t ↦ f t - g t) (fun t ↦ g t - h t)
+  have hcross :
+      (m : ℝ)⁻¹ * ∑ t : Fin m, (f t - g t) * (g t - h t) ≤
+        medianRmsDiscrepancy f g * medianRmsDiscrepancy g h := by
+    rw [medianRmsDiscrepancy_apply, medianRmsDiscrepancy_apply, medianL2Discrepancy_apply,
+      medianL2Discrepancy_apply, ← Real.sqrt_mul (mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg m))
+        (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))]
+    refine Real.le_sqrt_of_sq_le ?_
+    rw [mul_pow]
+    calc
+      ((m : ℝ)⁻¹) ^ 2 * (∑ t : Fin m, (f t - g t) * (g t - h t)) ^ 2
+          ≤ ((m : ℝ)⁻¹) ^ 2 *
+              ((∑ t : Fin m, (f t - g t) ^ 2) * ∑ t : Fin m, (g t - h t) ^ 2) :=
+            mul_le_mul_of_nonneg_left hcs (sq_nonneg _)
+      _ = ((m : ℝ)⁻¹ * ∑ t : Fin m, (f t - g t) ^ 2) *
+            ((m : ℝ)⁻¹ * ∑ t : Fin m, (g t - h t) ^ 2) := by ring
+  have hexp :
+      medianL2Discrepancy f h =
+        medianL2Discrepancy f g + 2 * ((m : ℝ)⁻¹ * ∑ t : Fin m, (f t - g t) * (g t - h t)) +
+          medianL2Discrepancy g h := by
+    simp only [medianL2Discrepancy_apply]
+    have hsum :
+        ∑ t : Fin m, (f t - h t) ^ 2 =
+          (∑ t : Fin m, (f t - g t) ^ 2) + 2 * (∑ t : Fin m, (f t - g t) * (g t - h t)) +
+            ∑ t : Fin m, (g t - h t) ^ 2 := by
+      simp_rw [show ∀ t : Fin m, (f t - h t) ^ 2 =
+          (f t - g t) ^ 2 + 2 * ((f t - g t) * (g t - h t)) + (g t - h t) ^ 2 from
+        fun t ↦ by ring, Finset.sum_add_distrib, ← Finset.mul_sum]
+    rw [hsum]
+    ring
+  linarith
+
 /-- Upper bound characterization for `medianSupDiscrepancy`. -/
 theorem medianSupDiscrepancy_le_iff {m : ℕ} (hm : 0 < m) (medFull medSub : Fin m → ℝ)
     (c : ℝ) :
@@ -392,13 +493,13 @@ theorem medianSupDiscrepancy_le_mul_medianAbsDiscrepancy {m : ℕ} (hm : 0 < m)
 theorem centralRegionWidthMeanDiscrepancy_eq_medianAbsDiscrepancy {m : ℕ}
     (widthFull widthSub : Fin m → ℝ) :
     centralRegionWidthMeanDiscrepancy widthFull widthSub =
-      medianAbsDiscrepancy widthFull widthSub := rfl
+      medianAbsDiscrepancy widthFull widthSub := by rfl
 
 /-- Exact identity between `centralRegionWidthSupDiscrepancy` and `medianSupDiscrepancy`. -/
 theorem centralRegionWidthSupDiscrepancy_eq_medianSupDiscrepancy {m : ℕ} (hm : 0 < m)
     (widthFull widthSub : Fin m → ℝ) :
     centralRegionWidthSupDiscrepancy hm widthFull widthSub =
-      medianSupDiscrepancy hm widthFull widthSub := rfl
+      medianSupDiscrepancy hm widthFull widthSub := by rfl
 
 /-- Nonnegativity of `centralRegionWidthMeanDiscrepancy`. -/
 theorem centralRegionWidthMeanDiscrepancy_nonneg {m : ℕ} (widthFull widthSub : Fin m → ℝ) :
@@ -551,7 +652,10 @@ theorem abs_sub_le_width_of_inCentralRegionBand {m : ℕ} {lower upper f g : Fin
 
 /-- Concrete benchmark witness on `Fin 2`: when one of two curves lies inside the band `[-1, 1]`
 and the other lies outside, the central inclusion proportion is `1 / 2`. -/
-theorem centralInclusionProportion_finTwo_half :
+theorem centralInclusionProportion_finTwo_half
+    [DecidablePred (fun i : Fin 2 ↦
+      inCentralRegionBand (m := 2) (fun _ ↦ (-1 : ℝ)) (fun _ ↦ (1 : ℝ))
+        (![fun _ ↦ (0 : ℝ), fun _ ↦ (2 : ℝ)] i))] :
     centralInclusionProportion
       (fun i : Fin 2 ↦ inCentralRegionBand (m := 2) (fun _ ↦ (-1 : ℝ)) (fun _ ↦ (1 : ℝ))
         (![fun _ ↦ (0 : ℝ), fun _ ↦ (2 : ℝ)] i)) = 1 / 2 := by

@@ -29,21 +29,21 @@ statistics, and $q$-series special functions studied in `arXiv:2603.13915v1`.
   families and counts `Nat.Partition.oddDistinctParts`, `Nat.Partition.evenDistinctParts`,
   `Nat.Partition.podCount`, and `Nat.Partition.pedCount`
   ($\mathcal{P}_{od}(n)$, $\mathcal{P}_{ed}(n)$, $p_{od}(n)$, $p_{ed}(n)$).
-- `moex`, `meex`: minimal odd and minimal even excludants of a partition (`\label{def3}`).
+- `moex`, `meex`: minimal odd and minimal even excludants of a partition (Eq. (1.7)).
 - `largestPart`, `maxEx`, `moax`, `meax`: largest part (transparent alias for
-  `Nat.Partition.largestPart`), maximal excludant, and its odd/even variants (`\label{def6}`,
-  `\label{def7}`), together with component-local variants `moaxOdd`, `meaxEven`.
+  `Nat.Partition.largestPart`), maximal excludant, and its odd/even variants (Eq. (1.11),
+  Eq. (1.14)), together with component-local variants `moaxOdd`, `meaxEven`.
 - `aOddOd`, `aEvenOd`, `sigmaOdMoex`, `sigmaOdMeex`, `aBarOddOd`, `aBarEvenOd`, `sigmaOdMoax`,
   `sigmaOdMeax`, `aOddEd`, `aEvenEd`, `sigmaEdMoex`, `sigmaEdMeex`: enumerative and summatory
-  partition statistics (`\label{def2}`, `\label{def3}`, `\label{def6}`, `\label{def7}`,
-  `\label{evneq1}`, `\label{eveqn2}`).
-- `pOdE`, `pOdEAll`, `pFourE`: bivariate partition counts for `\label{thm_meex-4e}`.
+  partition statistics (Eq. (1.1), Eq. (1.7), Eq. (1.11), Eq. (1.14),
+  Eq. (1.17), Eq. (1.18)).
+- `pOdE`, `pOdEAll`, `pFourE`: bivariate partition counts for Theorem 1.8.
 - `andrewsV2`, `cohenSigmaStar`, `ramanujanNu`, `ramanujanSigma`: special $q$-series functions
   ($v_2(q)$, $\sigma^*(q)$, $\nu(q)$, $\sigma(q)$).
 
 ## Source correspondence
 
-Corresponds to Section 1 (`\label{intro}`) of `MexNew6.tex`
+Corresponds to Section 1 of `MexNew6.tex`
 (`arXiv:2603.13915v1`). Reuses `Nat.Partition` from `Mathlib`, `Nat.Partition.oddDistinctParts`,
 `Nat.Partition.evenDistinctParts`, `Nat.Partition.podCount`, `Nat.Partition.pedCount` from
 `PaperLib.Combinatorics.Overpartition.Basic`, `Nat.Partition.largestPart` from
@@ -500,7 +500,7 @@ lemma meaxEven_eq_iff {n k : ℕ} {p : n.Partition} (hk : 1 ≤ k) :
 /-! ### 4. Partition Counting and Summatory Statistics -/
 
 /-- Number $a^o_{od}(n)$ of partitions in $\mathcal{P}_{od}(n)$ with odd minimal excludant
-(`\label{def2}`). -/
+(Eq. (1.1)). -/
 noncomputable def aOddOd (n : ℕ) : ℕ :=
   ((oddDistinct n).filter fun p ↦ Odd p.mex).card
 
@@ -508,7 +508,7 @@ lemma aOddOd_def (n : ℕ) :
     aOddOd n = ((oddDistinct n).filter fun p ↦ Odd p.mex).card := by rfl
 
 /-- Number $a^e_{od}(n)$ of partitions in $\mathcal{P}_{od}(n)$ with even minimal excludant
-(`\label{def2}`). -/
+(Eq. (1.1)). -/
 noncomputable def aEvenOd (n : ℕ) : ℕ :=
   ((oddDistinct n).filter fun p ↦ Even p.mex).card
 
@@ -525,7 +525,7 @@ lemma aOddOd_add_aEvenOd (n : ℕ) : aOddOd n + aEvenOd n = pOd n := by
   rw [h, Finset.card_filter_add_card_filter_not]
 
 /-- Sum $\sigma_{od}\mathrm{moex}(n)$ of $\mathrm{moex}(\lambda)$ over $\mathcal{P}_{od}(n)$
-(`\label{def3}`). -/
+(Eq. (1.7)). -/
 def sigmaOdMoex (n : ℕ) : ℕ :=
   ∑ p ∈ oddDistinct n, moex p
 
@@ -533,7 +533,7 @@ lemma sigmaOdMoex_def (n : ℕ) :
     sigmaOdMoex n = ∑ p ∈ oddDistinct n, moex p := by rfl
 
 /-- Sum $\sigma_{od}\mathrm{meex}(n)$ of $\mathrm{meex}(\lambda)$ over $\mathcal{P}_{od}(n)$
-(`\label{def3}`). -/
+(Eq. (1.7)). -/
 def sigmaOdMeex (n : ℕ) : ℕ :=
   ∑ p ∈ oddDistinct n, meex p
 
@@ -542,7 +542,7 @@ lemma sigmaOdMeex_def (n : ℕ) :
 
 /-- Bivariate count $p_{od,e}(n, j)$ of partitions in $\mathcal{P}_{od}(n)$ having exactly $j$
 even parts strictly greater than their minimal even excludant (counted with multiplicity, matching
-the generating function in Section 3 of `arXiv:2603.13915v1`). -/
+the generating function in Section 4 of `arXiv:2603.13915v1`). -/
 def pOdE (n j : ℕ) : ℕ :=
   ((oddDistinct n).filter fun p ↦ (p.parts.filter fun x ↦ Even x ∧ meex p < x).card = j).card
 
@@ -550,7 +550,7 @@ lemma pOdE_def (n j : ℕ) :
     pOdE n j = ((oddDistinct n).filter fun p ↦
       (p.parts.filter fun x ↦ Even x ∧ meex p < x).card = j).card := by rfl
 
-/-- Literal reading of Theorem `\label{thm_meex-4e}` counting all parts (both odd and even)
+/-- Literal reading of Theorem 1.8 counting all parts (both odd and even)
 strictly greater than `meex p` (used to record the wording omission in
 `README.md#formalization-notes`). -/
 def pOdEAll (n j : ℕ) : ℕ :=
@@ -561,7 +561,7 @@ lemma pOdEAll_def (n j : ℕ) :
       (p.parts.filter fun x ↦ meex p < x).card = j).card := by rfl
 
 /-- Bivariate count $p_{4,e}(n, j)$ of partitions of $n$ whose even parts are all multiples of $4$
-and which contain exactly $j$ even parts (`\label{thm_meex-4e}`). -/
+and which contain exactly $j$ even parts (Theorem 1.8). -/
 def pFourE (n j : ℕ) : ℕ :=
   (Finset.univ.filter fun p : n.Partition ↦
     (∀ x ∈ p.parts, Even x → 4 ∣ x) ∧ (p.parts.filter Even).card = j).card
@@ -571,7 +571,7 @@ lemma pFourE_def (n j : ℕ) :
       (∀ x ∈ p.parts, Even x → 4 ∣ x) ∧ (p.parts.filter Even).card = j).card := by rfl
 
 /-- Number $\overline{a}^o_{od}(n)$ of nonempty partitions in $\mathcal{P}_{od}(n)$ with odd
-maximal excludant (`\label{def6}`). -/
+maximal excludant (Eq. (1.11)). -/
 def aBarOddOd (n : ℕ) : ℕ :=
   ((oddDistinct n).filter fun p ↦ p.parts ≠ 0 ∧ Odd (maxEx p)).card
 
@@ -579,7 +579,7 @@ lemma aBarOddOd_def (n : ℕ) :
     aBarOddOd n = ((oddDistinct n).filter fun p ↦ p.parts ≠ 0 ∧ Odd (maxEx p)).card := by rfl
 
 /-- Number $\overline{a}^e_{od}(n)$ of nonempty partitions in $\mathcal{P}_{od}(n)$ with even
-maximal excludant (`\label{def6}`). -/
+maximal excludant (Eq. (1.11)). -/
 def aBarEvenOd (n : ℕ) : ℕ :=
   ((oddDistinct n).filter fun p ↦ p.parts ≠ 0 ∧ Even (maxEx p)).card
 
@@ -587,7 +587,7 @@ lemma aBarEvenOd_def (n : ℕ) :
     aBarEvenOd n = ((oddDistinct n).filter fun p ↦ p.parts ≠ 0 ∧ Even (maxEx p)).card := by rfl
 
 /-- Sum $\sigma_{od}\mathrm{moax}(n)$ of $\mathrm{moax}(\lambda)$ over $\mathcal{P}_{od}(n)$
-(`\label{def7}`). -/
+(Eq. (1.14)). -/
 def sigmaOdMoax (n : ℕ) : ℕ :=
   ∑ p ∈ oddDistinct n, moax p
 
@@ -595,7 +595,7 @@ lemma sigmaOdMoax_def (n : ℕ) :
     sigmaOdMoax n = ∑ p ∈ oddDistinct n, moax p := by rfl
 
 /-- Sum $\sigma_{od}\mathrm{meax}(n)$ of $\mathrm{meax}(\lambda)$ over $\mathcal{P}_{od}(n)$
-(`\label{def7}`). -/
+(Eq. (1.14)). -/
 def sigmaOdMeax (n : ℕ) : ℕ :=
   ∑ p ∈ oddDistinct n, meax p
 
@@ -617,7 +617,7 @@ lemma sigmaOdMeaxEven_def (n : ℕ) :
     sigmaOdMeaxEven n = ∑ p ∈ oddDistinct n, meaxEven p := by rfl
 
 /-- Number $a^o_{ed}(n)$ of partitions in $\mathcal{P}_{ed}(n)$ with odd minimal excludant
-(`\label{evneq1}`). -/
+(Eq. (1.17)). -/
 noncomputable def aOddEd (n : ℕ) : ℕ :=
   ((evenDistinct n).filter fun p ↦ Odd p.mex).card
 
@@ -625,7 +625,7 @@ lemma aOddEd_def (n : ℕ) :
     aOddEd n = ((evenDistinct n).filter fun p ↦ Odd p.mex).card := by rfl
 
 /-- Number $a^e_{ed}(n)$ of partitions in $\mathcal{P}_{ed}(n)$ with even minimal excludant
-(`\label{evneq1}`). -/
+(Eq. (1.17)). -/
 noncomputable def aEvenEd (n : ℕ) : ℕ :=
   ((evenDistinct n).filter fun p ↦ Even p.mex).card
 
@@ -633,7 +633,7 @@ lemma aEvenEd_def (n : ℕ) :
     aEvenEd n = ((evenDistinct n).filter fun p ↦ Even p.mex).card := by rfl
 
 /-- Sum $\sigma_{ed}\mathrm{moex}(n)$ of $\mathrm{moex}(\lambda)$ over $\mathcal{P}_{ed}(n)$
-(`\label{eveqn2}`). -/
+(Eq. (1.18)). -/
 def sigmaEdMoex (n : ℕ) : ℕ :=
   ∑ p ∈ evenDistinct n, moex p
 
@@ -641,7 +641,7 @@ lemma sigmaEdMoex_def (n : ℕ) :
     sigmaEdMoex n = ∑ p ∈ evenDistinct n, moex p := by rfl
 
 /-- Sum $\sigma_{ed}\mathrm{meex}(n)$ of $\mathrm{meex}(\lambda)$ over $\mathcal{P}_{ed}(n)$
-(`\label{eveqn2}`). -/
+(Eq. (1.18)). -/
 def sigmaEdMeex (n : ℕ) : ℕ :=
   ∑ p ∈ evenDistinct n, meex p
 
@@ -658,7 +658,7 @@ lemma andrewsV2_def (q : ℂ) :
     andrewsV2 q = ∑' n : ℕ, q ^ (2 * n ^ 2 - n) / TauCeti.qPochhammer (-q) (q ^ 2) n := by rfl
 
 /-- Cohen's companion function
-$\sigma^*(q) = 2 \sum_{n=1}^{\infty} \frac{(-1)^n q^{n^2}}{(q; q^2)_n}$ (`\label{cohensigma}`). -/
+$\sigma^*(q) = 2 \sum_{n=1}^{\infty} \frac{(-1)^n q^{n^2}}{(q; q^2)_n}$ (Eq. (1.8)). -/
 noncomputable def cohenSigmaStar (q : ℂ) : ℂ :=
   2 * ∑' n : ℕ, (-1 : ℂ) ^ (n + 1) * q ^ ((n + 1) ^ 2) / TauCeti.qPochhammer q (q ^ 2) (n + 1)
 
@@ -701,7 +701,7 @@ lemma ramanujanNu_neg (q : ℂ) :
   rw [heven.neg_one_pow, one_mul]
 
 /-- Ramanujan's $\sigma(q)$ function
-$\sigma(q) = \sum_{n=0}^{\infty} \frac{q^{n(n+1)/2}}{(-q; q)_n}$ (`\label{sigma}`). -/
+$\sigma(q) = \sum_{n=0}^{\infty} \frac{q^{n(n+1)/2}}{(-q; q)_n}$ (Eq. (1.19)). -/
 noncomputable def ramanujanSigma (q : ℂ) : ℂ :=
   ∑' n : ℕ, q ^ (n * (n + 1) / 2) / TauCeti.qPochhammer (-q) q n
 

@@ -10,28 +10,29 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2603_13915.PartialTheta
+public import Papers.arxiv_2603_13915.Defs
 
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Topology.Algebra.InfiniteSum.Order
+import Papers.arxiv_2603_13915.PartialTheta
 
 /-!
 # Mock Theta Specialization of Andrews' Partial Theta Identity
 
-Derives the $A \to 0$ limit of Theorem `\label{APT}` and applies it with $q \mapsto q^2$,
-$a = -q^{-1}$, $b = q$, $B = q^2$ to establish the Section 4 transformation (`MexNew6.tex`,
+Derives the $A \to 0$ limit of Theorem 2.4 and applies it with $q \mapsto q^2$,
+$a = -q^{-1}$, $b = q$, $B = q^2$ to establish the Section 5 transformation (`MexNew6.tex`,
 lines 1045–1065) into Ramanujan's third-order mock theta function $\nu(-q)$.
 
 ## Main declarations
 
 - `andrews_partial_theta_limit_A_zero`: the $A \to 0$ specialization of `andrews_partial_theta`.
-- `section4_mock_theta_identity`: exact transformation from the final series of `\eqref{eqn2}` to
-  the right-hand side of `\eqref{thm_abarod1}` (`MexNew6.tex`, lines 1048–1065).
+- `section4_mock_theta_identity`: exact transformation from the final series of Eq. (5.1) to
+  the right-hand side of Eq. (1.12) (`MexNew6.tex`, lines 1048–1065).
 
 ## Source correspondence
 
-Corresponds to the partial-theta / mock-theta transformation block in Section 4 (`\label{sec4}`,
-lines 1045–1065) of `MexNew6.tex` (`arXiv:2603.13915v1`).
+Corresponds to the partial-theta / mock-theta transformation block in Section 5
+(lines 1045–1065) of `MexNew6.tex` (`arXiv:2603.13915v1`).
 -/
 
 public section
@@ -52,7 +53,7 @@ private lemma tendsto_finset_prod_atTop {ι : Type*} (s : Finset ι) {f : ι →
     exact (h a (Finset.mem_insert_self a s)).mul
       (ih fun i hi ↦ h i (Finset.mem_insert_of_mem hi))
 
-/-- The $A \to 0$ limit of Andrews' partial theta identity `\label{APT}`, used in Section 4
+/-- The $A \to 0$ limit of Andrews' partial theta identity Theorem 2.4, used in Section 5
 (`MexNew6.tex`, line 1045). -/
 theorem andrews_partial_theta_limit_A_zero {B a b q : ℂ}
     (hq : ‖q‖ < 1) (hb : ‖b‖ < 1) (ha : a ≠ 0)
@@ -443,10 +444,10 @@ theorem andrews_partial_theta_limit_A_zero {B a b q : ℂ}
   have htend_rhs := htend_T1.add htend_T2
   exact tendsto_nhds_unique htend_L (htend_rhs.congr' (heq_ev.mono fun _ h ↦ h.symm))
 
-/-- **Section 4 Mock Theta Identity (`MexNew6.tex`, lines 1045–1065)**:
+/-- **Section 5 Mock Theta Identity (`MexNew6.tex`, lines 1045–1065)**:
 Applying `andrews_partial_theta_limit_A_zero` with $q \mapsto q^2$, $a = -q^{-1}$, $b = q$,
-$B = q^2$ transforms the final series of `\eqref{eqn2}` into the exact mock-theta expression in
-`\eqref{thm_abarod1}` involving Ramanujan's third-order mock theta function $\nu(-q)$. -/
+$B = q^2$ transforms the final series of Eq. (5.1) into the exact mock-theta expression in
+Eq. (1.12) involving Ramanujan's third-order mock theta function $\nu(-q)$. -/
 theorem section4_mock_theta_identity {q : ℂ} (hq : ‖q‖ < 1) :
     q ^ 2 * TauCeti.qPochhammerInf (-q) (q ^ 2) /
         ((1 + q) * TauCeti.qPochhammerInf (q ^ 2) (q ^ 2)) *

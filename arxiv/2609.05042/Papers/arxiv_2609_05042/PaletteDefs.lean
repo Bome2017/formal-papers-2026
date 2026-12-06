@@ -84,7 +84,7 @@ machinery under standard Lean axioms for `arXiv:2609.05042`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -128,7 +128,7 @@ def orderedDigonChain (n : ℕ) : Digraph (Fin n) where
 
 /-- Definitional unfolding of `orderedDigonChain`. -/
 lemma orderedDigonChain_def (n : ℕ) :
-    orderedDigonChain n = ⟨fun u v ↦ u ≠ v ∧ u.val / 2 ≤ v.val / 2⟩ := rfl
+    orderedDigonChain n = ⟨fun u v ↦ u ≠ v ∧ u.val / 2 ≤ v.val / 2⟩ := by rfl
 
 /-- Adjacency characterization in `orderedDigonChain n`. -/
 @[simp, grind =] theorem orderedDigonChain_adj {n : ℕ} (u v : Fin n) :
@@ -289,7 +289,7 @@ def comapEquiv {V W : Type*} (e : V ≃ W) (H : Digraph W) : Digraph V where
 
 /-- Definitional unfolding of `comapEquiv`. -/
 lemma comapEquiv_def {V W : Type*} (e : V ≃ W) (H : Digraph W) :
-    comapEquiv e H = ⟨fun u v ↦ H.Adj (e u) (e v)⟩ := rfl
+    comapEquiv e H = ⟨fun u v ↦ H.Adj (e u) (e v)⟩ := by rfl
 
 /-- Adjacency characterization for `comapEquiv`. -/
 @[simp, grind =] theorem comapEquiv_adj {V W : Type*} (e : V ≃ W) (H : Digraph W) (u v : V) :
@@ -302,11 +302,11 @@ instance instDecidableRelComapEquivAdj {V W : Type*} (e : V ≃ W) (H : Digraph 
 
 /-- Pulling back along the identity equivalence leaves a digraph unchanged. -/
 @[simp] theorem comapEquiv_refl {V : Type*} (H : Digraph V) :
-    comapEquiv (Equiv.refl V) H = H := rfl
+    comapEquiv (Equiv.refl V) H = H := by rfl
 
 /-- Pulling back along a composite bijection agrees with successive pullbacks. -/
 theorem comapEquiv_trans {U V W : Type*} (e₁ : U ≃ V) (e₂ : V ≃ W) (H : Digraph W) :
-    comapEquiv (e₁.trans e₂) H = comapEquiv e₁ (comapEquiv e₂ H) := rfl
+    comapEquiv (e₁.trans e₂) H = comapEquiv e₁ (comapEquiv e₂ H) := by rfl
 
 /-- Pulling back along `e` and then `e.symm` recovers the original digraph. -/
 @[simp] theorem comapEquiv_symm_apply {V W : Type*} (e : V ≃ W) (H : Digraph W) :
@@ -325,7 +325,7 @@ theorem comapEquiv_eq_mapEquiv_symm {V W : Type*} (e : V ≃ W) (H : Digraph W) 
 
 /-- Pulling back commutes with reversing all arcs. -/
 theorem comapEquiv_reverse {V W : Type*} (e : V ≃ W) (H : Digraph W) :
-    (comapEquiv e H).reverse = comapEquiv e H.reverse := rfl
+    (comapEquiv e H).reverse = comapEquiv e H.reverse := by rfl
 
 /-- The canonical digraph isomorphism `(comapEquiv e H).Iso H` induced by `e : V ≃ W`. -/
 def isoComapEquiv {V W : Type*} (e : V ≃ W) (H : Digraph W) : (comapEquiv e H).Iso H where
@@ -334,7 +334,7 @@ def isoComapEquiv {V W : Type*} (e : V ≃ W) (H : Digraph W) : (comapEquiv e H)
 
 /-- Evaluation of `isoComapEquiv` on a vertex `u`. -/
 @[simp] theorem isoComapEquiv_apply {V W : Type*} (e : V ≃ W) (H : Digraph W) (u : V) :
-    isoComapEquiv e H u = e u := rfl
+    isoComapEquiv e H u = e u := by rfl
 
 /-- Pulling back along a bijection preserves and reflects looplessness. -/
 @[simp] theorem isLoopless_comapEquiv_iff {V W : Type*} (e : V ≃ W) (H : Digraph W) :
@@ -726,7 +726,7 @@ def finRevEquiv (m : ℕ) : Fin m ≃ Fin m where
   left_inv := Fin.rev_rev
   right_inv := Fin.rev_rev
 
-@[simp] theorem finRevEquiv_apply {m : ℕ} (u : Fin m) : finRevEquiv m u = u.rev := rfl
+@[simp] theorem finRevEquiv_apply {m : ℕ} (u : Fin m) : finRevEquiv m u = u.rev := by rfl
 
 /-- When `m` is even, `(orderedDigonChain m).reverse` is isomorphic to `orderedDigonChain m` via
 order reversal `finRevEquiv m`. -/
@@ -858,7 +858,7 @@ theorem Hom.ext {C C' : Type*} {P : Palette C} {P' : Palette C'} {f g : P.Hom P'
 @[simp]
 theorem Hom.coe_mk {C C' : Type*} {P : Palette C} {P' : Palette C'} (f : C → C')
     (hf : ∀ {t : C × C × C}, t ∈ P.admissible → (f t.1, f t.2.1, f t.2.2) ∈ P'.admissible) :
-    ⇑(Hom.mk (P := P) (P' := P') f hf) = f := rfl
+    ⇑(Hom.mk (P := P) (P' := P') f hf) = f := by rfl
 
 /-- A palette homomorphism maps every admissible triple `(a, b, c)` of `P` to an admissible triple
 `(f a, f b, f c)` of `P'`. -/
@@ -873,7 +873,7 @@ def Hom.id {C : Type*} (P : Palette C) : P.Hom P where
   map_admissible' h := by exact h
 
 @[simp]
-theorem Hom.id_apply {C : Type*} (P : Palette C) (c : C) : Hom.id P c = c := rfl
+theorem Hom.id_apply {C : Type*} (P : Palette C) (c : C) : Hom.id P c = c := by rfl
 
 /-- Composition of palette homomorphisms. -/
 def Hom.comp {C C' C'' : Type*} {P : Palette C} {P' : Palette C'} {P'' : Palette C''}
@@ -884,7 +884,7 @@ def Hom.comp {C C' C'' : Type*} {P : Palette C} {P' : Palette C'} {P'' : Palette
 @[simp]
 theorem Hom.comp_apply {C C' C'' : Type*} {P : Palette C} {P' : Palette C'} {P'' : Palette C''}
     (g : P'.Hom P'') (f : P.Hom P') (c : C) :
-    g.comp f c = g (f c) := rfl
+    g.comp f c = g (f c) := by rfl
 
 /-- A palette `P` avoids a palette `P'` if there is no palette homomorphism from `P'` to `P`. -/
 def Avoids {C C' : Type*} (P : Palette C) (P' : Palette C') : Prop :=
@@ -892,7 +892,7 @@ def Avoids {C C' : Type*} (P : Palette C) (P' : Palette C') : Prop :=
 
 /-- Definitional unfolding of `Palette.Avoids`. -/
 lemma avoids_def {C C' : Type*} (P : Palette C) (P' : Palette C') :
-    P.Avoids P' = IsEmpty (P'.Hom P) := rfl
+    P.Avoids P' = IsEmpty (P'.Hom P) := by rfl
 
 /-- Characterization of `Palette.Avoids`. -/
 @[simp, grind =] theorem avoids_iff {C C' : Type*} {P : Palette C} {P' : Palette C'} :
@@ -930,7 +930,7 @@ noncomputable def density {C : Type*} [Fintype C] (P : Palette C) : ℝ :=
 
 /-- Definitional unfolding of `Palette.density`. -/
 lemma density_def {C : Type*} [Fintype C] (P : Palette C) :
-    P.density = (P.tripleCount : ℝ) / (Fintype.card C : ℝ) ^ 3 := rfl
+    P.density = (P.tripleCount : ℝ) / (Fintype.card C : ℝ) ^ 3 := by rfl
 
 /-- The density of any finite-color palette is nonnegative. -/
 theorem density_nonneg {C : Type*} [Fintype C] (P : Palette C) : 0 ≤ P.density := by
@@ -953,7 +953,7 @@ def leftAuxDigraph {C : Type*} (P : Palette C) : Digraph C where
 
 /-- Definitional unfolding of `Palette.leftAuxDigraph`. -/
 lemma leftAuxDigraph_def {C : Type*} (P : Palette C) :
-    P.leftAuxDigraph = ⟨fun x y ↦ ∃ z : C, (x, y, z) ∈ P.admissible⟩ := rfl
+    P.leftAuxDigraph = ⟨fun x y ↦ ∃ z : C, (x, y, z) ∈ P.admissible⟩ := by rfl
 
 /-- Adjacency characterization in `Palette.leftAuxDigraph`. -/
 @[simp, grind =] theorem leftAuxDigraph_adj {C : Type*} (P : Palette C) (x y : C) :
@@ -966,7 +966,7 @@ def rightAuxDigraph {C : Type*} (P : Palette C) : Digraph C where
 
 /-- Definitional unfolding of `Palette.rightAuxDigraph`. -/
 lemma rightAuxDigraph_def {C : Type*} (P : Palette C) :
-    P.rightAuxDigraph = ⟨fun y z ↦ ∃ x : C, (x, y, z) ∈ P.admissible⟩ := rfl
+    P.rightAuxDigraph = ⟨fun y z ↦ ∃ x : C, (x, y, z) ∈ P.admissible⟩ := by rfl
 
 /-- Adjacency characterization in `Palette.rightAuxDigraph`. -/
 @[simp, grind =] theorem rightAuxDigraph_adj {C : Type*} (P : Palette C) (y z : C) :
@@ -1035,7 +1035,7 @@ def leftPalette {V : Type*} (D : Digraph V) : Palette (V ⊕ D.arcSet) where
 
 /-- Definitional unfolding of `leftPalette`. -/
 lemma leftPalette_def {V : Type*} (D : Digraph V) :
-    leftPalette D = ⟨{t | ∃ e : D.arcSet, t = (.inl e.1.1, .inl e.1.2, .inr e)}⟩ := rfl
+    leftPalette D = ⟨{t | ∃ e : D.arcSet, t = (.inl e.1.1, .inl e.1.2, .inr e)}⟩ := by rfl
 
 /-- Membership characterization for `(leftPalette D).admissible`. -/
 @[simp, grind =] theorem mem_leftPalette_admissible_iff {V : Type*} (D : Digraph V)
@@ -1049,7 +1049,7 @@ def rightPalette {V : Type*} (D : Digraph V) : Palette (V ⊕ D.arcSet) where
 
 /-- Definitional unfolding of `rightPalette`. -/
 lemma rightPalette_def {V : Type*} (D : Digraph V) :
-    rightPalette D = ⟨{t | ∃ e : D.arcSet, t = (.inr e, .inl e.1.1, .inl e.1.2)}⟩ := rfl
+    rightPalette D = ⟨{t | ∃ e : D.arcSet, t = (.inr e, .inl e.1.1, .inl e.1.2)}⟩ := by rfl
 
 /-- Membership characterization for `(rightPalette D).admissible`. -/
 @[simp, grind =] theorem mem_rightPalette_admissible_iff {V : Type*} (D : Digraph V)
@@ -1170,7 +1170,7 @@ def digonChainPalette (m : ℕ) : Palette (Fin m) where
 /-- Definitional unfolding of `digonChainPalette`. -/
 lemma digonChainPalette_def (m : ℕ) :
     digonChainPalette m =
-      ⟨{t | (orderedDigonChain m).Adj t.2.1 t.1 ∧ (orderedDigonChain m).Adj t.2.1 t.2.2}⟩ := rfl
+      ⟨{t | (orderedDigonChain m).Adj t.2.1 t.1 ∧ (orderedDigonChain m).Adj t.2.1 t.2.2}⟩ := by rfl
 
 /-- Membership characterization for `(digonChainPalette m).admissible`. -/
 @[simp, grind =] theorem mem_digonChainPalette_admissible_iff {m : ℕ}

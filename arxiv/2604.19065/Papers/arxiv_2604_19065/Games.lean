@@ -28,22 +28,22 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!
 # Co-coercive Games, Nash Equilibria, and Motivating Examples (Section II)
 
-This module formalizes Section II (`\label{sec:coco_games}`, lines 179–273) and the Lipschitz
-bound (`\label{eq:v_lip}`, lines 688–693) of Chandak, Tamizholi, and Bambos, *Last-Iterate
-Guarantees for Learning in Co-coercive Games* (arXiv:2604.19065v1):
+This module formalizes Section II (lines 179–273) and the Lipschitz bound (Eq. (7),
+lines 688–693) of Chandak, Tamizholi, and Bambos, *Last-Iterate Guarantees for Learning in
+Co-coercive Games* (arXiv:2604.19065v1):
 
 1. **Continuous games, action profiles, and game gradient operators** (Definition 1,
    lines 180–186): individual player action space `ActionSpace d := EuclideanSpace ℝ (Fin d)`,
    joint profile space `ProfileSpace N d := PiLp 2 (fun _ : Fin N ↦ ActionSpace d)`, individual
    partial utility gradient `playerGrad`, joint game gradient operator `gameGrad`, and the
    bundled $C^1$ game structure `ContinuousGame N d`.
-2. **Co-coercive game gradient operators** (Definition 2 `\label{defn:co-coercive}`,
-   lines 187–191 and 688–693): `IsCocoerciveGameOp lam v`, equivalence with
+2. **Co-coercive game gradient operators** (Definition 2, lines 187–191, and Eq. (7),
+   lines 688–693): `IsCocoerciveGameOp lam v`, equivalence with
    $\lambda$-co-coercivity of $-v$ (`isCocoerciveGameOp_iff_isCocoercive_neg`), and
    $(1/\lambda)$-Lipschitz continuity (`IsCocoerciveGameOp.norm_sub_le`,
    `IsCocoerciveGameOp.lipschitzWith`, `IsCocoerciveGameOp.continuous`).
-3. **Nash equilibria and first-order characterization** (Definition 3 and Assumption 1
-   `\label{assu:non-empty}`, lines 192–199): the critical equilibrium set
+3. **Nash equilibria and first-order characterization** (Definition 3 and Assumption 1,
+   lines 192–199): the critical equilibrium set
    `nashEqSet v := {x | v x = 0}`, closedness and convexity of `nashEqSet v` under
    co-coercivity, and equivalence between pure Nash equilibria (`IsNashEquilibrium`) and
    `nashEqSet (gameGrad u)` via unilateral slice concavity
@@ -117,13 +117,13 @@ Guarantees for Learning in Co-coercive Games* (arXiv:2604.19065v1):
 
 ## Source correspondence
 
-- Section II (`\label{sec:coco_games}`, lines 179–273):
+- Section II (lines 179–273):
   - Definition 1 (lines 180–186): `ActionSpace`, `ProfileSpace`, `playerGrad`, `gameGrad`,
     `ContinuousGame`.
-  - Definition 2 (`\label{defn:co-coercive}`, lines 187–191) and `\label{eq:v_lip}`
-    (lines 688–693): `IsCocoerciveGameOp`, `isCocoerciveGameOp_iff_isCocoercive_neg`,
+  - Definition 2 (lines 187–191) and Eq. (7) (lines 688–693):
+    `IsCocoerciveGameOp`, `isCocoerciveGameOp_iff_isCocoercive_neg`,
     `IsCocoerciveGameOp.norm_sub_le`, `IsCocoerciveGameOp.lipschitzWith`.
-  - Definition 3 & Assumption 1 (`\label{assu:non-empty}`, lines 192–199): `nashEqSet`,
+  - Definition 3 & Assumption 1 (lines 192–199): `nashEqSet`,
     `IsNashEquilibrium`, `mem_nashEqSet_of_isNashEquilibrium`,
     `concaveOn_slice_of_isCocoerciveGameOp`,
     `isNashEquilibrium_iff_mem_nashEqSet_of_isCocoerciveGameOp`,
@@ -135,8 +135,8 @@ Guarantees for Learning in Co-coercive Games* (arXiv:2604.19065v1):
     `quadGrad_twoPlayerEigenvectorZero`, `isCocoerciveGameOp_twoPlayerQuadMatrix`,
     `not_isStronglyMonotoneOperator_neg_quadGrad_twoPlayerQuadMatrix`,
     `nashEqSet_twoPlayerQuadMatrix`, `infinite_nashEqSet_twoPlayerQuadMatrix`.
-  - Section II-A.2 (`\label{eq:aggregate-utility}`,
-    lines 239–273): `isCocoerciveGameOp_of_concave_potential`, `aggregateUtility`,
+  - Section II-A.2 (Eqs. (1)–(2), lines 239–273):
+    `isCocoerciveGameOp_of_concave_potential`, `aggregateUtility`,
     `aggregatePotential`, `aggregateGrad`, `playerGrad_aggregateUtility`,
     `gameGrad_aggregateUtility`, `hasFDerivAt_aggregatePotential`,
     `concaveOn_aggregatePotential`, `norm_aggregateGrad_sub_le`,
@@ -148,7 +148,7 @@ Guarantees for Learning in Co-coercive Games* (arXiv:2604.19065v1):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_19065
 
@@ -161,17 +161,20 @@ section ContinuousGames
 
 /-- The $d$-dimensional Euclidean action space $\mathbb{R}^d$ for an individual player
 (Section II, lines 180–183). -/
+@[nolint defsWithUnderscore]
 abbrev ActionSpace (d : ℕ) : Type :=
   EuclideanSpace ℝ (Fin d)
 
 /-- The joint action profile space $\mathcal{X} = \mathbb{R}^{Nd}$, equipped with the Euclidean
 ($\ell^2$) inner product and norm across $N$ players each choosing an action in `ActionSpace d`
 (Section II, Definition 1, lines 180–183). -/
+@[nolint defsWithUnderscore]
 abbrev ProfileSpace (N d : ℕ) : Type :=
   PiLp 2 (fun _ : Fin N ↦ ActionSpace d)
 
 /-- Update player `n`'s action in joint profile `x : ProfileSpace N d` to `x_n : ActionSpace d`,
 representing $(x_n, \mathbf{x}_{-n}) \in \mathcal{X}$. -/
+@[expose, nolint defsWithUnderscore]
 def updateProfile {N d : ℕ} (x : ProfileSpace N d) (n : Fin N) (x_n : ActionSpace d) :
     ProfileSpace N d :=
   WithLp.toLp 2 (Function.update x.ofLp n x_n)
@@ -212,6 +215,7 @@ theorem updateProfile_idem {N d : ℕ} (x : ProfileSpace N d) (n : Fin N) (y z :
 /-- The individual partial gradient $v_n(\mathbf{x}) = \nabla_{x_n} u_n(\mathbf{x})$ of player $n$'s
 utility function with respect to player $n$'s own action $x_n \in \mathbb{R}^d$ (Section II,
 line 184). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def playerGrad {N d : ℕ} (u : Fin N → ProfileSpace N d → ℝ)
     (n : Fin N) (x : ProfileSpace N d) : ActionSpace d :=
   gradient (fun x_n ↦ u n (WithLp.toLp 2 (Function.update x.ofLp n x_n))) (x n)
@@ -232,6 +236,7 @@ theorem playerGrad_eq_gradient_updateProfile {N d : ℕ} (u : Fin N → ProfileS
 /-- The game gradient operator $\mathbf{v}(\mathbf{x}) = (v_1(\mathbf{x}), \ldots, v_N(\mathbf{x}))$
 concatenating all players' individual utility gradients in `ProfileSpace N d` (Section II,
 line 186). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gameGrad {N d : ℕ} (u : Fin N → ProfileSpace N d → ℝ)
     (x : ProfileSpace N d) : ProfileSpace N d :=
   WithLp.toLp 2 (fun n ↦ playerGrad u n x)
@@ -259,6 +264,8 @@ structure ContinuousGame (N d : ℕ) where
   /-- Each player's utility function $u_n$ is continuously differentiable ($C^1$). -/
   contDiff_u : ∀ n : Fin N, ContDiff ℝ 1 (u n)
 
+attribute [nolint defsWithUnderscore] ContinuousGame.u
+
 /-- Every utility function in a `ContinuousGame` is everywhere Fréchet differentiable. -/
 theorem ContinuousGame.differentiable_u {N d : ℕ} (G : ContinuousGame N d) (n : Fin N) :
     Differentiable ℝ (G.u n) :=
@@ -270,6 +277,7 @@ theorem ContinuousGame.continuous_u {N d : ℕ} (G : ContinuousGame N d) (n : Fi
   (G.contDiff_u n).continuous
 
 /-- Individual partial gradient $v_n(\mathbf{x})$ for a `ContinuousGame`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ContinuousGame.playerGrad {N d : ℕ} (G : ContinuousGame N d)
     (n : Fin N) (x : ProfileSpace N d) : ActionSpace d :=
   Papers.arxiv_2604_19065.playerGrad G.u n x
@@ -281,6 +289,7 @@ theorem ContinuousGame.playerGrad_def {N d : ℕ} (G : ContinuousGame N d)
   rfl
 
 /-- Joint game gradient operator $\mathbf{v}(\mathbf{x})$ for a `ContinuousGame`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ContinuousGame.gameGrad {N d : ℕ} (G : ContinuousGame N d)
     (x : ProfileSpace N d) : ProfileSpace N d :=
   Papers.arxiv_2604_19065.gameGrad G.u x
@@ -309,6 +318,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- An operator $v : E \to E$ on a real inner product space is a *$\lambda$-co-coercive game
 gradient operator* (Definition 2, lines 187–190) if $\lambda > 0$ and
 $\langle x' - x, v(x') - v(x)\rangle \le -\lambda \|v(x') - v(x)\|^2$ for all $x, x' \in E$. -/
+@[expose, nolint defsWithUnderscore]
 def IsCocoerciveGameOp (lam : ℝ) (v : E → E) : Prop :=
   0 < lam ∧ ∀ x x' : E, ⟪x' - x, v x' - v x⟫_ℝ ≤ -lam * ‖v x' - v x‖ ^ 2
 
@@ -380,7 +390,7 @@ theorem IsCocoerciveGameOp.isMonotoneOperator_neg {lam : ℝ} {v : E → E}
   hv.isCocoercive_neg.isMonotoneOperator hv.1.le
 
 /-- Every $\lambda$-co-coercive game operator is $(1/\lambda)$-Lipschitz in norm:
-$\|v(x) - v(x')\| \le \frac{1}{\lambda} \|x - x'\|$ (`\label{eq:v_lip}`, lines 688–693). -/
+$\|v(x) - v(x')\| \le \frac{1}{\lambda} \|x - x'\|$ (Eq. (7), lines 688–693). -/
 theorem IsCocoerciveGameOp.norm_sub_le {lam : ℝ} {v : E → E}
     (hv : IsCocoerciveGameOp lam v) (x x' : E) :
     ‖v x - v x'‖ ≤ (1 / lam) * ‖x - x'‖ := by
@@ -391,7 +401,7 @@ theorem IsCocoerciveGameOp.norm_sub_le {lam : ℝ} {v : E → E}
   rwa [hsub, norm_neg, ← one_div] at h
 
 /-- Every $\lambda$-co-coercive game operator satisfies `LipschitzWith (Real.toNNReal (1 / lam)) v`
-(`\label{eq:v_lip}`, lines 688–693). -/
+(Eq. (7), lines 688–693). -/
 theorem IsCocoerciveGameOp.lipschitzWith {lam : ℝ} {v : E → E}
     (hv : IsCocoerciveGameOp lam v) :
     LipschitzWith (Real.toNNReal (1 / lam)) v := by
@@ -413,6 +423,7 @@ section NashEquilibria
 
 /-- The critical-point equilibrium set $\mathcal{X}^* = \{x \mid v(x) = 0\}$ where the game
 gradient operator vanishes (Section II, line 196). -/
+@[expose, nolint defsWithUnderscore]
 def nashEqSet {E : Type*} [Zero E] (v : E → E) : Set E :=
   {x : E | v x = 0}
 
@@ -471,6 +482,7 @@ theorem IsCocoerciveGameOp.convex_nashEqSet
 $u : \mathrm{Fin}\ N \to \mathcal{X} \to \mathbb{R}$ if for each player $n$ and unilateral
 deviation $x_n \in \mathbb{R}^d$, $u_n(x_n, \mathbf{x}^*_{-n}) \le u_n(\mathbf{x}^*)$
 (Definition 3, lines 192–194, specialized from `GameTheory.IsNashEquilibrium`). -/
+@[expose, nolint defsWithUnderscore]
 def IsNashEquilibrium {N d : ℕ} (u : Fin N → ProfileSpace N d → ℝ)
     (xStar : ProfileSpace N d) : Prop :=
   GameTheory.IsNashEquilibrium (fun n x ↦ u n (WithLp.toLp 2 x)) xStar.ofLp
@@ -662,6 +674,7 @@ section QuadraticGames
 matrix $Q \in \mathbb{R}^{N \times N}$:
 $u_n(\mathbf{x}) = \frac{1}{2} Q_{nn} x_n^2 + \sum_{m \ne n} Q_{nm} x_n x_m$
 (Section II-A.1, lines 208–211). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def quadUtility {N : ℕ} (Q : Matrix (Fin N) (Fin N) ℝ) (n : Fin N)
     (x : EuclideanSpace ℝ (Fin N)) : ℝ :=
   (1 / 2) * Q n n * (x n) ^ 2 + ∑ m ∈ Finset.univ.erase n, Q n m * x n * x m
@@ -675,6 +688,7 @@ theorem quadUtility_def {N : ℕ} (Q : Matrix (Fin N) (Fin N) ℝ) (n : Fin N)
 
 /-- The linear game gradient operator $\mathbf{v}(\mathbf{x}) = Q \mathbf{x}$ of a scalar-action
 quadratic game with interaction matrix $Q$ (Section II-A.1, lines 212–215). -/
+@[expose, nolint defsWithUnderscore]
 def quadGrad {N : ℕ} (Q : Matrix (Fin N) (Fin N) ℝ)
     (x : EuclideanSpace ℝ (Fin N)) : EuclideanSpace ℝ (Fin N) :=
   WithLp.toLp 2 (Q.mulVec x.ofLp)
@@ -850,6 +864,7 @@ theorem isCocoerciveGameOp_quadGrad_minEigenvalue {N : ℕ} [NeZero N]
 
 /-- The $2 \times 2$ interaction matrix $Q = \begin{pmatrix} -1 & -1 \\ -1 & -1 \end{pmatrix}$ of
 the illustrative two-player non-separable quadratic game (Section II-A.1, lines 224–231). -/
+@[expose, nolint defsWithUnderscore]
 def twoPlayerQuadMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun _ _ ↦ -1
 
@@ -866,6 +881,7 @@ theorem isSymm_twoPlayerQuadMatrix : twoPlayerQuadMatrix.IsSymm := by
 
 /-- Player $1$'s utility $u_1(x_1, x_2) = -\frac{1}{2} x_1^2 - x_1 x_2$ in the two-player
 non-separable quadratic game (Section II-A.1, line 220). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def twoPlayerUtility1 (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   -(1 / 2) * (x 0) ^ 2 - x 0 * x 1
 
@@ -876,6 +892,7 @@ theorem twoPlayerUtility1_def (x : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Player $2$'s utility $u_2(x_1, x_2) = -\frac{1}{2} x_2^2 - x_1 x_2$ in the two-player
 non-separable quadratic game (Section II-A.1, line 222). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def twoPlayerUtility2 (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   -(1 / 2) * (x 1) ^ 2 - x 0 * x 1
 
@@ -925,11 +942,13 @@ theorem quadGrad_twoPlayerQuadMatrix_apply (x : EuclideanSpace ℝ (Fin 2)) (n :
 
 /-- The eigenvector $(1, 1) \in \mathbb{R}^2$ of `twoPlayerQuadMatrix` corresponding to eigenvalue
 $-2$ (Section II-A.1, line 232). -/
+@[nolint defsWithUnderscore]
 def twoPlayerEigenvectorNegTwo : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![1, 1]
 
 /-- The eigenvector $(1, -1) \in \mathbb{R}^2$ of `twoPlayerQuadMatrix` corresponding to eigenvalue
 $0$ (Section II-A.1, line 232). -/
+@[nolint defsWithUnderscore]
 def twoPlayerEigenvectorZero : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![1, -1]
 
@@ -1094,9 +1113,10 @@ theorem isCocoerciveGameOp_of_concave_potential
   (isCocoerciveGameOp_iff_concave_potential hL hgrad).mp ⟨hconc, hlip⟩
 
 /-- Player $n$'s utility function in the $N$-player concave aggregate game
-(`\label{eq:aggregate-utility}`, lines 250–256):
+(Section II-A.2, Eq. (1), lines 250–256):
 $u_n(\mathbf{x}) = \langle \phi, x_n\rangle -
 \frac{\gamma}{2} \left\|\sum_{m=1}^N x_m\right\|^2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def aggregateUtility {N d : ℕ} (φ : ActionSpace d) (γ : ℝ)
     (n : Fin N) (x : ProfileSpace N d) : ℝ :=
   ⟪φ, x n⟫_ℝ - (γ / 2) * ‖∑ m : Fin N, x m‖ ^ 2
@@ -1109,7 +1129,8 @@ theorem aggregateUtility_def {N d : ℕ} (φ : ActionSpace d) (γ : ℝ)
 
 /-- The exact potential function $\Phi(\mathbf{x}) = \sum_{n=1}^N \langle \phi, x_n\rangle -
 \frac{\gamma}{2} \left\|\sum_{n=1}^N x_n\right\|^2$ of the concave aggregate game
-(`\label{eq:aggregate-potential}`, lines 257–263). -/
+(Section II-A.2, Eq. (2), lines 257–263). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def aggregatePotential {N d : ℕ} (φ : ActionSpace d) (γ : ℝ)
     (x : ProfileSpace N d) : ℝ :=
   (∑ n : Fin N, ⟪φ, x n⟫_ℝ) - (γ / 2) * ‖∑ n : Fin N, x n‖ ^ 2
@@ -1123,6 +1144,7 @@ theorem aggregatePotential_def {N d : ℕ} (φ : ActionSpace d) (γ : ℝ)
 
 /-- The explicit game gradient operator $\mathbf{v}(\mathbf{x})$ of the concave aggregate game,
 whose $n$-th component is $\phi - \gamma \sum_{m=1}^N x_m$ (Section II-A.2, lines 250–272). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def aggregateGrad {N d : ℕ} (φ : ActionSpace d) (γ : ℝ)
     (x : ProfileSpace N d) : ProfileSpace N d :=
   WithLp.toLp 2 (fun _ : Fin N ↦ φ - γ • ∑ m : Fin N, x m)
@@ -1142,6 +1164,7 @@ theorem aggregateGrad_apply {N d : ℕ} (φ : ActionSpace d) (γ : ℝ)
 
 /-- The continuous linear map sending a profile $\mathbf{x} \in \mathcal{X}$ to the aggregate action
 $\sum_{n=1}^N x_n \in \mathbb{R}^d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def aggregateSumCLM (N d : ℕ) : ProfileSpace N d →L[ℝ] ActionSpace d :=
   ∑ n : Fin N, PiLp.proj 2 (fun _ : Fin N ↦ ActionSpace d) n
 
@@ -1388,7 +1411,7 @@ theorem nashEqSet_aggregateGrad {N d : ℕ} [NeZero N] (φ : ActionSpace d) {γ 
     simp [aggregateGrad_apply, hx, smul_inv_smul₀ hγ.ne']
 
 /-- For $\gamma > 0$ and $N > 0$ (`[NeZero N]`), the Nash equilibrium set of the concave aggregate
-game is nonempty (satisfying Assumption 1 `\label{assu:non-empty}`). -/
+game is nonempty (satisfying Assumption 1, Section III, lines 281–282). -/
 theorem nonempty_nashEqSet_aggregateGrad {N d : ℕ} [NeZero N] (φ : ActionSpace d) {γ : ℝ}
     (hγ : 0 < γ) :
     (nashEqSet (aggregateGrad (N := N) φ γ)).Nonempty := by
@@ -1438,6 +1461,7 @@ theorem contDiff_aggregateUtility {N d : ℕ} (φ : ActionSpace d) (γ : ℝ) (n
 
 /-- The $N$-player concave aggregate game bundled as a `ContinuousGame N d` (Definition 1 &
 Section II-A.2, lines 181–183 & 250–256). -/
+@[nolint defsWithUnderscore]
 noncomputable def aggregateContinuousGame (N : ℕ) {d : ℕ} (φ : ActionSpace d) (γ : ℝ) :
     ContinuousGame N d where
   u := aggregateUtility φ γ

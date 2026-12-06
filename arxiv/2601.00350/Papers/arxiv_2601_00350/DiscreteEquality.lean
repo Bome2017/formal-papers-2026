@@ -28,7 +28,9 @@ Theorem 3.1.
   `Papers.arxiv_2601_00350.uniformDiscreteDensity`,
   `Papers.arxiv_2601_00350.isTargetDensityOn_uniformDiscreteDensity`,
   `Papers.arxiv_2601_00350.subjectiveDetectionProb_eq_trueDetectionProb_discrete_uniform`,
-  `Papers.arxiv_2601_00350.subjectiveMeanTime_eq_trueMeanTime_discrete_uniform`.
+  `Papers.arxiv_2601_00350.subjectiveMeanTime_eq_trueMeanTime_discrete_uniform`,
+  `Papers.arxiv_2601_00350.subjectiveDetectionProb_eq_trueDetectionProb_discrete_uniform_wf`,
+  `Papers.arxiv_2601_00350.subjectiveMeanTime_eq_trueMeanTime_discrete_uniform_wf`.
 - **Non-homogeneous discrete separation (Remark after Theorem 3.1)**:
   `Papers.arxiv_2601_00350.rem31Sensor`,
   `Papers.arxiv_2601_00350.isRegularDetectionOn_rem31Sensor`,
@@ -72,7 +74,7 @@ counterexamples and sharp repaired theorems:
    schedules such as `E(t) = 1 - exp (-t)` yield `μ(φ*) = μ#(φ*) = ⊤`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Optimization.OptimalSearch
 open scoped ENNReal Topology
@@ -85,6 +87,7 @@ section DiscreteUniform
 
 /-- Uniform discrete probability mass function on a finite set `F : Finset ℕ`, assigning
 `1 / F.card` on `F` and `0` outside `F`. -/
+@[expose]
 noncomputable def uniformDiscreteDensity (F : Finset ℕ) (x : ℕ) : ℝ :=
   if x ∈ F then 1 / (F.card : ℝ) else 0
 
@@ -117,10 +120,57 @@ private lemma count_coe_finset_pos_and_toReal {F : Finset ℕ} (hF : F.Nonempty)
   exact ⟨Nat.cast_pos.mpr hF.card_pos, ENNReal.natCast_ne_top F.card, ENNReal.toReal_natCast F.card⟩
 
 /-- Under a uniform prior on a nonempty finite cell set `F : Finset ℕ` and a regular, spatially
-homogeneous detection function `d`, the subjective and true detection probabilities of Stone's
-water-filling plan coincide at every `t ≥ 0`. -/
+homogeneous detection function `d`, the subjective and true detection probabilities of any
+uniformly optimal search plan `φStar` coincide at every `t ≥ 0`. -/
 theorem subjectiveDetectionProb_eq_trueDetectionProb_discrete_uniform {F : Finset ℕ}
     (hF : F.Nonempty) {x₀ : ℕ} (hx₀ : x₀ ∈ F) {π : ℕ → ℝ}
+    (hπ : IsTargetDensityOn Measure.count (F : Set ℕ) π)
+    (hπ_unif : ∀ x ∈ F, π x = 1 / (F.card : ℝ))
+    {d : ℕ → ℝ → ℝ} {d₀ : ℝ → ℝ} (hd : IsRegularDetectionOn (F : Set ℕ) d)
+    (hd_hom : IsHomogeneousDetectionOn (F : Set ℕ) d d₀) {E : ℝ → ℝ} (hE : IsEffortSchedule E)
+    {φStar : ℕ → ℝ → ℝ} (hφStar : IsUniformlyOptimalPlan Measure.count (F : Set ℕ) π d E φStar) :
+    ∀ t ≥ 0,
+      subjectiveDetectionProb Measure.count (F : Set ℕ) π d (fun x ↦ φStar x t) =
+        trueDetectionProb d x₀ (fun x ↦ φStar x t) := by
+  obtain ⟨hpos, hfin, htoReal⟩ := count_coe_finset_pos_and_toReal hF
+  have hπ_unif' : ∀ x ∈ (F : Set ℕ), π x = 1 / (Measure.count (F : Set ℕ)).toReal := fun x hx ↦ by
+    rw [htoReal]; exact hπ_unif x hx
+  have huniq := eq_waterFillingPlan_of_isUniformlyOptimalPlan_count hπ hd hE hφStar
+  intro t ht
+  have hEt : 0 ≤ E t := (isEffortSchedule_iff.mp hE).1 t ht
+  have hcard_pos : (0 : ℝ) < F.card := Nat.cast_pos.mpr hF.card_pos
+  have hsubj_eq : subjectiveDetectionProb Measure.count (F : Set ℕ) π d (fun x ↦ φStar x t) =
+      subjectiveDetectionProb Measure.count (F : Set ℕ) π d
+        (fun x ↦ waterFillingPlan Measure.count (F : Set ℕ) π d E x t) := by
+    rw [subjectiveDetectionProb_count_finset, subjectiveDetectionProb_count_finset]
+    exact Finset.sum_congr rfl fun x hx ↦ by rw [huniq x hx t ht]
+  rw [hsubj_eq,
+    subjectiveDetectionProb_waterFillingPlan_uniform_homogeneous hπ hpos hfin hπ_unif' hd hd_hom
+      t hEt,
+    trueDetectionProb_apply, huniq x₀ hx₀ t ht,
+    waterFillingPlan_uniform_homogeneous hπ hpos hfin hπ_unif' hd hd_hom x₀ hx₀ t hEt, htoReal,
+    isHomogeneousDetectionOn_iff.mp hd_hom x₀ hx₀ (E t / F.card) (div_nonneg hEt hcard_pos.le)]
+
+/-- Under a uniform prior on a nonempty finite cell set `F : Finset ℕ` and a regular, spatially
+homogeneous detection function `d`, the subjective and true mean detection times of any uniformly
+optimal search plan `φStar` coincide. -/
+theorem subjectiveMeanTime_eq_trueMeanTime_discrete_uniform {F : Finset ℕ}
+    (hF : F.Nonempty) {x₀ : ℕ} (hx₀ : x₀ ∈ F) {π : ℕ → ℝ}
+    (hπ : IsTargetDensityOn Measure.count (F : Set ℕ) π)
+    (hπ_unif : ∀ x ∈ F, π x = 1 / (F.card : ℝ))
+    {d : ℕ → ℝ → ℝ} {d₀ : ℝ → ℝ} (hd : IsRegularDetectionOn (F : Set ℕ) d)
+    (hd_hom : IsHomogeneousDetectionOn (F : Set ℕ) d d₀) {E : ℝ → ℝ} (hE : IsEffortSchedule E)
+    {φStar : ℕ → ℝ → ℝ} (hφStar : IsUniformlyOptimalPlan Measure.count (F : Set ℕ) π d E φStar) :
+    subjectiveMeanTime Measure.count (F : Set ℕ) π d φStar =
+      trueMeanTime d x₀ φStar :=
+  subjectiveMeanTime_eq_trueMeanTime_of_eq
+    (subjectiveDetectionProb_eq_trueDetectionProb_discrete_uniform hF hx₀ hπ hπ_unif hd hd_hom hE
+      hφStar)
+
+/-- Specialization of `subjectiveDetectionProb_eq_trueDetectionProb_discrete_uniform` to Stone's
+canonical `waterFillingPlan`. -/
+theorem subjectiveDetectionProb_eq_trueDetectionProb_discrete_uniform_wf
+    {F : Finset ℕ} (hF : F.Nonempty) {x₀ : ℕ} (hx₀ : x₀ ∈ F) {π : ℕ → ℝ}
     (hπ : IsTargetDensityOn Measure.count (F : Set ℕ) π)
     (hπ_unif : ∀ x ∈ F, π x = 1 / (F.card : ℝ))
     {d : ℕ → ℝ → ℝ} {d₀ : ℝ → ℝ} (hd : IsRegularDetectionOn (F : Set ℕ) d)
@@ -128,24 +178,14 @@ theorem subjectiveDetectionProb_eq_trueDetectionProb_discrete_uniform {F : Finse
     ∀ t ≥ 0,
       subjectiveDetectionProb Measure.count (F : Set ℕ) π d
           (fun x ↦ waterFillingPlan Measure.count (F : Set ℕ) π d E x t) =
-        trueDetectionProb d x₀ (fun x ↦ waterFillingPlan Measure.count (F : Set ℕ) π d E x t) := by
-  obtain ⟨hpos, hfin, htoReal⟩ := count_coe_finset_pos_and_toReal hF
-  have hπ_unif' : ∀ x ∈ (F : Set ℕ), π x = 1 / (Measure.count (F : Set ℕ)).toReal := fun x hx ↦ by
-    rw [htoReal]; exact hπ_unif x hx
-  intro t ht
-  have hEt : 0 ≤ E t := (isEffortSchedule_iff.mp hE).1 t ht
-  have hcard_pos : (0 : ℝ) < F.card := Nat.cast_pos.mpr hF.card_pos
-  rw [subjectiveDetectionProb_waterFillingPlan_uniform_homogeneous hπ hpos hfin hπ_unif' hd hd_hom
-      t hEt,
-    trueDetectionProb_apply,
-    waterFillingPlan_uniform_homogeneous hπ hpos hfin hπ_unif' hd hd_hom x₀ hx₀ t hEt, htoReal,
-    isHomogeneousDetectionOn_iff.mp hd_hom x₀ hx₀ (E t / F.card) (div_nonneg hEt hcard_pos.le)]
+        trueDetectionProb d x₀ (fun x ↦ waterFillingPlan Measure.count (F : Set ℕ) π d E x t) :=
+  subjectiveDetectionProb_eq_trueDetectionProb_discrete_uniform hF hx₀ hπ hπ_unif hd hd_hom hE
+    (isUniformlyOptimalPlan_waterFillingPlan_discrete hπ hd hE)
 
-/-- Under a uniform prior on a nonempty finite cell set `F : Finset ℕ` and a regular, spatially
-homogeneous detection function `d`, the subjective and true mean detection times of Stone's
-water-filling plan coincide. -/
-theorem subjectiveMeanTime_eq_trueMeanTime_discrete_uniform {F : Finset ℕ}
-    (hF : F.Nonempty) {x₀ : ℕ} (hx₀ : x₀ ∈ F) {π : ℕ → ℝ}
+/-- Specialization of `subjectiveMeanTime_eq_trueMeanTime_discrete_uniform` to Stone's
+canonical `waterFillingPlan`. -/
+theorem subjectiveMeanTime_eq_trueMeanTime_discrete_uniform_wf
+    {F : Finset ℕ} (hF : F.Nonempty) {x₀ : ℕ} (hx₀ : x₀ ∈ F) {π : ℕ → ℝ}
     (hπ : IsTargetDensityOn Measure.count (F : Set ℕ) π)
     (hπ_unif : ∀ x ∈ F, π x = 1 / (F.card : ℝ))
     {d : ℕ → ℝ → ℝ} {d₀ : ℝ → ℝ} (hd : IsRegularDetectionOn (F : Set ℕ) d)
@@ -153,8 +193,8 @@ theorem subjectiveMeanTime_eq_trueMeanTime_discrete_uniform {F : Finset ℕ}
     subjectiveMeanTime Measure.count (F : Set ℕ) π d
         (waterFillingPlan Measure.count (F : Set ℕ) π d E) =
       trueMeanTime d x₀ (waterFillingPlan Measure.count (F : Set ℕ) π d E) :=
-  subjectiveMeanTime_eq_trueMeanTime_of_eq
-    (subjectiveDetectionProb_eq_trueDetectionProb_discrete_uniform hF hx₀ hπ hπ_unif hd hd_hom hE)
+  subjectiveMeanTime_eq_trueMeanTime_discrete_uniform hF hx₀ hπ hπ_unif hd hd_hom hE
+    (isUniformlyOptimalPlan_waterFillingPlan_discrete hπ hd hE)
 
 end DiscreteUniform
 
@@ -164,6 +204,7 @@ section RemarkAfterThm31
 
 /-- Non-homogeneous two-cell exponential detection function assigning `1 - exp (-y)` to cell `1`,
 `1 - exp (-2 * y)` to cell `2`, and `0` elsewhere. -/
+@[expose]
 noncomputable def rem31Sensor (x : ℕ) (y : ℝ) : ℝ :=
   if x = 1 then 1 - Real.exp (-y) else if x = 2 then 1 - Real.exp (-2 * y) else 0
 

@@ -146,10 +146,10 @@ theorem ps4dValuationExt_eq_eval (hX : PS4DSpace B g R)
   | var _ => rfl
   | bot => rfl
   | top => rfl
-  | conj _ _ ih₁ ih₂ => simp [ps4dValuationExt_conj, ih₁, ih₂]
-  | disj _ _ ih₁ ih₂ => simp [ps4dValuationExt_disj, ih₁, ih₂]
-  | neg _ ih => simp [ps4dValuationExt_neg, ih]
-  | diamond _ ih => simp [ps4dValuationExt_diamond, ih]
+  | conj _ _ ih₁ ih₂ => simp [ps4dValuationExt_conj hX, ih₁, ih₂]
+  | disj _ _ ih₁ ih₂ => simp [ps4dValuationExt_disj hX, ih₁, ih₂]
+  | neg _ ih => simp [ps4dValuationExt_neg hX, ih]
+  | diamond _ ih => simp [ps4dValuationExt_diamond hX, ih]
 
 /-- Pointwise agreement between `ps4dValuationExt hX vX φ` and `S4Form.eval vX φ`. -/
 theorem ps4dValuationExt_apply_eq_eval (hX : PS4DSpace B g R)
@@ -162,7 +162,7 @@ homomorphism (`IsS4Evaluation`). -/
 theorem isS4Evaluation_ps4dValuationExt (hX : PS4DSpace B g R)
     (vX : Var → DualS4Algebra B g R hX) :
     IsS4Evaluation (ps4dValuationExt hX vX) := by
-  rw [ps4dValuationExt_eq_eval]
+  rw [ps4dValuationExt_eq_eval hX vX]
   exact S4Form.isS4Evaluation_eval vX
 
 /-- Carrier-set equation $\widehat{v_X}(\bot) = \emptyset$. -/
@@ -251,14 +251,14 @@ theorem mem_ps4dCtxInter_iff {hX : PS4DSpace B g R}
 theorem ps4dCtxInter_empty (hX : PS4DSpace B g R)
     (vX : Var → DualS4Algebra B g R hX) :
     ps4dCtxInter hX vX ∅ = Set.univ := by
-  ext x; simp
+  ext x; simp [ps4dCtxInter_def hX]
 
 /-- Singleton-context intersection reduces to the valuation set of its single formula. -/
 @[simp, grind =]
 theorem ps4dCtxInter_singleton (hX : PS4DSpace B g R)
     (vX : Var → DualS4Algebra B g R hX) (φ : S4Form Var) :
     ps4dCtxInter hX vX {φ} = (ps4dValuationExt hX vX φ : Set X) := by
-  ext x; simp
+  ext x; simp [ps4dCtxInter_def hX]
 
 /-- Context insertion splits off a binary intersection with $\widehat{v_X}(\varphi)$. -/
 @[simp, grind =]
@@ -266,7 +266,7 @@ theorem ps4dCtxInter_ctxInsert (hX : PS4DSpace B g R)
     (vX : Var → DualS4Algebra B g R hX) (φ : S4Form Var) (Γ : Finset (S4Form Var)) :
     ps4dCtxInter hX vX (ctxInsert φ Γ) =
       (ps4dValuationExt hX vX φ : Set X) ∩ ps4dCtxInter hX vX Γ := by
-  ext x; simp [forall_eq_or_imp]
+  ext x; simp [ps4dCtxInter_def hX]
 
 /-- The set-theoretic intersection `ps4dCtxInter hX vX Γ` coincides with the carrier set of the
 finite infimum `Γ.inf (ps4dValuationExt hX vX)` in `DualS4Algebra B g R hX`. -/
@@ -276,7 +276,7 @@ theorem ps4dCtxInter_eq_coe_inf (hX : PS4DSpace B g R)
       ((Γ.inf (ps4dValuationExt hX vX) : DualS4Algebra B g R hX) : Set X) := by
   classical
   induction Γ using Finset.cons_induction with
-  | empty => simp
+  | empty => simp [ps4dCtxInter_empty hX vX]
   | cons φ Δ hφ ih =>
     ext x
     rw [Finset.inf_cons, DualS4Algebra.coe_inf, Set.mem_inter_iff, ← ih]
@@ -302,7 +302,7 @@ $\bigcap_{\varphi \in \Gamma} \widehat{v_X}(\varphi) \subseteq \widehat{v_X}(\ps
 theorem ps4dEntailsAt_def (hX : PS4DSpace B g R)
     (vX : Var → DualS4Algebra B g R hX) (Γ : Finset (S4Form Var)) (ψ : S4Form Var) :
     PS4DEntailsAt hX vX Γ ψ ↔
-      ps4dCtxInter hX vX Γ ⊆ (ps4dValuationExt hX vX ψ : Set X) := Iff.rfl
+      ps4dCtxInter hX vX Γ ⊆ (ps4dValuationExt hX vX ψ : Set X) := by rfl
 
 /-- Empty-antecedent entailment at $v_X$ holds iff $\widehat{v_X}(\psi) = X$. -/
 @[simp, grind =]
@@ -310,7 +310,7 @@ theorem ps4dEntailsAt_empty_iff (hX : PS4DSpace B g R)
     (vX : Var → DualS4Algebra B g R hX) (ψ : S4Form Var) :
     PS4DEntailsAt hX vX ∅ ψ ↔
       (ps4dValuationExt hX vX ψ : Set X) = Set.univ := by
-  simp [PS4DEntailsAt, Set.univ_subset_iff]
+  simp [ps4dEntailsAt_def hX, Set.univ_subset_iff]
 
 /-- Singleton-antecedent entailment at $v_X$ reduces to subset inclusion
 $\widehat{v_X}(\varphi) \subseteq \widehat{v_X}(\psi)$. -/
@@ -319,15 +319,15 @@ theorem ps4dEntailsAt_singleton_iff (hX : PS4DSpace B g R)
     (vX : Var → DualS4Algebra B g R hX) (φ ψ : S4Form Var) :
     PS4DEntailsAt hX vX {φ} ψ ↔
       (ps4dValuationExt hX vX φ : Set X) ⊆ (ps4dValuationExt hX vX ψ : Set X) := by
-  simp [PS4DEntailsAt]
+  simp [ps4dEntailsAt_def hX]
 
 /-- Bitopological entailment at $v_X$ is equivalent to the algebraic order inequality
 `Γ.inf (S4Form.eval vX) ≤ S4Form.eval vX ψ` in `DualS4Algebra B g R hX`. -/
 theorem ps4dEntailsAt_iff_le (hX : PS4DSpace B g R)
     (vX : Var → DualS4Algebra B g R hX) (Γ : Finset (S4Form Var)) (ψ : S4Form Var) :
     PS4DEntailsAt hX vX Γ ψ ↔ Γ.inf (S4Form.eval vX) ≤ S4Form.eval vX ψ := by
-  rw [ps4dEntailsAt_def, ps4dCtxInter_eq_coe_inf, SetLike.coe_subset_coe,
-    ps4dValuationExt_eq_eval]
+  rw [ps4dEntailsAt_def hX, ps4dCtxInter_eq_coe_inf hX, SetLike.coe_subset_coe,
+    ps4dValuationExt_eq_eval hX]
 
 /-- Sequent validity on a fixed $\mathbf{PS4D}$-space $X$ across all bitopological valuations
 $v_X : \mathrm{Var} \to \mathcal{A}_0(X)$. -/
@@ -339,7 +339,7 @@ $v_X : \mathrm{Var} \to \mathcal{A}_0(X)$. -/
 theorem validInPS4DSpace_def (hX : PS4DSpace B g R)
     (Γ : Finset (S4Form Var)) (ψ : S4Form Var) :
     ValidInPS4DSpace hX Γ ψ ↔
-      ∀ vX : Var → DualS4Algebra B g R hX, PS4DEntailsAt hX vX Γ ψ := Iff.rfl
+      ∀ vX : Var → DualS4Algebra B g R hX, PS4DEntailsAt hX vX Γ ψ := by rfl
 
 /-- Validity on a $\mathbf{PS4D}$-space $X$ coincides with algebraic validity in its dual
 $\mathbf{S4}$ De Morgan algebra `DualS4Algebra B g R hX`. -/
@@ -372,14 +372,14 @@ theorem validInAllPS4DSpaces_def {Var : Type u}
     ValidInAllPS4DSpaces Γ ψ ↔
       ∀ (X : Type u) (B : BitopologicalSpace X) (g : X → X) (R : X → X → Prop)
         (hX : PS4DSpace B g R) (vX : Var → DualS4Algebra B g R hX),
-        PS4DEntailsAt hX vX Γ ψ := Iff.rfl
+        PS4DEntailsAt hX vX Γ ψ := by rfl
 
 /-- Characterization of `ValidInAllPS4DSpaces` in terms of space-level `ValidInPS4DSpace`. -/
 theorem validInAllPS4DSpaces_iff_forall_validInPS4DSpace {Var : Type u}
     (Γ : Finset (S4Form Var)) (ψ : S4Form Var) :
     ValidInAllPS4DSpaces Γ ψ ↔
       ∀ (X : Type u) (B : BitopologicalSpace X) (g : X → X) (R : X → X → Prop)
-        (hX : PS4DSpace B g R), ValidInPS4DSpace hX Γ ψ := Iff.rfl
+        (hX : PS4DSpace B g R), ValidInPS4DSpace hX Γ ψ := by rfl
 
 /-! ### Bitopological soundness and completeness -/
 

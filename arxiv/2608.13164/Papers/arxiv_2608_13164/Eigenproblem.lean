@@ -185,6 +185,7 @@ theorem rightEigenpair_reduced_ode {τHat Bi : ℝ} {μ : ℂ} {Ψ : ℝ → ℂ
 
 /-- Special affine right eigenfunction `(1, x / \hat{τ})` at `μ = -1 / \hat{τ}` when
 `\hat{τ} Bi = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def specialRightEigenfn (τHat : ℝ) (x : ℝ) : ℂ × ℂ :=
   (1, (x : ℂ) / (τHat : ℂ))
 
@@ -275,6 +276,7 @@ theorem exists_isRightEigenpair_neg_inv_tauHat_iff {τHat Bi : ℝ} (hτ : 0 < �
 
 /-- Canonical root half-plane convention `\mathrm{Re}\,\nu > 0` or
 `(\mathrm{Re}\,\nu = 0 \land \mathrm{Im}\,\nu > 0)`. -/
+@[nolint defsWithUnderscore]
 def InRootHalfPlane (ν : ℂ) : Prop :=
   0 < ν.re ∨ (ν.re = 0 ∧ 0 < ν.im)
 
@@ -346,6 +348,7 @@ theorem existsUnique_inRootHalfPlane_neg_sq {w : ℂ} (hw : w ≠ 0) :
 
 /-- Transcendental root function
 `-(\sin^2 \nu + \hat{\tau} \mathrm{Bi}^2 \cos^2 \nu)\nu + \mathrm{Bi} \sin \nu \cos \nu`. -/
+@[nolint defsWithUnderscore]
 noncomputable def transcendentalEq (τHat Bi : ℝ) (ν : ℂ) : ℂ :=
   -(Complex.sin ν ^ 2 + (τHat : ℂ) * (Bi : ℂ) ^ 2 * Complex.cos ν ^ 2) * ν +
     (Bi : ℂ) * Complex.sin ν * Complex.cos ν
@@ -390,6 +393,7 @@ theorem transcendentalEq_star (τHat Bi : ℝ) (ν : ℂ) :
   simp [transcendentalEq_apply, RCLike.star_def, Complex.sin_conj, Complex.cos_conj]
 
 /-- Eigenvalue map `μ(ν) = -Bi ν / \tan ν` assigning an MCV eigenvalue to a root `ν`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eigenvalueOfRoot (Bi : ℝ) (ν : ℂ) : ℂ :=
   -(Bi : ℂ) * ν / Complex.tan ν
 
@@ -447,6 +451,7 @@ theorem neg_sq_eq_eigenvalueOfRoot_quad_iff {τHat Bi : ℝ} {ν : ℂ}
 
 /-- Normalized right eigenfunction `((\tan \nu / \mathrm{Bi}) \cos(\nu x), \sin(\nu x))` with flux
 amplitude `N^{(s,χ)} = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rightEigenfn (Bi : ℝ) (ν : ℂ) (x : ℝ) : ℂ × ℂ :=
   (Complex.tan ν / (Bi : ℂ) * Complex.cos (ν * x), Complex.sin (ν * x))
 
@@ -469,6 +474,7 @@ theorem rightEigenfn_neg (Bi : ℝ) (ν : ℂ) (x : ℝ) :
 
 /-- Unnormalized left (adjoint) eigenfunction
 `(-(\tan \tilde{\nu} / \mathrm{Bi}) \cos(\tilde{\nu} x), \sin(\tilde{\nu} x))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def unnormalizedLeftEigenfn (Bi : ℝ) (νtilde : ℂ) (x : ℝ) : ℂ × ℂ :=
   (-Complex.tan νtilde / (Bi : ℂ) * Complex.cos (νtilde * x), Complex.sin (νtilde * x))
 
@@ -493,6 +499,7 @@ theorem unnormalizedLeftEigenfn_eq_parityFlip (Bi : ℝ) (νtilde : ℂ) :
 /-- Denominator `(\tan^2 \tilde{\nu} - \hat{\tau} \mathrm{Bi}^2) +
 (\tan^2 \tilde{\nu} + \hat{\tau} \mathrm{Bi}^2) \sin(2\tilde{\nu}) / (2\tilde{\nu})` of the
 biorthonormal left-eigenfunction normalization factor. -/
+@[nolint defsWithUnderscore]
 noncomputable def leftNormDenom (τHat Bi : ℝ) (νtilde : ℂ) : ℂ :=
   (Complex.tan νtilde ^ 2 - (τHat : ℂ) * (Bi : ℂ) ^ 2) +
     (Complex.tan νtilde ^ 2 + (τHat : ℂ) * (Bi : ℂ) ^ 2) *
@@ -514,6 +521,7 @@ theorem leftNormDenom_star (τHat Bi : ℝ) (νtilde : ℂ) :
     map_ofNat, Complex.conj_ofReal, ← Complex.sin_conj]
 
 /-- Left-eigenfunction biorthonormalization factor `\tilde{N}^{(s,χ)} = -2 Bi^2 / leftNormDenom`. -/
+@[nolint defsWithUnderscore]
 noncomputable def leftNormFactor (τHat Bi : ℝ) (νtilde : ℂ) : ℂ :=
   -(2 * (Bi : ℂ) ^ 2) / leftNormDenom τHat Bi νtilde
 
@@ -537,6 +545,7 @@ theorem leftNormFactor_ne_zero_iff {τHat Bi : ℝ} (hBi : Bi ≠ 0) (νtilde : 
 
 /-- Normalized left (adjoint) eigenfunction
 `\tilde{Ψ}_{\tilde{\nu}}(x) = \tilde{N}^{(s,χ)} \cdot unnormalizedLeftEigenfn Bi \tilde{\nu} x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def leftEigenfn (τHat Bi : ℝ) (νtilde : ℂ) (x : ℝ) : ℂ × ℂ :=
   leftNormFactor τHat Bi νtilde • unnormalizedLeftEigenfn Bi νtilde x
 
@@ -916,6 +925,7 @@ theorem tendsto_rescaled_rightEigenfn_zero {τHat Bi : ℝ} (hτ : 0 < τHat)
 
 /-- Dimensionless spectral contrast parameter
 `ε = (1 - \hat{τ} Bi^2) / (1 + \hat{τ} Bi^2) ∈ (-1, 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def epsParam (τHat Bi : ℝ) : ℝ :=
   (1 - τHat * Bi ^ 2) / (1 + τHat * Bi ^ 2)
 
@@ -942,6 +952,7 @@ theorem epsParam_eq_iff_tauHat_mul_bi_eq_one {τHat Bi : ℝ} (hτ : 0 ≤ τHat
 
 /-- Transformed transcendental root function
 `f(ω) = (1 - ε \cos ω) - Bi (1 + ε) (\sin ω / ω)` with `ω = 2 ν`. -/
+@[nolint defsWithUnderscore]
 noncomputable def omegaTranscendental (Bi ε : ℝ) (ω : ℂ) : ℂ :=
   (1 - (ε : ℂ) * Complex.cos ω) - (Bi : ℂ) * (1 + (ε : ℂ)) * (Complex.sin ω / ω)
 

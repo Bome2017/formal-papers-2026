@@ -37,8 +37,7 @@ All declarations live in `namespace Papers.«arxiv-2605.14882»`:
 ## Source correspondence
 
 - `MatchingII-pert20260514.tex`, Section 1.2 (lines 214–220),
-  Observation 2.6 (`\label{observationcactus}`, lines 1047–1060), and Lemma 2.7(a)
-  (`\label{lemmacactus}`, lines 1072, 1085–1090).
+  Observation 2.6 (lines 1047–1060), and Lemma 2.7(a) (lines 1072, 1085–1090).
 -/
 
 public section
@@ -54,7 +53,7 @@ variable {V W : Type*}
 
 /-- A hypergraph `H` is a *`k`-cactus* if `V(H)` is finite, `H` is `k`-uniform and connected, and
 every pair of distinct unoriented Berge cycles shares at most one vertex in `V(C₁) ∩ V(C₂)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsKCactus (k : ℕ) (H : Hypergraph V) : Prop :=
   V(H).Finite ∧ H.IsUniform k ∧ H.IsConnected ∧
     ∀ C₁ C₂ : BergeCycle H, C₁ ≠ C₂ → (C₁.vertexSet ∩ C₂.vertexSet).ncard ≤ 1
@@ -78,7 +77,8 @@ theorem IsKCactus.ncard_inter_vertexSet_le_one {k : ℕ} {H : Hypergraph V} (h :
     (C₁.vertexSet ∩ C₂.vertexSet).ncard ≤ 1 := h.2.2.2 C₁ C₂ hne
 
 /-- A *linear `k`-cactus* is a `k`-cactus that is linear. -/
-@[expose] def IsLinearKCactus (k : ℕ) (H : Hypergraph V) : Prop := IsKCactus k H ∧ H.IsLinear
+@[expose, nolint defsWithUnderscore]
+def IsLinearKCactus (k : ℕ) (H : Hypergraph V) : Prop := IsKCactus k H ∧ H.IsLinear
 lemma isLinearKCactus_def (k : ℕ) (H : Hypergraph V) :
     IsLinearKCactus k H ↔ IsKCactus k H ∧ H.IsLinear := Iff.rfl
 @[grind =] theorem isLinearKCactus_iff {k : ℕ} {H : Hypergraph V} :

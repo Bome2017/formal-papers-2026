@@ -23,10 +23,9 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 /-!
 # Distribution Scope, Five Iso-Autocovariance Processes, and Conjecture 1
 
-This module formalizes Section 6 (`\label{sec:scope}`) and Conjecture 1
-(`\label{conj:nongaussian}`) of Idil Gözel, *"Learning Suffers More Than the Policy Class Under
-Partial Observability: A Closed-Form Analysis"* (`arXiv:2608.07228v1`), under standard Lean
-axioms.
+This module formalizes Section 6 and Conjecture 1 of Idil Gözel, *"Learning Suffers More Than
+the Policy Class Under Partial Observability: A Closed-Form Analysis"* (`arXiv:2608.07228v1`),
+under standard Lean axioms.
 
 ## Main declarations
 
@@ -64,7 +63,7 @@ axioms.
 * **Power-law Gaussian autocovariance (Section 6.2)**:
   `powerLawAutocov`, `isMSContinuousAutocov_powerLawAutocov`,
   `tendsto_deployedCost_powerLawAutocov`, `powerLawAutocov_ne_memoryKernel`.
-* **Conjecture 1 (`\label{conj:nongaussian}`, Section 6.3)**:
+* **Conjecture 1 (Section 6.3)**:
   `NonGaussianFixedPointConjecture`, `NonGaussianFixedPointConjecture.eq_of_matched_pair`,
   `NonGaussianFixedPointConjecture.mono_of_le_sqAutocov`,
   `NonGaussianFixedPointConjecture.lt_two`, `fourProcessSqAutocov`,
@@ -73,17 +72,17 @@ axioms.
 
 ## Source correspondence
 
-* `\label{sec:scope}` intro (`report.tex:658-670`): `stationaryPairCov`,
+* `Section 6` intro (`report.tex:658-670`): `stationaryPairCov`,
   `posSemidef_stationaryPairCov`, `gaussian_disturbance_cov_sq_eq`,
   `gaussian_disturbance_var_sq_eq`, `gaussian_disturbance_pair_exists`.
-* `\label{sec:scope}` §6.1 (`report.tex:672-704`): `telegraphDisturbance`, `ouDisturbance`,
+* `Section 6` §6.1 (`report.tex:672-704`): `telegraphDisturbance`, `ouDisturbance`,
   `diffSqDisturbance`, `sqOUDisturbance`, `symSqOUDisturbance`, their moment and two-time
   autocovariance theorems, `five_processes_iso_autocovariance`,
   `five_processes_var_sq_ordering`, `matched_pair_same_even_distinct_odd`.
-* `\label{sec:scope}` §6.2 (`report.tex:733-734`): `powerLawAutocov`,
+* `Section 6` §6.2 (`report.tex:733-734`): `powerLawAutocov`,
   `isMSContinuousAutocov_powerLawAutocov`, `tendsto_deployedCost_powerLawAutocov`,
   `powerLawAutocov_ne_memoryKernel`.
-* `\label{conj:nongaussian}` (`report.tex:749-754`): `NonGaussianFixedPointConjecture` and
+* `Conjecture 1` (`report.tex:749-754`): `NonGaussianFixedPointConjecture` and
   conditional consequences.
 -/
 
@@ -1210,9 +1209,9 @@ theorem powerLawAutocov_ne_memoryKernel {ι : Type*} {C₀ : ℝ} (hC₀ : 0 < C
     have h_eq := congr_arg (Real.exp (γ_min * τ) * ·) (heq τ hτ0)
     linarith [h_rhs τ hτ0]
 
-/-! ### 10. Conjecture 1 (`\label{conj:nongaussian}`) -/
+/-! ### 10. Conjecture 1 -/
 
-/-- **Conjecture 1** (`\label{conj:nongaussian}`, `report.tex:749-754`): over a family `ι` of
+/-- **Conjecture 1** (`report.tex:749-754`): over a family `ι` of
 stationary disturbance laws with autocovariances `C : ι → ℝ → ℝ`, squared-disturbance
 autocovariances `Csq : ι → ℝ → ℝ` (where `Csq i 0 = Var(ζ_i²)`), and dimensionless high-gain
 fixed-point gains `χ_fp : ι → ℝ`:

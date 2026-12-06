@@ -65,7 +65,7 @@ def symmetrySpace (m : ℕ) {d : ℕ} (ℳ : Set (Fin d → ℝ)) :
     rw [Matrix.smul_mulVec, hU x hx, smul_zero]
 
 /-- Membership characterization for `symmetrySpace`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_symmetrySpace_iff {m d : ℕ} {ℳ : Set (Fin d → ℝ)}
     {U : Matrix (Fin m) (Fin d) ℝ} :
     U ∈ symmetrySpace m ℳ ↔ ∀ x ∈ ℳ, U.mulVec x = 0 :=
@@ -158,7 +158,7 @@ def zeroLossManifold {m d : ℕ} (W_star : Matrix (Fin m) (Fin d) ℝ)
   {W | ∀ x ∈ ℳ, W.mulVec x = W_star.mulVec x}
 
 /-- Membership characterization for `zeroLossManifold`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_zeroLossManifold_iff {m d : ℕ} {W_star W : Matrix (Fin m) (Fin d) ℝ}
     {ℳ : Set (Fin d → ℝ)} :
     W ∈ zeroLossManifold W_star ℳ ↔ ∀ x ∈ ℳ, W.mulVec x = W_star.mulVec x :=
@@ -202,6 +202,13 @@ def zeroLossAffineSubspace {m d : ℕ} (W_star : Matrix (Fin m) (Fin d) ℝ)
     AffineSubspace ℝ (Matrix (Fin m) (Fin d) ℝ) :=
   AffineSubspace.mk' W_star (symmetrySpace m ℳ)
 
+/-- Definitional expansion of `zeroLossAffineSubspace`. -/
+lemma zeroLossAffineSubspace_def {m d : ℕ} (W_star : Matrix (Fin m) (Fin d) ℝ)
+    (ℳ : Set (Fin d → ℝ)) :
+    zeroLossAffineSubspace W_star ℳ = AffineSubspace.mk' W_star (symmetrySpace m ℳ) := by
+  unfold zeroLossAffineSubspace
+  rfl
+
 /-- The underlying point set of `zeroLossAffineSubspace` is `zeroLossManifold`. -/
 @[simp, grind =]
 theorem coe_zeroLossAffineSubspace {m d : ℕ} (W_star : Matrix (Fin m) (Fin d) ℝ)
@@ -217,6 +224,19 @@ theorem coe_zeroLossAffineSubspace {m d : ℕ} (W_star : Matrix (Fin m) (Fin d) 
   · rintro ⟨U, hU, rfl⟩
     rw [add_sub_cancel_left]
     exact hU
+
+/-- The direction submodule of `zeroLossAffineSubspace` is `symmetrySpace m ℳ`. -/
+@[simp]
+theorem direction_zeroLossAffineSubspace {m d : ℕ} (W_star : Matrix (Fin m) (Fin d) ℝ)
+    (ℳ : Set (Fin d → ℝ)) :
+    (zeroLossAffineSubspace W_star ℳ).direction = symmetrySpace m ℳ := by
+  rw [zeroLossAffineSubspace_def, AffineSubspace.direction_mk']
+
+/-- Membership characterization for `zeroLossAffineSubspace`. -/
+lemma mem_zeroLossAffineSubspace_iff {m d : ℕ} {W_star W : Matrix (Fin m) (Fin d) ℝ}
+    {ℳ : Set (Fin d → ℝ)} :
+    W ∈ zeroLossAffineSubspace W_star ℳ ↔ W ∈ zeroLossManifold W_star ℳ := by
+  rw [← SetLike.mem_coe, coe_zeroLossAffineSubspace]
 
 /-- The codimension of the zero-loss subspace in `ℝ^{m × d}` equals
 `m * finrank (span ℝ ℳ)`. -/
@@ -249,6 +269,12 @@ theorem multilayer_network_symmetry_invariance {m d : ℕ} {α : Type*}
 def homogLift {d : ℕ} (x : Fin d → ℝ) : Fin (d + 1) → ℝ :=
   Fin.snoc x 1
 
+/-- Definitional expansion of `homogLift`. -/
+lemma homogLift_def {d : ℕ} (x : Fin d → ℝ) :
+    homogLift x = Fin.snoc x 1 := by
+  unfold homogLift
+  rfl
+
 /-- The initial `d` coordinates of `homogLift x` recover `x`. -/
 @[simp, grind =]
 theorem homogLift_castSucc {d : ℕ} (x : Fin d → ℝ) (i : Fin d) :
@@ -266,7 +292,7 @@ def homogLiftSet {d : ℕ} (ℳ : Set (Fin d → ℝ)) : Set (Fin (d + 1) → �
   homogLift '' ℳ
 
 /-- Membership characterization for `homogLiftSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_homogLiftSet_iff {d : ℕ} {ℳ : Set (Fin d → ℝ)} {y : Fin (d + 1) → ℝ} :
     y ∈ homogLiftSet ℳ ↔ ∃ x ∈ ℳ, homogLift x = y :=
   Iff.rfl
@@ -285,7 +311,7 @@ def affineSymmetrySpace (m : ℕ) {d : ℕ} (ℳ : Set (Fin d → ℝ)) :
       hp x hx, smul_zero]
 
 /-- Membership characterization for `affineSymmetrySpace`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_affineSymmetrySpace_iff {m d : ℕ} {ℳ : Set (Fin d → ℝ)}
     {p : Matrix (Fin m) (Fin d) ℝ × (Fin m → ℝ)} :
     p ∈ affineSymmetrySpace m ℳ ↔ ∀ x ∈ ℳ, p.1.mulVec x + p.2 = 0 :=
@@ -335,6 +361,24 @@ def affineSymmetrySpaceEquiv (m : ℕ) {d : ℕ} (ℳ : Set (Fin d → ℝ)) :
   right_inv W := by
     ext i j
     refine Fin.lastCases ?_ (fun k ↦ ?_) j <;> simp [augmentMatrix]
+
+/-- Underlying matrix of `affineSymmetrySpaceEquiv m ℳ p`. -/
+@[simp]
+theorem affineSymmetrySpaceEquiv_apply_val {m d : ℕ} {ℳ : Set (Fin d → ℝ)}
+    (p : affineSymmetrySpace m ℳ) :
+    (affineSymmetrySpaceEquiv m ℳ p : Matrix (Fin m) (Fin (d + 1)) ℝ) =
+      Matrix.of fun i j ↦ Fin.lastCases (p.1.2 i) (fun k ↦ p.1.1 i k) j := by
+  unfold affineSymmetrySpaceEquiv
+  rfl
+
+/-- Underlying `(U, c)` pair of `(affineSymmetrySpaceEquiv m ℳ).symm W`. -/
+@[simp]
+theorem affineSymmetrySpaceEquiv_symm_apply_val {m d : ℕ} {ℳ : Set (Fin d → ℝ)}
+    (W : symmetrySpace m (homogLiftSet ℳ)) :
+    ((affineSymmetrySpaceEquiv m ℳ).symm W : Matrix (Fin m) (Fin d) ℝ × (Fin m → ℝ)) =
+      (Matrix.of fun i k ↦ W.1 i k.castSucc, fun i ↦ W.1 i (Fin.last d)) := by
+  unfold affineSymmetrySpaceEquiv
+  rfl
 
 private def zeroSnocLinearMap (d : ℕ) :
     (Fin d → ℝ) →ₗ[ℝ] (Fin (d + 1) → ℝ) where

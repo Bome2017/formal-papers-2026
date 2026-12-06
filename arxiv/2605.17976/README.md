@@ -11,8 +11,8 @@ All references below are to the compiled LaTeX source `iclr2026_conference.tex` 
 ### 1. Confidence Parameter $\beta_t(B)$: Missing Cross-Term and Small-$\sigma$ Noise Factor
 
 - **Source locations**:
-  - Appendix A, Lemma 1 (lines 671–685).
-  - Appendix A, Theorem 3 (line 721).
+  - Appendix A, Lemma 1 (`iclr2026_conference.tex:652–685`, inequalities at lines 671–685).
+  - Appendix A, Theorem 3 (`iclr2026_conference.tex:721`).
 - **Source claim**: Lemma 1 first states the linear confidence multiplier
   $$B + R\sqrt{2\bigl(\gamma_{t-1} + 1 + \ln(1/\delta)\bigr)},$$
   and then asserts an equivalence ("Equivalently, defining $\beta_t(B) := B^2 + 2R^2(\gamma_{t-1} + 1 + \ln\frac{1}{\delta})$, we have $|f(x) - \mu_{t-1}(x)| \le \sqrt{\beta_t(B)}\,s_{t-1}(x)$").
@@ -44,7 +44,7 @@ All references below are to the compiled LaTeX source `iclr2026_conference.tex` 
 ### 3. Fixed-Lift Alignment Circularity, Step Size, Unabsoluted $|\lambda|$, and Unshifted Residual UCB
 
 - **Source locations**:
-  - Section 3.4, Theorem 1 (lines 342–376).
+  - Section 3.4, alignment definition and Theorem 1 (lines 340–380).
   - Appendix A, Theorem 3 (lines 707–777).
 - **Mathematical discrepancies**:
   1. **Omitted $|\lambda|$ in conservative radius (lines 364 and 770)**: Section 3.4 line 364 and the proof on line 770 write $B_{\mathrm{out}} = B_0 + \lambda\|g\|_{\mathcal{H}_k}$ instead of $B_0 + |\lambda|\,\|g\|_{\mathcal{H}_k}$ (used at line 726). Without constraining $\lambda \ge 0$, negative $\lambda$ can shrink $B_0 + \lambda\|g\|_{\mathcal{H}_k}$ below $\|f - \mu - \tau\|_{\mathcal{H}_k}$, so the bound need not hold (`exists_neg_lift_unabsoluted_radius_regret_counterexample` gives $\lambda = -1$, $B_0 + \lambda\|g\| = 0$, and linear regret $R_T = \frac{1}{5}T > 0$).
@@ -89,7 +89,6 @@ All mathematical claims of the paper (Sections 3.1–3.4 and Appendix A, plus th
 
 ### Paper Modules (`Papers.arxiv_2605_17976`)
 
-- [`Papers/arxiv_2605_17976.lean`](Papers/arxiv_2605_17976/): Top-level entry module exporting all four paper modules.
 - [`Papers/arxiv_2605_17976/GaussianLift.lean`](Papers/arxiv_2605_17976/GaussianLift.lean): Banach-space Cameron–Martin exponential tilting (`expLinearLift`, `cgf_dual_eq`, `expLinearLift_eq_map_add`, `isGaussian_expLinearLift`, `integral_id_expLinearLift`, `covarianceBilinDual_expLinearLift`, `covarianceOp_expLinearLift`, increment achievability equivalences on `ProbabilityTheory.covarianceOp` and `ProbabilityTheory.cgf`), preference reweighting (`pairwiseSigmoidPref`, `prefPosterior`), region-lifted GP mean shifts (`isMeanCovGaussianProcess_regionalLiftMeasure`, `tilted_gaussianProcessLaw`, `hasLaw_toLp_regionalLiftMeasure`), and confidence calibration (`calibratedGuidanceStrength`, `expectedRegionalLift_calibratedGuidanceStrength`).
 - [`Papers/arxiv_2605_17976/Defs.lean`](Papers/arxiv_2605_17976/Defs.lean): Grid-weighted RKHS preference direction (`rkhsPrefDir`, `norm_rkhsPrefDir_sq`), scaled lift (`rkhsLift`), residual (`residualElement`), pre-lift cosine and radius-normalized alignments (`rkhsCosineAlignment`, `radiusAlignment`), quadratic completion and optimal step contractions (`norm_sub_smul_sq_eq_aligned`, `norm_sub_orthProj_eq`), effective radii (`inRegionRadius`, `conservativeRadius`, `alignedRadiusBound`), confidence parameters (`ucbBetaParam`, `paperBetaParam`), Lifted-GP-UCB acquisition (`liftedUCBScore`, `unshiftedResidualUCBScore`, `IsLiftedGPSelection`), and one-step regret (`instRegret`, `cumRegret`, `instRegret_le_two_mul_gpPostStd`).
 - [`Papers/arxiv_2605_17976/RegretBounds.lean`](Papers/arxiv_2605_17976/RegretBounds.lean): Anytime uniform RKHS confidence bounds (`rkhs_ucb_confidence_bound`), mutual-information and width-sum bounds (`gpSampleInfoGain_eq_sum_sq_gpPostStd`, `width_sum_le_sqrt_div_log`, `width_sum_le_sqrt_of_sigma_le`), deterministic cumulative regret reduction (`cumRegret_lifted_le_ucbBetaParam`), high-probability Lifted-GP-UCB regret bounds (`lifted_gp_ucb_regret_inRegion`, `lifted_gp_ucb_regret_conservative`, `lifted_gp_ucb_regret_misaligned`, `lifted_gp_ucb_regret_aligned_radiusStep`, `lifted_gp_ucb_regret_aligned_orthProj`), and standard GP-UCB comparisons (`liftedRegretBound_alignedRadiusBound_lt`, `liftedRegretBound_conservativeRadius_sub_le`).
@@ -100,7 +99,7 @@ All mathematical claims of the paper (Sections 3.1–3.4 and Appendix A, plus th
 | Paper Location (`iclr2026_conference.tex`, `arXiv:2605.17976v1`) | Lean Declarations (`Papers.arxiv_2605_17976`) |
 |:--- |:--- |
 | Section 3.1 (L168–173): Pairwise sigmoid & adjusted posterior | `pairwiseSigmoidPref`, `prefPosterior`, `prefPosterior_exp`, `prefPosterior_regionLiftPref` |
-| Section 3.2, Proposition 1 (Figure 1, L174–209): Exponential regional lift equals GP mean shift | `regionalFunctional`, `regionLiftPref`, `shiftedGPMean`, `crossCovMatrix`, `regionalLiftMeasure`, `isMeanCovGaussianProcess_regionalLiftMeasure`, `hasLaw_toLp_regionalLiftMeasure`, `expectedRegionalLift_regionalLiftMeasure`, `tilted_gaussianProcessLaw` |
+| Section 3.2, Proposition 1 (L174–207; Figure 1, L265–270): Exponential regional lift equals GP mean shift | `regionalFunctional`, `regionLiftPref`, `shiftedGPMean`, `crossCovMatrix`, `regionalLiftMeasure`, `isMeanCovGaussianProcess_regionalLiftMeasure`, `hasLaw_toLp_regionalLiftMeasure`, `expectedRegionalLift_regionalLiftMeasure`, `tilted_gaussianProcessLaw` |
 | Section 3.2 (L242–261): Confidence-calibrated guidance strength | `calibratedGuidanceStrength`, `variance_regionalFunctional`, `expectedRegionalLift_calibratedGuidanceStrength`, `expectedRegionalLift_calibratedGuidanceStrength_eq_mul_sqrt_variance` |
 | Section 3.4 (L320–348): Lift representation, RKHS norm, alignment | `rkhsPrefDir`, `norm_rkhsPrefDir_sq`, `rkhsLift`, `residualElement`, `rkhsCosineAlignment`, `radiusAlignment` |
 | Section 3.4, Theorem 1 (L350–380): Lifted regret bounds (misaligned & aligned) | `lifted_gp_ucb_regret_misaligned`, `lifted_gp_ucb_regret_misaligned_of_nonneg`, `lifted_gp_ucb_regret_aligned_radiusStep`, `lifted_gp_ucb_regret_aligned_orthProj`, `lifted_gp_ucb_regret_aligned_cosineStep` |

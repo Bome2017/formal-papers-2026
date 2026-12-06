@@ -33,7 +33,7 @@ This module formalizes Section III-A and Remark 1 of `arXiv:2605.00588` in Lean 
 axioms.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix MeasureTheory Metric Module ProbabilityTheory Set TauCeti TauCeti.Probability
   TopologicalSpace Topology
@@ -44,10 +44,10 @@ namespace Papers.arxiv_2605_00588
 /-! ### Part 1: Softplus-Penalized Smooth Polyhedral Projection -/
 
 /-- Temperature-scaled softplus penalty $\mathrm{sftpl}(t) = \log(1 + e^{t/\beta})$. -/
-noncomputable def scaledSoftplus (β t : ℝ) : ℝ := Real.softplus (t / β)
+@[nolint defsWithUnderscore] noncomputable def scaledSoftplus (β t : ℝ) : ℝ := Real.softplus (t / β)
 
 /-- Definitional unfolding of `scaledSoftplus`. -/
-theorem scaledSoftplus_def (β t : ℝ) : scaledSoftplus β t = Real.softplus (t / β) := rfl
+theorem scaledSoftplus_def (β t : ℝ) : scaledSoftplus β t = Real.softplus (t / β) := by rfl
 
 /-- Positivity of `scaledSoftplus`. -/
 theorem scaledSoftplus_pos (β t : ℝ) : 0 < scaledSoftplus β t := Real.softplus_pos (t / β)
@@ -135,6 +135,7 @@ private lemma inner_rowVec_left (G : Matrix (Fin q) ι ℝ) (r : Fin q) (x : Euc
 
 /-- Smooth softplus-penalized quadratic projection objective
 $\frac{1}{2}\|z - w\|^2 + \beta \sum_{r=1}^q \mathrm{sftpl}(G_r z - h_r)^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def softplusPenaltyObj (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) (β : ℝ)
     (w z : EuclideanSpace ℝ ι) : ℝ :=
   (1 / 2 : ℝ) * ‖z - w‖ ^ 2 + β * ∑ r : Fin q, (scaledSoftplus β ((G *ᵥ z.ofLp) r - h r)) ^ 2
@@ -144,9 +145,10 @@ theorem softplusPenaltyObj_def (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) (
     (w z : EuclideanSpace ℝ ι) :
     softplusPenaltyObj G h β w z =
       (1 / 2 : ℝ) * ‖z - w‖ ^ 2 +
-        β * ∑ r : Fin q, (scaledSoftplus β ((G *ᵥ z.ofLp) r - h r)) ^ 2 := rfl
+        β * ∑ r : Fin q, (scaledSoftplus β ((G *ᵥ z.ofLp) r - h r)) ^ 2 := by rfl
 
 /-- Gradient of `softplusPenaltyObj G h β w` with respect to `z`. -/
+@[nolint defsWithUnderscore]
 noncomputable def softplusPenaltyGrad (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) (β : ℝ)
     (w z : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   (z - w) + (2 : ℝ) • ∑ r : Fin q,
@@ -161,9 +163,10 @@ theorem softplusPenaltyGrad_def (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) 
       (z - w) + (2 : ℝ) • ∑ r : Fin q,
         (scaledSoftplus β ((G *ᵥ z.ofLp) r - h r) *
           (Real.exp (((G *ᵥ z.ofLp) r - h r) / β) /
-            (1 + Real.exp (((G *ᵥ z.ofLp) r - h r) / β)))) • WithLp.toLp 2 (G r) := rfl
+            (1 + Real.exp (((G *ᵥ z.ofLp) r - h r) / β)))) • WithLp.toLp 2 (G r) := by rfl
 
 /-- Target-independent monotone gradient map `z ↦ z + ∇_z (penalty(z))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def softplusPenaltyGradMap (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) (β : ℝ)
     (z : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   z + (2 : ℝ) • ∑ r : Fin q,
@@ -178,7 +181,7 @@ theorem softplusPenaltyGradMap_def (G : Matrix (Fin q) ι ℝ) (h : Fin q → �
       z + (2 : ℝ) • ∑ r : Fin q,
         (scaledSoftplus β ((G *ᵥ z.ofLp) r - h r) *
           (Real.exp (((G *ᵥ z.ofLp) r - h r) / β) /
-            (1 + Real.exp (((G *ᵥ z.ofLp) r - h r) / β)))) • WithLp.toLp 2 (G r) := rfl
+            (1 + Real.exp (((G *ᵥ z.ofLp) r - h r) / β)))) • WithLp.toLp 2 (G r) := by rfl
 
 /-- Decomposition `softplusPenaltyGrad G h β w z = softplusPenaltyGradMap G h β z - w`. -/
 theorem softplusPenaltyGrad_eq_gradMap_sub (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) (β : ℝ)
@@ -346,6 +349,7 @@ theorem existsUnique_isMinOn_softplusPenaltyObj (G : Matrix (Fin q) ι ℝ) (h :
   exact (sub_eq_zero.mp (norm_eq_zero.mp hnorm_zero)).symm
 
 /-- Smooth softplus-penalized polyhedral projection $x^{(\beta)}(w)$ solving Eq. (6). -/
+@[nolint defsWithUnderscore]
 noncomputable def softplusProj (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) {β : ℝ} (hβ : 0 < β)
     (w : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   Classical.choose (existsUnique_isMinOn_softplusPenaltyObj G h hβ w).exists
@@ -606,7 +610,7 @@ theorem contDiff_softplusProj (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) {�
 
 /-- Smoothed parametric follower response
 $x^{(\beta)}(y) = \mathrm{softplusProj}\ G\ h\ h\beta\ (\Theta_A y - \Theta_b)$. -/
-noncomputable def smoothParamResponse {T : ℕ}
+@[nolint defsWithUnderscore] noncomputable def smoothParamResponse {T : ℕ}
     (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) {β : ℝ} (hβ : 0 < β)
     (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι)
     (y : TariffSpace T) : EuclideanSpace ℝ ι :=
@@ -616,7 +620,7 @@ noncomputable def smoothParamResponse {T : ℕ}
 theorem smoothParamResponse_def {T : ℕ}
     (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) {β : ℝ} (hβ : 0 < β)
     (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι) (y : TariffSpace T) :
-    smoothParamResponse G h hβ Θ_A Θ_b y = softplusProj G h hβ (eucLin Θ_A y - Θ_b) := rfl
+    smoothParamResponse G h hβ Θ_A Θ_b y = softplusProj G h hβ (eucLin Θ_A y - Θ_b) := by rfl
 
 /-- Real-analytic (`ContDiff ℝ ω`) smoothness of `smoothParamResponse`. -/
 theorem contDiff_smoothParamResponse {T : ℕ}
@@ -626,7 +630,7 @@ theorem contDiff_smoothParamResponse {T : ℕ}
   (contDiff_softplusProj G h hβ).comp ((eucLin Θ_A).contDiff.sub contDiff_const)
 
 /-- Smooth Stackelberg leader objective $\tilde{J}_0(y) = J_0(y, x^{(\beta)}(y))$ in Eq. (6). -/
-noncomputable def smoothLeaderObj {T : ℕ} [DecidableEq ι]
+@[nolint defsWithUnderscore] noncomputable def smoothLeaderObj {T : ℕ} [DecidableEq ι]
     (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) {β : ℝ} (hβ : 0 < β)
     (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι)
     (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ) (μ lam yBar : ℝ)
@@ -640,7 +644,7 @@ theorem smoothLeaderObj_def {T : ℕ} [DecidableEq ι]
     (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ) (μ lam yBar : ℝ)
     (y : TariffSpace T) :
     smoothLeaderObj G h hβ Θ_A Θ_b A Λ μ lam yBar y =
-      leaderObj A Λ μ lam yBar y (smoothParamResponse G h hβ Θ_A Θ_b y) := rfl
+      leaderObj A Λ μ lam yBar y (smoothParamResponse G h hβ Θ_A Θ_b y) := by rfl
 
 /-- Real-analytic (`ContDiff ℝ ω`) smoothness of `smoothLeaderObj`. -/
 theorem contDiff_smoothLeaderObj {T : ℕ} [DecidableEq ι]

@@ -98,6 +98,7 @@ private lemma tendsto_rampAlpha : Tendsto rampAlpha atTop (𝓝 0) := by
 /-- Continuous uniformly bounded (`|d(t)| ≤ 2`) disturbance on `ℝ` with slopes
 `2^(k + 4)` on `[2k, 2k + 2^(-(k+2))]` and `[2k + 1, 2k + 1 + 2^(-(k+2))]`, hence not uniformly
 Lipschitz on `[0, ∞)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonLipDisturbance (t : ℝ) : ℝ :=
   if t < 0 then 2
   else
@@ -136,7 +137,7 @@ theorem nonLipDisturbance_abs_le (t : ℝ) : |nonLipDisturbance t| ≤ 2 := by
 
 private lemma nonLipDisturbance_isUniformlyBoundedFrom (t₀ : ℝ) :
     IsUniformlyBoundedFrom t₀ nonLipDisturbance :=
-  ⟨2, by norm_num, fun t _ ↦ nonLipDisturbance_abs_le t⟩
+  (isUniformlyBoundedFrom_iff ..).2 ⟨2, by norm_num, fun t _ ↦ nonLipDisturbance_abs_le t⟩
 
 private lemma nonLipDisturbance_eq_Iic_zero {t : ℝ} (ht : t ≤ 0) :
     nonLipDisturbance t = 2 := by
@@ -843,7 +844,8 @@ theorem nonLipDisturbance_eq22_counterexample :
         -((-Real.exp (-t / ε) *
           ∫ τ in (0 : ℝ)..t, Real.exp (τ / ε) * nonLipDisturbance τ) / ε))
     have hnorm : IsNormalFormTrajectory section5A₀ section5B₀ section5A₁ section5B₁ section5Kp
-        u nonLipDisturbance 0 (fun _ ↦ 0) (fun _ ↦ 0) := fun t _ ↦
+        u nonLipDisturbance 0 (fun _ ↦ 0) (fun _ ↦ 0) :=
+      (isNormalFormTrajectory_iff ..).2 fun t _ ↦
       ⟨(hasDerivAt_const t (0 : EuclideanSpace ℝ (Fin 1))).congr_deriv
           (by simp [scalarToEuclid_zero]),
         (hasDerivAt_const t (0 : ℝ)).congr_deriv (by simp [u, section5Kp_def])⟩
@@ -987,7 +989,7 @@ theorem nonLipDisturbance_closedLoop_counterexample :
     ring
   have hηHat_z : Tendsto ηHat atTop (𝓝 0) := by
     have hsc : Continuous (scalarToEuclid : ℝ → EuclideanSpace ℝ (Fin 1)) :=
-      continuous_induced_rng.2 (continuous_pi fun _ ↦ continuous_id)
+      continuous_scalarToEuclid
     have ht := hsc.tendsto 0
     rw [scalarToEuclid_zero] at ht
     refine (ht.comp hηHat0_z).congr fun t ↦ ?_
@@ -1050,7 +1052,7 @@ theorem nonLipDisturbance_closedLoop_counterexample :
     have hy_c : ContinuousOn y (Ici 0) := pY.continuous.comp_continuousOn hinc.1
     have hZ_c : ContinuousOn Z (Ici 0) := pZ.continuous.comp_continuousOn hinc.1
     have hsc : Continuous (scalarToEuclid : ℝ → EuclideanSpace ℝ (Fin 1)) :=
-      continuous_induced_rng.2 (continuous_pi fun _ ↦ continuous_id)
+      continuous_scalarToEuclid
     have hηHat_c : ContinuousOn ηHat (Ici 0) :=
       (hZ_c.add ((matCLM section5ObserverGain).continuous.comp_continuousOn
         (hsc.comp_continuousOn hy_c))).congr fun s hs ↦ hηHat_eq s hs

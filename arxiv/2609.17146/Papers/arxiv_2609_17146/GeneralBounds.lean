@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Giacomo Como, Fabio Fagnani, Stephane
-   Durand, "Intervention problems in the Linear Threshold Model: a general formulation and new
-   results", arXiv:2609.17146, https://arxiv.org/abs/2609.17146. Original paper copyright (c)
+   Adapted (AI-generated Lean 4 formalization) from: Giacomo Como, Stephane Durand, Fabio
+   Fagnani, "Intervention problems in the Linear Threshold Model: a general formulation and new
+   results", arXiv:2609.17146v1, https://arxiv.org/abs/2609.17146. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -125,12 +125,12 @@ with low degree-scaled thresholds, and zero-cost optimal cascades on directed ac
 ## Formalization Notes
 
 - **Statement discrepancies in Proposition 4.2(2) and Proposition 4.4 ("Moreover" clause)**:
-  Definition 4.1 (`\label{sigma-neigh}`, lines 396–398) imposes `\sigma_t \in \bigcup_{s < t}
+  Definition 4.1 (Eq. `(4.6)`, lines 396–398) imposes `\sigma_t \in \bigcup_{s < t}
   N^-_{\sigma_s}` only after the first `q_{\mathcal{G}}` steps, leaving the initial
   `q_{\mathcal{G}}` sink-component representatives unconstrained within their sink components (as
   in line 407). However, the proof of Proposition 4.2(2) on line 410 identifies the sum over
   `t \le q` with `\rho = \sum_{k=1}^q \min_{i \in \mathcal{S}_k} \theta_i w_i`, and the "Moreover"
-  clause of Proposition 4.4 (`\label{prop:special}`, line 455) similarly asserts that *any*
+  clause of Proposition 4.4 (Eq. `(4.7)`, line 455) similarly asserts that *any*
   `\mathcal{G}`-greedy permutation achieves cost `\rho` and is optimal. Both conclusions require
   the initial `q_{\mathcal{G}}` entries to minimize `\theta_i w_i` within each sink component
   (matching `w_1 \theta_1 = \min_i \{w_i \theta_i\}` in Section 5.1, line 567). On
@@ -153,7 +153,7 @@ with low degree-scaled thresholds, and zero-cost optimal cascades on directed ac
   `lcisOptimalCost_eq_zero_of_isAcyclic`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_17146
 
@@ -274,6 +274,7 @@ section SinkComponentsAndIndices
 variable {n : ℕ}
 
 /-- The finite set of sink strongly connected components of `W.supportDigraph`. -/
+@[expose]
 noncomputable def sinkSCCFinset (W : Matrix (Fin n) (Fin n) ℝ) : Finset (W.supportDigraph).SCC :=
   (Set.toFinite {C : (W.supportDigraph).SCC | C.IsSink}).toFinset
 
@@ -293,7 +294,7 @@ theorem sinkSCCFinset_nonempty (hn : 0 < n) (W : Matrix (Fin n) (Fin n) ℝ) :
   exact ⟨S, mem_sinkSCCFinset_iff.mpr hS⟩
 
 /-- The number `q_𝒢` of sink strongly connected components of `W.supportDigraph`. -/
-noncomputable def sinkCount (W : Matrix (Fin n) (Fin n) ℝ) : ℕ := (sinkSCCFinset W).card
+@[expose] noncomputable def sinkCount (W : Matrix (Fin n) (Fin n) ℝ) : ℕ := (sinkSCCFinset W).card
 
 /-- Definitional unfolding of `sinkCount`. -/
 theorem sinkCount_def (W : Matrix (Fin n) (Fin n) ℝ) : sinkCount W = (sinkSCCFinset W).card := rfl
@@ -312,7 +313,7 @@ theorem sinkCount_pos (hn : 0 < n) (W : Matrix (Fin n) (Fin n) ℝ) : 0 < sinkCo
   (sinkSCCFinset_nonempty hn W).card_pos
 
 /-- Aggregate minimum sink-activation cost `ρ = ∑_{C ∈ sinkSCCFinset W} min_{i ∈ C} (θ_i w_i)`. -/
-noncomputable def sinkMinCost (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def sinkMinCost (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ) : ℝ :=
   ∑ C ∈ sinkSCCFinset W, C.finset.inf' C.finset_nonempty (fun i ↦ θ i * W.outWeight i)
 
 /-- Definitional unfolding of `sinkMinCost`. -/
@@ -329,6 +330,7 @@ theorem sinkMinCost_nonneg {W : Matrix (Fin n) (Fin n) ℝ} (hW : W.IsNonnegWeig
 
 /-- The finite set of ordered pairs `(i, j) : Fin n × Fin n` with strictly positive weight
 `0 < W i j`. -/
+@[expose]
 noncomputable def posWeightFinset (W : Matrix (Fin n) (Fin n) ℝ) : Finset (Fin n × Fin n) :=
   (Set.toFinite {p : Fin n × Fin n | 0 < W p.1 p.2}).toFinset
 
@@ -343,7 +345,7 @@ theorem mem_posWeightFinset_iff {W : Matrix (Fin n) (Fin n) ℝ} {p : Fin n × F
 
 /-- The minimum strictly positive entry `w` of `W`, defaulting to `0` when `W` has no positive
 entries. -/
-noncomputable def minPosWeight (W : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
+@[expose] noncomputable def minPosWeight (W : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   if h : (posWeightFinset W).Nonempty then (posWeightFinset W).inf' h (fun p ↦ W p.1 p.2) else 0
 
 /-- Definitional unfolding of `minPosWeight`. -/
@@ -394,6 +396,7 @@ theorem minPosWeight_eq_one_of_isUnweightedMatrix {W : Matrix (Fin n) (Fin n) �
 /-- Predicate characterizing a set `vStar` of sink-component minimizers `𝒱* = {i*_1, …, i*_q}`:
 every element of `vStar` lies in a sink SCC of `W.supportDigraph`, each sink SCC contains a unique
 representative in `vStar`, and each representative minimizes `θ i * W.outWeight i` over its SCC. -/
+@[expose]
 def IsSinkMinimizerSet (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (vStar : Finset (Fin n)) : Prop :=
   (∀ i ∈ vStar, (W.supportDigraph.toSCC i).IsSink) ∧
@@ -471,6 +474,7 @@ private lemma IsSinkMinimizerSet.sum_comp_eq {W : Matrix (Fin n) (Fin n) ℝ} {�
 
 /-- Choice-free upper LCIS cost bound `C^{max}(𝒢, θ)` refined by sink strongly connected
 components and the minimum positive weight `minPosWeight W`. -/
+@[expose]
 noncomputable def lcisCostMax (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ) : ℝ :=
   sinkMinCost W θ +
     ((∑ i, max 0 (θ i * W.outWeight i - minPosWeight W)) -
@@ -488,6 +492,7 @@ theorem lcisCostMax_def (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ) :
 
 /-- Choice-free lower LCIS cost bound `C^{min}(𝒢, θ)` refined by sink strongly connected
 components and `maxActivatedWeight W`. -/
+@[expose]
 noncomputable def lcisCostMin (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ) : ℝ :=
   sinkMinCost W θ + max 0 (((∑ i, θ i * W.outWeight i) - sinkMinCost W θ) - maxActivatedWeight W)
 
@@ -535,6 +540,7 @@ variable {n : ℕ}
 /-- An activation permutation `σ` is greedy for `W` if every agent after the first `sinkCount W`
 positions has a positive-weight outgoing arc in `W.supportDigraph` to some strictly earlier agent
 in `σ`. -/
+@[expose]
 def IsGreedyPerm (W : Matrix (Fin n) (Fin n) ℝ) (σ : Equiv.Perm (Fin n)) : Prop :=
   ∀ t : Fin n, sinkCount W ≤ (t : ℕ) → ∃ s : Fin n, s < t ∧ (W.supportDigraph).Adj (σ t) (σ s)
 
@@ -667,6 +673,7 @@ theorem IsGreedyPerm.one_le_activatedWeight_of_le_of_isUnweightedMatrix
 
 /-- A greedy permutation `σ` is sink-minimizing for `(W, θ)` if each of its initial `sinkCount W`
 agents minimizes `θ j * W.outWeight j` across its sink strongly connected component. -/
+@[expose]
 def IsSinkMinimizingGreedyPerm (W : Matrix (Fin n) (Fin n) ℝ) (θ : Fin n → ℝ)
     (σ : Equiv.Perm (Fin n)) : Prop :=
   IsGreedyPerm W σ ∧

@@ -57,13 +57,13 @@ closedness characterizations of Conditions `(D)` and `(D^*)`.
 * Weak/Mackey topologies and products: `SeparatedDualPair.weakTopology`,
   `SeparatedDualPair.isCompatibleTopology_iff`, `SeparatedDualPair.weakTopology_prod_eq`,
   `realSeparatedDualPair_weakTopology_eq`.
-* `\label{adjoint}`: `ConicLP.continuous_weak_A`, `ConicLP.continuous_weak_A_adj`,
+* Eq. (6.1): `ConicLP.continuous_weak_A`, `ConicLP.continuous_weak_A_adj`,
   `existsUnique_weak_adjoint`, `continuous_weak_iff_exists_adjoint`.
 * Semicontinuity and epigraph/hypograph closedness:
   `ConicLP.lowerSemicontinuous_weak_perturbedDualVal`,
   `ConicLP.upperSemicontinuous_weak_perturbedPrimalVal`, `ConicLP.isClosed_weak_epigraphN`,
   `ConicLP.isClosed_weak_hypographM`.
-* `\label{lemmathesetHN}` and Condition `(D)`/`(D^*)` characterizations:
+* Theorem 6.1 and Condition `(D)`/`(D^*)` characterizations:
   `ConicLP.closure_primalEpigraphH_eq_of_isCompatibleTopology`,
   `ConicLP.closure_weak_primalEpigraphH_eq_epigraphN`,
   `ConicLP.conditionD_iff_isClosed_of_isCompatibleTopology`,
@@ -257,12 +257,12 @@ theorem yxReal_weakTopology_eq :
 
 /-- In any conic linear program, `A : X →ₗ[ℝ] Z` is `σ(X, Y)`–`σ(Z, W)` continuous. -/
 theorem continuous_weak_A : @Continuous X Z lp.xy.weakTopology lp.zw.weakTopology lp.A :=
-  (continuous_weak_iff_exists_adjoint lp.xy lp.zw lp.A).mpr ⟨lp.A_adj, lp.adjoint_spec⟩
+  (continuous_weak_iff_exists_adjoint lp.xy lp.zw lp.A).mpr ⟨lp.adjoint, lp.adjoint_spec⟩
 
-/-- In any conic linear program, `A_adj : W →ₗ[ℝ] Y` is `σ(W, Z)`–`σ(Y, X)` continuous. -/
+/-- In any conic linear program, `adjoint : W →ₗ[ℝ] Y` is `σ(W, Z)`–`σ(Y, X)` continuous. -/
 theorem continuous_weak_A_adj :
-    @Continuous W Y lp.zw.flip.weakTopology lp.xy.flip.weakTopology lp.A_adj :=
-  (continuous_weak_iff_exists_adjoint lp.zw.flip lp.xy.flip lp.A_adj).mpr
+    @Continuous W Y lp.zw.flip.weakTopology lp.xy.flip.weakTopology lp.adjoint :=
+  (continuous_weak_iff_exists_adjoint lp.zw.flip lp.xy.flip lp.adjoint).mpr
     ⟨lp.A, fun w x ↦ (lp.adjoint_spec x w).symm⟩
 
 /-! ### Weak semicontinuity of `v_D`, `v_P` and weak closedness of `\mathcal{N}`, `\mathcal{M}` -/

@@ -61,18 +61,17 @@ KV-Cache Compression"* (`arXiv:2607.09683v1`).
 
 From `kvcache_compression_benchmark.tex` (`arXiv:2607.09683v1`):
 
-- Section 2 (`\label{sec:background}`, lines 209–216): empirical covariance
+- Section 2 (Background, lines 209–216): empirical covariance
   $C_K = K_{\mathrm{cal}}^\top K_{\mathrm{cal}} / n_{\mathrm{cal}}$ (`empCov`) and participation
   ratio $d_{\mathrm{eff}} = \mathrm{round}(\mathrm{tr}(C)^2 / \|C\|_F^2)$ (`participationRatio`,
   `participationRatioMat`, `effectiveDim`).
-- Section 3.1 (Table `\label{tab:regimes}`, lines 282–288; Table `\label{tab:regimes_v}`,
-  lines 622–627): synthetic regimes `unit_sphere`, `fattail`, `lowrank_steep`, and
-  `lowrank_misalign`.
-- Section 7 (`\label{sec:calibration}`, lines 501–579): spurious eigenvalue sensitivity, spectral
-  gap criterion $\lambda_{k-1} / \lambda_k > \gamma$ with $\gamma = 10$ (`hasSpectralGap`,
-  `spectralGapDim`, `calibration_spurious_eig_witness`, `calibration_spurious_eig_128_witness`),
-  and the `lowrank_steep` participation ratio `PR = 3` (`lowrankSteepSpectrum`,
-  `participationRatio_lowrankSteepSpectrum`).
+- Section 3.1 (Table 1, lines 282–288; Section 8, Table 4, lines 622–627): synthetic regimes
+  `unit_sphere`, `fattail`, `lowrank_steep`, and `lowrank_misalign`.
+- Section 7 (Results IV: Eigenvalue Sensitivity in SQ Calibration, lines 502–579): spurious
+  eigenvalue sensitivity, spectral gap criterion $\lambda_{k-1} / \lambda_k > \gamma$ with
+  $\gamma = 10$ (`hasSpectralGap`, `spectralGapDim`, `calibration_spurious_eig_witness`,
+  `calibration_spurious_eig_128_witness`), and the `lowrank_steep` participation ratio `PR = 3`
+  (`lowrankSteepSpectrum`, `participationRatio_lowrankSteepSpectrum`).
 - Section 8 and Section 8.1 (lines 654–700 and 746–798): `fattail` Student-$t(\nu = 3)$
   heavy-tail non-integrability (`fattail_mean_zero`, `fattail_variance_eq_three`,
   `fattail_not_integrable_cube_fourth`, `fattail_not_integrable_exp_mul`), orthogonal subspace
@@ -95,7 +94,7 @@ From `kvcache_compression_benchmark.tex` (`arXiv:2607.09683v1`):
   $\le d_{\mathrm{eff}}^{\max}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_09683
 
@@ -107,13 +106,14 @@ section EmpiricalCovariance
 
 /-- Empirical covariance matrix `C = (1 / nCal) • (Kcalᵀ * Kcal)` computed from `nCal`
 calibration token vectors in `ℝ^d`. On `nCal = 0`, totalized inversion yields `0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empCov {nCal d : ℕ} (Kcal : Matrix (Fin nCal) (Fin d) ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   (nCal : ℝ)⁻¹ • (Kcalᵀ * Kcal)
 
 /-- Definitional expansion of `empCov`. -/
 lemma empCov_def {nCal d : ℕ} (Kcal : Matrix (Fin nCal) (Fin d) ℝ) :
-    empCov Kcal = (nCal : ℝ)⁻¹ • (Kcalᵀ * Kcal) := rfl
+    empCov Kcal = (nCal : ℝ)⁻¹ • (Kcalᵀ * Kcal) := by rfl
 
 @[simp, grind =]
 lemma empCov_apply {nCal d : ℕ} (Kcal : Matrix (Fin nCal) (Fin d) ℝ) (i j : Fin d) :
@@ -205,29 +205,31 @@ section ParticipationRatio
 
 /-- Participation ratio `(∑ k, lam k) ^ 2 / ∑ k, (lam k) ^ 2` of a finite spectrum `lam`.
 Totalized to `0` when all `lam k = 0` (or `d = 0`). -/
-noncomputable def participationRatio {d : ℕ} (lam : Fin d → ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def participationRatio {d : ℕ} (lam : Fin d → ℝ) : ℝ :=
   (∑ k, lam k) ^ 2 / ∑ k, (lam k) ^ 2
 
 /-- Matrix participation ratio `(C.trace) ^ 2 / ‖C‖ ^ 2` using the Frobenius norm.
 Totalized to `0` when `C = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def participationRatioMat {d : ℕ} (C : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   C.trace ^ 2 / ‖C‖ ^ 2
 
 /-- Rounded effective dimension `round (participationRatioMat C)` in `ℤ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def effectiveDim {d : ℕ} (C : Matrix (Fin d) (Fin d) ℝ) : ℤ :=
   round (participationRatioMat C)
 
 /-- Definitional expansion of `participationRatio`. -/
 lemma participationRatio_def {d : ℕ} (lam : Fin d → ℝ) :
-    participationRatio lam = (∑ k, lam k) ^ 2 / ∑ k, (lam k) ^ 2 := rfl
+    participationRatio lam = (∑ k, lam k) ^ 2 / ∑ k, (lam k) ^ 2 := by rfl
 
 /-- Definitional expansion of `participationRatioMat`. -/
 lemma participationRatioMat_def {d : ℕ} (C : Matrix (Fin d) (Fin d) ℝ) :
-    participationRatioMat C = C.trace ^ 2 / ‖C‖ ^ 2 := rfl
+    participationRatioMat C = C.trace ^ 2 / ‖C‖ ^ 2 := by rfl
 
 /-- Definitional expansion of `effectiveDim`. -/
 lemma effectiveDim_def {d : ℕ} (C : Matrix (Fin d) (Fin d) ℝ) :
-    effectiveDim C = round (participationRatioMat C) := rfl
+    effectiveDim C = round (participationRatioMat C) := by rfl
 
 @[simp, grind =]
 lemma participationRatio_zero_dim (lam : Fin 0 → ℝ) :
@@ -477,8 +479,11 @@ section LowrankSteep
 
 /-- Exponentially decaying rank-4 eigenvalue spectrum `![1, 1 / 2, 1 / 4, 1 / 8]` from the
 `lowrank_steep` regime (ratio `8`, base `2`). -/
-noncomputable def lowrankSteepSpectrum : Fin 4 → ℝ :=
+@[nolint defsWithUnderscore] noncomputable def lowrankSteepSpectrum : Fin 4 → ℝ :=
   ![1, 1 / 2, 1 / 4, 1 / 8]
+
+/-- Definitional expansion of `lowrankSteepSpectrum`. -/
+lemma lowrankSteepSpectrum_def : lowrankSteepSpectrum = ![1, 1 / 2, 1 / 4, 1 / 8] := by rfl
 
 /-- All four eigenvalues of `lowrankSteepSpectrum` are strictly positive. -/
 theorem lowrankSteepSpectrum_pos (k : Fin 4) : 0 < lowrankSteepSpectrum k := by
@@ -503,7 +508,7 @@ theorem participationRatio_lowrankSteepSpectrum :
 
 /-- Explicit `4 × 4` calibration matrix realizing `empCov lowrankSteepCal = diagonal
 lowrankSteepSpectrum`. -/
-noncomputable def lowrankSteepCal : Matrix (Fin 4) (Fin 4) ℝ :=
+@[nolint defsWithUnderscore] noncomputable def lowrankSteepCal : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.diagonal ![2, √2, 1, 1 / √2]
 
 /-- The empirical covariance of `lowrankSteepCal` equals `Matrix.diagonal lowrankSteepSpectrum`,
@@ -564,13 +569,13 @@ section SpectralGap
 /-- Spectral-gap predicate at index `k` (`1 ≤ k < d`): the consecutive ratio test
 `γ * lam k < lam (k - 1)`, which avoids division by zero and agrees with `lam (k - 1) / lam k > γ`
 whenever `0 < lam k`. -/
-def hasSpectralGap {d : ℕ} (lam : Fin d → ℝ) (γ : ℝ) (k : ℕ) : Prop :=
+@[nolint defsWithUnderscore] def hasSpectralGap {d : ℕ} (lam : Fin d → ℝ) (γ : ℝ) (k : ℕ) : Prop :=
   ∃ (_ : 1 ≤ k) (hk : k < d), γ * lam ⟨k, hk⟩ < lam ⟨k - 1, by omega⟩
 
 /-- Definitional expansion of `hasSpectralGap`. -/
 lemma hasSpectralGap_def {d : ℕ} (lam : Fin d → ℝ) (γ : ℝ) (k : ℕ) :
     hasSpectralGap lam γ k =
-      (∃ (_ : 1 ≤ k) (hk : k < d), γ * lam ⟨k, hk⟩ < lam ⟨k - 1, by omega⟩) := rfl
+      (∃ (_ : 1 ≤ k) (hk : k < d), γ * lam ⟨k, hk⟩ < lam ⟨k - 1, by omega⟩) := by rfl
 
 /-- Characterization of `hasSpectralGap` when `1 ≤ k` and `k < d`. -/
 lemma hasSpectralGap_iff {d : ℕ} (lam : Fin d → ℝ) (γ : ℝ) {k : ℕ}
@@ -587,6 +592,7 @@ theorem hasSpectralGap_iff_div_gt {d : ℕ} (lam : Fin d → ℝ) (γ : ℝ) {k 
 
 /-- Spectral-gap effective dimension: the largest `m ≤ min d cap` such that no spectral gap
 occurs before `m`, i.e., `lam ⟨k - 1, _⟩ ≤ γ * lam ⟨k, _⟩` for all `1 ≤ k < m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def spectralGapDim {d : ℕ} (lam : Fin d → ℝ) (γ : ℝ) (cap : ℕ) : ℕ :=
   sSup {m : ℕ | m ≤ min d cap ∧
     ∀ (k : ℕ) (hk : k < d), 1 ≤ k → k < m → lam ⟨k - 1, by omega⟩ ≤ γ * lam ⟨k, hk⟩}
@@ -595,7 +601,7 @@ noncomputable def spectralGapDim {d : ℕ} (lam : Fin d → ℝ) (γ : ℝ) (cap
 lemma spectralGapDim_def {d : ℕ} (lam : Fin d → ℝ) (γ : ℝ) (cap : ℕ) :
     spectralGapDim lam γ cap =
       sSup {m : ℕ | m ≤ min d cap ∧
-        ∀ (k : ℕ) (hk : k < d), 1 ≤ k → k < m → lam ⟨k - 1, by omega⟩ ≤ γ * lam ⟨k, hk⟩} := rfl
+        ∀ (k : ℕ) (hk : k < d), 1 ≤ k → k < m → lam ⟨k - 1, by omega⟩ ≤ γ * lam ⟨k, hk⟩} := by rfl
 
 /-- `spectralGapDim` never exceeds `min d cap`. -/
 theorem spectralGapDim_le_cap {d : ℕ} (lam : Fin d → ℝ) (γ : ℝ) (cap : ℕ) :

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziheng Zhang, Dhivya Dharshini Kannan, Wei
    Zhang, "SLAB: Time-Lag-Aware Deep Reinforcement Learning for Flexible Job-Shop Scheduling in
-   PPVC Module Factories", arXiv:2607.11725 (v1), https://arxiv.org/abs/2607.11725. Original
+   PPVC Module Factories", arXiv:2607.11725 (v2), https://arxiv.org/abs/2607.11725. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Flexible Job-Shop Scheduling With Post-Operation Time-Lags (FJSP-TL)
 
 This module formalizes the mathematical problem formulation, constructive rollout dynamics,
-right-shift schedule repair, and Gantt separation example from `arXiv:2607.11725v1` under
+right-shift schedule repair, and Gantt separation example from `arXiv:2607.11725v2` under
 standard Lean axioms:
 
 1. **FJSP-TL instances and schedules (`FJSPInstance`, `Operation`, `Schedule`)**:
@@ -47,50 +47,49 @@ standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2607.11725».FJSPInstance`: flexible job-shop instance with post-operation lags and
+- `Papers.arxiv_2607_11725.FJSPInstance`: flexible job-shop instance with post-operation lags and
   categorical operation/station type indices.
-- `Papers.«arxiv-2607.11725».Operation`: sigma type `(i : Fin n) × Fin (inst.opCount i)` of all
+- `Papers.arxiv_2607_11725.Operation`: sigma type `(i : Fin n) × Fin (inst.opCount i)` of all
   operations across modules.
-- `Papers.«arxiv-2607.11725».Schedule`: station and start-time assignment for an `FJSPInstance`.
-- `Papers.«arxiv-2607.11725».Schedule.completionTime`,
-  `Papers.«arxiv-2607.11725».Schedule.jobCompletion`,
-  `Papers.«arxiv-2607.11725».Schedule.makespan`,
-  `Papers.«arxiv-2607.11725».Schedule.stationMakespan`: operation, module, factory, and per-station
+- `Papers.arxiv_2607_11725.Schedule`: station and start-time assignment for an `FJSPInstance`.
+- `Papers.arxiv_2607_11725.Schedule.completionTime`,
+  `Papers.arxiv_2607_11725.Schedule.jobCompletion`,
+  `Papers.arxiv_2607_11725.Schedule.makespan`,
+  `Papers.arxiv_2607_11725.Schedule.stationMakespan`: operation, module, factory, and per-station
   completion metrics.
-- `Papers.«arxiv-2607.11725».Schedule.SatisfiesLagPrecedence`,
-  `Papers.«arxiv-2607.11725».Schedule.SatisfiesMachineCapacity`,
-  `Papers.«arxiv-2607.11725».Schedule.IsFeasible`: FJSP-TL feasibility predicates.
-- `Papers.«arxiv-2607.11725».Schedule.IsInflatedFeasible`,
-  `Papers.«arxiv-2607.11725».Schedule.IsInflatedFeasible.isFeasible`: processing-time inflation
+- `Papers.arxiv_2607_11725.Schedule.SatisfiesLagPrecedence`,
+  `Papers.arxiv_2607_11725.Schedule.SatisfiesMachineCapacity`,
+  `Papers.arxiv_2607_11725.Schedule.IsFeasible`: FJSP-TL feasibility predicates.
+- `Papers.arxiv_2607_11725.Schedule.IsInflatedFeasible`,
+  `Papers.arxiv_2607_11725.Schedule.IsInflatedFeasible.isFeasible`: processing-time inflation
   model `p + ℓ` and its implication of FJSP-TL feasibility.
-- `Papers.«arxiv-2607.11725».ganttInstance`,
-  `Papers.«arxiv-2607.11725».ganttJobBlockingSchedule_strict_saving`: concrete two-module,
+- `Papers.arxiv_2607_11725.ganttInstance`,
+  `Papers.arxiv_2607_11725.ganttJobBlockingSchedule_strict_saving`: concrete two-module,
   two-station Gantt chart separation witness.
-- `Papers.«arxiv-2607.11725».RolloutState`,
-  `Papers.«arxiv-2607.11725».RolloutState.step`,
-  `Papers.«arxiv-2607.11725».RolloutState.isFeasible_of_complete`: constructive episode state and
+- `Papers.arxiv_2607_11725.RolloutState`,
+  `Papers.arxiv_2607_11725.RolloutState.step`,
+  `Papers.arxiv_2607_11725.RolloutState.isFeasible_of_complete`: constructive episode state and
   feasibility soundness of lag-aware rollouts.
-- `Papers.«arxiv-2607.11725».rightShiftRepair`,
-  `Papers.«arxiv-2607.11725».isFeasible_rightShiftRepair`: frozen-assignment right-shift repair
+- `Papers.arxiv_2607_11725.rightShiftRepair`,
+  `Papers.arxiv_2607_11725.isFeasible_rightShiftRepair`: frozen-assignment right-shift repair
   along a topological machine-order trace.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.11725v1`), Section III-A:
-  `\label{eq:lagprec}` (`Schedule.SatisfiesLagPrecedence`),
-  `\label{eq:capacity}` (`Schedule.SatisfiesMachineCapacity`, `Schedule.IsFeasible`), and factory
-  makespan `C_{\max}` (`Schedule.makespan`).
-- `figures/fig_gantt_semantics.tex` (`\label{fig:gantt}`):
+- `main.tex` (`arXiv:2607.11725v2`), Section III-A:
+  Equation (1) (`Schedule.SatisfiesLagPrecedence`), Equation (2)
+  (`Schedule.SatisfiesMachineCapacity`, `Schedule.IsFeasible`), and factory makespan `C_{\max}`
+  (`Schedule.makespan`).
+- `fig_gantt_semantics.tex` (`Figure 2`, `main.tex:385–395`):
   `ganttInstance`, `ganttInflatedSchedule`, `ganttJobBlockingSchedule`, and
   `ganttJobBlockingSchedule_strict_saving`.
-- `sections/alg_rollout.tex` (`\label{alg:rollout}`) and
-  Section IV-B (`\label{sec:dynamics}`): `RolloutState`, `RolloutState.step`, and
-  `RolloutState.isFeasible_of_complete`.
-- `main.tex`, Sections I, IV-E, and VI-F: `rightShiftRepair` and
+- `alg_rollout.tex` (`Algorithm 1`) and `main.tex`, Section IV-A (`Equation (3)`): `RolloutState`,
+  `RolloutState.step`, and `RolloutState.isFeasible_of_complete`.
+- `main.tex`, Sections III-B, V-D, and VI-D: `rightShiftRepair` and
   `isFeasible_rightShiftRepair`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_11725
 
@@ -133,6 +132,7 @@ variable {n m nOpTypes nStationTypes : ℕ}
 
 /-- Minimum compatible processing duration `\min_{k ∈ \mathcal{M}_{i,j}} p_{i,j,k}` of operation
 `O_{i,j}`. -/
+@[expose]
 noncomputable def minProcTime (i : Fin n) (j : Fin (inst.opCount i)) : ℝ :=
   (inst.eligible i j).inf' (inst.eligible_nonempty i j) (inst.procTime i j)
 
@@ -155,6 +155,7 @@ theorem minProcTime_nonneg (i : Fin n) (j : Fin (inst.opCount i)) :
   exact inst.procTime_nonneg i j k
 
 /-- Total number of operations `\sum_i n_i` across all modules in the instance. -/
+@[expose]
 def totalOps : ℕ :=
   ∑ i : Fin n, inst.opCount i
 
@@ -165,6 +166,7 @@ theorem card_operation : Fintype.card (Operation inst) = inst.totalOps := by
 
 /-- Positive time-scale transformation multiplying all processing durations and post-operation
 lags by a common scalar `α ≥ 0` (zero-preserving, with no additive shift). -/
+@[expose]
 def scale (α : ℝ) (hα : 0 ≤ α) : FJSPInstance n m nOpTypes nStationTypes where
   opCount := inst.opCount
   eligible := inst.eligible
@@ -204,6 +206,7 @@ theorem minProcTime_scale (α : ℝ) (hα : 0 ≤ α) (i : Fin n) (j : Fin (inst
 
 /-- Associated lag-free classical FJSP instance obtained by setting all post-operation lags to
 zero while keeping routes, eligible stations, processing times, and types unchanged. -/
+@[expose]
 def withoutLags : FJSPInstance n m nOpTypes nStationTypes where
   opCount := inst.opCount
   eligible := inst.eligible
@@ -238,6 +241,7 @@ variable {n m nOpTypes nStationTypes : ℕ}
 
 /-- Physical station completion time `c_{i,j} = s_{i,j} + p_{i,j,k_{i,j}}` of operation `O_{i,j}`
 under schedule `sched`. -/
+@[expose]
 def completionTime (sched : Schedule inst) (i : Fin n) (j : Fin (inst.opCount i)) : ℝ :=
   sched.startTime i j + inst.procTime i j (sched.station i j)
 
@@ -251,6 +255,7 @@ theorem startTime_le_completionTime (sched : Schedule inst) (i : Fin n)
   le_add_of_nonneg_right (inst.procTime_nonneg i j (sched.station i j))
 
 /-- Active station-occupation interval `[s_{i,j}, c_{i,j})` of operation `O_{i,j}`. -/
+@[expose]
 def execInterval (sched : Schedule inst) (i : Fin n) (j : Fin (inst.opCount i)) : Set ℝ :=
   Set.Ico (sched.startTime i j) (sched.completionTime i j)
 
@@ -259,6 +264,7 @@ lemma execInterval_def (sched : Schedule inst) (i : Fin n) (j : Fin (inst.opCoun
 
 /-- Inflated occupation interval `[s_{i,j}, c_{i,j} + ℓ_{i,j})` that would result if the
 post-operation time-lag blocked the station in addition to the module. -/
+@[expose]
 def inflatedInterval (sched : Schedule inst) (i : Fin n) (j : Fin (inst.opCount i)) : Set ℝ :=
   Set.Ico (sched.startTime i j) (sched.completionTime i j + inst.lag i j)
 
@@ -269,11 +275,13 @@ lemma inflatedInterval_def (sched : Schedule inst) (i : Fin n) (j : Fin (inst.op
 /-- Physical station occupation is a subset of inflated occupation since `ℓ_{i,j} ≥ 0`. -/
 theorem execInterval_subset_inflatedInterval (sched : Schedule inst) (i : Fin n)
     (j : Fin (inst.opCount i)) :
-    sched.execInterval i j ⊆ sched.inflatedInterval i j :=
-  Set.Ico_subset_Ico_right (le_add_of_nonneg_right (inst.lag_nonneg i j))
+    sched.execInterval i j ⊆ sched.inflatedInterval i j := by
+  rw [sched.execInterval_def, sched.inflatedInterval_def]
+  exact Set.Ico_subset_Ico_right (le_add_of_nonneg_right (inst.lag_nonneg i j))
 
 /-- Terminal station-side completion time of module `i` (`c_{i, n_i}` when `n_i > 0`, and `0` when
 `n_i = 0`). -/
+@[expose]
 def jobCompletion (sched : Schedule inst) (i : Fin n) : ℝ :=
   if h : 0 < inst.opCount i then
     sched.completionTime i ⟨inst.opCount i - 1, Nat.sub_lt h Nat.zero_lt_one⟩
@@ -289,10 +297,11 @@ lemma jobCompletion_def (sched : Schedule inst) (i : Fin n) :
 lemma jobCompletion_of_pos (sched : Schedule inst) {i : Fin n} (h : 0 < inst.opCount i) :
     sched.jobCompletion i =
       sched.completionTime i ⟨inst.opCount i - 1, Nat.sub_lt h Nat.zero_lt_one⟩ := by
-  simp [jobCompletion_def, h]
+  simp [sched.jobCompletion_def, h]
 
 /-- Factory makespan `C_{\max} = \max_i c_{i, n_i}` across all modules (`0` if `n = 0` or all
 modules have empty routes and nonnegative completions). -/
+@[expose]
 def makespan (sched : Schedule inst) : ℝ :=
   Finset.univ.fold max 0 sched.jobCompletion
 
@@ -307,7 +316,7 @@ theorem jobCompletion_le_makespan (sched : Schedule inst) (i : Fin n) :
 
 /-- `sched.makespan` is always nonnegative. -/
 theorem makespan_nonneg (sched : Schedule inst) : 0 ≤ sched.makespan := by
-  rw [makespan_def, Finset.le_fold_max]
+  rw [sched.makespan_def, Finset.le_fold_max]
   exact Or.inl le_rfl
 
 /-- Upper-bound characterization of `sched.makespan` for any nonnegative bound `B ≥ 0`. -/
@@ -333,6 +342,7 @@ theorem makespan_eq_sup' (sched : Schedule inst) (hn : 0 < n)
 
 /-- Maximum physical completion time among operations assigned to a specific subset of stations
 `S : Finset (Fin m)` (used to measure station-side completion on contended machines). -/
+@[expose]
 def stationMakespan (sched : Schedule inst) (S : Finset (Fin m)) : ℝ :=
   Finset.univ.fold max 0 fun op : Operation inst ↦
     if sched.station op.1 op.2 ∈ S then sched.completionTime op.1 op.2 else 0
@@ -353,6 +363,7 @@ theorem completionTime_le_stationMakespan (sched : Schedule inst) {S : Finset (F
 
 /-- Station-eligibility and start-time nonnegativity requirements: `k_{i,j} ∈ \mathcal{M}_{i,j}`
 and `s_{i,j} ≥ 0` for every operation `O_{i,j}`. -/
+@[expose]
 def IsWellTyped (sched : Schedule inst) : Prop :=
   (∀ (i : Fin n) (j : Fin (inst.opCount i)), sched.station i j ∈ inst.eligible i j) ∧
     (∀ (i : Fin n) (j : Fin (inst.opCount i)), 0 ≤ sched.startTime i j)
@@ -364,6 +375,7 @@ lemma isWellTyped_def (sched : Schedule inst) :
 
 /-- Finish-start precedence constraint with minimal post-operation time-lags:
 `s_{i, j+1} ≥ c_{i,j} + ℓ_{i,j}` for every module `i` and `j + 1 < n_i`. -/
+@[expose]
 def SatisfiesLagPrecedence (sched : Schedule inst) : Prop :=
   ∀ (i : Fin n) (j : ℕ) (hj : j + 1 < inst.opCount i),
     sched.completionTime i ⟨j, Nat.lt_of_succ_lt hj⟩ +
@@ -379,6 +391,7 @@ lemma satisfiesLagPrecedence_def (sched : Schedule inst) :
 
 /-- Job-blocking, machine-free station capacity constraint: distinct operations assigned to the
 same station have disjoint half-open physical processing intervals `[s_{i,j}, c_{i,j})`. -/
+@[expose]
 def SatisfiesMachineCapacity (sched : Schedule inst) : Prop :=
   ∀ (op₁ op₂ : Operation inst),
     op₁ ≠ op₂ →
@@ -394,6 +407,7 @@ lemma satisfiesMachineCapacity_def (sched : Schedule inst) :
 
 /-- Full FJSP-TL schedule feasibility: eligible stations, nonnegative start times, finish-start
 lag precedence, and job-blocking, machine-free station capacity. -/
+@[expose]
 def IsFeasible (sched : Schedule inst) : Prop :=
   sched.IsWellTyped ∧ sched.SatisfiesLagPrecedence ∧ sched.SatisfiesMachineCapacity
 
@@ -404,7 +418,8 @@ lemma isFeasible_def (sched : Schedule inst) :
 @[simp, grind =]
 lemma isFeasible_iff (sched : Schedule inst) :
     sched.IsFeasible ↔
-      sched.IsWellTyped ∧ sched.SatisfiesLagPrecedence ∧ sched.SatisfiesMachineCapacity := Iff.rfl
+      sched.IsWellTyped ∧ sched.SatisfiesLagPrecedence ∧ sched.SatisfiesMachineCapacity := by
+  rw [sched.isFeasible_def]
 
 /-- Under `SatisfiesLagPrecedence`, completion times along each module's route are monotone, so
 every operation `O_{i,j}` completes no later than `sched.jobCompletion i` (and hence no later than
@@ -459,6 +474,7 @@ theorem IsFeasible.toWithoutLags {sched : Schedule inst} (hfeas : sched.IsFeasib
 
 /-- Inflated processing-time capacity model (`p + ℓ`): stations remain blocked throughout the
 post-operation lag `[s_{i,j}, c_{i,j} + ℓ_{i,j})`. -/
+@[expose]
 def SatisfiesInflatedCapacity (sched : Schedule inst) : Prop :=
   ∀ (op₁ op₂ : Operation inst),
     op₁ ≠ op₂ →
@@ -466,6 +482,7 @@ def SatisfiesInflatedCapacity (sched : Schedule inst) : Prop :=
     Disjoint (sched.inflatedInterval op₁.1 op₁.2) (sched.inflatedInterval op₂.1 op₂.2)
 
 /-- Feasibility under inflated processing times `p + ℓ`. -/
+@[expose]
 def IsInflatedFeasible (sched : Schedule inst) : Prop :=
   sched.IsWellTyped ∧ sched.SatisfiesLagPrecedence ∧ sched.SatisfiesInflatedCapacity
 
@@ -498,10 +515,11 @@ end Schedule
 /-! ### Gantt Chart Separation Witness (Inflated Duration vs. Job-Blocking FJSP-TL) -/
 
 /-- Concrete two-module, two-station FJSP-TL instance from the Gantt semantics schematic
-(`figures/fig_gantt_semantics.tex`):
+(`fig_gantt_semantics.tex`, `Figure 2`):
 - Module `0` has `2` operations: `O_{0,0}` on station `0` with `p = 3` and curing lag `ℓ = 3`,
   followed by `O_{0,1}` on station `1` with `p = 2` and `ℓ = 0`.
 - Module `1` has `1` operation: `O_{1,0}` on station `0` with `p = 3` and `ℓ = 0`. -/
+@[expose]
 def ganttInstance : FJSPInstance 2 2 1 1 where
   opCount i := if i = 0 then 2 else 1
   eligible i j := if i = 0 ∧ j.1 = 1 then {1} else {0}
@@ -536,6 +554,7 @@ lemma ganttInstance_minProcTime_10 :
 /-- Panel (a) schedule on `ganttInstance` under inflated processing time `p_{0,0} + ℓ_{0,0} = 6`:
 `O_{0,0}` runs `[0, 3)` (blocking `M_0` until `6`), forcing `O_{1,0}` on `M_0` into `[6, 9)`, while
 `O_{0,1}` runs `[6, 8)` on `M_1`, giving makespan `9`. -/
+@[expose]
 def ganttInflatedSchedule : Schedule ganttInstance where
   station i j := if i = 0 ∧ j.1 = 1 then 1 else 0
   startTime i j := if i = 0 ∧ j.1 = 0 then 0 else 6
@@ -543,6 +562,7 @@ def ganttInflatedSchedule : Schedule ganttInstance where
 /-- Panel (b) schedule on `ganttInstance` under job-blocking, machine-free FJSP-TL semantics:
 `M_0` is free at `c_{0,0} = 3` and immediately serves `O_{1,0}` during `[3, 6)` while module `0`
 cures off-station during `[3, 6)` and executes `O_{0,1}` on `M_1` during `[6, 8)`. -/
+@[expose]
 def ganttJobBlockingSchedule : Schedule ganttInstance where
   station i j := if i = 0 ∧ j.1 = 1 then 1 else 0
   startTime i j :=
@@ -601,7 +621,7 @@ private lemma gantt_inf_comp_10 :
   change (6 : ℝ) + 3 = 9
   norm_num
 
-/-- Exact feasibility and makespan separation for the Gantt schematic (`Figure 1`):
+/-- Exact feasibility and makespan separation for the Gantt schematic (`Figure 2`):
 1. `ganttJobBlockingSchedule` is FJSP-TL feasible, achieves station-`0` makespan `6` and overall
    factory makespan `8`, and is NOT feasible under inflated processing times `p + ℓ`.
 2. `ganttInflatedSchedule` is feasible under inflated processing times and achieves makespan `9`.
@@ -790,7 +810,7 @@ theorem ganttJobBlockingSchedule_strict_saving :
       linarith
     linarith [sched.jobCompletion_le_makespan 0]
 
-/-! ### Lag-Aware Constructive Rollout Dynamics (`Algorithm 1` & Adaptation 1) -/
+/-! ### Lag-Aware Constructive Rollout Dynamics (`Algorithm 1` & `Section IV-A`) -/
 
 /-- State of one constructive scheduling episode (`Algorithm 1`):
 - `nextOp i` tracks how many operations of module `i` have been scheduled (`0 ≤ nextOp i ≤ n_i`).
@@ -816,15 +836,19 @@ variable {n m nOpTypes nStationTypes : ℕ}
   {inst : FJSPInstance n m nOpTypes nStationTypes}
 
 /-- Predicate indicating whether operation `O_{i,j}` has already been scheduled in state `st`. -/
+@[expose]
 def IsScheduled (st : RolloutState inst) (i : Fin n) (j : Fin (inst.opCount i)) : Prop :=
   j.1 < st.nextOp i
 
 @[simp, grind =]
 lemma isScheduled_iff (st : RolloutState inst) (i : Fin n) (j : Fin (inst.opCount i)) :
-    st.IsScheduled i j ↔ j.1 < st.nextOp i := Iff.rfl
+    st.IsScheduled i j ↔ j.1 < st.nextOp i := by
+  change j.1 < st.nextOp i ↔ j.1 < st.nextOp i
+  exact Iff.rfl
 
-/-- Initial rollout state at episode start (`Algorithm 1`, line 24): all operations unscheduled,
+/-- Initial rollout state at episode start (`Algorithm 1`, lines 9–10): all operations unscheduled,
 `\rho_i = 0`, and `\mathrm{free}_k = 0`. -/
+@[expose]
 noncomputable def init (inst : FJSPInstance n m nOpTypes nStationTypes) : RolloutState inst where
   nextOp _ := 0
   nextOp_le _ := Nat.zero_le _
@@ -844,6 +868,7 @@ lemma init_jobReady (i : Fin n) : (init inst).jobReady i = 0 := rfl
 lemma init_stationFree (k : Fin m) : (init inst).stationFree k = 0 := rfl
 
 /-- Episode termination condition: every operation of every module has been scheduled. -/
+@[expose]
 def IsComplete (st : RolloutState inst) : Prop :=
   ∀ i : Fin n, st.nextOp i = inst.opCount i
 
@@ -897,10 +922,11 @@ theorem invariant_init (inst : FJSPInstance n m nOpTypes nStationTypes) :
   lagPrecedence_scheduled _ _ h := (Nat.not_lt_zero _ h).elim
   capacity_scheduled _ _ h₁ _ _ _ := (Nat.not_lt_zero _ h₁).elim
 
-/-- One constructive scheduling transition (`Algorithm 1`, lines 39–43, and Adaptation 1,
-`main.tex` equation (4)): schedule the next available operation `O_{i, nextOp i}` of module `i`
+/-- One constructive scheduling transition (`Algorithm 1`, lines 24–28, and `Section IV-A`,
+`main.tex` equation (3)): schedule the next available operation `O_{i, nextOp i}` of module `i`
 on an eligible station `k ∈ eligible i (nextOp i)` at `s = max(\rho_i, \mathrm{free}_k)`, freeing
 station `k` at `c = s + p_{i,j,k}` while blocking module `i` until `\rho'_i = c + ℓ_{i,j}`. -/
+@[expose]
 def step (st : RolloutState inst) (i : Fin n) (hi : st.nextOp i < inst.opCount i)
     (k : Fin m) : RolloutState inst :=
   let j : Fin (inst.opCount i) := ⟨st.nextOp i, hi⟩
@@ -925,14 +951,16 @@ lemma step_jobReady_self (st : RolloutState inst) (i : Fin n) (hi : st.nextOp i 
       max (st.jobReady i) (st.stationFree k) +
         inst.procTime i ⟨st.nextOp i, hi⟩ k +
         inst.lag i ⟨st.nextOp i, hi⟩ := by
-  simp [step]
+  change (if i = i then _ else st.jobReady i) = _
+  simp
 
 @[simp, grind =]
 lemma step_stationFree_self (st : RolloutState inst) (i : Fin n)
     (hi : st.nextOp i < inst.opCount i) (k : Fin m) :
     (st.step i hi k).stationFree k =
       max (st.jobReady i) (st.stationFree k) + inst.procTime i ⟨st.nextOp i, hi⟩ k := by
-  simp [step]
+  change (if k = k then _ else st.stationFree k) = _
+  simp
 
 private lemma step_sched_unchanged_of_old (st : RolloutState inst) (i : Fin n)
     (hi : st.nextOp i < inst.opCount i) (k : Fin m) {i' : Fin n} {j' : Fin (inst.opCount i')}
@@ -1150,6 +1178,7 @@ end RolloutState
 
 /-- Execute a list of `(module, compatible station)` dispatch actions sequentially via
 `RolloutState.step`, skipping any action whose module has already completed its route. -/
+@[expose]
 def executeDispatchTrace {n m nOpTypes nStationTypes : ℕ}
     (inst : FJSPInstance n m nOpTypes nStationTypes) :
     RolloutState inst → List (Fin n × Fin m) → RolloutState inst
@@ -1199,6 +1228,7 @@ theorem invariant_executeDispatchTrace {n m nOpTypes nStationTypes : ℕ}
 /-- Frozen-assignment right-shift repair along an ordered operation sequence `order`: keeps every
 operation's station assignment `station i j` fixed and pushes start times forward to
 `max(ρ_i, free_{station i j})` under the true post-operation time-lags `inst.lag`. -/
+@[expose]
 noncomputable def rightShiftRepair {n m nOpTypes nStationTypes : ℕ}
     (inst : FJSPInstance n m nOpTypes nStationTypes)
     (station : ∀ (i : Fin n), Fin (inst.opCount i) → Fin m)

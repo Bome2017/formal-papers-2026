@@ -19,7 +19,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Bidirectional Pricing Enumeration Algorithm and Exact Optimality (§4.3, Algorithm 2)
 
-Formalizes Section 4.3, Algorithm 2 (`\label{algo:constrained-shortest-path}`, `main.tex:390–448`)
+Formalizes Section 4.3, Algorithm 2 (`main.tex:390–448`)
 of Baty and Parmentier (`arXiv:2602.10866v1`) under standard Lean axioms:
 
 1. **Algorithm 2 state, transitions, and finite termination**: `PricingState`, `initPricingState`,

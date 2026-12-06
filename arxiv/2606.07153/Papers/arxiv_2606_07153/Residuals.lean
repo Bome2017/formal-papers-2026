@@ -49,23 +49,22 @@ under standard Lean axioms.
 
 From `arxiv_final_copy.tex` (`arXiv:2606.07153v1`):
 
-- `\label{eq:observation}`: `HasObservationNoise`, `hasObservationNoise_iff`.
-- `\label{eq:data-residual}`: `dataResidual`.
-- `\label{eq:pde-residual}`: `pdeResidual`.
-- `\label{eq:boundary-residual}`: `bcResidual`.
-- `\label{eq:optimization-residual}`: `optResidual`, `optResidual_eq_norm_of_hasGradientAt`.
-- `\label{eq:total-certificate}`: `totalResidualCertificate`.
-- `\label{def:residual-certified}`, `\label{eq:residual-certified}`: `IsResidualCertified`.
-- `\label{ass:conditional-stability}`, `\label{eq:conditional-stability}`:
-  `HasConditionalStability`.
-- `\label{eq:data-triangle-bound}`, `\label{eq:app-data-bound}`: `data_triangle_bound`.
-- `\label{thm:residual-error-bound}`, `\label{eq:aposteriori-error-bound}`:
-  `residual_a_posteriori_error_bound`.
-- `\label{def:uncertainty-radius}`, `\label{eq:uncertainty-set}`:
+- Eq. (2.3) (`arxiv_final_copy.tex:109–114`): `HasObservationNoise`, `hasObservationNoise_iff`.
+- Eq. (3.1) (`arxiv_final_copy.tex:169–174`): `dataResidual`.
+- Eq. (3.2) (`arxiv_final_copy.tex:178–183`): `pdeResidual`.
+- Eq. (3.3) (`arxiv_final_copy.tex:187–192`): `bcResidual`.
+- Eq. (3.4) (`arxiv_final_copy.tex:198–203`): `optResidual`, `optResidual_eq_norm_of_hasGradientAt`.
+- Eq. (3.5) (`arxiv_final_copy.tex:209–220`): `totalResidualCertificate`.
+- Definition 1, Eq. (3.6) (`arxiv_final_copy.tex:223–230`): `IsResidualCertified`.
+- Assumption 1, Eq. (4.1) (`arxiv_final_copy.tex:241–261`): `HasConditionalStability`.
+- Eq. (4.3) (`arxiv_final_copy.tex:289–298`) and Eq. (A.1) (`arxiv_final_copy.tex:1754–1763`):
+  `data_triangle_bound`.
+- Theorem 1, Eq. (4.2) (`arxiv_final_copy.tex:267–285`): `residual_a_posteriori_error_bound`.
+- Definition 2, Eqs. (4.4)–(4.5) (`arxiv_final_copy.tex:304–334`):
   `uncertaintyRadius`, `certifiedUncertaintySet`.
-- `\label{eq:operational-radius}`: `operationalRadius`, `uncertaintyRadius_le_operationalRadius`.
-- `\label{cor:certified-containment}`, `\label{eq:certified-containment}`:
-  `certified_containment`.
+- Eq. (4.6) (`arxiv_final_copy.tex:337–353`):
+  `operationalRadius`, `uncertaintyRadius_le_operationalRadius`.
+- Corollary 1, Eq. (4.7) (`arxiv_final_copy.tex:358–365`): `certified_containment`.
 
 ## Formalization Notes
 

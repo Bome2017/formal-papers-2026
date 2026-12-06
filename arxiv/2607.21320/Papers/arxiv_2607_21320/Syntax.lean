@@ -24,16 +24,16 @@ and Yale Weiss).
 - Section 2 preamble (`main.tex` lines 100–108): conditional formulas `CondFormula`, `Fm`,
   variable-free fragment `fmBot` (`Fm^⊥`), derived connectives (`top`, `imp`, `and`, `iff`,
   `box`, `dia`), and uniform substitution `CondFormula.subst`.
-- Section 2.1 (`main.tex` lines 109–180): `IsCondLogic` (`Definition:ConditionalLogic`),
+- Section 2.1 (`main.tex:109–180`): Definition 1 (`IsCondLogic`),
   derivability `Derives`, consistency `IsConsistentLogic` and `IsConsistentSet`, extensions
   `IsExtension`, classical propositional logic `logicPL`, conditional axiom schemas (`CM`, `CC`,
   `CN`, `ID`, `MOD`, `SE`, `SI`, `RM`, and `Aristotle`), inference rules (`RCEA`, `RCEC`),
   semiregular/regular/seminormal/normal/variably-strict/connexive/quasi-* families, and minimal
   systems `logicCr`, `logicCk`, `logicCR`, `logicCK`, and `logicV`.
-- Section 3.1 (`main.tex` lines 294–299): closure and join operators `condClosure`/`extJoin`
+- Section 3.1 (`main.tex:294–299`): closure and join operators `condClosure`/`extJoin`
   (`+`), `semiregClosure`/`semiregJoin` (`⊞`), and `regClosure`/`regJoin` (`⊕`).
 
-## Axioms and errata
+## Axioms and Formalization Notes
 
 All declarations in this module depend only on standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).

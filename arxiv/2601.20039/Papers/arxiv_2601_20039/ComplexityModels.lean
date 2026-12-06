@@ -17,7 +17,7 @@ import PaperLib.Probability.Distributions.HypergeometricBinomialLower
 /-!
 # Two-Sided Hypergeometric–Binomial TV Bounds and Complexity-Theoretic Confiner Models
 
-Formalization of the two-sided normalized Ehm–Künsch total-variation theorem (`\label{thm:binhyp}`,
+Formalization of the two-sided normalized Ehm–Künsch total-variation theorem (Theorem 2.5,
 §2.1) and the complexity-theoretic models, bridges, and general worst-case bounds from §1.3 of
 Vedat Levi Alev and Uriya A. First, *Hypergraph Samplers: Typical and Worst Case Behavior*
 (`arXiv:2601.20039`):
@@ -28,10 +28,10 @@ Vedat Levi Alev and Uriya A. First, *Hypergraph Samplers: Typical and Worst Case
 2. Pseudorandom seed samplers (`SeedSampler`), one-sided randomized decision algorithms
    (`OneSidedAlg`), seed-amplified repetition (`OneSidedAlg.amplify`), exact equivalence with
    hypergraph confinement (`errorProb_amplify_eq_confinementProb`,
-   `isConfiner_toHypergraph_of_amplify_error_le`), and `\label{CR:random_algs}`(i)
+   `isConfiner_toHypergraph_of_amplify_error_le`), and Corollary 1.8(i)
    (`random_algs_error_lower_bound`).
 3. Boolean functional dispersers (`funcDisperserHypergraph`, `IsFuncDisperser.isConfiner`) and
-   `\label{TH:disp-lower-bound-show}`(i) (`funcDisperser_error_ge`).
+   Theorem 1.17(i) (`funcDisperser_error_ge`).
 4. Exact `(= K, B)`-vertex expanders (`IsExactVertexExpander`, `IsExactVertexExpander.isConfiner`)
    and Vertex Expander Corollary part (i) (`vertexExpander_edge_touch_le_part1`).
 
@@ -52,23 +52,23 @@ Vedat Levi Alev and Uriya A. First, *Hypergraph Samplers: Typical and Worst Case
 ## Source correspondence
 
 `main.tex` (`arXiv:2601.20039`):
-- `\label{thm:binhyp}` (§2.1): `distTV_hypergeometric_binomial_ge`,
+- Theorem 2.5 (§2.1): `distTV_hypergeometric_binomial_ge`,
   `distTV_hypergeometric_binomial_bounds`.
-- `\label{CR:random_algs}`(i) (§1.2, §1.3.1): `SeedSampler`, `OneSidedAlg`, `OneSidedAlg.amplify`,
+- Corollary 1.8(i) (§1.2, §1.3.1): `SeedSampler`, `OneSidedAlg`, `OneSidedAlg.amplify`,
   `errorProb_amplify_eq_confinementProb`, `isConfiner_toHypergraph_of_amplify_error_le`,
   `random_algs_error_lower_bound`.
-- `\label{TH:disp-lower-bound-show}`(i) (§1.3.3): `funcDisperserHypergraph`,
+- Theorem 1.17(i) (§1.3.3): `funcDisperserHypergraph`,
   `IsFuncDisperser.isConfiner`, `funcDisperser_error_ge`.
 - §1.3.3 (Vertex Expander Corollary, part (i)): `IsExactVertexExpander`,
   `IsExactVertexExpander.isConfiner`, `vertexExpander_edge_touch_le_part1`.
 
 ## Formalization notes
 
-In `\label{thm:binhyp}` of `arXiv:2601.20039` (`main.tex:2306`), the Ehm–Künsch lower bound is
+In Theorem 2.5 of `arXiv:2601.20039` (`main.tex:2306`), the Ehm–Künsch lower bound is
 quoted under the population-variance condition `n p q ≥ 1` rather than the sample-variance condition
 `k p q ≥ 1` (at `(n, m, k, p) = (120, 2, 2, 1 / 60)`, `n p q = 118 / 60 ≥ 1`, whereas
 `distTV = 59 / 214200 < 1 / 3332 = (1 / 28) * (k - 1) / (n - 1)`). In addition, in the proof of
-`\label{TH:disp-lower-bound-show}`, distinct seeds `s₁ ≠ s₂` may collide under `F(w, ·)`, so vertex
+Theorem 1.17, distinct seeds `s₁ ≠ s₂` may collide under `F(w, ·)`, so vertex
 degrees in `funcDisperserHypergraph F` are bounded above by `2^d` (rather than equal to `2^d`),
 which suffices for part (i) by monotonicity of `(1 - 1 / U)^x - 2 x / N` and covers `u = n` directly
 by singleton image counting. See `Papers/arxiv_2601_20039/README.md`.

@@ -25,10 +25,10 @@ axioms:
   structure (`isResidueCode_generalTamoBargCode`), minimum weighted distance bounds
   (`lt_minDist_generalTamoBargCode`, `le_minDist_generalTamoBargCode`), and a non-vacuity witness
   (`exists_nontrivial_generalTamoBargCode`);
-- the 6-modulus construction of Example 3 (`\label{ex:tamo-barg}`, lines 795–835): block index sets
+- the 6-modulus construction of Example 3 (`main.tex:795–835`): block index sets
   `block1Indices`, `block2Indices`, block moduli `blockModulus1`, `blockModulus2`,
   `maxBlockModulus`, extremal coordinate moduli `maxCoordModulus`, `minCoordModulus`, Bézout
-  identity `exists_bezout_blockModuli`, generator `tamoBargG` (Equation `\eqref{eq:G}`, line 811),
+  identity `exists_bezout_blockModuli`, generator `tamoBargG` (Equation (2), `main.tex:811`),
   modular reductions `tamoBargG_emod_blockModulus1` and `tamoBargG_emod_blockModulus2`, upper bound
   `tamoBargG_le_mul` ($G \le u \lambda Q$, line 813), and 6-modulus code `tamoBargCode6`
   (lines 825–831);
@@ -36,7 +36,7 @@ axioms:
   block congruence on line 821;
 - arithmetic parameter verifications (`tbTableRow1Moduli_properties`,
   `tbTableRow2Moduli_properties`, `tbTableRow3Moduli_properties`) for all three rows of Table 1
-  (`\label{tab:paramTB}`, lines 845–851).
+  (`main.tex:845–851`).
 -/
 
 public section
@@ -505,7 +505,7 @@ theorem minDist_tamoBargCode6_ge {q : Fin 6 → ℕ}
     D ≤ minDist q (tamoBargCode6 q G lam D) :=
   (lt_minDist_tamoBargCode6 hq hcop hC).le
 
-/-! ### Erratum 5a: Concrete counterexample to the swapped block congruence -/
+/-! ### Concrete counterexample to the swapped block congruence -/
 
 /-- The concrete 6-tuple of moduli `(5, 11, 13, 6, 7, 17)` witnessing that
 $G = u_1 \lambda_1 Q_1 + u_2 \lambda_2 Q_2$ satisfies $c \equiv a + b \lambda_2 \pmod{Q_1}$ and

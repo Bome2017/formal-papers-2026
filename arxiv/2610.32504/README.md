@@ -10,7 +10,7 @@ The notes below record one statement adjustment and one formalization convention
 
 ### 1. Nonzero Hypothesis $q \ne 0$ in Proposition 2.4(4)
 
-- **Source location**: `q-JNR.tex` (`arXiv:2610.32504`), Section 2, Proposition 2.4(4), under the standing assumptions $|q| \le 1$ and $\dim(\mathcal{H}) \ge 2$ (Section 1).
+- **Source location**: `q-JNR.tex:196` (`arXiv:2610.32504v1`), Section 2, Proposition 2.4(4), under the standing assumptions $|q| \le 1$ and $\dim(\mathcal{H}) \ge 2$ (`q-JNR.tex:113`, Section 1).
 - **Note**: Proposition 2.4(4) states without qualification on $q \in \mathbb{C}$ ($|q| \le 1$) that
   $$
     \mathcal{W}_q(F) = \{q f\} \iff F = f I,
@@ -23,8 +23,8 @@ The notes below record one statement adjustment and one formalization convention
 
 ### 2. Weak-Integral Characterization in Proposition 2.4(8)
 
-- **Source location**: `q-JNR.tex` (`arXiv:2610.32504`), Section 1 Notation (4), Equation (1.3), and Section 2, Proposition 2.4(8).
-- **Note**: In Proposition 2.4(8), the operator $\mu F = \int_\Omega F \, d\mu \in \mathbb{B}(\mathcal{H})$ for a complex Radon measure $\mu \in \mathcal{M}(\Omega)$ is formalized via `MeasureTheory.complexMeasureIntegral` in `PaperLib/Analysis/NormedSpace/BanachIntegral.lean`, and the intertwining identity `Papers.arxiv_2610_32504.jointQNumericalRange_complexMeasureIntegral` (`Papers/arxiv_2610_32504/Basic.lean`) is established directly from the weak-integral (Pettis) characterization of Equation (1.3), $\phi(\mu F) = \mu(\phi \circ F)$ for all $\phi \in \mathbb{B}(\mathcal{H})^*$ (`MeasureTheory.toDual_comp_eq_complexMeasureIntegral`), applied to the functionals $\phi_{x,y}(T) = \langle T x, y \rangle$.
+- **Source location**: `q-JNR.tex:158-161` (Section 1 Notation (4), Equation (1.3)) and `q-JNR.tex:200` (`arXiv:2610.32504v1`, Section 2, Proposition 2.4(8)).
+- **Note**: In Proposition 2.4(8), complex Radon measures $\mu \in \mathcal{M}(\Omega)$ on the compact Hausdorff space $\Omega$ are formalized via `TauCeti`'s canonical Borel regular complex vector-measure space `VectorMeasure.regularSubmodule Ω ℂ` (which carries `[MeasurableSpace Ω] [BorelSpace Ω]` for the Borel $\sigma$-algebra on $\Omega$). The operator $\mu F = \int_\Omega F \, d\mu \in \mathbb{B}(\mathcal{H})$ is formalized via `MeasureTheory.complexMeasureIntegral` in `PaperLib/Analysis/NormedSpace/BanachIntegral.lean`, and the intertwining identity `Papers.arxiv_2610_32504.jointQNumericalRange_complexMeasureIntegral` (`Papers/arxiv_2610_32504/Basic.lean`) is established directly from the weak-integral (Pettis) characterization of Equation (1.3), $\phi(\mu F) = \mu(\phi \circ F)$ for all $\phi \in \mathbb{B}(\mathcal{H})^*$ (`MeasureTheory.toDual_comp_eq_complexMeasureIntegral`), applied to the functionals $\phi_{x,y}(T) = \langle T x, y \rangle$. Pointwise specialization (`Papers.arxiv_2610_32504.qNumericalRange_apply_eq_image_eval`, Remark 2.5, `q-JNR.tex:215-220`) holds directly over any topological space $\Omega$ without compactness, completeness, or Borel measurability assumptions.
 
 ## Source & Attribution
 

@@ -48,17 +48,17 @@ for `arXiv:2610.36207`.
 
 ## Source correspondence
 
-Corresponds to Subsection `\label{subsec:WT-triples}` (`\label{lem:WT triples}` for `(1, 1,
-1)`), and Claim `\label{claim:ET}` of
+Corresponds to Subsection 2.2 (Lemma 1 for `(1, 1,
+1)`), and Claim 4 of
 `main.tex` (`arXiv:2610.36207`).
 
 ## Formalization Notes
 
-* In `\label{claim:ET}`, the piecewise formula for `w * t` lists `x` on `[-1, 0]` instead of
+* In Claim 4, the piecewise formula for `w * t` lists `x` on `[-1, 0]` instead of
   `x + 1`, `4 - x` on `[2, 3]` instead of `3 - x`, and `0` for `x ≥ 4` instead of `x ≥ 3`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_36207
 
@@ -73,6 +73,7 @@ section StretchTable
 
 /-- Stretched table function: preserves `t` on `[-υ, 0)`, equals `1` on `[0, σ' - υ)`, shifts `t`
 to `[σ' - υ, σ']`, and vanishes outside `[-υ, σ']`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stretchTable (υ σ σ' : ℝ) (t : ℝ → ℝ) (x : ℝ) : ℝ :=
   if x ∈ Set.Ico (-υ) 0 then t x
   else if x ∈ Set.Ico 0 (σ' - υ) then 1

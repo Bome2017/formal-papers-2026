@@ -1,9 +1,5 @@
 module
-/- Source paper attribution (adapted work):
-   Adapted from S. Bardyla, L. Elliott, Y. Péresse (https://arxiv.org/abs/2608.28211); copyright
-   (c) 2026 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   README.md. -/
+
 /-
 Source paper attribution (adapted work):
 Adapted from S. Bardyla, L. Elliott, and Y. Péresse, "Maximal subgroups of homeomorphism groups",
@@ -70,7 +66,7 @@ S. Bardyla, L. Elliott, and Y. Péresse, *Maximal subgroups of homeomorphism gro
 
 ## Source correspondence
 
-- Section 2 (, `Moieties.tex`, ):
+- Section 2 (`Moieties.tex`, lines 219–230):
   - Example 2.4(ii) (line 222): `Rat.nonempty_homeomorph_of_isClopen`,
     `Rat.nonempty_nat_prod_homeomorph`, `Rat.isHomeoclastic`, `Rat.isKappaHomeoclastic_aleph0`.
   - Example 2.4(iii) (line 223): `PiNat.exists_nat_wordCylinder_partition_of_isOpen`,
@@ -104,8 +100,13 @@ open Function Set OnePoint
 
 universe u v
 
-/-! ### Private topological disjoint-union helpers -/
+namespace Papers.arxiv_2608_28211
 
+open Papers.arxiv_2608_28211.TopologicalSpace
+open _root_.TopologicalSpace (IsTopologicalBasis isTopologicalBasis_of_isOpen_of_nhds
+  generateFrom GenerateOpen)
+
+/-! ### Private topological disjoint-union helpers -/
 section PrivateHelpers
 
 private noncomputable def homeomorphDisjointOpenUnion {X : Type u} [TopologicalSpace X]
@@ -288,10 +289,7 @@ theorem not_isKappaHomeoclastic_of_compactSpace {κ : Cardinal.{u}} {X : Type u}
 end TopologicalSpace
 
 namespace Homeomorph
-
 section Aleph0Transport
-
-open TopologicalSpace
 
 private theorem isKappaHomeoclastic_aleph0_imp {X : Type u} {Y : Type v}
     [TopologicalSpace X] [TopologicalSpace Y] (e : X ≃ₜ Y)
@@ -301,8 +299,8 @@ private theorem isKappaHomeoclastic_aleph0_imp {X : Type u} {Y : Type v}
   let ψ : (ℵ₀ : Cardinal.{v}).out ≃ (ℵ₀ : Cardinal.{u}).out :=
     equivAleph0Out.trans equivAleph0Out.symm
   refine isKappaHomeoclastic_iff_indexed.mpr
-    ⟨le_rfl, e.isHomeoclastic, fun j ↦ e '' f (ψ j), ?_, ?_,
-      fun j ↦ e.isTopologicalMoiety_image.mpr (hM (ψ j))⟩
+    ⟨le_rfl, Homeomorph.isHomeoclastic e, fun j ↦ e '' f (ψ j), ?_, ?_,
+      fun j ↦ (Homeomorph.isTopologicalMoiety_image e).mpr (hM (ψ j))⟩
   · intro j₁ j₂ hj
     exact (hdj (ψ.injective.ne hj)).image e.injective.injOn (subset_univ _) (subset_univ _)
   · ext y
@@ -314,10 +312,9 @@ private theorem isKappaHomeoclastic_aleph0_imp {X : Type u} {Y : Type v}
 theorem isKappaHomeoclastic_aleph0_iff {X : Type u} {Y : Type v}
     [TopologicalSpace X] [TopologicalSpace Y] (e : X ≃ₜ Y) :
     IsKappaHomeoclastic ℵ₀ X ↔ IsKappaHomeoclastic ℵ₀ Y :=
-  ⟨e.isKappaHomeoclastic_aleph0_imp, e.symm.isKappaHomeoclastic_aleph0_imp⟩
+  ⟨isKappaHomeoclastic_aleph0_imp e, isKappaHomeoclastic_aleph0_imp e.symm⟩
 
 end Aleph0Transport
-
 end Homeomorph
 
 /-! ### 2. Rational numbers $\mathbb{Q}$ -/
@@ -435,6 +432,7 @@ end Rat
 /-! ### 3. Baire space $\mathbb{N}^{\mathbb{N}}$ -/
 
 namespace PiNat
+open _root_.PiNat
 
 /-- Canonical homeomorphism between any word cylinder `PiNat.wordCylinder w` and the full sequence
 space `ℕ → α`, forgetting the prefix `w` in the forward direction and prepending `w` in the inverse
@@ -752,6 +750,7 @@ end PiNat
 /-! ### 5. Ordinal $\omega^2$ and $\mathbb{N} \times \alpha(\mathbb{N})$ -/
 
 namespace Ordinal
+open _root_.Ordinal
 
 private lemma omega0_mul_natCast_lt_sq (k : ℕ) :
     Ordinal.omega0.{u} * (k : Ordinal.{u}) < Ordinal.omega0.{u} ^ 2 := by
@@ -1173,12 +1172,11 @@ end NatProdOnePoint
 end TopologicalSpace
 
 namespace Ordinal
-
 /-- The ordinal space $\omega^2$ (`Set.Iio (Ordinal.omega0 ^ 2)`) equipped with the order topology
 is `ℵ₀`-homeoclastic. -/
 theorem isKappaHomeoclastic_aleph0_iio_omega0_sq :
     TopologicalSpace.IsKappaHomeoclastic ℵ₀ (Set.Iio (Ordinal.omega0.{u} ^ 2)) :=
-  iioOmega0SqHomeomorphNatProdOnePoint.isKappaHomeoclastic_aleph0_iff.mpr
+  (Homeomorph.isKappaHomeoclastic_aleph0_iff iioOmega0SqHomeomorphNatProdOnePoint).mpr
     TopologicalSpace.isKappaHomeoclastic_aleph0_nat_prod_onePoint
 
 /-- The ordinal space $\omega^2$ (`Set.Iio (Ordinal.omega0 ^ 2)`) equipped with the order topology
@@ -1194,6 +1192,8 @@ end Ordinal
 /-! ### 6. The Sorgenfrey line $\mathbb{S}$ -/
 
 namespace TopologicalSpace.SorgenfreyLine
+open _root_.TopologicalSpace (SorgenfreyLine)
+open _root_.TopologicalSpace.SorgenfreyLine
 
 private noncomputable def orderIsoToHomeomorph (e : SorgenfreyLine ≃o SorgenfreyLine) :
     SorgenfreyLine ≃ₜ SorgenfreyLine where
@@ -1494,5 +1494,5 @@ attribute [instance] TopologicalSpace.SorgenfreyLine.isHomeoclastic
 theorem isKappaHomeoclastic_aleph0 : IsKappaHomeoclastic ℵ₀ SorgenfreyLine :=
   isKappaHomeoclastic_aleph0_of_nat_prod_homeomorph isTopologicalBasis_isClopen
     (fun _ hU hne ↦ nonempty_homeomorph_of_isClopen hU hne) nonempty_nat_prod_homeomorph
-
 end TopologicalSpace.SorgenfreyLine
+end Papers.arxiv_2608_28211

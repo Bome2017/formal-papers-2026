@@ -11,10 +11,11 @@ module
 -/
 
 public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.Data.List.TFAE
 public import Mathlib.Order.CompleteBooleanAlgebra
 public import Mathlib.Order.Heyting.Basic
-public import Mathlib.Tactic.TFAE
 import Mathlib.Order.GaloisConnection.Basic
+import Mathlib.Tactic.TFAE
 
 /-!
 # Preliminaries on Complete Heyting Algebras and Heyting Allegories
@@ -50,7 +51,7 @@ allegories, basic relational calculus identities, units, and uniformity.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_16777
 
@@ -65,6 +66,7 @@ section RelativeHeyting
 variable {H : Type*} [HeytingAlgebra H]
 
 /-- The relative pseudo-complement `x →_z y := (x ⇨ y) ⊓ z` on a Heyting algebra `H`. -/
+@[expose]
 def relHimp (z x y : H) : H :=
   (x ⇨ y) ⊓ z
 
@@ -84,7 +86,7 @@ section CompleteRelativeHeyting
 
 /-- Complete lattice instance on the principal down-set `Set.Iic z` of a complete lattice,
 with top element `z` and infimum truncated by `⊓ z`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def completeLatticeIic {H : Type*} [CompleteLattice H] (z : H) :
     CompleteLattice (Set.Iic z) where
   top := ⟨z, le_rfl⟩
@@ -111,7 +113,7 @@ noncomputable def completeLatticeIic {H : Type*} [CompleteLattice H] (z : H) :
 
 /-- Relative Heyting algebra structure on the principal down-set `Set.Iic z` of a Heyting
 algebra (`JowkarWinter.tex`, Lemma at lines 110–115). -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def heytingAlgebraIic {H : Type*} [HeytingAlgebra H] (z : H) :
     HeytingAlgebra (Set.Iic z) where
   sup a b := ⟨a.1 ⊔ b.1, sup_le a.2 b.2⟩
@@ -255,7 +257,7 @@ class HeytingAllegory (R : Type u) : Type max u (v + 1) extends Category.{v} R w
     X ≫ T ≤ S ↔ X ≤ lres S T
 
 /-- Every hom-set in a Heyting allegory carries a Heyting algebra structure. -/
-instance instHeytingAlgebraHom {R : Type u} [HeytingAllegory.{v} R] (A B : R) :
+scoped instance instHeytingAlgebraHom {R : Type u} [HeytingAllegory.{v} R] (A B : R) :
     HeytingAlgebra (A ⟶ B) :=
   HeytingAllegory.homHeytingAlgebra A B
 
@@ -391,6 +393,7 @@ theorem le_comp_conv_comp {A B : R} (Q : A ⟶ B) :
 /-! ### Totality, Unit Objects, and Uniformity -/
 
 /-- A relation `Q : A ⟶ B` is total iff `𝟙 A ≤ Q ≫ conv Q` (`JowkarWinter.tex`, line 219). -/
+@[expose]
 def IsTotal {A B : R} (Q : A ⟶ B) : Prop :=
   𝟙 A ≤ Q ≫ conv Q
 
@@ -405,6 +408,7 @@ lemma IsTotal.comp_top {A B : R} {Q : A ⟶ B} (hQ : IsTotal Q) (C : R) :
 
 /-- An object `unit` of a Heyting allegory is a unit iff `⊤_{unit, unit} = 𝟙 unit` and
 `⊤_{A, unit}` is total for every object `A` (`JowkarWinter.tex`, Definition at line 224). -/
+@[expose]
 def IsUnit (unit : R) : Prop :=
   (⊤ : unit ⟶ unit) = 𝟙 unit ∧ ∀ A : R, IsTotal (⊤ : A ⟶ unit)
 
@@ -416,6 +420,7 @@ theorem top_eq_top_unit_comp {unit : R} (hunit : IsUnit unit) (A B : R) :
 
 /-- A Heyting allegory is uniform iff `⊤_{AB} ≫ ⊤_{BC} = ⊤_{AC}` for all objects `A, B, C`
 (`JowkarWinter.tex`, `Def:uniform`). -/
+@[expose]
 def IsUniformAllegory (R : Type u) [HeytingAllegory.{v} R] : Prop :=
   ∀ A B C : R, (⊤ : A ⟶ B) ≫ (⊤ : B ⟶ C) = (⊤ : A ⟶ C)
 

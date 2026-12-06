@@ -24,16 +24,16 @@ identities, and Borel measurability, under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.36292».extendIcc`: zero-outside-`[0, 1]` ambient extension of a map on
+* `Papers.arxiv_2610_36292.extendIcc`: zero-outside-`[0, 1]` ambient extension of a map on
   `unitInterval` to `ℝ → ℝ`.
-* `Papers.«arxiv-2610.36292».FundamentalPartition`: fundamental branch partition data for a map
+* `Papers.arxiv_2610_36292.FundamentalPartition`: fundamental branch partition data for a map
   `T : unitInterval → unitInterval`.
-* `Papers.«arxiv-2610.36292».IsCEIM`: complete expanding interval map predicate.
-* `Papers.«arxiv-2610.36292».FundamentalPartition.nthInvBranch`: `n`-th level inverse branches.
-* `Papers.«arxiv-2610.36292».FundamentalPartition.nthInterval`,
-  `Papers.«arxiv-2610.36292».FundamentalPartition.nthOpenInterval`: `n`-th level closed and open
+* `Papers.arxiv_2610_36292.IsCEIM`: complete expanding interval map predicate.
+* `Papers.arxiv_2610_36292.FundamentalPartition.nthInvBranch`: `n`-th level inverse branches.
+* `Papers.arxiv_2610_36292.FundamentalPartition.nthInterval`,
+  `Papers.arxiv_2610_36292.FundamentalPartition.nthOpenInterval`: `n`-th level closed and open
   fundamental intervals.
-* `Papers.«arxiv-2610.36292».IsCEIM.measurable`: Borel measurability of every complete expanding
+* `Papers.arxiv_2610_36292.IsCEIM.measurable`: Borel measurability of every complete expanding
   interval map.
 
 ## Source correspondence
@@ -54,7 +54,7 @@ namespace Papers.arxiv_2610_36292
 
 /-- Ambient extension of a self-map `T : unitInterval → unitInterval` to `ℝ → ℝ`, taking the value
 `0` outside `Set.Icc (0 : ℝ) 1`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def extendIcc (T : unitInterval → unitInterval) (x : ℝ) : ℝ :=
   if hx : x ∈ Set.Icc (0 : ℝ) 1 then (T ⟨x, hx⟩ : ℝ) else 0
 
@@ -138,10 +138,15 @@ structure FundamentalPartition (T : unitInterval → unitInterval) (ι : Type*) 
       ∀ u ∈ Set.Ioo (leftEnd i) (rightEnd i),
       |deriv (deriv (extendIcc T)) z / (deriv (extendIcc T) z * deriv (extendIcc T) u)| ≤ M
 
+attribute [nolint defsWithUnderscore]
+  FundamentalPartition.leftEnd
+  FundamentalPartition.rightEnd
+  FundamentalPartition.branchMap
+
 /-- A map `T : unitInterval → unitInterval` is a complete expanding interval map (CEIM) if it
 admits a `FundamentalPartition` indexed by a countable, nontrivial index type (at least two and at
 most countably many branches). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsCEIM (T : unitInterval → unitInterval) : Prop :=
   ∃ (ι : Type) (_ : Countable ι) (_ : Nontrivial ι), Nonempty (FundamentalPartition T ι)
 
@@ -194,14 +199,17 @@ theorem eqOn_extendIcc_branchMap (i : ι) :
 
 /-- Chosen expansion prefactor `C` from `P.expanding`, clamped via `min C 1` so that
 `expConst * expRate ^ n ≤ |deriv ((extendIcc T)^[n]) x|` holds for `n = 0` as well. -/
+@[nolint defsWithUnderscore]
 noncomputable def expConst : ℝ :=
   min P.expanding.choose 1
 
 /-- Chosen exponential expansion rate `Δ > 1` from `P.expanding`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expRate : ℝ :=
   P.expanding.choose_spec.2.choose
 
 /-- Chosen nonlinearity bound `M > 0` from `P.bounded_nonlinearity`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonlinBound : ℝ :=
   P.bounded_nonlinearity.choose
 
@@ -439,6 +447,7 @@ theorem image_branchMap_Ioo (i : ι) :
 
 /-- Homeomorphism between `[leftEnd i, rightEnd i]` and `unitInterval` induced by
 `P.branchMap i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def branchHomeomorph (i : ι) :
     Set.Icc (P.leftEnd i) (P.rightEnd i) ≃ₜ unitInterval :=
   let _ : CompactSpace (Set.Icc (P.leftEnd i) (P.rightEnd i)) :=
@@ -450,6 +459,7 @@ noncomputable def branchHomeomorph (i : ι) :
 
 /-- First-level inverse branch `(P.branchMap i)⁻¹ : unitInterval → unitInterval`, mapping `[0, 1]`
 onto `[leftEnd i, rightEnd i]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def invBranch (i : ι) (y : unitInterval) : unitInterval :=
   ⟨((P.branchHomeomorph i).symm y : ℝ),
     P.Icc_subset_unitInterval i ((P.branchHomeomorph i).symm y).2⟩
@@ -580,7 +590,7 @@ theorem abs_invBranch_sub_le (i : ι) (y y' : unitInterval) :
 /-- `n`-th level inverse branch associated to a word `w : Fin n → ι`, defined recursively by
 `nthInvBranch 0 _ y = y` and
 `nthInvBranch (n + 1) w y = invBranch (w 0) (nthInvBranch n (Fin.tail w) y)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def nthInvBranch (P : FundamentalPartition T ι) :
     ∀ (n : ℕ), (Fin n → ι) → unitInterval → unitInterval
   | 0, _, y => y
@@ -601,7 +611,7 @@ theorem nthInvBranch_succ (n : ℕ) (w : Fin (n + 1) → ι) (y : unitInterval) 
 /-- `n`-th level smooth branch map associated to `w : Fin n → ι`, defined recursively by
 `nthBranchMap 0 _ x = x` and
 `nthBranchMap (n + 1) w x = nthBranchMap n (Fin.tail w) (branchMap (w 0) x)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def nthBranchMap (P : FundamentalPartition T ι) :
     ∀ (n : ℕ), (Fin n → ι) → ℝ → ℝ
   | 0, _, x => x
@@ -620,22 +630,22 @@ theorem nthBranchMap_succ (n : ℕ) (w : Fin (n + 1) → ι) (x : ℝ) :
   rfl
 
 /-- Left endpoint of the `n`-th level fundamental interval indexed by `w : Fin n → ι`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def nthLeft (n : ℕ) (w : Fin n → ι) : ℝ :=
   min (P.nthInvBranch n w 0 : ℝ) (P.nthInvBranch n w 1 : ℝ)
 
 /-- Right endpoint of the `n`-th level fundamental interval indexed by `w : Fin n → ι`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def nthRight (n : ℕ) (w : Fin n → ι) : ℝ :=
   max (P.nthInvBranch n w 0 : ℝ) (P.nthInvBranch n w 1 : ℝ)
 
 /-- Closed `n`-th level fundamental interval `[nthLeft n w, nthRight n w]`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def nthInterval (n : ℕ) (w : Fin n → ι) : Set ℝ :=
   Set.Icc (P.nthLeft n w) (P.nthRight n w)
 
 /-- Open `n`-th level fundamental interval `(nthLeft n w, nthRight n w)`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def nthOpenInterval (n : ℕ) (w : Fin n → ι) : Set ℝ :=
   Set.Ioo (P.nthLeft n w) (P.nthRight n w)
 

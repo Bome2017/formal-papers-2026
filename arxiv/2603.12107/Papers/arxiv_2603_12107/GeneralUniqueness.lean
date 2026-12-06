@@ -26,11 +26,11 @@ in Games under Conventional SI Dynamics"* (`arXiv:2603.12107v3`), under standard
 
 - `zeroPhaseCrossingTime`, `transitionTime`, `zeroPhaseCrossingTime_strictAntiOn`,
   `transitionTime_strictAntiOn`, `lemma_si1_min_strictAntiOn`: single-phase crossing times and
-  strict monotonicity with respect to `Φ₀` (Lemma `lemma:SI1`).
+  strict monotonicity with respect to `Φ₀` (Lemma 3).
 - `lemma_si2_terminal_time_eq`, `lemma_si2_strictAnti`, `lemma_si3_terminal_time_eq`,
   `twoPhaseTerminalTime`, `hasDerivAt_twoPhase_terminal_time`, `twoPhaseTerminalTime_strictMono`:
   exact terminal-time formulas and strict monotonicity across the `c = 1/m` and two-phase regimes
-  (Lemmas `lemma:SI2` and `lemma:SI3`).
+  (Lemmas 4 and 5).
 - `shootingTerminalTime`, `shootingTerminalTime_strictAntiOn`, `shootingTerminalTime_continuousOn`,
   `exists_unique_shootingTerminalTime`, `shootingTerminalTime_eq_iff_bvp`,
   `unique_decisionPotentialBVP`: bijective shooting map from `Φ₀ ∈ (0, I₀]` onto `[0, ∞)` and
@@ -45,30 +45,32 @@ in Games under Conventional SI Dynamics"* (`arXiv:2603.12107v3`), under standard
   Nash uniqueness theorems identifying every Nash equilibrium off a finite set with the closed-form
   Lambert `W₀` two-phase delay strategy.
 - `IsDecisionPotentialSolution.min_deriv_le`, `section6_phi_deriv_lower_bound_erratum_witness`:
-  sharp uniform derivative lower bound `min Φ₀ (I₀ / m)` and counterexample to `min(Φ₀, 1 / m)`.
+  sharp uniform derivative lower bound `min Φ₀ (I₀ / m)` and sharpness counterexample showing
+  `min Φ₀ (1 / m)` fails when `I₀ < 1`.
 - `terminal_time_of_init_potential`, `terminal_time_boundary_agreement`,
   `section6_corollary_zero_phase_erratum_witness`, `sisdg_main_theorems_nonvacuous`: corrected
-  Section 6 Corollary formulas, boundary agreement, `1 / (Φ₀ * I₀)` erratum witness, and
+  Section 6 Corollary 7 formulas, boundary agreement, `1 / (Φ₀ * I₀)` counterexample witness, and
   unconditional interior non-vacuity witness for the main DSISDG theorems.
 
 ## Source correspondence
 
-`arXiv:2603.12107v3`, Section 6:
-- Opening monotonicity/finite-time argument: `IsDecisionPotentialSolution.min_deriv_le`.
-- Lemmas `lemma:SI1` (`\label{eq:simplephisol}`, `\label{eq:Phi0Tau}`, `\label{eq:Phi0tf}`),
-  `lemma:SI2` (`\label{eq:PhiLint}`), and `lemma:SI3` (`\label{eq:SI3intermidate1}`, with
-  implicit ODE hypotheses made explicit): `zeroPhaseCrossingTime`, `transitionTime`,
-  `lemma_si1_min_strictAntiOn`, `lemma_si2_terminal_time_eq`, `lemma_si3_terminal_time_eq`,
-  `hasDerivAt_twoPhase_terminal_time`.
-- Main Uniqueness Theorem (including full-game Nash characterization via Pontryagin necessity and
-  sufficiency, plus non-vacuity witness): `unique_decisionPotentialBVP`,
+`arXiv:2603.12107v3`, Section 6 (`main.tex:1065-1337`):
+- Opening monotonicity/finite-time argument (`main.tex:1071-1072`):
+  `IsDecisionPotentialSolution.min_deriv_le`.
+- Lemma 3 (Eqs. (39)–(41), `main.tex:1111-1148`), Lemma 4 (Eq. (43), `main.tex:1157-1180`), and
+  Lemma 5 (Eq. (45), `main.tex:1188-1222`, with implicit ODE hypotheses made explicit):
+  `zeroPhaseCrossingTime`, `transitionTime`, `lemma_si1_min_strictAntiOn`,
+  `lemma_si2_terminal_time_eq`, `lemma_si3_terminal_time_eq`, `hasDerivAt_twoPhase_terminal_time`.
+- Theorem 6 (including full-game Nash characterization via Pontryagin necessity and sufficiency,
+  plus non-vacuity witness, `main.tex:1226-1292`): `unique_decisionPotentialBVP`,
   `unique_sisdg_nash_equilibrium`, `unique_sisdg_nash_equilibrium_delayEquilibriumDuration`,
   `exists_sisdg_nash_equilibrium_delayEquilibriumDuration`,
   `exists_subgamePerfect_sisdg_nash_delayEquilibriumDuration`, `sisdg_main_theorems_nonvacuous`.
-- Corollary: `terminal_time_of_init_potential`, `terminal_time_boundary_agreement`.
+- Corollary 7 (`main.tex:1300-1312`): `terminal_time_of_init_potential`,
+  `terminal_time_boundary_agreement`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -100,7 +102,7 @@ private lemma logisticPrevalence_pos' {I₀ : ℝ} (hI₀ : I₀ ∈ Ioc 0 1) (u
   rw [logisticPrevalence_apply]
   exact div_pos hI₀.1 (logistic_den_pos' ⟨hI₀.1.le, hI₀.2⟩ u)
 
-/-! ### 1. Shooting Monotonicity Lemmas (Lemmas `SI1`, `SI2`, `SI3`) -/
+/-! ### 1. Shooting Monotonicity Lemmas (Lemmas 3, 4, 5) -/
 
 section ShootingMonotonicity
 
@@ -110,10 +112,10 @@ noncomputable def zeroPhaseCrossingTime (I₀ Φ₀ : ℝ) : ℝ :=
   Real.log (1 / Φ₀ - (1 - I₀) / I₀)
 /-- Definitional equality for `zeroPhaseCrossingTime`. -/
 theorem zeroPhaseCrossingTime_def (I₀ : ℝ) :
-    zeroPhaseCrossingTime I₀ = fun Φ₀ ↦ Real.log (1 / Φ₀ - (1 - I₀) / I₀) := rfl
+    zeroPhaseCrossingTime I₀ = fun Φ₀ ↦ Real.log (1 / Φ₀ - (1 - I₀) / I₀) := by rfl
 /-- Pointwise evaluation of `zeroPhaseCrossingTime`. -/
 @[simp, grind =] theorem zeroPhaseCrossingTime_apply (I₀ Φ₀ : ℝ) :
-    zeroPhaseCrossingTime I₀ Φ₀ = Real.log (1 / Φ₀ - (1 - I₀) / I₀) := rfl
+    zeroPhaseCrossingTime I₀ Φ₀ = Real.log (1 / Φ₀ - (1 - I₀) / I₀) := by rfl
 
 /-- Transition time `τ(m, Φ₀) = -log (m * Φ₀)` at which `Φ₀ e^τ = 1 / m` when
 `Φ₀ ∈ (0, 1 / m]`. -/
@@ -121,10 +123,10 @@ noncomputable def transitionTime (m Φ₀ : ℝ) : ℝ :=
   -Real.log (m * Φ₀)
 /-- Definitional equality for `transitionTime`. -/
 theorem transitionTime_def (m : ℝ) :
-    transitionTime m = fun Φ₀ ↦ -Real.log (m * Φ₀) := rfl
+    transitionTime m = fun Φ₀ ↦ -Real.log (m * Φ₀) := by rfl
 /-- Pointwise evaluation of `transitionTime`. -/
 @[simp, grind =] theorem transitionTime_apply (m Φ₀ : ℝ) :
-    transitionTime m Φ₀ = -Real.log (m * Φ₀) := rfl
+    transitionTime m Φ₀ = -Real.log (m * Φ₀) := by rfl
 
 private lemma zeroPhase_arg_pos {I₀ Φ₀ : ℝ} (hI₀ : I₀ ∈ Ioc 0 1) (hΦ₀ : Φ₀ ∈ Ioc 0 I₀) :
     0 < 1 / Φ₀ - (1 - I₀) / I₀ := by
@@ -210,7 +212,7 @@ theorem transitionTime_nonneg {m Φ₀ : ℝ} (hm : 0 < m) (hΦ₀ : 0 < Φ₀) 
   rw [transitionTime_apply, neg_nonneg]
   exact Real.log_nonpos (mul_pos hm hΦ₀).le (by linarith [(le_div_iff₀ hm).mp hle])
 
-/-- **Lemma `SI1`**: for `0 < Φ₀ < min I₀ (1 / m)` (`I₀ ∈ (0, 1]`, `m > 0`),
+/-- **Lemma 3 (`main.tex:1111-1117`)**: for `0 < Φ₀ < min I₀ (1 / m)` (`I₀ ∈ (0, 1]`, `m > 0`),
 `min (zeroPhaseCrossingTime I₀ Φ₀) (transitionTime m Φ₀)` is strictly decreasing in `Φ₀`. -/
 theorem lemma_si1_min_strictAntiOn {m I₀ : ℝ} (hm : 0 < m) (hI₀ : I₀ ∈ Ioc 0 1) :
     StrictAntiOn (fun Φ₀ ↦ min (zeroPhaseCrossingTime I₀ Φ₀) (transitionTime m Φ₀))
@@ -221,23 +223,25 @@ theorem lemma_si1_min_strictAntiOn {m I₀ : ℝ} (hm : 0 < m) (hI₀ : I₀ ∈
   have h₂ := transitionTime_strictAntiOn hm hΦ₁.1 hΦ₂.1 hlt
   exact lt_min (lt_of_le_of_lt (min_le_left _ _) h₁) (lt_of_le_of_lt (min_le_right _ _) h₂)
 
-/-- **Lemma `SI2`**: if `(I, Φ, c)` solves `IsDecisionPotentialBVP` on `[0, t_f]` (`t_f ≥ 0`,
-`m > 0`, `I₀ ∈ (0, 1]`) with `1 / m ≤ Φ 0`, then `t_f = m * (I₀ - Φ 0) / I₀`. -/
+/-- **Lemma 4 (`main.tex:1157-1164`)**: if `(I, Φ, c)` solves `IsDecisionPotentialBVP` on
+`[0, t_f]` (`t_f ≥ 0`, `m > 0`, `I₀ ∈ (0, 1]`) with `1 / m ≤ Φ 0`, then
+`t_f = m * (I₀ - Φ 0) / I₀`. -/
 theorem lemma_si2_terminal_time_eq {m t_f I₀ : ℝ} {I Φ c : ℝ → ℝ} (hm : 0 < m) (htf : 0 ≤ t_f)
     (hI₀ : I₀ ∈ Ioc 0 1) (hbvp : IsDecisionPotentialBVP m t_f I₀ I Φ c)
     (hge : 1 / m ≤ Φ 0) :
     t_f = m * (I₀ - Φ 0) / I₀ := by
-  obtain ⟨hsol, hterm⟩ := hbvp
+  obtain ⟨hsol, hterm⟩ := isDecisionPotentialBVP_iff.mp hbvp
   have hΦ₀_pos : 0 < Φ 0 := (div_pos zero_lt_one hm).trans_le hge
   obtain ⟨_, _, hΦ_mono, _⟩ := hsol.pos_and_strictMonoOn hm htf hI₀ hΦ₀_pos
   have hc_inv : ∃ F : Finset ℝ, ∀ t ∈ Ioo 0 t_f \ (F : Set ℝ), c t = 1 / m := by
-    obtain ⟨_, _, _, _, _, _, _, F, hF⟩ := hsol
+    obtain ⟨_, _, _, _, _, _, _, F, hF⟩ := isDecisionPotentialSolution_iff.mp hsol
     refine ⟨F, fun t ht ↦ ?_⟩
     have hΦ_gt : 1 / m < Φ t :=
       lt_of_le_of_lt hge (hΦ_mono ⟨le_rfl, htf⟩ (Ioo_subset_Icc_self ht.1) ht.1.1)
-    rcases (hF t ht).1 with ⟨hlt, _⟩ | ⟨heq, _⟩ | ⟨_, hinv⟩ <;> [linarith; linarith; exact hinv]
+    rcases inBestResponseControlSet_iff.mp (hF t ht).1 with ⟨hlt, _⟩ | ⟨heq, _⟩ | ⟨_, hinv⟩ <;>
+      [linarith; linarith; exact hinv]
   have hI_const : I t_f = I₀ := by
-    obtain ⟨hI_init, _, _, hI_cont, _, _, _, F₁, hF₁⟩ := hsol
+    obtain ⟨hI_init, _, _, hI_cont, _, _, _, F₁, hF₁⟩ := isDecisionPotentialSolution_iff.mp hsol
     obtain ⟨F₂, hF₂⟩ := hc_inv
     have hconst := eq_of_hasDerivAt_zero_off_finset (F := F₁ ∪ F₂) htf hI_cont fun t ht ↦ by
       have ht₁ : t ∉ (F₁ : Set ℝ) := fun h ↦ ht.2 (by simp [Finset.mem_coe.mp h])
@@ -248,7 +252,7 @@ theorem lemma_si2_terminal_time_eq {m t_f I₀ : ℝ} {I Φ c : ℝ → ℝ} (hm
       exact hId
     rw [hconst t_f ⟨htf, le_rfl⟩, hI_init]
   have hΦ_eq := decisionPotential_const_inv_efficiency hm le_rfl htf le_rfl hsol hc_inv
-  rw [hsol.1, hterm, hI_const, sub_zero] at hΦ_eq
+  rw [(isDecisionPotentialSolution_iff.mp hsol).1, hterm, hI_const, sub_zero] at hΦ_eq
   field_simp [hm.ne', hI₀.1.ne'] at hΦ_eq ⊢
   linarith
 
@@ -263,10 +267,10 @@ noncomputable def twoPhaseTerminalTime (m I₀ τ : ℝ) : ℝ :=
   τ + m - 1 / logisticPrevalence I₀ τ
 /-- Definitional equality for `twoPhaseTerminalTime`. -/
 theorem twoPhaseTerminalTime_def (m I₀ : ℝ) :
-    twoPhaseTerminalTime m I₀ = fun τ ↦ τ + m - 1 / logisticPrevalence I₀ τ := rfl
+    twoPhaseTerminalTime m I₀ = fun τ ↦ τ + m - 1 / logisticPrevalence I₀ τ := by rfl
 /-- Pointwise evaluation of `twoPhaseTerminalTime`. -/
 @[simp, grind =] theorem twoPhaseTerminalTime_apply (m I₀ τ : ℝ) :
-    twoPhaseTerminalTime m I₀ τ = τ + m - 1 / logisticPrevalence I₀ τ := rfl
+    twoPhaseTerminalTime m I₀ τ = τ + m - 1 / logisticPrevalence I₀ τ := by rfl
 
 /-- Explicit derivative `d/dτ (τ + m - 1 / I(τ)) = 1 + ((1 - I₀) / I₀) exp (-τ) > 0`. -/
 theorem hasDerivAt_twoPhase_terminal_time {m I₀ τ : ℝ} (hI₀ : I₀ ∈ Ioc 0 1) :
@@ -293,9 +297,9 @@ theorem twoPhaseTerminalTime_strictMono {m I₀ : ℝ} (hI₀ : I₀ ∈ Ioc 0 1
     exact add_pos_of_pos_of_nonneg zero_lt_one
       (mul_nonneg (div_nonneg (sub_nonneg.mpr hI₀.2) hI₀.1.le) (Real.exp_pos (-τ)).le)
 
-/-- **Lemma `SI3`**: if `(I, Φ, c)` solves `IsDecisionPotentialBVP` on `[0, t_f]` with `m > 0`,
-`I₀ ∈ (0, 1]`, `0 < Φ 0 ≤ 1 / m`, and `transitionTime m (Φ 0) ≤ t_f`, then
-`t_f = twoPhaseTerminalTime m I₀ (transitionTime m (Φ 0))`. -/
+/-- **Lemma 5 (`main.tex:1188-1193`)**: if `(I, Φ, c)` solves `IsDecisionPotentialBVP` on
+`[0, t_f]` with `m > 0`, `I₀ ∈ (0, 1]`, `0 < Φ 0 ≤ 1 / m`, and `transitionTime m (Φ 0) ≤ t_f`,
+then `t_f = twoPhaseTerminalTime m I₀ (transitionTime m (Φ 0))`. -/
 theorem lemma_si3_terminal_time_eq {m t_f I₀ : ℝ} {I Φ c : ℝ → ℝ} (hm : 0 < m) (htf : 0 ≤ t_f)
     (hI₀ : I₀ ∈ Ioc 0 1) (hbvp : IsDecisionPotentialBVP m t_f I₀ I Φ c)
     (hΦ₀_pos : 0 < Φ 0) (hΦ₀_le : Φ 0 ≤ 1 / m)
@@ -303,7 +307,8 @@ theorem lemma_si3_terminal_time_eq {m t_f I₀ : ℝ} {I Φ c : ℝ → ℝ} (hm
     t_f = twoPhaseTerminalTime m I₀ (transitionTime m (Φ 0)) := by
   let τ := transitionTime m (Φ 0)
   have hτ_le' : -Real.log (m * Φ 0) ≤ t_f := hτ_le
-  have hcan := eq_decisionPotentialSolution hm htf hI₀ hΦ₀_pos hbvp.1
+  obtain ⟨hsol, hterm⟩ := isDecisionPotentialBVP_iff.mp hbvp
+  have hcan := eq_decisionPotentialSolution hm htf hI₀ hΦ₀_pos hsol
     (exists_decisionPotentialSolution hm htf hI₀ hΦ₀_pos)
   have hτ_canon : (if 1 / m ≤ Φ 0 then 0 else min t_f (-Real.log (m * Φ 0))) = τ := by
     by_cases hge : 1 / m ≤ Φ 0
@@ -325,7 +330,7 @@ theorem lemma_si3_terminal_time_eq {m t_f I₀ : ℝ} {I Φ c : ℝ → ℝ} (hm
     field_simp [hm.ne', hΦ₀_pos.ne']
   have hIτ_pos : 0 < logisticPrevalence I₀ τ := logisticPrevalence_pos' hI₀ τ
   have h_eq : 1 / m + (logisticPrevalence I₀ τ / m) * (t_f - τ) = logisticPrevalence I₀ τ := by
-    rw [← hΦτ, ← hΦ_tf, hbvp.2, hI_tf]
+    rw [← hΦτ, ← hΦ_tf, hterm, hI_tf]
   rw [twoPhaseTerminalTime_apply]
   have hmul : 1 + logisticPrevalence I₀ τ * (t_f - τ) = m * logisticPrevalence I₀ τ := by
     have h_m : m * (1 / m + logisticPrevalence I₀ τ / m * (t_f - τ)) =
@@ -357,14 +362,14 @@ theorem shootingTerminalTime_def (m I₀ : ℝ) :
       if 1 / m ≤ Φ₀ then m * (I₀ - Φ₀) / I₀
       else if m * (1 - I₀) * Φ₀ ≤ (m - 1) * I₀ then
         twoPhaseTerminalTime m I₀ (transitionTime m Φ₀)
-      else zeroPhaseCrossingTime I₀ Φ₀ := rfl
+      else zeroPhaseCrossingTime I₀ Φ₀ := by rfl
 /-- Pointwise evaluation of `shootingTerminalTime`. -/
 @[simp, grind =] theorem shootingTerminalTime_apply (m I₀ Φ₀ : ℝ) :
     shootingTerminalTime m I₀ Φ₀ =
       if 1 / m ≤ Φ₀ then m * (I₀ - Φ₀) / I₀
       else if m * (1 - I₀) * Φ₀ ≤ (m - 1) * I₀ then
         twoPhaseTerminalTime m I₀ (transitionTime m Φ₀)
-      else zeroPhaseCrossingTime I₀ Φ₀ := rfl
+      else zeroPhaseCrossingTime I₀ Φ₀ := by rfl
 
 private lemma crossing_le_transition_iff {m I₀ Φ₀ : ℝ} (hm : 0 < m) (hI₀ : I₀ ∈ Ioc 0 1)
     (hΦ₀ : Φ₀ ∈ Ioc 0 I₀) :
@@ -666,7 +671,7 @@ theorem shootingTerminalTime_eq_iff_bvp {m I₀ t_f Φ₀ : ℝ} (hm : 0 < m) (h
       · exact le_min htf (transitionTime_nonneg hm hΦ₀.1 (not_le.mp hge).le)
     have hΦ₀_eq : Φ 0 = Φ₀ := by
       dsimp only [Φ]; rw [ite_eq_left hτ_nn, Real.exp_zero, mul_one]
-    refine ⟨I, Φ, c, ⟨hΦ₀_eq.symm ▸ hsol, ?_⟩, hΦ₀_eq⟩
+    refine ⟨I, Φ, c, isDecisionPotentialBVP_iff.mpr ⟨hΦ₀_eq.symm ▸ hsol, ?_⟩, hΦ₀_eq⟩
     rw [shootingTerminalTime_apply] at hshoot
     split_ifs at hshoot with h₁ h₂
     · have hτ0 : τ = 0 := by dsimp only [τ]; exact ite_eq_left h₁
@@ -727,14 +732,16 @@ theorem shootingTerminalTime_eq_iff_bvp {m I₀ t_f Φ₀ : ℝ} (hm : 0 < m) (h
       have hτ_le : transitionTime m (Φ 0) ≤ t_f := by
         by_contra hgt; push Not at hgt
         have hgt' : t_f < -Real.log (m * Φ 0) := hgt
-        have hcan := eq_decisionPotentialSolution hm htf hI₀ hΦ₀.1 hbvp.1
+        have hcan := eq_decisionPotentialSolution hm htf hI₀ hΦ₀.1
+          (isDecisionPotentialBVP_iff.mp hbvp).1
           (exists_decisionPotentialSolution hm htf hI₀ hΦ₀.1)
         have hτ_canon : (if 1 / m ≤ Φ 0 then 0 else min t_f (-Real.log (m * Φ 0))) = t_f := by
           rw [ite_eq_right h₁, min_eq_left hgt'.le]
         have hIF := hcan.1 t_f ⟨htf, le_rfl⟩
         rw [hτ_canon, min_self, ite_eq_left le_rfl] at hIF
         have htf_eq : t_f = zeroPhaseCrossingTime I₀ (Φ 0) :=
-          (exp_mul_eq_logisticPrevalence_iff hI₀ hΦ₀).mp (by rw [← hIF.2, ← hIF.1, hbvp.2])
+          (exp_mul_eq_logisticPrevalence_iff hI₀ hΦ₀).mp
+            (by rw [← hIF.2, ← hIF.1, (isDecisionPotentialBVP_iff.mp hbvp).2])
         have hle_cross := (crossing_le_transition_iff hm hI₀ hΦ₀).2.mpr h₂
         linarith
       exact (lemma_si3_terminal_time_eq hm htf hI₀ hbvp hΦ₀.1 hlt.le hτ_le).symm
@@ -742,7 +749,8 @@ theorem shootingTerminalTime_eq_iff_bvp {m I₀ t_f Φ₀ : ℝ} (hm : 0 < m) (h
       have hgt : transitionTime m (Φ 0) < t_f → False := by
         intro hlt_tr
         have hlt_tr' : -Real.log (m * Φ 0) < t_f := hlt_tr
-        have hcan := eq_decisionPotentialSolution hm htf hI₀ hΦ₀.1 hbvp.1
+        have hcan := eq_decisionPotentialSolution hm htf hI₀ hΦ₀.1
+          (isDecisionPotentialBVP_iff.mp hbvp).1
           (exists_decisionPotentialSolution hm htf hI₀ hΦ₀.1)
         have hτ_canon : (if 1 / m ≤ Φ 0 then 0 else min t_f (-Real.log (m * Φ 0))) =
             transitionTime m (Φ 0) := by
@@ -755,7 +763,7 @@ theorem shootingTerminalTime_eq_iff_bvp {m I₀ t_f Φ₀ : ℝ} (hm : 0 < m) (h
         have h_term : 1 / m + (logisticPrevalence I₀ (transitionTime m (Φ 0)) / m) *
             (t_f - transitionTime m (Φ 0)) =
             logisticPrevalence I₀ (transitionTime m (Φ 0)) := by
-          rw [← hΦτ, ← hIF.2, ← hIF.1, hbvp.2]
+          rw [← hΦτ, ← hIF.2, ← hIF.1, (isDecisionPotentialBVP_iff.mp hbvp).2]
         have h_ge : logisticPrevalence I₀ (transitionTime m (Φ 0)) ≥ 1 / m := by
           have hpos : 0 < (logisticPrevalence I₀ (transitionTime m (Φ 0)) / m) *
               (t_f - transitionTime m (Φ 0)) :=
@@ -763,24 +771,26 @@ theorem shootingTerminalTime_eq_iff_bvp {m I₀ t_f Φ₀ : ℝ} (hm : 0 < m) (h
           linarith
         exact h₂ ((inv_le_logisticPrevalence_transition_iff hm hI₀ hΦ₀.1).mp h_ge)
       have htf_le : t_f ≤ -Real.log (m * Φ 0) := not_lt.mp hgt
-      have hcan := eq_decisionPotentialSolution hm htf hI₀ hΦ₀.1 hbvp.1
+      have hcan := eq_decisionPotentialSolution hm htf hI₀ hΦ₀.1
+        (isDecisionPotentialBVP_iff.mp hbvp).1
         (exists_decisionPotentialSolution hm htf hI₀ hΦ₀.1)
       have hτ_canon : (if 1 / m ≤ Φ 0 then 0 else min t_f (-Real.log (m * Φ 0))) = t_f := by
         rw [ite_eq_right h₁, min_eq_left htf_le]
       have hIF := hcan.1 t_f ⟨htf, le_rfl⟩
       rw [hτ_canon, min_self, ite_eq_left le_rfl] at hIF
       exact ((exp_mul_eq_logisticPrevalence_iff hI₀ hΦ₀).mp
-        (by rw [← hIF.2, ← hIF.1, hbvp.2])).symm
+        (by rw [← hIF.2, ← hIF.1, (isDecisionPotentialBVP_iff.mp hbvp).2])).symm
 
 private lemma decisionPotentialBVP_init_mem_Ioc {m t_f I₀ : ℝ} {I Φ c : ℝ → ℝ} (hm : 0 < m)
     (htf : 0 ≤ t_f) (hI₀ : I₀ ∈ Ioc 0 1) (hbvp : IsDecisionPotentialBVP m t_f I₀ I Φ c) :
     Φ 0 ∈ Ioc 0 I₀ := by
+  obtain ⟨hsol, hterm⟩ := isDecisionPotentialBVP_iff.mp hbvp
   obtain ⟨V₀, hfil, hVtf⟩ := (filippovIV_zero_terminal_iff_decisionPotentialBVP htf hI₀).mp hbvp
   have hV₀_mem := adjoint_terminal_zero_implies_init_mem_Icc hm htf hI₀ hfil hVtf
-  have hI₀_ne : I 0 ≠ 0 := (hbvp.1.1 ▸ hI₀.1).ne'
+  have hI₀_ne : I 0 ≠ 0 := ((isDecisionPotentialSolution_iff.mp hsol).1 ▸ hI₀.1).ne'
   have hΦ₀_eq : Φ 0 = I₀ * (V₀ + 1) := by
-    have h0 := hfil.2.1; dsimp only at h0
-    rw [hbvp.1.1, sub_eq_iff_eq_add] at h0
+    have h0 := (isFilippovIVSolution_iff.mp hfil).2.1
+    rw [(isDecisionPotentialSolution_iff.mp hsol).1, sub_eq_iff_eq_add] at h0
     have h1 : Φ 0 / I₀ = V₀ + 1 := by linarith
     have h2 : Φ 0 = (V₀ + 1) * I₀ := (div_eq_iff hI₀.1.ne').mp h1
     linarith
@@ -788,18 +798,20 @@ private lemma decisionPotentialBVP_init_mem_Ioc {m t_f I₀ : ℝ} {I Φ c : ℝ
   have hΦ₀_nn : 0 ≤ Φ 0 := by rw [hΦ₀_eq]; exact mul_nonneg hI₀.1.le (by linarith [hV₀_mem.1])
   refine ⟨lt_of_le_of_ne hΦ₀_nn fun h0 ↦ ?_, hΦ₀_le⟩
   have hΦ₀_zero : Φ 0 = 0 := h0.symm
-  obtain ⟨hI_init, _, hc_pw, hI_cont, hΦ_cont, hint_I, _, F, hF⟩ := hbvp.1
+  obtain ⟨hI_init, _, hc_pw, hI_cont, hΦ_cont, hint_I, _, F, hF⟩ :=
+    isDecisionPotentialSolution_iff.mp hsol
   have hI_eq := eq_sisdgPrevalence htf ⟨hI₀.1.le, hI₀.2⟩ hc_pw
-    ⟨hI_init, hI_cont, hint_I, F, fun t ht ↦ (hF t ht).2.1⟩
+    (isSISDGPrevalence_iff.mpr ⟨hI_init, hI_cont, hint_I, F, fun t ht ↦ (hF t ht).2.1⟩)
   have hItf_pos : 0 < I t_f := by
     rw [hI_eq t_f ⟨htf, le_rfl⟩]
     exact hI₀.1.trans_le (sisdgPrevalence_mem_Icc ⟨hI₀.1.le, hI₀.2⟩ htf c).1
   by_cases hall : ∀ t ∈ Icc 0 t_f, Φ t < 1 / m
   · have hzero : ∀ s ∈ Ioo 0 t_f \ (F : Set ℝ), c s = 0 := fun s hs ↦ by
       have hlt := hall s (Ioo_subset_Icc_self hs.1)
-      rcases (hF s hs).1 with ⟨_, h0'⟩ | ⟨heq, _⟩ | ⟨hgt, _⟩ <;> [exact h0'; linarith; linarith]
-    have h_exp := decisionPotential_const_zero le_rfl htf le_rfl hbvp.1 ⟨F, hzero⟩
-    rw [hΦ₀_zero, zero_mul, hbvp.2] at h_exp
+      rcases inBestResponseControlSet_iff.mp (hF s hs).1 with ⟨_, h0'⟩ | ⟨heq, _⟩ | ⟨hgt, _⟩ <;>
+        [exact h0'; linarith; linarith]
+    have h_exp := decisionPotential_const_zero le_rfl htf le_rfl hsol ⟨F, hzero⟩
+    rw [hΦ₀_zero, zero_mul, hterm] at h_exp
     linarith
   · push Not at hall
     obtain ⟨t_hit, ht_hit, hΦ_hit⟩ := hall
@@ -825,9 +837,10 @@ private lemma decisionPotentialBVP_init_mem_Ioc {m t_f I₀ : ℝ} {I Φ c : ℝ
       exact hlt_half.trans hhalf
     have hzero : ∀ s ∈ Ioo 0 t₁ \ (F : Set ℝ), c s = 0 := fun s hs ↦ by
       have hlt := hlt_on s hs.1
-      rcases (hF s ⟨⟨hs.1.1, hs.1.2.trans_le ht₁_mem.1.2⟩, hs.2⟩).1 with
+      rcases inBestResponseControlSet_iff.mp
+          (hF s ⟨⟨hs.1.1, hs.1.2.trans_le ht₁_mem.1.2⟩, hs.2⟩).1 with
         ⟨_, h0'⟩ | ⟨heq, _⟩ | ⟨hgt, _⟩ <;> [exact h0'; linarith; linarith]
-    have h_exp := decisionPotential_const_zero le_rfl ht₁_pos.le ht₁_mem.1.2 hbvp.1 ⟨F, hzero⟩
+    have h_exp := decisionPotential_const_zero le_rfl ht₁_pos.le ht₁_mem.1.2 hsol ⟨F, hzero⟩
     rw [hΦ₀_zero, zero_mul] at h_exp
     have : 1 / (2 * m) ≤ Φ t₁ := ht₁_mem.2
     rw [h_exp] at this; linarith [div_pos zero_lt_one (by positivity : 0 < 2 * m)]
@@ -855,7 +868,9 @@ theorem unique_decisionPotentialBVP {m t_f I₀ : ℝ} (hm : 0 < m) (htf : 0 ≤
     have hs₂ := (shootingTerminalTime_eq_iff_bvp hm hI₀ htf hΦ₂_mem).mpr ⟨I₂, Φ₂, c₂, hbvp₂, rfl⟩
     have hΦ_eq : Φ₁ 0 = Φ₂ 0 :=
       (hΦ₀_uniq (Φ₁ 0) ⟨hΦ₁_mem, hs₁⟩).trans (hΦ₀_uniq (Φ₂ 0) ⟨hΦ₂_mem, hs₂⟩).symm
-    exact eq_decisionPotentialSolution hm htf hI₀ hΦ₁_mem.1 hbvp₁.1 (hΦ_eq ▸ hbvp₂.1)
+    exact eq_decisionPotentialSolution hm htf hI₀ hΦ₁_mem.1
+      (isDecisionPotentialBVP_iff.mp hbvp₁).1
+      (hΦ_eq ▸ (isDecisionPotentialBVP_iff.mp hbvp₂).1)
 
 private lemma delayStrategy_isDecisionPotentialBVP {m t_f I₀ x_star : ℝ} (hm : 0 < m)
     (htf : 0 < t_f) (hI₀ : I₀ ∈ Ioc 0 1)
@@ -890,7 +905,7 @@ private lemma delayStrategy_isDecisionPotentialBVP {m t_f I₀ x_star : ℝ} (hm
     let Φ : ℝ → ℝ := fun t ↦ if t ≤ t_f then Φ₀ * Real.exp t else
       Φ₀ * Real.exp t_f + (logisticPrevalence I₀ t_f / m) * (t - t_f)
     have hΦ₀_eq : Φ 0 = Φ₀ := by dsimp only [Φ]; rw [ite_eq_left htf.le, Real.exp_zero, mul_one]
-    refine ⟨I, Φ, ?_, ?_⟩
+    refine ⟨I, Φ, isDecisionPotentialBVP_iff.mpr ⟨?_, ?_⟩⟩
     · have hsol' : IsDecisionPotentialSolution m t_f I₀ Φ₀ I Φ (delayStrategy m t_f 0) := by
         simpa only [hτ_eq, sub_self] using hsol
       rwa [hΦ₀_eq]
@@ -911,7 +926,7 @@ private lemma delayStrategy_isDecisionPotentialBVP {m t_f I₀ x_star : ℝ} (hm
     let Φ : ℝ → ℝ := fun t ↦ if t ≤ 0 then Φ₀ * Real.exp t else
       Φ₀ * Real.exp 0 + (logisticPrevalence I₀ 0 / m) * (t - 0)
     have hΦ₀_eq : Φ 0 = Φ₀ := by dsimp only [Φ]; rw [ite_eq_left le_rfl, Real.exp_zero, mul_one]
-    refine ⟨I, Φ, ?_, ?_⟩
+    refine ⟨I, Φ, isDecisionPotentialBVP_iff.mpr ⟨?_, ?_⟩⟩
     · have hsol' : IsDecisionPotentialSolution m t_f I₀ Φ₀ I Φ (delayStrategy m t_f t_f) := by
         dsimp only at hsol
         rw [hτ_eq] at hsol
@@ -947,7 +962,7 @@ private lemma delayStrategy_isDecisionPotentialBVP {m t_f I₀ x_star : ℝ} (hm
     let Φ : ℝ → ℝ := fun t ↦ if t ≤ τ then Φ₀ * Real.exp t else
       Φ₀ * Real.exp τ + (logisticPrevalence I₀ τ / m) * (t - τ)
     have hΦ₀_eq : Φ 0 = Φ₀ := by dsimp only [Φ]; rw [ite_eq_left hτ_pos.le, Real.exp_zero, mul_one]
-    refine ⟨I, Φ, ?_, ?_⟩
+    refine ⟨I, Φ, isDecisionPotentialBVP_iff.mpr ⟨?_, ?_⟩⟩
     · have hsol' : IsDecisionPotentialSolution m t_f I₀ Φ₀ I Φ (delayStrategy m t_f x_star) := by
         simpa only [hτ_eq, hsub_eq] using hsol
       rwa [hΦ₀_eq]
@@ -1036,8 +1051,10 @@ theorem unique_sisdg_nash_equilibrium {m t_f I₀ : ℝ} (hm : 0 < m) (htf : 0 <
     refine ⟨x_star, ⟨hx_mem, hreg⟩, fun y hy ↦ ?_⟩
     obtain ⟨hy_mem, hy_reg⟩ := hy
     by_contra hne
-    have h1 := (hess_of_reg hx_mem hreg).1.2 y hy_mem hne
-    have h2 := (hess_of_reg hy_mem hy_reg).2.2 x_star hx_mem (Ne.symm hne)
+    have h1 := (isDSISDGStrictNash_iff.mp (isDSISDGESS_iff.mp (hess_of_reg hx_mem hreg)).1).2
+      y hy_mem hne
+    have h2 := (isDSISDGInvasionStable_iff.mp
+      (isDSISDGESS_iff.mp (hess_of_reg hy_mem hy_reg)).2).2 x_star hx_mem (Ne.symm hne)
     linarith
   · obtain ⟨I_d, Φ_d, hbvp_d⟩ := delayStrategy_isDecisionPotentialBVP hm htf hI₀ hreg
     have hbvp_c := isSISDGNashEquilibrium_implies_decisionPotentialBVP hm htf.le hI₀ hnash
@@ -1052,27 +1069,31 @@ theorem exists_sisdg_nash_equilibrium_delayStrategy {m t_f I₀ x_star : ℝ} (h
       (x_star ∈ Ioo 0 t_f ∧ logisticPrevalence I₀ (t_f - x_star) = 1 / (m - x_star))) :
     IsSISDGNashEquilibrium m t_f I₀ (delayStrategy m t_f x_star) := by
   obtain ⟨I, Φ, hbvp⟩ := delayStrategy_isDecisionPotentialBVP hm htf hI₀ hreg
+  obtain ⟨hsol, _⟩ := isDecisionPotentialBVP_iff.mp hbvp
+  obtain ⟨hI_init, _, _, hI_cont, _, hint_I, _, F_bvp, hF_bvp⟩ :=
+    isDecisionPotentialSolution_iff.mp hsol
   have hI₀_cc : I₀ ∈ Icc 0 1 := ⟨hI₀.1.le, hI₀.2⟩
+  have hc_pw : IsPiecewiseContinuousOn (delayStrategy m t_f x_star) 0 t_f :=
+    isPiecewiseContinuousOn_delayStrategy m t_f x_star
   have hc_adm : IsAdmissibleSISDGStrategy t_f (delayStrategy m t_f x_star) :=
-    ⟨isPiecewiseContinuousOn_delayStrategy m t_f x_star,
-      fun t _ ↦ delayStrategy_nonneg hm.le t_f x_star t⟩
-  have hI_eq := eq_sisdgPrevalence htf.le hI₀_cc hc_adm.1
-    ⟨hbvp.1.1, hbvp.1.2.2.2.1, hbvp.1.2.2.2.2.2.1,
-      hbvp.1.2.2.2.2.2.2.2.choose, fun t ht ↦ (hbvp.1.2.2.2.2.2.2.2.choose_spec t ht).2.1⟩
+    isAdmissibleSISDGStrategy_iff.mpr ⟨hc_pw, fun t _ ↦ delayStrategy_nonneg hm.le t_f x_star t⟩
+  have hI_eq := eq_sisdgPrevalence htf.le hI₀_cc hc_pw
+    (isSISDGPrevalence_iff.mpr ⟨hI_init, hI_cont, hint_I, F_bvp, fun t ht ↦ (hF_bvp t ht).2.1⟩)
   obtain ⟨V₀, hfil, hVtf⟩ := (filippovIV_zero_terminal_iff_decisionPotentialBVP htf.le hI₀).mp hbvp
+  have hfil' := isFilippovIVSolution_iff.mp hfil
   have hadj : IsSISDGAdjoint m t_f (delayStrategy m t_f x_star)
       (sisdgPrevalence m I₀ (delayStrategy m t_f x_star)) (fun t ↦ Φ t / I t - 1) := by
-    refine ⟨hVtf, hfil.2.2.2.2.1, ?_, hfil.2.2.2.2.2.2.2.choose, fun t ht ↦ ?_⟩
-    · exact hfil.2.2.2.2.2.2.1.congr fun t ht ↦ by
+    rw [isSISDGAdjoint_iff]
+    refine ⟨hVtf, hfil'.2.2.2.2.1, ?_, hfil'.2.2.2.2.2.2.2.choose, fun t ht ↦ ?_⟩
+    · exact hfil'.2.2.2.2.2.2.1.congr fun t ht ↦ by
         rw [uIoc_of_le htf.le] at ht; rw [hI_eq t (Ioc_subset_Icc_self ht)]
-    · have hd := (hfil.2.2.2.2.2.2.2.choose_spec t ht).2.2
-      rwa [hI_eq t (Ioo_subset_Icc_self ht.1)] at hd
-  have hV_eq := eq_sisdgAdjoint htf.le hI₀_cc hc_adm.1 hc_adm.1 hadj
-  have hI_mem := (hbvp.1.pos_and_strictMonoOn hm htf.le hI₀
+    · exact (hfil'.2.2.2.2.2.2.2.choose_spec t ht).2.2.congr_deriv
+        (by nth_rw 1 [hI_eq t (Ioo_subset_Icc_self ht.1)])
+  have hV_eq := eq_sisdgAdjoint htf.le hI₀_cc hc_pw hc_pw hadj
+  have hI_mem := (hsol.pos_and_strictMonoOn hm htf.le hI₀
     (decisionPotentialBVP_init_mem_Ioc hm htf.le hI₀ hbvp).1).1
-  refine pontryagin_sufficiency_nash hm htf.le hI₀_cc hc_adm
-    ⟨hbvp.1.2.2.2.2.2.2.2.choose, fun t ht ↦ ?_⟩
-  have hbr := (hbvp.1.2.2.2.2.2.2.2.choose_spec t ht).1
+  refine pontryagin_sufficiency_nash hm htf.le hI₀_cc hc_adm ⟨F_bvp, fun t ht ↦ ?_⟩
+  have hbr := (hF_bvp t ht).1
   have ht_cc := Ioo_subset_Icc_self ht.1
   have hIt_ne : I t ≠ 0 := (hI₀.1.trans_le (hI_mem t ht_cc).1).ne'
   have hΦ_eq : sisdgPrevalence m I₀ (delayStrategy m t_f x_star) t *
@@ -1089,37 +1110,41 @@ theorem isDecisionPotentialBVP_implies_subgamePerfect_nash {m t_f I₀ : ℝ} {I
     (hbvp : IsDecisionPotentialBVP m t_f I₀ I Φ c) :
     IsSubgamePerfectSISDGNash m t_f I₀ c := by
   classical
+  obtain ⟨hc_pw, hc_nn⟩ := isAdmissibleSISDGStrategy_iff.mp hc_adm
+  obtain ⟨hsol, hterm⟩ := isDecisionPotentialBVP_iff.mp hbvp
+  obtain ⟨hI_init, _, _, hI_cont, hΦ_cont, hint_I, _, F₂, hF₂_spec⟩ :=
+    isDecisionPotentialSolution_iff.mp hsol
+  rw [isSubgamePerfectSISDGNash_iff]
   refine ⟨hc_adm, fun t₀ ht₀ ↦ ?_⟩
   let T : ℝ := t_f - t₀
   have hT_nn : 0 ≤ T := sub_nonneg.mpr ht₀.2
   let I_s : ℝ → ℝ := fun s ↦ I (t₀ + s)
   let Φ_s : ℝ → ℝ := fun s ↦ Φ (t₀ + s)
   let c_s : ℝ → ℝ := fun s ↦ c (t₀ + s)
-  have hI_mem := (hbvp.1.pos_and_strictMonoOn hm htf hI₀
+  have hI_mem := (hsol.pos_and_strictMonoOn hm htf hI₀
     (decisionPotentialBVP_init_mem_Ioc hm htf hI₀ hbvp).1).1
   have hIt₀_ioc : I t₀ ∈ Ioc 0 1 := ⟨hI₀.1.trans_le (hI_mem t₀ ht₀).1, (hI_mem t₀ ht₀).2⟩
   have hIt₀_cc : I t₀ ∈ Icc 0 1 := ⟨hIt₀_ioc.1.le, hIt₀_ioc.2⟩
-  have hI_eq_prev := eq_sisdgPrevalence htf ⟨hI₀.1.le, hI₀.2⟩ hc_adm.1
-    ⟨hbvp.1.1, hbvp.1.2.2.2.1, hbvp.1.2.2.2.2.2.1,
-      hbvp.1.2.2.2.2.2.2.2.choose, fun t ht ↦ (hbvp.1.2.2.2.2.2.2.2.choose_spec t ht).2.1⟩
-  obtain ⟨F₁, M, hF₁_cont, hF₁_bdd⟩ := hc_adm.1
+  have hI_eq_prev := eq_sisdgPrevalence htf ⟨hI₀.1.le, hI₀.2⟩ hc_pw
+    (isSISDGPrevalence_iff.mpr ⟨hI_init, hI_cont, hint_I, F₂, fun t ht ↦ (hF₂_spec t ht).2.1⟩)
+  obtain ⟨F₁, M, hF₁_cont, hF₁_bdd⟩ := isPiecewiseContinuousOn_iff.mp hc_pw
   let F' : Finset ℝ := F₁.image (fun x ↦ x - t₀)
   have hc_s_pw : IsPiecewiseContinuousOn c_s 0 T := by
+    rw [isPiecewiseContinuousOn_iff]
     refine ⟨F', M, ?_, fun s hs ↦ hF₁_bdd (t₀ + s)
       ⟨by linarith [ht₀.1, hs.1], by linarith [hs.2]⟩⟩
     refine hF₁_cont.comp (continuous_const.add continuous_id).continuousOn fun s hs ↦ ?_
     refine ⟨⟨by linarith [ht₀.1, hs.1.1], by linarith [hs.1.2]⟩, fun hmem ↦ hs.2 ?_⟩
     exact Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨t₀ + s, Finset.mem_coe.mp hmem, by ring⟩)
   have hc_s_adm : IsAdmissibleSISDGStrategy T c_s :=
-    ⟨hc_s_pw, fun s hs ↦ hc_adm.2 (t₀ + s) ⟨by linarith [ht₀.1, hs.1], by linarith [hs.2]⟩⟩
+    isAdmissibleSISDGStrategy_iff.mpr
+      ⟨hc_s_pw, fun s hs ↦ hc_nn (t₀ + s) ⟨by linarith [ht₀.1, hs.1], by linarith [hs.2]⟩⟩
   have hIs_cont : ContinuousOn I_s (Icc 0 T) :=
-    hbvp.1.2.2.2.1.comp (continuous_const.add continuous_id).continuousOn
+    hI_cont.comp (continuous_const.add continuous_id).continuousOn
       fun s hs ↦ ⟨by linarith [ht₀.1, hs.1], by linarith [hs.2]⟩
   have hΦs_cont : ContinuousOn Φ_s (Icc 0 T) :=
-    hbvp.1.2.2.2.2.1.comp (continuous_const.add continuous_id).continuousOn
+    hΦ_cont.comp (continuous_const.add continuous_id).continuousOn
       fun s hs ↦ ⟨by linarith [ht₀.1, hs.1], by linarith [hs.2]⟩
-  let F₂ : Finset ℝ := hbvp.1.2.2.2.2.2.2.2.choose
-  have hF₂_spec := hbvp.1.2.2.2.2.2.2.2.choose_spec
   let F₂' : Finset ℝ := F₂.image (fun x ↦ x - t₀)
   have hcont_I_rhs : Continuous fun q : ℝ × ℝ × ℝ ↦ thresholdRisk m q.1 * q.2.1 * (1 - q.2.1) :=
     (((continuous_thresholdRisk' m).comp continuous_fst).mul
@@ -1129,40 +1154,47 @@ theorem isDecisionPotentialBVP_implies_subgamePerfect_nash {m t_f I₀ : ℝ} {I
     (((continuous_thresholdRisk' m).comp continuous_fst).mul
       (continuous_fst.comp continuous_snd)).add
       (continuous_fst.mul (continuous_snd.comp continuous_snd))
-  have hbvp_s : IsDecisionPotentialBVP m T (I t₀) I_s Φ_s c_s := by
-    refine ⟨⟨by simp [I_s], by simp [Φ_s], hc_s_pw, hIs_cont, hΦs_cont,
-      hc_s_pw.intervalIntegrable_comp₃ (fun q ↦ thresholdRisk m q.1 * q.2.1 * (1 - q.2.1))
-        hT_nn hIs_cont hIs_cont hcont_I_rhs,
-      hc_s_pw.intervalIntegrable_comp₃ (fun q ↦ thresholdRisk m q.1 * q.2.1 + q.1 * q.2.2)
-        hT_nn hΦs_cont hIs_cont hcont_Φ_rhs, F₂', fun s hs ↦ ?_⟩, ?_⟩
-    · have hnot : t₀ + s ∉ (F₂ : Set ℝ) := fun hmem ↦ hs.2
-        (Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨t₀ + s, Finset.mem_coe.mp hmem, by ring⟩))
-      obtain ⟨hbr, hId, hΦd⟩ := hF₂_spec (t₀ + s)
-        ⟨⟨by linarith [ht₀.1, hs.1.1], by linarith [hs.1.2]⟩, hnot⟩
-      have hshift : HasDerivAt (fun u : ℝ ↦ t₀ + u) 1 s :=
-        ((hasDerivAt_id s).const_add t₀).congr_deriv (by simp)
-      exact ⟨hbr, (hId.comp s hshift).congr_deriv (by dsimp only [I_s, c_s]; ring),
-        (hΦd.comp s hshift).congr_deriv (by dsimp only [Φ_s, I_s, c_s]; ring)⟩
-    · dsimp only [Φ_s, I_s, T]; rw [add_sub_cancel, hbvp.2]
+  have hint_I_s := hc_s_pw.intervalIntegrable_comp₃
+    (fun q ↦ thresholdRisk m q.1 * q.2.1 * (1 - q.2.1)) hT_nn hIs_cont hIs_cont hcont_I_rhs
+  have hint_Φ_s := hc_s_pw.intervalIntegrable_comp₃
+    (fun q ↦ thresholdRisk m q.1 * q.2.1 + q.1 * q.2.2) hT_nn hΦs_cont hIs_cont hcont_Φ_rhs
+  have hderiv_s : ∀ s ∈ Ioo 0 T \ (F₂' : Set ℝ),
+      InBestResponseControlSet m (Φ_s s) (c_s s) ∧
+        HasDerivAt I_s (thresholdRisk m (c_s s) * I_s s * (1 - I_s s)) s ∧
+        HasDerivAt Φ_s (thresholdRisk m (c_s s) * Φ_s s + c_s s * I_s s) s := by
+    intro s hs
+    have hnot : t₀ + s ∉ (F₂ : Set ℝ) := fun hmem ↦ hs.2
+      (Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨t₀ + s, Finset.mem_coe.mp hmem, by ring⟩))
+    obtain ⟨hbr, hId, hΦd⟩ := hF₂_spec (t₀ + s)
+      ⟨⟨by linarith [ht₀.1, hs.1.1], by linarith [hs.1.2]⟩, hnot⟩
+    have hshift : HasDerivAt (fun u : ℝ ↦ t₀ + u) 1 s :=
+      ((hasDerivAt_id s).const_add t₀).congr_deriv (by simp)
+    exact ⟨hbr, (hId.comp s hshift).congr_deriv (by dsimp only [I_s, c_s]; ring),
+      (hΦd.comp s hshift).congr_deriv (by dsimp only [Φ_s, I_s, c_s]; ring)⟩
+  have hbvp_s : IsDecisionPotentialBVP m T (I t₀) I_s Φ_s c_s :=
+    isDecisionPotentialBVP_iff.mpr
+      ⟨isDecisionPotentialSolution_iff.mpr
+        ⟨by simp [I_s], by simp [Φ_s], hc_s_pw, hIs_cont, hΦs_cont, hint_I_s, hint_Φ_s,
+          F₂', hderiv_s⟩,
+        by dsimp only [Φ_s, I_s, T]; rw [add_sub_cancel, hterm]⟩
   have hIs_eq := eq_sisdgPrevalence hT_nn hIt₀_cc hc_s_pw
-    ⟨hbvp_s.1.1, hIs_cont, hbvp_s.1.2.2.2.2.2.1, hbvp_s.1.2.2.2.2.2.2.2.choose,
-      fun s hs ↦ (hbvp_s.1.2.2.2.2.2.2.2.choose_spec s hs).2.1⟩
+    (isSISDGPrevalence_iff.mpr ⟨by simp [I_s], hIs_cont, hint_I_s,
+      F₂', fun s hs ↦ (hderiv_s s hs).2.1⟩)
   obtain ⟨V₀, hfil_s, hVtf_s⟩ :=
     (filippovIV_zero_terminal_iff_decisionPotentialBVP hT_nn hIt₀_ioc).mp hbvp_s
+  have hfil_s' := isFilippovIVSolution_iff.mp hfil_s
   have hadj_s : IsSISDGAdjoint m T c_s (sisdgPrevalence m (I t₀) c_s)
       (fun s ↦ Φ_s s / I_s s - 1) := by
-    refine ⟨hVtf_s, hfil_s.2.2.2.2.1, ?_, hfil_s.2.2.2.2.2.2.2.choose, fun s hs ↦ ?_⟩
-    · exact hfil_s.2.2.2.2.2.2.1.congr fun s hs ↦ by
+    rw [isSISDGAdjoint_iff]
+    refine ⟨hVtf_s, hfil_s'.2.2.2.2.1, ?_, hfil_s'.2.2.2.2.2.2.2.choose, fun s hs ↦ ?_⟩
+    · exact hfil_s'.2.2.2.2.2.2.1.congr fun s hs ↦ by
         rw [uIoc_of_le hT_nn] at hs; rw [hIs_eq s (Ioc_subset_Icc_self hs)]
-    · have hd := (hfil_s.2.2.2.2.2.2.2.choose_spec s hs).2.2
-      rwa [hIs_eq s (Ioo_subset_Icc_self hs.1)] at hd
+    · exact (hfil_s'.2.2.2.2.2.2.2.choose_spec s hs).2.2.congr_deriv
+        (by nth_rw 1 [hIs_eq s (Ioo_subset_Icc_self hs.1)])
   have hV_eq := eq_sisdgAdjoint hT_nn hIt₀_cc hc_s_pw hc_s_pw hadj_s
   rw [← hI_eq_prev t₀ ht₀]
   refine pontryagin_sufficiency_nash hm hT_nn hIt₀_cc hc_s_adm ⟨F₂', fun s hs ↦ ?_⟩
-  have hnot : t₀ + s ∉ (F₂ : Set ℝ) := fun hmem ↦ hs.2
-    (Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨t₀ + s, Finset.mem_coe.mp hmem, by ring⟩))
-  have hbr := (hF₂_spec (t₀ + s)
-    ⟨⟨by linarith [ht₀.1, hs.1.1], by linarith [hs.1.2]⟩, hnot⟩).1
+  have hbr := (hderiv_s s hs).1
   have hs_cc := Ioo_subset_Icc_self hs.1
   have hIst_ne : I_s s ≠ 0 :=
     (hI₀.1.trans_le (hI_mem (t₀ + s) ⟨by linarith [ht₀.1, hs_cc.1], by linarith [hs_cc.2]⟩).1).ne'
@@ -1181,8 +1213,9 @@ theorem exists_subgamePerfect_sisdg_nash_delayStrategy {m t_f I₀ x_star : ℝ}
     IsSubgamePerfectSISDGNash m t_f I₀ (delayStrategy m t_f x_star) := by
   obtain ⟨I, Φ, hbvp⟩ := delayStrategy_isDecisionPotentialBVP hm htf hI₀ hreg
   exact isDecisionPotentialBVP_implies_subgamePerfect_nash hm htf.le hI₀
-    ⟨isPiecewiseContinuousOn_delayStrategy m t_f x_star,
-      fun t _ ↦ delayStrategy_nonneg hm.le t_f x_star t⟩ hbvp
+    (isAdmissibleSISDGStrategy_iff.mpr
+      ⟨isPiecewiseContinuousOn_delayStrategy m t_f x_star,
+        fun t _ ↦ delayStrategy_nonneg hm.le t_f x_star t⟩) hbvp
 
 private lemma twoPhase_formula_eq {m I₀ Φ₀ : ℝ} (hm : 0 < m) (hI₀ : I₀ ∈ Ioc 0 1)
     (hΦ₀ : 0 < Φ₀) :
@@ -1253,9 +1286,10 @@ theorem terminal_time_boundary_agreement :
         ← twoPhaseTerminalTime_at_inv_eff hm hI₀_oc,
         twoPhase_formula_eq hm hI₀_oc (div_pos zero_lt_one hm), ← hΦ_inv, heq]
 
-/-- **Section 6 Corollary Erratum Witness**: at `m = 2`, `I₀ = 1 / 4`, `Φ₀ = 1 / 4`, the
-single-phase `c* = 0` BVP terminates immediately at `t_f = 0`, whereas the formula
-`log (1 / (Φ₀ * I₀) - (1 - I₀) / I₀)` printed in `arXiv:2603.12107v1` gives `log 13 > 2 ≠ 0`. -/
+/-- **Section 6 Corollary 7 (`main.tex:1303`) Discrepancy Witness**: at `m = 2`, `I₀ = 1 / 4`,
+`Φ₀ = 1 / 4`, the single-phase `c* = 0` BVP terminates immediately at `t_f = 0`, whereas the
+formula `log (1 / (Φ₀ * I₀) - (1 - I₀) / I₀)` printed in `arXiv:2603.12107v3` gives
+`log 13 > 2 ≠ 0`. -/
 theorem section6_corollary_zero_phase_erratum_witness :
     let m : ℝ := 2
     let I₀ : ℝ := 1 / 4
@@ -1354,7 +1388,8 @@ theorem exists_subgamePerfect_sisdg_nash_delayEquilibriumDuration {m t_f I₀ : 
 /-- Uniform positive lower bound on the decision-potential derivative off the exception set `F`:
 along any `IsDecisionPotentialSolution` with `m > 0`, `0 ≤ t_f`, `I₀ ∈ (0, 1]`, and `0 < Φ₀`,
 `min Φ₀ (I₀ / m) ≤ thresholdRisk m (c t) * Φ t + c t * I t` for all `t ∈ (0, t_f) \ F`, giving
-the corrected sharp constant `min Φ₀ (I₀ / m)` (versus `min Φ₀ (1 / m)` written in prose). -/
+the sharp constant `min Φ₀ (I₀ / m)` stated in Section 6 (`main.tex:1071-1072`) of
+`arXiv:2603.12107v3`. -/
 theorem IsDecisionPotentialSolution.min_deriv_le {m t_f I₀ Φ₀ : ℝ} {I Φ c : ℝ → ℝ}
     (hm : 0 < m) (htf : 0 ≤ t_f) (hI₀ : I₀ ∈ Ioc 0 1) (hΦ₀ : 0 < Φ₀)
     (hsol : IsDecisionPotentialSolution m t_f I₀ Φ₀ I Φ c) :
@@ -1363,7 +1398,7 @@ theorem IsDecisionPotentialSolution.min_deriv_le {m t_f I₀ Φ₀ : ℝ} {I Φ 
         HasDerivAt Φ (thresholdRisk m (c t) * Φ t + c t * I t) t := by
   obtain ⟨hI_mem, _, hΦ_mono, _⟩ :=
     IsDecisionPotentialSolution.pos_and_strictMonoOn hm htf hI₀ hΦ₀ hsol
-  obtain ⟨_, hΦ_init, _, _, _, _, _, F, hF⟩ := hsol
+  obtain ⟨_, hΦ_init, _, _, _, _, _, F, hF⟩ := isDecisionPotentialSolution_iff.mp hsol
   refine ⟨F, fun t ht ↦ ?_⟩
   obtain ⟨hbr, _, hΦd⟩ := hF t ht
   refine ⟨?_, hΦd⟩
@@ -1371,7 +1406,7 @@ theorem IsDecisionPotentialSolution.min_deriv_le {m t_f I₀ Φ₀ : ℝ} {I Φ 
   have hΦt_gt : Φ₀ < Φ t := by
     rw [← hΦ_init]
     exact hΦ_mono ⟨le_rfl, htf⟩ (Ioo_subset_Icc_self ht.1) ht.1.1
-  rcases hbr with ⟨_, h0⟩ | ⟨hΦ_eq, hc_mem⟩ | ⟨_, hinv⟩
+  rcases inBestResponseControlSet_iff.mp hbr with ⟨_, h0⟩ | ⟨hΦ_eq, hc_mem⟩ | ⟨_, hinv⟩
   · rw [h0, thresholdRisk_zero, one_mul, zero_mul, add_zero]
     exact min_le_of_left_le hΦt_gt.le
   · have hm_le : m * c t ≤ 1 := by
@@ -1389,10 +1424,11 @@ theorem IsDecisionPotentialSolution.min_deriv_le {m t_f I₀ Φ₀ : ℝ} {I Φ 
       zero_mul, zero_add, one_div_mul_eq_div]
     exact min_le_of_right_le (div_le_div_of_nonneg_right hIt.1 hm.le)
 
-/-- **Section 6 (Opening Prose `Φ̇ ≥ min(Φ₀, 1 / m)`) Erratum Witness**: at `m = 2`, `I₀ = 3 / 4`,
+/-- **Section 6 (`Φ̇ ≥ min(Φ₀, I₀ / m)`) Sharpness Witness**: at `m = 2`, `I₀ = 3 / 4`,
 `Φ₀ = 5 / 8`, `t_f = 1 / 3` (`Φ₀ ∈ (0, I₀]` and `1 / m = 1 / 2 < Φ₀`), `I ≡ 3 / 4`,
 `Φ(t) = 5 / 8 + (3 / 8) * t`, `c ≡ 1 / 2` solves `IsDecisionPotentialBVP`, yet `deriv Φ t = 3 / 8`
-which is strictly less than `1 / 2 = min Φ₀ (1 / m)` for all `t ∈ (0, t_f)`. -/
+which is strictly less than `1 / 2 = min Φ₀ (1 / m)` for all `t ∈ (0, t_f)`, confirming that the
+`I₀` factor in `min Φ₀ (I₀ / m)` (`main.tex:1071-1072` of `arXiv:2603.12107v3`) is necessary. -/
 theorem section6_phi_deriv_lower_bound_erratum_witness :
     let m : ℝ := 2
     let I₀ : ℝ := 3 / 4
@@ -1405,39 +1441,18 @@ theorem section6_phi_deriv_lower_bound_erratum_witness :
       IsDecisionPotentialBVP m t_f I₀ I Φ c ∧
       ∀ t ∈ Ioo 0 t_f, deriv Φ t < min Φ₀ (1 / m) := by
   dsimp only
-  have hΦ_cont : ContinuousOn (fun t : ℝ ↦ (5 / 8 : ℝ) + (3 / 8) * t) (Icc 0 (1 / 3)) := by
-    fun_prop
-  have hc_pw : IsPiecewiseContinuousOn (fun _ : ℝ ↦ (1 / 2 : ℝ)) 0 (1 / 3) :=
-    IsPiecewiseContinuousOn.const (1 / 2) 0 (1 / 3)
-  have hint_I : IntervalIntegrable (fun t : ℝ ↦
-      thresholdRisk 2 (1 / 2) * (3 / 4 : ℝ) * (1 - 3 / 4)) volume 0 (1 / 3) :=
-    intervalIntegrable_const
-  have hint_Φ : IntervalIntegrable (fun t : ℝ ↦
-      thresholdRisk 2 (1 / 2) * ((5 / 8 : ℝ) + (3 / 8) * t) + (1 / 2) * (3 / 4))
-      volume 0 (1 / 3) := by
-    norm_num [thresholdRisk_apply]
+  have htr : thresholdRisk (2 : ℝ) (1 / 2) = 0 := by norm_num [thresholdRisk_apply]
+  have hd : ∀ t : ℝ, HasDerivAt (fun s : ℝ ↦ (5 / 8 : ℝ) + (3 / 8) * s) (3 / 8) t := fun t ↦ by
+    simpa using ((hasDerivAt_id t).const_mul (3 / 8 : ℝ)).const_add (5 / 8 : ℝ)
   refine ⟨by norm_num, by norm_num, ⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩,
-    by norm_num, ⟨⟨rfl, by norm_num, hc_pw, continuousOn_const, hΦ_cont, hint_I, hint_Φ,
-      ∅, fun t ht ↦ ?_⟩, by norm_num⟩, fun t _ ↦ ?_⟩
-  · have hΦ_gt : 1 / (2 : ℝ) < 5 / 8 + (3 / 8) * t := by linarith [ht.1.1]
-    have hbr : InBestResponseControlSet 2 (5 / 8 + (3 / 8) * t) (1 / 2) :=
-      Or.inr (Or.inr ⟨hΦ_gt, rfl⟩)
-    have hId : HasDerivAt (fun _ : ℝ ↦ (3 / 4 : ℝ))
-        (thresholdRisk 2 (1 / 2) * (3 / 4) * (1 - 3 / 4)) t := by
-      have htr : thresholdRisk (2 : ℝ) (1 / 2) = 0 := by norm_num [thresholdRisk_apply]
-      rw [htr]; simpa using hasDerivAt_const t (3 / 4 : ℝ)
-    have hΦd : HasDerivAt (fun s : ℝ ↦ (5 / 8 : ℝ) + (3 / 8) * s)
-        (thresholdRisk 2 (1 / 2) * (5 / 8 + (3 / 8) * t) + (1 / 2) * (3 / 4)) t := by
-      have htr : thresholdRisk (2 : ℝ) (1 / 2) = 0 := by norm_num [thresholdRisk_apply]
-      rw [htr]
-      have hd : HasDerivAt (fun s : ℝ ↦ (5 / 8 : ℝ) + (3 / 8) * s) (3 / 8) t := by
-        simpa using ((hasDerivAt_id t).const_mul (3 / 8 : ℝ)).const_add (5 / 8 : ℝ)
-      exact hd.congr_deriv (by norm_num)
-    exact ⟨hbr, hId, hΦd⟩
-  · have hd : HasDerivAt (fun s : ℝ ↦ (5 / 8 : ℝ) + (3 / 8) * s) (3 / 8) t := by
-      simpa using ((hasDerivAt_id t).const_mul (3 / 8 : ℝ)).const_add (5 / 8 : ℝ)
-    rw [hd.deriv]
-    norm_num
+    by norm_num, isDecisionPotentialBVP_iff.mpr ⟨isDecisionPotentialSolution_iff.mpr
+      ⟨rfl, by norm_num, IsPiecewiseContinuousOn.const _ 0 (1 / 3), continuousOn_const,
+        by fun_prop, intervalIntegrable_const, by norm_num [htr], ∅, fun t ht ↦ ?_⟩,
+      by norm_num⟩, fun t _ ↦ ?_⟩
+  · refine ⟨inBestResponseControlSet_iff.mpr (Or.inr (Or.inr ⟨by linarith [ht.1.1], rfl⟩)), ?_, ?_⟩
+    · rw [htr]; simpa using hasDerivAt_const t (3 / 4 : ℝ)
+    · rw [htr]; exact (hd t).congr_deriv (by norm_num)
+  · rw [(hd t).deriv]; norm_num
 
 /-- Unconditional interior non-vacuity witness at `m = 2`, `t_f = 2`, `I₀ = 1 / 4` jointly
 satisfying the DSISDG ESS, full-game Nash, subgame-perfect Nash, and BVP hypotheses. -/

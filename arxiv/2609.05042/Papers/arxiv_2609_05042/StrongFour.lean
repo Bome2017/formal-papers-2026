@@ -77,7 +77,7 @@ up to digraph isomorphism for the strongly connected $4$-vertex self-converse to
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -206,7 +206,7 @@ lemma mergeDeltaW_def (u v : ℕ) :
       2 * ((directedTuran (u + v) 3).arcCount : ℤ) -
         2 * ((directedTuran u 3).arcCount : ℤ) -
         2 * ((directedTuran v 3).arcCount : ℤ) -
-        2 * (u : ℤ) * (v : ℤ) := rfl
+        2 * (u : ℤ) * (v : ℤ) := by rfl
 
 /-- Terminal merge increment `Δ_0(u, v) : ℤ` when merging two adjacent $T_3$-blocks of sizes `u` and
 `v` with `W = 0` downstream vertices:
@@ -225,7 +225,7 @@ lemma mergeDelta0_def (u v : ℕ) :
         ((outDegreeSqSum (directedTuran u 3) : ℤ) +
           2 * (v : ℤ) * ((directedTuran u 3).arcCount : ℤ) +
           (u : ℤ) * (v : ℤ) ^ 2 +
-          (outDegreeSqSum (directedTuran v 3) : ℤ)) := rfl
+          (outDegreeSqSum (directedTuran v 3) : ℤ)) := by rfl
 
 /-- Total degree-square sum increment `Δ(u, v, W) = Δ_0(u, v) + W * Δ_W(u, v)` when merging two
 adjacent $T_3$-blocks `(u, v)` followed by a tail of total size `W`. -/
@@ -234,7 +234,7 @@ noncomputable def mergeDelta (u v W : ℕ) : ℤ :=
 
 /-- Definitional unfolding of `mergeDelta`. -/
 lemma mergeDelta_def (u v W : ℕ) :
-    mergeDelta u v W = mergeDelta0 u v + (W : ℤ) * mergeDeltaW u v := rfl
+    mergeDelta u v W = mergeDelta0 u v + (W : ℤ) * mergeDeltaW u v := by rfl
 
 /-- **Exact adjacent-block merge identity**: replacing two consecutive blocks `u :: v :: tail` by
 `(u + v) :: tail` in `turanBlockChain` changes `outDegreeSqSum` by `mergeDelta u v tail.sum` in
@@ -449,7 +449,7 @@ lemma optimalBlockSizes_def (m : ℕ) :
       if m = 0 then []
       else if m = 1 then [1]
       else if m % 3 = 1 then [m - 1, 1]
-      else [m] := rfl
+      else [m] := by rfl
 
 /-- Every entry of `optimalBlockSizes m` is at least `1`. -/
 theorem mem_optimalBlockSizes_pos {m u : ℕ} (hu : u ∈ optimalBlockSizes m) : 1 ≤ u := by

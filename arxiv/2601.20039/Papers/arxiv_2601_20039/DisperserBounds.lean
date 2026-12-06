@@ -17,8 +17,8 @@ import Mathlib.Data.Fintype.BigOperators
 /-!
 # Disperser-to-Confiner Sparsity Lower Bounds and Probabilistic Constructions
 
-Formalization of Appendix A (`\label{apx:dispersers}`: `\label{TH:disp_to_conf_lower_bound}`,
-and `\label{RM:limit_of_rand_disp}`) from Vedat Levi Alev
+Formalization of Appendix A (Theorem A.1,
+and Remark A.3) from Vedat Levi Alev
 and Uriya A. First, *Hypergraph Samplers: Typical and Worst Case Behavior* (`arXiv:2601.20039`),
 establishing self-contained counting lower bounds and probabilistic upper bounds on the sparsity and
 confinement error of `(ε, p)`-confiners without external axioms.
@@ -38,24 +38,24 @@ confinement error of `(ε, p)`-confiners without external axioms.
 ## Source correspondence
 
 `main.tex` (`arXiv:2601.20039`):
-- `\label{TH:disp_to_conf_lower_bound}`: `isConfiner_sparsity_ge_log`, `isConfiner_error_ge_log`.
-- `\label{TH:disp_to_conf_random_const}`: `exists_isConfiner_sparsity_le`,
+- Theorem A.1: `isConfiner_sparsity_ge_log`, `isConfiner_error_ge_log`.
+- Theorem A.2: `exists_isConfiner_sparsity_le`,
   `exists_isConfiner_error_le`.
-- `\label{RM:limit_of_rand_disp}`: `no_pos_sparsity_solution_of_lt_exp`.
+- Remark A.3: `no_pos_sparsity_solution_of_lt_exp`.
 
 ## Formalization notes
 
 Three statement discrepancies in Appendix A of `arXiv:2601.20039` are repaired here (see
 `Papers/arxiv_2601_20039/README.md`):
-1. In `\label{TH:disp_to_conf_lower_bound}`, the hypothesis `1 ≤ ε * |E|` is added. Without it, a
+1. In Theorem A.1, the hypothesis `1 ≤ ε * |E|` is added. Without it, a
    hypergraph on `n = 12` vertices with `m = 2` disjoint `3`-edges and `p = 1 / 10` satisfies
    `⌊p n⌋ = 1 < 3`, so `confinedEdges H A = ∅` for every `1`-element subset `A`, making `H` an
    `(ε, 1 / 10)`-confiner for arbitrarily small `ε > 0` at fixed sparsity `r = 1 / 6`.
-2. In `\label{TH:disp_to_conf_random_const}`(i), `1 ≤ n` and the strict bound
+2. In Theorem A.2(i), `1 ≤ n` and the strict bound
    `exp (-(1 - p) k + 1) < ε` are required because the denominator
    `k - (1 - p)⁻¹ (log (ε⁻¹) + 1)` vanishes at `ε = exp (-(1 - p) k + 1)` (and in the derivation of
    part (ii), the intermediate inequality reads `ε > exp (-c (1 - p) k + 1)` rather than `≤`).
-3. In `\label{EQ:rk_m_ineq}` and `\label{RM:limit_of_rand_disp}`, ensuring `d / r ≤ k` from the
+3. In Eq. (A.2) and Remark A.3, ensuring `d / r ≤ k` from the
    degree upper bound requires `ε⁻¹ (log ((1 - p)⁻¹) + 1) + (r / (1 - p)) (log (ε⁻¹) + 1) ≤ r k`
    (matching `r ≥ r₀` in the proof) rather than the reversed `r k ≤ ...` (which holds trivially as
    `r → 0⁺`).

@@ -45,27 +45,27 @@ Ljubić, and Sinnl (`arXiv:2610.01197`).
 
 ## Source correspondence
 
-- `\label{sec:GaarRecap}` (`arxiv.tex` lines 291–318): `ILPQILP.improvingSolSet`,
+- §2.2 (`arxiv.tex` lines 291–318): `ILPQILP.improvingSolSet`,
   `ILPQILP.improvingSolSetEnlarged`, `ILPQILP.isBilevelFree_improvingSolSet`,
   `ILPQILP.disjunctSolObj`, `ILPQILP.disjunctSolFollower`,
   `ILPQILP.feasibleSet_subset_improvingSol_disjuncts`,
   `ILPQILP.disjunctSolFollower_eq_empty_of_not_linking`,
   `ILPQILP.convex_disjunctSolObj_of_posSemidef`.
-- `\label{prop:wxBODY_old}` (`arxiv.tex` lines 323–332, Proposition 2): `ILPQILP.tBar`,
+- Proposition 2 (`arxiv.tex` lines 323–332): `ILPQILP.tBar`,
   `ILPQILP.prop_wxBODY_old`.
-- `\label{le:wxBODY}` (`arxiv.tex` lines 337–351, Theorem 3): `ILPQILP.tSet`,
+- Theorem 3 (`arxiv.tex` lines 337–351): `ILPQILP.tSet`,
   `ILPQILP.thm_wxBODY`, `ILPQILP.tSet_eq_tBar_of_R_eq_zero`,
   `ILPQILP.tSet_eq_empty_of_R_eq_zero_of_nonneg`.
-- `\label{cor:Xdelta}` (`arxiv.tex` lines 357–387, Corollary 4): `ILPQILP.tPlus`,
+- Corollary 4 (`arxiv.tex` lines 357–387): `ILPQILP.tPlus`,
   `ILPQILP.isConvexPolyhedron_tPlus`, `ILPQILP.isBilevelFree_interior_tPlus`,
   `ILPQILP.tSet_inter_int_subset_interior_tPlus`, `ILPQILP.interior_tPlus_inter_int_eq`,
   `ILPQILP.interior_tPlus_inter_int_eq_of_slrRel_nonempty`,
   `cor_Xdelta_zero_row_counterexample`.
-- `\label{thm:existence}` (`arxiv.tex` lines 393–405, Theorem 5): `ILPQILP.thm_existence`.
+- Theorem 5 (`arxiv.tex` lines 393–405): `ILPQILP.thm_existence`.
 
 ## Formalization Notes
 
-In `\label{cor:Xdelta}` (Corollary 4), polyhedrality of `T⁺(Δŷ)` and bilevel-freeness of
+In Corollary 4 (`arxiv.tex` lines 357–387), polyhedrality of `T⁺(Δŷ)` and bilevel-freeness of
 `int(T⁺(Δŷ))` hold unconditionally, and `T(Δŷ) ∩ ℤ^n ⊆ int(T⁺(Δŷ)) ∩ ℤ^n` holds for every
 `Δŷ` with `R Δŷ ≠ 0` or `gᵀ Δŷ < 0`. For the reverse inclusion in
 `int(T⁺(Δŷ)) ∩ ℤ^n = T(Δŷ) ∩ ℤ^n`, if a lower-level constraint row has `(Aᵢ, Bᵢ, fᵢ) = (0, 0, 1)`

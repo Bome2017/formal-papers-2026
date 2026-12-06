@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2603_26431.LinearGaussianEntropy
+public import Papers.arxiv_2603_26431.TiltedConvergence
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -37,7 +38,7 @@ Gaussian likelihood, locally uniform convergence of `lgMarginalDensity` and
   `m_k`, `log m_k`, and `g_k`, and uniform quadratic growth of `g_k`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -551,8 +552,9 @@ private lemma tendstoLocallyUniformly_lgMarginalDensity
     have _ : IsProbabilityMeasure (q k) := hq k
     exact lgMarginalDensity_lipschitz_on_ball (hq_int k) (hM_bd k) H b hR hL hLip_ell
   have hm_pt : ∀ y, Tendsto (fun k ↦ lgMarginalDensity H b R (q k) y) atTop
-      (𝓝 (lgMarginalDensity H b R q₀ y)) := fun y ↦
-    hconv (fun θ ↦ lgLikelihoodReal H b R θ y)
+      (𝓝 (lgMarginalDensity H b R q₀ y)) := fun y ↦ by
+    simp_rw [lgMarginalDensity_def]
+    exact hconv (fun θ ↦ lgLikelihoodReal H b R θ y)
       (continuous_lgLikelihoodReal_theta_local H b R y)
       ⟨lgConstFactor R, fun θ ↦ by
         rw [abs_of_nonneg (lgLikelihoodReal_pos hR H b θ y).le]

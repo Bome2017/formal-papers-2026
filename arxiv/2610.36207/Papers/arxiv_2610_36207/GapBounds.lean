@@ -45,8 +45,8 @@ maximum-gap upper bound.
 
 ## Source correspondence
 
-Corresponds to the two-table maximum-gap bound (improving Theorem `\label{thm:Largest Gap}` and
-Corollary `\label{cor:largest gap}` to the Cilleruelo-conjectured $2\sqrt{2} - b$ constant) and
+Corresponds to the two-table maximum-gap bound (improving Theorem 2.3 and
+Corollary 5 to the Cilleruelo-conjectured $2\sqrt{2} - b$ constant) and
 Subsection 2.4 of `main.tex`
 (`arXiv:2610.36207`).
 
@@ -74,6 +74,7 @@ private lemma orderEmbOfFin_step_pos (A : Finset ℤ) (i : Fin (#A - 1)) :
 
 /-- The maximum gap between consecutive elements of `A : Finset ℤ` in increasing order,
 or `0` if `#A ≤ 1`. -/
+@[nolint defsWithUnderscore]
 def maxGap (A : Finset ℤ) : ℕ :=
   if 2 ≤ #A then
     (Finset.univ : Finset (Fin (#A - 1))).sup fun i ↦

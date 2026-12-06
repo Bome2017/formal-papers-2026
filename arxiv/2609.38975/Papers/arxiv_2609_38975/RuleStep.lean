@@ -37,16 +37,15 @@ rule instances for the labelled sequent calculi $\mathrm{NCL}_{\mathbf{G}}$:
 
 ## Source correspondence
 
-- `Conference_Final_Version.tex` (Section 4,
-  , Definitions `\ref{def:gpc-saturation}`–`\ref{def:rule-instances}`):
-  control saturation, formula saturation, saturated sequents, and preserving rule instances.
+- `Conference_Final_Version.tex` (Section 4, Definitions 12–14): control saturation, formula
+  saturation, saturated sequents, and preserving rule instances.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_38975
 
@@ -65,7 +64,7 @@ def ControlSaturated [DecidableEq V] (G : Finset SetRel.PathWord) (σ : Sequent 
 
 /-- Definitional expansion of `ControlSaturated`. -/
 lemma controlSaturated_def [DecidableEq V] (G : Finset SetRel.PathWord) (σ : Sequent V K) :
-    ControlSaturated G σ = (σ.control = σ.closeControl G) := rfl
+    ControlSaturated G σ = (σ.control = σ.closeControl G) := by rfl
 
 /-- Unfolding characterization of `ControlSaturated`. -/
 @[simp, grind =] theorem controlSaturated_iff [DecidableEq V] {G : Finset SetRel.PathWord}
@@ -97,7 +96,7 @@ lemma leftFormulaSaturated_def (σ : Sequent V K) (f : LabelledFormula V K) :
       | .imp φ ψ => ⟨f.label, φ⟩ ∈ σ.succ ∨ ⟨f.label, ψ⟩ ∈ σ.ant
       | .nonCont φ =>
           (∀ a ∈ σ.control, a.lhs = f.label → ⟨a.rhs, φ⟩ ∈ σ.ant) ∨
-            (∀ a ∈ σ.control, a.lhs = f.label → ⟨a.rhs, φ⟩ ∈ σ.succ) := rfl
+            (∀ a ∈ σ.control, a.lhs = f.label → ⟨a.rhs, φ⟩ ∈ σ.succ) := by rfl
 
 /-- Falsum on the left is automatically formula-saturated. -/
 @[simp, grind =] theorem leftFormulaSaturated_bot {σ : Sequent V K} {x : V} :
@@ -165,7 +164,7 @@ lemma rightFormulaSaturated_def (σ : Sequent V K) (f : LabelledFormula V K) :
       | .imp φ ψ => ⟨f.label, φ⟩ ∈ σ.ant ∧ ⟨f.label, ψ⟩ ∈ σ.succ
       | .nonCont φ =>
           ∃ y z : V, y ≠ z ∧ RelAtom.mk f.label y ∈ σ.control ∧
-            RelAtom.mk f.label z ∈ σ.control ∧ ⟨y, φ⟩ ∈ σ.ant ∧ ⟨z, φ⟩ ∈ σ.succ := rfl
+            RelAtom.mk f.label z ∈ σ.control ∧ ⟨y, φ⟩ ∈ σ.ant ∧ ⟨z, φ⟩ ∈ σ.succ := by rfl
 
 /-- Falsum on the right is automatically formula-saturated. -/
 @[simp, grind =] theorem rightFormulaSaturated_bot {σ : Sequent V K} {x : V} :
@@ -195,7 +194,7 @@ def FormulaSaturated (σ : Sequent V K) (isLeft : Bool) (f : LabelledFormula V K
 /-- Definitional expansion of `FormulaSaturated`. -/
 lemma formulaSaturated_def (σ : Sequent V K) (isLeft : Bool) (f : LabelledFormula V K) :
     FormulaSaturated σ isLeft f =
-      if isLeft then LeftFormulaSaturated σ f else RightFormulaSaturated σ f := rfl
+      if isLeft then LeftFormulaSaturated σ f else RightFormulaSaturated σ f := by rfl
 
 /-- Unfolding characterization of `FormulaSaturated`. -/
 @[simp, grind =] theorem formulaSaturated_iff {σ : Sequent V K} {isLeft : Bool}
@@ -220,7 +219,7 @@ def IsInitial (σ : Sequent V K) : Prop :=
 lemma isInitial_def (σ : Sequent V K) :
     IsInitial σ =
       ((∃ x : V, ⟨x, .bot⟩ ∈ σ.ant) ∨
-        (∃ f : LabelledFormula V K, f ∈ σ.ant ∧ f ∈ σ.succ)) := rfl
+        (∃ f : LabelledFormula V K, f ∈ σ.ant ∧ f ∈ σ.succ)) := by rfl
 
 /-- Unfolding characterization of `IsInitial`. -/
 @[simp, grind =] theorem isInitial_iff {σ : Sequent V K} :
@@ -237,11 +236,11 @@ theorem provable_of_isInitial [DecidableEq V] [DecidableEq K]
   · have hbot : ProofTree G ⟨Ω, insert ⟨x, .bot⟩ (Γ.erase ⟨x, .bot⟩), Δ⟩ :=
       ProofTree.bot Ω (Γ.erase ⟨x, .bot⟩) Δ x
     rw [Finset.insert_erase hx] at hbot
-    exact ⟨hbot⟩
+    exact provable_iff.mpr ⟨hbot⟩
   · have hid : ProofTree G ⟨Ω, insert ⟨x, φ⟩ (Γ.erase ⟨x, φ⟩), insert ⟨x, φ⟩ (Δ.erase ⟨x, φ⟩)⟩ :=
       ProofTree.id Ω (Γ.erase ⟨x, φ⟩) (Δ.erase ⟨x, φ⟩) x φ
     rw [Finset.insert_erase hfant, Finset.insert_erase hfsucc] at hid
-    exact ⟨hid⟩
+    exact provable_iff.mpr ⟨hid⟩
 
 /-- A sequent `σ` is $\mathbf{G}$-saturated iff it is not initial, its control is
 $\mathbf{G}$-saturated, every antecedent formula is left-saturated, and every succedent formula is
@@ -256,7 +255,7 @@ lemma isSaturated_def [DecidableEq V] (G : Finset SetRel.PathWord) (σ : Sequent
     IsSaturated G σ =
       (¬ IsInitial σ ∧ ControlSaturated G σ ∧
         (∀ f ∈ σ.ant, LeftFormulaSaturated σ f) ∧
-        (∀ f ∈ σ.succ, RightFormulaSaturated σ f)) := rfl
+        (∀ f ∈ σ.succ, RightFormulaSaturated σ f)) := by rfl
 
 /-- Unfolding characterization of `IsSaturated`. -/
 @[simp, grind =] theorem isSaturated_iff [DecidableEq V] {G : Finset SetRel.PathWord}
@@ -282,7 +281,7 @@ def Sequent.Preserves (σ₁ σ₂ : Sequent V K) : Prop :=
 /-- Definitional expansion of `Sequent.Preserves`. -/
 lemma Sequent.preserves_def (σ₁ σ₂ : Sequent V K) :
     σ₁.Preserves σ₂ =
-      (σ₁.control ⊆ σ₂.control ∧ σ₁.ant ⊆ σ₂.ant ∧ σ₁.succ ⊆ σ₂.succ) := rfl
+      (σ₁.control ⊆ σ₂.control ∧ σ₁.ant ⊆ σ₂.ant ∧ σ₁.succ ⊆ σ₂.succ) := by rfl
 
 /-- Unfolding characterization of `Sequent.Preserves`. -/
 @[simp, grind =] theorem Sequent.preserves_iff {σ₁ σ₂ : Sequent V K} :
@@ -398,28 +397,28 @@ def RuleStep.hasRightChild [DecidableEq V] [DecidableEq K]
 
 @[simp] theorem RuleStep.hasRightChild_gpc [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {τ : Sequent V K} (hnsat : ¬ ControlSaturated G τ) :
-    (RuleStep.gpc hnsat : RuleStep G τ).hasRightChild = false := rfl
+    (RuleStep.gpc hnsat : RuleStep G τ).hasRightChild = false := by rfl
 
 @[simp] theorem RuleStep.hasRightChild_impL [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {τ : Sequent V K} {x : V} {φ ψ : NclFormula K}
     (hmem : ⟨x, φ.imp ψ⟩ ∈ τ.ant) (hnsat : ¬ LeftFormulaSaturated τ ⟨x, φ.imp ψ⟩) :
-    (RuleStep.impL hmem hnsat : RuleStep G τ).hasRightChild = true := rfl
+    (RuleStep.impL hmem hnsat : RuleStep G τ).hasRightChild = true := by rfl
 
 @[simp] theorem RuleStep.hasRightChild_impR [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {τ : Sequent V K} {x : V} {φ ψ : NclFormula K}
     (hmem : ⟨x, φ.imp ψ⟩ ∈ τ.succ) (hnsat : ¬ RightFormulaSaturated τ ⟨x, φ.imp ψ⟩) :
-    (RuleStep.impR hmem hnsat : RuleStep G τ).hasRightChild = false := rfl
+    (RuleStep.impR hmem hnsat : RuleStep G τ).hasRightChild = false := by rfl
 
 @[simp] theorem RuleStep.hasRightChild_nonContL [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {τ : Sequent V K} {x : V} {φ : NclFormula K}
     (hmem : ⟨x, φ.nonCont⟩ ∈ τ.ant) (hnsat : ¬ LeftFormulaSaturated τ ⟨x, φ.nonCont⟩) :
-    (RuleStep.nonContL hmem hnsat : RuleStep G τ).hasRightChild = true := rfl
+    (RuleStep.nonContL hmem hnsat : RuleStep G τ).hasRightChild = true := by rfl
 
 @[simp] theorem RuleStep.hasRightChild_nonContR [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {τ : Sequent V K} {x y z : V} {φ : NclFormula K}
     (hmem : ⟨x, φ.nonCont⟩ ∈ τ.succ) (hnsat : ¬ RightFormulaSaturated τ ⟨x, φ.nonCont⟩)
     (hyz : y ≠ z) (hy : y ∉ τ.vars) (hz : z ∉ τ.vars) :
-    (RuleStep.nonContR hmem hnsat hyz hy hz : RuleStep G τ).hasRightChild = false := rfl
+    (RuleStep.nonContR hmem hnsat hyz hy hz : RuleStep G τ).hasRightChild = false := by rfl
 
 /-- Left (or sole) preserving premise of a rule step `step : RuleStep G τ`. -/
 noncomputable def RuleStep.leftPremise [DecidableEq V] [DecidableEq K]
@@ -435,32 +434,32 @@ noncomputable def RuleStep.leftPremise [DecidableEq V] [DecidableEq K]
 
 @[simp] theorem RuleStep.leftPremise_gpc [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {τ : Sequent V K} (hnsat : ¬ ControlSaturated G τ) :
-    (RuleStep.gpc hnsat : RuleStep G τ).leftPremise = τ.closeSequent G := rfl
+    (RuleStep.gpc hnsat : RuleStep G τ).leftPremise = τ.closeSequent G := by rfl
 
 @[simp] theorem RuleStep.leftPremise_impL [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {τ : Sequent V K} {x : V} {φ ψ : NclFormula K}
     (hmem : ⟨x, φ.imp ψ⟩ ∈ τ.ant) (hnsat : ¬ LeftFormulaSaturated τ ⟨x, φ.imp ψ⟩) :
     (RuleStep.impL hmem hnsat : RuleStep G τ).leftPremise =
-      ⟨τ.control, τ.ant, insert ⟨x, φ⟩ τ.succ⟩ := rfl
+      ⟨τ.control, τ.ant, insert ⟨x, φ⟩ τ.succ⟩ := by rfl
 
 @[simp] theorem RuleStep.leftPremise_impR [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {τ : Sequent V K} {x : V} {φ ψ : NclFormula K}
     (hmem : ⟨x, φ.imp ψ⟩ ∈ τ.succ) (hnsat : ¬ RightFormulaSaturated τ ⟨x, φ.imp ψ⟩) :
     (RuleStep.impR hmem hnsat : RuleStep G τ).leftPremise =
-      ⟨τ.control, insert ⟨x, φ⟩ τ.ant, insert ⟨x, ψ⟩ τ.succ⟩ := rfl
+      ⟨τ.control, insert ⟨x, φ⟩ τ.ant, insert ⟨x, ψ⟩ τ.succ⟩ := by rfl
 
 @[simp] theorem RuleStep.leftPremise_nonContL [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {τ : Sequent V K} {x : V} {φ : NclFormula K}
     (hmem : ⟨x, φ.nonCont⟩ ∈ τ.ant) (hnsat : ¬ LeftFormulaSaturated τ ⟨x, φ.nonCont⟩) :
     (RuleStep.nonContL hmem hnsat : RuleStep G τ).leftPremise =
-      ⟨τ.control, τ.ant ∪ succFormulae τ.control x φ, τ.succ⟩ := rfl
+      ⟨τ.control, τ.ant ∪ succFormulae τ.control x φ, τ.succ⟩ := by rfl
 
 @[simp] theorem RuleStep.leftPremise_nonContR [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {τ : Sequent V K} {x y z : V} {φ : NclFormula K}
     (hmem : ⟨x, φ.nonCont⟩ ∈ τ.succ) (hnsat : ¬ RightFormulaSaturated τ ⟨x, φ.nonCont⟩)
     (hyz : y ≠ z) (hy : y ∉ τ.vars) (hz : z ∉ τ.vars) :
     (RuleStep.nonContR hmem hnsat hyz hy hz : RuleStep G τ).leftPremise =
-      ⟨insert ⟨x, y⟩ (insert ⟨x, z⟩ τ.control), insert ⟨y, φ⟩ τ.ant, insert ⟨z, φ⟩ τ.succ⟩ :=
+      ⟨insert ⟨x, y⟩ (insert ⟨x, z⟩ τ.control), insert ⟨y, φ⟩ τ.ant, insert ⟨z, φ⟩ τ.succ⟩ := by
   rfl
 
 /-- Right preserving premise of a rule step `step : RuleStep G τ` (for unary steps, agrees with
@@ -474,32 +473,32 @@ noncomputable def RuleStep.rightPremise [DecidableEq V] [DecidableEq K]
 
 @[simp] theorem RuleStep.rightPremise_gpc [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {τ : Sequent V K} (hnsat : ¬ ControlSaturated G τ) :
-    (RuleStep.gpc hnsat : RuleStep G τ).rightPremise = τ.closeSequent G := rfl
+    (RuleStep.gpc hnsat : RuleStep G τ).rightPremise = τ.closeSequent G := by rfl
 
 @[simp] theorem RuleStep.rightPremise_impL [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {τ : Sequent V K} {x : V} {φ ψ : NclFormula K}
     (hmem : ⟨x, φ.imp ψ⟩ ∈ τ.ant) (hnsat : ¬ LeftFormulaSaturated τ ⟨x, φ.imp ψ⟩) :
     (RuleStep.impL hmem hnsat : RuleStep G τ).rightPremise =
-      ⟨τ.control, insert ⟨x, ψ⟩ τ.ant, τ.succ⟩ := rfl
+      ⟨τ.control, insert ⟨x, ψ⟩ τ.ant, τ.succ⟩ := by rfl
 
 @[simp] theorem RuleStep.rightPremise_impR [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {τ : Sequent V K} {x : V} {φ ψ : NclFormula K}
     (hmem : ⟨x, φ.imp ψ⟩ ∈ τ.succ) (hnsat : ¬ RightFormulaSaturated τ ⟨x, φ.imp ψ⟩) :
     (RuleStep.impR hmem hnsat : RuleStep G τ).rightPremise =
-      ⟨τ.control, insert ⟨x, φ⟩ τ.ant, insert ⟨x, ψ⟩ τ.succ⟩ := rfl
+      ⟨τ.control, insert ⟨x, φ⟩ τ.ant, insert ⟨x, ψ⟩ τ.succ⟩ := by rfl
 
 @[simp] theorem RuleStep.rightPremise_nonContL [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {τ : Sequent V K} {x : V} {φ : NclFormula K}
     (hmem : ⟨x, φ.nonCont⟩ ∈ τ.ant) (hnsat : ¬ LeftFormulaSaturated τ ⟨x, φ.nonCont⟩) :
     (RuleStep.nonContL hmem hnsat : RuleStep G τ).rightPremise =
-      ⟨τ.control, τ.ant, τ.succ ∪ succFormulae τ.control x φ⟩ := rfl
+      ⟨τ.control, τ.ant, τ.succ ∪ succFormulae τ.control x φ⟩ := by rfl
 
 @[simp] theorem RuleStep.rightPremise_nonContR [DecidableEq V] [DecidableEq K]
     {G : Finset SetRel.PathWord} {τ : Sequent V K} {x y z : V} {φ : NclFormula K}
     (hmem : ⟨x, φ.nonCont⟩ ∈ τ.succ) (hnsat : ¬ RightFormulaSaturated τ ⟨x, φ.nonCont⟩)
     (hyz : y ≠ z) (hy : y ∉ τ.vars) (hz : z ∉ τ.vars) :
     (RuleStep.nonContR hmem hnsat hyz hy hz : RuleStep G τ).rightPremise =
-      ⟨insert ⟨x, y⟩ (insert ⟨x, z⟩ τ.control), insert ⟨y, φ⟩ τ.ant, insert ⟨z, φ⟩ τ.succ⟩ :=
+      ⟨insert ⟨x, y⟩ (insert ⟨x, z⟩ τ.control), insert ⟨y, φ⟩ τ.ant, insert ⟨z, φ⟩ τ.succ⟩ := by
   rfl
 
 /-- Every rule step preserves the conclusion sequent in its left premise. -/
@@ -508,6 +507,8 @@ theorem RuleStep.preserves_leftPremise [DecidableEq V] [DecidableEq K]
     τ.Preserves step.leftPremise := by
   cases step with
   | gpc _ =>
+    simp only [Sequent.preserves_iff, RuleStep.leftPremise_gpc, Sequent.closeSequent_control,
+      Sequent.closeSequent_ant, Sequent.closeSequent_succ]
     exact ⟨τ.control_subset_closeControl G, Finset.Subset.refl _, Finset.Subset.refl _⟩
   | impL _ _ =>
     exact ⟨Finset.Subset.refl _, Finset.Subset.refl _, Finset.subset_insert _ _⟩
@@ -705,24 +706,24 @@ theorem RuleStep.provable_of_premises [DecidableEq V] [DecidableEq K]
     Provable G τ := by
   cases step
   case gpc _ =>
-    obtain ⟨πL⟩ := hleft
-    exact ⟨ProofTree.gpcRule τ πL⟩
+    obtain ⟨πL⟩ := provable_iff.mp hleft
+    exact provable_iff.mpr ⟨ProofTree.gpcRule τ πL⟩
   case impL x φ ψ hmem _ =>
-    obtain ⟨πL⟩ := hleft
-    obtain ⟨πR⟩ := hright rfl
+    obtain ⟨πL⟩ := provable_iff.mp hleft
+    obtain ⟨πR⟩ := provable_iff.mp (hright rfl)
     have hTree : ProofTree G ⟨τ.control, insert ⟨x, φ.imp ψ⟩ τ.ant, τ.succ⟩ :=
       ProofTree.impL τ.control τ.ant τ.succ x φ ψ πL πR
     rw [Finset.insert_eq_of_mem hmem] at hTree
-    exact ⟨hTree⟩
+    exact provable_iff.mpr ⟨hTree⟩
   case impR x φ ψ hmem _ =>
-    obtain ⟨πL⟩ := hleft
+    obtain ⟨πL⟩ := provable_iff.mp hleft
     have hTree : ProofTree G ⟨τ.control, τ.ant, insert ⟨x, φ.imp ψ⟩ τ.succ⟩ :=
       ProofTree.impR τ.control τ.ant τ.succ x φ ψ πL
     rw [Finset.insert_eq_of_mem hmem] at hTree
-    exact ⟨hTree⟩
+    exact provable_iff.mpr ⟨hTree⟩
   case nonContL x φ hmem _ =>
-    obtain ⟨πL⟩ := hleft
-    obtain ⟨πR⟩ := hright rfl
+    obtain ⟨πL⟩ := provable_iff.mp hleft
+    obtain ⟨πR⟩ := provable_iff.mp (hright rfl)
     dsimp [RuleStep.leftPremise, RuleStep.rightPremise] at πL πR
     have hins : insert ⟨x, φ.nonCont⟩ (τ.ant.erase ⟨x, φ.nonCont⟩) = τ.ant :=
       Finset.insert_erase hmem
@@ -733,9 +734,9 @@ theorem RuleStep.provable_of_premises [DecidableEq V] [DecidableEq K]
     rw [← hins] at πR
     have hTree := ProofTree.nonContL τ.control (τ.ant.erase ⟨x, φ.nonCont⟩) τ.succ x φ πL πR
     rw [hins] at hTree
-    exact ⟨hTree⟩
+    exact provable_iff.mpr ⟨hTree⟩
   case nonContR x y z φ hmem _ hyz hy hz =>
-    obtain ⟨πL⟩ := hleft
+    obtain ⟨πL⟩ := provable_iff.mp hleft
     dsimp [RuleStep.leftPremise] at πL
     have hins : insert ⟨x, φ.nonCont⟩ (τ.succ.erase ⟨x, φ.nonCont⟩) = τ.succ :=
       Finset.insert_erase hmem
@@ -749,7 +750,7 @@ theorem RuleStep.provable_of_premises [DecidableEq V] [DecidableEq K]
     have hTree :=
       ProofTree.nonContR τ.control τ.ant (τ.succ.erase ⟨x, φ.nonCont⟩) x y z φ hyz hy' hz' πL
     rw [hins] at hTree
-    exact ⟨hTree⟩
+    exact provable_iff.mpr ⟨hTree⟩
 
 /-- Specialization of `RuleStep.provable_of_premises` for unary rule steps. -/
 theorem RuleStep.provable_of_leftPremise [DecidableEq V] [DecidableEq K]

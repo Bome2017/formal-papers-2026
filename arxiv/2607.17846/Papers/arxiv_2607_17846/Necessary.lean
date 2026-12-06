@@ -44,7 +44,7 @@ Matricial Bloch Space"*, re-exporting `Necessary.BlockMajorants` and `Necessary.
   remarks (`rem:notoeplitz`, `rem:scalarcomparison`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_17846
 
@@ -130,7 +130,7 @@ theorem toeplitzMatrix_mem_matricialBloch_iff {c : ℕ → ℂ} :
     exact (toeplitzOfFun_mem_matricialBloch_iff hf.1).mpr hf
 
 /-- Dyadic trace-norm block $S_n(A) = \bigl(\sum_{k \in I_n} \|A_k\|_{S_1}^2\bigr)^{1/2}$. -/
-noncomputable def blockTraceENorm (A : UpperTriMatrix) (n : ℕ) : ℝ≥0∞ :=
+@[expose] noncomputable def blockTraceENorm (A : UpperTriMatrix) (n : ℕ) : ℝ≥0∞ :=
   (∑ k ∈ dyadicBlock n, diagTraceENorm A k ^ 2) ^ (1 / 2 : ℝ)
 
 lemma ms1ENorm_eq_tsum_blockTraceENorm (A : UpperTriMatrix) :
@@ -139,7 +139,7 @@ lemma ms1ENorm_eq_tsum_blockTraceENorm (A : UpperTriMatrix) :
 /-- The Toeplitz test supremum
 $\sigma(A) = \sup\bigl\{\sum_{k \ge 0} \|A_k\|_{S_1} |\widehat{f}(k)| :
 f \in \mathcal{B},\ \|f\|_{\mathcal{B}} \le 1\bigr\}$ in $\mathbb{R}_{\ge 0}^\infty$. -/
-noncomputable def sigmaENorm (A : UpperTriMatrix) : ℝ≥0∞ :=
+@[expose] noncomputable def sigmaENorm (A : UpperTriMatrix) : ℝ≥0∞ :=
   ⨆ (f : ℂ → ℂ) (_ : IsScalarBloch f ∧ scalarBlochNorm f ≤ 1),
     ∑' k : ℕ, diagTraceENorm A k * ‖taylorCoeff f k‖ₑ
 

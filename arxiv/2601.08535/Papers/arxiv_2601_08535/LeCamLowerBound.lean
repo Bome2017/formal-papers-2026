@@ -20,11 +20,10 @@ import TauCeti.MeasureTheory.Measure.TotalVariation.Countable
 # Section III-A & Section VI-B: Le Cam Two-Point Lower Bound for Local Side Information
 
 Formalization of the dimension-independent Le Cam two-point minimax lower bound of Section III-A
-(Theorem III.2, `\label{lem:lecam_lb}`, eq. (15)) and its Section VI-B proof (`\label{lem:lecam}`,
-`\label{lem:mass_rearrangement}`, eqs. (28)–(31)) from Haricharan Balasundaram and Andrew
-Thangaraj, *"Distribution Estimation with Side Information"* (`arXiv:2601.08535v1`), on canonical
-`PaperLib`, `TauCeti`, and `Mathlib` carriers (`MeasureTheory.tvDist`,
-`InformationTheory.hellingerAffinity`, `InformationTheory.discreteKLDiv`).
+(Theorem III.2, eq. (15)) and its Section VI-B proof (eqs. (28)–(31)) from Haricharan
+Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Side Information"*
+(`arXiv:2601.08535v1`), on canonical `PaperLib`, `TauCeti`, and `Mathlib` carriers
+(`MeasureTheory.tvDist`, `InformationTheory.hellingerAffinity`, `InformationTheory.discreteKLDiv`).
 
 ## Main declarations
 
@@ -37,7 +36,7 @@ Thangaraj, *"Distribution Estimation with Side Information"* (`arXiv:2601.08535v
   `Papers.arxiv_2601_08535.worstCaseL2Risk_ge_lecam_two_point`,
   `Papers.arxiv_2601_08535.minimaxL2Risk_ge_lecam_two_point`,
   `Papers.arxiv_2601_08535.one_sub_half_tvDist_sampleMeasure_ge_half_exp_neg_mul_discreteKLDiv`,
-  `Papers.arxiv_2601_08535.minimaxL2Risk_ge_lecam_kl`: Lemma VI.1 (`\label{lem:lecam}`) and
+  `Papers.arxiv_2601_08535.minimaxL2Risk_ge_lecam_kl`: Lemma VI.1 and
   Bretagnolle–Huber / product-KL bridge (eq. (35)).
 * `Papers.arxiv_2601_08535.exists_mass_rearrangement`,
   `Papers.arxiv_2601_08535.exists_mass_rearrangement_lt`,
@@ -47,18 +46,16 @@ Thangaraj, *"Distribution Estimation with Side Information"* (`arXiv:2601.08535v
   `Papers.arxiv_2601_08535.discreteKLDiv_twoPointPerturb_le_div`,
   `Papers.arxiv_2601_08535.minimaxL2Risk_ge_tau_sq_mul_exp`,
   `Papers.arxiv_2601_08535.minimaxL2Risk_ge_lecam`,
-  `Papers.arxiv_2601_08535.minimaxL2Risk_open_ge_lecam`: Lemma VI.2
-  (`\label{lem:mass_rearrangement}`), perturbations (eqs. (32)–(34)), and Theorem III.2
-  (`\label{lem:lecam_lb}`, eq. (15)) on closed and open local simplex balls.
+  `Papers.arxiv_2601_08535.minimaxL2Risk_open_ge_lecam`: Lemma VI.2, perturbations
+  (eqs. (32)–(34)), and Theorem III.2 (eq. (15)) on closed and open local simplex balls.
 
 ## Source correspondence
 
-* `main.tex`: Section III-A (lines 167–175, eq. (15),
-  `\label{lem:lecam_lb}`) and Section VI-B (lines 351–413, `\label{lem:lecam}`,
-  `\label{lem:mass_rearrangement}`, eqs. (31)–(35)).
+* `main.tex`: Section III-A (lines 167–175, eq. (15))
+  and Section VI-B (lines 351–413, eqs. (31)–(35)).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal
 open Convex ProbabilityTheory InformationTheory MeasureTheory
@@ -79,7 +76,7 @@ noncomputable def sampleMeasure {d : ℕ} {p : EuclideanSpace ℝ (Fin d)}
 lemma sampleMeasure_def {d : ℕ} {p : EuclideanSpace ℝ (Fin d)}
     (hp : p ∈ probSimplex (Fin d)) (n : ℕ) :
     sampleMeasure hp n =
-      Measure.pi fun _ : Fin n ↦ (mem_probSimplex_iff_isProbDist.mp hp).toPMF.toMeasure := rfl
+      Measure.pi fun _ : Fin n ↦ (mem_probSimplex_iff_isProbDist.mp hp).toPMF.toMeasure := by rfl
 
 /-- `sampleMeasure hp n` is a probability measure. -/
 lemma isProbabilityMeasure_sampleMeasure {d : ℕ} {p : EuclideanSpace ℝ (Fin d)}
@@ -611,13 +608,13 @@ def twoPointPerturb {d : ℕ} (p : EuclideanSpace ℝ (Fin d)) (i j : Fin d) (τ
 /-- Unfolding formula for `twoPointPerturb`. -/
 lemma twoPointPerturb_def {d : ℕ} (p : EuclideanSpace ℝ (Fin d)) (i j : Fin d) (τ : ℝ) :
     twoPointPerturb p i j τ =
-      WithLp.toLp 2 fun k ↦ p k + (if k = i then τ else 0) - (if k = j then τ else 0) := rfl
+      WithLp.toLp 2 fun k ↦ p k + (if k = i then τ else 0) - (if k = j then τ else 0) := by rfl
 
 /-- Coordinate evaluation of `twoPointPerturb`. -/
 @[simp, grind =]
 lemma twoPointPerturb_apply {d : ℕ} (p : EuclideanSpace ℝ (Fin d)) (i j : Fin d) (τ : ℝ)
     (k : Fin d) :
-    twoPointPerturb p i j τ k = p k + (if k = i then τ else 0) - (if k = j then τ else 0) := rfl
+    twoPointPerturb p i j τ k = p k + (if k = i then τ else 0) - (if k = j then τ else 0) := by rfl
 
 /-- At `k = i` (with `i ≠ j`), `twoPointPerturb p i j τ i = p i + τ`. -/
 lemma twoPointPerturb_self_left {d : ℕ} (p : EuclideanSpace ℝ (Fin d)) {i j : Fin d}

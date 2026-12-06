@@ -43,20 +43,20 @@ Source paper: Liang Hong, *The true detection probability versus the subjective 
 probability of a uniformly optimal search plan*, `arXiv:2601.00350v1`
 (`TrueVsSubjective_optimalsearch_Arvix_v1.tex`):
 
-- Example 3 (`\label{ex:discrete2}`, lines 629–662).
-- Example 4 (`\label{ex:continuous2}`, lines 667–699).
+- Example 3 (lines 629–662).
+- Example 4 (lines 667–699).
 
 ## Formalization Notes
 
 One direction discrepancy in Section 3.2 of `arXiv:2601.00350v1` is resolved with an explicit
 counterexample and sharp equivalence:
 
-1. **Example 3 (`\label{ex:discrete2}`, line 661)**: states `P[φ*(·, t)] ≥ P#[φ*(·, t)] ↔ p ≥ 1/2`
+1. **Example 3 (line 661)**: states `P[φ*(·, t)] ≥ P#[φ*(·, t)] ↔ p ≥ 1/2`
    in the two-cell active regime, whereas `2 √(p (1 - p)) > √(1 / p - 1)` for `p > 1 / 2` yields
    the reversed direction `P#[φ*(·, t)] ≤ P[φ*(·, t)] ↔ p ≤ 1/2` (so `P < P#` when `1/2 < p < 1`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Optimization.OptimalSearch
 open scoped ENNReal Topology

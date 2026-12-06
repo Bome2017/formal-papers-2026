@@ -35,23 +35,23 @@ probability measure, under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2610.36292».FundamentalPartition.exists_invariant_density`: existence of a
+* `Papers.arxiv_2610_36292.FundamentalPartition.exists_invariant_density`: existence of a
   strictly positive Lipschitz-continuous fixed point of `transferOp` with unit integral.
-* `Papers.«arxiv-2610.36292».FundamentalPartition.invariantDensity`,
-  `Papers.«arxiv-2610.36292».FundamentalPartition.invariantMeasure`: invariant density and ACIP
+* `Papers.arxiv_2610_36292.FundamentalPartition.invariantDensity`,
+  `Papers.arxiv_2610_36292.FundamentalPartition.invariantMeasure`: invariant density and ACIP
   attached to a countable fundamental partition.
-* `Papers.«arxiv-2610.36292».FundamentalPartition.ergodic_invariantMeasure`: ergodicity of `T` with
+* `Papers.arxiv_2610_36292.FundamentalPartition.ergodic_invariantMeasure`: ergodicity of `T` with
   respect to `P.invariantMeasure`.
-* `Papers.«arxiv-2610.36292».existsUnique_invariant_measure`: existence and uniqueness of the
+* `Papers.arxiv_2610_36292.existsUnique_invariant_measure`: existence and uniqueness of the
   ergodic invariant probability measure with positive bounded continuous density.
-* `Papers.«arxiv-2610.36292».IsCEIM.invariantMeasure`,
-  `Papers.«arxiv-2610.36292».IsCEIM.invariantDensity`,
-  `Papers.«arxiv-2610.36292».IsCEIM.eq_invariantMeasure_of_absolutelyContinuous`: canonical
+* `Papers.arxiv_2610_36292.IsCEIM.invariantMeasure`,
+  `Papers.arxiv_2610_36292.IsCEIM.invariantDensity`,
+  `Papers.arxiv_2610_36292.IsCEIM.eq_invariantMeasure_of_absolutelyContinuous`: canonical
   ergodic ACIP, continuous invariant density, and uniqueness on `IsCEIM`.
 
 ## Source correspondence
 
-* `thm:mix-ergodic` in `arXiv:2610.36292` (`Mixing.tex`, lines 112–118):
+* `thm:mix-ergodic` in `arXiv:2610.36292v1` (`Mixing.tex`, lines 112–118):
   `existsUnique_invariant_measure`, `IsCEIM.invariantMeasure`, `IsCEIM.invariantDensity`,
   `IsCEIM.ergodic_invariantMeasure`, `IsCEIM.eq_invariantMeasure_of_absolutelyContinuous`.
 -/
@@ -263,6 +263,7 @@ theorem exists_invariant_density [Countable ι] :
   exact ⟨ρ, hρ_bounds, hρ_lip, hρ_int, hρ_fix⟩
 
 /-- Chosen positive Lipschitz-continuous invariant density `ρ` for `P`. -/
+@[nolint defsWithUnderscore]
 noncomputable def invariantDensity [Countable ι] : C(unitInterval, ℝ) :=
   P.exists_invariant_density.choose
 
@@ -300,6 +301,7 @@ theorem transferOp_invariantDensity [Countable ι] (y : unitInterval) :
 
 /-- Absolutely continuous probability measure `μ = volume.withDensity (ofReal ∘ invariantDensity)`
 associated to `P`. -/
+@[nolint defsWithUnderscore]
 noncomputable def invariantMeasure [Countable ι] : Measure unitInterval :=
   volume.withDensity fun y ↦ ENNReal.ofReal (P.invariantDensity y)
 
@@ -764,6 +766,7 @@ theorem existsUnique_invariant_measure {T : unitInterval → unitInterval} (hT :
 
 /-- Canonical absolutely continuous `T`-invariant probability measure of a complete expanding
 interval map `T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def IsCEIM.invariantMeasure {T : unitInterval → unitInterval} (hT : IsCEIM T) :
     Measure unitInterval :=
   (existsUnique_invariant_measure hT).choose
@@ -787,6 +790,7 @@ theorem IsCEIM.ergodic_invariantMeasure {T : unitInterval → unitInterval} (hT 
 
 /-- Canonical continuous invariant probability density `C(unitInterval, ℝ)` of a complete expanding
 interval map `T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def IsCEIM.invariantDensity {T : unitInterval → unitInterval} (hT : IsCEIM T) :
     C(unitInterval, ℝ) :=
   (existsUnique_invariant_measure hT).choose_spec.1.2.2.1.choose

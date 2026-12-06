@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Suffix-Swap Switching Lemma (`difference of products norms`, Lemma 4.5)
 
-Formalization of Lemma 4.5 (`FQHS_as_MPS_Arxiv.tex`, lines 1896--1978) and its source-index audit:
+Formalization of Lemma 4.5 (`FQHS_as_MPS_CMP.tex`, lines 1896--1978) and its source-index audit:
 - `abs_norm_sq_cylBlockWavefnAB_mul_sub_le`: repaired Lemma 4.5 (`difference of products norms`)
   for `‖Ψ_{[n, m)}^{(AB)}‖² ‖Ψ_{[0, N)}^{(AB)}‖² - ‖Ψ_{[n, N)}^{(AB)}‖² ‖Ψ_{[0, m)}^{(AB)}‖²`,
   together with `abs_norm_sq_cylBlockWavefnAB_mul_sub_paper_le` recovering the paper's
@@ -978,7 +978,7 @@ private lemma side2_no_common_sum_le {q N n m l : ℕ} (hq : 1 ≤ q) (hl : 1 �
             ‖cylWavefn q γ b‖ ^ 2 := by
           rw [mul_assoc]; exact mul_le_mul_of_nonneg_right hcard_dom (by positivity)
 
-/-- Repaired Lemma 4.5 (`difference of products norms`, `FQHS_as_MPS_Arxiv.tex`, lines 1896--1902):
+/-- Repaired Lemma 4.5 (`difference of products norms`, `FQHS_as_MPS_CMP.tex`, lines 1896--1902):
 for `1 ≤ q`, `0 < C_q(γ)`, `3 ≤ d_{AB}`, and renewal boundaries `0 < n ≤ m < N` with `k_A < n` and
 `m ≤ k_B`,
 `|‖Ψ_{b[n,m)}^{(AB)}‖² ‖Ψ_{b,N}^{(AB)}‖² - ‖Ψ_{b[n,N)}^{(AB)}‖² ‖Ψ_{b[0,m)}^{(AB)}‖²| ≤
@@ -1046,7 +1046,7 @@ theorem abs_norm_sq_cylBlockWavefnAB_mul_sub_le {q N n m : ℕ} (hq : 1 ≤ q)
       ‖cylWavefn q γ b‖ ^ 2 := by positivity
   constructor <;> linarith [hR₁_le.trans hB_le, hR₂_le.trans hB_le]
 
-/-- Corollary matching the paper's subexponential display bound (`FQHS_as_MPS_Arxiv.tex`, line 1900)
+/-- Corollary matching the paper's subexponential display bound (`FQHS_as_MPS_CMP.tex`, line 1900)
 whenever `P_{m+1} - P_n ≥ d_{AB} / 3`. -/
 theorem abs_norm_sq_cylBlockWavefnAB_mul_sub_paper_le {q N n m : ℕ} (hq : 1 ≤ q)
     {γ : ℝ} [Fact (0 < γ)] (hγ : 0 < cylDecayRate q γ) (b : OrdPartition N)

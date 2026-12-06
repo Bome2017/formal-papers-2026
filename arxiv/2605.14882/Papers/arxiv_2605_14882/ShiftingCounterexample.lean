@@ -36,8 +36,8 @@ All declarations live in `namespace Papers.«arxiv-2605.14882»`:
   `remark15Family`, `isKGraph_remark15Family`, `isConnected_remark15Family`,
   `not_iso_shift_remark15Family`, `matchingPoly_shift_remark15Family`,
   `largestMatchingRoot_shift_remark15Family`, `remark_1_5_b_family`.
-- **`Fin 7` counterexample & refutations**: `shiftCounterexample`, `shiftCounterexample_e`,
-  `shiftCounterexample_f`, `isKGraph_shiftCounterexample`, `isConnected_shiftCounterexample`,
+- **`Fin 7` counterexample & refutations**: `shiftCounterexample`, `shiftCounterexampleE`,
+  `shiftCounterexampleF`, `isKGraph_shiftCounterexample`, `isConnected_shiftCounterexample`,
   `not_iso_shift_shiftCounterexample`, `shiftCounterexample_e_mem`, `shiftCounterexample_f_mem`,
   `shiftCounterexample_disjoint`, `shiftCounterexample_shift_f_notMem`,
   `shiftCounterexample_deleteEdgeVerts_proper`, `matchingPoly_shiftCounterexample`,
@@ -54,8 +54,8 @@ All declarations live in `namespace Papers.«arxiv-2605.14882»`:
 ## Formalization notes
 
 - Refutes literal Theorem 1.4 (`moreover`), literal Theorem 3.7 (`moreover`), literal Corollary
-  1.5, and the unguarded identity `𝕊_{uv}(H \ e) = 𝕊_{uv}(H) \ e` (line 1296) on the connected
-  `3`-graph `shiftCounterexample` on `Fin 7`; see `Papers/arxiv-2605.14882/README.md`.
+  1.6, and the unguarded identity `𝕊_{uv}(H \ e) = 𝕊_{uv}(H) \ e` (line 1296) on the connected
+  `3`-graph `shiftCounterexample` on `Fin 7`; see `README.md`.
 -/
 
 public section
@@ -176,6 +176,7 @@ section Remark15
 
 /-- The `3`-graph `𝒢` from Remark 1.5(b) on `Fin 5`, with hyperedges
 `{0, 1, 2}`, `{0, 1, 3}`, `{0, 2, 4}` (representing `{1, 2, 3}`, `{1, 2, 4}`, `{1, 3, 5}`). -/
+@[nolint defsWithUnderscore]
 def remark15G : Hypergraph (Fin 5) where
   vertexSet := Set.univ
   edgeSet := {{0, 1, 2}, {0, 1, 3}, {0, 2, 4}}
@@ -290,11 +291,13 @@ private def remark15Core : Fin 3 → Set (Fin 5)
   | 2 => {0, 2, 4}
 
 /-- Vertex type for the infinite Remark 1.5(b) family `𝒢_m^{(k)}`. -/
+@[nolint defsWithUnderscore]
 abbrev Remark15Vert (k m : ℕ) : Type :=
   Fin 5 ⊕ (Fin 3 × Fin (k - 3)) ⊕ (Fin m × Fin (k - 1))
 
 /-- The `i`-th expanded base edge of `remark15Family k m`, obtained from the `i`-th edge of
 `remark15G` by adding `k - 3` new degree-`1` vertices. -/
+@[nolint defsWithUnderscore]
 def remark15BaseEdge (k m : ℕ) (i : Fin 3) : Set (Remark15Vert k m) :=
   (Sum.inl '' remark15Core i) ∪ Set.range (fun j : Fin (k - 3) ↦ Sum.inr (Sum.inl (i, j)))
 
@@ -313,6 +316,7 @@ lemma remark15BaseEdge_def (k m : ℕ) (i : Fin 3) :
   fin_cases i <;> rfl
 
 /-- The `p`-th pendant edge of `remark15Family k m` attached at `Sum.inl 0`. -/
+@[nolint defsWithUnderscore]
 def remark15PendantEdge (k m : ℕ) (p : Fin m) : Set (Remark15Vert k m) :=
   insert (Sum.inl 0) (Set.range (fun j : Fin (k - 1) ↦ Sum.inr (Sum.inr (p, j))))
 
@@ -323,6 +327,7 @@ lemma remark15PendantEdge_def (k m : ℕ) (p : Fin m) :
 /-- The infinite family `𝒢_m^{(k)}` of connected `k`-graphs from Remark 1.5(b) (`k ≥ 3`),
 obtained from `remark15G` by adding `k - 3` new vertices to each of the `3` base edges and
 attaching `m` pendant edges at vertex `Sum.inl 0`. -/
+@[nolint defsWithUnderscore]
 def remark15Family (k m : ℕ) : Hypergraph (Remark15Vert k m) where
   vertexSet := Set.univ
   edgeSet := Set.range (remark15BaseEdge k m) ∪ Set.range (remark15PendantEdge k m)
@@ -546,6 +551,7 @@ section ShiftingCounterexample
 /-- Connected `3`-graph on `Fin 7` with edges `{0, 3, 4}`, `{1, 3, 4}`, `{0, 5, 6}`, `{1, 2, 5}`,
 and `{0, 1, 2}`, refuting the literal `moreover` clauses of Theorem 1.4 and Theorem 3.7, literal
 Corollary 1.6, and the unguarded deletion-shift identity. -/
+@[nolint defsWithUnderscore]
 def shiftCounterexample : Hypergraph (Fin 7) where
   vertexSet := Set.univ
   edgeSet := {{0, 3, 4}, {1, 3, 4}, {0, 5, 6}, {1, 2, 5}, {0, 1, 2}}
@@ -561,12 +567,14 @@ lemma shiftCounterexample_def :
     E(shiftCounterexample) = {{0, 3, 4}, {1, 3, 4}, {0, 5, 6}, {1, 2, 5}, {0, 1, 2}} := by rfl
 
 /-- The witness edge `e = {0, 3, 4} ∈ E_H(0) \ E_H(1)` in `shiftCounterexample`. -/
-def shiftCounterexample_e : Set (Fin 7) := {0, 3, 4}
-lemma shiftCounterexample_e_def : shiftCounterexample_e = {0, 3, 4} := by rfl
+@[nolint defsWithUnderscore]
+def shiftCounterexampleE : Set (Fin 7) := {0, 3, 4}
+lemma shiftCounterexample_e_def : shiftCounterexampleE = {0, 3, 4} := by rfl
 
 /-- The witness edge `f = {1, 2, 5} ∈ E_H(1) \ E_H(0)` in `shiftCounterexample`. -/
-def shiftCounterexample_f : Set (Fin 7) := {1, 2, 5}
-lemma shiftCounterexample_f_def : shiftCounterexample_f = {1, 2, 5} := by rfl
+@[nolint defsWithUnderscore]
+def shiftCounterexampleF : Set (Fin 7) := {1, 2, 5}
+lemma shiftCounterexample_f_def : shiftCounterexampleF = {1, 2, 5} := by rfl
 
 /-- `shiftCounterexample` is a finite `3`-uniform hypergraph (`3`-graph). -/
 theorem isKGraph_shiftCounterexample : IsKGraph 3 shiftCounterexample := by
@@ -601,7 +609,7 @@ private lemma shiftEdge_counter_e2 :
   · rfl
 
 private lemma shiftEdge_counter_f :
-    shiftEdge shiftCounterexample 0 1 shiftCounterexample_f = {0, 2, 5} := by
+    shiftEdge shiftCounterexample 0 1 shiftCounterexampleF = {0, 2, 5} := by
   have heq : (({1, 2, 5} : Set (Fin 7)) \ {1}) ∪ {0} = {0, 2, 5} := by
     ext x; fin_cases x <;> simp
   have hnot : (({1, 2, 5} : Set (Fin 7)) \ {1}) ∪ {0} ∉ E(shiftCounterexample) := by
@@ -691,27 +699,27 @@ theorem not_iso_shift_shiftCounterexample :
   have hle := hmax (φ.symm.apply ⟨0, h0S⟩)
   omega
 
-/-- `shiftCounterexample_e` is incident to `0` and not incident to `1`. -/
+/-- `shiftCounterexampleE` is incident to `0` and not incident to `1`. -/
 theorem shiftCounterexample_e_mem :
-    shiftCounterexample_e ∈ shiftCounterexample.incEdges 0 ∧
-      shiftCounterexample_e ∉ shiftCounterexample.incEdges 1 := by
+    shiftCounterexampleE ∈ shiftCounterexample.incEdges 0 ∧
+      shiftCounterexampleE ∉ shiftCounterexample.incEdges 1 := by
   simp [shiftCounterexample_e_def, mem_incEdges_iff]
 
-/-- `shiftCounterexample_f` is incident to `1` and not incident to `0`. -/
+/-- `shiftCounterexampleF` is incident to `1` and not incident to `0`. -/
 theorem shiftCounterexample_f_mem :
-    shiftCounterexample_f ∈ shiftCounterexample.incEdges 1 ∧
-      shiftCounterexample_f ∉ shiftCounterexample.incEdges 0 := by
+    shiftCounterexampleF ∈ shiftCounterexample.incEdges 1 ∧
+      shiftCounterexampleF ∉ shiftCounterexample.incEdges 0 := by
   simp [shiftCounterexample_f_def, mem_incEdges_iff]
 
-/-- `shiftCounterexample_e` and `shiftCounterexample_f` are vertex-disjoint. -/
-theorem shiftCounterexample_disjoint : Disjoint shiftCounterexample_e shiftCounterexample_f := by
+/-- `shiftCounterexampleE` and `shiftCounterexampleF` are vertex-disjoint. -/
+theorem shiftCounterexample_disjoint : Disjoint shiftCounterexampleE shiftCounterexampleF := by
   rw [shiftCounterexample_e_def, shiftCounterexample_f_def, Set.disjoint_left]
   intro x hx; fin_cases x <;> simp at hx ⊢
 
-/-- The shifted edge `shiftEdge shiftCounterexample 0 1 shiftCounterexample_f = {0, 2, 5}` is not
+/-- The shifted edge `shiftEdge shiftCounterexample 0 1 shiftCounterexampleF = {0, 2, 5}` is not
 an edge of `shiftCounterexample`. -/
 theorem shiftCounterexample_shift_f_notMem :
-    shiftEdge shiftCounterexample 0 1 shiftCounterexample_f ∉ E(shiftCounterexample) := by
+    shiftEdge shiftCounterexample 0 1 shiftCounterexampleF ∉ E(shiftCounterexample) := by
   rw [shiftEdge_counter_f]
   rintro (h | h | h | h | h)
   · exact ne_of_mem_notMem (2 : Fin 7) (by simp) (by simp) h
@@ -724,17 +732,17 @@ theorem shiftCounterexample_shift_f_notMem :
 and `e = {0, 3, 4}`. -/
 theorem shiftCounterexample_deleteEdgeVerts_proper :
     IsProperSpanningSubhypergraph
-      (deleteEdgeVerts (shiftHypergraph shiftCounterexample 0 1) shiftCounterexample_e)
-      (deleteEdgeVerts shiftCounterexample shiftCounterexample_e) := by
+      (deleteEdgeVerts (shiftHypergraph shiftCounterexample 0 1) shiftCounterexampleE)
+      (deleteEdgeVerts shiftCounterexample shiftCounterexampleE) := by
   refine isProperSpanningSubhypergraph_iff.mpr
     ⟨isSpanningSubhypergraph_deleteEdgeVerts_shiftHypergraph (by simp [shiftCounterexample_e_def]),
       fun heq ↦ ?_⟩
   have hf_in :
-      shiftCounterexample_f ∈ E(deleteEdgeVerts shiftCounterexample shiftCounterexample_e) :=
+      shiftCounterexampleF ∈ E(deleteEdgeVerts shiftCounterexample shiftCounterexampleE) :=
     mem_deleteEdgeVerts_edgeSet_iff.mpr ⟨shiftCounterexample_f_mem.1.1,
       shiftCounterexample_disjoint.symm⟩
-  have hf_shift : shiftCounterexample_f ∈
-      E(deleteEdgeVerts (shiftHypergraph shiftCounterexample 0 1) shiftCounterexample_e) :=
+  have hf_shift : shiftCounterexampleF ∈
+      E(deleteEdgeVerts (shiftHypergraph shiftCounterexample 0 1) shiftCounterexampleE) :=
     heq ▸ hf_in
   obtain ⟨hfE, _⟩ := mem_deleteEdgeVerts_edgeSet_iff.mp hf_shift
   rw [shiftCounterexample_shift_edgeSet, shiftCounterexample_f_def] at hfE
@@ -947,7 +955,7 @@ theorem not_literal_thm_1_4_moreover :
   have hlt := hall shiftCounterexample 0 1 isKGraph_shiftCounterexample
     isConnected_shiftCounterexample (Set.mem_univ _) (Set.mem_univ _)
     not_iso_shift_shiftCounterexample
-    ⟨shiftCounterexample_e, shiftCounterexample_e_mem.1, shiftCounterexample_e_mem.2,
+    ⟨shiftCounterexampleE, shiftCounterexample_e_mem.1, shiftCounterexample_e_mem.2,
       shiftCounterexample_deleteEdgeVerts_proper.isProperSubhypergraph⟩
   rw [largestMatchingRoot_shift_shiftCounterexample] at hlt
   exact lt_irrefl _ hlt
@@ -968,7 +976,7 @@ theorem not_literal_thm_3_7_moreover :
   have hlt := hall shiftCounterexample 0 1 isKGraph_shiftCounterexample
     isConnected_shiftCounterexample (Set.mem_univ _) (Set.mem_univ _)
     not_iso_shift_shiftCounterexample
-    ⟨shiftCounterexample_e, shiftCounterexample_e_mem.1, shiftCounterexample_e_mem.2,
+    ⟨shiftCounterexampleE, shiftCounterexample_e_mem.1, shiftCounterexample_e_mem.2,
       shiftCounterexample_deleteEdgeVerts_proper⟩
     (largestMatchingRoot 3 (shiftHypergraph shiftCounterexample 0 1)) le_rfl
   rw [matchingPoly_shift_shiftCounterexample, matchingPoly_shiftCounterexample] at hlt
@@ -986,8 +994,8 @@ theorem not_literal_cor_1_6_strong :
   have hlt := hall shiftCounterexample 0 1 isKGraph_shiftCounterexample
     isConnected_shiftCounterexample (Set.mem_univ _) (Set.mem_univ _)
     not_iso_shift_shiftCounterexample
-    ⟨shiftCounterexample_e, shiftCounterexample_e_mem.1,
-      shiftCounterexample_f, shiftCounterexample_f_mem.1,
+    ⟨shiftCounterexampleE, shiftCounterexample_e_mem.1,
+      shiftCounterexampleF, shiftCounterexample_f_mem.1,
       shiftCounterexample_disjoint, shiftCounterexample_shift_f_notMem⟩
   rw [largestMatchingRoot_shift_shiftCounterexample] at hlt
   exact lt_irrefl _ hlt
@@ -1014,31 +1022,31 @@ theorem not_literal_eq_shift_deleteEdge :
         e ∈ H.incEdges u → e ∉ H.incEdges v →
         shiftHypergraph (H.deleteEdge e) u v = (shiftHypergraph H u v).deleteEdge e) := by
   intro hall
-  have heq := hall shiftCounterexample 0 1 shiftCounterexample_e
+  have heq := hall shiftCounterexample 0 1 shiftCounterexampleE
     isKGraph_shiftCounterexample isConnected_shiftCounterexample
     (Set.mem_univ _) (Set.mem_univ _) not_iso_shift_shiftCounterexample
     shiftCounterexample_e_mem.1 shiftCounterexample_e_mem.2
   have h134_del : ({1, 3, 4} : Set (Fin 7)) ∈ E(shiftCounterexample.deleteEdge
-      shiftCounterexample_e) := by
+      shiftCounterexampleE) := by
     refine mem_deleteEdge_edgeSet_iff.mpr ⟨by simp, fun h ↦ ?_⟩
     rw [shiftCounterexample_e_def] at h
     exact ne_of_mem_notMem (1 : Fin 7) (by simp) (by simp) h
-  have hshift_back : shiftEdge (shiftCounterexample.deleteEdge shiftCounterexample_e) 0 1
-      ({1, 3, 4} : Set (Fin 7)) = shiftCounterexample_e := by
-    have hset : (({1, 3, 4} : Set (Fin 7)) \ {1}) ∪ {0} = shiftCounterexample_e := by
+  have hshift_back : shiftEdge (shiftCounterexample.deleteEdge shiftCounterexampleE) 0 1
+      ({1, 3, 4} : Set (Fin 7)) = shiftCounterexampleE := by
+    have hset : (({1, 3, 4} : Set (Fin 7)) \ {1}) ∪ {0} = shiftCounterexampleE := by
       rw [shiftCounterexample_e_def]; ext x; fin_cases x <;> simp
     have hnot : (({1, 3, 4} : Set (Fin 7)) \ {1}) ∪ {0} ∉
-        E(shiftCounterexample.deleteEdge shiftCounterexample_e) := by
+        E(shiftCounterexample.deleteEdge shiftCounterexampleE) := by
       rw [hset, mem_deleteEdge_edgeSet_iff]; exact fun h ↦ h.2 rfl
     rw [shiftEdge_def]
     split_ifs with hc
     · exact hset
     · exact (hc ⟨Set.mem_univ _, by simp, by simp, hnot⟩).elim
-  have hmem_lhs : shiftCounterexample_e ∈
-      E(shiftHypergraph (shiftCounterexample.deleteEdge shiftCounterexample_e) 0 1) :=
+  have hmem_lhs : shiftCounterexampleE ∈
+      E(shiftHypergraph (shiftCounterexample.deleteEdge shiftCounterexampleE) 0 1) :=
     mem_shiftHypergraph_edgeSet.mpr ⟨{1, 3, 4}, h134_del, hshift_back⟩
-  have hmem_rhs : shiftCounterexample_e ∈
-      E((shiftHypergraph shiftCounterexample 0 1).deleteEdge shiftCounterexample_e) :=
+  have hmem_rhs : shiftCounterexampleE ∈
+      E((shiftHypergraph shiftCounterexample 0 1).deleteEdge shiftCounterexampleE) :=
     heq ▸ hmem_lhs
   exact (mem_deleteEdge_edgeSet_iff.mp hmem_rhs).2 rfl
 

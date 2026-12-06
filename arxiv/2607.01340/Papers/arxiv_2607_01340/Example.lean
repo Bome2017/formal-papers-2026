@@ -13,7 +13,6 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.RingTheory.AdjoinRoot
-public import Papers.arxiv_2607_01340.Defs
 public import Papers.arxiv_2607_01340.SplitUniqueness
 
 import Mathlib.Algebra.Polynomial.SpecificDegree
@@ -23,6 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.Trace
 import Mathlib.RingTheory.Trace.Basic
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2607_01340.Defs
 
 /-!
 # Concrete Worked Example over $\mathbb{F}_{31}$ (Section 4.5)
@@ -300,37 +300,46 @@ private def gsList : List ℕ := [23, 20, 0, 26, 23, 4, 26]
 
 /-- The degree-7 polynomial $f(x) = x^7 + 25x^6 + 9x^5 + 11x^4 + 19x^3 + 8x^2 + 21x + 29$ over
 $\mathbb{F}_{31}$ (`main.tex:1565-1566`). -/
+@[nolint defsWithUnderscore]
 public noncomputable def exampleF : (ZMod 31)[X] := polyOfNatList fList
 
 /-- The cubic factor $f_1(x) = x^3 + 11x^2 + 17x + 19 \in \mathbb{F}_{31}[x]$
 (`main.tex:1570`). -/
+@[nolint defsWithUnderscore]
 public noncomputable def exampleF₁ : (ZMod 31)[X] := polyOfNatList f1List
 
 /-- The quartic factor $f_2(x) = x^4 + 14x^3 + 24x^2 + 17x + 26 \in \mathbb{F}_{31}[x]$
 (`main.tex:1571`). -/
+@[nolint defsWithUnderscore]
 public noncomputable def exampleF₂ : (ZMod 31)[X] := polyOfNatList f2List
 
 /-- The degree-7 polynomial $g(x) = x^7 + 29x^6 + 8x^5 + 9x^4 + x^3 + 22x^2 + 23x + 14$ over
 $\mathbb{F}_{31}$ (`main.tex:1581-1582`). -/
+@[nolint defsWithUnderscore]
 public noncomputable def exampleG : (ZMod 31)[X] := polyOfNatList gList
 
 /-- The $3$-ideal factor $g_1(x) = x^3 - 5 \in \mathbb{F}_{31}[x]$ (`main.tex:1586`). -/
+@[nolint defsWithUnderscore]
 public noncomputable def exampleG₁ : (ZMod 31)[X] := polyOfNatList g1List
 
 /-- The quartic factor $g_2(x) = x^4 + 29x^3 + 8x^2 + 14x + 22 \in \mathbb{F}_{31}[x]$
 (`main.tex:1587`). -/
+@[nolint defsWithUnderscore]
 public noncomputable def exampleG₂ : (ZMod 31)[X] := polyOfNatList g2List
 
 /-- The sample element $fs(x) = 28x^6 + 19x^5 + 10x^4 + 2x^3 + 15x^2 + 14x + 18 \in R_{31}$
 (`main.tex:1634-1635`). -/
+@[nolint defsWithUnderscore]
 public noncomputable def exampleFs : (ZMod 31)[X] := polyOfNatList fsList
 
 /-- The transformed sample $gs(x) = 26x^6 + 4x^5 + 23x^4 + 26x^3 + 20x + 23 \in R'_{31}$
 (`main.tex:1639-1640`). -/
+@[nolint defsWithUnderscore]
 public noncomputable def exampleGs : (ZMod 31)[X] := polyOfNatList gsList
 
 /-- Explicit $7 \times 7$ matrix of the ring isomorphism $\psi \colon R_{31} \to R'_{31}$
 in the polynomial basis (`main.tex:1603-1614`). -/
+@[nolint defsWithUnderscore]
 public def examplePsiMat : Matrix (Fin 7) (Fin 7) (ZMod 31) :=
   Matrix.of fun i j ↦
     match i.1, j.1 with
@@ -344,6 +353,7 @@ public def examplePsiMat : Matrix (Fin 7) (Fin 7) (ZMod 31) :=
     | _, _ => 0
 
 /-- Explicit $7 \times 7$ inverse matrix $\psi^{-1}$ (`main.tex:1619-1630`). -/
+@[nolint defsWithUnderscore]
 public def examplePsiInvMat : Matrix (Fin 7) (Fin 7) (ZMod 31) :=
   Matrix.of fun i j ↦
     match i.1, j.1 with
@@ -358,6 +368,7 @@ public def examplePsiInvMat : Matrix (Fin 7) (Fin 7) (ZMod 31) :=
 
 /-- Endomorphism matrix $\mathrm{End}(fs(\alpha))$ in the power basis $\{1, \alpha, \alpha^2\}$
 (`main.tex:1670-1677`). -/
+@[nolint defsWithUnderscore]
 public def exampleEndFsMat : Matrix (Fin 3) (Fin 3) (ZMod 31) :=
   Matrix.of fun i j ↦
     match i.1, j.1 with
@@ -368,6 +379,7 @@ public def exampleEndFsMat : Matrix (Fin 3) (Fin 3) (ZMod 31) :=
 
 /-- Endomorphism matrix $\mathrm{End}(gs(\beta))$ in the power basis $\{1, \beta, \beta^2\}$
 (`main.tex:1681-1688`). -/
+@[nolint defsWithUnderscore]
 public def exampleEndGsMat : Matrix (Fin 3) (Fin 3) (ZMod 31) :=
   Matrix.of fun i j ↦
     match i.1, j.1 with
@@ -802,6 +814,7 @@ private theorem examplePsi_left_inv :
 
 /-- The explicit ring isomorphism $\psi \colon \mathbb{F}_{31}[x]/(f) \simeq \mathbb{F}_{31}[x]/(g)$
 determined by `examplePsiMat` and `examplePsiInvMat` (`main.tex:1598-1631`). -/
+@[nolint defsWithUnderscore]
 public noncomputable def examplePsi :
     ((ZMod 31)[X] ⧸ Ideal.span ({exampleF} : Set (ZMod 31)[X])) ≃+*
       ((ZMod 31)[X] ⧸ Ideal.span ({exampleG} : Set (ZMod 31)[X])) :=

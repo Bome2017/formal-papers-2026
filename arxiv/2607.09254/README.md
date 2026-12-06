@@ -1,14 +1,14 @@
-# On Feasibility Problems with Spectral Constraints (`arXiv:2607.09254`)
+# On Feasibility Problems with Spectral Constraints (`arXiv:2607.09254v1`)
 
 Lean 4 formalization of the mathematical definitions, spectral projection theorems, polyhedral
 spectral constraint sets, matrix convexity/non-convexity results, alternating projection
 algorithm, and Douglas–Rachford / ADMM splitting equivalences from Shravan Mohan,
-*"On feasibility problems with spectral constraints"* (`arXiv:2607.09254`), verified under
+*"On feasibility problems with spectral constraints"* (`arXiv:2607.09254v1`), verified under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The formalization of `paper.tex` (`arXiv:2607.09254`) incorporates
+The formalization of `paper.tex` (`arXiv:2607.09254v1`) incorporates
 two minor hypothesis refinements where the unguarded statements in the preprint admit boundary
 counterexamples:
 
@@ -54,7 +54,7 @@ counterexamples:
 - **Title**: *On feasibility problems with spectral constraints*
 - **Author(s)**: Shravan Mohan
 - **Copyright**: Copyright © 2026 Shravan Mohan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2607.09254 (`arXiv:2607.09254`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2607.09254 (`arXiv:2607.09254v1`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -63,7 +63,7 @@ counterexamples:
 
 This formalization covers the mathematical definitions, theorems, propositions, algorithm
 specifications, structural constraint families, constraint metrics, applications, and splitting
-equivalences in `paper.tex` (`arXiv:2607.09254`), proved
+equivalences in `paper.tex` (`arXiv:2607.09254v1`), proved
 unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Spectral sets, von Neumann's trace inequality, and the spectral projection identity**
@@ -88,10 +88,11 @@ unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot
   (see `## Formalization Notes`), near-feasibility residual bounds, and achievable upper bounds on plateau
   values (Observation `(O3)`).
 - **Structural sets, constraint metrics, and applications** (Section 5 & Appendix A):
-  affine-plus-box and anisotropic Frobenius
-  ellipsoid matrix sets, all seven scalar spectral constraint metrics `φ(A)`, and the four
-  applications (condition-number preconditioning, weighted nuclear-norm low-rank recovery,
-  singular-value gain shaping with contraction stability, and spectrum shaping / whitening).
+  affine-plus-box (`affineBoxMatrixSet` and general linear-operator `linearBoxMatrixSet`) and
+  anisotropic Frobenius ellipsoid matrix sets, all seven scalar spectral constraint metrics `φ(A)`,
+  and the four applications (condition-number preconditioning, weighted nuclear-norm low-rank
+  recovery, singular-value gain shaping with contraction stability, and spectrum shaping /
+  whitening).
 - **Douglas–Rachford and ADMM splitting** (Appendix B): reflection and
   averaged reflection operators, Douglas–Rachford (15) and consensus ADMM
   (16) iterations, penalty-parameter invariance, exact equivalence of ADMM to
@@ -105,8 +106,6 @@ benchmarks.
 
 ## Module Map
 
-- [`Papers/arxiv_2607_09254.lean`](Papers/arxiv_2607_09254/): top-level export module importing all
-  five formalization modules below.
 - [`Papers/arxiv_2607_09254/SpectralProjection.lean`](Papers/arxiv_2607_09254/SpectralProjection.lean): ordered
   nonnegative cone, sorting, admissible spectral sets, von Neumann's trace inequality
   (`vonNeumann_trace_ineq`, `vonNeumann_trace_eq_iff_simultaneous_svd`), the spectral projection
@@ -123,9 +122,9 @@ benchmarks.
   `monotone_gap_of_mem`), `k = 0` counterexample (`prop_gap_k0_counterexample`), near-feasibility
   bounds, and plateau achievable upper bounds (`observation_O3_achievable_upper_bound`).
 - [`Papers/arxiv_2607_09254/StructuralSetsAndMetrics.lean`](Papers/arxiv_2607_09254/StructuralSetsAndMetrics.lean):
-  `affineBoxMatrixSet`, `frobeniusEllipsoidMatrixSet`, the seven spectral constraint metrics,
-  and the four applications in Appendix A (`preconditioningFeasible`, `wnnmFeasible`,
-  `gainShapingFeasible`, and whitening characterizations).
+  `affineBoxMatrixSet`, `linearBoxMatrixSet`, `frobeniusEllipsoidMatrixSet`, the seven spectral
+  constraint metrics, and the four applications in Appendix A (`preconditioningFeasible`,
+  `wnnmFeasible`, `gainShapingFeasible`, and whitening characterizations).
 - [`Papers/arxiv_2607_09254/DouglasRachfordADMM.lean`](Papers/arxiv_2607_09254/DouglasRachfordADMM.lean): Douglas–Rachford
   splitting (`drStepOp`, `drZ`, `drY`, `drX`), consensus ADMM (`admmStep`, `admmState`),
   penalty invariance (`admm_penalty_invariance`), ADMM-to-dual-DR equivalence

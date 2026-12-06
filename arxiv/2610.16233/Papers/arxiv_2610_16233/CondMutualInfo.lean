@@ -103,6 +103,7 @@ variable {Ω α β γ δ : Type*} [MeasurableSpace Ω] [MeasurableSpace α] [Mea
 regular conditional distributions (`ProbabilityTheory.condDistrib`) as
 $D_{\mathrm{KL}}(P_{Z, X, Y} \Vert P_Z \otimes_{\mathrm{m}} (P_{X \mid Z} \times_{\mathrm{k}}
 P_{Y \mid Z}))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def condMutualInfoRV [StandardBorelSpace α] [Nonempty α]
     [StandardBorelSpace β] [Nonempty β]
     (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) (P : Measure Ω) [IsFiniteMeasure P] : ℝ≥0∞ :=
@@ -118,6 +119,7 @@ theorem condMutualInfoRV_def [StandardBorelSpace α] [Nonempty α]
         ((P.map Z) ⊗ₘ (condDistrib X Z P ×ₖ condDistrib Y Z P)) := by rfl
 
 /-- Real-valued conditional mutual information `(condMutualInfoRV X Y Z P).toReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def condMutualInfoRVReal [StandardBorelSpace α] [Nonempty α]
     [StandardBorelSpace β] [Nonempty β]
     (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) (P : Measure Ω) [IsFiniteMeasure P] : ℝ :=

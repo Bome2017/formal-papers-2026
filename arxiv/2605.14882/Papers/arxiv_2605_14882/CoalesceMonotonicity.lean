@@ -16,19 +16,19 @@ import Mathlib.SetTheory.Cardinal.Order
 /-!
 # Strict Monotonicity under Multi-Vertex Coalescence (Lemma 2.5)
 
-This module formalizes Lemma 2.5 (`\label{treejointgraphslemma}`): coalescing `s ≥ 2` connected
+This module formalizes Lemma 2.5: coalescing `s ≥ 2` connected
 nonempty `k`-graphs attached at distinct vertices `u₁, …, uₛ` of a `k`-tree `T` onto a single
 vertex `u ∈ {u₁, …, uₛ}` strictly increases the largest matching root `λ`, proved under standard
 Lean axioms.
 
 ## Main declarations
 
-All declarations live in `namespace Papers.«arxiv-2605.14882»`:
-- `largestMatchingRoot_coalesceMulti_lt`: Lemma 2.5 (`\label{treejointgraphslemma}`).
+All declarations live in `namespace Papers.arxiv_2605_14882`:
+- `largestMatchingRoot_coalesceMulti_lt`: Lemma 2.5.
 
 ## Source correspondence
 
-- `arXiv:2605.14882v1`, Section 2.3, Lemma 2.5 (`\label{treejointgraphslemma}`, lines 1011–1040).
+- `arXiv:2605.14882v1`, Section 2.3, Lemma 2.5 (lines 1011–1040).
 -/
 
 public section

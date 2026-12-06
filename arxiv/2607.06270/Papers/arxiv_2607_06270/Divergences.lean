@@ -51,19 +51,18 @@ convention), and Chernoff information (`chernoffInfo`).
 
 Source file: `main.tex` (`arXiv:2607.06270v1`):
 
-- Equations `(1)`–`(2)` and Introduction properties (lines 40–52):
-  `weightedJsDiv2`, `jsDiv2`, `jsDiv2_eq_weightedJsDiv2_half`, `jsDiv2_eq_half_pmfKLDivBase2_add`,
-  `jsDiv2_nonneg`, `jsDiv2_eq_zero_iff`, `jsDiv2_pos_iff`, `jsDiv2_le_one`,
-  `jsDiv2_eq_one_iff_disjoint`, `jsDiv2_lt_one_of_support_eq_univ`, `jsDiv2_map_le`,
-  `sqrt_jsDiv2_triangle`.
-- Equations `\label{eq:bhattacharyya_coeff}`,
-  `\label{eq:hellinger_def}` (lines 116–130):
+- Equations `(1)`–`(2)` and Introduction properties (`main.tex:40-52`):
+  `pmfKLDivBase2_eq_klDivBase`, `weightedJsDiv2`, `jsDiv2`, `jsDiv2_eq_weightedJsDiv2_half`,
+  `jsDiv2_eq_half_pmfKLDivBase2_add`, `jsDiv2_nonneg`, `jsDiv2_eq_zero_iff`, `jsDiv2_pos_iff`,
+  `jsDiv2_le_one`, `jsDiv2_eq_one_iff_disjoint`, `jsDiv2_lt_one_of_support_eq_univ`,
+  `jsDiv2_map_le`, `sqrt_jsDiv2_triangle`.
+- Equations `(11)`–`(13)` (`main.tex:116-130`):
   `pmfSkewedBhattacharyyaCoeff_half_eq_sum_sqrt`,
   `pmfSkewedBhattacharyyaCoeff_half_eq_hellingerAffinity`,
   `pmfSkewedBhattacharyyaDiv_half_eq_toReal_bhattacharyyaDist`,
   `hellingerDistSq`, `hellingerDistSq_eq_one_sub_bhattacharyyaCoeff`,
   `hellingerDistSq_eq_half_sum_sq_sub_sqrt`.
-- Equation `\label{eq:chernoff_def}` (lines 105–108):
+- Equation `(9)` (`main.tex:104-108`):
   `chernoffInfo`, `continuousOn_pmfSkewedBhattacharyyaDiv`,
   `exists_isGreatest_pmfSkewedBhattacharyyaDiv`, `le_chernoffInfo_of_mem_Icc`.
 -/
@@ -445,7 +444,7 @@ theorem pmfSkewedBhattacharyyaDiv_half_eq_toReal_bhattacharyyaDist {P Q : PMF X}
   rwa [ENNReal.toReal_ofReal (pmfSkewedBhattacharyyaDiv_nonneg (by norm_num) (by norm_num) hpos)]
     at hto
 
-/-- Equation `\label{eq:hellinger_def}`: $H^2(P, Q) = 1 - \mathrm{BC}(P, Q)$. -/
+/-- Equation `(13)` (`main.tex:128`): $H^2(P, Q) = 1 - \mathrm{BC}(P, Q)$. -/
 theorem hellingerDistSq_eq_one_sub_bhattacharyyaCoeff (P Q : PMF X) :
     hellingerDistSq P Q = 1 - pmfSkewedBhattacharyyaCoeff (1 / 2) P Q := by
   let _ : MeasurableSpace X := ⊤
@@ -478,7 +477,7 @@ theorem hellingerDistSq_lt_one_of_support_eq_univ [Finite X] {P Q : PMF X}
   rw [hellingerDistSq_eq_one_sub_bhattacharyyaCoeff]
   linarith [pmfSkewedBhattacharyyaCoeff_half_pos_of_support_eq_univ (P := P) hQ]
 
-/-- Equation `\label{eq:chernoff_def}`: the Chernoff information
+/-- Equation `(9)` (`main.tex:105`): the Chernoff information
 $C(P, Q) = \sup_{\gamma \in [0, 1]} \mathcal{B}_\gamma(P \Vert Q) =
 \sup_{\gamma \in [0, 1]} -\log \sum_{x \in X} P(x)^\gamma Q(x)^{1 - \gamma}$. -/
 noncomputable def chernoffInfo (P Q : PMF X) : ℝ :=

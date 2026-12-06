@@ -45,7 +45,7 @@ non-central morphisms.
   Appendix A.3 (`arxivmain.tex` L1758–1793).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_16375
 
@@ -154,6 +154,7 @@ structure StrictEffectfulCat : Type (max u v + 1) where
 namespace StrictEffectfulCat
 
 /-- The underlying pure strict monoidal category `V`. -/
+@[expose]
 def toPureStrictMonCat (C : StrictEffectfulCat.{v, u}) : StrictMonCat.{v, u} where
   Obj := C.Obj
   str := C.pureStr
@@ -170,6 +171,7 @@ def toPureStrictMonCat (C : StrictEffectfulCat.{v, u}) : StrictMonCat.{v, u} whe
   tensorHom_assoc := C.pureTensorHom_assoc
 
 /-- The underlying effectful strict premonoidal category `C`. -/
+@[expose]
 def toEffStrictPremonCat (C : StrictEffectfulCat.{v, u}) : StrictPremonCat.{v, u} where
   Obj := C.Obj
   str := C.effStr
@@ -275,7 +277,7 @@ theorem ext {C D : StrictEffectfulCat.{v, u}} {F G : StrictEffectfulFunctor C D}
       rfl
 
 /-- Pure component `F_0` as a `StrictMonFunctor`. -/
-def toPureStrictMonFunctor {C D : StrictEffectfulCat.{v, u}}
+@[expose] def toPureStrictMonFunctor {C D : StrictEffectfulCat.{v, u}}
     (F : StrictEffectfulFunctor C D) :
     StrictMonFunctor C.toPureStrictMonCat D.toPureStrictMonCat where
   toFunctor :=
@@ -290,7 +292,7 @@ def toPureStrictMonFunctor {C D : StrictEffectfulCat.{v, u}}
   map_tensorHom := F.map_pureTensorHom
 
 /-- Effectful component `F_1` as a `StrictPremonFunctor`. -/
-def toEffStrictPremonFunctor {C D : StrictEffectfulCat.{v, u}}
+@[expose] def toEffStrictPremonFunctor {C D : StrictEffectfulCat.{v, u}}
     (F : StrictEffectfulFunctor C D) :
     StrictPremonFunctor C.toEffStrictPremonCat D.toEffStrictPremonCat where
   toFunctor :=
@@ -306,7 +308,7 @@ def toEffStrictPremonFunctor {C D : StrictEffectfulCat.{v, u}}
   map_whiskerRight := F.map_effWhiskerRight
 
 /-- Identity strict effectful functor. -/
-def id (C : StrictEffectfulCat.{v, u}) : StrictEffectfulFunctor C C where
+@[expose] def id (C : StrictEffectfulCat.{v, u}) : StrictEffectfulFunctor C C where
   objMap x := x
   map_tensorUnit := rfl
   map_tensorObj _ _ := rfl
@@ -322,7 +324,7 @@ def id (C : StrictEffectfulCat.{v, u}) : StrictEffectfulFunctor C C where
   comm_eta _ := rfl
 
 /-- Composition of strict effectful functors. -/
-def comp {C D E : StrictEffectfulCat.{v, u}}
+@[expose] def comp {C D E : StrictEffectfulCat.{v, u}}
     (F : StrictEffectfulFunctor C D) (G : StrictEffectfulFunctor D E) :
     StrictEffectfulFunctor C E where
   objMap x := G.objMap (F.objMap x)
@@ -414,6 +416,7 @@ structure SymStrictEffectfulCat : Type (max u v + 1) extends StrictEffectfulCat.
 namespace SymStrictEffectfulCat
 
 /-- Pure symmetric strict monoidal category `V`. -/
+@[expose]
 def toSymPureStrictMonCat (C : SymStrictEffectfulCat.{v, u}) : SymStrictMonCat.{v, u} where
   toStrictMonCat := C.toPureStrictMonCat
   braiding := C.braiding
@@ -423,6 +426,7 @@ def toSymPureStrictMonCat (C : SymStrictEffectfulCat.{v, u}) : SymStrictMonCat.{
   braiding_unit := C.braiding_unit
 
 /-- Effectful symmetric strict premonoidal category `C`. -/
+@[expose]
 def toSymEffStrictPremonCat (C : SymStrictEffectfulCat.{v, u}) : SymStrictPremonCat.{v, u} where
   toStrictPremonCat := C.toEffStrictPremonCat
   braiding := C.effBraiding
@@ -470,26 +474,26 @@ theorem map_effBraiding {C D : SymStrictEffectfulCat.{v, u}}
   exact heq_of_eqToHom_comp_eq (F.map_tensorObj X Y) (F.map_tensorObj Y X) hD
 
 /-- Pure component as a `SymStrictMonFunctor`. -/
-def toSymPureStrictMonFunctor {C D : SymStrictEffectfulCat.{v, u}}
+@[expose] def toSymPureStrictMonFunctor {C D : SymStrictEffectfulCat.{v, u}}
     (F : SymStrictEffectfulFunctor C D) :
     SymStrictMonFunctor C.toSymPureStrictMonCat D.toSymPureStrictMonCat where
   toStrictMonFunctor := F.toPureStrictMonFunctor
   map_braiding := F.map_braiding
 
 /-- Effectful component as a `SymStrictPremonFunctor`. -/
-def toSymEffStrictPremonFunctor {C D : SymStrictEffectfulCat.{v, u}}
+@[expose] def toSymEffStrictPremonFunctor {C D : SymStrictEffectfulCat.{v, u}}
     (F : SymStrictEffectfulFunctor C D) :
     SymStrictPremonFunctor C.toSymEffStrictPremonCat D.toSymEffStrictPremonCat where
   toStrictPremonFunctor := F.toEffStrictPremonFunctor
   map_braiding := F.map_effBraiding
 
 /-- Identity symmetric strict effectful functor. -/
-def id (C : SymStrictEffectfulCat.{v, u}) : SymStrictEffectfulFunctor C C where
+@[expose] def id (C : SymStrictEffectfulCat.{v, u}) : SymStrictEffectfulFunctor C C where
   toStrictEffectfulFunctor := StrictEffectfulFunctor.id C.toStrictEffectfulCat
   map_braiding _ _ := HEq.rfl
 
 /-- Composition of symmetric strict effectful functors. -/
-def comp {C D E : SymStrictEffectfulCat.{v, u}}
+@[expose] def comp {C D E : SymStrictEffectfulCat.{v, u}}
     (F : SymStrictEffectfulFunctor C D) (G : SymStrictEffectfulFunctor D E) :
     SymStrictEffectfulFunctor C E where
   toStrictEffectfulFunctor :=
@@ -540,6 +544,7 @@ structure FreydCat : Type (max u v + 1) extends SymStrictEffectfulCat.{v, u} whe
 namespace FreydCat
 
 /-- Pure cartesian strict monoidal category `V` of a Freyd category. -/
+@[expose]
 def toPureCartStrictMonCat (C : FreydCat.{v, u}) : CartStrictMonCat.{v, u} where
   toStrictMonCat := C.toPureStrictMonCat
   isTerminalUnit := C.isTerminalUnit
@@ -606,7 +611,7 @@ abbrev FreydFunctor (C D : FreydCat.{v, u}) :=
 
 /-- Construct a Freyd functor directly from a strict effectful functor (cartesianness of `pureMap`
 automatically ensures preservation of the canonical product braiding). -/
-def FreydFunctor.ofStrictEffectful {C D : FreydCat.{v, u}}
+@[expose] def FreydFunctor.ofStrictEffectful {C D : FreydCat.{v, u}}
     (F : StrictEffectfulFunctor C.toStrictEffectfulCat D.toStrictEffectfulCat) :
     FreydFunctor C D where
   toStrictEffectfulFunctor := F

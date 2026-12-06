@@ -47,6 +47,7 @@ section KTrees
 variable {V V₁ V₂ : Type*}
 
 /-- A finite `k`-uniform hypertree (`k`-tree): `T` is a `k`-graph and a hypertree. -/
+@[nolint defsWithUnderscore]
 def IsKTree (k : ℕ) (T : Hypergraph V) : Prop := IsKGraph k T ∧ T.IsHypertree
 
 lemma isKTree_def (k : ℕ) (T : Hypergraph V) :

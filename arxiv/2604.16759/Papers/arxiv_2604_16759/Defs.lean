@@ -410,7 +410,7 @@ def revMoveEquiv (w : Board) : LegalMove w.reverse ≃ LegalMove w where
     omega
 
 /-- Reversing a board induces a canonical structural `PGame.Relabelling`. -/
-noncomputable def relabelling_reverse (w : Board) :
+noncomputable def relabellingReverse (w : Board) :
     PGame.Relabelling (treblecrossGame w.reverse) (treblecrossGame w) :=
   WellFounded.fix (C := fun b ↦ PGame.Relabelling (treblecrossGame b.reverse) (treblecrossGame b))
     (InvImage.wf emptyCount wellFounded_lt)
@@ -434,7 +434,7 @@ noncomputable def relabelling_reverse (w : Board) :
 
 /-- Spatial reflection preserves Conway equivalence (`mainthm.tex`, Section 4). -/
 theorem equiv_reverse (w : Board) : (treblecrossGame w.reverse).Equiv (treblecrossGame w) :=
-  (relabelling_reverse w).equiv
+  (relabellingReverse w).equiv
 
 /-- Spatial reflection preserves the Sprague–Grundy value (`mainthm.tex`, Section 4). -/
 @[simp]

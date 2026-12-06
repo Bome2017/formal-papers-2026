@@ -43,8 +43,8 @@ null-consistency from `arXiv:2603.15112v1` (Section 2) under standard Lean axiom
 
 ## Source correspondence
 
-- `shortened_sections/differential.tex`: Section 2.1, Section 2.2 (`\label{eq:pcondq}`, Remark
-  1), Section 2.3.
+- `shortened_sections/differential.tex`: Section 2.1, Section 2.2 (Eq. (8), Remark 1),
+  Section 2.3.
 
 ## Formalization Notes
 

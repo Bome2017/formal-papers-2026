@@ -32,7 +32,7 @@ standard Lean axioms.
 * `Papers.arxiv_2601_10390.DualPair`, `Papers.arxiv_2601_10390.SeparatedDualPair`,
   `SeparatedDualPair.prod`, `realSeparatedDualPair`, `algebraicSeparatedDualPair`.
 * `Papers.arxiv_2601_10390.ConicLP`: bundles two separated dual pairs, adjoint operators `A` and
-  `A_adj`, pointed convex cones `P` and `Q`, and data `b`, `c`.
+  `adjoint`, pointed convex cones `P` and `Q`, and data `b`, `c`.
 * `Papers.arxiv_2601_10390.ConicLP.primalFeasible`, `dualFeasible`, `primalVal`, `dualVal`,
   `primalEpigraphH`, `dualHypographK`, `primalEpigraphH'`, `dualHypographK'`, `auxiliaryB`,
   `zwReal`, `yxReal`.
@@ -45,13 +45,13 @@ standard Lean axioms.
 ## Source correspondence
 
 `add-motivation-N.tex` (Section 2):
-* `\label{adjoint-pure}`: `ConicLP.adjoint_eq`.
-* `\label{P**}`: `ConicLP.bidualConeP`, `ConicLP.bidualConeQ`.
-* `\label{P}`, `\label{ED}` and conversions: `ConicLP.primalFeasible`,
+* Eq. (2.1): `ConicLP.adjoint_eq`.
+* Eq. (2.2): `ConicLP.bidualConeP`, `ConicLP.bidualConeQ`.
+* Eqs. (2.3)–(2.6) and conversions: `ConicLP.primalFeasible`,
   `ConicLP.dualFeasible`, `ConicLP.toEqualityForm`, `ConicLP.ofEqualityForm`.
-* `\label{theo:weak-dual}`: `ConicLP.weak_duality_mem`, `ConicLP.dualVal_le_primalVal`,
+* Theorem 2.1: `ConicLP.weak_duality_mem`, `ConicLP.dualVal_le_primalVal`,
   `ConicLP.finite_of_feasible_nonempty`.
-* `\label{Definition_H}`, `\label{H'K'}`: `primalEpigraphH`, `dualHypographK`,
+* Eqs. (2.8)–(2.9) and (2.13): `primalEpigraphH`, `dualHypographK`,
   `primalVal_eq_sInf_primalEpigraphH`, `dualVal_eq_sSup_dualHypographK`, `auxiliaryB`,
   `primalEpigraphH_eq_image_auxiliaryB`, `primalEpigraphH'`, `dualHypographK'`.
 
@@ -60,7 +60,7 @@ standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped Pointwise
@@ -77,7 +77,7 @@ structure DualPair (X Y : Type*) [AddCommGroup X] [Module ℝ X]
   pairing : X →ₗ[ℝ] Y →ₗ[ℝ] ℝ
 
 /-- Flipping the arguments of a real dual pair `(X, Y)` gives the dual pair `(Y, X)`. -/
-def DualPair.flip {X Y : Type*} [AddCommGroup X] [Module ℝ X]
+@[expose] def DualPair.flip {X Y : Type*} [AddCommGroup X] [Module ℝ X]
     [AddCommGroup Y] [Module ℝ Y] (dp : DualPair X Y) : DualPair Y X where
   pairing := dp.pairing.flip
 
@@ -93,7 +93,7 @@ structure SeparatedDualPair (X Y : Type*) [AddCommGroup X] [Module ℝ X]
   nondegenerate : pairing.Nondegenerate
 
 /-- Flipping a separated dual pair `(X, Y)` gives a separated dual pair `(Y, X)`. -/
-def SeparatedDualPair.flip {X Y : Type*} [AddCommGroup X] [Module ℝ X]
+@[expose] def SeparatedDualPair.flip {X Y : Type*} [AddCommGroup X] [Module ℝ X]
     [AddCommGroup Y] [Module ℝ Y] (sdp : SeparatedDualPair X Y) : SeparatedDualPair Y X where
   pairing := sdp.pairing.flip
   nondegenerate :=
@@ -118,7 +118,7 @@ lemma SeparatedDualPair.eq_zero_of_forall_left {X Y : Type*} [AddCommGroup X] [M
 
 /-- Standard algebraic dual pair `(X, Module.Dual ℝ X)` under the evaluation pairing
 `⟨x, f⟩ = f x`. -/
-def algebraicDualPair (X : Type*) [AddCommGroup X] [Module ℝ X] :
+@[expose] def algebraicDualPair (X : Type*) [AddCommGroup X] [Module ℝ X] :
     DualPair X (Module.Dual ℝ X) where
   pairing := Module.Dual.eval ℝ X
 
@@ -128,7 +128,7 @@ def algebraicDualPair (X : Type*) [AddCommGroup X] [Module ℝ X] :
 
 /-- Over `ℝ`, `(X, Module.Dual ℝ X)` is a separated dual pair (every real vector space is free,
 hence projective, so `Module.Dual.eval` separates points). -/
-noncomputable def algebraicSeparatedDualPair (X : Type*) [AddCommGroup X] [Module ℝ X] :
+@[expose] noncomputable def algebraicSeparatedDualPair (X : Type*) [AddCommGroup X] [Module ℝ X] :
     SeparatedDualPair X (Module.Dual ℝ X) where
   pairing := (algebraicDualPair X).pairing
   nondegenerate := by
@@ -136,7 +136,7 @@ noncomputable def algebraicSeparatedDualPair (X : Type*) [AddCommGroup X] [Modul
     exact ⟨LinearMap.SeparatingLeft.eval, fun f hf ↦ LinearMap.ext hf⟩
 
 /-- The scalar separated dual pair `(ℝ, ℝ)` under multiplication `⟨r, β⟩ = r * β`. -/
-def realSeparatedDualPair : SeparatedDualPair ℝ ℝ where
+@[expose] def realSeparatedDualPair : SeparatedDualPair ℝ ℝ where
   pairing := LinearMap.mul ℝ ℝ
   nondegenerate :=
     ⟨fun x hx ↦ by simpa using hx 1, fun y hy ↦ by simpa using hy 1⟩
@@ -146,7 +146,7 @@ def realSeparatedDualPair : SeparatedDualPair ℝ ℝ where
 
 /-- Product of two separated dual pairs `(X₁, Y₁)` and `(X₂, Y₂)` with sum-of-pairings bilinear
 form `⟨(x₁, x₂), (y₁, y₂)⟩ = ⟨x₁, y₁⟩ + ⟨x₂, y₂⟩`. -/
-def SeparatedDualPair.prod {X₁ Y₁ X₂ Y₂ : Type*}
+@[expose] def SeparatedDualPair.prod {X₁ Y₁ X₂ Y₂ : Type*}
     [AddCommGroup X₁] [Module ℝ X₁] [AddCommGroup Y₁] [Module ℝ Y₁]
     [AddCommGroup X₂] [Module ℝ X₂] [AddCommGroup Y₂] [Module ℝ Y₂]
     (s₁ : SeparatedDualPair X₁ Y₁) (s₂ : SeparatedDualPair X₂ Y₂) :
@@ -204,7 +204,7 @@ theorem SeparatedDualPair.bidual_bot_eq_bot {X Y : Type*} [AddCommGroup X] [Modu
 
 /-- A conic linear programming problem pair `(\mathcal{P})` and `(\mathcal{D})` over separated
 dual pairs `(X, Y)` and `(Z, W)`, with cones `P ⊆ X`, `Q ⊆ Z`, adjoint linear maps `A : X → Z`
-and `A_adj : W → Y`, and problem data `b ∈ Z`, `c ∈ Y`. -/
+and `adjoint : W → Y`, and problem data `b ∈ Z`, `c ∈ Y`. -/
 structure ConicLP (X Y Z W : Type*) [AddCommGroup X] [Module ℝ X]
     [AddCommGroup Y] [Module ℝ Y] [AddCommGroup Z] [Module ℝ Z]
     [AddCommGroup W] [Module ℝ W] where
@@ -215,9 +215,9 @@ structure ConicLP (X Y Z W : Type*) [AddCommGroup X] [Module ℝ X]
   /-- Primal linear operator `A : X →ₗ[ℝ] Z`. -/
   A : X →ₗ[ℝ] Z
   /-- Adjoint operator `A^* : W →ₗ[ℝ] Y`. -/
-  A_adj : W →ₗ[ℝ] Y
+  adjoint : W →ₗ[ℝ] Y
   /-- Adjointness relation `⟨x, A^* w⟩ = ⟨A x, w⟩`. -/
-  adjoint_spec : ∀ (x : X) (w : W), xy.pairing x (A_adj w) = zw.pairing (A x) w
+  adjoint_spec : ∀ (x : X) (w : W), xy.pairing x (adjoint w) = zw.pairing (A x) w
   /-- Primal convex cone `P ⊆ X`. -/
   P : PointedCone ℝ X
   /-- Constraint convex cone `Q ⊆ Z`. -/
@@ -237,21 +237,21 @@ variable {X Y Z W : Type*} [AddCommGroup X] [Module ℝ X] [AddCommGroup Y] [Mod
 
 /-- The adjoint relation in the order `⟨x, A^* w⟩ = ⟨A x, w⟩`. -/
 lemma adjoint_eq (x : X) (w : W) :
-    lp.xy.pairing x (lp.A_adj w) = lp.zw.pairing (lp.A x) w :=
+    lp.xy.pairing x (lp.adjoint w) = lp.zw.pairing (lp.A x) w :=
   lp.adjoint_spec x w
 
 /-- The positive dual cone `P^* ⊆ Y`. -/
-def dualConeP : PointedCone ℝ Y := PointedCone.dual lp.xy.pairing (lp.P : Set X)
+@[expose] def dualConeP : PointedCone ℝ Y := PointedCone.dual lp.xy.pairing (lp.P : Set X)
 
 /-- The positive bidual cone `P^{**} ⊆ X`. -/
-def bidualConeP : PointedCone ℝ X :=
+@[expose] def bidualConeP : PointedCone ℝ X :=
   PointedCone.dual lp.xy.pairing.flip (lp.dualConeP : Set Y)
 
 /-- The positive dual cone `Q^* ⊆ W`. -/
-def dualConeQ : PointedCone ℝ W := PointedCone.dual lp.zw.pairing (lp.Q : Set Z)
+@[expose] def dualConeQ : PointedCone ℝ W := PointedCone.dual lp.zw.pairing (lp.Q : Set Z)
 
 /-- The positive bidual cone `Q^{**} ⊆ Z`. -/
-def bidualConeQ : PointedCone ℝ Z :=
+@[expose] def bidualConeQ : PointedCone ℝ Z :=
   PointedCone.dual lp.zw.pairing.flip (lp.dualConeQ : Set W)
 
 lemma dualConeP_def : lp.dualConeP = PointedCone.dual lp.xy.pairing (lp.P : Set X) := rfl
@@ -278,7 +278,7 @@ lemma bidualConeQ_def :
   PointedCone.mem_dual
 
 /-- Primal feasible set `F(\mathcal{P}) := {x ∈ P | A x - b ∈ Q}`. -/
-def primalFeasible : Set X := {x : X | x ∈ lp.P ∧ lp.A x - lp.b ∈ lp.Q}
+@[expose] def primalFeasible : Set X := {x : X | x ∈ lp.P ∧ lp.A x - lp.b ∈ lp.Q}
 
 lemma primalFeasible_def :
     lp.primalFeasible = {x : X | x ∈ lp.P ∧ lp.A x - lp.b ∈ lp.Q} := rfl
@@ -287,21 +287,21 @@ lemma primalFeasible_def :
     x ∈ lp.primalFeasible ↔ x ∈ lp.P ∧ lp.A x - lp.b ∈ lp.Q := .rfl
 
 /-- Dual feasible set `F(\mathcal{D}) := {w ∈ Q^* | -A^* w + c ∈ P^*}`. -/
-def dualFeasible : Set W :=
-  {w : W | w ∈ lp.dualConeQ ∧ -lp.A_adj w + lp.c ∈ lp.dualConeP}
+@[expose] def dualFeasible : Set W :=
+  {w : W | w ∈ lp.dualConeQ ∧ -lp.adjoint w + lp.c ∈ lp.dualConeP}
 
 lemma dualFeasible_def :
-    lp.dualFeasible = {w : W | w ∈ lp.dualConeQ ∧ -lp.A_adj w + lp.c ∈ lp.dualConeP} := rfl
+    lp.dualFeasible = {w : W | w ∈ lp.dualConeQ ∧ -lp.adjoint w + lp.c ∈ lp.dualConeP} := rfl
 
 @[simp, grind =] lemma mem_dualFeasible_iff {w : W} :
-    w ∈ lp.dualFeasible ↔ w ∈ lp.dualConeQ ∧ -lp.A_adj w + lp.c ∈ lp.dualConeP := .rfl
+    w ∈ lp.dualFeasible ↔ w ∈ lp.dualConeQ ∧ -lp.adjoint w + lp.c ∈ lp.dualConeP := .rfl
 
 /-- Primal optimal value `val(\mathcal{P}) := inf {⟨x, c⟩ | x ∈ F(\mathcal{P})}` in `EReal`. -/
-noncomputable def primalVal : EReal :=
+@[expose] noncomputable def primalVal : EReal :=
   sInf ((fun x : X ↦ (lp.xy.pairing x lp.c : EReal)) '' lp.primalFeasible)
 
 /-- Dual optimal value `val(\mathcal{D}) := sup {⟨b, w⟩ | w ∈ F(\mathcal{D})}` in `EReal`. -/
-noncomputable def dualVal : EReal :=
+@[expose] noncomputable def dualVal : EReal :=
   sSup ((fun w : W ↦ (lp.zw.pairing lp.b w : EReal)) '' lp.dualFeasible)
 
 lemma primalVal_def :
@@ -313,11 +313,11 @@ lemma dualVal_def :
       sSup ((fun w : W ↦ (lp.zw.pairing lp.b w : EReal)) '' lp.dualFeasible) := rfl
 
 /-- Primal optimality predicate for `(\mathcal{P})`: `x ∈ F(\mathcal{P})` minimizes `⟨·, c⟩`. -/
-def IsPrimalOptimal (x : X) : Prop :=
+@[expose] def IsPrimalOptimal (x : X) : Prop :=
   x ∈ lp.primalFeasible ∧ ∀ x' ∈ lp.primalFeasible, lp.xy.pairing x lp.c ≤ lp.xy.pairing x' lp.c
 
 /-- Dual optimality predicate for `(\mathcal{D})`: `w ∈ F(\mathcal{D})` maximizes `⟨b, ·⟩`. -/
-def IsDualOptimal (w : W) : Prop :=
+@[expose] def IsDualOptimal (w : W) : Prop :=
   w ∈ lp.dualFeasible ∧ ∀ w' ∈ lp.dualFeasible, lp.zw.pairing lp.b w' ≤ lp.zw.pairing lp.b w
 
 @[simp, grind =] lemma isPrimalOptimal_iff {x : X} :
@@ -344,8 +344,8 @@ theorem convex_primalFeasible : Convex ℝ lp.primalFeasible := by
 theorem convex_dualFeasible : Convex ℝ lp.dualFeasible := by
   rintro w₁ ⟨hw₁, hAw₁⟩ w₂ ⟨hw₂, hAw₂⟩ u v hu hv huv
   refine ⟨lp.dualConeQ.convex hw₁ hw₂ hu hv huv, ?_⟩
-  have hcomb : -lp.A_adj (u • w₁ + v • w₂) + lp.c =
-      u • (-lp.A_adj w₁ + lp.c) + v • (-lp.A_adj w₂ + lp.c) := by
+  have hcomb : -lp.adjoint (u • w₁ + v • w₂) + lp.c =
+      u • (-lp.adjoint w₁ + lp.c) + v • (-lp.adjoint w₂ + lp.c) := by
     rw [map_add, map_smul, map_smul]
     conv_lhs => rw [← show (u + v) • lp.c = lp.c by rw [huv, one_smul]]
     module
@@ -357,7 +357,7 @@ theorem convex_dualFeasible : Convex ℝ lp.dualFeasible := by
 /-- Exact duality-gap identity `⟨x, c⟩ - ⟨b, w⟩ = ⟨Ax - b, w⟩ + ⟨x, -A^* w + c⟩`. -/
 theorem duality_gap_eq (x : X) (w : W) :
     lp.xy.pairing x lp.c - lp.zw.pairing lp.b w =
-      lp.zw.pairing (lp.A x - lp.b) w + lp.xy.pairing x (-lp.A_adj w + lp.c) := by
+      lp.zw.pairing (lp.A x - lp.b) w + lp.xy.pairing x (-lp.adjoint w + lp.c) := by
   rw [map_sub, LinearMap.sub_apply, (lp.xy.pairing x).map_add, (lp.xy.pairing x).map_neg,
     lp.adjoint_spec x w]
   ring
@@ -369,7 +369,7 @@ theorem weak_duality_mem {x : X} {w : W}
     lp.zw.pairing lp.b w ≤ lp.xy.pairing x lp.c := by
   have h1 : 0 ≤ lp.zw.pairing (lp.A x - lp.b) w :=
     (lp.mem_dualConeQ_iff.mp hw.1) (lp.A x - lp.b) hx.2
-  have h2 : 0 ≤ lp.xy.pairing x (-lp.A_adj w + lp.c) :=
+  have h2 : 0 ≤ lp.xy.pairing x (-lp.adjoint w + lp.c) :=
     (lp.mem_dualConeP_iff.mp hw.2) x hx.1
   linarith [lp.duality_gap_eq x w]
 
@@ -445,21 +445,21 @@ lemma isDualOptimal_iff_dualVal_eq {w : W} :
 
 /-- Product separated dual pair `(Z × ℝ, W × ℝ)` with pairing
 `⟨(z, r), (w, β)⟩ = ⟨z, w⟩ + r * β`. -/
-def zwReal : SeparatedDualPair (Z × ℝ) (W × ℝ) := lp.zw.prod realSeparatedDualPair
+@[expose] def zwReal : SeparatedDualPair (Z × ℝ) (W × ℝ) := lp.zw.prod realSeparatedDualPair
 
 @[simp, grind =] lemma zwReal_pairing_apply (zr : Z × ℝ) (wβ : W × ℝ) :
     lp.zwReal.pairing zr wβ = lp.zw.pairing zr.1 wβ.1 + zr.2 * wβ.2 := rfl
 
 /-- Product separated dual pair `(Y × ℝ, X × ℝ)` with pairing
 `⟨(y, r), (x, β)⟩ = ⟨x, y⟩ + r * β`. -/
-def yxReal : SeparatedDualPair (Y × ℝ) (X × ℝ) := lp.xy.flip.prod realSeparatedDualPair
+@[expose] def yxReal : SeparatedDualPair (Y × ℝ) (X × ℝ) := lp.xy.flip.prod realSeparatedDualPair
 
 @[simp, grind =] lemma yxReal_pairing_apply (yr : Y × ℝ) (xβ : X × ℝ) :
     lp.yxReal.pairing yr xβ = lp.xy.pairing xβ.1 yr.1 + yr.2 * xβ.2 := by
   simp [yxReal]
 
 /-- Auxiliary set `\mathcal{H} ⊆ Z × ℝ`: `⋃ x ∈ P, (Ax - b - Q) × [⟨x, c⟩, ∞)`. -/
-def primalEpigraphH : Set (Z × ℝ) :=
+@[expose] def primalEpigraphH : Set (Z × ℝ) :=
   {p : Z × ℝ | ∃ x ∈ lp.P, ∃ q ∈ lp.Q, lp.A x - lp.b - q = p.1 ∧ lp.xy.pairing x lp.c ≤ p.2}
 
 lemma primalEpigraphH_def :
@@ -483,26 +483,26 @@ theorem primalEpigraphH_eq_iUnion :
     fun ⟨x, hx, ⟨q, hq, hz⟩, hr⟩ ↦ ⟨x, hx, q, hq, hz, hr⟩⟩
 
 /-- Auxiliary set `\mathcal{K} ⊆ Y × ℝ`: `⋃ w ∈ Q^*, (-A^* w + c - P^*) × (-∞, ⟨b, w⟩]`. -/
-def dualHypographK : Set (Y × ℝ) :=
+@[expose] def dualHypographK : Set (Y × ℝ) :=
   {p : Y × ℝ |
-    ∃ w ∈ lp.dualConeQ, ∃ y ∈ lp.dualConeP, -lp.A_adj w + lp.c - y = p.1 ∧
+    ∃ w ∈ lp.dualConeQ, ∃ y ∈ lp.dualConeP, -lp.adjoint w + lp.c - y = p.1 ∧
       p.2 ≤ lp.zw.pairing lp.b w}
 
 lemma dualHypographK_def :
     lp.dualHypographK =
       {p : Y × ℝ |
-        ∃ w ∈ lp.dualConeQ, ∃ y ∈ lp.dualConeP, -lp.A_adj w + lp.c - y = p.1 ∧
+        ∃ w ∈ lp.dualConeQ, ∃ y ∈ lp.dualConeP, -lp.adjoint w + lp.c - y = p.1 ∧
           p.2 ≤ lp.zw.pairing lp.b w} := rfl
 
 @[simp, grind =] lemma mem_dualHypographK_iff {p : Y × ℝ} :
     p ∈ lp.dualHypographK ↔
-      ∃ w ∈ lp.dualConeQ, ∃ y ∈ lp.dualConeP, -lp.A_adj w + lp.c - y = p.1 ∧
+      ∃ w ∈ lp.dualConeQ, ∃ y ∈ lp.dualConeP, -lp.adjoint w + lp.c - y = p.1 ∧
         p.2 ≤ lp.zw.pairing lp.b w := .rfl
 
 /-- Union-of-products representation of `\mathcal{K}`. -/
 theorem dualHypographK_eq_iUnion :
     lp.dualHypographK =
-      ⋃ w ∈ lp.dualConeQ, ((fun y ↦ -lp.A_adj w + lp.c - y) '' (lp.dualConeP : Set Y)) ×ˢ
+      ⋃ w ∈ lp.dualConeQ, ((fun y ↦ -lp.adjoint w + lp.c - y) '' (lp.dualConeP : Set Y)) ×ˢ
         Set.Iic (lp.zw.pairing lp.b w) := by
   ext ⟨y, r⟩
   simp only [mem_dualHypographK_iff, mem_iUnion, mem_prod, mem_image, SetLike.mem_coe, mem_Iic,
@@ -535,17 +535,17 @@ theorem dualVal_eq_sSup_dualHypographK :
   · refine sSup_le fun _ ⟨w, hw, hweq⟩ ↦ ?_
     subst hweq
     refine le_sSup (Set.mem_image_of_mem (fun r : ℝ ↦ (r : EReal)) ?_)
-    exact ⟨w, hw.1, -lp.A_adj w + lp.c, hw.2, sub_self _, le_rfl⟩
+    exact ⟨w, hw.1, -lp.adjoint w + lp.c, hw.2, sub_self _, le_rfl⟩
   · refine sSup_le fun _ ⟨r, hr, hreq⟩ ↦ ?_
     subst hreq
     obtain ⟨w, hw, y, hy, hAw, hrw⟩ := hr
     have hwfeas : w ∈ lp.dualFeasible := ⟨hw, by
-      have : -lp.A_adj w + lp.c = y := sub_eq_zero.mp hAw
+      have : -lp.adjoint w + lp.c = y := sub_eq_zero.mp hAw
       rwa [this]⟩
     exact (EReal.coe_le_coe_iff.mpr hrw).trans (le_sSup (Set.mem_image_of_mem _ hwfeas))
 
 /-- Linear map `B(x, z, α) := (A x - z, ⟨x, c⟩ + α)` generating `\mathcal{H}`. -/
-def auxiliaryB : (X × Z × ℝ) →ₗ[ℝ] (Z × ℝ) where
+@[expose] def auxiliaryB : (X × Z × ℝ) →ₗ[ℝ] (Z × ℝ) where
   toFun p := (lp.A p.1 - p.2.1, lp.xy.pairing p.1 lp.c + p.2.2)
   map_add' a b := by
     refine Prod.ext ?_ ?_
@@ -612,8 +612,8 @@ theorem convex_dualHypographK : Convex ℝ lp.dualHypographK := by
   refine ⟨a • w₁ + b • w₂, lp.dualConeQ.convex hw₁ hw₂ ha hb hab,
     a • y₁ + b • y₂, lp.dualConeP.convex hy₁ hy₂ ha hb hab, ?_, ?_⟩
   · have hbadd : (a + b) • lp.c = lp.c := by rw [hab, one_smul]
-    calc -lp.A_adj (a • w₁ + b • w₂) + lp.c - (a • y₁ + b • y₂)
-        = a • (-lp.A_adj w₁ + lp.c - y₁) + b • (-lp.A_adj w₂ + lp.c - y₂) := by
+    calc -lp.adjoint (a • w₁ + b • w₂) + lp.c - (a • y₁ + b • y₂)
+        = a • (-lp.adjoint w₁ + lp.c - y₁) + b • (-lp.adjoint w₂ + lp.c - y₂) := by
           rw [map_add, map_smul, map_smul]
           conv_lhs => rw [← hbadd]
           module
@@ -622,13 +622,13 @@ theorem convex_dualHypographK : Convex ℝ lp.dualHypographK := by
     nlinarith [mul_le_mul_of_nonneg_left hr₁ ha, mul_le_mul_of_nonneg_left hr₂ hb]
 
 /-- Translated auxiliary set `\mathcal{H}' := \mathcal{H} + \{(b, 0)\}`. -/
-def primalEpigraphH' : Set (Z × ℝ) :=
+@[expose] def primalEpigraphH' : Set (Z × ℝ) :=
   {p : Z × ℝ | ∃ x ∈ lp.P, ∃ q ∈ lp.Q, lp.A x - q = p.1 ∧ lp.xy.pairing x lp.c ≤ p.2}
 
 /-- Translated auxiliary set `\mathcal{K}' := \mathcal{K} - \{(c, 0)\}`. -/
-def dualHypographK' : Set (Y × ℝ) :=
+@[expose] def dualHypographK' : Set (Y × ℝ) :=
   {p : Y × ℝ |
-    ∃ w ∈ lp.dualConeQ, ∃ y ∈ lp.dualConeP, -lp.A_adj w - y = p.1 ∧
+    ∃ w ∈ lp.dualConeQ, ∃ y ∈ lp.dualConeP, -lp.adjoint w - y = p.1 ∧
       p.2 ≤ lp.zw.pairing lp.b w}
 
 theorem primalEpigraphH'_eq_vadd :
@@ -652,11 +652,11 @@ theorem dualHypographK'_eq_vadd :
   simp only [dualHypographK', mem_ofPred_eq, mem_vadd_set_iff_neg_vadd_mem, vadd_eq_add,
     Prod.neg_mk, neg_neg, neg_zero, Prod.mk_add_mk, mem_dualHypographK_iff]
   constructor <;> rintro ⟨w, hw, p, hp, hy, hr⟩ <;> refine ⟨w, hw, p, hp, ?_, ?_⟩
-  · calc -lp.A_adj w + lp.c - p = (-lp.A_adj w - p) + lp.c := by abel
+  · calc -lp.adjoint w + lp.c - p = (-lp.adjoint w - p) + lp.c := by abel
       _ = y + lp.c := by rw [hy]
       _ = lp.c + y := by abel
   · linarith
-  · calc -lp.A_adj w - p = (-lp.A_adj w + lp.c - p) - lp.c := by abel
+  · calc -lp.adjoint w - p = (-lp.adjoint w + lp.c - p) - lp.c := by abel
       _ = (lp.c + y) - lp.c := by rw [hy]
       _ = y := by abel
   · linarith
@@ -664,21 +664,21 @@ theorem dualHypographK'_eq_vadd :
 /-! ### Mutual conversion between inequality form `(P)/(D)` and equality form `(EP)/(ED)` -/
 
 /-- Equality-form primal feasible set `F(\mathcal{EP}) := {x ∈ P | Ax - b = 0}`. -/
-def eqPrimalFeasible : Set X := {x : X | x ∈ lp.P ∧ lp.A x - lp.b = 0}
+@[expose] def eqPrimalFeasible : Set X := {x : X | x ∈ lp.P ∧ lp.A x - lp.b = 0}
 
 /-- Equality-form dual feasible set `F(\mathcal{ED}) := {w ∈ W | -A^* w + c ∈ P^*}`. -/
-def eqDualFeasible : Set W := {w : W | -lp.A_adj w + lp.c ∈ lp.dualConeP}
+@[expose] def eqDualFeasible : Set W := {w : W | -lp.adjoint w + lp.c ∈ lp.dualConeP}
 
 /-- View an equality-constrained conic LP `(EP)/(ED)` as an inequality-constrained problem by
 taking `Q = ⊥` (`{0}`). -/
-def ofEqualityForm (xy : SeparatedDualPair X Y) (zw : SeparatedDualPair Z W)
+@[expose] def ofEqualityForm (xy : SeparatedDualPair X Y) (zw : SeparatedDualPair Z W)
     (A : X →ₗ[ℝ] Z) (A_adj : W →ₗ[ℝ] Y)
     (hadj : ∀ x w, xy.pairing x (A_adj w) = zw.pairing (A x) w)
     (P : PointedCone ℝ X) (b : Z) (c : Y) : ConicLP X Y Z W where
   xy := xy
   zw := zw
   A := A
-  A_adj := A_adj
+  adjoint := A_adj
   adjoint_spec := hadj
   P := P
   Q := ⊥
@@ -703,12 +703,12 @@ def ofEqualityForm (xy : SeparatedDualPair X Y) (zw : SeparatedDualPair Z W)
 
 /-- Separated product dual pair `(X × Z, Y × W)` with pairing
 `⟨(x, z), (y, w)⟩ = ⟨x, y⟩ + ⟨z, w⟩`. -/
-def prodSeparatedDualPair : SeparatedDualPair (X × Z) (Y × W) := lp.xy.prod lp.zw
+@[expose] def prodSeparatedDualPair : SeparatedDualPair (X × Z) (Y × W) := lp.xy.prod lp.zw
 
 /-- Convert an inequality-form program `(\mathcal{P})/(\mathcal{D})` into an equality-form
 program by replacing `X` with `X × Z`, `P` with `P × Q`, `A` with `(x, z) ↦ Ax - z`, and `c`
 with `(c, 0)`. -/
-def toEqualityForm : ConicLP (X × Z) (Y × W) Z W where
+@[expose] def toEqualityForm : ConicLP (X × Z) (Y × W) Z W where
   xy := lp.prodSeparatedDualPair
   zw := lp.zw
   A :=
@@ -716,12 +716,12 @@ def toEqualityForm : ConicLP (X × Z) (Y × W) Z W where
       map_add' := fun a b ↦ by simp only [Prod.fst_add, Prod.snd_add, map_add]; abel
       map_smul' := fun r a ↦ by
         simp only [Prod.smul_fst, Prod.smul_snd, map_smul, RingHom.id_apply]; module }
-  A_adj :=
-    { toFun := fun w ↦ (lp.A_adj w, -w)
+  adjoint :=
+    { toFun := fun w ↦ (lp.adjoint w, -w)
       map_add' := fun a b ↦ by simp only [map_add, neg_add, Prod.mk_add_mk]
       map_smul' := fun r a ↦ by simp only [map_smul, smul_neg, Prod.smul_mk, RingHom.id_apply] }
   adjoint_spec := fun xz w ↦ by
-    change lp.xy.pairing xz.1 (lp.A_adj w) + lp.zw.pairing xz.2 (-w) =
+    change lp.xy.pairing xz.1 (lp.adjoint w) + lp.zw.pairing xz.2 (-w) =
       lp.zw.pairing (lp.A xz.1 - xz.2) w
     rw [lp.adjoint_spec, map_neg, map_sub, LinearMap.sub_apply]
     ring
@@ -751,7 +751,7 @@ theorem exists_eqPrimalFeasible_toEqualityForm_iff {x : X} :
 
 theorem mem_toEqualityForm_eqDualFeasible_iff {w : W} :
     w ∈ lp.toEqualityForm.eqDualFeasible ↔ w ∈ lp.dualFeasible := by
-  change -lp.toEqualityForm.A_adj w + lp.toEqualityForm.c ∈ lp.toEqualityForm.dualConeP ↔
+  change -lp.toEqualityForm.adjoint w + lp.toEqualityForm.c ∈ lp.toEqualityForm.dualConeP ↔
     w ∈ lp.dualFeasible
   rw [mem_dualConeP_iff, mem_dualFeasible_iff, mem_dualConeQ_iff, mem_dualConeP_iff]
   constructor
@@ -762,9 +762,9 @@ theorem mem_toEqualityForm_eqDualFeasible_iff {w : W} :
     · have := h (x, 0) ⟨hx, lp.Q.zero_mem⟩
       simpa [toEqualityForm, prodSeparatedDualPair] using this
   · rintro ⟨hwQ, hwP⟩ ⟨x, q⟩ ⟨hx, hq⟩
-    have hx' : 0 ≤ lp.xy.pairing x (-lp.A_adj w + lp.c) := hwP x hx
+    have hx' : 0 ≤ lp.xy.pairing x (-lp.adjoint w + lp.c) := hwP x hx
     have hq' : 0 ≤ lp.zw.pairing q w := hwQ q hq
-    change 0 ≤ lp.xy.pairing x (-lp.A_adj w + lp.c) + lp.zw.pairing q (-(-w) + 0)
+    change 0 ≤ lp.xy.pairing x (-lp.adjoint w + lp.c) + lp.zw.pairing q (-(-w) + 0)
     rw [neg_neg, add_zero]
     exact add_nonneg hx' hq'
 

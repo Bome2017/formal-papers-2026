@@ -354,10 +354,10 @@ theorem localTime_sin_weierstrass :
 /-- **Theorem 1.6 (`thm:1.6`, `CCrystals.tex:185-187`)**:
 (i) Every non-trivial Hadamard-lacunary crystal with `∑_j μ_j λ_j < ∞` is dispersive.
 (ii) Every non-constant locally finite crystal and every non-constant exponentially decaying
-crystal exhibits polynomial dispersion. -/
+crystal exhibits polynomial dispersion `|t|^{-β}` for some `β ∈ (0, 1/2]`. -/
 theorem theorem_1_6 :
     (∀ {q : ℝ} {n : ℕ → ℕ} (hn : AddCircle.IsHadamardLacunary q n)
-      (μ : ℕ → ℝ) (hμ0 : ∀ j, 0 ≤ μ j) (_hnc : ∃ j, 0 < μ j)
+      (μ : ℕ → ℝ) (hμ0 : ∀ j, 0 ≤ μ j) (hnc : ∃ j, 0 < μ j)
       (hsum : Summable (fun j ↦ μ j * (n j : ℝ))),
       let hμ_sum : Summable μ := hsum.of_nonneg_of_le hμ0 fun j ↦
         le_mul_of_one_le_right (hμ0 j) (by exact_mod_cast hn.one_le j)
@@ -365,14 +365,22 @@ theorem theorem_1_6 :
         ‖expOpL1ToLinfty (lacunaryCrystalWeights n hn.strictMono hn.one_le_zero μ hμ0 hμ_sum)
           t‖) (cocompact ℝ) (𝓝 0)) ∧
     (∀ W : CrystalWeights, W.IsLocallyFinite → W.IsNonConstant →
-      ∃ C > (0 : ℝ), ∃ σ > (0 : ℝ),
-        ∀ t : ℝ, 1 ≤ |t| → ‖expOpL1ToLinfty W t‖ ≤ C * |t| ^ (-σ)) ∧
+      ∃ C > (0 : ℝ), ∃ β ∈ Set.Ioc (0 : ℝ) (1 / 2),
+        ∀ t : ℝ, 1 ≤ |t| → ‖expOpL1ToLinfty W t‖ ≤ C * |t| ^ (-β)) ∧
     (∀ W : CrystalWeights, W.HasExpDecay → W.IsNonConstant →
-      ∃ C > (0 : ℝ), ∃ σ > (0 : ℝ),
-        ∀ t : ℝ, 1 ≤ |t| → ‖expOpL1ToLinfty W t‖ ≤ C * |t| ^ (-σ)) :=
-  ⟨fun hn μ hμ0 hnc hsum ↦ lacunaryCrystal_dispersive hn μ hμ0 hnc hsum,
-    fun W hlf hnc ↦ poly_dispersion_of_locallyFinite W hlf hnc,
-    fun W hexp hnc ↦ poly_dispersion_of_hasExpDecay W hexp hnc⟩
+      ∃ C > (0 : ℝ), ∃ β ∈ Set.Ioc (0 : ℝ) (1 / 2),
+        ∀ t : ℝ, 1 ≤ |t| → ‖expOpL1ToLinfty W t‖ ≤ C * |t| ^ (-β)) := by
+  refine ⟨fun hn μ hμ0 hnc hsum ↦ lacunaryCrystal_dispersive hn μ hμ0 hnc hsum, ?_, ?_⟩
+  · intro W hlf hnc
+    obtain ⟨C, hC, σ, hσ, hbd⟩ := poly_dispersion_of_locallyFinite W hlf hnc
+    refine ⟨C, hC, min σ (1 / 2), ⟨lt_min hσ (by norm_num), min_le_right _ _⟩, fun t ht ↦ ?_⟩
+    exact (hbd t ht).trans (mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow_of_exponent_le ht (neg_le_neg (min_le_left _ _))) hC.le)
+  · intro W hexp hnc
+    obtain ⟨C, hC, σ, hσ, hbd⟩ := poly_dispersion_of_hasExpDecay W hexp hnc
+    refine ⟨C, hC, min σ (1 / 2), ⟨lt_min hσ (by norm_num), min_le_right _ _⟩, fun t ht ↦ ?_⟩
+    exact (hbd t ht).trans (mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow_of_exponent_le ht (neg_le_neg (min_le_left _ _))) hC.le)
 
 /-! ### 5. Section 1.4 (`sec:transpec`): Spectrum and transport of Weierstrass crystals -/
 

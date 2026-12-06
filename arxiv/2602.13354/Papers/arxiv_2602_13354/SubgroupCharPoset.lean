@@ -42,8 +42,8 @@ monotone-surjection bound, abelian component count, and intersection subgroup $I
 ## Source correspondence
 
 * Definitions of $\mathcal{S}_{p,e}(G)$, $\Gamma_{p,e}(G)$, $\pi_0(\Gamma_{p,e}(G))$, $I$, and
-  `\cite[Lemma 5]{MY}` in `An_affirmative_answer.tex`
-  (Section 1, lines 225–244; Section 2, Theorem 2.3 `\label{2113c}`).
+  Meng–Yang Lemma 5 in `An_affirmative_answer.tex`
+  (Section 1, lines 225–244; Section 2, Theorem 2.3 at lines 349–407).
 -/
 
 public section
@@ -297,7 +297,7 @@ theorem posetIsConnected_iff_card_piZero_eq_one :
     refine ⟨fun x y ↦ ?_⟩
     exact piZeroMk_eq_iff.mp (hsub.elim (piZeroMk x) (piZeroMk y))
 
-/-- **Meng–Yang Lemma 5 (`\cite[Lemma 5]{MY}`)**: any surjective monotone map
+/-- **Meng–Yang Lemma 5**: any surjective monotone map
 $f : \Gamma_{p_1,e_1}(G_1) \twoheadrightarrow \Gamma_{p_2,e_2}(G_2)$ induces a surjection on
 connected components, hence $|\pi_0(\Gamma_{p_2,e_2}(G_2))| \le |\pi_0(\Gamma_{p_1,e_1}(G_1))|$. -/
 theorem card_piZero_le_of_surjective_monotone

@@ -56,7 +56,7 @@ Global GMRES (RGl-GMRES) framework, built on canonical carriers from
     `mem_globalKrylovSubspace_iff_exists_poly`.
   - Definition 2.2: `Matrix.blockHorizontal`, `diamondInner`, `diamondMul`,
     `blockHorizontal_diamondMul`, `diamondInner_diamondMul`.
-  - Definition 3.2 (`\label{def:matrix_embedding}`, `\eqref{eq3.3x}`):
+  - Definition 3.2 (Eq. (3.3)):
     `IsMatrixSubspaceEmbedding`, `isMatrixSubspaceEmbedding_iff_inv_bounds`.
   - Definition 3.3: `sketchedFrobeniusInner`, `sketchedFrobeniusNorm`,
     `IsThetaOrthonormal`, `IsSketchedOrthogonal`.
@@ -77,6 +77,7 @@ variable {n s : Type*} [Fintype n] [Fintype s]
 
 /-- The Frobenius inner product $\langle X, Y \rangle_F = \mathrm{Trace}(X^T Y)$ on real
 $n \times s$ matrices. -/
+@[nolint defsWithUnderscore]
 noncomputable def frobeniusInner (X Y : Matrix n s ℝ) : ℝ :=
   (Xᵀ * Y).trace
 
@@ -92,6 +93,7 @@ theorem frobeniusInner_eq_sum (X Y : Matrix n s ℝ) :
   rw [frobeniusInner_eq_inner, Matrix.frobenius_real_inner_eq_sum_mul]
 
 /-- The Frobenius norm $\|X\|_F = \sqrt{\mathrm{Trace}(X^T X)}$ on real $n \times s$ matrices. -/
+@[nolint defsWithUnderscore]
 noncomputable def frobeniusNorm (X : Matrix n s ℝ) : ℝ :=
   Real.sqrt (frobeniusInner X X)
 
@@ -158,6 +160,7 @@ section GlobalKrylov
 /-- The order-$k$ global Krylov subspace
 $\mathcal{K}_k(A, V) = \mathrm{span}_{\mathbb{R}}\{V, AV, \dots, A^{k-1}V\}
 \le \mathbb{R}^{n \times s}$ (Definition 2.1). -/
+@[nolint defsWithUnderscore]
 def globalKrylovSubspace {n s : Type*} [Fintype n] (A : Matrix n n ℝ) (V : Matrix n s ℝ)
     (k : ℕ) : Submodule ℝ (Matrix n s ℝ) :=
   Module.End.krylovSubspace (Matrix.mulLeftLinearMap ℝ s A) V k
@@ -226,6 +229,7 @@ section Diamond
 
 /-- Inner diamond product $Y^T \diamond \mathcal{Z} \in \mathbb{R}^{r \times m}$ whose $(i, j)$
 entry is $\langle Y_i, \mathcal{Z}_j \rangle_F$ (Definition 2.2). -/
+@[nolint defsWithUnderscore]
 noncomputable def diamondInner {n s : Type*} [Fintype n] [Fintype s] {r m : ℕ}
     (Y : Fin r → Matrix n s ℝ) (Z : Fin m → Matrix n s ℝ) :
     Matrix (Fin r) (Fin m) ℝ :=
@@ -251,6 +255,7 @@ theorem diamondInner_self_eq_one_iff {n s : Type*} [Fintype n] [Fintype s] {k : 
 /-- Right block linear combination $\mathcal{V} \diamond H$ for
 $V : \mathrm{Fin}\, r \to \mathbb{R}^{n \times s}$ and $H \in \mathbb{R}^{r \times m}$, defined by
 $(\mathcal{V} \diamond H)_j = \sum_{i=1}^r H_{i,j} V_i$. -/
+@[nolint defsWithUnderscore]
 def diamondMul {n s : Type*} {r m : ℕ} (V : Fin r → Matrix n s ℝ) (H : Matrix (Fin r) (Fin m) ℝ) :
     Fin m → Matrix n s ℝ :=
   fun j ↦ ∑ i : Fin r, H i j • V i
@@ -289,6 +294,7 @@ variable {ℓ n s : Type*} [Fintype ℓ] [Fintype n] [Fintype s]
 /-- Sketched Frobenius inner product
 $\langle X, Y \rangle_\Theta = \mathrm{Trace}(X^T \Theta^T \Theta Y)
 = \langle \Theta X, \Theta Y \rangle_F$ (Definition 3.3). -/
+@[nolint defsWithUnderscore]
 noncomputable def sketchedFrobeniusInner (Θ : Matrix ℓ n ℝ) (X Y : Matrix n s ℝ) : ℝ :=
   ((Θ * X)ᵀ * (Θ * Y)).trace
 
@@ -303,6 +309,7 @@ theorem sketchedFrobeniusInner_eq_trace_mul (Θ : Matrix ℓ n ℝ) (X Y : Matri
   rw [sketchedFrobeniusInner, Matrix.transpose_mul, ← Matrix.mul_assoc (Xᵀ * Θᵀ)]
 
 /-- Sketched Frobenius seminorm $\|X\|_\Theta = \|\Theta X\|_F$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sketchedFrobeniusNorm (Θ : Matrix ℓ n ℝ) (X : Matrix n s ℝ) : ℝ :=
   frobeniusNorm (Θ * X)
 
@@ -314,7 +321,8 @@ theorem sketchedFrobeniusNorm_eq_norm (Θ : Matrix ℓ n ℝ) (X : Matrix n s �
 
 /-- A family $Q_1, \dots, Q_k \in \mathbb{R}^{n \times s}$ is $\Theta$-orthonormal if
 $\langle Q_i, Q_j \rangle_\Theta = \delta_{ij}$ for all $i, j$. -/
-@[expose] def IsThetaOrthonormal {k : ℕ} (Θ : Matrix ℓ n ℝ) (Q : Fin k → Matrix n s ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsThetaOrthonormal {k : ℕ} (Θ : Matrix ℓ n ℝ) (Q : Fin k → Matrix n s ℝ) : Prop :=
   Matrix.IsFrobeniusOrthonormal fun i ↦ Θ * Q i
 
 /-- Characterization of `IsThetaOrthonormal` via `Matrix.IsFrobeniusOrthonormal`. -/
@@ -323,7 +331,8 @@ theorem isThetaOrthonormal_iff {k : ℕ} (Θ : Matrix ℓ n ℝ) (Q : Fin k → 
 
 /-- Sketched orthogonality $U \perp_\Theta V$, meaning $\langle U, V \rangle_\Theta = 0$
 (Definition 3.4). -/
-@[expose] def IsSketchedOrthogonal (Θ : Matrix ℓ n ℝ) (U V : Matrix n s ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsSketchedOrthogonal (Θ : Matrix ℓ n ℝ) (U V : Matrix n s ℝ) : Prop :=
   sketchedFrobeniusInner Θ U V = 0
 
 /-- Characterization of `IsSketchedOrthogonal` via `frobeniusInner`. -/
@@ -334,7 +343,8 @@ theorem isSketchedOrthogonal_iff (Θ : Matrix ℓ n ℝ) (U V : Matrix n s ℝ) 
 $\mathcal{U} = \{V X : X \in \mathbb{R}^{d \times s}\}$: $0 \le \varepsilon < 1$ and
 $(1 - \varepsilon)\|V X\|_F^2 \le \|\Theta V X\|_F^2 \le (1 + \varepsilon)\|V X\|_F^2$
 for all $X \in \mathbb{R}^{d \times s}$ (Definition 3.2). -/
-@[expose] def IsMatrixSubspaceEmbedding {d : Type*} [Fintype d] (Θ : Matrix ℓ n ℝ)
+@[expose, nolint defsWithUnderscore]
+def IsMatrixSubspaceEmbedding {d : Type*} [Fintype d] (Θ : Matrix ℓ n ℝ)
     (V : Matrix n d ℝ) (ε : ℝ) : Prop :=
   0 ≤ ε ∧ ε < 1 ∧ ∀ X : Matrix d s ℝ,
     (1 - ε) * ‖V * X‖ ^ 2 ≤ ‖Θ * (V * X)‖ ^ 2 ∧ ‖Θ * (V * X)‖ ^ 2 ≤ (1 + ε) * ‖V * X‖ ^ 2

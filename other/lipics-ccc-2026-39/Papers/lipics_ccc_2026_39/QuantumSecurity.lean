@@ -99,6 +99,7 @@ private lemma pow_two_ge_add_sixteen {k : ℕ} (hk : 5 ≤ k) : k + 16 ≤ 2 ^ k
 /-- Vertex reached after `r ≤ d` steps of the partial simulation `T^k` (Algorithm 1): at internal
 node `z`, branch on `blockEval cfg z x` if `((internalEquiv d).symm z).1 < k`, else branch left
 (`true`). -/
+@[nolint defsWithUnderscore]
 noncomputable def simTreeNode {n w d : ℕ} (k : ℕ) (cfg : TreeOfORsConfig n w d)
     (x : BitString n) : (r : ℕ) → r ≤ d → { z : TreeLabel d // z.len.1 = r }
   | 0, _ => ⟨TreeLabel.root d, TreeLabel.len_root d⟩
@@ -109,6 +110,7 @@ noncomputable def simTreeNode {n w d : ℕ} (k : ℕ) (cfg : TreeOfORsConfig n w
     ⟨z.child b, by rw [InternalLabel.len_child]; exact congrArg (· + 1) prev.2⟩
 
 /-- Leaf reached by the partial simulation `T^k` on input `x` (Algorithm 1). -/
+@[nolint defsWithUnderscore]
 noncomputable def simTreeLeaf {n w d : ℕ} (k : ℕ) (cfg : TreeOfORsConfig n w d)
     (x : BitString n) : LeafLabel d :=
   simTreeNode k cfg x d le_rfl
@@ -117,6 +119,7 @@ noncomputable def simTreeLeaf {n w d : ℕ} (k : ℕ) (cfg : TreeOfORsConfig n w
 `l`, let `j := (leafEquiv d).symm l`; if `j.1 < k` and `j.1 < 2 ^ d - 1` and
 `blockEval cfg (nthInternal ⟨j.1, _⟩) x = true`, return the minimum `1`-index in that block,
 else `0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def simTreeEval {n w d : ℕ} [NeZero n] (k : ℕ) (cfg : TreeOfORsConfig n w d)
     (x : BitString n) : Fin n :=
   let j := (leafEquiv d).symm (simTreeLeaf k cfg x)
@@ -279,6 +282,7 @@ theorem simTreeEval_eq_evalTreeOfORs {n w d : ℕ} [NeZero n] {k : ℕ}
   exact step _ (by rw [hleaf, hj_eq])
 
 /-- Classical oracle table for the partial simulation `T^k` on promise `dom(FIND1_n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def simOracleTable {n w d b : ℕ} [NeZero n] (enc : Fin n → XorReg b)
     (k : ℕ) (cfg : TreeOfORsConfig n w d) (x : BitString n) : XorReg b :=
   by classical exact if x ∈ (findOneRel n).dom then enc (simTreeEval k cfg x) else 0
@@ -305,6 +309,7 @@ private lemma simOracleTable_congr_prefix {n w d b : ℕ} [NeZero n] (enc : Fin 
 /-- Hybrid quantum state `|ψ_t^k⟩` after `t` queries (Algorithm 1): matches `runValue` at `t = 0`,
 and at step `s → s + 1` queries `simOracleTable enc (s + 1) cfg` if `s < k`, else the real oracle
 `oracleTable (findOneRel n) enc (toDTree cfg)`, followed by `𝒬.unitary (s + 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hybridState {n w d b q : ℕ} {W : Type*} [Fintype W] [NeZero n]
     (enc : Fin n → XorReg b) (𝒬 : QuantumAdversary n b W q) (cfg : TreeOfORsConfig n w d)
     (k : ℕ) : ℕ → ValueState (BitString n) (XorReg b) W
@@ -736,6 +741,7 @@ theorem claim_18_ii {n w d b q : ℕ} {W : Type*} [Fintype W] [NeZero n]
 
 /-- Adversarial measurement success probability `‖Π₁(T) |ψ_q^q⟩‖²` in the fully simulated hybrid
 state `|ψ_q^q⟩`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hybridSuccessProb {n w d b q : ℕ} {W : Type*} [Fintype W] [NeZero n]
     (enc : Fin n → XorReg b) (𝒬 : QuantumAdversary n b W q) (cfg : TreeOfORsConfig n w d) : ℝ :=
   by classical

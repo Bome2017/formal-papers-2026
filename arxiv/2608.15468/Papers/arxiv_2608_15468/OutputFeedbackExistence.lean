@@ -108,7 +108,7 @@ theorem hasDerivAt_outputFeedbackSlidingVar {m : ℕ}
         matCLM (L * Abar₁) (η t - ηHat t)) t := by
     refine (hZ.add hLy).congr_deriv ?_
     have hrow : scalarToEuclid ((matCLM Abar₁ (η t)) 0) = matCLM Abar₁ (η t) :=
-      scalarToEuclid_euclidScalar (matCLM Abar₁ (η t))
+      scalarToEuclid_apply_zero (matCLM Abar₁ (η t))
     simp only [scalarToEuclid_add, scalarToEuclid_smul, hrow, map_add, map_sub, map_smul,
       matCLM_sub, matCLM_smul, matCLM_mul, sub_apply, smul_apply, ContinuousLinearMap.comp_apply]
     abel
@@ -145,6 +145,7 @@ theorem hasDerivAt_half_sq_outputFeedbackSlidingVar {m : ℕ}
 
 /-- Output-feedback modulation lower bound using estimated state `ηHat`, output `y`, and auxiliary
 filter variable `l`. -/
+@[nolint defsWithUnderscore]
 def IsOutputFeedbackModulation {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
     (B₀ : Matrix (Fin m) (Fin 1) ℝ) (Abar₁ : Matrix (Fin 1) (Fin m) ℝ) (Bbar₁ : ℝ)
     (K : Matrix (Fin 1) (Fin m) ℝ) (k_min c : ℝ)
@@ -177,6 +178,7 @@ theorem isOutputFeedbackModulation_iff {m : ℕ} {A₀ : Matrix (Fin m) (Fin m) 
   unfold IsOutputFeedbackModulation; exact Iff.rfl
 
 /-- Canonical output-feedback modulation function with `k_min = |k_p|`. -/
+@[nolint defsWithUnderscore]
 noncomputable def canonicalOutputFeedbackModulation {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
     (B₀ : Matrix (Fin m) (Fin 1) ℝ) (Abar₁ : Matrix (Fin 1) (Fin m) ℝ) (Bbar₁ : ℝ)
     (K : Matrix (Fin 1) (Fin m) ℝ) (k_p c : ℝ) :
@@ -317,6 +319,7 @@ section ClosedLoopOutputFeedbackExistence
 /-- Closed-loop Filippov differential inclusion predicate on `[t₀, ∞)` coupling the uncertain
 normal-form plant, the high-gain output observer, the ideal reduced-order state observer, and
 set-valued sliding-mode output feedback. -/
+@[nolint defsWithUnderscore]
 def IsOutputFeedbackFilippovSol {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
     (B₀ : Matrix (Fin m) (Fin 1) ℝ) (Abar₁ : Matrix (Fin 1) (Fin m) ℝ) (Bbar₁ k_p : ℝ)
     (L : Matrix (Fin m) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin m) ℝ)
@@ -419,6 +422,7 @@ theorem IsOutputFeedbackFilippovSol.mono {m : ℕ} {A₀ : Matrix (Fin m) (Fin m
 
 /-- Closed-loop Filippov differential inclusion predicate on `[t₀, ∞)` when the substituted
 reduced-order state observer is coupled in place of the ideal reduced-order observer. -/
+@[nolint defsWithUnderscore]
 def IsSubstitutedOutputFeedbackFilippovSol {m : ℕ} (A₀ : Matrix (Fin m) (Fin m) ℝ)
     (B₀ : Matrix (Fin m) (Fin 1) ℝ) (Abar₁ : Matrix (Fin 1) (Fin m) ℝ) (Bbar₁ k_p : ℝ)
     (L : Matrix (Fin m) (Fin 1) ℝ) (K : Matrix (Fin 1) (Fin m) ℝ)
@@ -502,15 +506,13 @@ theorem isSubstitutedOutputFeedbackFilippovSol_iff {m : ℕ} {A₀ : Matrix (Fin
 private abbrev OFState (m : ℕ) :=
   (EuclideanSpace ℝ (Fin m) × ℝ) × (ℝ × EuclideanSpace ℝ (Fin m))
 
-private noncomputable def ofScalarToEuclidCLM : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1) where
-  toFun := scalarToEuclid
-  map_add' := scalarToEuclid_add
-  map_smul' := scalarToEuclid_smul
-  cont := continuous_induced_rng.2 (continuous_pi fun _ ↦ continuous_id)
+private noncomputable def ofScalarToEuclidCLM : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1) :=
+  scalarToEuclidCLM
 
 @[simp]
 private lemma ofScalarToEuclidCLM_apply (r : ℝ) :
-    ofScalarToEuclidCLM r = scalarToEuclid r := rfl
+    ofScalarToEuclidCLM r = scalarToEuclid r :=
+  scalarToEuclidCLM_apply r
 
 private noncomputable def ofEuclidScalarCLM : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ :=
   PiLp.proj 2 (fun _ : Fin 1 ↦ ℝ) 0
@@ -553,8 +555,8 @@ private noncomputable def ofControlInjCLM {m : ℕ} (L : Matrix (Fin m) (Fin 1) 
 @[simp]
 private lemma ofControlInjCLM_apply {m : ℕ} (L : Matrix (Fin m) (Fin 1) ℝ) (r : ℝ) :
     ofControlInjCLM L r =
-      (((0 : EuclideanSpace ℝ (Fin m)), r), (r, -matCLM L (scalarToEuclid r))) :=
-  rfl
+      (((0 : EuclideanSpace ℝ (Fin m)), r), (r, -matCLM L (scalarToEuclid r))) := by
+  simp [ofControlInjCLM, ofScalarToEuclidCLM_apply]
 
 private lemma norm_ofControlInjCLM_le {m : ℕ} (L : Matrix (Fin m) (Fin 1) ℝ) (r : ℝ) :
     ‖ofControlInjCLM L r‖ ≤ (1 + ‖L‖) * |r| := by
@@ -1086,7 +1088,8 @@ private lemma canonicalModulation_linear_growth {m : ℕ}
   refine ⟨C₁, by positivity, fun p ↦ ⟨?_, ?_⟩⟩
   · rw [canonicalOutputFeedbackModulation_apply]; positivity
   rw [canonicalOutputFeedbackModulation_apply]
-  have hηHat : ‖p.2.2 + matCLM L (scalarToEuclid p.1.2)‖ ≤ ‖ηHatL‖ * ‖p‖ := ηHatL.le_opNorm p
+  have hηHat : ‖p.2.2 + matCLM L (scalarToEuclid p.1.2)‖ ≤ ‖ηHatL‖ * ‖p‖ := by
+    simpa [ηHatL, ofEtaHatCLM, ofZCLM, ofYCLM, ofScalarToEuclidCLM_apply] using ηHatL.le_opNorm p
   have hy : |p.1.2| ≤ ‖yL‖ * ‖p‖ := by
     have h := yL.le_opNorm p
     have heq : yL p = p.1.2 := rfl

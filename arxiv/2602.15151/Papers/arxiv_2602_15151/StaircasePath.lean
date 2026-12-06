@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan Nickel, Justo Puerto, Simon Ramoser,
    Alberto Torrejon, "Revisiting transportation problems under Monge costs with applications to
-   the Discrete Ordered Median Problem", arXiv:2602.15151 (v1), https://arxiv.org/abs/2602.15151.
+   the Discrete Ordered Median Problem", arXiv:2602.15151 (v3), https://arxiv.org/abs/2602.15151.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2602_15151.NorthwestCorner
 This module formalizes the inductive and closed-form staircase path characterizations for the
 northwest-corner trajectory `nwPath s d` from Section 2 of Stefan Nickel, Justo Puerto,
 Simon Ramoser, and Alberto Torrejon, *Revisiting transportation problems under Monge costs with
-applications to the Discrete Ordered Median Problem* (`arXiv:2602.15151` (`v1`)).
+applications to the Discrete Ordered Median Problem* (`arXiv:2602.15151` (`v3`)).
 
 ## Main declarations
 
@@ -26,7 +26,7 @@ applications to the Discrete Ordered Median Problem* (`arXiv:2602.15151` (`v1`))
   `nwPath s d` (Observation 2.1).
 - `Papers.arxiv_2602_15151.obs_2_1_proof_remark_counterexample`,
   `Papers.arxiv_2602_15151.obs_2_1_proof_remark_repair`: counterexample and sharp repair for
-  the Observation 2.1 bottom-row proof remark (`main.tex` line 191).
+  the Observation 2.1 bottom-row proof remark (`main.tex` line 170).
 - `Papers.arxiv_2602_15151.nwCell_fst_monotone`,
   `Papers.arxiv_2602_15151.nwCell_snd_monotone`,
   `Papers.arxiv_2602_15151.exists_mem_nwPath_col`,
@@ -43,12 +43,13 @@ applications to the Discrete Ordered Median Problem* (`arXiv:2602.15151` (`v1`))
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 2 (`lines 182–223`):
-Observation 2.1 (`\label{NW_corner_characterization}`, `lines 183–193`) and Proposition 2.2
-(`\label{NW_corner_characterization_2}`, `\eqref{NW_characterization_equation}`, `lines 197–223`).
-All proofs rely solely on standard Lean axioms. Source erratum: the remark at `main.tex` line 191
-claiming `∑_{k=1}^{i} s_k = ∑_{k=1}^{j-1} d_k` whenever `i = p` in a rightward move is false when
-the strict inequality also holds (`obs_2_1_proof_remark_counterexample`); the sharp repair adds
+Corresponds to `main.tex`, Section 2 (`lines 162–202`):
+Observation 2.1 (`NW_corner_characterization`, `lines 162–172`) and Proposition 2.2
+(`NW_corner_characterization_2`, Eq. (1), `lines 176–202`).
+All proofs rely solely on standard Lean axioms. Formalization note: the proof remark at
+`main.tex` line 170 stating `∑_{k=1}^{i} s_k = ∑_{k=1}^{j-1} d_k` whenever `i = p` in a
+rightward move does not hold when the strict inequality also holds
+(`obs_2_1_proof_remark_counterexample`); the sharp repair adds
 `¬ ∑_{k=1}^{j-1} d_k < ∑_{k=1}^{i} s_k` (`obs_2_1_proof_remark_repair`).
 -/
 
@@ -56,7 +57,7 @@ public section
 
 namespace Papers.arxiv_2602_15151
 
-/-! ### 1. Inductive staircase characterization and proof-remark erratum -/
+/-! ### 1. Inductive staircase characterization and proof-remark note -/
 
 /-- Inductive characterization of the cells `(i, j)` visited by `nwPath s d` via the initial cell
 `(0, 0)`, downward transitions from `(i - 1, j)`, and rightward transitions from `(i, j - 1)`. -/

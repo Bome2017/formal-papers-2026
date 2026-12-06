@@ -47,13 +47,13 @@ for Section 4.1 (`Analysis.tex`, lines 1–80) and Appendix A.1 (`Appendix.tex`,
 
 ## Source correspondence
 
-* Section 4.1, lines 6–25 (`\eqref{def:1D-strong-form-loss}`) $\leftrightarrow$
+* Section 4.1 (`Analysis.tex:6-25`, Eq. (4.1)) $\leftrightarrow$
   `linearTraj`, `eulerOneStep`, `strongFormLoss1D`, `thetaStrongStar`.
-* Appendix A.1, lines 62–78 (`\eqref{eqn:strong-form-solution}`) and line 119 $\leftrightarrow$
+* Appendix A.1 (`Appendix.tex:62-78`, Eq. (A.1)) and `Appendix.tex:119` $\leftrightarrow$
   `eulerTruncationError`, `noisyLinearSample`, `stdNoise`, `strongNoiseCrossTerm`,
   `strongObsNormSq`, `thetaStrongStar_sub_eq`, `mul_eulerTruncationError_pos`.
-* Section 4.1, Theorem 4.1 (`\eqref{eqn:thm-strong-limit}`, line 33) and Appendix A.1,
-  lines 89–96 $\leftrightarrow$ `strongLimitTrue`, `strongLimitPrinted`,
+* Section 4.1, Theorem 4.1 (`Analysis.tex:33`, Eq. (4.2)) and Appendix A.1
+  (`Appendix.tex:89-96`) $\leftrightarrow$ `strongLimitTrue`, `strongLimitPrinted`,
   `strongLimitTrue_ne_strongLimitPrinted`, `strongLimitTrue_ne_strongLimitPrinted_counterexample`.
 -/
 

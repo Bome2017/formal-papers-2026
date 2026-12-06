@@ -51,10 +51,12 @@ open Cslib Cslib.BitString Cslib.Quantum QueryComplexity
 /-! ### Search problems and query algorithms -/
 
 /-- A search problem on `n`-bit inputs with output alphabet `O`. -/
+@[nolint defsWithUnderscore]
 abbrev SearchRel (n : ℕ) (O : Type*) : Type _ :=
   BitString n → O → Prop
 
 /-- The domain (promise) of a search problem `R`: inputs admitting at least one valid output. -/
+@[nolint defsWithUnderscore]
 def SearchRel.dom {n : ℕ} {O : Type*} (R : SearchRel n O) : Set (BitString n) :=
   { x | ∃ y, R x y }
 
@@ -64,6 +66,7 @@ lemma mem_dom_iff {n : ℕ} {O : Type*} {R : SearchRel n O} {x : BitString n} :
 
 /-- An input `x` is adversarial for a decision tree `T` with respect to `R` if `x ∈ dom(R)` and
 `T[x] ∉ R(x)` (Section 2.3). -/
+@[nolint defsWithUnderscore]
 def IsAdversarialInput {n : ℕ} {O : Type*} (R : SearchRel n O)
     (T : DTree (Fin n) Bool O) (x : BitString n) : Prop :=
   x ∈ R.dom ∧ ¬ R x (T.eval x)
@@ -75,6 +78,7 @@ lemma isAdversarialInput_iff {n : ℕ} {O : Type*} {R : SearchRel n O}
 
 /-- A deterministic verifier of depth at most `v` for `R`: for each output `y : O`, there is a
 decision tree `V y` of depth `≤ v` accepting `x ∈ R.dom` iff `R x y` (Section 2.2). -/
+@[nolint defsWithUnderscore]
 def HasVerifierDepth {n : ℕ} {O : Type*} (R : SearchRel n O) (v : ℕ) : Prop :=
   ∀ y : O, ∃ V : DTree (Fin n) Bool Bool, V.depth ≤ v ∧ ∀ x ∈ R.dom, V.eval x = true ↔ R x y
 
@@ -85,6 +89,7 @@ lemma hasVerifierDepth_iff {n : ℕ} {O : Type*} {R : SearchRel n O} {v : ℕ} :
   Iff.rfl
 
 /-- A randomized decision tree `𝒯` solves `R` with error at most `ε` on `dom(R)` (Section 2.2). -/
+@[nolint defsWithUnderscore]
 def IsRandSolver {n : ℕ} {O : Type*} (R : SearchRel n O) (ε : ℝ)
     (𝒯 : RandDTree (Fin n) Bool O) : Prop :=
   ∀ x ∈ R.dom, 𝒯.errorProb R x ≤ ε
@@ -96,6 +101,7 @@ lemma isRandSolver_iff {n : ℕ} {O : Type*} {R : SearchRel n O} {ε : ℝ}
 
 /-- A randomized decision tree `𝒯` is `ε`-pseudodeterministic for `R` if every `x ∈ dom(R)` has a
 canonical valid output `f x` produced by `𝒯` except with probability at most `ε` (Section 2.2). -/
+@[nolint defsWithUnderscore]
 def IsPseudoDetSolver {n : ℕ} {O : Type*} (R : SearchRel n O) (ε : ℝ)
     (𝒯 : RandDTree (Fin n) Bool O) : Prop :=
   ∀ x ∈ R.dom, ∃ y : O, R x y ∧
@@ -121,6 +127,7 @@ inductive AdversaryQueriesInDom {n : ℕ} {O : Type*} (R : SearchRel n O) :
 
 /-- The success probability of a deterministic adversary `A` against a distribution `𝒯` over
 decision trees on search problem `R`: `Pr_{T ~ 𝒯}[x ← A[T]; x ∈ dom(R) ∧ T[x] ∉ R(x)]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def advSuccessProb {n : ℕ} {O : Type*} (R : SearchRel n O)
     (𝒯 : RandDTree (Fin n) Bool O) (A : DTree (BitString n) O (BitString n)) : ℝ :=
   (𝒯.dist.toOuterMeasure
@@ -151,6 +158,7 @@ lemma advSuccessProb_le_one {n : ℕ} {O : Type*} (R : SearchRel n O)
 /-- Classical `(q, ε)`-faux determinism at input length `n` (Definition 8): every deterministic
 adversary `A` making fewer than `q` queries in `dom(R)` finds an adversarial input with probability
 at most `ε`. -/
+@[nolint defsWithUnderscore]
 def IsFauxDet {n : ℕ} {O : Type*} (R : SearchRel n O) (q ε : ℝ)
     (𝒯 : RandDTree (Fin n) Bool O) : Prop :=
   ∀ A : DTree (BitString n) O (BitString n),
@@ -176,12 +184,14 @@ lemma isFauxDet_mono {n : ℕ} {O : Type*} {R : SearchRel n O} {q₁ q₂ ε₁ 
 
 /-- Binary vector space `(Fin b → ZMod 2)` representing `b`-bit strings under bitwise XOR (`+`),
 where every element is self-inverse (`v + v = 0`). -/
+@[nolint defsWithUnderscore]
 abbrev XorReg (b : ℕ) : Type :=
   Fin b → ZMod 2
 
 /-- Classical oracle table for a decision tree `T` with respect to promise `dom(R)` and binary
 output encoding `enc : O → XorReg b`: returns `enc (T[x])` for `x ∈ dom(R)` and `0` otherwise. -/
-@[expose] noncomputable def oracleTable {n b : ℕ} {O : Type*} (R : SearchRel n O) (enc : O →
+@[expose, nolint defsWithUnderscore]
+noncomputable def oracleTable {n b : ℕ} {O : Type*} (R : SearchRel n O) (enc : O →
   XorReg b)
     (T : DTree (Fin n) Bool O) (x : BitString n) : XorReg b :=
   by classical exact if x ∈ R.dom then enc (T.eval x) else 0
@@ -207,9 +217,12 @@ lemma oracleTable_of_not_mem {n b : ℕ} {O : Type*} {R : SearchRel n O} {enc : 
   /-- Interleaving unitaries `U₀, U₁, …, U_q`. -/
   unitary : ℕ → ValueState (BitString n) (XorReg b) W →ₗᵢ[ℂ] ValueState (BitString n) (XorReg b) W
 
+attribute [nolint defsWithUnderscore] QuantumAdversary.init QuantumAdversary.unitary
+
 /-- Final pre-measurement state `U_q O^T ⋯ U_1 O^T U_0 |init⟩` of a quantum adversary `𝒬` given
 oracle access to tree `T`. -/
-@[expose] noncomputable def QuantumAdversary.finalState {n b q : ℕ} {O W : Type*} [Fintype W]
+@[expose, nolint defsWithUnderscore]
+noncomputable def QuantumAdversary.finalState {n b q : ℕ} {O W : Type*} [Fintype W]
     (R : SearchRel n O) (enc : O → XorReg b)
     (𝒬 : QuantumAdversary n b W q) (T : DTree (Fin n) Bool O) :
     ValueState (BitString n) (XorReg b) W :=
@@ -231,6 +244,7 @@ lemma QuantumAdversary.norm_finalState {n b q : ℕ} {O W : Type*} [Fintype W]
 
 /-- Probability `p(T) = ‖Π₁(T) |ψ⟩‖²` that measuring the input register of `𝒬.finalState R enc T`
 yields an adversarial input `x ∈ dom(R)` with `T[x] ∉ R(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def qAdvSuccessProb {n b q : ℕ} {O W : Type*} [Fintype W]
     (R : SearchRel n O) (enc : O → XorReg b)
     (𝒬 : QuantumAdversary n b W q) (T : DTree (Fin n) Bool O) : ℝ :=
@@ -273,6 +287,7 @@ lemma qAdvSuccessProb_le_one {n b q : ℕ} {O W : Type*} [Fintype W]
 
 /-- Expected adversarial success probability `𝔼_{T ~ 𝒯}[p(T)]` of a quantum adversary `𝒬` against a
 distribution `𝒯` over decision trees. -/
+@[nolint defsWithUnderscore]
 noncomputable def qAdvExpectedSuccessProb {n b q : ℕ} {O W : Type*} [Fintype W]
     (R : SearchRel n O) (enc : O → XorReg b)
     (𝒯 : RandDTree (Fin n) Bool O) (𝒬 : QuantumAdversary n b W q) : ℝ :=
@@ -288,6 +303,7 @@ lemma qAdvExpectedSuccessProb_eq {n b q : ℕ} {O W : Type*} [Fintype W]
 /-- Quantum-secure `(q, ε)`-faux determinism at input length `n` with output encoding `enc`
 (Definition 9): every quantum adversary making fewer than `q` queries to `O^T` finds an adversarial
 input with expected probability at most `ε`. -/
+@[nolint defsWithUnderscore]
 def IsQuantumFauxDet {n b : ℕ} {O : Type*} (R : SearchRel n O) (enc : O → XorReg b)
     (q ε : ℝ) (𝒯 : RandDTree (Fin n) Bool O) : Prop :=
   ∀ (W : Type) [Fintype W] (m : ℕ), (m : ℝ) < q →
@@ -308,6 +324,7 @@ lemma isQuantumFauxDet_mono {n b : ℕ} {O : Type*} {R : SearchRel n O} {enc : O
 /-! ### Asymptotic complexity classes (Section 2.1–2.3) -/
 
 /-- A function `f : ℕ → ℕ` grows at most polylogarithmically: `f(n) = O(log^k n)`. -/
+@[nolint defsWithUnderscore]
 def IsPolyLog (f : ℕ → ℕ) : Prop :=
   ∃ (C : ℝ) (k : ℕ), 0 ≤ C ∧ ∀ᶠ n : ℕ in Filter.atTop, (f n : ℝ) ≤ C * (Real.log (n : ℝ)) ^ k
 
@@ -317,6 +334,7 @@ lemma isPolyLog_iff {f : ℕ → ℕ} :
   Iff.rfl
 
 /-- A function `p : ℕ → ℝ` grows at most polynomially: `p(n) = O(n^c)`. -/
+@[nolint defsWithUnderscore]
 def IsPoly (p : ℕ → ℝ) : Prop :=
   ∃ (C : ℝ) (c : ℕ), 0 ≤ C ∧ ∀ᶠ n : ℕ in Filter.atTop, p n ≤ C * (n : ℝ) ^ c
 
@@ -326,6 +344,7 @@ lemma isPoly_iff {p : ℕ → ℝ} :
 
 /-- A function `ε : ℕ → ℝ` is negligible: for every `c : ℕ`, eventually `ε(n) ≤ n^{-c}`
 (Section 2.1). -/
+@[nolint defsWithUnderscore]
 def IsNegligible (ε : ℕ → ℝ) : Prop :=
   ∀ c : ℕ, ∀ᶠ n : ℕ in Filter.atTop, ε n ≤ (n : ℝ) ^ (-(c : ℤ))
 
@@ -335,6 +354,7 @@ lemma isNegligible_iff {ε : ℕ → ℝ} :
 
 /-- A function `q : ℕ → ℝ` is superpolynomial: for every polynomial `p`, eventually `p(n) ≤ q(n)`.
 -/
+@[nolint defsWithUnderscore]
 def IsSuperPoly (q : ℕ → ℝ) : Prop :=
   ∀ p : ℕ → ℝ, IsPoly p → ∀ᶠ n : ℕ in Filter.atTop, p n ≤ q n
 
@@ -344,6 +364,7 @@ lemma isSuperPoly_iff {q : ℕ → ℝ} :
 
 /-- A function `q : ℕ → ℝ` grows at least quasi-polynomially: `q(n) ≥ 2^{C (log n)^{1 + δ}}`
 for some `δ > 0, C > 0`. -/
+@[nolint defsWithUnderscore]
 def IsQuasiPolyLower (q : ℕ → ℝ) : Prop :=
   ∃ δ C : ℝ, 0 < δ ∧ 0 < C ∧
     ∀ᶠ n : ℕ in Filter.atTop, (2 : ℝ) ^ (C * (Real.log (n : ℝ)) ^ (1 + δ)) ≤ q n
@@ -355,10 +376,12 @@ lemma isQuasiPolyLower_iff {q : ℕ → ℝ} :
   Iff.rfl
 
 /-- A family of search problems indexed by input length `n`. -/
+@[nolint defsWithUnderscore]
 abbrev SearchFamily (O : ℕ → Type*) : Type _ :=
   ∀ n : ℕ, SearchRel n (O n)
 
 /-- Class `FNP` in the query model: verifiable in `polylog(n)` deterministic queries. -/
+@[nolint defsWithUnderscore]
 def InFNP {O : ℕ → Type*} (S : SearchFamily O) : Prop :=
   ∃ v : ℕ → ℕ, IsPolyLog v ∧ ∀ n, HasVerifierDepth (S n) (v n)
 
@@ -368,6 +391,7 @@ lemma inFNP_iff {O : ℕ → Type*} {S : SearchFamily O} :
 
 /-- Class `FBPP` in the query model: solvable in `polylog(n)` randomized queries with error `≤ 1/3`.
 -/
+@[nolint defsWithUnderscore]
 def InFBPP {O : ℕ → Type*} (S : SearchFamily O) : Prop :=
   ∃ (r : ℕ → ℕ) (𝒯 : ∀ n, RandDTree (Fin n) Bool (O n)),
     IsPolyLog r ∧ ∀ n, (𝒯 n).maxDepth ≤ r n ∧ IsRandSolver (S n) (1 / 3) (𝒯 n)
@@ -380,6 +404,7 @@ lemma inFBPP_iff {O : ℕ → Type*} {S : SearchFamily O} :
 
 /-- Class `PseudoP` in the query model: pseudodeterministically solvable in `polylog(n)` queries
 with error `≤ 1/3`. -/
+@[nolint defsWithUnderscore]
 def InPseudoP {O : ℕ → Type*} (S : SearchFamily O) : Prop :=
   ∃ (d : ℕ → ℕ) (𝒯 : ∀ n, RandDTree (Fin n) Bool (O n)),
     IsPolyLog d ∧ ∀ n, (𝒯 n).maxDepth ≤ d n ∧ IsPseudoDetSolver (S n) (1 / 3) (𝒯 n)
@@ -393,6 +418,7 @@ lemma inPseudoP_iff {O : ℕ → Type*} {S : SearchFamily O} :
 /-- Class `FauxP` in the query model (Definition 8–9): there exists a `polylog(n)`-depth family of
 distributions `𝒯` that is eventually `(p(n), ε(n))`-faux-deterministic with negligible `ε` for
 every polynomial `p`. -/
+@[nolint defsWithUnderscore]
 def InFauxP {O : ℕ → Type*} (S : SearchFamily O) : Prop :=
   ∃ (d : ℕ → ℕ) (𝒯 : ∀ n, RandDTree (Fin n) Bool (O n)),
     IsPolyLog d ∧ (∀ n, (𝒯 n).maxDepth ≤ d n) ∧
@@ -409,6 +435,7 @@ lemma inFauxP_iff {O : ℕ → Type*} {S : SearchFamily O} :
 
 /-- Class `QFauxP` in the query model (Definition 9): quantum-secure analogue of `FauxP` relative
 to encodings `enc n : O n → XorReg (b n)`. -/
+@[nolint defsWithUnderscore]
 def InQFauxP {O : ℕ → Type*} (b : ℕ → ℕ) (enc : ∀ n, O n → XorReg (b n))
     (S : SearchFamily O) : Prop :=
   ∃ (d : ℕ → ℕ) (𝒯 : ∀ n, RandDTree (Fin n) Bool (O n)),
@@ -429,7 +456,8 @@ lemma inQFauxP_iff {O : ℕ → Type*} {b : ℕ → ℕ} {enc : ∀ n, O n → X
 
 /-- The `FIND1_n` search problem (Definition 10): given `x ∈ {0,1}^n` with Hamming weight
 `|x| ≥ n/2` (equivalently `n ≤ 2 * weight x`), find `i : Fin n` with `x i = true`. -/
-@[expose] def findOneRel (n : ℕ) : SearchRel n (Fin n) :=
+@[expose, nolint defsWithUnderscore]
+def findOneRel (n : ℕ) : SearchRel n (Fin n) :=
   fun x i => n ≤ 2 * BitString.weight x ∧ x i = true
 
 lemma findOneRel_iff {n : ℕ} {x : BitString n} {i : Fin n} :
@@ -450,6 +478,7 @@ lemma mem_dom_findOneRel_iff {n : ℕ} (hn : 0 < n) {x : BitString n} :
 
 /-- A subset `B ⊆ Fin n` is a sensitive block of a partial function `f` (on domain `D`) at `x` if
 flipping `B` stays in `D` and changes the value of `f`. -/
+@[nolint defsWithUnderscore]
 def IsPartialSensitiveBlock {n : ℕ} {O : Type*} (D : Set (BitString n))
     (f : BitString n → O) (x : BitString n) (B : Finset (Fin n)) : Prop :=
   BitString.flipOn B x ∈ D ∧ f (BitString.flipOn B x) ≠ f x
@@ -471,6 +500,7 @@ lemma IsPartialSensitiveBlock.nonempty {n : ℕ} {O : Type*} {D : Set (BitString
 
 /-- `f` has block sensitivity at least `b` on `x` (over domain `D`) if there exist `b` pairwise
 disjoint sensitive blocks at `x`. -/
+@[nolint defsWithUnderscore]
 def HasBlockSensitivityAtLeast {n : ℕ} {O : Type*} (D : Set (BitString n))
     (f : BitString n → O) (x : BitString n) (b : ℕ) : Prop :=
   ∃ blocks : Fin b → Finset (Fin n),
@@ -509,6 +539,7 @@ lemma HasBlockSensitivityAtLeast.mono {n : ℕ} {O : Type*} {D : Set (BitString 
 
 /-- Block sensitivity `bs(f, x)` of a partial function `f` on domain `D` at input `x`
 (Section 2.2). -/
+@[nolint defsWithUnderscore]
 noncomputable def partialBlockSensitivityAt {n : ℕ} {O : Type*} (D : Set (BitString n))
     (f : BitString n → O) (x : BitString n) : ℕ :=
   sSup { b : ℕ | HasBlockSensitivityAtLeast D f x b }
@@ -537,6 +568,7 @@ lemma le_partialBlockSensitivityAt_iff {n : ℕ} {O : Type*} {D : Set (BitString
     exact le_csSup (bddAbove_hasBlockSensitivityAtLeast D f x) hb
 
 /-- Overall block sensitivity `bs(f) = max_{x ∈ D} bs(f, x)` of a partial function `f` on `D`. -/
+@[nolint defsWithUnderscore]
 noncomputable def partialBlockSensitivity {n : ℕ} {O : Type*} (D : Set (BitString n))
     (f : BitString n → O) : ℕ :=
   sSup { partialBlockSensitivityAt D f x | x ∈ D }
@@ -548,6 +580,7 @@ lemma partialBlockSensitivity_eq {n : ℕ} {O : Type*} (D : Set (BitString n))
 
 /-- Promise of `findBS^s` (Definition 25): oracle `f : BitString n → Fin n` solves `FIND1_n` on
 every input of Hamming weight at least `n / 2`. -/
+@[nolint defsWithUnderscore]
 def SolvesFindOne (n : ℕ) (f : BitString n → Fin n) : Prop :=
   ∀ x : BitString n, n ≤ 2 * BitString.weight x → x (f x) = true
 
@@ -557,6 +590,7 @@ lemma solvesFindOne_iff {n : ℕ} {f : BitString n → Fin n} :
 
 /-- Valid output of `findBS^s` (Definition 25) on oracle `f`: an input `x` of Hamming weight at
 least `n / 2` where `f` has block sensitivity at least `s` (over the `FIND1_n` promise). -/
+@[nolint defsWithUnderscore]
 def FindBSValid (n s : ℕ) (f : BitString n → Fin n) (x : BitString n) : Prop :=
   n ≤ 2 * BitString.weight x ∧ s ≤ partialBlockSensitivityAt (findOneRel n).dom f x
 

@@ -20,8 +20,8 @@ import Mathlib.Order.Filter.Finite
 /-!
 # Filter Products, Łoś's Theorem, Ultrapowers, and Compactness for `IL`-Structures
 
-This module formalizes Section 5 (`\label{sec:products}`, `AiML.tex:743-993`) and Appendix A
-(`\label{app:filter-product}`, `AiML.tex:1392-1819`) of Jim de Groot, João Marcos, and Rodrigo
+This module formalizes Section 5 (`AiML.tex:743-993`) and Appendix A
+(`AiML.tex:1392-1819`) of Jim de Groot, João Marcos, and Rodrigo
 Stefanes, *"Intuitionistic K is a Bisimulation-Invariant Fragment of Intuitionistic First-Order
 Logic"* (`arXiv:2606.31879v1`, EPTCS 447, 2026, pp. 464–483), under standard Lean axioms:
 
@@ -33,7 +33,7 @@ Logic"* (`arXiv:2606.31879v1`, EPTCS 447, 2026, pp. 464–483), under standard L
   `filterRel_mono`), and `IL`-structure filter products (`filterProduct`).
 - Ultraproducts (`ultraproduct`), ultrapowers (`ultrapower`), product assignments
   (`prodAssign`), and Łoś's theorem (`ultraproduct_forces_iff`,
-  generalizing `\label{thm:Los}` by dropping the redundant domain assumption on free variables).
+  generalizing Theorem 5.5 by dropping the redundant domain assumption on free variables).
 - Elementary embeddings (`ElementaryEmbedding`) and the natural ultrapower embedding
   (`ultrapowerElementaryEmbedding`, `mem_ultrapower_dom_iff`).
 - Ultraproduct separation (`ultraproduct_compactness`) and compactness for
@@ -62,18 +62,18 @@ Logic"* (`arXiv:2606.31879v1`, EPTCS 447, 2026, pp. 464–483), under standard L
 ## Source correspondence
 
 - `AiML.tex` (`arXiv:2606.31879v1`):
-  - `\label{lem:B1}` (`AiML.tex:763-774, 1407-1461`): `Filter.Product`, `filterLe_congr`,
+  - Lemma A.1 (`AiML.tex:763-774, 1407-1461`): `Filter.Product`, `filterLe_congr`,
     `instPartialOrderFilterProduct`.
-  - `\label{lem:D}`, `\label{prop:filter-product}` (`AiML.tex:758-801,
-    1464-1591`): `filterDom_congr`, `filterDom_mono`, `exists_mem_filterDom`,
-    `filterRel_subset_dom`, `filterRel_congr`, `filterRel_mono`, `filterProduct`.
-  - `\label{def:prod-assignment}`, `\label{thm:Los}` (`AiML.tex:803-839, 1594-1819`):
+  - Lemma A.2 and Proposition 5.2 (`AiML.tex:758-801, 1464-1591`): `filterDom_congr`,
+    `filterDom_mono`, `exists_mem_filterDom`, `filterRel_subset_dom`, `filterRel_congr`,
+    `filterRel_mono`, `filterProduct`.
+  - Definition 5.4 and Theorem 5.5 (`AiML.tex:803-839, 1594-1819`):
     `ultraproduct`, `ultrapower`, `prodAssign`, `ultraproduct_forces_iff` (strictly generalizing
-    `\label{thm:Los}` by dropping the redundant free-variable domain side condition).
-  - `\label{prop:ultra-embedding}` (`AiML.tex:845-904`): `ElementaryEmbedding`,
+    Theorem 5.5 by dropping the redundant free-variable domain side condition).
+  - Proposition 5.8 (`AiML.tex:845-904`): `ElementaryEmbedding`,
     `ultrapowerWorldMap`, `ultrapowerDomMap`, `mem_ultrapower_dom_iff`,
     `ultrapowerElementaryEmbedding`.
-  - `\label{compactness}`, `\label{cor.compactness}` (`AiML.tex:919-992`):
+  - Theorem 5.10 and Corollary 5.11 (`AiML.tex:919-992`):
     `FiniteSubconsecution`, `ultraproduct_compactness` (using the directed tail filter of finite
     subconsecutions so empty `Γ` or `Δ` require no case split), `entails_compactness`,
     `locEntails1_compactness`.

@@ -14,6 +14,7 @@ public import Papers.arxiv_2606_20231.Defs
 public import PaperLib.InformationTheory.Entropy.Shannon
 public import PaperLib.Statistics.Sequential.InformationBound
 public import PaperLib.Computability.KolmogorovComplexity.Invariance
+public import PaperLib.Computability.KolmogorovComplexity.LevinCoding
 
 /-!
 # Symbolic, Operational, and Algorithmic Rare-Valid Intelligence
@@ -25,26 +26,31 @@ axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2606.20231».symbolicLift`,
-  `Papers.«arxiv-2606.20231».populationSymbolicLift`,
-  `Papers.«arxiv-2606.20231».symbolic_ofReal_binaryKLDiv_le_klDiv`,
-  `Papers.«arxiv-2606.20231».validityWeightedLift`, and
-  `Papers.«arxiv-2606.20231».thresholdSymbolicLift`: discrete symbolic rare-valid amplification,
+* `Papers.arxiv_2606_20231.symbolicLift`,
+  `Papers.arxiv_2606_20231.populationSymbolicLift`,
+  `Papers.arxiv_2606_20231.symbolic_ofReal_binaryKLDiv_le_klDiv`,
+  `Papers.arxiv_2606_20231.validityWeightedLift`, and
+  `Papers.arxiv_2606_20231.thresholdSymbolicLift`: discrete symbolic rare-valid amplification,
   binary KL coarse-graining bridge, graded validity-weighted estimator, and exact indicator
   reduction.
-* `Papers.«arxiv-2606.20231».boltzmannMeasure` and
-  `Papers.«arxiv-2606.20231».exists_temperature_entropy_lift_divergence`: Boltzmann
+* `Papers.arxiv_2606_20231.boltzmannMeasure` and
+  `Papers.arxiv_2606_20231.exists_temperature_entropy_lift_divergence`: Boltzmann
   temperature-decoded distributions showing that raising temperature can strictly increase
   Shannon entropy while strictly decreasing validity-weighted rare-valid lift.
-* `Papers.«arxiv-2606.20231».setLogLift`, `Papers.«arxiv-2606.20231».condPointwiseLogLift`,
-  `Papers.«arxiv-2606.20231».setLogLift_le_condPointwiseLogLift`,
-  `Papers.«arxiv-2606.20231».structuredBitLift`, and
-  `Papers.«arxiv-2606.20231».entropyCorrectedAmplification`: set-level log-lift, Jensen gap via
+* `Papers.arxiv_2606_20231.setLogLift`, `Papers.arxiv_2606_20231.condPointwiseLogLift`,
+  `Papers.arxiv_2606_20231.setLogLift_le_condPointwiseLogLift`,
+  `Papers.arxiv_2606_20231.structuredBitLift`, and
+  `Papers.arxiv_2606_20231.entropyCorrectedAmplification`: set-level log-lift, Jensen gap via
   conditional discrete KL divergence (with equality condition and strict-gap witness),
   per-symbol bit-lift decomposition, and sentence-scale cardinality and entropy-rate scaling.
-* `Papers.«arxiv-2606.20231».prefixPriorMeasure` and
-  `Papers.«arxiv-2606.20231».algorithmicLift`: normalized universal prefix-complexity prior over
-  `Fin n → Bool`, finite-length coding identity, and algorithmic binary KL bridge.
+* `Papers.arxiv_2606_20231.normalizedSemimeasurePrior`,
+  `Papers.arxiv_2606_20231.generalAlgorithmicLift`,
+  `Papers.arxiv_2606_20231.levin_coding_abs_prefixComplexity_add_logb_le`,
+  `Papers.arxiv_2606_20231.univPriorMeasure`,
+  `Papers.arxiv_2606_20231.prefixPriorMeasure`, and
+  `Papers.arxiv_2606_20231.algorithmicLift`: general finite-alphabet normalized semimeasure prior
+  `M_n` and algorithmic binary KL bridge, Levin's coding theorem, universal semimeasure prior
+  instantiation, and binary prefix-complexity prior specialization.
 
 ## Source correspondence
 
@@ -102,6 +108,7 @@ section SymbolicAmplification
 
 /-- Symbolic thermodynamic intelligence `I_{δ,n}(G | y)` of generator `P_G` relative to baseline
 `P₀` on rare-valid sequence set `R y ⊆ Alph^n` given context `y`. -/
+@[nolint defsWithUnderscore]
 noncomputable def symbolicLift {Alph Y : Type*} {n : ℕ} [MeasurableSpace (Fin n → Alph)]
     (P_G P₀ : Y → Measure (Fin n → Alph)) (R : Y → Set (Fin n → Alph)) (y : Y) : ℝ :=
   rareValidLift (P_G y) (P₀ y) (R y)
@@ -143,6 +150,7 @@ theorem symbolic_measureReal_eq_mul_one_add_lift {Alph Y : Type*} {n : ℕ}
   rw [symbolicLift_def, measureReal_eq_mul_one_add_rareValidLift (P_G y) (P₀ y) hne, hP₀]
 
 /-- Prompt-averaged symbolic thermodynamic intelligence `E_{y ~ μ}[I_{δ,n}(G | y)]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def populationSymbolicLift {Alph Y : Type*} {n : ℕ}
     [MeasurableSpace (Fin n → Alph)] [MeasurableSpace Y] (μ : Measure Y)
     (P_G P₀ : Y → Measure (Fin n → Alph)) (R : Y → Set (Fin n → Alph)) : ℝ :=
@@ -208,6 +216,7 @@ end SymbolicAmplification
 section ValidityWeighted
 
 /-- Rare-tail validity weight `w_{δ,n}(x, y) = v(x, y) * 1_{0 < P₀(x | y) ≤ q_δ(y)}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def validityWeight {Alph Y : Type*} {n : ℕ} [MeasurableSpace (Fin n → Alph)]
     (P₀ : Y → Measure (Fin n → Alph)) (v : (Fin n → Alph) → Y → ℝ) (q_δ : Y → ℝ)
     (x : Fin n → Alph) (y : Y) : ℝ :=
@@ -221,6 +230,7 @@ theorem validityWeight_def {Alph Y : Type*} {n : ℕ} [MeasurableSpace (Fin n �
         (Classical.propDecidable _) (v x y) 0 := by rfl
 
 /-- Baseline rare-tail weighted mass `Z_{0,δ}(y) = ∑_{x ∈ Alph^n} w_{δ,n}(x, y) P₀({x} | y)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def baselineWeightedMass {Alph Y : Type*} {n : ℕ}
     [Fintype Alph] [MeasurableSpace (Fin n → Alph)]
     (P₀ : Y → Measure (Fin n → Alph)) (v : (Fin n → Alph) → Y → ℝ) (q_δ : Y → ℝ) (y : Y) : ℝ :=
@@ -234,6 +244,7 @@ theorem baselineWeightedMass_def {Alph Y : Type*} {n : ℕ}
 
 /-- Validity-weighted symbolic intelligence
 `(∑_x w_{δ,n}(x, y) (P_G({x} | y) - P₀({x} | y))) / Z_{0,δ}(y)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def validityWeightedLift {Alph Y : Type*} {n : ℕ}
     [Fintype Alph] [MeasurableSpace (Fin n → Alph)]
     (P_G P₀ : Y → Measure (Fin n → Alph)) (v : (Fin n → Alph) → Y → ℝ) (q_δ : Y → ℝ)
@@ -314,6 +325,7 @@ theorem validityWeightedLift_indicator_reduction {Alph Y : Type*} {n : ℕ}
   rw [hval, symbolicLift_eq_div_sub_one P_G P₀ (fun _ ↦ R) rfl hR_pos.ne']
 
 /-- Hard-threshold valid sequence set `V_{n,τ}(y) = {x | τ ≤ c_θ(x, y)}`. -/
+@[nolint defsWithUnderscore]
 def thresholdValidSet {Alph Y : Type*} {n : ℕ}
     (c_θ : (Fin n → Alph) → Y → ℝ) (τ : ℝ) (y : Y) : Set (Fin n → Alph) :=
   {x | τ ≤ c_θ x y}
@@ -329,6 +341,7 @@ theorem mem_thresholdValidSet {Alph Y : Type*} {n : ℕ}
 
 /-- Hard-threshold rare-valid set
 `R_{δ,n,τ}(y) = {x | τ ≤ c_θ(x, y) ∧ 0 < P₀({x} | y) ≤ q_δ(y)}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def thresholdRareValidSet {Alph Y : Type*} {n : ℕ}
     [MeasurableSpace (Fin n → Alph)] (P₀ : Y → Measure (Fin n → Alph))
     (c_θ : (Fin n → Alph) → Y → ℝ) (τ : ℝ) (q_δ : Y → ℝ) (y : Y) : Set (Fin n → Alph) :=
@@ -354,6 +367,7 @@ theorem thresholdRareValidSet_subset_thresholdValidSet {Alph Y : Type*} {n : ℕ
   fun _ hx ↦ hx.1
 
 /-- Hard-threshold operational symbolic intelligence `I_{δ,n,τ}(G | y)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def thresholdSymbolicLift {Alph Y : Type*} {n : ℕ}
     [MeasurableSpace (Fin n → Alph)] (P_G P₀ : Y → Measure (Fin n → Alph))
     (c_θ : (Fin n → Alph) → Y → ℝ) (τ : ℝ) (q_δ : Y → ℝ) (y : Y) : ℝ :=
@@ -423,6 +437,7 @@ end ValidityWeighted
 section TemperatureNegativeControl
 
 /-- Boltzmann partition function `∑_z exp(-E(z) / T)` over a nonempty finite sequence space. -/
+@[nolint defsWithUnderscore]
 noncomputable def boltzmannPartition {Alph : Type*} {n : ℕ} [Fintype Alph]
     (E : (Fin n → Alph) → ℝ) (T : ℝ) : ℝ :=
   ∑ z : Fin n → Alph, Real.exp (-E z / T)
@@ -438,6 +453,7 @@ theorem boltzmannPartition_pos {Alph : Type*} {n : ℕ} [Fintype Alph] [Nonempty
   Finset.sum_pos (fun _ _ ↦ Real.exp_pos _) Finset.univ_nonempty
 
 /-- Temperature-decoded Boltzmann PMF `P_T(x) = exp(-E(x) / T) / ∑_z exp(-E(z) / T)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def boltzmannPMF {Alph : Type*} {n : ℕ} [Fintype Alph] [Nonempty Alph]
     (E : (Fin n → Alph) → ℝ) (T : ℝ) : PMF (Fin n → Alph) :=
   PMF.ofFintype
@@ -448,6 +464,7 @@ noncomputable def boltzmannPMF {Alph : Type*} {n : ℕ} [Fintype Alph] [Nonempty
         ← Finset.sum_div, ← boltzmannPartition_def, div_self hZ.ne', ENNReal.ofReal_one])
 
 /-- Temperature-decoded Boltzmann symbolic probability measure on `Fin n → Alph`. -/
+@[nolint defsWithUnderscore]
 noncomputable def boltzmannMeasure {Alph : Type*} {n : ℕ} [Fintype Alph] [Nonempty Alph]
     [MeasurableSpace Alph] (E : (Fin n → Alph) → ℝ) (T : ℝ) : Measure (Fin n → Alph) :=
   (boltzmannPMF E T).toMeasure
@@ -642,6 +659,7 @@ end TemperatureNegativeControl
 section SetLogLiftAndSentenceScale
 
 /-- Set-level symbolic log-lift `λ_{δ,n}(G | y) = log (P_G(R(y) | y) / P₀(R(y) | y))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def setLogLift {Alph Y : Type*} {n : ℕ} [MeasurableSpace (Fin n → Alph)]
     (P_G P₀ : Y → Measure (Fin n → Alph)) (R : Y → Set (Fin n → Alph)) (y : Y) : ℝ :=
   Real.log ((P_G y).real (R y) / (P₀ y).real (R y))
@@ -669,6 +687,7 @@ theorem symbolicLift_eq_exp_setLogLift_sub_one {Alph Y : Type*} {n : ℕ}
     rareValidLift_eq_div_sub_one (P_G y) (P₀ y) hP₀.ne']
 
 /-- Pointwise log-lift conditionally averaged over `R_fin y` under `P_G(· | R_fin y, y)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def condPointwiseLogLift {Alph Y : Type*} {n : ℕ}
     [MeasurableSpace (Fin n → Alph)] (P_G P₀ : Y → Measure (Fin n → Alph))
     (R_fin : Y → Finset (Fin n → Alph)) (y : Y) : ℝ :=
@@ -887,6 +906,7 @@ theorem exists_setLogLift_lt_condPointwiseLogLift :
 
 /-- Per-symbol structured set-level log-lift in bits:
 `Δℓ_{δ,n}(G | y) = λ_{δ,n}(G | y) / (n * log 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def structuredBitLift {Alph Y : Type*} {n : ℕ} [MeasurableSpace (Fin n → Alph)]
     (P_G P₀ : Y → Measure (Fin n → Alph)) (R : Y → Set (Fin n → Alph)) (y : Y) : ℝ :=
   setLogLift P_G P₀ R y / ((n : ℝ) * Real.log 2)
@@ -956,6 +976,7 @@ theorem entropy_support_ratio_iff {q_ai q_H n_star H_ai H_H ρ : ℝ}
 
 /-- Entropy-rate-corrected sentence-scale amplification factor
 `q_H * (N_V / N_G) * 2^(n_star * (H_ai - H_H) + ρ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def entropyCorrectedAmplification
     (N_V N_G q_H n_star H_ai H_H ρ : ℝ) : ℝ :=
   q_H * (N_V / N_G) * (2 : ℝ) ^ (n_star * (H_ai - H_H) + ρ)
@@ -999,7 +1020,178 @@ end SetLogLiftAndSentenceScale
 
 section AlgorithmicInterpretation
 
+/-- Normalizing partition sum `∑_{z ∈ Alph^n} M(z)` over sequences of length `n` in a finite
+alphabet `Alph`. -/
+@[nolint defsWithUnderscore]
+noncomputable def normalizedSemimeasureSum {Alph : Type*} [Fintype Alph] {n : ℕ}
+    (M : (Fin n → Alph) → ℝ) : ℝ :=
+  ∑ z : Fin n → Alph, M z
+
+theorem normalizedSemimeasureSum_def {Alph : Type*} [Fintype Alph] {n : ℕ}
+    (M : (Fin n → Alph) → ℝ) :
+    normalizedSemimeasureSum M = ∑ z : Fin n → Alph, M z := by
+  rfl
+
+/-- Normalized finite-alphabet semimeasure PMF `M_n(x) = M(x) / ∑_{z ∈ Alph^n} M(z)` over
+`Fin n → Alph` for any nonnegative weight function `M` with positive total mass on `Alph^n`. -/
+@[nolint defsWithUnderscore]
+noncomputable def normalizedSemimeasurePMF {Alph : Type*} [Fintype Alph] {n : ℕ}
+    (M : (Fin n → Alph) → ℝ) (hM_nonneg : ∀ x, 0 ≤ M x)
+    (hM_pos : 0 < ∑ z : Fin n → Alph, M z) : PMF (Fin n → Alph) :=
+  PMF.ofFintype
+    (fun x ↦ ENNReal.ofReal (M x / normalizedSemimeasureSum M))
+    (by
+      have hZ : 0 < normalizedSemimeasureSum M := hM_pos
+      rw [← ENNReal.ofReal_sum_of_nonneg (fun z _ ↦ div_nonneg (hM_nonneg z) hZ.le),
+        ← Finset.sum_div, ← normalizedSemimeasureSum_def, div_self hZ.ne', ENNReal.ofReal_one])
+
+theorem normalizedSemimeasurePMF_apply {Alph : Type*} [Fintype Alph] {n : ℕ}
+    (M : (Fin n → Alph) → ℝ) (hM_nonneg : ∀ x, 0 ≤ M x)
+    (hM_pos : 0 < ∑ z : Fin n → Alph, M z) (x : Fin n → Alph) :
+    normalizedSemimeasurePMF M hM_nonneg hM_pos x =
+      ENNReal.ofReal (M x / normalizedSemimeasureSum M) := by
+  simp [normalizedSemimeasurePMF]
+
+/-- Normalized finite-alphabet semimeasure probability measure
+`M_n(x) = M(x) / ∑_{z ∈ Alph^n} M(z)` on `Fin n → Alph`. -/
+@[nolint defsWithUnderscore]
+noncomputable def normalizedSemimeasurePrior {Alph : Type*} [Fintype Alph] [MeasurableSpace Alph]
+    {n : ℕ} (M : (Fin n → Alph) → ℝ) (hM_nonneg : ∀ x, 0 ≤ M x)
+    (hM_pos : 0 < ∑ z : Fin n → Alph, M z) : Measure (Fin n → Alph) :=
+  (normalizedSemimeasurePMF M hM_nonneg hM_pos).toMeasure
+
+theorem normalizedSemimeasurePrior_def {Alph : Type*} [Fintype Alph] [MeasurableSpace Alph] {n : ℕ}
+    (M : (Fin n → Alph) → ℝ) (hM_nonneg : ∀ x, 0 ≤ M x)
+    (hM_pos : 0 < ∑ z : Fin n → Alph, M z) :
+    normalizedSemimeasurePrior M hM_nonneg hM_pos =
+      (normalizedSemimeasurePMF M hM_nonneg hM_pos).toMeasure := by
+  rfl
+
+instance isProbabilityMeasure_normalizedSemimeasurePrior {Alph : Type*} [Fintype Alph]
+    [MeasurableSpace Alph] {n : ℕ} (M : (Fin n → Alph) → ℝ) (hM_nonneg : ∀ x, 0 ≤ M x)
+    (hM_pos : 0 < ∑ z : Fin n → Alph, M z) :
+    IsProbabilityMeasure (normalizedSemimeasurePrior M hM_nonneg hM_pos) := by
+  rw [normalizedSemimeasurePrior_def]
+  infer_instance
+
+/-- Singleton probability formula `M_n({x}) = M(x) / ∑_{z ∈ Alph^n} M(z)`. -/
+theorem normalizedSemimeasurePrior_real_singleton {Alph : Type*} [Fintype Alph]
+    [MeasurableSpace Alph] [DiscreteMeasurableSpace Alph] {n : ℕ} (M : (Fin n → Alph) → ℝ)
+    (hM_nonneg : ∀ x, 0 ≤ M x) (hM_pos : 0 < ∑ z : Fin n → Alph, M z) (x : Fin n → Alph) :
+    (normalizedSemimeasurePrior M hM_nonneg hM_pos).real {x} =
+      M x / ∑ z : Fin n → Alph, M z := by
+  have hnn : 0 ≤ M x / normalizedSemimeasureSum M := div_nonneg (hM_nonneg x) hM_pos.le
+  rw [normalizedSemimeasurePrior_def, measureReal_def,
+    PMF.toMeasure_apply_singleton _ x (measurableSet_singleton x), normalizedSemimeasurePMF,
+    PMF.ofFintype_apply, ENNReal.toReal_ofReal hnn, normalizedSemimeasureSum_def]
+
+/-- General finite-alphabet algorithmic rare-valid intelligence `I_{δ,n}^K(G | y)` relative to
+the normalized semimeasure prior `M_n(x) = M(x) / ∑_{z ∈ Alph^n} M(z)` over `Fin n → Alph`. -/
+@[nolint defsWithUnderscore]
+noncomputable def generalAlgorithmicLift {Alph Y : Type*} [Fintype Alph] [MeasurableSpace Alph]
+    {n : ℕ} (M : (Fin n → Alph) → ℝ) (hM_nonneg : ∀ x, 0 ≤ M x)
+    (hM_pos : 0 < ∑ z : Fin n → Alph, M z) (P_G : Y → Measure (Fin n → Alph))
+    (A : Y → Set (Fin n → Alph)) (y : Y) : ℝ :=
+  rareValidLift (P_G y) (normalizedSemimeasurePrior M hM_nonneg hM_pos) (A y)
+
+theorem generalAlgorithmicLift_def {Alph Y : Type*} [Fintype Alph] [MeasurableSpace Alph] {n : ℕ}
+    (M : (Fin n → Alph) → ℝ) (hM_nonneg : ∀ x, 0 ≤ M x)
+    (hM_pos : 0 < ∑ z : Fin n → Alph, M z) (P_G : Y → Measure (Fin n → Alph))
+    (A : Y → Set (Fin n → Alph)) (y : Y) :
+    generalAlgorithmicLift M hM_nonneg hM_pos P_G A y =
+      rareValidLift (P_G y) (normalizedSemimeasurePrior M hM_nonneg hM_pos) (A y) := by
+  rfl
+
+/-- Ratio form `I_{δ,n}^K(G | y) = P_G(A(y) | y) / δ - 1` for an arbitrary finite-alphabet
+normalized semimeasure baseline `M_n` when `M_n(A(y)) = δ ≠ 0`. -/
+theorem generalAlgorithmicLift_eq_div_sub_one {Alph Y : Type*} [Fintype Alph]
+    [MeasurableSpace Alph] {n : ℕ} (M : (Fin n → Alph) → ℝ) (hM_nonneg : ∀ x, 0 ≤ M x)
+    (hM_pos : 0 < ∑ z : Fin n → Alph, M z) (P_G : Y → Measure (Fin n → Alph))
+    (A : Y → Set (Fin n → Alph)) {y : Y} {δ : ℝ}
+    (hM : (normalizedSemimeasurePrior M hM_nonneg hM_pos).real (A y) = δ) (hδ : δ ≠ 0) :
+    generalAlgorithmicLift M hM_nonneg hM_pos P_G A y = (P_G y).real (A y) / δ - 1 := by
+  have hne : (normalizedSemimeasurePrior M hM_nonneg hM_pos).real (A y) ≠ 0 := hM ▸ hδ
+  rw [generalAlgorithmicLift_def,
+    rareValidLift_eq_div_sub_one (P_G y) (normalizedSemimeasurePrior M hM_nonneg hM_pos) hne, hM]
+
+/-- General finite-alphabet algorithmic binary KL coarse-graining bridge:
+`ofReal (d(δ * (1 + I_{δ,n}^K(G | y)) ‖ δ)) ≤ D_KL(P_G(· | y) ‖ M_n)`. -/
+theorem generalAlgorithmic_ofReal_binaryKLDiv_le_klDiv {Alph Y : Type*} [Fintype Alph]
+    [MeasurableSpace Alph] [DiscreteMeasurableSpace Alph] {n : ℕ} (M : (Fin n → Alph) → ℝ)
+    (hM_nonneg : ∀ x, 0 ≤ M x) (hM_pos : 0 < ∑ z : Fin n → Alph, M z)
+    (P_G : Y → Measure (Fin n → Alph)) (A : Y → Set (Fin n → Alph)) {y : Y} {δ : ℝ}
+    [IsProbabilityMeasure (P_G y)]
+    (hM : (normalizedSemimeasurePrior M hM_nonneg hM_pos).real (A y) = δ) (hδ : δ ∈ Ioo 0 1) :
+    ENNReal.ofReal
+      (InformationTheory.binaryKLDiv
+        (δ * (1 + generalAlgorithmicLift M hM_nonneg hM_pos P_G A y)) δ) ≤
+      InformationTheory.klDiv (P_G y) (normalizedSemimeasurePrior M hM_nonneg hM_pos) :=
+  symbolic_ofReal_binaryKLDiv_le_klDiv_of_finite P_G
+    (fun _ ↦ normalizedSemimeasurePrior M hM_nonneg hM_pos) A hM hδ
+
+/-- Finite-KL real-valued general algorithmic binary KL coarse-graining bridge over an arbitrary
+finite alphabet `Alph`. -/
+theorem generalAlgorithmic_binaryKLDiv_le_toReal_klDiv {Alph Y : Type*} [Fintype Alph]
+    [MeasurableSpace Alph] [DiscreteMeasurableSpace Alph] {n : ℕ} (M : (Fin n → Alph) → ℝ)
+    (hM_nonneg : ∀ x, 0 ≤ M x) (hM_pos : 0 < ∑ z : Fin n → Alph, M z)
+    (P_G : Y → Measure (Fin n → Alph)) (A : Y → Set (Fin n → Alph)) {y : Y} {δ : ℝ}
+    [IsProbabilityMeasure (P_G y)]
+    (hM : (normalizedSemimeasurePrior M hM_nonneg hM_pos).real (A y) = δ) (hδ : δ ∈ Ioo 0 1)
+    (hkl :
+      InformationTheory.klDiv (P_G y) (normalizedSemimeasurePrior M hM_nonneg hM_pos) ≠ ⊤) :
+    InformationTheory.binaryKLDiv
+      (δ * (1 + generalAlgorithmicLift M hM_nonneg hM_pos P_G A y)) δ ≤
+      (InformationTheory.klDiv (P_G y) (normalizedSemimeasurePrior M hM_nonneg hM_pos)).toReal :=
+  symbolic_binaryKLDiv_le_toReal_klDiv P_G
+    (fun _ ↦ normalizedSemimeasurePrior M hM_nonneg hM_pos) A
+    (A y).toFinite.measurableSet hM hδ hkl
+
+/-- Levin's coding theorem: `|K(x) + log₂ m(x)| ≤ C` uniformly across all binary strings `x`,
+where `m = Computability.univPriorProb` is the universal a priori semimeasure. -/
+theorem levin_coding_abs_prefixComplexity_add_logb_le :
+    ∃ C : ℕ, ∀ x : List Bool,
+      |(Computability.prefixComplexity x : ℝ) +
+        Real.logb 2 (Computability.univPriorProb x).toReal| ≤ C :=
+  Computability.abs_prefixComplexity_add_logb_univPriorProb_le
+
+/-- Universal a priori semimeasure weight
+`m(x) = (Computability.univPriorProb (List.ofFn x)).toReal` for `x : Fin n → Bool`. -/
+@[nolint defsWithUnderscore]
+noncomputable def univPriorWeight (n : ℕ) (x : Fin n → Bool) : ℝ :=
+  (Computability.univPriorProb (List.ofFn x)).toReal
+
+theorem univPriorWeight_def (n : ℕ) (x : Fin n → Bool) :
+    univPriorWeight n x = (Computability.univPriorProb (List.ofFn x)).toReal := by
+  rfl
+
+theorem univPriorWeight_pos (n : ℕ) (x : Fin n → Bool) : 0 < univPriorWeight n x :=
+  ENNReal.toReal_pos (Computability.univPriorProb_pos _).ne'
+    (Computability.univPriorProb_ne_top _)
+
+theorem univPriorWeight_sum_pos (n : ℕ) :
+    0 < ∑ z : Fin n → Bool, univPriorWeight n z :=
+  Finset.sum_pos (fun z _ ↦ univPriorWeight_pos n z) Finset.univ_nonempty
+
+/-- Normalized universal a priori semimeasure `M_n` on `Fin n → Bool` obtained by normalizing
+`Computability.univPriorProb` over `Bool^n`. -/
+@[nolint defsWithUnderscore]
+noncomputable def univPriorMeasure (n : ℕ) : Measure (Fin n → Bool) :=
+  normalizedSemimeasurePrior (univPriorWeight n)
+    (fun x ↦ (univPriorWeight_pos n x).le) (univPriorWeight_sum_pos n)
+
+theorem univPriorMeasure_def (n : ℕ) :
+    univPriorMeasure n =
+      normalizedSemimeasurePrior (univPriorWeight n)
+        (fun x ↦ (univPriorWeight_pos n x).le) (univPriorWeight_sum_pos n) := by
+  rfl
+
+instance isProbabilityMeasure_univPriorMeasure (n : ℕ) :
+    IsProbabilityMeasure (univPriorMeasure n) := by
+  rw [univPriorMeasure_def]
+  infer_instance
+
 /-- Unnormalized prefix-complexity weight `2^(-K(x))` for a binary sequence `x : Fin n → Bool`. -/
+@[nolint defsWithUnderscore]
 noncomputable def prefixWeight (n : ℕ) (x : Fin n → Bool) : ℝ :=
   (2 : ℝ)⁻¹ ^ Computability.prefixComplexity (List.ofFn x)
 
@@ -1012,6 +1204,7 @@ theorem prefixWeight_pos (n : ℕ) (x : Fin n → Bool) : 0 < prefixWeight n x :
   positivity
 
 /-- Finite-length normalizing partition sum `∑_{z ∈ Bool^n} 2^(-K(z))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def prefixPartitionSum (n : ℕ) : ℝ :=
   ∑ z : Fin n → Bool, prefixWeight n z
 
@@ -1022,23 +1215,35 @@ theorem prefixPartitionSum_def (n : ℕ) :
 theorem prefixPartitionSum_pos (n : ℕ) : 0 < prefixPartitionSum n :=
   Finset.sum_pos (fun z _ ↦ prefixWeight_pos n z) Finset.univ_nonempty
 
+theorem prefixWeight_sum_pos (n : ℕ) : 0 < ∑ z : Fin n → Bool, prefixWeight n z :=
+  prefixPartitionSum_pos n
+
 /-- Normalized universal prefix-complexity PMF `M_n(x) = 2^(-K(x)) / ∑_z 2^(-K(z))` on
 `Fin n → Bool`. -/
+@[nolint defsWithUnderscore]
 noncomputable def prefixPriorPMF (n : ℕ) : PMF (Fin n → Bool) :=
-  PMF.ofFintype
-    (fun x ↦ ENNReal.ofReal (prefixWeight n x / prefixPartitionSum n))
-    (by
-      have hZ : 0 < prefixPartitionSum n := prefixPartitionSum_pos n
-      rw [← ENNReal.ofReal_sum_of_nonneg
-          (fun z _ ↦ div_nonneg (prefixWeight_pos n z).le hZ.le),
-        ← Finset.sum_div, ← prefixPartitionSum_def, div_self hZ.ne', ENNReal.ofReal_one])
+  normalizedSemimeasurePMF (prefixWeight n)
+    (fun x ↦ (prefixWeight_pos n x).le) (prefixWeight_sum_pos n)
+
+theorem prefixPriorPMF_def (n : ℕ) :
+    prefixPriorPMF n =
+      normalizedSemimeasurePMF (prefixWeight n)
+        (fun x ↦ (prefixWeight_pos n x).le) (prefixWeight_sum_pos n) := by
+  rfl
 
 /-- Normalized universal prefix-complexity probability measure `M_n` on `Fin n → Bool`. -/
+@[nolint defsWithUnderscore]
 noncomputable def prefixPriorMeasure (n : ℕ) : Measure (Fin n → Bool) :=
   (prefixPriorPMF n).toMeasure
 
 theorem prefixPriorMeasure_def (n : ℕ) :
     prefixPriorMeasure n = (prefixPriorPMF n).toMeasure := by
+  rfl
+
+theorem prefixPriorMeasure_eq_normalizedSemimeasurePrior (n : ℕ) :
+    prefixPriorMeasure n =
+      normalizedSemimeasurePrior (prefixWeight n)
+        (fun x ↦ (prefixWeight_pos n x).le) (prefixWeight_sum_pos n) := by
   rfl
 
 instance isProbabilityMeasure_prefixPriorMeasure (n : ℕ) :
@@ -1049,11 +1254,8 @@ instance isProbabilityMeasure_prefixPriorMeasure (n : ℕ) :
 /-- Singleton probability formula `M_n({x}) = 2^(-K(x)) / ∑_z 2^(-K(z))`. -/
 theorem prefixPriorMeasure_real_singleton (n : ℕ) (x : Fin n → Bool) :
     (prefixPriorMeasure n).real {x} = prefixWeight n x / prefixPartitionSum n := by
-  have hnn : 0 ≤ prefixWeight n x / prefixPartitionSum n :=
-    div_nonneg (prefixWeight_pos n x).le (prefixPartitionSum_pos n).le
-  rw [prefixPriorMeasure_def, measureReal_def,
-    PMF.toMeasure_apply_singleton _ x (measurableSet_singleton x), prefixPriorPMF,
-    PMF.ofFintype_apply, ENNReal.toReal_ofReal hnn]
+  rw [prefixPriorMeasure_eq_normalizedSemimeasurePrior,
+    normalizedSemimeasurePrior_real_singleton, prefixPartitionSum_def]
 
 /-- Finite-length normalized coding identity:
 `-log₂ M_n({x}) = K(x) + log₂ (∑_{z ∈ Bool^n} 2^(-K(z)))`. -/
@@ -1076,6 +1278,7 @@ theorem prefixPriorMeasure_neg_logb_two_singleton (n : ℕ) (x : Fin n → Bool)
 
 /-- Algorithmic rare-valid intelligence `I_{δ,n}^K(G | y)` relative to the normalized
 prefix-complexity prior `prefixPriorMeasure n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def algorithmicLift {Y : Type*} (n : ℕ)
     (P_G : Y → Measure (Fin n → Bool)) (A : Y → Set (Fin n → Bool)) (y : Y) : ℝ :=
   rareValidLift (P_G y) (prefixPriorMeasure n) (A y)
@@ -1083,6 +1286,13 @@ noncomputable def algorithmicLift {Y : Type*} (n : ℕ)
 theorem algorithmicLift_def {Y : Type*} (n : ℕ)
     (P_G : Y → Measure (Fin n → Bool)) (A : Y → Set (Fin n → Bool)) (y : Y) :
     algorithmicLift n P_G A y = rareValidLift (P_G y) (prefixPriorMeasure n) (A y) := by
+  rfl
+
+theorem algorithmicLift_eq_generalAlgorithmicLift {Y : Type*} (n : ℕ)
+    (P_G : Y → Measure (Fin n → Bool)) (A : Y → Set (Fin n → Bool)) (y : Y) :
+    algorithmicLift n P_G A y =
+      generalAlgorithmicLift (prefixWeight n)
+        (fun x ↦ (prefixWeight_pos n x).le) (prefixWeight_sum_pos n) P_G A y := by
   rfl
 
 /-- Ratio form `I_{δ,n}^K(G | y) = P_G(A(y) | y) / δ - 1` when `M_n(A(y)) = δ ≠ 0`. -/
@@ -1114,6 +1324,116 @@ theorem algorithmic_binaryKLDiv_le_toReal_klDiv {Y : Type*} (n : ℕ)
       (InformationTheory.klDiv (P_G y) (prefixPriorMeasure n)).toReal :=
   symbolic_binaryKLDiv_le_toReal_klDiv P_G (fun _ ↦ prefixPriorMeasure n) A
     (A y).toFinite.measurableSet hM hδ hkl
+
+/-- Non-binary finite-alphabet non-vacuity witness for `generalAlgorithmicLift` and
+`generalAlgorithmic_binaryKLDiv_le_toReal_klDiv` on a three-letter alphabet `Fin 3` with a
+non-trivial prompt type `Bool`, a genuine sub-unit semimeasure `M` (`∑ z, M z ≤ 1`), and strictly
+positive lift and binary KL lower bound. -/
+theorem exists_generalAlgorithmicLift_nonvacuity_witness :
+    ∃ (M : (Fin 1 → Fin 3) → ℝ) (hM_nonneg : ∀ x, 0 ≤ M x)
+      (hM_pos : 0 < ∑ z : Fin 1 → Fin 3, M z)
+      (P_G : Bool → Measure (Fin 1 → Fin 3)) (A : Bool → Set (Fin 1 → Fin 3)) (y : Bool) (δ : ℝ),
+      (∑ z : Fin 1 → Fin 3, M z ≤ 1) ∧
+      IsProbabilityMeasure (P_G y) ∧
+      (normalizedSemimeasurePrior M hM_nonneg hM_pos).real (A y) = δ ∧
+      δ ∈ Ioo 0 1 ∧
+      0 < generalAlgorithmicLift M hM_nonneg hM_pos P_G A y ∧
+      0 < InformationTheory.binaryKLDiv
+        (δ * (1 + generalAlgorithmicLift M hM_nonneg hM_pos P_G A y)) δ ∧
+      InformationTheory.binaryKLDiv
+        (δ * (1 + generalAlgorithmicLift M hM_nonneg hM_pos P_G A y)) δ ≤
+        (InformationTheory.klDiv (P_G y)
+          (normalizedSemimeasurePrior M hM_nonneg hM_pos)).toReal := by
+  let M : (Fin 1 → Fin 3) → ℝ := fun x ↦
+    if x 0 = 0 then (1 / 2 : ℝ) else if x 0 = 1 then (1 / 4 : ℝ) else (1 / 8 : ℝ)
+  have hM_nonneg : ∀ x, 0 ≤ M x := by
+    intro x
+    dsimp [M]
+    split_ifs <;> norm_num
+  have hM_sum : ∑ z : Fin 1 → Fin 3, M z = 7 / 8 := by
+    rw [sum_fin_one_fun]
+    simp only [M, Fin.sum_univ_three]
+    norm_num
+  have hM_pos : 0 < ∑ z : Fin 1 → Fin 3, M z := by
+    rw [hM_sum]
+    norm_num
+  let G_wt : Bool → (Fin 1 → Fin 3) → ℝ := fun b x ↦
+    if b then
+      (if x 0 = 0 then (1 / 8 : ℝ) else if x 0 = 1 then (1 / 8 : ℝ) else (3 / 4 : ℝ))
+    else
+      (if x 0 = 0 then (1 / 4 : ℝ) else if x 0 = 1 then (1 / 2 : ℝ) else (1 / 4 : ℝ))
+  have hG_nonneg : ∀ b x, 0 ≤ G_wt b x := by
+    intro b x
+    dsimp [G_wt]
+    cases b <;> dsimp <;> split_ifs <;> norm_num
+  have hG_sum : ∑ z : Fin 1 → Fin 3, G_wt true z = 1 := by
+    rw [sum_fin_one_fun]
+    simp only [G_wt, ↓reduceIte, Fin.sum_univ_three]
+    norm_num
+  have hG_pos : ∀ b, 0 < ∑ z : Fin 1 → Fin 3, G_wt b z := by
+    intro b
+    cases b
+    · rw [sum_fin_one_fun]
+      simp only [G_wt, Bool.false_eq_true, ↓reduceIte, Fin.sum_univ_three]
+      norm_num
+    · rw [hG_sum]
+      norm_num
+  let P_G : Bool → Measure (Fin 1 → Fin 3) :=
+    fun b ↦ normalizedSemimeasurePrior (G_wt b) (hG_nonneg b) (hG_pos b)
+  let x₁ : Fin 1 → Fin 3 := fun _ ↦ 1
+  let x₂ : Fin 1 → Fin 3 := fun _ ↦ 2
+  let A : Bool → Set (Fin 1 → Fin 3) := fun b ↦ if b then {x₂} else {x₁}
+  let δ : ℝ := (1 / 7 : ℝ)
+  have hM_A : (normalizedSemimeasurePrior M hM_nonneg hM_pos).real (A true) = δ := by
+    dsimp [A, δ]
+    rw [normalizedSemimeasurePrior_real_singleton, hM_sum]
+    simp [M, x₂]
+    norm_num
+  have hδ : δ ∈ Ioo 0 1 := by constructor <;> norm_num [δ]
+  have hG_A : (P_G true).real (A true) = 3 / 4 := by
+    dsimp [P_G, A]
+    rw [normalizedSemimeasurePrior_real_singleton, hG_sum]
+    simp [G_wt, x₂]
+  have h_lift : generalAlgorithmicLift M hM_nonneg hM_pos P_G A true = 17 / 4 := by
+    rw [generalAlgorithmicLift_eq_div_sub_one M hM_nonneg hM_pos P_G A hM_A hδ.1.ne', hG_A]
+    norm_num [δ]
+  have hkl_ne_top :
+      InformationTheory.klDiv (P_G true) (normalizedSemimeasurePrior M hM_nonneg hM_pos) ≠ ⊤ := by
+    rw [InformationTheory.klDiv_ne_top_iff]
+    refine ⟨?_, ?_⟩
+    · intro s hs
+      have hs_empty : s = ∅ := by
+        rw [Set.eq_empty_iff_forall_notMem]
+        intro x hx
+        have hMx : 0 < M x := by
+          dsimp [M]
+          split_ifs <;> norm_num
+        have hsing : (normalizedSemimeasurePrior M hM_nonneg hM_pos).real {x} =
+            M x / ∑ z : Fin 1 → Fin 3, M z :=
+          normalizedSemimeasurePrior_real_singleton M hM_nonneg hM_pos x
+        have hpos_real : 0 < (normalizedSemimeasurePrior M hM_nonneg hM_pos).real {x} := by
+          rw [hsing]
+          exact div_pos hMx hM_pos
+        have hle_zero : (normalizedSemimeasurePrior M hM_nonneg hM_pos).real {x} ≤ 0 := by
+          have hmono := measureReal_mono (μ := normalizedSemimeasurePrior M hM_nonneg hM_pos)
+            (Set.singleton_subset_iff.2 hx)
+          rw [measureReal_def, measureReal_def, hs, ENNReal.toReal_zero] at hmono
+          exact hmono
+        linarith
+      rw [hs_empty, measure_empty]
+    · exact Integrable.of_finite
+  refine ⟨M, hM_nonneg, hM_pos, P_G, A, true, δ, ?_, ?_, hM_A, hδ, ?_, ?_, ?_⟩
+  · rw [hM_sum]; norm_num
+  · dsimp [P_G]; infer_instance
+  · rw [h_lift]; norm_num
+  · rw [h_lift]
+    have hne : (δ * (1 + (17 / 4 : ℝ)) : ℝ) ≠ δ := by norm_num [δ]
+    have hmem : δ * (1 + (17 / 4 : ℝ)) ∈ Icc (0 : ℝ) 1 := by
+      dsimp [δ]
+      constructor <;> norm_num
+    exact (InformationTheory.binaryKLDiv_pos_iff hmem hδ).2 hne
+  · exact generalAlgorithmic_binaryKLDiv_le_toReal_klDiv M hM_nonneg hM_pos P_G A hM_A hδ
+      hkl_ne_top
 
 end AlgorithmicInterpretation
 

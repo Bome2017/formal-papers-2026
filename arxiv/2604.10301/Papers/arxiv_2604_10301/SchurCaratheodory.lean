@@ -64,21 +64,21 @@ Carathéodory coefficient parameterizations used in Vasudevarao Allu and Shobhit
 
 In `Bern_Con_quad.tex`:
 
-- `\label{eq:3.1}`: `Papers.arxiv_2604_10301.hankelMatrix`,
+- Eq. (3.1) (lines 440–449): `Papers.arxiv_2604_10301.hankelMatrix`,
   `Papers.arxiv_2604_10301.hankelMatrix_def`, `Papers.arxiv_2604_10301.hankelMatrix_apply`,
   `Papers.arxiv_2604_10301.hankelDet`, `Papers.arxiv_2604_10301.hankelDet_def`.
-- `\label{eq:3.2}`: `Papers.arxiv_2604_10301.secondHankelDet`,
+- Eq. (3.2) (lines 451–453): `Papers.arxiv_2604_10301.secondHankelDet`,
   `Papers.arxiv_2604_10301.secondHankelDet_def`, `Papers.arxiv_2604_10301.secondHankelDet_eq`,
   `Papers.arxiv_2604_10301.secondHankelDet_of_coeff_scale`.
-- `\label{eq:3.3}`: `Papers.arxiv_2604_10301.thirdHankelDet`,
+- Eq. (3.3) (lines 455–463): `Papers.arxiv_2604_10301.thirdHankelDet`,
   `Papers.arxiv_2604_10301.thirdHankelDet_def`, `Papers.arxiv_2604_10301.thirdHankelDet_eq`,
   `Papers.arxiv_2604_10301.thirdHankelDet_eq_of_normalized`,
   `Papers.arxiv_2604_10301.thirdHankelDet_of_coeff_scale`.
-- `\label{lemma1}`: `Papers.arxiv_2604_10301.norm_taylorCoeffZero_one_le_two`,
+- Lemma 3.1 (lines 472–485): `Papers.arxiv_2604_10301.norm_taylorCoeffZero_one_le_two`,
   `Papers.arxiv_2604_10301.cayleySchwarzMap_taylorCoeffZero_rel`,
   `Papers.arxiv_2604_10301.exists_caratheodory_fourth_order_repr`,
   `Papers.arxiv_2604_10301.exists_caratheodory_fourth_order_of_im_zero`.
-- `\label{lemma3}`: `Papers.arxiv_2604_10301.exists_schur_fourth_order_repr`,
+- Lemma 3.3 (lines 811–833): `Papers.arxiv_2604_10301.exists_schur_fourth_order_repr`,
   `Papers.arxiv_2604_10301.exists_schur_fourth_order_of_im_zero`.
 
 ## Formalization Notes

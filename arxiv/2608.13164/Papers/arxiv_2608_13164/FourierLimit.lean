@@ -93,6 +93,7 @@ open scoped Matrix Topology
 
 /-- Classical Fourier transcendental root function `-ν \sin ν + \mathrm{Bi} \cos ν`
 (`mcv-dual.tex`, eq. `eq:eig-eq-F`, line 1340). -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierTranscendental (Bi : ℝ) (ν : ℂ) : ℂ :=
   -ν * Complex.sin ν + (Bi : ℂ) * Complex.cos ν
 
@@ -106,6 +107,7 @@ theorem fourierTranscendental_apply (Bi : ℝ) (ν : ℂ) :
   rfl
 
 /-- Classical Fourier eigenvalue `-ν²` (`mcv-dual.tex`, eq. `eq:eig-val-F-1`, line 1350). -/
+@[nolint defsWithUnderscore]
 def fourierEigenvalue (ν : ℂ) : ℂ :=
   -ν ^ 2
 
@@ -118,6 +120,7 @@ theorem fourierEigenvalue_apply (ν : ℂ) : fourierEigenvalue ν = -ν ^ 2 := b
 
 /-- Classical Fourier homogeneous-cooling mode amplitude `2 \sin ν / (ν + \sin ν \cos ν)`
 (`mcv-dual.tex`, line 1364). -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierModeCoeffHom (ν : ℂ) : ℂ :=
   2 * Complex.sin ν / (ν + Complex.sin ν * Complex.cos ν)
 
@@ -132,6 +135,7 @@ theorem fourierModeCoeffHom_apply (ν : ℂ) :
 
 /-- Single Carslaw--Jaeger Fourier cooling mode
 `(2 \sin ν / (ν + \sin ν \cos ν)) e^{-ν² t} \cos(ν x)` (`mcv-dual.tex`, line 1364). -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierSolMode (ν : ℂ) (t x : ℝ) : ℂ :=
   fourierModeCoeffHom ν * Complex.exp (-ν ^ 2 * t) * Complex.cos (ν * x)
 
@@ -420,6 +424,7 @@ theorem rightBC_zero_iff_adjointBC_zero (Ψ : ℝ → ℂ × ℂ) : RightBC 0 Ψ
 
 /-- Dimensionless dispersion-free thermal wave speed `\hat{v} = 1 / \sqrt{\hat{τ}}`
 (`mcv-dual.tex`, line 1257). -/
+@[nolint defsWithUnderscore]
 noncomputable def mcvWaveSpeed (τHat : ℝ) : ℝ :=
   1 / Real.sqrt τHat
 
@@ -432,6 +437,7 @@ theorem mcvWaveSpeed_apply (τHat : ℝ) : mcvWaveSpeed τHat = 1 / Real.sqrt τ
 
 /-- Dimensionless dispersion-free wave arrival time `\hat{t}_{\mathrm{arr}} = \sqrt{\hat{τ}}`
 (`mcv-dual.tex`, line 1257). -/
+@[nolint defsWithUnderscore]
 noncomputable def mcvArrivalTime (τHat : ℝ) : ℝ :=
   Real.sqrt τHat
 
@@ -995,6 +1001,323 @@ theorem benchmark_special_mode_nonempty :
       simp [diffusiveTimeScale_apply, thermalDiffusivity_apply]
     simpa [htau1, hbi1, htd1, dimlessTemp_apply, dimlessFlux_apply] using hsol_r
   exact ⟨hpair, hinner, hsol_c, hdim⟩
+
+private theorem abs_sinh_im_le_norm_sin (z : ℂ) : |Real.sinh z.im| ≤ ‖Complex.sin z‖ := by
+  have hsq : ‖Complex.sin z‖ ^ 2 = (Complex.sin z).re ^ 2 + (Complex.sin z).im ^ 2 := by
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; ring
+  have hsin : Complex.sin z =
+      ((Real.sin z.re * Real.cosh z.im : ℝ) : ℂ) +
+        ((Real.cos z.re * Real.sinh z.im : ℝ) : ℂ) * Complex.I := by
+    rw [Complex.sin_eq]
+    simp [← Complex.ofReal_cos, ← Complex.ofReal_sin, ← Complex.ofReal_cosh,
+      ← Complex.ofReal_sinh]
+  have hre : (Complex.sin z).re = Real.sin z.re * Real.cosh z.im := by
+    rw [hsin, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.I_re, Complex.I_im]
+    ring
+  have him : (Complex.sin z).im = Real.cos z.re * Real.sinh z.im := by
+    rw [hsin, Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.I_re, Complex.I_im]
+    ring
+  have hle : |Real.sinh z.im| ^ 2 ≤ ‖Complex.sin z‖ ^ 2 := by
+    rw [sq_abs, hsq, hre, him]
+    have hc : (Real.cosh z.im) ^ 2 = (Real.sinh z.im) ^ 2 + 1 := by
+      linarith [Real.cosh_sq_sub_sinh_sq z.im]
+    calc (Real.sinh z.im) ^ 2
+        ≤ (Real.sin z.re) ^ 2 + (Real.sinh z.im) ^ 2 := le_add_of_nonneg_left (sq_nonneg _)
+      _ = (Real.sin z.re) ^ 2 +
+            ((Real.sin z.re) ^ 2 + (Real.cos z.re) ^ 2) * (Real.sinh z.im) ^ 2 := by
+            rw [Real.sin_sq_add_cos_sq, one_mul]
+      _ = (Real.sin z.re) ^ 2 * ((Real.sinh z.im) ^ 2 + 1) +
+            (Real.cos z.re) ^ 2 * (Real.sinh z.im) ^ 2 := by ring
+      _ = (Real.sin z.re * Real.cosh z.im) ^ 2 +
+            (Real.cos z.re * Real.sinh z.im) ^ 2 := by
+            rw [mul_pow, mul_pow, hc]
+  exact le_of_sq_le_sq hle (norm_nonneg _)
+
+private theorem abs_sinh_im_le_norm_cos (z : ℂ) : |Real.sinh z.im| ≤ ‖Complex.cos z‖ := by
+  have hsq : ‖Complex.cos z‖ ^ 2 = (Complex.cos z).re ^ 2 + (Complex.cos z).im ^ 2 := by
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; ring
+  have hcos : Complex.cos z =
+      ((Real.cos z.re * Real.cosh z.im : ℝ) : ℂ) -
+        ((Real.sin z.re * Real.sinh z.im : ℝ) : ℂ) * Complex.I := by
+    rw [Complex.cos_eq]
+    simp [← Complex.ofReal_cos, ← Complex.ofReal_sin, ← Complex.ofReal_cosh,
+      ← Complex.ofReal_sinh]
+  have hre : (Complex.cos z).re = Real.cos z.re * Real.cosh z.im := by
+    rw [hcos, Complex.sub_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.I_re, Complex.I_im]
+    ring
+  have him : (Complex.cos z).im = -Real.sin z.re * Real.sinh z.im := by
+    rw [hcos, Complex.sub_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.I_re, Complex.I_im]
+    ring
+  have hle : |Real.sinh z.im| ^ 2 ≤ ‖Complex.cos z‖ ^ 2 := by
+    rw [sq_abs, hsq, hre, him]
+    have hc : (Real.cosh z.im) ^ 2 = (Real.sinh z.im) ^ 2 + 1 := by
+      linarith [Real.cosh_sq_sub_sinh_sq z.im]
+    calc (Real.sinh z.im) ^ 2
+        ≤ (Real.cos z.re) ^ 2 + (Real.sinh z.im) ^ 2 := le_add_of_nonneg_left (sq_nonneg _)
+      _ = (Real.cos z.re) ^ 2 +
+            ((Real.sin z.re) ^ 2 + (Real.cos z.re) ^ 2) * (Real.sinh z.im) ^ 2 := by
+            rw [Real.sin_sq_add_cos_sq, one_mul]
+      _ = (Real.cos z.re) ^ 2 * ((Real.sinh z.im) ^ 2 + 1) +
+            (Real.sin z.re) ^ 2 * (Real.sinh z.im) ^ 2 := by ring
+      _ = (Real.cos z.re * Real.cosh z.im) ^ 2 +
+            (-Real.sin z.re * Real.sinh z.im) ^ 2 := by
+            rw [mul_pow, mul_pow, neg_sq, hc]
+  exact le_of_sq_le_sq hle (norm_nonneg _)
+
+/-- Non-vacuity witness for `mcvModalSeries_solvesDimensionlessMCV` and
+`mcvModalSeries_coeff_eq_initialCoeff` at the benchmark parameters `\hat{τ} = 1, Bi = 1 / 5`:
+exhibits an injective infinite sequence of complex Rouché spectral roots `ν : ℕ → ℂ` and
+strictly nonzero coefficients `c₀ : ℕ → ℂ` (`∀ n, c₀ n ≠ 0`) satisfying the Weierstrass M-test
+summability hypothesis `hM`, so `mcvModalSeries (1 / 5) ν c₀` solves `SolvesDimensionlessMCV`
+and every `c₀ m` matches `initialCoeff` of its `t = 0` trace. -/
+theorem benchmark_mcvModalSeries_nonvacuity :
+    ∃ ν c₀ : ℕ → ℂ,
+      Function.Injective ν ∧
+      (∀ n, InRootHalfPlane (ν n) ∧ transcendentalEq 1 (1 / 5) (ν n) = 0) ∧
+      (∀ n, leftNormDenom 1 (1 / 5) (star (ν n)) ≠ 0) ∧
+      (∀ n, c₀ n ≠ 0) ∧
+      Summable (fun n : ℕ ↦ ‖c₀ n‖ * Real.exp (-(eigenvalueOfRoot (1 / 5) (ν n)).re) *
+        (1 + ‖eigenvalueOfRoot (1 / 5) (ν n)‖) * (1 + ‖Complex.tan (ν n)‖ / (1 / 5)) *
+        (1 + ‖ν n‖) * Real.cosh (2 * |(ν n).im|)) ∧
+      SolvesDimensionlessMCV 1 (1 / 5)
+        (fun x ↦ ∑' n, (c₀ n • rightEigenfn (1 / 5) (ν n) x).1)
+        (fun x ↦ ∑' n, (c₀ n • rightEigenfn (1 / 5) (ν n) x).2)
+        (fun t x ↦ (mcvModalSeries (1 / 5) ν c₀ t x).1)
+        (fun t x ↦ (mcvModalSeries (1 / 5) ν c₀ t x).2) ∧
+      ∀ m, c₀ m = initialCoeff 1 (1 / 5) (star (ν m))
+        (fun x ↦ (mcvModalSeries (1 / 5) ν c₀ 0 x).1)
+        (fun x ↦ (mcvModalSeries (1 / 5) ν c₀ 0 x).2) := by
+  obtain ⟨k₀, _, ν_pos, _, hcplx⟩ := benchmark_table1_complex_roots
+  let ν : ℕ → ℂ := fun n ↦ ν_pos (n + k₀)
+  let ε : ℝ := epsParam 1 (1 / 5)
+  have hε_pos : 0 < ε := by dsimp [ε]; rw [epsParam_apply]; norm_num
+  have hε_lt : ε < 1 := by dsimp [ε]; rw [epsParam_apply]; norm_num
+  let β₀ : ℝ := Real.arcosh (1 / |ε|)
+  have hβ₀_pos : 0 < β₀ := by
+    dsimp [β₀]
+    refine Real.arcosh_pos ?_
+    rw [abs_of_pos hε_pos]
+    exact (one_lt_div hε_pos).mpr hε_lt
+  have hball : ∀ n : ℕ, 2 * ν n ∈ ball (asymptoticRoot ε ((n + k₀ : ℕ) : ℤ) 1)
+      (asymptoticRadius ε) := fun n ↦
+    (hcplx (n + k₀) (Nat.le_add_left k₀ n)).2.2.2.2.2.2.2.2.1
+  have hrad_re : asymptoticRadius ε ≤ 1 / 2 := by
+    rw [asymptoticRadius_apply]; exact min_le_left _ _
+  have hrad_im : asymptoticRadius ε ≤ β₀ / 2 := by
+    rw [asymptoticRadius_apply]; exact min_le_right _ _
+  have hre_bd : ∀ n : ℕ, |(2 * ν n).re - 2 * ((n + k₀ : ℕ) : ℝ) * Real.pi| < 1 / 2 := fun n ↦ by
+    have h1 := (Complex.abs_re_le_norm _).trans_lt (mem_ball_iff_norm.mp (hball n))
+    rw [Complex.sub_re, asymptoticRoot_re, ite_eq_left_iff.mpr fun h ↦ absurd hε_pos h] at h1
+    push_cast at h1 ⊢
+    exact h1.trans_le hrad_re
+  have him_bd : ∀ n : ℕ, |(2 * ν n).im - β₀| < β₀ / 2 := fun n ↦ by
+    have h1 := (Complex.abs_im_le_norm _).trans_lt (mem_ball_iff_norm.mp (hball n))
+    rw [Complex.sub_im, asymptoticRoot_im, one_mul] at h1
+    exact h1.trans_le hrad_im
+  have hinj : Function.Injective ν := by
+    intro n₁ n₂ heq
+    by_contra hne
+    have hd_eq : (2 * ν n₁).re = (2 * ν n₂).re := by rw [heq]
+    have hpi : (3 : ℝ) < Real.pi := Real.pi_gt_three
+    have hdiff : 2 * Real.pi ≤ |2 * ((n₁ + k₀ : ℕ) : ℝ) * Real.pi -
+        2 * ((n₂ + k₀ : ℕ) : ℝ) * Real.pi| := by
+      have hsub : 2 * ((n₁ + k₀ : ℕ) : ℝ) * Real.pi - 2 * ((n₂ + k₀ : ℕ) : ℝ) * Real.pi =
+          (((n₁ : ℤ) - (n₂ : ℤ)) : ℝ) * (2 * Real.pi) := by push_cast; ring
+      rw [hsub, abs_mul, abs_of_pos (by positivity : 0 < 2 * Real.pi)]
+      have hne_z : (n₁ : ℤ) - (n₂ : ℤ) ≠ 0 := sub_ne_zero.mpr (by omega)
+      have hint_z : (1 : ℤ) ≤ |(n₁ : ℤ) - (n₂ : ℤ)| := Int.one_le_abs hne_z
+      have hint : (1 : ℝ) ≤ |((n₁ : ℤ) - (n₂ : ℤ) : ℝ)| := by exact_mod_cast hint_z
+      calc 2 * Real.pi = 1 * (2 * Real.pi) := (one_mul _).symm
+        _ ≤ |((n₁ : ℤ) - (n₂ : ℤ) : ℝ)| * (2 * Real.pi) :=
+            mul_le_mul_of_nonneg_right hint (by positivity)
+    have htri : |2 * ((n₁ + k₀ : ℕ) : ℝ) * Real.pi - 2 * ((n₂ + k₀ : ℕ) : ℝ) * Real.pi| ≤
+        |(2 * ν n₁).re - 2 * ((n₁ + k₀ : ℕ) : ℝ) * Real.pi| +
+        |(2 * ν n₂).re - 2 * ((n₂ + k₀ : ℕ) : ℝ) * Real.pi| := by
+      calc |2 * ((n₁ + k₀ : ℕ) : ℝ) * Real.pi - 2 * ((n₂ + k₀ : ℕ) : ℝ) * Real.pi|
+          = |(2 * ((n₁ + k₀ : ℕ) : ℝ) * Real.pi - (2 * ν n₁).re) +
+              ((2 * ν n₂).re - 2 * ((n₂ + k₀ : ℕ) : ℝ) * Real.pi)| := by
+              rw [hd_eq]; ring_nf
+        _ ≤ |2 * ((n₁ + k₀ : ℕ) : ℝ) * Real.pi - (2 * ν n₁).re| +
+              |(2 * ν n₂).re - 2 * ((n₂ + k₀ : ℕ) : ℝ) * Real.pi| := abs_add_le _ _
+        _ = |(2 * ν n₁).re - 2 * ((n₁ + k₀ : ℕ) : ℝ) * Real.pi| +
+              |(2 * ν n₂).re - 2 * ((n₂ + k₀ : ℕ) : ℝ) * Real.pi| := by
+              rw [abs_sub_comm (2 * ((n₁ + k₀ : ℕ) : ℝ) * Real.pi)]
+    linarith [hre_bd n₁, hre_bd n₂]
+  have him_lo : ∀ n : ℕ, β₀ / 4 < (ν n).im := fun n ↦ by
+    have h := (abs_lt.mp (him_bd n)).1
+    have h2 : (2 * ν n).im = 2 * (ν n).im := by simp
+    linarith
+  have him_hi : ∀ n : ℕ, (ν n).im < 3 * β₀ / 4 := fun n ↦ by
+    have h := (abs_lt.mp (him_bd n)).2
+    have h2 : (2 * ν n).im = 2 * (ν n).im := by simp
+    linarith
+  have him_abs : ∀ n : ℕ, |(ν n).im| ≤ β₀ := fun n ↦
+    abs_le.mpr ⟨by linarith [him_lo n], by linarith [him_hi n]⟩
+  let C₁ : ℝ := ((k₀ + 1 : ℕ) : ℝ) * Real.pi + 1 + β₀
+  have hC₁_pos : 0 < C₁ := by positivity
+  have hnorm_ν : ∀ n : ℕ, ‖ν n‖ ≤ C₁ * ((n + 1 : ℕ) : ℝ) := fun n ↦ by
+    have hre := abs_lt.mp (hre_bd n)
+    have h2 : (2 * ν n).re = 2 * (ν n).re := by simp
+    have hnn_pi : 0 ≤ ((n + k₀ : ℕ) : ℝ) * Real.pi :=
+      mul_nonneg (Nat.cast_nonneg _) Real.pi_pos.le
+    have hre_abs : |(ν n).re| ≤ ((n + k₀ : ℕ) : ℝ) * Real.pi + 1 :=
+      abs_le.mpr ⟨by linarith [hre.1, h2, hnn_pi], by linarith [hre.2, h2, hnn_pi]⟩
+    have hnk : ((n + k₀ : ℕ) : ℝ) ≤ ((k₀ + 1 : ℕ) : ℝ) * ((n + 1 : ℕ) : ℝ) := by
+      have : n + k₀ ≤ (k₀ + 1) * (n + 1) := by nlinarith
+      exact_mod_cast this
+    have hn1 : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos n
+    calc ‖ν n‖
+        ≤ |(ν n).re| + |(ν n).im| := Complex.norm_le_abs_re_add_abs_im (ν n)
+      _ ≤ (((n + k₀ : ℕ) : ℝ) * Real.pi + 1) + β₀ := add_le_add hre_abs (him_abs n)
+      _ ≤ (((k₀ + 1 : ℕ) : ℝ) * ((n + 1 : ℕ) : ℝ)) * Real.pi +
+            (1 + β₀) * ((n + 1 : ℕ) : ℝ) := by
+            nlinarith [Real.pi_pos]
+      _ = C₁ * ((n + 1 : ℕ) : ℝ) := by dsimp [C₁]; ring
+  let δ : ℝ := Real.sinh (β₀ / 4)
+  have hδ_pos : 0 < δ := Real.sinh_pos_iff.mpr (by positivity)
+  let K : ℝ := Real.cosh β₀
+  have hK_pos : 0 < K := Real.cosh_pos β₀
+  have hsin_lo : ∀ n : ℕ, δ ≤ ‖Complex.sin (ν n)‖ := fun n ↦ by
+    have hs : δ ≤ Real.sinh (ν n).im := Real.sinh_strictMono.monotone (him_lo n).le
+    exact hs.trans ((le_abs_self _).trans (abs_sinh_im_le_norm_sin (ν n)))
+  have hcos_lo : ∀ n : ℕ, δ ≤ ‖Complex.cos (ν n)‖ := fun n ↦ by
+    have hs : δ ≤ Real.sinh (ν n).im := Real.sinh_strictMono.monotone (him_lo n).le
+    exact hs.trans ((le_abs_self _).trans (abs_sinh_im_le_norm_cos (ν n)))
+  have hsin_hi : ∀ n : ℕ, ‖Complex.sin (ν n)‖ ≤ K := fun n ↦ by
+    have hc : Real.cosh (ν n).im ≤ Real.cosh β₀ :=
+      Real.cosh_le_cosh.mpr (by
+        rw [abs_of_nonneg hβ₀_pos.le]
+        exact him_abs n)
+    exact (PaperLib.Complex.norm_sin_le_cosh_im (ν n)).trans hc
+  have hcos_hi : ∀ n : ℕ, ‖Complex.cos (ν n)‖ ≤ K := fun n ↦ by
+    have hc : Real.cosh (ν n).im ≤ Real.cosh β₀ :=
+      Real.cosh_le_cosh.mpr (by
+        rw [abs_of_nonneg hβ₀_pos.le]
+        exact him_abs n)
+    exact (PaperLib.Complex.norm_cos_le_cosh_im (ν n)).trans hc
+  have htan_bd : ∀ n : ℕ, ‖Complex.tan (ν n)‖ ≤ K / δ := fun n ↦ by
+    rw [Complex.tan_eq_sin_div_cos, norm_div]
+    exact div_le_div₀ hK_pos.le (hsin_hi n) hδ_pos (hcos_lo n)
+  have htan_inv_bd : ∀ n : ℕ, ‖Complex.tan (ν n)‖⁻¹ ≤ K / δ := fun n ↦ by
+    rw [Complex.tan_eq_sin_div_cos, norm_div, inv_div]
+    exact div_le_div₀ hK_pos.le (hcos_hi n) hδ_pos (hsin_lo n)
+  let C₂ : ℝ := (1 / 5 : ℝ) * C₁ * (K / δ)
+  have hC₂_nn : 0 ≤ C₂ := by positivity
+  have hμ_bd : ∀ n : ℕ, ‖eigenvalueOfRoot (1 / 5) (ν n)‖ ≤ C₂ * ((n + 1 : ℕ) : ℝ) := fun n ↦ by
+    rw [eigenvalueOfRoot_apply, norm_div, norm_mul, norm_neg, Complex.norm_real,
+      Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 5), div_eq_mul_inv]
+    calc (1 / 5 : ℝ) * ‖ν n‖ * ‖Complex.tan (ν n)‖⁻¹
+        ≤ (1 / 5 : ℝ) * (C₁ * ((n + 1 : ℕ) : ℝ)) * (K / δ) := by
+            gcongr
+            · exact hnorm_ν n
+            · exact htan_inv_bd n
+      _ = C₂ * ((n + 1 : ℕ) : ℝ) := by dsimp [C₂]; ring
+  have hexp_bd : ∀ n : ℕ, Real.exp (-(eigenvalueOfRoot (1 / 5) (ν n)).re) ≤
+      Real.exp C₂ * (Real.exp C₂) ^ n := fun n ↦ by
+    have hre_le : -(eigenvalueOfRoot (1 / 5) (ν n)).re ≤ C₂ * ((n + 1 : ℕ) : ℝ) :=
+      (neg_le_abs _).trans ((Complex.abs_re_le_norm _).trans (hμ_bd n))
+    calc Real.exp (-(eigenvalueOfRoot (1 / 5) (ν n)).re)
+        ≤ Real.exp (C₂ * ((n + 1 : ℕ) : ℝ)) := Real.exp_le_exp.mpr hre_le
+      _ = Real.exp (C₂ + C₂ * (n : ℝ)) := by push_cast; ring_nf
+      _ = Real.exp C₂ * Real.exp ((n : ℝ) * C₂) := by rw [Real.exp_add]; ring_nf
+      _ = Real.exp C₂ * (Real.exp C₂) ^ n := by rw [Real.exp_nat_mul]
+  let C_tot : ℝ := Real.exp C₂ * (1 + C₂) * (1 + 5 * (K / δ)) * (1 + C₁) * Real.cosh (2 * β₀)
+  have hC_tot_nn : 0 ≤ C_tot := by positivity
+  let r : ℝ := (8 * Real.exp C₂)⁻¹
+  have hr_pos : 0 < r := by positivity
+  let c₀ : ℕ → ℂ := fun n ↦ (r : ℂ) ^ n
+  have hc₀_ne : ∀ n : ℕ, c₀ n ≠ 0 := fun n ↦ pow_ne_zero n (Complex.ofReal_ne_zero.mpr hr_pos.ne')
+  have hc₀_norm : ∀ n : ℕ, ‖c₀ n‖ = r ^ n := fun n ↦ by
+    dsimp [c₀]; rw [norm_pow, Complex.norm_real, Real.norm_of_nonneg hr_pos.le]
+  have hM_le : ∀ n : ℕ,
+      ‖c₀ n‖ * Real.exp (-(eigenvalueOfRoot (1 / 5) (ν n)).re) *
+        (1 + ‖eigenvalueOfRoot (1 / 5) (ν n)‖) * (1 + ‖Complex.tan (ν n)‖ / (1 / 5)) *
+        (1 + ‖ν n‖) * Real.cosh (2 * |(ν n).im|) ≤ C_tot * (1 / 2 : ℝ) ^ n := fun n ↦ by
+    have hn1 : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos n
+    have hpow2 : ((n + 1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ n := by
+      exact_mod_cast Nat.lt_two_pow_self (n := n)
+    have hpow4 : ((n + 1 : ℕ) : ℝ) ^ 2 ≤ (4 : ℝ) ^ n := by
+      have hsq : ((n + 1 : ℕ) : ℝ) ^ 2 ≤ ((2 : ℝ) ^ n) ^ 2 :=
+        pow_le_pow_left₀ (by positivity) hpow2 2
+      have h24 : ((2 : ℝ) ^ n) ^ 2 = (4 : ℝ) ^ n := by
+        rw [← pow_mul, mul_comm n 2, pow_mul]; norm_num
+      exact hsq.trans_eq h24
+    have h1μ : 1 + ‖eigenvalueOfRoot (1 / 5) (ν n)‖ ≤ (1 + C₂) * ((n + 1 : ℕ) : ℝ) := by
+      calc 1 + ‖eigenvalueOfRoot (1 / 5) (ν n)‖
+          ≤ 1 * ((n + 1 : ℕ) : ℝ) + C₂ * ((n + 1 : ℕ) : ℝ) := by
+            gcongr
+            · linarith
+            · exact hμ_bd n
+        _ = (1 + C₂) * ((n + 1 : ℕ) : ℝ) := by ring
+    have h1tan : 1 + ‖Complex.tan (ν n)‖ / (1 / 5 : ℝ) ≤ 1 + 5 * (K / δ) := by
+      have h5 := htan_bd n
+      linarith
+    have h1ν : 1 + ‖ν n‖ ≤ (1 + C₁) * ((n + 1 : ℕ) : ℝ) := by
+      calc 1 + ‖ν n‖
+          ≤ 1 * ((n + 1 : ℕ) : ℝ) + C₁ * ((n + 1 : ℕ) : ℝ) := by
+            gcongr
+            · linarith
+            · exact hnorm_ν n
+        _ = (1 + C₁) * ((n + 1 : ℕ) : ℝ) := by ring
+    have hcosh : Real.cosh (2 * |(ν n).im|) ≤ Real.cosh (2 * β₀) := by
+      refine Real.cosh_le_cosh.mpr ?_
+      rw [abs_of_nonneg (by positivity : 0 ≤ 2 * |(ν n).im|),
+        abs_of_nonneg (by positivity : 0 ≤ 2 * β₀)]
+      linarith [him_abs n]
+    have hr_half : r * (4 * Real.exp C₂) = (1 / 2 : ℝ) := by
+      dsimp [r]
+      have he : Real.exp C₂ ≠ 0 := (Real.exp_pos C₂).ne'
+      field_simp
+      norm_num
+    calc ‖c₀ n‖ * Real.exp (-(eigenvalueOfRoot (1 / 5) (ν n)).re) *
+          (1 + ‖eigenvalueOfRoot (1 / 5) (ν n)‖) * (1 + ‖Complex.tan (ν n)‖ / (1 / 5)) *
+          (1 + ‖ν n‖) * Real.cosh (2 * |(ν n).im|)
+        ≤ r ^ n * (Real.exp C₂ * (Real.exp C₂) ^ n) *
+            ((1 + C₂) * ((n + 1 : ℕ) : ℝ)) * (1 + 5 * (K / δ)) *
+            ((1 + C₁) * ((n + 1 : ℕ) : ℝ)) * Real.cosh (2 * β₀) := by
+            rw [hc₀_norm n]
+            gcongr
+            exact hexp_bd n
+      _ = C_tot * (((n + 1 : ℕ) : ℝ) ^ 2 * (r ^ n * (Real.exp C₂) ^ n)) := by
+            dsimp [C_tot]; ring
+      _ ≤ C_tot * ((4 : ℝ) ^ n * (r ^ n * (Real.exp C₂) ^ n)) := by gcongr
+      _ = C_tot * (r * (4 * Real.exp C₂)) ^ n := by
+            rw [mul_pow, mul_pow]; ring
+      _ = C_tot * (1 / 2 : ℝ) ^ n := by rw [hr_half]
+  have hM : Summable (fun n : ℕ ↦ ‖c₀ n‖ * Real.exp (-(eigenvalueOfRoot (1 / 5) (ν n)).re) *
+      (1 + ‖eigenvalueOfRoot (1 / 5) (ν n)‖) * (1 + ‖Complex.tan (ν n)‖ / (1 / 5)) *
+      (1 + ‖ν n‖) * Real.cosh (2 * |(ν n).im|)) := by
+    refine Summable.of_nonneg_of_le (fun n ↦ ?_) hM_le
+      ((summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left C_tot)
+    positivity
+  have hroots : ∀ n, InRootHalfPlane (ν n) ∧ transcendentalEq 1 (1 / 5) (ν n) = 0 := fun n ↦
+    let h := hcplx (n + k₀) (Nat.le_add_left k₀ n)
+    ⟨h.1, h.2.2.1⟩
+  have hden : ∀ n, leftNormDenom 1 (1 / 5) (star (ν n)) ≠ 0 := fun n ↦
+    (hcplx (n + k₀) (Nat.le_add_left k₀ n)).2.2.2.2.2.2.2.2.2.1
+  have hsol := mcvModalSeries_solvesDimensionlessMCV zero_lt_one (by norm_num : (0 : ℝ) < 1 / 5)
+    hroots hM
+  have hsol_iff := (solvesDimensionlessMCV_iff 1 (1 / 5)
+    (fun x ↦ ∑' n, (c₀ n • rightEigenfn (1 / 5) (ν n) x).1)
+    (fun x ↦ ∑' n, (c₀ n • rightEigenfn (1 / 5) (ν n) x).2)
+    (fun t x ↦ (mcvModalSeries (1 / 5) ν c₀ t x).1)
+    (fun t x ↦ (mcvModalSeries (1 / 5) ν c₀ t x).2)).mp hsol
+  have hΨ₀_cont : ContinuousOn (fun x ↦ mcvModalSeries (1 / 5) ν c₀ 0 x) (Icc 0 1) :=
+    (show DifferentiableOn ℝ (fun x ↦ (mcvModalSeries (1 / 5) ν c₀ 0 x).1) (Icc 0 1) from
+      fun x hx ↦ (hsol_iff.1 0 le_rfl x hx).2.2.1).continuousOn.prodMk
+      (show DifferentiableOn ℝ (fun x ↦ (mcvModalSeries (1 / 5) ν c₀ 0 x).2) (Icc 0 1) from
+        fun x hx ↦ (hsol_iff.1 0 le_rfl x hx).2.2.2.1).continuousOn
+  have hmem := memLp_of_continuousOn 1 hΨ₀_cont
+  have hcoeff : ∀ m, c₀ m = initialCoeff 1 (1 / 5) (star (ν m))
+      (fun x ↦ (mcvModalSeries (1 / 5) ν c₀ 0 x).1)
+      (fun x ↦ (mcvModalSeries (1 / 5) ν c₀ 0 x).2) := fun m ↦
+    mcvModalSeries_coeff_eq_initialCoeff zero_lt_one (by norm_num : (0 : ℝ) < 1 / 5) hinj hroots
+      hden hM hmem.1 hmem.2 (Filter.Eventually.of_forall fun _ ↦ rfl) m
+  exact ⟨ν, c₀, hinj, hroots, hden, hc₀_ne, hM, hsol, hcoeff⟩
 
 end Papers.arxiv_2608_13164
 

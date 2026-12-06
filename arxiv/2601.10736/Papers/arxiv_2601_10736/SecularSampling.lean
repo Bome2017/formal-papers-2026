@@ -329,6 +329,7 @@ theorem benchmarkDisc_not_two_pi_mul_periodic {m : ℕ} (hm : m ≠ 0) :
     ∃ t : ℝ, benchmarkDisc (t + 2 * (m : ℝ) * Real.pi) ≠ benchmarkDisc t := by
   by_contra! hall
   apply not_isTimePeriodic_benchmarkDisc
+  rw [isTimePeriodic_iff]
   refine ⟨2 * (m : ℝ) * Real.pi, ?_, fun _ _ t ↦ hall t⟩
   have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hm)
   have hpi := Real.pi_pos

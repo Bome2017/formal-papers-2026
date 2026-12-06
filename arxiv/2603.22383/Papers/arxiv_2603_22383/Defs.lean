@@ -287,16 +287,18 @@ def PictureFuzzyMultiset.layer (D : PictureFuzzyMultiset C) (k : ℕ) : PFS C wh
 
 @[simp, grind =]
 lemma PictureFuzzyMultiset.layer_pos (D : PictureFuzzyMultiset C) (k : ℕ) (r : C) :
-    (D.layer k).pos r = ((D.posSeq r).getD k 0 : ℝ) := by simp only [PictureFuzzyMultiset.layer]
+    (D.layer k).pos r = ((D.posSeq r).getD k 0 : ℝ) := by
+  exact Eq.refl ((D.posSeq r).getD k 0 : ℝ)
 
 @[simp, grind =]
 lemma PictureFuzzyMultiset.layer_neu (D : PictureFuzzyMultiset C) (k : ℕ) (r : C) :
     (D.layer k).neu r = ((D.neutralSeq r).getD k 0 : ℝ) := by
-  simp only [PictureFuzzyMultiset.layer]
+  exact Eq.refl ((D.neutralSeq r).getD k 0 : ℝ)
 
 @[simp, grind =]
 lemma PictureFuzzyMultiset.layer_neg (D : PictureFuzzyMultiset C) (k : ℕ) (r : C) :
-    (D.layer k).neg r = ((D.negSeq r).getD k 1 : ℝ) := by simp only [PictureFuzzyMultiset.layer]
+    (D.layer k).neg r = ((D.negSeq r).getD k 1 : ℝ) := by
+  exact Eq.refl ((D.negSeq r).getD k 1 : ℝ)
 
 /-- Positive membership grades along layers of a picture fuzzy multiset are antitone in the
 layer index `k`. -/

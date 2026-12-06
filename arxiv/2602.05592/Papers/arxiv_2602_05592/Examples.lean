@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angelo Garate, Felipe Osorio, Federico
-   Crudu, "An invariant modification of the bilinear form test", arXiv:2602.05592,
+   Crudu, "An invariant modification of the bilinear form test", arXiv:2602.05592v1,
    https://arxiv.org/abs/2602.05592. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Concrete Examples and Non-Vacuity Witnesses
 
 This module formalizes the mathematical examples in Sections 4 and 5 of Gárate, Osorio, and Crudu,
-*An invariant modification of the bilinear form test* (`arXiv:2602.05592`):
+*An invariant modification of the bilinear form test* (`arXiv:2602.05592v1`):
 
 1. **Section 4.1 — Goh–King (1996) power reparameterization (`BF_invariance.tex:363-409`)**:
    - Equivalent null hypotheses `g(γ, β) = β - 1 = 0` and `g_*(γ_*, β_*) = β_*^k - 1 = 0` for
@@ -101,6 +101,7 @@ end Helpers
 section GohKing
 
 /-- Linear null hypothesis `g(γ, β) = β - 1` of Equation (4.1) (`BF_invariance.tex:364`). -/
+@[nolint defsWithUnderscore]
 def gohKingG (θ : Fin 2 → ℝ) : Fin 1 → ℝ :=
   fun _ ↦ θ 1 - 1
 
@@ -113,6 +114,7 @@ theorem gohKingG_apply (θ : Fin 2 → ℝ) (i : Fin 1) : gohKingG θ i = θ 1 -
 
 /-- Nonlinear null hypothesis `g_*(γ_*, β_*) = β_*^k - 1` of Equation (4.2)
 (`BF_invariance.tex:365`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gohKingGStar (k : ℤ) (θs : Fin 2 → ℝ) : Fin 1 → ℝ :=
   fun _ ↦ (θs 1) ^ k - 1
 
@@ -126,6 +128,7 @@ theorem gohKingGStar_apply (k : ℤ) (θs : Fin 2 → ℝ) (i : Fin 1) :
     gohKingGStar k θs i = (θs 1) ^ k - 1 := by rfl
 
 /-- Inverse reparameterization `φ⁻¹(γ_*, β_*) = (γ_*, β_*^k)` (`BF_invariance.tex:394`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gohKingPhiInv (k : ℤ) (θs : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![θs 0, (θs 1) ^ k]
 
@@ -134,6 +137,7 @@ theorem gohKingPhiInv_def (k : ℤ) (θs : Fin 2 → ℝ) :
     gohKingPhiInv k θs = ![θs 0, (θs 1) ^ k] := by rfl
 
 /-- Forward reparameterization `φ(γ, β) = (γ, β^(1/k))` on `{β > 0}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gohKingPhi (k : ℤ) (θ : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![θ 0, (θ 1) ^ (1 / (k : ℝ))]
 
@@ -182,6 +186,50 @@ theorem gohKing_null_iff {k : ℤ} (hk : k ≠ 0) {θs : Fin 2 → ℝ} (hβ : 0
   · intro h
     ext i
     simp [h]
+
+/-- For odd nonzero `k : ℤ`, the null-hypothesis equivalence `g_*(γ_*, β_*) = 0 ↔ β_* = 1`
+holds on all of `ℝ²` without restricting to `{β_* > 0}`. -/
+theorem gohKing_null_iff_of_odd {k : ℤ} (hk : k ≠ 0) (hk_odd : Odd k) (θs : Fin 2 → ℝ) :
+    gohKingGStar k θs = 0 ↔ θs 1 = 1 := by
+  rcases lt_trichotomy (θs 1) 0 with hneg | hzero | hpos
+  · constructor
+    · intro h
+      have h0 : (θs 1) ^ k - 1 = 0 := congrFun h 0
+      have hpow : (θs 1) ^ k = 1 := sub_eq_zero.mp h0
+      obtain ⟨m, rfl⟩ := hk_odd
+      have hneg1 : (-1 : ℝ) ^ (2 * m + 1) = -1 := by
+        rw [zpow_add₀ (by norm_num), _root_.zpow_mul, show (-1 : ℝ) ^ (2 : ℤ) = 1 by norm_num,
+          _root_.one_zpow, one_mul, zpow_one]
+      have hpos_neg : 0 < (-θs 1) ^ (2 * m + 1) := zpow_pos (neg_pos.mpr hneg) _
+      have hval : (-θs 1) ^ (2 * m + 1) = -1 := by
+        rw [show -θs 1 = (-1 : ℝ) * θs 1 by ring, mul_zpow, hneg1, hpow, mul_one]
+      linarith
+    · intro h
+      linarith
+  · constructor
+    · intro h
+      have h0 : (θs 1) ^ k - 1 = 0 := congrFun h 0
+      rw [hzero, _root_.zero_zpow k hk] at h0
+      norm_num at h0
+    · intro h
+      linarith
+  · exact gohKing_null_iff hk hpos
+
+/-- For even `k : ℤ` (such as `k ∈ {-2, 2}` in Table 1), `(γ, -1)` also lies in `H_0^*` and
+collides with `(γ, 1)` under `φ⁻¹`, showing why restricting to `{β > 0}` is necessary for
+bijectivity and null-hypothesis equivalence. -/
+theorem gohKing_even_neg_one_mem_null {k : ℤ} (hk_even : Even k) (γ : ℝ) :
+    gohKingGStar k ![γ, -1] = 0 ∧
+      gohKingPhiInv k ![γ, -1] = gohKingPhiInv k ![γ, 1] := by
+  obtain ⟨m, rfl⟩ := hk_even
+  have hpow : (-1 : ℝ) ^ (m + m) = 1 := by
+    rw [show m + m = 2 * m by ring, _root_.zpow_mul,
+      show (-1 : ℝ) ^ (2 : ℤ) = 1 by norm_num, _root_.one_zpow]
+  refine ⟨?_, ?_⟩
+  · ext i
+    simp [gohKingGStar_apply, hpow]
+  · ext i
+    fin_cases i <;> simp [gohKingPhiInv_def, hpow]
 
 private lemma gohKing_hasFDerivAt_g (θ : Fin 2 → ℝ) :
     HasFDerivAt gohKingG
@@ -299,6 +347,7 @@ theorem gohKing_B2 {k : ℤ} (hk : k ≠ 0) {θ θs : Fin 2 → ℝ} (hβ : θs 
 
 /-- Least-squares / Gaussian log-likelihood objective for the linear model
 `y = x₁ γ + x₂ β + ε` of Equation (4.3) (`BF_invariance.tex:369-373`). -/
+@[nolint defsWithUnderscore]
 noncomputable def olsObjective {n : ℕ} (x₁ x₂ y : Fin n → ℝ) (θ : Fin 2 → ℝ) : ℝ :=
   -(1 / 2 : ℝ) * ∑ i : Fin n, (y i - x₁ i * θ 0 - x₂ i * θ 1) ^ 2
 
@@ -446,6 +495,7 @@ end GohKing
 section GregoryVeall
 
 /-- First Gregory–Veall null hypothesis `g(θ₁, θ₂) = θ₁ - 1/θ₂` (`BF_invariance.tex:434`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gregoryVeallG (θ : Fin 2 → ℝ) : Fin 1 → ℝ :=
   fun _ ↦ θ 0 - (θ 1)⁻¹
 
@@ -455,6 +505,7 @@ theorem gregoryVeallG_def (θ : Fin 2 → ℝ) :
 
 /-- Second Gregory–Veall null hypothesis `g_*(θ_{*1}, θ_{*2}) = θ_{*1} θ_{*2} - 1`
 (`BF_invariance.tex:436`). -/
+@[nolint defsWithUnderscore]
 def gregoryVeallGStar (θs : Fin 2 → ℝ) : Fin 1 → ℝ :=
   fun _ ↦ θs 0 * θs 1 - 1
 
@@ -464,6 +515,7 @@ theorem gregoryVeallGStar_def (θs : Fin 2 → ℝ) :
 
 /-- Gregory–Veall inverse reparameterization `φ⁻¹(θ_{*1}, θ_{*2}) =
 ((θ_{*1} + 1) θ_{*2} - 1, 1/θ_{*2})` (`BF_invariance.tex:440`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gregoryVeallPhiInv (θs : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![(θs 0 + 1) * θs 1 - 1, (θs 1)⁻¹]
 

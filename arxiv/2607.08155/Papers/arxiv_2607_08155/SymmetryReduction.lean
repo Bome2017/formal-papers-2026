@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 # Lie Symmetry Analysis and Algebra Classification
 
 This module formalizes Section 1.1 and the Lie symmetry classification of Section 2 of Murovhi,
-Folly-Gbetoula, and Kwassi (`arXiv:2607.08155`): the forward shift operator, the third prolonged
+Folly-Gbetoula, and Kwassi (`arXiv:2607.08155v1`): the forward shift operator, the third prolonged
 infinitesimal generator and Lie symmetry criterion for fourth-order difference equations, the
 differential elimination and Euler-Cauchy separation equations for
 $$x_{n+4} = \frac{x_n x_{n+3}}{a_n x_{n+1} + b_n x_n x_{n+2}},$$
@@ -39,19 +39,19 @@ spanned by $\alpha_n = \exp(\pm i n \pi / 3)$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2607.08155».forwardShift`: forward shift operator $S^{(j)} : n \mapsto n + j$.
-- `Papers.«arxiv-2607.08155».prolongedGenerator`: third prolonged infinitesimal generator
+- `Papers.arxiv_2607_08155.forwardShift`: forward shift operator $S^{(j)} : n \mapsto n + j$.
+- `Papers.arxiv_2607_08155.prolongedGenerator`: third prolonged infinitesimal generator
   $\mathbf{X}^{[3]}$.
-- `Papers.«arxiv-2607.08155».IsLieSymmetry`: Lie point symmetry criterion
+- `Papers.arxiv_2607_08155.IsLieSymmetry`: Lie point symmetry criterion
   $S^4 Q(n, x_n) - \mathbf{X}^{[3]}\Omega = 0$.
-- `Papers.«arxiv-2607.08155».eqRhs` / `Papers.«arxiv-2607.08155».IsEqSolution`: the fourth-order
+- `Papers.arxiv_2607_08155.eqRhs` / `Papers.arxiv_2607_08155.IsEqSolution`: the fourth-order
   difference equation $x_{n+4} = x_n x_{n+3}/(a_n x_{n+1} + b_n x_n x_{n+2})$.
-- `Papers.«arxiv-2607.08155».lieElimination_eq` & `Papers.«arxiv-2607.08155».lieSeparation_eq`:
+- `Papers.arxiv_2607_08155.lieElimination_eq` & `Papers.arxiv_2607_08155.lieSeparation_eq`:
   differential elimination and Euler-Cauchy separation equations for the symmetry characteristic.
-- `Papers.«arxiv-2607.08155».lieSymmetry_classification`: exact classification
+- `Papers.arxiv_2607_08155.lieSymmetry_classification`: exact classification
   $Q(n, x) = \alpha_n x$ with $\alpha_n - \alpha_{n+1} + \alpha_{n+2} = 0$.
-- `Papers.«arxiv-2607.08155».alphaRecurrence_complex_span` &
-  `Papers.«arxiv-2607.08155».alphaRecurrence_real_span`: basis representations of solutions to
+- `Papers.arxiv_2607_08155.alphaRecurrence_complex_span` &
+  `Papers.arxiv_2607_08155.alphaRecurrence_real_span`: basis representations of solutions to
   $\alpha_n - \alpha_{n+1} + \alpha_{n+2} = 0$.
 
 ## Source correspondence
@@ -60,8 +60,8 @@ spanned by $\alpha_n = \exp(\pm i n \pi / 3)$.
 - Equations (4)–(7) & Definition 1.2 (`Folly_N_21.tex:75-93`): `prolongedGenerator`,
   `IsLieSymmetry`.
 - Equations (1), (9)–(17) (`Folly_N_21.tex:54-56`, `103-145`): `eqRhs`, `IsEqSolution`,
-  `lieElimination_eq`, `lieSeparation_eq`, `lieSymmetry_classification`,
-  `alphaRecurrence_complex_span`, `alphaRecurrence_real_span`.
+  `lieElimination_eq`, `erratum_eq14_counterexample`, `lieSeparation_eq`,
+  `lieSymmetry_classification`, `alphaRecurrence_complex_span`, `alphaRecurrence_real_span`.
 -/
 
 public section
@@ -73,6 +73,7 @@ open Finset Real
 /-! ### Section 1.1: Shift Operator, Prolonged Generator, and Symmetry Criterion -/
 
 /-- Forward shift operator $S^{(j)} : n \mapsto n + j$ on natural-number indices. -/
+@[nolint defsWithUnderscore]
 def forwardShift (j n : ℕ) : ℕ := n + j
 
 @[simp]
@@ -90,6 +91,7 @@ theorem forwardShift_add (j k n : ℕ) :
 /-- Action of the third prolonged infinitesimal generator
 $\mathbf{X}^{[3]} = \sum_{j=0}^3 Q(n+j, y_j)\,\partial_{y_j}$ on a function
 $F : \mathbb{N} \to \mathbb{R}^4 \to \mathbb{R}$ at index $n$ and point $(y_0, y_1, y_2, y_3)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def prolongedGenerator (Q : ℕ → ℝ → ℝ) (F : ℕ → (Fin 4 → ℝ) → ℝ)
     (n : ℕ) (y : Fin 4 → ℝ) : ℝ :=
   ∑ j : Fin 4, Q (forwardShift j n) (y j) *
@@ -104,6 +106,7 @@ theorem prolongedGenerator_apply (Q : ℕ → ℝ → ℝ) (F : ℕ → (Fin 4 �
   simp [prolongedGenerator]
 
 /-- A fourth-order difference equation $x_{n+4} = \Omega(n, x_n, x_{n+1}, x_{n+2}, x_{n+3})$. -/
+@[nolint defsWithUnderscore]
 def IsFourthOrderSolution (Ω : ℕ → (Fin 4 → ℝ) → ℝ) (x : ℕ → ℝ) : Prop :=
   ∀ n : ℕ, x (n + 4) = Ω n ![x n, x (n + 1), x (n + 2), x (n + 3)]
 
@@ -115,6 +118,7 @@ theorem isFourthOrderSolution_iff (Ω : ℕ → (Fin 4 → ℝ) → ℝ) (x : �
 
 /-- Lie point symmetry criterion $S^4 Q(n, y_0) - \mathbf{X}^{[3]}\Omega = 0$ on a domain
 $D_n \subseteq \mathbb{R}^4$. -/
+@[nolint defsWithUnderscore]
 def IsLieSymmetry (Ω : ℕ → (Fin 4 → ℝ) → ℝ) (D : ℕ → Set (Fin 4 → ℝ))
     (Q : ℕ → ℝ → ℝ) : Prop :=
   ∀ (n : ℕ) (y : Fin 4 → ℝ), y ∈ D n →
@@ -133,6 +137,7 @@ $x_{n+4} = \frac{x_n x_{n+3}}{a_n x_{n+1} + b_n x_n x_{n+2}}$ -/
 
 /-- Right-hand side $\Omega(n, y_0, y_1, y_2, y_3) = \frac{y_0 y_3}{a_n y_1 + b_n y_0 y_2}$ of the
 fourth-order difference equation under study. -/
+@[nolint defsWithUnderscore]
 noncomputable def eqRhs (a b : ℕ → ℝ) (n : ℕ) (y : Fin 4 → ℝ) : ℝ :=
   (y 0 * y 3) / (a n * y 1 + b n * y 0 * y 2)
 
@@ -142,6 +147,7 @@ theorem eqRhs_apply (a b : ℕ → ℝ) (n : ℕ) (y : Fin 4 → ℝ) :
   simp [eqRhs]
 
 /-- Nonvanishing domain $a_n y_1 + b_n y_0 y_2 \neq 0$ of `eqRhs a b n`. -/
+@[nolint defsWithUnderscore]
 def eqDomain (a b : ℕ → ℝ) (n : ℕ) : Set (Fin 4 → ℝ) :=
   {y | a n * y 1 + b n * y 0 * y 2 ≠ 0}
 
@@ -153,6 +159,7 @@ theorem mem_eqDomain_iff (a b : ℕ → ℝ) (n : ℕ) (y : Fin 4 → ℝ) :
 /-- Predicate stating that $(x_n)_{n \ge 0}$ is a well-defined solution of
 $x_{n+4} = \frac{x_n x_{n+3}}{a_n x_{n+1} + b_n x_n x_{n+2}}$ with nonzero denominators at all
 steps. -/
+@[nolint defsWithUnderscore]
 def IsEqSolution (a b x : ℕ → ℝ) : Prop :=
   ∀ n : ℕ, a n * x (n + 1) + b n * x n * x (n + 2) ≠ 0 ∧
     x (n + 4) = (x n * x (n + 3)) / (a n * x (n + 1) + b n * x n * x (n + 2))

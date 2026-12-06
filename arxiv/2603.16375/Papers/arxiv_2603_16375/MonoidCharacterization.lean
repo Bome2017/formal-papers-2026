@@ -22,7 +22,7 @@ public import «Papers».arxiv_2603_16375.EffectfulCoreflection
 # Characterization of Graded Monoidal Categories as Monoids in Profunctors
 
 Formalization of the converse construction (Appendix D.2, `arxivmain.tex` L1978–2054), roundtrip
-isomorphism, and main equivalence Theorem `\label{egradismon}` (`arxivmain.tex` L1569–1630) of
+isomorphism, and main equivalence Theorem 3 (`arxivmain.tex` L1569–1630) of
 Matthew Earnshaw, Chad Nester, and Mario Román, *Monoidal categories graded by partial commutative
 monoids* (`arXiv:2603.16375v1`), under standard Lean axioms, together with a concrete
 non-degenerate instantiation derived from `finBoolStateTwoGradMonCat`.
@@ -38,7 +38,7 @@ non-degenerate instantiation derived from `finBoolStateTwoGradMonCat`.
   `gradedMonOnCatEquivMonLaxConvProf`, `gradedMonOnEquivMonLaxConvProf`,
   `gradedMonOnIsoMonLaxConvProf`: roundtrip identities, equivalence of categories
   `GradedMonCatOn E M ≌ Mon (LaxConvProf E M)`, bijection, and strict isomorphism in `Cat`
-  (Theorem `\label{egradismon}`).
+  (Theorem 3).
 * `finBoolStateTwoGradMonOn`, `finBoolStateMon`, `finBoolStateMon_nondegenerate`,
   `boolStateNatTwoGradMonOn`, `boolStateNatMon`, `boolStateNatMon_nondegenerate`: concrete
   non-degenerate monoid objects in `LaxConvProf pcmTwo _` (from `finBoolStateTwoGradMonCat`
@@ -48,8 +48,8 @@ non-degenerate instantiation derived from `finBoolStateTwoGradMonCat`.
 ## Source correspondence
 
 * `gradedMonOnObjAt`..`gradedMonOnToMonFunctor`: Appendix D.2 (`arxivmain.tex` L1978–2054).
-* `monToGradedMonOn_gradedMonOnToMon`..`gradedMonOnIsoMonLaxConvProf`: Section 6, Theorem
-  `\label{egradismon}` (`arxivmain.tex` L1569–1630).
+* `monToGradedMonOn_gradedMonOnToMon`..`gradedMonOnIsoMonLaxConvProf`: Section 6, Theorem 3
+  (`arxivmain.tex` L1569–1630).
 
 ## Formalization notes
 
@@ -397,7 +397,7 @@ theorem gradedMonOnToProf_mul_appAt (C : GradedMonCatOn.{w, v, u} E M) (X Y Z : 
       (C.fiberCat e.val).comp f g := rfl
 
 /-- Converse functor `GradedMonCatOn E M ⥤ Mon (LaxConvProf E M)`
-(Theorem `\label{egradismon}`, Appendix D.2 `arxivmain.tex` L1978–2054). -/
+(Theorem 3, Appendix D.2 `arxivmain.tex` L1978–2054). -/
 @[expose]
 noncomputable def gradedMonOnToMonFunctor :
     GradedMonCatOn.{w, v, u} E M ⥤ CategoryTheory.Mon (LaxConvProf.{v, w, u} E M) where
@@ -724,7 +724,7 @@ private theorem gradedMonOnToMon_monToGradedMonOn_map
   rw [h1, h2]
 
 /-- Equivalence of categories `GradedMonCatOn E M ≌ Mon (LaxConvProf E M)`
-(Theorem `\label{egradismon}`, `arxivmain.tex` L1569–1630). -/
+(Theorem 3, `arxivmain.tex` L1569–1630). -/
 noncomputable def gradedMonOnCatEquivMonLaxConvProf :
     GradedMonCatOn.{w, v, u} E M ≌ CategoryTheory.Mon (LaxConvProf.{v, w, u} E M) where
   functor := gradedMonOnToMonFunctor
@@ -750,7 +750,7 @@ noncomputable def gradedMonOnCatEquivMonLaxConvProf :
     rw [eqToHom_map, eqToHom_trans, eqToHom_refl]
 
 /-- Object-level bijection `GradedMonCatOn E M ≃ Mon (LaxConvProf E M)`
-(Theorem `\label{egradismon}`). -/
+(Theorem 3). -/
 noncomputable def gradedMonOnEquivMonLaxConvProf :
     GradedMonCatOn.{w, v, u} E M ≃ CategoryTheory.Mon (LaxConvProf.{v, w, u} E M) where
   toFun := gradedMonOnToMonFunctor.obj
@@ -759,7 +759,7 @@ noncomputable def gradedMonOnEquivMonLaxConvProf :
   right_inv := gradedMonOnToMon_monToGradedMonOn
 
 /-- Strict isomorphism of categories in `Cat` between `GradedMonCatOn E M` and
-`Mon (LaxConvProf E M)` (Theorem `\label{egradismon}`, `arxivmain.tex` L1569–1630). -/
+`Mon (LaxConvProf E M)` (Theorem 3, `arxivmain.tex` L1569–1630). -/
 noncomputable def gradedMonOnIsoMonLaxConvProf :
     Cat.of (GradedMonCatOn.{w, v, u} E M) ≅
       Cat.of (CategoryTheory.Mon (LaxConvProf.{v, w, u} E M)) where
@@ -815,7 +815,7 @@ theorem finBoolStateTwoGradMonOn_toGradedMonCat :
     finBoolStateTwoGradMonOn.toGradedMonCat = finBoolStateTwoGradMonCat.toGradedMonCat := rfl
 
 /-- Concrete non-degenerate monoid object in `(LaxConvProf pcmTwo FinBoolStateObj, ∘, L)`
-corresponding to `finBoolStateTwoGradMonOn` under Theorem `\label{egradismon}`. -/
+corresponding to `finBoolStateTwoGradMonOn` under Theorem 3. -/
 @[expose]
 noncomputable def finBoolStateMon :
     CategoryTheory.Mon (LaxConvProf.{0, 0, 0} pcmTwo.{0} FinBoolStateObj) :=

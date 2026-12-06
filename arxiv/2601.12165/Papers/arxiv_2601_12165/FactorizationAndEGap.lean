@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,10 +23,10 @@ import Mathlib.Tactic.Ring
 
 Formalization of the first-renewal identity (`eq:renewal`), norm super-multiplicativity
 (`eq:supermult`), `MonomerSplit` norm-square factorization, and the thin-cylinder entanglement gap
-theorem (`thm:EGap`, `eq:eq:EGap2`) from Sections 1.4 (`FQHS_as_MPS_Arxiv.tex`, lines 486--515)
-and 4.1--4.2 (`FQHS_as_MPS_Arxiv.tex`, lines 1560--1626) of Severin Schraven and Simone Warzel,
+theorem (`thm:EGap`, `eq:eq:EGap2`) from Sections 1.4 (`FQHS_as_MPS_CMP.tex`, lines 486--515)
+and 4.1--4.2 (`FQHS_as_MPS_CMP.tex`, lines 1560--1626) of Severin Schraven and Simone Warzel,
 *"Fractional Quantum Hall States: Infinite Matrix Product Representation and its Implications"*
-(`arXiv:2601.12165v1`).
+(`arXiv:2601.12165v3`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ open scoped ComplexConjugate
 
 section FirstRenewal
 
-/-- First-renewal identity `eq:renewal` (`FQHS_as_MPS_Arxiv.tex`, line 1577) for `cylWavefn`
+/-- First-renewal identity `eq:renewal` (`FQHS_as_MPS_CMP.tex`, line 1577) for `cylWavefn`
 (`1 ≤ q`, `1 ≤ N`). -/
 theorem cylWavefn_eq_irred_add_sum_odot {q N : ℕ} (hq : 1 ≤ q) (hN : 1 ≤ N)
     (γ : ℝ) [Fact (0 < γ)] (b : OrdPartition N) :
@@ -250,7 +250,7 @@ end FirstRenewal
 section EntanglementGap
 
 /-- Super-multiplicativity of squared cylinder wavefunction norms (`eq:supermult`,
-`FQHS_as_MPS_Arxiv.tex`, line 491): `‖Ψ_{b₁, N₁}‖² ‖Ψ_{b₂, N₂}‖² ≤ ‖Ψ_{b₁+b₂, N₁+N₂}‖²`. -/
+`FQHS_as_MPS_CMP.tex`, line 491): `‖Ψ_{b₁, N₁}‖² ‖Ψ_{b₂, N₂}‖² ≤ ‖Ψ_{b₁+b₂, N₁+N₂}‖²`. -/
 theorem norm_sq_cylWavefn_bConcat_ge_mul {q N₁ N₂ : ℕ} (hq : 1 ≤ q) (γ : ℝ) [Fact (0 < γ)]
     (b₁ : OrdPartition N₁) (b₂ : OrdPartition N₂) :
     ‖cylWavefn q γ b₁‖ ^ 2 * ‖cylWavefn q γ b₂‖ ^ 2 ≤
@@ -269,7 +269,7 @@ theorem norm_sq_cylWavefn_bConcat_ge_mul {q N₁ N₂ : ℕ} (hq : 1 ≤ q) (γ 
     _ ≤ ∑ seg : Segmentation (N₁ + N₂), ‖cylSegWavefn q γ (bConcat b₁ b₂) seg‖ ^ 2 :=
         Finset.sum_le_univ_sum_of_nonneg fun _ ↦ sq_nonneg _
 
-/-- Second inequality of `eq:supermult` (`FQHS_as_MPS_Arxiv.tex`, line 491):
+/-- Second inequality of `eq:supermult` (`FQHS_as_MPS_CMP.tex`, line 491):
 `‖Ψ_{b₁, N₁}‖² ≤ ‖Ψ_{b₁+b₂, N₁+N₂}‖²`. -/
 theorem norm_sq_cylWavefn_bConcat_ge_left {q N₁ N₂ : ℕ} (hq : 1 ≤ q) (γ : ℝ) [Fact (0 < γ)]
     (b₁ : OrdPartition N₁) (b₂ : OrdPartition N₂) :
@@ -425,7 +425,7 @@ private lemma sum_nat_mul_pow_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (K : �
       (mul_nonneg (Nat.cast_nonneg K) (sub_nonneg.mpr hr1.le)))
   linarith
 
-/-- Unnormalized entanglement-gap estimate `eq:eq:EGap2` (`FQHS_as_MPS_Arxiv.tex`, line 1602):
+/-- Unnormalized entanglement-gap estimate `eq:eq:EGap2` (`FQHS_as_MPS_CMP.tex`, line 1602):
 for `1 ≤ q` and `0 < C_q(γ)`,
 `‖Ψ_{b, N} - Ψ_{b₁, N₁} ⊙ Ψ_{b₂, N₂}‖² ≤ (e^{-C_q(γ) q} / (1 - e^{-C_q(γ) q})²) ‖Ψ_{b, N}‖²`. -/
 theorem norm_sq_cylWavefn_sub_odot_le {q N₁ N₂ : ℕ} (hq : 1 ≤ q) {γ : ℝ} [Fact (0 < γ)]
@@ -648,7 +648,7 @@ private lemma norm_inv_norm_smul_sub_le {E : Type*} [NormedAddCommGroup E] [Norm
     _ ≤ ‖u - w‖ / ‖u‖ + ‖u - w‖ / ‖u‖ := add_le_add h1.le h2
     _ = 2 * ‖u - w‖ / ‖u‖ := by ring
 
-/-- Theorem 1.5 (`thm:EGap`, `FQHS_as_MPS_Arxiv.tex`, line 511): normalized thin-cylinder
+/-- Theorem 1.7 (`thm:EGap`, `FQHS_as_MPS_CMP.tex`, line 511): normalized thin-cylinder
 entanglement-gap bound:
 `‖Ψ_{b,N}/‖Ψ_{b,N}‖ - (Ψ_{b₁,N₁}/‖Ψ_{b₁,N₁}‖) ⊙ (Ψ_{b₂,N₂}/‖Ψ_{b₂,N₂}‖)‖ ≤
   2 e^{-C_q(γ) q / 2} / (1 - e^{-C_q(γ) q})`. -/

@@ -21,9 +21,9 @@ import Mathlib.Algebra.BigOperators.Pi
 
 This module formalizes binary hypothesis testing on finite alphabets $X$ from $N$ i.i.d.
 observations using `ProbabilityTheory.prodPMF`, together with the Neyman–Pearson optimality of the
-log-likelihood-ratio (LLR) classifier via `ProbabilityTheory.npTest`, Theorem 1
-(`thm:sample_complexity`), and Lin's single-sample Bayes error bound (`eq:lin_bound`) from
-`main.tex` (`arXiv:2607.06270v1`).
+log-likelihood-ratio (LLR) classifier via `ProbabilityTheory.npTest`, Theorem 1 (`main.tex:87-94`),
+and Lin's single-sample Bayes error bound (Eq. `(29)`, `main.tex:271-274`) from `main.tex`
+(`arXiv:2607.06270v1`).
 
 ## Main declarations
 
@@ -44,38 +44,43 @@ log-likelihood-ratio (LLR) classifier via `ProbabilityTheory.npTest`, Theorem 1
 - `Papers.arxiv_2607_06270.bayesError_llrClassifier_le_exp_neg_chernoffInfo`,
   `Papers.arxiv_2607_06270.bayesError_llrClassifier_le_exp_neg_jsDiv2`,
   `Papers.arxiv_2607_06270.bayesError_llrClassifier_le_of_sample_complexity`: Chernoff bound
-  (`eq:chernoff_bound`), Corollary 1 (`eq:err_djs_bound`), and Theorem 1
-  (`thm:sample_complexity`, `eq:thm_N_bound`).
+  (Eq. `(8)`, `main.tex:99-102`), Corollary 1 (Eq. `(22)`, `main.tex:221-224`), and Theorem 1
+  (Eq. `(7)`, `main.tex:87-94`).
 - `Papers.arxiv_2607_06270.singleLlrClassifier`, `Papers.arxiv_2607_06270.singleTypeIError`,
   `Papers.arxiv_2607_06270.singleTypeIIError`, `Papers.arxiv_2607_06270.singleBayesError`,
   `Papers.arxiv_2607_06270.IsBayesOptimalSingleClassifier`,
   `Papers.arxiv_2607_06270.singleBayesError_le_half_one_sub_jsDiv2`: single-sample Bayes
-  error and Lin's bound $p_e \le \frac{1}{2}(1 - D_{\mathrm{JS}}(P, Q))$ (`eq:lin_bound`).
+  error and Lin's bound $p_e \le \frac{1}{2}(1 - D_{\mathrm{JS}}(P, Q))$
+  (Eq. `(29)`, `main.tex:271-274`).
 
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2607.06270v1`):
 
-- Equations `(3)`–`(5)` and Bayes error definition (lines 59–77):
+- Equations `(3)`–`(5)` and Bayes error definition (`main.tex:59-77`):
   `rejectRegionQ`, `rejectRegionP`, `typeIError`, `typeIIError`, `bayesError`,
   `half_sum_min_le_bayesError`, `IsBayesOptimalClassifier`.
-- Equation `\label{LLR_classifier}` and Neyman–Pearson lemma (lines 78–83):
+- Equation `(6)` and Neyman–Pearson lemma (`main.tex:78-83`):
   `llrSum`, `llrClassifier`, `bayesError_llrClassifier_eq_half_sum_min`,
   `isBayesOptimalClassifier_llrClassifier`, `isMostPowerfulTest_llrClassifier`.
-- Equation `\label{eq:chernoff_bound}` (lines 98–108):
+- Equation `(8)` (`main.tex:98-108`):
   `bayesError_llrClassifier_le_exp_neg_chernoffDiv`,
   `bayesError_llrClassifier_le_exp_neg_chernoffInfo`.
-- Corollary `\label{cor:combining}` and
-  Theorem `\label{thm:sample_complexity}`:
+- Corollary 1 (`main.tex:209-231`) and Theorem 1 (`main.tex:87-94`):
   `bayesError_llrClassifier_le_exp_neg_jsDiv2`, `exp_neg_mul_jsDiv2_le_iff`,
   `bayesError_llrClassifier_le_of_sample_complexity`.
-- Equation `\label{eq:lin_bound}` (lines 270–274):
+- Equation `(29)` (`main.tex:270-274`):
   `singleLlrClassifier`, `singleTypeIError`, `singleTypeIIError`, `singleBayesError`,
   `IsBayesOptimalSingleClassifier`, `singleBayesError_le_half_one_sub_jsDiv2`.
 
 ## Formalization Notes
 
-None.
+- Finite discrete alphabet `[Fintype X]` makes the paper's finite-sum error probabilities
+  (Eq. `(4)`, `main.tex:64-67`) explicit.
+- Theorem 1 (`bayesError_llrClassifier_le_of_sample_complexity`, `main.tex:87-94`) adds the
+  explicit distinctness guard `P ≠ Q` so that $d = D_{\mathrm{JS}}(P, Q) > 0$ in the denominator
+  of Eq. `(7)` (`main.tex:91`); at $P = Q$, $d = 0$ and $p_e^{(N)}(\mathcal{C}_{\mathrm{LLR}}) =
+  \frac{1}{2}$. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -299,7 +304,7 @@ theorem llrSum_apply (P Q : PMF X) (x : Fin N → X) :
     llrSum P Q x = ∑ i : Fin N, Real.log ((Q (x i)).toReal / (P (x i)).toReal) := by
   rfl
 
-/-- Equation `\label{LLR_classifier}`: the log-likelihood-ratio classifier
+/-- Equation `(6)` (`main.tex:79`): the log-likelihood-ratio classifier
 $\mathcal{C}_{\mathrm{LLR}}(x) =
 \mathbb{1}\bigl[\sum_{i=1}^N \log \frac{Q(x_i)}{P(x_i)} > 0\bigr]$. -/
 noncomputable def llrClassifier (P Q : PMF X) (x : Fin N → X) : Bool :=
@@ -570,7 +575,7 @@ theorem bayesError_llrClassifier_le_exp_neg_chernoffInfo [Fintype X] {P Q : PMF 
   rw [hEq]
   exact bayesError_llrClassifier_le_exp_neg_chernoffDiv hP hQ hγ
 
-/-- **Corollary 1 (`cor:combining`)**: for full-support distributions
+/-- **Corollary 1 (`main.tex:209-231`, Eq. `(22)`)**: for full-support distributions
 $P, Q : \mathrm{PMF}\,X$,
 $p_e^{(N)}(\mathcal{C}_{\mathrm{LLR}}) \le e^{-N\,D_{\mathrm{JS}}(P, Q)\,\log 2}$. -/
 theorem bayesError_llrClassifier_le_exp_neg_jsDiv2 [Fintype X] {P Q : PMF X}
@@ -583,7 +588,7 @@ theorem bayesError_llrClassifier_le_exp_neg_jsDiv2 [Fintype X] {P Q : PMF X}
   have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   nlinarith
 
-/-- Equation `\label{eq:final_N_bound_opt}`: for distinct distributions $P \ne Q$ and
+/-- Equation `(23)` (`main.tex:226-229`): for distinct distributions $P \ne Q$ and
 $\epsilon > 0$, $e^{-N\,D_{\mathrm{JS}}(P, Q)\,\log 2} \le \epsilon \iff
 N \ge \frac{\log(1/\epsilon)}{D_{\mathrm{JS}}(P, Q)\,\log 2}$. -/
 theorem exp_neg_mul_jsDiv2_le_iff {P Q : PMF X} (hne : P ≠ Q) {ε : ℝ} (hε : 0 < ε) (N : ℕ) :
@@ -594,7 +599,7 @@ theorem exp_neg_mul_jsDiv2_le_iff {P Q : PMF X} (hne : P ≠ Q) {ε : ℝ} (hε 
   rw [← Real.le_log_iff_exp_le hε, one_div, Real.log_inv, div_le_iff₀ hdlog]
   constructor <;> intro h <;> linarith
 
-/-- **Theorem 1 (`thm:sample_complexity`)**: for distinct full-support
+/-- **Theorem 1 (`main.tex:87-94`, Eq. `(7)`)**: for distinct full-support
 distributions $P \ne Q$ on a finite alphabet $X$ and any target error rate $\epsilon > 0$, whenever
 $N \ge \frac{\log(1/\epsilon)}{D_{\mathrm{JS}}(P, Q)\,\log 2}$, the Bayes probability of error of
 `llrClassifier P Q` satisfies $p_e^{(N)} \le \epsilon$. (Here $P \ne Q$ makes the paper's positive

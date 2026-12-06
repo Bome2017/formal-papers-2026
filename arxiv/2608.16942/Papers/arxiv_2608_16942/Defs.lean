@@ -78,26 +78,26 @@ Gabriel Istrate's paper *"On the Cauchy-Hamel Continuity of Real Functions"* (`a
   - Hamel coordinates and $S_{n,\mathcal{B}}$: `hamelCoord`, `hamelSupp`, `hamelSuppCard`,
     `hamelBoundedSupp`, `iUnion_ge_one_hamelBoundedSupp`.
   - Rational lines and segments: `ratLine`, `ratSeg`.
-  - Darboux, strongly Darboux, and class $\mathcal{U}$ (`\label{def:U}`): `IsDarboux`,
+  - Darboux, strongly Darboux, and class $\mathcal{U}$ (Definition 2.8): `IsDarboux`,
     `IsStronglyDarboux`, `IsUnifLimDarboux`.
-  - Baire's continuity theorem (`\label{thm:baire-continuity}`): `baire_continuity_real`.
+  - Baire's continuity theorem (Theorem 2.9): `baire_continuity_real`.
   - $Q$-spaces and $Q$-set spaces: `IsQSpace`, `isQSpace_iff_forall_isGδ`, `IsQSetSpace`.
   - Forward differences $\Delta_h^n$: reused directly via `Δ_[h]^[n]`.
 * `s03_candidates.tex`:
   - Candidate properties: `IsSymmetricAt`, `IsLocallyAlmostContinuous`,
     `IsLocallyAlmostQuasicontinuous`, `IsGraphContinuous`.
-  - $\mathbb{Q}$-continuity (`\label{def:qcont}`) and bilateral $\mathbb{Q}$-continuity
-    (`\label{def:bilateral}`): `IsLeftQContinuousAt`, `IsRightQContinuousAt`, `IsQContinuousAt`,
+  - $\mathbb{Q}$-continuity (Definition 3.5) and bilateral $\mathbb{Q}$-continuity
+    (Definition 3.7): `IsLeftQContinuousAt`, `IsRightQContinuousAt`, `IsQContinuousAt`,
     `IsQContinuous`, `IsBilaterallyQContinuousAt`, `IsBilaterallyQContinuous`.
   - Algebraic closure and additive examples: `.add`, `.smul`, `.mul` for the
     $\mathbb{Q}$-continuity predicates, `addMonoidHom_isQContinuous`.
-  - Topologies $\tau_{\mathcal{H}}$ and $\tau_{\mathbb{Q}}$ (`\label{def:tauq}`):
+  - Topologies $\tau_{\mathcal{H}}$ and $\tau_{\mathbb{Q}}$ (Definition 3.12):
     `tauH`, `tauQ`, `IsTauHContinuous`, `IsTauQContinuous`.
 * `first_results.tex`:
-  - `\label{lemma:4.3}`: `addMonoidHom_isTauQContinuous`.
+  - Lemma 4.3: `addMonoidHom_isTauQContinuous`.
   - $\tau_{\mathcal{H}}$-continuity implies $\tau_{\mathbb{Q}}$-continuity: `tauQ_le_tauH`,
     `IsTauHContinuous.isTauQContinuous`.
-  - `\label{thm:inclusions}`: `IsBilaterallyQContinuous.isQContinuous`,
+  - Theorem 4.4: `IsBilaterallyQContinuous.isQContinuous`,
     `IsQContinuous.isTauQContinuous`.
   - Preopenness of $\tau_{\mathbb{Q}}$-open sets and local almost continuity:
     `isPreopen_of_isOpen_tauQ`, `IsTauQContinuous.isLocallyAlmostContinuous`.
@@ -106,7 +106,7 @@ Gabriel Istrate's paper *"On the Cauchy-Hamel Continuity of Real Functions"* (`a
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_16942
 
@@ -119,6 +119,7 @@ section SymmetrickAdditive
 
 /-- A function `F : (Fin k → ℝ) → ℝ` is *symmetric $k$-additive* if it is additive in each
 coordinate separately and invariant under all coordinate permutations. -/
+@[expose]
 def IsSymmetrickAdditive {k : ℕ} (F : (Fin k → ℝ) → ℝ) : Prop :=
   GroupPolynomial.IsMultiadditive F ∧ ∀ (σ : Equiv.Perm (Fin k)) v, F (v ∘ σ) = F v
 
@@ -156,6 +157,7 @@ section HamelCoordinates
 variable {ι : Type*} (B : Module.Basis ι ℚ ℝ)
 
 /-- The rational coordinate `π_{B, b}(x)` of `x : ℝ` with respect to a Hamel basis `B`. -/
+@[expose]
 noncomputable def hamelCoord (b : ι) (x : ℝ) : ℚ := B.repr x b
 
 theorem hamelCoord_def (b : ι) (x : ℝ) : hamelCoord B b x = B.repr x b := rfl
@@ -177,12 +179,14 @@ theorem hamelCoord_basis_ne {b b' : ι} (h : b' ≠ b) : hamelCoord B b' (B b) =
   simp [hamelCoord, Module.Basis.repr_self, h.symm]
 
 /-- Viewing the `b`-th Hamel coordinate as a real-valued additive homomorphism `ℝ →+ ℝ`. -/
+@[expose]
 noncomputable def hamelCoordAddMonoidHom (b : ι) : ℝ →+ ℝ where
   toFun x := (hamelCoord B b x : ℝ)
   map_zero' := by simp
   map_add' x y := by simp [Rat.cast_add]
 
 /-- The finite support `Supp_B(x)` of `x : ℝ` in the Hamel basis `B`. -/
+@[expose]
 noncomputable def hamelSupp (x : ℝ) : Finset ι := (B.repr x).support
 
 theorem hamelSupp_def (x : ℝ) : hamelSupp B x = (B.repr x).support := rfl
@@ -216,6 +220,7 @@ theorem hamelSupp_rat_smul_of_ne_zero {q : ℚ} (hq : q ≠ 0) (x : ℝ) :
     hamelSupp B ((q : ℝ) * x) = hamelSupp B x := by ext b; simp [mem_hamelSupp, hq]
 
 /-- The cardinality `s_B(x) = |Supp_B(x)|` of the Hamel support of `x : ℝ`. -/
+@[expose]
 noncomputable def hamelSuppCard (x : ℝ) : ℕ := (hamelSupp B x).card
 
 theorem hamelSuppCard_def (x : ℝ) : hamelSuppCard B x = (hamelSupp B x).card := rfl
@@ -225,6 +230,7 @@ theorem hamelSuppCard_def (x : ℝ) : hamelSuppCard B x = (hamelSupp B x).card :
   simp [hamelSuppCard]
 
 /-- The bounded-support Hamel stratum `S_{n, B} = {x : ℝ | s_B(x) ≤ n}`. -/
+@[expose]
 def hamelBoundedSupp (n : ℕ) : Set ℝ := {x : ℝ | hamelSuppCard B x ≤ n}
 
 theorem hamelBoundedSupp_def (n : ℕ) :
@@ -249,6 +255,7 @@ end HamelCoordinates
 section RationalLines
 
 /-- The rational affine line `L(x, y) = {q * x + (1 - q) * y | q ∈ ℚ}` through `x, y : ℝ`. -/
+@[expose]
 def ratLine (x y : ℝ) : Set ℝ :=
   {t : ℝ | ∃ q : ℚ, t = (q : ℝ) * x + (1 - (q : ℝ)) * y}
 
@@ -258,6 +265,7 @@ theorem ratLine_def (x y : ℝ) :
     t ∈ ratLine x y ↔ ∃ q : ℚ, t = (q : ℝ) * x + (1 - (q : ℝ)) * y := Iff.rfl
 
 /-- The rational affine segment `S(x, y) = {q * x + (1 - q) * y | q ∈ ℚ ∩ [0, 1]}`. -/
+@[expose]
 def ratSeg (x y : ℝ) : Set ℝ :=
   {t : ℝ | ∃ q : ℚ, 0 ≤ q ∧ q ≤ 1 ∧ t = (q : ℝ) * x + (1 - (q : ℝ)) * y}
 
@@ -388,6 +396,7 @@ section DarbouxAndBaire
 
 /-- A function `f : ℝ → ℝ` is *Darboux* if it satisfies the intermediate-value property on
 `Set.univ`. -/
+@[expose]
 def IsDarboux (f : ℝ → ℝ) : Prop := Real.IsDarbouxOn f Set.univ
 
 theorem isDarboux_def (f : ℝ → ℝ) : IsDarboux f = Real.IsDarbouxOn f Set.univ := rfl
@@ -413,6 +422,7 @@ theorem continuous_isDarboux {f : ℝ → ℝ} (hf : Continuous f) : IsDarboux f
 
 /-- A function `f : ℝ → ℝ` is *strongly Darboux* if `f '' I = Set.univ` for every nondegenerate
 interval `I : Set ℝ`. -/
+@[expose]
 def IsStronglyDarboux (f : ℝ → ℝ) : Prop :=
   ∀ I : Set ℝ, I.OrdConnected → (∃ a ∈ I, ∃ b ∈ I, a < b) → f '' I = Set.univ
 
@@ -452,6 +462,7 @@ theorem IsStronglyDarboux.isDarboux {f : ℝ → ℝ} (hf : IsStronglyDarboux f)
 
 /-- The class $\mathcal{U}$ of functions `ℝ → ℝ` that are uniform limits of sequences of Darboux
 functions. -/
+@[expose]
 def IsUnifLimDarboux (f : ℝ → ℝ) : Prop :=
   ∃ g : ℕ → ℝ → ℝ, (∀ n, IsDarboux (g n)) ∧ TendstoUniformly g f Filter.atTop
 
@@ -485,6 +496,7 @@ end DarbouxAndBaire
 section QSpaces
 
 /-- A topological space `X` is a *$Q$-space* if every subset of `X` is an $F_\sigma$ set. -/
+@[expose]
 def IsQSpace (X : Type*) [TopologicalSpace X] : Prop :=
   ∀ A : Set X, ∃ F : ℕ → Set X, (∀ n, IsClosed (F n)) ∧ A = ⋃ n, F n
 
@@ -540,6 +552,7 @@ theorem isQSpace_iff_forall_isGδ (X : Type*) [TopologicalSpace X] :
 
 /-- A topological space `X` is a *$Q$-set space* if it is a $Q$-space that is not
 $\sigma$-discrete (`¬ TopologicalSpace.IsSigmaDiscreteSubspace (Set.univ : Set X)`). -/
+@[expose]
 def IsQSetSpace (X : Type*) [TopologicalSpace X] : Prop :=
   IsQSpace X ∧ ¬ TopologicalSpace.IsSigmaDiscreteSubspace (Set.univ : Set X)
 
@@ -558,6 +571,7 @@ section CandidateNotions
 
 /-- A function `f : ℝ → ℝ` is *symmetric at `x`* if
 `f (x + h) + f (x - h) - 2 * f x → 0` as `h → 0` along `𝓝[≠] 0`. -/
+@[expose]
 def IsSymmetricAt (f : ℝ → ℝ) (x : ℝ) : Prop :=
   Filter.Tendsto (fun h : ℝ ↦ f (x + h) + f (x - h) - 2 * f x) (𝓝[≠] 0) (𝓝 0)
 
@@ -603,6 +617,7 @@ theorem addMonoidHom_isSymmetricAt (H : ℝ →+ ℝ) (x : ℝ) : IsSymmetricAt 
 
 /-- A function `f : ℝ → ℝ` is *locally almost continuous* if for every `x : ℝ` and every
 neighborhood `V ∈ 𝓝 (f x)`, `x ∈ interior (closure (f ⁻¹' V))`. -/
+@[expose]
 def IsLocallyAlmostContinuous (f : ℝ → ℝ) : Prop :=
   ∀ x : ℝ, ∀ V ∈ 𝓝 (f x), x ∈ interior (closure (f ⁻¹' V))
 
@@ -627,6 +642,7 @@ theorem continuous_isLocallyAlmostContinuous {f : ℝ → ℝ} (hf : Continuous 
 
 /-- A function `f : ℝ → ℝ` is *locally almost quasicontinuous* if for every `x : ℝ` and every
 neighborhood `V ∈ 𝓝 (f x)`, `x ∈ closure (interior (closure (f ⁻¹' V)))`. -/
+@[expose]
 def IsLocallyAlmostQuasicontinuous (f : ℝ → ℝ) : Prop :=
   ∀ x : ℝ, ∀ V ∈ 𝓝 (f x), x ∈ closure (interior (closure (f ⁻¹' V)))
 
@@ -651,6 +667,7 @@ theorem IsLocallyAlmostContinuous.isLocallyAlmostQuasicontinuous {f : ℝ → �
 
 /-- A function `f : ℝ → ℝ` is *graph continuous* if the closure of its graph in `ℝ × ℝ` contains
 the graph of some continuous function `g : ℝ → ℝ`. -/
+@[expose]
 def IsGraphContinuous (f : ℝ → ℝ) : Prop :=
   ∃ g : ℝ → ℝ, Continuous g ∧ {p : ℝ × ℝ | p.2 = g p.1} ⊆ closure {p : ℝ × ℝ | p.2 = f p.1}
 
@@ -698,6 +715,7 @@ private lemma continuousOn_Icc_iff_subtype {y z : ℝ} (hyz : y ≤ z) {f : ℝ 
 /-- A function `f : ℝ → ℝ` is *$\mathbb{Q}$-continuous at `x` from the left* if there exists
 `ε > 0` such that for every `x - ε < y < z ≤ x`, `f|_{S(y,z)}` extends continuously to
 `[y, z]`. -/
+@[expose]
 def IsLeftQContinuousAt (f : ℝ → ℝ) (x : ℝ) : Prop :=
   ∃ ε : ℝ, 0 < ε ∧ ∀ y z : ℝ, x - ε < y → y < z → z ≤ x →
     ∃ g : ℝ → ℝ, ContinuousOn g (Set.Icc y z) ∧ ∀ t ∈ ratSeg y z, g t = f t
@@ -729,6 +747,7 @@ theorem isLeftQContinuousAt_iff_subtype {f : ℝ → ℝ} {x : ℝ} :
 /-- A function `f : ℝ → ℝ` is *$\mathbb{Q}$-continuous at `x` from the right* if there exists
 `ε > 0` such that for every `x ≤ y < z < x + ε`, `f|_{S(y,z)}` extends continuously to
 `[y, z]`. -/
+@[expose]
 def IsRightQContinuousAt (f : ℝ → ℝ) (x : ℝ) : Prop :=
   ∃ ε : ℝ, 0 < ε ∧ ∀ y z : ℝ, x ≤ y → y < z → z < x + ε →
     ∃ g : ℝ → ℝ, ContinuousOn g (Set.Icc y z) ∧ ∀ t ∈ ratSeg y z, g t = f t
@@ -759,6 +778,7 @@ theorem isRightQContinuousAt_iff_subtype {f : ℝ → ℝ} {x : ℝ} :
 
 /-- A function `f : ℝ → ℝ` is *$\mathbb{Q}$-continuous at `x`* if it is both left and right
 $\mathbb{Q}$-continuous at `x`. -/
+@[expose]
 def IsQContinuousAt (f : ℝ → ℝ) (x : ℝ) : Prop :=
   IsLeftQContinuousAt f x ∧ IsRightQContinuousAt f x
 
@@ -769,6 +789,7 @@ theorem isQContinuousAt_def (f : ℝ → ℝ) (x : ℝ) :
 
 /-- A function `f : ℝ → ℝ` is *$\mathbb{Q}$-continuous* if it is $\mathbb{Q}$-continuous at
 every point `x : ℝ`. -/
+@[expose]
 def IsQContinuous (f : ℝ → ℝ) : Prop := ∀ x : ℝ, IsQContinuousAt f x
 
 theorem isQContinuous_def (f : ℝ → ℝ) : IsQContinuous f = (∀ x : ℝ, IsQContinuousAt f x) := rfl
@@ -778,6 +799,7 @@ theorem isQContinuous_def (f : ℝ → ℝ) : IsQContinuous f = (∀ x : ℝ, Is
 /-- A function `f : ℝ → ℝ` is *bilaterally $\mathbb{Q}$-continuous at `x`* if there exists
 `ε > 0` such that for every `x - ε ≤ y < z ≤ x + ε`, `f|_{S(y,z)}` extends continuously to
 `[y, z]`. -/
+@[expose]
 def IsBilaterallyQContinuousAt (f : ℝ → ℝ) (x : ℝ) : Prop :=
   ∃ ε : ℝ, 0 < ε ∧ ∀ y z : ℝ, x - ε ≤ y → y < z → z ≤ x + ε →
     ∃ g : ℝ → ℝ, ContinuousOn g (Set.Icc y z) ∧ ∀ t ∈ ratSeg y z, g t = f t
@@ -808,6 +830,7 @@ theorem isBilaterallyQContinuousAt_iff_subtype {f : ℝ → ℝ} {x : ℝ} :
 
 /-- A function `f : ℝ → ℝ` is *bilaterally $\mathbb{Q}$-continuous* if it is bilaterally
 $\mathbb{Q}$-continuous at every point `x : ℝ`. -/
+@[expose]
 def IsBilaterallyQContinuous (f : ℝ → ℝ) : Prop := ∀ x : ℝ, IsBilaterallyQContinuousAt f x
 
 theorem isBilaterallyQContinuous_def (f : ℝ → ℝ) :
@@ -947,7 +970,7 @@ section Topologies
 
 /-- The additive-generated topology $\tau_{\mathcal{H}}$ on `ℝ`: the coarsest topology making
 every additive homomorphism `H : ℝ →+ ℝ` continuous into Euclidean `ℝ`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def tauH : TopologicalSpace ℝ :=
   ⨅ H : ℝ →+ ℝ, TopologicalSpace.induced H inferInstance
 
@@ -1050,7 +1073,7 @@ theorem mem_nhds_tauH_zero_iff {U : Set ℝ} :
 /-- The topology $\tau_{\mathbb{Q}}$ on `ℝ`: a set `U` is $\tau_{\mathbb{Q}}$-open iff for every
 `a ∈ U` and every nonzero direction `x ≠ 0`, there is `ε > 0` such that `a + q * x ∈ U` for all
 rationals `0 < q < ε`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def tauQ : TopologicalSpace ℝ where
   IsOpen U := ∀ a ∈ U, ∀ x : ℝ, x ≠ 0 →
     ∃ ε : ℝ, 0 < ε ∧ ∀ q : ℚ, 0 < (q : ℝ) → (q : ℝ) < ε → a + (q : ℝ) * x ∈ U
@@ -1119,6 +1142,7 @@ noncomputable def homeomorphTauQMul {r : ℝ} (hr : r ≠ 0) : @Homeomorph ℝ �
 
 /-- A function `f : ℝ → ℝ` is *$\tau_{\mathbb{Q}}$-continuous* if it is continuous as a map
 `(ℝ, tauQ) → (ℝ, τ_std)`. -/
+@[expose]
 def IsTauQContinuous (f : ℝ → ℝ) : Prop := @Continuous ℝ ℝ tauQ inferInstance f
 
 theorem isTauQContinuous_def (f : ℝ → ℝ) :
@@ -1132,6 +1156,7 @@ theorem isTauQContinuous_iff_isOpen {f : ℝ → ℝ} :
 
 /-- A function `f : ℝ → ℝ` is *$\tau_{\mathcal{H}}$-continuous* if it is continuous as a map
 `(ℝ, tauH) → (ℝ, τ_std)`. -/
+@[expose]
 def IsTauHContinuous (f : ℝ → ℝ) : Prop := @Continuous ℝ ℝ tauH inferInstance f
 
 theorem isTauHContinuous_def (f : ℝ → ℝ) :

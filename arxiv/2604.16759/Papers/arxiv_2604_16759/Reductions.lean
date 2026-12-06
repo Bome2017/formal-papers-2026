@@ -18,21 +18,21 @@ public import «Papers».arxiv_2604_16759.GameUtils
 This module formalizes Lemma 3.1 (`redrule`) from Section 3 (`reduce.tex`) of *A Weak Solution
 of Inverse Treblecross* (`arXiv:2604.16759v2`), establishing structural `PGame.Relabelling` and
 Conway equivalence for all six board-shortening templates:
-- `[X 1 X w] = [X w]` (`relabelling_X1X_append`),
-- `[w X 1 X] = [w X]` (`relabelling_append_X1X`),
-- `[w X 1 X v] = [w X] \oplus [X v]` (`relabelling_append_X1X_append`),
-- `[X X 1 w] = [w]` (`relabelling_XX1_append`),
-- `[w 1 X X] = [w]` (`relabelling_append_1XX`),
-- `[w 1 X X 1 v] = [w] \oplus [v]` (`relabelling_append_1XX1_append`).
+- `[X 1 X w] = [X w]` (`relabellingX1XAppend`),
+- `[w X 1 X] = [w X]` (`relabellingAppendX1X`),
+- `[w X 1 X v] = [w X] \oplus [X v]` (`relabellingAppendX1XAppend`),
+- `[X X 1 w] = [w]` (`relabellingXX1Append`),
+- `[w 1 X X] = [w]` (`relabellingAppend1XX`),
+- `[w 1 X X 1 v] = [w] \oplus [v]` (`relabellingAppend1XX1Append`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2604.16759».relabelling_X1X_append`,
-  `Papers.«arxiv-2604.16759».relabelling_append_X1X`,
-  `Papers.«arxiv-2604.16759».relabelling_append_X1X_append`,
-  `Papers.«arxiv-2604.16759».relabelling_XX1_append`,
-  `Papers.«arxiv-2604.16759».relabelling_append_1XX`,
-  `Papers.«arxiv-2604.16759».relabelling_append_1XX1_append`: structural relabellings.
+- `Papers.«arxiv-2604.16759».relabellingX1XAppend`,
+  `Papers.«arxiv-2604.16759».relabellingAppendX1X`,
+  `Papers.«arxiv-2604.16759».relabellingAppendX1XAppend`,
+  `Papers.«arxiv-2604.16759».relabellingXX1Append`,
+  `Papers.«arxiv-2604.16759».relabellingAppend1XX`,
+  `Papers.«arxiv-2604.16759».relabellingAppend1XX1Append`: structural relabellings.
 - `Papers.«arxiv-2604.16759».lemma_3_1`: bundled Conway equivalences for Lemma 3.1 (`redrule`).
 
 ## Source correspondence
@@ -114,10 +114,10 @@ private def moveEquiv_X1X_append (w : Board) :
     apply Subtype.ext; apply Fin.ext; dsimp [mkLegalMove]; omega
 
 /-- **Lemma 3.1 (1)** (`redrule`): `[X 1 X w] ≃ᵣ [X w]`. -/
-noncomputable def relabelling_X1X_append (w : Board) :
+noncomputable def relabellingX1XAppend (w : Board) :
     PGame.Relabelling (treblecrossGame ([true, false, true] ++ w))
       (treblecrossGame ([true] ++ w)) :=
-  relabelling_of_moveEquiv (fun b ↦ [true, false, true] ++ b) (fun b ↦ [true] ++ b)
+  relabellingOfMoveEquiv (fun b ↦ [true, false, true] ++ b) (fun b ↦ [true] ++ b)
     moveEquiv_X1X_append
     (fun b m ↦ by
       have h3 := move_X1X_ge_three m
@@ -136,16 +136,16 @@ noncomputable def relabelling_X1X_append (w : Board) :
       · rfl) w
 
 /-- **Lemma 3.1 (2)** (`redrule`): `[w X 1 X] ≃ᵣ [w X]`. -/
-noncomputable def relabelling_append_X1X (w : Board) :
+noncomputable def relabellingAppendX1X (w : Board) :
     PGame.Relabelling (treblecrossGame (w ++ [true, false, true]))
       (treblecrossGame (w ++ [true])) := by
   have hrev1 : (w ++ [true, false, true]).reverse = [true, false, true] ++ w.reverse := by simp
   have hrev2 : (w ++ [true]).reverse = [true] ++ w.reverse := by simp
-  refine (relabelling_reverse (w ++ [true, false, true])).symm.trans ?_
+  refine (relabellingReverse (w ++ [true, false, true])).symm.trans ?_
   rw [hrev1]
-  refine (relabelling_X1X_append w.reverse).trans ?_
+  refine (relabellingX1XAppend w.reverse).trans ?_
   rw [← hrev2]
-  exact relabelling_reverse (w ++ [true])
+  exact relabellingReverse (w ++ [true])
 
 private theorem move_append_X1X_append_cases {w v : Board}
     (m : LegalMove (w ++ [true, false, true] ++ v)) :
@@ -295,11 +295,11 @@ private def moveEquiv_append_X1X_append (w v : Board)
       congr 1; apply Subtype.ext; apply Fin.ext; dsimp [mkLegalMove]; omega
 
 /-- **Lemma 3.1 (3)** (`redrule`): `[w X 1 X v] ≃ᵣ [w X] + [X v]`. -/
-noncomputable def relabelling_append_X1X_append {w v : Board}
+noncomputable def relabellingAppendX1XAppend {w v : Board}
     (hv : IsValidBoard (w ++ [true, false, true] ++ v)) :
     PGame.Relabelling (treblecrossGame (w ++ [true, false, true] ++ v))
       (treblecrossGame (w ++ [true]) + treblecrossGame ([true] ++ v)) :=
-  relabelling_add_of_moveEquiv_valid
+  relabellingAddOfMoveEquivValid
     (fun a b ↦ a ++ [true, false, true] ++ b) (fun a ↦ a ++ [true]) (fun b ↦ [true] ++ b)
     moveEquiv_append_X1X_append
     (fun a b hvab m m₁ hem ↦ by
@@ -405,9 +405,9 @@ private def moveEquiv_XX1_append (w : Board) :
     apply Subtype.ext; apply Fin.ext; dsimp [mkLegalMove]; omega
 
 /-- **Lemma 3.1 (4)** (`redrule`): `[X X 1 w] ≃ᵣ [w]`. -/
-noncomputable def relabelling_XX1_append (w : Board) :
+noncomputable def relabellingXX1Append (w : Board) :
     PGame.Relabelling (treblecrossGame ([true, true, false] ++ w)) (treblecrossGame w) :=
-  relabelling_of_moveEquiv (fun b ↦ [true, true, false] ++ b) id
+  relabellingOfMoveEquiv (fun b ↦ [true, true, false] ++ b) id
     moveEquiv_XX1_append
     (fun b m ↦ by
       have h3 := move_XX1_ge_three m
@@ -426,12 +426,12 @@ noncomputable def relabelling_XX1_append (w : Board) :
       · rfl) w
 
 /-- **Lemma 3.1 (5)** (`redrule`): `[w 1 X X] ≃ᵣ [w]`. -/
-noncomputable def relabelling_append_1XX (w : Board) :
+noncomputable def relabellingAppend1XX (w : Board) :
     PGame.Relabelling (treblecrossGame (w ++ [false, true, true])) (treblecrossGame w) := by
   have hrev1 : (w ++ [false, true, true]).reverse = [true, true, false] ++ w.reverse := by simp
-  refine (relabelling_reverse (w ++ [false, true, true])).symm.trans ?_
+  refine (relabellingReverse (w ++ [false, true, true])).symm.trans ?_
   rw [hrev1]
-  exact (relabelling_XX1_append w.reverse).trans (relabelling_reverse w)
+  exact (relabellingXX1Append w.reverse).trans (relabellingReverse w)
 
 private theorem move_append_1XX1_append_cases {w v : Board}
     (m : LegalMove (w ++ [false, true, true, false] ++ v)) :
@@ -561,11 +561,11 @@ private def moveEquiv_append_1XX1_append (w v : Board)
       congr 1; apply Subtype.ext; apply Fin.ext; dsimp [mkLegalMove]; omega
 
 /-- **Lemma 3.1 (6)** (`redrule`): `[w 1 X X 1 v] ≃ᵣ [w] + [v]`. -/
-noncomputable def relabelling_append_1XX1_append {w v : Board}
+noncomputable def relabellingAppend1XX1Append {w v : Board}
     (hv : IsValidBoard (w ++ [false, true, true, false] ++ v)) :
     PGame.Relabelling (treblecrossGame (w ++ [false, true, true, false] ++ v))
       (treblecrossGame w + treblecrossGame v) :=
-  relabelling_add_of_moveEquiv_valid
+  relabellingAddOfMoveEquivValid
     (fun a b ↦ a ++ [false, true, true, false] ++ b) id id
     moveEquiv_append_1XX1_append
     (fun a b hvab m m₁ hem ↦ by
@@ -633,11 +633,11 @@ theorem lemma_3_1 :
     (∀ w v, IsValidBoard (w ++ [false, true, true, false] ++ v) →
       (treblecrossGame (w ++ [false, true, true, false] ++ v)).Equiv
         (treblecrossGame w + treblecrossGame v)) :=
-  ⟨fun w ↦ (relabelling_X1X_append w).equiv,
-   fun w ↦ (relabelling_append_X1X w).equiv,
-   fun _ _ hv ↦ (relabelling_append_X1X_append hv).equiv,
-   fun w ↦ (relabelling_XX1_append w).equiv,
-   fun w ↦ (relabelling_append_1XX w).equiv,
-   fun _ _ hv ↦ (relabelling_append_1XX1_append hv).equiv⟩
+  ⟨fun w ↦ (relabellingX1XAppend w).equiv,
+   fun w ↦ (relabellingAppendX1X w).equiv,
+   fun _ _ hv ↦ (relabellingAppendX1XAppend hv).equiv,
+   fun w ↦ (relabellingXX1Append w).equiv,
+   fun w ↦ (relabellingAppend1XX w).equiv,
+   fun _ _ hv ↦ (relabellingAppend1XX1Append hv).equiv⟩
 
 end Papers.arxiv_2604_16759

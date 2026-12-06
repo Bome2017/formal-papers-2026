@@ -16,7 +16,7 @@ public import Papers.arxiv_2604_17686.BatchedControl
 
 This module formalizes the finite geometric-series estimates, the per-batch tracking error bound,
 the expected tracking cost bound for Term $(B)$, and the main $\mathcal{O}(\sqrt{T})$ expected
-steady-state regret theorem for Algorithm 1 (`arXiv:2604.17686v1`, Section IV, Theorem 6, and
+steady-state regret theorem for Algorithm 1 (`arXiv:2604.17686v1`, Section IV, Theorem 8, and
 Appendix C).
 
 ## Main declarations
@@ -36,29 +36,38 @@ Appendix C).
 
 ## Source correspondence
 
-* `\eqref{eq:batched-regret-decomp}` and `\eqref{eq:termB-expansion}` (`arXiv:2604.17686v1`,
-  Section IV and Appendix C): `cumulativeCost_sub_eq_batched_add_rem`,
-  `expected_tracking_cost_le`.
-* `\label{thm:regret-bd-batch-algo}` (`arXiv:2604.17686v1`, Section IV, Theorem 6, and
-  Appendix C): `regretComplexityFactor`, `batchLearningRate`,
+* Section IV, Eq. (8) (`root.tex:399-408`) and Appendix C, Eq. (12) (`root.tex:645-647`,
+  `arXiv:2604.17686v1`): `cumulativeCost_sub_eq_batched_add_rem`, `expected_tracking_cost_le`.
+* Section IV, Theorem 8 (`root.tex:378-389`) and Appendix C (`root.tex:623-778`,
+  `arXiv:2604.17686v1`): `regretComplexityFactor`, `batchLearningRate`,
   `expected_batched_control_regret_le`, `expected_batched_control_regret_le_sqrtT`,
   `expected_batched_control_regret_le_sqrtT_of_gradient_bound`,
   `expected_batched_control_regret_le_rebalanced`.
 
 ## Formalization Notes
 
-* Statement discrepancy in Theorem 6 (`\label{thm:regret-bd-batch-algo}`, `arXiv:2604.17686v1`):
-  propagating the $\ell_\infty$ diameter $2 \bar D$ of the feasible set $\mathcal{Z} \subseteq
-  [-\bar D, \bar D]^N$ into Term $(A)$ yields $\mathbb{E}[\langle \sigma, z^\star - z^1 \rangle]
-  \le 2 \bar D N / \eta$ rather than $\bar D N / \eta$. Consequently, with the paper's learning
-  rate $\eta = (5 L \sqrt{2 N T C})^{-1}$ (where $C = 1 - \ln(2\kappa)/\ln(1-\gamma) +
+* Statement discrepancy in Theorem 8 (`root.tex:378-389`) and Appendix C Term $(A)$
+  (`root.tex:625, 637-639`, `arXiv:2604.17686v1`): propagating the $\ell_\infty$ diameter
+  $2 \bar D$ of the feasible set $\mathcal{Z} \subseteq [-\bar D, \bar D]^N$ into Term $(A)$
+  yields $\mathbb{E}[\langle \sigma, z^\star - z^1 \rangle] \le 2 \bar D N / \eta$ rather than
+  $\bar D N / \eta$. Consequently, with the paper's learning rate
+  $\eta = (5 L \sqrt{2 N T C})^{-1}$ (where $C = 1 - \ln(2\kappa)/\ln(1-\gamma) +
   8\kappa^3/\gamma^2$), the leading $\sqrt{T}$ coefficient is $5 + 10 = 15$
   (`expected_batched_control_regret_le_sqrtT`), while re-balancing with
   $\eta' = (5 L \sqrt{N T C})^{-1}$ gives $20 N L \bar D \sqrt{N T C}$
   (`expected_batched_control_regret_le_rebalanced`).
+* Assumption 5 vs. Appendix C Lipschitz scaling (`root.tex:293-296, 639, 644-647`): under literal
+  Assumption 5 ($\|\nabla f_t(x)\| \le L D$ on $\|x\| \le D$), the effective Lipschitz constant on
+  $\overline{B}(0, \bar D)$ is $L \bar D$
+  (`expected_batched_control_regret_le_sqrtT_of_gradient_bound`, assuming `0 < \bar D`), whereas
+  Appendix C uses $L$-Lipschitzness on $\overline{B}(0, \bar D)$
+  (`expected_batched_control_regret_le_sqrtT`).
+* Domain guard $\gamma < 1$: Definition 2 (`root.tex:242-256`) states $\gamma \in (0, 1]$, while
+  $H$ and $C(\gamma, \kappa)$ in Theorem 8 require $\gamma < 1$ so $\ln(1 - \gamma)$ in the
+  denominator is defined. See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_17686
 
@@ -107,7 +116,7 @@ theorem sum_succ_mul_pow_le_inv_sq {ν : ℝ} (hν0 : 0 ≤ ν) (hν1 : ν < 1) 
 
 end GeomSeries
 
-/-! ### Pointwise and expected tracking error bounds (`\eqref{eq:termB-expansion}`) -/
+/-! ### Pointwise and expected tracking error bounds (Appendix C, Eq. (12)) -/
 
 section TrackingBound
 
@@ -381,7 +390,7 @@ private lemma measurable_comp_closedBall_of_lip {Ω : Type*} [MeasurableSpace Ω
     hu_meas.subtype_mk
   exact hcont.measurable.comp hu_sub
 
-/-- Batched cumulative regret decomposition (`\eqref{eq:batched-regret-decomp}`), extended to
+/-- Batched cumulative regret decomposition (Section IV, Eq. (8), `root.tex:399-408`), extended to
 arbitrary horizon `T = (T / H) * H + (T % H)`: the cumulative cost difference against `zStar` splits
 into the batched FTPL regret Term $(A)$, the intra-batch tracking error Term $(B)$, and a residual
 tail over the final incomplete batch of length `T % H < H`. -/
@@ -743,8 +752,8 @@ theorem expected_tracking_cost_le {A : Matrix (Fin N) (Fin N) ℝ} {B : Matrix (
           ring
 
 /-- Complexity constant $C(\gamma, \kappa) = 1 - \frac{\ln(2 \kappa)}{\ln(1 - \gamma)} +
-\frac{8 \kappa^3}{\gamma^2}$ appearing in Theorem 6 (`thm:regret-bd-batch-algo`). -/
-noncomputable def regretComplexityFactor (γ κ : ℝ) : ℝ :=
+\frac{8 \kappa^3}{\gamma^2}$ appearing in Theorem 8 (`root.tex:378-389`). -/
+@[expose] noncomputable def regretComplexityFactor (γ κ : ℝ) : ℝ :=
   1 - Real.log (2 * κ) / Real.log (1 - γ) + 8 * κ ^ 3 / γ ^ 2
 
 /-- Definitional unfolding of `regretComplexityFactor`. -/
@@ -767,9 +776,9 @@ theorem regretComplexityFactor_pos {γ κ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1)
   linarith
 
 /-- Learning rate $\eta = \left(5 L \sqrt{2 N T \left(1 - \frac{\ln(2 \kappa)}{\ln(1 - \gamma)} +
-\frac{8 \kappa^3}{\gamma^2}\right)}\right)^{-1}$ specified in Theorem 6
-(`thm:regret-bd-batch-algo`). -/
-noncomputable def batchLearningRate (L : ℝ) (N T : ℕ) (γ κ : ℝ) : ℝ :=
+\frac{8 \kappa^3}{\gamma^2}\right)}\right)^{-1}$ specified in Theorem 8
+(`root.tex:378-389`). -/
+@[expose] noncomputable def batchLearningRate (L : ℝ) (N T : ℕ) (γ κ : ℝ) : ℝ :=
   (5 * L * Real.sqrt (2 * (N : ℝ) * (T : ℝ) * regretComplexityFactor γ κ))⁻¹
 
 /-- Definitional unfolding of `batchLearningRate`. -/
@@ -1114,7 +1123,7 @@ private lemma expected_batched_control_regret_le_of_lead {A : Matrix (Fin N) (Fi
     · exact le_rfl
   linarith
 
-/-- Main $\mathcal{O}(\sqrt{T})$ regret theorem (`thm:regret-bd-batch-algo`, Theorem 6):
+/-- Main $\mathcal{O}(\sqrt{T})$ regret theorem (Theorem 8, `root.tex:378-389`):
 picking inputs according to Algorithm 1 with batch size $H = \mathrm{batchSizeOf}(\gamma, \kappa)$,
 learning rate $\eta = \mathrm{batchLearningRate}(L, N, T, \gamma, \kappa)$, and oracle accuracy
 $\varepsilon \le c_\varepsilon / T$ (`0 < T`, `0 < N`, `0 < L`, $\gamma \in (0, 1)$) guarantees
@@ -1181,8 +1190,8 @@ theorem expected_batched_control_regret_le_sqrtT {A : Matrix (Fin N) (Fin N) ℝ
     ring
   linarith
 
-/-- Differentiable gradient-bound form of Theorem 6 (`thm:regret-bd-batch-algo` under
-Assumption 3, `ass:grad_bound`): if each stage cost $f_t$ is differentiable on
+/-- Differentiable gradient-bound form of Theorem 8 (`root.tex:378-389`) under literal
+Assumption 5 (`root.tex:293-296`): if each stage cost $f_t$ is differentiable on
 $\overline{B}(0, \bar D)$ with $\|\nabla f_t(x)\| \le L \bar D$ (`0 < \bar D`), then $f_t$ is
 $(L \bar D)$-Lipschitz on $\overline{B}(0, \bar D)$ and Algorithm 1 achieves the
 $\mathcal{O}(\sqrt{T})$ steady-state regret bound with effective Lipschitz constant $L \bar D$. -/

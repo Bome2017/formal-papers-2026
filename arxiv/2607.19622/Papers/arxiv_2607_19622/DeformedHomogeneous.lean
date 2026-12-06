@@ -57,7 +57,7 @@ q)$.
   `jacksonDiff_deformedHomogeneous_first`, `formalJacksonDiff_formalDeformedHomogeneous`,
   `jacksonDiff_deformedHomogeneous_second_of_summable`, `jacksonDiff_deformedHomogeneous_second`,
   `jacksonDiff_iter_deformedHomogeneous_first_of_summable`,
-  `jacksonDiff_iter_deformedHomogeneous_first`,
+  `jacksonDiff_iter_deformedHomogeneous_first`, `formalDeformedHomogeneous_iter_diff_first`,
   `formalJacksonDiff_iter_formalDeformedHomogeneous`,
   `jacksonDiff_iter_deformedHomogeneous_second_of_summable`,
   `jacksonDiff_iter_deformedHomogeneous_second`.
@@ -69,14 +69,14 @@ q)$.
   `deformedHomogeneous_eq_qPochhammer_tsum`,
   `deformedHomogeneous_neg_eq_tsum`, and Proposition 1
   (`deformedHomogeneous_eq_deformedBasicHypergeom`, lines 294–310).
-* Section 3.3 (`main.tex` lines 365–467): Theorem 1 (`\label{conver}`, lines 371–391), Remark 1
+* Section 3.3 (`main.tex` lines 365–467): Theorem 1 (lines 371–391), Remark 1
   (`undeformedHomogeneous`, `undeformedHomogeneousPSeries`, lines 416–457), and Corollary 1
   (lines 459–466).
-* Section 3.4 (`main.tex` lines 468–570): Proposition 2 (lines 475–526).
+* Section 3.4 (`main.tex` lines 468–570): Proposition 2 (lines 475–526, Eq. (20) at line 506).
 
 ## Formalization Notes
 
-* In Theorem 1(2)(c) (`\label{conver}`, `main.tex` line 388) and Remark 1 (`main.tex` line 431) of
+* In Theorem 1(2)(c) (`main.tex` line 388) and Remark 1 (`main.tex` line 431) of
   `arXiv:2607.19622v1`, the divergence hypothesis $\alpha \notin \mathbb{N}_0$ for $\alpha \in
   \mathbb{C}$ overlooks the imaginary period $2 \pi i / \ln q$ of $\alpha \mapsto q^\alpha$: when
   $\alpha = n + 2 \pi i m / \ln q$ with $n \in \mathbb{N}_0$ and $m \in \mathbb{Z} \setminus \{0\}$,
@@ -88,7 +88,7 @@ q)$.
   radius of convergence (`deformedHomogeneousPSeries_radius_eq_zero_of_gt`).
 -/
 
-@[expose] public section
+public section
 
 open scoped PowerSeries NNReal
 
@@ -177,7 +177,7 @@ noncomputable def formalDeformedHomogeneous (α x u : ℂ) (q : ℝ) : ℂ⟦X�
 /-- Defining formula for `formalDeformedHomogeneous`. -/
 theorem formalDeformedHomogeneous_def (α x u : ℂ) (q : ℝ) :
     formalDeformedHomogeneous α x u q =
-      PowerSeries.mk fun k ↦ genQBinom (q : ℂ) α k * u ^ (k.choose 2) * x ^ (α - (k : ℂ)) := rfl
+      PowerSeries.mk fun k ↦ genQBinom (q : ℂ) α k * u ^ (k.choose 2) * x ^ (α - (k : ℂ)) := by rfl
 
 /-- Coefficient evaluation for `formalDeformedHomogeneous`. -/
 @[simp, grind =] theorem coeff_formalDeformedHomogeneous (α x u : ℂ) (q : ℝ) (k : ℕ) :
@@ -197,7 +197,7 @@ noncomputable def deformedHomogeneousTerm (α x y u : ℂ) (q : ℝ) (k : ℕ) :
 /-- Defining formula for `deformedHomogeneousTerm`. -/
 theorem deformedHomogeneousTerm_def (α x y u : ℂ) (q : ℝ) (k : ℕ) :
     deformedHomogeneousTerm α x y u q k =
-      genQBinom (q : ℂ) α k * u ^ (k.choose 2) * x ^ (α - (k : ℂ)) * y ^ k := rfl
+      genQBinom (q : ℂ) α k * u ^ (k.choose 2) * x ^ (α - (k : ℂ)) * y ^ k := by rfl
 
 /-- Relation between `deformedHomogeneousTerm` and `formalDeformedHomogeneous` coefficients. -/
 theorem deformedHomogeneousTerm_eq_coeff_mul_pow (α x y u : ℂ) (q : ℝ) (k : ℕ) :
@@ -220,7 +220,7 @@ noncomputable def deformedHomogeneous (α x y u : ℂ) (q : ℝ) : ℂ :=
 
 /-- Defining `tsum` formula for `deformedHomogeneous`. -/
 theorem deformedHomogeneous_def (α x y u : ℂ) (q : ℝ) :
-    deformedHomogeneous α x y u q = ∑' k : ℕ, deformedHomogeneousTerm α x y u q k := rfl
+    deformedHomogeneous α x y u q = ∑' k : ℕ, deformedHomogeneousTerm α x y u q k := by rfl
 
 /-- Initial value $\mathrm{R}_\alpha(x, 0; u \mid q) = x^\alpha$ at $y = 0$. -/
 @[simp, grind =] theorem deformedHomogeneous_zero_y (α x u : ℂ) (q : ℝ) :
@@ -238,7 +238,7 @@ theorem deformedHomogeneousPoly_def (n : ℕ) (x u : ℂ) (q : ℝ) :
     deformedHomogeneousPoly n x u q =
       ∑ k ∈ Finset.range (n + 1),
         Polynomial.C (QAnalogue.qBinom (q : ℂ) n k * u ^ (k.choose 2) * x ^ (n - k)) *
-          Polynomial.X ^ k := rfl
+          Polynomial.X ^ k := by rfl
 
 /-- Evaluation formula for `deformedHomogeneousPoly` at $y \in \mathbb{C}$. -/
 theorem eval_deformedHomogeneousPoly (n : ℕ) (x y u : ℂ) (q : ℝ) :
@@ -257,7 +257,7 @@ noncomputable def deformedHomogeneousPSeries (α x u : ℂ) (q : ℝ) :
 theorem deformedHomogeneousPSeries_def (α x u : ℂ) (q : ℝ) :
     deformedHomogeneousPSeries α x u q =
       FormalMultilinearSeries.ofScalars ℂ
-        (fun k ↦ genQBinom (q : ℂ) α k * u ^ (k.choose 2) * x ^ (α - (k : ℂ))) := rfl
+        (fun k ↦ genQBinom (q : ℂ) α k * u ^ (k.choose 2) * x ^ (α - (k : ℂ))) := by rfl
 
 /-- Scalar coefficient extraction for `deformedHomogeneousPSeries`. -/
 @[simp, grind =] theorem coeff_deformedHomogeneousPSeries (α x u : ℂ) (q : ℝ) (k : ℕ) :
@@ -319,9 +319,7 @@ theorem formalDeformedHomogeneous_zero_u (α x : ℂ) (q : ℝ) :
     formalDeformedHomogeneous α x 0 q =
       PowerSeries.C (x ^ α) +
         PowerSeries.C (((1 - (q : ℂ) ^ α) / (1 - (q : ℂ))) * x ^ (α - 1)) * PowerSeries.X := by
-  ext (_ | _ | k); · simp
-  · simp
-  · simp [zero_pow (choose_two_add_two_ne_zero k)]
+  ext (_ | _ | k) <;> simp [choose_two_add_two_ne_zero]
 
 /-- At $u = 0$ ($0^0 = 1$), $\mathrm{R}_\alpha(x, y; 0 \mid q) = x^\alpha +
 \frac{1 - q^\alpha}{1 - q} x^{\alpha - 1} y$. -/
@@ -808,7 +806,7 @@ noncomputable def undeformedHomogeneous (α x y : ℂ) (q : ℝ) : ℂ := deform
 
 /-- Defining formula for `undeformedHomogeneous`. -/
 theorem undeformedHomogeneous_def (α x y : ℂ) (q : ℝ) :
-    undeformedHomogeneous α x y q = deformedHomogeneous α x y 1 q := rfl
+    undeformedHomogeneous α x y q = deformedHomogeneous α x y 1 q := by rfl
 
 /-- Explicit $q$-binomial series expansion of `undeformedHomogeneous`. -/
 theorem undeformedHomogeneous_eq_tsum (α x y : ℂ) (q : ℝ) :
@@ -823,7 +821,7 @@ noncomputable def undeformedHomogeneousPSeries (α x : ℂ) (q : ℝ) :
 
 /-- Defining formula for `undeformedHomogeneousPSeries`. -/
 theorem undeformedHomogeneousPSeries_def (α x : ℂ) (q : ℝ) :
-    undeformedHomogeneousPSeries α x q = deformedHomogeneousPSeries α x 1 q := rfl
+    undeformedHomogeneousPSeries α x q = deformedHomogeneousPSeries α x 1 q := by rfl
 
 /-- Divergence of the undeformed continuation ($u = 1$) for $y \ne 0$, $\forall n, q^\alpha \ne
 q^n$. -/
@@ -1187,7 +1185,7 @@ theorem jacksonDiff_deformedHomogeneous_second {q : ℝ} (hq0 : 0 < q) (hq1 : q 
   · obtain ⟨R, hR, hsR⟩ := exists_radius_summable_coeff hq0 hq1 ha (h.imp id (Or.imp And.left id))
     have h1q : 1 - (q : ℂ) ≠ 0 := sub_ne_zero.mpr (fun heq ↦ hq1.ne (by exact_mod_cast heq.symm))
     have hfun : (fun t ↦ deformedHomogeneous α a t u q) = fun t ↦ ∑' k : ℕ,
-        (genQBinom (q : ℂ) α k * u ^ (k.choose 2) * a ^ (α - (k : ℂ))) * t ^ k := rfl
+        (genQBinom (q : ℂ) α k * u ^ (k.choose 2) * a ^ (α - (k : ℂ))) * t ^ k := by rfl
     rw [jacksonDiff_def, QCalculus.qDeriv_zero, hfun, deriv_tsum_pow_zero hR hsR, mul_zero,
       deformedHomogeneous_zero_y, genQBinom_one, show (1 : ℕ).choose 2 = 0 from rfl, pow_zero,
       mul_one, Nat.cast_one, ← mul_assoc, mul_div_cancel₀ _ h1q]
@@ -1290,9 +1288,44 @@ theorem jacksonDiff_iter_deformedHomogeneous_first {q : ℝ} (hq0 : 0 < q) (hq1 
       Complex.cpow_natCast, norm_mul, norm_pow, Complex.norm_of_nonneg hq0.le] at ha
     rw [div_mul_eq_div_div_swap, norm_div (a / x) ((q : ℂ) ^ j), norm_pow,
       Complex.norm_of_nonneg hq0.le, div_lt_iff₀' (pow_pos hq0 j)]
-    have hpos : 0 < ‖(q : ℂ) ^ (-α)‖ := norm_pos_iff.mpr (cpow_ne_zero_of_ne_zero hqC (-α))
-    exact ha.trans_le (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hq0.le hq1.le hj) hpos.le)
+    exact ha.trans_le (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hq0.le hq1.le hj)
+      (norm_pos_iff.mpr (cpow_ne_zero_of_ne_zero hqC (-α))).le)
   · exact Or.inr (Or.inr hterm)
+
+/-- Iterated formal first-variable $q$-derivative of `formalDeformedHomogeneous` in `ℂ⟦X⟧`
+(Eq. (20)): $D_{q,x}^k \{F_\alpha(x, X)\} = (q; q)_k \begin{bmatrix} \alpha \\ k \end{bmatrix}_q
+F_{\alpha - k}(x, X)$. -/
+theorem formalDeformedHomogeneous_iter_diff_first {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (k : ℕ)
+    (α : ℂ) {x : ℂ} (hx : x ≠ 0) (u : ℂ) :
+    PowerSeries.mk (fun m ↦ (jacksonDiff (q : ℂ))^[k]
+        (fun t ↦ PowerSeries.coeff m (formalDeformedHomogeneous α t u q)) x) =
+      (TauCeti.qPochhammer (q : ℂ) (q : ℂ) k * genQBinom (q : ℂ) α k) •
+        formalDeformedHomogeneous (α - (k : ℂ)) x u q := by
+  have hqC : (q : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hq0.ne'
+  ext m
+  simp only [PowerSeries.coeff_mk, PowerSeries.coeff_smul, coeff_formalDeformedHomogeneous,
+    smul_eq_mul]
+  rw [jacksonDiff_iter_const_mul hqC _ (fun t : ℂ ↦ t ^ (α - (m : ℂ))) k hx,
+    jacksonDiff_iter_cpow hq0 hq1.ne k (α - (m : ℂ)) hx,
+    show α - (m : ℂ) - (k : ℂ) = α - (k : ℂ) - (m : ℂ) by ring]
+  have hbin : genQBinom (q : ℂ) α m * genQBinom (q : ℂ) (α - (m : ℂ)) k =
+      genQBinom (q : ℂ) α k * genQBinom (q : ℂ) (α - (k : ℂ)) m := by
+    have hqqm := QCalculus.qPochhammer_self_ne_zero_of_norm_lt_one (norm_ofReal_lt_one hq0 hq1) m
+    have hqqk := QCalculus.qPochhammer_self_ne_zero_of_norm_lt_one (norm_ofReal_lt_one hq0 hq1) k
+    have hprod (a b : ℕ) (ha : TauCeti.qPochhammer (q : ℂ) (q : ℂ) a ≠ 0)
+        (hb : TauCeti.qPochhammer (q : ℂ) (q : ℂ) b ≠ 0) :
+        genQBinom (q : ℂ) α a * genQBinom (q : ℂ) (α - (a : ℂ)) b *
+          (TauCeti.qPochhammer (q : ℂ) (q : ℂ) a * TauCeti.qPochhammer (q : ℂ) (q : ℂ) b) =
+          ∏ j ∈ Finset.range (a + b), (1 - (q : ℂ) ^ (α - (j : ℂ))) := by
+      rw [mul_mul_mul_comm, genQBinom_mul_qPochhammer _ ha, genQBinom_mul_qPochhammer _ hb,
+        Finset.prod_range_add]
+      exact congrArg (_ * ·) (Finset.prod_congr rfl fun j _ ↦ by congr 2; push_cast; ring)
+    apply mul_right_cancel₀ (mul_ne_zero hqqm hqqk)
+    rw [hprod m k hqqm hqqk, add_comm m k, mul_comm (TauCeti.qPochhammer _ _ m),
+      hprod k m hqqk hqqm]
+  linear_combination
+    (TauCeti.qPochhammer (q : ℂ) (q : ℂ) k * u ^ (m.choose 2) * x ^ (α - (k : ℂ) - (m : ℂ))) *
+      hbin
 
 /-- Iterated formal second-variable $q$-derivative of `formalDeformedHomogeneous` in `ℂ⟦X⟧`. -/
 theorem formalJacksonDiff_iter_formalDeformedHomogeneous {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
@@ -1387,10 +1420,9 @@ private lemma jacksonDiff_comp_mul_left_of_diffAt_zero (q c : ℂ) {f : ℂ → 
     jacksonDiff q (fun t ↦ f (c * t)) y = c * jacksonDiff q f (c * y) := by
   rcases eq_or_ne y 0 with rfl | hy
   · rw [mul_zero, jacksonDiff_def, jacksonDiff_def, QCalculus.qDeriv_zero, QCalculus.qDeriv_zero]
-    have hlin : HasDerivAt (fun t : ℂ ↦ c * t) c 0 := by
-      simpa using (hasDerivAt_id (0 : ℂ)).const_mul c
     have hf0' : HasDerivAt f (deriv f 0) (c * 0) := by simpa only [mul_zero] using hf0.hasDerivAt
-    have hcomp : HasDerivAt (fun t : ℂ ↦ f (c * t)) (deriv f 0 * c) 0 := hf0'.comp (0 : ℂ) hlin
+    have hcomp : HasDerivAt (fun t : ℂ ↦ f (c * t)) (deriv f 0 * c) 0 :=
+      hf0'.comp (0 : ℂ) (by simpa using (hasDerivAt_id (0 : ℂ)).const_mul c)
     rw [hcomp.deriv]; ring
   · exact jacksonDiff_comp_mul_left q c f hy
 
@@ -1414,8 +1446,8 @@ theorem jacksonDiff_iter_deformedHomogeneous_second {q : ℝ} (hq0 : 0 < q) (hq1
     · have ha_pos : 0 < ‖a‖ := norm_pos_iff.mpr ha
       have hqα_pos : 0 < ‖(q : ℂ) ^ (-α)‖ := norm_pos_iff.mpr (cpow_ne_zero_of_ne_zero hqC (-α))
       refine ⟨‖a‖ * ‖(q : ℂ) ^ (-α)‖, by positivity, ?_, fun t ht ↦ Or.inr (Or.inl ⟨hu, ?_⟩)⟩
-      · rw [Metric.mem_ball, dist_zero_right]; rw [norm_div] at hxa
-        rw [mul_comm]; exact (div_lt_iff₀ ha_pos).mp hxa
+      · rw [Metric.mem_ball, dist_zero_right, mul_comm]; rw [norm_div] at hxa
+        exact (div_lt_iff₀ ha_pos).mp hxa
       · rw [Metric.mem_ball, dist_zero_right] at ht
         rw [norm_div, div_lt_iff₀ ha_pos, mul_comm]; exact ht
     · exact ⟨‖x‖ + 1, by positivity, by rw [Metric.mem_ball, dist_zero_right]; linarith,

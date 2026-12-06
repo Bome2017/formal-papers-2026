@@ -28,7 +28,7 @@ cyclic-shift circuit partition theory of `H_k(n - 1)` and `\mathcal{C}_k(n - 1)`
 pair structure of negasymmetric tuples inside circuits, reverse-complementary circuit pairs, and
 the Eulerian and antinegasymmetric properties of enlarged edge sets `X_k(n - 1)` from Sections 1.3,
 2, and 3 of Chris J. Mitchell and Peter R. Wild, *"Constructing orientable and negative orientable
-sequences with asymptotically optimal period"* (`arXiv:2603.18646v1`).
+sequences with asymptotically optimal period"* (`arXiv:2603.18646v2`).
 
 ## Main declarations
 
@@ -59,23 +59,24 @@ sequences with asymptotically optimal period"* (`arXiv:2603.18646v1`).
 
 ## Source correspondence
 
-Corresponds to `Adding_tuples_260319_w_bbl.tex`
-(`arXiv:2603.18646v1`):
-- Lines 185–190, 235 — `isAntinegasymmetricSet_lowerPseudoweightEdges`,
+Corresponds to `Adding_tuples_260814_w_bbl.tex`
+(`arXiv:2603.18646v2`):
+- Lines 185–190, 234–240 — `isAntinegasymmetricSet_lowerPseudoweightEdges`,
   `ncard_lowerPseudoweightEdges`, `isBalanced_lowerDigraph`, `isEulerianDigraph_lowerDigraph`.
-- Lines 255–287 — `inDegree_middleDigraph_odd`,
+- Lines 270–286 (Lemma 2.1) — `inDegree_middleDigraph_odd`,
   `outDegree_middleDigraph_odd`, `inDegree_middleDigraph_even`, `outDegree_middleDigraph_even`,
   `isBalanced_middleDigraph`.
-- Lines 297–331 — `circuitEdges_subset_middlePseudoweightEdges`,
+- Lines 307–333 (Lemma 2.2, Corollary 2.3) — `circuitEdges_subset_middlePseudoweightEdges`,
   `biUnion_circuitEdges_middleCircuits`, `disjoint_circuitVertices_of_ne_odd`,
   `eq_image_circuitEdges_middleCircuits_of_partition`.
-- Lines 355–428 — `isNegasymmetricTuple_iff_prefix_of_add_eq`,
+- Lines 363–428 (Lemma 2.4, Lemma 2.5, Corollary 2.6) —
+  `isNegasymmetricTuple_iff_prefix_of_add_eq`,
   `mem_middleCircuits_and_isNegasymmetricCircuit_mk_iff_prefix`,
   `tuplePeriod_dvd_two_mul_of_isNegasymmetricTuple`, `even_circuitPeriod_and_eq_halfShift_of_ne`.
-- Lines 567–691 —
+- Lines 569–692 (Lemmas 2.7–2.9) —
   `exists_subset_middleCircuits_diff_of_isEulerianDigraph`, `circuitNegReverse_mem_middleCircuits`,
   `existsUnique_isNegasymmetricTuple_of_odd_circuitPeriod`.
-- Lines 716–754 — `isEulerianDigraph_of_isEnlargedEdgeSet`,
+- Lines 717–753 (Theorem 3.1) — `isEulerianDigraph_of_isEnlargedEdgeSet`,
   `isAntinegasymmetricSet_of_isEnlargedEdgeSet`, `isEulerianDigraph_enlargedDigraph`,
   `isAntinegasymmetricSet_enlargedEdgeSet`.
 
@@ -1062,7 +1063,8 @@ theorem exists_subset_middleCircuits_diff_of_isBalanced {k n : ℕ} [NeZero k] (
     exact ⟨fun hbY ↦ ⟨Necklace.mk b, ⟨b, hbY, rfl⟩, mem_circuitEdges_iff.mpr rfl⟩,
       fun ⟨_, ⟨a, haY, rfl⟩, hbC⟩ ↦ hclosed a haY hbC⟩
 
-/-- Eulerian specialization of `\label{lemma:complete_ciruits_odd_k}`: for odd `k ≥ 3` and `n ≥ 3`,
+/-- Eulerian specialization of Lemma 2.7 (`Adding_tuples_260814_w_bbl.tex:569–574`): for odd `k ≥ 3`
+and `n ≥ 3`,
 if `X` contains `E_k(n - 1)`, is antinegasymmetric, and induces an Eulerian subdigraph, then
 `X \ E_k(n - 1)` is a union of complete non-negasymmetric circuits from `\mathcal{C}_k(n - 1)`. -/
 theorem exists_subset_middleCircuits_diff_of_isEulerianDigraph {k n : ℕ} [NeZero k] (hk : 3 ≤ k)

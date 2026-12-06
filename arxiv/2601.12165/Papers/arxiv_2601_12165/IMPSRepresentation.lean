@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Severin Schraven, Simone Warzel,
    "Fractional Quantum Hall States: Infinite Matrix Product Representation and its
-   Implications", arXiv:2601.12165 (v1), https://arxiv.org/abs/2601.12165. Original paper
+   Implications", arXiv:2601.12165 (v3), https://arxiv.org/abs/2601.12165. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Sections 2.3–2.4 and equation `(203)` from Severin Schraven and Simone Warzel,
 *"Fractional Quantum Hall States: Infinite Matrix Product Representation and its Implications"*
-(`arXiv:2601.12165v1`). Main declarations: `wListProd`, `wProd`, `wProd_perm`, `sign_fin_revPerm`,
+(`arXiv:2601.12165v3`). Main declarations: `wListProd`, `wProd`, `wProd_perm`, `sign_fin_revPerm`,
 `wListProd_shifted_eq_wProd`, `inner_fockVac_wListProd_coreVac`, `wListProd_inner_coreVac_bounds`,
 `wListProd_shifted_inner_eq_zero_of_exists_neg`, `prod_lt_sub_eq_alternant`, `vandermonde_eq_mps`,
 `prodAnnihil`, `psum_mul_vandermonde_eq_mps`, `wProd_coreVac_mem_momentumSubspace`,
@@ -43,7 +43,7 @@ Formalization of Sections 2.3–2.4 and equation `(203)` from Severin Schraven a
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_12165
 
@@ -92,7 +92,7 @@ end Helpers
 section WOperatorProducts
 
 /-- Ordered product `W_{m_0} ⋯ W_{m_{N-1}}` of vertex operators on `VirtualFockCore`. -/
-def wListProd (q : ℕ) {N : ℕ} (m : Fin N → ℤ) : Module.End ℂ VirtualFockCore :=
+@[expose] def wListProd (q : ℕ) {N : ℕ} (m : Fin N → ℤ) : Module.End ℂ VirtualFockCore :=
   (List.ofFn fun i : Fin N ↦ WOp q (m i)).prod
 /-- Unfolding lemma for `wListProd`. -/
 theorem wListProd_def (q : ℕ) {N : ℕ} (m : Fin N → ℤ) :
@@ -109,7 +109,7 @@ theorem wListProd_succ' (q : ℕ) {N : ℕ} (m : Fin (N + 1) → ℤ) :
   rw [wListProd, wListProd, List.ofFn_succ', List.prod_concat]
 
 /-- Shifted ordered product `W(k) = W_{k_{N-1}-q(N-1)} ⋯ W_{k_1-q} W_{k_0}`. -/
-def wProd (q : ℕ) {N : ℕ} (k : Fin N → ℤ) : Module.End ℂ VirtualFockCore :=
+@[expose] def wProd (q : ℕ) {N : ℕ} (k : Fin N → ℤ) : Module.End ℂ VirtualFockCore :=
   wListProd q fun i ↦ k i.rev - (q : ℤ) * i.rev
 /-- Unfolding lemma for `wProd`. -/
 theorem wProd_def (q : ℕ) {N : ℕ} (k : Fin N → ℤ) :
@@ -552,7 +552,8 @@ theorem vandermonde_eq_mps (q N : ℕ) :
   simp [h0]
 
 /-- Product `∏_{n ∈ J} a_n` of bosonic annihilation operators on `VirtualFockCore`. -/
-def prodAnnihil (J : List ℕ+) : Module.End ℂ VirtualFockCore := (J.map annihilMode).prod
+@[expose] def prodAnnihil (J : List ℕ+) : Module.End ℂ VirtualFockCore :=
+  (J.map annihilMode).prod
 /-- Unfolding lemma for `prodAnnihil`. -/
 theorem prodAnnihil_def (J : List ℕ+) : prodAnnihil J = (J.map annihilMode).prod := rfl
 /-- Empty product of annihilation operators equals the identity operator. -/

@@ -43,22 +43,19 @@ and the demonstrative accept/reject applications under standard Lean axioms.
 
 From `arxiv_final_copy.tex` (`arXiv:2606.07153v1`):
 
-- `\label{def:no-harm-principle}`, `\label{eq:no-harm-principle-rule}`: `NoHarmAccepts`.
-- `\label{def:certificate-valid-reconstruction}`, `\label{eq:certificate-valid}`:
+- Definition 3, Eq. (5.1) (`arxiv_final_copy.tex:389–405`): `NoHarmAccepts`.
+- Definition 4, Eq. (5.4) (`arxiv_final_copy.tex:425–434`):
   `IsCertificateValid`, `isCertificateValid_uncertaintyRadius`.
-- `\label{def:no-harm-selector}`, `\label{eq:no-harm-selector}`:
-  `noHarmSelect`, `noHarmSelector`.
-- `\label{thm:no-harm-principle}`,
-  `\label{eq:no-harm-rejected-dominance}`: `no_harm_select_dominance`,
+- Definition 5, Eq. (5.6) (`arxiv_final_copy.tex:451–471`): `noHarmSelect`, `noHarmSelector`.
+- Theorem 2, Eqs. (5.8)–(5.9) (`arxiv_final_copy.tex:481–499`): `no_harm_select_dominance`,
   `no_harm_certificate_dominance`, `no_harm_certificate_dominance_rejected`,
   `deterministic_no_harm_dominance`.
-- `\label{cor:strict-no-harm}`,
-  `\label{eq:selected-certificate-dominance}`: `strict_no_harm_rule`.
-- `\label{alg:no-harm-piil}`: `NoHarmDecision`, `noHarmDecision`,
+- Corollary 2, Eqs. (5.10)–(5.11) (`arxiv_final_copy.tex:564–580`): `strict_no_harm_rule`.
+- Algorithm 1 (`arxiv_final_copy.tex:612–673`): `NoHarmDecision`, `noHarmDecision`,
   `noHarmSelect_of_decision_accept`, `noHarmSelect_of_decision_reject`.
-- `\label{subsec:no-harm-demonstrative-applications}`: `application1_accept_example`,
+- Section 5.4.1–5.4.2 (`arxiv_final_copy.tex:705–770`): `application1_accept_example`,
   `application2_reject_example`.
-- `\label{eq:certificate-ratio}`, `\label{eq:sufficiency-threshold}`: `certificateRatio`,
+- Eqs. (8.5)–(8.6) (`arxiv_final_copy.tex:1337–1347`): `certificateRatio`,
   `certificateRatio_le_one_iff`.
 
 ## Formalization Notes

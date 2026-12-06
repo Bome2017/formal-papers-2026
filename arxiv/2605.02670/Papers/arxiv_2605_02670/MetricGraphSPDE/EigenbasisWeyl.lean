@@ -36,22 +36,22 @@ summability threshold $\beta > 1 / 4$ in Section 2.2 of `arXiv:2605.02670`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2605.02670».MetricGraph.lapEigval`,
-  `Papers.«arxiv-2605.02670».MetricGraph.maternEigval`,
-  `Papers.«arxiv-2605.02670».MetricGraph.lapEigenbasis`,
-  `Papers.«arxiv-2605.02670».MetricGraph.lapEigenvec`
-- `Papers.«arxiv-2605.02670».MetricGraph.poincare_edgeRep_Ioo_of_integral`,
-  `Papers.«arxiv-2605.02670».MetricGraph.div_maxEdgeLen_sq_le_lapEigval`,
-  `Papers.«arxiv-2605.02670».MetricGraph.weyl_quadratic_lower_bound_lapEigval`,
-  `Papers.«arxiv-2605.02670».MetricGraph.summable_maternEigval_rpow_neg_two_mul`
+- `Papers.arxiv_2605_02670.MetricGraph.lapEigval`,
+  `Papers.arxiv_2605_02670.MetricGraph.maternEigval`,
+  `Papers.arxiv_2605_02670.MetricGraph.lapEigenbasis`,
+  `Papers.arxiv_2605_02670.MetricGraph.lapEigenvec`
+- `Papers.arxiv_2605_02670.MetricGraph.poincare_edgeRep_Ioo_of_integral`,
+  `Papers.arxiv_2605_02670.MetricGraph.div_maxEdgeLen_sq_le_lapEigval`,
+  `Papers.arxiv_2605_02670.MetricGraph.weyl_quadratic_lower_bound_lapEigval`,
+  `Papers.arxiv_2605_02670.MetricGraph.summable_maternEigval_rpow_neg_two_mul`
 
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2.2 (`\eqref{eq:fractional_spde}`, smoothness parameter $\beta \in (1/4, 1)$).
+  - Section 2.2 (Eq. (1), line 142, smoothness parameter $\beta \in (1/4, 1)$).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -66,6 +66,7 @@ variable {V BEdge : Type*} [Fintype BEdge]
 
 /-- $k$-th variational eigenvalue $\lambda_k$ of the Neumann--Kirchhoff Laplacian $-\Delta$ on
 `G`. -/
+@[expose, nolint defsWithUnderscore]
 def lapEigval [Finite V] (G : MetricGraph V BEdge Empty) (k : ℕ) : ℝ :=
   G.schrodingerEigval ∅ (fun _ ↦ 0) 0 k
 
@@ -74,6 +75,7 @@ lemma lapEigval_def [Finite V] (G : MetricGraph V BEdge Empty) (k : ℕ) :
 
 /-- $k$-th variational eigenvalue $\mu_k = \lambda_k + \kappa^2$ of the Matérn operator
 $L = \kappa^2 - \Delta$ on `G`. -/
+@[expose, nolint defsWithUnderscore]
 def maternEigval [Finite V] (G : MetricGraph V BEdge Empty) (κ : ℝ) (k : ℕ) : ℝ :=
   lapEigval G k + κ ^ 2
 
@@ -91,12 +93,14 @@ theorem schrodingerEigval_maternPotential_eq [Finite V] [Nonempty BEdge]
 
 /-- Canonical $\mathbb{N}$-indexed orthonormal eigenbasis $(e_n)_{n \in \mathbb{N}}$ of
 `G.GraphL2` diagonalizing $-\Delta$ and $L = \kappa^2 - \Delta$. -/
+@[expose, nolint defsWithUnderscore]
 def lapEigenbasis [Finite V] [Nonempty BEdge] (G : MetricGraph V BEdge Empty) :
     HilbertBasis ℕ ℝ G.GraphL2 :=
   (G.exists_schrodinger_eigenbasis ∅ (fun _ ↦ 0) 0).choose
 
 /-- $H^1(\Gamma)$ variational eigenfunctions $(u_n)_{n \in \mathbb{N}}$ whose $L^2(\Gamma)$ images
 are `lapEigenbasis G`. -/
+@[expose, nolint defsWithUnderscore]
 def lapEigenvec [Finite V] [Nonempty BEdge] (G : MetricGraph V BEdge Empty) (k : ℕ) :
     G.FormDomain ∅ :=
   (G.exists_schrodinger_eigenbasis ∅ (fun _ ↦ 0) 0).choose_spec.choose k
@@ -190,7 +194,7 @@ theorem maternEigval_pos [Finite V] [Nonempty BEdge] (G : MetricGraph V BEdge Em
 
 /-- Maximal bounded-edge length $\max_{e \in \mathcal{E}_{\mathrm{b}}} \ell_e$ on `G` (`0` when
 `BEdge` is empty). -/
-def maxEdgeLen (G : MetricGraph V BEdge Empty) : ℝ :=
+@[expose, nolint defsWithUnderscore] def maxEdgeLen (G : MetricGraph V BEdge Empty) : ℝ :=
   if h : (Finset.univ : Finset BEdge).Nonempty then
     Finset.univ.sup' h fun e ↦ G.edgeLen e
   else 0

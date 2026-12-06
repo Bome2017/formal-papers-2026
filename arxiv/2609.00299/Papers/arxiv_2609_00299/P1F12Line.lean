@@ -41,10 +41,10 @@ identification $\mathbb{P}^1_{\mathbf{F}_{1^2}}(K) \cong \mathbb{P}^1(K)$ for ev
 - `Papers.arxiv_2609_00299.P1F12Points`, `Papers.arxiv_2609_00299.p1F12PointsLift`,
   `Papers.arxiv_2609_00299.p1F12Points_ind`, `Papers.arxiv_2609_00299.P1AffineOpen`,
   `Papers.arxiv_2609_00299.p1AffinePointsFunctor`, `Papers.arxiv_2609_00299.p1F12PointsCocone`,
-  `Papers.arxiv_2609_00299.isColimit_p1F12PointsCocone`,
+  `Papers.arxiv_2609_00299.isColimitP1F12PointsCocone`,
   `Papers.arxiv_2609_00299.p1F12PointsEquivColimit`,
   `Papers.arxiv_2609_00299.p1F12PointsEquivOnePoint`,
-  `Papers.arxiv_2609_00299.p1F12PointsEquivProjLine`: Proposition ,
+  `Papers.arxiv_2609_00299.p1F12PointsEquivProjLine`: Proposition 3.1 (`CC.tex:546-574`),
   realizing $\mathbb{P}^1_{\mathbf{F}_{1^2}}(K)$ as the categorical colimit
   $\varinjlim_{U \text{ affine}} \mathrm{Hom}_{\mathbf{F}_{1^2}}(\mathcal{O}_X(U), HK)$ and
   identifying it canonically with `OnePoint K` and `Projectivization K (Fin 2 → K)`.
@@ -59,11 +59,11 @@ Citing `CC.tex` (`arXiv:2609.00299`, Section 3):
   `Papers.arxiv_2609_00299.p1RhoPlus`, `Papers.arxiv_2609_00299.p1RhoMinus`,
   `Papers.arxiv_2609_00299.p1AlgTop`, `Papers.arxiv_2609_00299.p1AlgTopIsoF12`,
   `Papers.arxiv_2609_00299.p1StructureSheaf`.
-- : `Papers.arxiv_2609_00299.P1F12Points`,
+- Proposition 3.1 (`CC.tex:546-574`): `Papers.arxiv_2609_00299.P1F12Points`,
   `Papers.arxiv_2609_00299.P1AffineOpen`,
   `Papers.arxiv_2609_00299.p1AffinePointsFunctor`,
   `Papers.arxiv_2609_00299.p1F12PointsCocone`,
-  `Papers.arxiv_2609_00299.isColimit_p1F12PointsCocone`,
+  `Papers.arxiv_2609_00299.isColimitP1F12PointsCocone`,
   `Papers.arxiv_2609_00299.p1F12PointsEquivColimit`,
   `Papers.arxiv_2609_00299.p1F12PointsEquivOnePoint`,
   `Papers.arxiv_2609_00299.p1F12PointsEquivProjLine`.
@@ -678,7 +678,7 @@ def p1AlgTopIsoF12 : p1AlgTop.{u} ≅ f12Base.{u} := by
 @[simp] theorem p1AlgTopIsoF12_inv :
     p1AlgTopIsoF12.{u}.inv = spmBaseOverInitialHom p1AlgTop.{u} := by rfl
 
-/-! ### 3. Proposition `prop:points_P1`: $K$-valued points of $\mathbb{P}^1_{\mathbf{F}_{1^2}}$
+/-! ### 3. Proposition 3.1: $K$-valued points of $\mathbb{P}^1_{\mathbf{F}_{1^2}}$
 -/
 
 /-- Affine $K$-points of $\Omega_+ \subset \mathbb{P}^1_{\mathbf{F}_{1^2}}$ are canonically
@@ -813,7 +813,7 @@ private def p1F12PointsChartToOnePoint {K : Type u} [Field K] :
     let sVal := p1MinusPointsEquiv K φ
     exact if sVal = 0 then (∞ : OnePoint K) else (sVal⁻¹ : K)
 
-/-- Proposition `prop:points_P1` (one-point model): for any field $K$, the set of $K$-valued
+/-- Proposition 3.1 (one-point model): for any field $K$, the set of $K$-valued
 points $\mathbb{P}^1_{\mathbf{F}_{1^2}}(K)$ is canonically in bijection with `OnePoint K`
 ($K \cup \{\infty\}$). -/
 def p1F12PointsEquivOnePoint (K : Type u) [Field K] :
@@ -902,7 +902,7 @@ def p1F12PointsEquivOnePoint (K : Type u) [Field K] :
     (p1F12PointsEquivOnePoint K).symm ∞ = p1F12PointsInr ((p1MinusPointsEquiv K).symm 0) := by
   rfl
 
-/-- Proposition `prop:points_P1` (projective line model): for any field $K$, the set of $K$-valued
+/-- Proposition 3.1 (projective line model): for any field $K$, the set of $K$-valued
 points $\mathbb{P}^1_{\mathbf{F}_{1^2}}(K)$ is canonically in bijection with the classical
 projective line $\mathbb{P}^1(K) = \mathrm{Projectivization}\;K\;(\mathrm{Fin}\;2 \to K)$. -/
 def p1F12PointsEquivProjLine (K : Type u) [Field K] :
@@ -1182,7 +1182,7 @@ theorem p1F12PointsCocone_ι_generic (K : Type u) [Field K]
 
 /-- `p1F12PointsCocone K` is a colimit cocone, realizing `P1F12Points K` as the categorical
 colimit $\varinjlim_{U \text{ affine}} \mathrm{Hom}_{\mathbf{F}_{1^2}}(\mathcal{O}_X(U), HK)$. -/
-def isColimit_p1F12PointsCocone (K : Type u) [Field K] :
+def isColimitP1F12PointsCocone (K : Type u) [Field K] :
     CategoryTheory.Limits.IsColimit (p1F12PointsCocone K) where
   desc s :=
     TypeCat.ofHom <| p1F12PointsLift
@@ -1275,7 +1275,7 @@ def isColimit_p1F12PointsCocone (K : Type u) [Field K] :
 $\varinjlim_{U \text{ affine}} \mathrm{Hom}_{\mathbf{F}_{1^2}}(\mathcal{O}_X(U), HK)$. -/
 def p1F12PointsEquivColimit (K : Type u) [Field K] :
     P1F12Points K ≃ CategoryTheory.Limits.colimit (p1AffinePointsFunctor K) :=
-  ((isColimit_p1F12PointsCocone K).coconePointUniqueUpToIso
+  ((isColimitP1F12PointsCocone K).coconePointUniqueUpToIso
     (CategoryTheory.Limits.colimit.isColimit (p1AffinePointsFunctor K))).toEquiv
 
 theorem p1F12PointsEquivColimit_cocone_ι (K : Type u) [Field K] (U : P1AffineOpen)
@@ -1283,7 +1283,7 @@ theorem p1F12PointsEquivColimit_cocone_ι (K : Type u) [Field K] (U : P1AffineOp
     p1F12PointsEquivColimit K ((p1F12PointsCocone K).ι.app U φ) =
       CategoryTheory.Limits.colimit.ι (p1AffinePointsFunctor K) U φ := by
   have h := ConcreteCategory.congr_hom
-    ((isColimit_p1F12PointsCocone K).comp_coconePointUniqueUpToIso_hom
+    ((isColimitP1F12PointsCocone K).comp_coconePointUniqueUpToIso_hom
       (CategoryTheory.Limits.colimit.isColimit (p1AffinePointsFunctor K)) U) φ
   rw [types_comp_apply] at h
   exact h

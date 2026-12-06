@@ -16,7 +16,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Range of the 2D Error Metric $d_2$
 
-- **Source location**: Section 2 (`\label{sec:background}`, Equation `\label{eq:d2}`, lines 228–234 of `arXiv:2607.09683v1`).
+- **Source location**: Section 2 (Background, Eq. (2), lines 228–234 of `arXiv:2607.09683v1`).
 - **Source statement**: After defining
   $$d_2 = \sqrt{(1 - \mathrm{cosine}(T, \hat{T}))^2 + \mathrm{NF}^2}, \qquad \mathrm{NF} = \frac{\mathrm{relMSE}_T}{1 + \mathrm{relMSE}_T},$$
   line 234 states: `"$d_2 \in [0, \sqrt{2}]$; lower is better."`
@@ -33,7 +33,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 2. Printed Asymmetric SQ-QJL Score Estimator Formula
 
-- **Source location**: Section 2 (`\label{sec:background}`, lines 218–222 of `arXiv:2607.09683v1`), cross-referenced with Section 3.2 (line 313).
+- **Source location**: Section 2 (Background, lines 218–222 of `arXiv:2607.09683v1`), cross-referenced with Section 3.2 (line 313).
 - **Source statement**: Lines 219–222 write:
   $$\mathrm{score}(q, k) = \langle q_Z, z_k \rangle + \frac{\sqrt{\pi/2}}{m}\|e_z\|\, q_Z^\top S\, \mathrm{sign}(z_k - \hat{z}_k)^\top S,$$
   where $S \in \{-1, +1\}^{m \times d_{\mathrm{eff}}}$ and $q_Z = \mathbf{U}_K^\top q$.
@@ -54,7 +54,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 3. Convexity Phrasing for Softmax in Jensen Amplification
 
-- **Source location**: Section 5 (`\label{sec:validation}`, paragraph "Jensen's inequality", line 435 of `arXiv:2607.09683v1`).
+- **Source location**: Section 5 (Results II: Statistical Validation, paragraph "Jensen's inequality", line 435 of `arXiv:2607.09683v1`).
 - **Source statement**: Line 435 states: `"The softmax is convex in its argument: $\mathbb{E}[\exp(s + \varepsilon)] = \exp(s) \cdot \exp(\sigma^2/2)$."`
 - **Note**: The identity $\mathbb{E}[\exp(s + \varepsilon)] = \exp(s) \cdot \exp(\sigma^2/2)$ reflects the strict convexity of the unnormalized exponential function $\exp(\cdot)$ on $\mathbb{R}$ (and convexity of the log-normalizer $\mathrm{logSumExp}$ on $\mathbb{R}^S$). For $S \ge 2$, the normalized softmax coordinate map $z \mapsto \exp(z_0) / \sum_j \exp(z_j)$ is neither convex nor concave on $\mathbb{R}^S$: along the slice $x \mapsto \mathrm{softmax}(x, 0)_0 = (1 + e^{-x})^{-1}$, it is strictly concave on $[0, \infty)$ and strictly convex on $(-\infty, 0]$.
 - **Lean counterexamples** (`Papers/arxiv_2607_09683/JensenSoftmax.lean`):
@@ -68,7 +68,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 4. Boundary Tie-Breaking in Proposition 1 at $\sigma_{\max}^2 / \sigma_{\min}^2 = 4$
 
-- **Source location**: Section 6 (`\label{sec:waterfill}`, Proposition `\label{prop:wf_uniform}`, lines 461–468, and Figure 3 caption, lines 489–491 of `arXiv:2607.09683v1`).
+- **Source location**: Section 6 (Results III: Water-Filling, Proposition 1, lines 461–468, and Figure 3 caption, lines 489–491 of `arXiv:2607.09683v1`).
 - **Source statement**: Proposition 1 states that `"Integer greedy water-filling returns uniform allocation $b_k = b$ for all $k \in \{1, \ldots, d_{\mathrm{eff}}\}$ whenever $\sigma_{\max}^2 / \sigma_{\min}^2 \le 4$"` (and Figure 3 caption repeats the non-strict condition $\sigma_{\max}^2 / \sigma_{\min}^2 \le 4$).
 - **Note**: At the exact boundary $\sigma_{\max}^2 / \sigma_{\min}^2 = 4$, a coordinate with variance $\sigma_{\min}^2$ at $b_k$ bits and a coordinate with variance $\sigma_{\max}^2 = 4 \sigma_{\min}^2$ at $b_k + 1$ bits yield identical marginal distortion reductions:
   $$\frac{3}{4}\sigma_{\min}^2 4^{-b_k} = \frac{3}{4}\sigma_{\max}^2 4^{-(b_k + 1)}.$$
@@ -84,7 +84,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 5. Upper Cap $d_{\mathrm{eff}} \le d_{\mathrm{eff}}^{\max}$ vs. Participation-Ratio Underestimation
 
-- **Source location**: Section 7 (`\label{sec:calibration}`, lines 569–572 of `arXiv:2607.09683v1`).
+- **Source location**: Section 7 (Results IV: Eigenvalue Sensitivity in SQ Calibration, lines 569–572 of `arXiv:2607.09683v1`).
 - **Source statement**: Lines 569–572 state: `"Additionally, the known rank of each synthetic regime is passed as a hard cap $d_{\mathrm{eff}} \leq d_{\mathrm{eff}}^{\max}$, correcting cases where the participation ratio underestimates the true rank (e.g.\ lowrank\_steep with exponentially decaying eigenvalues gives $\mathrm{PR}=3$ instead of the true rank $4$)."`
 - **Note**: Imposing an upper cap $\min(\mathrm{PR}, d_{\mathrm{eff}}^{\max})$ prevents overestimation above $d_{\mathrm{eff}}^{\max}$ (for instance, keeping $d_{\mathrm{eff}} \le 8$ when a spurious tail eigenvalue inflates $\mathrm{PR}$ to $9$), but cannot raise an underestimate: whenever $\mathrm{PR} < d_{\mathrm{eff}}^{\max}$, $\min(\mathrm{PR}, d_{\mathrm{eff}}^{\max}) = \mathrm{PR} < d_{\mathrm{eff}}^{\max}$. Correcting an underestimate such as $\mathrm{PR} = \mathrm{round}(45/17) = 3 < 4$ on `lowrank_steep` requires either replacing $\mathrm{PR}$ with $d_{\mathrm{eff}}^{\max}$ or using a lower-bounded / spectral-gap criterion (such as `spectralGapDim`, which retains all $4$ dimensions on `lowrank_steep`).
 - **Lean counterexamples** (`Papers/arxiv_2607_09683/SpectralCalibration.lean`):
@@ -92,6 +92,13 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   - `empCov_lowrankSteepCal` and `lowrankSteep_hardCap_preserves_underestimate`: exhibits the rank-$4$ calibration matrix `lowrankSteepCal` realizing `lowrankSteepSpectrum = ![1, 1/2, 1/4, 1/8]`, verifies `participationRatioMat (empCov lowrankSteepCal) = 45 / 17` and `effectiveDim (empCov lowrankSteepCal) = 3`, and proves `min (effectiveDim (empCov lowrankSteepCal)).toNat 4 = 3 < 4`.
 - **Amended criterion** (`Papers/arxiv_2607_09683/SpectralCalibration.lean`):
   - `spectralGapDim_lowrankSteep`: proves `spectralGapDim lowrankSteepSpectrum 10 4 = 4` (retaining the full rank $4$ when the spectral-gap criterion $\lambda_{k-1}/\lambda_k > 10$ is applied with upper cap $4$ without intersecting against $\mathrm{PR}$).
+
+---
+
+### 6. Modeling Clarifications (`snr_err` Coordinate and WHT Beta Marginals)
+
+- **6D Error-Space `snr_err` formula** (Section 2, lines 244–250; Section 8.1, lines 753–794 of `arXiv:2607.09683v1`): The paper introduces the six error-space coordinates $\mathrm{snr\_err}_K, \mathrm{dir\_err}_K, \mathrm{snr\_err}_V, \mathrm{dir\_err}_V, \mathrm{snr\_err}_T, \mathrm{dir\_err}_T$ and plots numerical values in $[0, 1)$ (with $0$ at the Shannon/Lloyd-Max origin) without printing an explicit algebraic formula for $\mathrm{snr\_err}$. In [`AttentionAndMetrics.lean`](Papers/arxiv_2607_09683/AttentionAndMetrics.lean), `snrErr snr snrRef := 1 - snr / snrRef` models the linear-scale relative SNR drop (`snrErr_self`, `snrErr_nonneg`, `snrErr_le_one`).
+- **WHT Beta marginals** (Section 2, lines 177–180 of `arXiv:2607.09683v1`): The paper states that $y = \mathrm{WHT}(k \odot s)/\sqrt{d}$ is *"approximately $\mathrm{Beta}((d-1)/2,(d-1)/2)$ distributed for any $k$ on the unit sphere."* In [`TurboQuantAndQJL.lean`](Papers/arxiv_2607_09683/TurboQuantAndQJL.lean), `hasLaw_tqRotate_uniformSphereMeasure`, `hasLaw_tqRotate_coord_uniformSphereMeasure`, and `variance_centered_beta_sphere` prove exact centered $\mathrm{Beta}((2^j - 1)/2, (2^j - 1)/2)$ coordinate marginals (mean $0$, variance $1/2^j$) when pushing forward `uniformSphereMeasure` under `tqRotate j s`, while `integral_tqRotate_rademacher` and `integral_sq_tqRotate_rademacher_of_norm_eq_one` prove that for any fixed unit vector $k$, random Rademacher signs $s \in \{-1, +1\}^{2^j}$ induce a finitely supported law with the matching mean $0$ and second moment $1/2^j$.
 
 ## Source & Attribution
 
@@ -101,7 +108,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Source**: https://arxiv.org/abs/2607.09683 (`arXiv:2607.09683v1`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -112,13 +119,12 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 | Module | Compiled Source (`kvcache_compression_benchmark.tex`, `arXiv:2607.09683v1`) | Key Formalized Declarations |
 |:--- |:--- |:--- |
-| [`AttentionAndMetrics.lean`](Papers/arxiv_2607_09683/AttentionAndMetrics.lean) | Section 2 (Eq. 1, lines 170–248), Section 3.2 (lines 315–326), Section 8.1–8.2 (`\label{tab:replacement}`, lines 803–867) | `kvAttention`, `kvAttentionMatrix`, `kvAttention_add_V`, `kvAttention_mem_convexHull`, `relMSE`, `cosineSim`, `perTokenCosine`, `normFactor`, `d2Metric`, `d2Metric_lt_sqrt_two_of_cosineSim_nonneg`, `d2Metric_lt_sqrt_five`, `d2Metric_neg_self`, `tendsto_d2Metric_neg_smul`, `exists_attention_d2Metric_gt_sqrt_two`, `exists_attention_d2Metric_gt_sqrt_two_of_K`, `relMSEK`, `relMSEV`, `snrErr`, `dirErr`, `errorPoint6D`, `tqBitsPerCache`, `sqBitsPerCache`, `storageByteDiff`, `sq_relative_saving_at_three`, `sq3_tq2_byte_gaps`, `replacement_byte_diffs_at_64` |
-| [`TurboQuantAndQJL.lean`](Papers/arxiv_2607_09683/TurboQuantAndQJL.lean) | Section 2 (lines 177–189, 218–222), Section 4 (`\label{sec:ablation}`, lines 358–375), Section 5 (`\label{sec:validation}`, lines 436–450) | `IsSignVec`, `signFlip`, `wht`, `wht_wht`, `tqRotate`, `tqUnrotate`, `tqRotateIsometry`, `hasLaw_tqRotate_uniformSphereMeasure`, `hasLaw_tqRotate_coord_uniformSphereMeasure`, `variance_centered_beta_sphere`, `integral_tqRotate_rademacher`, `integral_sq_tqRotate_rademacher_of_norm_eq_one`, `scalarLloydQuantize`, `scalarLloydStep`, `scalarLloyd_mse_step_le`, `scalarLloyd_mse_iterate_antitone`, `tqQjlCorrection`, `sqQjlScore`, `qjlSingleEst`, `qjlAvgEst`, `integral_qjlSingleEst`, `variance_qjlSingleEst`, `integral_qjlAvgEst`, `variance_qjlAvgEst_le`, `integral_sqQjlScore`, `variance_sqQjlScore`, `sqQjlScorePrinted_biased`, `sqQjlScorePrinted_shape_ne`, `sqQjlScorePrintedLiteral_biased`, `rademacher_qjlSingleEst_biased_fin_two` |
-| [`JensenSoftmax.lean`](Papers/arxiv_2607_09683/JensenSoftmax.lean) | Section 2 (lines 188–192), Section 4 (lines 367–374), Section 5 (`\label{sec:validation}`, lines 435–450) | `strictConvexOn_exp_univ`, `convexOn_logSumExp_univ`, `softmax_fin2_slice_eq_inv`, `strictConcaveOn_softmax_fin2_Ici`, `strictConvexOn_softmax_fin2_Iic`, `not_convexOn_softmax_univ`, `not_concaveOn_softmax_univ`, `integral_exp_add_gaussianReal`, `integral_exp_add_of_hasLaw_gaussianReal`, `exp_lt_integral_exp_add_gaussianReal`, `integral_exp_add_lt_of_inv_proj_lt`, `exp_le_integral_exp_add_of_zero_mean`, `exp_lt_integral_exp_add_of_nonconst`, `integral_exp_add_lt_of_residual_norm_lt`, `integral_vPath_eq_sum`, `integral_vPath_softmax_eq_sum` |
-| [`WaterFilling.lean`](Papers/arxiv_2607_09683/WaterFilling.lean) | Section 2 (lines 216–218), Section 6 (`\label{sec:waterfill}`, lines 461–495) | `bitAllocDistortion`, `bitAllocDistortion_eq_zpow`, `IsFeasibleBitAlloc`, `marginalGain`, `IsGreedyWaterFillStep`, `IsGreedyWaterFillTrace`, `greedyWaterFillMinBits`, `greedyWaterFillFirstIdx`, `prop_wf_uniform_of_strict_ratio`, `prop_wf_uniform_of_strict`, `prop_wf_uniform_of_le_ratio`, `prop_wf_uniform_of_le`, `prop_wf_nonuniform_of_gt_ratio`, `prop_wf_nonuniform_of_gt`, `prop_wf_boundary_tieBreak_counterexample`, `lowrank_steep_waterfill_activates` |
-| [`SpectralCalibration.lean`](Papers/arxiv_2607_09683/SpectralCalibration.lean) | Section 2 (lines 209–216), Section 3.1, Section 7 (`\label{sec:calibration}`, lines 502–579), Section 8 & Section 8.1 (lines 622–798) | `empCov`, `isHermitian_empCov`, `posSemidef_empCov`, `rank_empCov_le_min`, `eigenvalues₀_empCov_nonneg`, `participationRatio`, `participationRatioMat`, `effectiveDim`, `participationRatioMat_eq_participationRatio_eigenvalues`, `one_le_participationRatio`, `participationRatio_le_card_support`, `isotropic_effectiveDim_and_empCov_self_limit`, `lowrankSteepSpectrum`, `lowrankSteepCal`, `participationRatio_lowrankSteepSpectrum`, `lowrankSteep_hardCap_preserves_underestimate`, `hasSpectralGap`, `spectralGapDim`, `spectralGapDim_eq_signalRank_of_gap`, `calibration_spurious_eig_witness`, `calibration_spurious_eig_128_witness`, `fattail_mean_zero`, `fattail_variance_eq_three`, `fattail_not_integrable_cube_fourth`, `fattail_not_integrable_exp_mul`, `subspace_proj_pythagoras`, `subspace_proj_irreversible`, `subspace_orth_pythagoras`, `exists_better_cache_worse_output` |
-| [`ValidationStatistics.lean`](Papers/arxiv_2607_09683/ValidationStatistics.lean) | Section 2 (lines 244–255), Section 5 (`\label{sec:validation}`, lines 388–421), Section 8.1 (Figures 6–7) | `twoSampleKS`, `twoSampleKS_nonneg`, `twoSampleKS_le_one`, `twoSampleKS_eq_zero_iff`, `twoSampleKS_comp_strictMono`, `errorSpaceEnergyDistSq`, `errorSpaceEnergyDistSq_nonneg`, `errorSpaceEnergyDistSq_eq_zero_iff`, `errorSpaceEnergyDistSq_isometry`, `errorSpaceEnergyDistSq_perm`, `attentionRowMeasure`, `attentionRowKL`, `klDiv_attentionRowMeasure_eq_ofReal`, `klDiv_attentionRowMeasure_ne_top`, `attentionRowKL_nonneg`, `attentionRowKL_eq_zero_iff`, `meanAttentionKL`, `topKSet`, `topKSet_card`, `topKRecall`, `topKRecall_nonneg`, `topKRecall_le_one`, `topKRecall_eq_one_of_strictMono`, `tqRotate_preserves_attention`, `kvCache_end_to_end_pipeline_witness` |
-| [`../arxiv-2607.09683.lean`](Papers/arxiv_2607_09683/) | Umbrella re-export | Re-exports all six submodules above under `Papers.arxiv_2607_09683` |
+| [`AttentionAndMetrics.lean`](Papers/arxiv_2607_09683/AttentionAndMetrics.lean) | Section 2 (Eqs. (1)–(2), lines 170–248), Section 3.2 (lines 315–326), Section 8.1–8.2 (Table 5, lines 803–867) | `kvAttention`, `kvAttentionMatrix`, `kvAttention_add_V`, `kvAttention_mem_convexHull`, `relMSE`, `cosineSim`, `perTokenCosine`, `normFactor`, `d2Metric`, `d2Metric_lt_sqrt_two_of_cosineSim_nonneg`, `d2Metric_lt_sqrt_five`, `d2Metric_neg_self`, `tendsto_d2Metric_neg_smul`, `exists_attention_d2Metric_gt_sqrt_two`, `exists_attention_d2Metric_gt_sqrt_two_of_K`, `relMSEK`, `relMSEV`, `snrErr`, `dirErr`, `errorPoint6D`, `tqBitsPerCache`, `sqBitsPerCache`, `storageByteDiff`, `sq_relative_saving_at_three`, `sq3_tq2_byte_gaps`, `replacement_byte_diffs_at_64` |
+| [`TurboQuantAndQJL.lean`](Papers/arxiv_2607_09683/TurboQuantAndQJL.lean) | Section 2 (lines 177–189, 218–222), Section 4 (Results I: TQ Ablation, lines 358–375), Section 5 (Results II: Statistical Validation, lines 436–450) | `IsSignVec`, `signFlip`, `wht`, `wht_wht`, `tqRotate`, `tqUnrotate`, `tqRotateIsometry`, `hasLaw_tqRotate_uniformSphereMeasure`, `hasLaw_tqRotate_coord_uniformSphereMeasure`, `variance_centered_beta_sphere`, `integral_tqRotate_rademacher`, `integral_sq_tqRotate_rademacher_of_norm_eq_one`, `scalarLloydQuantize`, `scalarLloydStep`, `scalarLloyd_mse_step_le`, `scalarLloyd_mse_iterate_antitone`, `tqQjlCorrection`, `sqQjlScore`, `qjlSingleEst`, `qjlAvgEst`, `integral_qjlSingleEst`, `variance_qjlSingleEst`, `integral_qjlAvgEst`, `variance_qjlAvgEst_le`, `integral_sqQjlScore`, `variance_sqQjlScore`, `sqQjlScorePrinted_biased`, `sqQjlScorePrinted_shape_ne`, `sqQjlScorePrintedLiteral_biased`, `rademacher_qjlSingleEst_biased_fin_two` |
+| [`JensenSoftmax.lean`](Papers/arxiv_2607_09683/JensenSoftmax.lean) | Section 2 (lines 188–192), Section 4 (lines 367–374), Section 5 (Results II: Statistical Validation, lines 435–450) | `strictConvexOn_exp_univ`, `convexOn_logSumExp_univ`, `softmax_fin2_slice_eq_inv`, `strictConcaveOn_softmax_fin2_Ici`, `strictConvexOn_softmax_fin2_Iic`, `not_convexOn_softmax_univ`, `not_concaveOn_softmax_univ`, `integral_exp_add_gaussianReal`, `integral_exp_add_of_hasLaw_gaussianReal`, `exp_lt_integral_exp_add_gaussianReal`, `integral_exp_add_lt_of_inv_proj_lt`, `exp_le_integral_exp_add_of_zero_mean`, `exp_lt_integral_exp_add_of_nonconst`, `integral_exp_add_lt_of_residual_norm_lt`, `integral_vPath_eq_sum`, `integral_vPath_softmax_eq_sum` |
+| [`WaterFilling.lean`](Papers/arxiv_2607_09683/WaterFilling.lean) | Section 2 (lines 216–218), Section 6 (Results III: Water-Filling, Proposition 1, lines 461–495) | `bitAllocDistortion`, `bitAllocDistortion_eq_zpow`, `IsFeasibleBitAlloc`, `marginalGain`, `IsGreedyWaterFillStep`, `IsGreedyWaterFillTrace`, `greedyWaterFillMinBits`, `greedyWaterFillFirstIdx`, `prop_wf_uniform_of_strict_ratio`, `prop_wf_uniform_of_strict`, `prop_wf_uniform_of_le_ratio`, `prop_wf_uniform_of_le`, `prop_wf_nonuniform_of_gt_ratio`, `prop_wf_nonuniform_of_gt`, `prop_wf_boundary_tieBreak_counterexample`, `lowrank_steep_waterfill_activates` |
+| [`SpectralCalibration.lean`](Papers/arxiv_2607_09683/SpectralCalibration.lean) | Section 2 (lines 209–216), Section 3.1 (Table 1), Section 7 (Results IV: Eigenvalue Sensitivity, lines 502–579), Section 8 & Section 8.1 (Table 4, lines 622–798) | `empCov`, `isHermitian_empCov`, `posSemidef_empCov`, `rank_empCov_le_min`, `eigenvalues₀_empCov_nonneg`, `participationRatio`, `participationRatioMat`, `effectiveDim`, `participationRatioMat_eq_participationRatio_eigenvalues`, `one_le_participationRatio`, `participationRatio_le_card_support`, `isotropic_effectiveDim_and_empCov_self_limit`, `lowrankSteepSpectrum`, `lowrankSteepCal`, `participationRatio_lowrankSteepSpectrum`, `lowrankSteep_hardCap_preserves_underestimate`, `hasSpectralGap`, `spectralGapDim`, `spectralGapDim_eq_signalRank_of_gap`, `calibration_spurious_eig_witness`, `calibration_spurious_eig_128_witness`, `fattail_mean_zero`, `fattail_variance_eq_three`, `fattail_not_integrable_cube_fourth`, `fattail_not_integrable_exp_mul`, `subspace_proj_pythagoras`, `subspace_proj_irreversible`, `subspace_orth_pythagoras`, `exists_better_cache_worse_output` |
+| [`ValidationStatistics.lean`](Papers/arxiv_2607_09683/ValidationStatistics.lean) | Section 2 (lines 244–255), Section 5 (Results II: Statistical Validation, Table 2, lines 388–421), Section 8.1 (Figures 6–7) | `twoSampleKS`, `twoSampleKS_nonneg`, `twoSampleKS_le_one`, `twoSampleKS_eq_zero_iff`, `twoSampleKS_comp_strictMono`, `errorSpaceEnergyDistSq`, `errorSpaceEnergyDistSq_nonneg`, `errorSpaceEnergyDistSq_eq_zero_iff`, `errorSpaceEnergyDistSq_isometry`, `errorSpaceEnergyDistSq_perm`, `attentionRowMeasure`, `attentionRowKL`, `klDiv_attentionRowMeasure_eq_ofReal`, `klDiv_attentionRowMeasure_ne_top`, `attentionRowKL_nonneg`, `attentionRowKL_eq_zero_iff`, `meanAttentionKL`, `topKSet`, `topKSet_card`, `topKRecall`, `topKRecall_nonneg`, `topKRecall_le_one`, `topKRecall_eq_one_of_strictMono`, `tqRotate_preserves_attention`, `kvCache_end_to_end_pipeline_witness` |
 
 ## Verification
 
@@ -126,7 +132,19 @@ To build and verify the complete formalization locally:
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe module-system 'Papers.arxiv_2607_09683'
-lake exe axioms --module 'Papers.arxiv_2607_09683'
+lake exe runLinter --no-build \
+  Papers.arxiv_2607_09683.AttentionAndMetrics \
+  Papers.arxiv_2607_09683.TurboQuantAndQJL \
+  Papers.arxiv_2607_09683.JensenSoftmax \
+  Papers.arxiv_2607_09683.WaterFilling \
+  Papers.arxiv_2607_09683.SpectralCalibration \
+  Papers.arxiv_2607_09683.ValidationStatistics
+lake exe module-system \
+  Papers.arxiv_2607_09683.AttentionAndMetrics \
+  Papers.arxiv_2607_09683.TurboQuantAndQJL \
+  Papers.arxiv_2607_09683.JensenSoftmax \
+  Papers.arxiv_2607_09683.WaterFilling \
+  Papers.arxiv_2607_09683.SpectralCalibration \
+  Papers.arxiv_2607_09683.ValidationStatistics
+lake exe axioms --module Papers.arxiv_2607_09683.ValidationStatistics
 ```

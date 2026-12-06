@@ -105,6 +105,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- Constant-factor likelihood amplification of a set `S` by a trajectory law `P` relative to a
 baseline law `P₀`: `P` is absolutely continuous with respect to `P₀` and its real Radon–Nikodym
 derivative `(P.rnDeriv P₀ ω).toReal` equals `α` almost everywhere on `S` under `P₀`. -/
+@[nolint defsWithUnderscore]
 def HasConstAmplificationOn (P P₀ : Measure Ω) (S : Set Ω) (α : ℝ) : Prop :=
   P ≪ P₀ ∧ ∀ᵐ ω ∂P₀, ω ∈ S → (P.rnDeriv P₀ ω).toReal = α
 
@@ -157,6 +158,7 @@ theorem mul_add_error_le_one_of_hasConstAmplificationOn {P P₀ : Measure Ω}
 
 /-- Explicit renormalized measure assigning Radon–Nikodym density `α` on `V'` and complementary
 density `(1 - α * P₀.real V') / (1 - P₀.real V')` on `V'ᶜ` relative to `P₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def constAmplifiedMeasure (P₀ : Measure Ω) (V' : Set Ω) (α : ℝ) : Measure Ω :=
   P₀.withDensity
     (V'.indicator (fun _ ↦ ENNReal.ofReal α) +
@@ -286,6 +288,7 @@ theorem limit_amplification_eq_lift_add_one {P_fam : ℝ → Measure Ω} {P₀ :
 
 /-- Ideal local log-likelihood entropy bookkeeping `-kB * log α` associated with constant
 amplification factor `α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def idealLocalBookkeeping (kB α : ℝ) : ℝ :=
   -kB * Real.log α
 
@@ -321,6 +324,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Nonnegativity condition `c(p) ≥ 0` on baseline false-positive probability masses `p ∈ [0, 1]`
 for an error-resolution protocol. -/
+@[nolint defsWithUnderscore]
 def IsErrorResolutionProtocol (c : ℝ → ℝ) : Prop :=
   ∀ p, 0 ≤ p → p ≤ 1 → 0 ≤ c p
 
@@ -331,6 +335,7 @@ theorem isErrorResolutionProtocol_iff (c : ℝ → ℝ) :
   rfl
 
 /-- Baseline-surprisal Landauer error-resolution cost `c(p) = log(1 / p)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def landauerCost (p : ℝ) : ℝ :=
   Real.log (1 / p)
 
@@ -363,6 +368,7 @@ theorem isErrorResolutionProtocol_landauerCost :
 
 /-- Expected false-positive protocol overhead per trial `P(V' \ V) * (kB * c(P₀(V' \ V)))` for an
 estimated rare-valid set `V'` relative to the true rare-valid set `V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedErrorOverhead (kB : ℝ) (c : ℝ → ℝ) (P P₀ : Measure Ω)
     (V V' : Set Ω) : ℝ :=
   P.real (V' \ V) * (kB * c (P₀.real (V' \ V)))
@@ -376,6 +382,7 @@ theorem expectedErrorOverhead_def (kB : ℝ) (c : ℝ → ℝ) (P P₀ : Measure
 /-- Expected protocol-adjusted entropy bookkeeping per trial, integrating the local
 log-likelihood bookkeeping `-kB * log((dP/dP₀)(ω))` over `V` under `P` and adding the expected
 false-positive error overhead on `V' \ V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedImperfectBookkeeping (kB : ℝ) (c : ℝ → ℝ) (P P₀ : Measure Ω)
     (V V' : Set Ω) : ℝ :=
   (∫ ω in V, (-kB * Real.log (P.rnDeriv P₀ ω).toReal) ∂P) +
@@ -391,6 +398,7 @@ theorem expectedImperfectBookkeeping_def (kB : ℝ) (c : ℝ → ℝ) (P P₀ : 
 
 /-- Protocol-adjusted local entropy bookkeeping normalized per unit induced rare-valid mass
 `P(V)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def localImperfectBookkeeping (kB : ℝ) (c : ℝ → ℝ) (P P₀ : Measure Ω)
     (V V' : Set Ω) : ℝ :=
   expectedImperfectBookkeeping kB c P P₀ V V' / P.real V
@@ -662,6 +670,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Rare-set stability under recursive model convergence: a modulus `ρ_δ` tending to `0` at `0⁺`
 uniformly bounds the false-positive baseline mass `P₀.real (V_k k \ V) ≤ ρ_δ (ε k)`. -/
+@[nolint defsWithUnderscore]
 def RareSetStability (P₀ : Measure Ω) (V : Set Ω) (V_k : ℕ → Set Ω) (ρ_δ : ℝ → ℝ)
     (ε : ℕ → ℝ) : Prop :=
   Tendsto ρ_δ (nhdsWithin 0 (Ici 0)) (nhds 0) ∧ ∀ k, P₀.real (V_k k \ V) ≤ ρ_δ (ε k)
@@ -694,6 +703,7 @@ private theorem mul_log_inv_le_of_le {p q : ℝ} (hp : 0 ≤ p) (hpq : p ≤ q)
 /-- Expected excess bookkeeping penalty over the ideal rare-valid log-likelihood term,
 `expectedImperfectBookkeeping kB landauerCost P P₀ V V' +
   (rareValidLift P P₀ V + 1) * P₀.real V * kB * log(rareValidLift P P₀ V + 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedExcessPenalty (kB : ℝ) (P P₀ : Measure Ω) (V V' : Set Ω) : ℝ :=
   expectedImperfectBookkeeping kB landauerCost P P₀ V V' +
     (rareValidLift P P₀ V + 1) * P₀.real V * kB * Real.log (rareValidLift P P₀ V + 1)
@@ -708,6 +718,7 @@ theorem expectedExcessPenalty_def (kB : ℝ) (P P₀ : Measure Ω) (V V' : Set �
 /-- Local excess bookkeeping penalty per unit amplified rare-valid mass over the ideal local term,
 `localImperfectBookkeeping kB landauerCost P P₀ V V' +
   kB * log(rareValidLift P P₀ V + 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def localExcessPenalty (kB : ℝ) (P P₀ : Measure Ω) (V V' : Set Ω) : ℝ :=
   localImperfectBookkeeping kB landauerCost P P₀ V V' +
     kB * Real.log (rareValidLift P P₀ V + 1)
@@ -892,6 +903,7 @@ variable {Ω : Type*}
 
 /-- Finite-resolution rare-valid set `⋃_{C ∈ P_η : C ⊆ R, τ ≤ s(C)} C` selected by a cell-level
 validity score `s` above threshold `τ` within a rare-tail region `R`. -/
+@[nolint defsWithUnderscore]
 def partitionScoreSet (P_η : Finpartition (Set.univ : Set Ω)) (R : Set Ω) (s : Set Ω → ℝ)
     (τ : ℝ) : Set Ω :=
   ⋃ C ∈ P_η.parts, ⋃ (_ : C ⊆ R ∧ τ ≤ s C), C
@@ -904,6 +916,7 @@ theorem partitionScoreSet_def (P_η : Finpartition (Set.univ : Set Ω)) (R : Set
 
 /-- Strict finite-partition boundary band `{C ∈ P_η : C ⊆ R, 0 < τ - s(C) ≤ t}` containing all
 sub-threshold cells within score distance `t` below `τ`. -/
+@[nolint defsWithUnderscore]
 def strictBoundaryBand (P_η : Finpartition (Set.univ : Set Ω)) (R : Set Ω) (s : Set Ω → ℝ)
     (τ t : ℝ) : Set Ω :=
   ⋃ C ∈ P_η.parts, ⋃ (_ : C ⊆ R ∧ 0 < τ - s C ∧ τ - s C ≤ t), C
@@ -917,6 +930,7 @@ theorem strictBoundaryBand_def (P_η : Finpartition (Set.univ : Set Ω)) (R : Se
 
 /-- Non-strict finite-partition boundary band `{C ∈ P_η : C ⊆ R, 0 ≤ τ - s(C) ≤ t}`, which also
 includes exact-threshold valid cells (`s(C) = τ`). -/
+@[nolint defsWithUnderscore]
 def boundaryBand (P_η : Finpartition (Set.univ : Set Ω)) (R : Set Ω) (s : Set Ω → ℝ)
     (τ t : ℝ) : Set Ω :=
   ⋃ C ∈ P_η.parts, ⋃ (_ : C ⊆ R ∧ 0 ≤ τ - s C ∧ τ - s C ≤ t), C

@@ -30,8 +30,8 @@ limit box `K_∞ = ∏_{i=1}^d [-α_i, α_i]`. All results are proved under stan
   `K_p(α) = { x ∈ ℝ^d : ∑_{i=1}^d |x_i / α_i|^p ≤ 1 }` for `p ≥ 1`.
 * `Papers.arxiv_2603_00007.integerHullThreshold`: the threshold
   `p_0 = ln d / min_{1 ≤ ⌊α_i⌋} ln(α_i / ⌊α_i⌋)`, with unfolding lemma
-  `integerHullThreshold_def` and lower bound `one_lt_integerHullThreshold` (`1 < p_0` for
-  `d ≥ 2`).
+  `integerHullThreshold_def`, exact-formula lemma `integerHullThreshold_eq_of_one_le` (when
+  `α_i ≥ 1` for all `i`), and lower bound `one_lt_integerHullThreshold` (`1 < p_0` for `d ≥ 2`).
 * `Papers.arxiv_2603_00007.inter_lpWeightedBall_stdLattice_eq`: set-level invariance
   `K_p(α) ∩ ℤ^d = K_∞ ∩ ℤ^d` for `p ≥ max 1 p_0` when `α_i ∉ ℤ`.
 * `Papers.arxiv_2603_00007.latticePointCount_lpWeightedBall_eq` and
@@ -184,6 +184,19 @@ theorem integerHullThreshold_def {d : ℕ} (α : Fin d → ℝ) :
       else 0 := by
   unfold integerHullThreshold
   rfl
+
+/-- When `d > 0` and every semi-axis satisfies `1 ≤ α i`, `integerHullThreshold α` agrees
+literally with Eq. (4): `ln d / min_i ln(α_i / ⌊α_i⌋)` over all `i : Fin d`. -/
+theorem integerHullThreshold_eq_of_one_le {d : ℕ} (hd : 0 < d) (α : Fin d → ℝ)
+    (hα : ∀ i, 1 ≤ α i) :
+    integerHullThreshold α =
+      Real.log d / sInf (Set.range fun i : Fin d ↦ Real.log (α i / (⌊α i⌋ : ℝ))) := by
+  have hex : ∃ i : Fin d, 1 ≤ ⌊α i⌋ := ⟨⟨0, hd⟩, Int.le_floor.2 (by exact_mod_cast hα ⟨0, hd⟩)⟩
+  have hset : {i : Fin d | 1 ≤ ⌊α i⌋} = Set.univ := by
+    ext i
+    simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
+    exact Int.le_floor.2 (by exact_mod_cast hα i)
+  rw [integerHullThreshold_def, ite_eq_left_iff.mpr fun h ↦ absurd hex h, hset, Set.image_univ]
 
 private lemma sInf_log_ratio_pos {d : ℕ} {α : Fin d → ℝ}
     (hex : ∃ i : Fin d, 1 ≤ ⌊α i⌋)

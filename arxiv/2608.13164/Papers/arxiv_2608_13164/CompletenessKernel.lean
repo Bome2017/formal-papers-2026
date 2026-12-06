@@ -85,6 +85,7 @@ private theorem intervalIntegral_finset_sum {ι : Type*} {s : Finset ι} {f : ι
 
 /-- Single-mode `2 × 2` completeness kernel matrix `M_{n}(x, x')` whose `(1, 2)` and `(2, 2)`
 entries are weighted by `\hat{τ}` (`eq:dirac-mx` corrected at `(2, 2)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def completenessModeMatrix (τHat Bi : ℝ) (ν : ℂ) (x x' : ℝ) :
     Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦
@@ -101,6 +102,7 @@ theorem completenessModeMatrix_apply (τHat Bi : ℝ) (ν : ℂ) (x x' : ℝ) (i
   rfl
 
 /-- Finite-sum `2 × 2` completeness kernel matrix over a finite index set `s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def completenessKernel {ι : Type*} (s : Finset ι) (τHat Bi : ℝ) (ν : ι → ℂ)
     (x x' : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   ∑ n ∈ s, completenessModeMatrix τHat Bi (ν n) x x'
@@ -199,6 +201,7 @@ theorem completenessKernel_reproducing {ι : Type*} (s : Finset ι) (τHat Bi : 
 
 /-- Buggy single-mode matrix from line 967 (`eq:dirac-mx`) with dimensional `τ` replacing `\hat{τ}`
 in the `(2, 2)` entry (`i = 1, j = 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def completenessModeMatrixBuggy (τ τHat Bi : ℝ) (ν : ℂ) (x x' : ℝ) :
     Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦
@@ -346,6 +349,7 @@ theorem line967_tau_mismatch_explicit {τ : ℝ}
 
 /-- Initial-condition expansion coefficient `c_n(0) = \langle \tilde{\Phi}_n, (ϑ_0, χ_0) \rangle`
 (`eq:c_n(0)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def initialCoeff (τHat Bi : ℝ) (νtilde : ℂ) (ϑ₀ χ₀ : ℝ → ℂ) : ℂ :=
   mcvInner τHat (leftEigenfn τHat Bi νtilde) (fun x ↦ (ϑ₀ x, χ₀ x))
 

@@ -66,6 +66,7 @@ open Filter Topology Asymptotics
 $f(n) = \Theta(g(n))$, if $f(n), g(n) > 0$ for all sufficiently large $n$ and there exist a
 positive integer $N$ and constants $c_1, c_2 > 0$ such that $c_1 g(n) \le f(n) \le c_2 g(n)$ for
 all $n \ge N$. -/
+@[nolint defsWithUnderscore]
 def IsSameOrder (f g : ℕ → ℝ) : Prop :=
   (∀ᶠ n in Filter.atTop, 0 < f n ∧ 0 < g n) ∧
     ∃ N : ℕ, 0 < N ∧ ∃ c₁ > 0, ∃ c₂ > 0, ∀ n ≥ N, c₁ * g n ≤ f n ∧ f n ≤ c₂ * g n
@@ -505,6 +506,7 @@ theorem exists_isTheta_sq_ge_half_sub {f : ℕ → ℝ}
 /-- The explicit combined error function
 $f(n) = \frac{13\sqrt{2}\,n - \sqrt{2}}{8n(n + 2)} + \sqrt{\frac{8}{n(2n + 3)}} +
 \sqrt{\frac{3n^2 + 2n + 1}{n^2(n + 2)}}$ bounding $\frac{1}{\sqrt{2}} - \sqrt{p^*}$ from above. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnSqrtProbError (n : ℕ) : ℝ :=
   (13 * Real.sqrt 2 * (n : ℝ) - Real.sqrt 2) / (8 * (n : ℝ) * ((n : ℝ) + 2)) +
     Real.sqrt (8 / ((n : ℝ) * (2 * (n : ℝ) + 3))) +

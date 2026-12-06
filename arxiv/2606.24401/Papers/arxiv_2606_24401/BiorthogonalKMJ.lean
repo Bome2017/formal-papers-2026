@@ -414,6 +414,7 @@ theorem morseWeight_eq_normSq_morseGroundMomPsi {g : ℝ} (hg : 0 < g) (p : ℝ)
 
 /-- Squared $L^2(\mathbb{R})$ norm constant $h_n$ of the rational factor $R_n(p)$ with respect to
 the Morse weight `morseWeight g`. -/
+@[nolint defsWithUnderscore]
 def morseNormSq (g : ℝ) (n : ℕ) : ℝ :=
   2 * Real.pi * (n ! : ℝ) * Real.Gamma (2 * g - 1 - (n : ℝ) + 1) /
     ((2 : ℝ) ^ (2 * g - 1) * (2 * g - 1 - 2 * (n : ℝ)))

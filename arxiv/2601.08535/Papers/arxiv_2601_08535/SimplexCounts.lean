@@ -39,11 +39,10 @@ Haricharan Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Sid
 
 ## Source correspondence
 
-* `main.tex`, Section II-A (`\label{sec:notation_and_preliminaries}`,
-  lines 51–60).
+* `main.tex`, Section II-A (lines 51–60).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open Convex ProbabilityTheory
@@ -145,7 +144,7 @@ def subsetMass {d : ℕ} (π : EuclideanSpace ℝ (Fin d)) (A : Finset (Fin d)) 
 
 /-- Unfolding formula for `subsetMass`. -/
 lemma subsetMass_def {d : ℕ} (π : EuclideanSpace ℝ (Fin d)) (A : Finset (Fin d)) :
-    subsetMass π A = ∑ i ∈ A, π i := rfl
+    subsetMass π A = ∑ i ∈ A, π i := by rfl
 
 /-- The subset mass of the empty set is `0`. -/
 @[simp, grind =]
@@ -161,8 +160,8 @@ lemma subsetMass_singleton {d : ℕ} (π : EuclideanSpace ℝ (Fin d)) (i : Fin 
 /-- For `π ∈ probSimplex (Fin d)`, `subsetMass π Finset.univ = 1`. -/
 @[grind =]
 lemma subsetMass_univ {d : ℕ} {π : EuclideanSpace ℝ (Fin d)} (hπ : π ∈ probSimplex (Fin d)) :
-    subsetMass π Finset.univ = 1 :=
-  sum_eq_one_of_mem_probSimplex hπ
+    subsetMass π Finset.univ = 1 := by
+  exact sum_eq_one_of_mem_probSimplex hπ
 
 /-- For `π ∈ probSimplex (Fin d)`, `subsetMass π A + subsetMass π Aᶜ = 1`. -/
 lemma subsetMass_add_compl {d : ℕ} {π : EuclideanSpace ℝ (Fin d)}
@@ -173,8 +172,8 @@ lemma subsetMass_add_compl {d : ℕ} {π : EuclideanSpace ℝ (Fin d)}
 
 /-- For `π ∈ probSimplex (Fin d)`, `0 ≤ subsetMass π A`. -/
 lemma subsetMass_nonneg {d : ℕ} {π : EuclideanSpace ℝ (Fin d)}
-    (hπ : π ∈ probSimplex (Fin d)) (A : Finset (Fin d)) : 0 ≤ subsetMass π A :=
-  Finset.sum_nonneg fun i _ ↦ coord_nonneg_of_mem_probSimplex hπ i
+    (hπ : π ∈ probSimplex (Fin d)) (A : Finset (Fin d)) : 0 ≤ subsetMass π A := by
+  exact Finset.sum_nonneg fun i _ ↦ coord_nonneg_of_mem_probSimplex hπ i
 
 /-- For `π ∈ probSimplex (Fin d)`, `subsetMass π A ≤ 1`. -/
 lemma subsetMass_le_one {d : ℕ} {π : EuclideanSpace ℝ (Fin d)}
@@ -184,8 +183,8 @@ lemma subsetMass_le_one {d : ℕ} {π : EuclideanSpace ℝ (Fin d)}
 /-- For `π ∈ probSimplexInt (Fin d)` and nonempty `A`, `0 < subsetMass π A`. -/
 lemma subsetMass_pos {d : ℕ} {π : EuclideanSpace ℝ (Fin d)}
     (hπ : π ∈ probSimplexInt (Fin d)) {A : Finset (Fin d)} (hA : A.Nonempty) :
-    0 < subsetMass π A :=
-  Finset.sum_pos (fun i _ ↦ coord_pos_of_mem_probSimplexInt hπ i) hA
+    0 < subsetMass π A := by
+  exact Finset.sum_pos (fun i _ ↦ coord_pos_of_mem_probSimplexInt hπ i) hA
 
 end SimplexAndL2
 
@@ -199,7 +198,7 @@ def setCount {d n : ℕ} (S : Finset (Fin d)) (x : Fin n → Fin d) : ℕ :=
 
 /-- Unfolding formula for `setCount`. -/
 lemma setCount_def {d n : ℕ} (S : Finset (Fin d)) (x : Fin n → Fin d) :
-    setCount S x = (Finset.univ.filter fun k : Fin n ↦ x k ∈ S).card := rfl
+    setCount S x = (Finset.univ.filter fun k : Fin n ↦ x k ∈ S).card := by rfl
 
 /-- Number of occurrences $N_i(x) = \sum_{k=1}^n \mathbf{1}_{x_k = i}$ of symbol `i`. -/
 def symbolCount {d n : ℕ} (i : Fin d) (x : Fin n → Fin d) : ℕ :=
@@ -207,7 +206,7 @@ def symbolCount {d n : ℕ} (i : Fin d) (x : Fin n → Fin d) : ℕ :=
 
 /-- Unfolding formula for `symbolCount`. -/
 lemma symbolCount_def {d n : ℕ} (i : Fin d) (x : Fin n → Fin d) :
-    symbolCount i x = (Finset.univ.filter fun k : Fin n ↦ x k = i).card := rfl
+    symbolCount i x = (Finset.univ.filter fun k : Fin n ↦ x k = i).card := by rfl
 
 /-- `setCount {i} x = symbolCount i x`. -/
 @[simp, grind =]
@@ -272,7 +271,7 @@ def freqSet {d n : ℕ} (l : ℕ) (x : Fin n → Fin d) : Finset (Fin d) :=
 
 /-- Unfolding formula for `freqSet`. -/
 lemma freqSet_def {d n : ℕ} (l : ℕ) (x : Fin n → Fin d) :
-    freqSet l x = Finset.univ.filter fun i : Fin d ↦ symbolCount i x = l := rfl
+    freqSet l x = Finset.univ.filter fun i : Fin d ↦ symbolCount i x = l := by rfl
 
 /-- Membership in `freqSet l x` is equivalent to `symbolCount i x = l`. -/
 @[simp, grind =]
@@ -299,7 +298,7 @@ def profileCount {d n : ℕ} (l : ℕ) (x : Fin n → Fin d) : ℕ :=
 
 /-- Unfolding formula for `profileCount`. -/
 lemma profileCount_def {d n : ℕ} (l : ℕ) (x : Fin n → Fin d) :
-    profileCount l x = (freqSet l x).card := rfl
+    profileCount l x = (freqSet l x).card := by rfl
 
 /-- For `l > n`, `profileCount l x = 0`. -/
 lemma profileCount_eq_zero_of_lt {d n : ℕ} {l : ℕ} (hl : n < l) (x : Fin n → Fin d) :

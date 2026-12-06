@@ -35,9 +35,9 @@ Sections 2 and 4.2 of Alpay and Basaran (`arXiv:2606.12676`):
   `ex:running`).
 * `convexOn_infDist`, `lipschitzWith_infDist`, `le_infDist_of_lipschitzWith_one`,
   `infDist_anti_of_subset`, `margin_eq_isLeast_infDist_add`, `sublevel_infDist_eq_add_closedBall`
-  (Lemma 4.9, `lem:distance`).
+  (Lemma 4.10, `lem:distance`).
 * `Scene.apart_iff_margin_pos`, `Scene.margin_swap`, `Scene.margin_anti_dominates`,
-  `Scene.margin_emptyLeft` (Lemma 4.11, `lem:threshold`).
+  `Scene.margin_emptyLeft` (Lemma 4.12, `lem:threshold`).
 -/
 
 public section
@@ -221,7 +221,7 @@ theorem strict_separation_with_margin {d : ℕ} {K L : Set (EuclideanSpace ℝ (
 /-- **Proposition 2.4 (The three laws, `prop:threelaws`)**: every Euclidean scene induces an
 apartness separoid satisfying `(A1)`–`(A3)`. -/
 def Scene.toApartnessSeparoid {E : Type*} {d : ℕ} (C : Scene E d) : ApartnessSeparoid E where
-  apart := C.Apart
+  apartSet := {p | C.Apart p}
   symm p h := (C.apart_iff_disjoint p.swap).mpr ((C.apart_iff_disjoint p).mp h).symm
   subsumption {p q} hq hpq :=
     (C.apart_iff_disjoint p).mpr
@@ -247,9 +247,9 @@ theorem entailsSep_imp_entailsGeo {E : Type*} {Γ : Set (Formula E)} {φ : Formu
     exact (hmodels φ).mp (entailsSep_iff.mp h C.toApartnessSeparoid fun γ hγ ↦
       (hmodels γ).mpr (hΓ γ hγ))
 
-/-! ### Lemma 4.9: Distance functions (`lem:distance`) -/
+/-! ### Lemma 4.10: Distance functions (`lem:distance`) -/
 
-/-- **Lemma 4.9(i) (convexity)**: for nonempty compact convex `K ⊆ ℝ^d`, `x ↦ dist(x, K)` is
+/-- **Lemma 4.10(i) (convexity)**: for nonempty compact convex `K ⊆ ℝ^d`, `x ↦ dist(x, K)` is
 convex on `ℝ^d`. -/
 theorem convexOn_infDist {d : ℕ} {K : Set (EuclideanSpace ℝ (Fin d))}
     (hKc : IsCompact K) (hKcv : Convex ℝ K) (hKne : K.Nonempty) :
@@ -270,12 +270,12 @@ theorem convexOn_infDist {d : ℕ} {K : Set (EuclideanSpace ℝ (Fin d))}
     _ = a * Metric.infDist x₀ K + b * Metric.infDist x₁ K := by
         rw [hd₀, hd₁, dist_eq_norm, dist_eq_norm]
 
-/-- **Lemma 4.9(i) (1-Lipschitz)**: `x ↦ dist(x, K)` is 1-Lipschitz. -/
+/-- **Lemma 4.10(i) (1-Lipschitz)**: `x ↦ dist(x, K)` is 1-Lipschitz. -/
 theorem lipschitzWith_infDist {d : ℕ} (K : Set (EuclideanSpace ℝ (Fin d))) :
     LipschitzWith 1 (fun x ↦ Metric.infDist x K) :=
   Metric.lipschitz_infDist_pt K
 
-/-- **Lemma 4.9(i) (maximality)**: `x ↦ dist(x, K)` is the pointwise largest 1-Lipschitz function
+/-- **Lemma 4.10(i) (maximality)**: `x ↦ dist(x, K)` is the pointwise largest 1-Lipschitz function
 vanishing on `K`. -/
 theorem le_infDist_of_lipschitzWith_one {d : ℕ} {K : Set (EuclideanSpace ℝ (Fin d))}
     (hKc : IsCompact K) (hKne : K.Nonempty)
@@ -288,14 +288,14 @@ theorem le_infDist_of_lipschitzWith_one {d : ℕ} {K : Set (EuclideanSpace ℝ (
   rw [hd]
   exact (le_abs_self (u x)).trans hlip
 
-/-- **Lemma 4.9(ii) (monotonicity under inclusion)**: if `K ⊆ K'` and `K` is nonempty, then
+/-- **Lemma 4.10(ii) (monotonicity under inclusion)**: if `K ⊆ K'` and `K` is nonempty, then
 `d_{K'} ≤ d_K` pointwise. -/
 theorem infDist_anti_of_subset {d : ℕ} {K K' : Set (EuclideanSpace ℝ (Fin d))}
     (hKne : K.Nonempty) (hsub : K ⊆ K') (x : EuclideanSpace ℝ (Fin d)) :
     Metric.infDist x K' ≤ Metric.infDist x K :=
   Metric.infDist_le_infDist_of_subset hsub hKne
 
-/-- **Lemma 4.9(iii) (minimum formula for the margin)**: for nonempty compact convex `K, L ⊆ ℝ^d`,
+/-- **Lemma 4.10(iii) (minimum formula for the margin)**: for nonempty compact convex `K, L ⊆ ℝ^d`,
 `μ(K, L) = min_{x ∈ ℝ^d} (d_K(x) + d_L(x))`. -/
 theorem margin_eq_isLeast_infDist_add {d : ℕ} {K L : Set (EuclideanSpace ℝ (Fin d))}
     (hKc : IsCompact K) (hKne : K.Nonempty) (hLc : IsCompact L) (hLne : L.Nonempty) :
@@ -336,7 +336,7 @@ theorem margin_eq_isLeast_infDist_add {d : ℕ} {K L : Set (EuclideanSpace ℝ (
     rw [hdK, hdL, dist_comm x p']
     exact (hmin p' hp' q' hq').trans (dist_triangle p' x q')
 
-/-- **Lemma 4.9(iv) (sublevel sets and outer parallel bodies)**: for nonempty compact `K ⊆ ℝ^d`
+/-- **Lemma 4.10(iv) (sublevel sets and outer parallel bodies)**: for nonempty compact `K ⊆ ℝ^d`
 and `r ≥ 0`, `{x | d_K(x) ≤ r} = K + r · B^d`. -/
 theorem sublevel_infDist_eq_add_closedBall {d : ℕ} {K : Set (EuclideanSpace ℝ (Fin d))}
     (hKc : IsCompact K) (hKne : K.Nonempty) {r : ℝ} (hr : 0 ≤ r) :
@@ -372,22 +372,22 @@ theorem sublevel_infDist_eq_add_closedBall {d : ℕ} {K : Set (EuclideanSpace �
       _ = ‖z‖ := by rw [dist_eq_norm, add_sub_cancel_left]
       _ ≤ r := hz
 
-/-! ### Lemma 4.11: The three laws as thresholded monotonicity (`lem:threshold`) -/
+/-! ### Lemma 4.12: The three laws as thresholded monotonicity (`lem:threshold`) -/
 
-/-- **Lemma 4.11(i)**: `A ‡_𝒞 B ↔ μ_𝒞(A, B) > 0`. -/
+/-- **Lemma 4.12(i)**: `A ‡_𝒞 B ↔ μ_𝒞(A, B) > 0`. -/
 theorem Scene.apart_iff_margin_pos {E : Type*} {d : ℕ} (C : Scene E d) (p : DisjointPair E) :
     C.Apart p ↔ 0 < C.margin p := by
   rw [C.apart_iff_disjoint, C.margin_eq]
   exact (strict_separation_with_margin (C.hull_compact p.left) (C.hull_convex p.left)
     (C.hull_compact p.right) (C.hull_convex p.right)).1
 
-/-- **Lemma 4.11(ii)**: `μ_𝒞(A, B) = μ_𝒞(B, A)`. -/
+/-- **Lemma 4.12(ii)**: `μ_𝒞(A, B) = μ_𝒞(B, A)`. -/
 theorem Scene.margin_swap {E : Type*} {d : ℕ} (C : Scene E d) (p : DisjointPair E) :
     C.margin p.swap = C.margin p := by
   rw [C.margin_eq, C.margin_eq, DisjointPair.swap_left, DisjointPair.swap_right]
   exact margin_comm (C.hull p.right) (C.hull p.left)
 
-/-- **Lemma 4.11(iii)**: `(A', B') ⊑ (A, B) → μ_𝒞(A', B') ≥ μ_𝒞(A, B)`. -/
+/-- **Lemma 4.12(iii)**: `(A', B') ⊑ (A, B) → μ_𝒞(A', B') ≥ μ_𝒞(A, B)`. -/
 theorem Scene.margin_anti_dominates {E : Type*} {d : ℕ} (C : Scene E d)
     {p q : DisjointPair E} (hpq : p.dominates q) :
     C.margin q ≤ C.margin p := by
@@ -395,7 +395,7 @@ theorem Scene.margin_anti_dominates {E : Type*} {d : ℕ} (C : Scene E d)
   exact margin_anti (C.hull_mono (DisjointPair.dominates_left hpq))
     (C.hull_mono (DisjointPair.dominates_right hpq))
 
-/-- **Lemma 4.11(iv)**: `μ_𝒞(∅, B) = +∞`. -/
+/-- **Lemma 4.12(iv)**: `μ_𝒞(∅, B) = +∞`. -/
 theorem Scene.margin_emptyLeft {E : Type*} {d : ℕ} (C : Scene E d) (B : Finset E) :
     C.margin (DisjointPair.emptyLeft B) = ⊤ := by
   rw [C.margin_eq, DisjointPair.emptyLeft_left, C.hull_empty, margin_empty_left]
@@ -591,5 +591,9 @@ theorem runningScene_relations :
       norm_num
     refine ⟨pa, hpa, hcomb ▸ runningScene.hull_convex {1, 2} hpb hpc
       (by norm_num) (by norm_num) (by norm_num)⟩
+
+attribute [nolint defsWithUnderscore]
+  Scene.toApartnessSeparoid
+  runningScene
 
 end Papers.arxiv_2606_12676

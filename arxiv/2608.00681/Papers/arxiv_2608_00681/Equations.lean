@@ -53,7 +53,7 @@ Ermakov–Painlevé II ordinary differential equations.
     `isCanonicalWaveErmakovPainleveIIOn_iff_isErmakovSolOn`.
 -/
 
-@[expose] public section
+public section
 
 open Set PaperLib
 
@@ -62,7 +62,7 @@ namespace Papers.arxiv_2608_00681
 /-! ### 1. Spatial and Temporal Partial Derivatives -/
 
 /-- First temporal partial derivative `u_t(s, t)` of a bivariate function `u : ℝ → ℝ → ℝ`. -/
-noncomputable def dt (u : ℝ → ℝ → ℝ) (s t : ℝ) : ℝ :=
+@[expose] noncomputable def dt (u : ℝ → ℝ → ℝ) (s t : ℝ) : ℝ :=
   deriv (fun τ ↦ u s τ) t
 
 /-- Definitional unfolding of `dt`. -/
@@ -75,7 +75,7 @@ theorem dt_apply (u : ℝ → ℝ → ℝ) (s t : ℝ) :
     dt u s t = deriv (fun τ ↦ u s τ) t := rfl
 
 /-- First spatial partial derivative `u_y(y, t)` of a bivariate function `u : ℝ → ℝ → ℝ`. -/
-noncomputable def dy (u : ℝ → ℝ → ℝ) (y t : ℝ) : ℝ :=
+@[expose] noncomputable def dy (u : ℝ → ℝ → ℝ) (y t : ℝ) : ℝ :=
   deriv (fun η ↦ u η t) y
 
 /-- Definitional unfolding of `dy`. -/
@@ -88,7 +88,7 @@ theorem dy_apply (u : ℝ → ℝ → ℝ) (y t : ℝ) :
     dy u y t = deriv (fun η ↦ u η t) y := rfl
 
 /-- Second spatial partial derivative `u_yy(y, t)` of a bivariate function `u : ℝ → ℝ → ℝ`. -/
-noncomputable def dyy (u : ℝ → ℝ → ℝ) (y t : ℝ) : ℝ :=
+@[expose] noncomputable def dyy (u : ℝ → ℝ → ℝ) (y t : ℝ) : ℝ :=
   deriv (fun η ↦ dy u η t) y
 
 /-- Definitional unfolding of `dyy`. -/
@@ -101,7 +101,7 @@ theorem dyy_apply (u : ℝ → ℝ → ℝ) (y t : ℝ) :
     dyy u y t = deriv (fun η ↦ dy u η t) y := rfl
 
 /-- Third spatial partial derivative `u_yyy(y, t)` of a bivariate function `u : ℝ → ℝ → ℝ`. -/
-noncomputable def dyyy (u : ℝ → ℝ → ℝ) (y t : ℝ) : ℝ :=
+@[expose] noncomputable def dyyy (u : ℝ → ℝ → ℝ) (y t : ℝ) : ℝ :=
   deriv (fun η ↦ dyy u η t) y
 
 /-- Definitional unfolding of `dyyy`. -/
@@ -114,7 +114,7 @@ theorem dyyy_apply (u : ℝ → ℝ → ℝ) (y t : ℝ) :
     dyyy u y t = deriv (fun η ↦ dyy u η t) y := rfl
 
 /-- First spatial partial derivative `u_x(x, t)` in the reciprocal spatial coordinate `x`. -/
-noncomputable def dx (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] noncomputable def dx (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   dy u x t
 
 /-- Definitional unfolding of `dx`. -/
@@ -127,7 +127,7 @@ theorem dx_apply (u : ℝ → ℝ → ℝ) (x t : ℝ) :
     dx u x t = deriv (fun ξ ↦ u ξ t) x := rfl
 
 /-- Second spatial partial derivative `u_xx(x, t)` in the reciprocal spatial coordinate `x`. -/
-noncomputable def dxx (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] noncomputable def dxx (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   dyy u x t
 
 /-- Definitional unfolding of `dxx`. -/
@@ -140,7 +140,7 @@ theorem dxx_apply (u : ℝ → ℝ → ℝ) (x t : ℝ) :
     dxx u x t = deriv (fun ξ ↦ dx u ξ t) x := rfl
 
 /-- Third spatial partial derivative `u_xxx(x, t)` in the reciprocal spatial coordinate `x`. -/
-noncomputable def dxxx (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] noncomputable def dxxx (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   dyyy u x t
 
 /-- Definitional unfolding of `dxxx`. -/
@@ -165,7 +165,7 @@ theorem dxxx_eq_dyyy (u : ℝ → ℝ → ℝ) (x t : ℝ) : dxxx u x t = dyyy u
 
 /-- The nonlinear source potential
 `Δ(x, t) = ν * (x ^ 2 / 2) + λ * (t + a) ^ μ * x ^ (-4)` from Equation `(2.2)`. -/
-noncomputable def sourceTerm (ν lam μ a x t : ℝ) : ℝ :=
+@[expose] noncomputable def sourceTerm (ν lam μ a x t : ℝ) : ℝ :=
   ν * (x ^ 2 / 2) + lam * Real.rpow (t + a) μ * x ^ (-4 : ℤ)
 
 /-- Definitional unfolding of `sourceTerm`. -/
@@ -212,7 +212,7 @@ theorem sourceTerm_specialized (lam a x t : ℝ) :
 /-! ### 3. Governing PDEs (Equations (2.1) and (2.6)) -/
 
 /-- Auxiliary inverse-square profile `(Φ(x, t)) ^ (-2)` appearing in Equation `(2.1)`. -/
-noncomputable def invSqProfile (Φ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] noncomputable def invSqProfile (Φ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   (Φ x t) ^ (-2 : ℤ)
 
 /-- Evaluation lemma for `invSqProfile`. -/
@@ -225,6 +225,7 @@ equation `(2.1)`:
 `Φ_t = (1 / 2) * (Φ ^ (-2))_xxx + Δ_x`
 on a spacetime set `Ω ⊆ ℝ × ℝ` if on `Ω` we have `Φ x t ≠ 0`, `x ≠ 0`, `Φ` is `C^3` in `x`
 and `C^1` in `t`, and the evolution equation holds pointwise. -/
+@[expose]
 def IsReciprocalExtendedMKdVSolOn (ν lam μ a : ℝ) (Φ : ℝ → ℝ → ℝ) (Ω : Set (ℝ × ℝ)) : Prop :=
   ∀ p ∈ Ω,
     Φ p.1 p.2 ≠ 0 ∧
@@ -250,7 +251,7 @@ theorem isReciprocalExtendedMKdVSolOn_iff {ν lam μ a : ℝ} {Φ : ℝ → ℝ 
 `x_t + x_yyy + (ν / 2) * x ^ 2 * x_y + λ * (t + a) ^ μ * x ^ (-4) * x_y = 0`
 on a spacetime set `Ω ⊆ ℝ × ℝ` if on `Ω` we have `x y t ≠ 0`, `x` is `C^3` in `y` and `C^1` in
 `t`, and the evolution equation holds pointwise. -/
-def IsExtendedMKdVSolOn (ν lam μ a : ℝ) (x : ℝ → ℝ → ℝ) (Ω : Set (ℝ × ℝ)) : Prop :=
+@[expose] def IsExtendedMKdVSolOn (ν lam μ a : ℝ) (x : ℝ → ℝ → ℝ) (Ω : Set (ℝ × ℝ)) : Prop :=
   ∀ p ∈ Ω,
     x p.1 p.2 ≠ 0 ∧
     ContDiffAt ℝ 3 (fun η ↦ x η p.2) p.1 ∧
@@ -274,7 +275,7 @@ theorem isExtendedMKdVSolOn_iff {ν lam μ a : ℝ} {x : ℝ → ℝ → ℝ} {�
 
 /-- Parameter specialization `ν = -12`, `μ = -2` of the extended mKdV equation `(2.6)`:
 `x_t + x_yyy - 6 * x ^ 2 * x_y + λ * (t + a) ^ (-2) * x ^ (-4) * x_y = 0`. -/
-def IsSpecializedExtendedMKdVSolOn (lam a : ℝ) (x : ℝ → ℝ → ℝ) (Ω : Set (ℝ × ℝ)) : Prop :=
+@[expose] def IsSpecializedExtendedMKdVSolOn (lam a : ℝ) (x : ℝ → ℝ → ℝ) (Ω : Set (ℝ × ℝ)) : Prop :=
   ∀ p ∈ Ω,
     x p.1 p.2 ≠ 0 ∧
     ContDiffAt ℝ 3 (fun η ↦ x η p.2) p.1 ∧
@@ -314,7 +315,7 @@ theorem isSpecializedExtendedMKdVSolOn_iff_isExtendedMKdVSolOn {lam a : ℝ} {x 
 `Ψ''(ξ) - 2 * Ψ(ξ) ^ 3 - (1 / 3) * ξ * Ψ(ξ) - (λ / 3) * Ψ(ξ) ^ (-3) = ζ`
 on `I ⊆ ℝ` if at each `ξ ∈ I`, `Ψ ξ ≠ 0`, `Ψ` and `deriv Ψ` are differentiable at `ξ`, and the
 ODE holds at `ξ`. -/
-def IsErmakovPainleveIIProfileOn (lam zeta : ℝ) (Ψ : ℝ → ℝ) (I : Set ℝ) : Prop :=
+@[expose] def IsErmakovPainleveIIProfileOn (lam zeta : ℝ) (Ψ : ℝ → ℝ) (I : Set ℝ) : Prop :=
   ∀ ξ ∈ I,
     Ψ ξ ≠ 0 ∧
     DifferentiableAt ℝ Ψ ξ ∧
@@ -353,7 +354,7 @@ theorem isErmakovPainleveIIProfileOn_zero_iff_isErmakovSolOn
 `w''(z) = 2 * w(z) ^ 3 + z * w(z) + δ * w(z) ^ (-3)`
 on `J ⊆ ℝ` if at each `z ∈ J`, `w z ≠ 0`, `w` and `deriv w` are differentiable at `z`, and the
 ODE holds at `z`. -/
-def IsCanonicalWaveErmakovPainleveIIOn (delta : ℝ) (w : ℝ → ℝ) (J : Set ℝ) : Prop :=
+@[expose] def IsCanonicalWaveErmakovPainleveIIOn (delta : ℝ) (w : ℝ → ℝ) (J : Set ℝ) : Prop :=
   ∀ z ∈ J,
     w z ≠ 0 ∧
     DifferentiableAt ℝ w z ∧

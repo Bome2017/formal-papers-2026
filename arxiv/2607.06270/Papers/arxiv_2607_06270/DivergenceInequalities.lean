@@ -27,15 +27,15 @@ together with $D_{\mathrm{JS}}(P, Q) \le \frac{1}{2} \|P - Q\|_1$.
 ## Main declarations
 
 - `Papers.arxiv_2607_06270.bhattacharyyaDist_le_chernoffInfo`:
-  Lemma 1 (`lem:chernoff_bhatt`), $B(P, Q) \le C(P, Q)$.
+  Lemma 1 (`main.tex:132-135`), $B(P, Q) \le C(P, Q)$.
 - `Papers.arxiv_2607_06270.hellingerDistSq_le_bhattacharyyaDist`:
-  Lemma 2 (`lem:bhatt_hellinger`), $H^2(P, Q) \le B(P, Q)$.
+  Lemma 2 (`main.tex:144-147`), $H^2(P, Q) \le B(P, Q)$.
 - `Papers.arxiv_2607_06270.log_two_mul_jsDiv2_le_hellingerDistSq`:
-  Lemma 3 (`lem:hellinger_djs`), $\log(2) \cdot D_{\mathrm{JS}}(P, Q) \le H^2(P, Q)$ proved via
+  Lemma 3 (`main.tex:157-160`), $\log(2) \cdot D_{\mathrm{JS}}(P, Q) \le H^2(P, Q)$ proved via
   degree-$1$ positive homogeneity and the derivative analysis of $A(u) = G(u) - F(u)$.
 - `Papers.arxiv_2607_06270.log_two_mul_jsDiv2_le_chernoffInfo` and
   `Papers.arxiv_2607_06270.chernoffInfo_pos_of_ne`:
-  Corollary 1 (`cor:combining`), $\log(2) \cdot D_{\mathrm{JS}}(P, Q) \le C(P, Q)$ and strict
+  Corollary 1 (`main.tex:209-212`), $\log(2) \cdot D_{\mathrm{JS}}(P, Q) \le C(P, Q)$ and strict
   positivity for $P \ne Q$.
 - `Papers.arxiv_2607_06270.jsDiv2_le_half_tvDistPMF`:
   Lin's $\ell_1$ upper bound $D_{\mathrm{JS}}(P, Q) \le \frac{1}{2}\,\mathrm{tvDistPMF}\,P\,Q$.
@@ -44,16 +44,15 @@ together with $D_{\mathrm{JS}}(P, Q) \le \frac{1}{2} \|P - Q\|_1$.
 
 Source file: `main.tex` (`arXiv:2607.06270v1`):
 
-- Lemma `\label{lem:chernoff_bhatt}` (`\label{eq:step1}`, lines 132–142):
+- Lemma 1, Eq. `(14)` (`main.tex:132-142`):
   `bhattacharyyaDist_le_chernoffInfo`.
-- Lemma `\label{lem:bhatt_hellinger}` (`\label{eq:step2}`, lines 144–155):
+- Lemma 2, Eq. `(15)` (`main.tex:144-155`):
   `hellingerDistSq_le_bhattacharyyaDist`.
-- Lemma `\label{lem:hellinger_djs}` (`\label{eq:phi_psi_def}`–`\label{eq:step3}`, lines 157–207):
+- Lemma 3, Eqs. `(16)`–`(20)` (`main.tex:157-207`):
   `log_two_mul_jsDiv2_le_hellingerDistSq`.
-- Corollary `\label{cor:combining}` (`\label{eq:chernoff_js_bound}`,
-  lines 110–114, 209–218):
+- Corollary 1, Eqs. `(10)` and `(21)` (`main.tex:110-114`, `main.tex:209-218`):
   `log_two_mul_jsDiv2_le_chernoffInfo`, `chernoffInfo_pos_of_ne`.
-- Lin's bound (underlying `\label{eq:lin_bound}`, line 270):
+- Lin's bound (underlying Eq. `(29)`, `main.tex:270-274`):
   `jsDiv2_le_half_tvDistPMF`.
 
 ## Formalization Notes
@@ -72,7 +71,7 @@ section ComparisonHierarchy
 
 variable {X : Type*} [Fintype X]
 
-/-- **Lemma 1 (`lem:chernoff_bhatt`)**: for full-support distributions
+/-- **Lemma 1 (`main.tex:132-135`)**: for full-support distributions
 $P, Q : \mathrm{PMF}\,X$, Chernoff information dominates the Bhattacharyya distance:
 $B(P, Q) \le C(P, Q)$. -/
 theorem bhattacharyyaDist_le_chernoffInfo {P Q : PMF X}
@@ -80,7 +79,7 @@ theorem bhattacharyyaDist_le_chernoffInfo {P Q : PMF X}
     pmfSkewedBhattacharyyaDiv (1 / 2) P Q ≤ chernoffInfo P Q :=
   le_chernoffInfo_of_mem_Icc hP hQ ⟨by norm_num, by norm_num⟩
 
-/-- **Lemma 2 (`lem:bhatt_hellinger`)**: for distributions
+/-- **Lemma 2 (`main.tex:144-147`)**: for distributions
 $P, Q : \mathrm{PMF}\,X$ with $Q$ having full support (so $\mathrm{BC}(P, Q) > 0$), the
 Bhattacharyya distance dominates the squared Hellinger distance: $H^2(P, Q) \le B(P, Q)$. -/
 theorem hellingerDistSq_le_bhattacharyyaDist {P Q : PMF X} (hQ : Q.support = Set.univ) :
@@ -89,7 +88,7 @@ theorem hellingerDistSq_le_bhattacharyyaDist {P Q : PMF X} (hQ : Q.support = Set
   linarith [Real.log_le_sub_one_of_pos
     (pmfSkewedBhattacharyyaCoeff_half_pos_of_support_eq_univ (P := P) hQ)]
 
-/-! ### Private scalar helpers for Lemma 3 (`lem:hellinger_djs`) and Lin's bound -/
+/-! ### Private scalar helpers for Lemma 3 (`main.tex:157-207`) and Lin's bound -/
 
 private noncomputable def jsTermPhi (a b : ℝ) : ℝ :=
   (1 / 2 : ℝ) * jsKernel a b
@@ -319,7 +318,7 @@ private lemma jsTermPhi_le_hellingerTermPsi {a b : ℝ} (ha : 0 ≤ a) (hb : 0 �
     exact mul_le_mul_of_nonneg_left (sub_nonneg.mp (hellingerJsGapA_nonneg hu)) hab_pos.le
 
 omit [Fintype X] in
-/-- **Lemma 3 (`lem:hellinger_djs`)**: for all $P, Q : \mathrm{PMF}\,X$,
+/-- **Lemma 3 (`main.tex:157-160`)**: for all $P, Q : \mathrm{PMF}\,X$,
 the squared Hellinger distance dominates $\log(2) \cdot D_{\mathrm{JS}}(P, Q)$:
 $$\log(2) \cdot D_{\mathrm{JS}}(P, Q) \le H^2(P, Q).$$ -/
 theorem log_two_mul_jsDiv2_le_hellingerDistSq [Finite X] (P Q : PMF X) :
@@ -333,7 +332,7 @@ theorem log_two_mul_jsDiv2_le_hellingerDistSq [Finite X] (P Q : PMF X) :
   rw [jsTermPhi, hellingerTermPsi_eq_half_sq_sub ENNReal.toReal_nonneg ENNReal.toReal_nonneg] at h1
   exact h1
 
-/-- **Corollary 1 (`cor:combining`)**:
+/-- **Corollary 1 (`main.tex:209-212`)**:
 for full-support distributions $P, Q : \mathrm{PMF}\,X$,
 $$\log(2) \cdot D_{\mathrm{JS}}(P, Q) \le C(P, Q).$$ -/
 theorem log_two_mul_jsDiv2_le_chernoffInfo {P Q : PMF X}

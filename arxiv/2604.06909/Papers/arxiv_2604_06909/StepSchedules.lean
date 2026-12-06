@@ -58,13 +58,14 @@ Krasnosel'skiĭ-Mann Algorithm for Nonexpansive Fixed Point Problems* (`arXiv:26
 
 Read against `iiduka2026_v1.tex` (`arXiv:2604.06909v1`):
 
-- `\label{condition_1}` and proof step `∑ α_k / b_k ≤ ∑ 1 / √b_k` (lines 765–773):
+- Theorem 3.1 step-size condition and proof step `∑ α_k / b_k ≤ ∑ 1 / √b_k` (Section 3.1,
+  lines 765–773):
   `summable_div_batch_of_summable_inv_sqrt`, `tsum_div_batch_le_tsum_inv_sqrt`,
   `sum_div_batch_le_of_sum_inv_sqrt_le`, `tsum_div_batch_le_of_sum_inv_sqrt_le`.
-- `\label{constant_1}` and `\label{constant}` (lines 787–796):
+- Constant step-size condition and partial-sum identity (Section 3.1, lines 787–796):
   `constStepSize`, `sum_constStepSize_mul_one_sub`,
   `tendsto_sum_constStepSize_mul_one_sub_atTop`, `not_summable_constStepSize_mul_one_sub`.
-- `\label{diminishing_1}` and `\label{diminishing}` (lines 798–816):
+- Diminishing step-size condition and lower bounds (Section 3.1, lines 798–816):
   `diminishingStepSize`, `sum_diminishingStepSize_mul_one_sub_ge_of_lt_half`,
   `sum_diminishingStepSize_mul_one_sub_ge_half`,
   `sum_diminishingStepSize_mul_one_sub_ge_of_half_lt`,
@@ -80,7 +81,7 @@ None in this module; schedule-related errata appear in `BatchSchedules.lean` and
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_06909
 
@@ -173,11 +174,10 @@ theorem one_le_sum_div_sum_mul_one_sub {α : ℕ → ℝ} {K : ℕ}
 /-! ### 2. Constant Step-Size Schedule -/
 
 /-- Constant step-size schedule `α_k = α`. -/
-def constStepSize (α : ℝ) : ℕ → ℝ := fun _ ↦ α
+@[expose] def constStepSize (α : ℝ) : ℕ → ℝ := fun _ ↦ α
 
 theorem constStepSize_def (α : ℝ) : constStepSize α = fun _ ↦ α := rfl
 
-@[simp, grind =]
 theorem constStepSize_apply (α : ℝ) (k : ℕ) : constStepSize α k = α := rfl
 
 /-- Exact partial-sum identity for a constant step size:
@@ -185,7 +185,7 @@ theorem constStepSize_apply (α : ℝ) (k : ℕ) : constStepSize α k = α := rf
 theorem sum_constStepSize_mul_one_sub (α : ℝ) (K : ℕ) :
     ∑ k ∈ Finset.range K, constStepSize α k * (1 - constStepSize α k) =
       α * (1 - α) * (K : ℝ) := by
-  simp [mul_comm]
+  simp [constStepSize_apply, mul_comm]
 
 /-- For `α ∈ (0, 1)`, the partial sums `∑_{k=0}^{K-1} α (1 - α)` diverge to `+∞` as `K → ∞`. -/
 theorem tendsto_sum_constStepSize_mul_one_sub_atTop {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1) :
@@ -206,19 +206,18 @@ theorem not_summable_constStepSize_mul_one_sub {α : ℝ} (hα : α ∈ Set.Ioo 
 /-! ### 3. Diminishing Power-Law Step-Size Schedule -/
 
 /-- Diminishing power-law step-size schedule `α_k = 1 / (k + 1)^a`. -/
-noncomputable def diminishingStepSize (a : ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def diminishingStepSize (a : ℝ) (k : ℕ) : ℝ :=
   1 / ((k : ℝ) + 1) ^ a
 
 theorem diminishingStepSize_def (a : ℝ) :
     diminishingStepSize a = fun k : ℕ ↦ 1 / ((k : ℝ) + 1) ^ a := rfl
 
-@[simp, grind =]
 theorem diminishingStepSize_apply (a : ℝ) (k : ℕ) :
     diminishingStepSize a k = 1 / ((k : ℝ) + 1) ^ a := rfl
 
 /-- At `k = 0`, the diminishing step size equals `1` for every exponent `a`. -/
 theorem diminishingStepSize_zero (a : ℝ) : diminishingStepSize a 0 = 1 := by
-  simp
+  simp [diminishingStepSize_apply]
 
 /-- For `a > 0`, every iterate `k` satisfies `diminishingStepSize a k ∈ (0, 1]`. -/
 theorem diminishingStepSize_mem_Ioc {a : ℝ} (ha : 0 < a) (k : ℕ) :

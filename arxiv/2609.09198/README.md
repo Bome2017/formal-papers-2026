@@ -31,8 +31,6 @@ algebraic structures (`Module.End`, `LieSubalgebra`, `LieIdeal`, `LieDerivation`
 
 ## Module Structure
 
-- [`Papers/arxiv_2609_09198.lean`](Papers/arxiv_2609_09198/) — Umbrella module re-exporting the
-  entire formalization.
 - [`Papers/arxiv_2609_09198/Defs.lean`](Papers/arxiv_2609_09198/Defs.lean) — Algebraic reflexive hulls $\mathrm{Ref}_a(E)$,
   normalizers $N(E)$, derivations and local derivations for families of multilinear operations,
   generalized, quasi-, and pre-derivations of Lie algebras, and almost inner derivations of Lie

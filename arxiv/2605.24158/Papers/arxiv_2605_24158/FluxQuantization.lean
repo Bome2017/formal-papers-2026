@@ -57,8 +57,9 @@ orbits to obtain quantized thermal current vortices (*thermions*).
   $(J'_\perp r)_n = -(\eta \hbar / e) n = -(\eta \Phi_0 / (2\pi)) n$.
 * `Papers.arxiv_2605_24158.bohrLandauOrbitRadius`,
   `Papers.arxiv_2605_24158.bohrLandauRadius_of_symmetricGaugeFluxQuantization`,
-  `Papers.arxiv_2605_24158.quantizedThermalCurrentDensity`,
-  `Papers.arxiv_2605_24158.quantizedThermalCurrentDensity_of_characteristicLength`:
+ * `Papers.arxiv_2605_24158.quantizedThermalCurrentDensity`,
+  `Papers.arxiv_2605_24158.quantizedThermalCurrentDensity_of_characteristicLength`,
+  `Papers.arxiv_2605_24158.quantizedThermalCurrentDensity_of_proportionalLength`:
   Bohr–Landau cyclotron radii $r_n = \sqrt{\hbar / (e B)} \sqrt{n}$ and quantized thermion
   current densities $J'_{\perp n}$.
 * `Papers.arxiv_2605_24158.errata_eq19_entropyCirculation_discrepancy`,
@@ -86,7 +87,8 @@ Corresponds to `Quantized_thermal_current_vortices_3.tex`
     `bohrLandauRadius_of_symmetricGaugeFluxQuantization`.
   * Eqs. (24)–(25): `quantizedThermalCurrentDensity`.
   * Eqs. (26)–(28): `characteristicThermalHallLength`,
-    `quantizedThermalCurrentDensity_of_characteristicLength`.
+    `quantizedThermalCurrentDensity_of_characteristicLength`,
+    `quantizedThermalCurrentDensity_of_proportionalLength`.
 -/
 
 public section
@@ -98,7 +100,8 @@ open scoped RealInnerProductSpace
 
 /-- Thermal Hall angle $\theta_H = \kappa_{xy} / \kappa_{xx}$ defined as the ratio of transverse
 to longitudinal thermal conductivity (Sec. 1). -/
-@[expose] noncomputable def thermalHallAngle (κxx κxy : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def thermalHallAngle (κxx κxy : ℝ) : ℝ :=
   κxy / κxx
 
 /-- Unfolding lemma for `thermalHallAngle`. -/
@@ -107,7 +110,8 @@ lemma thermalHallAngle_def (κxx κxy : ℝ) :
 
 /-- Macroscopic thermal Hall curvature radius $R = l / \theta_H$ for mean free path $l$ and
 thermal Hall angle $\theta_H$ (Sec. 1). -/
-@[expose] noncomputable def macroscopicHallRadius (l θH : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def macroscopicHallRadius (l θH : ℝ) : ℝ :=
   l / θH
 
 /-- Unfolding lemma for `macroscopicHallRadius`. -/
@@ -131,7 +135,8 @@ theorem macroscopicHallRadius_benchmark :
   norm_num
 
 /-- Reduced Planck constant $\hbar = h / (2\pi)$. -/
-@[expose] noncomputable def reducedPlanckConst (h : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def reducedPlanckConst (h : ℝ) : ℝ :=
   h / (2 * π)
 
 /-- Unfolding lemma for `reducedPlanckConst`. -/
@@ -139,7 +144,8 @@ lemma reducedPlanckConst_def (h : ℝ) :
     reducedPlanckConst h = h / (2 * π) := rfl
 
 /-- Single-electron magnetic flux quantum $\Phi_0 = h / e$ (Sec. 4). -/
-@[expose] noncomputable def magneticFluxQuantum (h e : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def magneticFluxQuantum (h e : ℝ) : ℝ :=
   h / e
 
 /-- Unfolding lemma for `magneticFluxQuantum`. -/
@@ -155,12 +161,14 @@ theorem reducedPlanckConst_div_charge_eq (h e : ℝ) :
 
 /-- Counterclockwise parametrization $\gamma_r(\theta) = (r \cos \theta, r \sin \theta, 0)$ of the
 circle of radius $r$ in the $(x,y)$-plane. -/
-@[expose] noncomputable def circleParam (r θ : ℝ) : Euclid3 :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def circleParam (r θ : ℝ) : Euclid3 :=
   WithLp.toLp 2 ![r * cos θ, r * sin θ, 0]
 
 /-- Tangent vector $\gamma'_r(\theta) = (-r \sin \theta, r \cos \theta, 0)$ along the planar
 circle of radius $r$. -/
-@[expose] noncomputable def circleTangent (r θ : ℝ) : Euclid3 :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def circleTangent (r θ : ℝ) : Euclid3 :=
   WithLp.toLp 2 ![-r * sin θ, r * cos θ, 0]
 
 /-- Derivative of the circular contour parametrization $\theta \mapsto \gamma_r(\theta)$. -/
@@ -191,7 +199,8 @@ lemma hasDerivAt_circleParam (r θ : ℝ) :
 /-- Symmetric-gauge magnetic vector potential $\mathbf{A}(x) = \frac{1}{2} \mathbf{B}_0 \times x =
 (-\frac{B_0}{2} x_1, \frac{B_0}{2} x_0, 0)$ generating the homogeneous out-of-plane field
 $\mathbf{B}_0 = (0, 0, B_0)$ via $\mathbf{B}_0 = \nabla \times \mathbf{A}$ (Eq. (16)). -/
-@[expose] noncomputable def symmetricGaugeVectorPotential (B₀ : ℝ) (x : Euclid3) : Euclid3 :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def symmetricGaugeVectorPotential (B₀ : ℝ) (x : Euclid3) : Euclid3 :=
   WithLp.toLp 2 ![-(B₀ / 2) * x 1, (B₀ / 2) * x 0, 0]
 
 /-- Unfolding lemma for `symmetricGaugeVectorPotential`. -/
@@ -244,7 +253,8 @@ theorem divReal_symmetricGaugeVectorPotential (B₀ : ℝ) (x : Euclid3) :
 /-- Oriented line integral $\oint_{C_r} \mathbf{F} \cdot d\mathbf{s} =
 \int_0^{2\pi} \langle \mathbf{F}(\gamma_r(\theta)), \gamma'_r(\theta) \rangle\,d\theta$ around
 the circle of radius $r$ in the $(x,y)$-plane. -/
-@[expose] noncomputable def circleLineIntegral (F : Euclid3 → Euclid3) (r : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def circleLineIntegral (F : Euclid3 → Euclid3) (r : ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..(2 * π), ⟪F (circleParam r θ), circleTangent r θ⟫
 
 /-- Unfolding lemma for `circleLineIntegral`. -/
@@ -282,7 +292,8 @@ theorem circleLineIntegral_symmetricGaugeVectorPotential (B₀ r : ℝ) :
 
 /-- Azimuthal vortex current field $\mathbf{J}'_\perp(x) = J'_\perp (-\sin \theta, \cos \theta, 0)$
 of signed tangential amplitude $J'_\perp$ around the $z$-axis. -/
-@[expose] noncomputable def azimuthalVortexField (Jperp : ℝ) (x : Euclid3) : Euclid3 :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def azimuthalVortexField (Jperp : ℝ) (x : Euclid3) : Euclid3 :=
   let ρ := Real.sqrt (x 0 ^ 2 + x 1 ^ 2)
   WithLp.toLp 2 ![-Jperp * (x 1 / ρ), Jperp * (x 0 / ρ), 0]
 
@@ -483,7 +494,8 @@ theorem quantizedThermalCurrentDensity {J'perp_n r_n r₀ η ℏ e : ℝ}
 
 /-- Quantum thermal Hall characteristic length scale
 $\lambda_{\mathrm{tha}} = \sqrt{\frac{h}{e B} \frac{\kappa_{xy}}{\kappa_{xx}}}$ (Eq. (26)). -/
-@[expose] noncomputable def characteristicThermalHallLength (h e B κxx κxy : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def characteristicThermalHallLength (h e B κxx κxy : ℝ) : ℝ :=
   Real.sqrt ((h / (e * B)) * (κxy / κxx))
 
 /-- Unfolding lemma for `characteristicThermalHallLength`. -/
@@ -491,10 +503,12 @@ lemma characteristicThermalHallLength_def (h e B κxx κxy : ℝ) :
     characteristicThermalHallLength h e B κxx κxy =
       Real.sqrt ((h / (e * B)) * (κxy / κxx)) := rfl
 
-/-- Quantized thermal vortex current density evaluated at the characteristic quantum thermal
-Hall radius $r_0 = \lambda_{\mathrm{tha}} = \sqrt{\frac{h}{e B} \frac{\kappa_{xy}}{\kappa_{xx}}}$,
-yielding $J'_{\perp n} = -\frac{\eta}{2\pi} \sqrt{\frac{h B}{e} \frac{\kappa_{xx}}{\kappa_{xy}}}
-\sqrt{n}$ (Eqs. (26)–(28)). -/
+/-- Quantized thermal vortex current density evaluated at the exact equality
+$r_0 = \lambda_{\mathrm{tha}} = \sqrt{\frac{h}{e B} \frac{\kappa_{xy}}{\kappa_{xx}}}$
+(replacing the paper's informal scaling $r_0 \sim \lambda_{\mathrm{tha}}$ of Eq. (27) with
+equality), yielding the algebraically exact prefactor $-\frac{\eta}{2\pi}$ in
+$J'_{\perp n} = -\frac{\eta}{2\pi} \sqrt{\frac{h B}{e} \frac{\kappa_{xx}}{\kappa_{xy}}}
+\sqrt{n}$ whereas printed Eq. (28) writes $\sim$ and omits $(2\pi)^{-1}$ (Eqs. (26)–(28)). -/
 theorem quantizedThermalCurrentDensity_of_characteristicLength
     {J'perp_n r_n η h e B κxx κxy : ℝ}
     (hh : 0 < h) (he : 0 < e) (hB : 0 < B) (hκxx : 0 < κxx) (hκxy : 0 < κxy)
@@ -538,23 +552,64 @@ theorem quantizedThermalCurrentDensity_of_characteristicLength
   rw [hcoeff]
   ring
 
+/-- Scaling form of the quantized thermal vortex current density for any proportionality factor
+$r_0 = c \, \lambda_{\mathrm{tha}}$ ($c > 0$) representing Eq. (27)'s scaling relation
+$r_0 \sim \lambda_{\mathrm{tha}}$, yielding
+$J'_{\perp n} = -\frac{\eta}{2\pi c} \sqrt{\frac{h B}{e} \frac{\kappa_{xx}}{\kappa_{xy}}} \sqrt{n}$
+(Eqs. (26)–(28)). Setting $c = 1$ recovers `quantizedThermalCurrentDensity_of_characteristicLength`,
+while $c = (2\pi)^{-1}$ yields the printed scaling prefactor $-\eta$. -/
+theorem quantizedThermalCurrentDensity_of_proportionalLength
+    {J'perp_n r_n c η h e B κxx κxy : ℝ}
+    (hc : 0 < c) (hh : 0 < h) (he : 0 < e) (hB : 0 < B) (hκxx : 0 < κxx) (hκxy : 0 < κxy)
+    {n : ℕ} (hn : 1 ≤ n)
+    (hProd : J'perp_n * r_n = -(η * reducedPlanckConst h / e) * (n : ℝ))
+    (hRad : r_n = (c * characteristicThermalHallLength h e B κxx κxy) * Real.sqrt (n : ℝ)) :
+    J'perp_n =
+      -(η / (2 * π * c)) * Real.sqrt ((h * B / e) * (κxx / κxy)) * Real.sqrt (n : ℝ) := by
+  have h1 :
+      c * J'perp_n =
+        -(η / (2 * π)) * Real.sqrt ((h * B / e) * (κxx / κxy)) * Real.sqrt (n : ℝ) := by
+    refine quantizedThermalCurrentDensity_of_characteristicLength
+      (r_n := characteristicThermalHallLength h e B κxx κxy * Real.sqrt (n : ℝ))
+      hh he hB hκxx hκxy hn ?_ rfl
+    calc
+      c * J'perp_n * (characteristicThermalHallLength h e B κxx κxy * Real.sqrt (n : ℝ)) =
+          J'perp_n * ((c * characteristicThermalHallLength h e B κxx κxy) * Real.sqrt (n : ℝ)) := by
+        ring
+      _ = J'perp_n * r_n := by rw [hRad]
+      _ = -(η * reducedPlanckConst h / e) * (n : ℝ) := hProd
+  have hc_ne : c ≠ 0 := hc.ne'
+  calc
+    J'perp_n = (c * J'perp_n) / c := by rw [mul_div_cancel_left₀ _ hc_ne]
+    _ = (-(η / (2 * π)) * Real.sqrt ((h * B / e) * (κxx / κxy)) * Real.sqrt (n : ℝ)) / c := by
+      rw [h1]
+    _ = -(η / (2 * π * c)) * Real.sqrt ((h * B / e) * (κxx / κxy)) * Real.sqrt (n : ℝ) := by
+      ring
+
 /-- Intended-domain joint non-vacuity witness: exhibits a concrete non-degenerate physical
 configuration with positive magnetic field, heat flux, temperature, conductivities, and Planck
-constant in which classical thermal Hall deflection, divergence-free thermal and entropy
-currents, Sommerfeld flux quantization, and quantized thermion current circulation simultaneously
-hold with nonzero observables. -/
+constant in which the homogeneous out-of-plane field $\mathbf{B} = (0, 0, B_0)$, the
+vector-potential couplings $\nabla \times \mathbf{A} = \mathbf{B}$ and
+$\mathbf{J}'_\perp = \eta \mathbf{A}$ (Eq. (16)), classical thermal Hall deflection,
+divergence-free thermal and entropy currents, Sommerfeld flux quantization at radius
+$r = \lambda_{\mathrm{tha}}$ (with nonzero winding integer $n = -1$ under counterclockwise contour
+orientation and $B_0 > 0$), and quantized thermion current circulation simultaneously hold with
+nonzero observables. -/
 theorem exists_joint_quantized_thermal_vortex_realization :
-    ∃ (B₀ J₀ ε κ T₀ h e η κxx κxy : ℝ) (Bvec : Euclid3) (T : Euclid3 → ℝ)
+    ∃ (B₀ J₀ ε κ T₀ h e η κxx κxy : ℝ) (n : ℤ) (Bvec : Euclid3) (T : Euclid3 → ℝ)
       (A J'perp : Euclid3 → Euclid3),
       0 < B₀ ∧ 0 < J₀ ∧ 0 < ε ∧ 0 < κ ∧ 0 < T₀ ∧ 0 < h ∧ 0 < e ∧ 0 < η ∧
-      0 < κxx ∧ 0 < κxy ∧
+      0 < κxx ∧ 0 < κxy ∧ n ≠ 0 ∧
+      Bvec = WithLp.toLp 2 ![0, 0, B₀] ∧
+      (∀ x : Euclid3, curlReal A x = Bvec) ∧
+      (∀ x : Euclid3, J'perp x = η • A x) ∧
       thermalHallDeflectionRate ε Bvec (fourierHeatFlux κ T 0) ≠ 0 ∧
       divReal (fun y ↦ thermalHallDeflectionRate ε Bvec (fourierHeatFlux κ T y)) 0 = 0 ∧
       divReal (fun y ↦ transverseEntropyCurrent T₀ (J'perp y)) 0 = 0 ∧
       -e * circleLineIntegral A (characteristicThermalHallLength h e B₀ κxx κxy) =
-        ((1 : ℤ) : ℝ) * h ∧
+        (n : ℝ) * h ∧
       circleLineIntegral J'perp (characteristicThermalHallLength h e B₀ κxx κxy) =
-        -η * magneticFluxQuantum h e * ((1 : ℤ) : ℝ) ∧
+        -η * magneticFluxQuantum h e * (n : ℝ) ∧
       circleLineIntegral J'perp (characteristicThermalHallLength h e B₀ κxx κxy) ≠ 0 := by
   let B₀ : ℝ := 2
   let J₀ : ℝ := 3
@@ -564,18 +619,18 @@ theorem exists_joint_quantized_thermal_vortex_realization :
   let h : ℝ := 6
   let e : ℝ := 1
   let η : ℝ := 1
-  let κxx : ℝ := 10
-  let κxy : ℝ := 1 / 10
+  let κxx : ℝ := π
+  let κxy : ℝ := 1
+  let n : ℤ := -1
   let r₁ : ℝ := characteristicThermalHallLength h e B₀ κxx κxy
-  let B_eff : ℝ := -(η * magneticFluxQuantum h e) / (π * r₁ ^ 2)
   let Bvec : Euclid3 := WithLp.toLp 2 ![0, 0, B₀]
   let T : Euclid3 → ℝ := fun x ↦ T₀ + (J₀ / κ) * x 0
-  let A : Euclid3 → Euclid3 := symmetricGaugeVectorPotential B_eff
+  let A : Euclid3 → Euclid3 := symmetricGaugeVectorPotential B₀
   let J'perp : Euclid3 → Euclid3 := fun x ↦ η • A x
-  have hr₁_pos : 0 < r₁ := by
+  have hr₁_sq : r₁ ^ 2 = (h / (e * B₀)) * (κxy / κxx) := by
     rw [show r₁ = characteristicThermalHallLength h e B₀ κxx κxy from rfl,
       characteristicThermalHallLength_def]
-    positivity
+    exact Real.sq_sqrt (by positivity)
   have hT_c2 : ContDiff ℝ 2 T := by
     have hx0 : ContDiff ℝ 2 (fun x : Euclid3 ↦ x 0) :=
       (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).contDiff
@@ -602,10 +657,10 @@ theorem exists_joint_quantized_thermal_vortex_realization :
     fin_cases j <;> simp [κ, J₀]
     norm_num
   have hA_diff : DifferentiableAt ℝ A 0 := by
-    have hd0 : DifferentiableAt ℝ (fun y : Euclid3 ↦ -(B_eff / 2) * y 1) 0 :=
-      ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).differentiableAt).const_mul (-(B_eff / 2))
-    have hd1 : DifferentiableAt ℝ (fun y : Euclid3 ↦ (B_eff / 2) * y 0) 0 :=
-      ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).differentiableAt).const_mul (B_eff / 2)
+    have hd0 : DifferentiableAt ℝ (fun y : Euclid3 ↦ -(B₀ / 2) * y 1) 0 :=
+      ((EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).differentiableAt).const_mul (-(B₀ / 2))
+    have hd1 : DifferentiableAt ℝ (fun y : Euclid3 ↦ (B₀ / 2) * y 0) 0 :=
+      ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).differentiableAt).const_mul (B₀ / 2)
     have hd2 : DifferentiableAt ℝ (fun _ : Euclid3 ↦ (0 : ℝ)) 0 := differentiableAt_const 0
     have hpi : DifferentiableAt ℝ (fun y : Euclid3 ↦ (A y).ofLp) 0 := by
       rw [differentiableAt_pi]
@@ -616,21 +671,22 @@ theorem exists_joint_quantized_thermal_vortex_realization :
       · exact hd2
     exact (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearEquiv.differentiableAt.comp
       0 hpi
-  have hA_circ : circleLineIntegral A r₁ = -magneticFluxQuantum h e := by
-    rw [show A = symmetricGaugeVectorPotential B_eff from rfl,
-      circleLineIntegral_symmetricGaugeVectorPotential]
+  have hA_circ : circleLineIntegral A r₁ = magneticFluxQuantum h e := by
+    rw [show A = symmetricGaugeVectorPotential B₀ from rfl,
+      circleLineIntegral_symmetricGaugeVectorPotential, hr₁_sq, magneticFluxQuantum_def]
     have hpi_ne : π ≠ 0 := pi_ne_zero
-    have hr₁_ne : r₁ ≠ 0 := hr₁_pos.ne'
-    dsimp [B_eff]
-    field_simp [hpi_ne, hr₁_ne]
-    simp [η]
-  have hcirc_J : circleLineIntegral J'perp r₁ = -η * magneticFluxQuantum h e * ((1 : ℤ) : ℝ) := by
+    dsimp [B₀, h, e, κxx, κxy]
+    field_simp [hpi_ne]
+  have hcirc_J : circleLineIntegral J'perp r₁ = -η * magneticFluxQuantum h e * (n : ℝ) := by
     rw [show J'perp = fun x ↦ η • A x from rfl, circleLineIntegral_smul, hA_circ]
+    dsimp [n]
     ring
-  refine ⟨B₀, J₀, ε, κ, T₀, h, e, η, κxx, κxy, Bvec, T, A, J'perp,
+  refine ⟨B₀, J₀, ε, κ, T₀, h, e, η, κxx, κxy, n, Bvec, T, A, J'perp,
     by norm_num [B₀], by norm_num [J₀], by norm_num [ε], by norm_num [κ],
     by norm_num [T₀], by norm_num [h], by norm_num [e], by norm_num [η],
-    by norm_num [κxx], by norm_num [κxy], ?_, ?_, ?_, ?_, hcirc_J, ?_⟩
+    Real.pi_pos, by norm_num [κxy], by decide, rfl,
+    fun x ↦ curlReal_symmetricGaugeVectorPotential B₀ x, fun _ ↦ rfl,
+    ?_, ?_, ?_, ?_, hcirc_J, ?_⟩
   · rw [hflux0, thermalHallDeflectionRate_axis_aligned]
     intro heq
     have h1 := congr_arg (fun v : Euclid3 ↦ v 1) heq
@@ -641,10 +697,10 @@ theorem exists_joint_quantized_thermal_vortex_realization :
         rw [show J'perp = fun x ↦ η • A x from rfl, divReal_const_smul η hA_diff,
           divReal_symmetricGaugeVectorPotential, mul_zero])
   · rw [hA_circ, magneticFluxQuantum_def]
-    dsimp [e, h]
+    dsimp [e, h, n]
     ring
   · rw [hcirc_J, magneticFluxQuantum_def]
-    dsimp [η, h, e]
+    dsimp [η, h, e, n]
     norm_num
 
 end Papers.arxiv_2605_24158

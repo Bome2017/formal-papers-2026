@@ -6,11 +6,11 @@ Lean 4 formalization of Gargi Mukherjee, *Parity of parts and excludant statisti
 ## Scope
 
 This formalization covers all definitions, preliminary lemmas, propositions, and main theorems in
-Sections 1–5 of `arXiv:2603.13915v1`, proved completely under **standard Lean axioms** (`propext`,
+Sections 1–6 of `arXiv:2603.13915v1`, proved completely under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`) with zero external axiomatized theorems and zero `sorry`s. Where
 compiled statements in `arXiv:2603.13915v1` contain mathematical inaccuracies (for example, strict
 monotonicity thresholds, index shifts, product simplifications, the second asymptotic exponent in
-Theorem 1.3, and the maximal-excludant generating functions in Section 4), both explicit
+Theorem 1.3, and the maximal-excludant generating functions in Section 5), both explicit
 counterexamples to the literal printed statements and proofs of the sharp amended statements are
 formalized; see `## Formalization Notes`. Section 7 (*Concluding remarks*) poses six
 open problems (Problems 7.1–7.6), which are research questions rather than
@@ -18,48 +18,48 @@ claimed theorems and are not formalized.
 
 ## Module Map
 
-All declarations live in `namespace Papers.arxiv_2603_13915` and are re-exported by
-`Papers/arxiv-2603.13915.lean`:
+All declarations live in `namespace Papers.arxiv_2603_13915` across the modules in
+`Papers/arxiv_2603_13915/`:
 
-- `Papers/arxiv-2603.13915/Defs.lean`: partition families $\mathcal{P}_{od}(n)$ (`oddDistinct`)
+- `Papers/arxiv_2603_13915/Defs.lean`: partition families $\mathcal{P}_{od}(n)$ (`oddDistinct`)
   and $\mathcal{P}_{ed}(n)$ (`evenDistinct`), minimal excludant statistics (`Nat.Partition.mex`,
   `moex`, `meex`), maximal excludant statistics (`maxEx`, `moax`, `meax`, `moaxOdd`, `meaxEven`),
   counting/summatory functions, and special $q$-series (`andrewsV2`, `cohenSigmaStar`,
   `ramanujanNu`, `ramanujanSigma`).
-- `Papers/arxiv-2603.13915/EulerProducts.lean`: infinite $q$-Pochhammer product identities and
+- `Papers/arxiv_2603_13915/EulerProducts.lean`: infinite $q$-Pochhammer product identities and
   analytic generating functions for $p_{od}(n)$, $p_{od}(n, m)$, and $p_{ed}(n)$.
-- `Papers/arxiv-2603.13915/Prelims.lean`: Section 2 preliminary results — Cauchy's $q$-binomial
+- `Papers/arxiv_2603_13915/Prelims.lean`: Section 2 preliminary results — Cauchy's $q$-binomial
   theorem (Lemma 2.1), Gauss's theta identities (Lemma 2.2, Equations (2.1) and (2.2)), Heine's
   first transformation (Lemma 2.3), Ingham's Tauberian theorem (Proposition 2.5),
   and Rademacher/Dedekind-eta Stolz-sector asymptotics (Equations (2.3) and (3.10)).
-- `Papers/arxiv-2603.13915/PartialTheta.lean`: Andrews' partial theta transformation (Theorem 2.4).
-- `Papers/arxiv-2603.13915/MockTheta.lean`: the $A \to 0$ limit of Andrews' partial theta identity
+- `Papers/arxiv_2603_13915/PartialTheta.lean`: Andrews' partial theta transformation (Theorem 2.4).
+- `Papers/arxiv_2603_13915/MockTheta.lean`: the $A \to 0$ limit of Andrews' partial theta identity
   and the Section 5 transformation producing Ramanujan's third-order mock theta function $\nu(-q)$.
-- `Papers/arxiv-2603.13915/GenFunOddHelpers.lean`: power-series coefficient uniqueness, double-sum
+- `Papers/arxiv_2603_13915/GenFunOddHelpers.lean`: power-series coefficient uniqueness, double-sum
   interchange helpers, and mandatory-parts partition-slice bijections.
-- `Papers/arxiv-2603.13915/GenFunOdd.lean`: analytic generating functions for $a^o_{od}(n)$,
+- `Papers/arxiv_2603_13915/GenFunOdd.lean`: analytic generating functions for $a^o_{od}(n)$,
   $a^e_{od}(n)$, $\sigma_{od}\mathrm{moex}(n)$, and $\sigma_{od}\mathrm{meex}(n)$, and the
   identity $\sigma_{od}\mathrm{meex}(n) = 2 p_{ed}(n)$ (Theorems 1.1, 1.4, and 1.5).
-- `Papers/arxiv-2603.13915/MeexFourEven.lean`: bivariate generating functions and the identity
+- `Papers/arxiv_2603_13915/MeexFourEven.lean`: bivariate generating functions and the identity
   $p_{od,e}(n, j) = p_{4,e}(n, j)$ (Theorem 1.8), with counterexample `pOdEAll_ne_pFourE`.
-- `Papers/arxiv-2603.13915/Bijection.lean`: combinatorial proofs of Theorem 1.4
+- `Papers/arxiv_2603_13915/Bijection.lean`: combinatorial proofs of Theorem 1.4
   and Theorem 1.5 via the Ballantine–Merca staircase-profile bijection between
   $\bigsqcup_{k \ge 0} \mathcal{P}_{od}(n - k(k+1))$ and two-colored even-distinct partitions
   $D^e_2(n)$ (including the worked $n = 16$ example).
-- `Papers/arxiv-2603.13915/Monotonicity.lean`: combinatorial monotonicity proofs for $p_{od}(n)$,
+- `Papers/arxiv_2603_13915/Monotonicity.lean`: combinatorial monotonicity proofs for $p_{od}(n)$,
   $a^o_{od}(n)$, $a^e_{od}(n)$, and $\sigma_{od}\mathrm{moex}(n)$ (Theorems 1.2 and
   1.6), together with the sharp strictness threshold counterexamples.
-- `Papers/arxiv-2603.13915/AsymptoticsHelpers.lean` and `Papers/arxiv-2603.13915/Asymptotics.lean`:
+- `Papers/arxiv_2603_13915/AsymptoticsHelpers.lean` and `Papers/arxiv_2603_13915/Asymptotics.lean`:
   Tauberian asymptotics for $p_{od}(n)$, $a^o_{od}(n)$, $a^e_{od}(n)$, and
   $\sigma_{od}\mathrm{moex}(n)$ (Theorems 1.3 and 1.7), plus the disproof of the
   printed $a^e_{od}(n)$ formula.
-- `Papers/arxiv-2603.13915/MaxExcludantHelpers.lean`, `Papers/arxiv-2603.13915/MaxExcludant.lean`,
-  `Papers/arxiv-2603.13915/MaxExcludantSumBasic.lean`, and
-  `Papers/arxiv-2603.13915/MaxExcludantSum.lean`: Section 5 maximal excludant generating functions
+- `Papers/arxiv_2603_13915/MaxExcludantHelpers.lean`, `Papers/arxiv_2603_13915/MaxExcludant.lean`,
+  `Papers/arxiv_2603_13915/MaxExcludantSumBasic.lean`, and
+  `Papers/arxiv_2603_13915/MaxExcludantSum.lean`: Section 5 maximal excludant generating functions
   for $\overline{a}^o_{od}(n)$, $\overline{a}^e_{od}(n)$, $\sigma_{od}\mathrm{moax}_{odd}(n)$, and
   $\sigma_{od}\mathrm{meax}_{even}(n)$ (Theorems 1.9 and 1.10), the Cauchy
   $q$-binomial transformations, and counterexamples to the printed statements.
-- `Papers/arxiv-2603.13915/EvenDistinct.lean`: Section 6 minimal excludant generating functions on
+- `Papers/arxiv_2603_13915/EvenDistinct.lean`: Section 6 minimal excludant generating functions on
   $\mathcal{P}_{ed}(n)$ (Theorems 1.11 and 1.12) and disproofs of the `n = 0` index
   and mis-simplified product.
 

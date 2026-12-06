@@ -15,7 +15,7 @@ public import Papers.arxiv_2607_23301.NumericalMonoid
 /-!
 # Classification of Automorphisms of Numerical Power Monoids
 
-This module formalizes Equation `equ:reversion-map` (Section 1), Theorem 1.1 (`thm:main`), and its
+This module formalizes Eq. (1) (`sec_01.tex:57-63`), Theorem 1.2 (`sec_01.tex:69-72`), and its
 proof in Section 4 (`sec_04.tex`) of Bhowmik and Tringali
 (`arXiv:2607.23301`):
 
@@ -29,7 +29,7 @@ proof in Section 4 (`sec_04.tex`) of Bhowmik and Tringali
 3. **Classification for $H = \mathbb{N}$** (Section 4, second case): Every automorphism of
    $\mathcal{P}_{\mathrm{fin}, 0}(\mathbb{N})$ is either the identity or `reversionAddAut`, so
    $\mathrm{Aut}(\mathcal{P}_{\mathrm{fin}, 0}(\mathbb{N}))$ is cyclic of order two.
-4. **Main Theorem** (`\label{thm:main}`, Theorem 1.1): Combined classification (`main_theorem`)
+4. **Main Theorem** (Theorem 1.2, `sec_01.tex:69-72`): Combined classification (`main_theorem`)
    for all numerical monoids $H$, together with an intended-domain instantiation on the proper
    numerical monoid $\langle 2, 3 \rangle$.
 
@@ -45,7 +45,7 @@ proof in Section 4 (`sec_04.tex`) of Bhowmik and Tringali
 - `Papers.arxiv_2607_23301.addAut_nat_eq_refl_or_reversion`,
   `Papers.arxiv_2607_23301.addAut_top_eq_refl_or_reversion`: classification of
   $\mathrm{Aut}(\mathcal{P}_{\mathrm{fin}, 0}(\mathbb{N})) = \{\mathrm{id}, \mathrm{rev}\}$.
-- `Papers.arxiv_2607_23301.main_theorem`: Theorem 1.1.
+- `Papers.arxiv_2607_23301.main_theorem`: Theorem 1.2.
 - `Papers.arxiv_2607_23301.closure_two_three_isNumericalSemigroup`,
   `Papers.arxiv_2607_23301.closure_two_three_ne_top`,
   `Papers.arxiv_2607_23301.addAut_closure_two_three_eq_refl`: intended-domain instantiation on
@@ -55,11 +55,11 @@ proof in Section 4 (`sec_04.tex`) of Bhowmik and Tringali
 
 - Source files: `sec_01.tex` (lines 56–73) and
   `sec_04.tex` (lines 3–19)
-  - `\label{equ:reversion-map}` (Section 1, lines 57–63): `reversion`, `reversion_def`,
+  - Eq. (1) (`sec_01.tex:57-63`): `reversion`, `reversion_def`,
     `coe_reversion`, `mem_reversion_iff`, `rawNatMax_reversion`, `reversion_reversion`,
     `reversion_zero`, `reversion_pair`, `reversion_add`, `reversionAddAut`,
     `reversionAddAut_ne_refl`, `reversionAddAut_trans_self`.
-  - `\label{thm:main}` (Theorem 1.1, lines 69–72) and Section 4 (`sec_04.tex:3-19`):
+  - Theorem 1.2 (`sec_01.tex:69-72`) and Section 4 (`sec_04.tex:3-19`):
     `addAut_eq_refl_of_ne_top`, `subsingleton_addAut_of_ne_top`, `addAut_nat_eq_refl_or_reversion`,
     `addAut_top_eq_refl_or_reversion`, `main_theorem`.
 
@@ -69,7 +69,7 @@ None (see `Papers/arxiv_2607_23301/Autocorrelation.lean` and `README.md#formaliz
 for Corollary 2.8 in Section 2.2).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_23301
 
@@ -82,6 +82,7 @@ section ReversionMap
 $X \in \mathcal{P}_{\mathrm{fin}, 0}(\mathbb{N})$,
 $\mathrm{rev}(X) := \max(X) - X = \{\max(X) - x : x \in X\}
 \in \mathcal{P}_{\mathrm{fin}, 0}(\mathbb{N})$. -/
+@[expose]
 noncomputable def reversion (X : ReducedFinAddPowerMonoid ℕ) : ReducedFinAddPowerMonoid ℕ :=
   ⟨(fun x ↦ rawNatMax X - x) '' (X : Set ℕ), X.coe_finite.image _,
     ⟨rawNatMax X, rawNatMax_mem X, Nat.sub_self _⟩⟩
@@ -168,7 +169,8 @@ lemma reversion_add (X Y : ReducedFinAddPowerMonoid ℕ) :
 
 /-- The reversion automorphism
 $\mathrm{rev} \in \mathrm{Aut}(\mathcal{P}_{\mathrm{fin}, 0}(\mathbb{N}))$
-(`sec_01.tex`, Eq. `\label{equ:reversion-map}`). -/
+(Eq. (1), `sec_01.tex:57-63`). -/
+@[expose]
 noncomputable def reversionAddAut : AddAut (ReducedFinAddPowerMonoid ℕ) where
   toFun := reversion
   invFun := reversion
@@ -249,7 +251,7 @@ end ReversionMap
 
 section MainTheorem
 
-/-- **Theorem 1.1 (proper numerical monoid case)** (`\label{thm:main}`, Section 4): If
+/-- **Theorem 1.2 (proper numerical monoid case)** (`sec_01.tex:69-72`, Section 4): If
 $S \neq \mathbb{N}$ is a numerical monoid, then every automorphism of
 $\mathcal{P}_{\mathrm{fin}, 0}(S)$ is the identity. -/
 theorem addAut_eq_refl_of_ne_top {S : AddSubmonoid ℕ} (hS : S.IsNumericalSemigroup)
@@ -265,7 +267,7 @@ theorem subsingleton_addAut_of_ne_top {S : AddSubmonoid ℕ} (hS : S.IsNumerical
     (hne : S ≠ ⊤) : Subsingleton (AddAut (ReducedFinAddPowerMonoid S)) :=
   ⟨fun f g ↦ (addAut_eq_refl_of_ne_top hS hne f).trans (addAut_eq_refl_of_ne_top hS hne g).symm⟩
 
-/-- **Theorem 1.1 ($H = \mathbb{N}$ case)** (`\label{thm:main}`, Section 4): Every automorphism of
+/-- **Theorem 1.2 ($H = \mathbb{N}$ case)** (`sec_01.tex:69-72`, Section 4): Every automorphism of
 $\mathcal{P}_{\mathrm{fin}, 0}(\mathbb{N})$ is either the identity or `reversionAddAut`. -/
 theorem addAut_nat_eq_refl_or_reversion (f : AddAut (ReducedFinAddPowerMonoid ℕ)) :
     f = AddEquiv.refl (ReducedFinAddPowerMonoid ℕ) ∨ f = reversionAddAut := by
@@ -351,7 +353,7 @@ theorem addAut_top_eq_refl_or_reversion
     rw [AddEquiv.symm_apply_apply] at hX'
     exact hX'
 
-/-- **Theorem 1.1** (`\label{thm:main}`, Bhowmik–Tringali): If $H$ is a numerical monoid, then
+/-- **Theorem 1.2** (`sec_01.tex:69-72`, Bhowmik–Tringali): If $H$ is a numerical monoid, then
 $\mathrm{Aut}(\mathcal{P}_{\mathrm{fin}, 0}(H))$ is trivial unless $H = \mathbb{N}$, in which case
 $\mathrm{Aut}(\mathcal{P}_{\mathrm{fin}, 0}(\mathbb{N}))$ consists solely of the identity and the
 non-trivial involutive reversion map `reversionAddAut`. -/
@@ -394,7 +396,7 @@ theorem closure_two_three_ne_top :
   have := hbound 1 h1
   omega
 
-/-- Concrete specialization of Theorem 1.1:
+/-- Concrete specialization of Theorem 1.2:
 $\mathrm{Aut}(\mathcal{P}_{\mathrm{fin}, 0}(\langle 2, 3 \rangle))$ is trivial. -/
 theorem addAut_closure_two_three_eq_refl
     (f : AddAut (ReducedFinAddPowerMonoid (AddSubmonoid.closure ({2, 3} : Set ℕ)))) :

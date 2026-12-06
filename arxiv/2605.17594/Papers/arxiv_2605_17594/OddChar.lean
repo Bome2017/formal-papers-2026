@@ -52,14 +52,16 @@ complete set of $N + 1$ mutually unbiased bases (MUBs).
 
 Corresponds to Section 2 of `arXiv:2605.17594v1`:
 * Bent / mubent definitions (lines 479–485): `IsBentModP`, `IsMubentSetModP`.
-* MUB construction & Theorem  (lines 486–548): `stdMUBBasis`, `oddBentVec`,
+* MUB construction & Theorem 2.1 (lines 486–548): `stdMUBBasis`, `oddBentVec`,
   `oddBentBasis`, `oddMUBCollection`, `isOrthonormalBasisSet_oddBentBasis`,
   `areMutuallyUnbiased_stdMUBBasis_oddBentBasis`, `areMutuallyUnbiased_oddBentBasis_of_isBentModP`,
   `main_bent`.
 
 ## Formalization Notes
 
-None.
+- Positive dimension (`hn : 1 ≤ n`, so $N = p^n \ge 2$) is assumed explicitly in
+  `pairwise_areMutuallyUnbiased_oddMUBCollection` and `main_bent` (implicitly assumed in the
+  preprint so that $|V|/p$ is an integer and distinct MUBs do not collapse in $\mathbb{C}^1$).
 -/
 
 public section
@@ -76,6 +78,7 @@ section BentAndMubent
 *bent* if for every $u \ne 0$, the difference $v \mapsto B(v + u) - B(v)$ attains every value
 $y \in \mathbb{Z}/p\mathbb{Z}$ exactly $|V| / p$ times, phrased multiplicatively as
 $\mathrm{card} \cdot p = |V|$. -/
+@[nolint defsWithUnderscore]
 def IsBentModP (p n : ℕ) [NeZero p] (B : (Fin n → ZMod p) → ZMod p) : Prop :=
   ∀ u : Fin n → ZMod p, u ≠ 0 → ∀ y : ZMod p,
     (Finset.univ.filter fun v ↦ B (v + u) - B v = y).card * p =
@@ -162,6 +165,7 @@ theorem not_isBentModP_zero {p n : ℕ} [NeZero p] (hp : 1 < p) (hn : 1 ≤ n) :
 /-- A *mubent set* of functions $(\mathrm{Fin}\,n \to \mathbb{Z}/p\mathbb{Z}) \to
 \mathbb{Z}/p\mathbb{Z}$ is a set $\beth$ of cardinality $|V| = p^n$ such that the difference of any
 two distinct members of $\beth$ is bent. -/
+@[nolint defsWithUnderscore]
 def IsMubentSetModP (p n : ℕ) [NeZero p]
     (beth : Set ((Fin n → ZMod p) → ZMod p)) : Prop :=
   beth.ncard = Fintype.card (Fin n → ZMod p) ∧
@@ -217,6 +221,7 @@ section MUBConstruction
 
 /-- The standard computational basis $\mathfrak{M}_\infty = \{e_a \mid a \in V\}$ in
 `EuclideanSpace ℂ (Fin n → ZMod p)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stdMUBBasis (p n : ℕ) : Set (EuclideanSpace ℂ (Fin n → ZMod p)) :=
   Set.range fun a : Fin n → ZMod p ↦ EuclideanSpace.single a (1 : ℂ)
 
@@ -234,6 +239,7 @@ theorem isOrthonormalBasisSet_stdMUBBasis (p n : ℕ) [NeZero p] :
 /-- The unnormalized bent-function basis vector
 $e_{a, B} = \sum_{v \in V} \zeta^{a \cdot v + B(v)} e_v$ in
 `EuclideanSpace ℂ (Fin n → ZMod p)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def oddBentVec (p n : ℕ) [NeZero p] (ζ : ℂ) (a : Fin n → ZMod p)
     (B : (Fin n → ZMod p) → ZMod p) : EuclideanSpace ℂ (Fin n → ZMod p) :=
   ∑ v : Fin n → ZMod p, (ζ ^ (dotProduct a v + B v).val) • EuclideanSpace.single v (1 : ℂ)
@@ -265,6 +271,7 @@ lemma oddBentVec_apply (p n : ℕ) [NeZero p] (ζ : ℂ) (a : Fin n → ZMod p)
 
 /-- The orthonormal basis $\mathfrak{M}_B = \{ N^{-1/2} e_{a, B} \mid a \in V \}$ associated with
 $B : V \to \mathbb{Z}/p\mathbb{Z}$ and $\zeta \in \mathbb{C}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def oddBentBasis (p n : ℕ) [NeZero p] (ζ : ℂ)
     (B : (Fin n → ZMod p) → ZMod p) : Set (EuclideanSpace ℂ (Fin n → ZMod p)) :=
   Set.range fun a : Fin n → ZMod p ↦
@@ -279,6 +286,7 @@ lemma oddBentBasis_def (p n : ℕ) [NeZero p] (ζ : ℂ) (B : (Fin n → ZMod p)
 
 /-- The MUB collection $\{\mathfrak{M}_\infty\} \cup \{\mathfrak{M}_B \mid B \in \beth\}$ in
 `EuclideanSpace ℂ (Fin n → ZMod p)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def oddMUBCollection (p n : ℕ) [NeZero p] (ζ : ℂ)
     (beth : Set ((Fin n → ZMod p) → ZMod p)) :
     Set (Set (EuclideanSpace ℂ (Fin n → ZMod p))) :=

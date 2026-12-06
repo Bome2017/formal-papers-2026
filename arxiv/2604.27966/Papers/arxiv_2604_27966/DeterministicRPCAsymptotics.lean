@@ -25,10 +25,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Asymptotic Bounds for Deterministic RPCs (`arXiv:2604.27966`, Theorem 1)
+# Asymptotic Bounds for Deterministic RPCs (`arXiv:2604.27966`, Theorem 2)
 
 This module instantiates `deterministic_rpc_explicit` (`DeterministicRPC.lean`) to prove both
-asymptotic regimes of **Theorem 1** (`thm:det-trees`, `main.tex:294-308`):
+asymptotic regimes of **Theorem 2** (`thm:det-trees`, `main.tex:294-308`):
 - `theorem_det_trees_small_f`: `f = o(log L)` gives covering value `Õ(f L^{f + o(1)})`,
   query time `Õ(f^{5/2} L^{o(1)})`, and subfamily size `|𝒢_F| = Õ(f L^{o(1)})`;
 - `theorem_det_trees_large_f`: `f = o(log n)` gives covering value `L^f n^{o(1)}`,
@@ -36,8 +36,8 @@ asymptotic regimes of **Theorem 1** (`thm:det-trees`, `main.tex:294-308`):
 
 ## Main results
 
-* `Papers.arxiv_2604_27966.theorem_det_trees_small_f`: Theorem 1 (`f = o(log L)`).
-* `Papers.arxiv_2604_27966.theorem_det_trees_large_f`: Theorem 1 (`f = o(log n)`).
+* `Papers.arxiv_2604_27966.theorem_det_trees_small_f`: Theorem 2 (`f = o(log L)`).
+* `Papers.arxiv_2604_27966.theorem_det_trees_large_f`: Theorem 2 (`f = o(log n)`).
 -/
 
 public section
@@ -371,7 +371,7 @@ private theorem det_small_f_at {n f L : ℕ} (hn : 2 ≤ n) (hf : 1 ≤ f)
           have : 0 ≤ (f : ℝ) * Real.log (n : ℝ) * (L : ℝ) ^ ε := by positivity
           linarith only [this]
 
-/-- **Theorem 1, Part 1** (`thm:det-trees`, `main.tex:294-302`, `f = o(log L)`):
+/-- **Theorem 2, Part 1** (`thm:det-trees`, `main.tex:294-302`, `f = o(log L)`):
 For any sequences `n, f, L : ℕ → ℕ` with `n k ≥ 2`, `f k ≥ 1`, `L k → ∞`, and
 `f k / log (L k) → 0`, there exist a universal constant `c > 0` and an exponent `ε k → 0`
 such that for all sufficiently large `k` and every `n k`-vertex positively weighted digraph `W`,
@@ -729,7 +729,7 @@ private theorem det_large_f_at {n f L : ℕ} (hf : 1 ≤ f) (hL : 1 ≤ L)
     have hm := mul_le_mul (hpref.trans hpoly_rpow) h11h (by positivity) (by positivity)
     exact (hq_r.trans hK_le).trans (hm.trans hcomb)
 
-/-- **Theorem 1, Part 2** (`thm:det-trees`, `main.tex:306-308`, `f = o(log n)`):
+/-- **Theorem 2, Part 2** (`thm:det-trees`, `main.tex:306-308`, `f = o(log n)`):
 For any sequences `n, f, L : ℕ → ℕ` with `f k ≥ 1`, `L k ≥ 1`, `n k → ∞`, and
 `f k / log (n k) → 0`, there exists `ε k → 0` such that for all sufficiently large `k` and every
 `n k`-vertex positively weighted digraph `W`, there exists a deterministic `(L k, f k)`-RPC with:

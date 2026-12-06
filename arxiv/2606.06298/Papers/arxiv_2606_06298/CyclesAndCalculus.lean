@@ -26,8 +26,8 @@ import Mathlib.Data.Fintype.Sigma
 
 This module proves the exact cycle count through a fixed edge of $K_r$, the elementary lower bound
 on $\log(m!)$, and the explicit and asymptotic estimates on the excluded-minor threshold $R(k)$ from
-Licheng Zhang and Yuanqiu Huang, *The density of $k$-cacti via excluding minors*
-(`arXiv:2606.06298v1`).
+Yuanqiu Huang and Licheng Zhang, *On the maximum number of edges of $k$-cacti*
+(`arXiv:2606.06298v2`).
 
 ## Main declarations
 
@@ -48,12 +48,14 @@ Licheng Zhang and Yuanqiu Huang, *The density of $k$-cacti via excluding minors*
 
 ## Source correspondence
 
-Corresponds to `\label{lem:cycles-edge-Kr}`, and the calculus
-steps of `\label{cor:lower-log}` in `arXiv:2606.06298v1`:
-- `\label{lem:cycles-edge-Kr}`: `edgeCycleCount_completeGraph`, `isKCactus_completeGraph_iff`.
-- `\label{ob:1}`: `log_factorial_ge`.
-- `\label{lem:R-upper}`: `minorThreshold_le_ceil_three_log_div_log_log`, `minorThreshold_isBigO`.
-- `\label{cor:lower-log}` (analytic admissibility of
+Corresponds to Section 1.1 and the calculus steps of Proposition 4.2 in
+`The_density_of_k-cacti_hz.tex` (`arXiv:2606.06298v2`):
+- Lemma 1.5 (`The_density_of_k-cacti_hz.tex:338-343`): `edgeCycleCount_completeGraph`,
+  `isKCactus_completeGraph_iff`.
+- Observation 1.6 (`The_density_of_k-cacti_hz.tex:423-428`): `log_factorial_ge`.
+- Lemma 1.7 (`The_density_of_k-cacti_hz.tex:440-450`):
+  `minorThreshold_le_ceil_three_log_div_log_log`, `minorThreshold_isBigO`.
+- Proposition 4.2 (`The_density_of_k-cacti_hz.tex:1171-1308`, analytic admissibility of
   $m = \lfloor \frac{1}{2} \log k / \log \log k \rfloor$):
   `floor_exp_mul_factorial_sub_one_le_of_floor_half`,
   `exists_quarter_log_div_log_log_le_floor_half`.

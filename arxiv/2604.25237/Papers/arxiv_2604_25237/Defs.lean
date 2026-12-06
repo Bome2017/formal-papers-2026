@@ -39,8 +39,8 @@ least-squares estimators of `arXiv:2604.25237v1`.
 
 ## Source correspondence
 
-- Section 2.1 (`gclpr.tex:83-112`, `\label{eq:lpr_loss}`)
-- Section 3.2 (`gclpr.tex:169-230`, `\label{eq:kc_def}`, `\label{eq:gc_lpr_loss}`)
+- Section 2.1 (`gclpr.tex:83-112`, Eq. (1))
+- Section 3.2 (`gclpr.tex:169-230`, Eq. (7), Eq. (8))
 
 -/
 
@@ -353,7 +353,7 @@ theorem rescaledKernel_isotropic {d : ℕ} (K₀ : EuclideanSpace ℝ (Fin d) �
 
 /-- A decomposed context-aware predictor kernel family over predictor space `𝒳`, decoupling the
 Euclidean fitting coordinate chart `chart : 𝒳 → ℝ^d` and base kernel `baseKernel` from `J`
-auxiliary context feature maps and symmetric context kernels (`\label{eq:kc_def}`). -/
+auxiliary context feature maps and symmetric context kernels (Eq. (7)). -/
 @[ext]
 structure DecomposedKernel (𝒳 : Type*) (d J : ℕ) (𝒞 Η : Fin J → Type*) where
   /-- Euclidean fitting coordinate chart `ψ_0 : 𝒳 → ℝ^d`. -/
@@ -368,7 +368,7 @@ structure DecomposedKernel (𝒳 : Type*) (d J : ℕ) (𝒞 Η : Fin J → Type*
   contextBandwidth : (j : Fin J) → Η j
 
 /-- Context-free (`J = 0`) classical Euclidean local polynomial regression kernel on `ℝ^d`
-(Section 2.1, `\label{eq:lpr_loss}`). -/
+(Section 2.1, Eq. (1)). -/
 def standardLprKernel (d : ℕ) (K₀ : EuclideanSpace ℝ (Fin d) → ℝ) :
     DecomposedKernel (EuclideanSpace ℝ (Fin d)) d 0 Fin.elim0 Fin.elim0 where
   chart := id
@@ -402,8 +402,7 @@ lemma standardLprKernel_contextWeight (d : ℕ) (K₀ : EuclideanSpace ℝ (Fin 
     (standardLprKernel d K₀).contextWeight z u = 1 := by
   simp
 
-/-- Compound predictor kernel `K_c(x, u; ℋ_c) = K_{0,H}(ψ_0(x) - ψ_0(u)) W(x, u)`
-(`\label{eq:kc_def}`). -/
+/-- Compound predictor kernel `K_c(x, u; ℋ_c) = K_{0,H}(ψ_0(x) - ψ_0(u)) W(x, u)` (Eq. (7)). -/
 noncomputable def DecomposedKernel.eval (H : Matrix (Fin d) (Fin d) ℝ) (x u : 𝒳) : ℝ :=
   rescaledKernel 𝒟.baseKernel H (𝒟.chart x - 𝒟.chart u) * 𝒟.contextWeight x u
 
@@ -438,7 +437,7 @@ lemma DecomposedKernel.eval_nonneg
   mul_nonneg (rescaledKernel_nonneg hK₀ H _) (𝒟.contextWeight_nonneg hNonneg x u)
 
 /-- Empirical GC-LPR weighted least-squares objective `\mathcal{L}_{\mathrm{gc\text{-}lpr}}(x)`
-(`\label{eq:gc_lpr_loss}`). -/
+(Eq. (8)). -/
 noncomputable def DecomposedKernel.loss (p : ℕ) {n : ℕ} (H : Matrix (Fin d) (Fin d) ℝ)
     (x : 𝒳) (X : Fin n → 𝒳) (Y : Fin n → ℝ) (β : MultiIndex d p → ℝ) : ℝ :=
   ∑ i : Fin n, (Y i - localPoly (𝒟.chart x) (𝒟.chart (X i)) β) ^ 2 * 𝒟.eval H x (X i)
@@ -465,7 +464,7 @@ lemma standardLprKernel_baseKernel (d : ℕ) (K₀ : EuclideanSpace ℝ (Fin d) 
     (standardLprKernel d K₀).baseKernel = K₀ := by rfl
 
 /-- For even `K_0`, the context-free (`J = 0`) GC-LPR objective equals `|det H|⁻¹` times the
-unnormalized classical LPR objective `\label{eq:lpr_loss}` (`gclpr.tex:93-97`). -/
+unnormalized classical LPR objective Eq. (1) (`gclpr.tex:93-97`). -/
 theorem standardLprKernel_loss_eq_unnormalized {d p n : ℕ}
     {K₀ : EuclideanSpace ℝ (Fin d) → ℝ} (hEven : ∀ t, K₀ (-t) = K₀ t)
     (H : Matrix (Fin d) (Fin d) ℝ) (z : EuclideanSpace ℝ (Fin d))
@@ -678,7 +677,7 @@ theorem DecomposedKernel.betaHat_isUniqueMin {p n : ℕ}
     exact sub_eq_zero.mp hDiffZero
 
 /-- Rescaling every context factor `K_j` by a positive constant `K̄_j > 0` rescales the GC-LPR
-objective by `(∏_j K̄_j)⁻¹ > 0` and preserves its global minimizers (`\label{ass:context}`,
+objective by `(∏_j K̄_j)⁻¹ > 0` and preserves its global minimizers (Assumption 3,
 `gclpr.tex:359-361`). -/
 theorem DecomposedKernel.loss_rescale_contextFactors
     {Kbar : Fin J → ℝ} (hPos : ∀ j, 0 < Kbar j) :

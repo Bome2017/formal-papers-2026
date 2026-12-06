@@ -31,71 +31,64 @@ Section II and the LANSCE 805 MHz side-coupled cavity system parameters from Tab
 Luke S. Baker et al., *Extended State Observer for Localized Fault Awareness in RF Accelerating
 Structures*, `arXiv:2604.00340v1`:
 
-1. **Complex-to-IQ real linear isomorphism (`Dynamics.iqEquiv`)**: canonical `ℝ`-linear equivalence
+1. **Complex-to-IQ real linear isomorphism (`iqEquiv`)**: canonical `ℝ`-linear equivalence
    `ℂ ≃ₗ[ℝ] (Fin 2 → ℝ)` sending `z ↦ ![z.re, z.im]`, preserving the real inner product and mapping
    squared norm `Complex.normSq z` to `iqEquiv z ⬝ᵥ iqEquiv z`.
 2. **Rotating-frame complex envelope dynamics**: physical accelerating voltage
-   `Dynamics.physicalCavityVoltage`, forward-chain phase-rotated drive `Dynamics.forwardEnvelope`,
-   instantaneous cavity detuning `Dynamics.cavityDetuning`, loaded half-bandwidth
-   `Dynamics.loadedHalfBandwidth`, continuous-time first-order complex envelope vector field
-   `Dynamics.complexBasebandRhs` and trajectory predicate `Dynamics.IsComplexBasebandSol`, and
-   receiver pickup phasor `Dynamics.pickupEnvelope`.
+   `physicalCavityVoltage`, forward-chain phase-rotated drive `forwardEnvelope`, instantaneous
+   cavity detuning `cavityDetuning`, loaded half-bandwidth `loadedHalfBandwidth`, continuous-time
+   first-order complex envelope vector field `complexBasebandRhs` and trajectory predicate
+   `IsComplexBasebandSol`, and receiver pickup phasor `pickupEnvelope`.
 3. **Planar rotation pencil and continuous/discrete IQ state-space models**: skew-symmetric quarter-
-   turn generator `Dynamics.iqRotJ`, planar similarity-rotation matrix pencil
-   `Dynamics.iqPencil a b = a • 1 + b • iqRotJ` (with multiplication, transpose, determinant,
-   inverse, ray identifiability, and exact Schur stability disk criterion `a ^ 2 + b ^ 2 < 1`),
-   exact rotation `Dynamics.iqExactRot` vs first-order small-angle approximation
-   `Dynamics.iqSmallAngleRot` (Taylor linearization at `0` and exact Euclidean remainder),
-   continuous-time matrices `Dynamics.cavityStateMat`, `Dynamics.cavityControlMat`,
-   `Dynamics.cavityMeasMat` and trajectory predicate `Dynamics.IsContBasebandSol` (with exact
+   turn generator `iqRotJ`, planar similarity-rotation matrix pencil
+   `iqPencil a b = a • 1 + b • iqRotJ` (with multiplication, transpose, determinant, inverse, ray
+   identifiability, and exact Schur stability disk criterion `a ^ 2 + b ^ 2 < 1`), exact rotation
+   `iqExactRot` vs first-order small-angle approximation `iqSmallAngleRot` (Taylor linearization at
+   `0` and exact Euclidean remainder), continuous-time matrices `cavityStateMat`,
+   `cavityControlMat`, `cavityMeasMat` and trajectory predicate `IsContBasebandSol` (with exact
    complex-to-IQ equivalence and exponential energy decay `e ^ (-2 * ωHalf * t)` under arbitrary
-   time-varying detuning), and forward-Euler discrete-time matrices `Dynamics.eulerStateMat`,
-   `Dynamics.eulerControlMat`, step/output maps `Dynamics.discreteBasebandStep`,
-   `Dynamics.discreteBasebandOutput`, and trajectory rollout `Dynamics.discreteBasebandTrajectory`.
-4. **LANSCE 805 MHz physical system parameters**: `Dynamics.lansceSamplingPeriod`,
-   `Dynamics.lansceLoadedQ`, `Dynamics.lansceNominalOmega0`, `Dynamics.lansceHalfBandwidth`
-   (`50000 * Real.pi`), nonsingularity of `Dynamics.eulerControlMat`, and Schur stability of
-   `Dynamics.eulerStateMat` across `|Δω| ≤ 1e5`.
+   time-varying detuning), and
+   forward-Euler discrete-time matrices `eulerStateMat`, `eulerControlMat`, step/output maps
+   `discreteBasebandStep`, `discreteBasebandOutput`, and trajectory rollout
+   `discreteBasebandTrajectory`.
+4. **LANSCE 805 MHz physical system parameters**: `lansceSamplingPeriod`, `lansceLoadedQ`,
+   `lansceNominalOmega0`, `lansceHalfBandwidth` (`50000 * Real.pi`), nonsingularity of
+   `eulerControlMat`, and Schur stability of `eulerStateMat` across `|Δω| ≤ 1e5`.
 
 ## Main declarations
 
-- `Dynamics.iqEquiv`, `Dynamics.iqEquiv_dotProduct`, `Dynamics.iqEquiv_dotProduct_self`.
-- `Dynamics.physicalCavityVoltage`, `Dynamics.physicalCavityVoltage_eq`,
-  `Dynamics.forwardEnvelope`, `Dynamics.cavityDetuning`, `Dynamics.loadedHalfBandwidth`,
-  `Dynamics.complexBasebandRhs`, `Dynamics.IsComplexBasebandSol`, `Dynamics.pickupEnvelope`.
-- `Dynamics.iqRotJ`, `Dynamics.iqPencil`, `Dynamics.isSchurStable_iqPencil_iff`,
-  `Dynamics.iqExactRot`, `Dynamics.iqSmallAngleRot`, `Dynamics.iqSmallAngleRot_apply_eq_taylor`,
-  `Dynamics.dotProduct_sub_iqSmallAngleRot_self`.
-- `Dynamics.cavityStateMat`, `Dynamics.cavityControlMat`, `Dynamics.cavityMeasMat`,
-  `Dynamics.IsContBasebandSol`, `Dynamics.isComplexBasebandSol_iff_isContBasebandSol`,
-  `Dynamics.hasDerivAt_normSq_of_isContBasebandSol_hom`,
-  `Dynamics.dotProduct_self_eq_exp_of_isContBasebandSol_hom`.
-- `Dynamics.eulerStateMat`, `Dynamics.isSchurStable_eulerStateMat_iff`,
-  `Dynamics.eulerControlMat`, `Dynamics.discreteBasebandStep`, `Dynamics.discreteBasebandOutput`,
-  `Dynamics.discreteBasebandTrajectory`,
-  `Dynamics.discreteBasebandTrajectory_const_zero_disturbance`.
-- `Dynamics.lansceSamplingPeriod`, `Dynamics.lansceLoadedQ`, `Dynamics.lansceNominalOmega0`,
-  `Dynamics.lansceHalfBandwidth`, `Dynamics.lansceHalfBandwidth_eq`,
-  `Dynamics.isUnit_eulerControlMat_lansce`, `Dynamics.isSchurStable_eulerStateMat_lansce`.
+- `iqEquiv`, `iqEquiv_dotProduct`, `iqEquiv_dotProduct_self`.
+- `physicalCavityVoltage`, `physicalCavityVoltage_eq`, `forwardEnvelope`, `cavityDetuning`,
+  `loadedHalfBandwidth`, `complexBasebandRhs`, `IsComplexBasebandSol`, `pickupEnvelope`.
+- `iqRotJ`, `iqPencil`, `isSchurStable_iqPencil_iff`, `iqExactRot`, `iqSmallAngleRot`,
+  `iqSmallAngleRot_apply_eq_taylor`, `dotProduct_sub_iqSmallAngleRot_self`.
+- `cavityStateMat`, `cavityControlMat`, `cavityMeasMat`, `IsContBasebandSol`,
+  `isComplexBasebandSol_iff_isContBasebandSol`, `hasDerivAt_normSq_of_isContBasebandSol_hom`,
+  `dotProduct_self_eq_exp_of_isContBasebandSol_hom`.
+- `eulerStateMat`, `isSchurStable_eulerStateMat_iff`, `eulerControlMat`, `discreteBasebandStep`,
+  `discreteBasebandOutput`, `discreteBasebandTrajectory`,
+  `discreteBasebandTrajectory_const_zero_disturbance`.
+- `lansceSamplingPeriod`, `lansceLoadedQ`, `lansceNominalOmega0`, `lansceHalfBandwidth`,
+  `lansceHalfBandwidth_eq`, `isUnit_eulerControlMat_lansce`, `isSchurStable_eulerStateMat_lansce`.
 
 ## Source correspondence
 
-- `\label{sec:baseband-model}` (`IEEE.tex`, lines 207–400):
+- Section II (`IEEE.tex`, lines 207–400):
   - Rotating-frame physical voltage, forward drive drift, detuning, complex envelope ODE, and
-    pickup measurement (lines 231–372): `physicalCavityVoltage`, `forwardEnvelope`,
+    pickup measurement (Eqs. (1)–(3), lines 231–372): `physicalCavityVoltage`, `forwardEnvelope`,
     `cavityDetuning`, `loadedHalfBandwidth`, `complexBasebandRhs`, `IsComplexBasebandSol`,
     `pickupEnvelope`.
-  - IQ state-space formulation (`\label{eq:cont_baseband}`) and forward-Euler discrete-time model
-    (lines 374–400): `iqEquiv`, `iqRotJ`, `iqPencil`, `iqExactRot`, `iqSmallAngleRot`,
-    `cavityStateMat`, `cavityControlMat`, `cavityMeasMat`, `IsContBasebandSol`,
+  - IQ state-space formulation (Eqs. (4)–(7), lines 374–393) and forward-Euler discrete-time model
+    (Eqs. (8)–(9), lines 394–400): `iqEquiv`, `iqRotJ`, `iqPencil`, `iqExactRot`,
+    `iqSmallAngleRot`, `cavityStateMat`, `cavityControlMat`, `cavityMeasMat`, `IsContBasebandSol`,
     `eulerStateMat`, `eulerControlMat`, `discreteBasebandStep`, `discreteBasebandOutput`,
     `discreteBasebandTrajectory`.
-- `\label{tab:system_param}` (`IEEE.tex`, lines 592–602):
+- Table I (`IEEE.tex`, lines 592–602):
   `lansceSamplingPeriod`, `lansceLoadedQ`, `lansceNominalOmega0`, `lansceHalfBandwidth`,
   `isUnit_eulerControlMat_lansce`, `isSchurStable_eulerStateMat_lansce`.
 -/
 
-@[expose] public section
+public section
 
 open Filter PaperLib
 open scoped Matrix Topology
@@ -115,22 +108,22 @@ def iqEquiv : ℂ ≃ₗ[ℝ] (Fin 2 → ℝ) where
   right_inv v := by ext i; fin_cases i <;> simp
 
 /-- Explicit vector formula `iqEquiv z = ![z.re, z.im]`. -/
-theorem iqEquiv_def (z : ℂ) : iqEquiv z = ![z.re, z.im] := rfl
+theorem iqEquiv_def (z : ℂ) : iqEquiv z = ![z.re, z.im] := by rfl
 
 /-- Explicit inverse formula `iqEquiv.symm v = ⟨v 0, v 1⟩`. -/
-theorem iqEquiv_symm_def (v : Fin 2 → ℝ) : iqEquiv.symm v = ⟨v 0, v 1⟩ := rfl
+theorem iqEquiv_symm_def (v : Fin 2 → ℝ) : iqEquiv.symm v = ⟨v 0, v 1⟩ := by rfl
 
 /-- In-phase (`0`) coordinate of `iqEquiv z`. -/
-@[simp, grind =] theorem iqEquiv_apply_zero (z : ℂ) : iqEquiv z 0 = z.re := rfl
+@[simp, grind =] theorem iqEquiv_apply_zero (z : ℂ) : iqEquiv z 0 = z.re := by rfl
 
 /-- Quadrature (`1`) coordinate of `iqEquiv z`. -/
-@[simp, grind =] theorem iqEquiv_apply_one (z : ℂ) : iqEquiv z 1 = z.im := rfl
+@[simp, grind =] theorem iqEquiv_apply_one (z : ℂ) : iqEquiv z 1 = z.im := by rfl
 
 /-- Real part of `iqEquiv.symm v`. -/
-@[simp, grind =] theorem iqEquiv_symm_re (v : Fin 2 → ℝ) : (iqEquiv.symm v).re = v 0 := rfl
+@[simp, grind =] theorem iqEquiv_symm_re (v : Fin 2 → ℝ) : (iqEquiv.symm v).re = v 0 := by rfl
 
 /-- Imaginary part of `iqEquiv.symm v`. -/
-@[simp, grind =] theorem iqEquiv_symm_im (v : Fin 2 → ℝ) : (iqEquiv.symm v).im = v 1 := rfl
+@[simp, grind =] theorem iqEquiv_symm_im (v : Fin 2 → ℝ) : (iqEquiv.symm v).im = v 1 := by rfl
 
 /-- Euclidean dot product of `iqEquiv z` and `iqEquiv w` in terms of real and imaginary parts. -/
 theorem iqEquiv_dotProduct (z w : ℂ) :
@@ -151,13 +144,13 @@ with complex baseband envelope `Vcav` in a frame rotating at reference angular f
 noncomputable def physicalCavityVoltage (ωRef : ℝ) (Vcav : ℝ → ℂ) (t : ℝ) : ℝ :=
   (Vcav t * Complex.exp (Complex.I * ↑(ωRef * t))).re
 
-/-- Definitional unfolding of `Dynamics.physicalCavityVoltage`. -/
+/-- Definitional unfolding of `physicalCavityVoltage`. -/
 theorem physicalCavityVoltage_def (ωRef : ℝ) (Vcav : ℝ → ℂ) (t : ℝ) :
     physicalCavityVoltage ωRef Vcav t =
-      (Vcav t * Complex.exp (Complex.I * ↑(ωRef * t))).re := rfl
+      (Vcav t * Complex.exp (Complex.I * ↑(ωRef * t))).re := by rfl
 
 /-- In-phase and quadrature carrier expansion
-`Re(Vcav(t)) cos(ωRef * t) - Im(Vcav(t)) sin(ωRef * t)` of `Dynamics.physicalCavityVoltage`. -/
+`Re(Vcav(t)) cos(ωRef * t) - Im(Vcav(t)) sin(ωRef * t)` of `physicalCavityVoltage`. -/
 theorem physicalCavityVoltage_eq (ωRef : ℝ) (Vcav : ℝ → ℂ) (t : ℝ) :
     physicalCavityVoltage ωRef Vcav t =
       (Vcav t).re * Real.cos (ωRef * t) - (Vcav t).im * Real.sin (ωRef * t) := by
@@ -168,9 +161,9 @@ theorem physicalCavityVoltage_eq (ωRef : ℝ) (Vcav : ℝ → ℂ) (t : ℝ) :
 lumped forward-chain phase rotation `φFwd` of the commanded baseband drive `V`. -/
 noncomputable def forwardEnvelope (φFwd : ℝ) (V : ℂ) : ℂ := Complex.exp (Complex.I * ↑φFwd) * V
 
-/-- Definitional unfolding of `Dynamics.forwardEnvelope`. -/
+/-- Definitional unfolding of `forwardEnvelope`. -/
 theorem forwardEnvelope_def (φFwd : ℝ) (V : ℂ) :
-    forwardEnvelope φFwd V = Complex.exp (Complex.I * ↑φFwd) * V := rfl
+    forwardEnvelope φFwd V = Complex.exp (Complex.I * ↑φFwd) * V := by rfl
 
 /-- Zero forward phase drift leaves the commanded complex envelope unchanged. -/
 @[simp, grind =]
@@ -191,8 +184,8 @@ theorem norm_forwardEnvelope (φFwd : ℝ) (V : ℂ) : ‖forwardEnvelope φFwd 
 relative to the LLRF reference angular frequency `ωRef`. -/
 def cavityDetuning (ωr ωRef : ℝ) : ℝ := ωr - ωRef
 
-/-- Definitional unfolding of `Dynamics.cavityDetuning`. -/
-theorem cavityDetuning_def (ωr ωRef : ℝ) : cavityDetuning ωr ωRef = ωr - ωRef := rfl
+/-- Definitional unfolding of `cavityDetuning`. -/
+theorem cavityDetuning_def (ωr ωRef : ℝ) : cavityDetuning ωr ωRef = ωr - ωRef := by rfl
 
 /-- Zero detuning when the cavity resonance frequency equals the reference frequency. -/
 @[simp, grind =]
@@ -206,9 +199,9 @@ theorem cavityDetuning_eq_zero_iff {ωr ωRef : ℝ} :
 and loaded quality factor `QL`. -/
 noncomputable def loadedHalfBandwidth (ω₀ QL : ℝ) : ℝ := ω₀ / (2 * QL)
 
-/-- Definitional unfolding of `Dynamics.loadedHalfBandwidth`. -/
+/-- Definitional unfolding of `loadedHalfBandwidth`. -/
 theorem loadedHalfBandwidth_def (ω₀ QL : ℝ) :
-    loadedHalfBandwidth ω₀ QL = ω₀ / (2 * QL) := rfl
+    loadedHalfBandwidth ω₀ QL = ω₀ / (2 * QL) := by rfl
 
 /-- Strictly positive nominal angular frequency and loaded quality factor yield a strictly positive
 loaded half-bandwidth. -/
@@ -227,10 +220,10 @@ complex baseband cavity envelope differential equation. -/
 def complexBasebandRhs (ωHalf Δω : ℝ) (Vfwd d Vcav : ℂ) : ℂ :=
   (-↑ωHalf + Complex.I * ↑Δω) * Vcav + ↑ωHalf * Vfwd + d
 
-/-- Definitional unfolding of `Dynamics.complexBasebandRhs`. -/
+/-- Definitional unfolding of `complexBasebandRhs`. -/
 theorem complexBasebandRhs_def (ωHalf Δω : ℝ) (Vfwd d Vcav : ℂ) :
     complexBasebandRhs ωHalf Δω Vfwd d Vcav =
-      (-↑ωHalf + Complex.I * ↑Δω) * Vcav + ↑ωHalf * Vfwd + d := rfl
+      (-↑ωHalf + Complex.I * ↑Δω) * Vcav + ↑ωHalf * Vfwd + d := by rfl
 
 /-- Predicate stating that `Vcav : ℝ → ℂ` is a classical solution on `ℝ` of the rotating-frame
 complex baseband cavity differential equation with loaded half-bandwidth `ωHalf`, detuning profile
@@ -238,12 +231,12 @@ complex baseband cavity differential equation with loaded half-bandwidth `ωHalf
 def IsComplexBasebandSol (ωHalf : ℝ) (Δω : ℝ → ℝ) (Vfwd d Vcav : ℝ → ℂ) : Prop :=
   ∀ t, HasDerivAt Vcav (complexBasebandRhs ωHalf (Δω t) (Vfwd t) (d t) (Vcav t)) t
 
-/-- Definitional unfolding of `Dynamics.IsComplexBasebandSol`. -/
+/-- Definitional unfolding of `IsComplexBasebandSol`. -/
 theorem isComplexBasebandSol_def (ωHalf : ℝ) (Δω : ℝ → ℝ) (Vfwd d Vcav : ℝ → ℂ) :
     IsComplexBasebandSol ωHalf Δω Vfwd d Vcav =
-      ∀ t, HasDerivAt Vcav (complexBasebandRhs ωHalf (Δω t) (Vfwd t) (d t) (Vcav t)) t := rfl
+      ∀ t, HasDerivAt Vcav (complexBasebandRhs ωHalf (Δω t) (Vfwd t) (d t) (Vcav t)) t := by rfl
 
-/-- Pointwise derivative characterization of `Dynamics.IsComplexBasebandSol`. -/
+/-- Pointwise derivative characterization of `IsComplexBasebandSol`. -/
 @[simp, grind =]
 theorem isComplexBasebandSol_iff {ωHalf : ℝ} {Δω : ℝ → ℝ} {Vfwd d Vcav : ℝ → ℂ} :
     IsComplexBasebandSol ωHalf Δω Vfwd d Vcav ↔
@@ -255,9 +248,9 @@ drift `φRec` and additive measurement noise `ν`. -/
 noncomputable def pickupEnvelope (φRec : ℝ) (Vcav ν : ℂ) : ℂ :=
   Complex.exp (Complex.I * ↑φRec) * Vcav + ν
 
-/-- Definitional unfolding of `Dynamics.pickupEnvelope`. -/
+/-- Definitional unfolding of `pickupEnvelope`. -/
 theorem pickupEnvelope_def (φRec : ℝ) (Vcav ν : ℂ) :
-    pickupEnvelope φRec Vcav ν = Complex.exp (Complex.I * ↑φRec) * Vcav + ν := rfl
+    pickupEnvelope φRec Vcav ν = Complex.exp (Complex.I * ↑φRec) * Vcav + ν := by rfl
 
 /-- At zero receiver phase drift, the pickup envelope reduces to `Vcav + ν`. -/
 @[simp, grind =]
@@ -270,20 +263,20 @@ theorem pickupEnvelope_zero_drift (Vcav ν : ℂ) : pickupEnvelope 0 Vcav ν = V
 multiplication by `Complex.I` in real IQ coordinates. -/
 def iqRotJ : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![0, -1], ![1, 0]]
 
-/-- Definitional unfolding of `Dynamics.iqRotJ`. -/
-theorem iqRotJ_def : iqRotJ = Matrix.of ![![0, -1], ![1, 0]] := rfl
+/-- Definitional unfolding of `iqRotJ`. -/
+theorem iqRotJ_def : iqRotJ = Matrix.of ![![0, -1], ![1, 0]] := by rfl
 
-/-- `(0, 0)` entry of `Dynamics.iqRotJ`. -/
-@[simp, grind =] theorem iqRotJ_zero_zero : iqRotJ 0 0 = 0 := rfl
+/-- `(0, 0)` entry of `iqRotJ`. -/
+@[simp, grind =] theorem iqRotJ_zero_zero : iqRotJ 0 0 = 0 := by rfl
 
-/-- `(0, 1)` entry of `Dynamics.iqRotJ`. -/
-@[simp, grind =] theorem iqRotJ_zero_one : iqRotJ 0 1 = -1 := rfl
+/-- `(0, 1)` entry of `iqRotJ`. -/
+@[simp, grind =] theorem iqRotJ_zero_one : iqRotJ 0 1 = -1 := by rfl
 
-/-- `(1, 0)` entry of `Dynamics.iqRotJ`. -/
-@[simp, grind =] theorem iqRotJ_one_zero : iqRotJ 1 0 = 1 := rfl
+/-- `(1, 0)` entry of `iqRotJ`. -/
+@[simp, grind =] theorem iqRotJ_one_zero : iqRotJ 1 0 = 1 := by rfl
 
-/-- `(1, 1)` entry of `Dynamics.iqRotJ`. -/
-@[simp, grind =] theorem iqRotJ_one_one : iqRotJ 1 1 = 0 := rfl
+/-- `(1, 1)` entry of `iqRotJ`. -/
+@[simp, grind =] theorem iqRotJ_one_one : iqRotJ 1 1 = 0 := by rfl
 
 /-- First component of `iqRotJ *ᵥ v`. -/
 @[simp, grind =]
@@ -326,8 +319,8 @@ theorem iqEquiv_I_mul (z : ℂ) : iqEquiv (Complex.I * z) = iqRotJ *ᵥ iqEquiv 
 multiplication by `a + i * b` in IQ coordinates. -/
 def iqPencil (a b : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := a • 1 + b • iqRotJ
 
-/-- Definitional unfolding of `Dynamics.iqPencil`. -/
-theorem iqPencil_def (a b : ℝ) : iqPencil a b = a • 1 + b • iqRotJ := rfl
+/-- Definitional unfolding of `iqPencil`. -/
+theorem iqPencil_def (a b : ℝ) : iqPencil a b = a • 1 + b • iqRotJ := by rfl
 
 /-- With zero skew part `b = 0`, `iqPencil a 0` reduces to the scalar matrix `a • 1`. -/
 @[simp]
@@ -336,17 +329,17 @@ theorem iqPencil_zero_right (a : ℝ) : iqPencil a 0 = a • 1 := by simp [iqPen
 /-- At `(1, 0)`, `iqPencil 1 0` is the identity matrix. -/
 theorem iqPencil_one_zero : iqPencil 1 0 = 1 := by simp
 
-/-- Additive closure of `Dynamics.iqPencil`. -/
+/-- Additive closure of `iqPencil`. -/
 theorem iqPencil_add (a₁ b₁ a₂ b₂ : ℝ) :
     iqPencil a₁ b₁ + iqPencil a₂ b₂ = iqPencil (a₁ + a₂) (b₁ + b₂) := by
   rw [iqPencil_def, iqPencil_def, iqPencil_def, add_smul, add_smul]; abel
 
-/-- Subtractive closure of `Dynamics.iqPencil`. -/
+/-- Subtractive closure of `iqPencil`. -/
 theorem iqPencil_sub (a₁ b₁ a₂ b₂ : ℝ) :
     iqPencil a₁ b₁ - iqPencil a₂ b₂ = iqPencil (a₁ - a₂) (b₁ - b₂) := by
   rw [iqPencil_def, iqPencil_def, iqPencil_def, sub_smul, sub_smul]; abel
 
-/-- Scalar-multiplication closure of `Dynamics.iqPencil`. -/
+/-- Scalar-multiplication closure of `iqPencil`. -/
 theorem smul_iqPencil (c a b : ℝ) :
     c • iqPencil a b = iqPencil (c * a) (c * b) := by
   rw [iqPencil_def, iqPencil_def, smul_add, smul_smul, smul_smul]
@@ -369,7 +362,7 @@ theorem transpose_iqPencil (a b : ℝ) : (iqPencil a b)ᵀ = iqPencil a (-b) := 
   rw [iqPencil_def, iqPencil_def, Matrix.transpose_add, Matrix.transpose_smul,
     Matrix.transpose_one, Matrix.transpose_smul, transpose_iqRotJ, smul_neg, neg_smul]
 
-/-- Multiplicative closure of `Dynamics.iqPencil` mirroring complex multiplication
+/-- Multiplicative closure of `iqPencil` mirroring complex multiplication
 `(a + i b)(c + i d) = (a c - b d) + i (a d + b c)`. -/
 theorem iqPencil_mul_iqPencil (a b c d : ℝ) :
     iqPencil a b * iqPencil c d = iqPencil (a * c - b * d) (a * d + b * c) := by
@@ -418,7 +411,7 @@ theorem inv_iqPencil {a b : ℝ} (h : a ≠ 0 ∨ b ≠ 0) :
   rw [Matrix.smul_mul, ← transpose_iqPencil, transpose_iqPencil_mul_self, smul_smul,
     inv_mul_cancel₀ hab, one_smul]
 
-/-- **Ray identifiability of `Dynamics.iqPencil`**: evaluation at any single nonzero vector
+/-- **Ray identifiability of `iqPencil`**: evaluation at any single nonzero vector
 `v : Fin 2 → ℝ` uniquely determines both pencil parameters `(a, b)`. -/
 theorem iqPencil_eq_iff_of_mulVec_ne_zero {a₁ b₁ a₂ b₂ : ℝ} {v : Fin 2 → ℝ} (hv : v ≠ 0) :
     iqPencil a₁ b₁ *ᵥ v = iqPencil a₂ b₂ *ᵥ v ↔ a₁ = a₂ ∧ b₁ = b₂ := by
@@ -446,7 +439,7 @@ theorem iqPencil_eq_iff_of_mulVec_ne_zero {a₁ b₁ a₂ b₂ : ℝ} {v : Fin 2
     (mul_eq_zero.mp hdot).resolve_right hv_pos.ne'
   exact ⟨by nlinarith, by nlinarith⟩
 
-/-- **Exact Schur stability criterion for `Dynamics.iqPencil`**: `iqPencil a b` is discrete-time
+/-- **Exact Schur stability criterion for `iqPencil`**: `iqPencil a b` is discrete-time
 Schur stable if and only if `a ^ 2 + b ^ 2 < 1`. -/
 theorem isSchurStable_iqPencil_iff (a b : ℝ) :
     (iqPencil a b).IsSchurStable ↔ a ^ 2 + b ^ 2 < 1 := by
@@ -471,13 +464,13 @@ theorem isSchurStable_iqPencil_iff (a b : ℝ) :
 noncomputable def iqExactRot (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Real.cos θ • 1 + Real.sin θ • iqRotJ
 
-/-- Definitional unfolding of `Dynamics.iqExactRot`. -/
+/-- Definitional unfolding of `iqExactRot`. -/
 theorem iqExactRot_def (θ : ℝ) :
-    iqExactRot θ = Real.cos θ • 1 + Real.sin θ • iqRotJ := rfl
+    iqExactRot θ = Real.cos θ • 1 + Real.sin θ • iqRotJ := by rfl
 
-/-- Representation of `Dynamics.iqExactRot` inside `Dynamics.iqPencil`. -/
+/-- Representation of `iqExactRot` inside `iqPencil`. -/
 theorem iqExactRot_eq_iqPencil (θ : ℝ) :
-    iqExactRot θ = iqPencil (Real.cos θ) (Real.sin θ) := rfl
+    iqExactRot θ = iqPencil (Real.cos θ) (Real.sin θ) := by rfl
 
 /-- Zero-angle exact rotation is the identity matrix. -/
 @[simp]
@@ -532,10 +525,10 @@ theorem iqEquiv_exp_I_mul (θ : ℝ) (z : ℂ) :
 /-- First-order small-angle planar rotation matrix `R(θ) = I + θ J`. -/
 def iqSmallAngleRot (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := 1 + θ • iqRotJ
 
-/-- Definitional unfolding of `Dynamics.iqSmallAngleRot`. -/
-theorem iqSmallAngleRot_def (θ : ℝ) : iqSmallAngleRot θ = 1 + θ • iqRotJ := rfl
+/-- Definitional unfolding of `iqSmallAngleRot`. -/
+theorem iqSmallAngleRot_def (θ : ℝ) : iqSmallAngleRot θ = 1 + θ • iqRotJ := by rfl
 
-/-- Representation of `Dynamics.iqSmallAngleRot` as `iqPencil 1 θ`. -/
+/-- Representation of `iqSmallAngleRot` as `iqPencil 1 θ`. -/
 theorem iqSmallAngleRot_eq_iqPencil (θ : ℝ) : iqSmallAngleRot θ = iqPencil 1 θ := by
   rw [iqSmallAngleRot_def, iqPencil_def, one_smul]
 
@@ -606,11 +599,11 @@ theorem dotProduct_sub_iqSmallAngleRot_self (θ : ℝ) (v : Fin 2 → ℝ) :
 /-- Continuous-time IQ cavity state matrix `A = Δω • iqRotJ - ωHalf • 1`. -/
 def cavityStateMat (ωHalf Δω : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := Δω • iqRotJ - ωHalf • 1
 
-/-- Definitional unfolding of `Dynamics.cavityStateMat`. -/
+/-- Definitional unfolding of `cavityStateMat`. -/
 theorem cavityStateMat_def (ωHalf Δω : ℝ) :
-    cavityStateMat ωHalf Δω = Δω • iqRotJ - ωHalf • 1 := rfl
+    cavityStateMat ωHalf Δω = Δω • iqRotJ - ωHalf • 1 := by rfl
 
-/-- Representation of `Dynamics.cavityStateMat` as `iqPencil (-ωHalf) Δω`. -/
+/-- Representation of `cavityStateMat` as `iqPencil (-ωHalf) Δω`. -/
 theorem cavityStateMat_eq_iqPencil (ωHalf Δω : ℝ) :
     cavityStateMat ωHalf Δω = iqPencil (-ωHalf) Δω := by
   rw [cavityStateMat_def, iqPencil_def, neg_smul, sub_eq_neg_add, add_comm]
@@ -636,11 +629,11 @@ theorem iqEquiv_neg_add_I_mul (ωHalf Δω : ℝ) (z : ℂ) :
 forward phase drift `φFwd`. -/
 def cavityControlMat (ωHalf φFwd : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := ωHalf • iqSmallAngleRot φFwd
 
-/-- Definitional unfolding of `Dynamics.cavityControlMat`. -/
+/-- Definitional unfolding of `cavityControlMat`. -/
 theorem cavityControlMat_def (ωHalf φFwd : ℝ) :
-    cavityControlMat ωHalf φFwd = ωHalf • iqSmallAngleRot φFwd := rfl
+    cavityControlMat ωHalf φFwd = ωHalf • iqSmallAngleRot φFwd := by rfl
 
-/-- Representation of `Dynamics.cavityControlMat` as `iqPencil ωHalf (ωHalf * φFwd)`. -/
+/-- Representation of `cavityControlMat` as `iqPencil ωHalf (ωHalf * φFwd)`. -/
 theorem cavityControlMat_eq_iqPencil (ωHalf φFwd : ℝ) :
     cavityControlMat ωHalf φFwd = iqPencil ωHalf (ωHalf * φFwd) := by
   rw [cavityControlMat_def, iqSmallAngleRot_eq_iqPencil, smul_iqPencil, mul_one]
@@ -671,8 +664,8 @@ theorem inv_cavityControlMat {ωHalf : ℝ} (hω : ωHalf ≠ 0) (φFwd : ℝ) :
 under small-angle receiver phase drift `φRec`. -/
 def cavityMeasMat (φRec : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := iqSmallAngleRot φRec
 
-/-- Definitional unfolding of `Dynamics.cavityMeasMat`. -/
-theorem cavityMeasMat_def (φRec : ℝ) : cavityMeasMat φRec = iqSmallAngleRot φRec := rfl
+/-- Definitional unfolding of `cavityMeasMat`. -/
+theorem cavityMeasMat_def (φRec : ℝ) : cavityMeasMat φRec = iqSmallAngleRot φRec := by rfl
 
 /-- Nonsingularity of `cavityMeasMat φRec` for every real receiver phase angle `φRec`. -/
 theorem isUnit_cavityMeasMat (φRec : ℝ) : IsUnit (cavityMeasMat φRec) :=
@@ -690,12 +683,12 @@ time-varying IQ baseband state equation `x'(t) = A(t) x(t) + B(t) u(t) + d(t)`. 
 def IsContBasebandSol (A B : ℝ → Matrix (Fin 2) (Fin 2) ℝ) (u d x : ℝ → Fin 2 → ℝ) : Prop :=
   ∀ t, HasDerivAt x (A t *ᵥ x t + B t *ᵥ u t + d t) t
 
-/-- Definitional unfolding of `Dynamics.IsContBasebandSol`. -/
+/-- Definitional unfolding of `IsContBasebandSol`. -/
 theorem isContBasebandSol_def (A B : ℝ → Matrix (Fin 2) (Fin 2) ℝ) (u d x : ℝ → Fin 2 → ℝ) :
     IsContBasebandSol A B u d x =
-      ∀ t, HasDerivAt x (A t *ᵥ x t + B t *ᵥ u t + d t) t := rfl
+      ∀ t, HasDerivAt x (A t *ᵥ x t + B t *ᵥ u t + d t) t := by rfl
 
-/-- Pointwise derivative characterization of `Dynamics.IsContBasebandSol`. -/
+/-- Pointwise derivative characterization of `IsContBasebandSol`. -/
 @[simp, grind =]
 theorem isContBasebandSol_iff {A B : ℝ → Matrix (Fin 2) (Fin 2) ℝ} {u d x : ℝ → Fin 2 → ℝ} :
     IsContBasebandSol A B u d x ↔
@@ -801,11 +794,11 @@ theorem dotProduct_self_eq_exp_of_isContBasebandSol_hom {ωHalf : ℝ} {Δω : �
 `A_k = 1 + Ts • cavityStateMat ωHalf Δω` with sampling period `Ts`. -/
 def eulerStateMat (Ts ωHalf Δω : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := 1 + Ts • cavityStateMat ωHalf Δω
 
-/-- Definitional unfolding of `Dynamics.eulerStateMat`. -/
+/-- Definitional unfolding of `eulerStateMat`. -/
 theorem eulerStateMat_def (Ts ωHalf Δω : ℝ) :
-    eulerStateMat Ts ωHalf Δω = 1 + Ts • cavityStateMat ωHalf Δω := rfl
+    eulerStateMat Ts ωHalf Δω = 1 + Ts • cavityStateMat ωHalf Δω := by rfl
 
-/-- Representation of `Dynamics.eulerStateMat` inside `Dynamics.iqPencil` as
+/-- Representation of `eulerStateMat` inside `iqPencil` as
 `iqPencil (1 - Ts * ωHalf) (Ts * Δω)`. -/
 theorem eulerStateMat_eq_iqPencil (Ts ωHalf Δω : ℝ) :
     eulerStateMat Ts ωHalf Δω = iqPencil (1 - Ts * ωHalf) (Ts * Δω) := by
@@ -819,7 +812,7 @@ theorem det_eulerStateMat (Ts ωHalf Δω : ℝ) :
     (eulerStateMat Ts ωHalf Δω).det = (1 - Ts * ωHalf) ^ 2 + (Ts * Δω) ^ 2 := by
   rw [eulerStateMat_eq_iqPencil, det_iqPencil]
 
-/-- **Exact Schur stability region of `Dynamics.eulerStateMat`**: the forward-Euler cavity matrix is
+/-- **Exact Schur stability region of `eulerStateMat`**: the forward-Euler cavity matrix is
 Schur stable if and only if `(1 - Ts * ωHalf) ^ 2 + (Ts * Δω) ^ 2 < 1`. -/
 theorem isSchurStable_eulerStateMat_iff (Ts ωHalf Δω : ℝ) :
     (eulerStateMat Ts ωHalf Δω).IsSchurStable ↔
@@ -830,9 +823,9 @@ theorem isSchurStable_eulerStateMat_iff (Ts ωHalf Δω : ℝ) :
 def eulerControlMat (Ts ωHalf φFwd : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Ts • cavityControlMat ωHalf φFwd
 
-/-- Definitional unfolding of `Dynamics.eulerControlMat`. -/
+/-- Definitional unfolding of `eulerControlMat`. -/
 theorem eulerControlMat_def (Ts ωHalf φFwd : ℝ) :
-    eulerControlMat Ts ωHalf φFwd = Ts • cavityControlMat ωHalf φFwd := rfl
+    eulerControlMat Ts ωHalf φFwd = Ts • cavityControlMat ωHalf φFwd := by rfl
 
 /-- Determinant `(eulerControlMat Ts ωHalf φFwd).det = (Ts * ωHalf) ^ 2 * (1 + φFwd ^ 2)`. -/
 @[simp]
@@ -868,27 +861,27 @@ theorem inv_eulerControlMat {Ts ωHalf : ℝ} (hTs : Ts ≠ 0) (hω : ωHalf ≠
 def discreteBasebandStep (Ak Bk : Matrix (Fin 2) (Fin 2) ℝ) (xk uk dk : Fin 2 → ℝ) : Fin 2 → ℝ :=
   Ak *ᵥ xk + Bk *ᵥ uk + dk
 
-/-- Curried definitional identity for `Dynamics.discreteBasebandStep`. -/
+/-- Curried definitional identity for `discreteBasebandStep`. -/
 theorem discreteBasebandStep_def (Ak Bk : Matrix (Fin 2) (Fin 2) ℝ) :
-    discreteBasebandStep Ak Bk = fun xk uk dk ↦ Ak *ᵥ xk + Bk *ᵥ uk + dk := rfl
+    discreteBasebandStep Ak Bk = fun xk uk dk ↦ Ak *ᵥ xk + Bk *ᵥ uk + dk := by rfl
 
-/-- Evaluation formula for `Dynamics.discreteBasebandStep`. -/
+/-- Evaluation formula for `discreteBasebandStep`. -/
 @[simp, grind =]
 theorem discreteBasebandStep_apply (Ak Bk : Matrix (Fin 2) (Fin 2) ℝ) (xk uk dk : Fin 2 → ℝ) :
-    discreteBasebandStep Ak Bk xk uk dk = Ak *ᵥ xk + Bk *ᵥ uk + dk := rfl
+    discreteBasebandStep Ak Bk xk uk dk = Ak *ᵥ xk + Bk *ᵥ uk + dk := by rfl
 
 /-- Discrete-time IQ pickup measurement readout `C_k x_k + ν_k`. -/
 def discreteBasebandOutput (Ck : Matrix (Fin 2) (Fin 2) ℝ) (xk νk : Fin 2 → ℝ) : Fin 2 → ℝ :=
   Ck *ᵥ xk + νk
 
-/-- Curried definitional identity for `Dynamics.discreteBasebandOutput`. -/
+/-- Curried definitional identity for `discreteBasebandOutput`. -/
 theorem discreteBasebandOutput_def (Ck : Matrix (Fin 2) (Fin 2) ℝ) :
-    discreteBasebandOutput Ck = fun xk νk ↦ Ck *ᵥ xk + νk := rfl
+    discreteBasebandOutput Ck = fun xk νk ↦ Ck *ᵥ xk + νk := by rfl
 
-/-- Evaluation formula for `Dynamics.discreteBasebandOutput`. -/
+/-- Evaluation formula for `discreteBasebandOutput`. -/
 @[simp, grind =]
 theorem discreteBasebandOutput_apply (Ck : Matrix (Fin 2) (Fin 2) ℝ) (xk νk : Fin 2 → ℝ) :
-    discreteBasebandOutput Ck xk νk = Ck *ᵥ xk + νk := rfl
+    discreteBasebandOutput Ck xk νk = Ck *ᵥ xk + νk := by rfl
 
 /-- Discrete-time IQ cavity state trajectory rolled out from initial state `x₀` under time-varying
 matrices `A, B`, additive disturbance sequence `d`, and control input sequence `u`. -/
@@ -896,25 +889,26 @@ def discreteBasebandTrajectory (A B : ℕ → Matrix (Fin 2) (Fin 2) ℝ)
     (d : ℕ → Fin 2 → ℝ) (x₀ : Fin 2 → ℝ) (u : ℕ → Fin 2 → ℝ) : ℕ → Fin 2 → ℝ :=
   Dynamics.stateRollout (fun k xk uk ↦ discreteBasebandStep (A k) (B k) xk uk (d k)) x₀ u
 
-/-- Definitional unfolding of `Dynamics.discreteBasebandTrajectory` via `Dynamics.stateRollout`. -/
+/-- Definitional unfolding of `discreteBasebandTrajectory` via `PaperLib.Dynamics.stateRollout`. -/
 theorem discreteBasebandTrajectory_def (A B : ℕ → Matrix (Fin 2) (Fin 2) ℝ)
     (d : ℕ → Fin 2 → ℝ) (x₀ : Fin 2 → ℝ) (u : ℕ → Fin 2 → ℝ) :
     discreteBasebandTrajectory A B d x₀ u =
       Dynamics.stateRollout (fun k xk uk ↦ discreteBasebandStep (A k) (B k) xk uk (d k)) x₀ u :=
-  rfl
+  by rfl
 
 /-- Initial state `discreteBasebandTrajectory A B d x₀ u 0 = x₀`. -/
 @[simp, grind =]
 theorem discreteBasebandTrajectory_zero (A B : ℕ → Matrix (Fin 2) (Fin 2) ℝ)
     (d : ℕ → Fin 2 → ℝ) (x₀ : Fin 2 → ℝ) (u : ℕ → Fin 2 → ℝ) :
-    discreteBasebandTrajectory A B d x₀ u 0 = x₀ := rfl
+    discreteBasebandTrajectory A B d x₀ u 0 = x₀ := by rfl
 
-/-- One-step recurrence of `Dynamics.discreteBasebandTrajectory`. -/
+/-- One-step recurrence of `discreteBasebandTrajectory`. -/
 @[simp, grind =]
 theorem discreteBasebandTrajectory_succ (A B : ℕ → Matrix (Fin 2) (Fin 2) ℝ)
     (d : ℕ → Fin 2 → ℝ) (x₀ : Fin 2 → ℝ) (u : ℕ → Fin 2 → ℝ) (k : ℕ) :
     discreteBasebandTrajectory A B d x₀ u (k + 1) =
-      discreteBasebandStep (A k) (B k) (discreteBasebandTrajectory A B d x₀ u k) (u k) (d k) := rfl
+      discreteBasebandStep (A k) (B k) (discreteBasebandTrajectory A B d x₀ u k) (u k) (d k) :=
+    by rfl
 
 /-- For constant `(A, B)` and zero additive disturbance `d = 0`, `discreteBasebandTrajectory`
 agrees with the linear trajectory `Matrix.controlTrajectory A B x₀ u`. -/
@@ -930,20 +924,20 @@ theorem discreteBasebandTrajectory_const_zero_disturbance (A B : Matrix (Fin 2) 
 /-- Digital LLRF sampling period `T_s = 10⁻⁶` s (`1 μs`) for the LANSCE 805 MHz cavity model. -/
 noncomputable def lansceSamplingPeriod : ℝ := 1e-6
 
-/-- Definitional unfolding of `Dynamics.lansceSamplingPeriod`. -/
-theorem lansceSamplingPeriod_def : lansceSamplingPeriod = 1e-6 := rfl
+/-- Definitional unfolding of `lansceSamplingPeriod`. -/
+theorem lansceSamplingPeriod_def : lansceSamplingPeriod = 1e-6 := by rfl
 
-/-- Strict positivity of `Dynamics.lansceSamplingPeriod`. -/
+/-- Strict positivity of `lansceSamplingPeriod`. -/
 theorem lansceSamplingPeriod_pos : 0 < lansceSamplingPeriod := by
   rw [lansceSamplingPeriod_def]; norm_num
 
 /-- Loaded quality factor `Q_L = 1.61 × 10⁴` for the LANSCE 805 MHz side-coupled cavity. -/
 noncomputable def lansceLoadedQ : ℝ := 1.61e4
 
-/-- Definitional unfolding of `Dynamics.lansceLoadedQ`. -/
-theorem lansceLoadedQ_def : lansceLoadedQ = 1.61e4 := rfl
+/-- Definitional unfolding of `lansceLoadedQ`. -/
+theorem lansceLoadedQ_def : lansceLoadedQ = 1.61e4 := by rfl
 
-/-- Strict positivity of `Dynamics.lansceLoadedQ`. -/
+/-- Strict positivity of `lansceLoadedQ`. -/
 theorem lansceLoadedQ_pos : 0 < lansceLoadedQ := by
   rw [lansceLoadedQ_def]; norm_num
 
@@ -951,10 +945,10 @@ theorem lansceLoadedQ_pos : 0 < lansceLoadedQ := by
 side-coupled cavity. -/
 noncomputable def lansceNominalOmega0 : ℝ := 2 * Real.pi * 805e6
 
-/-- Definitional unfolding of `Dynamics.lansceNominalOmega0`. -/
-theorem lansceNominalOmega0_def : lansceNominalOmega0 = 2 * Real.pi * 805e6 := rfl
+/-- Definitional unfolding of `lansceNominalOmega0`. -/
+theorem lansceNominalOmega0_def : lansceNominalOmega0 = 2 * Real.pi * 805e6 := by rfl
 
-/-- Strict positivity of `Dynamics.lansceNominalOmega0`. -/
+/-- Strict positivity of `lansceNominalOmega0`. -/
 theorem lansceNominalOmega0_pos : 0 < lansceNominalOmega0 := by
   rw [lansceNominalOmega0_def]; positivity
 
@@ -962,16 +956,16 @@ theorem lansceNominalOmega0_pos : 0 < lansceNominalOmega0 := by
 noncomputable def lansceHalfBandwidth : ℝ :=
   loadedHalfBandwidth lansceNominalOmega0 lansceLoadedQ
 
-/-- Definitional unfolding of `Dynamics.lansceHalfBandwidth`. -/
+/-- Definitional unfolding of `lansceHalfBandwidth`. -/
 theorem lansceHalfBandwidth_def :
-    lansceHalfBandwidth = loadedHalfBandwidth lansceNominalOmega0 lansceLoadedQ := rfl
+    lansceHalfBandwidth = loadedHalfBandwidth lansceNominalOmega0 lansceLoadedQ := by rfl
 
 /-- Exact evaluation `lansceHalfBandwidth = 50000 * Real.pi` rad/s (`25 kHz` half-bandwidth). -/
 theorem lansceHalfBandwidth_eq : lansceHalfBandwidth = 50000 * Real.pi := by
   rw [lansceHalfBandwidth_def, loadedHalfBandwidth_def, lansceNominalOmega0_def, lansceLoadedQ_def]
   ring
 
-/-- Strict positivity of `Dynamics.lansceHalfBandwidth`. -/
+/-- Strict positivity of `lansceHalfBandwidth`. -/
 theorem lansceHalfBandwidth_pos : 0 < lansceHalfBandwidth :=
   loadedHalfBandwidth_pos lansceNominalOmega0_pos lansceLoadedQ_pos
 

@@ -46,18 +46,27 @@ Aritra Mitra, *High-Probability Convergence of SGD via Batched Updates* (`arXiv:
 
 From `main_v4.tex` (`arXiv:2609.12765v4`):
 
-* Noise definition `e_t = g(x_t, ξ_t) - ∇f(x_t)` (Section `\label{sec:prob_form}`):
+* Noise definition `e_t = g(x_t, ξ_t) - ∇f(x_t)` (Section 2, `main_v4.tex:325`):
   `Optimization.sgdNoise`.
-* `\label{lem:sn}`, `\label{eqn:sqnm}`, `\label{eqn:subg_proof}` (finite horizon `t < T` per
-  `\label{eqn:SGD}` and line 374 union bound over `T` iterations):
+* Lemma 2 / Eq. (9) / Eq. (11) (`main_v4.tex:352–375`; finite horizon `t < T` per Eq. (2) at
+  `main_v4.tex:283–285` and the `T`-step union bound at `main_v4.tex:374`):
   `Optimization.hasNormSubgaussian_sgdNoise`,
   `Optimization.sgd_noise_sq_norm_high_prob_of_measurable`,
   `Optimization.sgd_noise_sq_norm_high_prob`,
   `Optimization.sgd_noise_sq_norm_high_prob_euclidean`.
 
+## Formalization notes
+
+* Lemma 2 (`arXiv:2609.12765v4`, `main_v4.tex:352–357, 374`): Eq. (9) prints `∀ t ≥ 0`, whereas
+  Eq. (2) (`main_v4.tex:283–285`) defines the horizon `t = 0, ..., T - 1` and line 374 of the proof
+  explicitly union-bounds over `T` iterations. Under unbounded norm-sub-Gaussian noise, the
+  infinite quantifier `∀ t : ℕ` fails with probability `1` (see
+  `Optimization.not_sgd_noise_sq_norm_forall_nat` in `Papers/arxiv_2609_12765/Errata.lean`), so
+  the theorems here state the finite-horizon bound `∀ t < T` for `1 ≤ T`.
+
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,7 +81,7 @@ section SgdNoiseDef
 
 /-- Stochastic gradient noise at iteration `t` of online SGD:
 `g (sgdIter g ξ α x₀ t ω) (ξ t ω) - gradF (sgdIter g ξ α x₀ t ω)`. -/
-def sgdNoise {E Ξ Ω : Type*} [Sub E] [SMul ℝ E] (g : E → Ξ → E) (gradF : E → E)
+@[expose] def sgdNoise {E Ξ Ω : Type*} [Sub E] [SMul ℝ E] (g : E → Ξ → E) (gradF : E → E)
     (ξ : ℕ → Ω → Ξ) (α : ℝ) (x₀ : E) (t : ℕ) (ω : Ω) : E :=
   g (sgdIter g ξ α x₀ t ω) (ξ t ω) - gradF (sgdIter g ξ α x₀ t ω)
 
@@ -113,7 +122,7 @@ section PrefixTrajectoryAndIndependence
 
 /-- Deterministic prefix trajectory map for online SGD: evaluates the `t`-th iterate as a
 function of the first `t` noise samples `Fin t → Ξ`. -/
-def sgdTraj {E Ξ : Type*} [Sub E] [SMul ℝ E]
+@[expose] def sgdTraj {E Ξ : Type*} [Sub E] [SMul ℝ E]
     (g : E → Ξ → E) (α : ℝ) (x₀ : E) : ∀ t : ℕ, (Fin t → Ξ) → E
   | 0 => fun _ ↦ x₀
   | t + 1 => fun z ↦

@@ -47,44 +47,44 @@ classifications, and row sub-partitions of concave polyominoes from Vincenzo M. 
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2, Figure 1 (`\label{fig:convex_not_row_convex}`, lines 132–169): `fig1Polyomino17`.
-  - Section 2, Figure 2 (`\label{fig:tetrominoes}`, lines 179–211): `tetrominoI`, `tetrominoO`,
+  - Section 3, Figure 1 (lines 132–169): `fig1Polyomino17`.
+  - Section 3, Figure 2 (lines 179–211): `tetrominoI`, `tetrominoO`,
     `tetrominoL`, `tetrominoT`, `tetrominoS`.
-  - Section 2, Figure 3 (`\label{fig:polyomino_hole}`, lines 219–243) and Section 2 Remark
-    (lines 241–243): `holePolyomino8`, `isConvexPolyomino_horizRow`,
-    `exists_isConvexPolyomino_of_pos`, `cPentomino5`, `holeHeptomino7`.
-  - Section 2, Figure 4 (`\label{fig:convex_vs_concave_frastagliated}`, lines 245–275):
+  - Section 3, Figure 3 (lines 219–243) and Section 3 Remark (lines 241–243): `holePolyomino8`,
+    `isConvexPolyomino_horizRow`, `exists_isConvexPolyomino_of_pos`, `cPentomino5`,
+    `holeHeptomino7`.
+  - Section 3, Figure 4 (lines 245–275):
     `fig4TikzLeftPolyomino`, `fig4TikzRightPolyomino`, `convexPolyomino20`.
-  - Section 2, Figure 5 (`\label{fig:polyomino_partition_example}`, lines 299–334):
+  - Section 3, Figure 5 (lines 299–334):
     `fig5StackedPolyomino`.
-  - Section 6, Definition 6.1 (`\label{sec:limitations}`, lines 755–778): `rowSpan`, `intRuns`,
+  - Section 7, Definition 7.1 (lines 755–778): `rowSpan`, `intRuns`,
     `rowBlocks`, `rowSubPartition`, `ConsecutiveRowBlocksTouch`,
     `IsRowConvexPolyomino.consecutiveRowBlocksTouch`.
 
 ## Formalization Notes
 
-- Figure 1 (`\label{fig:convex_not_row_convex}`, lines 148–169 of `arXiv:2605.03203v1`) labels the
+- Figure 1 (lines 148–169 of `arXiv:2605.03203v1`) labels the
   17-cell configuration `fig1Polyomino17` as a "convex polyomino not row-convex", whereas lines
   159–162 define convexity via connected horizontal and vertical line intersections (equivalently
   `HasMonotoneWalk`). Under that definition `fig1Polyomino17` is neither row-convex nor
   column-convex (`not_isConvexPolyomino_fig1Polyomino17`, `not_hasMonotoneWalk_fig1Polyomino17`),
   though it is connected and hole-free (`isPolyomino_fig1Polyomino17`,
   `isHoleFree_fig1Polyomino17`).
-- The Section 2 Remark (lines 241–243 of `arXiv:2605.03203v1`) asserts that convex polyominoes
+- The Section 3 Remark (lines 241–243 of `arXiv:2605.03203v1`) asserts that convex polyominoes
   exist only for $N \le 7$, that concavity first appears at $N = 8$, and that Figure 3 (`N = 8`) is
   the first polyomino with an internal hole. In fact, $1 \times N$ horizontal bars are convex for
   every $N \ge 1$ (`exists_isConvexPolyomino_of_pos`, `isConvexPolyomino_horizRow_eight`), the
   5-cell C-pentomino is row-convex but not column-convex (`not_isConvexPolyomino_cPentomino5`), and
   removing one corner from Figure 3 yields a 7-cell polyomino with an internal hole
   (`not_isHoleFree_holeHeptomino7`).
-- Figure 4 (`\label{fig:convex_vs_concave_frastagliated}`, lines 245–275 of `arXiv:2605.03203v1`)
+- Figure 4 (lines 245–275 of `arXiv:2605.03203v1`)
   labels both TikZ configurations as having area $20$ and the left configuration as convex. The
   compiled TikZ coordinates have areas $28$ and $27$ (`card_fig4TikzLeftPolyomino`,
   `card_fig4TikzRightPolyomino`), and the left configuration fails column-convexity at $(3, -4)$
   (`not_isColConvex_fig4TikzLeftPolyomino`), while the right configuration indeed encloses four
   single-cell holes (`(1, -2)`, `(2, -3)`, `(3, -4)`, `(1, -5)`); `convexPolyomino20` gives a
   20-cell convex polyomino.
-- Section 6 (lines 770–774 of `arXiv:2605.03203v1`) displays the alignment condition that every
+- Section 7 (lines 770–774 of `arXiv:2605.03203v1`) displays the alignment condition that every
   block in row $i + 1$ touches at least one block in row $i$. This directional condition holds for
   row-convex polyominoes (`IsRowConvexPolyomino.consecutiveRowBlocksTouch`), whereas concave
   polyominoes with downward-hanging branches need not satisfy it
@@ -254,6 +254,7 @@ end EscapeHelpers
 /-- The 17-cell corner-extended $3 \times 3$ lattice configuration obtained by adjoining the eight
 cells $(0, 3), (2, 3), (0, -1), (2, -1), (-1, 0), (-1, 2), (3, 0), (3, 2)$ to
 $[0, 2] \times [0, 2]$. -/
+@[nolint defsWithUnderscore]
 def fig1Polyomino17 : Finset (ℤ × ℤ) :=
   Finset.Icc 0 2 ×ˢ Finset.Icc 0 2 ∪
     {(0, 3), (2, 3), (0, -1), (2, -1), (-1, 0), (-1, 2), (3, 0), (3, 2)}
@@ -284,16 +285,21 @@ theorem not_hasMonotoneWalk_fig1Polyomino17 : ¬ HasMonotoneWalk fig1Polyomino17
 /-! ### The Five Normalized Convex Tetrominoes -/
 
 /-- The $4 \times 1$ horizontal straight tetromino. -/
+@[nolint defsWithUnderscore]
 def tetrominoI : Finset (ℤ × ℤ) := {(0, 0), (1, 0), (2, 0), (3, 0)}
 /-- The $2 \times 2$ square tetromino. -/
+@[nolint defsWithUnderscore]
 def tetrominoO : Finset (ℤ × ℤ) := {(0, 0), (1, 0), (0, 1), (1, 1)}
 /-- Definitional expansion of `tetrominoO`. -/
 lemma tetrominoO_def : tetrominoO = {(0, 0), (1, 0), (0, 1), (1, 1)} := by rfl
 /-- The normalized L-tetromino with three bottom cells and one upper-left cell. -/
+@[nolint defsWithUnderscore]
 def tetrominoL : Finset (ℤ × ℤ) := {(0, 0), (1, 0), (2, 0), (0, 1)}
 /-- The normalized T-tetromino with three bottom cells and one upper-middle cell. -/
+@[nolint defsWithUnderscore]
 def tetrominoT : Finset (ℤ × ℤ) := {(0, 0), (1, 0), (2, 0), (1, 1)}
 /-- The normalized skew S-tetromino with two bottom cells and two left-shifted upper cells. -/
+@[nolint defsWithUnderscore]
 def tetrominoS : Finset (ℤ × ℤ) := {(0, 0), (1, 0), (-1, 1), (0, 1)}
 
 /-- `tetrominoI` has area $4$. -/
@@ -368,6 +374,7 @@ theorem isConvexPolyomino_horizRow_eight :
   ⟨isConvexPolyomino_horizRow (by omega), card_horizRow 0 8 0⟩
 
 /-- The 5-cell C-pentomino $\{(0, 0), (1, 0), (0, 1), (0, 2), (1, 2)\}$. -/
+@[nolint defsWithUnderscore]
 def cPentomino5 : Finset (ℤ × ℤ) := {(0, 0), (1, 0), (0, 1), (0, 2), (1, 2)}
 /-- `cPentomino5` has area $5$. -/
 @[simp, grind =] theorem card_cPentomino5 : cPentomino5.card = 5 := by decide
@@ -385,6 +392,7 @@ theorem not_isConvexPolyomino_cPentomino5 : ¬ IsConvexPolyomino cPentomino5 :=
   fun h ↦ not_isColConvex_cPentomino5 h.isColConvex
 
 /-- The 8-cell punctured $3 \times 3$ square $([0, 2] \times [0, 2]) \setminus \{(1, 1)\}$. -/
+@[nolint defsWithUnderscore]
 def holePolyomino8 : Finset (ℤ × ℤ) := (Finset.Icc 0 2 ×ˢ Finset.Icc 0 2).erase (1, 1)
 /-- Definitional expansion of `holePolyomino8`. -/
 lemma holePolyomino8_def :
@@ -406,6 +414,7 @@ theorem not_isHoleFree_holePolyomino8 : ¬ IsHoleFree holePolyomino8 :=
     (by decide) (by decide)
 
 /-- The 7-cell punctured heptomino obtained by removing $(2, 2)$ from `holePolyomino8`. -/
+@[nolint defsWithUnderscore]
 def holeHeptomino7 : Finset (ℤ × ℤ) := holePolyomino8.erase (2, 2)
 /-- `holeHeptomino7` has area $7$. -/
 @[simp, grind =] theorem card_holeHeptomino7 : holeHeptomino7.card = 7 := by decide
@@ -422,6 +431,7 @@ theorem not_isHoleFree_holeHeptomino7 : ¬ IsHoleFree holeHeptomino7 :=
 /-- The 8-row left benchmark configuration with rows $y = 0, \dots, -7$ occupied at
 $\{0,1,2\}$, $\{0,1,2,3\}$, $\{-1,0,1,2,3\}$, $\{0,1,2,3\}$, $\{0,1,2\}$, $\{0,1,2,3\}$,
 $\{0,1,2\}$, and $\{0,1\}$. -/
+@[nolint defsWithUnderscore]
 def fig4TikzLeftPolyomino : Finset (ℤ × ℤ) :=
   { (0, 0), (1, 0), (2, 0), (0, -1), (1, -1), (2, -1), (3, -1),
     (-1, -2), (0, -2), (1, -2), (2, -2), (3, -2), (0, -3), (1, -3), (2, -3), (3, -3),
@@ -445,6 +455,7 @@ theorem not_isConvexPolyomino_fig4TikzLeftPolyomino : ¬ IsConvexPolyomino fig4T
   fun h ↦ not_isColConvex_fig4TikzLeftPolyomino h.isColConvex
 
 /-- The 8-row right benchmark configuration with non-contiguous rows at $y = -2, -3, -4, -5$. -/
+@[nolint defsWithUnderscore]
 def fig4TikzRightPolyomino : Finset (ℤ × ℤ) :=
   { (-1, 0), (0, 0), (1, 0), (0, -1), (1, -1), (2, -1), (3, -1),
     (0, -2), (2, -2), (3, -2), (-1, -3), (0, -3), (1, -3), (3, -3), (4, -3),
@@ -466,6 +477,7 @@ theorem not_isHoleFree_fig4TikzRightPolyomino : ¬ IsHoleFree fig4TikzRightPolyo
     (by decide) (by decide)
 
 /-- The $5 \times 4$ rectangular convex polyomino $[0, 4] \times [0, 3]$ of area $20$. -/
+@[nolint defsWithUnderscore]
 def convexPolyomino20 : Finset (ℤ × ℤ) := Finset.Icc 0 4 ×ˢ Finset.Icc 0 3
 /-- `convexPolyomino20` has area $20$. -/
 @[simp, grind =] theorem card_convexPolyomino20 : convexPolyomino20.card = 20 := by decide
@@ -478,6 +490,7 @@ theorem isHoleFree_convexPolyomino20 : IsHoleFree convexPolyomino20 :=
 
 /-- The 6-cell four-row stacked polyomino $\{(-1, 0), (0, 0), (0, -1), (0, -2), (1, -2), (0, -3)\}$
 with row lengths $2, 1, 2, 1$. -/
+@[nolint defsWithUnderscore]
 def fig5StackedPolyomino : Finset (ℤ × ℤ) := {(-1, 0), (0, 0), (0, -1), (0, -2), (1, -2), (0, -3)}
 /-- `fig5StackedPolyomino` has area $6$. -/
 @[simp, grind =] theorem card_fig5StackedPolyomino : fig5StackedPolyomino.card = 6 := by decide
@@ -489,6 +502,7 @@ theorem isRowConvexPolyomino_fig5StackedPolyomino : IsRowConvexPolyomino fig5Sta
 
 /-- Horizontal bounding span of row $y$ of $P \subseteq \mathbb{Z} \times \mathbb{Z}$:
 $\max(R_y) - \min(R_y) + 1$ when row $y$ is nonempty, and $0$ otherwise. -/
+@[nolint defsWithUnderscore]
 def rowSpan (P : Finset (ℤ × ℤ)) (y : ℤ) : ℕ :=
   if h : (rowFst P y).Nonempty then ((rowFst P y).max' h + 1 - (rowFst P y).min' h).toNat else 0
 
@@ -508,6 +522,7 @@ lemma rowSpan_of_nonempty {P : Finset (ℤ × ℤ)} {y : ℤ} (h : (rowFst P y).
 
 /-- Decompose a strictly increasing integer list into maximal contiguous intervals
 `(start, len)`. -/
+@[nolint defsWithUnderscore]
 def intRuns : List ℤ → List (ℤ × ℕ)
   | [] => []
   | x :: xs =>
@@ -638,12 +653,14 @@ private lemma max_intRuns_bound :
     simp only [List.map_cons, List.sum_cons, List.length_cons] at hle ⊢; push_cast at hle ⊢; omega
 
 /-- Ordered list of maximal contiguous horizontal intervals `(start, len)` in row $y$ of $P$. -/
+@[nolint defsWithUnderscore]
 def rowBlocks (P : Finset (ℤ × ℤ)) (y : ℤ) : List (ℤ × ℕ) := intRuns ((rowFst P y).sort (· ≤ ·))
 /-- Definitional expansion of `rowBlocks`. -/
 lemma rowBlocks_def (P : Finset (ℤ × ℤ)) (y : ℤ) :
     rowBlocks P y = intRuns ((rowFst P y).sort (· ≤ ·)) := by rfl
 /-- Ordered sub-partition $\boldsymbol{\mu} = [\mu_1, \dots, \mu_k]$ of positive contiguous block
 lengths in row $y$ of $P$. -/
+@[nolint defsWithUnderscore]
 def rowSubPartition (P : Finset (ℤ × ℤ)) (y : ℤ) : List ℕ := (rowBlocks P y).map Prod.snd
 /-- Definitional expansion of `rowSubPartition`. -/
 lemma rowSubPartition_def (P : Finset (ℤ × ℤ)) (y : ℤ) :
@@ -764,6 +781,7 @@ theorem isRowConvex_iff_length_rowSubPartition_le_one (P : Finset (ℤ × ℤ)) 
 /-- Consecutive-row upward block-touching condition: for every pair of consecutive occupied rows
 $y, y + 1 \in \pi_Y(P)$, every contiguous block in row $y + 1$ shares at least one column $x$ with
 some contiguous block in row $y$. -/
+@[nolint defsWithUnderscore]
 def ConsecutiveRowBlocksTouch (P : Finset (ℤ × ℤ)) : Prop :=
   ∀ y : ℤ, y ∈ projY P → y + 1 ∈ projY P →
     ∀ b₂ ∈ rowBlocks P (y + 1), ∃ b₁ ∈ rowBlocks P y,
@@ -823,6 +841,7 @@ theorem rowSubPartition_holePolyomino8_one :
 
 /-- The 6-cell inverted-hook concave polyomino $\{(0, 0), (0, 1), (0, 2), (1, 2), (2, 2), (2, 1)\}$
 whose downward-hanging cell $(2, 1)$ in row $y = 1$ does not touch row $y = 0$. -/
+@[nolint defsWithUnderscore]
 def hookHexomino6 : Finset (ℤ × ℤ) := {(0, 0), (0, 1), (0, 2), (1, 2), (2, 2), (2, 1)}
 
 /-- `hookHexomino6` is a connected polyomino of area $6$ that is not row-convex. -/

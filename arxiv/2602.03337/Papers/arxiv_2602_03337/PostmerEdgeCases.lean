@@ -51,26 +51,26 @@ same XOR-based minimizer* (`arXiv:2602.03337v1`):
 ## Source correspondence
 
 - `postmers.tex` (Section 4.1):
-  - `\label{lemma:postmers:small_values}`: `postmerCountPrefix_small_zero`,
+  - Lemma 5: `postmerCountPrefix_small_zero`,
     `postmerCountPrefix_small`, `postmerCountPrefix_small_self`.
-  - `\label{lemma:postmers:m}`: `postmerCountPrefix_m`, `postmerCountPrefix_m_self`.
-  - `\label{lemma:postmers:i_0}`: `postmerCountPrefix_zero_of_m_lt`.
+  - Lemma 6: `postmerCountPrefix_m`, `postmerCountPrefix_m_self`.
+  - Lemma 7: `postmerCountPrefix_zero_of_m_lt`.
 
 ## Formalization notes
 
-- In `\label{lemma:postmers:small_values}` (`postmers.tex`, line 9), the inner sum evaluates
+- In Lemma 5 (`postmers.tex`, line 9), the inner sum evaluates
   $P_{i'}(\beta + \mathbf{T}_i(a) + 1)$ instead of $P_{i'}(\beta - \mathbf{T}_i(a) + 1)$.
   The repaired recurrence is proved in `postmerCountPrefix_small`, and a counterexample to the
   published index is in `Counterexamples.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2602_03337
 
 open scoped BigOperators
 
-/-! ### 1. Edge Cases $0 < \beta \le m - 1$ (`lemma:postmers:small_values`) -/
+/-! ### 1. Edge Cases $0 < \beta \le m - 1$ (Lemma 5) -/
 
 section SmallPostmers
 
@@ -78,7 +78,7 @@ variable {α : Type*} {m : ℕ}
 
 /-- Disjoint next-letter alphabet $\Sigma_D(i) = \{a \in \Sigma : a \neq a_{i+1}\}$ for
 `1 ≤ i < m`. -/
-def postmerDisjointAlphabet [Fintype α] [DecidableEq α]
+@[expose] def postmerDisjointAlphabet [Fintype α] [DecidableEq α]
     (w : List.Vector α m) (i : ℕ) : Finset α :=
   if hi1 : 1 ≤ i then
     if him : i < m then
@@ -97,13 +97,13 @@ theorem mem_postmerDisjointAlphabet_iff [Fintype α] [DecidableEq α]
 
 /-- Partition
 $\Sigma_D^{=0}(i) = \{a \in \Sigma : (a \neq a_{i+1}) \wedge (\mathbf{T}_i(a) = 0)\}$. -/
-def postmerDisjointAlphabetZero [Add α] [LinearOrder α] [Fintype α]
+@[expose] def postmerDisjointAlphabetZero [Add α] [LinearOrder α] [Fintype α]
     (w γ : List.Vector α m) (i : ℕ) : Finset α :=
   (postmerDisjointAlphabet w i).filter fun a ↦ prefixLetterVec w γ i a = 0
 
 /-- Partition
 $\Sigma_D^{\neq 0}(i) = \{a \in \Sigma : (a \neq a_{i+1}) \wedge (\mathbf{T}_i(a) \neq 0)\}$. -/
-def postmerDisjointAlphabetNonzero [Add α] [LinearOrder α] [Fintype α]
+@[expose] def postmerDisjointAlphabetNonzero [Add α] [LinearOrder α] [Fintype α]
     (w γ : List.Vector α m) (i : ℕ) : Finset α :=
   (postmerDisjointAlphabet w i).filter fun a ↦ prefixLetterVec w γ i a ≠ 0
 

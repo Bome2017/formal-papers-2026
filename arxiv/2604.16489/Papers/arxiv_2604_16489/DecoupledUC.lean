@@ -37,7 +37,7 @@ reduction of Zhao, Huang, Fu, and Hao (`arXiv:2604.16489`, Figure 1, Sections 2.
 1. **Reusable assembly gadgets**: multi-literal conjunction equivalence (`andListIffCNF`),
    left zero-padding (`padBits`, `padBitsCNF`), and overflow-free vector summation (`sumVecCNF`).
 2. **Concrete fixed-point Classical UC encoder (`classicalUCCNF`)**: constructs an explicit
-   `Cslib.Logic.PL.CNF` formula encoding capacity (`eq:UC-2` via Formulas 18–20), load balance
+   `Cslib.Logic.PL.CNF` formula encoding capacity (`eq:UC-2` via Formulas 22–24), load balance
    (`eq:UC-3`), minimum up/down times (`eq:UC-4`–`eq:UC-5`), spinning reserve (`eq:UC-6`), and the
    repaired startup/fuel objective `standardObjective` (`eq:UC-7`), proves exact soundness and
    completeness, packages it into `SATOptReduction`, and composes it with Algorithm 1
@@ -294,12 +294,12 @@ theorem eval_sumVecCNF_canon {V : Type*} {k W : ℕ} {σ : V → Bool}
 /-! ### Fixed-point UC discretization and concrete Classical UC CNF encoder -/
 
 /-- A fixed-point discretization of an `N`-unit, `T`-period classical UC instance with `(n, m)`
-power bits and `(nObj, 2 * m)` objective bits (`n ≤ nObj + m`). -/
+power bits and `(nObj, 3 * m)` objective bits (`n ≤ nObj + 2 * m`). -/
 structure FixedPointUCInstance (N T n m nObj : ℕ) where
   /-- Underlying real-valued classical UC instance. -/
   inst : UCInstance N T
-  /-- Objective bit-width covers power bit-width (`n + m ≤ nObj + 2 * m`). -/
-  widthLe : n ≤ nObj + m
+  /-- Objective bit-width covers power bit-width (`n + m ≤ nObj + 3 * m`). -/
+  widthLe : n ≤ nObj + 2 * m
   /-- Integer-scaled minimum output power codes `P_i^{min} * 2^m`. -/
   pMinCode : Fin N → ℕ
   /-- Integer-scaled maximum output power codes `P_i^{max} * 2^m`. -/
@@ -308,15 +308,15 @@ structure FixedPointUCInstance (N T n m nObj : ℕ) where
   loadCode : Fin T → ℕ
   /-- Integer-scaled spinning reserve codes `R_t E * 2^m`. -/
   reserveCode : Fin T → ℕ
-  /-- Integer-scaled no-load cost codes `a_i * 2^{2m}`. -/
+  /-- Integer-scaled no-load cost codes `a_i * 2^{3m}`. -/
   aCode : Fin N → ℕ
-  /-- Integer-scaled linear fuel cost codes `b_i * 2^m`. -/
+  /-- Integer-scaled linear fuel cost codes `b_i * 2^{2m}`. -/
   bCode : Fin N → ℕ
-  /-- Integer-scaled quadratic fuel cost codes `c_i`. -/
+  /-- Integer-scaled quadratic fuel cost codes `c_i * 2^m`. -/
   cCode : Fin N → ℕ
-  /-- Integer-scaled cold-start cost codes `C_i^{cold} * 2^{2m}`. -/
+  /-- Integer-scaled cold-start cost codes `C_i^{cold} * 2^{3m}`. -/
   cColdCode : Fin N → ℕ
-  /-- Integer-scaled hot-start cost codes `C_i^{hot} * 2^{2m}`. -/
+  /-- Integer-scaled hot-start cost codes `C_i^{hot} * 2^{3m}`. -/
   cHotCode : Fin N → ℕ
   /-- Exact match of `pMinCode` with `inst`. -/
   pMin_eq : ∀ i, (inst.unit i).pMin = (pMinCode i : ℝ) / (2 : ℝ) ^ m
@@ -327,15 +327,15 @@ structure FixedPointUCInstance (N T n m nObj : ℕ) where
   /-- Exact match of `reserveCode` with `inst`. -/
   reserve_eq : ∀ t, inst.load t * inst.reserveFactor = (reserveCode t : ℝ) / (2 : ℝ) ^ m
   /-- Exact match of `aCode` with `inst`. -/
-  a_eq : ∀ i, (inst.unit i).a = (aCode i : ℝ) / (2 : ℝ) ^ (2 * m)
+  a_eq : ∀ i, (inst.unit i).a = (aCode i : ℝ) / (2 : ℝ) ^ (3 * m)
   /-- Exact match of `bCode` with `inst`. -/
-  b_eq : ∀ i, (inst.unit i).b = (bCode i : ℝ) / (2 : ℝ) ^ m
-  /-- Exact match of `cCode` with `inst`. -/
-  c_eq : ∀ i, (inst.unit i).c = (cCode i : ℝ)
+  b_eq : ∀ i, (inst.unit i).b = (bCode i : ℝ) / (2 : ℝ) ^ (2 * m)
+  /-- Exact match of `cCode` with `inst` (`m` fractional bits). -/
+  c_eq : ∀ i, (inst.unit i).c = (cCode i : ℝ) / (2 : ℝ) ^ m
   /-- Exact match of `cColdCode` with `inst`. -/
-  cCold_eq : ∀ i, (inst.unit i).cCold = (cColdCode i : ℝ) / (2 : ℝ) ^ (2 * m)
+  cCold_eq : ∀ i, (inst.unit i).cCold = (cColdCode i : ℝ) / (2 : ℝ) ^ (3 * m)
   /-- Exact match of `cHotCode` with `inst`. -/
-  cHot_eq : ∀ i, (inst.unit i).cHot = (cHotCode i : ℝ) / (2 : ℝ) ^ (2 * m)
+  cHot_eq : ∀ i, (inst.unit i).cHot = (cHotCode i : ℝ) / (2 : ℝ) ^ (3 * m)
   /-- Bit-width adequacy for `pMinCode`. -/
   pMin_lt : ∀ i, pMinCode i < 2 ^ (n + m)
   /-- Bit-width adequacy for `loadCode`. -/
@@ -348,13 +348,13 @@ structure FixedPointUCInstance (N T n m nObj : ℕ) where
   objSum_lt :
     (∑ i : Fin N, T *
       (aCode i + bCode i * pMaxCode i + cCode i * (pMaxCode i * pMaxCode i) +
-        max (cColdCode i) (cHotCode i))) < 2 ^ (nObj + 2 * m)
+        max (cColdCode i) (cHotCode i))) < 2 ^ (nObj + 3 * m)
   /-- Cost coefficients individually fit in the objective bit-width. -/
-  bCode_lt : ∀ i, bCode i < 2 ^ (nObj + 2 * m)
+  bCode_lt : ∀ i, bCode i < 2 ^ (nObj + 3 * m)
   /-- Quadratic coefficients individually fit in the objective bit-width. -/
-  cCode_lt : ∀ i, cCode i < 2 ^ (nObj + 2 * m)
+  cCode_lt : ∀ i, cCode i < 2 ^ (nObj + 3 * m)
   /-- Squared maximum power individually fits in the objective bit-width. -/
-  pMaxSq_lt : ∀ i, pMaxCode i * pMaxCode i < 2 ^ (nObj + 2 * m)
+  pMaxSq_lt : ∀ i, pMaxCode i * pMaxCode i < 2 ^ (nObj + 3 * m)
 
 /-- A fixed-point schedule storing binary statuses `S_{i,t}` and `(n, m)`-bit power vectors
 `P_{i,t}`. -/
@@ -373,14 +373,12 @@ structure FixedPointUCInstance (N T n m nObj : ℕ) where
 /-- Status projection of `FixedPointUCSchedule.toUCSchedule`. -/
 @[simp] theorem FixedPointUCSchedule.toUCSchedule_status {N T n m : ℕ}
     (s : FixedPointUCSchedule N T n m) (i : Fin N) (t : Fin T) :
-    s.toUCSchedule.status i t = s.status i t := by
-  rfl
+    s.toUCSchedule.status i t = s.status i t := by rfl
 
 /-- Power projection of `FixedPointUCSchedule.toUCSchedule`. -/
 @[simp] theorem FixedPointUCSchedule.toUCSchedule_power {N T n m : ℕ}
     (s : FixedPointUCSchedule N T n m) (i : Fin N) (t : Fin T) :
-    s.toUCSchedule.power i t = fixedPointVal n m (s.powerBits i t) := by
-  rfl
+    s.toUCSchedule.power i t = fixedPointVal n m (s.powerBits i t) := by rfl
 
 /-- Variable universe of the full classical UC CNF encoder (`eq:UC-2`–`eq:UC-7` + objective `O`). -/
 inductive UCFullVar (N T n m nObj : ℕ) where
@@ -402,44 +400,44 @@ inductive UCFullVar (N T n m nObj : ℕ) where
   | resCarry (t : Fin T) (i : Fin N) (b : Fin (n + m + 1))
   /-- Spinning-reserve comparison auxiliaries `R_t E ≤ ∑_i S_{i,t} P_i^{max}`. -/
   | resComp (t : Fin T) (cv : CompVar (n + m))
-  /-- Zero-padded power vector `P_{i,t}` in `nObj + 2 * m` bits. -/
-  | pPad (i : Fin N) (t : Fin T) (b : Fin (nObj + 2 * m))
+  /-- Zero-padded power vector `P_{i,t}` in `nObj + 3 * m` bits. -/
+  | pPad (i : Fin N) (t : Fin T) (b : Fin (nObj + 3 * m))
   /-- Multiplier auxiliaries for `P_{i,t}^2`. -/
-  | pSqMul (i : Fin N) (t : Fin T) (mv : MulVar (nObj + 2 * m))
+  | pSqMul (i : Fin N) (t : Fin T) (mv : MulVar (nObj + 3 * m))
   /-- Multiplier auxiliaries for `b_i * P_{i,t}`. -/
-  | bMul (i : Fin N) (t : Fin T) (mv : MulVar (nObj + 2 * m))
+  | bMul (i : Fin N) (t : Fin T) (mv : MulVar (nObj + 3 * m))
   /-- Multiplier auxiliaries for `c_i * P_{i,t}^2`. -/
-  | cMul (i : Fin N) (t : Fin T) (mv : MulVar (nObj + 2 * m))
+  | cMul (i : Fin N) (t : Fin T) (mv : MulVar (nObj + 3 * m))
   /-- No-load fixed cost term `a_i S_{i,t}`. -/
-  | aTerm (i : Fin N) (t : Fin T) (b : Fin (nObj + 2 * m))
+  | aTerm (i : Fin N) (t : Fin T) (b : Fin (nObj + 3 * m))
   /-- Cold-start threshold Boolean flag `X_{i,t-1}^{off} ≥ H_i^{off} + T_i^{cold}` (`eq:UC-7`). -/
   | coldFlag (i : Fin N) (t : Fin T)
   /-- Selected startup cost `C_{i,t} ∈ {C_i^{cold}, C_i^{hot}}`. -/
-  | startCost (i : Fin N) (t : Fin T) (b : Fin (nObj + 2 * m))
-  /-- Startup event flag `(1 - S_{i,t-1}) S_{i,t}`. -/
+  | startCost (i : Fin N) (t : Fin T) (b : Fin (nObj + 3 * m))
+  /-- Startup event flag `(1 - S_{i,t-1}) S_{i,t}` (`false` at `t = 0`). -/
   | startFlag (i : Fin N) (t : Fin T)
   /-- Effective startup cost term `C_{i,t} (1 - S_{i,t-1}) S_{i,t}`. -/
-  | startTerm (i : Fin N) (t : Fin T) (b : Fin (nObj + 2 * m))
+  | startTerm (i : Fin N) (t : Fin T) (b : Fin (nObj + 3 * m))
   /-- Partial cell cost `aTerm + bTerm`. -/
-  | cellAB (i : Fin N) (t : Fin T) (b : Fin (nObj + 2 * m))
+  | cellAB (i : Fin N) (t : Fin T) (b : Fin (nObj + 3 * m))
   /-- Carry bits for `aTerm + bTerm`. -/
-  | cellABCarry (i : Fin N) (t : Fin T) (b : Fin (nObj + 2 * m + 1))
+  | cellABCarry (i : Fin N) (t : Fin T) (b : Fin (nObj + 3 * m + 1))
   /-- Partial cell cost `aTerm + bTerm + cTerm`. -/
-  | cellABC (i : Fin N) (t : Fin T) (b : Fin (nObj + 2 * m))
+  | cellABC (i : Fin N) (t : Fin T) (b : Fin (nObj + 3 * m))
   /-- Carry bits for `cellAB + cTerm`. -/
-  | cellABCCarry (i : Fin N) (t : Fin T) (b : Fin (nObj + 2 * m + 1))
+  | cellABCCarry (i : Fin N) (t : Fin T) (b : Fin (nObj + 3 * m + 1))
   /-- Total cell cost `aTerm + bTerm + cTerm + startTerm`. -/
-  | cellTotal (i : Fin N) (t : Fin T) (b : Fin (nObj + 2 * m))
+  | cellTotal (i : Fin N) (t : Fin T) (b : Fin (nObj + 3 * m))
   /-- Carry bits for `cellABC + startTerm`. -/
-  | cellTotalCarry (i : Fin N) (t : Fin T) (b : Fin (nObj + 2 * m + 1))
+  | cellTotalCarry (i : Fin N) (t : Fin T) (b : Fin (nObj + 3 * m + 1))
   /-- Per-unit time-sum accumulator `unitAcc i t`. -/
-  | unitAcc (i : Fin N) (t : Fin (T + 1)) (b : Fin (nObj + 2 * m))
+  | unitAcc (i : Fin N) (t : Fin (T + 1)) (b : Fin (nObj + 3 * m))
   /-- Per-unit time-sum carries. -/
-  | unitCarry (i : Fin N) (t : Fin T) (b : Fin (nObj + 2 * m + 1))
+  | unitCarry (i : Fin N) (t : Fin T) (b : Fin (nObj + 3 * m + 1))
   /-- Global objective accumulator across units (`objAcc N` is the objective vector `O`). -/
-  | objAcc (i : Fin (N + 1)) (b : Fin (nObj + 2 * m))
+  | objAcc (i : Fin (N + 1)) (b : Fin (nObj + 3 * m))
   /-- Global objective summation carries. -/
-  | objCarry (i : Fin N) (b : Fin (nObj + 2 * m + 1))
+  | objCarry (i : Fin N) (b : Fin (nObj + 3 * m + 1))
   deriving DecidableEq
 
 /-- Cold-start threshold CNF (`eq:UC-7`, `main.tex:204-208`) for unit `i` at period `t`:
@@ -459,13 +457,13 @@ def unitColdFlagCNF {N T n m nObj : ℕ} (f : FixedPointUCInstance N T n m nObj)
             (.status i ⟨k - d.val, by omega⟩, false)
         andListIffCNF (.coldFlag i t) lits
 
-/-- Startup-event indicator CNF enforcing `startFlag i t = (!prevStatus ∧ S_{i,t})`. -/
-def unitStartFlagCNF {N T n m nObj : ℕ} (f : FixedPointUCInstance N T n m nObj)
+/-- Startup-event indicator CNF enforcing `startFlag i t = (!S_{i,t-1} ∧ S_{i,t})` over
+transitions `t = 2, ..., T` (`t = k + 1`), and `false` at period `1` (`t = 0`), matching
+`eq:UC-7`. -/
+def unitStartFlagCNF {N T n m nObj : ℕ} (_f : FixedPointUCInstance N T n m nObj)
     (i : Fin N) (t : Fin T) : CNF (UCFullVar N T n m nObj) :=
   match t with
-  | ⟨0, _⟩ =>
-      if 0 < (f.inst.unit i).initOn then [[(.startFlag i t, false)]]
-      else eqVarCNF (.startFlag i t) (.status i t)
+  | ⟨0, _⟩ => [[(.startFlag i t, false)]]
   | ⟨k + 1, hk⟩ =>
       andIffClauses (.startFlag i t) (.status i ⟨k, Nat.lt_of_succ_lt hk⟩, false)
         (.status i t, true)
@@ -475,9 +473,9 @@ def unitStartFlagCNF {N T n m nObj : ℕ} (f : FixedPointUCInstance N T n m nObj
 def classicalUCCNF {N T n m nObj : ℕ} (f : FixedPointUCInstance N T n m nObj) :
     CNF (UCFullVar N T n m nObj) :=
   let L := n + m
-  let LObj := nObj + 2 * m
+  let LObj := nObj + 3 * m
   have hL : L ≤ LObj := by have := f.widthLe; omega
-  -- 1. Capacity constraints eq:UC-2 via Formulas (18)-(20)
+  -- 1. Capacity constraints eq:UC-2 via Formulas (22)-(24)
   let capClauses : CNF (UCFullVar N T n m nObj) :=
     (List.finRange N).flatMap fun i =>
       (List.finRange T).flatMap fun t =>
@@ -551,7 +549,7 @@ def classicalUCCNF {N T n m nObj : ℕ} (f : FixedPointUCInstance N T n m nObj) 
 
 /-- Objective bit vector `O` inside `UCFullVar`. -/
 @[expose] def classicalUCObjBits {N T n m nObj : ℕ} :
-    Fin (nObj + 2 * m) → UCFullVar N T n m nObj :=
+    Fin (nObj + 3 * m) → UCFullVar N T n m nObj :=
   fun b => .objAcc ⟨N, Nat.lt_succ_self N⟩ b
 
 /-- Schedule decoder extracting a `FixedPointUCSchedule` from an assignment to `UCFullVar`. -/
@@ -644,23 +642,23 @@ private theorem eval_unitColdFlagCNF_iff {N T n m nObj : ℕ}
           exact hall d.val d.isLt
       rw [hwin]
 
+private def isStartupTransition {N T : ℕ} (status : Fin N → Fin T → Bool)
+    (i : Fin N) (t : Fin T) : Bool :=
+  match t with
+  | ⟨0, _⟩ => false
+  | ⟨k + 1, hk⟩ => !status i ⟨k, Nat.lt_of_succ_lt hk⟩ && status i ⟨k + 1, hk⟩
+
 private theorem eval_unitStartFlagCNF_iff {N T n m nObj : ℕ}
     (f : FixedPointUCInstance N T n m nObj) (σ : UCFullVar N T n m nObj → Bool)
     (i : Fin N) (t : Fin T) :
     (unitStartFlagCNF f i t).eval σ = true ↔
-      σ (.startFlag i t) =
-        (!prevStatus f.inst (decodeFixedPointUC σ).toUCSchedule i t && σ (.status i t)) := by
-  unfold unitStartFlagCNF
+      σ (.startFlag i t) = isStartupTransition (fun j τ => σ (.status j τ)) i t := by
+  unfold unitStartFlagCNF isStartupTransition
   rcases t with ⟨tv, htv⟩
   cases tv with
   | zero =>
-    rw [prevStatus_zero]
-    dsimp only
-    by_cases hpos : 0 < (f.inst.unit i).initOn
-    · simp [hpos, CNF.eval_cons, CNF.eval_nil, Clause.eval_cons, Clause.eval_nil, Literal.eval_mk]
-    · simp [hpos, eval_eqVarCNF_iff]
+    simp [CNF.eval_cons, CNF.eval_nil, Clause.eval_cons, Clause.eval_nil, Literal.eval_mk]
   | succ k =>
-    rw [prevStatus_succ, FixedPointUCSchedule.toUCSchedule_status, decodeFixedPointUC_status]
     dsimp only
     rw [eval_andIffClauses_iff]
     simp only [Literal.eval_mk]
@@ -674,65 +672,69 @@ private theorem cellCostNat_eq_real {N T n m nObj : ℕ}
     let isCold :=
       decide ((f.inst.unit i).hOff + (f.inst.unit i).tCold ≤
         prevOfflineDuration f.inst s.status i t)
-    let isStart := !prevStatus f.inst s.toUCSchedule i t && s.status i t
+    let isStart := isStartupTransition s.status i t
     let cellNat :=
       (if s.status i t then f.aCode i else 0) +
       f.bCode i * pNat +
       f.cCode i * (pNat * pNat) +
       (if isStart then (if isCold then f.cColdCode i else f.cHotCode i) else 0)
-    ((cellNat : ℝ) / (2 : ℝ) ^ (2 * m)) =
+    ((cellNat : ℝ) / (2 : ℝ) ^ (3 * m)) =
       (f.inst.unit i).a * boolVal (s.toUCSchedule.status i t) +
       (f.inst.unit i).b * s.toUCSchedule.power i t +
       (f.inst.unit i).c * (s.toUCSchedule.power i t) ^ 2 +
-      startupCost f.inst s.toUCSchedule i t *
-        (1 - boolVal (prevStatus f.inst s.toUCSchedule i t)) *
-        boolVal (s.toUCSchedule.status i t) := by
+      startupTerm f.inst s.toUCSchedule i t := by
   dsimp only
-  have h2m : (2 : ℝ) ^ (2 * m) = (2 : ℝ) ^ m * (2 : ℝ) ^ m := by
-    rw [two_mul, pow_add]
+  have h3m_2m_m : (2 : ℝ) ^ (3 * m) = (2 : ℝ) ^ (2 * m) * (2 : ℝ) ^ m := by
+    rw [show 3 * m = 2 * m + m by omega, pow_add]
+  have h3m_m_m_m : (2 : ℝ) ^ (3 * m) = (2 : ℝ) ^ m * ((2 : ℝ) ^ m * (2 : ℝ) ^ m) := by
+    rw [show 3 * m = m + (m + m) by omega, pow_add, pow_add]
   have hpow : s.toUCSchedule.power i t = (fixedPointNat (s.powerBits i t) : ℝ) / (2 : ℝ) ^ m :=
     fixedPointVal_eq_div n m (s.powerBits i t)
   have hA :
-      ((if s.status i t then f.aCode i else 0 : ℕ) : ℝ) / (2 : ℝ) ^ (2 * m) =
+      ((if s.status i t then f.aCode i else 0 : ℕ) : ℝ) / (2 : ℝ) ^ (3 * m) =
         (f.inst.unit i).a * boolVal (s.toUCSchedule.status i t) := by
     rw [f.a_eq i]
     cases hs : s.status i t <;> simp [hs]
   have hB :
-      ((f.bCode i * fixedPointNat (s.powerBits i t) : ℕ) : ℝ) / (2 : ℝ) ^ (2 * m) =
+      ((f.bCode i * fixedPointNat (s.powerBits i t) : ℕ) : ℝ) / (2 : ℝ) ^ (3 * m) =
         (f.inst.unit i).b * s.toUCSchedule.power i t := by
-    rw [f.b_eq i, hpow, Nat.cast_mul, h2m, div_mul_div_comm]
+    rw [f.b_eq i, hpow, Nat.cast_mul, h3m_2m_m, div_mul_div_comm]
   have hC :
       ((f.cCode i * (fixedPointNat (s.powerBits i t) * fixedPointNat (s.powerBits i t)) : ℕ) : ℝ) /
-          (2 : ℝ) ^ (2 * m) =
+          (2 : ℝ) ^ (3 * m) =
         (f.inst.unit i).c * (s.toUCSchedule.power i t) ^ 2 := by
-    rw [f.c_eq i, hpow, Nat.cast_mul, Nat.cast_mul, h2m, sq, div_mul_div_comm, mul_div_assoc]
+    rw [f.c_eq i, hpow, Nat.cast_mul, Nat.cast_mul, h3m_m_m_m, sq, div_mul_div_comm,
+      div_mul_div_comm]
   have hS :
-      ((if (!prevStatus f.inst s.toUCSchedule i t && s.status i t) = true then
+      ((if isStartupTransition s.status i t = true then
           if decide ((f.inst.unit i).hOff + (f.inst.unit i).tCold ≤
               prevOfflineDuration f.inst s.status i t) = true then
             f.cColdCode i
           else f.cHotCode i
-        else 0 : ℕ) : ℝ) / (2 : ℝ) ^ (2 * m) =
-        startupCost f.inst s.toUCSchedule i t *
-          (1 - boolVal (prevStatus f.inst s.toUCSchedule i t)) *
-          boolVal (s.toUCSchedule.status i t) := by
-    have hstEq : startupCost f.inst s.toUCSchedule i t =
-        if (f.inst.unit i).hOff + (f.inst.unit i).tCold ≤
-            prevOfflineDuration f.inst s.status i t then
-          (f.inst.unit i).cCold
-        else (f.inst.unit i).cHot := by
-      rcases t with ⟨tv, htv⟩
-      cases tv with
-      | zero => rw [startupCost_zero]; rfl
-      | succ k => rw [startupCost_succ]; rfl
-    rw [hstEq]
-    cases hp : prevStatus f.inst s.toUCSchedule i t <;> cases hs : s.status i t
-    · simp [hs]
-    · simp only [FixedPointUCSchedule.toUCSchedule_status, hs, Bool.not_false, Bool.and_true,
-        ↓reduceIte, boolVal_false, sub_zero, mul_one, boolVal_true, decide_eq_true_eq]
-      split_ifs <;> simp [f.cCold_eq i, f.cHot_eq i]
-    · simp [hs]
-    · simp [hs]
+        else 0 : ℕ) : ℝ) / (2 : ℝ) ^ (3 * m) =
+        startupTerm f.inst s.toUCSchedule i t := by
+    rcases t with ⟨tv, htv⟩
+    cases tv with
+    | zero =>
+      simp [isStartupTransition, startupTerm_zero]
+    | succ k =>
+      simp only [isStartupTransition, startupTerm_succ, startupCost_succ,
+        FixedPointUCSchedule.toUCSchedule_status]
+      have hprevOff :
+          prevOfflineDuration f.inst s.status i ⟨k + 1, htv⟩ =
+            offlineDuration (s.status i) (f.inst.unit i).initOff ⟨k, Nat.lt_of_succ_lt htv⟩ :=
+        rfl
+      have hst : s.toUCSchedule.status i = s.status i := rfl
+      rw [hprevOff, hst]
+      by_cases hp : s.status i ⟨k, Nat.lt_of_succ_lt htv⟩ = true
+      · by_cases hs : s.status i ⟨k + 1, htv⟩ = true <;> simp [hp, hs]
+      · have hpf : s.status i ⟨k, Nat.lt_of_succ_lt htv⟩ = false := Bool.eq_false_iff.mpr hp
+        by_cases hs : s.status i ⟨k + 1, htv⟩ = true
+        · simp only [hpf, hs, Bool.not_false, Bool.and_true, ↓reduceIte, boolVal_false, sub_zero,
+            mul_one, boolVal_true, decide_eq_true_eq]
+          split_ifs <;> simp [f.cCold_eq i, f.cHot_eq i]
+        · have hsf : s.status i ⟨k + 1, htv⟩ = false := Bool.eq_false_iff.mpr hs
+          simp [hpf, hsf]
   rw [Nat.cast_add, Nat.cast_add, Nat.cast_add, add_div, add_div, add_div, hA, hB, hC, hS]
 
 /-- Soundness of `classicalUCCNF`: every satisfying assignment decodes to a classically feasible
@@ -741,7 +743,7 @@ theorem classicalUCCNF_sound {N T n m nObj : ℕ} (f : FixedPointUCInstance N T 
     (σ : UCFullVar N T n m nObj → Bool) (hsat : (classicalUCCNF f).eval σ = true) :
     ClassicalUCFeasible f.inst (decodeFixedPointUC σ).toUCSchedule ∧
     standardObjective f.inst (decodeFixedPointUC σ).toUCSchedule =
-      fixedPointVal nObj (2 * m) (fun b => σ (classicalUCObjBits b)) := by
+      fixedPointVal nObj (3 * m) (fun b => σ (classicalUCObjBits b)) := by
   unfold classicalUCCNF at hsat
   simp only [CNF.eval_append, Bool.and_eq_true] at hsat
   rcases hsat with ⟨⟨⟨⟨⟨hcapC, hloadC⟩, htempC⟩, hresC⟩, hcellC⟩, htotC⟩
@@ -827,7 +829,7 @@ theorem classicalUCCNF_sound {N T n m nObj : ℕ} (f : FixedPointUCInstance N T 
   -- 5. Objective value matches standardObjective
   have hobj :
       standardObjective f.inst s.toUCSchedule =
-        fixedPointVal nObj (2 * m) (fun b => σ (classicalUCObjBits b)) := by
+        fixedPointVal nObj (3 * m) (fun b => σ (classicalUCObjBits b)) := by
     have htot := eval_sumVecCNF_sound htotC
     rw [CNF.eval_flatMap_eq_true_iff] at hcellC
     have hunit : ∀ i : Fin N,
@@ -836,7 +838,7 @@ theorem classicalUCCNF_sound {N T n m nObj : ℕ} (f : FixedPointUCInstance N T 
             ((if s.status i t then f.aCode i else 0) +
               f.bCode i * fixedPointNat (s.powerBits i t) +
               f.cCode i * (fixedPointNat (s.powerBits i t) * fixedPointNat (s.powerBits i t)) +
-              (if (!prevStatus f.inst s.toUCSchedule i t && s.status i t) = true then
+              (if isStartupTransition s.status i t = true then
                 if decide ((f.inst.unit i).hOff + (f.inst.unit i).tCold ≤
                     prevOfflineDuration f.inst s.status i t) = true then
                   f.cColdCode i
@@ -858,7 +860,7 @@ theorem classicalUCCNF_sound {N T n m nObj : ℕ} (f : FixedPointUCInstance N T 
             padBits (by have := f.widthLe; omega) (s.powerBits i t) := funext hp
         rw [hfun, fixedPointNat_padBits]
       have hsqNat :
-          fixedPointNat (fun b => σ (.pSqMul i t (.acc ⟨nObj + 2 * m, Nat.lt_succ_self _⟩ b))) =
+          fixedPointNat (fun b => σ (.pSqMul i t (.acc ⟨nObj + 3 * m, Nat.lt_succ_self _⟩ b))) =
             fixedPointNat (s.powerBits i t) * fixedPointNat (s.powerBits i t) := by
         rw [CNF.eval_relabel] at hsqMul
         have hm := eval_multiplierCNF_sound hsqMul
@@ -866,28 +868,28 @@ theorem classicalUCCNF_sound {N T n m nObj : ℕ} (f : FixedPointUCInstance N T 
         rw [(eval_eqBitsCNF_iff σ _ _).mp hsqx, (eval_eqBitsCNF_iff σ _ _).mp hsqy, hpadNat] at hm
         exact hm
       have hbNat :
-          fixedPointNat (fun b => σ (.bMul i t (.acc ⟨nObj + 2 * m, Nat.lt_succ_self _⟩ b))) =
+          fixedPointNat (fun b => σ (.bMul i t (.acc ⟨nObj + 3 * m, Nat.lt_succ_self _⟩ b))) =
             f.bCode i * fixedPointNat (s.powerBits i t) := by
         rw [CNF.eval_relabel] at hbMul
         have hm := eval_multiplierCNF_sound hbMul
         simp only [Function.comp_apply] at hm
-        have hxf : (fun b => σ (.bMul i t (.x b))) = bitsOfNat (nObj + 2 * m) (f.bCode i) :=
+        have hxf : (fun b => σ (.bMul i t (.x b))) = bitsOfNat (nObj + 3 * m) (f.bCode i) :=
           funext ((eval_fixBitsCNF_iff σ _ _).mp hbx)
         rw [hxf, fixedPointNat_bitsOfNat (f.bCode_lt i),
           (eval_eqBitsCNF_iff σ _ _).mp hby, hpadNat] at hm
         exact hm
       have hcNat :
-          fixedPointNat (fun b => σ (.cMul i t (.acc ⟨nObj + 2 * m, Nat.lt_succ_self _⟩ b))) =
+          fixedPointNat (fun b => σ (.cMul i t (.acc ⟨nObj + 3 * m, Nat.lt_succ_self _⟩ b))) =
             f.cCode i * (fixedPointNat (s.powerBits i t) * fixedPointNat (s.powerBits i t)) := by
         rw [CNF.eval_relabel] at hcMul
         have hm := eval_multiplierCNF_sound hcMul
         simp only [Function.comp_apply] at hm
-        have hxf : (fun b => σ (.cMul i t (.x b))) = bitsOfNat (nObj + 2 * m) (f.cCode i) :=
+        have hxf : (fun b => σ (.cMul i t (.x b))) = bitsOfNat (nObj + 3 * m) (f.cCode i) :=
           funext ((eval_fixBitsCNF_iff σ _ _).mp hcx)
         rw [hxf, fixedPointNat_bitsOfNat (f.cCode_lt i),
           (eval_eqBitsCNF_iff σ _ _).mp hcy, hsqNat] at hm
         exact hm
-      have haBound : f.aCode i < 2 ^ (nObj + 2 * m) := by
+      have haBound : f.aCode i < 2 ^ (nObj + 3 * m) := by
         have hle : f.aCode i ≤
             T * (f.aCode i + f.bCode i * f.pMaxCode i +
               f.cCode i * (f.pMaxCode i * f.pMaxCode i) + max (f.cColdCode i) (f.cHotCode i)) := by
@@ -901,7 +903,7 @@ theorem classicalUCCNF_sound {N T n m nObj : ℕ} (f : FixedPointUCInstance N T 
               f.cCode j * (f.pMaxCode j * f.pMaxCode j) + max (f.cColdCode j) (f.cHotCode j)))
           (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
         exact lt_of_le_of_lt (le_trans hle hsumLe) f.objSum_lt
-      have hcoldBound : f.cColdCode i < 2 ^ (nObj + 2 * m) := by
+      have hcoldBound : f.cColdCode i < 2 ^ (nObj + 3 * m) := by
         have hT : 1 ≤ T := by have := t.isLt; omega
         have h1 : f.cColdCode i ≤ f.aCode i + f.bCode i * f.pMaxCode i +
             f.cCode i * (f.pMaxCode i * f.pMaxCode i) + max (f.cColdCode i) (f.cHotCode i) := by
@@ -912,7 +914,7 @@ theorem classicalUCCNF_sound {N T n m nObj : ℕ} (f : FixedPointUCInstance N T 
               f.cCode j * (f.pMaxCode j * f.pMaxCode j) + max (f.cColdCode j) (f.cHotCode j)))
           (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
         exact lt_of_le_of_lt (le_trans hle hsumLe) f.objSum_lt
-      have hhotBound : f.cHotCode i < 2 ^ (nObj + 2 * m) := by
+      have hhotBound : f.cHotCode i < 2 ^ (nObj + 3 * m) := by
         have hT : 1 ≤ T := by have := t.isLt; omega
         have h1 : f.cHotCode i ≤ f.aCode i + f.bCode i * f.pMaxCode i +
             f.cCode i * (f.pMaxCode i * f.pMaxCode i) + max (f.cColdCode i) (f.cHotCode i) := by
@@ -933,7 +935,7 @@ theorem classicalUCCNF_sound {N T n m nObj : ℕ} (f : FixedPointUCInstance N T 
           intro b; simpa [hs] using hmux b
         · simp only [↓reduceIte]
           change σ (.status i t) = true at hs
-          have hfun : (fun b => σ (.aTerm i t b)) = bitsOfNat (nObj + 2 * m) (f.aCode i) :=
+          have hfun : (fun b => σ (.aTerm i t b)) = bitsOfNat (nObj + 3 * m) (f.aCode i) :=
             funext fun b => by simpa [hs] using hmux b
           rw [hfun, fixedPointNat_bitsOfNat haBound]
       have hcoldEq : σ (.coldFlag i t) =
@@ -947,15 +949,15 @@ theorem classicalUCCNF_sound {N T n m nObj : ℕ} (f : FixedPointUCInstance N T 
         have hmux := (eval_muxConstTwoCNF_iff σ _ _ _ _).mp hsc
         cases hcf : σ (.coldFlag i t)
         · simp only [Bool.false_eq_true, ↓reduceIte]
-          have hfun : (fun b => σ (.startCost i t b)) = bitsOfNat (nObj + 2 * m) (f.cHotCode i) :=
+          have hfun : (fun b => σ (.startCost i t b)) = bitsOfNat (nObj + 3 * m) (f.cHotCode i) :=
             funext fun b => by simpa [hcf] using hmux b
           rw [hfun, fixedPointNat_bitsOfNat hhotBound]
         · simp only [↓reduceIte]
-          have hfun : (fun b => σ (.startCost i t b)) = bitsOfNat (nObj + 2 * m) (f.cColdCode i) :=
+          have hfun : (fun b => σ (.startCost i t b)) = bitsOfNat (nObj + 3 * m) (f.cColdCode i) :=
             funext fun b => by simpa [hcf] using hmux b
           rw [hfun, fixedPointNat_bitsOfNat hcoldBound]
       have hstNat : fixedPointNat (fun b => σ (.startTerm i t b)) =
-          if (!prevStatus f.inst s.toUCSchedule i t && s.status i t) = true then
+          if isStartupTransition s.status i t = true then
             if σ (.coldFlag i t) then f.cColdCode i else f.cHotCode i
           else 0 := by
         rw [fixedPointNat_of_eval_muxZeroCNF hst, (eval_unitStartFlagCNF_iff f σ i t).mp hsf,
@@ -967,7 +969,7 @@ theorem classicalUCCNF_sound {N T n m nObj : ℕ} (f : FixedPointUCInstance N T 
       rw [← htotCell, ← habcCell, ← habCell, haNat, hbNat, hcNat, hstNat, hcoldEq]
     rw [fixedPointVal_eq_div]
     change standardObjective f.inst s.toUCSchedule =
-      (fixedPointNat (fun b => σ (.objAcc ⟨N, Nat.lt_succ_self N⟩ b)) : ℝ) / (2 : ℝ) ^ (2 * m)
+      (fixedPointNat (fun b => σ (.objAcc ⟨N, Nat.lt_succ_self N⟩ b)) : ℝ) / (2 : ℝ) ^ (3 * m)
     rw [htot]
     simp_rw [hunit]
     rw [Nat.cast_sum, Finset.sum_div, standardObjective_eq_sum]
@@ -984,7 +986,7 @@ theorem classicalUCCNF_complete {N T n m nObj : ℕ} (f : FixedPointUCInstance N
     ∃ σ : UCFullVar N T n m nObj → Bool,
       (classicalUCCNF f).eval σ = true ∧ decodeFixedPointUC σ = s := by
   let L := n + m
-  let LObj := nObj + 2 * m
+  let LObj := nObj + 3 * m
   have hL : L ≤ LObj := by have := f.widthLe; omega
   have hpLeMax : ∀ i t, fixedPointNat (s.powerBits i t) ≤ f.pMaxCode i := by
     intro i t
@@ -1021,7 +1023,7 @@ theorem classicalUCCNF_complete {N T n m nObj : ℕ} (f : FixedPointUCInstance N
     (if s.status i t then f.aCode i else 0) +
     f.bCode i * fixedPointNat (s.powerBits i t) +
     f.cCode i * (fixedPointNat (s.powerBits i t) * fixedPointNat (s.powerBits i t)) +
-    (if (!prevStatus f.inst s.toUCSchedule i t && s.status i t) = true then
+    (if isStartupTransition s.status i t = true then
       if decide ((f.inst.unit i).hOff + (f.inst.unit i).tCold ≤
           prevOfflineDuration f.inst s.status i t) = true then f.cColdCode i else f.cHotCode i
     else 0)
@@ -1037,7 +1039,7 @@ theorem classicalUCCNF_complete {N T n m nObj : ℕ} (f : FixedPointUCInstance N
     have h3 : f.cCode i * (fixedPointNat (s.powerBits i t) * fixedPointNat (s.powerBits i t)) ≤
         f.cCode i * (f.pMaxCode i * f.pMaxCode i) :=
       Nat.mul_le_mul_left _ (Nat.mul_le_mul (hpLeMax i t) (hpLeMax i t))
-    have h4 : (if (!prevStatus f.inst s.toUCSchedule i t && s.status i t) = true then
+    have h4 : (if isStartupTransition s.status i t = true then
           if decide ((f.inst.unit i).hOff + (f.inst.unit i).tCold ≤
               prevOfflineDuration f.inst s.status i t) = true then
             f.cColdCode i
@@ -1116,7 +1118,7 @@ theorem classicalUCCNF_complete {N T n m nObj : ℕ} (f : FixedPointUCInstance N
     decide ((f.inst.unit i).hOff + (f.inst.unit i).tCold ≤
       prevOfflineDuration f.inst s.status i t)
   let isStart : Fin N → Fin T → Bool := fun i t =>
-    !prevStatus f.inst s.toUCSchedule i t && s.status i t
+    isStartupTransition s.status i t
   let startCostBits : Fin N → Fin T → Fin LObj → Bool :=
     fun i t => if isCold i t then bitsOfNat LObj (f.cColdCode i) else bitsOfNat LObj (f.cHotCode i)
   let startTermBits : Fin N → Fin T → Fin LObj → Bool :=
@@ -1404,7 +1406,7 @@ theorem classicalUCCNF_complete {N T n m nObj : ℕ} (f : FixedPointUCInstance N
 classical UC feasibility (`eq:UC-2`–`eq:UC-6`) and `standardObjective` (`eq:UC-7`). -/
 @[expose] noncomputable def classicalUCReduction {N T n m nObj : ℕ}
     (f : FixedPointUCInstance N T n m nObj) :
-    SATOptReduction (FixedPointUCSchedule N T n m) nObj (2 * m)
+    SATOptReduction (FixedPointUCSchedule N T n m) nObj (3 * m)
       (fun s => ClassicalUCFeasible f.inst s.toUCSchedule)
       (fun s => standardObjective f.inst s.toUCSchedule) where
   Var := UCFullVar N T n m nObj
@@ -1421,8 +1423,8 @@ otherwise returns a globally optimal fixed-point Classical UC schedule minimizin
 `standardObjective`. -/
 theorem classicalUC_solved_by_algorithm1 {N T n m nObj : ℕ}
     (f : FixedPointUCInstance N T n m nObj)
-    {solve : CNF (SearchVar (UCFullVar N T n m nObj) (nObj + 2 * m)) →
-      Option (SearchVar (UCFullVar N T n m nObj) (nObj + 2 * m) → Bool)}
+    {solve : CNF (SearchVar (UCFullVar N T n m nObj) (nObj + 3 * m)) →
+      Option (SearchVar (UCFullVar N T n m nObj) (nObj + 3 * m) → Bool)}
     (hsolve : IsSoundCompleteSolver solve) :
     (linearSearchOpt solve classicalUCObjBits (classicalUCCNF f) = none ↔
       ¬ ∃ s : FixedPointUCSchedule N T n m, ClassicalUCFeasible f.inst s.toUCSchedule) ∧

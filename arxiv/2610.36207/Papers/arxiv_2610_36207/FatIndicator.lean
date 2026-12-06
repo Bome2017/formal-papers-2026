@@ -37,7 +37,7 @@ Caicedo--Martos--Trujillo diameter lower bound for `arXiv:2610.36207`.
 
 ## Source correspondence
 
-Corresponds to Theorem `\label{thm:ET}` and `eq:Sidon property` in Subsection 2.4 and Section 3 of
+Corresponds to Theorem 2.4 and Eq. (6) in Subsection 2.4 and Section 3 of
 `main.tex` (`arXiv:2610.36207`).
 
 ## Formalization Notes
@@ -45,7 +45,7 @@ Corresponds to Theorem `\label{thm:ET}` and `eq:Sidon property` in Subsection 2.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_36207
 
@@ -56,6 +56,7 @@ section FatIndicator
 
 /-- Fattened indicator of `A : Finset ℤ` at scale `s`:
 `s * ∑ a ∈ A, stepIndicator (a / s) ((a + 1) / s) x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fatIndicator (A : Finset ℤ) (s : ℝ) (x : ℝ) : ℝ :=
   s * ∑ a ∈ A, stepIndicator ((a : ℝ) / s) (((a : ℝ) + 1) / s) x
 

@@ -95,7 +95,7 @@ $-\arctan\varphi$ along $(1, -\varphi)$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_05010
 
@@ -107,6 +107,7 @@ open MeasureTheory Set TopologicalSpace Matrix
 open scoped Real ENNReal ComplexConjugate
 
 /-- The Gaussian integer base $\lambda = 1 + i \in \mathbb{Z}[i]$ governing the Twin Dragon. -/
+@[expose]
 def twinDragonBase : GaussianInt := ⟨1, 1⟩
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.twinDragonBase`. -/
 lemma twinDragonBase_def : twinDragonBase = ⟨1, 1⟩ := rfl
@@ -125,6 +126,7 @@ theorem toComplex_twinDragonBase : (twinDragonBase : ℂ) = 1 + Complex.I := by
 theorem norm_twinDragonBase : twinDragonBase.norm = 2 := by decide
 
 /-- The Twin Dragon linear contraction factor $a = (1 - i)/2 \in \mathbb{C}$. -/
+@[expose]
 noncomputable def twinDragonContraction : ℂ := (1 - Complex.I) / 2
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.twinDragonContraction`. -/
 lemma twinDragonContraction_def : twinDragonContraction = (1 - Complex.I) / 2 := rfl
@@ -177,6 +179,7 @@ theorem norm_one_sub_twinDragonContraction_sq :
   nlinarith [norm_nonneg (1 - twinDragonContraction ^ 2)]
 
 /-- Symmetric centered digit family $t = (-1, 1)$ of the Twin Dragon on `Fin 2`. -/
+@[expose]
 def twinDragonDigits : Fin 2 → ℂ := ![-1, 1]
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.twinDragonDigits`. -/
 lemma twinDragonDigits_def : twinDragonDigits = ![-1, 1] := rfl
@@ -186,6 +189,7 @@ lemma twinDragonDigits_def : twinDragonDigits = ![-1, 1] := rfl
 @[simp, grind =] lemma twinDragonDigits_one : twinDragonDigits 1 = 1 := rfl
 
 /-- Trivial rotation family $s_k = 1$ of the Twin Dragon on `Fin 2`. -/
+@[expose]
 def twinDragonRot : Fin 2 → ℂ := fun _ ↦ 1
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.twinDragonRot`. -/
 lemma twinDragonRot_def : twinDragonRot = fun _ ↦ 1 := rfl
@@ -195,6 +199,7 @@ lemma twinDragonRot_def : twinDragonRot = fun _ ↦ 1 := rfl
 theorem norm_twinDragonRot (k : Fin 2) : ‖twinDragonRot k‖ = 1 := by simp
 
 /-- Orientation-preserving flags `pres_k = true` of the Twin Dragon on `Fin 2`. -/
+@[expose]
 def twinDragonPres : Fin 2 → Bool := fun _ ↦ true
 /-- Definitional unfolding of `Papers.arxiv_2604_05010.twinDragonPres`. -/
 lemma twinDragonPres_def : twinDragonPres = fun _ ↦ true := rfl
@@ -229,6 +234,7 @@ theorem digitAnisotropy_twinDragonDigits : digitAnisotropy twinDragonDigits = 1 
 
 /-- The unique nonempty compact Twin Dragon attractor $A \subseteq \mathbb{C}$ satisfying
 $A = f_0(A) \cup f_1(A)$ for $f_{0,1}(z) = \frac{1 - i}{2}(z \mp 1)$. -/
+@[expose]
 noncomputable def twinDragonAttractor : NonemptyCompacts ℂ :=
   ifsAttractor norm_twinDragonContraction_lt_one norm_twinDragonRot
     twinDragonDigits twinDragonPres
@@ -241,6 +247,7 @@ lemma twinDragonAttractor_def :
 
 /-- The canonical equal-weight invariant self-similar Borel probability measure on the Twin
 Dragon. -/
+@[expose]
 noncomputable def twinDragonMeasure : Measure ℂ :=
   ifsSelfSimilarMeasure norm_twinDragonContraction_lt_one norm_twinDragonRot
     twinDragonDigits twinDragonPres
@@ -253,6 +260,7 @@ lemma twinDragonMeasure_def :
 
 /-- Principal-axis angle $\psi = \frac{1}{2}\arg E[Z^2] \in [-\pi/2, \pi/2]$ of the Twin Dragon
 with the positive real axis. -/
+@[expose]
 noncomputable def twinDragonMajorAxisAngle : ℝ :=
   ifsMajorAxisAngle norm_twinDragonContraction_lt_one norm_twinDragonRot
     twinDragonDigits twinDragonPres

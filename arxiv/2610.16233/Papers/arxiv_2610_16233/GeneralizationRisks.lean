@@ -73,6 +73,7 @@ section GlobalEvaluatedCMI
 variable {Ω W Z E : Type*}
 
 /-- Full vector of evaluation outputs $T^N(\omega) = (q(W(\omega), \tilde Z(\omega)_i))_{i}$. -/
+@[nolint defsWithUnderscore]
 def evalOutputs {N : ℕ} (q : W → Z → E) (W_rv : Ω → W) (Z_tilde : Ω → (Fin N → Z)) :
     Ω → (Fin N → E) :=
   fun ω i ↦ q (W_rv ω) (Z_tilde ω i)
@@ -114,6 +115,7 @@ theorem aemeasurable_evalOutputs {N : ℕ} {P : Measure Ω} {q : W → Z → E}
 
 /-- **Global evaluated CMI** $\mathrm{eCMI}^q_\rho(\mathcal A) = I_P(T^N; K \mid \tilde Z)$
 in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def globalEvaluatedCMI {N n : ℕ} [Nonempty (Selector N n)]
     [StandardBorelSpace E] [Nonempty E]
     (q : W → Z → E) (W_rv : Ω → W) (U_rv : Ω → Selector N n) (Z_tilde : Ω → (Fin N → Z))
@@ -130,6 +132,7 @@ theorem globalEvaluatedCMI_def {N n : ℕ} [Nonempty (Selector N n)]
       condMutualInfoRV (evalOutputs q W_rv Z_tilde) U_rv Z_tilde P := by rfl
 
 /-- Real-valued global evaluated CMI `(globalEvaluatedCMI q W_rv U_rv Z_tilde P).toReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def globalEvaluatedCMIReal {N n : ℕ} [Nonempty (Selector N n)]
     [StandardBorelSpace E] [Nonempty E]
     (q : W → Z → E) (W_rv : Ω → W) (U_rv : Ω → Selector N n) (Z_tilde : Ω → (Fin N → Z))
@@ -242,6 +245,7 @@ variable {Ω W Z : Type*}
 
 /-- Empirical risk on the selected training indices `u : Selector N n`:
 $\hat L_n = \frac{1}{n} \sum_{i \in u} \ell(w, z_i)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalRisk {N n : ℕ} (ℓ : W → Z → ℝ) (w : W) (z : Fin N → Z)
     (u : Selector N n) : ℝ :=
   (∑ i ∈ (u : Finset (Fin N)), ℓ w (z i)) / (n : ℝ)
@@ -253,6 +257,7 @@ theorem empiricalRisk_def {N n : ℕ} (ℓ : W → Z → ℝ) (w : W) (z : Fin N
 
 /-- Held-out risk on the unselected holdout indices `uᶜ`:
 $\hat L_m = \frac{1}{N - n} \sum_{i \notin u} \ell(w, z_i)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def heldOutRisk {N n : ℕ} (ℓ : W → Z → ℝ) (w : W) (z : Fin N → Z)
     (u : Selector N n) : ℝ :=
   (∑ i ∈ (u : Finset (Fin N))ᶜ, ℓ w (z i)) / ((N - n : ℕ) : ℝ)
@@ -375,6 +380,7 @@ private lemma populationRisk_mem_Icc [MeasurableSpace W] [MeasurableSpace Z]
 
 /-- Expected generalization error on an arbitrary joint probability space:
 $\mathcal{E} = \mathbb{E}[\hat L_m - \hat L_n] = \mathbb{E}[\hat L_m] - \mathbb{E}[\hat L_n]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedGenErrorRV [MeasurableSpace Ω] {N n : ℕ} (ℓ : W → Z → ℝ) (W_rv : Ω → W)
     (U_rv : Ω → Selector N n) (Z_tilde : Ω → (Fin N → Z)) (P : Measure Ω) : ℝ :=
   ∫ ω, heldOutRisk ℓ (W_rv ω) (Z_tilde ω) (U_rv ω) -
@@ -393,6 +399,7 @@ variable [MeasurableSpace Ω] [MeasurableSpace W] [MeasurableSpace Z]
 
 /-- Expected generalization error $\mathcal{E}(\mathcal{A})$ for the canonical supersample law
 `supersampleMeasure N μ κ` of a randomized learning channel `κ : (Fin n → Z) ↝ W`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedGenError (N : ℕ) {n : ℕ} (μ : Measure Z)
     (κ : Kernel (Fin n → Z) W) (ℓ : W → Z → ℝ) : ℝ :=
   expectedGenErrorRV ℓ Prod.snd (fun p ↦ p.1.2) (fun p ↦ p.1.1) (supersampleMeasure N μ κ)

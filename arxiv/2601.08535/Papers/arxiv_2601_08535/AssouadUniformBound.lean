@@ -18,8 +18,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Section III-A & Section VI-C: Assouad Uniform-Center Minimax Lower Bound
 
-Formalization of Theorem III.3 (`\label{thm:uniform_lb}`, eq. (16), lines 177–181) and its
-Section VI-C proof (Lemma VI.3 `\label{lem:assouad}`, eqs. (32)–(36), lines 414–465) of
+Formalization of Theorem III.3 (eq. (16), lines 177–181) and its
+Section VI-C proof (Lemma VI.3 eqs. (32)–(36), lines 414–465) of
 Haricharan Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Side Information"*
 (`arXiv:2601.08535v1`), on canonical `PaperLib` and `Mathlib` carriers
 (`Convex.simplexBarycenter (Fin d)`, `EuclideanSpace ℝ (Fin d)`, `Convex.probSimplex`,
@@ -37,7 +37,7 @@ Haricharan Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Sid
   `Papers.arxiv_2601_08535.sq_sum_sqrt_mul_le_mul_two_sub`,
   `Papers.arxiv_2601_08535.half_exp_neg_mul_discreteKLDiv_le_sum_min_sampleProb`,
   `Papers.arxiv_2601_08535.worstCaseL2Risk_ge_assouad`,
-  `Papers.arxiv_2601_08535.minimaxL2Risk_ge_assouad`: Lemma VI.3 (`\label{lem:assouad}`).
+  `Papers.arxiv_2601_08535.minimaxL2Risk_ge_assouad`: Lemma VI.3.
 * `Papers.arxiv_2601_08535.uniformAssouadFamily`,
   `Papers.arxiv_2601_08535.finPairEmbedding`, `Papers.arxiv_2601_08535.finPairEquiv`,
   `Papers.arxiv_2601_08535.uniformAssouadFamily_mem_probSimplexInt`,
@@ -51,16 +51,16 @@ Haricharan Balasundaram and Andrew Thangaraj, *"Distribution Estimation with Sid
   `Papers.arxiv_2601_08535.minimaxL2Risk_simplexBarycenter_ge_of_tau`,
   `Papers.arxiv_2601_08535.minimaxL2Risk_open_simplexBarycenter_ge`,
   `Papers.arxiv_2601_08535.minimaxL2Risk_simplexBarycenter_ge`: eq. (40) and Theorem III.3
-  (`\label{thm:uniform_lb}`, eq. (16)), valid for all `2 ≤ d` and `d ≤ n` (both even and odd
+  (eq. (16)), valid for all `2 ≤ d` and `d ≤ n` (both even and odd
   dimension `d`).
 
 ## Source correspondence
 
-* `main.tex`: Section III-A (lines 177–181, eq. (16),
-  `\label{thm:uniform_lb}`) and Section VI-C (lines 414–465, `\label{lem:assouad}`, eqs. (36)–(40)).
+* `main.tex`: Section III-A (lines 177–181, eq. (16))
+  and Section VI-C (lines 414–465, eqs. (36)–(40)).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open Convex ProbabilityTheory InformationTheory
@@ -89,11 +89,11 @@ lemma norm_simplexBarycenter (d : ℕ) :
 /-- Sign map `Bool → {-1, +1} ⊂ ℝ` sending `true` to `1` and `false` to `-1`. -/
 def boolSign (b : Bool) : ℝ := if b then 1 else -1
 /-- Unfolding formula for `boolSign`. -/
-lemma boolSign_def (b : Bool) : boolSign b = if b then 1 else -1 := rfl
+lemma boolSign_def (b : Bool) : boolSign b = if b then 1 else -1 := by rfl
 /-- `boolSign true = 1`. -/
-@[simp, grind =] lemma boolSign_true : boolSign true = 1 := rfl
+@[simp, grind =] lemma boolSign_true : boolSign true = 1 := by rfl
 /-- `boolSign false = -1`. -/
-@[simp, grind =] lemma boolSign_false : boolSign false = -1 := rfl
+@[simp, grind =] lemma boolSign_false : boolSign false = -1 := by rfl
 /-- `boolSign b ^ 2 = 1` for every `b : Bool`. -/
 @[simp, grind =] lemma boolSign_sq (b : Bool) : boolSign b ^ 2 = 1 := by
   cases b <;> norm_num [boolSign]
@@ -113,7 +113,7 @@ def hypercubeFlipEquiv {l : ℕ} (r : Fin l) : (Fin l → Bool) ≃ (Fin l → B
 
 /-- Application formula for `hypercubeFlipEquiv`. -/
 @[simp, grind =] lemma hypercubeFlipEquiv_apply {l : ℕ} (r : Fin l) (v : Fin l → Bool) :
-    hypercubeFlipEquiv r v = hypercubeFlip v r := rfl
+    hypercubeFlipEquiv r v = hypercubeFlip v r := by rfl
 
 /-- Expressing `(hammingDist v v' : ℝ)` as a sum of indicator values over coordinates. -/
 lemma cast_hammingDist_eq_sum {l : ℕ} (v v' : Fin l → Bool) :
@@ -315,13 +315,13 @@ noncomputable def uniformAssouadFamily {l d : ℕ} (τ : ℝ) (v : Fin l → Boo
 lemma uniformAssouadFamily_def {l d : ℕ} (τ : ℝ) (v : Fin l → Bool) :
     uniformAssouadFamily (d := d) τ v = WithLp.toLp 2 (fun i : Fin d ↦
       (d : ℝ)⁻¹ + (if h : i.val / 2 < l then
-        (if i.val % 2 = 0 then 1 else -1) * τ * boolSign (v ⟨i.val / 2, h⟩) else 0)) := rfl
+        (if i.val % 2 = 0 then 1 else -1) * τ * boolSign (v ⟨i.val / 2, h⟩) else 0)) := by rfl
 /-- Coordinate evaluation of `uniformAssouadFamily`. -/
 @[simp, grind =] lemma uniformAssouadFamily_apply {l d : ℕ} (τ : ℝ) (v : Fin l → Bool)
     (i : Fin d) :
     uniformAssouadFamily τ v i =
       (d : ℝ)⁻¹ + (if h : i.val / 2 < l then
-        (if i.val % 2 = 0 then 1 else -1) * τ * boolSign (v ⟨i.val / 2, h⟩) else 0) := rfl
+        (if i.val % 2 = 0 then 1 else -1) * τ * boolSign (v ⟨i.val / 2, h⟩) else 0) := by rfl
 
 /-- Embedding `(r, b) ↦ 2 * r + (if b then 1 else 0)` from `Fin l × Bool` into `Fin d`
 when `2 * l ≤ d`. -/
@@ -341,7 +341,7 @@ def finPairEmbedding {l d : ℕ} (hld : 2 * l ≤ d) : Fin l × Bool ↪ Fin d w
 
 @[simp]
 lemma finPairEmbedding_val {l d : ℕ} (hld : 2 * l ≤ d) (p : Fin l × Bool) :
-    (finPairEmbedding hld p).val = 2 * p.1.val + if p.2 then 1 else 0 := rfl
+    (finPairEmbedding hld p).val = 2 * p.1.val + if p.2 then 1 else 0 := by rfl
 
 /-- Equivalence `(r, b) ↦ 2 * r + (if b then 1 else 0)` between `Fin l × Bool` and `Fin d`
 when `d = 2 * l`. -/
@@ -512,7 +512,7 @@ lemma uniformAssouadCoordLoss_def {l d : ℕ} (hld : 2 * l ≤ d) (τ : ℝ)
     (r : Fin l) (b : Bool) (a : EuclideanSpace ℝ (Fin d)) :
     uniformAssouadCoordLoss hld τ r b a =
       ((d : ℝ)⁻¹ + τ * boolSign b - a (finPairEmbedding hld (r, false))) ^ 2 +
-        ((d : ℝ)⁻¹ - τ * boolSign b - a (finPairEmbedding hld (r, true))) ^ 2 := rfl
+        ((d : ℝ)⁻¹ - τ * boolSign b - a (finPairEmbedding hld (r, true))) ^ 2 := by rfl
 
 /-- The block-`r` coordinate loss is nonnegative. -/
 lemma uniformAssouadCoordLoss_nonneg {l d : ℕ} (hld : 2 * l ≤ d) (τ : ℝ)
@@ -706,7 +706,7 @@ theorem minimaxL2Risk_simplexBarycenter_ge_of_tau {l d n : ℕ}
   rw [← minimaxL2Risk_probSimplexInt_eq_probSimplex simplexBarycenter_mem_probSimplex hΔ₀]
   exact minimaxL2Risk_open_simplexBarycenter_ge_of_tau hld hl hτ₀ hτΔ hτd
 
-/-- Uniform-center Assouad minimax lower bound (Theorem III.3, `\label{thm:uniform_lb}`, eq. (16))
+/-- Uniform-center Assouad minimax lower bound (Theorem III.3, eq. (16))
 on the open simplex: for all `d ≥ 2`, `n ≥ d`, and `Δ ≥ 0`,
 `min (Δ ^ 2) (1 / n) * (Real.exp (-2) / 8)` bounds `minimaxL2Risk` from below. -/
 theorem minimaxL2Risk_open_simplexBarycenter_ge {d n : ℕ}
@@ -759,7 +759,7 @@ theorem minimaxL2Risk_open_simplexBarycenter_ge {d n : ℕ}
         rw [hcoeff]; exact mul_le_mul_of_nonneg_left hexp (by positivity)
     _ ≤ _ := minimaxL2Risk_open_simplexBarycenter_ge_of_tau hld hl (Real.sqrt_nonneg _) hτΔ hτd
 
-/-- Uniform-center Assouad minimax lower bound (Theorem III.3, `\label{thm:uniform_lb}`, eq. (16))
+/-- Uniform-center Assouad minimax lower bound (Theorem III.3, eq. (16))
 on the closed simplex: for all `d ≥ 2`, `n ≥ d`, and `Δ ≥ 0`,
 `min (Δ ^ 2) (1 / n) * (Real.exp (-2) / 8)` bounds `minimaxL2Risk` from below. -/
 theorem minimaxL2Risk_simplexBarycenter_ge {d n : ℕ}

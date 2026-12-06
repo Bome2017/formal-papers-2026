@@ -50,19 +50,18 @@ Ljubić, and Sinnl (`arXiv:2610.01197`).
 
 ## Source correspondence
 
-- `\label{sec:CGLP}`, and `\label{tab:disjunction_mapping}` (`arxiv.tex`
-  lines 411–462): `DisjunctIdx`, `card_disjunctIdx`, `ILPQILP.disjunctRowG`,
-  `ILPQILP.disjunctRowH`, `ILPQILP.disjunctRhs`, `ILPQILP.disjunctObj`,
+- §2.4, Eq. `(5)`, and Table 1 (`arxiv.tex` lines 411–462): `DisjunctIdx`, `card_disjunctIdx`,
+  `ILPQILP.disjunctRowG`, `ILPQILP.disjunctRowH`, `ILPQILP.disjunctRhs`, `ILPQILP.disjunctObj`,
   `ILPQILP.disjunctFollower`, `ILPQILP.disjunctLo`, `ILPQILP.disjunctHi`, `ILPQILP.disjunct`,
   `ILPQILP.disjunctSetFollower`, `ILPQILP.disjunctSetLo`, `ILPQILP.disjunctSetHi`,
   `ILPQILP.feasibleSet_subset_iUnion_disjunct`.
-- `\label{primalcglp}` and `\label{eq:CGLP}` (`arxiv.tex` lines 464–506): `CGLPCut`,
+- Primal CGLP `(6)` and `(CGLP)` (`arxiv.tex` lines 464–506): `CGLPCut`,
   `CGLPPrimalSol`, `CGLPDualMult`, `NodeRelaxation.IsCGLPPrimalFeasibleOn`,
   `NodeRelaxation.IsCGLPPrimalFeasible`, `NodeRelaxation.IsCGLPDualFeasibleOn`,
   `NodeRelaxation.IsCGLPDualFeasible`, `CGLPDualMult.l1NormOn`, `CGLPDualMult.l1Norm`,
   `NodeRelaxation.IsCGLPNormFeasibleOn`, `NodeRelaxation.IsCGLPNormFeasible`,
   `NodeRelaxation.cglp_weak_duality_on`, `NodeRelaxation.cglp_weak_duality`.
-- `\label{sec:BC}` and `\label{previousCuts}` (`arxiv.tex` lines 512–551): `NodeRelaxation`,
+- §2.5 and Eq. `(7)` (`arxiv.tex` lines 512–551): `NodeRelaxation`,
   `NodeRelaxation.carrier`, `NodeRelaxation.addCut`, `ILPQILP.rootNodeRelaxation`,
   `NodeRelaxation.not_mem_convexHull_disjunct_of_extremePoint_on`,
   `NodeRelaxation.not_mem_convexHull_disjunct_of_extremePoint`.
@@ -942,8 +941,7 @@ lemma NodeRelaxation.isCGLPPrimalFeasibleOn_def (Rnode : NodeRelaxation n₁ n�
         (u.lam k * Rnode.prob.disjunctRhs Δŷ k ≤
             Rnode.prob.disjunctRowG k ⬝ᵥ u.xCopy k +
               Rnode.prob.disjunctRowH Δŷ k ⬝ᵥ u.yCopy k) ∧
-        0 ≤ u.lam k)) := by
-  rfl
+        0 ≤ u.lam k)) := by rfl
 
 /-- Primal extended-formulation feasibility over the full disjunct index set `DisjunctIdx m₂ n₂`. -/
 def NodeRelaxation.IsCGLPPrimalFeasible (Rnode : NodeRelaxation n₁ n₂ m₁ m₂ mCut)
@@ -955,8 +953,7 @@ def NodeRelaxation.IsCGLPPrimalFeasible (Rnode : NodeRelaxation n₁ n₂ m₁ m
 lemma NodeRelaxation.isCGLPPrimalFeasible_iff_univ (Rnode : NodeRelaxation n₁ n₂ m₁ m₂ mCut)
     (Δŷ : Fin n₂ → ℤ) (zStar : (Fin n₁ → ℝ) × (Fin n₂ → ℝ)) (u : CGLPPrimalSol n₁ n₂ m₂) :
     Rnode.IsCGLPPrimalFeasible Δŷ zStar u ↔
-      Rnode.IsCGLPPrimalFeasibleOn Finset.univ Δŷ zStar u := by
-  rfl
+      Rnode.IsCGLPPrimalFeasibleOn Finset.univ Δŷ zStar u := by rfl
 
 /-- Unnormalized dual CGLP feasibility of `(cut, mult)` over an active disjunct subset `active`. -/
 def NodeRelaxation.IsCGLPDualFeasibleOn (Rnode : NodeRelaxation n₁ n₂ m₁ m₂ mCut)
@@ -998,8 +995,7 @@ lemma NodeRelaxation.isCGLPDualFeasibleOn_def (Rnode : NodeRelaxation n₁ n₂ 
         (∀ j, 0 ≤ mult.η k j) ∧
         (∀ j, 0 ≤ mult.ζ k j) ∧
         (∀ i, 0 ≤ mult.χ k i) ∧
-        0 ≤ mult.θ k) := by
-  rfl
+        0 ≤ mult.θ k) := by rfl
 
 /-- Unnormalized dual CGLP feasibility over the full disjunct index set `DisjunctIdx m₂ n₂`. -/
 def NodeRelaxation.IsCGLPDualFeasible (Rnode : NodeRelaxation n₁ n₂ m₁ m₂ mCut)
@@ -1010,8 +1006,7 @@ def NodeRelaxation.IsCGLPDualFeasible (Rnode : NodeRelaxation n₁ n₂ m₁ m�
 lemma NodeRelaxation.isCGLPDualFeasible_iff_univ (Rnode : NodeRelaxation n₁ n₂ m₁ m₂ mCut)
     (Δŷ : Fin n₂ → ℤ) (cut : CGLPCut n₁ n₂) (mult : CGLPDualMult m₁ m₂ n₂ mCut) :
     Rnode.IsCGLPDualFeasible Δŷ cut mult ↔
-      Rnode.IsCGLPDualFeasibleOn Finset.univ Δŷ cut mult := by
-  rfl
+      Rnode.IsCGLPDualFeasibleOn Finset.univ Δŷ cut mult := by rfl
 
 /-- `L₁`-norm of dual CGLP multipliers summed over an active disjunct subset `active`. -/
 def CGLPDualMult.l1NormOn (active : Finset (DisjunctIdx m₂ n₂))
@@ -1025,8 +1020,7 @@ lemma CGLPDualMult.l1NormOn_def (active : Finset (DisjunctIdx m₂ n₂))
     mult.l1NormOn active =
       ∑ k ∈ active,
         ((∑ i, mult.ρ k i) + (∑ i, mult.μ k i) + (∑ j, mult.η k j) + (∑ j, mult.ζ k j) +
-          (∑ i, mult.χ k i) + mult.θ k) := by
-  rfl
+          (∑ i, mult.χ k i) + mult.θ k) := by rfl
 
 /-- `L₁`-norm of dual CGLP multipliers summed over all `k : DisjunctIdx m₂ n₂`. -/
 def CGLPDualMult.l1Norm (mult : CGLPDualMult m₁ m₂ n₂ mCut) : ℝ :=
@@ -1034,8 +1028,7 @@ def CGLPDualMult.l1Norm (mult : CGLPDualMult m₁ m₂ n₂ mCut) : ℝ :=
 
 @[simp]
 lemma CGLPDualMult.l1Norm_eq_univ (mult : CGLPDualMult m₁ m₂ n₂ mCut) :
-    mult.l1Norm = mult.l1NormOn Finset.univ := by
-  rfl
+    mult.l1Norm = mult.l1NormOn Finset.univ := by rfl
 
 /-- `L₁`-normalized dual CGLP feasibility over an active disjunct subset `active`. -/
 def NodeRelaxation.IsCGLPNormFeasibleOn (Rnode : NodeRelaxation n₁ n₂ m₁ m₂ mCut)
@@ -1048,8 +1041,7 @@ lemma NodeRelaxation.isCGLPNormFeasibleOn_iff (Rnode : NodeRelaxation n₁ n₂ 
     (active : Finset (DisjunctIdx m₂ n₂)) (Δŷ : Fin n₂ → ℤ)
     (cut : CGLPCut n₁ n₂) (mult : CGLPDualMult m₁ m₂ n₂ mCut) :
     Rnode.IsCGLPNormFeasibleOn active Δŷ cut mult ↔
-      Rnode.IsCGLPDualFeasibleOn active Δŷ cut mult ∧ mult.l1NormOn active ≤ 1 := by
-  rfl
+      Rnode.IsCGLPDualFeasibleOn active Δŷ cut mult ∧ mult.l1NormOn active ≤ 1 := by rfl
 
 /-- `L₁`-normalized dual CGLP feasibility over the full disjunct index set `DisjunctIdx m₂ n₂`. -/
 def NodeRelaxation.IsCGLPNormFeasible (Rnode : NodeRelaxation n₁ n₂ m₁ m₂ mCut)
@@ -1060,8 +1052,7 @@ def NodeRelaxation.IsCGLPNormFeasible (Rnode : NodeRelaxation n₁ n₂ m₁ m�
 lemma NodeRelaxation.isCGLPNormFeasible_iff_univ (Rnode : NodeRelaxation n₁ n₂ m₁ m₂ mCut)
     (Δŷ : Fin n₂ → ℤ) (cut : CGLPCut n₁ n₂) (mult : CGLPDualMult m₁ m₂ n₂ mCut) :
     Rnode.IsCGLPNormFeasible Δŷ cut mult ↔
-      Rnode.IsCGLPNormFeasibleOn Finset.univ Δŷ cut mult := by
-  rfl
+      Rnode.IsCGLPNormFeasibleOn Finset.univ Δŷ cut mult := by rfl
 
 /-- Nonnegativity of `mult.l1NormOn active` for any dual-feasible `(cut, mult)`. -/
 theorem CGLPDualMult.l1NormOn_nonneg {Rnode : NodeRelaxation n₁ n₂ m₁ m₂ mCut}

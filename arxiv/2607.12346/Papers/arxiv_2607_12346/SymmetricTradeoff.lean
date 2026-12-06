@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vaibhav Krishan, Sundar Vishwanathan,
-   "Degree Lower Bounds for Torus Polynomials and $MAJORITY$ vs $ACC^0$", arXiv:2607.12346,
+   "Degree Lower Bounds for Torus Polynomials and $MAJORITY$ vs $ACC^0$", arXiv:2607.12346 (v1),
    https://arxiv.org/abs/2607.12346. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -600,7 +600,7 @@ public theorem symTdeg_majorityFn_inv_sq_omega_sqrt :
   have h := hN₀ n ((le_max_left _ _).trans hn) (1 / (n : ℝ) ^ 2) (by positivity) hε_eq.le
   simpa using h
 
-/-- **Conditional symmetric `AND` error-degree trade-off under Conjecture 3**
+/-- **Conditional symmetric `AND` error-degree trade-off under Conjecture 4**
 (`sym_lb.tex:237–243`): assuming `MinL1SymNullspaceConjecture`, for every `r ≥ 0` and `c_ε > 1`,
 every symmetric torus polynomial that `ε`-approximates `AND_n` with
 `0 ≤ ε ≤ 2^{-c_ε log₂^{r+1} n}` has degree `Ω(√(n · log₂^r n))`. -/

@@ -84,9 +84,9 @@ $$B_0(n) = \frac{1}{2} \binom{2n}{n}.$$
 
 #### Note
 
-Since $\mathbb{N}$ includes $0$ throughout the paper (as used at $\ell = 0$ and in $A_m(n)$, $B_2(n) =
-\chi(n = 1)$, and $C_0(0) = 0$), at $n = 0$ the empty sum is $B_0(0) = 0 \ne \frac{1}{2} =
-\frac{1}{2}\binom{0}{0}$. The formula holds for all $n > 0$.
+In Lean's `ℕ = {0, 1, 2, …}` (and as used at $\ell = 0$, in $A_m(n)$, and in $B_2(n) = \chi(n = 1)$),
+at $n = 0$ the empty sum is $B_0(0) = 0 \ne \frac{1}{2} = \frac{1}{2}\binom{0}{0}$ (while Section 1,
+line 492 writes $(x)_n$ for positive $n$). The formula holds for all $n > 0$.
 
 #### Counterexample and amended statement
 
@@ -107,10 +107,12 @@ Expanding $\binom{2n-1}{n-k} - \binom{2n-1}{n-k-1}$ via Pascal's identity gives 
 \binom{2n-2}{n-k-2}$, with a minus sign rather than a plus sign before $\binom{2n-2}{n-k-2}$. At
 $n = 3$, the printed plus-sign expression evaluates to $12$, whereas $B_1(3) = 6$. Line 645
 nevertheless telescopes the corrected minus-sign difference to the true value $\binom{2n-2}{n-1}$.
+In Lean, the expression $\binom{2n-2}{n-1}$ uses truncated natural-number subtraction, so at
+$n = 0$ it evaluates to $\binom{0}{0} = 1 \ne 0 = B_1(0)$.
 
 #### Counterexample and amended statement
 
-- **Counterexample (`Errata.lean`)**: `Papers.arxiv_2603_25913.B_one_step_plus_counterexample` proves that at $n = 3$ the printed plus-sign sum differs from `B 1 3`.
+- **Counterexamples (`Errata.lean`)**: `Papers.arxiv_2603_25913.B_one_step_plus_counterexample` proves that at $n = 3$ the printed plus-sign sum differs from `B 1 3`, and `Papers.arxiv_2603_25913.B_one_choose_counterexample_n_zero` witnesses `(2 * 0 - 2).choose (0 - 1) ≠ B 1 0`.
 - **Amended statement (`AlternatingOrdinary.lean`)**: `Papers.arxiv_2603_25913.B_one_eq_choose` proves $B_1(n) = \binom{2n-2}{n-1}$ for all $n > 0$ using the minus-sign telescoping step (`B_one_eq` holds for all $n \in \mathbb{N}$).
 
 ---
@@ -203,7 +205,7 @@ the rightmost factor of both displayed equations for $C_{1+2m}(n)$.
 
 The derivation on lines 857–860 and Corollary 13 (lines 891–912) use $\sigma_{m,\ell}(n -
 \tfrac{1}{2})$ rather than $\sigma_{m,\ell}(n)$. At $m = 1, n = 3$ (satisfying $n > m + 1$), the
-theorem formula with $\sigma_{1,\ell}(3)$ evaluates to $\frac{137}{2}$, whereas $C_3(3) = -28$.
+theorem formula with $\sigma_{1,\ell}(3)$ evaluates to $\frac{21}{2}$, whereas $C_3(3) = -28$.
 
 #### Counterexample and amended statements
 
@@ -215,7 +217,7 @@ theorem formula with $\sigma_{1,\ell}(3)$ evaluates to $\frac{137}{2}$, whereas 
 ### Additional Formalization Conventions
 
 - **Integer extension of $\left[\begin{smallmatrix} n \\ k \end{smallmatrix}\right]$ (Section 1, line 526)**: While Section 1 defines $\left[\begin{smallmatrix} n \\ k \end{smallmatrix}\right]$ for $n, k \in \mathbb{N}$, Sections 4–5 evaluate it at negative lower indices ($-1$, $-2$, $-\ell - 1$, $-\ell$) via the standard reflection $(\tfrac{1}{2})_{-k} = (-1)^k / (\tfrac{1}{2})_k$. `ConnectionCoeff.lean` defines `halfAsc : ℤ → ℚ` and `halfBinom : ℤ → ℤ → ℚ` uniformly over $\mathbb{Z}$ and proves agreement with the $\mathbb{N}$-definition (`halfBinom_natCast_eq`).
-- **Warm-up $C_1(n)$ domain (Section 4, line 745)**: The warm-up display for $C_1(n)$ has denominator $8n - 8$ (so $n \ne 1$, explicitly stated as $n > 1$ in Corollary 13 on line 896). Both `C_one_eq` and `C_one_formula` include `1 < n`.
+- **Warm-up $C_1(n)$ domain (Section 4, line 745)**: The warm-up display for $C_1(n)$ has denominator $8n - 8$, so $n \ne 1$ is required (explicitly stated as $n > 1$ in Corollary 13 on line 896; at $n = 1$, `Errata.lean` proves `C_one_counterexample_n_one` showing $C_1(1) = 1$ disagrees with the zero-denominator right-hand side). Both `C_one_eq` and `C_one_formula` include `1 < n`.
 - **Two-step vs. one-step telescoping in Section 5 (lines 927 and 952)**: The intermediate two-step Pascal reductions for $D_1(n)$ and $D_{1+2m}(n)$ in Section 5 divide by $4n - 4$ and $16(n - \ell - 1)$ respectively (vanishing at $n = 1$ and $n = \ell + 1$). The resulting closed forms (`D_one_eq`, `sum_Icc_mul_halfBinom`, `D_one_add_two_mul_eq`, and `D_one_formula`..`D_nine_formula`) hold unconditionally for all $m, n \in \mathbb{N}$ and are proved in `PositiveHalfInt.lean` via one-step telescoping without dividing by $4n - 4$ or $n - \ell - 1$.
 
 ## Source & Attribution
@@ -290,11 +292,19 @@ and counterexamples.
 
 ## Verification
 
-From the repository root, build and verify the umbrella module, linter, module system, and axioms:
+From the repository root, build and verify the modules, linter, module system, and axioms:
 
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system Papers.arxiv_2603_25913
-lake exe axioms --module Papers.arxiv_2603_25913
+lake exe module-system Papers.arxiv_2603_25913.ConnectionCoeff \
+  Papers.arxiv_2603_25913.PositiveOrdinary Papers.arxiv_2603_25913.AlternatingOrdinary \
+  Papers.arxiv_2603_25913.AlternatingHalfInt Papers.arxiv_2603_25913.PositiveHalfInt \
+  Papers.arxiv_2603_25913.Errata
+lake exe axioms --module Papers.arxiv_2603_25913.ConnectionCoeff
+lake exe axioms --module Papers.arxiv_2603_25913.PositiveOrdinary
+lake exe axioms --module Papers.arxiv_2603_25913.AlternatingOrdinary
+lake exe axioms --module Papers.arxiv_2603_25913.AlternatingHalfInt
+lake exe axioms --module Papers.arxiv_2603_25913.PositiveHalfInt
+lake exe axioms --module Papers.arxiv_2603_25913.Errata
 ```

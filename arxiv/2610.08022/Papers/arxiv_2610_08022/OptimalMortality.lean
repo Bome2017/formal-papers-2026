@@ -12,7 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2610_08022.Defs
-public import Papers.arxiv_2610_08022.FirstPassage
+
+import Papers.arxiv_2610_08022.FirstPassage
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -40,11 +41,9 @@ recruitment-to-mortality ratio `χ = λ / μ > 0` ("mortality-assisted search").
 
 ## Source correspondence
 
-* Section 4: Eqs. `\label{FPT_full_MFPT}`, and optimal mortality
-  rate `μ*` at fixed recruitment-to-mortality ratio `χ = λ / μ`
-  (Fig. `\ref{fig_optimal_mortality_alpha}`).
-* Section 5: Epidemiological interpretation in physical coordinates
-  `(x₀, L, α)`.
+* Section 4: Eq. (20) and optimal mortality rate `μ*` at fixed recruitment-to-mortality ratio
+  `χ = λ / μ` (Fig. 3).
+* Section 5: Epidemiological interpretation in physical coordinates `(x₀, L, α)`.
 
 ## Formalization Notes
 
@@ -266,7 +265,7 @@ private lemma integrableOn_freeSurvival_Ioc {Dα dy R : ℝ}
     exact (hcont.aestronglyMeasurable measurableSet_Ioi).mono_set Ioc_subset_Ioi_self
   · filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
     rw [Real.norm_of_nonneg (freeSurvival_pos hD hdy ht.1).le]
-    exact (freeSurvival_lt_one Dα dy t).le
+    exact (freeSurvival_lt_one Dα dy t ht.1).le
 
 private lemma tendsto_setIntegral_freeSurvival_atTop {Dα dy : ℝ}
     (hD : 0 < Dα) (hdy : 0 < dy) :
@@ -293,7 +292,7 @@ private lemma tendsto_setIntegral_freeSurvival_atTop {Dα dy : ℝ}
   have h1_nonneg : 0 ≤ ∫ t in (0 : ℝ)..a, freeSurvival Dα dy t :=
     intervalIntegral.integral_nonneg ha.le fun t ht ↦ by
       rcases eq_or_lt_of_le ht.1 with rfl | ht_pos
-      · simp [freeSurvival_def, TauCeti.Real.erf_zero]
+      · simp
       · exact (freeSurvival_pos hD hdy ht_pos).le
   have h2_ge : 2 * k * (Real.sqrt R - Real.sqrt a) ≤ ∫ t in a..R, freeSurvival Dα dy t := by
     have hftc : (∫ t in a..R, k * t ^ (-(1 / 2 : ℝ))) = 2 * k * (Real.sqrt R - Real.sqrt a) := by
@@ -351,7 +350,7 @@ private lemma tendsto_setIntegral_freeSurvival_atTop {Dα dy : ℝ}
             fun s hs ↦ Real.exp_le_exp.mpr ?_) (by positivity)
         have hs1 : s ^ 2 ≤ 1 := by nlinarith [hs.1, hs.2, hz_le_one]
         linarith
-      rw [freeSurvival_def]
+      rw [freeSurvival_of_pos Dα dy ht_pos]
       refine le_trans ?_ herf_ge
       dsimp [k, z]
       rw [Real.sqrt_mul (by positivity) t, Real.rpow_neg ht_pos.le, ← Real.sqrt_eq_rpow]
@@ -550,25 +549,30 @@ private lemma mortalSurvival_mono_mu {Dα dy t mu₁ mu₂ : ℝ}
 
 private lemma continuousOn_mortalSurvival_mu {Dα dy t : ℝ} :
     ContinuousOn (fun mu : ℝ ↦ mortalSurvival Dα mu dy t) (Ioi (0 : ℝ)) := by
-  intro mu _
-  have hfn : (fun m : ℝ ↦ mortalSurvival Dα m dy t) = fun m : ℝ ↦
-      1 - (1 / 2) * Real.exp (-dy * Real.sqrt (m / Dα)) *
-          TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) - Real.sqrt (m * t)) -
-        (1 / 2) * Real.exp (dy * Real.sqrt (m / Dα)) *
-          TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) + Real.sqrt (m * t)) := by
-    ext m; exact mortalSurvival_def Dα m dy t
-  rw [hfn]
-  have herfc := TauCeti.Real.continuous_erfc
-  have h1 : ContinuousAt (fun m : ℝ ↦ Real.sqrt (m / Dα)) mu :=
-    (Real.continuous_sqrt.comp (continuous_id.div_const Dα)).continuousAt
-  have h2 : ContinuousAt (fun m : ℝ ↦ Real.sqrt (m * t)) mu :=
-    (Real.continuous_sqrt.comp (continuous_id.mul_const t)).continuousAt
-  refine (((continuousAt_const.sub ((continuousAt_const.mul (Real.continuous_exp.continuousAt.comp
-    (continuousAt_const.mul h1))).mul
-      (herfc.continuousAt.comp (continuousAt_const.sub h2)))).sub
-    ((continuousAt_const.mul (Real.continuous_exp.continuousAt.comp
+  rcases le_or_gt t 0 with ht | ht
+  · have hfn : (fun m : ℝ ↦ mortalSurvival Dα m dy t) = fun _ : ℝ ↦ (1 : ℝ) := by
+      ext m; exact mortalSurvival_of_nonpos Dα m dy ht
+    rw [hfn]
+    exact continuousOn_const
+  · intro mu _
+    have hfn : (fun m : ℝ ↦ mortalSurvival Dα m dy t) = fun m : ℝ ↦
+        1 - (1 / 2) * Real.exp (-dy * Real.sqrt (m / Dα)) *
+            TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) - Real.sqrt (m * t)) -
+          (1 / 2) * Real.exp (dy * Real.sqrt (m / Dα)) *
+            TauCeti.Real.erfc (dy / Real.sqrt (4 * Dα * t) + Real.sqrt (m * t)) := by
+      ext m; exact mortalSurvival_of_pos Dα m dy ht
+    rw [hfn]
+    have herfc := TauCeti.Real.continuous_erfc
+    have h1 : ContinuousAt (fun m : ℝ ↦ Real.sqrt (m / Dα)) mu :=
+      (Real.continuous_sqrt.comp (continuous_id.div_const Dα)).continuousAt
+    have h2 : ContinuousAt (fun m : ℝ ↦ Real.sqrt (m * t)) mu :=
+      (Real.continuous_sqrt.comp (continuous_id.mul_const t)).continuousAt
+    refine (((continuousAt_const.sub ((continuousAt_const.mul (Real.continuous_exp.continuousAt.comp
       (continuousAt_const.mul h1))).mul
-        (herfc.continuousAt.comp (continuousAt_const.add h2))))).continuousWithinAt
+        (herfc.continuousAt.comp (continuousAt_const.sub h2)))).sub
+      ((continuousAt_const.mul (Real.continuous_exp.continuousAt.comp
+        (continuousAt_const.mul h1))).mul
+          (herfc.continuousAt.comp (continuousAt_const.add h2))))).continuousWithinAt
 
 /-- Continuity of `μ ↦ <T>(χ μ, μ)` on `(0, ∞)` for fixed `χ > 0`. -/
 theorem continuousOn_drmMfpt_fixed_ratio {Dα chi dy : ℝ}

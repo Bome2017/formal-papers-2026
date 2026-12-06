@@ -53,7 +53,11 @@ Corresponds to Section 2, lines 568–571 of `arXiv:2605.17594v1`.
 
 ## Formalization Notes
 
-None.
+- Positive dimension (`hn : 1 ≤ n`, so $N = 2^n \ge 2$) is assumed explicitly in
+  `pairwise_areRealMutuallyUnbiased_realMUBCollection`,
+  `ncard_le_two_pow_pred_of_pairwise_isBentModP_two`, and `not_isMubentSetModP_two` (implicitly
+  assumed in the preprint so that $2^{n-1}$ is an integer and $\{0\}$ is not a vacuous $n = 0$
+  modulo-$2$ mubent set).
 -/
 
 public section
@@ -64,6 +68,7 @@ open scoped InnerProductSpace Matrix
 
 /-- A subset $M \subseteq \ell^2(\alpha, \mathbb{R})$ is a real orthonormal basis set if its
 elements form an $\mathbb{R}$-orthonormal family and span $\ell^2(\alpha, \mathbb{R})$. -/
+@[nolint defsWithUnderscore]
 def IsRealOrthonormalBasisSet (α : Type*) [Fintype α]
     (M : Set (EuclideanSpace ℝ α)) : Prop :=
   Orthonormal ℝ ((↑) : M → EuclideanSpace ℝ α) ∧ Submodule.span ℝ M = ⊤
@@ -87,6 +92,7 @@ lemma isRealOrthonormalBasisSet_iff (α : Type*) [Fintype α]
 if $|\alpha| > 0$, both are real orthonormal basis sets, and
 $|\langle u, v \rangle_{\mathbb{R}}| = (\sqrt{|\alpha|})^{-1}$ for all $u \in M_1$ and $v \in M_2$.
 -/
+@[nolint defsWithUnderscore]
 def AreRealMutuallyUnbiased (α : Type*) [Fintype α]
     (M₁ M₂ : Set (EuclideanSpace ℝ α)) : Prop :=
   0 < Fintype.card α ∧ IsRealOrthonormalBasisSet α M₁ ∧ IsRealOrthonormalBasisSet α M₂ ∧
@@ -400,6 +406,7 @@ theorem real_mub_two_mul_ncard_le {α : Type*} [Fintype α] (hN : 2 ≤ Fintype.
 
 /-- Standard computational basis $\{e_a \mid a \in \mathbb{Z}_2^n\}$ of
 `EuclideanSpace ℝ (Fin n → ZMod 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def realStdMUBBasis (n : ℕ) : Set (EuclideanSpace ℝ (Fin n → ZMod 2)) :=
   Set.range fun a : Fin n → ZMod 2 ↦ EuclideanSpace.single a (1 : ℝ)
 
@@ -410,6 +417,7 @@ lemma realStdMUBBasis_def (n : ℕ) :
 
 /-- Real bent-function vector $\sum_{v \in \mathbb{Z}_2^n} (-1)^{a \cdot v + B(v)} e_v$ in
 `EuclideanSpace ℝ (Fin n → ZMod 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def realBentVec (n : ℕ) (a : Fin n → ZMod 2)
     (B : (Fin n → ZMod 2) → ZMod 2) : EuclideanSpace ℝ (Fin n → ZMod 2) :=
   ∑ v : Fin n → ZMod 2,
@@ -441,6 +449,7 @@ lemma realBentVec_apply (n : ℕ) (a : Fin n → ZMod 2)
 
 /-- Normalized real basis $\{2^{-n/2} \mathrm{realBentVec}(a, B) \mid a \in \mathbb{Z}_2^n\}$ in
 `EuclideanSpace ℝ (Fin n → ZMod 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def realBentBasis (n : ℕ) (B : (Fin n → ZMod 2) → ZMod 2) :
     Set (EuclideanSpace ℝ (Fin n → ZMod 2)) :=
   Set.range fun a : Fin n → ZMod 2 ↦ (Real.sqrt (2 ^ n : ℕ))⁻¹ • realBentVec n a B
@@ -453,6 +462,7 @@ lemma realBentBasis_def (n : ℕ) (B : (Fin n → ZMod 2) → ZMod 2) :
 
 /-- Real MUB collection $\{\mathfrak{M}_\infty^{\mathbb{R}}\} \cup \{\mathfrak{M}_B^{\mathbb{R}}
 \mid B \in S\}$ in `EuclideanSpace ℝ (Fin n → ZMod 2)` obtained using $\zeta = -1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def realMUBCollection (n : ℕ) (S : Set ((Fin n → ZMod 2) → ZMod 2)) :
     Set (Set (EuclideanSpace ℝ (Fin n → ZMod 2))) :=
   insert (realStdMUBBasis n) (realBentBasis n '' S)

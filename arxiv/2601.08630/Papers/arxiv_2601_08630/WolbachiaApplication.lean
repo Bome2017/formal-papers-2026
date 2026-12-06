@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Grégoire Nadin, David Nahmani, Nicolas
    Vauchelet, "Optimal Dirac controls for time-periodic bistable ODEs, application to population
-   replacement", arXiv:2601.08630, https://arxiv.org/abs/2601.08630. Original paper copyright
+   replacement", arXiv:2601.08630v1, https://arxiv.org/abs/2601.08630. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-None (regularity hypotheses are formulated with sharp `(H7)` / `(H1')` from `WolbachiaModel`).
+None (regularity hypotheses use sharp `(H12)` (`hyp_Kreg`) / `(H1')` from `WolbachiaModel`).
 -/
 
 public section
@@ -277,7 +277,7 @@ private lemma finite_minimizers_of_second_deriv_pos {K : ℝ → ℝ} {T : ℝ}
 /-! ### `Proposition etatendverszero` (`application_wolbachia.tex:330-397`) -/
 
 /-- **Proposition `etatendverszero` (i)** (`application_wolbachia.tex:334`):
-for equal-death base parameters `base` and `K` satisfying `(H7)`, any sequence of minimizers
+for equal-death base parameters `base` and `K` satisfying `(H12)`, any sequence of minimizers
 `t_n ∈ [0, T]` of `K(·) G(p^T_{η_n}(·))` as `η_n → 0⁺` converges along a subsequence to a
 minimizer `τ^* ∈ [0, T]` of `K`. -/
 theorem proposition_etatendverszero_subseq (base : WolbachiaParams) {K : ℝ → ℝ} {T : ℝ}
@@ -731,7 +731,7 @@ theorem proposition_etatendverszero (base : WolbachiaParams) {K : ℝ → ℝ} {
 /-! ### Numerical sufficiency condition `p(2T) > p(T) → lim p = 1` -/
 
 /-- Numerical population-replacement criterion (`application_wolbachia.tex:426-435`):
-if `\eqref{ODE}` has a periodic solution `pT` agreeing with every `T`-periodic solution in
+if Eq. (1) has a periodic solution `pT` agreeing with every `T`-periodic solution in
 `(0, 1)` (hence in `(0, 1)` by existence), the control `u` vanishes a.e. on `(T, +∞)`, and a
 Carathéodory control solution `p` satisfies `p(T) < p(2T)`, then `pT(T) < p(T)` and
 `lim_{t → +∞} p(t) = 1`. -/

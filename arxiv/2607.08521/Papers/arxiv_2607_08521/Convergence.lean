@@ -1,9 +1,9 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Kuilong Yang, Zengfu Wang, Hua Lan, and
-   Jing Fu, "On the Convergence of Belief Propagation for Multipath Data Association in Target
-   Tracking", arXiv:2607.08521 (v1), https://arxiv.org/abs/2607.08521. Original paper copyright
-   (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   Adapted (AI-generated Lean 4 formalization) from: Kuilong Yang, Zengfu Wang, and Hua Lan,
+   "On the Convergence of Belief Propagation for Multipath Data Association in Target Tracking",
+   arXiv:2607.08521 (v2), https://arxiv.org/abs/2607.08521. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -12,40 +12,39 @@ module
 public import Papers.arxiv_2607_08521.Contraction
 
 /-!
-# Global Convergence of Synchronous MPDA Belief Propagation (`arXiv:2607.08521v1`)
+# Global Convergence of Synchronous MPDA Belief Propagation (`arXiv:2607.08521v2`)
 
 Formalization of Section III.D (`Theorem 1`, and `Remark 1`) and Section
-IV.A--B (`\label{Sec:model}`, `\eqref{Eq:SimulationEvidenceMessages}`) of Kuilong Yang, Zengfu
-Wang, Hua Lan, and Jing Fu, *"On the Convergence of Belief Propagation for Multipath Data
-Association in Target Tracking"* (`arXiv:2607.08521v1`,
-`autosam_MPDA_V4.tex`):
+IV.A--B (Eq. (19)) of Kuilong Yang, Zengfu
+Wang, and Hua Lan, *"On the Convergence of Belief Propagation for Multipath Data Association in
+Target Tracking"* (`arXiv:2607.08521v2`, `MPDA_Kuilong2025.tex`):
 
-1. **Degenerate dimension cases** (`lines 791--801`): when $X = 0$, $Y = 0$, or $M = 0$, the
+1. **Degenerate dimension cases** (`lines 883--895`): when $X = 0$, $Y = 0$, or $M = 0$, the
    message space is a subsingleton; when $Y = 1$ or $X M = 1$, the synchronous BP updates stabilize
    in at most two iterations to a unique positive fixed point.
-2. **Nondegenerate invariant compact box** ($Y \ge 2$ and $X M \ge 2$, `lines 802--958`):
+2. **Nondegenerate invariant compact box** ($Y \ge 2$ and $X M \ge 2$, `lines 894--1050`):
    explicit evidence extrema $\kappa_{m,\min}, \kappa_{m,\max}, \kappa_{c,\min}, \kappa_{c,\max},
    \kappa_{e,\max}$, two-step absorbing box bounds $[L_{\mathcal{M}}, U_{\mathcal{M}}]^t \times
    [L_{\mathcal{T}}, U_{\mathcal{T}}]^t$, positive invariance, and synchronous contraction with
    factor $\alpha_{\mathrm{sync}} \in [0, 1)$.
-3. **Theorem 1** (`\label{Theorem1}`, `lines 772--963`): global convergence of the synchronous BP
+3. **Theorem 1** (`lines 864--1055`): global convergence of the synchronous BP
    iterates $\boldsymbol{\mu}^{(n)}$ from any positive initialization to a unique positive fixed
    point, together with logarithmic-metric convergence, convergence of approximate marginal
-   association beliefs `\eqref{Eq:belief}`, and finite-step termination of Algorithm 1.
-4. **Remark 1** (`lines 968--981`) & **OTHR Simulation Model**
-   (`\eqref{Eq:SimulationEvidenceMessages}`, `lines 1003--1096`): exact equivalence to two-way
+   association beliefs Eq. (11), and finite-step termination of Algorithm 1.
+4. **Remark 1** (`lines 1060--1089`) & **OTHR Simulation Model**
+   (Eq. (19), `lines 1112--1215`): exact equivalence to two-way
    data association when $M = 1$ and global convergence of inner BP iterations for the OTHR radar
    tracking evidence messages.
 
 ## Main declarations
 
-- **Degenerate cases (`lines 791--801`)**:
+- **Degenerate cases (`lines 883--895`)**:
   `Papers.arxiv_2607_08521.mpda_convergence_of_isEmpty`,
   `Papers.arxiv_2607_08521.mpdaTargetUpdate_of_meas_eq_one`,
   `Papers.arxiv_2607_08521.mpda_convergence_of_meas_eq_one`,
   `Papers.arxiv_2607_08521.mpdaMeasUpdate_of_target_mul_path_eq_one`,
   `Papers.arxiv_2607_08521.mpda_convergence_of_target_mul_path_eq_one`.
-- **Evidence extrema and explicit invariant compact box (`lines 825--919`)**:
+- **Evidence extrema and explicit invariant compact box (`lines 917--1010`)**:
   `Papers.arxiv_2607_08521.mpdaKappaMMin`, `Papers.arxiv_2607_08521.mpdaKappaMMax`,
   `Papers.arxiv_2607_08521.mpdaKappaCMin`, `Papers.arxiv_2607_08521.mpdaKappaCMax`,
   `Papers.arxiv_2607_08521.mpdaKappaEMax`, `Papers.arxiv_2607_08521.mpdaUpperT`,
@@ -55,12 +54,12 @@ Association in Target Tracking"* (`arXiv:2607.08521v1`,
   `Papers.arxiv_2607_08521.mpdaBoxM`, `Papers.arxiv_2607_08521.mpdaInvariantBox`,
   `Papers.arxiv_2607_08521.mpda_iterate_two_mem_invariantBox`,
   `Papers.arxiv_2607_08521.mpda_combinedUpdate_mapsTo_invariantBox`.
-- **Synchronous contraction and Theorem 1 (`\label{Theorem1}`, `lines 772--963`)**:
+- **Synchronous contraction and Theorem 1 (`lines 864--1055`)**:
   `Papers.arxiv_2607_08521.mpdaSyncContractionFactor`,
   `Papers.arxiv_2607_08521.mpdaSyncContractionFactor_mem_Ico`,
   `Papers.arxiv_2607_08521.mpda_combinedUpdate_contraction_on_invariantBox`,
   `Papers.arxiv_2607_08521.mpda_bp_global_convergence`.
-- **Remark 1 (`lines 968--981`) and OTHR simulation model (`lines 1003--1096`)**:
+- **Remark 1 (`lines 1060--1089`) and OTHR simulation model (`lines 1112--1215`)**:
   `Papers.arxiv_2607_08521.twoWayAssocPotential`,
   `Papers.arxiv_2607_08521.twoWayTargetToMeasMsg`,
   `Papers.arxiv_2607_08521.twoWayMeasToTargetMsg`,
@@ -74,31 +73,29 @@ Association in Target Tracking"* (`arXiv:2607.08521v1`,
 
 ## Source correspondence
 
-`autosam_MPDA_V4.tex` (Section III.D, lines 766--982, and Section
-IV.A--B, lines 1003--1096):
-- **Theorem 1 (`\label{Theorem1}`, `\eqref{Eq:F}`, lines 772--963)**:
-  - Degenerate cases $X = 0 \lor Y = 0 \lor M = 0$, $Y = 1$, and $X M = 1$ (lines 791--801):
+`MPDA_Kuilong2025.tex` (Section III.D, lines 858--1089, and Section IV.A--B, lines 1112--1215):
+- **Theorem 1 (Eq. (17), lines 864--1055)**:
+  - Degenerate cases $X = 0 \lor Y = 0 \lor M = 0$, $Y = 1$, and $X M = 1$ (lines 883--895):
     `Papers.arxiv_2607_08521.mpda_convergence_of_isEmpty`,
     `Papers.arxiv_2607_08521.mpda_convergence_of_meas_eq_one`,
     `Papers.arxiv_2607_08521.mpda_convergence_of_target_mul_path_eq_one`.
   - Evidence extrema $\kappa_{m,\min}, \kappa_{m,\max}, \kappa_{c,\min}, \kappa_{c,\max},
-    \kappa_{e,\max}$ (lines 825--843), bounds $U_{\mathcal{T}}, U_{\mathcal{M}},
+    \kappa_{e,\max}$ (lines 917--935), bounds $U_{\mathcal{T}}, U_{\mathcal{M}},
     \bar{\kappa}^{\mathcal{M}}, \bar{\kappa}^{\mathcal{T}}, L_{\mathcal{T}}, L_{\mathcal{M}}$, and
     two-step absorption into $\hat{\Omega} = \Omega_{\mathcal{M}} \times \Omega_{\mathcal{T}}$
-    (lines 855--919): `Papers.arxiv_2607_08521.mpdaInvariantBox`,
+    (lines 947--1010): `Papers.arxiv_2607_08521.mpdaInvariantBox`,
     `Papers.arxiv_2607_08521.mpda_iterate_two_mem_invariantBox`,
     `Papers.arxiv_2607_08521.mpda_combinedUpdate_mapsTo_invariantBox`.
-  - Synchronous contraction factor $\alpha_{\mathrm{sync}}$ (lines 929--948) and global
+  - Synchronous contraction factor $\alpha_{\mathrm{sync}}$ (lines 1021--1040) and global
     convergence theorem: `Papers.arxiv_2607_08521.mpdaSyncContractionFactor`,
     `Papers.arxiv_2607_08521.mpda_bp_global_convergence`.
-- **Remark 1 (`lines 968--981`)**:
-  - Reduction of MPDA beliefs `\eqref{Eq:belief}` and BP updates to two-way DA when $M = 1$:
+- **Remark 1 (`lines 1060--1089`)**:
+  - Reduction of MPDA beliefs Eq. (11) and BP updates to two-way DA when $M = 1$:
     `Papers.arxiv_2607_08521.twoWayAssocPotential`,
     `Papers.arxiv_2607_08521.mpdaBelief_eq_twoWayDA`,
     `Papers.arxiv_2607_08521.twoWayTargetToMeasMsg_update_eq`,
     `Papers.arxiv_2607_08521.twoWayMeasToTargetMsg_update_eq`.
-- **Section IV.A--B (`\label{Sec:model}`, `\eqref{Eq:SimulationEvidenceMessages}`,
-  `lines 1027--1093`)**:
+- **Section IV.A--B (Eq. (19), `lines 1136--1202`)**:
   - OTHR surveillance volume $V_k = 500 \times 0.24 \times 0.273$ and fixed simulation evidence
     messages $\overline{\mu}_{\mathcal{E}_k}^{i,j,\tau} = p_d^\tau \ell_{\tau,k}^{i,j} /
     (\lambda V_k)$, $\overline{\mu}_{\mathcal{E}_k}^{i,0,\tau} = 1 - p_d^\tau$,
@@ -112,7 +109,7 @@ IV.A--B, lines 1003--1096):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped BigOperators
@@ -140,8 +137,8 @@ theorem mpda_convergence_of_isEmpty {X Y M : ℕ} [IsEmpty (MPDAIndex X Y M)]
   rw [show mpdaIterate μE μM₀ μT₀ = fun _ ↦ z₁ from funext fun _ ↦ hsub _ _]
   exact tendsto_const_nhds
 
-/-- When $Y = 1$, the sum over $j_1 \neq j$ in `\eqref{Eq:muTk}` is empty, so
-`mpdaTargetUpdate μE μM (i, j, τ) = 1 / μE.missed i τ` is constant (`lines 791--795`). -/
+/-- When $Y = 1$, the sum over $j_1 \neq j$ in Eq. (9) is empty, so
+`mpdaTargetUpdate μE μM (i, j, τ) = 1 / μE.missed i τ` is constant (`lines 883--888`). -/
 theorem mpdaTargetUpdate_of_meas_eq_one {X M : ℕ} (μE : MPDAEvidenceMessages X 1 M)
     (μM : MPDAMessageVec X 1 M) (i : Fin X) (j : Fin 1) (τ : Fin M) :
     mpdaTargetUpdate μE μM (i, j, τ) = 1 / μE.missed i τ := by
@@ -152,7 +149,7 @@ theorem mpdaTargetUpdate_of_meas_eq_one {X M : ℕ} (μE : MPDAEvidenceMessages 
   rw [herase]
   simp
 
-/-- Two-step stabilization and global convergence when $Y = 1$ (`lines 791--799`). -/
+/-- Two-step stabilization and global convergence when $Y = 1$ (`lines 883--891`). -/
 theorem mpda_convergence_of_meas_eq_one {X M : ℕ} (μE : MPDAEvidenceMessages X 1 M) :
     ∃! z_star ∈ Metric.PosOrthant (MPDAIndex X 1 M ⊕ MPDAIndex X 1 M),
       mpdaCombinedUpdate μE z_star = z_star ∧
@@ -200,8 +197,8 @@ theorem mpda_convergence_of_meas_eq_one {X M : ℕ} (μE : MPDAEvidenceMessages 
       rw [show 2 + (k + 1) = (2 + k) + 1 by omega, mpdaIterate_succ, ih (by omega), hz_fix]
   refine ⟨hstab, tendsto_atTop_of_eventually_const (i₀ := 2) hstab⟩
 
-/-- When $X = 1$ and $M = 1$, the sum over $(i_1, \tau_1) \neq (i, \tau)$ in `\eqref{Eq:muMk}` is
-empty, so `mpdaMeasUpdate μE μT (i, j, τ) = 1 / μE.clutter j` is constant (`lines 799--801`). -/
+/-- When $X = 1$ and $M = 1$, the sum over $(i_1, \tau_1) \neq (i, \tau)$ in Eq. (10) is
+empty, so `mpdaMeasUpdate μE μT (i, j, τ) = 1 / μE.clutter j` is constant (`lines 891--893`). -/
 theorem mpdaMeasUpdate_of_target_mul_path_eq_one {Y : ℕ} (μE : MPDAEvidenceMessages 1 Y 1)
     (μT : MPDAMessageVec 1 Y 1) (i : Fin 1) (j : Fin Y) (τ : Fin 1) :
     mpdaMeasUpdate μE μT (i, j, τ) = 1 / μE.clutter j := by
@@ -212,7 +209,7 @@ theorem mpdaMeasUpdate_of_target_mul_path_eq_one {Y : ℕ} (μE : MPDAEvidenceMe
   rw [herase]
   simp
 
-/-- Two-step stabilization and global convergence when $X M = 1$ (`lines 799--801`). -/
+/-- Two-step stabilization and global convergence when $X M = 1$ (`lines 891--893`). -/
 theorem mpda_convergence_of_target_mul_path_eq_one {X Y M : ℕ} (hXM : X * M = 1)
     (μE : MPDAEvidenceMessages X Y M) :
     ∃! z_star ∈ Metric.PosOrthant (MPDAIndex X Y M ⊕ MPDAIndex X Y M),
@@ -269,7 +266,8 @@ end DegenerateCases
 section InvariantCompactBox
 
 /-- Minimum missed-detection evidence $\kappa_{m,\min} = \min_{i,\tau}
-\overline{\mu}_{\mathcal{E}}^{i,0,\tau}$ (`line 828`). -/
+\overline{\mu}_{\mathcal{E}}^{i,0,\tau}$ (`line 920`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaKappaMMin {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) : ℝ :=
   ⨅ p : Fin X × Fin M, μE.missed p.1 p.2
 
@@ -278,7 +276,8 @@ lemma mpdaKappaMMin_def {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) :
   rfl
 
 /-- Maximum missed-detection evidence $\kappa_{m,\max} = \max_{i,\tau}
-\overline{\mu}_{\mathcal{E}}^{i,0,\tau}$ (`line 831`). -/
+\overline{\mu}_{\mathcal{E}}^{i,0,\tau}$ (`line 923`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaKappaMMax {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) : ℝ :=
   ⨆ p : Fin X × Fin M, μE.missed p.1 p.2
 
@@ -287,7 +286,8 @@ lemma mpdaKappaMMax_def {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) :
   rfl
 
 /-- Minimum clutter evidence $\kappa_{c,\min} = \min_j \overline{\mu}_{\mathcal{E}}^{0,j}$
-(`line 834`). -/
+(`line 926`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaKappaCMin {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) : ℝ :=
   ⨅ j : Fin Y, μE.clutter j
 
@@ -296,7 +296,8 @@ lemma mpdaKappaCMin_def {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) :
   rfl
 
 /-- Maximum clutter evidence $\kappa_{c,\max} = \max_j \overline{\mu}_{\mathcal{E}}^{0,j}$
-(`line 837`). -/
+(`line 929`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaKappaCMax {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) : ℝ :=
   ⨆ j : Fin Y, μE.clutter j
 
@@ -305,7 +306,8 @@ lemma mpdaKappaCMax_def {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) :
   rfl
 
 /-- Maximum target-association evidence $\kappa_{e,\max} = \max_{i,j,\tau}
-\overline{\mu}_{\mathcal{E}}^{i,j,\tau}$ (`line 840`). -/
+\overline{\mu}_{\mathcal{E}}^{i,j,\tau}$ (`line 932`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaKappaEMax {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) : ℝ :=
   ⨆ idx : MPDAIndex X Y M, μE.target idx.1 idx.2.1 idx.2.2
 
@@ -357,7 +359,8 @@ theorem le_mpdaKappaEMax {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M)
   le_ciSup (f := fun idx : MPDAIndex X Y M ↦ μE.target idx.1 idx.2.1 idx.2.2)
     (Finite.bddAbove_range _) (i, j, τ)
 
-/-- Upper box bound $U_{\mathcal{T}} = 1 / \kappa_{m,\min}$ (`line 857`). -/
+/-- Upper box bound $U_{\mathcal{T}} = 1 / \kappa_{m,\min}$ (`line 949`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaUpperT {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) : ℝ :=
   1 / mpdaKappaMMin μE
 
@@ -365,7 +368,8 @@ lemma mpdaUpperT_def {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) :
     mpdaUpperT μE = 1 / mpdaKappaMMin μE :=
   rfl
 
-/-- Upper box bound $U_{\mathcal{M}} = 1 / \kappa_{c,\min}$ (`line 861`). -/
+/-- Upper box bound $U_{\mathcal{M}} = 1 / \kappa_{c,\min}$ (`line 953`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaUpperM {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) : ℝ :=
   1 / mpdaKappaCMin μE
 
@@ -374,7 +378,8 @@ lemma mpdaUpperM_def {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) :
   rfl
 
 /-- Upper bound $\bar{\kappa}^{\mathcal{M}} = (\mathfrak{Y}_k - 1) \kappa_{e,\max}
-U_{\mathcal{M}} / \kappa_{m,\min}$ (`line 875`). -/
+U_{\mathcal{M}} / \kappa_{m,\min}$ (`line 967`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaCoeffBoundM {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) : ℝ :=
   ((Y - 1 : ℕ) : ℝ) * mpdaKappaEMax μE * mpdaUpperM μE / mpdaKappaMMin μE
 
@@ -384,7 +389,8 @@ lemma mpdaCoeffBoundM_def {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) :
   rfl
 
 /-- Upper bound $\bar{\kappa}^{\mathcal{T}} = (\mathfrak{X}_k \mathfrak{M}_k - 1)
-\kappa_{e,\max} U_{\mathcal{T}} / \kappa_{c,\min}$ (`line 893`). -/
+\kappa_{e,\max} U_{\mathcal{T}} / \kappa_{c,\min}$ (`line 985`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaCoeffBoundT {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) : ℝ :=
   ((X * M - 1 : ℕ) : ℝ) * mpdaKappaEMax μE * mpdaUpperT μE / mpdaKappaCMin μE
 
@@ -394,7 +400,8 @@ lemma mpdaCoeffBoundT_def {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) :
   rfl
 
 /-- Lower box bound $L_{\mathcal{T}} = 1 / (\kappa_{m,\max} (1 + \bar{\kappa}^{\mathcal{M}}))$
-(`line 881`). -/
+(`line 973`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaLowerT {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) : ℝ :=
   1 / (mpdaKappaMMax μE * (1 + mpdaCoeffBoundM μE))
 
@@ -403,7 +410,8 @@ lemma mpdaLowerT_def {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) :
   rfl
 
 /-- Lower box bound $L_{\mathcal{M}} = 1 / (\kappa_{c,\max} (1 + \bar{\kappa}^{\mathcal{T}}))$
-(`line 899`). -/
+(`line 991`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaLowerM {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) : ℝ :=
   1 / (mpdaKappaCMax μE * (1 + mpdaCoeffBoundT μE))
 
@@ -456,19 +464,22 @@ theorem mpdaLowerM_pos_and_lt_upperM {X Y M : ℕ} (hY : 2 ≤ Y) (hXM : 2 ≤ X
   exact ⟨one_div_pos.mpr (hc_min.trans hden_lt), one_div_lt_one_div_of_lt hc_min hden_lt⟩
 
 /-- Compact coordinate box $\Omega_{\mathcal{T}} = [L_{\mathcal{T}}, U_{\mathcal{T}}]^t$
-(`line 886`). -/
+(`line 978`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev mpdaBoxT {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) :
     Set (MPDAMessageVec X Y M) :=
   mpdaMessageBox X Y M (mpdaLowerT μE) (mpdaUpperT μE)
 
 /-- Compact coordinate box $\Omega_{\mathcal{M}} = [L_{\mathcal{M}}, U_{\mathcal{M}}]^t$
-(`line 904`). -/
+(`line 996`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev mpdaBoxM {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) :
     Set (MPDAMessageVec X Y M) :=
   mpdaMessageBox X Y M (mpdaLowerM μE) (mpdaUpperM μE)
 
 /-- Positively invariant product box $\hat{\Omega} = \Omega_{\mathcal{M}} \times
-\Omega_{\mathcal{T}}$ (`line 914`). -/
+\Omega_{\mathcal{T}}$ (`line 1006`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev mpdaInvariantBox {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) :
     Set (MPDAIndex X Y M ⊕ MPDAIndex X Y M → ℝ) :=
   Metric.sumElimBox (mpdaBoxM μE) (mpdaBoxT μE)
@@ -604,7 +615,7 @@ private lemma mpdaMeasUpdate_mem_boxM {X Y M : ℕ} (hY : 2 ≤ Y) (hXM : 2 ≤ 
   rw [mpdaMeasUpdate_eq_canonical_frac, mpdaLowerM_def, div_div]
   exact one_div_le_one_div_of_le (by positivity) hden_le
 
-/-- Positive invariance $\boldsymbol{F}(\hat{\Omega}) \subseteq \hat{\Omega}$ (`line 914`). -/
+/-- Positive invariance $\boldsymbol{F}(\hat{\Omega}) \subseteq \hat{\Omega}$ (`line 1006`). -/
 theorem mpda_combinedUpdate_mapsTo_invariantBox {X Y M : ℕ} (hY : 2 ≤ Y) (hXM : 2 ≤ X * M)
     (μE : MPDAEvidenceMessages X Y M) :
     Set.MapsTo (mpdaCombinedUpdate μE) (mpdaInvariantBox μE) (mpdaInvariantBox μE) := by
@@ -619,7 +630,7 @@ theorem mpda_combinedUpdate_mapsTo_invariantBox {X Y M : ℕ} (hY : 2 ≤ Y) (hX
     mpdaTargetUpdate_mem_boxT hY hXM μE
       (fun k ↦ hL_M.le.trans (hzM k).1) (fun k ↦ (hzM k).2)⟩
 
-/-- Two-step absorption (`lines 855--906`): $\boldsymbol{\mu}^{(2)} \in \hat{\Omega}$ for any
+/-- Two-step absorption (`lines 947--997`): $\boldsymbol{\mu}^{(2)} \in \hat{\Omega}$ for any
 positive initialization
 $(\boldsymbol{\mu}^{\mathcal{M},(0)}, \boldsymbol{\mu}^{\mathcal{T},(0)})$. -/
 theorem mpda_iterate_two_mem_invariantBox {X Y M : ℕ} (hY : 2 ≤ Y) (hXM : 2 ≤ X * M)
@@ -645,7 +656,8 @@ section GlobalConvergence
 
 /-- Synchronous contraction factor $\alpha_{\mathrm{sync}} =
 \max\{\alpha(\bar{L}_{\mathcal{M}}, C_{\mathcal{M}}^*),
-\alpha(\bar{L}_{\mathcal{T}}, C_{\mathcal{T}}^*)\}$ (`line 945`). -/
+\alpha(\bar{L}_{\mathcal{T}}, C_{\mathcal{T}}^*)\}$ (`line 1037`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaSyncContractionFactor {X Y M : ℕ} (μE : MPDAEvidenceMessages X Y M) : ℝ :=
   max
     (mpdaContractionFactor (mpdaUpperM μE / mpdaLowerM μE) (mpdaSupCoeffM μE (mpdaUpperM μE)))
@@ -659,7 +671,7 @@ lemma mpdaSyncContractionFactor_def {X Y M : ℕ} (μE : MPDAEvidenceMessages X 
           (mpdaSupCoeffT μE (mpdaUpperT μE))) :=
   rfl
 
-/-- Strict sub-unit bound $\alpha_{\mathrm{sync}} \in [0, 1)$ (`line 947`). -/
+/-- Strict sub-unit bound $\alpha_{\mathrm{sync}} \in [0, 1)$ (`line 1039`). -/
 theorem mpdaSyncContractionFactor_mem_Ico {X Y M : ℕ} (hY : 2 ≤ Y) (hXM : 2 ≤ X * M)
     (μE : MPDAEvidenceMessages X Y M) :
     mpdaSyncContractionFactor μE ∈ Set.Ico (0 : ℝ) 1 := by
@@ -669,7 +681,7 @@ theorem mpdaSyncContractionFactor_mem_Ico {X Y M : ℕ} (hY : 2 ≤ Y) (hXM : 2 
   exact ⟨le_trans hαM.1 (le_max_left _ _), max_lt hαM.2 hαT.2⟩
 
 /-- Contraction of $\boldsymbol{F}$ on $\hat{\Omega}$ in the product logarithmic metric
-(`\eqref{Eq:F}`, `lines 929--948`). -/
+(Eq. (17), `lines 1021--1040`). -/
 theorem mpda_combinedUpdate_contraction_on_invariantBox {X Y M : ℕ} (hY : 2 ≤ Y) (hXM : 2 ≤ X * M)
     (μE : MPDAEvidenceMessages X Y M)
     {z z' : MPDAIndex X Y M ⊕ MPDAIndex X Y M → ℝ}
@@ -784,7 +796,7 @@ private theorem mpda_convergence_of_nondegenerate {X Y M : ℕ} (hY : 2 ≤ Y) (
   exact (hconv_all (Sum.elim μM₀ μT₀)
     (Metric.sumElim_mem_posOrthant_iff.mpr ⟨hμM₀, hμT₀⟩)).1
 
-/-- **Theorem 1** (`\label{Theorem1}`, `lines 772--963`): for all dimensions
+/-- **Theorem 1** (`lines 864--1055`): for all dimensions
 $X, Y, M \in \mathbb{N}$ and any strictly positive evidence messages
 $\boldsymbol{\mu}_{\mathcal{E}}$, the synchronous BP operator $\boldsymbol{F}$ admits a unique
 fixed point $\boldsymbol{\mu}^* \in \mathcal{X} \times \mathcal{X}$ such that, for every
@@ -793,7 +805,7 @@ initialization $(\boldsymbol{\mu}^{\mathcal{M},(0)}, \boldsymbol{\mu}^{\mathcal{
 1. the synchronous BP iterates $\boldsymbol{\mu}^{(n)}$ converge to $\boldsymbol{\mu}^*$,
 2. the logarithmic distance $d_{\max}(\boldsymbol{\mu}^{(n)}, \boldsymbol{\mu}^*)$ converges
    to $0$,
-3. the approximate marginal association beliefs $b_A(a_k^{i,j,\tau} = 1)$ (`\eqref{Eq:belief}`)
+3. the approximate marginal association beliefs $b_A(a_k^{i,j,\tau} = 1)$ (Eq. (11))
    converge to the fixed-point beliefs at every index $(i, j, \tau)$, and
 4. Algorithm 1 terminates in finitely many iterations for every tolerance
    $\delta > 0$. -/
@@ -871,7 +883,8 @@ section Remark1AndSimulationModel
 
 /-- Two-way DA association potential $\psi_i(j) = \overline{\mu}_{\mathcal{E}}^{i,j,1} /
 (\overline{\mu}_{\mathcal{E}}^{i,0,1} \overline{\mu}_{\mathcal{E}}^{0,j})$ for $M = 1$
-(`Remark 1`, `lines 975--980`). -/
+(`Remark 1`, `lines 1077--1083`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def twoWayAssocPotential {X Y : ℕ} (μE : MPDAEvidenceMessages X Y 1)
     (i : Fin X) (j : Fin Y) : ℝ :=
   μE.target i j 0 / (μE.missed i 0 * μE.clutter j)
@@ -886,30 +899,32 @@ theorem twoWayAssocPotential_pos {X Y : ℕ} (μE : MPDAEvidenceMessages X Y 1)
   div_pos (μE.targetPos i j 0) (mul_pos (μE.missedPos i 0) (μE.clutterPos j))
 
 /-- Rescaled target-to-measurement message $\nu_{\mathcal{T}}^{i,j} =
-\overline{\mu}_{\mathcal{E}}^{0,j} \overline{\mu}_{\mathcal{T}}^{i,j,1}$ for $M = 1$
+\overline{\mu}_{\mathcal{E}}^{i,0,1} \overline{\mu}_{\mathcal{T}}^{i,j,1}$ for $M = 1$
 (`Remark 1`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def twoWayTargetToMeasMsg {X Y : ℕ} (μE : MPDAEvidenceMessages X Y 1)
     (μT : MPDAMessageVec X Y 1) (i : Fin X) (j : Fin Y) : ℝ :=
-  μE.clutter j * μT (i, j, 0)
+  μE.missed i 0 * μT (i, j, 0)
 
 lemma twoWayTargetToMeasMsg_def {X Y : ℕ} (μE : MPDAEvidenceMessages X Y 1)
     (μT : MPDAMessageVec X Y 1) (i : Fin X) (j : Fin Y) :
-    twoWayTargetToMeasMsg μE μT i j = μE.clutter j * μT (i, j, 0) :=
+    twoWayTargetToMeasMsg μE μT i j = μE.missed i 0 * μT (i, j, 0) :=
   rfl
 
 /-- Rescaled measurement-to-target message $\nu_{\mathcal{M}}^{i,j} =
-\overline{\mu}_{\mathcal{E}}^{i,0,1} \overline{\mu}_{\mathcal{M}}^{i,j,1}$ for $M = 1$
+\overline{\mu}_{\mathcal{E}}^{0,j} \overline{\mu}_{\mathcal{M}}^{i,j,1}$ for $M = 1$
 (`Remark 1`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def twoWayMeasToTargetMsg {X Y : ℕ} (μE : MPDAEvidenceMessages X Y 1)
     (μM : MPDAMessageVec X Y 1) (i : Fin X) (j : Fin Y) : ℝ :=
-  μE.missed i 0 * μM (i, j, 0)
+  μE.clutter j * μM (i, j, 0)
 
 lemma twoWayMeasToTargetMsg_def {X Y : ℕ} (μE : MPDAEvidenceMessages X Y 1)
     (μM : MPDAMessageVec X Y 1) (i : Fin X) (j : Fin Y) :
-    twoWayMeasToTargetMsg μE μM i j = μE.missed i 0 * μM (i, j, 0) :=
+    twoWayMeasToTargetMsg μE μM i j = μE.clutter j * μM (i, j, 0) :=
   rfl
 
-/-- **Remark 1, Belief Identity** (`lines 971--981`): for $M = 1$, `\eqref{Eq:belief}` coincides
+/-- **Remark 1, Belief Identity** (`lines 1072--1084`): for $M = 1$, Eq. (11) coincides
 identically with the two-way data association marginal posterior. -/
 theorem mpdaBelief_eq_twoWayDA {X Y : ℕ} (μE : MPDAEvidenceMessages X Y 1)
     (μT μM : MPDAMessageVec X Y 1) (i : Fin X) (j : Fin Y) :
@@ -928,20 +943,18 @@ theorem mpdaBelief_eq_twoWayDA {X Y : ℕ} (μE : MPDAEvidenceMessages X Y 1)
     field_simp
   rw [mpdaBelief_def, hw]
 
-/-- **Remark 1, Target-to-Measurement Message Identity** (`lines 971--981`): for $M = 1$,
-`twoWayTargetToMeasMsg` satisfies the two-way DA sum-product update equation. -/
+/-- **Remark 1, Target-to-Measurement Message Identity** (`lines 1072--1084`): for $M = 1$,
+`twoWayTargetToMeasMsg` satisfies the canonical two-way DA sum-product update equation parametrized
+solely by `twoWayAssocPotential`. -/
 theorem twoWayTargetToMeasMsg_update_eq {X Y : ℕ} (μE : MPDAEvidenceMessages X Y 1)
     (μM : MPDAMessageVec X Y 1) (i : Fin X) (j : Fin Y) :
     twoWayTargetToMeasMsg μE (mpdaTargetUpdate μE μM) i j =
-      (μE.clutter j / μE.missed i 0) /
-        (1 + ∑ j₁ ∈ Finset.univ.erase j,
-          (μE.clutter j₁ / μE.missed i 0) * twoWayAssocPotential μE i j₁ *
-            twoWayMeasToTargetMsg μE μM i j₁) := by
+      1 / (1 + ∑ j₁ ∈ Finset.univ.erase j,
+        twoWayAssocPotential μE i j₁ * twoWayMeasToTargetMsg μE μM i j₁) := by
   have hm : μE.missed i 0 ≠ 0 := (μE.missedPos i 0).ne'
   have hterm :
       (∑ j₁ ∈ Finset.univ.erase j,
-        (μE.clutter j₁ / μE.missed i 0) * twoWayAssocPotential μE i j₁ *
-          twoWayMeasToTargetMsg μE μM i j₁) =
+        twoWayAssocPotential μE i j₁ * twoWayMeasToTargetMsg μE μM i j₁) =
         (∑ j₁ ∈ Finset.univ.erase j, μE.target i j₁ 0 * μM (i, j₁, 0)) / μE.missed i 0 := by
     rw [Finset.sum_div]
     refine Finset.sum_congr rfl fun j₁ _ ↦ ?_
@@ -949,18 +962,16 @@ theorem twoWayTargetToMeasMsg_update_eq {X Y : ℕ} (μE : MPDAEvidenceMessages 
     rw [twoWayAssocPotential_def, twoWayMeasToTargetMsg_def]
     field_simp
   rw [twoWayTargetToMeasMsg_def, mpdaTargetUpdate_apply, hterm, one_add_div hm,
-    div_div_div_cancel_right₀ hm]
-  ring
+    one_div_div, mul_one_div]
 
-/-- **Remark 1, Measurement-to-Target Message Identity** (`lines 971--981`): for $M = 1$,
-`twoWayMeasToTargetMsg` satisfies the two-way DA sum-product update equation. -/
+/-- **Remark 1, Measurement-to-Target Message Identity** (`lines 1072--1084`): for $M = 1$,
+`twoWayMeasToTargetMsg` satisfies the canonical two-way DA sum-product update equation parametrized
+solely by `twoWayAssocPotential`. -/
 theorem twoWayMeasToTargetMsg_update_eq {X Y : ℕ} (μE : MPDAEvidenceMessages X Y 1)
     (μT : MPDAMessageVec X Y 1) (i : Fin X) (j : Fin Y) :
     twoWayMeasToTargetMsg μE (mpdaMeasUpdate μE μT) i j =
-      (μE.missed i 0 / μE.clutter j) /
-        (1 + ∑ i₁ ∈ Finset.univ.erase i,
-          (μE.missed i₁ 0 / μE.clutter j) * twoWayAssocPotential μE i₁ j *
-            twoWayTargetToMeasMsg μE μT i₁ j) := by
+      1 / (1 + ∑ i₁ ∈ Finset.univ.erase i,
+        twoWayAssocPotential μE i₁ j * twoWayTargetToMeasMsg μE μT i₁ j) := by
   have hc : μE.clutter j ≠ 0 := (μE.clutterPos j).ne'
   have herase :
       (∑ p ∈ Finset.univ.erase (i, (0 : Fin 1)), μE.target p.1 j p.2 * μT (p.1, j, p.2)) =
@@ -980,8 +991,7 @@ theorem twoWayMeasToTargetMsg_update_eq {X Y : ℕ} (μE : MPDAEvidenceMessages 
       rw [hp0]
   have hterm :
       (∑ i₁ ∈ Finset.univ.erase i,
-        (μE.missed i₁ 0 / μE.clutter j) * twoWayAssocPotential μE i₁ j *
-          twoWayTargetToMeasMsg μE μT i₁ j) =
+        twoWayAssocPotential μE i₁ j * twoWayTargetToMeasMsg μE μT i₁ j) =
         (∑ i₁ ∈ Finset.univ.erase i, μE.target i₁ j 0 * μT (i₁, j, 0)) / μE.clutter j := by
     rw [Finset.sum_div]
     refine Finset.sum_congr rfl fun i₁ _ ↦ ?_
@@ -989,11 +999,11 @@ theorem twoWayMeasToTargetMsg_update_eq {X Y : ℕ} (μE : MPDAEvidenceMessages 
     rw [twoWayAssocPotential_def, twoWayTargetToMeasMsg_def]
     field_simp
   rw [twoWayMeasToTargetMsg_def, mpdaMeasUpdate_apply, herase, hterm, one_add_div hc,
-    div_div_div_cancel_right₀ hc]
-  ring
+    div_div_eq_mul_div, one_mul, mul_one_div]
 
 /-- OTHR surveillance volume $V_k = 500\ \mathrm{km} \times 0.24\ \mathrm{km/s} \times
-0.273\ \mathrm{rad}$ (`Section IV.A`, `line 1027`). -/
+0.273\ \mathrm{rad}$ (`Section IV.A`, `line 1136`). -/
+@[expose, nolint defsWithUnderscore]
 def othrSurveillanceVolume : ℝ :=
   500 * 0.24 * 0.273
 
@@ -1004,9 +1014,10 @@ lemma othrSurveillanceVolume_def :
 theorem othrSurveillanceVolume_pos : 0 < othrSurveillanceVolume := by
   norm_num [othrSurveillanceVolume_def]
 
-/-- Fixed simulation evidence messages `\eqref{Eq:SimulationEvidenceMessages}` (`lines 1081--1093`)
+/-- Fixed simulation evidence messages (Eq. (19), `lines 1190--1202`)
 for detection probabilities $p_d^\tau \in (0, 1)$, predictive likelihoods $\ell_{\tau,k}^{i,j} > 0$,
 clutter density $\lambda > 0$, and surveillance volume $V_k > 0$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mpdaSimulationEvidence {X Y M : ℕ}
     (pd : Fin M → ℝ) (hpd : ∀ τ, pd τ ∈ Set.Ioo (0 : ℝ) 1)
     (lik : Fin X → Fin Y → Fin M → ℝ) (hlik : ∀ i j τ, 0 < lik i j τ)
@@ -1044,7 +1055,7 @@ lemma mpdaSimulationEvidence_clutter {X Y M : ℕ}
   rfl
 
 /-- Global convergence of the inner synchronous BP iterations for the Section IV OTHR simulation
-evidence model `\eqref{Eq:SimulationEvidenceMessages}` (`lines 1081--1096`). -/
+evidence model (Eq. (19), `lines 1190--1205`). -/
 theorem mpda_simulation_bp_converges {X Y M : ℕ}
     (pd : Fin M → ℝ) (hpd : ∀ τ, pd τ ∈ Set.Ioo (0 : ℝ) 1)
     (lik : Fin X → Fin Y → Fin M → ℝ) (hlik : ∀ i j τ, 0 < lik i j τ)

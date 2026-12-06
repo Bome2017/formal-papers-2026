@@ -60,10 +60,12 @@ informed neural networks* (`arXiv:2604.02601v1`) under standard Lean axioms, bui
 
 ## Source correspondence
 
-* Section 4.1, Theorem 4.1 (`\label{thm:strong-form}`, lines 28–48) and Appendix A.1,
-  lines 80–125 $\leftrightarrow$ `thm_strong_form_as_limit`, `thm_strong_form_as_diverges`,
-  `strongErrorCont`, `thm_strong_form_cont_as_limit`, `thm_strong_form_cont_as_diverges`,
-  `thm_strong_form_zero_crossing_cond`, `thm_strong_form_zero_crossing_cond_of_gaussian`.
+* Section 4.1, Theorem 4.1 (`Analysis.tex:28-48`) and Appendix A.1 (`Appendix.tex:80-125`)
+  $\leftrightarrow$ `thm_strong_form_as_limit`, `thm_strong_form_as_diverges`,
+  `thm_strong_form_printed_counterexample`, `strongErrorCont`, `thm_strong_form_cont_as_limit`,
+  `thm_strong_form_cont_as_diverges`, `thm_strong_form_zero_crossing_cond`,
+  `thm_strong_form_zero_crossing_cond_of_gaussian`,
+  `strongErrorCont_not_ae_continuousOn_of_rademacher`.
 -/
 
 public section
@@ -806,5 +808,210 @@ theorem thm_strong_form_nonvacuity :
   exact ⟨hindep, hident, hLp, hmean, hvar, hy0, hμE,
     thm_strong_form_zero_crossing_cond 1 one_ne_zero zero_lt_one zero_lt_one
       hindep hident hLp hmean hvar hy0 hμE⟩
+
+/-- Counterexample showing that the literal printed main-text limit expression `strongLimitPrinted`
+in Section 4.1 (`Analysis.tex:33`, Equation (4.2)) fails on the i.i.d. standard Gaussian space
+$(\Omega = \mathbb{N} \to \mathbb{R}, \mu = \bigotimes_{k=0}^\infty \mathcal{N}(0, 1))$ with
+$x_0 = \lambda = T = \sigma = 1$, even though all hypotheses of Theorem 4.1 hold. -/
+theorem thm_strong_form_printed_counterexample :
+    let μ : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ ↦ gaussianReal 0 1)
+    let ε : ℕ → (ℕ → ℝ) → ℝ := fun i ω ↦ ω i
+    iIndepFun ε μ ∧ (∀ i, IdentDistrib (ε i) (ε 0) μ μ) ∧ MemLp (ε 0) 2 μ ∧
+    (∫ ω, ε 0 ω ∂μ = 0) ∧ (∫ ω, (ε 0 ω) ^ 2 ∂μ = (1 : ℝ) ^ 2) ∧
+    ¬ (∀ᵐ ω ∂μ, Tendsto
+      (fun K : ℕ ↦ ((1 : ℝ) / (K : ℝ)) *
+        (thetaStrongStar K ((1 : ℝ) / (K : ℝ))
+          (noisyLinearSample 1 1 ((1 : ℝ) / (K : ℝ)) (ε · ω)) - 1))
+      atTop (𝓝 (strongLimitPrinted 1 1 1 1))) := by
+  dsimp only
+  set μ : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ ↦ gaussianReal 0 1)
+  set ε : ℕ → (ℕ → ℝ) → ℝ := fun i ω ↦ ω i
+  have hindep : iIndepFun ε μ :=
+    iIndepFun_infinitePi (X := fun _ : ℕ ↦ (id : ℝ → ℝ)) (fun _ ↦ measurable_id)
+  have hlaw_i : ∀ i : ℕ, Measure.map (ε i) μ = gaussianReal 0 1 := fun i ↦
+    (measurePreserving_eval_infinitePi (μ := fun _ : ℕ ↦ gaussianReal 0 1) i).map_eq
+  have hident : ∀ i, IdentDistrib (ε i) (ε 0) μ μ := fun i ↦
+    ⟨(measurable_pi_apply i).aemeasurable, (measurable_pi_apply 0).aemeasurable,
+      by rw [hlaw_i i, hlaw_i 0]⟩
+  have hlaw0 : Measure.map (ε 0) μ = gaussianReal 0 ⟨(1 : ℝ) ^ 2, sq_nonneg 1⟩ := by
+    have hv1 : (⟨(1 : ℝ) ^ 2, sq_nonneg 1⟩ : ℝ≥0) = 1 := by ext; simp
+    rw [hv1]; exact hlaw_i 0
+  obtain ⟨hLp, hmean, hvar⟩ := gaussianReal_moments (measurable_pi_apply 0).aemeasurable hlaw0
+  refine ⟨hindep, hident, hLp, hmean, hvar, fun hprinted ↦ ?_⟩
+  have htrue := thm_strong_form_as_limit 1 one_ne_zero zero_lt_one zero_lt_one
+    hindep hident hLp hmean hvar
+  have : IsProbabilityMeasure μ := hindep.isProbabilityMeasure
+  obtain ⟨ω, hω_true, hω_printed⟩ := (htrue.and hprinted).exists
+  exact strongLimitTrue_ne_strongLimitPrinted_counterexample
+    (tendsto_nhds_unique hω_true hω_printed)
+
+/-- Counterexample showing that without the almost-sure non-degeneracy hypothesis
+`∀ᵐ ω ∂μ, x₀ + ε 0 ω ≠ 0`, the continuous extension `strongErrorCont` need not be almost surely
+continuous on $(0, T]$ even when all standing i.i.d. zero-mean unit-variance hypotheses of
+Theorem 4.1 hold: for i.i.d. symmetric Rademacher noise $\varepsilon_k \in \{-1, 1\}$ with
+$x_0 = \lambda = T = \sigma = 1$, `strongErrorCont` has a jump discontinuity at $t = 1$ on the
+event $\{\varepsilon_0 = \varepsilon_1 = \varepsilon_2 = -1\}$ of probability $1/8$. -/
+theorem strongErrorCont_not_ae_continuousOn_of_rademacher :
+    let ν : Measure ℝ :=
+      (2⁻¹ : ℝ≥0∞) • Measure.dirac (-1 : ℝ) + (2⁻¹ : ℝ≥0∞) • Measure.dirac (1 : ℝ)
+    let μ : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ ↦ ν)
+    let ε : ℕ → (ℕ → ℝ) → ℝ := fun i ω ↦ ω i
+    IsProbabilityMeasure μ ∧ iIndepFun ε μ ∧ (∀ i, IdentDistrib (ε i) (ε 0) μ μ) ∧
+    MemLp (ε 0) 2 μ ∧ (∫ ω, ε 0 ω ∂μ = 0) ∧ (∫ ω, (ε 0 ω) ^ 2 ∂μ = (1 : ℝ) ^ 2) ∧
+    ¬ (∀ᵐ ω ∂μ, ContinuousOn (fun s ↦ strongErrorCont 1 1 1 1 ε s ω) (Set.Ioc 0 1)) := by
+  dsimp only
+  let ν : Measure ℝ :=
+    (2⁻¹ : ℝ≥0∞) • Measure.dirac (-1 : ℝ) + (2⁻¹ : ℝ≥0∞) • Measure.dirac (1 : ℝ)
+  have hν_prob : IsProbabilityMeasure ν := by
+    refine ⟨?_⟩
+    simp only [ν, add_apply, smul_apply, smul_eq_mul, measure_univ, mul_one]
+    exact ENNReal.inv_two_add_inv_two
+  let μ : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ ↦ ν)
+  let ε : ℕ → (ℕ → ℝ) → ℝ := fun i ω ↦ ω i
+  have hμ_prob : IsProbabilityMeasure μ := inferInstance
+  have hindep : iIndepFun ε μ :=
+    iIndepFun_infinitePi (X := fun _ : ℕ ↦ (id : ℝ → ℝ)) (fun _ ↦ measurable_id)
+  have hlaw_i : ∀ i : ℕ, Measure.map (ε i) μ = ν := fun i ↦
+    (measurePreserving_eval_infinitePi (μ := fun _ : ℕ ↦ ν) i).map_eq
+  have hident : ∀ i, IdentDistrib (ε i) (ε 0) μ μ := fun i ↦
+    ⟨(measurable_pi_apply i).aemeasurable, (measurable_pi_apply 0).aemeasurable,
+      by rw [hlaw_i i, hlaw_i 0]⟩
+  have hint_sq_ν : Integrable (fun x : ℝ ↦ x ^ 2) ν := by
+    refine Integrable.add_measure ?_ ?_ <;>
+      exact (integrable_dirac eNorm_lt_top).smul_measure (by simp)
+  have hLp_ν : MemLp (id : ℝ → ℝ) 2 ν :=
+    (memLp_two_iff_integrable_sq aestronglyMeasurable_id).mpr hint_sq_ν
+  have hLp : MemLp (ε 0) 2 μ := by
+    have hmap : MemLp (id : ℝ → ℝ) 2 (Measure.map (ε 0) μ) := by rw [hlaw_i 0]; exact hLp_ν
+    exact (memLp_map_measure_iff hmap.aestronglyMeasurable
+      (measurable_pi_apply 0).aemeasurable).mp hmap
+  have hmean : ∫ ω, ε 0 ω ∂μ = 0 := by
+    have h1 : ∫ ω, ε 0 ω ∂μ = ∫ x : ℝ, id x ∂ν := by
+      rw [← hlaw_i 0]
+      exact (integral_map (μ := μ) (φ := ε 0)
+        (measurable_pi_apply (X := fun _ : ℕ ↦ ℝ) 0).aemeasurable
+        aestronglyMeasurable_id).symm
+    rw [h1]
+    dsimp only [ν]
+    rw [integral_add_measure
+        ((integrable_dirac eNorm_lt_top).smul_measure (by simp))
+        ((integrable_dirac eNorm_lt_top).smul_measure (by simp)),
+      integral_smul_measure, integral_smul_measure, integral_dirac, integral_dirac]
+    norm_num
+  have hvar : ∫ ω, (ε 0 ω) ^ 2 ∂μ = (1 : ℝ) ^ 2 := by
+    have h1 : ∫ ω, (ε 0 ω) ^ 2 ∂μ = ∫ x : ℝ, x ^ 2 ∂ν := by
+      rw [← hlaw_i 0]
+      exact (integral_map (μ := μ) (φ := ε 0)
+        (measurable_pi_apply (X := fun _ : ℕ ↦ ℝ) 0).aemeasurable
+        (continuous_pow 2).aestronglyMeasurable).symm
+    rw [h1]
+    dsimp only [ν]
+    rw [integral_add_measure
+        ((integrable_dirac eNorm_lt_top).smul_measure (by simp))
+        ((integrable_dirac eNorm_lt_top).smul_measure (by simp)),
+      integral_smul_measure, integral_smul_measure, integral_dirac, integral_dirac]
+    norm_num
+  refine ⟨hμ_prob, hindep, hident, hLp, hmean, hvar, fun hcont_ae ↦ ?_⟩
+  let S : Finset ℕ := {0, 1, 2}
+  let B : ℕ → Set ℝ := fun _ ↦ ({-1} : Set ℝ)
+  let cyl : Set (ℕ → ℝ) := Set.pi (S : Set ℕ) B
+  have hmeas_B : ∀ i ∈ S, MeasurableSet (B i) := fun _ _ ↦ measurableSet_singleton (-1)
+  have hν_neg1 : ν ({-1} : Set ℝ) = (2⁻¹ : ℝ≥0∞) := by
+    have hne : (-1 : ℝ) ≠ 1 := by norm_num
+    simp [ν, hne]
+  have hcyl_meas : μ cyl = (2⁻¹ : ℝ≥0∞) * (2⁻¹ : ℝ≥0∞) * (2⁻¹ : ℝ≥0∞) := by
+    dsimp only [μ, cyl]
+    rw [Measure.infinitePi_pi _ hmeas_B]
+    simp [S, B, hν_neg1]; ring
+  have hcyl_ne : μ cyl ≠ 0 := by rw [hcyl_meas]; simp
+  have hcont_on_cyl : ∃ ω ∈ cyl,
+      ContinuousOn (fun s ↦ strongErrorCont 1 1 1 1 ε s ω) (Set.Ioc 0 1) := by
+    by_contra hnone
+    push Not at hnone
+    have hsub : cyl ⊆ {ω | ¬ ContinuousOn (fun s ↦ strongErrorCont 1 1 1 1 ε s ω) (Set.Ioc 0 1)} :=
+      fun ω hω ↦ hnone ω hω
+    exact hcyl_ne (measure_mono_null hsub (ae_iff.mp hcont_ae))
+  obtain ⟨ω, hω_cyl, hω_cont⟩ := hcont_on_cyl
+  have h0 : ω 0 = -1 := by simpa [cyl, S, B] using hω_cyl 0 (by simp [S])
+  have h1 : ω 1 = -1 := by simpa [cyl, S, B] using hω_cyl 1 (by simp [S])
+  have h2 : ω 2 = -1 := by simpa [cyl, S, B] using hω_cyl 2 (by simp [S])
+  set a : ℕ → ℝ := fun N ↦ strongObsNormSq 1 1 (1 / (N : ℝ)) 1 (stdNoise 1 (ε · ω)) N
+  set g : ℕ → ℝ := fun N ↦ strongNoiseCrossTerm 1 1 (1 / (N : ℝ)) 1 (stdNoise 1 (ε · ω)) N
+  have ha1 : a 1 = 0 := by
+    simp [a, strongObsNormSq_def, stdNoise_def, linearTraj_def, ε, h0]
+  have hg1 : g 1 = 0 := by
+    simp [g, strongNoiseCrossTerm_def, stdNoise_def, linearTraj_def, ε, h0]
+  have ha2 : a 2 = (Real.exp (1 / 2) - 1) ^ 2 := by
+    simp [a, strongObsNormSq_def, Finset.sum_range_succ, stdNoise_def, linearTraj_def, ε, h0, h1]
+    ring
+  have hg2 : g 2 = (Real.exp (1 / 2) - 1) ^ 2 := by
+    simp [g, strongNoiseCrossTerm_def, Finset.sum_range_succ, stdNoise_def, linearTraj_def, ε,
+      h0, h1, h2]
+    ring
+  have ha2_pos : 0 < a 2 := by
+    rw [ha2]
+    exact sq_pos_of_pos (sub_pos.mpr (Real.one_lt_exp_iff.mpr (by norm_num)))
+  have hval1 : strongErrorCont 1 1 1 1 ε 1 ω = Real.exp 1 - 2 := by
+    have hy1 : strongInterpObsNormSq 1 1 1 1 ε 1 ω = 0 := by
+      unfold strongInterpObsNormSq
+      have hdiv1 : (1 : ℝ) = 1 / ((1 : ℕ) : ℝ) := by norm_num
+      conv_lhs => arg 3; rw [hdiv1]
+      exact (piecewiseLinearSeqInterp_div_natCast zero_lt_one a 1).trans ha1
+    rw [strongErrorCont_def, hy1, mul_zero, div_zero, mul_zero, add_zero, eulerTruncationError_def]
+    simp; ring
+  have heq_Ioo : ∀ s ∈ Set.Ioo (1 / 2 : ℝ) 1,
+      strongErrorCont 1 1 1 1 ε s ω = eulerTruncationError 1 s + 1 / s := by
+    intro s hs
+    have hs_mem : s ∈ Set.Ioc ((1 : ℝ) / ((1 + 1 : ℕ) : ℝ)) ((1 : ℝ) / ((1 : ℕ) : ℝ)) := by
+      norm_num; exact ⟨hs.1, hs.2.le⟩
+    have hy_eq : strongInterpObsNormSq 1 1 1 1 ε s ω =
+        ((1 - s) / (1 - 1 / 2)) * a 2 := by
+      unfold strongInterpObsNormSq
+      rw [piecewiseLinearSeqInterp_eq_affine_of_mem_Ioc _ zero_lt_one one_pos hs_mem]
+      change seqInterpAffine 1 a 1 s = _
+      unfold seqInterpAffine
+      rw [ha1]; norm_num
+    have hg_eq : strongInterpNoiseCross 1 1 1 1 ε s ω =
+        ((1 - s) / (1 - 1 / 2)) * g 2 := by
+      unfold strongInterpNoiseCross
+      rw [piecewiseLinearSeqInterp_eq_affine_of_mem_Ioc _ zero_lt_one one_pos hs_mem]
+      change seqInterpAffine 1 g 1 s = _
+      unfold seqInterpAffine
+      rw [hg1]; norm_num
+    have h1s : 1 - s ≠ 0 := (sub_pos.mpr hs.2).ne'
+    have hs_ne : s ≠ 0 := (lt_trans (by norm_num) hs.1).ne'
+    have hexp_ne : Real.exp (1 / 2 : ℝ) - 1 ≠ 0 :=
+      (sub_pos.mpr (Real.one_lt_exp_iff.mpr (by norm_num))).ne'
+    rw [strongErrorCont_def, hy_eq, hg_eq, one_mul, hg2, ha2]
+    field_simp [h1s, hs_ne, hexp_ne]
+  have hlim_rhs : Tendsto (fun s : ℝ ↦ eulerTruncationError 1 s + 1 / s)
+      (𝓝[Set.Ioo (1 / 2 : ℝ) 1] 1) (𝓝 ((Real.exp 1 - 2) + 1)) := by
+    have hcontE : ContinuousWithinAt (eulerTruncationError 1) (Set.Ioc 0 1) 1 :=
+      (continuousOn_eulerTruncationError 1 1) 1 ⟨zero_lt_one, le_rfl⟩
+    have hcontI : ContinuousAt (fun s : ℝ ↦ 1 / s) 1 :=
+      continuousAt_const.div continuousAt_id one_ne_zero
+    have hE1 : eulerTruncationError 1 1 = Real.exp 1 - 2 := by
+      rw [eulerTruncationError_def]; simp; ring
+    have h1 : Tendsto (eulerTruncationError 1) (𝓝[Set.Ioo (1 / 2 : ℝ) 1] 1)
+        (𝓝 (Real.exp 1 - 2)) := by
+      rw [← hE1]
+      exact hcontE.tendsto.mono_left
+        (nhdsWithin_mono 1 fun s hs ↦ ⟨lt_trans (by norm_num) hs.1, hs.2.le⟩)
+    have h2 : Tendsto (fun s : ℝ ↦ 1 / s) (𝓝[Set.Ioo (1 / 2 : ℝ) 1] 1) (𝓝 1) := by
+      simpa using hcontI.continuousWithinAt.tendsto
+    exact h1.add h2
+  have hlim_lhs : Tendsto (fun s ↦ strongErrorCont 1 1 1 1 ε s ω)
+      (𝓝[Set.Ioo (1 / 2 : ℝ) 1] 1) (𝓝 (Real.exp 1 - 2)) := by
+    rw [← hval1]
+    exact (hω_cont 1 ⟨zero_lt_one, le_rfl⟩).tendsto.mono_left
+      (nhdsWithin_mono 1 fun s hs ↦ ⟨lt_trans (by norm_num) hs.1, hs.2.le⟩)
+  have hlim_lhs' : Tendsto (fun s : ℝ ↦ eulerTruncationError 1 s + 1 / s)
+      (𝓝[Set.Ioo (1 / 2 : ℝ) 1] 1) (𝓝 (Real.exp 1 - 2)) :=
+    hlim_lhs.congr' (eventually_mem_nhdsWithin.mono fun s hs ↦ heq_Ioo s hs)
+  have : (𝓝[Set.Ioo (1 / 2 : ℝ) 1] (1 : ℝ)).NeBot := by
+    rw [← mem_closure_iff_nhdsWithin_neBot, closure_Ioo (by norm_num)]
+    norm_num
+  have heq_lim := tendsto_nhds_unique hlim_lhs' hlim_rhs
+  linarith
 
 end Papers.arxiv_2604_02601

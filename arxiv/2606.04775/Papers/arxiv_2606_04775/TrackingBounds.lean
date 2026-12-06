@@ -58,23 +58,19 @@ axioms:
 ## Source correspondence
 
 Compiled `arxiv.tex` (`arXiv:2606.04775v1`):
-- `\label{sec:theory}` (L512--528): `retainedProjector_isSymm`,
+- Section 4.5 (L512--528): `retainedProjector_isSymm`,
   `projectionRetentionFactor_eq_norm_retainedProjector` (together with
   `retainedProjector_mul_self`, `norm_toLp_unitDirection`,
   `projectionRetentionFactor_eq_sqrt_capturedMeanEnergy`, and
   `norm_toLp_projectedFeatureDirection` in `LatentReduction.lean`).
-- Lemma 4.1 (`\label{lem:projection_calibrated_lfs}`, L530--571) and Lemma A.1
-  (`\label{lem:projection_calibrated_lfs_app}`, L872--931):
+- Lemma 4.1 (L530--571) and Lemma A.1 (L872--931):
   `projection_calibrated_latent_mul_eq`, `projection_calibrated_strength_eq`,
   `calibratedLatentSetpoint_unitDirection_eq`, `projection_calibrated_setpoint_bound`,
   `empiricalNullCalibration_of_const`, `abs_nullFeatureLoss_sub_empiricalNullCalibration_le`.
-- Equation (22) (`\label{eq:projected_exact_dynamics}`, L576--586), Theorem 4.2
-  (`\label{thm:latent_tracking_projection_loss}`,
-  L575--642), and Theorem A.2 (`\label{thm:app_latent_tracking_projection_loss}`, L934--1034):
+- Equation (22) (L576--586), Theorem 4.1 (L575--642), and Theorem A.1 (L934--1034):
   `projected_exact_dynamics_eq`, `latent_tracking_unrolled_remainder_le`,
   `latent_tracking_projection_loss_of_mem`, `latent_tracking_projection_loss_of_lipschitz`.
-- Corollary 4.3 (`\label{cor:raw_lfs_tracking_latent_lqr}`,
-  L645--696) and Corollary A.3 (`\label{cor:app_raw_lfs_tracking_latent_lqr}`, L1036--1103):
+- Corollary 4.1 (L645--696) and Corollary A.1 (L1036--1103):
   `raw_lfs_tracking_latent_lqr_of_mem`, `raw_lfs_tracking_latent_lqr_transpose_of_mem`,
   `raw_lfs_tracking_latent_lqr_of_lipschitz`,
   `projectionRetentionFactor_eq_one_of_mem_range_transpose`,
@@ -82,12 +78,12 @@ Compiled `arxiv.tex` (`arXiv:2606.04775v1`):
 
 ## Formalization Notes
 
-Theorem 4.2 and Corollary 4.3 assume the quadratic Taylor remainder bound only in a
+Theorem 4.1 and Corollary 4.1 assume the quadratic Taylor remainder bound only in a
 local neighborhood of the nominal trajectory (L602--611) without requiring the perturbed
-closed-loop trajectory to remain inside that neighborhood across `1 ≤ i < s`. Both sharp repairs
-(explicit neighborhood membership across `1 ≤ i < s` and inductive closed-ball invariance under
-local derivative Lipschitzness) are proved here, and the counterexample is formalized in
-`TrackingExamples.lean`; see `README.md#formalization-notes`.
+closed-loop trajectory to remain inside that neighborhood across `1 ≤ i < s` (with 1-based
+step indexing `1 ≤ s`). Both sharp repairs (explicit neighborhood membership across `1 ≤ i < s`
+and inductive closed-ball invariance under local derivative Lipschitzness) are proved here, and
+the counterexample is formalized in `TrackingExamples.lean`; see `README.md#formalization-notes`.
 -/
 
 public section

@@ -10,8 +10,8 @@ module
 -/
 
 public import Mathlib.Analysis.Asymptotics.Defs
-public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Papers.arxiv_2608_14687.OnlinePhase
+public import Papers.arxiv_2608_14687.OnlineStar
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
@@ -25,11 +25,11 @@ under standard Lean axioms:
 1. **Online upper bound and adaptive-star comparison**: for any diverging function `ω : ℕ → ℝ`, the
    constant online star strategy `onUpperStarStrategy ω n` constructs a triangle-saturated star
    graph in `onUpperRounds ω n = ⌊n * (log n + ω n)⌋₊` rounds with probability tending to `1`
-   (`onUpper_constStarStrategy_whp`), yielding `on_upper_nat` and `on_upper`. We also formalize the
-   adaptive star strategy (`adaptiveOnStarStrategy`) via `onlineStrategyOfStep`, prove the exact
-   harmonic waiting-time sums (`sum_div_Ico_eq_mul_harmonic_sub`,
-   `sum_div_add_one_Ico_eq_mul_harmonic_sub`), and establish the `O(1)` Euler–Mascheroni expansions
-   (`isBigO_static_star_expect_sub`, `isBigO_adaptive_star_expect_sub`).
+   (`onUpper_constStarStrategy_whp`), yielding `on_upper_nat` and `on_upper`. The companion module
+   `Papers.arxiv_2608_14687.OnlineStar` (re-exported here) formalizes Remark 2: the adaptive star
+   strategy (`adaptiveOnStarStrategy`), the infinite-horizon measure `infiniteSemiRandomMeasure`,
+   the completion stopping times (`staticStarStoppingTime`, `adaptiveStarStoppingTime`), and the
+   exact expected completion times, harmonic-number identities, and Euler–Mascheroni asymptotics.
 2. **Initial and newly closed cross-pairs across `J'`**: using the Phase-1/Phase-2 vertex sets from
    `OnlinePhase`, we prove that at time `T₁` the number of edge and closed cross-pairs between `J'`
    and `J'ᶜ` is `o(n * #J')` (`claim_initial_bad_pairs_whp`), and that during rounds `T₁ + 1`
@@ -52,14 +52,12 @@ under standard Lean axioms:
   `Papers.arxiv_2608_14687.on_upper_nat`, `Papers.arxiv_2608_14687.on_upper`:
   online upper-bound schedule, constant star strategy, and upper bounds on
   $w_{\mathrm{on}}(n, K_3)$.
-* `Papers.arxiv_2608_14687.adaptiveOnStarStrategy`,
-  `Papers.arxiv_2608_14687.isOnlineStrategy_adaptiveOnStarStrategy`,
-  `Papers.arxiv_2608_14687.sum_div_Ico_eq_mul_harmonic_sub`,
-  `Papers.arxiv_2608_14687.sum_div_add_one_Ico_eq_mul_harmonic_sub`,
-  `Papers.arxiv_2608_14687.isBigO_static_star_expect_sub`,
-  `Papers.arxiv_2608_14687.isBigO_adaptive_star_expect_sub`:
-  adaptive online star strategy, exact harmonic waiting-time identities, and Euler–Mascheroni `O(1)`
-  expansions.
+* `Papers.arxiv_2608_14687.OnlineStar` (re-exported): `adaptiveOnStarStrategy`,
+  `infiniteSemiRandomMeasure`, `staticStarStoppingTime`, `adaptiveStarStoppingTime`,
+  `expect_staticStarStoppingTime`, `expect_adaptiveStarStoppingTime`,
+  `sum_div_Ico_eq_mul_harmonic_sub`, `sum_div_add_one_Ico_eq_mul_harmonic_sub`,
+  `isBigO_expect_staticStarStoppingTime_sub`, `isBigO_expect_adaptiveStarStoppingTime_sub`,
+  `expect_staticStarStoppingTime_sub_adaptive`.
 * `Papers.arxiv_2608_14687.card_initial_bad_crossPairs_le`,
   `Papers.arxiv_2608_14687.claim_initial_bad_pairs_whp`,
   `Papers.arxiv_2608_14687.newlyClosedCrossPairsCount`,
@@ -80,16 +78,14 @@ under standard Lean axioms:
 
 Corresponds to `arXiv:2608.14687` (`main.tex`):
 
-* Subsection 1.1 (lines 206–227) and Section 2 (line 256):  (`on_upper_nat`,
-  `on_upper`),  (`on_lower_lt_nat`, `on_lower`, `on_lower_asymptotic_eq`,
+* Subsection 1.1 (lines 206–227) and Section 2 (line 256): Theorem 1.3 (`on_upper_nat`,
+  `on_upper`), Theorem 1.4 (`on_lower_lt_nat`, `on_lower`, `on_lower_asymptotic_eq`,
   `on_lower_one_add_littleO`), and the `ω = o(log (log n))` gap observation
   (`on_upper_littleO_log_log`, `on_sandwich`).
 * Section 4 (lines 376–395, 501–614): online upper-bound proof (`onUpper_constStarStrategy_whp`),
-  adaptive-star comparison remark (`adaptiveOnStarStrategy`, `sum_div_Ico_eq_mul_harmonic_sub`,
-  `sum_div_add_one_Ico_eq_mul_harmonic_sub`, `isBigO_static_star_expect_sub`,
-  `isBigO_adaptive_star_expect_sub`),
-  (`claim_initial_bad_pairs_whp`),  (`lemma_newly_closed_cross_pairs_whp`), and
-  completion of the proof of  (`onLower_prob_isTriangleSaturated_le_whp`).
+  adaptive-star comparison Remark 2 (in `OnlineStar.lean`),
+  Claim 4.3 (`claim_initial_bad_pairs_whp`), Lemma 4.4 (`lemma_newly_closed_cross_pairs_whp`), and
+  completion of the proof of Theorem 1.4 (`onLower_prob_isTriangleSaturated_le_whp`).
 
 ## Formalization Notes
 
@@ -221,207 +217,6 @@ theorem on_upper (ω : ℕ → ℝ) (hω : Filter.Tendsto ω Filter.atTop Filter
   have hw : (wOn n (⊤ : SimpleGraph (Fin 3)) : ℝ) ≤ (onUpperRounds ω n : ℝ) := by
     exact_mod_cast hle
   linarith
-
-/-- Adaptive online star strategy: connects every presented vertex `x ≠ r` to center `r`, and when
-`r` itself is presented, connects `r` to the smallest vertex in `Fin n` not yet adjacent to `r` in
-the current multigraph history (or `r` once all non-center vertices are covered). -/
-def adaptiveOnStarStrategy {n : ℕ} (m : ℕ) (r : Fin n) : OfflineStrategy n m :=
-  onlineStrategyOfStep fun _ H x ↦
-    if x = r then
-      let missing := Finset.univ.filter (fun y : Fin n ↦ y ≠ r ∧ s(r, y) ∉ H)
-      if hne : missing.Nonempty then missing.min' hne else r
-    else r
-
-/-- `adaptiveOnStarStrategy m r` is an online strategy. -/
-theorem isOnlineStrategy_adaptiveOnStarStrategy {n : ℕ} (m : ℕ) (r : Fin n) :
-    IsOnlineStrategy (adaptiveOnStarStrategy m r) :=
-  isOnlineStrategy_onlineStrategyOfStep _
-
-/-- Every edge added by `adaptiveOnStarStrategy m r` is incident to `r`, so its underlying simple
-graph is always a subgraph of `SimpleGraph.starGraph r`. -/
-theorem processGraph_adaptiveOnStarStrategy_le_starGraph {n m : ℕ} (r : Fin n)
-    (u : Fin m → Fin n) :
-    processGraph (adaptiveOnStarStrategy m r) u ≤ SimpleGraph.starGraph r := by
-  intro x y hadj
-  obtain ⟨hne, t, hor⟩ := processGraph_adj_iff.mp hadj
-  rw [SimpleGraph.starGraph_adj]
-  refine ⟨hne, ?_⟩
-  have hstep : adaptiveOnStarStrategy m r u t =
-      if u t = r then
-        let missing := Finset.univ.filter
-          (fun z : Fin n ↦ z ≠ r ∧ s(r, z) ∉ multigraphEdges (adaptiveOnStarStrategy m r u) u t.val)
-        if hne : missing.Nonempty then missing.min' hne else r
-      else r := onlineStrategyOfStep_eq _ u t
-  by_cases hut : u t = r
-  · rcases hor with ⟨rfl, _⟩ | ⟨_, rfl⟩
-    · exact .inl hut
-    · exact .inr hut
-  · rw [ite_eq_right hut] at hstep
-    rcases hor with ⟨_, rfl⟩ | ⟨rfl, _⟩
-    · exact .inr hstep
-    · exact .inl hstep
-
-/-- Every edge added by `constStarStrategy m r` is also added by `adaptiveOnStarStrategy m r`,
-since non-center presentations `u_t ≠ r` connect `u_t` to `r` in both strategies. -/
-theorem processGraph_constStarStrategy_le_adaptiveOnStarStrategy {n m : ℕ} (r : Fin n)
-    (u : Fin m → Fin n) :
-    processGraph (constStarStrategy m r) u ≤ processGraph (adaptiveOnStarStrategy m r) u := by
-  intro x y hadj
-  obtain ⟨hne, t, hor⟩ := processGraph_adj_iff.mp hadj
-  rw [constStarStrategy_def] at hor
-  have hut : u t ≠ r := by
-    rcases hor with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> [exact hne; exact hne.symm]
-  have hstep : adaptiveOnStarStrategy m r u t = r := by
-    rw [adaptiveOnStarStrategy, onlineStrategyOfStep_eq]
-    exact ite_eq_right hut
-  refine processGraph_adj_iff.mpr ⟨hne, t, ?_⟩
-  rw [hstep]
-  exact hor
-
-/-- Whenever every vertex `i ≠ r` is presented at least once in `u`, `adaptiveOnStarStrategy m r`
-produces the exact star graph `SimpleGraph.starGraph r`. -/
-theorem processGraph_adaptiveOnStarStrategy_eq_starGraph {n m : ℕ} (r : Fin n)
-    (u : Fin m → Fin n) (hu : ∀ i : Fin n, i ≠ r → i ∉ unpresentedSet u) :
-    processGraph (adaptiveOnStarStrategy m r) u = SimpleGraph.starGraph r :=
-  le_antisymm (processGraph_adaptiveOnStarStrategy_le_starGraph r u)
-    ((processGraph_constStarStrategy_eq_starGraph r u hu).symm.trans_le
-      (processGraph_constStarStrategy_le_adaptiveOnStarStrategy r u))
-
-/-- Exact harmonic-number identity for the static star expected waiting time:
-`∑ i ∈ Ico 1 n, n / i = n * H_n - 1` for `1 ≤ n`. -/
-theorem sum_div_Ico_eq_mul_harmonic_sub {n : ℕ} (hn : 1 ≤ n) :
-    (∑ i ∈ Finset.Ico 1 n, (n : ℝ) / (i : ℝ)) = (n : ℝ) * (harmonic n : ℝ) - 1 := by
-  have hnpos : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-  have hharm : (harmonic n : ℝ) = ∑ i ∈ Finset.range n, ((i : ℝ) + 1)⁻¹ := by
-    rw [harmonic]; push_cast; rfl
-  have hshift : (∑ i ∈ Finset.range n, ((i : ℝ) + 1)⁻¹) =
-      (∑ i ∈ Finset.Ico 1 n, ((i : ℝ))⁻¹) + ((n : ℝ))⁻¹ := by
-    have hr : n = (n - 1) + 1 := by omega
-    conv_lhs => rw [hr, Finset.sum_range_succ]
-    have hsub : (∑ x ∈ Finset.range (n - 1), ((x : ℝ) + 1)⁻¹) =
-        ∑ i ∈ Finset.Ico 1 n, ((i : ℝ))⁻¹ := by
-      rw [Finset.sum_Ico_eq_sum_range]
-      refine Finset.sum_congr rfl fun x _ ↦ ?_
-      push_cast; ring
-    rw [hsub]
-    have hcast : ((n - 1 : ℕ) : ℝ) + 1 = (n : ℝ) := by exact_mod_cast hr.symm
-    rw [hcast]
-  calc
-    (∑ i ∈ Finset.Ico 1 n, (n : ℝ) / (i : ℝ))
-        = (n : ℝ) * ∑ i ∈ Finset.Ico 1 n, ((i : ℝ))⁻¹ := by
-          simp_rw [div_eq_mul_inv, ← Finset.mul_sum]
-    _ = (n : ℝ) * ((harmonic n : ℝ) - ((n : ℝ))⁻¹) := by rw [hharm, hshift]; ring
-    _ = (n : ℝ) * (harmonic n : ℝ) - 1 := by rw [mul_sub, mul_inv_cancel₀ hnpos]
-
-/-- Exact harmonic-number identity for the adaptive star expected waiting time:
-`∑ i ∈ Ico 1 n, n / (i + 1) = n * H_n - n` for `1 ≤ n`. -/
-theorem sum_div_add_one_Ico_eq_mul_harmonic_sub {n : ℕ} (hn : 1 ≤ n) :
-    (∑ i ∈ Finset.Ico 1 n, (n : ℝ) / ((i : ℝ) + 1)) = (n : ℝ) * (harmonic n : ℝ) - (n : ℝ) := by
-  have hharm : (harmonic n : ℝ) = 1 + ∑ i ∈ Finset.Ico 1 n, ((i : ℝ) + 1)⁻¹ := by
-    rw [harmonic]; push_cast; rw [Finset.sum_range_eq_add_Ico _ hn]; simp
-  calc
-    (∑ i ∈ Finset.Ico 1 n, (n : ℝ) / ((i : ℝ) + 1))
-        = (n : ℝ) * ∑ i ∈ Finset.Ico 1 n, ((i : ℝ) + 1)⁻¹ := by
-          simp_rw [div_eq_mul_inv, ← Finset.mul_sum]
-    _ = (n : ℝ) * ((harmonic n : ℝ) - 1) := by rw [hharm]; ring
-    _ = (n : ℝ) * (harmonic n : ℝ) - (n : ℝ) := by ring
-
-private lemma harmonic_sub_log_sub_eulerMascheroni_bounds {n : ℕ} (hn : 1 ≤ n) :
-    0 ≤ (harmonic n : ℝ) - Real.log (n : ℝ) - Real.eulerMascheroniConstant ∧
-      (harmonic n : ℝ) - Real.log (n : ℝ) - Real.eulerMascheroniConstant ≤ 1 / (n : ℝ) := by
-  have hmono : Monotone (fun k : ℕ ↦ (harmonic k : ℝ) - Real.log ((k : ℝ) + 1)) := by
-    refine monotone_nat_of_le_succ fun k ↦ ?_
-    have hk1 : (0 : ℝ) < (k : ℝ) + 1 := by positivity
-    have hk2 : (0 : ℝ) < (k : ℝ) + 2 := by positivity
-    have hlog : Real.log (((k : ℝ) + 2) / ((k : ℝ) + 1)) ≤ ((k : ℝ) + 1)⁻¹ := by
-      have h := Real.log_le_sub_one_of_pos (div_pos hk2 hk1)
-      have hsub : ((k : ℝ) + 2) / ((k : ℝ) + 1) - 1 = ((k : ℝ) + 1)⁻¹ := by
-        field_simp [hk1.ne']; ring
-      rwa [hsub] at h
-    rw [Real.log_div hk2.ne' hk1.ne'] at hlog
-    rw [harmonic_succ]
-    push_cast
-    have hlog2 : Real.log ((k : ℝ) + 1 + 1) = Real.log ((k : ℝ) + 2) := by congr 1; ring
-    linarith
-  have hanti : Antitone (fun k : ℕ ↦ (harmonic (k + 1) : ℝ) - Real.log ((k + 1 : ℕ) : ℝ)) := by
-    refine antitone_nat_of_succ_le fun k ↦ ?_
-    have hk1 : (0 : ℝ) < (k : ℝ) + 1 := by positivity
-    have hk2 : (0 : ℝ) < (k : ℝ) + 2 := by positivity
-    have hlog : Real.log (((k : ℝ) + 1) / ((k : ℝ) + 2)) ≤ -(((k : ℝ) + 2)⁻¹) := by
-      have h := Real.log_le_sub_one_of_pos (div_pos hk1 hk2)
-      have hsub : ((k : ℝ) + 1) / ((k : ℝ) + 2) - 1 = -(((k : ℝ) + 2)⁻¹) := by
-        field_simp [hk2.ne']; ring
-      rwa [hsub] at h
-    rw [Real.log_div hk1.ne' hk2.ne'] at hlog
-    rw [harmonic_succ (k + 1)]
-    push_cast
-    have h1 : (k : ℝ) + 1 + 1 = (k : ℝ) + 2 := by ring
-    rw [h1]
-    linarith
-  have hlo_lim : Filter.Tendsto (fun k : ℕ ↦ (harmonic k : ℝ) - Real.log ((k : ℝ) + 1))
-      Filter.atTop (nhds Real.eulerMascheroniConstant) := Real.tendsto_harmonic_sub_log_add_one
-  have hhi_lim : Filter.Tendsto
-      (fun k : ℕ ↦ (harmonic (k + 1) : ℝ) - Real.log ((k + 1 : ℕ) : ℝ))
-      Filter.atTop (nhds Real.eulerMascheroniConstant) :=
-    Real.tendsto_harmonic_sub_log.comp (Filter.tendsto_add_atTop_nat 1)
-  have hle_gamma : (harmonic n : ℝ) - Real.log ((n : ℝ) + 1) ≤ Real.eulerMascheroniConstant :=
-    hmono.ge_of_tendsto hlo_lim n
-  have hgamma_le : Real.eulerMascheroniConstant ≤ (harmonic n : ℝ) - Real.log (n : ℝ) := by
-    have h := hanti.le_of_tendsto hhi_lim (n - 1)
-    rwa [Nat.sub_add_cancel hn] at h
-  have hnpos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
-  have hn1pos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-  have hlog_diff : Real.log ((n : ℝ) + 1) - Real.log (n : ℝ) ≤ 1 / (n : ℝ) := by
-    rw [← Real.log_div hn1pos.ne' hnpos.ne']
-    have h := Real.log_le_sub_one_of_pos (div_pos hn1pos hnpos)
-    have hsub : ((n : ℝ) + 1) / (n : ℝ) - 1 = 1 / (n : ℝ) := by field_simp [hnpos.ne']; ring
-    rwa [hsub] at h
-  exact ⟨by linarith, by linarith⟩
-
-/-- Euler–Mascheroni asymptotic expansion for the static star expected waiting time:
-`(∑_{i=1}^{n-1} n / i) - (n * log n + γ * n) = O(1)` as `n → ∞`. -/
-theorem isBigO_static_star_expect_sub :
-    (fun n : ℕ ↦
-      (∑ i ∈ Finset.Ico 1 n, (n : ℝ) / (i : ℝ)) -
-        ((n : ℝ) * Real.log (n : ℝ) + Real.eulerMascheroniConstant * (n : ℝ))) =O[Filter.atTop]
-      (fun _ : ℕ ↦ (1 : ℝ)) := by
-  refine Asymptotics.IsBigO.of_bound 1 ?_
-  filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
-  obtain ⟨hlo, hhi⟩ := harmonic_sub_log_sub_eulerMascheroni_bounds hn
-  have hnpos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
-  have hmul_lo : 0 ≤ (n : ℝ) * ((harmonic n : ℝ) - Real.log (n : ℝ) -
-      Real.eulerMascheroniConstant) := mul_nonneg hnpos.le hlo
-  have hmul_hi : (n : ℝ) * ((harmonic n : ℝ) - Real.log (n : ℝ) -
-      Real.eulerMascheroniConstant) ≤ 1 := by
-    calc (n : ℝ) * ((harmonic n : ℝ) - Real.log (n : ℝ) - Real.eulerMascheroniConstant)
-        ≤ (n : ℝ) * (1 / (n : ℝ)) := mul_le_mul_of_nonneg_left hhi hnpos.le
-      _ = 1 := mul_one_div_cancel hnpos.ne'
-  rw [sum_div_Ico_eq_mul_harmonic_sub hn, Real.norm_eq_abs, Real.norm_eq_abs, abs_one, one_mul,
-    abs_le]
-  constructor <;> linarith
-
-/-- Euler–Mascheroni asymptotic expansion for the adaptive star expected waiting time:
-`(∑_{i=1}^{n-1} n / (i + 1)) - (n * log n - (1 - γ) * n) = O(1)` as `n → ∞`. -/
-theorem isBigO_adaptive_star_expect_sub :
-    (fun n : ℕ ↦
-      (∑ i ∈ Finset.Ico 1 n, (n : ℝ) / ((i : ℝ) + 1)) -
-        ((n : ℝ) * Real.log (n : ℝ) -
-          (1 - Real.eulerMascheroniConstant) * (n : ℝ))) =O[Filter.atTop]
-      (fun _ : ℕ ↦ (1 : ℝ)) := by
-  refine Asymptotics.IsBigO.of_bound 1 ?_
-  filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
-  obtain ⟨hlo, hhi⟩ := harmonic_sub_log_sub_eulerMascheroni_bounds hn
-  have hnpos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
-  have hmul_lo : 0 ≤ (n : ℝ) * ((harmonic n : ℝ) - Real.log (n : ℝ) -
-      Real.eulerMascheroniConstant) := mul_nonneg hnpos.le hlo
-  have hmul_hi : (n : ℝ) * ((harmonic n : ℝ) - Real.log (n : ℝ) -
-      Real.eulerMascheroniConstant) ≤ 1 := by
-    calc (n : ℝ) * ((harmonic n : ℝ) - Real.log (n : ℝ) - Real.eulerMascheroniConstant)
-        ≤ (n : ℝ) * (1 / (n : ℝ)) := mul_le_mul_of_nonneg_left hhi hnpos.le
-      _ = 1 := mul_one_div_cancel hnpos.ne'
-  rw [sum_div_add_one_Ico_eq_mul_harmonic_sub hn, Real.norm_eq_abs, Real.norm_eq_abs, abs_one,
-    one_mul, abs_le]
-  constructor <;> linarith
 
 end OnlineUpper
 

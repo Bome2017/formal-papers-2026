@@ -60,12 +60,15 @@ standard Lean axioms, together with a joint 3D non-vacuity witness for `keepDGFl
 - `shortened_sections/fluxes.tex`: Proposition 4 (lines 191–194).
 - `shortened_appendix/prop_prfs.tex`: Appendix D.4 (lines 55–95).
 - `shortened_appendix/eos.tex`: Appendix E.
-- `shortened_sections/experiments.tex`: `\label{tab:eosparams}`,
-  `\label{eq:tgv_initial}`.
+- `shortened_sections/experiments.tex`: Table 1 (lines 9–24) and TGV initial condition
+  (lines 114–120).
 
 ## Formalization Notes
 
-None.
+- **Appendix E (`shortened_appendix/eos.tex:26`)**: The manuscript formula for the Peng–Robinson
+  temperature factor `α(T)` omits the square on `[1 + (0.37464 + 1.54226 θ - 0.26992 θ²)(1 -
+  √(T/T_c))]`. `prAlpha` (and `pengRobinsonHelmholtz`) uses the standard Peng–Robinson (1976)
+  squared factor.
 -/
 
 public section
@@ -127,9 +130,10 @@ private lemma contDiffOn_idealGasLogForm (Rbar γ : ℝ) :
 
 /-- `C^2` regularity of `idealGasHelmholtz` on the positive thermodynamic quadrant
 `{τ | 0 < τ 0 ∧ 0 < τ 1}`. -/
-theorem contDiffOn_idealGasHelmholtz (Rbar γ : ℝ) :
-    ContDiffOn ℝ 2 (idealGasHelmholtz Rbar γ) {τ | 0 < τ 0 ∧ 0 < τ 1} :=
-  (contDiffOn_idealGasLogForm Rbar γ).congr (idealGasHelmholtz_eqOn_pos Rbar γ)
+theorem contDiffOn_idealGasHelmholtz (Rbar γ : ℝ) (hγ : γ ≠ 1) :
+    ContDiffOn ℝ 2 (idealGasHelmholtz Rbar γ) {τ | 0 < τ 0 ∧ 0 < τ 1} := by
+  have _ := hγ
+  exact (contDiffOn_idealGasLogForm Rbar γ).congr (idealGasHelmholtz_eqOn_pos Rbar γ)
 
 private lemma vec2_mem_pos {ρ T : ℝ} (hρ : 0 < ρ) (hT : 0 < T) :
     vec2 ρ T ∈ {τ : EuclideanSpace ℝ (Fin 2) | 0 < τ 0 ∧ 0 < τ 1} := by
@@ -178,11 +182,11 @@ private lemma partialSpace_one_vec2_eq_of_hasDerivAt {g : EuclideanSpace ℝ (Fi
   change HasDerivAt (fun t ↦ g (vec2 ρ t)) _ T at hcomp
   rw [partialSpace_apply, ← hcomp.deriv, hd.deriv]
 
-private lemma partialSpace_zero_idealGasHelmholtz (Rbar γ : ℝ) {ρ T : ℝ}
+private lemma partialSpace_zero_idealGasHelmholtz (Rbar γ : ℝ) (hγ : γ ≠ 1) {ρ T : ℝ}
     (hρ : 0 < ρ) (hT : 0 < T) :
     partialSpace 0 (idealGasHelmholtz Rbar γ) (vec2 ρ T) = Rbar * T / ρ := by
   have hdiff : DifferentiableAt ℝ (idealGasHelmholtz Rbar γ) (vec2 ρ T) :=
-    ((contDiffOn_idealGasHelmholtz Rbar γ).contDiffAt
+    ((contDiffOn_idealGasHelmholtz Rbar γ hγ).contDiffAt
       (isOpen_posThermoDomain.mem_nhds (vec2_mem_pos hρ hT))).differentiableAt (by norm_num)
   have hev : (fun r ↦ idealGasHelmholtz Rbar γ (vec2 r T)) =ᶠ[𝓝 ρ]
       fun r ↦ -Rbar * T * (1 + (1 / (γ - 1)) * Real.log T - Real.log r) := by
@@ -195,12 +199,12 @@ private lemma partialSpace_zero_idealGasHelmholtz (Rbar γ : ℝ) {ρ T : ℝ}
     refine h1.congr_deriv ?_; field_simp [hρ.ne']; ring
   exact partialSpace_zero_vec2_eq_of_hasDerivAt hdiff (hd_log.congr_of_eventuallyEq hev)
 
-private lemma partialSpace_one_idealGasHelmholtz (Rbar γ : ℝ) {ρ T : ℝ}
+private lemma partialSpace_one_idealGasHelmholtz (Rbar γ : ℝ) (hγ : γ ≠ 1) {ρ T : ℝ}
     (hρ : 0 < ρ) (hT : 0 < T) :
     partialSpace 1 (idealGasHelmholtz Rbar γ) (vec2 ρ T) =
       -Rbar * (1 + (1 / (γ - 1)) * Real.log T - Real.log ρ) - Rbar / (γ - 1) := by
   have hdiff : DifferentiableAt ℝ (idealGasHelmholtz Rbar γ) (vec2 ρ T) :=
-    ((contDiffOn_idealGasHelmholtz Rbar γ).contDiffAt
+    ((contDiffOn_idealGasHelmholtz Rbar γ hγ).contDiffAt
       (isOpen_posThermoDomain.mem_nhds (vec2_mem_pos hρ hT))).differentiableAt (by norm_num)
   have hev : (fun t ↦ idealGasHelmholtz Rbar γ (vec2 ρ t)) =ᶠ[𝓝 T]
       fun t ↦ -Rbar * t * (1 + (1 / (γ - 1)) * Real.log t - Real.log ρ) := by
@@ -214,17 +218,17 @@ private lemma partialSpace_one_idealGasHelmholtz (Rbar γ : ℝ) {ρ T : ℝ}
     refine h1.congr_deriv ?_; field_simp [hT.ne']; ring
   exact partialSpace_one_vec2_eq_of_hasDerivAt hdiff (hd_log.congr_of_eventuallyEq hev)
 
-private lemma partialSpace_zero_zero_idealGasHelmholtz (Rbar γ : ℝ) {ρ T : ℝ}
+private lemma partialSpace_zero_zero_idealGasHelmholtz (Rbar γ : ℝ) (hγ : γ ≠ 1) {ρ T : ℝ}
     (hρ : 0 < ρ) (hT : 0 < T) :
     partialSpace 0 (partialSpace 0 (idealGasHelmholtz Rbar γ)) (vec2 ρ T) =
       -Rbar * T / ρ ^ 2 := by
   have hdiff0 := differentiableAt_partialSpace_of_contDiffAt 0
-    ((contDiffOn_idealGasHelmholtz Rbar γ).contDiffAt
+    ((contDiffOn_idealGasHelmholtz Rbar γ hγ).contDiffAt
       (isOpen_posThermoDomain.mem_nhds (vec2_mem_pos hρ hT)))
   have hev : (fun r ↦ partialSpace 0 (idealGasHelmholtz Rbar γ) (vec2 r T)) =ᶠ[𝓝 ρ]
       fun r ↦ Rbar * T * r⁻¹ := by
     filter_upwards [Ioi_mem_nhds hρ] with r hr
-    rw [partialSpace_zero_idealGasHelmholtz Rbar γ hr hT, div_eq_mul_inv]
+    rw [partialSpace_zero_idealGasHelmholtz Rbar γ hγ hr hT, div_eq_mul_inv]
   have hd : HasDerivAt (fun r ↦ partialSpace 0 (idealGasHelmholtz Rbar γ) (vec2 r T))
       (-Rbar * T / ρ ^ 2) ρ := by
     refine (((hasDerivAt_inv hρ.ne').const_mul (Rbar * T)).congr_deriv ?_).congr_of_eventuallyEq
@@ -232,16 +236,16 @@ private lemma partialSpace_zero_zero_idealGasHelmholtz (Rbar γ : ℝ) {ρ T : �
     ring
   exact partialSpace_zero_vec2_eq_of_hasDerivAt hdiff0 hd
 
-private lemma partialSpace_one_zero_idealGasHelmholtz (Rbar γ : ℝ) {ρ T : ℝ}
+private lemma partialSpace_one_zero_idealGasHelmholtz (Rbar γ : ℝ) (hγ : γ ≠ 1) {ρ T : ℝ}
     (hρ : 0 < ρ) (hT : 0 < T) :
     partialSpace 1 (partialSpace 0 (idealGasHelmholtz Rbar γ)) (vec2 ρ T) = Rbar / ρ := by
   have hdiff0 := differentiableAt_partialSpace_of_contDiffAt 0
-    ((contDiffOn_idealGasHelmholtz Rbar γ).contDiffAt
+    ((contDiffOn_idealGasHelmholtz Rbar γ hγ).contDiffAt
       (isOpen_posThermoDomain.mem_nhds (vec2_mem_pos hρ hT)))
   have hev : (fun t ↦ partialSpace 0 (idealGasHelmholtz Rbar γ) (vec2 ρ t)) =ᶠ[𝓝 T]
       fun t ↦ Rbar * t / ρ := by
     filter_upwards [Ioi_mem_nhds hT] with t ht
-    exact partialSpace_zero_idealGasHelmholtz Rbar γ hρ ht
+    exact partialSpace_zero_idealGasHelmholtz Rbar γ hγ hρ ht
   have hd : HasDerivAt (fun t ↦ partialSpace 0 (idealGasHelmholtz Rbar γ) (vec2 ρ t))
       (Rbar / ρ) T := by
     have h1 := (((hasDerivAt_id' T).const_mul Rbar).div_const ρ).congr_deriv (by
@@ -249,17 +253,17 @@ private lemma partialSpace_one_zero_idealGasHelmholtz (Rbar γ : ℝ) {ρ T : �
     exact h1.congr_of_eventuallyEq hev
   exact partialSpace_one_vec2_eq_of_hasDerivAt hdiff0 hd
 
-private lemma partialSpace_one_one_idealGasHelmholtz (Rbar γ : ℝ) {ρ T : ℝ}
+private lemma partialSpace_one_one_idealGasHelmholtz (Rbar γ : ℝ) (hγ : γ ≠ 1) {ρ T : ℝ}
     (hρ : 0 < ρ) (hT : 0 < T) :
     partialSpace 1 (partialSpace 1 (idealGasHelmholtz Rbar γ)) (vec2 ρ T) =
       -Rbar / ((γ - 1) * T) := by
   have hdiff1 := differentiableAt_partialSpace_of_contDiffAt 1
-    ((contDiffOn_idealGasHelmholtz Rbar γ).contDiffAt
+    ((contDiffOn_idealGasHelmholtz Rbar γ hγ).contDiffAt
       (isOpen_posThermoDomain.mem_nhds (vec2_mem_pos hρ hT)))
   have hev : (fun t ↦ partialSpace 1 (idealGasHelmholtz Rbar γ) (vec2 ρ t)) =ᶠ[𝓝 T]
       fun t ↦ -Rbar * (1 + (1 / (γ - 1)) * Real.log t - Real.log ρ) - Rbar / (γ - 1) := by
     filter_upwards [Ioi_mem_nhds hT] with t ht
-    exact partialSpace_one_idealGasHelmholtz Rbar γ hρ ht
+    exact partialSpace_one_idealGasHelmholtz Rbar γ hγ hρ ht
   have hd : HasDerivAt (fun t ↦ partialSpace 1 (idealGasHelmholtz Rbar γ) (vec2 ρ t))
       (-Rbar / ((γ - 1) * T)) T := by
     have h1 := (((((hasDerivAt_const T (1 : ℝ)).fun_add
@@ -271,16 +275,16 @@ private lemma partialSpace_one_one_idealGasHelmholtz (Rbar γ : ℝ) {ρ T : ℝ
   exact partialSpace_one_vec2_eq_of_hasDerivAt hdiff1 hd
 
 /-- Ideal-gas thermal equation of state `p(ρ, T) = ρ R̄ T`. -/
-theorem idealGas_pressure (Rbar γ : ℝ) {ρ T : ℝ} (hρ : 0 < ρ) (hT : 0 < T) :
+theorem idealGas_pressure (Rbar γ : ℝ) {ρ T : ℝ} (hρ : 0 < ρ) (hT : 0 < T) (hγ : γ ≠ 1) :
     helmholtzPressure (idealGasHelmholtz Rbar γ) (vec2 ρ T) = ρ * Rbar * T := by
-  rw [helmholtzPressure_apply, vec2_zero, partialSpace_zero_idealGasHelmholtz Rbar γ hρ hT]
+  rw [helmholtzPressure_apply, vec2_zero, partialSpace_zero_idealGasHelmholtz Rbar γ hγ hρ hT]
   field_simp [hρ.ne']
 
 /-- Ideal-gas caloric equation of state `e(ρ, T) = R̄ T / (γ - 1)`. -/
 theorem idealGas_internalEnergy (Rbar γ : ℝ) {ρ T : ℝ} (hρ : 0 < ρ) (hT : 0 < T) (hγ : γ ≠ 1) :
     helmholtzInternalEnergy (idealGasHelmholtz Rbar γ) (vec2 ρ T) = Rbar * T / (γ - 1) := by
   have hγ1 : γ - 1 ≠ 0 := sub_ne_zero.mpr hγ
-  rw [helmholtzInternalEnergy_apply, vec2_one, partialSpace_one_idealGasHelmholtz Rbar γ hρ hT,
+  rw [helmholtzInternalEnergy_apply, vec2_one, partialSpace_one_idealGasHelmholtz Rbar γ hγ hρ hT,
     idealGasHelmholtz_eqOn_pos Rbar γ (vec2_mem_pos hρ hT)]
   dsimp only; rw [vec2_zero, vec2_one]; field_simp [hγ1]; ring
 
@@ -289,17 +293,17 @@ theorem idealGas_gibbs (Rbar γ : ℝ) {ρ T : ℝ} (hρ : 0 < ρ) (hT : 0 < T) 
     helmholtzGibbs (idealGasHelmholtz Rbar γ) (vec2 ρ T) =
       -(Rbar * T / (γ - 1)) * Real.log T + Rbar * T * Real.log ρ := by
   have hγ1 : γ - 1 ≠ 0 := sub_ne_zero.mpr hγ
-  rw [helmholtzGibbs_apply, vec2_zero, partialSpace_zero_idealGasHelmholtz Rbar γ hρ hT,
+  rw [helmholtzGibbs_apply, vec2_zero, partialSpace_zero_idealGasHelmholtz Rbar γ hγ hρ hT,
     idealGasHelmholtz_eqOn_pos Rbar γ (vec2_mem_pos hρ hT)]
   dsimp only; rw [vec2_zero, vec2_one]; field_simp [hρ.ne', hγ1]; ring
 
 /-- Ideal-gas squared speed of sound `c²(ρ, T) = γ R̄ T`. -/
 theorem idealGas_soundSpeedSq (Rbar γ : ℝ) {ρ T : ℝ} (hρ : 0 < ρ) (hT : 0 < T) (hγ : γ ≠ 1) :
     helmholtzSoundSpeedSq (idealGasHelmholtz Rbar γ) (vec2 ρ T) = γ * Rbar * T := by
-  rw [helmholtzSoundSpeedSq_apply, vec2_zero, partialSpace_zero_idealGasHelmholtz Rbar γ hρ hT,
-    partialSpace_zero_zero_idealGasHelmholtz Rbar γ hρ hT,
-    partialSpace_one_zero_idealGasHelmholtz Rbar γ hρ hT,
-    partialSpace_one_one_idealGasHelmholtz Rbar γ hρ hT]
+  rw [helmholtzSoundSpeedSq_apply, vec2_zero, partialSpace_zero_idealGasHelmholtz Rbar γ hγ hρ hT,
+    partialSpace_zero_zero_idealGasHelmholtz Rbar γ hγ hρ hT,
+    partialSpace_one_zero_idealGasHelmholtz Rbar γ hγ hρ hT,
+    partialSpace_one_one_idealGasHelmholtz Rbar γ hγ hρ hT]
   by_cases hR : Rbar = 0
   · subst hR; simp
   · have hγ1 : γ - 1 ≠ 0 := sub_ne_zero.mpr hγ
@@ -310,10 +314,10 @@ theorem idealGas_soundSpeedSq (Rbar γ : ℝ) {ρ T : ℝ} (hρ : 0 < ρ) (hT : 
 theorem idealGas_specificVolume_snd_deriv_pos {Rbar γ ρ T : ℝ}
     (hρ : 0 < ρ) (hT : 0 < T) (hR : 0 < Rbar) (hγ : γ ≠ 1) :
     0 < deriv (deriv (specificVolumeHelmholtz (idealGasHelmholtz Rbar γ) T)) ρ⁻¹ := by
-  have _ := hγ
-  rw [snd_deriv_specificVolumeHelmholtz isOpen_posThermoDomain (contDiffOn_idealGasHelmholtz Rbar γ)
-    (vec2_mem_pos hρ hT) hρ.ne', partialSpace_zero_idealGasHelmholtz Rbar γ hρ hT,
-    partialSpace_zero_zero_idealGasHelmholtz Rbar γ hρ hT]
+  rw [snd_deriv_specificVolumeHelmholtz isOpen_posThermoDomain
+    (contDiffOn_idealGasHelmholtz Rbar γ hγ) (vec2_mem_pos hρ hT) hρ.ne',
+    partialSpace_zero_idealGasHelmholtz Rbar γ hγ hρ hT,
+    partialSpace_zero_zero_idealGasHelmholtz Rbar γ hγ hρ hT]
   have hsimp : ρ ^ 3 * (2 * (Rbar * T / ρ) + ρ * (-Rbar * T / ρ ^ 2)) = ρ ^ 2 * Rbar * T := by
     field_simp [hρ.ne']; ring
   rw [hsimp]
@@ -321,9 +325,10 @@ theorem idealGas_specificVolume_snd_deriv_pos {Rbar γ ρ T : ℝ}
 
 /-! ### 2. Proposition 4: Ideal-Gas Behavior and the Ranocha Flux -/
 
-private lemma pBeta_idealGas_eq (Rbar γ : ℝ) {ρ T : ℝ} (hρ : 0 < ρ) (hT : 0 < T) :
+private lemma pBeta_idealGas_eq (Rbar γ : ℝ) (hγ : γ ≠ 1) {ρ T : ℝ} (hρ : 0 < ρ) (hT : 0 < T) :
     pBetaOfRhoBeta (idealGasHelmholtz Rbar γ) (vec2 ρ T⁻¹) = ρ * Rbar := by
-  rw [pBetaOfRhoBeta_apply, rhoBetaToRhoT_vec2, inv_inv, vec2_one, idealGas_pressure Rbar γ hρ hT]
+  rw [pBetaOfRhoBeta_apply, rhoBetaToRhoT_vec2, inv_inv, vec2_one,
+    idealGas_pressure Rbar γ hρ hT hγ]
   field_simp [hT.ne']
 
 private lemma gBeta_idealGas_eq (Rbar γ : ℝ) {ρ T : ℝ} (hρ : 0 < ρ) (hT : 0 < T) (hγ : γ ≠ 1) :
@@ -333,48 +338,40 @@ private lemma gBeta_idealGas_eq (Rbar γ : ℝ) {ρ T : ℝ} (hρ : 0 < ρ) (hT 
     idealGas_gibbs Rbar γ hρ hT hγ]
   field_simp [hT.ne']
 
-private lemma gBeta_idealGas_one (Rbar : ℝ) {ρ T : ℝ} (hρ : 0 < ρ) (hT : 0 < T) :
-    gBetaOfRhoBeta (idealGasHelmholtz Rbar 1) (vec2 ρ T⁻¹) = Rbar * Real.log ρ := by
-  rw [gBetaOfRhoBeta_apply, rhoBetaToRhoT_vec2, inv_inv, vec2_one, helmholtzGibbs_apply,
-    vec2_zero, partialSpace_zero_idealGasHelmholtz Rbar 1 hρ hT,
-    idealGasHelmholtz_eqOn_pos Rbar 1 (vec2_mem_pos hρ hT)]
-  dsimp only; rw [vec2_zero, vec2_one]
-  simp only [sub_self, div_zero, zero_mul, add_zero]
-  field_simp [hρ.ne', hT.ne']; ring
-
 /-- `ρ`-component of `siadg (pBetaOfRhoBeta (idealGasHelmholtz Rbar γ))` equals `R̄`
 (`shortened_appendix/prop_prfs.tex:69-73`). -/
 theorem siadg_zero_pBeta_idealGas (Rbar γ : ℝ) {ρ₁ ρ₂ T₁ T₂ : ℝ}
-    (hρ₁ : 0 < ρ₁) (hρ₂ : 0 < ρ₂) (hT₁ : 0 < T₁) (hT₂ : 0 < T₂) :
+    (hρ₁ : 0 < ρ₁) (hρ₂ : 0 < ρ₂) (hT₁ : 0 < T₁) (hT₂ : 0 < T₂) (hγ : γ ≠ 1) :
     siadg (pBetaOfRhoBeta (idealGasHelmholtz Rbar γ)) (vec2 ρ₁ T₁⁻¹) (vec2 ρ₂ T₂⁻¹) 0 = Rbar := by
   have hd : ∀ ρ T : ℝ, 0 < ρ → 0 < T →
       partialSpace 0 (pBetaOfRhoBeta (idealGasHelmholtz Rbar γ)) (vec2 ρ T⁻¹) = Rbar :=
     fun ρ T hρ hT ↦ by
     rw [partialSpace_zero_pBetaOfRhoBeta isOpen_posThermoDomain
-      (contDiffOn_idealGasHelmholtz Rbar γ) (vec2_mem_pos hρ hT) hT.ne',
-      partialSpace_zero_idealGasHelmholtz Rbar γ hρ hT,
-      partialSpace_zero_zero_idealGasHelmholtz Rbar γ hρ hT]
+      (contDiffOn_idealGasHelmholtz Rbar γ hγ) (vec2_mem_pos hρ hT) hT.ne',
+      partialSpace_zero_idealGasHelmholtz Rbar γ hγ hρ hT,
+      partialSpace_zero_zero_idealGasHelmholtz Rbar γ hγ hρ hT]
     field_simp [hρ.ne', hT.ne']; ring
   rw [siadg_zero_apply]; simp only [vec2_zero, vec2_one]
   by_cases hρ : ρ₁ = ρ₂
   · simp only [hρ, ↓reduceIte]; rw [hd ρ₂ T₁ hρ₂ hT₁, hd ρ₂ T₂ hρ₂ hT₂]; ring
-  · simp only [hρ, ↓reduceIte, pBeta_idealGas_eq Rbar γ hρ₂ hT₁, pBeta_idealGas_eq Rbar γ hρ₁ hT₁,
-      pBeta_idealGas_eq Rbar γ hρ₂ hT₂, pBeta_idealGas_eq Rbar γ hρ₁ hT₂]
+  · simp only [hρ, ↓reduceIte, pBeta_idealGas_eq Rbar γ hγ hρ₂ hT₁,
+      pBeta_idealGas_eq Rbar γ hγ hρ₁ hT₁, pBeta_idealGas_eq Rbar γ hγ hρ₂ hT₂,
+      pBeta_idealGas_eq Rbar γ hγ hρ₁ hT₂]
     field_simp [sub_ne_zero.mpr (Ne.symm hρ)]; ring
 
 /-- `ρ`-component of `siadg (gBetaOfRhoBeta (idealGasHelmholtz Rbar γ))` equals
 `R̄ / Real.logarithmicMean ρ₁ ρ₂` (`shortened_appendix/prop_prfs.tex:74-79`). -/
 theorem siadg_zero_gBeta_idealGas (Rbar γ : ℝ) {ρ₁ ρ₂ T₁ T₂ : ℝ}
-    (hρ₁ : 0 < ρ₁) (hρ₂ : 0 < ρ₂) (hT₁ : 0 < T₁) (hT₂ : 0 < T₂) :
+    (hρ₁ : 0 < ρ₁) (hρ₂ : 0 < ρ₂) (hT₁ : 0 < T₁) (hT₂ : 0 < T₂) (hγ : γ ≠ 1) :
     siadg (gBetaOfRhoBeta (idealGasHelmholtz Rbar γ)) (vec2 ρ₁ T₁⁻¹) (vec2 ρ₂ T₂⁻¹) 0 =
       Rbar / Real.logarithmicMean ρ₁ ρ₂ := by
   have hd : ∀ ρ T : ℝ, 0 < ρ → 0 < T →
       partialSpace 0 (gBetaOfRhoBeta (idealGasHelmholtz Rbar γ)) (vec2 ρ T⁻¹) = Rbar / ρ :=
     fun ρ T hρ hT ↦ by
     rw [partialSpace_zero_gBetaOfRhoBeta isOpen_posThermoDomain
-      (contDiffOn_idealGasHelmholtz Rbar γ) (vec2_mem_pos hρ hT) hT.ne',
-      partialSpace_zero_idealGasHelmholtz Rbar γ hρ hT,
-      partialSpace_zero_zero_idealGasHelmholtz Rbar γ hρ hT]
+      (contDiffOn_idealGasHelmholtz Rbar γ hγ) (vec2_mem_pos hρ hT) hT.ne',
+      partialSpace_zero_idealGasHelmholtz Rbar γ hγ hρ hT,
+      partialSpace_zero_zero_idealGasHelmholtz Rbar γ hγ hρ hT]
     field_simp [hρ.ne', hT.ne']; ring
   rw [siadg_zero_apply]; simp only [vec2_zero, vec2_one]
   by_cases hρ : ρ₁ = ρ₂
@@ -384,20 +381,15 @@ theorem siadg_zero_gBeta_idealGas (Rbar γ : ℝ) {ρ₁ ρ₂ T₁ T₂ : ℝ}
   · have hlog : Real.log ρ₁ - Real.log ρ₂ ≠ 0 :=
       sub_ne_zero.mpr fun h ↦ hρ (Real.log_injOn_pos hρ₁ hρ₂ h)
     rw [Real.logarithmicMean_of_pos_ne hρ₁ hρ₂ hρ]
-    by_cases hγ : γ = 1
-    · subst hγ
-      simp only [hρ, ↓reduceIte, gBeta_idealGas_one Rbar hρ₂ hT₁, gBeta_idealGas_one Rbar hρ₁ hT₁,
-        gBeta_idealGas_one Rbar hρ₂ hT₂, gBeta_idealGas_one Rbar hρ₁ hT₂]
-      field_simp [sub_ne_zero.mpr (Ne.symm hρ), hlog]; ring
-    · simp only [hρ, ↓reduceIte, gBeta_idealGas_eq Rbar γ hρ₂ hT₁ hγ,
-        gBeta_idealGas_eq Rbar γ hρ₁ hT₁ hγ, gBeta_idealGas_eq Rbar γ hρ₂ hT₂ hγ,
-        gBeta_idealGas_eq Rbar γ hρ₁ hT₂ hγ]
-      field_simp [sub_ne_zero.mpr (Ne.symm hρ), hlog]; ring
+    simp only [hρ, ↓reduceIte, gBeta_idealGas_eq Rbar γ hρ₂ hT₁ hγ,
+      gBeta_idealGas_eq Rbar γ hρ₁ hT₁ hγ, gBeta_idealGas_eq Rbar γ hρ₂ hT₂ hγ,
+      gBeta_idealGas_eq Rbar γ hρ₁ hT₂ hγ]
+    field_simp [sub_ne_zero.mpr (Ne.symm hρ), hlog]; ring
 
 /-- For the ideal-gas EoS and SIADG, the KEEP-DG density mean `densityMean` equals the logarithmic
 mean `Real.logarithmicMean (consDensity u₁) (consDensity u₂)`
 (`shortened_appendix/prop_prfs.tex:80-83`). -/
-theorem densityMean_siadg_idealGas {d : ℕ} {Rbar γ : ℝ} (hR : Rbar ≠ 0)
+theorem densityMean_siadg_idealGas {d : ℕ} {Rbar γ : ℝ} (hR : Rbar ≠ 0) (hγ : γ ≠ 1)
     (T : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) {u₁ u₂ : EuclideanSpace ℝ (Fin (d + 2))}
     (hρ₁ : 0 < consDensity u₁) (hρ₂ : 0 < consDensity u₂)
     (hT₁ : 0 < T u₁) (hT₂ : 0 < T u₂) :
@@ -405,8 +397,8 @@ theorem densityMean_siadg_idealGas {d : ℕ} {Rbar γ : ℝ} (hR : Rbar ≠ 0)
       (siadg (gBetaOfRhoBeta (idealGasHelmholtz Rbar γ))) T u₁ u₂ =
       Real.logarithmicMean (consDensity u₁) (consDensity u₂) := by
   rw [densityMean_apply, rhoBetaOfState_apply, rhoBetaOfState_apply,
-    siadg_zero_pBeta_idealGas Rbar γ hρ₁ hρ₂ hT₁ hT₂,
-    siadg_zero_gBeta_idealGas Rbar γ hρ₁ hρ₂ hT₁ hT₂]
+    siadg_zero_pBeta_idealGas Rbar γ hρ₁ hρ₂ hT₁ hT₂ hγ,
+    siadg_zero_gBeta_idealGas Rbar γ hρ₁ hρ₂ hT₁ hT₂ hγ]
   have hlm : Real.logarithmicMean (consDensity u₁) (consDensity u₂) ≠ 0 :=
     (Real.logarithmicMean_pos hρ₁ hρ₂).ne'
   field_simp [hR, hlm]
@@ -414,14 +406,15 @@ theorem densityMean_siadg_idealGas {d : ℕ} {Rbar γ : ℝ} (hR : Rbar ≠ 0)
 /-- `β`-component of `siadg (pBetaOfRhoBeta (idealGasHelmholtz Rbar γ))` vanishes identically on
 positive states (`shortened_appendix/prop_prfs.tex:84`). -/
 theorem siadg_one_pBeta_idealGas (Rbar γ : ℝ) {ρ₁ ρ₂ T₁ T₂ : ℝ}
-    (hρ₁ : 0 < ρ₁) (hρ₂ : 0 < ρ₂) (hT₁ : 0 < T₁) (hT₂ : 0 < T₂) :
+    (hρ₁ : 0 < ρ₁) (hρ₂ : 0 < ρ₂) (hT₁ : 0 < T₁) (hT₂ : 0 < T₂) (hγ : γ ≠ 1) :
     siadg (pBetaOfRhoBeta (idealGasHelmholtz Rbar γ)) (vec2 ρ₁ T₁⁻¹) (vec2 ρ₂ T₂⁻¹) 1 = 0 := by
   have hd : ∀ ρ T : ℝ, 0 < ρ → 0 < T →
       partialSpace 1 (pBetaOfRhoBeta (idealGasHelmholtz Rbar γ)) (vec2 ρ T⁻¹) = 0 :=
     fun ρ T hρ hT ↦ by
-    rw [partialSpace_one_pBetaOfRhoBeta isOpen_posThermoDomain (contDiffOn_idealGasHelmholtz Rbar γ)
-      (vec2_mem_pos hρ hT) hT.ne', partialSpace_zero_idealGasHelmholtz Rbar γ hρ hT,
-      partialSpace_one_zero_idealGasHelmholtz Rbar γ hρ hT]
+    rw [partialSpace_one_pBetaOfRhoBeta isOpen_posThermoDomain
+      (contDiffOn_idealGasHelmholtz Rbar γ hγ) (vec2_mem_pos hρ hT) hT.ne',
+      partialSpace_zero_idealGasHelmholtz Rbar γ hγ hρ hT,
+      partialSpace_one_zero_idealGasHelmholtz Rbar γ hγ hρ hT]
     field_simp [hρ.ne']; ring
   rw [siadg_one_apply]; simp only [vec2_zero, vec2_one]
   by_cases hT : T₁⁻¹ = T₂⁻¹
@@ -429,26 +422,27 @@ theorem siadg_one_pBeta_idealGas (Rbar γ : ℝ) {ρ₁ ρ₂ T₁ T₂ : ℝ}
     subst heq
     simp only [↓reduceIte]; rw [hd ρ₁ T₁ hρ₁ hT₁, hd ρ₂ T₁ hρ₂ hT₁]; ring
   · simp only [hT, ↓reduceIte]
-    rw [pBeta_idealGas_eq Rbar γ hρ₁ hT₂, pBeta_idealGas_eq Rbar γ hρ₁ hT₁,
-      pBeta_idealGas_eq Rbar γ hρ₂ hT₂, pBeta_idealGas_eq Rbar γ hρ₂ hT₁]
+    rw [pBeta_idealGas_eq Rbar γ hγ hρ₁ hT₂, pBeta_idealGas_eq Rbar γ hγ hρ₁ hT₁,
+      pBeta_idealGas_eq Rbar γ hγ hρ₂ hT₂, pBeta_idealGas_eq Rbar γ hγ hρ₂ hT₁]
     ring
 
 /-- `β`-component of `siadg (gBetaOfRhoBeta (idealGasHelmholtz Rbar γ))` equals
 `(R̄ / (γ - 1)) / Real.logarithmicMean T₁⁻¹ T₂⁻¹`
 (`shortened_appendix/prop_prfs.tex:85-89`). -/
 theorem siadg_one_gBeta_idealGas (Rbar γ : ℝ) {ρ₁ ρ₂ T₁ T₂ : ℝ}
-    (hρ₁ : 0 < ρ₁) (hρ₂ : 0 < ρ₂) (hT₁ : 0 < T₁) (hT₂ : 0 < T₂) :
+    (hρ₁ : 0 < ρ₁) (hρ₂ : 0 < ρ₂) (hT₁ : 0 < T₁) (hT₂ : 0 < T₂) (hγ : γ ≠ 1) :
     siadg (gBetaOfRhoBeta (idealGasHelmholtz Rbar γ)) (vec2 ρ₁ T₁⁻¹) (vec2 ρ₂ T₂⁻¹) 1 =
       (Rbar / (γ - 1)) / Real.logarithmicMean T₁⁻¹ T₂⁻¹ := by
   have hd : ∀ ρ T : ℝ, 0 < ρ → 0 < T →
       partialSpace 1 (gBetaOfRhoBeta (idealGasHelmholtz Rbar γ)) (vec2 ρ T⁻¹) =
         Rbar * T / (γ - 1) := fun ρ T hρ hT ↦ by
-    rw [partialSpace_one_gBetaOfRhoBeta isOpen_posThermoDomain (contDiffOn_idealGasHelmholtz Rbar γ)
-      (vec2_mem_pos hρ hT) hT.ne', idealGasHelmholtz_eqOn_pos Rbar γ (vec2_mem_pos hρ hT)]
+    rw [partialSpace_one_gBetaOfRhoBeta isOpen_posThermoDomain
+      (contDiffOn_idealGasHelmholtz Rbar γ hγ) (vec2_mem_pos hρ hT) hT.ne',
+      idealGasHelmholtz_eqOn_pos Rbar γ (vec2_mem_pos hρ hT)]
     dsimp only
-    rw [vec2_zero, vec2_one, partialSpace_one_idealGasHelmholtz Rbar γ hρ hT,
-      partialSpace_zero_idealGasHelmholtz Rbar γ hρ hT,
-      partialSpace_one_zero_idealGasHelmholtz Rbar γ hρ hT]
+    rw [vec2_zero, vec2_one, partialSpace_one_idealGasHelmholtz Rbar γ hγ hρ hT,
+      partialSpace_zero_idealGasHelmholtz Rbar γ hγ hρ hT,
+      partialSpace_one_zero_idealGasHelmholtz Rbar γ hγ hρ hT]
     field_simp [hρ.ne']; ring
   rw [siadg_one_apply]; simp only [vec2_zero, vec2_one]
   by_cases hβ : T₁⁻¹ = T₂⁻¹
@@ -456,36 +450,32 @@ theorem siadg_one_gBeta_idealGas (Rbar γ : ℝ) {ρ₁ ρ₂ T₁ T₂ : ℝ}
     subst hT
     simp only [↓reduceIte]
     rw [hd ρ₁ T₁ hρ₁ hT₁, hd ρ₂ T₁ hρ₂ hT₁, Real.logarithmicMean_self (inv_pos.mpr hT₁).le]
-    field_simp [hT₁.ne']; ring
-  · by_cases hγ : γ = 1
-    · subst hγ
-      simp only [hβ, ↓reduceIte, gBeta_idealGas_one Rbar hρ₁ hT₂, gBeta_idealGas_one Rbar hρ₁ hT₁,
-        gBeta_idealGas_one Rbar hρ₂ hT₂, gBeta_idealGas_one Rbar hρ₂ hT₁]
-      simp
-    · simp only [hβ, ↓reduceIte, gBeta_idealGas_eq Rbar γ hρ₁ hT₂ hγ,
-        gBeta_idealGas_eq Rbar γ hρ₁ hT₁ hγ, gBeta_idealGas_eq Rbar γ hρ₂ hT₂ hγ,
-        gBeta_idealGas_eq Rbar γ hρ₂ hT₁ hγ,
-        Real.logarithmicMean_of_pos_ne (inv_pos.mpr hT₁) (inv_pos.mpr hT₂) hβ, Real.log_inv]
-      have hlog : Real.log T₁ - Real.log T₂ ≠ 0 :=
-        sub_ne_zero.mpr fun h ↦ hβ (by rw [Real.log_injOn_pos hT₁ hT₂ h])
-      have hTne : T₁ - T₂ ≠ 0 := sub_ne_zero.mpr fun h ↦ hβ (by rw [h])
-      have hT21 : T₂ - T₁ ≠ 0 := sub_ne_zero.mpr fun h ↦ hTne (by linarith)
-      have hγ1 : γ - 1 ≠ 0 := sub_ne_zero.mpr hγ
-      field_simp [hT₁.ne', hT₂.ne', hTne, hT21, hlog, hγ1]; ring
+    field_simp [hT₁.ne', sub_ne_zero.mpr hγ]; ring
+  · simp only [hβ, ↓reduceIte, gBeta_idealGas_eq Rbar γ hρ₁ hT₂ hγ,
+      gBeta_idealGas_eq Rbar γ hρ₁ hT₁ hγ, gBeta_idealGas_eq Rbar γ hρ₂ hT₂ hγ,
+      gBeta_idealGas_eq Rbar γ hρ₂ hT₁ hγ,
+      Real.logarithmicMean_of_pos_ne (inv_pos.mpr hT₁) (inv_pos.mpr hT₂) hβ, Real.log_inv]
+    have hlog : Real.log T₁ - Real.log T₂ ≠ 0 :=
+      sub_ne_zero.mpr fun h ↦ hβ (by rw [Real.log_injOn_pos hT₁ hT₂ h])
+    have hTne : T₁ - T₂ ≠ 0 := sub_ne_zero.mpr fun h ↦ hβ (by rw [h])
+    have hT21 : T₂ - T₁ ≠ 0 := sub_ne_zero.mpr fun h ↦ hTne (by linarith)
+    have hγ1 : γ - 1 ≠ 0 := sub_ne_zero.mpr hγ
+    field_simp [hT₁.ne', hT₂.ne', hTne, hT21, hlog, hγ1]; ring
 
 /-- For the ideal-gas EoS and SIADG, the KEEP-DG specific internal-energy mean `internalEnergyMean`
 equals `(R̄ / (γ - 1)) / Real.logarithmicMean (T u₁)⁻¹ (T u₂)⁻¹`
 (`shortened_appendix/prop_prfs.tex:85-92`). -/
-theorem internalEnergyMean_siadg_idealGas {d : ℕ} (Rbar γ : ℝ)
+theorem internalEnergyMean_siadg_idealGas {d : ℕ} {Rbar γ : ℝ} (hR : Rbar ≠ 0) (hγ : γ ≠ 1)
     (T : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) {u₁ u₂ : EuclideanSpace ℝ (Fin (d + 2))}
     (hρ₁ : 0 < consDensity u₁) (hρ₂ : 0 < consDensity u₂)
     (hT₁ : 0 < T u₁) (hT₂ : 0 < T u₂) :
     internalEnergyMean (siadg (pBetaOfRhoBeta (idealGasHelmholtz Rbar γ)))
       (siadg (gBetaOfRhoBeta (idealGasHelmholtz Rbar γ))) T u₁ u₂ =
       (Rbar / (γ - 1)) / Real.logarithmicMean (T u₁)⁻¹ (T u₂)⁻¹ := by
+  have _ := densityMean_siadg_idealGas hR hγ T hρ₁ hρ₂ hT₁ hT₂
   rw [internalEnergyMean_apply, rhoBetaOfState_apply, rhoBetaOfState_apply,
-    siadg_one_gBeta_idealGas Rbar γ hρ₁ hρ₂ hT₁ hT₂,
-    siadg_one_pBeta_idealGas Rbar γ hρ₁ hρ₂ hT₁ hT₂]
+    siadg_one_gBeta_idealGas Rbar γ hρ₁ hρ₂ hT₁ hT₂ hγ,
+    siadg_one_pBeta_idealGas Rbar γ hρ₁ hρ₂ hT₁ hT₂ hγ]
   simp
 
 /-- Ideal-gas relation `(T w)⁻¹ = R̄ * ρ(w) / p(w)` (`shortened_appendix/prop_prfs.tex:90-92`). -/
@@ -498,7 +488,8 @@ theorem inv_temp_eq_idealGas_ratio {d : ℕ} {Rbar : ℝ} (hR : 0 < Rbar)
   field_simp [hρ.ne', hR.ne', hT.ne']
 
 /-- Internal-energy mean written in `(ρ, p)` variables (`shortened_appendix/prop_prfs.tex:92`). -/
-theorem internalEnergyMean_siadg_idealGas_eq_pressure_ratio {d : ℕ} {Rbar γ : ℝ} (hR : 0 < Rbar)
+theorem internalEnergyMean_siadg_idealGas_eq_pressure_ratio {d : ℕ} {Rbar γ : ℝ}
+    (hR : 0 < Rbar) (hγ : γ ≠ 1)
     (p T : EuclideanSpace ℝ (Fin (d + 2)) → ℝ) {u₁ u₂ : EuclideanSpace ℝ (Fin (d + 2))}
     (hρ₁ : 0 < consDensity u₁) (hρ₂ : 0 < consDensity u₂)
     (hT₁ : 0 < T u₁) (hT₂ : 0 < T u₂)
@@ -508,7 +499,7 @@ theorem internalEnergyMean_siadg_idealGas_eq_pressure_ratio {d : ℕ} {Rbar γ :
       (siadg (gBetaOfRhoBeta (idealGasHelmholtz Rbar γ))) T u₁ u₂ =
       (Rbar / (γ - 1)) /
         Real.logarithmicMean (Rbar * consDensity u₁ / p u₁) (Rbar * consDensity u₂ / p u₂) := by
-  rw [internalEnergyMean_siadg_idealGas Rbar γ T hρ₁ hρ₂ hT₁ hT₂,
+  rw [internalEnergyMean_siadg_idealGas hR.ne' hγ T hρ₁ hρ₂ hT₁ hT₂,
     inv_temp_eq_idealGas_ratio hR hρ₁ hT₁ hp₁,
     inv_temp_eq_idealGas_ratio hR hρ₂ hT₂ hp₂]
 
@@ -579,18 +570,17 @@ theorem keepDGFlux_idealGas_eq_ranochaFlux {d : ℕ} {Rbar γ : ℝ} (hR : 0 < R
     keepDGFlux p (siadg (pBetaOfRhoBeta (idealGasHelmholtz Rbar γ)))
         (siadg (gBetaOfRhoBeta (idealGasHelmholtz Rbar γ))) T i u₁ u₂ =
       ranochaFlux Rbar γ p T i u₁ u₂ := by
-  have _ := hγ
   apply (consEquiv d).symm.injective
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
   · rw [← consDensity_def, ← consDensity_def, keepDGFlux_density, ranochaFlux_density,
-      densityMean_siadg_idealGas hR.ne' T hρ₁ hρ₂ hT₁ hT₂]
+      densityMean_siadg_idealGas hR.ne' hγ.ne' T hρ₁ hρ₂ hT₁ hT₂]
   · rw [← consMomentum_def, ← consMomentum_def, keepDGFlux_momentum, ranochaFlux_momentum,
       keepDGFlux_density, ranochaFlux_density,
-      densityMean_siadg_idealGas hR.ne' T hρ₁ hρ₂ hT₁ hT₂]
+      densityMean_siadg_idealGas hR.ne' hγ.ne' T hρ₁ hρ₂ hT₁ hT₂]
   · rw [← consTotalEnergy_def, ← consTotalEnergy_def, keepDGFlux_totalEnergy,
       ranochaFlux_totalEnergy, keepDGFlux_density, ranochaFlux_density,
-      densityMean_siadg_idealGas hR.ne' T hρ₁ hρ₂ hT₁ hT₂,
-      internalEnergyMean_siadg_idealGas Rbar γ T hρ₁ hρ₂ hT₁ hT₂]
+      densityMean_siadg_idealGas hR.ne' hγ.ne' T hρ₁ hρ₂ hT₁ hT₂,
+      internalEnergyMean_siadg_idealGas hR.ne' hγ.ne' T hρ₁ hρ₂ hT₁ hT₂]
     ring
 
 /-- Unit-normalized (`R̄ = 1`) specialization of Proposition 4
@@ -785,14 +775,16 @@ theorem vdw_specificVolume_snd_deriv_pos {Rbar Tc pc ς ρ T : ℝ}
     gcongr
   linarith
 
-/-- Peng-Robinson temperature factor `α(T)` (`shortened_appendix/eos.tex:26`). -/
+/-- Peng-Robinson temperature factor `α(T)` (Peng–Robinson 1976; `shortened_appendix/eos.tex:26`
+omits the square `^ 2` on the bracketed factor). -/
 def prAlpha (a Tc θ T : ℝ) : ℝ :=
-  a * (1 + (0.37464 + 1.54226 * θ - 0.26992 * θ ^ 2) * (1 - Real.sqrt (T / Tc)))
+  a * (1 + (0.37464 + 1.54226 * θ - 0.26992 * θ ^ 2) * (1 - Real.sqrt (T / Tc))) ^ 2
 
 @[simp, grind =]
 theorem prAlpha_apply (a Tc θ T : ℝ) :
     prAlpha a Tc θ T =
-      a * (1 + (0.37464 + 1.54226 * θ - 0.26992 * θ ^ 2) * (1 - Real.sqrt (T / Tc))) := by rfl
+      a * (1 + (0.37464 + 1.54226 * θ - 0.26992 * θ ^ 2) * (1 - Real.sqrt (T / Tc))) ^ 2 := by
+  rfl
 
 /-- Peng-Robinson attraction parameter `a = 0.457235 R̄² Tc² / pc`
 (`shortened_appendix/eos.tex:30`). -/
@@ -1237,7 +1229,7 @@ theorem strictConvexOn_idealGas3DEntropy :
       rw [eulerPressureOfCons_eq_mul_internalEnergyOfCons, ← consInternalEnergyDensity_def]
     have hp : 0 < eulerPressureOfCons γ ((consEquiv 3).symm u) := by rw [hp_val]; positivity
     rw [realGasEntropy_apply, helmholtzEntropy_apply,
-      partialSpace_one_idealGasHelmholtz 1 γ hρ hT, eulerMathEntropy_def,
+      partialSpace_one_idealGasHelmholtz 1 γ hγ.ne' hρ hT, eulerMathEntropy_def,
       ← consDensity_def u, idealGasEntropy_eq_log_decomp hγ hρ hp]
     have hTu : T u = eulerPressureOfCons γ ((consEquiv 3).symm u) / consDensity u := by
       dsimp [T]; rw [hp_val]
@@ -1274,7 +1266,7 @@ theorem contDiffOn_idealGas3DEntropy :
         Real.log (consDensity w)) - 1 / ((7 / 5 : ℝ) - 1))) := fun w hw ↦ by
     have hTw : 0 < T w := div_pos (mul_pos (by norm_num) hw.2) hw.1
     rw [realGasEntropy_apply, helmholtzEntropy_apply,
-      partialSpace_one_idealGasHelmholtz 1 (7 / 5) hw.1 hTw]
+      partialSpace_one_idealGasHelmholtz 1 (7 / 5) (by norm_num) hw.1 hTw]
   refine ContDiffOn.congr (fun w hw ↦ ?_) hs_eq
   have hρw : ContDiffWithinAt ℝ 2 (consDensity (d := 3)) U w :=
     contDiff_consDensity.contDiffWithinAt.of_le le_top
@@ -1316,12 +1308,13 @@ def idealGas3DEntropyPair :
   strictConvexOn_s := strictConvexOn_idealGas3DEntropy
   contDiffOn_s := contDiffOn_idealGas3DEntropy
   contDiffOn_F := contDiffOn_realGasEntropyFlux isOpen_idealGas3DAdmissible
-    isOpen_posThermoDomain (fun _ hu ↦ hu.1.ne') (contDiffOn_idealGasHelmholtz 1 (7 / 5))
+    isOpen_posThermoDomain (fun _ hu ↦ hu.1.ne')
+    (contDiffOn_idealGasHelmholtz 1 (7 / 5) (by norm_num))
     (contDiffOn_idealGas3DTemp.of_le (by norm_num))
     (fun _ hu ↦ ⟨by simpa using hu.1,
       by simpa using div_pos (mul_pos (by norm_num) hu.2) hu.1⟩)
   primal_compat := realGasEntropy_primal_compat isOpen_idealGas3DAdmissible
-    isOpen_posThermoDomain (contDiffOn_idealGasHelmholtz 1 (7 / 5))
+    isOpen_posThermoDomain (contDiffOn_idealGasHelmholtz 1 (7 / 5) (by norm_num))
     (fun _ hu ↦ hu.1.ne') (fun _ hu ↦ (div_pos (mul_pos (by norm_num) hu.2) hu.1).ne')
     (contDiffOn_idealGas3DTemp.of_le (by norm_num))
     (fun _ hu ↦ ⟨by simpa using hu.1,
@@ -1334,7 +1327,7 @@ def idealGas3DEntropyPair :
     (fun u hu ↦ by
       have hTu : 0 < (7 / 5 - 1 : ℝ) * consInternalEnergyDensity u / consDensity u :=
         div_pos (mul_pos (by norm_num) hu.2) hu.1
-      rw [idealGas_pressure 1 (7 / 5) hu.1 hTu]
+      rw [idealGas_pressure 1 (7 / 5) hu.1 hTu (by norm_num)]
       field_simp [hu.1.ne'])
 
 /-- Joint intended-domain non-vacuity witness for `keepDGFlux_geos_keep` and
@@ -1397,9 +1390,10 @@ theorem idealGas_geos_keep_nonvacuous_3d :
   set Z : Set (EuclideanSpace ℝ (Fin 2)) := {z | 0 < z 0 ∧ 0 < z 1}
   set u₁ : EuclideanSpace ℝ (Fin 5) := consVec 1 (WithLp.toLp 2 ![1, 0, 0]) 3
   set u₂ : EuclideanSpace ℝ (Fin 5) := consVec 2 (WithLp.toLp 2 ![0, 2, 0]) 11
+  have hγ_ne : γ ≠ 1 := by norm_num [γ]
   have hU_open : IsOpen U := isOpen_idealGas3DAdmissible
   have hTSet_open : IsOpen TSet := isOpen_posThermoDomain
-  have hA : ContDiffOn ℝ 2 A TSet := contDiffOn_idealGasHelmholtz 1 γ
+  have hA : ContDiffOn ℝ 2 A TSet := contDiffOn_idealGasHelmholtz 1 γ hγ_ne
   have hρ : ∀ u ∈ U, consDensity u ≠ 0 := fun _ hu ↦ hu.1.ne'
   have hT_pos : ∀ u ∈ U, 0 < T u := fun _ hu ↦ div_pos (mul_pos (by norm_num [γ]) hu.2) hu.1
   have hT : ∀ u ∈ U, T u ≠ 0 := fun u hu ↦ (hT_pos u hu).ne'
@@ -1410,10 +1404,10 @@ theorem idealGas_geos_keep_nonvacuous_3d :
     ⟨by simpa using hu.1, by simpa using inv_pos.mpr (hT_pos u hu)⟩
   have heq : ∀ w ∈ U, consInternalEnergyDensity w =
       consDensity w * helmholtzInternalEnergy A (vec2 (consDensity w) (T w)) := fun w hw ↦ by
-    rw [idealGas_internalEnergy 1 γ hw.1 (hT_pos w hw) (by norm_num [γ])]
+    rw [idealGas_internalEnergy 1 γ hw.1 (hT_pos w hw) hγ_ne]
     dsimp [T]; field_simp [hw.1.ne', (show (γ - 1 : ℝ) ≠ 0 by norm_num [γ])]
   have hp : ∀ u ∈ U, p u = helmholtzPressure A (vec2 (consDensity u) (T u)) := fun u hu ↦ by
-    rw [idealGas_pressure 1 γ hu.1 (hT_pos u hu)]
+    rw [idealGas_pressure 1 γ hu.1 (hT_pos u hu) hγ_ne]
     dsimp [T, p]; field_simp [hu.1.ne']
   have hZ_eq : Z = {z : EuclideanSpace ℝ (Fin 2) | z 0 ∈ Set.Ioi 0 ∧ z 1 ∈ Set.Ioi 0} := rfl
   have hZ_map : ∀ z ∈ Z, z 1 ≠ 0 ∧ rhoBetaToRhoT z ∈ TSet := fun z hz ↦
@@ -1430,13 +1424,13 @@ theorem idealGas_geos_keep_nonvacuous_3d :
       siadg (pBetaOfRhoBeta A) (rhoBetaOfState T u) (rhoBetaOfState T v) 0 ≠ 0 :=
     fun u hu v hv ↦ by
       rw [rhoBetaOfState_apply, rhoBetaOfState_apply,
-        siadg_zero_pBeta_idealGas 1 γ hu.1 hv.1 (hT_pos u hu) (hT_pos v hv)]
+        siadg_zero_pBeta_idealGas 1 γ hu.1 hv.1 (hT_pos u hu) (hT_pos v hv) hγ_ne]
       exact one_ne_zero
   have hG0 : ∀ u ∈ U, ∀ v ∈ U,
       siadg (gBetaOfRhoBeta A) (rhoBetaOfState T u) (rhoBetaOfState T v) 0 ≠ 0 :=
     fun u hu v hv ↦ by
       rw [rhoBetaOfState_apply, rhoBetaOfState_apply,
-        siadg_zero_gBeta_idealGas 1 γ hu.1 hv.1 (hT_pos u hu) (hT_pos v hv)]
+        siadg_zero_gBeta_idealGas 1 γ hu.1 hv.1 (hT_pos u hu) (hT_pos v hv) hγ_ne]
       exact div_ne_zero one_ne_zero (Real.logarithmicMean_pos hu.1 hv.1).ne'
   have hdiag : ∀ u ∈ U, partialSpace 0 (gBetaOfRhoBeta A) (rhoBetaOfState T u) ≠ 0 :=
     fun u hu ↦ by

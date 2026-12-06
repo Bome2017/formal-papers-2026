@@ -93,7 +93,7 @@ lemma isFiniteChoiceIndep_def (μ : Measure Ω) (A : ι → Set Ω) :
   rfl
 
 /-- Logical characterization of `Papers.arxiv_2609_05048.IsFiniteChoiceIndep`. -/
-@[simp, grind =]
+@[grind =]
 lemma isFiniteChoiceIndep_iff {μ : Measure Ω} {A : ι → Set Ω} :
     IsFiniteChoiceIndep μ A ↔
       (∀ i, MeasurableSet (A i)) ∧

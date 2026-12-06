@@ -57,12 +57,12 @@ This module formalizes the well-ordering theorem for one-dimensional affine $\ma
 ## Source correspondence
 
 * `s04_constructions.tex`:
-  - `\label{well-ordering-lines}`: `IsAffineRatLine`, `exists_wellOrdering_affineRatLines`,
+  - Theorem 9.1: `IsAffineRatLine`, `exists_wellOrdering_affineRatLines`,
     `cardinalMk_affineRatLines_real`, `exists_wellOrdering_ratLines_real`.
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2608_16942
 
@@ -78,6 +78,7 @@ section AffineRatLineDefs
 /-- A subset `L : Set V` of a rational vector space `V` is a *rational affine line*
 (`1`-dimensional affine `ℚ`-subspace) if `L = {x + q • (y - x) | q ∈ ℚ}` for some
 distinct vectors `x ≠ y` in `V`. -/
+@[expose]
 def IsAffineRatLine {V : Type*} [AddCommGroup V] [Module ℚ V] (L : Set V) : Prop :=
   ∃ x y : V, x ≠ y ∧ L = {z : V | ∃ q : ℚ, z = x + q • (y - x)}
 

@@ -38,7 +38,7 @@ Schirneck, *"Simpler and Improved Replacement Path Coverings"* (`arXiv:2604.2796
 * `Papers.arxiv_2604_27966.ReplacementPathCovering`: `(L, f)`-replacement path covering
   (Definition 1, `def:RPC`, `main.tex:209-226`) and its covering value.
 * `Papers.arxiv_2604_27966.VertexReplacementPathCovering`: vertex-failure `(L, f)`-replacement
-  path covering (used in Theorem 3, `thm:rand-trees`, `main.tex:382`).
+  path covering (used in Theorem 5, `thm:rand-trees`, `main.tex:382`).
 * `Papers.arxiv_2604_27966.DetSamplingTree`: rooted `α`-ary sampling tree of height `h` storing
   removed-element sets `A_x` (`main.tex:674-690`).
 * `Papers.arxiv_2604_27966.queryTree`, `queryForest`, `queryForestCapped`: Algorithm 1
@@ -84,8 +84,7 @@ variable {V : Type*}
 
 @[simp]
 theorem deleteEdges_adj (W : WeightedDigraph V) (F : Set (V × V)) (u v : V) :
-    (W.deleteEdges F).graph.Adj u v ↔ W.graph.Adj u v ∧ (u, v) ∉ F :=
-  Iff.rfl
+    (W.deleteEdges F).graph.Adj u v ↔ W.graph.Adj u v ∧ (u, v) ∉ F := by rfl
 
 @[simp]
 theorem deleteEdges_weight (W : WeightedDigraph V) (F : Set (V × V)) (u v : V) :
@@ -94,7 +93,7 @@ theorem deleteEdges_weight (W : WeightedDigraph V) (F : Set (V × V)) (u v : V) 
 
 theorem deleteEdges_le (W : WeightedDigraph V) (F : Set (V × V)) :
     (W.deleteEdges F).graph ≤ W.graph :=
-  fun _ _ h ↦ h.1
+  fun _ _ h ↦ (h.1 : W.graph.Adj _ _)
 
 /-- The spanning subgraph `G - F` obtained by removing all edges incident to a set `F` of
 vertices. -/
@@ -105,8 +104,7 @@ vertices. -/
 
 @[simp]
 theorem deleteVertices_adj (W : WeightedDigraph V) (F : Set V) (u v : V) :
-    (W.deleteVertices F).graph.Adj u v ↔ W.graph.Adj u v ∧ u ∉ F ∧ v ∉ F :=
-  Iff.rfl
+    (W.deleteVertices F).graph.Adj u v ↔ W.graph.Adj u v ∧ u ∉ F ∧ v ∉ F := by rfl
 
 @[simp]
 theorem deleteVertices_weight (W : WeightedDigraph V) (F : Set V) (u v : V) :
@@ -115,7 +113,7 @@ theorem deleteVertices_weight (W : WeightedDigraph V) (F : Set V) (u v : V) :
 
 theorem deleteVertices_le (W : WeightedDigraph V) (F : Set V) :
     (W.deleteVertices F).graph ≤ W.graph :=
-  fun _ _ h ↦ h.1
+  fun _ _ h ↦ (h.1 : W.graph.Adj _ _)
 
 /-- The finite set of directed edges of `W` when `V` is finite and `W.graph.Adj` is decidable. -/
 def edgeFinset [Fintype V] (W : WeightedDigraph V) [DecidableRel W.graph.Adj] :
@@ -125,7 +123,8 @@ def edgeFinset [Fintype V] (W : WeightedDigraph V) [DecidableRel W.graph.Adj] :
 @[simp]
 theorem mem_edgeFinset [Fintype V] (W : WeightedDigraph V) [DecidableRel W.graph.Adj]
     (e : V × V) : e ∈ W.edgeFinset ↔ W.graph.Adj e.1 e.2 := by
-  simp [edgeFinset]
+  rw [edgeFinset, Finset.mem_filter]
+  exact ⟨fun h ↦ (h.2 : W.graph.Adj e.1 e.2), fun h ↦ ⟨Finset.mem_univ e, h⟩⟩
 
 theorem card_edgeFinset_le [Fintype V] (W : WeightedDigraph V) [DecidableRel W.graph.Adj] :
     W.edgeFinset.card ≤ Fintype.card V * Fintype.card V := by
@@ -337,8 +336,8 @@ theorem weight_append (W : WeightedDigraph V) {u v w : V}
     (p : Walk W.graph u v) (q : Walk W.graph v w) :
     (p.append q).weight W = p.weight W + q.weight W := by
   induction p with
-  | nil => simp
-  | cons _ _ ih => simp [ih, add_assoc]
+  | nil => simp [weight_nil]
+  | cons _ _ ih => simp [weight_cons, ih, add_assoc]
 
 theorem weight_map_eq {W₁ W₂ : WeightedDigraph V} (hG : W₁.graph ≤ W₂.graph)
     (hwt : ∀ u v, W₁.graph.Adj u v → W₂.weight u v = W₁.weight u v)
@@ -848,7 +847,7 @@ theorem subset_of_mem_queryForest [DecidableEq U] {K h : ℕ}
 
 theorem subgraphOfRemoved_le {V : Type*} (W : WeightedDigraph V) (A : Finset (V × V)) :
     subgraphOfRemoved W A ≤ W.graph :=
-  fun _ _ h ↦ h.1
+  fun _ _ h ↦ (h.1 : W.graph.Adj _ _)
 
 /-- Converting a removed-vertex set `A ⊆ V` to the spanning subgraph `G - A` avoiding all edges
 incident to `A`. -/
@@ -858,7 +857,7 @@ incident to `A`. -/
 
 theorem subgraphOfRemovedVertices_le {V : Type*} (W : WeightedDigraph V) (A : Finset V) :
     subgraphOfRemovedVertices W A ≤ W.graph :=
-  fun _ _ h ↦ h.1
+  fun _ _ h ↦ (h.1 : W.graph.Adj _ _)
 
 /-- Build an `(L, f)`-replacement path covering from a forest of `K` sampling trees whenever
 `queryForest` covers every hop-short replacement path. -/
@@ -1038,5 +1037,23 @@ theorem toVertexReplacementPathCoveringCapped_query_card_le {V : Type*} [Decidab
     _ ≤ min M K := length_queryForestCapped_le M forest F
 
 end DetSamplingTree
+
+attribute [nolint defsWithUnderscore]
+  WeightedDigraph.graph WeightedDigraph.weight
+  WeightedDigraph.deleteEdges WeightedDigraph.deleteVertices WeightedDigraph.edgeFinset
+  Walk.length Walk.edges Walk.support Walk.edgeFinset Walk.vertexFinset Walk.IsPath Walk.weight
+  Walk.append Walk.map Walk.ofSubgraph
+  IsShortestPath HasShortestReplacementPathIn HasHopShortReplacementPath
+  HasVertexShortestReplacementPathIn HasVertexHopShortReplacementPath
+  ReplacementPathCovering.subgraphs ReplacementPathCovering.query
+  ReplacementPathCovering.coveringValue
+  VertexReplacementPathCovering.subgraphs VertexReplacementPathCovering.query
+  VertexReplacementPathCovering.coveringValue
+  DetSamplingTree.rootSet DetSamplingTree.leafList DetSamplingTree.forestLeafList
+  DetSamplingTree.queryTree DetSamplingTree.queryTreeSteps
+  DetSamplingTree.queryForest DetSamplingTree.queryForestSteps DetSamplingTree.queryForestCapped
+  DetSamplingTree.subgraphOfRemoved DetSamplingTree.subgraphOfRemovedVertices
+  DetSamplingTree.toReplacementPathCovering DetSamplingTree.toReplacementPathCoveringCapped
+  DetSamplingTree.toVertexReplacementPathCoveringCapped
 
 end Papers.arxiv_2604_27966

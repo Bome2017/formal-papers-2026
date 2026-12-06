@@ -66,17 +66,17 @@ and deterministic descent properties (`arXiv:2606.28124`, Sections 2.2, 4.1.2, 4
 
 ## Source correspondence
 
-- `\label{sec:StatConcept}`, `\label{eq:supsubzcw}`:
+- Section 2.2, Eq. (7):
   `IsBasicFeasible`, `leastActiveIndices`, `IsZCWExchangeIndices`, `IsZCWSuperSupport`,
   `IsZCWPoint`.
-- `\label{thm:locmin-ZCW}`: `isZCWPoint_of_isMinOn`.
-- `\label{lem:activation-to-swap}`, `\label{e.decfdelta}`:
+- Theorem 1: `isZCWPoint_of_isMinOn`.
+- Lemma 2, Eq. (36):
   `exists_zcwSuperSupport_descent_of_isBasicFeasible`.
-- `\label{lem:uniform-descent}`: `uniform_descent_on_support`.
+- Lemma 5: `uniform_descent_on_support`.
 
 ## Formalization Notes
 
-- `\label{lem:activation-to-swap}` (`RZCW-PSS.tex` lines 1830–1894) omits `IsBasicFeasible` on
+- Lemma 2 (`RZCW-PSS.tex` lines 1830–1894) omits `IsBasicFeasible` on
   `x*`, whereas Section 2.2 requires `x*` to be basic feasible for ZCW stationarity. Here
   `exists_zcwSuperSupport_descent_of_isBasicFeasible` supplies the repaired statement with
   `IsBasicFeasible`.
@@ -85,7 +85,7 @@ and deterministic descent properties (`arXiv:2606.28124`, Sections 2.2, 4.1.2, 4
   `{i : Fin n | k ≤ i.1}` mapped by `π`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_28124
 
@@ -101,6 +101,7 @@ every super support `L : Finset (Fin n)` of cardinality `s` (`IsSuperSupport s x
 vector `x_L = restrictSupport L x` satisfies the first-order optimality condition
 `⟪g_L, w - x_L⟫ ≥ 0` for all `w ∈ restrictedSet C L` (equivalently
 `metricProj (restrictedSet C L) (x_L - g_L) = x_L`). -/
+@[expose, nolint defsWithUnderscore]
 def IsBasicFeasible (C : Set (EuclideanSpace ℝ (Fin n))) (s : ℕ)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -262,6 +263,7 @@ section ZCWStationarity
 variable {n : ℕ}
 
 /-- Least-magnitude active index set $Q(x) = \arg\min_{q \in I_1(x)} \mathbf{p}_q(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def leastActiveIndices (kind : SymmetryKind)
     (x : EuclideanSpace ℝ (Fin n)) : Finset (Fin n) :=
   (activeSupport x).filter fun q ↦
@@ -293,6 +295,7 @@ theorem leastActiveIndices_nonempty {kind : SymmetryKind} {x : EuclideanSpace �
 - $q^\ast \in \arg\min_{q \in Q(x)} \mathbf{p}_q(-g(x))$ (`bfsScore kind g x q`);
 - $j^\ast \in \arg\min_{j \in I_0(x)} \bigl(-\mathbf{p}_j(-g(x))\bigr)$, equivalently
   $j^\ast \in \arg\max_{j \in I_0(x)} \sigma_j(x)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsZCWExchangeIndices (kind : SymmetryKind)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) (qStar jStar : Fin n) : Prop :=
@@ -342,6 +345,7 @@ theorem exists_isZCWExchangeIndices (kind : SymmetryKind)
 /-- A sorted tail index set `S^π_{[k, n]} = {π i | i : Fin n, k ≤ i.1}` of a permutation `π`.
 In `IsZCWSuperSupport`, `π` sorts `-p(-g(x)) = -bfsScore(x)` nonincreasingly, so `S^π_{[k, n]}`
 collects the coordinates with the largest symmetry-aware BFS scores `bfsScore`. -/
+@[expose, nolint defsWithUnderscore]
 def sortedTailSet (π : Equiv.Perm (Fin n)) (k : ℕ) : Finset (Fin n) :=
   (Finset.univ.filter fun i : Fin n ↦ k ≤ i.1).image π
 
@@ -374,6 +378,7 @@ private lemma sortedTailSet_of_ge {π : Equiv.Perm (Fin n)} {k : ℕ} (hk : n �
 /-- A permutation `π` is a ZCW sorting permutation at `x` when it sorts `i ↦ -bfsScore kind g x i`
 in nonincreasing order (`π ∈ S̃(-p(-g(x)))`), equivalently `i ↦ bfsScore kind g x (π i)` is
 monotone nondecreasing. -/
+@[expose, nolint defsWithUnderscore]
 def IsZCWSortingPerm (kind : SymmetryKind)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) (π : Equiv.Perm (Fin n)) : Prop :=
@@ -407,6 +412,7 @@ has the form
 $T = (S^\pi_{[k, n]} \cup I_1(x) \cup \{j^\ast\}) \setminus \{q^\ast\}$
 with $|T| = s$, for some admissible $(q^\ast, j^\ast)$ satisfying `IsZCWExchangeIndices`,
 some ZCW sorting permutation $\pi$, and some cutoff $k < n$. -/
+@[expose, nolint defsWithUnderscore]
 def IsZCWSuperSupport (kind : SymmetryKind) (s : ℕ)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) (T : Finset (Fin n)) : Prop :=
@@ -628,6 +634,7 @@ theorem exists_isZCWSuperSupport {kind : SymmetryKind} {s : ℕ} (hs : s < n)
 /-- **ZCW stationary point**: a point `x* ∈ C ∩ sparseSet n s` is a ZCW
 point when it is basic feasible (`IsBasicFeasible C s g x*`) and attains no strictly smaller
 objective value on any ZCW super-support subproblem `liftedFixedSupport C T*`. -/
+@[expose, nolint defsWithUnderscore]
 def IsZCWPoint (kind : SymmetryKind) (C : Set (EuclideanSpace ℝ (Fin n))) (s : ℕ)
     (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))

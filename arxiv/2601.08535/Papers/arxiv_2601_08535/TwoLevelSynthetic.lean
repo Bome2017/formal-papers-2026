@@ -16,9 +16,9 @@ public import Papers.arxiv_2601_08535.TwoLevelGoodTuring
 
 Formalizes the Section IV Model 2 synthetic two-level distribution
 (`main.tex`, lines 285–292), zero two-level oracle error vs.
-positive one-level oracle error and expected gain (`\label{eqn:gain_two_level}`, eq. (26)), and
+positive one-level oracle error and expected gain (eq. (26)), and
 conditional MSE counterexamples refuting the unscaled bound of Section VI-F, eq. (51)
-(`\label{eqn:cases_N_A}`, lines 593–601) in Balasundaram & Thangaraj (`arXiv:2601.08535v1`), on
+(lines 593–601) in Balasundaram & Thangaraj (`arXiv:2601.08535v1`), on
 `EuclideanSpace ℝ (Fin d)` / `Convex.probSimplex (Fin d)` / `Convex.probSimplexInt (Fin d)`
 under standard Lean axioms.
 
@@ -45,7 +45,7 @@ under standard Lean axioms.
 ## Source correspondence & formalization notes
 
 * `main.tex`, Section IV (lines 285–292) & Section VI-F, eq. (51)
-  (`\label{eqn:cases_N_A}`, lines 593–601): without the factor $\pi_A$, $\hat M_0^A$ estimates
+  (lines 593–601): without the factor $\pi_A$, $\hat M_0^A$ estimates
   $M_0^A / \pi_A$ rather than $M_0^A$ (while Theorem III.6 itself holds verbatim via
   `iidExpect_twoLevel_goodTuring_error_le`). On $d = 4m$, $A = [2m]$ ($\pi_A = 1/4$), and
   $\mathrm{syntheticTwoLevelDist}\,d$, the conditional MSE under $(\pi|_A)^{\otimes m}$ is
@@ -53,7 +53,7 @@ under standard Lean axioms.
   $c_0 = \mathrm{goodTuringConstant}\,0 = 60$ at $m = 1000$ and for every $c_0 \in \mathbb{R}$.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open Convex
@@ -69,7 +69,7 @@ def syntheticTwoLevelSet (d : ℕ) : Finset (Fin d) :=
   Finset.univ.filter fun i : Fin d ↦ i.val < d / 2
 /-- Unfolding formula for `syntheticTwoLevelSet`. -/
 lemma syntheticTwoLevelSet_def (d : ℕ) :
-    syntheticTwoLevelSet d = Finset.univ.filter fun i : Fin d ↦ i.val < d / 2 := rfl
+    syntheticTwoLevelSet d = Finset.univ.filter fun i : Fin d ↦ i.val < d / 2 := by rfl
 /-- Membership in `syntheticTwoLevelSet d` is equivalent to $i < d / 2$. -/
 @[simp, grind =] lemma mem_syntheticTwoLevelSet_iff {d : ℕ} {i : Fin d} :
     i ∈ syntheticTwoLevelSet d ↔ i.val < d / 2 := by simp [syntheticTwoLevelSet_def]
@@ -96,11 +96,11 @@ noncomputable def syntheticTwoLevelDist (d : ℕ) : EuclideanSpace ℝ (Fin d) :
 /-- Unfolding formula for `syntheticTwoLevelDist`. -/
 lemma syntheticTwoLevelDist_def (d : ℕ) :
     syntheticTwoLevelDist d = WithLp.toLp 2
-      (fun i : Fin d ↦ if i.val < d / 2 then 1 / (2 * (d : ℝ)) else 3 / (2 * (d : ℝ))) := rfl
+      (fun i : Fin d ↦ if i.val < d / 2 then 1 / (2 * (d : ℝ)) else 3 / (2 * (d : ℝ))) := by rfl
 /-- Coordinate evaluation of `syntheticTwoLevelDist`. -/
 @[simp, grind =] lemma syntheticTwoLevelDist_apply (d : ℕ) (i : Fin d) :
     syntheticTwoLevelDist d i =
-      if i.val < d / 2 then 1 / (2 * (d : ℝ)) else 3 / (2 * (d : ℝ)) := rfl
+      if i.val < d / 2 then 1 / (2 * (d : ℝ)) else 3 / (2 * (d : ℝ)) := by rfl
 /-- For $i \in [d / 2]$, $\pi_i = \frac{1}{2d}$. -/
 lemma syntheticTwoLevelDist_of_mem {d : ℕ} {i : Fin d} (hi : i ∈ syntheticTwoLevelSet d) :
     syntheticTwoLevelDist d i = 1 / (2 * (d : ℝ)) := by simp [mem_syntheticTwoLevelSet_iff.mp hi]
@@ -118,8 +118,9 @@ theorem subsetMass_syntheticTwoLevelDist_low {d : ℕ} (hd2 : 2 ≤ d) (hd : Eve
     obtain ⟨k, rfl⟩ := hd; have hk : (k + k) / 2 = k := by omega
     rw [hk]; push_cast; ring
   have hsum : subsetMass (syntheticTwoLevelDist d) (syntheticTwoLevelSet d) =
-      ∑ _i ∈ syntheticTwoLevelSet d, 1 / (2 * (d : ℝ)) :=
-    Finset.sum_congr rfl fun _ hi ↦ syntheticTwoLevelDist_of_mem hi
+      ∑ _i ∈ syntheticTwoLevelSet d, 1 / (2 * (d : ℝ)) := by
+    rw [subsetMass_def]
+    exact Finset.sum_congr rfl fun _ hi ↦ syntheticTwoLevelDist_of_mem hi
   rw [hsum, Finset.sum_const, card_syntheticTwoLevelSet, nsmul_eq_mul, hcast]
   field_simp [hd0]; ring
 /-- On $B = ([d / 2])^{\mathrm{c}}$, `subsetMass (syntheticTwoLevelDist d) B = 3 / 4` for even
@@ -131,8 +132,9 @@ theorem subsetMass_syntheticTwoLevelDist_high {d : ℕ} (hd2 : 2 ≤ d) (hd : Ev
     obtain ⟨k, rfl⟩ := hd; have hk : (k + k) / 2 = k := by omega
     rw [hk]; push_cast; ring
   have hsum : subsetMass (syntheticTwoLevelDist d) (syntheticTwoLevelSet d)ᶜ =
-      ∑ _i ∈ (syntheticTwoLevelSet d)ᶜ, 3 / (2 * (d : ℝ)) :=
-    Finset.sum_congr rfl fun _ hi ↦ syntheticTwoLevelDist_of_mem_compl hi
+      ∑ _i ∈ (syntheticTwoLevelSet d)ᶜ, 3 / (2 * (d : ℝ)) := by
+    rw [subsetMass_def]
+    exact Finset.sum_congr rfl fun _ hi ↦ syntheticTwoLevelDist_of_mem_compl hi
   rw [hsum, Finset.sum_const, card_compl_syntheticTwoLevelSet hd, nsmul_eq_mul, hcast]
   field_simp [hd0]; ring
 
@@ -166,8 +168,9 @@ theorem subOracleFreqMass_syntheticTwoLevelDist_low {d n : ℕ} (l : ℕ) (x : F
   have hφ0 : (subProfileCount (syntheticTwoLevelSet d) l x : ℝ) ≠ 0 :=
     Nat.cast_ne_zero.mpr hφA.ne'
   have hsum : subFreqTotalMass (syntheticTwoLevelSet d) l (syntheticTwoLevelDist d) x =
-      ∑ _i ∈ subFreqSet (syntheticTwoLevelSet d) l x, 1 / (2 * (d : ℝ)) :=
-    Finset.sum_congr rfl fun _ hi ↦
+      ∑ _i ∈ subFreqSet (syntheticTwoLevelSet d) l x, 1 / (2 * (d : ℝ)) := by
+    rw [subFreqTotalMass_def]
+    exact Finset.sum_congr rfl fun _ hi ↦
       syntheticTwoLevelDist_of_mem (subFreqSet_subset (syntheticTwoLevelSet d) l x hi)
   rw [subOracleFreqMass_def, hsum, Finset.sum_const, ← subProfileCount_def, nsmul_eq_mul,
     mul_div_cancel_left₀ _ hφ0]
@@ -180,8 +183,9 @@ theorem subOracleFreqMass_syntheticTwoLevelDist_high {d n : ℕ} (l : ℕ) (x : 
   have hφ0 : (subProfileCount (syntheticTwoLevelSet d)ᶜ l x : ℝ) ≠ 0 :=
     Nat.cast_ne_zero.mpr hφB.ne'
   have hsum : subFreqTotalMass (syntheticTwoLevelSet d)ᶜ l (syntheticTwoLevelDist d) x =
-      ∑ _i ∈ subFreqSet (syntheticTwoLevelSet d)ᶜ l x, 3 / (2 * (d : ℝ)) :=
-    Finset.sum_congr rfl fun _ hi ↦
+      ∑ _i ∈ subFreqSet (syntheticTwoLevelSet d)ᶜ l x, 3 / (2 * (d : ℝ)) := by
+    rw [subFreqTotalMass_def]
+    exact Finset.sum_congr rfl fun _ hi ↦
       syntheticTwoLevelDist_of_mem_compl (subFreqSet_subset (syntheticTwoLevelSet d)ᶜ l x hi)
   rw [subOracleFreqMass_def, hsum, Finset.sum_const, ← subProfileCount_def, nsmul_eq_mul,
     mul_div_cancel_left₀ _ hφ0]
@@ -195,8 +199,9 @@ theorem subOracleFreqError_syntheticTwoLevelDist_low_eq_zero {d n : ℕ} (l : �
     refine Finset.sum_eq_zero fun i hi ↦ ?_
     rw [syntheticTwoLevelDist_of_mem (subFreqSet_subset (syntheticTwoLevelSet d) l x hi),
       sub_self, sq, zero_mul]
-  · rw [subOracleFreqError_def, Finset.card_eq_zero.mp (Nat.eq_zero_of_not_pos hφA),
-      Finset.sum_empty]
+  · have h0 : subFreqSet (syntheticTwoLevelSet d) l x = ∅ := by
+      rw [subProfileCount_def] at hφA; exact Finset.card_eq_zero.mp (Nat.eq_zero_of_not_pos hφA)
+    rw [subOracleFreqError_def, h0, Finset.sum_empty]
 /-- For every sample $x$ and frequency $l$, the subset oracle error on $B = ([d / 2])^{\mathrm{c}}$
 is $0$. -/
 theorem subOracleFreqError_syntheticTwoLevelDist_high_eq_zero {d n : ℕ} (l : ℕ)
@@ -207,8 +212,9 @@ theorem subOracleFreqError_syntheticTwoLevelDist_high_eq_zero {d n : ℕ} (l : �
     refine Finset.sum_eq_zero fun i hi ↦ ?_
     rw [syntheticTwoLevelDist_of_mem_compl (subFreqSet_subset (syntheticTwoLevelSet d)ᶜ l x hi),
       sub_self, sq, zero_mul]
-  · rw [subOracleFreqError_def, Finset.card_eq_zero.mp (Nat.eq_zero_of_not_pos hφB),
-      Finset.sum_empty]
+  · have h0 : subFreqSet (syntheticTwoLevelSet d)ᶜ l x = ∅ := by
+      rw [subProfileCount_def] at hφB; exact Finset.card_eq_zero.mp (Nat.eq_zero_of_not_pos hφB)
+    rw [subOracleFreqError_def, h0, Finset.sum_empty]
 /-- The two-level oracle estimator $(\frac{1}{2d}, \frac{3}{2d})$ achieves zero two-level
 frequency loss on `syntheticTwoLevelDist d` for every sample $x$ and frequency $l$. -/
 theorem twoLevelFreqLoss_syntheticTwoLevelDist_eq_zero {d n : ℕ} (l : ℕ) (x : Fin n → Fin d) :
@@ -231,7 +237,7 @@ theorem oracleFreqError_syntheticTwoLevelDist_eq {d n : ℕ} (l : ℕ) (x : Fin 
       ((subProfileCount (syntheticTwoLevelSet d) l x : ℝ) *
         (subProfileCount (syntheticTwoLevelSet d)ᶜ l x : ℝ) / (profileCount l x : ℝ)) *
         (1 / (d : ℝ) ^ 2) := by
-  obtain ⟨i, _⟩ := Finset.card_pos.mp hφA
+  obtain ⟨i, _⟩ := Finset.card_pos.mp (by rwa [← subProfileCount_def])
   have hd0 : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Fin.pos i).ne'
   have h := oracleFreqError_sub_subOracleFreqError_eq_mul_sq (syntheticTwoLevelSet d) l
     (syntheticTwoLevelDist d) x hφA hφB
@@ -254,13 +260,16 @@ private lemma oracleFreqError_eq_zero_of_const {d n : ℕ} (l : ℕ) (π : Eucli
     oracleFreqError l π x = 0 := by
   by_cases hφ : 0 < profileCount l x
   · have hφ0 : (profileCount l x : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hφ.ne'
-    have hsum : freqTotalMass l π x = ∑ _i ∈ freqSet l x, c := Finset.sum_congr rfl hc
+    have hsum : freqTotalMass l π x = ∑ _i ∈ freqSet l x, c := by
+      rw [freqTotalMass_def]; exact Finset.sum_congr rfl hc
     have hor : oracleFreqMass l π x = c := by
       rw [oracleFreqMass_def, hsum, Finset.sum_const, ← profileCount_def, nsmul_eq_mul,
         mul_div_cancel_left₀ _ hφ0]
     rw [oracleFreqError_def, hor]
     exact Finset.sum_eq_zero fun i hi ↦ by rw [hc i hi, sub_self, sq, zero_mul]
-  · rw [oracleFreqError_def, Finset.card_eq_zero.mp (Nat.eq_zero_of_not_pos hφ), Finset.sum_empty]
+  · have h0 : freqSet l x = ∅ := by
+      rw [profileCount_def] at hφ; exact Finset.card_eq_zero.mp (Nat.eq_zero_of_not_pos hφ)
+    rw [oracleFreqError_def, h0, Finset.sum_empty]
 
 /-- On `syntheticTwoLevelDist d` with partition `syntheticTwoLevelSet d`, `twoLevelExpectedGain`
 equals the expected one-level oracle error. -/
@@ -272,7 +281,7 @@ theorem twoLevelExpectedGain_syntheticTwoLevelDist_eq {d n : ℕ} (l : ℕ) :
   refine congrArg (iidExpect (syntheticTwoLevelDist d)) (funext fun x ↦ ?_)
   by_cases hφ : 0 < subProfileCount (syntheticTwoLevelSet d) l x ∧
       0 < subProfileCount (syntheticTwoLevelSet d)ᶜ l x
-  · obtain ⟨i, _⟩ := Finset.card_pos.mp hφ.1
+  · obtain ⟨i, _⟩ := Finset.card_pos.mp (by rw [← subProfileCount_def]; exact hφ.1)
     have hd0 : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Fin.pos i).ne'
     simp only [hφ, and_self, ite_true]
     rw [oracleFreqError_syntheticTwoLevelDist_eq l x hφ.1 hφ.2,
@@ -280,15 +289,17 @@ theorem twoLevelExpectedGain_syntheticTwoLevelDist_eq {d n : ℕ} (l : ℕ) :
       subOracleFreqMass_syntheticTwoLevelDist_high l x hφ.2]; field_simp [hd0]; ring
   · simp only [hφ, ite_false]; symm
     rcases not_and_or.mp hφ with hA0 | hB0
-    · have hfreq : freqSet l x = subFreqSet (syntheticTwoLevelSet d)ᶜ l x := by
-        rw [← subFreqSet_union_compl (syntheticTwoLevelSet d) l x,
-          Finset.card_eq_zero.mp (Nat.eq_zero_of_not_pos hA0), Finset.empty_union]
+    · have h0 : subFreqSet (syntheticTwoLevelSet d) l x = ∅ := by
+        rw [subProfileCount_def] at hA0; exact Finset.card_eq_zero.mp (Nat.eq_zero_of_not_pos hA0)
+      have hfreq : freqSet l x = subFreqSet (syntheticTwoLevelSet d)ᶜ l x := by
+        rw [← subFreqSet_union_compl (syntheticTwoLevelSet d) l x, h0, Finset.empty_union]
       exact oracleFreqError_eq_zero_of_const l (syntheticTwoLevelDist d) x (3 / (2 * (d : ℝ)))
         fun i hi ↦ syntheticTwoLevelDist_of_mem_compl
           (subFreqSet_subset (syntheticTwoLevelSet d)ᶜ l x (hfreq ▸ hi))
-    · have hfreq : freqSet l x = subFreqSet (syntheticTwoLevelSet d) l x := by
-        rw [← subFreqSet_union_compl (syntheticTwoLevelSet d) l x,
-          Finset.card_eq_zero.mp (Nat.eq_zero_of_not_pos hB0), Finset.union_empty]
+    · have h0 : subFreqSet (syntheticTwoLevelSet d)ᶜ l x = ∅ := by
+        rw [subProfileCount_def] at hB0; exact Finset.card_eq_zero.mp (Nat.eq_zero_of_not_pos hB0)
+      have hfreq : freqSet l x = subFreqSet (syntheticTwoLevelSet d) l x := by
+        rw [← subFreqSet_union_compl (syntheticTwoLevelSet d) l x, h0, Finset.union_empty]
       exact oracleFreqError_eq_zero_of_const l (syntheticTwoLevelDist d) x (1 / (2 * (d : ℝ)))
         fun i hi ↦ syntheticTwoLevelDist_of_mem
           (subFreqSet_subset (syntheticTwoLevelSet d) l x (hfreq ▸ hi))
@@ -313,15 +324,16 @@ theorem twoLevelExpectedGain_syntheticTwoLevelDist_zero_pos {d : ℕ} (hd4 : 4 �
     exact Finset.prod_pos fun k _ ↦ coord_pos_of_mem_probSimplexInt hπ_int (x k)
   have herr_pos : 0 < oracleFreqError 0 (syntheticTwoLevelDist d) x :=
     oracleFreqError_syntheticTwoLevelDist_pos (by omega) 0 x
-      (Finset.card_pos.mpr ⟨i₀, mem_subFreqSet_iff.mpr
+      (by rw [subProfileCount_def]; exact Finset.card_pos.mpr ⟨i₀, mem_subFreqSet_iff.mpr
         ⟨hcnt_i, mem_syntheticTwoLevelSet_iff.mpr (by dsimp [i₀]; omega)⟩⟩)
-      (Finset.card_pos.mpr ⟨j₀, mem_subFreqSet_iff.mpr
+      (by rw [subProfileCount_def]; exact Finset.card_pos.mpr ⟨j₀, mem_subFreqSet_iff.mpr
         ⟨hcnt_j, mem_compl_syntheticTwoLevelSet_iff.mpr (by dsimp [j₀]; omega)⟩⟩)
   rw [twoLevelExpectedGain_syntheticTwoLevelDist_eq, iidExpect_def]
   refine lt_of_lt_of_le (mul_pos hprob_pos herr_pos) (Finset.single_le_sum
     (f := fun y ↦ sampleProb (syntheticTwoLevelDist d) y *
       oracleFreqError 0 (syntheticTwoLevelDist d) y)
-    (fun y _ ↦ mul_nonneg (sampleProb_nonneg hπ y) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
+    (fun y _ ↦ mul_nonneg (sampleProb_nonneg hπ y)
+      (by rw [oracleFreqError_def]; exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
     (Finset.mem_univ x))
 
 end SyntheticOracleAndGain

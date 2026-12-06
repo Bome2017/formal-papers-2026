@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan Nickel, Justo Puerto, Simon Ramoser,
    Alberto Torrejon, "Revisiting transportation problems under Monge costs with applications to
-   the Discrete Ordered Median Problem", arXiv:2602.15151 (v1), https://arxiv.org/abs/2602.15151.
+   the Discrete Ordered Median Problem", arXiv:2602.15151 (v3), https://arxiv.org/abs/2602.15151.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ non-increasing weights `λ_1 ≥ λ_2 ≥ ⋯ ≥ λ_n`, together with their clo
 cut aggregation identities, valid cut bounds, tight attainment on northwest-corner staircase
 indices, and optimal attainment from Section 3 of Stefan Nickel, Justo Puerto, Simon Ramoser, and
 Alberto Torrejon, *Revisiting transportation problems under Monge costs with applications to the
-Discrete Ordered Median Problem* (`arXiv:2602.15151` (`v1`)).
+Discrete Ordered Median Problem* (`arXiv:2602.15151` (`v3`)).
 
 ## Main declarations
 
@@ -58,13 +58,12 @@ Discrete Ordered Median Problem* (`arXiv:2602.15151` (`v1`)).
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 3 (`lines 467–563`):
-Theorem 3.3 (`\label{transport_domp_formulation}`, `\eqref{mDOMP_sB1}`), dual potentials
-`\eqref{u_f_v_f_formulas}`, sum identities `\eqref{u_sum}`, `\eqref{v_sum}`, and
-`\eqref{u_v_sum}`, Theorem 3.4 (`\label{transport_domp_formulation_alternative}`,
-`\eqref{mDOMP_sB2}`), alternative dual potentials `\eqref{u_f_v_f_formulas_alternative}`, and
-alternative sum identities `\eqref{u_sum_alternative}`, `\eqref{v_sum_alternative}`, and
-`\eqref{u_v_sum_alternative}`.
+Corresponds to `main.tex`, Section 3 (`lines 464–562`):
+Theorem 3.3 (`transport_domp_formulation`, `(mDOMP_{sB1})`), dual potentials
+Eq. (10), sum identities Eq. (14), `v_sum`, and Eq. (13),
+Theorem 3.4 (`transport_domp_formulation_alternative`, `(mDOMP_{sB2})`),
+alternative dual potentials Eq. (15), and alternative sum identities
+Eq. (19), `v_sum_alternative`, and Eq. (18).
 All proofs rely solely on standard Lean axioms.
 
 ## Formalization Notes
@@ -415,11 +414,11 @@ theorem staircaseBendersCut_uB1_vB1 {n : ℕ} {c : Matrix (Fin n) (Fin n) ℝ}
 theorem isBendersCut_bendersCutB1 {n p : ℕ} {c : Matrix (Fin n) (Fin n) ℝ} {lam : Fin n → ℝ}
     (hc : ∀ i j, 0 ≤ c i j) (hlam : Antitone lam) {f : Fin n → Fin (numPosCosts c + 1)}
     (hf0 : ∀ hn : 0 < n, f ⟨0, hn⟩ = 0) :
-    Optimization.IsBendersCut (pMedianIntSet p c)
+    PaperLib.Optimization.IsBendersCut (pMedianIntSet p c)
       (staircaseSubproblemVal c lam ∘ Prod.fst) (fun xy ↦ bendersCutB1 c lam f xy.1) := by
   have hcut := isBendersCut_staircaseBendersCut (p := p) hc
     (isTransportDualFeasible_uB1_vB1 hlam hf0)
-  rw [Optimization.isBendersCut_iff] at hcut ⊢
+  rw [PaperLib.Optimization.isBendersCut_iff] at hcut ⊢
   intro xy hxy
   rw [← staircaseBendersCut_uB1_vB1 hc lam hf0 xy.1 xy.2]
   exact hcut xy hxy
@@ -813,11 +812,11 @@ theorem staircaseBendersCut_uB2_vB2 {n : ℕ} {c : Matrix (Fin n) (Fin n) ℝ}
 `Antitone lam`. -/
 theorem isBendersCut_bendersCutB2 {n p : ℕ} {c : Matrix (Fin n) (Fin n) ℝ} {lam : Fin n → ℝ}
     (hc : ∀ i j, 0 ≤ c i j) (hlam : Antitone lam) (f : Fin (numPosCosts c) → Fin n) :
-    Optimization.IsBendersCut (pMedianIntSet p c)
+    PaperLib.Optimization.IsBendersCut (pMedianIntSet p c)
       (staircaseSubproblemVal c lam ∘ Prod.fst) (fun xy ↦ bendersCutB2 c lam f xy.1) := by
   have hcut := isBendersCut_staircaseBendersCut (p := p) hc
     (isTransportDualFeasible_uB2_vB2 hlam f)
-  rw [Optimization.isBendersCut_iff] at hcut ⊢
+  rw [PaperLib.Optimization.isBendersCut_iff] at hcut ⊢
   intro xy hxy
   rw [← staircaseBendersCut_uB2_vB2 hc lam f xy.1 xy.2]
   exact hcut xy hxy

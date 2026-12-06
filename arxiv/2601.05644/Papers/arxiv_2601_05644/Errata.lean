@@ -40,53 +40,47 @@ discrepancies in Immanuel Bomze, Chiara Faccio, Francesco Rinaldi, and Giovanni 
 - Asymptotic exponent sign for the diminishing-tolerance convergence rate:
   `Papers.arxiv_2601_05644.tendsto_rpow_half_one_sub_atTop`,
   `Papers.arxiv_2601_05644.tendsto_rpow_neg_half_one_sub_nhds_zero`.
-- Armijo step lower bound `\eqref{eq:alpha_k_bound}` and fixed-`η` rate bound in
-  Theorem `\ref{thm:alg_conv}` without `ω` and `effStepRadius`:
-  `Papers.arxiv_2601_05644.exists_fin2_alg_conv_errata`.
-- Branch threshold `\eqref{eq:thm4_ck*}` in Theorem `\ref{thm:final_convergence}`:
+- Armijo step lower bound eq. (38) and fixed-`η` rate bound in Theorem 3 without `ω` and
+  `effStepRadius`: `Papers.arxiv_2601_05644.exists_fin2_alg_conv_errata`.
+- Branch threshold eq. (40) in Theorem 4:
   `Papers.arxiv_2601_05644.exists_fin2_final_convergence_branch_erratum`.
 
 ## Source correspondence
 
 Corresponds to `template.tex` Section 3:
-- Section 3.1 (`\label{subsec:preliminaries}`, equation `\eqref{eq:L}`, lines 845–846, and
-  linearized system `\eqref{system:my_B}`, line 888).
-- Section 3.3 (`\label{sec:Convergence Results}`, Theorems `\ref{thm:alg_conv}` and
-  `\ref{thm:final_convergence}`, equations `\eqref{eq:descent2}`, line 1143,
-  `\eqref{eq:alpha_k_bound}`, line 1172, `\eqref{eq:thm4_ck*}`, line 1221, line 1228, and
-  line 1284).
+- Section 3.1 (eq. (25), lines 845–846, and linearized system (26), line 888).
+- Section 3.3 (Theorems 3 and 4, eq. (32) line 1143, eq. (38) line 1172, eq. (40) line 1221,
+  line 1228, and line 1284).
 
 ## Formalization Notes
 
-1. **Squared diameter of `Δ^V_ε`** (Theorems `\ref{thm:alg_conv}` and
-   `\ref{thm:final_convergence}`): the source sets `D := diam(Δ^V_ε)^2 = n + 1`. On `V = Fin 2`
-   (`n = 2`) with `ε = 1 / 2`, two feasible points achieve squared Euclidean distance
-   `4 > 3 = n + 1` (`diam_sq_gt_card_add_one_fin2`; the sharp upper bound is `n + 2`, proved in
-   `diam_sq_le_card_add_two`).
-2. **Gradient Lipschitz bound versus function Lipschitz constant `L`** (Section 3.1, `\eqref{eq:L}`,
-   lines 845–846; `\eqref{eq:descent2}`, line 1143): the source states that the function Lipschitz
-   constant `L = max_{U ∈ 𝒰, (x, y) ∈ Δ^V_ε} ‖∇ g_U(x, y)‖` dominates the gradient Lipschitz
-   constants of the quadratic components `g_U`. On `V = Fin 2` with `𝒰 = {⊥}`, `β = 1`, `γ = 10`,
-   and `ε = 1 / 2`, `‖∇ g_⊥(z)‖ ≤ 5 / 2` across `Δ^{Fin 2}_{1/2}`, whereas `∇ g_⊥` has slope `3`
+1. **Squared diameter of `Δ^V_ε`** (Theorems 3 and 4): the source sets `D := diam(Δ^V_ε)^2 = n + 1`.
+   On `V = Fin 2` (`n = 2`) with `ε = 1 / 2`, two feasible points achieve squared Euclidean
+   distance `4 > 3 = n + 1` (`diam_sq_gt_card_add_one_fin2`; the sharp upper bound is `n + 2`,
+   proved in `diam_sq_le_card_add_two`).
+2. **Gradient Lipschitz bound versus function Lipschitz constant `L`** (Section 3.1, eq. (25),
+   lines 845–846; eq. (32), line 1143): the source states that the function Lipschitz constant
+   `L = max_{U ∈ 𝒰, (x, y) ∈ Δ^V_ε} ‖∇ g_U(x, y)‖` dominates the gradient Lipschitz constants of
+   the quadratic components `g_U`. On `V = Fin 2` with `𝒰 = {⊥}`, `β = 1`, `γ = 10`, and
+   `ε = 1 / 2`, `‖∇ g_⊥(z)‖ ≤ 5 / 2` across `Δ^{Fin 2}_{1/2}`, whereas `∇ g_⊥` has slope `3`
    along `(1, -1)` in the `x`-coordinates and quadratic Taylor remainder `(3 / 2) ‖z₂ - z₁‖^2 >
    (5 / 4) ‖z₂ - z₁‖^2` (`exists_grad_lip_gt_func_lip_fin2`,
    `exists_mem_feasibleDomain_grad_lip_gt_func_lip_fin2`).
-3. **Sup-norm scaling in `\eqref{system:my_B}`** (line 888 and line 1284): for `(s, t), (x, y)` in
+3. **Sup-norm scaling in system (26)** (line 888 and line 1284): for `(s, t), (x, y)` in
    `ℝ^n × ℝ^n ≅ ℝ^{2n}`, the box constraint `‖(s, t) - (x, y)‖_∞ ≤ η / √n` yields Euclidean norm up
    to `√(2n) · (η / √n) = √2 · η > η` rather than `≤ η` (`exists_linfty_bound_norm_gt_eta`,
    `exists_mem_feasibleDomain_linfty_bound_norm_gt_eta`).
-4. **Rate-of-convergence exponent sign** (Theorem `\ref{thm:final_convergence}`, line 1228): for
-   `0 < τ < 1`, `k^{(1 - τ) / 2} → +∞` as `k → ∞` (`tendsto_rpow_half_one_sub_atTop`), whereas the
-   derived upper bound decays at rate `(k + 1)^{-(1 - τ) / 2} → 0`
+4. **Rate-of-convergence exponent sign** (Theorem 4, line 1228): for `0 < τ < 1`,
+   `k^{(1 - τ) / 2} → +∞` as `k → ∞` (`tendsto_rpow_half_one_sub_atTop`), whereas the derived
+   upper bound decays at rate `(k + 1)^{-(1 - τ) / 2} → 0`
    (`tendsto_rpow_neg_half_one_sub_nhds_zero`).
-5. **Armijo step bound and unscaled `η` rate in Theorem `\ref{thm:alg_conv}`** (lines 1066–1085,
-   `\eqref{eq:alpha_k_bound}` on line 1172): dropping `ω`, `2 / L_∇`, and `1 / √n` from the
-   step lower bound and rate denominator fails on `V = Fin 2` with `𝒰 = {⊤}`, `ε = 1 / 4`,
-   `β = 1`, `γ = 1`, `δ = 3 / 10`, `η = 1 / 20`, `σ = 1 / 4`, and `ω = 1 / 10000`
-   (`exists_fin2_alg_conv_errata`).
-6. **Branch threshold in `\eqref{eq:thm4_ck*}`** (Theorem `\ref{thm:final_convergence}`, line 1221):
-   inverting the lower bound `((k + 1)^{1 - τ} - 1) / (1 - τ) ≤ S_k` puts `k = 0` into the first
-   branch `c_0^* ≤ ρ / S_0` for every `ρ > 0`, even when `S_0 = 1 ≥ ρ (1 - σ)` and `c_0^* > ρ`
+5. **Armijo step bound and unscaled `η` rate in Theorem 3** (lines 1066–1085, eq. (38) on
+   line 1172): dropping `ω`, `2 / L_∇`, and `1 / √(2n)` from the step lower bound and rate
+   denominator fails on `V = Fin 2` with `𝒰 = {⊤}`, `ε = 1 / 4`, `β = 1`, `γ = 1`, `δ = 3 / 10`,
+   `η = 1 / 20`, `σ = 1 / 4`, and `ω = 1 / 10000` (`exists_fin2_alg_conv_errata`).
+6. **Branch threshold in eq. (40)** (Theorem 4, line 1221): inverting the lower bound
+   `((k + 1)^{1 - τ} - 1) / (1 - τ) ≤ S_k` puts `k = 0` into the first branch `c_0^* ≤ ρ / S_0`
+   for every `ρ > 0`, even when `S_0 = 1 ≥ ρ (1 - σ)` and `c_0^* > ρ`
    (`exists_fin2_final_convergence_branch_erratum`).
 -/
 
@@ -820,18 +814,18 @@ private lemma norm_linePt_bot_sub (t : ℝ) :
 
 /-! ### 6. Frank–Wolfe Step-Size and Convergence Errata Counterexamples -/
 
-/-- Counterexample to `\eqref{eq:alpha_k_bound}` (line 1172) and the unscaled `η` convergence
-rate of Theorem `\ref{thm:alg_conv}` (lines 1066–1085).
+/-- Counterexample to eq. (38) (line 1172) and the unscaled `η` convergence rate of Theorem 3
+(lines 1066–1085).
 
 On `V = Fin 2` with `𝒰 = {⊤}`, `ε = 1 / 4`, `β = 1`, `γ = 1`, `δ = 3 / 10`, `η = 1 / 20`,
 `σ = 1 / 4`, `ω = 1 / 10000`, `z₀ = ((3 / 4, 1 / 4), (1, 1))`, and
 `zStar = ((1 / 2, 1 / 2), (1, 1))`:
-1. All stated hypotheses of Algorithm `\ref{Alg. FW}` and Theorem `\ref{thm:alg_conv}` hold
-   (`0 < δ`, `0 < η ≤ δ / (2 * L)`, `ω ∈ (0, 1)`, `σ ∈ (0, 1 / 2)`, and `zStar` minimizes `G`).
+1. All stated hypotheses of Algorithm 1 and Theorem 3 hold (`0 < δ`, `0 < η ≤ δ / (2 * L)`,
+   `ω ∈ (0, 1)`, `σ ∈ (0, 1 / 2)`, and `zStar` minimizes `G`).
 2. Along every Armijo Frank–Wolfe sequence starting at `z₀`, the accepted step `α₀ = ω ^ m₀` at
-   `k = 0` strictly violates `\eqref{eq:alpha_k_bound}` (`α₀ ≤ ω = 1 / 10000 < 3 / 160`).
-3. At `k = 900`, `bestGap ... 900 ≥ 9 / 50`, strictly exceeding the literal Theorem
-   `\ref{thm:alg_conv}` upper bound for both `D = n + 1 = 3` and `D = n + 2 = 4`. -/
+   `k = 0` strictly violates eq. (38) (`α₀ ≤ ω = 1 / 10000 < 3 / 160`).
+3. At `k = 900`, `bestGap ... 900 ≥ 9 / 50`, strictly exceeding the literal Theorem 3 upper bound
+   for both `D = n + 1 = 3` and `D = n + 2 = 4`. -/
 theorem exists_fin2_alg_conv_errata :
     let 𝒰 : Finset (SimpleGraph (Fin 2)) := {(⊤ : SimpleGraph (Fin 2))}
     let h𝒰 : 𝒰.Nonempty := Finset.singleton_nonempty _
@@ -1049,18 +1043,17 @@ theorem exists_fin2_alg_conv_errata :
       linarith
     linarith
 
-/-- Counterexample to the branch threshold of `\eqref{eq:thm4_ck*}` in Theorem
-`\ref{thm:final_convergence}` (line 1221).
+/-- Counterexample to the branch threshold of eq. (40) in Theorem 4 (line 1221).
 
 On `V = Fin 2` with `𝒰 = {⊤}`, `ε = 1 / 4`, `β = 1`, `γ = 1`, `δ = 3 / 10`, `η₀ = 1 / 20`,
 `τ = 1 / 2`, `ω = 1 / 2`, `σ = 1 / 4`, `z₀ = ((5001 / 10000, 4999 / 10000), (1, 1))`, and
 `zStar = ((1 / 2, 1 / 2), (1, 1))`:
-1. All hypotheses of Theorem `\ref{thm:final_convergence}` (and `δ < ω`) hold, and an infinite
-   `IsArmijoFWSeq` starting from `z₀` exists.
+1. All hypotheses of Theorem 4 (and `δ < ω`) hold, and an infinite `IsArmijoFWSeq` starting
+   from `z₀` exists.
 2. For `k = 0`, the source threshold condition `0 < (ρ * (1 - σ) * (1 - τ) + 1) ^ (1 / (1 - τ)) - 1`
    holds strictly for both `D = n + 1 = 3` and `D = n + 2 = 4` (and even with `effStepRadius`),
-   so `\eqref{eq:thm4_ck*}` selects its first branch `c_0^* ≤ ρ / S_0`.
-3. Yet `bestGap ... 0 > 1 / 20000 > ρ / S_0`, violating `\eqref{eq:thm4_ck*}`. -/
+   so eq. (40) selects its first branch `c_0^* ≤ ρ / S_0`.
+3. Yet `bestGap ... 0 > 1 / 20000 > ρ / S_0`, violating eq. (40). -/
 theorem exists_fin2_final_convergence_branch_erratum :
     let 𝒰 : Finset (SimpleGraph (Fin 2)) := {(⊤ : SimpleGraph (Fin 2))}
     let h𝒰 : 𝒰.Nonempty := Finset.singleton_nonempty _
@@ -1150,21 +1143,15 @@ theorem exists_fin2_final_convergence_branch_erratum :
       simp only [Fin.isValue, ↓reduceIte, one_ne_zero, Real.norm_eq_abs, sq_abs] at hzn ⊢
       nlinarith [sq_nonneg (z.fst 0 - z.fst 1)]
     nlinarith [norm_nonneg (gradG 1 1 (⊤ : SimpleGraph (Fin 2)) z)]
-  have heff_ge : (1 / 60 : ℝ) ≤ effStepRadius 𝒰 h𝒰 1 1 ω η₀ := by
+  have heff_ge : (1 / 80 : ℝ) ≤ effStepRadius 𝒰 h𝒰 1 1 ω η₀ := by
     rw [effStepRadius_def, domainDiamBound_def, Fintype.card_fin]
     have hLgrad_pos : 0 < gradLipschitzConst 𝒰 h𝒰 1 1 := gradLipschitzConst_pos 𝒰 h𝒰 1 1
-    have hsqrt2_le : Real.sqrt 2 ≤ 3 / 2 := by
-      have hsq : (Real.sqrt 2) ^ 2 ≤ (3 / 2 : ℝ) ^ 2 := by
-        rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-        norm_num
-      nlinarith [Real.sqrt_nonneg 2]
-    have hb1 : (1 / 60 : ℝ) ≤ ω * η₀ / Real.sqrt (Fintype.card (Fin 2)) := by
-      rw [Fintype.card_fin, Nat.cast_ofNat,
-        le_div_iff₀ (Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 2))]
+    have hb1 : (1 / 80 : ℝ) ≤ ω * η₀ / Real.sqrt (2 * Fintype.card (Fin 2)) := by
+      rw [Fintype.card_fin, Nat.cast_ofNat, show (2 : ℝ) * 2 = 2 ^ 2 by norm_num,
+        Real.sqrt_sq (by norm_num)]
       dsimp only [ω, η₀]
       norm_num
-      linarith
-    have hb2 : (1 / 60 : ℝ) ≤ 2 * ω / gradLipschitzConst 𝒰 h𝒰 1 1 := by
+    have hb2 : (1 / 80 : ℝ) ≤ 2 * ω / gradLipschitzConst 𝒰 h𝒰 1 1 := by
       rw [le_div_iff₀ hLgrad_pos]
       dsimp only [ω]
       linarith
@@ -1175,7 +1162,7 @@ theorem exists_fin2_final_convergence_branch_erratum :
   have hS0 : S₀ = 1 := by
     dsimp only [S₀]
     norm_num
-  have hh₀_ge : (1 / 60 : ℝ) ≤ h₀ := by
+  have hh₀_ge : (1 / 80 : ℝ) ≤ h₀ := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hh₀
     rcases hh₀ with rfl | rfl
     · dsimp only [η₀]; norm_num
@@ -1210,7 +1197,7 @@ theorem exists_fin2_final_convergence_branch_erratum :
     dsimp only [ρ]
     rw [hobj_diff, div_lt_iff₀ (mul_pos (by dsimp only [σ]; norm_num) (by linarith))]
     have h1 : D * (1 / 100000000 : ℝ) ≤ 4 / 100000000 := by nlinarith
-    have h2 : (1 / 20000 : ℝ) * (σ * h₀) ≥ (1 / 20000 : ℝ) * ((1 / 4 : ℝ) * (1 / 60)) := by
+    have h2 : (1 / 20000 : ℝ) * (σ * h₀) ≥ (1 / 20000 : ℝ) * ((1 / 4 : ℝ) * (1 / 80)) := by
       dsimp only [σ]
       nlinarith
     linarith

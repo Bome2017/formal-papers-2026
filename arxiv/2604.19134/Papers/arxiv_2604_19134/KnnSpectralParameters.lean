@@ -53,6 +53,7 @@ open Filter Topology
 
 /-- The discriminant $\Delta(n) = n^2 + 4n - 4$ governing the non-zero eigenvalues of the twisted
 discriminant matrix $T_{\sigma_a}$ on $K_{n,n}$. -/
+@[nolint defsWithUnderscore]
 def knnDiscriminant (n : ℕ) : ℝ :=
   (n : ℝ) ^ 2 + 4 * (n : ℝ) - 4
 
@@ -66,6 +67,7 @@ theorem knnDiscriminant_apply (n : ℕ) :
 
 /-- The largest eigenvalue $\lambda(n) = \frac{n - 2 + \sqrt{\Delta(n)}}{2n}$ of the twisted
 discriminant matrix $T_{\sigma_a}$ on $K_{n,n}$ with a single negatively signed arc. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnLargestEigenvalue (n : ℕ) : ℝ :=
   ((n : ℝ) - 2 + Real.sqrt (knnDiscriminant n)) / (2 * (n : ℝ))
 
@@ -81,6 +83,7 @@ theorem knnLargestEigenvalue_apply (n : ℕ) :
 
 /-- The second positive eigenvalue $\mu(n) = \frac{-(n - 2) + \sqrt{\Delta(n)}}{2n}$ of the twisted
 discriminant matrix $T_{\sigma_a}$ on $K_{n,n}$ with a single negatively signed arc. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnSecondEigenvalue (n : ℕ) : ℝ :=
   (-((n : ℝ) - 2) + Real.sqrt (knnDiscriminant n)) / (2 * (n : ℝ))
 
@@ -96,6 +99,7 @@ theorem knnSecondEigenvalue_apply (n : ℕ) :
 
 /-- The spectral angle $\theta(n) = \arccos \lambda(n)$ associated with the largest eigenvalue
 $\lambda(n)$ of $T_{\sigma_a}$ on $K_{n,n}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnAngle (n : ℕ) : ℝ :=
   Real.arccos (knnLargestEigenvalue n)
 
@@ -109,6 +113,7 @@ theorem knnAngle_apply (n : ℕ) :
 
 /-- The quantum walk measurement time $t^*(n) = \lfloor \frac{\pi}{2\theta(n)} \rfloor$ for arc
 search on $K_{n,n}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnMeasurementTime (n : ℕ) : ℕ :=
   ⌊Real.pi / (2 * knnAngle n)⌋₊
 

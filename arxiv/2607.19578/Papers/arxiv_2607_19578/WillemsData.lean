@@ -26,8 +26,9 @@ Formalization of Section 3.1 of Schmitz, Gernandt, Honecker, and Worthmann,
 *Data informativity for feedback rectification of switched linear systems*
 (`arXiv:2607.19578v2`), under standard Lean axioms:
 
-- **Direct system identification** (`cor:full_rank_rectification`, Equation (22)): recovery of
-  `[A  B]` via the Moore–Penrose pseudoinverse `[X; U]†` when `[X; U]` has full row rank `n + m`.
+- **Direct system identification** (`cor:full_rank_rectification`, Equation (25)): recovery of
+  `[A  B]` via the Moore–Penrose pseudoinverse `[X; U]†` (`fromRows_isMoorePenroseInverse_pinv`)
+  when `[X; U]` has full row rank `n + m`.
 - **Data consistency and affine parametrization** (`lem:data_consistency`, Equation (15)):
   4-way equivalence characterizing `Σ_q(D_q) ≠ ∅`, Moore–Penrose affine parametrization of all
   data-compatible systems, annihilator duality for `im [X; U]`, and singleton equivalence under
@@ -35,7 +36,7 @@ Formalization of Section 3.1 of Schmitz, Gernandt, Honecker, and Worthmann,
 - **Willems' fundamental lemma and mosaic-Hankel extension**: full-row-rank criteria for
   single-trajectory (`u_0, ..., u_{T-1}`) and collectively persistently exciting fragmented
   input–state data (Willems et al. 2005; van Waarde et al. 2020).
-- **Data-based kernel parametrization** (`cor:full_rank_rectification`, Equation (23)):
+- **Data-based kernel parametrization** (`cor:full_rank_rectification`, Equation (26)):
   characterization of `ker [λ I - A  B]` and `im N(λ)` via `[X; -U] ker(λ X - X_+)`.
 - **Left annihilators and reduced data pencil** (`eq:left_annihilator`,
   `lem:reduced_eigenspace`): existence and rank `2n - rank [X; X_+]` of a full-row-rank left

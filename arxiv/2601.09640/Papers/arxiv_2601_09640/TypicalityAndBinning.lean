@@ -10,6 +10,7 @@ Modifications: mathematical statements and proofs translated and formalized in L
 no endorsement by the original authors is implied. See README.md. -/
 
 public import Papers.arxiv_2601_09640.Typicality
+public import Papers.arxiv_2601_09640.VariationalDistance
 
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Data.Fintype.Pi
@@ -32,28 +33,24 @@ variational distance bounds, and existence of good per-AAS and universal binning
 - `BinningConfig`, `binningMsgPrefix`, `binningSecretPrefix`,
   `avg_binningConfig_seqDecodingErrorProb_le`,
   `avg_binningConfig_pmfVariationalDist_jointMSU_le`, `exists_good_binningConfig`,
-  `exists_universal_binningConfig`, `strategyOfEncodings`, `exists_good_strategyOfEncodings`.
+  `exists_universal_binningConfig`, `exists_universal_binningConfig_active`,
+  `strategyOfEncodings`, `exists_good_strategyOfEncodings`, `universalBinningStrategy`.
 
 ## Source correspondence
 
 In `main.tex`:
-- Section IV-A (`\label{Secret Sharing Strategy}`, `\label{total message}`, `\label{total secret}`,
-  lines 214–256): `BinningConfig`, `binningMsgPrefix`, `binningSecretPrefix`, `decodeSeq`,
-  `decodeSecret`, `strategyOfEncodings`.
-- Section IV-B (`\label{Proof of Reliability}`, `\label{error 0 bound}`, `\label{error 1 bound}`,
-  `\label{number of possible binnings}`, lines 257–455): `decodeSeqErrorEvent0`,
+- Section IV-A (Eq. (1), Eq. (3), lines 214–256): `BinningConfig`, `binningMsgPrefix`,
+  `binningSecretPrefix`, `decodeSeq`, `decodeSecret`, `strategyOfEncodings`.
+- Section IV-B (Eq. (4), Eq. (8), Eq. (9), lines 257–455): `decodeSeqErrorEvent0`,
   `decodeSeqErrorEvent1`, `avg_ite_collision_eq`, `avg_seqDecodingErrorProb_le`.
-- Section IV-C (`\label{Proof of Secrecy}`, `\label{uniform message and secret}`,
-  `\label{expectation of variational distance}`, `\label{sqrt variance equation}`, `\label{Isolated
-  Variance}`, `\label{expected reliability bound}`, `\label{expected variational distance bound}`,
-  `\label{bound for fixed access structure}`, `\label{Reliability Constraint}`, `\label{Secrecy
-  Constraint}`, lines 456–916): `jointMSU`, `avg_jointMSU_toReal_eq`,
+- Section IV-C (Eq. (12), Eq. (13), Eq. (17), Eq. (18), Eq. (20), Eq. (21), Eq. (22), Eq. (23),
+  Eq. (24), lines 456–916): `jointMSU`, `avg_jointMSU_toReal_eq`,
   `avg_sq_sum_weighted_centered_ite_le`, `avg_abs_sum_weighted_centered_ite_le`,
   `avg_pmfVariationalDist_jointMSU_le`, `exists_good_binningConfig`,
   `exists_universal_binningConfig`, `exists_good_strategyOfEncodings`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 namespace Papers.arxiv_2601_09640
 open scoped BigOperators ENNReal NNReal
@@ -116,8 +113,8 @@ def decodeCandidates (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) (ε : ℝ) (A :
 /-- Definitional unfolding of `decodeCandidates`. -/
 lemma decodeCandidates_def (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) (ε : ℝ) (A : Finset L) (g : (Fin
     n → Y) → M) (xA : Fin n → ∀ l : A, X l.1) (m : M) : decodeCandidates p n ε A g xA m =
-    (condTypicalSet (dmsCoalitionDealerPMF p A) n ε xA).filter fun y : Fin n → Y ↦ g y = m := rfl
-@[simp, grind =] lemma mem_decodeCandidates_iff {p : PMF (Y × (∀ l : L, X l))} {n : ℕ} {ε : ℝ} {A :
+    (condTypicalSet (dmsCoalitionDealerPMF p A) n ε xA).filter fun y : Fin n → Y ↦ g y = m := by rfl
+@[grind =] lemma mem_decodeCandidates_iff {p : PMF (Y × (∀ l : L, X l))} {n : ℕ} {ε : ℝ} {A :
     Finset L} {g : (Fin n → Y) → M} {xA : Fin n → ∀ l : A, X l.1} {m : M} {y : Fin n → Y} : y ∈
     decodeCandidates p n ε A g xA m ↔ y ∈ condTypicalSet (dmsCoalitionDealerPMF p A) n ε xA ∧ g y =
     m := by
@@ -130,7 +127,7 @@ def decodeSeq (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) (ε : ℝ) (A : Finset
 lemma decodeSeq_def (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) (ε : ℝ) (A : Finset L) (g : (Fin n → Y)
     → M) (xA : Fin n → ∀ l : A, X l.1) (m : M) : decodeSeq p n ε A g xA m = if h :
     (decodeCandidates p n ε A g xA m).card = 1 then some (Finset.card_eq_one.mp h).choose else none
-    := rfl
+    := by rfl
 /-- `decodeSeq p n ε A g xA m = some y` iff `decodeCandidates p n ε A g xA m = {y}`. -/
 theorem decodeSeq_eq_some_iff {p : PMF (Y × (∀ l : L, X l))} {n : ℕ} {ε : ℝ} {A : Finset L} {g :
     (Fin n → Y) → M} {xA : Fin n → ∀ l : A, X l.1} {m : M} {y : Fin n → Y} : decodeSeq p n ε A g xA
@@ -148,7 +145,7 @@ def decodeSecret (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) (ε : ℝ) (A : Fin
 /-- Definitional unfolding of `decodeSecret`. -/
 lemma decodeSecret_def (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) (ε : ℝ) (A : Finset L) (g : (Fin n →
     Y) → M) (h : (Fin n → Y) → S) (xA : Fin n → ∀ l : A, X l.1) (m : M) : decodeSecret p n ε A g h
-    xA m = (decodeSeq p n ε A g xA m).map h := rfl
+    xA m = (decodeSeq p n ε A g xA m).map h := by rfl
 /-- If `decodeSeq` recovers `some y`, then `decodeSecret` recovers `some (h y)`. -/
 theorem decodeSecret_eq_some_of_decodeSeq_eq_some
     {p : PMF (Y × (∀ l : L, X l))} {n : ℕ} {ε : ℝ} {A : Finset L}
@@ -193,7 +190,7 @@ def seqDecodingErrorProb (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) (ε : ℝ) 
 lemma seqDecodingErrorProb_def (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) (ε : ℝ) (A : Finset L) (g :
     (Fin n → Y) → M) : seqDecodingErrorProb p n ε A g = ∑ z : Fin n → ((∀ l : A, X l.1) × Y),
     (PMF.pi (fun _ : Fin n ↦ dmsCoalitionDealerPMF p A) z).toReal * if decodeSeq p n ε A g (fun i ↦
-    (z i).1) (g (fun i ↦ (z i).2)) ≠ some (fun i ↦ (z i).2) then 1 else 0 := rfl
+    (z i).1) (g (fun i ↦ (z i).2)) ≠ some (fun i ↦ (z i).2) then 1 else 0 := by rfl
 /-- `seqDecodingErrorProb` is nonnegative. -/
 theorem seqDecodingErrorProb_nonneg (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) (ε : ℝ) (A : Finset L)
   (g : (Fin n → Y) → M) : 0 ≤ seqDecodingErrorProb p n ε A g := Finset.sum_nonneg fun _ _ ↦
@@ -212,9 +209,11 @@ theorem seqDecodingErrorProb_eq_measureReal [MeasurableSpace Y] [MeasurableSingl
     (fun i ↦ (z i).1) (g (fun i ↦ (z i).2)) ≠ some (fun i ↦ (z i).2)
   have hpre : ({ω | decodeSeq p n ε A g (dmsBlockCoalitionRV n A ω) (g (dmsBlockDealerRV n ω)) ≠
       some (dmsBlockDealerRV n ω)} : Set (Fin n → (Y × (∀ l : L, X l)))) = f ⁻¹' (E : Set _) := by
-    ext ω; simp [E, f]; rfl
-  have hmap : (dmsBlockPMF p n).map f = PMF.pi (fun _ : Fin n ↦ dmsCoalitionDealerPMF p A) :=
-    pmf_pi_const_map p (fun ω ↦ (dmsCoalitionRV A ω, dmsDealerRV ω)) n
+    ext ω
+    simp [E, f, dmsBlockCoalitionRV_def, dmsBlockDealerRV_def, dmsCoalitionRV_def]
+  have hmap : (dmsBlockPMF p n).map f = PMF.pi (fun _ : Fin n ↦ dmsCoalitionDealerPMF p A) := by
+    rw [dmsBlockPMF_def, dmsCoalitionDealerPMF_def]
+    exact pmf_pi_const_map p (fun ω ↦ (dmsCoalitionRV A ω, dmsDealerRV ω)) n
   rw [hpre, Measure.real, ← Measure.map_apply hf E.measurableSet, PMF.toMeasure_map _ _ hf, hmap,
     PMF.toMeasure_apply_finset, ENNReal.toReal_sum fun z _ ↦ (PMF.pi (fun _ : Fin n ↦
     dmsCoalitionDealerPMF p A)).apply_ne_top z, Finset.sum_filter, seqDecodingErrorProb_def]
@@ -282,7 +281,7 @@ theorem avg_ite_eval_mul_ite_eval_eq {y₁ y₂ : D} (hy : y₁ ≠ y₂) (b₁ 
   have hR : (Fintype.card ({z : {y : D // y ≠ y₁} // z ≠ y₂'} → B) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr
     Fintype.card_ne_zero
   rw [hcard, hsum, mul_inv, mul_assoc, inv_mul_cancel₀ hR, mul_one, mul_inv]
-/-- **Uniform random binning collision probability** (`\label{number of possible binnings}`). -/
+/-- **Uniform random binning collision probability** (Eq. (9)). -/
 theorem avg_ite_collision_eq {y₁ y₂ : D} (hy : y₁ ≠ y₂) : ((Fintype.card (D → B) : ℝ)⁻¹) * ∑ f : D
     → B, (if f y₁ = f y₂ then (1 : ℝ) else 0) = (Fintype.card B : ℝ)⁻¹ := by
   have hdecomp : ∀ f : D → B, (if f y₁ = f y₂ then (1 : ℝ) else 0) = ∑ b : B, (if f y₁ = b then (1
@@ -325,7 +324,7 @@ private lemma avg_centered_ite_sq_le (y : D) (b₀ : B) : ((Fintype.card (D → 
       ℝ) else 0) + (Fintype.card (D → B) : ℝ) * pB ^ 2) = pB - pB ^ 2 := by
     dsimp only [pB] at *; linear_combination (1 - 2 * pB) * h1 + pB ^ 2 * inv_mul_cancel₀ hcard
   rw [hval]; linarith [sq_nonneg pB]
-/-- **Weighted indicator variance upper bound** (`\label{Isolated Variance}`). -/
+/-- **Weighted indicator variance upper bound** (Eq. (18)). -/
 theorem avg_sq_sum_weighted_centered_ite_le (S_set : Finset D) (w : D → ℝ) (b₀ : B) :
     ((Fintype.card (D → B) : ℝ)⁻¹) * ∑ f : D → B, (∑ y ∈ S_set, w y * ((if f y = b₀ then (1 : ℝ)
     else 0) - (Fintype.card B : ℝ)⁻¹)) ^ 2 ≤ (Fintype.card B : ℝ)⁻¹ * ∑ y ∈ S_set, (w y) ^ 2 := by
@@ -354,7 +353,7 @@ theorem avg_sq_sum_weighted_centered_ite_le (S_set : Finset D) (w : D → ℝ) (
         Finset.sum_le_sum fun y _ ↦
           mul_le_mul_of_nonneg_left (avg_centered_ite_sq_le y b₀) (sq_nonneg _)
     _ = (Fintype.card B : ℝ)⁻¹ * ∑ y ∈ S_set, (w y) ^ 2 := by rw [← Finset.sum_mul, mul_comm]
-/-- **Cauchy–Schwarz / Jensen first-absolute-moment bound** (`\label{sqrt variance equation}`). -/
+/-- **Cauchy–Schwarz / Jensen first-absolute-moment bound** (Eq. (17)). -/
 theorem avg_abs_sum_weighted_centered_ite_le (S_set : Finset D) (w : D → ℝ) (b₀ : B) :
     ((Fintype.card (D → B) : ℝ)⁻¹) * ∑ f : D → B,
           |∑ y ∈ S_set, w y * ((if f y = b₀ then (1 : ℝ) else 0) - (Fintype.card B : ℝ)⁻¹)| ≤
@@ -378,8 +377,7 @@ end UniformFunctionMoments
 section ReliabilityAndSecrecyBounds
 variable {L Y M S : Type*} {X : L → Type*}
 /-- **Expected sequence decoding error upper bound over uniform random binnings**
-(Section IV-B, `\label{error 0 bound}`, `\label{error 1 bound}`,
-`\label{expected reliability bound}`). -/
+(Section IV-B, Eqs. (4), (8), and (20)). -/
 theorem avg_seqDecodingErrorProb_le [DecidableEq L] [Fintype Y] [DecidableEq Y] [MeasurableSpace Y]
     [MeasurableSingletonClass Y] [∀ l, Fintype (X l)] [∀ l, DecidableEq (X l)] [∀ l,
     MeasurableSpace (X l)] [∀ l, MeasurableSingletonClass (X l)] [Fintype M] [DecidableEq M]
@@ -480,7 +478,7 @@ def jointMSU (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) (U : Finset L) (g : (Fi
 /-- Definitional unfolding of `jointMSU`. -/
 lemma jointMSU_def (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) (U : Finset L) (g : (Fin n → Y) → M) (h :
     (Fin n → Y) → S) : jointMSU p n U g h = (dmsBlockPMF p n).map fun ω ↦ ((g (dmsBlockDealerRV n
-    ω), h (dmsBlockDealerRV n ω)), dmsBlockCoalitionRV n U ω) := rfl
+    ω), h (dmsBlockDealerRV n ω)), dmsBlockCoalitionRV n U ω) := by rfl
 /-- Second marginal of `jointMSU p n U g h` is `(dmsBlockPMF p n).map (dmsBlockCoalitionRV n U)`. -/
 @[simp, grind =] theorem jointMSU_map_snd (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) (U : Finset L) (g
     : (Fin n → Y) → M) (h : (Fin n → Y) → S) : (jointMSU p n U g h).map Prod.snd = (dmsBlockPMF p
@@ -491,7 +489,9 @@ private lemma toReal_dmsBlockPMF_map_coalitionRV (p : PMF (Y × (∀ l : L, X l)
     xU).toReal = (PMF.pi (fun _ : Fin n ↦ (dmsCoalitionDealerPMF p U).map Prod.fst) xU).toReal :=
     by
   have h1 : (dmsBlockPMF p n).map (dmsBlockCoalitionRV n U) = PMF.pi (fun _ : Fin n ↦ p.map
-    (dmsCoalitionRV U)) := pmf_pi_const_map p (dmsCoalitionRV U) n
+    (dmsCoalitionRV U)) := by
+    rw [dmsBlockPMF_def, dmsBlockCoalitionRV_def]
+    simpa [dmsCoalitionRV_def] using pmf_pi_const_map p (dmsCoalitionRV U) n
   have h2 : (dmsCoalitionDealerPMF p U).map Prod.fst = p.map (dmsCoalitionRV U) := by
     rw [dmsCoalitionDealerPMF_def, PMF.map_comp]; rfl
   rw [h1, h2]
@@ -506,8 +506,12 @@ private lemma toReal_jointMSU_apply [Fintype Y] [∀ l, Finite (X l)] [Decidable
     i ↦ (z i).2), h (fun i ↦ (z i).2)), fun i ↦ (z i).1)
   have hfactor : jointMSU p n U g h = (PMF.pi (fun _ : Fin n ↦ dmsCoalitionDealerPMF p U)).map φ :=
       by
-    rw [dmsCoalitionDealerPMF_def, ← pmf_pi_const_map p (fun ω ↦ (dmsCoalitionRV U ω, dmsDealerRV
-      ω)) n, PMF.map_comp, jointMSU_def]; rfl
+    rw [jointMSU_def, dmsBlockPMF_def, dmsBlockDealerRV_def, dmsBlockCoalitionRV_def,
+      dmsCoalitionDealerPMF_def,
+      ← pmf_pi_const_map p (fun ω ↦ (dmsCoalitionRV U ω, dmsDealerRV ω)) n, PMF.map_comp]
+    congr 1
+    funext ω
+    simp [φ, dmsCoalitionRV_def]
   let P := PMF.pi (fun _ : Fin n ↦ dmsCoalitionDealerPMF p U)
   have hpmf : (jointMSU p n U g h (ms, xU)).toReal = ∑ z : Fin n → ((∀ l : U, X l.1) × Y), (P
       z).toReal * (if (g (fun i ↦ (z i).2), h (fun i ↦ (z i).2)) = ms ∧ (fun i ↦ (z i).1) = xU then
@@ -533,7 +537,7 @@ private lemma toReal_jointMSU_apply [Fintype Y] [∀ l, Finite (X l)] [Decidable
   · intro xU' _ hne; exact Finset.sum_eq_zero fun y _ ↦ by simp [hne]
   · intro hxU; exact False.elim (hxU (Finset.mem_univ xU))
 /-- **Expected joint distribution equals uniform message/secret times marginal**
-(`\label{uniform message and secret}`, Section IV-C, lines 476–496). -/
+(Eq. (12), Section IV-C, lines 476–496). -/
 theorem avg_jointMSU_toReal_eq [Fintype Y] [DecidableEq Y] [∀ l, Finite (X l)] [Fintype M]
     [Nonempty M] [Fintype S] [Nonempty S] (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) (U : Finset L)
     (ms : M × S) (xU : Fin n → ∀ l : U, X l.1) :
@@ -566,7 +570,7 @@ theorem avg_jointMSU_toReal_eq [Fintype Y] [DecidableEq Y] [∀ l, Finite (X l)]
     toReal_dmsBlockPMF_map_coalitionRV, toReal_pmf_prod_apply, PMF.uniformFintype_apply,
     ENNReal.toReal_inv, ENNReal.toReal_natCast, mul_comm]
 /-- **Expected secrecy variational distance upper bound over uniform random binnings**
-(Section IV-C, `\label{expected variational distance bound}`, lines 498–790). -/
+(Section IV-C, Eq. (21), lines 498–790). -/
 theorem avg_pmfVariationalDist_jointMSU_le [DecidableEq L] [Fintype Y] [DecidableEq Y]
     [MeasurableSpace Y] [MeasurableSingletonClass Y] [∀ l, Fintype (X l)] [∀ l, DecidableEq (X l)]
     [∀ l, MeasurableSpace (X l)] [∀ l, MeasurableSingletonClass (X l)] [Fintype M] [Nonempty M]
@@ -729,13 +733,13 @@ def binningMsgPrefix {n b M_eps : ℕ} (g : Fin b → (Fin n → Y) → Fin M_ep
   : Fin n → Y) : Fin k → Fin M_eps := fun i ↦ g (Fin.castLE hk i) y
 /-- Definitional unfolding of `binningMsgPrefix`. -/
 lemma binningMsgPrefix_def {n b M_eps : ℕ} (g : Fin b → (Fin n → Y) → Fin M_eps) {k : ℕ} (hk : k ≤
-    b) : binningMsgPrefix g hk = fun y (i : Fin k) ↦ g (Fin.castLE hk i) y := rfl
+    b) : binningMsgPrefix g hk = fun y (i : Fin k) ↦ g (Fin.castLE hk i) y := by rfl
 /-- Prefix secret map taking the first $\sigma \le b$ secret binnings (Section IV-A). -/
 abbrev binningSecretPrefix {n b S_eps : ℕ} (h : Fin b → (Fin n → Y) → Fin S_eps) {σ : ℕ} (hσ : σ ≤
   b) (y : Fin n → Y) : Fin σ → Fin S_eps := binningMsgPrefix h hσ y
 /-- Definitional unfolding of `binningSecretPrefix`. -/
 lemma binningSecretPrefix_def {n b S_eps : ℕ} (h : Fin b → (Fin n → Y) → Fin S_eps) {σ : ℕ} (hσ : σ
-    ≤ b) : binningSecretPrefix h hσ = fun y (j : Fin σ) ↦ h (Fin.castLE hσ j) y := rfl
+    ≤ b) : binningSecretPrefix h hσ = fun y (j : Fin σ) ↦ h (Fin.castLE hσ j) y := by rfl
 private def prefixProjectionEquiv (D B : Type*) {b k : ℕ} (hk : k ≤ b) : (Fin b → D → B) ≃ ((D →
     Fin k → B) × ({i : Fin b // ¬ i.val < k} → D → B)) :=
   let eSub : {i : Fin b // i.val < k} ≃ Fin k :=
@@ -817,7 +821,7 @@ private lemma exists_le_of_avg_le {Ω : Type*} [Fintype Ω] [Nonempty Ω] {f : �
       _ < ∑ ω : Ω, f ω := Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun ω _ ↦ hgt ω
   linarith [(inv_mul_le_iff₀ hpos).mp h]
 /-- **Existence of a good quantized binning configuration**
-(`\label{bound for fixed access structure}`, Section IV-C, lines 791–910). -/
+(Eq. (22), Section IV-C, lines 791–910). -/
 theorem exists_good_binningConfig [DecidableEq L] [Fintype Y] [DecidableEq Y] [MeasurableSpace Y]
     [MeasurableSingletonClass Y] [∀ l, Fintype (X l)] [∀ l, DecidableEq (X l)] [∀ l,
     MeasurableSpace (X l)] [∀ l, MeasurableSingletonClass (X l)] {T : ℕ} (p : PMF (Y × (∀ l : L, X
@@ -843,7 +847,7 @@ theorem exists_good_binningConfig [DecidableEq L] [Fintype Y] [DecidableEq Y] [M
     (hk t) (hσ t))
 
 /-- **Universal quantized binning configuration across all access structures and time steps**
-(Section IV-A, line 255 and Section IV-C, lines 832–910 of Miller–Chou, arXiv:2601.09640):
+(Section IV-A, line 255 and Section IV-C, lines 832–910 of Miller–Chou, arXiv:2601.09640v1):
 there exists a single binning configuration `cfg : BinningConfig Y n b M_eps S_eps` chosen
 a priori without knowing the AAS whose worst-case sum over all time steps `t : Fin T`,
 authorized families `A_t`, and disjoint unauthorized families `U_t ⊆ 2^L \ A_t` satisfies the
@@ -891,13 +895,65 @@ theorem exists_universal_binningConfig [Fintype L] [DecidableEq L] [Fintype Y] [
     (Finset.sum_le_sum fun U _ ↦
       avg_binningConfig_pmfVariationalDist_jointMSU_le p n ε U (hk A_t U_t) (hσ A_t U_t))
 
+/-- **Filtered universal quantized binning configuration across all access structures and time
+steps** (Section IV-A, line 255 and Section IV-C, lines 832–910 of Miller–Chou, arXiv:2601.09640v1):
+same universal bound as `exists_universal_binningConfig`, restricted on the secrecy sum to a
+chosen active unauthorized subfamily `activeUnauth A_t U_t` (for instance
+`if 0 < σ A_t U_t then U_t else ∅`, since $\sigma_t = 0$ yields a singleton secret with
+identically zero secrecy leakage). -/
+theorem exists_universal_binningConfig_active [Fintype L] [DecidableEq L]
+    [Fintype Y] [DecidableEq Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]
+    [∀ l, Fintype (X l)] [∀ l, DecidableEq (X l)]
+    [∀ l, MeasurableSpace (X l)] [∀ l, MeasurableSingletonClass (X l)]
+    {T : ℕ} (p : PMF (Y × (∀ l : L, X l))) (n : ℕ) (ε : ℝ)
+    {b M_eps S_eps : ℕ} [NeZero M_eps] [NeZero S_eps]
+    (k σ : Finset (Finset L) → Finset (Finset L) → ℕ)
+    (hk : ∀ A_t U_t : Finset (Finset L), k A_t U_t ≤ b)
+    (hσ : ∀ A_t U_t : Finset (Finset L), σ A_t U_t ≤ b)
+    (activeUnauth : Finset (Finset L) → Finset (Finset L) → Finset (Finset L)) :
+    ∃ cfg : BinningConfig Y n b M_eps S_eps,
+      (∑ _t : Fin T, ∑ A_t : Finset (Finset L),
+        ∑ U_t ∈ (Finset.univ \ A_t).powerset,
+          ((∑ A ∈ A_t, seqDecodingErrorProb p n ε A
+              (binningMsgPrefix cfg.1 (hk A_t U_t))) +
+            (∑ U ∈ activeUnauth A_t U_t, pmfVariationalDist
+              (jointMSU p n U (binningMsgPrefix cfg.1 (hk A_t U_t))
+                (binningSecretPrefix cfg.2 (hσ A_t U_t)))
+              ((PMF.uniformFintype
+                  ((Fin (k A_t U_t) → Fin M_eps) × (Fin (σ A_t U_t) → Fin S_eps))).prod
+                ((dmsBlockPMF p n).map (dmsBlockCoalitionRV n U)))))) ≤
+      ∑ _t : Fin T, ∑ A_t : Finset (Finset L),
+        ∑ U_t ∈ (Finset.univ \ A_t).powerset,
+          ((∑ A ∈ A_t, (atypicalProb (dmsCoalitionDealerPMF p A) n ε +
+              ((M_eps : ℝ) ^ (k A_t U_t))⁻¹ * Real.exp ((n : ℝ) *
+                (dmsCondEntropy p A + typicalityDelta (dmsCoalitionDealerPMF p A) ε)))) +
+            (∑ U ∈ activeUnauth A_t U_t, (Real.sqrt ((M_eps : ℝ) ^ (k A_t U_t) *
+              (S_eps : ℝ) ^ (σ A_t U_t) *
+              Real.exp (-(n : ℝ) * (dmsCondEntropy p U -
+                3 * typicalityDelta (dmsCoalitionDealerPMF p U) ε))) +
+              2 * atypicalProb (dmsCoalitionDealerPMF p U) n ε))) := by
+  refine exists_le_of_avg_le ?_
+  rw [Finset.sum_comm, Finset.mul_sum]
+  refine Finset.sum_le_sum fun _ _ ↦ ?_
+  rw [Finset.sum_comm, Finset.mul_sum]
+  refine Finset.sum_le_sum fun A_t _ ↦ ?_
+  rw [Finset.sum_comm (s := Finset.univ) (t := (Finset.univ \ A_t).powerset), Finset.mul_sum]
+  refine Finset.sum_le_sum fun U_t _ ↦ ?_
+  rw [Finset.sum_add_distrib, mul_add, Finset.sum_comm, Finset.mul_sum,
+    Finset.sum_comm (s := Finset.univ) (t := activeUnauth A_t U_t), Finset.mul_sum]
+  exact add_le_add
+    (Finset.sum_le_sum fun A _ ↦ avg_binningConfig_seqDecodingErrorProb_le p n ε A (hk A_t U_t))
+    (Finset.sum_le_sum fun U _ ↦
+      avg_binningConfig_pmfVariationalDist_jointMSU_le p n ε U (hk A_t U_t) (hσ A_t U_t))
+
 section StrategyEncodings
 variable [DecidableEq L] [Fintype Y] [DecidableEq Y]
   [∀ l, Fintype (X l)] [∀ l, DecidableEq (X l)]
 /-- Direct-encoding `AASStrategy L T Y X n` built from step encoders `g` and `h`
 with joint-typicality decoding `decodeSecret` (Section IV-A, lines 233–254). -/
-def strategyOfEncodings {T n : ℕ} (p : PMF (Y × (∀ l : L, X l))) (ε : ℝ) (keyCard msgCard : Fin T →
-  ℕ) [∀ t, NeZero (keyCard t)] [∀ t, NeZero (msgCard t)] (g : ∀ t : Fin T, (Fin n → Y) → Fin
+@[expose] def strategyOfEncodings {T n : ℕ}
+    (p : PMF (Y × (∀ l : L, X l))) (ε : ℝ) (keyCard msgCard : Fin T → ℕ)
+    [∀ t, NeZero (keyCard t)] [∀ t, NeZero (msgCard t)] (g : ∀ t : Fin T, (Fin n → Y) → Fin
   (msgCard t)) (h : ∀ t : Fin T, (Fin n → Y) → Fin (keyCard t)) : AASStrategy L T Y X n :=
   AASStrategy.ofDirectEncoding keyCard msgCard (fun t ↦ NeZero.pos (keyCard t)) (fun t ↦ NeZero.pos
   (msgCard t)) (fun t y _ _ ↦ h t y) (fun t y _ _ ↦ g t y) (fun t A xA mHist ↦ decodeSecret p n ε A
@@ -905,11 +961,11 @@ def strategyOfEncodings {T n : ℕ} (p : PMF (Y × (∀ l : L, X l))) (ε : ℝ)
 @[simp, grind =] lemma strategyOfEncodings_keyCard {T n : ℕ} (p : PMF (Y × (∀ l : L, X l))) (ε : ℝ)
     (keyCard msgCard : Fin T → ℕ) [∀ t, NeZero (keyCard t)] [∀ t, NeZero (msgCard t)] (g : ∀ t :
     Fin T, (Fin n → Y) → Fin (msgCard t)) (h : ∀ t : Fin T, (Fin n → Y) → Fin (keyCard t)) :
-    (strategyOfEncodings (X := X) p ε keyCard msgCard g h).keyCard = keyCard := rfl
+    (strategyOfEncodings (X := X) p ε keyCard msgCard g h).keyCard = keyCard := by rfl
 @[simp, grind =] lemma strategyOfEncodings_msgCard {T n : ℕ} (p : PMF (Y × (∀ l : L, X l))) (ε : ℝ)
     (keyCard msgCard : Fin T → ℕ) [∀ t, NeZero (keyCard t)] [∀ t, NeZero (msgCard t)] (g : ∀ t :
     Fin T, (Fin n → Y) → Fin (msgCard t)) (h : ∀ t : Fin T, (Fin n → Y) → Fin (keyCard t)) :
-    (strategyOfEncodings (X := X) p ε keyCard msgCard g h).msgCard = msgCard := rfl
+    (strategyOfEncodings (X := X) p ε keyCard msgCard g h).msgCard = msgCard := by rfl
 /-- Pointwise evaluation of `secretRV` for `strategyOfEncodings`. -/
 lemma strategyOfEncodings_secretRV {T n : ℕ} (p : PMF (Y × (∀ l : L, X l))) (ε :
     ℝ) (keyCard msgCard : Fin T → ℕ) [∀ t, NeZero (keyCard t)] [∀ t, NeZero (msgCard t)] (g : ∀ t :
@@ -933,7 +989,7 @@ theorem decodingErrorProb_strategyOfEncodings_le [MeasurableSpace Y] [Measurable
     Fin (keyCard t)) (aas : AdditiveAccessStructure L T) (t : Fin T) (A : Finset L) :
     decodingErrorProb p (strategyOfEncodings p ε keyCard msgCard g h) aas t A ≤
     seqDecodingErrorProb p n ε A (fun y (i : {i : Fin T // i ≤ t}) ↦ g i.1 y) := by
-  rw [decodingErrorProb_def]
+  rw [decodingErrorProb_def p _ aas t A]
   simp only [AASStrategy.decodedSecretRV_apply, strategyOfEncodings_msgHistoryRV,
     strategyOfEncodings_secretRV]
   exact secretDecodingErrorProb_le_seqDecodingErrorProb p n ε A (fun y (i : {i : Fin T // i ≤ t}) ↦
@@ -1006,6 +1062,383 @@ theorem exists_good_strategyOfEncodings [MeasurableSpace Y] [MeasurableSingleton
     (Finset.sum_congr rfl fun U _ ↦ ?_))).trans hgh⟩
   simp only [strategyOfEncodings_msgHistoryRV, strategyOfEncodings_secretRV, jointMSU_def]; rfl
 end StrategyEncodings
+
+section UniversalStrategyAssembly
+
+/-- Equivalence between `Fin m → Fin B` and `Fin (B ^ m)` for positive `B`. -/
+def piFinEquivPow (m B : ℕ) [NeZero B] : (Fin m → Fin B) ≃ Fin (B ^ m) :=
+  match m with
+  | 0 =>
+    { toFun := fun _ ↦ ⟨0, by simp⟩
+      invFun := fun _ i ↦ Fin.elim0 i
+      left_inv := fun f ↦ funext fun i ↦ Fin.elim0 i
+      right_inv := fun x ↦ by
+        have hx : x.val = 0 := Nat.lt_one_iff.mp (by simpa using x.isLt)
+        exact Fin.ext hx.symm }
+  | m + 1 =>
+    let eHead : (Fin (m + 1) → Fin B) ≃ (Fin B × (Fin m → Fin B)) :=
+      { toFun := fun f ↦ (f 0, fun i ↦ f i.succ)
+        invFun := fun p ↦ Fin.cons p.1 p.2
+        left_inv := fun f ↦ funext fun i ↦ Fin.cases rfl (fun _ ↦ rfl) i
+        right_inv := fun p ↦ Prod.ext rfl (funext fun _ ↦ rfl) }
+    let ePow : Fin (B * B ^ m) ≃ Fin (B ^ (m + 1)) :=
+      { toFun := Fin.cast (pow_succ' B m).symm
+        invFun := Fin.cast (pow_succ' B m)
+        left_inv := fun _ ↦ rfl
+        right_inv := fun _ ↦ rfl }
+    eHead.trans ((Equiv.prodCongr (Equiv.refl _) (piFinEquivPow m B)).trans
+      (finProdFinEquiv.trans ePow))
+
+/-- Previous cumulative message piece count $k_{t-1}$ with $k_{-1} = 0$. -/
+@[expose] def kPrev {T : ℕ} (kStep : Fin T → ℕ) (t : Fin T) : ℕ :=
+  if _ : t.val = 0 then 0 else kStep ⟨t.val - 1, by omega⟩
+
+lemma kPrev_le_kStep {T : ℕ} (kStep : Fin T → ℕ) (hk_mono : Monotone kStep) (t : Fin T) :
+    kPrev kStep t ≤ kStep t := by
+  dsimp only [kPrev]; split_ifs with h0
+  · exact Nat.zero_le _
+  · exact hk_mono (Fin.mk_le_mk.mpr (Nat.sub_le t.val 1))
+
+/-- First time step $i \le t$ whose cumulative piece count exceeds index $j$. -/
+def msgStepOfIdx {T : ℕ} (kStep : Fin T → ℕ) {t : Fin T} (j : Fin (kStep t)) : Fin T :=
+  (Finset.univ.filter (fun i : Fin T ↦ j.val < kStep i)).min'
+    ⟨t, Finset.mem_filter.mpr ⟨Finset.mem_univ t, j.isLt⟩⟩
+
+lemma msgStepOfIdx_le {T : ℕ} (kStep : Fin T → ℕ) {t : Fin T} (j : Fin (kStep t)) :
+    msgStepOfIdx kStep j ≤ t :=
+  Finset.min'_le _ t (Finset.mem_filter.mpr ⟨Finset.mem_univ t, j.isLt⟩)
+
+lemma lt_kStep_msgStepOfIdx {T : ℕ} (kStep : Fin T → ℕ) {t : Fin T} (j : Fin (kStep t)) :
+    j.val < kStep (msgStepOfIdx kStep j) := by
+  dsimp only [msgStepOfIdx]
+  exact (Finset.mem_filter.mp (Finset.min'_mem
+    (Finset.univ.filter (fun i : Fin T ↦ j.val < kStep i))
+    ⟨t, Finset.mem_filter.mpr ⟨Finset.mem_univ t, j.isLt⟩⟩)).2
+
+lemma kPrev_msgStepOfIdx_le {T : ℕ} (kStep : Fin T → ℕ) {t : Fin T} (j : Fin (kStep t)) :
+    kPrev kStep (msgStepOfIdx kStep j) ≤ j.val := by
+  dsimp only [kPrev]; split_ifs with h0
+  · exact Nat.zero_le _
+  · let p : Fin T := ⟨(msgStepOfIdx kStep j).val - 1, by omega⟩
+    by_contra! hlt
+    have hp_mem : p ∈ Finset.univ.filter (fun i : Fin T ↦ j.val < kStep i) :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ p, hlt⟩
+    have hle : msgStepOfIdx kStep j ≤ p := Finset.min'_le _ p hp_mem
+    have : (msgStepOfIdx kStep j).val ≤ (msgStepOfIdx kStep j).val - 1 := hle
+    omega
+
+private lemma msgStepOfIdx_unique {T : ℕ} (kStep : Fin T → ℕ) (hk_mono : Monotone kStep)
+    {t : Fin T} (j : Fin (kStep t)) {i : Fin T}
+    (h1 : kPrev kStep i ≤ j.val) (h2 : j.val < kStep i) :
+    msgStepOfIdx kStep j = i := by
+  apply le_antisymm
+  · exact Finset.min'_le _ i (Finset.mem_filter.mpr ⟨Finset.mem_univ i, h2⟩)
+  · by_contra! hlt
+    have hi0 : i.val ≠ 0 := by intro hz; rw [Fin.lt_def] at hlt; omega
+    have hle_pred : msgStepOfIdx kStep j ≤ ⟨i.val - 1, by omega⟩ := by
+      rw [Fin.le_def]; change (msgStepOfIdx kStep j).val ≤ i.val - 1
+      rw [Fin.lt_def] at hlt; omega
+    have hstep_le : kStep (msgStepOfIdx kStep j) ≤ kPrev kStep i := by
+      dsimp only [kPrev]; rw [dite_eq_right_iff.mpr (fun h ↦ absurd h hi0)]
+      exact hk_mono hle_pred
+    have hlt_j : j.val < kStep (msgStepOfIdx kStep j) := lt_kStep_msgStepOfIdx kStep j
+    omega
+
+/-- Concatenation equivalence between step-by-step incremental message history
+`∀ i ≤ t, Fin (M_eps ^ (kStep i - kPrev kStep i))` and prefix binning vectors
+`Fin (kStep t) → Fin M_eps` (Section IV-A, line 237 and line 252). -/
+def msgHistoryConcatEquiv {T : ℕ} (kStep : Fin T → ℕ) (hk_mono : Monotone kStep)
+    (M_eps : ℕ) [NeZero M_eps] (t : Fin T) :
+    (∀ i : {i : Fin T // i ≤ t}, Fin (M_eps ^ (kStep i.1 - kPrev kStep i.1))) ≃
+      (Fin (kStep t) → Fin M_eps) where
+  toFun mHist j :=
+    let i₀ := msgStepOfIdx kStep j
+    (piFinEquivPow (kStep i₀ - kPrev kStep i₀) M_eps).symm
+      (mHist ⟨i₀, msgStepOfIdx_le kStep j⟩)
+      ⟨j.val - kPrev kStep i₀, show j.val - kPrev kStep i₀ < kStep i₀ - kPrev kStep i₀ from by
+        have h1 : kPrev kStep i₀ ≤ j.val := kPrev_msgStepOfIdx_le kStep j
+        have h2 : j.val < kStep i₀ := lt_kStep_msgStepOfIdx kStep j
+        omega⟩
+  invFun v i :=
+    piFinEquivPow (kStep i.1 - kPrev kStep i.1) M_eps fun r ↦
+      v ⟨kPrev kStep i.1 + r.val, by
+        have hmono := hk_mono i.2
+        have hle := kPrev_le_kStep kStep hk_mono i.1
+        omega⟩
+  left_inv mHist := by
+    ext i
+    dsimp only
+    have hsub :
+        (fun r : Fin (kStep i.1 - kPrev kStep i.1) ↦
+          let j : Fin (kStep t) := ⟨kPrev kStep i.1 + r.val, by
+            have hmono := hk_mono i.2
+            have hle := kPrev_le_kStep kStep hk_mono i.1
+            omega⟩
+          let i₀ := msgStepOfIdx kStep j
+          (piFinEquivPow (kStep i₀ - kPrev kStep i₀) M_eps).symm
+            (mHist ⟨i₀, msgStepOfIdx_le kStep j⟩)
+            ⟨j.val - kPrev kStep i₀, show j.val - kPrev kStep i₀ < kStep i₀ - kPrev kStep i₀
+              from by
+                have h1 : kPrev kStep i₀ ≤ j.val := kPrev_msgStepOfIdx_le kStep j
+                have h2 : j.val < kStep i₀ := lt_kStep_msgStepOfIdx kStep j
+                omega⟩) =
+        (piFinEquivPow (kStep i.1 - kPrev kStep i.1) M_eps).symm (mHist i) := by
+      funext r
+      have hr1 : kPrev kStep i.1 ≤ kPrev kStep i.1 + r.val := Nat.le_add_right _ _
+      have hr2 : kPrev kStep i.1 + r.val < kStep i.1 := by
+        have hle := kPrev_le_kStep kStep hk_mono i.1
+        omega
+      have hi₀ :
+          msgStepOfIdx kStep
+            ⟨kPrev kStep i.1 + r.val, by
+              have hmono := hk_mono i.2
+              omega⟩ = i.1 :=
+        msgStepOfIdx_unique kStep hk_mono _ hr1 hr2
+      have hidx : kPrev kStep i.1 + r.val - kPrev kStep i.1 = r.val := by omega
+      have hcast : ∀ {a b : Fin T} (hab : a = b) (ha : a ≤ t) (hb : b ≤ t)
+          (r₁ : Fin (kStep a - kPrev kStep a)) (r₂ : Fin (kStep b - kPrev kStep b)),
+          r₁.val = r₂.val →
+          (piFinEquivPow (kStep a - kPrev kStep a) M_eps).symm (mHist ⟨a, ha⟩) r₁ =
+            (piFinEquivPow (kStep b - kPrev kStep b) M_eps).symm (mHist ⟨b, hb⟩) r₂ := by
+        intro a b hab ha hb r₁ r₂ hr
+        subst hab
+        have hrr : r₁ = r₂ := Fin.ext hr
+        subst hrr
+        rfl
+      exact hcast hi₀ _ i.2 _ r
+        (by dsimp; rw [msgStepOfIdx_unique kStep hk_mono _ hr1 hr2]; exact hidx)
+    rw [hsub, Equiv.apply_symm_apply]
+  right_inv v := by
+    funext j
+    dsimp only
+    rw [Equiv.symm_apply_apply]
+    exact congrArg (fun idx ↦ v idx)
+      (Fin.ext (Nat.add_sub_of_le (kPrev_msgStepOfIdx_le kStep j)))
+
+/-- **AAS strategy assembled from an a priori universal `BinningConfig`**
+(Section IV-A, lines 230–255 of Miller–Chou, arXiv:2601.09640v1):
+the binning functions `cfg = (g^b, h^b)` are fixed before knowing `aas`, while at each time step
+`t` the dealer selects quantized piece counts `k (aas.auth t)` and `σ (aas.auth t) (aas.unauth t)`
+and outputs the incremental message slice `(k_{t-1}, k_t]` and secret prefix `[1, σ_t]`. -/
+@[expose] def universalBinningStrategy [DecidableEq L] [Fintype Y] [DecidableEq Y]
+    [∀ l, Fintype (X l)] [∀ l, DecidableEq (X l)]
+    {T n b M_eps S_eps : ℕ} [NeZero M_eps] [NeZero S_eps]
+    (p : PMF (Y × (∀ l : L, X l))) (ε : ℝ)
+    (k : Finset (Finset L) → ℕ) (σ : Finset (Finset L) → Finset (Finset L) → ℕ)
+    (hk : ∀ A_t, k A_t ≤ b) (hσ : ∀ A_t U_t, σ A_t U_t ≤ b)
+    (hk_mono : Monotone k)
+    (cfg : BinningConfig Y n b M_eps S_eps)
+    (aas : AdditiveAccessStructure L T) : AASStrategy L T Y X n :=
+  let kStep : Fin T → ℕ := fun t ↦ k (aas.auth t)
+  let hkStep_mono : Monotone kStep := fun _ _ hst ↦ hk_mono (aas.auth_strictMono.monotone hst)
+  AASStrategy.ofDirectEncoding
+    (fun t ↦ S_eps ^ (σ (aas.auth t) (aas.unauth t)))
+    (fun t ↦ M_eps ^ (kStep t - kPrev kStep t))
+    (fun _ ↦ pow_pos (NeZero.pos S_eps) _)
+    (fun _ ↦ pow_pos (NeZero.pos M_eps) _)
+    (fun t y _ _ ↦ piFinEquivPow (σ (aas.auth t) (aas.unauth t)) S_eps
+      (binningSecretPrefix cfg.2 (hσ (aas.auth t) (aas.unauth t)) y))
+    (fun t y _ _ ↦ piFinEquivPow (kStep t - kPrev kStep t) M_eps fun r ↦
+      cfg.1 ⟨kPrev kStep t + r.val, show kPrev kStep t + r.val < b from by
+        have hle := kPrev_le_kStep kStep hkStep_mono t
+        have hkb : kStep t ≤ b := hk (aas.auth t)
+        omega⟩ y)
+    (fun t A xA mHist ↦
+      (decodeSecret p n ε A
+        (binningMsgPrefix cfg.1 (hk (aas.auth t)))
+        (binningSecretPrefix cfg.2 (hσ (aas.auth t) (aas.unauth t)))
+        xA (msgHistoryConcatEquiv kStep hkStep_mono M_eps t mHist)).map
+        (piFinEquivPow (σ (aas.auth t) (aas.unauth t)) S_eps))
+
+@[simp, grind =] lemma universalBinningStrategy_keyCard [DecidableEq L] [Fintype Y] [DecidableEq Y]
+    [∀ l, Fintype (X l)] [∀ l, DecidableEq (X l)]
+    {T n b M_eps S_eps : ℕ} [NeZero M_eps] [NeZero S_eps]
+    (p : PMF (Y × (∀ l : L, X l))) (ε : ℝ)
+    (k : Finset (Finset L) → ℕ) (σ : Finset (Finset L) → Finset (Finset L) → ℕ)
+    (hk : ∀ A_t, k A_t ≤ b) (hσ : ∀ A_t U_t, σ A_t U_t ≤ b)
+    (hk_mono : Monotone k) (cfg : BinningConfig Y n b M_eps S_eps)
+    (aas : AdditiveAccessStructure L T) (t : Fin T) :
+    (universalBinningStrategy (X := X) p ε k σ hk hσ hk_mono cfg aas).keyCard t =
+      S_eps ^ (σ (aas.auth t) (aas.unauth t)) := by rfl
+
+@[simp, grind =] lemma universalBinningStrategy_msgCard [DecidableEq L] [Fintype Y] [DecidableEq Y]
+    [∀ l, Fintype (X l)] [∀ l, DecidableEq (X l)]
+    {T n b M_eps S_eps : ℕ} [NeZero M_eps] [NeZero S_eps]
+    (p : PMF (Y × (∀ l : L, X l))) (ε : ℝ)
+    (k : Finset (Finset L) → ℕ) (σ : Finset (Finset L) → Finset (Finset L) → ℕ)
+    (hk : ∀ A_t, k A_t ≤ b) (hσ : ∀ A_t U_t, σ A_t U_t ≤ b)
+    (hk_mono : Monotone k) (cfg : BinningConfig Y n b M_eps S_eps)
+    (aas : AdditiveAccessStructure L T) (t : Fin T) :
+    (universalBinningStrategy (X := X) p ε k σ hk hσ hk_mono cfg aas).msgCard t =
+      M_eps ^ (k (aas.auth t) - kPrev (fun i ↦ k (aas.auth i)) t) := by rfl
+
+lemma universalBinningStrategy_secretRV [DecidableEq L] [Fintype Y] [DecidableEq Y]
+    [∀ l, Fintype (X l)] [∀ l, DecidableEq (X l)]
+    {T n b M_eps S_eps : ℕ} [NeZero M_eps] [NeZero S_eps]
+    (p : PMF (Y × (∀ l : L, X l))) (ε : ℝ)
+    (k : Finset (Finset L) → ℕ) (σ : Finset (Finset L) → Finset (Finset L) → ℕ)
+    (hk : ∀ A_t, k A_t ≤ b) (hσ : ∀ A_t U_t, σ A_t U_t ≤ b)
+    (hk_mono : Monotone k) (cfg : BinningConfig Y n b M_eps S_eps)
+    (aas : AdditiveAccessStructure L T) (t : Fin T) (ω : Fin n → (Y × (∀ l : L, X l))) :
+    (universalBinningStrategy (X := X) p ε k σ hk hσ hk_mono cfg aas).secretRV aas t ω =
+      piFinEquivPow (σ (aas.auth t) (aas.unauth t)) S_eps
+        (binningSecretPrefix cfg.2 (hσ (aas.auth t) (aas.unauth t)) (dmsBlockDealerRV n ω)) := by
+  rw [AASStrategy.secretRV_apply]
+  exact AASStrategy.dealerSecret_ofDirectEncoding _ _ _ _ _ _ _ aas _ t
+
+lemma universalBinningStrategy_msgHistoryRV_concat [DecidableEq L] [Fintype Y] [DecidableEq Y]
+    [∀ l, Fintype (X l)] [∀ l, DecidableEq (X l)]
+    {T n b M_eps S_eps : ℕ} [NeZero M_eps] [NeZero S_eps]
+    (p : PMF (Y × (∀ l : L, X l))) (ε : ℝ)
+    (k : Finset (Finset L) → ℕ) (σ : Finset (Finset L) → Finset (Finset L) → ℕ)
+    (hk : ∀ A_t, k A_t ≤ b) (hσ : ∀ A_t U_t, σ A_t U_t ≤ b)
+    (hk_mono : Monotone k) (cfg : BinningConfig Y n b M_eps S_eps)
+    (aas : AdditiveAccessStructure L T) (t : Fin T) (ω : Fin n → (Y × (∀ l : L, X l))) :
+    msgHistoryConcatEquiv (fun i ↦ k (aas.auth i))
+        (fun _ _ hst ↦ hk_mono (aas.auth_strictMono.monotone hst)) M_eps t
+        ((universalBinningStrategy (X := X) p ε k σ hk hσ hk_mono cfg aas).msgHistoryRV aas t ω) =
+      binningMsgPrefix cfg.1 (hk (aas.auth t)) (dmsBlockDealerRV n ω) := by
+  funext j
+  dsimp only [msgHistoryConcatEquiv, Equiv.coe_fn_mk]
+  rw [AASStrategy.msgHistoryRV_apply, AASStrategy.msgRV_apply]
+  have hmsg : ∀ i : Fin T,
+      (universalBinningStrategy (X := X) p ε k σ hk hσ hk_mono cfg aas).dealerMsg
+          aas (dmsBlockDealerRV n ω) i =
+        piFinEquivPow (k (aas.auth i) - kPrev (fun i' ↦ k (aas.auth i')) i) M_eps fun r ↦
+          cfg.1 ⟨kPrev (fun i' ↦ k (aas.auth i')) i + r.val, by
+            have hle := kPrev_le_kStep (fun i' ↦ k (aas.auth i'))
+              (fun _ _ hst ↦ hk_mono (aas.auth_strictMono.monotone hst)) i
+            have hkb : k (aas.auth i) ≤ b := hk (aas.auth i)
+            omega⟩ (dmsBlockDealerRV n ω) :=
+    fun i ↦ AASStrategy.dealerMsg_ofDirectEncoding _ _ _ _ _ _ _ aas _ i
+  rw [hmsg, Equiv.symm_apply_apply]
+  dsimp only [binningMsgPrefix]
+  exact congrArg (fun idx ↦ cfg.1 idx (dmsBlockDealerRV n ω))
+    (Fin.ext (Nat.add_sub_of_le (kPrev_msgStepOfIdx_le (fun i ↦ k (aas.auth i)) j)))
+
+/-- Reliability reduction for `universalBinningStrategy` to the prefix `seqDecodingErrorProb`. -/
+theorem decodingErrorProb_universalBinningStrategy_le [DecidableEq L] [Fintype Y] [DecidableEq Y]
+    [MeasurableSpace Y] [MeasurableSingletonClass Y]
+    [∀ l, Fintype (X l)] [∀ l, DecidableEq (X l)]
+    [∀ l, MeasurableSpace (X l)] [∀ l, MeasurableSingletonClass (X l)]
+    {T n b M_eps S_eps : ℕ} [NeZero M_eps] [NeZero S_eps]
+    (p : PMF (Y × (∀ l : L, X l))) (ε : ℝ)
+    (k : Finset (Finset L) → ℕ) (σ : Finset (Finset L) → Finset (Finset L) → ℕ)
+    (hk : ∀ A_t, k A_t ≤ b) (hσ : ∀ A_t U_t, σ A_t U_t ≤ b)
+    (hk_mono : Monotone k) (cfg : BinningConfig Y n b M_eps S_eps)
+    (aas : AdditiveAccessStructure L T) (t : Fin T) (A : Finset L) :
+    decodingErrorProb p
+        (universalBinningStrategy (X := X) p ε k σ hk hσ hk_mono cfg aas) aas t A ≤
+      seqDecodingErrorProb p n ε A (binningMsgPrefix cfg.1 (hk (aas.auth t))) := by
+  rw [decodingErrorProb_def]
+  have hsub :
+      {ω | (universalBinningStrategy (X := X) p ε k σ hk hσ hk_mono cfg aas).decodedSecretRV
+          aas t A ω ≠
+        some ((universalBinningStrategy (X := X) p ε k σ hk hσ hk_mono cfg aas).secretRV
+          aas t ω)} ⊆
+      {ω | decodeSecret p n ε A
+          (binningMsgPrefix cfg.1 (hk (aas.auth t)))
+          (binningSecretPrefix cfg.2 (hσ (aas.auth t) (aas.unauth t)))
+          (dmsBlockCoalitionRV n A ω)
+          (binningMsgPrefix cfg.1 (hk (aas.auth t)) (dmsBlockDealerRV n ω)) ≠
+        some (binningSecretPrefix cfg.2 (hσ (aas.auth t) (aas.unauth t))
+          (dmsBlockDealerRV n ω))} := by
+    intro ω hne hdec
+    apply hne
+    rw [AASStrategy.decodedSecretRV_apply]
+    change ((decodeSecret p n ε A
+      (binningMsgPrefix cfg.1 (hk (aas.auth t)))
+      (binningSecretPrefix cfg.2 (hσ (aas.auth t) (aas.unauth t)))
+      (dmsBlockCoalitionRV n A ω)
+      (msgHistoryConcatEquiv (fun i ↦ k (aas.auth i))
+        (fun _ _ hst ↦ hk_mono (aas.auth_strictMono.monotone hst)) M_eps t
+        ((universalBinningStrategy (X := X) p ε k σ hk hσ hk_mono cfg aas).msgHistoryRV
+          aas t ω))).map
+      (piFinEquivPow (σ (aas.auth t) (aas.unauth t)) S_eps)) =
+      some ((universalBinningStrategy (X := X) p ε k σ hk hσ hk_mono cfg aas).secretRV aas t ω)
+    rw [universalBinningStrategy_msgHistoryRV_concat, universalBinningStrategy_secretRV, hdec]
+    rfl
+  exact (measureReal_mono hsub).trans (secretDecodingErrorProb_le_seqDecodingErrorProb p n ε A _ _)
+
+private instance instNeZero_keyCard_tb {T n : ℕ} (strat : AASStrategy L T Y X n)
+    (t : Fin T) : NeZero (strat.keyCard t) :=
+  ⟨(strat.keyCard_pos t).ne'⟩
+
+private instance instNeZero_msgCard_tb {T n : ℕ} (strat : AASStrategy L T Y X n)
+    (t : Fin T) : NeZero (strat.msgCard t) :=
+  ⟨(strat.msgCard_pos t).ne'⟩
+
+/-- Secrecy variational-distance identity equating `universalBinningStrategy` to `jointMSU`. -/
+theorem pmfVariationalDist_universalBinningStrategy_eq [DecidableEq L] [Fintype Y] [DecidableEq Y]
+    [∀ l, Fintype (X l)] [∀ l, DecidableEq (X l)]
+    {T n b M_eps S_eps : ℕ} [NeZero M_eps] [NeZero S_eps]
+    (p : PMF (Y × (∀ l : L, X l))) (ε : ℝ)
+    (k : Finset (Finset L) → ℕ) (σ : Finset (Finset L) → Finset (Finset L) → ℕ)
+    (hk : ∀ A_t, k A_t ≤ b) (hσ : ∀ A_t U_t, σ A_t U_t ≤ b)
+    (hk_mono : Monotone k) (cfg : BinningConfig Y n b M_eps S_eps)
+    (aas : AdditiveAccessStructure L T) (t : Fin T) (U : Finset L) :
+    let strat := universalBinningStrategy (X := X) p ε k σ hk hσ hk_mono cfg aas
+    pmfVariationalDist ((dmsBlockPMF p n).map fun ω ↦
+        ((strat.msgHistoryRV aas t ω, strat.secretRV aas t ω), dmsBlockCoalitionRV n U ω))
+      ((@PMF.uniformFintype
+          ((∀ i : {i : Fin T // i ≤ t}, Fin (strat.msgCard i.1)) × Fin (strat.keyCard t))
+          inferInstance
+          ⟨(fun i ↦ ⟨0, strat.msgCard_pos i.1⟩, ⟨0, strat.keyCard_pos t⟩)⟩).prod
+        ((dmsBlockPMF p n).map (dmsBlockCoalitionRV n U))) =
+    pmfVariationalDist
+      (jointMSU p n U (binningMsgPrefix cfg.1 (hk (aas.auth t)))
+        (binningSecretPrefix cfg.2 (hσ (aas.auth t) (aas.unauth t))))
+      ((PMF.uniformFintype
+          ((Fin (k (aas.auth t)) → Fin M_eps) ×
+            (Fin (σ (aas.auth t) (aas.unauth t)) → Fin S_eps))).prod
+        ((dmsBlockPMF p n).map (dmsBlockCoalitionRV n U))) := by
+  intro strat
+  let eM : (∀ i : {i : Fin T // i ≤ t}, Fin (strat.msgCard i.1)) ≃
+      (Fin (k (aas.auth t)) → Fin M_eps) :=
+    msgHistoryConcatEquiv (fun i ↦ k (aas.auth i))
+      (fun _ _ hst ↦ hk_mono (aas.auth_strictMono.monotone hst)) M_eps t
+  let eS : Fin (strat.keyCard t) ≃ (Fin (σ (aas.auth t) (aas.unauth t)) → Fin S_eps) :=
+    (piFinEquivPow (σ (aas.auth t) (aas.unauth t)) S_eps).symm
+  let eMS := Equiv.prodCongr eM eS
+  let e := Equiv.prodCongr eMS (Equiv.refl (Fin n → ∀ l : U, X l.1))
+  rw [← pmfVariationalDist_map_equiv e]
+  have h1 :
+      ((dmsBlockPMF p n).map fun ω ↦
+          ((strat.msgHistoryRV aas t ω, strat.secretRV aas t ω),
+            dmsBlockCoalitionRV n U ω)).map e =
+        jointMSU p n U (binningMsgPrefix cfg.1 (hk (aas.auth t)))
+          (binningSecretPrefix cfg.2 (hσ (aas.auth t) (aas.unauth t))) := by
+    rw [PMF.map_comp]
+    refine congrArg ((dmsBlockPMF p n).map) (funext fun ω ↦ ?_)
+    refine Prod.ext (Prod.ext ?_ ?_) rfl
+    · exact universalBinningStrategy_msgHistoryRV_concat p ε k σ hk hσ hk_mono cfg aas t ω
+    · dsimp only [e, eMS, Equiv.prodCongr_apply, Prod.map_apply]
+      change eS (strat.secretRV aas t ω) = _
+      rw [show strat.secretRV aas t ω =
+        piFinEquivPow (σ (aas.auth t) (aas.unauth t)) S_eps
+          (binningSecretPrefix cfg.2 (hσ (aas.auth t) (aas.unauth t)) (dmsBlockDealerRV n ω))
+        from universalBinningStrategy_secretRV p ε k σ hk hσ hk_mono cfg aas t ω]
+      exact Equiv.symm_apply_apply _ _
+  have h2 :
+      ((@PMF.uniformFintype
+            ((∀ i : {i : Fin T // i ≤ t}, Fin (strat.msgCard i.1)) × Fin (strat.keyCard t))
+            inferInstance
+            ⟨(fun i ↦ ⟨0, strat.msgCard_pos i.1⟩, ⟨0, strat.keyCard_pos t⟩)⟩).prod
+          ((dmsBlockPMF p n).map (dmsBlockCoalitionRV n U))).map e =
+        (PMF.uniformFintype
+            ((Fin (k (aas.auth t)) → Fin M_eps) ×
+              (Fin (σ (aas.auth t) (aas.unauth t)) → Fin S_eps))).prod
+          ((dmsBlockPMF p n).map (dmsBlockCoalitionRV n U)) := by
+    ext ⟨ms, xU⟩
+    rw [pmf_map_equiv_apply e]
+    dsimp only [e, eMS, Equiv.prodCongr_symm, Equiv.refl_symm, Equiv.prodCongr_apply,
+      Prod.map_apply, Equiv.refl_apply]
+    rw [PMF.prod_apply, PMF.prod_apply, PMF.uniformFintype_apply,
+      PMF.uniformFintype_apply, Fintype.card_prod, Fintype.card_prod,
+      Fintype.card_congr eM, Fintype.card_congr eS]; rfl
+  rw [h1, h2]
+
+end UniversalStrategyAssembly
 end BinningEnsembleAndExistence
 end Papers.arxiv_2601_09640
 end

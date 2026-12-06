@@ -35,11 +35,13 @@ non-vacuity witnesses for the main theorems of Section 3:
    diagonal $L^2(\Omega)$ Gram matrix $M = \frac{1}{4} I_N$.
 2. **Doswell frontogenesis velocity field (`eq:v_Doswell`, Sections 5.1.2, 5.3)**:
    the disc $\Omega = B((1/2, 1/2), 1/2)$ is a bounded $C^2$ domain (`TauCeti.IsC2BoundedDomain`);
-   the Doswell field $\mathbf{v}(x) = g(r) J(x - x_c)$ is divergence-free on $x \ne x_c$ and
-   tangent to every concentric circle (hence $\mathbf{v} \cdot \mathbf{n} = 0$ on $\partial\Omega$);
-   the cubic radial cutoff $C(r) = (1 - (r/R_c)^2)^3 \mathbf{1}_{r < R_c}$ satisfies
-   $C(R_c) = C'(R_c) = 0$ and $C \in C^1(\mathbb{R})$, and preserves incompressibility and boundary
-   tangency.
+   the Doswell field $\mathbf{v}(x) = g(r) J(x - x_c)$ is $C^1$ and divergence-free everywhere on
+   $\mathbb{R}^2$ (including at the removable center $x = x_c$) and tangent to every concentric
+   circle (hence $\mathbf{v} \cdot \mathbf{n} = 0$ on $\partial\Omega$); the cubic radial cutoff
+   $C(r) = (1 - (r/R_c)^2)^3 \mathbf{1}_{r < R_c}$ satisfies $C(R_c) = C'(R_c) = 0$ and
+   $C \in C^1(\mathbb{R})$, preserves $C^1$ regularity and everywhere incompressibility, and
+   yields the $C^1$, divergence-free, boundary-vanishing five-cell Doswell superposition
+   $\mathbf{b}_2$ supported on five embedded discs inside $\Omega$.
 3. **Intended-domain non-vacuity witnesses on the unit disc $B(0, 1) \subset \mathbb{R}^2$**:
    a genuine non-degenerate 2-mode smooth stream-function basis vanishing on $\partial B(0, 1)$
    and a $W^{2,\infty}$ initial chord satisfying all standing hypotheses of Section 3 jointly,
@@ -56,12 +58,27 @@ non-vacuity witnesses for the main theorems of Section 3:
   $\frac{1}{4} I_N$ Gram matrix.
 * `Papers.arxiv_2605_04688.doswellDomain`, `Papers.arxiv_2605_04688.doswellAngularVel`,
   `Papers.arxiv_2605_04688.doswellVelocity`,
+  `Papers.arxiv_2605_04688.contDiff_one_doswellVelocity`,
   `Papers.arxiv_2605_04688.inner_doswellVelocity_sub`,
   `Papers.arxiv_2605_04688.pointwiseDiv_doswellVelocity_eq_zero`,
   `Papers.arxiv_2605_04688.doswellCutoff`,
   `Papers.arxiv_2605_04688.hasDerivAt_doswellCutoff_boundary`,
   `Papers.arxiv_2605_04688.contDiff_one_doswellCutoff`,
-  `Papers.arxiv_2605_04688.inner_cutoff_doswellVelocity_sub`: Doswell benchmark and cubic cutoff.
+  `Papers.arxiv_2605_04688.cutoffDoswellVelocity`,
+  `Papers.arxiv_2605_04688.contDiff_one_cutoffDoswellVelocity`,
+  `Papers.arxiv_2605_04688.pointwiseDiv_cutoff_doswellVelocity_eq_zero`,
+  `Papers.arxiv_2605_04688.inner_cutoff_doswellVelocity_sub`,
+  `Papers.arxiv_2605_04688.doswellMultiVortexVelocity`,
+  `Papers.arxiv_2605_04688.doswellFiveCellCenters`,
+  `Papers.arxiv_2605_04688.doswellFiveCellVelocity`,
+  `Papers.arxiv_2605_04688.doswellFiveCell_ball_subset`,
+  `Papers.arxiv_2605_04688.doswellFiveCell_pairwise_disjoint`,
+  `Papers.arxiv_2605_04688.contDiff_one_doswellFiveCellVelocity`,
+  `Papers.arxiv_2605_04688.pointwiseDiv_doswellFiveCellVelocity_eq_zero`,
+  `Papers.arxiv_2605_04688.isClassicalDivergenceFreeOn_doswellFiveCellVelocity`,
+  `Papers.arxiv_2605_04688.doswellFiveCellVelocity_eq_zero_on_frontier`,
+  `Papers.arxiv_2605_04688.inner_doswellFiveCellVelocity_on_frontier`: Doswell benchmark, cubic
+  cutoff, multi-vortex superposition, and concrete five-cell field $\mathbf{b}_2$.
 * `Papers.arxiv_2605_04688.unitDisc`, `Papers.arxiv_2605_04688.discStreamBasis`,
   `Papers.arxiv_2605_04688.discInitCurve`,
   `Papers.arxiv_2605_04688.exists_minimizer_unitDisc_example`,
@@ -75,7 +92,8 @@ non-vacuity witnesses for the main theorems of Section 3:
   - Section 5.1.1, Section 5.2, Section 5.5: `cellularMode`,
     `streamVelocity_cellularMode`, `gramMatrix_cellularBasis`.
   - Section 5.1.2, Section 5.3: `doswellDomain`, `doswellVelocity`,
-    `pointwiseDiv_doswellVelocity_eq_zero`, `doswellCutoff`, `contDiff_one_doswellCutoff`.
+    `pointwiseDiv_doswellVelocity_eq_zero`, `doswellCutoff`, `contDiff_one_doswellCutoff`,
+    `cutoffDoswellVelocity`, `doswellMultiVortexVelocity`, `doswellFiveCellVelocity`.
 
 ## Formalization Notes
 
@@ -94,6 +112,7 @@ namespace Papers.arxiv_2605_04688
 section CellularFlow
 
 /-- The open unit square $\Omega = (0, 1)^2 \subset \mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 def unitSquare : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | x 0 ∈ Ioo (0 : ℝ) 1 ∧ x 1 ∈ Ioo (0 : ℝ) 1}
 
@@ -104,6 +123,7 @@ lemma unitSquare_def :
 
 /-- The $k$-th cellular stream-function mode ($0$-indexed: frequency $k + 1$),
 $h_k(x_1, x_2) = \sin((k + 1)\pi x_1)\sin((k + 1)\pi x_2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cellularMode (k : ℕ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Real.sin (((k : ℝ) + 1) * Real.pi * x 0) * Real.sin (((k : ℝ) + 1) * Real.pi * x 1)
 
@@ -114,6 +134,7 @@ lemma cellularMode_def (k : ℕ) (x : EuclideanSpace ℝ (Fin 2)) :
   rw [cellularMode]
 
 /-- The $N$-mode cellular stream-function basis $\{h_k\}_{k=1}^N$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cellularBasis (N : ℕ) : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ :=
   fun k ↦ cellularMode k.1
 
@@ -337,10 +358,12 @@ end CellularFlow
 section DoswellFlow
 
 /-- Center $\mathbf{x}_c = (0.5, 0.5)$ of the Doswell frontogenesis disc. -/
+@[nolint defsWithUnderscore]
 noncomputable def doswellCenter : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![(1 / 2 : ℝ), 1 / 2]
 
 /-- The circular Doswell domain $\Omega = B((0.5, 0.5), 0.5) \subset \mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def doswellDomain : Set (EuclideanSpace ℝ (Fin 2)) :=
   Metric.ball doswellCenter (1 / 2)
 
@@ -350,6 +373,7 @@ theorem isC2BoundedDomain_doswellDomain : TauCeti.IsC2BoundedDomain doswellDomai
 
 /-- Doswell angular velocity profile $g(r) = \frac{\overline{v}}{r}\mathrm{sech}^2(r)\tanh(r)$
 extended continuously at $r = 0$ by $\lim_{r \to 0} g(r) = \overline{v}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def doswellAngularVel (vbar r : ℝ) : ℝ :=
   if r = 0 then vbar else (vbar / r) * (Real.cosh r)⁻¹ ^ 2 * Real.tanh r
 
@@ -361,6 +385,7 @@ lemma doswellAngularVel_def (vbar r : ℝ) :
 
 /-- Doswell frontogenesis velocity field (`eq:v_Doswell`):
 $\mathbf{v}(x) = g(|x - c|)\,J(x - c) = (-(x_2 - c_2)g(r),\,(x_1 - c_1)g(r))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def doswellVelocity (vbar : ℝ) (c x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   doswellAngularVel vbar ‖x - c‖ • symplecticJ (x - c)
@@ -478,18 +503,362 @@ lemma differentiableAt_doswellAngularVel (vbar : ℝ) {r : ℝ} (hr : r ≠ 0) :
     exact (Real.differentiable_sinh r).div (Real.differentiable_cosh r) (Real.cosh_pos r).ne'
   exact (h1.mul h2).mul h3
 
-/-- Incompressibility of the Doswell frontogenesis velocity field (`eq:v_Doswell`) on $x \ne c$. -/
-theorem pointwiseDiv_doswellVelocity_eq_zero (vbar : ℝ) {c x : EuclideanSpace ℝ (Fin 2)}
-    (hx : x ≠ c) : TauCeti.PDE.pointwiseDiv (doswellVelocity vbar c) x = 0 := by
+private lemma hasDerivAt_tanh (r : ℝ) : HasDerivAt Real.tanh ((Real.cosh r)⁻¹ ^ 2) r := by
+  have hth : Real.tanh = fun t ↦ Real.sinh t / Real.cosh t := funext Real.tanh_eq_sinh_div_cosh
+  rw [hth]
+  have hdiv := (Real.hasDerivAt_sinh r).div (Real.hasDerivAt_cosh r) (Real.cosh_pos r).ne'
+  refine hdiv.congr_deriv ?_
+  have hid : Real.cosh r ^ 2 - Real.sinh r ^ 2 = 1 := Real.cosh_sq_sub_sinh_sq r
+  field_simp [(Real.cosh_pos r).ne']
+  linarith
+
+private lemma tendsto_tanh_div_zero :
+    Tendsto (fun r : ℝ ↦ Real.tanh r / r) (𝓝[≠] (0 : ℝ)) (𝓝 1) := by
+  have h0 : HasDerivAt Real.tanh 1 0 := by simpa using hasDerivAt_tanh 0
+  have hs := h0.tendsto_slope_zero
+  refine hs.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with r _
+  simp [Real.tanh_zero, div_eq_inv_mul]
+
+/-- Continuity of the extended Doswell angular velocity `doswellAngularVel vbar` at $r = 0$. -/
+theorem continuousAt_doswellAngularVel_zero (vbar : ℝ) :
+    ContinuousAt (doswellAngularVel vbar) 0 := by
+  rw [ContinuousAt, doswellAngularVel_def]
+  simp only [↓reduceIte]
+  have hlim : Tendsto (fun r : ℝ ↦ (vbar / r) * (Real.cosh r)⁻¹ ^ 2 * Real.tanh r)
+      (𝓝[≠] (0 : ℝ)) (𝓝 (vbar * 1 * 1)) := by
+    have h1 : Tendsto (fun r : ℝ ↦ vbar * (Real.tanh r / r) * (Real.cosh r)⁻¹ ^ 2)
+        (𝓝[≠] (0 : ℝ)) (𝓝 (vbar * 1 * (Real.cosh 0)⁻¹ ^ 2)) :=
+      ((tendsto_const_nhds.mul tendsto_tanh_div_zero).mul
+        (((Real.continuous_cosh.continuousAt.inv₀
+          (Real.cosh_pos 0).ne').pow 2).tendsto.mono_left nhdsWithin_le_nhds))
+    simp only [Real.cosh_zero, inv_one, one_pow] at h1
+    refine h1.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with r hr
+    field_simp [hr]
+  rw [mul_one, mul_one] at hlim
+  have hwithin : Tendsto (doswellAngularVel vbar) (𝓝[≠] (0 : ℝ)) (𝓝 vbar) := by
+    refine hlim.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with r (hr : r ≠ 0)
+    rw [doswellAngularVel_def]
+    simp [hr]
+  rw [tendsto_iff_eventually]
+  intro p hp
+  have hp_within : ∀ᶠ r in 𝓝[≠] (0 : ℝ), p (doswellAngularVel vbar r) := hwithin.eventually hp
+  rw [eventually_nhdsWithin_iff] at hp_within
+  have h0_mem : p (doswellAngularVel vbar 0) := by
+    rw [doswellAngularVel_def]
+    simp only [↓reduceIte]
+    exact mem_of_mem_nhds hp
+  filter_upwards [hp_within] with r hr
+  by_cases hr0 : r = 0
+  · subst hr0; exact h0_mem
+  · exact hr hr0
+
+/-- Continuity of `doswellAngularVel vbar` everywhere on $\mathbb{R}$. -/
+theorem continuous_doswellAngularVel (vbar : ℝ) : Continuous (doswellAngularVel vbar) := by
+  rw [continuous_iff_continuousAt]
+  intro r
+  by_cases hr : r = 0
+  · subst hr; exact continuousAt_doswellAngularVel_zero vbar
+  · exact (differentiableAt_doswellAngularVel vbar hr).continuousAt
+
+private lemma hasDerivAt_doswellAngularVel_ne_zero (vbar : ℝ) {r : ℝ} (hr : r ≠ 0) :
+    HasDerivAt (doswellAngularVel vbar)
+      (vbar * (((Real.cosh r)⁻¹ ^ 2 * r - Real.tanh r) / r ^ 2 * (Real.cosh r)⁻¹ ^ 2 +
+        (Real.tanh r / r) * (-2 * (Real.cosh r)⁻¹ ^ 3 * Real.sinh r))) r := by
+  have hev : doswellAngularVel vbar =ᶠ[𝓝 r]
+      fun t ↦ vbar * ((Real.tanh t / t) * (Real.cosh t)⁻¹ ^ 2) := by
+    filter_upwards [isOpen_ne.mem_nhds hr] with t ht
+    rw [doswellAngularVel_def]
+    simp [ht]
+    ring
+  have hq : HasDerivAt (fun t : ℝ ↦ Real.tanh t / t)
+      (((Real.cosh r)⁻¹ ^ 2 * r - Real.tanh r * 1) / r ^ 2) r :=
+    (hasDerivAt_tanh r).div (hasDerivAt_id r) hr
+  have hsech : HasDerivAt (fun t : ℝ ↦ (Real.cosh t)⁻¹ ^ 2)
+      (2 * (Real.cosh r)⁻¹ * (-(Real.sinh r) / (Real.cosh r) ^ 2)) r := by
+    have hinv : HasDerivAt (fun t : ℝ ↦ (Real.cosh t)⁻¹)
+        (-(Real.sinh r) / (Real.cosh r) ^ 2) r :=
+      (Real.hasDerivAt_cosh r).inv (Real.cosh_pos r).ne'
+    simpa using hinv.fun_pow 2
+  have hprod := (hq.mul hsech).const_mul vbar
+  refine (hprod.congr_of_eventuallyEq hev).congr_deriv ?_
+  field_simp [hr, (Real.cosh_pos r).ne']
+
+private lemma tendsto_deriv_doswellAngularVel_mul_zero (vbar : ℝ) :
+    Tendsto (fun r : ℝ ↦ deriv (doswellAngularVel vbar) r * r) (𝓝[≠] (0 : ℝ)) (𝓝 0) := by
+  have hev : ∀ᶠ r : ℝ in 𝓝[≠] (0 : ℝ),
+      deriv (doswellAngularVel vbar) r * r =
+        vbar * (((Real.cosh r)⁻¹ ^ 2 - Real.tanh r / r) * (Real.cosh r)⁻¹ ^ 2 +
+          Real.tanh r * (-2 * (Real.cosh r)⁻¹ ^ 3 * Real.sinh r)) := by
+    filter_upwards [self_mem_nhdsWithin] with r (hr : r ≠ 0)
+    rw [(hasDerivAt_doswellAngularVel_ne_zero vbar hr).deriv]
+    field_simp [hr, (Real.cosh_pos r).ne']
+  have h1 : Tendsto (fun r : ℝ ↦ (Real.cosh r)⁻¹ ^ 2) (𝓝[≠] (0 : ℝ)) (𝓝 1) := by
+    have hc : ContinuousAt (fun r : ℝ ↦ (Real.cosh r)⁻¹ ^ 2) 0 := by fun_prop (disch := positivity)
+    simpa using hc.tendsto.mono_left nhdsWithin_le_nhds
+  have h2 : Tendsto (fun r : ℝ ↦ Real.tanh r * (-2 * (Real.cosh r)⁻¹ ^ 3 * Real.sinh r))
+      (𝓝[≠] (0 : ℝ)) (𝓝 0) := by
+    have ht : ContinuousAt Real.tanh 0 := (hasDerivAt_tanh 0).continuousAt
+    have hr : ContinuousAt (fun r : ℝ ↦ -2 * (Real.cosh r)⁻¹ ^ 3 * Real.sinh r) 0 := by
+      fun_prop (disch := positivity)
+    have hmul := (ht.tendsto.mul hr.tendsto).mono_left (nhdsWithin_le_nhds (s := ({0}ᶜ : Set ℝ)))
+    simpa [Real.tanh_zero, Real.sinh_zero] using hmul
+  have hlim : Tendsto (fun r : ℝ ↦
+      vbar * (((Real.cosh r)⁻¹ ^ 2 - Real.tanh r / r) * (Real.cosh r)⁻¹ ^ 2 +
+        Real.tanh r * (-2 * (Real.cosh r)⁻¹ ^ 3 * Real.sinh r)))
+      (𝓝[≠] (0 : ℝ)) (𝓝 (vbar * ((1 - 1) * 1 + 0))) :=
+    tendsto_const_nhds.mul (((h1.sub tendsto_tanh_div_zero).mul h1).add h2)
+  rw [sub_self, zero_mul, zero_add, mul_zero] at hlim
+  exact hlim.congr' (hev.mono fun _ h ↦ h.symm)
+
+private lemma continuous_deriv_doswellAngularVel_ne (vbar : ℝ) {r : ℝ} (hr : r ≠ 0) :
+    ContinuousAt (deriv (doswellAngularVel vbar)) r := by
+  have hev : deriv (doswellAngularVel vbar) =ᶠ[𝓝 r] fun t ↦
+      vbar * (((Real.cosh t)⁻¹ ^ 2 * t - Real.tanh t) / t ^ 2 * (Real.cosh t)⁻¹ ^ 2 +
+        (Real.tanh t / t) * (-2 * (Real.cosh t)⁻¹ ^ 3 * Real.sinh t)) := by
+    filter_upwards [isOpen_ne.mem_nhds hr] with t ht
+    exact (hasDerivAt_doswellAngularVel_ne_zero vbar ht).deriv
+  have hcont : ContinuousAt (fun t : ℝ ↦
+      vbar * (((Real.cosh t)⁻¹ ^ 2 * t - Real.tanh t) / t ^ 2 * (Real.cosh t)⁻¹ ^ 2 +
+        (Real.tanh t / t) * (-2 * (Real.cosh t)⁻¹ ^ 3 * Real.sinh t))) r := by
+    have hth : Real.tanh = fun t ↦ Real.sinh t / Real.cosh t := funext Real.tanh_eq_sinh_div_cosh
+    rw [hth]
+    fun_prop (disch := first | exact hr | exact pow_ne_zero _ hr | exact (Real.cosh_pos _).ne')
+  exact hcont.congr_of_eventuallyEq hev
+
+/-- Fréchet derivative of `doswellVelocity vbar c` at the vortex center $x = c$, resolving the
+removable singularity at $r = 0$: $D\mathbf{v}(c) = \overline{v} J$. -/
+theorem hasFDerivAt_doswellVelocity_center (vbar : ℝ) (c : EuclideanSpace ℝ (Fin 2)) :
+    HasFDerivAt (doswellVelocity vbar c) (vbar • symplecticJ) c := by
+  rw [hasFDerivAt_iff_tendsto]
+  have hzero : doswellVelocity vbar c c = 0 := by
+    simp [doswellVelocity_def]
+  have hcont : Tendsto (fun x : EuclideanSpace ℝ (Fin 2) ↦
+      |doswellAngularVel vbar ‖x - c‖ - vbar|) (𝓝 c) (𝓝 0) := by
+    have hnorm : Tendsto (fun x : EuclideanSpace ℝ (Fin 2) ↦ ‖x - c‖) (𝓝 c) (𝓝 0) := by
+      have hc : Continuous (fun x : EuclideanSpace ℝ (Fin 2) ↦ ‖x - c‖) := by fun_prop
+      simpa using (hc.continuousAt (x := c)).tendsto
+    have hg : Tendsto (fun x ↦ doswellAngularVel vbar ‖x - c‖) (𝓝 c) (𝓝 vbar) := by
+      have h0 := (continuousAt_doswellAngularVel_zero vbar).tendsto.comp hnorm
+      simpa [Function.comp_def, doswellAngularVel_def] using h0
+    have hsub :
+        Tendsto (fun x ↦ |doswellAngularVel vbar ‖x - c‖ - vbar|) (𝓝 c) (𝓝 |vbar - vbar|) :=
+      (hg.sub tendsto_const_nhds).abs
+    simpa [sub_self, abs_zero] using hsub
+  refine hcont.congr' ?_
+  filter_upwards with x
+  by_cases hx : x = c
+  · subst hx; simp [hzero, doswellAngularVel_def]
+  · have hpos : 0 < ‖x - c‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hx)
+    rw [hzero, sub_zero, smul_apply]
+    have hdiff : doswellVelocity vbar c x - vbar • symplecticJ (x - c) =
+        (doswellAngularVel vbar ‖x - c‖ - vbar) • symplecticJ (x - c) := by
+      rw [doswellVelocity_def, sub_smul]
+    rw [hdiff, norm_smul, Real.norm_eq_abs, norm_symplecticJ]
+    field_simp [hpos.ne']
+
+private lemma hasFDerivAt_doswellVelocity_ne (vbar : ℝ) {c x : EuclideanSpace ℝ (Fin 2)}
+    (hx : x ≠ c) :
+    HasFDerivAt (doswellVelocity vbar c)
+      (doswellAngularVel vbar ‖x - c‖ • symplecticJ +
+        ((deriv (doswellAngularVel vbar) ‖x - c‖ * ‖x - c‖⁻¹) •
+          innerSL ℝ (x - c)).smulRight (symplecticJ (x - c))) x := by
+  set y : EuclideanSpace ℝ (Fin 2) := x - c
+  have hy : y ≠ 0 := sub_ne_zero.mpr hx
+  have hpos : 0 < ‖y‖ := norm_pos_iff.mpr hy
+  have hnorm_fd : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 2) ↦ ‖z - c‖)
+      ((‖y‖⁻¹) • innerSL ℝ y) x := by
+    have hsq : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 2) ↦ ‖z - c‖ ^ 2)
+        ((2 : ℝ) • innerSL ℝ y) x := by
+      have h1 := ((hasFDerivAt_id x).sub_const c).norm_sq
+      refine h1.congr_fderiv ?_
+      ext v; simp [y, two_smul]
+    have hsqrt : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 2) ↦ Real.sqrt (‖z - c‖ ^ 2))
+        ((1 / (2 * Real.sqrt (‖y‖ ^ 2))) • ((2 : ℝ) • innerSL ℝ y)) x :=
+      (Real.hasDerivAt_sqrt (sq_pos_of_pos hpos).ne').comp_hasFDerivAt x hsq
+    have heq : (fun z : EuclideanSpace ℝ (Fin 2) ↦ Real.sqrt (‖z - c‖ ^ 2)) =
+        fun z ↦ ‖z - c‖ := funext fun z ↦ Real.sqrt_sq (norm_nonneg _)
+    rw [heq, Real.sqrt_sq hpos.le] at hsqrt
+    refine hsqrt.congr_fderiv ?_
+    ext v; simp only [smul_apply, smul_eq_mul]; field_simp [hpos.ne']
+  have hg_fd : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 2) ↦ doswellAngularVel vbar ‖z - c‖)
+      ((deriv (doswellAngularVel vbar) ‖y‖ * ‖y‖⁻¹) • innerSL ℝ y) x := by
+    have hcomp := (differentiableAt_doswellAngularVel vbar hpos.ne').hasDerivAt.comp_hasFDerivAt
+      x hnorm_fd
+    refine hcomp.congr_fderiv ?_
+    ext v; simp only [smul_apply, innerSL_apply_apply, smul_eq_mul]; ring
+  have hJ_fd : HasFDerivAt (fun z : EuclideanSpace ℝ (Fin 2) ↦ symplecticJ (z - c))
+      symplecticJ x := by
+    simpa [Function.comp_def] using symplecticJ.hasFDerivAt.comp x ((hasFDerivAt_id x).sub_const c)
   have heq : doswellVelocity vbar c =
-      fun y ↦ doswellAngularVel vbar ‖y - c‖ • symplecticJ (y - c) :=
-    funext fun y ↦ doswellVelocity_def vbar c y
+      fun z ↦ doswellAngularVel vbar ‖z - c‖ • symplecticJ (z - c) :=
+    funext fun z ↦ doswellVelocity_def vbar c z
   rw [heq]
-  exact pointwiseDiv_radial_rot_eq_zero hx
-    (differentiableAt_doswellAngularVel vbar (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hx)))
+  exact hg_fd.smul hJ_fd
+
+/-- Global $C^1$ regularity of the Doswell frontogenesis velocity field `doswellVelocity vbar c`
+on all of $\mathbb{R}^2$, including at the removable vortex center $x = c$. -/
+theorem contDiff_one_doswellVelocity (vbar : ℝ) (c : EuclideanSpace ℝ (Fin 2)) :
+    ContDiff ℝ 1 (doswellVelocity vbar c) := by
+  rw [contDiff_one_iff_fderiv]
+  have hdiff : Differentiable ℝ (doswellVelocity vbar c) := fun x ↦ by
+    by_cases hx : x = c
+    · subst hx; exact (hasFDerivAt_doswellVelocity_center vbar x).differentiableAt
+    · exact (hasFDerivAt_doswellVelocity_ne vbar hx).differentiableAt
+  refine ⟨hdiff, ?_⟩
+  rw [continuous_iff_continuousAt]
+  intro x
+  by_cases hx : x = c
+  · subst hx
+    have hfd_c : fderiv ℝ (doswellVelocity vbar x) x = vbar • symplecticJ :=
+      (hasFDerivAt_doswellVelocity_center vbar x).fderiv
+    rw [ContinuousAt, hfd_c, Metric.tendsto_nhds]
+    intro ε hε
+    have hnorm_lim : Tendsto (fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖y - x‖) (𝓝 x) (𝓝 0) := by
+      have hc : Continuous (fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖y - x‖) := by fun_prop
+      simpa using (hc.continuousAt (x := x)).tendsto
+    have h1 : ∀ᶠ y in 𝓝 x, |doswellAngularVel vbar ‖y - x‖ - vbar| < ε / 2 := by
+      have ht := ((continuousAt_doswellAngularVel_zero vbar).tendsto.comp hnorm_lim)
+      have ht' : Tendsto (fun y ↦ |doswellAngularVel vbar ‖y - x‖ - vbar|) (𝓝 x)
+          (𝓝 |doswellAngularVel vbar 0 - vbar|) :=
+        (ht.sub tendsto_const_nhds).abs
+      rw [doswellAngularVel_def] at ht'
+      simp only [↓reduceIte, sub_self, abs_zero] at ht'
+      exact ht'.eventually (gt_mem_nhds (half_pos hε))
+    have h2 : ∀ᶠ y in 𝓝 x,
+        y = x ∨ |deriv (doswellAngularVel vbar) ‖y - x‖ * ‖y - x‖| < ε / 2 := by
+      have ht0 := (tendsto_deriv_doswellAngularVel_mul_zero vbar).abs
+      rw [abs_zero] at ht0
+      have ht_within : ∀ᶠ r : ℝ in 𝓝[≠] (0 : ℝ),
+          |deriv (doswellAngularVel vbar) r * r| < ε / 2 :=
+        ht0.eventually (gt_mem_nhds (half_pos hε))
+      rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at ht_within
+      obtain ⟨δ, hδ_pos, hδ⟩ := ht_within
+      rw [Metric.eventually_nhds_iff]
+      refine ⟨δ, hδ_pos, fun y hy ↦ ?_⟩
+      by_cases hyx : y = x
+      · exact Or.inl hyx
+      · right
+        have hpos : 0 < ‖y - x‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hyx)
+        have hdist : dist ‖y - x‖ 0 < δ := by
+          simpa [Real.dist_eq, abs_of_pos hpos, dist_eq_norm] using hy
+        exact hδ hdist hpos.ne'
+    filter_upwards [h1, h2] with y hy1 hy2
+    by_cases hyx : y = x
+    · subst hyx; simpa [hfd_c] using hε
+    · have hy2 : |deriv (doswellAngularVel vbar) ‖y - x‖ * ‖y - x‖| < ε / 2 :=
+        hy2.resolve_left hyx
+      have hfd_y : fderiv ℝ (doswellVelocity vbar x) y =
+          doswellAngularVel vbar ‖y - x‖ • symplecticJ +
+            ((deriv (doswellAngularVel vbar) ‖y - x‖ * ‖y - x‖⁻¹) •
+              innerSL ℝ (y - x)).smulRight (symplecticJ (y - x)) :=
+        (hasFDerivAt_doswellVelocity_ne vbar hyx).fderiv
+      rw [dist_eq_norm, hfd_y]
+      have hsplit : doswellAngularVel vbar ‖y - x‖ • symplecticJ +
+            ((deriv (doswellAngularVel vbar) ‖y - x‖ * ‖y - x‖⁻¹) •
+              innerSL ℝ (y - x)).smulRight (symplecticJ (y - x)) - vbar • symplecticJ =
+          (doswellAngularVel vbar ‖y - x‖ - vbar) • symplecticJ +
+            ((deriv (doswellAngularVel vbar) ‖y - x‖ * ‖y - x‖⁻¹) •
+              innerSL ℝ (y - x)).smulRight (symplecticJ (y - x)) := by
+        ext v; simp [sub_smul]; abel
+      rw [hsplit]
+      have hb1 : ‖(doswellAngularVel vbar ‖y - x‖ - vbar) • symplecticJ‖ ≤
+          |doswellAngularVel vbar ‖y - x‖ - vbar| := by
+        rw [norm_smul, Real.norm_eq_abs, opNorm_symplecticJ, mul_one]
+      have hb2 : ‖((deriv (doswellAngularVel vbar) ‖y - x‖ * ‖y - x‖⁻¹) •
+            innerSL ℝ (y - x)).smulRight (symplecticJ (y - x))‖ ≤
+          |deriv (doswellAngularVel vbar) ‖y - x‖ * ‖y - x‖| := by
+        refine ContinuousLinearMap.opNorm_le_bound _ (abs_nonneg _) fun v ↦ ?_
+        simp only [ContinuousLinearMap.smulRight_apply, smul_apply,
+          innerSL_apply_apply, smul_eq_mul, norm_smul, Real.norm_eq_abs, norm_symplecticJ]
+        have hcs : |⟪y - x, v⟫_ℝ| ≤ ‖y - x‖ * ‖v‖ := abs_real_inner_le_norm (y - x) v
+        have hpos : 0 < ‖y - x‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hyx)
+        calc |deriv (doswellAngularVel vbar) ‖y - x‖ * ‖y - x‖⁻¹ * ⟪y - x, v⟫_ℝ| * ‖y - x‖
+          _ = |deriv (doswellAngularVel vbar) ‖y - x‖| * ‖y - x‖⁻¹ * |⟪y - x, v⟫_ℝ| *
+                ‖y - x‖ := by
+              rw [abs_mul, abs_mul, abs_inv, abs_of_pos hpos]
+          _ ≤ |deriv (doswellAngularVel vbar) ‖y - x‖| * ‖y - x‖⁻¹ * (‖y - x‖ * ‖v‖) *
+                ‖y - x‖ := by gcongr
+          _ = (|deriv (doswellAngularVel vbar) ‖y - x‖| * ‖y - x‖) * ‖v‖ := by
+              field_simp [hpos.ne']
+          _ = |deriv (doswellAngularVel vbar) ‖y - x‖ * ‖y - x‖| * ‖v‖ := by
+              rw [abs_mul, abs_of_pos hpos]
+      calc ‖(doswellAngularVel vbar ‖y - x‖ - vbar) • symplecticJ +
+              ((deriv (doswellAngularVel vbar) ‖y - x‖ * ‖y - x‖⁻¹) •
+                innerSL ℝ (y - x)).smulRight (symplecticJ (y - x))‖
+        _ ≤ ‖(doswellAngularVel vbar ‖y - x‖ - vbar) • symplecticJ‖ +
+            ‖((deriv (doswellAngularVel vbar) ‖y - x‖ * ‖y - x‖⁻¹) •
+              innerSL ℝ (y - x)).smulRight (symplecticJ (y - x))‖ := norm_add_le _ _
+        _ ≤ |doswellAngularVel vbar ‖y - x‖ - vbar| +
+            |deriv (doswellAngularVel vbar) ‖y - x‖ * ‖y - x‖| := add_le_add hb1 hb2
+        _ < ε := by linarith
+  · have hev : fderiv ℝ (doswellVelocity vbar c) =ᶠ[𝓝 x] fun y ↦
+        doswellAngularVel vbar ‖y - c‖ • symplecticJ +
+          ((deriv (doswellAngularVel vbar) ‖y - c‖ * ‖y - c‖⁻¹) •
+            innerSL ℝ (y - c)).smulRight (symplecticJ (y - c)) := by
+      filter_upwards [(isOpen_ne (x := c)).mem_nhds hx] with y hy
+      exact (hasFDerivAt_doswellVelocity_ne vbar hy).fderiv
+    have hnorm_pos : ‖x - c‖ ≠ 0 := norm_ne_zero_iff.mpr (sub_ne_zero.mpr hx)
+    have hnorm_at : ContinuousAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖y - c‖) x := by fun_prop
+    have hcont1 : ContinuousAt (fun y : EuclideanSpace ℝ (Fin 2) ↦
+        doswellAngularVel vbar ‖y - c‖ • symplecticJ) x :=
+      ((continuous_doswellAngularVel vbar).continuousAt.comp hnorm_at).smul continuousAt_const
+    have hcont_g' : ContinuousAt (fun y : EuclideanSpace ℝ (Fin 2) ↦
+        deriv (doswellAngularVel vbar) ‖y - c‖ * ‖y - c‖⁻¹) x := by
+      have hg' : ContinuousAt (fun y : EuclideanSpace ℝ (Fin 2) ↦
+          deriv (doswellAngularVel vbar) ‖y - c‖) x :=
+        ContinuousAt.comp (f := fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖y - c‖)
+          (continuous_deriv_doswellAngularVel_ne vbar hnorm_pos) hnorm_at
+      have hinv : ContinuousAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖y - c‖⁻¹) x :=
+        hnorm_at.inv₀ hnorm_pos
+      exact hg'.mul hinv
+    have hcont_inner : ContinuousAt (fun y : EuclideanSpace ℝ (Fin 2) ↦
+        ((deriv (doswellAngularVel vbar) ‖y - c‖ * ‖y - c‖⁻¹) • innerSL ℝ (y - c))) x :=
+      hcont_g'.smul ((innerSL ℝ (E := EuclideanSpace ℝ (Fin 2))).continuous.continuousAt.comp
+        (by fun_prop : ContinuousAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ y - c) x))
+    have hcont_J : ContinuousAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ symplecticJ (y - c)) x :=
+      symplecticJ.continuous.continuousAt.comp
+        (by fun_prop : ContinuousAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ y - c) x)
+    let sr : ((EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ) × EuclideanSpace ℝ (Fin 2)) →
+        (EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2)) :=
+      fun p ↦ p.1.smulRight p.2
+    have hsr_cont : Continuous sr := by
+      have hbilin : Continuous (fun p : (EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ) ×
+          EuclideanSpace ℝ (Fin 2) ↦
+          (ContinuousLinearMap.smulRightL ℝ (EuclideanSpace ℝ (Fin 2))
+            (EuclideanSpace ℝ (Fin 2))) p.1 p.2) :=
+        (ContinuousLinearMap.smulRightL ℝ (EuclideanSpace ℝ (Fin 2))
+          (EuclideanSpace ℝ (Fin 2))).continuous₂
+      exact hbilin
+    have hcont2 : ContinuousAt (fun y : EuclideanSpace ℝ (Fin 2) ↦
+        ((deriv (doswellAngularVel vbar) ‖y - c‖ * ‖y - c‖⁻¹) •
+          innerSL ℝ (y - c)).smulRight (symplecticJ (y - c))) x :=
+      hsr_cont.continuousAt.comp (hcont_inner.prodMk hcont_J)
+    exact (hcont1.add hcont2).congr_of_eventuallyEq hev
+
+/-- Global incompressibility of the Doswell frontogenesis velocity field (`eq:v_Doswell`)
+everywhere on $\mathbb{R}^2$, including at the removable vortex center $x = c$. -/
+theorem pointwiseDiv_doswellVelocity_eq_zero (vbar : ℝ) (c x : EuclideanSpace ℝ (Fin 2)) :
+    TauCeti.PDE.pointwiseDiv (doswellVelocity vbar c) x = 0 := by
+  by_cases hx : x = c
+  · subst hx
+    have hfd := hasFDerivAt_doswellVelocity_center vbar x
+    rw [TauCeti.PDE.pointwiseDiv_apply, hfd.fderiv,
+      LinearMap.trace_eq_sum_inner _ (EuclideanSpace.basisFun (Fin 2) ℝ), Fin.sum_univ_two]
+    simp [EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_left,
+      symplecticJ_apply_zero, symplecticJ_apply_one, EuclideanSpace.single]
+  · have heq : doswellVelocity vbar c =
+        fun y ↦ doswellAngularVel vbar ‖y - c‖ • symplecticJ (y - c) :=
+      funext fun y ↦ doswellVelocity_def vbar c y
+    rw [heq]
+    exact pointwiseDiv_radial_rot_eq_zero hx
+      (differentiableAt_doswellAngularVel vbar (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hx)))
 
 /-- Cubic radial cutoff of Section 5.3:
 $C(r) = (1 - (r / R_c)^2)^3$ for $r < R_c$ and $C(r) = 0$ for $r \ge R_c$. -/
+@[nolint defsWithUnderscore]
 noncomputable def doswellCutoff (Rc r : ℝ) : ℝ :=
   if r < Rc then (1 - (r / Rc) ^ 2) ^ 3 else 0
 
@@ -592,28 +961,313 @@ theorem contDiff_one_doswellCutoff {Rc : ℝ} (hRc : 0 < Rc) :
   rw [hr, div_self hRc.ne']
   norm_num
 
-/-- Cutoff-multiplied Doswell vortex $C(|x - c|)\,\mathbf{v}(x)$ remains divergence-free at
-every $x \ne c$. -/
-theorem pointwiseDiv_cutoff_doswellVelocity_eq_zero (vbar : ℝ) {Rc : ℝ} (hRc : 0 < Rc)
-    {c x : EuclideanSpace ℝ (Fin 2)} (hx : x ≠ c) :
-    TauCeti.PDE.pointwiseDiv
-      (fun y ↦ doswellCutoff Rc ‖y - c‖ • doswellVelocity vbar c y) x = 0 := by
-  have heq : (fun y ↦ doswellCutoff Rc ‖y - c‖ • doswellVelocity vbar c y) =
-      fun y ↦ (doswellCutoff Rc ‖y - c‖ * doswellAngularVel vbar ‖y - c‖) •
-        symplecticJ (y - c) := by
-    ext y
-    rw [doswellVelocity_def, smul_smul]
-  rw [heq]
-  exact pointwiseDiv_radial_rot_eq_zero hx
-    ((hasDerivAt_doswellCutoff hRc ‖x - c‖).differentiableAt.mul
-      (differentiableAt_doswellAngularVel vbar (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hx))))
+/-- Cutoff-modulated Doswell vortex field $C(|x - c|)\,\mathbf{v}(x)$ supported in $B(c, R_c)$. -/
+@[nolint defsWithUnderscore]
+noncomputable def cutoffDoswellVelocity (vbar Rc : ℝ) (c x : EuclideanSpace ℝ (Fin 2)) :
+    EuclideanSpace ℝ (Fin 2) :=
+  doswellCutoff Rc ‖x - c‖ • doswellVelocity vbar c x
 
-/-- Boundary tangency of the cutoff-multiplied Doswell vortex:
+/-- Definitional unfolding of `cutoffDoswellVelocity`. -/
+lemma cutoffDoswellVelocity_def (vbar Rc : ℝ) (c x : EuclideanSpace ℝ (Fin 2)) :
+    cutoffDoswellVelocity vbar Rc c x = doswellCutoff Rc ‖x - c‖ • doswellVelocity vbar c x := by
+  rw [cutoffDoswellVelocity]
+
+/-- `cutoffDoswellVelocity` vanishes identically outside the open disc $B(c, R_c)$. -/
+@[simp]
+theorem cutoffDoswellVelocity_eq_zero_of_le (vbar : ℝ) {Rc : ℝ} {c x : EuclideanSpace ℝ (Fin 2)}
+    (hx : Rc ≤ ‖x - c‖) : cutoffDoswellVelocity vbar Rc c x = 0 := by
+  rw [cutoffDoswellVelocity_def, doswellCutoff_eq_zero_of_le hx, zero_smul]
+
+/-- Global $C^1$ spatial regularity of `cutoffDoswellVelocity vbar Rc c` across all of
+$\mathbb{R}^2$, including at the center $x = c$ and across the cutoff boundary $|x - c| = R_c$
+(Section 5.3). -/
+theorem contDiff_one_cutoffDoswellVelocity (vbar : ℝ) {Rc : ℝ} (hRc : 0 < Rc)
+    (c : EuclideanSpace ℝ (Fin 2)) :
+    ContDiff ℝ 1 (cutoffDoswellVelocity vbar Rc c) := by
+  rw [contDiff_iff_contDiffAt]
+  intro x
+  by_cases hx : x = c
+  · subst hx
+    have hev : cutoffDoswellVelocity vbar Rc x =ᶠ[𝓝 x]
+        fun y ↦ (1 - (‖y - x‖ ^ 2 / Rc ^ 2)) ^ 3 • doswellVelocity vbar x y := by
+      filter_upwards [Metric.ball_mem_nhds x hRc] with y hy
+      have hlt : ‖y - x‖ < Rc := by simpa [Metric.mem_ball, dist_eq_norm] using hy
+      rw [cutoffDoswellVelocity_def, doswellCutoff_def]
+      simp [hlt, div_pow]
+    have hcut_poly : ContDiffAt ℝ 1
+        (fun y : EuclideanSpace ℝ (Fin 2) ↦ (1 - ‖y - x‖ ^ 2 / Rc ^ 2) ^ 3) x := by
+      have hsq : ContDiff ℝ ∞ (fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖y - x‖ ^ 2) :=
+        contDiff_norm_sq ℝ |>.comp (contDiff_id.sub contDiff_const)
+      exact (((contDiff_const.sub (hsq.div_const (Rc ^ 2))).pow 3).contDiffAt).of_le (by simp)
+    exact (hcut_poly.smul (contDiff_one_doswellVelocity vbar x).contDiffAt).congr_of_eventuallyEq
+      hev
+  · have hnorm_c1 : ContDiffAt ℝ 1 (fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖y - c‖) x :=
+      (contDiffAt_id.sub contDiffAt_const).norm ℝ (sub_ne_zero.mpr hx)
+    have hcut_c1 : ContDiffAt ℝ 1 (fun y : EuclideanSpace ℝ (Fin 2) ↦ doswellCutoff Rc ‖y - c‖) x :=
+      (contDiff_one_doswellCutoff hRc).contDiffAt.comp x hnorm_c1
+    have heq : cutoffDoswellVelocity vbar Rc c =
+        fun y ↦ doswellCutoff Rc ‖y - c‖ • doswellVelocity vbar c y :=
+      funext fun y ↦ cutoffDoswellVelocity_def vbar Rc c y
+    rw [heq]
+    exact hcut_c1.smul (contDiff_one_doswellVelocity vbar c).contDiffAt
+
+/-- Global incompressibility of the cutoff-modulated Doswell vortex
+$C(|x - c|)\,\mathbf{v}(x)$ everywhere on $\mathbb{R}^2$ (including at $x = c$ and across
+$|x - c| = R_c$). -/
+theorem pointwiseDiv_cutoff_doswellVelocity_eq_zero (vbar : ℝ) {Rc : ℝ} (hRc : 0 < Rc)
+    (c x : EuclideanSpace ℝ (Fin 2)) :
+    TauCeti.PDE.pointwiseDiv (cutoffDoswellVelocity vbar Rc c) x = 0 := by
+  by_cases hx : x = c
+  · subst hx
+    have hcut_fd : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ doswellCutoff Rc ‖y - x‖)
+        (0 : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ) x := by
+      have hev : (fun y : EuclideanSpace ℝ (Fin 2) ↦ doswellCutoff Rc ‖y - x‖) =ᶠ[𝓝 x]
+          fun y ↦ (1 - ‖y - x‖ ^ 2 / Rc ^ 2) ^ 3 := by
+        filter_upwards [Metric.ball_mem_nhds x hRc] with y hy
+        have hlt : ‖y - x‖ < Rc := by simpa [Metric.mem_ball, dist_eq_norm] using hy
+        rw [doswellCutoff_def]
+        simp [hlt, div_pow]
+      have hsq : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ ‖y - x‖ ^ 2)
+          (0 : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ) x := by
+        have h1 := ((hasFDerivAt_id x).sub_const x).norm_sq
+        simpa using h1
+      have hsub :
+          HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ 1 - ‖y - x‖ ^ 2 / Rc ^ 2)
+            (0 : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ) x := by
+        have h1 := (hasFDerivAt_const (1 : ℝ) x).fun_sub (hsq.mul_const ((Rc ^ 2)⁻¹))
+        simpa [div_eq_mul_inv] using h1
+      have hpow : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 2) ↦
+          (1 - ‖y - x‖ ^ 2 / Rc ^ 2) ^ 3) (0 : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ) x := by
+        simpa using hsub.pow 3
+      exact hpow.congr_of_eventuallyEq hev
+    have hv_fd := hasFDerivAt_doswellVelocity_center vbar x
+    have hprod := hcut_fd.smul hv_fd
+    have h0 : doswellVelocity vbar x x = 0 := by simp [doswellVelocity_def]
+    have hc0 : doswellCutoff Rc ‖x - x‖ = 1 := by
+      rw [sub_self, norm_zero, doswellCutoff_def]
+      simp [hRc]
+    rw [h0, hc0, one_smul, ContinuousLinearMap.smulRight_zero, add_zero] at hprod
+    have hfd_eq : fderiv ℝ (cutoffDoswellVelocity vbar Rc x) x = vbar • symplecticJ := by
+      have heq : cutoffDoswellVelocity vbar Rc x =
+          fun y ↦ doswellCutoff Rc ‖y - x‖ • doswellVelocity vbar x y :=
+        funext fun y ↦ cutoffDoswellVelocity_def vbar Rc x y
+      rw [heq]
+      exact hprod.fderiv
+    rw [TauCeti.PDE.pointwiseDiv_apply, hfd_eq,
+      LinearMap.trace_eq_sum_inner _ (EuclideanSpace.basisFun (Fin 2) ℝ), Fin.sum_univ_two]
+    simp [EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_left,
+      symplecticJ_apply_zero, symplecticJ_apply_one, EuclideanSpace.single]
+  · have heq : cutoffDoswellVelocity vbar Rc c =
+        fun y ↦ (doswellCutoff Rc ‖y - c‖ * doswellAngularVel vbar ‖y - c‖) •
+          symplecticJ (y - c) := by
+      ext y
+      rw [cutoffDoswellVelocity_def, doswellVelocity_def, smul_smul]
+    rw [heq]
+    exact pointwiseDiv_radial_rot_eq_zero hx
+      ((hasDerivAt_doswellCutoff hRc ‖x - c‖).differentiableAt.mul
+        (differentiableAt_doswellAngularVel vbar (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hx))))
+
+/-- Boundary tangency of the cutoff-modulated Doswell vortex:
 $\langle C(|x - c|)\,\mathbf{v}(x), x - c \rangle = 0$ everywhere (in particular on
 $\partial B(c, R_c)$ and $\partial \Omega$). -/
 theorem inner_cutoff_doswellVelocity_sub (vbar Rc : ℝ) (c x : EuclideanSpace ℝ (Fin 2)) :
-    ⟪doswellCutoff Rc ‖x - c‖ • doswellVelocity vbar c x, x - c⟫_ℝ = 0 := by
-  rw [inner_smul_left, inner_doswellVelocity_sub, mul_zero]
+    ⟪cutoffDoswellVelocity vbar Rc c x, x - c⟫_ℝ = 0 := by
+  rw [cutoffDoswellVelocity_def, inner_smul_left, inner_doswellVelocity_sub, mul_zero]
+
+/-- Multi-vortex Doswell superposition formed by summing $K$ cutoff-modulated Doswell vortices
+with intensities $\overline{v}_i$, cutoff radii $R_{c,i}$, and centers $c_i$ (Section 5.3). -/
+@[nolint defsWithUnderscore]
+noncomputable def doswellMultiVortexVelocity {K : ℕ} (vbar Rc : Fin K → ℝ)
+    (c : Fin K → EuclideanSpace ℝ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
+    EuclideanSpace ℝ (Fin 2) :=
+  ∑ i : Fin K, cutoffDoswellVelocity (vbar i) (Rc i) (c i) x
+
+/-- Definitional unfolding of `doswellMultiVortexVelocity`. -/
+lemma doswellMultiVortexVelocity_def {K : ℕ} (vbar Rc : Fin K → ℝ)
+    (c : Fin K → EuclideanSpace ℝ (Fin 2)) (x : EuclideanSpace ℝ (Fin 2)) :
+    doswellMultiVortexVelocity vbar Rc c x =
+      ∑ i : Fin K, cutoffDoswellVelocity (vbar i) (Rc i) (c i) x := by
+  rw [doswellMultiVortexVelocity]
+
+/-- Global $C^1$ regularity of any finite superposition `doswellMultiVortexVelocity` of cutoff
+Doswell vortices with positive radii $R_{c, i} > 0$. -/
+theorem contDiff_one_doswellMultiVortexVelocity {K : ℕ} (vbar : Fin K → ℝ) {Rc : Fin K → ℝ}
+    (hRc : ∀ i : Fin K, 0 < Rc i) (c : Fin K → EuclideanSpace ℝ (Fin 2)) :
+    ContDiff ℝ 1 (doswellMultiVortexVelocity vbar Rc c) := by
+  have heq : doswellMultiVortexVelocity vbar Rc c =
+      fun x ↦ ∑ i : Fin K, cutoffDoswellVelocity (vbar i) (Rc i) (c i) x :=
+    funext fun x ↦ doswellMultiVortexVelocity_def vbar Rc c x
+  rw [heq]
+  exact ContDiff.sum fun i _ ↦ contDiff_one_cutoffDoswellVelocity (vbar i) (hRc i) (c i)
+
+/-- Global incompressibility of `doswellMultiVortexVelocity` everywhere on $\mathbb{R}^2$. -/
+theorem pointwiseDiv_doswellMultiVortexVelocity_eq_zero {K : ℕ} (vbar : Fin K → ℝ)
+    {Rc : Fin K → ℝ} (hRc : ∀ i : Fin K, 0 < Rc i) (c : Fin K → EuclideanSpace ℝ (Fin 2))
+    (x : EuclideanSpace ℝ (Fin 2)) :
+    TauCeti.PDE.pointwiseDiv (doswellMultiVortexVelocity vbar Rc c) x = 0 := by
+  have heq : doswellMultiVortexVelocity vbar Rc c =
+      fun y ↦ ∑ i : Fin K, cutoffDoswellVelocity (vbar i) (Rc i) (c i) y :=
+    funext fun y ↦ doswellMultiVortexVelocity_def vbar Rc c y
+  have hdiff : ∀ i : Fin K, DifferentiableAt ℝ (cutoffDoswellVelocity (vbar i) (Rc i) (c i)) x :=
+    fun i ↦ (contDiff_one_cutoffDoswellVelocity (vbar i) (hRc i) (c i)).differentiable
+      one_ne_zero x
+  rw [heq, TauCeti.PDE.pointwiseDiv_apply,
+    fderiv_fun_sum (fun i _ ↦ hdiff i)]
+  have hmap : (∑ i : Fin K, fderiv ℝ (cutoffDoswellVelocity (vbar i) (Rc i) (c i)) x).toLinearMap =
+      ∑ i : Fin K, (fderiv ℝ (cutoffDoswellVelocity (vbar i) (Rc i) (c i)) x).toLinearMap := by
+    ext v i; simp
+  rw [hmap, map_sum]
+  refine Finset.sum_eq_zero fun i _ ↦ ?_
+  simpa [TauCeti.PDE.pointwiseDiv_apply] using
+    pointwiseDiv_cutoff_doswellVelocity_eq_zero (vbar i) (hRc i) (c i) x
+
+/-- Classical divergence-freeness of `doswellMultiVortexVelocity` on any open set
+$\Omega \subseteq \mathbb{R}^2$. -/
+theorem isClassicalDivergenceFreeOn_doswellMultiVortexVelocity {K : ℕ}
+    {Ω : Set (EuclideanSpace ℝ (Fin 2))} (vbar : Fin K → ℝ) {Rc : Fin K → ℝ}
+    (hRc : ∀ i : Fin K, 0 < Rc i) (c : Fin K → EuclideanSpace ℝ (Fin 2)) :
+    TauCeti.PDE.IsClassicalDivergenceFreeOn Ω (doswellMultiVortexVelocity vbar Rc c) :=
+  ⟨((contDiff_one_doswellMultiVortexVelocity vbar hRc c).differentiable
+      one_ne_zero).differentiableOn,
+    fun x _ ↦ pointwiseDiv_doswellMultiVortexVelocity_eq_zero vbar hRc c x⟩
+
+/-- Whenever every vortex disc $B(c_i, R_{c, i})$ is embedded in an open domain $\Omega$, the
+multi-vortex field `doswellMultiVortexVelocity` vanishes identically on $\partial\Omega$. -/
+theorem doswellMultiVortexVelocity_eq_zero_on_frontier {K : ℕ}
+    {Ω : Set (EuclideanSpace ℝ (Fin 2))} (hΩ : IsOpen Ω)
+    (vbar Rc : Fin K → ℝ) (c : Fin K → EuclideanSpace ℝ (Fin 2))
+    (hsub : ∀ i : Fin K, Metric.ball (c i) (Rc i) ⊆ Ω)
+    {x : EuclideanSpace ℝ (Fin 2)} (hx : x ∈ frontier Ω) :
+    doswellMultiVortexVelocity vbar Rc c x = 0 := by
+  have hx_not_in : x ∉ Ω := by simpa [frontier, hΩ.interior_eq] using hx.2
+  rw [doswellMultiVortexVelocity_def]
+  refine Finset.sum_eq_zero fun i _ ↦ ?_
+  have hnot : x ∉ Metric.ball (c i) (Rc i) := fun hm ↦ hx_not_in (hsub i hm)
+  rw [Metric.mem_ball, dist_eq_norm, not_lt] at hnot
+  exact cutoffDoswellVelocity_eq_zero_of_le (vbar i) hnot
+
+/-- Centers of the five-cell Doswell configuration of Section 5.3 inside
+$\Omega = B(\mathbf{x}_c, 1/2)$: one center disc at $\mathbf{x}_c$ (`0`) and four peripheral
+discs (`1`–`4`) at offset $d$ along the coordinate axes. -/
+@[nolint defsWithUnderscore]
+noncomputable def doswellFiveCellCenters (d : ℝ) : Fin 5 → EuclideanSpace ℝ (Fin 2)
+  | 0 => doswellCenter
+  | 1 => doswellCenter + d • EuclideanSpace.single 0 (1 : ℝ)
+  | 2 => doswellCenter - d • EuclideanSpace.single 0 (1 : ℝ)
+  | 3 => doswellCenter + d • EuclideanSpace.single 1 (1 : ℝ)
+  | 4 => doswellCenter - d • EuclideanSpace.single 1 (1 : ℝ)
+
+/-- Five-cell Doswell basis velocity field $\mathbf{b}_2$ of Section 5.3, superposing five
+cutoff-modulated Doswell vortices of radius $R_c$ centered at `doswellFiveCellCenters d`. -/
+@[nolint defsWithUnderscore]
+noncomputable def doswellFiveCellVelocity (vbar : Fin 5 → ℝ) (Rc d : ℝ)
+    (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+  doswellMultiVortexVelocity vbar (fun _ ↦ Rc) (doswellFiveCellCenters d) x
+
+/-- Every disc in the five-cell Doswell configuration lies inside `doswellDomain` whenever
+$0 \le d$ and $d + R_c \le 1 / 2$. -/
+theorem doswellFiveCell_ball_subset {Rc d : ℝ} (hd : 0 ≤ d) (hfit : d + Rc ≤ 1 / 2)
+    (i : Fin 5) :
+    Metric.ball (doswellFiveCellCenters d i) Rc ⊆ doswellDomain := by
+  intro x hx
+  rw [Metric.mem_ball, dist_eq_norm] at hx
+  rw [doswellDomain, Metric.mem_ball, dist_eq_norm]
+  have hcenter : ‖doswellFiveCellCenters d i - doswellCenter‖ ≤ d := by
+    fin_cases i
+    · simp [doswellFiveCellCenters, hd]
+    · simp [doswellFiveCellCenters, norm_smul, PiLp.norm_single, abs_of_nonneg hd]
+    · simp [doswellFiveCellCenters, norm_smul, PiLp.norm_single, abs_of_nonneg hd]
+    · simp [doswellFiveCellCenters, norm_smul, PiLp.norm_single, abs_of_nonneg hd]
+    · simp [doswellFiveCellCenters, norm_smul, PiLp.norm_single, abs_of_nonneg hd]
+  calc ‖x - doswellCenter‖
+    _ = ‖(x - doswellFiveCellCenters d i) + (doswellFiveCellCenters d i - doswellCenter)‖ := by
+        abel_nf
+    _ ≤ ‖x - doswellFiveCellCenters d i‖ + ‖doswellFiveCellCenters d i - doswellCenter‖ :=
+        norm_add_le _ _
+    _ < Rc + d := add_lt_add_of_lt_of_le hx hcenter
+    _ ≤ 1 / 2 := by linarith
+
+/-- The five embedded discs in `doswellFiveCellCenters d` are pairwise disjoint whenever
+$2 R_c \le d$ (e.g. $R_c = 1/6, d = 1/3$). -/
+theorem doswellFiveCell_pairwise_disjoint {Rc d : ℝ} (hRc : 0 < Rc) (hsep : 2 * Rc ≤ d) :
+    Pairwise fun i j : Fin 5 ↦
+      Disjoint (Metric.ball (doswellFiveCellCenters d i) Rc)
+        (Metric.ball (doswellFiveCellCenters d j) Rc) := by
+  have hd : 0 ≤ d := by linarith
+  have hdist : ∀ i j : Fin 5, i ≠ j → 2 * Rc ≤ dist (doswellFiveCellCenters d i)
+      (doswellFiveCellCenters d j) := by
+    intro i j hij
+    rw [dist_eq_norm]
+    have hsingle (a b : Fin 2) : (EuclideanSpace.single a (1 : ℝ)) b = if b = a then 1 else 0 := by
+      fin_cases a <;> fin_cases b <;> simp [EuclideanSpace.single, (by decide : (0 : Fin 2) ≠ 1),
+        (by decide : (1 : Fin 2) ≠ 0)]
+    have hcoord : d ≤ |(doswellFiveCellCenters d i - doswellFiveCellCenters d j) 0| ∨
+        d ≤ |(doswellFiveCellCenters d i - doswellFiveCellCenters d j) 1| := by
+      fin_cases i <;> fin_cases j <;> try exact absurd rfl hij
+      all_goals
+        simp only [doswellFiveCellCenters, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply,
+          smul_eq_mul, mul_one, mul_zero, hsingle, ↓reduceIte, (by decide : ¬ (0 : Fin 2) = 1),
+          (by decide : ¬ (1 : Fin 2) = 0)]
+        first
+        | exact Or.inl (le_trans (by linarith) (le_abs_self _))
+        | exact Or.inl (le_trans (by linarith) (neg_le_abs _))
+        | exact Or.inr (le_trans (by linarith) (le_abs_self _))
+        | exact Or.inr (le_trans (by linarith) (neg_le_abs _))
+    rcases hcoord with h0 | h1
+    · have hle := PiLp.norm_apply_le (doswellFiveCellCenters d i - doswellFiveCellCenters d j) 0
+      rw [Real.norm_eq_abs] at hle
+      linarith
+    · have hle := PiLp.norm_apply_le (doswellFiveCellCenters d i - doswellFiveCellCenters d j) 1
+      rw [Real.norm_eq_abs] at hle
+      linarith
+  intro i j hij
+  rw [Set.disjoint_left]
+  intro x hxi hxj
+  rw [Metric.mem_ball] at hxi hxj
+  have htri : dist (doswellFiveCellCenters d i) (doswellFiveCellCenters d j) < Rc + Rc := by
+    calc dist (doswellFiveCellCenters d i) (doswellFiveCellCenters d j)
+      _ ≤ dist (doswellFiveCellCenters d i) x + dist x (doswellFiveCellCenters d j) :=
+          dist_triangle _ _ _
+      _ = dist x (doswellFiveCellCenters d i) + dist x (doswellFiveCellCenters d j) := by
+          rw [dist_comm]
+      _ < Rc + Rc := add_lt_add hxi hxj
+  linarith [hdist i j hij]
+
+/-- Global $C^1$ regularity of the five-cell Doswell field $\mathbf{b}_2$ (Section 5.3). -/
+theorem contDiff_one_doswellFiveCellVelocity (vbar : Fin 5 → ℝ) {Rc : ℝ} (hRc : 0 < Rc) (d : ℝ) :
+    ContDiff ℝ 1 (doswellFiveCellVelocity vbar Rc d) :=
+  contDiff_one_doswellMultiVortexVelocity vbar (fun _ ↦ hRc) (doswellFiveCellCenters d)
+
+/-- Everywhere divergence-freeness of the five-cell Doswell field $\mathbf{b}_2$ (Section 5.3). -/
+theorem pointwiseDiv_doswellFiveCellVelocity_eq_zero (vbar : Fin 5 → ℝ) {Rc : ℝ} (hRc : 0 < Rc)
+    (d : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
+    TauCeti.PDE.pointwiseDiv (doswellFiveCellVelocity vbar Rc d) x = 0 :=
+  pointwiseDiv_doswellMultiVortexVelocity_eq_zero vbar (fun _ ↦ hRc) (doswellFiveCellCenters d) x
+
+/-- Classical divergence-freeness of the five-cell Doswell field $\mathbf{b}_2$ on
+`doswellDomain` (Section 5.3). -/
+theorem isClassicalDivergenceFreeOn_doswellFiveCellVelocity (vbar : Fin 5 → ℝ) {Rc : ℝ}
+    (hRc : 0 < Rc) (d : ℝ) :
+    TauCeti.PDE.IsClassicalDivergenceFreeOn doswellDomain (doswellFiveCellVelocity vbar Rc d) :=
+  isClassicalDivergenceFreeOn_doswellMultiVortexVelocity vbar (fun _ ↦ hRc)
+    (doswellFiveCellCenters d)
+
+/-- Vanishing of the five-cell Doswell field $\mathbf{b}_2$ on $\partial\Omega$ whenever the five
+discs fit inside `doswellDomain` (e.g. $R_c = 1/6, d = 1/3$). -/
+theorem doswellFiveCellVelocity_eq_zero_on_frontier (vbar : Fin 5 → ℝ) {Rc d : ℝ}
+    (hd : 0 ≤ d) (hfit : d + Rc ≤ 1 / 2) {x : EuclideanSpace ℝ (Fin 2)}
+    (hx : x ∈ frontier doswellDomain) :
+    doswellFiveCellVelocity vbar Rc d x = 0 :=
+  doswellMultiVortexVelocity_eq_zero_on_frontier Metric.isOpen_ball vbar (fun _ ↦ Rc)
+    (doswellFiveCellCenters d) (doswellFiveCell_ball_subset hd hfit) hx
+
+/-- No-penetration boundary condition $\mathbf{b}_2 \cdot \mathbf{n}_\Omega = 0$ on
+$\partial\Omega = \partial B((1/2, 1/2), 1/2)$ for the five-cell Doswell field (Section 5.3). -/
+theorem inner_doswellFiveCellVelocity_on_frontier (vbar : Fin 5 → ℝ) {Rc d : ℝ}
+    (hd : 0 ≤ d) (hfit : d + Rc ≤ 1 / 2) {x : EuclideanSpace ℝ (Fin 2)}
+    (hx : x ∈ frontier doswellDomain) :
+    ⟪doswellFiveCellVelocity vbar Rc d x, x - doswellCenter⟫_ℝ = 0 := by
+  rw [doswellFiveCellVelocity_eq_zero_on_frontier vbar hd hfit hx, inner_zero_left]
 
 end DoswellFlow
 
@@ -622,16 +1276,19 @@ end DoswellFlow
 section NonVacuityWitness
 
 /-- The open unit disc $\Omega = B(0, 1) \subset \mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def unitDisc : Set (EuclideanSpace ℝ (Fin 2)) :=
   Metric.ball 0 1
 
 /-- Non-degenerate 2-mode smooth stream-function basis on the unit disc:
 $h_0(x) = 1 - |x|^2$ and $h_1(x) = (1 - |x|^2) x_0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def discStreamBasis : Fin 2 → EuclideanSpace ℝ (Fin 2) → ℝ
   | 0, x => 1 - ‖x‖ ^ 2
   | 1, x => (1 - ‖x‖ ^ 2) * x 0
 
 /-- Initial horizontal chord $\gamma_0(s) = (s - 1/2, 0)$ inside the unit disc. -/
+@[nolint defsWithUnderscore]
 noncomputable def discInitCurve (s : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (s - 1 / 2) • EuclideanSpace.single 0 (1 : ℝ)
 

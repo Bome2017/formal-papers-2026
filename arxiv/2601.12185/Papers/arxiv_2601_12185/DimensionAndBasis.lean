@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark L. Lewis, "On a theorem of Artin and
    the dimension of the space spanned by the rational valued characters of a group",
-   arXiv:2601.12185, https://arxiv.org/abs/2601.12185. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2601.12185 (v3), https://arxiv.org/abs/2601.12185. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -31,16 +31,17 @@ rational-valued characters rather than only irreducible ones, and a non-degenera
 - `Papers.arxiv_2601_12185.linearIndependent_conjZPowersIndicator` and
   `Papers.arxiv_2601_12185.basisConjZPowersIndicator`: the indicator functions $\Phi_o$ form a
   basis of `rationalCharacterSpan G`.
-- `Papers.arxiv_2601_12185.finrank_rationalCharacterSpan`: **Theorem 2 (`\label{dimension}`)**,
+- `Papers.arxiv_2601_12185.finrank_rationalCharacterSpan`: **Theorem 2**
+  (`artinandncc_2026_Oct_2026.tex:107-109`),
   $\dim_{\mathbb{C}} \mathrm{span}_{\mathbb{C}}\{\chi \text{ rational character}\} =
   |\mathrm{CyclicOrbitType}(G)|$.
 - `Papers.arxiv_2601_12185.indTrivial_span_eq_iff` and
-  `Papers.arxiv_2601_12185.indTrivial_isBasis_iff`: **Theorem 3 (`\label{basis}`)**,
-  characterizing spanning families and bases among induced trivial characters $(1_{C_i})^G$ of
-  cyclic subgroups.
-- `Papers.arxiv_2601_12185.isaacs_artin_restatement`: **Theorem 5 (`\label{restatement}`)**,
-  making explicit the implicit cyclic-subgroup assumption `∀ i, IsCyclic (C i)` carried over from
-  Theorem 3.
+  `Papers.arxiv_2601_12185.indTrivial_isBasis_iff`: **Theorem 3**
+  (`artinandncc_2026_Oct_2026.tex:113-119`), characterizing spanning families and bases among
+  induced trivial characters $(1_{C_i})^G$ of cyclic subgroups.
+- `Papers.arxiv_2601_12185.isaacs_artin_restatement`: **Theorem 5**
+  (`artinandncc_2026_Oct_2026.tex:129-131`), making explicit the implicit cyclic-subgroup
+  assumption `∀ i, IsCyclic (C i)` carried over from Theorem 3.
 - `Papers.arxiv_2601_12185.restatement_noncyclic_counterexample`: witness on
   `Multiplicative (ZMod 2 × ZMod 2)` showing cyclicity of the $C_i$ is necessary in Theorem 5.
 - `Papers.arxiv_2601_12185.restatement_irreducible_counterexample`: illustrative mathematical
@@ -52,14 +53,14 @@ rational-valued characters rather than only irreducible ones, and a non-degenera
 ## Source correspondence
 
 - `artinandncc_2026_Oct_2026.tex` (`arXiv:2601.12185v3`):
-  - Section 1, Theorem 2 (`\label{dimension}`): `finrank_rationalCharacterSpan`.
-  - Section 1, Theorem 3 (`\label{basis}`): `indTrivial_span_eq_iff`,
+  - Section 1, Theorem 2 (`artinandncc_2026_Oct_2026.tex:107-109`): `finrank_rationalCharacterSpan`.
+  - Section 1, Theorem 3 (`artinandncc_2026_Oct_2026.tex:113-119`): `indTrivial_span_eq_iff`,
     `indTrivial_isBasis_iff`.
-  - Section 1, Theorem 5 (`\label{restatement}`): `isaacs_artin_restatement`.
-  - Section 2: proofs via `basisConjZPowersIndicator`.
+  - Section 1, Theorem 5 (`artinandncc_2026_Oct_2026.tex:129-131`): `isaacs_artin_restatement`.
+  - Section 2 (`artinandncc_2026_Oct_2026.tex:148-170`): proofs via `basisConjZPowersIndicator`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -250,9 +251,13 @@ theorem indTrivial_isBasis_iff {n : ℕ} (C : Fin n → Subgroup G) (hC : ∀ i,
     exact LinearIndependent.map' hv_lin (rationalCharacterSpan G).subtype
       (Submodule.ker_subtype (rationalCharacterSpan G))
 
-/-- For cyclic subgroups $C_1, \dots, C_n \le G$, every cyclic subgroup of $G$ is conjugate to
-one of $C_1, \dots, C_n$ if and only if every rational-valued character of $G$ is a
-$\mathbb{Q}$-linear combination of $(1_{C_1})^G, \dots, (1_{C_n})^G$. -/
+/-- **Theorem 5** (`artinandncc_2026_Oct_2026.tex:129-131`): for cyclic subgroups
+$C_1, \dots, C_n \le G$, every cyclic subgroup of $G$ is conjugate to one of $C_1, \dots, C_n$ if
+and only if every rational-valued character of $G$ is a $\mathbb{Q}$-linear combination of
+$(1_{C_1})^G, \dots, (1_{C_n})^G$. The hypothesis `hC : ∀ i, IsCyclic (C i)` makes explicit the
+cyclicity assumption carried over from Theorem 3 (`artinandncc_2026_Oct_2026.tex:113-119`, invoked
+in the proof at `artinandncc_2026_Oct_2026.tex:169`) and shown necessary by
+`restatement_noncyclic_counterexample`. -/
 theorem isaacs_artin_restatement {n : ℕ} (C : Fin n → Subgroup G) (hC : ∀ i, IsCyclic (C i)) :
     (∀ H : Subgroup G, IsCyclic H → ∃ i : Fin n, Subgroup.IsConjugate H (C i)) ↔
       ∀ χ : ClassFunction ℂ G, IsCharacter χ → IsRationalValued χ.1 →

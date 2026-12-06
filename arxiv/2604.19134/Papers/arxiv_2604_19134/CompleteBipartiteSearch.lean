@@ -29,15 +29,15 @@ Proposition 5.7, Proposition 5.8, Proposition 5.9, and Theorem 5.14 ($p^* \ge \f
 - **Lifted vectors & success probability**: `knnPhiPos`, `knnPhiNeg`, `knnBetaPos`, `knnBetaNeg`,
   `knnSuccessProb`, `sqrt_knnSuccessProb`, `knnSuccessProb_eq`, `knnPhiPos_knnPhiNeg_orthonormal`,
   `sum_norm_sq_knnBetaPos_eq_one`.
-- **Lemma 5.6 (`\label{0905-1}`, `\eqref{0909-1}`)**: `sqrt_knnSuccessProb_ge`.
-- **Proposition 5.7 (`\label{0917-1}`, `\eqref{0905-2}`, `\eqref{0905-3}`)**: `knnBetaPos_apply_eq`,
+- **Lemma 5.6 (`main_02.tex:852–858`, Eq. (5.4))**: `sqrt_knnSuccessProb_ge`.
+- **Proposition 5.7 (`main_02.tex:887–896`, Eq. (5.5)–(5.6))**: `knnBetaPos_apply_eq`,
   `knnBetaPos_apply_self`, `norm_knnBetaPos_apply_self_gt`,
   `eventually_norm_knnBetaPos_apply_self_gt`.
-- **Proposition 5.8 (`\label{0917-2}`, `\eqref{0909-2}`, `\eqref{0909-3}`)**:
+- **Proposition 5.8 (`main_02.tex:961–972`, Eq. (5.9)–(5.10))**:
   `arcL2Norm_szegedyWalk_knnMeasurementTime_betaNeg_add_betaPos_le`,
   `arcL2Norm_szegedyWalk_knnMeasurementTime_betaNeg_add_betaPos_lt`,
   `eventually_arcL2Norm_szegedyWalk_knnMeasurementTime_betaNeg_add_betaPos_lt`.
-- **Proposition 5.9 (`\label{0917-3}`, `\eqref{0910-2}`, `\eqref{0910-3}`)**:
+- **Proposition 5.9 (`main_02.tex:1023–1042`, Eq. (5.11)–(5.12))**:
   `I_smul_knnBetaNeg_eq`, `arcL2Norm_arcInitialState_sub_I_smul_knnBetaNeg_eq`,
   `arcL2Norm_arcInitialState_sub_I_smul_knnBetaNeg_lt`,
   `eventually_arcL2Norm_arcInitialState_sub_I_smul_knnBetaNeg_lt`.
@@ -73,6 +73,7 @@ section KnnSearchVectors
 $\boldsymbol{\varphi}_+ = \frac{1}{\sqrt{2}\sin\theta}
 (d_{\sigma_a}^* - e^{i\theta} S d_{\sigma_a}^*)\mathbf{f}$
 on $K_{n,n}$ associated with the largest eigenvalue $\lambda(n)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnPhiPos {n : ℕ} (a : (knnGraph n).Dart) : (knnGraph n).Dart → ℂ :=
   szegedyEigenvectorPos (knnGraph n) (singleArcSign (knnGraph n) a) (knnLargestEigenvalue n)
     (knnPrincipalEigenvector a)
@@ -87,6 +88,7 @@ theorem knnPhiPos_def {n : ℕ} (a : (knnGraph n).Dart) :
 $\boldsymbol{\varphi}_- = \frac{1}{\sqrt{2}\sin\theta}
 (d_{\sigma_a}^* - e^{-i\theta} S d_{\sigma_a}^*)\mathbf{f}$
 on $K_{n,n}$ associated with the largest eigenvalue $\lambda(n)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnPhiNeg {n : ℕ} (a : (knnGraph n).Dart) : (knnGraph n).Dart → ℂ :=
   szegedyEigenvectorNeg (knnGraph n) (singleArcSign (knnGraph n) a) (knnLargestEigenvalue n)
     (knnPrincipalEigenvector a)
@@ -100,6 +102,7 @@ theorem knnPhiNeg_def {n : ℕ} (a : (knnGraph n).Dart) :
 /-- The symmetric superposition
 $\boldsymbol{\beta}_+ = \frac{1}{\sqrt{2}}(\boldsymbol{\varphi}_+ + \boldsymbol{\varphi}_-)$
 on $K_{n,n}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnBetaPos {n : ℕ} (a : (knnGraph n).Dart) : (knnGraph n).Dart → ℂ :=
   ((1 / Real.sqrt 2 : ℝ) : ℂ) • (knnPhiPos a + knnPhiNeg a)
 
@@ -114,6 +117,7 @@ theorem knnBetaPos_apply {n : ℕ} (a z : (knnGraph n).Dart) :
 /-- The antisymmetric superposition
 $\boldsymbol{\beta}_- = \frac{1}{\sqrt{2}}(\boldsymbol{\varphi}_+ - \boldsymbol{\varphi}_-)$
 on $K_{n,n}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnBetaNeg {n : ℕ} (a : (knnGraph n).Dart) : (knnGraph n).Dart → ℂ :=
   ((1 / Real.sqrt 2 : ℝ) : ℂ) • (knnPhiPos a - knnPhiNeg a)
 
@@ -127,6 +131,7 @@ theorem knnBetaNeg_apply {n : ℕ} (a z : (knnGraph n).Dart) :
 
 /-- The success probability $p^* = |(U_{\sigma_a}^{t^*} \mathbf{j})_a|^2$ of finding the marked arc
 $a$ on $K_{n,n}$ at measurement time $t^* = \lfloor \frac{\pi}{2\theta} \rfloor$. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnSuccessProb {n : ℕ} (a : (knnGraph n).Dart) : ℝ :=
   ‖((szegedyWalk (knnGraph n) (singleArcSign (knnGraph n) a) ^ knnMeasurementTime n) *ᵥ
       arcInitialState (knnGraph n)) a‖ ^ 2

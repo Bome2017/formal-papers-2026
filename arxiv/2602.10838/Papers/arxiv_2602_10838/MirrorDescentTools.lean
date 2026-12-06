@@ -59,7 +59,7 @@ mirror-descent three-point Bregman inequalities, normalized log-density recursio
 ## Source correspondence
 
 * `arxiv_11_02-3.tex`: Sections 2, 3, and Appendices B–C
-  (`\label{def:approximate_advantage_def}`, `\eqref{eq:inexact_mirror_descent}`, lines `L668-676`,
+  (Definition 2.1, `Eq. (17)`, lines `L668-676`,
   `L835-866`, `L1002-1025`).
 
 ## Formalization Notes
@@ -1375,5 +1375,9 @@ theorem exists_lt_klDiv_mdNextPolicy_self_of_zero :
   linarith
 
 end ConsecutiveKLBounds
+
+attribute [nolint defsWithUnderscore]
+  approxAdvantageBB mdPotential mdNextPolicy mirrorDescentObj
+  exactMdPotential exactMdNextPolicy admissibleMeasureSet
 
 end Papers.arxiv_2602_10838

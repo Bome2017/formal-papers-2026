@@ -60,9 +60,9 @@ Formalizes the softmax differential analysis from `arXiv:2604.02659v1`
 * Lemma (Jacobian of the softmax map, lines 268–317) ->
   `softmaxJacobianMatrix`, `fderiv_softmax_coord_single`, `mulVec_softmaxJacobianMatrix`,
   `hasFDerivAt_softmax_matrix`.
-* Proof of Theorem (`\label{eq:bound2}`, lines 381–412) ->
+* Proof of Theorem 3.1 (Eq. (3.11), lines 381–412) ->
   `sum_abs_softmaxJacobianMatrix_row`, `sum_abs_softmaxJacobianMatrix_row_le_half`.
-* Proof of Theorem (`\label{eq:bound3}`, lines 413–438) ->
+* Proof of Theorem 3.1 (Eq. (3.12), lines 413–438) ->
   `abs_softmax_sub_le_half_norm_sub`, `norm_softmax_sub_le_half_norm_sub`.
 
 ## Formalization Notes

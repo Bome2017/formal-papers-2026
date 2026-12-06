@@ -58,7 +58,7 @@ axioms or megatheorems.
      (`Papers.arxiv_2605_14882.not_iso_shiftHypergraph_of_exists_unmatched_edges` /
      `Papers.arxiv_2605_14882.exists_unmatched_incEdge_of_not_iso_shiftHypergraph` in
      `Shifting.lean`).
-- **Formalized counterexample (`Papers/arxiv-2605.14882/ShiftingCounterexample.lean`)**:
+- **Formalized counterexample (`Papers/arxiv_2605_14882/ShiftingCounterexample.lean`)**:
   Let `H = shiftCounterexample` be the connected `3`-graph on `Fin 7` with vertex set `Fin 7`,
   chosen vertices `u = 0`, `v = 1`, and `5` edges
   `{0, 3, 4}`, `{1, 3, 4}`, `{0, 5, 6}`, `{1, 2, 5}`, `{0, 1, 2}`,
@@ -77,7 +77,7 @@ axioms or megatheorems.
     `Papers.arxiv_2605_14882.not_literal_thm_1_4_moreover` (Theorem 1.4 `moreover`, `lines 723–725`),
     `Papers.arxiv_2605_14882.not_literal_cor_1_6`, and
     `Papers.arxiv_2605_14882.not_literal_cor_1_6_strong` (Corollary 1.6, `lines 823–834`).
-- **Sharp repair and downstream preservation (`Papers/arxiv-2605.14882/Shifting.lean`)**:
+- **Sharp repair and downstream preservation (`Papers/arxiv_2605_14882/Shifting.lean`)**:
   - Adding the partner-edge guard `(e \ {u}) ∪ {v} ∉ E(H)` restores the exact deletion identity
     `𝕊_{uv}(H \ e) = 𝕊_{uv}(H) \ e` (`shiftHypergraph_deleteEdge`), the strict polynomial
     ordering `matchingLt k H (shiftHypergraph H u v)` (`matchingLt_shiftHypergraph`, Theorem 3.7
@@ -91,10 +91,28 @@ axioms or megatheorems.
     Section 4 (Lemmas 4.1–4.4, Theorems 4.5, 4.6, 4.9, and Theorem 1.1), and Section 5
     (Theorem 5.1) satisfies these partner-edge guards automatically and holds verbatim as stated.
 
+### Non-empty subhypergraph guard in Lemma 3.3 (`WalkTreeSpectrum.lean`)
+
+- **Compiled location (`arXiv:2605.14882v1`, `MatchingII-pert20260514.tex`)**:
+  Lemma 3.3, lines 1147–1152.
+- **Mathematical note**:
+  In standard hypergraph theory, every hypergraph and subhypergraph is implicitly assumed to have a
+  non-empty vertex set (`V(G) ≠ ∅`). On the canonical carrier `Hypergraph V` (`PaperLib`), the
+  empty hypergraph `⊥` (`V(⊥) = ∅`, `E(⊥) = ∅`) is a subhypergraph of the isolated-vertex
+  connected `k`-graph `H = trivialOn {()}` (`V(H) = {()}`, `E(H) = ∅`), and both satisfy
+  `λ(⊥) = sSup ∅ = 0 = λ(H)` while `⊥ ≠ H`
+  (`Papers.arxiv_2605_14882.not_literal_lemma_3_3_unguarded` in
+  `Papers/arxiv_2605_14882/WalkTreeSpectrum.lean`).
+- **Sharp guard (`Papers/arxiv_2605_14882/WalkTreeSpectrum.lean`)**:
+  `IsConnected.largestMatchingRoot_eq_iff_of_isSubhypergraph` adds the sharp non-degeneracy
+  hypothesis `V(G).Nonempty ∨ E(H).Nonempty` (weaker than `V(G).Nonempty`, since `E(H).Nonempty`
+  already ensures `0 < λ(H)`). All downstream applications satisfy `E(H).Nonempty` or
+  `V(G).Nonempty`.
+
 ## Module Map
 
-The entry point [`Papers/arxiv-2605.14882.lean`](Papers/arxiv_2605_14882/) re-exports all 25
-submodules:
+This formalization comprises 25 Lean 4 modules under
+[`Papers/arxiv_2605_14882/`](Papers/arxiv_2605_14882/):
 
 | Module | Contents & Source Correspondence |
 | :--- | :--- |

@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 This module formalizes Sections 2.2 and 3 of Belhadjoudja (`arXiv:2605.25217v1`): the
 multidimensional first-order hyperbolic PDE problem with recirculation and downstream arc-length
 terms, classical solutions, the characteristic coordinate reduction (Theorem 1), characteristic
-solutions (Definition 1), and a witness showing that characteristic solutions strictly extend
+solutions (Definition 2), and a witness showing that characteristic solutions strictly extend
 classical solutions.
 
 ## Main declarations
@@ -32,7 +32,7 @@ classical solutions.
 * `Papers.arxiv_2605_25217.downstreamIntegral`,
   `Papers.arxiv_2605_25217.classicalPdeRhs`,
   `Papers.arxiv_2605_25217.IsClassicalSolution`: multidimensional first-order hyperbolic PDE
-  and classical solutions (Section 2.2, Definition `\ref{def_classical}`).
+  and classical solutions (Section 2.2, Definition 1).
 * `Papers.arxiv_2605_25217.charTransformedState`,
   `Papers.arxiv_2605_25217.charRecoveredState`,
   `Papers.arxiv_2605_25217.transformedLambda`,
@@ -40,31 +40,31 @@ classical solutions.
   `Papers.arxiv_2605_25217.transformedF`,
   `Papers.arxiv_2605_25217.reducedPdeRhs`,
   `Papers.arxiv_2605_25217.SatisfiesReducedSystem`: characteristic state change of variables and
-  decoupled continuum of 1D hyperbolic PDEs (Section 3.1, Equations `\eqref{u-def}`,
-  `\eqref{c_1}`--`\eqref{c_2}`).
+  decoupled continuum of 1D hyperbolic PDEs (Section 3.1, Equations Eq. (14),
+  Eqs. (15)–(16)).
 * `Papers.arxiv_2605_25217.classical_to_characteristic_reduction`,
   `Papers.arxiv_2605_25217.characteristic_to_classical_reduction`: forward and converse
-  directions of Theorem 1 (`\ref{thm1}`).
+  directions of Theorem 1.
 * `Papers.arxiv_2605_25217.InitialDataRegularAlongCharacteristics`,
   `Papers.arxiv_2605_25217.IsCharacteristicSolution`,
   `Papers.arxiv_2605_25217.isCharacteristicSolution_of_isClassicalSolution`,
   `Papers.arxiv_2605_25217.isClassicalSolution_of_isCharacteristicSolution`,
   `Papers.arxiv_2605_25217.exists_nonclassical_characteristicSolution`: characteristic solutions
-  (Definition `\ref{def1}`), equivalence with classical solutions under $C^1(\Omega \times (0,
+  (Definition 2), equivalence with classical solutions under $C^1(\Omega \times (0,
   \infty))$ regularity, and an explicit non-classical characteristic solution witness.
 
 ## Source correspondence
 
 * `Paper_1.tex` (`arXiv:2605.25217v1`):
-  - Section 2.2, Equations `\eqref{eq_H}`--`\eqref{bc}` (lines 318–355):
+  - Section 2.2, Equations Eqs. (6)–(10) (lines 318–355):
     `downstreamIntegral`, `classicalPdeRhs`.
-  - Section 3, Definition `\ref{def_classical}` (lines 369–378): `IsClassicalSolution`,
+  - Section 3, Definition 1 (lines 369–378): `IsClassicalSolution`,
     `IsClassicalSolution.continuousOn_initial`.
-  - Section 3.1, Equation `\eqref{u-def}` and Theorem `\ref{thm1}` (lines 427–593):
+  - Section 3.1, Equation Eq. (14) and Theorem 1 (lines 427–593):
     `charTransformedState`, `charRecoveredState`, `transformedLambda`, `transformedG`,
     `transformedF`, `reducedPdeRhs`, `SatisfiesReducedSystem`,
     `classical_to_characteristic_reduction`, `characteristic_to_classical_reduction`.
-  - Section 3.2, Definition `\ref{def1}` and Remark (lines 610–625):
+  - Section 3.2, Definition 2 and Remark (lines 610–625):
     `InitialDataRegularAlongCharacteristics`, `IsCharacteristicSolution`,
     `isCharacteristicSolution_of_isClassicalSolution`,
     `isClassicalSolution_of_isCharacteristicSolution`,
@@ -93,6 +93,7 @@ variable {n : ℕ}
 /-- The downstream arc-length integral $\int_{D(x)} f(x, y) v(y, t) \, d\ell(y) =
 \int_{\tau^-(x)}^0 f(x, \phi(s; x)) v(\phi(s; x), t) |a(\phi(s; x))| \, ds$ along the
 downstream characteristic segment $D(x)$. -/
+@[nolint defsWithUnderscore]
 def downstreamIntegral (D : NonTrappingDomain n)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
     (v : EuclideanSpace ℝ (Fin n) → ℝ → ℝ)
@@ -112,6 +113,7 @@ theorem downstreamIntegral_def (D : NonTrappingDomain n)
 
 /-- The right-hand side $a(x) \cdot \nabla_x v(x, t) + \lambda(x) v(x, t) + g(x) v(\rho(x), t)
 + \int_{D(x)} f(x, y) v(y, t) \, d\ell(y)$ of the multidimensional hyperbolic PDE. -/
+@[nolint defsWithUnderscore]
 def classicalPdeRhs (D : NonTrappingDomain n)
     (lam g : EuclideanSpace ℝ (Fin n) → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -135,7 +137,7 @@ theorem classicalPdeRhs_def (D : NonTrappingDomain n)
         downstreamIntegral D f v x t := by
   rw [classicalPdeRhs]
 
-/-- A **classical solution** (Definition `\ref{def_classical}`) to the multidimensional
+/-- A **classical solution** (Definition 1) to the multidimensional
 first-order hyperbolic boundary-value problem starting from $v_o$:
 $v \in C((\bar{\Omega} \setminus \Gamma^o) \times [0, +\infty)) \cap
 C^1(\Omega \times (0, +\infty))$ solving the PDE on $\Omega \times (0, +\infty)$, the inflow
@@ -193,7 +195,8 @@ section ReducedSystem
 variable {n : ℕ}
 
 /-- The **transformed state** $u(\sigma, \rho, t) = v(\Psi^{-1}(\sigma, \rho), t) =
-v(\phi(\sigma; \rho), t)$ along characteristic coordinates $(\sigma, \rho)$ (`\eqref{u-def}`). -/
+v(\phi(\sigma; \rho), t)$ along characteristic coordinates $(\sigma, \rho)$ (Eq. (14)). -/
+@[nolint defsWithUnderscore]
 def charTransformedState (D : NonTrappingDomain n)
     (v : EuclideanSpace ℝ (Fin n) → ℝ → ℝ)
     (σ : ℝ) (ρ : EuclideanSpace ℝ (Fin n)) (t : ℝ) : ℝ :=
@@ -209,6 +212,7 @@ theorem charTransformedState_def (D : NonTrappingDomain n)
 /-- Recovery $v = u \circ \Psi$ of a physical state on $\bar{\Omega} \setminus \Gamma^o$ from
 characteristic coordinates: $v(x, t) = u(\sigma(x), \rho(x), t)$ for
 $x \in \bar{\Omega} \setminus \Gamma^o$, and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 def charRecoveredState (D : NonTrappingDomain n)
     (u : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (t : ℝ) : ℝ := by
@@ -267,6 +271,7 @@ theorem charTransformedState_charRecoveredState (D : NonTrappingDomain n)
     timeToExit_charFlow D hρ hσ, recirculationPoint_charFlow D hρ hσ]
 
 /-- Transformed reaction coefficient $\hat{\lambda}(\sigma, \rho) = \lambda(\phi(\sigma; \rho))$. -/
+@[nolint defsWithUnderscore]
 def transformedLambda (D : NonTrappingDomain n)
     (lam : EuclideanSpace ℝ (Fin n) → ℝ)
     (σ : ℝ) (ρ : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -280,6 +285,7 @@ theorem transformedLambda_def (D : NonTrappingDomain n)
   rw [transformedLambda]
 
 /-- Transformed recirculation coefficient $\hat{g}(\sigma, \rho) = g(\phi(\sigma; \rho))$. -/
+@[nolint defsWithUnderscore]
 def transformedG (D : NonTrappingDomain n)
     (g : EuclideanSpace ℝ (Fin n) → ℝ)
     (σ : ℝ) (ρ : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -294,6 +300,7 @@ theorem transformedG_def (D : NonTrappingDomain n)
 
 /-- Transformed nonlocal kernel $\hat{f}(\sigma, \rho, \sigma') =
 f(\phi(\sigma; \rho), \phi(\sigma'; \rho)) |a(\phi(\sigma'; \rho))|$. -/
+@[nolint defsWithUnderscore]
 def transformedF (D : NonTrappingDomain n)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
     (σ : ℝ) (ρ : EuclideanSpace ℝ (Fin n)) (σ' : ℝ) : ℝ :=
@@ -307,7 +314,7 @@ theorem transformedF_def (D : NonTrappingDomain n)
       f (charFlow D.a σ ρ) (charFlow D.a σ' ρ) * ‖D.a (charFlow D.a σ' ρ)‖ := by
   rw [transformedF]
 
-/-- Under Assumption `\ref{ass5}`, the transformed coefficients $\hat{\lambda}(\cdot, \rho)$,
+/-- Under Assumption 4, the transformed coefficients $\hat{\lambda}(\cdot, \rho)$,
 $\hat{g}(\cdot, \rho)$, and $\hat{f}(\cdot, \rho, \cdot)$ are continuous on $[0, T(\rho)]$ and
 $[0, T(\rho)]^2$, respectively, for every $\rho \in \Gamma^-$. -/
 theorem continuousOn_transformedCoeffs {D : NonTrappingDomain n}
@@ -335,7 +342,8 @@ theorem continuousOn_transformedCoeffs {D : NonTrappingDomain n}
 
 /-- The right-hand side $\partial_\sigma u(\sigma, \rho, t) + \hat{\lambda}(\sigma, \rho)
 u(\sigma, \rho, t) + \hat{g}(\sigma, \rho) u(0, \rho, t) + \int_0^\sigma \hat{f}(\sigma, \rho,
-\sigma') u(\sigma', \rho, t) \, d\sigma'$ of the reduced 1D hyperbolic PDE `\eqref{c_1}`. -/
+\sigma') u(\sigma', \rho, t) \, d\sigma'$ of the reduced 1D hyperbolic PDE Eq. (15). -/
+@[nolint defsWithUnderscore]
 def reducedPdeRhs (D : NonTrappingDomain n)
     (lam g : EuclideanSpace ℝ (Fin n) → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -357,10 +365,11 @@ theorem reducedPdeRhs_def (D : NonTrappingDomain n)
         transformedLambda D lam σ ρ * u σ ρ t +
         transformedG D g σ ρ * u 0 ρ t +
         ∫ σ' in (0 : ℝ)..σ, transformedF D f σ ρ σ' * u σ' ρ t := by
+  show reducedPdeRhs D lam g f u σ ρ t = _
   rw [reducedPdeRhs]
 
 /-- Satisfaction of the continuum of reduced 1D hyperbolic boundary-value problems
-`\eqref{c_1}`--`\eqref{c_2}` along every characteristic leaf $\rho \in \Gamma^-$. -/
+Eqs. (15)–(16) along every characteristic leaf $\rho \in \Gamma^-$. -/
 structure SatisfiesReducedSystem (D : NonTrappingDomain n)
     (lam g : EuclideanSpace ℝ (Fin n) → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -379,12 +388,12 @@ structure SatisfiesReducedSystem (D : NonTrappingDomain n)
     ∀ ρ ∈ outflowBoundary D.Ω D.a,
       ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ u p.1 ρ p.2)
         (Set.Ioo 0 (transitTime D.Ω D.a ρ) ×ˢ Set.Ioi (0 : ℝ))
-  /-- Reduced 1D hyperbolic PDE `\eqref{c_1}` on $(0, T(\rho)) \times (0, +\infty)$. -/
+  /-- Reduced 1D hyperbolic PDE Eq. (15) on $(0, T(\rho)) \times (0, +\infty)$. -/
   pde :
     ∀ ρ ∈ outflowBoundary D.Ω D.a,
       ∀ σ ∈ Set.Ioo 0 (transitTime D.Ω D.a ρ), ∀ t ∈ Set.Ioi (0 : ℝ),
         deriv (fun τ ↦ u σ ρ τ) t = reducedPdeRhs D lam g f u σ ρ t
-  /-- Reduced inflow boundary condition `\eqref{c_2}` at $\sigma = T(\rho)$. -/
+  /-- Reduced inflow boundary condition Eq. (16) at $\sigma = T(\rho)$. -/
   bc :
     ∀ ρ ∈ outflowBoundary D.Ω D.a, ∀ t ∈ Set.Ici (0 : ℝ),
       u (transitTime D.Ω D.a ρ) ρ t =
@@ -522,11 +531,11 @@ private lemma downstreamIntegral_charFlow (D : NonTrappingDomain n)
     (fun σ' : ℝ ↦ transformedF D f σ ρ σ' * v (charFlow D.a σ' ρ) t) σ]
   simp
 
-/-- **Theorem 1 (Forward direction, `\ref{thm1}`)**: if $v$ is a classical solution to
-`\eqref{eq_H}`--`\eqref{bc}` starting from $v_o$, and the feedback law $U$ depends only on values
+/-- **Theorem 1 (Forward direction, Section 3.1)**: if $v$ is a classical solution to
+Eqs. (6)–(10) starting from $v_o$, and the feedback law $U$ depends only on values
 of the state on $\bar{\Omega} \setminus \Gamma^o$, then $u(\sigma, \rho, t) =
 v(\phi(\sigma; \rho), t)$ solves the continuum of reduced 1D hyperbolic PDEs
-`\eqref{c_1}`--`\eqref{c_2}` starting from $v_o(\phi(\sigma; \rho))$. -/
+Eqs. (15)–(16) starting from $v_o(\phi(\sigma; \rho))$. -/
 theorem classical_to_characteristic_reduction {D : NonTrappingDomain n}
     {lam g : EuclideanSpace ℝ (Fin n) → ℝ}
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ}
@@ -608,11 +617,11 @@ theorem classical_to_characteristic_reduction {D : NonTrappingDomain n}
     rw [charTransformedState_def,
       hv.ic (charFlow D.a σ ρ) (charFlow_mem_closure_sub_tangential D hρ' hσ')]
 
-/-- **Theorem 1 (Converse direction, `\ref{thm1}`)**: if $u$ satisfies the reduced 1D system
-`\eqref{c_1}`--`\eqref{c_2}` on every characteristic leaf $\rho \in \Gamma^-$, and the recovered
+/-- **Theorem 1 (Converse direction, Section 3.1)**: if $u$ satisfies the reduced 1D system
+Eqs. (15)–(16) on every characteristic leaf $\rho \in \Gamma^-$, and the recovered
 function $v = u \circ \Psi$ belongs to $C((\bar{\Omega} \setminus \Gamma^o) \times [0, +\infty))
 \cap C^1(\Omega \times (0, +\infty))$, then $v$ is a classical solution to
-`\eqref{eq_H}`--`\eqref{bc}` starting from $v_o$. -/
+Eqs. (6)–(10) starting from $v_o$. -/
 theorem characteristic_to_classical_reduction {D : NonTrappingDomain n}
     {lam g : EuclideanSpace ℝ (Fin n) → ℝ}
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ}
@@ -721,7 +730,8 @@ variable {n : ℕ}
 
 /-- Leafwise regularity hypothesis on the initial datum $v_o$: for every $\rho \in \Gamma^-$,
 $\sigma \mapsto v_o(\phi(\sigma; \rho))$ belongs to $C([0, T(\rho)]) \cap C^1(0, T(\rho))$
-(Definition `\ref{def1}`). -/
+(Definition 2). -/
+@[nolint defsWithUnderscore]
 def InitialDataRegularAlongCharacteristics (D : NonTrappingDomain n)
     (v₀ : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
   ∀ ρ ∈ outflowBoundary D.Ω D.a,
@@ -741,11 +751,11 @@ theorem initialDataRegularAlongCharacteristics_def (D : NonTrappingDomain n)
           (Set.Ioo 0 (transitTime D.Ω D.a ρ))) := by
   rw [InitialDataRegularAlongCharacteristics]
 
-/-- A **characteristic solution** (Definition `\ref{def1}`) to `\eqref{eq_H}`--`\eqref{bc}`
+/-- A **characteristic solution** (Definition 2) to Eqs. (6)–(10)
 starting from $v_o$: a function $v$ agreeing on $(\bar{\Omega} \setminus \Gamma^o) \times
 [0, +\infty)$ with $u \circ \Psi$ for some $u$ belonging leafwise to $C([0, T(\rho)] \times
 [0, +\infty)) \cap C^1((0, T(\rho)) \times (0, +\infty))$ and solving the reduced 1D hyperbolic
-system `\eqref{c_1}`--`\eqref{c_2}` starting from $v_o(\phi(\sigma; \rho))$. -/
+system Eqs. (15)–(16) starting from $v_o(\phi(\sigma; \rho))$. -/
 structure IsCharacteristicSolution (D : NonTrappingDomain n)
     (lam g : EuclideanSpace ℝ (Fin n) → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -754,7 +764,7 @@ structure IsCharacteristicSolution (D : NonTrappingDomain n)
     (v : EuclideanSpace ℝ (Fin n) → ℝ → ℝ) : Prop where
   /-- Leafwise continuity and $C^1$ regularity of the initial datum $v_o(\phi(\cdot; \rho))$. -/
   initial_regular : InitialDataRegularAlongCharacteristics D v₀
-  /-- Existence of a leafwise $C^1$ characteristic state $u$ solving `\eqref{c_1}`--`\eqref{c_2}`
+  /-- Existence of a leafwise $C^1$ characteristic state $u$ solving Eqs. (15)–(16)
   with $v = u \circ \Psi$ on $(\bar{\Omega} \setminus \Gamma^o) \times [0, +\infty)$. -/
   exists_charState :
     ∃ u : ℝ → EuclideanSpace ℝ (Fin n) → ℝ → ℝ,
@@ -783,7 +793,7 @@ theorem isCharacteristicSolution_of_isClassicalSolution {D : NonTrappingDomain n
 
 /-- Every characteristic solution that additionally belongs to
 $C((\bar{\Omega} \setminus \Gamma^o) \times [0, +\infty)) \cap C^1(\Omega \times (0, +\infty))$
-is a classical solution (Remark after Definition `\ref{def1}`). -/
+is a classical solution (Remark after Definition 2). -/
 theorem isClassicalSolution_of_isCharacteristicSolution {D : NonTrappingDomain n}
     {lam g : EuclideanSpace ℝ (Fin n) → ℝ}
     {f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → ℝ}

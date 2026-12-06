@@ -51,40 +51,37 @@ unrestricted embedding claim, and repaired Makinson-style embedding and frame co
 
 ## Source correspondence
 
-- `\label{Lemma:RegularSets}` (`main.tex` lines 360–366) → `complete_on_fmBot_of_regularSet_subset`
-- `\label{Lemma:RegularPCLogics}` (`main.tex` lines 417–433) →
-  `isRegular_and_isPostComplete_regularPCLogic`
-- `\label{Lemma:RegularSetsInclusion}` (`main.tex` lines 438–441) →
-  `regularSet_subset_regularPCLogic`
-- `\label{Theorem:RegularPCLogics}` (`main.tex` lines 443–451) →
+- Lemma 4 (`main.tex:360–366`) → `complete_on_fmBot_of_regularSet_subset`
+- Lemma 5 (`main.tex:417–433`) → `isRegular_and_isPostComplete_regularPCLogic`
+- Lemma 6 (`main.tex:438–441`) → `regularSet_subset_regularPCLogic`
+- Theorem 1 (`main.tex:443–451`) →
   `setOf_isRegular_and_isPostComplete`, `card_regular_postComplete`,
   `cardinal_regular_postComplete`
-- `\label{Corollary:NormalPCLogics}` (`main.tex` lines 453–459) →
+- Corollary 1 (`main.tex:453–459`) →
   `isNormal_regularPCLogic_iff`, `setOf_isNormal_and_isPostComplete`, `card_normal_postComplete`
-- `\label{Corollary:NormalVSLogics}` (`main.tex` lines 461–467) →
+- Corollary 2 (`main.tex:461–467`) →
   `isVariablyStrict_regularPCLogic_iff`, `setOf_isVariablyStrict_and_isPostComplete`,
   `card_variablyStrict_postComplete`
-- Connexive conditional logics (`main.tex` lines 510–516) →
+- Connexive conditional logics (`main.tex:510–516`) →
   `not_isConsistentLogic_of_isNormal_of_isConnexive`,
   `setOf_isRegular_isConnexive_isPostComplete`, `card_regular_connexive_postComplete`
-- `\label{Theorem:RegularSublogics}` & `\label{Corollary:NormalSublogics}` (`main.tex` lines
-  473–524) → `exists_regularSet_isConsistentSet`, `exists_normal_regularSet_isConsistentSet`,
-  `counterPropFrame`, `exists_consistent_normal_not_subset_regularPCLogic`,
+- Theorem 2 & Corollary 3 (`main.tex:473–524`) → `exists_regularSet_isConsistentSet`,
+  `exists_normal_regularSet_isConsistentSet`, `counterPropFrame`,
+  `exists_consistent_normal_not_subset_regularPCLogic`,
   `subset_regularPCLogic_of_exists_consistent_regJoin`, `exists_subset_regularPCLogic_iff`,
   `subset_normal_regularPCLogic_of_exists_consistent_regJoin`,
   `exists_subset_normal_regularPCLogic_iff`
-- `\label{Corollary:RegularFrames}` & `\label{Corollary:NormalFrames}` (`main.tex` lines 532–587)
-  → `singleRegNbhdFrame`, `logic_singleRegNbhdFrame`, `singlePropFrame`, `logic_singlePropFrame`,
+- Corollaries 4 & 5 (`main.tex:532–587`) → `singleRegNbhdFrame`, `logic_singleRegNbhdFrame`,
+  `singlePropFrame`, `logic_singlePropFrame`,
   `exists_regular_neighborhoodFrame_of_exists_consistent_regJoin`,
   `exists_propSelectionFrame_of_exists_consistent_regJoin`
 
-## Axioms and source discrepancies
+## Axioms and Formalization Notes
 
 All declarations in this module depend only on standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
-Source discrepancies: In the proof of `\label{Theorem:RegularSublogics}`, lines 478–505
-establish that
+Source discrepancies: In the proof of Theorem 2 (`main.tex:473–508`), lines 478–505 establish that
 for every consistent regular conditional logic `L` at least one of the nine sets `(x)` is
 `L`-consistent (`IsConsistentSet L (regularSet x)`, i.e., `L + (x)` is consistent), whereas line
 507 invokes consistency of the regular join `L ⊕ (x)` (`regJoin L (regularSet x)`). Closing
@@ -93,8 +90,8 @@ for every consistent regular conditional logic `L` at least one of the nine sets
 in any of the nine Post complete regular logics `regularPCLogic x`. Both the valid `(x)`
 consistency step (`exists_regularSet_isConsistentSet`) and the repaired regular-join embedding
 and frame theorems are formalized here; see `README.md#formalization-notes` (and
-`SeminormalIncompleteness.lean` for the frame-incompleteness counterexample to
-`\label{Corollary:RegularFrames}` and `\label{Corollary:NormalFrames}`).
+`SeminormalIncompleteness.lean` for the frame-incompleteness counterexample to Corollaries 4 and 5,
+`main.tex:532–587`).
 -/
 
 public section

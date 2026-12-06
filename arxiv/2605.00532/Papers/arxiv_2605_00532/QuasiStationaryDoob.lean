@@ -19,10 +19,10 @@ Formalization of Section 3.3 (`conference_final.tex`, `arXiv:2605.00532v2`) of
 Konstantin Avrachenkov, Lorenzo Gregoris, and Nelly Litvak, *Linking PageRank, Time Reversal, and
 Policy Evaluation*:
 - Perron root bounds, `quasiStationaryDist`, and `perronRightEigenvector`.
-- Doob $h$-transform `doobTransformMatrix` (`\label{eq:doob}`) and `doobTransformStationaryDist`.
-- Time-reversed Doob transform `timeRevDoobMatrix` (`\label{eq:Qstar}`) and
+- Doob $h$-transform `doobTransformMatrix` (Equation (12)) and `doobTransformStationaryDist`.
+- Time-reversed Doob transform `timeRevDoobMatrix` (Equation (13)) and
   `stationaryDist_timeRevDoobMatrix`.
-- Transient PageRank Lemma `transPoisson_eq_pageRankVector` (`\label{lemma:trans}`),
+- Transient PageRank Lemma `transPoisson_eq_pageRankVector` (Lemma 1),
   `transPoisson_zero`, `trans_teleport_prob_ge`, boundary witnesses, and concrete `Fin 2` witness
   `finTwoTransMatrix`.
 -/
@@ -33,7 +33,8 @@ namespace Papers.arxiv_2605_00532
 
 open Matrix
 
-/-! ### 1. Quasi-stationary distribution & Perron right eigenvector (`main.tex:723–733`) -/
+/-! ### 1. Quasi-stationary distribution & Perron right eigenvector
+(`conference_final.tex:756–767`) -/
 
 section QuasiStationary
 
@@ -92,7 +93,8 @@ theorem existsUnique_quasiStationaryDist [Nonempty S] {Q : Matrix S S ℝ}
   rw [hc, hc_eq, one_smul]
 
 /-- Quasi-stationary distribution of an irreducible matrix `Q` (and `0` outside that domain). -/
-@[expose] noncomputable def quasiStationaryDist (Q : Matrix S S ℝ) : S → ℝ := by
+@[expose, nolint defsWithUnderscore]
+noncomputable def quasiStationaryDist (Q : Matrix S S ℝ) : S → ℝ := by
   classical
   exact if h : Nonempty S ∧ Q.IsIrreducible then
     (@existsUnique_quasiStationaryDist S _ h.1 Q h.2).exists.choose
@@ -162,7 +164,8 @@ theorem existsUnique_perronRightEigenvector [Nonempty S] {Q : Matrix S S ℝ}
   rw [hdot', hdot, mul_one] at hd; rw [hc, ← hd, one_smul]
 
 /-- Canonical right Perron eigenvector `h` normalized by `quasiStationaryDist Q ⬝ᵥ h = 1`. -/
-@[expose] noncomputable def perronRightEigenvector (Q : Matrix S S ℝ) : S → ℝ := by
+@[expose, nolint defsWithUnderscore]
+noncomputable def perronRightEigenvector (Q : Matrix S S ℝ) : S → ℝ := by
   classical
   exact if h : Nonempty S ∧ Q.IsIrreducible then
     (@existsUnique_perronRightEigenvector S _ h.1 Q h.2).exists.choose
@@ -214,7 +217,7 @@ theorem eq_perronRightEigenvector_of_mulVec [Nonempty S] {Q : Matrix S S ℝ} (h
 
 end QuasiStationary
 
-/-! ### 2. Doob $h$-transform (`\label{eq:doob}`, `main.tex:734–744`) -/
+/-! ### 2. Doob $h$-transform (Equation (12), `conference_final.tex:769–779`) -/
 
 section DoobTransform
 
@@ -222,7 +225,8 @@ variable {S : Type*} [Fintype S]
 
 /-- Candidate stationary distribution `\widetilde ν(s) = ν(s) * h(s)` of the Doob $h$-transform.
 -/
-@[expose] noncomputable def doobTransformStationaryDist (Q : Matrix S S ℝ) (s : S) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def doobTransformStationaryDist (Q : Matrix S S ℝ) (s : S) : ℝ :=
   quasiStationaryDist Q s * perronRightEigenvector Q s
 
 /-- Definitional formula for `doobTransformStationaryDist`. -/
@@ -248,8 +252,9 @@ theorem sum_doobTransformStationaryDist_eq_one [Nonempty S] {Q : Matrix S S ℝ}
 
 variable [DecidableEq S]
 
-/-- Doob $h$-transform `\widetilde Q = λ⁻¹ H⁻¹ Q H` (`\label{eq:doob}`). -/
-@[expose] noncomputable def doobTransformMatrix (Q : Matrix S S ℝ) (lam : ℝ)
+/-- Doob $h$-transform `\widetilde Q = λ⁻¹ H⁻¹ Q H` (Equation (12)). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def doobTransformMatrix (Q : Matrix S S ℝ) (lam : ℝ)
     (h : S → ℝ) : Matrix S S ℝ :=
   lam⁻¹ • (Matrix.diagonal (fun s ↦ (h s)⁻¹) * Q * Matrix.diagonal h)
 
@@ -353,14 +358,16 @@ theorem stationaryDist_doobTransformMatrix [Nonempty S] {Q : Matrix S S ℝ}
 
 end DoobTransform
 
-/-! ### 3. Time reversal of the Doob transform (`\label{eq:Qstar}`, `main.tex:747–760`) -/
+/-! ### 3. Time reversal of the Doob transform (Equation (13),
+`conference_final.tex:782–794`) -/
 
 section TimeRevDoob
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
-/-- Time reversal of the Doob transform `\widetilde Q^* = λ⁻¹ D⁻¹ Qᵀ D` (`\label{eq:Qstar}`). -/
-@[expose] noncomputable def timeRevDoobMatrix (Q : Matrix S S ℝ) (lam : ℝ)
+/-- Time reversal of the Doob transform `\widetilde Q^* = λ⁻¹ D⁻¹ Qᵀ D` (Equation (13)). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def timeRevDoobMatrix (Q : Matrix S S ℝ) (lam : ℝ)
     (ν : S → ℝ) : Matrix S S ℝ :=
   lam⁻¹ • timeRevMatrix Q ν
 
@@ -436,7 +443,7 @@ theorem stationaryDist_timeRevDoobMatrix [Nonempty S] {Q : Matrix S S ℝ} (hQ :
 
 end TimeRevDoob
 
-/-! ### 4. Transient PageRank Lemma (`\label{lemma:trans}`, `main.tex:762–805`) -/
+/-! ### 4. Transient PageRank Lemma (Lemma 1, `conference_final.tex:797–843`) -/
 
 section TransientPageRank
 
@@ -454,8 +461,9 @@ theorem perronRoot_smul (γ : ℝ) (Q : Matrix S S ℝ) :
     ext i j; simp [Matrix.smul_apply]
   rw [hmap, gelfandRadius_smul, Complex.norm_real, Real.norm_eq_abs]
 
-/-- **Remark (`main.tex:803–805`)**: For row-substochastic `Q` and `γ ≥ 0`, `γ * ρ(Q) ≤ γ` and
-`1 - γ ≤ 1 - γ * ρ(Q)` (with strict inequality when `0 < γ` and `ρ(Q) < 1`). -/
+/-- **Remark (`conference_final.tex:841–843`)**: For row-substochastic `Q` and `γ ≥ 0`,
+`γ * ρ(Q) ≤ γ` and `1 - γ ≤ 1 - γ * ρ(Q)` (with strict inequality when `0 < γ` and `ρ(Q) < 1`).
+-/
 theorem trans_teleport_prob_ge {Q : Matrix S S ℝ} (hQ : Q.IsRowSubstochastic) {γ : ℝ}
     (hγ0 : 0 ≤ γ) :
     γ * Matrix.perronRoot Q ≤ γ ∧ 1 - γ ≤ 1 - γ * Matrix.perronRoot Q ∧
@@ -471,22 +479,29 @@ theorem trans_teleport_prob_ge {Q : Matrix S S ℝ} (hQ : Q.IsRowSubstochastic) 
 
 variable [DecidableEq S]
 
+/-- Whenever `0 ≤ γ` and `γ * Matrix.perronRoot Q < 1`, the resolvent `1 - γ • Q` is a unit. -/
+theorem isUnit_one_sub_smul_of_mul_perronRoot_lt_one {Q : Matrix S S ℝ} {γ : ℝ}
+    (hγ0 : 0 ≤ γ) (hγlam : γ * Matrix.perronRoot Q < 1) :
+    IsUnit ((1 : Matrix S S ℝ) - γ • Q) := by
+  refine Matrix.isUnit_one_sub_of_perronRoot_lt_one ?_
+  rwa [perronRoot_smul, abs_of_nonneg hγ0]
+
 /-- Whenever `Matrix.perronRoot Q < 1` and `γ ∈ [0, 1]`, the resolvent `1 - γ • Q` is a unit. -/
 theorem isUnit_one_sub_smul_of_perronRoot_lt_one {Q : Matrix S S ℝ}
     (hlam : Matrix.perronRoot Q < 1) {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) :
-    IsUnit ((1 : Matrix S S ℝ) - γ • Q) := by
-  refine Matrix.isUnit_one_sub_of_perronRoot_lt_one ?_
-  rw [perronRoot_smul, abs_of_nonneg hγ0]
-  exact (mul_le_mul_of_nonneg_right hγ1 (Matrix.perronRoot_nonneg Q)).trans_lt
-    (by simpa only [one_mul] using hlam)
+    IsUnit ((1 : Matrix S S ℝ) - γ • Q) :=
+  isUnit_one_sub_smul_of_mul_perronRoot_lt_one hγ0 <|
+    (mul_le_mul_of_nonneg_right hγ1 (Matrix.perronRoot_nonneg Q)).trans_lt
+      (by simpa only [one_mul] using hlam)
 
-/-- **Transient PageRank Lemma (`\label{lemma:trans}`, `main.tex:762–801`)**:
-For an irreducible substochastic matrix `Q` with `Matrix.perronRoot Q < 1`, `γ ∈ [0, 1]`, and a
-nonzero nonnegative vector `b`, `(1 - γ • Q) x = b` has unique solution `x = (1 - γ • Q)⁻¹ *ᵥ b`,
-expressed via `w = pageRankVector (timeRevDoobMatrix Q λ ν) (γ * λ) (rewardRestartVec b ν)`. -/
+/-- **Transient PageRank Lemma (Lemma 1, `conference_final.tex:797–816`)**:
+For an irreducible row-substochastic matrix `Q`, `γ ∈ [0, 1]` satisfying
+`γ * Matrix.perronRoot Q < 1`, and a nonzero nonnegative vector `b`, `(1 - γ • Q) x = b` has
+unique solution `x = (1 - γ • Q)⁻¹ *ᵥ b`, expressed via
+`w = pageRankVector (timeRevDoobMatrix Q λ ν) (γ * λ) (rewardRestartVec b ν)`. -/
 theorem transPoisson_eq_pageRankVector [Nonempty S] {Q : Matrix S S ℝ}
     (hQ_sub : Q.IsRowSubstochastic) (hQ_irr : Q.IsIrreducible)
-    (hlam : Matrix.perronRoot Q < 1) {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
+    {γ : ℝ} (hγ0 : 0 ≤ γ) (_hγ1 : γ ≤ 1) (hγlam : γ * Matrix.perronRoot Q < 1)
     {b : S → ℝ} (hb_nn : ∀ s, 0 ≤ b s) (hb_ne : ∃ s, 0 < b s) :
     let ν := quasiStationaryDist Q
     let lam := Matrix.perronRoot Q
@@ -494,16 +509,16 @@ theorem transPoisson_eq_pageRankVector [Nonempty S] {Q : Matrix S S ℝ}
     let u := rewardRestartVec b ν
     let w := pageRankVector Qstar (γ * lam) u
     let x := ((1 : Matrix S S ℝ) - γ • Q)⁻¹ *ᵥ b
-    (0 < lam ∧ lam < 1) ∧ (0 ≤ γ * lam ∧ γ * lam < 1) ∧
+    (0 < lam ∧ lam ≤ 1) ∧ (0 ≤ γ * lam ∧ γ * lam < 1) ∧
       Matrix.IsProbVec u ∧ Matrix.IsProbVec w ∧
       (∀ s, x s = ((∑ t, b t * ν t) / (1 - γ * lam)) * (w s / ν s)) ∧
       ((1 : Matrix S S ℝ) - γ • Q) *ᵥ x = b ∧
       ∀ x' : S → ℝ, ((1 : Matrix S S ℝ) - γ • Q) *ᵥ x' = b → x' = x := by
   intro ν lam Qstar u w x
   have hlam_pos : 0 < lam := Matrix.perronRoot_pos_of_isIrreducible hQ_irr
+  have hlam_le : lam ≤ 1 := perronRoot_le_one_of_isRowSubstochastic hQ_sub
   have hγlam_nn : 0 ≤ γ * lam := mul_nonneg hγ0 hlam_pos.le
-  have hγlam_lt : γ * lam < 1 :=
-    (mul_le_mul_of_nonneg_right hγ1 hlam_pos.le).trans_lt (by simpa only [one_mul] using hlam)
+  have hγlam_lt : γ * lam < 1 := hγlam
   have hν_pos : ∀ s, 0 < ν s := quasiStationaryDist_pos hQ_irr
   have hQstar_sto : Qstar ∈ Matrix.rowStochastic ℝ S := timeRevDoobMatrix_mem_rowStochastic
     hQ_sub.nonneg hlam_pos hν_pos (vecMul_quasiStationaryDist hQ_irr)
@@ -511,7 +526,7 @@ theorem transPoisson_eq_pageRankVector [Nonempty S] {Q : Matrix S S ℝ}
   have hw_prob : Matrix.IsProbVec w := isProbVec_pageRankVector hQstar_sto hγlam_nn hγlam_lt hu
   have hdet : IsUnit ((1 : Matrix S S ℝ) - γ • Q).det :=
     ((1 : Matrix S S ℝ) - γ • Q).isUnit_iff_isUnit_det.mp
-      (isUnit_one_sub_smul_of_perronRoot_lt_one hlam hγ0 hγ1)
+      (isUnit_one_sub_smul_of_mul_perronRoot_lt_one hγ0 hγlam)
   have hx_eq : ((1 : Matrix S S ℝ) - γ • Q) *ᵥ x = b := by
     dsimp only [x]; rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
   have hx_uniq : ∀ x' : S → ℝ, ((1 : Matrix S S ℝ) - γ • Q) *ᵥ x' = b → x' = x := fun x' hx' ↦ by
@@ -545,30 +560,41 @@ theorem transPoisson_eq_pageRankVector [Nonempty S] {Q : Matrix S S ℝ}
     rw [hlhs, hxs]; simp only [w', mul_comm (ν s) (x s)]
   have hw'_eq : w' = w :=
     (isPageRankVector_iff_eq_pageRankVector hQstar_sto hγlam_nn hγlam_lt u w').mp hpr
-  refine ⟨⟨hlam_pos, hlam⟩, ⟨hγlam_nn, hγlam_lt⟩, hu, hw_prob, fun s ↦ ?_, hx_eq, hx_uniq⟩
+  refine ⟨⟨hlam_pos, hlam_le⟩, ⟨hγlam_nn, hγlam_lt⟩, hu, hw_prob, fun s ↦ ?_, hx_eq, hx_uniq⟩
   have hws : w s = ((1 - γ * lam) / (∑ t, b t * ν t)) * (x s * ν s) := by rw [← hw'_eq]
   rw [hws]; field_simp [sub_ne_zero.mpr hγlam_lt.ne', hden.ne', (hν_pos s).ne']
 
-/-- Zero right-hand side (`b = 0`) in Lemma 1: `(1 - γ • Q)⁻¹ *ᵥ 0 = 0` and uniqueness. -/
-theorem transPoisson_zero {Q : Matrix S S ℝ} (hlam : Matrix.perronRoot Q < 1)
-    {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) :
+/-- Zero right-hand side (`b = 0`) under `0 ≤ γ` and `γ * Matrix.perronRoot Q < 1`:
+`(1 - γ • Q)⁻¹ *ᵥ 0 = 0` and uniqueness. -/
+theorem transPoisson_zero_of_mul_perronRoot_lt_one {Q : Matrix S S ℝ} {γ : ℝ}
+    (hγ0 : 0 ≤ γ) (hγlam : γ * Matrix.perronRoot Q < 1) :
     ((1 : Matrix S S ℝ) - γ • Q)⁻¹ *ᵥ (0 : S → ℝ) = 0 ∧
       ∀ x : S → ℝ, ((1 : Matrix S S ℝ) - γ • Q) *ᵥ x = 0 ↔ x = 0 := by
   have hdet : IsUnit ((1 : Matrix S S ℝ) - γ • Q).det :=
     ((1 : Matrix S S ℝ) - γ • Q).isUnit_iff_isUnit_det.mp
-      (isUnit_one_sub_smul_of_perronRoot_lt_one hlam hγ0 hγ1)
+      (isUnit_one_sub_smul_of_mul_perronRoot_lt_one hγ0 hγlam)
   refine ⟨Matrix.mulVec_zero _, fun x ↦ ⟨fun hx ↦ ?_, fun hx ↦ by rw [hx, Matrix.mulVec_zero]⟩⟩
   calc x = (((1 : Matrix S S ℝ) - γ • Q)⁻¹ * ((1 : Matrix S S ℝ) - γ • Q)) *ᵥ x := by
           rw [Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec]
     _ = 0 := by rw [← Matrix.mulVec_mulVec, hx, Matrix.mulVec_zero]
 
+/-- Zero right-hand side (`b = 0`) in Lemma 1: `(1 - γ • Q)⁻¹ *ᵥ 0 = 0` and uniqueness. -/
+theorem transPoisson_zero {Q : Matrix S S ℝ} (hlam : Matrix.perronRoot Q < 1)
+    {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) :
+    ((1 : Matrix S S ℝ) - γ • Q)⁻¹ *ᵥ (0 : S → ℝ) = 0 ∧
+      ∀ x : S → ℝ, ((1 : Matrix S S ℝ) - γ • Q) *ᵥ x = 0 ↔ x = 0 :=
+  transPoisson_zero_of_mul_perronRoot_lt_one hγ0 <|
+    (mul_le_mul_of_nonneg_right hγ1 (Matrix.perronRoot_nonneg Q)).trans_lt
+      (by simpa only [one_mul] using hlam)
+
 end TransientPageRank
 
-/-! ### 5. Lemma 1 errata witnesses and concrete `Fin 2` witness -/
+/-! ### 5. Boundary witnesses and concrete `Fin 2` witness -/
 
-section WitnessesAndErrata
+section WitnessesAndBoundaries
 
-/-- Erratum witness (`main.tex:765, 776`): `rewardRestartVec 0 ν = 0` is not a prob. vector. -/
+/-- Zero-reward boundary witness (`conference_final.tex:801, 814`): `rewardRestartVec 0 ν = 0` is
+not a probability vector. -/
 theorem not_isProbVec_rewardRestartVec_zero_qsd {S : Type*} [Fintype S] (Q : Matrix S S ℝ) :
     ¬ Matrix.IsProbVec (rewardRestartVec (0 : S → ℝ) (quasiStationaryDist Q)) := by
   intro hprob
@@ -576,8 +602,9 @@ theorem not_isProbVec_rewardRestartVec_zero_qsd {S : Type*} [Fintype S] (Q : Mat
     ext s; simp [rewardRestartVec_apply]
   have hsum := hprob.sum_eq_one; rw [hzero] at hsum; simp at hsum
 
-/-- Erratum witness (`main.tex:764–768`): `(1 : Matrix (Fin 1) (Fin 1) ℝ)` is row-substochastic
-and irreducible with `perronRoot = 1`, yet `1 - (1 : ℝ) • Q = 0` is singular. -/
+/-- Boundary witness (`conference_final.tex:802`): `(1 : Matrix (Fin 1) (Fin 1) ℝ)` is
+row-substochastic and irreducible with `perronRoot = 1`, so at `γ = 1` (`γ * perronRoot Q = 1`)
+the resolvent `1 - (1 : ℝ) • Q = 0` is singular. -/
 theorem not_isUnit_one_sub_one_smul_id_fin_one :
     let Q : Matrix (Fin 1) (Fin 1) ℝ := 1
     Q.IsRowSubstochastic ∧ Q.IsIrreducible ∧ Matrix.perronRoot Q = 1 ∧
@@ -593,9 +620,35 @@ theorem not_isUnit_one_sub_one_smul_id_fin_one :
   rw [one_smul, sub_self, Matrix.isUnit_iff_isUnit_det, Matrix.det_zero] at hu
   exact not_isUnit_zero hu
 
+/-- Stochastic boundary witness (`conference_final.tex:797–816`): when `Q = 1` on `Fin 1` has
+`Matrix.perronRoot Q = 1` and `γ = 1 / 2 < 1` (`γ * perronRoot Q = 1 / 2 < 1`),
+`transPoisson_eq_pageRankVector` applies directly and yields `((1 - (1/2) • Q)⁻¹ *ᵥ ![3]) = ![6]`.
+-/
+theorem transPoisson_eq_pageRankVector_stochastic_boundary :
+    let Q : Matrix (Fin 1) (Fin 1) ℝ := 1
+    let b : Fin 1 → ℝ := ![(3 : ℝ)]
+    Matrix.perronRoot Q = 1 ∧
+      ((1 : Matrix (Fin 1) (Fin 1) ℝ) - (1 / 2 : ℝ) • Q)⁻¹ *ᵥ b = ![(6 : ℝ)] := by
+  intro Q b
+  have hsub : Q.IsRowSubstochastic := Matrix.isRowSubstochastic_one
+  have hsto : Q ∈ Matrix.rowStochastic ℝ (Fin 1) :=
+    Matrix.mem_rowStochastic_iff_sum.mpr ⟨hsub.nonneg, fun i ↦ by fin_cases i; simp [Q]⟩
+  have hirr : Q.IsIrreducible :=
+    (Matrix.isIrreducible_iff_exists_pow_pos hsub.nonneg).mpr fun i j ↦
+      ⟨1, Nat.one_pos, by fin_cases i; fin_cases j; simp [Q]⟩
+  have hperron : Matrix.perronRoot Q = 1 := Matrix.perronRoot_eq_one_of_mem_rowStochastic hsto
+  have hlemma := transPoisson_eq_pageRankVector hsub hirr (γ := 1 / 2) (by norm_num)
+    (by norm_num) (by rw [hperron]; norm_num) (b := b) (fun s ↦ by fin_cases s; norm_num [b])
+    ⟨0, by norm_num [b]⟩
+  refine ⟨hperron, ?_⟩
+  have hsol : ((1 : Matrix (Fin 1) (Fin 1) ℝ) - (1 / 2 : ℝ) • Q) *ᵥ ![(6 : ℝ)] = b := by
+    ext i; fin_cases i; norm_num [Q, b, Matrix.mulVec, dotProduct]
+  exact (hlemma.2.2.2.2.2.2 ![(6 : ℝ)] hsol).symm
+
 /-- Asymmetric irreducible strictly row-substochastic `2 × 2` witness `[[3/8, 1/4], [1/16, 3/8]]`.
 -/
-@[expose] noncomputable def finTwoTransMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def finTwoTransMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![(3 / 8 : ℝ), 1 / 4], ![1 / 16, 3 / 8]]
 
 /-- Definitional formula for `finTwoTransMatrix`. -/
@@ -657,7 +710,7 @@ theorem finTwoTransMatrix_properties :
       isPageRankVector_iff]
     ext i; fin_cases i <;> norm_num [Matrix.vecMul, dotProduct, Fin.sum_univ_two, Qtilde]
   have hlemma := transPoisson_eq_pageRankVector hstrict.isRowSubstochastic hirr
-    (by rw [hperron]; norm_num) (γ := 1) zero_le_one le_rfl (b := ![(1 : ℝ), 2])
+    (γ := 1) zero_le_one le_rfl (by rw [hperron]; norm_num) (b := ![(1 : ℝ), 2])
     (fun s ↦ by fin_cases s <;> norm_num) ⟨0, by norm_num⟩
   have hx : ((1 : Matrix (Fin 2) (Fin 2) ℝ) - (1 : ℝ) • finTwoTransMatrix)⁻¹ *ᵥ ![(1 : ℝ), 2] =
       ![(3 : ℝ), 7 / 2] := by
@@ -666,6 +719,6 @@ theorem finTwoTransMatrix_properties :
     fin_cases s <;> norm_num [Fin.sum_univ_two, ν]
   exact ⟨hstrict, hirr, hperron, hqsd, hright, hdoob, hqstar, hx⟩
 
-end WitnessesAndErrata
+end WitnessesAndBoundaries
 
 end Papers.arxiv_2605_00532

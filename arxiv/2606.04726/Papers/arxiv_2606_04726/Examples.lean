@@ -13,9 +13,12 @@ module
 public import PaperLib.RingTheory.TwoSidedIdeal.Prime
 public import Mathlib.Algebra.Module.Opposite
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.RingTheory.Artinian.Ring
 public import Mathlib.RingTheory.Congruence.Defs
+public import Mathlib.RingTheory.Jacobson.Ideal
 public import Mathlib.RingTheory.TwoSidedIdeal.Kernel
 public import Mathlib.RingTheory.TwoSidedIdeal.Operations
+import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
 public import Papers.arxiv_2606_04726.Basic
 public import Papers.arxiv_2606_04726.TriangularMatrix
 public import Papers.arxiv_2606_04726.Corollaries
@@ -40,22 +43,23 @@ Lyubimtsev and Tuganbaev (`arXiv:2606.04726`); Example 4.5 and Remark 4.6 appear
   Example 4.3 (`K(ℤ, ℤ₄, 2ℤ)` is non-commutative and centrally essential).
 - `Papers.arxiv_2606_04726.isCentrallyEssential_cifc_triangular`:
   Remark 4.4 (`K(R, R/I, I)` is centrally essential whenever `I` is a central ideal and `R/I`
-  is commutative).
+  is commutative, for any nontrivial ring `R`).
 - `Papers.arxiv_2606_04726.example47Subring`,
   `Papers.arxiv_2606_04726.not_isCentrallyEssential_example47Subring`:
   Example 4.7 (`K(ℤ, ℤ, 2ℤ)` is not centrally essential even though `ℤ` is centrally essential).
 - `Papers.arxiv_2606_04726.idealToTwoSided`,
   `Papers.arxiv_2606_04726.isCentrallyEssential_uniserial_artinian_local`,
+  `Papers.arxiv_2606_04726.isCentrallyEssential_of_isArtinianRing_uniserial`,
   `Papers.arxiv_2606_04726.example48ZModSubring`,
   `Papers.arxiv_2606_04726.isCentrallyEssential_example48ZModSubring`,
   `Papers.arxiv_2606_04726.not_commRing_example48ZModSubring`,
   `Papers.arxiv_2606_04726.card_example48ZModSubring_two_three`:
-  Example 4.8 (general uniserial Artinian local ring `(R, J)` of nilpotence index `n ≥ 2` and
-  finite specialization `K(ℤ_{p^k}, pℤ_{p^k}, pℤ_{p^k})`, non-commutative for `k > 2` with
-  `128` elements at `p = 2, k = 3`).
+  Example 4.8 (general nilpotent-socle and Artinian uniserial local rings `(R, J)` and finite
+  specialization `K(ℤ_{p^k}, pℤ_{p^k}, pℤ_{p^k})`, non-commutative for `k > 2` with `128`
+  elements at `p = 2, k = 3`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_04726
 
@@ -182,6 +186,7 @@ theorem commRing_iff_exists_ne_bot_central_ideal_of_isDomain {R : Type*} [Ring R
 end Remarks41_42
 
 /-- View an ideal `J` of a commutative ring `R` as a `TwoSidedIdeal R`. -/
+@[expose, nolint defsWithUnderscore]
 def idealToTwoSided {R : Type*} [CommRing R] (J : Ideal R) : TwoSidedIdeal R :=
   TwoSidedIdeal.mk' J J.zero_mem (fun ha hb ↦ J.add_mem ha hb) (fun ha ↦ J.neg_mem ha)
     (fun {_ _} hb ↦ J.mul_mem_left _ hb) (fun {_ _} ha ↦ J.mul_mem_right _ ha)
@@ -196,7 +201,7 @@ theorem mem_idealToTwoSided_iff {R : Type*} [CommRing R] (J : Ideal R) (x : R) :
 section Example43
 
 /-- Canonical `ℤᵐᵒᵖ`-module structure on any `ℤ`-module `M`. -/
-@[instance_reducible, scoped instance]
+@[expose, instance_reducible, scoped instance, nolint defsWithUnderscore]
 def intOppositeModule (M : Type*) [AddCommGroup M] : Module ℤᵐᵒᵖ M where
   smul r m := MulOpposite.unop r • m
   one_smul m := one_zsmul m
@@ -227,6 +232,7 @@ theorem intOppositeSMulCommClass (M : Type*) [AddCommGroup M] :
     rw [← mul_zsmul, ← mul_zsmul, mul_comm]⟩
 
 /-- The subring `K = K(ℤ, ℤ₄, 2ℤ)` of `T(ℤ, ℤ₄)` from Example 4.3. -/
+@[nolint defsWithUnderscore]
 def example43Subring : Subring (UpperTriangular2 ℤ (ZMod 4)) :=
   triangularIdealSubring ℤ (ZMod 4) (TwoSidedIdeal.span {(2 : ℤ)})
 
@@ -310,7 +316,7 @@ end Example43
 section Remark44
 
 /-- Canonical left `R`-module structure on `I.ringCon.Quotient` via `I.ringCon.mk'`. -/
-@[instance_reducible, scoped instance]
+@[expose, instance_reducible, scoped instance, nolint defsWithUnderscore]
 def quotientLeftModule {R : Type*} [Ring R] (I : TwoSidedIdeal R) :
     Module R I.ringCon.Quotient where
   toSMul := I.ringCon.instSMulQuotient
@@ -328,7 +334,7 @@ def quotientLeftModule {R : Type*} [Ring R] (I : TwoSidedIdeal R) :
   zero_smul m := zero_mul m
 
 /-- Canonical right `R`-module (`Rᵐᵒᵖ`-module) structure on `I.ringCon.Quotient`. -/
-@[instance_reducible, scoped instance]
+@[expose, instance_reducible, scoped instance, nolint defsWithUnderscore]
 def quotientRightModule {R : Type*} [Ring R] (I : TwoSidedIdeal R) :
     Module Rᵐᵒᵖ I.ringCon.Quotient where
   smul r m := m * I.ringCon.mk' (MulOpposite.unop r)
@@ -355,68 +361,94 @@ theorem quotientSMulCommClass {R : Type*} [Ring R] (I : TwoSidedIdeal R) :
 
 attribute [local instance] quotientSMulCommClass
 
-/-- Remark 4.4: Let `R` be a ring and let `I` be a proper central two-sided ideal of `R` such
-that `R / I` (`I.ringCon.Quotient`) is commutative. Then `K(R, R / I, I)` is a centrally
-essential ring. -/
-theorem isCentrallyEssential_cifc_triangular {R : Type*} [Ring R] (I : TwoSidedIdeal R)
-    (hI_ne_top : I ≠ ⊤) (hI_cent : ∀ x ∈ I, x ∈ Subring.center R)
+/-- Remark 4.4: Let `R` be a ring (with nonzero identity) and let `I` be a central two-sided
+ideal of `R` such that `R / I` (`I.ringCon.Quotient`) is commutative. Then `K(R, R / I, I)` is a
+centrally essential ring. -/
+theorem isCentrallyEssential_cifc_triangular {R : Type*} [Ring R] [Nontrivial R]
+    (I : TwoSidedIdeal R) (hI_cent : ∀ x ∈ I, x ∈ Subring.center R)
     (hQ_comm : ∀ a b : I.ringCon.Quotient, a * b = b * a) :
     IsCentrallyEssential
       (@triangularIdealSubring R I.ringCon.Quotient _ _
         (quotientLeftModule I) (quotientRightModule I) (quotientSMulCommClass I) I) := by
-  let instComm : SMulCommClass R Rᵐᵒᵖ I.ringCon.Quotient := quotientSMulCommClass I
-  let instCent : IsCenterCentral R I.ringCon.Quotient :=
-    ⟨fun z _ m ↦ hQ_comm m (I.ringCon.mk' z)⟩
-  let instNontriv : Nontrivial I.ringCon.Quotient := by
-    refine ⟨⟨0, 1, fun h01 ↦ hI_ne_top ?_⟩⟩
-    rw [eq_top_iff]
-    intro r _
-    have h1 : I.ringCon.mk' 1 = 0 := h01.symm
-    have h1I : (1 : R) ∈ I := by
-      rw [← TwoSidedIdeal.ker_ringCon_mk' I, TwoSidedIdeal.mem_ker]
-      exact h1
-    simpa using I.mul_mem_left r 1 h1I
-  rw [isCentrallyEssential_triangularIdealSubring_iff]
-  have hN_top : centralAnnSubmodule R I.ringCon.Quotient I = ⊤ := by
-    refine Submodule.ext fun m ↦ ?_
-    simp only [mem_centralAnnSubmodule_iff, Submodule.mem_top, iff_true]
-    refine ⟨fun x hxI ↦ ?_, fun r ↦ hQ_comm m (I.ringCon.mk' r)⟩
-    change m * I.ringCon.mk' x = 0
-    have hx0 : I.ringCon.mk' x = 0 := by
+  by_cases hI_top : I = ⊤
+  · subst hI_top
+    have hcommR : ∀ a b : R, a * b = b * a :=
+      fun a b ↦ Subring.mem_center_iff.mp (hI_cent b (TwoSidedIdeal.mem_top R)) a
+    have hQ_sub : ∀ m : (⊤ : TwoSidedIdeal R).ringCon.Quotient, m = 0 := by
+      intro m
+      obtain ⟨r, rfl⟩ := (⊤ : TwoSidedIdeal R).ringCon.mk'_surjective m
       rw [← TwoSidedIdeal.mem_ker, TwoSidedIdeal.ker_ringCon_mk']
-      exact hxI
-    rw [hx0, mul_zero]
-  have hJ_eq : annRingTwoSidedIdeal R I.ringCon.Quotient I = I := by
-    ext r
-    rw [mem_annRingTwoSidedIdeal_iff, hN_top]
-    constructor
-    · intro hr
-      have h1 := hr 1 Submodule.mem_top
-      change I.ringCon.mk' r * (1 : I.ringCon.Quotient) = 0 at h1
-      rw [mul_one, ← TwoSidedIdeal.mem_ker, TwoSidedIdeal.ker_ringCon_mk'] at h1
-      exact h1
-    · intro hrI m _
-      change I.ringCon.mk' r * m = 0
-      have hr0 : I.ringCon.mk' r = 0 := by
+      exact TwoSidedIdeal.mem_top R
+    let K := @triangularIdealSubring R (⊤ : TwoSidedIdeal R).ringCon.Quotient _ _
+      (quotientLeftModule ⊤) (quotientRightModule ⊤) (quotientSMulCommClass ⊤) ⊤
+    have hK_nontriv : Nontrivial K := by
+      refine ⟨⟨0, 1, fun h01 ↦ ?_⟩⟩
+      have h10 : (0 : R) = 1 := congrArg (fun u : K ↦ u.1.fst) h01
+      exact zero_ne_one h10
+    have hK_comm : ∀ x y : K, x * y = y * x := by
+      intro x y
+      ext
+      · exact hcommR x.1.fst y.1.fst
+      · change x.1.fst • y.1.snd + MulOpposite.op y.1.thd • x.1.snd =
+          y.1.fst • x.1.snd + MulOpposite.op x.1.thd • y.1.snd
+        rw [hQ_sub x.1.snd, hQ_sub y.1.snd]
+        simp
+      · exact hcommR x.1.thd y.1.thd
+    refine ⟨hK_nontriv, fun a ha ↦ ⟨1, Subring.one_mem _, a, Subring.mem_center_iff.mpr
+      fun b ↦ hK_comm b a, one_ne_zero, ha, mul_one a⟩⟩
+  · let instComm : SMulCommClass R Rᵐᵒᵖ I.ringCon.Quotient := quotientSMulCommClass I
+    let instCent : IsCenterCentral R I.ringCon.Quotient :=
+      ⟨fun z _ m ↦ hQ_comm m (I.ringCon.mk' z)⟩
+    let instNontriv : Nontrivial I.ringCon.Quotient := by
+      refine ⟨⟨0, 1, fun h01 ↦ hI_top ?_⟩⟩
+      rw [eq_top_iff]
+      intro r _
+      have h1 : I.ringCon.mk' 1 = 0 := h01.symm
+      have h1I : (1 : R) ∈ I := by
+        rw [← TwoSidedIdeal.ker_ringCon_mk' I, TwoSidedIdeal.mem_ker]
+        exact h1
+      simpa using I.mul_mem_left r 1 h1I
+    rw [isCentrallyEssential_triangularIdealSubring_iff]
+    have hN_top : centralAnnSubmodule R I.ringCon.Quotient I = ⊤ := by
+      refine Submodule.ext fun m ↦ ?_
+      simp only [mem_centralAnnSubmodule_iff, Submodule.mem_top, iff_true]
+      refine ⟨fun x hxI ↦ ?_, fun r ↦ hQ_comm m (I.ringCon.mk' r)⟩
+      change m * I.ringCon.mk' x = 0
+      have hx0 : I.ringCon.mk' x = 0 := by
         rw [← TwoSidedIdeal.mem_ker, TwoSidedIdeal.ker_ringCon_mk']
-        exact hrI
-      rw [hr0, zero_mul]
-  have h1a : annIdealMod I.ringCon.Quotient I ⊓ centerSubmodule I = ⊤ := by
-    refine Submodule.ext fun x ↦ ?_
-    simp only [Submodule.mem_inf, mem_annIdealMod_iff, mem_centerSubmodule_iff,
-      Submodule.mem_top, iff_true]
-    refine ⟨fun m ↦ ?_, hI_cent x.1 x.2⟩
-    change I.ringCon.mk' x.1 * m = 0
-    have hx0 : I.ringCon.mk' x.1 = 0 := by
-      rw [← TwoSidedIdeal.mem_ker, TwoSidedIdeal.ker_ringCon_mk']
-      exact x.2
-    rw [hx0, zero_mul]
-  have h1b : annIdealCenter R I.ringCon.Quotient I = ⊤ := by
-    refine Submodule.ext fun j ↦ ?_
-    simp only [annIdealCenter_def, mem_centerSubmodule_iff, Submodule.mem_top, iff_true]
-    exact hI_cent (Subtype.val j) ((SetLike.ext_iff.mp hJ_eq (Subtype.val j)).mp j.2)
-  rw [h1a, h1b, hN_top]
-  exact ⟨isEssential_top, isEssential_top, isEssential_top⟩
+        exact hxI
+      rw [hx0, mul_zero]
+    have hJ_eq : annRingTwoSidedIdeal R I.ringCon.Quotient I = I := by
+      ext r
+      rw [mem_annRingTwoSidedIdeal_iff, hN_top]
+      constructor
+      · intro hr
+        have h1 := hr 1 Submodule.mem_top
+        change I.ringCon.mk' r * (1 : I.ringCon.Quotient) = 0 at h1
+        rw [mul_one, ← TwoSidedIdeal.mem_ker, TwoSidedIdeal.ker_ringCon_mk'] at h1
+        exact h1
+      · intro hrI m _
+        change I.ringCon.mk' r * m = 0
+        have hr0 : I.ringCon.mk' r = 0 := by
+          rw [← TwoSidedIdeal.mem_ker, TwoSidedIdeal.ker_ringCon_mk']
+          exact hrI
+        rw [hr0, zero_mul]
+    have h1a : annIdealMod I.ringCon.Quotient I ⊓ centerSubmodule I = ⊤ := by
+      refine Submodule.ext fun x ↦ ?_
+      simp only [Submodule.mem_inf, mem_annIdealMod_iff, mem_centerSubmodule_iff,
+        Submodule.mem_top, iff_true]
+      refine ⟨fun m ↦ ?_, hI_cent x.1 x.2⟩
+      change I.ringCon.mk' x.1 * m = 0
+      have hx0 : I.ringCon.mk' x.1 = 0 := by
+        rw [← TwoSidedIdeal.mem_ker, TwoSidedIdeal.ker_ringCon_mk']
+        exact x.2
+      rw [hx0, zero_mul]
+    have h1b : annIdealCenter R I.ringCon.Quotient I = ⊤ := by
+      refine Submodule.ext fun j ↦ ?_
+      simp only [annIdealCenter_def, mem_centerSubmodule_iff, Submodule.mem_top, iff_true]
+      exact hI_cent (Subtype.val j) ((SetLike.ext_iff.mp hJ_eq (Subtype.val j)).mp j.2)
+    rw [h1a, h1b, hN_top]
+    exact ⟨isEssential_top, isEssential_top, isEssential_top⟩
 
 end Remark44
 
@@ -425,6 +457,7 @@ end Remark44
 section Examples47_48
 
 /-- The subring `K = K(ℤ, ℤ, 2ℤ)` of `T(ℤ, ℤ)` from Example 4.7. -/
+@[nolint defsWithUnderscore]
 def example47Subring : Subring (UpperTriangular2 ℤ ℤ) :=
   triangularIdealSubring ℤ ℤ (TwoSidedIdeal.span {(2 : ℤ)})
 
@@ -503,12 +536,151 @@ theorem isCentrallyEssential_uniserial_artinian_local {R : Type*} [CommRing R]
       rw [hr, mul_comm]
       exact hval
 
+/-- Example 4.8 (Artinian uniserial local ring): Let `R` be a commutative Artinian uniserial ring
+with nontrivial Jacobson radical `J = Ring.jacobson R`. Then `R` is local, `J` is nilpotent of some
+index `n ≥ 2` with every nonzero ideal containing `J^{n-1}`, and `K(R, J, J)` is centrally
+essential. -/
+theorem isCentrallyEssential_of_isArtinianRing_uniserial {R : Type*} [CommRing R]
+    [IsArtinianRing R] (huniserial : ∀ A B : Ideal R, A ≤ B ∨ B ≤ A)
+    [Nontrivial (Ring.jacobson R)] :
+    IsCentrallyEssential
+      (triangularIdealSubring R (Ring.jacobson R) (idealToTwoSided (Ring.jacobson R))) := by
+  classical
+  set J : Ideal R := Ring.jacobson R
+  have hJ_ne : J ≠ ⊥ := by
+    intro hbot
+    obtain ⟨a, b, hab⟩ := exists_pair_ne J
+    apply hab
+    ext
+    have ha : a.1 = 0 := by simpa [J, hbot] using a.2
+    have hb : b.1 = 0 := by simpa [J, hbot] using b.2
+    exact ha.trans hb.symm
+  have hR_nontriv : Nontrivial R := by
+    by_contra hsub
+    rw [not_nontrivial_iff_subsingleton] at hsub
+    exact hJ_ne (Subsingleton.elim _ _)
+  have hloc : IsLocalRing R := by
+    apply IsLocalRing.of_unique_max_ideal
+    obtain ⟨M, hM_max, -⟩ := Ideal.exists_le_maximal (⊥ : Ideal R) bot_ne_top
+    refine ⟨M, hM_max, fun N hN_max ↦ ?_⟩
+    rcases huniserial M N with hMN | hNM
+    · exact (hM_max.eq_of_le hN_max.ne_top hMN).symm
+    · exact hN_max.eq_of_le hM_max.ne_top hNM
+  have hJ_max : J = IsLocalRing.maximalIdeal R := by
+    ext z
+    rw [Ring.mem_jacobson_iff, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
+    constructor
+    · intro hz hunit
+      obtain ⟨u, rfl⟩ := hunit
+      have h0 := hz (-(u⁻¹ : Rˣ) : R)
+      rw [mul_neg, Units.mul_inv, neg_add_cancel] at h0
+      exact not_isUnit_zero h0
+    · intro hz y
+      by_contra hnu
+      rw [← mem_nonunits_iff, ← IsLocalRing.mem_maximalIdeal] at hnu
+      have hyz : z * y ∈ IsLocalRing.maximalIdeal R :=
+        (IsLocalRing.maximalIdeal R).mul_mem_right y hz
+      have h1 : (1 : R) ∈ IsLocalRing.maximalIdeal R := by
+        have hsub := (IsLocalRing.maximalIdeal R).sub_mem hnu hyz
+        simp only [add_sub_cancel_left] at hsub
+        exact hsub
+      exact (IsLocalRing.maximalIdeal.isMaximal R).ne_top
+        (Ideal.eq_top_of_isUnit_mem _ h1 isUnit_one)
+  obtain ⟨m, hm⟩ := IsArtinianRing.isNilpotent_jacobson R
+  have hex : ∃ k : ℕ, J ^ k = ⊥ := ⟨m, hm⟩
+  let n := Nat.find hex
+  have hn_spec : J ^ n = ⊥ := Nat.find_spec hex
+  have hn_min : ∀ k < n, J ^ k ≠ ⊥ := fun k hk ↦ Nat.find_min hex hk
+  have hn0 : n ≠ 0 := by
+    intro h0
+    have hpow := hn_spec
+    rw [h0, pow_zero, Ideal.one_eq_top] at hpow
+    exact top_ne_bot hpow
+  have hn1 : n ≠ 1 := by
+    intro h1
+    have hpow := hn_spec
+    rw [h1, pow_one] at hpow
+    exact hJ_ne hpow
+  have hn2 : 2 ≤ n := by omega
+  have hn1_ne : J ^ (n - 1) ≠ ⊥ := hn_min (n - 1) (by omega)
+  have hJ_ne_sq : J ≠ J ^ 2 := by
+    intro hsq
+    have hpow : ∀ k ≥ 1, J ^ k = J := by
+      intro k hk
+      induction k, hk using Nat.le_induction with
+      | base => simp
+      | succ k _ ih => rw [pow_succ, ih, ← sq, ← hsq]
+    have hpow_n := hpow n (by omega)
+    rw [hn_spec] at hpow_n
+    exact hJ_ne hpow_n.symm
+  have hJ2_le : J ^ 2 ≤ J := by
+    rw [sq]
+    exact Ideal.mul_le_right
+  have hx_ex : ∃ x ∈ J, x ∉ J ^ 2 := by
+    by_contra h
+    push Not at h
+    exact hJ_ne_sq (le_antisymm h hJ2_le)
+  obtain ⟨x, hxJ, hxJ2⟩ := hx_ex
+  have hJ_span : J = Ideal.span {x} := by
+    apply le_antisymm
+    · intro y hyJ
+      rcases huniserial (Ideal.span {x}) (Ideal.span {y}) with hxy | hyx
+      · obtain ⟨r, hr⟩ :=
+          Ideal.mem_span_singleton.mp (hxy (Ideal.subset_span (Set.mem_singleton x)))
+        by_cases hrJ : r ∈ J
+        · exfalso
+          apply hxJ2
+          rw [hr, sq]
+          exact Ideal.mul_mem_mul hyJ hrJ
+        · have hr_unit : IsUnit r := by
+            rw [hJ_max] at hrJ
+            exact IsLocalRing.notMem_maximalIdeal.mp hrJ
+          obtain ⟨u, rfl⟩ := hr_unit
+          have hy_eq : y = x * (u⁻¹ : Rˣ) := by
+            rw [hr, mul_assoc, Units.mul_inv, mul_one]
+          rw [hy_eq]
+          exact Ideal.mul_mem_right _ _ (Ideal.subset_span (Set.mem_singleton x))
+      · exact hyx (Ideal.subset_span (Set.mem_singleton y))
+    · exact Ideal.span_le.mpr (Set.singleton_subset_iff.mpr hxJ)
+  have hJpow : ∀ k : ℕ, J ^ k = Ideal.span {x ^ k} := fun k ↦ by
+    rw [hJ_span, Ideal.span_singleton_pow]
+  refine isCentrallyEssential_uniserial_artinian_local J n hn2 hn_spec hn1_ne fun L hL ↦ ?_
+  rcases huniserial L (J ^ (n - 1)) with hLJ | hJL
+  · obtain ⟨y, hyL, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hL
+    have hyJ : y ∈ Ideal.span {x ^ (n - 1)} := by
+      rw [← hJpow]
+      exact hLJ hyL
+    obtain ⟨r, hr⟩ := Ideal.mem_span_singleton.mp hyJ
+    have hrJ : r ∉ J := by
+      intro hrJ
+      rw [hJ_span, Ideal.mem_span_singleton] at hrJ
+      obtain ⟨s, rfl⟩ := hrJ
+      apply hy0
+      have hxn : x ^ n ∈ J ^ n := by
+        rw [hJpow]
+        exact Ideal.subset_span (Set.mem_singleton _)
+      rw [hn_spec, Submodule.mem_bot] at hxn
+      have hxmul : x ^ (n - 1) * x = x ^ n := by
+        rw [← pow_succ, Nat.sub_add_cancel (by omega)]
+      rw [hr, ← mul_assoc, hxmul, hxn, zero_mul]
+    have hr_unit : IsUnit r := by
+      rw [hJ_max] at hrJ
+      exact IsLocalRing.notMem_maximalIdeal.mp hrJ
+    obtain ⟨u, rfl⟩ := hr_unit
+    have hxpow : x ^ (n - 1) = y * (u⁻¹ : Rˣ) := by
+      rw [hr, mul_assoc, Units.mul_inv, mul_one]
+    rw [hJpow, Ideal.span_singleton_le_iff_mem, hxpow]
+    exact L.mul_mem_right _ hyL
+  · exact hJL
+
 /-- The principal ideal `(p)` in `ℤ_{p^k}` from Example 4.8. -/
+@[nolint defsWithUnderscore]
 def example48Ideal (p k : ℕ) : Ideal (ZMod (p ^ k)) :=
   Ideal.span {(p : ZMod (p ^ k))}
 
 /-- The finite subring `K(ℤ_{p^k}, pℤ_{p^k}, pℤ_{p^k})` of `T(ℤ_{p^k}, pℤ_{p^k})` from
 Example 4.8. -/
+@[nolint defsWithUnderscore]
 def example48ZModSubring (p k : ℕ) :
     Subring (UpperTriangular2 (ZMod (p ^ k)) (example48Ideal p k)) :=
   triangularIdealSubring (ZMod (p ^ k)) (example48Ideal p k)

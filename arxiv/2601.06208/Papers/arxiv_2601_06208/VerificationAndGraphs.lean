@@ -14,31 +14,31 @@ public import Papers.arxiv_2601_06208.TwoPowExtension
 public import Papers.arxiv_2601_06208.StoppingTimeFormulas
 
 /-!
-# Verification Algorithms, Backward Mapping, Inverse Graphs, and Errata Witnesses
+# Verification Algorithms, Backward Mapping, Inverse Graphs, and Discrepancy Witnesses
 
 This module formalizes Section 4 of Abderrahman Bouhamidi,
 *"An Extension of the Collatz Conjecture modulo $2^p+2^q$"* (`arXiv:2601.06208v1`), together with
-formal counterexample witnesses for the compiled-source discrepancies recorded in
+formal counterexample and boundary witnesses for the compiled-source discrepancies recorded in
 `README.md#formalization-notes`:
 
-1. **Bounded verification algorithm (Subsection 4.1, Algorithm 1 `\label{Algo_T}`)**:
+1. **Bounded verification algorithm (Subsection 4.1, Algorithm 1, lines 692–746)**:
    `targetCycleMinimaSet`, `verifyTwoPowSumBounded`, `verifyTwoPowSumRangeBounded`, soundness
    `verifyTwoPowSumBounded_sound`, non-termination contrapositive
    `verifyTwoPowSumBounded_eq_false_of_not_reaches`, and maximum stopping time
-   `maxTotalStoppingTime` ($M_\infty(p)$, Table 1 `\label{TableStoppingTime}`).
+   `maxTotalStoppingTime` ($M_\infty(p)$, Table 1, lines 754–785).
 2. **Strict-descent convergence criterion (Subsection 4.1, lines 801–812)**:
    `CollatzTriplet.exists_mem_of_strict_descent`,
    `CollatzTriplet.isStronglyAdmissible_of_strict_descent`, and
    `modTenTripletConjecture_of_strict_descent` for $(p, q) = (3, 1)$.
-3. **Backward mapping and inverse graphs (Subsection 4.2, Algorithm 2 `\label{BackwardMap}`)**:
+3. **Backward mapping and inverse graphs (Subsection 4.2, Algorithm 2, lines 877–913)**:
    `CollatzTriplet.backwardStep`, exact soundness and completeness
    `CollatzTriplet.mem_backwardStep_iff`, `CollatzTriplet.BackwardEdge`,
    `CollatzTriplet.backwardOrbit`, and
    `CollatzTriplet.isStronglyAdmissible_iff_forall_mem_backwardOrbit`.
-4. **Compiled-source discrepancy counterexamples (`README.md#formalization-notes`)**:
-   explicit formal witnesses disproving the inaccurate boundary claims in
-   `\label{CdtCollatztriplet}`, Example 2.1, Conjecture 2.1(2)(b), Example 2.2(4), and
-   Theorems 3.1–3.3 without early-hit guards.
+4. **Compiled-source discrepancy witnesses (`README.md#formalization-notes`)**:
+   explicit formal witnesses covering Eq. (5), Example 2.1, Conjecture 2.1(2)(b), Example 2.2(4),
+   early-hit and positivity guards in Theorems 3.1–3.3, non-vacuity of `MapsPosToPos` at
+   $\kappa_0 = -1$, and the $k = 0$ domain boundary in Theorem 3.3.
 
 ## Main declarations
 
@@ -52,30 +52,32 @@ formal counterexample witnesses for the compiled-source discrepancies recorded i
   `CollatzTriplet.isStronglyAdmissible_iff_forall_mem_backwardOrbit`.
 - `erratum1_counterexample`, `erratum2_counterexample`, `erratum3_counterexample`,
   `erratum4_counterexample`, `erratum5_theorem3_1_counterexample`,
-  `erratum5_theorem3_2_counterexample`, `erratum5_theorem3_3_counterexample`.
+  `erratum5_theorem3_2_counterexample`, `erratum5_theorem3_3_counterexample`,
+  `theorem3_1_without_mapsPosToPos_counterexample`, `mapsPosToPos_neg_one_witness`,
+  `theorem3_3_k0_domain_witness`.
 
 ## Source correspondence
 
 - `Bouhamidi_ArXiv.tex` (`arXiv:2601.06208v1`, Section 4):
-  - Algorithm 1 (`\label{Algo_T}`, lines 692–746): `targetCycleMinimaSet`,
+  - Algorithm 1 (lines 692–746): `targetCycleMinimaSet`,
     `verifyTwoPowSumBounded`, `verifyTwoPowSumRangeBounded`, `verifyTwoPowSumBounded_sound`.
-  - Maximum stopping time $M_\infty(p)$ (lines 754–785, Table 1 `\label{TableStoppingTime}`):
+  - Maximum stopping time $M_\infty(p)$ (lines 754–785, Table 1):
     `maxTotalStoppingTime`.
   - Descent criterion for $(p, q) = (3, 1)$ (lines 801–812):
     `CollatzTriplet.exists_mem_of_strict_descent`, `modTenTripletConjecture_of_strict_descent`.
-  - Algorithm 2 (`\label{BackwardMap}`, lines 877–913): `CollatzTriplet.backwardStep`,
+  - Algorithm 2 (lines 877–913): `CollatzTriplet.backwardStep`,
     `CollatzTriplet.mem_backwardStep_iff`, `CollatzTriplet.BackwardEdge`,
     `CollatzTriplet.backwardOrbit`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_06208
 
 /-! ### 1. Algorithm 1: Bounded Verification of Conjecture 2.1 -/
 
 /-- The candidate set $S_{p,q}$ of cycle minima tested in Algorithm 1. -/
-def targetCycleMinimaSet (p q : ℕ) : Finset ℕ :=
+@[expose] def targetCycleMinimaSet (p q : ℕ) : Finset ℕ :=
   match p, q with
   | 1, 0 => {2, 14}
   | 2, 1 => {2, 74}
@@ -141,11 +143,11 @@ private lemma allGeStepChunks_spec (f : ℕ → ℕ) (ω : ℕ) :
       simp at h
 
 private lemma forall_le_exceptionalCycle_7_0 :
-    ∀ x ∈ exceptionalCycle_7_0, 3027584 ≤ x := by
+    ∀ x ∈ exceptionalCycle70, 3027584 ≤ x := by
   have hchunks :
-      allGeStepChunks step7_0 3027584 (List.replicate 21 30) 3027584 = some 3027584 := by
+      allGeStepChunks step70 3027584 (List.replicate 21 30) 3027584 = some 3027584 := by
     decide
-  have hall := allGeStepChunks_spec step7_0 3027584 (List.replicate 21 30) 3027584 3027584 hchunks
+  have hall := allGeStepChunks_spec step70 3027584 (List.replicate 21 30) 3027584 3027584 hchunks
   intro x hx
   rw [exceptionalCycle_7_0_def, iterateList_eq_map_range] at hx
   rcases List.mem_map.mp hx with ⟨j, hj, rfl⟩
@@ -200,7 +202,7 @@ theorem targetCycleMinimaSet_subset_cycleMinima (p q : ℕ) (hpq : q ≤ p) :
     exact htriv
 
 /-- Bounded-fuel reachability check testing whether `m` enters `S` within `fuel` steps of `f`. -/
-def hitsWithinFuel (f : ℕ → ℕ) (S : Finset ℕ) : ℕ → ℕ → Bool
+@[expose] def hitsWithinFuel (f : ℕ → ℕ) (S : Finset ℕ) : ℕ → ℕ → Bool
   | 0, m => m ∈ S
   | fuel + 1, m => (m ∈ S) || hitsWithinFuel f S fuel (f m)
 
@@ -220,13 +222,13 @@ private lemma hitsWithinFuel_spec (f : ℕ → ℕ) (S : Finset ℕ) :
 
 /-- Fuel-bounded inner loop of Algorithm 1 testing all $1 \le n \le n_{\max}$
 for a given pair $(p, q)$. -/
-def verifyTwoPowSumBounded (p q n_max fuel : ℕ) : Bool :=
+@[expose] def verifyTwoPowSumBounded (p q n_max fuel : ℕ) : Bool :=
   ((List.range n_max).map (· + 1)).all fun n ↦
     hitsWithinFuel (twoPowSumStep p q) (targetCycleMinimaSet p q) fuel n
 
 /-- Fuel-bounded outer loop of Algorithm 1 over $0 \le q \le p \le p_{\max}$ and
 $1 \le n \le n_{\max}$. -/
-def verifyTwoPowSumRangeBounded (p_max n_max fuel : ℕ) : Bool :=
+@[expose] def verifyTwoPowSumRangeBounded (p_max n_max fuel : ℕ) : Bool :=
   (List.range (p_max + 1)).all fun p ↦
     (List.range (p + 1)).all fun q ↦ verifyTwoPowSumBounded p q n_max fuel
 
@@ -254,8 +256,8 @@ theorem verifyTwoPowSumBounded_eq_false_of_not_reaches {p q n_max n : ℕ}
   exact hnot k hhit
 
 /-- Maximum total stopping time $M_\infty(p) := \max_{1 \le n \le n_{\max},\, 0 \le q \le p}
-\sigma_\infty(n)$ from Subsection 4.1 (Table 1 `\label{TableStoppingTime}`). -/
-noncomputable def maxTotalStoppingTime (p n_max : ℕ) : WithTop ℕ :=
+\sigma_\infty(n)$ from Subsection 4.1 (`Bouhamidi_ArXiv.tex:754-785`, Table 1). -/
+@[expose] noncomputable def maxTotalStoppingTime (p n_max : ℕ) : WithTop ℕ :=
   (Finset.Icc 1 n_max).sup fun n ↦
     (Finset.attach (Finset.Icc 0 p)).sup fun ⟨q, hq⟩ ↦
       (twoPowSumTriplet p q (Finset.mem_Icc.mp hq).2).totalStoppingTime n
@@ -367,8 +369,8 @@ theorem modTenTripletConjecture_of_strict_descent
 namespace CollatzTriplet
 
 /-- The backward mapping $T^{-1}(n) = \{m \in \mathbb{N}_{\ge 1} : T(m) = n\}$ computed by
-Algorithm 2 (`\label{BackwardMap}`, lines 877–899). -/
-def backwardStep (t : CollatzTriplet) (n : ℕ) : Finset ℕ :=
+Algorithm 2 (`Bouhamidi_ArXiv.tex:877-899`). -/
+@[expose] def backwardStep (t : CollatzTriplet) (n : ℕ) : Finset ℕ :=
   insert (t.d * n)
     ((Finset.Icc 1 (t.d - 1)).biUnion fun r ↦
       let R : ℤ := if t.κ₀ = 1 then (r : ℤ) else (t.d : ℤ) - (r : ℤ)
@@ -397,11 +399,11 @@ private lemma κ₀_mul_emod_eq_of_mod_eq (t : CollatzTriplet) {m r : ℕ}
     rw [heq, Int.mul_add_emod_self_left]
     exact Int.emod_eq_of_lt (by omega) (by omega)
 
-/-- Exactness of Algorithm 2 (`\label{BackwardMap}`, line 906): for every `MapsPosToPos` triplet
-$t$ and all positive integers $n \ge 1$ and $m \ge 1$,
+/-- Exactness of Algorithm 2 (`Bouhamidi_ArXiv.tex:877-906`): for every `CollatzTriplet` $t$
+and all positive integers $n \ge 1$ and $m \ge 1$,
 $$m \in t.\mathrm{backwardStep}(n) \iff T(m) = n.$$ -/
-theorem mem_backwardStep_iff (t : CollatzTriplet) (hpos : t.MapsPosToPos)
-    {n m : ℕ} (_hn : 1 ≤ n) (hm : 1 ≤ m) :
+theorem mem_backwardStep_iff (t : CollatzTriplet)
+    {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) :
     m ∈ t.backwardStep n ↔ t.step m = n := by
   simp only [backwardStep, Finset.mem_insert, Finset.mem_biUnion, Finset.mem_Icc]
   constructor
@@ -424,7 +426,6 @@ theorem mem_backwardStep_iff (t : CollatzTriplet) (hpos : t.MapsPosToPos)
           have h0 := Nat.mod_eq_zero_of_dvd hdvd
           omega
         have hrem := t.κ₀_mul_emod_eq_of_mod_eq hr1 hr2 hmod_r
-        have hmul_step := t.d_mul_step_of_not_dvd_of_mapsPosToPos hpos hm hnd
         have hm_cast :
             (m : ℤ) =
               ((t.d : ℤ) * (n : ℤ) -
@@ -437,6 +438,13 @@ theorem mem_backwardStep_iff (t : CollatzTriplet) (hpos : t.MapsPosToPos)
                 t.β * (if t.κ₀ = 1 then (r : ℤ) else (t.d : ℤ) - (r : ℤ)) := by
           rw [hm_cast]
           exact Int.mul_ediv_cancel' hdvd_α
+        have hdn_nonneg : (0 : ℤ) ≤ (t.d : ℤ) * (n : ℤ) :=
+          mul_nonneg (Nat.cast_nonneg t.d) (Nat.cast_nonneg n)
+        have hnum_nonneg :
+            0 ≤ (t.α : ℤ) * (m : ℤ) + t.β * ((t.κ₀ * (m : ℤ)) % (t.d : ℤ)) := by
+          rw [hrem]
+          linarith
+        have hmul_step := t.d_mul_step_of_not_dvd hnd hnum_nonneg
         have hd_mul_eq : (t.d : ℤ) * (t.step m : ℤ) = (t.d : ℤ) * (n : ℤ) := by
           rw [hmul_step, hrem]
           linarith
@@ -456,7 +464,23 @@ theorem mem_backwardStep_iff (t : CollatzTriplet) (hpos : t.MapsPosToPos)
       have hr2 : m % t.d ≤ t.d - 1 := by omega
       refine ⟨m % t.d, ⟨hr1, hr2⟩, ?_⟩
       have hrem := t.κ₀_mul_emod_eq_of_mod_eq hr1 hr2 rfl
-      have hmul_step := t.d_mul_step_of_not_dvd_of_mapsPosToPos hpos hm hd
+      have hstep_pos : 1 ≤ t.step m := hstep ▸ hn
+      rw [t.step_of_not_dvd hd] at hstep_pos
+      have hdiv_pos :
+          0 < ((t.α : ℤ) * (m : ℤ) + t.β * ((t.κ₀ * (m : ℤ)) % (t.d : ℤ))) / (t.d : ℤ) := by
+        by_contra! hle
+        have h0 :
+            (((t.α : ℤ) * (m : ℤ) +
+              t.β * ((t.κ₀ * (m : ℤ)) % (t.d : ℤ))) / (t.d : ℤ)).toNat = 0 :=
+          Int.toNat_of_nonpos hle
+        omega
+      have hd_pos : (0 : ℤ) < t.d := Nat.cast_pos.mpr t.d_pos
+      have hnum_nonneg :
+          0 ≤ (t.α : ℤ) * (m : ℤ) + t.β * ((t.κ₀ * (m : ℤ)) % (t.d : ℤ)) := by
+        have hle := Int.ediv_mul_le
+          ((t.α : ℤ) * (m : ℤ) + t.β * ((t.κ₀ * (m : ℤ)) % (t.d : ℤ))) (ne_of_gt hd_pos)
+        nlinarith
+      have hmul_step := t.d_mul_step_of_not_dvd hd hnum_nonneg
       rw [hstep, hrem] at hmul_step
       have hm_num_eq :
           (t.d : ℤ) * (n : ℤ) -
@@ -490,24 +514,23 @@ theorem mem_backwardStep_iff (t : CollatzTriplet) (hpos : t.MapsPosToPos)
 
 /-- Directed edge relation $m \to n$ of the inverse graph from Subsection 4.2 (line 907):
 $m, n \ge 1$ and $T(m) = n$ (equivalently $m \in t.\mathrm{backwardStep}(n)$). -/
-def BackwardEdge (t : CollatzTriplet) (m n : ℕ) : Prop :=
+@[expose] def BackwardEdge (t : CollatzTriplet) (m n : ℕ) : Prop :=
   1 ≤ m ∧ 1 ≤ n ∧ t.step m = n
 
-/-- Edge equivalence with Algorithm 2: for a `MapsPosToPos` triplet, $m \to n$ is a directed edge
-of the inverse graph iff $1 \le m$, $1 \le n$, and $m \in t.\mathrm{backwardStep}(n)$. -/
-theorem backwardEdge_iff_mem_backwardStep (t : CollatzTriplet) (hpos : t.MapsPosToPos)
-    (m n : ℕ) :
+/-- Edge equivalence with Algorithm 2: for every `CollatzTriplet` $t$, $m \to n$ is a directed
+edge of the inverse graph iff $1 \le m$, $1 \le n$, and $m \in t.\mathrm{backwardStep}(n)$. -/
+theorem backwardEdge_iff_mem_backwardStep (t : CollatzTriplet) (m n : ℕ) :
     t.BackwardEdge m n ↔ 1 ≤ m ∧ 1 ≤ n ∧ m ∈ t.backwardStep n := by
   unfold BackwardEdge
   constructor
   · rintro ⟨hm, hn, hstep⟩
-    exact ⟨hm, hn, (t.mem_backwardStep_iff hpos hn hm).mpr hstep⟩
+    exact ⟨hm, hn, (t.mem_backwardStep_iff hn hm).mpr hstep⟩
   · rintro ⟨hm, hn, hmem⟩
-    exact ⟨hm, hn, (t.mem_backwardStep_iff hpos hn hm).mp hmem⟩
+    exact ⟨hm, hn, (t.mem_backwardStep_iff hn hm).mp hmem⟩
 
 /-- The backward orbit of a target set $S \subseteq \mathbb{N}$ under $T$: all $m \in \mathbb{N}$
 from which $S$ is reachable via a directed path in the inverse graph (Subsection 4.2, line 906). -/
-def backwardOrbit (t : CollatzTriplet) (S : Set ℕ) : Set ℕ :=
+@[expose] def backwardOrbit (t : CollatzTriplet) (S : Set ℕ) : Set ℕ :=
   {m : ℕ | ∃ k : ℕ, t.step^[k] m ∈ S}
 
 private lemma exists_periodic_segment_of_bddAbove (t : CollatzTriplet) (n₀ : ℕ)
@@ -642,25 +665,27 @@ theorem backwardStep_examples :
       modTenTriplet.backwardStep 40 = ({400, 32, 28} : Finset ℕ) := by
   decide
 
-/-! ### 4. Compiled-Source Discrepancy Counterexamples (`README.md#formalization-notes`) -/
+/-! ### 4. Compiled-Source Discrepancy Witnesses (`README.md#formalization-notes`) -/
 
-/-- Erratum 1: $(d, \alpha, \beta)_{\kappa_0} = (3, 4, -2)_{-1}$
-satisfies $\alpha + \kappa_0 \beta > (\kappa_0 - 1)/2$ and $d \mid (\alpha + \kappa_0 \beta)$,
-yet $T(1) = 0 \notin \{1, 2, 3, \ldots\}$. -/
+/-- Discrepancy Note 1 (`Bouhamidi_ArXiv.tex:177-180`, Eq. (5)): $(d, \alpha, \beta)_{\kappa_0} =
+(3, 4, -2)_{-1}$ satisfies $\alpha + \kappa_0 \beta > (\kappa_0 - 1)/2$ and
+$d \mid (\alpha + \kappa_0 \beta)$, yet $T(1) = 0 \notin \{1, 2, 3, \ldots\}$. -/
 theorem erratum1_counterexample :
     ∃ t : CollatzTriplet, t.d = 3 ∧ t.α = 4 ∧ t.β = -2 ∧ t.κ₀ = -1 ∧ t.step 1 = 0 := by
   refine ⟨⟨3, 4, -2, -1, by decide, by decide, by decide, by decide, Or.inr rfl,
     by decide, by decide⟩, rfl, rfl, rfl, rfl, ?_⟩
   decide
 
-/-- Erratum 2 (Example 2.1): for $(12, 14, 10)_+$, $T(22) = 34 \neq 4$, so
-$\{4, 8, 16, 22\}$ has cardinality $4 \neq 6$ and is not closed under $T$. -/
+/-- Discrepancy Note 2 (`Bouhamidi_ArXiv.tex:268`, Example 2.1): for $(12, 14, 10)_+$,
+$T(22) = 34 \neq 4$, so $\{4, 8, 16, 22\}$ has cardinality $4 \neq 6$ and is not closed
+under $T$. -/
 theorem erratum2_counterexample :
-    triplet_12_14_10.step 22 = 34 ∧ ({4, 8, 16, 22} : Finset ℕ).card = 4 := by
+    triplet121410.step 22 = 34 ∧ ({4, 8, 16, 22} : Finset ℕ).card = 4 := by
   decide
 
-/-- Erratum 3 (Conjecture 2.1(2)(b)): for $(p, q) = (5, 2)$, $(2^p + 2^q, 2^p + 2^{q+1}, 2^p)_+ =
-(36, 40, 32)_+$, whereas $(36, 40, 30)_+$ fails $36 \mid (40 + 30)$. -/
+/-- Discrepancy Note 3 (`Bouhamidi_ArXiv.tex:324-325`, Conjecture 2.1(2)(b)): for
+$(p, q) = (5, 2)$, $(2^p + 2^q, 2^p + 2^{q+1}, 2^p)_+ = (36, 40, 32)_+$, whereas $(36, 40, 30)_+$
+fails $36 \mid (40 + 30)$. -/
 theorem erratum3_counterexample :
     (twoPowSumTriplet 5 2 (by decide)).d = 36 ∧
       (twoPowSumTriplet 5 2 (by decide)).α = 40 ∧
@@ -668,14 +693,15 @@ theorem erratum3_counterexample :
       ¬ ((36 : ℤ) ∣ (40 + 30)) := by
   decide
 
-/-- Erratum 4 (Example 2.2(4)): for $(p, q) = (25, 0)$, $2^{25} = 33554432 \neq 33445532$. -/
+/-- Discrepancy Note 4 (`Bouhamidi_ArXiv.tex:421`, Example 2.2(4)): for $(p, q) = (25, 0)$,
+$2^{25} = 33554432 \neq 33445532$. -/
 theorem erratum4_counterexample :
     (twoPowSumTriplet 25 0 (by decide)).d = 33554433 ∧
       (twoPowSumTriplet 25 0 (by decide)).α = 33554434 ∧
       (twoPowSumTriplet 25 0 (by decide)).β = 33554432 := by
   decide
 
-/-- Erratum 5a: for $(3, 4, 2)_+$,
+/-- Discrepancy Note 5a (`Bouhamidi_ArXiv.tex:547-549`, Theorem 3.1 Eq. (20)): for $(3, 4, 2)_+$,
 $14 = 4 \cdot 3^1 + 2 \in \mathrm{cycleMinima}$ gives $\sigma_\infty(14) = 0$, whereas
 $\sigma_\infty(\alpha^{s_1(2)} \cdot 4 + T(2)) + 1 = \sigma_\infty(20) + 1 \neq 0$. -/
 theorem erratum5_theorem3_1_counterexample :
@@ -696,7 +722,7 @@ theorem erratum5_theorem3_1_counterexample :
     intro hcontra
     cases hcontra
 
-/-- Erratum 5b: for
+/-- Discrepancy Note 5b (`Bouhamidi_ArXiv.tex:588-593`, Theorem 3.2 Eq. (22)): for
 $(3, 5, 4)_+$ ($\alpha + \kappa_0 \beta = 9 = 3^2$, $\nu_0 = 2$),
 $16 = 5 \cdot 3^1 + 1 \in \mathrm{cycleMinima}$ gives $\sigma_\infty(16) = 0$, refuting
 $\sigma_\infty(5 \cdot 3^1 + 1) = \sigma_\infty(28) + 1$. -/
@@ -733,7 +759,7 @@ theorem erratum5_theorem3_2_counterexample :
     intro hcontra
     cases hcontra
 
-/-- Erratum 5c: for
+/-- Discrepancy Note 5c (`Bouhamidi_ArXiv.tex:638-640`, Theorem 3.3 Eq. (26)): for
 $(2, 3, -1)_+$ ($\alpha = d + 1$, $\beta = -\kappa_0$),
 $5 = 2 \cdot 2^1 + 1 \in \mathrm{cycleMinima}$ gives $\sigma_\infty(5) = 0$, refuting
 $\sigma_\infty(2 \cdot 2^1 + 1) = \sigma_\infty(7) + 1$. -/
@@ -767,5 +793,41 @@ theorem erratum5_theorem3_3_counterexample :
   | coe m =>
     intro hcontra
     cases hcontra
+
+/-- Witness showing that Theorem 3.1 Eq. (18) (`Bouhamidi_ArXiv.tex:539-541`) fails without
+`MapsPosToPos`: $(3, 4, -5)_{-1}$ satisfies Eq. (5) ($4 + (-1)(-5) = 9 > -1$ and $3 \mid 9$), yet
+$T(1 \cdot 3^1 + 1) = T(4) = 2 \neq 4 \cdot 1 \cdot 3^0 + T(1) = 4$. -/
+theorem theorem3_1_without_mapsPosToPos_counterexample :
+    ∃ t : CollatzTriplet, ¬ t.MapsPosToPos ∧
+      t.step (1 * t.d ^ 1 + 1) ≠ t.α ^ t.nonDivIndicator 1 * 1 * t.d ^ (1 - 1) + t.step 1 := by
+  let t : CollatzTriplet :=
+    ⟨3, 4, -5, -1, by decide, by decide, by decide, by decide, Or.inr rfl, by decide, by decide⟩
+  refine ⟨t, ?_, by decide⟩
+  intro hpos
+  have h1 : 1 ≤ t.step 1 := hpos 1 le_rfl
+  have h0 : t.step 1 = 0 := by decide
+  omega
+
+/-- Non-vacuity witness for `CollatzTriplet.MapsPosToPos` with $\kappa_0 = -1$:
+$(3, 4, 1)_{-1}$ satisfies `t.MapsPosToPos`, $\kappa_0 = -1$, $\alpha = d + 1$, and
+$\beta = -\kappa_0$. -/
+theorem mapsPosToPos_neg_one_witness :
+    ∃ t : CollatzTriplet, t.MapsPosToPos ∧ t.κ₀ = -1 ∧ t.α = t.d + 1 ∧ t.β = -t.κ₀ := by
+  let t : CollatzTriplet :=
+    ⟨3, 4, 1, -1, by decide, by decide, by decide, by decide, Or.inr rfl, by decide, by decide⟩
+  exact ⟨t, t.mapsPosToPos_of_d_add_one rfl rfl, rfl, rfl, rfl⟩
+
+/-- Boundary witness for Theorem 3.3 (`Bouhamidi_ArXiv.tex:625-640`, Eqs. (24) & (26)): for
+$(3, 4, 1)_{-1}$ ($\alpha = d + 1$, $\beta = -\kappa_0$, $\kappa_0 = -1$), taking $a = 1$,
+$k = 0$, $r = 2 \in \{1, \ldots, d - 1\}$ yields $a d^k + \kappa_0 r = -1 < 1$, showing why
+$1 \le a d^k + \kappa_0 r$ is required when $k = 0$ and $\kappa_0 = -1$. -/
+theorem theorem3_3_k0_domain_witness :
+    ∃ (t : CollatzTriplet) (a r : ℕ),
+      t.α = t.d + 1 ∧ t.β = -t.κ₀ ∧ t.κ₀ = -1 ∧
+      1 ≤ a ∧ 1 ≤ r ∧ r ≤ t.d - 1 ∧
+      (a : ℤ) * (t.d : ℤ) ^ 0 + t.κ₀ * (r : ℤ) < 1 := by
+  let t : CollatzTriplet :=
+    ⟨3, 4, 1, -1, by decide, by decide, by decide, by decide, Or.inr rfl, by decide, by decide⟩
+  exact ⟨t, 1, 2, rfl, rfl, rfl, by decide, by decide, by decide, by decide⟩
 
 end Papers.arxiv_2601_06208

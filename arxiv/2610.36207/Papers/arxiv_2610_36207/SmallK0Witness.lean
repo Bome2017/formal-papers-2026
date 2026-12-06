@@ -22,8 +22,8 @@ public import Papers.arxiv_2610_36207.MatrixVerifier
 
 Explicit `K = 5`, `N = 128` rational step-function strong WT-triple certificate witnessing
 `IsStrongWTTriple 3 (1630500 / 1000000) (547605 / 1000000)` unconditionally under standard Lean
-axioms via `isStrongWTTriple_of_natVec_checks`, proving Appendix Claim
-`\label{claim:smallk0}` without external computational axioms.
+axioms via `isStrongWTTriple_of_natVec_checks`, proving Appendix Claim 5
+without external computational axioms.
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ axioms via `isStrongWTTriple_of_natVec_checks`, proving Appendix Claim
 
 ## Source correspondence
 
-Formalizes the witness construction for Appendix Claim `\label{claim:smallk0}` of
+Formalizes the witness construction for Appendix Claim 5 of
 `main.tex` (`arXiv:2610.36207`).
 
 ## Formalization Notes

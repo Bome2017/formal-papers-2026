@@ -78,7 +78,7 @@ multipartite directed Turán graphs, and extremal $R_4$-free constructions for
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation
 
@@ -96,7 +96,7 @@ noncomputable def outDegreeSqSum {V : Type*} [Fintype V] (D : Digraph V) : ℕ :
 /-- Definitional unfolding of `outDegreeSqSum`. -/
 lemma outDegreeSqSum_def {V : Type*} [Fintype V] (D : Digraph V) :
     outDegreeSqSum D = ∑ v : V, D.outDegree v ^ 2 :=
-  rfl
+  by rfl
 
 /-- The empty digraph `⊥` has zero out-degree $L_2$ norm squared. -/
 @[simp] theorem outDegreeSqSum_bot {V : Type*} [Fintype V] :
@@ -159,7 +159,7 @@ noncomputable def exL2Out (m : ℕ) {U : Type*} (H : Digraph U) : ℕ :=
 lemma exL2Out_def (m : ℕ) {U : Type*} (H : Digraph U) :
     exL2Out m H =
       sSup {s : ℕ | ∃ D : Digraph (Fin m), D.IsLoopless ∧ H.IsFree D ∧ outDegreeSqSum D = s} :=
-  rfl
+  by rfl
 
 /-- The set of achievable degree-square sums in `exL2Out m H` is bounded above (by `m ^ 3`). -/
 theorem bddAbove_exL2Out_set (m : ℕ) {U : Type*} (H : Digraph U) :
@@ -285,7 +285,7 @@ def directedTuran (m r : ℕ) : Digraph (Fin m) :=
 /-- Definitional unfolding of `directedTuran`. -/
 lemma directedTuran_def (m r : ℕ) :
     directedTuran m r = (SimpleGraph.turanGraph m r).toDigraph :=
-  rfl
+  by rfl
 
 /-- Two vertices in `directedTuran m r` are adjacent if and only if they lie in distinct residue
 classes modulo `r`. -/
@@ -585,7 +585,7 @@ def transitiveTournament (k : ℕ) : Digraph (Fin k) :=
 /-- Definitional unfolding of `transitiveTournament`. -/
 lemma transitiveTournament_def (k : ℕ) :
     transitiveTournament k = Digraph.ofLinearOrder inferInstance :=
-  rfl
+  by rfl
 
 /-- Adjacency in `transitiveTournament k` is strict inequality `u < v` on `Fin k`. -/
 @[simp, grind =] theorem transitiveTournament_adj {k : ℕ} (u v : Fin k) :
@@ -637,7 +637,7 @@ lemma r4Tournament_def :
           (u = 1 ∧ (v = 2 ∨ v = 3)) ∨
           (u = 2 ∧ v = 3) ∨
           (u = 3 ∧ v = 0)⟩ :=
-  rfl
+  by rfl
 
 /-- Adjacency characterization for `r4Tournament`. -/
 @[simp, grind =] theorem r4Tournament_adj (u v : Fin 4) :
@@ -817,7 +817,7 @@ def reg5Tournament : Digraph (Fin 5) where
 /-- Definitional unfolding of `reg5Tournament`. -/
 lemma reg5Tournament_def :
     reg5Tournament = ⟨fun i j ↦ j.val = (i.val + 1) % 5 ∨ j.val = (i.val + 2) % 5⟩ :=
-  rfl
+  by rfl
 
 /-- Adjacency characterization for `reg5Tournament`. -/
 @[simp, grind =] theorem reg5Tournament_adj (i j : Fin 5) :
@@ -891,7 +891,7 @@ def extremalR4CoreSize (m : ℕ) : ℕ :=
 /-- Definitional unfolding of `extremalR4CoreSize`. -/
 lemma extremalR4CoreSize_def (m : ℕ) :
     extremalR4CoreSize m = if m % 3 = 1 then m - 1 else m :=
-  rfl
+  by rfl
 
 /-- `extremalR4CoreSize m` never exceeds `m`. -/
 theorem extremalR4CoreSize_le (m : ℕ) : extremalR4CoreSize m ≤ m := by
@@ -924,7 +924,7 @@ lemma extremalR4_def (m : ℕ) :
         (i.val < extremalR4CoreSize m ∧ j.val < extremalR4CoreSize m ∧ i.val % 3 ≠ j.val % 3) ∨
           (i.val < extremalR4CoreSize m ∧ extremalR4CoreSize m ≤ j.val) ∨
           (extremalR4CoreSize m ≤ i.val ∧ extremalR4CoreSize m ≤ j.val ∧ i < j)⟩ :=
-  rfl
+  by rfl
 
 /-- Adjacency characterization for `extremalR4 m`. -/
 @[simp, grind =] theorem extremalR4_adj {m : ℕ} (i j : Fin m) :

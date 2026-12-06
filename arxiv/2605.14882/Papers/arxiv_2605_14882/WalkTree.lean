@@ -18,7 +18,7 @@ import Mathlib.SetTheory.Cardinal.Order
 /-!
 # The `k`-Walk-Tree `T(H, ≺, u)`
 
-This module formalizes Definition 2.3 (`\label{defwalktree}`) of the `k`-walk-tree `T(H, ≺, u)`
+This module formalizes Definition 2.3 of the `k`-walk-tree `T(H, ≺, u)`
 of a `k`-graph `H` with respect to a linear order `≺` on `V(H)`, proves that `T(H, ≺, u)` is a
 `k`-tree (`walkTree_isKTree`), shows `T(T, ≺, u) ≃ T` when `T` is a `k`-tree
 (`walkTree_iso_of_isKTree`), and establishes the rooted child-subtree isomorphism
@@ -26,7 +26,7 @@ of a `k`-graph `H` with respect to a linear order `≺` on `V(H)`, proves that `
 
 ## Main declarations
 
-All declarations live in `namespace Papers.«arxiv-2605.14882»`:
+All declarations live in `namespace Papers.arxiv_2605_14882`:
 - `walkSeqEnd`, `stepForbidden`, `walkSeqForbidden`, `IsConflictFreeSeq`, `walkTreeEdge`,
   `walkTree`, `walkTree_isKTree`, `walkTree_isSubhypergraph_of_isSubhypergraph`,
   `walkTree_ne_of_exists_incEdge_notMem`, `walkTree_iso_of_isKTree`, `childTreeWalkTreeIso`,
@@ -34,7 +34,7 @@ All declarations live in `namespace Papers.«arxiv-2605.14882»`:
 
 ## Source correspondence
 
-- `arXiv:2605.14882v1`, Section 2.3, Definition 2.3 (`\label{defwalktree}`, lines 971–991).
+- `arXiv:2605.14882v1`, Section 2.3, Definition 2.3 (lines 971–991).
 
 ## Formalization notes
 
@@ -55,6 +55,7 @@ section WalkTreeDef
 variable {V : Type*}
 
 /-- Terminal vertex of a reverse-ordered step list `P : List (Set V × V)` starting at `u`. -/
+@[nolint defsWithUnderscore]
 def walkSeqEnd (u : V) : List (Set V × V) → V
   | [] => u
   | (_, w) :: _ => w
@@ -68,6 +69,7 @@ lemma walkSeqEnd_def (u : V) :
     walkSeqEnd u ((e, w) :: P) = w := by rfl
 
 /-- Forbidden vertices `C_i` contributed by a single walk step from `v` through `e` to `w`. -/
+@[nolint defsWithUnderscore]
 def stepForbidden (lt : V → V → Prop) (v : V) (e : Set V) (w : V) : Set V :=
   {v} ∪ {x ∈ e \ {v, w} | lt x w}
 
@@ -78,6 +80,7 @@ lemma stepForbidden_def (lt : V → V → Prop) (v : V) (e : Set V) (w : V) :
     x ∈ stepForbidden lt v e w ↔ x = v ∨ (x ∈ e \ {v, w} ∧ lt x w) := Iff.rfl
 
 /-- Cumulative forbidden vertex set along a reverse-ordered step list `P` from `u`. -/
+@[nolint defsWithUnderscore]
 def walkSeqForbidden (lt : V → V → Prop) (u : V) : List (Set V × V) → Set V
   | [] => ∅
   | (e, w) :: tail => walkSeqForbidden lt u tail ∪ stepForbidden lt (walkSeqEnd u tail) e w
@@ -99,6 +102,7 @@ lemma walkSeqForbidden_def (lt : V → V → Prop) (u : V) :
 
 /-- Predicate expressing that a reverse-ordered step list `P` represents a conflict-free walk
 starting at `u` in `H` with respect to `lt`. -/
+@[nolint defsWithUnderscore]
 def IsConflictFreeSeq (H : Hypergraph V) (lt : V → V → Prop) (u : V) :
     List (Set V × V) → Prop
   | [] => u ∈ V(H)
@@ -133,6 +137,7 @@ theorem IsConflictFreeSeq.walkSeqEnd_mem {H : Hypergraph V} {lt : V → V → Pr
     exact H.mem_vertexSet_of_mem_edgeSet he.1 hw.1
 
 /-- Hyperedge of the `k`-walk-tree formed by extending `P₀` along `e`. -/
+@[nolint defsWithUnderscore]
 def walkTreeEdge (u : V) (P₀ : List (Set V × V)) (e : Set V) : Set (List (Set V × V)) :=
   insert P₀ ((fun w ↦ (e, w) :: P₀) '' (e \ {walkSeqEnd u P₀}))
 
@@ -146,6 +151,7 @@ lemma walkTreeEdge_def (u : V) (P₀ : List (Set V × V)) (e : Set V) :
   exact or_congr_right ⟨fun ⟨w, hw, h⟩ ↦ ⟨w, hw, h.symm⟩, fun ⟨w, hw, h⟩ ↦ ⟨w, hw, h.symm⟩⟩
 
 /-- The `k`-walk-tree `T(H, lt, u)` of `H` rooted at `u` with respect to `lt`. -/
+@[nolint defsWithUnderscore]
 def walkTree (H : Hypergraph V) (lt : V → V → Prop) (u : V) :
     Hypergraph (List (Set V × V)) where
   vertexSet := {P | IsConflictFreeSeq H lt u P}
@@ -802,6 +808,7 @@ private lemma childTree_walkTree_mem_iff {k : ℕ} (hk : 2 ≤ k) {H : Hypergrap
 
 /-- Explicit isomorphism between the induced walk-tree on `V(H) \ stepForbidden lt u e w` and
 the rooted child subtree `childTree (walkTree H lt u) [] (walkTreeEdge u [] e) [(e, w)]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def childTreeWalkTreeIso {k : ℕ} (hk : 2 ≤ k) {H : Hypergraph V}
     (hH : IsKGraph k H) {lt : V → V → Prop} {u : V} (hu : u ∈ V(H))
     {e : Set V} (he : e ∈ H.incEdges u) {w : V} (hw : w ∈ e \ {u}) :

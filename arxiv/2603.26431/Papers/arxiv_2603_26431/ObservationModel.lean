@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luc de Montella, Sebastian Sager,
    "Adjoint-Compatible Surrogates of the Expected Information Gain for Optimal Experimental
-   Design", arXiv:2603.26431 (arXiv:2603.26431v1), https://arxiv.org/abs/2603.26431. Original
+   Design", arXiv:2603.26431 (arXiv:2603.26431v3), https://arxiv.org/abs/2603.26431. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,27 +28,27 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 This module formalizes the controlled dynamical system and sensor observation model, together with
 the cemetery observation space extension, randomized sensor-activation mixture kernels, likelihood
 density factorizations, and multi-stage trajectory and prefix observation kernels
-(`arXiv:2603.26431v1`), under standard Lean axioms.
+(`arXiv:2603.26431v3`), under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.26431».controlledStateTraj`: unique forward Carathéodory state trajectory
+* `Papers.arxiv_2603_26431.controlledStateTraj`: unique forward Carathéodory state trajectory
   $x(t; u, \theta)$ of the controlled ODE $\dot{x}(t) = f(x(t), u(t), \theta, t)$ on $[0, T]$.
-* `Papers.«arxiv-2603.26431».SensorObs`, `Papers.«arxiv-2603.26431».isSensorActive`,
-  `Papers.«arxiv-2603.26431».obsConfig`, `Papers.«arxiv-2603.26431».configWeight`: extended
+* `Papers.arxiv_2603_26431.SensorObs`, `Papers.arxiv_2603_26431.isSensorActive`,
+  `Papers.arxiv_2603_26431.obsConfig`, `Papers.arxiv_2603_26431.configWeight`: extended
   single-sensor observation space $Y \cup \{c\}$, active-sensor indicator, stage configuration
   recovery $\eta(y_i)$, and Bernoulli product configuration weights $\pi_\eta(w)$.
-* `Papers.«arxiv-2603.26431».kernelPi`, `Papers.«arxiv-2603.26431».additiveNoiseKernel`,
-  `Papers.«arxiv-2603.26431».controlledObsKernel`, `Papers.«arxiv-2603.26431».configStageKernel`,
-  `Papers.«arxiv-2603.26431».sensorMixtureKernel`, `Papers.«arxiv-2603.26431».stageObsKernel`,
-  `Papers.«arxiv-2603.26431».trajObsKernel`, `Papers.«arxiv-2603.26431».prefixObsKernel`: finite
+* `Papers.arxiv_2603_26431.kernelPi`, `Papers.arxiv_2603_26431.additiveNoiseKernel`,
+  `Papers.arxiv_2603_26431.controlledObsKernel`, `Papers.arxiv_2603_26431.configStageKernel`,
+  `Papers.arxiv_2603_26431.sensorMixtureKernel`, `Papers.arxiv_2603_26431.stageObsKernel`,
+  `Papers.arxiv_2603_26431.trajObsKernel`, `Papers.arxiv_2603_26431.prefixObsKernel`: finite
   product Markov kernels, additive-noise and ODE-coupled observation channels, fixed-configuration
   and relaxed stage observation kernels, and multi-stage trajectory and prefix kernels.
 
 ## Source correspondence
 
-* Section 2.1 (`sections/general_settings.tex`, eqs. (1)–(5)) and Section 5.1
-  (`sections/in_practice.tex`, eqs. (14)–(15)): controlled state trajectories, additive-noise
+* Section 2.1 (`sections/general_settings.tex`, Eqs. (2)–(5)) and Section 5.1
+  (`sections/in_practice.tex`, Eqs. (20)–(21)): controlled state trajectories, additive-noise
   sensor observations along controlled trajectories, cemetery observation space, configuration
   recovery and weights, fixed-configuration and relaxed sensor mixture kernels, and stage
   likelihood density factorization.

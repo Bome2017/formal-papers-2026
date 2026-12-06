@@ -56,7 +56,33 @@ and records the corresponding Lean 4 formulation.
 
 ---
 
-### 2. Auxiliary Proof-Step Notes (Theorems and Lemmas Unaffected)
+### 2. Empty Bitopological Carriers and the Trivial One-Element Algebra
+
+- **Source location**: Section 3.1 (`main.tex:169`) vs. Definitions 2.1 and 2.4
+  (`main.tex:86-92`, `main.tex:131-137`), Lemma 3.14 (`main.tex:318-320`), Theorem 4.11
+  (`main.tex:606-608`), Theorem 4.13 (`main.tex:637-639`), and Theorem 4.16 (`main.tex:650-652`).
+- **Note**: Section 3.1 (`main.tex:169`) informally defines a bitopological space
+  $\langle X; \tau_1, \tau_2 \rangle$ on a *non-empty* set $X$. However, Definitions 2.1 and 2.4
+  allow the trivial one-element De Morgan / $\mathbf{S4}$ De Morgan algebra $\{0\}$ (with
+  $\bot = \top$), whose prime filters must be proper ($0 \notin x$) and therefore form an empty
+  spectrum $\mathfrak{P}(\{0\}) = \emptyset$. Requiring `Nonempty X` in `BitopologicalSpace` would
+  exclude $\mathcal{S}_0(\{0\})$ from bitopological spaces and break Lemma 3.14, Theorem 4.13, and
+  the categorical dual equivalences Theorems 4.11 and 4.16 (since $\{0\}$ is terminal in
+  $\mathbf{DM}$ and $\mathbf{S4D}$).
+- **Witness in Lean**:
+  - `Papers.arxiv_2608_03679.isEmpty_spectrum_punit`,
+    `Papers.arxiv_2608_03679.not_nonempty_spectrum_punit`, and
+    `Papers.arxiv_2608_03679.punit_spectrum_isPS4DSpace`
+    (`Papers/arxiv_2608_03679/Representation.lean`): `PUnit` carries an $\mathbf{S4}$ De Morgan
+    algebra structure yet has empty prime filter spectrum `IsEmpty (Spectrum PUnit)`.
+- **Resolution in Lean**: `BitopologicalSpace` (`Papers/arxiv_2608_03679/PairwiseStone.lean`)
+  omits `Nonempty X`, so `spectrum_isPS4DSpace`, `spectrum_isPairwiseDeMorganStoneSpace`,
+  `s4dDualEquivalence`, and `dmDualEquivalence` hold uniformly for all algebras including $\{0\}$,
+  while all Section 3–5 theorems remain valid on empty as well as non-empty carriers.
+
+---
+
+### 3. Auxiliary Proof-Step Notes (Theorems and Lemmas Unaffected)
 
 The following three observations concern intermediate steps in compiled proofs whose stated lemmas
 and theorems hold as written in `arXiv:2608.03679v1` once proved via standard arguments:
@@ -76,7 +102,7 @@ and theorems hold as written in `arXiv:2608.03679v1` once proved via standard ar
 2. **Proof of Theorem 4.2 (`main.tex:483`)**:
    Line 483 remarks that any bicontinuous bijection from a pairwise compact and pairwise Hausdorff
    space $Y$ to a pairwise Hausdorff space $Z$ is a bihomeomorphism. While true when $Z$ satisfies
-   `IsStrongPairwiseHausdorff` (`bihomeomorph_of_bicontinuous_bijective_of_strong`), under
+   `IsStrongPairwiseHausdorff` (`bihomeomorphOfStrongPairwiseHausdorff`), under
    Salbany–Bezhanishvili `IsPairwiseHausdorff` the identity map from
    `(discreteBitop Bool, Bool.not, Eq)` to
    `(sierpinskiBitop, Bool.not, specLe sierpinskiBitop.top₁)` is a bicontinuous bijection between
@@ -86,7 +112,7 @@ and theorems hold as written in `arXiv:2608.03679v1` once proved via standard ar
    (`ps4dRealizationHomeomorph` in `Papers/arxiv_2608_03679/Realization.lean`) because $X$ is
    pairwise zero-dimensional and $\psi$ maps $(\tau_1, \delta_2)$-biclopen sets onto
    $\varphi_+(U) \in \tau_+$ and $(\delta_1, \tau_2)$-biclopen sets onto
-   $\varphi_-(U) \in \tau_-$ (`bihomeomorph_of_bicontinuous_bijective_of_biclopen_image`).
+   $\varphi_-(U) \in \tau_-$ (`bihomeomorphOfBiclopenImage`).
 
 3. **Proof of Lemma 4.8 (`main.tex:566, 570`)**:
    Lines 566 and 570 state $\nabla_R \varphi_-(a) = \varphi_-(\nabla a)$. On $[0, 1]$ (Example 2.5)
@@ -150,12 +176,11 @@ of `arXiv:2608.03679v1` are formalized and verified **under standard Lean axioms
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv_2608_03679.lean` | Top-level umbrella exporting the formalization |
 | `Papers/arxiv_2608_03679/Defs.lean` | De Morgan, modal De Morgan, and $\mathbf{S4}$ De Morgan algebras, homomorphisms, and isomorphisms |
 | `Papers/arxiv_2608_03679/Algebras.lean` | Section 2 identities, $\mathrm{B}_2 \times \mathrm{B}_2$ vs. $\mathrm{DM}_4$ (Figure 1), $\nabla$/$\Delta$ closure and interior operators, and the $[0, 1]$ model (Example 2.5) |
 | `Papers/arxiv_2608_03679/PairwiseStone.lean` | Bitopological spaces, pairwise Stone axioms, $\mathbf{PS4D}$-spaces, `Biclopen₁₂`, and pairwise frame morphisms |
 | `Papers/arxiv_2608_03679/Bitopological.lean` | Proposition 3.3, Lemma 3.5, specialization orders (Lemmas 3.7–3.8), Remark 3.10, Lemma 4.1, bihomeomorphism criteria, and Theorem 3.11 |
-| `Papers/arxiv_2608_03679/Representation.lean` | Bitopological spectrum $\mathcal{S}_0(A)$, Lemma 3.13, Lemma 3.14, Lemma 3.15, Theorem 3.16, Theorem 4.13, Kalman's embedding, and `[0, 1]` spectrum separation witness |
+| `Papers/arxiv_2608_03679/Representation.lean` | Bitopological spectrum $\mathcal{S}_0(A)$, Lemma 3.13, Lemma 3.14, Lemma 3.15, Theorem 3.16, Theorem 4.13, Kalman's embedding, `[0, 1]` spectrum separation witness, and `PUnit` empty-spectrum witness |
 | `Papers/arxiv_2608_03679/Realization.lean` | Point-evaluation map $\psi$, Algebraic Realization (Theorem 4.2), and Relational Isomorphism (Theorem 4.3) |
 | `Papers/arxiv_2608_03679/Duality.lean` | Functoriality and full faithfulness (Lemmas 4.7–4.10) and dual equivalences $\mathbf{S4D}^{\mathrm{op}} \simeq \mathbf{PStone}_{\mathbf{S4D}}$ (Theorem 4.11) and $\mathbf{DM}^{\mathrm{op}} \simeq \mathbf{PStone}_{\mathbf{DM}}$ (Theorem 4.16) |
 | `Papers/arxiv_2608_03679/PriestleySpectral.lean` | De Morgan Priestley spaces, De Morgan spectral spaces, Proposition 4.17(1), and Priestley/spectral representations (Section 4.3) |

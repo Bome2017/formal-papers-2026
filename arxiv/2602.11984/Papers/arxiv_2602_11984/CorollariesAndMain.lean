@@ -74,10 +74,10 @@ Majorana algebras, together with the non-annihilation graph $\Delta$ on generati
 ## Source correspondence
 
 - `Radical.tex` (`arXiv:2602.11984v1`, Sections 1, 7, and 9):
-  - Section 1, Theorem 1.1 (`\label{main}`, lines 98--101) & non-singular equality (lines 103--105):
+  - Section 1, Theorem 1.1 (lines 98--101) & non-singular equality (lines 103--105):
     `Papers.arxiv_2602_11984.axialRadical_le_jacobsonRadical_and_le_frobeniusRadicalIdeal`,
     `Papers.arxiv_2602_11984.axialRadical_eq_jacobsonRadical_eq_frobeniusRadicalIdeal`.
-  - Section 7, Corollary 7.1 (`\label{modulo A perp}`, lines 598--601):
+  - Section 7, Corollary 7.1 (lines 598--601):
     `Papers.arxiv_2602_11984.semisimple_quotient_frobeniusRadical`,
     `Papers.arxiv_2602_11984.jacobsonRadical_quotient_frobeniusRadical_eq_bot`,
     `Papers.arxiv_2602_11984.jacobsonRadical_le_frobeniusRadicalIdeal`.
@@ -102,6 +102,17 @@ Majorana algebras, together with the non-annihilation graph $\Delta$ on generati
     `Papers.arxiv_2602_11984.exists_mem_of_connectedComponent_nonAnnihilationGraph`,
     `Papers.arxiv_2602_11984.Ryba2D.radicals_eq_bot_and_isSimple_quotient`,
     `Papers.arxiv_2602_11984.Ryba2D.nonAnnihilationGraph_adj_a0_a1`.
+
+## Formalization Notes
+
+- **Zero Frobenius form in Section 7, Corollary 7.2 (`Radical.tex`, lines 610--613)**:
+  Section 2 (`Radical.tex`, lines 107 and 236--239) permits the zero Frobenius form $B = 0$,
+  for which $A^\perp = A$ and the quotient $A / A^\perp = \{0\}$ fails `NonAssocAlgebra.IsSimple`.
+  `Papers.arxiv_2602_11984.not_forall_isSimple_quotient_frobeniusRadical` refutes the literal
+  unguarded statement on `Ryba2D`, `Papers.arxiv_2602_11984.isSimple_quotient_frobeniusRadical`
+  proves simplicity under the sharp guard `B ≠ 0`, and
+  `Papers.arxiv_2602_11984.subsingleton_or_isSimple_quotient_frobeniusRadical` establishes the
+  unconditional dichotomy `Subsingleton (A ⧸ frobeniusRadicalIdeal hB) ∨ IsSimple K (A ⧸ ...)`.
 -/
 
 public section

@@ -45,15 +45,15 @@ axioms.
 
 ## Source correspondence
 
-- Section 3.1 (`\label{lem:limits}`, `minimal2.tex`, lines 252–262):
+- Section 3.1 (Lemma 3.1, `minimal2.tex`, lines 252–262):
   `interpretsOmega_iff_isTypeOm_or_isTypemO`, `interpretsOmegaPlusDual_iff_isTypeOmO`.
-- Section 3.1 (`\label{lem:eq_antichain}`, `minimal2.tex`, lines 266–272, 287):
+- Section 3.1 (Lemma 3.2, `minimal2.tex`, lines 266–272, 287):
   `finite_classes_and_eventually_isAntichain_of_infinite_quotient`.
-- Section 3.1 (`\label{prop:omega_extends}`, `minimal2.tex`, lines 274–287):
+- Section 3.1 (Proposition 3.3, `minimal2.tex`, lines 274–287):
   `omega_extends_of_isNormalized`, `omega_extends_cofinite`.
-- Section 3.1 (`\label{prop:uniqueness}`, `minimal2.tex`, lines 289–293):
+- Section 3.1 (Proposition 3.4, `minimal2.tex`, lines 289–293):
   `almostEqual_of_orderInterprets_nat`, `greatest_almostEqual_of_orderInterprets_nat`.
-- Section 3.1 (`\label{prop:maximal_interprets}`,
+- Section 3.1 (Proposition 3.5 and Theorem 3.6,
   `minimal2.tex`, lines 295–316): `strictPlus`,
   `orderInterprets_nat_of_isNormalized_eq_strictPlus`, `orderInterprets_nat_iff_eq_strictPlus`,
   `exists_orderInterprets_nat_of_maximal_almostEqual`,
@@ -64,7 +64,7 @@ axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_36313
 
@@ -495,6 +495,7 @@ variable {M : Type*}
 
 /-- The upper-cone strict extension `R⁺` of a binary relation `R`, defined by
 `strictPlus R x y ↔ upperCone R y ⊂ upperCone R x`. -/
+@[expose]
 def strictPlus (R : M → M → Prop) (x y : M) : Prop :=
   upperCone R y ⊂ upperCone R x
 

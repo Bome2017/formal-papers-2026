@@ -25,22 +25,22 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the invariant order reduction, general closed-form solution, and unified
 trigonometric-logarithmic representation in Section 2 of Murovhi, Folly-Gbetoula, and Kwassi
-(`arXiv:2607.08155`): the group invariant $V_n = x_{n+1} / (x_n x_{n+2})$, the second-order linear
-recurrence $V_{n+2} = a_n V_n + b_n$, the six-step recurrence
+(`arXiv:2607.08155v1`): the group invariant $V_n = x_{n+1} / (x_n x_{n+2})$, the second-order
+linear recurrence $V_{n+2} = a_n V_n + b_n$, the six-step recurrence
 $x_{n+6} = \frac{V_n V_{n+1}}{V_{n+3} V_{n+4}} x_n$, the general closed-form solution in terms of
 $(a_n)$ and $(b_n)$, and Remark 2.1.
 
 ## Main declarations
 
-- `Papers.«arxiv-2607.08155».groupInvariant`: group invariant $V_n = x_{n+1}/(x_n x_{n+2})$.
-- `Papers.«arxiv-2607.08155».prolongedGenerator_groupInvariant_eq_zero`: invariance
+- `Papers.arxiv_2607_08155.groupInvariant`: group invariant $V_n = x_{n+1}/(x_n x_{n+2})$.
+- `Papers.arxiv_2607_08155.prolongedGenerator_groupInvariant_eq_zero`: invariance
   $\mathbf{X}^{[3]}(V_n) = 0$.
-- `Papers.«arxiv-2607.08155».groupInvariant_step` & `Papers.«arxiv-2607.08155».sol_step_six`:
+- `Papers.arxiv_2607_08155.groupInvariant_step` & `Papers.arxiv_2607_08155.sol_step_six`:
   order reduction $V_{n+2} = a_n V_n + b_n$ and $x_{n+6} = (V_n V_{n+1}/(V_{n+3} V_{n+4})) x_n$.
-- `Papers.«arxiv-2607.08155».groupInvariant_closedForm` &
-  `Papers.«arxiv-2607.08155».sol_general_closedForm`: closed-form general solutions.
-- `Papers.«arxiv-2607.08155».remarkCycleSeq` &
-  `Papers.«arxiv-2607.08155».sol_unified_trig_log`: unified trigonometric-logarithmic formula.
+- `Papers.arxiv_2607_08155.groupInvariant_closedForm` &
+  `Papers.arxiv_2607_08155.sol_general_closedForm`: closed-form general solutions.
+- `Papers.arxiv_2607_08155.remarkCycleSeq` &
+  `Papers.arxiv_2607_08155.sol_unified_trig_log`: unified trigonometric-logarithmic formula.
 
 ## Source correspondence
 
@@ -62,6 +62,7 @@ open Finset Real
 
 /-- Group invariant $V_n = \frac{x_{n+1}}{x_n x_{n+2}}$ associated with the canonical coordinate
 (Equation (20) of `Folly_N_21.tex`). -/
+@[nolint defsWithUnderscore]
 noncomputable def groupInvariant (x : ℕ → ℝ) (n : ℕ) : ℝ :=
   x (n + 1) / (x n * x (n + 2))
 
@@ -216,6 +217,7 @@ theorem sol_sixStep_prod {a b x : ℕ → ℝ} (hsol : IsEqSolution a b x)
 
 /-- Parity remainder $\tau(n) = n \bmod 2$ in the decomposition $n = 2\lfloor n/2 \rfloor + \tau(n)$
 (`Folly_N_21.tex:165`). -/
+@[nolint defsWithUnderscore]
 def parityRem (n : ℕ) : ℕ := n % 2
 
 @[simp]
@@ -292,6 +294,7 @@ theorem sol_general_closedForm (a b x : ℕ → ℝ)
 /-- Six-periodic initial-value multiplier sequence $(H_n)_{n \ge 0}$ defined by
 $H_0 = x_0, H_1 = x_1, H_2 = x_1/x_0, H_3 = 1/x_0, H_4 = 1/x_1, H_5 = x_0/x_1$ and
 $H_{6n+j} = H_j$ (Equation (28) of `Folly_N_21.tex`). -/
+@[nolint defsWithUnderscore]
 noncomputable def remarkCycleSeq (x₀ x₁ : ℝ) (n : ℕ) : ℝ :=
   match n % 6 with
   | 0 => x₀
@@ -300,6 +303,17 @@ noncomputable def remarkCycleSeq (x₀ x₁ : ℝ) (n : ℕ) : ℝ :=
   | 3 => 1 / x₀
   | 4 => 1 / x₁
   | _ => x₀ / x₁
+
+theorem remarkCycleSeq_apply (x₀ x₁ : ℝ) (n : ℕ) :
+    remarkCycleSeq x₀ x₁ n =
+      match n % 6 with
+      | 0 => x₀
+      | 1 => x₁
+      | 2 => x₁ / x₀
+      | 3 => 1 / x₀
+      | 4 => 1 / x₁
+      | _ => x₀ / x₁ := by
+  rfl
 
 theorem remarkCycleSeq_periodic (x₀ x₁ : ℝ) (n j : ℕ) :
     remarkCycleSeq x₀ x₁ (6 * n + j) = remarkCycleSeq x₀ x₁ j := by

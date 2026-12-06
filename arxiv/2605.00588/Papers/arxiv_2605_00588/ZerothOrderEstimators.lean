@@ -20,15 +20,15 @@ import TauCeti.Probability.Distributions.Uniform.Sphere.Moments
 /-!
 # Zeroth-Order Two-Point Estimators, Algorithm 1, Spherical Unbiasedness, and Erratum 2
 
-This module formalizes Equations (7)–(9), Algorithm 1 (`\label{alg:ZOM}`), spherical expectation
-and smoothing-bias identities, and the Erratum 2 counterexamples of Section III-A of
+This module formalizes Equations (7)–(9), Algorithm 1 (`main.tex`, lines 240–253), spherical
+expectation and smoothing-bias identities, and the Note 2 counterexamples of Section III-A of
 `arXiv:2605.00588` in Lean with standard Lean axioms:
 
 1. **Two-point zeroth-order gradient estimators (Equations (7) & (9))**:
    repaired forward-difference estimator `zoTwoPointEst`, literal paper estimator
    `zoTwoPointEstPaper`, nonsmooth DSO estimators `zoActualGradEst` / `zoActualGradEstPaper`,
    and smoothed DSO estimators `zoSmoothGradEst` / `zoSmoothGradEstPaper`.
-2. **Algorithm 1 (`\label{alg:ZOM}`)**:
+2. **Algorithm 1 (`main.tex`, lines 240–253)**:
    decaying step-size schedule `zoStepSize`, perturbation-radius schedule `zoPerturbRadius`,
    one-step update `zoStep`, multi-step trajectory `zoTrajectory`, and two-point dataset builder
    `zoCollectedDataset` of cardinality `2 * K`.
@@ -86,6 +86,7 @@ variable {T q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Repaired forward-difference two-point zeroth-order gradient estimator
 `((T : ℝ) / δ) • ((f (y + δ • v) - f y) • v)` whose spherical expectation equals
 `∇ \hat{f}_δ(y)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zoTwoPointEst (f : TariffSpace T → ℝ) (δ : ℝ) (y v : TariffSpace T) :
     TariffSpace T := ((T : ℝ) / δ) • ((f (y + δ • v) - f y) • v)
 theorem zoTwoPointEst_def (f : TariffSpace T → ℝ) (δ : ℝ) (y v : TariffSpace T) :
@@ -93,6 +94,7 @@ theorem zoTwoPointEst_def (f : TariffSpace T → ℝ) (δ : ℝ) (y v : TariffSp
 
 /-- Literal paper two-point gradient estimator
 `((T : ℝ) / δ) • ((f y - f (y + δ • v)) • v)` from Equations (7) & (9). -/
+@[nolint defsWithUnderscore]
 noncomputable def zoTwoPointEstPaper (f : TariffSpace T → ℝ) (δ : ℝ) (y v : TariffSpace T) :
     TariffSpace T := ((T : ℝ) / δ) • ((f y - f (y + δ • v)) • v)
 theorem zoTwoPointEstPaper_def (f : TariffSpace T → ℝ) (δ : ℝ) (y v : TariffSpace T) :
@@ -105,6 +107,7 @@ theorem zoTwoPointEstPaper_def (f : TariffSpace T → ℝ) (δ : ℝ) (y v : Tar
     smul_neg]
 
 /-- Repaired DSO zeroth-order gradient estimator `\hat{g}_k` evaluating `reducedLeaderObj`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zoActualGradEst (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (hne : (polyhedron G h).Nonempty) (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι)
     (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ) (μ lam yBar δ : ℝ)
@@ -117,6 +120,7 @@ theorem zoActualGradEst_def (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
       zoTwoPointEst (reducedLeaderObj G h hne Θ_A Θ_b A Λ μ lam yBar) δ y v := (rfl)
 
 /-- Literal Equation (7) DSO gradient estimator evaluating `reducedLeaderObj`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zoActualGradEstPaper (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
     (hne : (polyhedron G h).Nonempty) (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι)
     (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ) (μ lam yBar δ : ℝ)
@@ -129,6 +133,7 @@ theorem zoActualGradEstPaper_def (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ)
       zoTwoPointEstPaper (reducedLeaderObj G h hne Θ_A Θ_b A Λ μ lam yBar) δ y v := (rfl)
 
 /-- Repaired ideal smoothed gradient estimator `g_k` evaluating `smoothLeaderObj`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zoSmoothGradEst (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) {β : ℝ} (hβ : 0 < β)
     (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι)
     (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ) (μ lam yBar δ : ℝ)
@@ -141,6 +146,7 @@ theorem zoSmoothGradEst_def (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) {β 
       zoTwoPointEst (smoothLeaderObj G h hβ Θ_A Θ_b A Λ μ lam yBar) δ y v := (rfl)
 
 /-- Literal Equation (9) smoothed gradient estimator evaluating `smoothLeaderObj`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zoSmoothGradEstPaper (G : Matrix (Fin q) ι ℝ) (h : Fin q → ℝ) {β : ℝ}
     (hβ : 0 < β) (Θ_A : Matrix ι (Fin T) ℝ) (Θ_b : EuclideanSpace ℝ ι)
     (A : Matrix (Fin T) ι ℝ) (Λ : Matrix (Fin T) (Fin T) ℝ) (μ lam yBar δ : ℝ)
@@ -159,13 +165,13 @@ end Estimators
 section Algorithm1
 
 /-- Step-size schedule `\eta_k = \bar{\eta} (k + 1)^{-1/2} T^{-1}` in Theorem 1. -/
-noncomputable def zoStepSize (T : ℕ) (etaBar : ℝ) (k : ℕ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def zoStepSize (T : ℕ) (etaBar : ℝ) (k : ℕ) : ℝ :=
   etaBar * ((k + 1 : ℝ) ^ (-(1 / 2 : ℝ))) * (T : ℝ)⁻¹
 theorem zoStepSize_def (T : ℕ) (etaBar : ℝ) (k : ℕ) :
     zoStepSize T etaBar k = etaBar * ((k + 1 : ℝ) ^ (-(1 / 2 : ℝ))) * (T : ℝ)⁻¹ := (rfl)
 
 /-- Perturbation-radius schedule `\delta_k = \bar{\delta} (k + 1)^{-1/4} T^{-1/2}` in Theorem 1. -/
-noncomputable def zoPerturbRadius (T : ℕ) (deltaBar : ℝ) (k : ℕ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def zoPerturbRadius (T : ℕ) (deltaBar : ℝ) (k : ℕ) : ℝ :=
   deltaBar * ((k + 1 : ℝ) ^ (-(1 / 4 : ℝ))) * ((T : ℝ)⁻¹ ^ (1 / 2 : ℝ))
 theorem zoPerturbRadius_def (T : ℕ) (deltaBar : ℝ) (k : ℕ) : zoPerturbRadius T deltaBar k =
     deltaBar * ((k + 1 : ℝ) ^ (-(1 / 4 : ℝ))) * ((T : ℝ)⁻¹ ^ (1 / 2 : ℝ)) := (rfl)
@@ -251,7 +257,9 @@ theorem zoStepSize_div_zoPerturbRadius_sq {T : ℕ} (hT : 1 ≤ T) (etaBar : ℝ
           rw [mul_pow, mul_pow, hpow_k, hpow_T]
     _ = etaBar / deltaBar ^ 2 := by field_simp [hdelta, hk_ne, hTinv]
 
-/-- Single iteration `y_{k+1} = y_k - \eta_k \hat{g}_k` of Algorithm 1 (`\label{alg:ZOM}`). -/
+/-- Single iteration `y_{k+1} = y_k - \eta_k \hat{g}_k` of Algorithm 1
+(`main.tex`, lines 240–253). -/
+@[nolint defsWithUnderscore]
 noncomputable def zoStep {T : ℕ} (f : TariffSpace T → ℝ) (etaBar deltaBar : ℝ) (k : ℕ)
     (y : TariffSpace T) (u : Metric.sphere (0 : TariffSpace T) 1) : TariffSpace T :=
   y - zoStepSize T etaBar k • zoTwoPointEst f (zoPerturbRadius T deltaBar k) y (u : TariffSpace T)
@@ -262,6 +270,7 @@ theorem zoStep_def {T : ℕ} (f : TariffSpace T → ℝ) (etaBar deltaBar : ℝ)
 
 /-- Multi-step trajectory `(y_k)_{k \ge 0}` generated by Algorithm 1 from initial tariff `y₀`
 and unit-sphere direction sequence `v`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zoTrajectory {T : ℕ} (f : TariffSpace T → ℝ) (etaBar deltaBar : ℝ)
     (y₀ : TariffSpace T) (v : ℕ → Metric.sphere (0 : TariffSpace T) 1) : ℕ → TariffSpace T
   | 0 => y₀
@@ -276,7 +285,7 @@ noncomputable def zoTrajectory {T : ℕ} (f : TariffSpace T → ℝ) (etaBar del
 
 /-- Dataset `\mathcal{D} = \{(y_k, x_k)\}_{k=1}^{2K}` of `2 * K` tariff-response pairs
 collected across `K` two-point queries of Algorithm 1 (line 268). -/
-noncomputable def zoCollectedDataset {T : ℕ} {ι : Type*}
+@[nolint defsWithUnderscore] noncomputable def zoCollectedDataset {T : ℕ} {ι : Type*}
     (y : ℕ → TariffSpace T) (δ : ℕ → ℝ) (v : ℕ → Metric.sphere (0 : TariffSpace T) 1)
     (xResp : TariffSpace T → EuclideanSpace ℝ ι) (K : ℕ) :
     Fin (2 * K) → TariffSpace T × EuclideanSpace ℝ ι := fun idx ↦

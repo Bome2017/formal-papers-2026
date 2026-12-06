@@ -14,7 +14,7 @@ public import Papers.arxiv_2604_26756.LocalityDefs
 # Product and Cartesian Power Families of Integer Codes
 
 This module formalizes the Cartesian product and $m$-fold Cartesian power constructions from
-Section 4 (`\label{sec:families}`, lines 696–718) of Giulia Cavicchioni, Eleonora Guerrini, and
+Section 4 (`main.tex:696–718`) of Giulia Cavicchioni, Eleonora Guerrini, and
 Julien Lavauzelle, *Locality for codes over integers* (`arXiv:2604.26756v1`):
 - Cartesian product integer codes `productCode` (`productWord`), their amplitude
   `amplitude_product`, cardinality `card_productCode`, multiplicative weighted distance

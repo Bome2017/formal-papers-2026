@@ -19,9 +19,9 @@ Formalization of Sections 3 and 4 of Jiuhua Hu, Daniel Appelö, and Yingda Cheng
 Equation* (`arXiv:2606.29002`):
 
 1. **Compact-iteration equivalence (Section 4)**: exact equivalence between the general Gregory
-   nested Picard iteration (`\eqref{eq:NPI_general_new_alt}`) and the flow-free compact inner
-   iteration (`Algorithm \ref{alg:algorithm_NPI_Gregory_rho_compact}`) when the terminal flow
-   operator equals the identity `U(t^{n+N_q^{(p)}}, t^{n+N_q^{(p)}}) = I`.
+   nested Picard iteration (`Eq. (4.1)`, `main.tex:496-501`) and the flow-free compact inner
+   iteration (`Algorithm 1`, `main.tex:533-569`) when the terminal flow operator equals the
+   identity `U(t^{n+N_q^{(p)}}, t^{n+N_q^{(p)}}) = I`.
 2. **Kraus-channel structure & complete positivity for orders `2 ≤ p ≤ 9`**: positivity of all
    minimal-node Gregory weights for `2 ≤ p ≤ 9`, Kraus operator-sum identities for nonnegative
    scalar multiples, conjugations, compositions, and sums, positive-semidefiniteness preservation
@@ -29,15 +29,15 @@ Equation* (`arXiv:2606.29002`):
    `QuantumInformation.IsCompletelyPositive` superoperator structure, and density-matrix
    preservation under trace renormalization.
 3. **Evaluation-count complexity & startup ramping (Sections 3.1 & 4)**: linear `2p - 2`
-   flow-operator evaluations for Gregory NPI versus exponential `≥ 2^p - 1` growth for Gaussian
-   NPI, positive-semidefiniteness preservation across the progressive fine-grid startup order
-   ramp `q = 2, ..., p`, fourth-order density-matrix non-vacuity witness, and tenth-order
+   flow-operator evaluations for Gregory NPI versus exponential `≥ 2^p` (and `O(p! / 2^p)`)
+   growth for Gaussian NPI (including `1`-node midpoint rules at orders `k = 1, 2`),
+   positive-semidefiniteness preservation across the progressive fine-grid startup order ramp
+   `q = 2, ..., p`, fourth-order density-matrix non-vacuity witness, and tenth-order
    weight-negativity breakdown witness.
 
 ## Main declarations
 
-- **Equivalence (`\eqref{eq:NPI_general_new_alt}` vs. Algorithm
-  `\ref{alg:algorithm_NPI_Gregory_rho_compact}`)**: `gregoryNpiPicardStep_eq_compact_of_one`,
+- **Equivalence (`Eq. (4.1)` vs. `Algorithm 1`)**: `gregoryNpiPicardStep_eq_compact_of_one`,
   `gregoryNpiPicardStep_offline_eq_sum`, `gregoryNpiIterateGeneral_eq_compact`,
   `gregoryNpiIterateGeneral_steps_eq_step`.
 - **Gregory weight positivity & Kraus calculus**: `gregoryWeight_pos_of_le_nine`,
@@ -132,8 +132,8 @@ section CompactEquiv
 variable [DecidableEq ι]
 
 /-- When the terminal flow operator equals the identity (`U_end = 1`), the general inner Picard
-step (`\eqref{eq:NPI_general_new_alt}`) coincides with the flow-free compact inner Picard step
-(Algorithm `\ref{alg:algorithm_NPI_Gregory_rho_compact}`, line 4). -/
+step (`Eq. (4.1)`, `main.tex:496-501`) coincides with the flow-free compact inner Picard step
+(`Algorithm 1`, line 4, `main.tex:533-569`). -/
 theorem gregoryNpiPicardStep_eq_compact_of_one (L : α → Matrix ι ι ℂ)
     (dt ω_end : ℝ) (ρ_tilde X : Matrix ι ι ℂ) :
     gregoryNpiPicardStep L 1 dt ω_end ρ_tilde X =
@@ -142,8 +142,8 @@ theorem gregoryNpiPicardStep_eq_compact_of_one (L : α → Matrix ι ι ℂ)
     Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one]
 
 /-- Every inner Picard iterate `k` of the general Gregory NPI scheme
-(`\eqref{eq:NPI_general_new_alt}`) equals the `k`-th iterate of the compact scheme
-(Algorithm `\ref{alg:algorithm_NPI_Gregory_rho_compact}`) whenever `U (gregorySteps p) = 1`. -/
+(`Eq. (4.1)`, `main.tex:496-501`) equals the `k`-th iterate of the compact scheme
+(`Algorithm 1`, `main.tex:533-569`) whenever `U (gregorySteps p) = 1`. -/
 theorem gregoryNpiIterateGeneral_eq_compact (L : α → Matrix ι ι ℂ) (U : ℕ → Matrix ι ι ℂ)
     (p : ℕ) (hU_end : U (gregorySteps p) = 1) (dt : ℝ)
     (ρ_hist : Fin (gregorySteps p) → Matrix ι ι ℂ) (k : ℕ) :
@@ -155,7 +155,7 @@ theorem gregoryNpiIterateGeneral_eq_compact (L : α → Matrix ι ι ℂ) (U : �
     rw [gregoryNpiIterateGeneral_succ, gregoryNpiIterateCompact_succ, hU_end, ih,
       gregoryNpiPicardStep_eq_compact_of_one]
 
-/-- After `p` inner iterations, `\eqref{eq:NPI_general_new_alt}` produces `gregoryNpiStep`
+/-- After `p` inner iterations, `Eq. (4.1)` (`main.tex:496-501`) produces `gregoryNpiStep`
 whenever `U (gregorySteps p) = 1`. -/
 theorem gregoryNpiIterateGeneral_steps_eq_step (L : α → Matrix ι ι ℂ) (U : ℕ → Matrix ι ι ℂ)
     (p : ℕ) (hU_end : U (gregorySteps p) = 1) (dt : ℝ)
@@ -173,7 +173,7 @@ end Equivalence
 section KrausBlocks
 
 /-- For every order `2 ≤ p ≤ 9` and every node index `0 ≤ j ≤ 2p - 3`, the minimal-node
-Gregory quadrature weight `\omega_j^{(p)}` is strictly positive (`Table \ref{table:gregory}`). -/
+Gregory quadrature weight `\omega_j^{(p)}` is strictly positive (`Table 1`, `main.tex:305-327`). -/
 theorem gregoryWeight_pos_of_le_nine {p j : ℕ} (hp2 : 2 ≤ p) (hp9 : p ≤ 9)
     (hj : j ≤ 2 * p - 3) : 0 < Quadrature.gregoryWeight p j := by
   have hpos := Quadrature.isPositive_gregoryUnitRule hp2 hp9 ⟨j, by omega⟩
@@ -438,7 +438,8 @@ private theorem gregoryNpiIterateCompact_smul (L : α → Matrix ι ι ℂ) (U :
 `X : Matrix (Fin (gregorySteps p) × ι) (Fin (gregorySteps p) × ι) ℂ` via
 `ρ_hist j = Matrix.of fun a b ↦ X (j, a) (j, b)`, the unrenormalized Gregory NPI macro-step
 defines a `ℂ`-linear superoperator on `M_{(2p-3) × ι}(ℂ)`. -/
-@[expose] noncomputable def gregoryNpiMultistepLinear (L : α → Matrix ι ι ℂ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def gregoryNpiMultistepLinear (L : α → Matrix ι ι ℂ)
     (U : ℕ → Matrix ι ι ℂ) (p : ℕ) (dt : ℝ) :
     Matrix (Fin (gregorySteps p) × ι) (Fin (gregorySteps p) × ι) ℂ →ₗ[ℂ] Matrix ι ι ℂ where
   toFun X := gregoryNpiStep L U p dt (fun j ↦ Matrix.of fun a b ↦ X (j, a) (j, b))
@@ -704,66 +705,184 @@ section ComplexityAndStartup
 (`Section 4`). -/
 theorem gregoryNpiFlowEvals_eq (p : ℕ) : gregoryNpiFlowEvals p = 2 * p - 2 := rfl
 
-/-- Exponential lower bound `2(2^p - 1) ≤ M(p)` on the recursive quadrature-node count of
-Gaussian-quadrature NPI whenever each order `k ≥ 1` uses at least `2` nodes (`Section 3.1`). -/
+/-- Exponential lower bound `2 ^ p - 2 ≤ M(p)` (and `1 ≤ M(p)` for `1 ≤ p`) on the recursive
+quadrature-node count of Gaussian-quadrature NPI whenever orders `k = 1, 2` use at least `1` node
+(allowing the `1`-point midpoint rule at `k = 2`, `main.tex:472`) and every order `k ≥ 3` uses
+at least `2` nodes (`Section 3.1`, `main.tex:474-479`). -/
 theorem gaussianNpiNodesWith_ge (nodesPerOrder : ℕ → ℕ)
-    (hnodes : ∀ k, 1 ≤ k → 2 ≤ nodesPerOrder k) (p : ℕ) :
-    2 * (2 ^ p - 1) ≤ gaussianNpiNodesWith nodesPerOrder p := by
-  induction p with
-  | zero => simp
-  | succ p ih =>
-    rw [gaussianNpiNodesWith_succ]
-    have hn : 2 ≤ nodesPerOrder (p + 1) := hnodes (p + 1) (by omega)
-    have hpow : 1 ≤ 2 ^ p := Nat.one_le_two_pow
-    have hpow_succ : 2 ^ (p + 1) = 2 * 2 ^ p := by ring
-    have hmul : (2 * (2 ^ p - 1) + 1) * 2 ≤
-        (gaussianNpiNodesWith nodesPerOrder p + 1) * nodesPerOrder (p + 1) :=
-      Nat.mul_le_mul (by omega) hn
-    omega
-
-/-- **Exponential flow-evaluation lower bound for Gaussian NPI (`Section 3.1`)**: when each
-order `k ≥ 1` uses at least `2` quadrature nodes, the Gaussian-quadrature NPI flow-operator
-evaluation count `F(p)` satisfies `2^p - 1 ≤ F(p)`. -/
-theorem gaussianNpiFlowEvals_ge_two_pow (nodesPerOrder : ℕ → ℕ)
-    (hnodes : ∀ k, 1 ≤ k → 2 ≤ nodesPerOrder k) (p : ℕ) :
-    2 ^ p - 1 ≤ gaussianNpiFlowEvalsWith nodesPerOrder p := by
-  induction p with
-  | zero => simp
-  | succ p ih =>
-    rw [gaussianNpiFlowEvalsWith_succ]
-    have hn : 2 ≤ nodesPerOrder (p + 1) := hnodes (p + 1) (by omega)
-    have hpow : 1 ≤ 2 ^ p := Nat.one_le_two_pow
-    have hpow_succ : 2 ^ (p + 1) = 2 * 2 ^ p := by ring
-    have hmul : (2 ^ p - 1 + 1) * 2 ≤
-        (gaussianNpiFlowEvalsWith nodesPerOrder p + 1) * nodesPerOrder (p + 1) :=
-      Nat.mul_le_mul (by omega) hn
-    have hadd :
-        (gaussianNpiFlowEvalsWith nodesPerOrder p + 1) * nodesPerOrder (p + 1) + 1 =
-          gaussianNpiFlowEvalsWith nodesPerOrder p * nodesPerOrder (p + 1) +
-            nodesPerOrder (p + 1) + 1 := by
-      ring
-    omega
-
-/-- For every order `p ≥ 3`, Gregory NPI requires strictly fewer flow-operator evaluations
-(`2p - 2`) than Gaussian-quadrature NPI (`≥ 2^p - 1`). -/
-theorem gregoryNpiFlowEvals_lt_gaussianNpiFlowEvals (nodesPerOrder : ℕ → ℕ)
-    (hnodes : ∀ k, 1 ≤ k → 2 ≤ nodesPerOrder k) {p : ℕ} (hp : 3 ≤ p) :
-    gregoryNpiFlowEvals p < gaussianNpiFlowEvalsWith nodesPerOrder p := by
-  have hpow : 2 * p - 1 < 2 ^ p := by
-    induction p, hp using Nat.le_induction with
-    | base => decide
-    | succ k hk ih =>
-      have hk_pow : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
+    (hnodes1 : ∀ k, 1 ≤ k → 1 ≤ nodesPerOrder k)
+    (hnodes3 : ∀ k, 3 ≤ k → 2 ≤ nodesPerOrder k) (p : ℕ) :
+    2 ^ p - 2 ≤ gaussianNpiNodesWith nodesPerOrder p := by
+  have h1 : ∀ q, 1 ≤ q → 1 ≤ gaussianNpiNodesWith nodesPerOrder q := by
+    intro q hq
+    induction q with
+    | zero => omega
+    | succ q _ =>
+      rw [gaussianNpiNodesWith_succ]
+      exact Nat.mul_pos (Nat.succ_pos _) (hnodes1 (q + 1) (by omega))
+  rcases lt_or_ge p 2 with hp2 | hp2
+  · interval_cases p <;> simp
+  · induction p, hp2 using Nat.le_induction with
+    | base =>
+      rw [gaussianNpiNodesWith_succ]
+      have hM1 := h1 1 le_rfl
+      have hn2 := hnodes1 2 (by decide)
+      have hmul : (1 + 1) * 1 ≤
+          (gaussianNpiNodesWith nodesPerOrder 1 + 1) * nodesPerOrder 2 :=
+        Nat.mul_le_mul (by omega) hn2
       omega
-  have hgauss := gaussianNpiFlowEvals_ge_two_pow nodesPerOrder hnodes p
+    | succ k hk ih =>
+      rw [gaussianNpiNodesWith_succ]
+      have hn : 2 ≤ nodesPerOrder (k + 1) := hnodes3 (k + 1) (by omega)
+      have hpow : 4 ≤ 2 ^ k := by
+        calc 4 = 2 ^ 2 := by norm_num
+          _ ≤ 2 ^ k := Nat.pow_le_pow_right (by decide) hk
+      have hpow_succ : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
+      have hmul : (2 ^ k - 2 + 1) * 2 ≤
+          (gaussianNpiNodesWith nodesPerOrder k + 1) * nodesPerOrder (k + 1) :=
+        Nat.mul_le_mul (by omega) hn
+      omega
+
+/-- **Exponential flow-evaluation lower bound for Gaussian NPI (`Section 3.1`,
+`main.tex:474-479`)**: when orders `k = 1, 2` use at least `1` node and every order `k ≥ 3`
+uses at least `2` quadrature nodes, the Gaussian-quadrature NPI flow-operator evaluation count
+`F(p)` satisfies `2^p - 1 ≤ F(p)` (and `2^p ≤ F(p)` for `p ≥ 1`). -/
+theorem gaussianNpiFlowEvals_ge_two_pow (nodesPerOrder : ℕ → ℕ)
+    (hnodes1 : ∀ k, 1 ≤ k → 1 ≤ nodesPerOrder k)
+    (hnodes3 : ∀ k, 3 ≤ k → 2 ≤ nodesPerOrder k) (p : ℕ) :
+    2 ^ p - 1 ≤ gaussianNpiFlowEvalsWith nodesPerOrder p := by
+  have hF2 : 4 ≤ gaussianNpiFlowEvalsWith nodesPerOrder 2 := by
+    simp only [gaussianNpiFlowEvalsWith_succ, gaussianNpiFlowEvalsWith_zero, zero_mul, zero_add,
+      Nat.reduceAdd]
+    have hn1 := hnodes1 1 le_rfl
+    have hn2 := hnodes1 2 (by decide)
+    have hmul : (1 + 1) * 1 ≤ (nodesPerOrder 1 + 1) * nodesPerOrder 2 :=
+      Nat.mul_le_mul (by omega) hn2
+    omega
+  have hge2 : ∀ q, 2 ≤ q → 2 ^ q ≤ gaussianNpiFlowEvalsWith nodesPerOrder q := by
+    intro q hq
+    induction q, hq using Nat.le_induction with
+    | base => simpa using hF2
+    | succ k hk ih =>
+      rw [gaussianNpiFlowEvalsWith_succ]
+      have hn : 2 ≤ nodesPerOrder (k + 1) := hnodes3 (k + 1) (by omega)
+      have hpow_succ : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
+      have hmul : 2 ^ k * 2 ≤
+          gaussianNpiFlowEvalsWith nodesPerOrder k * nodesPerOrder (k + 1) :=
+        Nat.mul_le_mul ih hn
+      omega
+  rcases lt_or_ge p 2 with hp2 | hp2
+  · interval_cases p
+    · simp
+    · simp only [gaussianNpiFlowEvalsWith_succ, gaussianNpiFlowEvalsWith_zero, zero_mul, zero_add,
+        pow_one]
+      have hn1 := hnodes1 1 le_rfl
+      omega
+  · exact (Nat.sub_le _ _).trans (hge2 p hp2)
+
+/-- For every order `p ≥ 2`, Gregory NPI requires strictly fewer flow-operator evaluations
+(`2p - 2`) than Gaussian-quadrature NPI (`≥ 2^p`, allowing `1`-node rules at `k = 1, 2` and
+`≥ 2`-node rules for `k ≥ 3`). -/
+theorem gregoryNpiFlowEvals_lt_gaussianNpiFlowEvals (nodesPerOrder : ℕ → ℕ)
+    (hnodes1 : ∀ k, 1 ≤ k → 1 ≤ nodesPerOrder k)
+    (hnodes3 : ∀ k, 3 ≤ k → 2 ≤ nodesPerOrder k) {p : ℕ} (hp : 2 ≤ p) :
+    gregoryNpiFlowEvals p < gaussianNpiFlowEvalsWith nodesPerOrder p := by
+  have hF2 : 4 ≤ gaussianNpiFlowEvalsWith nodesPerOrder 2 := by
+    simp only [gaussianNpiFlowEvalsWith_succ, gaussianNpiFlowEvalsWith_zero, zero_mul, zero_add,
+      Nat.reduceAdd]
+    have hn1 := hnodes1 1 le_rfl
+    have hn2 := hnodes1 2 (by decide)
+    have hmul : (1 + 1) * 1 ≤ (nodesPerOrder 1 + 1) * nodesPerOrder 2 :=
+      Nat.mul_le_mul (by omega) hn2
+    omega
   rw [gregoryNpiFlowEvals_eq]
-  omega
+  rcases eq_or_lt_of_le hp with rfl | hp3
+  · omega
+  · have hpow3 : 2 * p - 1 < 2 ^ p := by
+      induction p, hp3 using Nat.le_induction with
+      | base => decide
+      | succ k hk ih' =>
+        have hk3 : 3 ≤ k := hk
+        have hk_pow : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
+        omega
+    have hgauss := gaussianNpiFlowEvals_ge_two_pow nodesPerOrder hnodes1 hnodes3 p
+    omega
+
+/-- **Factorial scaling of Gaussian-NPI quadrature nodes (`Section 3.1`, `main.tex:474-479`)**:
+for any quadrature-rule family satisfying the minimal Gaussian node bound
+`⌈k / 2⌉ ≤ nodesPerOrder k` (i.e. `(k + 1) / 2 ≤ nodesPerOrder k` for `k ≥ 1`, including `1`-node
+midpoint rules at `k = 1, 2`), `M(p)` grows at least as `p! / 2^(p - 1)` for all `p ≥ 1`. -/
+theorem gaussianNpiNodesWith_ge_factorial_div_two_pow (nodesPerOrder : ℕ → ℕ)
+    (hnodes : ∀ k, 1 ≤ k → (k + 1) / 2 ≤ nodesPerOrder k) {p : ℕ} (hp : 1 ≤ p) :
+    (p.factorial : ℝ) / 2 ^ (p - 1) ≤ (gaussianNpiNodesWith nodesPerOrder p : ℝ) := by
+  induction p, hp using Nat.le_induction with
+  | base =>
+    rw [gaussianNpiNodesWith_succ, gaussianNpiNodesWith_zero, zero_add, one_mul]
+    have hn1 : 1 ≤ nodesPerOrder 1 := by simpa using hnodes 1 le_rfl
+    norm_num
+    exact_mod_cast hn1
+  | succ k hk ih =>
+    rw [gaussianNpiNodesWith_succ, Nat.factorial_succ]
+    have hn_nat : (k + 2) / 2 ≤ nodesPerOrder (k + 1) := hnodes (k + 1) (by omega)
+    have hhalf : k + 1 ≤ 2 * ((k + 2) / 2) := by omega
+    have hn_real : ((k + 1 : ℕ) : ℝ) / 2 ≤ (nodesPerOrder (k + 1) : ℝ) := by
+      have : ((k + 1 : ℕ) : ℝ) ≤ 2 * (nodesPerOrder (k + 1) : ℝ) := by
+        exact_mod_cast hhalf.trans (Nat.mul_le_mul_left 2 hn_nat)
+      linarith
+    have hM_le : (gaussianNpiNodesWith nodesPerOrder k : ℝ) ≤
+        ((gaussianNpiNodesWith nodesPerOrder k + 1 : ℕ) : ℝ) := by
+      push_cast; linarith
+    have hk_sub : k + 1 - 1 = k := by omega
+    have hk_sub' : (k - 1) + 1 = k := by omega
+    calc (((k + 1) * k.factorial : ℕ) : ℝ) / 2 ^ (k + 1 - 1)
+        = ((k.factorial : ℝ) / 2 ^ (k - 1)) * (((k + 1 : ℕ) : ℝ) / 2) := by
+          rw [hk_sub, ← hk_sub', pow_succ]
+          push_cast; ring
+      _ ≤ (gaussianNpiNodesWith nodesPerOrder k : ℝ) * (nodesPerOrder (k + 1) : ℝ) :=
+          mul_le_mul ih hn_real (by positivity) (Nat.cast_nonneg _)
+      _ ≤ ((gaussianNpiNodesWith nodesPerOrder k + 1 : ℕ) : ℝ) *
+            (nodesPerOrder (k + 1) : ℝ) :=
+          mul_le_mul_of_nonneg_right hM_le (Nat.cast_nonneg _)
+      _ = (((gaussianNpiNodesWith nodesPerOrder k + 1) * nodesPerOrder (k + 1) : ℕ) : ℝ) := by
+          push_cast; rfl
+
+/-- **Factorial scaling of Gaussian-NPI flow evaluations (`Section 3.1`, `main.tex:474-479`)**:
+under the Gaussian node bound `⌈k / 2⌉ ≤ nodesPerOrder k` for `k ≥ 1`, `F(p)` grows at least as
+`p! / 2^(p - 1)` for all `p ≥ 1`. -/
+theorem gaussianNpiFlowEvals_ge_factorial_div_two_pow (nodesPerOrder : ℕ → ℕ)
+    (hnodes : ∀ k, 1 ≤ k → (k + 1) / 2 ≤ nodesPerOrder k) {p : ℕ} (hp : 1 ≤ p) :
+    (p.factorial : ℝ) / 2 ^ (p - 1) ≤ (gaussianNpiFlowEvalsWith nodesPerOrder p : ℝ) := by
+  induction p, hp using Nat.le_induction with
+  | base =>
+    rw [gaussianNpiFlowEvalsWith_succ, gaussianNpiFlowEvalsWith_zero, zero_mul, zero_add]
+    have hn1 : 1 ≤ nodesPerOrder 1 := by simpa using hnodes 1 le_rfl
+    norm_num
+  | succ k hk ih =>
+    rw [gaussianNpiFlowEvalsWith_succ, Nat.factorial_succ]
+    have hn_nat : (k + 2) / 2 ≤ nodesPerOrder (k + 1) := hnodes (k + 1) (by omega)
+    have hhalf : k + 1 ≤ 2 * ((k + 2) / 2) := by omega
+    have hn_real : ((k + 1 : ℕ) : ℝ) / 2 ≤ (nodesPerOrder (k + 1) : ℝ) := by
+      have : ((k + 1 : ℕ) : ℝ) ≤ 2 * (nodesPerOrder (k + 1) : ℝ) := by
+        exact_mod_cast hhalf.trans (Nat.mul_le_mul_left 2 hn_nat)
+      linarith
+    have hk_sub : k + 1 - 1 = k := by omega
+    have hk_sub' : (k - 1) + 1 = k := by omega
+    calc (((k + 1) * k.factorial : ℕ) : ℝ) / 2 ^ (k + 1 - 1)
+        = ((k.factorial : ℝ) / 2 ^ (k - 1)) * (((k + 1 : ℕ) : ℝ) / 2) := by
+          rw [hk_sub, ← hk_sub', pow_succ]
+          push_cast; ring
+      _ ≤ (gaussianNpiFlowEvalsWith nodesPerOrder k : ℝ) * (nodesPerOrder (k + 1) : ℝ) :=
+          mul_le_mul ih hn_real (by positivity) (Nat.cast_nonneg _)
+      _ ≤ ((gaussianNpiFlowEvalsWith nodesPerOrder k * nodesPerOrder (k + 1) +
+            nodesPerOrder (k + 1) + 1 : ℕ) : ℝ) := by
+          push_cast; linarith
 
 /-- Active integration order `q = \min(p, \lfloor (s + 3) / 2 \rfloor)` used at fine-grid step
 `s ≥ 1` during the progressive startup initialization (`main.tex`, Section 4): order `2` for
 `s = 1, 2`, order `q` for `s = 2q - 3, 2q - 2` (`3 ≤ q ≤ p - 1`), and order `p` for
 `s ≥ 2p - 3`. -/
-@[expose] def startupOrder (p s : ℕ) : ℕ := min p ((s + 3) / 2)
+@[expose, nolint defsWithUnderscore]
+def startupOrder (p s : ℕ) : ℕ := min p ((s + 3) / 2)
 
 theorem startupOrder_def (p s : ℕ) : startupOrder p s = min p ((s + 3) / 2) := rfl
 
@@ -807,7 +926,8 @@ variable {α ι : Type*} [Finite α] [Finite ι]
 `s = 0`, fine-grid node `s + 1` is computed by the Gregory NPI scheme of order
 `q = startupOrder p (s + 1)` using the preceding `2q - 3` fine-grid states and order-`q`
 discrete flow operators `U q (s + 1)`. -/
-@[expose] noncomputable def startupOrderRamp (L : α → Matrix ι ι ℂ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def startupOrderRamp (L : α → Matrix ι ι ℂ)
     (U : ℕ → ℕ → ℕ → Matrix ι ι ℂ) (p : ℕ) (dt_fine : ℝ) (ρ₀ : Matrix ι ι ℂ) :
     ℕ → Matrix ι ι ℂ :=
   let _ : Fintype α := Fintype.ofFinite α

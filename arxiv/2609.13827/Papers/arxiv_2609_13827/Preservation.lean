@@ -69,7 +69,7 @@ assumed between the two ambient topologies:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2609_13827
 

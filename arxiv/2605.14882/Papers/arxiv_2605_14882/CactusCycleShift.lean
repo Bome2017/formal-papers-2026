@@ -19,10 +19,9 @@ import Mathlib.Data.Set.Card.Arithmetic
 # Shifting Perturbations on `k`-Cactus Cycles
 
 Cycle-shifting invariance and strict largest-matching-root increase lemmas for `k`-cacti and
-linear `k`-cacti needed by Lemma 4.4(c) (`\label{structurallma}`, lines 1478–1492), Theorem 4.5
-(A3)/(A4) (`\label{MainresutCactus111}`, lines 1540–1578), and Theorem 4.6 (`k = 2`,
-`\label{MainresutCactus222}`, lines 1592–1599) of `arXiv:2605.14882v1`. All results are proved
-under standard Lean axioms. Source discrepancies: none in this module.
+linear `k`-cacti needed by Lemma 4.4(c) (lines 1478–1492), Theorem 4.5 (A3)/(A4) (lines
+1540–1578), and Theorem 4.6 (`k = 2`, lines 1592–1599) of `arXiv:2605.14882v1`. All results are
+proved under standard Lean axioms. Source discrepancies: none in this module.
 -/
 
 public section

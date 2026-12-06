@@ -53,7 +53,7 @@ $F(x, y, t) = \rho(\kappa(x, t)) + y^2$.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Topology NNReal
 
@@ -64,6 +64,7 @@ namespace Papers.arxiv_2609_17034
 /-- A smooth map `F : EuclideanSpace ℝ (Fin n) × ℝ → ℝ` is a one-parameter deformation of a smooth
 function germ `f : EuclideanSpace ℝ (Fin n) → ℝ` at `0` if `f` and `F` are `C^∞` near `0`,
 `f 0 = 0`, `F (x, 0) = f x` near `0`, and `F (0, t) = 0` near `t = 0`. -/
+@[expose, nolint defsWithUnderscore]
 def IsOneParamDeformation {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (F : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) : Prop :=
   ContDiffAt ℝ (⊤ : ℕ∞) f 0 ∧
@@ -80,7 +81,6 @@ theorem isOneParamDeformation_def {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → 
         (∀ᶠ t in 𝓝 (0 : ℝ), F (0, t) = 0)) :=
   rfl
 
-@[simp]
 theorem isOneParamDeformation_iff {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (F : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) :
     IsOneParamDeformation f F ↔
@@ -92,6 +92,7 @@ theorem isOneParamDeformation_iff {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → 
 /-- A deformation `F` of `f` is bi-Lipschitz trivial if there exists a parameter-preserving
 bi-Lipschitz homeomorphism germ `H(x, t) = (h_t(x), t)` at `(0, 0)` with `h_0(0) = 0`,
 `h_0 = id` near `0`, and `F(h_t(x), t) = f(x)` near `(0, 0)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsBiLipschitzTrivial {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (F : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) : Prop :=
   ∃ (U V : Set (EuclideanSpace ℝ (Fin n) × ℝ)) (K₁ K₂ : ℝ≥0)
@@ -120,14 +121,15 @@ theorem isBiLipschitzTrivial_def {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → �
 
 /-- A deformation `F` is strongly bi-Lipschitz trivial if there exists a time-dependent spatial
 vector field `v(x, t)` defined near `(0, 0)` that is locally Lipschitz in `x` uniformly with
-respect to `t`, continuous in `t` at `t = 0` for `x` near `0`, vanishes at `(0, t)` for `t`
+respect to `t`, continuous in `t` on a neighborhood of `(0, 0)`, vanishes at `(0, t)` for `t`
 near `0`, and satisfies the Thom–Levine equation `∂_t F + ⟨∇_x F, v⟩ = 0` near `(0, 0)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsStronglyBiLipschitzTrivial {n : ℕ} (F : EuclideanSpace ℝ (Fin n) × ℝ → ℝ) : Prop :=
   ∃ (v : EuclideanSpace ℝ (Fin n) × ℝ → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin n) × ℝ)) (K : ℝ≥0),
     U ∈ 𝓝 (0 : EuclideanSpace ℝ (Fin n) × ℝ) ∧
     (∀ p₁ ∈ U, ∀ p₂ ∈ U, p₁.2 = p₂.2 → dist (v p₁) (v p₂) ≤ K * dist p₁.1 p₂.1) ∧
-    (∀ᶠ x in 𝓝 (0 : EuclideanSpace ℝ (Fin n)), ContinuousAt (fun t ↦ v (x, t)) 0) ∧
+    (∀ᶠ p in 𝓝 (0 : EuclideanSpace ℝ (Fin n) × ℝ), ContinuousAt (fun t ↦ v (p.1, t)) p.2) ∧
     (∀ᶠ t in 𝓝 (0 : ℝ), v (0, t) = 0) ∧
     ∀ᶠ p in 𝓝 (0 : EuclideanSpace ℝ (Fin n) × ℝ),
       fderiv ℝ F p (v p, 1) = 0
@@ -138,7 +140,7 @@ theorem isStronglyBiLipschitzTrivial_def {n : ℕ} (F : EuclideanSpace ℝ (Fin 
         (U : Set (EuclideanSpace ℝ (Fin n) × ℝ)) (K : ℝ≥0),
         U ∈ 𝓝 (0 : EuclideanSpace ℝ (Fin n) × ℝ) ∧
         (∀ p₁ ∈ U, ∀ p₂ ∈ U, p₁.2 = p₂.2 → dist (v p₁) (v p₂) ≤ K * dist p₁.1 p₂.1) ∧
-        (∀ᶠ x in 𝓝 (0 : EuclideanSpace ℝ (Fin n)), ContinuousAt (fun t ↦ v (x, t)) 0) ∧
+        (∀ᶠ p in 𝓝 (0 : EuclideanSpace ℝ (Fin n) × ℝ), ContinuousAt (fun t ↦ v (p.1, t)) p.2) ∧
         (∀ᶠ t in 𝓝 (0 : ℝ), v (0, t) = 0) ∧
         ∀ᶠ p in 𝓝 (0 : EuclideanSpace ℝ (Fin n) × ℝ),
           fderiv ℝ F p (v p, 1) = 0) :=
@@ -147,6 +149,7 @@ theorem isStronglyBiLipschitzTrivial_def {n : ℕ} (F : EuclideanSpace ℝ (Fin 
 /-! ### Coordinate Helpers for `EuclideanSpace ℝ (Fin 2)` -/
 
 /-- Construct a vector in `EuclideanSpace ℝ (Fin 2)` from its two coordinates `(x, y)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mkVec2 (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (EuclideanSpace.equiv (Fin 2) ℝ).symm ![x, y]
 
@@ -183,6 +186,7 @@ theorem dist_mkVec2 (x₁ y₁ x₂ y₂ : ℝ) :
 /-! ### The Counterexample Function `ρ`, Perturbation `κ`, and Deformation `F` -/
 
 /-- Cauchy's flat function `ρ(u) = exp(-1 / u^2)` for `u ≠ 0` and `ρ(0) = 0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rho (u : ℝ) : ℝ :=
   expNegInvGlue (u ^ 2)
 
@@ -213,6 +217,7 @@ theorem rho_neg (u : ℝ) : rho (-u) = rho u := by
 
 /-- The homogeneous degree-`1` function `κ_ε(x, t) = x + ε * t * x / √(x^2 + t^2)` for
 `(x, t) ≠ (0, 0)` and `κ_ε(0, 0) = 0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def kappa (ε : ℝ) (z : ℝ × ℝ) : ℝ :=
   if z = 0 then 0 else z.1 + ε * (z.2 * z.1 / Real.sqrt (z.1 ^ 2 + z.2 ^ 2))
 
@@ -291,6 +296,7 @@ theorem abs_kappa_le (ε : ℝ) (z : ℝ × ℝ) : |kappa ε z| ≤ (1 + |ε|) *
       _ = (1 + |ε|) * |z.1| := by ring
 
 /-- The central function germ `f_0(x, y) = ρ(x) + y^2` on `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def centralGerm (p : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   rho (p 0) + (p 1) ^ 2
 
@@ -307,6 +313,7 @@ theorem centralGerm_zero : centralGerm 0 = 0 := by
   simp [centralGerm]
 
 /-- The one-parameter deformation `F_ε(x, y, t) = ρ(κ_ε(x, t)) + y^2`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def counterexampleDefm (ε : ℝ) (p : EuclideanSpace ℝ (Fin 2) × ℝ) : ℝ :=
   rho (kappa ε (p.1 0, p.2)) + (p.1 1) ^ 2
 
@@ -328,6 +335,7 @@ theorem counterexampleDefm_zero_space (ε t : ℝ) :
   simp [counterexampleDefm]
 
 /-- The time-`t` slice `f_t(x, y) = F_ε(x, y, t)` on `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def counterexampleSlice (ε t : ℝ) (p : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   counterexampleDefm ε (p, t)
 

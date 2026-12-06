@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziheng Zhang, Dhivya Dharshini Kannan, Wei
    Zhang, "SLAB: Time-Lag-Aware Deep Reinforcement Learning for Flexible Job-Shop Scheduling in
-   PPVC Module Factories", arXiv:2607.11725 (v1), https://arxiv.org/abs/2607.11725. Original
+   PPVC Module Factories", arXiv:2607.11725 (v2), https://arxiv.org/abs/2607.11725. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,18 +22,21 @@ import Mathlib.Tactic.NormNum
 
 This module formalizes the recursive lag-augmented completion-time lower bound, its admissibility
 and terminal tightness, its comparison against the classical lag-free bound, its zero-preserving
-scale equivariance, and the undiscounted telescoping PPO return identity from `arXiv:2607.11725v1`
+scale equivariance, and the undiscounted telescoping PPO return identity from `arXiv:2607.11725v2`
 under standard Lean axioms:
 
-1. **Partial schedules and feasible completions (`PartialSchedule`, `IsCompletionAt`)**:
+1. **Partial schedules and feasible completions (`PartialSchedule`, `IsCompletion`,
+   `IsCompletionAt`)**:
    partial schedule states at decision time `t ≥ 0` recording which operations are scheduled and
-   their realized completions, together with the feasible-extension relation `IsCompletionAt` and
+   their realized completions, together with unconditional feasible completions `IsCompletion`
+   (matching `Proposition 1` at `t = 0`), decision-clock extensions `IsCompletionAt`, and
    integration with `RolloutState`.
 2. **Lag-augmented lower bound and admissibility (`opLowerBound`, `makespanLowerBound`)**:
    the recursive estimate
    `\hat{c}_{i,j} = \max(\hat{c}_{i,j-1} + \ell_{i,j-1}, t) + \min_k p_{i,j,k}`
-   seeded with realized completions on scheduled operations, aggregate bound `\hat{C}_{\max}`,
-   admissibility `\hat{C}_{\max} ≤ C_{\max}` on every feasible completion, and exact tightness
+   seeded with realized completions on scheduled operations (which reduces identically to
+   `Equation (4)` at `t = 0`), aggregate bound `\hat{C}_{\max}`, admissibility
+   `\hat{C}_{\max} ≤ C_{\max}` on every feasible completion, and exact tightness
    `\hat{C}_{\max} = C_{\max}` at episode termination.
 3. **Lag-free comparison, scale equivariance, and telescoping PPO return**:
    reduction to the classical lag-free FJSP lower bound when `\ell ≡ 0`, dominance
@@ -43,44 +46,46 @@ under standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2607.11725».PartialSchedule`: partial schedule state at decision instant `t`.
-- `Papers.«arxiv-2607.11725».PartialSchedule.IsCompletionAt`: feasible full-schedule extension of
-  a partial schedule at decision time `t`.
-- `Papers.«arxiv-2607.11725».PartialSchedule.opLowerBound`,
-  `Papers.«arxiv-2607.11725».PartialSchedule.jobLowerBound`,
-  `Papers.«arxiv-2607.11725».PartialSchedule.makespanLowerBound`: recursive lag-augmented operation,
+- `Papers.arxiv_2607_11725.PartialSchedule`: partial schedule state at decision instant `t`.
+- `Papers.arxiv_2607_11725.PartialSchedule.IsCompletion`,
+  `Papers.arxiv_2607_11725.PartialSchedule.IsCompletionAt`: unconditional and decision-clock
+  feasible full-schedule extensions of a partial schedule.
+- `Papers.arxiv_2607_11725.PartialSchedule.opLowerBound`,
+  `Papers.arxiv_2607_11725.PartialSchedule.jobLowerBound`,
+  `Papers.arxiv_2607_11725.PartialSchedule.makespanLowerBound`: recursive lag-augmented operation,
   module, and factory makespan lower bounds.
-- `Papers.«arxiv-2607.11725».PartialSchedule.opLowerBound_le_completionTime`,
-  `Papers.«arxiv-2607.11725».PartialSchedule.makespanLowerBound_le_makespan`,
-  `Papers.«arxiv-2607.11725».PartialSchedule.makespanLowerBound_eq_makespan_of_isComplete`:
+- `Papers.arxiv_2607_11725.PartialSchedule.opLowerBound_le_completionTime`,
+  `Papers.arxiv_2607_11725.PartialSchedule.makespanLowerBound_le_makespan`,
+  `Papers.arxiv_2607_11725.PartialSchedule.makespanLowerBound_le_makespan_of_isCompletion`,
+  `Papers.arxiv_2607_11725.PartialSchedule.makespanLowerBound_eq_makespan_of_isComplete`:
   admissibility and terminal tightness of `\hat{C}_{\max}`.
-- `Papers.«arxiv-2607.11725».PartialSchedule.lagFreeMakespanLowerBound`,
-  `Papers.«arxiv-2607.11725».PartialSchedule.makespanLowerBound_eq_lagFree_of_lag_zero`,
-  `Papers.«arxiv-2607.11725».PartialSchedule.lagFreeMakespanLowerBound_le_makespanLowerBound`,
-  `Papers.«arxiv-2607.11725».ganttInstance_lagFree_strictly_looser`: reduction at `\ell = 0`,
-  dominance over the lag-free estimate, and strict tightening on `ganttInstance`.
-- `Papers.«arxiv-2607.11725».stepReward`,
-  `Papers.«arxiv-2607.11725».sum_stepReward_eq_sub_makespan`: dense per-step reward
+- `Papers.arxiv_2607_11725.PartialSchedule.lagFreeMakespanLowerBound`,
+  `Papers.arxiv_2607_11725.PartialSchedule.makespanLowerBound_eq_lagFree_of_lag_zero`,
+  `Papers.arxiv_2607_11725.PartialSchedule.lagFreeMakespanLowerBound_le_makespanLowerBound`,
+  `Papers.arxiv_2607_11725.PartialSchedule.ganttInstance_lagFree_strictly_looser`: reduction at
+  `\ell = 0`, dominance over the lag-free estimate, and strict tightening on `ganttInstance`.
+- `Papers.arxiv_2607_11725.stepReward`,
+  `Papers.arxiv_2607_11725.sum_stepReward_eq_sub_makespan`: dense per-step reward
   `r_t = \hat{C}_{\max}(s_t) - \hat{C}_{\max}(s_{t+1})` and undiscounted (`\gamma = 1`) telescoping
   episode return `\hat{C}_{\max}(s_0) - C_{\max}`.
-- `Papers.«arxiv-2607.11725».PartialSchedule.makespanLowerBound_scale`: zero-preserving positive
+- `Papers.arxiv_2607_11725.PartialSchedule.makespanLowerBound_scale`: zero-preserving positive
   scale equivariance of `\hat{C}_{\max}`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2607.11725v1`), Section III-B
-  (`\label{sec:lb}`): `\label{eq:lb}` (`PartialSchedule.opLowerBound`,
-  `PartialSchedule.makespanLowerBound`), `\label{prop:lb}`
-  (`PartialSchedule.makespanLowerBound_le_makespan` and
+- `main.tex` (`arXiv:2607.11725v2`), Section IV-B (`main.tex:469–512`):
+  Equation (4) (`PartialSchedule.opLowerBound`, `PartialSchedule.makespanLowerBound`),
+  Proposition 1 (`PartialSchedule.makespanLowerBound_le_makespan_of_isCompletion`,
+  `PartialSchedule.makespanLowerBound_le_makespan`, and
   `PartialSchedule.makespanLowerBound_eq_makespan_of_isComplete`), and the lag-free comparison
   (`PartialSchedule.makespanLowerBound_eq_lagFree_of_lag_zero`,
   `PartialSchedule.lagFreeMakespanLowerBound_le_makespanLowerBound`).
-- `main.tex`, Sections IV-A and IV-B (`\label{sec:dynamics}`) and
-  `sections/alg_rollout.tex` (`\label{alg:rollout}`): `stepReward`,
-  `sum_stepReward_eq_sub_makespan`, and `PartialSchedule.makespanLowerBound_scale`.
+- `main.tex`, Sections IV-A and IV-B (`main.tex:455–512`) and `alg_rollout.tex`
+  (`Algorithm 1`, lines 29–34): `stepReward`, `sum_stepReward_eq_sub_makespan`, and the auxiliary
+  positive homogeneity lemma `PartialSchedule.makespanLowerBound_scale`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_11725
 
@@ -110,6 +115,7 @@ variable {n m nOpTypes nStationTypes : ℕ}
 
 /-- Canonical `PartialSchedule` induced by a constructive `RolloutState` at decision clock `t ≥ 0`.
 -/
+@[expose]
 def ofRolloutState (st : RolloutState inst) (hinv : st.Invariant) (t : ℝ) (ht : 0 ≤ t) :
     PartialSchedule inst where
   decisionTime := t
@@ -121,6 +127,7 @@ def ofRolloutState (st : RolloutState inst) (hinv : st.Invariant) (t : ℝ) (ht 
     exact le_trans (hinv.startTime_nonneg i j hsch) (st.sched.startTime_le_completionTime i j)
 
 /-- Empty initial partial schedule at `t = 0` before any operation is scheduled. -/
+@[expose]
 def initial (inst : FJSPInstance n m nOpTypes nStationTypes) : PartialSchedule inst where
   decisionTime := 0
   decisionTime_nonneg := le_rfl
@@ -131,6 +138,7 @@ def initial (inst : FJSPInstance n m nOpTypes nStationTypes) : PartialSchedule i
 /-- A full schedule `sched` is a feasible completion of `ps` from decision instant `ps.decisionTime`
 if `sched` is FJSP-TL feasible, agrees with `ps.realizedComp` on every scheduled operation, and
 starts every unscheduled operation at or after `ps.decisionTime`. -/
+@[expose]
 def IsCompletionAt (ps : PartialSchedule inst) (sched : Schedule inst) : Prop :=
   sched.IsFeasible ∧
     (∀ (i : Fin n) (j : Fin (inst.opCount i)),
@@ -155,7 +163,32 @@ theorem isCompletionAt_initial_iff (sched : Schedule inst) :
   · intro i j _
     exact hfeas.1.2 i j
 
+/-- Unconditional feasible completion of a partial schedule `ps` (`main.tex`, `Proposition 1`):
+`sched` is FJSP-TL feasible and agrees with `ps.realizedComp` on every scheduled operation.
+At `ps.decisionTime = 0`, this coincides with `ps.IsCompletionAt sched`. -/
+@[expose]
+def IsCompletion (ps : PartialSchedule inst) (sched : Schedule inst) : Prop :=
+  sched.IsFeasible ∧
+    ∀ (i : Fin n) (j : Fin (inst.opCount i)),
+      ps.isScheduled i j = true → sched.completionTime i j = ps.realizedComp i j
+
+lemma isCompletion_def (ps : PartialSchedule inst) (sched : Schedule inst) :
+    ps.IsCompletion sched =
+      (sched.IsFeasible ∧
+        ∀ (i : Fin n) (j : Fin (inst.opCount i)),
+          ps.isScheduled i j = true → sched.completionTime i j = ps.realizedComp i j) := rfl
+
+/-- At `ps.decisionTime = 0`, `ps.IsCompletionAt sched` coincides with unconditional feasible
+completion `ps.IsCompletion sched`, because feasibility already ensures `0 ≤ sched.startTime`. -/
+theorem isCompletionAt_iff_isCompletion_of_decisionTime_eq_zero
+    {ps : PartialSchedule inst} (ht : ps.decisionTime = 0) (sched : Schedule inst) :
+    ps.IsCompletionAt sched ↔ ps.IsCompletion sched := by
+  refine ⟨fun h ↦ ⟨h.1, h.2.1⟩, fun h ↦ ⟨h.1, h.2, fun i j _ ↦ ?_⟩⟩
+  rw [ht]
+  exact h.1.1.2 i j
+
 /-- Episode termination predicate: every operation of every module is marked scheduled. -/
+@[expose]
 def IsComplete (ps : PartialSchedule inst) : Prop :=
   ∀ (i : Fin n) (j : Fin (inst.opCount i)), ps.isScheduled i j = true
 
@@ -213,7 +246,7 @@ theorem isCompletionAt_ofRolloutState_trace (st : RolloutState inst) (hinv : st.
   · have hnlt : ¬ st.IsScheduled i j := of_decide_eq_false (p := j.1 < st.nextOp i) hunsched
     exact ht_unsched i j hnlt
 
-/-! ### Recursive Lag-Augmented Completion Lower Bound (`\eqref{eq:lb}`) -/
+/-! ### Recursive Lag-Augmented Completion Lower Bound (`Equation (4)`) -/
 
 /-- Auxiliary recursion along route indices `k < inst.opCount i` defining the lag-augmented
 completion lower bound `\hat{c}_{i,k}`:
@@ -222,6 +255,7 @@ completion lower bound `\hat{c}_{i,k}`:
   the paper's convention `\hat{c}_{i,0} = \ell_{i,0} = 0` in 1-indexed notation);
 - if `O_{i,k}` is unscheduled and `k = k' + 1`,
   `\hat{c}_{i,k'+1} = \max(\hat{c}_{i,k'} + \ell_{i,k'}, t) + \min_m p_{i,k'+1,m}`. -/
+@[expose]
 noncomputable def opLowerBoundAux (ps : PartialSchedule inst) (i : Fin n) :
     (k : ℕ) → (hk : k < inst.opCount i) → ℝ
   | 0, hk =>
@@ -238,6 +272,7 @@ noncomputable def opLowerBoundAux (ps : PartialSchedule inst) (i : Fin n) :
         inst.minProcTime i ⟨k + 1, hk⟩
 
 /-- Lag-augmented completion-time lower bound `\hat{c}_{i,j}` for operation `O_{i,j}`. -/
+@[expose]
 noncomputable def opLowerBound (ps : PartialSchedule inst) (i : Fin n)
     (j : Fin (inst.opCount i)) : ℝ :=
   ps.opLowerBoundAux i j.1 j.2
@@ -259,7 +294,8 @@ theorem opLowerBound_of_scheduled (ps : PartialSchedule inst) {i : Fin n}
 theorem opLowerBound_zero_of_unscheduled (ps : PartialSchedule inst) {i : Fin n}
     (h0 : 0 < inst.opCount i) (h : ps.isScheduled i ⟨0, h0⟩ = false) :
     ps.opLowerBound i ⟨0, h0⟩ = max 0 ps.decisionTime + inst.minProcTime i ⟨0, h0⟩ := by
-  simp [opLowerBound_def, opLowerBoundAux, h]
+  rw [ps.opLowerBound_def]
+  simp [opLowerBoundAux, h]
 
 /-- On an unscheduled successor operation `O_{i, k+1}`,
 `\hat{c}_{i, k+1} = \max(\hat{c}_{i,k} + \ell_{i,k}, t) + \min_m p_{i,k+1,m}`. -/
@@ -269,6 +305,7 @@ theorem opLowerBound_succ_of_unscheduled (ps : PartialSchedule inst) {i : Fin n}
       max (ps.opLowerBound i ⟨k, Nat.lt_of_succ_lt hk⟩ +
           inst.lag i ⟨k, Nat.lt_of_succ_lt hk⟩) ps.decisionTime +
         inst.minProcTime i ⟨k + 1, hk⟩ := by
+  rw [ps.opLowerBound_def]
   simp [opLowerBound_def, opLowerBoundAux, h]
 
 /-- Every operation's lower bound `\hat{c}_{i,j}` is nonnegative. -/
@@ -289,7 +326,30 @@ theorem opLowerBound_nonneg (ps : PartialSchedule inst) (i : Fin n)
     · exact add_nonneg (le_trans ps.decisionTime_nonneg (le_max_right _ _))
         (inst.minProcTime_nonneg i ⟨k + 1, hk⟩)
 
+/-- At `ps.decisionTime = 0`, an unscheduled initial operation `O_{i,0}` satisfies
+`\hat{c}_{i,0} = \min_{m ∈ \mathcal{M}_{i,0}} p_{i,0,m}` (matching `main.tex`, Equation (4)
+with `\hat{c}_{i,0} = \ell_{i,0} = 0` in 1-indexed notation). -/
+theorem opLowerBound_zero_of_unscheduled_of_decisionTime_eq_zero
+    {ps : PartialSchedule inst} (ht : ps.decisionTime = 0) {i : Fin n}
+    (h0 : 0 < inst.opCount i) (h : ps.isScheduled i ⟨0, h0⟩ = false) :
+    ps.opLowerBound i ⟨0, h0⟩ = inst.minProcTime i ⟨0, h0⟩ := by
+  rw [ps.opLowerBound_zero_of_unscheduled h0 h, ht, max_self, zero_add]
+
+/-- At `ps.decisionTime = 0`, an unscheduled successor operation `O_{i, k+1}` satisfies the
+exact `Equation (4)` recursion
+`\hat{c}_{i, k+1} = \hat{c}_{i,k} + \ell_{i,k} + \min_{m ∈ \mathcal{M}_{i,k+1}} p_{i,k+1,m}`. -/
+theorem opLowerBound_succ_of_unscheduled_of_decisionTime_eq_zero
+    {ps : PartialSchedule inst} (ht : ps.decisionTime = 0) {i : Fin n}
+    {k : ℕ} (hk : k + 1 < inst.opCount i) (h : ps.isScheduled i ⟨k + 1, hk⟩ = false) :
+    ps.opLowerBound i ⟨k + 1, hk⟩ =
+      ps.opLowerBound i ⟨k, Nat.lt_of_succ_lt hk⟩ +
+        inst.lag i ⟨k, Nat.lt_of_succ_lt hk⟩ +
+        inst.minProcTime i ⟨k + 1, hk⟩ := by
+  rw [ps.opLowerBound_succ_of_unscheduled hk h, ht,
+    max_eq_left (add_nonneg (ps.opLowerBound_nonneg i _) (inst.lag_nonneg i _))]
+
 /-- Terminal completion lower bound `\hat{c}_{i, n_i}` of module `i` (`0` if `n_i = 0`). -/
+@[expose]
 noncomputable def jobLowerBound (ps : PartialSchedule inst) (i : Fin n) : ℝ :=
   if h : 0 < inst.opCount i then
     ps.opLowerBound i ⟨inst.opCount i - 1, Nat.sub_lt h Nat.zero_lt_one⟩
@@ -303,6 +363,7 @@ lemma jobLowerBound_def (ps : PartialSchedule inst) (i : Fin n) :
 
 /-- Aggregate lag-augmented factory makespan lower bound `\hat{C}_{\max} = \max_i \hat{c}_{i, n_i}`.
 -/
+@[expose]
 noncomputable def makespanLowerBound (ps : PartialSchedule inst) : ℝ :=
   Finset.univ.fold max 0 ps.jobLowerBound
 
@@ -311,7 +372,7 @@ lemma makespanLowerBound_def (ps : PartialSchedule inst) :
 
 /-- `makespanLowerBound` is always nonnegative. -/
 theorem makespanLowerBound_nonneg (ps : PartialSchedule inst) : 0 ≤ ps.makespanLowerBound := by
-  rw [makespanLowerBound_def, Finset.le_fold_max]
+  rw [ps.makespanLowerBound_def, Finset.le_fold_max]
   exact Or.inl le_rfl
 
 /-- Every module's terminal lower bound is at most `ps.makespanLowerBound`. -/
@@ -326,7 +387,7 @@ theorem makespanLowerBound_le_iff (ps : PartialSchedule inst) {B : ℝ} (hB : 0 
   rw [makespanLowerBound_def, Finset.fold_max_le]
   exact ⟨fun h i ↦ h.2 i (Finset.mem_univ i), fun h ↦ ⟨hB, fun i _ ↦ h i⟩⟩
 
-/-! ### Proposition 1: Admissibility and Terminal Tightness (`\label{prop:lb}`) -/
+/-! ### Proposition 1: Admissibility and Terminal Tightness (`main.tex:487–491`) -/
 
 /-- Operation-level admissibility: for any partial schedule `ps` and any feasible completion `sched`
 of `ps` at `ps.decisionTime`, `\hat{c}_{i,j} ≤ c_{i,j}` for every operation `O_{i,j}`. -/
@@ -368,7 +429,8 @@ theorem opLowerBound_le_completionTime {ps : PartialSchedule inst} {sched : Sche
       exact (hcomp.2.1 i ⟨k + 1, hk⟩ hsch).ge
 
 /-- Admissibility (`Proposition 1`, part 1): for any partial schedule `ps` and any feasible
-completion `sched` of `ps`, the lag-augmented lower bound satisfies `\hat{C}_{\max} ≤ C_{\max}`. -/
+completion `sched` of `ps` at `ps.decisionTime`, the lag-augmented lower bound satisfies
+`\hat{C}_{\max} ≤ C_{\max}`. -/
 theorem makespanLowerBound_le_makespan {ps : PartialSchedule inst} {sched : Schedule inst}
     (hcomp : ps.IsCompletionAt sched) :
     ps.makespanLowerBound ≤ sched.makespan := by
@@ -379,6 +441,16 @@ theorem makespanLowerBound_le_makespan {ps : PartialSchedule inst} {sched : Sche
   split_ifs with h
   · exact ps.opLowerBound_le_completionTime hcomp i _
   · exact le_rfl
+
+/-- Literal `Proposition 1` (`main.tex:487–491`): at `ps.decisionTime = 0`, for any partial
+schedule `ps` and any unconditional feasible completion `sched` extending `ps.realizedComp`,
+`\hat{C}_{\max} ≤ C_{\max}`. -/
+theorem makespanLowerBound_le_makespan_of_isCompletion
+    {ps : PartialSchedule inst} (ht : ps.decisionTime = 0) {sched : Schedule inst}
+    (hcomp : ps.IsCompletion sched) :
+    ps.makespanLowerBound ≤ sched.makespan :=
+  ps.makespanLowerBound_le_makespan
+    ((ps.isCompletionAt_iff_isCompletion_of_decisionTime_eq_zero ht sched).mpr hcomp)
 
 /-- Terminal tightness (`Proposition 1`, part 2): when every operation is scheduled
 (`ps.IsComplete`) and seeded with the realized completions of `sched`, `\hat{C}_{\max} = C_{\max}`.
@@ -399,6 +471,7 @@ theorem makespanLowerBound_eq_makespan_of_isComplete {ps : PartialSchedule inst}
 /-! ### Classical Lag-Free Lower Bound Comparison and Scale Equivariance -/
 
 /-- Projection of `ps : PartialSchedule inst` onto the lag-free instance `inst.withoutLags`. -/
+@[expose]
 def toWithoutLags (ps : PartialSchedule inst) : PartialSchedule inst.withoutLags where
   decisionTime := ps.decisionTime
   decisionTime_nonneg := ps.decisionTime_nonneg
@@ -408,12 +481,14 @@ def toWithoutLags (ps : PartialSchedule inst) : PartialSchedule inst.withoutLags
 
 /-- Classical lag-free FJSP completion lower bound obtained by evaluating `opLowerBound` on the
 lag-free projection `inst.withoutLags`. -/
+@[expose]
 noncomputable def lagFreeOpLowerBound (ps : PartialSchedule inst) (i : Fin n)
     (j : Fin (inst.opCount i)) : ℝ :=
   ps.toWithoutLags.opLowerBound i j
 
 /-- Aggregate lag-free makespan lower bound `\hat{C}^{\mathrm{free}}_{\max}` omitting post-operation
 lags from the residual relaxation. -/
+@[expose]
 noncomputable def lagFreeMakespanLowerBound (ps : PartialSchedule inst) : ℝ :=
   ps.toWithoutLags.makespanLowerBound
 
@@ -456,7 +531,7 @@ theorem makespanLowerBound_eq_lagFree_of_lag_zero
   · exact hop i _ _
   · rfl
 
-/-- Dominance over the lag-free estimate (`main.tex`, Section III-B): omitting the lag term yields
+/-- Dominance over the lag-free estimate (`main.tex`, `Section IV-B`): omitting the lag term yields
 a systematically looser (smaller or equal) lower bound
 `\hat{C}^{\mathrm{free}}_{\max} ≤ \hat{C}_{\max}`, while both remain admissible lower bounds on any
 feasible completion `C_{\max}`. -/
@@ -565,6 +640,7 @@ theorem ganttInstance_lagFree_strictly_looser :
   exact ⟨hfree, hlag, by linarith⟩
 
 /-- Scale a partial schedule by a common factor `α ≥ 0` on `inst.scale α hα`. -/
+@[expose]
 def scale (ps : PartialSchedule inst) (α : ℝ) (hα : 0 ≤ α) :
     PartialSchedule (inst.scale α hα) where
   decisionTime := α * ps.decisionTime
@@ -643,8 +719,9 @@ end PartialSchedule
 
 /-! ### Telescoping Dense PPO Reward and Objective Equivalence -/
 
-/-- Dense per-step reward `r_t = \hat{C}_{\max}(s_t) - \hat{C}_{\max}(s_{t+1})` (`Section IV-A/B`,
-`Algorithm 1`, line 47). -/
+/-- Dense per-step reward `r_t = \hat{C}_{\max}(s_t) - \hat{C}_{\max}(s_{t+1})` (`Section IV-B`,
+`Algorithm 1`, lines 31–34). -/
+@[expose]
 noncomputable def stepReward {n m nOpTypes nStationTypes : ℕ}
     {inst : FJSPInstance n m nOpTypes nStationTypes}
     (psCurr psNext : PartialSchedule inst) : ℝ :=
@@ -655,7 +732,7 @@ lemma stepReward_def {n m nOpTypes nStationTypes : ℕ}
     (psCurr psNext : PartialSchedule inst) :
     stepReward psCurr psNext = psCurr.makespanLowerBound - psNext.makespanLowerBound := rfl
 
-/-- Telescoping undiscounted (`\gamma = 1`) episode return equivalence (`Section IV-A/B`): for any
+/-- Telescoping undiscounted (`\gamma = 1`) episode return equivalence (`Section IV-B`): for any
 trajectory `states : Fin (T + 1) → PartialSchedule inst` ending in a complete terminal state
 `states (Fin.last T)` seeded with the realized completions of `sched`, the sum of dense step
 rewards equals `\hat{C}_{\max}(s_0) - C_{\max}`. Note that this telescoping identity depends only
@@ -685,6 +762,7 @@ theorem sum_stepReward_eq_sub_makespan {n m nOpTypes nStationTypes T : ℕ}
       linarith
   have hsum := htel T (fun s ↦ (states s).makespanLowerBound)
   simp only [stepReward_def]
-  rw [hsum, PartialSchedule.makespanLowerBound_eq_makespan_of_isComplete hterm hseed]
+  rw [hsum,
+    PartialSchedule.makespanLowerBound_eq_makespan_of_isComplete (sched := sched) hterm hseed]
 
 end Papers.arxiv_2607_11725

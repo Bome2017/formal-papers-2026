@@ -12,14 +12,14 @@ Source inspected: A. Deshpande, *Kolmogorov's 0-1 law as false-truth law*, *Sank
 
 #### Source text
 
-- **Lemma 2 (Section 3)**: *"Let the standing assumption hold true. Then for events $A,B,C \in \mathcal{F}$, $R$ will contain $\{(A,B),(B,C),(A,C)\}$. Thus $ARB, BRC$ implies $ARC$, i.e. independence relation $R$ is transitive."*
-- **Remark (Section 3)**: *"We note here that $R$ is not transitive if the assumption of independence between all events $A,B$ and $C$ is dropped. A popular example to cite is that if $A=C$ and $ARB$ and $BRC$ holds, then $ARC$ does not hold in general. This example illustrates the need of the standing assumption."*
+- **Lemma 2 (Section 3, `K0-1Sankhya.tex:135-146`)**: *"Let the standing assumption hold true. Then for events $A,B,C \in \mathcal{F}$, $R$ will contain $\{(A,B),(B,C),(A,C)\}$. Thus $ARB, BRC$ implies $ARC$, i.e. independence relation $R$ is transitive."*
+- **Remark (Section 3, `K0-1Sankhya.tex:147-148`)**: *"We note here that $R$ is not transitive if the assumption of independence between all events $A,B$ and $C$ is dropped. A popular example to cite is that if $A=C$ and $ARB$ and $BRC$ holds, then $ARC$ does not hold in general. This example illustrates the need of the standing assumption."*
 
 #### Note
 
 Mutually independent triples `(A, B, C)` indeed contribute `(A, B)`, `(B, C)`, and `(A, C)` to `R = indepEventSet μ` (`Papers.arxiv_2609_05048.indepEventSet_pairs_of_three_indep` and `Papers.arxiv_2609_05048.indepEventRel_of_isFiniteChoiceIndep`), but that containment does not imply binary transitivity of `R`:
 
-1. **Failure even under the Standing Assumption (Section 2)**: On the sequence `Set.range fairCoinEvent` of mutually independent fair coin tosses (`Papers.arxiv_2609_05048.isFiniteChoiceIndep_fairCoinEvent`), `A = fairCoinEvent 0` and `B = fairCoinEvent 1` satisfy `R A B` and `R B A`, yet `¬ (R A A)` because `μ A = 1/2 ≠ 1/4 = μ A * μ A`. In general, `R` is transitive on `Set.range A` for a mutually independent family `A : ι → Set Ω` (`Nontrivial ι`) if and only if every `A i` has probability `0` or `1` (`Papers.arxiv_2609_05048.transitive_on_range_indepEventRel_iff`).
+1. **Failure even under the Standing Assumption (`K0-1Sankhya.tex:122`)**: On the sequence `Set.range fairCoinEvent` of mutually independent fair coin tosses (`Papers.arxiv_2609_05048.isFiniteChoiceIndep_fairCoinEvent`), `A = fairCoinEvent 0` and `B = fairCoinEvent 1` satisfy `R A B` and `R B A`, yet `¬ (R A A)` because `μ A = 1/2 ≠ 1/4 = μ A * μ A`. In general, `R` is transitive on `Set.range A` for a mutually independent family `A : ι → Set Ω` (`Nontrivial ι`) if and only if every `A i` has probability `0` or `1` (`Papers.arxiv_2609_05048.transitive_on_range_indepEventRel_iff`).
 2. **Global characterization across all measurable events**: On any probability space `(Ω, μ)`, `IsTrans (Set Ω) (indepEventRel μ)` holds if and only if every measurable set has probability `0` or `1` (`Papers.arxiv_2609_05048.transitive_indepEventRel_iff`).
 3. **Failure across pairwise distinct triples**: On the ambient `σ`-algebra, transitivity of `R` also fails for triples `(A, B, C)` with `A ≠ B`, `B ≠ C`, and `A ≠ C` (both on the two-coin space and on the infinite coin space, taking `C = Aᶜ`).
 
@@ -43,7 +43,7 @@ Mutually independent triples `(A, B, C)` indeed contribute `(A, B)`, `(B, C)`, a
 
 #### Source text
 
-- **Proof of Theorem 1 (Section 3)**: Starting from `A ∈ τ` and `B_n ∈ σ(A_1, ..., A_n)` with `B_n R A`, invokes Lemma 1, Lemma 2, and Theorem 2 to deduce `"[A] = [B_n] for any n ≥ 1. Therefore [A] = {∅, Ω, A, A^c} must be true, where A^c is complement of A."`
+- **Proof of Theorem 1 (Section 3, `K0-1Sankhya.tex:184-187`)**: Starting from `A ∈ τ` and `B_n ∈ σ(A_1, ..., A_n)` with `B_n R A`, invokes Lemma 1, Lemma 2, and Theorem 2 to deduce `"[A] = [B_n] for any n ≥ 1. Therefore [A] = {∅, Ω, A, A^c} must be true, where A^c is complement of A."`
 
 #### Note
 
@@ -73,23 +73,22 @@ Under the hypotheses of Kolmogorov's 0-1 law on a probability space containing e
 
 ## Scope
 
-- **Coverage**: Formalizes every mathematical definition, lemma, and theorem compiled in Sections 1 and 3 of `arXiv:2609.05048v1`. Historical/expository remarks in Section 2 contain no standalone formal theorems.
-- **Proof boundary for Kolmogorov's 0-1 law (Theorem 1)**: The theorem statement itself is formalized faithfully (`Papers.arxiv_2609_05048.measure_eq_zero_or_one_of_measurableSet_eventTailField`) and proved via Mathlib's measure-theoretic tail `limsup` 0-1 theorem (`ProbabilityTheory.measure_zero_or_one_of_measurableSet_limsup_atTop`). The bracket-class proof argument attempted in Section 3 contains mathematical discrepancies documented in `## Formalization Notes` and refuted by explicit Bernoulli counterexamples in `Papers.arxiv_2609_05048.BernoulliWitnesses`.
+- **Coverage**: Formalizes every valid mathematical definition, lemma, and theorem compiled in Sections 1 and 3 of `arXiv:2609.05048v1` (Eq. (1), Definition 1.1, Theorem 1, Definition 3.1, Lemma 1, Definition 3.2, Lemma 3, and Theorem 2), together with the valid pairwise-independence conclusion and sharp transitivity characterizations for Lemma 2 (`K0-1Sankhya.tex:135-148`) and explicit Bernoulli counterexamples refuting the false transitivity and bracket-class claims (`## Formalization Notes`). Historical/expository remarks in Section 2 contain no standalone formal theorems.
+- **Proof boundary for Kolmogorov's 0-1 law (Theorem 1, `K0-1Sankhya.tex:114-117`)**: The theorem statement itself is formalized faithfully (`Papers.arxiv_2609_05048.measure_eq_zero_or_one_of_measurableSet_eventTailField`) and proved via Mathlib's measure-theoretic tail `limsup` 0-1 theorem (`ProbabilityTheory.measure_zero_or_one_of_measurableSet_limsup_atTop`). The bracket-class proof argument attempted in Section 3 (`K0-1Sankhya.tex:184-187`) contains mathematical discrepancies documented in `## Formalization Notes` and refuted by explicit Bernoulli counterexamples in `Papers.arxiv_2609_05048.BernoulliWitnesses`.
 
 ## Module Structure
 
 | Module | Contents | Source Correspondence |
 |:--- |:--- |:--- |
-| `Papers.arxiv_2609_05048.TailEvents` | `IsFiniteChoiceIndep`, `iIndepSet` equivalence, `tailGenSigma`, `eventTailField`, `limsup` identification, prefix-tail independence, and Kolmogorov's 0-1 law | Section 1: Eq. (1), Definition 1.1 (Eq. (2)), Theorem 1 |
-| `Papers.arxiv_2609_05048.BracketClasses` | `indepEventRel`, `indepEventSet`, unconditional symmetry, triple pair-membership, exact transitivity characterizations, `bracketClass`, `eventBracketClass`, absorption & dichotomy lemmas, tail bracket-class characterization | Section 3: Definition 3.1, Lemma 1, Lemma 2 & Remark (repaired), Definition 3.2 (Eq. (3)), Lemma 3, Theorem 2 |
-| `Papers.arxiv_2609_05048.BernoulliWitnesses` | Fair Bernoulli coin spaces `(Bool × Bool, twoCoinMeasure)` and `(ℕ → Bool, fairCoinPiMeasure)`, non-trivial tail witness `tailInfTrueEvent`, and counterexamples for Section 3 | Non-vacuity witness for Theorem 1 and counterexamples for Lemma 2 & Section 3 proof of Theorem 1 (`## Formalization Notes`) |
-| `Papers.arxiv_2609_05048` | Public umbrella module exporting the three components | Full compiled manuscript (`arXiv:2609.05048v1`) |
+| `Papers.arxiv_2609_05048.TailEvents` | `IsFiniteChoiceIndep`, `iIndepSet` equivalence, `tailGenSigma`, `eventTailField`, `limsup` identification, prefix-tail independence, and Kolmogorov's 0-1 law | Section 1 (`K0-1Sankhya.tex:100-117`): Eq. (1), Definition 1.1 (Eq. (2)), Theorem 1 |
+| `Papers.arxiv_2609_05048.BracketClasses` | `indepEventRel`, `indepEventSet`, unconditional symmetry, triple pair-membership, exact transitivity characterizations, `bracketClass`, `eventBracketClass`, absorption & dichotomy lemmas, tail bracket-class characterization | Section 3 (`K0-1Sankhya.tex:125-175`): Definition 3.1, Lemma 1, Lemma 2 & Remark (repaired), Definition 3.2 (Eq. (3)), Lemma 3, Theorem 2 |
+| `Papers.arxiv_2609_05048.BernoulliWitnesses` | Fair Bernoulli coin spaces `(Bool × Bool, twoCoinMeasure)` and `(ℕ → Bool, fairCoinPiMeasure)`, non-trivial tail witness `tailInfTrueEvent`, and counterexamples for Section 3 | Non-vacuity witness for Theorem 1 (`K0-1Sankhya.tex:114-117`) and counterexamples for Lemma 2 (`K0-1Sankhya.tex:135-148`) & Section 3 proof of Theorem 1 (`K0-1Sankhya.tex:184-187`) |
 
 ## Build & Verification Commands
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe module-system PaperLib Papers
-lake exe axioms --module Papers.arxiv_2609_05048
+lake exe runLinter --no-build Papers.arxiv_2609_05048.TailEvents Papers.arxiv_2609_05048.BracketClasses Papers.arxiv_2609_05048.BernoulliWitnesses
+lake exe module-system Papers.arxiv_2609_05048.TailEvents Papers.arxiv_2609_05048.BracketClasses Papers.arxiv_2609_05048.BernoulliWitnesses
+lake exe axioms --module Papers.arxiv_2609_05048.BernoulliWitnesses
 ```

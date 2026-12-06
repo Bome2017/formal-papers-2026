@@ -14,7 +14,6 @@ module
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Papers.arxiv_2606_06796.Equilibria
 public import Papers.arxiv_2606_06796.Model
-public import Papers.arxiv_2606_06796.Touchdown
 
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.Calculus.MeanValue
@@ -27,6 +26,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Order.Compact
+import Papers.arxiv_2606_06796.Touchdown
 import TauCeti.Analysis.ODE.ScalarComparison
 
 /-!
@@ -63,7 +63,7 @@ sub-dynamic energy-barrier global convergence for arbitrary positive damping fro
 
 namespace Papers.arxiv_2606_06796
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped NNReal Topology intervalIntegral
@@ -339,6 +339,16 @@ theorem invariant_wedge {m c k b g ε₀ S V T φ_eq : ℝ} {x : ℝ → ℝ}
 
 /-- Global existence and monotone convergence `x(t) → x_eq = g - φ_eq`, `x'(t) → 0` under the
 invariant-wedge damping condition. -/
+private lemma globSol {m c k b g ε₀ S V : ℝ} {x : ℝ → ℝ}
+    (hglob : IsGlobalMemsSolution m c k b g ε₀ S V x) {T : ℝ} (hT : 0 < T) :
+    IsMemsSolution m c k b g ε₀ S V T x :=
+  (isGlobalMemsSolution_def m c k b g ε₀ S V x).mp hglob T hT
+
+private lemma globPhase {m c k b g ε₀ S V : ℝ} {x : ℝ → ℝ}
+    (hglob : IsGlobalMemsSolution m c k b g ε₀ S V x) {T : ℝ} (hT : 0 < T) :
+    IsMemsPhaseSolution m c k b g ε₀ S V T x (derivWithin x (Ici 0)) :=
+  (isMemsSolution_def m c k b g ε₀ S V T x).mp (globSol hglob hT)
+
 theorem global_convergence_of_wedge {m c k b g ε₀ S V φ_eq : ℝ}
     (hm : 0 < m) (hc : 0 < c) (hg : 0 < g) (hε₀ : 0 < ε₀) (hS : 0 < S) (hV : 0 < V)
     (hφ_mem : φ_eq ∈ Ioo 0 g) (hF_eq : pullbackPolyF b k g ε₀ S V φ_eq = 0)
@@ -363,17 +373,17 @@ theorem global_convergence_of_wedge {m c k b g ε₀ S V φ_eq : ℝ}
   have hIci_bounds : ∀ t ≥ 0, 0 ≤ x t ∧ x t < x_eq ∧
       0 ≤ derivWithin x (Ici 0) t ∧
       derivWithin x (Ici 0) t < (c / (2 * m)) * (x_eq - x t) := fun t ht ↦ by
-    have hsol := hglob (t + 1) (by linarith)
+    have hsol := globSol hglob (by linarith : 0 < t + 1)
     have hw := invariant_wedge hm hc hg hε₀ hS hV hφ_mem hF_eq hF_pos hdamp hsol
     exact ⟨(hw.1 t ⟨ht, by linarith⟩).1, (hw.1 t ⟨ht, by linarith⟩).2,
       (hw.2.1 t ⟨ht, by linarith⟩).1, (hw.2.1 t ⟨ht, by linarith⟩).2⟩
   have hIoi_bounds : ∀ t > 0, 0 < deriv x t ∧ deriv x t < (c / (2 * m)) * (x_eq - x t) :=
     fun t ht ↦
       (invariant_wedge hm hc hg hε₀ hS hV hφ_mem hF_eq hF_pos hdamp
-        (hglob (t + 1) (by linarith))).2.2 t ⟨ht, by linarith⟩
+        (globSol hglob (by linarith : 0 < t + 1))).2.2 t ⟨ht, by linarith⟩
   have hx_strict : StrictMonoOn x (Ici 0) :=
     strictMonoOn_of_hasDerivWithinAt_pos (f' := deriv x) (convex_Ici 0)
-      (fun t ht ↦ ((hglob (t + 1) (by linarith [mem_Ici.mp ht])).hasDerivWithinAt_pos
+      (fun t ht ↦ ((globPhase hglob (by linarith [mem_Ici.mp ht] : 0 < t + 1)).hasDerivWithinAt_pos
         ⟨mem_Ici.mp ht, lt_add_one t⟩).continuousWithinAt)
       (fun t ht ↦ (hglob.secondOrderODE (by rwa [interior_Ici] at ht)).1.hasDerivWithinAt.mono
         interior_subset)
@@ -384,7 +394,7 @@ theorem global_convergence_of_wedge {m c k b g ε₀ S V φ_eq : ℝ}
   let L : ℝ := sSup (x '' Ici 0)
   have hL_ge0 : 0 ≤ L := by
     have h0 := le_csSup hS_bdd ⟨0, mem_Ici.mpr le_rfl, rfl⟩
-    rwa [(hglob 1 zero_lt_one).zero] at h0
+    rwa [(globSol hglob zero_lt_one).zero] at h0
   have hL_le : L ≤ x_eq := csSup_le hS_ne
     (by rintro _ ⟨t, ht, rfl⟩; exact (hIci_bounds t ht).2.1.le)
   have hx_tendsto_L : Tendsto x atTop (𝓝 L) := by
@@ -411,7 +421,7 @@ theorem global_convergence_of_wedge {m c k b g ε₀ S V φ_eq : ℝ}
     let M₁ : ℝ := m * ((c / (2 * m)) * x_eq) + c * L
     let t₁ : ℝ := max 1 ((M₁ + 1) * g ^ 2 / δ)
     have ht₁_pos : 0 < t₁ := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
-    have hsol := hglob (t₁ + 1) (by linarith)
+    have hsol := globPhase hglob (by linarith : 0 < t₁ + 1)
     have hmom : (δ / g ^ 2) * t₁ ≤ m * v t₁ + c * x t₁ := by
       let q : ℝ → ℝ := fun s ↦ m * v s + c * x s - (δ / g ^ 2) * s
       have hsub : Icc 0 t₁ ⊆ Ico 0 (t₁ + 1) := fun s hs ↦ ⟨hs.1, by linarith [hs.2]⟩
@@ -437,7 +447,7 @@ theorem global_convergence_of_wedge {m c k b g ε₀ S V φ_eq : ℝ}
           have hdiv1 := div_le_div_of_nonneg_left hδ_pos.le hgx_sq_pos hgx_sq_le
           have hdiv2 := div_le_div_of_nonneg_right hF_ge hgx_sq_pos.le
           linarith
-      have hq0 : q 0 = 0 := by simp [q, hsol.zero, v, hsol.derivWithin_zero]
+      have hq0 : q 0 = 0 := by simp [q, hsol.zero_fst, v, hsol.zero_snd]
       have hle := hq_mono (left_mem_Icc.mpr ht₁_pos.le) (right_mem_Icc.mpr ht₁_pos.le) ht₁_pos.le
       rw [hq0] at hle; dsimp only [q] at hle; linarith
     have hxt₁_le : x t₁ ≤ L := le_csSup hS_bdd ⟨t₁, ht₁_pos.le, rfl⟩
@@ -483,7 +493,7 @@ private lemma globalMems_derivWithin_hasDerivAt {m c k b g ε₀ S V : ℝ} {x :
   have hode := hglob.secondOrderODE ht
   have hv_eq : derivWithin x (Ici 0) =ᶠ[𝓝 t] deriv x := by
     refine Filter.eventuallyEq_of_mem (Ioo_mem_nhds ht (lt_add_one t)) fun s hs ↦ ?_
-    exact (hglob (t + 2) (by linarith)).derivWithin_eq_deriv ⟨hs.1, by linarith [hs.2]⟩
+    exact (globSol hglob (by linarith : 0 < t + 2)).derivWithin_eq_deriv ⟨hs.1, by linarith [hs.2]⟩
   have hv_at : derivWithin x (Ici 0) t = deriv x t := hv_eq.eq_of_nhds
   exact ⟨by simpa only [hv_at] using hode.1,
     by simpa only [hv_at] using hode.2.congr_of_eventuallyEq hv_eq⟩
@@ -533,7 +543,7 @@ theorem asymptotic_inv_of_wedge {m c k b g ε₀ S V φ_eq : ℝ} {x : ℝ → �
   have hy_pos : ∀ t ≥ 0, 0 < y t := fun t ht ↦ by
     have := (hIci t ht).2.1; linarith [(hy_bounds t ht).1]
   have hy_cont : ∀ T > 0, ContinuousOn y (Icc 0 T) := fun T hT ↦ by
-    have hsol := hglob (T + 1) (by linarith)
+    have hsol := globPhase hglob (by linarith : 0 < T + 1)
     have hsub : Icc 0 T ⊆ Ico 0 (T + 1) := fun s hs ↦ ⟨hs.1, by linarith [hs.2]⟩
     exact (continuousOn_const.fun_sub (hsol.continuousOn_pos.mono hsub)).fun_sub
       ((hsol.continuousOn_vel.mono hsub).const_mul (m / c))
@@ -542,7 +552,8 @@ theorem asymptotic_inv_of_wedge {m c k b g ε₀ S V φ_eq : ℝ} {x : ℝ → �
     intro t ht
     obtain ⟨hxd, hvd⟩ := globalMems_derivWithin_hasDerivAt hglob ht
     refine (((hasDerivAt_const t x_eq).fun_sub hxd).fun_sub (hvd.const_mul (m / c))).congr_deriv ?_
-    have hxg_lt : x t < g := (hglob (t + 1) (by linarith)).lt_gap ⟨ht.le, by linarith⟩
+    have hxg_lt : x t < g :=
+      (globPhase hglob (by linarith : 0 < t + 1)).lt_gap ⟨ht.le, by linarith⟩
     have hid := memsAccel_eq_sub_div hm.ne' hxg_lt.ne c k b ε₀ S V (v t)
     rw [← pullbackPolyF_def b k g ε₀ S V (g - x t)] at hid
     have hgx_ne : g - x t ≠ 0 := (sub_pos.mpr hxg_lt).ne'
@@ -768,7 +779,7 @@ theorem global_convergence_of_subdynamic_energy {m c k b g ε₀ S V x_bar φ₂
   refine ⟨hex, fun x hglob ↦ ?_⟩
   have hxb_all : ∀ t ≥ 0, 0 ≤ x t ∧ x t < x_bar := fun t ht ↦
     memsSolution_lt_of_energy_barrier hm hc.le hg hε₀ hS hV hxbar hbarrier
-      (hglob (t + 1) (by linarith)) t ⟨ht, lt_add_one t⟩
+      (globSol hglob (by linarith : 0 < t + 1)) t ⟨ht, lt_add_one t⟩
   have hgxbar_pos : 0 < g - x_bar := sub_pos.mpr hxbar.2
   let v : ℝ → ℝ := derivWithin x (Ici 0)
   let Mv : ℝ := Real.sqrt (2 * (memsEnergy m k b g ε₀ S V 0 0 -
@@ -776,8 +787,8 @@ theorem global_convergence_of_subdynamic_energy {m c k b g ε₀ S V x_bar φ₂
       (1 / 2) * ε₀ * S * V ^ 2 / (g - x_bar))) / m)
   have hMv_nn : 0 ≤ Mv := Real.sqrt_nonneg _
   have hv_bd : ∀ t ≥ 0, |v t| ≤ Mv := fun t ht ↦
-    (hglob (t + 1) (by linarith)).norm_vel_le_of_le hm hc.le hg hε₀ hS hV ⟨ht, lt_add_one t⟩
-      hxbar.2 (hxb_all t ht).2.le
+    (globPhase hglob (by linarith : 0 < t + 1)).norm_vel_le_of_le hm hc.le hg hε₀ hS hV
+      ⟨ht, lt_add_one t⟩ hxbar.2 (hxb_all t ht).2.le
   have hxbar_pos : 0 < x_bar := hxbar.1
   let Ma : ℝ := (|c| * Mv + |k| * x_bar + |b| * x_bar ^ 3 +
     (1 / 2) * ε₀ * S * V ^ 2 / (g - x_bar) ^ 2) / m
@@ -789,7 +800,7 @@ theorem global_convergence_of_subdynamic_energy {m c k b g ε₀ S V x_bar φ₂
   have hv_lip : ∀ t ≥ 0, ∀ s ≥ 0, |v t - v s| ≤ Ma * |t - s| := fun t ht s hs ↦ by
     wlog hst : s ≤ t generalizing t s
     · rw [abs_sub_comm (v t), abs_sub_comm t]; exact this s hs t ht (le_of_not_ge hst)
-    have hsol := hglob (t + 1) (by linarith)
+    have hsol := globPhase hglob (by linarith : 0 < t + 1)
     have hsub : Icc s t ⊆ Ico 0 (t + 1) := fun u hu ↦ ⟨hs.trans hu.1, by linarith [hu.2]⟩
     have hmvt := norm_image_sub_le_of_norm_deriv_le_segment'
       (fun u hu ↦ (hsol.hasDerivWithinAt_vel (hsub hu)).mono (fun _ hmem ↦ (hsub hmem).1))
@@ -810,7 +821,7 @@ theorem global_convergence_of_subdynamic_energy {m c k b g ε₀ S V x_bar φ₂
   have hE_int : ∀ T ≥ 0, ∫ t in (0 : ℝ)..T, c * v t ^ 2 ≤
       memsEnergy m k b g ε₀ S V 0 0 - Umin := fun T hT ↦ by
     let E : ℝ → ℝ := fun t ↦ memsEnergy m k b g ε₀ S V (x t) (v t)
-    have hsol := hglob (T + 1) (by linarith)
+    have hsol := globPhase hglob (by linarith : 0 < T + 1)
     have hsub : Icc 0 T ⊆ Ico 0 (T + 1) := fun t ht ↦ ⟨ht.1, by linarith [ht.2]⟩
     have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hT
       (fun t ht ↦ ((hsol.hasDerivWithinAt_energy hm.ne' (hsub ht)).mono
@@ -821,7 +832,7 @@ theorem global_convergence_of_subdynamic_energy {m c k b g ε₀ S V x_bar φ₂
     have hneg_eq : (fun t ↦ -c * v t ^ 2) = fun t ↦ -(c * v t ^ 2) := funext fun t ↦ by ring
     rw [hneg_eq, intervalIntegral.integral_neg] at hftc
     have hE0 : E 0 = memsEnergy m k b g ε₀ S V 0 0 := by
-      simp [E, hsol.zero, v, hsol.derivWithin_zero]
+      simp [E, hsol.zero_fst, v, hsol.zero_snd]
     have hET : Umin ≤ E T := by
       have hpot := memsPotential_ge_of_nonneg_le (k := k) (b := b) (V := V) hε₀.le hS.le
         hxbar.2 (hxb_all T hT).1 (hxb_all T hT).2.le
@@ -830,7 +841,8 @@ theorem global_convergence_of_subdynamic_energy {m c k b g ε₀ S V x_bar φ₂
     linarith
   have hv_sq_cont : ∀ T > 0, ContinuousOn (fun t ↦ c * v t ^ 2) (Icc 0 T) := fun T hT ↦ by
     have hsub : Icc 0 T ⊆ Ico 0 (T + 1) := fun t ht ↦ ⟨ht.1, by linarith [ht.2]⟩
-    exact (((hglob (T + 1) (by linarith)).continuousOn_vel.mono hsub).pow 2).const_mul c
+    exact (((globPhase hglob (by linarith : 0 < T + 1)).continuousOn_vel.mono hsub).pow 2).const_mul
+      c
   have hcv2_lim : Tendsto (fun t ↦ c * v t ^ 2) atTop (𝓝 0) :=
     tendsto_zero_of_nonneg_lipschitz_integral_bdd hv_sq_cont
       (fun t _ ↦ by positivity) ⟨2 * c * Mv * Ma, by positivity, hv_sq_lip⟩
@@ -846,13 +858,13 @@ theorem global_convergence_of_subdynamic_energy {m c k b g ε₀ S V x_bar φ₂
     exact habs_lim
   have hderiv_lim : Tendsto (deriv x) atTop (𝓝 0) := by
     refine hv_lim.congr' (eventually_atTop.mpr ⟨1, fun t ht ↦ ?_⟩)
-    exact (hglob (t + 1) (by linarith)).derivWithin_eq_deriv
+    exact (globSol hglob (by linarith : 0 < t + 1)).derivWithin_eq_deriv
       ⟨lt_of_lt_of_le zero_lt_one ht, lt_add_one t⟩
   let Ma' : ℝ := (c * Ma + |k| * Mv + 3 * |b| * x_bar ^ 2 * Mv +
     ε₀ * S * V ^ 2 * Mv / (g - x_bar) ^ 3) / m
   have hMa'_nn : 0 ≤ Ma' := by positivity
   have ha_cont : ∀ T > 0, ContinuousOn a (Icc 0 T) := fun T hT ↦ by
-    have hsol := hglob (T + 1) (by linarith)
+    have hsol := globPhase hglob (by linarith : 0 < T + 1)
     have hsub : Icc 0 T ⊆ Ico 0 (T + 1) := fun t ht ↦ ⟨ht.1, by linarith [ht.2]⟩
     have hx_c := hsol.continuousOn_pos.mono hsub
     have hv_c := hsol.continuousOn_vel.mono hsub
@@ -1002,7 +1014,7 @@ theorem global_convergence_of_subdynamic_energy {m c k b g ε₀ S V x_bar φ₂
     have ht0 : 0 ≤ t := (le_max_right N 0).trans ht
     have hbd := hN t ((le_max_left N 0).trans ht)
     rw [Real.dist_eq, sub_zero] at hbd ⊢
-    have hsol := hglob (t + 1) (by linarith)
+    have hsol := globPhase hglob (by linarith : 0 < t + 1)
     have hgx_pos : 0 < g - x t := sub_pos.mpr (hsol.lt_gap ⟨ht0, lt_add_one t⟩)
     have hid := hsol.mul_accel_add_damping_eq hm.ne' ⟨ht0, lt_add_one t⟩
     have hF_eq : pullbackPolyF b k g ε₀ S V (g - x t) = (m * a t + c * v t) * (g - x t) ^ 2 := by

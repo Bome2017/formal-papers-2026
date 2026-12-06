@@ -29,70 +29,72 @@ with a degenerate Cayley--Klein angle.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.22218».sigmaLambda_neg_of_between`,
-  `Papers.«arxiv-2603.22218».sigmaLambda_pos_of_outside`: sign of `σ_Λ(L)` along `Λ \ {P_U, P_V}`.
-* `Papers.«arxiv-2603.22218».areaCrossRatio_indep_transversal`: independence of `CR_area` from `Λ`.
-* `Papers.«arxiv-2603.22218».areaCrossRatio_affineEquiv`: affine invariance of `CR_area`.
-* `Papers.«arxiv-2603.22218».onePoint_crossRatio_coe_coe_zero_infty`,
-  `Papers.«arxiv-2603.22218».onePoint_crossRatio_sigmaLambda_u_infty`,
-  `Papers.«arxiv-2603.22218».sigmaLambda_div_sigmaLambda_eq_canonicalSlopeRatio`: evaluation of
+* `Papers.arxiv_2603_22218.sigmaLambda_neg_of_between`,
+  `Papers.arxiv_2603_22218.sigmaLambda_pos_of_outside`: sign of `σ_Λ(L)` along `Λ \ {P_U, P_V}`.
+* `Papers.arxiv_2603_22218.areaCrossRatio_indep_transversal`: independence of `CR_area` from `Λ`.
+* `Papers.arxiv_2603_22218.areaCrossRatio_affineEquiv`: affine invariance of `CR_area`.
+* `Papers.arxiv_2603_22218.onePoint_crossRatio_coe_coe_zero_infty`,
+  `Papers.arxiv_2603_22218.onePoint_crossRatio_sigmaLambda_u_infty`,
+  `Papers.arxiv_2603_22218.sigmaLambda_div_sigmaLambda_eq_canonicalSlopeRatio`: evaluation of
   `CR_area` at `(R₁, R₂) = (U, V)` in `OnePoint ℝ`.
-* `Papers.«arxiv-2603.22218».canonicalSlopeRatio_div_pos_of_sameComponent`,
-  `Papers.«arxiv-2603.22218».not_real_exp_of_oppositeComponent`,
-  `Papers.«arxiv-2603.22218».complex_affineAngle_im_ne_zero_of_oppositeComponent`: real-valuedness
+* `Papers.arxiv_2603_22218.canonicalSlopeRatio_div_pos_of_sameComponent`,
+  `Papers.arxiv_2603_22218.not_real_exp_of_oppositeComponent`,
+  `Papers.arxiv_2603_22218.complex_affineAngle_im_ne_zero_of_oppositeComponent`: real-valuedness
   and non-reality criterion on connected components.
-* `Papers.«arxiv-2603.22218».sigmaLambda_lt_sigmaLambda_iff`,
-  `Papers.«arxiv-2603.22218».sigmaLambda_eq_iff_mk_eq`: strict monotonicity and projective
+* `Papers.arxiv_2603_22218.sigmaLambda_lt_sigmaLambda_iff`,
+  `Papers.arxiv_2603_22218.sigmaLambda_eq_iff_mk_eq`: strict monotonicity and projective
   injectivity of `σ_Λ`.
-* `Papers.«arxiv-2603.22218».affineAngle_antisymm`,
-  `Papers.«arxiv-2603.22218».affineAngle_add`,
-  `Papers.«arxiv-2603.22218».affineAngle_eq_zero_iff`,
-  `Papers.«arxiv-2603.22218».affineAngle_smul`: verification of angle axioms A1--A4.
-* `Papers.«arxiv-2603.22218».affineAngle_midpointDirection`,
-  `Papers.«arxiv-2603.22218».existsUnique_midpoint_projDirection`,
-  `Papers.«arxiv-2603.22218».continuousOn_affineAngle_Ioi`,
-  `Papers.«arxiv-2603.22218».continuousOn_affineAngle_Iio`: verification of A5(i) and A5(ii).
-* `Papers.«arxiv-2603.22218».affineAngle_affineEquiv`: affine invariance of `φ_{u,v}`.
-* `Papers.«arxiv-2603.22218».affineAngle_eq_half_log_cayleyKlein`: parabolic Cayley--Klein
+* `Papers.arxiv_2603_22218.affineAngle_antisymm`,
+  `Papers.arxiv_2603_22218.affineAngle_add`,
+  `Papers.arxiv_2603_22218.affineAngle_eq_zero_iff`,
+  `Papers.arxiv_2603_22218.affineAngle_smul`: verification of angle axioms A1--A4.
+* `Papers.arxiv_2603_22218.affineAngle_midpointDirection`,
+  `Papers.arxiv_2603_22218.existsUnique_midpoint_projDirection`,
+  `Papers.arxiv_2603_22218.continuousOn_affineAngle_Ioi`,
+  `Papers.arxiv_2603_22218.continuousOn_affineAngle_Iio`: verification of A5(i) and A5(ii).
+* `Papers.arxiv_2603_22218.affineAngle_affineEquiv`: affine invariance of `φ_{u,v}`.
+* `Papers.arxiv_2603_22218.affineAngle_eq_half_log_cayleyKlein`: parabolic Cayley--Klein
   interpretation via `Projectivization.crossRatio`.
 
 ## Source correspondence
 
 Citing `affine-angles-acr.tex` (`arXiv:2603.22218v1`):
 
-* Lemma `\label{lem:sign-sigma-Lambda}` (`affine-angles-acr.tex:288-311`):
+* Lemma 1 (Sign of `σ_Λ(L)`, `affine-angles-acr.tex:288-311`):
   `TransversalLine.pointDir_eq_affineCombination`, `sigmaLambda_eq_neg_div_one_sub`,
   `sigmaLambda_neg_of_between`, `sigmaLambda_pos_of_outside`.
-* Theorem `\label{thm:CR-Lambda-property}` (`affine-angles-acr.tex:339-393`):
+* Theorem 2.1 (`CR_area` is independent of `Λ`, `affine-angles-acr.tex:339-393`):
   `areaCrossRatio_eq_crossRatioReal`, `areaCrossRatio_indep_transversal`,
   `areaCrossRatio_eq_projectivization_crossRatio`.
-* Theorem (Affine invariance of `CR_area`, `affine-angles-acr.tex:405-418`):
+* Theorem 2.2 (Affine invariance of `CR_area`, `affine-angles-acr.tex:405-418`):
   `sigmaLambda_affineEquiv`, `areaCrossRatio_affineEquiv`,
   `areaCrossRatio_affineEquiv_any_transversal`.
-* Theorem `\label{thm:CR-Lambda-property2}` (`affine-angles-acr.tex:421-463`):
+* Theorem 2.3 (Evaluation at `(U, V)`, `affine-angles-acr.tex:421-463`):
   `onePoint_crossRatio_coe_coe_zero_infty`, `onePoint_crossRatio_sigmaLambda_u_infty`,
   `sigmaLambda_div_sigmaLambda_eq_canonicalSlopeRatio`.
-* Proposition `\label{prop:real-uv-affine-angle}` (`affine-angles-acr.tex:536-570`):
+* Proposition 1 (Reality of the `(u, v)`-affine angle, `affine-angles-acr.tex:536-570`):
   `canonicalSlopeRatio_div_pos_of_sameComponent`, `exp_two_mul_affineAngle_of_sameComponent`,
   `canonicalSlopeRatio_div_neg_of_oppositeComponent`, `not_real_exp_of_oppositeComponent`,
   `complex_affineAngle_im_ne_zero_of_oppositeComponent`.
-* Lemma `\label{lem:sigma_injective}` (`affine-angles-acr.tex:621-652`):
+* Lemma 2 (Injectivity on each component, `affine-angles-acr.tex:621-652`):
   `sigmaLambda_lt_sigmaLambda_iff`, `sigmaLambda_eq_iff_mk_eq`,
   `continuousOn_sigmaLambda_Ioi`, `continuousOn_sigmaLambda_Iio`.
-* Proposition (Satisfaction of A1--A4, `affine-angles-acr.tex:654-711`):
+* Proposition 2 (Satisfaction of A1--A4, `affine-angles-acr.tex:654-711`):
   `affineAngle_antisymm`, `affineAngle_add`, `affineAngle_eq_zero_iff`, `affineAngle_smul`.
-* Lemma (A5(i): existence and uniqueness of midpoint subdivision, `affine-angles-acr.tex:718-741`):
+* Lemma 3 (A5(i): existence and uniqueness of midpoint subdivision,
+  `affine-angles-acr.tex:718-741`):
   `midpointDirection`, `affineAngle_midpointDirection`, `existsUnique_midpoint_projDirection`.
-* Lemma (A5(ii): continuity, `affine-angles-acr.tex:744-760`):
+* Lemma 4 (A5(ii): continuity, `affine-angles-acr.tex:744-760`):
   `continuousOn_affineAngle_Ioi`, `continuousOn_affineAngle_Iio`.
-* Proposition (Affine invariance, `affine-angles-acr.tex:780-807`):
+* Proposition 3 (Affine invariance, `affine-angles-acr.tex:780-807`):
   `sameComponent_affineEquiv`, `affineAngle_affineEquiv`.
-* Theorem `\label{thm:affine-angle-CK-degeneration}` (`affine-angles-acr.tex:809-899`):
+* Theorem 3.1 (Affine angle as a parabolic Cayley--Klein degeneration,
+  `affine-angles-acr.tex:809-899`):
   `projectivization_crossRatio_uv_eq_div`, `affineAngle_eq_half_log_cayleyKlein`.
 
 ## Formalization notes
 
-None in this module; see `Papers/arxiv-2603.22218/README.md` (`## Formalization Notes`).
+None in this module; see `README.md` (`## Formalization Notes`).
 -/
 
 public section

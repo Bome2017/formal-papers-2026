@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.Order.Group.Multiset
+import Mathlib.Algebra.Order.Group.Multiset
 public import Papers.arxiv_2606_13855.PhaseSemantics
 
 /-!
@@ -68,43 +68,48 @@ Piotrovskaya, *From Phase Semantics to Base-extension Semantics (and back)* (`ar
 ## Source correspondence
 
 - `arxiv_main.tex`:
-  - Section 2.3 (lines 271–306): `Sequent`, `Rule`, `Base`
+  - Section 2.3 (lines 271–306): `Sequent`, `Rule`, `Base` (repaired; see Formalization Notes)
   - Definition (Interpretation, lines 309–316):
     `Base.interpFormula`
   - Definition (Structural atoms, lines 323–343):
     `Base.IsStructural`, `Base.IsStructuralMultiset`
-  - Definition (Extensions, lines 347–349): `Base.IsExtension` (repaired; see Source discrepancies)
+  - Definition (Extensions, lines 347–349): `Base.IsExtension` (repaired; see Formalization Notes)
   - Definition (Derivability in a base, lines 351–365): `Base.Derives`
   - Example (lines 367–398): `CslAtom`, `cslExampleBase`, `derives_cslExample_s`
   - Definition (Support, lines 401–429): `Base.Supports`,
     `Base.SupportsMultiset`, `Base.ContextSupports`
   - Definitions (Validity in a base, Validity, lines 433–442): `Base.IsValidInBase`,
     `IsValidInference`, `Base.Intersupported`, `Base.contextSupports_iff_add_atoms_empty`
-  - Lemma (`\label{lemma:phitobangphi}`, lines 445–451):
+  - Lemma 2.17 (lines 445–451):
     `Base.supports_bang_of_isStructuralMultiset`
-  - Lemma (`\label{lemma:monotonicity}`, lines 933–935): `Base.Supports.mono`,
+  - Lemma A.1 (Monotonicity, lines 933–935): `Base.Supports.mono`,
     `Base.ContextSupports.mono`
-  - Lemma (`\label{lemma:notbang}`, lines 937–945): `Base.supports_perp_bang_iff`
-  - Corollary (`\label{cor:notbang}`, lines 947–949):
+  - Lemma A.2 (lines 937–945): `Base.supports_perp_bang_iff`
+  - Corollary A.3 (lines 947–949):
     `Base.contextSupports_bang_perp_bang_iff`
-  - Lemma (`\label{lmm:raa}`, lines 951–962): `Base.supports_of_perp_contextSupports_bot`
-  - Lemmas (`\label{lemma:generictensor}`–`\label{lemma:genericzero}`, lines 966–991):
+  - Lemma A.4 (lines 951–962): `Base.supports_of_perp_contextSupports_bot`
+  - Lemmas A.5–A.9 (lines 966–991):
     `Base.supports_of_supports_tensor`, `Base.supports_of_supports_lolli`,
     `Base.supports_of_supports_one`, `Base.supports_of_supports_oplus`,
     `Base.supports_of_supports_zero`
 
 ## Formalization Notes
 
-In `arXiv:2606.13855v1`, Definition (Extensions) (lines 347–349) defines `C ⊇ B` without requiring
-that `C` preserve the set of structural atoms of `B`. Combined with the exponential support clauses
-`\label{eq:supp-bang}` and `\label{eq:supp-quest}` (lines 423–425), which quantify over multisets
-`S` structural in `B`, monotonicity, and
-soundness fail unless base extensions preserve structural atoms (see
-`ErrataCounterexamples.lean` and `README.md#formalization-notes`). Here `Base.IsExtension`
-incorporates the repair `∀ p, C.IsStructural p ↔ B.IsStructural p`.
+1. **Structural-atom preservation in extensions**: In `arXiv:2606.13855v1`, Definition 2.11
+   (Extensions, lines 347–349) defines `C ⊇ B` without requiring that `C` preserve the set of
+   structural atoms of `B`. Combined with the exponential support clauses `(!)` and `(?)` of
+   Definition 2.14 (lines 423–425), which quantify over multisets `S` structural in `B`,
+   monotonicity and soundness fail unless base extensions preserve structural atoms (see
+   `ErrataCounterexamples.lean` and `README.md#formalization-notes`). Here `Base.IsExtension`
+   incorporates the repair `∀ p, C.IsStructural p ↔ B.IsStructural p`.
+2. **Context-inclusion side condition on atomic rules**: Section 2.3 (line 271) literally states
+   `L_{n+1} ⊆ ⊎_{i=1}^n L_i` on atomic rules, which is contradicted by the paper's own axiom rule
+   `Ax` (`p ⊢ p`, line 293), the zero-premise rules of Example 2.13 (line 368), and the `⊤I`/`0E`
+   rules of the simulation base (Definition A.11, line 1030). Accordingly, `Rule` omits this side
+   condition (see `ErrataCounterexamples.lean` and `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_13855
 
@@ -129,6 +134,7 @@ namespace Sequent
 variable {Atom : Type u}
 
 /-- A sequent `L ⊢ p` with empty discharged zone `K = ∅`. -/
+@[expose]
 def ofCtx (L : Multiset Atom) (p : Atom) : Sequent Atom :=
   ⟨L, 0, p⟩
 
@@ -159,12 +165,14 @@ namespace Rule
 variable {Atom : Type u}
 
 /-- The axiom rule `Ax` concluding `p ⊢ p` from zero premises. -/
+@[expose]
 def ax (p : Atom) : Rule Atom where
   premises := []
   conclusionCtx := {p}
   conclusionAtom := p
 
 /-- The substitution rule `Subs` concluding `K, L ⊢ r` from `K ⊢ p` and `L; p ⊢ r`. -/
+@[expose]
 def subs (K L : Multiset Atom) (p r : Atom) : Rule Atom where
   premises := [Sequent.ofCtx K p, ⟨L, {p}, r⟩]
   conclusionCtx := K + L
@@ -172,6 +180,7 @@ def subs (K L : Multiset Atom) (p r : Atom) : Rule Atom where
 
 /-- The weakening rule `Wk` for atom `p` with respect to conclusion `bot`: from `L ⊢ p` and
 `K ⊢ bot`, conclude `L, K ⊢ bot`. -/
+@[expose]
 def wk (L K : Multiset Atom) (p bot : Atom) : Rule Atom where
   premises := [Sequent.ofCtx L p, Sequent.ofCtx K bot]
   conclusionCtx := L + K
@@ -179,6 +188,7 @@ def wk (L K : Multiset Atom) (p bot : Atom) : Rule Atom where
 
 /-- The contraction rule `Ctr` for atom `p` with respect to conclusion `bot`: from `L ⊢ p` and
 `K; p, p ⊢ bot`, conclude `L, K ⊢ bot`. -/
+@[expose]
 def ctr (L K : Multiset Atom) (p bot : Atom) : Rule Atom where
   premises := [Sequent.ofCtx L p, ⟨K, p ::ₘ {p}, bot⟩]
   conclusionCtx := L + K
@@ -253,6 +263,7 @@ variable {At : Type u} {Atom : Type v} (B : Base At Atom)
 
 /-- Recursive interpretation `(-)^\flat` of linear logic formulas over `At` into formulas over the
 base's atom carrier `Atom`. -/
+@[expose]
 def interpFormula (A : Formula At) : Formula Atom :=
   A.map B.val
 
@@ -304,6 +315,7 @@ theorem interpFormula_quest (A : Formula At) :
 
 /-- An atom `p : Atom` is *structural in `B`* if the weakening and contraction rules for `p`
 (with conclusion `B.bot`) are present in `B.rules` for all atomic multisets `L, K`. -/
+@[expose]
 def IsStructural (p : Atom) : Prop :=
   ∀ L K : Multiset Atom, Rule.wk L K p B.bot ∈ B.rules ∧ Rule.ctr L K p B.bot ∈ B.rules
 
@@ -313,6 +325,7 @@ theorem isStructural_iff (p : Atom) :
   Iff.rfl
 
 /-- An atomic multiset `S` is *structural in `B`* if every atom `s ∈ S` is structural in `B`. -/
+@[expose]
 def IsStructuralMultiset (S : Multiset Atom) : Prop :=
   ∀ s ∈ S, B.IsStructural s
 
@@ -341,6 +354,7 @@ theorem isStructuralMultiset_add {S T : Multiset Atom} :
 
 /-- A base `C` is a (structural-preserving) extension of `B` (`C ⊇ B`) if `Rule_C ⊇ Rule_B`,
 `⊥_C = ⊥_B`, `♭_C = ♭_B`, and `C` preserves the structural atom classification of `B`. -/
+@[expose]
 def IsExtension (B C : Base At Atom) : Prop :=
   B.rules ⊆ C.rules ∧ C.bot = B.bot ∧ C.val = B.val ∧
     ∀ p : Atom, C.IsStructural p ↔ B.IsStructural p
@@ -483,12 +497,14 @@ inductive CslAtom : Type
 
 /-- The three custom rules of the CSL-deadline base:
 `⊢ (p ⊢ q)`, `⊢ (q ⊢ r)`, and `(p ⊢ r) ⟹ (⊢ s)`. -/
+@[expose]
 def cslCustomRules : Set (Rule CslAtom) :=
   { ⟨[], {CslAtom.p}, CslAtom.q⟩,
     ⟨[], {CslAtom.q}, CslAtom.r⟩,
     ⟨[Sequent.ofCtx {CslAtom.p} CslAtom.r], 0, CslAtom.s⟩ }
 
 /-- The CSL-deadline base `ℬ = ({p, q, r, s, ⊥}, Rule_ℬ, id)`. -/
+@[expose]
 def cslExampleBase : Base CslAtom CslAtom where
   rules :=
     cslCustomRules ∪
@@ -526,6 +542,7 @@ namespace Base
 variable {At : Type u} {Atom : Type v}
 
 /-- Atomic-falsity support `⊩_B^L ⊥`: for all `C ⊇ B` and `K`, `⊥, K ⊢_C ⊥` implies `L, K ⊢_C ⊥`. -/
+@[expose]
 def SupportsBot (B : Base At Atom) (L : Multiset Atom) : Prop :=
   ∀ C : Base At Atom, B.IsExtension C →
     ∀ K : Multiset Atom, C.Derives (C.bot ::ₘ K) C.bot → C.Derives (L + K) C.bot
@@ -544,6 +561,7 @@ theorem supportsBot_iff (B : Base At Atom) (L : Multiset Atom) :
 
 /-- The single-formula base-extension support relation `⊩_B^L φ` (`B.Supports L φ`) for classical
 linear logic formulas `φ : Formula Atom`. -/
+@[expose]
 def Supports (B : Base At Atom) (L : Multiset Atom) : Formula Atom → Prop
   | .atom p =>
     ∀ C : Base At Atom, B.IsExtension C →
@@ -599,8 +617,8 @@ def Supports (B : Base At Atom) (L : Multiset Atom) : Formula Atom → Prop
 theorem supports_atom_iff (B : Base At Atom) (L : Multiset Atom) (p : Atom) :
     B.Supports L (.atom p) ↔
       ∀ C : Base At Atom, B.IsExtension C →
-        ∀ K : Multiset Atom, C.Derives (p ::ₘ K) C.bot → C.Derives (L + K) C.bot :=
-  Iff.rfl
+        ∀ K : Multiset Atom, C.Derives (p ::ₘ K) C.bot → C.Derives (L + K) C.bot
+    := by rfl
 
 /-- Unfolding of `B.Supports L .bot` as `B.SupportsBot L`. -/
 theorem supports_bot_eq (B : Base At Atom) (L : Multiset Atom) :
@@ -639,7 +657,7 @@ theorem Derives.supports {B : Base At Atom} {L : Multiset Atom} {p : Atom}
 /-- For every atom `p : Atom`, `⊩_B^{p} p`. -/
 theorem supports_singleton_atom (B : Base At Atom) (p : Atom) :
     B.Supports {p} (.atom p) :=
-  (Derives.ax p).supports
+  (Derives.ax (B := B) p).supports
 
 /-- Multiset support `⊩_B^K Γ` (line 1011): `Γ = {γ_1, ..., γ_n}` is supported by
 `K = K_1 + ... + K_n` when each `γ_i` is supported by `K_i`. -/
@@ -666,7 +684,7 @@ theorem supportsMultiset_zero_iff (B : Base At Atom) (K : Multiset Atom) :
   · intro h
     exact h.eq_zero_of_zero rfl
   · rintro rfl
-    exact .empty
+    exact SupportsMultiset.empty (B := B)
 
 theorem SupportsMultiset.exists_of_eq_cons {B : Base At Atom} {K : Multiset Atom}
     {Δ : Multiset (Formula Atom)} (h : B.SupportsMultiset K Δ)
@@ -718,7 +736,7 @@ theorem supportsMultiset_pair_iff (B : Base At Atom) (K : Multiset Atom)
     (φ ψ : Formula Atom) :
     B.SupportsMultiset K (φ ::ₘ {ψ}) ↔
       ∃ K₁ K₂ : Multiset Atom, K = K₁ + K₂ ∧ B.Supports K₁ φ ∧ B.Supports K₂ ψ := by
-  rw [supportsMultiset_cons_iff]
+  rw [B.supportsMultiset_cons_iff]
   simp only [supportsMultiset_singleton_iff]
 
 theorem SupportsMultiset.add {B : Base At Atom} {K₁ K₂ : Multiset Atom}
@@ -753,6 +771,7 @@ theorem supportsMultiset_add_iff (B : Base At Atom) (K : Multiset Atom)
 
 /-- Inference support `Γ ⊩_B^L φ` (`B.ContextSupports Γ L φ`): for all extensions `C ⊇ B` and
 all `K` supporting `Γ` in `C`, `C` supports `φ` relative to `L + K`. -/
+@[expose]
 def ContextSupports (B : Base At Atom) (Γ : Multiset (Formula Atom))
     (L : Multiset Atom) (φ : Formula Atom) : Prop :=
   ∀ C : Base At Atom, B.IsExtension C →
@@ -763,8 +782,8 @@ theorem contextSupports_def (B : Base At Atom) (Γ : Multiset (Formula Atom))
     (L : Multiset Atom) (φ : Formula Atom) :
     B.ContextSupports Γ L φ ↔
       ∀ C : Base At Atom, B.IsExtension C →
-        ∀ K : Multiset Atom, C.SupportsMultiset K Γ → C.Supports (L + K) φ :=
-  Iff.rfl
+        ∀ K : Multiset Atom, C.SupportsMultiset K Γ → C.Supports (L + K) φ
+    := by rfl
 
 @[simp, grind =]
 theorem contextSupports_singleton_iff (B : Base At Atom) (ψ : Formula Atom)
@@ -772,7 +791,7 @@ theorem contextSupports_singleton_iff (B : Base At Atom) (ψ : Formula Atom)
     B.ContextSupports {ψ} L φ ↔
       ∀ C : Base At Atom, B.IsExtension C →
         ∀ K : Multiset Atom, C.Supports K ψ → C.Supports (L + K) φ := by
-  simp [ContextSupports]
+  simp [B.contextSupports_def]
 
 @[simp, grind =]
 theorem contextSupports_pair_iff (B : Base At Atom) (ψ₁ ψ₂ : Formula Atom)
@@ -794,7 +813,7 @@ theorem contextSupports_pair_iff (B : Base At Atom) (ψ₁ ψ₂ : Formula Atom)
 @[simp, grind =]
 theorem supports_perp_iff (B : Base At Atom) (L : Multiset Atom) (φ : Formula Atom) :
     B.Supports L φ.perp ↔ B.ContextSupports {φ} L .bot := by
-  simp [Supports, ContextSupports]
+  simp [Supports, B.contextSupports_def]
 
 /-- Tensor support clause `(⊗)`:
 `⊩_B^L φ ⊗ ψ ↔ ∀ C ⊇ B, ∀ K, (φ, ψ ⊩_C^K ⊥) → ⊩_C^{L, K} ⊥`. -/
@@ -803,6 +822,7 @@ theorem supports_tensor_iff (B : Base At Atom) (L : Multiset Atom) (φ ψ : Form
       ∀ C : Base At Atom, B.IsExtension C →
         ∀ K : Multiset Atom,
           C.ContextSupports (φ ::ₘ {ψ}) K .bot → C.Supports (L + K) .bot := by
+  let _ := B.rules
   simp only [Supports, contextSupports_pair_iff]
 
 /-- Multiplicative unit support clause `(1)`:
@@ -810,8 +830,8 @@ theorem supports_tensor_iff (B : Base At Atom) (L : Multiset Atom) (φ ψ : Form
 theorem supports_one_iff (B : Base At Atom) (L : Multiset Atom) :
     B.Supports L .one ↔
       ∀ C : Base At Atom, B.IsExtension C →
-        ∀ K : Multiset Atom, C.Supports K .bot → C.Supports (L + K) .bot :=
-  Iff.rfl
+        ∀ K : Multiset Atom, C.Supports K .bot → C.Supports (L + K) .bot
+    := by rfl
 
 /-- Par support clause `(⅋)`:
 `⊩_B^L φ ⅋ ψ ↔ ∀ C ⊇ B, ∀ K M, (φ ⊩_C^K ⊥) → (ψ ⊩_C^M ⊥) → ⊩_C^{L, K, M} ⊥`. -/
@@ -822,13 +842,14 @@ theorem supports_parr_iff (B : Base At Atom) (L : Multiset Atom) (φ ψ : Formul
           C.ContextSupports {φ} K .bot →
           C.ContextSupports {ψ} M .bot →
           C.Supports (L + K + M) .bot := by
+  let _ := B.rules
   simp only [Supports, contextSupports_singleton_iff]
 
 /-- Additive conjunction support clause `(&)`: `⊩_B^L φ & ψ ↔ ⊩_B^L φ ∧ ⊩_B^L ψ`. -/
 @[simp, grind =]
 theorem supports_withOp_iff (B : Base At Atom) (L : Multiset Atom) (φ ψ : Formula Atom) :
-    B.Supports L (φ.withOp ψ) ↔ B.Supports L φ ∧ B.Supports L ψ :=
-  Iff.rfl
+    B.Supports L (φ.withOp ψ) ↔ B.Supports L φ ∧ B.Supports L ψ
+    := by rfl
 
 /-- Additive disjunction support clause `(⊕)`:
 `⊩_B^L φ ⊕ ψ ↔ ∀ C ⊇ B, ∀ K, (φ ⊩_C^K ⊥) → (ψ ⊩_C^K ⊥) → ⊩_C^{L, K} ⊥`. -/
@@ -839,17 +860,19 @@ theorem supports_oplus_iff (B : Base At Atom) (L : Multiset Atom) (φ ψ : Formu
           C.ContextSupports {φ} K .bot →
           C.ContextSupports {ψ} K .bot →
           C.Supports (L + K) .bot := by
+  let _ := B.rules
   simp only [Supports, contextSupports_singleton_iff]
 
 /-- Additive truth support clause `(⊤)`: `⊩_B^L ⊤` holds unconditionally. -/
 @[simp]
-theorem supports_top (B : Base At Atom) (L : Multiset Atom) : B.Supports L .top :=
+theorem supports_top (B : Base At Atom) (L : Multiset Atom) : B.Supports L .top := by
+  let _ := B.rules
   trivial
 
 /-- Additive falsity support clause `(0)`: `⊩_B^L 0 ↔ ∀ K, ⊩_B^{L, K} ⊥`. -/
 theorem supports_zero_iff (B : Base At Atom) (L : Multiset Atom) :
-    B.Supports L .zero ↔ ∀ K : Multiset Atom, B.Supports (L + K) .bot :=
-  Iff.rfl
+    B.Supports L .zero ↔ ∀ K : Multiset Atom, B.Supports (L + K) .bot
+    := by rfl
 
 /-- Exponential bang support clause `(!)`:
 `⊩_B^L !φ ↔ ∀ C ⊇ B, ∀ K, (∀ D ⊇ C, ∀ S structural in B, ⊩_D^S φ → ⊩_D^{S, K} ⊥) → ⊩_C^{L, K} ⊥`. -/
@@ -860,8 +883,8 @@ theorem supports_bang_iff (B : Base At Atom) (L : Multiset Atom) (φ : Formula A
           (∀ D : Base At Atom, C.IsExtension D →
             ∀ S : Multiset Atom, B.IsStructuralMultiset S →
               D.Supports S φ → D.Supports (S + K) .bot) →
-          C.Supports (L + K) .bot :=
-  Iff.rfl
+          C.Supports (L + K) .bot
+    := by rfl
 
 /-- Exponential quest support clause `(?)`:
 `⊩_B^L ?φ ↔ ∀ C ⊇ B, ∀ S structural in B, (φ ⊩_C^S ⊥) → ⊩_C^{S, L} ⊥`. -/
@@ -871,6 +894,7 @@ theorem supports_quest_iff (B : Base At Atom) (L : Multiset Atom) (φ : Formula 
         ∀ S : Multiset Atom, B.IsStructuralMultiset S →
           C.ContextSupports {φ} S .bot →
           C.Supports (S + L) .bot := by
+  let _ := B.rules
   simp only [Supports, contextSupports_singleton_iff]
 
 /-! ### Monotonicity, Promotion, Validity, and Intersupport -/
@@ -945,7 +969,7 @@ theorem contextSupports_zero_iff (B : Base At Atom) (L : Multiset Atom) (φ : Fo
 /-- Reflexivity of inference support: `φ ⊩_B^∅ φ`. -/
 theorem contextSupports_self (B : Base At Atom) (φ : Formula Atom) :
     B.ContextSupports {φ} 0 φ := by
-  rw [contextSupports_singleton_iff]
+  rw [B.contextSupports_singleton_iff]
   intro C _ K hK
   simpa using hK
 
@@ -978,22 +1002,25 @@ theorem contextSupports_pair_perp_bot (B : Base At Atom) (φ : Formula Atom) :
   rwa [zero_add, add_comm]
 
 /-- An inference from `Γ` to `φ` is *valid in `B`* if `Γ ⊩_B^∅ φ`. -/
+@[expose]
 def IsValidInBase (B : Base At Atom) (Γ : Multiset (Formula Atom)) (φ : Formula Atom) : Prop :=
   B.ContextSupports Γ 0 φ
 
 /-- Definitional unfolding of `Base.IsValidInBase`. -/
 theorem isValidInBase_def (B : Base At Atom) (Γ : Multiset (Formula Atom)) (φ : Formula Atom) :
-    B.IsValidInBase Γ φ ↔ B.ContextSupports Γ 0 φ := Iff.rfl
+    B.IsValidInBase Γ φ ↔ B.ContextSupports Γ 0 φ := by rfl
 
 end Base
 
 /-- Universal validity of an inference: `(Γ.map B.interpFormula) ⊩_B^∅ (B.interpFormula φ)` for
 every base `B` over every atom type `Atom : Type u`. -/
+@[expose]
 def IsValidInference {At : Type u} (Γ : Multiset (Formula At)) (φ : Formula At) : Prop :=
   ∀ (Atom : Type u) (B : Base At Atom),
     B.IsValidInBase (Γ.map B.interpFormula) (B.interpFormula φ)
 
 /-- Universal validity over bases with atom carrier `At` and identity valuation `♭ = id`. -/
+@[expose]
 def IsValidOnSameAtoms {At : Type u} (Γ : Multiset (Formula At)) (φ : Formula At) : Prop :=
   ∀ B : Base At At, B.val = id → B.ContextSupports Γ 0 φ
 
@@ -1003,6 +1030,7 @@ variable {At : Type u} {Atom : Type v} (B : Base At Atom)
 
 /-- Two formulas `φ` and `ψ` are *intersupported in `B`* (`φ ⊣⊢_B ψ`) if `φ ⊩_B^∅ ψ` and
 `ψ ⊩_B^∅ φ`. -/
+@[expose]
 def Intersupported (φ ψ : Formula Atom) : Prop :=
   B.ContextSupports {φ} 0 ψ ∧ B.ContextSupports {ψ} 0 φ
 

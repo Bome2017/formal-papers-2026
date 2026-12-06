@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan Nickel, Justo Puerto, Simon Ramoser,
    Alberto Torrejon, "Revisiting transportation problems under Monge costs with applications to
-   the Discrete Ordered Median Problem", arXiv:2602.15151 (v1), https://arxiv.org/abs/2602.15151.
+   the Discrete Ordered Median Problem", arXiv:2602.15151 (v3), https://arxiv.org/abs/2602.15151.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ This module formalizes the backward and forward dual recursion algorithms along 
 northwest-corner staircase path, initialization shift invariance, and closed-form optimal dual
 potentials under Monge costs from Section 2 of Stefan Nickel, Justo Puerto, Simon Ramoser, and
 Alberto Torrejon, *Revisiting transportation problems under Monge costs with applications to the
-Discrete Ordered Median Problem* (`arXiv:2602.15151` (`v1`)).
+Discrete Ordered Median Problem* (`arXiv:2602.15151` (`v3`)).
 
 ## Main declarations
 
@@ -39,18 +39,18 @@ Discrete Ordered Median Problem* (`arXiv:2602.15151` (`v1`)).
   `dualForward_dotProduct_eq_dualBackward`: Lemma 2.3 (correctness and Monge optimality).
 - `dualForwardWithInitU_eq_shift`, `dualForwardWithInitV_eq_shift`: Lemma 2.4.
 - `dualForward_fst_eq`, `dualForward_snd_eq`, `dualForwardInitV_fst_eq`,
-  `dualForwardInitV_snd_eq`, `dualForwardInitV_zero_eq_dualForward_shift`: Lemmas 2.5 and 2.6.
+  `dualForwardInitV_snd_eq`, `dualForwardInitV_zero_eq_dualForward_shift`: Theorems 2.5 and 2.6.
 - `exists_monge_tp_nw_dual_witness`: non-degenerate `2 × 3` Monge primal-dual witness.
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 2 (`lines 225–326`):
-dual LP `\eqref{transportation_dual}` (`lines 226–232`), Algorithm 2 (`\label{dual_algo_backward}`,
-`lines 235–250`), Algorithm 3 (`\label{dual_algo_forward}`, `lines 254–269`), Lemma 2.3
-(`\label{lemma_correctness}`, `lines 271–283`), Lemma 2.4 (`\label{lemma_initialization}`,
-`lines 287–294`), Lemma 2.5 (`\label{lemma_u_v_formulas}`, `\eqref{u_formula}`, `\eqref{v_formula}`,
-`lines 302–313`), and Lemma 2.6 (`\label{lemma_u_v_formulas_alternative}`,
-`\eqref{u_formula_alternative}`, `\eqref{v_formula_alternative}`, `lines 317–325`). All proofs rely
+Corresponds to `main.tex`, Section 2 (`lines 205–307`):
+dual LP (`transportation_dual`, `lines 207–213`), Algorithm 2 (`dual_algo_backward`,
+`lines 216–231`), Algorithm 3 (`dual_algo_forward`, `lines 235–250`), Lemma 2.3
+(`lemma_correctness`, `lines 252–264`), Lemma 2.4 (`lemma_initialization`,
+`lines 268–275`), Theorem 2.5 (`theorem_u_v_formulas`, Eqs. (2) and (4),
+`lines 283–294`), and Theorem 2.6 (`theorem_u_v_formulas_alternative`,
+Eqs. (6) and (7), `lines 298–304`). All proofs rely
 solely on standard Lean axioms; no external megatheorems are used. Source discrepancies: None.
 -/
 
@@ -309,6 +309,7 @@ lemma dualForwardAt_def {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ) (s : Fin p 
       match n with
       | 0 => init
       | k + 1 => dualForwardStep c s d hp hq dir₀ k (dualForwardAt c s d hp hq dir₀ init k) := by
+  rcases init with ⟨u₀, v₀⟩
   ext1 n; cases n <;> rfl
 
 /-- Base equation `dualForwardAt ... 0 = init`. -/
@@ -552,7 +553,7 @@ private lemma eq_shift_of_add_eq_const {p q : ℕ} {c : Matrix (Fin p) (Fin q) �
 
 /-! ### 4. Closed-form dual formulas and direct Monge dual feasibility -/
 
-/-- Closed-form row potential `\eqref{u_formula}` parameterized by `jFun : Fin p → Fin q`. -/
+/-- Closed-form row potential (Eq. (2)) parameterized by `jFun : Fin p → Fin q`. -/
 def uFormula {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ) (jFun : Fin p → Fin q) (i : Fin p) : ℝ :=
   ∑ k : Fin p with 0 < k.val ∧ k ≤ i, (c k (jFun k) - c ⟨k.val - 1, by omega⟩ (jFun k))
 
@@ -575,7 +576,7 @@ lemma uFormula_zero {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ) (jFun : Fin p �
   obtain ⟨hk0, hle⟩ := (Finset.mem_filter.mp hk).2
   rw [Fin.le_def] at hle; dsimp only at hle; omega
 
-/-- Closed-form column potential `\eqref{v_formula}` parameterized by `jFun : Fin p → Fin q`. -/
+/-- Closed-form column potential (Eq. (4)) parameterized by `jFun : Fin p → Fin q`. -/
 def vFormula {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ) (jFun : Fin p → Fin q)
     (hp : 0 < p) (j : Fin q) : ℝ :=
   c ⟨0, hp⟩ j + ∑ k : Fin p with 0 < k.val ∧ jFun k ≤ j,
@@ -692,7 +693,7 @@ theorem uFormula_add_vFormula_eq_of_row_bounds {p q : ℕ} (c : Matrix (Fin p) (
     exact absurd ((hjMono hki).trans hlo) (not_le_of_gt hkj)
   rw [hs1, hs2, add_zero]
 
-/-- Closed-form alternative row potential `\eqref{u_formula_alternative}` parameterized by
+/-- Closed-form alternative row potential (Eq. (6)) parameterized by
 `iFun : Fin (q - 1) → Fin p`. -/
 def uAltFormula {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ)
     (iFun : Fin (q - 1) → Fin p) (hq : 0 < q) (i : Fin p) : ℝ :=
@@ -715,7 +716,7 @@ lemma uAltFormula_apply {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ)
       (c i ⟨k.val + 1, by omega⟩ - c i ⟨k.val, by omega⟩ -
         c (iFun k) ⟨k.val + 1, by omega⟩ + c (iFun k) ⟨k.val, by omega⟩) := by rfl
 
-/-- Closed-form alternative column potential `\eqref{v_formula_alternative}` parameterized by
+/-- Closed-form alternative column potential (Eq. (7)) parameterized by
 `iFun : Fin (q - 1) → Fin p`. -/
 def vAltFormula {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ)
     (iFun : Fin (q - 1) → Fin p) (j : Fin q) : ℝ :=
@@ -859,7 +860,7 @@ private lemma dotProduct_eq_of_shift {p q : ℕ} {s : Fin p → ℝ} {d : Fin q 
   rw [show u' = fun i ↦ u i + δ from funext hu, show v' = fun j ↦ v j - δ from funext hv]
   exact Matrix.dotProduct_shift_add_sub_eq hmass u v δ
 
-/-- Lemma 2.3 (`\label{lemma_correctness}`, shift identity): Algorithm 3 (`dualForward`) differs
+/-- Lemma 2.3 (`lemma_correctness`, shift identity): Algorithm 3 (`dualForward`) differs
 from Algorithm 2 (`dualBackward`) by shifting `u` by `-u 0` and `v` by `+u 0`. -/
 theorem dualForward_eq_dualBackward_shift {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ)
     {s : Fin p → ℝ} {d : Fin q → ℝ} (hp : 0 < p) (hq : 0 < q) (hs : ∀ i, 0 ≤ s i)
@@ -995,7 +996,7 @@ theorem dualForwardWithInitV_dotProduct_eq {p q : ℕ} (c : Matrix (Fin p) (Fin 
   let ⟨hu, hv⟩ := dualForwardWithInitV_eq_shift c hp hq hs hd hmass b
   dotProduct_eq_of_shift hmass ((dualForward c s d hp hq).2 ⟨0, hq⟩ - b) hu hv
 
-/-! ### 6. Lemmas 2.5 and 2.6: Compact closed-form dual formulas -/
+/-! ### 6. Theorems 2.5 and 2.6: Compact closed-form dual formulas -/
 
 private lemma dualForward_eq_uFormula_vFormula {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ)
     {s : Fin p → ℝ} {d : Fin q → ℝ} (hp : 0 < p) (hq : 0 < q) (hs : ∀ i, 0 ≤ s i)
@@ -1006,7 +1007,7 @@ private lemma dualForward_eq_uFormula_vFormula {p q : ℕ} (c : Matrix (Fin p) (
     eq_shift_of_add_eq_on_nwPath hp hq hs hd hmass (rowFormula_add_eq_on_nwPath c hp hq hs hd hmass)
       (fun _ _ hij ↦ dualForward_add_eq_of_mem_nwPath c hp hq hs hd hmass hij)
 
-/-- Lemma 2.5 (`\label{lemma_u_v_formulas}`, `\eqref{u_formula}`): row potential computed by
+/-- Theorem 2.5 (`theorem_u_v_formulas`, Eq. (2)): row potential computed by
 `dualForward` equals `uFormula c (nwRowStart s d hq)`. -/
 theorem dualForward_fst_eq {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ)
     {s : Fin p → ℝ} {d : Fin q → ℝ} (hp : 0 < p) (hq : 0 < q) (hs : ∀ i, 0 ≤ s i)
@@ -1014,7 +1015,7 @@ theorem dualForward_fst_eq {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ)
     (dualForward c s d hp hq).1 i = uFormula c (nwRowStart s d hq) i :=
   (dualForward_eq_uFormula_vFormula c hp hq hs hd hmass).1 i
 
-/-- Lemma 2.5 (`\label{lemma_u_v_formulas}`, `\eqref{v_formula}`): column potential computed by
+/-- Theorem 2.5 (`theorem_u_v_formulas`, Eq. (4)): column potential computed by
 `dualForward` equals `vFormula c (nwRowStart s d hq) hp`. -/
 theorem dualForward_snd_eq {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ)
     {s : Fin p → ℝ} {d : Fin q → ℝ} (hp : 0 < p) (hq : 0 < q) (hs : ∀ i, 0 ≤ s i)
@@ -1042,7 +1043,7 @@ private lemma dualForwardInitV_shift_zero {p q : ℕ} (c : Matrix (Fin p) (Fin q
   rw [dualForwardWithInitV_snd_zero c hp hq hs hd hmass 0, vAltFormula_zero] at h
   exact ⟨fun i ↦ by rw [hshift.1 i]; linarith, fun j ↦ by rw [hshift.2 j]; linarith⟩
 
-/-- Lemma 2.6 (`\label{lemma_u_v_formulas_alternative}`, `\eqref{u_formula_alternative}`):
+/-- Theorem 2.6 (`theorem_u_v_formulas_alternative`, Eq. (6)):
 row potential computed by `dualForwardWithInitV ... 0` equals `uAltFormula`. -/
 theorem dualForwardInitV_fst_eq {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ)
     {s : Fin p → ℝ} {d : Fin q → ℝ} (hp : 0 < p) (hq : 0 < q) (hs : ∀ i, 0 ≤ s i)
@@ -1051,7 +1052,7 @@ theorem dualForwardInitV_fst_eq {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ)
       uAltFormula c (fun k ↦ nwColEnd s d hp ⟨k.val, by omega⟩) hq i :=
   (dualForwardInitV_shift_zero c hp hq hs hd hmass).1 i
 
-/-- Lemma 2.6 (`\label{lemma_u_v_formulas_alternative}`, `\eqref{v_formula_alternative}`):
+/-- Theorem 2.6 (`theorem_u_v_formulas_alternative`, Eq. (7)):
 column potential computed by `dualForwardWithInitV ... 0` equals `vAltFormula`. -/
 theorem dualForwardInitV_snd_eq {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ)
     {s : Fin p → ℝ} {d : Fin q → ℝ} (hp : 0 < p) (hq : 0 < q) (hs : ∀ i, 0 ≤ s i)
@@ -1060,7 +1061,7 @@ theorem dualForwardInitV_snd_eq {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ)
       vAltFormula c (fun k ↦ nwColEnd s d hp ⟨k.val, by omega⟩) j :=
   (dualForwardInitV_shift_zero c hp hq hs hd hmass).2 j
 
-/-- Lemma 2.6 shift and optimality: `dualForwardWithInitV c s d hp hq 0` equals
+/-- Theorem 2.6 shift and optimality: `dualForwardWithInitV c s d hp hq 0` equals
 `(ū + c 0 0, v̄ - c 0 0)` and is dual optimal whenever `c.IsMonge`. -/
 theorem dualForwardInitV_zero_eq_dualForward_shift {p q : ℕ} (c : Matrix (Fin p) (Fin q) ℝ)
     {s : Fin p → ℝ} {d : Fin q → ℝ} (hp : 0 < p) (hq : 0 < q) (hs : ∀ i, 0 ≤ s i)

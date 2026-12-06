@@ -66,7 +66,7 @@ In `Bern_Con_quad.tex` (`arXiv:2604.10301`):
   `quarter_lt_re_quadMaMinda`, `re_quadMaMinda_pos`, `isNormalizedCaratheodory_quadMaMinda`,
   `isConvexAnalytic_of_isMaMindaConvex_quadMaMinda`, `isSchlicht_of_isMaMindaConvex_quadMaMinda`,
   `convex_image_of_isMaMindaConvex_quadMaMinda`.
-- Section 2 (`\label{eq:2.2}`–`\label{eq:2.7}`, lines 407–435) & Section 3 (lines 539–547):
+- Section 2 (Eqs. (2.2)–(2.7), lines 407–435) & Section 3 (lines 539–547):
   `rotateNormalized`, `isMaMindaConvex_rotateNormalized`, `taylorCoeffZero_rotateNormalized`,
   `radialIntegral`, `quadConvexFromSchwarz`, `distinguishedQuadConvex`,
   `isMaMindaConvex_quadConvexFromSchwarz`, `ode_quadConvexFromSchwarz`,

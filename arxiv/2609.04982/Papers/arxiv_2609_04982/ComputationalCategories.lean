@@ -158,7 +158,7 @@ theorem repToFin_comp_finToRep (emb : ℕ → C) :
     rw [Category.id_comp, Category.comp_id])
 
 /-- Natural isomorphism `finToRepFunctor emb ⋙ repToFinFunctor emb ≅ 𝟭 (FinCatObj emb)`. -/
-def finToRep_comp_repToFin_iso (emb : ℕ → C) :
+def finToRepCompRepToFinIso (emb : ℕ → C) :
     finToRepFunctor emb ⋙ repToFinFunctor emb ≅ 𝟭 (FinCatObj emb) :=
   NatIso.ofComponents
     (fun A => ⟨(A.θ.hom : (FinCatObj.ofRep emb A.n).X ⟶ A.X),
@@ -170,7 +170,7 @@ def finToRep_comp_repToFin_iso (emb : ℕ → C) :
 /-- Equivalence of categories `Rep(C) ≌ Fin(C)`. -/
 def repToFinEquiv (emb : ℕ → C) : RepCatObj emb ≌ FinCatObj emb :=
   CategoryTheory.Equivalence.mk (repToFinFunctor emb) (finToRepFunctor emb)
-    (eqToIso (repToFin_comp_finToRep emb)).symm (finToRep_comp_repToFin_iso emb)
+    (eqToIso (repToFin_comp_finToRep emb)).symm (finToRepCompRepToFinIso emb)
 
 /-- `Rep(C)` is skeletal if and only if `emb` separates dimensions. -/
 theorem skeletal_repCat_iff (emb : ℕ → C) :
@@ -502,7 +502,7 @@ theorem repWithToFinWith_comp_finWithToRepWith (emb : ℕ → C) (V : C)
   · exact heq_of_eq (by change (𝟙 _ ≫ f ≫ 𝟙 _ : emb _ ⟶ emb _) = f; simp)
 
 /-- Natural isomorphism `finWithToRepWith ⋙ repWithToFinWith ≅ 𝟭 (FinWithObj emb V hV)`. -/
-noncomputable def finWithToRepWith_comp_repWithToFinWith_iso (emb : ℕ → C) (V : C)
+noncomputable def finWithToRepWithCompRepWithToFinWithIso (emb : ℕ → C) (V : C)
     (hV : ∀ n, IsEmpty (emb n ≅ V)) :
     finWithToRepWith emb V hV ⋙ repWithToFinWith emb V hV ≅ 𝟭 (FinWithObj emb V hV) :=
   NatIso.ofComponents
@@ -533,7 +533,7 @@ noncomputable def repWithEquivFinWith (emb : ℕ → C) (V : C) (hV : ∀ n, IsE
     RepWithObj emb V ≌ FinWithObj emb V hV :=
   CategoryTheory.Equivalence.mk (repWithToFinWith emb V hV) (finWithToRepWith emb V hV)
     (eqToIso (repWithToFinWith_comp_finWithToRepWith emb V hV)).symm
-    (finWithToRepWith_comp_repWithToFinWith_iso emb V hV)
+    (finWithToRepWithCompRepWithToFinWithIso emb V hV)
 
 /-- When `emb` separates dimensions, `Rep(C, V)` is a skeleton of `Fin(C, V)`. -/
 theorem repWithIsSkeletonOfFinWith {emb : ℕ → C} {V : C} (hV : ∀ n, IsEmpty (emb n ≅ V))

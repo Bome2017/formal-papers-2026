@@ -44,7 +44,7 @@ Hamiltonian flow maps $\Phi_\psi(t; \cdot)$ and $\Phi_\psi(t; \cdot)^{-1}$.
 ## Source correspondence
 
 * `arXiv:2605.04688`, `main.tex`:
-  - Section 2 and Section 3.1 (Theorem `\label{prop:H3}`(i),
+  - Section 2 and Section 3.1 (Theorem 3.3 (`prop:H3`)(i),
     Steps 1--3): Carathéodory construction of the Hamiltonian flow $\Phi_\psi$.
 
 ## Formalization Notes
@@ -207,6 +207,7 @@ theorem exists_smooth_cutoff {K W : Set (EuclideanSpace ℝ (Fin 2))}
 
 /-- Compactly supported smooth cutoff chosen for a bounded $C^2$ domain $\Omega$ and an open
 neighborhood $W \supseteq \overline{\Omega}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def basisCutoff {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ}
     {h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h) :
@@ -225,6 +226,7 @@ private lemma basisCutoff_spec {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : �
 
 /-- Globally $C^\infty$ compactly supported extension of the basis $\{h_k\}_{k=1}^N$ to
 $\mathbb{R}^2$, agreeing with $\{h_k\}$ on an open neighborhood of $\overline{\Omega}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def extBasis {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ}
     {h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h) (k : Fin N)
@@ -355,6 +357,7 @@ section HamiltonianFlow
 
 /-- Globally defined extended velocity field
 $\tilde{\mathbf{v}}(t, x) = \sum_{k=1}^N u_k(t)\,J\nabla \tilde h_k(x)$ on $\mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def extVelocityField {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ} {T : ℝ}
     {h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h)
@@ -445,6 +448,7 @@ theorem isCaratheodoryLipschitzOn_extVelocityField {Ω W : Set (EuclideanSpace �
 /-- The Carathéodory Hamiltonian flow map $\Phi_\psi(t; x_0)$ solving
 $\partial_t \Phi_\psi(t; x_0) = J\nabla_x \psi(t, \Phi_\psi(t; x_0))$ with
 $\Phi_\psi(0; x_0) = x_0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hamiltonianFlow {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ} {T : ℝ}
     {h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h) (hT : 0 ≤ T)
@@ -454,6 +458,7 @@ noncomputable def hamiltonianFlow {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N :
 
 /-- The inverse Hamiltonian flow map $\Phi_\psi(t; \cdot)^{-1}(x)$ obtained by solving the
 Hamiltonian ODE backward from time $t$ to time $0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hamiltonianFlowInv {Ω W : Set (EuclideanSpace ℝ (Fin 2))} {N : ℕ} {T : ℝ}
     {h : Fin N → EuclideanSpace ℝ (Fin 2) → ℝ}
     (hΩ : TauCeti.IsC2BoundedDomain Ω) (hb : IsStreamBasis Ω W h) (hT : 0 ≤ T)

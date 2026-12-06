@@ -1143,6 +1143,52 @@ public theorem buildNetTree_nodeCount {P : Type*} [MetricSpace P] [DecidableEq P
     (buildNetTree S hS).1.toBallTree.nodeCount = 2 * S.card - 1 :=
   (buildNetTree S hS).1.toBallTree_nodeCount
 
+/-- **Lemma 2.3 (bullet 2, diameter-doubling form)**:
+Merging two disjoint greedy trees `T₁ : NetTree S₁` and `T₂ : NetTree S₂` runs in at most
+`64 * 2 ^ (20 * diamDoublingDim P) * (|S₁| + |S₂|)` operations. -/
+public theorem mergeNetTrees_steps_le_diam {P : Type*} [MetricSpace P] [Finite P] [DecidableEq P]
+    {S₁ S₂ : Finset P} (T₁ : NetTree S₁) (T₂ : NetTree S₂) (hdisj : Disjoint S₁ S₂) :
+    ((mergeNetTrees T₁ T₂ hdisj).2 : ℝ) ≤
+      64 * (2 : ℝ) ^ (20 * diamDoublingDim P) * (S₁.card + S₂.card : ℝ) := by
+  have : Nonempty P := ⟨T₁.root⟩
+  have hdim : doublingDim P ≤ 2 * diamDoublingDim P := doublingDim_le_two_mul_diamDoublingDim P
+  have hpow : (2 : ℝ) ^ (10 * doublingDim P) ≤ (2 : ℝ) ^ (20 * diamDoublingDim P) :=
+    Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+  have hnonneg : (0 : ℝ) ≤ S₁.card + S₂.card := by positivity
+  calc ((mergeNetTrees T₁ T₂ hdisj).2 : ℝ)
+      ≤ 64 * (2 : ℝ) ^ (10 * doublingDim P) * (S₁.card + S₂.card : ℝ) :=
+        mergeNetTrees_steps_le T₁ T₂ hdisj
+    _ ≤ 64 * (2 : ℝ) ^ (20 * diamDoublingDim P) * (S₁.card + S₂.card : ℝ) := by
+        gcongr
+
+/-- **Lemma 2.3 (bullet 1, diameter-doubling form)**:
+Constructing a greedy tree on `S` takes at most
+`64 * 2 ^ (20 * diamDoublingDim P) * |S| * (2 * log₂ |S| + 1)` operations. -/
+public theorem buildNetTree_steps_le_diam {P : Type*} [MetricSpace P] [Finite P] [DecidableEq P]
+    (S : Finset P) (hS : S.Nonempty) :
+    ((buildNetTree S hS).2 : ℝ) ≤
+      64 * (2 : ℝ) ^ (20 * diamDoublingDim P) * (S.card : ℝ) *
+        (2 * Real.logb 2 (S.card : ℝ) + 1) := by
+  have : Nonempty P := ⟨hS.choose⟩
+  have hdim : doublingDim P ≤ 2 * diamDoublingDim P := doublingDim_le_two_mul_diamDoublingDim P
+  have hpow : (2 : ℝ) ^ (10 * doublingDim P) ≤ (2 : ℝ) ^ (20 * diamDoublingDim P) :=
+    Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+  have hlog : 0 ≤ 2 * Real.logb 2 (S.card : ℝ) + 1 := by
+    have h1 : (1 : ℝ) ≤ (S.card : ℝ) := by exact_mod_cast Finset.card_pos.2 hS
+    have h2 : 0 ≤ Real.logb 2 (S.card : ℝ) := Real.logb_nonneg (by norm_num) h1
+    linarith
+  have hnonneg : 0 ≤ (S.card : ℝ) * (2 * Real.logb 2 (S.card : ℝ) + 1) :=
+    mul_nonneg (Nat.cast_nonneg _) hlog
+  calc ((buildNetTree S hS).2 : ℝ)
+      ≤ 64 * (2 : ℝ) ^ (10 * doublingDim P) * (S.card : ℝ) *
+          (2 * Real.logb 2 (S.card : ℝ) + 1) :=
+        buildNetTree_steps_le S hS
+    _ = (64 * (2 : ℝ) ^ (10 * doublingDim P)) *
+          ((S.card : ℝ) * (2 * Real.logb 2 (S.card : ℝ) + 1)) := by ring
+    _ ≤ (64 * (2 : ℝ) ^ (20 * diamDoublingDim P)) *
+          ((S.card : ℝ) * (2 * Real.logb 2 (S.card : ℝ) + 1)) := by
+        exact mul_le_mul_of_nonneg_right (by linarith) hnonneg
+    _ = 64 * (2 : ℝ) ^ (20 * diamDoublingDim P) * (S.card : ℝ) *
+          (2 * Real.logb 2 (S.card : ℝ) + 1) := by ring
+
 end Papers.arxiv_2603_22500
-
-

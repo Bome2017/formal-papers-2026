@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sungwoo Kang, "Learning Structural Hardness
    for Combinatorial Auctions: Instance-Dependent Algorithm Selection via Graph Neural
-   Networks", arXiv:2602.14772, https://arxiv.org/abs/2602.14772. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   Networks", arXiv:2602.14772v1, https://arxiv.org/abs/2602.14772v1. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Linarith
 Core mathematical definitions from Section 2 (`main.tex:98-124`), Section 3.1 (`main.tex:136`),
 and Appendix D (`main.tex:693-700`) of Sungwoo Kang,
 *Learning Structural Hardness for Combinatorial Auctions: Instance-Dependent Algorithm Selection
-via Graph Neural Networks* (`arXiv:2602.14772`).
+via Graph Neural Networks* (`arXiv:2602.14772v1`).
 
 ## Main definitions
 
@@ -96,17 +96,18 @@ theorem itemLoad_eq_sum_filter [DecidableEq E] (I : WDPInstance E B) (S : Finset
     I.itemLoad S e = ∑ b ∈ S with e ∈ I.items b, I.demand b := by
   classical
   unfold itemLoad
-  exact Finset.sum_congr (Finset.filter_congr_decidable _ _ _) fun _ _ ↦ rfl
+  exact Finset.sum_congr
+    (Finset.filter_congr_decidable (p := fun b : B ↦ e ∈ I.items b) _ _) fun _ _ ↦ rfl
 
 /-- `itemLoad` written as a sum with an indicator function over `S`. -/
 theorem itemLoad_eq_sum_ite [DecidableEq E] (I : WDPInstance E B) (S : Finset B) (e : E) :
     I.itemLoad S e = ∑ b ∈ S, if e ∈ I.items b then I.demand b else 0 := by
-  rw [itemLoad_eq_sum_filter, Finset.sum_filter]
+  rw [I.itemLoad_eq_sum_filter, Finset.sum_filter]
 
 @[simp]
 theorem itemLoad_empty (I : WDPInstance E B) (e : E) : I.itemLoad ∅ e = 0 := by
   classical
-  simp [itemLoad_eq_sum_filter]
+  simp [I.itemLoad_eq_sum_filter]
 
 theorem itemLoad_singleton [DecidableEq E] (I : WDPInstance E B) (b : B) (e : E) :
     I.itemLoad {b} e = if e ∈ I.items b then I.demand b else 0 := by
@@ -116,17 +117,17 @@ theorem itemLoad_singleton [DecidableEq E] (I : WDPInstance E B) (b : B) (e : E)
 theorem itemLoad_singleton_of_mem (I : WDPInstance E B) {b : B} {e : E} (he : e ∈ I.items b) :
     I.itemLoad {b} e = I.demand b := by
   classical
-  simp [itemLoad_singleton, he]
+  simp [I.itemLoad_singleton, he]
 
 theorem itemLoad_singleton_of_notMem (I : WDPInstance E B) {b : B} {e : E} (he : e ∉ I.items b) :
     I.itemLoad {b} e = 0 := by
   classical
-  simp [itemLoad_singleton, he]
+  simp [I.itemLoad_singleton, he]
 
 theorem itemLoad_insert_of_notMem [DecidableEq E] [DecidableEq B] (I : WDPInstance E B) {b : B}
     {S : Finset B} (hb : b ∉ S) (e : E) :
     I.itemLoad (insert b S) e = (if e ∈ I.items b then I.demand b else 0) + I.itemLoad S e := by
-  simp only [itemLoad_eq_sum_ite, Finset.sum_insert hb]
+  simp only [I.itemLoad_eq_sum_ite, Finset.sum_insert hb]
 
 theorem itemLoad_insert_of_mem_items [DecidableEq B] (I : WDPInstance E B) {b : B} {S : Finset B}
     (hb : b ∉ S) {e : E} (he : e ∈ I.items b) :
@@ -171,8 +172,7 @@ def IsFeasible (I : WDPInstance E B) (S : Finset B) : Prop :=
   ∀ e : E, I.itemLoad S e ≤ I.cap e
 
 theorem isFeasible_iff (I : WDPInstance E B) (S : Finset B) :
-    I.IsFeasible S ↔ ∀ e : E, I.itemLoad S e ≤ I.cap e :=
-  Iff.rfl
+    I.IsFeasible S ↔ ∀ e : E, I.itemLoad S e ≤ I.cap e := by rfl
 
 theorem IsFeasible.load_le {I : WDPInstance E B} {S : Finset B} (h : I.IsFeasible S) (e : E) :
     I.itemLoad S e ≤ I.cap e :=
@@ -229,21 +229,20 @@ def welfare (I : WDPInstance E B) (S : Finset B) : ℝ :=
   ∑ b ∈ S, I.value b
 
 theorem welfare_eq_sum (I : WDPInstance E B) (S : Finset B) :
-    I.welfare S = ∑ b ∈ S, I.value b := by
-  rfl
+    I.welfare S = ∑ b ∈ S, I.value b := by rfl
 
 @[simp]
 theorem welfare_empty (I : WDPInstance E B) : I.welfare ∅ = 0 := by
-  simp [welfare]
+  simp [I.welfare_eq_sum]
 
 @[simp]
 theorem welfare_singleton (I : WDPInstance E B) (b : B) : I.welfare {b} = I.value b := by
-  simp [welfare]
+  simp [I.welfare_eq_sum]
 
 @[simp]
 theorem welfare_insert [DecidableEq B] (I : WDPInstance E B) {b : B} {S : Finset B}
     (hb : b ∉ S) : I.welfare (insert b S) = I.value b + I.welfare S := by
-  simp [welfare, Finset.sum_insert hb]
+  simp [I.welfare_eq_sum, Finset.sum_insert hb]
 
 theorem welfare_nonneg (I : WDPInstance E B) (S : Finset B) : 0 ≤ I.welfare S :=
   Finset.sum_nonneg fun b _ ↦ le_of_lt (I.value_pos b)
@@ -280,8 +279,7 @@ theorem binaryVector_welfare_eq [Fintype B] (I : WDPInstance E B) (x : B → ℝ
     (∑ b : B, I.value b * x b) =
       I.welfare (by classical exact Finset.univ.filter fun b ↦ x b = 1) := by
   classical
-  unfold welfare
-  rw [Finset.sum_filter]
+  rw [I.welfare_eq_sum, Finset.sum_filter]
   refine Finset.sum_congr rfl fun b _ ↦ ?_
   rcases hx b with h0 | h1
   · simp [h0]
@@ -306,7 +304,7 @@ noncomputable def feasibleFinsets [Fintype B] (I : WDPInstance E B) : Finset (Fi
 theorem mem_feasibleFinsets [Fintype B] (I : WDPInstance E B) (S : Finset B) :
     S ∈ I.feasibleFinsets ↔ I.IsFeasible S := by
   classical
-  simp [feasibleFinsets]
+  simp [feasibleFinsets, I.isFeasible_iff]
 
 theorem empty_mem_feasibleFinsets [Fintype B] (I : WDPInstance E B) : ∅ ∈ I.feasibleFinsets :=
   (I.mem_feasibleFinsets ∅).mpr I.isFeasible_empty
@@ -356,16 +354,14 @@ def HasUnitCapacities (I : WDPInstance E B) : Prop :=
   ∀ e : E, I.cap e = 1
 
 theorem hasUnitCapacities_iff (I : WDPInstance E B) :
-    I.HasUnitCapacities ↔ ∀ e : E, I.cap e = 1 :=
-  Iff.rfl
+    I.HasUnitCapacities ↔ ∀ e : E, I.cap e = 1 := by rfl
 
 /-- Every bid has unit capacity demand ($c_b = 1$). -/
 def HasUnitDemands (I : WDPInstance E B) : Prop :=
   ∀ b : B, I.demand b = 1
 
 theorem hasUnitDemands_iff (I : WDPInstance E B) :
-    I.HasUnitDemands ↔ ∀ b : B, I.demand b = 1 :=
-  Iff.rfl
+    I.HasUnitDemands ↔ ∀ b : B, I.demand b = 1 := by rfl
 
 /-- Unit-capacity, unit-demand WDP instance ($C_e = 1$ for all $e$, $c_b = 1$ for all $b$). -/
 @[mk_iff]
@@ -404,12 +400,11 @@ def conflictGraph (I : WDPInstance E B) : SimpleGraph B where
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
 
 theorem conflictGraph_adj_iff (I : WDPInstance E B) (b₁ b₂ : B) :
-    I.conflictGraph.Adj b₁ b₂ ↔ b₁ ≠ b₂ ∧ ∃ e : E, e ∈ I.items b₁ ∧ e ∈ I.items b₂ :=
-  Iff.rfl
+    I.conflictGraph.Adj b₁ b₂ ↔ b₁ ≠ b₂ ∧ ∃ e : E, e ∈ I.items b₁ ∧ e ∈ I.items b₂ := by rfl
 
 theorem conflictGraph_adj_iff_not_disjoint (I : WDPInstance E B) (b₁ b₂ : B) :
     I.conflictGraph.Adj b₁ b₂ ↔ b₁ ≠ b₂ ∧ ¬ Disjoint (I.items b₁) (I.items b₂) := by
-  simp only [conflictGraph_adj_iff, Finset.not_disjoint_iff]
+  simp only [I.conflictGraph_adj_iff, Finset.not_disjoint_iff]
 
 /-- Independent sets of `I.conflictGraph` are precisely bid sets with pairwise disjoint item
 bundles. -/
@@ -432,7 +427,7 @@ def toSingleMindedProfile (I : WDPInstance E B) : B → SingleMinded.SingleMinde
 theorem isIndepSet_conflictGraph_iff_isCompatible (I : WDPInstance E B) (S : Finset B) :
     I.conflictGraph.IsIndepSet (S : Set B) ↔
       SingleMinded.IsCompatible I.toSingleMindedProfile S := by
-  rw [isIndepSet_conflictGraph_iff_pairwiseDisjoint]
+  rw [I.isIndepSet_conflictGraph_iff_pairwiseDisjoint]
   rfl
 
 /-! ### Greedy-by-Value Heuristic (Section 2.2, `main.tex:113-117`) -/
@@ -448,25 +443,20 @@ noncomputable def greedySelect (I : WDPInstance E B) (order : List B) : Finset B
   order.foldl I.greedyStep ∅
 
 theorem greedySelect_cons (I : WDPInstance E B) (b : B) (rest : List B) :
-    I.greedySelect (b :: rest) = rest.foldl I.greedyStep (I.greedyStep ∅ b) := by
-  rfl
+    I.greedySelect (b :: rest) = rest.foldl I.greedyStep (I.greedyStep ∅ b) := by rfl
 
 theorem greedyStep_of_feasible [DecidableEq B] (I : WDPInstance E B) {acc : Finset B} {b : B}
     (h : I.IsFeasible (insert b acc)) : I.greedyStep acc b = insert b acc := by
   unfold greedyStep
   split_ifs with h'
   · ext x; simp
-  · exfalso
-    apply h'
-    convert h
+  · exact absurd (h : I.IsFeasible (insert b acc)) (by convert h')
 
 theorem greedyStep_of_infeasible [DecidableEq B] (I : WDPInstance E B) {acc : Finset B} {b : B}
     (h : ¬ I.IsFeasible (insert b acc)) : I.greedyStep acc b = acc := by
   unfold greedyStep
   split_ifs with h'
-  · exfalso
-    apply h
-    convert h'
+  · exact absurd (by convert h' : I.IsFeasible (insert b acc)) h
   · rfl
 
 theorem isFeasible_greedyStep (I : WDPInstance E B) {acc : Finset B} (hacc : I.IsFeasible acc)
@@ -602,16 +592,14 @@ noncomputable def greedyRatio [Fintype B] (I : WDPInstance E B) (order : List B)
   I.welfare (I.greedySelect order) / I.optWDP
 
 theorem greedyRatio_eq_div [Fintype B] (I : WDPInstance E B) (order : List B) :
-    I.greedyRatio order = I.welfare (I.greedySelect order) / I.optWDP := by
-  rfl
+    I.greedyRatio order = I.welfare (I.greedySelect order) / I.optWDP := by rfl
 
 /-- Greedy optimality gap $1 - \rho_{\mathrm{greedy}}(\mathcal{I})$ (`main.tex:122`). -/
 noncomputable def greedyOptGap [Fintype B] (I : WDPInstance E B) (order : List B) : ℝ :=
   1 - I.greedyRatio order
 
 theorem greedyOptGap_eq_sub [Fintype B] (I : WDPInstance E B) (order : List B) :
-    I.greedyOptGap order = 1 - I.greedyRatio order := by
-  rfl
+    I.greedyOptGap order = 1 - I.greedyRatio order := by rfl
 
 theorem welfare_greedySelect_le_optWDP [Fintype B] (I : WDPInstance E B) (order : List B) :
     I.welfare (I.greedySelect order) ≤ I.optWDP :=
@@ -652,7 +640,7 @@ theorem bidDensity_eq_card_filter [Fintype B] [DecidableEq E] (I : WDPInstance E
   classical
   unfold bidDensity
   congr 1
-  exact Finset.filter_congr_decidable _ _ _
+  exact Finset.filter_congr_decidable (p := fun b : B ↦ e ∈ I.items b) _ _
 
 end WDPInstance
 
@@ -688,8 +676,7 @@ theorem vertexWeight_const_one (S : Finset V) :
   simp [vertexWeight]
 
 theorem WDPInstance.welfare_eq_vertexWeight {E B : Type*} (I : WDPInstance E B) (S : Finset B) :
-    I.welfare S = vertexWeight I.value S := by
-  rfl
+    I.welfare S = vertexWeight I.value S := by rfl
 
 /-- A vertex finset `S` is a **maximum-weight independent set** (MWIS) of `(G, w)` if `S` is
 independent in `G` and achieves maximum weight among all independent finsets of `G`. -/

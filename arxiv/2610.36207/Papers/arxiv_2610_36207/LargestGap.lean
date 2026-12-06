@@ -39,7 +39,7 @@ verified under standard Lean axioms:
 * `Papers.arxiv_2610_36207.maxGap_le_of_isWTTriple`: unconditional maximum-gap upper bound for
   any WT-triple `(υ, α, β)`.
 * `Papers.arxiv_2610_36207.maxGap_le_of_isStrongWTTriple`: maximum-gap upper bound under the
-  cardinality threshold of `\label{thm:Largest Gap}`.
+  cardinality threshold of Theorem 2.3.
 * `Papers.arxiv_2610_36207.maxGap_le_four_sub`: unconditional `(4 - b) * k^{3/2} / γ + 2`
   maximum-gap bound.
 * `Papers.arxiv_2610_36207.StrongWTTripleUniformDistribConjecture`,
@@ -49,19 +49,19 @@ verified under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to Corollary `\label{cor:largest gap}` (`main.tex` lines 349–353, Section
-`\label{sec:introduction}`), Theorem `\label{thm:Largest Gap}` (`main.tex` lines 510–514, Section
-`\label{sec:applications}`), and the open distribution conjectures in Sections
-`\label{sec:applications}` (`conjud`, `main.tex` lines 965–970) and `\label{sec:questions}`
+Corresponds to Corollary 5 (`main.tex` lines 349–353, Section
+1), Theorem 2.3 (`main.tex` lines 510–514, Section
+4), and the open distribution conjectures in Sections
+4 (Conjecture 1, `main.tex` lines 965–970) and 7
 (`main.tex` lines 1319–1325) of `main.tex` (`arXiv:2610.36207`).
 
 ## Formalization Notes
 
-* In the proof of `\label{thm:Largest Gap}` (`main.tex` lines 948–951), the sum of the two
+* In the proof of Theorem 2.3 (`main.tex` lines 948–951), the sum of the two
   stretching deficits has sign `2 + a_k - g` rather than `2 + a_k + g`. Combining the
   unconditional two-table bound `maxGap_le_two_mul_sqrt_two_sub` with
   `IsWTTriple.two_le_add_mul` yields the stated bound unconditionally for every WT-triple
-  (and in particular under the hypotheses of `\label{thm:Largest Gap}`).
+  (and in particular under the hypotheses of Theorem 2.3).
 -/
 
 public section
@@ -180,6 +180,7 @@ section DistributionConjectures
 
 /-- Open conjecture sharpening the strong WT-triple uniform-distribution constant by a factor of
 `√2`, replacing `√(8 * α * β)` with `2 * √(α * β)`. -/
+@[nolint defsWithUnderscore]
 def StrongWTTripleUniformDistribConjecture : Prop :=
   ∀ {υ α β : ℝ}, IsStrongWTTriple υ α β →
     ∀ (b : ℝ) {γ : ℕ}, 1 ≤ γ → ∀ {δ : ℝ}, 0 < δ → δ ≤ 1 / 2 →
@@ -234,6 +235,7 @@ theorem strongWTTripleUniformDistribConjecture_iff :
 
 /-- Open conjecture sharpening the largest-gap constant in `maxGap_le_of_isStrongWTTriple` by a
 factor of `√2`, replacing `√(8 * β * (α + υ))` with `2 * √(β * (α + υ))` up to `O_{γ, b}(k)`. -/
+@[nolint defsWithUnderscore]
 def StrongWTTripleMaxGapConjecture : Prop :=
   ∀ {υ α β : ℝ}, IsStrongWTTriple υ α β →
     ∀ (b : ℝ) {γ : ℕ}, 1 ≤ γ →
@@ -274,6 +276,7 @@ theorem strongWTTripleMaxGapConjecture_iff :
 there exists `c > 0` such that for every `γ ≥ 1` and every `ε > 0`, all sufficiently large
 `γ`-Golomb rulers `A : Finset ℤ` with `(addDiam A : ℝ) ≤ (#A ^ 2 - b * #A ^ (3 / 2)) / γ` satisfy
 `(c / γ - ε) * #A ^ (3 / 2) ≤ maxGap A`. -/
+@[nolint defsWithUnderscore]
 def DenseGolombMaxGapLowerBoundConjecture : Prop :=
   ∀ b : ℝ, ∃ c : ℝ, 0 < c ∧ ∀ {γ : ℕ}, 1 ≤ γ → ∀ ε : ℝ, 0 < ε →
     ∃ K₀ : ℕ, ∀ (A : Finset ℤ), K₀ ≤ #A → IsAddGolomb γ (A : Set ℤ) →

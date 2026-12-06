@@ -24,7 +24,7 @@ import Mathlib.Order.Filter.Finite
 /-!
 # Countable Saturation of Intuitionistic First-Order Structures and Ultraproducts
 
-This module formalizes Section 6 (`\label{sec:saturation}`, `AiML.tex:997-1252`) of Jim de Groot,
+This module formalizes Section 6 (`AiML.tex:997-1252`) of Jim de Groot,
 João Marcos, and Rodrigo Stefanes, *"Intuitionistic K is a Bisimulation-Invariant Fragment of
 Intuitionistic First-Order Logic"* (`arXiv:2606.31879v1`, EPTCS 447, 2026, pp. 464–483), under
 standard Lean axioms:
@@ -59,22 +59,22 @@ standard Lean axioms:
 ## Source correspondence
 
 - `AiML.tex` (`arXiv:2606.31879v1`):
-  - Constant expansions (`AiML.tex:1011-1017, 1120-1126`):
+  - Definition 6.1 (`AiML.tex:1011-1017, 1120-1126`):
     `countable_symbols_withConstants_of_countable`, `countable_symbols_withConstants`,
     `filterProduct_withConstants_eq`, `ultraproduct_withConstants_eq`.
-  - Definition (`AiML.tex:1019-1038`): `ILStructure.IsPositivelyOmegaSaturatedSet`,
+  - Definition 6.2 (`AiML.tex:1019-1038`): `ILStructure.IsPositivelyOmegaSaturatedSet`,
     `ILStructure.IsOmegaSaturatedSet`, `ILStructure.IsOmegaSaturated`.
-  - `\label{prop:ind_sat}` (`AiML.tex:1042-1102`):
+  - Proposition 6.3 (`AiML.tex:1042-1102`):
     `ILStructure.isPositivelySaturatedSet_relSucc_inducedBirel`,
     `ILStructure.isSaturatedSet_Ici_inducedBirel` (substituting the parameter constant
     $\underline{d}$ for $x$ in $\mathcal{L}_{\{d\}}$ so the witnessing world in ${\uparrow}(w, d)$
     retains individual component $d$),
     `ILStructure.isSaturatedSet_relUpSucc_inducedBirel`,
     `ILStructure.isModallySaturated_inducedBirel`.
-  - `\label{prop:ultra-sat}` (`AiML.tex:1109-1243`):
+  - Proposition 6.4 (`AiML.tex:1109-1243`):
     `ultraproduct_satisfiableIn_singleton_of_finitelySatisfiableIn`,
     `ultraproduct_separableIn_Ici_of_finitelySeparableIn`, `ultraproduct_isOmegaSaturated`.
-  - `\label{thm:ultra-embedding}` (`AiML.tex:1001-1004, 1245-1251`):
+  - Theorem 6.5 (`AiML.tex:1001-1004, 1245-1251`):
     `ultrapower_hyperfilter_isOmegaSaturated`, `exists_elementaryEmbedding_omegaSaturated`,
     `exists_elementaryEmbedding_modallySaturated_inducedBirel`.
 

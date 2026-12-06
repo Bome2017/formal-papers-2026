@@ -58,7 +58,7 @@ Section 2.4, Lemma 2.1 items 1 and 3):
   `PiCalculus.step_notMem_freeNames`, and `PiCalculus.step_notMem_freeNames_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_12652.PiCalculus
 

@@ -55,8 +55,7 @@ from Sections 2.1–2.2 of Hongpei Li, Yicheng Huang, Huikang Liu, Dongdong Ge, 
 
 Anchored to `text/algo.tex` (`arXiv:2602.23967v1`, Section 2):
 
-- `\eqref{eq:pdhcg_update}` (`\eqref{eq:primal_update}`, `\eqref{eq:extrapolation}`,
-  `\eqref{eq:dual_update}`) and `\label{sec:inner_solvers}` (lines 51–61, 97–105):
+- Eqs. (4a)–(4c) and Section 2.2 (lines 51–61, 97–105):
   `pdhgPrimalSubObj`, `strictConvexOn_pdhgPrimalSubObj`, `existsUnique_pdhgPrimalStep`,
   `pdhgPrimalStep`, `eq_pdhgPrimalStep_iff_vi`, `pdhgPrimalStep_diagonal`, `pdhgExtrapolate`,
   `pdhgDualStep`, `pdhgDualStep_mem_dualBoundCone`, `pdhgDualProxObj`,
@@ -69,7 +68,7 @@ Anchored to `text/algo.tex` (`arXiv:2602.23967v1`, Section 2):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped InnerProductSpace Topology
@@ -116,7 +115,7 @@ noncomputable def pdhgPrimalSubObj (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ 
 theorem pdhgPrimalSubObj_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ)
     (τ : ℝ) (xk : EuclideanSpace ℝ n) (yk : EuclideanSpace ℝ m) (x : EuclideanSpace ℝ n) :
     pdhgPrimalSubObj Q c A τ xk yk x = (1 / 2 : ℝ) * ⟪x, eucMulVec Q x⟫_ℝ + ⟪c, x⟫_ℝ +
-      ⟪x, eucMulVec Aᵀ yk⟫_ℝ + (1 / (2 * τ)) * ‖x - xk‖ ^ 2 := rfl
+      ⟪x, eucMulVec Aᵀ yk⟫_ℝ + (1 / (2 * τ)) * ‖x - xk‖ ^ 2 := by rfl
 /-- Decomposition of `pdhgPrimalSubObj` into a shifted `twoSidedQPObj` plus proximal penalty. -/
 theorem pdhgPrimalSubObj_eq_twoSidedQPObj_add (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n)
     (A : Matrix m n ℝ) (τ : ℝ) (xk : EuclideanSpace ℝ n) (yk : EuclideanSpace ℝ m)
@@ -276,7 +275,7 @@ theorem pdhgPrimalStep_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : 
     (lv uv : n → EReal) (τ : ℝ) (xk : EuclideanSpace ℝ n) (yk : EuclideanSpace ℝ m) :
     pdhgPrimalStep Q c A lv uv τ xk yk = (by classical
       exact if h : Q.PosSemidef ∧ 0 < τ ∧ BoxProjection.IsExtendedBox lv uv then
-        (existsUnique_pdhgPrimalStep h.1 c A h.2.1 h.2.2 xk yk).choose else 0) := rfl
+        (existsUnique_pdhgPrimalStep h.1 c A h.2.1 h.2.2 xk yk).choose else 0) := by rfl
 private lemma pdhgPrimalStep_spec {Q : Matrix n n ℝ} (hQ : Q.PosSemidef) (c : EuclideanSpace ℝ n)
     (A : Matrix m n ℝ) {lv uv : n → EReal} {τ : ℝ} (hτ : 0 < τ)
     (hVar : BoxProjection.IsExtendedBox lv uv) (xk : EuclideanSpace ℝ n)
@@ -352,8 +351,8 @@ theorem pdhgPrimalStep_diagonal [DecidableEq n] {q : n → ℝ} (hq : ∀ j, 0 �
   simp only [RCLike.inner_apply, conj_trivial, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply,
     smul_eq_mul, eucMulVec_apply, mulVec_diagonal]
   have hden_pos : 0 < 1 + τ * q j := add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg hτ.le (hq j))
-  have hu_mul : (1 + τ * q j) * u.ofLp j = xk.ofLp j - τ * (c.ofLp j + (Aᵀ *ᵥ yk.ofLp) j) :=
-    mul_div_cancel₀ _ hden_pos.ne'
+  have hu_mul : (1 + τ * q j) * u.ofLp j = xk.ofLp j - τ * (c.ofLp j + (Aᵀ *ᵥ yk.ofLp) j) := by
+    dsimp [u]; rw [← eucMulVec_apply]; exact mul_div_cancel₀ _ hden_pos.ne'
   have hgrad_j : q j * p.ofLp j + c.ofLp j + (Aᵀ *ᵥ yk.ofLp) j + τ⁻¹ * (p.ofLp j - xk.ofLp j) =
       ((1 + τ * q j) / τ) * (p.ofLp j - u.ofLp j) := by field_simp [hτ.ne']; linarith
   let x' : EuclideanSpace ℝ n := WithLp.toLp 2 (Function.update p.ofLp j (x j))
@@ -379,9 +378,10 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- PDHG over-relaxation / extrapolation step `\bar{x}^{k+1} = 2 x^{k+1} - x^k`. -/
 def pdhgExtrapolate (xNext xk : E) : E := (2 : ℝ) • xNext - xk
-theorem pdhgExtrapolate_def : pdhgExtrapolate (E := E) = fun xNext xk ↦ (2 : ℝ) • xNext - xk := rfl
+theorem pdhgExtrapolate_def : pdhgExtrapolate (E := E) = fun xNext xk ↦ (2 : ℝ) • xNext - xk :=
+  by rfl
 @[simp, grind =] theorem pdhgExtrapolate_apply (xNext xk : E) :
-    pdhgExtrapolate xNext xk = (2 : ℝ) • xNext - xk := rfl
+    pdhgExtrapolate xNext xk = (2 : ℝ) • xNext - xk := by rfl
 /-- Identification of `pdhgExtrapolate (T x) x` with `MonotoneOperator.reflectedOp T x`. -/
 theorem pdhgExtrapolate_eq_reflectedOp (T : E → E) (x : E) :
     pdhgExtrapolate (T x) x = MonotoneOperator.reflectedOp T x := by
@@ -398,11 +398,12 @@ noncomputable def pdhgDualStep {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (l
 theorem pdhgDualStep_def {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (lc uc : m → EReal)
     (σ : ℝ) (xBar : EuclideanSpace ℝ n) (yk : EuclideanSpace ℝ m) : pdhgDualStep A lc uc σ xBar yk =
       yk + σ • eucMulVec A xBar -
-        σ • BoxProjection.extendedEuclideanBoxProj lc uc (σ⁻¹ • yk + eucMulVec A xBar) := rfl
+        σ • BoxProjection.extendedEuclideanBoxProj lc uc (σ⁻¹ • yk + eucMulVec A xBar) := by rfl
 @[simp, grind =] theorem pdhgDualStep_apply {m n : Type*} [Fintype n] (A : Matrix m n ℝ)
     (lc uc : m → EReal) (σ : ℝ) (xBar : EuclideanSpace ℝ n) (yk : EuclideanSpace ℝ m) (i : m) :
     pdhgDualStep A lc uc σ xBar yk i = yk i + σ * (A *ᵥ xBar.ofLp) i -
-      σ * BoxProjection.extendedScalarBoxProj (lc i) (uc i) (σ⁻¹ * yk i + (A *ᵥ xBar.ofLp) i) := rfl
+      σ * BoxProjection.extendedScalarBoxProj (lc i) (uc i) (σ⁻¹ * yk i + (A *ᵥ xBar.ofLp) i) := by
+  simp [pdhgDualStep_def]
 private lemma pdhgDualStep_eq_smul_sub {m n : Type*} [Fintype n] (A : Matrix m n ℝ)
     (lc uc : m → EReal) {σ : ℝ} (hσ : σ ≠ 0) (xBar : EuclideanSpace ℝ n)
     (yk : EuclideanSpace ℝ m) : pdhgDualStep A lc uc σ xBar yk =
@@ -441,7 +442,7 @@ noncomputable def pdhgDualProxObj (A : Matrix m n ℝ) (lc uc : m → EReal) (σ
 theorem pdhgDualProxObj_def (A : Matrix m n ℝ) (lc uc : m → EReal) (σ : ℝ)
     (xBar : EuclideanSpace ℝ n) (yk : EuclideanSpace ℝ m) (y : EuclideanSpace ℝ m) :
     pdhgDualProxObj A lc uc σ xBar yk y =
-      ⟪y, eucMulVec A xBar⟫_ℝ - boxPenalty y lc uc - (1 / (2 * σ)) * ‖y - yk‖ ^ 2 := rfl
+      ⟪y, eucMulVec A xBar⟫_ℝ - boxPenalty y lc uc - (1 / (2 * σ)) * ‖y - yk‖ ^ 2 := by rfl
 /-- Moreau subdifferential variational inequality for `pdhgDualStep` on `dualBoundCone lc uc`. -/
 theorem pdhgDualStep_vi (A : Matrix m n ℝ) {lc uc : m → EReal}
     (hCon : BoxProjection.IsExtendedBox lc uc) {σ : ℝ} (hσ : 0 < σ) (xBar : EuclideanSpace ℝ n)
@@ -543,15 +544,15 @@ theorem pdhgStep_def (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n) (A : Matrix
     (lv uv : n → EReal) (lc uc : m → EReal) (τ σ : ℝ) (z : PDHGSpace n m) :
     pdhgStep Q c A lv uv lc uc τ σ z = WithLp.toLp 2 (pdhgPrimalStep Q c A lv uv τ z.ofLp.1
       z.ofLp.2, pdhgDualStep A lc uc σ (pdhgExtrapolate (pdhgPrimalStep Q c A lv uv τ z.ofLp.1
-        z.ofLp.2) z.ofLp.1) z.ofLp.2) := rfl
+        z.ofLp.2) z.ofLp.1) z.ofLp.2) := by rfl
 theorem pdhgStep_fst (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n)
     (A : Matrix m n ℝ) (lv uv : n → EReal) (lc uc : m → EReal) (τ σ : ℝ) (z : PDHGSpace n m) :
     (pdhgStep Q c A lv uv lc uc τ σ z).ofLp.1 = pdhgPrimalStep Q c A lv uv τ z.ofLp.1 z.ofLp.2 :=
-  rfl
+  by rfl
 theorem pdhgStep_snd (Q : Matrix n n ℝ) (c : EuclideanSpace ℝ n)
     (A : Matrix m n ℝ) (lv uv : n → EReal) (lc uc : m → EReal) (τ σ : ℝ) (z : PDHGSpace n m) :
     (pdhgStep Q c A lv uv lc uc τ σ z).ofLp.2 = pdhgDualStep A lc uc σ
-      (pdhgExtrapolate (pdhgPrimalStep Q c A lv uv τ z.ofLp.1 z.ofLp.2) z.ofLp.1) z.ofLp.2 := rfl
+      (pdhgExtrapolate (pdhgPrimalStep Q c A lv uv τ z.ofLp.1 z.ofLp.2) z.ofLp.1) z.ofLp.2 := by rfl
 /-- Fixed points of `pdhgStep` coincide with minimax saddle points `IsQPSaddlePoint` of the QP. -/
 theorem isFixedPt_pdhgStep_iff_isQPSaddlePoint {Q : Matrix n n ℝ} (hQ : Q.PosSemidef)
     (c : EuclideanSpace ℝ n) (A : Matrix m n ℝ) {lv uv : n → EReal} {lc uc : m → EReal}
@@ -609,11 +610,13 @@ theorem chambollePockCLM_def (A : Matrix m n ℝ) (τ σ : ℝ) : chambollePockC
       e.toContinuousLinearMap
     e.symm.toContinuousLinearMap.comp
       ((τ⁻¹ • fst - (eucMulVecCLM Aᵀ).comp snd).prod (σ⁻¹ • snd - (eucMulVecCLM A).comp fst)) :=
-  rfl
+  by rfl
 theorem chambollePockCLM_fst (A : Matrix m n ℝ) (τ σ : ℝ) (z : PDHGSpace n m) :
-    (chambollePockCLM A τ σ z).ofLp.1 = τ⁻¹ • z.ofLp.1 - eucMulVec Aᵀ z.ofLp.2 := rfl
+    (chambollePockCLM A τ σ z).ofLp.1 = τ⁻¹ • z.ofLp.1 - eucMulVec Aᵀ z.ofLp.2 := by
+  simp [chambollePockCLM_def]
 theorem chambollePockCLM_snd (A : Matrix m n ℝ) (τ σ : ℝ) (z : PDHGSpace n m) :
-    (chambollePockCLM A τ σ z).ofLp.2 = σ⁻¹ • z.ofLp.2 - eucMulVec A z.ofLp.1 := rfl
+    (chambollePockCLM A τ σ z).ofLp.2 = σ⁻¹ • z.ofLp.2 - eucMulVec A z.ofLp.1 := by
+  simp [chambollePockCLM_def]
 /-- Bilinear inner-product expansion of `chambollePockCLM A τ σ`. -/
 theorem inner_chambollePockCLM_right (A : Matrix m n ℝ) (τ σ : ℝ) (z₁ z₂ : PDHGSpace n m) :
     ⟪z₁, chambollePockCLM A τ σ z₂⟫_ℝ =

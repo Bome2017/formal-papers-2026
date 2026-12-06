@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eszter Gselmann, Tomasz Małolepszy, Janusz
-   Matkowski, "Perturbations of Cauchy differences", arXiv:2603.19242,
+   Matkowski, "Perturbations of Cauchy differences", arXiv:2603.19242 (v1),
    https://arxiv.org/abs/2603.19242. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,38 +10,41 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.FunctionalEquation.AdditiveMonomialIndependence
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Papers.arxiv_2603_19242.Defs
+
+import PaperLib.Analysis.FunctionalEquation.AdditiveMonomialIndependence
 
 /-!
 # Linear Independence of Additive Monomials and Exponential Polynomial Bounds
 
-Formalization of Lemma 1 (`\label{L_lin_dep}`, reproducing Lemma 2.7 of Székelyhidi 1991) from
-Section 1 and Lemma 2 (`\label{lem_exp_sol}`) from Section 2.1 of Eszter Gselmann, Tomasz
-Małolepszy, and Janusz Matkowski, *Perturbations of Cauchy differences* (`arXiv:2603.19242`).
+Formalization of Lemma 1 (`Cauchy_differences.tex:211-221`, reproducing Lemma 2.7 of Székelyhidi
+1991) from Section 1 and Lemma 2 (`Cauchy_differences.tex:666-672`) from Section 2.1 of Eszter
+Gselmann, Tomasz Małolepszy, and Janusz Matkowski, *Perturbations of Cauchy differences*
+(`arXiv:2603.19242v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2603.19242».mvPolynomial_eval_eq_zero_of_linearIndependent_mulAdditive`: a
+- `Papers.arxiv_2603_19242.mvPolynomial_eval_eq_zero_of_linearIndependent_mulAdditive`: a
   multivariate complex polynomial evaluated on `ℂ`-linearly independent additive functions
   `a : Fin n → G → ℂ` vanishes identically on a commutative group `G` only if the polynomial is
   zero.
-- `Papers.«arxiv-2603.19242».linearIndependent_mulAdditive_monomials` (**Lemma 1**
-  `\label{L_lin_dep}`): distinct multi-index monomials `x ↦ ∏ i, a i x ^ α i` built from
-  `ℂ`-linearly independent additive functions `a : Fin n → G → ℂ` on a commutative group `G` are
-  `ℂ`-linearly independent.
-- `Papers.«arxiv-2603.19242».isMulExpPolyDegLe_three_of_cauchyDiff_eq_mul_self` (**Lemma 2**
-  `\label{lem_exp_sol}`): if `f, α : G → ℂ` satisfy `f (x * y) - f x - f y = α x * α y` on a
-  group `G`, then `f` (and also `α`, in particular when `{f, 1, α}` is linearly independent) is an
-  exponential polynomial of degree at most `3`.
+- `Papers.arxiv_2603_19242.linearIndependent_mulAdditive_monomials` (**Lemma 1**,
+  `Cauchy_differences.tex:211-221`): distinct multi-index monomials `x ↦ ∏ i, a i x ^ α i` built
+  from `ℂ`-linearly independent additive functions `a : Fin n → G → ℂ` on a commutative group `G`
+  are `ℂ`-linearly independent.
+- `Papers.arxiv_2603_19242.isMulExpPolyDegLe_three_of_cauchyDiff_eq_mul_self` (**Lemma 2**,
+  `Cauchy_differences.tex:666-672`): if `f, α : G → ℂ` satisfy `f (x * y) - f x - f y = α x * α y`
+  on a group `G`, then `f` (and also `α`, in particular when `{f, 1, α}` is linearly independent)
+  is an exponential polynomial of degree at most `3`.
 
 ## Source correspondence
 
-- `Cauchy_differences.tex` (`arXiv:2603.19242`):
-  - Section 1, Lemma 1 (`\label{L_lin_dep}`): `linearIndependent_mulAdditive_monomials` and
+- `Cauchy_differences.tex` (`arXiv:2603.19242v1`):
+  - Section 1, Lemma 1 (`Cauchy_differences.tex:211-221`):
+    `linearIndependent_mulAdditive_monomials` and
     `mvPolynomial_eval_eq_zero_of_linearIndependent_mulAdditive`.
-  - Section 2.1, Lemma 2 (`\label{lem_exp_sol}`):
+  - Section 2.1, Lemma 2 (`Cauchy_differences.tex:666-672`):
     `isMulExpPolyDegLe_three_of_cauchyDiff_eq_mul_self`.
 
 ## Formalization Notes
@@ -49,11 +52,11 @@ Małolepszy, and Janusz Matkowski, *Perturbations of Cauchy differences* (`arXiv
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_19242
 
-/-! ### Section 1, Lemma 1 (`\label{L_lin_dep}`): Linear Independence of Additive Monomials -/
+/-! ### Section 1, Lemma 1 (`Cauchy_differences.tex:211-221`): Additive Monomials -/
 
 section AdditiveMonomials
 
@@ -66,10 +69,10 @@ theorem mvPolynomial_eval_eq_zero_of_linearIndependent_mulAdditive {G : Type*} [
     (hP : ∀ x : G, MvPolynomial.eval (fun i ↦ a i x) P = 0) : P = 0 :=
   hlin.mvPolynomial_eval_eq_zero_of_mul_add ha hP
 
-/-- **Lemma 1 (`\label{L_lin_dep}`, Lemma 2.7 of Székelyhidi 1991)**: Let `G` be a commutative
-group and `a : Fin n → G → ℂ` be `ℂ`-linearly independent additive functions. Then the monomials
-`x ↦ ∏ i : Fin n, a i x ^ α i` indexed by multi-indices `α : Fin n →₀ ℕ` are `ℂ`-linearly
-independent over `ℂ`. -/
+/-- **Lemma 1 (`Cauchy_differences.tex:211-221`, Lemma 2.7 of Székelyhidi 1991)**: Let `G` be a
+commutative group and `a : Fin n → G → ℂ` be `ℂ`-linearly independent additive functions. Then the
+monomials `x ↦ ∏ i : Fin n, a i x ^ α i` indexed by multi-indices `α : Fin n →₀ ℕ` are
+`ℂ`-linearly independent over `ℂ`. -/
 theorem linearIndependent_mulAdditive_monomials {G : Type*} [CommGroup G] {n : ℕ}
     {a : Fin n → G → ℂ} (ha : ∀ i, IsMulAdditive (a i)) (hlin : LinearIndependent ℂ a) :
     LinearIndependent ℂ (fun (α : Fin n →₀ ℕ) (x : G) ↦ ∏ i : Fin n, a i x ^ α i) :=
@@ -77,7 +80,7 @@ theorem linearIndependent_mulAdditive_monomials {G : Type*} [CommGroup G] {n : �
 
 end AdditiveMonomials
 
-/-! ### Section 2.1, Lemma 2 (`\label{lem_exp_sol}`): Exponential Polynomial Degree Bound -/
+/-! ### Section 2.1, Lemma 2 (`Cauchy_differences.tex:666-672`): Degree Bound -/
 
 section ExponentialPolynomialBound
 
@@ -128,9 +131,10 @@ private lemma isMulExpPolyDegLe_three_of_add_const_add_exp {G : Type*} [Mul G] {
     · exact IsMulExponential.one
     · exact hm
 
-/-- **Lemma 2 (`\label{lem_exp_sol}`)**: Let `(G, ·)` be a group and `f, α : G → ℂ` satisfy
-`f (x * y) - f x - f y = α x * α y` for all `x, y : G`. Then `f` (and also `α`, in particular
-when `{f, 1, α}` is linearly independent) is an exponential polynomial of degree at most `3`. -/
+/-- **Lemma 2 (`Cauchy_differences.tex:666-672`)**: Let `(G, ·)` be a group and `f, α : G → ℂ`
+satisfy `f (x * y) - f x - f y = α x * α y` for all `x, y : G`. Then `f` (and also `α`, in
+particular when `{f, 1, α}` is linearly independent) is an exponential polynomial of degree at most
+`3`. -/
 theorem isMulExpPolyDegLe_three_of_cauchyDiff_eq_mul_self {G : Type*} [Group G] {f α : G → ℂ}
     (h : ∀ x y : G, f (x * y) - f x - f y = α x * α y) :
     IsMulExpPolyDegLe 3 f ∧

@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Gamma.Basic
 /-!
 # Finite Sampling Period Convergence Rate for General Bernstein Measures
 
-This module formalizes Appendix C (`\label{app:remainders}`) and Theorem 2 (`\label{thm:rate}`)
+This module formalizes Appendix C and Theorem 2
 for general completely monotone autocovariances `C(τ) = ∫ e^{-γ τ} dμ(γ)` represented by a finite
 Bernstein measure `μ : Measure ℝ≥0` in Idil Gözel, *"Learning Suffers More Than the Policy Class
 Under Partial Observability: A Closed-Form Analysis"* (`arXiv:2608.07228v1`), under standard Lean
@@ -57,7 +57,7 @@ The finite-first-moment counterexample refuting Appendix C's `O(h²)` remainder 
 
 ## Source correspondence
 
-* `\eqref{eq:Phih}`, `\label{thm:rate}`, `\label{app:remainders}` (`report.tex:1388–1460`):
+* `Eq. (19)`, `Theorem 2`, `Appendix C` (`report.tex:1388–1460`):
   `exists_bernsteinEquilibrium_firstOrder`, `exists_unique_bernsteinEquilibrium_expansion`,
   `exists_bernsteinEquilibrium_firstOrder_of_completelyMonotone`,
   `exists_unique_bernsteinEquilibrium_expansion_of_completelyMonotone`,
@@ -323,7 +323,7 @@ abbrev HasFirstOrderBernsteinEquilibrium (ρ q r s_e : ℝ) (μ : Measure ℝ≥
       Tendsto (fun h ↦ (κ_eq h - chiOfSigma σ) / h) (𝓝[>] 0)
         (𝓝 (rateCoeffC1 σ ρ γ_bar))
 
-/-- **Theorem 2 for general Bernstein measures (`\label{thm:rate}`, Appendix C)**: for any
+/-- **Theorem 2 for general Bernstein measures (`Theorem 2`, Appendix C)**: for any
 completely monotone autocovariance `C(τ) = ∫ e^{-γ τ} dμ(γ)` represented by a finite measure
 `μ : Measure ℝ≥0` with `C₀ = μ.real univ > 0` and finite first moment `L = ∫ γ dμ(γ) < ∞`,
 let `σ = s_e / C₀` and `γ̄ = L / C₀`. Then there exist a neighborhood
@@ -591,7 +591,7 @@ abbrev HasQuadraticBernsteinEquilibrium (ρ q r s_e : ℝ) (μ : Measure ℝ≥0
         (𝓝 (rateCoeffC1 σ ρ γ_bar))
 
 /-- **Repaired Theorem 2 for general Bernstein measures under finite second moment**
-(`\label{thm:rate}`, Appendix C): for any finite measure `μ : Measure ℝ≥0` with
+(`Theorem 2`, Appendix C): for any finite measure `μ : Measure ℝ≥0` with
 `C₀ = μ.real univ > 0` and finite second moment `∫ γ² dμ(γ) < ∞`, let `σ = s_e / C₀` and
 `γ̄ = (∫ γ dμ) / C₀`. Then there exist a neighborhood `[χ(σ) - δ, χ(σ) + δ] ⊂ (0, 2)`, a root curve
 `κ_eq : ℝ → ℝ`, and `C_rem ≥ 0` such that eventually as `h → 0⁺`:

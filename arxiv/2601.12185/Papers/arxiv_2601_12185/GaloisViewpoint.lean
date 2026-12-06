@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark L. Lewis, "On a theorem of Artin and
    the dimension of the space spanned by the rational valued characters of a group",
-   arXiv:2601.12185, https://arxiv.org/abs/2601.12185. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2601.12185 (v3), https://arxiv.org/abs/2601.12185. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -43,9 +43,9 @@ This module formalizes Section 3 of `arXiv:2601.12185v3`:
   rational-valued character is a positive $\mathbb{N}$-linear combination of orbit-representative
   rationalizations (`rationalCharacter_eq_sum_rationalization`), and that the orbit rationalizations
   form a basis of `rationalCharacterSpan G` (`basisRationalization`).
-- **Proposition 3.1 (`\label{count}`)**: the number of conjugacy classes of cyclic subgroups of $G$
-  equals the number of orbits of $\mathrm{Gal}(F/\mathbb{Q})$ on $\mathrm{Irr}(G)$
-  (`card_cyclicOrbitType_eq_card_galOrbits_irreducibleCharacters`).
+- **Proposition 3.1** (`artinandncc_2026_Oct_2026.tex:179-181`): the number of conjugacy classes of
+  cyclic subgroups of $G$ equals the number of orbits of $\mathrm{Gal}(F/\mathbb{Q})$ on
+  $\mathrm{Irr}(G)$ (`card_cyclicOrbitType_eq_card_galOrbits_irreducibleCharacters`).
 - The matching $\mathcal{G}$-action on conjugacy classes (`galConjAction`) from the closing remark
   of Section 3, showing the union of the $\mathcal{G}$-orbit of $g^G$ equals
   $\mathcal{C}_{[\langle g \rangle]}$ (`union_galConjAction_orbit_eq`) and constructing the
@@ -54,17 +54,17 @@ This module formalizes Section 3 of `arXiv:2601.12185v3`:
 ## Source correspondence
 
 - `artinandncc_2026_Oct_2026.tex` (`arXiv:2601.12185v3`):
-  - Section 3: `splittingField`,
+  - Section 3 (`artinandncc_2026_Oct_2026.tex:175-178`): `splittingField`,
     `exists_simple_fdRep_splittingField_iso_baseChange`, `galIrrAction`, `characterValuesField`,
     `galOrbit_eq_galFieldOfValues_orbit`, `rationalization`,
     `rationalCharacter_eq_sum_rationalization`.
-  - Section 3, Proposition 3.1 (`\label{count}`):
+  - Section 3, Proposition 3.1 (`artinandncc_2026_Oct_2026.tex:179-181`):
     `card_cyclicOrbitType_eq_card_galOrbits_irreducibleCharacters`.
-  - Section 3, closing remark: `galConjAction`, `union_galConjAction_orbit_eq`,
-    `galOrbitConjClassesEquivCyclicOrbitType`.
+  - Section 3, closing remark (`artinandncc_2026_Oct_2026.tex:183`): `galConjAction`,
+    `union_galConjAction_orbit_eq`, `galOrbitConjClassesEquivCyclicOrbitType`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_12185
 
@@ -85,7 +85,7 @@ lemma isPrimitiveRoot_expPrimitiveRoot :
   Complex.isPrimitiveRoot_exp (Monoid.exponent G) Monoid.exponent_ne_zero_of_finite
 
 /-- The cyclotomic splitting field $F = \mathbb{Q}(e^{2\pi i / \exp(G)}) \subseteq \mathbb{C}$. -/
-noncomputable def splittingField : IntermediateField ℚ ℂ :=
+@[expose] noncomputable def splittingField : IntermediateField ℚ ℂ :=
   IntermediateField.adjoin ℚ {expPrimitiveRoot G}
 
 omit [Finite G] in
@@ -495,6 +495,7 @@ variable (G : Type*) [Group G] [Finite G]
 
 /-- An element in the $\mathrm{Gal}(F/\mathbb{Q})$-orbit of an irreducible character $\chi$,
 considered as a `ClassFunction ℂ G`. -/
+@[expose]
 noncomputable def irrToClassFunction (χ : irreducibleCharacters ℂ G) : ClassFunction ℂ G :=
   ⟨χ.1, by
     have hvirt : χ.1 ∈ virtualCharacters ℂ G := by

@@ -27,8 +27,8 @@ import Mathlib.Tactic.FinCases
 /-!
 # Global Categories from PCM-Graded Monoidal Categories
 
-Formalization of Section 5 (`\label{sec:globalcat}`) and Appendix C (`\label{app:directedc}`,
-`\label{app:globmon}`) of Matthew Earnshaw, Chad Nester, and Mario Román,
+Formalization of Section 5 (`arxivmain.tex` L1390–1496) and Appendix C (`arxivmain.tex`
+L1890–1956) of Matthew Earnshaw, Chad Nester, and Mario Román,
 *Monoidal categories graded by partial commutative monoids* (`arXiv:2603.16375v1`), under
 standard Lean axioms.
 
@@ -38,45 +38,43 @@ standard Lean axioms.
   categories formed via an associative, `0`-unital upper-bounding operation on grades, with
   preservation of fiber composition under idempotence.
 * `LawfulExtensionSup`, `upperBoundingMonoidOfSemilatticeSup`, `JoinGlobalObj`,
-  `instCategoryJoinGlobalObj`: repaired Proposition `\label{lem:global-category-structure}` when
-  `ExtensionOrder E` is a join-semilattice (`SemilatticeSup`) compatible with `E.extLE`.
+  `instCategoryJoinGlobalObj`: repaired Proposition 9 when `ExtensionOrder E` is a
+  join-semilattice (`SemilatticeSup`) compatible with `E.extLE`.
 * `zmod3_preorder_join_globalCat_counterexample`: counterexample on `(ZMod 3, +, 0)` showing
   binary joins in a mere preorder (without antisymmetry) need not satisfy `0`-unitality or
   associativity.
-* Concrete examples: `instSemilatticeSupExtensionOrderPowerset` (`ex:pcmg`),
-  `instSemilatticeSupExtensionOrderNatPlus` (`ex:totn`), `addCommMonoidUpperBounding`,
-  `instSemilatticeSupExtensionOrderNatMax`, and `natMaxPlusUpperBounding` (`ex:upb`).
+* Concrete examples: `instSemilatticeSupExtensionOrderPowerset` (Example 15),
+  `instSemilatticeSupExtensionOrderNatPlus` (Example 16), `addCommMonoidUpperBounding`,
+  `instSemilatticeSupExtensionOrderNatMax`, and `natMaxPlusUpperBounding` (Example 17).
 * `GradedHomStep`, `GradedHomRel`, `gradedHomSetoid`, `QuotientGlobalHom`, `QuotientGlobalObj`,
   `instCategoryQuotientGlobalObj`, `gradedHomRel_confluence`: quotient global category under
-  directedness (`directedc` and Appendix `\label{app:directedc}`).
+  directedness (Proposition 11 and Appendix C.1).
 * `quotientGlobalToTopFiber`, `topFiberToQuotientGlobal`, `quotientGlobalIsoTopFiber`,
   `quotientGlobalEquivTopFiber`, `effectAlgebraQuotientGlobalIsoTopFiber`: isomorphism
   `C̄ ≅ C_⊤` when `E` has a top element (and over any `EffectAlgebra`).
 * `IsTotalPCM`, `quotientGlobalStrictMonCat`: strict monoidal structure on `QuotientGlobalObj C`
-  when `E` is a total commutative monoid (`globmon` and Appendix `\label{app:globmon}`).
+  when `E` is a total commutative monoid (Proposition 13 and Appendix C.2).
 
 ## Source correspondence
 
-* `JoinGlobalObj`, `upperBoundingMonoidOfSemilatticeSup`: Proposition
-  `\label{lem:global-category-structure}` (`arxivmain.tex` L1396–1421), repaired to partial
-  order joins (`SemilatticeSup (ExtensionOrder E)`).
+* `JoinGlobalObj`, `upperBoundingMonoidOfSemilatticeSup`: Proposition 9 (`arxivmain.tex`
+  L1396–1421), repaired to partial order joins (`SemilatticeSup (ExtensionOrder E)`).
 * `instSemilatticeSupExtensionOrderPowerset`, `natSubset_joinGlobal_comp_example`:
-  Example `\label{ex:pcmg}` (`arxivmain.tex` L1423–1432).
-* `instSemilatticeSupExtensionOrderNatPlus`: Example `\label{ex:totn}` (`arxivmain.tex`
-  L1434–1438).
-* `UpperBoundingMonoid`, `UpperBoundGlobalObj`, idempotent composition: Proposition
-  `\label{upperboundingglobal}` (`arxivmain.tex` L1440–1445).
+  Example 15 (`arxivmain.tex` L1423–1432).
+* `instSemilatticeSupExtensionOrderNatPlus`: Example 16 (`arxivmain.tex` L1434–1438).
+* `UpperBoundingMonoid`, `UpperBoundGlobalObj`, idempotent composition: Proposition 10
+  (`arxivmain.tex` L1440–1445).
 * `addCommMonoidUpperBounding`, `natMaxPlusUpperBounding`: total monoid upper-bounding remarks
-  and Example `\label{ex:upb}` (`arxivmain.tex` L1446–1454).
-* `QuotientGlobalObj`, `gradedHomRel_confluence`: Proposition `\label{directedc}` and Appendix
-  `\label{app:directedc}` (`arxivmain.tex` L1461–1471, L1892–1915).
-* `quotientGlobalIsoTopFiber`, `effectAlgebraQuotientGlobalIsoTopFiber`: top-element isomorphism
-  proposition (`arxivmain.tex` L1473–1485).
-* `IsTotalPCM`, `quotientGlobalStrictMonCat`: Proposition `\label{globmon}` and Appendix
-  `\label{app:globmon}` (`arxivmain.tex` L1487–1494, L1917–1955).
+  and Example 17 (`arxivmain.tex` L1446–1454).
+* `QuotientGlobalObj`, `gradedHomRel_confluence`: Proposition 11 and Appendix C.1
+  (`arxivmain.tex` L1461–1471, L1892–1915).
+* `quotientGlobalIsoTopFiber`, `effectAlgebraQuotientGlobalIsoTopFiber`: Proposition 12
+  (`arxivmain.tex` L1473–1485).
+* `IsTotalPCM`, `quotientGlobalStrictMonCat`: Proposition 13 and Appendix C.2
+  (`arxivmain.tex` L1487–1494, L1917–1955).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_16375
 
@@ -193,6 +191,7 @@ instance instCategoryUpperBoundGlobalObj {E : PartialCommMonoid.{w}} (U : UpperB
 
 /-- Construct a morphism `X ⟶ Y` in `UpperBoundGlobalObj U C` from a grade `a` and
 `f : C.Hom a X.obj Y.obj`. -/
+@[expose]
 def UpperBoundGlobalObj.hom {E : PartialCommMonoid.{w}} {U : UpperBoundingMonoid E}
     {C : GradedMonCat.{w, v, u} E} {X Y : UpperBoundGlobalObj U C}
     (a : E) (f : C.Hom a X.obj Y.obj) : X ⟶ Y :=
@@ -261,7 +260,7 @@ theorem upperBoundGlobal_comp_idem {E : PartialCommMonoid.{w}} (U : UpperBoundin
 
 /-- Faithful inclusion functor from the grade-`0` fiber `FiberObj C E.zero` into
 `UpperBoundGlobalObj U C`. -/
-@[simps]
+@[expose, simps]
 def upperBoundGlobalZeroInclusion {E : PartialCommMonoid.{w}} (U : UpperBoundingMonoid E)
     (C : GradedMonCat.{w, v, u} E) : FiberObj C E.zero ⥤ UpperBoundGlobalObj U C where
   obj X := ⟨X.obj⟩
@@ -273,7 +272,9 @@ def upperBoundGlobalZeroInclusion {E : PartialCommMonoid.{w}} (U : UpperBounding
 theorem upperBoundGlobalZeroInclusion_faithful {E : PartialCommMonoid.{w}}
     (U : UpperBoundingMonoid E) (C : GradedMonCat.{w, v, u} E) :
     (upperBoundGlobalZeroInclusion U C).Faithful where
-  map_injective h := eq_of_heq (Sigma.ext_iff.mp h).2
+  map_injective {X Y f _} h := by
+    let _ : C.Hom E.zero X.obj Y.obj := f
+    exact eq_of_heq (Sigma.ext_iff.mp h).2
 
 /-! ### Semilattice-join global categories and repaired Proposition 5.1 -/
 
@@ -285,7 +286,7 @@ class LawfulExtensionSup (E : PartialCommMonoid.{w})
 
 /-- Helper constructing a `SemilatticeSup (ExtensionOrder E)` directly on top of
 `ExtensionOrder.instPreorder` from antisymmetry of `E.extLE` and a binary join operation. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def semilatticeSupExtensionOrderOfAntisymm {E : PartialCommMonoid.{w}}
     (antisymm : ∀ {a b : E}, E.extLE a b → E.extLE b a → a = b)
     (sup : E → E → E)
@@ -303,6 +304,7 @@ def semilatticeSupExtensionOrderOfAntisymm {E : PartialCommMonoid.{w}}
 
 /-- Any `SemilatticeSup` on `ExtensionOrder E` compatible with `E.extLE` gives an idempotent
 `UpperBoundingMonoid E` with operation `(a, b) ↦ (⟨a⟩ ⊔ ⟨b⟩).val`. -/
+@[expose]
 def upperBoundingMonoidOfSemilatticeSup (E : PartialCommMonoid.{w})
     [S : SemilatticeSup (ExtensionOrder E)] [LawfulExtensionSup E] :
     UpperBoundingMonoid E where
@@ -363,6 +365,7 @@ instance instCategoryJoinGlobalObj {E : PartialCommMonoid.{w}} (C : GradedMonCat
 
 /-- Construct a morphism `X ⟶ Y` in `JoinGlobalObj C` from a grade `a` and
 `f : C.Hom a X.obj Y.obj`. -/
+@[expose]
 def JoinGlobalObj.hom {E : PartialCommMonoid.{w}} {C : GradedMonCat.{w, v, u} E}
     [SemilatticeSup (ExtensionOrder E)] [LawfulExtensionSup E]
     {X Y : JoinGlobalObj C} (a : E) (f : C.Hom a X.obj Y.obj) : X ⟶ Y :=
@@ -408,6 +411,7 @@ theorem joinGlobal_comp_sameGrade_eq {E : PartialCommMonoid.{w}} (C : GradedMonC
 /-! ### Preorder binary-join counterexample on `ZMod 3` -/
 
 /-- Binary-join universal property in a mere extension preorder `(E, extLE)`. -/
+@[expose]
 def IsPreorderExtJoin (E : PartialCommMonoid.{w}) (j : E → E → E) : Prop :=
   ∀ a b x : E,
     E.extLE a (j a b) ∧ E.extLE b (j a b) ∧ (E.extLE a x → E.extLE b x → E.extLE (j a b) x)
@@ -553,6 +557,7 @@ theorem natPlus_extensionOrder_sup_val (m n : ℕ) :
 
 /-- Any total commutative monoid `(M, +, 0)` gives an upper-bounding monoid structure on
 `addCommMonoidPCM M` with operation `+`. -/
+@[expose]
 def addCommMonoidUpperBounding (M : Type w) [AddCommMonoid M] :
     UpperBoundingMonoid (addCommMonoidPCM M) where
   op := fun a b : M ↦ (a + b : M)
@@ -605,6 +610,7 @@ theorem natMax_extensionOrder_sup_val (m n : ℕ) :
 
 /-- `ex:upb`: addition `+` defines an `UpperBoundingMonoid` on `natMaxPCM = (ℕ, max, 0)` since
 `m ≤ m + n` and `n ≤ m + n` in the extension order. -/
+@[expose]
 def natMaxPlusUpperBounding : UpperBoundingMonoid natMaxPCM where
   op := fun m n : ℕ ↦ (m + n : ℕ)
   op_assoc := Nat.add_assoc
@@ -644,21 +650,26 @@ inductive GradedHomStep {E : PartialCommMonoid.{w}} (C : GradedMonCat.{w, v, u} 
       GradedHomStep C ⟨a, f⟩ ⟨b, C.regrade h f⟩
 
 /-- Equivalence relation generated by `GradedHomStep C`. -/
+@[expose]
 def GradedHomRel {E : PartialCommMonoid.{w}} (C : GradedMonCat.{w, v, u} E)
     (X Y : C.Obj) : GradedHomRaw C X Y → GradedHomRaw C X Y → Prop :=
   Relation.EqvGen (GradedHomStep C)
 
 theorem gradedHomRel_iff {E : PartialCommMonoid.{w}} (C : GradedMonCat.{w, v, u} E)
     (X Y : C.Obj) (u v : GradedHomRaw C X Y) :
-    GradedHomRel C X Y u v ↔ Relation.EqvGen (GradedHomStep C) u v := Iff.rfl
+    GradedHomRel C X Y u v ↔ Relation.EqvGen (GradedHomStep C) u v := by
+  let _ := C.Obj
+  exact Iff.rfl
 
 /-- Setoid of graded morphisms modulo regrading equivalence. -/
+@[expose]
 def gradedHomSetoid {E : PartialCommMonoid.{w}} (C : GradedMonCat.{w, v, u} E)
     (X Y : C.Obj) : Setoid (GradedHomRaw C X Y) where
   r := GradedHomRel C X Y
   iseqv := Relation.EqvGen.is_equivalence _
 
 /-- Quotient hom-set `∐ a, C_a(X; Y) / ≡`. -/
+@[expose]
 def QuotientGlobalHom {E : PartialCommMonoid.{w}} (C : GradedMonCat.{w, v, u} E)
     (X Y : C.Obj) : Type (max w v) :=
   Quotient (gradedHomSetoid C X Y)
@@ -671,6 +682,7 @@ structure QuotientGlobalObj {E : PartialCommMonoid.{w}} (C : GradedMonCat.{w, v,
   obj : C.Obj
 
 /-- Constructor for quotient morphism classes `[⟨a, f⟩]` in `QuotientGlobalHom C X Y`. -/
+@[expose]
 def quotientGlobalMk {E : PartialCommMonoid.{w}} (C : GradedMonCat.{w, v, u} E)
     {X Y : C.Obj} (a : E) (f : C.Hom a X Y) : QuotientGlobalHom C X Y :=
   Quotient.mk (gradedHomSetoid C X Y) ⟨a, f⟩
@@ -678,12 +690,13 @@ def quotientGlobalMk {E : PartialCommMonoid.{w}} (C : GradedMonCat.{w, v, u} E)
 theorem quotientGlobalMk_regrade {E : PartialCommMonoid.{w}} (C : GradedMonCat.{w, v, u} E)
     {X Y : C.Obj} {a b : E} (h : E.extLE a b) (f : C.Hom a X Y) :
     quotientGlobalMk C a f = quotientGlobalMk C b (C.regrade h f) :=
-  Quotient.sound (Relation.EqvGen.rel _ _ (GradedHomStep.regrade h f))
+  Quotient.sound (Relation.EqvGen.rel _ _ (@GradedHomStep.regrade E C X Y a b h f))
 
 theorem quotientGlobalMk_eq_of_heq {E : PartialCommMonoid.{w}}
     (C : GradedMonCat.{w, v, u} E) {X Y : C.Obj} {a b : E} (hab : a = b)
     {f : C.Hom a X Y} {g : C.Hom b X Y} (hfg : HEq f g) :
     quotientGlobalMk C a f = quotientGlobalMk C b g := by
+  let _ : C.Hom a X Y := f
   subst hab; cases eq_of_heq hfg; rfl
 
 theorem quotientGlobalMk_heq {E : PartialCommMonoid.{w}}
@@ -691,6 +704,7 @@ theorem quotientGlobalMk_heq {E : PartialCommMonoid.{w}}
     (hx : X = X') (hy : Y = Y') {a a' : E} (ha : a = a')
     {f : C.Hom a X Y} {g : C.Hom a' X' Y'} (hfg : HEq f g) :
     HEq (quotientGlobalMk C a f) (quotientGlobalMk C a' g) := by
+  let _ : C.Hom a X Y := f
   subst hx; subst hy; subst ha; cases eq_of_heq hfg; rfl
 
 theorem directed_extLE (E : PartialCommMonoid.{w}) [IsDirected (ExtensionOrder E) (· ≤ ·)]
@@ -823,6 +837,7 @@ noncomputable instance instCategoryQuotientGlobalObj {E : PartialCommMonoid.{w}}
 
 /-- Construct a morphism `X ⟶ Y` in `QuotientGlobalObj C` from a grade `a` and
 `f : C.Hom a X.obj Y.obj`. -/
+@[expose]
 def QuotientGlobalObj.hom {E : PartialCommMonoid.{w}} {C : GradedMonCat.{w, v, u} E}
     [IsDirected (ExtensionOrder E) (· ≤ ·)] {X Y : QuotientGlobalObj C}
     (a : E) (f : C.Hom a X.obj Y.obj) : X ⟶ Y :=
@@ -865,6 +880,7 @@ theorem quotientGlobal_comp_mk {E : PartialCommMonoid.{w}} (C : GradedMonCat.{w,
 
 /-- Canonical full, identity-on-objects quotient functor `UpperBoundGlobalObj U C ⥤
 QuotientGlobalObj C` induced by an upper-bounding monoid `U`. -/
+@[expose]
 noncomputable def upperBoundGlobalToQuotient {E : PartialCommMonoid.{w}}
     (U : UpperBoundingMonoid E) (C : GradedMonCat.{w, v, u} E)
     [IsDirected (ExtensionOrder E) (· ≤ ·)] :
@@ -939,6 +955,7 @@ private theorem toTopFiberHom_resp {E : PartialCommMonoid.{w}} (C : GradedMonCat
   | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
 /-- Canonical functor `C̄ ⥤ C_⊤` sending `[⟨a, f⟩]` to `f_a^⊤` when `E` has a top element. -/
+@[expose]
 noncomputable def quotientGlobalToTopFiber {E : PartialCommMonoid.{w}}
     (C : GradedMonCat.{w, v, u} E) (top : E) (htop : ∀ a : E, E.extLE a top) :
     @Functor (QuotientGlobalObj C)
@@ -977,6 +994,7 @@ theorem quotientGlobalToTopFiber_map_mk {E : PartialCommMonoid.{w}}
       C.regrade (htop a) f := rfl
 
 /-- Inverse functor `C_⊤ ⥤ C̄` sending `u ∈ C_⊤(X; Y)` to `[⟨⊤, u⟩]`. -/
+@[expose]
 noncomputable def topFiberToQuotientGlobal {E : PartialCommMonoid.{w}}
     (C : GradedMonCat.{w, v, u} E) (top : E) (htop : ∀ a : E, E.extLE a top) :
     @Functor (FiberObj C top) (instCategoryFiberObj C top) (QuotientGlobalObj C)
@@ -1092,12 +1110,14 @@ noncomputable def intervalOneQuotientGlobalIsoTopFiber :
 
 /-- A partial commutative monoid `E` is total if every pair of grades is orthogonal
 (`∀ a b, E.Orth a b`). -/
+@[expose]
 def IsTotalPCM (E : PartialCommMonoid.{w}) : Prop :=
   ∀ a b : E, E.Orth a b
 
-@[simp]
 theorem isTotalPCM_iff (E : PartialCommMonoid.{w}) :
-    IsTotalPCM E ↔ ∀ a b : E, E.Orth a b := Iff.rfl
+    IsTotalPCM E ↔ ∀ a b : E, E.Orth a b := by
+  let _ := E.carrier
+  exact Iff.rfl
 
 theorem pcmOne_isTotal : IsTotalPCM pcmOne.{w} := fun a b ↦
   (pcmOne.orth_iff a b).mpr ⟨PUnit.unit, rfl⟩
@@ -1177,6 +1197,7 @@ private theorem quotientGlobalTensorRaw_resp {E : PartialCommMonoid.{w}}
   exact (hl u₂).trans (hr v₁)
 
 /-- Monoidal product on quotient hom-sets `[⟨a, f⟩] ⊗ [⟨b, g⟩] := [⟨a ⊕ b, f ⊗ g⟩]`. -/
+@[expose]
 def quotientGlobalTensorHom {E : PartialCommMonoid.{w}}
     (C : GradedMonCat.{w, v, u} E) (hTotal : IsTotalPCM E) {X₁ Y₁ X₂ Y₂ : C.Obj} :
     QuotientGlobalHom C X₁ Y₁ → QuotientGlobalHom C X₂ Y₂ →
@@ -1188,6 +1209,7 @@ def quotientGlobalTensorHom {E : PartialCommMonoid.{w}}
 
 /-- When `(E, ⊕, 0)` is a total commutative monoid, the quotient global category
 `QuotientGlobalObj C` exists and carries a strict monoidal structure (`globmon`). -/
+@[expose]
 noncomputable def quotientGlobalStrictMonCat {E : PartialCommMonoid.{w}}
     (C : GradedMonCat.{w, v, u} E) (hTotal : IsTotalPCM E) :
     StrictMonCat.{max w v, u} :=
@@ -1258,7 +1280,7 @@ noncomputable def quotientGlobalStrictMonCat {E : PartialCommMonoid.{w}}
           (hTotal (E.add (hTotal a b)) c) (hTotal a (E.add (hTotal b c))) f g h) }
 
 /-- Canonical Mathlib `MonoidalCategory` structure on `QuotientGlobalObj C` when `E` is total. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def quotientGlobalMonoidalCategory {E : PartialCommMonoid.{w}}
     (C : GradedMonCat.{w, v, u} E) (hTotal : IsTotalPCM E) :
     @MonoidalCategory (QuotientGlobalObj C)

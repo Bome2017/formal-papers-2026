@@ -14,73 +14,88 @@ public import Papers.arxiv_2610_32240.FixedPoint
 /-!
 # Exact Selection, Grade-Adaptive Convergence Rate, Threshold Trade-Off, and Non-Uniqueness
 
-This module formalizes the remaining theoretical results of Section `\label{sec:main}` of Beg and
-Javed (`arXiv:2610.32240`):
+This module formalizes the remaining theoretical results of Section 3 (`Beg.tex:178-430`) of Beg and
+Javed (`arXiv:2610.32240v1`):
 
-1. **Exact selection on compact sets and single-threshold envelope (`\label{rem:exact}`,
-   `\eqref{eq:exactgap}`)**: attainment of $d(a, B)$ on compact sets when $d(a, \cdot)$ is lower
-   semicontinuous, construction of the exact-selection orbit `exactOrbit` for compact-valued
-   graded contractions, and the single-threshold geometric decay bound
-   $d(x_n, x_{n+1}) \le \lambda_\alpha^n d(x_0, x_1)$.
-2. **Grade-adaptive convergence rate (`\label{prop:adaptive}`, `\eqref{eq:adaptive}`)**:
+1. **Exact selection on compact sets and single-threshold envelope (Remark 3.6, `Beg.tex:268-274`;
+   Eq. (12), `Beg.tex:270`)**: attainment of $d(a, B)$ on compact sets when $d(a, \cdot)$ is lower
+   semicontinuous, automatic lower semicontinuity for metric spaces, `BMetric.sqDist`, and discrete
+   spaces, construction of the exact-selection orbit `exactOrbit` for compact-valued graded
+   contractions, the single-threshold geometric decay bound $d(x_n, x_{n+1}) \le \lambda_\alpha^n
+   d(x_0, x_1)$, and counterexamples without lower semicontinuity
+   (`exists_isCompact_not_attained_ptSetDist`, `exists_compact_gradedContraction_no_exactStep`).
+2. **Grade-adaptive convergence rate (Proposition 3.9, `Beg.tex:338-348`; Eq. (13),
+   `Beg.tex:344`)**:
    monotonicity of edge grades $g_k = w(x_{k-1}, x_k) \ge \alpha$ along exact-selection orbits,
    the sharpened product estimate
    $d(x_n, x_{n+1}) \le \bigl(\prod_{k=1}^n \lambda_{g_k}\bigr) d(x_0, x_1)$ and
    $\bigl(\prod_{k=1}^n \lambda_{g_k}\bigr) d(x_0, x_1) \le \lambda_\alpha^n d(x_0, x_1)$,
-   strictness whenever some $g_k$ has $\lambda_{g_k} < \lambda_\alpha$ and $d(x_0, x_1) > 0$, and
-   finite-step termination at the limit when $\lambda_{g_k} = 0$.
-3. **Threshold trade-off (`\label{prop:tradeoff}`, `\eqref{eq:XFalpha}`, `\eqref{eq:Ax0}`)**:
+   strictness whenever some $g_k$ has $\lambda_{g_k} < \lambda_\alpha$ (`prod_grade_lt_pow` and,
+   under $d(x_0, x_1) > 0$, `prod_grade_mul_lt_pow_mul`), and finite-step termination at the limit
+   when $\lambda_{g_k} = 0$.
+3. **Threshold trade-off (Proposition 3.11, `Beg.tex:368-379`; Eqs. (14)–(15), `Beg.tex:360-366`)**:
    antitonicity of the admissible initial set $X_F^\alpha$, improvement of the guaranteed rate
    interval $(\lambda_\alpha, 1/M)$ as $\alpha$ increases, and optimality of
    $\alpha^\ast(x_0) = \sup \mathcal{A}(x_0)$ whenever $\alpha^\ast(x_0) \in \mathcal{A}(x_0)$.
-4. **Non-uniqueness of fixed points**: construction of a generalized
-   metric space with $M = 1$, a connected weighted digraph with $N(1) < \infty$, and a non-constant
-   graded set-valued contraction with $\lambda_1 > 0$ possessing two distinct fixed points.
+4. **Non-uniqueness of fixed points (Proposition 3.12, `Beg.tex:416-430`)**: construction of a
+   generalized metric space with $M = 1$, a connected weighted digraph with $N(1) < \infty$, and a
+   non-constant graded set-valued contraction with $\lambda_1 > 0$ possessing two distinct fixed
+   points.
 
 ## Main declarations
 
-- `exists_dist_eq_ptSetDist_of_isCompact`, `exists_dist_le_excess_of_isCompact`
+- `exists_dist_eq_ptSetDist_of_isCompact`, `exists_dist_le_excess_of_isCompact`,
+  `lowerSemicontinuous_dist_left`, `lowerSemicontinuous_sqDist_left`,
+  `lowerSemicontinuous_of_discreteTopology`, `exists_isCompact_not_attained_ptSetDist`,
+  `exists_compact_gradedContraction_no_exactStep`
 - `exactOrbit`, `exactOrbit_zero`, `exactOrbit_one`, `exactOrbit_mem`,
   `exactOrbit_succ_mem_image`, `exactOrbit_levelCut_adj`, `exactOrbit_grade_mono`,
   `dist_exactOrbit_succ_le_excess`, `dist_exactOrbit_succ_le_grade_mul`,
   `dist_exactOrbit_succ_le_pow_mul`
 - `dist_orbit_succ_le_prod_grade`, `dist_exactOrbit_succ_le_prod_grade`,
-  `prod_grade_mul_lt_pow_mul`, `exactOrbit_eventually_eq_of_grade_rate_eq_zero`
+  `prod_grade_lt_pow`, `prod_grade_mul_lt_pow_mul`,
+  `exactOrbit_eventually_eq_of_grade_rate_eq_zero`
 - `admissibleInitSet`, `admissibleInitSet_anti`, `admissibleThresholds`, `optimalThreshold`,
   `exists_fixedPt_and_rate_of_mem_admissibleThresholds`, `optimalThreshold_spec`
 - `exists_nonunique_fixedPt_of_isGradedContraction`
 
 ## Source correspondence
 
-- `Beg.tex`, Section `\label{sec:main}`:
-  - `\label{rem:exact}`, `\eqref{eq:exactgap}`: `exists_dist_eq_ptSetDist_of_isCompact`,
-    `exists_dist_le_excess_of_isCompact`, `exactOrbit`, `exactOrbit_zero`, `exactOrbit_one`,
-    `exactOrbit_mem`, `exactOrbit_succ_mem_image`, `exactOrbit_levelCut_adj`,
+- `Beg.tex`, Section 3 (`Beg.tex:178-430`):
+  - Remark 3.6 (`Beg.tex:268-274`), Eq. (12) (`Beg.tex:270`):
+    `exists_dist_eq_ptSetDist_of_isCompact`, `exists_dist_le_excess_of_isCompact`,
+    `lowerSemicontinuous_dist_left`, `lowerSemicontinuous_sqDist_left`,
+    `lowerSemicontinuous_of_discreteTopology`, `exists_isCompact_not_attained_ptSetDist`,
+    `exists_compact_gradedContraction_no_exactStep`, `exactOrbit`, `exactOrbit_zero`,
+    `exactOrbit_one`, `exactOrbit_mem`, `exactOrbit_succ_mem_image`, `exactOrbit_levelCut_adj`,
     `exactOrbit_grade_mono`, `dist_exactOrbit_succ_le_excess`,
     `dist_exactOrbit_succ_le_grade_mul`, `dist_exactOrbit_succ_le_pow_mul`.
-  - `\label{prop:adaptive}`, `\eqref{eq:adaptive}`: `dist_orbit_succ_le_prod_grade`,
-    `dist_exactOrbit_succ_le_prod_grade`, `prod_grade_mul_lt_pow_mul`,
-    `exactOrbit_eventually_eq_of_grade_rate_eq_zero`.
-  - `\label{prop:tradeoff}`, `\eqref{eq:XFalpha}`, `\eqref{eq:Ax0}`:
+  - Proposition 3.9 (`Beg.tex:338-348`), Eq. (13) (`Beg.tex:344`):
+    `dist_orbit_succ_le_prod_grade`, `dist_exactOrbit_succ_le_prod_grade`, `prod_grade_lt_pow`,
+    `prod_grade_mul_lt_pow_mul`, `exactOrbit_eventually_eq_of_grade_rate_eq_zero`.
+  - Proposition 3.11 (`Beg.tex:368-379`), Eqs. (14)–(15) (`Beg.tex:360-366`):
     `admissibleInitSet`, `admissibleInitSet_def`, `mem_admissibleInitSet_iff`,
     `admissibleInitSet_anti`, `admissibleThresholds`, `admissibleThresholds_def`,
     `mem_admissibleThresholds_iff`, `optimalThreshold`, `optimalThreshold_def`,
     `IsGradedContraction.rateInterval_mono`,
     `exists_fixedPt_and_rate_of_mem_admissibleThresholds`, `optimalThreshold_spec`.
-  - `\label{prop:nonunique}`: `exists_nonunique_fixedPt_of_isGradedContraction`.
+  - Proposition 3.12 (`Beg.tex:416-430`): `exists_nonunique_fixedPt_of_isGradedContraction`.
 
 ## Formalization Notes
 
-- In `Beg.tex` (line 269, and line 339), the text deduces attainment of $\inf_{b \in F(y)} d(a,
-  b)$ from
-  compactness of $F(y)$ in $(X, d_1)$ without explicitly noting lower semicontinuity of
-  $b \mapsto d(a, b)$ in $(X, d_1)$ (which holds automatically in all metric spaces, all
-  $d(x, y) = \mathrm{dist}(x, y)^p$ spaces, and all finite discrete spaces), and in line 347
-  states strictness of $\bigl(\prod_{k=1}^n \lambda_{g_k}\bigr) a_1 < \lambda_\alpha^n a_1$
-  whenever some $g_k > \alpha$ has $\lambda_{g_k} < \lambda_\alpha$ (tacitly assuming $a_1 > 0$,
-  i.e., $x_0 \ne x_1$). In Lean, `exists_dist_eq_ptSetDist_of_isCompact` and `exactOrbit` state the
-  lower semicontinuity hypothesis `∀ x, LowerSemicontinuous (fun y ↦ d x y)` explicitly, and
-  `prod_grade_mul_lt_pow_mul` includes `0 < d x₀ x₁`.
+- In `Beg.tex` (line 269, and line 339), Remark 3.6 and Proposition 3.9 deduce attainment of
+  $\inf_{b \in F(y)} d(a, b)$ from compactness of $F(y)$ in $(X, d_1)$ without explicitly noting
+  lower semicontinuity of $b \mapsto d(a, b)$ in $(X, d_1)$ (which holds automatically in all
+  metric spaces, all $d(x, y) = |x - y|^2$ spaces, and all discrete spaces:
+  `lowerSemicontinuous_dist_left`, `lowerSemicontinuous_sqDist_left`,
+  `lowerSemicontinuous_of_discreteTopology`), and in line 347 state strictness of
+  $\bigl(\prod_{k=1}^n \lambda_{g_k}\bigr) a_1 < \lambda_\alpha^n a_1$ whenever some $g_k > \alpha$
+  has $\lambda_{g_k} < \lambda_\alpha$ (tacitly assuming $a_1 > 0$, i.e., $x_0 \ne x_1$). In Lean,
+  `exists_dist_eq_ptSetDist_of_isCompact` and `exactOrbit` state `LowerSemicontinuous` explicitly;
+  `exists_isCompact_not_attained_ptSetDist` and `exists_compact_gradedContraction_no_exactStep`
+  construct a generalized metric space ($M = 2$) where compact exact selection fails without lower
+  semicontinuity; `prod_grade_lt_pow` proves strictness of the unscaled product without $a_1 > 0$;
+  and `prod_grade_mul_lt_pow_mul` includes `0 < a₁`.
 -/
 
 public section
@@ -140,6 +155,28 @@ theorem exists_dist_le_excess_of_isCompact {d : X → X → ℝ} (hnonneg : ∀ 
     ∃ b ∈ B, d a b ≤ excess d A B := by
   rcases exists_dist_eq_ptSetDist_of_isCompact hnonneg a hBne hBcomp hlsc with ⟨b, hbB, hbeq⟩
   exact ⟨b, hbB, hbeq.trans_le (ptSetDist_le_excess hnonneg hM hA.isBoundedSet hBne ha)⟩
+
+/-- In any `MetricSpace X`, $b \mapsto \mathrm{dist}(a, b)$ is continuous, hence lower
+semicontinuous. -/
+theorem lowerSemicontinuous_dist_left {Y : Type*} [MetricSpace Y] (a : Y) :
+    LowerSemicontinuous (fun b ↦ dist a b) :=
+  (continuous_const.dist continuous_id).lowerSemicontinuous
+
+/-- For the quadratic $b$-metric `BMetric.sqDist` on $\mathbb{R}$, $b \mapsto |a - b|^2$ is
+continuous, hence lower semicontinuous. -/
+theorem lowerSemicontinuous_sqDist_left (a : ℝ) :
+    LowerSemicontinuous (fun b ↦ BMetric.sqDist a b) := by
+  have hcont : Continuous (fun b ↦ BMetric.sqDist a b) := by
+    have h : Continuous (fun b : ℝ ↦ (a - b) ^ 2) := (continuous_const.sub continuous_id).pow 2
+    simpa only [BMetric.sqDist_apply] using h
+  exact hcont.lowerSemicontinuous
+
+/-- On any `DiscreteTopology`, every real-valued distance function $b \mapsto d(a, b)$ is
+continuous, hence lower semicontinuous. -/
+theorem lowerSemicontinuous_of_discreteTopology {Y : Type*} [TopologicalSpace Y]
+    [DiscreteTopology Y] (d : Y → Y → ℝ) (a : Y) :
+    LowerSemicontinuous (fun b ↦ d a b) :=
+  continuous_of_discreteTopology.lowerSemicontinuous
 
 end ExactSelection
 
@@ -403,7 +440,7 @@ theorem dist_exactOrbit_succ_le_prod_grade {M : ℝ} {d : X → X → ℝ}
   simpa only [exactOrbit_zero, exactOrbit_one] using h
 
 /-- Single-threshold geometric decay bound $d(x_n, x_{n+1}) \le \lambda_\alpha^n d(x_0, x_1)$
-along `exactOrbit` (`\eqref{eq:exactgap}`). -/
+along `exactOrbit` (Eq. (12), `Beg.tex:270`). -/
 theorem dist_exactOrbit_succ_le_pow_mul {M : ℝ} {d : X → X → ℝ}
     (hd : IsGeneralizedMetric d) (hM : IsRelaxedTriangleWith M d)
     (hlsc : ∀ x, LowerSemicontinuous (fun y ↦ d x y))
@@ -417,16 +454,16 @@ theorem dist_exactOrbit_succ_le_pow_mul {M : ℝ} {d : X → X → ℝ}
   have h := dist_exactOrbit_succ_le_prod_grade hd hM hlsc hF hFcomp hα hx₀ hx₁ he₀ n
   h.1.trans h.2
 
-/-- **Strict improvement of the grade-adaptive rate**: whenever $a_1 = d(x_0, x_1) > 0$ and at
-least one edge $k \in \{1, \dots, n\}$ along the orbit achieves $\lambda_{g_k} < \lambda_\alpha$,
-the adaptive bound is strictly tighter than the single-threshold bound $\lambda_\alpha^n a_1$. -/
-theorem prod_grade_mul_lt_pow_mul {G : WeightedDigraph X} {K : Set X} {lam : ℝ → ℝ}
+/-- **Unscaled strict improvement of the grade-adaptive product**: whenever at least one edge
+$k \in \{1, \dots, n\}$ along the orbit achieves $\lambda_{g_k} < \lambda_\alpha$,
+$\prod_{j=1}^n \lambda_{g_j} < \lambda_\alpha^n$ unconditionally without requiring $a_1 > 0$. -/
+theorem prod_grade_lt_pow {G : WeightedDigraph X} {K : Set X} {lam : ℝ → ℝ}
     {F : X → Set X} {d : X → X → ℝ} (hF : IsGradedContraction d G K lam F)
     {α : ℝ} (hα : α ∈ Set.Ioc 0 1) {x : ℕ → X}
-    (hadj : ∀ n, (G.levelCut α).Adj (x n) (x (n + 1))) {a₁ : ℝ} (ha₁ : 0 < a₁)
+    (hadj : ∀ n, (G.levelCut α).Adj (x n) (x (n + 1)))
     {n k : ℕ} (hk : k ∈ Finset.Icc 1 n)
     (hlt : lam (G.grade (x (k - 1)) (x k)) < lam α) :
-    (∏ j ∈ Finset.Icc 1 n, lam (G.grade (x (j - 1)) (x j))) * a₁ < lam α ^ n * a₁ := by
+    (∏ j ∈ Finset.Icc 1 n, lam (G.grade (x (j - 1)) (x j))) < lam α ^ n := by
   have hle : ∀ j : ℕ, lam (G.grade (x j) (x (j + 1))) ≤ lam α := fun j ↦ by
     have hadj_j := (WeightedDigraph.levelCut_adj G α (x j) (x (j + 1))).mp (hadj j)
     exact hF.isRateProfile.antitoneOn hα (G.grade_mem_Ioc hadj_j.1) hadj_j.2
@@ -479,7 +516,19 @@ theorem prod_grade_mul_lt_pow_mul {G : WeightedDigraph X} {K : Set X} {lam : ℝ
           simpa only [hs] using hlt₀)
         exact mul_lt_mul_of_le_of_lt_of_nonneg_of_pos (hle m) (ih k₀ hk_mem hlt₀) hprod_nonneg
           hlam_pos
-  exact mul_lt_mul_of_pos_right (hprod_lt n k hk hlt) ha₁
+  exact hprod_lt n k hk hlt
+
+/-- **Strict improvement of the grade-adaptive rate**: whenever $a_1 = d(x_0, x_1) > 0$ and at
+least one edge $k \in \{1, \dots, n\}$ along the orbit achieves $\lambda_{g_k} < \lambda_\alpha$,
+the adaptive bound is strictly tighter than the single-threshold bound $\lambda_\alpha^n a_1$. -/
+theorem prod_grade_mul_lt_pow_mul {G : WeightedDigraph X} {K : Set X} {lam : ℝ → ℝ}
+    {F : X → Set X} {d : X → X → ℝ} (hF : IsGradedContraction d G K lam F)
+    {α : ℝ} (hα : α ∈ Set.Ioc 0 1) {x : ℕ → X}
+    (hadj : ∀ n, (G.levelCut α).Adj (x n) (x (n + 1))) {a₁ : ℝ} (ha₁ : 0 < a₁)
+    {n k : ℕ} (hk : k ∈ Finset.Icc 1 n)
+    (hlt : lam (G.grade (x (k - 1)) (x k)) < lam α) :
+    (∏ j ∈ Finset.Icc 1 n, lam (G.grade (x (j - 1)) (x j))) * a₁ < lam α ^ n * a₁ :=
+  mul_lt_mul_of_pos_right (prod_grade_lt_pow hF hα hadj hk hlt) ha₁
 
 /-- **Finite-step termination when a zero contraction factor is reached**: if $\lambda_{g_k} = 0$
 for some $k \ge 1$ along `exactOrbit`, then $x_k \in F(x_k)$, the orbit is constant with
@@ -574,12 +623,12 @@ variable {X : Type*}
 
 /-- Set $X_F^\alpha = \{x \in K \mid \exists u \in F(x),\; (x, u) \in E_\alpha\}$ of admissible
 initial points at threshold $\alpha$. -/
+@[expose]
 def admissibleInitSet (G : WeightedDigraph X) (K : Set X) (F : X → Set X) (α : ℝ) : Set X :=
   {x ∈ K | ∃ u ∈ F x, (G.levelCut α).Adj x u}
 
 theorem admissibleInitSet_def (G : WeightedDigraph X) (K : Set X) (F : X → Set X) (α : ℝ) :
-    admissibleInitSet G K F α = {x ∈ K | ∃ u ∈ F x, (G.levelCut α).Adj x u} := by
-  ext x; rfl
+    admissibleInitSet G K F α = {x ∈ K | ∃ u ∈ F x, (G.levelCut α).Adj x u} := rfl
 
 @[simp, grind =]
 lemma mem_admissibleInitSet_iff {G : WeightedDigraph X} {K : Set X} {F : X → Set X}
@@ -587,7 +636,7 @@ lemma mem_admissibleInitSet_iff {G : WeightedDigraph X} {K : Set X} {F : X → S
     x ∈ admissibleInitSet G K F α ↔ x ∈ K ∧ ∃ u ∈ F x, (G.levelCut α).Adj x u := Iff.rfl
 
 /-- Antitonicity of $X_F^\alpha$: $\alpha \le \beta$ implies $X_F^\beta \subseteq X_F^\alpha$
-(Proposition `\label{prop:tradeoff}`(i)). -/
+(Proposition 3.11(i), `Beg.tex:371`). -/
 theorem admissibleInitSet_anti (G : WeightedDigraph X) (K : Set X) (F : X → Set X)
     {α β : ℝ} (hαβ : α ≤ β) :
     admissibleInitSet G K F β ⊆ admissibleInitSet G K F α := by
@@ -596,15 +645,16 @@ theorem admissibleInitSet_anti (G : WeightedDigraph X) (K : Set X) (F : X → Se
 
 /-- Set $\mathcal{A}(x_0) = \{\alpha \in (0, 1] \mid M \lambda_\alpha < 1,\;
 \text{HasPropertyA}\; G\; K\; \alpha,\; x_0 \in X_F^\alpha\}$ of admissible thresholds at $x_0$. -/
-def admissibleThresholds [TopologicalSpace X] (M : ℝ) (G : WeightedDigraph X) (K : Set X)
-    (lam : ℝ → ℝ) (F : X → Set X) (x₀ : X) : Set ℝ :=
+@[expose]
+def admissibleThresholds [TopologicalSpace X] (M : ℝ) (G : WeightedDigraph X)
+    (K : Set X) (lam : ℝ → ℝ) (F : X → Set X) (x₀ : X) : Set ℝ :=
   {α ∈ Set.Ioc 0 1 | M * lam α < 1 ∧ HasPropertyA G K α ∧ x₀ ∈ admissibleInitSet G K F α}
 
 theorem admissibleThresholds_def [TopologicalSpace X] (M : ℝ) (G : WeightedDigraph X) (K : Set X)
     (lam : ℝ → ℝ) (F : X → Set X) (x₀ : X) :
     admissibleThresholds M G K lam F x₀ =
-      {α ∈ Set.Ioc 0 1 | M * lam α < 1 ∧ HasPropertyA G K α ∧ x₀ ∈ admissibleInitSet G K F α} := by
-  ext α; rfl
+      {α ∈ Set.Ioc 0 1 | M * lam α < 1 ∧ HasPropertyA G K α ∧ x₀ ∈ admissibleInitSet G K F α} :=
+  rfl
 
 @[simp, grind =]
 lemma mem_admissibleThresholds_iff [TopologicalSpace X] {M : ℝ} {G : WeightedDigraph X}
@@ -624,7 +674,7 @@ theorem optimalThreshold_def [TopologicalSpace X] (M : ℝ) (G : WeightedDigraph
     optimalThreshold M G K lam F x₀ = sSup (admissibleThresholds M G K lam F x₀) := rfl
 
 /-- Monotonicity of the admissible rate interval $(\lambda_\alpha, 1/M)$ as $\alpha$ grows
-(Proposition `\label{prop:tradeoff}`(ii)). -/
+(Proposition 3.11(ii), `Beg.tex:372`). -/
 theorem IsGradedContraction.rateInterval_mono [TopologicalSpace X] {M : ℝ} {d : X → X → ℝ}
     {G : WeightedDigraph X} {K : Set X} {lam : ℝ → ℝ} {F : X → Set X}
     (hF : IsGradedContraction d G K lam F) {α β : ℝ}
@@ -633,7 +683,7 @@ theorem IsGradedContraction.rateInterval_mono [TopologicalSpace X] {M : ℝ} {d 
   have hle : lam β ≤ lam α := hF.isRateProfile.antitoneOn hα hβ hαβ
   exact ⟨hle, fun _ hlp ↦ ⟨hle.trans_lt hlp.1, hlp.2⟩⟩
 
-/-- **Threshold applicability** (Proposition `\label{prop:tradeoff}`(iii), first part): for every
+/-- **Threshold applicability** (Proposition 3.11(iii), `Beg.tex:373-377`, first part): for every
 $x_0 \in K$ and every $\alpha \in \mathcal{A}(x_0)$, there exists $x_1 \in F(x_0)$ with
 $(x_0, x_1) \in E_\alpha$ launching a sequence converging to a fixed point $x^\ast \in K$ with
 $x^\ast \in F(x^\ast)$ at geometric rate governed by $\lambda_\alpha$. -/
@@ -657,7 +707,7 @@ theorem exists_fixedPt_and_rate_of_mem_admissibleThresholds [MetricSpace X] [Com
     exists_fixedPt_and_rate_of_isGradedContraction hd hM hK_closed hF hα hMlam hA hx₀K hx₁F he₀⟩
 
 /-- **Sharpest single-threshold guarantee at $\alpha^\ast(x_0)$**
-(Proposition `\label{prop:tradeoff}`(iii), second part): whenever
+(Proposition 3.11(iii), `Beg.tex:373-377`, second part): whenever
 $\alpha^\ast(x_0) \in \mathcal{A}(x_0)$, the fixed-point and rate theorem applies at
 $\alpha^\ast(x_0)$ and $\lambda_{\alpha^\ast(x_0)} \le \lambda_\alpha$ for every
 $\alpha \in \mathcal{A}(x_0)$. -/
@@ -779,7 +829,7 @@ private lemma nonunique_isGradedContraction :
           (by simp : (2 : ℝ) ∈ ({0, 2} : Set ℝ))).trans_eq (dist_self 2)
       rw [h0]; positivity
 
-/-- **Non-uniqueness of fixed points (Proposition `\label{prop:nonunique}`)**: there exist a
+/-- **Non-uniqueness of fixed points (Proposition 3.12, `Beg.tex:416-430`)**: there exist a
 generalized metric space $(X, d)$ satisfying the relaxed triangle inequality with constant
 $M \ge 1$ and complete induced metric space, a closed subset $K \subseteq X$, a weighted digraph
 $(G, w)$ whose level cut at $\alpha \in (0, 1]$ has finite symmetrized diameter $N(\alpha) < \infty$
@@ -874,5 +924,305 @@ theorem exists_nonunique_fixedPt_of_isGradedContraction :
   · rw [nonuniqueMap_two]; simp
 
 end NonUniqueness
+
+/-! ### Counterexamples to Exact Selection Without Lower Semicontinuity (Remark 3.6) -/
+
+section ExactSelectionCounterexamples
+
+private noncomputable def discontBumpDist (x y : ℝ) : ℝ := by
+  classical exact if |x - y| = 1 then 2 else |x - y|
+
+private lemma discontBumpDist_nonneg (x y : ℝ) : 0 ≤ discontBumpDist x y := by
+  dsimp only [discontBumpDist]; split_ifs <;> positivity
+
+private lemma abs_sub_le_discontBumpDist (x y : ℝ) : |x - y| ≤ discontBumpDist x y := by
+  dsimp only [discontBumpDist]; split_ifs with h
+  · linarith
+  · exact le_rfl
+
+private lemma discontBumpDist_le_two_mul_abs_sub (x y : ℝ) :
+    discontBumpDist x y ≤ 2 * |x - y| := by
+  dsimp only [discontBumpDist]; split_ifs with h
+  · linarith
+  · linarith [abs_nonneg (x - y)]
+
+private lemma discontBumpDist_symm (x y : ℝ) : discontBumpDist x y = discontBumpDist y x := by
+  dsimp only [discontBumpDist]; rw [abs_sub_comm]
+
+private lemma discontBumpDist_eq_zero_iff (x y : ℝ) : discontBumpDist x y = 0 ↔ x = y := by
+  dsimp only [discontBumpDist]; split_ifs with h
+  · exact ⟨fun h2 ↦ by norm_num at h2, fun hxy ↦ by subst hxy; norm_num at h⟩
+  · simp [sub_eq_zero]
+
+private lemma isRelaxedTriangleWith_two_discontBumpDist :
+    IsRelaxedTriangleWith 2 discontBumpDist := by
+  refine ⟨by norm_num, fun x y z ↦ ?_⟩
+  have h1 := discontBumpDist_le_two_mul_abs_sub x z
+  have h2 := abs_sub_le_discontBumpDist x y
+  have h3 := abs_sub_le_discontBumpDist y z
+  have htri : |x - z| ≤ |x - y| + |y - z| := abs_sub_le x y z
+  linarith
+
+private lemma isGeneralizedMetric_discontBumpDist : IsGeneralizedMetric discontBumpDist := by
+  refine ⟨discontBumpDist_nonneg, discontBumpDist_eq_zero_iff,
+    HasSymmetryModulus.of_symm discontBumpDist_symm,
+    isRelaxedTriangleWith_two_discontBumpDist.hasTriangleModulus, ?_⟩
+  refine Filter.HasBasis.mk fun s ↦ ?_
+  rw [Metric.mem_uniformity_dist]
+  refine ⟨fun ⟨ε, hε, hs⟩ ↦
+      ⟨min (ε / 2) (1 / 2), lt_min (half_pos hε) (by norm_num), fun ⟨x, y⟩ hxy ↦ ?_⟩,
+    fun ⟨ε, hε, hs⟩ ↦ ⟨ε / 2, half_pos hε, fun {x y} hxy ↦ hs ?_⟩⟩
+  · have hle : |x - y| ≤ discontBumpDist x y := abs_sub_le_discontBumpDist x y
+    have hlt : dist x y < ε := by
+      rw [Real.dist_eq]
+      linarith [hle, hxy.1, min_le_left (ε / 2) (1 / 2)]
+    exact hs hlt
+  · have h2 : discontBumpDist x y ≤ 2 * |x - y| := discontBumpDist_le_two_mul_abs_sub x y
+    have h2' : discontBumpDist y x ≤ 2 * |y - x| := discontBumpDist_le_two_mul_abs_sub y x
+    rw [Real.dist_eq] at hxy
+    rw [mem_entourage_iff]
+    constructor <;> [linarith; (rw [abs_sub_comm] at hxy; linarith)]
+
+/-- **Counterexample to infimum attainment on compact sets without lower semicontinuity
+(Remark 3.6)**: there exist a complete generalized metric space $(X, d)$ obeying the relaxed
+triangle inequality with $M = 2$, a point $a \in X$, and a nonempty compact set $B \subseteq X$
+such that $\inf_{b \in B} d(a, b)$ is strictly smaller than $d(a, b)$ for every $b \in B$. -/
+theorem exists_isCompact_not_attained_ptSetDist :
+    ∃ (X : Type) (_ : MetricSpace X) (_ : CompleteSpace X) (M : ℝ) (d : X → X → ℝ)
+      (a : X) (B : Set X),
+      IsGeneralizedMetric d ∧ IsRelaxedTriangleWith M d ∧ B.Nonempty ∧ IsCompact B ∧
+        ∀ b ∈ B, BMetric.ptSetDist d a B < d a b := by
+  let B : Set ℝ := Set.Icc 1 2
+  have hBne : B.Nonempty := ⟨1, by simp [B]⟩
+  have hge1 : ∀ b ∈ B, 1 < discontBumpDist 0 b := by
+    intro b hb
+    rcases eq_or_lt_of_le hb.1 with rfl | hb1
+    · simp [discontBumpDist]
+    · have hne : |(0 : ℝ) - b| ≠ 1 := by
+        rw [zero_sub, abs_neg, abs_of_pos (by linarith)]
+        linarith
+      rw [zero_sub, abs_neg] at hne
+      dsimp only [discontBumpDist]
+      rw [zero_sub, abs_neg]
+      simp only [hne, ↓reduceIte]
+      rw [abs_of_pos (by linarith)]
+      exact hb1
+  have hle1 : BMetric.ptSetDist discontBumpDist 0 B ≤ 1 := by
+    refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
+    let δ : ℝ := min (1 / 2) (ε / 2)
+    have hδ_pos : 0 < δ := lt_min (by norm_num) (half_pos hε)
+    have hδ_le : δ ≤ 1 / 2 := min_le_left _ _
+    have hδ_lt : δ < ε := (min_le_right _ _).trans_lt (half_lt_self hε)
+    have hbmem : 1 + δ ∈ B := ⟨by linarith, by linarith⟩
+    have hne : |(0 : ℝ) - (1 + δ)| ≠ 1 := by
+      rw [zero_sub, abs_neg, abs_of_pos (by linarith)]
+      linarith
+    rw [zero_sub, abs_neg] at hne
+    have hdb : discontBumpDist 0 (1 + δ) = 1 + δ := by
+      dsimp only [discontBumpDist]
+      rw [zero_sub, abs_neg]
+      simp only [hne, ↓reduceIte]
+      rw [abs_of_pos (by linarith)]
+    calc
+      BMetric.ptSetDist discontBumpDist 0 B ≤ discontBumpDist 0 (1 + δ) :=
+        ptSetDist_le_of_mem_of_nonneg discontBumpDist_nonneg 0 hbmem
+      _ = 1 + δ := hdb
+      _ < 1 + ε := by linarith
+  refine ⟨ℝ, inferInstance, inferInstance, 2, discontBumpDist, 0, B,
+    isGeneralizedMetric_discontBumpDist, isRelaxedTriangleWith_two_discontBumpDist,
+    hBne, isCompact_Icc, fun b hb ↦ hle1.trans_lt (hge1 b hb)⟩
+
+/-- **Counterexample to exact-selection orbits without lower semicontinuity (Remark 3.6 and
+Proposition 3.9)**: there exist a complete generalized metric space $(X, d)$ with $M = 2$, a
+closed subset $K \subseteq X$, a weighted digraph $(G, w)$ with property $(A_1)$ on $K$, and a
+compact-valued graded set-valued contraction $F : K \to CB(K)$ with $M \lambda_1 < 1$ admitting
+an initial edge $(x_0, x_1) \in E_1$ with $x_1 \in F(x_0)$, yet no $x_2 \in F(x_1)$ satisfies
+$d(x_1, x_2) \le H(F(x_0), F(x_1))$. -/
+theorem exists_compact_gradedContraction_no_exactStep :
+    ∃ (X : Type) (_ : MetricSpace X) (_ : CompleteSpace X) (M : ℝ) (d : X → X → ℝ)
+      (K : Set X) (G : WeightedDigraph X) (lam : ℝ → ℝ) (F : X → Set X)
+      (α : ℝ) (x₀ x₁ : X),
+      IsGeneralizedMetric d ∧ IsRelaxedTriangleWith M d ∧ IsClosed K ∧
+      α ∈ Set.Ioc 0 1 ∧ M * lam α < 1 ∧ HasPropertyA G K α ∧
+      IsGradedContraction d G K lam F ∧ (∀ x ∈ K, IsCompact (F x)) ∧
+      x₀ ∈ K ∧ x₁ ∈ F x₀ ∧ (G.levelCut α).Adj x₀ x₁ ∧
+      ¬ ∃ x₂ ∈ F x₁, d x₁ x₂ ≤ excess d (F x₀) (F x₁) := by
+  let B : Set ℝ := Set.Icc 1 2
+  let K : Set ℝ := ({0, 3} : Set ℝ) ∪ B
+  have hK_closed : IsClosed K :=
+    ((({0, 3} : Set ℝ).toFinite.isClosed).union isClosed_Icc)
+  let adjRel : ℝ → ℝ → Prop := fun x y ↦
+    x = y ∨ (x = 0 ∧ y = 3) ∨ (x = 3 ∧ y ∈ B) ∨ (x ∈ B ∧ y ∈ B)
+  let G : WeightedDigraph ℝ :=
+    WeightedDigraph.ofGrade ⟨adjRel⟩ (fun _ ↦ Or.inl rfl) (fun _ _ ↦ 1)
+      (fun _ _ _ ↦ ⟨zero_lt_one, le_rfl⟩)
+  have hG_adj : ∀ x y, G.Adj x y ↔ adjRel x y := fun x y ↦
+    WeightedDigraph.ofGrade_adj ⟨adjRel⟩ (fun _ ↦ Or.inl rfl) (fun _ _ ↦ 1)
+      (fun _ _ _ ↦ ⟨zero_lt_one, le_rfl⟩) x y
+  have hG_grade : ∀ {x y}, G.Adj x y → G.grade x y = 1 := fun {x y} h ↦
+    WeightedDigraph.ofGrade_grade_of_adj ⟨adjRel⟩ (fun _ ↦ Or.inl rfl) (fun _ _ ↦ 1)
+      (fun _ _ _ ↦ ⟨zero_lt_one, le_rfl⟩) ((hG_adj x y).mp h)
+  let lam : ℝ → ℝ := fun _ ↦ 1 / 3
+  let F : ℝ → Set ℝ := fun x ↦ by classical exact if x = 0 then ({0, 3} : Set ℝ) else B
+  have hF0 : F 0 = ({0, 3} : Set ℝ) := by dsimp only [F]; simp
+  have hF_ne0 : ∀ {x : ℝ}, x ≠ 0 → F x = B := fun hx ↦ by dsimp only [F]; simp [hx]
+  have hFcomp : ∀ x ∈ K, IsCompact (F x) := fun x _ ↦ by
+    by_cases hx : x = 0
+    · subst hx; rw [hF0]; exact ({0, 3} : Set ℝ).toFinite.isCompact
+    · rw [hF_ne0 hx]; exact isCompact_Icc
+  have hFcb : IsClosedBoundedMapOn discontBumpDist K F := fun x hx ↦ by
+    by_cases hx0 : x = 0
+    · subst hx0; rw [hF0]
+      refine ⟨fun z hz ↦ Or.inl hz, ⟨0, by simp⟩,
+        ({0, 3} : Set ℝ).toFinite.isClosed, ?_⟩
+      exact isGeneralizedMetric_discontBumpDist.isBoundedSet_of_isCompact
+        isRelaxedTriangleWith_two_discontBumpDist ({0, 3} : Set ℝ).toFinite.isCompact
+    · rw [hF_ne0 hx0]
+      refine ⟨fun z hz ↦ Or.inr hz, ⟨1, by simp [B]⟩, isClosed_Icc, ?_⟩
+      exact isGeneralizedMetric_discontBumpDist.isBoundedSet_of_isCompact
+        isRelaxedTriangleWith_two_discontBumpDist isCompact_Icc
+  have hcompat : IsGradeCompatible discontBumpDist G K F := by
+    refine ⟨hFcb, fun {x y} _ _ hadj hyF {γ} _ {v} hv _ ↦ ?_⟩
+    have hgrade_eq : G.grade x y = 1 := hG_grade hadj
+    have hadj_yv : G.Adj y v := by
+      rw [hG_adj]
+      by_cases hx0 : x = 0
+      · subst hx0; rw [hF0] at hyF
+        rcases hyF with rfl | rfl
+        · rw [hF0] at hv
+          rcases hv with rfl | rfl
+          · exact Or.inl rfl
+          · exact Or.inr (Or.inl ⟨rfl, rfl⟩)
+        · rw [hF_ne0 (by norm_num)] at hv
+          exact Or.inr (Or.inr (Or.inl ⟨rfl, hv⟩))
+      · have hyB : y ∈ B := by rw [hF_ne0 hx0] at hyF; exact hyF
+        have hy0 : y ≠ 0 := by rintro rfl; norm_num [B] at hyB
+        rw [hF_ne0 hy0] at hv
+        exact Or.inr (Or.inr (Or.inr ⟨hyB, hv⟩))
+    exact ⟨hadj_yv, by linarith [hG_grade hadj_yv]⟩
+  have hB_bdd : BMetric.IsBoundedSet discontBumpDist B :=
+    isGeneralizedMetric_discontBumpDist.isBoundedSet_of_isCompact
+      isRelaxedTriangleWith_two_discontBumpDist isCompact_Icc
+  have h03_bdd : BMetric.IsBoundedSet discontBumpDist ({0, 3} : Set ℝ) := by
+    have h0K : (0 : ℝ) ∈ K := Or.inl (by simp)
+    simpa only [hF0] using hFcb.isBoundedSet h0K
+  have hex03 : excess discontBumpDist (F 0) (F 3) ≤ 1 := by
+    rw [hF0, hF_ne0 (by norm_num)]
+    rw [excess_le_iff (A := ({0, 3} : Set ℝ)) (B := B) discontBumpDist_nonneg
+      isRelaxedTriangleWith_two_discontBumpDist ⟨0, by simp⟩ h03_bdd ⟨1, by simp [B]⟩]
+    intro a ha
+    refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
+    let δ : ℝ := min (1 / 2) (ε / 2)
+    have hδ_pos : 0 < δ := lt_min (by norm_num) (half_pos hε)
+    have hδ_le : δ ≤ 1 / 2 := min_le_left _ _
+    have hδ_lt : δ < ε := (min_le_right _ _).trans_lt (half_lt_self hε)
+    rcases ha with rfl | rfl
+    · have hbmem : 1 + δ ∈ B := ⟨by linarith, by linarith⟩
+      have hne : |(0 : ℝ) - (1 + δ)| ≠ 1 := by
+        rw [zero_sub, abs_neg, abs_of_pos (by linarith)]; linarith
+      rw [zero_sub, abs_neg] at hne
+      have hdb : discontBumpDist 0 (1 + δ) = 1 + δ := by
+        dsimp only [discontBumpDist]
+        rw [zero_sub, abs_neg]
+        simp only [hne, ↓reduceIte]
+        rw [abs_of_pos (by linarith)]
+      calc BMetric.ptSetDist discontBumpDist 0 B ≤ discontBumpDist 0 (1 + δ) :=
+            ptSetDist_le_of_mem_of_nonneg discontBumpDist_nonneg 0 hbmem
+        _ = 1 + δ := hdb
+        _ < 1 + ε := by linarith
+    · have hbmem : 2 - δ ∈ B := ⟨by linarith, by linarith⟩
+      have hne : |(3 : ℝ) - (2 - δ)| ≠ 1 := by
+        rw [abs_of_pos (by linarith)]; linarith
+      have hdb : discontBumpDist 3 (2 - δ) = 1 + δ := by
+        dsimp only [discontBumpDist]
+        simp only [hne, ↓reduceIte]
+        rw [abs_of_pos (by linarith)]; linarith
+      calc BMetric.ptSetDist discontBumpDist 3 B ≤ discontBumpDist 3 (2 - δ) :=
+            ptSetDist_le_of_mem_of_nonneg discontBumpDist_nonneg 3 hbmem
+        _ = 1 + δ := hdb
+        _ < 1 + ε := by linarith
+  have hcontr : IsGradedContraction discontBumpDist G K lam F := by
+    refine ⟨hcompat, isRateProfile_const ⟨by norm_num, by norm_num⟩, fun {x y} hx hy hadj ↦ ?_⟩
+    rw [hG_adj] at hadj
+    rcases hadj with rfl | ⟨rfl, rfl⟩ | ⟨rfl, hyB⟩ | ⟨hxB, hyB⟩
+    · rw [excess_self_eq_zero discontBumpDist_nonneg
+        (fun z ↦ (discontBumpDist_eq_zero_iff z z).mpr rfl)
+        isRelaxedTriangleWith_two_discontBumpDist (hFcb.nonempty hx) (hFcb.isBoundedSet hx),
+        (discontBumpDist_eq_zero_iff x x).mpr rfl, mul_zero]
+    · have hd03 : discontBumpDist 0 3 = 3 := by
+        dsimp only [discontBumpDist]; norm_num
+      change excess discontBumpDist (F 0) (F 3) ≤ (1 / 3) * discontBumpDist 0 3
+      rw [hd03]; linarith
+    · rw [hF_ne0 (by norm_num), hF_ne0 (by rintro rfl; norm_num [B] at hyB)]
+      rw [excess_self_eq_zero (A := B) discontBumpDist_nonneg
+        (fun z ↦ (discontBumpDist_eq_zero_iff z z).mpr rfl)
+        isRelaxedTriangleWith_two_discontBumpDist ⟨1, by simp [B]⟩ hB_bdd]
+      exact mul_nonneg (by norm_num) (discontBumpDist_nonneg _ _)
+    · rw [hF_ne0 (by rintro rfl; norm_num [B] at hxB),
+        hF_ne0 (by rintro rfl; norm_num [B] at hyB)]
+      rw [excess_self_eq_zero (A := B) discontBumpDist_nonneg
+        (fun z ↦ (discontBumpDist_eq_zero_iff z z).mpr rfl)
+        isRelaxedTriangleWith_two_discontBumpDist ⟨1, by simp [B]⟩ hB_bdd]
+      exact mul_nonneg (by norm_num) (discontBumpDist_nonneg _ _)
+  have hA : HasPropertyA G K 1 := by
+    intro x xStar hxK hxStar _ htend
+    have hmem : ∀ n, (G.levelCut 1).Adj (x n) xStar ↔ G.Adj (x n) xStar := fun n ↦ by
+      rw [WeightedDigraph.levelCut_adj]
+      exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, (hG_grade h).ge⟩⟩
+    rcases hxStar with (rfl | rfl) | hxStarB
+    · rcases Metric.tendsto_atTop.mp htend (1 / 2) (by norm_num) with ⟨N, hN⟩
+      refine ⟨fun k ↦ N + k, fun a b hab ↦ Nat.add_lt_add_left hab N, fun k ↦ (hmem _).mpr ?_⟩
+      have hdist := hN (N + k) (Nat.le_add_right N k)
+      rw [Real.dist_eq, sub_zero] at hdist
+      have hxk : x (N + k) = 0 := by
+        rcases hxK (N + k) with (h | h) | h
+        · exact h
+        · rw [h] at hdist; norm_num at hdist
+        · have := h.1; rw [abs_of_nonneg (by linarith)] at hdist; linarith
+      rw [hxk]; exact G.adj_self 0
+    · rcases Metric.tendsto_atTop.mp htend (1 / 2) (by norm_num) with ⟨N, hN⟩
+      refine ⟨fun k ↦ N + k, fun a b hab ↦ Nat.add_lt_add_left hab N, fun k ↦ (hmem _).mpr ?_⟩
+      have hdist := hN (N + k) (Nat.le_add_right N k)
+      rw [Real.dist_eq] at hdist
+      have hxk : x (N + k) = 3 := by
+        rcases hxK (N + k) with (h | h) | h
+        · rw [h] at hdist; norm_num at hdist
+        · exact h
+        · have := h.2; linarith [abs_lt.mp hdist]
+      rw [hxk]; exact G.adj_self 3
+    · rcases Metric.tendsto_atTop.mp htend (1 / 2) (by norm_num) with ⟨N, hN⟩
+      refine ⟨fun k ↦ N + k, fun a b hab ↦ Nat.add_lt_add_left hab N, fun k ↦ (hmem _).mpr ?_⟩
+      have hdist := hN (N + k) (Nat.le_add_right N k)
+      rw [Real.dist_eq] at hdist
+      have hxkB : x (N + k) ∈ B := by
+        rcases hxK (N + k) with (h | h) | h
+        · rw [h] at hdist; linarith [hxStarB.1, abs_lt.mp hdist]
+        · rw [h] at hdist; linarith [hxStarB.2, abs_lt.mp hdist]
+        · exact h
+      rw [hG_adj]
+      exact Or.inr (Or.inr (Or.inr ⟨hxkB, hxStarB⟩))
+  have hadj03 : (G.levelCut 1).Adj 0 3 := by
+    rw [WeightedDigraph.levelCut_adj]
+    have h1 : G.Adj 0 3 := (hG_adj 0 3).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩))
+    exact ⟨h1, (hG_grade h1).ge⟩
+  refine ⟨ℝ, inferInstance, inferInstance, 2, discontBumpDist, K, G, lam, F, 1, 0, 3,
+    isGeneralizedMetric_discontBumpDist, isRelaxedTriangleWith_two_discontBumpDist, hK_closed,
+    ⟨zero_lt_one, le_rfl⟩, by norm_num [lam], hA, hcontr, hFcomp,
+    Or.inl (by simp), by rw [hF0]; simp, hadj03, ?_⟩
+  rintro ⟨x₂, hx₂, hle⟩
+  rw [hF_ne0 (by norm_num)] at hx₂
+  have hgt : 1 < discontBumpDist 3 x₂ := by
+    dsimp only [discontBumpDist]
+    split_ifs with h
+    · norm_num
+    · have : 1 < 3 - x₂ := by
+        by_contra hle'
+        have hx₂2 : x₂ = 2 := by linarith [hx₂.2]
+        subst hx₂2; norm_num at h
+      have hab : |3 - x₂| = 3 - x₂ := abs_of_nonneg (by linarith [hx₂.2])
+      linarith
+  linarith
+
+end ExactSelectionCounterexamples
 
 end Papers.arxiv_2610_32240

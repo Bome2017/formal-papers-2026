@@ -10,8 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2607_13011.Defs
+public import TauCeti.Combinatorics.Hypergraph.Basic
+public import PaperLib.Combinatorics.Hypergraph.Uniform
 public import Mathlib.Combinatorics.Colex
+import Papers.arxiv_2607_13011.Defs
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity

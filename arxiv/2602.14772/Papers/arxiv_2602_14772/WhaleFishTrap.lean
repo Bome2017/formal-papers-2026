@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sungwoo Kang, "Learning Structural Hardness
    for Combinatorial Auctions: Instance-Dependent Algorithm Selection via Graph Neural
-   Networks", arXiv:2602.14772, https://arxiv.org/abs/2602.14772. Original paper copyright (c)
-   2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   Networks", arXiv:2602.14772v1, https://arxiv.org/abs/2602.14772v1. Original paper copyright
+   (c) 2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -28,7 +28,7 @@ import Papers.arxiv_2602_14772.Equivalence
 Formalization of Section 4.1 (`main.tex:208-221`) and the proof of Theorem 1 (`thm:greedy_ratio`,
 `main.tex:210-217`, `main.tex:713-720`) from Sungwoo Kang, *Learning Structural Hardness for
 Combinatorial Auctions: Instance-Dependent Algorithm Selection via Graph Neural Networks*
-(`arXiv:2602.14772`).
+(`arXiv:2602.14772v1`).
 
 ## Main definitions
 
@@ -48,14 +48,16 @@ Combinatorial Auctions: Instance-Dependent Algorithm Selection via Graph Neural 
 - `greedy_competitive_ratio_kStar`: Theorem 1 (`thm:greedy_ratio`, `main.tex:210-217`) giving
   greedy selection `{b_W}` with welfare `1 + ε`, optimal selection of all `k` fish with welfare
   `k`, and competitive ratio `(1 + ε) / k` under `0 < ε` and `1 + ε ≤ k`.
+- `greedy_competitive_ratio_kStar_of_isSingleOccupancy`: general single-occupancy form of Theorem 1
+  for arbitrary `I : WDPInstance E (WhaleFishBid k)` satisfying `I.IsSingleOccupancy`.
 - `tendsto_greedyRatio_kStar` and `tendsto_canonicalGreedyRatio_kStar`:
   $\rho_{\mathrm{greedy}}(\mathcal{I}_k(\epsilon)) \to 1/k$ as $\epsilon \to 0^+$ for all
   $k \ge 2$ (`main.tex:215`).
 - `exists_kStar_greedyRatio_lt`: for every $\delta > 0$, there exists a $k$-star instance with
   greedy competitive ratio strictly below $\delta$ (`main.tex:719`).
-- `kStar_large_eps_counterexample`: counterexample showing that without `1 + ε ≤ k` (specifically
-  `k = 2`, `ε = 2`), the optimal allocation selects `{b_W}` with welfare `3 ≠ 2` and ratio
-  `1 ≠ (1 + ε) / k`.
+- `kStar_large_eps_counterexample`, `kStar_empty_fish_counterexample`, and
+  `kStar_nonunit_cap_counterexample`: counterexamples showing necessity of `1 + ε ≤ k`, nonempty
+  fish bundles, and single-occupancy / unit capacities for Theorem 1's exact formulas.
 -/
 
 public section
@@ -97,14 +99,12 @@ def kStarInstance (P : WhaleFishPartition E k) (ε : ℝ) (hε : 0 < ε) :
 @[simp]
 theorem whaleFishInstance_value_whale (P : WhaleFishPartition E k) (vw vf : ℝ)
     (hvw : 0 < vw) (hvf : 0 < vf) :
-    (whaleFishInstance P vw vf hvw hvf).value WhaleFishBid.whale = vw := by
-  rfl
+    (whaleFishInstance P vw vf hvw hvf).value WhaleFishBid.whale = vw := by rfl
 
 @[simp]
 theorem whaleFishInstance_value_fish (P : WhaleFishPartition E k) (vw vf : ℝ)
     (hvw : 0 < vw) (hvf : 0 < vf) (i : Fin k) :
-    (whaleFishInstance P vw vf hvw hvf).value (WhaleFishBid.fish i) = vf := by
-  rfl
+    (whaleFishInstance P vw vf hvw hvf).value (WhaleFishBid.fish i) = vf := by rfl
 
 theorem whaleFishInstance_isUnitInstance (P : WhaleFishPartition E k) (vw vf : ℝ)
     (hvw : 0 < vw) (hvf : 0 < vf) :
@@ -343,6 +343,120 @@ theorem greedy_competitive_ratio_kStar (P : WhaleFishPartition E k) {ε : ℝ}
   rw [hgr, WDPInstance.welfare_singleton]
   rfl
 
+/-- General single-occupancy form of Theorem 1 (`thm:greedy_ratio`, `main.tex:210-217`):
+for any `I : WDPInstance E (WhaleFishBid k)` satisfying `I.IsSingleOccupancy` (generalizing unit
+capacities and unit demands) with whale bundle `Finset.univ`, fish bundles `P.fishItems i`,
+whale value `1 + ε`, and fish values `1`, if `0 < ε` and `1 + ε ≤ k`, then for every valid
+decreasing-value ordering `order`, greedy selects `{b_W}` with welfare `1 + ε`, optimal selects
+all `k` fish with welfare `k`, and the greedy competitive ratio equals `(1 + ε) / k`. -/
+theorem greedy_competitive_ratio_kStar_of_isSingleOccupancy (P : WhaleFishPartition E k)
+    {I : WDPInstance E (WhaleFishBid k)} (hso : I.IsSingleOccupancy)
+    (hw : I.items WhaleFishBid.whale = Finset.univ)
+    (hf : ∀ i : Fin k, I.items (WhaleFishBid.fish i) = P.fishItems i)
+    {ε : ℝ} (hε : 0 < ε) (hle : 1 + ε ≤ (k : ℝ))
+    (hvw : I.value WhaleFishBid.whale = 1 + ε)
+    (hvf : ∀ i : Fin k, I.value (WhaleFishBid.fish i) = 1)
+    {order : List (WhaleFishBid k)} (hord : I.IsDecreasingValueOrder order) :
+    I.greedySelect order = {WhaleFishBid.whale} ∧
+      I.welfare (I.greedySelect order) = 1 + ε ∧
+      I.IsOptimalWDP (WhaleFishBid.allFish k) ∧
+      I.optWDP = (k : ℝ) ∧
+      I.greedyRatio order = (1 + ε) / (k : ℝ) := by
+  have hgraph : I.conflictGraph = SimpleGraph.starGraph WhaleFishBid.whale := by
+    ext b₁ b₂
+    rw [WDPInstance.conflictGraph_adj_iff, SimpleGraph.starGraph_adj]
+    cases b₁ with
+    | whale =>
+      cases b₂ with
+      | whale => simp
+      | fish j =>
+        obtain ⟨e, he⟩ := P.nonempty j
+        exact ⟨fun _ ↦ ⟨WhaleFishBid.whale_ne_fish j, Or.inl rfl⟩,
+          fun _ ↦ ⟨WhaleFishBid.whale_ne_fish j, e, hw ▸ Finset.mem_univ e, (hf j).symm ▸ he⟩⟩
+    | fish i =>
+      cases b₂ with
+      | whale =>
+        obtain ⟨e, he⟩ := P.nonempty i
+        exact ⟨fun _ ↦ ⟨(WhaleFishBid.whale_ne_fish i).symm, Or.inr rfl⟩,
+          fun _ ↦ ⟨(WhaleFishBid.whale_ne_fish i).symm, e,
+            (hf i).symm ▸ he, hw ▸ Finset.mem_univ e⟩⟩
+      | fish j =>
+        constructor
+        · rintro ⟨hne, e, hei, hej⟩
+          have hij : i ≠ j := fun h ↦ hne (congrArg WhaleFishBid.fish h)
+          rw [hf i] at hei
+          rw [hf j] at hej
+          exact absurd hej (Finset.disjoint_left.mp (P.pairwiseDisjoint hij) hei)
+        · rintro ⟨_, h | h⟩
+          · exact absurd h (WhaleFishBid.whale_ne_fish i).symm
+          · exact absurd h (WhaleFishBid.whale_ne_fish j).symm
+  have hfeas_iff : ∀ S : Finset (WhaleFishBid k),
+      I.IsFeasible S ↔ S = {WhaleFishBid.whale} ∨ WhaleFishBid.whale ∉ S := by
+    intro S
+    rw [I.isFeasible_iff_isIndepSet_of_isSingleOccupancy hso, hgraph]
+    constructor
+    · intro hInd
+      by_cases hwmem : WhaleFishBid.whale ∈ S
+      · left
+        ext b
+        simp only [Finset.mem_singleton]
+        constructor
+        · intro hb
+          by_contra hne
+          exact hInd hwmem hb (Ne.symm hne) (SimpleGraph.starGraph_center_adj (Ne.symm hne))
+        · rintro rfl; exact hwmem
+      · exact Or.inr hwmem
+    · rintro (rfl | hnot)
+      · simp [SimpleGraph.IsIndepSet]
+      · intro a ha b hb _ hadj
+        rw [SimpleGraph.starGraph_adj] at hadj
+        rcases hadj.2 with rfl | rfl
+        · exact hnot ha
+        · exact hnot hb
+  have hmax : ∀ b : WhaleFishBid k, b ≠ WhaleFishBid.whale → I.value b < I.value .whale := by
+    intro b hne
+    cases b with
+    | whale => exact absurd rfl hne
+    | fish i => rw [hvw, hvf i]; linarith
+  obtain ⟨rest, rfl, _, hrest⟩ := hord.head_eq_of_strict_max hmax
+  have hwFeas : I.IsFeasible (insert WhaleFishBid.whale ∅) :=
+    (hfeas_iff {WhaleFishBid.whale}).mpr (Or.inl rfl)
+  have hgr : I.greedySelect (WhaleFishBid.whale :: rest) = {WhaleFishBid.whale} := by
+    rw [I.greedySelect_cons, I.greedyStep_of_feasible hwFeas]
+    change rest.foldl I.greedyStep {WhaleFishBid.whale} = {WhaleFishBid.whale}
+    refine I.foldl_greedyStep_eq_of_forall_infeasible rest {WhaleFishBid.whale} fun b hb hfeas ↦ ?_
+    have hne : b ≠ WhaleFishBid.whale := hrest b hb
+    rcases (hfeas_iff _).mp hfeas with heq | hnot
+    · have hbmem : b ∈ ({WhaleFishBid.whale} : Finset (WhaleFishBid k)) := by
+        rw [← heq]; exact Finset.mem_insert_self b {WhaleFishBid.whale}
+      exact hne (Finset.mem_singleton.mp hbmem)
+    · exact hnot (Finset.mem_insert_of_mem (Finset.mem_singleton_self WhaleFishBid.whale))
+  have hwelf_gr : I.welfare (I.greedySelect (WhaleFishBid.whale :: rest)) = 1 + ε := by
+    rw [hgr, I.welfare_singleton, hvw]
+  have hwelf_allFish : I.welfare (WhaleFishBid.allFish k) = (k : ℝ) := by
+    rw [WDPInstance.welfare_eq_sum]
+    have hconst : ∀ b ∈ WhaleFishBid.allFish k, I.value b = (1 : ℝ) := by
+      intro b hb
+      obtain ⟨i, rfl⟩ := WhaleFishBid.mem_allFish_iff.mp hb
+      exact hvf i
+    rw [Finset.sum_congr rfl hconst, Finset.sum_const, WhaleFishBid.card_allFish, nsmul_eq_mul,
+      mul_one]
+  have hfFeas : I.IsFeasible (WhaleFishBid.allFish k) :=
+    (hfeas_iff (WhaleFishBid.allFish k)).mpr (Or.inr (WhaleFishBid.whale_notMem_allFish k))
+  have hoptAlloc : I.IsOptimalWDP (WhaleFishBid.allFish k) := by
+    refine ⟨hfFeas, fun T hT ↦ ?_⟩
+    rw [hwelf_allFish]
+    rcases (hfeas_iff T).mp hT with rfl | hnot
+    · rw [I.welfare_singleton, hvw]; exact hle
+    · have hsub : T ⊆ WhaleFishBid.allFish k :=
+        WhaleFishBid.subset_allFish_iff_whale_notMem.mpr hnot
+      exact (I.welfare_mono hsub).trans_eq hwelf_allFish
+  have hoptVal : I.optWDP = (k : ℝ) := by
+    rw [← hoptAlloc.welfare_eq_optWDP, hwelf_allFish]
+  have hratio : I.greedyRatio (WhaleFishBid.whale :: rest) = (1 + ε) / (k : ℝ) := by
+    rw [I.greedyRatio_eq_div, hwelf_gr, hoptVal]
+  exact ⟨hgr, hwelf_gr, hoptAlloc, hoptVal, hratio⟩
+
 /-- Order-independent limit $\rho_{\mathrm{greedy}}(\mathcal{I}_k(\epsilon)) \to 1/k$ as
 $\epsilon \to 0^+$ for every $k \ge 2$ (`thm:greedy_ratio`, `main.tex:215`). -/
 theorem tendsto_greedyRatio_kStar (hk : 2 ≤ k) (P : WhaleFishPartition E k) :
@@ -456,6 +570,286 @@ theorem kStar_large_eps_counterexample :
     change (1 + 2 : ℝ) / 3 = 1
     norm_num
   exact ⟨hratio, by rw [hratio]; norm_num⟩
+
+/-- Counterexample showing that nonempty fish bundles (`WhaleFishPartition.nonempty`) are
+necessary for Theorem 1 (`thm:greedy_ratio`, `main.tex:210-217`): with `k = 2`, `ε = 1 / 2`, unit
+capacities and unit demands, `items whale = {0}`, `items (fish 0) = ∅`, and `items (fish 1) = {0}`
+(disjoint and covering `E = Fin 1`), greedy selects `{whale, fish 0}` with welfare `5 / 2 ≠ 3 / 2`,
+`optWDP = 5 / 2 ≠ 2`, and competitive ratio `1 ≠ 3 / 4` under every decreasing-value ordering. -/
+theorem kStar_empty_fish_counterexample :
+    ∃ I : WDPInstance (Fin 1) (WhaleFishBid 2),
+      I.IsUnitInstance ∧
+        I.items WhaleFishBid.whale = Finset.univ ∧
+        Disjoint (I.items (WhaleFishBid.fish 0)) (I.items (WhaleFishBid.fish 1)) ∧
+        I.items (WhaleFishBid.fish 0) ∪ I.items (WhaleFishBid.fish 1) = Finset.univ ∧
+        I.value WhaleFishBid.whale = 1 + (1 : ℝ) / 2 ∧
+        (∀ i : Fin 2, I.value (WhaleFishBid.fish i) = 1) ∧
+        (∀ order : List (WhaleFishBid 2), I.IsDecreasingValueOrder order →
+          I.greedySelect order = {WhaleFishBid.whale, WhaleFishBid.fish 0} ∧
+          I.welfare (I.greedySelect order) = 5 / 2 ∧
+          I.greedyRatio order = 1 ∧
+          I.greedyRatio order ≠ (1 + (1 : ℝ) / 2) / 2) ∧
+        I.optWDP = 5 / 2 := by
+  let I : WDPInstance (Fin 1) (WhaleFishBid 2) :=
+    { cap := fun _ ↦ 1
+      cap_pos := fun _ ↦ zero_lt_one
+      items
+        | .whale => Finset.univ
+        | .fish ⟨0, _⟩ => ∅
+        | .fish ⟨1, _⟩ => Finset.univ
+      value
+        | .whale => 1 + (1 : ℝ) / 2
+        | .fish _ => 1
+      value_pos := fun b ↦ by cases b <;> norm_num
+      demand := fun _ ↦ 1
+      demand_pos := fun _ ↦ zero_lt_one }
+  have hunit : I.IsUnitInstance :=
+    ⟨(I.hasUnitCapacities_iff).mpr fun _ ↦ rfl, (I.hasUnitDemands_iff).mpr fun _ ↦ rfl⟩
+  have hwf0 : I.IsFeasible {WhaleFishBid.whale, WhaleFishBid.fish 0} := by
+    rw [I.isFeasible_iff]
+    intro e
+    rw [I.itemLoad_pair_of_ne (WhaleFishBid.whale_ne_fish 0)]
+    simp only [I, Finset.mem_univ, ↓reduceIte, Finset.notMem_empty, add_zero]
+    norm_num
+  have hnotwf1 : ∀ S : Finset (WhaleFishBid 2),
+      ({WhaleFishBid.whale, WhaleFishBid.fish 1} : Finset (WhaleFishBid 2)) ⊆ S →
+      ¬ I.IsFeasible S := by
+    intro S hsub hf
+    have hle : I.itemLoad {WhaleFishBid.whale, WhaleFishBid.fish 1} 0 ≤ I.cap 0 :=
+      (I.itemLoad_mono hsub 0).trans (hf.load_le 0)
+    rw [I.itemLoad_pair_of_ne (WhaleFishBid.whale_ne_fish 1)] at hle
+    simp only [I, Finset.mem_univ, ↓reduceIte] at hle
+    norm_num at hle
+  have hnotall : ¬ I.IsFeasible {WhaleFishBid.fish 1, WhaleFishBid.whale, WhaleFishBid.fish 0} :=
+    hnotwf1 _ (by
+      intro x hx
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hx ⊢
+      rcases hx with rfl | rfl <;> simp)
+  have hwelf_wf0 : I.welfare {WhaleFishBid.whale, WhaleFishBid.fish 0} = 5 / 2 := by
+    rw [I.welfare_insert (Finset.notMem_singleton.mpr (WhaleFishBid.whale_ne_fish 0)),
+      I.welfare_singleton]
+    simp only [I]; norm_num
+  have hopt : I.IsOptimalWDP {WhaleFishBid.whale, WhaleFishBid.fish 0} := by
+    refine ⟨hwf0, fun T hT ↦ ?_⟩
+    rw [hwelf_wf0]
+    by_cases hw : WhaleFishBid.whale ∈ T
+    · have hf1 : WhaleFishBid.fish 1 ∉ T := by
+        intro hf1
+        exact hnotwf1 T (by
+          intro x hx
+          simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+          rcases hx with rfl | rfl <;> assumption) hT
+      have hsub : T ⊆ {WhaleFishBid.whale, WhaleFishBid.fish 0} := by
+        intro x hx
+        cases x with
+        | whale => simp
+        | fish i =>
+          fin_cases i
+          · simp
+          · exact absurd hx hf1
+      exact (I.welfare_mono hsub).trans_eq hwelf_wf0
+    · have hsub : T ⊆ WhaleFishBid.allFish 2 :=
+        WhaleFishBid.subset_allFish_iff_whale_notMem.mpr hw
+      have hle : I.welfare T ≤ I.welfare (WhaleFishBid.allFish 2) := I.welfare_mono hsub
+      have hall : I.welfare (WhaleFishBid.allFish 2) = 2 := by
+        rw [WDPInstance.welfare_eq_sum]
+        have hconst : ∀ b ∈ WhaleFishBid.allFish 2, I.value b = (1 : ℝ) := by
+          intro b hb
+          obtain ⟨i, rfl⟩ := WhaleFishBid.mem_allFish_iff.mp hb
+          rfl
+        rw [Finset.sum_congr rfl hconst, Finset.sum_const, WhaleFishBid.card_allFish]
+        norm_num
+      linarith
+  have hoptVal : I.optWDP = 5 / 2 := by
+    rw [← hopt.welfare_eq_optWDP, hwelf_wf0]
+  refine ⟨I, hunit, rfl, by simp [I], by ext e; fin_cases e; simp [I], rfl, fun _ ↦ rfl, ?_,
+    hoptVal⟩
+  intro order hord
+  have hmax : ∀ b : WhaleFishBid 2, b ≠ WhaleFishBid.whale → I.value b < I.value .whale := by
+    intro b hne
+    cases b with
+    | whale => exact absurd rfl hne
+    | fish _ => simp only [I]; norm_num
+  obtain ⟨rest, rfl, hwnot, _⟩ := hord.head_eq_of_strict_max hmax
+  have hw_step : I.greedyStep ∅ WhaleFishBid.whale = {WhaleFishBid.whale} :=
+    I.greedyStep_of_feasible ((I.isFeasible_singleton_iff _).mpr fun _ _ ↦ by simp [I])
+  have hnodup_rest : rest.Nodup := (List.nodup_cons.mp hord.nodup).2
+  have hf0_mem : WhaleFishBid.fish 0 ∈ rest := by
+    rcases List.mem_cons.mp (hord.complete (WhaleFishBid.fish 0)) with h | h
+    · exact absurd h (WhaleFishBid.whale_ne_fish 0).symm
+    · exact h
+  have hf1_mem : WhaleFishBid.fish 1 ∈ rest := by
+    rcases List.mem_cons.mp (hord.complete (WhaleFishBid.fish 1)) with h | h
+    · exact absurd h (WhaleFishBid.whale_ne_fish 1).symm
+    · exact h
+  have hne01 : (WhaleFishBid.fish 0 : WhaleFishBid 2) ≠ WhaleFishBid.fish 1 := by
+    intro h; cases h
+  have hlen : rest.length = 2 := by
+    have hcard : rest.toFinset.card = 2 := by
+      have hsub : rest.toFinset = {WhaleFishBid.fish 0, WhaleFishBid.fish 1} := by
+        ext b
+        simp only [List.mem_toFinset, Finset.mem_insert, Finset.mem_singleton]
+        constructor
+        · intro hb
+          cases b with
+          | whale => exact absurd hb hwnot
+          | fish i =>
+            fin_cases i
+            · exact Or.inl rfl
+            · exact Or.inr rfl
+        · rintro (rfl | rfl) <;> assumption
+      rw [hsub, Finset.card_pair hne01]
+    rw [← List.toFinset_card_of_nodup hnodup_rest, hcard]
+  have hrest_cases : rest = [WhaleFishBid.fish 0, WhaleFishBid.fish 1] ∨
+      rest = [WhaleFishBid.fish 1, WhaleFishBid.fish 0] := by
+    rcases rest with _ | ⟨a, _ | ⟨b, _ | ⟨c, l⟩⟩⟩
+    · simp at hlen
+    · simp at hlen
+    · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false] at hnodup_rest
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hf0_mem hf1_mem
+      rcases hf0_mem with h0 | h0 <;> rcases hf1_mem with h1 | h1
+      · exact absurd (h0.trans h1.symm) hne01
+      · left; exact congrArg₂ List.cons h0.symm (congrArg (· :: []) h1.symm)
+      · right; exact congrArg₂ List.cons h1.symm (congrArg (· :: []) h0.symm)
+      · exact absurd (h0.trans h1.symm) hne01
+    · simp at hlen
+  have hgr : I.greedySelect (WhaleFishBid.whale :: rest) =
+      {WhaleFishBid.whale, WhaleFishBid.fish 0} := by
+    rw [I.greedySelect_cons, hw_step]
+    rcases hrest_cases with rfl | rfl
+    · simp only [List.foldl_cons, List.foldl_nil]
+      have h1 : I.greedyStep {WhaleFishBid.whale} (WhaleFishBid.fish 0) =
+          {WhaleFishBid.whale, WhaleFishBid.fish 0} := by
+        rw [I.greedyStep_of_feasible (by rw [Finset.pair_comm]; exact hwf0), Finset.pair_comm]
+      rw [h1, I.greedyStep_of_infeasible (by
+        simpa [Finset.insert_comm] using hnotall)]
+    · simp only [List.foldl_cons, List.foldl_nil]
+      have hnot10 : ¬ I.IsFeasible {WhaleFishBid.fish 1, WhaleFishBid.whale} :=
+        hnotwf1 _ (by
+          intro x hx
+          simp only [Finset.mem_insert, Finset.mem_singleton] at hx ⊢
+          rcases hx with rfl | rfl
+          · exact Or.inr rfl
+          · exact Or.inl rfl)
+      have h1 : I.greedyStep {WhaleFishBid.whale} (WhaleFishBid.fish 1) =
+          {WhaleFishBid.whale} :=
+        I.greedyStep_of_infeasible hnot10
+      rw [h1, I.greedyStep_of_feasible (by rw [Finset.pair_comm]; exact hwf0),
+        Finset.pair_comm]
+  have hwelf : I.welfare (I.greedySelect (WhaleFishBid.whale :: rest)) = 5 / 2 := by
+    rw [hgr, I.welfare_insert (Finset.notMem_singleton.mpr (WhaleFishBid.whale_ne_fish 0)),
+      I.welfare_singleton]
+    simp only [I]; norm_num
+  have hratio : I.greedyRatio (WhaleFishBid.whale :: rest) = 1 := by
+    rw [I.greedyRatio_eq_div, hwelf, hoptVal]
+    norm_num
+  exact ⟨hgr, hwelf, hratio, by rw [hratio]; norm_num⟩
+
+/-- Counterexample showing that single-occupancy / unit capacities (or demands) are necessary for
+Theorem 1 (`thm:greedy_ratio`, `main.tex:210-217`): on a 2-item, 2-fish partition with
+`ε = 1 / 2`, if `cap _ = 2` and `demand _ = 1`, then `Finset.univ` is feasible, so greedy selects
+all bids with welfare `7 / 2 ≠ 3 / 2`, `optWDP = 7 / 2 ≠ 2`, and competitive ratio `1 ≠ 3 / 4`. -/
+theorem kStar_nonunit_cap_counterexample :
+    ∃ I : WDPInstance (Fin 2) (WhaleFishBid 2),
+      I.items WhaleFishBid.whale = Finset.univ ∧
+        (∀ i : Fin 2, I.items (WhaleFishBid.fish i) = {i}) ∧
+        I.value WhaleFishBid.whale = 1 + (1 : ℝ) / 2 ∧
+        (∀ i : Fin 2, I.value (WhaleFishBid.fish i) = 1) ∧
+        (∀ order : List (WhaleFishBid 2), I.IsDecreasingValueOrder order →
+          I.greedySelect order = Finset.univ ∧
+          I.welfare (I.greedySelect order) = 7 / 2 ∧
+          I.greedyRatio order = 1 ∧
+          I.greedyRatio order ≠ (1 + (1 : ℝ) / 2) / 2) ∧
+        I.optWDP = 7 / 2 := by
+  let I : WDPInstance (Fin 2) (WhaleFishBid 2) :=
+    { cap := fun _ ↦ 2
+      cap_pos := fun _ ↦ by norm_num
+      items
+        | .whale => Finset.univ
+        | .fish i => {i}
+      value
+        | .whale => 1 + (1 : ℝ) / 2
+        | .fish _ => 1
+      value_pos := fun b ↦ by cases b <;> norm_num
+      demand := fun _ ↦ 1
+      demand_pos := fun _ ↦ zero_lt_one }
+  have hunivFeas : I.IsFeasible Finset.univ := by
+    rw [I.isFeasible_iff]
+    intro e
+    rw [I.itemLoad_eq_sum_filter]
+    have hfilt : (Finset.univ.filter fun b : WhaleFishBid 2 ↦ e ∈ I.items b) =
+        {WhaleFishBid.whale, WhaleFishBid.fish e} := by
+      ext b
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+        Finset.mem_singleton]
+      cases b with
+      | whale => simp [I]
+      | fish j =>
+        simp only [I, Finset.mem_singleton]
+        constructor
+        · intro h; right; exact congrArg WhaleFishBid.fish h.symm
+        · rintro (h | h)
+          · exact absurd h (WhaleFishBid.whale_ne_fish j).symm
+          · exact (WhaleFishBid.fish_injective 2 h).symm
+    have hcard : (Finset.univ.filter fun b : WhaleFishBid 2 ↦ e ∈ I.items b).card = 2 := by
+      rw [hfilt, Finset.card_pair (WhaleFishBid.whale_ne_fish e)]
+    have hconst : ∀ b ∈ Finset.univ.filter (fun b : WhaleFishBid 2 ↦ e ∈ I.items b),
+        I.demand b = (1 : ℝ) := fun _ _ ↦ rfl
+    rw [Finset.sum_congr rfl hconst, Finset.sum_const, hcard]
+    simp only [I]; norm_num
+  have hwelf_univ : I.welfare Finset.univ = 7 / 2 := by
+    rw [WDPInstance.welfare_eq_sum]
+    have huniv : (Finset.univ : Finset (WhaleFishBid 2)) =
+        {WhaleFishBid.whale, WhaleFishBid.fish 0, WhaleFishBid.fish 1} := by
+      ext b
+      cases b with
+      | whale => simp
+      | fish i => fin_cases i <;> simp
+    have hne01 : (WhaleFishBid.fish 0 : WhaleFishBid 2) ≠ WhaleFishBid.fish 1 := by
+      intro h; cases h
+    have hw_notMem : WhaleFishBid.whale ∉
+        ({WhaleFishBid.fish 0, WhaleFishBid.fish 1} : Finset (WhaleFishBid 2)) := by
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+      exact ⟨WhaleFishBid.whale_ne_fish 0, WhaleFishBid.whale_ne_fish 1⟩
+    rw [huniv, Finset.sum_insert hw_notMem, Finset.sum_pair hne01]
+    simp only [I]; norm_num
+  have hopt : I.IsOptimalWDP Finset.univ :=
+    ⟨hunivFeas, fun T _ ↦ I.welfare_mono (Finset.subset_univ T)⟩
+  have hoptVal : I.optWDP = 7 / 2 := by
+    rw [← hopt.welfare_eq_optWDP, hwelf_univ]
+  refine ⟨I, rfl, fun _ ↦ rfl, rfl, fun _ ↦ rfl, ?_, hoptVal⟩
+  intro order hord
+  have hfold : ∀ (l : List (WhaleFishBid 2)) (acc : Finset (WhaleFishBid 2)),
+      l.foldl I.greedyStep acc = acc ∪ l.toFinset := by
+    intro l
+    induction l with
+    | nil => intro acc; simp
+    | cons b bs ih =>
+      intro acc
+      simp only [List.foldl_cons, List.toFinset_cons]
+      have hfeas : I.IsFeasible (insert b acc) := hunivFeas.subset (Finset.subset_univ _)
+      rw [I.greedyStep_of_feasible hfeas, ih (insert b acc)]
+      ext x
+      simp [Finset.mem_insert, Finset.mem_union]
+  have hmax : ∀ b : WhaleFishBid 2, b ≠ WhaleFishBid.whale → I.value b < I.value .whale := by
+    intro b hne
+    cases b with
+    | whale => exact absurd rfl hne
+    | fish _ => simp only [I]; norm_num
+  obtain ⟨rest, rfl, _, _⟩ := hord.head_eq_of_strict_max hmax
+  have hgr : I.greedySelect (WhaleFishBid.whale :: rest) = Finset.univ := by
+    rw [I.greedySelect_cons]
+    have hw_feas : I.IsFeasible (insert WhaleFishBid.whale ∅) :=
+      hunivFeas.subset (Finset.subset_univ _)
+    rw [I.greedyStep_of_feasible hw_feas, hfold rest (insert WhaleFishBid.whale ∅)]
+    ext b
+    simpa [Finset.mem_union, List.mem_toFinset] using hord.complete b
+  have hwelf : I.welfare (I.greedySelect (WhaleFishBid.whale :: rest)) = 7 / 2 := by
+    rw [hgr, hwelf_univ]
+  have hratio : I.greedyRatio (WhaleFishBid.whale :: rest) = 1 := by
+    rw [I.greedyRatio_eq_div, hwelf, hoptVal]
+    norm_num
+  exact ⟨hgr, hwelf, hratio, by rw [hratio]; norm_num⟩
 
 end WhaleFishTrap
 

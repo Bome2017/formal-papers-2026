@@ -1,20 +1,20 @@
-# Preservation of Log-Concavity Under Hadamard Products (`arXiv:2609.11589`)
+# Preservation of Log-Concavity Under Hadamard Products (`arXiv:2609.11589v1`)
 
-Lean 4 formalization of Yanxin Liu and Jianxi Mao, *"Preservation of log-concavity under Hadamard products"* ([`arXiv:2609.11589`](https://arxiv.org/abs/2609.11589)), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Lean 4 formalization of Yanxin Liu and Jianxi Mao, *"Preservation of log-concavity under Hadamard products"* ([`arXiv:2609.11589v1`](https://arxiv.org/abs/2609.11589)), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Preservation of log-concavity under Hadamard products*
 - **Author(s)**: Yanxin Liu, Jianxi Mao
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2609.11589 (`arXiv:2609.11589`); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2609.11589 (`arXiv:2609.11589v1`); arXiv math.CO (2026)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Summary
 
-Every formalizable result in `PLC_Hadamard.tex` (`arXiv:2609.11589`) is formalized with no `sorry`s and no extra axioms beyond Lean's standard foundational axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Every formalizable result in `PLC_Hadamard.tex` (`arXiv:2609.11589v1`) is formalized with no `sorry`s and no extra axioms beyond Lean's standard foundational axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **Main theorem (`hasLogConcaveCoeffs_WPoly_mul`, `hasLogConcaveCoeffs_WPoly_prod`)**: For real polynomials $p, q \in \mathbb{R}[t]$, if the generating-function numerators $\mathcal{W}(p)$ and $\mathcal{W}(q)$ have nonnegative, log-concave coefficient sequences with no internal zeros (LC-NIZ), then $\mathcal{W}(p q)$ is LC-NIZ; by induction, the same holds for any finite product $\mathcal{W}(\prod_{a \in s} f(a))$.
 - **Sharpness remark (`remark_sharpness_no_internal_zeros`)**: Verifies that for $p(t) = \binom{t + 3}{3} + \binom{t}{3}$ and $q(t) = t$, $\mathcal{W}(p)(x) = 1 + x^3$ and $\mathcal{W}(q)(x) = x$ are log-concave (with $\mathcal{W}(p)$ having internal zeros), while $\mathcal{W}(p q)(x) = 4 x + 3 x^3 + x^4$ fails log-concavity.

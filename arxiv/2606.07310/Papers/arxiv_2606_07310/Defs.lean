@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Felipe Hernández, Luke Hetzel, "On growth
-   rates of infinite and finite sumsets", arXiv:2606.07310, https://arxiv.org/abs/2606.07310.
+   rates of infinite and finite sumsets", arXiv:2606.07310v2, https://arxiv.org/abs/2606.07310.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -93,12 +93,12 @@ Core definitions and foundational APIs for growth rates of infinite and finite s
 
 ## Source correspondence
 
-Corresponds to `main.tex`: `\label{Infinite_density_question}`,
-`\label{finite-growth-rate-conj}` (`\label{conj-item-1}`, `\label{conj-item-2}`),
-`\label{notation}`, `\label{q-1}`, `\label{q-2}`, and Section on lower asymptotics for `ϕ`.
+Corresponds to `main.tex`: Question 1.1 (`main.tex:250-256`), Conjecture 1.3 (Eqs. (1)–(2),
+`main.tex:278-287`), Section 2 (`main.tex:317-339`), Question 3.5 (`main.tex:422-428`),
+Question 3.6 (`main.tex:429-435`), and Section 4.3 (`main.tex:694-704`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2606_07310
 
@@ -116,11 +116,11 @@ def IsLittleOmega (f g : ℕ → ℝ) : Prop :=
     Filter.Tendsto (fun n ↦ f n / g n) Filter.atTop Filter.atTop
 lemma isLittleOmega_def (f g : ℕ → ℝ) :
     IsLittleOmega f g = ((∀ᶠ n in Filter.atTop, 0 < f n ∧ 0 < g n) ∧
-      Filter.Tendsto (fun n ↦ f n / g n) Filter.atTop Filter.atTop) := rfl
-@[simp, grind =]
+      Filter.Tendsto (fun n ↦ f n / g n) Filter.atTop Filter.atTop) := by rfl
+@[grind =]
 lemma isLittleOmega_iff {f g : ℕ → ℝ} :
     IsLittleOmega f g ↔ (∀ᶠ n in Filter.atTop, 0 < f n ∧ 0 < g n) ∧
-      Filter.Tendsto (fun n ↦ f n / g n) Filter.atTop Filter.atTop := Iff.rfl
+      Filter.Tendsto (fun n ↦ f n / g n) Filter.atTop Filter.atTop := by exact Iff.rfl
 
 /-- If `f = ω(g)`, then `g = o(f)` along `Filter.atTop`. -/
 theorem IsLittleOmega.isLittleO {f g : ℕ → ℝ} (h : IsLittleOmega f g) :
@@ -218,7 +218,7 @@ theorem lowerAsymptoticDensity_eq_liminf_prefixCardIcc (A : Set ℕ) :
 noncomputable def intervalDensity (A : Set ℕ) (M N : ℕ) : ℝ :=
   if M < N then ((A ∩ Set.Ico M N).ncard : ℝ) / ((N - M : ℕ) : ℝ) else 0
 lemma intervalDensity_def (A : Set ℕ) (M N : ℕ) : intervalDensity A M N =
-    if M < N then ((A ∩ Set.Ico M N).ncard : ℝ) / ((N - M : ℕ) : ℝ) else 0 := rfl
+    if M < N then ((A ∩ Set.Ico M N).ncard : ℝ) / ((N - M : ℕ) : ℝ) else 0 := by rfl
 lemma intervalDensity_eq_div_of_lt {A : Set ℕ} {M N : ℕ} (h : M < N) :
     intervalDensity A M N = ((A ∩ Set.Ico M N).ncard : ℝ) / ((N - M : ℕ) : ℝ) := by
   simp [intervalDensity_def, h]
@@ -256,7 +256,7 @@ lemma intervalDensity_zero_left (A : Set ℕ) (L : ℕ) :
 noncomputable def upperBanachDensity (A : Set ℕ) : ℝ :=
   Filter.limsup (fun L : ℕ ↦ ⨆ M : ℕ, intervalDensity A M (M + L)) Filter.atTop
 lemma upperBanachDensity_def (A : Set ℕ) : upperBanachDensity A =
-    Filter.limsup (fun L : ℕ ↦ ⨆ M : ℕ, intervalDensity A M (M + L)) Filter.atTop := rfl
+    Filter.limsup (fun L : ℕ ↦ ⨆ M : ℕ, intervalDensity A M (M + L)) Filter.atTop := by rfl
 /-- Upper-boundedness guard for `⨆ M, intervalDensity A M (M + L)`. -/
 theorem bddAbove_range_intervalDensity (A : Set ℕ) (L : ℕ) :
     BddAbove (Set.range fun M : ℕ ↦ intervalDensity A M (M + L)) :=
@@ -309,7 +309,7 @@ noncomputable def finiteSchnirelmannDensity (N : ℕ) (A : Set ℕ) : ℝ :=
 lemma finiteSchnirelmannDensity_def (N : ℕ) (A : Set ℕ) :
     finiteSchnirelmannDensity N A = if hN : 0 < N then
       (Finset.Icc 1 N).inf' ⟨1, Finset.mem_Icc.mpr ⟨le_rfl, hN⟩⟩
-        (fun k ↦ (Dynamics.prefixCard A k : ℝ) / (k : ℝ)) else 0 := rfl
+        (fun k ↦ (Dynamics.prefixCard A k : ℝ) / (k : ℝ)) else 0 := by rfl
 @[simp, grind =]
 lemma finiteSchnirelmannDensity_zero (A : Set ℕ) : finiteSchnirelmannDensity 0 A = 0 := by
   simp [finiteSchnirelmannDensity_def]
@@ -368,10 +368,10 @@ theorem finiteSchnirelmannDensity_congr_inter_Iio {N : ℕ} {A B : Set ℕ}
 /-- Cyclic modular shift `{x < N | (x + t) % N ∈ A}` of `A` inside `[0, N)`. -/
 def shiftedModSet (N t : ℕ) (A : Set ℕ) : Set ℕ := {x : ℕ | x < N ∧ (x + t) % N ∈ A}
 lemma shiftedModSet_def (N t : ℕ) (A : Set ℕ) :
-    shiftedModSet N t A = {x : ℕ | x < N ∧ (x + t) % N ∈ A} := rfl
+    shiftedModSet N t A = {x : ℕ | x < N ∧ (x + t) % N ∈ A} := by rfl
 @[simp, grind =]
 lemma mem_shiftedModSet_iff {N t : ℕ} {A : Set ℕ} {x : ℕ} :
-    x ∈ shiftedModSet N t A ↔ x < N ∧ (x + t) % N ∈ A := Iff.rfl
+    x ∈ shiftedModSet N t A ↔ x < N ∧ (x + t) % N ∈ A := by exact Iff.rfl
 
 private lemma prefixCard_add_of_congr (a r : ℕ) (S A B : Set ℕ)
     (h1 : ∀ x < a, x ∈ S ↔ x ∈ A) (h2 : ∀ z < r, a + z ∈ S ↔ z ∈ B) :
@@ -469,7 +469,7 @@ theorem exists_shift_le_finiteSchnirelmannDensity {N : ℕ} (hN : 0 < N) {A : Se
 by `N₁`. -/
 def concatSet (N₁ : ℕ) (A B : Set ℕ) : Set ℕ := (A ∩ Set.Iio N₁) ∪ (· + N₁) '' B
 lemma concatSet_def (N₁ : ℕ) (A B : Set ℕ) :
-    concatSet N₁ A B = (A ∩ Set.Iio N₁) ∪ (· + N₁) '' B := rfl
+    concatSet N₁ A B = (A ∩ Set.Iio N₁) ∪ (· + N₁) '' B := by rfl
 @[simp, grind =]
 lemma mem_concatSet_iff {N₁ : ℕ} {A B : Set ℕ} {x : ℕ} :
     x ∈ concatSet N₁ A B ↔ (x ∈ A ∧ x < N₁) ∨ (N₁ ≤ x ∧ x - N₁ ∈ B) := by
@@ -526,7 +526,7 @@ theorem le_finiteSchnirelmannDensity_concatSet {N₁ N₂ : ℕ} {A B : Set ℕ}
 /-- Cumulative length `∑ i ∈ Finset.range k, len i` of the first `k` blocks. -/
 def prefixLen (len : ℕ → ℕ) (k : ℕ) : ℕ := ∑ i ∈ Finset.range k, len i
 lemma prefixLen_def (len : ℕ → ℕ) (k : ℕ) :
-    prefixLen len k = ∑ i ∈ Finset.range k, len i := rfl
+    prefixLen len k = ∑ i ∈ Finset.range k, len i := by rfl
 @[simp, grind =]
 lemma prefixLen_zero (len : ℕ → ℕ) : prefixLen len 0 = 0 := by simp [prefixLen_def]
 @[simp, grind =]
@@ -544,7 +544,7 @@ lemma tendsto_prefixLen_atTop {len : ℕ → ℕ} (hlen : ∀ i, 0 < len i) :
 def concatBlocks (len : ℕ → ℕ) (block : ℕ → Set ℕ) : Set ℕ :=
   ⋃ i : ℕ, (· + prefixLen len i) '' (block i ∩ Set.Iio (len i))
 lemma concatBlocks_def (len : ℕ → ℕ) (block : ℕ → Set ℕ) :
-    concatBlocks len block = ⋃ i : ℕ, (· + prefixLen len i) '' (block i ∩ Set.Iio (len i)) := rfl
+    concatBlocks len block = ⋃ i : ℕ, (· + prefixLen len i) '' (block i ∩ Set.Iio (len i)) := by rfl
 @[simp, grind =]
 lemma mem_concatBlocks_iff {len : ℕ → ℕ} {block : ℕ → Set ℕ} {x : ℕ} :
     x ∈ concatBlocks len block ↔ ∃ i : ℕ, prefixLen len i ≤ x ∧ x - prefixLen len i < len i ∧
@@ -670,10 +670,10 @@ section WordsAndShifts
 /-- Support `{i < w.length | w[i] = true}` of a binary word `w : List Bool`. -/
 def wordSupport (w : List Bool) : Set ℕ := {i : ℕ | ∃ hi : i < w.length, w[i] = true}
 lemma wordSupport_def (w : List Bool) :
-    wordSupport w = {i : ℕ | ∃ hi : i < w.length, w[i] = true} := rfl
+    wordSupport w = {i : ℕ | ∃ hi : i < w.length, w[i] = true} := by rfl
 @[simp, grind =]
 lemma mem_wordSupport_iff {w : List Bool} {i : ℕ} :
-    i ∈ wordSupport w ↔ ∃ hi : i < w.length, w[i] = true := Iff.rfl
+    i ∈ wordSupport w ↔ ∃ hi : i < w.length, w[i] = true := by exact Iff.rfl
 @[simp, grind =]
 lemma wordSupport_nil : wordSupport [] = ∅ := by ext i; simp
 @[simp, grind =]
@@ -712,19 +712,19 @@ lemma exists_word_wordSupport_eq (S : Set ℕ) (N : ℕ) :
 /-- Existence of a modular shift `t < N` placing `(t + p) % N ∈ A` for every `p ∈ P`. -/
 def HasModShift (N : ℕ) (P A : Set ℕ) : Prop := ∃ t : ℕ, t < N ∧ ∀ p ∈ P, (t + p) % N ∈ A
 lemma hasModShift_def (N : ℕ) (P A : Set ℕ) :
-    HasModShift N P A = (∃ t : ℕ, t < N ∧ ∀ p ∈ P, (t + p) % N ∈ A) := rfl
+    HasModShift N P A = (∃ t : ℕ, t < N ∧ ∀ p ∈ P, (t + p) % N ∈ A) := by rfl
 @[simp, grind =]
 lemma hasModShift_iff {N : ℕ} {P A : Set ℕ} :
-    HasModShift N P A ↔ ∃ t : ℕ, t < N ∧ ∀ p ∈ P, (t + p) % N ∈ A := Iff.rfl
+    HasModShift N P A ↔ ∃ t : ℕ, t < N ∧ ∀ p ∈ P, (t + p) % N ∈ A := by exact Iff.rfl
 
 /-- Existence of an integer shift `t : ℤ` placing `t + p ∈ S` (as natural numbers) for every
 `p ∈ P`. -/
 def HasIntShift (P S : Set ℕ) : Prop := ∃ t : ℤ, ∀ p ∈ P, ∃ y ∈ S, (y : ℤ) = t + (p : ℤ)
 lemma hasIntShift_def (P S : Set ℕ) :
-    HasIntShift P S = (∃ t : ℤ, ∀ p ∈ P, ∃ y ∈ S, (y : ℤ) = t + (p : ℤ)) := rfl
+    HasIntShift P S = (∃ t : ℤ, ∀ p ∈ P, ∃ y ∈ S, (y : ℤ) = t + (p : ℤ)) := by rfl
 @[simp, grind =]
 lemma hasIntShift_iff {P S : Set ℕ} :
-    HasIntShift P S ↔ ∃ t : ℤ, ∀ p ∈ P, ∃ y ∈ S, (y : ℤ) = t + (p : ℤ) := Iff.rfl
+    HasIntShift P S ↔ ∃ t : ℤ, ∀ p ∈ P, ∃ y ∈ S, (y : ℤ) = t + (p : ℤ) := by exact Iff.rfl
 
 /-- Modular shift containment is invariant under cyclic shifting `shiftedModSet N s A`. -/
 theorem hasModShift_shiftedModSet_iff (N s : ℕ) (P A : Set ℕ) :
@@ -783,7 +783,7 @@ section SubsetsOfCeilCard
 noncomputable def subsetsOfCeilCard (N : ℕ) (α : ℝ) : Finset (Finset ℕ) :=
   (Finset.Icc 1 N).powersetCard (Nat.ceil α)
 lemma subsetsOfCeilCard_def (N : ℕ) (α : ℝ) :
-    subsetsOfCeilCard N α = (Finset.Icc 1 N).powersetCard (Nat.ceil α) := rfl
+    subsetsOfCeilCard N α = (Finset.Icc 1 N).powersetCard (Nat.ceil α) := by rfl
 @[simp, grind =]
 lemma mem_subsetsOfCeilCard_iff {N : ℕ} {α : ℝ} {B : Finset ℕ} :
     B ∈ subsetsOfCeilCard N α ↔ B ⊆ Finset.Icc 1 N ∧ B.card = Nat.ceil α :=
@@ -817,7 +817,7 @@ noncomputable def maxSumsetMinSize (k N : ℕ) (A : Finset ℕ) : ℕ :=
     (∀ i, B i ⊆ Finset.Icc 1 N) ∧ (∑ i : Fin k, B i) ⊆ A ∧ ∀ i, m ≤ (B i).card} else 0
 lemma maxSumsetMinSize_def (k N : ℕ) (A : Finset ℕ) : maxSumsetMinSize k N A =
     if 1 ≤ k then sSup {m : ℕ | ∃ B : Fin k → Finset ℕ,
-      (∀ i, B i ⊆ Finset.Icc 1 N) ∧ (∑ i : Fin k, B i) ⊆ A ∧ ∀ i, m ≤ (B i).card} else 0 := rfl
+      (∀ i, B i ⊆ Finset.Icc 1 N) ∧ (∑ i : Fin k, B i) ⊆ A ∧ ∀ i, m ≤ (B i).card} else 0 := by rfl
 @[simp, grind =]
 lemma maxSumsetMinSize_zero_left (N : ℕ) (A : Finset ℕ) : maxSumsetMinSize 0 N A = 0 := by
   simp [maxSumsetMinSize_def]
@@ -865,7 +865,7 @@ noncomputable def phiK (k : ℕ) (δ : ℝ) (N : ℕ) : ℕ :=
     δ * (N : ℝ) ≤ (A.card : ℝ) ∧ maxSumsetMinSize k N A = m} else 0
 lemma phiK_def (k : ℕ) (δ : ℝ) (N : ℕ) : phiK k δ N =
     if 1 ≤ k ∧ δ ≤ 1 then sInf {m : ℕ | ∃ A ⊆ Finset.Icc 1 N,
-      δ * (N : ℝ) ≤ (A.card : ℝ) ∧ maxSumsetMinSize k N A = m} else 0 := rfl
+      δ * (N : ℝ) ≤ (A.card : ℝ) ∧ maxSumsetMinSize k N A = m} else 0 := by rfl
 @[simp, grind =]
 lemma phiK_zero_left (δ : ℝ) (N : ℕ) : phiK 0 δ N = 0 := by simp [phiK_def]
 private lemma phiK_Icc_mem (k N : ℕ) {δ : ℝ} (hδ : δ ≤ 1) :
@@ -900,7 +900,7 @@ theorem phiK_mono_delta {k N : ℕ} {δ₁ δ₂ : ℝ} (h12 : δ₁ ≤ δ₂) 
       A hAsub ((mul_le_mul_of_nonneg_right h12 (Nat.cast_nonneg N)).trans hAcard)
 /-- Two-summand sumset growth function `ϕ_δ(N) = ϕ_2(δ, N)`. -/
 noncomputable def phi (δ : ℝ) (N : ℕ) : ℕ := phiK 2 δ N
-lemma phi_def (δ : ℝ) (N : ℕ) : phi δ N = phiK 2 δ N := rfl
+lemma phi_def (δ : ℝ) (N : ℕ) : phi δ N = phiK 2 δ N := by rfl
 @[simp, grind =]
 lemma phi_zero (δ : ℝ) : phi δ 0 = 0 := by rw [phi_def, phiK_zero_right]
 /-- Upper bound `phi δ N ≤ N`. -/
@@ -943,42 +943,45 @@ lemma infiniteDensityQuestion_def (δ : ℝ) : InfiniteDensityQuestion δ =
       ∀ A : Set ℕ, A ⊆ Set.Ici 1 → δ ≤ ProbabilityTheory.lowerAsymptoticDensity A →
         ∃ B C : Set ℕ, B ⊆ Set.Ici 1 ∧ C ⊆ Set.Ici 1 ∧ (B : Set ℕ) + (C : Set ℕ) ⊆ A ∧
           ∀ᶠ N : ℕ in Filter.atTop,
-            H N ≤ min (Dynamics.prefixCardIcc B N) (Dynamics.prefixCardIcc C N)) := rfl
+            H N ≤ min (Dynamics.prefixCardIcc B N) (Dynamics.prefixCardIcc C N)) := by rfl
 @[simp, grind =]
 lemma infiniteDensityQuestion_iff {δ : ℝ} : InfiniteDensityQuestion δ ↔
     ∃ H : ℕ → ℕ, Monotone H ∧ Filter.Tendsto H Filter.atTop Filter.atTop ∧
       ∀ A : Set ℕ, A ⊆ Set.Ici 1 → δ ≤ ProbabilityTheory.lowerAsymptoticDensity A →
         ∃ B C : Set ℕ, B ⊆ Set.Ici 1 ∧ C ⊆ Set.Ici 1 ∧ (B : Set ℕ) + (C : Set ℕ) ⊆ A ∧
           ∀ᶠ N : ℕ in Filter.atTop,
-            H N ≤ min (Dynamics.prefixCardIcc B N) (Dynamics.prefixCardIcc C N) := Iff.rfl
+            H N ≤ min (Dynamics.prefixCardIcc B N) (Dynamics.prefixCardIcc C N) := by exact Iff.rfl
 /-- Lower-rate part of the Kra–Moreira–Richter–Robertson finite sumset growth conjecture in
 `EReal`: `0 < liminf_{N → ∞} (ϕ_δ(N) / log N)`. -/
 def FiniteGrowthRateConjLower (δ : ℝ) : Prop := (0 : EReal) <
   Filter.liminf (fun N : ℕ ↦ (((phi δ N : ℝ) / Real.log (N : ℝ) : ℝ) : EReal)) Filter.atTop
 lemma finiteGrowthRateConjLower_def (δ : ℝ) : FiniteGrowthRateConjLower δ = ((0 : EReal) <
-  Filter.liminf (fun N : ℕ ↦ (((phi δ N : ℝ) / Real.log (N : ℝ) : ℝ) : EReal)) Filter.atTop) := rfl
+    Filter.liminf (fun N : ℕ ↦ (((phi δ N : ℝ) / Real.log (N : ℝ) : ℝ) : EReal))
+      Filter.atTop) := by rfl
 @[simp, grind =]
 lemma finiteGrowthRateConjLower_iff {δ : ℝ} : FiniteGrowthRateConjLower δ ↔ (0 : EReal) <
   Filter.liminf (fun N : ℕ ↦ (((phi δ N : ℝ) / Real.log (N : ℝ) : ℝ) : EReal))
-    Filter.atTop := Iff.rfl
+    Filter.atTop := by exact Iff.rfl
 /-- Upper-rate part of the Kra–Moreira–Richter–Robertson finite sumset growth conjecture in
 `EReal`: `limsup_{N → ∞} (ϕ_δ(N) / log N) < ∞`. -/
 def FiniteGrowthRateConjUpper (δ : ℝ) : Prop := Filter.limsup
   (fun N : ℕ ↦ (((phi δ N : ℝ) / Real.log (N : ℝ) : ℝ) : EReal)) Filter.atTop < (⊤ : EReal)
 lemma finiteGrowthRateConjUpper_def (δ : ℝ) : FiniteGrowthRateConjUpper δ = (Filter.limsup
-  (fun N : ℕ ↦ (((phi δ N : ℝ) / Real.log (N : ℝ) : ℝ) : EReal)) Filter.atTop < (⊤ : EReal)) := rfl
+    (fun N : ℕ ↦ (((phi δ N : ℝ) / Real.log (N : ℝ) : ℝ) : EReal)) Filter.atTop <
+      (⊤ : EReal)) := by rfl
 @[simp, grind =]
 lemma finiteGrowthRateConjUpper_iff {δ : ℝ} : FiniteGrowthRateConjUpper δ ↔ Filter.limsup
   (fun N : ℕ ↦ (((phi δ N : ℝ) / Real.log (N : ℝ) : ℝ) : EReal))
-    Filter.atTop < (⊤ : EReal) := Iff.rfl
+    Filter.atTop < (⊤ : EReal) := by exact Iff.rfl
 /-- Full Kra–Moreira–Richter–Robertson finite sumset growth conjecture at density `δ`. -/
 def FiniteGrowthRateConj (δ : ℝ) : Prop :=
   FiniteGrowthRateConjLower δ ∧ FiniteGrowthRateConjUpper δ
 lemma finiteGrowthRateConj_def (δ : ℝ) :
-    FiniteGrowthRateConj δ = (FiniteGrowthRateConjLower δ ∧ FiniteGrowthRateConjUpper δ) := rfl
-@[simp, grind =]
+    FiniteGrowthRateConj δ = (FiniteGrowthRateConjLower δ ∧ FiniteGrowthRateConjUpper δ) := by rfl
+@[grind =]
 lemma finiteGrowthRateConj_iff {δ : ℝ} :
-    FiniteGrowthRateConj δ ↔ FiniteGrowthRateConjLower δ ∧ FiniteGrowthRateConjUpper δ := Iff.rfl
+    FiniteGrowthRateConj δ ↔ FiniteGrowthRateConjLower δ ∧ FiniteGrowthRateConjUpper δ := by
+  exact Iff.rfl
 /-- Strong cofinite/max version of the infinite sumset density problem for growth rate `H`. -/
 def StrongInfiniteDensityQuestion (H : ℕ → ℕ) : Prop :=
   ∃ A : Set ℕ, A ⊆ Set.Ici 1 ∧ ProbabilityTheory.lowerAsymptoticDensity A = 1 ∧
@@ -989,13 +992,13 @@ lemma strongInfiniteDensityQuestion_def (H : ℕ → ℕ) : StrongInfiniteDensit
     (∃ A : Set ℕ, A ⊆ Set.Ici 1 ∧ ProbabilityTheory.lowerAsymptoticDensity A = 1 ∧
       ∀ B C : Set ℕ, B ⊆ Set.Ici 1 → C ⊆ Set.Ici 1 → B.Infinite → C.Infinite →
         (B : Set ℕ) + (C : Set ℕ) ⊆ A → ∀ᶠ N : ℕ in Filter.atTop,
-          max (Dynamics.prefixCardIcc B N) (Dynamics.prefixCardIcc C N) < H N) := rfl
+          max (Dynamics.prefixCardIcc B N) (Dynamics.prefixCardIcc C N) < H N) := by rfl
 @[simp, grind =]
 lemma strongInfiniteDensityQuestion_iff {H : ℕ → ℕ} : StrongInfiniteDensityQuestion H ↔
     ∃ A : Set ℕ, A ⊆ Set.Ici 1 ∧ ProbabilityTheory.lowerAsymptoticDensity A = 1 ∧
       ∀ B C : Set ℕ, B ⊆ Set.Ici 1 → C ⊆ Set.Ici 1 → B.Infinite → C.Infinite →
         (B : Set ℕ) + (C : Set ℕ) ⊆ A → ∀ᶠ N : ℕ in Filter.atTop,
-          max (Dynamics.prefixCardIcc B N) (Dynamics.prefixCardIcc C N) < H N := Iff.rfl
+          max (Dynamics.prefixCardIcc B N) (Dynamics.prefixCardIcc C N) < H N := by exact Iff.rfl
 /-- Strong cofinite/max version of the infinite sumset 2-coloring problem for growth rate `H`. -/
 def StrongInfiniteColoringQuestion (H : ℕ → ℕ) : Prop :=
   ∃ c : ℕ → Bool, ∀ B C : Set ℕ, B ⊆ Set.Ici 1 → C ⊆ Set.Ici 1 → B.Infinite → C.Infinite →
@@ -1006,12 +1009,12 @@ lemma strongInfiniteColoringQuestion_def (H : ℕ → ℕ) : StrongInfiniteColor
     (∃ c : ℕ → Bool, ∀ B C : Set ℕ, B ⊆ Set.Ici 1 → C ⊆ Set.Ici 1 → B.Infinite → C.Infinite →
       (∃ k : Bool, ∀ x ∈ (B : Set ℕ) + (C : Set ℕ), c x = k) →
       ∀ᶠ N : ℕ in Filter.atTop,
-        max (Dynamics.prefixCardIcc B N) (Dynamics.prefixCardIcc C N) < H N) := rfl
+        max (Dynamics.prefixCardIcc B N) (Dynamics.prefixCardIcc C N) < H N) := by rfl
 @[simp, grind =]
 lemma strongInfiniteColoringQuestion_iff {H : ℕ → ℕ} : StrongInfiniteColoringQuestion H ↔
     ∃ c : ℕ → Bool, ∀ B C : Set ℕ, B ⊆ Set.Ici 1 → C ⊆ Set.Ici 1 → B.Infinite → C.Infinite →
       (∃ k : Bool, ∀ x ∈ (B : Set ℕ) + (C : Set ℕ), c x = k) →
       ∀ᶠ N : ℕ in Filter.atTop,
-        max (Dynamics.prefixCardIcc B N) (Dynamics.prefixCardIcc C N) < H N := Iff.rfl
+        max (Dynamics.prefixCardIcc B N) (Dynamics.prefixCardIcc C N) < H N := by exact Iff.rfl
 end QuestionsAndConjectures
 end Papers.arxiv_2606_07310

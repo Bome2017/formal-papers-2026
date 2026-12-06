@@ -537,7 +537,7 @@ theorem ac_complete {E : Type*} [Finite E] {Γ : Set (Formula E)} {φ : Formula 
   · by_cases hS : ∀ p : DisjointPair E, v p = true → v p.swap = true
     · by_cases hW : ∀ p q : DisjointPair E, q.dominates p → v p = true → v q = true
       · let Sv : ApartnessSeparoid E :=
-          { apart := fun p ↦ v p = true
+          { apartSet := {p | v p = true}
             symm := fun p hp ↦ hS p hp
             subsumption := fun {q p} hp hqp ↦ hW p q hqp hp
             vacuous_left := fun B ↦ hT _ (DisjointPair.isVacuous_iff.mpr (Or.inl rfl)) }
@@ -606,7 +606,7 @@ theorem entailsSep_finset_iff_decidable {E : Type*}
   constructor
   · intro h v hv hΓ
     let Sv : ApartnessSeparoid E :=
-      { apart := fun p ↦ v p = true
+      { apartSet := {p | v p = true}
         symm := fun p hp ↦ hv.2.1 p hp
         subsumption := fun {q p} hp hqp ↦ hv.2.2 p q hqp hp
         vacuous_left := fun B ↦ hv.1 _ (DisjointPair.isVacuous_iff.mpr (Or.inl rfl)) }
@@ -680,8 +680,11 @@ theorem satisfiable_map_iff {E E' : Type*} (f : E ↪ E') (φ : Formula E) :
   constructor
   · rintro ⟨S', hS'⟩
     let S : ApartnessSeparoid E :=
-      { apart := fun p ↦ S'.apart (p.map f)
-        symm := fun p hp ↦ by rw [← DisjointPair.map_swap]; exact S'.symm _ hp
+      { apartSet := {p | S'.apart (p.map f)}
+        symm := fun p hp ↦ by
+          change S'.apart (p.swap.map f)
+          rw [← DisjointPair.map_swap]
+          exact S'.symm _ hp
         subsumption := fun {p q} hq hpq ↦ S'.subsumption hq (DisjointPair.dominates_mk
           (by rw [DisjointPair.map_left, DisjointPair.map_left]
               exact Finset.map_subset_map.mpr (DisjointPair.dominates_left hpq))
@@ -797,11 +800,22 @@ inductive FormulaScheme (E : Type*) where
   | or (φ ψ : FormulaScheme E)
   | imp (φ ψ : FormulaScheme E)
 
-/-- Grade of the formulas derived by a formula scheme: `1` for atoms, `2` for compound schemas
-(including formula metavariables ranging over `𝓛_E`). -/
-def FormulaScheme.grade {E : Type*} : FormulaScheme E → Grade
+/-- Grade of a closed formula in `𝓛_E`: `1` for atoms, `2` for compound formulas. -/
+def Formula.grade {E : Type*} : Formula E → Grade
   | .atom _ => .atom
   | _ => .compound
+
+/-- Set of grades `concl(S)` of formulas derivable by instantiating a formula scheme: `{1}` for
+atom schemes, `{1, 2}` for formula metavariables ranging over all of `𝓛_E`, `{φ.grade}` for
+closed formulas, and `{2}` for compound connective schemes. -/
+def FormulaScheme.grades {E : Type*} : FormulaScheme E → Set Grade
+  | .atom _ => {.atom}
+  | .metaVar _ => {.atom, .compound}
+  | .closed φ => {φ.grade}
+  | .neg _ => {.compound}
+  | .and _ _ => {.compound}
+  | .or _ _ => {.compound}
+  | .imp _ _ => {.compound}
 
 /-- Side conditions permitted in a schematic calculus presentation, recording which grade of
 objects they constrain. -/
@@ -836,12 +850,24 @@ def AtomScheme.exh {E : Type*} : (g : Grade) → AtomScheme E → Set (ClosedObj
   | g, .metaPair A B => A.exh g ∪ B.exh g
   | _, .closed _ => ∅
 
+/-- Closed objects of grade `g` displayed inside a closed formula `φ : Formula E`. -/
+def Formula.exh {E : Type*} : (g : Grade) → Formula E → Set (ClosedObj E g)
+  | .atom, .atom p => {p}
+  | _, .atom _ => ∅
+  | .compound, .neg φ => {Formula.neg φ} ∪ φ.exh .compound
+  | g, .neg φ => φ.exh g
+  | .compound, .and φ ψ => {Formula.and φ ψ} ∪ φ.exh .compound ∪ ψ.exh .compound
+  | g, .and φ ψ => φ.exh g ∪ ψ.exh g
+  | .compound, .or φ ψ => {Formula.or φ ψ} ∪ φ.exh .compound ∪ ψ.exh .compound
+  | g, .or φ ψ => φ.exh g ∪ ψ.exh g
+  | .compound, .imp φ ψ => {Formula.imp φ ψ} ∪ φ.exh .compound ∪ ψ.exh .compound
+  | g, .imp φ ψ => φ.exh g ∪ ψ.exh g
+
 /-- Closed objects of grade `g` displayed inside a `FormulaScheme`. -/
 def FormulaScheme.exh {E : Type*} : (g : Grade) → FormulaScheme E → Set (ClosedObj E g)
   | g, .atom a => a.exh g
   | _, .metaVar _ => ∅
-  | .compound, .closed φ => {φ}
-  | _, .closed _ => ∅
+  | g, .closed φ => φ.exh g
   | g, .neg φ => φ.exh g
   | g, .and φ ψ => φ.exh g ∪ ψ.exh g
   | g, .or φ ψ => φ.exh g ∪ ψ.exh g
@@ -868,7 +894,7 @@ structure RuleScheme (E : Type*) where
 
 /-- Grades `concl(S)` of formulas derived by a rule scheme `S` (Definition 7.1). -/
 def RuleScheme.conclGrades {E : Type*} (S : RuleScheme E) : Set Grade :=
-  {S.concl.grade}
+  S.concl.grades
 
 /-- Closed objects `exh_g(S)` of grade `g` occurring as displayed constants in `S`
 (Definition 7.1). -/
@@ -933,6 +959,15 @@ def acPresentation (E : Type*) : Presentation E :=
     { name := "OrE", premises := [],
       concl := (φ.imp χ).imp ((ψ.imp χ).imp ((φ.or ψ).imp χ)), sideConds := [] } ]
 
+/-- For rules with an unrestricted formula-metavariable conclusion such as `MP`, `concl(MP)` is
+`{1, 2}` (both atoms and compound formulas). -/
+theorem mp_conclGrades (E : Type*) :
+    ({ name := "MP",
+       premises := [(FormulaScheme.metaVar 0).imp (.metaVar 1), .metaVar 0],
+       concl := FormulaScheme.metaVar 1, sideConds := [] } : RuleScheme E).conclGrades =
+      {.atom, .compound} := by
+  simp [RuleScheme.conclGrades, FormulaScheme.grades]
+
 /-- **Proposition 7.2 (`prop:disciplineholds`)**: the presentation of `AC_E` in Definition 5.5,
 together with the positive sequent rules of Definition 5.1, is stratified. -/
 theorem acPresentation_isStratified (E : Type*) : (acPresentation E).IsStratified := by
@@ -941,8 +976,9 @@ theorem acPresentation_isStratified (E : Type*) : (acPresentation E).IsStratifie
   rcases hS with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl <;>
     refine ⟨?_, ?_⟩ <;>
-    simp [RuleScheme.conclGrades, RuleScheme.exh, FormulaScheme.grade, SideCond.constrainedGrades,
-      FormulaScheme.exh, AtomScheme.exh, SetTerm.exh, SideCond.exh, Grade.toNat]
+    simp [RuleScheme.conclGrades, RuleScheme.exh, FormulaScheme.grades,
+      SideCond.constrainedGrades, FormulaScheme.exh, AtomScheme.exh,
+      SetTerm.exh, SideCond.exh, Grade.toNat]
 
 /-- Non-triviality witness for Definition 7.1: a rule displaying a closed atom constant in its
 conclusion violates `(D3)` and is not stratified. -/
@@ -965,6 +1001,17 @@ theorem sameGradeSideCond_not_isStratified {E : Type*} (P : DisjointPair E → P
   rintro ⟨hD2, _⟩
   have hlt := hD2 _ (List.mem_singleton_self _) Grade.atom (Set.mem_singleton Grade.atom)
     Grade.atom (Set.mem_singleton Grade.atom)
+  simp [Grade.toNat] at hlt
+
+/-- Non-triviality witness for `(D2)` on formula-metavariable conclusions: because `concl(S)`
+includes grade `1` (atoms) when the conclusion is a formula metavariable, a grade-`1` side
+condition violates `(D2)`. -/
+theorem metaVarConcl_atomSideCond_not_isStratified {E : Type*} (P : DisjointPair E → Prop) :
+    ¬ (RuleScheme.mk "unstratifiedMP" [] (FormulaScheme.metaVar 0)
+        [SideCond.atomCond (.metaPair (.metaVar 0) (.metaVar 1)) P]).IsStratified := by
+  rintro ⟨hD2, _⟩
+  have hlt := hD2 _ (List.mem_singleton_self _) Grade.atom (Set.mem_singleton Grade.atom)
+    Grade.atom (by simp [RuleScheme.conclGrades, FormulaScheme.grades])
   simp [Grade.toNat] at hlt
 
 /-- **Theorem 7.3 (Conservativity: the Boolean stratum is inert, `thm:conservativity`)**:
@@ -995,5 +1042,38 @@ theorem no_boolean_forcing {E : Type*} [Finite E] (Γ : Set (DisjointPair E)) (p
   refine ⟨hcons.trans hsub, ?_⟩
   have := Set.ext_iff.mp hshad p
   simpa only [Set.mem_ofPred_eq] using this
+
+attribute [nolint defsWithUnderscore]
+  AtomScheme.exh
+  ClosedObj
+  Formula.exh
+  Formula.grade
+  FormulaScheme.exh
+  FormulaScheme.grades
+  Grade.toNat
+  Presentation
+  Presentation.IsStratified
+  RuleScheme.IsStratified
+  RuleScheme.concl
+  RuleScheme.conclGrades
+  RuleScheme.exh
+  RuleScheme.name
+  RuleScheme.premises
+  RuleScheme.sideConds
+  SC0
+  SC0Deriv.IsLeaf
+  SC0Deriv.IsNormalForm
+  SC0Deriv.IsPreSub
+  SC0Deriv.height
+  SetTerm.exh
+  SideCond.constrainedGrades
+  SideCond.exh
+  acPresentation
+  decidableACProvableFinset
+  decidableEntailsGeoFinset
+  decidableEntailsSepFinset
+  instDecidableEqGrade
+  instDecidablePredForallDisjointPairBoolIsApartnessValuationOfFintypeOfDecidableEq
+  isApartnessValuation
 
 end Papers.arxiv_2606_12676

@@ -92,17 +92,17 @@ equation for `A`.
 ## Source correspondence
 
 In `main.tex` (`arXiv:2605.03070v1`):
-- Section 4 (`\label{16}`–`\label{17}`): `firstConjugateOp`, `integral_firstConjugateOp_eq`.
-- Section 5 (`\label{18}`–`\label{30}`): `heavisideStep`, `firstConjugateKernel`,
+- Section 4 (Eqs. (16)–(17)): `firstConjugateOp`, `integral_firstConjugateOp_eq`.
+- Section 5 (Eqs. (18)–(30)): `heavisideStep`, `firstConjugateKernel`,
   `firstConjugateSolution`, `hasDerivAt_firstConjugateSolution`,
   `firstConjugateOp_firstConjugateSolution_eq`, `firstConjugateOp_firstConjugateKernel_eq_zero`.
-- Section 6 (`\label{31}`–`\label{34}`): `firstMainRelation`,
+- Section 6 (Eqs. (31)–(34)): `firstMainRelation`,
   `boundaryValueAtIR_of_isAxialRescaledBVP`.
-- Section 7 (`\label{67}`–`\label{86}`): `secondConjugateOp`, `secondConjugateKernel`,
+- Section 7 (Eqs. (67)–(86)): `secondConjugateOp`, `secondConjugateKernel`,
   `secondConjugateSolution`, `hasDerivAt_secondConjugateSolution`,
   `secondConjugateOp_secondConjugateSolution_eq`,
   `secondConjugateOp_secondConjugateKernel_eq_zero`.
-- Section 8 (`\label{37}`–`\label{39}`): `secondMainRelation`,
+- Section 8 (Eqs. (37)–(39)): `secondMainRelation`,
   `derivWithin_zero_at_left_of_isAxialRescaledBVP`,
   `derivWithin_zero_at_right_of_isAxialRescaledBVP`,
   `volterraFredholmEquation_of_isAxialRescaledBVP`.
@@ -132,6 +132,7 @@ open scoped Topology ContDiff
 
 /-- Symmetric Heaviside step function taking values `1` on `(0, ∞)`, `1 / 2` at `0`, and `0` on
 `(-∞, 0)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def heavisideStep (x : ℝ) : ℝ :=
   if 0 < x then 1 else if x = 0 then 1 / 2 else 0
 
@@ -167,6 +168,7 @@ theorem heavisideStep_neg {x : ℝ} (hx : x < 0) : heavisideStep x = 0 := by
 
 /-- First formal conjugate differential operator $B \mapsto z B''(z) + 3 B'(z)$ associated with
 $A \mapsto z A''(z) - A'(z)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def firstConjugateOp (B : ℝ → ℝ) (z : ℝ) : ℝ :=
   z * deriv (deriv B) z + 3 * deriv B z
 
@@ -252,6 +254,7 @@ theorem integral_firstConjugateOp_eq_of_zero_left {z₀ : ℝ} (hz₀ : 0 < z₀
 /-! ### 3. First Fundamental Solution and Variation of Constants -/
 
 /-- Fundamental kernel $\theta(z - t) \frac{z^2 - t^2}{2 z^2}$ for the first conjugate operator. -/
+@[nolint defsWithUnderscore]
 noncomputable def firstConjugateKernel (z t : ℝ) : ℝ :=
   heavisideStep (z - t) * ((z ^ 2 - t ^ 2) / (2 * z ^ 2))
 
@@ -324,6 +327,7 @@ theorem firstConjugateOp_firstConjugateKernel_eq_zero {z t : ℝ} (hz : 0 < z) (
 /-- Variation-of-constants solution
 $C_2 - \frac{C_1}{2 z^2} + \int_0^z \frac{z^2 - t^2}{2 z^2} h(t) \, dt$
 to the inhomogeneous first conjugate differential equation. -/
+@[nolint defsWithUnderscore]
 noncomputable def firstConjugateSolution (C₁ C₂ : ℝ) (h : ℝ → ℝ) (z : ℝ) : ℝ :=
   C₂ - C₁ / (2 * z ^ 2) + ∫ t in (0 : ℝ)..z, ((z ^ 2 - t ^ 2) / (2 * z ^ 2)) * h t
 
@@ -647,6 +651,7 @@ theorem boundaryValueAtIR_of_isAxialRescaledBVP {q g₅ m_q σ a z₀ : ℝ} (hz
 /-! ### 5. Second Conjugate Operator and Fundamental Solution -/
 
 /-- Second formal conjugate differential operator $B \mapsto z B''(z) + 2 B'(z)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def secondConjugateOp (B : ℝ → ℝ) (z : ℝ) : ℝ :=
   z * deriv (deriv B) z + 2 * deriv B z
 
@@ -661,6 +666,7 @@ theorem secondConjugateOp_apply (B : ℝ → ℝ) (z : ℝ) :
 
 /-- Fundamental kernel $\theta(z - t) \left(1 - \frac{t}{z}\right)$ for the second conjugate
 operator. -/
+@[nolint defsWithUnderscore]
 noncomputable def secondConjugateKernel (z t : ℝ) : ℝ :=
   heavisideStep (z - t) * (1 - t / z)
 
@@ -730,6 +736,7 @@ theorem secondConjugateOp_secondConjugateKernel_eq_zero {z t : ℝ} (hz : 0 < z)
 /-- Variation-of-constants solution
 $C_2 - \frac{C_1}{z} + \int_0^z \left(1 - \frac{t}{z}\right) h(t) \, dt$
 to the inhomogeneous second conjugate differential equation. -/
+@[nolint defsWithUnderscore]
 noncomputable def secondConjugateSolution (C₁ C₂ : ℝ) (h : ℝ → ℝ) (z : ℝ) : ℝ :=
   C₂ - C₁ / z + ∫ t in (0 : ℝ)..z, (1 - t / z) * h t
 

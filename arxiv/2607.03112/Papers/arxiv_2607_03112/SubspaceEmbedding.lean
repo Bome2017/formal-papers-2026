@@ -33,9 +33,9 @@ This module formalizes the randomized linear algebra preliminaries from Section 
 Ebbens, Lu, and Munteanu (*Dimension Reduction for Curves: Simplified and Generalized*,
 arXiv:2607.03112), specifically:
 
-- Theorem 2.1 (`\label{thm:SE}`, Woodruff 2014): oblivious `ε`-subspace embeddings for
+- Theorem 2 (`main.tex:263-271`, Woodruff 2014): oblivious `ε`-subspace embeddings for
   `k`-dimensional subspaces with target dimension `O(ε⁻² (k + log(1 / δ)))`.
-- Theorem 2.2 (`\label{thm:kSE}`, Mai et al. 2023): oblivious `k`-sparse `ε`-subspace
+- Theorem 3 (`main.tex:278-286`, Mai et al. 2023): oblivious `k`-sparse `ε`-subspace
   embeddings for `A ∈ ℝ^{d × N}` on `Ψ_k = {x ∈ ℝ^N | ‖x‖₀ ≤ k}` with target dimension
   `O(ε⁻² k log(N / (δ k)))`.
 - A general subspace-family oblivious embedding theorem (`prob_rademacherLinPMF_subspaceFamily`)
@@ -58,8 +58,8 @@ volumetric covering bounds (`Cslib.Metric.internalCoveringNumber_closedBall_toNa
 
 * `Papers.arxiv_2607_03112.prob_rademacherLinPMF_subspaceFamily`: simultaneous `(1 ± ε)`
   embedding of a finite family of `≤ k`-dimensional subspaces.
-* `Papers.arxiv_2607_03112.subspaceEmbedding_woodruff`: Theorem 2.1.
-* `Papers.arxiv_2607_03112.kSparseSubspaceEmbedding`: Theorem 2.2.
+* `Papers.arxiv_2607_03112.subspaceEmbedding_woodruff`: Theorem 2.
+* `Papers.arxiv_2607_03112.kSparseSubspaceEmbedding`: Theorem 3.
 -/
 
 public section
@@ -72,6 +72,7 @@ namespace Papers.arxiv_2607_03112
 /-! ### Rescaled Rademacher matrix distributions and `k`-sparse vectors -/
 
 /-- The rescaled `±1 / √t` matrix associated to a sign seed `b : Fin t → Fin d → Bool`. -/
+@[nolint defsWithUnderscore]
 noncomputable def signMatrix {t d : ℕ} (b : Fin t → Fin d → Bool) :
     Matrix (Fin t) (Fin d) ℝ :=
   Matrix.of fun j i => (√t)⁻¹ * Cslib.BitString.signVal (b j i)
@@ -85,11 +86,13 @@ theorem signMatrix_toEuclideanLin {t d : ℕ} (b : Fin t → Fin d → Bool) :
   exact Finset.sum_congr rfl fun i _ => by ring
 
 /-- The oblivious uniform distribution on rescaled `±1 / √t` matrices `Matrix (Fin t) (Fin d) ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rademacherMatrixPMF (t d : ℕ) : PMF (Matrix (Fin t) (Fin d) ℝ) :=
   (Cslib.Probability.PMF.uniformOfFintype (Fin t → Fin d → Bool)).map signMatrix
 
 /-- The oblivious uniform distribution on rescaled `±1 / √t` linear maps
 `EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rademacherLinPMF (t d : ℕ) :
     PMF (EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin t)) :=
   (Cslib.Probability.PMF.uniformOfFintype (Fin t → Fin d → Bool)).map
@@ -103,6 +106,7 @@ theorem rademacherLinPMF_eq_map_toEuclideanLin (t d : ℕ) :
   exact (signMatrix_toEuclideanLin b).symm
 
 /-- The set `Ψ_k = {x ∈ ℝ^N | ‖x‖₀ ≤ k}` of `k`-sparse vectors in `EuclideanSpace ℝ (Fin N)`. -/
+@[nolint defsWithUnderscore]
 def kSparse (N k : ℕ) : Set (EuclideanSpace ℝ (Fin N)) :=
   {x | (Finset.univ.filter fun i : Fin N => x i ≠ 0).card ≤ k}
 
@@ -543,9 +547,9 @@ private theorem choose_le_exp_div_pow {N k : ℕ} (hk : 1 ≤ k) :
         congr 1
         ring
 
-/-! ### Theorem 2.1: `ε`-Subspace Embedding -/
+/-! ### Theorem 2: `ε`-Subspace Embedding -/
 
-/-- **Theorem 2.1 (`\label{thm:SE}`, `ε`-Subspace Embedding, Woodruff 2014)**:
+/-- **Theorem 2 (`main.tex:263-271`, `ε`-Subspace Embedding, Woodruff 2014)**:
 There exists a universal constant `C > 0` such that for all `d, k : ℕ`, `ε ∈ (0, 1]`,
 `δ ∈ (0, 1]`, there exist a target dimension `t ≤ C ε⁻² (k + log(1 / δ))` and an oblivious
 distribution `D` over matrices `S ∈ ℝ^{t × d}` such that for every `A ∈ ℝ^{d × k}`, with
@@ -644,7 +648,7 @@ theorem subspaceEmbedding_woodruff :
       rw [hSA]
       exact hS () (A.toEuclideanLin x) hxW
 
-/-! ### Theorem 2.2: `k`-Sparse `ε`-Subspace Embedding -/
+/-! ### Theorem 3: `k`-Sparse `ε`-Subspace Embedding -/
 
 /-- General `k`-sparse subspace embedding covering arbitrary `1 ≤ k`, `1 ≤ N`, `δ ∈ (0, 1]`
 with explicit target dimension `O(ε⁻² k log(2 * max N k / (δ k)))`. -/
@@ -823,7 +827,7 @@ theorem kSparseSubspaceEmbedding_general :
       rw [hSA]
       exact hS () (A.toEuclideanLin x) hxW
 
-/-- **Theorem 2.2 (`\label{thm:kSE}`, `k`-Sparse `ε`-Subspace Embedding, Mai et al. 2023)**:
+/-- **Theorem 3 (`main.tex:278-286`, `k`-Sparse `ε`-Subspace Embedding, Mai et al. 2023)**:
 There exists a universal constant `C > 0` such that for all `d, N, k : ℕ` with `1 ≤ k ≤ N`,
 `ε ∈ (0, 1]`, `δ ∈ (0, 1]`, and `2 ≤ N / (δ k)` (which holds whenever `δ ≤ 1/2` or `2k ≤ N`),
 there exist a target dimension `t ≤ C ε⁻² k log(N / (δ k))` and an oblivious distribution `D` over

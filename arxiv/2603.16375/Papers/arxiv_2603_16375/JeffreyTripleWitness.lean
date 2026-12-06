@@ -16,7 +16,8 @@ module
 -/
 
 public import «Papers».arxiv_2603_16375.JeffreyTriplesEquiv
-public import Mathlib.Data.ZMod.Basic
+
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Concrete Non-Degenerate Witness for Jeffrey Triples and Cartesian 3-Graded Categories

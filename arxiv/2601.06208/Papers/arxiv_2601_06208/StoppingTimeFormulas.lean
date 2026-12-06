@@ -63,32 +63,37 @@ This module formalizes Section 3 of Abderrahman Bouhamidi,
   - Total stopping time & indicators (lines 520–535): `CollatzTriplet.cycleMinima`,
     `CollatzTriplet.totalStoppingTime`, `CollatzTriplet.nonDivIndicator`,
     `CollatzTriplet.nonDivCount`.
-  - Theorem 3.1: `CollatzTriplet.step_mul_pow_add`,
+  - Theorem 3.1 (Eqs. (18)–(20), lines 537–550): `CollatzTriplet.step_mul_pow_add`,
     `CollatzTriplet.step_iterate_mul_pow_add`, `CollatzTriplet.totalStoppingTime_mul_pow_add`,
     `CollatzTriplet.totalStoppingTime_mul_pow_add_of_cycleMinima_le_d`.
-  - Theorem 3.2: `CollatzTriplet.step_iterate_prime_power_sum`,
+  - Theorem 3.2 (Eqs. (21)–(22), lines 579–594): `CollatzTriplet.step_iterate_prime_power_sum`,
     `CollatzTriplet.totalStoppingTime_prime_power_sum`.
-  - Theorem 3.3:
-    `CollatzTriplet.step_iterate_d_add_one`,
+  - Theorem 3.3 (Eqs. (24)–(27), lines 625–648):
+    `CollatzTriplet.step_iterate_d_add_one`, `CollatzTriplet.step_iterate_d_add_one_of_pos`,
     `CollatzTriplet.step_iterate_d_add_one_two_d_sub_one`,
     `CollatzTriplet.totalStoppingTime_d_add_one`,
+    `CollatzTriplet.totalStoppingTime_d_add_one_of_pos`,
     `CollatzTriplet.totalStoppingTime_d_add_one_two_d_sub_one`.
 
 ## Formalization Notes
 
-- In Section 3 (`\label{sigmainf(adk+n)-casgenral}`, and
-  `\label{sigma(adk+kappa0 (2d-1))-(d,d+1,1,kappa0)}`), the additive stopping-time identities
-  $\sigma_\infty(m) = \sigma_\infty(T^{(k)}(m)) + k$ hold provided the trajectory of $m$ does not
-  enter $\{\omega_1, \ldots, \omega_{c_0}\}$ at an intermediate step $j < k$. When every cycle
-  minimum satisfies $\omega \le d$ (as in $(2, 3, 1)_+$ and $(10, 12, 8)_+$), every iterate
-  $T^{(j)}(a d^k + n)$ for $j < k$ exceeds $d$, so no early cycle hit occurs
-  (`CollatzTriplet.totalStoppingTime_mul_pow_add_of_cycleMinima_le_d`).
-- As in Section 1, Theorems 3.1–3.3 require $T$ to map $\{1, 2, \ldots\}$ into $\{1, 2, \ldots\}$
+- In Section 3 (Theorems 3.1–3.3, Eqs. (20), (22), (26), and (27), lines 548, 589, 639, and 643),
+  the additive stopping-time identities $\sigma_\infty(m) = \sigma_\infty(T^{(k)}(m)) + k$ hold
+  provided the trajectory of $m$ does not enter $\{\omega_1, \ldots, \omega_{c_0}\}$ at an
+  intermediate step $j < k$. When every cycle minimum satisfies $\omega \le d$ (as in $(2, 3, 1)_+$
+  and $(10, 12, 8)_+$), every iterate $T^{(j)}(a d^k + n)$ for $j < k$ exceeds $d$, so no early
+  cycle hit occurs (`CollatzTriplet.totalStoppingTime_mul_pow_add_of_cycleMinima_le_d`).
+- As in Section 1, Theorems 3.1–3.2 require $T$ to map $\{1, 2, \ldots\}$ into $\{1, 2, \ldots\}$
   (`CollatzTriplet.MapsPosToPos`), which holds for $\kappa_0 = 1$ and for $\kappa_0 = -1$ iff
-  $\alpha + (d - 1)\beta > 0$ (`CollatzTriplet.mapsPosToPos_iff`).
+  $\alpha + (d - 1)\beta > 0$ (`CollatzTriplet.mapsPosToPos_iff`). For Theorem 3.3,
+  `CollatzTriplet.mapsPosToPos_of_d_add_one` derives `MapsPosToPos` automatically from
+  $\alpha = d + 1$ and $\beta = -\kappa_0$; however, Eqs. (24) and (26) (lines 627–629, 638–640)
+  additionally omit the domain guard $1 \le a d^k + \kappa_0 r$ required when $k = 0$ and
+  $\kappa_0 = -1$ (for $k \ge 1$, the bound holds automatically, as formalized in
+  `step_iterate_d_add_one_of_pos` and `totalStoppingTime_d_add_one_of_pos`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2601_06208
 
@@ -98,7 +103,7 @@ namespace CollatzTriplet
 
 /-- The set $\{\omega_1, \ldots, \omega_{c_0}\}$ of minimal elements of all cycles associated to
 a triplet $t$. -/
-def cycleMinima (t : CollatzTriplet) : Set ℕ :=
+@[expose] def cycleMinima (t : CollatzTriplet) : Set ℕ :=
   {ω : ℕ | ∃ Ω ∈ t.cycles, 1 ≤ ω ∧ ω ∈ Ω ∧ ∀ x ∈ Ω, ω ≤ x}
 
 /-- Definitional unfolding of `CollatzTriplet.cycleMinima`. -/
@@ -109,8 +114,7 @@ lemma cycleMinima_def (t : CollatzTriplet) :
 /-- Membership characterization for `CollatzTriplet.cycleMinima`. -/
 @[simp, grind =]
 theorem mem_cycleMinima_iff (t : CollatzTriplet) (ω : ℕ) :
-    ω ∈ t.cycleMinima ↔ ∃ Ω ∈ t.cycles, 1 ≤ ω ∧ ω ∈ Ω ∧ ∀ x ∈ Ω, ω ≤ x :=
-  Iff.rfl
+    ω ∈ t.cycleMinima ↔ ∃ Ω ∈ t.cycles, 1 ≤ ω ∧ ω ∈ Ω ∧ ∀ x ∈ Ω, ω ≤ x := by rfl
 
 /-- Every element of `t.cycleMinima` is a positive integer ($\ge 1$). -/
 theorem pos_of_mem_cycleMinima {t : CollatzTriplet} {ω : ℕ} (hω : ω ∈ t.cycleMinima) :
@@ -121,7 +125,7 @@ theorem pos_of_mem_cycleMinima {t : CollatzTriplet} {ω : ℕ} (hω : ω ∈ t.c
 /-- The total stopping time $\sigma_\infty(n) \in \mathbb{N} \cup \{\infty\}$ of $n$ with respect
 to $t$: the least $k \in \mathbb{N}$ such that $T^{(k)}(n) \in \{\omega_1, \ldots, \omega_{c_0}\}$,
 or $\top$ ($\infty$) if no such $k$ exists. -/
-noncomputable def totalStoppingTime (t : CollatzTriplet) (n : ℕ) : WithTop ℕ := by
+@[expose] noncomputable def totalStoppingTime (t : CollatzTriplet) (n : ℕ) : WithTop ℕ := by
   classical
   exact if h : ∃ k : ℕ, t.step^[k] n ∈ t.cycleMinima then (Nat.find h : WithTop ℕ) else ⊤
 
@@ -227,7 +231,7 @@ theorem totalStoppingTime_eq_add_of_no_early_hit {t : CollatzTriplet} {n k : ℕ
 
 /-- The non-divisibility indicator $s(n) \in \{0, 1\}$: equal to $0$ if $d \mid n$ and $1$
 otherwise. -/
-def nonDivIndicator (t : CollatzTriplet) (n : ℕ) : ℕ :=
+@[expose] def nonDivIndicator (t : CollatzTriplet) (n : ℕ) : ℕ :=
   if t.d ∣ n then 0 else 1
 
 /-- Definitional unfolding of `CollatzTriplet.nonDivIndicator`. -/
@@ -248,7 +252,7 @@ theorem nonDivIndicator_of_not_dvd (t : CollatzTriplet) {n : ℕ} (hnd : ¬ t.d 
   ite_eq_right hnd
 
 /-- The cumulative non-divisibility counter $s_k(n) = \sum_{i=0}^{k-1} s(T^{(i)}(n))$. -/
-def nonDivCount (t : CollatzTriplet) (n k : ℕ) : ℕ :=
+@[expose] def nonDivCount (t : CollatzTriplet) (n k : ℕ) : ℕ :=
   ∑ i ∈ Finset.range k, t.nonDivIndicator (t.step^[i] n)
 
 /-- Definitional unfolding of `CollatzTriplet.nonDivCount`. -/
@@ -269,7 +273,7 @@ theorem nonDivCount_succ (t : CollatzTriplet) (n k : ℕ) :
 
 /-- Positivity invariance predicate for `t.step`: $T$ maps $\{1, 2, \ldots\}$ into
 $\{1, 2, \ldots\}$. -/
-def MapsPosToPos (t : CollatzTriplet) : Prop :=
+@[expose] def MapsPosToPos (t : CollatzTriplet) : Prop :=
   ∀ n : ℕ, 1 ≤ n → 1 ≤ t.step n
 
 /-- Definitional unfolding of `CollatzTriplet.MapsPosToPos`. -/
@@ -379,7 +383,7 @@ theorem mapsPosToPos_iff (t : CollatzTriplet) :
 
 /-! ### 2. Theorem 3.1: General Affine-Power Iteration and Stopping Time -/
 
-/-- Theorem 3.1, Eq. (16): for any `MapsPosToPos` triplet,
+/-- Theorem 3.1, Eq. (18) (`Bouhamidi_ArXiv.tex:539-541`): for any `MapsPosToPos` triplet,
 $a \ge 1$, $k \ge 1$, and $n \ge 1$,
 $$T(a d^k + n) = \alpha^{s(n)} a d^{k - 1} + T(n).$$ -/
 theorem step_mul_pow_add (t : CollatzTriplet) (hpos : t.MapsPosToPos)
@@ -422,7 +426,7 @@ theorem step_mul_pow_add (t : CollatzTriplet) (hpos : t.MapsPosToPos)
       linarith
     exact Int.ofNat.inj (mul_left_cancel₀ hd_ne hcast_eq)
 
-/-- Theorem 3.1, Eq. (17): for any `MapsPosToPos` triplet,
+/-- Theorem 3.1, Eq. (19) (`Bouhamidi_ArXiv.tex:543-545`): for any `MapsPosToPos` triplet,
 $a \ge 1$, $n \ge 1$, and $k \ge 0$,
 $$T^{(k)}(a d^k + n) = \alpha^{s_k(n)} a + T^{(k)}(n).$$ -/
 theorem step_iterate_mul_pow_add (t : CollatzTriplet) (hpos : t.MapsPosToPos)
@@ -449,7 +453,7 @@ theorem step_iterate_mul_pow_add (t : CollatzTriplet) (hpos : t.MapsPosToPos)
     simp only [Nat.sub_self, pow_zero, mul_one]
     ring
 
-/-- Theorem 3.1, Eq. (18): whenever $a d^k + n$ does not
+/-- Theorem 3.1, Eq. (20) (`Bouhamidi_ArXiv.tex:547-549`): whenever $a d^k + n$ does not
 enter `t.cycleMinima` strictly before step $k$,
 $$\sigma_\infty(a d^k + n) = \sigma_\infty(\alpha^{s_k(n)} a + T^{(k)}(n)) + k.$$ -/
 theorem totalStoppingTime_mul_pow_add (t : CollatzTriplet) (hpos : t.MapsPosToPos)
@@ -565,7 +569,7 @@ private lemma step_toNat_d_mul {t : CollatzTriplet} {z : ℤ} (hz : 1 ≤ z) :
   rw [← Nat.cast_mul, Nat.mul_div_cancel' hdvd, Int.toNat_of_nonneg hmul_pos,
     Int.toNat_of_nonneg (by omega)]
 
-/-- Theorem 3.2, Eq. (19): for any `MapsPosToPos`
+/-- Theorem 3.2, Eq. (21) (`Bouhamidi_ArXiv.tex:581-587`): for any `MapsPosToPos`
 triplet satisfying $\beta = \kappa_0(d^{\nu_0} - \alpha)$ with $\nu_0 \ge 1$, for all $a \ge 1$,
 $k \ge 0$, and $1 \le r \le d - 1$ with $a d^k + \kappa_0 r \ge 1$,
 $$T^{(k)}(a d^k + \kappa_0 r) = \begin{cases}
@@ -713,7 +717,7 @@ theorem step_iterate_prime_power_sum (t : CollatzTriplet) (hpos : t.MapsPosToPos
         rw [ite_eq_right hnot_dvd_succ, hdiv_succ, hmod_succ]
         congr 2
 
-/-- Theorem 3.2, Eq. (20): additive stopping-time
+/-- Theorem 3.2, Eq. (22) (`Bouhamidi_ArXiv.tex:588-593`): additive stopping-time
 formula for prime-power families $\beta = \kappa_0(d^{\nu_0} - \alpha)$ when no early cycle hit
 occurs before step $k$. -/
 theorem totalStoppingTime_prime_power_sum (t : CollatzTriplet) (hpos : t.MapsPosToPos)
@@ -748,10 +752,12 @@ theorem mapsPosToPos_of_d_add_one (t : CollatzTriplet) (hα : t.α = t.d + 1)
     push_cast
     linarith
 
-/-- Theorem 3.3, Eq. (21): for
+/-- Theorem 3.3, Eq. (24) (`Bouhamidi_ArXiv.tex:627-629`): for
 $(d, d + 1, -\kappa_0)_{\kappa_0}$, $a \ge 1$, $k \ge 0$, and $1 \le r \le d - 1$ with
 $a d^k + \kappa_0 r \ge 1$,
-$$T^{(k)}(a d^k + \kappa_0 r) = a \alpha^k + \kappa_0 r.$$ -/
+$$T^{(k)}(a d^k + \kappa_0 r) = a \alpha^k + \kappa_0 r.$$
+The guard $1 \le a d^k + \kappa_0 r$ is only needed when $k = 0$ and $\kappa_0 = -1$ (see
+`step_iterate_d_add_one_of_pos` for $k \ge 1$). -/
 theorem step_iterate_d_add_one (t : CollatzTriplet) (hα : t.α = t.d + 1)
     (hβ : t.β = -t.κ₀) {a k r : ℕ} (ha : 1 ≤ a) (hr1 : 1 ≤ r) (hr2 : r ≤ t.d - 1)
     (hn : 1 ≤ (a : ℤ) * (t.d : ℤ) ^ k + t.κ₀ * (r : ℤ)) :
@@ -764,6 +770,22 @@ theorem step_iterate_d_add_one (t : CollatzTriplet) (hα : t.α = t.d + 1)
     ring
   have hmain := t.step_iterate_prime_power_sum hpos le_rfl hβ' ha hr1 hr2 hn
   simpa using hmain
+
+/-- Specialization of Theorem 3.3, Eq. (24) (`Bouhamidi_ArXiv.tex:627-629`) for $k \ge 1$, where
+$1 \le a d^k + \kappa_0 r$ holds automatically from $a \ge 1$ and $1 \le r \le d - 1$. -/
+theorem step_iterate_d_add_one_of_pos (t : CollatzTriplet) (hα : t.α = t.d + 1)
+    (hβ : t.β = -t.κ₀) {a k r : ℕ} (ha : 1 ≤ a) (hk : 1 ≤ k) (hr1 : 1 ≤ r)
+    (hr2 : r ≤ t.d - 1) :
+    t.step^[k] ((a : ℤ) * (t.d : ℤ) ^ k + t.κ₀ * (r : ℤ)).toNat =
+      ((a : ℤ) * (t.α : ℤ) ^ k + t.κ₀ * (r : ℤ)).toNat := by
+  have hd_z : (2 : ℤ) ≤ t.d := Nat.ofNat_le_cast.mpr t.two_le_d
+  have hpow : (t.d : ℤ) ≤ (t.d : ℤ) ^ k := by
+    calc (t.d : ℤ) = (t.d : ℤ) ^ 1 := (pow_one _).symm
+      _ ≤ (t.d : ℤ) ^ k := pow_le_pow_right₀ (by omega) hk
+  have ha_z : (1 : ℤ) ≤ a := Nat.one_le_cast.mpr ha
+  have had_pow : (t.d : ℤ) ≤ (a : ℤ) * (t.d : ℤ) ^ k := by nlinarith
+  have hκr := t.one_sub_d_le_κ₀_mul_r hr2
+  exact t.step_iterate_d_add_one hα hβ ha hr1 hr2 (by linarith)
 
 private lemma step_two_d_sub_one_initial (t : CollatzTriplet) (hα : t.α = t.d + 1)
     (hβ : t.β = -t.κ₀) {a k : ℕ} (ha : 1 ≤ a) (hk : 2 < k) :
@@ -860,7 +882,7 @@ private lemma step_two_d_sub_one_initial (t : CollatzTriplet) (hα : t.α = t.d 
     linarith
   rw [Function.iterate_succ_apply', Function.iterate_one, hstep1, step_toNat_d_mul hquot_pos]
 
-/-- Theorem 3.3, Eq. (22): for
+/-- Theorem 3.3, Eq. (25) (`Bouhamidi_ArXiv.tex:631-636`): for
 $(d, d + 1, -\kappa_0)_{\kappa_0}$, $a \ge 1$, and $k > 2$,
 $$T^{(k)}(a d^k + \kappa_0(2d - 1)) = \begin{cases}
   a \cdot 3^{k - 2} + \kappa_0 & \text{if } d = 2, \\
@@ -968,9 +990,10 @@ theorem step_iterate_d_add_one_two_d_sub_one (t : CollatzTriplet) (hα : t.α = 
         ring
       _ = (a : ℤ) * (t.α : ℤ) ^ (k - 1) + 2 * t.κ₀ := by rw [← pow_add, hk_exp]
 
-/-- Theorem 3.3, Eq. (23): additive
+/-- Theorem 3.3, Eq. (26) (`Bouhamidi_ArXiv.tex:638-640`): additive
 stopping-time formula for $(d, d + 1, -\kappa_0)_{\kappa_0}$ on $a d^k + \kappa_0 r$ when no
-early cycle hit occurs before step $k$. -/
+early cycle hit occurs before step $k$. The guard $1 \le a d^k + \kappa_0 r$ is only needed when
+$k = 0$ and $\kappa_0 = -1$ (see `totalStoppingTime_d_add_one_of_pos` for $k \ge 1$). -/
 theorem totalStoppingTime_d_add_one (t : CollatzTriplet) (hα : t.α = t.d + 1)
     (hβ : t.β = -t.κ₀) {a k r : ℕ} (ha : 1 ≤ a) (hr1 : 1 ≤ r) (hr2 : r ≤ t.d - 1)
     (hn : 1 ≤ (a : ℤ) * (t.d : ℤ) ^ k + t.κ₀ * (r : ℤ))
@@ -981,7 +1004,25 @@ theorem totalStoppingTime_d_add_one (t : CollatzTriplet) (hα : t.α = t.d + 1)
   rw [t.totalStoppingTime_eq_add_of_no_early_hit hno,
     t.step_iterate_d_add_one hα hβ ha hr1 hr2 hn]
 
-/-- Theorem 3.3, Eq. (24): additive
+/-- Specialization of Theorem 3.3, Eq. (26) (`Bouhamidi_ArXiv.tex:638-640`) for $k \ge 1$, where
+$1 \le a d^k + \kappa_0 r$ holds automatically from $a \ge 1$ and $1 \le r \le d - 1$. -/
+theorem totalStoppingTime_d_add_one_of_pos (t : CollatzTriplet) (hα : t.α = t.d + 1)
+    (hβ : t.β = -t.κ₀) {a k r : ℕ} (ha : 1 ≤ a) (hk : 1 ≤ k) (hr1 : 1 ≤ r)
+    (hr2 : r ≤ t.d - 1)
+    (hno : ∀ j < k,
+      t.step^[j] ((a : ℤ) * (t.d : ℤ) ^ k + t.κ₀ * (r : ℤ)).toNat ∉ t.cycleMinima) :
+    t.totalStoppingTime ((a : ℤ) * (t.d : ℤ) ^ k + t.κ₀ * (r : ℤ)).toNat =
+      t.totalStoppingTime ((a : ℤ) * (t.α : ℤ) ^ k + t.κ₀ * (r : ℤ)).toNat + k := by
+  have hd_z : (2 : ℤ) ≤ t.d := Nat.ofNat_le_cast.mpr t.two_le_d
+  have hpow : (t.d : ℤ) ≤ (t.d : ℤ) ^ k := by
+    calc (t.d : ℤ) = (t.d : ℤ) ^ 1 := (pow_one _).symm
+      _ ≤ (t.d : ℤ) ^ k := pow_le_pow_right₀ (by omega) hk
+  have ha_z : (1 : ℤ) ≤ a := Nat.one_le_cast.mpr ha
+  have had_pow : (t.d : ℤ) ≤ (a : ℤ) * (t.d : ℤ) ^ k := by nlinarith
+  have hκr := t.one_sub_d_le_κ₀_mul_r hr2
+  exact t.totalStoppingTime_d_add_one hα hβ ha hr1 hr2 (by linarith) hno
+
+/-- Theorem 3.3, Eq. (27) (`Bouhamidi_ArXiv.tex:642-647`): additive
 stopping-time formula for $(d, d + 1, -\kappa_0)_{\kappa_0}$ on $a d^k + \kappa_0(2d - 1)$
 ($k > 2$) when no early cycle hit occurs before step $k$. -/
 theorem totalStoppingTime_d_add_one_two_d_sub_one (t : CollatzTriplet) (hα : t.α = t.d + 1)

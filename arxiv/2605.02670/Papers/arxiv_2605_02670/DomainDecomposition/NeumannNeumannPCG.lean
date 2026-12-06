@@ -22,9 +22,9 @@ import Mathlib.Analysis.Matrix.Order
 /-!
 # Matrix-Free Dirichlet Step, Neumann–Neumann Preconditioner, and PCG Solver
 
-Formalization of Section 3.3 (`\eqref{eq:local_reduced_schur}`, lines 329–338) and Section 3.4
-(`\eqref{eq:goal_func_1}`–`\eqref{eq:induced_displacements}`, lines 339–397) of
-`arXiv:2605.02670` (*Efficient generation of Gaussian random fields on metric graphs via domain
+Formalization of Section 3.3 (Eq. (28), lines 329–338) and Section 3.4
+(Eqs. (31)–(36), lines 339–397) of
+`arXiv:2605.02670v1` (*Efficient generation of Gaussian random fields on metric graphs via domain
 decomposition and mass matrix lumping*):
 
 1. **Local-to-global boundary restriction and scatter-add operators**: `edgeBoundaryRestrict`,
@@ -36,16 +36,16 @@ decomposition and mass matrix lumping*):
    `globalCondensedRhs_consistent_eq_sum`, `globalCondensedRhs_lumped_eq_sum`,
    `globalSchurComplement_consistent_eq_sum`, and `globalSchurComplement_lumped_eq_sum`.
 3. **Matrix-free Dirichlet step**: direct gradient `schurObjectiveGradDirect` ($\nabla J_1$),
-   local matrix-free Schur action `edgeDirichletLocalAction` (`\eqref{eq:matrix_free_local}`),
-   matrix-free gradient `schurObjectiveGradMatrixFree` ($\nabla J_2$, `\eqref{eq:goalfunction}`),
+   local matrix-free Schur action `edgeDirichletLocalAction` (Eq. (32)),
+   matrix-free gradient `schurObjectiveGradMatrixFree` ($\nabla J_2$, Eq. (33)),
    `edgeDirichletLocalAction_eq_edgeSchurComplement_mulVec`, and exact gradient equivalence
    `schurObjectiveGradMatrixFree_consistent_eq_direct` and
    `schurObjectiveGradMatrixFree_lumped_eq_direct`.
 4. **Neumann step and Neumann–Neumann preconditioner**: half-edge vertex degree
    `vertexHalfEdgeDegree`, diagonal degree matrix `vertexDegreeMatrix`, degree-scaled residual
-   `edgeNeumannScaledResidual` (`\eqref{eq:distribute_dv}`), Neumann boundary displacement
-   `edgeNeumannBoundaryDisp` (`\eqref{eq:neumann_block}`–`\eqref{eq:neumann_block_tridiag}`),
-   averaged displacement `neumannNeumannStep` (`\eqref{eq:induced_displacements}`),
+   `edgeNeumannScaledResidual` (Eq. (34)), Neumann boundary displacement
+   `edgeNeumannBoundaryDisp` (Eq. (35), lines 364–390),
+   averaged displacement `neumannNeumannStep` (Eq. (36)),
    preconditioner inverse `neumannNeumannPreconditionerInv`, equivalence
    `neumannNeumannStep_consistent_eq_mulVec` / `neumannNeumannStep_lumped_eq_mulVec`, and
    positive definiteness `posDef_neumannNeumannPreconditionerInv_consistent` /
@@ -92,9 +92,8 @@ decomposition and mass matrix lumping*):
 ## Source correspondence
 
 * `main.tex`:
-  * Section 3.3 (`\label{eq:local_reduced_schur}`, lines 329–338),
-  * Section 3.4 (`\label{eq:goal_func_1}`–`\label{eq:induced_displacements}`, lines 339–397).
--/
+  * Section 3.3 (Eq. (28), lines 329–338),
+  * Section 3.4 (Eqs. (31)–(36), lines 339–397). -/
 
 public section
 
@@ -113,7 +112,7 @@ variable {V BEdge : Type*} (G : MetricGraph V BEdge Empty)
 
 /-- Local-to-global vertex boundary restriction $\mathscr{C}_e(u) \in \mathbb{R}^2$ extracting
 the values `(u (G.src e), u (G.tgt e))` at the two endpoints of edge `e`. -/
-@[expose] def edgeBoundaryRestrict (e : BEdge) (u : V → ℝ) : Fin 2 → ℝ :=
+@[expose, nolint defsWithUnderscore] def edgeBoundaryRestrict (e : BEdge) (u : V → ℝ) : Fin 2 → ℝ :=
   fun b ↦ if b = 0 then u (G.src e) else u (G.tgt e)
 
 /-- Definitional unfolding of `edgeBoundaryRestrict`. -/
@@ -134,7 +133,8 @@ theorem edgeBoundaryRestrict_one (e : BEdge) (u : V → ℝ) :
 
 /-- Vector scatter-add operator $\mathscr{S}_e : \mathbb{R}^2 \to \mathbb{R}^{|V|}$ (line 337)
 routing a two-component edge boundary vector `y` to `G.src e` and `G.tgt e` with zero fill-in. -/
-@[expose] def edgeBoundaryScatter [DecidableEq V] (e : BEdge) (y : Fin 2 → ℝ) : V → ℝ :=
+@[expose, nolint defsWithUnderscore]
+def edgeBoundaryScatter [DecidableEq V] (e : BEdge) (y : Fin 2 → ℝ) : V → ℝ :=
   fun v ↦ (if G.src e = v then y 0 else 0) + (if G.tgt e = v then y 1 else 0)
 
 /-- Definitional unfolding of `edgeBoundaryScatter`. -/
@@ -154,9 +154,10 @@ private lemma edgeBoundaryScatter_eq_sum [DecidableEq V] (e : BEdge) (y : Fin 2 
   simp [edgeBoundaryScatter_apply]
 
 /-- Matrix scatter-add operator $\mathscr{S}_e : \mathbb{R}^{2 \times 2} \to
-\mathbb{R}^{|V| \times |V|}$ (`\eqref{eq:goal_func_1}`) embedding a local `2 × 2` boundary matrix
-into the global topological vertex space `V` with zero fill-in. -/
-@[expose] def edgeBoundaryMatrixScatter [DecidableEq V] (e : BEdge) (B : Matrix (Fin 2) (Fin 2) ℝ) :
+\mathbb{R}^{|V| \times |V|}$ (Eq. (31)) embedding a local `2 × 2` boundary matrix into the
+global topological vertex space `V` with zero fill-in. -/
+@[expose, nolint defsWithUnderscore]
+def edgeBoundaryMatrixScatter [DecidableEq V] (e : BEdge) (B : Matrix (Fin 2) (Fin 2) ℝ) :
     Matrix V V ℝ :=
   fun v w ↦ ∑ b : Fin 2, ∑ c : Fin 2,
     (if (if b = 0 then G.src e else G.tgt e) = v then 1 else 0) *
@@ -177,7 +178,7 @@ theorem edgeBoundaryMatrixScatter_def [DecidableEq V] (e : BEdge)
         (if (if c = 0 then G.src e else G.tgt e) = w then 1 else 0) * B b c := rfl
 
 /-- Fundamental scatter-restrict action identity
-$\mathscr{S}_e(B) u = \mathscr{S}_e(B \, \mathscr{C}_e(u))$ (`\eqref{eq:goal_func_1}`). -/
+$\mathscr{S}_e(B) u = \mathscr{S}_e(B \, \mathscr{C}_e(u))$ (Eq. (31)). -/
 theorem edgeBoundaryMatrixScatter_mulVec [Fintype V] [DecidableEq V] (e : BEdge)
     (B : Matrix (Fin 2) (Fin 2) ℝ) (u : V → ℝ) :
     edgeBoundaryMatrixScatter G e B *ᵥ u =
@@ -238,9 +239,10 @@ section LocalCondensedAndAssembly
 
 /-- Local condensed boundary right-hand side
 $g_\Gamma^{(l, e)} = W_\Gamma^{(l, e)} - A_{\Gamma I}^{(l, e)} w^{(l, e)}$
-(`\eqref{eq:local_reduced_schur}`, lines 331–335), where $w^{(l, e)}$ solves
+(Eq. (28), lines 331–335), where $w^{(l, e)}$ solves
 $A_{II}^{(l, e)} w^{(l, e)} = W_I^{(l, e)}$ via `thomasSolve`. -/
-@[expose] def edgeCondensedRhs {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
+@[expose, nolint defsWithUnderscore]
+def edgeCondensedRhs {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
     (wI : Fin (m - 1) → ℝ) (wΓ : Fin 2 → ℝ) : Fin 2 → ℝ :=
   wΓ - edgeBoundaryInteriorBlock A *ᵥ
     thomasSolve (edgeInteriorDiag A) (edgeInteriorLower A) (edgeInteriorUpper A) wI
@@ -664,55 +666,53 @@ private lemma boundaryInterior_inv_interior_mulVec_eq_sum {V BEdge : Type*} [Fin
     (edgeInteriorBlock (A_edge e))⁻¹, Matrix.mulVec, dotProduct, Finset.mul_sum]
   exact Finset.sum_congr rfl fun x _ ↦ by ring
 
-/-- Global assembly of the condensed interface right-hand side (`\eqref{eq:local_reduced_schur}`,
-line 337) for the consistent shifted FEM operator when `∀ e, 2 ≤ n e`, `0 < cI`, `0 ≤ cL`:
+/-- Global assembly of the condensed interface right-hand side (Eq. (28),
+line 337) for the consistent shifted FEM operator when `∀ e, 1 ≤ n e`, `0 < cI`, `0 ≤ cL`:
 $g_\Gamma^{(l)} = \sum_{e \in E} \mathscr{S}_e(g_\Gamma^{(l, e)})$. -/
 theorem globalCondensedRhs_consistent_eq_sum {V BEdge : Type*} [Finite V] [Fintype BEdge]
     [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ)
-    (hn : ∀ e, 2 ≤ n e) {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL)
+    (hn : ∀ e, 1 ≤ n e) {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL)
     (W : GraphMeshNode V BEdge n → ℝ) (wΓ : BEdge → Fin 2 → ℝ)
     (hWΓ : globalBoundaryVec W = ∑ e : BEdge, edgeBoundaryScatter G e (wΓ e)) :
-    globalCondensedRhs (femLinearMatrix G n (fun e ↦ Nat.le_of_succ_le (hn e)) cI cL) W =
+    globalCondensedRhs (femLinearMatrix G n hn cI cL) W =
       ∑ e : BEdge, edgeBoundaryScatter G e
         (edgeCondensedRhs (edgeLocalOperator G n e cI cL)
           (fun i ↦ globalInteriorVec W ⟨e, i⟩) (wΓ e)) := by
   cases nonempty_fintype V
-  let hn1 : ∀ e, 1 ≤ n e := fun e ↦ Nat.le_of_succ_le (hn e)
   rw [globalCondensedRhs_def, hWΓ,
     boundaryInterior_inv_interior_mulVec_eq_sum G n (fun e ↦ edgeLocalOperator G n e cI cL)
-      (globalBoundaryInteriorBlock_apply_of_edgeSum G n hn1 _
-        (femLinearMatrix_apply_eq_sum G n hn1 cI cL))
-      (inv_globalInteriorBlock_consistent_eq G n hn1 hcI hcL),
+      (globalBoundaryInteriorBlock_apply_of_edgeSum G n hn _
+        (femLinearMatrix_apply_eq_sum G n hn cI cL))
+      (inv_globalInteriorBlock_consistent_eq G n hn hcI hcL),
     ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun e _ ↦ ?_
   ext v
   simp only [Pi.sub_apply, edgeBoundaryScatter_apply, edgeCondensedRhs_apply,
-    thomasSolve_edgeInteriorBlock_eq_inv_mulVec G n (hn1 e) hcI hcL]
+    thomasSolve_edgeInteriorBlock_eq_inv_mulVec G n (hn e) hcI hcL]
   split_ifs <;> ring
 
-/-- Global assembly of the condensed interface right-hand side (`\eqref{eq:local_reduced_schur}`,
-line 337) for the lumped shifted FEM operator when `∀ e, 2 ≤ n e`, `0 < cI`, `0 ≤ cL`:
+/-- Global assembly of the condensed interface right-hand side (Eq. (28),
+line 337) for the lumped shifted FEM operator when `∀ e, 1 ≤ n e`, `0 < cI`, `0 ≤ cL`:
 $g_\Gamma^{(l)} = \sum_{e \in E} \mathscr{S}_e(g_\Gamma^{(l, e)})$. -/
 theorem globalCondensedRhs_lumped_eq_sum {V BEdge : Type*} [Fintype V] [Fintype BEdge]
     [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ)
-    (hn : ∀ e, 2 ≤ n e) {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL)
+    (hn : ∀ e, 1 ≤ n e) {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL)
     (W : GraphMeshNode V BEdge n → ℝ) (wΓ : BEdge → Fin 2 → ℝ)
     (hWΓ : globalBoundaryVec W = ∑ e : BEdge, edgeBoundaryScatter G e (wΓ e)) :
-    globalCondensedRhs (femLumpedLinearMatrix G n (fun e ↦ Nat.le_of_succ_le (hn e)) cI cL) W =
+    globalCondensedRhs (femLumpedLinearMatrix G n hn cI cL) W =
       ∑ e : BEdge, edgeBoundaryScatter G e
         (edgeCondensedRhs (edgeLumpedLocalOperator G n e cI cL)
           (fun i ↦ globalInteriorVec W ⟨e, i⟩) (wΓ e)) := by
-  let hn1 : ∀ e, 1 ≤ n e := fun e ↦ Nat.le_of_succ_le (hn e)
   rw [globalCondensedRhs_def, hWΓ,
     boundaryInterior_inv_interior_mulVec_eq_sum G n (fun e ↦ edgeLumpedLocalOperator G n e cI cL)
-      (globalBoundaryInteriorBlock_apply_of_edgeSum G n hn1 _
-        (femLumpedLinearMatrix_apply_eq_sum G n hn1 cI cL))
-      (inv_globalInteriorBlock_lumped_eq G n hn1 hcI hcL),
+      (globalBoundaryInteriorBlock_apply_of_edgeSum G n hn _
+        (femLumpedLinearMatrix_apply_eq_sum G n hn cI cL))
+      (inv_globalInteriorBlock_lumped_eq G n hn hcI hcL),
     ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun e _ ↦ ?_
   ext v
   simp only [Pi.sub_apply, edgeBoundaryScatter_apply, edgeCondensedRhs_apply,
-    thomasSolve_edgeInteriorBlock_lumped_eq_inv_mulVec G n (hn1 e) hcI hcL]
+    thomasSolve_edgeInteriorBlock_lumped_eq_inv_mulVec G n (hn e) hcI hcL]
   split_ifs <;> ring
 
 private lemma globalSchurComplement_eq_sum_of_blocks {V BEdge : Type*} [Finite V] [Fintype BEdge]
@@ -768,59 +768,58 @@ private lemma globalSchurComplement_eq_sum_of_blocks {V BEdge : Type*} [Finite V
     simp only [edgeBoundaryMatrixScatter_apply, edgeSchurComplement_def, Matrix.sub_apply, mul_sub,
       Finset.sum_sub_distrib]
 
-/-- Global Schur complement assembly (`\eqref{eq:goal_func_1}`) for the consistent shifted FEM
-operator when `∀ e, 2 ≤ n e`, `0 < cI`, `0 ≤ cL`:
+/-- Global Schur complement assembly (Eq. (31)) for the consistent shifted FEM
+operator when `∀ e, 1 ≤ n e`, `0 < cI`, `0 ≤ cL`:
 $S^{(l)} = \sum_{e \in E} \mathscr{S}_e(S^{(l, e)})$. -/
 theorem globalSchurComplement_consistent_eq_sum {V BEdge : Type*} [Finite V] [Fintype BEdge]
     [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ)
-    (hn : ∀ e, 2 ≤ n e) {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL) :
-    globalSchurComplement (femLinearMatrix G n (fun e ↦ Nat.le_of_succ_le (hn e)) cI cL) =
+    (hn : ∀ e, 1 ≤ n e) {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL) :
+    globalSchurComplement (femLinearMatrix G n hn cI cL) =
       ∑ e : BEdge, edgeBoundaryMatrixScatter G e
         (edgeSchurComplement (edgeLocalOperator G n e cI cL)) := by
   cases nonempty_fintype V
-  let hn1 : ∀ e, 1 ≤ n e := fun e ↦ Nat.le_of_succ_le (hn e)
-  have hsum := femLinearMatrix_apply_eq_sum G n hn1 cI cL
-  have hsymm : (femLinearMatrix G n hn1 cI cL).IsSymm :=
-    (isSymm_consistentMassMatrix G n hn1).smul cI |>.add
-      ((isSymm_graphStiffnessMatrix G n hn1).smul cL)
+  have hsum := femLinearMatrix_apply_eq_sum G n hn cI cL
+  have hsymm : (femLinearMatrix G n hn cI cL).IsSymm :=
+    (isSymm_consistentMassMatrix G n hn).smul cI |>.add
+      ((isSymm_graphStiffnessMatrix G n hn).smul cL)
   have hEsymm : ∀ e, (edgeLocalOperator G n e cI cL).IsSymm := fun e ↦
-    Matrix.isHermitian_iff_isSymm.mp (posDef_edgeLocalOperator G n (hn1 e) hcI hcL).1
+    Matrix.isHermitian_iff_isSymm.mp (posDef_edgeLocalOperator G n (hn e) hcI hcL).1
   exact globalSchurComplement_eq_sum_of_blocks G n (fun e ↦ edgeLocalOperator G n e cI cL)
-    (globalBoundaryBlock_eq_sum_of_edgeSum G n hn1 _ hsum)
-    (globalBoundaryInteriorBlock_apply_of_edgeSum G n hn1 _ hsum)
-    (globalInteriorBoundaryBlock_apply_of_edgeSum G n hn1 hsymm _ hEsymm hsum)
-    (inv_globalInteriorBlock_consistent_eq G n hn1 hcI hcL)
+    (globalBoundaryBlock_eq_sum_of_edgeSum G n hn _ hsum)
+    (globalBoundaryInteriorBlock_apply_of_edgeSum G n hn _ hsum)
+    (globalInteriorBoundaryBlock_apply_of_edgeSum G n hn hsymm _ hEsymm hsum)
+    (inv_globalInteriorBlock_consistent_eq G n hn hcI hcL)
 
-/-- Global Schur complement assembly (`\eqref{eq:goal_func_1}`) for the lumped shifted FEM
-operator when `∀ e, 2 ≤ n e`, `0 < cI`, `0 ≤ cL`:
+/-- Global Schur complement assembly (Eq. (31)) for the lumped shifted FEM
+operator when `∀ e, 1 ≤ n e`, `0 < cI`, `0 ≤ cL`:
 $S^{(l)} = \sum_{e \in E} \mathscr{S}_e(S^{(l, e)})$. -/
 theorem globalSchurComplement_lumped_eq_sum {V BEdge : Type*} [Fintype V] [Fintype BEdge]
     [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ)
-    (hn : ∀ e, 2 ≤ n e) {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL) :
-    globalSchurComplement (femLumpedLinearMatrix G n (fun e ↦ Nat.le_of_succ_le (hn e)) cI cL) =
+    (hn : ∀ e, 1 ≤ n e) {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL) :
+    globalSchurComplement (femLumpedLinearMatrix G n hn cI cL) =
       ∑ e : BEdge, edgeBoundaryMatrixScatter G e
         (edgeSchurComplement (edgeLumpedLocalOperator G n e cI cL)) := by
-  let hn1 : ∀ e, 1 ≤ n e := fun e ↦ Nat.le_of_succ_le (hn e)
-  have hsum := femLumpedLinearMatrix_apply_eq_sum G n hn1 cI cL
-  have hsymm : (femLumpedLinearMatrix G n hn1 cI cL).IsSymm :=
-    (Matrix.isSymm_diagonal _).smul cI |>.add ((isSymm_graphStiffnessMatrix G n hn1).smul cL)
+  have hsum := femLumpedLinearMatrix_apply_eq_sum G n hn cI cL
+  have hsymm : (femLumpedLinearMatrix G n hn cI cL).IsSymm :=
+    (Matrix.isSymm_diagonal _).smul cI |>.add ((isSymm_graphStiffnessMatrix G n hn).smul cL)
   have hEsymm : ∀ e, (edgeLumpedLocalOperator G n e cI cL).IsSymm := fun e ↦
-    Matrix.isHermitian_iff_isSymm.mp (posDef_edgeLumpedLocalOperator G n (hn1 e) hcI hcL).1
+    Matrix.isHermitian_iff_isSymm.mp (posDef_edgeLumpedLocalOperator G n (hn e) hcI hcL).1
   exact globalSchurComplement_eq_sum_of_blocks G n (fun e ↦ edgeLumpedLocalOperator G n e cI cL)
-    (globalBoundaryBlock_eq_sum_of_edgeSum G n hn1 _ hsum)
-    (globalBoundaryInteriorBlock_apply_of_edgeSum G n hn1 _ hsum)
-    (globalInteriorBoundaryBlock_apply_of_edgeSum G n hn1 hsymm _ hEsymm hsum)
-    (inv_globalInteriorBlock_lumped_eq G n hn1 hcI hcL)
+    (globalBoundaryBlock_eq_sum_of_edgeSum G n hn _ hsum)
+    (globalBoundaryInteriorBlock_apply_of_edgeSum G n hn _ hsum)
+    (globalInteriorBoundaryBlock_apply_of_edgeSum G n hn hsymm _ hEsymm hsum)
+    (inv_globalInteriorBlock_lumped_eq G n hn hcI hcL)
 
 end LocalCondensedAndAssembly
 
-/-! ### 3. Matrix-Free Dirichlet Step (`\eqref{eq:goal_func_1}`–`\eqref{eq:goalfunction}`) -/
+/-! ### 3. Matrix-Free Dirichlet Step (Eqs. (31)–(33)) -/
 
 section DirichletStep
 
 /-- Direct Schur complement objective gradient $\nabla J_1(u_\Gamma) = S u_\Gamma - g_\Gamma$
-(`\eqref{eq:goal_func_1}`). -/
-@[expose] def schurObjectiveGradDirect {V : Type*} [Fintype V] (S : Matrix V V ℝ)
+(Eq. (31)). -/
+@[expose, nolint defsWithUnderscore]
+def schurObjectiveGradDirect {V : Type*} [Fintype V] (S : Matrix V V ℝ)
     (g u : V → ℝ) : V → ℝ :=
   S *ᵥ u - g
 
@@ -834,9 +833,10 @@ theorem schurObjectiveGradDirect_def {V : Type*} [Fintype V] (S : Matrix V V ℝ
 
 /-- Local matrix-free Schur complement action
 $y^{(l, e)} = A_{\Gamma\Gamma}^{(l, e)} u_\Gamma^{(l, e)} - A_{\Gamma I}^{(l, e)} z^{(l, e)}$
-(`\eqref{eq:matrix_free_local}`), where $z^{(l, e)}$ solves
+(Eq. (32)), where $z^{(l, e)}$ solves
 $A_{II}^{(l, e)} z^{(l, e)} = A_{I\Gamma}^{(l, e)} u_\Gamma^{(l, e)}$ via `thomasSolve`. -/
-@[expose] def edgeDirichletLocalAction {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
+@[expose, nolint defsWithUnderscore]
+def edgeDirichletLocalAction {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ)
     (uΓ : Fin 2 → ℝ) : Fin 2 → ℝ :=
   edgeBoundaryBlock A *ᵥ uΓ -
     edgeBoundaryInteriorBlock A *ᵥ
@@ -861,8 +861,9 @@ theorem edgeDirichletLocalAction_def {m : ℕ} (A : Matrix (Fin (m + 1)) (Fin (m
 
 /-- Matrix-free Dirichlet objective gradient
 $\nabla J_2(u_\Gamma) = \sum_{e \in E} \mathscr{S}_e(y^{(l, e)}) - g_\Gamma$
-(`\eqref{eq:goalfunction}`). -/
-@[expose] def schurObjectiveGradMatrixFree {V BEdge : Type*} [Fintype BEdge] [DecidableEq V]
+(Eq. (33)). -/
+@[expose, nolint defsWithUnderscore]
+def schurObjectiveGradMatrixFree {V BEdge : Type*} [Fintype BEdge] [DecidableEq V]
     (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ)
     (A_edge : ∀ e : BEdge, Matrix (Fin (n e + 1)) (Fin (n e + 1)) ℝ)
     (gΓ uΓ : V → ℝ) : V → ℝ :=
@@ -889,7 +890,7 @@ theorem schurObjectiveGradMatrixFree_def {V BEdge : Type*} [Fintype BEdge] [Deci
   simp [schurObjectiveGradMatrixFree_def]
 
 /-- Exact equivalence `edgeDirichletLocalAction = edgeSchurComplement *ᵥ uΓ`
-(`\eqref{eq:matrix_free_local}`) for the consistent local edge operator `edgeLocalOperator`. -/
+(Eq. (32)) for the consistent local edge operator `edgeLocalOperator`. -/
 theorem edgeDirichletLocalAction_eq_edgeSchurComplement_mulVec {V BEdge : Type*}
     (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ) {e : BEdge} (hn : 1 ≤ n e)
     {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL) (uΓ : Fin 2 → ℝ) :
@@ -908,42 +909,37 @@ private lemma edgeDirichletLocalAction_lumped_eq_edgeSchurComplement_mulVec {V B
     edgeSchurComplement_def, Matrix.sub_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
 
 /-- Exact algebraic equivalence $\nabla J_2(u_\Gamma) = \nabla J_1(u_\Gamma)$
-(`\eqref{eq:goal_func_1}`–`\eqref{eq:goalfunction}`) between the matrix-free Dirichlet step and
+(Eqs. (31)–(33)) between the matrix-free Dirichlet step and
 the assembled global Schur complement gradient for the consistent shifted FEM operator. -/
 theorem schurObjectiveGradMatrixFree_consistent_eq_direct {V BEdge : Type*} [Fintype V]
     [Fintype BEdge] [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
-    (n : BEdge → ℕ) (hn : ∀ e, 2 ≤ n e) {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL)
+    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL)
     (gΓ uΓ : V → ℝ) :
     schurObjectiveGradMatrixFree G n (fun e ↦ edgeLocalOperator G n e cI cL) gΓ uΓ =
       schurObjectiveGradDirect
-        (globalSchurComplement (femLinearMatrix G n (fun e ↦ Nat.le_of_succ_le (hn e)) cI cL))
-        gΓ uΓ := by
-  let hn1 : ∀ e, 1 ≤ n e := fun e ↦ Nat.le_of_succ_le (hn e)
+        (globalSchurComplement (femLinearMatrix G n hn cI cL)) gΓ uΓ := by
   rw [schurObjectiveGradMatrixFree_def, schurObjectiveGradDirect_def,
     globalSchurComplement_consistent_eq_sum G n hn hcI hcL, Matrix.sum_mulVec]
   congr 1
   refine Finset.sum_congr rfl fun e _ ↦ ?_
-  rw [edgeDirichletLocalAction_eq_edgeSchurComplement_mulVec G n (hn1 e) hcI hcL,
+  rw [edgeDirichletLocalAction_eq_edgeSchurComplement_mulVec G n (hn e) hcI hcL,
     edgeBoundaryMatrixScatter_mulVec]
 
 /-- Exact algebraic equivalence $\nabla J_2(u_\Gamma) = \nabla J_1(u_\Gamma)$
-(`\eqref{eq:goal_func_1}`–`\eqref{eq:goalfunction}`) between the matrix-free Dirichlet step and
+(Eqs. (31)–(33)) between the matrix-free Dirichlet step and
 the assembled global Schur complement gradient for the lumped shifted FEM operator. -/
 theorem schurObjectiveGradMatrixFree_lumped_eq_direct {V BEdge : Type*} [Fintype V]
     [Fintype BEdge] [DecidableEq V] [DecidableEq BEdge] (G : MetricGraph V BEdge Empty)
-    (n : BEdge → ℕ) (hn : ∀ e, 2 ≤ n e) {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL)
+    (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e) {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL)
     (gΓ uΓ : V → ℝ) :
     schurObjectiveGradMatrixFree G n (fun e ↦ edgeLumpedLocalOperator G n e cI cL) gΓ uΓ =
       schurObjectiveGradDirect
-        (globalSchurComplement
-          (femLumpedLinearMatrix G n (fun e ↦ Nat.le_of_succ_le (hn e)) cI cL))
-        gΓ uΓ := by
-  let hn1 : ∀ e, 1 ≤ n e := fun e ↦ Nat.le_of_succ_le (hn e)
+        (globalSchurComplement (femLumpedLinearMatrix G n hn cI cL)) gΓ uΓ := by
   rw [schurObjectiveGradMatrixFree_def, schurObjectiveGradDirect_def,
     globalSchurComplement_lumped_eq_sum G n hn hcI hcL, Matrix.sum_mulVec]
   congr 1
   refine Finset.sum_congr rfl fun e _ ↦ ?_
-  rw [edgeDirichletLocalAction_lumped_eq_edgeSchurComplement_mulVec G n (hn1 e) hcI hcL,
+  rw [edgeDirichletLocalAction_lumped_eq_edgeSchurComplement_mulVec G n (hn e) hcI hcL,
     edgeBoundaryMatrixScatter_mulVec]
 
 end DirichletStep
@@ -954,7 +950,8 @@ section NeumannStep
 
 /-- Half-edge degree $d_v = |\mathrm{IncidHalfEdge}(v)|$ of vertex `v` in `G` (line 359;
 self-loops contribute `2`). -/
-@[expose] def vertexHalfEdgeDegree {V BEdge : Type*} [Fintype BEdge] [DecidableEq V]
+@[expose, nolint defsWithUnderscore]
+def vertexHalfEdgeDegree {V BEdge : Type*} [Fintype BEdge] [DecidableEq V]
     (G : MetricGraph V BEdge Empty) (v : V) : ℕ :=
   Fintype.card (G.IncidHalfEdge v)
 
@@ -964,7 +961,8 @@ theorem vertexHalfEdgeDegree_def {V BEdge : Type*} [Fintype BEdge] [DecidableEq 
     vertexHalfEdgeDegree G v = Fintype.card (G.IncidHalfEdge v) := rfl
 
 /-- Diagonal vertex-degree scaling matrix $D_\Gamma = \mathrm{diag}(d_v)_{v \in V}$ (line 396). -/
-@[expose] def vertexDegreeMatrix {V BEdge : Type*} [Fintype BEdge] [DecidableEq V]
+@[expose, nolint defsWithUnderscore]
+def vertexDegreeMatrix {V BEdge : Type*} [Fintype BEdge] [DecidableEq V]
     (G : MetricGraph V BEdge Empty) : Matrix V V ℝ :=
   Matrix.diagonal fun v ↦ (vertexHalfEdgeDegree G v : ℝ)
 
@@ -1014,9 +1012,9 @@ theorem inv_vertexDegreeMatrix {V BEdge : Type*} [Fintype V] [Fintype BEdge] [De
   · simp [hvw]
 
 /-- Degree-scaled local edge boundary residual
-$\tilde{r}_\Gamma^{(l, e)} = \mathscr{C}_e(D_\Gamma^{-1} r_\Gamma^{(l)})$
-(`\eqref{eq:distribute_dv}`). -/
-@[expose] def edgeNeumannScaledResidual {V BEdge : Type*} [Fintype V] [Fintype BEdge]
+$\tilde{r}_\Gamma^{(l, e)} = \mathscr{C}_e(D_\Gamma^{-1} r_\Gamma^{(l)})$ (Eq. (34)). -/
+@[expose, nolint defsWithUnderscore]
+def edgeNeumannScaledResidual {V BEdge : Type*} [Fintype V] [Fintype BEdge]
     [DecidableEq V] (G : MetricGraph V BEdge Empty) (e : BEdge) (rΓ : V → ℝ) : Fin 2 → ℝ :=
   edgeBoundaryRestrict G e ((vertexDegreeMatrix G)⁻¹ *ᵥ rΓ)
 
@@ -1036,8 +1034,8 @@ theorem edgeNeumannScaledResidual_def {V BEdge : Type*} [Fintype V] [Fintype BEd
 $\delta_\Gamma^{(l, e)} = (\delta_{\Gamma,\mathrm{left}}^{(l, e)},
 \delta_{\Gamma,\mathrm{right}}^{(l, e)})^T$ computed by solving the reordered tridiagonal system
 `edgeReorderedTridiag hm A` with right-hand side `edgeNeumannReorderedRhs (m - 1) r` via
-`thomasSolve` (`\eqref{eq:neumann_block}`–`\eqref{eq:neumann_block_tridiag}`, line 390). -/
-@[expose] def edgeNeumannBoundaryDisp {m : ℕ} (hm : 1 ≤ m)
+`thomasSolve` (Eq. (35) and lines 376–390). -/
+@[expose, nolint defsWithUnderscore] def edgeNeumannBoundaryDisp {m : ℕ} (hm : 1 ≤ m)
     (A : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (r : Fin 2 → ℝ) : Fin 2 → ℝ :=
   fun b : Fin 2 ↦
     thomasSolve (edgeReorderedDiag hm A) (edgeReorderedLower hm A) (edgeReorderedUpper hm A)
@@ -1059,11 +1057,11 @@ theorem edgeNeumannBoundaryDisp_def {m : ℕ} (hm : 1 ≤ m)
         (edgeNeumannReorderedRhs (m - 1) r)
           ((edgeNodeReorderEquiv (m - 1)).symm (Sum.inr b)) := rfl
 
-/-- Averaged boundary displacement $w_\Gamma^{(l)}$ produced by the Neumann step
-(`\eqref{eq:induced_displacements}`): distributes $r_\Gamma^{(l)}$ via $D_\Gamma^{-1}$, solves
-each local Neumann tridiagonal system via `edgeNeumannBoundaryDisp`, scatters back to $V$, and
-averages by $D_\Gamma^{-1}$. -/
-@[expose] def neumannNeumannStep {V BEdge : Type*} [Fintype V] [Fintype BEdge] [DecidableEq V]
+/-- Averaged boundary displacement $w_\Gamma^{(l)}$ produced by the Neumann step (Eq. (36)):
+distributes $r_\Gamma^{(l)}$ via $D_\Gamma^{-1}$, solves each local Neumann tridiagonal system via
+`edgeNeumannBoundaryDisp`, scatters back to $V$, and averages by $D_\Gamma^{-1}$. -/
+@[expose, nolint defsWithUnderscore]
+def neumannNeumannStep {V BEdge : Type*} [Fintype V] [Fintype BEdge] [DecidableEq V]
     (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e)
     (A_edge : ∀ e : BEdge, Matrix (Fin (n e + 1)) (Fin (n e + 1)) ℝ)
     (rΓ : V → ℝ) : V → ℝ :=
@@ -1091,7 +1089,7 @@ theorem neumannNeumannStep_def {V BEdge : Type*} [Fintype V] [Fintype BEdge] [De
 
 /-- Equivalence of `neumannNeumannStep` with the endpoint-scaled scatter-sum formula
 $\sum_{e \in E} \mathscr{S}_e(\mathrm{diag}(1/d_{\mathrm{left}}, 1/d_{\mathrm{right}})
-\delta_\Gamma^{(l, e)})$ (`\eqref{eq:induced_displacements}`). -/
+\delta_\Gamma^{(l, e)})$ (Eq. (36)). -/
 theorem neumannNeumannStep_eq_sum_localScaled {V BEdge : Type*} [Fintype V] [Fintype BEdge]
     [DecidableEq V] (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e)
     (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v))
@@ -1112,7 +1110,8 @@ theorem neumannNeumannStep_eq_sum_localScaled {V BEdge : Type*} [Fintype V] [Fin
 /-- Neumann–Neumann preconditioner inverse operator
 $M_{NN}^{-1} = D_\Gamma^{-1} (\sum_{e \in E} \mathscr{S}_e((S^{(l, e)})^{-1})) D_\Gamma^{-1}$
 (line 396). -/
-@[expose] def neumannNeumannPreconditionerInv {V BEdge : Type*} [Fintype V] [Fintype BEdge]
+@[expose, nolint defsWithUnderscore]
+def neumannNeumannPreconditionerInv {V BEdge : Type*} [Fintype V] [Fintype BEdge]
     [DecidableEq V] (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ)
     (A_edge : ∀ e : BEdge, Matrix (Fin (n e + 1)) (Fin (n e + 1)) ℝ) : Matrix V V ℝ :=
   (vertexDegreeMatrix G)⁻¹ *
@@ -1141,35 +1140,31 @@ theorem neumannNeumannPreconditionerInv_def {V BEdge : Type*} [Fintype V] [Finty
 the algorithmic Neumann step and the Neumann–Neumann preconditioner inverse for the consistent
 shifted FEM operator. -/
 theorem neumannNeumannStep_consistent_eq_mulVec {V BEdge : Type*} [Fintype V] [Fintype BEdge]
-    [DecidableEq V] (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ) (hn : ∀ e, 2 ≤ n e)
+    [DecidableEq V] (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e)
     {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL) (rΓ : V → ℝ) :
-    neumannNeumannStep G n (fun e ↦ Nat.le_of_succ_le (hn e))
-        (fun e ↦ edgeLocalOperator G n e cI cL) rΓ =
+    neumannNeumannStep G n hn (fun e ↦ edgeLocalOperator G n e cI cL) rΓ =
       neumannNeumannPreconditionerInv G n (fun e ↦ edgeLocalOperator G n e cI cL) *ᵥ rΓ := by
-  let hn1 : ∀ e, 1 ≤ n e := fun e ↦ Nat.le_of_succ_le (hn e)
   rw [neumannNeumannStep_def, neumannNeumannPreconditionerInv_def, ← Matrix.mulVec_mulVec,
     ← Matrix.mulVec_mulVec, Matrix.sum_mulVec]
   congr 1; refine Finset.sum_congr rfl fun e _ ↦ ?_
   rw [edgeNeumannBoundaryDisp_def,
-    thomasSolve_edgeReorderedTridiag_boundary_eq_inv_schurComplement_mulVec G n (hn1 e) hcI hcL,
+    thomasSolve_edgeReorderedTridiag_boundary_eq_inv_schurComplement_mulVec G n (hn e) hcI hcL,
     edgeNeumannScaledResidual_def, edgeBoundaryMatrixScatter_mulVec]
 
 /-- Exact operator equivalence $w_\Gamma^{(l)} = M_{NN}^{-1} r_\Gamma^{(l)}$ (line 396) between
 the algorithmic Neumann step and the Neumann–Neumann preconditioner inverse for the lumped
 shifted FEM operator. -/
 theorem neumannNeumannStep_lumped_eq_mulVec {V BEdge : Type*} [Fintype V] [Fintype BEdge]
-    [DecidableEq V] (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ) (hn : ∀ e, 2 ≤ n e)
+    [DecidableEq V] (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ) (hn : ∀ e, 1 ≤ n e)
     {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL) (rΓ : V → ℝ) :
-    neumannNeumannStep G n (fun e ↦ Nat.le_of_succ_le (hn e))
-        (fun e ↦ edgeLumpedLocalOperator G n e cI cL) rΓ =
+    neumannNeumannStep G n hn (fun e ↦ edgeLumpedLocalOperator G n e cI cL) rΓ =
       neumannNeumannPreconditionerInv G n
         (fun e ↦ edgeLumpedLocalOperator G n e cI cL) *ᵥ rΓ := by
-  let hn1 : ∀ e, 1 ≤ n e := fun e ↦ Nat.le_of_succ_le (hn e)
   rw [neumannNeumannStep_def, neumannNeumannPreconditionerInv_def, ← Matrix.mulVec_mulVec,
     ← Matrix.mulVec_mulVec, Matrix.sum_mulVec]
   congr 1; refine Finset.sum_congr rfl fun e _ ↦ ?_
   rw [edgeNeumannBoundaryDisp_def,
-    thomasSolve_edgeReorderedTridiag_lumped_boundary_eq_inv_schurComplement_mulVec G n (hn1 e) hcI
+    thomasSolve_edgeReorderedTridiag_lumped_boundary_eq_inv_schurComplement_mulVec G n (hn e) hcI
       hcL,
     edgeNeumannScaledResidual_def, edgeBoundaryMatrixScatter_mulVec]
 
@@ -1250,29 +1245,27 @@ private lemma posDef_neumannNeumannPreconditionerInv_of_schur {V BEdge : Type*} 
   rw [heq]; exact posDef_congruence hDinv_unit hM
 
 /-- Symmetric positive definiteness of the Neumann–Neumann preconditioner inverse
-$M_{NN}^{-1}$ for the consistent shifted FEM operator when `∀ e, 2 ≤ n e`, `0 < cI`, `0 ≤ cL`,
+$M_{NN}^{-1}$ for the consistent shifted FEM operator when `∀ e, 1 ≤ n e`, `0 < cI`, `0 ≤ cL`,
 and every vertex has at least one incident half-edge. -/
 theorem posDef_neumannNeumannPreconditionerInv_consistent {V BEdge : Type*} [Fintype V]
     [Fintype BEdge] [DecidableEq V] (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ)
-    (hn : ∀ e, 2 ≤ n e) (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v))
+    (hn : ∀ e, 1 ≤ n e) (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v))
     {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL) :
     (neumannNeumannPreconditionerInv G n (fun e ↦ edgeLocalOperator G n e cI cL)).PosDef :=
   posDef_neumannNeumannPreconditionerInv_of_schur G n hinc _ fun e ↦
-    edgeSchurComplement_posDef (Nat.le_of_succ_le (hn e))
-      (posDef_edgeLocalOperator G n (Nat.le_of_succ_le (hn e)) hcI hcL)
+    edgeSchurComplement_posDef (hn e) (posDef_edgeLocalOperator G n (hn e) hcI hcL)
 
 /-- Symmetric positive definiteness of the Neumann–Neumann preconditioner inverse
-$M_{NN}^{-1}$ for the lumped shifted FEM operator when `∀ e, 2 ≤ n e`, `0 < cI`, `0 ≤ cL`, and
+$M_{NN}^{-1}$ for the lumped shifted FEM operator when `∀ e, 1 ≤ n e`, `0 < cI`, `0 ≤ cL`, and
 every vertex has at least one incident half-edge. -/
 theorem posDef_neumannNeumannPreconditionerInv_lumped {V BEdge : Type*} [Fintype V]
     [Fintype BEdge] [DecidableEq V] (G : MetricGraph V BEdge Empty) (n : BEdge → ℕ)
-    (hn : ∀ e, 2 ≤ n e) (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v))
+    (hn : ∀ e, 1 ≤ n e) (hinc : ∀ v : V, Nonempty (G.IncidHalfEdge v))
     {cI cL : ℝ} (hcI : 0 < cI) (hcL : 0 ≤ cL) :
     (neumannNeumannPreconditionerInv G n
       (fun e ↦ edgeLumpedLocalOperator G n e cI cL)).PosDef :=
   posDef_neumannNeumannPreconditionerInv_of_schur G n hinc _ fun e ↦
-    edgeSchurComplement_posDef (Nat.le_of_succ_le (hn e))
-      (posDef_edgeLumpedLocalOperator G n (Nat.le_of_succ_le (hn e)) hcI hcL)
+    edgeSchurComplement_posDef (hn e) (posDef_edgeLumpedLocalOperator G n (hn e) hcI hcL)
 
 end NeumannStep
 
@@ -1282,7 +1275,8 @@ section PreconditionedCG
 
 /-- Symmetric split-preconditioned Schur complement matrix
 $\widehat{S} = M_{NN}^{-1/2} S M_{NN}^{-1/2}$ using the positive square root `CFC.sqrt Minv`. -/
-@[expose] def preconditionedSchurMatrix {V : Type*} [Fintype V] [DecidableEq V]
+@[expose, nolint defsWithUnderscore]
+def preconditionedSchurMatrix {V : Type*} [Fintype V] [DecidableEq V]
     (Minv S : Matrix V V ℝ) : Matrix V V ℝ :=
   CFC.sqrt Minv * S * CFC.sqrt Minv
 
@@ -1320,7 +1314,8 @@ theorem posDef_preconditionedSchurMatrix {V : Type*} [Fintype V] [DecidableEq V]
 positive-definite preconditioner $M_{NN}^{-1}$, obtained by mapping the `k`-th CG iterate of the
 split-preconditioned system $\widehat{S} \widehat{u} = M_{NN}^{-1/2} g$ starting from
 $\widehat{u}_0 = M_{NN}^{1/2} u_0$ back via $u_k = M_{NN}^{-1/2} \widehat{u}_k$. -/
-@[expose] def preconditionedSchurCgIterate {V : Type*} [Fintype V] [DecidableEq V]
+@[expose, nolint defsWithUnderscore]
+def preconditionedSchurCgIterate {V : Type*} [Fintype V] [DecidableEq V]
     (Minv S : Matrix V V ℝ) (g u₀ : EuclideanSpace ℝ V) (k : ℕ) :
     EuclideanSpace ℝ V :=
   let C := CFC.sqrt Minv
@@ -1474,3 +1469,5 @@ theorem energyNorm_preconditionedSchurCgIterate_sub_le_l2CondNumber {V : Type*} 
 end PreconditionedCG
 
 end Papers.arxiv_2605_02670.DomainDecomposition
+
+end

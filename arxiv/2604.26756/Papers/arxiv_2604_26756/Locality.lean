@@ -16,9 +16,9 @@ Section 3.1 ("A Singleton-like bound for LR codes over integers", lines 510–64
 Guerrini, and Lavauzelle, *Locality for codes over integers* (`arXiv:2604.26756v1`), inside
 `Papers.arxiv_2604_26756` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
-- **Lemma 3.1** (`\label{lem:shortening-locality}`, lines 528–541): helper-set and locality
+- **Lemma 3.1** (`main.tex:528–541`): helper-set and locality
   preservation under subcodes, shortening, and punctured shortening, plus pigeonhole lower bounds;
-- **Theorem 3.2** (`\label{thm:singletion-intLRC}`, lines 556–642): Singleton-like bounds
+- **Theorem 3.2** (`main.tex:556–642`): Singleton-like bounds
   (`lrc_singleton_bound_sq`, `lrc_singleton_bound_rpow`, `lrc_singleton_bound`), strict bound for
   $K < q_{\max}$ (`lrc_singleton_bound_lt_of_card_lt_max`), non-strict bound for $0 < r \le 1$
   (`lrc_singleton_bound_of_le_one`), and `lrcCounterexampleCode` ($\mathrm{CR}((11, 12, 13), 132)$)

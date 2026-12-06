@@ -53,8 +53,7 @@ Nonminimum-Phase Systems"*, `arXiv:2608.15468v1` (2026), under standard Lean axi
 ## Source correspondence
 
 - Source file: `nonMinimum.tex` (`arXiv:2608.15468v1`).
-- Section 4.4 (`Stability Analysis`, `nonMinimum.tex:458-551`), equations `(39)`--`(48)`
-  (`\label{eq: lyap}`--`\label{eq: prova}`):
+- Section 4.4 (`Stability Analysis`, `nonMinimum.tex:458-551`), equations `(39)`--`(48)`:
   `exists_uniform_exp_decay_observer`, `IsOutputFeedbackFilippovSol.exists_exp_decay_observer`,
   `outputFeedback_gronwall_plant_on_interval`, `outputFeedback_reaching_on_subinterval`,
   `IsOutputFeedbackFilippovSol.isLinearCaratheodorySolFrom_eta`,
@@ -86,7 +85,7 @@ private noncomputable def ofScToEuclid : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1
   toFun := scalarToEuclid
   map_add' := scalarToEuclid_add
   map_smul' := scalarToEuclid_smul
-  cont := continuous_induced_rng.2 (continuous_pi fun _ ↦ continuous_id)
+  cont := continuous_scalarToEuclid
 
 private noncomputable def projEta (m : ℕ) : OFJoint m →L[ℝ] EuclideanSpace ℝ (Fin m) :=
   (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin m)) ℝ).comp
@@ -187,7 +186,7 @@ private lemma IsOutputFeedbackFilippovSol.isLinearCaratheodorySolFrom_err {m : �
     have hy_nom := yDeriv_eq_nominal_add_lumpedUncertainty Abar₁ ΔA₁ Bbar₁ ΔB₁ k_p d
       (η s) (y s) u s hk_p
     have hrow : scalarToEuclid ((matCLM Abar₁ (η s)) 0) = matCLM Abar₁ (η s) :=
-      scalarToEuclid_euclidScalar (matCLM Abar₁ (η s))
+      scalarToEuclid_apply_zero (matCLM Abar₁ (η s))
     have hsc_def : ∀ r : ℝ, ofScToEuclid r = scalarToEuclid r := fun _ ↦ rfl
     dsimp only [projErr, projEta, projZ, projY, γ] at hveq ⊢
     simp only [sub_apply, add_apply, ContinuousLinearMap.comp_apply,
@@ -218,8 +217,9 @@ theorem exists_uniform_exp_decay_observer {m : ℕ}
           yHat y η Z ηHat →
         (∀ t ≥ t₀, ‖η t - ηHat t‖ ≤ K_L * Real.exp (-α_e * (t - t₀)) * ‖η t₀ - ηHat t₀‖) ∧
         Tendsto (fun t ↦ η t - ηHat t) atTop (𝓝 0) := by
-  have hCLM : (matCLM (A₀ - L * Abar₁)).IsHurwitzStable :=
-    (Matrix.isHurwitzStable_toEuclideanCLM_iff (A₀ - L * Abar₁)).mpr hHL
+  have hCLM : (matCLM (A₀ - L * Abar₁)).IsHurwitzStable := by
+    rw [matCLM_def]
+    exact (Matrix.isHurwitzStable_toEuclideanCLM_iff (A₀ - L * Abar₁)).mpr hHL
   obtain ⟨K_L, α_e, hKL, hαe, hiss⟩ := ODE.exists_iss_bound_Ici_of_isHurwitzStable hCLM
   refine ⟨K_L, α_e, hKL, hαe, ?_⟩
   intro B₀ Bbar₁ k_p K ΔA₁ ΔB₁ ρ d ε t₀ yHat y η Z ηHat hk_p hsol
@@ -596,7 +596,7 @@ theorem outputFeedback_reaching_on_subinterval {m : ℕ}
     have hy_nom := yDeriv_eq_nominal_add_lumpedUncertainty Abar₁ ΔA₁ Bbar₁ ΔB₁ k_p d
       (η s) (y s) u s hk_p
     have hrow : scalarToEuclid ((matCLM Abar₁ (η s)) 0) = matCLM Abar₁ (η s) :=
-      scalarToEuclid_euclidScalar (matCLM Abar₁ (η s))
+      scalarToEuclid_apply_zero (matCLM Abar₁ (η s))
     have hproj_val : projSliding K L
         ((matCLM A₀ (η s) + matCLM B₀ (scalarToEuclid (y s)),
           (matCLM (Abar₁ + ΔA₁) (η s)) 0 + (Bbar₁ + ΔB₁) * y s + k_p * (u + d s)),

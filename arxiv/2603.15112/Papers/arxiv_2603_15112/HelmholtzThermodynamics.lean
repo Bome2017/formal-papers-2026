@@ -68,10 +68,10 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `shortened_sections/fluxes.tex`: conservative variables and kinetic-energy gradient
-  `\label{eq:euler}`, `\label{eq:kgrad}`.
-- `shortened_appendix/thermodynamics.tex`: `\label{app:thermo}`,
-  temperature uniqueness, and `\label{eq:speedofsound}`.
+- `shortened_sections/fluxes.tex`: conservative variables and kinetic-energy gradient, Eq. (32)
+  (line 6) and Eq. (36) (line 40).
+- `shortened_appendix/thermodynamics.tex`: Appendix C, temperature uniqueness, and Eq. (69)
+  (line 27).
 - `shortened_appendix/prop_prfs.tex`: `(ρ, β)` partial derivatives and specific-volume second
   derivative identities for consistency and density-mean positivity.
 

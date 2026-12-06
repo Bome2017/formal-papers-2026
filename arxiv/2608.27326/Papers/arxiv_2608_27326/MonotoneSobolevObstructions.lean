@@ -683,6 +683,7 @@ theorem exists_purelyAC_interval_of_eventually_decreasing (W : CrystalWeights)
 namespace CrystalWeights
 
 /-- A crystal has `W^{1,2}(𝕋)` Floquet symbol if `(w_k)_{k ∈ ℤ}` belongs to `CircleSobolev 1 ℂ`. -/
+@[nolint defsWithUnderscore]
 def InW12 (W : CrystalWeights) : Prop :=
   ∃ F : TauCeti.CircleSobolev 1 ℂ, ∀ k : ℤ, F.coeff k = (W.w k : ℂ)
 

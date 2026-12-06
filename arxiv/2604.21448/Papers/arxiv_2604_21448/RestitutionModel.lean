@@ -71,7 +71,7 @@ All declarations are proved under standard Lean axioms.
   `strictAntiOn_continuumRestitutionApprox`, `nondimBulkViscosityExactInv`,
   `continuumRestitutionApprox_inv_iff`, `nondimBulkViscosityApprox`,
   `bulkViscosityFromRestitution`, `bulkViscosityFromRestitution_eq_density`.
-- Remark 1 Case-1 counterexample and sharp repair: `halfPeriodRestitutionPrinted`,
+- Remark 1 literal-formula refutation and sharp repair: `halfPeriodRestitutionPrinted`,
   `halfPeriodViscosityRHS`, `halfPeriodViscosityRHS_comp_printed`,
   `not_equiv_continuum_restitution_f_printed`, `printed_restitution_domain_nonvacuous`,
   `halfPeriodRestitutionRepaired`, `halfPeriod_restitution_from_displacement_zero`,
@@ -110,7 +110,7 @@ All declarations are proved under standard Lean axioms.
 
 ## Formalization notes
 
-* Remark 1, Eq. `\eqref{eq:continuum_restitution_f}` (`article.tex:480–482`): the printed left-hand
+* Remark 1, Eq. (41) (`eq:continuum_restitution_f`, `article.tex:480–482`): the printed left-hand
   expression writes `√(2 - π^2 ϑ̃^2)` in place of `√(4 - π^2 ϑ̃^2)` in the denominator of the
   exponent. For every `ϑ̃ ∈ (0, √2 / π)`, substituting the printed left-hand side into the printed
   right-hand side yields `√2 ϑ̃ ≠ ϑ̃` (`halfPeriodViscosityRHS_comp_printed`,
@@ -118,9 +118,9 @@ All declarations are proved under standard Lean axioms.
   `t_c = π / ω̃` yields `√(4 - π^2 ϑ̃^2)` (`halfPeriodRestitutionRepaired`,
   `halfPeriod_restitution_from_displacement_zero`), which restores exact equivalence with the
   printed right-hand side (`equiv_continuum_restitution_f_repaired`), first-order tangency
-  `-π^2 / 2` with Eq. `\eqref{eq:continuum_restitution_d}` at `ϑ̃ = 0`, strict underestimation on
+  `-π^2 / 2` with Eq. (37) (`eq:continuum_restitution_d`) at `ϑ̃ = 0`, strict underestimation on
   `(0, 2 / π)`, and the saturation limit `2 / π` as `ℰ → 0⁺`. Documented in
-  `Papers/arxiv_2604_21448/README.md` (`## Formalization Notes`).
+  `README.md` (`## Formalization Notes`).
 -/
 
 public section

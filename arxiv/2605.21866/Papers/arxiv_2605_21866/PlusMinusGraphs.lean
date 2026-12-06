@@ -84,7 +84,9 @@ Godard and Lucas Reis, *Graphs from quadratic forms and vector spaces over finit
   `QuadraticSubspaceGraph.ncard_maximal_isClique_graphPlus_of_ne`,
   `QuadraticSubspaceGraph.ncard_maximal_isClique_graphPlus_eq_two_of_sqrt_lt_card`,
   `QuadraticSubspaceGraph.not_connected_graphPlus`,
-  `QuadraticSubspaceGraph.prop_QPlus_isolated_maximal_clique_counterexample`
+  `QuadraticSubspaceGraph.prop_QPlus_isolated_maximal_clique_counterexample`,
+  `QuadraticSubspaceGraph.cliqueNum_graphPlus_bot_counterexample_f27`,
+  `QuadraticSubspaceGraph.cliqueNum_graphPlus_bot_odd_counterexample_f125`
 * `QuadraticSubspaceGraph.minusFiber`,
   `QuadraticSubspaceGraph.coe_sqPreimage_sq_eq_minusFiber`,
   `QuadraticSubspaceGraph.ncard_minusFiber_eq_sqPreimageCard`,
@@ -111,7 +113,7 @@ Godard and Lucas Reis, *Graphs from quadratic forms and vector spaces over finit
 ## Source correspondence
 
 * `godard-reis.tex` (`arXiv:2605.21866v1`):
-  * Proposition 3.1 (`\label{prop:Q+}`, `lines 258–269`):
+  * Proposition 3.1 (`lines 258–269`):
     `QuadraticSubspaceGraph.squaresInSubmodule`, `QuadraticSubspaceGraph.plusCoreClique`,
     `QuadraticSubspaceGraph.subset_plusCoreClique_of_isClique_three`,
     `QuadraticSubspaceGraph.cliqueFree_three_graphPlus_of_squares_eq_zero`,
@@ -123,14 +125,15 @@ Godard and Lucas Reis, *Graphs from quadratic forms and vector spaces over finit
     `QuadraticSubspaceGraph.ncard_maximal_isClique_graphPlus_of_ne`,
     `QuadraticSubspaceGraph.ncard_maximal_isClique_graphPlus_eq_two_of_sqrt_lt_card`,
     `QuadraticSubspaceGraph.not_connected_graphPlus`,
-    `QuadraticSubspaceGraph.prop_QPlus_isolated_maximal_clique_counterexample`.
-  * Lemma 3.2 (`\label{lem:Q-}`, `lines 278–290`): `QuadraticSubspaceGraph.minusFiber`,
+    `QuadraticSubspaceGraph.prop_QPlus_isolated_maximal_clique_counterexample`,
+    `QuadraticSubspaceGraph.cliqueNum_graphPlus_bot_counterexample_f27`.
+  * Lemma 3.2 (`lines 278–290`): `QuadraticSubspaceGraph.minusFiber`,
     `QuadraticSubspaceGraph.graphMinus_reachable_iff`,
     `QuadraticSubspaceGraph.connectedComponentMk_supp_graphMinus`,
     `QuadraticSubspaceGraph.isMaximalClique_minusFiber`,
     `QuadraticSubspaceGraph.exists_eq_minusFiber_of_isMaximalClique`,
     `QuadraticSubspaceGraph.not_connected_graphMinus`.
-  * Remark 3.3 (`\label{rem:Q-}`, `lines 292–294`):
+  * Remark 3.3 (`lines 292–294`):
     `QuadraticSubspaceGraph.minusFiber_eq_iff`,
     `QuadraticSubspaceGraph.natCard_connectedComponent_graphMinus_le`,
     `QuadraticSubspaceGraph.card_connectedComponent_graphMinus_le`,
@@ -138,8 +141,7 @@ Godard and Lucas Reis, *Graphs from quadratic forms and vector spaces over finit
     `QuadraticSubspaceGraph.card_connectedComponent_graphMinus_eq_div_iff`,
     `QuadraticSubspaceGraph.natCard_connectedComponent_graphMinus_eq_div_of_sqrt_lt_card`,
     `QuadraticSubspaceGraph.card_connectedComponent_graphMinus_eq_div_of_sqrt_lt_card`.
-  * Theorem 1.3(i)–(iii) and Eq. (1) (`\label{thm:main}`, `\label{eq:near}`, `lines 123–141` and
-    Section 4.2 `lines 315–330`):
+  * Theorem 1.3(i)–(iii) and Eq. (1) (`lines 123–141` and Section 4.2 `lines 315–330`):
     `QuadraticSubspaceGraph.not_connected_graphPlus`,
     `QuadraticSubspaceGraph.not_connected_graphMinus`,
     `QuadraticSubspaceGraph.natCard_connectedComponent_graphMinus_eq_div_of_sqrt_lt_card`,
@@ -147,6 +149,8 @@ Godard and Lucas Reis, *Graphs from quadratic forms and vector spaces over finit
     `QuadraticSubspaceGraph.cliqueNum_graphPlus_eq_general`,
     `QuadraticSubspaceGraph.cliqueNum_graphPlus_eq`,
     `QuadraticSubspaceGraph.cliqueNum_graphPlus_eq_card_of_odd`,
+    `QuadraticSubspaceGraph.cliqueNum_graphPlus_bot_counterexample_f27`,
+    `QuadraticSubspaceGraph.cliqueNum_graphPlus_bot_odd_counterexample_f125`,
     `QuadraticSubspaceGraph.cliqueNum_graphMinus_eq_sup`,
     `QuadraticSubspaceGraph.card_le_cliqueNum_graphMinus_of_odd`,
     `QuadraticSubspaceGraph.abs_cliqueNum_graphPlus_sub_card_le_sqrt`,
@@ -678,25 +682,46 @@ private local instance fact_irreducible_counterexamplePoly :
     Fact (Irreducible counterexamplePoly) :=
   ⟨irreducible_counterexamplePoly⟩
 
+private lemma charP_adjoinRoot_counterexamplePoly :
+    CharP (AdjoinRoot counterexamplePoly) 3 :=
+  charP_of_injective_algebraMap
+    (algebraMap (ZMod 3) (AdjoinRoot counterexamplePoly)).injective 3
+
+private lemma ringChar_adjoinRoot_counterexamplePoly :
+    ringChar (AdjoinRoot counterexamplePoly) ≠ 2 := by
+  rw [@ringChar.eq (AdjoinRoot counterexamplePoly) _ 3 charP_adjoinRoot_counterexamplePoly]
+  decide
+
+private lemma finrank_adjoinRoot_counterexamplePoly :
+    Module.finrank (ZMod 3) (AdjoinRoot counterexamplePoly) = 3 := by
+  let pb := AdjoinRoot.powerBasis irreducible_counterexamplePoly.ne_zero
+  rw [pb.finrank, AdjoinRoot.powerBasis_dim, natDegree_counterexamplePoly]
+
+private lemma card_adjoinRoot_counterexamplePoly :
+    Nat.card (AdjoinRoot counterexamplePoly) = 27 := by
+  let _ : Module.Finite (ZMod 3) (AdjoinRoot counterexamplePoly) :=
+    monic_counterexamplePoly.finite_adjoinRoot
+  let _ : Finite (AdjoinRoot counterexamplePoly) := Module.finite_of_finite (ZMod 3)
+  let _ : Fintype (AdjoinRoot counterexamplePoly) := Fintype.ofFinite _
+  rw [Nat.card_eq_fintype_card,
+    Module.card_eq_pow_finrank (K := ZMod 3) (V := AdjoinRoot counterexamplePoly),
+    finrank_adjoinRoot_counterexamplePoly, ZMod.card 3]
+  norm_num
+
 private lemma isolated_counterexample_vertex :
     let E := AdjoinRoot counterexamplePoly
     let V : Submodule (ZMod 3) E := Submodule.span (ZMod 3) {(1 : E)}
     let x : E := 1 + (AdjoinRoot.root counterexamplePoly) ^ 2
     ∀ y : E, ¬ (graphPlus V).Adj x y := by
   intro E V x y hadj
-  let pb := AdjoinRoot.powerBasis irreducible_counterexamplePoly.ne_zero
   let _ : Module.Finite (ZMod 3) E := monic_counterexamplePoly.finite_adjoinRoot
   let _ : Finite E := Module.finite_of_finite (ZMod 3)
   let _ : Fintype E := Fintype.ofFinite E
-  have hchar3 : CharP E 3 := charP_of_injective_algebraMap (algebraMap (ZMod 3) E).injective 3
-  have hchar : ringChar E ≠ 2 := by
-    rw [@ringChar.eq E _ 3 hchar3]
-    decide
-  have hfinrank : Module.finrank (ZMod 3) E = 3 := by
-    rw [pb.finrank, AdjoinRoot.powerBasis_dim, natDegree_counterexamplePoly]
+  have hchar3 := charP_adjoinRoot_counterexamplePoly
+  have hchar := ringChar_adjoinRoot_counterexamplePoly
   have hcardE : Fintype.card E = 27 := by
-    rw [Module.card_eq_pow_finrank (K := ZMod 3) (V := E), hfinrank, ZMod.card 3]
-    norm_num
+    rw [← Nat.card_eq_fintype_card]
+    exact card_adjoinRoot_counterexamplePoly
   let t : E := AdjoinRoot.root counterexamplePoly
   have ht_rel : t ^ 3 - t + 1 = 0 := by
     have hr : Polynomial.aeval t counterexamplePoly = 0 :=
@@ -805,23 +830,19 @@ theorem prop_QPlus_isolated_maximal_clique_counterexample :
   let _ : Module.Finite (ZMod 3) E := monic_counterexamplePoly.finite_adjoinRoot
   let _ : Finite E := Module.finite_of_finite (ZMod 3)
   let _ : Fintype E := Fintype.ofFinite E
-  have hchar3 : CharP E 3 := charP_of_injective_algebraMap (algebraMap (ZMod 3) E).injective 3
   let V : Submodule (ZMod 3) E := Submodule.span (ZMod 3) {(1 : E)}
   let t : E := AdjoinRoot.root counterexamplePoly
   let x : E := 1 + t ^ 2
-  have hchar : ringChar E ≠ 2 := by
-    rw [@ringChar.eq E _ 3 hchar3]
-    decide
-  have hpb_dim : pb.dim = 3 := by
-    rw [AdjoinRoot.powerBasis_dim, natDegree_counterexamplePoly]
-  have hfinrank : Module.finrank (ZMod 3) E = 3 := by
-    rw [pb.finrank, hpb_dim]
+  have hchar := ringChar_adjoinRoot_counterexamplePoly
+  have hfinrank := finrank_adjoinRoot_counterexamplePoly
   have h1V : (1 : E) ∈ V := Submodule.subset_span (Set.mem_singleton 1)
   have hV_bot : V ≠ ⊥ := fun hbot ↦ one_ne_zero ((Submodule.mem_bot (ZMod 3)).mp (hbot ▸ h1V))
   have ht_not_V : t ∉ V := by
     intro htV
     rw [Submodule.mem_span_singleton] at htV
     obtain ⟨c, hc⟩ := htV
+    have hpb_dim : pb.dim = 3 := by
+      rw [AdjoinRoot.powerBasis_dim, natDegree_counterexamplePoly]
     let i0 : Fin pb.dim := ⟨0, by omega⟩
     let i1 : Fin pb.dim := ⟨1, by omega⟩
     have hpb0 : pb.basis i0 = 1 := by simp [i0, pb]
@@ -863,6 +884,110 @@ theorem prop_QPlus_isolated_maximal_clique_counterexample :
   refine ⟨hchar, hfinrank, ?_, hV_bot, hV_top, hsq_ne, hncard_core, hmax, hne_core,
     Set.ncard_singleton x⟩
   rw [hfinrank]
+  decide
+
+/-- Explicit finite-field counterexample over $F = \mathbb{Z}/3\mathbb{Z}$ and
+$E = \mathrm{AdjoinRoot}(X^3 - X + 1) \cong \mathbb{F}_{27}$ showing necessity of $V \neq \bot$
+in Proposition 3.1 (`cliqueNum_graphPlus_of_squares_eq_zero`) and Theorem 1.3(ii)
+(`cliqueNum_graphPlus_eq`, `thm_main`): at $V = \bot$, $S_V = \{0\}$ and $N(0, V) = 1$, yet $-1$
+is not a square in $\mathbb{F}_{27}$, so $\omega(Q_+, \bot) = 1 \neq 2$. -/
+theorem cliqueNum_graphPlus_bot_counterexample_f27 :
+    ∃ (p : Polynomial (ZMod 3)) (_ : Fact (Irreducible p)),
+      let E := AdjoinRoot p
+      let V : Submodule (ZMod 3) E := ⊥
+      ringChar E ≠ 2 ∧
+        Module.finrank (ZMod 3) E = 3 ∧
+        2 ≤ Module.finrank (ZMod 3) E ∧
+        V ≠ ⊤ ∧
+        squaresInSubmodule V = {0} ∧
+        (plusCoreClique V).ncard = 1 ∧
+        (∀ [Fintype E], sqPreimageCard 0 V = 1) ∧
+        (graphPlus V).cliqueNum = 1 := by
+  classical
+  refine ⟨counterexamplePoly, fact_irreducible_counterexamplePoly, ?_⟩
+  let E := AdjoinRoot counterexamplePoly
+  let _ : Module.Finite (ZMod 3) E := monic_counterexamplePoly.finite_adjoinRoot
+  let _ : Finite E := Module.finite_of_finite (ZMod 3)
+  let _ : Fintype E := Fintype.ofFinite E
+  let V : Submodule (ZMod 3) E := ⊥
+  have hchar := ringChar_adjoinRoot_counterexamplePoly
+  have hfinrank := finrank_adjoinRoot_counterexamplePoly
+  have hcardE : Fintype.card E = 27 := by
+    rw [← Nat.card_eq_fintype_card]
+    exact card_adjoinRoot_counterexamplePoly
+  have hV_top : V ≠ ⊤ := fun htop ↦
+    one_ne_zero ((Submodule.mem_bot (ZMod 3)).mp (htop ▸ Submodule.mem_top))
+  have hsq : squaresInSubmodule V = {0} :=
+    Set.ext fun _ ↦ ⟨fun hv ↦ (mem_squaresInSubmodule_iff.mp hv).1,
+      fun hv ↦ mem_squaresInSubmodule_iff.mpr ⟨hv, hv ▸ IsSquare.zero⟩⟩
+  have hcore_ncard : (plusCoreClique V).ncard = 1 := by
+    rw [ncard_plusCoreClique_eq_sqPreimageCard]
+    exact (squaresInSubmodule_eq_singleton_zero_iff_sqPreimageCard_eq_one hchar V).mp hsq
+  have hsq_card : ∀ [Fintype E], sqPreimageCard 0 V = 1 := fun [Fintype E] ↦
+    (squaresInSubmodule_eq_singleton_zero_iff_sqPreimageCard_eq_one hchar V).mp hsq
+  have hnot_sq : ¬ IsSquare (-1 : E) := by
+    rw [FiniteField.isSquare_iff hchar (neg_ne_zero.mpr one_ne_zero), hcardE]
+    have h13 : (-1 : E) ^ (27 / 2) = -1 := by
+      have hdiv : 27 / 2 = 13 := by decide
+      rw [hdiv]
+      exact (Odd.neg_one_pow ⟨6, by ring⟩)
+    rw [h13]
+    exact Ring.neg_one_ne_one_of_char_ne_two hchar
+  have hclique : (graphPlus V).cliqueNum = 1 := by
+    rw [cliqueNum_graphPlus_of_squares_eq_zero_general hchar hsq]
+    simp [hnot_sq]
+  refine ⟨hchar, hfinrank, by omega, hV_top, hsq, hcore_ncard, hsq_card, hclique⟩
+
+/-- Explicit odd-degree counterexample over $F = \mathbb{Z}/5\mathbb{Z}$ and
+$E = \mathrm{GaloisField}\,5\,3 \cong \mathbb{F}_{125}$ showing necessity of $V \neq \bot$ in the
+odd-$n$ specialization of Theorem 1.3(ii) (`cliqueNum_graphPlus_eq_card_of_odd`, `thm_main`):
+at $V = \bot$, $[E : F] = 3$ is odd and $-1 = 2^2$ is a square in $E$, so
+$\omega(Q_+, \bot) = 2 \neq 1 = \#\bot$. -/
+theorem cliqueNum_graphPlus_bot_odd_counterexample_f125 :
+    let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
+    let E := GaloisField 5 3
+    let V : Submodule (ZMod 5) E := ⊥
+    ringChar E ≠ 2 ∧
+      Module.finrank (ZMod 5) E = 3 ∧
+      Odd (Module.finrank (ZMod 5) E) ∧
+      V ≠ ⊤ ∧
+      Nat.card V = 1 ∧
+      squaresInSubmodule V = {0} ∧
+      (plusCoreClique V).ncard = 1 ∧
+      (graphPlus V).cliqueNum = 2 ∧
+      (graphPlus V).cliqueNum ≠ Nat.card V := by
+  classical
+  let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
+  let E := GaloisField 5 3
+  let V : Submodule (ZMod 5) E := ⊥
+  let _ : Fintype E := Fintype.ofFinite E
+  have hchar : ringChar E ≠ 2 := by
+    rw [ringChar.eq E 5]
+    decide
+  have hfinrank : Module.finrank (ZMod 5) E = 3 := GaloisField.finrank 5 (by decide)
+  have hodd : Odd (Module.finrank (ZMod 5) E) := by
+    rw [hfinrank]
+    exact ⟨1, by ring⟩
+  have hV_top : V ≠ ⊤ := fun htop ↦
+    one_ne_zero ((Submodule.mem_bot (ZMod 5)).mp (htop ▸ Submodule.mem_top))
+  have hsq : squaresInSubmodule V = {0} :=
+    Set.ext fun _ ↦ ⟨fun hv ↦ (mem_squaresInSubmodule_iff.mp hv).1,
+      fun hv ↦ mem_squaresInSubmodule_iff.mpr ⟨hv, hv ▸ IsSquare.zero⟩⟩
+  have hsq_card : sqPreimageCard 0 V = 1 :=
+    (squaresInSubmodule_eq_singleton_zero_iff_sqPreimageCard_eq_one hchar V).mp hsq
+  have hcore_ncard : (plusCoreClique V).ncard = 1 := by
+    rw [ncard_plusCoreClique_eq_sqPreimageCard, hsq_card]
+  have hsq_neg1 : IsSquare (-1 : E) := by
+    refine ⟨(2 : E), ?_⟩
+    have h4 : ((2 : ZMod 5) * 2 : ZMod 5) = -1 := by decide
+    have := congrArg (algebraMap (ZMod 5) E) h4
+    simpa only [map_mul, map_ofNat, map_neg, map_one] using this.symm
+  have hclique : (graphPlus V).cliqueNum = 2 := by
+    rw [cliqueNum_graphPlus_of_squares_eq_zero_general hchar hsq]
+    simp [hsq_neg1]
+  have hnatCard : Nat.card V = 1 := Nat.card_unique
+  refine ⟨hchar, hfinrank, hodd, hV_top, hnatCard, hsq, hcore_ncard, hclique, ?_⟩
+  rw [hclique, hnatCard]
   decide
 
 end CounterexampleF27

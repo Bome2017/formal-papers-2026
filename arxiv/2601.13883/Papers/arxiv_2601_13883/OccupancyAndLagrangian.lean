@@ -24,11 +24,10 @@ import Mathlib.Analysis.SpecificLimits.Normed
 /-!
 # Discounted Occupancy Measures, Constraint Handling, and Lagrangian Relaxation
 
-Formalization of Section III-D (Constraint Handling, Proposition 1
-`\label{proposition:discounted_to_avg}`, Eqs. (12)–(18)) of Cuong Le, Thang X. Vu, Stefano
-Andrenacci, and Symeon Chatzinotas, *"Constrained MARL for Coexisting TN-NTN Resource
-Allocation: Scalability and Flexibility"* (`arXiv:2601.13883v1`), under standard Lean axioms
-(`propext`, `Classical.choice`, `Quot.sound`).
+Formalization of Section III-D (Constraint Handling, Proposition 1, Eqs. (12)–(18)) of Cuong Le,
+Thang X. Vu, Stefano Andrenacci, and Symeon Chatzinotas, *"Constrained MARL for Coexisting TN-NTN
+Resource Allocation: Scalability and Flexibility"* (`arXiv:2601.13883v1`), under standard Lean
+axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All MDP objects are formulated directly on canonical `Mathlib`, `TauCeti`, and `PaperLib`
 carriers: `PMF`, `ProbabilityTheory.IsProbDist`, `ProbabilityTheory.stateOccupancy`,
@@ -48,8 +47,7 @@ carriers: `PMF`, `ProbabilityTheory.IsProbDist`, `ProbabilityTheory.stateOccupan
   `toReal_discountedOccupancyPMF_apply`, `discountedExpect_eq_sum_policyOccupancyFlow`,
   `discountedExpect_eq_sum_randPolicyValue`: bridge to `ProbabilityTheory` MDP occupancy theory.
 - `Papers.arxiv_2601_13883.proposition1_discounted_to_avg`,
-  `mul_discountedExpect_eq_occupancyExpect`: Proposition 1
-  (`\label{proposition:discounted_to_avg}`, Eq. (12)).
+  `mul_discountedExpect_eq_occupancyExpect`: Proposition 1 (Eq. (12)).
 - `Papers.arxiv_2601_13883.avgCostConstraint_iff_discountedCostConstraint`,
   `stepwise_qos_of_avgCost_le_zero`: average-cost vs. discounted-cost equivalence and stepwise
   QoS guarantee (Eqs. (13)–(14)).
@@ -63,22 +61,29 @@ carriers: `PMF`, `ProbabilityTheory.IsProbDist`, `ProbabilityTheory.stateOccupan
 ## Source correspondence
 
 - `Mainfile.tex`, Section III-D:
-  - `\label{proposition:discounted_to_avg}` / `\label{eq:discounted_to_avg}` (Eq. (12)):
+  - Proposition 1 / Eq. (12):
     `proposition1_discounted_to_avg`, `discountedOccupancyPMF`, `discountedStateDist_eq_tsum`.
-  - `\label{ctr:avg_cost}` (Eq. (13)) and `\label{ctr:discounted_cost}` (Eq. (14)):
+  - Eq. (13) and Eq. (14):
     `avgCostConstraint_iff_discountedCostConstraint`, `stepwise_qos_of_avgCost_le_zero`.
-  - `\label{prob:cmdp_relax_unconstrained_long}` (Eq. (15)) and
-    `\label{prob:cmdp_relax_unconstrained}` (Eq. (16)):
+  - Eq. (15) and Eq. (16):
     `lagrangianObj`, `penalizedReward`, `lagrangianObj_eq_sub_occupancyExpect`,
     `lagrangianObj_eq_discountedExpect_penalizedReward`,
     `discountedExpect_le_lagrangianObj_of_feasible`,
     `occupancyExpect_cost_le_of_lagrangian_max`.
-  - `\label{eq:update_lagr_mult}` (Eq. (17)) and Eq. (18):
+  - Eq. (17) and Eq. (18):
     `dualMultiplierUpdate`, `le_dualMultiplierUpdate`, `hasDerivAt_lagrangianObj_lambda`.
 
 ## Formalization Notes
 
-None.
+- **Stationary state-conditioned policies**: Policies are formalized as stationary
+  state-conditioned distributions `π : S → PMF A` matching the formal equations in
+  `Mainfile.tex:127, 169, 277–309` rather than observation-history Dec-POMDP policies mentioned
+  in the prose (`Mainfile.tex:121–126, 161–169`; no observation emission kernel is specified in
+  the paper, and state-occupancy identities require Markov state-conditioned policies).
+- **Finite vs. continuous state spaces**: This module develops the finite-state (`[Fintype S]`)
+  formulation via `PaperLib.Probability.Decision.MarkovDecisionProcess`; the general
+  measurable-state extension (covering continuous complex channel states `ChannelState`) is
+  established in `Papers/arxiv_2601_13883/ContinuousStateMDP.lean`.
 -/
 
 public section

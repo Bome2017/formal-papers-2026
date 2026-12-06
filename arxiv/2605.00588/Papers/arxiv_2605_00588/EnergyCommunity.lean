@@ -75,45 +75,46 @@ namespace Papers.arxiv_2605_00588
 /-! ### Part 1: Section IV Simulation Constants and 7-Asset Coordinate Accessors -/
 
 /-- Daily scheduling horizon $T = 24$ hourly time slots (`main.tex`, line 142). -/
-@[expose] def ecHorizon : ℕ := 24
+@[expose, nolint defsWithUnderscore] def ecHorizon : ℕ := 24
 /-- Definitional unfolding of `ecHorizon`. -/
 theorem ecHorizon_def : ecHorizon = 24 := rfl
 
 /-- Number of prosumers $N = 10$ in the Section IV energy community (`main.tex`, line 355). -/
-@[expose] def ecNumUsers : ℕ := 10
+@[expose, nolint defsWithUnderscore] def ecNumUsers : ℕ := 10
 /-- Definitional unfolding of `ecNumUsers`. -/
 theorem ecNumUsers_def : ecNumUsers = 10 := rfl
 
 /-- Number of controllable energy assets $m_i = 7$ per prosumer (`main.tex`, Equation (17)). -/
-@[expose] def ecNumAssets : ℕ := 7
+@[expose, nolint defsWithUnderscore] def ecNumAssets : ℕ := 7
 /-- Definitional unfolding of `ecNumAssets`. -/
 theorem ecNumAssets_def : ecNumAssets = 7 := rfl
 
 /-- Per-prosumer asset count vector $m = (7, \dots, 7) \in \mathbb{N}^{10}$. -/
-abbrev ecAssetCounts : Fin 10 → ℕ := fun _ ↦ 7
+@[nolint defsWithUnderscore] abbrev ecAssetCounts : Fin 10 → ℕ := fun _ ↦ 7
 /-- Definitional unfolding of `ecAssetCounts`. -/
 theorem ecAssetCounts_def : ecAssetCounts = fun _ ↦ 7 := rfl
 /-- Coordinate evaluation of `ecAssetCounts`. -/
 theorem ecAssetCounts_apply (i : Fin 10) : ecAssetCounts i = 7 := rfl
 
 /-- DSO revenue weighting matrix $\Lambda = I_{24}$ (`main.tex`, line 357). -/
-@[expose] def ecDSOLambda : Matrix (Fin 24) (Fin 24) ℝ := 1
+@[expose, nolint defsWithUnderscore] def ecDSOLambda : Matrix (Fin 24) (Fin 24) ℝ := 1
 /-- Definitional unfolding of `ecDSOLambda`. -/
 theorem ecDSOLambda_def : ecDSOLambda = 1 := rfl
 
 /-- DSO average-tariff consistency weight $\mu = 1000$ (`main.tex`, line 357). -/
-@[expose] def ecDSOMu : ℝ := 1000
+@[expose, nolint defsWithUnderscore] def ecDSOMu : ℝ := 1000
 /-- Definitional unfolding of `ecDSOMu`. -/
 theorem ecDSOMu_def : ecDSOMu = 1000 := rfl
 
 /-- DSO quadratic tariff regularization weight $\lambda = 50$ (`main.tex`, line 357). -/
-@[expose] def ecDSOLam : ℝ := 50
+@[expose, nolint defsWithUnderscore] def ecDSOLam : ℝ := 50
 /-- Definitional unfolding of `ecDSOLam`. -/
 theorem ecDSOLam_def : ecDSOLam = 50 := rfl
 
 /-- Scalar-isotropic user price-sensitivity weighting matrix $\Pi_i = \pi_i I_T$ (`main.tex`,
 line 354). -/
-@[expose] def ecPriceWeight {T : ℕ} (pi_i : ℝ) : Matrix (Fin T) (Fin T) ℝ := pi_i • 1
+@[expose, nolint defsWithUnderscore]
+def ecPriceWeight {T : ℕ} (pi_i : ℝ) : Matrix (Fin T) (Fin T) ℝ := pi_i • 1
 /-- Definitional unfolding of `ecPriceWeight`. -/
 theorem ecPriceWeight_def {T : ℕ} (pi_i : ℝ) :
     ecPriceWeight pi_i = pi_i • (1 : Matrix (Fin T) (Fin T) ℝ) := rfl
@@ -126,7 +127,7 @@ variable {T : ℕ}
 
 /-- Flexible shiftable load trajectory $\mathbf{x}_i^{\mathrm{L}} \in \mathbb{R}^T$ (asset index
 `0` in Eq. (17)). -/
-@[expose] def ecLoad (x_i : AgentSpace 7 T) : TariffSpace T :=
+@[expose, nolint defsWithUnderscore] def ecLoad (x_i : AgentSpace 7 T) : TariffSpace T :=
   WithLp.toLp 2 (fun t : Fin T ↦ x_i (0, t))
 /-- Definitional unfolding of `ecLoad`. -/
 theorem ecLoad_def (x_i : AgentSpace 7 T) :
@@ -137,7 +138,7 @@ theorem ecLoad_def (x_i : AgentSpace 7 T) :
 
 /-- Battery charging rate $\mathbf{x}_i^{\mathrm{BAT}} \in \mathbb{R}^T$ (asset index `1` in
 Eq. (17)). -/
-@[expose] def ecBatCharge (x_i : AgentSpace 7 T) : TariffSpace T :=
+@[expose, nolint defsWithUnderscore] def ecBatCharge (x_i : AgentSpace 7 T) : TariffSpace T :=
   WithLp.toLp 2 (fun t : Fin T ↦ x_i (1, t))
 /-- Definitional unfolding of `ecBatCharge`. -/
 theorem ecBatCharge_def (x_i : AgentSpace 7 T) :
@@ -148,7 +149,7 @@ theorem ecBatCharge_def (x_i : AgentSpace 7 T) :
 
 /-- Electric vehicle (EV) charging rate $\mathbf{x}_i^{\mathrm{EV}} \in \mathbb{R}^T$ (asset
 index `2` in Eq. (17)). -/
-@[expose] def ecEVCharge (x_i : AgentSpace 7 T) : TariffSpace T :=
+@[expose, nolint defsWithUnderscore] def ecEVCharge (x_i : AgentSpace 7 T) : TariffSpace T :=
   WithLp.toLp 2 (fun t : Fin T ↦ x_i (2, t))
 /-- Definitional unfolding of `ecEVCharge`. -/
 theorem ecEVCharge_def (x_i : AgentSpace 7 T) :
@@ -159,7 +160,7 @@ theorem ecEVCharge_def (x_i : AgentSpace 7 T) :
 
 /-- Battery discharge for self-consumption $\mathbf{a}_i^{\mathrm{BAT}} \in \mathbb{R}^T$ (asset
 index `3` in Eq. (17)). -/
-@[expose] def ecBatSelfUse (x_i : AgentSpace 7 T) : TariffSpace T :=
+@[expose, nolint defsWithUnderscore] def ecBatSelfUse (x_i : AgentSpace 7 T) : TariffSpace T :=
   WithLp.toLp 2 (fun t : Fin T ↦ x_i (3, t))
 /-- Definitional unfolding of `ecBatSelfUse`. -/
 theorem ecBatSelfUse_def (x_i : AgentSpace 7 T) :
@@ -170,7 +171,7 @@ theorem ecBatSelfUse_def (x_i : AgentSpace 7 T) :
 
 /-- Solar PV self-consumption $\mathbf{a}_i^{\mathrm{PV}} \in \mathbb{R}^T$ (asset index `4` in
 Eq. (17)). -/
-@[expose] def ecPVSelfUse (x_i : AgentSpace 7 T) : TariffSpace T :=
+@[expose, nolint defsWithUnderscore] def ecPVSelfUse (x_i : AgentSpace 7 T) : TariffSpace T :=
   WithLp.toLp 2 (fun t : Fin T ↦ x_i (4, t))
 /-- Definitional unfolding of `ecPVSelfUse`. -/
 theorem ecPVSelfUse_def (x_i : AgentSpace 7 T) :
@@ -181,7 +182,7 @@ theorem ecPVSelfUse_def (x_i : AgentSpace 7 T) :
 
 /-- Battery grid injection $\mathbf{i}_i^{\mathrm{BAT}} \in \mathbb{R}^T$ (asset index `5` in
 Eq. (17)). -/
-@[expose] def ecBatInject (x_i : AgentSpace 7 T) : TariffSpace T :=
+@[expose, nolint defsWithUnderscore] def ecBatInject (x_i : AgentSpace 7 T) : TariffSpace T :=
   WithLp.toLp 2 (fun t : Fin T ↦ x_i (5, t))
 /-- Definitional unfolding of `ecBatInject`. -/
 theorem ecBatInject_def (x_i : AgentSpace 7 T) :
@@ -192,7 +193,7 @@ theorem ecBatInject_def (x_i : AgentSpace 7 T) :
 
 /-- Solar PV grid injection $\mathbf{i}_i^{\mathrm{PV}} \in \mathbb{R}^T$ (asset index `6` in
 Eq. (17)). -/
-@[expose] def ecPVInject (x_i : AgentSpace 7 T) : TariffSpace T :=
+@[expose, nolint defsWithUnderscore] def ecPVInject (x_i : AgentSpace 7 T) : TariffSpace T :=
   WithLp.toLp 2 (fun t : Fin T ↦ x_i (6, t))
 /-- Definitional unfolding of `ecPVInject`. -/
 theorem ecPVInject_def (x_i : AgentSpace 7 T) :
@@ -208,7 +209,8 @@ end AssetAccessors
 /-- Power offtake matrix $A_i \in \mathbb{R}^{T \times 7T}$ mapping `x_i` to
 $x_i^{\mathrm{L}} + x_i^{\mathrm{BAT}} + x_i^{\mathrm{EV}} - a_i^{\mathrm{BAT}} -
 a_i^{\mathrm{PV}}$ (`main.tex`, Equation (18)). -/
-@[expose] def ecOfftakeMatrix (T : ℕ) : Matrix (Fin T) (Fin 7 × Fin T) ℝ :=
+@[expose, nolint defsWithUnderscore]
+def ecOfftakeMatrix (T : ℕ) : Matrix (Fin T) (Fin 7 × Fin T) ℝ :=
   fun t p ↦ if p.2 = t then
     (match p.1 with
       | 0 | 1 | 2 => 1
@@ -227,7 +229,8 @@ theorem ecOfftakeMatrix_def (T : ℕ) :
 
 /-- Grid-injection matrix $\tilde{A}_i \in \mathbb{R}^{T \times 7T}$ mapping `x_i` to
 $i_i^{\mathrm{BAT}} + i_i^{\mathrm{PV}}$ (`main.tex`, Equation (18)). -/
-@[expose] def ecInjectionMatrix (T : ℕ) : Matrix (Fin T) (Fin 7 × Fin T) ℝ :=
+@[expose, nolint defsWithUnderscore]
+def ecInjectionMatrix (T : ℕ) : Matrix (Fin T) (Fin 7 × Fin T) ℝ :=
   fun t p ↦ if p.2 = t then
     (match p.1 with
       | 5 | 6 => 1
@@ -271,7 +274,7 @@ private lemma fin_sum_univ_seven (f : Fin 7 → ℝ) :
 /-! ### Part 3: Operational Prosumer Polyhedral Constraints -/
 
 /-- Number of linear inequality rows in the 7-asset prosumer constraint polyhedron. -/
-@[expose] def ecLocalNumRows (T : ℕ) : ℕ := 18 * T + 1
+@[expose, nolint defsWithUnderscore] def ecLocalNumRows (T : ℕ) : ℕ := 18 * T + 1
 
 /-- Definitional unfolding of `ecLocalNumRows`. -/
 theorem ecLocalNumRows_def (T : ℕ) : ecLocalNumRows T = 18 * T + 1 := rfl
@@ -316,12 +319,13 @@ private def ecLocalRHSEntry (T : ℕ) (u : Fin 7 × Fin T → ℝ) (pvGen : Fin 
 
 /-- Constraint matrix $G_i$ representing the operational prosumer inequalities in
 $\mathcal{X}_i = \{x_i \in \mathbb{R}^{7T} \mid G_i x_i \le h_i\}$. -/
-noncomputable def ecLocalMatrix (T hMin hMax : ℕ) :
+@[nolint defsWithUnderscore] noncomputable def ecLocalMatrix (T hMin hMax : ℕ) :
     Matrix (Fin (ecLocalNumRows T)) (Fin 7 × Fin T) ℝ :=
   fun r p ↦ ecLocalMatrixEntry T hMin hMax ((ecLocalRowEquiv T).symm r) p
 
 /-- Right-hand side vector $h_i$ representing the operational prosumer limits in
 $\mathcal{X}_i = \{x_i \in \mathbb{R}^{7T} \mid G_i x_i \le h_i\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ecLocalRHS (T : ℕ) (u : Fin 7 × Fin T → ℝ) (pvGen : Fin T → ℝ)
     (eInit eMax dMin : ℝ) : Fin (ecLocalNumRows T) → ℝ :=
   fun r ↦ ecLocalRHSEntry T u pvGen eInit eMax dMin ((ecLocalRowEquiv T).symm r)
@@ -329,7 +333,8 @@ noncomputable def ecLocalRHS (T : ℕ) (u : Fin 7 × Fin T → ℝ) (pvGen : Fin
 /-- Operational prosumer feasible set $\mathcal{X}_i \subseteq \mathbb{R}^{7T}$ (`main.tex`,
 lines 333–338, 352) encoding asset box bounds, EV charging window restriction, PV generation
 capacity, cumulative battery state-of-charge bounds, and minimum daily load demand. -/
-@[expose] def ecLocalSet (T : ℕ) (u : Fin 7 × Fin T → ℝ) (hMin hMax : ℕ) (pvGen : Fin T → ℝ)
+@[expose, nolint defsWithUnderscore]
+def ecLocalSet (T : ℕ) (u : Fin 7 × Fin T → ℝ) (hMin hMax : ℕ) (pvGen : Fin T → ℝ)
     (eInit eMax dMin : ℝ) : Set (AgentSpace 7 T) :=
   {x | (∀ a : Fin 7, ∀ t : Fin T, 0 ≤ x (a, t) ∧ x (a, t) ≤ u (a, t)) ∧
        (∀ t : Fin T, ¬(hMin ≤ t.1 ∧ t.1 ≤ hMax) → ecEVCharge x t = 0) ∧
@@ -639,7 +644,7 @@ hold simultaneously:
    `empiricalSuboptLoss` vanishes at $(\Theta_A, \Theta_b)$ and Theorem 2's trust-region jump
    bound holds;
 6. Repaired Proposition 1's exact KKT-DC equivalence holds on `dcKKTSet` at `yStar`, and the
-   data-consistent outer polyhedron `polyhedron G (dataConsistentRHS G D hM)` is nonempty and
+   data-consistent inner polyhedron `polyhedron G (dataConsistentRHS G D hM)` is nonempty and
    contained in `polyhedron G h`. -/
 theorem energyCommunity_joint_instantiation :
     ∃ (q : ℕ) (G : Matrix (Fin q) (JointIdx 10 ecAssetCounts 24) ℝ) (h : Fin q → ℝ)
@@ -751,7 +756,8 @@ theorem energyCommunity_joint_instantiation :
       have hcoord : LipschitzWith 1 (fun u : PiLp 2 (fun _ : Fin 10 ↦ AgentSpace 7 24) ↦ u i) :=
         LipschitzWith.of_dist_le_mul fun u v ↦ by
           simpa [dist_eq_norm] using PiLp.norm_apply_le (u - v) i
-      exact hcoord.continuous.comp (stackAgents 10 ecAssetCounts 24).symm.continuous
+      simpa only [Function.comp_def, stackAgents_symm_apply] using
+        hcoord.continuous.comp (stackAgents 10 ecAssetCounts 24).symm.continuous
     have hx₀_V : ecSampleSlaterProfile ∈ V := by
       refine ⟨mem_iInter.mpr fun i ↦ ?_, mem_iInter.mpr fun t ↦ ?_⟩
       · simpa [ecSampleSlaterProfile] using ecSampleDesired_mem_interior i
@@ -773,8 +779,8 @@ theorem energyCommunity_joint_instantiation :
         linarith
     have hV_sub : V ⊆ coupledFeasibleSet ecSampleLocalSets A ecSampleGridCap := by
       rintro x ⟨hloc, hcap⟩
-      exact ⟨fun i ↦ interior_subset (mem_iInter.mp hloc i),
-        fun t ↦ (mem_iInter.mp hcap t).le⟩
+      exact mem_coupledFeasibleSet_iff.mpr
+        ⟨fun i ↦ interior_subset (mem_iInter.mp hloc i), fun t ↦ (mem_iInter.mp hcap t).le⟩
     exact mem_interior.mpr ⟨V, hV_sub, hV_open, hx₀_V⟩
   have hint : (interior (polyhedron G h)).Nonempty :=
     ⟨ecSampleSlaterProfile, by rwa [← hC]⟩
@@ -789,7 +795,9 @@ theorem energyCommunity_joint_instantiation :
       rw [PiLp.norm_sq_eq_of_L2]
       refine Finset.sum_le_sum fun idx _ ↦ ?_
       have hp := (hx.1 idx.1).1 idx.2.1 idx.2.2
-      change 0 ≤ x idx ∧ x idx ≤ 4 at hp
+      change 0 ≤ agentSlice x idx.1 (idx.2.1, idx.2.2) ∧
+        agentSlice x idx.1 (idx.2.1, idx.2.2) ≤ 4 at hp
+      rw [agentSlice_apply] at hp
       rw [Real.norm_eq_abs, sq_abs]
       nlinarith
     exact (Real.sqrt_sq (norm_nonneg x)).symm.trans_le (Real.sqrt_le_sqrt hsq)

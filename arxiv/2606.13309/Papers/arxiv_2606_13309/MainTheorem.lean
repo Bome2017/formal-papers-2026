@@ -57,15 +57,15 @@ witnesses under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 1 (`biased.tex`, Theorem 1.4 / `\label{thm:main}`, lines 281–305):
+- Section 1 (`biased.tex`, Theorem 1.4, lines 281–305):
   `biased_discrepancy_criterion`, `biased_discrepancy_criterion_wins`,
   `biased_discrepancy_criterion_share`, `biased_discrepancy_criterion_share_wins`. The statements
   here generalize Theorem 1.4 by omitting the edge-nonemptiness hypothesis (`H.HasNonemptyEdges`)
   and the explicit nonnegativity hypothesis $0 \le L_e^+, L_e^-$ (which follows from the exponential
   sum bound via `nonneg_targets_of_potential_le_one`).
-- Section 2 (`biased.tex`, lines 390–429, `\eqref{hcij}` and Lemma 2.1 / `\label{lem-1}`):
+- Section 2 (`biased.tex`, lines 390–429, Eq. (2.1) and Lemma 2.1):
   `exchangeTerm` and `one_edge_potential_le_zero`.
-- Section 2 (`biased.tex`, lines 434–559, Lemma 2.2 / `\label{lem2-2}`):
+- Section 2 (`biased.tex`, lines 434–559, Lemma 2.2):
   `simultaneous_potential_le_zero` (strictly generalized by omitting the redundant `E_r ⊆ X` and
   `|X| \ge p + q` assumptions when `S` and `T` are given) and
   `exists_min_simultaneous_potential_le_zero`.

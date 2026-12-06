@@ -68,9 +68,10 @@ claim.
 
 ## Source correspondence
 
-Corresponds to Section 3.2 (`Linear Programming Lower Bound`: Definitions 1, 2, and 3, Cayley
-counts $K^{K-1}$ and $Z = K^{2K-3}$, linear program `eq:lp` defining $\underline{R}$, and
-Corollary 2.1 `cor` / `eq:lpbound`) and Footnote 2 of `arXiv:2602.22482v1`.
+Corresponds to Section 3.2 (`Linear Programming Lower Bound`: Definitions 1–3,
+`main.tex:223–316`; Cayley counts $K^{K-1}$ and $Z = K^{2K-3}$; linear program Eq. (16) defining
+$\underline{R}$, `main.tex:357`; and Corollary 2.1, Eq. (17), `main.tex:433–439`) and Footnote 2
+(`main.tex:232`) of `arXiv:2602.22482v1`.
 
 ## Formalization Notes
 
@@ -149,23 +150,23 @@ lemma toNetwork_bw [DecidableEq V] (T : RootedMACTree V) (i j : V) :
 @[simp]
 lemma toNetwork_bw_root [DecidableEq V] (T : RootedMACTree V) (j : V) :
     T.toNetwork.bw T.root j = 0 := by
-  simp [toNetwork_bw]
+  simp [T.toNetwork_bw]
 
 /-- Each non-root node `i` has unit bandwidth to `T.parent i`. -/
 lemma toNetwork_bw_parent [DecidableEq V] (T : RootedMACTree V) {i : V} (hi : i ≠ T.root) :
     T.toNetwork.bw i (T.parent i) = 1 := by
-  simp [toNetwork_bw, hi]
+  simp [T.toNetwork_bw, hi]
 
 /-- Each node `i` has zero bandwidth to any node `j ≠ T.parent i`. -/
 lemma toNetwork_bw_ne_parent [DecidableEq V] (T : RootedMACTree V) (i : V) {j : V}
     (hj : j ≠ T.parent i) : T.toNetwork.bw i j = 0 := by
-  simp [toNetwork_bw, hj]
+  simp [T.toNetwork_bw, hj]
 
 /-- Characterization of unit-bandwidth links in `T.toNetwork`. -/
 @[simp]
 lemma toNetwork_bw_eq_one_iff [DecidableEq V] (T : RootedMACTree V) (i j : V) :
     T.toNetwork.bw i j = 1 ↔ i ≠ T.root ∧ j = T.parent i := by
-  rw [toNetwork_bw]
+  rw [T.toNetwork_bw]
   split_ifs with h
   · exact iff_of_true rfl h
   · exact iff_of_false (by decide) h
@@ -174,7 +175,7 @@ lemma toNetwork_bw_eq_one_iff [DecidableEq V] (T : RootedMACTree V) (i j : V) :
 @[simp]
 lemma toNetwork_bw_eq_zero_iff [DecidableEq V] (T : RootedMACTree V) (i j : V) :
     T.toNetwork.bw i j = 0 ↔ i = T.root ∨ j ≠ T.parent i := by
-  rw [toNetwork_bw]
+  rw [T.toNetwork_bw]
   split_ifs with h
   · exact iff_of_false (by decide) (fun hor ↦ hor.elim h.1 (fun hj ↦ hj h.2))
   · exact iff_of_true rfl (Classical.or_iff_not_imp_left.mpr fun hi hj ↦ h ⟨hi, hj⟩)
@@ -203,7 +204,8 @@ theorem toNetwork_injective (V : Type*) [DecidableEq V] :
 @[simp, grind =]
 theorem depth_root (T : RootedMACTree V) : T.depth T.root = 0 := by
   classical
-  simp [depth]
+  dsimp only [RootedMACTree.depth]
+  exact (Nat.find_eq_zero (T.reaches_root T.root)).mpr rfl
 
 /-- Moving one step from a non-root node `v ≠ T.root` to `T.parent v` decreases depth by `1`. -/
 theorem depth_parent_add_one (T : RootedMACTree V) {v : V} (hv : v ≠ T.root) :
@@ -380,17 +382,17 @@ lemma toNetwork_bw_eq_toMACTree [DecidableEq V] (T : RootedBCTree V) (i j : V) :
 @[simp]
 lemma toNetwork_bw_root [DecidableEq V] (T : RootedBCTree V) (i : V) :
     T.toNetwork.bw i T.root = 0 := by
-  simp [toNetwork_bw]
+  simp [T.toNetwork_bw]
 
 /-- Each non-root node `j` receives unit bandwidth from `T.parent j`. -/
 lemma toNetwork_bw_parent [DecidableEq V] (T : RootedBCTree V) {j : V} (hj : j ≠ T.root) :
     T.toNetwork.bw (T.parent j) j = 1 := by
-  simp [toNetwork_bw, hj]
+  simp [T.toNetwork_bw, hj]
 
 /-- Each node `j` receives zero bandwidth from any node `i ≠ T.parent j`. -/
 lemma toNetwork_bw_ne_parent [DecidableEq V] (T : RootedBCTree V) {i : V} (j : V)
     (hi : i ≠ T.parent j) : T.toNetwork.bw i j = 0 := by
-  simp [toNetwork_bw, hi]
+  simp [T.toNetwork_bw, hi]
 
 /-- Characterization of unit-bandwidth links in `T.toNetwork`. -/
 @[simp]
@@ -595,8 +597,7 @@ lemma isLPFeasible_def {V : Type*} [Fintype V] [DecidableEq V]
     IsLPFeasible N lam ↔
       (∀ T : RootedMACBC V, 0 ≤ lam T) ∧
         ∀ i j : V,
-          (∑ T : RootedMACBC V, lam T * (T.toNetwork.bw i j : ℝ)) ≤ (N.bw i j : ℝ) :=
-  Iff.rfl
+          (∑ T : RootedMACBC V, lam T * (T.toNetwork.bw i j : ℝ)) ≤ (N.bw i j : ℝ) := by rfl
 
 /-- Objective value $\sum_z \lambda_z$ of a rooted MAC-BC weight assignment `lam`. -/
 @[expose] noncomputable def lpObjective {V : Type*} [Fintype V] (lam : RootedMACBC V → ℝ) : ℝ :=

@@ -21,7 +21,7 @@ Formalization of Section 3.3 (Theorem 3.2) of `arXiv:2602.14786v3`
 isometry `Matrix.vecEuclideanEquiv` and left-multiplication endomorphism `Matrix.mulLeftLinearMap`
 from `PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.GlobalArnoldi` and
 `Module.End.krylovSubspace` from `PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.Basic`:
-1. **Kronecker product and global Krylov correspondence (`\eqref{eq:vec_sys}`)**:
+1. **Kronecker product and global Krylov correspondence (Eq. (3.16))**:
    $(I_s \otimes A) \mathrm{vec}(X) = \mathrm{vec}(A X)$ for rectangular and square $A$, sketched
    Frobenius inner-product and norm identities for $I_s \otimes \Theta$, and
    $\mathrm{vec}(\mathcal{K}_k(A, R_0)) = \mathcal{K}_k(I_s \otimes A, \mathrm{vec}(R_0))$.
@@ -78,7 +78,7 @@ open scoped InnerProductSpace Kronecker Matrix Matrix.Norms.Frobenius
 section KroneckerIdentities
 
 /-- Column-stacking Kronecker identity:
-$(I_s \otimes A) \mathrm{vec}(X) = \mathrm{vec}(A X)$ (`\eqref{eq:vec_sys}`). -/
+$(I_s \otimes A) \mathrm{vec}(X) = \mathrm{vec}(A X)$ (Eq. (3.16)). -/
 theorem kronecker_one_left_toEuclideanLin_vec {ℓ n s : Type*} [Fintype ℓ] [Fintype n] [Fintype s]
     [DecidableEq n] [DecidableEq s] (A : Matrix ℓ n ℝ) (X : Matrix n s ℝ) :
     ((1 : Matrix s s ℝ) ⊗ₖ A).toEuclideanLin (Matrix.vecEuclideanEquiv ℝ n s X) =
@@ -152,7 +152,8 @@ section ClassicalRGMRES
 /-- Predicate characterizing a classical RGMRES solution $x \in x_0 + \mathcal{K}_k(\mathcal{A},
 b - \mathcal{A} x_0)$ minimizing the sketched residual norm $\|\widetilde{\Theta}(b -
 \mathcal{A} x)\|_2$ over $x_0 + \mathcal{K}_k(\mathcal{A}, b - \mathcal{A} x_0)$. -/
-@[expose] def IsClassicalRGMRESSol {M N : Type*} [Fintype M] [Fintype N] [DecidableEq N]
+@[expose, nolint defsWithUnderscore]
+def IsClassicalRGMRESSol {M N : Type*} [Fintype M] [Fintype N] [DecidableEq N]
     (𝒜 : Matrix N N ℝ) (b x₀ : EuclideanSpace ℝ N) (ΘS : Matrix M N ℝ) (k : ℕ)
     (x : EuclideanSpace ℝ N) : Prop :=
   x - x₀ ∈ Module.End.krylovSubspace 𝒜.toEuclideanLin (b - 𝒜.toEuclideanLin x₀) k ∧
@@ -229,7 +230,7 @@ section EquivalenceTheorem
 
 variable {ℓ n s : Type*} [Fintype ℓ] [Fintype n] [Fintype s] [DecidableEq n] [DecidableEq s]
 
-/-- **Theorem 3.2 (`\label{thm:equivalence}`, variational equivalence)**: $X_k^r$ is an RGl-GMRES
+/-- **Theorem 3.2 (variational equivalence)**: $X_k^r$ is an RGl-GMRES
 solution for $A X = B$ with sketching matrix $\Theta$ iff $\mathrm{vec}(X_k^r)$ is a classical
 RGMRES solution for $(I_s \otimes A) \mathcal{X} = \mathrm{vec}(B)$ with structured sketching
 matrix $I_s \otimes \Theta$. -/
@@ -291,7 +292,7 @@ theorem isRGlGMRESSol_iff_isClassicalRGMRESSol (A : Matrix n n ℝ) (B X₀ : Ma
       have hle := hmin (Matrix.vecEuclideanEquiv ℝ n s Z) (Submodule.mem_map_of_mem hZ)
       rwa [hnorm_cand Z] at hle
 
-/-- **Theorem 3.2 (`\label{thm:equivalence}`, iterate equality)**: whenever $Z \mapsto \Theta A Z$
+/-- **Theorem 3.2 (iterate equality)**: whenever $Z \mapsto \Theta A Z$
 is injective on $\mathcal{K}_k(A, B - A X_0)$, every RGl-GMRES solution $X_k^r$ and every
 classical RGMRES solution $\mathcal{X}_k^r$ for the vectorized system satisfy
 $\mathrm{vec}(X_k^r) = \mathcal{X}_k^r$. -/

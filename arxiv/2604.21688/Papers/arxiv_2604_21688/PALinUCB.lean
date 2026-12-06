@@ -33,8 +33,8 @@ Formalizes Section 3.2 ("Contextual MAB formulation", context vector design) and
 
 ## Main definitions
 
-- `ProofContext`, `ProofContext.toVec`, `ProofContext.ofRaw`: the 7-dimensional proof-aware
-  context vector `xₜ = [x̂_d, x̂_c, x̂_q, x̂_cf, x̂_s, x̂_qr, b] ∈ ℝ⁷` with bias `b = 1`
+- `ProofContext`, `ProofContext.toVec`, `ProofContext.ofRaw`: the 8-dimensional proof-aware
+  context vector `xₜ = [x̂_d, x̂_c, x̂_q, x̂_cf, x̂_s, x̂_qr, x̂_a, b] ∈ ℝ⁸` with bias `b = 1`
   (`main.tex:376-398`).
 - `ArmState`, `ArmState.init`, `ArmState.theta`, `ArmState.quadForm`, `ArmState.ucbScore`,
   `ArmState.update`, `ArmState.foldUpdates`: per-arm regularized covariance `Aₐ`, weighted
@@ -86,25 +86,30 @@ structure ProofContext where
   normFrameSat : ℝ
   /-- Normalized PO-queue growth rate `x̂_qr` (`main.tex:395`). -/
   normPOQueueGrowth : ℝ
+  /-- Normalized CTI activity score `x̂_a` (`main.tex:378-379`). -/
+  normActivity : ℝ
   /-- Bias term `b` (set to `1.0` in A-IC3, `main.tex:397`). -/
   bias : ℝ := 1
 
 namespace ProofContext
 
-/-- Embed `ProofContext` into `ℝ⁷` in the exact coordinate order
-`[x̂_d, x̂_c, x̂_q, x̂_cf, x̂_s, x̂_qr, b]` (`main.tex:397`). -/
-def toVec (ctx : ProofContext) : Fin 7 → ℝ
+/-- Embed `ProofContext` into `ℝ⁸` in the exact coordinate order
+`[x̂_d, x̂_c, x̂_q, x̂_cf, x̂_s, x̂_qr, x̂_a, b]` (`main.tex:378-397`). -/
+def toVec (ctx : ProofContext) : Fin 8 → ℝ
   | ⟨0, _⟩ => ctx.normDepth
   | ⟨1, _⟩ => ctx.normCubeSize
   | ⟨2, _⟩ => ctx.normPOQueueLen
   | ⟨3, _⟩ => ctx.normFrameRatio
   | ⟨4, _⟩ => ctx.normFrameSat
   | ⟨5, _⟩ => ctx.normPOQueueGrowth
-  | ⟨6, _⟩ => ctx.bias
+  | ⟨6, _⟩ => ctx.normActivity
+  | ⟨7, _⟩ => ctx.bias
 
 /-- Construct a `ProofContext` using the explicit global normalizations in `main.tex:395, 397`:
-`x̂_cf = currFrame / frontier`, `x̂_s = clauseCount / 100`, and `b = 1`. -/
-noncomputable def ofRaw (normDepth normCubeSize normPOQueueLen normPOQueueGrowth : ℝ)
+`x̂_cf = currFrame / frontier`, `x̂_s = clauseCount / 100`, and `b = 1`
+(intended regime `0 < frontier`). -/
+noncomputable def ofRaw
+    (normDepth normCubeSize normPOQueueLen normPOQueueGrowth normActivity : ℝ)
     (currFrame frontier clauseCount : ℕ) : ProofContext where
   normDepth := normDepth
   normCubeSize := normCubeSize
@@ -112,27 +117,28 @@ noncomputable def ofRaw (normDepth normCubeSize normPOQueueLen normPOQueueGrowth
   normFrameRatio := (currFrame : ℝ) / (frontier : ℝ)
   normFrameSat := (clauseCount : ℝ) / 100
   normPOQueueGrowth := normPOQueueGrowth
+  normActivity := normActivity
   bias := 1
 
 /-- Any context with nonzero bias (in particular the A-IC3 default `b = 1`) maps to a nonzero
-vector in `ℝ⁷`. -/
+vector in `ℝ⁸`. -/
 theorem toVec_ne_zero_of_bias_ne_zero {ctx : ProofContext} (hb : ctx.bias ≠ 0) :
     ctx.toVec ≠ 0 := by
   intro h
-  have h6 : ctx.toVec ⟨6, by omega⟩ = 0 := congrFun h ⟨6, by omega⟩
-  exact hb h6
+  have h7 : ctx.toVec ⟨7, by omega⟩ = 0 := congrFun h ⟨7, by omega⟩
+  exact hb h7
 
 /-- `ofRaw` sets the bias coordinate to `1` (`main.tex:397`). -/
 @[simp]
-theorem ofRaw_bias (nd nc nq nqr : ℝ) (currFrame frontier clauseCount : ℕ) :
-    (ofRaw nd nc nq nqr currFrame frontier clauseCount).bias = 1 := by
+theorem ofRaw_bias (nd nc nq nqr na : ℝ) (currFrame frontier clauseCount : ℕ) :
+    (ofRaw nd nc nq nqr na currFrame frontier clauseCount).bias = 1 := by
   simp [ofRaw]
 
 /-- For `currFrame ≤ frontier` with `0 < frontier`, the normalized frame ratio lies in `[0, 1]`. -/
-theorem ofRaw_frameRatio_mem_Icc (nd nc nq nqr : ℝ) {currFrame frontier : ℕ}
+theorem ofRaw_frameRatio_mem_Icc (nd nc nq nqr na : ℝ) {currFrame frontier : ℕ}
     (hf : 0 < frontier) (hle : currFrame ≤ frontier) (clauseCount : ℕ) :
-    0 ≤ (ofRaw nd nc nq nqr currFrame frontier clauseCount).normFrameRatio ∧
-      (ofRaw nd nc nq nqr currFrame frontier clauseCount).normFrameRatio ≤ 1 := by
+    0 ≤ (ofRaw nd nc nq nqr na currFrame frontier clauseCount).normFrameRatio ∧
+      (ofRaw nd nc nq nqr na currFrame frontier clauseCount).normFrameRatio ≤ 1 := by
   simp only [ofRaw]
   have hf' : (0 : ℝ) < frontier := Nat.cast_pos.mpr hf
   have hle' : (currFrame : ℝ) ≤ frontier := Nat.cast_le.mpr hle
@@ -555,12 +561,14 @@ theorem updateArm_posDef [DecidableEq Arm] {ag : PALinUCBAgent Arm d}
 @[simp]
 theorem updateArm_self [DecidableEq Arm] (ag : PALinUCBAgent Arm d) (a : Arm) (x : d → ℝ)
     (r : ℝ) : (ag.updateArm a x r).arms a = (ag.arms a).update x r := by
-  simp [updateArm]
+  change (if a = a then (ag.arms a).update x r else ag.arms a) = (ag.arms a).update x r
+  simp
 
 /-- Unselected arms retain their exact covariance and reward vectors. -/
 theorem updateArm_of_ne [DecidableEq Arm] (ag : PALinUCBAgent Arm d) {a b : Arm} (hne : b ≠ a)
     (x : d → ℝ) (r : ℝ) : (ag.updateArm a x r).arms b = ag.arms b := by
-  simp [updateArm, hne]
+  change (if b = a then (ag.arms a).update x r else ag.arms b) = ag.arms b
+  simp [hne]
 
 end PALinUCBAgent
 

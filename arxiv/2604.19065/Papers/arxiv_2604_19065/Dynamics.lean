@@ -22,23 +22,23 @@ import PaperLib.Analysis.FormalizedPaper.FejerMonotone
 This module formalizes the stochastic gradient learning dynamics, the affine-variance martingale
 difference noise model, the averaged noise and modified iterate sequences, and the one-step
 Robbins–Siegmund conditional and unconditional inequalities (Lemma 1) from Section III
-(`\label{sec:SGD_noise}`, lines 275–288), Section V (`\label{sec:outline}`, lines 327–373), and
-Appendix B (`\label{app:proof_outline}`, lines 542–630 and 695–785) of Chandak, Tamizholi, and
-Bambos, *Last-Iterate Guarantees for Learning in Co-coercive Games* (arXiv:2604.19065v1):
+(lines 275–288), Section V (lines 327–373), and Appendix B (lines 542–630 and 695–785) of
+Chandak, Tamizholi, and Bambos, *Last-Iterate Guarantees for Learning in Co-coercive Games*
+(arXiv:2604.19065v1):
 
-1. **Stochastic gradient recursion, averaged noise, and modified iterates** (Section III
-   `\label{SGD-iter}`, lines 278–285; Section V `\label{SGD-iter-vector}`, lines 330–333 and 372;
-   Appendix B, lines 545–595 and 702–785): `sgdIter`, `noisyGrad`, `sgdIter_player_apply`,
-   `avgNoise`, `avgNoise_eq_sum_prod`, `modIter`, `resPerturb`, `modIter_succ`, and pathwise
-   estimates `norm_v_sgdIter_sq_le`, `norm_v_modIter_sq_le`, `norm_resPerturb_le`,
-   `norm_resPerturb_sq_le`, `norm_sgdIter_succ_sub_sq_le`, `norm_v_modIter_succ_sq_le`.
-2. **Martingale difference noise model (Assumption 2)** (`\label{assu:martingale}`,
-   lines 283–286): `IsMartingaleNoiseModel`, noiseless witness `isMartingaleNoiseModel_zero`,
-   strong adaptedness and $L^2(\mu)$ integrability of all iterate and noise sequences, and
-   conditional orthogonality identities `condExp_inner_sgdIter_sub_M_ae_eq_zero`,
-   `condExp_inner_v_sgdIter_sub_M_ae_eq_zero`, and `condExp_inner_avgNoise_M_ae_eq_zero`.
-3. **One-step Robbins–Siegmund inequalities (Lemma 1)** (`\label{lemma:intermediate}`,
-   lines 335–341 and 543–616): `condExp_norm_sgdIter_succ_sub_sq_le`,
+1. **Stochastic gradient recursion, averaged noise, and modified iterates** (Section III Eq. (3),
+   lines 278–285; Section V Eq. (4), lines 330–333 and 372; Appendix B, lines 545–595 and
+   702–785): `sgdIter`, `noisyGrad`, `sgdIter_player_apply`, `avgNoise`, `avgNoise_eq_sum_prod`,
+   `modIter`, `resPerturb`, `modIter_succ`, and pathwise estimates `norm_v_sgdIter_sq_le`,
+   `norm_v_modIter_sq_le`, `norm_resPerturb_le`, `norm_resPerturb_sq_le`,
+   `norm_sgdIter_succ_sub_sq_le`, `norm_v_modIter_succ_sq_le`.
+2. **Martingale difference noise model (Assumption 2)** (lines 283–286): `IsMartingaleNoiseModel`,
+   noiseless witness `isMartingaleNoiseModel_zero`, strong adaptedness and $L^2(\mu)$
+   integrability of all iterate and noise sequences, and conditional orthogonality identities
+   `condExp_inner_sgdIter_sub_M_ae_eq_zero`, `condExp_inner_v_sgdIter_sub_M_ae_eq_zero`, and
+   `condExp_inner_avgNoise_M_ae_eq_zero`.
+3. **One-step Robbins–Siegmund inequalities (Lemma 1)** (lines 335–341 and 543–616):
+   `condExp_norm_sgdIter_succ_sub_sq_le`,
    `exists_mem_nashEqSet_condExp_norm_sgdIter_succ_sub_sq_le`,
    `isAlmostSupermartingale_norm_sgdIter_sub_sq`, and `integral_norm_sgdIter_succ_sub_sq_le`.
 
@@ -74,22 +74,19 @@ Bambos, *Last-Iterate Guarantees for Learning in Co-coercive Games* (arXiv:2604.
 
 ## Source correspondence
 
-- Section III (`\label{sec:SGD_noise}`, lines 275–288): `\label{SGD-iter}` (`sgdIter`,
-  `noisyGrad`, `sgdIter_player_apply`) and Assumption 2 `\label{assu:martingale}`
-  (`IsMartingaleNoiseModel`, `isMartingaleNoiseModel_zero`).
-- Section V (`\label{sec:outline}`, lines 327–373) & Appendix B (`\label{app:proof_outline}`,
-  lines 542–630 and 695–785): `\label{SGD-iter-vector}` (`sgdIter`), Lemma 1
-  `\label{lemma:intermediate}` (`condExp_norm_sgdIter_succ_sub_sq_le`,
+- Section III (lines 275–288): Eq. (3) (`sgdIter`, `noisyGrad`, `sgdIter_player_apply`) and
+  Assumption 2 (`IsMartingaleNoiseModel`, `isMartingaleNoiseModel_zero`).
+- Section V (lines 327–373) & Appendix B (lines 542–630 and 695–785): Eq. (4) (`sgdIter`),
+  Lemma 1 (`condExp_norm_sgdIter_succ_sub_sq_le`,
   `isAlmostSupermartingale_norm_sgdIter_sub_sq`, `integral_norm_sgdIter_succ_sub_sq_le`),
-  `\label{eq:e_bound}` (`norm_resPerturb_sq_le`), and `\label{eqn-v-split1}`
-  (`norm_v_modIter_succ_sq_le`).
+  Eq. (8) (`norm_resPerturb_sq_le`), and Appendix B-D lines 762–766 (`norm_v_modIter_succ_sq_le`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2604_19065
 
@@ -102,8 +99,9 @@ section PathwiseDynamics
 
 /-- Vector stochastic gradient ascent recursion
 $\mathbf{x}_{t+1} = \mathbf{x}_t + \beta_t (\mathbf{v}(\mathbf{x}_t) + \mathbf{M}_{t+1})$
-(`\label{SGD-iter-vector}`, Section V, line 332). In $0$-indexed notation, `M t` represents the
+(Eq. (4), Section V, line 332). In $0$-indexed notation, `M t` represents the
 martingale difference noise $\mathbf{M}_{t+1}$ observed at step $t$. -/
+@[expose, nolint defsWithUnderscore]
 def sgdIter {Ω E : Type*} [AddCommMonoid E] [Module ℝ E]
     (v : E → E) (β : ℕ → ℝ) (x₀ : Ω → E) (M : ℕ → Ω → E) : ℕ → Ω → E
   | 0, ω => x₀ ω
@@ -123,7 +121,7 @@ theorem sgdIter_zero {Ω E : Type*} [AddCommMonoid E] [Module ℝ E]
     (v : E → E) (β : ℕ → ℝ) (x₀ : Ω → E) (M : ℕ → Ω → E) (ω : Ω) :
     sgdIter v β x₀ M 0 ω = x₀ ω := rfl
 
-/-- One-step recursion for `sgdIter` (`\label{SGD-iter-vector}`, line 332). -/
+/-- One-step recursion for `sgdIter` (Eq. (4), line 332). -/
 @[simp, grind =]
 theorem sgdIter_succ {Ω E : Type*} [AddCommMonoid E] [Module ℝ E]
     (v : E → E) (β : ℕ → ℝ) (x₀ : Ω → E) (M : ℕ → Ω → E) (t : ℕ) (ω : Ω) :
@@ -131,7 +129,8 @@ theorem sgdIter_succ {Ω E : Type*} [AddCommMonoid E] [Module ℝ E]
       sgdIter v β x₀ M t ω + β t • (v (sgdIter v β x₀ M t ω) + M t ω) := rfl
 
 /-- The noisy gradient observation $\hat{\mathbf{v}}_t = \mathbf{v}(\mathbf{x}_t) +
-\mathbf{M}_{t+1}$ at step $t$ (Assumption 2 `\label{assu:martingale}`, Section III, line 284). -/
+\mathbf{M}_{t+1}$ at step $t$ (Assumption 2, Section III, line 284). -/
+@[expose, nolint defsWithUnderscore]
 def noisyGrad {Ω E : Type*} [Add E] (v : E → E) (x M : ℕ → Ω → E) (t : ℕ) (ω : Ω) : E :=
   v (x t ω) + M t ω
 
@@ -151,7 +150,7 @@ theorem sgdIter_succ_eq_add_smul_noisyGrad {Ω E : Type*} [AddCommMonoid E] [Mod
       sgdIter v β x₀ M t ω + β t • noisyGrad v (sgdIter v β x₀ M) M t ω := rfl
 
 /-- Player-level coordinate update rule $x_{n,t+1} = x_{n,t} + \beta_t \hat{v}_{n,t}$ with
-$\hat{v}_{n,t} = v_n(\mathbf{x}_t) + M_{n,t+1}$ on `ProfileSpace N d` (`\label{SGD-iter}`,
+$\hat{v}_{n,t} = v_n(\mathbf{x}_t) + M_{n,t+1}$ on `ProfileSpace N d` (Eq. (3),
 Section III, line 280). -/
 theorem sgdIter_player_apply {Ω : Type*} {N d : ℕ}
     (u : Fin N → ProfileSpace N d → ℝ) (β : ℕ → ℝ)
@@ -164,6 +163,7 @@ theorem sgdIter_player_apply {Ω : Type*} {N d : ℕ}
 /-- The averaged noise sequence $\mathbf{U}_t$ defined recursively by $\mathbf{U}_0 = 0$ and
 $\mathbf{U}_{t+1} = (1 - \beta_t) \mathbf{U}_t + \beta_t \mathbf{M}_{t+1}$ (Section V,
 line 372). -/
+@[expose, nolint defsWithUnderscore]
 def avgNoise {Ω E : Type*} [AddCommGroup E] [Module ℝ E]
     (β : ℕ → ℝ) (M : ℕ → Ω → E) : ℕ → Ω → E
   | 0, _ => 0
@@ -208,6 +208,7 @@ theorem avgNoise_eq_sum_prod {Ω E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- The modified iterate $\mathbf{z}_t = \mathbf{x}_t - \mathbf{U}_t$ obtained by subtracting the
 averaged noise $\mathbf{U}_t$ from the SGD iterate $\mathbf{x}_t$ (Section V, line 372). -/
+@[expose, nolint defsWithUnderscore]
 def modIter {Ω E : Type*} [AddCommGroup E] [Module ℝ E]
     (v : E → E) (β : ℕ → ℝ) (x₀ : Ω → E) (M : ℕ → Ω → E) (t : ℕ) (ω : Ω) : E :=
   sgdIter v β x₀ M t ω - avgNoise β M t ω
@@ -253,6 +254,7 @@ theorem norm_sgdIter_sub_modIter_sq {Ω E : Type*} [NormedAddCommGroup E] [Modul
 /-- The residual perturbation
 $\mathbf{e}_t = \mathbf{v}(\mathbf{x}_t) - \mathbf{v}(\mathbf{z}_t) + \mathbf{U}_t$
 in the modified iterate update (Appendix B-D, line 752). -/
+@[expose, nolint defsWithUnderscore]
 def resPerturb {Ω E : Type*} [AddCommGroup E] [Module ℝ E]
     (v : E → E) (β : ℕ → ℝ) (x₀ : Ω → E) (M : ℕ → Ω → E) (t : ℕ) (ω : Ω) : E :=
   v (sgdIter v β x₀ M t ω) - v (modIter v β x₀ M t ω) + avgNoise β M t ω
@@ -358,7 +360,7 @@ theorem norm_resPerturb_sq_le {lam : ℝ} {v : E → E} (hv : IsCocoerciveGameOp
     _ = (1 + 1 / lam) ^ 2 * ‖avgNoise β M t ω‖ ^ 2 := mul_pow _ _ 2
 
 /-- Pathwise one-step squared-distance inequality for `sgdIter` around any equilibrium
-$\mathbf{x}^* \in \mathcal{X}^*$ when $0 \le \beta_t \le \lambda$ (`\label{split1}`, Appendix B-A,
+$\mathbf{x}^* \in \mathcal{X}^*$ when $0 \le \beta_t \le \lambda$ (Eq. (6), Appendix B-A,
 lines 551–595). -/
 theorem norm_sgdIter_succ_sub_sq_le {lam : ℝ} {v : E → E} (hv : IsCocoerciveGameOp lam v)
     {β : ℕ → ℝ} {x₀ : Ω → E} {M : ℕ → Ω → E} {t : ℕ} {xStar : E}
@@ -394,8 +396,7 @@ theorem norm_sgdIter_succ_sub_sq_le {lam : ℝ} {v : E → E} (hv : IsCocoercive
 /-- Pathwise one-step residual growth bound for the modified iterate `modIter` under
 `IsCocoerciveGameOp lam v` and $0 < \beta_t \le \lambda$:
 $\|\mathbf{v}(\mathbf{z}_{t+1})\|^2 \le \|\mathbf{v}(\mathbf{z}_t)\|^2 +
-\frac{\beta_t}{\lambda}\|\mathbf{e}_t\|^2$ (`\label{eqn-v-split1}`, Appendix B-D,
-lines 762–785). -/
+\frac{\beta_t}{\lambda}\|\mathbf{e}_t\|^2$ (Appendix B-D, lines 762–785). -/
 theorem norm_v_modIter_succ_sq_le {lam : ℝ} {v : E → E} (hv : IsCocoerciveGameOp lam v)
     {β : ℕ → ℝ} {x₀ : Ω → E} {M : ℕ → Ω → E} {t : ℕ}
     (hβ0 : 0 < β t) (hβ_lam : β t ≤ lam) (ω : Ω) :
@@ -448,13 +449,14 @@ variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   {lam σ : ℝ} {v : E → E} {β : ℕ → ℝ} {x₀ : Ω → E} {M : ℕ → Ω → E} {ℱ : Filtration ℕ mΩ}
 
-/-- Assumption 2 (`\label{assu:martingale}`, Section III, lines 283–286): the gradient noise
+/-- Assumption 2 (Section III, lines 283–286): the gradient noise
 process `M` (where `M t` represents $\mathbf{M}_{t+1}$) is a square-integrable martingale
 difference sequence with respect to `(ℱ, μ)` starting from an $\mathcal{F}_0$-strongly measurable
 square-integrable initial profile `x₀`, with conditional second moment scaling affinely with the
 squared norm of the iterate:
 $\mathbb{E}[\|\mathbf{M}_{t+1}\|^2 \mid \mathcal{F}_t] \le \sigma^2 (1 + \|\mathbf{x}_t\|^2)$ a.s.
 for some $\sigma \ge 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsMartingaleNoiseModel (v : E → E) (β : ℕ → ℝ) (x₀ : Ω → E) (M : ℕ → Ω → E)
     (ℱ : Filtration ℕ mΩ) (μ : Measure Ω) (σ : ℝ) : Prop :=
   0 ≤ σ ∧ StronglyMeasurable[ℱ 0] x₀ ∧ MemLp x₀ 2 μ ∧
@@ -502,7 +504,7 @@ theorem memLp_M (h : IsMartingaleNoiseModel v β x₀ M ℱ μ σ) (t : ℕ) : M
 
 /-- Affine conditional variance upper bound
 $\mathbb{E}[\|\mathbf{M}_{t+1}\|^2 \mid \mathcal{F}_t] \le \sigma^2 (1 + \|\mathbf{x}_t\|^2)$ a.s.
-(Assumption 2 `\label{assu:martingale}`, line 285). -/
+(Assumption 2, Section III, line 285). -/
 theorem condExp_norm_M_sq_le (h : IsMartingaleNoiseModel v β x₀ M ℱ μ σ) (t : ℕ) :
     μ[fun ω ↦ ‖M t ω‖ ^ 2 | ℱ t] ≤ᵐ[μ]
       fun ω ↦ σ ^ 2 * (1 + ‖sgdIter v β x₀ M t ω‖ ^ 2) := h.2.2.2.2.2 t
@@ -689,9 +691,8 @@ variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   {lam T₀ b σ : ℝ} {v : E → E} {β : ℕ → ℝ} {x₀ : Ω → E} {M : ℕ → Ω → E} {ℱ : Filtration ℕ mΩ}
 
-/-- **Lemma 1** (`\label{lemma:intermediate}`, Section V, lines 335–341 & Appendix B-A,
-lines 543–616): for any equilibrium $\mathbf{x}^* \in \mathcal{X}^*$ and stepsize
-$0 \le \beta_t \le \lambda$,
+/-- **Lemma 1** (Section V, lines 335–341 & Appendix B-A, lines 543–616): for any equilibrium
+$\mathbf{x}^* \in \mathcal{X}^*$ and stepsize $0 \le \beta_t \le \lambda$,
 $\mathbb{E}[\|\mathbf{x}_{t+1} - \mathbf{x}^*\|^2 \mid \mathcal{F}_t] \le
 (1 + 2\beta_t^2 \sigma^2)\|\mathbf{x}_t - \mathbf{x}^*\|^2 -
 \lambda \beta_t \|\mathbf{v}(\mathbf{x}_t)\|^2 + \beta_t^2 \sigma^2 (1 + 2\|\mathbf{x}^*\|^2)$
@@ -772,7 +773,7 @@ theorem condExp_norm_sgdIter_succ_sub_sq_le [IsFiniteMeasure μ]
       (mul_le_mul_of_nonneg_left (add_le_add_right hnorm_x 1) (sq_nonneg _)) (sq_nonneg _)
   linarith
 
-/-- Existential form of **Lemma 1** (`\label{lemma:intermediate}`, Section V, lines 335–341)
+/-- Existential form of **Lemma 1** (Section V, lines 335–341)
 under Assumption 1 (`(nashEqSet v).Nonempty`) and Assumption 3 (`IsAdmissibleStepsize lam T₀ b`). -/
 theorem exists_mem_nashEqSet_condExp_norm_sgdIter_succ_sub_sq_le [IsFiniteMeasure μ]
     (hv : IsCocoerciveGameOp lam v) (hne : (nashEqSet v).Nonempty)

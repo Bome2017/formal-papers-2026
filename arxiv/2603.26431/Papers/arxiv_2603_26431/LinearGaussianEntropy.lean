@@ -11,8 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2603_26431.TiltedConvergence
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import TauCeti.Probability.Distributions.Gaussian.Density
 
+import Papers.arxiv_2603_26431.TiltedConvergence
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Integral.Pi
@@ -45,7 +47,7 @@ standard Lean axioms.
   and quadratic growth estimates).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,7 +74,7 @@ theorem lgLikelihoodReal_def (H : D → Matrix ι_y ι ℝ) (b : D → Euclidean
     (R : D → Matrix ι_y ι_y ℝ) (θ : EuclideanSpace ℝ ι) (y : D → EuclideanSpace ℝ ι_y) :
     lgLikelihoodReal H b R θ y =
       ∏ d : D, TauCeti.Probability.multivariateGaussianPDFReal ((H d).toEuclideanLin θ + b d)
-        (R d) (y d) :=
+        (R d) (y d) := by
   rfl
 
 /-- Conditional joint observation measure `ℓ(· | θ)` across active sensors `d : D`, defined as
@@ -85,7 +87,7 @@ def lgObsMeasure (H : D → Matrix ι_y ι ℝ) (b : D → EuclideanSpace ℝ ι
 theorem lgObsMeasure_def (H : D → Matrix ι_y ι ℝ) (b : D → EuclideanSpace ℝ ι_y)
     (R : D → Matrix ι_y ι_y ℝ) (θ : EuclideanSpace ℝ ι) :
     lgObsMeasure H b R θ =
-      Measure.pi fun d ↦ multivariateGaussian ((H d).toEuclideanLin θ + b d) (R d) :=
+      Measure.pi fun d ↦ multivariateGaussian ((H d).toEuclideanLin θ + b d) (R d) := by
   rfl
 
 instance isProbabilityMeasure_lgObsMeasure (H : D → Matrix ι_y ι ℝ)
@@ -104,7 +106,7 @@ def lgMarginalDensity (H : D → Matrix ι_y ι ℝ) (b : D → EuclideanSpace �
 theorem lgMarginalDensity_def (H : D → Matrix ι_y ι ℝ) (b : D → EuclideanSpace ℝ ι_y)
     (R : D → Matrix ι_y ι_y ℝ) (q : Measure (EuclideanSpace ℝ ι))
     (y : D → EuclideanSpace ℝ ι_y) :
-    lgMarginalDensity H b R q y = ∫ θ', lgLikelihoodReal H b R θ' y ∂q :=
+    lgMarginalDensity H b R q y = ∫ θ', lgLikelihoodReal H b R θ' y ∂q := by
   rfl
 
 /-- Expected negative log-predictive marginal `g(θ) = -E_{Y ~ ℓ(·|θ)}[log m(Y)]`. -/
@@ -118,7 +120,7 @@ theorem lgExpectedNegLogMarginal_def (H : D → Matrix ι_y ι ℝ) (b : D → E
     (R : D → Matrix ι_y ι_y ℝ) (q : Measure (EuclideanSpace ℝ ι))
     (θ : EuclideanSpace ℝ ι) :
     lgExpectedNegLogMarginal H b R q θ =
-      -∫ y, Real.log (lgMarginalDensity H b R q y) ∂(lgObsMeasure H b R θ) :=
+      -∫ y, Real.log (lgMarginalDensity H b R q y) ∂(lgObsMeasure H b R θ) := by
   rfl
 
 /-- Expected negative log-likelihood `f_lg(θ) = -E_{Y ~ ℓ(·|θ)}[log ℓ(Y | θ)]`. -/
@@ -130,7 +132,7 @@ def lgExpectedNegLogLikelihood (H : D → Matrix ι_y ι ℝ) (b : D → Euclide
 theorem lgExpectedNegLogLikelihood_def (H : D → Matrix ι_y ι ℝ) (b : D → EuclideanSpace ℝ ι_y)
     (R : D → Matrix ι_y ι_y ℝ) (θ : EuclideanSpace ℝ ι) :
     lgExpectedNegLogLikelihood H b R θ =
-      -∫ y, Real.log (lgLikelihoodReal H b R θ y) ∂(lgObsMeasure H b R θ) :=
+      -∫ y, Real.log (lgLikelihoodReal H b R θ y) ∂(lgObsMeasure H b R θ) := by
   rfl
 
 /-- Normalization constant `∏ d, (2π)^{-n_y/2} (det R_d)^{-1/2}` of the multi-sensor Gaussian
@@ -141,7 +143,7 @@ def lgConstFactor (R : D → Matrix ι_y ι_y ℝ) : ℝ :=
 /-- Definitional equation for `lgConstFactor`. -/
 theorem lgConstFactor_def (R : D → Matrix ι_y ι_y ℝ) :
     lgConstFactor R =
-      ∏ d : D, (2 * π) ^ (-(Fintype.card ι_y : ℝ) / 2) * (R d).det ^ (-(1 : ℝ) / 2) :=
+      ∏ d : D, (2 * π) ^ (-(Fintype.card ι_y : ℝ) / 2) * (R d).det ^ (-(1 : ℝ) / 2) := by
   rfl
 
 theorem lgConstFactor_pos {R : D → Matrix ι_y ι_y ℝ} (hR : ∀ d, (R d).PosDef) :

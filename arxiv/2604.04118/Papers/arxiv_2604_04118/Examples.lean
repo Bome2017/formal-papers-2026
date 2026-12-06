@@ -169,14 +169,15 @@ lemma linearLocalFn_def {ι : Type*} [Fintype ι] (c : ι → ℝ≥0) :
   unfold linearLocalFn; rfl
 
 /-- Coordinatewise monotonicity of the linear local structural function. -/
-theorem isCoordMono_linearLocalFn {ι : Type*} [Fintype ι] {c : ι → ℝ≥0}
-    (_hc : ∀ u, 0 < c u) : IsCoordMono (linearLocalFn c) :=
+theorem isCoordMono_linearLocalFn {ι : Type*} [Fintype ι] (c : ι → ℝ≥0) :
+    IsCoordMono (linearLocalFn c) :=
   IsCoordMono.of_le fun _ _ _ _ hx hz ↦ by
     simp only [linearLocalFn_apply]
     exact add_le_add (Finset.sum_le_sum fun u _ ↦ mul_le_mul_of_nonneg_left (hx u) bot_le) hz
 
 /-- Properties 1–5 (`IsLocalStructuralFn`) of the linear local structural function when all
-edge coefficients are strictly positive (`Section 3.2, item 1`). -/
+edge coefficients are strictly positive (`Section 3.2, item 1`; strict positivity is required for
+Property 2 `vanish_iff_zero`). -/
 theorem isLocalStructuralFn_linearLocalFn {ι : Type*} [Fintype ι] {c : ι → ℝ≥0}
     (hc : ∀ u, 0 < c u) : IsLocalStructuralFn (linearLocalFn c) where
   vanish_iff_zero x z := by
@@ -195,22 +196,30 @@ theorem isLocalStructuralFn_linearLocalFn {ι : Type*} [Fintype ι] {c : ι → 
     simp only [linearLocalFn_apply, Pi.smul_apply, smul_eq_mul, mul_add, Finset.mul_sum]
     congr 1
     exact Finset.sum_congr rfl fun u _ ↦ by ring
-  coordDeletionMono := (isCoordMono_linearLocalFn hc).coordDeletionMono
+  coordDeletionMono := (isCoordMono_linearLocalFn c).coordDeletionMono
+
+private lemma ancestralAgg_linear_zero {V : Type*} [Finite V] {D : Digraph V}
+    [∀ v, Fintype (pa D v)] (hD : D.IsAcyclic) (c : V → V → ℝ≥0) (i : V) :
+    ancestralAgg hD (fun v x z ↦ linearLocalFn (fun u ↦ c u.1 v) x z) i 0 = 0 := by
+  induction i using (wellFounded_transGen_adj hD).induction with
+  | h v ih =>
+    rw [ancestralAgg_eq, linearLocalFn_apply, Pi.zero_apply, add_zero]
+    exact Finset.sum_eq_zero fun u _ ↦ by
+      have hu := ih u.1 (mem_an_iff.mp (mem_an_of_adj (mem_pa_iff.mp u.2)))
+      change c u.1 v * ancestralAgg hD _ u.1 0 = 0
+      rw [hu, mul_zero]
 
 /-- Unified path-sum expansion of `ancestralAgg` at a unit impulse `e_h` for all `h ∈ An(D, i)`
 in a linear SCM on a finite DAG. -/
 theorem ancestralAgg_linear_single_eq_sum_walks {V : Type*} [Finite V] [DecidableEq V]
-    {D : Digraph V} [∀ v, Fintype (pa D v)] (hD : D.IsAcyclic) {c : V → V → ℝ≥0}
-    (hc : ∀ u v, D.Adj u v → 0 < c u v) {h i : V} (hh : h ∈ An D i) :
+    {D : Digraph V} [∀ v, Fintype (pa D v)] (hD : D.IsAcyclic) (c : V → V → ℝ≥0)
+    {h i : V} (hh : h ∈ An D i) :
     let _ := fintypeArrowWalkOfIsAcyclic hD h i
     ancestralAgg hD (fun v x z ↦ linearLocalFn (fun u ↦ c u.1 v) x z) i
       (Pi.single ⟨h, hh⟩ 1) =
       ∑ p : TauCeti.ArrowWalk D.AdjHom h i,
         ((walkEdgeList p).map fun e ↦ c e.1 e.2).prod := by
   classical
-  have hloc : ∀ v, IsLocalStructuralFn
-      (fun x z ↦ linearLocalFn (fun u : pa D v ↦ c u.1 v) x z) :=
-    fun v ↦ isLocalStructuralFn_linearLocalFn fun u ↦ hc u.1 v (mem_pa_iff.mp u.2)
   induction i using (wellFounded_transGen_adj hD).induction generalizing h with
   | h v ih =>
     let _ := fintypeArrowWalkOfIsAcyclic hD h v
@@ -246,7 +255,7 @@ theorem ancestralAgg_linear_single_eq_sum_walks {V : Type*} [Finite V] [Decidabl
             have hkh : k.1 = h := congrArg Subtype.val hsub
             exact hhu (hkh ▸ k.2)
           simp [hk]
-        rw [heq0, (ancestralAgg_vanish_iff_zero hD hloc u.1 0).mpr rfl, mul_zero]
+        rw [heq0, ancestralAgg_linear_zero hD c u.1, mul_zero]
     simp_rw [hterm]
     by_cases hhv : h = v
     · subst hhv
@@ -325,8 +334,8 @@ theorem ancestralAgg_linear_single_eq_sum_walks {V : Type*} [Finite V] [Decidabl
 /-- Ancestral Impulse-Response (AIR) formula for a linear SCM:
 `F_{hi} = 1` for `h = i` and `F_{hi} = ∑_{π ∈ P_{hi}} ∏_{(u, v) ∈ π} c_{uv}` for `h ∈ an(i)`. -/
 theorem ancestralAgg_linear_single {V : Type*} [Finite V] [DecidableEq V]
-    {D : Digraph V} [∀ v, Fintype (pa D v)] (hD : D.IsAcyclic) {c : V → V → ℝ≥0}
-    (hc : ∀ u v, D.Adj u v → 0 < c u v) {h i : V} (hh : h ∈ An D i) :
+    {D : Digraph V} [∀ v, Fintype (pa D v)] (hD : D.IsAcyclic) (c : V → V → ℝ≥0)
+    {h i : V} (hh : h ∈ An D i) :
     let _ := fintypeArrowWalkOfIsAcyclic hD h i
     ancestralAgg hD (fun v x z ↦ linearLocalFn (fun u ↦ c u.1 v) x z) i
       (Pi.single ⟨h, hh⟩ 1) =
@@ -335,7 +344,7 @@ theorem ancestralAgg_linear_single {V : Type*} [Finite V] [DecidableEq V]
         ((walkEdgeList p).map fun e ↦ c e.1 e.2).prod := by
   dsimp only
   let _ := fintypeArrowWalkOfIsAcyclic hD h i
-  rw [ancestralAgg_linear_single_eq_sum_walks hD hc hh]
+  rw [ancestralAgg_linear_single_eq_sum_walks hD c hh]
   split_ifs with hhi
   · subst hhi
     rw [Finset.sum_eq_single (TauCeti.ArrowWalk.nil h) (fun p _ hp ↦ ?_) (fun hnot ↦ ?_)]
@@ -408,8 +417,8 @@ private lemma sup_sigma_univ {α : Type*} [Fintype α] {β : α → Type*} [∀ 
     exact Finset.le_sup (f := g) (Finset.mem_univ (⟨a, b⟩ : Σ a, β a))
 
 /-- Coordinatewise monotonicity of the max-linear local structural function. -/
-theorem isCoordMono_maxLinearLocalFn {ι : Type*} [Fintype ι] {c : ι → ℝ≥0}
-    (_hc : ∀ u, 0 < c u) : IsCoordMono (maxLinearLocalFn c) :=
+theorem isCoordMono_maxLinearLocalFn {ι : Type*} [Fintype ι] (c : ι → ℝ≥0) :
+    IsCoordMono (maxLinearLocalFn c) :=
   IsCoordMono.of_le fun _ x₂ _ _ hx hz ↦ by
     simp only [maxLinearLocalFn_apply]
     refine sup_le_sup (Finset.sup_le fun u _ ↦ ?_) hz
@@ -417,7 +426,8 @@ theorem isCoordMono_maxLinearLocalFn {ι : Type*} [Fintype ι] {c : ι → ℝ�
       (Finset.le_sup (f := fun v : ι ↦ c v * x₂ v) (Finset.mem_univ u))
 
 /-- Properties 1–5 (`IsLocalStructuralFn`) of the max-linear local structural function when all
-edge coefficients are strictly positive (`Section 3.2, item 2`). -/
+edge coefficients are strictly positive (`Section 3.2, item 2`; strict positivity is required for
+Property 2 `vanish_iff_zero`). -/
 theorem isLocalStructuralFn_maxLinearLocalFn {ι : Type*} [Fintype ι] {c : ι → ℝ≥0}
     (hc : ∀ u, 0 < c u) : IsLocalStructuralFn (maxLinearLocalFn c) where
   vanish_iff_zero x z := by
@@ -442,22 +452,32 @@ theorem isLocalStructuralFn_maxLinearLocalFn {ι : Type*} [Fintype ι] {c : ι �
     rw [hmax, mul_finset_sup_nnreal]
     congr 1
     refine Finset.sup_congr rfl fun u _ ↦ by ring
-  coordDeletionMono := (isCoordMono_maxLinearLocalFn hc).coordDeletionMono
+  coordDeletionMono := (isCoordMono_maxLinearLocalFn c).coordDeletionMono
+
+private lemma ancestralAgg_maxLinear_zero {V : Type*} [Finite V] {D : Digraph V}
+    [∀ v, Fintype (pa D v)] (hD : D.IsAcyclic) (c : V → V → ℝ≥0) (i : V) :
+    ancestralAgg hD (fun v x z ↦ maxLinearLocalFn (fun u ↦ c u.1 v) x z) i 0 = 0 := by
+  induction i using (wellFounded_transGen_adj hD).induction with
+  | h v ih =>
+    rw [ancestralAgg_eq, maxLinearLocalFn_apply, Pi.zero_apply]
+    have hsup0 : ∀ a : ℝ≥0, a ⊔ 0 = a := fun a ↦ sup_bot_eq a
+    rw [hsup0]
+    refine le_antisymm (Finset.sup_le fun u _ ↦ ?_) bot_le
+    have hu := ih u.1 (mem_an_iff.mp (mem_an_of_adj (mem_pa_iff.mp u.2)))
+    change c u.1 v * ancestralAgg hD _ u.1 0 ≤ 0
+    rw [hu, mul_zero]
 
 /-- Unified path-maximum expansion of `ancestralAgg` at a unit impulse `e_h` for all
 `h ∈ An(D, i)` in a max-linear SCM on a finite DAG. -/
 theorem ancestralAgg_maxLinear_single_eq_sup_walks {V : Type*} [Finite V] [DecidableEq V]
-    {D : Digraph V} [∀ v, Fintype (pa D v)] (hD : D.IsAcyclic) {c : V → V → ℝ≥0}
-    (hc : ∀ u v, D.Adj u v → 0 < c u v) {h i : V} (hh : h ∈ An D i) :
+    {D : Digraph V} [∀ v, Fintype (pa D v)] (hD : D.IsAcyclic) (c : V → V → ℝ≥0)
+    {h i : V} (hh : h ∈ An D i) :
     let _ := fintypeArrowWalkOfIsAcyclic hD h i
     ancestralAgg hD (fun v x z ↦ maxLinearLocalFn (fun u ↦ c u.1 v) x z) i
       (Pi.single ⟨h, hh⟩ 1) =
       Finset.univ.sup fun p : TauCeti.ArrowWalk D.AdjHom h i ↦
         ((walkEdgeList p).map fun e ↦ c e.1 e.2).prod := by
   classical
-  have hloc : ∀ v, IsLocalStructuralFn
-      (fun x z ↦ maxLinearLocalFn (fun u : pa D v ↦ c u.1 v) x z) :=
-    fun v ↦ isLocalStructuralFn_maxLinearLocalFn fun u ↦ hc u.1 v (mem_pa_iff.mp u.2)
   induction i using (wellFounded_transGen_adj hD).induction generalizing h with
   | h v ih =>
     let _ := fintypeArrowWalkOfIsAcyclic hD h v
@@ -493,7 +513,7 @@ theorem ancestralAgg_maxLinear_single_eq_sup_walks {V : Type*} [Finite V] [Decid
             have hkh : k.1 = h := congrArg Subtype.val hsub
             exact hhu (hkh ▸ k.2)
           simp [hk]
-        rw [heq0, (ancestralAgg_vanish_iff_zero hD hloc u.1 0).mpr rfl, mul_zero]
+        rw [heq0, ancestralAgg_maxLinear_zero hD c u.1, mul_zero]
     simp_rw [hterm]
     by_cases hhv : h = v
     · subst hhv
@@ -609,8 +629,8 @@ theorem ancestralAgg_maxLinear_single_eq_sup_walks {V : Type*} [Finite V] [Decid
 /-- Ancestral Impulse-Response (AIR) formula for a max-linear model (`Section 3.2, item 2`):
 `F_{hi} = 1` for `h = i` and `F_{hi} = ⋁_{π ∈ P_{hi}} ∏_{(u, v) ∈ π} c_{uv}` for `h ∈ an(i)`. -/
 theorem ancestralAgg_maxLinear_single {V : Type*} [Finite V] [DecidableEq V]
-    {D : Digraph V} [∀ v, Fintype (pa D v)] (hD : D.IsAcyclic) {c : V → V → ℝ≥0}
-    (hc : ∀ u v, D.Adj u v → 0 < c u v) {h i : V} (hh : h ∈ An D i) :
+    {D : Digraph V} [∀ v, Fintype (pa D v)] (hD : D.IsAcyclic) (c : V → V → ℝ≥0)
+    {h i : V} (hh : h ∈ An D i) :
     let _ := fintypeArrowWalkOfIsAcyclic hD h i
     ancestralAgg hD (fun v x z ↦ maxLinearLocalFn (fun u ↦ c u.1 v) x z) i
       (Pi.single ⟨h, hh⟩ 1) =
@@ -619,7 +639,7 @@ theorem ancestralAgg_maxLinear_single {V : Type*} [Finite V] [DecidableEq V]
         ((walkEdgeList p).map fun e ↦ c e.1 e.2).prod := by
   dsimp only
   let _ := fintypeArrowWalkOfIsAcyclic hD h i
-  rw [ancestralAgg_maxLinear_single_eq_sup_walks hD hc hh]
+  rw [ancestralAgg_maxLinear_single_eq_sup_walks hD c hh]
   split_ifs with hhi
   · subst hhi
     refine le_antisymm (Finset.sup_le fun p _ ↦ ?_) ?_

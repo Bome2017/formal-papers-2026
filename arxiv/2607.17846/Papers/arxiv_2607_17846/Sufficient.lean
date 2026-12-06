@@ -40,7 +40,7 @@ Space"*.
   $\mathcal{C}(2,1) \subsetneq \mathcal{B}(D, \ell_2)^K$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2607_17846
 
@@ -299,7 +299,7 @@ lemma dichotomyA2_notMem_c21 : dichotomyA2 ∉ C21 := by
 
 /-- Matrix $A^{(3)}$ with $(A^{(3)})_k^{\,2^e - k} = e^{-2} / k$ for $1 \le k \le 2^{e-1}$,
 $e \ge 2$, and $0$ elsewhere. -/
-noncomputable def incompA3 : UpperTriMatrix where
+@[expose] noncomputable def incompA3 : UpperTriMatrix where
   toFun j m :=
     let e := Nat.log 2 (m : ℕ)
     if 2 ≤ e ∧ (m : ℕ) = 2 ^ e ∧ 2 ^ (e - 1) ≤ (j : ℕ) ∧ (j : ℕ) < (m : ℕ) then

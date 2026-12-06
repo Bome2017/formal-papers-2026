@@ -64,12 +64,15 @@ and Proposition 2.6) of `q-JNR.tex` (`arXiv:2610.32504`):
 
 ## Formalization Notes
 
-- Proposition 2.4(4) omits `q ≠ 0`: at `q = 0`,
+- Proposition 2.4(4) (`q-JNR.tex:196`) omits `q ≠ 0`: at `q = 0`,
   `jointQNumericalRange F 0 = {0}` holds for `F = 1` and `f = 0` even though `F ≠ f • 1`
   (`jointQNumericalRange_zero_singleton_ne_smul_one`).
+- Proposition 2.4(8) (`q-JNR.tex:200`) uses `TauCeti`'s canonical complex Radon measure carrier
+  `VectorMeasure.regularSubmodule Ω ℂ`, which carries `[MeasurableSpace Ω] [BorelSpace Ω]`
+  for the Borel σ-algebra on the compact Hausdorff space `Ω`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2610_32504
 
@@ -82,7 +85,7 @@ variable {Ω H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- Definition 2.1 (arbitrary domain): the joint $q$-numerical range of `F : Ω → H →L[ℂ] H`,
 defined as `{fun s ↦ ⟪y, F s x⟫_ℂ | (x, y) ∈ qPairs H q}`. -/
-noncomputable def jointQNumericalRangeFun (F : Ω → H →L[ℂ] H) (q : ℂ) : Set (Ω → ℂ) :=
+@[expose] noncomputable def jointQNumericalRangeFun (F : Ω → H →L[ℂ] H) (q : ℂ) : Set (Ω → ℂ) :=
   (fun p : H × H ↦ fun s ↦ ⟪p.2, F s p.1⟫_ℂ) '' qPairs H q
 
 lemma jointQNumericalRangeFun_def (F : Ω → H →L[ℂ] H) (q : ℂ) :
@@ -97,7 +100,7 @@ lemma mem_jointQNumericalRangeFun_iff {F : Ω → H →L[ℂ] H} {q : ℂ} {f : 
 
 /-- Definition 2.1 (arbitrary domain): the joint $q$-numerical radius of `F : Ω → H →L[ℂ] H`,
 defined as `sSup {sSup (Set.range fun s ↦ ‖f s‖) | f ∈ jointQNumericalRangeFun F q}`. -/
-noncomputable def jointQNumericalRadiusFun (F : Ω → H →L[ℂ] H) (q : ℂ) : ℝ :=
+@[expose] noncomputable def jointQNumericalRadiusFun (F : Ω → H →L[ℂ] H) (q : ℂ) : ℝ :=
   sSup ((fun f : Ω → ℂ ↦ sSup (Set.range fun s ↦ ‖f s‖)) '' jointQNumericalRangeFun F q)
 
 lemma jointQNumericalRadiusFun_def (F : Ω → H →L[ℂ] H) (q : ℂ) :
@@ -112,7 +115,7 @@ section TupleRange
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- The joint $q$-numerical range of an operator $n$-tuple `T : Fin n → H →L[ℂ] H` in `ℂ^n`. -/
-noncomputable def tupleQNumericalRange {n : ℕ} (T : Fin n → H →L[ℂ] H) (q : ℂ) :
+@[expose] noncomputable def tupleQNumericalRange {n : ℕ} (T : Fin n → H →L[ℂ] H) (q : ℂ) :
     Set (Fin n → ℂ) :=
   (fun p : H × H ↦ fun i ↦ ⟪p.2, T i p.1⟫_ℂ) '' qPairs H q
 
@@ -129,7 +132,7 @@ lemma mem_tupleQNumericalRange_iff {n : ℕ} {T : Fin n → H →L[ℂ] H} {q : 
 
 /-- Viewing an $n$-tuple `T : Fin n → H →L[ℂ] H` as a continuous function on the discrete
 finite space `Fin n`. -/
-def tupleToContinuousMap {n : ℕ} (T : Fin n → H →L[ℂ] H) : C(Fin n, H →L[ℂ] H) :=
+@[expose] def tupleToContinuousMap {n : ℕ} (T : Fin n → H →L[ℂ] H) : C(Fin n, H →L[ℂ] H) :=
   ⟨T, continuous_of_discreteTopology⟩
 
 @[simp, grind =]
@@ -156,7 +159,7 @@ variable {Ω H : Type*} [TopologicalSpace Ω] [NormedAddCommGroup H] [InnerProdu
 
 /-- The continuous scalar coefficient function `s ↦ ⟪y, F s x⟫_ℂ` associated with
 `F : C(Ω, H →L[ℂ] H)` and `x, y : H`. -/
-noncomputable def jointCoeff (F : C(Ω, H →L[ℂ] H)) (x y : H) : C(Ω, ℂ) :=
+@[expose] noncomputable def jointCoeff (F : C(Ω, H →L[ℂ] H)) (x y : H) : C(Ω, ℂ) :=
   ⟨fun s ↦ ⟪y, F s x⟫_ℂ,
     Continuous.inner continuous_const (F.continuous.clm_apply continuous_const)⟩
 
@@ -166,7 +169,7 @@ lemma jointCoeff_apply (F : C(Ω, H →L[ℂ] H)) (x y : H) (s : Ω) :
 
 /-- Definition 2.1: the joint $q$-numerical range of `F : C(Ω, H →L[ℂ] H)` in `C(Ω, ℂ)`,
 defined as `{jointCoeff F x y | (x, y) ∈ qPairs H q}`. -/
-noncomputable def jointQNumericalRange (F : C(Ω, H →L[ℂ] H)) (q : ℂ) : Set C(Ω, ℂ) :=
+@[expose] noncomputable def jointQNumericalRange (F : C(Ω, H →L[ℂ] H)) (q : ℂ) : Set C(Ω, ℂ) :=
   (fun p : H × H ↦ jointCoeff F p.1 p.2) '' qPairs H q
 
 lemma jointQNumericalRange_def (F : C(Ω, H →L[ℂ] H)) (q : ℂ) :
@@ -405,7 +408,7 @@ theorem jointQNumericalRange_adjoint (F : C(Ω, H →L[ℂ] H)) (q : ℂ) :
         RCLike.star_def, _root_.inner_conj_symm, adjoint_inner_right]
 
 /-- Conjugating a continuous operator-valued function `F` by a unitary operator `U` on `H`. -/
-noncomputable def unitaryConj (U : unitary (H →L[ℂ] H)) (F : C(Ω, H →L[ℂ] H)) :
+@[expose] noncomputable def unitaryConj (U : unitary (H →L[ℂ] H)) (F : C(Ω, H →L[ℂ] H)) :
     C(Ω, H →L[ℂ] H) :=
   ⟨fun s ↦ (star U : H →L[ℂ] H) ∘L F s ∘L (U : H →L[ℂ] H),
     Continuous.comp (compL ℂ H H H (star U : H →L[ℂ] H)).continuous
@@ -448,8 +451,7 @@ end HilbertComplete
 
 section ComplexRadonMeasure
 
-variable [CompactSpace Ω] [MeasurableSpace Ω] [BorelSpace Ω] [T2Space Ω]
-  [NormedSpace ℝ (H →L[ℂ] H)] [CompleteSpace H]
+variable [CompactSpace Ω] [MeasurableSpace Ω] [BorelSpace Ω] [T2Space Ω] [CompleteSpace H]
 
 /-- Proposition 2.4(8): for any complex Radon measure `μ : VectorMeasure.regularSubmodule Ω ℂ`,
 `W_q(∫_Ω F dμ) = {μ(f) | f ∈ W_q(F)}`. -/
@@ -485,17 +487,19 @@ theorem jointQNumericalRange_complexMeasureIntegral
     refine ⟨x, y, hxy, ?_⟩
     simpa [φ] using hint.symm
 
-/-- Remark 2.5: specializing Proposition 2.4(8) to the Dirac mass at `s : Ω` gives
-`W_q(F(s)) = {f(s) | f ∈ W_q(F)}`. -/
+end ComplexRadonMeasure
+
+/-- Remark 2.5: pointwise specialization `W_q(F(s)) = {f(s) | f ∈ W_q(F)}` at `s : Ω`. -/
 theorem qNumericalRange_apply_eq_image_eval
     (F : C(Ω, H →L[ℂ] H)) (q : ℂ) (s : Ω) :
     (F s).qNumericalRange q = (fun f : C(Ω, ℂ) ↦ f s) '' jointQNumericalRange F q := by
-  have h := jointQNumericalRange_complexMeasureIntegral
-    (VectorMeasure.regularSubmodule.dirac s : VectorMeasure.regularSubmodule Ω ℂ) F q
-  simpa [VectorMeasure.regularSubmodule.coe_dirac, complexMeasureIntegral_dirac,
-    VectorMeasure.regularSubmodule.toDual_dirac_apply] using h
-
-end ComplexRadonMeasure
+  ext z
+  simp only [mem_qNumericalRange_iff, Set.mem_image, mem_jointQNumericalRange_iff]
+  constructor
+  · rintro ⟨x, y, hxy, rfl⟩
+    exact ⟨jointCoeff F x y, ⟨x, y, hxy, rfl⟩, rfl⟩
+  · rintro ⟨_, ⟨x, y, hxy, rfl⟩, rfl⟩
+    exact ⟨x, y, hxy, rfl⟩
 
 end BasicProperties
 
@@ -506,7 +510,7 @@ variable {Ω H : Type*} [TopologicalSpace Ω] [CompactSpace Ω]
 
 /-- Definition 2.1: the joint $q$-numerical radius of `F : C(Ω, H →L[ℂ] H)` on a compact space `Ω`,
 defined as `sSup (norm '' jointQNumericalRange F q)`. -/
-noncomputable def jointQNumericalRadius (F : C(Ω, H →L[ℂ] H)) (q : ℂ) : ℝ :=
+@[expose] noncomputable def jointQNumericalRadius (F : C(Ω, H →L[ℂ] H)) (q : ℂ) : ℝ :=
   sSup (norm '' jointQNumericalRange F q)
 
 lemma jointQNumericalRadius_def (F : C(Ω, H →L[ℂ] H)) (q : ℂ) :
@@ -632,7 +636,7 @@ theorem jointQNumericalRadius_add_le (F G : C(Ω, H →L[ℂ] H)) (q : ℂ) :
 variable (Ω H) in
 /-- Proposition 2.6(2a): the joint $q$-numerical radius bundled as a `Seminorm` on
 `C(Ω, H →L[ℂ] H)`. -/
-noncomputable def jointQNumericalRadiusSeminorm (q : ℂ) : Seminorm ℂ C(Ω, H →L[ℂ] H) :=
+@[expose] noncomputable def jointQNumericalRadiusSeminorm (q : ℂ) : Seminorm ℂ C(Ω, H →L[ℂ] H) :=
   Seminorm.of (fun F : C(Ω, H →L[ℂ] H) ↦ jointQNumericalRadius F q)
     (fun F G ↦ jointQNumericalRadius_add_le F G q)
     (fun c F ↦ jointQNumericalRadius_smul c F q)

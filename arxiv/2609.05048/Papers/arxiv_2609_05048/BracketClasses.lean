@@ -108,7 +108,7 @@ lemma indepEventRel_def (μ : Measure Ω) (A B : Set Ω) :
   rfl
 
 /-- Logical equivalence characterizing `Papers.arxiv_2609_05048.indepEventRel`. -/
-@[simp, grind =]
+@[grind =]
 lemma indepEventRel_iff {μ : Measure Ω} {A B : Set Ω} :
     indepEventRel μ A B ↔ MeasurableSet A ∧ MeasurableSet B ∧ μ (A ∩ B) = μ A * μ B := by
   rfl

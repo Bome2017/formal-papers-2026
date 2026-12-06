@@ -33,34 +33,35 @@ import Mathlib.Tactic.Ring
 # Deterministic Replacement Path Coverings (`arXiv:2604.27966`, Section 3)
 
 This module formalizes Section 3 of `arXiv:2604.27966`:
-- Active, passive, well-separated, and poorly-separated pairs (Definition 2,
+- Active, passive, well-separated, and poorly-separated pairs (Definition 7,
   `def:well-separated`), using the repaired shifted threshold `sepThreshold p L h d`
-  (`(√(p^d L) + 1)^2` for `d < h`, `0` at leaves `d = h`) together with the root observation
-  (`main.tex:809-811`) and handled pairs (Definition 3, `main.tex:816-821`);
-- **Repaired Lemma 5** (`lem:parent-to-child-well-separated-pair`, `main.tex:925-970`): under
+  (`(√(p^d L) + 1)^2` for `d < h`, `0` at leaves `d = h`) together with Observation 8
+  (`main.tex:809-811`) and handled pairs (Definition 9, `main.tex:816-821`);
+- **Repaired Lemma 11** (`lem:parent-to-child-well-separated-pair`, `main.tex:925-970`): under
   `p ≤ 1 / 4`, `p^h L ≤ 1 / 25`, and `1 / α ≤ p^f`, the exact three inequalities
   `ℙ₁ ≤ 1 - 1 / α`, `ℙ₂ ≥ (1 / 2)(1 - ℙ₁)`, and `ℙ₃ ≤ (1 / 2)(1 - ℙ₁)` hold unconditionally;
 - **Procedure 1 & Algorithm 2** (`Procedure:Derandomize-Ti-x`,
   `Algorithm:Deterministic-Sampling-Tree`, `main.tex:843-873`): edge-by-edge derandomization
   implemented directly on `Cslib.Algorithms.Lean.PessimisticEstimator.ProductDerandomizer`;
-- **Lemma 6** (`lem:derand-consecutive-layers`, `main.tex:974-1037`): `∑_j |D_{y_j}| ≥ (2/11)|D_x|`;
+- **Lemma 12** (`lem:derand-consecutive-layers`, `main.tex:974-1037`):
+  `∑_j |D_{y_j}| ≥ (2/11)|D_x|`;
 - Explicit non-asymptotic deterministic RPC construction `deterministic_rpc_explicit`
-  (asymptotic Theorem 1 regimes live in `DeterministicRPCAsymptotics.lean`).
+  (asymptotic Theorem 2 regimes live in `DeterministicRPCAsymptotics.lean`).
 
 ## Main definitions
 
 * `Papers.arxiv_2604_27966.sepThreshold`: repaired separation threshold at depth `d`.
 * `Papers.arxiv_2604_27966.IsWellSeparated` / `IsPoorlySeparated` / `IsActive` / `IsPassive`:
-  pair classification (Definition 2).
-* `Papers.arxiv_2604_27966.IsHandledByTree`: handled pairs (Definition 3).
+  pair classification (Definition 7).
+* `Papers.arxiv_2604_27966.IsHandledByTree`: handled pairs (Definition 9).
 * `Papers.arxiv_2604_27966.derandomizeChild` / `derandomizeSubtree` / `derandomizeForestAux`:
   Procedure 1 and Algorithm 2 built on `ProductDerandomizer`.
 
 ## Main results
 
-* `Papers.arxiv_2604_27966.observation_root_well_separated`: root observation (`main.tex:809`).
-* `Papers.arxiv_2604_27966.lemma_parent_to_child_well_separated_repaired`: repaired Lemma 5.
-* `Papers.arxiv_2604_27966.lemma_derand_consecutive_layers`: Lemma 6 (`≥ 2/11`).
+* `Papers.arxiv_2604_27966.observation_root_well_separated`: Observation 8 (`main.tex:809`).
+* `Papers.arxiv_2604_27966.lemma_parent_to_child_well_separated_repaired`: repaired Lemma 11.
+* `Papers.arxiv_2604_27966.lemma_derand_consecutive_layers`: Lemma 12 (`≥ 2/11`).
 * `Papers.arxiv_2604_27966.deterministic_rpc_explicit`: explicit non-asymptotic deterministic RPC.
 -/
 
@@ -71,7 +72,7 @@ namespace Papers.arxiv_2604_27966
 open scoped NNReal ENNReal
 open Cslib.Probability Cslib.Algorithms.Lean.PessimisticEstimator
 
-/-! ### Definitions 2–4 & Root Observation (`main.tex:745-837`) -/
+/-! ### Definitions 7, 9, 10 & Observation 8 (`main.tex:745-837`) -/
 
 /-- Repaired depth-`d` separation threshold: `(√(p^d * L) + 1)^2` for internal depths `d < h`,
 and `0` at leaves `d = h` (ensuring `P ∩ A_x = ∅` at every leaf). -/
@@ -95,13 +96,13 @@ theorem sepThreshold_ge {p : ℝ} {L h d : ℕ} (hd : h ≤ d) :
   ¬ pf.2 ⊆ A
 
 /-- A pair `(P, F)` is well separated w.r.t. `(d, A)` if `F ⊆ A` and
-`|P ∩ A| ≤ sepThreshold p L h d` (Definition 2, `def:well-separated`, repaired threshold). -/
+`|P ∩ A| ≤ sepThreshold p L h d` (Definition 7, `def:well-separated`, repaired threshold). -/
 @[expose] def IsWellSeparated {U : Type*} [DecidableEq U]
     (p : ℝ) (L h d : ℕ) (A : Finset U) (pf : Finset U × Finset U) : Prop :=
   pf.2 ⊆ A ∧ ((pf.1 ∩ A).card : ℝ) ≤ sepThreshold p L h d
 
 /-- A pair `(P, F)` is poorly separated w.r.t. `(d, A)` if `F ⊆ A` and
-`|P ∩ A| > sepThreshold p L h d` (Definition 2, `def:well-separated`). -/
+`|P ∩ A| > sepThreshold p L h d` (Definition 7, `def:well-separated`). -/
 @[expose] def IsPoorlySeparated {U : Type*} [DecidableEq U]
     (p : ℝ) (L h d : ℕ) (A : Finset U) (pf : Finset U × Finset U) : Prop :=
   pf.2 ⊆ A ∧ ¬ ((pf.1 ∩ A).card : ℝ) ≤ sepThreshold p L h d
@@ -118,7 +119,7 @@ theorem sepThreshold_ge {p : ℝ} {L h d : ℕ} (hd : h ≤ d) :
   classical
   exact if IsPoorlySeparated p L h d A pf then 1 else 0
 
-/-- **Observation** (`main.tex:809-811`): for `h ≥ 1`, every pair `(P, F)` with `|P| ≤ L` is well
+/-- **Observation 8** (`main.tex:809-811`): for `h ≥ 1`, every pair `(P, F)` with `|P| ≤ L` is well
 separated with respect to the root (`d = 0`, `A_r = Finset.univ`). -/
 theorem observation_root_well_separated {U : Type*} [Fintype U] [DecidableEq U]
     {p : ℝ} {L h : ℕ} (hh : 1 ≤ h) {pf : Finset U × Finset U} (hP : pf.1.card ≤ L) :
@@ -131,7 +132,7 @@ theorem observation_root_well_separated {U : Type*} [Fintype U] [DecidableEq U]
 
 /-- A pair `(P, F)` is handled by a subtree `T` rooted at depth `d` (`d + rem = h`) if `(P, F)`
 is well separated at every node along the path traced by Algorithm 1 on input `F`
-(Definition 3, `main.tex:816-821`). -/
+(Definition 9, `main.tex:816-821`). -/
 @[expose] def IsHandledBySubtree {U : Type*} [DecidableEq U] {α : ℕ} (p : ℝ) (L h : ℕ) :
     ∀ (rem d : ℕ), d + rem = h → DetSamplingTree U α rem → Finset U × Finset U → Prop
   | 0, d, _, .leaf A, pf => IsWellSeparated p L h d A pf
@@ -141,7 +142,7 @@ is well separated at every node along the path traced by Algorithm 1 on input `F
       | some j => IsHandledBySubtree p L h rem (d + 1) (by omega) (c j) pf
       | none => False
 
-/-- A pair `(P, F)` is handled by a height-`h` sampling tree `T` (Definition 3,
+/-- A pair `(P, F)` is handled by a height-`h` sampling tree `T` (Definition 9,
 `main.tex:816-821`). -/
 @[expose] def IsHandledByTree {U : Type*} [DecidableEq U] {α : ℕ} (p : ℝ) (L h : ℕ)
     (T : DetSamplingTree U α h) (pf : Finset U × Finset U) : Prop :=
@@ -179,7 +180,7 @@ theorem isHandledByTree_covers {U : Type*} [DecidableEq U] {α : ℕ} {p : ℝ} 
     ∃ A, T.queryTree pf.2 = some A ∧ Disjoint pf.1 A :=
   isHandledBySubtree_covers p L h h 0 (zero_add h) T pf hhand
 
-/-! ### Repaired Lemma 5 (`lem:parent-to-child-well-separated-pair`, `main.tex:925-970`) -/
+/-! ### Repaired Lemma 11 (`lem:parent-to-child-well-separated-pair`, `main.tex:925-970`) -/
 
 private theorem sepThreshold_step_prob {U : Type*} [Fintype U]
     {p : ℝ≥0} (hp4 : (p : ℝ) ≤ 1 / 4) (hp1 : p ≤ 1)
@@ -246,10 +247,10 @@ private theorem sepThreshold_step_prob {U : Type*} [Fintype U]
     have hmono := PMF.toOuterMeasure_toReal_mono (bernoulliPMF U p hp1) hsub
     linarith
 
-/-- **Repaired Lemma 5** (`lem:parent-to-child-well-separated-pair`, `main.tex:925-970`):
+/-- **Repaired Lemma 11** (`lem:parent-to-child-well-separated-pair`, `main.tex:925-970`):
 Under `p ≤ 1 / 4`, `p^h * L ≤ 1 / 25`, and `1 / α ≤ p^f`, if `(P, F)` is well separated at parent
 `(d, A_x)` (`d < h`, `Disjoint P F`, `|F| ≤ f`), then sampling `A_y = A_x.filter ω` under
-`bernoulliPMF U p hp1` satisfies all three inequalities of Lemma 5:
+`bernoulliPMF U p hp1` satisfies all three inequalities of Lemma 11:
 1. `ℙ₁ ≤ 1 - 1 / α`,
 2. `ℙ₂ ≥ (1 / 2) * (1 - ℙ₁)`,
 3. `ℙ₃ ≤ (1 / 2) * (1 - ℙ₁)`. -/
@@ -642,7 +643,7 @@ private theorem derandomizeChildrenAux_spec {U : Type} [Fintype U] [DecidableEq 
           (W_new.card : ℝ) - (1 / 2 : ℝ) * (P_new.card : ℝ) := hstep_score
       linarith
 
-/-- **Lemma 6** (`lem:derand-consecutive-layers`, `main.tex:974-1037`):
+/-- **Lemma 12** (`lem:derand-consecutive-layers`, `main.tex:974-1037`):
 For any non-leaf node `(d, A_x)` (`d < h`) with well-separated pairs `D_x`, the child well-separated
 sets `D_{y_1}, ..., D_{y_α}` produced by Procedure 1 satisfy
 `∑_{j=1}^α |D_{y_j}| ≥ (1 / 5) * |D_x| ≥ (2 / 11) * |D_x|`. -/
@@ -1085,5 +1086,10 @@ theorem deterministic_rpc_explicit {V : Type} [Fintype V] [DecidableEq V]
     DetSamplingTree.toReplacementPathCovering_query_card_le W forest hcov_rpc,
     fun F hF ↦ (DetSamplingTree.queryForestSteps_le forest F).trans
       (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hF)))⟩
+
+attribute [nolint defsWithUnderscore]
+  sepThreshold IsActive IsPassive IsWellSeparated IsPoorlySeparated
+  IsHandledBySubtree IsHandledByTree wellSepInd poorSepInd childScore
+  derandomizeChild derandomizeChildrenAux derandomizeSubtree derandomizeForestAux
 
 end Papers.arxiv_2604_27966

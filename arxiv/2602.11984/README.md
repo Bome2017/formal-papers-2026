@@ -9,7 +9,8 @@ Lean 4 formalization of Andrey Mamontov, Sergey Shpectorov, and Victor Zhelyabin
 
 All formalizable definitions, lemmas, propositions, theorems, and corollaries in
 `Radical.tex` (`arXiv:2602.11984v1`) are formalized under standard
-Lean axioms, with one boundary-case discrepancy documented below.
+Lean axioms. Below we document the zero-form boundary discrepancy in Corollary 7.2 and the
+explicit non-triviality guards making Section 2's standing non-zero algebra convention explicit.
 
 ### 1. Zero Frobenius form in Section 7, Corollary 7.2 (`Radical.tex`, lines 610--613)
 
@@ -42,6 +43,27 @@ Lean axioms, with one boundary-case discrepancy documented below.
     `Papers/arxiv_2602_11984/CorollariesAndMain.lean`) establishes the unconditional dichotomy:
     without assuming $B \neq 0$, the quotient $A / A^\perp$ is either subsingleton (when $B = 0$) or
     a simple $K$-algebra (when $B \neq 0$).
+
+### 2. Standing non-zero algebra guards in Section 2 (`Radical.tex`, lines 306--313)
+
+- **Context**: In Lean, `AxialAlgebra.IsAxialAlgebra K F ∅` and
+  `AxialAlgebra.IsPrimitiveAxialAlgebra K F ∅` hold vacuously on the zero algebra $\{0\}$ (since
+  `NonUnitalAlgebra.adjoin K ∅ = ⊤` when `Subsingleton A`), whereas `Radical.tex` Section 2
+  tacitly assumes all axial algebras under consideration are non-zero.
+- **Formalization**:
+  - **Lemma 2.12** (`Radical.tex`, lines 306--310):
+    `Papers.arxiv_2602_11984.isAxialAlgebra_orthogonalSum_iff` and
+    `Papers.arxiv_2602_11984.isPrimitiveAxialAlgebra_orthogonalSum_iff` (in
+    `Papers/arxiv_2602_11984/RadicalsAndBlocks.lean`) include `[Nontrivial J]` ($|J| \ge 2$)
+    together with `[∀ j, Nontrivial (A j)]` (each summand algebra $A_j$ is non-zero), alongside
+    the minimal-hypothesis companions `isAxialAlgebra_orthogonalSum_iff_of_exists_nontrivial` and
+    `isPrimitiveAxialAlgebra_orthogonalSum_iff_of_exists_nontrivial` requiring only two distinct
+    non-trivial summands.
+  - **Unitality remark** (`Radical.tex`, lines 312--313):
+    `Papers.arxiv_2602_11984.zero_mem_and_zero_mem_star_of_exists_left_id` (in
+    `Papers/arxiv_2602_11984/RadicalsAndBlocks.lean`) includes `[Nontrivial A]` alongside
+    `IsEmpty (A ≃ₙₐ[K] K)`, excluding the zero algebra $\{0\}$ (which is not isomorphic to $K$
+    and admits $0$ as a multiplicative identity for any fusion law $\mathcal{F}$ via $X = \emptyset$).
 
 ## Source & Attribution
 
@@ -112,7 +134,6 @@ and axial algebra carriers in `PaperLib.Algebra.NonAssociative`:
 
 ## Module Map
 
-- `Papers/arxiv_2602_11984.lean`: root module re-exporting all five formalization files.
 - `Papers/arxiv_2602_11984/QuotientAndExamples.lean`: ideal-subalgebra axis and Miyamoto
   inheritance, quotient axial algebras $A / I$ with induced Frobenius forms, and the 2-dimensional
   non-associative $\{1, -1\}$-axial benchmark algebra `Ryba2D` over `ℚ`.
@@ -127,7 +148,8 @@ and axial algebra carriers in `PaperLib.Algebra.NonAssociative`:
 - `Papers/arxiv_2602_11984/CorollariesAndMain.lean`: Theorem 1.1, Section 7 corollaries, Section 9
   non-annihilation graph and structural equivalences, and intended-domain witnesses (`Ryba2D` and
   `AxialAlgebra.Matsuo3C`).
-- `## Formalization Notes`: boundary-case analysis for Corollary 7.2 when $B = 0$.
+- `## Formalization Notes`: boundary-case analysis for Corollary 7.2 when $B = 0$ and explicit
+  non-triviality guards for Section 2's standing non-zero algebra convention.
 
 ## Scope & Open Questions
 

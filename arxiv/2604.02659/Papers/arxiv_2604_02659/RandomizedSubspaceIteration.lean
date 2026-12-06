@@ -13,6 +13,7 @@ module
 public import PaperLib.Analysis.Matrix.SingularSubspacePerturbation
 public import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
 public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
+public import Mathlib.Analysis.Matrix.MeasurableSpace
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
 import Mathlib.Probability.Independence.Basic
@@ -35,11 +36,15 @@ Iteration (RSI) algorithm of `arXiv:2604.02659v1`:
      (W W^T)^{q-1} W \omega = \sum_i (v_i^T \omega) s_i^{2q-1} u_i \quad (q \ge 1),$$
    and when $\omega \sim \mathcal{N}(0, I_n)$ and $\|v_i\|_2 = 1$, the projection
    $Z_i = v_i^T \omega$ has distribution $\mathcal{N}(0, 1)$.
-3. **Randomized Subspace Iteration (Algorithm 1)**:
+3. **Randomized Subspace Iteration (Algorithm 1) and RSVD**:
    Formalizes Gram–Schmidt column orthonormalization `qrOrth`, the $q$-step subspace iteration
-   recurrence `rsiLoop`, the rank-$k$ approximant `rsiApprox W k q Ω`, its reduction to
-   randomized SVD (`rsvdApprox`) at $q = 1$, its rank bound $\mathrm{rank}(\widetilde{W}) \le k$,
-   and its explicit $C \times k$ by $k \times D$ factorization.
+   recurrence `rsiLoop`, the final SVD step $[\hat{U}, \widetilde{S}, \widetilde{V}] =
+   \mathrm{svd}(Y_q^T)$ and $\widetilde{U} = X_q \hat{U}$ (`rsiFactors`, `LowRankSVDFactors`),
+   the rank-$k$ approximant `rsiApprox W k q Ω = \widetilde{U} \widetilde{S} \widetilde{V}^T`,
+   its balanced $S^{1/2}$ factorization $A B$ with $A = \widetilde{U}\widetilde{S}^{1/2}$ and
+   $B = \widetilde{S}^{1/2}\widetilde{V}^T$, the independent Section 2 RSVD definition
+   (`rsvdFactors`, `rsvdApprox`) and proof that RSI at $q = 1$ equals RSVD, the rank bound
+   $\mathrm{rank}(\widetilde{W}) \le k$, and measurability / uniform spectral-norm bounds.
 
 ## Main declarations
 
@@ -53,25 +58,32 @@ Iteration (RSI) algorithm of `arXiv:2604.02659v1`:
   $W \omega$ and $(W W^T)^{q-1} W \omega$.
 * `Papers.arxiv_2604_02659.hasLaw_dotProduct_stdGaussian`: standard normal law
   $\mathcal{N}(0, 1)$ of unit-vector projections of a standard Gaussian random vector.
-* `Papers.arxiv_2604_02659.qrOrth`, `qrOrth_isOrthonormalCols`, `rsiStep`, `rsiLoop`,
-  `rsiApprox`, `rsvdApprox`, `rsiApprox_one_eq_rsvdApprox`, `rsiApprox_eq_proj_mul`,
-  `rank_rsiApprox_le`, `exists_factorization_rsiApprox`: Algorithm 1 (RSI) and its structural
+* `Papers.arxiv_2604_02659.qrOrth`, `qrOrth_isOrthonormalCols`, `measurable_qrOrth`,
+  `rsiStep`, `rsiLoop`, `LowRankSVDFactors`, `rsiFactors`, `rsiApprox`, `rsvdFactors`,
+  `rsvdApprox`, `rsiApprox_one_eq_rsvdApprox`, `rsiApprox_eq_mul_transpose`,
+  `rsiApprox_eq_proj_mul`, `rank_rsiApprox_le`, `exists_factorization_rsiApprox`,
+  `rsiApprox_eq_leftHalfFactor_mul_rightHalfFactor`, `measurable_rsiApprox`,
+  `spectralNorm_rsiApprox_le`: Algorithm 1 (RSI), Section 2 RSVD, and structural/analytic
   properties.
 
 ## Source correspondence
 
-Formalizes Sections 2 and 3.1 of `arXiv:2604.02659v1`
+Formalizes Sections 2, 3, and 3.1 of `arXiv:2604.02659v1`
 (`example_doublecolumn.tex`):
 
 * Section 2 (SVD, truncated SVD optimality, parameter counts, lines 181–203) ->
   `eckartYoung_spectralNorm_le`, `eckartYoung_isMinOn_truncatedSVD`, `compressedParamCount`.
-* Section 3.1 (Power iteration amplification, lines 237–246) ->
+* Section 2 (Randomized SVD, lines 207–218) ->
+  `rsvdFactors`, `rsvdApprox`.
+* Section 3 (Balanced $S^{1/2}$ low-rank factorization $A B$, line 227) ->
+  `LowRankSVDFactors.leftHalfFactor`, `LowRankSVDFactors.rightHalfFactor`,
+  `rsiApprox_eq_leftHalfFactor_mul_rightHalfFactor`, `exists_factorization_rsiApprox`.
+* Section 3.1 (Power iteration amplification and reduction at $q = 1$, lines 237–246) ->
   `mulVec_svd_eq_sum`, `gram_pow_mul_svd`, `gram_pow_mulVec_svd_eq_sum`,
-  `hasLaw_dotProduct_stdGaussian`.
-* Algorithm 1 (`\label{alg:rsi}`, lines 249–263) ->
-  `qrOrth`, `qrOrth_isOrthonormalCols`, `rsiStep`, `rsiLoop`, `rsiApprox`, `rsvdApprox`,
-  `rsiApprox_one_eq_rsvdApprox`, `rsiApprox_eq_proj_mul`, `rank_rsiApprox_le`,
-  `exists_factorization_rsiApprox`.
+  `hasLaw_dotProduct_stdGaussian`, `rsiApprox_one_eq_rsvdApprox`.
+* Algorithm 1 (lines 249–263) ->
+  `qrOrth`, `qrOrth_isOrthonormalCols`, `rsiStep`, `rsiLoop`, `rsiFactors`, `rsiApprox`,
+  `rsiApprox_eq_mul_transpose`, `rsiApprox_eq_proj_mul`, `rank_rsiApprox_le`.
 * Section 4.2 (Target rank $k = \lceil \alpha \min(C, D) \rceil$, line 576) ->
   `targetRank`, `targetRank_pos`, `targetRank_le`.
 
@@ -82,7 +94,7 @@ None.
 
 namespace Papers.arxiv_2604_02659
 
-open scoped Matrix NNReal
+open scoped Matrix NNReal InnerProductSpace
 
 public section
 
@@ -332,6 +344,104 @@ theorem qrOrth_apply {k : ℕ} (X : Matrix m (Fin k) ℝ) (i : m) (j : Fin k) :
       (InnerProductSpace.gramSchmidtNormed ℝ (fun l : Fin k ↦ WithLp.toLp 2 (X.col l)) j).ofLp i :=
   rfl
 
+/-- Every column of `qrOrth X` has Euclidean norm at most `1`. -/
+theorem norm_col_qrOrth_le_one {k : ℕ} (X : Matrix m (Fin k) ℝ) (j : Fin k) :
+    ‖WithLp.toLp 2 ((qrOrth X).col j)‖ ≤ 1 := by
+  have hcol : WithLp.toLp 2 ((qrOrth X).col j) =
+      InnerProductSpace.gramSchmidtNormed ℝ (fun l : Fin k ↦ WithLp.toLp 2 (X.col l)) j := by
+    ext i
+    rfl
+  rw [hcol]
+  by_cases h0 : InnerProductSpace.gramSchmidtNormed ℝ
+      (fun l : Fin k ↦ WithLp.toLp 2 (X.col l)) j = 0
+  · simp [h0]
+  · exact (InnerProductSpace.gramSchmidtNormed_unit_length' h0).le
+
+/-- The spectral norm of `qrOrth X` is bounded above by `√k` unconditionally. -/
+theorem spectralNorm_qrOrth_le {k : ℕ} (X : Matrix m (Fin k) ℝ) :
+    Matrix.spectralNorm (qrOrth X) ≤ Real.sqrt k := by
+  rw [Matrix.spectralNorm_le_iff (Real.sqrt_nonneg _)]
+  intro v
+  have hlin : (qrOrth X).toEuclideanLin v =
+      ∑ j : Fin k, v.ofLp j • WithLp.toLp 2 ((qrOrth X).col j) := by
+    ext i
+    simp [Matrix.toEuclideanLin, Matrix.mulVec, dotProduct, Finset.sum_apply, mul_comm]
+  calc ‖(qrOrth X).toEuclideanLin v‖
+      = ‖∑ j : Fin k, v.ofLp j • WithLp.toLp 2 ((qrOrth X).col j)‖ := by rw [hlin]
+    _ ≤ ∑ j : Fin k, ‖v.ofLp j • WithLp.toLp 2 ((qrOrth X).col j)‖ := norm_sum_le _ _
+    _ ≤ ∑ j : Fin k, |v.ofLp j| * 1 := by
+        refine Finset.sum_le_sum fun j _ ↦ ?_
+        rw [norm_smul, Real.norm_eq_abs]
+        exact mul_le_mul_of_nonneg_left (norm_col_qrOrth_le_one X j) (abs_nonneg _)
+    _ = ∑ j : Fin k, |v.ofLp j| := by simp
+    _ ≤ Real.sqrt k * ‖v‖ := by
+        have hcs : (∑ j : Fin k, (1 : ℝ) * |v.ofLp j|) ^ 2 ≤
+            (∑ _j : Fin k, (1 : ℝ) ^ 2) * ∑ j : Fin k, |v.ofLp j| ^ 2 :=
+          Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun _ ↦ (1 : ℝ)) (fun j ↦ |v.ofLp j|)
+        simp only [one_mul, one_pow, Finset.sum_const, Finset.card_fin, nsmul_eq_mul, mul_one,
+          sq_abs] at hcs
+        have hv2 : ∑ j : Fin k, v.ofLp j ^ 2 = ‖v‖ ^ 2 := by
+          rw [EuclideanSpace.norm_sq_eq]
+          simp [Real.norm_eq_abs, sq_abs]
+        rw [hv2] at hcs
+        rw [← Real.sqrt_sq (Finset.sum_nonneg fun j _ ↦ abs_nonneg (v.ofLp j)),
+          ← Real.sqrt_sq (mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg v)), mul_pow,
+          Real.sq_sqrt (Nat.cast_nonneg k)]
+        exact Real.sqrt_le_sqrt hcs
+
+/-- Measurability of `qrOrth : Matrix m (Fin k) ℝ → Matrix m (Fin k) ℝ`. -/
+theorem measurable_qrOrth {k : ℕ} :
+    Measurable (qrOrth : Matrix m (Fin k) ℝ → Matrix m (Fin k) ℝ) := by
+  let colMap : Matrix m (Fin k) ℝ → Fin k → EuclideanSpace ℝ m :=
+    fun X l ↦ WithLp.toLp 2 (X.col l)
+  have hcol : ∀ l : Fin k, Measurable (fun X : Matrix m (Fin k) ℝ ↦ colMap X l) := by
+    intro l
+    have hcont : Continuous (fun X : Matrix m (Fin k) ℝ ↦ colMap X l) := by
+      refine (PiLp.continuous_toLp 2 (fun _ : m ↦ ℝ)).comp ?_
+      exact continuous_pi fun i ↦ (continuous_apply l).comp (continuous_apply i)
+    exact hcont.measurable
+  have hgs : ∀ idx : ℕ, ∀ hidx : idx < k,
+      Measurable (fun X : Matrix m (Fin k) ℝ ↦
+        InnerProductSpace.gramSchmidt ℝ (colMap X) ⟨idx, hidx⟩) := by
+    intro idx
+    induction idx using Nat.strong_induction_on with
+    | ind idx ih =>
+      intro hidx
+      have heq : (fun X : Matrix m (Fin k) ℝ ↦
+          InnerProductSpace.gramSchmidt ℝ (colMap X) ⟨idx, hidx⟩) =
+          fun X ↦ colMap X ⟨idx, hidx⟩ -
+            ∑ i ∈ Finset.Iio (⟨idx, hidx⟩ : Fin k),
+              (inner ℝ (InnerProductSpace.gramSchmidt ℝ (colMap X) i) (colMap X ⟨idx, hidx⟩) /
+                ‖InnerProductSpace.gramSchmidt ℝ (colMap X) i‖ ^ 2) •
+                InnerProductSpace.gramSchmidt ℝ (colMap X) i := by
+        ext X
+        rw [InnerProductSpace.gramSchmidt_def]
+        simp only [Submodule.starProjection_singleton, RCLike.ofReal_real_eq_id, id_eq]
+      rw [heq]
+      refine (hcol ⟨idx, hidx⟩).sub (Finset.measurable_sum _ fun i hi ↦ ?_)
+      have hi_lt : (i : ℕ) < idx := Fin.lt_def.mp (Finset.mem_Iio.mp hi)
+      have hmi : Measurable (fun X : Matrix m (Fin k) ℝ ↦
+          InnerProductSpace.gramSchmidt ℝ (colMap X) i) := by
+        simpa using ih i.1 hi_lt i.2
+      have hnum : Measurable (fun X : Matrix m (Fin k) ℝ ↦
+          inner ℝ (InnerProductSpace.gramSchmidt ℝ (colMap X) i) (colMap X ⟨idx, hidx⟩)) :=
+        continuous_inner.measurable.comp (hmi.prodMk (hcol ⟨idx, hidx⟩))
+      have hden : Measurable (fun X : Matrix m (Fin k) ℝ ↦
+          ‖InnerProductSpace.gramSchmidt ℝ (colMap X) i‖ ^ 2) :=
+        (hmi.norm).pow_const 2
+      exact (hnum.div hden).smul hmi
+  refine Matrix.measurable_iff.mpr fun i j ↦ ?_
+  have hgs_j : Measurable (fun X : Matrix m (Fin k) ℝ ↦
+      InnerProductSpace.gramSchmidt ℝ (colMap X) j) := by
+    simpa using hgs j.1 j.2
+  have hnormed : Measurable (fun X : Matrix m (Fin k) ℝ ↦
+      InnerProductSpace.gramSchmidtNormed ℝ (colMap X) j) := by
+    simp only [InnerProductSpace.gramSchmidtNormed]
+    exact (hgs_j.norm.inv).smul hgs_j
+  have hproj : Continuous (fun v : EuclideanSpace ℝ m ↦ v.ofLp i) :=
+    (continuous_apply i).comp (PiLp.continuous_ofLp 2 (fun _ : m ↦ ℝ))
+  exact hproj.measurable.comp hnormed
+
 /-- When the columns of `X : Matrix m (Fin k) ℝ` are linearly independent, `qrOrth X` has
 orthonormal columns (`(qrOrth X).IsOrthonormalCols`). -/
 theorem qrOrth_isOrthonormalCols {k : ℕ} {X : Matrix m (Fin k) ℝ}
@@ -386,28 +496,448 @@ theorem rsiLoop_succ {k : ℕ} (W : Matrix m n ℝ) (Ω : Matrix n (Fin k) ℝ) 
     rsiLoop W Ω (t + 1) = rsiStep W (rsiLoop W Ω t).2 :=
   rfl
 
-/-- Rank-$k$ low-rank approximation $\widetilde{W} = X_q Y_q^T = X_q X_q^T W$ produced by
-Algorithm 1 (Randomized Subspace Iteration) with target rank `k`, iteration count `q`, and
-random test matrix `Ω`. -/
+private theorem measurable_matrix_mul_const {a b c : Type*} [Fintype b]
+    (A : Matrix a b ℝ) : Measurable (fun B : Matrix b c ℝ ↦ A * B) := by
+  refine Matrix.measurable_iff.mpr fun i j ↦ ?_
+  simp only [Matrix.mul_apply]
+  exact Finset.measurable_sum _ fun x _ ↦
+    measurable_const.mul ((measurable_pi_apply j).comp (measurable_pi_apply x))
+
+private theorem measurable_matrix_mul {a b c : Type*} [Fintype b] :
+    Measurable (fun p : Matrix a b ℝ × Matrix b c ℝ ↦ p.1 * p.2) := by
+  refine Matrix.measurable_iff.mpr fun i j ↦ ?_
+  simp only [Matrix.mul_apply]
+  refine Finset.measurable_sum _ fun x _ ↦ ?_
+  have h1 : Measurable (fun p : Matrix a b ℝ × Matrix b c ℝ ↦ p.1 i x) :=
+    (measurable_pi_apply x).comp ((measurable_pi_apply i).comp measurable_fst)
+  have h2 : Measurable (fun p : Matrix a b ℝ × Matrix b c ℝ ↦ p.2 x j) :=
+    (measurable_pi_apply j).comp ((measurable_pi_apply x).comp measurable_snd)
+  exact h1.mul h2
+
+private theorem measurable_matrix_transpose {a b : Type*} :
+    Measurable (Matrix.transpose : Matrix a b ℝ → Matrix b a ℝ) :=
+  Matrix.measurable_iff.mpr fun i j ↦ (measurable_pi_apply i).comp (measurable_pi_apply j)
+
+/-- Measurability of the $q$-step RSI loop `(X_q, Y_q)` as a function of `Ω`. -/
+theorem measurable_rsiLoop (W : Matrix m n ℝ) (k q : ℕ) :
+    Measurable (fun Ω : Matrix n (Fin k) ℝ ↦ (rsiLoop W Ω q).1) ∧
+      Measurable (fun Ω : Matrix n (Fin k) ℝ ↦ (rsiLoop W Ω q).2) := by
+  induction q with
+  | zero =>
+      exact ⟨measurable_const, measurable_id⟩
+  | succ t ih =>
+      have hmul : Measurable (fun Ω : Matrix n (Fin k) ℝ ↦ W * (rsiLoop W Ω t).2) :=
+        (measurable_matrix_mul_const W).comp ih.2
+      have hX : Measurable (fun Ω : Matrix n (Fin k) ℝ ↦ qrOrth (W * (rsiLoop W Ω t).2)) :=
+        measurable_qrOrth.comp hmul
+      have hY : Measurable (fun Ω : Matrix n (Fin k) ℝ ↦
+          Wᵀ * qrOrth (W * (rsiLoop W Ω t).2)) :=
+        (measurable_matrix_mul_const Wᵀ).comp hX
+      simpa [rsiLoop_succ, rsiStep_def] using ⟨hX, hY⟩
+
+private theorem exists_matrix_rect_svd {k : ℕ} (A : Matrix (Fin k) n ℝ) :
+    ∃ (U : Matrix (Fin k) (Fin k) ℝ) (V : Matrix n n ℝ) (σ : Fin k → ℝ),
+      U.IsOrthonormalCols ∧
+      (∀ a, (Vᵀ * V) a a = 1) ∧
+      (∀ a b, a ≠ b → (Vᵀ * V) a b = 0) ∧
+      (∀ j, 0 ≤ σ j) ∧
+      A = U * (Matrix.of fun (j : Fin k) (c : n) ↦
+        if (j : ℕ) = (Fintype.equivFin n c : ℕ) then σ j else 0) * Vᵀ := by
+  classical
+  let bn : OrthonormalBasis n ℝ (EuclideanSpace ℝ n) := EuclideanSpace.basisFun n ℝ
+  let e : OrthonormalBasis (Fin (Fintype.card n)) ℝ (EuclideanSpace ℝ n) :=
+    bn.reindex (Fintype.equivFin n)
+  let f : OrthonormalBasis (Fin k) ℝ (EuclideanSpace ℝ (Fin k)) :=
+    EuclideanSpace.basisFun (Fin k) ℝ
+  obtain ⟨Uop, Vop, hfac⟩ :=
+    LinearMap.exists_linearIsometryEquiv_eq_comp_toLin_comp A.toEuclideanLin e f
+  let U : Matrix (Fin k) (Fin k) ℝ := LinearMap.toMatrix f.toBasis f.toBasis (Uop : _ →ₗ[ℝ] _)
+  let Vt : Matrix n n ℝ := LinearMap.toMatrix bn.toBasis bn.toBasis (Vop : _ →ₗ[ℝ] _)
+  let V : Matrix n n ℝ := Vtᵀ
+  let σ : Fin k → ℝ := fun j ↦ A.toEuclideanLin.singularValues j
+  have hU_orth : U.IsOrthonormalCols := by
+    rw [Matrix.isOrthonormalCols_iff]
+    ext a b
+    have hmat : ∀ x y, U x y = ⟪f x, Uop (f y)⟫_ℝ := by
+      intro x y
+      dsimp only [U]
+      rw [LinearMap.toMatrix_apply, f.coe_toBasis_repr_apply, OrthonormalBasis.repr_apply_apply,
+        f.coe_toBasis]
+      rfl
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply, hmat]
+    have hparseval := f.sum_inner_mul_inner (Uop (f a)) (Uop (f b))
+    have hite : ⟪f a, f b⟫_ℝ = if a = b then 1 else 0 := by
+      by_cases hab : a = b
+      · subst hab
+        simp [f.orthonormal.1 a]
+      · simp [f.orthonormal.2 hab, hab]
+    rw [Uop.inner_map_map, hite] at hparseval
+    rw [← hparseval]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    rw [real_inner_comm (f x) (Uop (f a))]
+  have hV_mat : ∀ p q, V p q = ⟪bn p, Vop.symm (bn q)⟫_ℝ := by
+    intro p q
+    change Vt q p = _
+    dsimp only [Vt]
+    rw [LinearMap.toMatrix_apply, bn.coe_toBasis_repr_apply, OrthonormalBasis.repr_apply_apply,
+      bn.coe_toBasis]
+    calc ⟪bn q, (Vop : EuclideanSpace ℝ n →ₗ[ℝ] EuclideanSpace ℝ n) (bn p)⟫_ℝ
+        = ⟪Vop (Vop.symm (bn q)), Vop (bn p)⟫_ℝ := by simp
+      _ = ⟪Vop.symm (bn q), bn p⟫_ℝ := Vop.inner_map_map _ _
+      _ = ⟪bn p, Vop.symm (bn q)⟫_ℝ := real_inner_comm _ _
+  have hV_orth_entry : ∀ a b, (Vᵀ * V) a b = if a = b then 1 else 0 := by
+    intro a b
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, hV_mat]
+    have hparseval := bn.sum_inner_mul_inner (Vop.symm (bn a)) (Vop.symm (bn b))
+    have hite : ⟪bn a, bn b⟫_ℝ = if a = b then 1 else 0 := by
+      by_cases hab : a = b
+      · subst hab
+        simp [bn.orthonormal.1 a]
+      · simp [bn.orthonormal.2 hab, hab]
+    rw [Vop.symm.inner_map_map, hite] at hparseval
+    rw [← hparseval]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    rw [real_inner_comm (bn x) (Vop.symm (bn a))]
+  have hV_diag : ∀ a, (Vᵀ * V) a a = 1 := fun a ↦ by simp [hV_orth_entry a a]
+  have hV_off : ∀ a b, a ≠ b → (Vᵀ * V) a b = 0 := fun a b hab ↦ by
+    simp [hV_orth_entry a b, hab]
+  have hσ_nonneg : ∀ j, 0 ≤ σ j := fun j ↦ A.toEuclideanLin.singularValues_nonneg j
+  let S : Matrix (Fin k) n ℝ := Matrix.of fun j c ↦
+    if (j : ℕ) = (Fintype.equivFin n c : ℕ) then σ j else 0
+  have hlin_eq : A.toEuclideanLin = (U * S * Vᵀ).toEuclideanLin := by
+    apply bn.toBasis.ext
+    intro c
+    have hc_eq : bn.toBasis c = bn c := rfl
+    rw [hc_eq]
+    have hmul : (U * S * Vᵀ).toEuclideanLin =
+        U.toEuclideanLin ∘ₗ S.toEuclideanLin ∘ₗ (Vᵀ).toEuclideanLin := by
+      ext x i
+      simp [Matrix.toEuclideanLin, Matrix.mulVec_mulVec]
+    have hU_lin : U.toEuclideanLin =
+        (Uop : EuclideanSpace ℝ (Fin k) →ₗ[ℝ] EuclideanSpace ℝ (Fin k)) := by
+      rw [Matrix.toEuclideanLin_eq_toLin_orthonormal, Matrix.toLin_toMatrix]
+    have hV_lin : (Vᵀ).toEuclideanLin = (Vop : EuclideanSpace ℝ n →ₗ[ℝ] EuclideanSpace ℝ n) := by
+      have hVt : Vᵀ = Vt := Matrix.transpose_transpose Vt
+      rw [hVt, Matrix.toEuclideanLin_eq_toLin_orthonormal, Matrix.toLin_toMatrix]
+    have hS_bn : ∀ c' : n, S.toEuclideanLin (bn c') =
+        Matrix.toLin e.toBasis f.toBasis
+          (Matrix.of fun (j : Fin k) (i : Fin (Fintype.card n)) ↦
+            if (j : ℕ) = i then A.toEuclideanLin.singularValues i else 0) (bn c') := by
+      intro c'
+      have he_eq : bn c' = e.toBasis (Fintype.equivFin n c') := by
+        simp [e]
+      have hbn_eq : bn c' = bn.toBasis c' := rfl
+      conv_lhs => rw [Matrix.toEuclideanLin_eq_toLin_orthonormal, hbn_eq]
+      conv_rhs => rw [he_eq]
+      rw [Matrix.toLin_self, Matrix.toLin_self]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      congr 1
+      simp only [Matrix.of_apply, S]
+      split_ifs with h
+      · simp [σ, h]
+      · rfl
+    rw [hmul, LinearMap.comp_apply, LinearMap.comp_apply, hV_lin, hU_lin, hfac,
+      LinearMap.comp_apply, LinearMap.comp_apply]
+    congr 1
+    have hVop_bn : (Vop : EuclideanSpace ℝ n →ₗ[ℝ] EuclideanSpace ℝ n) (bn c) =
+        ∑ c' : n, ⟪bn c', Vop (bn c)⟫_ℝ • bn c' :=
+      (bn.sum_repr' (Vop (bn c))).symm
+    conv_lhs => rw [hVop_bn, map_sum]
+    conv_rhs => rw [hVop_bn, map_sum]
+    refine Finset.sum_congr rfl fun c' _ ↦ ?_
+    simp only [map_smul]
+    rw [hS_bn c']
+    congr!
+  exact ⟨U, V, σ, hU_orth, hV_diag, hV_off, hσ_nonneg, Matrix.toEuclideanLin.injective hlin_eq⟩
+
+/-- Factors produced by a rank-`k` randomized SVD / RSI decomposition (`Algorithm 1` and
+Section 2/3):
+$\widetilde{U} \in \mathbb{R}^{m \times k}$, $\widetilde{S} \in \mathbb{R}^{k \times n}$
+(with diagonal singular values `singularValues : Fin k → ℝ`), and $\widetilde{V}$, together
+with the intermediate $\hat{U} \in \mathbb{R}^{k \times k}$ from $\mathrm{svd}(Y^T)$. -/
+structure LowRankSVDFactors (m n : Type*) (k : ℕ) where
+  /-- Orthogonal `k × k` left singular matrix $\hat{U}$ of $Y^T$. -/
+  uHat : Matrix (Fin k) (Fin k) ℝ
+  /-- Left singular factor $\widetilde{U} = X \hat{U} \in \mathbb{R}^{m \times k}$. -/
+  uTilde : Matrix m (Fin k) ℝ
+  /-- Nonnegative singular values $\widetilde{s}_1, \dots, \widetilde{s}_k \ge 0$ of $Y^T$
+  (zero-padded beyond $\dim n$). -/
+  singularValues : Fin k → ℝ
+  /-- Rectangular singular value matrix $\widetilde{S} \in \mathbb{R}^{k \times n}$ of $Y^T$. -/
+  sTilde : Matrix (Fin k) n ℝ
+  /-- Full orthogonal `n × n` right singular matrix of $Y^T$. -/
+  vFull : Matrix n n ℝ
+  /-- Economy `n × k` right singular matrix $\widetilde{V} \in \mathbb{R}^{n \times k}$
+  (first `k` columns of `vFull`, zero-padded beyond $\dim n$). -/
+  vTilde : Matrix n (Fin k) ℝ
+
+/-- Reconstructed rank-`k` matrix $\widetilde{U} \widetilde{S} \widetilde{V}_{\mathrm{full}}^T$
+from `LowRankSVDFactors`. -/
+@[expose] noncomputable def LowRankSVDFactors.reconstruct {k : ℕ}
+    (F : LowRankSVDFactors m n k) : Matrix m n ℝ :=
+  F.uTilde * F.sTilde * F.vFullᵀ
+
+omit [Fintype m] in
+/-- Definitional expansion of `LowRankSVDFactors.reconstruct`. -/
+theorem LowRankSVDFactors.reconstruct_def {k : ℕ} (F : LowRankSVDFactors m n k) :
+    F.reconstruct = F.uTilde * F.sTilde * F.vFullᵀ :=
+  rfl
+
+/-- Balanced left factor $A = \widetilde{U} \widetilde{S}^{1/2} \in \mathbb{R}^{m \times k}$
+from Section 3 (`example_doublecolumn.tex`, line 227). -/
+@[expose] noncomputable def LowRankSVDFactors.leftHalfFactor {k : ℕ}
+    (F : LowRankSVDFactors m n k) : Matrix m (Fin k) ℝ :=
+  F.uTilde * Matrix.diagonal (fun j ↦ Real.sqrt (F.singularValues j))
+
+omit [Fintype m] [Fintype n] in
+/-- Definitional expansion of `LowRankSVDFactors.leftHalfFactor`. -/
+theorem LowRankSVDFactors.leftHalfFactor_def {k : ℕ} (F : LowRankSVDFactors m n k) :
+    F.leftHalfFactor = F.uTilde * Matrix.diagonal (fun j ↦ Real.sqrt (F.singularValues j)) :=
+  rfl
+
+/-- Balanced right factor $B = \widetilde{S}^{1/2} \widetilde{V}^T \in \mathbb{R}^{k \times n}$
+from Section 3 (`example_doublecolumn.tex`, line 227). -/
+@[expose] noncomputable def LowRankSVDFactors.rightHalfFactor {k : ℕ}
+    (F : LowRankSVDFactors m n k) : Matrix (Fin k) n ℝ :=
+  Matrix.diagonal (fun j ↦ Real.sqrt (F.singularValues j)) * F.vTildeᵀ
+
+omit [Fintype m] [Fintype n] in
+/-- Definitional expansion of `LowRankSVDFactors.rightHalfFactor`. -/
+theorem LowRankSVDFactors.rightHalfFactor_def {k : ℕ} (F : LowRankSVDFactors m n k) :
+    F.rightHalfFactor = Matrix.diagonal (fun j ↦ Real.sqrt (F.singularValues j)) * F.vTildeᵀ :=
+  rfl
+
+private noncomputable def svdFactorsOfPair {k : ℕ} (X : Matrix m (Fin k) ℝ)
+    (Y : Matrix n (Fin k) ℝ) : LowRankSVDFactors m n k := by
+  classical
+  let h := exists_matrix_rect_svd Yᵀ
+  let uHat := h.choose
+  let vFull := h.choose_spec.choose
+  let σRaw := h.choose_spec.choose_spec.choose
+  let σ : Fin k → ℝ := fun j ↦ if (j : ℕ) < Fintype.card n then σRaw j else 0
+  let sTilde : Matrix (Fin k) n ℝ := Matrix.of fun j c ↦
+    if (j : ℕ) = (Fintype.equivFin n c : ℕ) then σRaw j else 0
+  let vTilde : Matrix n (Fin k) ℝ := Matrix.of fun c j ↦
+    if hjn : (j : ℕ) < Fintype.card n then vFull c ((Fintype.equivFin n).symm ⟨j, hjn⟩) else 0
+  exact ⟨uHat, X * uHat, σ, sTilde, vFull, vTilde⟩
+
+omit [Fintype m] in
+private theorem svdFactorsOfPair_spec {k : ℕ} (X : Matrix m (Fin k) ℝ)
+    (Y : Matrix n (Fin k) ℝ) :
+    let F := svdFactorsOfPair X Y
+    F.uHat.IsOrthonormalCols ∧
+    (∀ a, (F.vFullᵀ * F.vFull) a a = 1) ∧
+    (∀ a b, a ≠ b → (F.vFullᵀ * F.vFull) a b = 0) ∧
+    (∀ j, 0 ≤ F.singularValues j) ∧
+    (k ≤ Fintype.card n → F.vTilde.IsOrthonormalCols) ∧
+    F.uTilde = X * F.uHat ∧
+    F.reconstruct = X * Yᵀ ∧
+    F.reconstruct = F.uTilde * Matrix.diagonal F.singularValues * F.vTildeᵀ ∧
+    F.reconstruct = F.leftHalfFactor * F.rightHalfFactor := by
+  classical
+  dsimp only [svdFactorsOfPair]
+  set h := exists_matrix_rect_svd Yᵀ
+  set uHat := h.choose
+  set vFull := h.choose_spec.choose
+  set σRaw := h.choose_spec.choose_spec.choose
+  obtain ⟨huHat, hvFull_diag, hvFull_off, hσRaw, hsvd⟩ := h.choose_spec.choose_spec.choose_spec
+  have hvFull_diag' : ∀ a, (vFullᵀ * vFull) a a = 1 := hvFull_diag
+  have hvFull_off' : ∀ a b, a ≠ b → (vFullᵀ * vFull) a b = 0 := hvFull_off
+  let σ : Fin k → ℝ := fun j ↦ if (j : ℕ) < Fintype.card n then σRaw j else 0
+  let sTilde : Matrix (Fin k) n ℝ := Matrix.of fun j c ↦
+    if (j : ℕ) = (Fintype.equivFin n c : ℕ) then σRaw j else 0
+  let vTilde : Matrix n (Fin k) ℝ := Matrix.of fun c j ↦
+    if hjn : (j : ℕ) < Fintype.card n then vFull c ((Fintype.equivFin n).symm ⟨j, hjn⟩) else 0
+  have hσ_nn : ∀ j, 0 ≤ σ j := fun j ↦ by
+    dsimp [σ]
+    split_ifs
+    · exact hσRaw j
+    · exact le_rfl
+  have hvTilde_orth : k ≤ Fintype.card n → vTilde.IsOrthonormalCols := by
+    intro hk
+    rw [Matrix.isOrthonormalCols_iff]
+    ext a b
+    have ha : (a : ℕ) < Fintype.card n := lt_of_lt_of_le a.isLt hk
+    have hb : (b : ℕ) < Fintype.card n := lt_of_lt_of_le b.isLt hk
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply]
+    have hsum : (∑ x : n, vTilde x a * vTilde x b) =
+        (vFullᵀ * vFull) ((Fintype.equivFin n).symm ⟨a, ha⟩)
+          ((Fintype.equivFin n).symm ⟨b, hb⟩) := by
+      simp only [Matrix.mul_apply, Matrix.transpose_apply]
+      refine Finset.sum_congr rfl fun x _ ↦ ?_
+      simp [vTilde, ha, hb]
+    rw [hsum]
+    by_cases hab : a = b
+    · subst hab
+      simp only [↓reduceIte]
+      exact hvFull_diag' ((Fintype.equivFin n).symm ⟨a, ha⟩)
+    · have hne : (Fintype.equivFin n).symm ⟨a, ha⟩ ≠ (Fintype.equivFin n).symm ⟨b, hb⟩ := by
+        intro heq
+        apply hab
+        have hfin : (⟨a, ha⟩ : Fin (Fintype.card n)) = ⟨b, hb⟩ :=
+          (Fintype.equivFin n).symm.injective heq
+        exact Fin.ext (by simpa using congrArg Fin.val hfin)
+      simp only [hab, ↓reduceIte]
+      exact hvFull_off' _ _ hne
+  have hsV_eq : sTilde * vFullᵀ = Matrix.diagonal σ * vTildeᵀ := by
+    ext j c
+    rw [Matrix.diagonal_mul, Matrix.mul_apply]
+    simp only [Matrix.transpose_apply, Matrix.of_apply, sTilde, σ, vTilde]
+    by_cases hjn : (j : ℕ) < Fintype.card n
+    · rw [Finset.sum_eq_single ((Fintype.equivFin n).symm ⟨j, hjn⟩)]
+      · simp [hjn]
+      · intro b _ hb
+        have hne : (j : ℕ) ≠ (Fintype.equivFin n b : ℕ) := by
+          intro heq
+          apply hb
+          apply (Fintype.equivFin n).injective
+          ext
+          simpa using heq.symm
+        simp [hne]
+      · intro hmem
+        exact absurd (Finset.mem_univ _) hmem
+    · have hzero : ∀ b : n, (if (j : ℕ) = (Fintype.equivFin n b : ℕ) then σRaw j else 0) *
+          vFull c b = 0 := by
+        intro b
+        have hne : (j : ℕ) ≠ (Fintype.equivFin n b : ℕ) := by
+          have hlt := (Fintype.equivFin n b).isLt
+          omega
+        simp [hne]
+      simp [hjn, hzero]
+  have hrec_XY : (⟨uHat, X * uHat, σ, sTilde, vFull, vTilde⟩ :
+      LowRankSVDFactors m n k).reconstruct = X * Yᵀ := by
+    rw [LowRankSVDFactors.reconstruct_def]
+    calc (X * uHat) * sTilde * vFullᵀ
+        = X * (uHat * sTilde * vFullᵀ) := by simp only [Matrix.mul_assoc]
+      _ = X * Yᵀ := by rw [← hsvd]
+  have hrec_diag : (⟨uHat, X * uHat, σ, sTilde, vFull, vTilde⟩ :
+      LowRankSVDFactors m n k).reconstruct =
+      (X * uHat) * Matrix.diagonal σ * vTildeᵀ := by
+    rw [LowRankSVDFactors.reconstruct_def, Matrix.mul_assoc, hsV_eq, ← Matrix.mul_assoc]
+  have hrec_half : (⟨uHat, X * uHat, σ, sTilde, vFull, vTilde⟩ :
+      LowRankSVDFactors m n k).reconstruct =
+      (⟨uHat, X * uHat, σ, sTilde, vFull, vTilde⟩ :
+        LowRankSVDFactors m n k).leftHalfFactor *
+      (⟨uHat, X * uHat, σ, sTilde, vFull, vTilde⟩ :
+        LowRankSVDFactors m n k).rightHalfFactor := by
+    rw [hrec_diag, LowRankSVDFactors.leftHalfFactor_def, LowRankSVDFactors.rightHalfFactor_def]
+    simp only [Matrix.mul_assoc]
+    conv_rhs => rw [← Matrix.mul_assoc (Matrix.diagonal _)]
+    refine congrArg (fun M ↦ X * (uHat * (M * vTildeᵀ))) ?_
+    rw [Matrix.diagonal_mul_diagonal]
+    ext i j
+    by_cases hij : i = j
+    · subst hij
+      simp [Real.mul_self_sqrt (hσ_nn i)]
+    · simp [hij]
+  exact ⟨huHat, hvFull_diag, hvFull_off, hσ_nn, hvTilde_orth, rfl, hrec_XY, hrec_diag, hrec_half⟩
+
+/-- Full output factors $(\widetilde{U}, \widetilde{S}, \widetilde{V})$ of Algorithm 1 (RSI),
+explicitly performing the final SVD step
+$[\hat{U}, \widetilde{S}, \widetilde{V}] = \mathrm{svd}(Y_q^T)$
+and $\widetilde{U} = X_q \hat{U}$ (`example_doublecolumn.tex`, lines 259–261). -/
+noncomputable def rsiFactors (W : Matrix m n ℝ) (k q : ℕ)
+    (Ω : Matrix n (Fin k) ℝ) : LowRankSVDFactors m n k :=
+  let pair := rsiLoop W Ω q
+  svdFactorsOfPair pair.1 pair.2
+
+/-- Left singular factor identity $\widetilde{U} = X_q \hat{U}$ for Algorithm 1. -/
+theorem rsiFactors_uTilde_eq (W : Matrix m n ℝ) (k q : ℕ) (Ω : Matrix n (Fin k) ℝ) :
+    (rsiFactors W k q Ω).uTilde = (rsiLoop W Ω q).1 * (rsiFactors W k q Ω).uHat := by
+  rw [rsiFactors]
+  exact (svdFactorsOfPair_spec (rsiLoop W Ω q).1 (rsiLoop W Ω q).2).2.2.2.2.2.1
+
+/-- Nonnegativity of the singular values returned by Algorithm 1. -/
+theorem rsiFactors_singularValues_nonneg (W : Matrix m n ℝ) (k q : ℕ)
+    (Ω : Matrix n (Fin k) ℝ) (j : Fin k) :
+    0 ≤ (rsiFactors W k q Ω).singularValues j :=
+  (svdFactorsOfPair_spec (rsiLoop W Ω q).1 (rsiLoop W Ω q).2).2.2.2.1 j
+
+/-- When $q \ge 1$ and $W Y_{q-1}$ has linearly independent columns, the left singular factor
+$\widetilde{U} = X_q \hat{U}$ returned by Algorithm 1 has orthonormal columns. -/
+theorem rsiFactors_uTilde_isOrthonormalCols (W : Matrix m n ℝ) (k : ℕ) {q : ℕ} (hq : 1 ≤ q)
+    (Ω : Matrix n (Fin k) ℝ)
+    (hli : LinearIndependent ℝ
+      (fun l : Fin k ↦ WithLp.toLp 2 ((W * (rsiLoop W Ω (q - 1)).2).col l))) :
+    (rsiFactors W k q Ω).uTilde.IsOrthonormalCols := by
+  obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.one_le_iff_ne_zero.mp hq)
+  have hX : (rsiLoop W Ω (t + 1)).1.IsOrthonormalCols := by
+    simpa [rsiLoop_succ, rsiStep_def] using qrOrth_isOrthonormalCols hli
+  have huHat : (rsiFactors W k (t + 1) Ω).uHat.IsOrthonormalCols := by
+    rw [rsiFactors]
+    exact (svdFactorsOfPair_spec (rsiLoop W Ω (t + 1)).1 (rsiLoop W Ω (t + 1)).2).1
+  rw [rsiFactors_uTilde_eq]
+  rw [Matrix.isOrthonormalCols_iff] at hX huHat ⊢
+  rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (rsiLoop W Ω (t + 1)).1ᵀ,
+    hX, Matrix.one_mul, huHat]
+
+/-- When $k \le |n|$, the economy right singular matrix $\widetilde{V} \in \mathbb{R}^{n \times k}$
+returned by Algorithm 1 has orthonormal columns. -/
+theorem rsiFactors_vTilde_isOrthonormalCols (W : Matrix m n ℝ) (k q : ℕ)
+    (Ω : Matrix n (Fin k) ℝ) (hk : k ≤ Fintype.card n) :
+    (rsiFactors W k q Ω).vTilde.IsOrthonormalCols :=
+  (svdFactorsOfPair_spec (rsiLoop W Ω q).1 (rsiLoop W Ω q).2).2.2.2.2.1 hk
+
+/-- Rank-$k$ low-rank approximation $\widetilde{W} = \widetilde{U} \widetilde{S} \widetilde{V}^T$
+produced by Algorithm 1 (Randomized Subspace Iteration) with target rank `k`, iteration count `q`,
+and random test matrix `Ω`, via the final SVD step $[\hat{U}, \widetilde{S}, \widetilde{V}] =
+\mathrm{svd}(Y_q^T)$ and $\widetilde{U} = X_q \hat{U}$. -/
 @[expose] noncomputable def rsiApprox (W : Matrix m n ℝ) (k q : ℕ) (Ω : Matrix n (Fin k) ℝ) :
     Matrix m n ℝ :=
-  (rsiLoop W Ω q).1 * (rsiLoop W Ω q).2ᵀ
+  (rsiFactors W k q Ω).reconstruct
 
-/-- Definitional expansion of `rsiApprox`. -/
+/-- Definitional expansion of `rsiApprox` in terms of `rsiFactors`. -/
 theorem rsiApprox_def (W : Matrix m n ℝ) (k q : ℕ) (Ω : Matrix n (Fin k) ℝ) :
-    rsiApprox W k q Ω = (rsiLoop W Ω q).1 * (rsiLoop W Ω q).2ᵀ :=
+    rsiApprox W k q Ω = (rsiFactors W k q Ω).reconstruct :=
   rfl
 
-/-- Standard Randomized SVD (RSVD) rank-$k$ approximation, corresponding to Algorithm 1 with
-iteration count $q = 1$. -/
+/-- Algebraic reduction of Algorithm 1's output $\widetilde{U} \widetilde{S} \widetilde{V}^T$
+to $X_q Y_q^T$. -/
+theorem rsiApprox_eq_mul_transpose (W : Matrix m n ℝ) (k q : ℕ) (Ω : Matrix n (Fin k) ℝ) :
+    rsiApprox W k q Ω = (rsiLoop W Ω q).1 * (rsiLoop W Ω q).2ᵀ :=
+  (svdFactorsOfPair_spec (rsiLoop W Ω q).1 (rsiLoop W Ω q).2).2.2.2.2.2.2.1
+
+/-- Balanced $S^{1/2}$ factorization of `rsiApprox` from Section 3 (`example_doublecolumn.tex`,
+line 227):
+$$\widetilde{W} = (\widetilde{U}\widetilde{S}^{1/2})(\widetilde{S}^{1/2}\widetilde{V}^T).$$ -/
+theorem rsiApprox_eq_leftHalfFactor_mul_rightHalfFactor (W : Matrix m n ℝ) (k q : ℕ)
+    (Ω : Matrix n (Fin k) ℝ) :
+    rsiApprox W k q Ω =
+      (rsiFactors W k q Ω).leftHalfFactor * (rsiFactors W k q Ω).rightHalfFactor :=
+  (svdFactorsOfPair_spec (rsiLoop W Ω q).1 (rsiLoop W Ω q).2).2.2.2.2.2.2.2.2
+
+/-- Independent Randomized SVD (RSVD) factors from Section 2 (`example_doublecolumn.tex`,
+lines 207–218): $X_0 = W \Omega$, $X = \mathrm{qrOrth}(X_0)$, $Y = W^T X$,
+$[\hat{U}, \widetilde{S}, \widetilde{V}] = \mathrm{svd}(Y^T)$, $\widetilde{U} = X \hat{U}$. -/
+noncomputable def rsvdFactors (W : Matrix m n ℝ) (k : ℕ)
+    (Ω : Matrix n (Fin k) ℝ) : LowRankSVDFactors m n k :=
+  let X₀ := W * Ω
+  let X := qrOrth X₀
+  let Y := Wᵀ * X
+  svdFactorsOfPair X Y
+
+/-- Standard Randomized SVD (RSVD) rank-$k$ approximation $\widetilde{W}_k =
+\widetilde{U}\widetilde{S}\widetilde{V}^T$ from Section 2 (`example_doublecolumn.tex`,
+lines 207–218). -/
 @[expose] noncomputable def rsvdApprox (W : Matrix m n ℝ) (k : ℕ) (Ω : Matrix n (Fin k) ℝ) :
     Matrix m n ℝ :=
-  rsiApprox W k 1 Ω
+  (rsvdFactors W k Ω).reconstruct
 
-/-- Randomized Subspace Iteration with $q = 1$ reduces identically to RSVD. -/
-theorem rsiApprox_one_eq_rsvdApprox (W : Matrix m n ℝ) (k : ℕ) (Ω : Matrix n (Fin k) ℝ) :
-    rsiApprox W k 1 Ω = rsvdApprox W k Ω :=
+/-- Definitional expansion of `rsvdApprox`. -/
+theorem rsvdApprox_def (W : Matrix m n ℝ) (k : ℕ) (Ω : Matrix n (Fin k) ℝ) :
+    rsvdApprox W k Ω = (rsvdFactors W k Ω).reconstruct :=
   rfl
+
+/-- At iteration count $q = 1$, Algorithm 1's factors match those of Section 2's RSVD. -/
+theorem rsiFactors_one_eq_rsvdFactors (W : Matrix m n ℝ) (k : ℕ) (Ω : Matrix n (Fin k) ℝ) :
+    rsiFactors W k 1 Ω = rsvdFactors W k Ω := by
+  simp only [rsiFactors, rsiLoop_succ, rsiLoop_zero, rsiStep_def, rsvdFactors]
+
+/-- Randomized Subspace Iteration (Algorithm 1) with $q = 1$ equals standard RSVD
+(`example_doublecolumn.tex`, line 246). -/
+theorem rsiApprox_one_eq_rsvdApprox (W : Matrix m n ℝ) (k : ℕ) (Ω : Matrix n (Fin k) ℝ) :
+    rsiApprox W k 1 Ω = rsvdApprox W k Ω := by
+  rw [rsiApprox_def, rsvdApprox_def, rsiFactors_one_eq_rsvdFactors]
 
 /-- For every $q \ge 1$, the RSI approximant equals the orthogonal subspace projection
 $X_q X_q^T W$ onto the column space of $X_q$. -/
@@ -415,13 +945,14 @@ theorem rsiApprox_eq_proj_mul (W : Matrix m n ℝ) (k : ℕ) {q : ℕ} (hq : 1 �
     (Ω : Matrix n (Fin k) ℝ) :
     rsiApprox W k q Ω = (rsiLoop W Ω q).1 * (rsiLoop W Ω q).1ᵀ * W := by
   obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.one_le_iff_ne_zero.mp hq)
-  simp [rsiApprox_def, rsiLoop_succ, rsiStep_def, Matrix.transpose_mul, Matrix.mul_assoc]
+  rw [rsiApprox_eq_mul_transpose]
+  simp [rsiLoop_succ, rsiStep_def, Matrix.transpose_mul, Matrix.mul_assoc]
 
 /-- The matrix returned by Algorithm 1 has rank at most `k`:
 $\mathrm{rank}(\widetilde{W}) \le k$. -/
 theorem rank_rsiApprox_le (W : Matrix m n ℝ) (k q : ℕ) (Ω : Matrix n (Fin k) ℝ) :
     (rsiApprox W k q Ω).rank ≤ k := by
-  rw [rsiApprox_def]
+  rw [rsiApprox_eq_mul_transpose]
   calc ((rsiLoop W Ω q).1 * (rsiLoop W Ω q).2ᵀ).rank
       ≤ (rsiLoop W Ω q).1.rank := Matrix.rank_mul_le_left _ _
     _ = Module.finrank ℝ (LinearMap.range (rsiLoop W Ω q).1.toEuclideanLin) :=
@@ -430,12 +961,61 @@ theorem rank_rsiApprox_le (W : Matrix m n ℝ) (k q : ℕ) (Ω : Matrix n (Fin k
         LinearMap.finrank_range_le _
     _ = k := by simp
 
-/-- Algorithm 1 produces an explicit rank-$k$ factorization $\widetilde{W} = A B$ with
-$A \in \mathbb{R}^{m \times k}$ and $B \in \mathbb{R}^{k \times n}$. -/
+/-- Algorithm 1 produces an explicit balanced rank-$k$ factorization $\widetilde{W} = A B$
+with $A = \widetilde{U}\widetilde{S}^{1/2} \in \mathbb{R}^{m \times k}$ and
+$B = \widetilde{S}^{1/2}\widetilde{V}^T \in \mathbb{R}^{k \times n}$. -/
 theorem exists_factorization_rsiApprox (W : Matrix m n ℝ) (k q : ℕ)
     (Ω : Matrix n (Fin k) ℝ) :
     ∃ (A : Matrix m (Fin k) ℝ) (B : Matrix (Fin k) n ℝ), rsiApprox W k q Ω = A * B :=
-  ⟨(rsiLoop W Ω q).1, (rsiLoop W Ω q).2ᵀ, rfl⟩
+  ⟨(rsiFactors W k q Ω).leftHalfFactor, (rsiFactors W k q Ω).rightHalfFactor,
+    rsiApprox_eq_leftHalfFactor_mul_rightHalfFactor W k q Ω⟩
+
+/-- Measurability of `Ω ↦ rsiApprox W k q Ω` on `Matrix n (Fin k) ℝ`. -/
+theorem measurable_rsiApprox (W : Matrix m n ℝ) (k q : ℕ) :
+    Measurable (fun Ω : Matrix n (Fin k) ℝ ↦ rsiApprox W k q Ω) := by
+  have heq : (fun Ω : Matrix n (Fin k) ℝ ↦ rsiApprox W k q Ω) =
+      fun Ω ↦ (rsiLoop W Ω q).1 * (rsiLoop W Ω q).2ᵀ := by
+    funext Ω
+    exact rsiApprox_eq_mul_transpose W k q Ω
+  rw [heq]
+  have hloop := measurable_rsiLoop W k q
+  have hT : Measurable (fun Ω : Matrix n (Fin k) ℝ ↦ (rsiLoop W Ω q).2ᵀ) :=
+    measurable_matrix_transpose.comp hloop.2
+  exact measurable_matrix_mul.comp (hloop.1.prodMk hT)
+
+/-- Uniform spectral norm bound on `rsiApprox W k q Ω`: for every `W`, `k`, `q`, `Ω`,
+$\|\mathrm{rsiApprox}\,W\,k\,q\,\Omega\|_2 \le k \, \|W\|_2$. -/
+theorem spectralNorm_rsiApprox_le [DecidableEq n] (W : Matrix m n ℝ) (k q : ℕ)
+    (Ω : Matrix n (Fin k) ℝ) :
+    Matrix.spectralNorm (rsiApprox W k q Ω) ≤ (k : ℝ) * Matrix.spectralNorm W := by
+  classical
+  by_cases hq : q = 0
+  · subst hq
+    rw [rsiApprox_eq_mul_transpose, rsiLoop_zero]
+    simp only [Matrix.zero_mul, Matrix.spectralNorm_zero]
+    exact mul_nonneg (Nat.cast_nonneg k) (Matrix.spectralNorm_nonneg W)
+  · have hq1 : 1 ≤ q := Nat.one_le_iff_ne_zero.mpr hq
+    obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hq
+    rw [rsiApprox_eq_proj_mul W k hq1]
+    have hX : (rsiLoop W Ω (t + 1)).1 = qrOrth (W * (rsiLoop W Ω t).2) := by
+      simp [rsiLoop_succ, rsiStep_def]
+    calc Matrix.spectralNorm ((rsiLoop W Ω (t + 1)).1 * (rsiLoop W Ω (t + 1)).1ᵀ * W)
+        ≤ Matrix.spectralNorm ((rsiLoop W Ω (t + 1)).1 * (rsiLoop W Ω (t + 1)).1ᵀ) *
+            Matrix.spectralNorm W :=
+          Matrix.spectralNorm_mul_le _ _
+      _ ≤ (Matrix.spectralNorm (rsiLoop W Ω (t + 1)).1 *
+            Matrix.spectralNorm (rsiLoop W Ω (t + 1)).1ᵀ) * Matrix.spectralNorm W :=
+          mul_le_mul_of_nonneg_right (Matrix.spectralNorm_mul_le _ _) (Matrix.spectralNorm_nonneg W)
+      _ = (Matrix.spectralNorm (rsiLoop W Ω (t + 1)).1) ^ 2 * Matrix.spectralNorm W := by
+          rw [Matrix.spectralNorm_transpose, sq]
+      _ ≤ (Real.sqrt k) ^ 2 * Matrix.spectralNorm W := by
+          rw [hX]
+          have hqr := spectralNorm_qrOrth_le (W * (rsiLoop W Ω t).2)
+          exact mul_le_mul_of_nonneg_right
+            (pow_le_pow_left₀ (Matrix.spectralNorm_nonneg _) hqr 2)
+            (Matrix.spectralNorm_nonneg W)
+      _ = (k : ℝ) * Matrix.spectralNorm W := by
+          rw [Real.sq_sqrt (Nat.cast_nonneg k)]
 
 end AlgorithmRSI
 

@@ -16,7 +16,7 @@ public import Papers.arxiv_2601_08535.EmpiricalEstimator
 
 This module formalizes the modified Good–Turing total-mass estimator
 $\hat M_l(X^n) = \frac{l+1}{n-l}\phi_{l+1}(X^n)$ and its $O(1/n)$ mean-squared error bound
-(Theorem II.2, `\label{thm:GT_MSE_iid}`, lines 121–128) of Haricharan Balasundaram and Andrew
+(Theorem II.2, lines 121–128) of Haricharan Balasundaram and Andrew
 Thangaraj, *"Distribution Estimation with Side Information"* (`arXiv:2601.08535v1`), proved via
 binomial leave-one-out recurrences and the Efron–Stein variance inequality.
 
@@ -38,10 +38,10 @@ binomial leave-one-out recurrences and the Efron–Stein variance inequality.
 ## Source correspondence
 
 * `main.tex`, Section II-B, Theorem II.2
-  (`\label{thm:GT_MSE_iid}`, eq. (9), lines 121–128).
+  (eq. (9), lines 121–128).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 open Convex
@@ -58,15 +58,15 @@ noncomputable def goodTuringTotalMass {d n : ℕ} (l : ℕ) (x : Fin n → Fin d
 /-- Unfolding formula for `goodTuringTotalMass`. -/
 lemma goodTuringTotalMass_def {d n : ℕ} (l : ℕ) (x : Fin n → Fin d) :
     goodTuringTotalMass l x =
-      (((l : ℝ) + 1) / ((n : ℝ) - (l : ℝ))) * (profileCount (l + 1) x : ℝ) := rfl
+      (((l : ℝ) + 1) / ((n : ℝ) - (l : ℝ))) * (profileCount (l + 1) x : ℝ) := by rfl
 
 /-- Explicit constant $c_l = 60\,(l + 1)^3$ in the Good–Turing MSE bound, chosen so the same
-$c_l$ satisfies both Theorem II.2 (`\label{thm:GT_MSE_iid}`) and Theorem III.6
-(`\label{thm:estimation_error}`, with $c'_l = 8l + 2 c_l$). -/
+$c_l$ satisfies both Theorem II.2 and Theorem III.6
+(with $c'_l = 8l + 2 c_l$). -/
 def goodTuringConstant (l : ℕ) : ℝ := 60 * ((l : ℝ) + 1) ^ 3
 
 /-- Unfolding formula for `goodTuringConstant`. -/
-lemma goodTuringConstant_def (l : ℕ) : goodTuringConstant l = 60 * ((l : ℝ) + 1) ^ 3 := rfl
+lemma goodTuringConstant_def (l : ℕ) : goodTuringConstant l = 60 * ((l : ℝ) + 1) ^ 3 := by rfl
 
 /-- `goodTuringConstant l` is strictly positive. -/
 lemma goodTuringConstant_pos (l : ℕ) : 0 < goodTuringConstant l := by
@@ -541,7 +541,7 @@ theorem iidExpect_sq_freqTotalMass_sub_goodTuring_le_twenty {d n : ℕ} {l : ℕ
     exact div_le_div_of_nonneg_right (by nlinarith) hn_pos.le
   exact (add_le_add hvar hbias).trans hsum20
 
-/-- Good–Turing total-mass mean-squared error bound (Theorem II.2, `\label{thm:GT_MSE_iid}`) for
+/-- Good–Turing total-mass mean-squared error bound (Theorem II.2) for
 `l < n / 2 - 1`:
 `iidExpect π (fun x ↦ (freqTotalMass l π x - goodTuringTotalMass l x) ^ 2) ≤`
 `goodTuringConstant l / n`. -/
@@ -631,8 +631,8 @@ end GoodTuringEstimation
 
 section NonVacuityWitness
 
-/-- Explicit intended-domain joint non-vacuity witness for Theorem II.2
-(`\label{thm:GT_MSE_iid}`): on `d = 2`, `n = 4`, `l = 0`, non-uniform interior distribution
+/-- Explicit intended-domain joint non-vacuity witness for Theorem II.2:
+on `d = 2`, `n = 4`, `l = 0`, non-uniform interior distribution
 `π = (1 / 4, 3 / 4)`, and sample `x = (0, 0, 0, 1)` (with symbol `0` appearing `3` times and
 symbol `1` appearing `1` time), all hypotheses of `iidExpect_sq_freqTotalMass_sub_goodTuring_le`
 hold jointly, `profileCount 0 x = 0`, `profileCount 1 x = 1`, `goodTuringTotalMass 0 x = 1 / 4 > 0`,

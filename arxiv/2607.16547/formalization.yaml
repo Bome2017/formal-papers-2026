@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2607.16547"
-  description: "Lean 4 formalization of \"Projective Maximum Entropy: Universality and Acceptance-Region Calibration\" (arXiv:2607.16547)."
+  description: "Lean 4 formalization of \"Projective Maximum Entropy: Universality and Acceptance-Region Calibration\" (arXiv:2607.16547v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -49,14 +49,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See ## Formalization Notes in README.md: Slater's interior moment condition in Theorem 2 (exists_qExpDensity_ae_of_mem_argmaxSet), the 0 < ∫ p q^γ positivity guard in logHolderDiv_eq_zero_iff, and the z = 0 boundary condition in Lemma 1 (holderCompositeScore_radial_invariant_iff and holderCompositeScore_radial_invariant_iff_of_disjoint)."
+  divergences: "See ## Formalization Notes in README.md: Slater's interior moment condition in Theorem 2 and Corollary 2 (exists_qExpDensity_ae_of_mem_argmaxSet, exists_expFamilyDensity_ae_of_mem_argmaxSet_shannon, exists_expFamilyDensity_ae_of_mem_argmaxSet_twoIntegralScore_log_branch), the 0 < ∫ p q^γ positivity guard in logHolderDiv_eq_zero_iff, and the z = 0 boundary condition in Lemma 1 (holderCompositeScore_radial_invariant_iff and holderCompositeScore_radial_invariant_iff_of_disjoint)."
 
 review:
   status: "agent-reviewed"

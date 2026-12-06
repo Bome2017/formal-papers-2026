@@ -22,13 +22,13 @@ import Mathlib.Data.Set.Finite.Basic
 /-!
 # Intuitionistic Modal Logic `IK`, Standard Translation, and Induced Birelational Models
 
-This module formalizes Section 3 (`\label{sec:ik}`, `AiML.tex:320-448`) of Jim de Groot, João
+This module formalizes Section 3 (`AiML.tex:320-448`) of Jim de Groot, João
 Marcos, and Rodrigo Stefanes, *"Intuitionistic K is a Bisimulation-Invariant Fragment of
 Intuitionistic First-Order Logic"* (`arXiv:2606.31879v1`, EPTCS 447, 2026, pp. 464–483), under
 standard Lean axioms: countability of `FirstOrder.Language.kripkeLanguage K`, atomic constructors
 `propAtom` and `accAtom`, recursive standard translations `standardTranslationWith`,
 `standardTranslation`, and `standardTranslationSet`, logic `IK` (`IKTheorems`), modal forcing in
-`\IL`-structures (`ILStructure.ModalForces`), persistence (`birelational_persistence`), induced
+`IL`-structures (`ILStructure.ModalForces`), persistence (`birelational_persistence`), induced
 birelational models (`InducedWorld`, `ILStructure.inducedBirel`), and satisfaction equivalence
 (`ILStructure.forcesAt1_standardTranslation_iff_inducedBirel`).
 
@@ -51,9 +51,9 @@ birelational models (`InducedWorld`, `ILStructure.inducedBirel`), and satisfacti
   - Signature & translation (`AiML.tex:324-355`): `countable_symbols_kripkeLanguage`, `propAtom`,
     `accAtom`, `freshVar`, `standardTranslationWith`, `standardTranslation`,
     `standardTranslationSet`, `freeVars_standardTranslation_subset`.
-  - `IK`, modal forcing, and `\label{lem:persistence}` (`AiML.tex:358-422`): `IKTheorems`,
+  - `IK`, modal forcing, and Lemma 3.4 (`AiML.tex:358-422`): `IKTheorems`,
     `ILStructure.ModalForces`, `birelational_persistence`.
-  - Induced birelational model and `\label{lem:induced-birel}` (`AiML.tex:426-447`):
+  - Induced birelational model and Lemma 3.6 (`AiML.tex:426-447`):
     `InducedWorld`, `ILStructure.inducedRel`, `ILStructure.inducedVal`,
     `ILStructure.instIsBirelationalFrameInduced`, `ILStructure.inducedBirel`,
     `ILStructure.forcesAt1_standardTranslationWith_iff_inducedBirel`,
@@ -127,7 +127,7 @@ theorem forces_propAtom (M : ILStructure (kripkeLanguage K) W D) (w : W) (ρ : V
     (P : K) (t : IFOLTerm (kripkeLanguage K) Var) :
     M.Forces w ρ (propAtom P t) ↔
       (fun _ : Fin 1 ↦ M.evalTerm ρ t) ∈ M.relMap w (kripkePropRel P) := by
-  rw [propAtom_def, ILStructure.forces_atom]
+  rw [propAtom_def, M.forces_atom]
 
 /-- Lifting `propAtom P t` along `(kripkeLanguage K)[[Q]]`. -/
 theorem liftWithParams_propAtom (Q : Type p) (P : K) (t : IFOLTerm (kripkeLanguage K) Var) :
@@ -142,7 +142,9 @@ theorem forces_withParams_substVarToParam_liftWithParams_propAtom
     (x : Var) (a : Q) (P : K) (t : IFOLTerm (kripkeLanguage K) Var) :
     (M.withParams param).Forces w ρ (((propAtom P t).liftWithParams Q).substVarToParam x a) ↔
       (fun _ : Fin 1 ↦ M.evalTerm (ILStructure.updateAssign ρ x (param a)) t) ∈
-        M.relMap w (kripkePropRel P) := by simp
+        M.relMap w (kripkePropRel P) := by
+  let _ := M.relMap
+  simp
 
 /-- Binary accessibility atomic formula $R(t_1, t_2)$ in `IFOLFormula (kripkeLanguage K) Var`. -/
 def accAtom (t₁ t₂ : IFOLTerm (kripkeLanguage K) Var) : IFOLFormula (kripkeLanguage K) Var :=
@@ -195,7 +197,9 @@ theorem forces_withParams_substVarToParam_liftWithParams_accAtom
     (M.withParams param).Forces w ρ (((accAtom t₁ t₂).liftWithParams Q).substVarToParam x a) ↔
       Fin.cons (M.evalTerm (ILStructure.updateAssign ρ x (param a)) t₁)
         (fun _ ↦ M.evalTerm (ILStructure.updateAssign ρ x (param a)) t₂) ∈
-        M.relMap w (kripkeAccRel K) := by simp
+        M.relMap w (kripkeAccRel K) := by
+  let _ := M.relMap
+  simp
 
 end Signature
 
@@ -525,7 +529,9 @@ lemma ILStructure.modalForces_def {K : Type u} {Var : Type z} [Nontrivial Var]
 `B.Forces w φ`, then `B.Forces v φ`. -/
 theorem birelational_persistence {W : Type w} [PartialOrder W] {K : Type u}
     (B : BirelationalStructure W K) {w v : W} (hwv : w ≤ v) (φ : IntModalFormula K)
-    (h : B.Forces w φ) : B.Forces v φ := h.mono hwv
+    (h : B.Forces w φ) : B.Forces v φ := by
+  let _ := B.val
+  exact h.mono hwv
 
 /-! ### Induced Birelational Model $\mathfrak{B}_{\mathfrak{M}}$ and Satisfaction Equivalence -/
 

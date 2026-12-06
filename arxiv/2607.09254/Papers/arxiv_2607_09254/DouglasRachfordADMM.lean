@@ -19,13 +19,13 @@ public import PaperLib.Optimization.MonotoneOperator.DouglasRachford
 This module formalizes Appendix B of Shravan Mohan, *"On feasibility
 problems with spectral constraints"* (`arXiv:2607.09254`), under standard Lean axioms:
 
-1. **Douglas–Rachford (DR) splitting (`\eqref{eq:DR}`)**: the reflection operator `reflectOp`,
+1. **Douglas–Rachford (DR) splitting (equation (15))**: the reflection operator `reflectOp`,
    averaged reflection operator `drStepOp`, unrolling identity `drStepOp_eq`, iterated DR
    sequences `drZ`, `drY`, `drX`, fixed-point characterization `mem_fixedPoints_drStepOp_iff`,
    shadow feasibility `projC_mem_inter_of_mem_fixedPoints_drStepOp`, and Fejér monotonicity
    (`dr_fejer_monotone_sq`, `dr_norm_sub_fixedPoint_antitone`, `dr_residual_antitone`) for
    Hilbert metric projections onto nonempty closed convex sets.
-2. **ADMM (`\eqref{eq:ADMM}`), penalty invariance, and equivalence to dual DR**: the consensus
+2. **ADMM (equation (16)), penalty invariance, and equivalence to dual DR**: the consensus
    ADMM iteration (`admmStep`, `admmState`, `admmX`, `admmY`, `admmU`), indicator proximal
    invariance with respect to the penalty parameter `ρ > 0` (`prox_indicator_eq_hilbertProjection`,
    `admm_penalty_invariance`), exact equivalence with DR applied to the swapped/dual pair
@@ -40,13 +40,13 @@ problems with spectral constraints"* (`arXiv:2607.09254`), under standard Lean a
 
 Anchored to `paper.tex`:
 
-- `\label{app:dradmm}`, Subsection B.1, and `\eqref{eq:DR}`: `reflectOp`, `drStepOp`,
+- Appendix B, Subsection B.1, and equation (15): `reflectOp`, `drStepOp`,
   `drStepOp_eq`, `drZ`, `drY`, `drX`, `drZ_succ_eq`, `drZ_succ_sub_drZ_eq`,
   `mem_fixedPoints_drStepOp_iff`, `projC_mem_inter_of_mem_fixedPoints_drStepOp`,
   `mem_fixedPoints_drStepOp_of_mem_inter`, `lipschitzWith_one_reflectOp_hilbertProjection`,
   `lipschitzWith_one_drStepOp_hilbertProjection`, `dr_fejer_monotone_sq`,
   `dr_norm_sub_fixedPoint_antitone`, `dr_residual_antitone`.
-- `\label{app:dradmm}`, Subsection B.2, and `\eqref{eq:ADMM}`: `admmStep`, `admmState`, `admmX`,
+- Appendix B, Subsection B.2, and equation (16): `admmStep`, `admmState`, `admmX`,
   `admmY`, `admmU`, `prox_indicator_eq_hilbertProjection`, `admm_penalty_invariance`,
   `admm_eq_dual_dr_of_init`, `admm_eq_dual_dr_succ`, `dr_reduces_to_ap_of_offset_zero`,
   `admm_reduces_to_ap_of_dual_offset_zero`, `dr_admm_nontrivial_fin_two_witness`.
@@ -56,7 +56,7 @@ Anchored to `paper.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Matrix.Norms.Frobenius Topology InnerProductSpace NNReal
 
@@ -65,24 +65,25 @@ namespace Papers.arxiv_2607_09254
 section DouglasRachfordAlgebra
 
 /-- Reflection operator `R_P(x) = 2 P(x) - x` associated with a map `P : E → E`. -/
+@[nolint defsWithUnderscore]
 def reflectOp {E : Type*} [AddCommGroup E] [Module ℝ E] (P : E → E) (x : E) : E :=
   (2 : ℝ) • P x - x
 
 /-- Definitional unfolding of `reflectOp`. -/
 theorem reflectOp_def {E : Type*} [AddCommGroup E] [Module ℝ E] (P : E → E) :
-    reflectOp P = fun x ↦ (2 : ℝ) • P x - x :=
+    reflectOp P = fun x ↦ (2 : ℝ) • P x - x := by
   rfl
 
 /-- Application rule for `reflectOp`. -/
 @[simp, grind =]
 theorem reflectOp_apply {E : Type*} [AddCommGroup E] [Module ℝ E] (P : E → E) (x : E) :
-    reflectOp P x = (2 : ℝ) • P x - x :=
+    reflectOp P x = (2 : ℝ) • P x - x := by
   rfl
 
 /-- On an additive commutative group, `reflectOp P` coincides with `MonotoneOperator.reflectedOp P`.
 -/
 theorem reflectOp_eq_reflectedOp {E : Type*} [AddCommGroup E] [Module ℝ E] (P : E → E) :
-    reflectOp P = MonotoneOperator.reflectedOp P :=
+    reflectOp P = MonotoneOperator.reflectedOp P := by
   rfl
 
 /-- A point `x` is fixed by `reflectOp P` if and only if it is fixed by `P`. -/
@@ -101,6 +102,7 @@ theorem reflectOp_eq_self_of_isNearestPointProj {E : Type*} [NormedAddCommGroup 
   (reflectOp_eq_self_iff P x).mpr (hP.eq_self hx)
 
 /-- Averaged reflection operator `T = (1 / 2) (I + R_K ∘ R_C)` for Douglas–Rachford splitting. -/
+@[nolint defsWithUnderscore]
 noncomputable def drStepOp {E : Type*} [AddCommGroup E] [Module ℝ E] (projK projC : E → E)
     (z : E) : E :=
   (1 / 2 : ℝ) • (z + reflectOp projK (reflectOp projC z))
@@ -108,13 +110,13 @@ noncomputable def drStepOp {E : Type*} [AddCommGroup E] [Module ℝ E] (projK pr
 /-- Definitional unfolding of `drStepOp`. -/
 theorem drStepOp_def {E : Type*} [AddCommGroup E] [Module ℝ E] (projK projC : E → E) :
     drStepOp projK projC =
-      fun z ↦ (1 / 2 : ℝ) • (z + reflectOp projK (reflectOp projC z)) :=
+      fun z ↦ (1 / 2 : ℝ) • (z + reflectOp projK (reflectOp projC z)) := by
   rfl
 
 /-- Application rule for `drStepOp`. -/
 @[simp, grind =]
 theorem drStepOp_apply {E : Type*} [AddCommGroup E] [Module ℝ E] (projK projC : E → E) (z : E) :
-    drStepOp projK projC z = (1 / 2 : ℝ) • (z + reflectOp projK (reflectOp projC z)) :=
+    drStepOp projK projC z = (1 / 2 : ℝ) • (z + reflectOp projK (reflectOp projC z)) := by
   rfl
 
 /-- Projector-only unrolling identity `T(z) = z + P_K(2 P_C(z) - z) - P_C(z)` for `drStepOp`. -/
@@ -123,8 +125,9 @@ theorem drStepOp_eq {E : Type*} [AddCommGroup E] [Module ℝ E] (projK projC : E
   rw [drStepOp_apply, reflectOp_apply, reflectOp_apply]
   module
 
-/-- Auxiliary iterate `Z_k` of the Douglas–Rachford splitting iteration `\eqref{eq:DR}` starting
+/-- Auxiliary iterate `Z_k` of the Douglas–Rachford splitting iteration equation (15) starting
 at `Z₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def drZ {E : Type*} [AddCommGroup E] [Module ℝ E] (projK projC : E → E) (Z₀ : E) :
     ℕ → E
   | 0 => Z₀
@@ -133,17 +136,18 @@ noncomputable def drZ {E : Type*} [AddCommGroup E] [Module ℝ E] (projK projC :
 /-- Initial condition `Z_0 = Z₀` for `drZ`. -/
 @[simp, grind =]
 theorem drZ_zero {E : Type*} [AddCommGroup E] [Module ℝ E] (projK projC : E → E) (Z₀ : E) :
-    drZ projK projC Z₀ 0 = Z₀ :=
+    drZ projK projC Z₀ 0 = Z₀ := by
   rfl
 
 /-- Step recurrence `Z_{k+1} = T(Z_k)` for `drZ`. -/
 @[simp, grind =]
 theorem drZ_succ {E : Type*} [AddCommGroup E] [Module ℝ E] (projK projC : E → E) (Z₀ : E)
     (k : ℕ) :
-    drZ projK projC Z₀ (k + 1) = drStepOp projK projC (drZ projK projC Z₀ k) :=
+    drZ projK projC Z₀ (k + 1) = drStepOp projK projC (drZ projK projC Z₀ k) := by
   rfl
 
-/-- Spectral shadow iterate `Y_k = P_C(Z_k)` of Douglas–Rachford splitting `\eqref{eq:DR}`. -/
+/-- Spectral shadow iterate `Y_k = P_C(Z_k)` of Douglas–Rachford splitting equation (15). -/
+@[nolint defsWithUnderscore]
 noncomputable def drY {E : Type*} [AddCommGroup E] [Module ℝ E] (projK projC : E → E) (Z₀ : E)
     (k : ℕ) : E :=
   projC (drZ projK projC Z₀ k)
@@ -152,11 +156,12 @@ noncomputable def drY {E : Type*} [AddCommGroup E] [Module ℝ E] (projK projC :
 @[simp, grind =]
 theorem drY_def {E : Type*} [AddCommGroup E] [Module ℝ E] (projK projC : E → E) (Z₀ : E)
     (k : ℕ) :
-    drY projK projC Z₀ k = projC (drZ projK projC Z₀ k) :=
+    drY projK projC Z₀ k = projC (drZ projK projC Z₀ k) := by
   rfl
 
 /-- Structural reflected projection `X_k = P_K(2 Y_k - Z_k)` of Douglas–Rachford splitting
-`\eqref{eq:DR}`. -/
+equation (15). -/
+@[nolint defsWithUnderscore]
 noncomputable def drX {E : Type*} [AddCommGroup E] [Module ℝ E] (projK projC : E → E) (Z₀ : E)
     (k : ℕ) : E :=
   projK ((2 : ℝ) • drY projK projC Z₀ k - drZ projK projC Z₀ k)
@@ -165,10 +170,10 @@ noncomputable def drX {E : Type*} [AddCommGroup E] [Module ℝ E] (projK projC :
 @[simp, grind =]
 theorem drX_def {E : Type*} [AddCommGroup E] [Module ℝ E] (projK projC : E → E) (Z₀ : E)
     (k : ℕ) :
-    drX projK projC Z₀ k = projK ((2 : ℝ) • drY projK projC Z₀ k - drZ projK projC Z₀ k) :=
+    drX projK projC Z₀ k = projK ((2 : ℝ) • drY projK projC Z₀ k - drZ projK projC Z₀ k) := by
   rfl
 
-/-- Unrolled update `Z_{k+1} = Z_k + (X_k - Y_k)` from `\eqref{eq:DR}`. -/
+/-- Unrolled update `Z_{k+1} = Z_k + (X_k - Y_k)` from equation (15). -/
 theorem drZ_succ_eq {E : Type*} [AddCommGroup E] [Module ℝ E] (projK projC : E → E) (Z₀ : E)
     (k : ℕ) :
     drZ projK projC Z₀ (k + 1) =
@@ -431,9 +436,10 @@ end DouglasRachfordHilbert
 
 section ADMMAndEquivalence
 
-/-- Single ADMM update `\eqref{eq:ADMM}` mapping `(X_k, Y_k, U_k)` to `(X_{k+1}, Y_{k+1}, U_{k+1})`:
+/-- Single ADMM update equation (16) mapping `(X_k, Y_k, U_k)` to `(X_{k+1}, Y_{k+1}, U_{k+1})`:
 `X_{k+1} = P_C(Y_k - U_k)`, `Y_{k+1} = P_K(X_{k+1} + U_k)`,
 `U_{k+1} = U_k + X_{k+1} - Y_{k+1}`. -/
+@[nolint defsWithUnderscore]
 def admmStep {E : Type*} [AddCommGroup E] (projK projC : E → E) (s : E × E × E) :
     E × E × E :=
   let X' := projC (s.2.1 - s.2.2)
@@ -446,7 +452,7 @@ theorem admmStep_def {E : Type*} [AddCommGroup E] (projK projC : E → E) :
     admmStep projK projC = fun s ↦
       let X' := projC (s.2.1 - s.2.2)
       let Y' := projK (X' + s.2.2)
-      (X', Y', s.2.2 + X' - Y') :=
+      (X', Y', s.2.2 + X' - Y') := by
   rfl
 
 /-- Application rule for `admmStep`. -/
@@ -454,57 +460,61 @@ theorem admmStep_def {E : Type*} [AddCommGroup E] (projK projC : E → E) :
 theorem admmStep_apply {E : Type*} [AddCommGroup E] (projK projC : E → E) (X Y U : E) :
     admmStep projK projC (X, Y, U) =
       (projC (Y - U), projK (projC (Y - U) + U),
-        U + projC (Y - U) - projK (projC (Y - U) + U)) :=
+        U + projC (Y - U) - projK (projC (Y - U) + U)) := by
   rfl
 
-/-- Trajectory `(X_k, Y_k, U_k)` of consensus ADMM `\eqref{eq:ADMM}` starting at `(X₀, Y₀, U₀)`. -/
+/-- Trajectory `(X_k, Y_k, U_k)` of consensus ADMM equation (16) starting at `(X₀, Y₀, U₀)`. -/
+@[nolint defsWithUnderscore]
 def admmState {E : Type*} [AddCommGroup E] (projK projC : E → E) (X₀ Y₀ U₀ : E) :
     ℕ → E × E × E
   | 0 => (X₀, Y₀, U₀)
   | k + 1 => admmStep projK projC (admmState projK projC X₀ Y₀ U₀ k)
 
-/-- First primal iterate `X_k` of ADMM `\eqref{eq:ADMM}`. -/
+/-- First primal iterate `X_k` of ADMM equation (16). -/
+@[nolint defsWithUnderscore]
 def admmX {E : Type*} [AddCommGroup E] (projK projC : E → E) (X₀ Y₀ U₀ : E) (k : ℕ) : E :=
   (admmState projK projC X₀ Y₀ U₀ k).1
 
-/-- Second primal iterate `Y_k` of ADMM `\eqref{eq:ADMM}`. -/
+/-- Second primal iterate `Y_k` of ADMM equation (16). -/
+@[nolint defsWithUnderscore]
 def admmY {E : Type*} [AddCommGroup E] (projK projC : E → E) (X₀ Y₀ U₀ : E) (k : ℕ) : E :=
   (admmState projK projC X₀ Y₀ U₀ k).2.1
 
-/-- Scaled dual iterate `U_k` of ADMM `\eqref{eq:ADMM}`. -/
+/-- Scaled dual iterate `U_k` of ADMM equation (16). -/
+@[nolint defsWithUnderscore]
 def admmU {E : Type*} [AddCommGroup E] (projK projC : E → E) (X₀ Y₀ U₀ : E) (k : ℕ) : E :=
   (admmState projK projC X₀ Y₀ U₀ k).2.2
 
 /-- Initial value `X_0 = X₀` for `admmX`. -/
 @[simp, grind =]
 theorem admmX_zero {E : Type*} [AddCommGroup E] (projK projC : E → E) (X₀ Y₀ U₀ : E) :
-    admmX projK projC X₀ Y₀ U₀ 0 = X₀ :=
+    admmX projK projC X₀ Y₀ U₀ 0 = X₀ := by
   rfl
 
 /-- Initial value `Y_0 = Y₀` for `admmY`. -/
 @[simp, grind =]
 theorem admmY_zero {E : Type*} [AddCommGroup E] (projK projC : E → E) (X₀ Y₀ U₀ : E) :
-    admmY projK projC X₀ Y₀ U₀ 0 = Y₀ :=
+    admmY projK projC X₀ Y₀ U₀ 0 = Y₀ := by
   rfl
 
 /-- Initial value `U_0 = U₀` for `admmU`. -/
 @[simp, grind =]
 theorem admmU_zero {E : Type*} [AddCommGroup E] (projK projC : E → E) (X₀ Y₀ U₀ : E) :
-    admmU projK projC X₀ Y₀ U₀ 0 = U₀ :=
+    admmU projK projC X₀ Y₀ U₀ 0 = U₀ := by
   rfl
 
 /-- Update rule `X_{k+1} = P_C(Y_k - U_k)` for `admmX`. -/
 @[simp, grind =]
 theorem admmX_succ {E : Type*} [AddCommGroup E] (projK projC : E → E) (X₀ Y₀ U₀ : E) (k : ℕ) :
     admmX projK projC X₀ Y₀ U₀ (k + 1) =
-      projC (admmY projK projC X₀ Y₀ U₀ k - admmU projK projC X₀ Y₀ U₀ k) :=
+      projC (admmY projK projC X₀ Y₀ U₀ k - admmU projK projC X₀ Y₀ U₀ k) := by
   rfl
 
 /-- Update rule `Y_{k+1} = P_K(X_{k+1} + U_k)` for `admmY`. -/
 @[simp, grind =]
 theorem admmY_succ {E : Type*} [AddCommGroup E] (projK projC : E → E) (X₀ Y₀ U₀ : E) (k : ℕ) :
     admmY projK projC X₀ Y₀ U₀ (k + 1) =
-      projK (admmX projK projC X₀ Y₀ U₀ (k + 1) + admmU projK projC X₀ Y₀ U₀ k) :=
+      projK (admmX projK projC X₀ Y₀ U₀ (k + 1) + admmU projK projC X₀ Y₀ U₀ k) := by
   rfl
 
 /-- Update rule `U_{k+1} = U_k + X_{k+1} - Y_{k+1}` for `admmU`. -/
@@ -512,7 +522,7 @@ theorem admmY_succ {E : Type*} [AddCommGroup E] (projK projC : E → E) (X₀ Y�
 theorem admmU_succ {E : Type*} [AddCommGroup E] (projK projC : E → E) (X₀ Y₀ U₀ : E) (k : ℕ) :
     admmU projK projC X₀ Y₀ U₀ (k + 1) =
       admmU projK projC X₀ Y₀ U₀ k + admmX projK projC X₀ Y₀ U₀ (k + 1) -
-        admmY projK projC X₀ Y₀ U₀ (k + 1) :=
+        admmY projK projC X₀ Y₀ U₀ (k + 1) := by
   rfl
 
 /-- Proximal characterization of the `{0, ∞}` indicator of a nonempty complete convex set `S`:
@@ -567,7 +577,7 @@ theorem prox_indicator_eq_hilbertProjection {E : Type*} [NormedAddCommGroup E]
 parameter `ρ > 0`, unscaled dual iterates `Λ_k` starting at `Λ_0 = ρ • U_0` and evolving via
 `X'_{k+1} = P_C(Y'_k - ρ⁻¹ • Λ_k)`, `Y'_{k+1} = P_K(X'_{k+1} + ρ⁻¹ • Λ_k)`,
 `Λ_{k+1} = Λ_k + ρ • (X'_{k+1} - Y'_{k+1})` produce the exact same iterates as parameter-free
-ADMM `\eqref{eq:ADMM}`, with `ρ⁻¹ • Λ_k = U_k`. -/
+ADMM equation (16), with `ρ⁻¹ • Λ_k = U_k`. -/
 theorem admm_penalty_invariance {E : Type*} [AddCommGroup E] [Module ℝ E]
     (projK projC : E → E) (X₀ Y₀ U₀ : E) {ρ : ℝ} (hρ : 0 < ρ)
     (X' Y' Λ : ℕ → E)
@@ -687,7 +697,7 @@ theorem dr_reduces_to_ap_of_offset_zero {E : Type*} [AddCommGroup E] [Module ℝ
     exact ⟨hZ k, by rw [drY_def, apX_def, hZ k]⟩
   intro n
   induction n with
-  | zero => rfl
+  | zero => rw [drZ_zero, apA_zero]
   | succ n ih =>
     have hYZ : drY projK projC Z₀ n = drZ projK projC Z₀ n :=
       (sub_eq_zero.mp (hoff n)).symm
@@ -712,7 +722,7 @@ theorem admm_reduces_to_ap_of_dual_offset_zero {E : Type*} [AddCommGroup E]
     rw [admmX_succ, hoff k, sub_zero, hY k, apX_def]
   intro n
   induction n with
-  | zero => rfl
+  | zero => rw [admmY_zero, apA_zero]
   | succ n ih =>
     rw [admmY_succ, admmX_succ, hoff n, sub_zero, add_zero, apA_succ, apX_def, ih]
 

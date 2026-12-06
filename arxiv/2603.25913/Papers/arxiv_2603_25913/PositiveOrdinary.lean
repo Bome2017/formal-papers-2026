@@ -23,44 +23,44 @@ import Mathlib.Tactic.Ring
 # Positive Ordinary Binomial Moments
 
 This module formalizes Section 2 of Marta Na Chen and Wenchang Chu, *Summation Formulae for
-Binomial Moments* (`arXiv:2603.25913`), under standard Lean axioms.
+Binomial Moments* (`arXiv:2603.25913v1`), under standard Lean axioms.
 
 For natural numbers $m, n \in \mathbb{N}$, the positive ordinary binomial moment is defined by
 $$A_m(n) := \sum_{k=1}^n \binom{2n}{n - k} k^m.$$
 We establish the warm-up evaluations for $A_0(n)$, $A_1(n)$, and $A_2(n)$, prove the general
 even-power and odd-power summation formulae in terms of the symmetric connection coefficients
-$\sigma_{m,\ell}(n)$ from `Papers.«arxiv-2603.25913».ConnectionCoeff`, and derive the explicit
+$\sigma_{m,\ell}(n)$ from `Papers.arxiv_2603_25913.ConnectionCoeff`, and derive the explicit
 closed-form polynomials for $A_1(n), A_2(n), \dots, A_{10}(n)$ valid for all $n \in \mathbb{N}$.
 
 ## Main declarations
 
-* `Papers.«arxiv-2603.25913».A`: the positive ordinary binomial moment $A_m(n)$.
-* `Papers.«arxiv-2603.25913».A_zero_eq`, `Papers.«arxiv-2603.25913».two_mul_A_zero_add_choose`,
-  `Papers.«arxiv-2603.25913».A_one_eq`, `Papers.«arxiv-2603.25913».two_mul_A_one`,
-  `Papers.«arxiv-2603.25913».A_two_eq`: closed-form evaluations for $m = 0, 1, 2$.
-* `Papers.«arxiv-2603.25913».A_two_mul_eq`: general even-power formula for $A_{2m}(n)$ ($m > 0$).
-* `Papers.«arxiv-2603.25913».A_two_formula`, `Papers.«arxiv-2603.25913».A_four_formula`,
-  `Papers.«arxiv-2603.25913».A_six_formula`, `Papers.«arxiv-2603.25913».A_eight_formula`,
-  `Papers.«arxiv-2603.25913».A_ten_formula`: explicit formulas for $A_2, A_4, A_6, A_8, A_{10}$.
-* `Papers.«arxiv-2603.25913».A_one_add_two_mul_eq`: general odd-power formula for $A_{1+2m}(n)$.
-* `Papers.«arxiv-2603.25913».A_one_formula`, `Papers.«arxiv-2603.25913».A_three_formula`,
-  `Papers.«arxiv-2603.25913».A_five_formula`, `Papers.«arxiv-2603.25913».A_seven_formula`,
-  `Papers.«arxiv-2603.25913».A_nine_formula`: explicit formulas for $A_1, A_3, A_5, A_7, A_9$.
+* `Papers.arxiv_2603_25913.A`: the positive ordinary binomial moment $A_m(n)$.
+* `Papers.arxiv_2603_25913.A_zero_eq`, `Papers.arxiv_2603_25913.two_mul_A_zero_add_choose`,
+  `Papers.arxiv_2603_25913.A_one_eq`, `Papers.arxiv_2603_25913.two_mul_A_one`,
+  `Papers.arxiv_2603_25913.A_two_eq`: closed-form evaluations for $m = 0, 1, 2$.
+* `Papers.arxiv_2603_25913.A_two_mul_eq`: general even-power formula for $A_{2m}(n)$ ($m > 0$).
+* `Papers.arxiv_2603_25913.A_two_formula`, `Papers.arxiv_2603_25913.A_four_formula`,
+  `Papers.arxiv_2603_25913.A_six_formula`, `Papers.arxiv_2603_25913.A_eight_formula`,
+  `Papers.arxiv_2603_25913.A_ten_formula`: explicit formulas for $A_2, A_4, A_6, A_8, A_{10}$.
+* `Papers.arxiv_2603_25913.A_one_add_two_mul_eq`: general odd-power formula for $A_{1+2m}(n)$.
+* `Papers.arxiv_2603_25913.A_one_formula`, `Papers.arxiv_2603_25913.A_three_formula`,
+  `Papers.arxiv_2603_25913.A_five_formula`, `Papers.arxiv_2603_25913.A_seven_formula`,
+  `Papers.arxiv_2603_25913.A_nine_formula`: explicit formulas for $A_1, A_3, A_5, A_7, A_9$.
 
 ## Source correspondence
 
-* Section 2, line 532: `A`, `A_def`, `A_zero_right`, `A_cast_rat`.
-* Section 2, lines 534–550: `A_zero_eq`, `two_mul_A_zero_add_choose`, `A_one_eq`,
-  `two_mul_A_one`, `A_two_eq`.
-* Section 2.1, Theorem `\label{thm=Ag}` (lines 574–575): `A_two_mul_eq`.
-* Section 2.1, Corollary (lines 586–592): `A_two_formula`, `A_four_formula`, `A_six_formula`,
-  `A_eight_formula`, `A_ten_formula`.
-* Section 2.2, Theorem `\label{thm=Ah}` (lines 613–615): `A_one_add_two_mul_eq`.
-* Section 2.2, Corollary (lines 626–632): `A_one_formula`, `A_three_formula`, `A_five_formula`,
-  `A_seven_formula`, `A_nine_formula`.
+* Section 2 (`Binomial_2n,n-k_=TG.tex`, line 532): `A`, `A_def`, `A_zero_right`, `A_cast_rat`.
+* Section 2 (`Binomial_2n,n-k_=TG.tex`, lines 534–550): `A_zero_eq`, `two_mul_A_zero_add_choose`,
+  `A_one_eq`, `two_mul_A_one`, `A_two_eq`.
+* Section 2.1, Theorem 2 (`Binomial_2n,n-k_=TG.tex`, lines 574–575): `A_two_mul_eq`.
+* Section 2.1, Corollary 3 (`Binomial_2n,n-k_=TG.tex`, lines 586–592): `A_two_formula`,
+  `A_four_formula`, `A_six_formula`, `A_eight_formula`, `A_ten_formula`.
+* Section 2.2, Theorem 4 (`Binomial_2n,n-k_=TG.tex`, lines 613–615): `A_one_add_two_mul_eq`.
+* Section 2.2, Corollary 5 (`Binomial_2n,n-k_=TG.tex`, lines 626–632): `A_one_formula`,
+  `A_three_formula`, `A_five_formula`, `A_seven_formula`, `A_nine_formula`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2603_25913
 
@@ -72,7 +72,7 @@ open Finset Polynomial
 
 /-- The positive ordinary binomial moment
 $$A_m(n) := \sum_{k=1}^n \binom{2n}{n - k} k^m.$$ -/
-def A (m n : ℕ) : ℕ :=
+@[expose] def A (m n : ℕ) : ℕ :=
   ∑ k ∈ Finset.Icc 1 n, (2 * n).choose (n - k) * k ^ m
 
 /-- Defining formula for `A`. -/

@@ -8,9 +8,10 @@ provided without warranties (see https://creativecommons.org/licenses/by/4.0/leg
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original authors is implied. See README.md. -/
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Papers.arxiv_2604_06909.AlgorithmAndLemmas
 public import Papers.arxiv_2604_06909.BatchSchedules
+
+import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Almost-Sure Convergence and Convergence Rates of Mini-Batch Stochastic Krasnosel'skiĭ–Mann
@@ -21,22 +22,32 @@ Krasnosel'skiĭ-Mann Algorithm for Nonexpansive Fixed Point Problems* (`arXiv:26
 
 ## Main declarations
 
-- **Theorem 1 (`\label{thm:1}`, almost-sure convergence to a fixed point)**:
+- **Theorem 3.1 (almost-sure convergence to a fixed point)**:
+  `Papers.arxiv_2604_06909.ae_tendsto_zero_norm_sub_expectedMap_on`,
   `Papers.arxiv_2604_06909.ae_tendsto_zero_norm_sub_expectedMap`,
+  `Papers.arxiv_2604_06909.ae_tendsto_fixedPoints_miniBatchKMProcess_on`,
   `Papers.arxiv_2604_06909.ae_tendsto_fixedPoints_miniBatchKMProcess`,
   `Papers.arxiv_2604_06909.ae_tendsto_fixedPoints_constStepSize_polyBatchNat`,
   `Papers.arxiv_2604_06909.ae_tendsto_fixedPoints_constStepSize_expBatchNat`,
   `Papers.arxiv_2604_06909.ae_tendsto_fixedPoints_diminishingStepSize_polyBatchNat`,
   `Papers.arxiv_2604_06909.ae_tendsto_fixedPoints_diminishingStepSize_expBatchNat`.
-- **Theorem 2 (`\label{thm:2}`, convergence rate bounds)**:
+- **Theorem 3.2 (convergence rate bounds)**:
+  `Papers.arxiv_2604_06909.integral_norm_miniBatchKMProcess_sub_fixedPt_sq_succ_le_on`,
   `Papers.arxiv_2604_06909.integral_norm_miniBatchKMProcess_sub_fixedPt_sq_succ_le`,
+  `Papers.arxiv_2604_06909.sum_weighted_integral_norm_sub_expectedMap_sq_le_on`,
   `Papers.arxiv_2604_06909.sum_weighted_integral_norm_sub_expectedMap_sq_le`,
+  `Papers.arxiv_2604_06909.inf_integral_norm_sub_expectedMap_sq_le_on`,
   `Papers.arxiv_2604_06909.inf_integral_norm_sub_expectedMap_sq_le`,
+  `Papers.arxiv_2604_06909.inf_integral_norm_sub_expectedMap_le_of_random_init_on`,
   `Papers.arxiv_2604_06909.inf_integral_norm_sub_expectedMap_le_of_random_init`,
+  `Papers.arxiv_2604_06909.inf_integral_norm_sub_expectedMap_le_on`,
   `Papers.arxiv_2604_06909.inf_integral_norm_sub_expectedMap_le`,
+  `Papers.arxiv_2604_06909.isBigO_inf_integral_norm_sub_expectedMap_on`,
   `Papers.arxiv_2604_06909.isBigO_inf_integral_norm_sub_expectedMap`.
 - **Section 3.2.1 concrete convergence rates**:
+  `Papers.arxiv_2604_06909.inf_integral_norm_sub_expectedMap_constStepSize_le_on`,
   `Papers.arxiv_2604_06909.inf_integral_norm_sub_expectedMap_constStepSize_le`,
+  `Papers.arxiv_2604_06909.isBigO_inf_integral_norm_sub_expectedMap_constStepSize_on`,
   `Papers.arxiv_2604_06909.isBigO_inf_integral_norm_sub_expectedMap_constStepSize`,
   `Papers.arxiv_2604_06909.isBigO_inf_integral_norm_sub_expectedMap_diminishing_lt_half`,
   `Papers.arxiv_2604_06909.isBigO_inf_integral_norm_sub_expectedMap_diminishing_lt_half_sharp`,
@@ -50,21 +61,21 @@ Krasnosel'skiĭ-Mann Algorithm for Nonexpansive Fixed Point Problems* (`arXiv:26
 
 Read against `iiduka2026_v1.tex` (`arXiv:2604.06909v1`):
 
-- Theorem 1 (`\label{thm:1}`, lines 763–837):
+- Theorem 3.1 (lines 763–837):
   `ae_tendsto_zero_norm_sub_expectedMap`, `ae_tendsto_fixedPoints_miniBatchKMProcess`,
   `ae_tendsto_fixedPoints_constStepSize_polyBatchNat`,
   `ae_tendsto_fixedPoints_constStepSize_expBatchNat`,
   `ae_tendsto_fixedPoints_diminishingStepSize_polyBatchNat`,
-  `ae_tendsto_fixedPoints_diminishingStepSize_expBatchNat`.
-- Theorem 2 (`\label{thm:2}`, lines 843–903):
+  `ae_tendsto_fixedPoints_diminishingStepSize_expBatchNat` (with invariant-set versions `*_on`).
+- Theorem 3.2 (lines 843–903):
   `integral_norm_miniBatchKMProcess_sub_fixedPt_sq_succ_le`,
   `sum_weighted_integral_norm_sub_expectedMap_sq_le`,
   `inf_integral_norm_sub_expectedMap_sq_le`,
   `inf_integral_norm_sub_expectedMap_le`,
-  `isBigO_inf_integral_norm_sub_expectedMap`.
-- Section 3.2.1 (`\label{sec:3.2.1}`, lines 905–947):
-  `inf_integral_norm_sub_expectedMap_constStepSize_le`,
-  `isBigO_inf_integral_norm_sub_expectedMap_constStepSize`,
+  `isBigO_inf_integral_norm_sub_expectedMap` (with invariant-set versions `*_on`).
+- Section 3.2.1 (lines 905–947):
+  `inf_integral_norm_sub_expectedMap_constStepSize_le` (and `*_on`),
+  `isBigO_inf_integral_norm_sub_expectedMap_constStepSize` (and `*_on`),
   `isBigO_inf_integral_norm_sub_expectedMap_diminishing_lt_half`,
   `isBigO_inf_integral_norm_sub_expectedMap_diminishing_lt_half_sharp`,
   `isBigO_inf_integral_norm_sub_expectedMap_diminishing_half`,
@@ -96,8 +107,34 @@ variable {Ω ι H : Type*} {mΩ : MeasurableSpace Ω} [Fintype ι]
   [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Almost-sure convergence of the fixed-point residual `‖x_k - T(x_k)‖ → 0` combining Lemma 1
-and Lemma 2 (`\label{thm:1}`, line 775). -/
+/-- Almost-sure convergence of the fixed-point residual `‖x_k - T(x_k)‖ → 0` on an invariant
+set `S` (combining Lemma 3.1 and Lemma 3.2). -/
+theorem ae_tendsto_zero_norm_sub_expectedMap_on
+    [CompleteSpace H] [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H]
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} (hT : IsNonexpansiveFamily T)
+    {S : Set H} {σ : ℝ} (hS : HasBoundedVarianceOn S p T σ)
+    (hne : (Function.fixedPoints (expectedMap p T)).Nonempty)
+    {α : ℕ → ℝ} (hα : ∀ k, α k ∈ Set.Ioc (0 : ℝ) 1)
+    {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
+    {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : Ω → H}
+    (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ x₀)
+    (hinv : ∀ k ω, miniBatchKMProcess T α b ξ x₀ k ω ∈ S)
+    (hdiv : ¬ Summable (fun k ↦ α k * (1 - α k)))
+    (hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ))) :
+    ∀ᵐ ω ∂P, Tendsto (fun k ↦ ‖miniBatchKMProcess T α b ξ x₀ k ω -
+      expectedMap p T (miniBatchKMProcess T α b ξ x₀ k ω)‖) atTop (𝓝 0) := by
+  have hsum_αb : Summable (fun k ↦ α k / (b k : ℝ)) :=
+    summable_div_batch_of_summable_inv_sqrt hα hb hsum
+  have hliminf :=
+    ae_liminf_norm_sub_expectedMap_eq_zero_on hp hT hS hα hb hfilt hinv hne hsum_αb hdiv
+  have hexists := ae_exists_tendsto_norm_sub_expectedMap_on hp hT hS hα hb hfilt hinv hsum
+  filter_upwards [hliminf, hexists] with ω hli ⟨L, _, hL⟩
+  have hL0 : L = 0 := hL.liminf_eq.symm.trans hli
+  rwa [hL0] at hL
+
+/-- Almost-sure convergence of the fixed-point residual `‖x_k - T(x_k)‖ → 0` combining Lemma 3.1
+and Lemma 3.2 (Theorem 3.1, line 775). -/
 theorem ae_tendsto_zero_norm_sub_expectedMap
     [CompleteSpace H] [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
@@ -111,29 +148,26 @@ theorem ae_tendsto_zero_norm_sub_expectedMap
     (hdiv : ¬ Summable (fun k ↦ α k * (1 - α k)))
     (hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ))) :
     ∀ᵐ ω ∂P, Tendsto (fun k ↦ ‖miniBatchKMProcess T α b ξ x₀ k ω -
-      expectedMap p T (miniBatchKMProcess T α b ξ x₀ k ω)‖) atTop (𝓝 0) := by
-  have hsum_αb : Summable (fun k ↦ α k / (b k : ℝ)) :=
-    summable_div_batch_of_summable_inv_sqrt hα hb hsum
-  have hliminf := ae_liminf_norm_sub_expectedMap_eq_zero hp hT hα hb hfilt hne hsum_αb hdiv
-  have hexists := ae_exists_tendsto_norm_sub_expectedMap hp hT hα hb hfilt hsum
-  filter_upwards [hliminf, hexists] with ω hli ⟨L, _, hL⟩
-  have hL0 : L = 0 := hL.liminf_eq.symm.trans hli
-  rwa [hL0] at hL
+      expectedMap p T (miniBatchKMProcess T α b ξ x₀ k ω)‖) atTop (𝓝 0) :=
+  ae_tendsto_zero_norm_sub_expectedMap_on hp hT.1
+    ⟨hT.2.1, fun x _ ↦ hT.2.2 x⟩ hne hα hb hfilt (fun _ _ ↦ Set.mem_univ _) hdiv hsum
 
-/-- **Theorem 1** (`\label{thm:1}`, lines 763–770): under Assumption 1, if `Fix(T)` is nonempty,
+/-- **Theorem 3.1 (invariant-set version)**: if `T` is nonexpansive,
+`HasBoundedVarianceOn S p T σ`, every iterate stays in `S`, `Fix(T)` is nonempty,
 `∑_{k=0}^∞ α_k (1 - α_k) = +∞`, and `∑_{k=0}^∞ 1 / √b_k < +∞`, then the sequence `(x_k)`
 generated by `Algorithm 1` in a finite-dimensional real inner product space converges almost
 surely to a fixed point of `T`. -/
-theorem ae_tendsto_fixedPoints_miniBatchKMProcess
+theorem ae_tendsto_fixedPoints_miniBatchKMProcess_on
     [FiniteDimensional ℝ H] [MeasurableSpace H] [BorelSpace H]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
-    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} {σ : ℝ}
-    (hT : SatisfiesAssumption1 p T σ)
+    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} (hT : IsNonexpansiveFamily T)
+    {S : Set H} {σ : ℝ} (hS : HasBoundedVarianceOn S p T σ)
     (hne : (Function.fixedPoints (expectedMap p T)).Nonempty)
     {α : ℕ → ℝ} (hα : ∀ k, α k ∈ Set.Ioc (0 : ℝ) 1)
     {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
     {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : Ω → H}
     (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ x₀)
+    (hinv : ∀ k ω, miniBatchKMProcess T α b ξ x₀ k ω ∈ S)
     (hdiv : ¬ Summable (fun k ↦ α k * (1 - α k)))
     (hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ))) :
     ∀ᵐ ω ∂P, ∃ xStar ∈ Function.fixedPoints (expectedMap p T),
@@ -141,9 +175,10 @@ theorem ae_tendsto_fixedPoints_miniBatchKMProcess
   have hsum_αb : Summable (fun k ↦ α k / (b k : ℝ)) :=
     summable_div_batch_of_summable_inv_sqrt hα hb hsum
   obtain ⟨xStar₀, hxStar₀⟩ := hne
-  obtain ⟨hV₀, _⟩ := ae_tendsto_norm_sub_fixedPt_and_summable_weighted_residual_sq
-    hp hT hα hb hfilt hxStar₀ hsum_αb
-  have hres0 := ae_tendsto_zero_norm_sub_expectedMap hp hT ⟨xStar₀, hxStar₀⟩ hα hb hfilt hdiv hsum
+  obtain ⟨hV₀, _⟩ := ae_tendsto_norm_sub_fixedPt_and_summable_weighted_residual_sq_on
+    hp hT hS hα hb hfilt hinv hxStar₀ hsum_αb
+  have hres0 := ae_tendsto_zero_norm_sub_expectedMap_on
+    hp hT hS ⟨xStar₀, hxStar₀⟩ hα hb hfilt hinv hdiv hsum
   obtain ⟨s, hs_count, hs_dense⟩ :=
     TopologicalSpace.exists_countable_dense (Function.fixedPoints (expectedMap p T))
   have : Countable s := hs_count.to_subtype
@@ -152,9 +187,9 @@ theorem ae_tendsto_fixedPoints_miniBatchKMProcess
         Tendsto (fun k ↦ ‖miniBatchKMProcess T α b ξ x₀ k ω - (z.1 : H)‖) atTop (𝓝 L) := by
     rw [ae_all_iff]
     intro z
-    exact (ae_tendsto_norm_sub_fixedPt_and_summable_weighted_residual_sq
-      hp hT hα hb hfilt z.1.2 hsum_αb).1
-  have hT_lip : LipschitzWith 1 (expectedMap p T) := lipschitzWith_one_expectedMap hp hT.1
+    exact (ae_tendsto_norm_sub_fixedPt_and_summable_weighted_residual_sq_on
+      hp hT hS hα hb hfilt hinv z.1.2 hsum_αb).1
+  have hT_lip : LipschitzWith 1 (expectedMap p T) := lipschitzWith_one_expectedMap hp hT
   filter_upwards [hV₀, hres0, hD_all] with ω ⟨L₀, _, hL₀⟩ hresω hDω
   -- Boundedness of `k ↦ x_k(ω)` from convergence of `‖x_k(ω) - xStar₀‖`
   obtain ⟨R, hR⟩ :
@@ -226,6 +261,27 @@ theorem ae_tendsto_fixedPoints_miniBatchKMProcess
         rw [norm_sub_rev (z : H) x_bar]
     _ < (‖x_bar - (z : H)‖ + ε / 3) + ‖x_bar - (z : H)‖ := by linarith [hk1.2]
     _ < ε := by linarith
+
+/-- **Theorem 3.1** (lines 763–770): under Assumption 2.1, if `Fix(T)` is nonempty,
+`∑_{k=0}^∞ α_k (1 - α_k) = +∞`, and `∑_{k=0}^∞ 1 / √b_k < +∞`, then the sequence `(x_k)`
+generated by `Algorithm 1` in a finite-dimensional real inner product space converges almost
+surely to a fixed point of `T`. -/
+theorem ae_tendsto_fixedPoints_miniBatchKMProcess
+    [FiniteDimensional ℝ H] [MeasurableSpace H] [BorelSpace H]
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} {σ : ℝ}
+    (hT : SatisfiesAssumption1 p T σ)
+    (hne : (Function.fixedPoints (expectedMap p T)).Nonempty)
+    {α : ℕ → ℝ} (hα : ∀ k, α k ∈ Set.Ioc (0 : ℝ) 1)
+    {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
+    {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : Ω → H}
+    (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ x₀)
+    (hdiv : ¬ Summable (fun k ↦ α k * (1 - α k)))
+    (hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ))) :
+    ∀ᵐ ω ∂P, ∃ xStar ∈ Function.fixedPoints (expectedMap p T),
+      Tendsto (fun k ↦ miniBatchKMProcess T α b ξ x₀ k ω) atTop (𝓝 xStar) :=
+  ae_tendsto_fixedPoints_miniBatchKMProcess_on hp hT.1
+    ⟨hT.2.1, fun x _ ↦ hT.2.2 x⟩ hne hα hb hfilt (fun _ _ ↦ Set.mem_univ _) hdiv hsum
 
 /-- Corollary of `Theorem 1` for constant step size `α ∈ (0, 1)` and polynomial batch schedule
 `b_k = (a k + b₀)^c` (`a > 0, b₀ > 0, c ≥ 3`). -/
@@ -328,16 +384,17 @@ variable {Ω ι H : Type*} {mΩ : MeasurableSpace Ω} [Fintype ι]
   [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
   [MeasurableSpace H] [BorelSpace H] [SecondCountableTopology H]
 
-/-- One-step expected squared distance recursion (`\label{thm:2}`, lines 861–864):
+/-- One-step expected squared distance recursion on an invariant set `S`:
 `𝔼[‖x_{k+1} - x⋆‖^2] ≤ 𝔼[‖x_k - x⋆‖^2] + σ^2 α_k / b_k - α_k (1 - α_k) 𝔼[‖x_k - T(x_k)‖^2]`. -/
-theorem integral_norm_miniBatchKMProcess_sub_fixedPt_sq_succ_le
+theorem integral_norm_miniBatchKMProcess_sub_fixedPt_sq_succ_le_on
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
-    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} {σ : ℝ}
-    (hT : SatisfiesAssumption1 p T σ)
+    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} (hT : IsNonexpansiveFamily T)
+    {S : Set H} {σ : ℝ} (hS : HasBoundedVarianceOn S p T σ)
     {α : ℕ → ℝ} (hα : ∀ k, α k ∈ Set.Ioc (0 : ℝ) 1)
     {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
     {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : Ω → H}
     (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ x₀)
+    (hinv : ∀ k ω, miniBatchKMProcess T α b ξ x₀ k ω ∈ S)
     {xStar : H} (hxStar : xStar ∈ Function.fixedPoints (expectedMap p T)) (k : ℕ) :
     ∫ ω, ‖miniBatchKMProcess T α b ξ x₀ (k + 1) ω - xStar‖ ^ 2 ∂P ≤
       (∫ ω, ‖miniBatchKMProcess T α b ξ x₀ k ω - xStar‖ ^ 2 ∂P) +
@@ -355,7 +412,7 @@ theorem integral_norm_miniBatchKMProcess_sub_fixedPt_sq_succ_le
         expectedMap p T (miniBatchKMProcess T α b ξ x₀ k ω)‖ ^ 2) P :=
     (hint_vk.add (integrable_const _)).sub (hint_rk.const_mul _)
   have hmono := integral_mono_ae integrable_condExp hint_rhs
-    (condExp_norm_miniBatchKMProcess_sub_fixedPt_sq_le hp hT hα hb hfilt hxStar k)
+    (condExp_norm_miniBatchKMProcess_sub_fixedPt_sq_le_on hp hT hS hα hb hfilt hinv hxStar k)
   rw [integral_condExp (ℱ.le k),
     integral_sub (f := fun ω ↦ ‖miniBatchKMProcess T α b ξ x₀ k ω - xStar‖ ^ 2 +
       σ ^ 2 * α k / (b k : ℝ))
@@ -367,9 +424,9 @@ theorem integral_norm_miniBatchKMProcess_sub_fixedPt_sq_succ_le
     integral_const, probReal_univ, one_smul, integral_const_mul] at hmono
   exact hmono
 
-/-- Telescoping weighted residual sum bound (`\label{thm:2}`, lines 872–889):
-`∑_{k=0}^{K-1} α_k(1 - α_k) 𝔼[‖x_k - T(x_k)‖^2] ≤ 𝔼[‖x_0 - x⋆‖^2] + σ^2 ∑_{k=0}^{K-1} α_k/b_k`. -/
-theorem sum_weighted_integral_norm_sub_expectedMap_sq_le
+/-- One-step expected squared distance recursion (Theorem 3.2, lines 861–864):
+`𝔼[‖x_{k+1} - x⋆‖^2] ≤ 𝔼[‖x_k - x⋆‖^2] + σ^2 α_k / b_k - α_k (1 - α_k) 𝔼[‖x_k - T(x_k)‖^2]`. -/
+theorem integral_norm_miniBatchKMProcess_sub_fixedPt_sq_succ_le
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
     {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} {σ : ℝ}
     (hT : SatisfiesAssumption1 p T σ)
@@ -377,6 +434,26 @@ theorem sum_weighted_integral_norm_sub_expectedMap_sq_le
     {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
     {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : Ω → H}
     (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ x₀)
+    {xStar : H} (hxStar : xStar ∈ Function.fixedPoints (expectedMap p T)) (k : ℕ) :
+    ∫ ω, ‖miniBatchKMProcess T α b ξ x₀ (k + 1) ω - xStar‖ ^ 2 ∂P ≤
+      (∫ ω, ‖miniBatchKMProcess T α b ξ x₀ k ω - xStar‖ ^ 2 ∂P) +
+        σ ^ 2 * α k / (b k : ℝ) -
+        α k * (1 - α k) * ∫ ω, ‖miniBatchKMProcess T α b ξ x₀ k ω -
+          expectedMap p T (miniBatchKMProcess T α b ξ x₀ k ω)‖ ^ 2 ∂P :=
+  integral_norm_miniBatchKMProcess_sub_fixedPt_sq_succ_le_on hp hT.1
+    ⟨hT.2.1, fun x _ ↦ hT.2.2 x⟩ hα hb hfilt (fun _ _ ↦ Set.mem_univ _) hxStar k
+
+/-- Telescoping weighted residual sum bound on an invariant set `S`:
+`∑_{k=0}^{K-1} α_k(1 - α_k) 𝔼[‖x_k - T(x_k)‖^2] ≤ 𝔼[‖x_0 - x⋆‖^2] + σ^2 ∑_{k=0}^{K-1} α_k/b_k`. -/
+theorem sum_weighted_integral_norm_sub_expectedMap_sq_le_on
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} (hT : IsNonexpansiveFamily T)
+    {S : Set H} {σ : ℝ} (hS : HasBoundedVarianceOn S p T σ)
+    {α : ℕ → ℝ} (hα : ∀ k, α k ∈ Set.Ioc (0 : ℝ) 1)
+    {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
+    {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : Ω → H}
+    (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ x₀)
+    (hinv : ∀ k ω, miniBatchKMProcess T α b ξ x₀ k ω ∈ S)
     {xStar : H} (hxStar : xStar ∈ Function.fixedPoints (expectedMap p T)) (K : ℕ) :
     ∑ k ∈ Finset.range K, α k * (1 - α k) *
         ∫ ω, ‖miniBatchKMProcess T α b ξ x₀ k ω -
@@ -388,7 +465,8 @@ theorem sum_weighted_integral_norm_sub_expectedMap_sq_le
     ∫ ω, ‖miniBatchKMProcess T α b ξ x₀ k ω -
       expectedMap p T (miniBatchKMProcess T α b ξ x₀ k ω)‖ ^ 2 ∂P
   have hstep : ∀ k, D k ≤ V k - V (k + 1) + σ ^ 2 * α k / (b k : ℝ) := fun k ↦ by
-    have h1 := integral_norm_miniBatchKMProcess_sub_fixedPt_sq_succ_le hp hT hα hb hfilt hxStar k
+    have h1 := integral_norm_miniBatchKMProcess_sub_fixedPt_sq_succ_le_on
+      hp hT hS hα hb hfilt hinv hxStar k
     linarith
   have hsum_le : ∑ k ∈ Finset.range K, D k ≤
       ∑ k ∈ Finset.range K, (V k - V (k + 1) + σ ^ 2 * α k / (b k : ℝ)) :=
@@ -403,10 +481,9 @@ theorem sum_weighted_integral_norm_sub_expectedMap_sq_le
   rw [hV0, hsum_ξ] at hsum_le
   linarith
 
-/-- Finite-horizon second-moment minimum residual bound (`\label{thm:2}`, lines 893–900, and
-Section 3.2.1 constant-batch analysis, lines 939–945):
-`min_{k < K} 𝔼[‖x_k - T(x_k)‖^2] ≤ (𝔼[‖x_0 - x⋆‖^2] + σ^2 ∑_{k=0}^{K-1} α_k/b_k) / ∑ α_k(1-α_k)`. -/
-theorem inf_integral_norm_sub_expectedMap_sq_le
+/-- Telescoping weighted residual sum bound (Theorem 3.2, lines 872–889):
+`∑_{k=0}^{K-1} α_k(1 - α_k) 𝔼[‖x_k - T(x_k)‖^2] ≤ 𝔼[‖x_0 - x⋆‖^2] + σ^2 ∑_{k=0}^{K-1} α_k/b_k`. -/
+theorem sum_weighted_integral_norm_sub_expectedMap_sq_le
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
     {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} {σ : ℝ}
     (hT : SatisfiesAssumption1 p T σ)
@@ -414,6 +491,26 @@ theorem inf_integral_norm_sub_expectedMap_sq_le
     {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
     {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : Ω → H}
     (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ x₀)
+    {xStar : H} (hxStar : xStar ∈ Function.fixedPoints (expectedMap p T)) (K : ℕ) :
+    ∑ k ∈ Finset.range K, α k * (1 - α k) *
+        ∫ ω, ‖miniBatchKMProcess T α b ξ x₀ k ω -
+          expectedMap p T (miniBatchKMProcess T α b ξ x₀ k ω)‖ ^ 2 ∂P ≤
+      (∫ ω, ‖x₀ ω - xStar‖ ^ 2 ∂P) +
+        σ ^ 2 * ∑ k ∈ Finset.range K, α k / (b k : ℝ) :=
+  sum_weighted_integral_norm_sub_expectedMap_sq_le_on hp hT.1
+    ⟨hT.2.1, fun x _ ↦ hT.2.2 x⟩ hα hb hfilt (fun _ _ ↦ Set.mem_univ _) hxStar K
+
+/-- Finite-horizon second-moment minimum residual bound on an invariant set `S`:
+`min_{k < K} 𝔼[‖x_k - T(x_k)‖^2] ≤ (𝔼[‖x_0 - x⋆‖^2] + σ^2 ∑_{k=0}^{K-1} α_k/b_k) / ∑ α_k(1-α_k)`. -/
+theorem inf_integral_norm_sub_expectedMap_sq_le_on
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} (hT : IsNonexpansiveFamily T)
+    {S : Set H} {σ : ℝ} (hS : HasBoundedVarianceOn S p T σ)
+    {α : ℕ → ℝ} (hα : ∀ k, α k ∈ Set.Ioc (0 : ℝ) 1)
+    {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
+    {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : Ω → H}
+    (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ x₀)
+    (hinv : ∀ k ω, miniBatchKMProcess T α b ξ x₀ k ω ∈ S)
     {xStar : H} (hxStar : xStar ∈ Function.fixedPoints (expectedMap p T))
     {K : ℕ} (hK : 0 < K) (hden : 0 < ∑ k ∈ Finset.range K, α k * (1 - α k)) :
     ((Finset.range K).inf' (Finset.nonempty_range_iff.mpr hK.ne') fun k ↦
@@ -439,7 +536,30 @@ theorem inf_integral_norm_sub_expectedMap_sq_le
             (mul_nonneg (hα k).1.le (sub_nonneg.mpr (hα k).2))
     _ ≤ (∫ ω, ‖x₀ ω - xStar‖ ^ 2 ∂P) +
           σ ^ 2 * ∑ k ∈ Finset.range K, α k / (b k : ℝ) :=
-          sum_weighted_integral_norm_sub_expectedMap_sq_le hp hT hα hb hfilt hxStar K
+          sum_weighted_integral_norm_sub_expectedMap_sq_le_on
+            hp hT hS hα hb hfilt hinv hxStar K
+
+/-- Finite-horizon second-moment minimum residual bound (Theorem 3.2, lines 893–900, and
+Section 3.2.1 constant-batch analysis, lines 939–945):
+`min_{k < K} 𝔼[‖x_k - T(x_k)‖^2] ≤ (𝔼[‖x_0 - x⋆‖^2] + σ^2 ∑_{k=0}^{K-1} α_k/b_k) / ∑ α_k(1-α_k)`. -/
+theorem inf_integral_norm_sub_expectedMap_sq_le
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} {σ : ℝ}
+    (hT : SatisfiesAssumption1 p T σ)
+    {α : ℕ → ℝ} (hα : ∀ k, α k ∈ Set.Ioc (0 : ℝ) 1)
+    {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
+    {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : Ω → H}
+    (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ x₀)
+    {xStar : H} (hxStar : xStar ∈ Function.fixedPoints (expectedMap p T))
+    {K : ℕ} (hK : 0 < K) (hden : 0 < ∑ k ∈ Finset.range K, α k * (1 - α k)) :
+    ((Finset.range K).inf' (Finset.nonempty_range_iff.mpr hK.ne') fun k ↦
+        ∫ ω, ‖miniBatchKMProcess T α b ξ x₀ k ω -
+          expectedMap p T (miniBatchKMProcess T α b ξ x₀ k ω)‖ ^ 2 ∂P) ≤
+      ((∫ ω, ‖x₀ ω - xStar‖ ^ 2 ∂P) +
+        σ ^ 2 * ∑ k ∈ Finset.range K, α k / (b k : ℝ)) /
+        ∑ k ∈ Finset.range K, α k * (1 - α k) :=
+  inf_integral_norm_sub_expectedMap_sq_le_on hp hT.1
+    ⟨hT.2.1, fun x _ ↦ hT.2.2 x⟩ hα hb hfilt (fun _ _ ↦ Set.mem_univ _) hxStar hK hden
 
 private lemma sq_integral_le_integral_sq_prob_rate
     {P : Measure Ω} [IsProbabilityMeasure P] {f : Ω → ℝ}
@@ -457,17 +577,19 @@ private lemma sq_integral_le_integral_sq_prob_rate
     ring
   linarith
 
-/-- **Theorem 2 (random-initialization form)** (`\label{thm:2}`, lines 843–855):
-under Assumption 1 and `∑ 1 / √b_k < ∞`, for every `K > 0` with `∑_{k=0}^{K-1} α_k (1 - α_k) > 0`,
+/-- **Theorem 3.2 (random-initialization form on an invariant set `S`)**:
+if `T` is nonexpansive, `HasBoundedVarianceOn S p T σ`, every iterate stays in `S`, and
+`∑ 1 / √b_k < ∞`, then for every `K > 0` with `∑_{k=0}^{K-1} α_k (1 - α_k) > 0`,
 `min_{k < K} 𝔼[‖x_k - T(x_k)‖] ≤ √(𝔼[‖x_0 - x⋆‖^2] + σ^2 ∑_{k=0}^∞ α_k / b_k) / √(∑ α_k(1-α_k))`. -/
-theorem inf_integral_norm_sub_expectedMap_le_of_random_init
+theorem inf_integral_norm_sub_expectedMap_le_of_random_init_on
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
-    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} {σ : ℝ}
-    (hT : SatisfiesAssumption1 p T σ)
+    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} (hT : IsNonexpansiveFamily T)
+    {S : Set H} {σ : ℝ} (hS : HasBoundedVarianceOn S p T σ)
     {α : ℕ → ℝ} (hα : ∀ k, α k ∈ Set.Ioc (0 : ℝ) 1)
     {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
     {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : Ω → H}
     (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ x₀)
+    (hinv : ∀ k ω, miniBatchKMProcess T α b ξ x₀ k ω ∈ S)
     (hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ)))
     {xStar : H} (hxStar : xStar ∈ Function.fixedPoints (expectedMap p T))
     {K : ℕ} (hK : 0 < K) (hden : 0 < ∑ k ∈ Finset.range K, α k * (1 - α k)) :
@@ -506,7 +628,8 @@ theorem inf_integral_norm_sub_expectedMap_le_of_random_init
   have hm₂_le : m₂ ≤
       ((∫ ω, ‖x₀ ω - xStar‖ ^ 2 ∂P) + σ ^ 2 * ∑' k, α k / (b k : ℝ)) /
         ∑ k ∈ Finset.range K, α k * (1 - α k) := by
-    refine (inf_integral_norm_sub_expectedMap_sq_le hp hT hα hb hfilt hxStar hK hden).trans ?_
+    refine (inf_integral_norm_sub_expectedMap_sq_le_on
+      hp hT hS hα hb hfilt hinv hxStar hK hden).trans ?_
     refine div_le_div_of_nonneg_right ?_ hden.le
     have hσ2 : 0 ≤ σ ^ 2 := sq_nonneg σ
     nlinarith
@@ -525,8 +648,56 @@ theorem inf_integral_norm_sub_expectedMap_le_of_random_init
     _ = (1 / Real.sqrt (∑ k ∈ Finset.range K, α k * (1 - α k))) *
           Real.sqrt ((∫ ω, ‖x₀ ω - xStar‖ ^ 2 ∂P) + σ ^ 2 * ∑' k, α k / (b k : ℝ)) := by ring
 
-/-- **Theorem 2 (deterministic initialization `x₀ : H`)** (`\label{thm:2}`, lines 843–855):
-under Assumption 1 and `∑ 1 / √b_k < ∞`, for every `K > 0` with `∑_{k=0}^{K-1} α_k (1 - α_k) > 0`,
+/-- **Theorem 3.2 (random-initialization form)** (lines 843–855):
+under Assumption 2.1 and `∑ 1 / √b_k < ∞`, for every `K > 0` with `∑_{k=0}^{K-1} α_k (1 - α_k) > 0`,
+`min_{k < K} 𝔼[‖x_k - T(x_k)‖] ≤ √(𝔼[‖x_0 - x⋆‖^2] + σ^2 ∑_{k=0}^∞ α_k / b_k) / √(∑ α_k(1-α_k))`. -/
+theorem inf_integral_norm_sub_expectedMap_le_of_random_init
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} {σ : ℝ}
+    (hT : SatisfiesAssumption1 p T σ)
+    {α : ℕ → ℝ} (hα : ∀ k, α k ∈ Set.Ioc (0 : ℝ) 1)
+    {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
+    {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : Ω → H}
+    (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ x₀)
+    (hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ)))
+    {xStar : H} (hxStar : xStar ∈ Function.fixedPoints (expectedMap p T))
+    {K : ℕ} (hK : 0 < K) (hden : 0 < ∑ k ∈ Finset.range K, α k * (1 - α k)) :
+    ((Finset.range K).inf' (Finset.nonempty_range_iff.mpr hK.ne') fun k ↦
+        ∫ ω, ‖miniBatchKMProcess T α b ξ x₀ k ω -
+          expectedMap p T (miniBatchKMProcess T α b ξ x₀ k ω)‖ ∂P) ≤
+      (1 / Real.sqrt (∑ k ∈ Finset.range K, α k * (1 - α k))) *
+        Real.sqrt ((∫ ω, ‖x₀ ω - xStar‖ ^ 2 ∂P) +
+          σ ^ 2 * ∑' k, α k / (b k : ℝ)) :=
+  inf_integral_norm_sub_expectedMap_le_of_random_init_on hp hT.1
+    ⟨hT.2.1, fun x _ ↦ hT.2.2 x⟩ hα hb hfilt (fun _ _ ↦ Set.mem_univ _) hsum hxStar hK hden
+
+/-- **Theorem 3.2 (deterministic initialization `x₀ : H` on an invariant set `S`)**:
+if `T` is nonexpansive, `HasBoundedVarianceOn S p T σ`, every iterate stays in `S`, and
+`∑ 1 / √b_k < ∞`, then for every `K > 0` with `∑_{k=0}^{K-1} α_k (1 - α_k) > 0`,
+`min_{k < K} 𝔼[‖x_k - T(x_k)‖] ≤ √(‖x_0 - x⋆‖^2 + σ^2 ∑_{k=0}^∞ α_k / b_k) / √(∑ α_k(1-α_k))`. -/
+theorem inf_integral_norm_sub_expectedMap_le_on
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} (hT : IsNonexpansiveFamily T)
+    {S : Set H} {σ : ℝ} (hS : HasBoundedVarianceOn S p T σ)
+    {α : ℕ → ℝ} (hα : ∀ k, α k ∈ Set.Ioc (0 : ℝ) 1)
+    {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
+    {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : H}
+    (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ (fun _ ↦ x₀))
+    (hinv : ∀ k ω, miniBatchKMProcess T α b ξ (fun _ ↦ x₀) k ω ∈ S)
+    (hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ)))
+    {xStar : H} (hxStar : xStar ∈ Function.fixedPoints (expectedMap p T))
+    {K : ℕ} (hK : 0 < K) (hden : 0 < ∑ k ∈ Finset.range K, α k * (1 - α k)) :
+    ((Finset.range K).inf' (Finset.nonempty_range_iff.mpr hK.ne') fun k ↦
+        ∫ ω, ‖miniBatchKMProcess T α b ξ (fun _ ↦ x₀) k ω -
+          expectedMap p T (miniBatchKMProcess T α b ξ (fun _ ↦ x₀) k ω)‖ ∂P) ≤
+      (1 / Real.sqrt (∑ k ∈ Finset.range K, α k * (1 - α k))) *
+        Real.sqrt (‖x₀ - xStar‖ ^ 2 + σ ^ 2 * ∑' k, α k / (b k : ℝ)) := by
+  have h1 := inf_integral_norm_sub_expectedMap_le_of_random_init_on
+    hp hT hS hα hb hfilt hinv hsum hxStar hK hden
+  rwa [integral_const, probReal_univ, one_smul] at h1
+
+/-- **Theorem 3.2 (deterministic initialization `x₀ : H`)** (lines 843–855):
+under Assumption 2.1 and `∑ 1 / √b_k < ∞`, for every `K > 0` with `∑_{k=0}^{K-1} α_k (1 - α_k) > 0`,
 `min_{k < K} 𝔼[‖x_k - T(x_k)‖] ≤ √(‖x_0 - x⋆‖^2 + σ^2 ∑_{k=0}^∞ α_k / b_k) / √(∑ α_k(1-α_k))`. -/
 theorem inf_integral_norm_sub_expectedMap_le
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
@@ -543,21 +714,21 @@ theorem inf_integral_norm_sub_expectedMap_le
         ∫ ω, ‖miniBatchKMProcess T α b ξ (fun _ ↦ x₀) k ω -
           expectedMap p T (miniBatchKMProcess T α b ξ (fun _ ↦ x₀) k ω)‖ ∂P) ≤
       (1 / Real.sqrt (∑ k ∈ Finset.range K, α k * (1 - α k))) *
-        Real.sqrt (‖x₀ - xStar‖ ^ 2 + σ ^ 2 * ∑' k, α k / (b k : ℝ)) := by
-  have h1 := inf_integral_norm_sub_expectedMap_le_of_random_init
-    hp hT hα hb hfilt hsum hxStar hK hden
-  rwa [integral_const, probReal_univ, one_smul] at h1
+        Real.sqrt (‖x₀ - xStar‖ ^ 2 + σ ^ 2 * ∑' k, α k / (b k : ℝ)) :=
+  inf_integral_norm_sub_expectedMap_le_on hp hT.1
+    ⟨hT.2.1, fun x _ ↦ hT.2.2 x⟩ hα hb hfilt (fun _ _ ↦ Set.mem_univ _) hsum hxStar hK hden
 
-/-- Asymptotic `O(1 / √(∑_{k=0}^{K-1} α_k (1 - α_k)))` rate form of `Theorem 2` (`\label{thm:2}`,
-line 848) whenever `∑_{k=0}^{K-1} α_k (1 - α_k)` is eventually positive. -/
-theorem isBigO_inf_integral_norm_sub_expectedMap
+/-- Asymptotic `O(1 / √(∑_{k=0}^{K-1} α_k (1 - α_k)))` rate form of `Theorem 3.2` on an invariant
+set `S`. -/
+theorem isBigO_inf_integral_norm_sub_expectedMap_on
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
-    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} {σ : ℝ}
-    (hT : SatisfiesAssumption1 p T σ)
+    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} (hT : IsNonexpansiveFamily T)
+    {S : Set H} {σ : ℝ} (hS : HasBoundedVarianceOn S p T σ)
     {α : ℕ → ℝ} (hα : ∀ k, α k ∈ Set.Ioc (0 : ℝ) 1)
     {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
     {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : H}
     (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ (fun _ ↦ x₀))
+    (hinv : ∀ k ω, miniBatchKMProcess T α b ξ (fun _ ↦ x₀) k ω ∈ S)
     (hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ)))
     {xStar : H} (hxStar : xStar ∈ Function.fixedPoints (expectedMap p T))
     (hev_den : ∀ᶠ K : ℕ in atTop, 0 < ∑ k ∈ Finset.range K, α k * (1 - α k)) :
@@ -579,12 +750,69 @@ theorem isBigO_inf_integral_norm_sub_expectedMap
     exact integral_nonneg fun _ ↦ norm_nonneg _
   have hnonneg_rhs : 0 ≤ 1 / Real.sqrt (∑ k ∈ Finset.range K, α k * (1 - α k)) := by positivity
   rw [Real.norm_of_nonneg hnonneg_lhs, Real.norm_of_nonneg hnonneg_rhs, mul_comm]
-  exact inf_integral_norm_sub_expectedMap_le hp hT hα hb hfilt hsum hxStar hK hden
+  exact inf_integral_norm_sub_expectedMap_le_on hp hT hS hα hb hfilt hinv hsum hxStar hK hden
+
+/-- Asymptotic `O(1 / √(∑_{k=0}^{K-1} α_k (1 - α_k)))` rate form of `Theorem 3.2` (line 848)
+whenever `∑_{k=0}^{K-1} α_k (1 - α_k)` is eventually positive. -/
+theorem isBigO_inf_integral_norm_sub_expectedMap
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} {σ : ℝ}
+    (hT : SatisfiesAssumption1 p T σ)
+    {α : ℕ → ℝ} (hα : ∀ k, α k ∈ Set.Ioc (0 : ℝ) 1)
+    {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
+    {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : H}
+    (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ (fun _ ↦ x₀))
+    (hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ)))
+    {xStar : H} (hxStar : xStar ∈ Function.fixedPoints (expectedMap p T))
+    (hev_den : ∀ᶠ K : ℕ in atTop, 0 < ∑ k ∈ Finset.range K, α k * (1 - α k)) :
+    (fun K : ℕ ↦ if hK : 0 < K then
+        (Finset.range K).inf' (Finset.nonempty_range_iff.mpr hK.ne') fun k ↦
+          ∫ ω, ‖miniBatchKMProcess T α b ξ (fun _ ↦ x₀) k ω -
+            expectedMap p T (miniBatchKMProcess T α b ξ (fun _ ↦ x₀) k ω)‖ ∂P
+      else 0) =O[atTop]
+      (fun K : ℕ ↦ 1 / Real.sqrt (∑ k ∈ Finset.range K, α k * (1 - α k))) :=
+  isBigO_inf_integral_norm_sub_expectedMap_on hp hT.1
+    ⟨hT.2.1, fun x _ ↦ hT.2.2 x⟩ hα hb hfilt (fun _ _ ↦ Set.mem_univ _) hsum hxStar hev_den
 
 /-! ### 3. Section 3.2.1 Concrete Convergence Rates -/
 
+/-- Explicit `O(1 / √K)` rate bound for a constant step size `α ∈ (0, 1)` on an invariant set `S`
+with increasing batch sizes satisfying `∀ n, ∑_{k=0}^{n-1} 1 / √b_k ≤ B`. -/
+theorem inf_integral_norm_sub_expectedMap_constStepSize_le_on
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} (hT : IsNonexpansiveFamily T)
+    {S : Set H} {σ B : ℝ} (hS : HasBoundedVarianceOn S p T σ)
+    {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
+    {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
+    (hB : ∀ n, ∑ k ∈ Finset.range n, 1 / Real.sqrt (b k : ℝ) ≤ B)
+    {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : H}
+    (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ (fun _ ↦ x₀))
+    (hinv : ∀ k ω, miniBatchKMProcess T (constStepSize α) b ξ (fun _ ↦ x₀) k ω ∈ S)
+    {xStar : H} (hxStar : xStar ∈ Function.fixedPoints (expectedMap p T))
+    {K : ℕ} (hK : 0 < K) :
+    ((Finset.range K).inf' (Finset.nonempty_range_iff.mpr hK.ne') fun k ↦
+        ∫ ω, ‖miniBatchKMProcess T (constStepSize α) b ξ (fun _ ↦ x₀) k ω -
+          expectedMap p T (miniBatchKMProcess T (constStepSize α) b ξ (fun _ ↦ x₀) k ω)‖ ∂P) ≤
+      Real.sqrt ((‖x₀ - xStar‖ ^ 2 + σ ^ 2 * α * B) / (α * (1 - α) * (K : ℝ))) := by
+  have hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ)) :=
+    summable_of_sum_range_le (fun _ ↦ by positivity) hB
+  have hden : 0 < ∑ k ∈ Finset.range K, constStepSize α k * (1 - constStepSize α k) :=
+    sum_mul_one_sub_pos (fun _ ↦ hα) hK
+  have hthm2 := inf_integral_norm_sub_expectedMap_le_on hp hT hS
+    (fun _ ↦ Set.Ioo_subset_Ioc_self hα) hb hfilt hinv hsum hxStar hK hden
+  have hrate := constStepSize_rate_bound_le
+    (D := ‖x₀ - xStar‖ ^ 2) (σ := σ) hα (sq_nonneg _) hb hB hK
+  simp only [constStepSize_apply] at hrate
+  have hthm2' : ((Finset.range K).inf' (Finset.nonempty_range_iff.mpr hK.ne') fun k ↦
+      ∫ ω, ‖miniBatchKMProcess T (fun _ ↦ α) b ξ (fun _ ↦ x₀) k ω -
+        expectedMap p T (miniBatchKMProcess T (fun _ ↦ α) b ξ (fun _ ↦ x₀) k ω)‖ ∂P) ≤
+    Real.sqrt (‖x₀ - xStar‖ ^ 2 + σ ^ 2 * ∑' k, α / (b k : ℝ)) /
+      Real.sqrt (∑ k ∈ Finset.range K, α * (1 - α)) := by
+    simpa only [constStepSize_apply, one_div, inv_mul_eq_div] using hthm2
+  exact hthm2'.trans hrate
+
 /-- Explicit `O(1 / √K)` rate bound for a constant step size `α ∈ (0, 1)` and increasing batch
-sizes satisfying `∀ n, ∑_{k=0}^{n-1} 1 / √b_k ≤ B` (`\label{rate}`, lines 908–918). -/
+sizes satisfying `∀ n, ∑_{k=0}^{n-1} 1 / √b_k ≤ B` (Eq. (27), lines 908–918). -/
 theorem inf_integral_norm_sub_expectedMap_constStepSize_le
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
     {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} {σ B : ℝ}
@@ -599,25 +827,37 @@ theorem inf_integral_norm_sub_expectedMap_constStepSize_le
     ((Finset.range K).inf' (Finset.nonempty_range_iff.mpr hK.ne') fun k ↦
         ∫ ω, ‖miniBatchKMProcess T (constStepSize α) b ξ (fun _ ↦ x₀) k ω -
           expectedMap p T (miniBatchKMProcess T (constStepSize α) b ξ (fun _ ↦ x₀) k ω)‖ ∂P) ≤
-      Real.sqrt ((‖x₀ - xStar‖ ^ 2 + σ ^ 2 * α * B) / (α * (1 - α) * (K : ℝ))) := by
-  have hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ)) :=
-    summable_of_sum_range_le (fun _ ↦ by positivity) hB
-  have hden : 0 < ∑ k ∈ Finset.range K, constStepSize α k * (1 - constStepSize α k) :=
-    sum_mul_one_sub_pos (fun _ ↦ hα) hK
-  have hthm2 := inf_integral_norm_sub_expectedMap_le hp hT
-    (fun _ ↦ Set.Ioo_subset_Ioc_self hα) hb hfilt hsum hxStar hK hden
-  have hrate := constStepSize_rate_bound_le
-    (D := ‖x₀ - xStar‖ ^ 2) (σ := σ) hα (sq_nonneg _) hb hB hK
-  simp only [constStepSize_apply] at hrate
-  have hthm2' : ((Finset.range K).inf' (Finset.nonempty_range_iff.mpr hK.ne') fun k ↦
-      ∫ ω, ‖miniBatchKMProcess T (fun _ ↦ α) b ξ (fun _ ↦ x₀) k ω -
-        expectedMap p T (miniBatchKMProcess T (fun _ ↦ α) b ξ (fun _ ↦ x₀) k ω)‖ ∂P) ≤
-    Real.sqrt (‖x₀ - xStar‖ ^ 2 + σ ^ 2 * ∑' k, α / (b k : ℝ)) /
-      Real.sqrt (∑ k ∈ Finset.range K, α * (1 - α)) := by
-    simpa only [constStepSize_apply, one_div, inv_mul_eq_div] using hthm2
-  exact hthm2'.trans hrate
+      Real.sqrt ((‖x₀ - xStar‖ ^ 2 + σ ^ 2 * α * B) / (α * (1 - α) * (K : ℝ))) :=
+  inf_integral_norm_sub_expectedMap_constStepSize_le_on hp hT.1
+    ⟨hT.2.1, fun x _ ↦ hT.2.2 x⟩ hα hb hB hfilt (fun _ _ ↦ Set.mem_univ _) hxStar hK
 
-/-- Asymptotic `O(1 / √K)` convergence rate for a constant step size `α ∈ (0, 1)` (`\label{rate}`,
+/-- Asymptotic `O(1 / √K)` convergence rate for a constant step size `α ∈ (0, 1)` on an invariant
+set `S`. -/
+theorem isBigO_inf_integral_norm_sub_expectedMap_constStepSize_on
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {p : ι → ℝ} (hp : IsProbWeights p) {T : ι → H → H} (hT : IsNonexpansiveFamily T)
+    {S : Set H} {σ : ℝ} (hS : HasBoundedVarianceOn S p T σ)
+    {α : ℝ} (hα : α ∈ Set.Ioo (0 : ℝ) 1)
+    {b : ℕ → ℕ} (hb : ∀ k, 0 < b k)
+    {ξ : (k : ℕ) → Fin (b k) → Ω → ι} {x₀ : H}
+    (hfilt : IsMiniBatchKMFiltration P ℱ p b ξ (fun _ ↦ x₀))
+    (hinv : ∀ k ω, miniBatchKMProcess T (constStepSize α) b ξ (fun _ ↦ x₀) k ω ∈ S)
+    (hsum : Summable (fun k ↦ 1 / Real.sqrt (b k : ℝ)))
+    {xStar : H} (hxStar : xStar ∈ Function.fixedPoints (expectedMap p T)) :
+    (fun K : ℕ ↦ if hK : 0 < K then
+        (Finset.range K).inf' (Finset.nonempty_range_iff.mpr hK.ne') fun k ↦
+          ∫ ω, ‖miniBatchKMProcess T (constStepSize α) b ξ (fun _ ↦ x₀) k ω -
+            expectedMap p T (miniBatchKMProcess T (constStepSize α) b ξ (fun _ ↦ x₀) k ω)‖ ∂P
+      else 0) =O[atTop]
+      (fun K : ℕ ↦ 1 / Real.sqrt (K : ℝ)) := by
+  have hev_den : ∀ᶠ K : ℕ in atTop,
+      0 < ∑ k ∈ Finset.range K, constStepSize α k * (1 - constStepSize α k) :=
+    (eventually_gt_atTop 0).mono fun _ hK ↦ sum_mul_one_sub_pos (fun _ ↦ hα) hK
+  exact (isBigO_inf_integral_norm_sub_expectedMap_on hp hT hS
+    (fun _ ↦ Set.Ioo_subset_Ioc_self hα) hb hfilt hinv hsum hxStar hev_den).trans
+    (isBigO_constStepSize_rate 1 hα)
+
+/-- Asymptotic `O(1 / √K)` convergence rate for a constant step size `α ∈ (0, 1)` (Eq. (27),
 line 911). -/
 theorem isBigO_inf_integral_norm_sub_expectedMap_constStepSize
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
@@ -634,13 +874,9 @@ theorem isBigO_inf_integral_norm_sub_expectedMap_constStepSize
           ∫ ω, ‖miniBatchKMProcess T (constStepSize α) b ξ (fun _ ↦ x₀) k ω -
             expectedMap p T (miniBatchKMProcess T (constStepSize α) b ξ (fun _ ↦ x₀) k ω)‖ ∂P
       else 0) =O[atTop]
-      (fun K : ℕ ↦ 1 / Real.sqrt (K : ℝ)) := by
-  have hev_den : ∀ᶠ K : ℕ in atTop,
-      0 < ∑ k ∈ Finset.range K, constStepSize α k * (1 - constStepSize α k) :=
-    (eventually_gt_atTop 0).mono fun _ hK ↦ sum_mul_one_sub_pos (fun _ ↦ hα) hK
-  exact (isBigO_inf_integral_norm_sub_expectedMap hp hT
-    (fun _ ↦ Set.Ioo_subset_Ioc_self hα) hb hfilt hsum hxStar hev_den).trans
-    (isBigO_constStepSize_rate 1 hα)
+      (fun K : ℕ ↦ 1 / Real.sqrt (K : ℝ)) :=
+  isBigO_inf_integral_norm_sub_expectedMap_constStepSize_on hp hT.1
+    ⟨hT.2.1, fun x _ ↦ hT.2.2 x⟩ hα hb hfilt (fun _ _ ↦ Set.mem_univ _) hsum hxStar
 
 private lemma eventually_sum_diminishingStepSize_mul_one_sub_pos
     {a : ℝ} (ha : a ∈ Set.Ioc (0 : ℝ) 1) :

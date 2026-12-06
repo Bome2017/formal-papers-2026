@@ -47,42 +47,42 @@ automation:
 status:
   scope: "Complete formalization of all compiled definitions, lemmas, corollaries, examples, remarks, and theorems in ITW_full_version.tex (arXiv:2610.34863v1), including concrete counterexamples and sharp repairs for Lemma 4 and Theorem 2.\n"
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
     - declaration: "Papers.arxiv_2610_34863.lem_secrecycondition"
-      file: "Papers/arxiv-2610.34863/Secrecy.lean"
+      file: "Papers/arxiv_2610_34863/Secrecy.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2610_34863.cor_nestedcode"
-      file: "Papers/arxiv-2610.34863/Secrecy.lean"
+      file: "Papers/arxiv_2610_34863/Secrecy.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2610_34863.lem_Gjointsecrecycondition"
-      file: "Papers/arxiv-2610.34863/Framework.lean"
+      file: "Papers/arxiv_2610_34863/Framework.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2610_34863.lem_Gjointsecrecycondition_general"
-      file: "Papers/arxiv-2610.34863/Framework.lean"
+      file: "Papers/arxiv_2610_34863/Framework.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2610_34863.thm_MRD"
-      file: "Papers/arxiv-2610.34863/MRDConstruction.lean"
+      file: "Papers/arxiv_2610_34863/MRDConstruction.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2610_34863.thm_MRD_secureConvertible_merge"
-      file: "Papers/arxiv-2610.34863/MRDConstruction.lean"
+      file: "Papers/arxiv_2610_34863/MRDConstruction.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2610_34863.lem_nestedpropertygrs"
-      file: "Papers/arxiv-2610.34863/GRSConstruction.lean"
+      file: "Papers/arxiv_2610_34863/GRSConstruction.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2610_34863.thm_GRSsecureconv"
-      file: "Papers/arxiv-2610.34863/GRSConstruction.lean"
+      file: "Papers/arxiv_2610_34863/GRSConstruction.lean"
       sorry_count: 0
     - declaration: "Papers.arxiv_2610_34863.thm_GRSsecureconv_split"
-      file: "Papers/arxiv-2610.34863/GRSConstruction.lean"
+      file: "Papers/arxiv_2610_34863/GRSConstruction.lean"
       sorry_count: 0
 
 fidelity:
-  divergences: "See ## Formalization Notes in Papers/arxiv-2610.34863/README.md for the nonzero evaluation-point and unpunctured GRS compatibility refinements in Lemma 4 and Theorem 2 (with concrete counterexamples in GRSWitnesses.lean).\n"
+  divergences: "See ## Formalization Notes in README.md for the nonzero evaluation-point and unpunctured GRS compatibility refinements in Lemma 4 and Theorem 2 (with concrete counterexamples in GRSWitnesses.lean), and the coding-theoretic parameter range bounds in Lemma 1 and Corollary 1.\n"
 
 review:
   status: "agent-reviewed"
